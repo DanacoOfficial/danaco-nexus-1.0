@@ -4,7 +4,7 @@ Pliki leżą w ``<data_dir>/pobieranie``; serwowane są wyłącznie nazwy z bia�
 więc katalog nie może posłużyć do udostępnienia niczego innego. Sumy SHA-256 tych plików liczy
 publikacja (``nexus-cli pobieranie --sumy`` zapisuje ``SUMY.json``), nie żądanie do API.
 
-Klienci z wydania (Z53): bramka wydań buduje klientów do ``<wersja>/pobieranie`` razem
+Klienci z wydania: bramka wydań buduje klientów do ``<wersja>/pobieranie`` razem
 z ``MANIFEST.json`` (commit, wersja, rozmiar i sha256 każdego pliku, ``podpisany`` przy instalatorze
 i APK; ``deploy/wydania/klienci.sh``). Przy ``NEXUS_POBIERANIE_Z_WYDANIA=1`` ``/pobierz`` serwuje
 wyłącznie pliki wersji, na której stoi etap, i podaje jej wersję oraz commit. Publikacja zmienia się
@@ -14,7 +14,7 @@ w manifeście (albo spoza manifestu) są „wkrótce”, a plik o rozmiarze inny
 serwowany wcale. Sumy nie liczy się przy żądaniu: sha256 pochodzi z manifestu, a jego zgodność
 z plikami pilnuje ``MANIFEST.sha256`` wersji (promocja i kontrola integralności).
 
-Domyślnie wyłączone: paczki z wersji zastępują to, co klienci pobierają dziś (decyzje D04 i D22),
+Domyślnie wyłączone: paczki z wersji zastępują to, co klienci pobierają dziś (wersja i kanał rozszerzenia),
 więc przełącznik włącza się po akceptacji — najpierw w przedsionku. Przy wyłączonym przełączniku
 działa dotychczasowa droga: pliki z ``<data_dir>/pobieranie`` z sumami zapisanymi przy publikacji.
 """

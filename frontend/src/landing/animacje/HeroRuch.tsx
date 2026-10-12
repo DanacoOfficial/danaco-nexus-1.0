@@ -1,4 +1,4 @@
-// Oprawa ruchowa trzech haseł pierwszego ekranu (plan 5.1, A1–A3): kafle zbiegają się w jedno
+// Oprawa ruchowa trzech haseł pierwszego ekranu: kafle zbiegają się w jedno
 // okno, świt nad horyzontem, zegar oddaje czas. Sam SVG i CSS, bez plików; warstwa leży pod
 // tekstem kolumny hero, cykl trwa tyle co wariant hasła. Przy ograniczonym ruchu stoi kadr końcowy.
 

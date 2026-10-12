@@ -1,4 +1,4 @@
-"""Klucz podpisu APK (Z49): bez klucza budowa staje, odcisk porównywany bez ujawniania hasła.
+"""Klucz podpisu APK: bez klucza budowa staje, odcisk porównywany bez ujawniania hasła.
 
 Magazyn kluczy powstaje w katalogu tymczasowym z hasłem testowym — prawdziwy klucz nie jest
 potrzebny ani czytany. buduj-apk.sh w trybie --tylko-klucz niczego nie instaluje ani nie buduje.

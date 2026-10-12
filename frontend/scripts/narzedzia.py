@@ -574,7 +574,7 @@ def z_liczba_programow(opis: str, programow: int) -> str:
 
 
 #: Miejsce liczby programów w opisie. W pliku katalogu opis z tym znacznikiem staje się szablonem
-#: `${LICZBA_PROGRAMOW}`, więc nowa setka programów zmienia tylko wiersz stałej (bramka wydania, Z45).
+#: `${LICZBA_PROGRAMOW}`, więc nowa setka programów zmienia tylko wiersz stałej (bramka wydania).
 ZNACZNIK_LICZBY = "{LICZBA_PROGRAMOW}"
 
 

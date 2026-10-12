@@ -1,4 +1,4 @@
-# Moduły twórcze (`modul/tworczy`)
+# Moduły twórcze
 
 Cztery moduły aplikacji wzorowane na narzędziach Sider (Web Creator, Image Upscaler,
 Background Changer, Tłumacz): **Strony**, **Obrazy**, **Tłumacz**, **Studio**.
@@ -13,7 +13,6 @@ Background Changer, Tłumacz): **Strony**, **Obrazy**, **Tłumacz**, **Studio**.
 6. [Zadania w tle modułów](#zadania-w-tle-modułów)
 7. [Konfiguracja](#konfiguracja)
 8. [Testy](#testy)
-9. [Uwagi do scalenia](#uwagi-do-scalenia)
 
 ## Przegląd plików
 
@@ -59,7 +58,7 @@ podglądu, zmiana tytułu/opisu, usunięcie, `POST /{adres}/rozmowa`, `GET /{adr
 `POST /{adres}/wycofaj`, `POST /{adres}/odrzuc-publikacje`, `GET /_publikacja` (limit publikacji
 planu konta i liczba opublikowanych stron; `limit` = null — bez limitu).
 
-**Limit publikacji według planu** (`nexus/platnosci/publikacja.py`, decyzja D13): przy ustawionym
+**Limit publikacji według planu** (`nexus/platnosci/publikacja.py`, decyzja właściciela): przy ustawionym
 `NEXUS_STRONY_LIMITY` publikacja ponad limit planu dostaje 402, a narzędzie `site_publish` mówi
 o tym agentowi od razu (prośba o publikację nie powstaje). Okres próbny i konto próbne nie
 publikują (klucz `probny`, domyślnie 0). Aktualizacja strony już opublikowanej nie zajmuje miejsca.
@@ -103,7 +102,7 @@ i arkusze z CDN-ów, zdjęcia ze stocków — do katalogu `zewnetrzne/<serwer>/`
 odwołania. Rozróżniamy zasób od odsyłacza: `href` na `<link rel="stylesheet">` to arkusz
 do pobrania, `href` na `<a>` to cudza strona i zostaje. `rel="canonical"` też zostaje, ale
 jest zgłaszany osobno — wskazuje witrynę autora szablonu jako „prawdziwy adres” podstrony
-(24 z 81 szablonów kolekcji). Po co to wszystko: [rejestr czynności, CZ-15](../zgodnosc/REJESTR-CZYNNOSCI.md).
+(24 z 81 szablonów kolekcji). Po co to wszystko: [rejestr czynności, „strona użytkownika”](../zgodnosc/REJESTR-CZYNNOSCI.md).
 
 ## Obrazy
 
@@ -223,12 +222,3 @@ który Nexus już ma.
 - `vitest` – adresy stron, znacznik strony, czas nagrań i polecenia Studia, odpytywanie zadań,
   suwak przed/po, rejestracja modułów.
 
-## Uwagi do scalenia
-
-- `frontend/vite.config.ts`: dopisane `/^\/s\//` w `navigateFallbackDenylist`.
-- Etykiety nowych narzędzi (`site_*`, `remove_background`, `change_background`,
-  `erase_objects`, `translate_document`) warto dopisać do `TOOL_LABELS` w `frontend/src/runState.ts`.
-- `nexus/tworczy/tlumaczenie.py` importuje `cli_environment` z `nexus/agent/runner.py`
-  (strumień `agenci`) – przy zmianie nazwy trzeba poprawić import.
-- Instrukcja `tryby/strona.md` jest plikiem danych – przy instalacji innej niż `-e` musi trafić
-  do pakietu (package data), razem z pozostałymi plikami `tryby/`.

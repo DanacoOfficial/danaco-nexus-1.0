@@ -21,7 +21,7 @@ test('dokumenty, obrazy, dźwięk i wideo otwierają się od razu', () => {
   assert.equal(downloadAction('C:\\Users\\Jan\\Downloads\\umowa (1).pdf'), OPEN);
 });
 
-test('formaty Office bez makr tylko za przełącznikiem (decyzja D32)', () => {
+test('formaty Office bez makr tylko za przełącznikiem (decyzja właściciela)', () => {
   for (const name of ['umowa.docx', 'tabela.xlsx', 'slajdy.pptx', 'tekst.odt', 'arkusz.ods', 'pokaz.odp']) {
     assert.equal(downloadAction(name), SHOW, name);
     assert.equal(downloadAction(name, { openOffice: true }), OPEN, name);

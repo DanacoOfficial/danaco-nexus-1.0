@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Podpis Authenticode plików Windows (PE) z Linuksa, osslsigncode (Z48).
+# Podpis Authenticode plików Windows (PE) z Linuksa, osslsigncode.
 #
 #   desktop/podpisz.sh <plik.exe>...
 #
 # Certyfikat: NEXUS_PODPIS_PFX — plik PKCS#12 z kluczem i łańcuchem; hasło w pliku
-# NEXUS_PODPIS_HASLO_PLIK (prawa 600, poza repozytorium — runbook sekretów Z15). Hasło nie trafia
-# do argumentów procesów (osslsigncode -readpass). Którego certyfikatu (OV czy EV) i skąd — D23.
+# NEXUS_PODPIS_HASLO_PLIK (prawa 600, poza repozytorium — runbook sekretów). Hasło nie trafia
+# do argumentów procesów (osslsigncode -readpass). Którego certyfikatu (OV czy EV) i skąd — decyzja właściciela.
 # Znacznik czasu RFC 3161: NEXUS_PODPIS_TSA (domyślnie http://timestamp.digicert.com; wystawca
 # certyfikatu podaje własny) — bez niego podpis wygasa razem z certyfikatem. Pusty = bez znacznika
 # (tylko próby na certyfikacie testowym).
@@ -24,7 +24,7 @@ ADRES="${NEXUS_PODPIS_ADRES:-https://danaco-nexus.pl}"
 
 [ $# -gt 0 ] || { echo "Podaj pliki do podpisu." >&2; exit 2; }
 if [ -z "$PFX" ] || [ ! -f "$PFX" ]; then
-  echo "Brak certyfikatu podpisu (NEXUS_PODPIS_PFX) — czeka na decyzję D23 i zakup certyfikatu." >&2
+  echo "Brak certyfikatu podpisu (NEXUS_PODPIS_PFX) — czeka na decyzję właściciela i zakup certyfikatu." >&2
   exit 1
 fi
 if [ -z "$HASLO" ] || [ ! -f "$HASLO" ]; then

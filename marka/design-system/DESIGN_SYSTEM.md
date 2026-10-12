@@ -6,10 +6,12 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Opis** | Osobisty agent AI do pracy i rozrywki, działający na serwerze Danaco i otwierany jako aplikacja PWA we własnym oknie: czat z modelem Claude, analiza dokumentów, OCR, poprawa skanów, obróbka zdjęć, wyszukiwanie wiedzy, chmura plików. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Dariusz Naharnowicz |
-| **Wersja** | etap 1 — projekt |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 — projekt |
 | **Status** | Deweloperski |
 | **Data** | 2026-09-19 |
+
+Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do plików drzewa głównego na serwerze, poza gitem (wykaz: [marka/README.md](../README.md)).
 
 **Informacje szczegółowe dokumentu:**
 
@@ -778,9 +780,9 @@ Makiety referencyjne (HTML podpięty do `tokens.css`, render 2×, oba motywy w j
 
 ---
 
-*Koniec dokumentu. System projektowy — Specyfikacja docelowa, etap 1, 2026-09-19.*
+*Koniec dokumentu. System projektowy — Specyfikacja docelowa, wersja 1.0, 2026-09-19.*
 
 ---
-*Danaco Nexus — Personal AI Workspace · etap 1 · status Deweloperski*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-group.pl*
+*Danaco Nexus — Personal AI Workspace · wersja 1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: plik LICENSE. Kontakt: support@danaco-group.pl*

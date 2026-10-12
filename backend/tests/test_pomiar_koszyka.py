@@ -1,4 +1,4 @@
-"""Pomiar koszyka zadań wzorcowych (S07): koszyk, pliki wejściowe, przebiegi przez API i zbiór z bazy.
+"""Pomiar koszyka zadań wzorcowych: koszyk, pliki wejściowe, przebiegi przez API i zbiór z bazy.
 
 Skrypt `narzedzia/pomiar/koszyk.py` uruchamia koordynator na przedsionku (zużywa limit silnika).
 Tu sprawdzamy go bez silnika: API zastępuje atrapa httpx, a bazę — SQLite z tabelami aplikacji.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dzienne agregaty dziennika dostępu Caddy dla pomiaru SEO — bez adresów IP w wynikach.
 
-Plan wdrożenia SEO (``/danaco-nexus/danaco-projects/danaco-nexus-1.0/audyt/03-seo/plan-wdrozenia``, zadanie Z11) wymaga od
+Plan wdrożenia SEO (``/danaco-nexus/danaco-projects/danaco-nexus-1.0/audyt/03-seo/plan-wdrozenia``) wymaga od
 pierwszego tygodnia trzech liczb, których nie da Search Console: które adresy kończą się 404,
 które roboty (wyszukiwarki i asystenci AI) odwiedzają serwis i skąd przychodzą wejścia
 z wyszukiwarek. Skrypt czyta dziennik dostępu Caddy w formacie JSON (``log { format json }``)
@@ -231,7 +231,7 @@ def main(argumenty: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--dziennik", action="append", required=True, type=Path)
     parser.add_argument("--wyniki", required=True, type=Path)
-    parser.add_argument("--host", default="danaco-nexus.pl", help="host serwisu (inne hosty są pomijane)")
+    parser.add_argument("--host", default="nexus.danaco-nexus.pl", help="host strony produktu i portalu (inne pomijane)")
     parser.add_argument("--dns", action="store_true", help="potwierdzaj Googlebota i bingbota odwrotnym DNS")
     opcje = parser.parse_args(argumenty)
     dostepne = [plik for plik in opcje.dziennik if plik.is_file()]

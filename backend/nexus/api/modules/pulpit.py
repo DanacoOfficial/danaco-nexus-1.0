@@ -75,7 +75,8 @@ def _broker(websocket_or_request: WebSocket | Request) -> MemoryBroker | RedisAs
 
 
 def _termin_odrzuca(record: DeviceToken, ostrzegaj: bool) -> bool:
-    """Czy minięty termin klucza kończy połączenie (klucz w trybie ostrzegawczym przy włączonym trybie — nie)."""
+    """Czy minięty termin klucza kończy połączenie (klucz w trybie ostrzegawczym przy włączonym trybie —
+    nie)."""
     return klucz_wygasl(record) and not (ostrzegaj and record.tryb_ostrzegawczy)
 
 

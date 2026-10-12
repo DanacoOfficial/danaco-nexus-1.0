@@ -231,6 +231,11 @@ def pytest_configure(config: pytest.Config) -> None:
     # Maszyna testowa nie musi mieć programów narzędzi na ścieżce; gotowość procesu roboczego sprawdza
     # osobny test (``test_gotowosc_procesu_roboczego.py``), który włącza wymóg wprost.
     os.environ.setdefault("NEXUS_WORKER_WYMAGA_PROGRAMOW", "0")
+    # Izolacja narzędzi jest domyślnie włączona (decyzja 55) i wymaga działającego bwrap;
+    # testy narzędzi uruchamiają
+    # programy bezpośrednio, a izolację włączają wprost
+    # (``test_narzedzia_limity.py``, ``test_izolacja_narzedzi.py``).
+    os.environ.setdefault("NEXUS_NARZEDZIA_IZOLACJA", "wylaczona")
 
 
 # Ustawienia produkcyjne (np. z .env serwera), które zmieniają zachowanie aplikacji
@@ -248,7 +253,7 @@ PRODUCTION_ONLY_SETTINGS = (
     "NEXUS_PRACA_DIR",
     "NEXUS_CACHE_DIR",
     "NEXUS_POBIERANIE_DIR",
-    # /pobierz z klientów wersji (Z53) — test przełącznika włącza go sam.
+    # /pobierz z klientów wersji — test przełącznika włącza go sam.
     "NEXUS_POBIERANIE_Z_WYDANIA",
     "NEXUS_ASSETLINKS_PLIK",
 )

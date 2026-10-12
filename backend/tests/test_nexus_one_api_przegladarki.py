@@ -1,4 +1,4 @@
-"""Nexus One E2 i E6: dostęp WebDAV urządzenia, zasady profilu, następne wydarzenia kalendarza."""
+"""Nexus One: dostęp WebDAV urządzenia, zasady profilu, następne wydarzenia kalendarza."""
 
 from __future__ import annotations
 

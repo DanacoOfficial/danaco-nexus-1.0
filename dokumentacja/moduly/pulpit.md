@@ -76,7 +76,7 @@ Nexus Desktop (Windows) ─ PcTools: pc_info, pc_find_files, pc_read_file, pc_po
   (`.pdf`, obrazy, `.txt`, `.md`, `.csv`, dźwięk i wideo). Wszystko inne — w tym makra Office, `.html`, `.svg`,
   `.iso`, `.url`, pliki bez rozszerzenia i nazwy z kropką na końcu — aplikacja pokazuje w folderze Pobrane
   z powiadomieniem. `.docx/.xlsx/.pptx/.odt/.ods/.odp` otwierają się dopiero po włączeniu
-  `openOfficeDownloads` w `ustawienia.json` (decyzja D32, domyślnie wyłączone). Test Mark-of-the-Web
+  `openOfficeDownloads` w `ustawienia.json` (decyzja właściciela, domyślnie wyłączone). Test Mark-of-the-Web
   na Windows (czy pobrany plik dostaje `Zone.Identifier` i jak zachowuje się `shell.openPath`) — do wykonania
   na komputerze z Windows: pobrać `.docx` i `.pdf` z rozmowy, `Get-Content <plik> -Stream Zone.Identifier`
   (oczekiwane `ZoneId=3`), otworzyć `.docx` z włączonym przełącznikiem i sprawdzić Widok chroniony.
@@ -151,7 +151,7 @@ Dwie rzeczy, o które łatwo się potknąć:
 
 ### Budowa z podpisem Authenticode na serwerze (Linux)
 
-`desktop/buduj.sh` (Z48) składa instalator na serwerze budującym. Podpis wykonuje hak electron-builder
+`desktop/buduj.sh` składa instalator na serwerze budującym. Podpis wykonuje hak electron-builder
 `win.signtoolOptions.sign` (`desktop/podpis-hak.js`, wpisany w `package.json` na stałe), który woła
 `desktop/podpisz.sh` (osslsigncode) dla każdego pliku PE z budowy:
 
@@ -168,7 +168,7 @@ Certyfikat to plik sekretu, nie wartość w zmiennej: `NEXUS_PODPIS_PFX` (PKCS#1
 `NEXUS_PODPIS_TSA` (domyślnie DigiCert, wystawca certyfikatu podaje własny). Po każdym podpisie
 `osslsigncode verify` i kontrola, że katalog zabezpieczeń nagłówka PE nie jest pusty.
 
-Bez certyfikatu `buduj.sh` odmawia z komunikatem „Brak certyfikatu podpisu (NEXUS_PODPIS_PFX, decyzja D23)”,
+Bez certyfikatu `buduj.sh` odmawia z komunikatem „Brak certyfikatu podpisu (NEXUS_PODPIS_PFX)”,
 a bramka wydań pomija pulpit: w `pobieranie/MANIFEST.json` stoi wpis `pominiete` z powodem i `/pobierz` pokazuje
 instalator jako niedostępny. Instalator bez podpisu tylko jawnie: `desktop/buduj.sh --bez-podpisu`
 (hak pomija wtedy pliki; zmienna `NEXUS_PODPIS_POMIN=1` ustawia sam skrypt). Bezpośrednie
@@ -177,22 +177,22 @@ instalator jako niedostępny. Instalator bez podpisu tylko jawnie: `desktop/budu
 Zmiana z 11.10.2026: deinstalator i `elevate.exe`, które dotąd zostawały bez podpisu, przechodzą przez hak
 razem z resztą. Sprawdzone 29.09.2026 pełną budową z certyfikatem **próbnym** (samopodpisanym, bez znacznika
 czasu) dla poprzedniego, dwuetapowego skryptu; budowa z hakiem — do pierwszego uruchomienia z prawdziwym
-certyfikatem (D23), bo jej nie uruchamiano.
+certyfikatem, bo jej nie uruchamiano.
 
-Do zakupu certyfikatu (D23: OV czy EV, wystawca) instalator jest **niepodpisany**. Przy pierwszym
+Do zakupu certyfikatu (decyzja właściciela: OV czy EV, wystawca) instalator jest **niepodpisany**. Przy pierwszym
 uruchomieniu Windows SmartScreen pokaże „System Windows ochronił ten komputer” – trzeba kliknąć
 „Więcej informacji” → „Uruchom mimo to”. Certyfikat OV nie usuwa ostrzeżenia od razu (reputacja
 wydawcy rośnie z liczbą instalacji); EV usuwa je od pierwszego wydania. Instalacja jest
 per-użytkownik (bez uprawnień administratora), z wyborem katalogu i skrótami.
 
-### Lista kontrolna na komputerze z Windows (NX-068)
+### Lista kontrolna na komputerze z Windows
 
 Do wykonania ręcznie po pierwszym podpisanym wydaniu; niczego z niej nie wykonano. Wynik zapisz w tym
 dokumencie (data, wersja, system).
 
 | # | Sprawdzenie | Oczekiwany wynik |
 |---|---|---|
-| 1 | Pobierz instalator z `https://danaco-nexus.pl/pobierz/nexus-desktop-setup.exe`; porównaj `Get-FileHash -Algorithm SHA256` z `sha256` z `GET /pobierz` | sumy równe |
+| 1 | Pobierz instalator z `https://app.danaco-nexus.pl/pobierz/nexus-desktop-setup.exe`; porównaj `Get-FileHash -Algorithm SHA256` z `sha256` z `GET /pobierz` | sumy równe |
 | 2 | Właściwości pliku → Podpisy cyfrowe | podpis wydawcy z certyfikatu, znacznik czasu obecny, „Ten podpis cyfrowy jest prawidłowy” |
 | 3 | `Get-AuthenticodeSignature` dla instalatora po instalacji: `Nexus Desktop.exe`, `resources\elevate.exe`, `Uninstall Nexus Desktop.exe` | `Status: Valid` w każdym |
 | 4 | Pierwsze uruchomienie instalatora | OV: SmartScreen może ostrzec, wydawca jest nazwany; EV: bez ostrzeżenia. Brak monitu UAC (instalacja per-użytkownik) |
@@ -203,7 +203,7 @@ dokumencie (data, wersja, system).
 | 9 | Panel: skrót `Ctrl+Spacja`, „Zobacz ekran”, „Wstaw” do Notatnika i do okna uruchomionego jako administrator | panel otwiera się, zrzut okna trafia do panelu, wklejenie działa; do okna administratora tylko schowek i powiadomienie |
 | 10 | Autostart (`--ukryty`) po wylogowaniu i zalogowaniu | tylko zasobnik, bez okna |
 | 11 | Cofnięcie klucza na stronie Urządzenia | komputer rozłącza się najpóźniej po ~85 s |
-| 12 | Aktualizacja: zainstaluj nowszą wersję na wierzch starej | ustawienia i klucz zostają; automatyczna aktualizacja desktopu to NX-058 (poza tą listą) |
+| 12 | Aktualizacja: zainstaluj nowszą wersję na wierzch starej | ustawienia i klucz zostają; automatyczna aktualizacja desktopu jest osobnym zadaniem (poza tą listą) |
 | 13 | Odinstalowanie z „Aplikacje i funkcje” | deinstalator (podpisany) usuwa program; dane w `%APPDATA%\Nexus Desktop` zostają (`deleteAppDataOnUninstall: false`) |
 
 ## Konfiguracja serwera

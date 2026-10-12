@@ -36,13 +36,10 @@ class UstawieniaSkrzynek(BaseSettings):
     serwer_poczty: str = "mail.danaco-nexus.pl"
     imap_port: int = 993
     smtp_port: int = 465
-    # Dni w stanie wstrzymanym przed eksportem i skasowaniem oraz zapas na nieudany eksport.
-    karencja_dni: int = 30
-    zapas_eksportu_dni: int = 7
-    # Lista wyszukiwania Stalwarta z adresami skrzynek młodszymi niż ``nowe_godzin``
-    # (osobny, niższy próg wysyłki — Załącznik C planu przeprowadzki).
+    # Dawna lista wyszukiwania Stalwarta ze skrzynkami młodszymi niż 72 godziny (niższy próg wysyłki). Progi
+    # zależne od stażu konta zniesiono (decyzja właściciela 37); uzgodnienie tylko zdejmuje z tej listy
+    # adresy.
     lista_nowych: str = "nowe-skrzynki"
-    nowe_godzin: int = 72
     hasla_aplikacji: int = 5
     uzgodnienie_co_godzin: int = 24
 

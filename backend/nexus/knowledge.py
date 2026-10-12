@@ -176,7 +176,8 @@ class KnowledgeBase:
                 self._collection, limit=1000, offset=kursor, with_payload=["file_id"], with_vectors=False
             )
             wynik.update(
-                str(punkt.payload["file_id"]) for punkt in punkty if punkt.payload and punkt.payload.get("file_id")
+                str(punkt.payload["file_id"]) for punkt in punkty
+                if punkt.payload and punkt.payload.get("file_id")
             )
             if kursor is None:
                 return wynik

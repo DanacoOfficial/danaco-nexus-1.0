@@ -72,7 +72,7 @@ describe("podział okna w module Kod", () => {
     );
     await waitFor(() => expect(kodApi.conversations).toHaveBeenCalled());
     fireEvent.click(await screen.findByRole("button", { name: "Nowa" }));
-    // Druga sesja w projekcie wymaga wyboru trybu (karta 7.6).
+    // Druga sesja w projekcie wymaga wyboru trybu.
     fireEvent.click(await screen.findByRole("button", { name: "Załóż sesję" }));
     await waitFor(() => expect(zmiany).toContain("sesja-3"));
     expect(zmiany).not.toContain("sesja-1");

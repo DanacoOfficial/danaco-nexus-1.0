@@ -1,13 +1,17 @@
 """Odbiorca wylogowania jednokrotnego z Nexus Home (back-channel logout), według umowy kont.
 
-Home wywołuje adres aplikacji (``POST /api/auth/home/wylogowanie-zaplecza``, pole formularza ``logout_token``), gdy
+Home wywołuje adres aplikacji (``POST /api/auth/home/wylogowanie-zaplecza``, pole formularza
+``logout_token``), gdy
 sesja konta kończy się poza Nexusem: zmiana hasła z wylogowaniem wszędzie, blokada, usunięcie konta, cofnięcie
-urządzenia. Nexus sprawdza podpis i treść tokenu (``tokeny.zweryfikuj_wylogowanie``), przyjmuje każde ``jti`` tylko raz
+urządzenia. Nexus sprawdza podpis i treść tokenu (``tokeny.zweryfikuj_wylogowanie``), przyjmuje każde ``jti``
+tylko raz
 i kończy:
 
-* przy ``sid`` — tę sesję: sesje przeglądarki, których ``id_token`` niesie ten ``sid`` (``sessions``), pamiętaną decyzję Home
+* przy ``sid`` — tę sesję: sesje przeglądarki, których ``id_token`` niesie ten ``sid`` (``sessions``),
+pamiętaną decyzję Home
   o rodzinie tokenów aplikacji Nexus One i hasła aplikacji chmury jej urządzenia;
-* przy samym ``sub`` — wszystkie sesje przeglądarki konta, wszystkie pamiętane decyzje konta i hasła chmury jego urządzeń.
+* przy samym ``sub`` — wszystkie sesje przeglądarki konta, wszystkie pamiętane decyzje konta i hasła chmury
+jego urządzeń.
 
 Dopóki Home nie wysyła zdarzeń, odbiorca ich nie dostaje; unieważnienie dociera wtedy tak jak dotąd, po
 okresowym sprawdzeniu sesji (5 minut) i po wygaśnięciu pamiętanej decyzji (60 sekund).
@@ -49,7 +53,8 @@ class WynikWylogowania:
 
 
 async def _jti_nowe(settings: Settings, jti: str) -> bool:
-    """Zapisuje ``jti``; ``False``, gdy token o tym ``jti`` był już przyjęty (Valkey, a bez niego pamięć procesu)."""
+    """Zapisuje ``jti``; ``False``, gdy token o tym ``jti`` był już przyjęty (Valkey, a bez niego pamięć
+    procesu)."""
     teraz = time.monotonic()
     for stary in [klucz for klucz, do in _jti_w_pamieci.items() if do <= teraz]:
         del _jti_w_pamieci[stary]
@@ -102,7 +107,8 @@ async def przyjmij(settings: Settings, database: Database, logout_token: str) ->
         raise OdrzuconeWylogowanie("Token wylogowania został już przyjęty.")
     zakonczone = 0
     if sid is not None:
-        # Sesje przeglądarki tej rodziny; konto wynika z sesji, więc sprawdzamy sesje wszystkich kont po ``sid``.
+        # Sesje przeglądarki tej rodziny; konto wynika z sesji, więc sprawdzamy sesje wszystkich kont po
+        # ``sid``.
         zapytanie = select(UserSession)
         if sub is not None:
             zapytanie = zapytanie.where(UserSession.owner_id == konta.przestrzen(settings, sub))
@@ -116,12 +122,14 @@ async def przyjmij(settings: Settings, database: Database, logout_token: str) ->
     elif sub is not None:
         owner = konta.przestrzen(settings, sub)
         async with database.session() as session:
-            for sesja in (await session.scalars(select(UserSession).where(UserSession.owner_id == owner))).all():
+            sesje = await session.scalars(select(UserSession).where(UserSession.owner_id == owner))
+            for sesja in sesje.all():
                 await session.delete(sesja)
                 zakonczone += 1
             await chmura.oznacz_konto(session, owner)
         zasob.zapomnij_decyzje(sub=sub)
-    logger.info("Wylogowanie zaplecza: zakończono %d sesji (powód: %s).", zakonczone, dane.get("nexus_reason", "?"))
+    powod = dane.get("nexus_reason", "?")
+    logger.info("Wylogowanie zaplecza: zakończono %d sesji (powód: %s).", zakonczone, powod)
     return WynikWylogowania(zakonczone, sid, sub)
 
 

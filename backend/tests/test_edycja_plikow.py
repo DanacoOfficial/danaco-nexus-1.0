@@ -1,4 +1,4 @@
-"""Edycja plików rozmów: odczyt i zapis treści z kontrolą If-Match (plan 8.2, decyzja 2.3)."""
+"""Edycja plików rozmów: odczyt i zapis treści z kontrolą If-Match."""
 
 from __future__ import annotations
 

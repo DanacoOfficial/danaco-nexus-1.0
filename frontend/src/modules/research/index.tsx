@@ -180,7 +180,7 @@ function NewResearch({
               >
                 <span className="block text-sm font-medium">{option.label}</span>
                 {/* Wybrana głębokość ma miękkie tło akcentu z obwódką, nie pełne wypełnienie: pełne
-                  wypełnienie zarezerwowane jest dla przycisku głównego (karta 11.5), a podpis
+                  wypełnienie zarezerwowane jest dla przycisku głównego, a podpis
                   11 px na wypełnieniu Iris i tak nie osiągał kontrastu 4,5 (WCAG 1.4.3). */}
                 <span className="block text-[11px] text-muted">{option.hint}</span>
               </button>

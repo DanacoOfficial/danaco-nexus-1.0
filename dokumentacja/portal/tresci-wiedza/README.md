@@ -32,3 +32,35 @@ Podział działów, żeby się nie dublowały:
 | Dokumentacja | opis ekranów i modułów – „gdzie to jest i co robi” | `dokumentacja/portal/tresci-startowe` |
 | Centrum wiedzy | poradniki i odpowiedzi – „jak to zrobić dobrze” | `dokumentacja/portal/tresci-wiedza` |
 | Blog | praca z Nexusem i zmiany w produkcie – „co nowego i po co” | `dokumentacja/portal/tresci-blog` |
+
+## Cel
+
+Materiały centrum wiedzy: poradniki i odpowiedzi na częste pytania o pracę z Nexusem.
+
+## Kto korzysta
+
+Zespół Nexusa; pliki wczytuje polecenie materialy-portalu.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `01-jak-formulowac-polecenia.md` | Jak formułować polecenia | zespół (git) | tak |
+| `02-skany-na-dane.md` | Jak przepisać stos skanów na dane | zespół (git) | tak |
+| `03-nagranie-na-notatke.md` | Jak zrobić notatkę ze spotkania z nagrania | zespół (git) | tak |
+| `04-tlumaczenie-dokumentow.md` | Jak przetłumaczyć umowę z zachowaniem układu | zespół (git) | tak |
+| `05-projekt-logo.md` | Jak zlecić projekt logo | zespół (git) | tak |
+| `06-strona-od-opisu-do-publikacji.md` | Jak zbudować i opublikować stronę | zespół (git) | tak |
+| `07-poczta-i-kalendarz.md` | Jak podłączyć pocztę i kalendarz | zespół (git) | tak |
+| `08-formaty-i-limity.md` | Obsługiwane formaty i limity | zespół (git) | tak |
+| `09-wejscia-do-nexusa.md` | Które wejście do Nexusa wybrać | zespół (git) | tak |
+| `10-zakres-pracy.md` | Co Nexus robi bez pytania, co po zatwierdzeniu, a co zostaje Tobie | zespół (git) | tak |
+| `11-agent-ai-co-to.md` | Agent AI – co to jest i czym różni się od czatu | zespół (git) | tak |
+| `12-nagranie-z-dyktafonu-na-tekst.md` | Jak przepisać nagranie z dyktafonu na tekst | zespół (git) | tak |
+| `13-tlumaczenie-pdf-z-angielskiego.md` | Jak przetłumaczyć PDF z angielskiego na polski bez utraty układu | zespół (git) | tak |
+| `14-jak-dziala-danaco-nexus.md` | Jak działa Danaco Nexus | zespół (git) | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.

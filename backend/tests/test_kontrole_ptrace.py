@@ -1,4 +1,4 @@
-"""Kontrola „ptrace” (Z76): ``kernel.yama.ptrace_scope`` co najmniej 1."""
+"""Kontrola „ptrace”: ``kernel.yama.ptrace_scope`` co najmniej 1."""
 
 from __future__ import annotations
 

@@ -5,7 +5,36 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
-### Runda 2: konta, skrzynki i dane po decyzjach 33–36 (12.10.2026)
+### Izolacja narzędzi, bez szyfrowania dysku, dokumentacja (12.10.2026)
+
+- **Izolacja narzędzi domyślnie włączona (decyzja 55):** `NEXUS_NARZEDZIA_IZOLACJA` ma domyślnie wartość `wlaczona`.
+  Bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (izolacja nie wyłącza się po
+  cichu). Nowa kontrola `izolacja narzędzi` w `nexus-cli doctor`. Potwierdzenie na przedsionku przed produkcją i lista
+  programów do sprawdzenia: `dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md`.
+- **Bez szyfrowania dysku (decyzja 54):** usunięta kontrola `szyfrowanie dysku` i ustawienie
+  `NEXUS_SZYFROWANIE_DYSKU_WYMAGANE`; architektura, roadmapa i backlog zapisują decyzję.
+- **Godziny dostępu dziecka (decyzja 50):** `rodziny_zasady_dzieci.godziny_dostepu` (rewizja `0010`), pole
+  `godziny_dostepu` w ustawieniach dziecka (punkt dla panelu Home) i `access_windows` w `zasady-profilu` dla `kind:
+  "family"` (kształt z ADR-0060 Nexus One). Panel rodziny jest w Nexus Home; kontrakt dla niego w
+  `dokumentacja/integracje/nexus-one.md`.
+- **Dokumentacja (decyzja 53):** README katalogów według standardu (Cel, Kto korzysta, Wykaz, Sprzątanie), usunięte
+  dokumenty nieaktualne (projekt dokumentów prawnych 1.4, rozdział witryny, otwarta decyzja o nazwach skrzynek,
+  szkice stron zaufania), pulpit lejka i raport marży oznaczone jako historyczne (raport marży prowadzi Nexus Home,
+  decyzja 56), teksty o usuwaniu konta i planach zgodne z decyzjami 33–37.
+
+- **Poczta bez limitów zależnych od planu i stażu (decyzja 37):** uzgodnienie wznawia skrzynki wstrzymane dawniej,
+  zdejmuje z nich limit miejsca i wpis na liście nowych skrzynek; przestrzeń konta na pliki nie liczy poczty;
+  plan hosta poczty nie ustawia dławika adresatów ani progu nowych skrzynek (zostaje limit adresatów jednej
+  wiadomości i jej rozmiaru).
+- **Raport marży (decyzja 56):** timer raportu marży wywołuje Nexus Home i jest włączany na serwerze produkcji.
+- **Witryna i portal (decyzja 41):** `danaco-nexus.pl` to strona Nexus Home; portal Nexusa działa pod
+  `nexus.danaco-nexus.pl`.
+- **Licencja i metryki (decyzja 58):** plik `LICENSE`; w dokumentach twórca „Danaco Holding Group Sp. z o.o. (Dariusz
+  Naharnowicz)” i status „Deweloperski”.
+- **Nazwy zamiast kodów:** kody zadań i decyzji roboczych w dokumentach, komentarzach i testach zastąpione opisem;
+  lista kontrolna CLI i rejestr czynności używają nazw pozycji.
+
+### Konta, skrzynki i dane po decyzjach 33–36 (12.10.2026)
 
 - **Skrzynki (decyzje 33 i 34):** Nexus nie zakłada skrzynek. Zniknęły trasy `POST /api/poczta/skrzynki` i
   `GET /api/poczta/skrzynki/sprawdz`, usługa zakładania, reguły nazw, wiadomość powitalna i ustawienie
@@ -21,7 +50,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   usunięcie nadal są odrzucane. Zamyka decyzję otwartą o retencji `audit_log` przy usunięciu konta.
 - **Rewizja `0009`:** `konta_home.dane_platne_usuniete_at` (kolumna opcjonalna).
 
-### Rodziny i organizacje dla Nexus One (etap E5; 11.10.2026)
+### Rodziny i organizacje dla Nexus One (11.10.2026)
 
 - **Zasady profilu przeglądarki z konta**: `GET /api/nexus-one/zasady-profilu` zwraca prawdziwy profil —
   `business` z zasadami organizacji albo `family` z zasadami złożonymi z ustawień rodzica (blokada stron albo
@@ -35,7 +64,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Punkty wewnętrzne dla panelu Nexus Home** `/api/wewnetrzne/konta/{sub}/…` z sekretem
   `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`; opis w `umowy/rodzina-firma`.
 
-### Zabezpieczenia i audyt, etap 6 (11.10.2026)
+### Zabezpieczenia i audyt (11.10.2026)
 
 - **Klucze urządzeń**: rewizja `0005` dodaje `device_tokens.expires_at` i `scope`. Klucz ma termin (domyślnie 180 dni,
   `NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI`; istniejące klucze dostały 180 dni od migracji) i zakresy rodzaju urządzenia
@@ -57,7 +86,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - Zmiany nie były sprawdzone uruchomieniem testów (zakaz właściciela) — tylko `ruff`, `mypy` na zmienionych plikach
   i `tsc --noEmit`.
 
-### Realizacja audytu A2, część bezpieczeństwa (11.10.2026)
+### Realizacja audytu, część bezpieczeństwa (11.10.2026)
 
 - **Rewizje:** audyt przenumerowany na `0005` (po rodzinach `0004`); `0006` — kolumna `device_tokens.tryb_ostrzegawczy`;
   `0007` — kolumna `runs.zakresy_klucza`.
@@ -72,7 +101,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Wylogowanie jednokrotne z Home:** odbiorca back-channel logout `POST /api/auth/home/wylogowanie-zaplecza`
   (`home/wylogowanie.py`): podpis, wymagane `exp`, `iat` w oknie dwóch godzin, `jti` jednorazowe, koniec sesji po `sid`
   albo `sub`.
-- **Dziennik audytowy:** los wpisów po usunięciu konta rozstrzyga decyzja 35 (patrz „Runda 2” niżej); retencji czasowej
+- **Dziennik audytowy:** los wpisów po usunięciu konta rozstrzyga decyzja 35 (patrz „Konta, skrzynki i dane po decyzjach 33–36” niżej); retencji czasowej
   dziennika nie ma.
 - **Dzienniki aplikacji:** ogon błędu CLI skrócony do 500 znaków, wiersze spoza JSON bez treści.
 
@@ -173,7 +202,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ### Konfiguracja Claude Code CLI agenta (plan naprawczy, część G; 02.10.2026)
 
-- **Polecenia „/” (G0)**: lista dozwolonych w runnerze (`agent/polecenia.py`) zamiast przepuszczania
+- **Polecenia „/”**: lista dozwolonych w runnerze (`agent/polecenia.py`) zamiast przepuszczania
   wszystkiego — `/config`, `/model`, `/effort`, `/mcp`, `/heapdump` i inne zmieniające konfigurację
   albo konto silnika nie trafiają do CLI; skille pracy (`/simplify`, `/code-review`, `/security-review`,
   `/verify`, `/run`, `/init` w sesji Kod, `/compact`, `/goal`, `/recap`) działają; `/context`, `/usage`,
@@ -204,7 +233,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 - **Klucze darmowych API** (`/etc/danaco/klucze`: pixabay, freesound, smithsonian) widoczne w piaskownicy tylko
   do odczytu — `pixabay`, `freesound` i `muzea-cc0` działają w `run_program`; reszta `/etc/danaco` niewidoczna.
-- **Zapis programów w piaskownicy** (audyt zapisu programów, N1–N4): zmienne `/etc/environment` wskazujące katalogi
+- **Zapis programów w piaskownicy** (audyt zapisu programów): zmienne `/etc/environment` wskazujące katalogi
   zapisu dostają katalog uruchomienia (`piaskownica.srodowisko_programow`), także w terminalu i poleceniach modułu
   Kod; pnpm, npm, Gradle i Maven piszą do **trwałej pamięci budów konta** (`<cache_dir>/budowy-kont/<konto>`,
   limit 6 GB, znika z kontem); Flutter dostaje zapisywalne kopie blokady i wtyczki Gradle
@@ -216,7 +245,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Katalog programów**: bez klientów płatnych API obrazu, wideo i mowy, XTTS-v2 i ACE-Step w Pythonie;
   muzykę i piosenki agent tworzy silnikiem C++ (`acestep-ace-lm` → `acestep-ace-synth`).
 
-### Nexus One E1–E2: logowanie OIDC i API przeglądarki (PR #54)
+### Nexus One: logowanie OIDC i API przeglądarki (PR #54)
 
 - **Dostawca OIDC** (`/.well-known/openid-configuration`, `/.well-known/jwks.json`, `/oauth/*`): kod z PKCE,
   rotacja refresh tokenów z wykrywaniem ponownego użycia, `revoke` i `end-session`; zakres i `resource`
@@ -232,7 +261,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   przy kroku `browser_*` odrzuconym dla konta próbnego; serwery agenta jako osobne kopie w `/danaco-nexus/danaco-programs`;
   `wgraj.sh` nie zostawia kopii zapasowych po udanym wgraniu.
 
-### Nexus One E2: rozmowy incognito i link z edycją
+### Nexus One: rozmowy incognito i link z edycją
 
 - **Rozmowy incognito** (`POST /api/conversations` z `{"incognito": true}`, sesja i Bearer): poza listą, eksportem
   konta, modułem Pliki, historią zadań i bazą wiedzy; kasowane z plikami i zapisem sesji CLI po `DELETE` albo po
@@ -242,20 +271,20 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   zapis nowej wersji przez publiczny WebDAV, wybór „Tylko podgląd / Może edytować” w module Chmura.
   Kontrakt: `docs/integracje/nexus-one.md`, rozdz. 3.
 
-### Serwer, dane i brama (naprawy po audycie, tor R1, etap 2)
+### Serwer, dane i brama (naprawy po audycie, tor serwerowy)
 
 - **Certyfikat poczty:** kopia z dowolnego katalogu wystawcy (zapasowy ZeroSSL), timer dobowy i kontrola
-  portów 25/465/587/993 po każdej kopii (Z77, `deploy/poczta/PROBA-PRZEKAZNIKA.md`).
-- **Jądro:** `kernel.yama.ptrace_scope = 1` z wdrożenia i kontrola doctor „ptrace” (Z76).
-- **Jednostki:** aplikacja startuje po Valkey; sprawdzenie po zimnym starcie `deploy/serwer/po-starcie.sh` (Z55);
-  utwardzenie zgodne z piaskownicą bwrap i limity pamięci — ocena `systemd-analyze security` 8,3 → 3,0 (Z51).
-- **Baza:** rola aplikacji bez superużytkownika (Z29).
-- **Przedsionek:** oddzielenie od produkcji — konto, rola bazy, własny Valkey, token Qdranta; za przełącznikami (Z30).
-- **DNS:** gotowe rekordy CAA i harmonogram egzekwowania DMARC/MTA-STS (Z58); warianty dla nexus.mail.pl (Z59).
-- **Programy agenta:** sumy SHA-256 w rejestrze i kontrola „sumy programów” (Z80, część w repozytorium).
-- **Porządki:** test pilnujący braku układu starego serwera (Z79); dokumentacja na układ ns341156 (Z78).
+  portów 25/465/587/993 po każdej kopii (`deploy/poczta/PROBA-PRZEKAZNIKA.md`).
+- **Jądro:** `kernel.yama.ptrace_scope = 1` z wdrożenia i kontrola doctor „ptrace”.
+- **Jednostki:** aplikacja startuje po Valkey; sprawdzenie po zimnym starcie `deploy/serwer/po-starcie.sh`;
+  utwardzenie zgodne z piaskownicą bwrap i limity pamięci — ocena `systemd-analyze security` 8,3 → 3,0.
+- **Baza:** rola aplikacji bez superużytkownika.
+- **Przedsionek:** oddzielenie od produkcji — konto, rola bazy, własny Valkey, token Qdranta; za przełącznikami.
+- **DNS:** gotowe rekordy CAA i harmonogram egzekwowania DMARC/MTA-STS; warianty dla nexus.mail.pl.
+- **Programy agenta:** sumy SHA-256 w rejestrze i kontrola „sumy programów” (część w repozytorium).
+- **Porządki:** test pilnujący braku układu starego serwera; dokumentacja na układ ns341156.
 
-### Realizacja audytu A2, część funkcjonalna (11.10.2026)
+### Realizacja audytu, część funkcjonalna (11.10.2026)
 
 - **Scalenia:** `rodzina-firma` (rewizja `0004`), `zgodnosc-umow` i `poczta-hosta`.
 - **Kopie zapasowe (decyzja z 11.10.2026):** kontrola „kopia zapasowa” tylko informuje (bez oceny świeżości i składników);
@@ -272,17 +301,17 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   na domenie głównej), rejestr czynności i mapa danych (rodziny, organizacje), cennik kredytów z 04.10, ROADMAPA,
   BACKLOG i architektura (wyzwalacz bramek wykreślony decyzją o testach, limit zadań w tle, cykl życia danych).
 
-## [2026-09-29] — wydanie 20260929-010654-ab8663d (naprawy po audycie, runda 1)
+## [2026-09-29] — wydanie 20260929-010654-ab8663d (naprawy po audycie)
 
-Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykonawcy.
+Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych niż serwerowy dopisują ich wykonawcy.
 
-### Serwer, dane i brama (tor R1)
+### Serwer, dane i brama (tor serwerowy)
 
-- **Qdrant z kluczem API** i kontrola doctor pytająca zawsze o `/collections` (Z05).
-- **Powiadomienia** o upadku usług (`danaco-powiadom@`, `OnFailure=`) i kontrola cykliczna (Z18).
-- **Przedsionek** bez wskazań na pliki produkcji i kontrola „ścieżki etapu” (Z13); kontrole „limit czasu zadania”
-  (Z14) i „pliki konfiguracji” z runbookiem rotacji sekretów (Z15); przegląd sekretów w katalogu programów (Z16);
-  archiwa poza repozytorium (Z07).
+- **Qdrant z kluczem API** i kontrola doctor pytająca zawsze o `/collections`.
+- **Powiadomienia** o upadku usług (`danaco-powiadom@`, `OnFailure=`) i kontrola cykliczna.
+- **Przedsionek** bez wskazań na pliki produkcji i kontrola „ścieżki etapu”; kontrole „limit czasu zadania”
+  i „pliki konfiguracji” z runbookiem rotacji sekretów; przegląd sekretów w katalogu programów;
+  archiwa poza repozytorium.
 
 ## [2026-09-28] — wydanie 20260928-225754-d8c2131 i wcześniejsze wydania na ns341156
 
@@ -861,7 +890,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   `kroje/kroje.css` i podmienia odsyłacze — razem z `preconnect` do Google i `@import`
   w arkuszach. Rodzina spoza repozytorium (krój firmowy, płatny) zostaje bez zmian i wraca
   w wyniku. Rejestr narzędzi: 98 → 99. Rejestr czynności przetwarzania dostał pozycję
-  **CZ-15** (strona opublikowana pod `/s/<adres>/`): kto jest administratorem wobec
+  **„strona użytkownika”** (strona opublikowana pod `/s/<adres>/`): kto jest administratorem wobec
   odwiedzających, jakie dane wychodzą przy odwołaniach do cudzych serwerów i czym to
   ograniczamy.
 - **Szablony aplikacji przestały być niewidoczne (`app_templates`, `app_from_template`).**
@@ -1066,7 +1095,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   a nie limit z katalogu planów, rozstrzyga, ile osób zmieści się w grupie.
   Testy: `backend/tests/test_grupy.py`, `frontend/src/platnosci/grupa.test.tsx`.
 - **Terminal modułu Kod: nazwa programu, limit tempa, wykaz właścicieli pod blokadą.**
-  Trzy usterki zgłoszone przez parę P10. (1) Wykaz dozwolonych programów sprawdzał samą
+  Trzy usterki zgłoszone przez parę wykonawców. (1) Wykaz dozwolonych programów sprawdzał samą
   nazwę pliku, więc `./git` z własnego projektu przechodził jako „git” — program podaje się
   teraz nazwą, a ścieżkę rozwiązuje PATH piaskownicy. (2) Wykonywanie poleceń nie miało
   ograniczenia tempa, a każde polecenie to proces, który potrafi zająć rdzeń na minuty;
@@ -1084,7 +1113,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   Żadnej zmiennej `NEXUS_*`. Wykaz jest dodający, nie odejmujący — nowa zmienna
   konfiguracji nie przecieka sama z siebie. Testy: `backend/tests/test_piaskownica.py`
   (podstawiona zmienna z sekretem nie dociera do wnętrza).
-  Usterkę zgłosiła para P10 z fali „dostępność, wydajność, bezpieczeństwo”.
+  Usterkę zgłosiła para wykonawców z fali „dostępność, wydajność, bezpieczeństwo”.
 - **Agent nie widzi już plików serwera.** Instrukcja trybu Kod mówiła „nie wychodź poza
   katalog projektu”, ale niczego to nie egzekwowało: `Read` i `Bash` przyjmują ścieżki
   bezwzględne, więc sesja programistyczna mogła przeczytać kod samego Nexusa, cudze projekty
@@ -1268,7 +1297,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   Testy: `extension/testy/przybornik.test.ts`, `backend/tests/test_przybornik.py`.
 - **Rozpoznawanie twarzy** (`find_faces`): wykrywanie twarzy i grupowanie zdjęć tej samej
   osoby — do porządkowania archiwum rodzinnego. Czynność jest opisana w rejestrze RODO
-  (CZ-14) wraz z dwiema sprawami do zamknięcia przed wejściem do sklepów z aplikacjami:
+  wraz z dwiema sprawami do zamknięcia przed wejściem do sklepów z aplikacjami:
   licencją modeli InsightFace i podstawą przetwarzania danych biometrycznych.
 - **Trzy sposoby mówienia do Nexusa.** Obok pisania i rozmowy głosowej doszło dyktowanie:
   mikrofon w polu wiadomości nagrywa wypowiedź, a rozpoznany tekst dopisuje się do tego, co
@@ -1784,7 +1813,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   i cudzy adres kanoniczny były zgłaszane przy wstawianiu szablonu — czyli kilkanaście kroków
   przed publikacją, gdy jeszcze nikogo nie dotyczyły. `site_publish` sprawdza to teraz
   ponownie i oddaje w polu `do_sprzatniecia`, z poleceniem wymienienia tego użytkownikowi,
-  zanim kliknie potwierdzenie. Rejestr czynności (CZ-15) mówił, że takiej kontroli brakuje;
+  zanim kliknie potwierdzenie. Rejestr czynności mówił, że takiej kontroli brakuje;
   ten brak jest zamknięty.
 - **Cudzy adres kanoniczny w szablonie jest zgłaszany.** 24 z 81 zbudowanych szablonów
   kolekcji ma w podstronach `<link rel="canonical">` albo `og:url` wskazujący witrynę
@@ -1911,7 +1940,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   wnoszą do Nexusa dane osób, które nie zawarły z Danaco umowy: rozpoznawanie twarzy,
   czytanie stron przez dodatek, szkice odpowiedzi na SMS i zawartość ekranu telefonu.
   Decyzja właściciela: **administratorem jest użytkownik**, Danaco jest podmiotem
-  przetwarzającym. Zapisane w rejestrze (CZ-14, CZ-16, CZ-17) i w dokumencie zgodności
+  przetwarzającym. Zapisane w rejestrze („wizerunek”, „szkice SMS”, „zawartość ekranu telefonu”) i w dokumencie zgodności
   (§6.3c) razem ze skutkami: umowa powierzenia dla klientów biznesowych, wyłączenie
   „na użytek własny” dla konsumentów i obowiązki z art. 28 oraz art. 30 ust. 2.
 
@@ -1958,7 +1987,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   otwierający panel Nexusa nad dowolną inną aplikacją; przycisk „ekran” wysyła do asystenta
   zrzut ekranu (zgoda systemowa za każdym razem) i/lub tekst odczytany przez opcjonalną
   usługę dostępności. Ani polityka, ani rejestr o tym nie mówiły. To najszersza kategoria
-  danych w produkcie — na ekranie może być dosłownie wszystko. Dopisany **CZ-17**
+  danych w produkcie — na ekranie może być dosłownie wszystko. Dopisany **„zawartość ekranu telefonu”**
   i §6.3b z gotowym brzmieniem akapitu polityki. Przegląd całego manifestu przy okazji:
   czternaście uprawnień, wszystkie faktycznie używane — problemem nie był nadmiar
   uprawnień, tylko brak opisu trzech z nich w dokumentach.
@@ -1970,7 +1999,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   ale **nie było jej ani w polityce prywatności, ani w rejestrze czynności** — słowo „SMS”
   nie padało w `docs/zgodnosc/` ani razu. Treść wiadomości to dane osobowe nadawcy, który
   z Danaco umowy nie zawierał, a bywa, że dane szczególnej kategorii. Dopisany wpis
-  **CZ-16** do rejestru i §6.3a do dokumentu zgodności, z gotowym brzmieniem akapitu
+  **„szkice SMS”** do rejestru i §6.3a do dokumentu zgodności, z gotowym brzmieniem akapitu
   polityki do zatwierdzenia. Poprawiony też mylący komentarz w `SmsReader.kt` („nic nie
   jest zapisywane ani wysyłane” — prawda o tym pliku, nieprawda o funkcji).
 

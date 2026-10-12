@@ -21,17 +21,26 @@ PostgreSQL (5433), poza tym rozdzielone: kod, dane, konfiguracja, baza, sekrety 
 i produkcji (`PRZEDSIONEK_UZYTKOWNIK`, dziś `danaco-nexus`); po oddzieleniu przedsionka
 (`repozytorium/platforma/kontrole/ODDZIELENIE-PRZEDSIONKA.md`) chmura testowa przechodzi na jego konto razem z resztą.
 
-## Pliki
+## Cel
 
-| Plik | Co robi |
-|---|---|
-| `Caddyfile.szablon` | serwer FrankenPHP; symbole `{{CHMURA_DANE}}` (katalog danych etapu z `nextcloud/`, obok `../konfiguracja`) i `{{CHMURA_PORT}}` |
-| `php.szablon/nextcloud.ini.szablon` | ustawienia PHP; pliki tymczasowe w `{{CHMURA_DANE}}/tmp` |
-| `sso-sekret.caddy` | `X-Nexus-User` dociera do PHP tylko z sekretem Caddy hosta |
-| `konfiguracja.sh` | baza, instalacja i konfiguracja systemowa Nextcloud, `user_saml`, hasło aplikacji dla Nexusa; idempotentny |
-| `occ.sh` | `occ` z uprawnieniami usługi; Nexus zakłada nim konta klientów (`nexus-<id>`) |
-| `przedsionek.sh` | zakłada i utrzymuje chmurę testową przedsionka |
-| `sprawdz-sso-sekret.sh` | test: bez poprawnego sekretu `X-Nexus-User` nikogo nie loguje |
+Instalacja i obsługa chmury osobistej Nexusa (Nextcloud na FrankenPHP): dwie instancje, produkcji i przedsionka, szablony konfiguracji, skrypty zakładania kont i sprawdzania logowania jednokrotnego.
+
+## Kto korzysta
+
+Administrator serwera i zespół Nexusa; skrypty wołają instalacja produkcji i przedsionek.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `Caddyfile.szablon` | serwer FrankenPHP; symbole `{{CHMURA_DANE}}` (katalog danych etapu z `nextcloud/`, obok `../konfiguracja`) i `{{CHMURA_PORT}}` | zespół (git) | tak |
+| `php.szablon/nextcloud.ini.szablon` | ustawienia PHP; pliki tymczasowe w `{{CHMURA_DANE}}/tmp` | zespół (git) | tak |
+| `sso-sekret.caddy` | `X-Nexus-User` dociera do PHP tylko z sekretem Caddy hosta | zespół (git) | tak |
+| `konfiguracja.sh` | baza, instalacja i konfiguracja systemowa Nextcloud, `user_saml`, hasło aplikacji dla Nexusa; idempotentny | zespół (git) | tak |
+| `occ.sh` | `occ` z uprawnieniami usługi; Nexus zakłada nim konta klientów (`nexus-<id>`) | zespół (git) | tak |
+| `przedsionek.sh` | zakłada i utrzymuje chmurę testową przedsionka | zespół (git) | tak |
+| `sprawdz-sso-sekret.sh` | test: bez poprawnego sekretu `X-Nexus-User` nikogo nie loguje | zespół (git) | tak |
 
 Wartości produkcji (`CHMURA_DANE`, `CHMURA_PORT=8940`) leżą w `repozytorium/platforma/kontrole/wartosci-ns341156.env` i dają pliki
 identyczne co do bajtu z dotychczasowymi. `przedsionek.sh` renderuje te same szablony z podmienionymi
@@ -56,7 +65,7 @@ Rola i baza pochodzą wyłącznie z parametru: skrypt uruchomiony dla drugiej in
 ## Chmura przedsionka pod ścieżką
 
 Adres `https://test.danaco-nexus.pl/chmura/` nie wymaga zmian DNS ani certyfikatu. Caddy hosta (blok `test.`
-w `repozytorium/platforma/caddy/danaco-nexus.caddy`) zdejmuje prefiks `/chmura` i łączy się z FrankenPHP **z adresu
+w `repozytorium/platforma/caddy/danaco-nexus-home.caddy`) zdejmuje prefiks `/chmura` i łączy się z FrankenPHP **z adresu
 127.0.0.2** (`transport http { local_address 127.0.0.2 }`). Nextcloud dokleja `/chmura` do adresów
 (`overwritewebroot`) tylko połączeniom z tego adresu (`overwritecondaddr ^127\.0\.0\.2$`). Nexus przedsionka
 łączy się wprost z `127.0.0.1:8945` i dostaje odnośniki WebDAV bez prefiksu — inaczej
@@ -126,3 +135,7 @@ danaco-nexus-chmura-cron-przedsionek.timer`, puste `NEXUS_CHMURA_URL` w `przedsi
 `DROP DATABASE nextcloud_test; DROP ROLE nextcloud_test;`, usunięcie `przedsionek/dane/nextcloud`,
 `przedsionek/konfiguracja/chmura*` i `/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek`; blok `/chmura`
 w Caddy hosta zostaje nieszkodliwy (502) do kolejnej zmiany pliku witryny.
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.

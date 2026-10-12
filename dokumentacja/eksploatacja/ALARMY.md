@@ -10,8 +10,8 @@ zmienić. Alarmy oceniają stan systemu z bazy i metryk; nie zastępują dzienni
 
 Administrator serwera. Instalacja jednostek i timera należy do niego — repozytorium dostarcza tylko szablony,
 a szablony alarmów (`danaco-nexus-alarmy.service` i `.timer`) leżą w gałęzi `brama-niezawodnosc` repozytorium
-platformy, która scala się tylko razem z instalacją. Adres e-maila z alarmami (`/etc/danaco/powiadom.env`) wyznacza
-właściciel.
+platformy, która scala się tylko razem z instalacją. Alarmy o awariach idą na adres `support@danaco-nexus.pl` (decyzja
+właściciela 48), ustawiany w `/etc/danaco/powiadom.env`.
 
 ## Jak to działa
 

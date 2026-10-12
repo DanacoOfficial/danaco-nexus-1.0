@@ -5,8 +5,8 @@
 | **Produkt** | Danaco Nexus |
 | **Rodzaj** | Personal AI Workspace |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Dariusz Naharnowicz |
-| **Wersja** | etap 1B |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
 | **Status** | Deweloperski |
 | **Data** | 2026-10-11 |
 
@@ -46,37 +46,39 @@ obejmuje, mówi rozdz. 5 rejestru czynności.
 
 | Tabela | Plik | Dane osobowe | Czynność |
 |---|---|---|---|
-| `portal_messages` | `backend/nexus/models/portal.py` | tak | CZ-4 |
+| `portal_messages` | `backend/nexus/models/portal.py` | tak | „formularz kontaktu” |
 | `portal_content` | `backend/nexus/models/portal.py` | nie — treść redakcyjna portalu | — |
-| `konta_home` | `backend/nexus/models/konta_home.py` | **tak — adres e-mail, nazwa, plan i rola konta** (pamięć odpowiedzi Home o koncie) | CZ-1 |
-| `logowania_home` | `backend/nexus/models/konta_home.py` | nie — stan logowania w toku (skrót stanu, weryfikator PKCE, nonce), wygasa po kilku minutach | CZ-2 |
-| `obciazenia_home` | `backend/nexus/models/konta_home.py` | tak — obciążenia kredytów konta czekające na zaksięgowanie w Home | CZ-13 |
-| `oidc_hasla_chmury` | `backend/nexus/models/nexus_one.py` | tak — hasła WebDAV urządzeń konta | CZ-12 |
-| `lejek_zrodla_wejscia` | `backend/nexus/models/lejek.py` | tak — źródło wejścia konta (UTM, strona wejścia, domena odsyłająca) | CZ-1 |
-| `lejek_zdarzenia` | `backend/nexus/models/lejek.py` | tak — zdarzenia lejka powiązane z kontem | CZ-1 |
-| `module_jobs` | `backend/nexus/models/tworczy.py` | tak — zadania modułów twórczych: dane wejściowe i wynik | CZ-5 |
+| `konta_home` | `backend/nexus/models/konta_home.py` | **tak — adres e-mail, nazwa, plan i rola konta** (pamięć odpowiedzi Home o koncie) | „prowadzenie konta” |
+| `logowania_home` | `backend/nexus/models/konta_home.py` | nie — stan logowania w toku (skrót stanu, weryfikator PKCE, nonce), wygasa po kilku minutach | „utrzymanie sesji” |
+| `obciazenia_home` | `backend/nexus/models/konta_home.py` | tak — obciążenia kredytów konta czekające na zaksięgowanie w Home | „kredyty konta” |
+| `oidc_hasla_chmury` | `backend/nexus/models/nexus_one.py` | tak — hasła WebDAV urządzeń konta | „poczta, kalendarz i chmura” |
+| `lejek_zrodla_wejscia` | `backend/nexus/models/lejek.py` | tak — źródło wejścia konta (UTM, strona wejścia, domena odsyłająca) | „prowadzenie konta” |
+| `lejek_zdarzenia` | `backend/nexus/models/lejek.py` | tak — zdarzenia lejka powiązane z kontem | „prowadzenie konta” |
+| `module_jobs` | `backend/nexus/models/tworczy.py` | tak — zadania modułów twórczych: dane wejściowe i wynik | „praca agenta na materiałach” |
 | `agenci_uzytkownika` | `backend/nexus/models/agenci.py` | tak — treść pracy (własne opisy agentów konta) | do uzupełnienia przy przeglądzie |
 | `pliki_katalogi` | `backend/nexus/models/pliki.py` | tak — nazwy i opisy katalogów konta | do uzupełnienia przy przeglądzie |
 | `ustawienia_konta` | `backend/nexus/models/ustawienia.py` | tak — preferencje konta | do uzupełnienia przy przeglądzie |
-| `rodziny`, `rodziny_czlonkowie`, `rodziny_zaproszenia`, `rodziny_zasady_dzieci` | `backend/nexus/models/rodziny_organizacje.py` | tak — przynależność kont do rodziny, role, adres e-mail osoby zaproszonej, skrót kodu zaproszenia, ustawienia profilu dziecka | CZ-18 |
-| `organizacje`, `organizacje_czlonkowie`, `organizacje_zaproszenia`, `organizacje_zasady` | `backend/nexus/models/rodziny_organizacje.py` | tak — przynależność kont do organizacji, role, adres e-mail osoby zaproszonej, skrót kodu zaproszenia, zasady Chromium | CZ-18 |
-| `audit_log` | `backend/nexus/models/audyt.py` | tak — dziennik audytowy tylko do dopisywania: podmiot (sesja, urządzenie, aplikacja, agent), identyfikator konta, działanie, przedmiot, wynik, adres klienta, `run_id` | CZ-19 |
-| `nadzor_zdarzenia` | `backend/nexus/models/rodziny_organizacje.py` | tak — dziennik zmian ustawień rodzin i organizacji (konto wykonujące, rodzaj zmiany) | CZ-18 |
-| `sessions` | `backend/nexus/db.py` | tak | CZ-2 |
-| `settings` | `backend/nexus/db.py` | skrót hasła administratora | CZ-2 |
-| `device_tokens` | `backend/nexus/db.py` | tak | CZ-9 |
-| `conversations` | `backend/nexus/db.py` | tak — treść pracy | CZ-5 |
-| `messages` | `backend/nexus/db.py` | tak — treść pracy | CZ-5 |
-| `files` | `backend/nexus/db.py` | tak — metadane; treść w magazynie plików | CZ-5 |
-| `runs` | `backend/nexus/db.py` | pośrednio — status i zużycie tokenów | CZ-5 |
-| `run_events` | `backend/nexus/db.py` | tak — zdarzenia przebiegu | CZ-5 |
-| `tool_calls` | `backend/nexus/db.py` | tak — dane wejściowe narzędzi | CZ-5 |
-| `research_collections` | `backend/nexus/models/research.py` | tak — materiały użytkownika | CZ-5 |
-| `research_sources` | `backend/nexus/models/research.py` | tak — materiały użytkownika | CZ-5 |
-| `research_notes` | `backend/nexus/models/research.py` | tak — materiały użytkownika | CZ-5 |
-| `research_reports` | `backend/nexus/models/research.py` | tak — materiały użytkownika | CZ-5 |
-| `biuro_oczekujace` | `backend/nexus/models/biuro.py` | tak — treść wiadomości do wysłania | CZ-5 |
-| `push_subscriptions` | `backend/nexus/models/push.py` | tak | CZ-8 |
+| `rodziny`, `rodziny_czlonkowie`, `rodziny_zaproszenia`, `rodziny_zasady_dzieci` | `backend/nexus/models/rodziny_organizacje.py` | tak — przynależność kont do rodziny, role, adres e-mail osoby zaproszonej, skrót kodu zaproszenia, ustawienia profilu dziecka | „rodziny i organizacje” |
+| `organizacje`, `organizacje_czlonkowie`, `organizacje_zaproszenia`, `organizacje_zasady` | `backend/nexus/models/rodziny_organizacje.py` | tak — przynależność kont do organizacji, role, adres e-mail osoby zaproszonej, skrót kodu zaproszenia, zasady Chromium | „rodziny i organizacje” |
+| `audit_log` | `backend/nexus/models/audyt.py` | tak — dziennik audytowy tylko do dopisywania: podmiot (sesja, urządzenie, aplikacja, agent), identyfikator konta, działanie, przedmiot, wynik, adres klienta, `run_id` | „dziennik audytowy” |
+| `nadzor_zdarzenia` | `backend/nexus/models/rodziny_organizacje.py` | tak — dziennik zmian ustawień rodzin i organizacji (konto wykonujące, rodzaj zmiany) | „rodziny i organizacje” |
+| `poczta_skrzynki`, `poczta_skrzynki_hasla` | `backend/nexus/models/skrzynki.py`, `backend/nexus/skrzynki/model.py` | tak — adres skrzynki założonej wcześniej przez Nexusa w domenie `nexus.mail.pl`, stan, zajętość, identyfikatory haseł aplikacji i ich etykiety (same hasła są tylko na serwerze poczty); od decyzji 33 i 34 Nexus nowych skrzynek nie zakłada | „poczta, kalendarz i chmura” |
+| `poczta_skrzynki_nagrobki` | `backend/nexus/models/skrzynki.py`, `backend/nexus/skrzynki/model.py` | nie — skrót adresu usuniętej skrzynki i data usunięcia (rezerwacja adresu, bez danych osoby) | „poczta, kalendarz i chmura” |
+| `sessions` | `backend/nexus/db.py` | tak | „utrzymanie sesji” |
+| `settings` | `backend/nexus/db.py` | skrót hasła administratora | „utrzymanie sesji” |
+| `device_tokens` | `backend/nexus/db.py` | tak | „klucze urządzeń” |
+| `conversations` | `backend/nexus/db.py` | tak — treść pracy | „praca agenta na materiałach” |
+| `messages` | `backend/nexus/db.py` | tak — treść pracy | „praca agenta na materiałach” |
+| `files` | `backend/nexus/db.py` | tak — metadane; treść w magazynie plików | „praca agenta na materiałach” |
+| `runs` | `backend/nexus/db.py` | pośrednio — status i zużycie tokenów | „praca agenta na materiałach” |
+| `run_events` | `backend/nexus/db.py` | tak — zdarzenia przebiegu | „praca agenta na materiałach” |
+| `tool_calls` | `backend/nexus/db.py` | tak — dane wejściowe narzędzi | „praca agenta na materiałach” |
+| `research_collections` | `backend/nexus/models/research.py` | tak — materiały użytkownika | „praca agenta na materiałach” |
+| `research_sources` | `backend/nexus/models/research.py` | tak — materiały użytkownika | „praca agenta na materiałach” |
+| `research_notes` | `backend/nexus/models/research.py` | tak — materiały użytkownika | „praca agenta na materiałach” |
+| `research_reports` | `backend/nexus/models/research.py` | tak — materiały użytkownika | „praca agenta na materiałach” |
+| `biuro_oczekujace` | `backend/nexus/models/biuro.py` | tak — treść wiadomości do wysłania | „praca agenta na materiałach” |
+| `push_subscriptions` | `backend/nexus/models/push.py` | tak | „powiadomienia” |
 | `poczta_kolejka` | `backend/nexus/models/korespondencja.py` | **tak — adres odbiorcy i zmienne wiadomości** (m.in. adres IP i urządzenie przy nowym logowaniu, odsyłacz zaproszenia do grupy) do chwili wysyłki; potem sam kod, odbiorca i stan, kasowane po 400 dniach | do uzupełnienia przy przeglądzie |
 
 ## 2. Ciasteczka
@@ -180,14 +182,14 @@ standardowego wyjścia CLI spoza JSON (poziom DEBUG; teraz tylko liczba bajtów)
 | plik do 2 GB | `upload_limit_mb` | `backend/nexus/config.py` |
 | przestrzeń konta według planu (limity podaje Home) | `przestrzen_mb` | `backend/nexus/platnosci/uprawnienia.py`, sprawdzenie `backend/nexus/api/files.py` przez `limity_uzytkownika` |
 | kredyty: 1 za 1000 żetonów wejścia, 5 za 1000 wyjścia, minimum 1 za przebieg | `DOMYSLNIE_1K_WEJSCIE`, `DOMYSLNIE_1K_WYJSCIE`, `DOMYSLNIE_MINIMUM` | `backend/nexus/platnosci/kredyty.py` |
-| zadanie do 2 godzin | `run_timeout_minutes` | `backend/nexus/config.py` |
+| zadanie do 24 godzin (1440 minut) | `run_timeout_minutes` | `backend/nexus/config.py` |
 | model domyślny i zapasowy | `claude_model`, `claude_fallback_model` | `backend/nexus/config.py` |
 
 ---
 
-*Koniec dokumentu. Mapa danych w kodzie — etap 1B, 2026-09-20.*
+*Koniec dokumentu. Mapa danych w kodzie — wersja 1.0, 2026-09-20.*
 
 ---
-*Danaco Nexus — Personal AI Workspace · etap 1B · status Deweloperski*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Danaco Nexus — Personal AI Workspace · wersja 1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
 *Kontakt: support@danaco-nexus.pl*

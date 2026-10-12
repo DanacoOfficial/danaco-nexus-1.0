@@ -314,7 +314,7 @@ describe("Rozwijany", () => {
   });
 });
 
-describe("tytuły i wstępy portalu (karta 6.9)", () => {
+describe("tytuły i wstępy portalu", () => {
   it("dopisuje markę tylko tam, gdzie tytuł jej nie niesie i nie jest długi z „Nexus”", () => {
     expect(tytulZMarka("Cennik")).toBe("Cennik – Danaco Nexus");
     expect(tytulZMarka("Jak działa Danaco Nexus: serwer, agent i pliki")).toBe("Jak działa Danaco Nexus: serwer, agent i pliki");

@@ -1,4 +1,4 @@
-"""Sumy programów agenta w rejestrze katalogu (Z80): skrypt Operatora i kontrola doctor."""
+"""Sumy programów agenta w rejestrze katalogu: skrypt Operatora i kontrola doctor."""
 
 from __future__ import annotations
 

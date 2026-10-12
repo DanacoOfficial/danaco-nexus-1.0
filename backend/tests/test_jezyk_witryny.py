@@ -1,4 +1,4 @@
-"""Bramka języka tekstów witryny (``deploy/seo/jezyk_witryny.py``, karta 6.7)."""
+"""Bramka języka tekstów witryny (``deploy/seo/jezyk_witryny.py``)."""
 
 from __future__ import annotations
 

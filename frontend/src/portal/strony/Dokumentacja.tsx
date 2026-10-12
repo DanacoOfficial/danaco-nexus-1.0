@@ -73,7 +73,7 @@ function TrescStrony({ slug }: { slug: string }) {
   });
 
   if (zasob.ladowanie) {
-    // Wysokość ekranu, jak we wpisach (karta 4.10): stopka portalu nie podskakuje po wczytaniu treści.
+    // Wysokość ekranu, jak we wpisach: stopka portalu nie podskakuje po wczytaniu treści.
     return (
       <div className="min-h-[100svh]">
         <Ladowanie wierszy={4} etykieta="Wczytywanie strony dokumentacji" />

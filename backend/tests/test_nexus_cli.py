@@ -209,7 +209,7 @@ printf '%s\\n' "$WERSJA" "$KONFIGURACJA" "$DOM"
 def test_sudo_dostaje_parametry_i_wszystkie_argumenty(repo: Path, tmp_path: Path) -> None:
     """sudo czyści środowisko: parametry idą wprost, a `--przedsionek` zostaje w argumentach.
 
-    Przedsionek podnosi się na swoje konto (Z30), produkcja — na konto usług.
+    Przedsionek podnosi się na swoje konto, produkcja — na konto usług.
     """
     _wykonywalny(tmp_path / "atrapy" / "sudo", '#!/bin/sh\nfor a in "$@"; do echo "$a"; done\n')
 

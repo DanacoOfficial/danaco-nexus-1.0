@@ -11,7 +11,7 @@ APLIKACJA = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus"
 PRODUKCJA = f"{APLIKACJA}/produkcja"
 PRZEDSIONEK = f"{APLIKACJA}/przedsionek"
 
-#: Zmienne przedsionka po zadaniu Z13: produkcja tylko w gniazdach dane/run.
+#: Zmienne przedsionka po oddzieleniu od produkcji: produkcja tylko w gniazdach dane/run.
 POPRAWNE = {
     "NEXUS_DATABASE_URL": f"postgresql+asyncpg://danaco-nexus@/nexus_przedsionek?host={PRODUKCJA}/dane/run&port=5433",
     "NEXUS_REDIS_URL": f"unix://{PRODUKCJA}/dane/run/valkey.sock?db=2",
@@ -33,7 +33,7 @@ def test_przedsionek_z_samymi_gniazdami_produkcji_przechodzi() -> None:
 
 
 def test_przedsionek_z_katalogami_produkcji_nie_przechodzi() -> None:
-    """Stan sprzed Z13: TMPDIR, pamięć podręczna i token chmury ze wspólnego nexus.env produkcji."""
+    """Stan sprzed oddzielenia: TMPDIR, pamięć podręczna i token chmury ze wspólnego nexus.env produkcji."""
     srodowisko = {
         **POPRAWNE,
         "TMPDIR": f"{PRODUKCJA}/dane/tmp",

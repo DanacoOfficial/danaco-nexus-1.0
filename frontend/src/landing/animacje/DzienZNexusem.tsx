@@ -1,4 +1,4 @@
-// „Dzień z Nexusem” (plan 5.3, A5): słońce-punkt wędruje po łuku dnia w miarę przewijania sekcji,
+// „Dzień z Nexusem”: słońce-punkt wędruje po łuku dnia w miarę przewijania sekcji,
 // a przy trzech porach zapalają się zdania akapitu sekcji 03. Przy ograniczonym ruchu słońce
 // stoi w zenicie i wszystkie trzy zdania są widoczne.
 

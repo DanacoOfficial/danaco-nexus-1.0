@@ -123,7 +123,7 @@ export const kodApi = {
   },
   conversations: (name: string) => request<CodeConversation[]>("GET", `${base(name)}/rozmowy`),
   createConversation: (name: string) => request<CodeConversation>("POST", `${base(name)}/rozmowy`, {}),
-  /** Druga i kolejne sesje: użytkownik wybiera tryb (karta 7.6, decyzja 2.2). */
+  /** Druga i kolejne sesje: użytkownik wybiera tryb. */
   utworzSesje: (name: string, tryb: TrybSesji) =>
     request<CodeConversation>("POST", `${base(name)}/rozmowy`, { tryb }),
   scalSesje: (name: string, id: string) =>

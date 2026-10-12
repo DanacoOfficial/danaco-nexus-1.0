@@ -343,13 +343,15 @@ def test_import_z_chmury_mowi_tym_samym_komunikatem(
 # --- pasek przestrzeni w module Pliki ---
 
 
-def test_pasek_modulu_pliki_liczy_poczte_jak_wysylka(
+def test_pasek_modulu_pliki_nie_liczy_poczty(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    """Pasek pokazuje zajętość, którą sprawdza wysyłka: pliki razem ze skrzynkami poczty.
+    """Poczta nie ma przydziału miejsca (decyzja właściciela 37): zajętość skrzynek nie zmniejsza miejsca na
+    pliki.
 
-    Pasek liczący same pliki pokazywał wolne miejsce, którego wysyłka już nie przyjmowała.
+    Pasek i wysyłka liczą te same pliki konta; skrzynka założona wcześniej przez Nexusa nic do nich nie
+    dolicza.
     """
     owner = przygotuj(client, settings, "poczta@example.com")
     przydzial = _przydzial_probny()
@@ -361,18 +363,17 @@ def test_pasek_modulu_pliki_liczy_poczte_jak_wysylka(
             session.add(
                 Skrzynka(owner_id=owner, adres="jan@nexus.mail.pl", stan=STAN_CZYNNA, uzyte_bajty=5 * MB)
             )
-            # Skrzynka w trakcie usuwania nie zajmuje już miejsca — ani na pasku, ani przy wysyłce.
             session.add(
                 Skrzynka(owner_id=owner, adres="stara@nexus.mail.pl", stan=STAN_USUWANA, uzyte_bajty=7 * MB)
             )
 
     _w_bazie(settings, skrzynki)
     pasek = zawartosc(client)["przestrzen"]
-    assert pasek["zajete"] == 10 + 5 * MB
+    assert pasek["zajete"] == 10
     assert pasek["zajete"] == _w_bazie(settings, lambda database: zajete_miejsce(database, owner))
 
-    # Wysyłka widzi to samo: wolne jest to, co zostało po plikach i poczcie.
-    zapelnij_przestrzen(settings, uuid.UUID(plik.json()["id"]), przydzial - 5 * MB - 100)
+    # Wysyłka widzi to samo: wolne jest to, co zostało po plikach.
+    zapelnij_przestrzen(settings, uuid.UUID(plik.json()["id"]), przydzial - 100)
     assert zawartosc(client)["przestrzen"]["zajete"] == przydzial - 100
     odrzucony = wyslij(client, "raport.txt", 101)
     assert odrzucony.status_code == 413, odrzucony.text

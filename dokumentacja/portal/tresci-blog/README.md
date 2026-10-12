@@ -19,3 +19,25 @@ Instrukcji „jak to zrobić dobrze” tu nie piszemy – te idą do centrum wie
 Dokumentacja modułów mieszka osobno, w `dokumentacja/portal/tresci-startowe`, a poradniki
 i odpowiedzi na częste pytania w `dokumentacja/portal/tresci-wiedza` – te trzy działy nie mogą
 powtarzać tych samych pozycji, bo czytelnik trafia wtedy trzy razy na to samo.
+
+## Cel
+
+Materiały bloga portalu: zmiany w produkcie i praca z Nexusem; instrukcje „jak to zrobić dobrze” należą do centrum wiedzy.
+
+## Kto korzysta
+
+Zespół Nexusa; pliki wczytuje polecenie materialy-portalu.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `01-wydanie-2026-09-21.md` | Wydanie z 21 września 2026 | zespół (git) | tak |
+| `02-prywatnosc-i-dane.md` | Prywatność w Nexusie: gdzie leżą Twoje pliki | zespół (git) | tak |
+| `03-katalog-narzedzi.md` | Katalog narzędzi agenta otwarty w portalu | zespół (git) | tak |
+| `05-plany-nexusa.md` | Plany platformy Nexus i co je różni | zespół (git) | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.

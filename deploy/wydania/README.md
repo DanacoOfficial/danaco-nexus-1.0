@@ -11,13 +11,35 @@ haki wydań `aplikacja.sh` (bramka, skład wersji, kontrole promocji, test dymny
 wołają: `klienci.sh`, `testy-klientow.sh`, `kontrola-liczby-testow.py`, `zgodnosc-blokady.py`,
 oraz `przedsionek-zaloz.sh`, `dym-izolacji.py` i przykłady plików środowiska etapów.
 
+## Cel
+
+Część wydań właściwa Nexusowi: haki bramki i składu wersji, kontrole promocji, test dymny, skrypty klientów oraz wzory plików środowiska etapów (strefa robocza, przedsionek, produkcja). Wspólne skrypty wydań aplikacji Nexus 1.0 leżą w repozytorium głównym.
+
+## Kto korzysta
+
+Administrator serwera i zespół Nexusa; haki woła orkiestrator wydań (zbuduj, wypchnij, cofnij).
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis, w tym tabela „Kroki budowy” sprawdzana testem `test_readme_opisuje_kroki_budowy` | zespół (git) | tak |
+| `aplikacja.sh` | haki wydań: bramka, skład wersji, kontrole promocji, test dymny | zespół (git) | tak |
+| `klienci.sh` | klienci natywni w wydaniu: rozszerzenie, Nexus Desktop i aplikacja Android z wersją z wydania | zespół (git) | tak |
+| `testy-klientow.sh` | testy pulpitu i rozszerzenia w bramce | zespół (git) | tak |
+| `kontrola-liczby-testow.py` | kontrola, że pytest wykonał wszystkie zebrane testy bez cichego odznaczania | zespół (git) | tak |
+| `zgodnosc-blokady.py` | kontrola, że środowisko Pythona wersji ma dokładnie pakiety z blokady `backend/uv.lock` | zespół (git) | tak |
+| `dym-izolacji.py` | test dymny izolacji kont na produkcji i piaskownicy terminala modułu Kod | zespół (git) | tak |
+| `przedsionek-zaloz.sh` | stawia przedsionek na zasobach osobnych od produkcji | zespół (git) | tak |
+| `produkcja.env.example`, `przedsionek.env.example` | wzory plików zmiennych etapów | zespół (git) | tak |
+
 ## Trzy etapy
 
 | Etap | Co to jest | Gdzie widać | Skąd bierze kod |
 |---|---|---|---|
 | **Strefa robocza** | to repozytorium, tu się pracuje | nigdzie publicznie | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus` (ns341156) |
 | **Przedsionek** | gotowe wydanie po bramce, do obejrzenia i sprawdzenia | `https://test.danaco-nexus.pl` (hasło) | `aplikacja/przedsionek/wersja` → `aplikacja/wersje/<znacznik>` |
-| **Produkcja** | to, co widzą użytkownicy | `https://danaco-nexus.pl` | `aplikacja/produkcja/biezaca` → `aplikacja/wersje/<znacznik>` |
+| **Produkcja** | to, co widzą użytkownicy | `https://app.danaco-nexus.pl` (strona produktu i portal: `https://nexus.danaco-nexus.pl`) | `aplikacja/produkcja/biezaca` → `aplikacja/wersje/<znacznik>` |
 
 `aplikacja` to `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus` (`KATALOG_APLIKACJI` w `wydania/nexus.conf`,
 dla usług `NEXUS_APLIKACJA_DIR`; opis układu niżej).
@@ -65,7 +87,7 @@ $W/zbuduj.sh nexus --podglad --kod .
 
 ## Źródło wydania: origin/main
 
-Od fali 0 planu naprawy (28.09.2026) wydania powstają wyłącznie z commitów na `origin/main`.
+Od 28.09.2026 wydania powstają wyłącznie z commitów na `origin/main`.
 Wcześniej produkcja dwa razy jednego dnia stanęła na commicie z gałęzi, której nie było na
 `origin/main`, a drzewo wspólne `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus` bywa na innej gałęzi i z cudzymi
 niezatwierdzonymi zmianami — budowa z niego dawała wydanie niezgodne z żadnym commitem.
@@ -76,7 +98,7 @@ kopię roboczą (`git worktree`, odłączony HEAD, domyślnie `origin/main`; `--
 `.venv` drzewa głównego (`KOPIA_PODPIETE` w `nexus.conf`); `npm ci` w `frontend/` robi hak
 `przygotuj_kopie_aplikacji`.
 Lekkie źródła marki (`marka/`: kod ekranu ładowania i teł, kroje, znak, ikony PWA, kod ruchu,
-dokumenty systemu projektowego) kopia ma z gita (Z61); media pakietów marki (nagrania, plakaty,
+dokumenty systemu projektowego) kopia ma z gita; media pakietów marki (nagrania, plakaty,
 grafiki teł) `frontend/scripts/zasoby.py` bierze z `marka/` drzewa głównego — wskazuje je wspólny
 katalog `.git` (albo `NEXUS_MARKA_MEDIA`). Brak źródła wymaganego przerywa budowę zawsze, brak
 mediów — poza trybem `--media-opcjonalne` (`NEXUS_MEDIA_OPCJONALNE=1`, świeży klon bez pakietów
@@ -95,14 +117,14 @@ Każda wersja niesie `WYDANIE-ZRODLO`: commit, gałąź źródłową i jej stan 
 (także pliki nieśledzone) i `podglad=tak|nie`, a obok `WYDANIE-ZMIANY` — `git status --porcelain`
 z chwili kopiowania artefaktu (pusty plik, gdy drzewo czyste).
 
-**Wydanie tylko ze stanu zatwierdzonego i wypchniętego** (Z45). `zbuduj.sh` odmawia, zanim
+**Wydanie tylko ze stanu zatwierdzonego i wypchniętego**. `zbuduj.sh` odmawia, zanim
 ruszy bramka, gdy katalog nie jest korzeniem repozytorium git, gdy drzewo ma niezatwierdzone
 zmiany albo pliki nieśledzone (nieśledzony moduł w `backend/nexus` trafiłby do wydania i sam
 zarejestrował się w API) i gdy commitu nie ma na żadnej gałęzi zdalnej — wtedy trzeba go wypchnąć,
 a jeśli już jest wypchnięty z innego miejsca, zrobić `git fetch origin`. Po budowie interfejsu
 odmawia też, gdy bramka zmieniła plik śledzony: wydanie nie odpowiadałoby commitowi. Budowa
 spoza `origin/main` (inna gałąź zdalna) przechodzi z ostrzeżeniem — o tym, czy taka wersja może
-trafić na produkcję (tryb pilny), decyduje promocja (`wypchnij.sh`, D26).
+trafić na produkcję (tryb pilny), decyduje promocja (`wypchnij.sh`; decyzja właściciela).
 
 `--podglad` buduje mimo to wersję do obejrzenia lokalnie: bez odmów, z ostrzeżeniem
 i z `podglad=tak` w `WYDANIE-ZRODLO`; takiej wersji promocja nie przyjmuje.
@@ -147,20 +169,20 @@ czy krok biegnie przy budowie awaryjnej bez testów.
 | `ruff` | `ruff check backend` | przerywa | pominięty |
 | `schemat zdarzeń SSE` | `narzedzia/zdarzenia-sse/generuj.py --sprawdz`: typy zdarzeń serwera, interfejsu WWW i Androida pochodzą z jednego schematu | przerywa przy rozjeździe | pominięty |
 | `shellcheck` | `shellcheck -x` wszystkich śledzonych `*.sh` i skryptów serwera bez rozszerzenia `deploy/poczta/danaco-poczta-cert` i `deploy/poczta/danaco-poczta-sondy` | przerywa; bez `shellcheck` albo poza gitem — pominięty z komunikatem | pominięty |
-| `martwy kod (vulture)` | `vulture nexus vulture_wyjatki.py --min-confidence 80` w `backend/` (lista wyjątków frameworka: Z85) | przerywa; bez `vulture` — pominięty z komunikatem | pominięty |
+| `martwy kod (vulture)` | `vulture nexus vulture_wyjatki.py --min-confidence 80` w `backend/` (lista wyjątków frameworka) | przerywa; bez `vulture` — pominięty z komunikatem | pominięty |
 | `testy interfejsu i klientów w tle` | start w tle: `tsc --noEmit` i `npm test`, potem testy pulpitu i rozszerzenia – równolegle z krokiem pytest; wyniki odbierają trzy kroki niżej | – | pominięty |
-| `pytest` | testy backendu bez zawężeń ze środowiska, równolegle (pytest-xdist, procesów: rdzenie − 8), kontrola liczby testów („Krok pytest” niżej), limit `LIMIT_PYTEST_S` | przerywa | pominięty |
+| `pytest` | testy warstwy serwerowej bez zawężeń ze środowiska, równolegle (pytest-xdist, procesów: rdzenie − 8), kontrola liczby testów („Krok pytest” niżej), limit `LIMIT_PYTEST_S` | przerywa | pominięty |
 | `testy interfejsu` | wynik `tsc --noEmit` i `npm test` (vitest z hakiem `pretest`) z biegu w tle | przerywa | pominięty |
 | `testy desktopu` | `testy-klientow.sh desktop` („Testy klientów” niżej) | przerywa | pominięty |
 | `testy rozszerzenia` | `testy-klientow.sh extension` | przerywa | pominięty |
-| `komentarze z historią` | zapadka Z87: `narzedzia/kontrola/komentarze-historia.py` wobec progu z `komentarze-historia.prog` | przerywa | pominięty |
+| `komentarze z historią` | zapadka: `narzedzia/kontrola/komentarze-historia.py` wobec progu z `komentarze-historia.prog` | przerywa | pominięty |
 | `programy narzędzi` | programy wołane przez narzędzia agenta są na ścieżce usługi | przerywa | pominięty |
 | `programy serwera dla agenta` | liczba dziedzin i programów agenta oraz rozmiar instrukcji systemowej | tylko informuje | pominięty |
 | `budowa interfejsu` | `npm run build` | przerywa | biegnie |
 | `prerender` | `vite build --ssr`, `npm run prerender`: `frontend/dist/prerender/<ścieżka>/index.html` dla każdego adresu mapy witryny (dane z instancji `PRERENDER_BAZA`, domyślnie 127.0.0.1:8930); tyle plików, ile adresów, 0 błędów; `NEXUS_WYDANIE_PRERENDER=0` (albo brak skryptu) pomija krok i usuwa stare `frontend/dist-ssr` i `frontend/dist/prerender` („Prerender i język witryny” niżej) | przerywa | biegnie |
 | `język witryny (LanguageTool)` | `deploy/seo/languagetool_witryny.py` na `frontend/dist/prerender` (usługa 127.0.0.1:8010) | błędy językowe przerywają; usługa niedostępna – ostrzeżenie i zapis w `WYDANIE-JEZYK` (z `NEXUS_WYDANIE_LANGUAGETOOL=wymagany` przerywa); wynik decyduje o promocji na produkcję | pominięty (zapis: `pominiety`) |
 | `wygląd strony produktu (wzorzec)` | `frontend/scripts/wzorzec-strony.mjs porownaj`: strona główna z `frontend/dist` przy 1440 i 390 px wobec zrzutów `deploy/strona-wzorzec` (części po 4000 px, próg 0,2% pikseli) | przerywa, chyba że commit od wydania produkcyjnego ma wiersz `Zgoda-wlasciciela: strona-produktu`; brak skryptu albo wzorca — w pełnej bramce przerywa, w częściowej pominięty z komunikatem | pominięty |
-| `klienci natywni` | `klienci.sh`: rozszerzenie zawsze, pulpit i Android tylko z podpisem („Klienci natywni w wydaniu” niżej); potem kontrola, czy bramka nie zmieniła pliku śledzonego (Z45) | przerywa; brak certyfikatu albo klucza — klient pominięty z powodem na ekranie | pominięty |
+| `klienci natywni` | `klienci.sh`: rozszerzenie zawsze, pulpit i Android tylko z podpisem („Klienci natywni w wydaniu” niżej); potem kontrola, czy bramka nie zmieniła pliku śledzonego | przerywa; brak certyfikatu albo klucza — klient pominięty z powodem na ekranie | pominięty |
 | `środowisko Pythona wersji (z blokady backend/uv.lock)` | `.venv` wersji z blokady z sumami skrótu | przerywa | biegnie |
 | `zgodność środowiska wersji z blokadą` | `uv pip freeze` wersji równe eksportowi blokady | przerywa | biegnie |
 
@@ -261,7 +283,7 @@ artefakt miał `frontend/dist` bez map źródeł i nie dawało się z niego odtw
 powstał; repozytorium chroni wyłącznie git. Koszt jest
 niewielki (`frontend/src` 2,4 MB, lekkie źródła marki z gita ok. 1,6 MB, reszta poniżej 0,4 MB),
 a wydanie przestaje być ślepą kopią. Ze źródeł marki wydanie bierze tylko pliki śledzone przez gita
-(`git ls-files marka`, Z61) — rendery i nagrania pakietów marki to materiały, a ich wynik jest już
+(`git ls-files marka`) — rendery i nagrania pakietów marki to materiały, a ich wynik jest już
 w `frontend/dist`. Poza wydaniem zostają też pliki zmiennych
 etapów: jednostki czytają je z `aplikacja/<etap>/konfiguracja/`, nie z wydania, a wydanie nie ma
 nosić konfiguracji etapów (w repozytorium są tylko wzory `*.env.example`).
@@ -295,7 +317,7 @@ uruchamiane przez `uv run` nie mogą kasować `backend/uv.lock` — to plik śle
 Interfejs ma jeden menedżer pakietów — npm (`"packageManager": "npm@11.19.1"` w
 `frontend/package.json`) — i jedną blokadę, `package-lock.json`. Do 29.09.2026 obok leżał
 `pnpm-lock.yaml`, którego budowa nie czytała, a `node_modules` drzewa wspólnego rozjeżdżały się
-z `package-lock.json` (audyt 28.09, 02/4): interfejs budował się z tego, co akurat było
+z `package-lock.json`: interfejs budował się z tego, co akurat było
 zainstalowane. `pnpm-lock.yaml` jest usunięty i wpisany do `.gitignore`.
 
 Przed bramką (także z `--bez-bramki`) krok „dryf zależności interfejsu” uruchamia
@@ -324,7 +346,7 @@ Po testach interfejsu bramka uruchamia `deploy/wydania/testy-klientow.sh` dla `d
 (krok „testy desktopu”: `npm test`, czyli `node --test` — m.in. klasyfikator PowerShell agenta
 komputera i obsługa pobranych plików) i dla `extension` (krok „testy rozszerzenia”:
 `npm run typecheck`, czyli `tsc --noEmit`, oraz `npm test`, czyli `vitest run`). Do 29.09.2026
-bramka ich nie uruchamiała (audyt 28.09, 02/15): czerwony test klienta nie zatrzymywał wydania.
+bramka ich nie uruchamiała: czerwony test klienta nie zatrzymywał wydania.
 
 Po każdym przebiegu w dzienniku i na ekranie stoi podsumowanie, np.
 `desktop: przypadków 115, zaliczonych 113, pominiętych 2, niezaliczonych 0`; pełne wyjście
@@ -333,7 +355,7 @@ wyłącznie dla Windows (`TYLKO_WINDOWS` w `desktop/test/tools.test.js`) — na 
 z założenia. Krok zatrzymuje bramkę, gdy testy nie przejdą albo nie wykonają ani jednego
 przypadku (`node --test` bez pasującego pliku kończy się kodem 0 i „tests 0”).
 
-Zależności — wybór z planu naprawy (Z44): katalog bez `node_modules` (kopia do budowy
+Zależności — wybór z planu naprawy: katalog bez `node_modules` (kopia do budowy
 z `kopia-budowy.sh`, świeże drzewo) dostaje `npm ci --prefer-offline` z
 `ELECTRON_SKIP_BINARY_DOWNLOAD=1` — testy pulpitu to czysty Node, binarka Electrona jest im
 niepotrzebna. Istniejących `node_modules` krok nie przeinstalowuje, bo w drzewie wspólnym
@@ -351,7 +373,7 @@ i testy aplikacji na Androida. Te drugie uruchamia `deploy/android/buduj-apk.sh`
 Ręcznie, poza bramką: `deploy/wydania/testy-klientow.sh desktop extension` (pełne wyjście na
 standardowe wyjście, podsumowanie na standardowe wyjście błędów).
 
-## Klienci natywni w wydaniu (Z53)
+## Klienci natywni w wydaniu
 
 Krok „klienci natywni” (`deploy/wydania/klienci.sh`) buduje po interfejsie klientów aplikacji —
 z tego samego commita i z jedną wersją dla wszystkich — do `<wersja>/pobieranie`:
@@ -359,12 +381,12 @@ z tego samego commita i z jedną wersją dla wszystkich — do `<wersja>/pobiera
 | Klient | Skrypt | Warunek | Plik w wersji |
 |---|---|---|---|
 | rozszerzenie przeglądarki | `extension/buduj.sh` | zawsze | `pobieranie/nexus-rozszerzenie.zip` |
-| Nexus Desktop (Windows) | `desktop/buduj.sh`; podpis hakiem electron-builder `desktop/podpis-hak.js` → `desktop/podpisz.sh` (aplikacja, `elevate.exe`, deinstalator, instalator) | certyfikat Authenticode: `NEXUS_PODPIS_PFX` i `NEXUS_PODPIS_HASLO_PLIK`, domyślnie `podpis-authenticode.pfx` i `.haslo` w katalogu sekretów produkcji — decyzja D23 | `pobieranie/nexus-desktop-setup.exe` |
-| Android | `deploy/android/buduj-apk.sh` z testami; odcisk certyfikatu porównany z opublikowanym (Z49) | klucz podpisu `KLUCZE`, domyślnie `android-keystore/` w katalogu sekretów produkcji (jedyna lokalizacja) — decyzja D24 | `pobieranie/nexus-android.apk` |
+| Nexus Desktop (Windows) | `desktop/buduj.sh`; podpis hakiem electron-builder `desktop/podpis-hak.js` → `desktop/podpisz.sh` (aplikacja, `elevate.exe`, deinstalator, instalator) | certyfikat Authenticode: `NEXUS_PODPIS_PFX` i `NEXUS_PODPIS_HASLO_PLIK`, domyślnie `podpis-authenticode.pfx` i `.haslo` w katalogu sekretów produkcji — decyzja właściciela | `pobieranie/nexus-desktop-setup.exe` |
+| Android | `deploy/android/buduj-apk.sh` z testami; odcisk certyfikatu porównany z opublikowanym | klucz podpisu `KLUCZE`, domyślnie `android-keystore/` w katalogu sekretów produkcji (jedyna lokalizacja) — decyzja właściciela | `pobieranie/nexus-android.apk` |
 
 Katalog sekretów produkcji to `NEXUS_SEKRETY_PRODUKCJI` (hak wydań podaje `sekrety_etapu produkcja`, domyślnie
 `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production`). Bez certyfikatu albo klucza klient jest **pomijany**: na ekranie i w dzienniku stoi np.
-`pominięty — pulpit: brak certyfikatu Authenticode (NEXUS_PODPIS_PFX, decyzja D23) — …`, a bramka
+`pominięty — pulpit: brak certyfikatu Authenticode (NEXUS_PODPIS_PFX) — …`, a bramka
 idzie dalej. Niepodpisany instalator ani APK podpisane innym kluczem do wydania nie trafia.
 `NEXUS_PODPIS_PFX` albo `KLUCZE` wskazane wprost, ale nieczytelne, to błąd bramki: konfiguracja
 podpisu jest wtedy zepsuta, a nie nieobecna.
@@ -373,14 +395,14 @@ podpisu jest wtedy zepsuta, a nie nieobecna.
 ta liczba, więc rośnie z każdym commitem na main), a opis `1.0.N+<skrót commita>` (`version_name`
 rozszerzenia). Wpisuje się wyłącznie do kopii wyjściowych — manifest rozszerzenia w katalogu budowy
 (`extension/buduj.mjs`), `-c.extraMetadata.version` electron-buildera, właściwości Gradle
-`nexusVersionName` i `nexusVersionCode` — więc budowa nie zmienia plików śledzonych (kontrola Z45 po
+`nexusVersionName` i `nexusVersionCode` — więc budowa nie zmienia plików śledzonych (kontrola czystości drzewa po
 kroku). `buduj.mjs` przerywa budowę, gdy manifest daje dostęp do wszystkich stron w
 `host_permissions` albo ma `content_scripts` (dostęp do stron tylko na żądanie,
 `optional_host_permissions`).
 
 `pobieranie/MANIFEST.json`: `commit`, `wersja`, `opis`, `pliki` (nazwa, rozmiar, sha256, a przy instalatorze
 i APK `podpisany: true`) i
-`pominiete` (klient, powód). Katalog obejmuje `MANIFEST.sha256` wersji (Z52), więc paczkę zmienioną
+`pominiete` (klient, powód). Katalog obejmuje `MANIFEST.sha256` wersji, więc paczkę zmienioną
 po budowie wykrywa promocja i kontrola integralności.
 
 **Publikacja w `/pobierz`** idzie razem z wersją. Przy `NEXUS_POBIERANIE_Z_WYDANIA=1` (konfiguracja
@@ -397,9 +419,9 @@ restart usługi → `curl -s https://test.danaco-nexus.pl/pobierz` (rozszerzenie
 `available: false`, dopóki nie ma certyfikatu i klucza) → pobranie i sprawdzenie paczek → ten sam przełącznik w
 `produkcja.env`/`nexus.env` produkcji. Cofnięcie: `0` i restart (wraca dotychczasowa droga z `<dane>/pobieranie` i
 `SUMY.json`). Przełącznik jest domyślnie wyłączony: nowa paczka rozszerzenia (1.0.N, dostęp do stron na żądanie)
-zastąpi tę, którą klienci pobierają dziś (0.1.0) — decyzje D04 i D22.
+zastąpi tę, którą klienci pobierają dziś (0.1.0) — decyzje właściciela o wersji i kanale rozszerzenia.
 
-Stały identyfikator rozszerzenia (pole `key` albo identyfikator sklepu) czeka na decyzję D22 (kanał
+Stały identyfikator rozszerzenia (pole `key` albo identyfikator sklepu) czeka na decyzję właściciela (kanał
 dystrybucji: ZIP z `/pobierz` czy Chrome Web Store).
 
 Pamięć podręczną npm i Gradle `klienci.sh` trzyma w drzewie głównym (`NEXUS_PROJEKT`), nie w kopii
@@ -419,8 +441,8 @@ w ustawieniach repozytorium). Testy biegną wyłącznie na serwerze.
    (`bramka=pelna|czesciowa|pominieta`); `wypchnij.sh produkcja` przyjmuje tylko `bramka=pelna`
    (wyjątek: `--pilne`, zapisane w dzienniku promocji).
 3. **Zabezpieczenia po stronie serwera.** Wydania powstają wyłącznie w kopii z `origin/main`
-   (`kopia-budowy.sh`), budowa odmawia przy brudnym drzewie i niewypchniętym commicie (Z45),
-   a promocja przyjmuje na produkcję tylko commity z `origin/main` (Z47).
+   (`kopia-budowy.sh`), budowa odmawia przy brudnym drzewie i niewypchniętym commicie,
+   a promocja przyjmuje na produkcję tylko commity z `origin/main`.
 
 ## Terminal: jednostki z XDG_RUNTIME_DIR i linger
 
@@ -443,12 +465,12 @@ menedżera sesji konta usług. Warunki, które serwer spełnia przed wydaniem z 
 
 Jednostki API i przedsionka zawierają też zestaw utwardzenia (`CapabilityBoundingSet=`,
 `PrivateDevices=`, `ProtectProc=invisible`, `SystemCallFilter`, limity pamięci) i zależności od Valkey.
-Jednostki `worker*`, `kontrola`, `raport-marzy`, `valkey-przedsionek` i `danaco-powiadom@`
+Jednostki `worker*`, `kontrola`, `raport-marzy` (raport marży planów z kodu wydania Nexus Home, decyzja właściciela 56), `valkey-przedsionek` i `danaco-powiadom@`
 w `/etc/systemd/system` różnią się od szablonów (`renderuj.py --sprawdz`) do czasu ich osobnego wdrożenia.
 
 ## Promocja: warunki, test dymny, cofnięcie, tagi
 
-`wypchnij.sh nexus <etap>` (Z47) po kolei — wspólne kroki z `repozytorium/wydania`, kroki Nexusa
+`wypchnij.sh nexus <etap>` po kolei — wspólne kroki z `repozytorium/wydania`, kroki Nexusa
 z haków `aplikacja.sh` wersji:
 
 1. **Podgląd nigdzie.** Wersja z `podglad=tak` (`zbuduj.sh --podglad`) nie trafia ani do przedsionka,
@@ -464,20 +486,20 @@ z haków `aplikacja.sh` wersji:
 3. **Na produkcję tylko `origin/main`.** Commit wersji (`WYDANIE-COMMIT`) musi być przodkiem
    `origin/main` (po `git fetch origin`; przez sudo git biegnie jako `SUDO_USER`, właściciel
    repozytorium). Wyjątek: `--pilne`, zapisane w dzienniku promocji z nazwą zlecającego. Czy tryb
-   pilny w ogóle ma istnieć — decyzja D26.
+   pilny w ogóle ma istnieć — decyzja właściciela.
 4. **Bez czasu oczekiwania w przedsionku.** Przedsionek służy do testu end-to-end wydania (test dymny
    przy wystawieniu, krok 8). Po udanym teście wydanie od razu idzie na produkcję — decyzja właściciela
    z 06.10.2026; samo czekanie, w którym nic nie jest sprawdzane, nie jest warunkiem promocji.
 5. **Platforma.** Jednostki systemd (`repozytorium/platforma/jednostki`, `renderuj.py --sprawdz`)
    i brama (`repozytorium/platforma/caddy/*.caddy` wobec `/etc/caddy/witryny`) porównywane
    z zainstalowanymi (`SPRAWDZ_PLATFORME=1` w `nexus.conf`); różnica to ostrzeżenie — platformę
-   wdraża się osobno (Z04).
+   wdraża się osobno.
 5a. **Migracja schematu** kodem nowej wersji (`deploy/nexus-cli.sh schemat --migruj`), przed indeksami
    i przed przełączeniem; procesy usług schematu nie zmieniają. Przedsionek migruje w kontrolach etapu,
    produkcja w kroku `przed_przelaczeniem_aplikacji`. Błąd — odmowa, etap zostaje bez zmian.
    `NEXUS_WYDANIE_MIGRACJA=0` pomija krok świadomie; wersja bez polecenia — krok pominięty.
 6. **Indeksy schematu** kodem nowej wersji, zanim przyjmie ruch: `deploy/nexus-cli.sh schemat
-   --indeksy` z `NEXUS_PRODUKCJA_WERSJA` wskazującym wersję (Z21). Błąd — odmowa, produkcja zostaje.
+   --indeksy` z `NEXUS_PRODUKCJA_WERSJA` wskazującym wersję. Błąd — odmowa, produkcja zostaje.
    Wersja bez tego polecenia — krok pominięty; `NEXUS_WYDANIE_INDEKSY=0` pomija go świadomie.
 7. **Przełączenie i przeładowanie** (punkty przywracania, dowiązanie, restart obu jednostek).
 8. **Test dymny** `wydania/dym.sh nexus <etap>` z hakiem `dym_aplikacji`: do 60 s (`DYM_LIMIT_S`) na obie aktywne jednostki
@@ -486,7 +508,7 @@ z haków `aplikacja.sh` wersji:
    i `GET /api/auth/me` bez sesji — 401 (bez zadań agenta, bez kredytów). Nexus nie ma własnych kont,
    więc test nie loguje się hasłem; etap bez `NEXUS_HOME_URL` nie przechodzi testu.
 9. **Porażka testu dymnego na produkcji:** automatyczne `cofnij.sh nexus 1`, ponowny test dymny,
-   powiadomienie e-mail (sendmail → alias `root`, jak awarie usług z Z18), kod 1. W przedsionku
+   powiadomienie e-mail (sendmail → alias `root`, jak awarie usług), kod 1. W przedsionku
    porażka kończy się kodem 1 bez cofania — zepsutą wersję trzeba móc obejrzeć.
 10. **Tag** `wydanie-<znacznik>` na commicie wersji, wypchnięty do `origin`, po udanej promocji
    na produkcję (bez commita w wersji — bez tagu).
@@ -499,7 +521,7 @@ każda odmowa, tryb pilny, wynik testu dymnego, cofnięcie, tag i subtree, z cza
 
 ## Integralność wersji: root, bez zapisu, manifest SHA-256
 
-Od Z52 każda wersja ma `MANIFEST.sha256` — sumę SHA-256 każdego pliku (także `WYDANIE-*`) w formacie
+Każda wersja ma `MANIFEST.sha256` — sumę SHA-256 każdego pliku (także `WYDANIE-*`) w formacie
 `sha256sum`, więc operator sprawdza wersję jednym poleceniem: `cd <wersja> && sha256sum -c
 MANIFEST.sha256`. Sumę samego manifestu zapisuje dziennik budowy, a przy promocji dziennik
 promocji — poza wersją. `zbuduj.sh` przed przemianowaniem `<znacznik>.tmp`
@@ -517,10 +539,10 @@ Skutki uboczne utwardzenia, obsłużone w skryptach:
   dla konta admin w sudoers wykluczone) — idzie przez `sudo -n /danaco-nexus/danaco-programs/bin/rm -rf` do kosza
   serwera (`WYDANIA_KOSZ_RM`).
 * `wypchnij.sh`: przed przestawieniem przedsionka i produkcji `sha256sum -c` manifestu — wersja
-  zmieniona po budowie to odmowa; wersja sprzed Z52 (bez manifestu) — ostrzeżenie.
+  zmieniona po budowie to odmowa; wersja sprzed manifestu — ostrzeżenie.
 
 Kontrola cykliczna `integralność wersji` (`backend/nexus/kontrole/integralnosc_wydania.py`, lekka,
-w `doctor --cykliczny` z timera Z18) przelicza pliki wersji produkcji i przedsionka wobec manifestu
+w `doctor --cykliczny` z timera) przelicza pliki wersji produkcji i przedsionka wobec manifestu
 najwyżej raz na godzinę (stan w `<dane>/kontrole/integralnosc-wydan.json`); rozbieżność to czerwony
 wynik i powiadomienie. Pierwsza budowa i promocja z utwardzeniem — na przedsionku, przy wolnej
 maszynie (plan: wpływ na `--link-dest` sprawdzić doświadczalnie, zajętość `du -sh` nowej wersji
@@ -530,7 +552,7 @@ ma zostać rzędu kilkunastu MB).
 `sudo chown -R <konto budujące>:<konto budujące> <wersje>/<znacznik> && sudo chmod -R u+w <wersje>/<znacznik>`
 — manifest przestaje wtedy odpowiadać zawartości, więc taka wersja nie przejdzie `wypchnij.sh` ani kontroli
 integralności, dopóki nie powstanie od nowa. Nowych budów: `WYDANIA_UTWARDZ=0` w środowisku `zbuduj.sh`.
-Przy pierwszej budowie po Z52 `rsync --link-dest` dowiązuje pliki poprzedniej wersji, więc `chown`/`chmod`
+Przy pierwszej budowie po wprowadzeniu manifestu `rsync --link-dest` dowiązuje pliki poprzedniej wersji, więc `chown`/`chmod`
 nowej zmieniają te same i-węzły: pliki poprzedniej (także produkcyjnej) wersji też stają się root 444 —
 nieszkodliwe (katalogi zostają konta budującego, `sprzataj.sh` usuwa je jak zwykle).
 
@@ -590,7 +612,7 @@ z wersją kasuje jej dziennik budowy — po katalogu, którego nie ma, dziennik 
 
 Caddy czyta je z `/etc/danaco/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo` (wiersz `<login> <hasz bcrypt>`;
 hasz robi `caddy hash-password`), wstawiając plik dyrektywą `import` w witrynie
-`test.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus.caddy`). Brak tego pliku nie wyłącza
+`test.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus-home.caddy`). Brak tego pliku nie wyłącza
 samego przedsionka, tylko **całą konfigurację Caddy**: `import` nieistniejącego pliku to
 błąd wczytania konfiguracji, więc `caddy validate` i `reload` kończą się błędem, a przy starcie usługa nie
 podnosi żadnej witryny, także `danaco-nexus.pl`. Plik musi więc istnieć, zanim witryna

@@ -1,7 +1,7 @@
-"""Podpis Authenticode Nexus Desktop (desktop/podpisz.sh, Z48) na certyfikacie próbnym.
+"""Podpis Authenticode Nexus Desktop (desktop/podpisz.sh) na certyfikacie próbnym.
 
 Certyfikat testowy (samopodpisany, tylko do prób) i mały plik PE z kompilatora MinGW powstają
-w katalogu tymczasowym — prawdziwy certyfikat (D23) nie jest potrzebny ani czytany. Bez znacznika
+w katalogu tymczasowym — prawdziwy certyfikat nie jest potrzebny ani czytany. Bez znacznika
 czasu (NEXUS_PODPIS_TSA pusty): test nie łączy się z siecią.
 """
 
@@ -87,10 +87,10 @@ def test_podpis_pliku_pe_i_weryfikacja(certyfikat: dict[str, str], plik_pe: Path
 
 
 def test_bez_certyfikatu_albo_z_jawnym_haslem_odmowa(certyfikat: dict[str, str], plik_pe: Path) -> None:
-    """Brak certyfikatu (D23) i plik hasła czytelny dla innych kończą się odmową, plik zostaje bez podpisu."""
+    """Brak certyfikatu i plik hasła czytelny dla innych kończą się odmową, plik zostaje bez podpisu."""
     bez = {k: v for k, v in os.environ.items() if not k.startswith("NEXUS_PODPIS")}
     wynik = _uruchom(["bash", str(PODPISZ), str(plik_pe)], env={**bez, "NEXUS_PODPIS_TSA": ""})
-    assert wynik.returncode == 1 and "D23" in wynik.stderr
+    assert wynik.returncode == 1 and "NEXUS_PODPIS_PFX" in wynik.stderr
     Path(certyfikat["NEXUS_PODPIS_HASLO_PLIK"]).chmod(0o644)
     wynik = _uruchom(["bash", str(PODPISZ), str(plik_pe)], env={**bez, **certyfikat, "NEXUS_PODPIS_TSA": ""})
     assert wynik.returncode == 1 and "musi mieć 600" in wynik.stderr

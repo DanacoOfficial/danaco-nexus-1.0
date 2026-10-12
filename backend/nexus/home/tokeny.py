@@ -75,8 +75,10 @@ async def zweryfikuj_id_token(settings: Settings, token: str, nonce: str) -> dic
     return dane
 
 
-#: Okno zgodne z nadawcą (Home ponawia wysyłkę po 1, 10 i 60 minutach i porzuca ją; odbiorcy nie przyjmują tokenu
-#: starszego niż dwie godziny — ``nexus_home/wylogowanie_zaplecza.py``). Zapas zegara dla ``iat`` z przyszłości.
+#: Okno zgodne z nadawcą (Home ponawia wysyłkę po 1, 10 i 60 minutach i porzuca ją; odbiorcy nie przyjmują
+# tokenu
+#: starszego niż dwie godziny — ``nexus_home/wylogowanie_zaplecza.py``). Zapas zegara dla ``iat`` z
+# przyszłości.
 NAJSTARSZY_TOKEN_WYLOGOWANIA_S = 2 * 3600
 ZAPAS_ZEGARA_S = 300
 TYP_WYLOGOWANIA = "logout+jwt"
@@ -86,8 +88,10 @@ EVENT_WYLOGOWANIA = "http://schemas.openid.net/event/backchannel-logout"
 async def zweryfikuj_wylogowanie(settings: Settings, token: str) -> dict[str, Any]:
     """Treść ``logout_token`` z Nexus Home (OpenID Connect Back-Channel Logout 1.0, umowa kont).
 
-    Sprawdza podpis kluczem z JWKS Home, ``typ=logout+jwt``, wystawcę, odbiorcę (klient tej aplikacji), obecność
-    ``jti`` i zdarzenia wylogowania oraz brak ``nonce``; wymaga ``sub`` albo ``sid``. Unikalność ``jti`` sprawdza wywołujący.
+    Sprawdza podpis kluczem z JWKS Home, ``typ=logout+jwt``, wystawcę, odbiorcę (klient tej aplikacji),
+    obecność
+    ``jti`` i zdarzenia wylogowania oraz brak ``nonce``; wymaga ``sub`` albo ``sid``. Unikalność ``jti``
+    sprawdza wywołujący.
     """
     try:
         naglowek = jwt.get_unverified_header(token)

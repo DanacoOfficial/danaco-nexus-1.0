@@ -3,8 +3,8 @@
 Ile kredytów, ile kosztu silnika i ile czasu zajętego miejsca kosztuje typowa praca klienta
 — zmierzone, a nie szacowane. Wynik zasila decyzje o ofercie i przydziałach: model dostępu
 do silnika, obietnice „zadań naraz”, zakres okresu próbnego, wycenę modułów i marżę planów
-(plan lejka: S01, S21, S26, S35, S36, S48, S51). Pomiar powtarza się po wycenie całej pracy
-(S35) i po każdej zmianie modelu albo sposobu dostępu do silnika.
+(wycena kredytów i kosztu silnika w planie lejka). Pomiar powtarza się po wycenie całej pracy
+(zmiana cennika) i po każdej zmianie modelu albo sposobu dostępu do silnika.
 
 Stan: metoda, koszyk i narzędzie gotowe (28.09.2026); **pomiaru jeszcze nie wykonano** —
 wyniki wpisze krok „zbierz” w sekcję na końcu dokumentu.
@@ -34,7 +34,7 @@ Ograniczenia wejścia, o których trzeba pamiętać przy odczycie wyników:
   niż streszczenie prawdziwej narady. Gdy właściciel ma godzinne nagranie bez danych osobowych,
   wystarczy podmienić plik `nagranie-1h.mp3` w katalogu roboczym.
 - Faktury i umowa są wygenerowane (czytelne skany bez pieczątek i odręcznych dopisków).
-- Moduł Tłumacz nie nalicza dziś kredytów (S35) i nie zapisuje przebiegu w `runs`: w tabeli ma
+- Moduł Tłumacz nie nalicza dziś kredytów i nie zapisuje przebiegu w `runs`: w tabeli ma
   0 kredytów, czas liczony po stronie klienta, a koszt silnika — tylko jeśli moduł go zwróci.
 
 ## Co mierzymy
@@ -103,7 +103,7 @@ model). Czas: kilka godzin, głównie transkrypcje.
 
 ## Wyniki
 
-Kryterium akceptacji S07: data, model, wersja wydania i tabela (kredyty, koszt silnika, czas)
+Kryterium akceptacji pomiaru: data, model, wersja wydania i tabela (kredyty, koszt silnika, czas)
 dla co najmniej 16 przebiegów konta testowego.
 
 <!-- wyniki-pomiaru:start -->

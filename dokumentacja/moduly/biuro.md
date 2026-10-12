@@ -1,6 +1,6 @@
 # Moduł biuro: Cloud, Poczta, Kalendarz
 
-Gałąź `modul/biuro`. Trzy moduły aplikacji wykrywane automatycznie przez wspólny szkielet
+Trzy moduły aplikacji wykrywane automatycznie przez wspólny szkielet
 (`frontend/src/modules/<id>/`, `backend/nexus/api/modules/<id>.py`, `backend/nexus/tools/<nazwa>.py`).
 
 | Moduł | Interfejs | API | Narzędzia agenta |
@@ -53,7 +53,7 @@ wersję – interfejs pyta o zgodę przy konflikcie nazw. Adres linku publiczneg
 
 ## Poczta
 
-Serwer `mail.danaco-group.pl` (Stalwart): IMAP 993 (TLS, `UTF8=ACCEPT`), SMTP 465 (TLS) i 587
+Domyślny serwer `mail.danaco-group.pl` (Stalwart; skrzynkę `@nexus.mail.pl` użytkownik dodaje tak samo jak każde inne konto IMAP/SMTP): IMAP 993 (TLS, `UTF8=ACCEPT`), SMTP 465 (TLS) i 587
 (STARTTLS), certyfikat zweryfikowany. Kod: `nexus/mail.py` (imaplib/smtplib w wątku; foldery ze
 specjalnym przeznaczeniem – Szkice, Wysłane, Kosz; zmodyfikowane UTF-7 dla serwerów bez UTF8=ACCEPT).
 
@@ -110,7 +110,7 @@ i dodaje wydarzenia) oraz instrukcja synchronizacji: Android przez DAVx⁵ (lub 
 | `NEXUS_KALENDARZ_DEFAULT` | `personal` | kalendarz dla nowych wydarzeń |
 | `NEXUS_KALENDARZ_TIMEZONE` | `Europe/Warsaw` | strefa czasów bez strefy |
 
-Nowe zależności Pythona: `icalendar`, `segno`. Nowa tabela: `biuro_oczekujace` (tworzona przy starcie).
+Zależności Pythona: `icalendar`, `segno`. Tabelę `biuro_oczekujace` zakłada rewizja Alembic `0001` (`nexus-cli schemat --migruj`).
 
 ## Testy
 

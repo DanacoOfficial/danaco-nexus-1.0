@@ -12,27 +12,22 @@ from sqlalchemy import delete, func, select, update
 
 from nexus.config import Settings
 from nexus.db import Database, StoredFile
-from nexus.skrzynki.model import STAN_USUWANA, Skrzynka
 from nexus.storage import FileStorage, guess_mime
 from nexus.tools.base import FileRef, OutputFile, ToolError
 
 
 async def zajete_miejsce(database: Database, owner: uuid.UUID) -> int:
-    """Zajęta przestrzeń konta w bajtach: pliki i skrzynki pocztowe w domenie Nexusa.
+    """Zajęta przestrzeń konta w bajtach: pliki konta.
 
-    Zajętość skrzynek to ostatni pomiar z serwera poczty (uzgodnienie dobowe, ekran
-    skrzynki), nie wywołanie sieciowe przy każdym wysłaniu pliku (PLAN-USLUGI-POCZTY 4.5).
+    Poczta nie ma przydziału miejsca i nie wlicza się do przestrzeni planu (decyzja właściciela 37, ADR-0101
+    Nexus
+    Mail), więc zajętość skrzynek, także założonych wcześniej przez Nexusa, nie zmniejsza miejsca na pliki.
     """
     async with database.session() as session:
         pliki = await session.scalar(
             select(func.coalesce(func.sum(StoredFile.size), 0)).where(StoredFile.owner_id == owner)
         )
-        poczta = await session.scalar(
-            select(func.coalesce(func.sum(Skrzynka.uzyte_bajty), 0)).where(
-                Skrzynka.owner_id == owner, Skrzynka.stan != STAN_USUWANA
-            )
-        )
-    return int(pliki or 0) + int(poczta or 0)
+    return int(pliki or 0)
 
 
 # Wysyłki i wyniki narzędzi jednego konta sprawdzają zajętość i zapisują rekord po kolei.

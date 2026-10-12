@@ -79,7 +79,8 @@ def wymagany_zakres(sciezka: str) -> str | None:
     return PREFIKSY[najlepszy] if najlepszy else ""
 
 
-#: Przedrostek nazwy narzędzia agenta → zakres klucza, który go otwiera. Narzędzia spoza wykazu (OCR, obrazy, pliki
+#: Przedrostek nazwy narzędzia agenta → zakres klucza, który go otwiera. Narzędzia spoza wykazu (OCR, obrazy,
+# pliki
 #: rozmowy, programy serwera) należą do zakresu ``czat``, bo bez nich rozmowa z kluczem nie ma sensu.
 PREFIKSY_NARZEDZI: dict[str, str] = {
     "pc_": "pulpit",
@@ -108,8 +109,10 @@ def zakres_narzedzia(nazwa: str) -> str:
 def narzedzie_dozwolone(nazwa: str, zakresy_klucza: str) -> bool:
     """Czy przebieg zlecony kluczem o zakresach ``zakresy_klucza`` (spacje) może wołać narzędzie.
 
-    Puste ``zakresy_klucza`` oznaczają zlecenie bez klucza urządzenia (sesja przeglądarki, token aplikacji) — bez
-    ograniczenia. Agent uruchomiony kluczem rozszerzenia nie dostaje więc poczty, kalendarza, stron ani przekaźnika
+    Puste ``zakresy_klucza`` oznaczają zlecenie bez klucza urządzenia (sesja przeglądarki, token aplikacji) —
+    bez
+    ograniczenia. Agent uruchomiony kluczem rozszerzenia nie dostaje więc poczty, kalendarza, stron ani
+    przekaźnika
     komputera, choć jego rozmowa jest dozwolona.
     """
     zakresy = frozenset(zakresy_klucza.split())

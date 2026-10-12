@@ -1,4 +1,4 @@
-// „Czat odpowiada – Nexus kończy plikiem” (plan 5.3, A9): to samo polecenie w dwóch oknach;
+// „Czat odpowiada – Nexus kończy plikiem”: to samo polecenie w dwóch oknach;
 // zwykły czat odpowiada strumieniem instrukcji, Nexus odhacza kroki i oddaje plik. Pętla 11 s
 // w kadrze; przy ograniczonym ruchu oba stany końcowe.
 

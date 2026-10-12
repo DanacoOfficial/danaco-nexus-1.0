@@ -1,4 +1,4 @@
-/* Animacje strony produktu (plan 5.1–5.3). Zasada: styl bazowy to kadr końcowy, ruch dokłada
+/* Animacje strony produktu. Zasada: styl bazowy to kadr końcowy, ruch dokłada
    dopiero `data-gra="true"` (element w kadrze, bez ograniczonego ruchu) – prerender, brak skryptu
    i ograniczony ruch pokazują stan końcowy. Czasy i krzywe z tokenów ruchu. */
 
@@ -8,7 +8,7 @@
   min-height: 15rem;
 }
 
-/* — Hero A1–A3 — */
+/* — Hero: trzy hasła pierwszego ekranu — */
 .hero-ruch {
   position: absolute;
   inset: -14rem -8vw -10rem;
@@ -58,7 +58,7 @@
 @keyframes hr-iskra { 0% { opacity: 0; transform: none; } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); } }
 @keyframes hr-blysk { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0.8; } }
 
-/* — B1: logo w pasku – przysiad, podskok, lądowanie po najechaniu — */
+/* — Logo w pasku – przysiad, podskok, lądowanie po najechaniu — */
 .logo-w-ruchu:hover > *,
 .logo-w-ruchu:focus-visible > * {
   animation: logo-sukces calc(var(--duration-ambient) * 0.375) var(--easing-emphasized);
@@ -72,7 +72,7 @@
   100% { transform: none; }
 }
 
-/* — B2: logo w akcji — */
+/* — Logo w akcji — */
 .logo-w-akcji { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; }
 .logo-w-akcji__kroki { display: grid; gap: 0.5rem; font-size: 0.95rem; }
 .logo-w-akcji__kroki li { display: flex; align-items: center; gap: 0.6rem; }
@@ -86,7 +86,7 @@
 
 @keyframes wejdz { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
-/* — B3: znak z hasłem w Bramie — */
+/* — Znak z hasłem w Bramie — */
 .znak-haslo { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-bottom: 1.5rem; }
 .znak-haslo__wordmark { font-size: clamp(2.5rem, 7vw, 4.5rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
 .znak-haslo__wordmark > span { display: inline-block; }
@@ -101,7 +101,7 @@
 @keyframes znak-w-lewo { from { transform: translateX(3.2em); } to { transform: none; } }
 @keyframes litera { from { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateY(16px); } to { opacity: 1; clip-path: inset(0); transform: none; } }
 
-/* — A5: dzień z Nexusem (zmienna --p z przewinięcia) — */
+/* — Dzień z Nexusem (zmienna --p z przewinięcia) — */
 .dzien { --p: 0.5; display: grid; gap: 1rem; }
 .dzien__luk { width: 100%; max-height: 14rem; overflow: visible; }
 .dzien__luk path { fill: none; stroke-width: 6; stroke-linecap: round; opacity: 0.85; }
@@ -115,7 +115,7 @@
 .dzien[data-ograniczony="true"] { --p: 0.5; }
 .dzien[data-ograniczony="true"] .dzien__pory li { --z: 1; }
 
-/* — A6: od pomysłu do dzieła — */
+/* — Od pomysłu do dzieła — */
 .dzielo__zdanie { font-size: 0.95rem; color: var(--accent); }
 .dzielo__zdanie span { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; max-width: 100%; }
 .dzielo__dziela { width: 100%; max-height: 15rem; margin-top: 1rem; }
@@ -129,7 +129,7 @@
 @keyframes obrys { 0%, 28% { stroke-dashoffset: 100; fill-opacity: 0; } 55% { stroke-dashoffset: 0; fill-opacity: 0; } 70%, 100% { stroke-dashoffset: 0; fill-opacity: 1; } }
 @keyframes podpis { 0%, 55% { opacity: 0; } 70%, 100% { opacity: 1; } }
 
-/* — A7: zespół — */
+/* — Zespół — */
 .zespol { display: grid; justify-items: center; gap: 1rem; }
 .zespol__orbita { position: relative; width: min(100%, 30rem); aspect-ratio: 1.25; display: grid; place-items: center; }
 .zespol__znak { position: relative; z-index: 1; }
@@ -149,7 +149,7 @@
 @keyframes rola { 0%, 10% { border-color: var(--line); } 4% { border-color: var(--color-brand-iris); box-shadow: var(--shadow-glow-ai); } }
 @keyframes zdanie { 0%, 85% { opacity: 0; } 92%, 100% { opacity: 1; } }
 
-/* — A8: rutyna oddaje czas — */
+/* — Rutyna oddaje czas — */
 .rutyna { display: grid; grid-template-columns: 1fr auto; gap: 1.25rem; align-items: center; }
 .rutyna__stos { position: relative; display: grid; gap: 0.5rem; }
 .rutyna__karta, .rutyna__zrobione { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: var(--radius-md, 0.5rem); border: 1px solid var(--line); background: color-mix(in srgb, var(--raised) 80%, transparent); font-size: 0.9rem; }
@@ -168,7 +168,7 @@
 @keyframes zrobione { 0%, 60% { opacity: 0; transform: scale(0.9); } 70%, 100% { opacity: 1; transform: none; } }
 @keyframes pierscien { 0%, 25% { stroke-dashoffset: 100; } 70%, 100% { stroke-dashoffset: 0; } }
 
-/* — A9: czat i Nexus — */
+/* — Czat i Nexus — */
 .czat-nexus__polecenie { display: inline-block; padding: 0.4rem 0.9rem; border-radius: 999px; border: 1px solid var(--line-strong); font-weight: 600; }
 .czat-nexus__okna { display: grid; gap: 1rem; margin-top: 1rem; }
 @media (min-width: 640px) { .czat-nexus__okna { grid-template-columns: 1fr 1fr; } }
@@ -188,7 +188,7 @@
 @keyframes krok { 0%, 8% { opacity: 0; } 14%, 100% { opacity: 1; } }
 @keyframes wynik { 0%, 54% { opacity: 0; transform: translateY(8px); } 62%, 100% { opacity: 1; transform: none; } }
 
-/* — A10: zegar kroków (zmienna --p z przewinięcia) — */
+/* — Zegar kroków (zmienna --p z przewinięcia) — */
 .zegar { --p: 1; display: grid; justify-items: center; gap: 1rem; }
 .zegar__tarcza { width: clamp(9rem, 40vw, 13rem); }
 .zegar__obwod, .zegar__postep { fill: none; stroke-width: 4; }

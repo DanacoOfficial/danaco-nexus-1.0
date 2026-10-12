@@ -11,5 +11,5 @@ class UstawieniaLejka(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="NEXUS_LEJEK_", extra="ignore")
 
     #: Zapis źródła pierwszego wejścia przy koncie. Wyłączony, dopóki nie wejdzie w życie
-    #: polityka prywatności 1.4, która go opisuje (plan lejka S17 i S19).
+    #: polityka prywatności 1.4, która go opisuje.
     zrodlo_wejscia: bool = False

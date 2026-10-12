@@ -63,7 +63,7 @@ class Limity:
     plik_mb: int
     automatyzacje: int
     konta: int
-    # Przestrzeń konta w MB — wspólna dla plików, chmury i skrzynek pocztowych.
+    # Przestrzeń konta w MB — wspólna dla plików i chmury; poczta nie ma przydziału (decyzja właściciela 37).
     przestrzen_mb: int = 0
     skrzynki: int = 0
     wersjonowanie: bool = False
@@ -152,7 +152,7 @@ def komunikat_braku_miejsca(limity: Limity, zajete: int, nazwa: str = "") -> str
 
 
 def limit_stron(kod: str, probny: bool) -> int:
-    """Ile stron plan pozwala mieć opublikowanych naraz (``NEXUS_STRONY_LIMITY``, decyzja D13).
+    """Ile stron plan pozwala mieć opublikowanych naraz (``NEXUS_STRONY_LIMITY``, decyzja właściciela).
 
     Pusty wpis to bramka wyłączona (``STRONY_BEZ_LIMITU``). Konto
     bez opłaconego planu bierze klucz „probny” (bez niego 0); plan — swój kod, potem „*” (bez nich 0).

@@ -67,7 +67,7 @@ async def po_zgloszeniu(settings: Settings, database: Database, zgloszenie: Port
                 "temat_zgloszenia": zgloszenie.subject,
                 "tresc_zgloszenia": zgloszenie.body,
                 "kiedy": kiedy,
-                "link_panelu": f"{portal.base_url}/portal/admin",
+                "link_panelu": f"{portal.adres_aplikacji}/portal/admin",
             },
         )
         if zmienne is not None and await kolejka_poczty.zakolejkuj(
@@ -97,7 +97,7 @@ async def usun_obsluzone(settings: Settings, database: Database, teraz: datetime
 
     Krok pętli procesu roboczego tylko na produkcji (wspólna baza z przedsionkiem). Liczy się
     data odpowiedzi (bez niej — data zgłoszenia); zgłoszenie bez odpowiedzi zostaje, dopóki ktoś
-    go nie obsłuży. Okres 0 (bez decyzji właściciela, D41) — nic nie znika.
+    go nie obsłuży. Okres 0 (bez decyzji właściciela) — nic nie znika.
     """
     dni = portal_settings(settings).kontakt_przechowanie_dni
     if dni <= 0:

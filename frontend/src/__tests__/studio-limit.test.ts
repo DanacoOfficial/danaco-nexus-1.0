@@ -1,4 +1,4 @@
-// Studio: odmowa z powodu limitu zadań nie zostawia pustej „Nowej rozmowy” (audyt 7.15, karta 4.16).
+// Studio: odmowa z powodu limitu zadań nie zostawia pustej „Nowej rozmowy”.
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

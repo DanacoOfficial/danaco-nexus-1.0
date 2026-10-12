@@ -9,7 +9,7 @@
 // pośredniej, potoku, symboli wieloznacznych, ścieżki sieciowej i dostawcy — i nie wskazuje
 // danych poufnych (isSensitivePath). Sama lista podłańcuchów poufnych przepuszcza
 // `Get-Content ($env:USERPROFILE + '\.s' + 'sh\id_' + 'rsa')` i profile przeglądarek pod
-// $env:APPDATA (audyt, ustalenie 02/1).
+// $env:APPDATA.
 
 const { isSensitivePath } = require('./paths');
 

@@ -23,7 +23,7 @@ PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=deploy/uklad.sh
 . "$PROJEKT/deploy/uklad.sh"
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
-# Przedsionek może działać na własnym koncie systemowym (Z30) — wtedy tylko ono czyta jego pliki
+# Przedsionek może działać na własnym koncie systemowym — wtedy tylko ono czyta jego pliki
 # zmiennych, a mapa pg_ident wpuszcza je do jego bazy. Domyślnie konto etapu to właściciel pliku
 # zmiennych przedsionka, więc polecenie działa tak samo przed przełączeniem i po nim.
 KONTO="$USLUGA_UZYTKOWNIK"

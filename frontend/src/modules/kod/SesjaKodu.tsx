@@ -280,7 +280,7 @@ export function SesjaKodu({
           variant="secondary"
           aria-expanded={wybor !== null}
           onClick={() => {
-            // Pierwsza sesja projektu nie wymaga wyboru; druga i kolejne – tak (decyzja 2.2).
+            // Pierwsza sesja projektu nie wymaga wyboru; druga i kolejne – tak.
             if (conversations.length === 0) void newSession().catch((reason) => setError(String(reason)));
             else setWybor(wybor ? null : "wspolne");
           }}

@@ -25,7 +25,7 @@ elif krok == "weryfikuj":
     r = s.post(f"{SV}/webResource?verificationMethod=DNS_TXT", json={"site": {"type": "INET_DOMAIN", "identifier": DOMENA}})
 elif krok == "mapa":
     s.put(f"{SC}/sites/sc-domain%3Adanaco-nexus.pl")
-    r = s.put(f"{SC}/sites/sc-domain%3Adanaco-nexus.pl/sitemaps/https%3A%2F%2Fdanaco-nexus.pl%2Fsitemap.xml")
+    r = s.put(f"{SC}/sites/sc-domain%3Adanaco-nexus.pl/sitemaps/https%3A%2F%2Fnexus.danaco-nexus.pl%2Fsitemap.xml")
 elif krok == "wlasciciel":
     zasob = f"dns%3A%2F%2F{DOMENA}"
     obecny = s.get(f"{SV}/webResource/{zasob}").json()

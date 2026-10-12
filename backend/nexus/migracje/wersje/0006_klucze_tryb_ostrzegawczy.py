@@ -1,9 +1,12 @@
 """Tryb ostrzegawczy kluczy urządzeń istniejących przed wprowadzeniem terminu i zakresu.
 
-Rewizja wyłącznie dodająca: kolumna ``device_tokens.tryb_ostrzegawczy`` (domyślnie fałsz, więc poprzednia wersja kodu
-działa na tym schemacie bez zmian). Wszystkie klucze, które istnieją w chwili migracji, dostają wartość prawda: dopóki
+Rewizja wyłącznie dodająca: kolumna ``device_tokens.tryb_ostrzegawczy`` (domyślnie fałsz, więc poprzednia
+wersja kodu
+działa na tym schemacie bez zmian). Wszystkie klucze, które istnieją w chwili migracji, dostają wartość
+prawda: dopóki
 ``NEXUS_KLUCZE_OSTRZEGAJ=1``, ich wygaśnięcie i wyjście poza zakres nie kończą się odrzuceniem, tylko wpisem
-``klucz_ostrzezenie`` w dzienniku audytowym (ROADMAPA, ryzyko „zakresy kluczy urządzeń”). Klucze wydane po migracji mają
+``klucz_ostrzezenie`` w dzienniku audytowym (ROADMAPA, ryzyko „zakresy kluczy urządzeń”). Klucze wydane po
+migracji mają
 wartość fałsz i podlegają terminowi oraz zakresowi od pierwszego dnia.
 """
 

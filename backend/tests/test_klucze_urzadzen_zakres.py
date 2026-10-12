@@ -117,7 +117,9 @@ def test_klucz_istniejacy_w_trybie_ostrzegawczym_przechodzi_z_wpisem_w_audycie(
     async def ustaw(**pola: object) -> None:
         baza = Database(settings.database_url)
         async with baza.session() as sesja:
-            await sesja.execute(update(DeviceToken).where(DeviceToken.id == uuid.UUID(klucz["id"])).values(**pola))
+            await sesja.execute(
+                update(DeviceToken).where(DeviceToken.id == uuid.UUID(klucz["id"])).values(**pola)
+            )
         await baza.close()
 
     # Klucz wydany po wprowadzeniu zakresów podlega im od razu.

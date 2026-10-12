@@ -53,7 +53,8 @@ class Settings(BaseSettings):
     # Dzienniki API, procesu roboczego i serwera MCP; bez NEXUS_LOGI_DIR — ``<data_dir>/logs``.
     logi_dir: Path = Field(default_factory=lambda pola: pola["data_dir"] / "logs")
 
-    # Bez NEXUS_CLAUDE_BIN: polecenie ``claude`` z PATH (na serwerze /danaco-nexus/danaco-services/code-cli/bin/claude =
+    # Bez NEXUS_CLAUDE_BIN: polecenie ``claude`` z PATH (na serwerze
+    # /danaco-nexus/danaco-services/code-cli/bin/claude =
     # wersja produkcji). Usługi Nexusa ustawiają pełną ścieżkę ``bin/claude-<etap>`` magazynu Code CLI.
     claude_bin: str = "claude"
     # Polecenie Code CLI serwera, z którego pomocnicze funkcje modelu (szybkie pytanie, tłumacz, kontrola
@@ -126,9 +127,11 @@ class Settings(BaseSettings):
     # Klucze urządzeń: ważność nowego klucza w dniach (0 = bez terminu, tylko dla własnej instalacji);
     # klucze sprzed wprowadzenia terminów dostały w migracji 180 dni od jej wykonania.
     klucz_urzadzenia_waznosc_dni: int = 180
-    # Tryb ostrzegawczy klucza istniejącego przed wprowadzeniem terminu i zakresu (``device_tokens.tryb_ostrzegawczy``):
+    # Tryb ostrzegawczy klucza istniejącego przed wprowadzeniem terminu i zakresu
+    # (``device_tokens.tryb_ostrzegawczy``):
     # wygaśnięcie i wyjście poza zakres kończą się wpisem ``klucz_ostrzezenie`` w audycie, nie odrzuceniem. Po
-    # sprawdzeniu w audycie, że klienci mają ważne klucze, ustaw 0 (egzekwowanie); nowe klucze zawsze podlegają regułom.
+    # sprawdzeniu w audycie, że klienci mają ważne klucze, ustaw 0 (egzekwowanie); nowe klucze zawsze
+    # podlegają regułom.
     klucze_ostrzegaj: bool = True
     # Ograniczenie częstości żądań API (Valkey, okno 60 s): osobny licznik na poświadczenie
     # (ciasteczko sesji albo klucz urządzenia) i na adres klienta; 0 = bez limitu. Adres ma pułap
@@ -144,15 +147,17 @@ class Settings(BaseSettings):
     narzedzia_limit_pliku_mb: int = 8192
     narzedzia_limit_plikow: int = 4096
     narzedzia_cpu_mnoznik: int = 8
-    # Izolacja plikowa narzędzi: program zewnętrzny widzi w piaskownicy bwrap tylko łańcuch programów
-    # (tylko do odczytu), pliki wskazane w argumentach i katalog roboczy przebiegu. ``wlaczona`` wymaga
-    # bwrap — bez niego narzędzie kończy się błędem; ``wylaczona`` zostawia dawne działanie.
-    narzedzia_izolacja: Literal["wlaczona", "wylaczona"] = "wylaczona"
+    # Izolacja plikowa narzędzi (decyzja właściciela 55: domyślnie włączona): program zewnętrzny widzi w
+    # piaskownicy
+    # bwrap tylko łańcuch programów (tylko do odczytu), pliki wskazane w argumentach i katalog roboczy
+    # przebiegu.
+    # ``wlaczona`` wymaga bwrap — bez niego narzędzie nie jest uruchamiane i kończy się czytelnym błędem
+    # (kontrola
+    # „izolacja narzędzi” w ``nexus-cli doctor`` pokazuje ten stan); ``wylaczona`` to świadoma zmiana, nie
+    # awaria.
+    narzedzia_izolacja: Literal["wlaczona", "wylaczona"] = "wlaczona"
     # Czy program w piaskownicy narzędzi widzi sieć hosta (większość narzędzi jej nie potrzebuje).
     narzedzia_siec: bool = False
-    # Kontrola „szyfrowanie dysku” (``nexus-cli doctor``): katalog danych bez wolumenu dm-crypt to
-    # ostrzeżenie; z ``NEXUS_SZYFROWANIE_DYSKU_WYMAGANE=1`` — błąd kontroli.
-    szyfrowanie_dysku_wymagane: bool = False
     # Pula procesów roboczych (NEXUS_PULA_ROBOCZA): rozmowa zapamiętuje pulę, na której leży zapis
     # jej sesji CLI, i wraca do niej. Pusta pula obsługuje każdą rozmowę. Zadanie oczekujące dłużej
     # niż pula_przejecie_s może przejąć każda pula — sesję odtwarza wtedy migawka z magazynu.
@@ -200,7 +205,7 @@ class Settings(BaseSettings):
     # głównego) czytają kontrole — ta sama nazwa co NEXUS_SERWER w ``deploy/instalacja.sh``.
     serwer: str = "ns341156"
     # Ile dni zostają dzienniki serwera MCP narzędzi (pliki dobowe ``mcp-RRRR-MM-DD.log``);
-    # okres przechowywania dzienników aplikacji rozstrzyga D18 (propozycja: 30 dni jak brama).
+    # okres przechowywania dzienników aplikacji rozstrzyga właściciel (propozycja: 30 dni jak brama).
     logi_mcp_dni: int = 30
     # --- obserwowalność ---
     # Dzienniki w JSON (nexus.logging_setup); 0 wraca do formatu tekstowego.
@@ -319,8 +324,10 @@ class Settings(BaseSettings):
     # Sekret, którym Home wywołuje wewnętrzne punkty rodzin i organizacji (``/api/wewnetrzne``); bez pliku
     # albo z pustym plikiem każde takie wywołanie dostaje 401 (``sekret_niezgodny``).
     home_sekret_wewnetrzny_file: Path = Field(default_factory=_w_konfiguracji("home-sekret-wewnetrzny"))
-    # Sekret zdarzeń konta z Home (``POST /api/wewnetrzne/zdarzenia-konta``, nagłówek ``X-Nexus-Sekret``): osobny na
-    # aplikację, nie wspólny z punktami rodzin i organizacji; bez pliku albo z pustym plikiem zdarzenie dostaje 401.
+    # Sekret zdarzeń konta z Home (``POST /api/wewnetrzne/zdarzenia-konta``, nagłówek ``X-Nexus-Sekret``):
+    # osobny na
+    # aplikację, nie wspólny z punktami rodzin i organizacji; bez pliku albo z pustym plikiem zdarzenie
+    # dostaje 401.
     home_zdarzenia_sekret_file: Path = Field(default_factory=_w_konfiguracji("home-zdarzenia-sekret"))
     # Konto Home właściciela instalacji: loguje się do przestrzeni administratora (``ADMIN_OWNER``).
     admin_sub: str = ""
@@ -382,8 +389,8 @@ class Settings(BaseSettings):
     # jest pełną nazwą zmiennej — przedrostek NEXUS_ nie jest do niego doklejany.
     nexus_cache_dir: Path | None = Field(None, validation_alias="nexus_cache_dir")
     pobieranie_dir: Path | None = None
-    # /pobierz z klientów zbudowanych w wersji (<wersja>/pobieranie z MANIFEST.json, Z53) zamiast
-    # z pobieranie_dir. Wyłączone do akceptacji nowych paczek (decyzje D04 i D22).
+    # /pobierz z klientów zbudowanych w wersji (<wersja>/pobieranie z MANIFEST.json) zamiast
+    # z pobieranie_dir. Wyłączone do akceptacji nowych paczek (wersja i kanał rozszerzenia).
     pobieranie_z_wydania: bool = False
     # Odciski certyfikatów podpisu aplikacji Android dla /.well-known/assetlinks.json: {pakiet: [odciski]}.
     # Puste = assetlinks.json w katalogu konfiguracji etapu.
@@ -521,7 +528,7 @@ class Settings(BaseSettings):
     # Ile stron konto może mieć opublikowanych naraz według planu (``platnosci.publikacja``):
     # pary „klucz=liczba” po przecinku — kod planu z katalogu, „probny” (konto bez opłaconego
     # planu; bez wpisu 0) i „*” dla planów bez własnego wpisu
-    # (bez wpisu 0). Pusto = bramka wyłączona, publikacja bez limitu, jak dotąd (decyzja D13).
+    # (bez wpisu 0). Pusto = bramka wyłączona, publikacja bez limitu, jak dotąd (decyzja właściciela).
     strony_limity: str = ""
     # Po ilu dniach od wykrycia publikacja ponad limit planu (plan wygasł albo zmienił się na
     # niższy) jest wycofywana; do tego czasu moduł Strony podaje datę wycofania.

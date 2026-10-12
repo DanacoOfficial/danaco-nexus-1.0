@@ -1,8 +1,8 @@
-"""Dokumentacja operacyjna opisuje układ ns341156, a nie dawny układ katalogu projektu (Z78).
+"""Dokumentacja operacyjna opisuje układ ns341156, a nie dawny układ katalogu projektu.
 
 README i skrypty wdrożenia były pisane dla starego serwera (konto danaco-serwis, systemd użytkownika,
 katalog danych dane/app) i po przeprowadzce 28.09.2026 prowadziły administratora w złe miejsca.
-Wzorce z kryterium Z78; ``deploy/wydania/README.md`` dochodzi do listy po poprawce w torze wydań.
+Wzorce układu ns341156; ``deploy/wydania/README.md`` dochodzi do listy po poprawce w torze wydań.
 """
 
 from __future__ import annotations

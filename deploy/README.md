@@ -17,7 +17,7 @@ Administrator serwera i skrypty wydań.
 | `chmura/` | Chmura (Nextcloud na FrankenPHP) | zespół (git) | tak |
 | `claude/` | deploy/claude — konfiguracja Claude Code CLI agenta Nexusa | zespół (git) | tak |
 | `jednostki/` | odwołanie do szablonów jednostek procesów pomocniczych, replik API i procesu roboczego (szablony leżą w platformie) | zespół (git) | tak |
-| `lejek/` | Pulpit lejka: widoki, rola tylko do odczytu i Metabase | zespół (git) | tak |
+| `lejek/` | Pulpit lejka: pliki historyczne (widoki zestawień); raport marży prowadzi Nexus Home | zespół (git) | tak |
 | `poczta/` | Serwer poczty Stalwart (ns341156) | zespół (git) | tak |
 | `postgres/` | szablony konfiguracji i role bazy PostgreSQL | zespół (git) | tak |
 | `qdrant/` | szablon konfiguracji bazy wektorowej Qdrant | zespół (git) | tak |
@@ -27,14 +27,15 @@ Administrator serwera i skrypty wydań.
 | `wydania/` | Wydania: strefa robocza → przedsionek → produkcja | zespół (git) | tak |
 | `instalacja.sh` | Instalacja i aktualizacja Danaco Nexus na serwerze ns341156 (bez Dockera) | zespół (git) | tak |
 | `wdrozenie-kroczace.sh` | Wdrożenie kroczące: restart replik API i procesów po kolei z czekaniem na gotowość (`--sprawdz` tylko planuje) | zespół (git) | tak |
-| `nexus-cli.sh` | Polecenia administracyjne Danaco Nexus z uprawnieniami usługi i konfiguracją etapu, np.: | zespół (git) | tak |
+| `nexus-cli.sh` | Polecenia administracyjne Danaco Nexus z uprawnieniami usługi i konfiguracją etapu (`doctor`, `schemat`, `kolejka`, `porzadki` i inne) | zespół (git) | tak |
 | `zapisz-klucz-google.sh` | Zapisuje klucz API Google Cloud dla rozmowy głosowej (konfiguracja/google-api-key produkcji) | zespół (git) | tak |
-| `zapisz-klucz-qdrant.sh` | Zakłada klucz API Qdranta (Z05): losowy klucz w dwóch plikach konfiguracji produkcji — | zespół (git) | tak |
+| `zapisz-klucz-qdrant.sh` | Zakłada klucz API Qdranta: losowy klucz w dwóch plikach konfiguracji produkcji (Qdrant i Nexus) | zespół (git) | tak |
 | `zapisz-klucz-semantic-scholar.sh` | Zapisuje klucz API Semantic Scholar dla modułu Research (konfiguracja/semantic-scholar-key produkcji) | zespół (git) | tak |
-| `zapisz-poczte.sh` | Dodaje (albo zastępuje) konto pocztowe modułu Poczta w dane/poczta.json – pozostałe konta | zespół (git) | tak |
+| `zapisz-poczte.sh` | Dodaje (albo zastępuje) konto pocztowe modułu Poczta w dane/poczta.json; pozostałe konta zostają | zespół (git) | tak |
 | `studio-projektowe-dostep.sh` | Nadaje kontu usługi stref (`danaco-srodowiska`) przejście do katalogu projektów etapu i odczyt jego drzewa (ACL), żeby studio projektowe mogło zamontować projekt klienta tylko do odczytu; uruchamiane przez sudo dla każdego etapu | zespół (git) | tak |
-| `zapisz-token-qdrant-przedsionka.sh` | Token Qdranta przedsionka ograniczony do jego kolekcji (Z30): JWT HS256 podpisany kluczem API | zespół (git) | tak |
+| `zapisz-token-qdrant-przedsionka.sh` | Token Qdranta przedsionka ograniczony do jego kolekcji: JWT HS256 podpisany kluczem API | zespół (git) | tak |
 | `zapisz-token.sh` | Zapisuje token OAuth Claude Code CLI w profilu projektu | zespół (git) | tak |
+| `uklad.sh` | układ katalogów etapów Nexusa dla skryptów (odpowiednik `backend/nexus/uklad.py`) | zespół (git) | tak |
 
 ## Sprzątanie
 

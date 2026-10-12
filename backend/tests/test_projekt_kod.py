@@ -523,7 +523,7 @@ def test_operacje_na_plikach_czekaja_na_przebieg_agenta(client: TestClient, sett
     assert (katalog / "a.txt").is_file()
 
 
-# --- Kod: nazwy projektów w przestrzeni konta (audyt 8.5) -----------------------------------------
+# --- Kod: nazwy projektów w przestrzeni konta -----------------------------------------
 
 
 def _drugie_konto(klient: TestClient) -> TestClient:
@@ -641,7 +641,7 @@ def test_usuniecie_konta_kasuje_tylko_jego_projekty(settings: Settings) -> None:
     assert p.zarezerwuj_projekt(settings, "x", b).is_dir()
 
 
-# --- Kod: dwie sesje w jednym projekcie (7.6, decyzja 2.2) ---------------------------------------
+# --- Kod: dwie sesje w jednym projekcie ---------------------------------------
 
 import uuid as _uuid  # noqa: E402
 

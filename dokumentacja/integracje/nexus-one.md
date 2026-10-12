@@ -1,7 +1,7 @@
 # Integracja Nexusa z przeglądarką Nexus One
 
-Stan: 11.10.2026, gałąź `realizacja-nexus` (etapy E1, E2, E5 i E6 po stronie API oraz przenikanie N-1…N-3).
-Kontrakt po stronie Nexus One: `docs/architecture/integracja-nexus.md` w repozytorium `nexus-one`. Dostawcą
+Stan: 12.10.2026, według kodu `main` (API przeglądarki: logowanie, rozmowy, chmura, zasady profilu, kalendarz,
+przenikanie aplikacji). Kontrakt po stronie Nexus One: `docs/architecture/integracja-nexus.md` w repozytorium `nexus-one`. Dostawcą
 logowania jest Nexus Home — umowa kont: `repozytorium/umowy/konta/openapi.yaml`.
 
 Przeglądarka Nexus One nie ma własnych kont, planów, chmury ani agenta: konta i plany są w Nexus Home,
@@ -20,7 +20,7 @@ serwer widzi ścieżki od korzenia (np. `/v1/…`). Ścieżki `/wewnetrzne/*` se
 z zewnątrz. Dawny pierwszy tor (`/nexus-one/…`, porty 8960/8961 i 8970/8971) jest wycofany: brama odpowiada
 na niego 404, a porty 8960–8979 zajmują wewnętrzne metryki procesów Nexusa (`dokumentacja/eksploatacja/SKALOWANIE.md`).
 
-Chmura (WebDAV dla `/api/nexus-one/chmura/dostep`, etap E2): produkcja `https://cloud.danaco-nexus.pl`,
+Chmura (WebDAV dla `/api/nexus-one/chmura/dostep`): produkcja `https://cloud.danaco-nexus.pl`,
 przedsionek — osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura` (`NEXUS_CHMURA_PUBLIC_URL` etapu,
 `deploy/chmura/README.md`). Adres WebDAV konta to `<NEXUS_CHMURA_PUBLIC_URL>/remote.php/dav/files/<login>/`;
 w przedsionku ścieżki `/chmura/remote.php/*`, `/chmura/ocs/*` i `/chmura/status.php` nie wymagają hasła
@@ -57,7 +57,7 @@ które przyjmują wyłącznie token.
 | `GET /api/nexus-one/zasady-profilu` | `nexus.browser_policy` | rodzaj profilu i zasady Chromium; **bez 402** |
 | `GET /api/nexus-one/katalog-zasad` | brak (punkt publiczny) | zasady Chromium, które ustawia organizacja |
 | `GET /api/nexus-one/kalendarz/nastepne` | `nexus.calendar` | do 3 wydarzeń do końca dnia i liczba pozostałych |
-| `POST /api/nexus-one/kalendarz/wydarzenia` | `nexus.calendar`, aktywny plan | tworzy wydarzenie w domyślnym kalendarzu konta (akcja „Dodaj do kalendarza”, N-3) |
+| `POST /api/nexus-one/kalendarz/wydarzenia` | `nexus.calendar`, aktywny plan | tworzy wydarzenie w domyślnym kalendarzu konta (akcja „Dodaj do kalendarza”) |
 
 ### Uprawnienia
 
@@ -74,7 +74,7 @@ usługi); `kredyty` to saldo (dla członka grupy — puli założyciela) albo `n
 parametr `z` wskazuje aplikację klienta tokenu: `nexus-one` dla klientów `nexus-one-*`, `nexus-mail` dla
 klientów `nexus-mail-*`. Przeglądarka odpytuje przy starcie i co 15 minut.
 
-### Dostęp WebDAV urządzenia (E2)
+### Dostęp WebDAV urządzenia
 
 `POST /api/nexus-one/chmura/dostep` (bez treści, zakres `nexus.cloud`) → 200, `Cache-Control: no-store`:
 
@@ -116,7 +116,7 @@ curl -s -X POST "$W/api/nexus-one/chmura/dostep" -H "Authorization: Bearer $TOKE
 curl -s -u "$LOGIN:$HASLO_APLIKACJI" -X PROPFIND -H 'Depth: 1' "$WEBDAV_URL"     # 207 Multi-Status
 ```
 
-### Zasady profilu (E2)
+### Zasady profilu
 
 `GET /api/nexus-one/zasady-profilu` (zakres `nexus.browser_policy`) → 200 w kształcie
 `GET /v1/browser/profile-policy` z nexus-account (klucze angielskie, przeglądarka stosuje je bez tłumaczenia):
@@ -138,6 +138,11 @@ curl -s -u "$LOGIN:$HASLO_APLIKACJI" -X PROPFIND -H 'Depth: 1' "$WEBDAV_URL"    
   i `chrome://nexus-welcome`; wpis „example.com” obejmuje też subdomeny), `ForceGoogleSafeSearch` i
   `ForceYouTubeRestrict: 2` przy włączonym bezpiecznym wyszukiwaniu, `IncognitoModeAvailability: 1` przy włączonej
   blokadzie trybu incognito oraz zawsze `DeveloperToolsAvailability: 2`.
+- Godziny dostępu dziecka (decyzja właściciela 50, ADR-0060 Nexus One): gdy rodzic ustawił okna, odpowiedź dla
+  `kind: "family"` ma dodatkowe pole `access_windows` — lista `{"days": [1..7], "from": "HH:MM", "to": "HH:MM"}`
+  (dni ISO: 1 poniedziałek … 7 niedziela, godziny w czasie lokalnym przeglądarki, `to` do `24:00`, najwyżej 28 okien).
+  To osobne pole odpowiedzi, a nie zasada Chromium; poza oknem przeglądarka kończy nawigację stroną blokady. Brak
+  pola oznacza brak limitu.
 - Punkt nie odpowiada 402: ograniczenia organizacji i rodziny nie mogą zależeć od płatności, a odpowiedź inna
   niż 200 zostawia w przeglądarce poprzednie zasady.
 - Konto, w którym nikt nie ustawił zasad, ale które należy do organizacji bez zasad albo jest dzieckiem bez
@@ -161,7 +166,7 @@ zasad, które administrator organizacji może ustawić (`nexus/nexus_one/katalog
 Chromium działające w profilu). Z niej korzysta panel organizacji w Nexus Home i generator szablonów ADMX, plist
 i JSON dla administratorów IT w repozytorium Nexus One.
 
-### Rodziny i organizacje (E5)
+### Rodziny i organizacje
 
 Konta prowadzi Nexus Home; Nexus trzyma przynależność konta (`sub`) do rodziny albo organizacji i ustawienia
 (tabele `rodziny*`, `organizacje*`, `nadzor_zdarzenia` zakłada rewizja Alembic `0004`, krok wdrożenia
@@ -180,8 +185,16 @@ co po stronie Home). Brama publiczna zwraca 404 na `/api/wewnetrzne`. Opis punkt
   dzieckiem (organizacja ma pierwszeństwo, więc byłaby ucieczką spod nadzoru).
 - Usunięcie konta w Home (`usun_dane_konta`) usuwa członkostwa; po odejściu ostatniego rodzica rodzina i nadzór nad
   dziećmi znikają, a organizacja bez członków znika razem z zasadami.
+- Godziny dostępu dziecka: panel rodziny jest w Nexus Home, więc Nexus ich nie edytuje — przechowuje je
+  (`rodziny_zasady_dzieci.godziny_dostepu`, rewizja `0010`) i podaje w `access_windows`. Kontrakt dla panelu Home:
+  `PUT /api/wewnetrzne/konta/{sub}/rodzina/dzieci/{dziecko}/zasady` przyjmuje dodatkowe pole `godziny_dostepu`
+  w tej samej postaci co `access_windows` (`[{"days": [1, 3, 5], "from": "15:00", "to": "18:30"}]`). Brak pola
+  zostawia godziny bez zmian; `null` albo `[]` zdejmuje limit; błędne okno daje 422 z polem `godziny_dostepu`
+  w `pola` (dni 1–7 bez powtórzeń, `HH:MM`, `from` < `to`, `to` ≤ `24:00`, najwyżej 28 okien — te same reguły co parser
+  przeglądarki). Odpowiedź `GET …/rodzina` zwraca `godziny_dostepu` (lista albo `null`) w `ustawienia_dzieci`
+  (widok rodzica) i w `ustawienia` (widok dziecka).
 
-### Następne wydarzenia (E6)
+### Następne wydarzenia
 
 `GET /api/nexus-one/kalendarz/nastepne` (zakres `nexus.calendar`, aktywny plan) → 200, `Cache-Control: no-store`:
 
@@ -208,7 +221,7 @@ co po stronie Home). Brama publiczna zwraca 404 na `/api/wewnetrzne`. Opis punkt
 curl -s "$W/api/nexus-one/kalendarz/nastepne" -H "Authorization: Bearer $TOKEN"
 ```
 
-### Nowe wydarzenie (N-3)
+### Nowe wydarzenie
 
 `POST /api/nexus-one/kalendarz/wydarzenia` (zakres `nexus.calendar`, aktywny plan) tworzy wydarzenie bez
 opuszczania przeglądarki; to alternatywa dla odnośnika z formularzem (niżej). Zakres `nexus.calendar` obejmuje
@@ -233,18 +246,18 @@ curl -s -X POST "$W/api/nexus-one/kalendarz/wydarzenia" -H "Authorization: Beare
   -H 'Content-Type: application/json' -d '{"tytul": "Spotkanie", "poczatek": "2026-10-05T10:00:00+02:00"}'
 ```
 
-### Przenikanie aplikacji: odnośniki między Nexusem a Nexus One (N-1, N-2)
+### Przenikanie aplikacji: odnośniki między Nexusem a Nexus One
 
 Lista akcji i podział zadań są w repozytorium Nexus One (`docs/integration/przenikanie-aplikacji.md`).
-Po stronie Nexusa wykonane są wszystkie trzy zadania z tego dokumentu: N-1 (formularz z adresu), N-2 („Otwórz w
-Nexus One”) i N-3 (`POST /api/nexus-one/kalendarz/wydarzenia`):
+Po stronie Nexusa wykonane są wszystkie trzy zadania z tego dokumentu: formularz z adresu, „Otwórz w
+Nexus One” i `POST /api/nexus-one/kalendarz/wydarzenia`:
 
-- **N-1, formularz z adresu.** `https://app.danaco-nexus.pl/m/kalendarz?nowe=1&tytul=<tytuł>&opis=<opis>` otwiera
+- **Formularz z adresu.** `https://app.danaco-nexus.pl/m/kalendarz?nowe=1&tytul=<tytuł>&opis=<opis>` otwiera
   w Kalendarzu formularz nowego wydarzenia z wypełnionym tytułem i opisem (adres strony). Parametry pochodzą z cudzej strony,
   więc trafiają tylko do pól formularza: tytuł jest przycinany do 200 znaków, opis do 2000, znaki sterujące i
   znaczniki kierunku tekstu są usuwane, a wydarzenie powstaje dopiero po „Dodaj”. Po otwarciu formularza parametry
   znikają z adresu. Gdy konto nie ma kalendarza do zapisu, użytkownik dostaje komunikat zamiast formularza.
-- **N-2, „Otwórz w Nexus One”.** Przy odnośnikach http(s) w odpowiedziach asystenta, w podglądzie plików Markdown
+- **„Otwórz w Nexus One”.** Przy odnośnikach http(s) w odpowiedziach asystenta, w podglądzie plików Markdown
   (np. strony zapisane przez Nexus One w `/Nexus One/Strony/`) i w panelu źródła badań pojawia się odnośnik
   `nexus://nexus-newtab/?open=<adres zakodowany>`. Widać go tylko, gdy `GET /api/urzadzenia/nexus-one` (sesja
   przeglądarkowa, nie token) odpowiada `{"polaczony": true}`: konto ma aktywne hasło WebDAV urządzenia Nexus One
@@ -444,7 +457,7 @@ dzięki temu czat po odświeżeniu znów pokazuje przycisk „Zobacz plany”). 
 
 Konta prowadzi Nexus Home i to Home po usunięciu konta prosi serwer Sync o skasowanie jego danych
 (kolejka usunięć Home, sekret współdzielony Home i Sync). Nexus nie woła serwera Sync: usuwa wyłącznie
-własne dane konta — przy uzgodnieniu kont z Home (konto, którego Home już nie zna) albo poleceniem
+własne dane konta — po zdarzeniu Home o usuniętym koncie (`usun_dane_konta`), przy uzgodnieniu kont z Home (konto, którego Home już nie zna) albo poleceniem
 `nexus-cli usun-dane-konta <sub>`. Dawna tabela kolejki Nexusa `nexus_one_usuniecia_sync` znika razem
 z tabelami kont (`nexus-cli tabele-kont --usun`).
 

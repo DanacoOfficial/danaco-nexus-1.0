@@ -8,6 +8,7 @@ organizacji, bo organizacja ma pierwszeństwo przed rodziną i byłaby drogą uc
 
 from __future__ import annotations
 
+import re
 import uuid
 from dataclasses import dataclass
 from typing import Any
@@ -33,6 +34,10 @@ TRYBY_FILTRA = ("blocklist", "allowlist")
 NAJDLUZSZA_NAZWA = 120
 # Strony Nexus One otwierane w karcie (nowa karta, powitanie, ustawienia); w trybie „tylko wskazane strony”
 # dziecko ma je zawsze, bo bez nich przeglądarka nie ma nawet strony startowej.
+# Godziny dostępu dziecka: najwięcej okien i postać godziny zgodne z parserem przeglądarki Nexus One
+# (ADR-0060).
+NAJWIECEJ_OKIEN_DOSTEPU = 28
+_GODZINA = re.compile(r"^([01][0-9]|2[0-4]):([0-5][0-9])$")
 STRONY_WEWNETRZNE_NEXUS_ONE = ("chrome://nexus-newtab", "chrome://nexus-settings", "chrome://nexus-welcome")
 
 
@@ -74,8 +79,62 @@ def _ustawienia(zasady: ZasadyDziecka) -> dict[str, Any]:
         "hosty_blokowane": list(zasady.hosty_blokowane),
         "bezpieczne_wyszukiwanie": zasady.bezpieczne_wyszukiwanie,
         "blokada_incognito": zasady.blokada_incognito,
+        "godziny_dostepu": (
+            [dict(okno) for okno in zasady.godziny_dostepu] if zasady.godziny_dostepu else None
+        ),
         "zmieniono_at": zasady.zmieniono_at.isoformat(),
     }
+
+
+def _minuty(godzina: Any) -> int | None:
+    """Godzina ``HH:MM`` jako minuty od północy (``24:00`` to koniec doby) albo ``None``, gdy zapis jest
+    błędny."""
+    dopasowanie = _GODZINA.match(godzina) if isinstance(godzina, str) else None
+    if dopasowanie is None:
+        return None
+    minuty = int(dopasowanie.group(1)) * 60 + int(dopasowanie.group(2))
+    return minuty if minuty <= 24 * 60 else None
+
+
+def sprawdz_godziny_dostepu(wartosc: Any) -> list[dict[str, Any]] | None:
+    """Okna godzin dostępu dziecka w postaci z ADR-0060 albo ``None`` (bez limitu).
+
+    ``None`` i pusta lista oznaczają brak limitu. Okno ma niepusty zbiór dni ISO (1 poniedziałek … 7
+    niedziela,
+    liczby całkowite bez powtórzeń), godzinę ``od`` wcześniejszą niż ``do`` w formacie ``HH:MM`` (``do`` może
+    być ``24:00``); okien jest najwyżej ``NAJWIECEJ_OKIEN_DOSTEPU``. Przeglądarka stosuje je w czasie
+    lokalnym.
+    """
+    if wartosc is None or wartosc == []:
+        return None
+    blad = BladNadzoru(
+        422,
+        "bledne_dane",
+        "Popraw godziny dostępu.",
+        {"godziny_dostepu": "Podaj dni (1–7) oraz godziny od–do w formacie GG:MM, najwyżej 28 okien."},
+    )
+    if not isinstance(wartosc, list) or len(wartosc) > NAJWIECEJ_OKIEN_DOSTEPU:
+        raise blad
+    okna: list[dict[str, Any]] = []
+    for okno in wartosc:
+        if not isinstance(okno, dict):
+            raise blad
+        dni = okno.get("days")
+        if (
+            not isinstance(dni, list)
+            or not dni
+            or len(dni) > 7
+            or any(
+                isinstance(dzien, bool) or not isinstance(dzien, int) or not 1 <= dzien <= 7 for dzien in dni
+            )
+            or len(set(dni)) != len(dni)
+        ):
+            raise blad
+        od, do = _minuty(okno.get("from")), _minuty(okno.get("to"))
+        if od is None or do is None or od >= 24 * 60 or do <= od:
+            raise blad
+        okna.append({"days": sorted(dni), "from": okno["from"], "to": okno["to"]})
+    return okna
 
 
 def _widok_czlonka(czlonek: CzlonekRodziny) -> dict[str, Any]:
@@ -279,6 +338,14 @@ def _sprawdz_ustawienia(dane: Any) -> dict[str, Any]:
     for pole in ("bezpieczne_wyszukiwanie", "blokada_incognito"):
         if not isinstance(dane.get(pole), bool):
             bledy[pole] = "Wartość musi być tak albo nie."
+    godziny: dict[str, Any] = {}
+    if "godziny_dostepu" in dane:
+        # Brak pola zostawia godziny bez zmian (starszy panel ich nie zna); ``null`` albo ``[]`` zdejmuje
+        # limit.
+        try:
+            godziny["godziny_dostepu"] = sprawdz_godziny_dostepu(dane["godziny_dostepu"])
+        except BladNadzoru as blad:
+            bledy.update(blad.pola)
     if bledy:
         raise BladNadzoru(422, "bledne_dane", "Popraw zaznaczone pola.", bledy)
     return {
@@ -286,6 +353,7 @@ def _sprawdz_ustawienia(dane: Any) -> dict[str, Any]:
         **listy,
         "bezpieczne_wyszukiwanie": dane["bezpieczne_wyszukiwanie"],
         "blokada_incognito": dane["blokada_incognito"],
+        **godziny,
     }
 
 
@@ -303,6 +371,8 @@ async def ustaw_zasady_dziecka(
         zasady.hosty_blokowane = ustawienia["hosty_blokowane"]
         zasady.bezpieczne_wyszukiwanie = ustawienia["bezpieczne_wyszukiwanie"]
         zasady.blokada_incognito = ustawienia["blokada_incognito"]
+        if "godziny_dostepu" in ustawienia:
+            zasady.godziny_dostepu = ustawienia["godziny_dostepu"]
         zasady.zmieniono_at = utcnow()
         zasady.zmienil_konto = rodzic
         dziennik.zapisz(
@@ -314,6 +384,7 @@ async def ustaw_zasady_dziecka(
             tryb=zasady.tryb_filtra,
             dozwolone=len(zasady.hosty_dozwolone),
             blokowane=len(zasady.hosty_blokowane),
+            okna_dostepu=len(zasady.godziny_dostepu or []),
         )
         return _ustawienia(zasady)
 
@@ -385,6 +456,15 @@ async def zasady_chromium(database: Database, konto: uuid.UUID) -> dict[str, Any
         if zasady.blokada_incognito:
             wynik["IncognitoModeAvailability"] = 1
         return wynik
+
+
+async def godziny_dostepu(database: Database, konto: uuid.UUID) -> list[dict[str, Any]] | None:
+    """Okna godzin dostępu dziecka (``access_windows`` w ``zasady-profilu``) albo ``None`` — bez limitu."""
+    async with database.session() as session:
+        zasady = await session.get(ZasadyDziecka, konto)
+        if zasady is None or not zasady.godziny_dostepu:
+            return None
+        return [dict(okno) for okno in zasady.godziny_dostepu]
 
 
 async def jest_dzieckiem(session: AsyncSession, konto: uuid.UUID) -> bool:

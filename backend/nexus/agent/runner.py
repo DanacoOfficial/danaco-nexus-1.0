@@ -1526,7 +1526,8 @@ class AgentRunner:
                 if isinstance(error, BladZlecenia)
                 else bledy.klasyfikuj(str(error))
             )
-            # Początek komunikatu wystarcza do diagnozy; dłuższy ogon bywa cytatem z rozmowy (maskowanie dotyczy
+            # Początek komunikatu wystarcza do diagnozy; dłuższy ogon bywa cytatem z rozmowy (maskowanie
+            # dotyczy
             # tylko adresów e-mail i poświadczeń).
             logger.error("Błąd CLI w przebiegu %s (%s): %s", run_id, rodzaj, str(error)[-500:])
         except Exception:  # noqa: BLE001 - błąd przebiegu raportowany w interfejsie

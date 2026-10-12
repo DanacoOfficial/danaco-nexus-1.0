@@ -30,6 +30,7 @@ Bramka wydania Nexusa; koordynator wydań przy odbiorze zmian strony przez wła�
 | `README.md` | ten opis | ręcznie | tak |
 | `strona-glowna-1440-NN.png` | zrzut strony przy 1440 px, części po 4000 px | `frontend/scripts/wzorzec-strony.mjs zrob` | tak |
 | `strona-glowna-390-NN.png` | zrzut strony przy 390 px, części po 4000 px | `frontend/scripts/wzorzec-strony.mjs zrob` | tak |
+| `strona-glowna-*.png` | zrzuty wzorcowe strony głównej przy szerokości 1440 i 390 px | zespół (git) | tak |
 
 ## Sprzątanie
 Pliki wymienia się wyłącznie po odbiorze nowej wersji strony przez właściciela:

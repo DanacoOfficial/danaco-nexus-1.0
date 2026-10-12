@@ -1,6 +1,6 @@
 // Edytor obrazów PNG i JPEG w oknie: kadr z proporcjami, obrót, odbicia, zmiana rozmiaru,
 // jasność i kontrast – wszystko na płótnie po stronie klienta. Zapis NADPISUJE plik
-// (decyzja 2.3) z kontrolą If-Match: gdy plik zmienił się na serwerze, użytkownik wybiera
+// z kontrolą If-Match: gdy plik zmienił się na serwerze, użytkownik wybiera
 // „Wczytaj wersję z serwera” albo „Zapisz mimo to”. Komponent ładuje się na żądanie
 // (React.lazy) i nie zna adresów API – wczytanie i zapis wykonuje gospodarz (Pliki, Chmura).
 

@@ -6,8 +6,8 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Opis** | Osobisty agent AI do pracy i rozrywki, działający na serwerze Danaco i otwierany jako aplikacja PWA we własnym oknie: czat z modelem Claude, analiza dokumentów, OCR, poprawa skanów, obróbka zdjęć, wyszukiwanie wiedzy, chmura plików. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Dariusz Naharnowicz |
-| **Wersja** | etap 1 — projekt |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 — projekt |
 | **Status** | Deweloperski |
 | **Data** | 2026-09-19 |
 
@@ -40,6 +40,31 @@
 7. [Zmiany wprowadzone w etapie 1](#7-zmiany-wprowadzone-w-etapie-1)
 8. [Dodawanie i zmiana tokenu](#8-dodawanie-i-zmiana-tokenu)
 9. [Kryteria odbioru](#9-kryteria-odbioru)
+
+Opis katalogu: [Cel](#cel) · [Kto korzysta](#kto-korzysta) · [Wykaz](#wykaz) · [Sprzątanie](#sprzątanie)
+
+---
+
+## Cel
+
+Źródła tokenów projektowych Danaco Nexus (kolory, krój, odstępy, promienie, cienie, ruch, ikony) i generator, który buduje z nich arkusz tokens.css używany przez interfejs.
+
+## Kto korzysta
+
+Projektanci i deweloperzy warstwy klienckiej; generator uruchamia też budowa interfejsu (npm run zasoby).
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `build.py` | generator: pliki `*.json` do `dist/tokens.css` | zespół (git) | tak |
+| `colors.json`, `typography.json`, `spacing.json`, `radius.json`, `shadows.json`, `effects.json`, `layout.json`, `animation.json`, `icons.json` | źródła tokenów (format W3C Design Tokens) | zespół (git) | tak |
+| `dist/tokens.css` | wynik generatora; nie edytuje się go ręcznie | `build.py` | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.
 
 ---
 
@@ -355,9 +380,9 @@ potrzeba wartości
 
 ---
 
-*Koniec dokumentu. Tokeny projektowe — Specyfikacja docelowa, etap 1, 2026-09-19.*
+*Koniec dokumentu. Tokeny projektowe — Specyfikacja docelowa, wersja 1.0, 2026-09-19.*
 
 ---
-*Danaco Nexus — Personal AI Workspace · etap 1 · status Deweloperski*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-nexus.pl*
+*Danaco Nexus — Personal AI Workspace · wersja 1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: plik LICENSE. Kontakt: support@danaco-nexus.pl*

@@ -6,10 +6,10 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Opis** | Osobisty agent AI działający na serwerze Danaco: rozmowa z modelem Claude przez Claude Code CLI, narzędzia na plikach, OCR, obrazy, poczta, kalendarz, chmura osobista, baza wiedzy, moduł Kod, klienci PWA / Android / Windows / rozszerzenie przeglądarki. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Dariusz Naharnowicz |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-09-20 |
+| **Data** | 2026-10-12 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Architektura docelowa — warstwy, skalowanie poziome, kolejka zadań, magazyn plików, obserwowalność, wdrożenia, zabezpieczenia |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Odbiorcy** | architekt · zespół backendu · administrator serwera · osoba decydująca o kosztach |
+| **Odbiorcy** | architekt · zespół warstwy serwerowej · administrator serwera · osoba decydująca o kosztach |
 | **Przeznaczenie** | Rozstrzyga, jak system ma być zbudowany, żeby dało się go utrzymywać, skalować i odtwarzać. Z tego dokumentu wynikają etapy [Roadmapy](ROADMAPA.md) i pozycje [Backlogu](BACKLOG.md). |
 | **Zakres** | Warstwy i granice, model wykonania zadań, trwałość, magazyn plików, tożsamość i uprawnienia, obserwowalność, strategia wdrożeń, zabezpieczenia, koszty i wybory technologiczne |
 | **Poza zakresem** | Kolejność prac — [Roadmapa](ROADMAPA.md); wycena zadań — [Backlog](BACKLOG.md); warstwa projektowa — [System projektowy](../../marka/design-system/DESIGN_SYSTEM.md) |
@@ -72,8 +72,8 @@
 4. **Wdrożenie bez Dockera**, w katalogu projektu, pod systemd
    (`deploy/instalacja.sh`). Docelowa architektura tego nie odwraca; dodaje
    deklaratywność i powtarzalność w obecnym modelu.
-5. **Jeden użytkownik–właściciel**. Wielodostępność nie jest celem; celem jest rozdzielenie
-   ról technicznych (administrator, urządzenie, integracja) i audyt.
+5. **Konta prowadzi Nexus Home.** Nexus nie zakłada kont, nie przechowuje haseł i nie wystawia planów; rozdziela
+   dane kont (`owner_id`), role techniczne (administrator, urządzenie, integracja) i prowadzi audyt.
 
 ---
 
@@ -81,20 +81,20 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│  W0  BRZEG            Caddy: TLS, HSTS, limity ciała, limit częstości,   │
+│      BRZEG            Caddy: TLS, HSTS, limity ciała, limit częstości,   │
 │                       SSO do chmury, kierowanie po rodzaju ruchu         │
 ├──────────────────────────────────────────────────────────────────────────┤
-│  W1  APLIKACJA        API (N replik, bezstanowe): REST, SSE, WebSocket,  │
+│      APLIKACJA        API (N replik, bezstanowe): REST, SSE, WebSocket,  │
 │                       walidacja, autoryzacja, serwowanie interfejsu      │
 ├──────────────────────────────────────────────────────────────────────────┤
-│  W2  WYKONANIE        procesy robocze (N, z powinowactwem rozmowy):      │
+│      WYKONANIE        procesy robocze (N, z powinowactwem rozmowy):      │
 │                       przebieg agenta, serwer MCP, narzędzia             │
 │                       procesy pomocnicze: notifier, indexer, media       │
 ├──────────────────────────────────────────────────────────────────────────┤
-│  W3  DANE             PostgreSQL (prawda) · Valkey (sygnały, blokady)    │
+│      DANE             PostgreSQL (prawda) · Valkey (sygnały, blokady)    │
 │                       Qdrant (wektory) · magazyn obiektowy (pliki)       │
 ├──────────────────────────────────────────────────────────────────────────┤
-│  W4  INTEGRACJE       Nextcloud · IMAP/SMTP · CalDAV · sieć · bazy nauki │
+│      INTEGRACJE       Nextcloud · IMAP/SMTP · CalDAV · sieć · bazy nauki │
 │                       komputer użytkownika (przekaźnik pc_*)             │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
@@ -103,11 +103,11 @@ Reguły granic:
 
 | Reguła | Uzasadnienie |
 |---|---|
-| W1 nie wykonuje pracy długiej ani obliczeń modeli | jedna pętla zdarzeń obsługuje strumienie; obliczenia je zatrzymują (dziś: `backend/nexus/api/app.py`) |
-| W1 nie trzyma stanu, który przeżywa żądanie | inaczej repliki się rozjeżdżają (dziś: `auth.py`, `tworczy/zadania.py`, `modules/pulpit.py`) |
-| W2 nie jest wywoływane z W1 synchronicznie | jedynym kontraktem jest kolejka i zdarzenia |
-| W3 jest jedynym miejscem trwałego stanu | plik na dysku repliki nie jest stanem trwałym |
-| W4 zawsze za limitem czasu i z obsługą niedostępności | integracja zewnętrzna nie może zatrzymać przebiegu (wzorzec z `research/scholar.py`) |
+| Warstwa aplikacji nie wykonuje pracy długiej ani obliczeń modeli | jedna pętla zdarzeń obsługuje strumienie; obliczenia je zatrzymują (dziś: `backend/nexus/api/app.py`) |
+| Warstwa aplikacji nie trzyma stanu, który przeżywa żądanie | inaczej repliki się rozjeżdżają (dziś: `auth.py`, `tworczy/zadania.py`, `modules/pulpit.py`) |
+| Warstwa wykonania nie jest wywoływana z warstwy aplikacji synchronicznie | jedynym kontraktem jest kolejka i zdarzenia |
+| Warstwa danych jest jedynym miejscem trwałego stanu | plik na dysku repliki nie jest stanem trwałym |
+| Warstwa integracji zawsze za limitem czasu i z obsługą niedostępności | integracja zewnętrzna nie może zatrzymać przebiegu (wzorzec z `research/scholar.py`) |
 
 ---
 
@@ -152,7 +152,7 @@ Zmiany względem stanu obecnego, wprost:
 | Element | Dziś | Docelowo |
 |---|---|---|
 | API | jeden proces (`repozytorium/platforma/jednostki/danaco-nexus-api.service`) | pula replik, bezstanowa |
-| Obliczenia mowy i osadzeń | w procesie API (`app.py`) | osobne procesy warstwy W2 |
+| Obliczenia mowy i osadzeń | w procesie API (`app.py`) | osobne procesy warstwy wykonania |
 | Zadania modułów twórczych | pamięć procesu API (`tworczy/zadania.py`) | tabela zadań + proces `media` |
 | Powiadomienia push | każda replika (`modules/push.py`) | jeden proces `notifier` z wyborem przez blokadę |
 | Pliki | dysk lokalny (`storage.py`) | magazyn obiektowy za tym samym interfejsem |
@@ -200,7 +200,7 @@ odpowiedzi strumienia przestaje zależeć od tego, czy ktoś równolegle indeksu
 
 Replika API musi spełniać cztery warunki:
 
-1. Cały stan zapisuje w W3 albo odrzuca żądanie.
+1. Cały stan zapisuje w warstwie danych albo odrzuca żądanie.
 2. Ma punkt gotowości `GET /api/health` (istnieje — `app.py`) oraz nowy punkt
    „gotów do ruchu”, który sprawdza bazę i Valkey.
 3. Kończy pracę łagodnie: przestaje przyjmować nowe połączenia, domyka strumienie SSE
@@ -446,7 +446,7 @@ To dobry wybór i nie wymaga zmiany. Zmieniają się trzy rzeczy.
   z zakresów tego klucza (`api/zakresy.narzedzie_dozwolone`): klucz rozszerzenia nie ma w rozmowie poczty,
   kalendarza, stron ani przekaźnika `pc_*`.
 - **Integracja** — nowy rodzaj podmiotu dla automatyzacji korzystających z
-  `api.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus.caddy`), z wąskim zakresem
+  `api.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus-aplikacja.caddy`), z wąskim zakresem
   i obowiązkowym audytem.
 
 ### 10.2 Autoryzacja
@@ -479,7 +479,7 @@ i to, czy była zgoda. Zapis nie przerywa opisywanego działania; wyjątek: cofn
 w tej samej transakcji. Wpisów nie zmienia się (wyzwalacz PostgreSQL odrzuca każdy `UPDATE`) i nie usuwa, z jednym
 wyjątkiem: **usunięcie konta (decyzja właściciela 35) usuwa natychmiast także wpisy dziennika tego konta**. Retencji
 czasowej dziennika nie ma; decyzja otwarta o retencji i losie wpisów po usunięciu konta jest zamknięta tą decyzją
-(rejestr czynności CZ-19).
+(rejestr czynności „dziennik audytowy”).
 
 Wyjątek jest wąski i kontrolowany (rewizja `0008`, `audyt.usun_wpisy_konta`): funkcja wyzwalacza dopuszcza `DELETE`
 wiersza tylko wtedy, gdy zmienna transakcji `nexus.usuwanie_konta` jest równa `owner_id` tego wiersza. Zmienną ustawia
@@ -500,7 +500,7 @@ dochodzą trzy warstwy; stan każdej opisuje ostatnia kolumna.
 | Warstwa | Środek | Ograniczenie, które usuwa | Stan w kodzie |
 |---|---|---|---|
 | Zasoby | każdy program zewnętrzny z `ToolContext.run_command` idzie przez `prlimit`: czas procesora (wielokrotność limitu czasu wywołania), największy zapisywany plik, liczba otwartych plików, opcjonalnie pamięć wirtualna; liczbę zadań ogranicza `TasksMax` jednostki | jedno wywołanie ImageMagick albo Real-ESRGAN mogło zająć cały procesor | limity na wywołanie włączone (`NEXUS_NARZEDZIA_*`); limit pamięci wirtualnej domyślnie wyłączony (modele ładowane przez `mmap` potrzebują dużej przestrzeni adresowej), pamięć całej jednostki ogranicza `MemoryMax` szablonu jednostki procesu roboczego |
-| System plików | program widzi w `bwrap` łańcuch narzędzi i `/usr` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz istniejące pliki z argumentów tylko do odczytu | narzędzia dziedziczą uprawnienia procesu serwera MCP | w kodzie (`NEXUS_NARZEDZIA_IZOLACJA=wlaczona`), domyślnie wyłączone do pierwszego sprawdzenia na serwerze |
+| System plików | program widzi w `bwrap` łańcuch narzędzi i `/usr` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz istniejące pliki z argumentów tylko do odczytu | narzędzia dziedziczą uprawnienia procesu serwera MCP | w kodzie, domyślnie włączona (decyzja właściciela 55, `NEXUS_NARZEDZIA_IZOLACJA`); bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (nie wyłącza izolacji po cichu), a kontrola `izolacja narzędzi` w `nexus-cli doctor` pokazuje ten stan; potwierdzenie działania na przedsionku przed produkcją opisuje [Eksploatacja: izolacja narzędzi](../eksploatacja/IZOLACJA-NARZEDZI.md) |
 | Sieć | w tej piaskownicy domyślnie pusta przestrzeń sieciowa (`NEXUS_NARZEDZIA_SIEC=1` wpuszcza do sieci hosta); narzędzia sieciowe z listą docelowych hostów — nie zrobione | ochrona jest w warstwie adresów (`research/web.py`), nie w warstwie procesu | tylko wspólny przełącznik dla wszystkich narzędzi |
 
 Izolacja plikowa dotyczy programów uruchamianych przez `run_command`; sam kod Pythona narzędzi (np. odczyt
@@ -509,26 +509,17 @@ wymagałaby uruchamiania całych narzędzi w osobnym procesie.
 
 ### 11.1 Szyfrowanie danych w spoczynku
 
-**Propozycja do decyzji właściciela (nie decyzja; szyfrowanie dysku LUKS jest sprawą otwartą): szyfrowanie
-wolumenu (dm-crypt, LUKS2), nie szyfrowanie pól bazy ani plików w aplikacji.** Jeden mechanizm objąłby bazę
-PostgreSQL, magazyn plików, dzienniki, pocztę i pliki robocze, nie zmieniałby zapytań ani indeksów i nie wymagałby
-kodu w aplikacji. Szyfrowanie pól (`pgcrypto`) chroniłoby
-tylko wybrane kolumny, psułoby wyszukiwanie i nie obejmowałoby plików. Aplikacyjnie szyfrowane są nadal
-wyłącznie sekrety, które aplikacja sama przechowuje (token odświeżania Home w sesji).
+**Decyzja właściciela 54: serwer nie ma szyfrowania dysku (LUKS, dm-crypt).** Dane leżą na macierzy `md` z systemem
+plików ext4 bez warstwy dm-crypt i taki stan jest przyjęty; repozytorium nie zakłada wolumenu szyfrowanego, nie ma
+kontroli „szyfrowanie dysku” w `nexus-cli doctor` ani ustawienia `NEXUS_SZYFROWANIE_DYSKU_WYMAGANE` (usunięte razem
+z decyzją). Skutek trzeba znać: odczyt zdjętego lub oddanego nośnika odsłania dane. Granicę przed kontem usług ani
+rootem na działającym serwerze utrzymuje i tak izolacja kont ([Izolacja kont](../zgodnosc/IZOLACJA-KONT.md)), nie
+szyfrowanie dysku.
 
-Granica ochrony: wolumen szyfrowany chroni dane przed odczytem zdjętego lub oddanego nośnika i kopii
-dysku; nie chroni przed kontem usług ani rootem na działającym serwerze (tę granicę utrzymuje izolacja
-kont, `dokumentacja/zgodnosc/IZOLACJA-KONT.md`).
+Szyfrowane aplikacyjnie są wyłącznie sekrety, które aplikacja sama przechowuje (token odświeżania Home w sesji).
+Szyfrowanie poczty na życzenie osoby (ADR-0082) należy do Nexus Mail, nie do Nexusa.
 
-Stan na serwerze produkcyjnym: dane leżą na macierzy `md` z systemem plików ext4 bez warstwy dm-crypt,
-więc szyfrowania w spoczynku **nie ma**. Wdrożenie wymaga założenia wolumenu LUKS2 pod `/danaco-nexus`
-i przeniesienia danych, a więc przestoju i decyzji właściciela infrastruktury o sposobie odblokowania
-przy rozruchu (hasło, klucz zdalny albo TPM) — tej operacji repozytorium nie wykonuje. Kontrola
-`szyfrowanie dysku` w `nexus-cli doctor` (`kontrole/szyfrowanie_dysku.py`) odczytuje łańcuch urządzeń
-katalogu danych i pokazuje stan: bez dm-crypt jest ostrzeżeniem, a po ustawieniu
-`NEXUS_SZYFROWANIE_DYSKU_WYMAGANE=1` — błędem, więc po wdrożeniu wolumenu regres wychodzi w diagnostyce.
-
-Dodatkowo:
+Pozostałe zabezpieczenia narzędzi, jeszcze niewykonane:
 
 - **tryb `code`**: dzisiejsze reguły blokujące polecenia sieciowe i podnoszące uprawnienia
   (`runner.py`) są „w dobrej wierze” (komentarz `runner.py`). Docelowo
@@ -644,8 +635,8 @@ i wdrożenia są ćwiczone, zanim dotkną danych właściciela.
 | Wymiar | Dziś | Etap 1 | Etap docelowy |
 |---|---|---|---|
 | Repliki API | 1 (`danaco-nexus-api.service`) | 2 na jednej maszynie | 3+ , możliwe na wielu maszynach |
-| Procesy robocze | 1 proces × 4 przebiegi (`config.py`) | 2 procesy | N procesów z pulami sesji |
-| Równoległe przebiegi | 4 | 8 | ograniczone limitem konta Claude, nie kodem |
+| Procesy robocze | 1 proces × 24 przebiegi (`config.py`, na serwerze według liczby kont Claude) | 2 procesy | N procesów z pulami sesji |
+| Równoległe przebiegi | 24 | wg liczby kont Claude | ograniczone limitem konta Claude, nie kodem |
 | Miejsce plików | dysk lokalny | dysk lokalny | magazyn obiektowy |
 | Przepustowość strumieni | jedna pętla zdarzeń | dwie | liniowo z replikami |
 
@@ -676,7 +667,7 @@ Skutki uboczne skalowania, które trzeba przewidzieć:
 | Migracje | Alembic | dalsze `create_all` + `ADD COLUMN` | dzisiejszy mechanizm nie obsługuje zmiany typu, usunięcia ani wycofania (`db.py`) |
 | Metryki | Prometheus na porcie wewnętrznym | brak / tylko dzienniki | bez liczb nie da się planować zdolności ani wykryć regresji |
 | Uwierzytelnianie klientów | klucze urządzeń z zakresem i terminem | wspólny klucz, klucz bezterminowy | dziś klucz jest bezterminowy i pełnozakresowy (`db.py`) |
-| Wielodostępność | poza zakresem | konta i role użytkowników | model wdrożenia zakłada jednego właściciela; rozdzielamy tylko role techniczne |
+| Wielodostępność | konta i plany prowadzi Nexus Home; Nexus rozdziela dane kont | własny system kont i planów w Nexusie | konto powstaje w Home przy rejestracji (decyzje właściciela 33 i 34); Nexus tylko izoluje dane i audytuje działania |
 | Klucz obiektu w magazynie | ścieżka z bazy (`storage_path`, `xx/<uuid>.<rozszerzenie>`) w obu implementacjach | osobny identyfikator obiektu, zmiana kolumny | przełączenie dysk ↔ S3 jest konfiguracją, a migracja plików nie dotyka rekordów |
 | Poświadczenia S3 | plik z kluczem (`ACCESS_KEY_ID=`, `SECRET_ACCESS_KEY=`, prawa 0600) wskazany `NEXUS_S3_CREDENTIALS_FILE` | zmienne środowiska, klucz w pliku konfiguracji | sekrety nie trafiają do środowiska procesów ani do logów; usługi czytają plik z `/etc/danaco/secrets` |
 | Pliki dla narzędzi z magazynu obiektowego | pobranie kopii do katalogu roboczego (`FileStorage.fetch`), sprzątanie razem z katalogiem | montowanie kubełka jako systemu plików | narzędzia zostają bez zmian (`FileRef.path`), a magazyn dyskowy oddaje sam plik bez kopiowania |
@@ -717,5 +708,5 @@ Skutki uboczne skalowania, które trzeba przewidzieć:
 
 ---
 *Danaco Nexus — Personal AI Workspace · status Deweloperski*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-nexus.pl*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: plik LICENSE. Kontakt: support@danaco-nexus.pl*

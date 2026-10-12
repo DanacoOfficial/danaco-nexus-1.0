@@ -24,7 +24,7 @@ from sqlalchemy.orm import aliased
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Run, utcnow
 
-#: Cel z planu lejka (S21): 90% zadań rusza w ciągu minuty.
+#: Cel z planu lejka: 90% zadań rusza w ciągu minuty.
 CEL_P90_S = 60.0
 
 RODZAJ_PRZEJSCIOWY = "przejsciowy"

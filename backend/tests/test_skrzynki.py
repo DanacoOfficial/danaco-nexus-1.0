@@ -1,4 +1,5 @@
-"""Moduł skrzynek: odesłanie do skrzynki konta Home, limit miejsca, hasła aplikacji, usuwanie (atrapa Stalwarta).
+"""Moduł skrzynek: odesłanie do skrzynki konta Home, limit miejsca, hasła aplikacji, usuwanie (atrapa
+Stalwarta).
 
 Nexus nie zakłada skrzynek (decyzje właściciela 33 i 34): skrzynkę ma konto od rejestracji w Nexus Home. Testy
 skrzynek założonych wcześniej korzystają z ``zaloz_skrzynke`` z ``skrzynki_pomoc`` (stan sprzed decyzji).
@@ -23,7 +24,6 @@ from skrzynki_pomoc import (  # noqa: F401
     ustawienia,
     ustawienia_skrzynek,
     zaloz_skrzynke,
-    zmien_subskrypcje,
 )
 from sqlalchemy import select
 from stalwart_atrapa import AtrapaStalwarta
@@ -33,12 +33,10 @@ from nexus.api.files import zajete_miejsce
 from nexus.config import Settings
 from nexus.db import Database
 from nexus.mail import MailConfig, MailError, load_accounts
-from nexus.platnosci.uprawnienia import limity_uzytkownika
 from nexus.skrzynki import uslugi
 from nexus.skrzynki.klient import KlientStalwart
 from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
 from nexus.skrzynki.model import STAN_USUWANA, NagrobekAdresu, Skrzynka
-from nexus.skrzynki.uzgodnienie import uzgodnij
 
 MB = 1024 * 1024
 
@@ -101,10 +99,10 @@ async def test_modul_bez_ustawien_niczego_nie_wola(
     assert atrapa.zadania == [], "bez ustawień moduł nie łączy się z serwerem poczty"
 
 
-# --- limit miejsca ---
+# --- miejsce: poczta bez przydziału (decyzja 37) ---
 
 
-async def test_limit_skrzynki_to_przestrzen_planu(
+async def test_skrzynka_nie_ma_limitu_miejsca(
     settings: Settings,
     ustawienia: UstawieniaSkrzynek,
     database: Database,
@@ -113,17 +111,11 @@ async def test_limit_skrzynki_to_przestrzen_planu(
 ) -> None:
     owner = await konto_portalu(database, plan="premium", status="aktywna")
     skrzynka = await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "ola")
-    assert atrapa.konta[skrzynka.stalwart_id].limity == {"maxDiskQuota": 1024 * MB}
-
-    # Wyższy plan: uzgodnienie ustawia limit nowego planu, drugi bieg niczego nie zmienia.
-    await zmien_subskrypcje(database, owner, "professional", "aktywna")
-    assert uslugi.limit_planu(await limity_uzytkownika(settings, owner)) == 2048 * MB
-    assert (await uzgodnij(settings, ustawienia, database, klient))["limity"] == 1
-    assert atrapa.konta[skrzynka.stalwart_id].limity == {"maxDiskQuota": 2048 * MB}
-    assert "limity" not in await uzgodnij(settings, ustawienia, database, klient)
+    assert atrapa.konta[skrzynka.stalwart_id].limity == {"maxDiskQuota": 0}
+    assert not hasattr(uslugi, "limit_planu"), "limit miejsca skrzynki nie wynika z planu"
 
 
-async def test_zajetosc_skrzynki_liczy_sie_do_przestrzeni_konta(
+async def test_zajetosc_skrzynki_jest_mierzona_ale_nie_liczy_sie_do_przestrzeni_na_pliki(
     settings: Settings,
     ustawienia: UstawieniaSkrzynek,
     database: Database,
@@ -139,16 +131,20 @@ async def test_zajetosc_skrzynki_liczy_sie_do_przestrzeni_konta(
 
     await uslugi.odswiez_uzycie(database, klient, owner)
 
-    assert await zajete_miejsce(database, owner) == 5 * MB
-    # Pomiar dotyczy wyłącznie skrzynek konta, które pytało.
-    assert await zajete_miejsce(database, obcy) == 0
     (opisana,) = (await uslugi.stan_konta(settings, ustawienia, database, owner))["skrzynki"]
     assert opisana["uzyte_bajty"] == 5 * MB and opisana["pomiar_at"]
+    # Poczta nie zmniejsza miejsca na pliki.
+    assert await zajete_miejsce(database, owner) == 0
+    assert await zajete_miejsce(database, obcy) == 0
+    # Pomiar dotyczy wyłącznie skrzynek konta, które pytało.
+    (cudza_opis,) = (await uslugi.stan_konta(settings, ustawienia, database, obcy))["skrzynki"]
+    assert cudza_opis["uzyte_bajty"] == 0
 
     # Serwer nie odpowiada: zostaje poprzedni pomiar, ekran działa.
     atrapa.awaria = "polaczenie"
     await uslugi.odswiez_uzycie(database, klient, owner)
-    assert await zajete_miejsce(database, owner) == 5 * MB
+    (po_awarii,) = (await uslugi.stan_konta(settings, ustawienia, database, owner))["skrzynki"]
+    assert po_awarii["uzyte_bajty"] == 5 * MB
 
 
 # --- hasła aplikacji ---

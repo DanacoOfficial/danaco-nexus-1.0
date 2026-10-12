@@ -1,4 +1,4 @@
-// Utrata podglądu zadania (Z63): gdy strumień zdarzeń padnie na dobre, każdy z czterech śledzących
+// Utrata podglądu zadania: gdy strumień zdarzeń padnie na dobre, każdy z czterech śledzących
 // (czat, rozmowa modułu twórczego, sesja modułu Kod, raport Badań) mówi o tym wprost i wczytuje stan
 // z serwera — bez ponownego śledzenia, które przy 404 padłoby od razu znowu.
 

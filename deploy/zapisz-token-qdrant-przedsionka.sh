@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Token Qdranta przedsionka ograniczony do jego kolekcji (Z30): JWT HS256 podpisany kluczem API
+# Token Qdranta przedsionka ograniczony do jego kolekcji: JWT HS256 podpisany kluczem API
 # produkcji, z dostępem „rw” wyłącznie do kolekcji przedsionka — na kolekcji produkcji Qdrant odpowiada
 # 403. Wymaga Qdranta z jwt_rbac (QDRANT_JWT_RBAC=true w repozytorium/platforma/kontrole/wartosci-<serwer>.env).
 #

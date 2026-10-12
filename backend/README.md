@@ -1,4 +1,4 @@
-# Backend Nexusa
+# Warstwa serwerowa Nexusa (`backend/`)
 
 ## Cel
 
@@ -14,7 +14,7 @@ Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa, bramka wyda
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `nexus/` | kod usługi: API, agent, moduły, portal, płatności | zespół (git) | tak |
-| `tests/` | testy pytest backendu | zespół (git) | tak |
+| `tests/` | testy pytest warstwy serwerowej | zespół (git) | tak |
 | `pyproject.toml` | manifest pakietu Pythona: zależności, narzędzia i ustawienia testów | zespół (git) | tak |
 | `uv.lock` | zamrożone wersje zależności Pythona (generuje uv) | zespół (git) | tak |
 | `vulture_wyjatki.py` | lista wyjątków dla wykrywacza martwego kodu (vulture) | zespół (git) | tak |

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Klienci natywni w wydaniu (Z53): rozszerzenie, Nexus Desktop i aplikacja Android z wersją z wydania.
+# Klienci natywni w wydaniu: rozszerzenie, Nexus Desktop i aplikacja Android z wersją z wydania.
 #
 #   deploy/wydania/klienci.sh <katalog wyjściowy>
 #
 # zbuduj.sh woła go po budowie interfejsu z katalogiem .tmp/klienci-<znacznik> kopii do budowy,
-# a wynik przenosi do <wersja>/pobieranie (objęty MANIFEST.sha256 wersji, Z52).
+# a wynik przenosi do <wersja>/pobieranie (objęty MANIFEST.sha256 wersji).
 #
 # Wersja: 1.0.<liczba commitów HEAD> (versionCode Androida to ta liczba), opis „1.0.N+<skrót
 # commita>” — rośnie z każdym commitem na main i jest ta sama dla wszystkich klientów. Wpisuje się
@@ -12,8 +12,8 @@
 # electron-builder, właściwości Gradle) — pliki źródłowe zostają bez zmian.
 #
 # Rozszerzenie budowane zawsze (extension/buduj.sh: tsc, esbuild, ZIP, kontrola zakresu uprawnień).
-# Pulpit tylko z certyfikatem Authenticode (NEXUS_PODPIS_PFX, decyzja D23), Android tylko z kluczem
-# podpisu (KLUCZE, decyzja D24). Bez nich krok jest pomijany z powodem — na ekranie i w
+# Pulpit tylko z certyfikatem Authenticode (NEXUS_PODPIS_PFX), Android tylko z kluczem
+# podpisu (KLUCZE). Bez nich krok jest pomijany z powodem — na ekranie i w
 # MANIFEST.json („pominiete”) — a bramka idzie dalej: niepodpisany instalator ani APK z innym
 # kluczem do wydania nie trafia. Certyfikat albo klucz wskazany wprost, ale nieczytelny, to błąd:
 # konfiguracja podpisu jest wtedy zepsuta, a nie nieobecna.
@@ -80,7 +80,7 @@ elif [ -e "$SEKRETY_PRODUKCJI/podpis-authenticode.pfx" ]; then
   export NEXUS_PODPIS_HASLO_PLIK="${NEXUS_PODPIS_HASLO_PLIK:-$SEKRETY_PRODUKCJI/podpis-authenticode.haslo}"
 fi
 if [ -z "${NEXUS_PODPIS_PFX:-}" ]; then
-  POMINIETE+=("pulpit|brak certyfikatu Authenticode (NEXUS_PODPIS_PFX, decyzja D23) — instalator bez podpisu nie trafia do wydania")
+  POMINIETE+=("pulpit|brak certyfikatu Authenticode (NEXUS_PODPIS_PFX) — instalator bez podpisu nie trafia do wydania")
 elif [ ! -r "$NEXUS_PODPIS_PFX" ]; then
   if [ "$PFX_JAWNIE" -eq 1 ]; then
     echo "NEXUS_PODPIS_PFX=$NEXUS_PODPIS_PFX: pliku certyfikatu nie da się odczytać — popraw konfigurację podpisu albo usuń zmienną" >&2
@@ -106,7 +106,7 @@ else
 fi
 if [ -r "$KLUCZE_ANDROID/keystore.properties" ] && [ -r "$KLUCZE_ANDROID/nexus-release.jks" ]; then
   # Z testami (test-mostek, testReleaseUnitTest, lint) — bez --bez-testow. Odcisk certyfikatu
-  # APK porównuje buduj-apk.sh z opublikowanym (Z49): inny klucz przerywa budowę.
+  # APK porównuje buduj-apk.sh z opublikowanym: inny klucz przerywa budowę.
   KLUCZE="$KLUCZE_ANDROID" WYJSCIE="$WYJSCIE/.android" bash "$KORZEN/deploy/android/buduj-apk.sh" >&2
   cp "$WYJSCIE/.android/nexus-android.apk" "$WYJSCIE/nexus-android.apk"
   rm -rf "$WYJSCIE/.android"
@@ -118,7 +118,7 @@ elif [ -e "$KLUCZE_ANDROID/keystore.properties" ] || [ -e "$KLUCZE_ANDROID/nexus
   echo "$KLUCZE_ANDROID istnieje, ale nie da się odczytać nexus-release.jks i keystore.properties — popraw prawa albo uruchom wydanie kontem z dostępem do sekretów" >&2
   exit 1
 else
-  POMINIETE+=("Android|brak klucza podpisu APK do odczytu ($KLUCZE_ANDROID, decyzja D24) — APK nie trafia do wydania")
+  POMINIETE+=("Android|brak klucza podpisu APK do odczytu ($KLUCZE_ANDROID) — APK nie trafia do wydania")
 fi
 
 # MANIFEST.json: to, co /pobierz podaje klientom (wersja, commit, sumy), i czego zabrakło.

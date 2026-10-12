@@ -192,7 +192,7 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
     env["WYDANIA_REPOZYTORIUM"] = "0"
     # Testy E2E platformy po przedsionku (wypchnij.sh) mają własne testy w repozytorium głównym.
     env["WYDANIA_E2E"] = str(tmp_path / "bin" / "e2e")
-    # Klienci natywni (Z53) mają własny test; bramka na atrapach buduje ich tylko jawnie
+    # Klienci natywni mają własny test; bramka na atrapach buduje ich tylko jawnie
     # (test_bramka_uruchamia_testy_klientow), a certyfikat i klucz ze środowiska nie przenikają.
     env["NEXUS_WYDANIE_KLIENCI"] = "0"
     for zmienna in ("NEXUS_PODPIS_PFX", "KLUCZE"):
@@ -312,7 +312,7 @@ def _szkielet(repo: Path) -> None:
     # Pliki etapów leżą w prawdziwym repozytorium obok skryptów, poza gitem.
     for nazwa in ("deploy/wydania/produkcja.env", "deploy/wydania/przedsionek.env", "extension/.env"):
         (repo / nazwa).write_text("NEXUS_ATRAPA=1\n", encoding="utf-8")
-    # Blokada interfejsu i zainstalowane node_modules zgodne ze sobą (kontrola dryfu, Z43).
+    # Blokada interfejsu i zainstalowane node_modules zgodne ze sobą (kontrola dryfu).
     blokada = '{"lockfileVersion": 3, "packages": {"": {"name": "atrapa"}}}\n'
     (repo / "frontend" / "package-lock.json").write_text(blokada, encoding="utf-8")
     (repo / "frontend" / "node_modules").mkdir(parents=True, exist_ok=True)
@@ -328,7 +328,7 @@ def test_zbuduj_nie_zabiera_plikow_env(repo: Path, tmp_path: Path) -> None:
     aplikacja = _aplikacja(tmp_path, [])
     env = _srodowisko(tmp_path, aplikacja)
 
-    # Atrapa nie jest repozytorium git, więc wersja powstaje tylko jako podgląd (Z45).
+    # Atrapa nie jest repozytorium git, więc wersja powstaje tylko jako podgląd.
     wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--kod", str(repo), kod=1)
     assert "ODMOWA" in wynik.stderr and "nie jest korzeniem repozytorium git" in wynik.stderr
     znacznik = _zbuduj(repo, env, "--bez-bramki", "--podglad", "--kod", str(repo))
@@ -349,7 +349,7 @@ def test_zbuduj_nie_zabiera_plikow_env(repo: Path, tmp_path: Path) -> None:
     assert (wersja / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
     wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
     assert f"uv venv --relocatable --python {repo}/.venv/bin/python {wersja}.tmp/.venv" in wywolania
-    # Z42: zależności z zatwierdzonej blokady z sumami skrótu, projekt osobno i bez zależności.
+    # Zależności z zatwierdzonej blokady z sumami skrótu, projekt osobno i bez zależności.
     instalacje = [wiersz for wiersz in wywolania.splitlines() if wiersz.startswith("uv pip install")]
     assert len(instalacje) == 2 and all(" -e " not in wiersz for wiersz in instalacje)
     assert "--require-hashes -r" in instalacje[0]
@@ -357,7 +357,7 @@ def test_zbuduj_nie_zabiera_plikow_env(repo: Path, tmp_path: Path) -> None:
     assert "uv lock --check" in wywolania
     assert "uv export --frozen --no-dev --no-emit-project --format requirements-txt" in wywolania
     assert "uv pip freeze --python" in wywolania and "--constraints" not in wywolania
-    # Z52: manifest sum zgodny z plikami (także WYDANIE-*), utwardzenie przez sudo przed przemianowaniem.
+    # Manifest sum zgodny z plikami (także WYDANIE-*), utwardzenie przez sudo przed przemianowaniem.
     manifest = (wersja / "MANIFEST.sha256").read_text(encoding="utf-8")
     assert "./WYDANIE-ZRODLO" in manifest and "./backend/pyproject.toml" in manifest
     _sprawdz_manifest(wersja)
@@ -371,7 +371,7 @@ def test_zbuduj_nie_zabiera_plikow_env(repo: Path, tmp_path: Path) -> None:
 
 
 def test_zbuduj_przerywa_przy_dryfie_node_modules(repo: Path, tmp_path: Path) -> None:
-    """Z43: node_modules rozjechane z package-lock.json zatrzymują budowę, zanim powstanie wersja."""
+    """node_modules rozjechane z package-lock.json zatrzymują budowę, zanim powstanie wersja."""
     _szkielet(repo)
     ukryta = repo / "frontend" / "node_modules" / ".package-lock.json"
     stan = json.loads(ukryta.read_text(encoding="utf-8"))
@@ -425,7 +425,7 @@ def _repozytorium_z_origin(repo: Path, tmp_path: Path, env: dict[str, str]) -> s
     """
     _szkielet(repo)
     # Jak w prawdziwym .gitignore: `.venv` i `node_modules` bez ukośnika, bo w kopii do budowy to
-    # dowiązania (Z45); z pakietu marki w gicie jest kod ekranu ładowania, reszta poza nim (Z61).
+    # dowiązania; z pakietu marki w gicie jest kod ekranu ładowania, reszta poza nim.
     (repo / ".gitignore").write_text(
         ".venv\nnode_modules\n/marka/*\n!/marka/landing/\n/marka/landing/*\n!/marka/landing/ladowanie/\n"
         "/marka/landing/ladowanie/*\n!/marka/landing/ladowanie/*.js\n!/marka/landing/ladowanie/*.css\n"
@@ -454,12 +454,12 @@ def _zrodlo(wersja: Path) -> dict[str, str]:
 
 
 def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path) -> None:
-    """Z10: wersja z origin/main w czystej kopii; źródło każdej wersji zapisane w niej samej."""
+    """Wersja z origin/main w czystej kopii; źródło każdej wersji zapisane w niej samej."""
     aplikacja = _aplikacja(tmp_path, [])
     env = _srodowisko_git(tmp_path, aplikacja)
     origin_main = _repozytorium_z_origin(repo, tmp_path, env)
 
-    # Budowa w drzewie głównym z commita, którego nie ma na żadnej gałęzi zdalnej: odmowa (Z45).
+    # Budowa w drzewie głównym z commita, którego nie ma na żadnej gałęzi zdalnej: odmowa.
     wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--kod", str(repo), kod=1)
     assert "ODMOWA: commit" in wynik.stderr and "ani na żadnej gałęzi zdalnej" in wynik.stderr
     assert not list((aplikacja / "wersje").iterdir())
@@ -475,7 +475,7 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     assert "UWAGA: commit spoza origin/main" in wynik.stderr and "UWAGA: podgląd" in wynik.stderr
 
     # Kopia z origin/main: odłączony HEAD, podpięte .venv, node_modules z `npm ci`; kod ekranu
-    # ładowania z gita (Z61), bez dowiązania do pakietów marki i bez ich materiałów.
+    # ładowania z gita, bez dowiązania do pakietów marki i bez ich materiałów.
     kopia = Path(_uruchom(repo, env, "kopia-budowy.sh").stdout.strip().splitlines()[-1])
     assert kopia.parent == (repo / ".tmp").resolve()
     assert _git(kopia, env, "rev-parse", "HEAD") == origin_main
@@ -531,7 +531,7 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
 
 
 def test_bramka_nie_moze_zmienic_pliku_sledzonego(repo: Path, tmp_path: Path) -> None:
-    """Z45: katalog narzędzi odtworzony inaczej niż zatwierdzony zatrzymuje budowę z poleceniem naprawy."""
+    """Katalog narzędzi odtworzony inaczej niż zatwierdzony zatrzymuje budowę z poleceniem naprawy."""
     aplikacja = _aplikacja(tmp_path, [])
     env = _srodowisko_git(tmp_path, aplikacja)
     _repozytorium_z_origin(repo, tmp_path, env)
@@ -546,7 +546,7 @@ def test_bramka_nie_moze_zmienic_pliku_sledzonego(repo: Path, tmp_path: Path) ->
 
 
 def test_promocja_origin_main_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path) -> None:
-    """Z47 z hakami Nexusa: test dymny przez API, indeksy kodem nowej wersji, tag, cofnięcie.
+    """Hak wydań Nexusa: test dymny przez API, indeksy kodem nowej wersji, tag, cofnięcie.
 
     Wersje bez pliku haków (zbudowane przed wspólnymi skryptami) dostają haki z origin/main.
     """
@@ -719,7 +719,7 @@ def test_promocja_odmawia_etapowi_bez_jednostek_procesow(repo: Path, tmp_path: P
 
 
 def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_path: Path) -> None:
-    """Z53: klienci z wersją 1.0.<liczba commitów>, MANIFEST.json z sumami i pominiętymi.
+    """Klienci z wersją 1.0.<liczba commitów>, MANIFEST.json z sumami i pominiętymi.
 
     Bez certyfikatu i klucza pulpit i Android są pomijane z powodem, a skrypt kończy się kodem 0;
     z nimi trafiają do wydania z tą samą wersją. Certyfikat albo klucz wskazany, ale nieczytelny,
@@ -768,8 +768,8 @@ def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_pa
     bez = tmp_path / "bez-podpisu"
     wynik = klienci(bez)
     assert f"klienci 1.0.{liczba}+{commit[:12]}: nexus-rozszerzenie.zip" in wynik.stdout
-    assert "pominięty — pulpit: brak certyfikatu Authenticode (NEXUS_PODPIS_PFX, decyzja D23)" in wynik.stdout
-    assert "pominięty — Android: brak klucza podpisu APK" in wynik.stdout and "D24" in wynik.stdout
+    assert "pominięty — pulpit: brak certyfikatu Authenticode (NEXUS_PODPIS_PFX)" in wynik.stdout
+    assert "pominięty — Android: brak klucza podpisu APK" in wynik.stdout
     manifest = json.loads((bez / "MANIFEST.json").read_text(encoding="utf-8"))
     assert manifest["commit"] == commit and manifest["wersja"] == f"1.0.{liczba}"
     assert manifest["opis"] == f"1.0.{liczba}+{commit[:12]}"
@@ -835,7 +835,7 @@ def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_pa
 
 
 def test_katalog_narzedzi_odtwarza_sie_z_kodu_a_liczbe_programow_z_rejestru(tmp_path: Path) -> None:
-    """Z45: katalog narzędzi wynika z kodu, a liczba programów — z rejestru serwera, w dół do setek.
+    """Katalog narzędzi wynika z kodu, a liczba programów — z rejestru serwera, w dół do setek.
 
     Poza wierszem `LICZBA_PROGRAMOW` plik musi być taki jak zatwierdzony w repozytorium, a liczba
     to liczba programów rejestru zaokrąglona w dół do pełnych setek.
@@ -935,7 +935,7 @@ DRYF = KORZEN / "narzedzia" / "kontrola" / "dryf-node-modules.mjs"
 
 @pytest.mark.skipif(not Path(NODE).exists(), reason="brak node")
 def test_kontrola_dryfu_node_modules(tmp_path: Path) -> None:
-    """Z43: node_modules różne od package-lock.json zatrzymują bramkę; pakiety innych platform nie."""
+    """node_modules różne od package-lock.json zatrzymują bramkę; pakiety innych platform nie."""
     projekt = tmp_path / "projekt"
     (projekt / "node_modules").mkdir(parents=True)
     blokada = {
@@ -1010,7 +1010,7 @@ def _klienci(repo: Path) -> None:
 
 
 def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
-    """Z44: testy pulpitu i rozszerzenia w bramce.
+    """testy pulpitu i rozszerzenia w bramce.
 
     Sekcje i liczby przypadków w dzienniku; czerwony test albo zero przypadków zatrzymuje wydanie.
     """
@@ -1026,7 +1026,7 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
         'echo "vulture $* (w $(basename "$PWD"))" >> "$DZIENNIK_ATRAP"\nexit "${ATRAPA_VULTURE_KOD:-0}"\n',
     )
     _atrapa(repo / ".venv" / "bin", "ruff", 'echo "ruff $*" >> "$DZIENNIK_ATRAP"\n')
-    # Klienci natywni (Z53): prawdziwy klienci.sh, atrapa budowy rozszerzenia; bez certyfikatu
+    # Klienci natywni: prawdziwy klienci.sh, atrapa budowy rozszerzenia; bez certyfikatu
     # i klucza pulpit i Android są pomijane.
     _atrapa(
         repo / "extension",
@@ -1043,7 +1043,7 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     vitest = "\n Test Files  6 passed (6)\n      Tests  73 passed (73)\n   Duration  725ms\n"
     (rozszerzenie / ".atrapa-testow").write_text(vitest, encoding="utf-8")
 
-    # Atrapa nie jest repozytorium git — budowa z bramką jako podgląd (Z45).
+    # Atrapa nie jest repozytorium git — budowa z bramką jako podgląd.
     wynik = _uruchom(repo, env, "zbuduj.sh", "--podglad", "--kod", str(repo))
     dziennik = _dziennik_budowy(tmp_path)
     pulpit_ok = "desktop: przypadków 115, zaliczonych 113, pominiętych 2, niezaliczonych 0"
@@ -1077,7 +1077,7 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
         tmp_path / "atrapy.log"
     ).read_text(encoding="utf-8")
     # Klienci: podsumowanie i pominięci na ekranie, paczki z manifestem w <wersja>/pobieranie,
-    # objęte manifestem sum wersji (Z52); katalog roboczy klientów przeniesiony, nie skopiowany.
+    # objęte manifestem sum wersji; katalog roboczy klientów przeniesiony, nie skopiowany.
     assert "klienci 1.0.0+brak: nexus-rozszerzenie.zip" in wynik.stderr
     assert "pominięty — pulpit: brak certyfikatu Authenticode" in wynik.stderr
     assert "pominięty — Android: brak klucza podpisu APK" in wynik.stderr
@@ -1127,7 +1127,7 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     assert "extension: przypadków 73, zaliczonych 72, pominiętych 0, niezaliczonych 1" in wynik.stderr
     assert len(list(wersje.iterdir())) == 1
 
-    # Z87: komentarz z narracją i datą ponad próg zatrzymuje bramkę.
+    # Komentarz z narracją i datą ponad próg zatrzymuje bramkę.
     (rozszerzenie / ".atrapa-testow").write_text(
         "\n Test Files  6 passed (6)\n      Tests  73 passed (73)\n", encoding="utf-8"
     )
@@ -1397,7 +1397,7 @@ def test_zbuduj_zapisuje_wynik_jezyka_w_wersji_i_manifescie(repo: Path, tmp_path
 def test_zbuduj_ustawia_wynik_jezyka_dla_kazdego_kodu_languagetool() -> None:
     """Krok LanguageTool: kod 0 = sprawdzony, kod 2 = niedostępny, brak bramki/skryptu = pominięty."""
     skrypt = HAKI.read_text(encoding="utf-8")
-    assert "JEZYK_STAN=pominiety" in skrypt.split("# Prerender (karta 5.1)", 1)[0]
+    assert "JEZYK_STAN=pominiety" in skrypt.split("# Prerender:", 1)[0]
     poczatek = skrypt.split('powiedz "--- język witryny (LanguageTool) ---"', 1)[1]
     krok = poczatek.split("# Klienci natywni", 1)[0]
     assert re.search(r"0\)\s+JEZYK_STAN=sprawdzony", krok)
@@ -1441,9 +1441,9 @@ def test_readme_opisuje_kroki_budowy() -> None:
 
 @pytest.mark.skipif(not (Path(NODE).exists() and Path(NPM).exists()), reason="brak node albo npm")
 def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Path) -> None:
-    """Z44: prawdziwe testy pulpitu przez krok bramki.
+    """prawdziwe testy pulpitu przez krok bramki.
 
-    Błąd wstrzyknięty w powershellPolicy.test.js zatrzymuje krok (kryterium akceptacji Z44).
+    Błąd wstrzyknięty w powershellPolicy.test.js zatrzymuje krok.
     """
     pulpit = repo / "desktop"
     for czesc in ("src", "test"):
@@ -1481,7 +1481,7 @@ def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Pat
     )
     assert liczby, wynik.stderr
     przypadki, zaliczone, pominiete = map(int, liczby.groups())
-    # Kryterium Z44: co najmniej 12 przypadków, a pominięte to wyłącznie testy tylko dla Windows.
+    # Kryterium: co najmniej 12 przypadków, a pominięte to wyłącznie testy tylko dla Windows.
     assert przypadki >= 12 and przypadki == zaliczone + pominiete
     tylko_windows = re.findall(
         r"^﹣ .* # narzędzia plikowe działają na ścieżkach Windows$", wynik.stdout, re.M
@@ -1492,7 +1492,7 @@ def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Pat
     polityka = pulpit / "test" / "powershellPolicy.test.js"
     polityka.write_text(
         polityka.read_text(encoding="utf-8")
-        + "\ntest('wstrzyknięty błąd (Z44)', () => {\n"
+        + "\ntest('wstrzyknięty błąd', () => {\n"
         + "  assert.equal(classifyPowerShell('Get-Process').readOnly, false);\n});\n",
         encoding="utf-8",
     )
@@ -1502,7 +1502,7 @@ def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Pat
         f"przypadków {przypadki + 1}, zaliczonych {zaliczone}, pominiętych {pominiete}, niezaliczonych 1"
     )
     assert f"desktop: {czerwony}" in wynik.stderr
-    assert "wstrzyknięty błąd (Z44)" in wynik.stdout and "desktop: testy nie przeszły" in wynik.stderr
+    assert "wstrzyknięty błąd" in wynik.stdout and "desktop: testy nie przeszły" in wynik.stderr
 
     # Dryf node_modules: krok odmawia, zanim uruchomi testy.
     ukryta.write_text(json.dumps({"packages": {"node_modules/ws": {"version": "8.0.0"}}}), encoding="utf-8")
@@ -1512,7 +1512,7 @@ def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Pat
 
 
 def test_zgodnosc_srodowiska_z_blokada(tmp_path: Path) -> None:
-    """Z42: środowisko wersji = eksport blokady po ocenie znaczników platformy."""
+    """Środowisko wersji = eksport blokady po ocenie znaczników platformy."""
     eksport = tmp_path / "blokada"
     eksport.write_text(
         "# wygenerowane przez uv\n"

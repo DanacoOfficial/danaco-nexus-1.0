@@ -633,7 +633,8 @@ async def send_message(
     # W opłaconej grupie limit „zadania naraz” dotyczy całej grupy, nie każdego członka z osobna.
     konta_limitu = await konta_wspolnego_limitu(request.app.state.settings, database, owner)
     limity = await limity_uzytkownika(request.app.state.settings, owner)
-    # Zlecenie kluczem urządzenia ogranicza narzędzia agenta do zakresów tego klucza (`zakresy.narzedzie_dozwolone`).
+    # Zlecenie kluczem urządzenia ogranicza narzędzia agenta do zakresów tego klucza
+    # (`zakresy.narzedzie_dozwolone`).
     run = Run(
         conversation_id=conversation_id,
         priorytet=kolejka_zadan.priorytet_przebiegu(
@@ -701,7 +702,8 @@ def _przypnij_pliki(session: Any, records: list[StoredFile], conversation_id: uu
 
 
 def _zawez_zakresy(zadanie: str | None, wiadomosc: str | None) -> str | None:
-    """Zakresy zadania po dołączeniu wiadomości: ``None`` to brak ograniczenia, inaczej przecięcie zakresów."""
+    """Zakresy zadania po dołączeniu wiadomości: ``None`` to brak ograniczenia, inaczej przecięcie
+    zakresów."""
     if zadanie is None:
         return wiadomosc
     if wiadomosc is None:
@@ -773,7 +775,8 @@ async def _dolacz_do_trwajacego(
                 session.add(docelowe)
                 await session.flush()
             else:
-                # Wiadomość dołącza do zadania z kolejki: narzędzia agenta ograniczają zakresy każdego z nadawców.
+                # Wiadomość dołącza do zadania z kolejki: narzędzia agenta ograniczają zakresy każdego z
+                # nadawców.
                 run.zakresy_klucza = _zawez_zakresy(run.zakresy_klucza, zakresy_klucza)
             session.add(
                 Message(

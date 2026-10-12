@@ -706,7 +706,7 @@ def zapomnij_sekrety() -> None:
 
 
 def maskowanie_wlaczone() -> bool:
-    """Przełącznik ``NEXUS_PIASKOWNICA_MASKUJ_SEKRETY`` (domyślnie włączony; D10)."""
+    """Przełącznik ``NEXUS_PIASKOWNICA_MASKUJ_SEKRETY`` (domyślnie włączony)."""
     from nexus.config import get_settings
 
     return get_settings().piaskownica_maskuj_sekrety

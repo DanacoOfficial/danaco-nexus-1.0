@@ -1,4 +1,4 @@
-// Źródło pierwszego wejścia (plan lejka S17): parametry kampanii z adresu, pod którym ktoś
+// Źródło pierwszego wejścia: parametry kampanii z adresu, pod którym ktoś
 // wszedł do aplikacji, strona wejścia, domena odsyłająca i znacznik wezwania („z”).
 //
 // Nic nie trafia do pamięci przeglądarki (ciasteczka, localStorage): migawka żyje wyłącznie

@@ -1,6 +1,6 @@
 # Nextcloud (chmura osobista Danaco Nexus) na FrankenPHP.
 # Nasłuch tylko na pętli zwrotnej; HTTPS i domenę zapewnia Caddy hosta
-# (repozytorium/platforma/caddy/danaco-nexus.caddy → 127.0.0.1:{{CHMURA_PORT}}).
+# (repozytorium/platforma/caddy/danaco-nexus-chmura.caddy → 127.0.0.1:{{CHMURA_PORT}}).
 {
 	admin off
 	auto_https off
@@ -25,7 +25,7 @@
 	}
 }
 
-# Adres bez nazwy hosta (Z20): brama podaje Host: cloud.danaco-nexus.pl, a dawny adres
+# Adres bez nazwy hosta: brama podaje Host: cloud.danaco-nexus.pl, a dawny adres
 # 127.0.0.1/localhost nie pasował do niego i FrankenPHP odpowiadał pustym 200. Nasłuch nadal
 # tylko na pętli zwrotnej (bind).
 http://:{{CHMURA_PORT}} {

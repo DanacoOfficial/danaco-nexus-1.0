@@ -67,9 +67,9 @@ function OpisStanu({ skrzynka }: { skrzynka: Skrzynka }) {
   if (skrzynka.stan === "zakladana") return <span className="text-xs text-muted">Zakładanie trwa…</span>;
   if (skrzynka.stan === "usuwana") return <span className="text-xs text-muted">Usuwanie trwa…</span>;
   return (
-    <span className="text-xs text-danger">
-      Wstrzymana: plan nie obejmuje skrzynki. Poczta nie jest przyjmowana ani wysyłana; treść możesz przeczytać
-      i wyeksportować do {data(skrzynka.usuniecie_at)}, potem zostanie usunięta.
+    <span className="text-xs text-muted">
+      Wstrzymana wcześniej: poczta nie ma limitów zależnych od planu, więc skrzynka wróci do pracy przy najbliższym
+      uzgodnieniu.
     </span>
   );
 }
@@ -153,9 +153,9 @@ function PozycjaSkrzynki({
         <AdresSkrzynki adres={skrzynka.adres} duzy />
         <OpisStanu skrzynka={skrzynka} />
       </div>
-      {skrzynka.limit_bajtow > 0 && (
+      {skrzynka.uzyte_bajty > 0 && (
         <p className="text-xs text-muted">
-          Poczta zajmuje {rozmiar(skrzynka.uzyte_bajty)} z {rozmiar(skrzynka.limit_bajtow)} przestrzeni konta.
+          Poczta zajmuje {rozmiar(skrzynka.uzyte_bajty)}; nie wlicza się do przestrzeni na pliki.
         </p>
       )}
 

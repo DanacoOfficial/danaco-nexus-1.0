@@ -1,4 +1,4 @@
-// Podgląd PDF na pdf.js (wszystkie urządzenia, decyzja 2.6): strony, powiększenie, przewijanie, liczba stron.
+// Podgląd PDF na pdf.js (wszystkie urządzenia): strony, powiększenie, przewijanie, liczba stron.
 // Biblioteka i proces roboczy ładowane na żądanie z własnych plików aplikacji (bez CDN).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

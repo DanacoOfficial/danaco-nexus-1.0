@@ -1,11 +1,29 @@
-# Portal produktowy danaco-nexus.pl
+# Portal produktowy Nexusa (`nexus.danaco-nexus.pl`)
 
-Portal to publiczna, wielosekcyjna witryna produktowa z własnym zapleczem treści (CMS na bazie
+Witryna firmowa `danaco-nexus.pl` jest stroną Nexus Home (decyzja właściciela 41); portal opisany tutaj działa pod `nexus.danaco-nexus.pl`. Portal to publiczna, wielosekcyjna witryna produktowa z własnym zapleczem treści (CMS na bazie
 aplikacji) i kanałami dla wyszukiwarek. Działa w tej samej aplikacji co Danaco Nexus, ale jest od niej
 oddzielony: własne trasy i własna nawigacja. **Konta klientów, logowanie, rejestracja, odzyskiwanie hasła,
 zgody i dokumenty prawne prowadzi Nexus Home** — portal w Nexusie nie ma kont klientów ani ich sesji
 (stan po przeniesieniu z 11.10.2026); zalogowanie i założenie konta prowadzą do Home
 (`/api/auth/home/…`, `frontend/src/kontoHome.ts`).
+
+## Cel
+
+Opis portalu produktowego Nexusa: zaplecze treści (blog, centrum wiedzy, dokumentacja, strony), kanały dla wyszukiwarek, formularz kontaktowy, poczta portalu i wczytywanie materiałów z plików Markdown. Konta, logowanie i dokumenty prawne prowadzi Nexus Home.
+
+## Kto korzysta
+
+Zespół Nexusa i administrator treści; polecenie materialy-portalu wczytuje pliki z katalogów tresci-*.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `tresci-startowe/` | materiały dokumentacji portalu (ekrany i moduły), wczytywane poleceniem `materialy-portalu` | zespół (git) | tak |
+| `tresci-wiedza/` | materiały centrum wiedzy | zespół (git) | tak |
+| `tresci-blog/` | materiały bloga | zespół (git) | tak |
+| `tresci-strony/` | treści stron zastosowań i strony „O Danaco Nexus” | zespół (git) | tak |
 
 ## Architektura
 
@@ -106,10 +124,11 @@ Test: `backend/tests/test_bezpieczenstwo.py`.
 
 Rejestrację, logowanie, odzyskiwanie i zmianę hasła, potwierdzenie adresu, usunięcie konta i dokumenty
 prawne (regulamin, polityka prywatności, cookies) prowadzi Nexus Home; adresy `/portal/regulamin` i pokrewne
-przekierowują do Home (301). Usunięcie konta w Home kończy się uzgodnieniem w Nexusie, który kasuje dane
+przekierowują do Home (301). Usunięcie konta w Home (decyzja właściciela 35) wysyła do Nexusa zdarzenie, po którym Nexus od razu kasuje dane
 aplikacji tego konta (`backend/nexus/usuwanie_konta.py`: rozmowy z przebiegami, pliki, baza wiedzy z indeksem
-wektorowym, strony, projekty modułu Kod, konfiguracja poczty, kalendarze, pliki w chmurze, sesje i klucze
-urządzeń). Zostają dokumenty rozliczeniowe w Home.
+wektorowym, strony, projekty modułu Kod, zadania modułów twórczych, konfiguracja poczty, kalendarze, pliki w chmurze,
+sesje i klucze urządzeń, wpisy dziennika audytowego); brak opłaty przez 30 dni usuwa tylko dane funkcji płatnych
+(decyzja 36). Opis: [zdarzenia Home o koncie](../integracje/nexus-home-zdarzenia-konta.md). Zostają dokumenty rozliczeniowe w Home.
 
 ## Wysyłka poczty
 
@@ -249,7 +268,7 @@ Zmienne środowiskowe (sekcja „moduł portal” w `.env.example`):
 
 | Zmienna | Domyślnie | Opis |
 |---|---|---|
-| `NEXUS_PORTAL_PUBLIC_URL` | `https://nexus.danaco-nexus.pl` | Adres bazowy w mapie witryny, kanale Atom i wiadomościach |
+| `NEXUS_PORTAL_PUBLIC_URL` | `https://nexus.danaco-nexus.pl` | Adres bazowy w mapie witryny i kanale Atom; odsyłacze do modułów i panelu w wiadomościach portalu idą na adres aplikacji z `NEXUS_PUBLIC_URL` (domyślnie `https://app.danaco-nexus.pl`) |
 | `NEXUS_PORTAL_MAIL_NADAWCA` | `dziennik` | `dziennik` albo `smtp` |
 | `NEXUS_PORTAL_MAIL_FROM` | pusty | Adres nadawcy; pusty = adres konta, którym idzie wysyłka |
 | `NEXUS_PORTAL_MAIL_KONTO` | pusty | Konto systemowe (np. `noreply@danaco-nexus.pl`); pusty = domyślna skrzynka administratora |
@@ -350,3 +369,7 @@ node frontend/scripts/szerokosci.mjs http://127.0.0.1:8992
 Kod wyjścia 1 oznacza, że któraś trasa się przelewa. Pomiar wymaga wystawionego
 `frontend/dist` (dowolny serwer plików) i przeglądarki z `playwright` — dlatego nie
 wchodzi do bramki wydania, a uruchamia się po zmianach w układzie stron.
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.

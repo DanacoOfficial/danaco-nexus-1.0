@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Czy klucz w magazynie podpisu APK to ten, którym podpisano opublikowaną aplikację (Z49).
+# Czy klucz w magazynie podpisu APK to ten, którym podpisano opublikowaną aplikację.
 #
 #   deploy/android/porownaj-odcisk.sh [katalog kluczy]   (domyślnie $KLUCZE jak w buduj-apk.sh)
 #
-# Uruchamia właściciel klucza (D24): skrypt czyta hasło z keystore.properties do pliku
+# Uruchamia właściciel klucza: skrypt czyta hasło z keystore.properties do pliku
 # tymczasowego 600 i podaje je keytool przez -storepass:file — hasło nie trafia do argumentów
 # procesów, na ekran ani do dziennika. Wypisuje wyłącznie publiczny odcisk SHA-256 certyfikatu
 # i wynik porównania z deploy/android/odcisk-certyfikatu.txt (NEXUS_ODCISK_PLIK).

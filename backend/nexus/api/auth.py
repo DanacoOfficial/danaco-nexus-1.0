@@ -168,7 +168,8 @@ _ostrzezenia: dict[tuple[str, str], float] = {}
 
 
 async def ostrzez_o_kluczu(request: Request, record: DeviceToken, przedmiot: str) -> None:
-    """Wpis ``klucz_ostrzezenie`` w audycie: klucz przekroczył termin albo zakres, ale został przepuszczony."""
+    """Wpis ``klucz_ostrzezenie`` w audycie: klucz przekroczył termin albo zakres, ale został
+    przepuszczony."""
     teraz = time.monotonic()
     para = (str(record.id), przedmiot.split(":")[0])
     if teraz - _ostrzezenia.get(para, -_OSTRZEZENIA_CO_S) < _OSTRZEZENIA_CO_S:
@@ -226,7 +227,8 @@ async def device_session(request: Request) -> UserSession | None:
         "id": str(record.id),
         "name": record.name,
         "kind": record.kind,
-        # Klucz w trybie ostrzegawczym nie ogranicza narzędzi agenta (jak nie ogranicza API): inaczej działający klient
+        # Klucz w trybie ostrzegawczym nie ogranicza narzędzi agenta (jak nie ogranicza API): inaczej
+        # działający klient
         # straciłby pocztę, kalendarz albo chmurę w rozmowie jeszcze przed egzekwowaniem zakresów.
         "scope": ""
         if ostrzegaj
@@ -435,7 +437,8 @@ async def konto_home(request: Request) -> Response:
 async def wylogowanie_zaplecza(request: Request) -> Response:
     """Back-channel logout z Nexus Home (OpenID Connect Back-Channel Logout 1.0, umowa kont).
 
-    Bez sesji i bez nagłówka ``X-Nexus-Request``: żądanie wysyła serwer Home, a jego prawdziwość wynika z podpisu
+    Bez sesji i bez nagłówka ``X-Nexus-Request``: żądanie wysyła serwer Home, a jego prawdziwość wynika z
+    podpisu
     ``logout_token``. 200 po przyjęciu, 400 po odrzuceniu (Home wtedy nie ponawia).
     """
     tresc = (await request.body())[:MAX_BAJTOW_WYLOGOWANIA]

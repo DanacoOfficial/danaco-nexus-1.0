@@ -6,8 +6,10 @@ pyta Home o każde znane konto (``uzgodnij_konta_z_home``) i usuwa dane konta, k
 Ręcznie to samo robi ``nexus-cli usun-dane-konta <sub>``. Konto właściciela instalacji nie da się tędy usunąć.
 
 Zdarzenie Home „konto usunięte” (``api/modules/konta_wewnetrzne.py``) uruchamia to samo usunięcie od razu, bez
-czekania na dobowe uzgodnienie (decyzja właściciela 35); razem z danymi znikają wpisy dziennika audytowego konta
-(``audyt.usun_wpisy_konta``). Zdarzenie „dane ponad plan do usunięcia” (decyzja 36) zostawia konto i usuwa tylko
+czekania na dobowe uzgodnienie (decyzja właściciela 35); razem z danymi znikają wpisy dziennika audytowego
+konta
+(``audyt.usun_wpisy_konta``). Zdarzenie „dane ponad plan do usunięcia” (decyzja 36) zostawia konto i usuwa
+tylko
 dane funkcji płatnych (``usun_dane_ponad_plan``).
 """
 
@@ -54,8 +56,8 @@ from nexus.models.korespondencja import (
 from nexus.models.lejek import ZdarzenieLejka, ZrodloWejscia
 from nexus.models.pliki import KatalogPlikow
 from nexus.models.push import PushSubscription
-from nexus.models.tworczy import STAN_ANULOWANE, STAN_OCZEKUJE, STAN_WYKONYWANE, ZadanieModulu
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
+from nexus.models.tworczy import STAN_ANULOWANE, STAN_OCZEKUJE, STAN_WYKONYWANE, ZadanieModulu
 from nexus.models.ustawienia import UstawieniaKonta
 from nexus.nexus_one import chmura as oidc_chmura
 from nexus.rodziny_organizacje import organizacje, rodziny
@@ -102,7 +104,8 @@ async def zatrzymaj_przebiegi_konta(database: Database, owner: uuid.UUID) -> boo
             .where(Run.conversation_id.in_(rozmowy), Run.status == "running")
             .values(cancel_requested=True)
         )
-        # Zadania modułów twórczych (proces ``media``) też nie mogą dopisywać wyników do konta, którego dane znikają.
+        # Zadania modułów twórczych (proces ``media``) też nie mogą dopisywać wyników do konta, którego dane
+        # znikają.
         await session.execute(
             update(ZadanieModulu)
             .where(ZadanieModulu.owner_id == owner, ZadanieModulu.status == STAN_OCZEKUJE)
@@ -133,11 +136,13 @@ async def zatrzymaj_przebiegi_konta(database: Database, owner: uuid.UUID) -> boo
 
 
 async def _usun_rozmowy_konta(session: AsyncSession, owner: uuid.UUID) -> int:
-    """Rozmowy konta z zadaniami, wywołaniami narzędzi, zdarzeniami, wiadomościami i raportami; zwraca ich liczbę.
+    """Rozmowy konta z zadaniami, wywołaniami narzędzi, zdarzeniami, wiadomościami i raportami; zwraca ich
+    liczbę.
 
     Pliki rozmów zostają (ich los rozstrzyga wołający), ale tracą powiązanie z rozmową.
     """
-    rozmowy = list((await session.scalars(select(Conversation.id).where(Conversation.owner_id == owner))).all())
+    ids = await session.scalars(select(Conversation.id).where(Conversation.owner_id == owner))
+    rozmowy = list(ids.all())
     if not rozmowy:
         return 0
     przebiegi = list((await session.scalars(select(Run.id).where(Run.conversation_id.in_(rozmowy)))).all())
@@ -157,7 +162,11 @@ async def _usun_rozmowy_konta(session: AsyncSession, owner: uuid.UUID) -> int:
 async def _usun_wiedze_konta(session: AsyncSession, owner: uuid.UUID) -> int:
     """Kolekcje bazy wiedzy konta z notatkami i źródłami; zwraca liczbę kolekcji."""
     kolekcje = list(
-        (await session.scalars(select(KnowledgeCollection.id).where(KnowledgeCollection.owner_id == owner))).all()
+        (
+            await session.scalars(
+                select(KnowledgeCollection.id).where(KnowledgeCollection.owner_id == owner)
+            )
+        ).all()
     )
     if kolekcje:
         await session.execute(delete(KnowledgeNote).where(KnowledgeNote.collection_id.in_(kolekcje)))
@@ -173,9 +182,11 @@ async def _usun_agentow_i_dzialania(session: AsyncSession, owner: uuid.UUID) -> 
 
 
 async def _usun_zadania_modulow(session: AsyncSession, owner: uuid.UUID) -> tuple[int, list[dict[str, Any]]]:
-    """Zadania modułów twórczych konta (``module_jobs``); zwraca ich liczbę i pliki pomocnicze do skasowania z dysku.
+    """Zadania modułów twórczych konta (``module_jobs``); zwraca ich liczbę i pliki pomocnicze do skasowania
+    z dysku.
 
-    Pliki wyników zadań są zwykłymi plikami konta (``files``), więc znikają razem z nimi; pomocnicze spoza magazynu
+    Pliki wyników zadań są zwykłymi plikami konta (``files``), więc znikają razem z nimi; pomocnicze spoza
+    magazynu
     (np. maska gumki) usuwał dotąd proces ``media`` po zadaniu — usunięty wiersz zostawiłby je na dysku.
     """
     zadania = (await session.scalars(select(ZadanieModulu).where(ZadanieModulu.owner_id == owner))).all()
@@ -242,7 +253,8 @@ async def usun_dane_konta(
         await oidc_chmura.oznacz_konto(session, owner)
         await rodziny.opusc_konto(session, owner)
         await organizacje.opusc_konto(session, owner)
-        # Decyzja 35: razem z kontem znikają wpisy jego dziennika audytowego (jedyna ścieżka usunięcia wpisów).
+        # Decyzja 35: razem z kontem znikają wpisy jego dziennika audytowego (jedyna ścieżka usunięcia
+        # wpisów).
         wpisy_audytu = await audyt.usun_wpisy_konta(session, owner)
         # Wpis bez konta i bez danych osobowych — tylko liczby, żeby operator widział, że usunięcie zaszło.
         # Powtórzone zdarzenie (nic już nie ma do usunięcia) nie dopisuje kolejnego wpisu.
@@ -251,7 +263,11 @@ async def usun_dane_konta(
                 audyt.wpis(
                     dzialanie=audyt.KONTO_USUNIETE,
                     podmiot_rodzaj="system",
-                    szczegoly={"rozmowy": rozmowy, "pliki": len(pliki_na_dysku), "wpisy_audytu": wpisy_audytu},
+                    szczegoly={
+                        "rozmowy": rozmowy,
+                        "pliki": len(pliki_na_dysku),
+                        "wpisy_audytu": wpisy_audytu,
+                    },
                 )
             )
         wynik.update(rozmowy=rozmowy, pliki=len(pliki_na_dysku), kolekcje=kolekcje, wpisy_audytu=wpisy_audytu)
@@ -298,8 +314,10 @@ async def usun_dane_ponad_plan(
 ) -> dict[str, int]:
     """Usuwa dane funkcji płatnych ponad ``plan`` (zwykle bezpłatny); konto, ustawienia i klucze zostają.
 
-    Płatne w Nexusie są: asystent (usługa ``agent``: rozmowy, zadania, wiadomości, raporty, baza wiedzy z indeksem,
-    agenci użytkownika, działania do zatwierdzenia, projekty, strony, migawki sesji) oraz przestrzeń plików ponad
+    Płatne w Nexusie są: asystent (usługa ``agent``: rozmowy, zadania, wiadomości, raporty, baza wiedzy z
+    indeksem,
+    agenci użytkownika, działania do zatwierdzenia, projekty, strony, migawki sesji) oraz przestrzeń plików
+    ponad
     przydział planu. Gdy plan docelowy ma asystenta, zostaje. Pliki zostają od najstarszego do
     wysokości przydziału, reszta (nowsza) znika razem z miniaturami i fragmentami indeksu. Operacja jest
     idempotentna: powtórzenie niczego nie usuwa ponad to, co plan już pominął. Zdarzenie zostaje w dzienniku
@@ -321,7 +339,9 @@ async def usun_dane_ponad_plan(
             await _usun_agentow_i_dzialania(session, owner)
             wynik["zadania_modulow"], pliki_pomocnicze = await _usun_zadania_modulow(session, owner)
             # Indeks wektorowy konta znika w całości, więc pliki przestają być oznaczone jako zindeksowane.
-            await session.execute(update(StoredFile).where(StoredFile.owner_id == owner).values(indexed=False))
+            await session.execute(
+                update(StoredFile).where(StoredFile.owner_id == owner).values(indexed=False)
+            )
         pliki = (
             await session.scalars(
                 select(StoredFile)
@@ -343,7 +363,9 @@ async def usun_dane_ponad_plan(
             await session.execute(
                 update(KontoHome).where(KontoHome.sub == owner).values(dane_platne_usuniete_at=utcnow())
             )
-            zakres = [nazwa for nazwa, jest in (("asystent", bez_asystenta), ("pliki", bool(do_usuniecia))) if jest]
+            zakres = [
+                nazwa for nazwa, jest in (("asystent", bez_asystenta), ("pliki", bool(do_usuniecia))) if jest
+            ]
             session.add(
                 audyt.wpis(
                     dzialanie=audyt.DANE_PLATNE_USUNIETE,

@@ -1,8 +1,10 @@
 """Pamięć kont Home: kiedy usunięto dane funkcji płatnych konta (decyzja 36).
 
-Rewizja wyłącznie dodająca: kolumna ``konta_home.dane_platne_usuniete_at`` jest opcjonalna, więc poprzednia wersja
+Rewizja wyłącznie dodająca: kolumna ``konta_home.dane_platne_usuniete_at`` jest opcjonalna, więc poprzednia
+wersja
 kodu działa na tym schemacie bez zmian (nie zna kolumny i jej nie wypełnia). Wartość zapisuje
-``nexus.usuwanie_konta.usun_dane_ponad_plan`` po zdarzeniu Home „dane ponad plan bezpłatny do usunięcia” i pokazuje ją
+``nexus.usuwanie_konta.usun_dane_ponad_plan`` po zdarzeniu Home „dane ponad plan bezpłatny do usunięcia” i
+pokazuje ją
 interfejs, żeby użytkownik wiedział, dlaczego rozmów i części plików już nie ma.
 """
 

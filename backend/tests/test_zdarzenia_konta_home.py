@@ -1,7 +1,9 @@
 """Zdarzenia Home o koncie: konto usunięte (decyzja 35) i dane ponad plan bezpłatny (decyzja 36).
 
-Odbiornik ``POST /api/wewnetrzne/zdarzenia-konta`` (umowa kont, webhook ``zdarzeniaKonta``; nagłówek ``X-Nexus-Sekret``)
-opisuje ``dokumentacja/integracje/nexus-home-zdarzenia-konta.md``. Wyzwalacz „tylko dopisywanie” dziennika audytowego
+Odbiornik ``POST /api/wewnetrzne/zdarzenia-konta`` (umowa kont, webhook ``zdarzeniaKonta``; nagłówek
+``X-Nexus-Sekret``)
+opisuje ``dokumentacja/integracje/nexus-home-zdarzenia-konta.md``. Wyzwalacz „tylko dopisywanie” dziennika
+audytowego
 działa na PostgreSQL, więc testy sprawdzają jego treść w rewizji ``0008`` i kontrolowaną ścieżkę usunięcia
 (``audyt.usun_wpisy_konta``) na SQLite.
 """
@@ -80,7 +82,8 @@ def client(ustawienia: Settings) -> Iterator[TestClient]:
 
 def zdarzenie(sub: uuid.UUID, typ: str, **dodatkowe: Any) -> dict[str, Any]:
     """Treść zdarzenia z umowy ``ZdarzenieKonta``."""
-    return {"id": str(uuid.uuid4()), "zdarzenie": typ, "sub": str(sub), "czas": "2026-10-12T10:00:00Z", **dodatkowe}
+    podstawa = {"id": str(uuid.uuid4()), "zdarzenie": typ, "sub": str(sub), "czas": "2026-10-12T10:00:00Z"}
+    return {**podstawa, **dodatkowe}
 
 
 def ponad_plan(sub: uuid.UUID, *, przestrzen_mb: int = 0, zadania: int = 0) -> dict[str, Any]:
@@ -91,7 +94,8 @@ def ponad_plan(sub: uuid.UUID, *, przestrzen_mb: int = 0, zadania: int = 0) -> d
 async def _dane_konta(
     ustawienia: Settings, owner: uuid.UUID, rozmiary_mb: tuple[int, ...] = (1,)
 ) -> list[Path]:
-    """Konto z rozmową, przebiegiem, kolekcją wiedzy, wpisami audytu, wpisem Home i plikami (od najstarszego)."""
+    """Konto z rozmową, przebiegiem, kolekcją wiedzy, wpisami audytu, wpisem Home i plikami (od
+    najstarszego)."""
     database = Database(ustawienia.database_url)
     magazyn = DiskFileStorage(ustawienia.files_dir)
     rozmowa = Conversation(id=uuid.uuid4(), owner_id=owner, title="Rozmowa")
@@ -102,7 +106,9 @@ async def _dane_konta(
         przebieg = Run(conversation_id=rozmowa.id)
         session.add(przebieg)
         await session.flush()
-        session.add(Message(conversation_id=rozmowa.id, run_id=przebieg.id, role="user", kind="user", content=[]))
+        session.add(
+            Message(conversation_id=rozmowa.id, run_id=przebieg.id, role="user", kind="user", content=[])
+        )
         session.add(audyt.wpis(dzialanie=audyt.ROZMOWA_USUNIETA, podmiot_rodzaj="sesja", owner_id=owner))
         session.add(audyt.wpis(dzialanie=audyt.KLUCZ_WYDANY, podmiot_rodzaj="sesja", owner_id=owner))
         session.add(KontoHome(sub=owner, email="jan@nexus.mail.pl", nazwa="Jan"))
@@ -113,7 +119,8 @@ async def _dane_konta(
         session.add(ZadanieModulu(owner_id=owner, konto_id=owner, kind="upscale", status=STAN_GOTOWE))
         session.add(ObciazenieHome(klucz=f"o-{owner}", owner_id=owner, kredyty=3, opis="Zadanie"))
         for numer, rozmiar in enumerate(rozmiary_mb):
-            identyfikator, wzgledna, _, skrot = magazyn.save_stream(io.BytesIO(b"x" * 16), f"p{numer}.txt", MB)
+            zawartosc = io.BytesIO(b"x" * 16)
+            identyfikator, wzgledna, _, skrot = magazyn.save_stream(zawartosc, f"p{numer}.txt", MB)
             session.add(
                 StoredFile(
                     id=identyfikator,
@@ -166,7 +173,9 @@ def test_bez_pliku_sekretu_zdarzenia_sa_odrzucane(client: TestClient, ustawienia
     assert client.post(ADRES, json=tresc, headers={"X-Nexus-Sekret": ""}).status_code == 401
 
 
-def test_konto_usuniete_kasuje_dane_i_wpisy_audytu_tego_konta(client: TestClient, ustawienia: Settings) -> None:
+def test_konto_usuniete_kasuje_dane_i_wpisy_audytu_tego_konta(
+    client: TestClient, ustawienia: Settings
+) -> None:
     konto, inne = uuid.uuid4(), uuid.uuid4()
     pliki = asyncio.run(_dane_konta(ustawienia, konto))
     inne_pliki = asyncio.run(_dane_konta(ustawienia, inne))
@@ -272,7 +281,9 @@ def test_dane_ponad_plan_z_asystentem_zostawiaja_rozmowy_i_tna_tylko_pliki(
     assert liczba(ustawienia, Message) == 1
 
 
-def test_dane_ponad_plan_powtorzone_niczego_wiecej_nie_usuwa(client: TestClient, ustawienia: Settings) -> None:
+def test_dane_ponad_plan_powtorzone_niczego_wiecej_nie_usuwa(
+    client: TestClient, ustawienia: Settings
+) -> None:
     konto = uuid.uuid4()
     asyncio.run(_dane_konta(ustawienia, konto, (10, 10)))
     tresc = ponad_plan(konto, przestrzen_mb=10, zadania=1)
@@ -350,5 +361,5 @@ def test_wyzwalacz_dopuszcza_usuniecie_tylko_dla_konta_z_transakcji() -> None:
     assert audyt.ZMIENNA_USUWANIA_KONTA == "nexus.usuwanie_konta"
 
 
-def test_lancuch_rewizji_konczy_sie_na_0009() -> None:
-    assert migracje.rewizja_docelowa() == "0009"
+def test_lancuch_rewizji_konczy_sie_na_0010() -> None:
+    assert migracje.rewizja_docelowa() == "0010"

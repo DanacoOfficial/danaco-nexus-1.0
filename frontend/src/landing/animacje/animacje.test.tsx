@@ -1,4 +1,4 @@
-// Oprawa ruchowa strony produktu (plan 5.1–5.3): każdy wariant hasła ma własną scenę, każda
+// Oprawa ruchowa strony produktu: każdy wariant hasła ma własną scenę, każda
 // sekcja z rejestru ma medium, a filmy sekcji nie pobierają pliku przed odtworzeniem.
 
 import { cleanup, render } from "@testing-library/react";

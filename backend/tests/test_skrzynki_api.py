@@ -1,4 +1,5 @@
-"""Trasy ``/api/poczta/skrzynki``: odesłanie do skrzynki konta, izolacja kont, moduł wyłączony bez Stalwarta."""
+"""Trasy ``/api/poczta/skrzynki``: odesłanie do skrzynki konta, izolacja kont, moduł wyłączony bez
+Stalwarta."""
 
 # Wspólne fikstury z skrzynki_pomoc są importowane i używane jako parametry testów.
 # ruff: noqa: F811
@@ -84,7 +85,8 @@ def test_trasy_wymagaja_logowania(srodowisko: Srodowisko) -> None:
 
 
 def test_stan_odsyla_do_skrzynki_konta_home_a_zakladac_nie_wolno(srodowisko: Srodowisko) -> None:
-    """Decyzje 33 i 34: skrzynkę zakłada rejestracja w Nexus Home; Nexus tylko odsyła i obsługuje starsze skrzynki."""
+    """Decyzje 33 i 34: skrzynkę zakłada rejestracja w Nexus Home; Nexus tylko odsyła i obsługuje starsze
+    skrzynki."""
     anna = srodowisko.jako(srodowisko.anna)
     stan = anna.get("/api/poczta/skrzynki").json()
     assert stan["domena"] == "nexus.mail.pl" and stan["skrzynki"] == []

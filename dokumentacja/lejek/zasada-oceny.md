@@ -4,9 +4,9 @@
 |---|---|
 | **Produkt** | Danaco Nexus |
 | **Dotyczy** | każdej zmiany w lejku sprzedażowym: wejście, pokaz, aktywacja, konto stałe, próba albo zakup, pierwsza płatność, utrzymanie, rozszerzenie |
-| **Źródło** | plan naprawczy lejka z 28.09.2026, zadanie S08 (rozdz. 5 pkt 8 i rozdz. 7 planu) |
+| **Źródło** | plan naprawczy lejka z 28.09.2026, zasada oceny eksperymentów (rozdz. 5 pkt 8 i rozdz. 7 planu) |
 | **Dziennik** | [dziennik-decyzji.md](dziennik-decyzji.md) |
-| **Status** | obowiązuje od zatwierdzenia przez właściciela; osoba prowadząca przegląd — czeka na decyzję (D14) |
+| **Status** | obowiązuje od zatwierdzenia przez właściciela; osoba prowadząca przegląd — czeka na decyzję właściciela |
 
 ## 1. Dlaczego nie testy A/B
 
@@ -43,7 +43,7 @@ wprowadzając zmiany pojedynczo i z progiem zapisanym z góry.
 ## 3. Czego zasada nie wstrzymuje
 
 - **Zmiany obowiązkowe** — warunki bramek przed kampanią i zgodności z prawem (na przykład
-  S12, S20, S24, S26 planu lejka) wdrażamy bez czekania na liczebność kohorty bazowej.
+  ekran planów i kasy, przejście z okresu próbnego, rejestracja z wezwania zakupu, okres próbny przed pierwszą płatnością) wdrażamy bez czekania na liczebność kohorty bazowej.
   Ich ocena jest wtedy orientacyjna, ale wpis w dzienniku z progiem powstaje tak samo.
 - **Poprawki błędów**, które nie zmieniają przekazu ani drogi użytkownika (literówka,
   niedziałający odsyłacz, błąd serwera). Nie są eksperymentem; nie trafiają do dziennika.
@@ -53,10 +53,10 @@ wprowadzając zmiany pojedynczo i z progiem zapisanym z góry.
 
 ## 4. Jak liczyć
 
-- **Konta testowe są wykluczone** z każdej kohorty (znacznik kont testowych — S17). Do czasu
-  S17 wyniki są orientacyjne, bo konta firmowe i testowe mieszają się z prawdziwymi.
-- **Kohorta bazowa** powstaje dopiero po uruchomieniu pomiaru po stronie serwera (S17)
-  i agregatów dziennika dostępu (S23). Pomiar żadnego eksperymentu nie zaczyna się przed nimi.
+- **Konta testowe są wykluczone** z każdej kohorty (znacznik kont testowych). Do czasu
+  uruchomienia pomiaru po stronie serwera wyniki są orientacyjne, bo konta firmowe i testowe mieszają się z prawdziwymi.
+- **Kohorta bazowa** powstaje dopiero po uruchomieniu pomiaru po stronie serwera
+  i agregatów dziennika dostępu. Pomiar żadnego eksperymentu nie zaczyna się przed nimi.
 - **Mianownik** to wejścia na etap (na przykład wejścia na rejestrację z parametrem planu),
   a nie wszystkie wizyty — inaczej zmiana w innym etapie przesuwa wynik.
 - **Okno kampanii.** W czasie trwania eksperymentu na etapie wejścia nie prowadzimy kampanii
@@ -66,6 +66,6 @@ wprowadzając zmiany pojedynczo i z progiem zapisanym z góry.
 ## 5. Kto decyduje
 
 Przegląd tygodniowy prowadzi i po osiągnięciu progu decyduje (utrzymać, cofnąć, przeprojektować)
-**osoba wskazana przez właściciela — czeka na decyzję D14 planu lejka**. Rekomendacja planu:
+**osoba wskazana przez właściciela — czeka na decyzję właściciela**. Rekomendacja planu:
 właściciel produktu, we wspólnym przeglądzie z orkiestracją SEO. Do czasu decyzji dziennik
 prowadzi koordynator napraw, a decyzje po progach podejmuje właściciel.

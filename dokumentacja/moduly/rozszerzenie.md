@@ -65,7 +65,7 @@ tło tlo.js (service worker): ikona, skróty, menu kontekstowe, zrzut karty (cap
 
 Panel nie używa `chrome.sidePanel` – jest wstrzykiwany, więc działa także w Danaco Lynx.
 
-Umowa z trybem osadzonym Nexusa (realizuje ją strumień „start”):
+Umowa z trybem osadzonym Nexusa (opis protokołu: [start.md](start.md)):
 
 | Kierunek | Komunikat |
 |---|---|
@@ -77,25 +77,24 @@ tylko z ramki Nexusa i z pochodzenia serwera. Do czasu `nexus:ready` komunikaty 
 
 API serwera: `GET /api/rozszerzenie/konfiguracja` (klucz urządzenia) →
 `{wersja, urzadzenie, panel: "/?widok=panel", rozszerzenie: {wersja_minimalna}}`.
-Ustawienie `NEXUS_ROZSZERZENIE_WERSJA_MINIMALNA` (domyślnie `0.1.0`).
+Ustawienie `NEXUS_ROZSZERZENIE_WERSJA_MINIMALNA` (domyślnie `1.0.0`).
 CORS pozostaje zamknięty: strony rozszerzenia mają uprawnienie do hosta i nie potrzebują nagłówków CORS.
 
 ## Wymagania wobec serwera (tryb osadzony)
 
-Obecne nagłówki bezpieczeństwa (`X-Frame-Options: DENY`, `frame-ancestors 'none'`) blokują
-osadzenie Nexusa w panelu. Test e2e w Chromium 1243 potwierdził, że **Chromium sprawdza
-`frame-ancestors` dla wszystkich przodków ramki – także dla strony, na której działa
-rozszerzenie**. Dlatego nie wystarcza `frame-ancestors chrome-extension://<id>` ani
-`'self' chrome-extension:`.
+Wszystkie widoki aplikacji mają `X-Frame-Options: DENY` i `frame-ancestors 'none'`, które blokują osadzenie
+Nexusa w panelu. Test e2e w Chromium potwierdził, że **Chromium sprawdza `frame-ancestors` dla wszystkich
+przodków ramki – także dla strony, na której działa rozszerzenie**. Dlatego nie wystarcza
+`frame-ancestors chrome-extension://<id>` ani `'self' chrome-extension:`.
 
-Dla odpowiedzi `/?widok=panel` (i tylko dla niej) serwer powinien wysyłać:
+Dla odpowiedzi `/?widok=panel` (i tylko dla niej) serwer wysyła (`backend/nexus/api/modules/osadzanie.py`, lista rodziców z `NEXUS_PANEL_FRAME_ANCESTORS`):
 
 ```
-Content-Security-Policy: … frame-ancestors 'self' https: chrome-extension: moz-extension:
+Content-Security-Policy: … frame-ancestors * chrome-extension: moz-extension: safari-web-extension: file:
 (bez nagłówka X-Frame-Options)
 ```
 
-Zabezpieczenia, które czynią to bezpiecznym (do realizacji w trybie osadzonym aplikacji):
+Zabezpieczenia, które czynią to bezpiecznym (zrealizowane w trybie osadzonym aplikacji):
 
 1. W trybie `?widok=panel` aplikacja przyjmuje `nexus:auth`, `nexus:context` i `nexus:prompt`
    wyłącznie wtedy, gdy `event.source === window.parent` i `event.origin` zaczyna się od
@@ -175,7 +174,7 @@ npm test               # vitest (jsdom): ekstraktor, wstawianie, opinie, most, u
 Dystrybucja: bramka wydań (`deploy/wydania/klienci.sh`) buduje ZIP zawsze i kładzie go w `<wersja>/pobieranie`
 razem z `MANIFEST.json`; po włączeniu `NEXUS_POBIERANIE_Z_WYDANIA=1` `/pobierz/nexus-rozszerzenie.zip` serwuje
 paczkę bieżącej wersji (wersja 1.0.N, dostęp do stron na żądanie), a nie dawną 0.1.0 z katalogu danych.
-Rozszerzenie nie wymaga podpisu; kanał dystrybucji (ZIP czy sklep Chrome) to decyzja D22.
+Rozszerzenie nie wymaga podpisu; kanał dystrybucji (ZIP czy sklep Chrome) to decyzja właściciela.
 
 Test end-to-end na serwerze (Chromium z Playwright, rozpakowane rozszerzenie, serwer testowy
 Nexusa na SQLite pod `127.0.0.1:18913`):

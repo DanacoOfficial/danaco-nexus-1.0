@@ -6,7 +6,7 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Opis** | Osobisty agent AI działający na serwerze Danaco: rozmowa z modelem Claude przez Claude Code CLI, narzędzia na plikach, OCR, obrazy, poczta, kalendarz, chmura osobista, baza wiedzy, moduł Kod, klienci PWA / Android / Windows / rozszerzenie przeglądarki. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Dariusz Naharnowicz |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.1 |
 | **Status** | Deweloperski |
 | **Data** | 2026-10-11 |
@@ -35,6 +35,31 @@
 5. [Zasady pakietu](#5-zasady-pakietu)
 6. [Najważniejsze ustalenia](#6-najważniejsze-ustalenia)
 7. [Utrzymanie](#7-utrzymanie)
+
+Opis katalogu: [Cel](#cel) · [Kto korzysta](#kto-korzysta) · [Wykaz](#wykaz) · [Sprzątanie](#sprzątanie)
+
+---
+
+## Cel
+
+Pakiet dokumentów o architekturze Nexusa: jak ma być zbudowany i dlaczego, w jakiej kolejności go wdrażać oraz które zadania z tego wynikają.
+
+## Kto korzysta
+
+Architekt, zespół serwerowy, administrator serwera i właściciel produktu.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `ARCHITEKTURA-DOCELOWA.md` | architektura docelowa: warstwy, decyzje, zabezpieczenia, kryteria odbioru | zespół (git) | tak |
+| `ROADMAPA.md` | etapy wdrożenia architektury z kryteriami odbioru i stanem realizacji | zespół (git) | tak |
+| `BACKLOG.md` | rejestr zadań z plikami, nakładem i priorytetem | zespół (git) | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.
 
 ---
 
@@ -66,7 +91,7 @@ Pakiet nie opisuje funkcji produktu. Te opisują [`dokumentacja/moduly/`](../mod
                           │ etapy rozbite na zadania
                           ▼
               ┌───────────────────────┐
-              │ BACKLOG.md             │  64 zadania: pliki, nakład, priorytet
+              │ BACKLOG.md             │  zadania: pliki, nakład, priorytet
               └───────────────────────┘
 ```
 
@@ -187,5 +212,5 @@ Kontrola spójności przed wydaniem wersji pakietu:
 
 ---
 *Danaco Nexus — Personal AI Workspace · status Deweloperski*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-nexus.pl*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: plik LICENSE. Kontakt: support@danaco-nexus.pl*

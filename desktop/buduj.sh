@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instalator Nexus Desktop dla Windows z podpisem Authenticode, budowany na Linuksie (Z48).
+# Instalator Nexus Desktop dla Windows z podpisem Authenticode, budowany na Linuksie.
 #
 #   desktop/buduj.sh [--bez-podpisu]
 #
@@ -12,8 +12,8 @@
 # 5. latest.yml z sumą podpisanego instalatora (desktop/latest-yml.js), kanał aktualizacji Desktop.
 #
 # Certyfikat i hasło: NEXUS_PODPIS_PFX, NEXUS_PODPIS_HASLO_PLIK (pliki sekretów, desktop/podpisz.sh).
-# Bez nich budowa odmawia — instalator bez podpisu tylko jawnie, `--bez-podpisu` (stan do decyzji D23:
-# Windows SmartScreen ostrzega przed nieznanym wydawcą). Orkiestrację w bramce wydań robi Z53.
+# Bez nich budowa odmawia — instalator bez podpisu tylko jawnie, `--bez-podpisu` (stan do decyzji właściciela o certyfikacie:
+# Windows SmartScreen ostrzega przed nieznanym wydawcą). Orkiestrację w bramce wydań robi krok klientów natywnych.
 # Ostatni wiersz wyjścia to ścieżka instalatora.
 set -euo pipefail
 
@@ -30,7 +30,7 @@ NODE_BIN=/danaco-nexus/danaco-programs/kod/node/bin
 if [ -d "$NODE_BIN" ]; then export PATH="$NODE_BIN:$PATH"; fi
 
 if [ "$PODPIS" -eq 1 ] && [ -z "${NEXUS_PODPIS_PFX:-}" ]; then
-  echo "Brak certyfikatu podpisu (NEXUS_PODPIS_PFX, decyzja D23). Instalator bez podpisu: $0 --bez-podpisu" >&2
+  echo "Brak certyfikatu podpisu (NEXUS_PODPIS_PFX). Instalator bez podpisu: $0 --bez-podpisu" >&2
   exit 1
 fi
 # Hak podpisu jest wpisany w package.json na stałe; pliki pomija tylko na to jawne polecenie.

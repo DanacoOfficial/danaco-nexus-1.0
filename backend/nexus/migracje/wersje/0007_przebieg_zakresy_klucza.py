@@ -1,6 +1,7 @@
 """Zakresy klucza urządzenia, którym zlecono przebieg (ograniczenie narzędzi agenta do zakresu klucza).
 
-Rewizja wyłącznie dodająca: kolumna ``runs.zakresy_klucza`` jest opcjonalna, więc poprzednia wersja kodu działa na tym
+Rewizja wyłącznie dodająca: kolumna ``runs.zakresy_klucza`` jest opcjonalna, więc poprzednia wersja kodu
+działa na tym
 schemacie bez zmian (przebieg bez wartości nie ma ograniczenia, jak dotąd).
 """
 

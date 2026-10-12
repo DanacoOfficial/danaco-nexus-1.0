@@ -410,7 +410,7 @@ sudo systemctl enable --now danaco-nexus-postgres.service danaco-nexus-valkey.se
     danaco-nexus-qdrant.service danaco-nexus-languagetool.service
 
 krok "Ustawienia jądra (/etc/sysctl.d)"
-# kernel.yama.ptrace_scope = 1 (Z76): procesy konta usług nie czytają nawzajem swojej pamięci.
+# kernel.yama.ptrace_scope = 1: procesy konta usług nie czytają nawzajem swojej pamięci.
 # Nazwa 90-… stawia plik po ustawieniach pakietów; kontrola doctor „ptrace” sprawdza wartość bieżącą.
 if ! cmp -s "$PLATFORMA/kontrole/sysctl-danaco-nexus.conf" /etc/sysctl.d/90-danaco-nexus.conf; then
     sudo install -m 644 -o root -g root "$PLATFORMA/kontrole/sysctl-danaco-nexus.conf" /etc/sysctl.d/90-danaco-nexus.conf

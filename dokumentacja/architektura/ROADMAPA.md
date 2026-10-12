@@ -6,7 +6,7 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Opis** | Osobisty agent AI działający na serwerze Danaco: rozmowa z modelem Claude przez Claude Code CLI, narzędzia na plikach, OCR, obrazy, poczta, kalendarz, chmura osobista, baza wiedzy, moduł Kod, klienci PWA / Android / Windows / rozszerzenie przeglądarki. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Dariusz Naharnowicz |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.1 |
 | **Status** | Deweloperski |
 | **Data** | 2026-10-11 |
@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Roadmapa wdrożenia — etapy przejścia od stanu obecnego do architektury docelowej wraz z kryteriami odbioru |
 | **Klasa dokumentu** | Plan wdrożenia |
-| **Odbiorcy** | architekt · zespół backendu · administrator serwera · właściciel produktu |
+| **Odbiorcy** | architekt · zespół warstwy serwerowej · administrator serwera · właściciel produktu |
 | **Przeznaczenie** | Ustala kolejność prac i warunek zamknięcia każdego etapu. Etap uznaje się za zamknięty wyłącznie po spełnieniu wszystkich kryteriów odbioru. |
 | **Zakres** | Siedem etapów: fundament jakości i migracje, odzyskanie stanu, obserwowalność, skalowanie poziome, magazyn i dane, zabezpieczenia, praca wielomaszynowa |
 | **Poza zakresem** | Uzasadnienia architektoniczne — [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md); rozbicie na zadania — [Backlog](BACKLOG.md) |
@@ -113,12 +113,13 @@ testów przewidziane przez właściciela.
 | 5 | magazyn: protokół `FileStorage`, implementacja S3, migracja plików z SHA-256, pliki robocze narzędzi i miniatury przez magazyn | w kodzie: `storage.py`, `storage_s3.py`, `migracja_plikow.py`; usługi S3 repozytorium nie stawia |
 | 5 | kolejka: priorytety, ponowienia, zadania martwe, widok i metryki | w kodzie: rewizja `0003`, `kolejka_zadan.py`, `agent/bledy.py` |
 | 5 | proces porządków | w kodzie: `proces_porzadkow.py` |
-| 6 | klucze urządzeń z terminem i zakresem, dziennik audytowy, limit częstości żądań, limity zasobów i izolacja narzędzi, kontrola szyfrowania dysku, twardy limit podagentów, odcięcie sieci trybu `code` | w kodzie: rewizje `0005` i `0006`, `api/zakresy.py`, `audyt.py`, `limit_zadan.py`, `tools/base.py`, `kontrole/szyfrowanie_dysku.py`; drugi składnik logowania należy do Nexus Home; wolumen szyfrowany nie jest założony (decyzja w `ARCHITEKTURA-DOCELOWA.md`, rozdz. 11.1); izolacja plikowa narzędzi domyślnie wyłączona do sprawdzenia na serwerze |
+| 6 | klucze urządzeń z terminem i zakresem, dziennik audytowy, limit częstości żądań, limity zasobów i izolacja narzędzi, twardy limit podagentów, odcięcie sieci trybu `code` | w kodzie: rewizje `0005` i `0006`, `api/zakresy.py`, `audyt.py`, `limit_zadan.py`, `tools/base.py`, `kontrole/izolacja_narzedzi.py`; drugi składnik logowania należy do Nexus Home; bez szyfrowania dysku (decyzja właściciela 54, `ARCHITEKTURA-DOCELOWA.md`, rozdz. 11.1); izolacja plikowa narzędzi domyślnie włączona (decyzja 55), potwierdzenie na przedsionku przed produkcją: [Izolacja narzędzi](../eksploatacja/IZOLACJA-NARZEDZI.md) |
 | 7 | pule sesji, migawki sesji CLI | w kodzie: `conversations.pula`, `migawki_sesji.py` (przy magazynie S3 wspólnym dla maszyn) |
 | 7 | wdrożenie kroczące | w kodzie: `deploy/wdrozenie-kroczace.sh` (skrypt i opis, nie uruchamiany na serwerze) |
 | 7 | wersje minimalne klientów, aktualizacja Desktop, push Androida | w kodzie: `klienci.py`, `desktop/src/aktualizacje.js` (po podpisanym wydaniu), UnifiedPush w aplikacji Android |
 | — | testy instrumentowane Androida, kontrakt zdarzeń SSE | w kodzie: `android/…/androidTest`, `narzedzia/zdarzenia-sse` |
-| — | runda 2 (decyzje 33–36, 12.10.2026): Nexus nie zakłada skrzynek, zdarzenia Home „konto usunięte” i „dane ponad plan”, usunięcie wpisów audytu konta | w kodzie: `api/modules/konta_wewnetrzne.py`, `usuwanie_konta.py`, `audyt.usun_wpisy_konta`, rewizje `0008` i `0009`; opis w `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; nadawca zdarzeń w Home — zakres W6 |
+| — | uzgodnienia po decyzjach 33–36 (12.10.2026): Nexus nie zakłada skrzynek, zdarzenia Home „konto usunięte” i „dane ponad plan”, usunięcie wpisów audytu konta | w kodzie: `api/modules/konta_wewnetrzne.py`, `usuwanie_konta.py`, `audyt.usun_wpisy_konta`, rewizje `0008` i `0009`; opis w `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; nadawca zdarzeń w Home — zakres W6 |
+| — | uzgodnienia po decyzjach 37, 50, 54 i 55 (12.10.2026): poczta bez limitów zależnych od planu i stażu, godziny dostępu dziecka w Nexus One, bez szyfrowania dysku serwera, izolacja narzędzi włączona domyślnie | w kodzie: `skrzynki/uzgodnienie.py`, `rodziny_organizacje/rodziny.py` (`godziny_dostepu`, rewizja `0010`), `kontrole/izolacja_narzedzi.py`, `tools/base.py`; opis w `dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md` |
 
 ---
 
@@ -292,15 +293,16 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 5. Limity zasobów dla programów zewnętrznych uruchamianych przez narzędzia
    (`backend/nexus/tools/base.py`) i odcięcie sieci dla narzędzi, które jej nie
    potrzebują — wykonane w kodzie: limity `prlimit` na wywołanie (czas procesora, plik, deskryptory,
-   opcjonalnie pamięć) oraz izolacja plikowa i sieciowa w `bwrap`, domyślnie wyłączona do pierwszego
-   sprawdzenia na serwerze (`NEXUS_NARZEDZIA_IZOLACJA`).
+   opcjonalnie pamięć) oraz izolacja plikowa i sieciowa w `bwrap`, domyślnie włączona (decyzja właściciela 55,
+   `NEXUS_NARZEDZIA_IZOLACJA`): bez działającego `bwrap` narzędzie odmawia uruchomienia programu, a kontrola
+   `izolacja narzędzi` w `nexus-cli doctor` pokazuje stan; działanie trzeba potwierdzić na przedsionku przed produkcją
+   ([Izolacja narzędzi](../eksploatacja/IZOLACJA-NARZEDZI.md)).
 6. Twardy limit równoległych podagentów po stronie serwera — wykonany: limit wymusza CLI
    (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, `backend/nexus/agent/runner.py`).
 7. Tryb `code` z odciętą siecią zamiast reguł „w dobrej wierze” — wykonany: piaskownica ma
    własną przestrzeń sieciową, internet tylko przez pośrednika (`backend/nexus/agent/piaskownica.py`).
-8. Szyfrowanie danych w spoczynku — propozycja do decyzji właściciela w
-   [rozdziale 11.1](ARCHITEKTURA-DOCELOWA.md#111-szyfrowanie-danych-w-spoczynku) (wolumen dm-crypt);
-   wolumenu repozytorium nie zakłada, a kontrola `szyfrowanie dysku` w `nexus-cli doctor` pokazuje stan.
+8. Szyfrowanie danych w spoczynku — decyzja właściciela 54: bez szyfrowania dysku serwera (LUKS); kontroli
+   `szyfrowanie dysku` i jej ustawienia usunięto ([rozdział 11.1](ARCHITEKTURA-DOCELOWA.md#111-szyfrowanie-danych-w-spoczynku)).
 
 Dowody w kodzie bez uruchomienia testów (zakaz właściciela): kryteria 6.1–6.5 mają testy napisane, ale
 niewykonane (`test_klucze_urzadzen_zakres.py`, `test_limit_zadan.py`, `test_narzedzia_limity.py`).
@@ -338,7 +340,7 @@ z kontem, a wyzwalacz „tylko dopisywanie” dopuszcza to wyłącznie przez kon
 4. Sprawdzanie wersji minimalnej klienta dla Nexus Desktop i Androida — wzorzec istnieje
    dla rozszerzenia (`backend/nexus/config.py`,
    `backend/nexus/api/modules/rozszerzenie.py`).
-5. Automatyczna aktualizacja Nexus Desktop (dziś brak w kodzie).
+5. Automatyczna aktualizacja Nexus Desktop — w kodzie (`desktop/src/aktualizacje.js`, kanał `/aktualizacje/desktop`); działa po wydaniu podpisanego instalatora.
 
 **Kryteria odbioru.**
 
@@ -376,5 +378,5 @@ Sposób prowadzenia:
 
 ---
 *Danaco Nexus — Personal AI Workspace · status Deweloperski*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-nexus.pl*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: plik LICENSE. Kontakt: support@danaco-nexus.pl*

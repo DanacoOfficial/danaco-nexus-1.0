@@ -183,7 +183,7 @@ async def download(
     typ = typ_nosnika(record.mime)
     show_inline = inline and typ.startswith(INLINE_MIME_PREFIXES) and typ not in INLINE_ZABRONIONE
     if not inline and record.origin == "result" and owner != ADMIN_OWNER:
-        # Pobrany wynik pracy to krok aktywacji w lejku (plan lejka S17). Zapis jest jednorazowy
+        # Pobrany wynik pracy to krok aktywacji w lejku. Zapis jest jednorazowy
         # na konto i nie może zatrzymać pobrania — błąd trafia tylko do dziennika.
         await zapisz_zdarzenie(request.app.state.database, owner, "plik_wynikowy_pobrany")
     znacznik = f'"{record.sha256}"'
@@ -331,7 +331,7 @@ async def _kawalki_zapisu(
 async def zapisz_tresc(
     file_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> Response:
-    """Nadpisuje treść pliku (decyzja 2.3: bez nowej wersji), pod kontrolą ``If-Match``.
+    """Nadpisuje treść pliku (bez nowej wersji), pod kontrolą ``If-Match``.
 
     Zapis jest atomowy (plik tymczasowy i ``os.replace``) i przebiega pod blokadą przestrzeni
     konta – tą samą, co wysyłka pliku – więc dwa zapisy nie zmieszczą się razem ponad limit.

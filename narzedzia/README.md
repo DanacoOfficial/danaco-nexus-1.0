@@ -2,7 +2,7 @@
 
 ## Cel
 
-Narzędzia zespołu uruchamiane ręcznie albo przez bramkę: kontrole repozytorium, generator poczty, pulpit lejka, pomiar koszyka, schemat zdarzeń SSE.
+Narzędzia zespołu uruchamiane ręcznie albo przez bramkę: kontrole repozytorium, generator poczty, historyczny pulpit lejka, pomiar koszyka, schemat zdarzeń SSE.
 
 ## Kto korzysta
 
@@ -14,7 +14,7 @@ Zespół Nexusa i bramka wydań.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `kontrola/` | kontrole bramki: dryf node_modules, komentarze z historią | zespół (git) | tak |
-| `lejek/` | pulpit lejka w Metabase | zespół (git) | tak |
+| `lejek/` | pulpit lejka w Metabase (historyczny: czyta widoki, których nie ma w bazie Nexusa; patrz `deploy/lejek/README.md`) | zespół (git) | tak |
 | `poczta/` | generator szablonów korespondencji i wysyłka próbna | zespół (git) | tak |
 | `pomiar/` | pomiar kosztu koszyka zadań wzorcowych | zespół (git) | tak |
 | `zdarzenia-sse/` | schemat zdarzeń SSE i generator typów dla serwera, WWW i Androida | zespół (git) | tak |

@@ -11,7 +11,10 @@ from nexus.config import Settings
 from nexus.kontrole import LEKKA, Check, kontrola
 
 #: Opis stanu bez kopii: mechanizm kopii usunięty decyzją właściciela.
-BEZ_KOPII = "aplikacja nie robi kopii zapasowych (decyzja właściciela) — serwer nie ma kopii bazy ani danych kont"
+BEZ_KOPII = (
+    "aplikacja nie robi kopii zapasowych (decyzja właściciela) — "
+    "serwer nie ma kopii bazy ani danych kont"
+)
 
 
 @kontrola(LEKKA, kolejnosc=100)
