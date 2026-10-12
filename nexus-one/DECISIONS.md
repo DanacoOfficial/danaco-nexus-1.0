@@ -19,7 +19,7 @@
 | **Klasa dokumentu** | Nawigacja |
 | **Odbiorcy** | właściciel produktu · deweloper · architekt |
 | **Przeznaczenie** | Wykazuje decyzje architektoniczne i produktowe Nexus One zapisane w katalogu `docs/adr/`, z krótkim stanem każdej. |
-| **Zakres** | 70 decyzji z katalogu `docs/adr/`, ich stan i jednozdaniowe streszczenie |
+| **Zakres** | 73 decyzje z katalogu `docs/adr/`, ich stan i jednozdaniowe streszczenie |
 | **Poza zakresem** | treść decyzji — dokumenty w katalogu `docs/adr/`; wymagania — [Wymagania produktu](docs/architecture/prd.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](docs/README.md) |
 | **Dokumenty powiązane** | [Decyzje (katalog)](docs/adr/README.md) · [Wymagania produktu](docs/architecture/prd.md) · [Stan weryfikacji](docs/validation/gates.md) |
@@ -116,6 +116,9 @@ z odsyłaczem). Stany: „Przyjęta” (obowiązuje), „Przyjęta w części”
 | [Wydania przez lokalną bramkę skryptów wydań, bez GitHub Actions](docs/adr/0074-releases-through-the-local-gate.md) | Przyjęta | Ustala, że wydania Nexus One przechodzą przez lokalną bramkę skryptów wydań repozytorium głównego, a repozytorium nie używa GitHub Actions. |
 | [Własny klucz zasad Windows Software\Policies\Danaco\NexusOne](docs/adr/0075-own-windows-policy-key.md) | Przyjęta | Ustala, że przeglądarka na Windows czyta zasady komputera z własnego klucza rejestru, a nie z klucza wspólnego z innymi przeglądarkami na Chromium. |
 | [Instalator MSI instaluje też Nexus One Updater](docs/adr/0076-msi-with-updater.md) | Przyjęta | Ustala, że instalator MSI instaluje przeglądarkę razem z aktualizatorem, który administrator wyłącza parametrem instalatora albo zasadą grupy. |
+| [Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](docs/adr/0077-android-apk-publication.md) | Przyjęta | Ustala skrypt `publish-android.sh` (przedsionek i produkcja bez nadpisywania produkcji z przedsionka), bramę podpisu kluczem wydania na produkcji oraz wpisy `apk` i `sklep` w wykazie pobrań strony produktu. |
+| [Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](docs/adr/0078-package-repository-not-public.md) | Przyjęta | Ustala, że serwer aktualizacji podaje publicznie tylko pliki wydań Windows i Androida, pakiety apt i dnf zostają na serwerze, oraz opisuje zadanie bramy do czasu promocji nowego serwera. |
+| [Schemat nexus rejestrowany przez instalator Windows](docs/adr/0079-nexus-scheme-in-the-windows-installer.md) | Proponowana | Ustala, że instalator Chromium rejestruje schemat `nexus://` (wartość `direct_launch_url_scheme` w łatce `120`), więc odnośnik „Otwórz w Nexus One” działa po instalacji z `NexusOneSetup.exe`; sprawdzenie wymaga budowy. |
 
 ---
 
