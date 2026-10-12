@@ -32,6 +32,7 @@ import {
   type ComposeFields,
   Composer,
   type ComposeSeed,
+  sessionProtector,
   seedToFields,
   ComposeSession,
   describeError,
@@ -51,6 +52,9 @@ import {
 } from '@nexus-mail/jmap-client';
 import { type Editor as RichEditorInstance, EditorContent } from '@tiptap/react';
 
+import { cryptoService } from '../../crypto.js';
+import { PassphraseDialog } from '../passphrase-dialog/passphrase-dialog.js';
+import { ComposeProtection } from './compose-protection.js';
 import { ComposeAssistant } from '../compose-assistant/compose-assistant.js';
 import { RichToolbar, setSignature, useRichEditor } from '../rich-editor/rich-editor.js';
 
@@ -137,6 +141,7 @@ async function prepare(
             fields: message.fields,
             identityId: message.fields.identityId,
             ...(message.sendAt ? { sendAt: message.sendAt } : {}),
+            ...(message.sealed ? { sealed: message.sealed } : {}),
           }),
         drop: () => replica.outbox.drop(queued),
       },
@@ -148,6 +153,19 @@ async function prepare(
       readFile: (path) => tauriShell.readFile(path),
       maxUploadBytes,
       prepare: (current) => hooks.build(current),
+      protect: sessionProtector({
+        service: cryptoService(account),
+        identities: () => identities,
+        loadBlob: async (blobId) => {
+          const response = await account.client.download(
+            account.mail.accountId,
+            blobId,
+            'attachment',
+            'application/octet-stream',
+          );
+          return new Uint8Array(await response.arrayBuffer());
+        },
+      }),
     },
     fields,
   );
@@ -197,7 +215,12 @@ export function ComposeWindow({ account, translator, seed }: ComposeWindowProps)
         {translator.t('states.loading')}
       </main>
     );
-  return <ComposeForm account={account} translator={translator} {...prepared} />;
+  return (
+    <>
+      <ComposeForm account={account} translator={translator} {...prepared} />
+      <PassphraseDialog translator={translator} />
+    </>
+  );
 }
 
 const toContacts = (text: string): Contact[] =>
@@ -533,6 +556,7 @@ function ComposeForm({
                 session.update({ subject: event.target.value });
               }}
             />
+            <ComposeProtection session={session} service={cryptoService(account)} translator={translator} />
             <details className="compose-window-options">
               <summary>{t('compose.options')}</summary>
               <Input
