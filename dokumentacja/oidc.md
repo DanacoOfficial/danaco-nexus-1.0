@@ -68,7 +68,7 @@ Zakresy: `openid`, `email`, `profile`, `offline_access` oraz zasobowe `nexus.syn
 
 Asystent w Nexus Mail działa wyłącznie przez asystenta Nexusa: klient `nexus-mail-*` prosi w `authorize` o
 `nexus.assistant` (razem z `nexus.mail` albo osobno), a w wymianie kodu podaje `resource=nexus-api`; dostaje wtedy
-access token dla odbiorcy `nexus-api` z samym zakresem `nexus.assistant` i `nexus_uslugi` w `id_token`
+access token dla odbiorcy `nexus-api` z zakresem zasobowym `nexus.assistant` (bez `nexus.mail`; zakresy tożsamości `openid` i `email` zostają) i `nexus_uslugi` w `id_token`
 (usługa `agent` tylko w planach z asystentem, inaczej Nexus odpowiada 402). Zakresy nie są ograniczone do klienta:
 każdy klient z wykazu może o każdy poprosić, a o zakresie decyduje aplikacja (test:
 `backend/tests/test_klienci_poczty.py`). Telefon Nexus One to klient `nexus-one-android` (adres powrotu

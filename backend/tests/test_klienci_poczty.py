@@ -289,7 +289,8 @@ def test_klient_poczty_dostaje_token_asystenta_i_uslugi_planu(klient_poczty: Tes
     wydane = wymiana.json()
     dostep = _odczytaj(klient_poczty, wydane["access_token"], "nexus-api")
     assert dostep["aud"] == "nexus-api" and dostep["client_id"] == WEB
-    assert dostep["scope"].split() == ["nexus.assistant"]
+    zakresy = dostep["scope"].split()
+    assert "nexus.assistant" in zakresy and "nexus.mail" not in zakresy
     tozsamosc = _odczytaj(klient_poczty, wydane["id_token"], WEB)
     assert tozsamosc["nexus_uslugi"] == [] and tozsamosc["nexus_active"] is False
     assert tozsamosc["nexus_apps"] == ["nexus", "nexus-one", "nexus-mail"]

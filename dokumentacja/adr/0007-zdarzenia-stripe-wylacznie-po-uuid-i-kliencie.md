@@ -13,7 +13,7 @@ Konto Stripe jest wspólne z innymi produktami Danaco. Metadane i `client_refere
 | Nr | Decyzja | Uzasadnienie |
 |---|---|---|
 | 1 | Konto wskazuje wyłącznie UUID z łącznikami istniejącego konta; adres e-mail nie wskazuje konta | adres łatwo podrobić |
-| 2 | Oznaczenie przyjmuje się tylko razem z klientem Stripe zapisanym przy tym koncie (kasa zapisuje go przed każdą sesją); konto bez zapisanego klienta nie przyjmuje żadnego | luka: cudzy UUID w metadanych zdarzenia innego klienta |
+| 2 | Konto z zapisanym klientem Stripe przyjmuje tylko jego zdarzenia; konto bez zapisanego klienta przyjmuje klienta ze zdarzenia (bywa doręczone przed zapisem klienta), o ile nie jest on zapisany przy innym koncie Home; zdarzenie bez klienta nie przypisuje się do żadnego konta | luka: cudzy UUID w metadanych zdarzenia innego klienta; kolejność doręczeń Stripe |
 | 3 | Opłacona faktura subskrypcji bez rozpoznanego planu kończy się błędem (`PlanNieustalony`) i wraca przy ponowieniu, zamiast przydzielić plan bezpłatny | brak przydziału planu bezpłatnego za zapłaconą fakturę |
 
 ## Konsekwencje
