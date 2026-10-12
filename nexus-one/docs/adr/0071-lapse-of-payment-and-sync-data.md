@@ -27,6 +27,21 @@ Sync nie dostaje punktu do tego zdarzenia, bo byłby atrapą bez skutku. Przy zm
 Sync w planie `free`) dodaje się wewnętrzny punkt `POST /wewnetrzne/konta/{sub}/dane-ponad-plan/usun` i kolejkę po
 stronie Home, analogicznie do ADR-0070, a usuwanie ogranicza się do danych ponad limit planu bezpłatnego.
 
+## Odbiornik zdarzeń konta w Sync (uzupełnienie 12.10.2026)
+Home wysyła zdarzenia konta (`ZdarzenieKonta` w umowie kont; pole `zdarzenie`, nie `typ`) także do Sync:
+`POST /wewnetrzne/zdarzenia-konta`, nagłówek `X-Nexus-Sekret`, ten sam sekret z pliku co pozostałe wywołania wewnętrzne
+(`NEXUS_ONE_SYNC_SEKRET_FILE`), porównanie stałoczasowe. Odbiornik jest w `InternalController` serwera Sync
+(`sync/apps/api/src/sync/internal.controller.ts`, schemat `account-events.ts`):
+- zły lub brakujący sekret: 401 przed sprawdzeniem treści; nieprawidłowa treść (nieznane zdarzenie, `sub` nie-UUID,
+  brak `plan_docelowy` i `limity` przy `dane_ponad_plan_do_usuniecia`): 422;
+- `konto_usuniete`: to samo co `POST /wewnetrzne/konta/{sub}/usun` (ADR-0070), 204, także przy powtórzeniu i dla nieznanego `sub`;
+- `dane_ponad_plan_do_usuniecia`: 200 `{ "wykonano": false }` — zdarzenie dostarczone, dane Sync zostają (mieszczą się
+  w planie bezpłatnym), Home nie ponawia.
+Trasa jest wewnętrzna: brama odpowiada 404 na `/nexus-one2/konto/wewnetrzne/*` i `/nexus-one2/sync/wewnetrzne/*`
+(`platforma/caddy/00-nexus-wspolne.caddy:44-56`), więc adres dla Home to pętla zwrotna serwera Sync
+(`NEXUS_HOME_SYNC_URL`, port Sync stosu). Brama usuwa dziś z żądań tylko nagłówek `X-Nexus-One-Sekret`; usunięcie także
+`X-Nexus-Sekret` jest zadaniem W7 (obrona w głąb, bo trasa i tak jest zablokowana).
+
 ## Konsekwencje
 - Umowa zdarzeń (W6 i W7) powinna wymieniać Nexus One Sync jako odbiorcę „bez skutku”, a pliki w Nexusie jako dane
   usuwane po 30 dniach.
