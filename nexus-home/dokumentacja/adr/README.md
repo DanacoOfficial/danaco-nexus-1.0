@@ -2,7 +2,7 @@
 
 ## Cel
 
-Zapis decyzji projektowych Nexus Home. Numery nadaje koordynator. Numery 0008 i 0009 nie są użyte w tym repozytorium; powód NIEZNANE — do decyzji koordynatora.
+Zapis decyzji projektowych Nexus Home. Numery nadaje koordynator. Numery 0008 i 0009 nie zostały użyte.
 
 ## Kto korzysta
 

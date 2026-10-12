@@ -6,7 +6,9 @@
 | **Rodzaj** | Konta, logowanie, plany i płatności platformy Danaco Nexus |
 | **Opis** | Nexus Home prowadzi konta użytkowników platformy Danaco Nexus, loguje je do aplikacji jako dostawca OpenID Connect oraz obsługuje plany, płatności Stripe i kredyty. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0.0 |
+| **Status** | Deweloperski |
 | **Data** | 2026-10-12 |
 
 **Informacje szczegółowe dokumentu:**
@@ -240,6 +242,6 @@ wpis w `administracja_czynnosci`. `konto pokaz` podaje stan drugiego składnika.
 *Koniec dokumentu. Drugi składnik logowania i klucze dostępu — Stan wdrożenia, wersja 1.0.0, 2026-10-12.*
 
 ---
-*Danaco Nexus Home — konta, logowanie, plany i płatności · v1.0.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
-*Warunki korzystania: [Regulamin](https://danaco-nexus.pl/regulamin). Kontakt: support@danaco-nexus.pl*
+*Danaco Nexus Home — konta, logowanie, plany i płatności · v1.0.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-nexus.pl*
