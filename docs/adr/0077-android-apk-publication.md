@@ -58,7 +58,7 @@ na serwer. Strona produktu w Nexus Home (`strona/js/nexus-one.js`) czyta wykaz i
 | Katalog Omaha | Android nie trafia do katalogu Omaha: Chromium na Androidzie nie ma aktualizatora, schemat wydań serwera aktualizacji zna `win`, `mac` i `linux`, a aktualizacje idą przez Google Play; APK zainstalowany ręcznie wymienia się ręcznie ([Android: plan i stan](../android-plan.md)) |
 | Podpis | produkcja przyjmuje tylko plik podpisany kluczem wydania: skrypt porównuje odcisk SHA-256 certyfikatu z `apksigner verify --print-certs` z odciskiem certyfikatu klucza z `android-apk.p12` (`keytool -list`, te same ścieżki i zmienne co w `package-android.sh`); nieczytelny magazyn kluczy, brak podpisu albo inny certyfikat (na przykład klucz deweloperski drzewa Chromium) kończą się kodem 3; przedsionek przyjmuje każdy poprawny podpis i ostrzega |
 | Sumy | skrypt sprawdza plik z `SHA256SUMS-<wariant>` zapisanym przy pakowaniu, więc plik zmieniony po pakowaniu zatrzymuje publikację |
-| Serwer aktualizacji | typ `application/vnd.android.package-archive` dla `.apk`; katalog `android/` należy do nazw publicznych `/repo/` ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](0078-package-repository-not-public.md)) |
+| Serwer aktualizacji | typ `application/vnd.android.package-archive` dla `.apk`, obsługa zakresów bajtów (`Range`) i `HEAD`, żeby telefon wznowił przerwane pobieranie; katalog `android/` zostaje dostępny przy zamknięciu ścieżek Linuksa ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](0078-package-repository-not-public.md)) |
 
 Umowa ze stroną produktu (Nexus Home, `strona/pobieranie/nexus-one.json` jest kopią `wydania.json`): strona czyta z `pliki[]` pole `rodzaj` i `adres`; dla `apk` także
 `rozmiar` i `sha256` (ekran „Pobierz plik APK”), dla `sklep` wyłącznie `adres` (adres `https`). Pola `system` i `architektura` opisują wpis, ale strona nie wybiera po nich pliku;
@@ -81,7 +81,7 @@ dlatego w wykazie jest jeden `apk` (arm64), a drugi wariant nie trafia do wykazu
 |---|---|
 | Przebieg skryptu | nieuruchomiony: brak zbudowanego APK i kluczy Androida ([Blokady](../../BLOCKERS.md)); składnia sprawdzona `bash -n` |
 | Format wyjścia narzędzi | wiersze „Signer #1 certificate SHA-256 digest” (`apksigner`) i „Certificate fingerprint (SHA-256)” (`keytool`) przyjęte z dokumentacji narzędzi, niesprawdzone na prawdziwych plikach |
-| Pobranie na telefonie | nagłówki odpowiedzi serwera aktualizacji dla pliku kilkuset megabajtów (serwer nie obsługuje wznawiania pobierania przez `Range`) i instalacja na urządzeniu |
+| Pobranie na telefonie | pobranie pliku kilkuset megabajtów z telefonu (zakresy bajtów mają testy napisane i nieuruchomione) i instalacja na urządzeniu |
 | Strona produktu | wygląd panelu Android na prawdziwym wykazie |
 
 ---

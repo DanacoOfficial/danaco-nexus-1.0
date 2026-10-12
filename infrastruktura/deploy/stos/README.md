@@ -24,7 +24,7 @@ Właściciel i administrator usług na serwerze `danaco-nexus` (wydanie, cofnię
 | `README.md` | ten wykaz i opis stosu | człowiek | tak |
 | `compose.yaml` | definicja stosu: `postgres` (postgres:18-alpine), `valkey` (valkey/valkey:8-alpine), `account-api` (port 8990), `account-sync` (8991), `update-server` (8992) | człowiek | tak |
 | `stack.sh` | uruchomienie stosu: `stack.sh <etap> up\|stop\|down\|threats\|ps\|config` | człowiek | tak |
-| `produkcja.env`, `przedsionek.env` | ustawienia publiczne etapu (porty, wystawca, katalog danych, `REPO_PUBLIC`: nazwy katalogu wydań podawane publicznie) | człowiek | tak |
+| `produkcja.env`, `przedsionek.env` | ustawienia publiczne etapu (porty, wystawca, katalog danych) | człowiek | tak |
 | `nexus-one@.service` | jednostka systemd stosu etapu (`Type=oneshot`) | człowiek | tak |
 | `nexus-one-zagrozenia@.service`, `nexus-one-zagrozenia@.timer` | dobowa aktualizacja listy zagrożeń (03:20) | człowiek | tak |
 | `obrazy.env`, `obrazy.id` | obrazy wersji i ich identyfikatory; powstają w wersji wydania, nie w repozytorium | skrypty wydań | nie |
@@ -104,19 +104,19 @@ Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-one/{budow
 ## 5. Wydanie przeglądarki: katalogi i skrypty
 
 Jedna ścieżka dla każdego pliku. Artefakty obu etapów leżą w jednym katalogu `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus-one/repo` (zmienna `NEXUS_ONE_REPO_DIR`), który `compose.yaml` montuje
-tylko do odczytu jako `/repo`; serwer aktualizacji wystawia pod `<adres usług>/repo/` tylko nazwy z `REPO_PUBLIC` z pliku etapu (do wydania Linuksa `windows,android`; reszta, w tym repozytoria apt i dnf, odpowiada 404:
-[Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../../docs/adr/0078-package-repository-not-public.md)). Katalog nie należy do wersji stosu. Katalog wydań Omaha jest osobny dla etapu: `<DATA_DIR>/update/releases.json`
+tylko do odczytu jako `/repo`; serwer aktualizacji wystawia go pod `<adres usług>/repo/` (pliki, zakresy bajtów, `HEAD`). Do wydania Linuksa ścieżki Linuksa (`dists`, `pool`, `rpm`, `linux`, `nexus-one.asc`, `nexus-one.repo`) zamyka brama
+odpowiedzią 404, a pakiety zostają na dysku ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../../docs/adr/0078-package-repository-not-public.md)); `windows/` i `wydania.json` zostają dostępne. Katalog nie należy do wersji stosu. Katalog wydań Omaha jest osobny dla etapu: `<DATA_DIR>/update/releases.json`
 (`RELEASES_FILE: /data/releases.json`), czyli `environments/staging|production/nexus-one/data/update/releases.json`. Nowe wydanie trafia najpierw do katalogu przedsionka, po kontroli do katalogu produkcji.
 
 | Plik | Co | Kto zapisuje |
 |---|---|---|
-| `repo/dists`, `repo/pool`, `repo/rpm`, `repo/nexus-one.asc`, `repo/nexus-one.repo` | repozytoria apt i dnf podpisane kluczem pakietów; leżą na dysku, ale do wydania Linuksa nie są podawane publicznie | `../publish-packages.sh` |
-| `repo/linux/nexus-one-<wersja>-amd64.tar.xz` | archiwum Linux; jak wyżej, niepubliczne do wydania Linuksa | `../publish-packages.sh` |
+| `repo/dists`, `repo/pool`, `repo/rpm`, `repo/nexus-one.asc`, `repo/nexus-one.repo` | repozytoria apt i dnf podpisane kluczem pakietów; leżą na dysku, a do wydania Linuksa brama odpowiada na nie 404 | `../publish-packages.sh` |
+| `repo/linux/nexus-one-<wersja>-amd64.tar.xz` | archiwum Linux; jak wyżej, brama odpowiada 404 do wydania Linuksa | `../publish-packages.sh` |
 | `repo/windows/NexusOneSetup.exe`, `repo/windows/SHA256SUMS-win-x64` | stały adres pobierania Windows (metainstalator aktualizatora); kopia zapisywana wyłącznie przy wydaniu na produkcję | `../publish-windows.sh produkcja` |
 | `repo/windows/<etap>/NexusOneSetup.exe`, `NexusOne-<wersja>-win-x64.exe`, `SHA256SUMS-win-x64` | metainstalator, pełny instalator i sumy danego etapu (`przedsionek` albo `produkcja`) | `../publish-windows.sh` |
 | `repo/windows/<etap>/nexus-one-<wersja>-win-x64.crx3` | pakiet CRX3 pobierany przez aktualizator etapu (adres w katalogu Omaha etapu) | `../publish-windows.sh` |
 | `repo/android/<etap>/NexusOne-<wersja>-android-<wariant>.apk`, `SHA256SUMS-<wariant>` | plik APK z serwera i jego suma, osobno dla etapu (`przedsionek` albo `produkcja`); adres `<adres usług>/repo/android/<etap>/…` | `../publish-android.sh` |
-| `repo/wydania.json` | wykaz pobrań dla strony produktu (wersje, sumy SHA-256, adresy, zmiany dla użytkownika); nie jest podawany publicznie, stronę zasila jego kopia | skrypty publikacji (`katalog-wydan.py`), na produkcji |
+| `repo/wydania.json` | wykaz pobrań dla strony produktu (wersje, sumy SHA-256, adresy, zmiany dla użytkownika); stronę zasila jego kopia | skrypty publikacji (`katalog-wydan.py`), na produkcji |
 
 Etapy dzielą katalog `repo/`, dlatego pliki Windows i Androida mają podkatalog etapu: wydanie na przedsionek nie nadpisuje stałego adresu pobierania ani plików produkcji. Wykaz `wydania.json` (zapisywany tylko
 na produkcji) wskazuje `repo/windows/NexusOneSetup.exe`, `repo/windows/produkcja/NexusOne-<wersja>-win-x64.exe` i `repo/android/produkcja/NexusOne-<wersja>-android-arm64.apk`. Strona Home czyta adresy z kopii wykazu (`strona/pobieranie/nexus-one.json`, krok 5 niżej), więc nowe
@@ -127,7 +127,7 @@ Adresy publiczne (produkcja): `https://api.danaco-nexus.pl/nexus-one2/update/rep
 Kolejność wydania (każdy krok wykonuje właściciel, żaden nie jest wykonywany w ramach prac nad kodem):
 Pierwsze wydanie to Windows x64 i Android ([Platformy i formaty pierwszego wydania](../../../docs/adr/0057-first-release-platforms.md)); kroki Linuksa (2 i pakowanie `package.sh`) zostają w skryptach i wykonuje się je dopiero z wydaniem Linuksa.
 1. Budowa i pakowanie: Windows `win-x64`: `przegladarka/scripts/package-windows.sh --require-signature ../dist` (podpis Authenticode; bez certyfikatu `NexusOneSetup.exe` nie powstaje i produkcja Windows jest zablokowana); Android: `przegladarka/scripts/package-android.sh --require-signature android-arm64 ../dist` ([Pakowanie przeglądarki](../../../przegladarka/docs/packaging.md)). Dla Linuksa (później): `przegladarka/scripts/package.sh linux-x64 ../dist`.
-2. Linux (poza pierwszym wydaniem): `../publish-packages.sh ../../dist` (apt, dnf, archiwum, wpis w `wydania.json`). Repozytorium apt i dnf z wydaniami 1002 i 1003 leży w `repo/`, ale nie jest podawane publicznie do wydania Linuksa; ten krok dopisuje nowe wydanie, a wydanie Linuksa dopisuje też nazwy `dists,pool,rpm,nexus-one.asc,nexus-one.repo,linux` do `REPO_PUBLIC` w obu plikach etapów.
+2. Linux (poza pierwszym wydaniem): `../publish-packages.sh ../../dist` (apt, dnf, archiwum, wpis w `wydania.json`). Repozytorium apt i dnf z wydaniami 1002 i 1003 leży w `repo/`, ale do wydania Linuksa nie jest dostępne publicznie (brama odpowiada na nie 404); ten krok dopisuje nowe wydanie, a wydanie Linuksa wymaga zdjęcia reguły bramy.
 3. Windows na przedsionek: `../publish-windows.sh przedsionek ../../dist/windows`; sprawdzenie na maszynie Windows (instalacja `NexusOneSetup.exe`, potem aktualizacja poprzedniej wersji do nowej przez `updater --wake`, CUP).
 4. Android na przedsionek: `../publish-android.sh przedsionek ../../dist/android`; instalacja pliku APK z `https://test.danaco-nexus.pl/nexus-one2/update/repo/android/przedsionek/…` na telefonie i logowanie. Plik AAB: `przegladarka/scripts/publish-play.sh` (ścieżka wewnętrzna, wersja robocza).
 5. Windows na produkcję: `../publish-windows.sh produkcja ../../dist/windows` (zapisuje też `wydania.json`). Android na produkcję: `../publish-android.sh produkcja ../../dist/android` (odmawia pliku podpisanego innym kluczem niż klucz wydania); po opublikowaniu aplikacji w Play Console to samo polecenie z `--sklep` dopisuje wpis `sklep`.

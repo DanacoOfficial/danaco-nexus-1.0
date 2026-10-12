@@ -40,7 +40,7 @@
 ## 1. Zakres wdrożenia
 
 Konto, asystent i pliki to usługi Danaco Nexus ([Nexus One jako część pakietu połączonych aplikacji Nexus](../../docs/adr/0043-connected-nexus-suite.md)). Wdrażane są tylko usługi przeglądarki:
-fasada konta Chromium (Gaia) z wymianą tokenu Nexus Home, serwer Sync i serwer aktualizacji (lista zagrożeń, repozytoria apt i dnf), na `danaco-nexus` przez systemd i `docker compose`, po jednym stosie na etap
+fasada konta Chromium (Gaia) z wymianą tokenu Nexus Home, serwer Sync i serwer aktualizacji (lista zagrożeń, pliki wydań Windows i Androida, repozytoria apt i dnf niepubliczne do wydania Linuksa: [Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../docs/adr/0078-package-repository-not-public.md)), na `danaco-nexus` przez systemd i `docker compose`, po jednym stosie na etap
 (przedsionek, produkcja), za bramą Caddy Nexusa. Opis i polecenia: [Stos etapu i wydania](../deploy/stos/README.md). Dawne warianty (`compose/`, `nginx/`, `helm/`, `terraform/`, usługi plików i asystenta) usunięto
 2026-10-11; historia zostaje w git. Nexus One nie ma Helm ani Terraform ([Decyzje właściciela z 30.09.2026](../../docs/adr/0040-owner-decisions-2026-09-30.md)).
 
