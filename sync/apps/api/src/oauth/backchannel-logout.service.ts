@@ -64,7 +64,8 @@ export class BackchannelLogoutService {
       HOME_LOGOUT_JTI_TTL_SECONDS,
       'NX',
     );
-    if (first === null) throw new OAuthError('invalid_request', 'The logout token was already used');
+    if (first === null)
+      throw new OAuthError('invalid_request', 'The logout token was already used');
     try {
       await this.apply({ sub, sid, iat }, meta);
     } catch (error) {

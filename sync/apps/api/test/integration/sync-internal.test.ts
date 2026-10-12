@@ -178,7 +178,8 @@ describe('Sync data deletion for a deleted Danaco Nexus account', () => {
       });
     await db.insert(auditEvents).values({ type: 'browser_signin', accountId: target.accountId });
     expect(
-      (await db.select().from(auditEvents).where(eq(auditEvents.accountId, target.accountId))).length,
+      (await db.select().from(auditEvents).where(eq(auditEvents.accountId, target.accountId)))
+        .length,
     ).toBeGreaterThan(0);
 
     const res = await remove(target.sub.toUpperCase(), SECRET);
@@ -188,20 +189,34 @@ describe('Sync data deletion for a deleted Danaco Nexus account', () => {
     // Nothing of the account is left: Sync data, all devices, sessions, the link to Home, and the
     // audit log (also the entry of the erasure itself: none is written).
     expect(await accountRows(target.accountId)).toBe(0);
-    expect(await counts(target.accountId)).toEqual({ stores: 0, entities: 0, syncDevices: 0, devices: 0 });
-    expect(await db.select().from(sessions).where(eq(sessions.accountId, target.accountId))).toEqual([]);
+    expect(await counts(target.accountId)).toEqual({
+      stores: 0,
+      entities: 0,
+      syncDevices: 0,
+      devices: 0,
+    });
+    expect(
+      await db.select().from(sessions).where(eq(sessions.accountId, target.accountId)),
+    ).toEqual([]);
     expect(
       await db
         .select()
         .from(externalIdentities)
         .where(eq(externalIdentities.accountId, target.accountId)),
     ).toEqual([]);
-    expect(await db.select().from(auditEvents).where(eq(auditEvents.accountId, target.accountId))).toEqual([]);
+    expect(
+      await db.select().from(auditEvents).where(eq(auditEvents.accountId, target.accountId)),
+    ).toEqual([]);
     // The access tokens of the open session stop working at once.
     expect(await t.app.get<Redis>(VALKEY).get(`${REVOKED_SESSION_PREFIX}${sessionId}`)).toBe('1');
 
     expect(await accountRows(other.accountId)).toBe(1);
-    expect(await counts(other.accountId)).toEqual({ stores: 1, entities: 2, syncDevices: 1, devices: 2 });
+    expect(await counts(other.accountId)).toEqual({
+      stores: 1,
+      entities: 2,
+      syncDevices: 1,
+      devices: 2,
+    });
 
     // Home may repeat the call: the account is gone, the answer stays 204.
     expect((await remove(target.sub, SECRET)).statusCode).toBe(204);
@@ -356,12 +371,21 @@ describe('Account events of Nexus Home (accounts contract, ADR-0070, ADR-0071)',
     expect(first.statusCode).toBe(204);
     expect(first.body).toBe('');
     expect(await accountRows(target.accountId)).toBe(0);
-    expect(await counts(target.accountId)).toEqual({ stores: 0, entities: 0, syncDevices: 0, devices: 0 });
-    expect(await db.select().from(auditEvents).where(eq(auditEvents.accountId, target.accountId))).toEqual([]);
+    expect(await counts(target.accountId)).toEqual({
+      stores: 0,
+      entities: 0,
+      syncDevices: 0,
+      devices: 0,
+    });
+    expect(
+      await db.select().from(auditEvents).where(eq(auditEvents.accountId, target.accountId)),
+    ).toEqual([]);
     expect(await accountRows(other.accountId)).toBe(1);
 
     expect((await accountEvent(event, EVENTS_SECRET)).statusCode).toBe(204);
-    expect((await accountEvent({ ...event, sub: randomUUID() }, EVENTS_SECRET)).statusCode).toBe(204);
+    expect((await accountEvent({ ...event, sub: randomUUID() }, EVENTS_SECRET)).statusCode).toBe(
+      204,
+    );
   });
 
   it('delivers dane_ponad_plan_do_usuniecia with wykonano:false and keeps the account and its data', async () => {

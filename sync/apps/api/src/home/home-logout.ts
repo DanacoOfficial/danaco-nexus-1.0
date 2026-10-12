@@ -26,9 +26,14 @@ export async function endedAtHome(
   records: LogoutRecords,
   claims: { sub?: unknown; sid?: unknown; iat?: unknown },
 ): Promise<boolean> {
-  if (typeof claims.sid === 'string' && (await records.get(`${HOME_LOGOUT_SID_PREFIX}${claims.sid}`)))
+  if (
+    typeof claims.sid === 'string' &&
+    (await records.get(`${HOME_LOGOUT_SID_PREFIX}${claims.sid}`))
+  )
     return true;
   if (typeof claims.sub !== 'string') return false;
   const since = Number(await records.get(`${HOME_LOGOUT_SUB_PREFIX}${claims.sub.toLowerCase()}`));
-  return Number.isFinite(since) && since > 0 && typeof claims.iat === 'number' && claims.iat <= since;
+  return (
+    Number.isFinite(since) && since > 0 && typeof claims.iat === 'number' && claims.iat <= since
+  );
 }
