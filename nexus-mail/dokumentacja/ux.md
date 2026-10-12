@@ -57,7 +57,7 @@ Konto zaczyna się w Nexus Home. Przy rejestracji powstaje konto Nexus z adresem
 - Rejestracja z aplikacji to ta sama rejestracja konta Nexus Home; skrzynki nie zakłada się osobno, ani w Account Center, ani w aplikacji (decyzja 34, ADR-0108).
 - Konto, zabezpieczenie przed automatami, weryfikacja adresu i wybór planu należą do Home.
 - Gdy skrzynka konta jeszcze powstaje, aplikacja pokazuje „Przygotowujemy Twoją skrzynkę” z przyciskiem „Odśwież” (web) albo komunikatem o przygotowywaniu skrzynki (desktop, mobile).
-- Gdy adres żądania logowania przekracza 500 znaków (granica Home dla `next`), przycisk prowadzi na samą stronę rejestracji, a osoba loguje się zwykłym przyciskiem.
+- Gdy ścieżka żądania logowania z parametrami (wartość `next`) przekracza 500 znaków (granica Home), przycisk prowadzi na samą stronę rejestracji, a osoba loguje się zwykłym przyciskiem.
 
 ### 2.2 Brak limitów poczty
 
