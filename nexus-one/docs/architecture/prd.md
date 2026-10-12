@@ -28,7 +28,7 @@
 >   rozmowy incognito; pytanie P-K2 (§7.2, ADR-0054).
 > - Platformy (§4): Android należy do pierwszego wydania (ADR-0040 pkt 5), mimo §5; AppImage wykreślony (ADR-0052,
 >   decyzja właściciela 12.10.2026), ARM czeka na decyzję (ADR-0057); przejście na Chromium 156 w ADR-0073.
-> - Persona Rodzic: filtr z zasad Chromium od Nexusa (ADR-0059); kontrola czasu czeka na decyzję (ADR-0060).
+> - Persona Rodzic: filtr z zasad Chromium od Nexusa (ADR-0059); kontrola czasu jako okno godzin dostępu w filtrze nawigacji (ADR-0060, decyzja 12.10.2026; po stronie Nexusa czeka na pole `access_windows`).
 
 ## 1. Cel produktu
 
