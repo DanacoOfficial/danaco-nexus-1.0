@@ -180,6 +180,8 @@ Każda faza kończy się bramką (polecenia potwierdzające); bez przechodzenia 
   mediana, p95). Bramka: actionlint, compose zdrowy, test odtworzenia, raport z pomiarami.
   Nota (decyzja właściciela 11.10.2026, ADR-0034): kopie zapasowe, test odtworzenia i RPO/RTO są wykreślone; Helm, Terraform i GitHub Actions to decyzje
   otwarte (ADR-0034, ADR-0038); pomiary wydajności nie są powtarzane poza jednym przebiegiem końcowym.
+  Nota (decyzja właściciela 12.10.2026, nr 47, ADR-0038): bez GitHub Actions i bez CI zdalnego; wydania i kontrole (testy z pokryciem, `make check`, dym Compose, skany)
+  wykonuje lokalna bramka skryptów wydań (`infrastruktura/deploy/wydania/aplikacja.sh`); pliki `.github/workflows` usunięte, CODEOWNERS zostaje.
 - **F16** Dokumentacja (PRD, Architecture, Security, API z OpenAPI, UX, Deployment z DNS/rDNS/warm-up,
   Operations runbook, DR) i walidacja końcowa: rejestracja → skrzynka → MFA → wysyłka z DKIM → Sieve →
   zaproszenie z RSVP → sync desktop i mobile → Copilot → panel admina; sprzątanie. Bramka: instrukcje od zera
@@ -203,6 +205,7 @@ i design system z 4 motywami; buildy (obrazy, desktop Win/mac/Linux, Android AAB
 i BLOCKERS); pokrycie ≥ 95% w CI; CI/CD z wydaniami; dokumentacja F16 z Deployment i DR Guide; raport
 bezpieczeństwa bez High/Critical; raport wydajności z pomiarami; brak TODO/FIXME i atrap
 (`rg -n "TODO|FIXME" --glob '!**/test/**'` pusty); usunięte pliki tymczasowe.
+Nota (decyzja właściciela 47, ADR-0038): w tej definicji „CI” i „CI/CD z wydaniami” znaczą lokalną bramkę skryptów wydań; nie ma GitHub Actions ani zdalnego repozytorium.
 
 ## 13. Raport końcowy
 

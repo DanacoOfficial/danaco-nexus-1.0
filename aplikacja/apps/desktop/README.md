@@ -93,8 +93,8 @@ Stan opisują ścieżki w kodzie; to, co zależy od serwera i nie było sprawdzo
 ## Pakiety
 
 `tauri.conf.json` ma cele `deb`, `appimage`, `msi`, `dmg`; każdy buduje się na swoim systemie. Pakiety buduje bramka lokalna
-wydań (ADR-0038), nie CI; plik `.github/workflows/klienci-natywne.yaml` jest propozycją (stan: proponowany) i czeka na
-decyzję właściciela. `createUpdaterArtifacts` wymaga klucza wydania aktualizacji: `TAURI_SIGNING_PRIVATE_KEY` (plik) i
+wydań (ADR-0038, decyzja właściciela 47: bez GitHub Actions); plik workflowu `klienci-natywne.yaml` usunięto.
+`createUpdaterArtifacts` wymaga klucza wydania aktualizacji: `TAURI_SIGNING_PRIVATE_KEY` (plik) i
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; klucz publiczny jest w konfiguracji, a aktualizacje czytają
 `https://poczta.danaco-nexus.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}` (`src-tauri/tauri.conf.json:83-85`,
 trasa po stronie serwera: ADR-0079). Dopóki trasa nie jest wdrożona na produkcji (404), a klucz podpisu nie jest przygotowany

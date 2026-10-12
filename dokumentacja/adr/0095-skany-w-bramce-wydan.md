@@ -2,7 +2,7 @@
 
 - Status: przyjęta
 - Data: 2026-10-11
-- Uzupełnia: ADR-0038 (bramka lokalna zamiast CI, wciąż „proponowana”)
+- Uzupełnia: ADR-0038 (bramka lokalna zamiast CI, przyjęta decyzją właściciela 47)
 - Dotyczy: `infrastruktura/deploy/wydania/aplikacja.sh`, `.gitleaksignore`, `osv-scanner.toml`, `.trivyignore`
 
 ## Kontekst
