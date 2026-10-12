@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { getVersion } from '@tauri-apps/api/app';
 import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart';
 import { Button, Select, Tabs } from '@nexus-mail/design-system/web';
+import { CryptoPanel } from '../crypto-panel/crypto-panel.js';
 import { CategoriesEditor } from '../categories-editor/categories-editor.js';
 import { IdentitiesPanel } from '../identities-panel/identities-panel.js';
 import { ExternalAccountsPanel } from '../external-accounts-panel/external-accounts-panel.js';
@@ -165,6 +166,7 @@ export function SettingsView({ updates }: SettingsViewProps) {
           { id: 'vacation', label: t('settings.sectionVacation'), panel: <VacationEditor /> },
           { id: 'categories', label: t('settings.sectionCategories'), panel: <CategoriesEditor /> },
           { id: 'accounts', label: t('settings.sectionAccounts'), panel: <ExternalAccountsPanel /> },
+          { id: 'crypto', label: t('crypto.title'), panel: <CryptoPanel /> },
           { id: 'sharing', label: t('settings.sectionSharing'), panel: <SharingPanel /> },
         ]}
       />

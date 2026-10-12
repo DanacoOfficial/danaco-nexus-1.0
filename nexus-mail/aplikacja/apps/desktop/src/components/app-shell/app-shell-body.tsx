@@ -22,6 +22,7 @@ import { MailView } from '../mail-view/mail-view.js';
 import { NotesView } from '../notes-view/notes-view.js';
 import { OutboxNotice } from '../outbox-notice/outbox-notice.js';
 import { SettingsView } from '../settings-view/settings-view.js';
+import { PassphraseDialog } from '../passphrase-dialog/passphrase-dialog.js';
 import { ShortcutsHelp, useShortcuts } from '../shortcuts/shortcuts.js';
 import { TasksView } from '../tasks-view/tasks-view.js';
 import { UnifiedView } from '../unified-view/unified-view.js';
@@ -390,6 +391,7 @@ export function AppShellBody(props: AppShellBodyProps) {
           setFile(null);
         }}
       />
+      <PassphraseDialog translator={translator} />
     </AppServicesProvider>
   );
 }
