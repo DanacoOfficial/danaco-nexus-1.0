@@ -159,48 +159,6 @@ export class ControlPlaneClient {
     );
   }
 
-  organizationLimits(organizationId: string): Promise<SendingLimits> {
-    return call(
-      'control-plane',
-      this.fetchImpl,
-      this.url(`/v1/organizations/${encodeURIComponent(organizationId)}/limits`),
-      this.token,
-    );
-  }
-
-  setOrganizationLimits(
-    organizationId: string,
-    limits: SendingLimits,
-    actor: string,
-  ): Promise<SendingLimits> {
-    return call(
-      'control-plane',
-      this.fetchImpl,
-      this.url(`/v1/organizations/${encodeURIComponent(organizationId)}/limits`),
-      this.token,
-      { method: 'PUT', body: limits, actor },
-    );
-  }
-
-  mailboxLimits(id: string): Promise<SendingLimits> {
-    return call(
-      'control-plane',
-      this.fetchImpl,
-      this.url(`/v1/mailboxes/${encodeURIComponent(id)}/limits`),
-      this.token,
-    );
-  }
-
-  setMailboxLimits(id: string, limits: SendingLimits, actor: string): Promise<SendingLimits> {
-    return call(
-      'control-plane',
-      this.fetchImpl,
-      this.url(`/v1/mailboxes/${encodeURIComponent(id)}/limits`),
-      this.token,
-      { method: 'PUT', body: limits, actor },
-    );
-  }
-
   /** Headers of quarantined messages in the organization's mailboxes (never their content). */
   quarantine(organizationId: string, limit: number): Promise<QuarantineListing> {
     return call(
@@ -513,13 +471,6 @@ export class ControlPlaneClient {
     });
     return call('control-plane', this.fetchImpl, this.url(`/v1/trace?${parameters.toString()}`), this.token);
   }
-}
-
-/** Sending limits of an organization or a mailbox; `null` keeps the platform default of that limit. */
-export interface SendingLimits {
-  dailyRecipients: number | null;
-  maxMessageBytes: number | null;
-  maxRecipients: number | null;
 }
 
 export interface DomainDns {

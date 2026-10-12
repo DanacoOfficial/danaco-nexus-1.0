@@ -1135,90 +1135,6 @@
         }
       }
     },
-    "/v1/organizations/{org}/limits": {
-      "parameters": [{ "$ref": "#/components/parameters/Organization" }],
-      "get": {
-        "operationId": "getLimits",
-        "summary": "Sending limits of the organization: daily recipients, largest message, recipients per message; null keeps the platform default (policies.read)",
-        "responses": {
-          "200": {
-            "description": "Sending limits",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/SendingLimits" } }
-            }
-          },
-          "401": { "$ref": "#/components/responses/Problem" },
-          "403": { "$ref": "#/components/responses/Problem" },
-          "404": { "$ref": "#/components/responses/Problem" },
-          "502": { "$ref": "#/components/responses/Problem" }
-        }
-      },
-      "put": {
-        "operationId": "setLimits",
-        "summary": "Change the sending limits of the organization (quotas.write)",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/SendingLimits" } }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Sending limits",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/SendingLimits" } }
-            }
-          },
-          "400": { "$ref": "#/components/responses/Problem" },
-          "401": { "$ref": "#/components/responses/Problem" },
-          "403": { "$ref": "#/components/responses/Problem" },
-          "404": { "$ref": "#/components/responses/Problem" },
-          "502": { "$ref": "#/components/responses/Problem" }
-        }
-      }
-    },
-    "/v1/mailboxes/{id}/limits": {
-      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
-      "get": {
-        "operationId": "getMailboxLimits",
-        "summary": "Sending limits of a mailbox (mailboxes.read)",
-        "responses": {
-          "200": {
-            "description": "Sending limits",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/SendingLimits" } }
-            }
-          },
-          "401": { "$ref": "#/components/responses/Problem" },
-          "403": { "$ref": "#/components/responses/Problem" },
-          "404": { "$ref": "#/components/responses/Problem" },
-          "502": { "$ref": "#/components/responses/Problem" }
-        }
-      },
-      "put": {
-        "operationId": "setMailboxLimits",
-        "summary": "Change the sending limits of a mailbox (quotas.write)",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/SendingLimits" } }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Sending limits",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/SendingLimits" } }
-            }
-          },
-          "400": { "$ref": "#/components/responses/Problem" },
-          "401": { "$ref": "#/components/responses/Problem" },
-          "403": { "$ref": "#/components/responses/Problem" },
-          "404": { "$ref": "#/components/responses/Problem" },
-          "502": { "$ref": "#/components/responses/Problem" }
-        }
-      }
-    },
     "/v1/organizations/{org}/quarantine": {
       "parameters": [
         {
@@ -2655,15 +2571,6 @@
             "minimum": 1,
             "maximum": 3650
           }
-        }
-      },
-      "SendingLimits": {
-        "type": "object",
-        "required": ["dailyRecipients", "maxMessageBytes", "maxRecipients"],
-        "properties": {
-          "dailyRecipients": { "type": ["integer", "null"], "minimum": 1, "maximum": 1000000 },
-          "maxMessageBytes": { "type": ["integer", "null"], "minimum": 1024, "maximum": 2147483647 },
-          "maxRecipients": { "type": ["integer", "null"], "minimum": 1, "maximum": 1000 }
         }
       },
       "ServiceState": {

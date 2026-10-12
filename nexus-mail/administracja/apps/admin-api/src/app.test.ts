@@ -116,14 +116,6 @@ async function start(
       ),
     ),
     setQuota: vi.fn((id: string, quotaBytes: number) => Promise.resolve({ id, quotaBytes })),
-    organizationLimits: vi.fn(() =>
-      Promise.resolve({ dailyRecipients: null, maxMessageBytes: null, maxRecipients: null }),
-    ),
-    setOrganizationLimits: vi.fn((_id: string, limits: object) => Promise.resolve(limits)),
-    mailboxLimits: vi.fn(() =>
-      Promise.resolve({ dailyRecipients: 20, maxMessageBytes: null, maxRecipients: null }),
-    ),
-    setMailboxLimits: vi.fn((_id: string, limits: object) => Promise.resolve(limits)),
     setAliases: vi.fn((id: string, aliases: string[]) => Promise.resolve({ id, aliases })),
     setLegalHold: vi.fn((id: string, legalHold: boolean) => Promise.resolve({ id, legalHold })),
     setSuspended: vi.fn((id: string, suspended: boolean) => Promise.resolve({ id, suspended })),
@@ -443,64 +435,16 @@ describe('organization mail retention', () => {
   });
 });
 
+
 describe('sending limits', () => {
-  const limits = { dailyRecipients: 500, maxMessageBytes: 10_485_760, maxRecipients: 50 };
-
-  it('reads and changes the limits of an organization as an administrator, and refuses a helpdesk', async () => {
-    const { server, controlPlane } = await start();
-    const path = `/v1/organizations/${ORG_A}/limits`;
-    const read = await request(server)
-      .get(path)
-      .set('authorization', await auth('admin-a'));
-    expect(read.body).toEqual({ dailyRecipients: null, maxMessageBytes: null, maxRecipients: null });
-    const changed = await request(server)
-      .put(path)
-      .set('authorization', await auth('admin-a'))
-      .send(limits);
-    expect(changed.body).toEqual(limits);
-    expect(controlPlane.setOrganizationLimits).toHaveBeenLastCalledWith(ORG_A, limits, 'admin-a');
-    const refused = await request(server)
-      .put(path)
-      .set('authorization', await auth('helpdesk-a'))
-      .send(limits);
-    expect(refused.status).toBe(403);
-  });
-
-  it('validates the limits', async () => {
+  it('has no routes for limits of sending or receiving: the mail has none (decision 37)', async () => {
     const { server } = await start();
-    const path = `/v1/organizations/${ORG_A}/limits`;
-    for (const body of [
-      {},
-      { ...limits, dailyRecipients: 0 },
-      { ...limits, maxMessageBytes: 100 },
-      { ...limits, maxRecipients: 1001 },
-      { ...limits, maxRecipients: 'x' },
-    ]) {
-      const response = await request(server)
-        .put(path)
-        .set('authorization', await auth('admin-a'))
-        .send(body);
-      expect(response.status).toBe(400);
+    const token = await auth('admin-a');
+    const body = { dailyRecipients: 500, maxMessageBytes: 10_485_760, maxRecipients: 50 };
+    for (const path of [`/v1/organizations/${ORG_A}/limits`, '/v1/mailboxes/m1/limits']) {
+      expect((await request(server).get(path).set('authorization', token)).status).toBe(404);
+      expect((await request(server).put(path).set('authorization', token).send(body)).status).toBe(404);
     }
-  });
-
-  it('reads and changes the limits of a mailbox of the organization only', async () => {
-    const { server, controlPlane } = await start();
-    const own = await request(server)
-      .get('/v1/mailboxes/m1/limits')
-      .set('authorization', await auth('helpdesk-a'));
-    expect(own.body.dailyRecipients).toBe(20);
-    const changed = await request(server)
-      .put('/v1/mailboxes/m1/limits')
-      .set('authorization', await auth('admin-a'))
-      .send(limits);
-    expect(changed.status).toBe(200);
-    expect(controlPlane.setMailboxLimits).toHaveBeenLastCalledWith('m1', limits, 'admin-a');
-    const foreign = await request(server)
-      .put('/v1/mailboxes/m-b/limits')
-      .set('authorization', await auth('admin-a'))
-      .send(limits);
-    expect(foreign.status).toBe(403);
   });
 });
 

@@ -58,11 +58,6 @@ const SharedMailboxBody = z.object({
   displayName: z.string().trim().min(1).max(200).optional(),
 });
 const SharedMemberBody = z.object({ address: z.email(), rights: z.enum(['read', 'read-send']) });
-const LimitsBody = z.object({
-  dailyRecipients: z.number().int().min(1).max(1_000_000).nullable(),
-  maxMessageBytes: z.number().int().min(1024).max(2_147_483_647).nullable(),
-  maxRecipients: z.number().int().min(1).max(1000).nullable(),
-});
 const RetentionBody = z.object({ retentionDays: z.number().int().min(1).max(3650).nullable() });
 /** JMAP ids of Stalwart mailboxes (accounts) and messages. */
 const JmapId = z.string().regex(/^[A-Za-z0-9_-]{1,200}$/);
@@ -360,34 +355,6 @@ export class PortalController {
   async setRetention(@Req() request: Request, @Param('org') org: string, @Body() body: unknown) {
     const { retentionDays } = parse(RetentionBody, body);
     return this.portal.setRetention(await this.subject(request), parse(Organization, org), retentionDays);
-  }
-
-  @Get('organizations/:org/limits')
-  async limits(@Req() request: Request, @Param('org') org: string) {
-    return this.portal.limits(await this.subject(request), parse(Organization, org));
-  }
-
-  @Put('organizations/:org/limits')
-  async setLimits(@Req() request: Request, @Param('org') org: string, @Body() body: unknown) {
-    return this.portal.setLimits(
-      await this.subject(request),
-      parse(Organization, org),
-      parse(LimitsBody, body),
-    );
-  }
-
-  @Get('mailboxes/:id/limits')
-  async mailboxLimits(@Req() request: Request, @Param('id') id: string) {
-    return this.portal.mailboxLimits(await this.subject(request), parse(MailboxId, id));
-  }
-
-  @Put('mailboxes/:id/limits')
-  async setMailboxLimits(@Req() request: Request, @Param('id') id: string, @Body() body: unknown) {
-    return this.portal.setMailboxLimits(
-      await this.subject(request),
-      parse(MailboxId, id),
-      parse(LimitsBody, body),
-    );
   }
 
   @Get('organizations/:org/quarantine')
