@@ -107,10 +107,12 @@ Poza HTTPS dopuszczony jest tylko loopback stosu deweloperskiego (`127.0.0.1`, w
 
 ## Ikony, ekran startowy, grafiki sklepów
 
-Powstają z generatora `packages/brand` (aktywny kierunek w `packages/brand/directions/aktywny.txt`; znak Nexus Mail nie
-jest zatwierdzony, więc aplikacja używa kierunku roboczego). `pnpm run brand` (`scripts/sync-brand.mjs`) kopiuje je do
-`assets/brand/` i `fastlane/metadata/*/images/`; te pliki są wygenerowane i nie wchodzą do gita. Ekran startowy ma kolor
-pierwszego ekranu (tokeny `theme.bg.canvas`), jasny i ciemny.
+Pochodzą z zatwierdzonego zestawu `wysylka-glebia` (`packages/brand/zasoby/`, kierunek aktywny w
+`packages/brand/directions/aktywny.txt`). `pnpm run brand` (`scripts/sync-brand.mjs`) kopiuje je do `assets/brand/` i
+`fastlane/metadata/*/images/`; kopie nie wchodzą do gita. Ikona Androida ma osobne warstwy (tło, pierwszy plan, warstwa
+jednobarwna), ikona iOS trzy warianty (jasny, ciemny, jednobarwny), a ekran startowy ma kolor pierwszego ekranu (tokeny
+`theme.bg.canvas`), jasny i ciemny. Kolor powiadomień (`ACCENT` w `app.config.ts`) to akcent motywu jasnego `#0B7378`.
+Ekran logowania pokazuje logo poziome 48 px (`assets/brand/logo-horizontal-*`).
 
 ## Polecenia
 

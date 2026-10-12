@@ -10,6 +10,7 @@ import {
 import type { Identity } from '@nexus-mail/jmap-client';
 import type { Editor } from '@tiptap/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { insertBrandFooter } from '../../client/brand-footer';
 import { RichEditor } from '../rich-editor';
 import type { SettingsContext } from './context';
 
@@ -128,6 +129,20 @@ function IdentityForm({
           }}
           onProblem={setProblem}
         />
+        <button
+          type="button"
+          className="self-start rounded-lg border border-line px-3 py-1 font-semibold"
+          onClick={() => {
+            const editor = editorRef.current;
+            if (!editor) return;
+            void insertBrandFooter(editor, t.brandFooterText).then((inserted) => {
+              if (inserted) setSaved(false);
+              else setProblem(t.saveFailed);
+            });
+          }}
+        >
+          {t.insertBrandFooter}
+        </button>
       </div>
       {problem ? (
         <p role="alert" className="text-danger">

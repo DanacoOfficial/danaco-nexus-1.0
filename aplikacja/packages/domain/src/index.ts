@@ -15,3 +15,4 @@ export * from './shortcuts.js';
 export * from './sieve.js';
 export * from './templates.js';
 export * from './registration.js';
+export * from './brand-footer.js';

@@ -1,3 +1,5 @@
+import { Logo, type LogoMark } from '@nexus-mail/design-system/web';
+
 /**
  * The page of a visitor who is not signed in: sign in with the Nexus account, or create one. Creating an account is
  * registering at Nexus Home (decisions 33 and 34); the account is also the mailbox, so nothing else is set up here.
@@ -19,11 +21,12 @@ const TEXT = {
   },
 };
 
-export function Welcome({ locale }: { locale: 'pl' | 'en' }) {
+export function Welcome({ locale, mark }: { locale: 'pl' | 'en'; mark?: LogoMark }) {
   const text = TEXT[locale];
   return (
     <main className="grid h-full place-items-center p-8">
       <div className="flex max-w-md flex-col items-center gap-4 rounded-2xl bg-surface p-8 text-center shadow-lg">
+        {mark ? <Logo mark={mark} variant="horizontal" height={48} label="" /> : null}
         <h1 className="text-xl font-semibold">{text.title}</h1>
         <p className="text-muted">{text.lead}</p>
         <a href="/auth/login" className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent">
@@ -52,11 +55,12 @@ const WAITING = {
 };
 
 /** The account has no mailbox yet: it is made together with the account, so the person only waits (decision 34). */
-export function MailboxPending({ locale }: { locale: 'pl' | 'en' }) {
+export function MailboxPending({ locale, mark }: { locale: 'pl' | 'en'; mark?: LogoMark }) {
   const text = WAITING[locale];
   return (
     <main className="grid h-full place-items-center p-8">
       <div className="flex max-w-md flex-col items-center gap-4 rounded-2xl bg-surface p-8 text-center shadow-lg">
+        {mark ? <Logo mark={mark} variant="horizontal" height={48} label="" /> : null}
         <h1 className="text-xl font-semibold">{text.title}</h1>
         <p className="text-muted">{text.text}</p>
         <a href="/" className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent">

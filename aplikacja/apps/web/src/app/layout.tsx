@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { iconLinks } from '@nexus-mail/design-system/brand-server';
 import { THEME_BOOT_SCRIPT } from '@nexus-mail/design-system/web';
 import type { Metadata, Viewport } from 'next';
@@ -6,17 +8,44 @@ import type { ReactNode } from 'react';
 import { localeFromLanguage } from '../i18n/messages';
 import './globals.css';
 
+/** First gradient stop of the mark "Głębia": the colour of the browser frame and of the pinned-tab icon (`web/head.html` of the brand set). */
+const BRAND_COLOR = '#0C7A7E';
+const DESCRIPTION = 'Poczta, kalendarz, zadania, kontakty i notatki ekosystemu Nexus.';
+
+/** Files the brand synchronization (`pnpm sync-brand`) places in `public`; a missing file is not linked. */
+const present = (path: string) => existsSync(join(process.cwd(), 'public', path));
+
+const publicUrl = process.env['PUBLIC_URL'];
+
 export const metadata: Metadata = {
   title: 'Nexus Mail',
-  description: 'Poczta, kalendarz, zadania, kontakty i notatki ekosystemu Nexus.',
-  icons: iconLinks(''),
+  description: DESCRIPTION,
+  ...(publicUrl ? { metadataBase: new URL(publicUrl) } : {}),
+  icons: {
+    ...iconLinks(''),
+    ...(present('icons/safari-pinned-tab.svg')
+      ? { other: [{ rel: 'mask-icon', url: '/icons/safari-pinned-tab.svg', color: BRAND_COLOR }] }
+      : {}),
+  },
   manifest: '/manifest.webmanifest',
   referrer: 'no-referrer',
+  ...(present('brand/og-image.png')
+    ? {
+        openGraph: {
+          type: 'website',
+          siteName: 'Nexus Mail',
+          title: 'Nexus Mail',
+          description: DESCRIPTION,
+          images: [{ url: '/brand/og-image.png', width: 1200, height: 630, alt: 'Nexus Mail' }],
+        },
+        twitter: { card: 'summary_large_image', title: 'Nexus Mail', description: DESCRIPTION, images: ['/brand/og-image.png'] },
+      }
+    : {}),
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F9FAFE' },
+    { media: '(prefers-color-scheme: light)', color: BRAND_COLOR },
     { media: '(prefers-color-scheme: dark)', color: '#0D0F17' },
   ],
 };

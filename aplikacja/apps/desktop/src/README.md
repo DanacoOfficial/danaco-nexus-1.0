@@ -27,6 +27,8 @@ Programiści i agenci Nexus Mail.
 | `unread.ts` | licznik nieprzeczytanych dla zasobnika | zespół (git) | tak |
 | `updates.ts` | sprawdzanie i instalacja aktualizacji podpisanych kluczem wydania (`UpdateService`) | zespół (git) | tak |
 | `settings.ts` | ustawienia aplikacji: motyw, język, praca w tle, uruchamianie z systemem, skróty | zespół (git) | tak |
+| `brand-mark.ts` | znak komponentu `Logo` z `brand/logo-mark.json` (kopia z `pnpm run icons`, nie wchodzi do gita); bez kopii ekrany pokazują nazwę produktu | zespół (git) | tak |
+| `brand/` | `logo-mark.json`: kopia znaku z zatwierdzonego zestawu | `sync-icons.mjs` | nie, nie wchodzi do gita |
 | `i18n.tsx` | teksty i język interfejsu | zespół (git) | tak |
 | `components/` | komponenty; opis w [components/README.md](components/README.md) | zespół (git) | tak |
 | `windows/` | `main-window.tsx` (okno główne: logowanie, rejestracja, skrzynka), `compose-host.tsx` (okno nowej wiadomości) | zespół (git) | tak |

@@ -31,6 +31,7 @@ Komponenty webmaila; programiści i agenci Nexus Mail.
 | `external-accounts.ts` | konta u innych dostawców przez trasy serwera aplikacji (bez tokenów w stronie) | zespół (git) | tak |
 | `assistant.ts` | zadania asystenta Nexus | zespół (git) | tak |
 | `crypto.ts` | szyfrowanie wiadomości w przeglądarce (klucze, hasło klucza, kopia klucza; ADR-0096 do 0099) | zespół (git) | tak |
+| `brand-footer.ts` | `insertBrandFooter`: wstawienie stopki Nexus Mail (znak 52 px z `public/brand/email` i podpis) do edytora podpisu lub szablonu | zespół (git) | tak |
 | `notifications.ts` | powiadomienia przeglądarki (Web Push, klucz VAPID) | zespół (git) | tak |
 | `desktop-notifications.ts` | most do powiadomień okna desktopowego (Tauri) | zespół (git) | tak |
 | `service-worker.ts` | rejestracja `public/sw.js` (powłoka aplikacji do startu bez sieci) | zespół (git) | tak |

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { check } from '@tauri-apps/plugin-updater';
 import { relaunch } from '@tauri-apps/plugin-process';
-import { EmptyState, ToastProvider } from '@nexus-mail/design-system/web';
+import { ToastProvider } from '@nexus-mail/design-system/web';
 
 import {
   type AuthState,
@@ -17,6 +17,7 @@ import { auth, forgetMailToken } from '../runtime.js';
 import { effectiveLocale, effectiveTheme, loadSettings, saveSettings, type Settings } from '../settings.js';
 import { type Incoming, tauriShell } from '../shell.js';
 import { routeIncoming } from '../incoming-router.js';
+import { Splash } from '../components/splash/splash.js';
 
 import { UpdateService } from '../updates.js';
 
@@ -157,7 +158,7 @@ export function MainWindow() {
             translate={translator.t}
           />
         ) : state === 'unknown' ? (
-          <EmptyState title={translator.t('states.loading')} />
+          <Splash label={translator.t('states.loading')} />
         ) : (
           <SignInScreen
             translator={translator}
