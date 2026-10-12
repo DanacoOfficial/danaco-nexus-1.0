@@ -266,8 +266,10 @@ ustawiony w `.env`.
    `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`). Ceny dostają klucze wyszukiwania z `KLUCZE_CEN` (z przyrostkiem
    `_brutto`), kwoty brutto — z katalogu (netto) i stawki VAT; cena istniejąca z inną kwotą zostaje, a klucz
    przechodzi na nową (`transfer_lookup_key`). Stripe Tax nie jest włączany, a rejestracja VAT w Stripe nie jest
-   potrzebna. Subskrypcje założone przed decyzją 63 mają ceny netto i `automatic_tax`; przejdą na ceny brutto
-   przy zmianie planu w portalu albo po założeniu nowych subskrypcji (opis w ADR-0016). Opcja `--na-sucho` pokazuje plan bez zmian.
+   potrzebna. Subskrypcje założone, gdy Stripe liczył VAT (cena netto z `automatic_tax`), przenosi na ceny brutto
+   bez Stripe Tax od razu polecenie `nexus-home-cli subskrypcje-brutto` (tryb próbny, `--wykonaj` wykonuje zmiany;
+   opis i kolejność w [runbooku](../runbook.md), rozdz. 5.1, oraz w [ADR-0017](../adr/0017-przeniesienie-subskrypcji-na-ceny-brutto.md)).
+   Skrypt `deploy/stripe-zaloz-produkty.py` zakłada same ceny, tą samą funkcją; opcja `--na-sucho` pokazuje plan bez zmian.
 2. **Portal rozliczeniowy** (Settings → Billing → Customer portal): zmiana metody płatności, rezygnacja,
    faktury, język polski. **Faktury**: automatyczne wystawianie i PDF.
 3. **Kupony**: kod promocyjny (moduł szuka przez `/v1/promotion_codes`, kupon dociąga z

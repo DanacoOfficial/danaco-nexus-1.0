@@ -120,6 +120,44 @@ fakturę nie wpisuje się ręcznie: klucz `klucz_stripe` czyni go idempotentnym,
 przyczyny wystarcza `platnosci ponow`. Potwierdzenie ustawień po stronie Stripe (adres webhooka,
 zdarzenia, klucz, ceny) wykonuje właściciel w panelu Stripe.
 
+### 5.1 Przeniesienie subskrypcji na ceny brutto bez Stripe Tax
+
+Subskrypcje założone, gdy Stripe liczył VAT (cena netto z `automatic_tax`), przechodzą na ceny brutto
+tego samego planu i okresu, bez Stripe Tax: `CLI subskrypcje-brutto` (`--wykonaj` wykonuje zmiany; bez niego
+jest tryb próbny). Polecenie jest idempotentne i robi kolejno:
+
+1. zakłada brakujące produkty i ceny brutto planów płatnych (`nexus_<plan>_month_brutto`,
+   `nexus_<plan>_year_brutto`; ta sama funkcja co `deploy/stripe-zaloz-produkty.py`, ceny netto Nexus 2.0 na
+   wspólnym koncie zostają nietknięte); doładowania nie mają cen w Stripe (kwotę składa kasa w locie),
+2. bierze z bazy Home konta z płatnym planem i identyfikatorem subskrypcji (nigdy z listy subskrypcji
+   Stripe, bo wspólne konto ma subskrypcje innych produktów), pobiera każdą ze Stripe i sprawdza ją: jedna
+   pozycja, okres miesiąc albo rok, kwota równa cenie netto albo brutto z katalogu, brak harmonogramu,
+3. przenosi subskrypcję na cenę brutto tego planu i okresu, wyłącza `automatic_tax`,
+   `proration_behavior=none`; termin odnowienia zostaje ten sam, a po zmianie polecenie porównuje koniec
+   okresu przed zmianą i po niej. Subskrypcja już na cenie brutto z włączonym podatkiem dostaje tylko
+   wyłączenie podatku; na cenie brutto bez podatku jest pomijana,
+4. wpisuje do `administracja_czynnosci` czynność `ceny_brutto` (identyfikatory subskrypcji i cen, bez adresów).
+
+Wynik podaje liczby i identyfikatory Stripe (`sub_…`, `price_…`), bez danych osobowych; kod wyjścia 1 oznacza
+subskrypcje do ręcznego sprawdzenia (nietypowa kwota, harmonogram, kilka pozycji) albo błąd Stripe. Klucz
+Stripe czytany jest wyłącznie z pliku `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK` i nie trafia na ekran.
+
+**Kolejność.** Wdrożenie Home z `main` → `CLI subskrypcje-brutto` (próbny) → przejrzenie wyniku →
+`CLI subskrypcje-brutto --wykonaj` → `CLI platnosci kontrola`. Powód wynika z kodu wersji działającej dziś na
+produkcji (`927a35f6`): plan z subskrypcji i faktury rozpoznaje ona po kluczu wyszukiwania ceny z `KLUCZE_CEN`,
+wtedy tylko cen netto (`zdarzenia.py:188-190`, `:462-466`, `uslugi.py:567-575`), a gdy klucza nie zna — po
+zapamiętanym identyfikatorze ceny i na końcu po metadanych `plan` albo planie zapisanym w koncie
+(`uslugi.py:615-619`, `zdarzenia.py:347`). Cena `_brutto` jest dla niej nieznana, więc po przeniesieniu przed
+wdrożeniem plan trzymałby się wyłącznie na tych zapasowych źródłach. Wersja z `main` zna klucze `_brutto`,
+zapamiętuje identyfikatory cen i po wdrożeniu rozpoznaje subskrypcje przeniesione. Wdrożenie nie wymaga, żeby
+ceny brutto istniały wcześniej, a sama kasa działa dopiero po ich założeniu (bez nich: „Ten plan nie jest
+jeszcze w sprzedaży”), więc polecenie z `--wykonaj` zakłada je w tym samym przebiegu.
+
+Przed pierwszym uruchomieniem sprawdź w pliku konfiguracji etapu, że `NEXUS_HOME_PLATNOSCI_CENY` nie zmienia
+kluczy cen planów; polecenie ostrzega, gdy zmienia. Zmiany w Stripe skutkują zdarzeniami
+`customer.subscription.updated`, które Home przyjmuje webhookiem; do sprawdzenia po przebiegu służy
+`CLI platnosci kontrola`.
+
 ---
 
 ## 6. Usuwanie danych Sync i zdarzenia konta

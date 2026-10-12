@@ -16,6 +16,7 @@ Zespół Nexus Home (programiści i agenci) oraz bramka wydań Nexus Home.
 | `test_administracja_kont.py` | Administracja kontami: blokada, odblokowanie, plan bez limitów, podgląd, polecenia `konto` i `kontrola` | zespół (git) | tak |
 | `test_aplikacja.py` | Konfiguracja, uruchomienie aplikacji (dzienniki) i polecenia schematu oraz kluczy | zespół (git) | tak |
 | `test_aplikacje.py` | Usługi Home dla serwerów aplikacji: klient OIDC witryny Nexusa, rozliczenie i kredyty | zespół (git) | tak |
+| `test_ceny_stripe.py` | Ceny brutto w Stripe i przeniesienie subskrypcji z cen netto: tryb próbny, wykonanie, idempotencja, subskrypcje nietypowe i obce, dziennik, brak danych osobowych (atrapa Stripe) | zespół (git) | tak |
 | `test_dokumenty_platformy.py` | Dokumenty platformy: strony `strona/*.html` są wynikiem generatora z `deploy/dokumenty/tresc.json` | zespół (git) | tak |
 | `test_dostep.py` | Pytanie aplikacji o konto: dostęp tokenem konta i kluczem aplikacji, klucze, roszczenie ``nexus_apps`` | zespół (git) | tak |
 | `test_klienci_poczty.py` | Klienci Nexus Mail: adresy powrotu i wylogowania z konfiguracji etapu, zakres i odbiorca ``nexus-mail`` | zespół (git) | tak |
