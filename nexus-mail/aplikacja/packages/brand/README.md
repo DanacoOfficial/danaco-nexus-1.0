@@ -2,7 +2,8 @@
 
 Znak Nexus Mail i generator zasobów. **Znak nie jest wybrany.** Obecny znak (dwa łuki jako m na gradiencie Aurora,
 ADR-0013) powstał decyzją agenta bez zgody właściciela; właściciel stwierdził, że Nexus Mail nie ma logotypu.
-Pięć nowych kierunków czeka na wybór w `dokumentacja/kierunki-2026-10/`.
+Pięć nowych kierunków czeka na wybór w `dokumentacja/kierunki-2026-10/`. Decyzja właściciela 49 (znak ma być literą m, niebanalnie, z własnym gradientem) dała
+cztery warianty litery m w `dokumentacja/kierunki-2026-10-m/`; one również czekają na wybór.
 
 ## Zawartość
 
@@ -17,6 +18,7 @@ Pięć nowych kierunków czeka na wybór w `dokumentacja/kierunki-2026-10/`.
 | `scripts/build-logos.py`         | sam zestaw SVG (`build-assets.py --only svg`)                                                                         |
 | `scripts/build-directions.py`    | plansze kierunków do wyboru                                                                                           |
 | `dokumentacja/kierunki-2026-10/` | plansze, SVG kierunków i opis wyboru                                                                                  |
+| `dokumentacja/kierunki-2026-10-m/` | cztery warianty litery m (runda 3): `przeglad.png`, plansze, SVG, definicje w `zrodla/` i opis wyboru               |
 | `dokumentacja/zasoby.md`         | wykaz zasobów i docelowe ścieżki w aplikacjach                                                                        |
 | `scripts/sync-web.mjs`           | kopiuje do aplikacji web (Account Center, panel administratora) ikony karty i znak aktywnego kierunku                  |
 
