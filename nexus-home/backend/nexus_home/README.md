@@ -38,6 +38,7 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `logging_setup.py` | dziennik zdarzeń: konsola i plik z rotacją, bez pełnych adresów e-mail | zespół (git) | tak |
 | `plany_reczne.py` | przydziały kredytów planów nadawanych ręcznie (`bez_limitu`, `pro_goscinny`) | zespół (git) | tak |
 | `przeniesienie_kont.py` | przeniesienie kont z bazy Nexusa do bazy Nexus Home | zespół (git) | tak |
+| `lejek.py` | zdarzenia lejka (rejestracja, aktywacja, zakup, zmiana planu, rezygnacja, koniec planu) i zestawienie dla administracji | zespół (git) | tak |
 | `przeniesienie_planow.py` | przejście bazy na plany z 07.10.2026 | zespół (git) | tak |
 | `rodzina_firma.py` | wywołania Nexusa (rodziny, organizacje) i serwera Sync w imieniu zalogowanego konta | zespół (git) | tak |
 | `saml.py` | konfiguracja dostawcy tożsamości SAML organizacji i metadane usługodawcy | zespół (git) | tak |
@@ -49,7 +50,7 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `zachowanie_danych.py` | 30 dni zachowania danych po braku opłaty i zdarzenie o danych ponad plan bezpłatny | zespół (git) | tak |
 | `zdarzenia_aplikacji.py` | kolejka zdarzeń konta do Nexusa, Sync i Mail z ponowieniami | zespół (git) | tak |
 | `zdarzenia_logowania.py` | zdarzenia logowania i drugiego składnika zapisywane w dzienniku bezpieczeństwa | zespół (git) | tak |
-| `zgody.py` | zapis zgód konta z wersjami dokumentów | zespół (git) | tak |
+| `zgody.py` | zapis zgód konta z wersjami dokumentów, w tym warunków usługi z umowami powierzenia przy rejestracji | zespół (git) | tak |
 
 ## Sprzątanie
 

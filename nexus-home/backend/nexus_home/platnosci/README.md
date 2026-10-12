@@ -14,6 +14,7 @@ Plany, subskrypcje, faktury, kupony, kredyty i obsługa zdarzeń Stripe (bez bib
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `__init__.py` | znacznik pakietu | zespół (git) | tak |
+| `ceny_stripe.py` | ceny brutto planów w Stripe i przeniesienie subskrypcji ze Stripe Tax (`nexus-home-cli subskrypcje-brutto`, `deploy/stripe-zaloz-produkty.py`) | zespół (git) | tak |
 | `alarm_przydzialu.py` | alarm: wpłata bez przydziału w księdze kredytów | zespół (git) | tak |
 | `klient.py` | protokół operacji Stripe i klient HTTP (`httpx`), w tym natychmiastowe zakończenie subskrypcji | zespół (git) | tak |
 | `konfiguracja.py` | klucze Stripe, klucze wyszukiwania cen, okresy rozliczeniowe | zespół (git) | tak |
