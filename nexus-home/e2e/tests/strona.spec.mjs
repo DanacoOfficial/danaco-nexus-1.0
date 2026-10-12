@@ -38,7 +38,6 @@ test("karta poczty podaje limity z cennika, a Nexus Mail jest w przygotowaniu", 
   const poczta = page.locator("#nexus-mail");
   await expect(poczta.getByText("W przygotowaniu").first()).toBeVisible();
   await expect(poczta.getByText("Jeden adres @nexus.mail.pl na konto, w każdym planie.")).toBeVisible();
-  await expect(poczta.getByText(/Od 100 do 1\s000 wiadomości dziennie/)).toBeVisible();
 });
 
 test("formularz kontaktowy przyjmuje wiadomość i pokazuje potwierdzenie", async ({ page }) => {

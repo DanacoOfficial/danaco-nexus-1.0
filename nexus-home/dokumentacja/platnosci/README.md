@@ -2,7 +2,7 @@
 
 ## Cel
 
-Dokumentacja planów i płatności Nexus Home: katalog planów, ścieżka zakupu przez Stripe, zdarzenia Stripe, koniec płatnego planu, konfiguracja sprzedaży oraz księga kredytów. Plany i płatności są wyłącznie w Nexus Home, a plan dotyczy całego konta (decyzja 19).
+Dokumentacja planów i płatności Nexus Home: katalog planów, ścieżka zakupu przez Stripe, zdarzenia Stripe, koniec płatnego planu, konfiguracja sprzedaży oraz księga kredytów. Plany i płatności są wyłącznie w Nexus Home, a plan dotyczy całego konta.
 
 ## Kto korzysta
 

@@ -1,6 +1,6 @@
 """Polecenia Nexus Home: ``schemat``, ``oidc-klucze``, ``klucz-aplikacji``, ``przenies-konta``,
-``plany-platformy``, ``platnosci``, ``usuwanie-sync``, ``poczta``, ``zmiana-dokumentow``, ``konto``,
-``mfa-klucz``, ``kontrola``.
+``plany-platformy``, ``subskrypcje-brutto``, ``lejek``, ``platnosci``, ``usuwanie-sync``, ``poczta``,
+``zmiana-dokumentow``, ``konto``, ``mfa-klucz``, ``kontrola``.
 
 Wyjście podaje identyfikatory kluczy (``kid``), identyfikatory obiektów Stripe i liczby wierszy — nigdy
 treści kluczy OIDC ani danych kont. Wyjątki: ``klucz-aplikacji`` drukuje nowy klucz aplikacji jeden raz,
@@ -21,6 +21,7 @@ from pathlib import Path
 from nexus_home import (
     administracja_kont,
     konta_startowe,
+    lejek,
     plany_reczne,
     sync_usuwanie,
     wylogowanie_zaplecza,
@@ -35,6 +36,9 @@ from nexus_home.oidc.klienci import APLIKACJE
 from nexus_home.oidc.klucze import RETENCJA, magazyn
 from nexus_home.platnosci import marza
 from nexus_home.platnosci.alarm_przydzialu import platnosci_bez_przydzialu
+from nexus_home.platnosci.ceny_stripe import przenies_na_ceny_brutto
+from nexus_home.platnosci.klient import BladStripe
+from nexus_home.platnosci.konfiguracja import ustawienia_platnosci
 from nexus_home.platnosci.zdarzenia import ponow_zdarzenia, stan_dziennika
 from nexus_home.poczta import kolejka as kolejka_poczty
 from nexus_home.poczta import smtp, wiadomosci, zmiana_dokumentow
@@ -112,6 +116,28 @@ async def _plany_platformy(wykonaj: bool) -> str:
     try:
         await database.create_schema()
         return opis_planow(await przenies_plany(database, wykonaj), wykonaj)
+    finally:
+        await database.close()
+
+
+async def _lejek(okres: str, liczba: int | None) -> str:
+    """Zestawienie lejka (rejestracje, aktywacje, zakupy, rezygnacje) jako tekst; te same dane co panel."""
+    database = Database(get_settings().database_url)
+    try:
+        await database.create_schema()
+        return "\n".join(lejek.opis_tekstowy(await lejek.zestawienie(database, okres, liczba)))
+    finally:
+        await database.close()
+
+
+async def _subskrypcje_brutto(wykonaj: bool) -> int:
+    """Ceny brutto planów w Stripe i przeniesienie subskrypcji z cen netto z ``automatic_tax``."""
+    database = Database(get_settings().database_url)
+    try:
+        return await przenies_na_ceny_brutto(database, ustawienia_platnosci(), wykonaj, print)
+    except BladStripe as blad:
+        print(f"subskrypcje-brutto: {blad}", file=sys.stderr)
+        return 1
     finally:
         await database.close()
 
@@ -421,6 +447,23 @@ def main(argv: list[str] | None = None) -> int:
         "bez --wykonaj tylko pokazuje zmiany",
     )
     plany.add_argument("--wykonaj", action="store_true", help="Zapisz zmiany (bez tego: tryb próbny)")
+    lejek_polecenie = polecenia.add_parser(
+        "lejek",
+        help="Zestawienie lejka: rejestracje, aktywacje, zakupy planów, rezygnacje i przejścia między "
+        "planami w okresach (te same dane co panel /administracja)",
+    )
+    lejek_polecenie.add_argument(
+        "--okres", choices=tuple(lejek.OKRESY_ZESTAWIENIA), default="tydzien", help="Długość okresu"
+    )
+    lejek_polecenie.add_argument("--liczba", type=int, default=None, help="Ile ostatnich okresów")
+    brutto = polecenia.add_parser(
+        "subskrypcje-brutto",
+        help="Zakłada brakujące ceny brutto planów w Stripe i przenosi subskrypcje z cen netto z Stripe Tax "
+        "na ceny brutto bez Stripe Tax (ten sam okres, bez proporcji); bez --wykonaj tylko pokazuje zmiany",
+    )
+    brutto.add_argument(
+        "--wykonaj", action="store_true", help="Wykonaj zmiany w Stripe (bez tego: tryb próbny)"
+    )
     platnosci = polecenia.add_parser(
         "platnosci",
         help="Zdarzenia Stripe: ponow (z błędem i osierocone), kontrola (kod 1, gdy coś wymaga uwagi)",
@@ -487,7 +530,7 @@ def main(argv: list[str] | None = None) -> int:
     konto.add_argument("--powod", default="", help="Powód blokady albo odblokowania (zapisany w dzienniku)")
     konto.add_argument("--cofnij", action="store_true", help="Dla plan: przywróć plan bezpłatny")
     konto.add_argument(
-        "--plan", default="bez_limitu", help="Dla plan: bez_limitu (domyślnie) albo pro_goscinny (decyzja 57)"
+        "--plan", default="bez_limitu", help="Dla plan: bez_limitu (domyślnie) albo pro_goscinny"
     )
     mfa_klucz = polecenia.add_parser(
         "mfa-klucz",
@@ -519,6 +562,14 @@ def main(argv: list[str] | None = None) -> int:
         print(_klucze_oidc(argumenty.dzialanie, argumenty.zrodlo))
     elif argumenty.command == "plany-platformy":
         print(asyncio.run(_plany_platformy(argumenty.wykonaj)))
+    elif argumenty.command == "lejek":
+        try:
+            print(asyncio.run(_lejek(argumenty.okres, argumenty.liczba)))
+        except lejek.BladZestawienia as blad:
+            print(str(blad), file=sys.stderr)
+            return 1
+    elif argumenty.command == "subskrypcje-brutto":
+        return asyncio.run(_subskrypcje_brutto(argumenty.wykonaj))
     elif argumenty.command == "platnosci":
         opis, kod = asyncio.run(_platnosci(argumenty.dzialanie))
         print(opis)

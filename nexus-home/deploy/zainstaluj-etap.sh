@@ -57,7 +57,7 @@ Opcje (domyślne: układ serwera ns341156):
   --wystawca URL        NEXUS_HOME_OIDC_WYSTAWCA                   [adres]
   --sync URL            NEXUS_HOME_SYNC_URL       [produkcja http://127.0.0.1:8991, przedsionek http://127.0.0.1:8981]
   --nexus URL           NEXUS_HOME_NEXUS_URL      [produkcja http://127.0.0.1:8930, przedsionek http://127.0.0.1:8950]
-  --domena-kont DOMENA  NEXUS_HOME_POCZTA_DOMENA_KONT (decyzja 33)  [nexus.mail.pl na obu etapach]
+  --domena-kont DOMENA  NEXUS_HOME_POCZTA_DOMENA_KONT  [nexus.mail.pl na obu etapach]
   --mail URL            NEXUS_HOME_MAIL_URL: płaszczyzna sterowania Nexus Mail (pętla zwrotna)
                         [produkcja http://127.0.0.1:8913, przedsionek http://127.0.0.1:8903]
   --baza NAZWA          baza etapu                [nexus_home, nexus_home_przedsionek]
@@ -141,7 +141,7 @@ else
   LIMIT="${LIMIT:-15}"
 fi
 WYSTAWCA="${WYSTAWCA:-$ADRES}"
-# Decyzja 33: konto to adres @nexus.mail.pl. Przedsionek używa tej samej domeny, bo zakłada skrzynki w swoim
+# Konto to adres @nexus.mail.pl. Przedsionek używa tej samej domeny, bo zakłada skrzynki w swoim
 # Nexus Mail (--mail), nie w produkcyjnym; domenę testową wolno podać przez --domena-kont.
 DOMENA_KONT="${DOMENA_KONT:-nexus.mail.pl}"
 PG_ADMIN="${PG_ADMIN:-$KONTO}"

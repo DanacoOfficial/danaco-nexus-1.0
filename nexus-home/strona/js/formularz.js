@@ -9,7 +9,7 @@ const KOMUNIKATY = {
   haslo: { valueMissing: "Wpisz hasło.", tooShort: "Hasło musi mieć co najmniej 12 znaków." },
   obecne: { valueMissing: "Wpisz obecne hasło." },
   nowe: { valueMissing: "Wpisz nowe hasło.", tooShort: "Hasło musi mieć co najmniej 12 znaków." },
-  zgoda: { valueMissing: "Bez akceptacji regulaminu nie założysz konta." },
+  zgoda: { valueMissing: "Bez akceptacji warunków świadczenia usługi nie założysz konta." },
   nowy_email: { valueMissing: "Wpisz nowy adres e-mail.", typeMismatch: "Ten adres e-mail ma błędny format, na przykład brakuje znaku @." },
   temat: { valueMissing: "Wpisz temat wiadomości." },
   tresc: { valueMissing: "Napisz, w czym możemy pomóc." },

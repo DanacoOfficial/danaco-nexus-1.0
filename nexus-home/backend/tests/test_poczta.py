@@ -682,7 +682,7 @@ def test_usuniecie_konta_wymaga_slowa_i_hasla_i_wysyla_wiadomosc(
 def test_usuniecie_konczy_odnawiany_plan_natychmiast_a_bez_stripe_zostawia_konto(
     client: TestClient, settings: Settings
 ) -> None:
-    """Decyzja 35: bez okresu karencji; odnawiany plan kończy się w Stripe przed usunięciem konta."""
+    """Usunięcie konta: bez okresu karencji; odnawiany plan kończy się w Stripe przed usunięciem konta."""
     zarejestruj(client)
     konto_id = _uruchom(_konto(settings, "klient@example.com"))
     usun = {"password": HASLO_KLIENTA, "potwierdzenie": "USUWAM"}

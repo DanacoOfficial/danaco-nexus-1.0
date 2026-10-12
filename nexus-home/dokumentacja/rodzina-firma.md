@@ -69,7 +69,7 @@ dotrze do tras wewnętrznych.
 | `GET /api/konto/rodzina`, `POST /api/konto/rodzina` | odczyt i założenie rodziny |
 | `POST /api/konto/rodzina/zaproszenia`, `DELETE /api/konto/rodzina/zaproszenia` | zaproszenie do rodziny i jego cofnięcie |
 | `POST /api/konto/rodzina/dolacz` | dołączenie do rodziny po zaproszeniu |
-| `PUT /api/konto/rodzina/dzieci/{dziecko}/zasady` | zasady dziecka; opcjonalne `godziny_dostepu` = `[{"days": [1..7], "from": "GG:MM", "to": "GG:MM"}]` (najwyżej 28 okien; pusta lista zdejmuje limit; brak klucza nie zmienia godzin; godziny obowiązują w czasie lokalnym przeglądarki dziecka, decyzja 50) |
+| `PUT /api/konto/rodzina/dzieci/{dziecko}/zasady` | zasady dziecka; opcjonalne `godziny_dostepu` = `[{"days": [1..7], "from": "GG:MM", "to": "GG:MM"}]` (najwyżej 28 okien; pusta lista zdejmuje limit; brak klucza nie zmienia godzin; godziny obowiązują w czasie lokalnym przeglądarki dziecka) |
 | `DELETE /api/konto/rodzina/czlonkowie/{czlonek}` | usunięcie członka rodziny |
 | `GET /api/konto/organizacja`, `POST`, `PATCH`, `DELETE` | odczyt, założenie, zmiana i usunięcie organizacji |
 | `GET /api/konto/organizacja/katalog-zasad` | katalog zasad organizacji |
@@ -105,7 +105,7 @@ hasła.
 
 ## 4. Usunięcie konta
 
-Usunięcie konta w Home jest natychmiastowe (decyzja 35). W tej samej transakcji Home zapisuje
+Usunięcie konta w Home jest natychmiastowe. W tej samej transakcji Home zapisuje
 zdarzenie `konto_usuniete` dla Nexusa i Nexus Mail oraz wpis kolejki Sync, więc członkostwa w
 rodzinach i organizacjach znikają razem z danymi konta w Nexusie. Szczegóły:
 [Integracja aplikacji](integracja-aplikacji.md), rozdz. 6.

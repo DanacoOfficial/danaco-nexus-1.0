@@ -80,7 +80,7 @@ class Subskrypcja(Base):
     # Czas utworzenia (w Stripe) ostatniego zastosowanego zdarzenia ``customer.subscription.*``.
     # Zdarzenie starsze — ponowione po błędzie albo doręczone z opóźnieniem — nie cofa stanu.
     zdarzenie_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
-    # Brak opłaty (decyzja 36): chwila, w której Home zauważył utratę płatnego planu — od niej liczy się
+    # Brak opłaty: chwila, w której Home zauważył utratę płatnego planu — od niej liczy się
     # okres zachowania danych (``zachowanie_danych``); puste, gdy plan jest opłacony albo go nie było.
     wygasla_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     # Chwila zgłoszenia aplikacjom usunięcia danych ponad plan bezpłatny; puste, dopóki nie zgłoszono.

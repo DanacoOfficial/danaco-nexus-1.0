@@ -47,6 +47,9 @@ class PortalUser(Base):
     # Konto startowe (``nexus-home-cli konta-startowe``) ma losowe hasło początkowe: do czasu ustawienia
     # własnego hasła API konta odpowiada 403 poza zmianą hasła (``konta.wymagaj_konta``).
     haslo_do_zmiany: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Chwila pierwszego zalogowania do aplikacji platformy tym kontem (pierwsza wymiana kodu OIDC): aktywacja
+    # konta w zestawieniu lejka. Puste, dopóki konto nie weszło do żadnej aplikacji.
+    aktywowane_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
 
 
 #: Kolumny dopisane do istniejącej tabeli kont — ``create_all`` ich nie doda (``Database.create_schema``).
@@ -61,6 +64,7 @@ COLUMNS: list[tuple[str, str, str, str]] = [
     ),
     ("portal_users", "adres_miasto", "VARCHAR(100) NOT NULL DEFAULT ''", "VARCHAR(100) NOT NULL DEFAULT ''"),
     ("portal_users", "haslo_do_zmiany", "BOOLEAN NOT NULL DEFAULT FALSE", "BOOLEAN NOT NULL DEFAULT 0"),
+    ("portal_users", "aktywowane_at", "TIMESTAMP WITH TIME ZONE", "DATETIME"),
     (
         "portal_users",
         "adres_kontaktowy",

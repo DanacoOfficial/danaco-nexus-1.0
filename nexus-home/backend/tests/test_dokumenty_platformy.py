@@ -91,11 +91,13 @@ def test_zgody_na_stronach_maja_brzmienie_zapisywane_w_rejestrze(plik: str) -> N
     from nexus_home import zgody
 
     tresc = _tekst(STRONA / plik)
-    assert zgody.TRESC_REGULAMIN in tresc
-    if plik == "konto/plany.html":
+    if plik == "zaloz-konto.html":
+        assert zgody.TRESC_REJESTRACJA in tresc
+    else:
+        assert zgody.TRESC_REGULAMIN in tresc
         assert zgody.TRESC_NATYCHMIASTOWE in tresc
     glowna = _tekst(STRONA / "index.html")
-    assert zgody.TRESC_REGULAMIN in glowna
+    assert zgody.TRESC_REJESTRACJA in glowna
 
 
 def test_strona_glowna_nie_ma_dawnego_cennika_ani_kont_probnych() -> None:

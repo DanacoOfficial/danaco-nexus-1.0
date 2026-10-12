@@ -149,7 +149,7 @@ test("walidacja pól przed wysłaniem", async ({ page }) => {
   await page.getByRole("button", { name: "Załóż konto" }).click();
   await expect(page.getByText("Wpisz adres e-mail.")).toBeVisible();
   await expect(page.getByText("Wpisz hasło.")).toBeVisible();
-  await expect(page.getByText("Bez akceptacji regulaminu nie założysz konta.")).toBeVisible();
+  await expect(page.getByText("Bez akceptacji warunków świadczenia usługi nie założysz konta.")).toBeVisible();
   await page.getByLabel("Adres e-mail").fill("bez-malpy");
   await page.getByLabel("Hasło", { exact: true }).fill("krotkie");
   await page.getByRole("button", { name: "Załóż konto" }).click();

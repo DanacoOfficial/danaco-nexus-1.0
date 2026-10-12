@@ -1,6 +1,6 @@
 # ADR-0014: Wiadomości o blokadzie i odblokowaniu konta są włączone domyślnie
 
-- Status: przyjęta w kodzie 12.10.2026 (decyzja 39); do zatwierdzenia przez właściciela
+- Status: przyjęta w kodzie 12.10.2026; do zatwierdzenia przez właściciela
 - Data: 2026-10-12
 - Dotyczy: `backend/nexus_home/administracja_kont.py` (`_powiadom`); zmienia ADR-0002 i punkt 5 ADR-0004
 

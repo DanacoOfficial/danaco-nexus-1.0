@@ -73,7 +73,7 @@ async def przejrzyj(settings: Settings, database: Database, teraz: datetime | No
                 rekord.dane_usuniete_at = None
                 wynik["przywrocone"] += 1
                 continue
-            # Plany ręczne (bez_limitu, pro_goscinny) nie wygasają z powodu braku opłaty (decyzja 57).
+            # Plany ręczne (bez_limitu, pro_goscinny) nie wygasają z powodu braku opłaty.
             if (
                 rekord.status != STATUS_ANULOWANA
                 or rekord.plan_kod in ("", PLAN_DOMYSLNY)

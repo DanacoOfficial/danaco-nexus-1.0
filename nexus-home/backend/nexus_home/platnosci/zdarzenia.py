@@ -243,7 +243,7 @@ async def _dopisz_doladowanie(
     if konto is None:
         logger.warning("Nie rozpoznano konta %r przy doładowaniu — kredyty nie dopisane.", uzytkownik)
         return
-    # Stripe pobiera kwotę brutto (netto z cennika doładowań i VAT ze stawki z konfiguracji, decyzja 63);
+    # Stripe pobiera kwotę brutto (netto z cennika doładowań i VAT ze stawki z konfiguracji);
     # kredyty liczy się od kwoty netto, której ta wpłata odpowiada. Wpłata spoza cennika nie daje kredytów.
     kwota = obiekt.get("amount_total") or obiekt.get("amount_subtotal") or metadane.get("kwota_brutto_gr")
     kwota_brutto_gr = int(str(kwota or "0") or 0)
