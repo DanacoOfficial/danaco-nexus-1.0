@@ -5,6 +5,7 @@ import { bookingStore } from './booking-store';
 import { proxyFeed } from './feed-proxy';
 import { externalAccountCallback, proxyControlPlane } from './control-plane';
 import { proxyImage } from './image-proxy';
+import { proxyKeyDirectory } from './key-directory';
 import { proxyJmap } from './proxy';
 import { PRINT_LABELS, renderEmail } from './render';
 import { runtime } from './runtime';
@@ -104,6 +105,20 @@ export async function imageProxy(request: Request): Promise<Response> {
     if (!session) return new Response(null, { status: 401 });
   }
   return proxyImage(query.get('url'));
+}
+
+/**
+ * `/api/key-directory?url=…` — a key from the Web Key Directory of another domain, for the signed-in person only:
+ * the page may not connect to other hosts, so the server fetches it (well-known path, public hosts, bounded size).
+ */
+export async function keyDirectory(request: Request): Promise<Response> {
+  const { auth, limits } = runtime();
+  const session = await auth.sessions.get(readCookie(request.headers.get('cookie'), SESSION_COOKIE));
+  if (!session) return new Response(null, { status: 401 });
+  // The allowance of the control routes: a lookup is two requests per recipient, made while the person writes.
+  const refused = await limitRequest(limits, request, ROUTE_LIMITS.control);
+  if (refused) return refused;
+  return proxyKeyDirectory(new URL(request.url).searchParams.get('url'));
 }
 
 function bookingContext(request: Request) {

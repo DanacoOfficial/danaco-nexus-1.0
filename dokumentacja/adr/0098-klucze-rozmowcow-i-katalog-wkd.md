@@ -19,8 +19,10 @@ Aby zaszyfrować wiadomość, trzeba znać klucz publiczny adresata. Serwer (W1)
 2. Klucz o innym odcisku jest dopisywany obok poprzedniego, nie zastępuje go. Do szyfrowania służy klucz z
    potwierdzonym odciskiem, a gdy żaden nie jest potwierdzony, ostatnio widziany; odświeżenie znanego klucza
    zachowuje jego potwierdzenie i źródło „zaimportowany”.
-3. **WKD w przeglądarce**: bezpośrednie pobranie `fetch` (katalogi WKD muszą odpowiadać z CORS wg specyfikacji; jeśli
-   domena adresata tego nie robi, klucza się nie znajdzie, a okno wiadomości nazwie adres bez klucza).
+3. **WKD w przeglądarce**: strona webmaila ma `connect-src 'self'`, więc nie łączy się z cudzymi hostami. Plik z
+   katalogu pobiera serwer webmaila (`/api/key-directory?url=…`, tylko dla zalogowanej osoby): wyłącznie `https`, ścieżka
+   `/.well-known/openpgpkey/`, nigdy adres z sieci prywatnej (także po przekierowaniach), do 256 KB. Dzięki temu
+   katalog domeny adresata nie musi odpowiadać z CORS.
 4. **WKD na desktopie**: pobiera powłoka (`directory_key`), bo uprawnienie `http` widoku jest ograniczone do wskazanych
    hostów. Komenda przyjmuje wyłącznie adresy `https` na ścieżce `/.well-known/openpgpkey/`, nie łączy się z adresami
    prywatnymi i lokalnymi (ten sam filtr co pośrednik obrazów), przyjmuje odpowiedź do 256 KB i oddaje bajty.

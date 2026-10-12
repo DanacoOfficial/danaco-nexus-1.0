@@ -4,6 +4,7 @@ import type { ComposeFields } from '../composer.js';
 import type { ProtectedMessage } from '../compose-session.js';
 import { type ContentFile, encodeWords, type Header } from './mime.js';
 import type { CryptoService } from './service.js';
+import { CryptoError } from './types.js';
 
 /**
  * An address for a header of the protected message. The server cannot encode it for us (the message is built here), so a
@@ -25,27 +26,39 @@ export function sessionProtector(deps: {
   loadBlob: (blobId: string) => Promise<Uint8Array>;
   newMessageId?: (domain: string) => string;
 }): (fields: ComposeFields, mode: 'draft' | 'send') => Promise<ProtectedMessage | null> {
+  // The draft is protected again at every autosave; an attachment is fetched once, not at every keystroke pause.
+  const blobs = new Map<string, Uint8Array>();
+  const blob = async (blobId: string): Promise<Uint8Array> => {
+    const known = blobs.get(blobId);
+    if (known) return known;
+    const bytes = await deps.loadBlob(blobId);
+    blobs.set(blobId, bytes);
+    return bytes;
+  };
   return async (fields, mode) => {
     const chosen = fields.protection;
     if (!chosen || (!chosen.encrypt && !chosen.sign)) return null;
     // A draft that is not encrypted has nothing to hide, and signing waits for the moment of sending.
     if (mode === 'draft' && !chosen.encrypt) return null;
     const identity = deps.identities().find((entry) => entry.id === fields.identityId);
-    if (!identity) return null;
+    // Never fall back to the plain form for a message that was to be protected.
+    if (!identity) throw new CryptoError('no-key');
     const to = parseAddressList(fields.to).valid;
     const cc = parseAddressList(fields.cc).valid;
     const bcc = parseAddressList(fields.bcc).valid;
+    const replyTo = parseAddressList(fields.replyTo ?? '').valid;
     const files: ContentFile[] = [];
     for (const attachment of fields.attachments) {
-      files.push({ name: attachment.name, type: attachment.type, bytes: await deps.loadBlob(attachment.blobId) });
+      files.push({ name: attachment.name, type: attachment.type, bytes: await blob(attachment.blobId) });
     }
     for (const image of fields.inlineImages ?? []) {
-      files.push({ name: image.name, type: image.type, bytes: await deps.loadBlob(image.blobId), cid: image.cid });
+      files.push({ name: image.name, type: image.type, bytes: await blob(image.blobId), cid: image.cid });
     }
     const autocrypt = await deps.service.autocryptFor(identity.email);
     const domain = identity.email.slice(identity.email.lastIndexOf('@') + 1);
     const extra: Header[] = [
       ...(autocrypt ? ([['Autocrypt', autocrypt]] as Header[]) : []),
+      ...(replyTo.length > 0 ? ([['Reply-To', replyTo.map(headerAddress).join(', ')]] as Header[]) : []),
       ...(fields.importance && fields.importance !== 'normal' ? ([['Importance', fields.importance]] as Header[]) : []),
       ...(fields.readReceipt ? ([['Disposition-Notification-To', identity.email]] as Header[]) : []),
     ];
