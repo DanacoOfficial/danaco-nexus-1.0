@@ -1,0 +1,50 @@
+# @nexus-mail/jmap-client
+
+## Cel
+
+Klient JMAP (RFC 8620 i 8621) wszystkich aplikacji klienckich Nexus Mail: webmaila, desktopu i aplikacji mobilnej. Pakiet nie zależy od przeglądarki ani od React Native; wymaga tylko funkcji `fetch`. Obejmuje pocztę, kalendarze, kontakty, notatki, delegowanie dostępu, hasła aplikacji, powiadomienia (strumień zdarzeń i Web Push) oraz przesył załączników fragmentami.
+
+## Kto korzysta
+
+- aplikacje `apps/web`, `apps/desktop` i `apps/mobile` oraz pakiety `client-core`, `sync` i `bff`;
+- programiści i agenci Nexus Mail, którzy zmieniają obsługę protokołu.
+
+## Zakres
+
+| Obszar | Wejście | Uwagi |
+|---|---|---|
+| poczta (foldery, listy, wiadomości, szkice, wysyłka, kategorie, słowa kluczowe) | `MailApi` | okno cofnięcia wysyłki to `HOLDFOR`, wysyłka o wybranej godzinie to `HOLDUNTIL`; wiadomość nieprzeczytana, przypięta i odłożona to słowa kluczowe |
+| kalendarze i zadania | `CalendarApi` (`calendars.ts`) | JSCalendar; zakres powtarzania, goście, zaproszenia |
+| kontakty | `ContactsApi` (`contacts.ts`) | RFC 9610 |
+| notatki | `NotesApi` | wiadomość HTML w drzewie folderu `Notes`; format metadanych w `note-format.ts` |
+| ustawienia i szablony | `SettingsApi`, `TemplatesApi` | dokumenty w folderach przechowujących (`FolderDocuments`) |
+| osoby, grupy, sale | `PrincipalsApi` | wyszukiwanie i dostępność |
+| delegowanie dostępu | `SharingApi` | poziom „odczyt” albo „odczyt i wysyłanie” |
+| hasła aplikacji | `AppPasswordsApi` | obiekty zarządzania Stalwarta (`x:…`) |
+| przesył załączników | `uploadFile` | fragmenty, rejestr wznawiania, `UploadTooLargeError` |
+| powiadomienia | `subscribe` (strumień `text/event-stream`), `WebPushApi` | bez treści wiadomości |
+
+Funkcje, których działania nie potwierdzono na działającym serwerze (`Blob/upload` fragmentami, `MDN/send`, `Principal/getAvailability`, `shareWith`, `sendSchedulingMessages`, `CalendarEvent/changes`, folder `Notes`, `PushSubscription/set`), są wskazane w [README pakietu `client-core`](../client-core/README.md).
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `package.json` | nazwa `@nexus-mail/jmap-client`, wejście `dist/index.js` | zespół (git) | tak |
+| `tsconfig.json`, `tsconfig.build.json` | sprawdzanie typów i budowa do `dist/` | zespół (git) | tak |
+| `src/` | kod pakietu; opis w [src/README.md](src/README.md) | zespół (git) | tak |
+| `dist/` | wynik budowy (`pnpm build`) | `tsc` | nie, nie wchodzi do gita |
+
+## Polecenia
+
+```bash
+pnpm --filter @nexus-mail/jmap-client build
+pnpm --filter @nexus-mail/jmap-client typecheck
+```
+
+Testy (`src/**/*.test.ts`) uruchamia polecenie `pnpm test` z korzenia monorepo.
+
+## Sprzątanie
+
+Zmiany wyłącznie commitem w tym repozytorium. Zbędny plik usuwa się poleceniem `git rm` razem z wpisem w wykazie. Katalog `dist/` odtwarza się budową i nie jest przechowywany.
