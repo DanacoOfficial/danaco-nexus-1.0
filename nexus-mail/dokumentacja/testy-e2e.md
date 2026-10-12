@@ -119,6 +119,17 @@ Wiadomość zawiera zwykłą treść i próbę prompt injection. Użytkownik otw
 streszczenie z atrapy API asystenta Nexusa (ADR-0073; prawdziwe API działa tylko na produkcji). Scenariusz wymaga niepustej odpowiedzi, braku
 błędu i braku propozycji wysyłki. Atrapę uruchamia `stack.sh up`.
 
+### Szyfrowanie wiadomości (`encryption.spec.ts`)
+
+Użytkownik tworzy klucz OpenPGP w ustawieniach „Szyfrowanie”, potwierdza kopię klucza (bez niej klucz nie jest
+używany), pisze wiadomość do siebie z zaznaczonym „Szyfruj” i widzi „klucz znaleziony” przy adresie. Na liście
+wiadomość ma jawny temat, a czytnik mówi, że jest zaszyfrowana; treść pojawia się dopiero po „Odszyfruj na tym
+urządzeniu”. Panel Nexusa odmawia pracy na takiej wiadomości (ADR-0096, ADR-0073). Scenariusz jest napisany, ale nie był
+uruchamiany w etapie A2 (uruchomienia testów były wyłączone); do uruchomienia przy pierwszym przebiegu bramki.
+Scenariusze desktopu i telefonu (utworzenie klucza, wysyłka do siebie, odszyfrowanie, kopia lokalna zapieczętowana,
+wylogowanie usuwające klucz kopii) należą do przebiegu na urządzeniach (`dokumentacja/blokady.md`: telefon wymaga
+sprawdzenia `react-native-quick-crypto` na urządzeniu).
+
 ### Portal administratora (`admin.spec.ts`)
 
 Właściciel platformy (konto zarejestrowane w Home przez `stack.sh` i wpisane w `PLATFORM_OWNERS`) zakłada organizację, dodaje jej domenę i
