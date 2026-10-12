@@ -1,4 +1,3 @@
-import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
 import {
   ExternalAccountsApi,
@@ -12,6 +11,7 @@ import {
 import { Platform } from 'react-native';
 import { mobileEndpoints } from '../config';
 import { expoCryptoSource } from './expo-crypto-source';
+import { chunkedSecureStore } from './secure-values';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -37,7 +37,8 @@ export const oidc = new OidcClient(
   expoCryptoSource,
 );
 
-const session = new Session(SecureStore, (refreshToken) => oidc.refresh(refreshToken));
+// Tokens go to Keychain / Android Keystore, bound to this device, in pieces when a value is longer than the store takes.
+const session = new Session(chunkedSecureStore(), (refreshToken) => oidc.refresh(refreshToken));
 
 /** Sign-in state of the app; the tokens live in Keychain / Android Keystore. */
 export const auth = new NativeAuth({ oidc, session });

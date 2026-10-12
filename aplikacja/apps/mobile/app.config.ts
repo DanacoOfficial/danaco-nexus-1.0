@@ -50,6 +50,8 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     'expo-secure-store',
+    // WebCrypto for Hermes: sealing of the secret keys of the person and S/MIME (ADR-0097).
+    'react-native-quick-crypto',
     'expo-sqlite',
     'expo-localization',
     'expo-web-browser',

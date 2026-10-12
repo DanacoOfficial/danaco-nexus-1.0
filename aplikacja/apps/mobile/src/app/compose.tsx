@@ -22,12 +22,15 @@ import {
   type HumanError,
   mailboxWithRole,
   seedToFields,
+  sessionProtector,
   uiLabels,
   UNDO_SECONDS,
 } from '@nexus-mail/client-core';
 import { formatAddress, parseAddressList } from '@nexus-mail/domain';
 import type { Identity } from '@nexus-mail/jmap-client';
 import { ComposeAssistant } from '../components/compose-assistant';
+import { ComposeProtection } from '../components/compose-protection';
+import { cryptoService } from '../runtime/crypto';
 import { DateTimeField } from '../components/date-time-field';
 import { Screen } from '../components/screen';
 import { FailureState, LoadingState } from '../components/states';
@@ -133,6 +136,7 @@ export default function ComposeScreen() {
                       fields: message.fields,
                       identityId: message.fields.identityId,
                       ...(message.sendAt ? { sendAt: message.sendAt } : {}),
+                      ...(message.sealed ? { sealed: message.sealed } : {}),
                     }),
                   drop: () => outbox.drop(queued),
                 },
@@ -144,6 +148,20 @@ export default function ComposeScreen() {
           },
           pickFiles,
           readFile,
+          // Encrypted and signed messages are built here, with the keys of the person's own mailbox (ADR-0096).
+          protect: sessionProtector({
+            service: cryptoService(ownAccount),
+            identities: () => identities,
+            loadBlob: async (blobId) => {
+              const response = await account.client.download(
+                account.mail.accountId,
+                blobId,
+                'attachment',
+                'application/octet-stream',
+              );
+              return new Uint8Array(await response.arrayBuffer());
+            },
+          }),
           maxUploadBytes: core?.capabilities['urn:ietf:params:jmap:core'].maxSizeUpload ?? 25 * 1024 * 1024,
         },
         fields,
@@ -222,7 +240,7 @@ function ComposeForm({
   const styles = useStyles(createStyles);
   const router = useRouter();
   const toast = useToast();
-  const { collaboration } = useAccount();
+  const { collaboration, ownAccount } = useAccount();
   const t = translator.t;
   const [, redraw] = useReducer((value: number) => value + 1, 0);
   const [queries, setQueries] = useState({ to: '', cc: '', bcc: '' });
@@ -353,6 +371,8 @@ function ComposeForm({
           </View>
         }
         toolbar={
+          <>
+          <ComposeProtection session={session} service={cryptoService(ownAccount)} translator={translator} />
           <View style={styles.row}>
             <Button title={t('compose.attach')} size="sm" onPress={() => void session.attach()} />
             <Button
@@ -361,6 +381,7 @@ function ComposeForm({
               onPress={() => void attachPhotos(session)}
             />
           </View>
+          </>
         }
         footer={
           <>
