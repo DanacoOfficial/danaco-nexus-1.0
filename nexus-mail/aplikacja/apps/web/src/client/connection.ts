@@ -147,12 +147,24 @@ async function sessionOf(
 
 /** Sends or saves a message that waited in the outbox, once the server can be reached. */
 export function outboxDelivery(api: MailApi, folders: () => Folders | null) {
-  return async (entry: OutboxEntry<QueuedMessage>): Promise<void> => {
+  return async (
+    entry: OutboxEntry<QueuedMessage>,
+    remember: (change: Partial<QueuedMessage>) => Promise<void> = () => Promise.resolve(),
+  ): Promise<void> => {
     const place = folders();
     if (!place) throw new Error('mailbox folders not loaded');
-    const { fields, identityId, sendAt, draftId, sealed } = entry.payload;
+    const { fields, identityId, sendAt, draftId, sealed, deliveryDraftId } = entry.payload;
+    let adopted = draftId;
+    if (deliveryDraftId) {
+      // An earlier attempt stored the draft. Still in Drafts: continue with it. Gone from Drafts: the message was sent
+      // (or the person deleted it), so it is not sent a second time.
+      const found = (await api.emails([deliveryDraftId], ['mailboxIds'])).list[0];
+      if (found && place.drafts in found.mailboxIds) adopted = deliveryDraftId;
+      else if (entry.kind === 'send') return;
+    }
+    const composer = new Composer(api, place, { undoSeconds: 0, ...(adopted ? { draftId: adopted } : {}) });
+    composer.onSaved = (id) => remember({ deliveryDraftId: id });
     if (sealed) {
-      const composer = new Composer(api, place, { undoSeconds: 0, ...(draftId ? { draftId } : {}) });
       const bytes = Uint8Array.from(atob(sealed.message), (char) => char.charCodeAt(0));
       if (entry.kind === 'draft') await composer.saveRawDraft(bytes);
       else
@@ -166,7 +178,6 @@ export function outboxDelivery(api: MailApi, folders: () => Folders | null) {
     }
     const check = checkCompose(fields, (await api.identities()).list);
     if (!check.draft) throw new Error(check.problem ?? 'invalid message');
-    const composer = new Composer(api, place, { undoSeconds: 0, ...(draftId ? { draftId } : {}) });
     if (entry.kind === 'draft') await composer.saveDraft(check.draft);
     else await composer.send(check.draft, identityId, sendAt ? new Date(sendAt) : undefined);
   };
