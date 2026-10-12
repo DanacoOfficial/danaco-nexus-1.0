@@ -1,5 +1,16 @@
 # przegladarka/browser/android/java/src/org/chromium/chrome — Pakiet org.chromium.chrome
 
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
 ## Cel
 Poziom pakietu Javy `org.chromium.chrome`.
 
@@ -15,37 +26,9 @@ Budowa Androida.
 ## Sprzątanie
 Katalog nie zawiera plików tymczasowych.
 
-| | |
-|---|---|
-| **Produkt** | Nexus One |
-| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
-| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
-| **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 1.0 |
-| **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
-
-
-
 ---
 
-*Koniec dokumentu. przegladarka/browser/android/java/src/org/chromium/chrome — Pakiet org.chromium.chrome
-
-## Cel
-Poziom pakietu Javy `org.chromium.chrome`.
-
-## Kto korzysta
-Budowa Androida.
-
-## Wykaz
-| Plik/katalog | Rola | Kto tworzy | Trwały |
-|---|---|---|---|
-| `README.md` | ten wykaz | człowiek | tak |
-| `browser/` | pakiet `org.chromium.chrome.browser` | człowiek | tak |
-
-## Sprzątanie
-Katalog nie zawiera plików tymczasowych. — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. przegladarka/browser/android/java/src/org/chromium/chrome — Pakiet org.chromium.chrome — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

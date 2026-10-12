@@ -1,5 +1,16 @@
 # przegladarka/browser/ui/account — Konto w interfejsie
 
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
 ## Cel
 Usługa konta Nexus dla interfejsu i nawigacja do logowania.
 
@@ -16,38 +27,9 @@ Strony ustawień, powitalna i most przeglądarki.
 ## Sprzątanie
 Katalog nie zawiera plików tymczasowych.
 
-| | |
-|---|---|
-| **Produkt** | Nexus One |
-| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
-| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
-| **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 1.0 |
-| **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
-
-
-
 ---
 
-*Koniec dokumentu. przegladarka/browser/ui/account — Konto w interfejsie
-
-## Cel
-Usługa konta Nexus dla interfejsu i nawigacja do logowania.
-
-## Kto korzysta
-Strony ustawień, powitalna i most przeglądarki.
-
-## Wykaz
-| Plik/katalog | Rola | Kto tworzy | Trwały |
-|---|---|---|---|
-| `README.md` | ten wykaz | człowiek | tak |
-| `nexus_account_service.cc`, `nexus_account_service.h` | usługa konta | człowiek | tak |
-| `nexus_signin_navigation.cc`, `nexus_signin_navigation.h` | nawigacja do logowania i powrotu | człowiek | tak |
-
-## Sprzątanie
-Katalog nie zawiera plików tymczasowych. — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. przegladarka/browser/ui/account — Konto w interfejsie — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

@@ -1,5 +1,16 @@
 # system-projektowy/packages/styles/scripts — Budowa arkusza
 
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
 ## Cel
 Skrypt `build-css.mjs` zapisuje `dist/nexus.css`: tokeny, podstawy dokumentu i reguły wszystkich komponentów w jednym arkuszu dla portali (React) i dokumentacji.
 
@@ -15,37 +26,9 @@ Polecenie `pnpm -C packages/styles build`.
 ## Sprzątanie
 Skrypt pisze wyłącznie do `dist/`.
 
-| | |
-|---|---|
-| **Produkt** | Nexus One |
-| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
-| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
-| **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 1.0 |
-| **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
-
-
-
 ---
 
-*Koniec dokumentu. system-projektowy/packages/styles/scripts — Budowa arkusza
-
-## Cel
-Skrypt `build-css.mjs` zapisuje `dist/nexus.css`: tokeny, podstawy dokumentu i reguły wszystkich komponentów w jednym arkuszu dla portali (React) i dokumentacji.
-
-## Kto korzysta
-Polecenie `pnpm -C packages/styles build`.
-
-## Wykaz
-| Plik/katalog | Rola | Kto tworzy | Trwały |
-|---|---|---|---|
-| `README.md` | ten wykaz | człowiek | tak |
-| `build-css.mjs` | składanie arkusza `dist/nexus.css` | człowiek | tak |
-
-## Sprzątanie
-Skrypt pisze wyłącznie do `dist/`. — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. system-projektowy/packages/styles/scripts — Budowa arkusza — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

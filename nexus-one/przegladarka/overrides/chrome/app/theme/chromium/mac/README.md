@@ -1,21 +1,5 @@
 # przegladarka/overrides/chrome/app/theme/chromium/mac — Ikony macOS
 
-## Cel
-Ikona aplikacji macOS i katalog zasobów.
-
-## Kto korzysta
-Budowa i pakowanie na macOS ([Budowa, podpis i notaryzacja na macOS](../../../../../../docs/adr/0056-macos-build-and-signing.md)).
-
-## Wykaz
-| Plik/katalog | Rola | Kto tworzy | Trwały |
-|---|---|---|---|
-| `README.md` | ten wykaz | człowiek | tak |
-| `app.icns` | ikona aplikacji | generator marki | tak |
-| `Assets.xcassets/` | katalog zasobów z ikoną aplikacji | generator marki | tak |
-
-## Sprzątanie
-Pliki odtwarza generator marki.
-
 | | |
 |---|---|
 | **Produkt** | Nexus One |
@@ -27,17 +11,11 @@ Pliki odtwarza generator marki.
 | **Status** | Deweloperski |
 | **Data** | 2026-10-12 |
 
-
-
----
-
-*Koniec dokumentu. przegladarka/overrides/chrome/app/theme/chromium/mac — Ikony macOS
-
 ## Cel
 Ikona aplikacji macOS i katalog zasobów.
 
 ## Kto korzysta
-Budowa i pakowanie na macOS ([Budowa, podpis i notaryzacja na macOS](../../../../../../docs/adr/0056-macos-build-and-signing.md)).
+Budowa i pakowanie na macOS ([Budowa, podpis i notaryzacja na macOS](../../../../../../../docs/adr/0056-macos-build-and-signing.md)).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -47,7 +25,11 @@ Budowa i pakowanie na macOS ([Budowa, podpis i notaryzacja na macOS](../../../..
 | `Assets.xcassets/` | katalog zasobów z ikoną aplikacji | generator marki | tak |
 
 ## Sprzątanie
-Pliki odtwarza generator marki. — Nawigacja, wersja 1.0, 2026-10-12.*
+Pliki odtwarza generator marki.
+
+---
+
+*Koniec dokumentu. przegladarka/overrides/chrome/app/theme/chromium/mac — Ikony macOS — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

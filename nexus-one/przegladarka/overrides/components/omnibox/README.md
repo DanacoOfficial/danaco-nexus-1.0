@@ -1,5 +1,16 @@
 # przegladarka/overrides/components/omnibox — Ikony paska adresu
 
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
 ## Cel
 Nadpisania ikon produktu w pasku adresu.
 
@@ -15,37 +26,9 @@ Budowa przeglądarki.
 ## Sprzątanie
 Katalog nie zawiera plików tymczasowych.
 
-| | |
-|---|---|
-| **Produkt** | Nexus One |
-| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
-| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
-| **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 1.0 |
-| **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
-
-
-
 ---
 
-*Koniec dokumentu. przegladarka/overrides/components/omnibox — Ikony paska adresu
-
-## Cel
-Nadpisania ikon produktu w pasku adresu.
-
-## Kto korzysta
-Budowa przeglądarki.
-
-## Wykaz
-| Plik/katalog | Rola | Kto tworzy | Trwały |
-|---|---|---|---|
-| `README.md` | ten wykaz | człowiek | tak |
-| `browser/` | ikony w drzewie `browser` | generator marki | tak |
-
-## Sprzątanie
-Katalog nie zawiera plików tymczasowych. — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. przegladarka/overrides/components/omnibox — Ikony paska adresu — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

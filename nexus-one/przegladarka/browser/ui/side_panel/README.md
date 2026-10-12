@@ -1,5 +1,16 @@
 # przegladarka/browser/ui/side_panel — Panele boczne
 
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
 ## Cel
 Rejestracja wpisów paneli bocznych Nexus w `SidePanelRegistry` okna ([Panel boczny](../../../docs/sidebar.md)).
 
@@ -15,37 +26,9 @@ Rama okna (łatka `040-side-panel.patch`).
 ## Sprzątanie
 Katalog nie zawiera plików tymczasowych.
 
-| | |
-|---|---|
-| **Produkt** | Nexus One |
-| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
-| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
-| **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 1.0 |
-| **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
-
-
-
 ---
 
-*Koniec dokumentu. przegladarka/browser/ui/side_panel — Panele boczne
-
-## Cel
-Rejestracja wpisów paneli bocznych Nexus w `SidePanelRegistry` okna ([Panel boczny](../../../docs/sidebar.md)).
-
-## Kto korzysta
-Rama okna (łatka `040-side-panel.patch`).
-
-## Wykaz
-| Plik/katalog | Rola | Kto tworzy | Trwały |
-|---|---|---|---|
-| `README.md` | ten wykaz | człowiek | tak |
-| `nexus_side_panel.cc`, `nexus_side_panel.h` | `RegisterNexusSidePanelEntries` i wpisy paneli | człowiek | tak |
-
-## Sprzątanie
-Katalog nie zawiera plików tymczasowych. — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. przegladarka/browser/ui/side_panel — Panele boczne — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
