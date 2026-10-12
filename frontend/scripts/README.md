@@ -1,8 +1,8 @@
-# Skrypty budowy frontendu
+# Skrypty budowy warstwy klienckiej
 
 ## Cel
 
-Skrypty uruchamiane przy budowie frontendu: prerender, porównanie ze wzorcem strony, przygotowanie zasobów.
+Skrypty uruchamiane przy budowie warstwy klienckiej: prerender, porównanie ze wzorcem strony, przygotowanie zasobów.
 
 ## Kto korzysta
 

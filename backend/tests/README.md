@@ -1,4 +1,4 @@
-# Testy backendu Nexusa
+# Testy warstwy serwerowej Nexusa
 
 ## Cel
 
@@ -47,7 +47,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_edycja_plikow.py` | Edycja plików rozmów: odczyt i zapis treści z kontrolą If-Match (plan 8.2, decyzja 2.3) | zespół (git) | tak |
 | `test_edycja_plikow_kod.py` | Zapis pliku z okna (decyzja 2.3: nadpisanie) – część serwera Kodu | zespół (git) | tak |
 | `test_file_service.py` | Pliki widziane przez narzędzia: tylko pliki konta, dla którego pracuje narzędzie | zespół (git) | tak |
-| `test_higiena.py` | Higiena komentarzy w kodzie backendu: bez kodów roboczych i bez kroniki zmian | zespół (git) | tak |
+| `test_higiena.py` | Higiena komentarzy w kodzie warstwy serwerowej: bez kodów roboczych i bez kroniki zmian | zespół (git) | tak |
 | `test_gotowosc_procesu_roboczego.py` | Gotowość procesu roboczego: brak programu narzędzi zatrzymuje start albo tylko zapisuje błąd | zespół (git) | tak |
 | `test_identyfikator_procesu_roboczego.py` | Identyfikator procesu roboczego nie powtarza się, gdy nowy proces dostanie PID poprzedniego | zespół (git) | tak |
 | `test_importy.py` | Moduły, od których startuje usługa, importują się w świeżym interpreterze | zespół (git) | tak |

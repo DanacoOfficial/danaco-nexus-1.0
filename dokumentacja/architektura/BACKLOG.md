@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Backlog architektoniczny — zadania wdrożenia architektury docelowej z uzasadnieniem, zakresem plików, szacunkiem, zależnościami i priorytetem |
 | **Klasa dokumentu** | Rejestr zadań |
-| **Odbiorcy** | zespół backendu · zespół klientów · administrator serwera · właściciel produktu |
+| **Odbiorcy** | zespół warstwy serwerowej · zespół klientów · administrator serwera · właściciel produktu |
 | **Przeznaczenie** | Rozbicie etapów [Roadmapy](ROADMAPA.md) na zadania nadające się do podjęcia bez dopytywania. Każde zadanie ma nazwane pliki i powód istnienia. |
 | **Zakres** | 60 zadań w ośmiu grupach: siedem odpowiada etapom roadmapy, ósma zbiera pozycje niezależne |
 | **Poza zakresem** | Zadania funkcjonalne (nowe moduły, nowe narzędzia); uzasadnienia architektoniczne — [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md) |

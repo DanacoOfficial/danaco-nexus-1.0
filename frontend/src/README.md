@@ -1,4 +1,4 @@
-# Kod frontendu
+# Kod warstwy klienckiej
 
 ## Cel
 

@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Roadmapa wdrożenia — etapy przejścia od stanu obecnego do architektury docelowej wraz z kryteriami odbioru |
 | **Klasa dokumentu** | Plan wdrożenia |
-| **Odbiorcy** | architekt · zespół backendu · administrator serwera · właściciel produktu |
+| **Odbiorcy** | architekt · zespół warstwy serwerowej · administrator serwera · właściciel produktu |
 | **Przeznaczenie** | Ustala kolejność prac i warunek zamknięcia każdego etapu. Etap uznaje się za zamknięty wyłącznie po spełnieniu wszystkich kryteriów odbioru. |
 | **Zakres** | Siedem etapów: fundament jakości i migracje, odzyskanie stanu, obserwowalność, skalowanie poziome, magazyn i dane, zabezpieczenia, praca wielomaszynowa |
 | **Poza zakresem** | Uzasadnienia architektoniczne — [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md); rozbicie na zadania — [Backlog](BACKLOG.md) |

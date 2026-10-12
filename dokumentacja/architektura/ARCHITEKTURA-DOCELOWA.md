@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Architektura docelowa — warstwy, skalowanie poziome, kolejka zadań, magazyn plików, obserwowalność, wdrożenia, zabezpieczenia |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Odbiorcy** | architekt · zespół backendu · administrator serwera · osoba decydująca o kosztach |
+| **Odbiorcy** | architekt · zespół warstwy serwerowej · administrator serwera · osoba decydująca o kosztach |
 | **Przeznaczenie** | Rozstrzyga, jak system ma być zbudowany, żeby dało się go utrzymywać, skalować i odtwarzać. Z tego dokumentu wynikają etapy [Roadmapy](ROADMAPA.md) i pozycje [Backlogu](BACKLOG.md). |
 | **Zakres** | Warstwy i granice, model wykonania zadań, trwałość, magazyn plików, tożsamość i uprawnienia, obserwowalność, strategia wdrożeń, zabezpieczenia, koszty i wybory technologiczne |
 | **Poza zakresem** | Kolejność prac — [Roadmapa](ROADMAPA.md); wycena zadań — [Backlog](BACKLOG.md); warstwa projektowa — [System projektowy](../../marka/design-system/DESIGN_SYSTEM.md) |

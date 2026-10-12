@@ -8,7 +8,7 @@
 | **Kiedy powtarzać** | po każdej zmianie w `narzedzia/poczta/`, po zmianie `NEXUS_PORTAL_FIRMA_*` albo nadawcy poczty |
 | **Ostatnia próba** | kontrola treści i render w lokalnym mailpit z 29.09.2026 (wiadomości 25–27 dawnej listy: wynik OK); doręczenie do skrzynek zewnętrznych — do wykonania |
 
-Polecenia uruchamia się interpreterem środowiska backendu (`$PY` — to samo, w którym działają testy,
+Polecenia uruchamia się interpreterem środowiska warstwy serwerowej (`$PY` — to samo, w którym działają testy,
 na przykład `backend/.venv/bin/python` po `uv sync`), bo narzędzie składa wiadomości kodem aplikacji.
 
 ## 1. Kontrola treści (bez wysyłki)
