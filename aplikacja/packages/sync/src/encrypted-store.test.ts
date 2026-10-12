@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { EncryptedStore, type Sealer } from './encrypted-store.js';
+import { MemoryStore } from './store.js';
+
+/** A sealer that is easy to recognise in the store below: base64 of the text, reversed. */
+const sealer: Sealer = {
+  seal: (plain) => Promise.resolve(`s:${btoa(unescape(encodeURIComponent(plain))).split('').reverse().join('')}`),
+  open: (sealed) =>
+    Promise.resolve(decodeURIComponent(escape(atob(sealed.slice(2).split('').reverse().join(''))))),
+};
+
+describe('EncryptedStore', () => {
+  it('keeps the content of objects out of the store below and gives it back whole', async () => {
+    const below = new MemoryStore();
+    const store = new EncryptedStore(below, sealer);
+    await store.put('Email', [{ id: 'e1', subject: 'Tajny temat', preview: 'Poufna treść' }]);
+    const raw = JSON.stringify(await below.all('Email'));
+    expect(raw).not.toContain('Tajny temat');
+    expect(raw).not.toContain('Poufna');
+    expect(await store.get('Email', 'e1')).toEqual({ id: 'e1', subject: 'Tajny temat', preview: 'Poufna treść' });
+    expect(await store.all('Email')).toHaveLength(1);
+  });
+
+  it('seals what waits in the queue and restores the patch and the payload', async () => {
+    const below = new MemoryStore();
+    const store = new EncryptedStore(below, sealer);
+    await store.enqueue({
+      id: 'o1',
+      type: 'Outbox',
+      objectId: 'w1',
+      patch: null,
+      destroy: false,
+      createdAt: 1,
+      attempts: 0,
+      payload: { fields: { text: 'Treść do wysłania' } },
+    });
+    expect(JSON.stringify(await below.pending())).not.toContain('Treść do wysłania');
+    const [operation] = await store.pending();
+    expect(operation?.payload).toEqual({ fields: { text: 'Treść do wysłania' } });
+    await store.retry('o1');
+    expect((await store.pending())[0]?.attempts).toBe(1);
+  });
+
+  it('still reads rows stored before sealing and seals them on request', async () => {
+    const below = new MemoryStore();
+    await below.put('Note', [{ id: 'n1', text: 'stara notatka' }]);
+    const store = new EncryptedStore(below, sealer);
+    expect(await store.get('Note', 'n1')).toEqual({ id: 'n1', text: 'stara notatka' });
+    await store.sealExisting();
+    expect(JSON.stringify(await below.all('Note'))).not.toContain('stara notatka');
+    expect(await store.get('Note', 'n1')).toEqual({ id: 'n1', text: 'stara notatka' });
+  });
+});
