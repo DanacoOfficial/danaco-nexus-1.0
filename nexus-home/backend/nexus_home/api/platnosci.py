@@ -105,6 +105,11 @@ async def _wywolaj(request: Request, operacja: Any) -> Any:
             await klient.zamknij()
 
 
+async def zakoncz_subskrypcje(request: Request, identyfikator: str) -> None:
+    """Kończy subskrypcję w Stripe natychmiast (usunięcie konta); błąd Stripe to wyjątek HTTP 4xx/5xx."""
+    await _wywolaj(request, lambda klient: klient.anuluj_subskrypcje(identyfikator))
+
+
 def klucz_konta(konto: PortalUser) -> str:
     """Klucz subskrypcji: identyfikator konta — ten sam, po którym rozdzielone są kredyty."""
     return str(konto.id)

@@ -16,6 +16,7 @@
 6. [Zgody](#6-zgody)
 7. [Dane nabywcy](#7-dane-nabywcy)
 8. [Eksport danych i usunięcie konta](#8-eksport-danych-i-usunięcie-konta)
+   (w tym 8a: [rejestracja z adresem w domenie kont, plan i brak opłaty](#8a-rejestracja-z-adresem-w-domenie-kont-plan-i-brak-opłaty))
 9. [Blokada i administracja](#9-blokada-i-administracja)
 10. [Granice znane z kodu](#10-granice-znane-z-kodu)
 11. [Sesje, dziennik, konta zewnętrzne i SAML](#11-sesje-dziennik-konta-zewnętrzne-i-saml)
@@ -47,9 +48,10 @@ Wszystkie pod `/api/konto`. „sesja” = ważne ciasteczko; „CSRF” = nagł�
 
 | Metoda i trasa | Ochrona | Działanie |
 |---|---|---|
-| `GET /stan` | brak | `registration_open` |
+| `GET /stan` | brak | `registration_open`, `domena_kont` (pusta bez adresów w domenie kont) |
+| `GET /adres/dostepnosc?nazwa=…` | brak, limit IP | dostępność adresu `nazwa@domena kont`: `{dostepny, powod}` (rozdz. 8a) |
 | `GET /aplikacje` | brak | aplikacje platformy: kod, nazwa, `dostepna`, `adres` (z konfiguracji etapu) |
-| `POST /rejestracja` | CSRF, limit IP | zakłada konto i loguje; wymaga `zgoda: true`; zapisuje zgodę `rejestracja` |
+| `POST /rejestracja` | CSRF, limit IP | zakłada konto i loguje; wymaga `zgoda: true`; zapisuje zgodę `rejestracja`; z domeną kont zakłada też skrzynkę w Nexus Mail (rozdz. 8a) |
 | `POST /logowanie`, `POST /wylogowanie` | CSRF, limity prób | sesja; zwraca profil i `dalej` (zatwierdzony adres powrotu) |
 | `GET /ja`, `GET /sesja` | sesja (`/sesja` bez sesji daje `{"konto": null}`) | profil z planem |
 | `PATCH /profil` | sesja + CSRF | imię, firma, NIP i adres do faktury (pominięte pole zostaje, pusty tekst usuwa) |
@@ -111,15 +113,37 @@ profil, zgody z wersjami, subskrypcja, faktury, aplikacje zalogowane, sesje prze
 oraz cała księga kredytów. Nie zawiera skrótu hasła ani tokenów. Dane prowadzone w samych
 aplikacjach (rozmowy i pliki Nexusa, dane synchronizacji Nexus One, skrzynki Nexus Mail) eksportuje aplikacja.
 
-Usunięcie konta (`DELETE /api/konto`) wymaga hasła i słowa `USUWAM`. Jest wstrzymane, dopóki plan się odnawia
-(najpierw rezygnacja). W jednej transakcji: wpis w kolejce usunięć Sync (wysyła go `sync_usuwanie`, rozdz.
-„Usuwanie danych Sync” w `deploy/README.md`), dane OIDC, sesje, tokeny, zgody, dane kredytów i konto;
-subskrypcja ze Stripe i faktury zostają dla rozliczeń. Klient dostaje wiadomość o usunięciu.
+Usunięcie konta (`DELETE /api/konto`) wymaga hasła i słowa `USUWAM` i jest natychmiastowe, bez okresu karencji
+(decyzja 35, ADR-0012). Odnawiany plan kończy się w Stripe od razu (gdy Stripe nie odpowie: 502, konto zostaje).
+W jednej transakcji: wpis w kolejce usunięć Sync (wysyła go `sync_usuwanie`, rozdz. „Usuwanie danych Sync”
+w `deploy/README.md`), zdarzenia `konto_usuniete` dla Nexusa i Nexus Mail (`zdarzenia_aplikacji`, ADR-0011),
+dane OIDC, sesje, tokeny, zgody, drugi składnik, dziennik bezpieczeństwa, czynności administratora, oczekujące
+wiadomości, dane kredytów i konto; subskrypcja ze Stripe i faktury zostają dla rozliczeń (obowiązek
+przechowywania dokumentów księgowych). Wiadomość o usunięciu idzie na adres kontaktowy; konto w domenie kont
+bez adresu kontaktowego traci skrzynkę razem z kontem, więc wiadomości nie ma.
+
+## 8a. Rejestracja z adresem w domenie kont, plan i brak opłaty
+
+Przy ustawionym `NEXUS_HOME_POCZTA_DOMENA_KONT` (produkcja: `nexus.mail.pl`) rejestracja zakłada konto
+`<nazwa>@nexus.mail.pl` — login, skrzynkę w Nexus Mail i konto przeglądarki Nexus One (decyzja 33, ADR-0010):
+`GET /api/konto/adres/dostepnosc?nazwa=…` (zasady nazw i rejestr Mail; `{dostepny, powod}`), a `POST /rejestracja`
+z polami `nazwa` albo `adres`, opcjonalnym `email_kontaktowy`, `plan` i `okres` woła Nexus Mail
+(`POST /v1/service/accounts/{sub}/mailbox`) przed zapisem konta: 409 — adres zajęty lub zastrzeżony,
+503 `poczta_niedostepna` — konta nie ma. Plan płatny zostawia konto na planie bezpłatnym; odpowiedź ma
+`platnosc_url` i `dalej` na stronę planów. Rejestracja z aplikacji to ten sam formularz: `prompt=create` w
+`/oauth/authorize` albo wprost `/zaloz-konto?next=<adres /oauth/authorize>` (do 500 znaków).
+Konta z adresem spoza domeny kont zostają bez zmian (login = adres kontaktowy), nikt nie traci konta.
+
+Brak opłaty (decyzja 36, ADR-0013): po statusie `anulowana` dane planu są zachowane 30 dni
+(`NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`); opłacenie planu przed końcem okresu zeruje odliczanie, a po nim Home zgłasza
+Nexusowi, Sync i Mail zdarzenie `dane_ponad_plan_do_usuniecia` z limitami planu `free` — konto, skrzynka i poczta
+zostają. Kontrola: `nexus-home-cli zachowanie-danych kontrola`.
 
 ## 9. Blokada i administracja
 
 `nexus-home-cli konto blokuj|odblokuj|plan|pokaz ADRES` (opis w `deploy/README.md`). Blokada ustawia `active=false`,
-kasuje sesje i unieważnia rodziny refresh tokenów; zablokowane konto dostaje `403` z komunikatem w panelu,
+kasuje sesje i unieważnia rodziny refresh tokenów, a właściciel dostaje wiadomość o blokadzie i odblokowaniu
+(zawsze, bez powodu czynności; ADR-0014); zablokowane konto dostaje `403` z komunikatem w panelu,
 odmowę w `/api/dostep/*` (konto nieaktywne) i nie wydaje nowych kodów OIDC. Access token wydany przed blokadą
 działa do końca swojego 15-minutowego życia, chyba że aplikacja pyta Home o dostęp przy każdym użyciu (zalecane,
 `integracja-aplikacji.md`). Każda czynność ma wpis w `administracja_czynnosci`.
@@ -145,5 +169,5 @@ działa do końca swojego 15-minutowego życia, chyba że aplikacja pyta Home o 
   adresu potwierdzonego przez dostawcę (nie z Microsoft); konto z drugim składnikiem dostaje po powrocie wyzwanie
   (`/zaloguj#mfa=…`). Dostawca bez konfiguracji jest wyłączony (ADR-0005).
 - **SAML:** administrator organizacji zapisuje dostawcę tożsamości i domeny; logowanie jest wyłączone (ADR-0006).
-- **Wiadomości o blokadzie** (`konto-zablokowane`, `konto-odblokowane`) wychodzą tylko przy
-  `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE`.
+- **Wiadomości o blokadzie** (`konto-zablokowane`, `konto-odblokowane`) wychodzą zawsze, bez powodu czynności
+  (ADR-0014); `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` dotyczy już tylko „plan wznowiony” i „nowe logowanie”.

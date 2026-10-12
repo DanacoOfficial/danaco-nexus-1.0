@@ -19,7 +19,11 @@ export function formularzLogowania(formularz, next = "", poMfa = null) {
 export function formularzRejestracji(formularz, next = "", captcha = { odpowiedz: () => "", odswiez: () => {} }) {
   podlaczFormularz(formularz, async (dane) => {
     const wynik = await zadanie("POST", "/api/konto/rejestracja", {
-      email: dane.email,
+      email: dane.email || "",
+      nazwa: dane.nazwa || "",
+      email_kontaktowy: dane.email_kontaktowy || "",
+      plan: dane.plan || "",
+      okres: dane.okres || "",
       password: dane.haslo,
       name: dane.name || "",
       zgoda: dane.zgoda === true,

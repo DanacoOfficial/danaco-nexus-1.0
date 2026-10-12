@@ -670,7 +670,10 @@ def test_usuniecie_konta_wymaga_slowa_i_hasla_i_wysyla_wiadomosc(
     assert konto is None and sync is not None
 
 
-def test_usuniecie_wstrzymuje_odnawiany_plan(client: TestClient, settings: Settings) -> None:
+def test_usuniecie_konczy_odnawiany_plan_natychmiast_a_bez_stripe_zostawia_konto(
+    client: TestClient, settings: Settings
+) -> None:
+    """Decyzja 35: bez okresu karencji; odnawiany plan kończy się w Stripe przed usunięciem konta."""
     zarejestruj(client)
     konto_id = _uruchom(_konto(settings, "klient@example.com"))
     usun = {"password": HASLO_KLIENTA, "potwierdzenie": "USUWAM"}
@@ -699,14 +702,26 @@ def test_usuniecie_wstrzymuje_odnawiany_plan(client: TestClient, settings: Setti
             )
         )
     )
+    # Bez klienta Stripe (brak klucza) subskrypcji nie da się zakończyć, więc konto zostaje.
     odpowiedz = client.request("DELETE", "/api/konto", json=usun, headers=HEADERS)
-    assert odpowiedz.status_code == 409 and "odnawiany plan" in odpowiedz.json()["detail"]
-
+    assert odpowiedz.status_code in (400, 502, 503), odpowiedz.text
     assert client.get("/api/konto/ja").status_code == 200
-    # Złożona rezygnacja: plan się nie odnowi, więc konto można usunąć.
+
+    class StripeKonczacy:
+        def __init__(self) -> None:
+            self.zakonczone: list[str] = []
+
+        async def anuluj_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
+            self.zakonczone.append(identyfikator)
+            return {}
+
+    stripe = StripeKonczacy()
+    client.app.state.platnosci_klient = stripe  # type: ignore[attr-defined]
+    # Także z już złożoną rezygnacją: subskrypcja kończy się teraz, nie z końcem okresu.
     _uruchom(anuluj_na_koniec())
     odpowiedz = client.request("DELETE", "/api/konto", json=usun, headers=HEADERS)
     assert odpowiedz.status_code == 200, odpowiedz.text
+    assert stripe.zakonczone == ["sub_test"]
 
 
 def test_proces_roboczy_wysyla_wiadomosc_zaraz_po_rejestracji(

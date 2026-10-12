@@ -8,7 +8,7 @@ konta i testy pokazują ten sam komunikat w tej samej sytuacji.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from nexus_home.db import utcnow
 from nexus_home.platnosci.model import (
@@ -45,6 +45,23 @@ KOMUNIKATY_KUPONU = {
     "wygasl": "Ten kod rabatowy stracił ważność. Kup plan bez kodu albo poproś o aktualny.",
     "wyczerpany": "Ten kod rabatowy został już wykorzystany. Kup plan bez kodu albo poproś o inny.",
 }
+
+
+#: Ile dni po utracie płatnego planu Home zachowuje dane (jak ``Settings.zachowanie_danych_dni``).
+DNI_ZACHOWANIA_DANYCH = 30
+
+
+def _zachowanie_danych(subskrypcja: Subskrypcja) -> str:
+    """Zdanie o terminie zachowania danych po braku opłaty (decyzja 36); puste, gdy odliczanie nie trwa."""
+    if subskrypcja.wygasla_at is None:
+        return ""
+    if subskrypcja.dane_usuniete_at is not None:
+        return " Dane ponad plan bezpłatny zostały usunięte; konto i poczta zostają."
+    do_kiedy = zapis_daty(subskrypcja.wygasla_at + timedelta(days=DNI_ZACHOWANIA_DANYCH))
+    return (
+        f" Dane planu zachowamy do {do_kiedy}. Opłać plan do tego dnia, żeby ich nie stracić; "
+        "potem usuniemy dane ponad plan bezpłatny (konto i poczta zostają)."
+    )
 
 
 @dataclass(frozen=True)
@@ -141,6 +158,7 @@ def stan_sprzedazy(
             komunikat=(
                 f"Płatny plan zakończył się{kiedy}. Konto pracuje na planie Nexus Free — "
                 "wybierz plan, żeby wrócić do wyższych limitów."
+                f"{_zachowanie_danych(subskrypcja)}"
             ),
             dzialanie=DZIALANIE_WYBIERZ_PLAN,
             etykieta_dzialania="Wybierz plan",

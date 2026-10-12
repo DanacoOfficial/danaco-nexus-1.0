@@ -296,20 +296,11 @@ def test_zakonczenie_sesji_wymaga_naglowka_aplikacji(client: TestClient) -> None
 # --- konta zablokowane ---------------------------------------------------------------------------
 
 
-def test_blokada_bez_przelacznika_nie_wysyla_wiadomosci(client: TestClient, settings: Settings) -> None:
-    zarejestruj(client)
-    uruchom(settings, lambda db: administracja_kont.blokuj(db, ADRES, "powod"))
-    assert [w.kod for w in kolejka(settings) if w.kod == "konto-zablokowane"] == []
-
-
-def test_blokada_i_odblokowanie_wysylaja_wiadomosci_bez_powodu(
-    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+def test_blokada_i_odblokowanie_wysylaja_wiadomosci_bez_powodu_bez_przelacznika(
+    client: TestClient, settings: Settings
 ) -> None:
-    monkeypatch.setattr(
-        administracja_kont,
-        "get_settings",
-        lambda: settings.model_copy(update={"poczta_wiadomosci_dodatkowe": True}),
-    )
+    """Decyzja 39: wiadomości o blokadzie i odblokowaniu wychodzą domyślnie, bez przełącznika dodatkowych."""
+    assert settings.poczta_wiadomosci_dodatkowe is False
     zarejestruj(client)
     uruchom(settings, lambda db: administracja_kont.blokuj(db, ADRES, "tajny-powod-wewnetrzny"))
     uruchom(settings, lambda db: administracja_kont.odblokuj(db, ADRES, "pomyłka"))

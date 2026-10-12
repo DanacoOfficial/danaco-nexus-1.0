@@ -184,6 +184,14 @@ gdy coś wymaga uwagi. Cyklicznie uruchamia ją razem z kontrolami usuwania dany
 `nexus-home-cli kontrola` (szablony `platforma/jednostki/szablony/danaco-nexus-home-kontrola.*.szablon` w repozytorium głównym,
 co godzinę, `OnFailure=` wysyła powiadomienie e-mail; timer działa po instalacji i włączeniu przez platformę).
 
+**Brak opłaty i usunięcie konta (decyzje 35–37).** Subskrypcja `anulowana` (Stripe wyczerpał ponowienia
+płatności albo plan skończył się po rezygnacji) uruchamia 30-dniowy okres zachowania danych
+(`Subskrypcja.wygasla_at`, `nexus_home/zachowanie_danych.py`, ADR-0013): opłacenie planu w tym czasie zeruje
+odliczanie, a po nim Home zgłasza Nexusowi, Sync i Mail zdarzenie `dane_ponad_plan_do_usuniecia` z limitami planu
+`free`; konto, skrzynka i poczta zostają (poczta bez limitów także w planie bezpłatnym). Usunięcie konta przez
+użytkownika kończy odnawianą subskrypcję w Stripe natychmiast (`anuluj_subskrypcje`, `DELETE /v1/subscriptions/{id}`
+bez ostatniej faktury i zwrotu) i usuwa konto bez karencji (ADR-0012); subskrypcja i faktury zostają w rozliczeniach.
+
 ## 7. Zmienne środowiskowe
 
 W repozytorium nie ma żadnego klucza, sekretu webhooka ani identyfikatora ceny.

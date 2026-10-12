@@ -130,6 +130,19 @@ class Settings(BaseSettings):
     sync_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-one-sync-sekret"))
     sync_odstep_s: float = Field(default=60.0, gt=0)
 
+    # Nexus Mail (płaszczyzna sterowania): Home zleca tam założenie skrzynki nowego konta
+    # (``nexus_home.skrzynki_kont``) i zgłasza usunięcie konta oraz koniec planu (``zdarzenia_aplikacji``).
+    # Sekret to token usługowy płaszczyzny sterowania (nagłówek ``Authorization: Bearer``).
+    mail_url: str = ""
+    mail_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-mail-sekret-usluga"))
+    # Domena adresów kont. Niepusta — rejestracja zakłada konto ``<nazwa>@<domena>`` ze skrzynką w Nexus Mail
+    # (decyzje 33 i 34); pusta — rejestracja przyjmuje dowolny adres e-mail (etap bez Nexus Mail, testy).
+    poczta_domena_kont: str = ""
+    # Ile dni po utracie płatnego planu (brak opłaty) Home zachowuje dane konta, zanim aplikacje usuną dane
+    # ponad plan bezpłatny (decyzja 36).
+    zachowanie_danych_dni: int = Field(default=30, ge=1)
+    zdarzenia_odstep_s: float = Field(default=60.0, gt=0)
+
     # API Nexusa (pętla zwrotna) dla rodzin i organizacji w panelu (``nexus_home.rodzina_firma``).
     nexus_url: str = ""
     nexus_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-sekret-wewnetrzny"))
@@ -236,7 +249,15 @@ class Settings(BaseSettings):
             raise ValueError(f"NEXUS_HOME_SSO_MICROSOFT_DZIERZAWA: niedozwolona wartość {wartosc!r}")
         return wartosc
 
-    @field_validator("sync_url", "nexus_url")
+    @field_validator("poczta_domena_kont")
+    @classmethod
+    def _domena_kont(cls, wartosc: str) -> str:
+        domena = wartosc.strip().lower().lstrip("@")
+        if domena and not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9-]+)+", domena):
+            raise ValueError(f"NEXUS_HOME_POCZTA_DOMENA_KONT: niedozwolona domena {wartosc!r}")
+        return domena
+
+    @field_validator("sync_url", "nexus_url", "mail_url")
     @classmethod
     def _adres_uslugi(cls, wartosc: str, informacje: ValidationInfo) -> str:
         adres = wartosc.strip().rstrip("/")

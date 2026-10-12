@@ -1,5 +1,11 @@
 const KOMUNIKATY = {
   email: { valueMissing: "Wpisz adres e-mail.", typeMismatch: "Ten adres e-mail ma błędny format, na przykład brakuje znaku @." },
+  nazwa: {
+    valueMissing: "Wpisz nazwę adresu.",
+    tooShort: "Nazwa musi mieć co najmniej 3 znaki.",
+    patternMismatch: "Użyj małych liter bez polskich znaków, cyfr oraz znaków . - _",
+  },
+  email_kontaktowy: { typeMismatch: "Ten adres e-mail ma błędny format, na przykład brakuje znaku @." },
   haslo: { valueMissing: "Wpisz hasło.", tooShort: "Hasło musi mieć co najmniej 12 znaków." },
   obecne: { valueMissing: "Wpisz obecne hasło." },
   nowe: { valueMissing: "Wpisz nowe hasło.", tooShort: "Hasło musi mieć co najmniej 12 znaków." },
