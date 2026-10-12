@@ -460,8 +460,12 @@ def test_blokada_prawna_w_mail_to_ponowienie_a_nie_odmowa_trwala(
     blokada = httpx.MockTransport(lambda zapytanie: httpx.Response(409, json={"kod": "legal-hold"}))
     wynik = uruchom(settings, lambda db: zdarzenia_aplikacji.ponow_oczekujace(settings, db, blokada))
     assert wynik == {"wykonane": 0, "bledy": 2, "odrzucone": 0}
-    assert not any(w.odrzucone for w in wiersze(settings, ZdarzenieAplikacji))
-    assert 409 not in zdarzenia_aplikacji.ODMOWY_TRWALE
+    wpisy = wiersze(settings, ZdarzenieAplikacji)
+    assert not any(w.odrzucone for w in wpisy) and 409 not in zdarzenia_aplikacji.ODMOWY_TRWALE
+    # Wstrzymanie nie jest awarią: wraca raz na dobę, nie liczy prób i nie daje alarmu kontroli.
+    assert all(w.proby == 0 and w.nastepna_at > utcnow() + timedelta(hours=23) for w in wpisy)
+    stan = uruchom(settings, lambda db: zdarzenia_aplikacji.stan_kolejki(db))
+    assert stan["wstrzymane"] == 2 and stan["zalegle"] == 0 and stan["po_limicie"] == 0
 
 
 def test_osobne_sekrety_zdarzen_nie_sa_sekretami_innych_tras(settings: Settings) -> None:
@@ -549,9 +553,17 @@ def test_wiadomosci_konta_wychodza_na_adres_kontaktowy(client: TestClient, setti
 
 
 class AtrapaStripe:
-    def __init__(self, blad: bool = False) -> None:
+    def __init__(self, blad: bool = False, status: str = "active") -> None:
         self.anulowane: list[str] = []
         self.blad = blad
+        self.status = status
+
+    async def pobierz_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
+        from nexus_home.platnosci.klient import BladStripe
+
+        if self.blad:
+            raise BladStripe("Stripe nie odpowiada", 502)
+        return {"id": identyfikator, "status": self.status}
 
     async def anuluj_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
         from nexus_home.platnosci.klient import BladStripe
@@ -622,6 +634,25 @@ def test_usuniecie_konta_konczy_odnawiana_subskrypcje_w_stripe_natychmiast(
     assert usun(client).status_code == 200
     assert stripe.anulowane == ["sub_1"]
     assert wiersze(settings, PortalUser) == []
+
+
+def test_usuniecie_konta_z_subskrypcja_juz_zakonczona_w_stripe_nie_wola_anulowania(
+    client: TestClient, settings: Settings
+) -> None:
+    dane = rejestruj(client).json()
+    _subskrypcja(
+        settings,
+        dane["id"],
+        plan_kod="premium",
+        status=STATUS_AKTYWNA,
+        okres="miesiac",
+        stripe_customer_id="cus_1",
+        stripe_subscription_id="sub_1",
+    )
+    stripe = AtrapaStripe(status="canceled")
+    client.app.state.platnosci_klient = stripe  # type: ignore[attr-defined]
+    assert usun(client).status_code == 200
+    assert stripe.anulowane == []
 
 
 def test_usuniecie_konta_zostawia_konto_gdy_stripe_nie_konczy_subskrypcji(

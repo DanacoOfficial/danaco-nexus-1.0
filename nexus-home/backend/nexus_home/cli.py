@@ -246,6 +246,7 @@ async def _zdarzenia_aplikacji(dzialanie: str) -> tuple[str, int]:
         f"Zdarzenia do aplikacji: oczekujące {stan['oczekujace']}, zaległe (ponad "
         f"{int(zdarzenia_aplikacji.ALARM_PO.total_seconds() // 3600)} h) {stan['zalegle']}, "
         f"po {zdarzenia_aplikacji.MAKS_PROB} próbach {stan['po_limicie']}, "
+        f"wstrzymane przez aplikację (np. blokada prawna) {stan['wstrzymane']}, "
         f"odrzucone na stałe {stan['odrzucone']}, wykonane {stan['wykonane']}."
     )
     if brak:

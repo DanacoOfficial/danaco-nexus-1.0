@@ -22,6 +22,7 @@ import uuid
 from datetime import datetime, timedelta
 
 from sqlalchemy import or_, select
+from sqlalchemy.exc import IntegrityError
 
 from nexus_home import zdarzenia_aplikacji
 from nexus_home.config import Settings
@@ -88,13 +89,22 @@ async def przejrzyj(settings: Settings, database: Database, teraz: datetime | No
                 days=settings.zachowanie_danych_dni
             ):
                 continue
-            await zdarzenia_aplikacji.zglos_wszystkim(
-                session,
-                TYP_DANE_PONAD_PLAN,
-                konto,
-                {"plan_docelowy": PLAN_DOMYSLNY, "limity": limity_planu(PLAN_DOMYSLNY, STATUS_BRAK).mapa()},
-                okres=rekord.wygasla_at.date().isoformat(),
-            )
+            try:
+                # Punkt zapisu: przegląd działa w każdym procesie usługi, więc ten sam wpis może powstać
+                # równolegle; unikalny klucz zdarzenia wygrywa jeden proces, drugi pomija konto.
+                async with session.begin_nested():
+                    await zdarzenia_aplikacji.zglos_wszystkim(
+                        session,
+                        TYP_DANE_PONAD_PLAN,
+                        konto,
+                        {
+                            "plan_docelowy": PLAN_DOMYSLNY,
+                            "limity": limity_planu(PLAN_DOMYSLNY, STATUS_BRAK).mapa(),
+                        },
+                        okres=rekord.wygasla_at.date().isoformat(),
+                    )
+            except IntegrityError:
+                continue
             rekord.dane_usuniete_at = teraz
             wynik["zgloszone"] += 1
     return wynik

@@ -106,8 +106,18 @@ async def _wywolaj(request: Request, operacja: Any) -> Any:
 
 
 async def zakoncz_subskrypcje(request: Request, identyfikator: str) -> None:
-    """Kończy subskrypcję w Stripe natychmiast (usunięcie konta); błąd Stripe to wyjątek HTTP 4xx/5xx."""
-    await _wywolaj(request, lambda klient: klient.anuluj_subskrypcje(identyfikator))
+    """Kończy subskrypcję w Stripe natychmiast (usunięcie konta); błąd Stripe to wyjątek HTTP 4xx/5xx.
+
+    Subskrypcja już zakończona w Stripe (stary status w bazie, webhook jeszcze nie doszedł) nie blokuje
+    usunięcia konta: nie ma czego kończyć.
+    """
+
+    async def zakoncz(klient: KlientStripe) -> None:
+        aktualna = await klient.pobierz_subskrypcje(identyfikator)
+        if aktualna.get("status") != "canceled":
+            await klient.anuluj_subskrypcje(identyfikator)
+
+    await _wywolaj(request, zakoncz)
 
 
 def klucz_konta(konto: PortalUser) -> str:

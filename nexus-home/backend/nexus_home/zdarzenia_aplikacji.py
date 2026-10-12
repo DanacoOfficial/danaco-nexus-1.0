@@ -69,6 +69,19 @@ class OdmowaTrwala(BladZdarzenia):
     """Aplikacja odmówiła na stałe: wpis kończy ponawianie, a kontrola go zgłasza."""
 
 
+class Wstrzymanie(BladZdarzenia):
+    """Aplikacja wstrzymała zdarzenie (409, np. ``legal-hold``: blokada prawna skrzynki, decyzja 43).
+
+    Wpis wraca raz na dobę do skutku i nie wywołuje alarmu kontroli — blokada bywa długa i zdejmuje ją prawnik,
+    a nie operator.
+    """
+
+
+#: Początek komunikatu wpisu wstrzymanego; po nim kontrola odróżnia wstrzymanie od awarii.
+ZNACZNIK_WSTRZYMANIA = "wstrzymane:"
+PRZERWA_WSTRZYMANIA = timedelta(hours=24)
+
+
 def przerwa(proby: int) -> timedelta:
     """Przerwa po ``proby`` nieudanych próbach: 1, 10 i 60 minut, potem co godzinę."""
     return timedelta(minutes=PRZERWY_MIN[min(max(proby, 1), len(PRZERWY_MIN)) - 1])
@@ -178,6 +191,10 @@ async def wyslij(
         raise OdmowaTrwala(
             f"aplikacja {wpis.cel} odmówiła zdarzenia ({odpowiedz.status_code}), ponawianie nic nie zmieni"
         )
+    if odpowiedz.status_code == 409:
+        raise Wstrzymanie(
+            f"{ZNACZNIK_WSTRZYMANIA} aplikacja {wpis.cel} wstrzymała zdarzenie (409, np. blokada prawna)"
+        )
     if odpowiedz.status_code in (401, 403):
         raise BladZdarzenia(f"aplikacja {wpis.cel} odrzuciła sekret ({odpowiedz.status_code})")
     raise BladZdarzenia(f"aplikacja {wpis.cel} odpowiedziała {odpowiedz.status_code}")
@@ -195,7 +212,12 @@ async def _przejmij(database: Database, identyfikator: uuid.UUID, teraz: datetim
 
 
 async def _zakoncz(
-    database: Database, identyfikator: uuid.UUID, blad: str | None, *, trwale: bool = False
+    database: Database,
+    identyfikator: uuid.UUID,
+    blad: str | None,
+    *,
+    trwale: bool = False,
+    wstrzymane: bool = False,
 ) -> None:
     async with database.session() as session:
         wpis = await session.get(ZdarzenieAplikacji, identyfikator)
@@ -215,6 +237,11 @@ async def _zakoncz(
             logger.error(
                 "Zdarzenie %s konta %s do %s odrzucone na stałe: %s", wpis.typ, wpis.konto_id, wpis.cel, blad
             )
+            return
+        if wstrzymane:
+            # Wstrzymanie nie zwiększa licznika prób (nie jest awarią) i wraca raz na dobę.
+            wpis.ostatni_blad = blad[:300]
+            wpis.nastepna_at = teraz + PRZERWA_WSTRZYMANIA
             return
         wpis.proby += 1
         wpis.ostatni_blad = blad[:300]
@@ -270,6 +297,11 @@ async def ponow_oczekujace(
             await _zakoncz(database, identyfikator, str(blad), trwale=True)
             wynik["odrzucone"] += 1
             continue
+        except Wstrzymanie as blad:
+            logger.info("Zdarzenie %s konta %s do %s wstrzymane: %s", wpis.typ, wpis.konto_id, wpis.cel, blad)
+            await _zakoncz(database, identyfikator, str(blad), wstrzymane=True)
+            wynik["bledy"] += 1
+            continue
         except BladZdarzenia as blad:
             logger.warning(
                 "Zdarzenie %s konta %s do %s nie dotarło: %s", wpis.typ, wpis.konto_id, wpis.cel, blad
@@ -290,6 +322,8 @@ async def stan_kolejki(database: Database, teraz: datetime | None = None) -> dic
     """Liczby wpisów: oczekujące, zaległe, po ``MAKS_PROB`` próbach, odrzucone na stałe, wykonane."""
     teraz = teraz or utcnow()
     oczekujace = ZdarzenieAplikacji.wykonane_at.is_(None) & ZdarzenieAplikacji.odrzucone.is_(False)
+    # Awaria = wpis oczekujący, który nie jest wstrzymany przez aplikację (blokada prawna nie daje alarmu).
+    awaria = ~ZdarzenieAplikacji.ostatni_blad.startswith(ZNACZNIK_WSTRZYMANIA)
     async with database.session() as session:
 
         async def policz(*warunki: object) -> int:
@@ -298,8 +332,9 @@ async def stan_kolejki(database: Database, teraz: datetime | None = None) -> dic
 
         return {
             "oczekujace": await policz(oczekujace),
-            "zalegle": await policz(oczekujace, ZdarzenieAplikacji.utworzone_at < teraz - ALARM_PO),
-            "po_limicie": await policz(oczekujace, ZdarzenieAplikacji.proby >= MAKS_PROB),
+            "zalegle": await policz(oczekujace, awaria, ZdarzenieAplikacji.utworzone_at < teraz - ALARM_PO),
+            "po_limicie": await policz(oczekujace, awaria, ZdarzenieAplikacji.proby >= MAKS_PROB),
+            "wstrzymane": await policz(oczekujace, ~awaria),
             "odrzucone": await policz(ZdarzenieAplikacji.odrzucone.is_(True)),
             "wykonane": await policz(ZdarzenieAplikacji.wykonane_at.is_not(None)),
         }

@@ -43,10 +43,10 @@ export async function zamontuj(korzen, kontekst) {
   const pole = element("fieldset", "wybor-planu-pole");
   pole.append(element("legend", "wybor-planu-tytul", "Plan"));
   const lista = element("div", "wybor-planu-lista");
-  lista.setAttribute("role", "radiogroup");
+  lista.setAttribute("role", "group");
   lista.setAttribute("aria-label", "Plan");
   const okresy = element("div", "wybor-planu-okresy");
-  okresy.setAttribute("role", "radiogroup");
+  okresy.setAttribute("role", "group");
   okresy.setAttribute("aria-label", "Okres rozliczeniowy");
   okresy.hidden = true;
   const podpowiedz = element("p", "podpowiedz wybor-planu-podpowiedz");
@@ -66,13 +66,13 @@ export async function zamontuj(korzen, kontekst) {
     const p = wybrany();
     const platny = Boolean(p) && !p.bezplatny;
     przyciskiPlanow.forEach((przycisk, kod) => {
-      przycisk.setAttribute("aria-checked", String(kod === plan.value));
+      przycisk.setAttribute("aria-pressed", String(kod === plan.value));
       przycisk.querySelector(".wybor-planu-cena").textContent = cena(
         plany.find((q) => q.kod === kod),
         okres.value,
       );
     });
-    przyciskiOkresow.forEach((przycisk, kod) => przycisk.setAttribute("aria-checked", String(kod === okres.value)));
+    przyciskiOkresow.forEach((przycisk, kod) => przycisk.setAttribute("aria-pressed", String(kod === okres.value)));
     okresy.hidden = !platny;
     podpowiedz.textContent = platny
       ? "Konto zacznie na planie bezpłatnym. Płatność ustawisz zaraz po założeniu konta, a plan włączy się po opłaceniu."
@@ -82,7 +82,6 @@ export async function zamontuj(korzen, kontekst) {
   plany.forEach((p) => {
     const przycisk = element("button", "wybor-planu-opcja");
     przycisk.type = "button";
-    przycisk.setAttribute("role", "radio");
     przycisk.append(element("span", "wybor-planu-nazwa", p.nazwa), element("span", "wybor-planu-cena"));
     przycisk.addEventListener("click", () => {
       plan.value = p.kod;
@@ -94,7 +93,6 @@ export async function zamontuj(korzen, kontekst) {
   OKRESY.forEach(({ kod, etykieta }) => {
     const przycisk = element("button", "wybor-planu-okres", etykieta);
     przycisk.type = "button";
-    przycisk.setAttribute("role", "radio");
     przycisk.addEventListener("click", () => {
       okres.value = kod;
       odswiez();
