@@ -1,6 +1,6 @@
 # Dziennik zmian
 
-Wpisy generuje release-please z historii commitów w konwencji Conventional Commits.
+Wpisy prowadzi się ręcznie na podstawie historii commitów w konwencji Conventional Commits.
 
 ## 1.0.0 (niewydane)
 

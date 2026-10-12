@@ -31,7 +31,7 @@ Dewelopersi usług konta i Sync, administrator usług (obraz `nexus-account-api`
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | obszar roboczy pnpm i polityki łańcucha dostaw | pnpm | tak |
 | `tsconfig.base.json`, `eslint.config.js`, `vitest.config.ts`, `.prettierrc.json`, `.prettierignore` | wspólna konfiguracja narzędzi | człowiek | tak |
 | `.bramka.toml` | wyłączenia z testów mutacyjnych bramki (punkty wejścia procesów i atrapa Nexus Home) | człowiek | tak |
-| `release-please-config.json`, `.release-please-manifest.json`, `CHANGELOG.md` | wersjonowanie i dziennik zmian | release-please | tak |
+| `release-please-config.json`, `.release-please-manifest.json`, `CHANGELOG.md` | konfiguracja release-please (nieużywana bez GitHub Actions) i dziennik zmian prowadzony ręcznie | człowiek | tak |
 | `CODEOWNERS` | właściciele katalogów kodu | człowiek | tak |
 | `LICENSE` | licencja produktu | człowiek | tak |
 | `.gitignore` | wyłączenia z gita | człowiek | tak |

@@ -31,7 +31,7 @@ Projektanci interfejsu, dewelopersi WebUI przeglądarki i portali oraz autorzy w
 | `.github/` | właściciele kodu, szablony zgłoszeń i zmian, konfiguracja Dependabot | człowiek | tak |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | obszar roboczy pnpm i polityki łańcucha dostaw | pnpm | tak |
 | `tsconfig.base.json`, `tsconfig.json`, `eslint.config.js`, `vitest.config.ts`, `playwright.config.ts`, `.prettierrc.json`, `.prettierignore` | wspólna konfiguracja narzędzi | człowiek | tak |
-| `release-please-config.json`, `.release-please-manifest.json`, `CHANGELOG.md` | wersjonowanie i dziennik zmian | release-please | tak |
+| `release-please-config.json`, `.release-please-manifest.json`, `CHANGELOG.md` | konfiguracja release-please (nieużywana bez GitHub Actions) i dziennik zmian prowadzony ręcznie | człowiek | tak |
 | `CODEOWNERS` | właściciele katalogów kodu | człowiek | tak |
 | `LICENSE` | licencja produktu | człowiek | tak |
 | `.gitignore` | wyłączenia z gita | człowiek | tak |
