@@ -3,7 +3,8 @@
 Znak Nexus Mail i generator zasobów. **Znak nie jest wybrany.** Obecny znak (dwa łuki jako m na gradiencie Aurora,
 ADR-0013) powstał decyzją agenta bez zgody właściciela; właściciel stwierdził, że Nexus Mail nie ma logotypu.
 Pięć nowych kierunków czeka na wybór w `dokumentacja/kierunki-2026-10/`. Decyzja właściciela 49 (znak ma być literą m, niebanalnie, z własnym gradientem) dała
-cztery warianty litery m w `dokumentacja/kierunki-2026-10-m/`; one również czekają na wybór.
+cztery warianty litery m w `dokumentacja/kierunki-2026-10-m/`; właściciel odrzucił je decyzją 59 (kształt litery i kolory gradientów). Nowy zestaw, cztery
+konstrukcje litery m (po dwie palety każda), leży w `dokumentacja/kierunki-2026-10-m2/` i czeka na wybór.
 
 ## Zawartość
 
