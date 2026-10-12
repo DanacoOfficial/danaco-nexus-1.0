@@ -43,6 +43,10 @@ export class ProxyService {
     for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
       if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password)
         throw new DomainProblem(400, 'invalid-address', 'Invalid address', `Unsupported ${kind.label} address.`);
+      // Only the ports of the web: a service on another port of a public host is not something a message or a
+      // calendar address should be able to reach (ADR-0077). An address without a port uses 80 or 443.
+      if (url.port !== '' && url.port !== '80' && url.port !== '443')
+        throw new DomainProblem(400, 'invalid-address', 'Invalid address', `The ${kind.label} address uses a port that is not allowed.`);
       const response = await (this.options.get ?? defaultGet)({
         url,
         accept: kind.accept,

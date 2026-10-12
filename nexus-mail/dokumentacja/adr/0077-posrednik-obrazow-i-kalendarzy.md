@@ -22,8 +22,8 @@ a desktop odrzuca subskrypcje kalendarzy. Dotąd bez usuwania działającej funk
 ## Decyzja
 
 Płaszczyzna sterowania udostępnia dwie trasy z tokenem Home (`UserTokenGuard`): `GET /v1/me/proxy/image?url=` i
-`GET /v1/me/proxy/calendar-feed?url=` (adres `webcal:` jest czytany jako `https:`). Reguły jak w pośredniku webmaila: tylko adresy `http` i `https`
-bez danych logowania, bez ciasteczek i nagłówka Referer, adres nigdy w sieci prywatnej (sprawdzany także po przekierowaniach, najwyżej trzy) i
+`GET /v1/me/proxy/calendar-feed?url=` (adres `webcal:` jest czytany jako `https:`). Reguły jak w pośredniku webmaila, z jednym zaostrzeniem: tylko adresy `http` i `https`
+bez danych logowania i tylko na portach 80 i 443 (także po przekierowaniu; adres bez portu używa 80 lub 443), bez ciasteczek i nagłówka Referer, adres nigdy w sieci prywatnej (sprawdzany także po przekierowaniach, najwyżej trzy) i
 połączenie wyłącznie z adresem sprawdzonym (zabezpieczenie przed zmianą odpowiedzi DNS między sprawdzeniem a połączeniem), obraz najwyżej 10 MiB
 i typ `image/*` z listy, kalendarz najwyżej 5 MiB, typ tekstowy i treść zaczynająca się od `BEGIN:VCALENDAR`. Odpowiedź ma
 `x-content-type-options: nosniff` i `content-security-policy: default-src 'none'`.

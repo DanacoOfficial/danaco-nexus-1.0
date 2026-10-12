@@ -32,6 +32,18 @@ describe('image proxy', () => {
     expect(asked[0]?.url.href).toBe('https://cdn.example.org/a.png');
   });
 
+  it('reaches only the ports of the web, also after a redirect', async () => {
+    const { service, asked } = answers(
+      ok('image/png', png),
+      { status: 302, headers: { location: 'https://cdn.example.org:8443/b.png' }, body: Buffer.alloc(0) },
+    );
+    await service.image('https://cdn.example.org:443/a.png');
+    expect(asked).toHaveLength(1);
+    await expect(service.image('https://cdn.example.org:6379/a.png')).rejects.toMatchObject({ status: 400 });
+    await expect(service.image('http://cdn.example.org:22/a.png')).rejects.toMatchObject({ status: 400 });
+    await expect(service.image('https://cdn.example.org/redirect')).rejects.toMatchObject({ status: 400 });
+  });
+
   it('follows a redirect and checks the new address again', async () => {
     const { service, asked } = answers(
       { status: 302, headers: { location: '/b.png' }, body: Buffer.alloc(0) },
