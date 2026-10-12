@@ -18,11 +18,11 @@ export function zBase32(bytes: Uint8Array): string {
     value = (value << 8) | byte;
     bits += 8;
     while (bits >= 5) {
-      out += ZBASE32[(value >>> (bits - 5)) & 31];
+      out += ZBASE32.charAt((value >>> (bits - 5)) & 31);
       bits -= 5;
     }
   }
-  if (bits > 0) out += ZBASE32[(value << (5 - bits)) & 31];
+  if (bits > 0) out += ZBASE32.charAt((value << (5 - bits)) & 31);
   return out;
 }
 

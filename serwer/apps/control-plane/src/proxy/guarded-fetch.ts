@@ -47,11 +47,15 @@ export async function guardedGet(options: GuardedRequest): Promise<GuardedRespon
   const send = url.protocol === 'https:' ? httpsRequest : httpRequest;
   return new Promise((resolveResponse) => {
     let settled = false;
-    let total: NodeJS.Timeout | undefined;
+    // Whole-answer limit: a server sending a byte at a time must not hold the request forever.
+    const total = setTimeout(() => {
+      request.destroy();
+      finish(null);
+    }, options.timeoutMs * 2);
     const finish = (value: GuardedResponse | null): void => {
       if (settled) return;
       settled = true;
-      if (total) clearTimeout(total);
+      clearTimeout(total);
       resolveResponse(value);
     };
     const request = send(
@@ -85,25 +89,25 @@ export async function guardedGet(options: GuardedRequest): Promise<GuardedRespon
           }
           chunks.push(chunk);
         });
-        response.on('end', () =>
-          finish({ status: response.statusCode ?? 502, headers: response.headers, body: Buffer.concat(chunks) }),
-        );
-        response.on('error', () => finish(null));
+        response.on('end', () => {
+          finish({ status: response.statusCode ?? 502, headers: response.headers, body: Buffer.concat(chunks) });
+        });
+        response.on('error', () => {
+          finish(null);
+        });
         // A connection cut in the middle of the body must not pass for a complete answer.
         response.on('close', () => {
           if (!response.complete) finish(null);
         });
       },
     );
-    total = setTimeout(() => {
-      request.destroy();
-      finish(null);
-    }, options.timeoutMs * 2);
     request.on('timeout', () => {
       request.destroy();
       finish(null);
     });
-    request.on('error', () => finish(null));
+    request.on('error', () => {
+      finish(null);
+    });
     request.end();
   });
 }

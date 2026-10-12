@@ -72,7 +72,9 @@ describe('the directory', () => {
     const response = await directory(`hu/${wkdHash('jan')}`).buffer(true).parse((res, done) => {
       const chunks: Buffer[] = [];
       res.on('data', (chunk: Buffer) => chunks.push(chunk));
-      res.on('end', () => done(null, Buffer.concat(chunks)));
+      res.on('end', () => {
+        done(null, Buffer.concat(chunks));
+      });
     });
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toContain('application/octet-stream');
