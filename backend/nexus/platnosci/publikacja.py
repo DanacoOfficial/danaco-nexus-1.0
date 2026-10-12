@@ -3,7 +3,7 @@
 Bramkę włącza ``NEXUS_STRONY_LIMITY`` (``Limity.strony``, ``uprawnienia.limit_stron``); bez
 wpisu publikacja działa jak dotąd, bez limitu. Konto bez
 opłaconego planu nie publikuje (klucz „probny”, domyślnie 0) — strona zostaje szkicem
-z podglądem. Wartości ustala właściciel (decyzja D13).
+z podglądem. Wartości ustala właściciel.
 
 Sprawdzenie jest w jednym miejscu (``sprawdz_publikacje``). Woła je trasa publikacji
 (``api/modules/strony.py``, odmowa 402) i — wcześniej, żeby agent nie zapowiadał publikacji,

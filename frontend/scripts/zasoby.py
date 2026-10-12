@@ -5,7 +5,7 @@
 Pliki w `frontend/public` i `frontend/src/tokens.css` są wynikiem tego skryptu i nie
 podlegają ręcznej edycji. Uruchamiane automatycznie przed `dev`, `build` i `test`.
 
-Źródła są dwojakie (Z61):
+Źródła są dwojakie:
 
 * **wymagane** – lekkie pliki marki w gicie (`marka/` repozytorium): kroje, znak, ikony PWA,
   kod ekranu ładowania i teł na żywo; do tego tokeny z `design-tokens`. Brak któregokolwiek

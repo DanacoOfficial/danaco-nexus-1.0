@@ -8,7 +8,7 @@ const { spawnSync } = require('node:child_process');
 const PODPISZ = path.join(__dirname, 'podpisz.sh');
 const POMINIECIE = 'NEXUS_PODPIS_POMIN';
 const BRAK_CERTYFIKATU =
-  'Brak certyfikatu podpisu (NEXUS_PODPIS_PFX, decyzja D23). Instalator bez podpisu tylko jawnie: desktop/buduj.sh --bez-podpisu.';
+  'Brak certyfikatu podpisu (NEXUS_PODPIS_PFX). Instalator bez podpisu tylko jawnie: desktop/buduj.sh --bez-podpisu.';
 
 /** Co zrobić z plikiem: 'podpisz' albo 'pomin' (jawne pominięcie przez buduj.sh --bez-podpisu); bez certyfikatu błąd. */
 function decyzja(srodowisko) {

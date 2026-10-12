@@ -152,7 +152,7 @@ def komunikat_braku_miejsca(limity: Limity, zajete: int, nazwa: str = "") -> str
 
 
 def limit_stron(kod: str, probny: bool) -> int:
-    """Ile stron plan pozwala mieć opublikowanych naraz (``NEXUS_STRONY_LIMITY``, decyzja D13).
+    """Ile stron plan pozwala mieć opublikowanych naraz (``NEXUS_STRONY_LIMITY``, decyzja właściciela).
 
     Pusty wpis to bramka wyłączona (``STRONY_BEZ_LIMITU``). Konto
     bez opłaconego planu bierze klucz „probny” (bez niego 0); plan — swój kod, potem „*” (bez nich 0).

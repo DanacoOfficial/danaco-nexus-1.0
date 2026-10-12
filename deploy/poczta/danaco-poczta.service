@@ -5,7 +5,7 @@
 # na stałe — zastosuj.sh podaje je na czas wdrożenia przez dodatek w /run/systemd/system/.
 [Unit]
 Description=Serwer poczty Stalwart (danaco-nexus.pl, nexus.mail.pl)
-# Upadek usługi (także każdy przed samoczynnym restartem) → e-mail do właściciela (Z18).
+# Upadek usługi (także każdy przed samoczynnym restartem) → e-mail do właściciela.
 OnFailure=danaco-powiadom@%n.service
 After=network-online.target
 Wants=network-online.target

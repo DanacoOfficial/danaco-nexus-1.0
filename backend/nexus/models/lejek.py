@@ -1,4 +1,4 @@
-"""Tabele pomiaru lejka sprzedażowego (plan lejka S17) po stronie Nexusa: źródło wejścia i zdarzenia.
+"""Tabele pomiaru lejka sprzedażowego po stronie Nexusa: źródło wejścia i zdarzenia.
 
 Tabele są nowe i wyłącznie dodające (rewizja Alembic), więc cofnięcie wydania ich nie potrzebuje.
 Nie niosą treści pracy ani adresów: konto to identyfikator, zdarzenie to nazwa z zamkniętej

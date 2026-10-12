@@ -556,7 +556,7 @@ def test_profil_cli_pokazuje_tylko_sesje_tego_konta(tmp_path: Path, monkeypatch)
     assert (sesje / "nowa.jsonl").read_text(encoding="utf-8") == "zapis\n"
 
 
-# --- sekrety łańcucha narzędzi (Z24) ------------------------------------------------------
+# --- sekrety łańcucha narzędzi ------------------------------------------------------
 
 
 def _lancuch_z_sekretami(katalog: Path) -> dict[str, str]:

@@ -9,7 +9,7 @@
 # Kroki budowy opisuje tabela „Kroki budowy” w deploy/wydania/README.md.
 
 # Zależności interfejsu kopii do budowy dokładnie z blokady — budowa nie zależy od stanu drzewa
-# wspólnego (Z43, etap B).
+# wspólnego.
 przygotuj_kopie_aplikacji() {
   (cd "$1/frontend" && npm ci --prefer-offline --no-audit --no-fund)
 }
@@ -160,7 +160,7 @@ zbuduj_aplikacji() {
       powiedz "--- shellcheck: pominięte (brak shellcheck albo drzewo poza gitem) ---"
     fi
     powiedz "--- martwy kod (vulture) ---"
-    # Martwego kodu nie może przybywać (Z85). Nazwy, które woła tylko framework (trasy FastAPI,
+    # Martwego kodu nie może przybywać. Nazwy, które woła tylko framework (trasy FastAPI,
     # narzędzia agenta, kolumny modeli, wywołania zwrotne HTMLParser), stoją w
     # backend/vulture_wyjatki.py; próg 80 zgłasza nieużywane importy, zmienne i kod nieosiągalny.
     # vulture nie jest zależnością projektu, tylko programem serwera — bez niego krok mówi
@@ -314,7 +314,7 @@ zbuduj_aplikacji() {
     sprawdz_czesc extension
     rm -rf "$TMP_KLIENCI"
     powiedz "--- komentarze z historią ---"
-    # Zapadka (Z87): komentarzy z datą albo narracją „wcześniej…” w kodzie klientów nie może
+    # Zapadka: komentarzy z datą albo narracją „wcześniej…” w kodzie klientów nie może
     # przybywać — próg w narzedzia/kontrola/komentarze-historia.prog, docelowo 0. Sam Python
     # z biblioteki standardowej, więc interpreter z PATH wystarcza.
     python3 "$KORZEN_KODU/narzedzia/kontrola/komentarze-historia.py" 2>&1 | tee -a "$DZIENNIK" | tail -n 3 >&2
@@ -473,7 +473,7 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
     powiedz "--- prerender: pominięte ($POWOD_PRERENDERU; usunięto stare dist-ssr i dist/prerender) ---"
   fi
 
-  # Klienci natywni (Z53): rozszerzenie zawsze, pulpit i Android tylko z certyfikatem i kluczem
+  # Klienci natywni: rozszerzenie zawsze, pulpit i Android tylko z certyfikatem i kluczem
   # podpisu (deploy/wydania/klienci.sh) — bez nich krok je pomija z powodem na ekranie, a bramka
   # idzie dalej. Przed kontrolą plików śledzonych i odciskiem źródeł: obie obejmują też budowę
   # klientów. Wynik w .tmp kopii (poza gitem), po bramce w <wersja>/pobieranie. Szczegóły budowy
@@ -511,7 +511,7 @@ artefakt_aplikacji() {
   PYTHON="$KORZEN_KODU/.venv/bin/python"
   UV="${UV:-/danaco-nexus/danaco-programs/bin/uv}"
   # Paczki klientów z MANIFEST.json (commit, wersja, sumy) — źródło /pobierz przy
-  # NEXUS_POBIERANIE_Z_WYDANIA=1 (Z53, backend/nexus/api/modules/pobieranie.py).
+  # NEXUS_POBIERANIE_Z_WYDANIA=1 (backend/nexus/api/modules/pobieranie.py).
   if [ -n "$KLIENCI" ]; then
     mv "$KLIENCI" "$WERSJA/pobieranie"
     chmod 755 "$WERSJA/pobieranie"
@@ -528,7 +528,7 @@ artefakt_aplikacji() {
   #
   # Koszt: `frontend/src` 2,4 MB, `desktop/src` 208 kB, `extension` 380 kB, lekkie źródła marki
   # z gita ok. 1,6 MB, reszta poniżej 100 kB. Źródła marki to pliki `marka/` śledzone przez gita
-  # (Z61: kod ekranu ładowania i teł, kroje, znak, ikony PWA, kod ruchu, dokumenty) — z nich
+  # (kod ekranu ładowania i teł, kroje, znak, ikony PWA, kod ruchu, dokumenty) — z nich
   # `frontend/scripts/zasoby.py` składa `frontend/public`. Rendery i nagrania pakietów marki
   # zostają poza wydaniem: ich wynik jest już w `frontend/dist`. Dochodzi
   # `frontend/public/ladowanie/opcje.js`, który jest źródłem i leży tam na stałe (cały ten katalog
@@ -591,7 +591,7 @@ artefakt_aplikacji() {
     # Skutek uboczny jest na plus: dowiązany plik zachowuje czas z poprzedniego wydania,
     # więc ETag nagrania przestaje się zmieniać przy każdym wdrożeniu i przeglądarka
     # użytkownika nie ściąga go od nowa.
-    # Poprzednia wersja należy do root (utwardzenie, Z52): przy fs.protected_hardlinks=1 konto
+    # Poprzednia wersja należy do root (utwardzenie): przy fs.protected_hardlinks=1 konto
     # budujące nie założy dowiązania do cudzego pliku, a rsync wtedy po cichu kopiuje (sprawdzone:
     # kod 0, pełna kopia) — setki MB zamiast kilkunastu. Dowiązania zakłada więc root.
     RSYNC=(rsync)
@@ -771,7 +771,7 @@ kontrole_etapu_aplikacji() {
   fi
 }
 
-# Migracja schematu, a potem indeksy schematu kodem nowej wersji, zanim ta wersja obsłuży ruch (Z21).
+# Migracja schematu, a potem indeksy schematu kodem nowej wersji, zanim ta wersja obsłuży ruch.
 przed_przelaczeniem_aplikacji() {
   local wersja="$WERSJE/$1"
   migruj_schemat produkcja "$1"
@@ -790,7 +790,7 @@ przed_przelaczeniem_aplikacji() {
   fi
 }
 
-# Test dymny Nexusa (Z47) po aktywnych jednostkach: GET /api/health odpowiada 200 ze statusem
+# Test dymny Nexusa po aktywnych jednostkach: GET /api/health odpowiada 200 ze statusem
 # „ok” (czeka do DYM_LIMIT_S), strona główna 200 i HTML, początek logowania kontem Nexus Home
 # (302 do /oauth/authorize Home z klientem nexus-web) i GET /api/auth/me bez sesji — 401. Nexus nie ma
 # własnych kont, więc test nie loguje się hasłem; żaden krok nie uruchamia zadania agenta.

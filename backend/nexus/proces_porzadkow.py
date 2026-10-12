@@ -159,7 +159,8 @@ async def oznacz_pliki_bez_rozmowy(settings: Settings, database: Database) -> in
 
 
 async def usun_wektory_bez_pliku(settings: Settings, database: Database) -> int:
-    """Usuwa z bazy wiedzy fragmenty plików, których nie ma w bazie (wektory odtwarza ponowne indeksowanie)."""
+    """Usuwa z bazy wiedzy fragmenty plików, których nie ma w bazie (wektory odtwarza ponowne
+    indeksowanie)."""
     from nexus.knowledge import baza_wiedzy
 
     wiedza = baza_wiedzy(settings)

@@ -417,7 +417,7 @@ def test_usuwanie_obsluzonych_po_okresie(settings: Settings, monkeypatch: pytest
             await database.close()
 
     asyncio.run(przygotuj())
-    # Bez okresu przechowywania (decyzja D41) nic nie znika.
+    # Bez okresu przechowywania nic nie znika.
     monkeypatch.delenv("NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI", raising=False)
     assert asyncio.run(usun()) == 0
     monkeypatch.setenv("NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI", "30")

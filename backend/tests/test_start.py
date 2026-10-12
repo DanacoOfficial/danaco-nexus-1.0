@@ -138,7 +138,7 @@ def test_downloads_are_public_and_whitelisted(client: TestClient, settings: Sett
 def test_pobieranie_z_wydania_za_przelacznikiem(
     client: TestClient, settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Z53: klienci z <wersja>/pobieranie (MANIFEST.json) — tylko przy NEXUS_POBIERANIE_Z_WYDANIA=1.
+    """Klienci z <wersja>/pobieranie (MANIFEST.json) — tylko przy NEXUS_POBIERANIE_Z_WYDANIA=1.
 
     Włączony przełącznik: tylko plik z wersji (katalog danych nie jest czytany), lista z wersją
     i commitem, sha256 z listy = sha256 z manifestu bez liczenia przy żądaniu; instalator i APK
@@ -166,7 +166,7 @@ def test_pobieranie_z_wydania_za_przelacznikiem(
                 "sha256": hashlib.sha256(instalator.read_bytes()).hexdigest(),
             },
         ],
-        "pominiete": [{"klient": "Android", "powod": "brak klucza podpisu APK (D24)"}],
+        "pominiete": [{"klient": "Android", "powod": "brak klucza podpisu APK"}],
     }
     manifest_plik = wydanie / "MANIFEST.json"
     manifest_plik.write_text(json.dumps(manifest), encoding="utf-8")

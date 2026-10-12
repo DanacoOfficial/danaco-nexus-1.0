@@ -21,9 +21,9 @@ from nexus.proces_porzadkow import (
     ZNACZNIK_BEZ_ROZMOWY,
     oznacz_pliki_bez_rozmowy,
     usun_osierocone_pliki,
-    usun_wektory_bez_pliku,
     usun_stare_katalogi_robocze,
     usun_stare_zdarzenia,
+    usun_wektory_bez_pliku,
     wykonaj_porzadki,
 )
 from nexus.storage import PREFIKS_SESJI_CLI, DiskFileStorage
@@ -214,7 +214,8 @@ def test_pliki_bez_rozmowy_sa_oznaczane_i_nie_usuwane(tmp_path: Path) -> None:
         assert ZNACZNIK_BEZ_ROZMOWY in meta["stary-bez-rozmowy"]
         assert ZNACZNIK_BEZ_ROZMOWY not in meta["swiezy-bez-rozmowy"]
         assert ZNACZNIK_BEZ_ROZMOWY not in meta["stary-z-rozmowa"]
-        assert all((ustawienia.files_dir / klucz).exists() for _id, klucz in pliki.values()), "nic nie jest usuwane"
+        istnieja = [(ustawienia.files_dir / klucz).exists() for _id, klucz in pliki.values()]
+        assert all(istnieja), "nic nie jest usuwane"
         await baza.close()
 
     asyncio.run(scenariusz())

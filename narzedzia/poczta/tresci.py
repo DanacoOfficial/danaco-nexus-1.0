@@ -158,7 +158,7 @@ W.append(Wiadomosc(
         akapit("Konto w Danaco Nexus jest gotowe i działa od razu. Zostaje jeden krok: potwierdź, że adres **{{ email }}** należy do Ciebie. Na ten adres przychodzą wiadomości o haśle, planie i płatnościach."),
         przycisk("Potwierdź adres", "{{ link }}"),
         notka("Odsyłacz jest ważny {{ waznosc }} i działa jeden raz. Nowy wyślesz sobie na stronie konta."),
-        # Pierwszy krok (S41) — tylko przy włączonych wiadomościach aktywacyjnych; bez nich wiadomość
+        # Pierwszy krok — tylko przy włączonych wiadomościach aktywacyjnych; bez nich wiadomość
         # jest znak w znak taka jak dotąd (``scisle``).
         jesli("link_przykladu",
               akapit("**Pierwsze zadanie na próbę.** Nie potrzebujesz własnego pliku. Nexus napisze pismo do wspólnoty mieszkaniowej i przygotuje je w Wordzie. Polecenie czeka już w aplikacji — wystarczy je wysłać.", odstep=24),
@@ -427,7 +427,7 @@ W.append(Wiadomosc(
     odbiorca="Adres konta klienta z potwierdzonym adresem (bez kont próbnych i nieaktywnych).",
     cel="Doprowadzić do pierwszego zadania: aplikacja z wpisanym przykładowym poleceniem zamiast pustego okna.",
     bezpieczenstwo="Bez tokenów i odsyłaczy logowania — odsyłacz otwiera aplikację z poleceniem w polu wiadomości (/czat?tekst=…), niezalogowany widzi logowanie i wraca pod ten adres. Najwyżej dwie wiadomości na konto (klucz kolejki pierwsze-zadanie:<konto>:24h|72h); po pierwszym zadaniu żadnej.",
-    prawne_uwagi="Wiadomość o koncie, najwyżej dwie. Charakter wobec art. 398 PKE (komunikacja marketingowa — S39) do oceny radcy przed włączeniem przełącznika.",
+    prawne_uwagi="Wiadomość o koncie, najwyżej dwie. Charakter wobec art. 398 PKE (komunikacja marketingowa) do oceny radcy przed włączeniem przełącznika.",
     temat="Twoje pierwsze zadanie w Danaco Nexus",
     preheader="Polecenie czeka już w aplikacji. Wystarczy je wysłać.",
     powod="na koncie w Danaco Nexus przypisanym do tego adresu nie ma jeszcze żadnego zadania",
@@ -527,7 +527,7 @@ W.append(Wiadomosc(
         tytul("Okres próbny kończy się {{ data_konca_krotka }}"),
         powitanie(),
         akapit("Od {{ data_konca }} plan {{ plan }} przejdzie w płatny: **{{ kwota }}** {{ okres_opis }}, pobierane z karty{% if metoda_platnosci %} {{ metoda_platnosci }}{% endif %}. Nic nie musisz robić — pełny zakres planu włączy się sam."),
-        # Bilans okresu próbnego (S41) — tylko przy włączonych wiadomościach aktywacyjnych; bez nich
+        # Bilans okresu próbnego — tylko przy włączonych wiadomościach aktywacyjnych; bez nich
         # obie zmienne są puste i wiadomość jest znak w znak taka jak dotąd (``scisle``).
         jesli("zadania_opis", akapit("W okresie próbnym Nexus wykonał dla Ciebie {{ zadania_opis }}."), scisle=True),
         jesli("link_przykladu",
@@ -568,7 +568,7 @@ W.append(Wiadomosc(
     odbiorca="Adres konta, które kupiło plan.",
     cel="Potwierdzić zakup, pokazać rachunek i warunki odnawiania; potwierdzenie umowy na trwałym nośniku.",
     bezpieczenstwo="Faktura i PDF przez adresy Stripe (hosted_invoice_url, invoice_pdf) — bez danych karty poza marką i 4 cyframi.",
-    prawne_uwagi="Art. 21 ustawy o prawach konsumenta (potwierdzenie umowy): cena brutto, okres, odnawianie, rezygnacja, odstąpienie (regulamin, rozdz. 6). Zdanie o zapłacie za część wykonaną wraca dopiero z brzmieniem prawnika i żądaniem rozpoczęcia świadczenia zbieranym przed kasą (S29 lejka) — dziś kasa go nie zbiera.",
+    prawne_uwagi="Art. 21 ustawy o prawach konsumenta (potwierdzenie umowy): cena brutto, okres, odnawianie, rezygnacja, odstąpienie (regulamin, rozdz. 6). Zdanie o zapłacie za część wykonaną wraca dopiero z brzmieniem prawnika i żądaniem rozpoczęcia świadczenia zbieranym przed kasą (zadanie lejka) — dziś kasa go nie zbiera.",
     temat="Plan {{ plan }} jest aktywny",
     preheader="Płatność {{ kwota }} przyjęta. Kolejne odnowienie: {{ data_odnowienia }}.",
     powod="kupiono plan {{ plan }} na koncie w Danaco Nexus przypisanym do tego adresu",

@@ -103,9 +103,9 @@ def test_pg_hba_ns341156_wpuszcza_przez_peer_role_danaco_nexus() -> None:
         # Serwer Sync Nexus One: własna rola z hasłem, tylko jego baza.
         ["local", "nexus_one_sync", "nexus_one_sync", "scram-sha-256"],
         ["local", "nexus_one_sync_test", "nexus_one_sync_test", "scram-sha-256"],
-        # Rola aplikacji produkcji bez superużytkownika — tylko baza nexus, przez mapę pg_ident (Z29).
+        # Rola aplikacji produkcji bez superużytkownika — tylko baza nexus, przez mapę pg_ident.
         ["local", "nexus", "nexus_app", "peer", "map=nexus"],
-        # Przedsionek na własnym koncie — tylko jego baza, przez mapę pg_ident (Z30).
+        # Przedsionek na własnym koncie — tylko jego baza, przez mapę pg_ident.
         ["local", "nexus_przedsionek", "nexus_test_app", "peer", "map=przedsionek"],
         # Nexus Home: role etapów przez mapy pg_ident (nexus-home/kod/deploy/README.md, „Baza”).
         ["local", "nexus_home", "nexus_home_app", "peer", "map=nexus_home"],
@@ -131,7 +131,7 @@ def test_pg_ident_ns341156_mapuje_konto_uslug_na_role_aplikacji() -> None:
 
 
 def test_qdrant_z_tokenami_jwt_dopiero_po_oddzieleniu_przedsionka() -> None:
-    """jwt_rbac wymaga klucza API (Z05); do przełączenia Z30 wyłączony."""
+    """jwt_rbac wymaga klucza API; do oddzielenia przedsionka wyłączony."""
     assert "  jwt_rbac: false\n" in _wynik("qdrant/config.yaml.szablon", "ns341156")
 
 

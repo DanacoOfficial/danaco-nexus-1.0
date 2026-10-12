@@ -148,7 +148,7 @@ def test_diagnostyka_liczy_wydania_i_wolne_miejsce(tmp_path: Path, monkeypatch: 
 
 
 def test_kontrola_kopii_zapasowej_tylko_informuje(tmp_path: Path) -> None:
-    """Aplikacja nie robi kopii zapasowych (decyzja właściciela): kontrola zawsze ostrzega, nigdy nie ocenia kopii."""
+    """Aplikacja nie robi kopii zapasowych (decyzja właściciela): kontrola zawsze ostrzega."""
     from nexus.config import Settings
     from nexus.doctor import check_kopia_zapasowa
 

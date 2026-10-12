@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Zakłada klucz API Qdranta (Z05): losowy klucz w dwóch plikach konfiguracji produkcji —
+# Zakłada klucz API Qdranta: losowy klucz w dwóch plikach konfiguracji produkcji —
 # qdrant-api-key (czyta go aplikacja: NEXUS_QDRANT_API_KEY_FILE) i qdrant.env
 # (QDRANT__SERVICE__API_KEY dla jednostki danaco-nexus-qdrant, EnvironmentFile=) — oraz ten sam
-# klucz w konfiguracji przedsionka, który do czasu pełnego oddzielenia (Z30) korzysta z Qdranta
+# klucz w konfiguracji przedsionka, który do czasu pełnego oddzielenia przedsionka korzysta z Qdranta
 # produkcji. Kopia w katalogu przedsionka, a nie ścieżka do produkcji: konfiguracja przedsionka
-# nie wskazuje plików produkcji (Z13). Plik środowiska każdego etapu (nexus.env) dostaje
+# nie wskazuje plików produkcji. Plik środowiska każdego etapu (nexus.env) dostaje
 # NEXUS_QDRANT_API_KEY_FILE z jego plikiem klucza — bez tej zmiennej aplikacja łączy się bez klucza
 # i po restarcie Qdranta z kluczem dostaje 401. Zmienna jest wpisywana także przy istniejącym kluczu.
 #
@@ -36,7 +36,7 @@ if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
   echo "Uruchom jako $USLUGA_UZYTKOWNIK: sudo -u $USLUGA_UZYTKOWNIK $0 $*" >&2
   exit 1
 fi
-# Po oddzieleniu przedsionka (Z30) ma on własny token JWT ograniczony do jego kolekcji, w katalogu
+# Po oddzieleniu przedsionka ma on własny token JWT ograniczony do jego kolekcji, w katalogu
 # swojego konta. Klucza administratora tam nie kopiujemy — token wystawia na nowo
 # deploy/zapisz-token-qdrant-przedsionka.sh (podpisuje go kluczem produkcji).
 TOKEN_PRZEDSIONKA=0

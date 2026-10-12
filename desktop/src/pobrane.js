@@ -15,7 +15,7 @@ const SAFE_TO_OPEN = new Set([
   '.pdf', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.txt', '.md', '.csv',
   '.mp3', '.wav', '.ogg', '.m4a', '.mp4', '.webm', '.mov',
 ]);
-// Formaty biurowe bez makr. Czy otwierać je automatycznie, rozstrzyga właściciel (decyzja D32);
+// Formaty biurowe bez makr. Czy otwierać je automatycznie, rozstrzyga właściciel (decyzja właściciela);
 // do tego czasu przełącznik `openOfficeDownloads` jest wyłączony, a pliki pokazujemy w folderze.
 const OFFICE_WITHOUT_MACROS = new Set(['.docx', '.xlsx', '.pptx', '.odt', '.ods', '.odp']);
 

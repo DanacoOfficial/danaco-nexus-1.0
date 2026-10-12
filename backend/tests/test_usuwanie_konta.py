@@ -107,8 +107,8 @@ def test_usuwa_dane_konta_i_zostawia_cudze(ustawienia: Settings) -> None:
         wynik = await usun_dane_konta(ustawienia, database, klient)
 
         assert wynik == {"rozmowy": 1, "pliki": 1, "kolekcje": 1, "wpisy_audytu": 2}
-        # Decyzja 35: wpisy dziennika audytowego usuniętego konta znikają, cudze zostają; zostaje wpis systemowy
-        # bez konta (same liczby).
+        # Decyzja 35: wpisy dziennika audytowego usuniętego konta znikają, cudze zostają; zostaje wpis
+        # systemowy bez konta (same liczby).
         assert await _liczba(database, WpisAudytu, owner_id=klient) == 0
         assert await _liczba(database, WpisAudytu, owner_id=inny) == 2
         async with database.session() as session:

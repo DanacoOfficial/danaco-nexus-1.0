@@ -205,7 +205,7 @@ class Settings(BaseSettings):
     # głównego) czytają kontrole — ta sama nazwa co NEXUS_SERWER w ``deploy/instalacja.sh``.
     serwer: str = "ns341156"
     # Ile dni zostają dzienniki serwera MCP narzędzi (pliki dobowe ``mcp-RRRR-MM-DD.log``);
-    # okres przechowywania dzienników aplikacji rozstrzyga D18 (propozycja: 30 dni jak brama).
+    # okres przechowywania dzienników aplikacji rozstrzyga właściciel (propozycja: 30 dni jak brama).
     logi_mcp_dni: int = 30
     # --- obserwowalność ---
     # Dzienniki w JSON (nexus.logging_setup); 0 wraca do formatu tekstowego.
@@ -389,8 +389,8 @@ class Settings(BaseSettings):
     # jest pełną nazwą zmiennej — przedrostek NEXUS_ nie jest do niego doklejany.
     nexus_cache_dir: Path | None = Field(None, validation_alias="nexus_cache_dir")
     pobieranie_dir: Path | None = None
-    # /pobierz z klientów zbudowanych w wersji (<wersja>/pobieranie z MANIFEST.json, Z53) zamiast
-    # z pobieranie_dir. Wyłączone do akceptacji nowych paczek (decyzje D04 i D22).
+    # /pobierz z klientów zbudowanych w wersji (<wersja>/pobieranie z MANIFEST.json) zamiast
+    # z pobieranie_dir. Wyłączone do akceptacji nowych paczek (wersja i kanał rozszerzenia).
     pobieranie_z_wydania: bool = False
     # Odciski certyfikatów podpisu aplikacji Android dla /.well-known/assetlinks.json: {pakiet: [odciski]}.
     # Puste = assetlinks.json w katalogu konfiguracji etapu.
@@ -528,7 +528,7 @@ class Settings(BaseSettings):
     # Ile stron konto może mieć opublikowanych naraz według planu (``platnosci.publikacja``):
     # pary „klucz=liczba” po przecinku — kod planu z katalogu, „probny” (konto bez opłaconego
     # planu; bez wpisu 0) i „*” dla planów bez własnego wpisu
-    # (bez wpisu 0). Pusto = bramka wyłączona, publikacja bez limitu, jak dotąd (decyzja D13).
+    # (bez wpisu 0). Pusto = bramka wyłączona, publikacja bez limitu, jak dotąd (decyzja właściciela).
     strony_limity: str = ""
     # Po ilu dniach od wykrycia publikacja ponad limit planu (plan wygasł albo zmienił się na
     # niższy) jest wycofywana; do tego czasu moduł Strony podaje datę wycofania.

@@ -1,4 +1,5 @@
-"""Izolacja narzędzi agenta domyślnie włączona (decyzja właściciela 55): ustawienie, odmowa bez bwrap, kontrola.
+"""Izolacja narzędzi agenta domyślnie włączona (decyzja właściciela 55): ustawienie, odmowa bez bwrap,
+kontrola.
 
 Testy nie uruchamiają bwrap: ``agent.piaskownica.dostepna`` jest podstawiane.
 """

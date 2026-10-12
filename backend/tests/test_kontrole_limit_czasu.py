@@ -42,7 +42,7 @@ def test_rozjazd_z_decyzja_ostrzega(tmp_path: Path) -> None:
 
 
 def test_plik_wartosci_ns341156_ma_miejsce_na_decyzje() -> None:
-    """Kontrola czyta plik wartości z kodu wersji; wpis istnieje (pusty do decyzji D07)."""
+    """Kontrola czyta plik wartości z kodu wersji; wpis istnieje (pusty do decyzji właściciela)."""
     tresc = (limit_czasu.KATALOG_WARTOSCI / "wartosci-ns341156.env").read_text(encoding="utf-8")
     assert "\nLIMIT_CZASU_ZADANIA_MIN=" in tresc
 

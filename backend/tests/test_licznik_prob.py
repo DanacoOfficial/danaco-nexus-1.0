@@ -1,4 +1,5 @@
-"""Licznik nieudanych prób w Valkey: blokada po limicie, zerowanie po sukcesie, rezerwa w pamięci bez Valkey."""
+"""Licznik nieudanych prób w Valkey: blokada po limicie, zerowanie po sukcesie, rezerwa w pamięci bez
+Valkey."""
 
 from __future__ import annotations
 

@@ -205,7 +205,8 @@ class ToolServer:
                 )
             if not zakresy.narzedzie_dozwolone(params.name, self._zakresy_klucza):
                 raise ToolError(
-                    f"Narzędzie {params.name} wykracza poza zakres klucza urządzenia, którym zlecono to zadanie."
+                    f"Narzędzie {params.name} wykracza poza zakres klucza urządzenia, "
+                    "którym zlecono to zadanie."
                 )
             tool = registry.get(params.name)
             arguments = tool.parse(params.arguments or {})
@@ -279,7 +280,7 @@ def main() -> None:
     """Punkt wejścia serwera MCP."""
     settings = get_settings()
     # Jeden proces na zadanie agenta: plik dobowy zamiast rotacji, starsze pliki znikają po
-    # NEXUS_LOGI_MCP_DNI dniach (retencja dzienników — decyzja D18).
+    # NEXUS_LOGI_MCP_DNI dniach (retencja dzienników — decyzja właściciela).
     configure_logging(
         settings.logi_dir,
         "mcp",

@@ -734,7 +734,9 @@ async def test_zmiana_filtra_bez_pola_zostawia_godziny_a_null_zdejmuje_limit(baz
         ["nie-okno"],
     ],
 )
-async def test_bledne_godziny_dostepu_sa_odrzucane_i_nie_zmieniaja_zasad(baza: Database, okna: object) -> None:
+async def test_bledne_godziny_dostepu_sa_odrzucane_i_nie_zmieniaja_zasad(
+    baza: Database, okna: object
+) -> None:
     rodzic, dziecko = await rodzina_z_dzieckiem(baza)
     with pytest.raises(BladNadzoru) as blad:
         await rodziny.ustaw_zasady_dziecka(
@@ -754,7 +756,10 @@ def test_dwadziescia_osiem_okien_to_granica() -> None:
 def test_godziny_dostepu_przez_punkt_dla_panelu_home(client: TestClient) -> None:
     rodzic, dziecko = uuid.uuid4(), uuid.uuid4()
     client.post(adres(rodzic, "rodzina"), json={"rodzina": "Kowalscy"}, headers=NAGLOWKI)
-    kod = client.post(adres(rodzic, "rodzina/zaproszenia"), json={"rola": "dziecko"}, headers=NAGLOWKI).json()["kod"]
+    zaproszenie = client.post(
+        adres(rodzic, "rodzina/zaproszenia"), json={"rola": "dziecko"}, headers=NAGLOWKI
+    )
+    kod = zaproszenie.json()["kod"]
     client.post(adres(dziecko, "rodzina/dolacz"), json={"kod": kod}, headers=NAGLOWKI)
 
     zapisane = client.put(

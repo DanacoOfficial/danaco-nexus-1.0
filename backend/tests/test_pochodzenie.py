@@ -1,4 +1,4 @@
-"""Wyniki programów generatywnych oznaczone jako treść AI (IPTC ``DigitalSourceType``, etap 1 Z41)."""
+"""Wyniki programów generatywnych oznaczone jako treść AI (IPTC ``DigitalSourceType``, pierwszy etap)."""
 
 from __future__ import annotations
 

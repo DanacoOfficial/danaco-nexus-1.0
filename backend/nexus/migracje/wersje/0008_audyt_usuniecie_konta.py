@@ -1,12 +1,17 @@
 """Dziennik audytowy: kontrolowane usunięcie wpisów konta przy usunięciu konta (decyzja 35).
 
-Rewizja wyłącznie dodająca w sensie zgodności wstecznej: tabela i wyzwalacz ``audit_log_bez_zmian`` zostają, zmienia
-się tylko ciało funkcji wyzwalacza (``CREATE OR REPLACE``), a starsza wersja kodu nigdy nie usuwa wpisów, więc działa
+Rewizja wyłącznie dodająca w sensie zgodności wstecznej: tabela i wyzwalacz ``audit_log_bez_zmian`` zostają,
+zmienia
+się tylko ciało funkcji wyzwalacza (``CREATE OR REPLACE``), a starsza wersja kodu nigdy nie usuwa wpisów,
+więc działa
 na tym schemacie bez zmian. Poza usunięciem konta wyzwalacz nadal odrzuca każdą zmianę i każde usunięcie.
 
-Funkcja dopuszcza ``DELETE`` wyłącznie wtedy, gdy transakcja ustawiła zmienną ``nexus.usuwanie_konta`` na identyfikator
-konta usuwanego wiersza (``set_config(..., true)`` — zmienna ważna tylko do końca transakcji). Ustawia ją jedna
-funkcja aplikacji, ``nexus.audyt.usun_wpisy_konta``, wołana z ``nexus.usuwanie_konta``. ``UPDATE`` nie ma wyjątku.
+Funkcja dopuszcza ``DELETE`` wyłącznie wtedy, gdy transakcja ustawiła zmienną ``nexus.usuwanie_konta`` na
+identyfikator
+konta usuwanego wiersza (``set_config(..., true)`` — zmienna ważna tylko do końca transakcji). Ustawia ją
+jedna
+funkcja aplikacji, ``nexus.audyt.usun_wpisy_konta``, wołana z ``nexus.usuwanie_konta``. ``UPDATE`` nie ma
+wyjątku.
 Na SQLite (testy, rozwój) wyzwalacza nie ma.
 """
 

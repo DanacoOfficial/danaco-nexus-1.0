@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pomiar koszyka zadań wzorcowych (S07 planu lejka): kredyty, koszt silnika, czas zajęcia miejsca.
+"""Pomiar koszyka zadań wzorcowych: kredyty, koszt silnika, czas zajęcia miejsca.
 
 Trzy kroki, każdy osobnym poleceniem:
 
@@ -601,7 +601,7 @@ def wiersze_pomiaru(wyniki: list[dict[str, Any]], dane: dict[str, Any]) -> list[
             "narzedzia": "",
         }
         if wiersz["tryb"] == "tlumacz":
-            # Moduł Tłumacz nie nalicza dziś kredytów (plan lejka S35) — zero, nie brak danych.
+            # Moduł Tłumacz nie nalicza dziś kredytów — zero, nie brak danych.
             wiersz.update(
                 kredyty=0, miejsce_s=wpis.get("czas_klienta_s"), narzedzia="translate_document (moduł)"
             )
@@ -752,7 +752,7 @@ def _wydanie_przedsionka() -> str:
 
 
 def main(argumenty: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Pomiar koszyka zadań wzorcowych (S07).")
+    parser = argparse.ArgumentParser(description="Pomiar koszyka zadań wzorcowych.")
     polecenia = parser.add_subparsers(dest="polecenie", required=True)
     p = polecenia.add_parser("przygotuj", help="Pliki wejściowe koszyka w katalogu roboczym")
     p.add_argument("--katalog", type=Path, required=True)

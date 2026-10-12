@@ -11,8 +11,8 @@
 #   programy/kod/android/sdk   – Android SDK: cmdline-tools, platform-tools, platforma i build-tools,
 # a w repozytorium .cache/gradle, .cache/npm – pamięć podręczną Gradle i npm.
 # Klucz podpisu wydania (keystore + keystore.properties z hasłem, prawa 600) leży w katalogu
-# $KLUCZE (domyślnie android-keystore w katalogu sekretów produkcji, NEXUS_SEKRETY_PRODUKCJI; decyzja D24).
-# Brak klucza kończy budowę błędem: nowy klucz powstaje wyłącznie z jawnym --nowy-klucz (Z49),
+# $KLUCZE (domyślnie android-keystore w katalogu sekretów produkcji, NEXUS_SEKRETY_PRODUKCJI; decyzja właściciela).
+# Brak klucza kończy budowę błędem: nowy klucz powstaje wyłącznie z jawnym --nowy-klucz,
 # bo APK podpisane innym kluczem nie zainstaluje się jako aktualizacja — użytkownicy musieliby
 # odinstalować aplikację. Każde zbudowane APK przechodzi porównanie odcisku SHA-256 certyfikatu
 # z deploy/android/odcisk-certyfikatu.txt (odcisk opublikowanej aplikacji, wartość publiczna).
@@ -96,7 +96,7 @@ if [ "$TYLKO_NARZEDZIA" = 1 ]; then
 elif [ ! -f "$KLUCZE/keystore.properties" ] || [ ! -f "$KLUCZE/nexus-release.jks" ]; then
     if [ "$NOWY_KLUCZ" != 1 ]; then
         echo "Brak klucza podpisu w $KLUCZE (nexus-release.jks i keystore.properties)." >&2
-        echo "Wskaż katalog z kluczem opublikowanej aplikacji: KLUCZE=… $0 (miejsce klucza — decyzja D24)." >&2
+        echo "Wskaż katalog z kluczem opublikowanej aplikacji: KLUCZE=… $0 (miejsce klucza — decyzja właściciela)." >&2
         echo "Nowy klucz tylko jawnie (--nowy-klucz): zainstalowane aplikacje nie przyjmą z nim aktualizacji." >&2
         exit 1
     fi

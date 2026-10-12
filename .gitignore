@@ -7,7 +7,7 @@ __pycache__/
 *.py[cod]
 # `.venv` i `node_modules` bez ukośnika na końcu: wzorzec z ukośnikiem pasuje tylko do katalogu,
 # a kopia do budowy (repozytorium/wydania/kopia-budowy.sh) ma w tych miejscach dowiązania. Widoczne jako
-# nieśledzone, zatrzymałyby budowę, która wymaga czystego drzewa (Z45).
+# nieśledzone, zatrzymałyby budowę, która wymaga czystego drzewa.
 .venv
 .pytest_cache/
 .ruff_cache/
@@ -77,7 +77,7 @@ wydania/
 deploy/wydania/*.env
 
 # Pakiety marki (`marka/`: branding, design-system, landing, logo, motion, prezentacja, product,
-# promocja, ui-kit). W gicie są tylko lekkie źródła (Z61): kod ekranu ładowania i teł na żywo,
+# promocja, ui-kit). W gicie są tylko lekkie źródła: kod ekranu ładowania i teł na żywo,
 # kroje, znak w SVG, ikony PWA, kod ruchu i dokumenty systemu projektowego — z nich
 # frontend/scripts/zasoby.py składa `frontend/public`, a świeży klon buduje interfejs. Rendery,
 # nagrania, plansze i pliki robocze (kilka GB) zostają poza gitem: leżą w `marka/` drzewa

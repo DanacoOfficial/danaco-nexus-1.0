@@ -1,6 +1,7 @@
 """Godziny dostępu dziecka w ustawieniach rodziny (decyzja właściciela 50, ADR-0060 Nexus One).
 
-Rewizja wyłącznie dodająca: kolumna ``rodziny_zasady_dzieci.godziny_dostepu`` jest opcjonalna (``NULL`` — bez limitu),
+Rewizja wyłącznie dodająca: kolumna ``rodziny_zasady_dzieci.godziny_dostepu`` jest opcjonalna (``NULL`` — bez
+limitu),
 więc poprzednia wersja kodu działa na tym schemacie bez zmian (nie zna kolumny i jej nie wypełnia).
 """
 

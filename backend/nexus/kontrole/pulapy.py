@@ -8,7 +8,7 @@ from nexus.kontrole import LEKKA, Check, kontrola
 
 @kontrola(LEKKA, kolejnosc=127)
 def check_pulapy(settings: Settings) -> Check:
-    """Pułap kredytów jednego zadania; bez niego zadanie może zużyć cały przydział (decyzja D12)."""
+    """Pułap kredytów jednego zadania; bez niego zadanie może zużyć cały przydział (decyzja właściciela)."""
     from nexus.platnosci.pulapy import odczytaj_pulapy
 
     pulapy = odczytaj_pulapy(settings.pulap_przebiegu)

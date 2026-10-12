@@ -34,7 +34,8 @@ TRYBY_FILTRA = ("blocklist", "allowlist")
 NAJDLUZSZA_NAZWA = 120
 # Strony Nexus One otwierane w karcie (nowa karta, powitanie, ustawienia); w trybie „tylko wskazane strony”
 # dziecko ma je zawsze, bo bez nich przeglądarka nie ma nawet strony startowej.
-# Godziny dostępu dziecka: najwięcej okien i postać godziny zgodne z parserem przeglądarki Nexus One (ADR-0060).
+# Godziny dostępu dziecka: najwięcej okien i postać godziny zgodne z parserem przeglądarki Nexus One
+# (ADR-0060).
 NAJWIECEJ_OKIEN_DOSTEPU = 28
 _GODZINA = re.compile(r"^([01][0-9]|2[0-4]):([0-5][0-9])$")
 STRONY_WEWNETRZNE_NEXUS_ONE = ("chrome://nexus-newtab", "chrome://nexus-settings", "chrome://nexus-welcome")
@@ -78,13 +79,16 @@ def _ustawienia(zasady: ZasadyDziecka) -> dict[str, Any]:
         "hosty_blokowane": list(zasady.hosty_blokowane),
         "bezpieczne_wyszukiwanie": zasady.bezpieczne_wyszukiwanie,
         "blokada_incognito": zasady.blokada_incognito,
-        "godziny_dostepu": [dict(okno) for okno in zasady.godziny_dostepu] if zasady.godziny_dostepu else None,
+        "godziny_dostepu": (
+            [dict(okno) for okno in zasady.godziny_dostepu] if zasady.godziny_dostepu else None
+        ),
         "zmieniono_at": zasady.zmieniono_at.isoformat(),
     }
 
 
 def _minuty(godzina: Any) -> int | None:
-    """Godzina ``HH:MM`` jako minuty od północy (``24:00`` to koniec doby) albo ``None``, gdy zapis jest błędny."""
+    """Godzina ``HH:MM`` jako minuty od północy (``24:00`` to koniec doby) albo ``None``, gdy zapis jest
+    błędny."""
     dopasowanie = _GODZINA.match(godzina) if isinstance(godzina, str) else None
     if dopasowanie is None:
         return None
@@ -95,9 +99,11 @@ def _minuty(godzina: Any) -> int | None:
 def sprawdz_godziny_dostepu(wartosc: Any) -> list[dict[str, Any]] | None:
     """Okna godzin dostępu dziecka w postaci z ADR-0060 albo ``None`` (bez limitu).
 
-    ``None`` i pusta lista oznaczają brak limitu. Okno ma niepusty zbiór dni ISO (1 poniedziałek … 7 niedziela,
+    ``None`` i pusta lista oznaczają brak limitu. Okno ma niepusty zbiór dni ISO (1 poniedziałek … 7
+    niedziela,
     liczby całkowite bez powtórzeń), godzinę ``od`` wcześniejszą niż ``do`` w formacie ``HH:MM`` (``do`` może
-    być ``24:00``); okien jest najwyżej ``NAJWIECEJ_OKIEN_DOSTEPU``. Przeglądarka stosuje je w czasie lokalnym.
+    być ``24:00``); okien jest najwyżej ``NAJWIECEJ_OKIEN_DOSTEPU``. Przeglądarka stosuje je w czasie
+    lokalnym.
     """
     if wartosc is None or wartosc == []:
         return None
@@ -118,7 +124,9 @@ def sprawdz_godziny_dostepu(wartosc: Any) -> list[dict[str, Any]] | None:
             not isinstance(dni, list)
             or not dni
             or len(dni) > 7
-            or any(isinstance(dzien, bool) or not isinstance(dzien, int) or not 1 <= dzien <= 7 for dzien in dni)
+            or any(
+                isinstance(dzien, bool) or not isinstance(dzien, int) or not 1 <= dzien <= 7 for dzien in dni
+            )
             or len(set(dni)) != len(dni)
         ):
             raise blad
@@ -332,7 +340,8 @@ def _sprawdz_ustawienia(dane: Any) -> dict[str, Any]:
             bledy[pole] = "Wartość musi być tak albo nie."
     godziny: dict[str, Any] = {}
     if "godziny_dostepu" in dane:
-        # Brak pola zostawia godziny bez zmian (starszy panel ich nie zna); ``null`` albo ``[]`` zdejmuje limit.
+        # Brak pola zostawia godziny bez zmian (starszy panel ich nie zna); ``null`` albo ``[]`` zdejmuje
+        # limit.
         try:
             godziny["godziny_dostepu"] = sprawdz_godziny_dostepu(dane["godziny_dostepu"])
         except BladNadzoru as blad:

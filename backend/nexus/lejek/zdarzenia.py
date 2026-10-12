@@ -17,7 +17,7 @@ from nexus.models.lejek import ZdarzenieLejka
 
 logger = logging.getLogger(__name__)
 
-#: Taksonomia lejka w kolejności etapów (plan lejka S17 — 16 zdarzeń).
+#: Taksonomia lejka w kolejności etapów (16 zdarzeń).
 ZDARZENIA: tuple[str, ...] = (
     "wejscie_konto_probne",
     "pierwsze_zadanie",

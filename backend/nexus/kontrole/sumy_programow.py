@@ -1,4 +1,4 @@
-"""Kontrola „sumy programów”: programy agenta są tymi, które zainstalowano (Z80).
+"""Kontrola „sumy programów”: programy agenta są tymi, które zainstalowano.
 
 Katalog programów należy do konta administratora, na którym pracują też sesje zautomatyzowane —
 podmieniony plik programu wykonałby się w zadaniu agenta. Operator zapisuje przy wpisie rejestru sumę
@@ -64,7 +64,7 @@ def sprawdz(settings: Settings, rejestr: Path | None = None) -> Check:
             NAZWA,
             True,
             f"{opis} — bez sumy {len(wpisy) - len(z_suma)} "
-            "(repozytorium/platforma/kontrole/sumy-programow.py wpisz, Z80)",
+            "(repozytorium/platforma/kontrole/sumy-programow.py wpisz)",
             ostrzezenie=True,
         )
     return Check(NAZWA, True, opis)

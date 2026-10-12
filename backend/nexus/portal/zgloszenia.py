@@ -97,7 +97,7 @@ async def usun_obsluzone(settings: Settings, database: Database, teraz: datetime
 
     Krok pętli procesu roboczego tylko na produkcji (wspólna baza z przedsionkiem). Liczy się
     data odpowiedzi (bez niej — data zgłoszenia); zgłoszenie bez odpowiedzi zostaje, dopóki ktoś
-    go nie obsłuży. Okres 0 (bez decyzji właściciela, D41) — nic nie znika.
+    go nie obsłuży. Okres 0 (bez decyzji właściciela) — nic nie znika.
     """
     dni = portal_settings(settings).kontakt_przechowanie_dni
     if dni <= 0:

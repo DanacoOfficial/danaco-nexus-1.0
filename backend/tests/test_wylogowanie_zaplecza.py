@@ -1,4 +1,5 @@
-"""Odbiorca wylogowania jednokrotnego z Nexus Home (back-channel logout): podpis, jednorazowość, skutek dla sesji."""
+"""Odbiorca wylogowania jednokrotnego z Nexus Home (back-channel logout): podpis, jednorazowość, skutek dla
+sesji."""
 
 from __future__ import annotations
 
@@ -38,9 +39,9 @@ def _wyslij(klient: TestClient, token: str) -> int:
     return klient.post(ADRES_WYLOGOWANIA, data={"logout_token": token}).status_code
 
 
-def _sid_sesji(settings: Any) -> str:
+def _sid_sesji(ustawienia: Any) -> str:
     async def czytaj() -> str:
-        baza = Database(settings.database_url)
+        baza = Database(ustawienia.database_url)
         async with baza.session() as sesja:
             id_token = (await sesja.scalars(select(UserSession.home_id_token))).first() or ""
         await baza.close()
@@ -49,9 +50,9 @@ def _sid_sesji(settings: Any) -> str:
     return asyncio.run(czytaj())
 
 
-def _liczba_sesji(settings: Any) -> int:
+def _liczba_sesji(ustawienia: Any) -> int:
     async def czytaj() -> int:
-        baza = Database(settings.database_url)
+        baza = Database(ustawienia.database_url)
         async with baza.session() as sesja:
             wynik = len((await sesja.scalars(select(UserSession.token_hash))).all())
         await baza.close()
@@ -60,7 +61,9 @@ def _liczba_sesji(settings: Any) -> int:
     return asyncio.run(czytaj())
 
 
-def test_wylogowanie_po_sid_konczy_sesje_a_powtorzenie_tokenu_jest_odrzucone(client: TestClient, home: Any, settings: Any) -> None:  # noqa: F811
+def test_wylogowanie_po_sid_konczy_sesje_a_powtorzenie_tokenu_jest_odrzucone(
+    client: TestClient, home: Any, settings: Any  # noqa: F811
+) -> None:
     konto = home.konto()
     zaloguj_przez_home(client, home, konto.sub)
     assert client.get("/api/auth/me").status_code == 200
@@ -71,7 +74,9 @@ def test_wylogowanie_po_sid_konczy_sesje_a_powtorzenie_tokenu_jest_odrzucone(cli
     assert _wyslij(client, token) == 400, "to samo jti przyjmujemy tylko raz"
 
 
-def test_wylogowanie_po_samym_sub_konczy_wszystkie_sesje_konta(client: TestClient, home: Any, settings: Any) -> None:  # noqa: F811
+def test_wylogowanie_po_samym_sub_konczy_wszystkie_sesje_konta(
+    client: TestClient, home: Any, settings: Any  # noqa: F811
+) -> None:
     konto = home.konto()
     zaloguj_przez_home(client, home, konto.sub)
     assert _liczba_sesji(settings) == 1
@@ -98,7 +103,9 @@ def test_odrzucone_tokeny_wylogowania(client: TestClient, home: Any, settings: A
     assert _wyslij(client, _token(home, sub=sub, events={})) == 400, "brak zdarzenia wylogowania"
     assert _wyslij(client, _token(home)) == 400, "brak sub i sid"
     teraz = int(time.time())
-    assert _wyslij(client, _token(home, sub=sub, iat=teraz - 3 * 3600, exp=teraz + 300)) == 400, "iat starszy niż 2 h"
-    assert _wyslij(client, _token(home, sub=sub, iat=teraz + 3600, exp=teraz + 7200)) == 400, "iat z przyszłości"
+    stary = _token(home, sub=sub, iat=teraz - 3 * 3600, exp=teraz + 300)
+    assert _wyslij(client, stary) == 400, "iat starszy niż 2 h"
+    z_przyszlosci = _token(home, sub=sub, iat=teraz + 3600, exp=teraz + 7200)
+    assert _wyslij(client, z_przyszlosci) == 400, "iat z przyszłości"
     assert _wyslij(client, _token(home, sub=sub, exp=teraz - 10)) == 400, "token wygasły"
     assert _liczba_sesji(settings) == 1

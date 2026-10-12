@@ -31,7 +31,7 @@ keywords = ["key", "api", "token", "secret", "client", "passwd", "password", "au
   ]
   # Identyfikatory wariantów marki („v4-<kolor>-<odmiana>”) przypisywane zmiennej `key`
   # w roboczych generatorach grafik (marka/branding/…/_robocze, poza gitem): nazwy, nie klucze.
-  # Łapał je skan drzewa roboczego (gitleaks dir, zadanie Z07 planu naprawy).
+  # Łapał je skan drzewa roboczego (gitleaks dir).
   regexes = [
     '''(?i)\bkey\s*={1,2}\s*["']v[0-9]+-[a-z]+-[a-z]+["']''',
   ]
