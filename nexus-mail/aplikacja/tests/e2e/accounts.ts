@@ -22,7 +22,7 @@ function setting(name: string): string {
 
 /**
  * Creates a Nexus Home account through its public API and, unless told otherwise, a mailbox in the
- * example.edu domain for it through the control plane, as Account Center does (F6). Stalwart then
+ * example.edu domain for it through the control plane (test setup only; the real path is registration at Home, F6). Stalwart then
  * authenticates the account by the mail token the control plane issues for its Home session.
  */
 export async function createUser(
