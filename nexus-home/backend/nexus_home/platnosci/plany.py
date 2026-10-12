@@ -212,7 +212,36 @@ PLAN_BEZ_LIMITU = PlanKatalogu(
     wewnetrzny=True,
     kredyty_wprost=1_000_000,
 )
-KATALOG_WG_KODU: dict[str, PlanKatalogu] = {pozycja.kod: pozycja for pozycja in (*KATALOG, PLAN_BEZ_LIMITU)}
+#: Plan gościnny z uprawnieniami i limitami planu Professional (decyzja 57): nadawany tylko przez administratora
+#: (``nexus-home-cli konto plan`` i ``konta-startowe``), bez subskrypcji i płatności, poza cennikiem i stroną planów.
+#: Przydziały kredytów odnawia co miesiąc ``plany_reczne``; plan nie wygasa, a brak opłaty go nie dotyczy.
+_PROFESSIONAL = next(pozycja for pozycja in KATALOG if pozycja.kod == "professional")
+PLAN_PRO_GOSCINNY = PlanKatalogu(
+    kod="pro_goscinny",
+    nazwa="Pro-gościnny",
+    opis="Konto gościnne z uprawnieniami i limitami planu Professional, bez płatności.",
+    cena_miesiac_gr=0,
+    krotnosc_agenta=_PROFESSIONAL.krotnosc_agenta,
+    przestrzen_mb=_PROFESSIONAL.przestrzen_mb,
+    limity=dict(_PROFESSIONAL.limity),
+    zawartosc=("Uprawnienia i limity planu Professional", "Bez płatności i bez daty końca"),
+    kolejnosc=998,
+    wewnetrzny=True,
+)
+#: Plany nadawane ręcznie przez administratora: nie ma ich w cenniku i nie kupuje się ich.
+PLANY_RECZNE: dict[str, PlanKatalogu] = {
+    PLAN_BEZ_LIMITU.kod: PLAN_BEZ_LIMITU,
+    PLAN_PRO_GOSCINNY.kod: PLAN_PRO_GOSCINNY,
+}
+#: Kod planu widziany przez aplikacje (``Dostep``, oświadczenia OIDC): plan gościnny jest dla nich planem
+#: Professional, bo umowa ``konta`` (``KodPlanu``) nie zna osobnego kodu.
+KOD_DLA_APLIKACJI: dict[str, str] = {PLAN_PRO_GOSCINNY.kod: _PROFESSIONAL.kod}
+KATALOG_WG_KODU: dict[str, PlanKatalogu] = {pozycja.kod: pozycja for pozycja in (*KATALOG, *PLANY_RECZNE.values())}
+
+
+def kod_dla_aplikacji(kod: str) -> str:
+    """Kod planu w odpowiedziach dla aplikacji: plan gościnny występuje jako ``professional``."""
+    return KOD_DLA_APLIKACJI.get(kod, kod)
 #: Plany sprzed 07.10.2026 i ich odpowiedniki (umowa planów: przeniesienie kont testowych).
 DAWNE_PLANY: dict[str, str] = {"osobisty": "premium", "pro": "professional", "zespol": "professional"}
 

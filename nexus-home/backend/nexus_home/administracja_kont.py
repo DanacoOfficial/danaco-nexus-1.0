@@ -25,7 +25,8 @@ from nexus_home.models.oidc import OidcUrzadzenie
 from nexus_home.oidc.serwis import uniewaznij_konto, urzadzenia_konta
 from nexus_home.platnosci import kredyty
 from nexus_home.platnosci.model import STATUS_AKTYWNA, STATUS_BRAK, STATUSY_UPRAWNIAJACE, Subskrypcja
-from nexus_home.platnosci.plany import PLAN_BEZ_LIMITU, PLAN_DOMYSLNY
+from nexus_home import plany_reczne
+from nexus_home.platnosci.plany import PLAN_BEZ_LIMITU, PLAN_DOMYSLNY, PLANY_RECZNE
 from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 from nexus_home.poczta import kolejka, wiadomosci
 
@@ -140,8 +141,14 @@ async def wylacz_drugi_skladnik(database: Database, email: str, powod: str) -> s
     )
 
 
-async def nadaj_plan(database: Database, email: str, *, cofnij: bool) -> str:
-    """Nadaje plan ``bez_limitu`` albo (``cofnij``) przywraca plan bezpłatny."""
+async def nadaj_plan(database: Database, email: str, *, cofnij: bool, plan: str = PLAN_BEZ_LIMITU.kod) -> str:
+    """Nadaje plan ręczny (``bez_limitu`` albo ``pro_goscinny``) albo (``cofnij``) przywraca plan bezpłatny.
+
+    Plany ręczne nie mają subskrypcji Stripe ani płatności i nie wygasają (decyzje 36 i 57).
+    """
+    pozycja = PLANY_RECZNE.get(plan)
+    if pozycja is None:
+        raise BladAdministracji(f"Plan {plan} nie jest planem nadawanym ręcznie: {', '.join(PLANY_RECZNE)}.")
     async with database.session() as session:
         konto = await _konto(session, email)
         klucz = str(konto.id)
@@ -160,15 +167,17 @@ async def nadaj_plan(database: Database, email: str, *, cofnij: bool) -> str:
             subskrypcja = Subskrypcja(uzytkownik=klucz, plan_kod=PLAN_DOMYSLNY, status=STATUS_BRAK)
             session.add(subskrypcja)
         if cofnij:
-            if subskrypcja.plan_kod != PLAN_BEZ_LIMITU.kod:
-                raise BladAdministracji(f"Konto nie ma planu {PLAN_BEZ_LIMITU.kod}.")
+            if subskrypcja.plan_kod != pozycja.kod:
+                raise BladAdministracji(f"Konto nie ma planu {pozycja.kod}.")
             subskrypcja.plan_kod, subskrypcja.status = PLAN_DOMYSLNY, STATUS_BRAK
         else:
             subskrypcja.plan_kod, subskrypcja.status, subskrypcja.okres = (
-                PLAN_BEZ_LIMITU.kod,
+                pozycja.kod,
                 STATUS_AKTYWNA,
                 "",
             )
+            # Plan ręczny nie kończy się z powodu braku opłaty: odliczanie zachowania danych go nie dotyczy.
+            subskrypcja.wygasla_at = subskrypcja.dane_usuniete_at = None
         subskrypcja.updated_at = utcnow()
         _wpis(session, konto.id, CZYNNOSC_PLAN, {"plan": subskrypcja.plan_kod})
         konto_id = konto.id
@@ -177,15 +186,8 @@ async def nadaj_plan(database: Database, email: str, *, cofnij: bool) -> str:
             f"Plan {PLAN_DOMYSLNY} przywrócony. Saldo kredytów zostaje bez zmian — jeśli ma zniknąć, "
             "skoryguj je osobno."
         )
-    saldo = await kredyty.przydziel(
-        database,
-        konto_id,
-        PLAN_BEZ_LIMITU.kredyty_okresowo,
-        "plan",
-        f"Plan {PLAN_BEZ_LIMITU.nazwa}",
-        klucz_stripe=f"wlasciciel:{konto_id}",
-    )
-    return f"Plan {PLAN_BEZ_LIMITU.kod} nadany; saldo kredytów: {saldo}."
+    saldo = await plany_reczne.przydziel(database, konto_id, pozycja)
+    return f"Plan {pozycja.kod} nadany; saldo kredytów: {saldo}."
 
 
 async def pokaz(database: Database, email: str) -> str:
