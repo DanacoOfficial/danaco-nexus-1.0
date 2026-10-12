@@ -117,7 +117,7 @@ else
   say "would create: web_valkey_url, center_valkey_url, admin_valkey_url (after valkey_password)"
 fi
 
-for name in control_plane_service_token booking_service_token webhook_secret web_session_key center_session_key admin_session_key; do
+for name in control_plane_service_token booking_service_token home_service_token home_event_secret webhook_secret web_session_key center_session_key admin_session_key; do
   create "$name" random
 done
 create mail_token_signing_key signing_key

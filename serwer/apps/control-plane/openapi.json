@@ -154,119 +154,12 @@
         ]
       }
     },
-    "/v1/me/mailboxes/availability": {
-      "get": {
-        "operationId": "MyMailboxesController_availability",
-        "parameters": [
-          {
-            "name": "localPart",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "$schema": "https://json-schema.org/draft/2020-12/schema",
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            }
-          },
-          {
-            "name": "domain",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "$schema": "https://json-schema.org/draft/2020-12/schema",
-              "type": "string",
-              "minLength": 3,
-              "maxLength": 253
-            }
-          },
-          {
-            "name": "captchaToken",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "$schema": "https://json-schema.org/draft/2020-12/schema",
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "me"
-        ]
-      }
-    },
     "/v1/me/mailboxes": {
       "get": {
         "operationId": "MyMailboxesController_list",
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "me"
-        ]
-      },
-      "post": {
-        "operationId": "MyMailboxesController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "type": "object",
-                "properties": {
-                  "localPart": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
-                  },
-                  "domain": {
-                    "type": "string",
-                    "minLength": 3,
-                    "maxLength": 253
-                  },
-                  "displayName": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 200
-                  },
-                  "captchaToken": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 4096
-                  }
-                },
-                "required": [
-                  "localPart",
-                  "domain"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
             "description": ""
           }
         },
@@ -929,17 +822,6 @@
               "minLength": 3,
               "maxLength": 253
             }
-          },
-          {
-            "name": "captchaToken",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "$schema": "https://json-schema.org/draft/2020-12/schema",
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            }
           }
         ],
         "responses": {
@@ -1013,11 +895,6 @@
                     "minLength": 1,
                     "maxLength": 200
                   },
-                  "quotaBytes": {
-                    "type": "integer",
-                    "exclusiveMinimum": 0,
-                    "maximum": 9007199254740991
-                  },
                   "displayName": {
                     "type": "string",
                     "minLength": 1,
@@ -1089,55 +966,6 @@
         ],
         "responses": {
           "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "mailboxes"
-        ]
-      }
-    },
-    "/v1/mailboxes/{id}/quota": {
-      "put": {
-        "operationId": "MailboxesController_quota",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "type": "object",
-                "properties": {
-                  "quotaBytes": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991
-                  }
-                },
-                "required": [
-                  "quotaBytes"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
             "description": ""
           }
         },
@@ -1283,25 +1111,6 @@
             }
           }
         },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "mailboxes"
-        ]
-      }
-    },
-    "/v1/mailboxes/maintenance/end-probations": {
-      "post": {
-        "operationId": "MailboxesController_endProbations",
-        "parameters": [],
         "responses": {
           "200": {
             "description": ""
@@ -2494,241 +2303,6 @@
         ],
         "tags": [
           "organizations"
-        ]
-      }
-    },
-    "/v1/organizations/{id}/limits": {
-      "get": {
-        "operationId": "LimitsController_organization",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "limits"
-        ]
-      },
-      "put": {
-        "operationId": "LimitsController_setOrganization",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "type": "object",
-                "properties": {
-                  "dailyRecipients": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 1000000
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "maxMessageBytes": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": 1024,
-                        "maximum": 2147483647
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "maxRecipients": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 1000
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "required": [
-                  "dailyRecipients",
-                  "maxMessageBytes",
-                  "maxRecipients"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "limits"
-        ]
-      }
-    },
-    "/v1/mailboxes/{id}/limits": {
-      "get": {
-        "operationId": "LimitsController_mailbox",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "limits"
-        ]
-      },
-      "put": {
-        "operationId": "LimitsController_setMailbox",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "type": "object",
-                "properties": {
-                  "dailyRecipients": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 1000000
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "maxMessageBytes": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": 1024,
-                        "maximum": 2147483647
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "maxRecipients": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 1000
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "required": [
-                  "dailyRecipients",
-                  "maxMessageBytes",
-                  "maxRecipients"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "limits"
-        ]
-      }
-    },
-    "/v1/limits/apply": {
-      "post": {
-        "operationId": "LimitsController_apply",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "limits"
         ]
       }
     },
@@ -3979,6 +3553,225 @@
         ]
       }
     },
+    "/v1/service/accounts/{sub}": {
+      "delete": {
+        "operationId": "ServiceAccountsController_removeAccountData",
+        "parameters": [
+          {
+            "name": "sub",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Removes the data of an account Home did not save (idempotent)",
+        "tags": [
+          "service"
+        ]
+      }
+    },
+    "/v1/service/accounts/{sub}/mailbox": {
+      "post": {
+        "description": "Creates <nazwa>@nexus.mail.pl for the account, idempotent per account. Bearer token HOME_SERVICE_TOKENS; loopback only, the gateway does not publish the route.",
+        "operationId": "ServiceAccountsController_createMailbox",
+        "parameters": [
+          {
+            "name": "sub",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "nazwa": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 40
+                  },
+                  "nazwa_wyswietlana": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "nazwa"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The account already had this mailbox."
+          },
+          "201": {
+            "description": "Mailbox created."
+          },
+          "400": {
+            "description": "Body or sub malformed."
+          },
+          "401": {
+            "description": "Wrong service token."
+          },
+          "409": {
+            "description": "adres_zajety (taken, reserved, kept after a deletion) or konto_ma_skrzynke (another name)."
+          },
+          "422": {
+            "description": "nazwa_niezgodna: the name breaks the address rules."
+          },
+          "429": {
+            "description": "Request limit spent (Retry-After)."
+          },
+          "503": {
+            "description": "serwer_poczty_niedostepny: the mail server does not answer; Home does not create the account."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Personal mailbox of a Nexus Home account (contract umowy/skrzynki, zalozSkrzynkeKonta)",
+        "tags": [
+          "service"
+        ]
+      }
+    },
+    "/v1/service/addresses/{nazwa}": {
+      "get": {
+        "operationId": "ServiceAddressesController_check",
+        "parameters": [
+          {
+            "name": "nazwa",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ dostepny, powod }."
+          },
+          "401": {
+            "description": "Wrong service token."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Whether a name is free for a new account (contract umowy/skrzynki)",
+        "tags": [
+          "service"
+        ]
+      }
+    },
+    "/wewnetrzne/zdarzenia-konta": {
+      "post": {
+        "description": "konto_usuniete: everything of the account is removed at once, the audit log included. dane_ponad_plan_do_usuniecia: nothing is removed, the free plan includes mail. Loopback only.",
+        "operationId": "AccountEventsController_receive",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "zdarzenie": {
+                    "type": "string",
+                    "enum": [
+                      "konto_usuniete",
+                      "dane_ponad_plan_do_usuniecia"
+                    ]
+                  },
+                  "sub": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:@-]{1,200}$"
+                  },
+                  "czas": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "plan_docelowy": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "limity": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "id",
+                  "zdarzenie",
+                  "sub"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Executed (or already executed)."
+          },
+          "401": {
+            "description": "Wrong secret."
+          },
+          "409": {
+            "description": "legal-hold: a mailbox is under legal hold; Home repeats the event."
+          },
+          "422": {
+            "description": "Unknown event or missing field."
+          }
+        },
+        "security": [
+          {
+            "home-event-secret": []
+          }
+        ],
+        "summary": "Account event of Nexus Home (contract umowy/konta, zdarzeniaKonta)",
+        "tags": [
+          "service"
+        ]
+      }
+    },
     "/v1/me/proxy/image": {
       "get": {
         "operationId": "MyProxyController_image",
@@ -4038,25 +3831,6 @@
         ],
         "tags": [
           "proxy"
-        ]
-      }
-    },
-    "/v1/me/captcha": {
-      "get": {
-        "operationId": "MyCaptchaController_settings",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "me"
         ]
       }
     },
@@ -4415,6 +4189,11 @@
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "type": "http"
+      },
+      "home-event-secret": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Nexus-Sekret"
       }
     },
     "schemas": {}

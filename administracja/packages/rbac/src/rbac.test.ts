@@ -98,7 +98,7 @@ describe('authorize — operations of the whole installation', () => {
   });
 
   it('counts the operations the documentation states and no longer lists those of Nexus Home', () => {
-    expect(OPERATIONS).toHaveLength(23);
+    expect(OPERATIONS).toHaveLength(22);
     expect(OPERATIONS).not.toContain('users.reset-mfa');
     expect(OPERATIONS).not.toContain('users.write');
   });

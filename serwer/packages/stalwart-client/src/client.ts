@@ -49,25 +49,11 @@ export interface MailboxAccount {
   aliases: { name: string; domainId: string; enabled: boolean }[];
 }
 
-/** Prefix of the throttles that {@link StalwartAdminClient.applySendingLimits} owns. */
-export const SENDING_LIMIT_PREFIX = 'Nexus Mail limit: ';
-
-/** Sending limits of one organization or mailbox; `null` keeps the platform default of that limit. */
-export interface SendingLimitRule {
-  label: string;
-  /** Stalwart expression selecting the senders the rule covers. */
-  condition: string;
-  dailyRecipients: number | null;
-  maxMessageBytes: number | null;
-  maxRecipients: number | null;
-}
-
 export interface CreateUserInput {
   name: string;
   domain: string;
   /** Omitted for accounts that authenticate only through the OIDC directory or app passwords. */
   password?: string;
-  quotaBytes?: number;
   description?: string;
   locale?: string;
   timeZone?: string;
@@ -78,7 +64,6 @@ export interface CreateGroupInput {
   name: string;
   domain: string;
   description?: string;
-  quotaBytes?: number;
 }
 
 export interface DkimKeyInput {
@@ -333,7 +318,7 @@ export class StalwartAdminClient {
       memberGroupIds: {},
       roles: { '@type': input.admin ? 'Admin' : 'User' },
       permissions: { '@type': 'Inherit' },
-      quotas: input.quotaBytes && input.quotaBytes > 0 ? { maxDiskQuota: input.quotaBytes } : {},
+      quotas: {},
       aliases: {},
       encryptionAtRest: { '@type': 'Disabled' },
       locale: input.locale ?? 'pl-PL',
@@ -351,7 +336,7 @@ export class StalwartAdminClient {
       domainId: await this.domainId(input.domain),
       roles: { '@type': 'Default' },
       permissions: { '@type': 'Inherit' },
-      quotas: input.quotaBytes && input.quotaBytes > 0 ? { maxDiskQuota: input.quotaBytes } : {},
+      quotas: {},
       aliases: {},
       locale: 'pl-PL',
     };
@@ -376,10 +361,6 @@ export class StalwartAdminClient {
         String(record['domainId']) === domainId,
     );
     return match ? toMailboxAccount(match) : null;
-  }
-
-  async setQuota(id: string, quotaBytes: number): Promise<void> {
-    await this.update('x:Account', id, { quotas: quotaBytes > 0 ? { maxDiskQuota: quotaBytes } : {} });
   }
 
   async setPassword(id: string, password: string): Promise<void> {
@@ -499,65 +480,7 @@ export class StalwartAdminClient {
     await this.destroy('x:AppPassword', [id], auth);
   }
 
-  // Sending limits of organizations and mailboxes
-
-  /**
-   * Enforces the given limits next to the platform defaults: daily recipients as throttles owned by
-   * this method (found by description), message size and recipients per message as extra rules of the
-   * plan's expressions. Rules are tried in order, so a mailbox rule precedes its organization's.
-   */
-  async applySendingLimits(rules: readonly SendingLimitRule[]): Promise<void> {
-    const throttles = await this.get('x:MtaInboundThrottle', null, ['description']);
-    await this.destroy(
-      'x:MtaInboundThrottle',
-      throttles
-        .filter((throttle) => text(throttle['description']).startsWith(SENDING_LIMIT_PREFIX))
-        .map((throttle) => String(throttle.id)),
-    );
-    for (const rule of rules) {
-      if (rule.dailyRecipients === null) continue;
-      await this.create('x:MtaInboundThrottle', {
-        description: `${SENDING_LIMIT_PREFIX}${rule.label}, ${rule.dailyRecipients} recipients per day`,
-        enable: true,
-        // No key: all senders matching the rule share one counter, which is the limit of an organization.
-        key: {},
-        match: { else: `${rule.condition} && !is_empty(rcpt)` },
-        rate: { count: rule.dailyRecipients, period: 24 * 60 * 60 * 1000 },
-      });
-    }
-    await this.overrideExpression(
-      'x:MtaStageRcpt',
-      'maxRecipients',
-      rules.flatMap((rule): [string, string][] =>
-        rule.maxRecipients === null ? [] : [[rule.condition, String(rule.maxRecipients)]],
-      ),
-    );
-    await this.overrideExpression(
-      'x:MtaStageData',
-      'maxMessageSize',
-      rules.flatMap((rule): [string, string][] =>
-        rule.maxMessageBytes === null ? [] : [[rule.condition, String(rule.maxMessageBytes)]],
-      ),
-    );
-  }
-
-  /** Keeps the platform default (`else`) of a singleton's expression and replaces its conditional rules. */
-  private async overrideExpression(
-    type: string,
-    property: string,
-    rules: readonly [condition: string, value: string][],
-  ): Promise<void> {
-    const record = await this.singleton(type);
-    const fallback = asRecord(record[property])['else'];
-    if (typeof fallback !== 'string')
-      throw new StalwartError(`Mail server has no default for ${type}.${property}`, 'protocol');
-    const match = Object.fromEntries(
-      rules.map(([condition, value], index) => [String(index), { if: condition, then: value }]),
-    );
-    await this.update(type, record.id ?? 'singleton', { [property]: { else: fallback, match } });
-  }
-
-  // Lookup lists (new-account throttling, blocklists)
+  // Lookup lists (blocklists)
 
   async lookupKeys(namespace: string): Promise<{ id: string; key: string }[]> {
     const records = await this.query('x:MemoryLookupKey', { namespace }, ['namespace', 'key']);
