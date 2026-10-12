@@ -12,7 +12,7 @@ export interface Mailbox {
 
 /**
  * The person's mailbox and its aliases, with the space used and a link to mail. The size of the mailbox follows
- * from the plan of the Nexus account (decisions 33 and 37), so no quota is shown here.
+ * from the plan of the Nexus account (ADR-0107), so no quota is shown here.
  */
 export function MailboxList({
   t,

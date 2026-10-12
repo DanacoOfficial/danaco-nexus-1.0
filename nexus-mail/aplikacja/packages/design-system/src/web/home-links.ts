@@ -16,7 +16,7 @@ export const HOME_REGISTRATION_PATH = '/zaloz-konto';
 
 /**
  * The registration page of Nexus Home, on the host of its account page. A mail portal does not create
- * accounts or mailboxes; it sends the person here (decisions 33 and 34).
+ * accounts or mailboxes; it sends the person here (ADR-0105).
  */
 export function homeRegistrationUrl(accountUrl: string): string {
   return new URL(HOME_REGISTRATION_PATH, accountUrl).toString();

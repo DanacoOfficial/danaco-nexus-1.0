@@ -24,7 +24,7 @@ const HEADERS = { 'content-type': 'application/json', 'x-requested-with': 'nexus
 /**
  * Account Center home (ADR-0105): the mailbox, its aliases, groups, custom domains and the link to account
  * security. A mailbox is not created here — the account and its mailbox begin at registration in Nexus Home — so
- * a person without one is pointed to the registration (decisions 33, 34).
+ * a person without one is pointed to the registration (ADR-0105).
  */
 export function MailboxManager({
   name,
