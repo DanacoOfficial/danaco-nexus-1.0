@@ -1,5 +1,16 @@
 # UX Nexus Mail
 
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta, kalendarz, zadania, kontakty i notatki ekosystemu Nexus |
+| **Opis** | Nexus Mail to poczta e-mail z kalendarzem, zadaniami, kontaktami i notatkami na koncie Nexus, dostępna w przeglądarce oraz w aplikacjach na komputery i telefony. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 0.1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
 **Informacje szczegółowe dokumentu:**
 
 | | |
@@ -69,7 +80,7 @@ Poczta nie ma limitów wysyłania ani odbioru listów ani limitów korzystania z
 
 | Ścieżka | Kroki | Test |
 |---|---|---|
-| Rejestracja → pierwsza wiadomość | web, desktop i mobile: „Utwórz konto Nexus” na ekranie startowym → rejestracja w Nexus Home (konto, zabezpieczenie przed automatami, weryfikacja adresu i wybór planu należą do Home; konto ma adres `…@nexus.mail.pl`, który jest też skrzynką) → powrót do aplikacji i zalogowanie na nowe konto bez drugiego logowania → wysyłka (rozdz. 2.1, ADR-0108) | E2E F6 |
+| Rejestracja → pierwsza wiadomość | web, desktop i mobile: „Utwórz konto Nexus” na ekranie startowym → rejestracja w Nexus Home (konto, zabezpieczenie przed automatami, weryfikacja adresu i wybór planu należą do Home; konto ma adres `…@nexus.mail.pl`, który jest też skrzynką) → powrót do aplikacji i zalogowanie na nowe konto bez drugiego logowania → wysyłka (rozdz. 2.1, ADR-0108) | E2E F6 (web), WebdriverIO `rejestracja.e2e.ts` (desktop), Maestro `rejestracja.yaml` (mobile) |
 | Skrzynka w Account Center | adres skrzynki, zajęte miejsce (bez limitu — rozmiar wynika z planu konta, ADR-0107) i „Przejdź do poczty” → aliasy → grupy → domeny własne z kreatorem DNS → odnośnik do ustawień konta Home | testy komponentów |
 | Codzienna praca z pocztą | lista wątków → czytnik → odpowiedź z cofnięciem (`HOLDUNTIL`) → archiwizacja; wyszukiwanie z operatorami (`from:`, `has:attachment`, `newer_than:`) | E2E F7 (7 scenariuszy) |
 | Reguły | Ustawienia lub panel „Reguły”: warunki (wszystkie albo dowolny), wyjątki, akcje, kolejność, okno dat, próba na przykładowej wiadomości → skrypt Sieve na serwerze (ADR-0053) | E2E Sieve |
@@ -151,4 +162,9 @@ Błędy API pokazują tytuł z RFC 9457, nigdy treści technicznych.
 
 ---
 
-*Koniec dokumentu. UX Nexus Mail — specyfikacja docelowa, 2026-10-12.*
+*Koniec dokumentu. UX Nexus Mail — specyfikacja docelowa, wersja 0.1.0, 2026-10-12.*
+
+---
+*Nexus Mail · v0.1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: [Licencja](../aplikacja/LICENSE). Kontakt: support@danaco-nexus.pl*

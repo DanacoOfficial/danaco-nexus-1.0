@@ -15,6 +15,7 @@ Programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail. Opis całości t
 | `README.md` | ten opis | zespół (git) | tak |
 | `launch.yaml` | uruchomienie aplikacji (bez konta) | zespół (git) | tak |
 | `logowanie.yaml`, `podflowy/logowanie.yaml` | logowanie PKCE przez przeglądarkę; podscenariusz logowania używany przez pozostałe | zespół (git) | tak |
+| `rejestracja.yaml` | rejestracja z aplikacji: „Utwórz konto Nexus” → strona rejestracji Home w przeglądarce (nazwa adresu, hasło, zgoda) → powrót do aplikacji → zalogowanie na nowe konto → skrzynka; wymaga `NEXUS_E2E_PASSWORD` (napisany, nieuruchomiony) | zespół (git) | tak |
 | `lista-i-czytnik.yaml` | lista wiadomości i czytnik | zespół (git) | tak |
 | `wysylka.yaml` | wysyłka z cofnięciem | zespół (git) | tak |
 | `wyszukiwanie-i-zaznaczanie.yaml` | wyszukiwanie i zaznaczanie wielu wiadomości | zespół (git) | tak |
@@ -24,8 +25,6 @@ Programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail. Opis całości t
 | `moduly.yaml`, `kalendarz-i-zadania.yaml`, `kontakty-i-notatki.yaml` | zakładki i pełne moduły: widoki kalendarza i zadań, karta kontaktu, grupy, import i eksport, notatki z folderami, etykietami i przypięciem | zespół (git) | tak |
 | `asystent.yaml`, `asystent-zadania.yaml` | asystent Nexus: zadania wiadomości, skrzynki, kalendarza i zmiany tekstu; propozycje wymagają stuknięcia | zespół (git) | tak |
 | `nowe-funkcje.yaml` | reguły, odpowiedź automatyczna, kategorie, odkładanie, zakładka „Wszystkie skrzynki” | zespół (git) | tak |
-
-Rejestracja konta („Utwórz konto Nexus”) nie ma scenariusza Maestro; wejście sprawdzają testy jednostkowe `NativeAuth` w `client-core`.
 
 ## Sprzątanie
 
