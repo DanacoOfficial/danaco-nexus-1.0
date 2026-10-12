@@ -519,6 +519,10 @@ export class ControlPlaneStore {
     return result.rows.length > 0;
   }
 
+  async deleteWkdKeyOfAddress(address: string): Promise<void> {
+    await this.db.query('DELETE FROM wkd_keys WHERE address = $1', [address]);
+  }
+
   async deleteWkdKeysOf(ownerSubject: string): Promise<void> {
     await this.db.query('DELETE FROM wkd_keys WHERE owner_subject = $1', [ownerSubject]);
   }

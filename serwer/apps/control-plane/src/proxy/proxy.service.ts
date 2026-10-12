@@ -59,7 +59,11 @@ export class ProxyService {
         throw new DomainProblem(403, 'address-not-allowed', 'Address not allowed', `The ${kind.label} could not be fetched.`);
       const location = response.headers.location;
       if (response.status >= 300 && response.status < 400 && typeof location === 'string') {
-        url = new URL(location, url);
+        try {
+          url = new URL(location, url);
+        } catch {
+          throw new DomainProblem(502, 'remote-unavailable', 'Remote content unavailable');
+        }
         continue;
       }
       const type = String(response.headers['content-type'] ?? '').split(';')[0]?.trim() ?? '';

@@ -187,12 +187,13 @@ export class PortalController {
   ) {}
 
   private async subject(request: Request): Promise<string> {
-    const address = request.ip ?? 'unknown';
-    // Tokens that fail verification are counted per address, so guessing or replaying them is slowed down.
-    this.limiter.assertOpen(RATE_RULES.badToken, address);
     const token = bearerToken(request.headers.authorization);
     const subject = token ? await this.verify(token) : null;
     if (!subject) {
+      // Tokens that fail verification are counted per address, so guessing or replaying them is slowed down. A valid
+      // token is never refused for the failures of others: the portal's web application calls from one address.
+      const address = request.ip ?? 'unknown';
+      this.limiter.assertOpen(RATE_RULES.badToken, address);
       this.limiter.record(RATE_RULES.badToken, address);
       throw new Unauthorized();
     }

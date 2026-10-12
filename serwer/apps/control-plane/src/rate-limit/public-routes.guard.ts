@@ -27,7 +27,10 @@ const ROUTES: readonly PublicRoute[] = [
     test: (path) =>
       path === '/.well-known/mta-sts.txt' ||
       path === '/mail/config-v1.1.xml' ||
-      path.startsWith('/autodiscover/'),
+      path.startsWith('/autodiscover/') ||
+      // Public key directory (ADR-0078) and update route of the desktop app (ADR-0079): answered without a token.
+      path.startsWith('/.well-known/openpgpkey/') ||
+      path.startsWith('/desktop-releases/'),
     rule: RATE_RULES.discovery,
     key: byAddress,
   },

@@ -100,7 +100,7 @@ export function toSecurityEvent(
     at: Number.isNaN(at.getTime()) ? now : at,
     event: event.type,
     remoteIp: firstString(data, ['remoteIp', 'remote_ip', 'ip', 'listenerAddress']),
-    account: address(firstString(data, ['accountName', 'account', 'username', 'name', 'id'])),
+    account: address(firstString(data, ['accountName', 'account', 'username'])),
     protocol: firstString(data, ['protocol', 'listenerId', 'listener']),
     details: Object.fromEntries(
       Object.entries(data).filter(
