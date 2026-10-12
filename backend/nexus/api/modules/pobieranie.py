@@ -5,13 +5,14 @@ więc katalog nie może posłużyć do udostępnienia niczego innego. Sumy SHA-2
 publikacja (``nexus-cli pobieranie --sumy`` zapisuje ``SUMY.json``), nie żądanie do API.
 
 Klienci z wydania: bramka wydań buduje klientów do ``<wersja>/pobieranie`` razem
-z ``MANIFEST.json`` (commit, wersja, rozmiar i sha256 każdego pliku, ``podpisany`` przy instalatorze
-i APK; ``deploy/wydania/klienci.sh``). Przy ``NEXUS_POBIERANIE_Z_WYDANIA=1`` ``/pobierz`` serwuje
-wyłącznie pliki wersji, na której stoi etap, i podaje jej wersję oraz commit. Publikacja zmienia się
-wtedy razem z wersją — przy promocji i przy cofnięciu, jednym przełączeniem dowiązania, bez
-kopiowania. Katalog danych nie jest wtedy czytany: instalator i APK bez znacznika ``podpisany``
-w manifeście (albo spoza manifestu) są „wkrótce”, a plik o rozmiarze innym niż w manifeście nie jest
-serwowany wcale. Sumy nie liczy się przy żądaniu: sha256 pochodzi z manifestu, a jego zgodność
+z ``MANIFEST.json`` (commit, wersja, rozmiar i sha256 każdego pliku, ``podpisany`` przy APK
+i przy instalatorze podpisanym Authenticode; ``deploy/wydania/klienci.sh``). Przy
+``NEXUS_POBIERANIE_Z_WYDANIA=1`` ``/pobierz`` serwuje wyłącznie pliki wersji, na której stoi etap, i podaje
+jej wersję oraz commit. Publikacja zmienia się wtedy razem z wersją — przy promocji i przy cofnięciu,
+jednym przełączeniem dowiązania, bez kopiowania. Katalog danych nie jest wtedy czytany: APK bez znacznika
+``podpisany`` w manifeście (albo spoza manifestu) jest „wkrótce”, a instalator Windows jest serwowany także
+bez podpisu; plik o rozmiarze innym niż w manifeście nie jest serwowany wcale. Sumy nie liczy się przy
+żądaniu: sha256 pochodzi z manifestu, a jego zgodność
 z plikami pilnuje ``MANIFEST.sha256`` wersji (promocja i kontrola integralności).
 
 Domyślnie wyłączone: paczki z wersji zastępują to, co klienci pobierają dziś (wersja i kanał rozszerzenia),
@@ -44,8 +45,9 @@ DOWNLOADS: dict[str, tuple[str, str]] = {
     "nexus-desktop-setup.exe": ("application/vnd.microsoft.portable-executable", "Nexus Desktop (Windows)"),
     "nexus-rozszerzenie.zip": ("application/zip", "Rozszerzenie przeglądarki"),
 }
-#: Pliki, które wersja może zawierać tylko z podpisem (Authenticode, klucz APK): wpis manifestu ``podpisany``.
-WYMAGAJA_PODPISU = frozenset({"nexus-android.apk", "nexus-desktop-setup.exe"})
+#: Pliki, które wersja może zawierać tylko z podpisem (klucz APK): wpis manifestu ``podpisany``. Instalator
+#: Windows bez podpisu Authenticode jest dozwolony, więc nie należy do tego zbioru.
+WYMAGAJA_PODPISU = frozenset({"nexus-android.apk"})
 #: Plik sum instalatorów z katalogu danych, zapisywany przy publikacji (``zapisz_sumy``).
 PLIK_SUM = "SUMY.json"
 _manifesty: dict[str, tuple[float, dict[str, Any]]] = {}

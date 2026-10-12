@@ -7,13 +7,14 @@ test('z certyfikatem plik jest podpisywany', () => {
   assert.equal(decyzja({ NEXUS_PODPIS_PFX: '/sekrety/podpis-authenticode.pfx' }), 'podpisz');
 });
 
-test('bez certyfikatu budowa kończy się czytelnym komunikatem', () => {
-  assert.throws(() => decyzja({}), /NEXUS_PODPIS_PFX.*--bez-podpisu/);
-  assert.throws(() => decyzja({ NEXUS_PODPIS_PFX: '' }), /Brak certyfikatu podpisu/);
+test('bez certyfikatu plik przechodzi bez podpisu', () => {
+  assert.equal(decyzja({}), 'pomin');
+  assert.equal(decyzja({ NEXUS_PODPIS_PFX: '' }), 'pomin');
 });
 
-test('jawne pominięcie przepuszcza plik bez podpisu, także bez certyfikatu', () => {
+test('jawne pominięcie przepuszcza plik bez podpisu, także z certyfikatem', () => {
   assert.equal(decyzja({ [POMINIECIE]: '1' }), 'pomin');
+  assert.equal(decyzja({ [POMINIECIE]: '1', NEXUS_PODPIS_PFX: '/sekrety/podpis.pfx' }), 'pomin');
 });
 
 test('pominięcie nie woła podpisz.sh', async () => {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instalator Nexus Desktop dla Windows z podpisem Authenticode, budowany na Linuksie.
+# Instalator Nexus Desktop dla Windows, budowany na Linuksie; podpisany Authenticode, gdy jest certyfikat.
 #
 #   desktop/buduj.sh [--bez-podpisu]
 #
@@ -12,8 +12,9 @@
 # 5. latest.yml z sumą podpisanego instalatora (desktop/latest-yml.js), kanał aktualizacji Desktop.
 #
 # Certyfikat i hasło: NEXUS_PODPIS_PFX, NEXUS_PODPIS_HASLO_PLIK (pliki sekretów, desktop/podpisz.sh).
-# Bez nich budowa odmawia — instalator bez podpisu tylko jawnie, `--bez-podpisu` (stan do decyzji właściciela o certyfikacie:
-# Windows SmartScreen ostrzega przed nieznanym wydawcą). Orkiestrację w bramce wydań robi krok klientów natywnych.
+# Bez certyfikatu budowa daje instalator bez podpisu (dozwolone; Windows SmartScreen ostrzega wtedy przed nieznanym
+# wydawcą, a aplikacja nie włącza automatycznych aktualizacji); z certyfikatem podpisuje. `--bez-podpisu` wymusza
+# budowę bez podpisu mimo certyfikatu. Orkiestrację w bramce wydań robi krok klientów natywnych.
 # Ostatni wiersz wyjścia to ścieżka instalatora.
 set -euo pipefail
 
@@ -30,10 +31,10 @@ NODE_BIN=/danaco-nexus/danaco-programs/kod/node/bin
 if [ -d "$NODE_BIN" ]; then export PATH="$NODE_BIN:$PATH"; fi
 
 if [ "$PODPIS" -eq 1 ] && [ -z "${NEXUS_PODPIS_PFX:-}" ]; then
-  echo "Brak certyfikatu podpisu (NEXUS_PODPIS_PFX). Instalator bez podpisu: $0 --bez-podpisu" >&2
-  exit 1
+  echo "Brak certyfikatu podpisu (NEXUS_PODPIS_PFX) — budowa instalatora bez podpisu." >&2
+  PODPIS=0
 fi
-# Hak podpisu jest wpisany w package.json na stałe; pliki pomija tylko na to jawne polecenie.
+# Hak podpisu jest wpisany w package.json na stałe; pliki pomija, gdy nie ma certyfikatu albo podano --bez-podpisu.
 if [ "$PODPIS" -eq 1 ]; then unset NEXUS_PODPIS_POMIN; else export NEXUS_PODPIS_POMIN=1; fi
 
 npm ci --no-audit --no-fund >&2
@@ -54,7 +55,7 @@ if [ "$PODPIS" -eq 1 ]; then
     grep -q "^podpisany: .*${plik}" "$DZIENNIK" || { echo "Hak podpisu nie podpisał pliku: $plik." >&2; exit 1; }
   done
 else
-  echo "UWAGA: instalator bez podpisu Authenticode (--bez-podpisu) — SmartScreen ostrzeże użytkownika." >&2
+  echo "UWAGA: instalator bez podpisu Authenticode — SmartScreen ostrzeże użytkownika." >&2
 fi
 ( cd "$(dirname "$INSTALATOR")" && sha256sum "$(basename "$INSTALATOR")" > "$(basename "$INSTALATOR").sha256" )
 # Kanał aktualizacji: latest.yml z sumą podpisanego instalatora. Publikacja to położenie latest.yml

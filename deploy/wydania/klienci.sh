@@ -12,19 +12,19 @@
 # electron-builder, właściwości Gradle) — pliki źródłowe zostają bez zmian.
 #
 # Rozszerzenie budowane zawsze (extension/buduj.sh: tsc, esbuild, ZIP, kontrola zakresu uprawnień).
-# Pulpit tylko z certyfikatem Authenticode (NEXUS_PODPIS_PFX), Android tylko z kluczem
-# podpisu (KLUCZE). Bez nich krok jest pomijany z powodem — na ekranie i w
-# MANIFEST.json („pominiete”) — a bramka idzie dalej: niepodpisany instalator ani APK z innym
-# kluczem do wydania nie trafia. Certyfikat albo klucz wskazany wprost, ale nieczytelny, to błąd:
-# konfiguracja podpisu jest wtedy zepsuta, a nie nieobecna.
+# Pulpit z certyfikatem Authenticode (NEXUS_PODPIS_PFX) jest podpisany; bez certyfikatu instalator
+# Windows jest budowany bez podpisu i trafia do wydania bez znacznika „podpisany”. Android tylko z kluczem
+# podpisu (KLUCZE): bez niego krok jest pomijany z powodem — na ekranie i w MANIFEST.json („pominiete”) —
+# a bramka idzie dalej; APK z innym kluczem do wydania nie trafia. Certyfikat albo klucz wskazany wprost,
+# ale nieczytelny, to błąd: konfiguracja podpisu jest wtedy zepsuta, a nie nieobecna.
 #
 # Miejsce sekretów podpisu to katalog sekretów produkcji (NEXUS_SEKRETY_PRODUKCJI, domyślnie
 # /etc/danaco/secrets/danaco-nexus-1.0/nexus/production): podpis-authenticode.pfx i
 # podpis-authenticode.haslo (hasło, prawa 600) oraz android-keystore/ (nexus-release.jks i
 # keystore.properties). NEXUS_PODPIS_PFX, NEXUS_PODPIS_HASLO_PLIK i KLUCZE wskazane wprost mają
 # pierwszeństwo. Plik, którego tam nie ma, znaczy „brak podpisu”; plik, który jest, a nie da się
-# go odczytać, to błąd. Pliki w manifeście, które musiały przejść podpis (instalator, APK), mają
-# „podpisany”: true — /pobierz nie serwuje ich bez tego znacznika.
+# go odczytać, to błąd. Pliki w manifeście, które przeszły podpis (instalator z certyfikatem, APK), mają
+# „podpisany”: true; /pobierz nie serwuje APK bez tego znacznika.
 #
 # Standardowe wyjście: tylko podsumowanie (zbuduj.sh pokazuje je na ekranie); szczegóły budowy —
 # standardowe wyjście błędów. Na koniec MANIFEST.json: commit, wersja, opis, pliki (nazwa, rozmiar,
@@ -79,9 +79,7 @@ elif [ -e "$SEKRETY_PRODUKCJI/podpis-authenticode.pfx" ]; then
   export NEXUS_PODPIS_PFX="$SEKRETY_PRODUKCJI/podpis-authenticode.pfx"
   export NEXUS_PODPIS_HASLO_PLIK="${NEXUS_PODPIS_HASLO_PLIK:-$SEKRETY_PRODUKCJI/podpis-authenticode.haslo}"
 fi
-if [ -z "${NEXUS_PODPIS_PFX:-}" ]; then
-  POMINIETE+=("pulpit|brak certyfikatu Authenticode (NEXUS_PODPIS_PFX) — instalator bez podpisu nie trafia do wydania")
-elif [ ! -r "$NEXUS_PODPIS_PFX" ]; then
+if [ -n "${NEXUS_PODPIS_PFX:-}" ] && [ ! -r "$NEXUS_PODPIS_PFX" ]; then
   if [ "$PFX_JAWNIE" -eq 1 ]; then
     echo "NEXUS_PODPIS_PFX=$NEXUS_PODPIS_PFX: pliku certyfikatu nie da się odczytać — popraw konfigurację podpisu albo usuń zmienną" >&2
   else
@@ -89,9 +87,12 @@ elif [ ! -r "$NEXUS_PODPIS_PFX" ]; then
   fi
   exit 1
 else
+  if [ -z "${NEXUS_PODPIS_PFX:-}" ]; then
+    echo "Brak certyfikatu Authenticode (NEXUS_PODPIS_PFX) — instalator Windows bez podpisu." >&2
+  fi
   INSTALATOR="$(bash "$KORZEN/desktop/buduj.sh" | tail -n 1)"
   cp "$INSTALATOR" "$WYJSCIE/nexus-desktop-setup.exe"
-  PODPISANE+=(nexus-desktop-setup.exe)
+  if [ -n "${NEXUS_PODPIS_PFX:-}" ]; then PODPISANE+=(nexus-desktop-setup.exe); fi
 fi
 
 echo "--- Android ---" >&2

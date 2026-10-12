@@ -381,13 +381,14 @@ z tego samego commita i z jedną wersją dla wszystkich — do `<wersja>/pobiera
 | Klient | Skrypt | Warunek | Plik w wersji |
 |---|---|---|---|
 | rozszerzenie przeglądarki | `extension/buduj.sh` | zawsze | `pobieranie/nexus-rozszerzenie.zip` |
-| Nexus Desktop (Windows) | `desktop/buduj.sh`; podpis hakiem electron-builder `desktop/podpis-hak.js` → `desktop/podpisz.sh` (aplikacja, `elevate.exe`, deinstalator, instalator) | certyfikat Authenticode: `NEXUS_PODPIS_PFX` i `NEXUS_PODPIS_HASLO_PLIK`, domyślnie `podpis-authenticode.pfx` i `.haslo` w katalogu sekretów produkcji — decyzja właściciela | `pobieranie/nexus-desktop-setup.exe` |
+| Nexus Desktop (Windows) | `desktop/buduj.sh`; podpis hakiem electron-builder `desktop/podpis-hak.js` → `desktop/podpisz.sh` (aplikacja, `elevate.exe`, deinstalator, instalator) | certyfikat Authenticode (opcjonalny): `NEXUS_PODPIS_PFX` i `NEXUS_PODPIS_HASLO_PLIK`, domyślnie `podpis-authenticode.pfx` i `.haslo` w katalogu sekretów produkcji; bez niego instalator jest budowany bez podpisu | `pobieranie/nexus-desktop-setup.exe` |
 | Android | `deploy/android/buduj-apk.sh` z testami; odcisk certyfikatu porównany z opublikowanym | klucz podpisu `KLUCZE`, domyślnie `android-keystore/` w katalogu sekretów produkcji (jedyna lokalizacja) — decyzja właściciela | `pobieranie/nexus-android.apk` |
 
 Katalog sekretów produkcji to `NEXUS_SEKRETY_PRODUKCJI` (hak wydań podaje `sekrety_etapu produkcja`, domyślnie
-`/etc/danaco/secrets/danaco-nexus-1.0/nexus/production`). Bez certyfikatu albo klucza klient jest **pomijany**: na ekranie i w dzienniku stoi np.
-`pominięty — pulpit: brak certyfikatu Authenticode (NEXUS_PODPIS_PFX) — …`, a bramka
-idzie dalej. Niepodpisany instalator ani APK podpisane innym kluczem do wydania nie trafia.
+`/etc/danaco/secrets/danaco-nexus-1.0/nexus/production`). Bez klucza APK Android jest **pomijany**: na ekranie i w dzienniku stoi np.
+`pominięty — Android: brak klucza podpisu APK …`, a bramka idzie dalej; APK podpisane innym kluczem do wydania nie
+trafia. Bez certyfikatu Authenticode instalator Windows jest budowany bez podpisu i trafia do wydania bez znacznika
+`podpisany` (decyzja właściciela z 12.10.2026).
 `NEXUS_PODPIS_PFX` albo `KLUCZE` wskazane wprost, ale nieczytelne, to błąd bramki: konfiguracja
 podpisu jest wtedy zepsuta, a nie nieobecna.
 
@@ -400,15 +401,15 @@ kroku). `buduj.mjs` przerywa budowę, gdy manifest daje dostęp do wszystkich st
 `host_permissions` albo ma `content_scripts` (dostęp do stron tylko na żądanie,
 `optional_host_permissions`).
 
-`pobieranie/MANIFEST.json`: `commit`, `wersja`, `opis`, `pliki` (nazwa, rozmiar, sha256, a przy instalatorze
-i APK `podpisany: true`) i
+`pobieranie/MANIFEST.json`: `commit`, `wersja`, `opis`, `pliki` (nazwa, rozmiar, sha256, a przy APK i podpisanym
+instalatorze `podpisany: true`) i
 `pominiete` (klient, powód). Katalog obejmuje `MANIFEST.sha256` wersji, więc paczkę zmienioną
 po budowie wykrywa promocja i kontrola integralności.
 
 **Publikacja w `/pobierz`** idzie razem z wersją. Przy `NEXUS_POBIERANIE_Z_WYDANIA=1` (konfiguracja
 etapu) API serwuje **wyłącznie** pliki z `pobieranie/` wersji, na której stoi etap, a `GET /pobierz` podaje przy
 nich `version`, `version_name`, `commit` i `sha256` z manifestu. Katalog `<dane>/pobieranie` nie jest wtedy
-czytany: instalator i APK bez znacznika `podpisany` w manifeście (albo nieobecne w wersji) są „jeszcze
+czytany: APK bez znacznika `podpisany` w manifeście (albo nieobecne w wersji) jest „jeszcze
 niedostępne”, a plik o rozmiarze innym niż w manifeście nie jest serwowany wcale. Sum nie liczy się przy żądaniu —
 zgodność plików z manifestem pilnuje `MANIFEST.sha256` wersji (promocja i kontrola integralności). Promocja i
 cofnięcie zmieniają paczki jednym przełączeniem dowiązania, bez kopiowania i bez chwili, w której plik jest

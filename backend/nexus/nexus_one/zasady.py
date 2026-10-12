@@ -39,8 +39,7 @@ async def zasady_profilu(database: Database, konto: uuid.UUID) -> dict[str, Any]
         profil: dict[str, Any] = {"kind": RODZAJ_RODZINNY, "organization": None, "policies": zasady_dziecka}
         okna = await rodziny.godziny_dostepu(database, konto)
         if okna:
-            # Godziny dostępu (ADR-0060) to osobne pole odpowiedzi, nie zasada Chromium; brak pola = bez
-            # limitu.
+            # Godziny dostępu (ADR-0060): osobne pole odpowiedzi, nie zasada Chromium; brak pola = bez limitu.
             profil["access_windows"] = okna
         return profil
     return {"kind": RODZAJ_ZWYKLY, "organization": None, "policies": {}}

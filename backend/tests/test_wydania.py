@@ -763,21 +763,27 @@ def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_pa
         assert wynik.returncode == kod, (wynik.stdout, wynik.stderr)
         return wynik
 
-    # Bez certyfikatu i klucza: tylko rozszerzenie; pulpit i Android pominięte z powodem — na
-    # standardowym wyjściu (zbuduj.sh pokazuje je na ekranie) i w manifeście.
+    # Bez certyfikatu i klucza: rozszerzenie i niepodpisany instalator; Android pominięty z powodem — na
+    # standardowym wyjściu (zbuduj.sh pokazuje go na ekranie) i w manifeście.
     bez = tmp_path / "bez-podpisu"
     wynik = klienci(bez)
-    assert f"klienci 1.0.{liczba}+{commit[:12]}: nexus-rozszerzenie.zip" in wynik.stdout
-    assert "pominięty — pulpit: brak certyfikatu Authenticode (NEXUS_PODPIS_PFX)" in wynik.stdout
+    assert f"klienci 1.0.{liczba}+{commit[:12]}: nexus-desktop-setup.exe" in wynik.stdout
+    assert "pominięty — pulpit" not in wynik.stdout
     assert "pominięty — Android: brak klucza podpisu APK" in wynik.stdout
     manifest = json.loads((bez / "MANIFEST.json").read_text(encoding="utf-8"))
     assert manifest["commit"] == commit and manifest["wersja"] == f"1.0.{liczba}"
     assert manifest["opis"] == f"1.0.{liczba}+{commit[:12]}"
-    assert [plik["nazwa"] for plik in manifest["pliki"]] == ["nexus-rozszerzenie.zip"]
+    nazwy = [plik["nazwa"] for plik in manifest["pliki"]]
+    assert nazwy == ["nexus-desktop-setup.exe", "nexus-rozszerzenie.zip"]
+    assert not any(plik.get("podpisany") for plik in manifest["pliki"])
     zip_ = bez / "nexus-rozszerzenie.zip"
-    assert manifest["pliki"][0]["sha256"] == hashlib.sha256(zip_.read_bytes()).hexdigest()
-    assert [wpis["klient"] for wpis in manifest["pominiete"]] == ["pulpit", "Android"]
-    assert sorted(wpis.name for wpis in bez.iterdir()) == ["MANIFEST.json", "nexus-rozszerzenie.zip"]
+    assert manifest["pliki"][1]["sha256"] == hashlib.sha256(zip_.read_bytes()).hexdigest()
+    assert [wpis["klient"] for wpis in manifest["pominiete"]] == ["Android"]
+    assert sorted(wpis.name for wpis in bez.iterdir()) == [
+        "MANIFEST.json",
+        "nexus-desktop-setup.exe",
+        "nexus-rozszerzenie.zip",
+    ]
     wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
     assert f"rozszerzenie 1.0.{liczba} 1.0.{liczba}+{commit[:12]}" in wywolania
 
@@ -798,7 +804,7 @@ def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_pa
         "nexus-rozszerzenie.zip",
     ]
     assert manifest["pominiete"] == []
-    # Znacznik „podpisany” dostają tylko instalator i APK: /pobierz nie serwuje ich bez niego.
+    # Znacznik „podpisany” dostają instalator z certyfikatem i APK; /pobierz nie serwuje APK bez niego.
     assert {plik["nazwa"]: plik.get("podpisany", False) for plik in manifest["pliki"]} == {
         "nexus-android.apk": True,
         "nexus-desktop-setup.exe": True,
@@ -1078,13 +1084,16 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     ).read_text(encoding="utf-8")
     # Klienci: podsumowanie i pominięci na ekranie, paczki z manifestem w <wersja>/pobieranie,
     # objęte manifestem sum wersji; katalog roboczy klientów przeniesiony, nie skopiowany.
-    assert "klienci 1.0.0+brak: nexus-rozszerzenie.zip" in wynik.stderr
-    assert "pominięty — pulpit: brak certyfikatu Authenticode" in wynik.stderr
+    assert "klienci 1.0.0+brak: nexus-desktop-setup.exe" in wynik.stderr
+    assert "pominięty — pulpit" not in wynik.stderr
     assert "pominięty — Android: brak klucza podpisu APK" in wynik.stderr
     (wersja_klientow,) = (aplikacja / "wersje").iterdir()
     pobieranie = wersja_klientow / "pobieranie"
     manifest_klientow = json.loads((pobieranie / "MANIFEST.json").read_text(encoding="utf-8"))
-    assert [plik["nazwa"] for plik in manifest_klientow["pliki"]] == ["nexus-rozszerzenie.zip"]
+    assert [plik["nazwa"] for plik in manifest_klientow["pliki"]] == [
+        "nexus-desktop-setup.exe",
+        "nexus-rozszerzenie.zip",
+    ]
     assert (pobieranie / "nexus-rozszerzenie.zip").read_bytes() == b"zip"
     sumy = (wersja_klientow / "MANIFEST.sha256").read_text(encoding="utf-8")
     assert "./pobieranie/MANIFEST.json" in sumy and "./pobieranie/nexus-rozszerzenie.zip" in sumy
