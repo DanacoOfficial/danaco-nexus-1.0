@@ -22,7 +22,7 @@
 | **Zakres** | idea i rodzina Nexus, konstrukcja, pole ochronne, rozmiary minimalne, wersje i pliki, barwy i typografia, zakazy, zastosowania w produkcie, zakres wdrożenia w aplikacjach |
 | **Poza zakresem** | historia wyboru kierunków ([Kierunki znaku](znak-kierunki.md)), wykaz plików zasobów i ich ścieżki (`aplikacja/packages/brand/dokumentacja/zasoby.md`), ikony interfejsu ([Ikonografia](ikonografia.md)), wartości tokenów interfejsu ([Kolor, typografia i układ](kolor-typografia-uklad.md)) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
-| **Dokumenty powiązane** | [Kierunki znaku](znak-kierunki.md) · [Ikonografia](ikonografia.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Dostępność](dostepnosc.md) · [Pakiet brand](../../aplikacja/packages/brand/README.md) · [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) |
+| **Dokumenty powiązane** | [Plansze księgi znaku i portfolio](../marka/README.md) · [Kierunki znaku](znak-kierunki.md) · [Ikonografia](ikonografia.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Dostępność](dostepnosc.md) · [Pakiet brand](../../aplikacja/packages/brand/README.md) · [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/directions/wysylka-glebia.json` · `aplikacja/packages/brand/scripts/` · `repositories/nexus/marka/logo/LOGO_CONCEPTS.md` · `aplikacja/packages/design-system/tokens/` |
 | **Zasada nadrzędna** | Gdy opis w tej księdze i definicja `wysylka-glebia.json` różnią się, rozstrzyga definicja, a księga podlega poprawce. |
 
@@ -238,14 +238,14 @@ Account Center i panel administratora pobierają znak i ikony karty poleceniem `
 
 ## 11. Zakres wdrożenia w aplikacjach
 
-| Aplikacja | Pliki z kompletu | Stan |
+| Aplikacja | Pliki z kompletu | Kto wdraża |
 |---|---|---|
-| Account Center, panel administratora | `web/favicon*`, `web/apple-touch-icon.png`, `svg/logo-mark.json` przez `pnpm sync-brand`; akcent z tokenów | [DZIAŁA] |
-| webmail (`apps/web`) | `web/` (ikony, manifest, obraz OG), `svg/logo-mark.json`, `email/` przez `pnpm sync-brand`; akcent z tokenów | [DZIAŁA] — logo 32 px w nagłówku (znak na wąskim ekranie), 48 px na ekranach powitalnym i logowania, karta przeglądarki, ikona przypięta w Safari, obraz podglądu odnośnika, strona bez połączenia |
-| desktop (`apps/desktop`) | `desktop/` (ICO, ICNS, PNG, kafle Windows), `svg/logo-mark.json` przez `pnpm run icons` | [DZIAŁA] — ikony pakietów, ekran startowy ze znakiem, logo na ekranie logowania, dział „O aplikacji” w ustawieniach |
-| mobile (`apps/mobile`) | `expo/`, `ios/AppIcon.appiconset` (trzy warianty), `android/` (warstwy ikony), `store/` przez `pnpm run brand`; stała `ACCENT` w `app.config.ts` ma wartość `#0B7378` | [DZIAŁA] — ikona, ikona adaptacyjna z osobnymi warstwami, ikona iOS jasna, ciemna i jednobarwna, ekran startowy, logo 48 px na ekranie logowania, ikona powiadomień |
-| stopka wiadomości | `email/signature-mark@*.png` | [DZIAŁA] — przycisk „Wstaw stopkę Nexus Mail” w podpisie tożsamości i w szablonie webmaila |
-| BIMI, sklepy | `bimi/`, `store/` | [BRAK] — wymaga publikacji i certyfikatu VMC; grafiki sklepów kopiuje `pnpm run brand` do metadanych fastlane |
+| webmail (`apps/web`) | `web/` (ikony, manifest, obraz OG), `svg/logo-mark.json`, `email/` przez `pnpm sync-brand`; akcent z tokenów | zespół klientów Nexus Mail; wdrożone: logo 32 px w nagłówku (znak na wąskim ekranie), 48 px na ekranach powitalnym i logowania, karta przeglądarki, ikona przypięta w Safari, obraz podglądu odnośnika, strona bez połączenia |
+| desktop (`apps/desktop`) | `desktop/` (ICO, ICNS, PNG, kafle Windows), `svg/logo-mark.json` przez `pnpm run icons` | zespół klientów Nexus Mail; wdrożone: ikony pakietów, ekran startowy ze znakiem, logo na ekranie logowania, dział „O aplikacji” w ustawieniach |
+| mobile (`apps/mobile`) | `expo/`, `ios/AppIcon.appiconset` (trzy warianty), `android/` (warstwy ikony), `store/` przez `pnpm run brand`; stała `ACCENT` w `app.config.ts` ma wartość `#0B7378` | zespół klientów Nexus Mail; wdrożone: ikona, ikona adaptacyjna z osobnymi warstwami, ikona iOS jasna, ciemna i jednobarwna, ekran startowy, logo 48 px na ekranie logowania, ikona powiadomień |
+| stopka wiadomości | `email/signature-mark@*.png` | zespół klientów Nexus Mail; wdrożone: przycisk „Wstaw stopkę Nexus Mail” w podpisie tożsamości i w szablonie webmaila |
+| BIMI, sklepy | `bimi/`, `store/` | właściciel: publikacja BIMI i grafik sklepów wymaga certyfikatu VMC oraz kont sklepów; grafiki sklepów kopiuje `pnpm run brand` do metadanych fastlane |
+| Account Center, panel administratora | `web/favicon*`, `web/apple-touch-icon.png`, `svg/logo-mark.json` przez `pnpm sync-brand`; akcent z tokenów | praca nad panelami; pliki pobiera `pnpm sync-brand` |
 
 ---
 
