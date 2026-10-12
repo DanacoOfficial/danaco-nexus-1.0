@@ -167,6 +167,7 @@ Scenariusze aplikacji natywnych nie używają Playwrighta. Desktop: WebdriverIO 
 | `moduly.yaml`, `kontakty-i-notatki.yaml`, `kalendarz-i-zadania.yaml` (mobile) | zakładki i pełne moduły: karta kontaktu, grupy, import i eksport; notatki z folderami, etykietami i przypięciem; widoki kalendarza i zadań |
 | `asystent.yaml`, `asystent-zadania.yaml` (mobile) | asystent: zadania wiadomości, skrzynki, kalendarza i zmiany tekstu; propozycje wymagają stuknięcia |
 | `foldery-i-wysylka.yaml`, `nowe-funkcje.yaml` (mobile) | zarządzanie folderami, pomoc składni wyszukiwania, wysyłka o wybranej godzinie, reguły, kategorie, odkładanie |
+| `poczta-telefon.yaml` (mobile) | okno wiadomości z opcjami (odpowiedzi na, ważność, potwierdzenie odczytu), źródło wiadomości w czytniku, pasek „Brak połączenia” w modułach Kalendarz, Zadania, Kontakty i Notatki |
 
 Rejestracja z desktopu i aplikacji mobilnej („Utwórz konto Nexus”) ma własne scenariusze (`rejestracja.e2e.ts`, `rejestracja.yaml`), a rejestracja z webmaila — `rejestracja-home.spec.ts`. Wszystkie trzy są napisane i nieuruchomione; uruchomi je pierwszy przebieg bramki. Wejście sprawdzają dodatkowo testy jednostkowe `NativeAuth` w `client-core`.
 
