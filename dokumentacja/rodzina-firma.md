@@ -69,7 +69,7 @@ dotrze do tras wewnętrznych.
 | `GET /api/konto/rodzina`, `POST /api/konto/rodzina` | odczyt i założenie rodziny |
 | `POST /api/konto/rodzina/zaproszenia`, `DELETE /api/konto/rodzina/zaproszenia` | zaproszenie do rodziny i jego cofnięcie |
 | `POST /api/konto/rodzina/dolacz` | dołączenie do rodziny po zaproszeniu |
-| `PUT /api/konto/rodzina/dzieci/{dziecko}/zasady` | zasady dziecka |
+| `PUT /api/konto/rodzina/dzieci/{dziecko}/zasady` | zasady dziecka; opcjonalne `godziny_dostepu` = `[{"days": [1..7], "from": "GG:MM", "to": "GG:MM"}]` (najwyżej 28 okien; pusta lista zdejmuje limit; brak klucza nie zmienia godzin; godziny obowiązują w czasie lokalnym przeglądarki dziecka, decyzja 50) |
 | `DELETE /api/konto/rodzina/czlonkowie/{czlonek}` | usunięcie członka rodziny |
 | `GET /api/konto/organizacja`, `POST`, `PATCH`, `DELETE` | odczyt, założenie, zmiana i usunięcie organizacji |
 | `GET /api/konto/organizacja/katalog-zasad` | katalog zasad organizacji |
