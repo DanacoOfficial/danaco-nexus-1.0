@@ -1,5 +1,9 @@
 # Nexus Mail — aplikacja mobilna
 
+## Cel
+
+Aplikacja Nexus Mail na telefony (Android, iOS): poczta, kalendarz, zadania, kontakty, notatki i asystent Nexus, z kopią lokalną w SQLite.
+
 Expo (React Native, expo-router). Aplikacja jest publicznym klientem OIDC Nexus Home `nexus-mail-mobile`: logowanie
 kontem Nexus przez przeglądarkę systemową z PKCE i przekierowaniem na schemat `pl.danaco-core.nexus-mail`
 (RFC 8252; adres musi być wpisany w `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu Home), tokeny Home w magazynie
@@ -11,6 +15,32 @@ natywne (`android/`, `ios/`) generuje `expo prebuild` i nie są w repozytorium.
 Wspólna logika (PKCE, konto, poczta, kalendarz, asystent, rejestracja push) jest w `@nexus-mail/client-core`, ta sama
 co w aplikacji desktopowej; teksty w `@nexus-mail/i18n` i `client-core` (polski, angielski); komponenty i cztery
 motywy (jasny, ciemny, AMOLED, północ) w `@nexus-mail/design-system/native`.
+
+## Kto korzysta
+
+- osoby używające Nexus Mail na telefonie;
+- programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail (pakiety AAB i APK, projekt iOS).
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `package.json`, `tsconfig.json`, `.gitignore` | zależności, polecenia i ustawienia typów | zespół (git) | tak |
+| `app.config.ts` | konfiguracja Expo: nazwa, identyfikatory, wtyczki, adresy | zespół (git) | tak |
+| `eas.json` | profile budowy `eas build` (iOS) | zespół (git) | tak |
+| `src/` | kod aplikacji; opis w [src/README.md](src/README.md) | zespół (git) | tak |
+| `plugins/` | `android-release-signing.js`: wtyczka podpisu wydania Androida (właściwości Gradle z sekretów maszyny budującej) | zespół (git) | tak |
+| `scripts/` | skrypty budowy; opis w [scripts/README.md](scripts/README.md) | zespół (git) | tak |
+| `targets/widget/` | widżet iOS nieprzeczytanych: `UnreadMail.swift`, `Info.plist`, `expo-target.config.js` (`@bacons/apple-targets`) | zespół (git) | tak |
+| `fastlane/` | `Fastfile` i `Appfile` (budowa i wysyłka AAB, APK, opisy sklepów), `.env.example` (wzór zmiennych podpisu), `metadata/android/{pl-PL,en-US}` i `metadata/ios/{pl,en-US}` (opisy sklepów i dzienniki zmian); plik `fastlane/README.md` tworzy sam fastlane i nie wchodzi do gita | zespół (git) | tak |
+| `.maestro/` | scenariusze Maestro; opis w [.maestro/README.md](.maestro/README.md) | zespół (git) | tak |
+| `android/`, `ios/` | projekty natywne generowane przez `expo prebuild` | `expo prebuild` | nie, nie wchodzą do gita |
+| `assets/brand/` | grafiki marki skopiowane z generatora (`pnpm run brand`) | `sync-brand.mjs` | nie, nie wchodzą do gita |
+
+## Logowanie i rejestracja
+
+Ekran logowania (`src/app/sign-in.tsx`) ma dwa przyciski: „Zaloguj się kontem Nexus” i „Utwórz konto Nexus”. Drugi otwiera w przeglądarce systemowej stronę rejestracji konta Nexus Home (`signIn({ register: true })`, adres z `registrationUrl`, ADR-0108). Po rejestracji Home wraca do żądania logowania, więc aplikacja loguje się na nowe konto bez drugiego logowania. Adres konta `…@nexus.mail.pl` jest jednocześnie skrzynką, którą zakłada Home (decyzje 33 i 34); aplikacja nie zakłada skrzynek. Poczta nie ma limitów wysyłania ani odbioru widocznych w aplikacji (decyzja 37, ADR-0109).
 
 ## Zakres
 
@@ -59,7 +89,7 @@ powrocie aplikacji na pierwszy plan). Skrzynka udostępniona przez kolegę (przy
 bazę SQLite tylko z pocztą; wiadomości z niej nie czekają w kolejce. Odłożone wiadomości wracają do Odebranych w rundzie
 synchronizacji po terminie (`wakeDue`), według tej samej reguły co webmail i budzenie po stronie serwera (`wakeChange`).
 
-Konto bez skrzynki dostaje komunikat, żeby założyć skrzynkę w Nexus Mail w przeglądarce. Komunikaty błędów są
+Konto, którego skrzynka jeszcze powstaje w Home, dostaje komunikat, że skrzynka jest przygotowywana (`errors.noMailbox`). Komunikaty błędów są
 tłumaczone przez `describeError` na zwykły język z akcją (ponów, zaloguj się ponownie).
 
 ## Konfiguracja
@@ -140,3 +170,7 @@ android-emulator instaluj app-release.apk
 android-emulator uruchom pl.danacocore.nexusmail
 android-emulator stop
 ```
+
+## Sprzątanie
+
+Zmiany wyłącznie commitem w tym repozytorium. Zbędny plik usuwa się poleceniem `git rm` razem z wpisem w wykazie. Katalogów `android/`, `ios/` i `assets/brand/` oraz wyników budowy (AAB, APK) nie zatwierdza się.
