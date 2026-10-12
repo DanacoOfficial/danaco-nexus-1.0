@@ -711,6 +711,9 @@ def test_usuniecie_konczy_odnawiany_plan_natychmiast_a_bez_stripe_zostawia_konto
         def __init__(self) -> None:
             self.zakonczone: list[str] = []
 
+        async def pobierz_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
+            return {"id": identyfikator, "status": "active"}
+
         async def anuluj_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
             self.zakonczone.append(identyfikator)
             return {}

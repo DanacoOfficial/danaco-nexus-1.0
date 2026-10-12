@@ -326,10 +326,12 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
             # druga krótka transakcja. Błąd w dowolnym kroku zwalnia rezerwację i usuwa założoną skrzynkę.
             await skrzynki_kont.zarezerwuj(_baza(request), nazwa_skrzynki, sub)
             zarezerwowana = True
+            # Flaga przed wywołaniem: po przekroczeniu czasu albo błędzie 5xx Mail mógł już założyć skrzynkę,
+            # więc kompensacja (DELETE po świeżym ``sub``, idempotentne) obejmuje także nieudane wywołanie.
+            skrzynka_zalozona = True
             await skrzynki_kont.zaloz_skrzynke(
                 settings, sub, nazwa_skrzynki, payload.name, _transport_poczty(request)
             )
-            skrzynka_zalozona = True
         async with _baza(request).session() as session:
             user = await konta.utworz_konto(
                 session, adres_konta, payload.password, payload.name, payload.company, sub
@@ -704,23 +706,29 @@ async def usun_konto(
     licznik = _limit(request, "usuniecie")
     adres_ip = grupa_adresu(client_ip(request))
     await _sprawdz_limit(licznik, adres_ip)
+    # Krótka transakcja odczytu: hasło i identyfikator odnawianej subskrypcji. Wywołanie Stripe idzie już
+    # poza transakcją (nie trzymamy bazy na czas wywołania sieciowego).
     async with _baza(request).session() as session:
         record = await session.get(PortalUser, user.id)
         if record is None or not konta.haslo_zgodne(record, payload.password):
             await licznik.porazka(adres_ip)
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie.")
         subskrypcja = await konta.subskrypcja_do_zakonczenia(session, record)
-        if subskrypcja:
-            # Odnawiana subskrypcja kończy się teraz: Stripe nie pobierze opłaty za konto, którego nie będzie.
-            # Gdy Stripe nie odpowie, konto zostaje (nie ma opłaty bez konta ani konta bez rozliczenia).
-            try:
-                await platnosci_api.zakoncz_subskrypcje(request, subskrypcja)
-            except HTTPException as error:
-                raise HTTPException(
-                    status.HTTP_502_BAD_GATEWAY,
-                    "Nie udało się zakończyć planu w systemie płatności, więc konto zostało. "
-                    "Spróbuj za chwilę albo napisz do pomocy.",
-                ) from error
+    if subskrypcja:
+        # Odnawiana subskrypcja kończy się teraz: Stripe nie pobierze opłaty za konto, którego nie będzie.
+        # Gdy Stripe nie odpowie, konto zostaje (nie ma opłaty bez konta ani konta bez rozliczenia).
+        try:
+            await platnosci_api.zakoncz_subskrypcje(request, subskrypcja)
+        except HTTPException as error:
+            raise HTTPException(
+                status.HTTP_502_BAD_GATEWAY,
+                "Nie udało się zakończyć planu w systemie płatności, więc konto zostało. "
+                "Spróbuj za chwilę albo napisz do pomocy.",
+            ) from error
+    async with _baza(request).session() as session:
+        record = await session.get(PortalUser, user.id)
+        if record is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Konto nie istnieje.")
         await konta.usun_konto_klienta(session, record)
         zdarzenia_kont.konto_usuniete(session, record, _ustawienia(request))
     _obudz_poczte(request)

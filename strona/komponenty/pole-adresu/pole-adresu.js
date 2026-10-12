@@ -83,6 +83,8 @@ export function zamontuj(korzen, kontekst) {
   };
 
   wejscie.addEventListener("input", () => {
+    // Zaplecze zamienia nazwę na małe litery, więc pole od razu pokazuje to, co zostanie zapisane.
+    wejscie.value = wejscie.value.toLowerCase();
     pokazPodglad();
     clearTimeout(zwloka);
     ustawStan("", "");
