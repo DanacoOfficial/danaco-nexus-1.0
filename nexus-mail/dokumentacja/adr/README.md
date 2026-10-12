@@ -25,7 +25,7 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0010-wielokontowosc.md` | ADR-0010. Konta zewnętrzne: usługa serwerowa `connector`, Graph dla Exchange Online | zespół (git) | tak |
 | `0011-szyfrowanie.md` | ADR-0011. Szyfrowanie at rest i end-to-end | zespół (git) | tak |
 | `0012-nazwa-asystenta.md` | ADR-0012. Nazwa asystenta — identyfikator techniczny `assistant` (nazwa „Copilot” zastąpiona przez ADR-0073) | zespół (git) | tak |
-| `0013-logo.md` | ADR-0013: Logotyp Nexus Mail (nieobowiązujący: znak niezatwierdzony, w użyciu kierunek neutralny) | zespół (git) | tak |
+| `0013-logo.md` | ADR-0013: Logotyp Nexus Mail (zastąpiony przez ADR-0089) | zespół (git) | tak |
 | `0014-tokeny.md` | ADR-0014: Budowa tokenów design systemu | zespół (git) | tak |
 | `0015-notatki.md` | ADR-0015. Notatki: JMAP FileNode w katalogu „Notes” (zastąpiony przez ADR-0060) | zespół (git) | tak |
 | `0016-kontenery-docker.md` | ADR-0016. Kontenery: Docker Engine na hoście z danymi na `/danaco`; porty tylko na 127.0.0.1 | zespół (git) | tak |
@@ -85,7 +85,7 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0086-posrednik-serwera-w-klientach-natywnych.md` | ADR-0086: Klienci natywni czytają obrazy zdalne i kalendarze z adresu przez pośrednika serwera | zespół (git) | tak |
 | `0087-wspolna-logika-modulow-w-client-core.md` | ADR-0087: Wspólna logika modułów w client-core; webmail zależy od client-core | zespół (git) | tak |
 | `0088-wspolna-logika-tekstow-paneli.md` | ADR-0088: Wspólna logika tekstów w Account Center i panelu administratora | zespół (git) | tak |
-| `0089-znak-nexus-mail-wybor.md` | ADR-0089: Znak Nexus Mail — wybór kierunku (proponowana, następca ADR-0013) | zespół (git) | tak |
+| `0089-znak-nexus-mail-wybor.md` | ADR-0089: Znak Nexus Mail — „Wysyłka” w palecie „Głębia” (przyjęta, następca ADR-0013) | zespół (git) | tak |
 | `0090-potwierdzenia-operacji-nieodwracalnych.md` | ADR-0090: Potwierdzenia operacji nieodwracalnych w oknie systemu projektowego | zespół (git) | tak |
 | `0091-zasoby-znaku-w-aplikacjach-web.md` | ADR-0091: Zasoby znaku w Account Center i panelu administratora | zespół (git) | tak |
 | `0092-haslo-valkey-i-obrazy-po-skrocie.md` | ADR-0092: Hasło Valkey z pliku sekretu i obrazy przypięte do skrótu | zespół (git) | tak |

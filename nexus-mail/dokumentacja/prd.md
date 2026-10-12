@@ -29,7 +29,7 @@ który nie wynosi poczty poza kontrolę użytkownika.
 | Nexus (asystent) | streszczenia, szkice odpowiedzi, ton, tłumaczenie, szybkie odpowiedzi, klasyfikacja, wydarzenia i zadania z poczty, pytania do skrzynki, pomoc w redaktorze; wyłącznie przez asystenta Nexusa, akcje po potwierdzeniu | ADR-0024, ADR-0073 (F12) |
 | Administracja | RBAC 4 role, domeny, użytkownicy, audyt, ślad wiadomości | ADR-0025 (F13) |
 | Aplikacje | desktop Windows/macOS/Linux (Tauri), Android/iOS (Expo) | F11 |
-| Marka | logo spójne z Nexus, design system z 4 motywami (Light, Dark, AMOLED, Midnight), WCAG 2.2 AA | ADR-0009, ADR-0013 |
+| Marka | logo spójne z Nexus, design system z 4 motywami (Light, Dark, AMOLED, Midnight), WCAG 2.2 AA | ADR-0009, ADR-0089 |
 
 ## Wymagania niefunkcjonalne
 

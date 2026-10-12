@@ -20,7 +20,7 @@
 | **Odbiorcy** | deweloper zasobów znaku, deweloper aplikacji web, desktop i mobile |
 | **Przeznaczenie** | Wykazuje zasoby tworzone przez generator znaku i miejsca, do których trafiają po decyzji właściciela, a deweloper na tej podstawie przenosi je do aplikacji. |
 | **Zakres** | grupy zasobów w `dist/<id>/`, ich cele w repozytorium, pobieranie zasobów przez aplikacje web, zasady generowania |
-| **Poza zakresem** | wybór znaku ([Kierunki znaku](../../../../dokumentacja/system-projektowy/znak-kierunki.md)), reguły użycia znaku ([Zasady użycia znaku](../../../../dokumentacja/system-projektowy/znak-zasady-uzycia.md)), polecenia generatora ([Pakiet brand](../README.md)) |
+| **Poza zakresem** | wybór znaku ([Kierunki znaku](../../../../dokumentacja/system-projektowy/znak-kierunki.md)), reguły użycia znaku ([Księga znaku](../../../../dokumentacja/system-projektowy/ksiega-znaku.md)), polecenia generatora ([Pakiet brand](../README.md)) |
 | **Dokument nadrzędny** | [Pakiet brand](../README.md) |
 | **Dokumenty powiązane** | [Pakiet brand](../README.md) · [Pięć kierunków do wyboru](kierunki-2026-10/README.md) · [Ikonografia](../../../../dokumentacja/system-projektowy/ikonografia.md) · [Zasoby znaku w aplikacjach web](../../../../dokumentacja/adr/0091-zasoby-znaku-w-aplikacjach-web.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-assets.py` · `aplikacja/packages/brand/scripts/sync-web.mjs` |
@@ -37,7 +37,7 @@
 
 ## 1. Wykaz zasobów
 
-Generator `scripts/build-assets.py` tworzy `dist/<id>/` (katalog poza repozytorium). Plik
+Generator `scripts/build-assets.py` tworzy `dist/<id>/` (katalog poza repozytorium); kopia kompletu zatwierdzonego kierunku leży w git w `zasoby/wysylka-glebia/`. Plik
 `index.json` zawiera rozmiar i SHA-256 każdego pliku. Tabela mówi, gdzie plik trafia po decyzji
 właściciela; kopiowanie należy do osobnego, sprawdzonego kroku, bo `apps/*` prowadzą inne zespoły.
 
