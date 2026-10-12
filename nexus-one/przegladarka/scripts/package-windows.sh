@@ -11,14 +11,19 @@
 # win-arm64 is packaged the same way; publish-windows.sh publishes win-x64 only until the owner
 # decides on the platforms of the first release (docs/adr/0057-first-release-platforms.md).
 # Both files are signed with Authenticode when the certificate is installed (sign-windows.sh);
-# --require-signature turns a missing certificate into an error. The tag is written after the
-# signature, the order the Chromium updater tooling uses, because the tag is an extra certificate
-# appended to the signed file. Without the certificate the installer is written unsigned, the tag
-# is skipped with a warning and NexusOneSetup.exe is not written (an untagged metainstaller would
-# not install the browser); test machines use the full installer.
+# the certificate is optional (owner decision 79): without it the installer is written unsigned and
+# Windows SmartScreen shows "unknown publisher". --require-signature turns a missing certificate
+# into an error. The tag is written after the signature, the order the Chromium updater tooling
+# uses, because tag_exe stores the tag as an extra certificate inside the PKCS#7 signature of the
+# file and cannot tag a file without one. Without the certificate the metainstaller is therefore
+# given a carrier signature: a throwaway self-signed certificate made for this run (subject "Nexus
+# One - carrier of the tag, not a publisher signature"), which only gives the tag a place to live,
+# is trusted by nobody and is replaced by the real signature as soon as the certificate is installed.
+# The updater reads its tag from its own image without checking that signature.
 # Needs: out/<variant>/{mini_installer.exe,UpdaterSetup.exe} (targets mini_installer and the
-# updater metainstaller of that build) and the host tag tool (target chrome/updater/tools:tag_exe,
-# NEXUS_TAG_TOOL, default out/linux-x64/tag_exe).
+# updater metainstaller of that build), the host tag tool (target chrome/updater/tools:tag_exe,
+# NEXUS_TAG_TOOL, default out/linux-x64/tag_exe), and osslsigncode and openssl for the carrier
+# signature when there is no certificate.
 set -euo pipefail
 # shellcheck source=env.sh
 . "$(dirname "$0")/env.sh"
@@ -81,24 +86,32 @@ sign_or_copy() {
   fi
 }
 
+# Signs the metainstaller with a throwaway self-signed certificate so that tag_exe can store the tag
+# in it. The certificate and its key live in the work directory of this run and are never kept.
+carrier_sign() {
+  local source="$1" target="$2"
+  openssl req -x509 -newkey rsa:3072 -nodes -keyout "${work}/carrier.key" -out "${work}/carrier.pem" -days 30 \
+    -subj "/CN=Nexus One - carrier of the tag, not a publisher signature" \
+    -addext "extendedKeyUsage=codeSigning" 2>/dev/null
+  osslsigncode sign -certs "${work}/carrier.pem" -key "${work}/carrier.key" -n "Nexus One" -h sha256 \
+    -in "${source}" -out "${target}" >/dev/null
+}
+
 sign_or_copy "${out}/mini_installer.exe" "${dest}/${installer}"
 sign_or_copy "${out}/UpdaterSetup.exe" "${work}/UpdaterSetup.signed.exe"
 rm -f "${dest}/${setup}"
-if [[ "${updater_signed}" -eq 1 ]]; then
-  "${tag_tool}" "--set-tag=${tag}" "--out=${dest}/${setup}" "${work}/UpdaterSetup.signed.exe" >/dev/null
-  [[ "$("${tag_tool}" --get-tag "${dest}/${setup}")" == "${tag}" ]] || {
-    echo "tag of ${setup} does not read back" >&2
-    exit 1
-  }
-else
-  # The tag is an extra certificate appended to a signed file, so tag_exe cannot tag an unsigned
-  # one, and an untagged metainstaller would install the updater without the browser.
-  echo "warning: ${setup} was not written: the metainstaller cannot be tagged without an Authenticode certificate" >&2
+if [[ "${updater_signed}" -eq 0 ]]; then
+  # No certificate: the tag still needs a signature to live in.
+  carrier_sign "${out}/UpdaterSetup.exe" "${work}/UpdaterSetup.signed.exe"
+  echo "warning: ${setup} carries a throwaway signature for the tag only; it is not an Authenticode signature of a publisher" >&2
 fi
+"${tag_tool}" "--set-tag=${tag}" "--out=${dest}/${setup}" "${work}/UpdaterSetup.signed.exe" >/dev/null
+[[ "$("${tag_tool}" --get-tag "${dest}/${setup}")" == "${tag}" ]] || {
+  echo "tag of ${setup} does not read back" >&2
+  exit 1
+}
 
-sums=("${installer}")
-[[ -f "${dest}/${setup}" ]] && sums+=("${setup}")
-(cd "${dest}" && sha256sum "${sums[@]}" >"SHA256SUMS-${variant}")
+(cd "${dest}" && sha256sum "${installer}" "${setup}" >"SHA256SUMS-${variant}")
 echo "${dest}/${installer}"
-[[ -f "${dest}/${setup}" ]] && echo "${dest}/${setup}"
+echo "${dest}/${setup}"
 exit 0
