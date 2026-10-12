@@ -10,6 +10,6 @@
 Klienci nie pokazują komunikatów, liczników ani blokad limitów wysyłania, odbierania i przydziału skrzynki zależnych od planu
 (także w planie bezpłatnym). Usunięto tekst „Skrzynka jest pełna” (`errors.overQuota`) i odpowiednik w webmailu
 (`rejectOverQuota`); odmowa serwera z tej przyczyny jest zwykłym niepowodzeniem z ogólnym komunikatem. Klienci nie mają liczników
-zużycia ani blokad wysyłki. Zostają: ograniczenie tempa żądań do BFF (ochrona przed nadużyciem, ADR-0081, niezależne od planu),
+zużycia ani blokad wysyłki. Zostają: ograniczenie tempa żądań do serwera aplikacji (BFF) (ochrona przed nadużyciem, ADR-0081, niezależne od planu),
 limit rozmiaru załącznika podawany przez serwer (`maxSizeUpload`) oraz ograniczenia asystenta Nexus, który należy do planu
-(decyzja 33). Dzienny limit wysyłki planu w cenniku Home (`poczta_wysylka_dzien`) nie trafia do klientów (decyzja otwarta W7).
+(decyzja 33). Dzienny limit wysyłki planu w cenniku Home (`poczta_wysylka_dzien`) nie trafia do klientów (decyzja otwarta, rozstrzyga zespół platformy).
