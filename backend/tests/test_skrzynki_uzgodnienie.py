@@ -18,11 +18,13 @@ from skrzynki_pomoc import (  # noqa: F401
     database,
     klient,
     konto_portalu,
-    powitania,
+    nowe_haslo,
+    podepnij_w_poczcie,
     serwer_imap,
     settings,
     ustawienia,
     ustawienia_skrzynek,
+    zaloz_skrzynke,
     zmien_subskrypcje,
 )
 from sqlalchemy import select
@@ -66,7 +68,7 @@ async def test_wygasla_subskrypcja_wstrzymuje_a_odnowiona_wznawia(
     atrapa: AtrapaStalwarta,
 ) -> None:
     owner = await konto_portalu(database)
-    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "jan")
+    skrzynka = await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "jan")
     (wpis,) = load_accounts(settings, owner)
     await zmien_subskrypcje(database, owner, "professional", "anulowana")
     teraz = utcnow()
@@ -106,7 +108,7 @@ async def test_po_30_dniach_eksport_do_plikow_i_skasowanie(
     serwer_imap: MailServer,
 ) -> None:
     owner = await konto_portalu(database)
-    await uslugi.zaloz(settings, ustawienia, database, klient, owner, "jan")
+    await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "jan")
     serwer_imap.add("INBOX", raw_message("Faktura za wrzesień"))
     serwer_imap.add("INBOX", raw_message("Umowa", message_id="<m2@example.pl>"))
     serwer_imap.add("Wysłane", raw_message("Odpowiedź", message_id="<m3@example.pl>"))
@@ -144,7 +146,7 @@ async def test_nieudany_eksport_ponawiany_potem_skasowanie_bez_niego(
 ) -> None:
     # Bez atrapy IMAP eksport nie połączy się z serwerem poczty (127.0.0.1:1).
     owner = await konto_portalu(database)
-    await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ola")
+    await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "ola")
     await zmien_subskrypcje(database, owner, "professional", "brak")
     poczatek = utcnow()
     await uzgodnij(settings, ustawienia, database, klient, poczatek)
@@ -170,7 +172,7 @@ async def test_nizszy_plan_wstrzymuje_nadmiarowe_skrzynki_i_zmienia_limit(
 ) -> None:
     owner = await konto_portalu(database, plan="professional", status="aktywna")
     for nazwa in ("pierwsza", "druga", "trzecia"):
-        await uslugi.zaloz(settings, ustawienia, database, klient, owner, nazwa)
+        await zaloz_skrzynke(settings, ustawienia, database, klient, owner, nazwa)
     await zmien_subskrypcje(database, owner, "premium", "aktywna")
 
     wynik = await uzgodnij(settings, ustawienia, database, klient)
@@ -194,7 +196,7 @@ async def test_uzgodnienie_zapisuje_zajetosc(
     atrapa: AtrapaStalwarta,
 ) -> None:
     owner = await konto_portalu(database)
-    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ewa")
+    skrzynka = await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "ewa")
     atrapa.konta[skrzynka.stalwart_id].uzyte_bajty = 3 * MB
 
     await uzgodnij(settings, ustawienia, database, klient)
@@ -211,12 +213,10 @@ async def test_zakladana_bez_wpisu_w_poczcie_jest_cofana(
     atrapa: AtrapaStalwarta,
 ) -> None:
     owner = await konto_portalu(database)
-    atrapa.zgub_odpowiedz_na = "x:Account/set"
-    try:
-        await uslugi.zaloz(settings, ustawienia, database, klient, owner, "kasia")
-    except uslugi.BladSkrzynki:
-        pass
-    atrapa.zgub_odpowiedz_na = ""
+    # Stan po przerwanym zakładaniu (sprzed decyzji 33 i 34): konto na serwerze, wiersz „zakladana”, brak wpisu w Poczcie.
+    await klient.zaloz_konto("kasia", DOMENA, nowe_haslo(), 0, "")
+    async with database.session() as session:
+        session.add(Skrzynka(owner_id=owner, adres="kasia@nexus.mail.pl", stan=STAN_ZAKLADANA))
     assert atrapa.konto_adresu("kasia@nexus.mail.pl") is not None
 
     # Świeża — zakładanie może jeszcze trwać.
@@ -229,7 +229,7 @@ async def test_zakladana_bez_wpisu_w_poczcie_jest_cofana(
     assert wynik["cofniete"] == 1
     assert atrapa.konto_adresu("kasia@nexus.mail.pl") is None
     assert await uslugi.skrzynki_konta(database, owner) == []
-    assert (await uslugi.sprawdz_nazwe(ustawienia, database, "kasia"))["wolny"]
+    assert not await uslugi.adres_zajety(database, "kasia@nexus.mail.pl")
 
 
 async def test_zakladana_z_kontem_i_wpisem_jest_dokonczona(
@@ -240,9 +240,9 @@ async def test_zakladana_z_kontem_i_wpisem_jest_dokonczona(
     atrapa: AtrapaStalwarta,
 ) -> None:
     owner = await konto_portalu(database)
-    haslo = uslugi.nowe_haslo()
+    haslo = nowe_haslo()
     stalwart_id = await klient.zaloz_konto("adam", DOMENA, haslo, 2048 * MB, "")
-    uslugi.podepnij_w_poczcie(settings, ustawienia, owner, "adam@nexus.mail.pl", haslo, "Adam")
+    podepnij_w_poczcie(settings, ustawienia, owner, "adam@nexus.mail.pl", haslo, "Adam")
     async with database.session() as session:
         session.add(
             Skrzynka(
@@ -268,7 +268,7 @@ async def test_uzgodnienie_konczy_przerwane_usuwanie(
     atrapa: AtrapaStalwarta,
 ) -> None:
     owner = await konto_portalu(database)
-    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "igor")
+    skrzynka = await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "igor")
     atrapa.awaria = "polaczenie"
     await uslugi.usun(settings, ustawienia, database, klient, owner, skrzynka.id, "igor@nexus.mail.pl")
     assert (await _jedyna(database, owner)).stan == STAN_USUWANA
@@ -290,8 +290,8 @@ async def test_blad_jednej_skrzynki_nie_zatrzymuje_pozostalych(
 ) -> None:
     pierwszy = await konto_portalu(database)
     drugi = await konto_portalu(database)
-    zniknieta = await uslugi.zaloz(settings, ustawienia, database, klient, pierwszy, "znika")
-    await uslugi.zaloz(settings, ustawienia, database, klient, drugi, "zostaje")
+    zniknieta = await zaloz_skrzynke(settings, ustawienia, database, klient, pierwszy, "znika")
+    await zaloz_skrzynke(settings, ustawienia, database, klient, drugi, "zostaje")
     del atrapa.konta[zniknieta.stalwart_id]
     await zmien_subskrypcje(database, drugi, "professional", "anulowana")
 
@@ -313,7 +313,7 @@ async def test_zlecony_eksport_bez_skasowania(
 ) -> None:
     owner = await konto_portalu(database)
     obcy = await konto_portalu(database)
-    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ala")
+    skrzynka = await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "ala")
     serwer_imap.add("INBOX", raw_message("Zdjęcia z wakacji"))
 
     try:
@@ -360,7 +360,7 @@ async def test_praca_okresowa_uzgadnia_raz_na_dobe(
     atrapa: AtrapaStalwarta,
 ) -> None:
     owner = await konto_portalu(database)
-    await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ula")
+    await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "ula")
     praca = PracaSkrzynek(settings, database, ustawienia, klient)
 
     await praca.krok()
@@ -381,7 +381,7 @@ async def test_nowa_skrzynka_na_liscie_przez_72_godziny(
     atrapa: AtrapaStalwarta,
 ) -> None:
     owner = await konto_portalu(database)
-    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "nowa")
+    skrzynka = await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "nowa")
 
     assert atrapa.klucze_listy("nowe-skrzynki") == ["nowa@nexus.mail.pl"]
     assert atrapa.akcje == ["ReloadLookupStores"], "po każdej zmianie listy przeładowanie"
@@ -417,7 +417,7 @@ async def test_blad_po_zdjeciu_z_listy_i_tak_przeladowuje_listy(
     """
     bez_karencji = ustawienia_skrzynek(karencja_dni=0)
     owner = await konto_portalu(database)
-    await uslugi.zaloz(settings, bez_karencji, database, klient, owner, "ewa")
+    await zaloz_skrzynke(settings, bez_karencji, database, klient, owner, "ewa")
     await zmien_subskrypcje(database, owner, "professional", "anulowana")
     assert ("nowe-skrzynki", "ewa@nexus.mail.pl") in atrapa.klucze_wczytane
 
@@ -440,7 +440,7 @@ async def test_nieudany_wpis_na_liste_dopisuje_uzgodnienie(
     owner = await konto_portalu(database)
     atrapa.odrzuc_metode["x:MemoryLookupKey/query"] = "serverFail"
 
-    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ala")
+    skrzynka = await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "ala")
 
     assert skrzynka.stan == STAN_CZYNNA, "skrzynka działa mimo braku wpisu na liście"
     assert atrapa.klucze_listy("nowe-skrzynki") == []
@@ -461,8 +461,8 @@ async def test_usuniecie_i_wstrzymanie_zdejmuja_z_listy(
 ) -> None:
     owner = await konto_portalu(database)
     obcy = await konto_portalu(database)
-    usuwana = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "raz")
-    await uslugi.zaloz(settings, ustawienia, database, klient, obcy, "dwa")
+    usuwana = await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "raz")
+    await zaloz_skrzynke(settings, ustawienia, database, klient, obcy, "dwa")
     assert atrapa.klucze_listy("nowe-skrzynki") == ["dwa@nexus.mail.pl", "raz@nexus.mail.pl"]
 
     await uslugi.usun(settings, ustawienia, database, klient, owner, usuwana.id, "raz@nexus.mail.pl")
@@ -471,34 +471,3 @@ async def test_usuniecie_i_wstrzymanie_zdejmuja_z_listy(
 
     assert atrapa.klucze_listy("nowe-skrzynki") == []
 
-
-async def test_nieudane_cofniecie_zalozenia_zostawia_wiersz_do_uzgodnienia(
-    settings: Settings,
-    ustawienia: UstawieniaSkrzynek,
-    database: Database,
-    klient: KlientStalwart,
-    atrapa: AtrapaStalwarta,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    owner = await konto_portalu(database)
-
-    def zapis_i_awaria_serwera(*_argumenty: object) -> None:
-        # Plik kont Poczty się nie zapisał, a zaraz potem serwer poczty przestał odpowiadać.
-        atrapa.awaria = "polaczenie"
-        raise OSError("Brak miejsca na dysku")
-
-    monkeypatch.setattr(uslugi, "podepnij_w_poczcie", zapis_i_awaria_serwera)
-    with pytest.raises(uslugi.BladSkrzynki) as odmowa:
-        await uslugi.zaloz(settings, ustawienia, database, klient, owner, "zenon")
-
-    assert odmowa.value.status == 500
-    wiersz = await _jedyna(database, owner)
-    assert wiersz.stan == STAN_ZAKLADANA and wiersz.blad.startswith("cofnięcie")
-    assert atrapa.konto_adresu("zenon@nexus.mail.pl") is not None, "konto bez znanego hasła zostało"
-
-    atrapa.awaria = ""
-    wynik = await uzgodnij(settings, ustawienia, database, klient, utcnow() + timedelta(minutes=20))
-
-    assert wynik["cofniete"] == 1
-    assert atrapa.konto_adresu("zenon@nexus.mail.pl") is None
-    assert await uslugi.skrzynki_konta(database, owner) == []

@@ -118,10 +118,41 @@ class Settings(BaseSettings):
     porzadki_co_s: int = 3600
     porzadki_zdarzenia_dni: int = 30
     porzadki_osierocone_h: int = 24
+    porzadki_pliki_bez_rozmowy_dni: int = 90
     # Otwarte strumienie zdarzeń (SSE) jednego konta naraz, wspólnie dla wszystkich replik API;
     # 0 = bez limitu. Miejsce wraca samo po strumienie_dzierzawa_s bez odnowienia.
     strumienie_na_konto: int = 16
     strumienie_dzierzawa_s: int = 45
+    # Klucze urządzeń: ważność nowego klucza w dniach (0 = bez terminu, tylko dla własnej instalacji);
+    # klucze sprzed wprowadzenia terminów dostały w migracji 180 dni od jej wykonania.
+    klucz_urzadzenia_waznosc_dni: int = 180
+    # Tryb ostrzegawczy klucza istniejącego przed wprowadzeniem terminu i zakresu (``device_tokens.tryb_ostrzegawczy``):
+    # wygaśnięcie i wyjście poza zakres kończą się wpisem ``klucz_ostrzezenie`` w audycie, nie odrzuceniem. Po
+    # sprawdzeniu w audycie, że klienci mają ważne klucze, ustaw 0 (egzekwowanie); nowe klucze zawsze podlegają regułom.
+    klucze_ostrzegaj: bool = True
+    # Ograniczenie częstości żądań API (Valkey, okno 60 s): osobny licznik na poświadczenie
+    # (ciasteczko sesji albo klucz urządzenia) i na adres klienta; 0 = bez limitu. Adres ma pułap
+    # wyższy, bo za jednym adresem (sieć firmowa) pracuje wiele osób.
+    limit_zadan_sesja_min: int = 600
+    limit_zadan_adres_min: int = 3000
+    # Programy zewnętrzne uruchamiane przez narzędzia (``ToolContext.run_command``) dostają limity
+    # ``prlimit``: pamięć wirtualna w MiB (0 = bez limitu; modele ładowane przez mmap potrzebują dużej
+    # przestrzeni adresowej, więc limit ustawia się świadomie), największy zapisywany plik w MiB,
+    # liczba otwartych plików i czas procesora jako wielokrotność limitu czasu wywołania (programy
+    # wielowątkowe liczą czas wszystkich wątków). Liczbę zadań ogranicza ``TasksMax`` jednostki.
+    narzedzia_limit_pamieci_mb: int = 0
+    narzedzia_limit_pliku_mb: int = 8192
+    narzedzia_limit_plikow: int = 4096
+    narzedzia_cpu_mnoznik: int = 8
+    # Izolacja plikowa narzędzi: program zewnętrzny widzi w piaskownicy bwrap tylko łańcuch programów
+    # (tylko do odczytu), pliki wskazane w argumentach i katalog roboczy przebiegu. ``wlaczona`` wymaga
+    # bwrap — bez niego narzędzie kończy się błędem; ``wylaczona`` zostawia dawne działanie.
+    narzedzia_izolacja: Literal["wlaczona", "wylaczona"] = "wylaczona"
+    # Czy program w piaskownicy narzędzi widzi sieć hosta (większość narzędzi jej nie potrzebuje).
+    narzedzia_siec: bool = False
+    # Kontrola „szyfrowanie dysku” (``nexus-cli doctor``): katalog danych bez wolumenu dm-crypt to
+    # ostrzeżenie; z ``NEXUS_SZYFROWANIE_DYSKU_WYMAGANE=1`` — błąd kontroli.
+    szyfrowanie_dysku_wymagane: bool = False
     # Pula procesów roboczych (NEXUS_PULA_ROBOCZA): rozmowa zapamiętuje pulę, na której leży zapis
     # jej sesji CLI, i wraca do niej. Pusta pula obsługuje każdą rozmowę. Zadanie oczekujące dłużej
     # niż pula_przejecie_s może przejąć każda pula — sesję odtwarza wtedy migawka z magazynu.
@@ -285,6 +316,12 @@ class Settings(BaseSettings):
     home_wystawca: str = ""
     home_klient: str = "nexus-web"
     home_klucz_file: Path = Field(default_factory=_w_konfiguracji("home-klucz-aplikacji"))
+    # Sekret, którym Home wywołuje wewnętrzne punkty rodzin i organizacji (``/api/wewnetrzne``); bez pliku
+    # albo z pustym plikiem każde takie wywołanie dostaje 401 (``sekret_niezgodny``).
+    home_sekret_wewnetrzny_file: Path = Field(default_factory=_w_konfiguracji("home-sekret-wewnetrzny"))
+    # Sekret zdarzeń konta z Home (``POST /api/wewnetrzne/zdarzenia-konta``, nagłówek ``X-Nexus-Sekret``): osobny na
+    # aplikację, nie wspólny z punktami rodzin i organizacji; bez pliku albo z pustym plikiem zdarzenie dostaje 401.
+    home_zdarzenia_sekret_file: Path = Field(default_factory=_w_konfiguracji("home-zdarzenia-sekret"))
     # Konto Home właściciela instalacji: loguje się do przestrzeni administratora (``ADMIN_OWNER``).
     admin_sub: str = ""
 
@@ -433,6 +470,11 @@ class Settings(BaseSettings):
     agenci_max_podagentow: int = 15
     run_timeout_research_minutes: int = 360
     worker_stop_grace_s: int = 90
+    # Najwięcej plików wynikowych jednego wywołania narzędzia (0 = bez limitu).
+    narzedzia_max_plikow_wyniku: int = 200
+    # Proces roboczy nie startuje, gdy program wołany przez narzędzia agenta jest poza ścieżką usługi
+    # (ta sama kontrola co „programy narzędzi” w ``nexus-cli doctor``); wyłączone = tylko błąd w dzienniku.
+    worker_wymaga_programow: bool = True
     kod_git_name: str = "Danaco Nexus"
     kod_git_email: str = "nexus@danaco-nexus.pl"
     kod_clone_timeout_s: int = 600

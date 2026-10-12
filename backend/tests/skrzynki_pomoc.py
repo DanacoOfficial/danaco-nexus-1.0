@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import imaplib
+import secrets
+import string
 import uuid
 from collections.abc import AsyncIterator
 from datetime import timedelta
@@ -19,9 +21,12 @@ from nexus.api.auth import token_hash
 from nexus.config import Settings
 from nexus.db import Database, UserSession, utcnow
 from nexus.home import konta, rozliczenie
+from nexus.mail import ZRODLO_NEXUS, MailConfig, save_accounts
+from nexus.platnosci.uprawnienia import limity_uzytkownika
 from nexus.skrzynki import uslugi
 from nexus.skrzynki.klient import KlientStalwart
 from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
+from nexus.skrzynki.model import STAN_CZYNNA, STAN_ZAKLADANA, Skrzynka
 
 DOMENA = "nexus.mail.pl"
 HEADERS = {"X-Nexus-Request": "1"}
@@ -32,11 +37,10 @@ PORT_ATRAPY = 1
 
 
 def ustawienia_skrzynek(**zmiany: Any) -> UstawieniaSkrzynek:
-    """Moduł włączony dla wszystkich kont; serwer poczty pod adresem, który od razu odmawia."""
+    """Moduł włączony; serwer poczty pod adresem, który od razu odmawia."""
     wartosci: dict[str, Any] = {
         "stalwart_url": "http://127.0.0.1:8080",
         "stalwart_klucz": KLUCZ_API,
-        "konta": "*",
         "serwer_poczty": SERWER_ATRAPY,
         "imap_port": PORT_ATRAPY,
         "smtp_port": PORT_ATRAPY,
@@ -92,16 +96,80 @@ def klient(atrapa: AtrapaStalwarta, ustawienia: UstawieniaSkrzynek) -> KlientSta
     return KlientStalwart(ustawienia, transport=atrapa.transport())
 
 
-@pytest.fixture(autouse=True)
-def powitania(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    """Wiadomość powitalna trafia na listę zamiast do skrzynki przez IMAP."""
-    dostarczone: list[str] = []
+def nowe_haslo() -> str:
+    """Hasło skrzynki: 40 liter i cyfr, jak generował je Nexus przed decyzjami 33 i 34."""
+    return "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(40))
 
-    def dostarcz(_settings: Settings, konto: Any, *_reszta: Any) -> None:
-        dostarczone.append(konto.address)
 
-    monkeypatch.setattr(uslugi, "dostarcz_powitanie", dostarcz, raising=False)
-    return dostarczone
+def podepnij_w_poczcie(
+    settings: Settings, ustawienia: UstawieniaSkrzynek, owner: uuid.UUID, adres: str, haslo: str, nazwa: str
+) -> MailConfig:
+    """Wpis skrzynki w pliku kont modułu Poczta (źródło ``nexus``), jak zapisywał go Nexus przy zakładaniu."""
+    konta = [konto for konto in _konta_poczty(settings, owner) if adres not in (konto.id, konto.address.lower())]
+    nowe = MailConfig(
+        login=adres,
+        password=haslo,
+        address=adres,
+        name=nazwa,
+        imap_host=ustawienia.serwer_poczty,
+        imap_port=ustawienia.imap_port,
+        smtp_host=ustawienia.serwer_poczty,
+        smtp_port=ustawienia.smtp_port,
+        smtp_security="ssl",
+        id=adres,
+        label=adres,
+        zrodlo=ZRODLO_NEXUS,
+    )
+    konta.append(nowe)
+    save_accounts(settings, konta, konta[0].id, owner)
+    return nowe
+
+
+async def zaloz_skrzynke(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientStalwart,
+    owner: uuid.UUID,
+    nazwa: str,
+) -> Skrzynka:
+    """Skrzynka w stanie, w jakim zostawił ją Nexus, zanim przestał zakładać skrzynki (decyzje 33 i 34).
+
+    Produkcyjnego kodu zakładania już nie ma — skrzynkę zakłada Nexus Home. Testy usuwania, haseł aplikacji,
+    wstrzymania i uzgodnienia potrzebują jednak skrzynki, która istnieje na serwerze poczty, w bazie i w module Poczta.
+    """
+    lokalna = nazwa.strip().lower().partition("@")[0]
+    adres = f"{lokalna}@{ustawienia.domena}"
+    _, nazwa_konta = await uslugi.dane_konta(database, owner)
+    limity = await limity_uzytkownika(settings, owner)
+    skrzynka = Skrzynka(
+        owner_id=owner, adres=adres, stan=STAN_ZAKLADANA, limit_bajtow=uslugi.limit_planu(limity)
+    )
+    async with database.session() as session:
+        session.add(skrzynka)
+    haslo = nowe_haslo()
+    stalwart_id = await klient.zaloz_konto(lokalna, ustawienia.domena, haslo, skrzynka.limit_bajtow, nazwa_konta)
+    podepnij_w_poczcie(settings, ustawienia, owner, adres, haslo, nazwa_konta)
+    teraz = utcnow()
+    async with database.session() as session:
+        rekord = await session.get(Skrzynka, skrzynka.id)
+        assert rekord is not None
+        rekord.stan, rekord.stalwart_id, rekord.aktywna_od, rekord.updated_at = (
+            STAN_CZYNNA,
+            stalwart_id,
+            teraz,
+            teraz,
+        )
+    if await uslugi.wyrownaj_liste_nowych(ustawienia, database, klient, rekord, teraz):
+        await klient.przeladuj_listy()
+    return rekord
+
+
+def _konta_poczty(settings: Settings, owner: uuid.UUID) -> list[MailConfig]:
+    try:
+        return mail.load_accounts(settings, owner)
+    except mail.MailError:
+        return []
 
 
 async def konto_portalu(

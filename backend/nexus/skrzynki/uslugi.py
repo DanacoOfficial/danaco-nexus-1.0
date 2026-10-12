@@ -1,13 +1,13 @@
-"""Logika skrzynek po stronie Nexusa: stan konta, założenie skrzynki i podpięcie w module Poczta.
+"""Logika skrzynek po stronie Nexusa: stan konta, hasła aplikacji, usuwanie i uzgodnienie istniejących skrzynek.
 
 Moduł nie zna HTTP — wołają go trasy (``nexus.api.modules.skrzynki``), dobowe uzgodnienie
 w procesie roboczym i usuwanie konta. Odmowę dla użytkownika zgłasza ``BladSkrzynki`` z kodem
 HTTP i komunikatem po polsku.
 
-Skrzynka przysługuje wyłącznie przy opłaconym planie (``Limity.skrzynki`` > 0: plan płatny
-w stanie uprawniającym) — bariera płatności jest najtańszym filtrem
-antyspamowym (PLAN-USLUGI-POCZTY rozdz. 4.6). Hasło skrzynki generuje Nexus i zapisuje je tą
-samą drogą co hasła kont dodanych ręcznie (plik kont modułu Poczta, prawa 600).
+Nexus nie zakłada skrzynek (decyzje właściciela 33 i 34): konto powstaje w Nexus Home razem z adresem
+``*@nexus.mail.pl``, który jest jednocześnie skrzynką e-mail i kontem przeglądarki Nexus One, a Nexus odsyła do
+niej (``stan_konta``: ``skrzynka_konta``). Zostają skrzynki założone wcześniej przez Nexusa: ich hasła aplikacji,
+usunięcie, wstrzymanie po utracie planu i uzgodnienie z serwerem poczty.
 """
 
 from __future__ import annotations
@@ -15,45 +15,33 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import logging
-import secrets
-import string
 import uuid
 from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import delete, select
-from sqlalchemy.exc import IntegrityError
 
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, utcnow
 from nexus.logging_setup import bez_adresow, maskuj_adres
-from nexus.mail import ZRODLO_NEXUS, MailConfig, MailError, load_accounts, save_accounts
+from nexus.mail import MailConfig, MailError, load_accounts, save_accounts
 from nexus.models.konta_home import KontoHome
-from nexus.platnosci.uprawnienia import Limity, limity_uzytkownika
-from nexus.skrzynki.adresy import BladNazwy, alternatywy, nazwa_skrzynki, propozycja
-from nexus.skrzynki.klient import ISTNIEJE, BladSerweraPoczty, KlientSerweraPoczty, KontoSerwera
+from nexus.platnosci.uprawnienia import Limity
+from nexus.skrzynki.klient import BladSerweraPoczty, KlientSerweraPoczty, KontoSerwera
 from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
 from nexus.skrzynki.model import (
     STAN_CZYNNA,
     STAN_USUWANA,
     STAN_WSTRZYMANA,
-    STAN_ZAKLADANA,
     HasloAplikacji,
     NagrobekAdresu,
     Skrzynka,
 )
-from nexus.skrzynki.powitanie import dostarcz_powitanie
 
 logger = logging.getLogger(__name__)
 
 MB = 1024 * 1024
-ALFABET_HASLA = string.ascii_letters + string.digits
-DLUGOSC_HASLA = 40
 KOMUNIKAT_NIEDOSTEPNE = "Skrzynki w domenie Nexusa nie są jeszcze dostępne na tym serwerze."
-KOMUNIKAT_ZAMKNIETE = "Zakładanie skrzynek w domenie Nexusa jest jeszcze zamknięte — usługa jest w testach."
-
-# Jedno zakładanie naraz dla konta: dwa równoległe żądania mogłyby przekroczyć limit planu.
-_blokady: dict[uuid.UUID, asyncio.Lock] = {}
 
 
 def do_dziennika(skrzynka: Skrzynka) -> str:
@@ -71,33 +59,6 @@ class BladSkrzynki(Exception):
     def __init__(self, komunikat: str, status: int = 400) -> None:
         super().__init__(komunikat)
         self.status = status
-
-
-def nowe_haslo() -> str:
-    """Hasło skrzynki: 40 liter i cyfr (ok. 238 bitów), bez znaków, które serwer mógłby wziąć
-    za przedrostek skrótu hasła (``$``, ``{``, ``_``)."""
-    return "".join(secrets.choice(ALFABET_HASLA) for _ in range(DLUGOSC_HASLA))
-
-
-def liczba_skrzynek(liczba: int) -> str:
-    """„1 skrzynkę”, „2 skrzynki”, „5 skrzynek” — forma do zdania „plan obejmuje …”."""
-    if liczba == 1:
-        return "1 skrzynkę"
-    if liczba % 10 in (2, 3, 4) and liczba % 100 not in (12, 13, 14):
-        return f"{liczba} skrzynki"
-    return f"{liczba} skrzynek"
-
-
-def powod_odmowy(limity: Limity, zalozone: int) -> str:
-    """Dlaczego konto nie może założyć kolejnej skrzynki (pusty napis = może)."""
-    if limity.skrzynki <= 0:
-        if limity.probny:
-            return "Skrzynka w domenie Nexusa przysługuje przy opłaconym planie — bez niego jej nie ma."
-        return f"Plan {limity.nazwa_planu} nie obejmuje skrzynki pocztowej."
-    if zalozone >= limity.skrzynki:
-        obejmuje = liczba_skrzynek(limity.skrzynki)
-        return f"Plan {limity.nazwa_planu} obejmuje {obejmuje} — wszystkie są już założone."
-    return ""
 
 
 async def dane_konta(database: Database, owner: uuid.UUID) -> tuple[str, str]:
@@ -173,29 +134,26 @@ def opis(
     }
 
 
-def zajmujace_limit(skrzynki: list[Skrzynka]) -> list[Skrzynka]:
-    """Skrzynki liczone do limitu planu (usuwana już się nie liczy)."""
-    return [skrzynka for skrzynka in skrzynki if skrzynka.stan != STAN_USUWANA]
-
-
 async def stan_konta(
     settings: Settings, ustawienia: UstawieniaSkrzynek, database: Database, owner: uuid.UUID
 ) -> dict[str, Any]:
-    """Skrzynki konta i to, czy może założyć kolejną (z powodem odmowy)."""
+    """Skrzynki konta założone wcześniej przez Nexusa i odesłanie do skrzynki konta w Nexus Home.
+
+    ``skrzynka_konta`` to adres konta Home (jednocześnie skrzynka, gdy kończy się na domenie Nexusa) i adres panelu
+    konta, w którym użytkownik nią zarządza; Nexus nie zakłada skrzynek (decyzje 33 i 34).
+    """
     skrzynki = await skrzynki_konta(database, owner)
     hasla = await hasla_konta(database, owner)
-    email, nazwa_konta = await dane_konta(database, owner)
-    otwarte = ustawienia.wlaczone and ustawienia.otwarte_dla(owner, email)
-    wynik: dict[str, Any] = {
+    email, _ = await dane_konta(database, owner)
+    return {
         "wlaczone": ustawienia.wlaczone,
-        "dostepne": ustawienia.wlaczone and (otwarte or bool(skrzynki)),
-        "mozna_zalozyc": False,
-        "powod": "",
+        "dostepne": ustawienia.wlaczone and bool(skrzynki),
         "domena": ustawienia.domena,
-        "limit": 0,
-        "plan": "",
-        "przestrzen_bajtow": 0,
-        "propozycja": propozycja(nazwa_konta, email, ustawienia.domena),
+        "skrzynka_konta": {
+            "adres": email,
+            "w_domenie_nexusa": email.strip().lower().endswith(f"@{ustawienia.domena}"),
+            "panel_url": f"{settings.home_url.rstrip('/')}/konto" if settings.home_url else "",
+        },
         "serwer": {
             "host": ustawienia.serwer_poczty,
             "imap_port": ustawienia.imap_port,
@@ -203,17 +161,6 @@ async def stan_konta(
         },
         "skrzynki": [opis(skrzynka, ustawienia, hasla) for skrzynka in skrzynki],
     }
-    if not ustawienia.wlaczone:
-        wynik["powod"] = KOMUNIKAT_NIEDOSTEPNE
-        return wynik
-    if not otwarte:
-        wynik["powod"] = KOMUNIKAT_ZAMKNIETE
-        return wynik
-    limity = await limity_uzytkownika(settings, owner)
-    wynik.update(limit=limity.skrzynki, plan=limity.nazwa_planu, przestrzen_bajtow=limit_planu(limity))
-    wynik["powod"] = powod_odmowy(limity, len(zajmujace_limit(skrzynki)))
-    wynik["mozna_zalozyc"] = not wynik["powod"]
-    return wynik
 
 
 # --- lista nowych skrzynek ---
@@ -306,31 +253,7 @@ async def adres_zajety(database: Database, adres: str) -> bool:
         return (await session.get(NagrobekAdresu, skrot_adresu(adres))) is not None
 
 
-async def sprawdz_nazwe(ustawienia: UstawieniaSkrzynek, database: Database, tekst: str) -> dict[str, Any]:
-    """Czy nazwę da się wydać; przy zajętej — kilka wolnych wariantów."""
-    try:
-        nazwa = nazwa_skrzynki(tekst, ustawienia.domena)
-    except BladNazwy as blad:
-        return {"nazwa": "", "adres": "", "wolny": False, "powod": str(blad), "propozycje": []}
-    adres = f"{nazwa}@{ustawienia.domena}"
-    if not await adres_zajety(database, adres):
-        return {"nazwa": nazwa, "adres": adres, "wolny": True, "powod": "", "propozycje": []}
-    propozycje: list[str] = []
-    for wariant in alternatywy(nazwa, ustawienia.domena):
-        if not await adres_zajety(database, f"{wariant}@{ustawienia.domena}"):
-            propozycje.append(wariant)
-        if len(propozycje) == 3:
-            break
-    return {
-        "nazwa": nazwa,
-        "adres": adres,
-        "wolny": False,
-        "powod": f"Adres {adres} jest już zajęty.",
-        "propozycje": propozycje,
-    }
-
-
-# --- podpięcie w module Poczta ---
+# --- wpis skrzynki w module Poczta ---
 
 
 def _konta_poczty(settings: Settings, owner: uuid.UUID) -> list[MailConfig]:
@@ -338,36 +261,6 @@ def _konta_poczty(settings: Settings, owner: uuid.UUID) -> list[MailConfig]:
         return load_accounts(settings, owner)
     except MailError:
         return []
-
-
-def podepnij_w_poczcie(
-    settings: Settings, ustawienia: UstawieniaSkrzynek, owner: uuid.UUID, adres: str, haslo: str, nazwa: str
-) -> MailConfig:
-    """Zapisuje skrzynkę jako konto modułu Poczta — bez ręcznej konfiguracji IMAP/SMTP.
-
-    Domyślna skrzynka konta się nie zmienia; skrzynka Nexusa jest domyślna tylko wtedy,
-    gdy konto nie miało żadnej innej.
-    """
-    konta = [
-        konto for konto in _konta_poczty(settings, owner) if adres not in (konto.id, konto.address.lower())
-    ]
-    nowe = MailConfig(
-        login=adres,
-        password=haslo,
-        address=adres,
-        name=nazwa,
-        imap_host=ustawienia.serwer_poczty,
-        imap_port=ustawienia.imap_port,
-        smtp_host=ustawienia.serwer_poczty,
-        smtp_port=ustawienia.smtp_port,
-        smtp_security="ssl",
-        id=adres,
-        label=adres,
-        zrodlo=ZRODLO_NEXUS,
-    )
-    konta.append(nowe)
-    save_accounts(settings, konta, konta[0].id, owner)
-    return nowe
 
 
 def konto_poczty(settings: Settings, owner: uuid.UUID, adres: str) -> MailConfig | None:
@@ -381,135 +274,6 @@ def odepnij_z_poczty(settings: Settings, owner: uuid.UUID, adres: str) -> None:
     zostaja = [konto for konto in konta if adres not in (konto.id, konto.address.lower())]
     if len(zostaja) != len(konta):
         save_accounts(settings, zostaja, zostaja[0].id if zostaja else "", owner)
-
-
-# --- założenie ---
-
-
-async def _usun_wiersz(database: Database, identyfikator: uuid.UUID) -> None:
-    async with database.session() as session:
-        await session.execute(delete(Skrzynka).where(Skrzynka.id == identyfikator))
-
-
-async def _po_nieudanym_zalozeniu(
-    database: Database, skrzynka: Skrzynka, blad: BladSerweraPoczty
-) -> BladSkrzynki:
-    """Porządki po odmowie serwera poczty; zwraca błąd dla użytkownika."""
-    if blad.polaczenie:
-        # Nie wiadomo, czy konto powstało — rozstrzyga to dobowe uzgodnienie (stan „zakladana”).
-        async with database.session() as session:
-            rekord = await session.get(Skrzynka, skrzynka.id)
-            if rekord is not None:
-                rekord.blad = str(blad)[:500]
-                rekord.updated_at = utcnow()
-        return BladSkrzynki(
-            "Serwer poczty nie odpowiedział. Nexus sam sprawdzi, czy skrzynka powstała, i dokończy "
-            "albo cofnie jej założenie — zajrzyj tu za kilka minut.",
-            503,
-        )
-    await _usun_wiersz(database, skrzynka.id)
-    if blad.rodzaj in ISTNIEJE:
-        return BladSkrzynki(f"Adres {skrzynka.adres} jest już zajęty. Wybierz inną nazwę.", 409)
-    logger.warning(
-        "Serwer poczty nie założył skrzynki %s: %s", do_dziennika(skrzynka), bez_adresow(blad)
-    )
-    return BladSkrzynki("Serwer poczty nie założył skrzynki. Spróbuj ponownie później.", 502)
-
-
-async def zaloz(
-    settings: Settings,
-    ustawienia: UstawieniaSkrzynek,
-    database: Database,
-    klient: KlientSerweraPoczty,
-    owner: uuid.UUID,
-    tekst: str,
-) -> Skrzynka:
-    """Zakłada skrzynkę ``<tekst>@<domena>`` dla konta z opłaconym planem i podpina ją w Poczcie."""
-    if not ustawienia.wlaczone:
-        raise BladSkrzynki(KOMUNIKAT_NIEDOSTEPNE, 503)
-    email, nazwa_konta = await dane_konta(database, owner)
-    if not ustawienia.otwarte_dla(owner, email):
-        raise BladSkrzynki(KOMUNIKAT_ZAMKNIETE, 403)
-    try:
-        nazwa = nazwa_skrzynki(tekst, ustawienia.domena)
-    except BladNazwy as blad:
-        raise BladSkrzynki(str(blad), 400) from blad
-    adres = f"{nazwa}@{ustawienia.domena}"
-    async with _blokady.setdefault(owner, asyncio.Lock()):
-        limity = await limity_uzytkownika(settings, owner)
-        powod = powod_odmowy(limity, len(zajmujace_limit(await skrzynki_konta(database, owner))))
-        if powod:
-            raise BladSkrzynki(powod, 402)
-        if await adres_zajety(database, adres):
-            raise BladSkrzynki(f"Adres {adres} jest już zajęty. Wybierz inną nazwę.", 409)
-        skrzynka = Skrzynka(
-            owner_id=owner, adres=adres, stan=STAN_ZAKLADANA, limit_bajtow=limit_planu(limity)
-        )
-        try:
-            async with database.session() as session:
-                session.add(skrzynka)
-        except IntegrityError as blad:
-            raise BladSkrzynki(f"Adres {adres} jest już zajęty. Wybierz inną nazwę.", 409) from blad
-        haslo = nowe_haslo()
-        try:
-            stalwart_id = await klient.zaloz_konto(
-                nazwa, ustawienia.domena, haslo, skrzynka.limit_bajtow, nazwa_konta
-            )
-        except BladSerweraPoczty as blad:
-            odmowa = await _po_nieudanym_zalozeniu(database, skrzynka, blad)
-            raise odmowa from blad
-        try:
-            konto = await asyncio.to_thread(
-                podepnij_w_poczcie, settings, ustawienia, owner, adres, haslo, nazwa_konta
-            )
-        except (OSError, MailError) as blad:
-            logger.error(
-                "Skrzynka %s bez wpisu w module Poczta — cofam założenie: %s",
-                do_dziennika(skrzynka),
-                bez_adresow(blad),
-            )
-            try:
-                await klient.usun_konto(stalwart_id)
-            except BladSerweraPoczty as blad_serwera:
-                # Konto zostało na serwerze i przyjmuje pocztę, a hasła nikt nie zna. Wiersz
-                # „zakladana” zostaje, żeby uzgodnienie (``_dokoncz_zakladanie``) je skasowało.
-                logger.error(
-                    "Nie udało się cofnąć konta %s na serwerze poczty: %s",
-                    do_dziennika(skrzynka),
-                    bez_adresow(blad_serwera),
-                )
-                async with database.session() as session:
-                    zostaje = await session.get(Skrzynka, skrzynka.id)
-                    if zostaje is not None:
-                        zostaje.blad = f"cofnięcie: {blad_serwera}"[:500]
-                        zostaje.updated_at = utcnow()
-            else:
-                await _usun_wiersz(database, skrzynka.id)
-            raise BladSkrzynki("Nie udało się zapisać skrzynki w module Poczta.", 500) from blad
-        async with database.session() as session:
-            rekord = await session.get(Skrzynka, skrzynka.id)
-            assert rekord is not None
-            teraz = utcnow()
-            rekord.stan = STAN_CZYNNA
-            rekord.stalwart_id = stalwart_id
-            rekord.aktywna_od = teraz
-            rekord.blad = ""
-            rekord.updated_at = teraz
-    try:
-        await asyncio.to_thread(dostarcz_powitanie, settings, konto, ustawienia.karencja_dni)
-    except (OSError, MailError) as blad:
-        # Skrzynka działa; ten sam tekst o końcówce adresu pokazuje interfejs po założeniu.
-        logger.warning("Skrzynka %s bez wiadomości powitalnej: %s", do_dziennika(rekord), bez_adresow(blad))
-    try:
-        if await wyrownaj_liste_nowych(ustawienia, database, klient, rekord, teraz):
-            await klient.przeladuj_listy()
-    except BladSerweraPoczty as blad:
-        # Skrzynka działa; wpis na liście nowych dopisze uzgodnienie.
-        logger.warning(
-            "Skrzynka %s bez wpisu na liście nowych skrzynek: %s", do_dziennika(rekord), bez_adresow(blad)
-        )
-    logger.info("Założono skrzynkę %s dla konta %s.", do_dziennika(rekord), owner)
-    return rekord
 
 
 # --- hasła aplikacji ---

@@ -28,7 +28,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Request, WebSocket, WebSocketDisconnect
 from sqlalchemy import select
 
-from nexus.api.auth import DEVICE_TOKEN_PREFIX, require_session, token_hash
+from nexus.api.auth import DEVICE_TOKEN_PREFIX, klucz_wygasl, require_session, token_hash
 from nexus.db import Database, DeviceToken, UserSession, utcnow
 from nexus.pulpit import (
     ONLINE_STALE_SECONDS,
@@ -74,13 +74,18 @@ def _broker(websocket_or_request: WebSocket | Request) -> MemoryBroker | RedisAs
     return broker
 
 
-async def _device_for_token(database: Database, token: str) -> dict[str, str] | None:
+def _termin_odrzuca(record: DeviceToken, ostrzegaj: bool) -> bool:
+    """Czy minięty termin klucza kończy połączenie (klucz w trybie ostrzegawczym przy włączonym trybie — nie)."""
+    return klucz_wygasl(record) and not (ostrzegaj and record.tryb_ostrzegawczy)
+
+
+async def _device_for_token(database: Database, token: str, ostrzegaj: bool = False) -> dict[str, str] | None:
     """Opis komputera dla ważnego klucza urządzenia rodzaju ``desktop``."""
     if not token.startswith(DEVICE_TOKEN_PREFIX):
         return None
     async with database.session() as session:
         record = await session.scalar(select(DeviceToken).where(DeviceToken.token_hash == token_hash(token)))
-        if record is None or record.revoked or record.kind != "desktop":
+        if record is None or record.revoked or _termin_odrzuca(record, ostrzegaj) or record.kind != "desktop":
             return None
         record.last_used_at = utcnow()
         return {
@@ -91,10 +96,10 @@ async def _device_for_token(database: Database, token: str) -> dict[str, str] | 
         }
 
 
-async def _still_valid(database: Database, device_id: str) -> bool:
+async def _still_valid(database: Database, device_id: str, ostrzegaj: bool = False) -> bool:
     async with database.session() as session:
         record = await session.get(DeviceToken, uuid.UUID(device_id))
-    return record is not None and not record.revoked
+    return record is not None and not record.revoked and not _termin_odrzuca(record, ostrzegaj)
 
 
 def _clean(value: Any, limit: int = 100) -> str:
@@ -114,7 +119,7 @@ async def _authenticate(websocket: WebSocket) -> tuple[dict[str, str] | None, di
         if not isinstance(hello, dict) or hello.get("type") != "auth":
             return None, {}
         token = str(hello.get("token") or "")
-    return await _device_for_token(database, token), hello
+    return await _device_for_token(database, token, websocket.app.state.settings.klucze_ostrzegaj), hello
 
 
 @router.websocket("/ws")
@@ -283,7 +288,7 @@ async def _receive_loop(
         if kind == "ping":
             if time.monotonic() - checked > REVALIDATE_SECONDS:
                 checked = time.monotonic()
-                if not await _still_valid(database, device_id):
+                if not await _still_valid(database, device_id, websocket.app.state.settings.klucze_ostrzegaj):
                     revoked = {"type": "error", "message": "Klucz urządzenia został cofnięty."}
                     await websocket.send_json(revoked)
                     await websocket.close(code=CLOSE_UNAUTHORIZED)

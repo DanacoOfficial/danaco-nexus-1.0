@@ -147,88 +147,23 @@ def test_diagnostyka_liczy_wydania_i_wolne_miejsce(tmp_path: Path, monkeypatch: 
             assert "sprzataj.sh" in wynik.detail
 
 
-def test_kopia_zapasowa_w_ukladzie_ns341156_nie_liczy_biezacego_katalogu(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Na ns341156 katalog danych to samo dane/ (bez app/), a kopie leżą w dane/kopie.
-
-    Wcześniej kontrola liczyła wtedy jako kopie podkatalogi bieżącego katalogu (28.09.2026 na
-    produkcji: „ui-kit, sprzed 215 h, kopii na dysku: 27” — katalogi repozytorium).
-    """
+def test_kontrola_kopii_zapasowej_tylko_informuje(tmp_path: Path) -> None:
+    """Aplikacja nie robi kopii zapasowych (decyzja właściciela): kontrola zawsze ostrzega, nigdy nie ocenia kopii."""
     from nexus.config import Settings
     from nexus.doctor import check_kopia_zapasowa
-
-    dane = tmp_path / "dane"
-    dane.mkdir()
-    (tmp_path / "repozytorium" / "ui-kit").mkdir(parents=True)
-    monkeypatch.chdir(tmp_path / "repozytorium")
-
-    brak = check_kopia_zapasowa(Settings(data_dir=dane))
-    assert brak.ostrzezenie is True and str(dane / "kopie") in brak.detail
-
-    (dane / "kopie" / "20260928T031500Z").mkdir(parents=True)
-    wynik = check_kopia_zapasowa(Settings(data_dir=dane))
-    assert "20260928T031500Z" in wynik.detail and "ui-kit" not in wynik.detail
-
-
-def test_diagnostyka_pilnuje_swiezosci_kopii_zapasowej(tmp_path: Path) -> None:
-    """Kopia robi się z timera i milczy — zepsuta wychodzi dopiero w dniu odtwarzania.
-
-    Dlatego pyta o nią diagnostyka: czy katalog jest, czy cokolwiek w nim leży i czy
-    najnowsza kopia nie jest sprzed dwóch dób.
-    """
-    import os
-    import time
-
-    from nexus.config import Settings
-    from nexus.doctor import KOPIA_ALARM_H, check_kopia_zapasowa
 
     dane = tmp_path / "dane" / "app"
     dane.mkdir(parents=True)
     ustawienia = Settings(data_dir=dane)
 
-    # Mechanizm kopii usunął właściciel: brak kopii to ostrzeżenie z opisem stanu, nie błąd.
     brak = check_kopia_zapasowa(ustawienia)
-    assert brak.ok is True and brak.ostrzezenie is True
-    assert "decyzją właściciela" in brak.detail and "nie ma katalogu" in brak.detail
+    assert brak.ok is True and brak.ostrzezenie is True and "nie robi kopii" in brak.detail
 
-    kopie = tmp_path / "dane" / "kopie"
-    kopie.mkdir()
-    pusty = check_kopia_zapasowa(ustawienia)
-    assert pusty.ostrzezenie is True and "jest pusty" in pusty.detail
-
-    # Przebieg w toku (albo przerwany) nie jest kopią, nawet jeśli ma nowszy znacznik.
-    (kopie / ".w-toku-20260921T040000Z").mkdir()
-    tylko_w_toku = check_kopia_zapasowa(ustawienia)
-    assert tylko_w_toku.ostrzezenie is True and "jest pusty" in tylko_w_toku.detail
-
-    swieza = kopie / "20260921T033558Z"
-    swieza.mkdir()
-    # Sam katalog to za mało: kopia starszą wersją skryptu albo okrojona ręcznie nie ma
-    # wszystkich składników. Najdotkliwsze braki: kod (drzewo robocze bywa jedynym miejscem,
-    # gdzie istnieje) i dane kont.
-    bez_skladnikow = check_kopia_zapasowa(ustawienia)
-    assert bez_skladnikow.ok is False
-    assert "zrodla.tar.zst" in bez_skladnikow.detail and "uzytkownicy.tar.zst" in bez_skladnikow.detail
-
-    from nexus.doctor import KOPIA_MIN_BAJTOW, SKLADNIKI_KOPII
-
-    for nazwa in SKLADNIKI_KOPII:
-        (swieza / nazwa).write_bytes(b"x" * (KOPIA_MIN_BAJTOW + 1))
-    dobra = check_kopia_zapasowa(ustawienia)
-    assert dobra.ok is True and swieza.name in dobra.detail
-
-    # Urwany plik (zabrakło miejsca w połowie zapisu) też ma być widoczny.
-    (swieza / "zrodla.tar.zst").write_bytes(b"x")
-    urwana = check_kopia_zapasowa(ustawienia)
-    assert urwana.ok is False and "urwany" in urwana.detail
-    (swieza / "zrodla.tar.zst").write_bytes(b"x" * (KOPIA_MIN_BAJTOW + 1))
-
-    # Kopia sprzed trzech dób to nie „opóźnienie”, tylko zepsuty mechanizm kopii.
-    stara = time.time() - (KOPIA_ALARM_H + 24) * 3600
-    os.utime(swieza, (stara, stara))
-    przeterminowana = check_kopia_zapasowa(ustawienia)
-    assert przeterminowana.ok is False and "nie powstaje" in przeterminowana.detail
+    # Katalog o nazwie „kopie” nie zmienia wyniku: kopii nie ocenia się ani z wieku, ani ze składników.
+    (tmp_path / "dane" / "kopie" / "20260921T033558Z").mkdir(parents=True)
+    z_katalogiem = check_kopia_zapasowa(ustawienia)
+    assert z_katalogiem.ok is True and z_katalogiem.ostrzezenie is True
+    assert "20260921T033558Z" not in z_katalogiem.detail
 
 
 def test_ograniczony_ruch_zeruje_takze_opoznienia() -> None:

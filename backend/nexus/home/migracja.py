@@ -66,8 +66,9 @@ async def stan(settings: Settings, database: Database) -> StanTabel:
     konta: list[uuid.UUID] = []
     async with database.session() as session:
         for tabela in istniejace:
+            # Nazwa tabeli pochodzi z zamkniętego wykazu ``TABELE``, nie z danych użytkownika.
             wiersze[tabela] = int(
-                (await session.execute(text(f"SELECT count(*) FROM {tabela}"))).scalar_one()
+                (await session.execute(text(f"SELECT count(*) FROM {tabela}"))).scalar_one()  # nosec B608
             )
         if "portal_users" in istniejace:
             surowe = (

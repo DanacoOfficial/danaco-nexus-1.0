@@ -398,6 +398,9 @@ export function DevicesPage() {
                       <span className="block truncate text-sm font-medium">{device.name}</span>
                       <span className="block truncate text-xs text-muted">
                         {LIST_LABELS[device.kind] ?? device.kind} · ostatnio: {formatDate(device.last_used_at)}
+                        {device.expired
+                          ? " · klucz wygasł — wydaj nowy"
+                          : device.expires_at && ` · ważny do ${formatDate(device.expires_at)}`}
                         {device.wylogowuje_okno && " · „Cofnij” wyloguje też okno aplikacji"}
                       </span>
                     </span>

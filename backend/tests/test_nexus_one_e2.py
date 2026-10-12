@@ -170,7 +170,12 @@ def _klient_z_planem(
     home: AtrapaHome, plan: str | None = "professional", **opcje: str
 ) -> tuple[dict, uuid.UUID, uuid.UUID]:
     limity = {**LIMITY_PRO, "synchronizacja": 0 if plan in (None, "premium") else 1}
-    konto = home.konto(plan=plan or "premium", nexus_active=plan is not None, limity=limity)
+    konto = home.konto(
+        plan=plan or "premium",
+        nazwa_planu=(plan or "premium").capitalize(),
+        nexus_active=plan is not None,
+        limity=limity,
+    )
     return _tokeny(home, konto.sub, **opcje), konto.sub, konto.sub
 
 
@@ -344,6 +349,9 @@ def test_dostep_odmowy(
     assert (
         odpowiedz.json()["kod"] == "wymagana_synchronizacja_chmury" and odpowiedz.json()["zakup_url"] == ZAKUP
     )
+    # Komunikat powstaje z danych planu konta, a nie ze stałej listy planów.
+    assert odpowiedz.json()["komunikat"].startswith("Plan Premium nie obejmuje synchronizacji")
+    assert "Professional" not in odpowiedz.json()["komunikat"]
     # Bez aktywnego planu: wspólne 402 usługi Nexus.
     bez_planu, _, _ = _klient_z_planem(home, None)
     assert client.post(DOSTEP, headers=_bearer(bez_planu)).json()["kod"] == "wymagana_usluga_nexus"

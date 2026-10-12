@@ -48,6 +48,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_edycja_plikow_kod.py` | Zapis pliku z okna (decyzja 2.3: nadpisanie) – część serwera Kodu | zespół (git) | tak |
 | `test_file_service.py` | Pliki widziane przez narzędzia: tylko pliki konta, dla którego pracuje narzędzie | zespół (git) | tak |
 | `test_higiena.py` | Higiena komentarzy w kodzie backendu: bez kodów roboczych i bez kroniki zmian | zespół (git) | tak |
+| `test_gotowosc_procesu_roboczego.py` | Gotowość procesu roboczego: brak programu narzędzi zatrzymuje start albo tylko zapisuje błąd | zespół (git) | tak |
 | `test_identyfikator_procesu_roboczego.py` | Identyfikator procesu roboczego nie powtarza się, gdy nowy proces dostanie PID poprzedniego | zespół (git) | tak |
 | `test_importy.py` | Moduły, od których startuje usługa, importują się w świeżym interpreterze | zespół (git) | tak |
 | `test_incognito.py` | Rozmowy incognito: poza listą, eksportem, Plikami, historią i bazą wiedzy; kasowane po końcu | zespół (git) | tak |
@@ -87,6 +88,9 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_kontrole_rola_bazy.py` | Kontrola „rola bazy”: ostrzeżenie, gdy aplikacja łączy się z PostgreSQL superużytkownikiem | zespół (git) | tak |
 | `test_korespondencja.py` | Korespondencja stała Nexusa: szablony, nadawca i kolejka wysyłki | zespół (git) | tak |
 | `test_kredyty.py` | Kredyty konta: cennik pracy w Nexusie i rozliczenie w księdze Nexus Home | zespół (git) | tak |
+| `test_licznik_prob.py` | Licznik nieudanych prób w Valkey: blokada po limicie, zerowanie po sukcesie, rezerwa w pamięci | zespół (git) | tak |
+| `test_wylogowanie_zaplecza.py` | Odbiorca wylogowania jednokrotnego z Home: podpis, jednorazowość `jti`, skutek dla sesji | zespół (git) | tak |
+| `test_zakres_narzedzi_klucza.py` | Narzędzia agenta ograniczone do zakresów klucza urządzenia, którym zlecono przebieg | zespół (git) | tak |
 | `test_licznik_logowan.py` | Licznik nieudanych prób logowania nie zostawia w pamięci wpisów, które niczego nie blokują | zespół (git) | tak |
 | `test_limit_zadan_komunikat.py` | Komunikat odmowy przy pełnym limicie zadań naraz (audyt 7.15, karta 4.16) | zespół (git) | tak |
 | `test_metryki_alarmy.py` | Metryki Prometheus, punkt gotowości, identyfikator żądania i alarmy progowe | zespół (git) | tak |
@@ -102,6 +106,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_narzedzie_srodowisko.py` | Narzędzie ``srodowisko`` (strefy środowisk: Windows) z atrapą usługi ``danaco-srodowiska`` | zespół (git) | tak |
 | `test_nexus_cli.py` | `deploy/nexus-cli.sh` uruchamia kod wersji etapu, a nie drzewa roboczego | zespół (git) | tak |
 | `test_nexus_one.py` | Token Nexus One z Nexus Home w API asystenta i chmury: zakresy, odbiorca, 402, uprawnienia, SSE | zespół (git) | tak |
+| `test_rodziny_organizacje.py` | Rodziny i organizacje (E5): członkostwo, zaproszenia, zasady Chromium dziecka i organizacji, katalog zasad, usunięcie konta, punkty wewnętrzne dla Home | zespół (git) | tak |
 | `test_nexus_one_e2.py` | Nexus One E2 i E6: dostęp WebDAV urządzenia, zasady profilu, następne wydarzenia kalendarza | zespół (git) | tak |
 | `test_nowosci.py` | „Co nowego”: wykaz zmian wydania czytany z dziennika zmian | zespół (git) | tak |
 | `test_obrazy_gumka.py` | Gumka z edytora obrazu w Plikach: maska jako data URL PNG → zlecenie 202 → nowy plik | zespół (git) | tak |

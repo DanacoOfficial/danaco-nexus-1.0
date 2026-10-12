@@ -11,7 +11,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Magazyn klucza urządzenia na prawdziwym Android Keystore (EncryptedSharedPreferences). */
+/** Magazyn klucza urządzenia na prawdziwym Android Keystore (AES-256-GCM). */
 @RunWith(AndroidJUnit4::class)
 class DeviceKeyStoreInstrumentedTest {
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()

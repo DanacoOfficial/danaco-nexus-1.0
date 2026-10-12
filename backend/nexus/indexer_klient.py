@@ -61,6 +61,9 @@ class ZdalnaBazaWiedzy:
     def delete(self, file_id: uuid.UUID) -> None:
         self._wyslij("/usun", {"file_id": str(file_id)})
 
+    def file_ids(self) -> set[str]:
+        return set(self._wyslij("/identyfikatory", {})["file_ids"])
+
     def search(
         self,
         query: str,

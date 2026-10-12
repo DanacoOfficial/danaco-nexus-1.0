@@ -287,9 +287,21 @@ class Worker:
         """Kończy pobieranie nowych zadań (bieżące są dokańczane w czasie ``worker_stop_grace_s``)."""
         self._stopping.set()
 
+    def _sprawdz_programy_narzedzi(self) -> None:
+        """Gotowość procesu: każdy program wołany przez narzędzia musi być na ścieżce usługi."""
+        from nexus.doctor import check_programy_narzedzi
+
+        wynik = check_programy_narzedzi()
+        if wynik.ok:
+            return
+        if self._settings.worker_wymaga_programow:
+            raise RuntimeError(f"Proces roboczy nie jest gotowy: {wynik.detail}")
+        logger.error("Brakuje programów narzędzi (start mimo to): %s", wynik.detail)
+
     async def run(self) -> None:
         """Główna pętla procesu roboczego."""
         await self._database.wymagaj_aktualnego_schematu()
+        self._sprawdz_programy_narzedzi()
         # Sprawdzenie bwrap i lista sekretów łańcucha w tle, zanim ruszą przebiegi (też wznowione).
         asyncio.get_running_loop().run_in_executor(None, piaskownica.przygotuj)
         recovered = await recover_stale_runs(self._database, self._worker_id, self._settings.run_resume_max)

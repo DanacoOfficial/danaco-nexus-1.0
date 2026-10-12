@@ -15,13 +15,25 @@ from __future__ import annotations
 
 import secrets
 import uuid
+from datetime import timedelta
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, exists, select
 
-from nexus.api.auth import DEVICE_TOKEN_PREFIX, require_session, token_hash, token_sesji, wlasciciel
+from nexus import audyt
+from nexus.api import zakresy
+from nexus.api.auth import (
+    DEVICE_TOKEN_PREFIX,
+    audytuj,
+    client_ip,
+    klucz_wygasl,
+    require_session,
+    token_hash,
+    token_sesji,
+    wlasciciel,
+)
 from nexus.db import Conversation, Database, DeviceToken, UserSession, utcnow
 from nexus.models.nexus_one import OidcHasloChmury
 
@@ -35,6 +47,8 @@ class NewDevice(BaseModel):
     # wklejany w Nexus Desktop) — sesji przeglądarki, która go wydała, nie wiążemy, bo jego
     # cofnięcie wylogowałoby tę przeglądarkę. Okno aplikacji pola nie wysyła.
     dla_innego_urzadzenia: bool = False
+    # Ważność w dniach; pominięta — wartość instalacji (``NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI``).
+    waznosc_dni: int | None = Field(default=None, ge=1, le=730)
 
 
 def _require_browser_login(request: Request) -> None:
@@ -52,6 +66,9 @@ def _payload(record: DeviceToken, zywe_sesje: set[str] | None = None) -> dict[st
         "kind": record.kind,
         "created_at": record.created_at.isoformat(),
         "last_used_at": record.last_used_at.isoformat() if record.last_used_at else None,
+        "expires_at": record.expires_at.isoformat() if record.expires_at else None,
+        "expired": klucz_wygasl(record),
+        "scope": sorted(zakresy.odczytaj(record.scope, record.kind)),
         "revoked": record.revoked,
         # Czy cofnięcie klucza wyloguje też okno aplikacji, które go założyło. Tylko wtedy,
         # gdy ta sesja jeszcze trwa: okno zalogowane ponownie po wygaśnięciu sesji (30 dni)
@@ -120,16 +137,27 @@ async def create_device(
     _require_browser_login(request)
     token = DEVICE_TOKEN_PREFIX + secrets.token_urlsafe(32)
     sesja = None if payload.dla_innego_urzadzenia else token_hash(token_sesji(request))
+    ustawienia = request.app.state.settings
+    dni = payload.waznosc_dni if payload.waznosc_dni is not None else ustawienia.klucz_urzadzenia_waznosc_dni
     record = DeviceToken(
         token_hash=token_hash(token),
         owner_id=owner,
         name=payload.name.strip(),
         kind=payload.kind,
         sesja_hash=sesja,
+        expires_at=utcnow() + timedelta(days=dni) if dni > 0 else None,
+        scope=zakresy.zapisz(zakresy.zakresy_rodzaju(payload.kind)),
     )
     database: Database = request.app.state.database
     async with database.session() as session:
         session.add(record)
+    await audytuj(
+        request,
+        audyt.KLUCZ_WYDANY,
+        owner,
+        str(record.id),
+        szczegoly={"nazwa": record.name, "rodzaj": record.kind, "zakres": record.scope},
+    )
     return {**_payload(record), "token": token}
 
 
@@ -156,5 +184,16 @@ async def revoke_device(
                         UserSession.token_hash == record.sesja_hash, UserSession.owner_id == owner
                     )
                 )
+            session.add(
+                audyt.wpis(
+                    dzialanie=audyt.KLUCZ_COFNIETY,
+                    podmiot_rodzaj=getattr(request.state, "podmiot", ("sesja", ""))[0],
+                    podmiot_id=getattr(request.state, "podmiot", ("sesja", ""))[1],
+                    owner_id=owner,
+                    przedmiot=str(record.id),
+                    adres=client_ip(request),
+                    szczegoly={"nazwa": record.name, "rodzaj": record.kind},
+                )
+            )
             return {"ok": True}
     raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono urządzenia.")

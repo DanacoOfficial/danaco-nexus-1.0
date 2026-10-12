@@ -267,7 +267,7 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 | Środowisko procesu modelu budowane od zera — adres bazy, ścieżki do plików z kluczami i adresy usług wewnętrznych nie wchodzą do piaskownicy | `backend/nexus/agent/piaskownica.py` (`--clearenv`, `ZMIENNE_DOZWOLONE`, `srodowisko`); test `test_srodowisko_serwera_nie_wchodzi_do_piaskownicy` |
 | Proces modelu w zamkniętej przestrzeni montowań: widzi katalog projektu użytkownika, profil sesji, katalog zadania i łańcuch narzędzi serwera do odczytu — nie widzi kodu produktu, pozostałych projektów na dysku, katalogu producenta ani kluczy | `backend/nexus/agent/piaskownica.py` (`bwrap`), wpięcie w `agent/runner.py`; test `backend/tests/test_piaskownica.py` |
 | Serwer narzędzi poza piaskownicą, dostępny dla modelu wyłącznie przez gniazdo — kodu produktu i poświadczeń bazy nie da się z wnętrza przeczytać | `backend/nexus/agent/most_mcp.py` |
-| Kod pisany przez model (scena animacji) renderowany w piaskownicy bez wyjścia do sieci | `backend/nexus/tools/animacja.py` |
+| Kod pisany przez model (np. scena animacji) uruchamiany przez `run_program` w piaskownicy bez wyjścia do sieci hosta (internet tylko przez pośrednika) | `backend/nexus/agent/piaskownica.py` (`bwrap`, `--unshare-all`), `backend/nexus/agent/posrednik_sieci.py` |
 | Adresy podawane narzędziom sieciowym i przeglądarce sprawdzane przed połączeniem: sieć wewnętrzna serwera i adresy prywatne odrzucane | `backend/nexus/research/web.py` (`check_url`); test `backend/tests/test_przegladarka_agenta.py` |
 | Idempotencja zdarzeń rozliczeniowych i weryfikacja podpisu webhooka | `backend/nexus/platnosci/**` |
 
@@ -335,6 +335,40 @@ Dopisane 21.09.2026, razem z CZ-16, po przeglądzie uprawnień klienta Android.
 | Przekazanie poza EOG | tak, na tych samych zasadach co pozostałe rozmowy |
 | Termin usunięcia | zrzut i tekst stają się treścią rozmowy i podlegają CZ-5 |
 | Uwaga | to jest najszersza kategoria danych w całym produkcie: na ekranie może być **wszystko**, łącznie z danymi szczególnej kategorii. Warto rozważyć ostrzeżenie w aplikacji przy pierwszym użyciu — dziś zgoda systemowa mówi tylko o „przechwytywaniu zawartości ekranu”, nie o tym, dokąd ona trafia |
+
+### CZ-18. Rodziny i organizacje: zasady profilu przeglądarki Nexus One
+
+Dopisane 11.10.2026 razem z modułem `rodziny_organizacje` (rewizja Alembic `0004`). Konta prowadzi Nexus Home;
+Nexus trzyma wyłącznie przynależność konta (`sub`) do rodziny albo organizacji i ustawienia zasad.
+
+| Pozycja | Treść |
+|---|---|
+| Cel | Wydanie przeglądarce Nexus One zasad profilu: organizacja ustawia zasady Chromium członkom, rodzic — ustawienia profilu dziecka (blokada stron albo lista dozwolonych, bezpieczne wyszukiwanie, blokada incognito) |
+| Podstawa prawna | wobec **użytkownika** — art. 6 ust. 1 lit. b RODO (wykonanie umowy). Wobec **dziecka i członka organizacji**: administratorem zasad jest rodzic albo administrator organizacji, Danaco jest podmiotem przetwarzającym (rola jak w rozdz. 3); tej podstawy nie rozstrzyga ten rejestr |
+| Kategorie osób | rodzic, dziecko pod nadzorem, administrator i członek organizacji, osoba zaproszona kodem |
+| Kategorie danych | identyfikator konta Home, adres e-mail i nazwa (przy zaproszeniu), rola, zasady (listy adresów stron, ustawienia), skrót SHA-256 kodu zaproszenia, dziennik zmian ustawień (`nadzor_zdarzenia`) |
+| Miejsce w kodzie | `backend/nexus/models/rodziny_organizacje.py`, `backend/nexus/rodziny_organizacje/`, punkty wewnętrzne `backend/nexus/api/modules/rodziny_organizacje_wewnetrzne.py`, odczyt przez przeglądarkę `GET /api/nexus-one/zasady-profilu` |
+| Odbiorcy | Nexus Home (panel konta woła punkty wewnętrzne z sekretem współdzielonym), przeglądarka Nexus One (zasady profilu); model Claude nie dostaje tych danych |
+| Przekazanie poza EOG | nie |
+| Termin usunięcia | usunięcie konta w Home usuwa członkostwa i wpisy dziennika (`backend/nexus/usuwanie_konta.py`); po odejściu ostatniego rodzica znika rodzina, a organizacja bez członków znika razem z zasadami; kody zaproszeń wygasają po 15 minutach (rodzina) i 7 dniach (organizacja) |
+| Uwaga | kontrola czasu u dziecka jest poza zakresem (decyzja otwarta); dziennik zmian ustawień nie jest dziennikiem audytowym Nexusa — wpisy `audit_log` znikają z usunięciem konta (CZ-19, decyzja 35) |
+
+### CZ-19. Dziennik audytowy działań zmieniających stan (`audit_log`)
+
+Dopisane 11.10.2026 razem z rewizją Alembic `0005`.
+
+| Pozycja | Treść |
+|---|---|
+| Cel | Rozliczalność działań wykonywanych w imieniu użytkownika: wydanie i cofnięcie klucza urządzenia, wysyłka poczty, usunięcie wydarzenia, polecenie PowerShell, publikacja i wycofanie strony, usunięcie rozmowy i projektu |
+| Podstawa prawna | uzasadniony interes administratora w bezpieczeństwie systemu (art. 6 ust. 1 lit. f RODO) wobec użytkownika; ocena równowagi interesów — **do decyzji właściciela**; okres przechowywania wpisów konta kończy się z usunięciem konta (decyzja 35) |
+| Kategorie osób | użytkownik (konto), osoby korzystające z kluczy urządzeń |
+| Kategorie danych | identyfikator konta, rodzaj i identyfikator podmiotu (sesja, urządzenie, aplikacja, agent), działanie, przedmiot, wynik, adres klienta (IP), `run_id`, krótkie szczegóły; treść poleceń PowerShell nie jest zapisywana |
+| Miejsce w kodzie | `backend/nexus/audyt.py`, `backend/nexus/models/audyt.py`, wywołania w modułach API i narzędziach; ostrzeżenia trybu ostrzegawczego kluczy (`klucz_ostrzezenie`) |
+| Odbiorcy | administrator serwera; dziennik nie wychodzi na zewnątrz |
+| Przekazanie poza EOG | nie |
+| Termin usunięcia | **natychmiast** (decyzja właściciela 35, 12.10.2026): zdarzenie Nexus Home „konto usunięte” usuwa wszystkie dane konta w Nexusie razem z jego wpisami `audit_log`. Wyzwalacz PostgreSQL nadal odrzuca każdy `UPDATE` i każde `DELETE`, z jednym wyjątkiem: `DELETE` wierszy konta ustawionego w transakcji usuwania (rewizja `0008`, `audyt.usun_wpisy_konta`). Poza usunięciem konta wpisy nie mają okresu przechowywania; osobnej retencji czasowej nie wprowadzono. Po usunięciu zostaje jeden wpis systemowy bez konta i danych osobowych (same liczby) |
+| Dane po braku opłaty | zdarzenie „dane ponad plan do usunięcia” (decyzja 36) nie usuwa wpisów audytu: konto zostaje; dopisuje wpis `dane_platne_usuniete` o usunięciu danych funkcji płatnych (rozmowy asystenta, zadania, baza wiedzy, pliki ponad przydział planu bezpłatnego) |
+| Opis rozstrzygnięcia | `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`, `dokumentacja/architektura/ARCHITEKTURA-DOCELOWA.md` rozdz. 10.3 |
 
 ## 5. Braki rejestru
 

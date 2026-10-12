@@ -1,0 +1,33 @@
+"""Gotowość procesu roboczego: brak programu wołanego przez narzędzia zatrzymuje start (albo tylko ostrzega)."""
+
+from __future__ import annotations
+
+import pytest
+
+from nexus import doctor
+from nexus.config import Settings
+from nexus.db import Database
+from nexus.kontrole import Check
+from nexus.worker import Worker
+
+
+def _worker(**ustawienia: object) -> Worker:
+    settings = Settings(database_url="sqlite+aiosqlite:///:memory:", **ustawienia)
+    return Worker(settings, Database(settings.database_url))
+
+
+def test_brak_programu_narzedzi_zatrzymuje_start(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(doctor, "check_programy_narzedzi", lambda: Check("programy narzędzi", False, "poza ścieżką: x"))
+    with pytest.raises(RuntimeError, match="nie jest gotowy: poza ścieżką: x"):
+        _worker(worker_wymaga_programow=True)._sprawdz_programy_narzedzi()
+
+
+def test_wylaczony_wymog_tylko_zapisuje_blad(monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
+    monkeypatch.setattr(doctor, "check_programy_narzedzi", lambda: Check("programy narzędzi", False, "poza ścieżką: x"))
+    _worker(worker_wymaga_programow=False)._sprawdz_programy_narzedzi()
+    assert "Brakuje programów narzędzi" in caplog.text
+
+
+def test_komplet_programow_nie_przeszkadza(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(doctor, "check_programy_narzedzi", lambda: Check("programy narzędzi", True, "wszystkie"))
+    _worker(worker_wymaga_programow=True)._sprawdz_programy_narzedzi()

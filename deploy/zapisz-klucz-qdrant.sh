@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Zakłada klucz API Qdranta (Z05): losowy klucz w dwóch plikach konfiguracji produkcji —
-# qdrant-api-key (czyta go aplikacja: NEXUS_QDRANT_API_KEY_FILE, kopia zapasowa) i qdrant.env
+# qdrant-api-key (czyta go aplikacja: NEXUS_QDRANT_API_KEY_FILE) i qdrant.env
 # (QDRANT__SERVICE__API_KEY dla jednostki danaco-nexus-qdrant, EnvironmentFile=) — oraz ten sam
 # klucz w konfiguracji przedsionka, który do czasu pełnego oddzielenia (Z30) korzysta z Qdranta
 # produkcji. Kopia w katalogu przedsionka, a nie ścieżka do produkcji: konfiguracja przedsionka

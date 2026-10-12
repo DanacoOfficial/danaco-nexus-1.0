@@ -58,6 +58,10 @@ obejmuje, mówi rozdz. 5 rejestru czynności.
 | `agenci_uzytkownika` | `backend/nexus/models/agenci.py` | tak — treść pracy (własne opisy agentów konta) | do uzupełnienia przy przeglądzie |
 | `pliki_katalogi` | `backend/nexus/models/pliki.py` | tak — nazwy i opisy katalogów konta | do uzupełnienia przy przeglądzie |
 | `ustawienia_konta` | `backend/nexus/models/ustawienia.py` | tak — preferencje konta | do uzupełnienia przy przeglądzie |
+| `rodziny`, `rodziny_czlonkowie`, `rodziny_zaproszenia`, `rodziny_zasady_dzieci` | `backend/nexus/models/rodziny_organizacje.py` | tak — przynależność kont do rodziny, role, adres e-mail osoby zaproszonej, skrót kodu zaproszenia, ustawienia profilu dziecka | CZ-18 |
+| `organizacje`, `organizacje_czlonkowie`, `organizacje_zaproszenia`, `organizacje_zasady` | `backend/nexus/models/rodziny_organizacje.py` | tak — przynależność kont do organizacji, role, adres e-mail osoby zaproszonej, skrót kodu zaproszenia, zasady Chromium | CZ-18 |
+| `audit_log` | `backend/nexus/models/audyt.py` | tak — dziennik audytowy tylko do dopisywania: podmiot (sesja, urządzenie, aplikacja, agent), identyfikator konta, działanie, przedmiot, wynik, adres klienta, `run_id` | CZ-19 |
+| `nadzor_zdarzenia` | `backend/nexus/models/rodziny_organizacje.py` | tak — dziennik zmian ustawień rodzin i organizacji (konto wykonujące, rodzaj zmiany) | CZ-18 |
 | `sessions` | `backend/nexus/db.py` | tak | CZ-2 |
 | `settings` | `backend/nexus/db.py` | skrót hasła administratora | CZ-2 |
 | `device_tokens` | `backend/nexus/db.py` | tak | CZ-9 |
@@ -158,6 +162,15 @@ to stron publikowanych modułem Twórca stron pod `/s/<adres>`: `SITE_CSP`
 (`backend/nexus/api/modules/strony.py:35-44`) dopuszcza w nich skrypty z unpkg.com,
 cdn.jsdelivr.net, cdnjs.cloudflare.com, esm.sh i cdn.tailwindcss.com oraz `connect-src https:`.
 Treść tych stron układa użytkownik i to on za nią odpowiada.
+
+### Przegląd dzienników aplikacji pod kątem treści rozmów i sekretów (11.10.2026)
+
+Wynik lektury kodu (bez uruchomienia): `backend/nexus/logging_setup.py` maskuje adresy e-mail i poświadczenia w adresach;
+treść wiadomości i odpowiedzi modelu nie trafia do dzienników wywołań `logger.*` w `agent/runner.py` ani w
+`mcp_server.py` (zapisują identyfikatory przebiegu, nazwy narzędzi, liczniki, powody). Dwa miejsca mogły wypuścić fragment
+treści i zostały zawężone: ogon komunikatu błędu CLI (z 2000 do 500 znaków, `agent/runner.py`) oraz zawartość wiersza
+standardowego wyjścia CLI spoza JSON (poziom DEBUG; teraz tylko liczba bajtów). Dziennik wykonań narzędzi
+(`tool_calls`) jest w bazie, nie w dzienniku. Przegląd próbki z produkcji (kryterium 3.5) czeka na sesję z prawami roota.
 
 ## 6. Wartości liczbowe przytoczone w dokumentach
 

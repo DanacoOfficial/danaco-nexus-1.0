@@ -134,6 +134,17 @@ describe("klucze urządzeń", () => {
     expect(KIND_HINTS.inne).toContain("gotowa aplikacja");
   });
 
+  it("pokazuje termin ważności klucza, a wygasły oznacza jako do wymiany", async () => {
+    devices.mockResolvedValue([
+      { ...klucz("1", "Telefon", false), expires_at: "2027-03-01T10:00:00Z", expired: false },
+      { ...klucz("2", "Stary laptop", false), expires_at: "2026-09-01T10:00:00Z", expired: true },
+    ]);
+    render(<DevicesPage />);
+
+    expect((await screen.findByText(/ważny do/)).textContent).toContain("2027");
+    expect((await screen.findByText(/klucz wygasł — wydaj nowy/)).textContent).toContain("ostatnio");
+  });
+
   it("moduł ma jedną nazwę: pozycja w pasku, nagłówek i pozycja w Ustawieniach", async () => {
     devices.mockResolvedValue([]);
     const { module: modul } = await import("../modules/urzadzenia");

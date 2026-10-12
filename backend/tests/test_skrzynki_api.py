@@ -1,4 +1,4 @@
-"""Trasy ``/api/poczta/skrzynki``: izolacja kont i moduł wyłączony bez ustawień Stalwarta."""
+"""Trasy ``/api/poczta/skrzynki``: odesłanie do skrzynki konta, izolacja kont, moduł wyłączony bez Stalwarta."""
 
 # Wspólne fikstury z skrzynki_pomoc są importowane i używane jako parametry testów.
 # ruff: noqa: F811
@@ -15,10 +15,10 @@ from fastapi.testclient import TestClient
 from skrzynki_pomoc import (  # noqa: F401
     HEADERS,
     konto_portalu,
-    powitania,
     sesja,
     settings,
     ustawienia_skrzynek,
+    zaloz_skrzynke,
 )
 from stalwart_atrapa import AtrapaStalwarta
 
@@ -35,6 +35,7 @@ from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
 class Srodowisko:
     client: TestClient
     settings: Settings
+    ustawienia: UstawieniaSkrzynek
     atrapa: AtrapaStalwarta
     anna: uuid.UUID
     bartek: uuid.UUID
@@ -62,7 +63,7 @@ def _przygotuj(client: TestClient, settings: Settings, ustawienia: UstawieniaSkr
         return anna, bartek, tokeny
 
     anna, bartek, tokeny = asyncio.run(konta())
-    return Srodowisko(client, settings, atrapa, anna, bartek, tokeny)
+    return Srodowisko(client, settings, ustawienia, atrapa, anna, bartek, tokeny)
 
 
 @pytest.fixture
@@ -80,60 +81,54 @@ def wylaczone(settings: Settings) -> Iterator[Srodowisko]:
 def test_trasy_wymagaja_logowania(srodowisko: Srodowisko) -> None:
     srodowisko.client.cookies.clear()
     assert srodowisko.client.get("/api/poczta/skrzynki").status_code == 401
-    assert srodowisko.client.post("/api/poczta/skrzynki", json={"nazwa": "anna"}).status_code == 401
 
 
-def test_zalozenie_widzi_tylko_wlasciciel(srodowisko: Srodowisko) -> None:
+def test_stan_odsyla_do_skrzynki_konta_home_a_zakladac_nie_wolno(srodowisko: Srodowisko) -> None:
+    """Decyzje 33 i 34: skrzynkę zakłada rejestracja w Nexus Home; Nexus tylko odsyła i obsługuje starsze skrzynki."""
     anna = srodowisko.jako(srodowisko.anna)
     stan = anna.get("/api/poczta/skrzynki").json()
-    assert stan["mozna_zalozyc"] and stan["propozycja"] == "anna.kowalska"
-    assert stan["domena"] == "nexus.mail.pl"
+    assert stan["domena"] == "nexus.mail.pl" and stan["skrzynki"] == []
+    assert stan["skrzynka_konta"]["adres"].endswith("@example.com")
+    assert not {"mozna_zalozyc", "propozycja", "limit", "plan"} & set(stan)
 
-    odpowiedz = anna.post("/api/poczta/skrzynki", json={"nazwa": "anna.kowalska"})
-    assert odpowiedz.status_code == 201, odpowiedz.text
-    assert odpowiedz.json()["skrzynka"]["adres"] == "anna.kowalska@nexus.mail.pl"
+    # Trasy zakładania skrzynki i sprawdzania nazw nie istnieją.
+    assert anna.post("/api/poczta/skrzynki", json={"nazwa": "anna.kowalska"}).status_code == 405
+    assert anna.get("/api/poczta/skrzynki/sprawdz", params={"nazwa": "anna"}).status_code in (404, 405)
 
+    _zaloz(srodowisko, srodowisko.anna, "anna.kowalska")
+    stan = anna.get("/api/poczta/skrzynki").json()
+    assert [skrzynka["adres"] for skrzynka in stan["skrzynki"]] == ["anna.kowalska@nexus.mail.pl"]
     bartek = srodowisko.jako(srodowisko.bartek)
     assert bartek.get("/api/poczta/skrzynki").json()["skrzynki"] == []
     assert bartek.get("/api/poczta/stan").json()["accounts"] == []
-    # Zajęty adres innego konta: odmowa bez ujawniania, czyj jest.
-    kolizja = bartek.post("/api/poczta/skrzynki", json={"nazwa": "anna.kowalska"})
-    assert kolizja.status_code == 409
-
-
-def test_sprawdzenie_nazwy_i_pomylka_z_obca_domena(srodowisko: Srodowisko) -> None:
-    anna = srodowisko.jako(srodowisko.anna)
-    wynik = anna.get("/api/poczta/skrzynki/sprawdz", params={"nazwa": "anna@nexus.pl"}).json()
-    assert not wynik["wolny"] and "nexus.pl" in wynik["powod"] and "innej firmy" in wynik["powod"]
-    wolny = anna.get("/api/poczta/skrzynki/sprawdz", params={"nazwa": "anna"}).json()
-    assert wolny == {
-        "nazwa": "anna",
-        "adres": "anna@nexus.mail.pl",
-        "wolny": True,
-        "powod": "",
-        "propozycje": [],
-    }
 
 
 def test_bez_ustawien_stalwarta_trasy_mowia_ze_skrzynek_nie_ma(wylaczone: Srodowisko) -> None:
     anna = wylaczone.jako(wylaczone.anna)
 
     stan = anna.get("/api/poczta/skrzynki").json()
-    zalozenie = anna.post("/api/poczta/skrzynki", json={"nazwa": "anna"})
-    sprawdzenie = anna.get("/api/poczta/skrzynki/sprawdz", params={"nazwa": "anna"})
 
     assert not stan["wlaczone"] and not stan["dostepne"] and stan["skrzynki"] == []
-    assert zalozenie.status_code == 503
-    assert sprawdzenie.status_code == 403
     assert wylaczone.atrapa.zadania == []
     # Istniejące trasy modułu Poczta działają jak przed modułem skrzynek.
     assert anna.get("/api/poczta/stan").json() == {"configured": False, "address": "", "accounts": []}
 
 
 def _zaloz(srodowisko: Srodowisko, owner: uuid.UUID, nazwa: str) -> dict[str, object]:
-    odpowiedz = srodowisko.jako(owner).post("/api/poczta/skrzynki", json={"nazwa": nazwa})
-    assert odpowiedz.status_code == 201, odpowiedz.text
-    return odpowiedz.json()["skrzynka"]
+    """Skrzynka założona wcześniej przez Nexusa (stan sprzed decyzji 33 i 34), bez trasy zakładania."""
+
+    async def zaloz() -> dict[str, object]:
+        database = srodowisko.baza()
+        try:
+            klient = srodowisko.client.app.state.klient_serwera_poczty
+            skrzynka = await zaloz_skrzynke(
+                srodowisko.settings, srodowisko.ustawienia, database, klient, owner, nazwa
+            )
+            return {"id": str(skrzynka.id), "adres": skrzynka.adres}
+        finally:
+            await database.close()
+
+    return asyncio.run(zaloz())
 
 
 def test_haslo_aplikacji_pokazane_raz_i_tylko_wlascicielowi(srodowisko: Srodowisko) -> None:
@@ -173,7 +168,6 @@ def test_usuniecie_skrzynki_tylko_przez_wlasciciela(srodowisko: Srodowisko) -> N
     assert wynik.json() == {"ok": True, "zakonczone": True}
     assert srodowisko.atrapa.konto_adresu("anna@nexus.mail.pl") is None
     assert anna.get("/api/poczta/skrzynki").json()["skrzynki"] == []
-    assert anna.post("/api/poczta/skrzynki", json={"nazwa": "anna"}).status_code == 409
 
 
 def test_zlecenie_eksportu_tylko_przez_wlasciciela(srodowisko: Srodowisko) -> None:

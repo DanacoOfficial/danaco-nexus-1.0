@@ -92,17 +92,19 @@ Etap 7  Praca wielomaszynowa        pule sesji, migawki sesji CLI, wdrożenie kr
 
 Stan wynika z kodu, nie z uruchomienia: testów nie uruchamiano (zakaz właściciela), a wydań nie robiono —
 „w kodzie” znaczy, że mechanizm istnieje i jest powiązany z resztą systemu. Kryterium odbioru zamyka dopiero
-dowód z tabeli etapu.
+dowód z tabeli etapu. Kryteria wymagające uruchomienia systemu (1.2, 2.1–2.3, 3.1, 3.3, 4.1–4.5, 5.1, 5.3–5.5,
+6.1–6.7, 7.1–7.5) mają „dowód po wdrożeniu”: kod jest, pomiar czeka na wdrożenie platformy i jedyne uruchomienie
+testów przewidziane przez właściciela.
 
 | Etap | Pozycja | Stan |
 |---|---|---|
 | 1 | migracje Alembic (zakres 2), start bez zmiany schematu | w kodzie: `backend/nexus/migracje`, krok `schemat --migruj` w hakach wydań i instalacji |
-| 1 | bramki uruchamiane automatycznie (zakres 1) | brak — wstrzymane decyzją właściciela o zakazie automatycznego uruchamiania testów |
+| 1 | bramki uruchamiane automatycznie (zakres 1) | wykreślone decyzją właściciela: testy najwyżej raz w całym procesie i bez automatycznego uruchamiania; bramka `zbuduj.sh` zostaje uruchamiana ręcznie |
 | 1 | środowisko próbne (zakres 3) | wykonane wcześniej: przedsionek z własną bazą, danymi i procesem roboczym |
 | 2 | zadania modułów w bazie, proces `media` | w kodzie: `module_jobs`, `nexus/proces_media.py` |
 | 2 | powiadomienia poza API z wyborem jednej instancji | w kodzie: `nexus/proces_powiadomien.py`, dzierżawa przez blokadę doradczą PostgreSQL |
 | 2 | sumy instalatorów przy publikacji | w kodzie: `nexus-cli pobieranie --sumy` zapisuje `SUMY.json` |
-| 2 | licznik nieudanych logowań w Valkey | do zrobienia w fali zabezpieczeń (logowanie prowadzi Nexus Home) |
+| 2 | licznik nieudanych prób w Valkey | w kodzie dla formularza kontaktowego (`nexus/licznik_prob.py`); logowanie prowadzi Nexus Home, więc jego licznik należy do Home |
 | 3 | dzienniki JSON, kontekst zadania, metryki, ślady, alarmy | w kodzie: `logging_setup.py`, `metryki.py`, `slady.py`, `alarmy.py` |
 | 3 | przegląd dzienników pod kątem danych (kryterium 3.5) | do zrobienia w fali zabezpieczeń |
 | 4 | rejestr gniazd w Valkey z dzierżawą, limit strumieni na konto, pule połączeń z budżetem (`nexus-cli baza-polaczenia`) | w kodzie: `pulpit.py`, `limit_strumieni.py`, `pula_polaczen.py` |
@@ -111,11 +113,12 @@ dowód z tabeli etapu.
 | 5 | magazyn: protokół `FileStorage`, implementacja S3, migracja plików z SHA-256, pliki robocze narzędzi i miniatury przez magazyn | w kodzie: `storage.py`, `storage_s3.py`, `migracja_plikow.py`; usługi S3 repozytorium nie stawia |
 | 5 | kolejka: priorytety, ponowienia, zadania martwe, widok i metryki | w kodzie: rewizja `0003`, `kolejka_zadan.py`, `agent/bledy.py` |
 | 5 | proces porządków | w kodzie: `proces_porzadkow.py` |
-| 6 | zabezpieczenia i audyt | bez zmian — ostatnia fala; wykonane są wyłącznie twardy limit podagentów i odcięcie sieci trybu `code` |
+| 6 | klucze urządzeń z terminem i zakresem, dziennik audytowy, limit częstości żądań, limity zasobów i izolacja narzędzi, kontrola szyfrowania dysku, twardy limit podagentów, odcięcie sieci trybu `code` | w kodzie: rewizje `0005` i `0006`, `api/zakresy.py`, `audyt.py`, `limit_zadan.py`, `tools/base.py`, `kontrole/szyfrowanie_dysku.py`; drugi składnik logowania należy do Nexus Home; wolumen szyfrowany nie jest założony (decyzja w `ARCHITEKTURA-DOCELOWA.md`, rozdz. 11.1); izolacja plikowa narzędzi domyślnie wyłączona do sprawdzenia na serwerze |
 | 7 | pule sesji, migawki sesji CLI | w kodzie: `conversations.pula`, `migawki_sesji.py` (przy magazynie S3 wspólnym dla maszyn) |
 | 7 | wdrożenie kroczące | w kodzie: `deploy/wdrozenie-kroczace.sh` (skrypt i opis, nie uruchamiany na serwerze) |
 | 7 | wersje minimalne klientów, aktualizacja Desktop, push Androida | w kodzie: `klienci.py`, `desktop/src/aktualizacje.js` (po podpisanym wydaniu), UnifiedPush w aplikacji Android |
 | — | testy instrumentowane Androida, kontrakt zdarzeń SSE | w kodzie: `android/…/androidTest`, `narzedzia/zdarzenia-sse` |
+| — | runda 2 (decyzje 33–36, 12.10.2026): Nexus nie zakłada skrzynek, zdarzenia Home „konto usunięte” i „dane ponad plan”, usunięcie wpisów audytu konta | w kodzie: `api/modules/konta_wewnetrzne.py`, `usuwanie_konta.py`, `audyt.usun_wpisy_konta`, rewizje `0008` i `0009`; opis w `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; nadawca zdarzeń w Home — zakres W6 |
 
 ---
 
@@ -125,11 +128,11 @@ dowód z tabeli etapu.
 
 **Zakres.**
 
-1. Potok bramek jakości uruchamiany automatycznie: `ruff`, `pytest`,
-   `tsc --noEmit`, `vitest`, testy rozszerzenia. Polecenia istnieją
-   (`backend/pyproject.toml`, `frontend/package.json`), a `repozytorium/wydania/zbuduj.sh`
-   spina je w jeden bieg i bez kompletu zielonych nie wypuszcza wydania — brakuje wyłącznie
-   wyzwalacza, który uruchamiałby to sam (hak gita albo zadanie czasowe).
+1. Bramka jakości: `ruff`, `pytest`, `tsc --noEmit`, `vitest`, testy rozszerzenia. Polecenia
+   istnieją (`backend/pyproject.toml`, `frontend/package.json`), a `repozytorium/wydania/zbuduj.sh`
+   spina je w jeden bieg i bez kompletu zielonych nie wypuszcza wydania. Automatycznego wyzwalacza
+   (hak gita, zadanie czasowe) nie będzie: właściciel zdecydował, że testy uruchamia się najwyżej raz
+   w całym procesie i nie automatycznie — bramkę wywołuje człowiek przy wydaniu.
 2. Migracje wersjonowane (Alembic): rewizja początkowa odwzorowuje obecny schemat
    (`backend/nexus/db.py`, `backend/nexus/models/*.py`), migracja staje się osobnym
    krokiem wdrożenia zamiast tworzenia schematu przy starcie procesów
@@ -143,7 +146,7 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 
 | # | Kryterium | Dowód |
 |---|---|---|
-| 1.1 | Każda zmiana w repozytorium uruchamia komplet bramek | wynik potoku dla ostatnich pięciu zmian |
+| 1.1 | ~~Każda zmiana w repozytorium uruchamia komplet bramek~~ — wykreślone: bramka `zbuduj.sh` przechodzi przy każdym wydaniu, bez automatycznego wyzwalacza | wynik bramki przy wydaniu |
 | 1.2 | Pusta baza i baza sprzed migracji dochodzą do tej samej rewizji migracji | dwa przebiegi `schemat --migruj` z zapisem rewizji (`schemat --stan`) |
 | 1.3 | Start API i procesu roboczego nie zmienia schematu | migracja wykonana ręcznie; procesy startują na gotowym schemacie, a na starszym kończą się błędem z poleceniem migracji |
 | 1.4 | Środowisko próbne działa i ma własne dane | `GET /api/health` na porcie próbnym, brak dostępu do danych produkcyjnych |
@@ -272,21 +275,39 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 
 **Zakres.**
 
-1. Klucze urządzeń z terminem ważności i zakresem
-   (dziś bez obu — `backend/nexus/db.py`); zakres odwzorowuje rodzaj urządzenia.
-2. Drugi składnik uwierzytelniania administratora przy logowaniu z nowego urządzenia
-   (dziś samo hasło — `backend/nexus/api/auth.py`).
+1. Klucze urządzeń z terminem ważności i zakresem — wykonane w kodzie: `expires_at` i `scope`
+   (`backend/nexus/db.py`, rewizje `0005` i `0006`), zakresy rodzaju urządzenia w `backend/nexus/api/zakresy.py`,
+   termin sprawdzany w API i w przekaźniku komputera, termin i zakres widoczne w module Sprzęt.
+2. Drugi składnik uwierzytelniania administratora — zadanie Nexus Home, nie Nexusa: logowanie prowadzi Home
+   (`backend/nexus/api/auth.py`, `backend/nexus/home/logowanie.py`), więc drugi składnik (TOTP, kody
+   zapasowe, klucze dostępu) wprowadza Home w zakresie bezpieczeństwa repozytorium `nexus-home`. Nexus nie ma
+   własnego hasła, które dałoby się wzmocnić; po jego stronie zostaje odbiór wylogowania jednokrotnego z Home
+   (`POST /api/auth/home/wylogowanie-zaplecza`, `backend/nexus/home/wylogowanie.py`).
 3. Dziennik audytowy dla działań z rozdziału 10.3
-   [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md#103-audyt).
-4. Ograniczenie częstości żądań w Valkey dla całego API
-   (dziś tylko logowanie — `backend/nexus/api/auth.py`).
+   [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md#103-audyt) — wykonany w kodzie:
+   `backend/nexus/audyt.py`, tabela `audit_log` (rewizja `0005`), dziewięć działań z zapisem.
+4. Ograniczenie częstości żądań w Valkey dla całego API — wykonane w kodzie:
+   `backend/nexus/limit_zadan.py` i `OgraniczenieCzestosci` w `backend/nexus/api/app.py`
+   (osobny licznik poświadczenia i adresu, 429 z `Retry-After`; logowanie ma własny limit w Home).
 5. Limity zasobów dla programów zewnętrznych uruchamianych przez narzędzia
    (`backend/nexus/tools/base.py`) i odcięcie sieci dla narzędzi, które jej nie
-   potrzebują.
+   potrzebują — wykonane w kodzie: limity `prlimit` na wywołanie (czas procesora, plik, deskryptory,
+   opcjonalnie pamięć) oraz izolacja plikowa i sieciowa w `bwrap`, domyślnie wyłączona do pierwszego
+   sprawdzenia na serwerze (`NEXUS_NARZEDZIA_IZOLACJA`).
 6. Twardy limit równoległych podagentów po stronie serwera — wykonany: limit wymusza CLI
    (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, `backend/nexus/agent/runner.py`).
 7. Tryb `code` z odciętą siecią zamiast reguł „w dobrej wierze” — wykonany: piaskownica ma
    własną przestrzeń sieciową, internet tylko przez pośrednika (`backend/nexus/agent/piaskownica.py`).
+8. Szyfrowanie danych w spoczynku — propozycja do decyzji właściciela w
+   [rozdziale 11.1](ARCHITEKTURA-DOCELOWA.md#111-szyfrowanie-danych-w-spoczynku) (wolumen dm-crypt);
+   wolumenu repozytorium nie zakłada, a kontrola `szyfrowanie dysku` w `nexus-cli doctor` pokazuje stan.
+
+Dowody w kodzie bez uruchomienia testów (zakaz właściciela): kryteria 6.1–6.5 mają testy napisane, ale
+niewykonane (`test_klucze_urzadzen_zakres.py`, `test_limit_zadan.py`, `test_narzedzia_limity.py`).
+Kryterium 6.3 liczy dziewięć działań z rozdziału 10.3 (wydanie i cofnięcie klucza liczone osobno); wszystkie
+dziewięć ma zapis. Podmiot „integracja” (`nxi_…`) z rozdziału 10.1 nie istnieje w kodzie i jest poza tym etapem.
+Los wpisów `audit_log` po usunięciu konta rozstrzygnęła decyzja właściciela 35 (12.10.2026): wpisy konta znikają razem
+z kontem, a wyzwalacz „tylko dopisywanie” dopuszcza to wyłącznie przez kontrolowaną ścieżkę (rewizja `0008`).
 
 **Kryteria odbioru.**
 
@@ -294,7 +315,7 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 |---|---|---|
 | 6.1 | Wygasły klucz urządzenia jest odrzucany | żądanie z kluczem po terminie → 401 |
 | 6.2 | Klucz rozszerzenia nie otwiera modułu Kod ani przekaźnika `pc_*` | dwa żądania poza zakresem → 403 |
-| 6.3 | Każde działanie z listy audytu ma wpis | dziesięć działań, dziesięć wpisów z podmiotem i wynikiem |
+| 6.3 | Każde działanie z listy audytu (rozdz. 10.3, dziewięć działań) ma wpis | dziewięć działań, dziewięć wpisów z podmiotem i wynikiem |
 | 6.4 | Nadmiarowy ruch jest ograniczany | seria żądań powyżej progu → 429, bez wpływu na inne sesje |
 | 6.5 | Narzędzie nie przekracza przydzielonych zasobów | wymuszone powiększanie dużego obrazu nie wysyca maszyny |
 | 6.6 | Przebieg w trybie `code` nie ma dostępu do sieci | próba połączenia z wnętrza przebiegu kończy się błędem |

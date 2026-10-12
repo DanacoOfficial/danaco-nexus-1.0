@@ -228,6 +228,9 @@ def pytest_configure(config: pytest.Config) -> None:
     # Domyślny occ to prawdziwy skrypt Nextcloud serwera — test nie może zakładać ani
     # usuwać kont w produkcyjnej chmurze. Testy podają własną atrapę occ wprost.
     os.environ["NEXUS_CHMURA_OCC"] = "/nie-istnieje/occ.sh"
+    # Maszyna testowa nie musi mieć programów narzędzi na ścieżce; gotowość procesu roboczego sprawdza
+    # osobny test (``test_gotowosc_procesu_roboczego.py``), który włącza wymóg wprost.
+    os.environ.setdefault("NEXUS_WORKER_WYMAGA_PROGRAMOW", "0")
 
 
 # Ustawienia produkcyjne (np. z .env serwera), które zmieniają zachowanie aplikacji

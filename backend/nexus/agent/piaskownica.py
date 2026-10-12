@@ -840,6 +840,7 @@ def polecenie(
     katalogi_tylko_odczyt: tuple[tuple[Path, Path], ...] = (),
     puste: tuple[Path, ...] = (),
     zapis_fd: tuple[tuple[int, Path], ...] = (),
+    pliki_tylko_odczyt: tuple[Path, ...] = (),
 ) -> list[str]:
     """Owija polecenie CLI w ``bwrap``.
 
@@ -861,7 +862,9 @@ def polecenie(
     się w piaskownicy pod tymi samymi ścieżkami, więc ani polecenie CLI, ani konfiguracja
     MCP nie wymagają tłumaczenia ścieżek. ``puste`` to katalogi widoczne w środku jako pusty,
     zapisywalny ``tmpfs`` — przed katalogami zapisu, więc katalog zapisu wewnątrz nich zostaje
-    (profil CLI: zapisy sesji tylko tego projektu, bez tokenu i cudzych rozmów).
+    (profil CLI: zapisy sesji tylko tego projektu, bez tokenu i cudzych rozmów). ``pliki_tylko_odczyt``
+    to pojedyncze pliki i katalogi pod bezwzględną ścieżką, widoczne w środku bez prawa zapisu
+    (wejścia programu narzędzia — reszta katalogu, w którym leżą, zostaje poza piaskownicą).
 
     Całe drzewo procesów ma twardy limit zrzutu pamięci 0: ``core_pattern`` serwera to ``core``,
     więc zrzut procesu CLI wylądowałby w katalogu projektu razem z tokenem z jego pamięci,
@@ -950,6 +953,9 @@ def polecenie(
     for zrodlo, cel in katalogi_tylko_odczyt:
         if zrodlo.is_dir() and cel.is_dir():
             args += ["--ro-bind", str(zrodlo.resolve()), str(cel)]
+    for sciezka in pliki_tylko_odczyt:
+        if sciezka.is_absolute() and sciezka.exists():
+            args += ["--ro-bind", str(sciezka.resolve()), str(sciezka)]
     # Ścieżki muszą być bezwzględne: w piaskownicy nie ma katalogu bieżącego procesu
     # roboczego, więc ścieżka względna wskazywałaby tam, gdzie nic nie zamontowano.
     zmienne = dict(srodowisko_procesu or srodowisko())

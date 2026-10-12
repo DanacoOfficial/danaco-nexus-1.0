@@ -30,9 +30,13 @@ KONTO=${POCZTA_KONTO:-danaco-poczta}
 USLUGA=${POCZTA_USLUGA-danaco-poczta.service}
 CLI=${POCZTA_CLI:-/danaco-nexus/danaco-mail/server/app/stalwart-cli}
 ADRES_API=${POCZTA_API:-http://127.0.0.1:8080}
-# Kontrola: adres i porty, pod którymi klienci poczty widzą certyfikat (25 i 587 przez STARTTLS).
+ZARZADZANIE=${POCZTA_ZARZADZANIE:-/usr/local/sbin/danaco-poczta-zarzadzanie}
+# Kontrola: adres i porty, pod którymi klienci poczty widzą certyfikat (25, 587, 143 i 4190 przez STARTTLS).
 ADRES=${POCZTA_CERT_ADRES:-$NAZWA}
 PORTY=${POCZTA_CERT_PORTY:-465 993 587 25}
+# Porty dodane planem końcowym (POP3S, IMAP STARTTLS, ManageSieve): sprawdzane, gdy usługa na nich słucha,
+# żeby kontrola nie zgłaszała błędu przed zastosowaniem planu.
+PORTY_DODATKOWE=${POCZTA_CERT_PORTY_DODATKOWE:-995 143 4190}
 PROG_DNI=${POCZTA_CERT_PROG_DNI:-21}
 # Po przeładowaniu Stalwart podaje nowy certyfikat po chwili: tyle prób co 5 s na port.
 PROBY_PORTU=${POCZTA_CERT_PROBY:-6}
@@ -65,7 +69,11 @@ data_certyfikatu() { # startdate|enddate plik → notBefore|notAfter w sekundach
 odcisk() { openssl x509 -noout -fingerprint -sha256 2>/dev/null | cut -d= -f2; }
 podany_odcisk() { # port → odcisk SHA-256 certyfikatu, który podaje serwer (pusty, gdy nie odpowiada)
 	local starttls=()
-	case $1 in 25 | 587) starttls=(-starttls smtp) ;; esac
+	case $1 in
+		25 | 587) starttls=(-starttls smtp) ;;
+		143) starttls=(-starttls imap) ;;
+		4190) starttls=(-starttls sieve) ;;
+	esac
 	timeout 20 openssl s_client -connect "$ADRES:$1" -servername "$NAZWA" "${starttls[@]}" </dev/null 2>/dev/null |
 		odcisk || true
 }
@@ -103,7 +111,13 @@ if ((KONTROLA)); then
 	fi
 	oczekiwany=$(odcisk <"$crt")
 	inne=()
-	for port in $PORTY; do
+	porty=$PORTY
+	nasluchy=$(ss -ltnH)
+	for port in $PORTY_DODATKOWE; do
+		# Gniazdo dwustosowe [::] ss pokazuje jako *:port.
+		if grep -Eq "(\]|\*|0\.0\.0\.0):$port " <<<"$nasluchy"; then porty+=" $port"; fi
+	done
+	for port in $porty; do
 		podany=
 		for ((proba = 1; proba <= PROBY_PORTU; proba++)); do
 			podany=$(podany_odcisk "$port")
@@ -124,7 +138,7 @@ if ((KONTROLA)); then
 	if ((dni < PROG_DNI)); then
 		blad "certyfikat $NAZWA wygasa za $dni dni (próg $PROG_DNI) — Caddy go nie odnowił; sprawdź dziennik Caddy"
 	fi
-	echo "kontrola: porty $PORTY podają certyfikat z $ZRODLO, ważny jeszcze $dni dni"
+	echo "kontrola: porty $porty podają certyfikat z $ZRODLO, ważny jeszcze $dni dni"
 	exit 0
 fi
 
@@ -148,11 +162,18 @@ systemctl is-active --quiet "$USLUGA" || {
 	exit 0
 }
 przeladowano=0
-if [[ -x $CLI && -r $SEKRETY/zarzadzanie.env ]]; then
-	# zarzadzanie.env: STALWART_USER i STALWART_HASLO_PLIK (bez hasła; zapisuje zastosuj.sh).
+if [[ -r $SEKRETY/zarzadzanie.env ]]; then
+	# zarzadzanie.env (bez haseł; zapisuje zastosuj.sh): STALWART_KLUCZ_API_PLIK albo STALWART_USER
+	# i STALWART_HASLO_PLIK. Po przełączeniu katalogu tokenów poczty działa tylko klucz API.
 	# shellcheck source=/dev/null
 	. "$SEKRETY/zarzadzanie.env"
-	if [[ -n ${STALWART_USER:-} && -r ${STALWART_HASLO_PLIK:-} ]]; then
+	if [[ -x $ZARZADZANIE && -r ${STALWART_KLUCZ_API_PLIK:-} ]]; then
+		if STALWART_URL=$ADRES_API STALWART_KLUCZ_API_PLIK=$STALWART_KLUCZ_API_PLIK \
+			"$ZARZADZANIE" akcja ReloadTlsCertificates; then
+			przeladowano=1
+			echo "Stalwart przeładował certyfikaty (Action/ReloadTlsCertificates, klucz API)"
+		fi
+	elif [[ -x $CLI && -n ${STALWART_USER:-} && -r ${STALWART_HASLO_PLIK:-} ]]; then
 		if STALWART_URL=$ADRES_API STALWART_USER=$STALWART_USER STALWART_PASSWORD=$(<"$STALWART_HASLO_PLIK") \
 			"$CLI" --no-color create action/ReloadTlsCertificates >/dev/null; then
 			przeladowano=1

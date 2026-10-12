@@ -6,6 +6,7 @@ rozmowy i zlecenia wymagają usługi ``agent``, a bez niej 402 odsyła do wyboru
 
 from __future__ import annotations
 
+import logging
 import uuid
 from dataclasses import dataclass
 
@@ -17,6 +18,8 @@ from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database
 from nexus.home import klient, konta
 from nexus.models.konta_home import KontoHome
+
+logger = logging.getLogger(__name__)
 
 USLUGA_AGENT = "agent"
 KOD_WYMAGANY_PLAN = "wymagany_plan_z_asystentem"
@@ -60,8 +63,9 @@ class WymaganyPlanZAsystentem(Exception):
 
 def _z_wpisu(wpis: KontoHome) -> DostepAsystenta:
     if wpis.uslugi is None:
-        # Home sprzed umowy nie podaje usług — asystent należy wtedy do każdego opłaconego planu.
-        return DostepAsystenta(asystent=bool(wpis.aktywne and wpis.plan), krotnosc=None)
+        # Home zawsze podaje usługi planu; ich brak to niepełna odpowiedź, a nie powód, by wpuścić konto.
+        logger.warning("Konto %s: Nexus Home nie podał usług planu — asystent zamknięty.", wpis.sub)
+        return DostepAsystenta(asystent=False, krotnosc=None)
     return DostepAsystenta(asystent=USLUGA_AGENT in wpis.uslugi, krotnosc=wpis.krotnosc_agenta)
 
 

@@ -26,7 +26,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import FileResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
-from nexus.api.auth import require_session, wlasciciel
+from nexus import audyt
+from nexus.api.auth import audytuj, require_session, wlasciciel
 from nexus.db import Conversation, Database
 from nexus.platnosci import publikacja
 from nexus.platnosci.uprawnienia import LimitPrzekroczony
@@ -385,7 +386,9 @@ async def publish_site(
     except SiteError as error:
         raise _error(error) from error
     except LimitPrzekroczony as error:
+        await audytuj(request, audyt.STRONA_OPUBLIKOWANA, owner, address, wynik="odmowa")
         raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(error)) from error
+    await audytuj(request, audyt.STRONA_OPUBLIKOWANA, owner, address)
     return _site_payload(store, meta)
 
 
@@ -399,6 +402,7 @@ async def unpublish_site(
         meta = await asyncio.to_thread(store.unpublish, address)
     except SiteError as error:
         raise _error(error) from error
+    await audytuj(request, audyt.STRONA_WYCOFANA, owner, address)
     return _site_payload(store, meta)
 
 

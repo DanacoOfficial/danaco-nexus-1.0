@@ -20,12 +20,13 @@ Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa.
 | `kontrole/` | Kontrole diagnostyki (``nexus-cli doctor``) zapisane w osobnych modułach tego pakietu | zespół (git) | tak |
 | `lejek/` | Pomiar lejka sprzedażowego po stronie serwera (plan lejka S17, etap 1) | zespół (git) | tak |
 | `models/` | Tabele modułów (Cloud, Research, Poczta, Kod…) | zespół (git) | tak |
-| `nexus_one/` | Wsparcie aplikacji Nexus One po stronie Nexusa: hasła WebDAV urządzeń i zasady profilu przeglądarki | zespół (git) | tak |
+| `nexus_one/` | Wsparcie aplikacji Nexus One po stronie Nexusa: hasła WebDAV urządzeń, zasady profilu przeglądarki i katalog zasad organizacji | zespół (git) | tak |
+| `rodziny_organizacje/` | Rodziny (rodzice, dzieci, zasady dziecka) i organizacje (administratorzy, członkowie, zasady Chromium), zaproszenia kodem i dziennik zmian; punkty dla panelu Home: `api/modules/rodziny_organizacje_wewnetrzne.py` | zespół (git) | tak |
 | `ocr/` | Moduł OCR: przygotowanie obrazu, rozpoznawanie Tesseract, warstwa tekstowa PDF | zespół (git) | tak |
 | `platnosci/` | Kredyty i limity planu w Nexusie: cennik pracy, pułapy zadań i limity, które Nexus egzekwuje | zespół (git) | tak |
 | `portal/` | Portal produktowy danaco-nexus.pl: treści (CMS na własnej bazie), konta klientów i kanały SEO | zespół (git) | tak |
 | `research/` | Research i Baza wiedzy: pobieranie stron, wyszukiwarki prac naukowych, zapis źródeł | zespół (git) | tak |
-| `skrzynki/` | Skrzynki pocztowe użytkowników w domenie Nexusa (``nexus.mail.pl``) na serwerze Stalwart | zespół (git) | tak |
+| `skrzynki/` | Skrzynki w domenie Nexusa (``nexus.mail.pl``) założone wcześniej przez Nexusa (hasła aplikacji, eksport, usuwanie, uzgodnienie z serwerem Stalwart); Nexus nie zakłada nowych — skrzynkę ma konto Nexus Home | zespół (git) | tak |
 | `tools/` | Narzędzia agenta. Import modułów rejestruje narzędzia w rejestrze | zespół (git) | tak |
 | `tworczy/` | Logika modułów twórczych: strony WWW, obróbka obrazów, tłumaczenia, zadania w tle | zespół (git) | tak |
 | `__init__.py` | znacznik pakietu Pythona | zespół (git) | tak |

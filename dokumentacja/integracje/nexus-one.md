@@ -1,9 +1,8 @@
 # Integracja Nexusa z przeglądarką Nexus One
 
-Stan: gałąź `nexus-one/e1-oidc` z torami E2 (`e2-api`, `e2-incognito-link`, `e2-infra`, `e2-zaleglosci`), 01.10.2026 (etapy E1, E2 i E6 po stronie API).
-Kontrakt po stronie Nexus One:
-`/danaco/nexus-one1/docs/architecture/integracja-nexus.md`. Dostawcą logowania jest Nexus Home — umowa
-kont: `repozytorium/umowy/konta/openapi.yaml`.
+Stan: 11.10.2026, gałąź `realizacja-nexus` (etapy E1, E2, E5 i E6 po stronie API oraz przenikanie N-1…N-3).
+Kontrakt po stronie Nexus One: `docs/architecture/integracja-nexus.md` w repozytorium `nexus-one`. Dostawcą
+logowania jest Nexus Home — umowa kont: `repozytorium/umowy/konta/openapi.yaml`.
 
 Przeglądarka Nexus One nie ma własnych kont, planów, chmury ani agenta: konta i plany są w Nexus Home,
 a chmura i agent w Nexusie. Logowanie to OIDC u Nexus Home, a zasoby Nexusa — asystent i chmura — przyjmują
@@ -13,13 +12,13 @@ token dostępu Home w nagłówku `Authorization: Bearer`.
 
 | Etap | API Nexusa (zasób) | Usługi Nexus One |
 |---|---|---|
-| produkcja | `https://danaco-nexus.pl` | `https://api.danaco-nexus.pl/nexus-one/sync/*` (Sync, 127.0.0.1:8960), `…/nexus-one/update/*` (127.0.0.1:8961) |
-| przedsionek | `https://test.danaco-nexus.pl` (hasło Basic Auth poza wyjątkami z rozdz. 8) | `https://test.danaco-nexus.pl/nexus-one/sync/*` (127.0.0.1:8970), `…/nexus-one/update/*` (127.0.0.1:8971) |
+| produkcja | `https://danaco-nexus.pl` | `https://api.danaco-nexus.pl/nexus-one2/konto/*` (127.0.0.1:8990), `…/nexus-one2/sync/*` (Sync, 8991), `…/nexus-one2/update/*` (8992) |
+| przedsionek | `https://test.danaco-nexus.pl` (hasło Basic Auth poza wyjątkami z rozdz. 8) | `https://test.danaco-nexus.pl/nexus-one2/konto/*` (127.0.0.1:8980), `…/nexus-one2/sync/*` (8981), `…/nexus-one2/update/*` (8982) |
 
-Prefiks `/nexus-one/sync` albo `/nexus-one/update` jest zdejmowany przed przekazaniem: serwer Sync widzi
-ścieżki od korzenia (np. `/v1/…`). Ścieżki `/wewnetrzne/*` serwera Sync nie są osiągalne z zewnątrz.
-Drugi tor budowy Nexus One ma w przedsionku `/nexus-one2/konto/*` (127.0.0.1:8980), `/nexus-one2/sync/*` (8981)
-i `/nexus-one2/update/*` (8982) z tymi samymi zasadami.
+Prefiks `/nexus-one2/konto`, `/nexus-one2/sync` albo `/nexus-one2/update` jest zdejmowany przed przekazaniem:
+serwer widzi ścieżki od korzenia (np. `/v1/…`). Ścieżki `/wewnetrzne/*` serwerów konta i Sync nie są osiągalne
+z zewnątrz. Dawny pierwszy tor (`/nexus-one/…`, porty 8960/8961 i 8970/8971) jest wycofany: brama odpowiada
+na niego 404, a porty 8960–8979 zajmują wewnętrzne metryki procesów Nexusa (`dokumentacja/eksploatacja/SKALOWANIE.md`).
 
 Chmura (WebDAV dla `/api/nexus-one/chmura/dostep`, etap E2): produkcja `https://cloud.danaco-nexus.pl`,
 przedsionek — osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura` (`NEXUS_CHMURA_PUBLIC_URL` etapu,
@@ -56,6 +55,7 @@ które przyjmują wyłącznie token.
 | `/api/cloud/*` (lista, pobieranie, wysyłanie, linki `udostepnienia`…) | `nexus.cloud` | te same punkty co sesja (pośrednictwo Nexusa) |
 | `POST /api/nexus-one/chmura/dostep` | `nexus.cloud` | WebDAV własnego konta Nextcloud: login i hasło aplikacji urządzenia |
 | `GET /api/nexus-one/zasady-profilu` | `nexus.browser_policy` | rodzaj profilu i zasady Chromium; **bez 402** |
+| `GET /api/nexus-one/katalog-zasad` | brak (punkt publiczny) | zasady Chromium, które ustawia organizacja |
 | `GET /api/nexus-one/kalendarz/nastepne` | `nexus.calendar` | do 3 wydarzeń do końca dnia i liczba pozostałych |
 | `POST /api/nexus-one/kalendarz/wydarzenia` | `nexus.calendar`, aktywny plan | tworzy wydarzenie w domyślnym kalendarzu konta (akcja „Dodaj do kalendarza”, N-3) |
 
@@ -64,13 +64,15 @@ które przyjmują wyłącznie token.
 `GET /api/nexus-one/uprawnienia` → 200:
 
 ```json
-{"plan": "pro", "aktywny": true, "asystent": true, "chmura": true, "kredyty": 420,
- "zakup_url": "https://danaco-nexus.pl/portal/cennik?z=nexus-one"}
+{"plan": "professional", "aktywny": true, "asystent": true, "chmura": true, "kredyty": 420,
+ "zakup_url": "https://danaco-nexus.pl/konto?z=nexus-one"}
 ```
 
 `plan` to kod planu albo `null`; `asystent` i `chmura` są równe `aktywny` (aktywny plan płatny obejmuje obie
 usługi); `kredyty` to saldo (dla członka grupy — puli założyciela) albo `null` bez aktywnego planu;
-`zakup_url` leży na domenie wystawcy etapu. Przeglądarka odpytuje przy starcie i co 15 minut.
+`zakup_url` to panel konta w Nexus Home etapu (`{home}/konto`; plany wybiera się w Home, nie w portalu Nexusa);
+parametr `z` wskazuje aplikację klienta tokenu: `nexus-one` dla klientów `nexus-one-*`, `nexus-mail` dla
+klientów `nexus-mail-*`. Przeglądarka odpytuje przy starcie i co 15 minut.
 
 ### Dostęp WebDAV urządzenia (E2)
 
@@ -83,8 +85,11 @@ usługi); `kredyty` to saldo (dla członka grupy — puli założyciela) albo `n
 
 - `login` to własne konto Nextcloud klienta (`nexus-<sub bez myślników>`), to samo, którym synchronizuje
   aplikacja Nextcloud. Konto bez własnego konta Nextcloud dostaje je przy pierwszym wywołaniu, gdy plan obejmuje
-  synchronizację (Pro, Grupa, `bez_limitu`; pliki i kalendarze z dotychczasowej przestrzeni przechodzą do niego).
-  Plan bez synchronizacji (Osobisty) i bez własnego konta → `402 wymagana_synchronizacja_chmury`. Konto, które
+  synchronizację (limit `synchronizacja` z katalogu planów Home: dziś Professional i Ultra AI, a także
+  `bez_limitu`; pliki i kalendarze z dotychczasowej przestrzeni przechodzą do niego).
+  Plan bez synchronizacji (np. Premium) i bez własnego konta → `402 wymagana_synchronizacja_chmury`; `komunikat`
+  powstaje z nazwy planu konta („Plan Premium nie obejmuje synchronizacji…”), a bez odpowiedzi Home jest
+  tekstem ogólnym („…wymaga planu z synchronizacją”). Konto, które
   ma już własne konto Nextcloud (np. po obniżeniu planu), dostaje hasło jak dotąd.
 - `webdav_url` kończy się `/` i wskazuje korzeń plików konta (Basic Auth `login`:`haslo_aplikacji`); ścieżki
   `/remote.php/*` chmury nie przechodzą przez logowanie jednokrotne Nexusa.
@@ -123,15 +128,58 @@ curl -s -u "$LOGIN:$HASLO_APLIKACJI" -X PROPFIND -H 'Depth: 1' "$WEBDAV_URL"    
 - `kind`: `personal` | `business` | `family`; `organization`: `{"id", "name"}` albo `null`; `policies`: zasady
   Chromium o nazwach 1:1 (`URLAllowlist`, `URLBlocklist`, `ExtensionInstallForcelist`,
   `IncognitoModeAvailability`, `ForceGoogleSafeSearch`…), stosowane jako zasady obowiązkowe profilu.
-- Dziś każde konto ma profil zwykły z pustym słownikiem `policies` (puste listy ustawiłyby w przeglądarce zasady
-  obowiązkowe). Organizacje i rodziny dochodzą w etapie E5 (`nexus/oidc/zasady.py`): organizacja ma
-  pierwszeństwo przed rodziną, konto dziecka dostaje zasady rodzica.
+- Konto bez organizacji i bez nadzoru ma profil zwykły z pustym słownikiem `policies` (puste listy ustawiłyby
+  w przeglądarce zasady obowiązkowe; zasada bez wartości po prostu nie występuje w odpowiedzi).
+- Konto w organizacji dostaje `kind: "business"`, `organization: {id, name}` i zasady ustawione przez
+  administratora organizacji (tylko nazwy z katalogu poniżej). Organizacja ma pierwszeństwo przed rodziną.
+- Konto dziecka w rodzinie dostaje `kind: "family"` i zasady złożone z ustawień rodzica: tryb blokady
+  (`URLBlocklist` ze wskazanych stron) albo tryb listy dozwolonych (`URLBlocklist: ["*"]` z `URLAllowlist`
+  wskazanych stron w postaci punycode oraz stron Nexus One `chrome://nexus-newtab`, `chrome://nexus-settings`
+  i `chrome://nexus-welcome`; wpis „example.com” obejmuje też subdomeny), `ForceGoogleSafeSearch` i
+  `ForceYouTubeRestrict: 2` przy włączonym bezpiecznym wyszukiwaniu, `IncognitoModeAvailability: 1` przy włączonej
+  blokadzie trybu incognito oraz zawsze `DeveloperToolsAvailability: 2`.
 - Punkt nie odpowiada 402: ograniczenia organizacji i rodziny nie mogą zależeć od płatności, a odpowiedź inna
   niż 200 zostawia w przeglądarce poprzednie zasady.
+- Konto, w którym nikt nie ustawił zasad, ale które należy do organizacji bez zasad albo jest dzieckiem bez
+  blokad, jest „zarządzane” (rodzaj inny niż `personal`), więc przeglądarka pokazuje „Zarządzany przez…”.
 
 ```bash
 curl -s "$W/api/nexus-one/zasady-profilu" -H "Authorization: Bearer $TOKEN"
 ```
+
+### Katalog zasad organizacji
+
+`GET /api/nexus-one/katalog-zasad` (bez uwierzytelniania, `Cache-Control: public, max-age=3600`) → 200:
+
+```json
+{"wersja": 1, "zasady": [{"nazwa": "IncognitoModeAvailability", "typ": "integer", "grupa": "Prywatność",
+  "etykieta": "Tryb incognito", "opis": "…", "opcje": [{"wartosc": 0, "etykieta": "Dostępny"}]}]}
+```
+
+`typ`: `boolean` | `integer` (wartość z `opcje`) | `string` (adres `https://`) | `list` (do 1000 pozycji). To lista
+zasad, które administrator organizacji może ustawić (`nexus/nexus_one/katalog_zasad.py`; wyłącznie zasady
+Chromium działające w profilu). Z niej korzysta panel organizacji w Nexus Home i generator szablonów ADMX, plist
+i JSON dla administratorów IT w repozytorium Nexus One.
+
+### Rodziny i organizacje (E5)
+
+Konta prowadzi Nexus Home; Nexus trzyma przynależność konta (`sub`) do rodziny albo organizacji i ustawienia
+(tabele `rodziny*`, `organizacje*`, `nadzor_zdarzenia` zakłada rewizja Alembic `0004`, krok wdrożenia
+`nexus-cli schemat --migruj`). Zarządza nimi użytkownik w panelu konta Nexus Home, który woła Nexusa
+punktami wewnętrznymi `/api/wewnetrzne/konta/{sub}/…` z sekretem `X-Nexus-Home-Sekret` (plik
+`NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`, domyślnie `home-sekret-wewnetrzny` w katalogu konfiguracji etapu, ten sam
+co po stronie Home). Brama publiczna zwraca 404 na `/api/wewnetrzne`. Opis punktów i błędów:
+`repozytorium/umowy/rodzina-firma/openapi.yaml`.
+
+- Rodzic zakłada rodzinę i zaprasza kodem (10 znaków, 15 minut, w bazie tylko skrót SHA-256): dziecko wpisuje
+  kod w swoim panelu konta, drugi rodzic też. Dziecko nie opuszcza rodziny ani nie zmienia ustawień — robi to
+  rodzic. Ostatni rodzic nie odchodzi, dopóki w rodzinie są dzieci.
+- Administrator zakłada organizację i zaprasza kodem (7 dni). Członek widzi zasady, które go dotyczą, ale
+  ich nie zmienia. Ostatni administrator nie odchodzi, dopóki w organizacji są inni członkowie.
+- Dziecko pod nadzorem nie zakłada organizacji ani do niej nie dołącza, a członek organizacji nie zostaje
+  dzieckiem (organizacja ma pierwszeństwo, więc byłaby ucieczką spod nadzoru).
+- Usunięcie konta w Home (`usun_dane_konta`) usuwa członkostwa; po odejściu ostatniego rodzica rodzina i nadzór nad
+  dziećmi znikają, a organizacja bez członków znika razem z zasadami.
 
 ### Następne wydarzenia (E6)
 
@@ -188,7 +236,8 @@ curl -s -X POST "$W/api/nexus-one/kalendarz/wydarzenia" -H "Authorization: Beare
 ### Przenikanie aplikacji: odnośniki między Nexusem a Nexus One (N-1, N-2)
 
 Lista akcji i podział zadań są w repozytorium Nexus One (`docs/integration/przenikanie-aplikacji.md`).
-Po stronie Nexusa:
+Po stronie Nexusa wykonane są wszystkie trzy zadania z tego dokumentu: N-1 (formularz z adresu), N-2 („Otwórz w
+Nexus One”) i N-3 (`POST /api/nexus-one/kalendarz/wydarzenia`):
 
 - **N-1, formularz z adresu.** `https://app.danaco-nexus.pl/m/kalendarz?nowe=1&tytul=<tytuł>&opis=<opis>` otwiera
   w Kalendarzu formularz nowego wydarzenia z wypełnionym tytułem i opisem (adres strony). Parametry pochodzą z cudzej strony,
@@ -205,7 +254,9 @@ Po stronie Nexusa:
 
 ### Rozmowy z przeglądarki
 
-- Rozmowa utworzona z tokenem ma `zrodlo: "nexus-one"` (w `Conversation.meta`, bez migracji); odpowiedzi
+- Rozmowa utworzona z tokenem ma `zrodlo` zależne od klienta tokenu: `"nexus-one"` dla klientów `nexus-one-*`,
+  `"nexus-mail"` dla klientów `nexus-mail-*` (w `Conversation.meta`, bez migracji; klient w `meta.klient`).
+  Wskaźnik „przeglądarka połączona” (`GET /api/urzadzenia/nexus-one`) liczy tylko rozmowy `nexus-one`; odpowiedzi
   `GET /api/conversations` i `GET /api/conversations/{id}` niosą pole `zrodlo` (pusty napis: rozmowa z aplikacji
   Nexusa). Rozmowy z przeglądarki są widoczne w Nexusie razem z pozostałymi (poza rozmowami incognito).
 - `POST /api/conversations/{id}/messages` przyjmuje opcjonalny kontekst strony:
@@ -304,7 +355,7 @@ link z hasłem bez Basic Auth 401, edycja Markdown na stronie linku w przegląda
 | 403 | token bez wymaganego zakresu | `{"detail": "Brak wymaganego zakresu."}`, `WWW-Authenticate: Bearer error="insufficient_scope", scope="…"` |
 | 402 | konto bez aktywnego planu płatnego (próbne, gość, okres próbny, anulowany, brak planu) | `{"kod": "wymagana_usluga_nexus", "zakup_url": "…", "komunikat": "…"}` |
 | 402 | aktywny plan, saldo kredytów wyczerpane (`POST …/messages`) | `{"kod": "brak_kredytow", "zakup_url": "…", "komunikat": "…"}` |
-| 402 | `chmura/dostep`: aktywny plan bez synchronizacji (Osobisty) i konto bez własnego konta Nextcloud | `{"kod": "wymagana_synchronizacja_chmury", "zakup_url": "…", "komunikat": "…"}` — przeglądarka pokazuje `komunikat` z odnośnikiem `zakup_url` (asystent tego konta działa) |
+| 402 | `chmura/dostep`: aktywny plan bez synchronizacji (np. Premium) i konto bez własnego konta Nextcloud | `{"kod": "wymagana_synchronizacja_chmury", "zakup_url": "…", "komunikat": "…"}` — przeglądarka pokazuje `komunikat` z odnośnikiem `zakup_url` (asystent tego konta działa) |
 | 409 | `chmura/dostep`: właściciel instalacji (konto techniczne chmury nie dostaje haseł urządzeń) | `{"kod": "chmura_konto_techniczne", "komunikat": "…"}` |
 | 502 | `chmura/dostep`: Nextcloud nie założył konta albo nie wydał hasła | `{"kod": "chmura_niedostepna", "komunikat": "…"}` — ponowić później |
 | 502, 503 | `kalendarz/nastepne`: CalDAV nie odpowiedział (502) albo chmura nie jest skonfigurowana (503) | `{"kod": "kalendarz_niedostepny", "komunikat": "…"}` |
@@ -412,19 +463,20 @@ bazą klastra Nexusa i podlega tym samym zasadom. Przedsionek (Sync 8970) potrze
 
 ## 8. Caddy
 
-Plik `repozytorium/platforma/caddy/danaco-nexus.caddy` — od 1.10.2026 zgodny co do bajtu z `/etc/caddy/witryny/danaco-nexus.caddy`
-(procedura zmian: `repozytorium/platforma/caddy/README.md`):
+Brama jest podzielona na pliki `repozytorium/platforma/caddy/*.caddy` (jeden na grupę domen: `00-nexus-wspolne`,
+`danaco-nexus-aplikacja`, `-chmura`, `-home`, `-produkty`, `-witryna`, `poczta`; procedura zmian:
+`repozytorium/platforma/caddy/README.md`). Poniższy opis wymaga potwierdzenia po wdrożeniu platformy:
 
 - domena główna: `/.well-known/openid-configuration`, `/.well-known/jwks.json` i `/oauth/*` kierowane do API
   (127.0.0.1:8930), `/oauth/*` z `X-Robots-Tag: noindex`;
 - przedsionek bez Basic Auth (Bearer i hasło dzielą nagłówek `Authorization`): `/.well-known/openid-configuration`,
-  `/.well-known/jwks.json`, `/oauth/*`, `/api/nexus-one/*`, `/nexus-one/*` oraz żądania z `Authorization: Bearer …`
+  `/.well-known/jwks.json`, `/oauth/*`, `/api/nexus-one/*` oraz żądania z `Authorization: Bearer …`
   do `/api/conversations`, `/api/runs/*` i `/api/cloud/*`, a także `/nexus-one2/*` i ścieżki chmury testowej
   z własnym uwierzytelnianiem Nextcloud (`/chmura/remote.php/*`, `/chmura/public.php/*`, `/chmura/ocs/*`,
   `/chmura/status.php`, `/chmura/login/v2/*`); reszta przedsionka zostaje za hasłem;
-- `api.danaco-nexus.pl` i przedsionek: `/nexus-one/sync/*` → Sync, `/nexus-one/update/*` → serwer aktualizacji
-  (prefiks zdejmowany; bez kompresji i buforowania, `request_body` 16 MB dla Sync; nagłówek `X-Nexus-One-Sekret`
-  od klienta usuwany, `/wewnetrzne/*` → 404), przed przekierowaniem 301.
+- `api.danaco-nexus.pl` i przedsionek: `/nexus-one2/konto/*` → fasada konta, `/nexus-one2/sync/*` → Sync,
+  `/nexus-one2/update/*` → serwer aktualizacji (prefiks zdejmowany; bez buforowania, `request_body` 16 MB dla
+  Sync; nagłówek `X-Nexus-One-Sekret` od klienta usuwany, `/wewnetrzne/*` → 404); `/nexus-one/*` → 404.
 
 ## 9. Wdrożenie i ograniczenia
 
@@ -436,6 +488,16 @@ ani nie zakłada kont próbnych.
 - Zablokowanie konta i cofnięcie urządzenia w module Sprzęt działają w API Nexusa od razu (każde żądanie z
   tokenem sprawdza rodzinę i konto), w serwerze Sync po wygaśnięciu access tokenu (≤ 15 min).
 - `POST /api/konto/sesje/zakoncz-pozostale` nie wylogowuje urządzeń Nexus One.
+- Odbiorca wylogowania jednokrotnego z Home (back-channel logout, umowa kont `umowy/konta/openapi.yaml`, webhook
+  `wylogowanieZaplecza`): `POST /api/auth/home/wylogowanie-zaplecza`, pole formularza `logout_token`, bez sesji i bez
+  nagłówka `X-Nexus-Request`. Nexus sprawdza podpis (JWKS Home, ES256), `typ=logout+jwt`, `iss`, `aud` (klient
+  `nexus-web`), zdarzenie wylogowania, obecność `exp` i brak `nonce`, odrzuca token z `iat` starszym niż dwie godziny (okno zgodne z
+  ponowieniami Home) albo z przyszłości (zapas zegara 5 minut), przyjmuje każde `jti` tylko raz (Valkey, doba) i odpowiada 200;
+  odrzucony token dostaje 400 (Home nie ponawia). Przy `sid` kończy tę sesję (sesje przeglądarki, których `id_token`
+  niesie ten `sid`, pamiętaną decyzję o rodzinie tokenu i hasła aplikacji chmury jej urządzenia), przy samym `sub` —
+  wszystkie sesje i pamiętane decyzje konta oraz hasła chmury jego urządzeń. Adres trzeba zarejestrować w wykazie
+  klientów Home (`backchannel_logout_uri` klienta `nexus-web`) i otworzyć w bramie dla wywołań Home; do czasu, gdy Home
+  zacznie wysyłać zdarzenia, unieważnienie działa jak dotąd (sprawdzenie sesji co 5 minut, decyzja o tokenie 60 s).
 - Tabelę `oidc_hasla_chmury` (hasła aplikacji chmury urządzeń) zakłada rewizja Alembic `0001` (`nexus-cli schemat --migruj`,
   krok wdrożenia); procesy usług schematu nie zmieniają. Wydawanie i usuwanie haseł idzie przez `occ` z
   `NEXUS_CHMURA_OCC`, tak jak zakładanie kont Nextcloud.
@@ -454,4 +516,9 @@ ani nie zakłada kont próbnych.
   `{"pl.danaco.nexusone": ["AA:BB:…"]}`, odcisk SHA-256 certyfikatu podpisu z dwukropkami albo bez, a przy rotacji
   klucza lista kilku odcisków. Plik uzupełnia właściciel po dostarczeniu klucza Nexus One; bez wpisu pakiet nie
   jest wymieniony, a błędny plik daje 404 (i wpis w dzienniku), nie częściową listę. Plik odpowiada na `app.danaco-nexus.pl`
-  (Caddy przekazuje całą domenę do API); inne domeny aplikacji wymagają tej samej trasy w Caddy.
+  (Caddy przekazuje całą domenę do API). Powrót logowania Nexus One (`/oauth/nexus-one/android`) leży na domenie
+  głównej `danaco-nexus.pl`, więc Android sprawdza plik właśnie tam: brama musi kierować
+  `/.well-known/assetlinks.json` domeny głównej do API Nexusa (127.0.0.1:8930), tak jak
+  `/.well-known/openid-configuration` — zadanie dla platformy; inne domeny aplikacji wymagają tej samej trasy.
+  Wpis `pl.danaco.nexusone` dopisuje właściciel po dostarczeniu odcisków (certyfikat podpisu z Google Play i klucz
+  APK); Nexus łączy go z odciskiem `pl.danaco.nexus` w jednej odpowiedzi, a przy rotacji klucza lista ma kilka odcisków.

@@ -21,7 +21,10 @@ from nexus.config import KATALOG_PLATFORMY
 
 KORZEN = Path(__file__).resolve().parents[2]
 POCZTA = KORZEN / "deploy/poczta"
+#: Plan końcowy (katalog tokenów poczty jako domyślny, konta bez poświadczeń) i plan pierwszego etapu
+#: (konta z hasłami z plików). Oba generuje nexus-mail/serwer/scripts/render-host-plan.sh z jednego źródła.
 PLAN = POCZTA / "konfiguracja.ndjson"
+PLAN_START = POCZTA / "konfiguracja-start.ndjson"
 
 
 def _modul_planu():
@@ -35,30 +38,59 @@ def _modul_planu():
 plan_py = _modul_planu()
 
 
-def _operacja(obiekt: str) -> dict:
-    (op,) = [op for op in plan_py.wczytaj(PLAN) if op["object"] == obiekt]
+def _operacja(obiekt: str, plan: Path = PLAN) -> dict:
+    (op,) = [op for op in plan_py.wczytaj(plan) if op["object"] == obiekt]
     return op
 
 
-def test_plan_z_repozytorium_jest_poprawny_i_bez_jawnych_sekretow() -> None:
-    operacje = plan_py.wczytaj(PLAN)
+@pytest.mark.parametrize("plan", [PLAN, PLAN_START])
+def test_plany_z_repozytorium_sa_poprawne_i_bez_jawnych_sekretow(plan: Path) -> None:
+    operacje = plan_py.wczytaj(plan)
     assert plan_py.sprawdz(operacje) == []
-    tekst = PLAN.read_text(encoding="utf-8")
+    tekst = plan.read_text(encoding="utf-8")
     assert "BEGIN" not in tekst and '"secret":"' not in tekst
     hasla = [p for rodzaj, p in plan_py.pliki(operacje) if rodzaj == "haslo"]
     assert all(p.startswith("/etc/danaco/secrets/danaco-mail/hasla/") for p in hasla)
 
 
+def test_plan_koncowy_bez_poswiadczen_kont_i_z_katalogiem_tokenow() -> None:
+    """ADR-0032 pkt 3 i 4: po przełączeniu katalogu hasła kont nie obowiązują, więc plan ich nie ustawia."""
+    tekst = PLAN.read_text(encoding="utf-8")
+    assert "credentials" not in tekst
+    assert [rodzaj for rodzaj, _ in plan_py.pliki(plan_py.wczytaj(PLAN)) if rodzaj == "haslo"] == []
+    (katalog,) = _operacja("Directory")["value"].values()
+    assert katalog["@type"] == "Oidc" and katalog["issuerUrl"] == "http://127.0.0.1:8913/mail-tokens"
+    assert _operacja("Authentication")["value"] == {"directoryId": "#dir-nexus-mail-tokens"}
+    domeny = {d["name"]: d["directoryId"] for d in _operacja("Domain")["value"].values()}
+    assert domeny == {"danaco-nexus.pl": None, "nexus.mail.pl": "#dir-nexus-mail-tokens"}
+
+
+def test_plan_pierwszego_etapu_bez_katalogu_tokenow_z_haslami_z_plikow() -> None:
+    obiekty = [op["object"] for op in plan_py.wczytaj(PLAN_START)]
+    assert "Directory" not in obiekty and "Authentication" not in obiekty
+
+
+@pytest.mark.parametrize("plan", [PLAN, PLAN_START])
+def test_plan_ma_slad_wiadomosci_i_uwierzytelnianie_nadawcow(plan: Path) -> None:
+    (webhook,) = _operacja("WebHook", plan)["value"].values()
+    assert webhook["url"] == "http://127.0.0.1:8913/internal/webhooks/stalwart"
+    # Klucz podpisu czyta Stalwart ze swojego środowiska (stalwart.env), plan go nie zawiera.
+    assert webhook["signatureKey"] == {"@type": "EnvironmentVariable", "variableName": "NEXUS_WEBHOOK_KEY"}
+    obiekty = {op["object"] for op in plan_py.wczytaj(plan)}
+    assert {"SenderAuth", "MtaStageAuth", "MtaExtensions", "SpamSettings", "SieveUserInterpreter"} <= obiekty
+    assert _operacja("SieveUserInterpreter", plan)["value"] == {"maxRedirects": 3, "maxOutMessages": 3}
+
+
 def test_skrzynki_systemowe_w_obu_domenach_i_administrator() -> None:
-    konta = _operacja("Account")["value"].values()
+    konta = _operacja("Account", PLAN_START)["value"].values()
     nazwy = {f"{k['name']}{k['domainId']}" for k in konta}
-    for domena in ("#dom-dnx", "#dom-nmp"):
+    for domena in ("#dom-danaco-nexus-pl", "#dom-nexus-mail-pl"):
         for skrzynka in ("postmaster", "abuse", "dmarc", "tlsrpt"):
             assert f"{skrzynka}{domena}" in nazwy
-    assert "noreply#dom-dnx" in nazwy
+    assert "noreply#dom-danaco-nexus-pl" in nazwy
     # Skrzynka obsługi klientów (decyzja właściciela z 28.09.2026), zwykłe konto bez roli Admin.
     (support,) = [k for k in konta if k["name"] == "support"]
-    assert support["domainId"] == "#dom-dnx" and support["roles"] == {"@type": "User"}
+    assert support["domainId"] == "#dom-danaco-nexus-pl" and support["roles"] == {"@type": "User"}
     assert support["credentials"]["0"]["secret"] == {
         "@plik": "/etc/danaco/secrets/danaco-mail/hasla/support@danaco-nexus.pl"
     }
@@ -68,22 +100,38 @@ def test_skrzynki_systemowe_w_obu_domenach_i_administrator() -> None:
     assert nazwy_domen == {"danaco-nexus.pl", "nexus.mail.pl"}
     for domena in _operacja("Domain")["value"].values():
         assert domena["dkimManagement"] == {"@type": "Manual"}
+    # Konta końcowego planu te same, bez poświadczeń.
+    konta_koncowe = {f"{k['name']}{k['domainId']}" for k in _operacja("Account")["value"].values()}
+    assert konta_koncowe == nazwy
 
 
-def test_nasluchy_wedlug_zalacznika_c() -> None:
-    op = _operacja("NetworkListener")
-    assert op["@type"] == "reconcile"  # domyślne 443, 143, 110, 995, 4190 znikają
+def test_klucze_dkim_poza_planem_beda_pod_plaszczyzna_sterowania() -> None:
+    """MS-021: klucze r202609/e202609 zostają w Stalwarcie, a rotację prowadzi płaszczyzna sterowania."""
+    for plan in (PLAN, PLAN_START):
+        assert "DkimSignature" not in {op["object"] for op in plan_py.wczytaj(plan)}
+
+
+@pytest.mark.parametrize("plan", [PLAN, PLAN_START])
+def test_nasluchy_wedlug_zalacznika_c_z_pop3_imap_i_managesieve(plan: Path) -> None:
+    op = _operacja("NetworkListener", plan)
+    assert op["@type"] == "reconcile"  # nasłuchy spoza planu (domyślne 443, 110) znikają
     nasluchy = {n["name"]: n for n in op["value"].values()}
     porty = {adres for n in nasluchy.values() for adres in n["bind"]}
-    assert porty == {"[::]:25", "[::]:587", "[::]:465", "[::]:993", "127.0.0.1:8080"}
-    assert nasluchy["submissions"]["tlsImplicit"] and nasluchy["imaptls"]["tlsImplicit"]
-    assert nasluchy["management"] == {
-        "name": "management",
-        "protocol": "http",
-        "bind": {"127.0.0.1:8080": True},
-        "useTls": False,
-        "tlsImplicit": False,
+    assert porty == {
+        "[::]:25",
+        "[::]:587",
+        "[::]:465",
+        "[::]:143",
+        "[::]:993",
+        "[::]:995",
+        "[::]:4190",
+        "127.0.0.1:8080",
     }
+    assert nasluchy["submissions"]["tlsImplicit"] and nasluchy["imaps"]["tlsImplicit"]
+    assert nasluchy["pop3s"]["tlsImplicit"] and not nasluchy["imap"]["tlsImplicit"]
+    assert nasluchy["managesieve"]["protocol"] == "manageSieve"
+    assert nasluchy["http"]["bind"] == {"127.0.0.1:8080": True}
+    assert nasluchy["http"]["useTls"] is False and nasluchy["http"]["tlsImplicit"] is False
 
 
 def test_limity_trasa_i_nazwa_hosta() -> None:
@@ -100,14 +148,18 @@ def test_limity_trasa_i_nazwa_hosta() -> None:
     assert _operacja("Tracer")["@type"] == "reconcile"
     # Domyślne /var/log/stalwart jest tylko do odczytu przy ProtectSystem=strict.
     assert dziennik["path"] == "/danaco-nexus/danaco-mail/server/logs"
-    assert all(not t["enable"] for t in _operacja("MtaOutboundThrottle")["value"].values())
-    assert _operacja("MtaStageRcpt")["value"] == {"maxRecipients": {"else": "100"}}
-    assert _operacja("MtaStageData")["value"] == {"maxMessageSize": {"else": str(50 * 1024 * 1024)}}
+    # Limit dzienny całego serwera obowiązuje tylko w rozgrzewaniu IP (warmupMessagesPerDay).
+    assert "MtaOutboundThrottle" not in {op["object"] for op in plan_py.wczytaj(PLAN)}
+    assert _operacja("MtaStageRcpt")["value"]["maxRecipients"] == {"else": "100", "match": {}}
+    assert _operacja("MtaStageData")["value"]["maxMessageSize"] == {
+        "else": str(50 * 1024 * 1024),
+        "match": {},
+    }
     (mx,) = [r for r in _operacja("MtaRoute")["value"].values() if r["@type"] == "Mx"]
     assert mx["ipLookupStrategy"] == "v4Only"
     ustawienia = _operacja("SystemSettings")["value"]
     assert ustawienia["defaultHostname"] == "mail.danaco-nexus.pl"
-    assert ustawienia["defaultCertificateId"] == "#cert-mail"
+    assert ustawienia["defaultCertificateId"] == "#cert-main"
 
 
 def test_renderuj_wstawia_hasla_z_plikow(tmp_path: Path) -> None:
@@ -115,13 +167,13 @@ def test_renderuj_wstawia_hasla_z_plikow(tmp_path: Path) -> None:
     haslo.write_text("tajne-haslo\n", encoding="utf-8")
     plan = tmp_path / "plan.ndjson"
     plan.write_text(
-        PLAN.read_text(encoding="utf-8").replace(
+        PLAN_START.read_text(encoding="utf-8").replace(
             "/etc/danaco/secrets/danaco-mail/hasla/noreply@danaco-nexus.pl", str(haslo)
         ),
         encoding="utf-8",
     )
     operacje = plan_py.wczytaj(plan)
-    with pytest.raises(plan_py.BladPlanu, match="postmaster@danaco-nexus.pl"):
+    with pytest.raises(plan_py.BladPlanu, match="administrator@danaco-nexus.pl"):
         plan_py.renderuj(operacje)
     atrapy = plan_py.renderuj(operacje, atrapy=True)
     assert "@plik" not in atrapy and "tajne-haslo" not in atrapy
@@ -131,15 +183,17 @@ def test_renderuj_wstawia_hasla_z_plikow(tmp_path: Path) -> None:
     jeden = tmp_path / "jeden.ndjson"
     wiersz_kont = [w for w in plan.read_text(encoding="utf-8").splitlines() if '"object":"Account"' in w][0]
     op = json.loads(wiersz_kont)
-    op["value"] = {"acc-noreply-dnx": op["value"]["acc-noreply-dnx"]}
+    klucz_konta = "account-noreply-dom-danaco-nexus-pl"
+    op["value"] = {klucz_konta: op["value"][klucz_konta]}
     jeden.write_text(
-        '{"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"dom-dnx":{"name":"danaco-nexus.pl"}}}\n'
+        '{"@type":"upsert","object":"Domain","matchOn":["name"],'
+        '"value":{"dom-danaco-nexus-pl":{"name":"danaco-nexus.pl"}}}\n'
         + json.dumps(op, ensure_ascii=False)
         + "\n",
         encoding="utf-8",
     )
     wynik = plan_py.renderuj(plan_py.wczytaj(jeden))
-    konto = json.loads(wynik.splitlines()[1])["value"]["acc-noreply-dnx"]
+    konto = json.loads(wynik.splitlines()[1])["value"][klucz_konta]
     assert konto["credentials"]["0"]["secret"] == "tajne-haslo"
 
 
@@ -260,10 +314,25 @@ def test_sprzatanie_dziennikow_poczty_po_30_dniach() -> None:
     assert re.search(
         r'^JEDNOSTKI_POCZTY\+=" danaco-poczta-logi\.service danaco-poczta-logi\.timer"$', instalacja, re.M
     )
-    assert (
-        "for jednostka in danaco-poczta-cert.path danaco-poczta-cert.timer danaco-poczta-logi.timer; do"
-        in instalacja
-    )
+    assert "danaco-poczta-cert.path danaco-poczta-cert.timer danaco-poczta-logi.timer" in instalacja
+    assert "danaco-poczta-sondy.timer danaco-poczta-listy.timer; do" in instalacja
+
+
+def test_sondy_stanu_i_list_dnsbl_z_powiadomieniem_przy_bledzie() -> None:
+    """MS-085: porty poczty, kolejka, dysk co 15 minut i adres wychodzący na listach DNSBL raz na dobę."""
+    for nazwa, tryb in (("sondy", "--stan"), ("listy", "--listy")):
+        jednostka = (POCZTA / f"danaco-poczta-{nazwa}.service").read_text(encoding="utf-8").splitlines()
+        assert "Type=oneshot" in jednostka
+        assert f"ExecStart=/usr/local/sbin/danaco-poczta-sondy {tryb}" in jednostka
+        assert "OnFailure=danaco-powiadom@%n.service" in jednostka
+        zegar = (POCZTA / f"danaco-poczta-{nazwa}.timer").read_text(encoding="utf-8").splitlines()
+        assert "WantedBy=timers.target" in zegar
+    assert "OnUnitActiveSec=15min" in (POCZTA / "danaco-poczta-sondy.timer").read_text(encoding="utf-8")
+    skrypt = (POCZTA / "danaco-poczta-sondy").read_text(encoding="utf-8")
+    for port in ("25", "587", "465", "993", "995", "143", "4190"):
+        assert re.search(rf"\b{port}\b", skrypt), port
+    instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
+    assert "danaco-poczta-sondy zarzadzanie.py config.json; do" in instalacja
 
 
 def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
@@ -303,7 +372,7 @@ def test_mta_sts_autoconfig_i_witryny_caddy() -> None:
     }
     xml = ET.parse(POCZTA / "www/autoconfig/mail/config-v1.1.xml").getroot()
     assert {d.text for d in xml.iter("domain")} == {"danaco-nexus.pl", "nexus.mail.pl"}
-    assert {s.findtext("port") for s in xml.iter("incomingServer")} == {"993"}
+    assert {s.findtext("port") for s in xml.iter("incomingServer")} == {"993", "995"}
     caddy = (KATALOG_PLATFORMY / "caddy" / "poczta.caddy").read_text(encoding="utf-8")
     for naglowek in (
         "mail.danaco-nexus.pl {",

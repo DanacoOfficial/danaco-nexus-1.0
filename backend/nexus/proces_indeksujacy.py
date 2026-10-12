@@ -92,6 +92,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         baza.usun_konto(zadanie.owner_id)
         return {"ok": True}
 
+    @app.post("/identyfikatory")
+    def identyfikatory() -> dict[str, list[str]]:
+        return {"file_ids": sorted(baza.file_ids())}
+
     @app.post("/szukaj")
     def szukaj(zadanie: SzukajZadanie) -> dict[str, list[dict[str, object]]]:
         with blokada:

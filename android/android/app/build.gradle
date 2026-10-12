@@ -92,7 +92,6 @@ dependencies {
     implementation "androidx.core:core-ktx:$androidxCoreVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation "androidx.webkit:webkit:$androidxWebkitVersion"
-    implementation "androidx.security:security-crypto:1.1.0"
     implementation "androidx.work:work-runtime-ktx:2.10.5"
     // Powiadomienia push bez usług Google: dystrybutor UnifiedPush (np. ntfy) dostarcza zaszyfrowany Web Push.
     implementation "org.unifiedpush.android:connector:3.3.5"

@@ -45,7 +45,8 @@ class Wiadomosc:
 _HTML = Environment(
     loader=FileSystemLoader(KATALOG), autoescape=True, undefined=StrictUndefined, keep_trailing_newline=True
 )
-_TEKST = Environment(
+# Temat i wersja tekstowa to zwykły tekst, nie HTML — zmiana znaków w nim (&amp; zamiast &) zepsułaby treść.
+_TEKST = Environment(  # nosec B701
     loader=FileSystemLoader(KATALOG), autoescape=False, undefined=StrictUndefined, keep_trailing_newline=True
 )
 

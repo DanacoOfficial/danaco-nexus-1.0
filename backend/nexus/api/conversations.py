@@ -14,14 +14,14 @@ from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy import text as sql
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus import dopiski, incognito, kolejka_zadan, migawki_sesji
+from nexus import audyt, dopiski, incognito, kolejka_zadan, migawki_sesji
 from nexus.agent import sesje_kodu
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
-from nexus.api.auth import oidc_zakres, require_session, wlasciciel
+from nexus.api.auth import audytuj, oidc_zakres, require_session, wlasciciel
 from nexus.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
 from nexus.home import asystent
 from nexus.home.rozliczenie import konta_wspolnego_limitu
-from nexus.home.usluga import brak_kredytow, wymagaj_uslugi
+from nexus.home.usluga import brak_kredytow, wymagaj_uslugi, zrodlo_klienta
 from nexus.platnosci import kredyty
 from nexus.platnosci.uprawnienia import Limity, jest_plan_z_wiekszym_limitem_zadan, limity_uzytkownika
 from nexus.storage import FileStorage
@@ -44,7 +44,7 @@ ACTIVE_STATUSES = ("queued", "running")
 ZATRZYMANIE_PRZED_USUNIECIEM_S = 20.0
 ZATRZYMANIE_CO_S = 0.5
 KONTEKST_STRONY_ZNAKOW = 60_000
-ZRODLO_NEXUS_ONE = "nexus-one"
+
 #: Strona listy rozmów i największy dopuszczony rozmiar strony.
 LISTA_ROZMOW_STRONA = 100
 LISTA_ROZMOW_MAX = 500
@@ -205,7 +205,7 @@ async def create_conversation(
     conversation = Conversation(
         owner_id=owner,
         title=(payload.title or DEFAULT_TITLE).strip() or DEFAULT_TITLE,
-        meta={"zrodlo": ZRODLO_NEXUS_ONE, "klient": token.klient} if token else {},
+        meta={"zrodlo": zrodlo_klienta(token.klient), "klient": token.klient} if token else {},
         incognito=payload.incognito,
     )
     async with _database(request).session() as session:
@@ -261,6 +261,9 @@ async def delete_conversation(
     if indexed:
         knowledge = request.app.state.knowledge
         await asyncio.to_thread(lambda: [knowledge.delete(file_id) for file_id in indexed])
+    # Rozmowa incognito nie zostawia po sobie niczego, więc jej usunięcie też nie trafia do dziennika.
+    if not rozmowa.incognito:
+        await audytuj(request, audyt.ROZMOWA_USUNIETA, owner, str(conversation_id))
     return {"ok": True}
 
 
@@ -595,14 +598,18 @@ async def send_message(
     if payload.kontekst_strony is not None:
         strona = payload.kontekst_strony
         meta["kontekst_strony"] = {"adres": strona.adres, "tytul": strona.tytul}
-    if getattr(request.state, "token_oidc", None) is not None:
-        meta["zrodlo"] = ZRODLO_NEXUS_ONE
+    token = getattr(request.state, "token_oidc", None)
+    if token is not None:
+        meta["zrodlo"] = zrodlo_klienta(token.klient)
     # Rozmowa, w której agent pracuje, nie odmawia: wiadomość idzie do trwającej pracy.
     # Nie liczy się też do limitu „zadania naraz” — ta rozmowa swoje miejsce już zajmuje.
     # Rozmowa incognito nie przejmuje plików spoza siebie: przypięty plik z modułu Pliki zniknąłby
     # razem z nią. Pliki wysłane prosto do niej (``conversation_id`` przy wysyłce) już są jej.
     przypinane = [] if conversation.incognito else records
-    dolaczona = await _dolacz_do_trwajacego(database, conversation_id, content, meta, records, przypinane)
+    zakresy_klucza = str((getattr(request.state, "device", None) or {}).get("scope", "")) or None
+    dolaczona = await _dolacz_do_trwajacego(
+        database, conversation_id, content, meta, records, przypinane, zakresy_klucza
+    )
     if dolaczona is not None:
         await request.app.state.events.notify(uuid.UUID(dolaczona["run_id"]))
         await request.app.state.events.notify_queue()
@@ -626,11 +633,13 @@ async def send_message(
     # W opłaconej grupie limit „zadania naraz” dotyczy całej grupy, nie każdego członka z osobna.
     konta_limitu = await konta_wspolnego_limitu(request.app.state.settings, database, owner)
     limity = await limity_uzytkownika(request.app.state.settings, owner)
+    # Zlecenie kluczem urządzenia ogranicza narzędzia agenta do zakresów tego klucza (`zakresy.narzedzie_dozwolone`).
     run = Run(
         conversation_id=conversation_id,
         priorytet=kolejka_zadan.priorytet_przebiegu(
             request.app.state.settings, str(meta_rozmowy.get("mode") or "chat"), payload.voice
         ),
+        zakresy_klucza=zakresy_klucza,
     )
     async with database.session() as session:
         if database.engine.dialect.name != "sqlite":
@@ -691,6 +700,16 @@ def _przypnij_pliki(session: Any, records: list[StoredFile], conversation_id: uu
             session.add(record)
 
 
+def _zawez_zakresy(zadanie: str | None, wiadomosc: str | None) -> str | None:
+    """Zakresy zadania po dołączeniu wiadomości: ``None`` to brak ograniczenia, inaczej przecięcie zakresów."""
+    if zadanie is None:
+        return wiadomosc
+    if wiadomosc is None:
+        return zadanie
+    wspolne = set(zadanie.split()) & set(wiadomosc.split())
+    return " ".join(sorted(wspolne)) or "-"
+
+
 async def _dolacz_do_trwajacego(
     database: Database,
     conversation_id: uuid.UUID,
@@ -698,6 +717,7 @@ async def _dolacz_do_trwajacego(
     meta: dict[str, Any],
     records: list[StoredFile],
     przypinane: list[StoredFile] | None = None,
+    zakresy_klucza: str | None = None,
 ) -> dict[str, Any] | None:
     """Wiadomość do rozmowy z trwającym zadaniem; ``None``, gdy rozmowa jest wolna.
 
@@ -747,9 +767,14 @@ async def _dolacz_do_trwajacego(
         else:
             docelowe = run
             if run.status == "running":
-                docelowe = Run(conversation_id=conversation_id, priorytet=run.priorytet)
+                docelowe = Run(
+                    conversation_id=conversation_id, priorytet=run.priorytet, zakresy_klucza=zakresy_klucza
+                )
                 session.add(docelowe)
                 await session.flush()
+            else:
+                # Wiadomość dołącza do zadania z kolejki: narzędzia agenta ograniczają zakresy każdego z nadawców.
+                run.zakresy_klucza = _zawez_zakresy(run.zakresy_klucza, zakresy_klucza)
             session.add(
                 Message(
                     conversation_id=conversation_id,

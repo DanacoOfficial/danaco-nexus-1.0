@@ -15,16 +15,15 @@ from skrzynki_pomoc import (  # noqa: F401
     database,
     klient,
     konto_portalu,
-    powitania,
     settings,
     ustawienia,
+    zaloz_skrzynke,
 )
 from stalwart_atrapa import AtrapaStalwarta
 
 from nexus.config import Settings
 from nexus.db import Database
 from nexus.logging_setup import LOG_FORMAT, FormatBezAdresow, bez_adresow, maskuj_adres
-from nexus.mail import MailError
 from nexus.portal import kolejka_poczty, korespondencja, poczta_portalu
 from nexus.portal.korespondencja import Wiadomosc
 from nexus.portal.ustawienia import portal_settings
@@ -69,13 +68,8 @@ async def test_dzienniki_bez_adresow(
     caplog.set_level(logging.INFO)
     owner = await konto_portalu(database, plan="professional", status="aktywna", email=WLASCICIEL)
 
-    # Założenie: powitanie nie dochodzi, a błąd powtarza adres skrzynki.
-    def powitanie_zawodzi(_settings: Settings, konto: Any, *_reszta: Any) -> None:
-        raise MailError(f"Serwer odrzucił odbiorców: {konto.address}")
-
-    monkeypatch.setattr(uslugi, "dostarcz_powitanie", powitanie_zawodzi)
-    jan = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "Jan.Nowak")
-    ola = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "Ola.Kowalska")
+    jan = await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "Jan.Nowak")
+    ola = await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "Ola.Kowalska")
 
     # Usunięcie przy awarii serwera, dokończone przez uzgodnienie.
     atrapa.awaria = "polaczenie"
@@ -104,8 +98,6 @@ async def test_dzienniki_bez_adresow(
     for adres in (jan.adres, ola.adres, WLASCICIEL, KLIENT):
         assert adres not in tekst, f"pełny adres {adres} w dzienniku"
     # Wpisy są na miejscu: identyfikator skrzynki i adres zamaskowany.
-    assert f"Założono skrzynkę {jan.id} (j***@nexus.mail.pl) dla konta {owner}" in tekst
-    assert f"Skrzynka {ola.id} (o***@nexus.mail.pl) bez wiadomości powitalnej" in tekst
     assert f"Usuwanie skrzynki {jan.id} (j***@nexus.mail.pl) dokończy uzgodnienie" in tekst
     assert f"Usunięto skrzynkę {jan.id} (j***@nexus.mail.pl) konta {owner}" in tekst
     assert (

@@ -17,15 +17,17 @@ from collections import deque
 from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
-from urllib.parse import quote, urlencode, urlsplit
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 
+from nexus import audyt
+from nexus.api import zakresy
 from nexus.chmura_konta import konto_chmury
 from nexus.db import ADMIN_OWNER, Database, DeviceToken, UserSession, utcnow
-from nexus.home import konta, logowanie, sesje
+from nexus.home import konta, logowanie, sesje, wylogowanie
 from nexus.home.zasob import sprawdz_token_dostepu, token_z_naglowka
 from nexus.logging_setup import ustaw_kontekst
 
@@ -40,6 +42,8 @@ KAMPANIA = frozenset({"utm_source", "utm_medium", "utm_campaign", "utm_content",
 NAZWA_ADMINISTRATORA = "Administrator"
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+#: Największy przyjmowany `logout_token` (JWT z kilkoma roszczeniami ma poniżej 2 KB).
+MAX_BAJTOW_WYLOGOWANIA = 16_384
 logger = logging.getLogger(__name__)
 
 
@@ -148,6 +152,41 @@ def client_ip(request: Request) -> str:
 DEVICE_TOKEN_PREFIX = "nxd_"
 
 
+def klucz_wygasl(record: DeviceToken) -> bool:
+    """Czy klucz urządzenia ma termin i ten termin minął (klucz bez terminu nie wygasa)."""
+    return record.expires_at is not None and record.expires_at <= utcnow()
+
+
+def klucz_w_trybie_ostrzegawczym(settings: Any, record: DeviceToken) -> bool:
+    """Czy przekroczenie terminu albo zakresu tego klucza zostaje tylko zapisane w audycie (nie odrzucone)."""
+    return bool(settings.klucze_ostrzegaj and record.tryb_ostrzegawczy)
+
+
+#: Ostrzeżenia trybu ostrzegawczego zapisujemy najwyżej raz na godzinę dla pary (klucz, przedmiot).
+_OSTRZEZENIA_CO_S = 3600.0
+_ostrzezenia: dict[tuple[str, str], float] = {}
+
+
+async def ostrzez_o_kluczu(request: Request, record: DeviceToken, przedmiot: str) -> None:
+    """Wpis ``klucz_ostrzezenie`` w audycie: klucz przekroczył termin albo zakres, ale został przepuszczony."""
+    teraz = time.monotonic()
+    para = (str(record.id), przedmiot.split(":")[0])
+    if teraz - _ostrzezenia.get(para, -_OSTRZEZENIA_CO_S) < _OSTRZEZENIA_CO_S:
+        return
+    _ostrzezenia[para] = teraz
+    await audyt.zapisz(
+        request.app.state.database,
+        dzialanie=audyt.KLUCZ_OSTRZEZENIE,
+        podmiot_rodzaj="urzadzenie",
+        podmiot_id=str(record.id),
+        owner_id=record.owner_id,
+        przedmiot=przedmiot,
+        wynik="ok",
+        adres=client_ip(request),
+        szczegoly={"sciezka": request.url.path[:200], "rodzaj": record.kind, "tryb": "ostrzegawczy"},
+    )
+
+
 async def device_session(request: Request) -> UserSession | None:
     """Sesja urządzenia z nagłówka ``Authorization: Bearer nxd_…`` (lub ``None``)."""
     header = request.headers.get("authorization", "")
@@ -165,12 +204,35 @@ async def device_session(request: Request) -> UserSession | None:
         or not await konta.konto_aktywne(request.app.state.settings, database, record.owner_id)
     ):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Klucz urządzenia jest nieważny lub cofnięty.")
+    ostrzegaj = klucz_w_trybie_ostrzegawczym(request.app.state.settings, record)
+    if klucz_wygasl(record):
+        if not ostrzegaj:
+            raise HTTPException(
+                status.HTTP_401_UNAUTHORIZED, "Klucz urządzenia wygasł. Wydaj nowy w module Urządzenia."
+            )
+        await ostrzez_o_kluczu(request, record, "termin")
+    try:
+        zakresy.sprawdz(request, zakresy.odczytaj(record.scope, record.kind))
+    except HTTPException as blad:
+        if not ostrzegaj or blad.status_code != status.HTTP_403_FORBIDDEN:
+            raise
+        await ostrzez_o_kluczu(request, record, f"zakres:{zakresy.wymagany_zakres(request.url.path) or '?'}")
     if record.last_used_at is None or (utcnow() - record.last_used_at) > timedelta(minutes=5):
         async with database.session() as session:
             biezacy = await session.get(DeviceToken, record.id)
             if biezacy is not None:
                 biezacy.last_used_at = utcnow()
-    request.state.device = {"id": str(record.id), "name": record.name, "kind": record.kind}
+    request.state.device = {
+        "id": str(record.id),
+        "name": record.name,
+        "kind": record.kind,
+        # Klucz w trybie ostrzegawczym nie ogranicza narzędzi agenta (jak nie ogranicza API): inaczej działający klient
+        # straciłby pocztę, kalendarz albo chmurę w rozmowie jeszcze przed egzekwowaniem zakresów.
+        "scope": ""
+        if ostrzegaj
+        else zakresy.zapisz(tuple(sorted(zakresy.odczytaj(record.scope, record.kind)))),
+    }
+    request.state.podmiot = ("urzadzenie", str(record.id))
     ustaw_kontekst(device_id=record.id)
     now = utcnow()
     return UserSession(
@@ -219,7 +281,9 @@ async def require_session(request: Request) -> UserSession:
     Sesja przeglądarki co kilka minut potwierdza logowanie w Home (``sesje.sprawdz``).
     """
     if token_z_naglowka(request) is not None:
-        return await sesja_tokenu(request)
+        sesja = await sesja_tokenu(request)
+        request.state.podmiot = ("aplikacja", sesja.token_hash.removeprefix("oidc:"))
+        return sesja
     device = await device_session(request)
     if device is not None:
         return device
@@ -241,7 +305,31 @@ async def require_session(request: Request) -> UserSession:
                 biezacy.last_seen_at = utcnow()
     if request.method not in SAFE_METHODS and request.headers.get(CSRF_HEADER) != "1":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Brak nagłówka żądania aplikacji.")
+    request.state.podmiot = ("sesja", record.token_hash[:16])
     return record
+
+
+async def audytuj(
+    request: Request,
+    dzialanie: str,
+    owner: uuid.UUID | None,
+    przedmiot: str = "",
+    wynik: str = "ok",
+    szczegoly: dict[str, Any] | None = None,
+) -> None:
+    """Dopisuje do dziennika audytowego działanie wykonane w tym żądaniu (podmiot z uwierzytelnienia)."""
+    rodzaj, identyfikator = getattr(request.state, "podmiot", ("system", ""))
+    await audyt.zapisz(
+        request.app.state.database,
+        dzialanie=dzialanie,
+        podmiot_rodzaj=rodzaj,
+        podmiot_id=identyfikator,
+        owner_id=owner,
+        przedmiot=przedmiot,
+        wynik=wynik,
+        adres=client_ip(request),
+        szczegoly=szczegoly,
+    )
 
 
 async def wlasciciel(sesja: UserSession = Depends(require_session)) -> uuid.UUID:
@@ -341,6 +429,27 @@ async def powrot_home(request: Request) -> Response:
 async def konto_home(request: Request) -> Response:
     """Panel konta w Nexus Home: profil, hasło, plan, płatności i grupa."""
     return RedirectResponse(f"{request.app.state.settings.home_url.rstrip('/')}/konto", status_code=302)
+
+
+@router.post("/home/wylogowanie-zaplecza", include_in_schema=False)
+async def wylogowanie_zaplecza(request: Request) -> Response:
+    """Back-channel logout z Nexus Home (OpenID Connect Back-Channel Logout 1.0, umowa kont).
+
+    Bez sesji i bez nagłówka ``X-Nexus-Request``: żądanie wysyła serwer Home, a jego prawdziwość wynika z podpisu
+    ``logout_token``. 200 po przyjęciu, 400 po odrzuceniu (Home wtedy nie ponawia).
+    """
+    tresc = (await request.body())[:MAX_BAJTOW_WYLOGOWANIA]
+    pola = parse_qs(tresc.decode("utf-8", errors="replace"))
+    token = (pola.get("logout_token") or [""])[0]
+    naglowki = {"Cache-Control": "no-store"}
+    if not token:
+        return Response('{"error":"invalid_request"}', 400, naglowki, "application/json")
+    try:
+        await wylogowanie.przyjmij(request.app.state.settings, request.app.state.database, token)
+    except wylogowanie.OdrzuconeWylogowanie as blad:
+        logger.info("Wylogowanie zaplecza odrzucone: %s", blad)
+        return Response('{"error":"invalid_request"}', 400, naglowki, "application/json")
+    return Response(status_code=200, headers=naglowki)
 
 
 @router.get("/home/zaloz-konto", include_in_schema=False)

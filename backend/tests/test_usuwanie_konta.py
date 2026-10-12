@@ -15,11 +15,13 @@ import pytest
 from home_atrapa import AtrapaHome
 from sqlalchemy import func, select, update
 
+from nexus import audyt
 from nexus.agent.piaskownica import pamiec_budow
 from nexus.api.auth import token_hash
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Message, Run, StoredFile, UserSession, utcnow
 from nexus.home import konta
+from nexus.models.audyt import WpisAudytu
 from nexus.models.konta_home import KontoHome
 from nexus.models.research import KnowledgeCollection, KnowledgeNote
 from nexus.storage import DiskFileStorage
@@ -67,6 +69,8 @@ async def _konto_z_danymi(database: Database, magazyn: DiskFileStorage, owner: u
                     storage_path=relative,
                 ),
                 KnowledgeNote(collection_id=kolekcja.id, title="Notatka", content="Wnioski"),
+                audyt.wpis(dzialanie=audyt.ROZMOWA_USUNIETA, podmiot_rodzaj="sesja", owner_id=owner),
+                audyt.wpis(dzialanie=audyt.KLUCZ_WYDANY, podmiot_rodzaj="sesja", owner_id=owner),
                 UserSession(
                     token_hash=token_hash(uuid.uuid4().hex),
                     owner_id=owner,
@@ -102,7 +106,16 @@ def test_usuwa_dane_konta_i_zostawia_cudze(ustawienia: Settings) -> None:
 
         wynik = await usun_dane_konta(ustawienia, database, klient)
 
-        assert wynik == {"rozmowy": 1, "pliki": 1, "kolekcje": 1}
+        assert wynik == {"rozmowy": 1, "pliki": 1, "kolekcje": 1, "wpisy_audytu": 2}
+        # Decyzja 35: wpisy dziennika audytowego usuniętego konta znikają, cudze zostają; zostaje wpis systemowy
+        # bez konta (same liczby).
+        assert await _liczba(database, WpisAudytu, owner_id=klient) == 0
+        assert await _liczba(database, WpisAudytu, owner_id=inny) == 2
+        async with database.session() as session:
+            systemowy = (
+                await session.scalars(select(WpisAudytu).where(WpisAudytu.dzialanie == audyt.KONTO_USUNIETE))
+            ).one()
+        assert systemowy.owner_id is None and systemowy.szczegoly["wpisy_audytu"] == 2
         assert not plik_klienta.exists(), "plik konta ma zniknąć z dysku"
         assert plik_innego.is_file(), "pliki innego konta zostają"
         assert not budowy[klient].exists(), "pamięć budów konta ma zniknąć"

@@ -5,6 +5,77 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Runda 2: konta, skrzynki i dane po decyzjach 33–36 (12.10.2026)
+
+- **Skrzynki (decyzje 33 i 34):** Nexus nie zakłada skrzynek. Zniknęły trasy `POST /api/poczta/skrzynki` i
+  `GET /api/poczta/skrzynki/sprawdz`, usługa zakładania, reguły nazw, wiadomość powitalna i ustawienie
+  `NEXUS_SKRZYNKI_KONTA`. `GET /api/poczta/skrzynki` zwraca `skrzynka_konta` (adres konta Nexus Home i adres jego
+  panelu), a ustawienia modułu Poczta odsyłają do skrzynki konta zamiast formularza. Skrzynki założone wcześniej są
+  dalej obsługiwane (hasła aplikacji, eksport, usunięcie, uzgodnienie).
+- **Zdarzenia Home (decyzje 35 i 36):** `POST /api/wewnetrzne/zdarzenia-konta` (nagłówek `X-Nexus-Sekret` z osobnego pliku `NEXUS_HOME_ZDARZENIA_SEKRET_FILE`, nie ze wspólnego sekretu punktów rodzin i organizacji; umowa kont).
+  `konto_usuniete` usuwa natychmiast wszystkie dane konta razem z wpisami jego dziennika audytowego;
+  `dane_ponad_plan_do_usuniecia` usuwa dane funkcji płatnych ponad plan bezpłatny (rozmowy asystenta, zadania, baza
+  wiedzy, pliki ponad przydział), konto zostaje. Opis: `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`.
+- **Dziennik audytowy:** rewizja `0008` zmienia funkcję wyzwalacza `audit_log_bez_zmian`: `DELETE` wiersza jest
+  dopuszczony tylko dla konta ustawionego w transakcji usuwania (`audyt.usun_wpisy_konta`); `UPDATE` i każde inne
+  usunięcie nadal są odrzucane. Zamyka decyzję otwartą o retencji `audit_log` przy usunięciu konta.
+- **Rewizja `0009`:** `konta_home.dane_platne_usuniete_at` (kolumna opcjonalna).
+
+### Rodziny i organizacje dla Nexus One (etap E5; 11.10.2026)
+
+- **Zasady profilu przeglądarki z konta**: `GET /api/nexus-one/zasady-profilu` zwraca prawdziwy profil —
+  `business` z zasadami organizacji albo `family` z zasadami złożonymi z ustawień rodzica (blokada stron albo
+  lista dozwolonych, bezpieczne wyszukiwanie, blokada incognito). Organizacja ma pierwszeństwo przed rodziną;
+  dziecko pod nadzorem nie zakłada organizacji i do niej nie dołącza.
+- **Model danych** (`models/rodziny_organizacje.py`, `rodziny_organizacje/`): rodziny z rodzicami i dziećmi,
+  organizacje z administratorami i członkami, zaproszenia jednorazowym kodem (w bazie tylko skrót), dziennik zmian.
+  Nowe tabele zakłada rewizja `0004`; usunięcie konta usuwa członkostwa i wpisy dziennika.
+- **Katalog zasad** `GET /api/nexus-one/katalog-zasad` (publiczny) — zasady Chromium ustawiane przez organizację;
+  źródło szablonów ADMX, plist i JSON dla administratorów IT.
+- **Punkty wewnętrzne dla panelu Nexus Home** `/api/wewnetrzne/konta/{sub}/…` z sekretem
+  `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`; opis w `umowy/rodzina-firma`.
+
+### Zabezpieczenia i audyt, etap 6 (11.10.2026)
+
+- **Klucze urządzeń**: rewizja `0005` dodaje `device_tokens.expires_at` i `scope`. Klucz ma termin (domyślnie 180 dni,
+  `NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI`; istniejące klucze dostały 180 dni od migracji) i zakresy rodzaju urządzenia
+  (`api/zakresy.py`): wygasły klucz dostaje 401, klucz poza zakresem — 403 (rozszerzenie nie otwiera modułu Kod ani
+  przekaźnika komputera). Moduł Sprzęt pokazuje termin ważności i wygasłe klucze.
+- **Dziennik audytowy**: tabela `audit_log` tylko do dopisywania (wyzwalacz PostgreSQL) i `nexus.audyt`; zapisują
+  wydanie i cofnięcie klucza, wysyłka poczty, usunięcie wydarzenia, polecenie PowerShell, publikacja i wycofanie
+  strony, usunięcie rozmowy (poza incognito) i projektu.
+- **Limit częstości żądań**: `OgraniczenieCzestosci` zlicza żądania do `/api/` w Valkey osobno dla poświadczenia i
+  adresu klienta, ponad próg odpowiada 429 z `Retry-After`; sondy `health` i `ready` są wyłączone z limitu.
+- **Narzędzia**: programy zewnętrzne z `run_command` idą przez `prlimit` (czas procesora, plik, deskryptory,
+  opcjonalnie pamięć), a po `NEXUS_NARZEDZIA_IZOLACJA=wlaczona` — przez `bwrap` z dostępem tylko do łańcucha
+  narzędzi, katalogu przebiegu i plików z argumentów (domyślnie wyłączone).
+- **Szyfrowanie w spoczynku**: propozycja (wolumen dm-crypt) do decyzji właściciela w `ARCHITEKTURA-DOCELOWA.md`, rozdz. 11.1; kontrola
+  `szyfrowanie dysku` w `nexus-cli doctor`. Wolumenu nie założono — to operacja na serwerze.
+- **Skany**: Semgrep (Python), Bandit, OSV-Scanner i Gitleaks bez znalezisk wymagających zmiany logiki; wyciszenia
+  z uzasadnieniem (`# nosec`) przy szablonie tekstowym wiadomości, wykazie tabel i stałym adresie arXiv; katalog
+  sesji przeglądarki w `/tmp` sprawdza właściciela.
+- Zmiany nie były sprawdzone uruchomieniem testów (zakaz właściciela) — tylko `ruff`, `mypy` na zmienionych plikach
+  i `tsc --noEmit`.
+
+### Realizacja audytu A2, część bezpieczeństwa (11.10.2026)
+
+- **Rewizje:** audyt przenumerowany na `0005` (po rodzinach `0004`); `0006` — kolumna `device_tokens.tryb_ostrzegawczy`;
+  `0007` — kolumna `runs.zakresy_klucza`.
+- **Tryb ostrzegawczy kluczy istniejących:** klucze sprzed terminu i zakresu (flaga ustawiona migracją `0006`) przy
+  `NEXUS_KLUCZE_OSTRZEGAJ=1` (domyślnie) nie dostają 401 ani 403, tylko wpis `klucz_ostrzezenie` w audycie (najwyżej
+  raz na godzinę dla klucza i przedmiotu), a narzędzia agenta tych kluczy nie są ograniczane; nowe klucze podlegają
+  regułom od razu. `NEXUS_KLUCZE_OSTRZEGAJ=0` włącza egzekwowanie.
+- **Licznik prób w Valkey:** formularz kontaktowy liczy nieudane próby w Valkey (`nexus/licznik_prob.py`), a bez Valkey
+  — w pamięci procesu (rezerwa).
+- **Narzędzia agenta w zakresie klucza:** przebieg zlecony kluczem urządzenia dostaje tylko narzędzia z zakresów tego
+  klucza (`runs.zakresy_klucza`, `NEXUS_ZAKRESY_KLUCZA` serwera MCP, `api/zakresy.narzedzie_dozwolone`).
+- **Wylogowanie jednokrotne z Home:** odbiorca back-channel logout `POST /api/auth/home/wylogowanie-zaplecza`
+  (`home/wylogowanie.py`): podpis, wymagane `exp`, `iat` w oknie dwóch godzin, `jti` jednorazowe, koniec sesji po `sid`
+  albo `sub`.
+- **Dziennik audytowy:** los wpisów po usunięciu konta rozstrzyga decyzja 35 (patrz „Runda 2” niżej); retencji czasowej
+  dziennika nie ma.
+- **Dzienniki aplikacji:** ogon błędu CLI skrócony do 500 znaków, wiersze spoza JSON bez treści.
+
 ### Skalowanie poziome, magazyn plików i praca wielomaszynowa (11.10.2026)
 
 - **Magazyn plików**: `FileStorage` jest protokołem; implementacje `DiskFileStorage` (domyślna) i `S3FileStorage`
@@ -183,6 +254,23 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **DNS:** gotowe rekordy CAA i harmonogram egzekwowania DMARC/MTA-STS (Z58); warianty dla nexus.mail.pl (Z59).
 - **Programy agenta:** sumy SHA-256 w rejestrze i kontrola „sumy programów” (Z80, część w repozytorium).
 - **Porządki:** test pilnujący braku układu starego serwera (Z79); dokumentacja na układ ns341156 (Z78).
+
+### Realizacja audytu A2, część funkcjonalna (11.10.2026)
+
+- **Scalenia:** `rodzina-firma` (rewizja `0004`), `zgodnosc-umow` i `poczta-hosta`.
+- **Kopie zapasowe (decyzja z 11.10.2026):** kontrola „kopia zapasowa” tylko informuje (bez oceny świeżości i składników);
+  domyślna lista czerwonych kontroli w instalacji jest pusta; usunięto wzmianki o kopii zapasowej z komentarzy.
+- **Porządki:** pliki bez rozmowy i katalogu są po 90 dniach oznaczane w metadanych (bez usuwania); z bazy wiedzy znikają
+  wektory plików, których nie ma w bazie (nowy punkt `/identyfikatory` procesu indeksującego).
+- **Proces roboczy:** start wymaga programów narzędzi na ścieżce (`NEXUS_WORKER_WYMAGA_PROGRAMOW`); narzędzie zwraca
+  najwyżej `NEXUS_NARZEDZIA_MAX_PLIKOW_WYNIKU` plików.
+- **API:** replika po SIGTERM kończy strumienie SSE komentarzem `: zamykanie`; metryki `nexus_pierwszy_znak_sekundy`
+  i `nexus_opoznienie_zdarzenia_sekundy`.
+- **Android:** magazyn klucza urządzenia szyfruje AES-256-GCM kluczem z Android Keystore (bez `security-crypto`);
+  stary magazyn jest usuwany, urządzenie prosi o nowy klucz.
+- **Dokumentacja:** portal, lista kontrolna poczty, integracja Nexus One (porty drugiego toru, brama, `assetlinks.json`
+  na domenie głównej), rejestr czynności i mapa danych (rodziny, organizacje), cennik kredytów z 04.10, ROADMAPA,
+  BACKLOG i architektura (wyzwalacz bramek wykreślony decyzją o testach, limit zadań w tle, cykl życia danych).
 
 ## [2026-09-29] — wydanie 20260929-010654-ab8663d (naprawy po audycie, runda 1)
 

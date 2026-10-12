@@ -45,7 +45,12 @@ import nexus as nexus_pakiet
 from nexus import dopiski, incognito, kolejka_zadan, metryki, migawki_sesji, slady
 from nexus.agent import bledy, konta, most_mcp, piaskownica, polecenia, posrednik_sieci, sesje_kodu
 from nexus.agent.prompt import SUBAGENT_PROMPT, czesci_instrukcji
-from nexus.agent.przestrzenie import ZMIENNA_KATALOG_PROJEKTU, WorkspaceError, projekt_konta
+from nexus.agent.przestrzenie import (
+    ZMIENNA_KATALOG_PROJEKTU,
+    ZMIENNA_ZAKRESY_KLUCZA,
+    WorkspaceError,
+    projekt_konta,
+)
 from nexus.config import Settings
 from nexus.db import (
     ADMIN_OWNER,
@@ -735,6 +740,7 @@ def mcp_config(
     conversation_id: uuid.UUID,
     owner_id: uuid.UUID,
     projekt: Path | None = None,
+    zakresy_klucza: str = "",
 ) -> dict[str, Any]:
     """Konfiguracja serwera MCP narzędzi dla jednego zadania.
 
@@ -756,6 +762,7 @@ def mcp_config(
                     "NEXUS_RUN_ID": str(run_id),
                     "NEXUS_CONVERSATION_ID": str(conversation_id),
                     "NEXUS_OWNER_ID": str(owner_id),
+                    ZMIENNA_ZAKRESY_KLUCZA: zakresy_klucza,
                     **slady.zmienne_rodzica(),
                     **({ZMIENNA_KATALOG_PROJEKTU: str(projekt)} if projekt is not None else {}),
                 },
@@ -769,6 +776,7 @@ def srodowisko_mcp(
     conversation_id: uuid.UUID,
     owner_id: uuid.UUID,
     projekt: Path | None = None,
+    zakresy_klucza: str = "",
 ) -> dict[str, str]:
     """Środowisko serwera MCP uruchamianego przez most (poza piaskownicą).
 
@@ -781,6 +789,7 @@ def srodowisko_mcp(
         "NEXUS_RUN_ID": str(run_id),
         "NEXUS_CONVERSATION_ID": str(conversation_id),
         "NEXUS_OWNER_ID": str(owner_id),
+        ZMIENNA_ZAKRESY_KLUCZA: zakresy_klucza,
         **slady.zmienne_rodzica(),
     }
     # Katalog projektu podaje wyłącznie runner (sesja Kod); odziedziczonej wartości nie ma.
@@ -1319,6 +1328,8 @@ class _RunState:
     potwierdzenie: str = ""
     #: Kontekst głównego agenta po ostatnim wywołaniu modelu (wejście z cache) — dla /context.
     kontekst: int = 0
+    #: Zakresy klucza urządzenia, którym zlecono przebieg (spacje); puste — bez ograniczenia narzędzi.
+    zakresy_klucza: str = ""
 
 
 class AgentRunner:
@@ -1408,6 +1419,7 @@ class AgentRunner:
         prompt_message = prompt_messages[0] if prompt_messages else None
         state = _RunState(run_id, run.conversation_id)
         state.owner_id = conversation.owner_id if conversation else ADMIN_OWNER
+        state.zakresy_klucza = run.zakresy_klucza or ""
         state.voice = bool(prompt_message is not None and (prompt_message.meta or {}).get("voice"))
         meta = (conversation.meta if conversation else None) or {}
         mode = conversation_mode(meta)
@@ -1514,7 +1526,9 @@ class AgentRunner:
                 if isinstance(error, BladZlecenia)
                 else bledy.klasyfikuj(str(error))
             )
-            logger.error("Błąd CLI w przebiegu %s (%s): %s", run_id, rodzaj, str(error)[-2000:])
+            # Początek komunikatu wystarcza do diagnozy; dłuższy ogon bywa cytatem z rozmowy (maskowanie dotyczy
+            # tylko adresów e-mail i poświadczeń).
+            logger.error("Błąd CLI w przebiegu %s (%s): %s", run_id, rodzaj, str(error)[-500:])
         except Exception:  # noqa: BLE001 - błąd przebiegu raportowany w interfejsie
             # Treść wyjątku zostaje w dzienniku, nie na ekranie: bywa w niej ścieżka na
             # serwerze, fragment zapytania do bazy albo nazwa pliku producenta — rzeczy,
@@ -2003,6 +2017,7 @@ class AgentRunner:
                         state.conversation_id,
                         state.owner_id,
                         projekt=projekt_sesji,
+                        zakresy_klucza=state.zakresy_klucza,
                     ),
                 )
                 await most.start()
@@ -2041,6 +2056,7 @@ class AgentRunner:
                             state.conversation_id,
                             state.owner_id,
                             projekt=projekt_sesji,
+                            zakresy_klucza=state.zakresy_klucza,
                         )
                     ),
                     encoding="utf-8",
@@ -2438,7 +2454,8 @@ class AgentRunner:
             try:
                 event = json.loads(line)
             except json.JSONDecodeError:
-                logger.debug("Pominięto wiersz spoza JSON: %s", line[:200])
+                # Bez treści wiersza: standardowe wyjście CLI może zawierać fragment odpowiedzi modelu.
+                logger.debug("Pominięto wiersz spoza JSON (%d bajtów)", len(line))
                 continue
             if isinstance(event, dict):
                 await self.handle_event(state, event)

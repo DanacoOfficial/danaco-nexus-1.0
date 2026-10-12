@@ -5,8 +5,9 @@
 | **Produkt** | Danaco Nexus |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Wersja** | 2.0 — przepisany na Stalwarta, serwer poczty na serwerze Nexusa |
-| **Status** | Projektowy — nic nie zostało wdrożone na produkcji; pliki wdrożeniowe i klient w kodzie istnieją, uruchomienia na produkcji nie potwierdzono |
+| **Status** | Serwer Stalwart działa na serwerze Nexusa (jednostka `danaco-poczta`, 11.10.2026), poczta systemowa portalu wychodzi; etapy 3–8 z rozdz. 7 (dostarczalność, pilotaż, zaostrzenie polityk, otwarcie dla planów) nie są wykonane |
 | **Data** | 2026-10-11 |
+| **Zmiana 12.10.2026** | Decyzje właściciela 33 i 34: **Nexus nie zakłada skrzynek** — skrzynkę `@nexus.mail.pl` zakłada rejestracja konta w Nexus Home; zakładanie skrzynki z Nexusa przy opłaconym planie (rozdz. 4 i 5.2 poz. 8, `NEXUS_SKRZYNKI_KONTA`) zostało usunięte, a Nexus odsyła do skrzynki konta. Decyzja 37: poczta bez limitów wysyłania, odbierania i korzystania ze skrzynki. Opis: `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; reszta dokumentu opisuje stan sprzed tych decyzji i skrzynki założone wcześniej |
 
 **Informacje szczegółowe dokumentu:**
 

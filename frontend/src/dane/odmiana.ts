@@ -20,7 +20,7 @@ export function wDziedzinach(liczba: number): string {
   return `w ${liczba} ${liczba === 1 ? "dziedzinie" : "dziedzinach"}`;
 }
 
-/** „ponad 1100 programów” — liczba programów serwera jest zaokrąglona w dół do setek (`dane/narzedzia.ts`). */
+/** „ponad 1200 programów” — liczba programów serwera jest zaokrąglona w dół do setek (`dane/narzedzia.ts`). */
 export function ponadProgramow(liczba: number): string {
   return `ponad ${liczba} ${odmiana(liczba, "program", "programy", "programów")}`;
 }

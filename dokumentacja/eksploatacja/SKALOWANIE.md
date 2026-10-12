@@ -10,8 +10,11 @@ i wdrożenie kroczące. Dokument opisuje, co jest w kodzie i co robi administrat
 ## Kto korzysta
 
 Administrator serwera. Szablony jednostek, renderer, plik wartości i brama (Caddy) należą do platformy
-(`platforma/jednostki/szablony` w repozytorium głównym), poza tym repozytorium — zmiany na serwerze wykonuje
-administrator, repozytorium ich nie wykonuje.
+(`platforma/jednostki/szablony`), poza tym repozytorium — zmiany na serwerze wykonuje administrator,
+repozytorium ich nie wykonuje. Szablony procesów opisanych niżej są w gałęzi `brama-niezawodnosc` repozytorium
+platformy, nie w jego `main`: gałąź scala się tylko razem z instalacją na serwerze. Porty metryk 8960–8979 muszą
+być wolne na loopbacku; dawny pierwszy tor Nexus One (8960/8961, 8970/8971) jest wycofany, a „diagnostyka”
+słuchająca na 8960 według audytu z 03.10.2026 wymaga sprawdzenia przed instalacją (`ss -ltn`).
 
 ## Procesy i porty metryk
 
@@ -87,7 +90,9 @@ Brama bez powinowactwa — fragment do wspólnych definicji Caddy (obok `danaco-
 }
 ```
 
-Pozostały ruch (w tym SSE i WebSocket komputerów) może trafiać do dowolnej repliki. Liczbę replik trzeba podać w
+Pozostały ruch (w tym SSE i WebSocket komputerów) może trafiać do dowolnej repliki. Replika, która dostanie
+SIGTERM, kończy swoje strumienie SSE komentarzem `: zamykanie` (najpóźniej po `WAIT_SECONDS` = 5 s), a klient
+wznawia je przez `Last-Event-ID` na drugiej replice. Liczbę replik trzeba podać w
 `NEXUS_BAZA_REPLIKI_API`, żeby budżet połączeń z bazą był policzony poprawnie.
 
 ### Stan w pamięci procesu
@@ -175,8 +180,13 @@ usuwa: zdarzenia zakończonych przebiegów starsze niż `NEXUS_PORZADKI_ZDARZENI
 końcowe), tymczasowe katalogi robocze narzędzi (przedrostki `run_`, `cli-`, `pobrane_`, `chmura_`; nigdy `terminal-*`,
 `tworczy-maski` ani `tlumacz`) starsze niż najdłuższe zadanie plus godzina, obiekty magazynu bez rekordu w bazie
 starsze niż `NEXUS_PORZADKI_OSIEROCONE_H` oraz (przy `NEXUS_MIGAWKI_SESJI=1`) migawki sesji bez rozmowy i lokalne zapisy
-sesji starsze niż `NEXUS_MIGAWKI_LOKALNE_DNI`, jeśli mają migawkę. Jednorazowo: `deploy/nexus-cli.sh porzadki`.
-Metryka `nexus_porzadki_usuniete_total{rodzaj}`.
+sesji starsze niż `NEXUS_MIGAWKI_LOKALNE_DNI`, jeśli mają migawkę. Ponadto **oznacza** (bez usuwania) pliki bez rozmowy
+i bez katalogu starsze niż `NEXUS_PORZADKI_PLIKI_BEZ_ROZMOWY_DNI` (domyślnie 90; klucz `porzadki_bez_rozmowy_at` w
+metadanych pliku — pliku nie kasuje się nigdy bez potwierdzenia właściciela konta, a takiego mechanizmu nie ma) i
+usuwa z bazy wiedzy fragmenty plików, których nie ma w bazie (wektory odtwarza ponowne indeksowanie).
+Jednorazowo: `deploy/nexus-cli.sh porzadki`. Metryka `nexus_porzadki_usuniete_total{rodzaj}` (rodzaje:
+`zdarzenia`, `katalogi_robocze`, `osierocone_pliki`, `migawki_sesji`, `pliki_bez_rozmowy_oznaczone`, `wektory_bez_pliku`;
+dla oznaczeń licznik liczy oznaczone pliki, nie usunięte).
 
 ## Kolejka: priorytety, ponowienia, zadania martwe
 
@@ -235,7 +245,9 @@ wersji; w repozytorium skrypt jest gotowy, ale nie był uruchamiany na serwerze.
 | `NEXUS_STRUMIENIE_NA_KONTO`, `NEXUS_STRUMIENIE_DZIERZAWA_S` | limit strumieni SSE na konto (0 = bez limitu) | 16, 45 |
 | `NEXUS_BAZA_PULA`, `NEXUS_BAZA_NADMIAR`, `NEXUS_BAZA_*_POMOCNICZA`, `NEXUS_BAZA_*_MCP`, `NEXUS_BAZA_REPLIKI_API`, `NEXUS_BAZA_PROCESY_ROBOCZE` | pule połączeń i liczby replik do budżetu | 10/5, 2/1, 1/1, 1, 1 |
 | `NEXUS_MOWA_GNIAZDO`, `NEXUS_INDEXER_GNIAZDO` | gniazda procesów mowy i indeksowania | puste (w procesie) |
-| `NEXUS_PORZADKI_CO_S`, `NEXUS_PORZADKI_ZDARZENIA_DNI`, `NEXUS_PORZADKI_OSIEROCONE_H` | proces porządków | 3600, 30, 24 |
+| `NEXUS_PORZADKI_CO_S`, `NEXUS_PORZADKI_ZDARZENIA_DNI`, `NEXUS_PORZADKI_OSIEROCONE_H`, `NEXUS_PORZADKI_PLIKI_BEZ_ROZMOWY_DNI` | proces porządków | 3600, 30, 24, 90 |
+| `NEXUS_WORKER_WYMAGA_PROGRAMOW` | proces roboczy nie startuje, gdy program wołany przez narzędzia jest poza ścieżką usługi (0 = tylko błąd w dzienniku) | 1 |
+| `NEXUS_NARZEDZIA_MAX_PLIKOW_WYNIKU` | najwięcej plików wynikowych jednego wywołania narzędzia (0 = bez limitu) | 200 |
 | `NEXUS_DESKTOP_WERSJA_MINIMALNA`, `NEXUS_ANDROID_WERSJA_MINIMALNA`, `NEXUS_ROZSZERZENIE_WERSJA_MINIMALNA` | wersje minimalne klientów | 1.0.0 |
 | `NEXUS_AKTUALIZACJE_DESKTOP_DIR` | katalog kanału aktualizacji Desktop | `<data_dir>/aktualizacje/desktop` |
 

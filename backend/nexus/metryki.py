@@ -61,7 +61,18 @@ UTRATY_SESJI = Counter(
     "nexus_utrata_sesji_cli_total",
     "Przebiegi, które zamiast wznowionej sesji CLI dostały streszczenie rozmowy.",
 )
-STRUMIENIE_OTWARTE = Gauge("nexus_strumienie_sse_otwarte", "Otwarte strumienie zdarzeń przebiegów (SSE).")
+PIERWSZY_ZNAK = Histogram(
+    "nexus_pierwszy_znak_sekundy",
+    "Czas od utworzenia przebiegu do pierwszego fragmentu odpowiedzi (wskaźnik poziomu usługi).",
+    ["tryb"],
+    buckets=(0.5, 1, 2, 3, 5, 10, 30, 60, 120, 300),
+)
+OPOZNIENIE_ZDARZENIA = Histogram(
+    "nexus_opoznienie_zdarzenia_sekundy",
+    "Czas od zapisu zdarzenia w bazie do wysłania go w strumieniu SSE (wskaźnik poziomu usługi).",
+    buckets=(0.05, 0.1, 0.25, 0.5, 1, 2, 5, 15),
+)
+STRUMIENIE_OTWARTE = Gauge("nexus_strumienie_sse_otwarte","Otwarte strumienie zdarzeń przebiegów (SSE).")
 ODRZUCONE_STRUMIENIE = Counter(
     "nexus_strumienie_sse_odrzucone_total", "Strumienie odrzucone z powodu limitu strumieni konta."
 )

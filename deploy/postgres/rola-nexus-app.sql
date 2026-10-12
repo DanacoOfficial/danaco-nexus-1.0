@@ -1,7 +1,7 @@
 -- Rola aplikacji produkcji bez superużytkownika (Z29): nexus_app jest właścicielem bazy nexus i jej
 -- obiektów, a konto systemowe usług loguje się nią przez peer z mapą pg_ident (nexus: danaco-nexus →
 -- nexus_app; deploy/postgres/pg_ident.conf.szablon). Rola administracyjna danaco-nexus zostaje
--- superużytkownikiem dla kopii zapasowej, przedsionka (do Z30) i administracji.
+-- superużytkownikiem dla przedsionka (do Z30) i administracji.
 --
 -- Uruchamiać jako danaco-nexus, w bazie nexus, w oknie serwisowym (zmiana właściciela bierze na
 -- chwilę blokadę każdej tabeli):

@@ -81,8 +81,7 @@ deploy/wydania/*.env
 # kroje, znak w SVG, ikony PWA, kod ruchu i dokumenty systemu projektowego — z nich
 # frontend/scripts/zasoby.py składa `frontend/public`, a świeży klon buduje interfejs. Rendery,
 # nagrania, plansze i pliki robocze (kilka GB) zostają poza gitem: leżą w `marka/` drzewa
-# głównego na serwerze (kopia do budowy bierze je stamtąd; bez kopii zapasowej — mechanizm
-# kopii usunął właściciel). Nowy plik z pakietu do gita — przez wyjątek niżej;
+# głównego na serwerze (kopia do budowy bierze je stamtąd). Nowy plik z pakietu do gita — przez wyjątek niżej;
 # plik powyżej 1 MB zatrzymuje backend/tests/test_marka_w_repozytorium.py.
 /marka/*
 !/marka/README.md
@@ -126,7 +125,7 @@ deploy/wydania/*.env
 /marka/landing/strona/*
 !/marka/landing/strona/kroje/
 # To samo dotyczy ciężkich katalogów w `frontend/public`: film, kampania i pakiet ruchu
-# to pół gigabajta wideo. Budowa bierze je z dysku, kopia zapasowa je zabezpiecza.
+# to pół gigabajta wideo. Budowa bierze je z dysku.
 /frontend/public/film/
 /frontend/public/kampania/
 /frontend/public/ruch/

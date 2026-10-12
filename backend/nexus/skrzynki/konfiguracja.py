@@ -4,16 +4,14 @@ Moduł działa dopiero wtedy, gdy zna adres API zarządzania Stalwarta i klucz A
 (instalacja bez serwera poczty, rozwój, testy) trasy mówią, że skrzynek nie ma, a dobowe
 uzgodnienie nic nie robi — aplikacja działa wtedy tak, jakby modułu nie było.
 
-Zakładanie skrzynek otwiera osobno ``NEXUS_SKRZYNKI_KONTA``: pusta wartość zamyka je dla
-wszystkich, wykaz adresów kont albo ich identyfikatorów otwiera je tylko tym kontom (konta
-testowe przed bramką G5), a ``*`` — każdemu kontu z opłaconym planem. Klucz API leży w pliku
-o prawach 600 (``NEXUS_SKRZYNKI_STALWART_KLUCZ_PLIK``); plik ma pierwszeństwo przed zmienną.
+Nexus nie zakłada skrzynek (decyzje właściciela 33 i 34): skrzynkę ma konto od rejestracji w Nexus Home. Moduł
+obsługuje skrzynki założone wcześniej. Klucz API leży w pliku o prawach 600
+(``NEXUS_SKRZYNKI_STALWART_KLUCZ_PLIK``); plik ma pierwszeństwo przed zmienną.
 """
 
 from __future__ import annotations
 
 import logging
-import uuid
 from functools import lru_cache
 from pathlib import Path
 
@@ -21,10 +19,6 @@ from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 logger = logging.getLogger(__name__)
-
-#: Wartość ``NEXUS_SKRZYNKI_KONTA`` otwierająca zakładanie skrzynek wszystkim kontom.
-WSZYSTKIE_KONTA = "*"
-
 
 class UstawieniaSkrzynek(BaseSettings):
     """Ustawienia modułu skrzynek (zmienne ``NEXUS_SKRZYNKI_*``)."""
@@ -42,8 +36,6 @@ class UstawieniaSkrzynek(BaseSettings):
     serwer_poczty: str = "mail.danaco-nexus.pl"
     imap_port: int = 993
     smtp_port: int = 465
-    # Kto może zakładać skrzynki: puste = nikt, wykaz adresów albo identyfikatorów kont, „*” = wszyscy.
-    konta: str = ""
     # Dni w stanie wstrzymanym przed eksportem i skasowaniem oraz zapas na nieudany eksport.
     karencja_dni: int = 30
     zapas_eksportu_dni: int = 7
@@ -77,13 +69,6 @@ class UstawieniaSkrzynek(BaseSettings):
     def wlaczone(self) -> bool:
         """Czy moduł może rozmawiać z serwerem poczty (jest adres API i klucz)."""
         return bool(self.stalwart_url.strip()) and bool(self.klucz)
-
-    def otwarte_dla(self, owner: uuid.UUID, email: str = "") -> bool:
-        """Czy konto może zakładać skrzynki (bramka otwarcia usługi, niezależna od planu)."""
-        wpisy = {wpis.strip().lower() for wpis in self.konta.split(",") if wpis.strip()}
-        if WSZYSTKIE_KONTA in wpisy:
-            return True
-        return str(owner).lower() in wpisy or (bool(email) and email.strip().lower() in wpisy)
 
 
 @lru_cache
