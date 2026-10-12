@@ -56,13 +56,13 @@ export function browserVault(factory: IDBFactory = indexedDB): KeyVault {
     cached ??= (async () => {
       const db = await database(factory);
       try {
-        const stored = await request<CryptoKey | undefined>(db.transaction(STORE).objectStore(STORE).get(KEY_NAME));
+        const stored = await request<CryptoKey | undefined>(db.transaction(STORE).objectStore(STORE).get(KEY_NAME) as IDBRequest<CryptoKey | undefined>);
         if (stored) return stored;
         const made = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
         // Another tab may have made its key meanwhile: the one stored first wins, in one transaction, so that
         // two tabs never seal with different keys.
         const store = db.transaction(STORE, 'readwrite').objectStore(STORE);
-        const first = await request<CryptoKey | undefined>(store.get(KEY_NAME));
+        const first = await request<CryptoKey | undefined>(store.get(KEY_NAME) as IDBRequest<CryptoKey | undefined>);
         if (first) return first;
         await request(store.put(made, KEY_NAME));
         return made;

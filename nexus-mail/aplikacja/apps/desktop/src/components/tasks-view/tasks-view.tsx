@@ -67,13 +67,13 @@ function Tasks({
   const items = rows.map(({ task, depth }) => {
     const day = dueDay(task, DEVICE_ZONE);
     const priority = taskPriority(task);
+    const level: 'high' | 'normal' | 'low' = priority === 'high' ? 'high' : priority === 'low' ? 'low' : 'normal';
     return {
       id: task.id,
       title: `${'– '.repeat(depth)}${task.title}`,
       done: isDone(task),
       overdue: isTaskOverdue(task, today, DEVICE_ZONE),
-      priority: (priority === 'high' ? 'high' : priority === 'low' ? 'low' : 'normal') as
-        'high' | 'normal' | 'low',
+      priority: level,
       ...(day
         ? {
             dueLabel: translator.formatDate(

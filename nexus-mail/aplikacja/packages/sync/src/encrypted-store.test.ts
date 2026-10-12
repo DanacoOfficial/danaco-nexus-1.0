@@ -4,9 +4,12 @@ import { MemoryStore } from './store.js';
 
 /** A sealer that is easy to recognise in the store below: base64 of the text, reversed. */
 const sealer: Sealer = {
-  seal: (plain) => Promise.resolve(`s:${btoa(unescape(encodeURIComponent(plain))).split('').reverse().join('')}`),
+  seal: (plain) =>
+    Promise.resolve(`s:${btoa(String.fromCharCode(...new TextEncoder().encode(plain))).split('').reverse().join('')}`),
   open: (sealed) =>
-    Promise.resolve(decodeURIComponent(escape(atob(sealed.slice(2).split('').reverse().join(''))))),
+    Promise.resolve(
+      new TextDecoder().decode(Uint8Array.from(atob(sealed.slice(2).split('').reverse().join('')), (c) => c.charCodeAt(0))),
+    ),
 };
 
 describe('EncryptedStore', () => {
