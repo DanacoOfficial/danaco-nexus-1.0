@@ -3,6 +3,7 @@ import { COOKIES } from './cookies';
 import { DEVICE_COOKIE, deviceId } from './device';
 import { z } from 'zod';
 import {
+  captchaSiteKey,
   CenterError,
   checkAvailability,
   createMailbox,
@@ -25,7 +26,7 @@ const CreateSchema = z.object({
   localPart: z.string().trim().min(1).max(64),
   domain: z.string().trim().min(3).max(253),
   displayName: z.string().trim().min(1).max(200).optional(),
-  /** Answer of the captcha widget; the control plane verifies it (absent while no captcha is configured). */
+  /** Answer of the captcha widget, used once at creation; the control plane verifies it (absent while the captcha is off). */
   captchaToken: z.string().min(1).max(4096).optional(),
 });
 
@@ -84,7 +85,6 @@ export function mailboxes(request: Request): Promise<Response> {
     webmailUrl,
     homeAccountUrl,
     homeSecurityUrl,
-    captchaSiteKey,
   } = runtime();
   return guarded(async () => {
     const sessionId = session(request);
@@ -99,7 +99,7 @@ export function mailboxes(request: Request): Promise<Response> {
       webmailUrl,
       homeAccountUrl,
       homeSecurityUrl,
-      captchaSiteKey: captchaSiteKey ?? null,
+      captchaSiteKey: await captchaSiteKey(context, sessionId),
     };
   });
 }
@@ -120,7 +120,6 @@ export async function availability(request: Request): Promise<Response> {
       session(request),
       query.get('localPart') ?? '',
       query.get('domain') ?? '',
-      query.get('captchaToken') ?? undefined,
     ),
   );
 }

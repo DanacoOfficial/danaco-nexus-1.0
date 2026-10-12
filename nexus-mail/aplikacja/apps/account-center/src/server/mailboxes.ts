@@ -86,16 +86,35 @@ export async function checkAvailability(
   sessionId: string | undefined,
   localPart: string,
   domain: string,
-  captchaToken?: string,
 ): Promise<Availability> {
   const token = await userToken(context, sessionId);
   const query = new URLSearchParams({ localPart, domain });
-  if (captchaToken) query.set('captchaToken', captchaToken);
   return call(
     context,
     `${base(context.controlPlaneUrl)}/v1/me/mailboxes/availability?${query.toString()}`,
     token,
   );
+}
+
+/**
+ * Site key of the captcha widget when the platform asks for a captcha at mailbox creation (ADR-0094), otherwise
+ * null. A platform that does not know the endpoint (404) is treated as having no captcha.
+ */
+export async function captchaSiteKey(context: MailboxContext, sessionId: string | undefined): Promise<string | null> {
+  const token = await userToken(context, sessionId);
+  try {
+    const settings = await call<{ required?: unknown; provider?: unknown; siteKey?: unknown }>(
+      context,
+      `${base(context.controlPlaneUrl)}/v1/me/captcha`,
+      token,
+    );
+    return settings.required === true && settings.provider === 'turnstile' && typeof settings.siteKey === 'string'
+      ? settings.siteKey || null
+      : null;
+  } catch (error) {
+    if (error instanceof CenterError && error.status === 404) return null;
+    throw error;
+  }
 }
 
 export interface GroupView {

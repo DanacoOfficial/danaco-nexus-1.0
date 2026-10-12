@@ -50,35 +50,23 @@ export function MailboxCreateForm({
   const [failure, setFailure] = useState<string | null>(null);
   const captcha = useCaptcha(captchaSiteKey, t);
   const { enabled, token: captchaToken, take } = captcha;
-  // Until when the platform asked for no more checks (`Retry-After`), and for which input the last check ran.
+  // Until when the platform asked for no more checks (`Retry-After`).
   const pausedUntil = useRef<{ at: number; message: string } | null>(null);
-  const checkedFor = useRef('');
 
-  // A new address forgets the answer about the old one.
+  // The check carries no captcha token: the platform does not verify it there (ADR-0094), so the single-use
+  // token of the widget stays for creating the mailbox.
   useEffect(() => {
     setCheck(null);
     setCheckFailed(null);
-    setChecking(false);
-    checkedFor.current = '';
-  }, [localPart, domain]);
-
-  useEffect(() => {
-    const wanted = `${localPart.trim()}@${domain}`;
-    // A token works once, so a new token for an address already checked must not start another check.
-    if (!localPart.trim() || !domain || checkedFor.current === wanted) return undefined;
+    if (!localPart.trim() || !domain) return undefined;
     const paused = pausedUntil.current;
     if (paused && Date.now() < paused.at) {
       setCheckFailed(paused.message);
       return undefined;
     }
     setChecking(true);
-    if (enabled && !captchaToken) return undefined;
     const timer = setTimeout(() => {
       const query = new URLSearchParams({ localPart: localPart.trim(), domain });
-      const sent = enabled ? take() : null;
-      if (enabled && !sent) return;
-      if (sent) query.set('captchaToken', sent);
-      checkedFor.current = wanted;
       void fetch(withBasePath(`/api/availability?${query.toString()}`), { headers: HEADERS })
         .then(async (response) => {
           if (response.ok) return { result: (await response.json()) as Availability, failure: null };
@@ -97,7 +85,7 @@ export function MailboxCreateForm({
     return () => {
       clearTimeout(timer);
     };
-  }, [localPart, domain, enabled, captchaToken, take, t]);
+  }, [localPart, domain, t]);
 
   async function submit() {
     setFailure(null);
