@@ -22,7 +22,7 @@ Pliki pamięci, `docs/research` i `docs/adr` w katalogu głównym są wspólne d
 - Identyfikatory modułu asystenta AI: `assistant` (ADR-0009); nazwa marketingowa tylko w zasobach tekstowych.
 - Błędy HTTP: RFC 9457 Problem Details; logi JSON (pino); OpenTelemetry.
 - Konfiguracja przez zmienne środowiskowe walidowane schematem przy starcie; sekrety nigdy w repozytorium.
-- Pokrycie ≥ 95% linii i gałęzi, egzekwowane w konfiguracji testów i CI.
+- Pokrycie ≥ 95% linii i gałęzi, egzekwowane w konfiguracji testów i w lokalnej bramce wydań (bez GitHub Actions, ADR-0074).
 - Brak `TODO`/`FIXME` w kodzie własnym (znaczniki zostają tylko w wygenerowanych `proto/generated`).
 
 ## Środowisko hosta
