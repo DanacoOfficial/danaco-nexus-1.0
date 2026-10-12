@@ -68,9 +68,14 @@ paths:
       operationId: usunDaneKonta
       summary: Usunięcie danych synchronizacji konta usuniętego w Nexus Home
       description: |
-        Usuwa magazyn synchronizacji, wpisy synchronizacji i urządzenia synchronizacji konta Nexus One
-        powiązanego z `sub` (inne urządzenia konta zostają) i zapisuje zdarzenie audytu
-        `sync_data_cleared` z powodem `home_account_deleted`. Bez treści żądania.
+        Usuwa konto Nexus One powiązane z `sub` i wszystkie jego dane: magazyn synchronizacji, wpisy,
+        urządzenia oraz dziennik audytowy konta (decyzja 35, usunięcie natychmiastowe, bez okresu
+        karencji). Nie zapisuje zdarzenia o samym usunięciu. Powtórzenie wywołania też daje 204.
+        Bez treści żądania.
+
+        Sync jest odbiorcą zdarzenia konta `dane_ponad_plan_do_usuniecia` (decyzja 36, umowa
+        `umowy/konta`) bez skutku: dane Sync zostają na planie bezpłatnym (ADR-0071), więc
+        zdarzenie nie usuwa nic (do potwierdzenia przez właściciela).
       x-stan: zaimplementowane
       x-potwierdzenia: [200, 202, 204]
       x-limit-czasu-s: 10
