@@ -16,7 +16,11 @@ TS = 1790000000  # 2026-09-21 UTC
 
 
 def _wpis(
-    uri: str, status: int = 200, ua: str = "Mozilla/5.0", referer: str = "", host: str = "nexus.danaco-nexus.pl"
+    uri: str,
+    status: int = 200,
+    ua: str = "Mozilla/5.0",
+    referer: str = "",
+    host: str = "nexus.danaco-nexus.pl",
 ) -> str:
     naglowki = {"User-Agent": [ua]}
     if referer:
