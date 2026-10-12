@@ -118,7 +118,9 @@ async function unlock(secret: SecretKeyInput): Promise<openpgp.PrivateKey> {
   }
   try {
     return await openpgp.decryptKey({ privateKey: key, passphrase: await passphraseOf(secret) });
-  } catch {
+  } catch (error) {
+    // A person who cancelled the question is not a person who typed it wrong.
+    if (error instanceof CryptoError) throw error;
     throw new CryptoError('wrong-passphrase');
   }
 }
@@ -195,7 +197,8 @@ export async function pgpDecrypt(input: {
     if (!mine) continue;
     try {
       decryptionKeys.push(await openpgp.decryptKey({ privateKey: candidate, passphrase: await passphraseOf(secret) }));
-    } catch {
+    } catch (error) {
+      if (error instanceof CryptoError) throw error;
       wrongPassphrase = true;
     }
   }
