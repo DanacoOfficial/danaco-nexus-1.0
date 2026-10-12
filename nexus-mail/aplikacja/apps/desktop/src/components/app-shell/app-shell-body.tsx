@@ -14,7 +14,7 @@ import {
 } from '@nexus-mail/client-core';
 import type { MessageView } from '@nexus-mail/client-core';
 import { useLoad } from '@nexus-mail/client-core/react';
-import { DEFAULT_SETTINGS } from '@nexus-mail/jmap-client';
+import { type CalendarFeed, DEFAULT_SETTINGS } from '@nexus-mail/jmap-client';
 import type { ShortcutAction } from '@nexus-mail/domain';
 import { AppServicesProvider, type AppServices } from '../../app-context.js';
 import { loadCategories, loadIdentities, loadUserSettings } from '../../data/account-data.js';
@@ -146,6 +146,12 @@ export function AppShellBody(props: AppShellBodyProps) {
       ]);
     })();
   }, [account, collaboration]);
+
+  // Calendars from the web the person subscribed to (here or in another client) are read again when the list changes.
+  const feedKey = settingsLoad.status === 'ready' ? JSON.stringify(settingsLoad.data.calendarFeeds) : null;
+  useEffect(() => {
+    if (feedKey !== null) void collaboration?.planner?.refreshFeeds(JSON.parse(feedKey) as CalendarFeed[]);
+  }, [collaboration, feedKey]);
 
   const settingsRef = useRef(settings);
   settingsRef.current = settings;

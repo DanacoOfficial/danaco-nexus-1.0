@@ -25,6 +25,7 @@ import {
   wakeDue,
 } from '@nexus-mail/client-core';
 import {
+  type CalendarFeed,
   type Category,
   DEFAULT_SETTINGS,
   type Identity,
@@ -220,6 +221,7 @@ export function AccountProvider({
   const [categoryVersion, setCategoryVersion] = useState(0);
   const [userSettings, setUserSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const [settingsVersion, setSettingsVersion] = useState(0);
+  const [settingsRead, setSettingsRead] = useState(false);
   const [mailboxChoices, setMailboxChoices] = useState<readonly AccessibleMailbox[]>([]);
   const busy = useRef(false);
   const again = useRef(false);
@@ -280,12 +282,20 @@ export function AccountProvider({
     };
   }, [opened, categoryVersion]);
 
+  // Calendars from the web the person subscribed to (here or in another client) are read again when the list changes.
+  const feedKey = settingsRead ? JSON.stringify(userSettings.calendarFeeds) : null;
+  useEffect(() => {
+    if (opened && feedKey !== null) void opened.collaboration.planner?.refreshFeeds(JSON.parse(feedKey) as CalendarFeed[]);
+  }, [opened, feedKey]);
+
   useEffect(() => {
     if (!opened) return;
     let current = true;
     void loadUserSettings(opened.account, kv).then(
       (loaded) => {
-        if (current) setUserSettings(loaded);
+        if (!current) return;
+        setUserSettings(loaded);
+        setSettingsRead(true);
       },
       () => undefined,
     );

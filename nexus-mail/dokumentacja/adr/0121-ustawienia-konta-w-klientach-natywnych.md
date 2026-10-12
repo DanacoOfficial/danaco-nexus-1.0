@@ -28,9 +28,10 @@ ostrzeżenia), kalendarz używał strefy urządzenia i poniedziałku, a nowe wyd
 6. Nadawca, od którego zaczyna się nowa wiadomość (`defaultIdentityId`), obowiązuje także na telefonie (desktop miał go wcześniej).
 7. Zadanie i wydarzenie z wiadomości (`createTaskFromMessage`, `createEventFromMessage`, wcześniej tylko w webmailu) są w czytniku desktopu i telefonu; kod przeniesiono do `client-core`.
 8. Przypomnienia wydarzeń i zadań (`ReminderScheduler`, wcześniej tylko w webmailu) działają także na desktopie (powiadomienie systemowe) i na telefonie (powiadomienia planowane w systemie na tydzień naprzód, do 50); kod przeniesiono do `client-core`.
-9. Ustawienia: desktop ma działy „Wysyłanie” i „Kalendarz”, telefon podekrany o tych samych nazwach. Wygląd, układ okna i widok
+9. Kalendarze: nazwa i kolor kalendarza oraz subskrypcje kalendarzy z internetu (adres iCal; zapisane w koncie, odczyt przez serwer) są w oknie kalendarzy desktopu i telefonu (`subscribeFeed`, `unsubscribeFeed` w `client-core`).
+10. Ustawienia: desktop ma działy „Wysyłanie” i „Kalendarz”, telefon podekrany o tych samych nazwach. Wygląd, układ okna i widok
    rozmów oraz skróty klawiszowe desktopu pozostają ustawieniami urządzenia: desktop i telefon mają własny układ.
-10. Wylogowanie zapomina także te dane w pamięci aplikacji (`forgetRememberedData`); wcześniej desktop zostawiał tożsamości i
+11. Wylogowanie zapomina także te dane w pamięci aplikacji (`forgetRememberedData`); wcześniej desktop zostawiał tożsamości i
    kategorie.
 
 ## Skutki

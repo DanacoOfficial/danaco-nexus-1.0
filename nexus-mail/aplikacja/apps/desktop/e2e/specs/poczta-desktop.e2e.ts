@@ -99,6 +99,16 @@ describe('Mail, settings and modules of the desktop on par with the webmail', fu
     await expect($('button=Kalendarze')).toBeDisplayed();
   });
 
+  it('lets the person colour and rename a calendar and subscribe to a calendar from the web', async () => {
+    await $('button=Kalendarze').click();
+    await expect($('button=Edytuj')).toBeDisplayed();
+    await expect($('label=Kolor')).toBeDisplayed();
+    await expect($('h3=Kalendarze z internetu')).toBeDisplayed();
+    await expect($('label=Adres kalendarza (iCal)')).toBeDisplayed();
+    await expect($('button=Subskrybuj')).toBeDisplayed();
+    await browser.keys(['Escape']);
+  });
+
   it('shows the views of the tasks', async () => {
     await $(`${MODULES} button=Zadania`).click();
     for (const view of ['Dziś', 'Nadchodzące', 'Wszystkie', 'Zrobione']) {
