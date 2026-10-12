@@ -158,7 +158,7 @@ async def _powiadom(
             "limit": max(0, limity.strony),
             "strony": ", ".join(f"/s/{adres}/" for adres in adresy),
             "kiedy": formaty.data(termin),
-            "link_stron": f"{portal_settings(get_settings()).base_url}/m/strony",
+            "link_stron": f"{portal_settings(get_settings()).adres_aplikacji}/m/strony",
         }
     )
     if zmienne is None:

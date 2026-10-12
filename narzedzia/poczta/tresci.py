@@ -41,13 +41,13 @@ POMOC = "[{{ email_pomocy }}](mailto:{{ email_pomocy }})"
 # Stałe wspólne: przekazuje je kod (konfiguracja), nie zdarzenie.
 WSPOLNE: dict[str, tuple[str, str]] = {
     "zasoby": ("adres katalogu obrazów i krojów wiadomości", "https://danaco-nexus.pl/marka/e-mail/v1"),
-    "adres_portalu": ("adres strony produktu", "https://danaco-nexus.pl"),
-    "link_aplikacji": ("adres aplikacji (okno Nexusa)", "https://danaco-nexus.pl/"),
-    "link_konta": ("strona konta w portalu (logowanie, „Odzyskaj hasło”)", "https://danaco-nexus.pl/portal/konto"),
-    "link_planu": ("moduł „Twój plan” w aplikacji", "https://danaco-nexus.pl/m/platnosci"),
-    "link_ustawien": ("moduł „Ustawienia” w aplikacji (hasło, sesje)", "https://danaco-nexus.pl/m/ustawienia"),
-    "link_regulaminu": ("regulamin", "https://danaco-nexus.pl/portal/regulamin"),
-    "link_prywatnosci": ("polityka prywatności", "https://danaco-nexus.pl/portal/prywatnosc"),
+    "adres_portalu": ("adres strony produktu", "https://nexus.danaco-nexus.pl"),
+    "link_aplikacji": ("adres aplikacji (okno Nexusa)", "https://app.danaco-nexus.pl/"),
+    "link_konta": ("strona konta w portalu (logowanie, „Odzyskaj hasło”)", "https://app.danaco-nexus.pl/portal/konto"),
+    "link_planu": ("moduł „Twój plan” w aplikacji", "https://app.danaco-nexus.pl/m/platnosci"),
+    "link_ustawien": ("moduł „Ustawienia” w aplikacji (hasło, sesje)", "https://app.danaco-nexus.pl/m/ustawienia"),
+    "link_regulaminu": ("regulamin", "https://danaco-nexus.pl/regulamin"),
+    "link_prywatnosci": ("polityka prywatności", "https://danaco-nexus.pl/prywatnosc"),
     "email_pomocy": ("adres pomocy — adres z NEXUS_PORTAL_MAIL_REPLY_TO", "support@danaco-nexus.pl"),
     "firma_nazwa": ("firma usługodawcy (NEXUS_PORTAL_FIRMA_NAZWA)", "Danaco Holding Group Sp. z o.o."),
     "firma_adres": (
@@ -71,7 +71,7 @@ POLECENIE_PRZYKLADU = (
     "Napisz pismo do wspólnoty mieszkaniowej z prośbą o naprawę domofonu. "
     "Przygotuj je w Wordzie, z miejscem na moje dane i podpis."
 )
-LINK_PRZYKLADU = "https://danaco-nexus.pl/czat?" + urlencode({"tekst": POLECENIE_PRZYKLADU})
+LINK_PRZYKLADU = "https://app.danaco-nexus.pl/c?" + urlencode({"tekst": POLECENIE_PRZYKLADU})
 OPIS_LINKU_PRZYKLADU = (
     "aplikacja z wpisanym przykładowym poleceniem (cykl_zycia.odsylacz_przykladu); pusty = bez bloku — "
     "NEXUS_PORTAL_POCZTA_AKTYWACYJNA wyłączony"
@@ -1248,7 +1248,7 @@ W.append(Wiadomosc(
         limit=("ile stron plan pozwala mieć opublikowanych naraz (NEXUS_STRONY_LIMITY); 0 = zakres bez publikacji", 1),
         strony=("adresy stron z terminem wycofania ustawionym w tym kroku, po przecinku: /s/{adres}/", "/s/oferta-lato/, /s/zapisy-na-kurs/"),
         kiedy=("termin wycofania: chwila zapowiedzi + NEXUS_STRONY_KARENCJA_DNI (data, czas polski)", "13" + NBSP + "października 2026"),
-        link_stron=("moduł Strony w aplikacji: {adres_portalu}/m/strony", "https://danaco-nexus.pl/m/strony"),
+        link_stron=("moduł Strony w aplikacji: {adres_aplikacji}/m/strony", "https://app.danaco-nexus.pl/m/strony"),
     ),
 ))
 
@@ -1296,7 +1296,7 @@ W.append(Wiadomosc(
             "przepisywania skanów faktur i wyciągów, około 300 stron miesięcznie?\n\nPozdrawiam\nAnna Kowalska"
         )),
         kiedy=("data i godzina zgłoszenia (czas polski)", "29" + NBSP + "września 2026, 10:15"),
-        link_panelu=("panel administratora: {adres_portalu}/portal/admin", "https://danaco-nexus.pl/portal/admin"),
+        link_panelu=("panel administratora: {adres_aplikacji}/portal/admin", "https://app.danaco-nexus.pl/portal/admin"),
     ),
 ))
 

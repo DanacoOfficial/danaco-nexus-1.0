@@ -16,7 +16,7 @@ TS = 1790000000  # 2026-09-21 UTC
 
 
 def _wpis(
-    uri: str, status: int = 200, ua: str = "Mozilla/5.0", referer: str = "", host: str = "danaco-nexus.pl"
+    uri: str, status: int = 200, ua: str = "Mozilla/5.0", referer: str = "", host: str = "nexus.danaco-nexus.pl"
 ) -> str:
     naglowki = {"User-Agent": [ua]}
     if referer:
@@ -47,7 +47,7 @@ def test_agregaty_bez_adresow_ip_i_zapytan(tmp_path: Path) -> None:
                 _wpis("/portal/nie-ma", status=404),
                 _wpis("/api/portal/tresci/blog/x", ua="Mozilla/5.0 (compatible; Googlebot/2.1)"),
                 _wpis("/wyprobuj", ua="GPTBot/1.2", status=404),
-                _wpis("/portal/blog", referer="https://danaco-nexus.pl/"),
+                _wpis("/portal/blog", referer="https://nexus.danaco-nexus.pl/"),
                 _wpis("/", host="app.danaco-nexus.pl"),
                 "to nie jest JSON",
             ]

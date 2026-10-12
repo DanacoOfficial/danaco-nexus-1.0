@@ -7,7 +7,7 @@ liczbę słów, obecność kwot, odpowiedź FAQ o cenie i listę przerwanych ż�
 
 Użycie (środowisko z Playwright, np. ``/danaco-nexus/danaco-programs/bin/python-przegladarka``):
 
-    render_kontrola.py https://danaco-nexus.pl [ścieżka ...]
+    render_kontrola.py https://nexus.danaco-nexus.pl [ścieżka ...]
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ SCIEZKI = (
 )
 # Własna nazwa, nie Googlebot: agregaty dziennika (agregaty_dziennika.py) liczyłyby kontrolę jako
 # wizyty robota Google — tak zafałszował je pierwszy pomiar 28.09.2026.
-AGENT = "Mozilla/5.0 (compatible; DanacoNexusKontrolaSEO/1.0; +https://danaco-nexus.pl)"
+AGENT = "Mozilla/5.0 (compatible; DanacoNexusKontrolaSEO/1.0; +https://nexus.danaco-nexus.pl)"
 ODCZYT = """() => {
   const tekst = (document.querySelector('main') || document.body).innerText;
   const faq = [...document.querySelectorAll('script[type="application/ld+json"]')]

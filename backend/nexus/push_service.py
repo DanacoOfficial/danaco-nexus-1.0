@@ -94,7 +94,7 @@ def vapid_subject(settings: Settings) -> str:
     """Kontakt w oświadczeniu VAPID (``mailto:`` albo adres https serwisu)."""
     if settings.push_contact:
         return settings.push_contact
-    return settings.public_url.rstrip("/") or "https://danaco-nexus.pl"
+    return settings.public_url.rstrip("/") or "https://app.danaco-nexus.pl"
 
 
 def pywebpush_sender(settings: Settings) -> Sender:

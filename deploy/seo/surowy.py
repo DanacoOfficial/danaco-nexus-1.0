@@ -15,7 +15,7 @@ Wynik to tabela i suma ``N/M``. Kod wyjścia: 0 – wszystkie adresy przechodzą
 zawodzi, 2 – mapa witryny niedostępna. Skrypt wysyła wyłącznie żądania GET.
 
     python3 deploy/seo/surowy.py http://127.0.0.1:8930
-    python3 deploy/seo/surowy.py https://danaco-nexus.pl --basic-auth-plik /etc/danaco/secrets/danaco-nexus-1.0/caddy/admin-przedsionek-basic-auth
+    python3 deploy/seo/surowy.py https://nexus.danaco-nexus.pl --basic-auth-plik /etc/danaco/secrets/danaco-nexus-1.0/caddy/admin-przedsionek-basic-auth
 
 Plik ``--basic-auth-plik`` ma jedną linię ``login:hasło``; skrypt nie wypisuje z niego niczego.
 """
@@ -278,7 +278,7 @@ def main(argv: list[str] | None = None) -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument(
-        "baza", help="adres instancji, np. http://127.0.0.1:8930 albo https://danaco-nexus.pl"
+        "baza", help="adres instancji, np. http://127.0.0.1:8930 albo https://nexus.danaco-nexus.pl"
     )
     parser.add_argument("--basic-auth-plik", type=Path, help="plik z jedną linią login:hasło (Basic Auth)")
     parser.add_argument("--min-slow", type=int, default=MIN_SLOW)

@@ -197,7 +197,7 @@ def test_kolejka_wysyla_zgloszenie_zespolowi_i_potwierdzenie_nadawcy(
     assert "Pierwszy wiersz zapytania.<br><br>Drugi &lt;b&gt;wiersz&lt;/b&gt; zapytania.<br>" in zespol.html
     assert "<b>wiersz</b>" not in zespol.html
     assert 'href="mailto:anna@example.com"' in zespol.html
-    assert "Otwórz panel administratora:\nhttps://nexus.danaco-nexus.pl/portal/admin\n" in zespol.tekst
+    assert "Otwórz panel administratora:\nhttps://app.danaco-nexus.pl/portal/admin\n" in zespol.tekst
 
     potwierdzenie = nadawca.wiadomosci[zgloszenia.KOD_POTWIERDZENIE]
     assert potwierdzenie.temat == "Wiadomość do Danaco Nexus przyjęta"

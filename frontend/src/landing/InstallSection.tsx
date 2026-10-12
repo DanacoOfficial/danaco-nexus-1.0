@@ -18,7 +18,7 @@ const KROKI: Record<Platforma, { etykieta: string; ikona: ComponentType<IconProp
     etykieta: "Windows",
     ikona: WindowsIcon,
     kroki: [
-      "Otwórz danaco-nexus.pl w Edge lub Chrome.",
+      "Otwórz app.danaco-nexus.pl w Edge lub Chrome.",
       "Kliknij „Pobierz Nexus”.",
       "Nexus otworzy się we własnym oknie i trafi do menu Start.",
     ],
@@ -27,7 +27,7 @@ const KROKI: Record<Platforma, { etykieta: string; ikona: ComponentType<IconProp
     etykieta: "Android",
     ikona: PhoneIcon,
     kroki: [
-      "Otwórz danaco-nexus.pl w Chrome.",
+      "Otwórz app.danaco-nexus.pl w Chrome.",
       "Stuknij „Pobierz Nexus”.",
       "Potwierdź, a ikona pojawi się na ekranie głównym.",
     ],
@@ -35,7 +35,7 @@ const KROKI: Record<Platforma, { etykieta: string; ikona: ComponentType<IconProp
   ios: {
     etykieta: "iPhone i iPad",
     ikona: PhoneIcon,
-    kroki: ["Otwórz danaco-nexus.pl w Safari.", "Stuknij Udostępnij.", "Wybierz „Do ekranu początkowego”, potem „Dodaj”."],
+    kroki: ["Otwórz app.danaco-nexus.pl w Safari.", "Stuknij Udostępnij.", "Wybierz „Do ekranu początkowego”, potem „Dodaj”."],
   },
 };
 

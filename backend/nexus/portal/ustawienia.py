@@ -22,6 +22,8 @@ REPLY_TO_DOMYSLNY = "Pomoc Danaco Nexus <support@danaco-nexus.pl>"
 POMOC_DOMYSLNA = "support@danaco-nexus.pl"
 #: Adres kanoniczny strony produktu i portalu (umowa planów platformy); host ``app.`` jest poza indeksem.
 ADRES_STRONY = "https://nexus.danaco-nexus.pl"
+#: Adres aplikacji (ekrany za logowaniem, moduły); odsyłacze do nich w wiadomościach portalu idą na ten host.
+ADRES_APLIKACJI = "https://app.danaco-nexus.pl"
 #: Firma usługodawcy — ta sama, którą podają dokumenty prawne platformy w Nexus Home.
 FIRMA_DOMYSLNA = "Danaco Holding Group Sp. z o.o."
 
@@ -62,11 +64,18 @@ class PortalSettings:
     # Po ilu dniach od odpowiedzi obsłużone zgłoszenie znika z bazy (okres z rejestru czynności);
     # 0 = zgłoszenia zostają (bez decyzji niczego nie kasujemy).
     kontakt_przechowanie_dni: int = 0
+    # Adres aplikacji (``NEXUS_PUBLIC_URL``); odsyłacze do modułów i panelu w wiadomościach.
+    app_url: str = ADRES_APLIKACJI
 
     @property
     def base_url(self) -> str:
         """Adres bazowy bez ukośnika na końcu (mapa witryny, kanał Atom, odsyłacze w poczcie)."""
         return self.public_url.rstrip("/")
+
+    @property
+    def adres_aplikacji(self) -> str:
+        """Adres aplikacji bez ukośnika na końcu (odsyłacze do modułów i panelu administratora)."""
+        return self.app_url.rstrip("/")
 
     @property
     def email_pomocy(self) -> str:
@@ -99,4 +108,5 @@ def portal_settings(settings: Settings) -> PortalSettings:
         kontakt_zespol_adres=_text("KONTAKT_ZESPOL"),
         kontakt_czas_odpowiedzi=_text("KONTAKT_CZAS_ODPOWIEDZI"),
         kontakt_przechowanie_dni=_number("KONTAKT_PRZECHOWANIE_DNI", 0, 0, 3650),
+        app_url=settings.public_url.strip().rstrip("/") or ADRES_APLIKACJI,
     )

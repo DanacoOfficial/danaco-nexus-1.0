@@ -71,13 +71,14 @@ def _temat(kod: str) -> Template:
 def wspolne(portal: PortalSettings) -> dict[str, str]:
     """Zmienne z konfiguracji, wspólne dla wszystkich wiadomości."""
     baza = portal.base_url
+    app = portal.adres_aplikacji
     return {
         "zasoby": f"{baza}{ZASOBY}",
         "adres_portalu": baza,
-        "link_aplikacji": f"{baza}/",
-        "link_konta": f"{baza}/portal/konto",
-        "link_planu": f"{baza}/m/platnosci",
-        "link_ustawien": f"{baza}/m/ustawienia",
+        "link_aplikacji": f"{app}/",
+        "link_konta": f"{app}/portal/konto",
+        "link_planu": f"{app}/m/platnosci",
+        "link_ustawien": f"{app}/m/ustawienia",
         "link_regulaminu": f"{ADRES_PLATFORMY}/regulamin",
         "link_prywatnosci": f"{ADRES_PLATFORMY}/prywatnosc",
         "email_pomocy": portal.email_pomocy,

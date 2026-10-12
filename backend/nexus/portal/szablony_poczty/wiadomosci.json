@@ -6,31 +6,31 @@
     },
     "adres_portalu": {
       "opis": "adres strony produktu",
-      "przyklad": "https://danaco-nexus.pl"
+      "przyklad": "https://nexus.danaco-nexus.pl"
     },
     "link_aplikacji": {
       "opis": "adres aplikacji (okno Nexusa)",
-      "przyklad": "https://danaco-nexus.pl/"
+      "przyklad": "https://app.danaco-nexus.pl/"
     },
     "link_konta": {
       "opis": "strona konta w portalu (logowanie, „Odzyskaj hasło”)",
-      "przyklad": "https://danaco-nexus.pl/portal/konto"
+      "przyklad": "https://app.danaco-nexus.pl/portal/konto"
     },
     "link_planu": {
       "opis": "moduł „Twój plan” w aplikacji",
-      "przyklad": "https://danaco-nexus.pl/m/platnosci"
+      "przyklad": "https://app.danaco-nexus.pl/m/platnosci"
     },
     "link_ustawien": {
       "opis": "moduł „Ustawienia” w aplikacji (hasło, sesje)",
-      "przyklad": "https://danaco-nexus.pl/m/ustawienia"
+      "przyklad": "https://app.danaco-nexus.pl/m/ustawienia"
     },
     "link_regulaminu": {
       "opis": "regulamin",
-      "przyklad": "https://danaco-nexus.pl/portal/regulamin"
+      "przyklad": "https://danaco-nexus.pl/regulamin"
     },
     "link_prywatnosci": {
       "opis": "polityka prywatności",
-      "przyklad": "https://danaco-nexus.pl/portal/prywatnosc"
+      "przyklad": "https://danaco-nexus.pl/prywatnosc"
     },
     "email_pomocy": {
       "opis": "adres pomocy — adres z NEXUS_PORTAL_MAIL_REPLY_TO",
@@ -82,8 +82,8 @@
           "przyklad": 1
         },
         "link_stron": {
-          "opis": "moduł Strony w aplikacji: {adres_portalu}/m/strony",
-          "przyklad": "https://danaco-nexus.pl/m/strony"
+          "opis": "moduł Strony w aplikacji: {adres_aplikacji}/m/strony",
+          "przyklad": "https://app.danaco-nexus.pl/m/strony"
         },
         "plan": {
           "opis": "Limity.nazwa_planu; konto bez opłaconego planu dostaje nazwę planu domyślnego — tekst używa jej tylko przy limicie większym od zera",
@@ -126,8 +126,8 @@
           "przyklad": "29 września 2026, 10:15"
         },
         "link_panelu": {
-          "opis": "panel administratora: {adres_portalu}/portal/admin",
-          "przyklad": "https://danaco-nexus.pl/portal/admin"
+          "opis": "panel administratora: {adres_aplikacji}/portal/admin",
+          "przyklad": "https://app.danaco-nexus.pl/portal/admin"
         },
         "nadawca_email": {
           "opis": "adres zwrotny z formularza (poprawny zapis, niepotwierdzony); także Reply-To wiadomości",

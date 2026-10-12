@@ -67,7 +67,7 @@ async def po_zgloszeniu(settings: Settings, database: Database, zgloszenie: Port
                 "temat_zgloszenia": zgloszenie.subject,
                 "tresc_zgloszenia": zgloszenie.body,
                 "kiedy": kiedy,
-                "link_panelu": f"{portal.base_url}/portal/admin",
+                "link_panelu": f"{portal.adres_aplikacji}/portal/admin",
             },
         )
         if zmienne is not None and await kolejka_poczty.zakolejkuj(

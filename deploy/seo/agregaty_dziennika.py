@@ -231,7 +231,7 @@ def main(argumenty: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--dziennik", action="append", required=True, type=Path)
     parser.add_argument("--wyniki", required=True, type=Path)
-    parser.add_argument("--host", default="danaco-nexus.pl", help="host serwisu (inne hosty są pomijane)")
+    parser.add_argument("--host", default="nexus.danaco-nexus.pl", help="host strony produktu i portalu (inne pomijane)")
     parser.add_argument("--dns", action="store_true", help="potwierdzaj Googlebota i bingbota odwrotnym DNS")
     opcje = parser.parse_args(argumenty)
     dostepne = [plik for plik in opcje.dziennik if plik.is_file()]
