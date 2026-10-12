@@ -32,10 +32,16 @@ constexpr char kIssuer[] = "https://test.danaco-nexus.pl";
 constexpr char kAccountOrigin[] = "https://test.danaco-nexus.pl/konto";
 constexpr char kBrowserClient[] = "nexus-browser";
 
-std::string IdToken(std::string_view sub, std::string_view email) {
+std::string IdToken(std::string_view sub,
+                    std::string_view email,
+                    std::string_view nonce = "") {
   std::string payload;
+  const std::string nonce_claim =
+      nonce.empty() ? std::string()
+                    : base::StrCat({R"(,"nonce":")", nonce, "\""});
   base::Base64UrlEncode(base::StrCat({R"({"sub":")", sub, R"(","email":")",
-                                      email, R"(","name":"Ala"})"}),
+                                      email, R"(","name":"Ala")", nonce_claim,
+                                      "}"}),
                         base::Base64UrlEncodePolicy::OMIT_PADDING, &payload);
   return base::StrCat({"h.", payload, ".sig"});
 }
@@ -148,14 +154,17 @@ class NexusAccountCoreTest : public testing::Test {
 
   // Signs in through the authorize page and the callback of `client`.
   void SignIn(const OidcClient& client = kDesktopClient) {
-    Answer(base::StrCat({kIssuer, "/oauth/token"}),
-           TokenAnswer("at-1", "rt-1", IdToken("home-1", "ala@example.com")));
-    Answer(base::StrCat({kAccountOrigin, "/oauth2/v4/token"}),
-           TokenAnswer("browser-at", "browser-rt",
-                       IdToken("one-1", "ala@example.com")));
     const GURL authorize = core_->BeginSignIn();
     std::string state;
     ASSERT_TRUE(net::GetValueForKeyInQuery(authorize, "state", &state));
+    std::string nonce;
+    ASSERT_TRUE(net::GetValueForKeyInQuery(authorize, "nonce", &nonce));
+    Answer(base::StrCat({kIssuer, "/oauth/token"}),
+           TokenAnswer("at-1", "rt-1",
+                       IdToken("home-1", "ala@example.com", nonce)));
+    Answer(base::StrCat({kAccountOrigin, "/oauth2/v4/token"}),
+           TokenAnswer("browser-at", "browser-rt",
+                       IdToken("one-1", "ala@example.com")));
     ASSERT_TRUE(core_->MaybeCompleteSignIn(GURL(base::StrCat(
         {kIssuer, client.callback_path, "?code=c-1&state=", state}))));
     base::RunLoop().RunUntilIdle();
@@ -287,14 +296,49 @@ TEST_F(NexusAccountCoreTest,
   EXPECT_TRUE(requests_.empty());
 }
 
-TEST_F(NexusAccountCoreTest, ConnectsSyncOfAnAccountSignedInWithoutIt) {
+// A token answer whose nonce is not the one of the authorize request, or has
+// none, is not this sign-in: nothing is stored and Sync is not contacted.
+TEST_F(NexusAccountCoreTest, RejectsAnIdTokenWithAForeignOrMissingNonce) {
+  for (const std::string_view nonce : {"foreign-nonce", ""}) {
+    Create();
+    const GURL authorize = core_->BeginSignIn();
+    std::string state;
+    ASSERT_TRUE(net::GetValueForKeyInQuery(authorize, "state", &state));
+    Answer(base::StrCat({kIssuer, "/oauth/token"}),
+           TokenAnswer("at-1", "rt-1",
+                       IdToken("home-1", "ala@example.com", nonce)));
+    ASSERT_TRUE(core_->MaybeCompleteSignIn(GURL(base::StrCat(
+        {kIssuer, "/oauth/nexus-one/callback?code=c-1&state=", state}))));
+    base::RunLoop().RunUntilIdle();
+    EXPECT_FALSE(core_->IsSignedIn());
+    EXPECT_EQ(Requests(base::StrCat({kAccountOrigin, "/oauth2/v4/token"})),
+              0u);
+  }
+}
+
+TEST_F(NexusAccountCoreTest, RejectsASignInWithoutAnIdToken) {
   Create();
-  Answer(base::StrCat({kIssuer, "/oauth/token"}),
-         TokenAnswer("at-1", "rt-1", IdToken("home-1", "ala@example.com")));
-  Answer(base::StrCat({kAccountOrigin, "/oauth2/v4/token"}), "", 503);
   const GURL authorize = core_->BeginSignIn();
   std::string state;
   ASSERT_TRUE(net::GetValueForKeyInQuery(authorize, "state", &state));
+  Answer(base::StrCat({kIssuer, "/oauth/token"}), TokenAnswer("at-1", "rt-1"));
+  ASSERT_TRUE(core_->MaybeCompleteSignIn(GURL(base::StrCat(
+      {kIssuer, "/oauth/nexus-one/callback?code=c-1&state=", state}))));
+  base::RunLoop().RunUntilIdle();
+  EXPECT_FALSE(core_->IsSignedIn());
+}
+
+TEST_F(NexusAccountCoreTest, ConnectsSyncOfAnAccountSignedInWithoutIt) {
+  Create();
+  const GURL authorize = core_->BeginSignIn();
+  std::string state;
+  ASSERT_TRUE(net::GetValueForKeyInQuery(authorize, "state", &state));
+  std::string nonce;
+  ASSERT_TRUE(net::GetValueForKeyInQuery(authorize, "nonce", &nonce));
+  Answer(base::StrCat({kIssuer, "/oauth/token"}),
+         TokenAnswer("at-1", "rt-1",
+                     IdToken("home-1", "ala@example.com", nonce)));
+  Answer(base::StrCat({kAccountOrigin, "/oauth2/v4/token"}), "", 503);
   ASSERT_TRUE(core_->MaybeCompleteSignIn(GURL(base::StrCat(
       {kIssuer, "/oauth/nexus-one/callback?code=c-1&state=", state}))));
   base::RunLoop().RunUntilIdle();

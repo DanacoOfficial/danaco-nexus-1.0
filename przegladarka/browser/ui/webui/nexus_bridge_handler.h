@@ -158,6 +158,15 @@ class NexusBridgeDelegate {
   virtual void SetGoogleSafeBrowsing(bool on) = 0;
 };
 
+// Which messages of the bridge a page may send. A page that only shows a
+// notice (the protection warning) gets the reduced scope, so a flaw in it
+// cannot reach tokens, Cloud, history or settings.
+enum class NexusBridgeScope {
+  kFull,
+  // Only "getDarkVariant": the page paints itself in the user's theme.
+  kThemeOnly,
+};
+
 // Messages of the Nexus WebUI pages (ADR-0026). Every request carries a
 // callback id and is answered through ResolveJavascriptCallback or
 // RejectJavascriptCallback with {code, message}.
@@ -183,7 +192,8 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   static constexpr int64_t kMaxPdfBytes = 20 * 1024 * 1024;
 
   NexusBridgeHandler(std::unique_ptr<NexusBridgeDelegate> delegate,
-                     base::DictValue service_config);
+                     base::DictValue service_config,
+                     NexusBridgeScope scope = NexusBridgeScope::kFull);
   NexusBridgeHandler(const NexusBridgeHandler&) = delete;
   NexusBridgeHandler& operator=(const NexusBridgeHandler&) = delete;
   ~NexusBridgeHandler() override;
@@ -264,6 +274,7 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
 
   std::unique_ptr<NexusBridgeDelegate> delegate_;
   base::DictValue service_config_;
+  NexusBridgeScope scope_;
   base::CallbackListSubscription account_subscription_;
   base::WeakPtrFactory<NexusBridgeHandler> weak_factory_{this};
 };

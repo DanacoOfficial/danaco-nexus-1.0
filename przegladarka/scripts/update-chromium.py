@@ -245,6 +245,32 @@ def override_changes(pinned: str, version: str) -> list[tuple[str, str]]:
     return changes
 
 
+ACCOUNT_DELEGATE_PATH = (
+    "components/signin/public/android/java/src/org/chromium/components/signin/AccountManagerDelegate.java"
+)
+MIGRATE_FLAG_PATH = "components/signin/public/base/signin_switches.cc"
+
+
+def account_delegate_state(pinned: str, version: str) -> list[tuple[str, str]]:
+    """Android risk of docs/android-plan.md: NexusAccountManagerDelegate implements today's
+    AccountManagerDelegate, which kMigrateAccountManagerDelegate moves to a new shape."""
+    rows: list[tuple[str, str]] = []
+    # Tolerates the macro with or without a name string: the default is the first FEATURE_ token.
+    flag = re.compile(r"BASE_FEATURE\(\s*kMigrateAccountManagerDelegate\s*,[^;]*?(base::FEATURE_\w+)", re.S)
+    for label, tag in (("przypięta", pinned), ("nowa", version)):
+        text = upstream_text(tag, MIGRATE_FLAG_PATH)
+        match = flag.search(text) if text else None
+        rows.append((f"`kMigrateAccountManagerDelegate` ({label} {tag})", match.group(1) if match else "brak funkcji"))
+    old, new = upstream_text(pinned, ACCOUNT_DELEGATE_PATH), upstream_text(version, ACCOUNT_DELEGATE_PATH)
+    if new is None:
+        rows.append(("`AccountManagerDelegate.java`", "usunięty w nowej wersji"))
+    elif old != new:
+        rows.append(("`AccountManagerDelegate.java`", "zmieniony w nowej wersji"))
+    else:
+        rows.append(("`AccountManagerDelegate.java`", "bez zmian"))
+    return rows
+
+
 def render_report(pinned: str, version: str, rows: list, stale: list) -> str:
     lines = [
         f"# Przejście z Chromium {pinned} na {version}",
@@ -265,6 +291,15 @@ def render_report(pinned: str, version: str, rows: list, stale: list) -> str:
     else:
         lines.append("Brak zmian.")
     lines += [
+        "",
+        "## Android: AccountManagerDelegate",
+        "",
+        "| Element | Stan |",
+        "|---|---|",
+        *[f"| {element} | {state} |" for element, state in account_delegate_state(pinned, version)],
+        "",
+        "Zmiana domyślnej wartości funkcji albo kształtu interfejsu wymaga poprawki `NexusAccountManagerDelegate`",
+        "(`docs/android-plan.md`, sekcja „Ryzyka”).",
         "",
         "Obrazy (ikony, grafiki) nie są porównywane. Łatka z wynikiem CONFLICT lub MISSING wymaga",
         "ręcznego przeniesienia; po jej poprawie `scripts/export-patches.sh --check` w drzewie z nową",

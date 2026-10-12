@@ -1,6 +1,6 @@
 import { UnsecuredJWT } from 'jose';
 import { describe, expect, it, vi } from 'vitest';
-import type { HomeClient } from '../../src/home/home.client';
+import { HomeRejectedError, type HomeClient } from '../../src/home/home.client';
 import type { HomeLinks } from '../../src/home/home-links';
 import { HomeAwareJwtVerifier } from '../../src/sync/home-token.verifier';
 import { SYNC_SCOPE } from '../../src/sync/sync.controller';
@@ -58,6 +58,31 @@ describe('plan of a Home token in Sync', () => {
     ).verify(token);
     expect(principal.plan).toBe('free');
     expect(principal.scopes).toEqual([SYNC_SCOPE]);
+  });
+
+  it('answers 401 token_revoked when Home refuses the token', async () => {
+    const accessOfToken = vi.fn(async () => {
+      throw new HomeRejectedError('Nexus Home does not accept the token');
+    });
+    const subject = verifier(accessOfToken);
+    await expect(subject.verify(token)).rejects.toMatchObject({
+      status: 401,
+      code: 'token_revoked',
+    });
+    // The refusal is remembered for the token: no second request to Home.
+    await expect(subject.verify(token)).rejects.toMatchObject({ status: 401 });
+    expect(accessOfToken).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not hold a refusal of one token against a newer token of the account', async () => {
+    const newer = new UnsecuredJWT({ jti: 'newer' }).setIssuer(ISSUER).encode();
+    const accessOfToken = vi
+      .fn()
+      .mockRejectedValueOnce(new HomeRejectedError('revoked'))
+      .mockResolvedValue({ plan: 'professional', limity: { synchronizacja: 1 } });
+    const subject = verifier(accessOfToken);
+    await expect(subject.verify(token)).rejects.toMatchObject({ status: 401 });
+    expect((await subject.verify(newer)).plan).toBe('professional');
   });
 
   it('returns the stale plan at once and refreshes it once in the background', async () => {

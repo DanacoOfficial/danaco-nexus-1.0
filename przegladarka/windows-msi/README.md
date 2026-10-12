@@ -25,6 +25,9 @@ Zespół wydań (budowa na runnerze Windows) i administratorzy IT organizacji (w
   `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Nexus One` (zapisuje je `setup.exe`), więc działa także po
   aktualizacji przez updater. Nazwa klucza wynika z `base_app_name` w łatce 120 i wymaga sprawdzenia na pierwszej
   zbudowanej instalacji.
+- **Schemat `nexus`**: komponent `SchematNexus` rejestruje `nexus://` dla komputera (otwieranie odnośników z aplikacji
+  Nexus). Ścieżka `Program Files\Danaco\Nexus One\Application\chrome.exe` wynika z łatki 120 i wymaga sprawdzenia na
+  pierwszej zbudowanej instalacji.
 - Budowa: `pwsh build-msi.ps1 -InstalatorPrzegladarki <mini_installer.exe> -PlikWersji ..\overrides\chrome\VERSION
   [-OdciskCertyfikatu <sha1> -ServerZnacznikaCzasu <url>]`.
 

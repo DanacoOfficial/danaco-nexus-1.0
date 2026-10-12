@@ -10,7 +10,7 @@ Znak Nexus One należy do rodziny znaku Danaco Nexus i stosuje jego reguły kons
 
 | Element               | Plik                                   | Konstrukcja                                                                 |
 | --------------------- | -------------------------------------- | --------------------------------------------------------------------------- |
-| Ikona aplikacji       | `packages/brand/src/logo/app-icon.svg` | kafel-superelipsa n = 4,6, gradient Aurora 135°, blask radialny, znak biały |
+| Ikona aplikacji       | `packages/brand/src/logo/app-icon.svg` | kafel-superelipsa n = 4,6, gradient Laguna 135°, blask radialny, znak biały |
 | Favicon (< 24 px)     | `favicon.svg`                          | jak ikona, bez blasku (reguła rodzica)                                      |
 | Glif monochromatyczny | `symbol.svg`                           | sama figura w `currentColor` (ikona okna prywatnego, zasobnik systemowy)    |
 | Znak jednobarwny      | `directions/3-gate-{dark,mono}.svg`    | kafel pełny (`#FFFFFF` albo `brand.ink` `#1D1B22`), figura wycięta          |
@@ -37,13 +37,14 @@ Poniższa siatka opisuje „Bramę”. Siatka 84 × 84 j. (kafel od krawędzi do
 
 | Rola                                      | Wartość                                       | Token rodzica                 |
 | ----------------------------------------- | --------------------------------------------- | ----------------------------- |
-| Aurora 0% / 38% / 72% / 100%              | `#FF8A5B` / `#F2528F` / `#7B5CFF` / `#3BA7FF` | `brand.apricot/rose/iris/sky` |
+| Laguna 0% / 40% / 75% / 100% (obowiązuje) | `#14D2B8` / `#1FA8F0` / `#5B6CFF` / `#8B4DFF` | `BRAND.laguna`                |
+| Aurora (historia kierunku „Brama”; gradient znaku Nexusa, pozycja 15) | `#FF8A5B` / `#F2528F` / `#7B5CFF` / `#3BA7FF` | `brand.apricot/rose/iris/sky` |
 | _one_ (jasne tło) / _nexus_ (jasne tło)   | `#1D1B22` / `#787B87`                         | `brand.ink` / `neutral.500`   |
 | _one_ (ciemne tło) / _nexus_ (ciemne tło) | `#F9FAFE` / `#9A9EA9`                         | `neutral.50` / `neutral.400`  |
 
 Pole ochronne: ¼ boku kafla z każdej strony. Minimalny rozmiar: ikona 16 px, logotyp poziomy 48 px wysokości.
 Zabronione: zmiana grubości figury, przesunięcie punktu poza środek łuku, obrys kafla, inny gradient
-niż Aurora, odwracanie wag lub barw części napisu, kafel w gradiencie na tle w gradiencie.
+niż Laguna (nazwa wariantu `aurora` w `draw.ts` oznacza tylko identyfikator gradientu, kolory są z palety Laguna), odwracanie wag lub barw części napisu, kafel w gradiencie na tle w gradiencie.
 
 Assety: `pnpm -C packages/brand build` najpierw rysuje źródła z geometrii, potem generuje 119 plików
 (favicony, ICO, ICNS, hicolor, `.desktop`, splash, banery, sklepy Microsoft/Mac App Store/Flathub/Snap,

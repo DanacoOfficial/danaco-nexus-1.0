@@ -32,7 +32,10 @@ ADR-0043 zostawiał w Nexus One Account własne konta „o ile Nexus ich nie prz
   to 503 `temporarily_unavailable`, a sesja zostaje. Imię i adres bierze z odpowiedzi Home.
 - **Sync przyjmuje też tokeny Home** (`aud=nexus-one-sync`, zakres `nexus.sync`): konto lokalne to to
   powiązane z `sub`; osoba bez wcześniejszego logowania w Nexus One dostaje 403 `account_not_linked`.
-  Unieważnienie w Home widać przy wygaśnięciu tokenu (15 min), a w sesji Chromium przy odświeżeniu.
+  Token odrzucony przez Home (wylogowanie, zmiana hasła, blokada) dostaje w Sync 401 `token_revoked` przy najbliższym
+  odczycie planu (do minuty), nie dopiero po wygaśnięciu; wywołanie back-channel logout Home (`POST /oauth2/backchannel-logout`)
+  kończy go od razu (`sid`: tokeny tej sesji Home; samo `sub`: sesje konta tutaj i tokeny wydane do chwili wylogowania).
+  W sesji Chromium unieważnienie widać przy odświeżeniu.
 - **Adresy i klucz z konfiguracji etapu:** `NEXUS_HOME_ISSUER`, `NEXUS_HOME_JWKS_URL`, `NEXUS_HOME_API_URL`
   (domyślnie wystawca), `NEXUS_HOME_APP_KEY` / `NEXUS_HOME_APP_KEY_FILE`, `NEXUS_HOME_CLIENT_IDS`. API konta
   nie startuje z wystawcą bez klucza aplikacji.
@@ -50,5 +53,7 @@ ADR-0043 zostawiał w Nexus One Account własne konta „o ile Nexus ich nie prz
 - Lokalny stos `infrastruktura/compose` (portale Account, Cloud, asystent i E2E F14) opierał się na logowaniu
   hasłem w portalu Account; usunięty 11.10.2026 razem z `chmura/` i `asystent/` (Cloud i Copilot są
   wycofane, ADR-0043). E2E na obecną architekturę: `infrastruktura/e2e/nexus-one.spec.ts`.
+- Uzupełnienie 11.10.2026 (ADR-0062): Sync nie sprawdza planu płatnego; tabela `account.subscriptions` i typ `plan` nie są
+  czytane (migracja `0005` jest jedyną zmianą); `PLAN_LIMITS` w `plans.ts` to zapas na wypadek odpowiedzi Home bez `limity`.
 - Filtry rodzinne i widok danych Sync nie miały klienta po usunięciu portalu: panel w Nexus Home przejmuje je
   w ADR-0059 (rodzina i organizacje w Nexusie, dane Sync przez wewnętrzne punkty Sync).

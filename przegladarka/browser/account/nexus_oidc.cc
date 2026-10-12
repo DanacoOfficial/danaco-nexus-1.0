@@ -189,9 +189,11 @@ std::optional<AccountClaims> ClaimsFromIdToken(std::string_view id_token) {
   }
   const std::string* email = claims->FindString("email");
   const std::string* name = claims->FindString("name");
+  const std::string* nonce = claims->FindString("nonce");
   return AccountClaims{.sub = *sub,
                        .email = email ? *email : std::string(),
-                       .name = name ? *name : std::string()};
+                       .name = name ? *name : std::string(),
+                       .nonce = nonce ? *nonce : std::string()};
 }
 
 }  // namespace nexus

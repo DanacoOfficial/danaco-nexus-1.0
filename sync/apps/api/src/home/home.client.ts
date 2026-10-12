@@ -98,6 +98,27 @@ export class HomeClient {
   }
 
   /**
+   * Verifies the `logout_token` of a back-channel logout: JWKS signature (ES256), `typ=logout+jwt`,
+   * issuer and an audience that is one of the clients of Nexus One. The claims (`events`, no `nonce`,
+   * `jti`) are checked by the receiver.
+   */
+  async verifyLogoutToken(token: string): Promise<JWTPayload> {
+    this.keys ??= createRemoteJWKSet(
+      new URL(this.config.NEXUS_HOME_JWKS_URL ?? `${this.issuer}/.well-known/jwks.json`),
+      { cacheMaxAge: 300_000 },
+    );
+    const { payload } = await jwtVerify(token, this.keys, {
+      issuer: this.issuer,
+      audience: this.clientIds,
+      typ: 'logout+jwt',
+      algorithms: ['ES256'],
+      clockTolerance: 5,
+      requiredClaims: ['iat', 'jti'],
+    });
+    return payload;
+  }
+
+  /**
    * Access decision for the owner of an access token (`GET /api/dostep/ja`). A signed-out or
    * revoked token gets 401 here: revocation shows although the token still verifies.
    */

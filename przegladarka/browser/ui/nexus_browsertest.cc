@@ -639,7 +639,7 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, CollectionsPersistInProfile) {
       *Send(panel, "openUrl", std::move(url)).GetDict().FindBool("ok"));
 }
 
-// The sidebar also carries the upstream Bookmarks module (PRD: Copilot,
+// The sidebar also carries the upstream Bookmarks module (PRD: assistant,
 // Bookmarks, History, Collections, Notes, Cloud).
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, SidebarOffersBookmarks) {
   side_panel()->Show(SidePanelEntryId::kBookmarks);
@@ -796,7 +796,8 @@ class NexusAccountBrowserTest : public NexusBrowserTest {
       const std::string n = base::NumberToString(token_bodies_.size());
       std::string claims;
       base::Base64UrlEncode(
-          R"({"sub":"u-1","email":"ala@example.com","name":"Ala"})",
+          base::StrCat({R"({"sub":"u-1","email":"ala@example.com",)",
+                        R"("name":"Ala","nonce":")", nonce_, "\"}"}),
           base::Base64UrlEncodePolicy::OMIT_PADDING, &claims);
       response->set_content(base::StrCat(
           {R"({"access_token":"at-)", n,
@@ -853,6 +854,9 @@ class NexusAccountBrowserTest : public NexusBrowserTest {
   bool refuse_facade_ = false;
   bool fail_refresh_ = false;
   bool refuse_refresh_ = false;
+  // Nonce of the last authorize request; the id_token of the token endpoint
+  // echoes it, as the real provider does. Set before the callback is opened.
+  std::string nonce_;
   std::string api_auth_;
   std::string policy_auth_;
   std::string policy_answer_ =
@@ -873,6 +877,7 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, SignsInWithTheNexusAccount) {
   EXPECT_EQ(authorize.path(), "/oauth/authorize");
   std::string state;
   ASSERT_TRUE(net::GetValueForKeyInQuery(authorize, "state", &state));
+  ASSERT_TRUE(net::GetValueForKeyInQuery(authorize, "nonce", &nonce_));
   std::string client;
   ASSERT_TRUE(net::GetValueForKeyInQuery(authorize, "client_id", &client));
   EXPECT_EQ(client, kNexusClientId);
@@ -949,6 +954,8 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, AppliesProfilePolicies) {
   std::string state;
   ASSERT_TRUE(
       net::GetValueForKeyInQuery(tab->GetLastCommittedURL(), "state", &state));
+  ASSERT_TRUE(
+      net::GetValueForKeyInQuery(tab->GetLastCommittedURL(), "nonce", &nonce_));
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(),
       GURL(base::StrCat(
@@ -998,6 +1005,8 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest,
   std::string state;
   ASSERT_TRUE(
       net::GetValueForKeyInQuery(tab->GetLastCommittedURL(), "state", &state));
+  ASSERT_TRUE(
+      net::GetValueForKeyInQuery(tab->GetLastCommittedURL(), "nonce", &nonce_));
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(),
       GURL(base::StrCat(
