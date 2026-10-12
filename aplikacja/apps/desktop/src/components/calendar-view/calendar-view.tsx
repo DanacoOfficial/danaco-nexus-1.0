@@ -9,6 +9,7 @@ import {
 } from '@nexus-mail/design-system/web';
 import {
   calendarZone,
+  eventCalendars,
   type CalendarController,
   describeError,
   type EditedEvent,
@@ -79,14 +80,19 @@ function Calendar({ planner }: { planner: CalendarController }) {
   const [managing, setManaging] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const state = useObservable(planner);
+  // Calendars that are lists of tasks (marked in the account, as in the webmail) are not shown in the calendar.
+  const calendars = useMemo(
+    () => eventCalendars(state.calendars, userSettings.taskLists),
+    [state.calendars, userSettings.taskLists],
+  );
 
   const range = useMemo(() => rangeOf(mode, date, weekStartsOn), [mode, date, weekStartsOn]);
   const hidden = useMemo(
     () =>
       new Set(
-        state.calendars.filter((calendar) => calendar.isVisible === false).map((calendar) => calendar.id),
+        calendars.filter((calendar) => calendar.isVisible === false).map((calendar) => calendar.id),
       ),
-    [state.calendars],
+    [calendars],
   );
   const visibleObjects = useMemo(
     () =>
@@ -126,7 +132,7 @@ function Calendar({ planner }: { planner: CalendarController }) {
     toast.show({ title: t(human.key, human.params), tone: 'danger' });
   };
 
-  const writable = state.calendars.filter(canWrite);
+  const writable = calendars.filter(canWrite);
   const defaultCalendar = writable.find((entry) => entry.isDefault) ?? writable[0];
 
   const defaultsAt = (day: string): EventDraftDefaults => ({
@@ -405,7 +411,7 @@ function Calendar({ planner }: { planner: CalendarController }) {
       {managing ? (
         <CalendarsDialog
           planner={planner}
-          calendars={state.calendars}
+          calendars={calendars}
           principals={collaboration.principals}
           onProblem={fail}
           onClose={() => {

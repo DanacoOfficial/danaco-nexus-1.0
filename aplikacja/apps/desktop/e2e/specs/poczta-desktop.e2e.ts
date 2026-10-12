@@ -114,6 +114,8 @@ describe('Mail, settings and modules of the desktop on par with the webmail', fu
     for (const view of ['Dziś', 'Nadchodzące', 'Wszystkie', 'Zrobione']) {
       await expect($(`button=${view}`)).toBeDisplayed();
     }
+    await expect($('label=Lista')).toBeDisplayed();
+    await expect($('button=Nowa lista')).toBeDisplayed();
   });
 
   it('offers the tasks of the assistant for the mailbox and the calendar', async () => {

@@ -29,6 +29,7 @@ export * from './message-items.js';
 export * from './message-source.js';
 export * from './note-markdown.js';
 export * from './local-blobs.js';
+export * from './task-lists.js';
 export * from './uploads.js';
 export * from './user-preferences.js';
 export * from './config.js';
