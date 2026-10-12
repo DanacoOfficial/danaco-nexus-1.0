@@ -1,6 +1,6 @@
 # ADR-0100: Skrzynkę osobistą zakłada Nexus Home
 
-- Status: przyjęta (decyzje właściciela 33 i 34, 12.10.2026)
+- Status: przyjęta (decyzje właściciela z 12.10.2026: konto zaczyna się w Nexus Home, skrzynki nie zakłada się osobno)
 - Data: 2026-10-12
 - Dotyczy: `serwer/apps/control-plane/src/service-accounts/`, `mailboxes/mailboxes.service.ts` (`createForAccount`), `service-auth.ts` (`HomeServiceGuard`), `config.ts` (`HOME_SERVICE_TOKENS`, `PERSONAL_MAIL_DOMAIN`), `infrastruktura/` (sekret `home_service_token`)
 - Zmienia: ADR-0022 (samoobsługowe zakładanie skrzynek) w części zakładania skrzynki osobistej; uzupełnia ADR-0031
@@ -38,7 +38,7 @@ ADR-0022) z captchą (ADR-0094), limitem na osobę, na urządzenie i na adres si
 
 ## Konsekwencje
 
-- Kontrakt dla Home (W6/W7): `umowy/skrzynki` (operacja `zalozSkrzynkeKonta`); Home zapisuje konto dopiero po 200/201.
+- Kontrakt dla Home: `umowy/skrzynki` (operacja `zalozSkrzynkeKonta`); Home zapisuje konto dopiero po 200/201.
 - Bez wywołania Home konto Home nie ma skrzynki, a `POST /v1/me/mail-token` odpowiada tak jak dotąd dla konta bez skrzynki (brak adresu).
 - Sekret `home_service_token` musi mieć tę samą wartość po stronie Home; do czasu jego wdrożenia wydanie etapu zatrzymuje kontrola sekretów (`aplikacja.sh`).
 - Zmiana nazwy loginu w Home nie zmienia adresu skrzynki (aliasy ustawia osoba w Account Center); wywołanie z inną nazwą daje `konto_ma_skrzynke`.

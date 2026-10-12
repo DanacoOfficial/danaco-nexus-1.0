@@ -3,7 +3,7 @@
 - Status: przyjęta
 - Data: 2026-10-12
 - Dotyczy: `aplikacja/packages/client-core/src/crypto`, `aplikacja/packages/domain/src/protection.ts`, `aplikacja/apps/web`, `aplikacja/apps/desktop`, `aplikacja/apps/mobile`
-- Powiązane: ADR-0011 (szyfrowanie at rest i end-to-end), ADR-0073 i ADR-0085 (asystent), ADR-0097, ADR-0098, ADR-0099; rejestr R-W2-29, R-W2-30, MK-056
+- Powiązane: ADR-0011 (szyfrowanie at rest i end-to-end), ADR-0073 i ADR-0085 (asystent), ADR-0097, ADR-0098, ADR-0099
 
 ## Kontekst
 

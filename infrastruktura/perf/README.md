@@ -22,9 +22,9 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `run-web.sh` | Runs perf/web.k6.js RUNS times (default 10) and prints one JSON line per run: request rate, failures, | zespół (git) | tak |
-| `smtp-load.mjs` | SMTP load generator for the MX listener: `count` messages over `connections` parallel sessions | zespół (git) | tak |
-| `web.k6.js` | k6: latency of the public entry points under load (no session): webmail and Account Center sign-in | zespół (git) | tak |
+| `run-web.sh` | uruchamia `web.k6.js` zadaną liczbę razy (domyślnie 10) i wypisuje po jednym wierszu JSON na przebieg: przepustowość i błędy | zespół (git) | tak |
+| `smtp-load.mjs` | generator obciążenia SMTP dla nasłuchu MX: `count` wiadomości w `connections` równoległych sesjach | zespół (git) | tak |
+| `web.k6.js` | k6: czas odpowiedzi publicznych punktów wejścia pod obciążeniem (bez sesji): logowanie webmaila i Account Center | zespół (git) | tak |
 
 ## Sprzątanie
 

@@ -1,6 +1,6 @@
 # ADR-0103: Dane ponad plan bezpłatny — poczta zostaje
 
-- Status: przyjęta (decyzje właściciela 36 i 37, 12.10.2026)
+- Status: przyjęta (decyzje właściciela z 12.10.2026: dane po braku opłaty, poczta bez limitów)
 - Data: 2026-10-12
 - Dotyczy: `serwer/apps/control-plane/src/service-accounts/service-accounts.controller.ts` (zdarzenie `dane_ponad_plan_do_usuniecia`)
 
@@ -8,7 +8,7 @@
 
 Decyzja 36: po nieudanej opłacie subskrypcji dane konta zostają 30 dni; po 30 dniach są usuwane, a konto zostaje i przechodzi na plan bezpłatny. Umowa `umowy/konta` każe Home wysłać
 w tym momencie zdarzenie `dane_ponad_plan_do_usuniecia` (z `plan_docelowy` i `limity` planu `free`), a aplikacja usuwa dane ponad te limity, nie usuwając konta ani skrzynki.
-Decyzja 37: poczta nie ma limitów także w planie bezpłatnym. Cennik Home (`dokumentacja/platnosci`, decyzja 42): Free 0, Standard 100 MB, Premium 1 GB, Professional i Ultra 2 GB przestrzeni
+Decyzja właściciela: poczta nie ma limitów także w planie bezpłatnym. Cennik Home (`dokumentacja/platnosci`): Free 0, Standard 100 MB, Premium 1 GB, Professional i Ultra 2 GB przestrzeni
 chmury; asystent AI od Premium (kredyty). Aplikacje niczego nie sprzedają, a plan dają przez Home.
 
 ## Rozważone warianty

@@ -1,0 +1,21 @@
+# Środowiska planu Stalwarta
+
+## Cel
+
+Pliki środowisk, z których generator planu tworzy konfigurację Stalwarta ([generator planu](../../packages/stalwart-plan/README.md)).
+
+## Kto korzysta
+
+`serwer/packages/stalwart-plan`, `serwer/scripts/render-host-plan.sh`, `serwer/scripts/dev-environment.mjs` i zespół Nexus Mail.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `dev-ports.json` | środowisko deweloperskie z portami zastępczymi na 127.0.0.1 | zespół (git) | tak |
+| `host-production.json` | środowisko serwera poczty hosta danaco-nexus (`danaco-poczta`) | zespół (git) | tak |
+
+## Sprzątanie
+
+Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się `git rm` i wpisem w tym wykazie. Plików roboczych, kopii i wyników uruchomień tu się nie zostawia.

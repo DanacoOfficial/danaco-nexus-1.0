@@ -3,7 +3,7 @@
 - Status: przyjęta
 - Data: 2026-10-12
 - Dotyczy: `aplikacja/packages/client-core` (`errors.ts`, `messages.ts`), `aplikacja/apps/web` (powiadomienia o odrzuconych zmianach)
-- Powiązane: decyzja właściciela 37 (12.10.2026)
+- Powiązane: decyzja właściciela z 12.10.2026 o poczcie bez limitów
 
 ## Decyzja
 
@@ -12,4 +12,4 @@ Klienci nie pokazują komunikatów, liczników ani blokad limitów wysyłania, o
 (`rejectOverQuota`); odmowa serwera z tej przyczyny jest zwykłym niepowodzeniem z ogólnym komunikatem. Klienci nie mają liczników
 zużycia ani blokad wysyłki. Zostają: ograniczenie tempa żądań do BFF (ochrona przed nadużyciem, ADR-0081, niezależne od planu),
 limit rozmiaru załącznika podawany przez serwer (`maxSizeUpload`) oraz ograniczenia asystenta Nexus, który należy do planu
-(decyzja 33). Dzienny limit wysyłki planu w cenniku Home (`poczta_wysylka_dzien`) nie trafia do klientów (decyzja otwarta W7).
+(decyzja o koncie w Nexus Home). Dzienny limit wysyłki planu w cenniku Home (`poczta_wysylka_dzien`) nie trafia do klientów (decyzja otwarta po stronie Home).

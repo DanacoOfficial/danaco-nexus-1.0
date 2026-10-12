@@ -42,4 +42,4 @@ Wariant B.
 - Przesył wznawialny działa tylko tam, gdzie serwer ma rozszerzenie `Blob/upload`; bez niego idzie jednym żądaniem
   (zachowanie `uploadFile`). Rozszerzenie jest oznaczone w dokumentacji jako niepotwierdzone uruchomieniem.
 - Wygląd treści edytora (listy, tabele, cytaty) wymaga stylów w systemie projektowym; zgłoszone zakresowi paneli
-  i systemu projektowego (W3).
+  i systemu projektowego.

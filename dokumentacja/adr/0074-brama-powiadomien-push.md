@@ -4,7 +4,7 @@
 - Data: 2026-10-11
 - Dotyczy: `serwer/apps/control-plane/src/push`, migracja `0010_push_devices`, `infrastruktura/compose/compose.push.yaml`, `aplikacja/apps/mobile/src/push`
 - Uzupełnia: ADR-0002 (JMAP), ADR-0031 (konta w Home), ADR-0040 (wylogowanie z Home)
-- Wymaganie: MK-086 (powiadomienia push bez treści w aplikacji mobilnej)
+- Wymaganie: powiadomienia push bez treści w aplikacji mobilnej
 
 ## Kontekst
 

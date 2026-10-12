@@ -2,7 +2,7 @@
 
 - Status: nieaktualna — traci przedmiot, zastąpiona przez ADR-0105 (12.10.2026): Account Center nie zakłada skrzynek, więc ciasteczko urządzenia, dzienne limity zakładania, sprawdzanie dostępności adresu i CAPTCHA w tej aplikacji zostały usunięte; zapis poniżej jest historyczny
 - Data: 2026-10-11
-- Dotyczy: `aplikacja/apps/account-center/src/server/device.ts`, `rate-limit.ts`, `handlers.ts`, `proxy.ts`; zamyka MS-052
+- Dotyczy: `aplikacja/apps/account-center/src/server/device.ts`, `rate-limit.ts`, `handlers.ts`, `proxy.ts`
 
 ## Kontekst
 
@@ -45,7 +45,7 @@ od nowa przy każdym logowaniu, więc ta sama przeglądarka, logując się kolej
 2. CAPTCHA to Cloudflare Turnstile w trybie „tylko gdy trzeba”. Czy jest wymagana i jaki jest klucz witryny, mówi płaszczyzna sterowania
    (`GET /v1/me/captcha`, ADR-0094); BFF czyta to przy przeglądzie skrzynek, więc Account Center nie ma zmiennej `CAPTCHA_SITE_KEY`, a bez odpowiedzi „wymagana”
    (także przy 404) widżet jest wyłączony i strona nie wysyła tokenu. Token (`captchaToken`) idzie wyłącznie w treści `POST /api/mailboxes`; sprawdzanie dostępności
-   adresu go nie niesie, bo token działa raz i ma zostać na założenie skrzynki. BFF przekazuje go bez oceny, weryfikację wykonuje płaszczyzna sterowania (W1),
+   adresu go nie niesie, bo token działa raz i ma zostać na założenie skrzynki. BFF przekazuje go bez oceny, weryfikację wykonuje płaszczyzna sterowania,
    a odmowy (`captcha-required`, `captcha-failed`, `captcha-unavailable`) strona pokazuje jednym zdaniem (ostatnia: zabezpieczenie chwilowo nie działa).
    Widżet rozwiązuje się w tle i po użyciu dostaje nowy token.
 3. Polityka CSP strony zostaje ścisła; origin `https://challenges.cloudflare.com` dostaje wyłącznie `script-src`, `connect-src` i `frame-src` przez opcję `turnstile` funkcji
