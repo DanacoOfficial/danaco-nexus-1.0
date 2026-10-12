@@ -208,7 +208,8 @@ element zewnętrzny poza pozycjami z [rejestru blokad](../../../dokumentacja/blo
 5. **Hasła aplikacji kont systemowych**: dla `noreply@danaco-nexus.pl` (poczta systemowa Nexusa, `poczta-systemowa.json`) i
    pozostałych używanych kont — zanim katalog tokenów stanie się domyślny, hasła przestają działać.
 6. **Wydanie**: `zbuduj.sh nexus-mail`, `wypchnij.sh nexus-mail przedsionek`, `wypchnij.sh nexus-mail produkcja`, potem
-   `systemctl enable --now danaco-nexus-mail@produkcja` (instancji jeszcze nie ma; szablon jest zainstalowany).
+   `systemctl enable --now danaco-nexus-mail@produkcja` (instancji jeszcze nie ma; szablon jest zainstalowany). Instancja `danaco-nexus-mail@przedsionek` działa,
+   ale nie jest włączona (`systemctl is-enabled` → `disabled`), więc po restarcie serwera przedsionek nie wstanie: `systemctl enable danaco-nexus-mail@przedsionek`.
 7. **Domeny w płaszczyźnie sterowania**: `POST /v1/domains` dla `danaco-nexus.pl` i `nexus.mail.pl` (przejęcie domen razem z kluczami
    DKIM `r202609` i `e202609`), `PLATFORM_OWNERS`, pierwsza organizacja z portalu.
 8. **Serwer poczty hosta, etap końcowy**: `zastosuj.sh --recovery` — katalog tokenów poczty jako domyślny, konta bez poświadczeń.
@@ -228,7 +229,7 @@ element zewnętrzny poza pozycjami z [rejestru blokad](../../../dokumentacja/blo
 ## 6. Sondy i alarmy
 
 Host poczty: `danaco-poczta-sondy.timer` (porty, TLS, kolejka, dysk, co 15 minut) i `danaco-poczta-listy.timer` (DNSBL, raz na
-dobę), z powiadomieniem przez `OnFailure=` (`nexus/deploy/poczta`). Stos: widok monitoringu w portalu administratora
+dobę), z powiadomieniem przez `OnFailure=` (`nexus/deploy/poczta`). Na hoście są dziś tylko jednostki certyfikatu i dzienników (`systemctl list-unit-files 'danaco-poczta*'`); jednostki sond i list dodaje `sudo deploy/poczta/instaluj.sh` w repozytorium Nexusa, alarmy idą na `support@danaco-nexus.pl`. Stos: widok monitoringu w portalu administratora
 (`GET /v1/platform/monitoring`), a w pełnym Compose reguły `compose/observability/alerts.yml`.
 
 Serwer poczty hosta (produkcja): katalog tokenów poczty jako domyślny katalog `danaco-poczta`, konta systemowe

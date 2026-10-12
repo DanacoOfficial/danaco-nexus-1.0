@@ -14,6 +14,13 @@ Wpisy generuje release-please z commitów Conventional Commits.
   skrzynki, aliasy, listy dystrybucyjne, okres próbny nowych kont, karencja usuniętych adresów,
   legal hold, message trace z podpisanych webhooków, dziennik audytu, OpenAPI 3.1.
 
+## Realizacja (runda 6, 12.10.2026)
+
+### Added
+
+- `NEXUS_API_URL` w `produkcja.env` i `przedsionek.env`: usługa asystenta startuje z etapem, a test dymny sprawdza jej `/health`.
+- Tabela tras bramy etapu w README stosu; opis przyczyny porażki dodatku SWC i kolejności jednego przebiegu testów (instalacja od zera).
+
 ## Realizacja (runda 2, 12.10.2026)
 
 ### Added
