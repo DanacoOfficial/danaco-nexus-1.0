@@ -1,114 +1,47 @@
-# Nexus One — Zasady obszaru roboczego
+# Nexus One — zasady obszaru roboczego
 
-| | |
-|---|---|
-| **Produkt** | Nexus One |
-| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
-| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
-| **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 1.0 |
-| **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+Obszar: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus-one`. Po wznowieniu pracy najpierw czytasz ten plik.
+Źródła wymagań: `docs/architecture/prd.md`, ADR (`docs/adr/`), `docs/validation/gates.md`, `docs/android-plan.md`, `docs/integration/`; plan i rejestr decyzji właściciela: `docs/audyt-2026-10-11/plan-ukonczenia.md` w repozytorium głównym. Indeks decyzji: `DECISIONS.md`.
 
-**Informacje szczegółowe dokumentu:**
-
-| | |
-|---|---|
-| **Tytuł** | Zasady obszaru roboczego |
-| **Klasa dokumentu** | Specyfikacja docelowa |
-| **Odbiorcy** | wykonawcy prac w repozytorium · deweloper · administrator serwera budującego |
-| **Przeznaczenie** | Zbiera zasady pracy w repozytorium Nexus One: składniki, konwencje kodu, środowisko hosta budującego i sposób wydawania usług. |
-| **Zakres** | składniki repozytorium, konwencje, środowisko hosta, budowa Chromium, wydania usług |
-| **Poza zakresem** | wymagania produktu — [Wymagania produktu](docs/architecture/prd.md); decyzje — [Rejestr decyzji](DECISIONS.md) |
-| **Dokument nadrzędny** | [Nexus One](README.md) |
-| **Dokumenty powiązane** | [Wymagania produktu](docs/architecture/prd.md) · [Rejestr decyzji](DECISIONS.md) · [Stan weryfikacji](docs/validation/gates.md) · [Android: plan i stan](docs/android-plan.md) · [Integracje Nexus One z innymi aplikacjami](docs/integration/README.md) |
-| **Źródła normatywne** | `przegladarka/scripts/env.sh` · `tools/dev-env.sh` · `infrastruktura/deploy/stos/README.md` |
-| **Zasada nadrzędna** | Po wznowieniu pracy najpierw czyta się ten plik; plan ukończenia i rejestr decyzji właściciela leżą w repozytorium głównym (`docs/audyt-2026-10-11/plan-ukonczenia.md`). |
-
----
-
-## Spis treści
-
-1. [Obszar roboczy i źródła wymagań](#1-obszar-roboczy-i-źródła-wymagań)
-2. [Składniki](#2-składniki)
-3. [Konwencje](#3-konwencje)
-4. [Środowisko hosta](#4-środowisko-hosta)
-5. [Budowa Chromium](#5-budowa-chromium)
-6. [Wydania usług](#6-wydania-usług)
-
----
-
-## 1. Obszar roboczy i źródła wymagań
-
-Obszar: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus-one`. Źródła wymagań: [Wymagania produktu](docs/architecture/prd.md), dokumenty decyzji ([Dokumenty decyzji](docs/adr/README.md)),
-[Stan weryfikacji](docs/validation/gates.md), [Android: plan i stan](docs/android-plan.md), [Integracje Nexus One z innymi aplikacjami](docs/integration/README.md). Wykaz decyzji: [Rejestr decyzji](DECISIONS.md).
-
----
-
-## 2. Składniki
-
-| Katalog | Zawartość | Budowa i testy |
+## Składniki (katalogi jednego repozytorium)
+| Katalog | Zawartość | Budowa / testy |
 |---|---|---|
-| `przegladarka/` | nakładka na Chromium: `patches/`, `overrides/`, `browser/` i `services/` (kod C++ i GN widoczny jako `//nexus`), `webui/`, `scripts/` | `scripts/sync.sh`, `scripts/apply-patches.sh`, `scripts/build.sh`, `scripts/package.sh`; WebUI: `pnpm -C webui test` |
-| `system-projektowy/` | tokeny W3C, Style Dictionary, Lit, React, zasoby marki | `pnpm build`, `pnpm test` |
-| `sync/` | NestJS: fasada OAuth/Gaia z wymianą tokenu Nexus Home, serwer Sync (konta prowadzi Nexus Home, [Konta wyłącznie w Nexus Home](docs/adr/0051-accounts-only-in-nexus-home.md)) | `pnpm test`, `pnpm test:int` |
-| `infrastruktura/` | `deploy/` (stos systemd i Compose, skrypty wydań), serwer aktualizacji, testy end-to-end; chmurowe CI usunięte 7.10.2026 | `deploy/stos/stack.sh`, `pnpm -C infrastruktura/update-server test` |
+| `przegladarka/` | nakładka na Chromium: `patches/`, `overrides/`, `nexus/` (kod C++/GN), `webui/`, `scripts/` | `scripts/sync.sh`, `scripts/apply-patches.sh`, `scripts/build.sh`, `scripts/package.sh`; WebUI: `pnpm -C webui test` |
+| `system-projektowy/` | tokeny W3C, Style Dictionary, Lit, React, branding | `pnpm build`, `pnpm test` |
+| `sync/` | NestJS: fasada OAuth/Gaia z wymianą tokenu Nexus Home, serwer Sync (konta prowadzi Nexus Home, ADR-0051) | `pnpm test`, `pnpm test:int` |
+| `infrastruktura/` | `deploy/` (stos systemd + Compose, skrypty wydań), serwer aktualizacji, e2e; CI usunięte 7.10 | `deploy/stos/stack.sh`, `pnpm -C infrastruktura/update-server test` |
 
-Usunięte 11.10.2026 (historia w git): `chmura/` (pliki to API Nexusa, [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](docs/adr/0041-single-account-with-danaco-nexus.md)), `asystent/` (asystent to rozmowy Nexusa,
-[Część pakietu połączonych aplikacji Nexus](docs/adr/0043-connected-nexus-suite.md)) oraz warianty `infrastruktura/compose`, `helm`, `terraform`, `nginx`
-([Decyzje właściciela z 30.09.2026](docs/adr/0040-owner-decisions-2026-09-30.md)) i testy end-to-end portali.
+Usunięte 11.10.2026 (historia w git): `chmura/` (ADR-0041: pliki to API Nexusa), `asystent/` (ADR-0043: asystent to rozmowy Nexusa) oraz warianty `infrastruktura/compose`, `helm`, `terraform`, `nginx` (ADR-0040) i E2E portali.
 
 Pliki pamięci, `docs/research` i `docs/adr` w katalogu głównym są wspólne dla wszystkich składników.
 
----
-
-## 3. Konwencje
-
+## Konwencje
 - Commity: Conventional Commits, stopka `Co-Authored-By: Danaco Code CLI <support@danaco-group.pl>`, autor `Danaco <support@danaco-core.pl>`.
-- TypeScript `strict`, ESLint i Prettier; C++ według Chromium Style Guide i `clang-format`; GN przez `gn format`.
+- TypeScript `strict`, ESLint + Prettier; C++ wg Chromium Style Guide + `clang-format`; GN przez `gn format`.
 - Kod po angielsku (identyfikatory, komentarze), dokumentacja po polsku.
-- Identyfikatory modułu asystenta AI: `assistant` ([Identyfikatory techniczne asystenta](docs/adr/0009-assistant-naming.md)); nazwa marketingowa tylko w zasobach tekstowych.
+- Identyfikatory modułu asystenta AI: `assistant` (ADR-0009); nazwa marketingowa tylko w zasobach tekstowych.
 - Błędy HTTP: RFC 9457 Problem Details; logi JSON (pino); OpenTelemetry.
 - Konfiguracja przez zmienne środowiskowe walidowane schematem przy starcie; sekrety nigdy w repozytorium.
-- Pokrycie co najmniej 95% linii i gałęzi, egzekwowane w konfiguracji testów i w lokalnej bramce wydań (bez GitHub Actions, [Wydania przez lokalną bramkę skryptów wydań, bez GitHub Actions](docs/adr/0074-releases-through-the-local-gate.md)).
-- Brak `TODO` i `FIXME` w kodzie własnym (znaczniki zostają tylko w wygenerowanych klasach `proto/generated`).
-- Dokumentacja według standardu Danaco: README w każdym katalogu (Cel, Kto korzysta, Wykaz, Sprzątanie), metryka produktowa i metryka dokumentu, bez kodów wymyślonych (rzeczy nazywa się nazwą, decyzje odsyłaczem do dokumentu decyzji).
+- Pokrycie ≥ 95% linii i gałęzi, egzekwowane w konfiguracji testów i w lokalnej bramce wydań (bez GitHub Actions, ADR-0074).
+- Brak `TODO`/`FIXME` w kodzie własnym (znaczniki zostają tylko w wygenerowanych `proto/generated`).
 
----
-
-## 4. Środowisko hosta
-
-- `~` zamknięty do zapisu: pamięci podręczne narzędzi przez zmienne (`przegladarka/scripts/env.sh`, `tools/dev-env.sh`).
+## Środowisko hosta
+- `~` zamknięty do zapisu: cache narzędzi przez zmienne (`przegladarka/scripts/env.sh`).
 - Pliki tymczasowe: `$TMPDIR`; logi długich procesów: `logs/<nazwa>.log` (nie w git).
-- Docker dostępny w grupie `docker`; w starszych sesjach: `/usr/bin/sg docker -c "…"` (uwaga: `sg` w PATH to ast-grep).
-- Przebiegi Chromium tego samego `out/` uruchamia się pojedynczo: równoległe przebiegi dzielą porty i katalogi, jeden zamyka drugiemu stos. Testy end-to-end portali nie działają (portale usunięte, [Testy end-to-end Nexus One](infrastruktura/e2e/README.md)).
+- Docker dostępny od 12:22 (grupa `docker`); w starszych sesjach: `/usr/bin/sg docker -c "…"` (uwaga: `sg` w PATH to ast-grep).
+- Przebiegi Chromium tego samego `out/` uruchamiać pojedynczo — równoległe przebiegi dzielą porty i katalogi, jeden zamyka drugiemu stos. E2E portali nie działa (portale usunięte, `infrastruktura/e2e/README.md`).
 - Długie operacje: `nohup … > logs/x.log 2>&1 &`; kompilacja Chromium z `nice -n 10 ionice -c3`.
-
----
-
-## 5. Budowa Chromium
-
-- Zasoby WebUI przeglądarki GRIT bierze z `przegladarka/webui/dist`: po zmianie `webui/src` najpierw `pnpm -C przegladarka/webui build` (robi to `scripts/build.sh`), inaczej ninja spakuje stare pliki. Przed ręcznym uruchomieniem
-  `out/*/chrome` (pakowanie, pomiary) buduje się też cel `chrome`: samo `browser_tests` zostawia w binarce przeglądarki stare zasoby WebUI.
-- Źródeł Chromium nie edytuje się w trakcie `autoninja`: plik skompilowany w chwili edycji dostaje `.o` nowszy od źródła i następna budowa go pomija. Po takiej edycji `touch <plik>` przed budową.
-- Błędy kompilacji bez budowy (także w trakcie `autoninja`): `python3 przegladarka/scripts/syntax-check.py <plik nakładki> patches/<łatka>.patch` (flagi z `out/linux-x64-testing/compile_commands.json`,
-  `gn gen --export-compile-commands=nexus_unittests,browser_tests out/linux-x64-testing`). Jeden przebieg naraz (wspólny katalog roboczy w `out/`). Nowe identyfikatory `IDS_NEXUS_*` są „undeclared”, dopóki budowa nie wygeneruje
-  `nexus_strings.h`; to nie jest błąd kodu. Łatki sprawdzane wersją z gałęzi `feat/omnibox-ask` lub nowszą (starsza nie nakładała łatek na kopie).
-- Pliki generowane (`nexus_webui_strings.h`, `strings.generated.ts`, `.grd`, `.xtb`) powstają tylko z `generate-strings.py`; nie formatuje się ich ani nie przywraca poleceniem `git checkout`.
-
----
-
-## 6. Wydania usług
-
-Usługi serwerowe (konto/Gaia, Sync, aktualizacje) trafiają na przedsionek i produkcję wyłącznie jako wersje wspólnych skryptów `repozytorium/wydania` (`nexus-one.conf`): [Stos etapu i wydania](infrastruktura/deploy/stos/README.md).
-Prace w tym obszarze wykonuje się bez subagentów i bez workflow (wymóg zlecenia).
-
----
-
-*Koniec dokumentu. Zasady obszaru roboczego — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
-
----
-*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
-*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](LICENSE). Kontakt: support@danaco-group.pl*
+- Zasoby WebUI przeglądarki GRIT bierze z `przegladarka/webui/dist`: po zmianie `webui/src` najpierw `pnpm -C przegladarka/webui build` (robi to `scripts/build.sh`), inaczej ninja spakuje stare pliki. Przed ręcznym uruchomieniem `out/*/chrome` (pakowanie, pomiary) budować też cel `chrome` — samo `browser_tests` zostawia w binarce przeglądarki stare zasoby WebUI.
+- Nie edytuj źródeł Chromium w trakcie `autoninja`: plik skompilowany w chwili edycji dostaje `.o`
+  nowszy od źródła i następna budowa go pomija. Po takiej edycji `touch <plik>` przed budową.
+- Błędy kompilacji bez budowy (także w trakcie `autoninja`): `python3 przegladarka/scripts/syntax-check.py
+  <plik nakładki> patches/<NNN>.patch` (flagi z `out/linux-x64-testing/compile_commands.json`,
+  `gn gen --export-compile-commands=nexus_unittests,browser_tests out/linux-x64-testing`).
+  Jeden przebieg naraz (wspólny katalog roboczy w `out/`). Nowe identyfikatory `IDS_NEXUS_*` są
+  „undeclared”, dopóki budowa nie wygeneruje `nexus_strings.h` — to nie błąd kodu. Łatki
+  sprawdzane wersją z `feat/omnibox-ask` lub nowszą (starsza nie nakładała łatek na kopie).
+- Pliki generowane (`nexus_webui_strings.h`, `strings.generated.ts`, `.grd`, `.xtb`) tylko z
+  `generate-strings.py` — nie formatować ich ani nie przywracać `git checkout`.
+- Usługi serwerowe (konto/Gaia, Sync, aktualizacje) trafiają na przedsionek i produkcję wyłącznie jako wersje
+  wspólnych skryptów `repozytorium/wydania` (`nexus-one.conf`): `infrastruktura/deploy/stos/README.md`.
+- Bez subagentów i workflow (wymóg zlecenia).

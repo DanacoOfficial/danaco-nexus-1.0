@@ -29,7 +29,7 @@ Właściciel produktu, dewelopersi przeglądarki i usług, administratorzy usłu
 | `docs/` | wymagania, architektura, decyzje, badania, bezpieczeństwo, wydania, projekt wizualny ([Dokumentacja Nexus One](docs/README.md)) | człowiek | tak |
 | `tools/` | narzędzia kontroli dokumentacji i środowisko deweloperskie ([Narzędzia repozytorium](tools/README.md)) | człowiek | tak |
 | `BLOCKERS.md` | [Blokady](BLOCKERS.md): zasoby zewnętrzne potrzebne do dokończenia produktu | człowiek | tak |
-| `DECISIONS.md` | [Rejestr decyzji](DECISIONS.md) z odsyłaczami do dokumentów decyzji | `rejestr.py` i człowiek | tak |
+| `DECISIONS.md` | [Rejestr decyzji](DECISIONS.md) z odsyłaczami do dokumentów decyzji | człowiek | tak |
 | `CLAUDE.md` | [Zasady obszaru roboczego](CLAUDE.md) dla wykonawców | człowiek | tak |
 | `LICENSE` | licencja produktu | człowiek | tak |
 | `.gitignore`, `.dockerignore` | wyłączenia z gita i z kontekstu budowy obrazów | człowiek | tak |
