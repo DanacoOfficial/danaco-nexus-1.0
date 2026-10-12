@@ -33,7 +33,7 @@ index a6d969df56d13d94eaa968934f909d6fd23b5f2f..5f2affc1052021cd065ddaf0df95046f
 -        .direct_launch_url_scheme = "chromium",
 -        .pdf_prog_id_prefix = L"ChromiumPDF",  // PDF ProgID prefix.
 +            L"Nexus One HTML Document",  // Browser ProgID description.
-+        .direct_launch_url_scheme = "nexus-one",
++        .direct_launch_url_scheme = "nexus",
 +        .pdf_prog_id_prefix = L"NexusOnePDF",  // PDF ProgID prefix.
          .pdf_prog_id_description =
 -            L"Chromium PDF Document",  // PDF ProgID description.
