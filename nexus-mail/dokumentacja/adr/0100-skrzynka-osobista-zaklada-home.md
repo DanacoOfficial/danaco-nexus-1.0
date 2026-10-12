@@ -38,7 +38,7 @@ ADR-0022) z captchą (ADR-0094), limitem na osobę, na urządzenie i na adres si
 
 ## Konsekwencje
 
-- Kontrakt dla Home (W6/W7): `umowy/skrzynki` (operacja `zalozSkrzynkeKonta`); Home zapisuje konto dopiero po 200/201.
+- Kontrakt dla Home: `umowy/skrzynki` (operacja `zalozSkrzynkeKonta`); Home zapisuje konto dopiero po 200/201.
 - Bez wywołania Home konto Home nie ma skrzynki, a `POST /v1/me/mail-token` odpowiada tak jak dotąd dla konta bez skrzynki (brak adresu).
 - Sekret `home_service_token` musi mieć tę samą wartość po stronie Home; do czasu jego wdrożenia wydanie etapu zatrzymuje kontrola sekretów (`aplikacja.sh`).
 - Zmiana nazwy loginu w Home nie zmienia adresu skrzynki (aliasy ustawia osoba w Account Center); wywołanie z inną nazwą daje `konto_ma_skrzynke`.

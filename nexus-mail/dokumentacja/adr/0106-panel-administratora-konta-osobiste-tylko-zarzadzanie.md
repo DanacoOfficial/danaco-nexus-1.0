@@ -2,8 +2,8 @@
 
 - Status: przyjęta
 - Data: 2026-10-12
-- Dotyczy: `aplikacja/apps/admin` (sekcja Użytkownicy, skrzynki współdzielone), `administracja/` (kontrakt `admin-api` — po stronie W1)
-- Zastępuje: formularz „Nowa skrzynka dla konta Nexus” z części funkcjonalnej A2 W3 (wyszukiwanie konta po adresie i założenie osobistej skrzynki)
+- Dotyczy: `aplikacja/apps/admin` (sekcja Użytkownicy, skrzynki współdzielone), `administracja/` (kontrakt `admin-api` — po stronie serwera)
+- Zastępuje: formularz „Nowa skrzynka dla konta Nexus” z wcześniejszych prac nad panelem (wyszukiwanie konta po adresie i założenie osobistej skrzynki)
 - Wynika z: decyzji właściciela z 12.10.2026 o koncie zaczynającym się w Nexus Home
 
 ## Kontekst
@@ -21,5 +21,5 @@ Skoro osobiste konto powstaje w Nexus Home razem ze skrzynką `@nexus.mail.pl` (
 
 ## Konsekwencje
 
-- Kontrakt `admin-api` dla wyszukiwania konta i założenia osobistej skrzynki nie jest już potrzebny panelowi; jego usunięcie lub zachowanie dla innych klientów rozstrzyga W1.
+- Kontrakt `admin-api` dla wyszukiwania konta i założenia osobistej skrzynki nie jest już potrzebny panelowi; trasy `admin-api` zostają dla innych klientów.
 - Test pośrednika sprawdza, że usunięte ścieżki są niedostępne, a pozostałe operacje na skrzynce działają.

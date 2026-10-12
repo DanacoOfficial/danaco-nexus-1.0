@@ -4,7 +4,7 @@
 - Data: 2026-10-12
 - Dotyczy: `aplikacja/apps/admin`, `aplikacja/apps/account-center`
 - Zastępuje: ADR-0043 w części dotyczącej interfejsu (limity wysyłki organizacji i skrzynek w panelu administratora)
-- Wynika z: decyzji właściciela z 12.10.2026 o poczcie bez limitów i o cenniku przestrzeni; po stronie serwera limity usuwa W1
+- Wynika z: decyzji właściciela z 12.10.2026 o poczcie bez limitów i o cenniku przestrzeni; po stronie serwera limity usunięto
 
 ## Kontekst
 
@@ -25,4 +25,4 @@ Account Center pokazywał zajęte miejsce względem limitu.
 
 - Interpretacja „przydziału zależnego od planu” jako także limitu miejsca skrzynki: jeśli właściciel chce nadal pokazywać zajęte miejsce względem przestrzeni planu, wystarczy przywrócić drugą liczbę
   w `MailboxList` i karcie skrzynki (pole `quotaBytes` odpowiedzi serwera nie zostało usunięte z kontraktu, tylko z typów paneli).
-- Aktualizacja `operations.md` (rozdział o limitach wysyłki w portalu) i `architektura/dane.md` (`sending_limits`) należy do W1 razem z usunięciem limitów po stronie serwera.
+- Aktualizacja `operations.md` (rozdział o limitach wysyłki w portalu) i `architektura/dane.md` (`sending_limits`) należy do części serwerowej razem z usunięciem limitów po stronie serwera.

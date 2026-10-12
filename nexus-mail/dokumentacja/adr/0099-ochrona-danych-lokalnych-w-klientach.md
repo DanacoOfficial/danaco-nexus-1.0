@@ -3,7 +3,7 @@
 - Status: przyjęta
 - Data: 2026-10-12
 - Dotyczy: `aplikacja/packages/sync/src/encrypted-store.ts`, `aplikacja/apps/desktop` (`data/replica.ts`, `src-tauri`), `aplikacja/apps/mobile` (`runtime/account-provider.tsx`, `data/body-cache.ts`)
-- Powiązane: ADR-0006 (aplikacja mobilna), ADR-0062 (replika kolekcji), ADR-0097; rejestr R-W2-31, R-W2-37, R-W2-38
+- Powiązane: ADR-0006 (aplikacja mobilna), ADR-0062 (replika kolekcji), ADR-0097
 
 ## Kontekst
 
@@ -23,11 +23,11 @@ komputera lub kopia zapasowa telefonu ujawniała pocztę. Jednocześnie desktop 
 3. **Migracja.** Kopia sprzed zmiany jest czytelna (wiersze bez znacznika pieczęci są zwracane jak były) i pieczętowana
    jednorazowo przy pierwszym otwarciu; treści w pamięci podręcznej telefonu są wyrzucane, bo serwer odtworzy je
    przy czytaniu.
-4. Przeglądarka nie jest objęta (decyzja zakresu R-W2-37): jej kopia jest chroniona przez profil przeglądarki i
+4. Przeglądarka nie jest objęta (decyzja zakresu klientów): jej kopia jest chroniona przez profil przeglądarki i
    wylogowanie (usuwa bazę).
-5. **CSP desktopu** (R-W2-31): polityka z `3169572` dostała `style-src-elem` dla elementów stylu ramki wiadomości
+5. **CSP desktopu**: polityka z `3169572` dostała `style-src-elem` dla elementów stylu ramki wiadomości
    (`srcdoc`), żeby wygląd wiadomości nie tracił stylów, bez zezwalania na style w atrybutach strony.
-6. **Uprawnienia desktopu** (R-W2-38): plik `capabilities/interface.json` (produkcja) dopuszcza tylko
+6. **Uprawnienia desktopu**: plik `capabilities/interface.json` (produkcja) dopuszcza tylko
    `https://mail.danaco-nexus.pl/*` i `https://danaco-nexus.pl/*`; adresy pętli zwrotnej są w osobnym
    `interface-dev.json`, włączanym tylko przez `tauri.dev.conf.json` (skrypt `dev`).
 

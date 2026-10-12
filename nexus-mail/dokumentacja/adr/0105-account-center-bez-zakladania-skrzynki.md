@@ -4,7 +4,7 @@
 - Data: 2026-10-12
 - Dotyczy: `aplikacja/apps/account-center`, `aplikacja/packages/design-system/src/web/home-links.ts`
 - Zastępuje: ADR-0022 (samoobsługowe zakładanie skrzynek) i ADR-0042 (limit zakładania skrzynek na przeglądarkę, próby sprawdzania adresu, CAPTCHA w Account Center) w części dotyczącej Account Center
-- Wynika z: decyzji właściciela z 12.10.2026 o koncie zaczynającym się w Nexus Home; po stronie serwera robi to W1 (wyłączenie samoobsługowego `POST /v1/me/mailboxes`)
+- Wynika z: decyzji właściciela z 12.10.2026 o koncie zaczynającym się w Nexus Home; po stronie serwera robi to część serwerowa (wyłączenie samoobsługowego `POST /v1/me/mailboxes`)
 
 ## Kontekst
 
@@ -19,7 +19,7 @@ mobile) jest tą samą rejestracją konta Nexus Home; skrzynki nie zakłada się
 |---|---|---|
 | Zgodność z decyzjami o koncie w Nexus Home | nie (druga ścieżka zakładania poza Home) | tak |
 | Powierzchnia nadużyć (zgadywanie adresów, zalew skrzynek) | zostaje, wymaga CAPTCHA, limitów i ciasteczka urządzenia | znika razem z formularzem |
-| Zależność od serwera | samoobsługowe `POST /v1/me/mailboxes` musi zostać | W1 wyłącza je równolegle |
+| Zależność od serwera | samoobsługowe `POST /v1/me/mailboxes` musi zostać | część serwerowa wyłącza je równolegle |
 | Spójność z modelem „konto = skrzynka” | adres skrzynki może się rozjechać z kontem | jedno miejsce powstawania adresu |
 
 ## Decyzja
@@ -41,7 +41,7 @@ Wariant B.
 
 - `GET /api/mailboxes` zwraca dodatkowo `homeRegistrationUrl` i nie zwraca już `captchaSiteKey`; trasy `POST /api/mailboxes` i `GET /api/availability` nie istnieją.
 - Zmienna `MAIL_DOMAINS` zostaje (domeny platformy w wyborze domeny grupy); nie ma już zmiennych ani sekretów CAPTCHA w Account Center.
-- Opcja `turnstile` funkcji `contentSecurityPolicy` w `packages/bff` (ADR-0094) nie ma w tej aplikacji użytkownika; jej przeglądem zajmuje się właściciel pakietu (W1).
+- Opcja `turnstile` funkcji `contentSecurityPolicy` w `packages/bff` (ADR-0094) nie ma w tej aplikacji użytkownika; jej przeglądem zajmuje się właściciel pakietu (część serwerowa).
 - ADR-0094 (CAPTCHA przy zakładaniu skrzynek) dotyczy po zmianie wyłącznie serwera i Nexus Home; część o widżecie w Account Center jest nieaktualna.
 - Weryfikacja: testy komponentu (ekran bez skrzynki: odnośnik do rejestracji, brak pól tekstowych i CAPTCHA; ekran ze skrzynką: bez formularza zakładania), proxy (brak zewnętrznych źródeł i ciasteczka),
   obsługi tras (brak `create` i `availability`).
