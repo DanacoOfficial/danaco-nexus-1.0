@@ -1,5 +1,6 @@
 import { type Identity, JmapNetworkError } from '@nexus-mail/jmap-client';
 import { type AttachmentRef, type ComposeFields, type Composer, isBlank, toDraftInput } from './composer.js';
+import { toBase64 } from './bytes.js';
 import { describeError, type HumanError } from './errors.js';
 
 /** A file the person chose to attach, as the platform picker describes it. */
@@ -16,13 +17,26 @@ export type ComposeStatus = 'editing' | 'saving' | 'saved' | 'sending' | 'sent' 
 
 /** Keeps a message of this session in the outbox of the device while the server cannot be reached. */
 export interface ComposeQueue {
-  keep: (message: { kind: 'send' | 'draft'; fields: ComposeFields; sendAt?: string }) => Promise<void>;
+  keep: (message: {
+    kind: 'send' | 'draft';
+    fields: ComposeFields;
+    sendAt?: string;
+    /** The protected bytes of an encrypted or signed message (base64) and its envelope. */
+    sealed?: { message: string; from: string; recipients: string[] };
+  }) => Promise<void>;
   /** Forgets what was kept: the message went out, or the person discarded it. */
   drop: () => Promise<void>;
 }
 
+/** A message in its protected form: the bytes of the whole message and who the envelope names. */
+export interface ProtectedMessage {
+  message: Uint8Array;
+  from: string;
+  recipients: string[];
+}
+
 export interface ComposeDependencies {
-  composer: Pick<Composer, 'saveDraft' | 'send' | 'undo' | 'discard'>;
+  composer: Pick<Composer, 'saveDraft' | 'saveRawDraft' | 'send' | 'sendRaw' | 'undo' | 'discard'>;
   identities: readonly Identity[];
   /** Uploads the bytes as a blob of the account and returns the attachment that refers to it. */
   upload: (bytes: Uint8Array, name: string, type: string) => Promise<AttachmentRef>;
@@ -37,6 +51,12 @@ export interface ComposeDependencies {
    * (HTML, plain-text alternative, inline pictures uploaded as parts of the message).
    */
   prepare?: (fields: ComposeFields) => Promise<Partial<ComposeFields>>;
+  /**
+   * Builds the encrypted or signed form of the message (OpenPGP or S/MIME) when the person chose protection; null for an
+   * ordinary message. A draft is protected for the sender alone. An error (no key, a recipient without a key, the
+   * passphrase refused) is shown as the reason the message was not stored or sent.
+   */
+  protect?: (fields: ComposeFields, mode: 'draft' | 'send') => Promise<ProtectedMessage | null>;
   /** Runs `work` after a pause and returns a function that cancels it. */
   schedule?: (work: () => void, milliseconds: number) => () => void;
 }
@@ -146,15 +166,17 @@ export class ComposeSession {
     return this.serial(async () => {
       if (isBlank(this.fields)) return;
       this.publish('saving');
+      let sealed: ProtectedMessage | null = null;
       try {
         await this.prepareFields();
-        await this.deps.composer.saveDraft(
-          toDraftInput(this.fields, this.deps.identities, { forDraft: true }),
-        );
+        const draft = toDraftInput(this.fields, this.deps.identities, { forDraft: true });
+        sealed = await this.deps.protect?.(this.fields, 'draft') ?? null;
+        if (sealed) await this.deps.composer.saveRawDraft(sealed.message);
+        else await this.deps.composer.saveDraft(draft);
         this.publish('saved');
       } catch (error) {
         if (error instanceof JmapNetworkError && this.deps.queue) {
-          await this.keepForLater('draft');
+          await this.keepForLater('draft', undefined, sealed);
           return;
         }
         this.publish('failed', describeError(error));
@@ -168,11 +190,15 @@ export class ComposeSession {
   }
 
   /** Puts the message in the outbox of the device; a failure of the outbox itself is shown as any other. */
-  private async keepForLater(kind: 'send' | 'draft', sendAt?: Date): Promise<boolean> {
+  private async keepForLater(kind: 'send' | 'draft', sendAt?: Date, sealed?: ProtectedMessage | null): Promise<boolean> {
     try {
       await this.deps.queue?.keep({
         kind,
-        fields: this.fields,
+        // A protected message waits as its protected bytes only: the plain text must not stay in the outbox.
+        fields: sealed ? { ...this.fields, text: '', ...(this.fields.html !== undefined ? { html: '' } : {}) } : this.fields,
+        ...(sealed
+          ? { sealed: { message: toBase64(sealed.message), from: sealed.from, recipients: sealed.recipients } }
+          : {}),
         ...(sendAt ? { sendAt: sendAt.toISOString() } : {}),
       });
       this.publish('queued');
@@ -219,21 +245,30 @@ export class ComposeSession {
     this.cancelAutosave = null;
     return this.serial(async () => {
       let draft;
+      let sealed: ProtectedMessage | null = null;
       try {
         await this.prepareFields();
         draft = toDraftInput(this.fields, this.deps.identities);
+        sealed = (await this.deps.protect?.(this.fields, 'send')) ?? null;
       } catch (error) {
         this.publish('failed', describeError(error));
         return false;
       }
       this.publish('sending');
       try {
-        this.undo = await this.deps.composer.send(draft, this.fields.identityId, sendAt);
+        this.undo = sealed
+          ? await this.deps.composer.sendRaw(sealed.message, {
+              identityId: this.fields.identityId,
+              from: sealed.from,
+              recipients: sealed.recipients,
+              ...(sendAt ? { sendAt } : {}),
+            })
+          : await this.deps.composer.send(draft, this.fields.identityId, sendAt);
         await this.deps.queue?.drop().catch(() => undefined);
         this.publish('sent');
         return true;
       } catch (error) {
-        if (error instanceof JmapNetworkError && this.deps.queue) return this.keepForLater('send', sendAt);
+        if (error instanceof JmapNetworkError && this.deps.queue) return this.keepForLater('send', sendAt, sealed);
         this.publish('failed', describeError(error));
         return false;
       }
