@@ -69,12 +69,14 @@ płaszczyzny sterowania (`POST /v1/organizations/maintenance/apply-retention`) u
 niż N dni ze skrzynek domen organizacji; skrzynki z legal hold są pomijane (ADR-0028). Usunięcie jest
 nieodwracalne poza kopiami zapasowymi.
 
-**Limity wysyłki** — portal: Zasady (organizacja) i Użytkownicy → Skrzynki (skrzynka): odbiorcy na dobę,
-największa wiadomość (MB), odbiorcy w jednej wiadomości; puste pole zostawia ustawienie domyślne planu
-(ADR-0043). Zmiana trafia do płaszczyzny sterowania i od razu do Stalwarta. Plan serwera (`dev-stack`,
-wdrożenie) przywraca ustawienia domyślne, więc po jego zastosowaniu oraz po dodaniu lub usunięciu domeny
-organizacji uruchom `POST /v1/limits/apply` — robi to także dobowe zadanie `apply-limits`
-(`infrastruktura/scripts/maintenance.sh`).
+**Limity wysyłki** — nie ma ich (decyzja właściciela 37, ADR-0101): poczta jest bez limitów wysyłania i
+odbierania listów i bez limitów korzystania ze skrzynki, także w planie bezpłatnym. Portal nie ma formularzy limitów,
+płaszczyzna sterowania nie ma tras `…/limits` ani zadania `apply-limits`, a plan Stalwarta nie ustawia
+progów na konto ani progu nowych kont (kolejne nałożenie planu usuwa dawne zasady). Zostają zabezpieczenia
+przed nadużyciem: 429 na trasach HTTP, rozmiar wiadomości 50 MiB i 100 odbiorców (protokół), bany po błędach logowania,
+filtr spamu, a administrator organizacji może wstrzymać skrzynkę (`suspended`) albo ustawić jej przydział miejsca.
+Podczas rozgrzewania adresu IP operator może ustawić dzienny pułap całego serwera zmienną `WARMUP_DAILY_LIMIT`
+(domyślnie wyłączony). Bez przydziałów jedynym ograniczeniem jest dysk hosta — obserwuj go w monitoringu hosta.
 
 **Kwarantanna** — portal: zakładka „Kwarantanna” pokazuje wiadomości z folderów Junk skrzynek
 organizacji: data, skrzynka, nadawca, temat i wynik spamu; treści nie widać (ADR-0029). „Zwolnij”

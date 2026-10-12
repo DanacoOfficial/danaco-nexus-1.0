@@ -85,7 +85,7 @@ OpenTelemetry) i Grafana z pulpitem „Nexus Mail — stan usług” (ADR-0027).
 
 Nowy adres nie ma reputacji; duże serwisy ograniczają pocztę z niego. Dobowy limit całego serwera ustawia `limits.warmupMessagesPerDay`
 w środowisku hosta (w kontenerze zmienna `WARMUP_DAILY_LIMIT`); plan nakłada go jako ogólny limit wysyłki, a po rozgrzaniu pole usuwa się
-z planu i nakłada plan ponownie. Limity kont nowych (30 na dobę) i ogólne (400 na dobę) z planu zostają. Działanie tego ograniczenia na żywym serwerze (obiekt
+z planu i nakłada plan ponownie. Limitów na konto i progu nowych kont plan nie ma (decyzja 37, ADR-0101); ten pułap całego serwera jest jedynym i decyzją operacyjną hosta, domyślnie wyłączony. Działanie tego ograniczenia na żywym serwerze (obiekt
 `MtaOutboundThrottle` bez klucza) trzeba potwierdzić przy pierwszym nałożeniu planu: `plan.py sprawdz --schemat`, potem próba wysyłki ponad limit.
 
 | Tydzień | Limit dzienny | Działania |

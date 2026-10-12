@@ -10,7 +10,7 @@ deweloperski z bramką integracyjną oraz płaszczyzna sterowania NestJS (`apps/
 | `packages/stalwart-plan`   | Generator deklaratywnego planu Stalwarta (listenery, TLS, DKIM/SPF/DMARC, antyspam, ClamAV, limity, webhooki).                                                                                     |
 | `packages/stalwart-client` | Typowany klient API zarządzania Stalwarta (JMAP `x:*`).                                                                                                                                            |
 | `packages/dns-zone`        | Generator rekordów DNS domeny pocztowej, weryfikator rekordów, klient DNS.                                                                                                                         |
-| `apps/control-plane`       | Płaszczyzna sterowania: domeny, klucze DKIM z rotacją, skrzynki, aliasy, listy dystrybucyjne, okres próbny nowych kont, rezerwacja usuniętych adresów, message trace z webhooków, dziennik audytu. |
+| `apps/control-plane`       | Płaszczyzna sterowania: domeny, klucze DKIM z rotacją, skrzynki, aliasy, listy dystrybucyjne, rezerwacja usuniętych adresów, message trace z webhooków, dziennik audytu. |
 | `stalwart/environments`    | Środowiska planu (deweloperskie porty zastępcze).                                                                                                                                                  |
 | `scripts/dev-stack.sh`     | Lokalny stos: Stalwart, autorytatywny DNS stref testowych, SMTP sink, ClamAV milter.                                                                                                               |
 | `tests/integration`        | Bramka F4 i testy płaszczyzny sterowania na żywym Stalwarcie.                                                                                                                                      |
@@ -28,7 +28,7 @@ właścicielem skrzynek jest `sub` konta Home. Błędy mają format RFC 9457
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Domeny               | `GET/POST /v1/domains`, `GET/DELETE /v1/domains/{name}`, `GET /v1/domains/{name}/dns`, `POST /v1/domains/{name}/verify`                                                                                                  |
 | DKIM                 | `POST /v1/domains/{name}/dkim/rotate`, `POST /v1/domains/{name}/dkim/advance`                                                                                                                                            |
-| Skrzynki             | `GET /v1/mailboxes/availability`, `GET/POST /v1/mailboxes`, `GET/DELETE /v1/mailboxes/{id}`, `PUT …/quota`, `…/suspended`, `…/legal-hold`, `…/aliases`, `POST /v1/mailboxes/maintenance/end-probations`                  |
+| Skrzynki             | `GET /v1/mailboxes/availability`, `GET/POST /v1/mailboxes`, `GET/DELETE /v1/mailboxes/{id}`, `PUT …/quota`, `…/suspended`, `…/legal-hold`, `…/aliases` |
 | Listy dystrybucyjne  | `GET/POST /v1/domains/{domain}/lists`, `PUT …/{id}/recipients`, `DELETE …/{id}`                                                                                                                                          |
 | Śledzenie wiadomości | `GET /v1/trace`, `POST /internal/webhooks/stalwart` (podpis HMAC-SHA256 w `X-Signature`)                                                                                                                                 |
 | Organizacje          | `GET /v1/organizations`, `PUT /v1/organizations/{id}`, `GET /v1/organizations/{id}/members` (właściciele skrzynek w domenach organizacji)                                                                                |
@@ -45,7 +45,7 @@ właścicielem skrzynek jest `sub` konta Home. Błędy mają format RFC 9457
 | Klucze OpenPGP (WKD) | `GET /v1/me/openpgp-keys`, `PUT/DELETE /v1/me/openpgp-keys/{adres}`; publiczny katalog `GET /.well-known/openpgpkey/{domena}/hu/{skrót}` i `…/policy` na hoście `openpgpkey.<domena>` (ADR-0078) |
 | Aktualizacje desktopu | `GET /desktop-releases/{platforma}/{wersja}` (200 z pakietem, 204 gdy aktualna, 404 bez manifestu; ADR-0079) |
 | Dziennik bezpieczeństwa | `GET /v1/security-events` (niepowodzenia logowania i blokady serwera poczty; ADR-0093) |
-| Captcha              | `GET /v1/me/captcha` (`required`, `siteKey`), pole `captchaToken` w `POST /v1/me/mailboxes` (ADR-0094) |
+| Konta Nexus Home     | `POST /v1/service/accounts/{sub}/mailbox` (token `HOME_SERVICE_TOKENS`; skrzynka `<nazwa>@nexus.mail.pl`, idempotentna; ADR-0100), `POST /wewnetrzne/zdarzenia-konta` (`X-Nexus-Sekret`; `konto_usuniete`, `dane_ponad_plan_do_usuniecia`; ADR-0102, ADR-0103); obie tylko po pętli zwrotnej, bramy ich nie wystawia |
 | Audyt                | `GET /v1/audit`                                                                                                                                                                                                          |
 | Stan                 | `GET /health/live`, `GET /health/ready`                                                                                                                                                                                  |
 
@@ -67,15 +67,15 @@ Konfiguracja (zmienne środowiskowe, walidowane przy starcie — `apps/control-p
 | `PUSH_FCM_SERVICE_ACCOUNT_PATH`, `PUSH_APNS_KEY_PATH`, `PUSH_APNS_KEY_ID`, `PUSH_APNS_TEAM_ID`, `PUSH_APNS_TOPIC`, `PUSH_APNS_ENVIRONMENT` | poświadczenia bramy push jako ścieżki plików sekretów (ADR-0074); bez nich wysyłka do platformy jest wyłączona i widać to w dzienniku |
 | `PUSH_PUBLIC_URL`, `PUSH_MIN_INTERVAL_SECONDS`, `PUSH_MAX_DEVICES` | adres bazowy bramy (domyślnie `https://<WEB_HOST>`), najkrótszy odstęp między powiadomieniami do jednego urządzenia, limit urządzeń osoby |
 | `DNS_RESOLVER`                                                               | resolver do weryfikacji rekordów klientów (`host:port`)                                                                                                   |
-| `NEW_ACCOUNT_LIST`, `PROBATION_DAYS`                                         | lista Stalwarta z obniżonym limitem wysyłki i długość okresu próbnego                                                                                     |
+| `PERSONAL_MAIL_DOMAIN`                                                       | domena adresów osobistych kont Home: `<login>@<domena>` (domyślnie `nexus.mail.pl`; ADR-0100) |
+| `HOME_SERVICE_TOKENS`, `HOME_EVENT_SECRETS`                                  | token trasy skrzynki dla Nexus Home i sekret jego zdarzeń konta (po przecinku, min. 32 znaki; puste = trasy odpowiadają 401; ADR-0100, ADR-0102) |
 | `ADDRESS_GRACE_DAYS`                                                         | karencja usuniętych adresów (domyślnie 365 dni)                                                                                                           |
-| `DEFAULT_QUOTA_BYTES`, `TRACE_RETENTION_DAYS`                                | domyślna quota i retencja message trace                                                                                                                   |
+| `DEFAULT_QUOTA_BYTES`, `TRACE_RETENTION_DAYS`                                | przydział nowej skrzynki w bajtach (domyślnie 0 = bez przydziału, ADR-0101) i retencja message trace                                                       |
 | `MTA_STS_MODE`                                                               | tryb polityki MTA-STS domen (`testing` domyślnie, `enforce`); identyfikator w DNS to `${tryb}v1`                                                          |
 | `BOOKING_SERVICE_TOKENS`                                                     | tokeny webmaila otwierające wyłącznie trasę tokenu poczty stron rezerwacji (po przecinku, min. 32 znaki; puste = strony nie odpowiadają) |
 | `DESKTOP_RELEASES_DIR`                                                       | katalog z manifestem `latest.json` aktualizacji desktopu (puste = trasa `/desktop-releases/` odpowiada 404) |
 | `TRUSTED_PROXY_HOPS`                                                         | ile serwerów pośredniczących stoi przed usługą (adres klienta z końca `X-Forwarded-For`; Compose: 1) |
 | `DANE_CERTIFICATE_PATH`                                                      | certyfikat (PEM) hosta poczty dla rekordu DANE domen systemowych; puste = bez rekordu (ADR-0083) |
-| `TURNSTILE_SECRET_KEY`, `TURNSTILE_SITE_KEY`                                 | sekret i klucz publiczny Cloudflare Turnstile; bez sekretu captcha jest wyłączona (ADR-0094) |
 | `OFFER_POP3`                                                                 | autokonfiguracja i autodiscover oferują POP3S obok IMAPS                                                                                                  |
 | `REPORT_BATCH_SIZE`, `REPORT_MAX_ATTACHMENT_BYTES`                           | liczba wiadomości na skrzynkę i przebieg oraz największy skompresowany załącznik raportu                                                                  |
 | `REPORT_MAIL_RETENTION_DAYS`, `REPORT_DATA_RETENTION_DAYS`                   | jak długo wiadomości raportów zostają w skrzynce po przeczytaniu i jak długo zestawienia w bazie                                                          |
@@ -88,7 +88,7 @@ wysyła powiadomienia wstrzymane przez odstęp `PUSH_MIN_INTERVAL_SECONDS`), `PO
 przenosi z folderu `Snoozed` do Odebranych nieprzeczytane wiadomości, których termin zapisany w słowie kluczowym
 `$snooze-RRRRMMDDTGGMMZ` minął, ADR-0051), `POST /v1/external-accounts/maintenance/reseal` (codziennie; zapisuje ponownie
 poświadczenia kont zewnętrznych zaszyfrowane starszym kluczem głównym), `POST /v1/domains/maintenance/advance-dkim`
-(codziennie dla wszystkich domen), `POST /v1/mailboxes/maintenance/end-probations` (co godzinę),
+(codziennie dla wszystkich domen),
 `POST /v1/mailboxes/maintenance/sync-accounts` (co godzinę; konto, którego Nexus Home już nie zna —
 `konto_nieznane` — traci skrzynki, skrzynki pod legal hold zostają),
 `POST /v1/organizations/maintenance/apply-retention` (codziennie; usuwa wiadomości starsze niż
