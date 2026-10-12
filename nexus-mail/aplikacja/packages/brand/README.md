@@ -1,29 +1,90 @@
-# @nexus-mail/brand
+# Nexus Mail — Pakiet brand (`@nexus-mail/brand`)
 
-Znak Nexus Mail i generator zasobów. **Znak nie jest wybrany.** Obecny znak (dwa łuki jako m na gradiencie Aurora,
-ADR-0013) powstał decyzją agenta bez zgody właściciela; właściciel stwierdził, że Nexus Mail nie ma logotypu.
-Pięć nowych kierunków czeka na wybór w `dokumentacja/kierunki-2026-10/`. Decyzja właściciela 49 (znak ma być literą m, niebanalnie, z własnym gradientem) dała
-cztery warianty litery m w `dokumentacja/kierunki-2026-10-m/`; właściciel odrzucił je decyzją 59 (kształt litery i kolory gradientów). Nowy zestaw, cztery
-konstrukcje litery m (po dwie palety każda), leży w `dokumentacja/kierunki-2026-10-m2/` i czeka na wybór.
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta elektroniczna w ekosystemie Danaco Nexus |
+| **Opis** | Nexus Mail jest systemem poczty elektronicznej z kalendarzem, kontaktami i notatkami, obsługiwanym przez klienta web, aplikację desktopową i mobilną oraz panele konta i administratora, zintegrowanym z kontem Nexus Home i asystentem Nexus. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | v0.1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Zawartość
+**Informacje szczegółowe dokumentu:**
 
-| Ścieżka                          | Rola                                                                                                                  |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `directions/<id>.json`           | definicja jednego znaku w polu 84 × 84: kafel, glify, paleta, tło ikony aplikacji, uzasadnienie i ocena               |
-| `directions/aktywny.txt`         | identyfikator kierunku, z którego generator korzysta bez `--direction`; do decyzji właściciela zostaje `neutralny`   |
-| `reference/`                     | znaki rodziny (Danaco Nexus, Nexus One) do testu rodziny na planszach                                                 |
-| `source/`                        | znak nadrzędny Danaco Nexus i obrys słowa „mail” (Figtree 500)                                                        |
-| `scripts/mark.py`                | biblioteka renderująca znak z definicji (kolor, jasny i ciemny, jeden kolor, logo poziome i pionowe, ikona aplikacji) |
-| `scripts/build-assets.py`        | generator kompletu zasobów do `dist/<id>/`                                                                            |
-| `scripts/build-logos.py`         | sam zestaw SVG (`build-assets.py --only svg`)                                                                         |
-| `scripts/build-directions.py`    | plansze kierunków do wyboru                                                                                           |
-| `dokumentacja/kierunki-2026-10/` | plansze, SVG kierunków i opis wyboru                                                                                  |
-| `dokumentacja/kierunki-2026-10-m/` | cztery warianty litery m (runda 3): `przeglad.png`, plansze, SVG, definicje w `zrodla/` i opis wyboru               |
-| `dokumentacja/zasoby.md`         | wykaz zasobów i docelowe ścieżki w aplikacjach                                                                        |
-| `scripts/sync-web.mjs`           | kopiuje do aplikacji web (Account Center, panel administratora) ikony karty i znak aktywnego kierunku                  |
+| | |
+|---|---|
+| **Tytuł** | Pakiet brand (`@nexus-mail/brand`) |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | deweloper zasobów znaku, projektant marki, deweloper aplikacji pobierających zasoby znaku |
+| **Przeznaczenie** | Opisuje zawartość pakietu znaku i generatora zasobów oraz polecenia, aby deweloper zbudował zasoby wskazanego kierunku i dodał nowy kierunek. |
+| **Zakres** | stan wyboru znaku, wykaz plików pakietu, polecenia generatora, pobieranie zasobów przez aplikacje, dodanie lub zmiana kierunku, sprzątanie |
+| **Poza zakresem** | reguły użycia znaku ([Zasady użycia znaku](../../../dokumentacja/system-projektowy/znak-zasady-uzycia.md)), ocena kierunków ([Kierunki znaku](../../../dokumentacja/system-projektowy/znak-kierunki.md)), komponent `Logo` ([Pakiet design-system](../design-system/README.md)) |
+| **Dokument nadrzędny** | [Pakiety klienckie](../README.md) |
+| **Dokumenty powiązane** | [Wykaz zasobów marki](dokumentacja/zasoby.md) · [Pięć kierunków do wyboru](dokumentacja/kierunki-2026-10/README.md) · [Cztery warianty litery m](dokumentacja/kierunki-2026-10-m/README.md) · [Cztery konstrukcje litery m](dokumentacja/kierunki-2026-10-m2/README.md) · [Kierunki znaku](../../../dokumentacja/system-projektowy/znak-kierunki.md) · [Zasady użycia znaku](../../../dokumentacja/system-projektowy/znak-zasady-uzycia.md) · [Pakiet design-system](../design-system/README.md) |
+| **Źródła normatywne** | `aplikacja/packages/brand/directions/` · `aplikacja/packages/brand/scripts/` · [Logotyp Nexus Mail](../../../dokumentacja/adr/0013-logo.md) · [Wybór znaku Nexus Mail](../../../dokumentacja/adr/0089-znak-nexus-mail-wybor.md) |
+| **Zasada nadrzędna** | Wybór kierunku znaku należy do właściciela; do jego decyzji w użyciu jest kierunek `neutralny`. |
 
-## Polecenia
+## Spis treści
+
+1. [Cel i stan wyboru znaku](#1-cel-i-stan-wyboru-znaku)
+2. [Kto korzysta](#2-kto-korzysta)
+3. [Wykaz](#3-wykaz)
+4. [Polecenia](#4-polecenia)
+5. [Dodanie lub zmiana kierunku](#5-dodanie-lub-zmiana-kierunku)
+6. [Sprzątanie](#6-sprzątanie)
+7. [Kryteria odbioru](#7-kryteria-odbioru)
+
+---
+
+## 1. Cel i stan wyboru znaku
+
+Znak Nexus Mail i generator zasobów. Znak nie jest wybrany ([DO DECYZJI OPERATORA]). Obecny znak
+(dwa łuki jako m na gradiencie Aurora,
+[decyzja o logotypie](../../../dokumentacja/adr/0013-logo.md)) powstał decyzją agenta bez zgody
+właściciela; właściciel stwierdził, że Nexus Mail nie ma logotypu. Pięć nowych kierunków czeka na
+wybór w `dokumentacja/kierunki-2026-10/`.
+
+Kolejne zestawy znaku w postaci litery m:
+
+| Zestaw | Treść | Stan |
+|---|---|---|
+| `dokumentacja/kierunki-2026-10-m/` | cztery warianty litery m z własnymi gradientami (decyzja właściciela o literze m) | odrzucony przez właściciela (kształt litery i kolory gradientów) |
+| `dokumentacja/kierunki-2026-10-m2/` | cztery konstrukcje litery m (Wstęga, Pióro, Cięcie, Matryca), po dwie palety każda | odrzucony przez właściciela (odejście od tożsamości rodziny Nexus) |
+
+---
+
+## 2. Kto korzysta
+
+Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail; zasoby pobierają aplikacje
+web, desktop i mobile.
+
+---
+
+## 3. Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `directions/<id>.json` | definicja jednego znaku w polu 84 × 84: kafel, glify, paleta, tło ikony aplikacji, uzasadnienie i ocena | zespół (git) | tak |
+| `directions/aktywny.txt` | identyfikator kierunku, z którego generator korzysta bez `--direction`; do decyzji właściciela zostaje `neutralny` | zespół (git) | tak |
+| `reference/` | znaki rodziny (Danaco Nexus, Nexus One) do testu rodziny na planszach | zespół (git) | tak |
+| `source/` | znak nadrzędny Danaco Nexus i obrys słowa „mail” (Figtree 500) | zespół (git) | tak |
+| `scripts/mark.py` | biblioteka renderująca znak z definicji (kolor, jasny i ciemny, jeden kolor, logo poziome i pionowe, ikona aplikacji) | zespół (git) | tak |
+| `scripts/build-assets.py` | generator kompletu zasobów do `dist/<id>/` | zespół (git) | tak |
+| `scripts/build-logos.py` | sam zestaw SVG (`build-assets.py --only svg`) | zespół (git) | tak |
+| `scripts/build-directions.py` | plansze kierunków do wyboru | zespół (git) | tak |
+| `scripts/sync-web.mjs` | kopiuje do aplikacji web (Account Center, panel administratora) ikony karty i znak aktywnego kierunku | zespół (git) | tak |
+| `dokumentacja/kierunki-2026-10/` | plansze, SVG kierunków i opis wyboru ([opis](dokumentacja/kierunki-2026-10/README.md)) | `build:directions` | tak |
+| `dokumentacja/kierunki-2026-10-m/` | cztery warianty litery m: `przeglad.png`, plansze, SVG, definicje w `zrodla/` i opis ([opis](dokumentacja/kierunki-2026-10-m/README.md)) | `scripts/build-directions.py` | tak |
+| `dokumentacja/kierunki-2026-10-m2/` | cztery konstrukcje litery m z dwiema paletami: `przeglad.png`, `rodzina.png`, plansze, SVG, generator w `zrodla/` i opis ([opis](dokumentacja/kierunki-2026-10-m2/README.md)) | `zrodla/generuj.py` | tak |
+| `dokumentacja/zasoby.md` | wykaz zasobów i docelowe ścieżki w aplikacjach ([opis](dokumentacja/zasoby.md)) | zespół (git) | tak |
+| `dist/<id>/` | zbudowane zasoby kierunku | `pnpm build` | nie (poza git) |
+
+---
+
+## 4. Polecenia
 
 Wymagane: `python3` i `rsvg-convert` (librsvg).
 
@@ -33,17 +94,57 @@ python3 packages/brand/scripts/build-assets.py --direction adres --out /tmp/adre
 pnpm --filter @nexus-mail/brand build:directions           # plansze do dokumentacja/kierunki-2026-10
 ```
 
-Generator sam niczego nie wdraża do `apps/*`. Aplikacje pobierają zasoby aktywnego kierunku własnym skryptem (desktop:
-`scripts/brand-assets.mjs`, mobile: `scripts/sync-brand.mjs`, Account Center i panel administratora: `pnpm sync-brand`, który
-uruchamia `scripts/sync-web.mjs` przed `dev` i `build`). Wszystkie przyjmują tylko kierunek o statusie `zatwierdzony` albo
-`tymczasowy`, a pobrane pliki nie są w git. Dopóki właściciel nie wybierze znaku, w użyciu jest kierunek `neutralny`. Po decyzji:
-ustawić kierunek w `directions/aktywny.txt`, zbudować zasoby, zaktualizować księgę znaku i ADR, zbudować aplikacje ponownie.
-Dotychczasowy znak (kierunek `obecny`, gradient Aurora zatwierdzony tylko dla znaku Danaco Nexus) jest odrzucany przez generator;
-próbę można zbudować wyłącznie z `--direction obecny --out <katalog poza dist/>`.
+Generator sam niczego nie wdraża do `apps/*`. Aplikacje pobierają zasoby aktywnego kierunku własnym
+skryptem:
 
-## Dodanie lub zmiana kierunku
+| Aplikacja | Skrypt |
+|---|---|
+| desktop | `scripts/brand-assets.mjs` |
+| mobile | `scripts/sync-brand.mjs` |
+| Account Center i panel administratora | `pnpm sync-brand`, który uruchamia `scripts/sync-web.mjs` przed `dev` i `build` |
 
-Kierunek to jeden plik JSON; pola opisuje nagłówek `scripts/mark.py`. Elementy glifu zapisuje się jako SVG z miejscami
-`{ink}`, `{accent}`, `{uid}` i `{squircle}`. Wersja jednobarwna wymaga, by rozróżniające przerwy powstały w masce
-(`monoGlyph`, `monoKnock`, `monoOverlay`); plik BIMI (SVG Tiny PS) nie dopuszcza masek, więc kierunek z maską dostaje
-`bimiGlyph`. Generator przerywa pracę z komunikatem, gdy `bimi.svg` łamie profil.
+Wszystkie skrypty przyjmują tylko kierunek o statusie `zatwierdzony` albo `tymczasowy`, a pobrane
+pliki nie są w git. Dopóki właściciel nie wybierze znaku, w użyciu jest kierunek `neutralny`.
+
+Po decyzji właściciela: ustawić kierunek w `directions/aktywny.txt`, zbudować zasoby, zaktualizować
+księgę znaku i zapisać nową decyzję, zbudować aplikacje ponownie. Dotychczasowy znak (kierunek
+`obecny`, gradient Aurora zatwierdzony tylko dla znaku Danaco Nexus) jest odrzucany przez generator;
+próbę buduje się wyłącznie poleceniem z `--direction obecny --out <katalog poza dist/>`.
+
+---
+
+## 5. Dodanie lub zmiana kierunku
+
+Kierunek to jeden plik JSON; pola opisuje nagłówek `scripts/mark.py`. Elementy glifu zapisuje się
+jako SVG z miejscami `{ink}`, `{accent}`, `{uid}` i `{squircle}`. Wersja jednobarwna wymaga, by
+rozróżniające przerwy powstały w masce (`monoGlyph`, `monoKnock`, `monoOverlay`); plik BIMI (SVG
+Tiny PS) nie dopuszcza masek, więc kierunek z maską dostaje `bimiGlyph`. Generator przerywa pracę
+z komunikatem, gdy `bimi.svg` łamie profil.
+
+---
+
+## 6. Sprzątanie
+
+Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się `git rm` i wpisem w tym
+wykazie. `dist/` jest generowany i nie wchodzi do repozytorium. Plików roboczych, kopii i wyników
+uruchomień tu się nie zostawia.
+
+---
+
+## 7. Kryteria odbioru
+
+| Warunek | Sposób sprawdzenia |
+|---|---|
+| Generator buduje komplet zasobów aktywnego kierunku | `pnpm --filter @nexus-mail/brand build` i `dist/<aktywny>/index.json` |
+| `bimi.svg` mieści się w profilu SVG Tiny PS | komunikat generatora; błąd przerywa budowę |
+| Aplikacje web pobierają znak aktywnego kierunku | `pnpm sync-brand` w Account Center i panelu administratora |
+| Generator odrzuca kierunek `obecny` bez `--out` poza `dist/` | uruchomienie `build-assets.py --direction obecny` |
+
+---
+
+*Koniec dokumentu. Pakiet brand — Stan wdrożenia, wersja 0.1.0, 2026-10-12.*
+
+---
+*Nexus Mail — Poczta elektroniczna w ekosystemie Danaco Nexus · v0.1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
