@@ -1,3 +1,5 @@
+'use client';
+
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 import { Button, IconButton } from './button.js';
 import { Chip } from './chip.js';
