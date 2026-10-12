@@ -1,27 +1,71 @@
-# ADR-0074: Wydania Nexus One przez lokalną bramkę skryptów wydań, bez GitHub Actions
+# Nexus One — Wydania przez lokalną bramkę skryptów wydań, bez GitHub Actions
 
-- Status: zaakceptowana (decyzja właściciela z 12.10.2026, pozycja 47 rejestru)
-- Data: 2026-10-12
-- Powiązane: ADR-0001, ADR-0036, ADR-0039; rejestr decyzji 27, 28; punkty A1 N-21 i N-25
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Kontekst
-Workflowy CI przeglądarki usunięto 7.10.2026 (`8aaa239`); dokumenty pytały, czy odtworzyć CI na runnerze GitHub, czy przejść
-na bramkę na serwerze (pytanie P-06). Decyzja 47: Nexus Mail i Nexus One nie używają GitHub Actions, a wydania przechodzą
-przez lokalną bramkę skryptów wydań (ADR-0038 Nexus Mail przyjęta).
+**Informacje szczegółowe dokumentu:**
 
-## Decyzja
-- Wydanie Nexus One przechodzi przez bramkę skryptów wydań repozytorium głównego (`zbuduj.sh nexus-one`, hooki w
-  `infrastruktura/deploy/wydania/aplikacja.sh`). Bramka obejmuje teraz także WebUI przeglądarki (`przegladarka/webui`:
-  zależności z zamrożonego lockfile, lint, typy, testy z pokryciem) obok `sync/`, serwera aktualizacji, skryptów wdrożenia
-  i stosu compose. Wariant zastępczy N-25 z A1 (lokalna bramka zamiast workflow) jest więc przyjęty, a nie odrzucony.
-- Chromium nie jest budowane ani testowane w bramce: `nexus_unittests`, `browser_tests`, `interactive_ui_tests`,
-  `export-patches.sh --check` i pakowanie wykonuje się na maszynach budujących (`infrastruktura/docs/bramka-wydan.md`),
-  a wynik zapisuje w `docs/validation/gates.md`.
-- W repozytorium nie ma `.github/workflows`; Dependabot (`.github/dependabot.yml` w czterech obszarach) pilnuje wyłącznie
-  pakietów npm, wpisy `github-actions` usunięto. Nieużywany `infrastruktura/github/repositories.json` (lista zadań CI
-  nieistniejących repozytoriów) usunięto; `branch-protection.json` (bez wymaganych kontroli) zostaje.
-- Dokumenty nie obiecują CI: `ci-runners.md` zastąpiono opisem `bramka-wydan.md`, F12 w `gates.md` opisuje bramkę lokalną.
+| | |
+|---|---|
+| **Tytuł** | Wydania przez lokalną bramkę skryptów wydań, bez GitHub Actions |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Przyjęta (decyzja właściciela z 2026-10-12) |
+| **Odbiorcy** | wydawca przeglądarki · deweloper · administrator serwera budującego |
+| **Przeznaczenie** | Ustala, że wydania Nexus One przechodzą przez lokalną bramkę skryptów wydań repozytorium głównego, a repozytorium nie używa GitHub Actions. |
+| **Zakres** | zakres bramki, część Chromium poza bramką, brak workflowów, Dependabot, dokumenty |
+| **Poza zakresem** | opis bramki — [Bramka wydań](../../infrastruktura/docs/bramka-wydan.md); stos i wersje — [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Model nakładki na Chromium](0001-chromium-overlay-model.md) · [Polityki łańcucha dostaw pnpm](0036-pnpm-supply-chain-policies.md) · [Budowa Windows na serwerze Linux i maszyna testowa Windows](0039-windows-cross-build-and-test-machine.md) · [Bramka wydań](../../infrastruktura/docs/bramka-wydan.md) |
+| **Źródła normatywne** | `infrastruktura/deploy/wydania/aplikacja.sh` · `infrastruktura/docs/bramka-wydan.md` · `sync/.github/dependabot.yml` · `przegladarka/.github/dependabot.yml` |
+| **Zasada nadrzędna** | Nexus Mail i Nexus One nie używają GitHub Actions; wydanie przechodzi przez lokalną bramkę, a testy Chromium wykonują maszyny budujące. |
 
-## Konsekwencje
+---
+
+## Spis treści
+
+1. [Kontekst](#1-kontekst)
+2. [Decyzja](#2-decyzja)
+3. [Konsekwencje](#3-konsekwencje)
+
+---
+
+## 1. Kontekst
+
+Pliki przepływów CI przeglądarki usunięto 2026-10-07 (commit `8aaa239`); dokumenty pytały, czy odtworzyć CI na runnerze GitHub, czy przejść na bramkę
+na serwerze. Właściciel zdecydował (2026-10-12), że Nexus Mail i Nexus One nie używają GitHub Actions, a wydania przechodzą przez lokalną bramkę
+skryptów wydań.
+
+---
+
+## 2. Decyzja
+
+| Obszar | Rozstrzygnięcie |
+|---|---|
+| Bramka | wydanie Nexus One przechodzi przez bramkę skryptów wydań repozytorium głównego (`zbuduj.sh nexus-one`, haki w `infrastruktura/deploy/wydania/aplikacja.sh`); bramka obejmuje także WebUI przeglądarki (`przegladarka/webui`: zależności z zamrożonego pliku blokady, lint, typy, testy z pokryciem) obok `sync/`, serwera aktualizacji, skryptów wdrożenia i stosu Compose; lokalna bramka zamiast przepływu CI jest więc przyjęta |
+| Chromium | Chromium nie jest budowane ani testowane w bramce: `nexus_unittests`, `browser_tests`, `interactive_ui_tests`, `export-patches.sh --check` i pakowanie wykonuje się na maszynach budujących ([Bramka wydań](../../infrastruktura/docs/bramka-wydan.md)), a wynik zapisuje w [Stan weryfikacji](../validation/gates.md) |
+| Workflowy | w repozytorium nie ma `.github/workflows`; Dependabot (`.github/dependabot.yml` w czterech obszarach) pilnuje wyłącznie pakietów npm, wpisy `github-actions` usunięto; nieużywany `infrastruktura/github/repositories.json` (lista zadań CI nieistniejących repozytoriów) usunięto, a `branch-protection.json` (bez wymaganych kontroli) zostaje |
+| Dokumenty | dokumenty nie obiecują CI: `ci-runners.md` zastąpiono opisem `bramka-wydan.md`, a wiersz bramki wydań w `gates.md` opisuje bramkę lokalną |
+
+---
+
+## 3. Konsekwencje
+
 - Przebieg bramki wymaga programów `pnpm`, `node`, `shellcheck`, `shfmt`, `python3` i Dockera na koncie budującym.
-- Zgodne z regułą testów (pozycja 8): testy pisze się i utrzymuje, uruchamia je bramka i jedyny przebieg całego procesu.
+- Testy się pisze i utrzymuje, a uruchamia je bramka wydań.
+
+---
+
+*Koniec dokumentu. Wydania przez lokalną bramkę skryptów wydań, bez GitHub Actions — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

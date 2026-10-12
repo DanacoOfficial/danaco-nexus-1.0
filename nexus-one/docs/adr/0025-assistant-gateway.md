@@ -1,93 +1,82 @@
-# ADR-0025: Brama modeli asystenta — adaptery, fallback, strumień SSE, klucze użytkowników
+# Nexus One — Brama modeli asystenta (zastąpiona)
 
-- Status: zastąpiona przez ADR-0043 (2026-10-01) — usługa wycofana
-- Data: 2026-09-30
-- Dotyczy: `nexus-copilot` (moduł `assistant`, ADR-0009), WebUI przeglądarki (F9)
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Kontekst
+**Informacje szczegółowe dokumentu:**
 
-PRD AI-01…AI-06 wymaga bramy do pięciu dostawców (OpenAI, Anthropic, Gemini, Ollama, OpenRouter),
-kluczy serwerowych i kluczy użytkowników, strumieniowania SSE, zadań na treści strony i dokumentach,
-limitów, kolejkowania, timeoutów i fallbacku między modelami, a także trybu lokalnego (Ollama na
-urządzeniu, bez ruchu poza nie). Środowisko nie ma kluczy dostawców komercyjnych (`BLOCKERS.md`).
+| | |
+|---|---|
+| **Tytuł** | Brama modeli asystenta (zastąpiona) |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Zastąpiona przez [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) (2026-10-01): usługa wycofana |
+| **Odbiorcy** | deweloper · architekt |
+| **Przeznaczenie** | Zachowuje decyzje projektowe wycofanej bramy modeli asystenta jako materiał historyczny. |
+| **Zakres** | adaptery dostawców, fallback, strumień zdarzeń, limity i kolejka, klucze użytkowników, treść stron i dokumentów, testy |
+| **Poza zakresem** | obecny asystent — [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) i [Asystent w przeglądarce](0054-assistant-models-documents-plan.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Asystent w przeglądarce](0054-assistant-models-documents-plan.md) · [Identyfikatory techniczne asystenta](0009-assistant-naming.md) |
+| **Źródła normatywne** | historia gałęzi repozytorium (usługa asystenta usunięta 2026-10-11) |
+| **Zasada nadrzędna** | Modele i ich dostawców wybiera Nexus; przeglądarka nie ma bramy modeli, własnych kluczy dostawców ani trybu lokalnego. |
 
-## Decyzje
+---
 
-### 1. Adaptery jako izomorficzny pakiet `@nexus/assistant-adapters`
+## Spis treści
 
-Jeden interfejs `Adapter { listModels(signal), stream(request, signal): AsyncIterable<StreamEvent> }`,
-wyłącznie `fetch` i Web Streams, bez zależności Node.js. Ten sam kod działa w bramie (NestJS) i w
-WebUI przeglądarki, gdzie tryb lokalny woła Ollamę użytkownika bezpośrednio (AI-05) — bez drugiej
-implementacji protokołów. Zdarzenia są znormalizowane do `delta` + jednego `done` z `finishReason`
-(`stop|length|content_filter|other`) i `usage` (tokeny wejścia/wyjścia). Błędy dostawców mapowane na
-jedną taksonomię `ProviderError.kind` (`unavailable`, `rate_limited`, `quota_exceeded`,
-`unauthorized`, `model_not_found`, `bad_request`, `timeout`, `protocol`) z flagą `retryable`
-i `retryAfterSeconds` z nagłówka `Retry-After`.
+1. [Kontekst](#1-kontekst)
+2. [Zasady projektowe wycofanej bramy](#2-zasady-projektowe-wycofanej-bramy)
+3. [Testy](#3-testy)
+4. [Co zastąpiło decyzję](#4-co-zastąpiło-decyzję)
 
-Alternatywy: SDK dostawców (`openai`, `@anthropic-ai/sdk`, `@google/genai`) — odrzucone: pięć
-różnych modeli błędów i strumieni, zależności Node-only, większy rozmiar w WebUI; biblioteki
-agregujące (Vercel AI SDK, LangChain) — odrzucone: duża powierzchnia, własne abstrakcje nieprzydatne
-tutaj, tempo zmian API.
+---
 
-### 2. Fallback tylko przed pierwszym fragmentem tekstu
+## 1. Kontekst
 
-Modele serwerowe mają kolejność z `ASSISTANT_SERVER_MODELS`. Żądany model idzie pierwszy, pozostałe
-za nim. Przełączenie na kolejny model następuje wyłącznie przy błędzie `retryable` **zanim** do
-klienta trafi jakakolwiek `delta`. Po pierwszej delcie błąd kończy strumień zdarzeniem `error`:
-kontynuacja innym modelem zdublowałaby lub pomieszała treść. Częściowa odpowiedź jest zapisywana
-w historii z `finishReason = error`. Modele z kluczy użytkownika nie mają fallbacku — użytkownik
-wybrał konkretnego dostawcę i płaci za niego sam.
+Pierwotne wymagania asystenta obejmowały bramę do pięciu dostawców (OpenAI, Anthropic, Gemini, Ollama, OpenRouter),
+klucze serwerowe i klucze użytkowników, strumieniowanie, zadania na treści strony i dokumentach, limity, kolejkowanie,
+przekroczenia czasu, przełączanie między modelami oraz tryb lokalny (Ollama na urządzeniu bez ruchu poza nie).
 
-### 3. Strumień: `text/event-stream` ze zdarzeniami `meta`, `delta`, `error`, `done`
+---
 
-`meta` (dostawca, model, numer próby, `conversationId`) jest wysyłane przy każdej próbie, więc
-klient widzi fallback. Błędy przed otwarciem strumienia (walidacja, limity, kolejka, nieznany model)
-są zwykłymi odpowiedziami RFC 9457; błędy w trakcie — zdarzeniem `error` z kodem Problem Details
-(`provider_unavailable`, `provider_rate_limited`, `provider_quota_exceeded`, `provider_key_invalid`,
-`model_not_found`, `provider_bad_request`, `provider_timeout`, `provider_protocol_error`). Schemat
-zdarzeń (`StreamEvent`) jest w kontrakcie OpenAPI 3.1. Komentarz `: keep-alive` co 15 s utrzymuje
-połączenie przez proxy. Zamknięcie połączenia przez klienta przerywa żądanie do dostawcy
-(`AbortSignal`), a odpowiedź zapisuje się z `finishReason = aborted`.
+## 2. Zasady projektowe wycofanej bramy
 
-### 4. Limity i kolejka (AI-06)
+| Obszar | Zasada |
+|---|---|
+| Adaptery | jeden izomorficzny pakiet `@nexus/assistant-adapters` z interfejsem `Adapter { listModels, stream }`, tylko `fetch` i Web Streams; zdarzenia znormalizowane do `delta` i `done` z przyczyną zakończenia i zużyciem tokenów; błędy dostawców w jednej taksonomii z flagą `retryable` |
+| Przełączanie modeli | tylko przy błędzie `retryable` przed pierwszym fragmentem tekstu; po pierwszym fragmencie błąd kończy strumień zdarzeniem `error`; modele z kluczy użytkownika bez przełączania |
+| Strumień | `text/event-stream` ze zdarzeniami `meta`, `delta`, `error`, `done`; błędy przed otwarciem strumienia jako RFC 9457; sygnał `: keep-alive` co 15 sekund |
+| Limity i kolejka | limit żądań na minutę według planu (okno przesuwne w Valkey), miesięczny limit tokenów modeli hostowanych, współbieżność globalna i na konto z licznikami Lua, przekroczenie czasu oczekiwania w kolejce kończy się kodem 429 |
+| Klucze użytkowników | szyfrowane AES-256-GCM z kluczem KEK, widoczna tylko etykieta i cztery ostatnie znaki, adresy dostawców wyłącznie z konfiguracji wdrożenia (ochrona przed SSRF), klucz sprawdzany zapytaniem o listę modeli przed zapisem |
+| Treść stron i dokumentów | zadania (podsumowanie, tłumaczenie, wyjaśnienie) nie trafiają do historii; treść w bloku `<content>` z instrukcją traktowania jej jako danych, przycięta do 120 000 znaków; dokumenty PDF (do 300 stron), DOCX, TXT i MD do 20 MiB |
 
-- żądania na minutę wg planu (`assistantRequestsPerMinute`, limiter przesuwnego okna w Valkey),
-- miesięczny limit tokenów modeli hostowanych (`assistantMonthlyTokens`); żądania na własnym kluczu
-  nie zużywają limitu (liczone osobno jako `ownKeyTokens`),
-- współbieżność: globalna i na konto, liczniki w Valkey (skrypt Lua, wygasanie po 2× timeout, więc
-  awaria repliki nie blokuje slotów na stałe); żądanie czeka na slot do `ASSISTANT_QUEUE_WAIT_MS`,
-  potem 429 `queue_timeout` z `Retry-After`,
-- timeout jednej próby `ASSISTANT_TIMEOUT_MS`, limit tokenów odpowiedzi `ASSISTANT_MAX_OUTPUT_TOKENS`.
+---
 
-### 5. Klucze użytkowników
+## 3. Testy
 
-Szyfrowane `Keyring` (AES-256-GCM, KEK z rotacją, ADR-0015) z danymi powiązanymi
-`assistant_provider_keys:<konto>:<dostawca>`. API zwraca tylko etykietę i cztery ostatnie znaki.
-Klucz jest sprawdzany zapytaniem o listę modeli przed zapisem (błędny → 422, dostawca niedostępny →
-502, nic nie zapisujemy). Adresy dostawców pochodzą wyłącznie z konfiguracji wdrożenia — użytkownik
-nie może podać własnego URL (SSRF). Lista modeli klucza jest buforowana w Valkey przez 10 minut.
-Nagłówki `x-api-key` i `x-goog-api-key` są maskowane w logach.
+- Strumień Ollamy był nagrany z Ollama 0.12.3; strumienie pozostałych dostawców zbudowano z publicznej dokumentacji, bo
+  środowisko nie miało kluczy komercyjnych, i po ich dostarczeniu należało je nagrać ponownie.
+- Testy integracyjne korzystały z PostgreSQL, Valkey i Ollamy w kontenerach z odpowiedziami ograniczonymi do 16 tokenów.
 
-### 6. Treść stron i dokumentów
+---
 
-Zadania (`summarize`, `translate`, `explain`) i analiza dokumentów nie trafiają do historii — treść
-jest przetwarzana i zapominana (AI-05). Treść jest przekazywana w bloku `<content>` z instrukcją
-traktowania jej wyłącznie jako danych (ograniczenie prompt injection) i przycinana do 120 000 znaków
-z informacją dla modelu. Dokumenty: PDF (`unpdf`/PDF.js, do 300 stron), DOCX (`mammoth`), TXT i MD
-(ścisłe UTF-8), do 20 MiB. Skany bez warstwy tekstu → 422 `document_empty`.
+## 4. Co zastąpiło decyzję
 
-## Testy i uczciwość wyników
+Asystent przeglądarki to rozmowy aplikacji Nexus ([Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md)).
+Przeglądarka nie udostępnia wyboru modelu, bo API Nexusa go nie ma ([Asystent w przeglądarce](0054-assistant-models-documents-plan.md)).
 
-- Adaptery: testy kontraktowe na odtwarzanych strumieniach. Strumień Ollamy jest **nagrany** z Ollama
-  0.12.3 (`qwen2.5:0.5b`). Strumienie OpenAI, Anthropic, Gemini i OpenRouter są **zbudowane z
-  publicznej dokumentacji dostawców**, bo środowisko nie ma kluczy; po ich dostarczeniu należy je
-  nagrać ponownie (`scripts/record-fixtures.sh`) — wpis w `BLOCKERS.md`.
-- Integracja: PostgreSQL, Valkey i Ollama w kontenerach (model pobierany do nazwanego wolumenu
-  `nexus-ollama-models`), odpowiedzi ograniczone do 16 tokenów; asercje na strukturze strumienia
-  i liczbie tokenów, nie na treści.
+---
 
-## Konsekwencje
+*Koniec dokumentu. Brama modeli asystenta (zastąpiona) — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
 
-- Nowy dostawca = nowy adapter w pakiecie + wpis w `PROVIDERS` i migracja enuma `assistant.provider`.
-- WebUI w F9 importuje ten sam pakiet dla trybu lokalnego.
-- Fallback nie „ratuje” odpowiedzi przerwanej w połowie — to świadomy kompromis na rzecz spójności.
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

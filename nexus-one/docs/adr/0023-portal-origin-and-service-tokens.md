@@ -1,62 +1,76 @@
+# Nexus One — Wspólny origin portali i tokeny usług (zastąpione)
+
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Wspólny origin portali i tokeny usług (zastąpione) |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Zastąpiona przez [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) (2026-10-11): portale nie istnieją |
+| **Odbiorcy** | deweloper · architekt |
+| **Przeznaczenie** | Zachowuje pierwotną decyzję o wspólnym originie portali i wymianie tokenów usług oraz wskazuje, co ją zastąpiło. |
+| **Zakres** | warianty originów portali, pierwotna decyzja, uzupełnienie o logowanie przeglądarki, stan obecny |
+| **Poza zakresem** | obecne logowanie — [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Portale webowe w React i Tailwind](0004-web-portals-react-tailwind.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) |
+| **Źródła normatywne** | `sync/apps/api/src/oauth/oauth.controller.ts` · `sync/apps/api/src/tokens/tokens.service.ts` |
+| **Zasada nadrzędna** | Nexus One nie ma portali; tokeny usług wydaje Nexus Home, a fasada wymienia token Home na sesję Sync. |
+
 ---
-status: superseded by ADR-0051 (2026-10-07)
-date: 2026-09-30
-decision-makers: Nexus One Engineering
-refines: ADR-0004, ADR-0015
+
+## Spis treści
+
+1. [Kontekst i problem](#1-kontekst-i-problem)
+2. [Pierwotna decyzja](#2-pierwotna-decyzja)
+3. [Stan obecny](#3-stan-obecny)
+
 ---
 
-# ADR-0023. Portale na wspólnym originie i tokeny usług wydawane przez Account
+## 1. Kontekst i problem
 
-## Kontekst i problem
+Portale plików i asystenta (osobne aplikacje jednostronicowe) wywoływały API z odbiorcami `cloud` i `assistant`. Sesja
+portalu była ciasteczkiem odświeżania konta dostępnym tylko na originie konta. Trzeba było ustalić, jak portal usługi
+uzyskuje token dla swojego API bez długotrwałych sekretów w przeglądarce.
 
-Portale Cloud i Copilot (osobne SPA w repozytoriach usług, ADR-0004) wywołują API z
-`aud=cloud` i `aud=assistant`. Sesja portalu to ciasteczko refresh `__Host-nx_rt` Account
-(`SameSite=Strict`, ADR-0015) — dostępne tylko na originie Account. Trzeba ustalić, jak portal
-usługi uzyskuje token dla swojego API bez przechowywania długotrwałych sekretów w przeglądarce.
+---
 
-## Rozważane warianty
+## 2. Pierwotna decyzja
 
-| Kryterium | A. Osobne originy + OAuth PKCE dla każdego portalu | B. Wspólny origin portali + wymiana tokenu w Account | C. Jedno SPA dla wszystkich portali |
+| Kryterium | Osobne originy i PKCE w każdym portalu | Wspólny origin portali i wymiana tokenu w koncie | Jedna aplikacja dla wszystkich portali |
 |---|---|---|---|
-| Długotrwały sekret w JS | refresh token w pamięci lub storage każdego portalu | brak — ciasteczko HttpOnly, tokeny 10 min w pamięci | brak |
-| Jedno logowanie dla wszystkich portali | wymaga przekierowań przy każdym wejściu | tak (wspólne ciasteczko) | tak |
-| Niezależne wdrażanie portali | tak | tak (osobne katalogi statyczne) | nie |
-| Zgodność ze strukturą repozytoriów (portal w repozytorium usługi) | tak | tak | nie |
+| Długotrwały sekret w JavaScript | tak (token odświeżania w pamięci lub magazynie) | nie (ciasteczko HttpOnly, tokeny 10 minut w pamięci) | nie |
+| Jedno logowanie dla wszystkich portali | wymaga przekierowań | tak | tak |
+| Niezależne wdrażanie portali | tak | tak | nie |
 
-## Decyzja
+Wybrano wspólny origin portali z wymianą tokenu usługi w koncie (`POST /v1/auth/service-token`) oraz logowanie
+przeglądarki przez origin portalu.
 
-Wariant B.
+---
 
-1. Portale są serwowane z jednego originu `https://my.<domena>`: Account pod `/`, Cloud pod
-   `/cloud/`, Copilot pod `/assistant/` (ingress Nginx, osobne katalogi statyczne i obrazy).
-   Na tym samym originie ingress udostępnia API: Account pod `/v1`, `/oauth2`, `/.well-known`,
-   Cloud pod `/cloud-api/`, asystenta pod `/assistant-api/` (prefiks usuwany przed przekazaniem).
-   Portale nie potrzebują więc CORS; przeglądarka Nexus One używa originów usług
-   (`cloud.<domena>`, `assistant.<domena>`), a linki generowane przez API (udostępnienia,
-   pobrania) wskazują `PUBLIC_ORIGIN` usługi.
-2. Account udostępnia `POST /v1/auth/service-token` (token portalu `aud=account` w nagłówku
-   `Authorization`) z ciałem `{ "audience": "cloud" | "assistant" }` i zwraca token dostępu
-   tej samej sesji (`sid`, `amr`, `plan`) z `aud` usługi i zakresem `nexus.cloud` lub
-   `nexus.assistant`, ważny 10 minut. Unieważnienie sesji unieważnia także te tokeny (lista
-   odwołań w Valkey, ADR-0015).
-3. Przeglądarka Nexus One uzyskuje tokeny usług standardowo: odświeżenie OAuth z zakresem
-   `nexus.cloud` / `nexus.assistant` (ADR-0019).
+## 3. Stan obecny
 
-## Konsekwencje
+- Portale i punkt wymiany tokenu usług nie istnieją; konta prowadzi Nexus Home
+  ([Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md)).
+- Przeglądarka loguje się w Nexus Home ([Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md)),
+  a fasada wymienia token Home na sesję Sync.
+- Tokeny dla pozostałych zasobów przeglądarka uzyskuje od Nexus Home według zakresów `nexus.cloud` i `nexus.assistant`.
 
-- Dobre: jedno logowanie, brak refresh tokenów w JavaScript, API usług weryfikują wyłącznie JWT.
-- Dobre: portal usługi potrzebuje tylko klienta sesji Account (odtworzenie sesji + wymiana tokenu).
-- Złe: portale dzielą origin, więc XSS w jednym dotyczy wszystkich — łagodzone ścisłym CSP z nonce
-  (F10) i wspólnymi komponentami bez `dangerouslySetInnerHTML`.
+---
 
-## Uzupełnienie 2026-09-30: logowanie przeglądarki na originie portalu
+*Koniec dokumentu. Wspólny origin portali i tokeny usług (zastąpione) — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
 
-Ciasteczko sesji portalu (`__Host-nx_rt`) istnieje tylko na originie portalu, więc żądanie
-autoryzacji przeglądarki (`/oauth2/authorize`) musi trafiać tam, a nie na origin Account — inaczej
-zalogowany użytkownik nie byłby rozpoznany, a po logowaniu portal nie miałby dokąd wrócić (SPA nie
-obsługuje ścieżek API). Decyzja:
-- brama portali (`my.<domena>`, compose `portal`) przekazuje `= /oauth2/authorize` do Account API;
-- przeglądarka buduje adres autoryzacji na originie portalu, kod odbiera i wymienia na originie
-  Account (`redirect_uri` = `PUBLIC_ORIGIN/browser-signin/complete`, przechwytywany przez kartę);
-- portal po zalogowaniu ładuje `next` zaczynające się od `/oauth2/` pełną nawigacją.
-Korekta: CSP portali jest stała, bez nonce (portale są statyczne) — `technical-architecture.md` 4.3a.
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
