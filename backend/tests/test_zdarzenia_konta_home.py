@@ -25,8 +25,9 @@ from nexus.api.app import create_app
 from nexus.config import Settings
 from nexus.db import Conversation, Database, DeviceToken, Message, Run, StoredFile, UserSession, utcnow
 from nexus.models.audyt import WpisAudytu
-from nexus.models.konta_home import KontoHome
+from nexus.models.konta_home import KontoHome, ObciazenieHome
 from nexus.models.research import KnowledgeCollection
+from nexus.models.tworczy import STAN_GOTOWE, ZadanieModulu
 from nexus.storage import DiskFileStorage
 
 SEKRET = "sekret-wewnetrzny-testowy-0123456789"
@@ -109,6 +110,8 @@ async def _dane_konta(
             UserSession(token_hash=f"t-{owner}", owner_id=owner, expires_at=utcnow() + timedelta(days=1))
         )
         session.add(DeviceToken(owner_id=owner, token_hash=f"k-{owner}", name="Pulpit", kind="desktop"))
+        session.add(ZadanieModulu(owner_id=owner, konto_id=owner, kind="upscale", status=STAN_GOTOWE))
+        session.add(ObciazenieHome(klucz=f"o-{owner}", owner_id=owner, kredyty=3, opis="Zadanie"))
         for numer, rozmiar in enumerate(rozmiary_mb):
             identyfikator, wzgledna, _, skrot = magazyn.save_stream(io.BytesIO(b"x" * 16), f"p{numer}.txt", MB)
             session.add(
@@ -177,6 +180,11 @@ def test_konto_usuniete_kasuje_dane_i_wpisy_audytu_tego_konta(client: TestClient
     for model in (Conversation, StoredFile, KnowledgeCollection, UserSession, DeviceToken, WpisAudytu):
         assert liczba(ustawienia, model, owner_id=konto) == 0, model.__name__
     assert liczba(ustawienia, KontoHome, sub=konto) == 0
+    # Zadania modułów twórczych i niezaksięgowane obciążenia kredytów też znikają, cudze zostają.
+    assert liczba(ustawienia, ZadanieModulu, owner_id=konto) == 0
+    assert liczba(ustawienia, ObciazenieHome, owner_id=konto) == 0
+    assert liczba(ustawienia, ZadanieModulu, owner_id=inne) == 1
+    assert liczba(ustawienia, ObciazenieHome, owner_id=inne) == 1
     # Dane innego konta, także jego wpisy audytu, zostają; po usuniętym zostaje wpis systemowy bez konta.
     assert liczba(ustawienia, WpisAudytu, owner_id=inne) == 2
     assert liczba(ustawienia, Conversation, owner_id=inne) == 1
@@ -215,11 +223,14 @@ def test_dane_ponad_plan_bez_asystenta_usuwaja_rozmowy_i_pliki_ponad_przydzial(
     odpowiedz = client.post(ADRES, json=ponad_plan(konto, przestrzen_mb=100), headers=NAGLOWKI)
 
     assert odpowiedz.status_code == 200
-    assert odpowiedz.json()["usunieto"] == {"rozmowy": 1, "kolekcje": 1, "pliki": 1}
+    assert odpowiedz.json()["usunieto"] == {"rozmowy": 1, "kolekcje": 1, "zadania_modulow": 1, "pliki": 1}
     assert [plik.exists() for plik in pliki] == [True, True, False]
     assert liczba(ustawienia, Conversation, owner_id=konto) == 0
     assert liczba(ustawienia, KnowledgeCollection, owner_id=konto) == 0
     assert liczba(ustawienia, StoredFile, owner_id=konto) == 2
+    assert liczba(ustawienia, ZadanieModulu, owner_id=konto) == 0
+    # Obciążenia kredytów to dane rozliczeniowe konta, nie funkcja płatna: zostają.
+    assert liczba(ustawienia, ObciazenieHome, owner_id=konto) == 1
     # Konto, sesje, klucze urządzeń i wpisy audytu zostają; dopisany jest wpis o usunięciu danych płatnych.
     assert liczba(ustawienia, KontoHome, sub=konto) == 1
     assert liczba(ustawienia, UserSession, owner_id=konto) == 1
@@ -255,7 +266,7 @@ def test_dane_ponad_plan_z_asystentem_zostawiaja_rozmowy_i_tna_tylko_pliki(
     odpowiedz = client.post(ADRES, json=ponad_plan(konto, przestrzen_mb=100, zadania=4), headers=NAGLOWKI)
 
     assert odpowiedz.status_code == 200
-    assert odpowiedz.json()["usunieto"] == {"rozmowy": 0, "kolekcje": 0, "pliki": 1}
+    assert odpowiedz.json()["usunieto"] == {"rozmowy": 0, "kolekcje": 0, "zadania_modulow": 0, "pliki": 1}
     assert [plik.exists() for plik in pliki] == [True, False]
     assert liczba(ustawienia, Conversation, owner_id=konto) == 1
     assert liczba(ustawienia, Message) == 1
@@ -268,7 +279,7 @@ def test_dane_ponad_plan_powtorzone_niczego_wiecej_nie_usuwa(client: TestClient,
     pierwsza = client.post(ADRES, json=tresc, headers=NAGLOWKI)
     druga = client.post(ADRES, json=tresc, headers=NAGLOWKI)
     assert pierwsza.json()["usunieto"]["pliki"] == 1
-    assert druga.json()["usunieto"] == {"rozmowy": 0, "kolekcje": 0, "pliki": 0}
+    assert druga.json()["usunieto"] == {"rozmowy": 0, "kolekcje": 0, "zadania_modulow": 0, "pliki": 0}
     assert liczba(ustawienia, StoredFile, owner_id=konto) == 1
     assert liczba(ustawienia, WpisAudytu, dzialanie=audyt.DANE_PLATNE_USUNIETE) == 1
 

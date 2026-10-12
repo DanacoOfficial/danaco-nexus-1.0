@@ -50,7 +50,8 @@ dopisuje wpisu audytu (`id` trafia do dziennika aplikacji), więc Nexus nie ma t
 Zdarzenie uruchamia `usuwanie_konta.usun_dane_konta`: rozmowy z zadaniami i wiadomościami, pliki (dysk i S3, miniatury),
 baza wiedzy z indeksem wektorowym, agenci użytkownika, strony, projekty, pamięć budów, migawki sesji, sesje i klucze
 urządzeń, poczta konta, kalendarze, chmura Nexus One, skrzynki, członkostwa w rodzinach i organizacjach oraz pamięć konta
-Home. Zniesione jest dotychczasowe czekanie na dobowe uzgodnienie kont (`uzgodnij_konta_z_home` zostaje jako zabezpieczenie
+Home, a także zadania modułów twórczych (z plikami pomocniczymi) i niezaksięgowane obciążenia kredytów. Zadania w toku są
+najpierw zatrzymywane (rozmowy i moduły); gdy się nie zatrzymają w 20 s, odpowiedź to 409. Zniesione jest dotychczasowe czekanie na dobowe uzgodnienie kont (`uzgodnij_konta_z_home` zostaje jako zabezpieczenie
 na wypadek niedostarczonego zdarzenia).
 
 **Wpisy dziennika audytowego konta** znikają razem z kontem (`audyt.usun_wpisy_konta`, w tej samej transakcji). Decyzja
@@ -84,10 +85,10 @@ planu. Nexus (`usuwanie_konta.usun_dane_ponad_plan`) usuwa dane funkcji płatnyc
 
 | Funkcja płatna | Dane usuwane | Kiedy |
 |---|---|---|
-| asystent (usługa `agent`) | rozmowy, wiadomości, zadania i ich zdarzenia, raporty badań, baza wiedzy (kolekcje, notatki, źródła) i jej indeks wektorowy, agenci użytkownika, działania czekające na zatwierdzenie, projekty i pamięć budów agenta, strony, migawki sesji | gdy `limity.zadania_rownolegle` = 0 (umowa: plan bez asystenta) |
+| asystent (usługa `agent`) | rozmowy, wiadomości, zadania i ich zdarzenia, zadania modułów twórczych (z plikami pomocniczymi), raporty badań, baza wiedzy (kolekcje, notatki, źródła) i jej indeks wektorowy, agenci użytkownika, działania czekające na zatwierdzenie, projekty i pamięć budów agenta, strony, migawki sesji | gdy `limity.zadania_rownolegle` = 0 (umowa: plan bez asystenta) |
 | przestrzeń plików | pliki konta ponad `limity.przestrzen_mb`: zostają najstarsze do wysokości przydziału, nowsze znikają z dysku i S3, z miniaturami i fragmentami indeksu | zawsze |
 
-Zostają: konto, ustawienia, sesje, klucze urządzeń, wpisy dziennika audytowego, katalogi plików, poczta w module Poczta
+Zostają: konto, ustawienia, sesje, klucze urządzeń, wpisy dziennika audytowego, obciążenia kredytów (dane rozliczeniowe), katalogi plików, poczta w module Poczta
 (dane na serwerze poczty należą do Nexus Mail), rodziny i organizacje. Zdarzenie zostawia w dzienniku audytowym konta
 wpis `dane_platne_usuniete` (zakres w `przedmiot`, liczby w `szczegoly`) oraz datę w `konta_home.dane_platne_usuniete_at`
 (rewizja `0009`, kolumna opcjonalna). Plan `free` ma w katalogu Home przestrzeń 0 MB, więc zwykle znikają wszystkie pliki.

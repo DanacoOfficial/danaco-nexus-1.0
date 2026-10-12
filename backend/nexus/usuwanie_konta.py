@@ -20,6 +20,7 @@ import time
 import uuid
 from dataclasses import dataclass
 from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -44,7 +45,7 @@ from nexus.db import (
 from nexus.home import klient, konta
 from nexus.models.agenci import AgentUzytkownika
 from nexus.models.biuro import PendingAction
-from nexus.models.konta_home import KontoHome, LogowanieHome
+from nexus.models.konta_home import KontoHome, LogowanieHome, ObciazenieHome
 from nexus.models.korespondencja import (
     PRZECHOWYWANIE_KOLEJKI,
     STANY_KONCOWE,
@@ -53,6 +54,7 @@ from nexus.models.korespondencja import (
 from nexus.models.lejek import ZdarzenieLejka, ZrodloWejscia
 from nexus.models.pliki import KatalogPlikow
 from nexus.models.push import PushSubscription
+from nexus.models.tworczy import STAN_ANULOWANE, STAN_OCZEKUJE, STAN_WYKONYWANE, ZadanieModulu
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
 from nexus.models.ustawienia import UstawieniaKonta
 from nexus.nexus_one import chmura as oidc_chmura
@@ -100,6 +102,17 @@ async def zatrzymaj_przebiegi_konta(database: Database, owner: uuid.UUID) -> boo
             .where(Run.conversation_id.in_(rozmowy), Run.status == "running")
             .values(cancel_requested=True)
         )
+        # Zadania modułów twórczych (proces ``media``) też nie mogą dopisywać wyników do konta, którego dane znikają.
+        await session.execute(
+            update(ZadanieModulu)
+            .where(ZadanieModulu.owner_id == owner, ZadanieModulu.status == STAN_OCZEKUJE)
+            .values(status=STAN_ANULOWANE, error="Zadanie anulowane.", finished_at=utcnow())
+        )
+        await session.execute(
+            update(ZadanieModulu)
+            .where(ZadanieModulu.owner_id == owner, ZadanieModulu.status == STAN_WYKONYWANE)
+            .values(cancel_requested=True)
+        )
     koniec = time.monotonic() + ZATRZYMANIE_PRZED_USUNIECIEM_S
     while True:
         async with database.session() as session:
@@ -108,6 +121,12 @@ async def zatrzymaj_przebiegi_konta(database: Database, owner: uuid.UUID) -> boo
                 .select_from(Run)
                 .where(Run.conversation_id.in_(rozmowy), Run.status.in_(AKTYWNE_PRZEBIEGI))
             )
+            trwajace_moduly = await session.scalar(
+                select(func.count())
+                .select_from(ZadanieModulu)
+                .where(ZadanieModulu.owner_id == owner, ZadanieModulu.status == STAN_WYKONYWANE)
+            )
+            trwajace = int(trwajace or 0) + int(trwajace_moduly or 0)
         if not trwajace or time.monotonic() >= koniec:
             return not trwajace
         await asyncio.sleep(ZATRZYMANIE_CO_S)
@@ -153,6 +172,25 @@ async def _usun_agentow_i_dzialania(session: AsyncSession, owner: uuid.UUID) -> 
     await session.execute(delete(PendingAction).where(PendingAction.owner_id == owner))
 
 
+async def _usun_zadania_modulow(session: AsyncSession, owner: uuid.UUID) -> tuple[int, list[dict[str, Any]]]:
+    """Zadania modułów twórczych konta (``module_jobs``); zwraca ich liczbę i pliki pomocnicze do skasowania z dysku.
+
+    Pliki wyników zadań są zwykłymi plikami konta (``files``), więc znikają razem z nimi; pomocnicze spoza magazynu
+    (np. maska gumki) usuwał dotąd proces ``media`` po zadaniu — usunięty wiersz zostawiłby je na dysku.
+    """
+    zadania = (await session.scalars(select(ZadanieModulu).where(ZadanieModulu.owner_id == owner))).all()
+    pomocnicze = [dict(plik) for zadanie in zadania for plik in (zadanie.extra_files or [])]
+    if zadania:
+        await session.execute(delete(ZadanieModulu).where(ZadanieModulu.owner_id == owner))
+    return len(zadania), pomocnicze
+
+
+def _usun_pliki_pomocnicze(pliki: list[dict[str, Any]]) -> None:
+    for plik in pliki:
+        if plik.get("path"):
+            Path(str(plik["path"])).unlink(missing_ok=True)
+
+
 async def _usun_dane_asystenta_poza_baza(settings: Settings, magazyn: Any, owner: uuid.UUID) -> None:
     """Migawki sesji, indeks wektorowy, strony, projekty i pamięć budów konta (każdy krok osobno)."""
     await _krok("migawki sesji", asyncio.to_thread(migawki_sesji.usun_migawki_konta, magazyn, owner))
@@ -190,6 +228,9 @@ async def usun_dane_konta(
         await session.execute(delete(KatalogPlikow).where(KatalogPlikow.owner_id == owner))
         kolekcje = await _usun_wiedze_konta(session, owner)
         await _usun_agentow_i_dzialania(session, owner)
+        _, pliki_pomocnicze = await _usun_zadania_modulow(session, owner)
+        # Niezaksięgowane obciążenia kredytów: konto w Home już nie istnieje, więc ponawianie nie ma sensu.
+        await session.execute(delete(ObciazenieHome).where(ObciazenieHome.owner_id == owner))
         await session.execute(delete(UstawieniaKonta).where(UstawieniaKonta.owner_id == owner))
         await session.execute(delete(UserSession).where(UserSession.owner_id == owner))
         await session.execute(delete(DeviceToken).where(DeviceToken.owner_id == owner))
@@ -215,6 +256,7 @@ async def usun_dane_konta(
             )
         wynik.update(rozmowy=rozmowy, pliki=len(pliki_na_dysku), kolekcje=kolekcje, wpisy_audytu=wpisy_audytu)
 
+    await _krok("pliki pomocnicze zadań", asyncio.to_thread(_usun_pliki_pomocnicze, pliki_pomocnicze))
     magazyn = create_storage(settings)
     for rekord in pliki_na_dysku:
         try:
@@ -269,13 +311,15 @@ async def usun_dane_ponad_plan(
     if bez_asystenta and not await zatrzymaj_przebiegi_konta(database, owner):
         raise PrzebiegiTrwaja("Zadania konta jeszcze się zatrzymują – usuń dane ponownie za chwilę.")
     przydzial = max(0, plan.przestrzen_mb) * 1024 * 1024
-    wynik = {"rozmowy": 0, "kolekcje": 0, "pliki": 0}
+    wynik = {"rozmowy": 0, "kolekcje": 0, "zadania_modulow": 0, "pliki": 0}
     do_usuniecia: list[StoredFile] = []
+    pliki_pomocnicze: list[dict[str, Any]] = []
     async with database.session() as session:
         if bez_asystenta:
             wynik["rozmowy"] = await _usun_rozmowy_konta(session, owner)
             wynik["kolekcje"] = await _usun_wiedze_konta(session, owner)
             await _usun_agentow_i_dzialania(session, owner)
+            wynik["zadania_modulow"], pliki_pomocnicze = await _usun_zadania_modulow(session, owner)
             # Indeks wektorowy konta znika w całości, więc pliki przestają być oznaczone jako zindeksowane.
             await session.execute(update(StoredFile).where(StoredFile.owner_id == owner).values(indexed=False))
         pliki = (
@@ -317,6 +361,7 @@ async def usun_dane_ponad_plan(
         except OSError as blad:
             logger.warning("Plik %s konta %s został na dysku: %s", rekord.id, owner, blad)
     if bez_asystenta:
+        await _krok("pliki pomocnicze zadań", asyncio.to_thread(_usun_pliki_pomocnicze, pliki_pomocnicze))
         await _usun_dane_asystenta_poza_baza(settings, magazyn, owner)
     else:
         for rekord in do_usuniecia:
