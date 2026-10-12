@@ -35,6 +35,7 @@ Administrator serwera i skrypty wydań.
 | `studio-projektowe-dostep.sh` | Nadaje kontu usługi stref (`danaco-srodowiska`) przejście do katalogu projektów etapu i odczyt jego drzewa (ACL), żeby studio projektowe mogło zamontować projekt klienta tylko do odczytu; uruchamiane przez sudo dla każdego etapu | zespół (git) | tak |
 | `zapisz-token-qdrant-przedsionka.sh` | Token Qdranta przedsionka ograniczony do jego kolekcji (Z30): JWT HS256 podpisany kluczem API | zespół (git) | tak |
 | `zapisz-token.sh` | Zapisuje token OAuth Claude Code CLI w profilu projektu | zespół (git) | tak |
+| `uklad.sh` | układ katalogów etapów Nexusa dla skryptów (odpowiednik `backend/nexus/uklad.py`) | zespół (git) | tak |
 
 ## Sprzątanie
 

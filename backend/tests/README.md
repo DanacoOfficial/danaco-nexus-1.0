@@ -183,6 +183,15 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_zewnetrzne.py` | Zasoby z cudzych serwerów ściągnięte do strony (``site_vendor_assets``) | zespół (git) | tak |
 | `test_zgloszenia.py` | Formularz kontaktowy: powiadomienie zespołu, potwierdzenie dla nadawcy, znacznik odpowiedzi | zespół (git) | tak |
 | `test_znaczniki.py` | Znaczniki strony wstawiane po stronie serwera | zespół (git) | tak |
+| `test_events.py` | szyna powiadomień zadań: powrót do Redisa po jego przerwie | zespół (git) | tak |
+| `test_izolacja_narzedzi.py` | izolacja narzędzi domyślnie włączona: ustawienie, odmowa bez `bwrap`, kontrola | zespół (git) | tak |
+| `test_klucze_urzadzen_zakres.py` | klucze urządzeń: termin, zakresy i wpisy dziennika audytowego | zespół (git) | tak |
+| `test_limit_zadan.py` | ograniczenie częstości żądań API | zespół (git) | tak |
+| `test_narzedzia_limity.py` | limity zasobów i izolacja plikowa programów narzędzi | zespół (git) | tak |
+| `test_narzedzie_srodowisko_studio.py` | narzędzie `srodowisko`, strefa studia projektowego | zespół (git) | tak |
+| `test_studio_podglad.py` | podgląd piaskownicy studia: tylko właściciel rozmowy | zespół (git) | tak |
+| `test_uklad.py` | układ katalogów etapów | zespół (git) | tak |
+| `test_zdarzenia_konta_home.py` | zdarzenia Home o koncie: usunięcie konta, dane ponad plan, wyzwalacz audytu | zespół (git) | tak |
 
 ## Sprzątanie
 

@@ -52,6 +52,10 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `typografia.test.tsx` | test twardych spacji w treściach | zespół (git) | tak |
 | `typografia.ts` | Twarde spacje w tekstach strony produktu i portalu — te same reguły co w wiadomościach | zespół (git) | tak |
 | `vite-env.d.ts` | / <reference types="vite/client" /> | zespół (git) | tak |
+| `nexusOne.ts`, `nexusOne.test.ts` | integracja z przeglądarką Nexus One w interfejsie i jej test | zespół (git) | tak |
+| `noVNC.d.ts` | typy używanej części klienta noVNC | zespół (git) | tak |
+| `pelnaHistoria.ts` | moduły bez przycisku „starsze wiadomości” czytają całą historię | zespół (git) | tak |
+| `zdarzeniaSse.ts` | typy zdarzeń SSE generowane z `narzedzia/zdarzenia-sse` (nie edytować ręcznie) | zespół (git) | tak |
 
 ## Sprzątanie
 

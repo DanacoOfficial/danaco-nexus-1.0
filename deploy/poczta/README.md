@@ -27,6 +27,7 @@ Administrator serwera i koordynator wdrożenia poczty; skrypty uruchamia się ja
 | `danaco-poczta-cert.path`, `.service`, `.timer`, `danaco-poczta-cert` | kopia certyfikatu `mail.danaco-nexus.pl` z magazynu Caddy (katalog Let's Encrypt albo zapasowego ZeroSSL — para z najpóźniejszym terminem) i przeładowanie w Stalwarcie (kluczem API albo hasłem administratora), potem kontrola: porty 25/465/587/993 (i 143/995/4190, gdy słuchają) podają ten certyfikat, do końca ważności ≥ 21 dni; `.path` przy podmianie, `.timer` raz na dobę; błąd → powiadomienie (`OnFailure=`). Próba odnowienia i test przekaźnika: `PROBA-PRZEKAZNIKA.md` | zespół (git) | tak |
 | `danaco-poczta-logi.service`, `.timer` | raz na dobę usuwa z `/danaco-nexus/danaco-mail/server/logs` dzienniki starsze niż 30 dni (Stalwart dzieli je codziennie, starych nie kasuje) | zespół (git) | tak |
 | `www/` | `mta-sts/`, `autoconfig/`, `nexus-mail-pl/` → `/var/www/<katalog>/` dla `repozytorium/platforma/caddy/poczta.caddy` | zespół (git) | tak |
+| `PROBA-PRZEKAZNIKA.md` | próby odnowienia certyfikatu poczty i przekaźnika, protokół | zespół (git) | tak |
 
 ## Kolejność instalacji
 
