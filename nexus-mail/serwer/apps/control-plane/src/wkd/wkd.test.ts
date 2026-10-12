@@ -90,6 +90,14 @@ describe('the directory', () => {
     await directory(`hu/${wkdHash('jan')}`).expect(404);
   });
 
+  it('lets a browser of any origin read the directory, also when the key is missing', async () => {
+    const missing = await directory(`hu/${wkdHash('nobody')}`).set('origin', 'https://poczta.example').expect(404);
+    expect(missing.headers['access-control-allow-origin']).toBe('*');
+    const policy = await directory('policy').set('origin', 'https://poczta.example').expect(200);
+    expect(policy.headers['access-control-allow-origin']).toBe('*');
+    // A plain GET needs no preflight, so the directory has no OPTIONS answer of its own.
+  });
+
   it('serves an empty policy file', async () => {
     const response = await directory('policy').expect(200);
     expect(response.text).toBe('');

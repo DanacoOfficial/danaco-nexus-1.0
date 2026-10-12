@@ -26,6 +26,10 @@ Metoda zaawansowana. Osoba publikuje binarny klucz publiczny swojego adresu: `PU
 hoście `openpgpkey.<domena>` zweryfikowanej domeny; nazwa pliku to z-base-32 z SHA-1 małych liter części lokalnej. Rekord `openpgpkey` (CNAME na
 host webowy) wraca do stref domen, a brama wydaje dla niego certyfikat na żądanie po potwierdzeniu płaszczyzny sterowania (`/internal/tls-ask`).
 
+Katalog jest treścią publiczną czytaną także z przeglądarki (webmail szuka kluczy rozmówców): każda odpowiedź pod `/.well-known/openpgpkey/*`, także 404, ma nagłówek
+   `Access-Control-Allow-Origin: *`; zwykłe `GET` bez własnych nagłówków nie wymaga odpowiedzi na `OPTIONS`, więc jej nie ma. Nagłówek ustawia oprogramowanie pośredniczące
+   aplikacji (`bootstrap.ts`), a nie trasa, żeby obejmował też odpowiedzi błędów.
+
 ## Konsekwencje
 
 - Płaszczyzna sterowania przechowuje tylko klucze publiczne (tabela `wkd_keys`); usunięcie konta w Home usuwa klucze zadaniem `sync-accounts`.
