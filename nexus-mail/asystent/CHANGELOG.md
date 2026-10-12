@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie: SemVer.
 Wpisy generuje release-please z commitów Conventional Commits.
 
+## Realizacja (runda 6b, 12.10.2026)
+
+### Changed
+
+- Zadania poczty zapisują się w Nexusie jak zwykłe rozmowy konta: bez `incognito` i bez kasowania po odpowiedzi (ADR-0112).
+
 ## [Unreleased]
 
 ### Added
