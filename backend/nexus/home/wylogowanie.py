@@ -9,7 +9,7 @@ i kończy:
   o rodzinie tokenów aplikacji Nexus One i hasła aplikacji chmury jej urządzenia;
 * przy samym ``sub`` — wszystkie sesje przeglądarki konta, wszystkie pamiętane decyzje konta i hasła chmury jego urządzeń.
 
-Bez nadawcy w Home (stan z 11.10.2026) odbiorca nie dostaje zdarzeń; unieważnienie dociera wtedy tak jak dotąd, po
+Dopóki Home nie wysyła zdarzeń, odbiorca ich nie dostaje; unieważnienie dociera wtedy tak jak dotąd, po
 okresowym sprawdzeniu sesji (5 minut) i po wygaśnięciu pamiętanej decyzji (60 sekund).
 """
 
