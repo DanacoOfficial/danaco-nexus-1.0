@@ -23,7 +23,7 @@ Wpisy generuje release-please z commitów Conventional Commits.
 ### Removed
 
 - Nakładka `compose.captcha.yaml` i sekret `turnstile_secret_key` (captcha jest w Nexus Home, ADR-0094 zastąpiona).
-- Zadania `end-probations` i `apply-limits` w `maintenance.sh` oraz zmienna `NEW_ACCOUNT_LIST`: poczta bez limitów zależnych od planu (decyzja 37, ADR-0101).
+- Zadania `end-probations` i `apply-limits` w `maintenance.sh` oraz zmienna `NEW_ACCOUNT_LIST`: poczta bez limitów zależnych od planu (decyzja właściciela o poczcie bez limitów, ADR-0101).
 
 ## Realizacja (A2, część funkcjonalna, 11.10.2026)
 
@@ -33,7 +33,7 @@ Wpisy generuje release-please z commitów Conventional Commits.
 
 ### Removed
 
-- Narzędzie zrzutu i odtworzenia (`backup/`) oraz krok odtworzenia w teście dymnym: produkcja nie ma kopii zapasowych (ADR-0034, decyzja 10).
+- Narzędzie zrzutu i odtworzenia (`backup/`) oraz krok odtworzenia w teście dymnym: produkcja nie ma kopii zapasowych (ADR-0034).
 
 ## Realizacja (A2, część bezpieczeństwa, 11.10.2026)
 

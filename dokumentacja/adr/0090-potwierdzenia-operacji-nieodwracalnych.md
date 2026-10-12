@@ -32,5 +32,5 @@ anulowanie wysyłki z kolejki i zwolnienie blokady prawnej. Włączenie blokady 
 
 ## Konsekwencje
 
-- Komponent ma historię w czterech motywach i test jednostkowy; webmail (W2) może go użyć dla własnych operacji nieodwracalnych.
-- Wariant z gałęzi `bezpieczenstwo-klienci` w części paneli jest zastąpiony; jej pozostałe zmiany dotyczą zakresu W2.
+- Komponent ma historię w czterech motywach i test jednostkowy; webmail może go użyć dla własnych operacji nieodwracalnych.
+- Wariant z gałęzi `bezpieczenstwo-klienci` w części paneli jest zastąpiony; jej pozostałe zmiany dotyczą zakresu klientów.

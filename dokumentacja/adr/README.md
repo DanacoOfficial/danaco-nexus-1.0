@@ -101,9 +101,9 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0102-usuniecie-konta-home.md` | ADR-0102: Usunięcie konta Home — natychmiastowe usunięcie danych Nexus Mail | zespół (git) | tak |
 | `0103-dane-ponad-plan-bezplatny.md` | ADR-0103: Dane ponad plan bezpłatny — poczta zostaje | zespół (git) | tak |
 | `0104-wycofanie-captchy-i-samoobslugi-skrzynek.md` | ADR-0104: Wycofanie captchy i samoobsługowego zakładania skrzynek (zastępuje ADR-0094) | zespół (git) | tak |
-| `0105-account-center-bez-zakladania-skrzynki.md` | ADR-0105: Account Center nie zakłada skrzynki — konto Nexus Home jest skrzynką (decyzje 33, 34) | zespół (git) | tak |
-| `0106-panel-administratora-konta-osobiste-tylko-zarzadzanie.md` | ADR-0106: Panel administratora — konta osobiste tylko wyszukiwane i zarządzane (decyzje 33, 34) | zespół (git) | tak |
-| `0107-panele-bez-limitow-wysylki-odbioru-i-przydzialu.md` | ADR-0107: Panele bez limitów wysyłki, odbioru i przydziału zależnych od planu (decyzje 37, 42) | zespół (git) | tak |
+| `0105-account-center-bez-zakladania-skrzynki.md` | ADR-0105: Account Center nie zakłada skrzynki — konto Nexus Home jest skrzynką | zespół (git) | tak |
+| `0106-panel-administratora-konta-osobiste-tylko-zarzadzanie.md` | ADR-0106: Panel administratora — konta osobiste tylko wyszukiwane i zarządzane | zespół (git) | tak |
+| `0107-panele-bez-limitow-wysylki-odbioru-i-przydzialu.md` | ADR-0107: Panele bez limitów wysyłki, odbioru i przydziału zależnych od planu | zespół (git) | tak |
 | `0108-rejestracja-konta-z-aplikacji-mail.md` | ADR-0108: Rejestracja konta z aplikacji Mail to rejestracja w Nexus Home | zespół (git) | tak |
 | `0109-poczta-bez-limitow-w-klientach.md` | ADR-0109: Poczta bez limitów w klientach | zespół (git) | tak |
 
