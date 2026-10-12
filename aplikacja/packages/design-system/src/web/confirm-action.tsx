@@ -60,7 +60,10 @@ export function ConfirmAction({
         disabled={disabled}
         aria-label={accessibleName}
         aria-haspopup="dialog"
-        onClick={() => {
+        onClick={(event) => {
+          // Some browsers (Safari) do not focus a button on click; the dialog gives focus back to the element
+          // that was focused when it opened, so the button takes focus first.
+          event.currentTarget.focus();
           setOpen(true);
         }}
       >

@@ -95,7 +95,8 @@ describe('mailboxes of a user', () => {
 
   it('shows usage and quota and sets a new quota', async () => {
     const { api, onSaved } = await mailboxes();
-    expect(screen.getByText('1.00 / 15.0 GB')).toBeTruthy();
+    // `formatSize` of the language: a decimal comma in Polish, one decimal below ten units.
+    expect(screen.getByText('1,0 GB / 15 GB')).toBeTruthy();
     fireEvent.change(screen.getByLabelText(`${t.quota} a@a.example`), { target: { value: '20' } });
     fireEvent.click(screen.getAllByRole('button', { name: t.setQuota })[0]!);
     await waitFor(() => {

@@ -25,9 +25,17 @@ export function useResource<T>(
   report.current = onError;
   const loader = useRef(load);
   loader.current = load;
+  const lastInputs = useRef<readonly unknown[] | null>(null);
   useEffect(() => {
     let current = true;
-    setState({ status: 'loading' });
+    // A reload after a save keeps showing the data it replaces: the section does not blink away, and a
+    // confirmation window or the focus inside it survives. Other inputs (another organization) start empty.
+    const sameInputs =
+      lastInputs.current !== null &&
+      lastInputs.current.length === inputs.length &&
+      lastInputs.current.every((value, index) => Object.is(value, inputs[index]));
+    lastInputs.current = inputs;
+    setState((now) => (sameInputs && now.status === 'ready' ? now : { status: 'loading' }));
     loader.current().then(
       (data) => {
         if (current) setState({ status: 'ready', data });
