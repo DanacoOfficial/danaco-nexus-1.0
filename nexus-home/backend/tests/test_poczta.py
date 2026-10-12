@@ -414,6 +414,7 @@ def test_szablony_jasne_z_odsylaczami_witryny(kod: str, settings: Settings) -> N
         "imie_nadawcy": "Ola",
         "temat": "Pytanie o plan",
         "tresc": "Dzień dobry,\nmam pytanie o plan.",
+        "zdarzenie": "włączono weryfikację dwuetapową",
         **zmiana_dokumentow.zmienne(
             zmiana_dokumentow.Zapowiedz(dt.date(2026, 11, 1), {"regulamin": "1.4"}, ["Nowy rozdział."]),
             settings,

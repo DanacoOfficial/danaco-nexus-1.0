@@ -134,16 +134,25 @@ async def _uzytkownik(database: Database, obiekt: dict[str, Any]) -> str:
 async def _klient_konta(database: Database, konto: str, klient_id: str) -> bool:
     """Czy zdarzenie klienta ``klient_id`` może dotyczyć tego konta.
 
-    Kasa zakłada klienta Stripe i zapisuje go przy koncie przed każdą sesją zakupu, więc konto przyjmuje
-    wyłącznie zdarzenia zapisanego klienta. Konto bez zapisanego klienta nie przyjmuje żadnego: na wspólnym
-    koncie Stripe cudze produkty mogłyby wpisać w metadanych identyfikator cudzego konta Nexus Home.
+    Konto z zapisanym klientem Stripe przyjmuje wyłącznie jego zdarzenia. Konto bez zapisanego klienta
+    (zdarzenie bywa doręczone, zanim odpowiedź kasy albo powrót z kasy zapisze klienta, a faktura przed
+    subskrypcją) przyjmuje klienta ze zdarzenia tylko wtedy, gdy ten klient nie jest zapisany przy innym koncie
+    Nexus Home; zdarzenie bez klienta nie przyjmuje żadne konto. Obcy produkt na wspólnym koncie Stripe z UUID
+    konta w metadanych i klientem już przypisanym do innego konta nigdy nie zmienia tego konta.
     """
     if not klient_id:
         return False
     async with database.session() as session:
         rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == konto))
-    zapisany = rekord.stripe_customer_id if rekord is not None else ""
-    return bool(zapisany) and zapisany == klient_id
+        zapisany = rekord.stripe_customer_id if rekord is not None else ""
+        if zapisany:
+            return zapisany == klient_id
+        inny = await session.scalar(
+            select(Subskrypcja.id).where(
+                Subskrypcja.stripe_customer_id == klient_id, Subskrypcja.uzytkownik != konto
+            )
+        )
+    return inny is None
 
 
 def _uuid_konta(nazwa: str) -> uuid.UUID | None:

@@ -324,7 +324,8 @@ def test_polecenie_kontroli_wylogowan_zglasza_brak_adresow_i_pusta_kolejke(
 ) -> None:
     from nexus_home import cli
 
-    monkeypatch.setattr(cli, "get_settings", lambda: settings)
+    bez_adresow = settings.model_copy(update={"oidc_wylogowanie_zaplecza": {}})
+    monkeypatch.setattr(cli, "get_settings", lambda: bez_adresow)
     opis, kod = asyncio.run(cli._wylogowania_zaplecza("kontrola"))
     assert kod == 0 and "oczekujące 0" in opis and "nie są ustawione" in opis
     opis, kod = asyncio.run(cli._wylogowania_zaplecza("ponow"))

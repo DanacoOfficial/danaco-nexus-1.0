@@ -200,7 +200,7 @@ def test_polecenie_konto_w_wierszu_polecen(
     assert uruchom(settings, konto_w_bazie).active is True
 
 
-def test_polecenie_kontrola_zbiera_trzy_kontrole(
+def test_polecenie_kontrola_zbiera_cztery_kontrole(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     wywolane: list[str] = []
@@ -215,7 +215,13 @@ def test_polecenie_kontrola_zbiera_trzy_kontrole(
     monkeypatch.setattr(cli, "_platnosci", kontrola("platnosci", 0))
     monkeypatch.setattr(cli, "_usuwanie_sync", kontrola("sync", 1))
     monkeypatch.setattr(cli, "_poczta", kontrola("poczta", 0))
+    monkeypatch.setattr(cli, "_wylogowania_zaplecza", kontrola("wylogowania", 0))
     assert cli.main(["kontrola"]) == 1
     wyjscie = capsys.readouterr().out
-    assert wywolane == ["platnosci:kontrola", "sync:kontrola", "poczta:kontrola"]
+    assert wywolane == [
+        "platnosci:kontrola",
+        "sync:kontrola",
+        "poczta:kontrola",
+        "wylogowania:kontrola",
+    ]
     assert "[usuwanie-sync] wymaga uwagi" in wyjscie and "[poczta] w porządku" in wyjscie
