@@ -61,3 +61,18 @@ index 7c15eeaa4f875c87b09783065020a55e4f438de3..438e758aa8d72b46a4bc0c0398488340
  #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
  #endif  // BUILDFLAG(IS_POSIX) && !BUILDFLAG(IS_MAC)
  
+diff --git a/components/policy/tools/generate_policy_source.py b/components/policy/tools/generate_policy_source.py
+index 040c3e2a6d5c723f5d4e214a8a77c5906ceeb2f8..b743e7b4b2b27b92a1ae7f9fb7a28b9c0f2f5021 100755
+--- a/components/policy/tools/generate_policy_source.py
++++ b/components/policy/tools/generate_policy_source.py
+@@ -28,7 +28,9 @@ from xml.sax.saxutils import escape as xml_escape
+ 
+ CHROME_POLICY_KEY = 'SOFTWARE\\\\Policies\\\\Google\\\\Chrome'
+ CHROME_FOR_TESTING_POLICY_KEY = CHROME_POLICY_KEY + ' for Testing'
+-CHROMIUM_POLICY_KEY = 'SOFTWARE\\\\Policies\\\\Chromium'
++# Nexus One: machine policies are read from the product's own key, not from the
++# key shared with every other Chromium build (ADR-0075).
++CHROMIUM_POLICY_KEY = 'SOFTWARE\\\\Policies\\\\Danaco\\\\NexusOne'
+ PLATFORM_STRINGS = {
+     'chrome_frame': ['win'],
+     'chrome_os': ['chrome_os'],

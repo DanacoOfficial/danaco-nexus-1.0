@@ -8,7 +8,7 @@
 050-color-mixers.patch chrome/browser/ui/color/
 070-sync-prefs.patch chrome/browser/sync/prefs/chrome_syncable_prefs_database.cc
 080-updater.patch chrome/updater/branding.gni components/update_client/request_sender.cc components/update_client/request_sender.h components/update_client/BUILD.gn components/update_client/DEPS
-090-profiles.patch chrome/browser/chrome_content_browser_client.cc components/policy/core/common/policy_paths.cc chrome/common/chrome_paths.cc
+090-profiles.patch chrome/browser/chrome_content_browser_client.cc components/policy/core/common/policy_paths.cc chrome/common/chrome_paths.cc components/policy/tools/generate_policy_source.py
 060-privacy-defaults.patch components/gcm_driver/ components/safe_browsing/core/common/safe_browsing_prefs.cc chrome/browser/ui/browser_ui_prefs.cc components/search_engines/template_url_prepopulate_data.cc components/password_manager/core/browser/password_manager.cc
 100-pinned-nexus-actions.patch chrome/browser/ui/toolbar/toolbar_pref_names.cc
 110-no-api-keys-infobar.patch chrome/browser/ui/startup/infobar_utils.cc

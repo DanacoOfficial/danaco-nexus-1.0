@@ -9,6 +9,10 @@ numer wydania Nexus.
 - Chromium 154.0.8037.57 -> 156.0.8078.25 (ADR-0073): przypięcie, łatki 010, 040, 045, 050, 070, 140 przeniesione na kontekst
   156, poprawki dryfu API (`SidePanelUI::From`, `WriteBehavior`, enum omnibox). Niepotwierdzone budową.
 - `update-chromium.py bump` zapisuje `source` z kontroli wszystkich czterech platform.
+- Zasady komputera Windows czytane z `HKLM\Software\Policies\Danaco\NexusOne` zamiast `Software\Policies\Chromium`
+  (ADR-0075; migracja w `docs/wdrozenie-firmowe.md`).
+- MSI instaluje też Nexus One Updater (`INSTALL_UPDATER=0` pomija); generator zasad zapisuje szablon
+  `nexus-one-updater.admx` dla `Software\Policies\Danaco\Update` (ADR-0076).
 
 ### Bezpieczeństwo
 - Logowanie OIDC: `id_token` po wymianie kodu musi zawierać `nonce` wysłany w żądaniu autoryzacji; bez zgodnego
