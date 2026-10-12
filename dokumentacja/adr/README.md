@@ -20,6 +20,11 @@ Zespół Nexus Home (programiści i agenci).
 | `0005-logowanie-kontem-zewnetrznym.md` | logowanie Google i Microsoft z drugim składnikiem | zespół (git) | tak |
 | `0006-saml-organizacji-konfiguracja-bez-odbioru.md` | SAML organizacji: konfiguracja i metadane, odbiór wyłączony | zespół (git) | tak |
 | `0007-zdarzenia-stripe-wylacznie-po-uuid-i-kliencie.md` | zdarzenia Stripe tylko po UUID konta i zapisanym kliencie | zespół (git) | tak |
+| `0010-adres-konta-jest-skrzynka-nexus-mail.md` | rejestracja z adresem `@nexus.mail.pl`, wyborem planu i skrzynką zakładaną przez Mail; `prompt=create` | zespół (git) | tak |
+| `0011-zdarzenia-konta-do-aplikacji.md` | webhook zdarzeń konta (usunięcie, dane ponad plan) z trwałą kolejką | zespół (git) | tak |
+| `0012-natychmiastowe-usuniecie-konta.md` | usunięcie konta bez karencji, koniec subskrypcji w Stripe | zespół (git) | tak |
+| `0013-brak-oplaty-30-dni-zachowania-danych.md` | brak opłaty: 30 dni zachowania danych, potem dane ponad plan bezpłatny | zespół (git) | tak |
+| `0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md` | wiadomości o blokadzie i odblokowaniu konta wychodzą domyślnie | zespół (git) | tak |
 
 ## Sprzątanie
 

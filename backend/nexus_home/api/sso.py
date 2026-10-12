@@ -222,6 +222,10 @@ async def _zakoncz_logowanie(request: Request, przebieg: Any, tozsamosc: sso.Toz
                 return "adres"
             if await konta.znajdz_konto(session, tozsamosc.email) is not None:
                 return "konto_istnieje"
+            if ustawienia.poczta_domena_kont:
+                # Konto zaczyna się od wyboru nazwy adresu w domenie kont (decyzja 33); zewnętrzne konto
+                # można połączyć dopiero z założonym kontem.
+                return "adres_wybor"
             if not przebieg.zgoda:
                 return "brak_konta"
             if not ustawienia.registration_open:

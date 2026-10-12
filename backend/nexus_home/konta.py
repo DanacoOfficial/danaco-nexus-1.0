@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import secrets
+import uuid
 from collections.abc import Collection
 from datetime import datetime, timedelta
 from typing import Any
@@ -21,7 +22,7 @@ from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import dziennik_bezpieczenstwa, sso, sync_usuwanie, wylogowanie_zaplecza
+from nexus_home import dziennik_bezpieczenstwa, sso, sync_usuwanie, wylogowanie_zaplecza, zdarzenia_aplikacji
 from nexus_home.api import auth
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
@@ -33,6 +34,9 @@ from nexus_home.models.konta import (
     PortalUser,
     PortalZmianaAdresu,
 )
+from nexus_home.models.administracja import CzynnoscAdministratora
+from nexus_home.models.poczta import STAN_CZEKA, WiadomoscPoczty
+from nexus_home.models.zdarzenia_aplikacji import CEL_MAIL, CEL_NEXUS, TYP_KONTO_USUNIETE
 from nexus_home.models.zgody import PortalZgoda
 from nexus_home.oidc.serwis import sprzataj as sprzataj_oidc
 from nexus_home.oidc.serwis import uniewaznij_konto, uniewaznij_sesje
@@ -63,8 +67,8 @@ class BladKonta(ValueError):
     """Niepoprawne dane konta (adres, hasło, zajęty adres)."""
 
 
-class UsuniecieWstrzymane(BladKonta):
-    """Konta nie można jeszcze usunąć: plan nadal się odnawia."""
+class AdresZajety(BladKonta):
+    """Konto o tym adresie już istnieje."""
 
 
 def sprawdz_adres_poczty(wartosc: str) -> str:
@@ -145,15 +149,25 @@ async def znajdz_konto(session: AsyncSession, email: str) -> PortalUser | None:
 
 
 async def utworz_konto(
-    session: AsyncSession, email: str, haslo: str, name: str = "", company: str = ""
+    session: AsyncSession,
+    email: str,
+    haslo: str,
+    name: str = "",
+    company: str = "",
+    identyfikator: uuid.UUID | None = None,
 ) -> PortalUser:
-    """Zakłada konto klienta; adres musi być wolny, hasło zgodne z polityką."""
+    """Zakłada konto klienta; adres musi być wolny, hasło zgodne z polityką.
+
+    ``identyfikator`` (``sub``) podaje rejestracja, która zna go przed zapisem konta (skrzynka w Nexus Mail
+    jest wiązana z ``sub``).
+    """
     adres = sprawdz_adres_poczty(email)
     sprawdz_haslo_polityka(haslo, adres)
-    zajety = BladKonta("Konto o tym adresie już istnieje. Zaloguj się albo odzyskaj hasło.")
+    zajety = AdresZajety("Konto o tym adresie już istnieje. Zaloguj się albo odzyskaj hasło.")
     if await znajdz_konto(session, adres) is not None:
         raise zajety
     user = PortalUser(
+        id=identyfikator or uuid.uuid4(),
         email=adres,
         password_hash=auth.hasher.hash(haslo),
         name=name.strip()[:120],
@@ -459,12 +473,22 @@ async def potwierdz_zmiane_adresu(session: AsyncSession, token: str) -> tuple[Po
 
 
 async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
-    """Usuwa konto klienta wraz z sesjami, tokenami OIDC i zgodami (operacja nieodwracalna).
+    """Usuwa konto klienta wraz z sesjami, tokenami OIDC, zgodami i wpisami audytowymi (nieodwracalnie).
 
-    W tej samej transakcji zgłasza usunięcie danych konta w serwerze Sync Nexus One
-    (``sync_usuwanie``): konto nie zniknie bez wpisu w kolejce.
+    W tej samej transakcji zgłasza usunięcie danych konta wszystkim aplikacjom: w serwerze Sync Nexus One
+    (``sync_usuwanie``) oraz w Nexusie i Nexus Mail (``zdarzenia_aplikacji``, typ ``konto-usuniete``). Konto nie
+    zniknie bez wpisów w kolejkach, a zdarzenia dochodzą natychmiast, bez okresu karencji (decyzja 35).
     """
     await sync_usuwanie.zglos(session, user.id)
+    await zdarzenia_aplikacji.zglos_wszystkim(
+        session, TYP_KONTO_USUNIETE, user.id, cele=(CEL_NEXUS, CEL_MAIL)
+    )
+    await session.execute(delete(CzynnoscAdministratora).where(CzynnoscAdministratora.konto_id == user.id))
+    await session.execute(
+        delete(WiadomoscPoczty).where(
+            WiadomoscPoczty.konto_id == user.id, WiadomoscPoczty.stan == STAN_CZEKA
+        )
+    )
     await usun_dane_oidc(session, user.id)
     await session.execute(delete(PortalSession).where(PortalSession.user_id == user.id))
     await session.execute(delete(PortalPasswordReset).where(PortalPasswordReset.user_id == user.id))
@@ -478,24 +502,29 @@ async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
     await session.delete(user)
 
 
-async def usun_konto_klienta(session: AsyncSession, user: PortalUser) -> None:
-    """Usunięcie konta na prośbę klienta: najpierw rozliczenia, potem ``usun_konto``.
-
-    Odnawiany plan wstrzymuje usunięcie — Stripe pobrałby kolejną opłatę za konto, którego nie ma.
-    Subskrypcja ze Stripe zostaje w bazie dla zdarzeń rozliczeniowych i faktur; pozostałe dane
-    rozliczeń konta znikają.
-    """
-    owner = str(user.id)
-    subskrypcja = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == owner))
+async def subskrypcja_do_zakonczenia(session: AsyncSession, user: PortalUser) -> str:
+    """Identyfikator odnawianej subskrypcji Stripe konta (do natychmiastowego zakończenia) albo pusty napis."""
+    subskrypcja = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(user.id)))
     if (
         subskrypcja is not None
         and subskrypcja.stripe_subscription_id
         and subskrypcja.status in STATUSY_UPRAWNIAJACE
-        and not subskrypcja.anuluj_na_koniec
     ):
-        raise UsuniecieWstrzymane(
-            "Konto ma odnawiany plan. Zrezygnuj z planu na stronie Plan i płatności, a potem usuń konto."
-        )
+        return subskrypcja.stripe_subscription_id
+    return ""
+
+
+async def usun_konto_klienta(session: AsyncSession, user: PortalUser) -> None:
+    """Usunięcie konta na prośbę klienta: najpierw rozliczenia, potem ``usun_konto``.
+
+    Usunięcie jest natychmiastowe (decyzja 35). Odnawiany plan kończy przed wywołaniem tej funkcji trasa
+    ``DELETE /api/konto`` (natychmiastowe anulowanie subskrypcji w Stripe, ``subskrypcja_do_zakonczenia``),
+    więc Stripe nie pobierze kolejnej opłaty za konto, którego nie ma. Subskrypcja ze Stripe zostaje w bazie
+    dla zdarzeń rozliczeniowych i faktur (obowiązek przechowywania dokumentów księgowych); pozostałe dane
+    rozliczeń konta znikają.
+    """
+    owner = str(user.id)
+    subskrypcja = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == owner))
     if subskrypcja is not None and not (subskrypcja.stripe_customer_id or subskrypcja.stripe_subscription_id):
         await session.delete(subskrypcja)
     await session.execute(delete(RuchKredytow).where(RuchKredytow.owner_id == user.id))

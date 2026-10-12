@@ -71,6 +71,7 @@ def test_aplikacja_pisze_dziennik_i_maskuje_tokeny_w_dzienniku_dostepu(tmp_path:
         with TestClient(create_app(ustawienia)) as klient:
             assert klient.get("/api/konto/stan").json() == {
                 "registration_open": True,
+                "domena_kont": "",
                 "captcha_klucz": "",
                 "klucze_dostepu": False,
             }
