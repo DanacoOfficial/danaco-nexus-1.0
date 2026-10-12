@@ -119,7 +119,7 @@ function describeCrypto(error: CryptoError): HumanError {
     case 'locked':
       return plain(error.detail.includes('backup') ? 'errors.cryptoBackup' : 'errors.cryptoLocked');
     case 'wrong-passphrase':
-      return plain('errors.cryptoPassphrase');
+      return plain(error.detail.includes('short') ? 'errors.cryptoPassphraseShort' : 'errors.cryptoPassphrase');
     case 'no-key':
       return plain('errors.cryptoNoKey');
     case 'no-recipient-key':

@@ -1,4 +1,4 @@
-/** Texts of the encryption screens (OpenPGP and S/MIME) of the native clients; the webmail has the same texts in its own catalog. */
+/** Texts of the encryption screens (OpenPGP and S/MIME) of all three clients; the webmail reads them through the translator of `client-core` too. */
 
 export const cryptoPl = {
   'crypto.title': 'Szyfrowanie wiadomości',
@@ -77,6 +77,7 @@ export const cryptoPl = {
   'errors.cryptoLocked': 'Klucze są zablokowane. Podaj hasło klucza.',
   'errors.cryptoBackup': 'Najpierw zapisz kopię klucza i potwierdź to w ustawieniach szyfrowania.',
   'errors.cryptoPassphrase': 'Hasło klucza jest błędne.',
+  'errors.cryptoPassphraseShort': 'Hasło klucza jest za krótkie: użyj co najmniej 8 znaków.',
   'errors.cryptoNoKey': 'Nie masz klucza dla tego adresu.',
   'errors.cryptoNoRecipientKey': 'Brak klucza dla: {addresses}. Dodaj klucz rozmówcy albo wyślij bez szyfrowania.',
   'errors.cryptoNotForMe': 'Ta wiadomość nie jest zaszyfrowana dla żadnego z Twoich kluczy.',
@@ -163,6 +164,7 @@ export const cryptoEn: Record<keyof typeof cryptoPl, string> = {
   'errors.cryptoLocked': 'The keys are locked. Enter the passphrase of the key.',
   'errors.cryptoBackup': 'First save a copy of the key and confirm it in the encryption settings.',
   'errors.cryptoPassphrase': 'The passphrase of the key is wrong.',
+  'errors.cryptoPassphraseShort': 'The passphrase of the key is too short: use at least 8 characters.',
   'errors.cryptoNoKey': 'You have no key for this address.',
   'errors.cryptoNoRecipientKey': 'No key for: {addresses}. Add the key of the correspondent or send without encryption.',
   'errors.cryptoNotForMe': 'This message is not encrypted for any of your keys.',
