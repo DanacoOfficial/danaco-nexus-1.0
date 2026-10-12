@@ -19,7 +19,7 @@
 | **Klasa dokumentu** | Nawigacja |
 | **Odbiorcy** | właściciel produktu · deweloper · architekt |
 | **Przeznaczenie** | Wykazuje decyzje architektoniczne i produktowe Nexus One zapisane w katalogu `docs/adr/`, z krótkim stanem każdej. |
-| **Zakres** | 73 decyzje z katalogu `docs/adr/`, ich stan i jednozdaniowe streszczenie |
+| **Zakres** | 74 decyzje z katalogu `docs/adr/`, ich stan i jednozdaniowe streszczenie |
 | **Poza zakresem** | treść decyzji — dokumenty w katalogu `docs/adr/`; wymagania — [Wymagania produktu](docs/architecture/prd.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](docs/README.md) |
 | **Dokumenty powiązane** | [Decyzje (katalog)](docs/adr/README.md) · [Wymagania produktu](docs/architecture/prd.md) · [Stan weryfikacji](docs/validation/gates.md) |
@@ -119,6 +119,7 @@ z odsyłaczem). Stany: „Przyjęta” (obowiązuje), „Przyjęta w części”
 | [Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](docs/adr/0077-android-apk-publication.md) | Przyjęta | Ustala skrypt `publish-android.sh` (przedsionek i produkcja bez nadpisywania produkcji z przedsionka), bramę podpisu kluczem wydania na produkcji oraz wpisy `apk` i `sklep` w wykazie pobrań strony produktu. |
 | [Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](docs/adr/0078-package-repository-not-public.md) | Przyjęta | Ustala, że repozytorium apt i dnf nie jest dostępne publicznie do wydania Linuksa (404 w bramie platformy), a pakiety zostają na serwerze; konfiguracja Nexus One bez zmian. |
 | [Schemat nexus rejestrowany przez instalator Windows](docs/adr/0079-nexus-scheme-in-the-windows-installer.md) | Przyjęta | Ustala, że instalator Chromium rejestruje schemat `nexus://` (wartość `direct_launch_url_scheme` w łatce `120`), więc odnośnik „Otwórz w Nexus One” działa po instalacji z `NexusOneSetup.exe`; potwierdzenie budową otwarte. |
+| [Windows bez podpisu Authenticode do czasu certyfikatu](docs/adr/0080-windows-unsigned-release.md) | Przyjęta | Ustala, że instalatory Windows wychodzą bez podpisu Authenticode, metainstalator dostaje podpis nośnikowy tylko na oznaczenie, publikacja ostrzega w dzienniku, a prawdziwy podpis dochodzi sam po dostarczeniu certyfikatu. |
 
 ---
 
