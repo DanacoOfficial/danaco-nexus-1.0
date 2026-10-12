@@ -101,7 +101,7 @@ W 156 `BrowserWindowInterface::GetFeatures().side_panel_ui()` nie istnieje; zast
 |---|---|
 | Budowa | żadnego celu Chromium nie zbudowano, więc nie ma potwierdzenia, że łatki i nakładka kompilują się w 156; dryf interfejsów poza czytanymi miejscami (inne wywołania Chromium z `browser/`, `services/`, `app/`) wykaże dopiero budowa `linux-x64-testing`; [Stan weryfikacji](../validation/gates.md) opisuje to jako niepotwierdzone budową |
 | Android | stan `kMigrateAccountManagerDelegate` i `AccountManagerDelegate.java` bez zmian względem 154 (raport konfliktów) |
-| Protokół Sync | `sync/apps/api/proto/chromium/REVISION` pozostaje na 154.0.8037.57: pliki `.proto` nie zostały ponownie pobrane i porównane; przegląd zmian protokołu w 156 jest zadaniem następnym |
+| Protokół Sync | wykonane 2026-10-12: kopia `.proto` (`sync/apps/api/proto/chromium`, `REVISION` 156.0.8078.25) odświeżona z tagu 156.0.8078.25 i klasy TypeScript wygenerowane `buf generate`; zmiany względem 154: nowy plik `autofill_entity_suppression_specifics.proto`, nowe pola opcjonalne (`context_token`, `pass_view_url`, `issue_time_unix_epoch_micros`, `glic_experimental_triggering_capabilities`, `skill.enabled`), `autofill_offer` i `web_apk` w `EntitySpecifics` oznaczone `deprecated` (`web_apk` jako `EmptySpecifics`); serwer Sync nie używa żadnego z usuniętych kształtów (sprawdzono przeszukaniem kodu), `tsc` serwera bez błędów; testów nie uruchomiono |
 | Dokumenty badań | `docs/research/*` opisują drzewo 154.0.8037.57 zainstalowane na serwerze (`tools/check-chromium-paths.py` czyta to drzewo); odświeżyć po instalacji drzewa 156 (`chromium-drzewo --wersja 156.0.8078.25`) |
 | Dane testowe WebUI | wersje `154.0.8037.1004` to dane przykładowe, a nie pin |
 
