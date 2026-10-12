@@ -191,7 +191,8 @@ def test_wylogowanie_bez_tokenu_to_strona_bez_nazwy_aplikacji(klient_poczty: Tes
 
 
 def test_klienci_poczty_w_wykazie() -> None:
-    assert {"nexus-mail-web", "nexus-mail-account-center", "nexus-mail-admin", MOBILE} <= set(KLIENCI)
+    oczekiwani = {WEB, "nexus-mail-account-center", "nexus-mail-admin", "nexus-mail-desktop", MOBILE}
+    assert oczekiwani <= set(KLIENCI)
     assert all(KLIENCI[nazwa].sciezka_powrotu is None for nazwa in KLIENCI if nazwa.startswith("nexus-mail"))
     powrot = f"{WYSTAWCA}/oauth/nexus-one/callback"
     assert adresy_klienta(KLIENCI["nexus-one-desktop"], WYSTAWCA, {}) == AdresyKlienta((powrot,), (powrot,))
@@ -299,12 +300,13 @@ def test_klient_poczty_dostaje_token_asystenta_i_uslugi_planu(klient_poczty: Tes
     assert tozsamosc["nexus_apps"] == ["nexus", "nexus-one", "nexus-mail"]
 
 
-def test_wykaz_klientow_ma_telefon_nexus_one_i_cztery_klienty_poczty() -> None:
+def test_wykaz_klientow_ma_telefon_nexus_one_i_piec_klientow_poczty() -> None:
     oczekiwani = {
         "nexus-one-android",
         "nexus-mail-web",
         "nexus-mail-account-center",
         "nexus-mail-admin",
+        "nexus-mail-desktop",
         "nexus-mail-mobile",
     }
     assert oczekiwani <= set(KLIENCI)

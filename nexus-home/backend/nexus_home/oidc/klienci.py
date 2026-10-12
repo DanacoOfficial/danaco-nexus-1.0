@@ -67,6 +67,7 @@ KLIENCI: dict[str, Klient] = {
         Klient("nexus-mail-web", "Nexus Mail"),
         Klient("nexus-mail-account-center", "Nexus Mail: skrzynki"),
         Klient("nexus-mail-admin", "Nexus Mail: administracja"),
+        Klient("nexus-mail-desktop", "Nexus Mail na komputer"),
         Klient("nexus-mail-mobile", "Nexus Mail na telefon"),
     )
 }
