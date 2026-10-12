@@ -8,8 +8,12 @@ import { CryptoError, type KeySummary } from './types.js';
 
 export interface SecretKeyInput {
   armored: string;
-  passphrase: string;
+  /** The passphrase, or a function that asks for it: it runs only for a key that is really needed. */
+  passphrase: string | (() => Promise<string>);
 }
+
+const passphraseOf = (secret: SecretKeyInput): Promise<string> =>
+  typeof secret.passphrase === 'string' ? Promise.resolve(secret.passphrase) : secret.passphrase();
 
 export interface PgpSignatureResult {
   /** Hex key ID of the signing key. */
@@ -100,6 +104,11 @@ export async function pgpChangePassphrase(secret: SecretKeyInput, passphrase: st
   return (await openpgp.encryptKey({ privateKey: unlocked, passphrase })).armor();
 }
 
+/** Throws `wrong-passphrase` when the passphrase does not open the secret key. */
+export async function pgpCheckPassphrase(secret: SecretKeyInput): Promise<void> {
+  await unlock(secret);
+}
+
 async function unlock(secret: SecretKeyInput): Promise<openpgp.PrivateKey> {
   let key: openpgp.PrivateKey;
   try {
@@ -108,7 +117,7 @@ async function unlock(secret: SecretKeyInput): Promise<openpgp.PrivateKey> {
     throw new CryptoError('invalid-key');
   }
   try {
-    return await openpgp.decryptKey({ privateKey: key, passphrase: secret.passphrase });
+    return await openpgp.decryptKey({ privateKey: key, passphrase: await passphraseOf(secret) });
   } catch {
     throw new CryptoError('wrong-passphrase');
   }
@@ -185,7 +194,7 @@ export async function pgpDecrypt(input: {
     const mine = candidate.getKeyIDs().some((id) => wanted.has(id.toHex()));
     if (!mine) continue;
     try {
-      decryptionKeys.push(await openpgp.decryptKey({ privateKey: candidate, passphrase: secret.passphrase }));
+      decryptionKeys.push(await openpgp.decryptKey({ privateKey: candidate, passphrase: await passphraseOf(secret) }));
     } catch {
       wrongPassphrase = true;
     }
