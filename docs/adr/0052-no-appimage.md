@@ -1,6 +1,6 @@
 # ADR-0052: Brak formatu AppImage
 
-- Status: proponowana (do potwierdzenia przez właściciela; do tego czasu AppImage nie jest wytwarzany)
+- Status: zaakceptowana (decyzja właściciela z 12.10.2026, pozycja 45 rejestru: Linux dostaje `.deb` i `.rpm` z repozytoriów z aktualizacjami, bez AppImage)
 - Data: 2026-10-11
 
 ## Kontekst
@@ -21,6 +21,8 @@ Użytkownik innej dystrybucji niż Debian, Ubuntu, Fedora, RHEL lub openSUSE kor
 (rozpakowanie do `/opt`).
 
 ## Konsekwencje
-- Wymaganie AppImage z PRD §4 uznaje się za nieobowiązujące w pierwszym wydaniu; PRD nie jest przepisywane, decyzja
-  jest tu.
-- Powrót do tematu wymaga decyzji właściciela (pytanie P-02 audytu: zakres platform i formatów).
+- Wymaganie AppImage z PRD §4 jest wykreślone decyzją właściciela z 12.10.2026 (pozycja 45): format Linuksa to `.deb` i `.rpm`
+  z podpisanych repozytoriów apt i dnf z aktualizacjami; `.tar.xz` zostaje dla innych dystrybucji.
+- PRD §4, `gates.md` (F8) i `DECISIONS.md` nie wymieniają AppImage jako wymagania; strona pobierania Nexus Home (zakres W6)
+  nie oferuje AppImage.
+- Powrót do tematu wymaga nowej decyzji właściciela.
