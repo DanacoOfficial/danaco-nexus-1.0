@@ -30,4 +30,5 @@ klucze należą do właściciela i nie ma ich w repozytorium.
 ## Konsekwencje
 
 - Do włączenia brakuje wyłącznie kluczy Turnstile (`dokumentacja/blokady.md`).
-- Widżet w Account Center należy do zakresu paneli; kontrakt pola: `captchaToken`.
+- Widżet w Account Center został usunięty razem z formularzem zakładania skrzynki (ADR-0105, decyzje 33 i 34): CAPTCHA jest przy rejestracji konta w Nexus Home. Kontrakt pola `captchaToken`
+  serwera nie jest już używany przez żadną aplikację paneli.
