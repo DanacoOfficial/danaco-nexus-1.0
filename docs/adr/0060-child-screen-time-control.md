@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Kontrola czasu u dziecka |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Status decyzji** | Przyjęta w wariancie „okno godzin dostępu” (decyzja właściciela z 2026-10-12); kod i testy napisane, niezbudowane; Nexus nie wysyła jeszcze pola `access_windows` |
+| **Status decyzji** | Przyjęta w wariancie „okno godzin dostępu” (decyzja właściciela z 2026-10-12); kod i testy napisane, niezbudowane; Nexus wysyła pole `access_windows` od rewizji `0010` (zgodność z tą decyzją potwierdził zespół Nexusa punkt po punkcie) |
 | **Odbiorcy** | deweloper · zespół Nexusa · zespół Nexus Home |
 | **Przeznaczenie** | Ustala kontrolę czasu dziecka jako okno godzin dostępu w filtrze nawigacji przeglądarki i opisuje pole `access_windows` odpowiedzi `zasady-profilu`. |
 | **Zakres** | rozważone opcje, format pola `access_windows`, zachowanie przeglądarki, strona blokady, strefa czasowa, wymagania wobec Nexusa i Nexus Home |
@@ -81,7 +81,7 @@ Wybrano opcję 2.
 
 | Zakres | Wymaganie |
 |---|---|
-| Nexus | dodać do ustawień dziecka (`ZasadyDziecka`, zapis ustawień w `rodzina-firma`) pole godzin dostępu i oddawać je jako `access_windows` w `zasady_profilu` dla `kind: "family"`; kontrakt z gałęzi głównej Nexusa (commit `1664f715`) takiego pola nie ma, a `zasady_chromium` zwraca tylko zasady Chromium |
+| Nexus | dodać do ustawień dziecka (`ZasadyDziecka`, zapis ustawień w `rodzina-firma`) pole godzin dostępu i oddawać je jako `access_windows` w `zasady_profilu` dla `kind: "family"`; wykonane w Nexusie (rewizja `0010`); wcześniejszy kontrakt z gałęzi głównej (commit `1664f715`) takiego pola nie miał |
 | Nexus Home | edytor godzin w panelu rodzica i zapis przez punkt wewnętrzny Nexusa |
 
 ---
