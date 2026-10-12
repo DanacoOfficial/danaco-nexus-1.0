@@ -1,0 +1,37 @@
+# przegladarka/webui/src/pages/history — Panel historii
+
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+## Cel
+Panel boczny z historią przeglądania (własny moduł Nexus).
+
+## Kto korzysta
+Użytkownik przeglądarki; dewelopersi stron WebUI.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten wykaz | człowiek | tak |
+| `index.html`, `main.ts` | punkt wejścia panelu | człowiek | tak |
+| `history-app.ts` | komponent panelu | człowiek | tak |
+
+## Sprzątanie
+Katalog nie zawiera plików tymczasowych.
+
+---
+
+*Koniec dokumentu. przegladarka/webui/src/pages/history — Panel historii — Nawigacja, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../../../../LICENSE). Kontakt: support@danaco-group.pl*

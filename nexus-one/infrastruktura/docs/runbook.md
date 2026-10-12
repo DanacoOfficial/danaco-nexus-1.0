@@ -1,8 +1,47 @@
-# Runbook usług Nexus
+# Nexus One — Runbook usług
 
-## Produkcja i przedsionek na danaco-nexus (od 2026-10-01, ADR-0046)
-Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.conf`); opis wersji i etapów:
-`deploy/stos/README.md`.
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Runbook usług |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | administrator usług · dyżurny |
+| **Przeznaczenie** | Zbiera polecenia operacyjne, kontrolę zdrowia, typowe zdarzenia, zasady kopii zapasowych i rotacji kluczy usług Nexus One na serwerze danaco-nexus. |
+| **Zakres** | polecenia wydań i stanu stosów, kontrola zdrowia, typowe zdarzenia, brak kopii zapasowych, rotacja kluczy, brama brzegowa |
+| **Poza zakresem** | układ stosu — [Stos etapu i wydania](../deploy/stos/README.md); testy na żywo — [E2E Nexus One](../e2e/README.md) |
+| **Dokument nadrzędny** | [Infrastruktura Nexus One](../README.md) |
+| **Dokumenty powiązane** | [Stos etapu i wydania](../deploy/stos/README.md) · [Wdrożenie usług](deployment.md) · [E2E Nexus One](../e2e/README.md) · [Natychmiastowe usunięcie konta Nexus One](../../docs/adr/0070-immediate-account-erasure.md) |
+| **Źródła normatywne** | `infrastruktura/deploy/stos/` · `infrastruktura/deploy/publish-packages.sh` · `infrastruktura/e2e/nexus-staging-smoke.py` |
+| **Zasada nadrzędna** | Nexus One nie wprowadza własnych kopii zapasowych ani celów odtwarzania; kopia profilu użytkownika jest funkcją produktu, a nie kopią operacyjną. |
+
+---
+
+## Spis treści
+
+1. [Polecenia (od 2026-10-01)](#1-polecenia-od-2026-10-01)
+2. [Kontrola zdrowia](#2-kontrola-zdrowia)
+3. [Typowe zdarzenia](#3-typowe-zdarzenia)
+4. [Brak kopii zapasowych](#4-brak-kopii-zapasowych)
+5. [Rotacja kluczy](#5-rotacja-kluczy)
+6. [Brama brzegowa](#6-brama-brzegowa)
+
+---
+
+## 1. Polecenia (od 2026-10-01)
+
+Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.conf`); opis wersji i etapów: [Stos etapu i wydania](../deploy/stos/README.md).
 
 | Zadanie | Polecenie |
 |---|---|
@@ -13,37 +52,57 @@ Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.
 | stan stosów | `systemctl status nexus-one@produkcja nexus-one@przedsionek` |
 | logi usługi | `docker logs nexus-one-<etap>-<usługa>-1` (`account-api`, `account-sync`, `update-server`) |
 | zdrowie z zewnątrz | `curl https://api.danaco-nexus.pl/nexus-one2/update/healthz` (200) |
-| lista zagrożeń | `systemctl list-timers 'nexus-one-zagrozenia@*'` (03:20 codziennie), ręcznie `sudo systemctl start nexus-one-zagrozenia@<etap>` |
-| pakiety Linux | `deploy/publish-packages.sh` (apt + dnf w `dist/repo`) |
+| lista zagrożeń | `systemctl list-timers 'nexus-one-zagrozenia@*'` (codziennie o 03:20), ręcznie `sudo systemctl start nexus-one-zagrozenia@<etap>` |
+| pakiety Linux | `deploy/publish-packages.sh` (apt i dnf w `dist/repo`) |
 | przeładowanie katalogu wydań | `docker kill -s HUP nexus-one-<etap>-update-server-1` |
 | test na żywo | `python3 e2e/nexus-staging-smoke.py` (przedsionek; test dymny wersji robi to sam) |
 
-Usunięcie konta czyści dane Sync (`POST /wewnetrzne/konta/<sub>/usun` z sekretem,
-kontrakt Nexusa rozdz. 6). Klucze (CUP 2, OpenPGP) i sekrety etapów: `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/`.
+Usunięcie konta w Nexus Home czyści konto Nexus One (`POST /wewnetrzne/konta/<sub>/usun` z sekretem, [Natychmiastowe usunięcie konta Nexus One](../../docs/adr/0070-immediate-account-erasure.md)).
+Klucze (CUP 2, OpenPGP) i sekrety etapów leżą w `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/`.
 
-## Kontrola zdrowia
-`GET /health/live` i `/health/ready` na API i Sync, `GET /healthz` na serwerze aktualizacji.
-Migracje schematu kończą się przed startem API (usługa jednorazowa stosu). Dawny lokalny stos
-(`compose/`, portale, E2E F14) usunięto 11.10.2026; testy na żywo opisuje `e2e/README.md`.
+---
 
-## Typowe zdarzenia
+## 2. Kontrola zdrowia
+
+`GET /health/live` i `/health/ready` na fasadzie konta i Sync, `GET /healthz` na serwerze aktualizacji. Migracje schematu kończą się przed startem API (usługa jednorazowa stosu). Dawny lokalny stos (`compose/`, portale)
+usunięto 2026-10-11; testy na żywo opisuje [E2E Nexus One](../e2e/README.md).
+
+---
+
+## 3. Typowe zdarzenia
 
 | Objaw | Sprawdzenie | Działanie |
 |---|---|---|
-| API zwraca 503 na `/health/ready` | `docker logs nexus-one-<etap>-<usługa>-1`; stan `postgres`, `valkey` | przywrócić zależność; API wraca samo |
-| Przeglądarki nie synchronizują | logi `account-sync` (błędy `NOT_MY_BIRTHDAY`, 401) | 401: sprawdzić klucze podpisu tokenów Home, zegar hosta |
+| API zwraca 503 na `/health/ready` | `docker logs nexus-one-<etap>-<usługa>-1`; stan `postgres` i `valkey` | przywrócić zależność; API wraca samo |
+| Przeglądarki nie synchronizują | logi `account-sync` (błędy `NOT_MY_BIRTHDAY`, 401) | przy 401 sprawdzić klucze podpisu tokenów Home i zegar hosta |
 | Klienci nie dostają aktualizacji | `update-server` `/healthz`, katalog `RELEASES_FILE` | sprawdzić wpis wydania i wersję klucza CUP (`CUP_KEYS`) |
-| Filtr rodzinny nie działa u dziecka | odpowiedź `GET /api/nexus-one/zasady-profilu` dla konta dziecka (Nexus, ADR-0059); plik `Nexus Profile Policy.json` w profilu | filtr to zasady Chromium `URLBlocklist`/`URLAllowlist`; stare API `/v1/me/family/*` w Sync odpowiada 410 |
+| Filtr rodzinny nie działa u dziecka | odpowiedź `GET /api/nexus-one/zasady-profilu` dla konta dziecka (Nexus); plik `Nexus Profile Policy.json` w profilu | filtr to zasady Chromium `URLBlocklist` i `URLAllowlist`; stare API `/v1/me/family/*` w Sync odpowiada 410 |
 
-## Brak kopii zapasowych
-Nexus One nie wprowadza własnych kopii zapasowych, testów odtwarzania ani celów RPO i RTO (decyzja właściciela,
-pozycja 10 rejestru). Kopia profilu użytkownika w panelu Cloud to funkcja produktu, nie kopia operacyjna (ADR-0055).
-Sekrety (klucze CUP, klucz szyfrowania kluczy): magazyn sekretów, nigdy w repozytorium.
+---
 
-## Rotacja kluczy
-- Klucze podpisu tokenów: prowadzi Nexus Home (ADR-0051).
-- Klucz CUP: nowa wersja w `CUP_KEYS` na serwerze, potem wydanie przeglądarki z nową wersją klucza;
-  stara wersja zostaje, dopóki klienci ją używają.
+## 4. Brak kopii zapasowych
 
-## Proxy brzegowe
-TLS i nagłówki zapewnia Caddy Nexusa (ADR-0040); Nexus One nie ma własnego proxy.
+Nexus One nie wprowadza własnych kopii zapasowych, testów odtwarzania ani celów RPO i RTO (decyzja właściciela). Kopia profilu użytkownika w panelu plików to funkcja produktu, a nie kopia operacyjna
+([Kopia profilu: stan i warianty](../../docs/adr/0055-profile-backup-options.md)). Sekrety (klucze CUP, klucz szyfrowania kluczy) leżą w magazynie sekretów, nigdy w repozytorium.
+
+---
+
+## 5. Rotacja kluczy
+
+- Klucze podpisu tokenów Home prowadzi Nexus Home ([Konta wyłącznie w Nexus Home](../../docs/adr/0051-accounts-only-in-nexus-home.md)).
+- Klucz CUP: nowa wersja w `CUP_KEYS` na serwerze, potem wydanie przeglądarki z nową wersją klucza; stara wersja zostaje, dopóki klienci jej używają.
+
+---
+
+## 6. Brama brzegowa
+
+TLS i nagłówki zapewnia Caddy Nexusa ([Decyzje właściciela z 30.09.2026](../../docs/adr/0040-owner-decisions-2026-09-30.md)); Nexus One nie ma własnego proxy.
+
+---
+
+*Koniec dokumentu. Runbook usług — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

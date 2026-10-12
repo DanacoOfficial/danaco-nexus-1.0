@@ -1,55 +1,97 @@
+# Nexus One — Szyfrowanie end-to-end w Sync: hasło synchronizacji dla danych wrażliwych
+
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Szyfrowanie end-to-end w Sync: hasło synchronizacji dla danych wrażliwych |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Przyjęta (2026-09-29) |
+| **Odbiorcy** | deweloper · osoba odpowiedzialna za bezpieczeństwo |
+| **Przeznaczenie** | Ustala, że dane wrażliwe synchronizują się wyłącznie jako szyfrogram wyprowadzony z hasła synchronizacji, którego serwer nie zna. |
+| **Zakres** | porównanie trybów szyfrowania Nigori, zasady przyjmowania typów wrażliwych, obsługa odrzuceń, krok w przeglądarce |
+| **Poza zakresem** | protokół Sync — [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md); odzyskiwanie hasła przez zaufane urządzenia — kierunek rozwoju opisany w rozdz. 4 |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md) · [Tokeny dostępu i sesje fasady konta](0015-auth-tokens.md) · [Nexus Sync](../../sync/docs/sync.md) |
+| **Źródła normatywne** | `sync/apps/api/src/sync/sync.service.ts` · `sync/apps/api/test/integration/sync.test.ts` · `sync/docs/sync.md` |
+| **Zasada nadrzędna** | Serwer wydaje klucze keystore wymagane przez protokół, ale nie używa ich do odczytu danych wrażliwych. |
+
 ---
-status: accepted
-date: 2026-09-30
-decision-makers: Nexus One Engineering
-refines: ADR-0005
+
+## Spis treści
+
+1. [Kontekst i problem](#1-kontekst-i-problem)
+2. [Rozważane warianty](#2-rozważane-warianty)
+3. [Decyzja](#3-decyzja)
+4. [Konsekwencje](#4-konsekwencje)
+
 ---
 
-# ADR-0021. Szyfrowanie end-to-end w Nexus Sync: obowiązkowe hasło synchronizacji dla danych wrażliwych
+## 1. Kontekst i problem
 
-## Kontekst i problem
+Decyzja o serwerze Sync ([Serwer protokołu Chromium Sync](0005-sync-protocol-server.md)) zakłada, że hasła i dane wrażliwe
+szyfruje klucz nieznany serwerowi. W protokole Chromium Sync nowy profil inicjalizuje Nigori w trybie
+`KEYSTORE_PASSPHRASE`: klucz szyfrujący jest pochodną kluczy keystore wydawanych przez serwer
+(`GetUpdatesResponse.encryption_keys`). Serwer znający klucze keystore może odszyfrować dane, więc to nie jest szyfrowanie
+end-to-end. Klient nie zainicjalizuje Nigori bez kluczy keystore, dlatego serwer musi je wydawać.
 
-ADR-0005 zakłada, że hasła i dane wrażliwe są szyfrowane kluczem, którego serwer nie zna. W protokole
-Chromium Sync nowy profil inicjalizuje Nigori w trybie `KEYSTORE_PASSPHRASE`: klucz szyfrujący jest
-pochodną **kluczy keystore wydawanych przez serwer** (`GetUpdatesResponse.encryption_keys`). Serwer,
-który zna klucze keystore, może odszyfrować dane — to nie jest szyfrowanie end-to-end. Klient nie
-zainicjalizuje Nigori bez kluczy keystore
-(`components/sync/nigori/nigori_sync_bridge_impl.cc`, `kNigoriMissingKeystoreKeysDuringInitialSync`),
-więc serwer musi je wydawać.
+---
 
-## Rozważane warianty
+## 2. Rozważane warianty
 
 | Kryterium | A. Keystore (domyślny Chromium) | B. Hasło synchronizacji (`CUSTOM_PASSPHRASE`) wymagane dla danych wrażliwych | C. Trusted vault (`TRUSTED_VAULT_PASSPHRASE`) |
 |---|---|---|---|
 | Serwer może odszyfrować hasła | tak | nie (scrypt po stronie klienta, `nigori.cc`) | nie |
-| Zmiany w przeglądarce | brak | przepływ ustawienia hasła przy włączaniu Sync (istniejący UI Chromium) | serwer „security domain” + klient `components/trusted_vault` |
-| Zmiany w serwerze | brak | wymuszenie typu hasła dla danych wrażliwych | nowa usługa i protokół vault |
+| Zmiany w przeglądarce | brak | krok ustawienia hasła przy włączaniu Sync (istniejący interfejs Chromium) | serwer „security domain” i klient `components/trusted_vault` |
+| Zmiany w serwerze | brak | wymuszenie szyfrowania typów wrażliwych | nowa usługa i protokół |
 | Utrata hasła | brak ryzyka | dane wrażliwe nie do odzyskania (reset Sync) | odzyskiwanie przez zaufane urządzenia |
-| Zgodność z wymaganiem E2E | nie | tak | tak |
+| Zgodność z wymaganiem end-to-end | nie | tak | tak |
 
-## Decyzja
+---
 
-Wariant B.
+## 3. Decyzja
 
-1. Serwer wydaje klucze keystore (wymóg protokołu); przechowuje je zaszyfrowane KEK (ADR-0015) i nie
-   używa ich do odczytu danych.
-2. Typy wrażliwe — `PASSWORDS`, `WIFI_CONFIGURATIONS`, `AUTOFILL_WALLET_*`, `CONTACT_INFO`,
-   `PASSWORD_SHARING_INVITATION` — serwer przyjmuje wyłącznie wtedy, gdy Nigori konta ma
-   `passphrase_type = CUSTOM_PASSPHRASE`, a `EntitySpecifics` zawiera tylko pole `encrypted`.
-   W przeciwnym razie odpowiedź elementu to `TRANSIENT_ERROR` z komunikatem
-   `sync_passphrase_required`: klient zachowuje zmianę lokalnie i ponawia ją po ustawieniu hasła,
-   więc nic nie ginie.
-3. Serwer odrzuca (`INVALID_MESSAGE`) zmianę Nigori z `CUSTOM_PASSPHRASE` z powrotem na keystore —
-   obniżenie ochrony wymaga jawnego wyczyszczenia danych Sync (`CLEAR_SERVER_DATA`) przez właściciela.
-4. Przeglądarka (F8): przy włączaniu Sync kontem Nexus pokazuje krok ustawienia hasła synchronizacji
-   (`SyncUserSettings::SetEncryptionPassphrase`), z informacją o braku możliwości odzyskania.
-5. Wariant C pozostaje kierunkiem rozwoju dla odzyskiwania hasła (nowy ADR, gdy powstanie usługa vault).
+Wybrano wariant B.
 
-## Konsekwencje
+1. Serwer wydaje klucze keystore (wymóg protokołu), przechowuje je zaszyfrowane kluczem KEK
+   ([Tokeny dostępu i sesje fasady konta](0015-auth-tokens.md)) i nie używa ich do odczytu danych.
+2. Typy wrażliwe (`PASSWORDS`, `WIFI_CONFIGURATIONS`, `AUTOFILL_WALLET_*`, `CONTACT_INFO`, `PASSWORD_SHARING_INVITATION`)
+   serwer przyjmuje wyłącznie wtedy, gdy Nigori konta ma `passphrase_type = CUSTOM_PASSPHRASE`, a `EntitySpecifics`
+   zawiera tylko pole `encrypted`. W przeciwnym razie odpowiedź elementu to `TRANSIENT_ERROR` z komunikatem
+   `sync_passphrase_required`: klient zachowuje zmianę lokalnie i ponawia ją po ustawieniu hasła, więc nic nie ginie.
+3. Serwer odrzuca (`INVALID_MESSAGE`) zmianę Nigori z `CUSTOM_PASSPHRASE` z powrotem na keystore; obniżenie ochrony
+   wymaga jawnego wyczyszczenia danych Sync (`CLEAR_SERVER_DATA`).
+4. Przeglądarka przy włączaniu Sync kontem Nexus pokazuje krok ustawienia hasła synchronizacji
+   (`SyncUserSettings::SetEncryptionPassphrase`) z informacją o braku możliwości odzyskania.
+5. Wariant C pozostaje kierunkiem rozwoju odzyskiwania hasła; wymaga osobnej decyzji, gdy powstanie usługa vault.
 
-- Dobre: hasła i dane wrażliwe są szyfrowane kluczem wyprowadzonym po stronie klienta; wyciek bazy
-  ani administrator serwera nie ujawniają ich treści (test bramki F5).
-- Dobre: pozostałe typy (zakładki, historia, ustawienia) synchronizują się bez hasła, a po jego
-  ustawieniu Chromium szyfruje także je (`encrypt_everything`).
-- Złe: użytkownik musi zapamiętać dodatkowe hasło; jego utrata oznacza utratę zsynchronizowanych
-  haseł (kopie lokalne na urządzeniach pozostają).
+---
+
+## 4. Konsekwencje
+
+- Hasła i dane wrażliwe są szyfrowane kluczem wyprowadzonym po stronie klienta; wyciek bazy ani administrator serwera
+  nie ujawniają ich treści, co sprawdza test integracyjny Sync.
+- Pozostałe typy (zakładki, historia, ustawienia) synchronizują się bez hasła, a po jego ustawieniu Chromium szyfruje także je
+  (`encrypt_everything`).
+- Użytkownik musi zapamiętać dodatkowe hasło; jego utrata oznacza utratę zsynchronizowanych haseł, a kopie lokalne na
+  urządzeniach pozostają.
+
+---
+
+*Koniec dokumentu. Szyfrowanie end-to-end w Sync: hasło synchronizacji dla danych wrażliwych — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

@@ -17,6 +17,7 @@ const BODIES: Record<string, string> = {
   cloud: '<nexus-cloud-app></nexus-cloud-app>',
   newtab: '<nexus-newtab-app></nexus-newtab-app>',
   'protection-warning': '<nexus-protection-warning-app></nexus-protection-warning-app>',
+  'access-blocked': '<nexus-access-blocked-app></nexus-access-blocked-app>',
 };
 
 const params = new URLSearchParams(location.search);

@@ -1,15 +1,18 @@
-# Changelog
+# Dziennik zmian
 
-Wpisy generuje release-please z historii commitów w konwencji Conventional Commits.
+Wpisy prowadzi się ręcznie na podstawie historii commitów w konwencji Conventional Commits.
 
 ## 1.0.0 (niewydane)
 
-### Features
+### Dodano
 
-- API kont: rejestracja z weryfikacją e-mail, logowanie hasłem (Argon2id) z blokadą po nieudanych próbach, sesje i rotacja refresh tokenów z wykrywaniem ponownego użycia, JWT EdDSA z JWKS.
-- MFA: TOTP (RFC 6238) z kodami zapasowymi, passkeys (WebAuthn Level 3) jako logowanie i drugi składnik.
-- Tożsamości zewnętrzne: Google, Microsoft, Apple (OIDC), GitHub (OAuth 2.0); SSO organizacji (OIDC, SAML 2.0) po weryfikacji domeny rekordem DNS TXT.
-- Serwer OAuth 2.1 dla przeglądarki zgodny z Gaia (ADR-0019).
-- Subskrypcje z dostawcą płatności (Stripe) przez interfejs `PaymentProvider`; awatary w Nexus Cloud; eksport i usunięcie danych (RODO).
-- Rodzina (ADR-0033): zaproszenie dziecka kodem, filtr treści dostarczany przez Nexus Sync jako zarządzane preferencje (odtwarzane po resecie, zmiany z przeglądarki dziecka odrzucane), sekcja „Rodzina” w portalu.
-- Portal webowy (React): logowanie, MFA, rejestracja, odzyskiwanie hasła, profil, bezpieczeństwo, sesje i urządzenia, subskrypcja, prywatność, organizacje, aktywność; klient generowany z OpenAPI.
+- Fasada OAuth/Gaia dla Chromium z wymianą tokenu Nexus Home (RFC 8693) i odnowieniem tokenu; punkt JWKS z kluczami Ed25519 ([Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](../docs/adr/0019-browser-authentication.md)).
+- Serwer protokołu Chromium Sync z szyfrowaniem end-to-end hasłem synchronizacji ([Serwer protokołu Chromium Sync z szyfrowaniem end-to-end](../docs/adr/0005-sync-protocol-server.md)).
+- Plan konta odczytywany z Nexus Home i limity Sync ([Serwer Sync](docs/sync.md)).
+- Natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home ([Natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home](../docs/adr/0070-immediate-account-erasure.md)) oraz odbiór wylogowania kanałem zwrotnym
+  ([Odbiorca wylogowania jednokrotnego (back-channel logout) w Sync](../docs/adr/0063-backchannel-logout-receiver-in-sync.md)).
+
+### Usunięto
+
+- Rejestracja, logowanie hasłem, MFA, tożsamości zewnętrzne, subskrypcje i portal webowy: konta prowadzi wyłącznie Nexus Home ([Konta wyłącznie w Nexus Home](../docs/adr/0051-accounts-only-in-nexus-home.md)).
+- Panel rodzica i filtr treści dostarczany przez Sync: rodziny i zasady prowadzi Nexus ([Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](../docs/adr/0059-families-and-organisations-in-nexus.md)); stare trasy odpowiadają 410.

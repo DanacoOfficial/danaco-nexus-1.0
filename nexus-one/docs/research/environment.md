@@ -1,21 +1,59 @@
-# Środowisko wykonawcze — Faza 0
+# Nexus One — Środowisko budujące i przypięta wersja Chromium
+
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Środowisko budujące i przypięta wersja Chromium |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | deweloper · wydawca przeglądarki · administrator serwera budującego |
+| **Przeznaczenie** | Zapisuje stan hosta `danaco-nexus` jako środowiska budowy Chromium (sprzęt, narzędzia) z dnia weryfikacji oraz wersję, na której powstała nakładka. |
+| **Zakres** | sprzęt i system, narzędzia i ich wersje, przypięta wersja 154.0.8037.57 użyta w badaniach, wniosek o wymaganiach budowy |
+| **Poza zakresem** | bieżąca przypięta wersja 156 — [Przejście na Chromium 156](../adr/0073-chromium-156.md); procedura przejścia — [Procedura przejścia na nową wersję Chromium](../adr/0058-chromium-update-procedure.md) |
+| **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
+| **Dokumenty powiązane** | [Przejście na Chromium 156](../adr/0073-chromium-156.md) · [System budowy](build-system.md) · [Blokady](../../BLOCKERS.md) |
+| **Źródła normatywne** | `przegladarka/CHROMIUM_VERSION` · `przegladarka/CHROMIUM_REVISION` · `przegladarka/scripts/env.sh` |
+| **Zasada nadrzędna** | Dane tego dokumentu pochodzą z weryfikacji 2026-09-29; przypięta wersja Chromium jest od 2026-10-12 inna (156.0.8078.25). |
+
+---
+
+## Spis treści
+
+1. [Sprzęt i system](#1-sprzęt-i-system)
+2. [Narzędzia](#2-narzędzia)
+3. [Chromium użyty w badaniach](#3-chromium-użyty-w-badaniach)
+4. [Wniosek](#4-wniosek)
+
+---
+
+## 1. Sprzęt i system
 
 Data weryfikacji: 2026-09-29. Host: `danaco-nexus`.
 
-## Sprzęt i system
-
 | Parametr | Wartość | Wymaganie budowy Chromium | Ocena |
 |---|---|---|---|
-| CPU | AMD Ryzen 9 9950X, 16 rdzeni / 32 wątki (`nproc` = 32) | min. 16 rdzeni | spełnione |
-| RAM | 125 GiB (+15 GiB swap) | 64 GB zalecane | spełnione |
-| Dysk `/danaco` | 1,7 TB RAID (2× Samsung PM9A3 NVMe), 797 GB wolne | 250 GB SSD | spełnione |
+| CPU | AMD Ryzen 9 9950X, 16 rdzeni i 32 wątki (`nproc` równe 32) | co najmniej 16 rdzeni | spełnione |
+| RAM | 125 GiB (i 15 GiB swap) | zalecane 64 GB | spełnione |
+| Dysk | 1,7 TB RAID (2× Samsung PM9A3 NVMe), 797 GB wolne | 250 GB SSD | spełnione |
 | System | Ubuntu 26.04.1 LTS, jądro 7.0.0-34, glibc 2.43 | Linux x86_64 | spełnione |
 
-Uwaga operacyjna: na tym samym hoście w tym samym czasie działa niezależna sesja budująca drzewo Chromium
-w `/danaco/nexus-one1` (ten sam dysk i procesor). Kompilacja Nexus One uruchamiana jest z `nice`/`ionice`,
-a czasy kompilacji w raportach nie są porównywane między sesjami.
+Uwaga operacyjna: na tym samym hoście w tym samym czasie działała niezależna sesja budująca drzewo Chromium dla innego obszaru roboczego (ten sam dysk i procesor).
+Kompilacja Nexus One jest uruchamiana z `nice` i `ionice`, a czasy kompilacji w raportach nie są porównywane między sesjami.
 
-## Narzędzia
+---
+
+## 2. Narzędzia
 
 | Narzędzie | Wersja | Uwagi |
 |---|---|---|
@@ -26,26 +64,24 @@ a czasy kompilacji w raportach nie są porównywane między sesjami.
 | npm | 11.19.1 | |
 | go | 1.26.0 | |
 | clang (systemowy) | 21.1.8 | Chromium używa własnego clang z `third_party/llvm-build` |
-| ninja | 1.13.2 | Chromium używa siso/ninja z `third_party` |
+| ninja | 1.13.2 | Chromium używa siso i ninja z `third_party` |
 | gn | brak w PATH | dostarczany przez `buildtools/linux64/gn` po `gclient runhooks` |
-| depot_tools | klon HEAD, `./tools/depot_tools` | `DEPOT_TOOLS_UPDATE=0`, cache w `/danaco-nexus/danaco-cache/konta/admin/xdg/nexus-one` |
-| actionlint | 1.7.12 | bramka F12 |
+| depot_tools | klon HEAD, `./tools/depot_tools` | `DEPOT_TOOLS_UPDATE=0`, pamięć podręczna w katalogu cache konta |
 | trivy | 0.74.0 | skan kontenerów i systemu plików |
-| gitleaks | 8.30.1 | |
-| osv-scanner | 2.6.0 | |
-| semgrep, codeql, zap | `/danaco-nexus/danaco-programs/bin` | SAST / DAST |
-| PostgreSQL | 18.6 (`postgres`, `pg_ctl`) | stos natywny testów integracyjnych |
+| gitleaks | 8.30.1 | skan sekretów |
+| osv-scanner | 2.6.0 | skan zależności |
+| semgrep, codeql, zap | `/danaco-nexus/danaco-programs/bin` | analiza statyczna i dynamiczna |
+| PostgreSQL | 18.6 (`postgres`, `pg_ctl`) | baza testów |
 | Valkey | 9.1.2 | zgodny z protokołem Redis |
-| Chrome for Testing | 153.0.8010.36 | przeglądarka referencyjna testów WebUI/portali |
-| llama-server | 0.5.0-dev | serwer modeli z API zgodnym z OpenAI |
-| Inkscape 1.4.3, rsvg-convert 2.61.3, ImageMagick 7.1.2 | | generowanie assetów z SVG |
-| docker | 29.1.3 + Compose 2.40 (zainstalowany na hoście 12:22 UTC, data-root `/danaco-nexus/danaco-cache/docker`) | B-01 rozwiązane |
-| act | brak | kroki workflowów uruchamiane lokalnie skryptem równoważnym (F12) |
-| Ollama | brak | patrz `BLOCKERS.md`; binarium użytkownika lub llama-server |
-| Microsoft Edge | brak | porównanie wydajności w F11 — `BLOCKERS.md` |
-| ClamAV | brak | patrz `BLOCKERS.md` |
+| Chrome for Testing | 153.0.8010.36 | przeglądarka referencyjna testów WebUI |
+| Inkscape 1.4.3, rsvg-convert 2.61.3, ImageMagick 7.1.2 | | generowanie zasobów z SVG |
+| docker | 29.1.3 z Compose 2.40 (data-root w katalogu cache serwera) | testy integracyjne i stos Compose |
+| Microsoft Edge | brak | porównanie wydajności wymaga zewnętrznego zasobu ([Blokady](../../BLOCKERS.md)) |
+| ClamAV | brak | nie jest już potrzebny: usługa plików Nexus One została wycofana |
 
-## Chromium
+---
+
+## 3. Chromium użyty w badaniach
 
 | Pole | Wartość |
 |---|---|
@@ -55,13 +91,23 @@ a czasy kompilacji w raportach nie są porównywane między sesjami.
 | Pozycja gałęzi main | 1689415 |
 | Źródło | `https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Linux` |
 
-Wersja przypięta w `przegladarka/CHROMIUM_VERSION`, commit w `przegladarka/CHROMIUM_REVISION`
-(tag może zostać przesunięty, skrót commitu nie; `scripts/sync.sh` porównuje oba po pobraniu).
+Wersja przypięta w `przegladarka/CHROMIUM_VERSION`, a commit w `przegladarka/CHROMIUM_REVISION` (tag może zostać przesunięty, skrót commitu nie; `scripts/sync.sh`
+porównuje oba po pobraniu). Od 2026-10-12 pin wskazuje 156.0.8078.25 ([Przejście na Chromium 156](../adr/0073-chromium-156.md)); drzewo 154 zostaje na serwerze jako
+źródło ścieżek sprawdzanych przez `./tools/check-chromium-paths.py`.
 
-Drzewo: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus-one/chromium/src` (poza repozytoriami, w `.gitignore`), pobierane bez historii.
-Szacowane zajęcie: ok. 60 GB źródeł + 80–120 GB katalogu `out/` dla wariantu oficjalnego.
+Drzewo leży poza repozytoriami (w `.gitignore`) i jest pobierane bez historii. Szacowane zajęcie: około 60 GB źródeł i 80–120 GB katalogu `out/` dla wariantu oficjalnego.
 
-## Wniosek
+---
 
-Host spełnia wymagania budowy Chromium dla Linux x64. Docker dostępny od 12:22 UTC (testy integracyjne
-na Testcontainers, `docker compose` dla stosu lokalnego).
+## 4. Wniosek
+
+Host spełnia wymagania budowy Chromium dla Linux x64. Docker jest dostępny (testy integracyjne na Testcontainers, `docker compose` dla stosu).
+
+---
+
+*Koniec dokumentu. Środowisko budujące i przypięta wersja Chromium — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

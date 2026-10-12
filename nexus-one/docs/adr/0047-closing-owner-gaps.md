@@ -1,31 +1,73 @@
-# ADR-0047: Domknięcie luk z decyzji właściciela (edycja w Cloud, kalendarz, apt, Google SB)
+# Nexus One — Domknięcie luk z decyzji właściciela: edycja plików, kalendarz, apt, Google Safe Browsing
 
-- Status: zaakceptowana
-- Data: 2026-10-01
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Kontekst
-Właściciel zapytał (1.10), czy wszystkie wybrane i dopisane funkcje są wdrożone. Luki niezależne
-od sprzętu (Mac) i od decyzji poza projektem: edycja plików bezpośrednio w chmurze Nexusa
-(w przeglądarce tylko pobieranie), repozytorium apt podpisane kluczem OpenPGP (klucz był, repozytorium
-nie), Google Safe Browsing jako wybór użytkownika (ADR-0040 pkt 3: „otwarte listy + wybór Google”).
-Nexus udostępnił w E2 kalendarz (`GET /api/nexus-one/kalendarz/nastepne`, zakres `nexus.calendar`).
+**Informacje szczegółowe dokumentu:**
 
-## Decyzja
-- **Edycja w Cloud:** pliki tekstowe (rozszerzenia tekstowe albo `text/*`, do 2 MB) mają w panelu
-  przycisk „Edytuj”: treść w edytorze panelu, zapis `PUT /api/cloud/plik` z `If-Match` = SHA-256
-  wczytanej treści. Gdy plik zmienił się w Nexusie, zapis nic nie nadpisuje: panel pokazuje to
-  i daje „Wczytaj nowszą wersję” albo „Zapisz mimo to” (poprzednia treść zostaje w wersjach
-  pliku). Pozostałe pliki — pobranie albo „Otwórz w Nexusie” (`/m/cloud`).
-- **Kalendarz na nowej karcie** („przenikanie”, ADR-0043): karta „Dziś w kalendarzu” z do trzech
-  wydarzeń do końca dnia; kliknięcie otwiera moduł kalendarza Nexusa. Bez planu, zakresu albo
-  kalendarza karty nie ma. Przeglądarka prosi o zakres `nexus.calendar`.
-- **Repozytorium apt:** `infrastruktura/deploy/publish-packages.sh` buduje repozytorium z pakietów
-  `.deb` i podpisuje `InRelease`/`Release.gpg` kluczem pakietów; serwery aktualizacji podają je
-  pod `<adres aktualizacji>/repo/` (nigdy poza katalogiem repozytorium).
-- **Google Safe Browsing:** przełącznik w ustawieniach ochrony obok otwartych list. Włącza
-  ochronę Safe Browsing Chromium (`safebrowsing.enabled`). Działa tylko w budowie z kluczem
-  Google API (`google_api_key`, ADR-0010 zostawia go pustym) — bez klucza przełącznik jest
-  nieaktywny z wyjaśnieniem. Klucz to decyzja właściciela (BLOCKERS B-02/B-03).
-- **Repozytorium yum/dnf:** `scripts/package.sh` buduje też `.rpm` (`build/linux/nexus-one.spec.in`,
-  to samo drzewo co `.deb`); `publish-packages.sh` podpisuje pakiety (`rpmsign`), indeksuje je
-  `createrepo_c` w kontenerze Fedory i podpisuje `repomd.xml`; plik `nexus-one.repo` dla dnf.
+| | |
+|---|---|
+| **Tytuł** | Domknięcie luk z decyzji właściciela: edycja plików, kalendarz, apt, Google Safe Browsing |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Przyjęta (2026-10-01) |
+| **Odbiorcy** | deweloper · wydawca przeglądarki |
+| **Przeznaczenie** | Ustala cztery funkcje domykające luki wskazane przez właściciela: edycję plików w chmurze, kalendarz na nowej karcie, repozytoria pakietów i przełącznik Google Safe Browsing. |
+| **Zakres** | edycja plików tekstowych w panelu plików, karta kalendarza, repozytorium apt i dnf, Google Safe Browsing jako wybór użytkownika |
+| **Poza zakresem** | ochrona z otwartych list — [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md); klucz Google — [Blokady](../../BLOCKERS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) · [Brak kluczy Google API i usług Google](0010-no-google-services.md) · [Blokady](../../BLOCKERS.md) |
+| **Źródła normatywne** | `przegladarka/webui/src/pages/cloud/` · `infrastruktura/deploy/publish-packages.sh` · `przegladarka/build/linux/nexus-one.spec.in` · `przegladarka/scripts/package.sh` |
+| **Zasada nadrzędna** | Przełącznik Google Safe Browsing jest nieaktywny w budowie bez klucza Google API; klucz jest decyzją właściciela. |
+
+---
+
+## Spis treści
+
+1. [Kontekst](#1-kontekst)
+2. [Decyzja](#2-decyzja)
+3. [Konsekwencje](#3-konsekwencje)
+
+---
+
+## 1. Kontekst
+
+Właściciel zapytał (2026-10-01), czy wszystkie wybrane i dopisane funkcje są wdrożone. Luki niezależne od sprzętu (Mac) i od decyzji
+poza projektem: edycja plików bezpośrednio w chmurze Nexusa (w przeglądarce tylko pobieranie), repozytorium apt podpisane kluczem
+OpenPGP (klucz był, repozytorium nie) i Google Safe Browsing jako wybór użytkownika. Nexus udostępnił w drugim etapie kontraktu
+kalendarz (`GET /api/nexus-one/kalendarz/nastepne`, zakres `nexus.calendar`).
+
+---
+
+## 2. Decyzja
+
+| Funkcja | Rozstrzygnięcie |
+|---|---|
+| Edycja plików | pliki tekstowe (rozszerzenia tekstowe albo `text/*`, do 2 MB) mają w panelu przycisk „Edytuj”: treść w edytorze panelu, zapis `PUT /api/cloud/plik` z `If-Match` równym SHA-256 wczytanej treści; gdy plik zmienił się w Nexusie, zapis niczego nie nadpisuje, panel to pokazuje i daje „Wczytaj nowszą wersję” albo „Zapisz mimo to” (poprzednia treść zostaje w wersjach pliku); pozostałe pliki: pobranie albo „Otwórz w Nexusie” (`/m/cloud`) |
+| Kalendarz na nowej karcie | karta „Dziś w kalendarzu” z maksymalnie trzema wydarzeniami do końca dnia; kliknięcie otwiera moduł kalendarza Nexusa; bez planu, zakresu albo kalendarza karty nie ma; przeglądarka prosi o zakres `nexus.calendar` |
+| Repozytorium apt | `infrastruktura/deploy/publish-packages.sh` buduje repozytorium z pakietów `.deb` i podpisuje `InRelease` oraz `Release.gpg` kluczem pakietów; serwer aktualizacji podaje je pod `<adres aktualizacji>/repo/` |
+| Repozytorium dnf | `scripts/package.sh` buduje też `.rpm` (`build/linux/nexus-one.spec.in`, to samo drzewo co `.deb`); `publish-packages.sh` podpisuje pakiety (`rpmsign`), indeksuje je `createrepo_c` w kontenerze Fedory i podpisuje `repomd.xml`; plik `nexus-one.repo` dla dnf |
+| Google Safe Browsing | przełącznik w ustawieniach ochrony obok otwartych list, który włącza ochronę Safe Browsing Chromium (`safebrowsing.enabled`); działa tylko w budowie z kluczem Google API (`google_api_key`, który [Brak kluczy Google API i usług Google](0010-no-google-services.md) zostawia pustym); bez klucza przełącznik jest nieaktywny z wyjaśnieniem; klucz to decyzja właściciela ([Blokady](../../BLOCKERS.md)) |
+
+---
+
+## 3. Konsekwencje
+
+- Edycja jest ograniczona do plików tekstowych do 2 MB; inne pliki edytuje się w Nexusie.
+- Format AppImage nie jest dostarczany ([Brak formatu AppImage](0052-no-appimage.md)).
+
+---
+
+*Koniec dokumentu. Domknięcie luk z decyzji właściciela: edycja plików, kalendarz, apt, Google Safe Browsing — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

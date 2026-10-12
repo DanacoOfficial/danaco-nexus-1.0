@@ -1,0 +1,38 @@
+# sync/packages/service-kit/test — Testy biblioteki usług
+
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+## Cel
+Testy modułów wspólnych: konfiguracja, szyfrowanie, błędy, zdrowie, HTTP, logi, filtr problemów, telemetria i ograniczanie żądań (z Valkey w kontenerze).
+
+## Kto korzysta
+Dewelopersi usług oraz bramka wydań.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten wykaz | człowiek | tak |
+| `config.test.ts`, `crypto.test.ts`, `errors.test.ts`, `health.test.ts`, `http.test.ts`, `logger.test.ts`, `problem-filter.test.ts`, `telemetry.test.ts` | testy jednostkowe odpowiednich modułów | człowiek | tak |
+| `rate-limit.int.test.ts` | ograniczanie żądań z Valkey w kontenerze | człowiek | tak |
+| `tsconfig.json` | konfiguracja TypeScript testów | człowiek | tak |
+
+## Sprzątanie
+Kontenery testowe znikają po przebiegu.
+
+---
+
+*Koniec dokumentu. sync/packages/service-kit/test — Testy biblioteki usług — Nawigacja, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../../../LICENSE). Kontakt: support@danaco-group.pl*

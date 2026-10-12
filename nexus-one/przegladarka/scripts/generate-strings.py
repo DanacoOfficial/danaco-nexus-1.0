@@ -9,7 +9,7 @@ Messages with an "android" field (the Android resource name) belong to the Andro
 are written to browser/android/java/res/values*/strings.xml and are not part of the GRIT bundle.
 
 Usage: generate-strings.py <chromium src> [--check]
-  --check  fail when the committed files differ from the generated ones (CI).
+  --check  fail when the committed files differ from the generated ones (release gate).
 """
 
 import html

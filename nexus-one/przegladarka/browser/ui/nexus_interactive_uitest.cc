@@ -26,7 +26,7 @@ class NexusSidebarShortcutTest : public InProcessBrowserTest {};
 // Same command without the keyboard: separates panel loading in this binary
 // from the key event path.
 IN_PROC_BROWSER_TEST_F(NexusSidebarShortcutTest, CommandShowsSidebar) {
-  SidePanelUI* side_panel = browser()->GetFeatures().side_panel_ui();
+  SidePanelUI* side_panel = SidePanelUI::From(browser());
   side_panel->DisableAnimationsForTesting();
   side_panel->SetNoDelaysForTesting(true);
   chrome::ExecuteCommand(browser(), IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL);
@@ -38,7 +38,7 @@ IN_PROC_BROWSER_TEST_F(NexusSidebarShortcutTest, CommandShowsSidebar) {
 
 IN_PROC_BROWSER_TEST_F(NexusSidebarShortcutTest, ShortcutTogglesSidebar) {
   ASSERT_TRUE(ui_test_utils::BringBrowserWindowToFront(browser()));
-  SidePanelUI* side_panel = browser()->GetFeatures().side_panel_ui();
+  SidePanelUI* side_panel = SidePanelUI::From(browser());
   side_panel->DisableAnimationsForTesting();
   side_panel->SetNoDelaysForTesting(true);
 #if BUILDFLAG(IS_MAC)
@@ -74,7 +74,7 @@ IN_PROC_BROWSER_TEST_F(NexusSidebarShortcutTest, ShortcutTogglesSidebar) {
 // History. macOS menus carry their own shortcuts.
 IN_PROC_BROWSER_TEST_F(NexusSidebarShortcutTest, ModuleShortcutsOpenModules) {
   ASSERT_TRUE(ui_test_utils::BringBrowserWindowToFront(browser()));
-  SidePanelUI* side_panel = browser()->GetFeatures().side_panel_ui();
+  SidePanelUI* side_panel = SidePanelUI::From(browser());
   side_panel->DisableAnimationsForTesting();
   side_panel->SetNoDelaysForTesting(true);
   const struct {

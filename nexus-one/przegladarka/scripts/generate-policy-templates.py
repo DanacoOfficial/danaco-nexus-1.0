@@ -6,6 +6,7 @@ administrator templates always list exactly the policies an organisation can set
 
 Always written:
   windows/nexus-one.admx, windows/pl-PL/nexus-one.adml, windows/en-US/nexus-one.adml
+  windows/nexus-one-updater.admx, windows/{pl-PL,en-US}/nexus-one-updater.adml (policies of the updater, not from the catalog)
 With `--values` (a JSON object policy name -> value, checked against the catalog) also:
   windows/nexus-one.reg, macos/<bundle id>.mobileconfig, linux/nexus-one.json
 
@@ -24,15 +25,46 @@ import urllib.request
 import uuid
 from xml.etree import ElementTree as ET
 
-# Chromium reads machine policies of a non-Google build from this key; patch 120 changes the install identity
-# (Danaco\Nexus One) but not the policy key.
-WINDOWS_POLICY_KEY = "Software\\Policies\\Chromium"
+# Nexus One reads machine policies from its own key (patch 090 changes kRegistryChromePolicyKey, ADR-0075), not
+# from the key shared with every other Chromium build (`Software\Policies\Chromium`, used before ADR-0075).
+WINDOWS_POLICY_KEY = "Software\\Policies\\Danaco\\NexusOne"
 # overrides/chrome/app/theme/chromium/BRANDING: MAC_BUNDLE_ID; the managed preferences domain is the bundle id.
 MACOS_BUNDLE_ID = "app.nexus-one.NexusOne"
 ADMX_NAMESPACE = "http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions"
 ADMX_TARGET_NAMESPACE = "Danaco.Policies.NexusOne"
 ADMX_FILE = "nexus-one.admx"
 PRODUCT = "Nexus One"
+# Nexus One Updater (ADR-0050, ADR-0076) reads its Group Policy from `Software\Policies\<company>\Update`; the company
+# short name is "Danaco" (patch 080). Update{app id} = 0 stops updates of the browser, UpdateDefault = 0 of every app
+# the updater manages, AutoUpdateCheckPeriodMinutes sets the check interval (0 = no periodic checks).
+UPDATER_POLICY_KEY = "Software\\Policies\\Danaco\\Update"
+UPDATER_APP_ID = "{8a4e2b91-5c3d-4f76-a1e8-6b9d0c2f4e37}"
+UPDATER_ADMX_FILE = "nexus-one-updater.admx"
+UPDATER_ADMX_TARGET_NAMESPACE = "Danaco.Policies.NexusOneUpdater"
+UPDATER_MODES = {
+    1: "Aktualizacje włączone (domyślnie)",
+    0: "Aktualizacje wyłączone",
+    2: "Tylko ręczne aktualizacje",
+    3: "Tylko automatyczne aktualizacje w tle",
+}
+UPDATER_POLICIES = (
+    ("NexusOneUpdatesBrowser", f"Update{UPDATER_APP_ID}", "mode"),
+    ("NexusOneUpdatesDefault", "UpdateDefault", "mode"),
+    ("NexusOneUpdateCheckPeriod", "AutoUpdateCheckPeriodMinutes", "minutes"),
+)
+UPDATER_TEXTS = {
+    "NexusOneUpdatesBrowser": (
+        "Aktualizacje przeglądarki Nexus One",
+        "Określa, czy Nexus One Updater aktualizuje przeglądarkę. Wyłączenie zatrzymuje automatyczne aktualizacje "
+        "przeglądarki na tym komputerze (wdrażanie nowych wersji przejmuje administrator, np. przez MSI). "
+        "Zasady działają na komputerach należących do domeny albo zarządzanych (Intune)."),
+    "NexusOneUpdatesDefault": (
+        "Aktualizacje domyślne aplikacji zarządzanych przez Nexus One Updater",
+        "Wartość dla aplikacji, które nie mają własnej zasady. Zasada dla przeglądarki ma pierwszeństwo."),
+    "NexusOneUpdateCheckPeriod": (
+        "Okres sprawdzania aktualizacji (minuty)",
+        "Co ile minut Nexus One Updater pyta serwer o nowe wersje. 0 wyłącza okresowe sprawdzanie."),
+}
 MAX_CATALOG_BYTES = 1024 * 1024
 LANGUAGES = ("pl-PL", "en-US")
 TYPES = ("boolean", "integer", "string", "list")
@@ -208,6 +240,61 @@ def build_adml(catalog: dict) -> bytes:
     return _serialize(root)
 
 
+def build_updater_admx() -> bytes:
+    """Group Policy of Nexus One Updater (ADR-0076): own file, because these values live in another key."""
+    root = ET.Element(_tag("policyDefinitions"), {"revision": "1.0", "schemaVersion": "1.0"})
+    namespaces = _sub(root, "policyNamespaces")
+    _sub(namespaces, "target", prefix="nexusoneupdater", namespace=UPDATER_ADMX_TARGET_NAMESPACE)
+    _sub(namespaces, "using", prefix="windows", namespace="Microsoft.Policies.Windows")
+    _sub(root, "resources", minRequiredRevision="1.0")
+    supported = _sub(_sub(root, "supportedOn"), "definitions")
+    _sub(supported, "definition", name="SUPPORTED_NexusOneUpdater", displayName="$(string.SUPPORTED_NexusOneUpdater)")
+    _sub(_sub(root, "categories"), "category", name="NexusOneUpdater", displayName="$(string.NexusOneUpdater)")
+    policies = _sub(root, "policies")
+    for name, value_name, kind in UPDATER_POLICIES:
+        policy = _sub(
+            policies, "policy", name=name, **{"class": "Machine"}, displayName=f"$(string.{name})",
+            explainText=f"$(string.{name}_Explain)", presentation=f"$(presentation.{name})", key=UPDATER_POLICY_KEY)
+        _sub(policy, "parentCategory", ref="NexusOneUpdater")
+        _sub(policy, "supportedOn", ref="SUPPORTED_NexusOneUpdater")
+        elements = _sub(policy, "elements")
+        if kind == "mode":
+            enum = _sub(elements, "enum", id=name, valueName=value_name, required="true")
+            for mode in UPDATER_MODES:
+                item = _sub(enum, "item", displayName=f"$(string.{name}_{mode})")
+                _sub(_sub(item, "value"), "decimal", value=str(mode))
+        else:
+            _sub(elements, "decimal", id=name, valueName=value_name, minValue="0", maxValue="43200", required="true")
+    return _serialize(root)
+
+
+def build_updater_adml() -> bytes:
+    root = ET.Element(_tag("policyDefinitionResources"), {"revision": "1.0", "schemaVersion": "1.0"})
+    _sub(root, "displayName").text = f"{PRODUCT}: aktualizacje"
+    _sub(root, "description").text = f"Zasady aktualizatora {PRODUCT}"
+    resources = _sub(root, "resources")
+    strings = _sub(resources, "stringTable")
+
+    def add(identifier: str, text: str) -> None:
+        _sub(strings, "string", id=identifier).text = text
+
+    add("NexusOneUpdater", f"{PRODUCT}: aktualizacje")
+    add("SUPPORTED_NexusOneUpdater", PRODUCT)
+    presentations = _sub(resources, "presentationTable")
+    for name, _value_name, kind in UPDATER_POLICIES:
+        label, explanation = UPDATER_TEXTS[name]
+        add(name, label)
+        add(f"{name}_Explain", explanation)
+        presentation = _sub(presentations, "presentation", id=name)
+        if kind == "mode":
+            for mode, text in UPDATER_MODES.items():
+                add(f"{name}_{mode}", text)
+            _sub(presentation, "dropdownList", refId=name, noSort="true", defaultItem="0").text = label
+        else:
+            _sub(presentation, "decimalTextBox", refId=name, defaultValue="300").text = label
+    return _serialize(root)
+
+
 def build_linux_json(values: dict) -> str:
     return json.dumps(values, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
@@ -284,8 +371,10 @@ def main(argv: list[str]) -> int:
         return 1
     out = arguments.output
     write(out / "windows" / ADMX_FILE, build_admx(catalog))
+    write(out / "windows" / UPDATER_ADMX_FILE, build_updater_admx())
     for language in LANGUAGES:
         write(out / "windows" / language / "nexus-one.adml", build_adml(catalog))
+        write(out / "windows" / language / "nexus-one-updater.adml", build_updater_adml())
     if values is not None:
         write(out / "windows" / "nexus-one.reg", build_reg(values))
         write(out / "macos" / f"{MACOS_BUNDLE_ID}.mobileconfig", build_mobileconfig(values, arguments.organization))

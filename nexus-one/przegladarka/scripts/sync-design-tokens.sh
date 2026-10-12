@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copies the Chromium build of the Nexus Design System tokens (colours, sizes, motion) into
 # browser/ui/color/. The design system repository is the source of truth; `--check` fails when the
-# copy is out of date (CI).
+# copy is out of date (release gate).
 #   Usage: sync-design-tokens.sh [--check]
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"

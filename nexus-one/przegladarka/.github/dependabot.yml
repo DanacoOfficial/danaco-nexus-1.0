@@ -1,15 +1,8 @@
-# Keeps the commit-pinned GitHub Actions (uses: owner/action@<sha> # <tag>) and the WebUI npm
-# packages current; Dependabot rewrites the SHA and the tag comment together. Chromium itself is
-# pinned by CHROMIUM_VERSION and rebased by hand (ADR-0001).
+# Keeps the WebUI npm packages current. There are no GitHub Actions workflows (owner decision of
+# 12.10.2026); releases go through the local gate of the release scripts. Chromium itself is pinned by
+# CHROMIUM_VERSION and rebased by hand (ADR-0001, ADR-0058).
 version: 2
 updates:
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-    groups:
-      actions:
-        patterns: ['*']
   - package-ecosystem: npm
     directory: /webui
     schedule:
