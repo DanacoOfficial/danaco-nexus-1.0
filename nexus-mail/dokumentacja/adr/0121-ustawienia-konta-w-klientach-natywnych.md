@@ -38,5 +38,6 @@ ostrzeżenia), kalendarz używał strefy urządzenia i poniedziałku, a nowe wyd
 
 ## Skutki
 
+- Powiadomienie o przypomnieniu zawiera tytuł wydarzenia lub zadania (dane osoby, nie treść poczty); na Androidzie kanał przypomnień ukrywa treść na zablokowanym ekranie.
 - `MessageView` ma pole `size` (rozmiar całej wiadomości), potrzebne do załącznika zgłoszenia.
 - Zmiana ustawienia wymaga połączenia z serwerem; bez niego aplikacja pokazuje „Nie udało się zapisać ustawienia.” i działa na ostatnich zapamiętanych wartościach.
