@@ -49,6 +49,17 @@ export interface ServiceAuditEntry {
   target: string;
 }
 
+/** A sign-in failure or a ban of the mail server, as the security log lists it (platform roles only). */
+export interface SecurityEvent {
+  at: string;
+  /** Type of the event, for example `auth.failed`; the interface gives it a name in the language of the page. */
+  event: string;
+  remoteIp: string | null;
+  account: string | null;
+  protocol: string | null;
+  details: Record<string, unknown>;
+}
+
 export interface Group {
   id: string;
   address: string;
@@ -218,6 +229,8 @@ export interface AdminApi {
   deleteSharedMailbox: (organization: string, mailboxId: string) => Promise<void>;
   platformMonitoring: () => Promise<PlatformMonitoring>;
   platformAudit: (limit?: number) => Promise<ServiceAuditEntry[]>;
+  /** Events of the mail server's security log; without `from` the server answers for the last day. */
+  securityEvents: (range?: ReportRange, limit?: number) => Promise<SecurityEvent[]>;
   queue: (limit?: number) => Promise<QueueEntry[]>;
   cancelQueued: (id: string) => Promise<void>;
   platformAdmins: () => Promise<RoleAssignment[]>;
@@ -489,6 +502,15 @@ export class AdminClient implements AdminApi {
 
   platformAudit(limit = 100): Promise<ServiceAuditEntry[]> {
     return this.call(`platform/audit?limit=${String(limit)}`);
+  }
+
+  securityEvents(range?: ReportRange, limit = 500): Promise<SecurityEvent[]> {
+    const parameters = new URLSearchParams({
+      ...(range?.from ? { from: range.from } : {}),
+      ...(range?.to ? { to: range.to } : {}),
+      limit: String(limit),
+    });
+    return this.call(`platform/security-events?${parameters.toString()}`);
   }
 
   queue(limit = 100): Promise<QueueEntry[]> {

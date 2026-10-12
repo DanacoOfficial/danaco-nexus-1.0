@@ -1,11 +1,11 @@
 'use client';
 
-import { Select } from '@nexus-mail/design-system/web';
+import { Card, Select } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { DmarcSummary, TlsSummary } from '../client/admin-client';
 import { count } from '../i18n/messages';
-import { BarList, DataTable, StackedDayBars } from './charts';
-import { cardClass, type PanelProps } from './panel';
+import { BarList, ChartData, StackedDayBars } from './charts';
+import type { PanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 const RANGES = [7, 30, 90] as const;
@@ -27,7 +27,7 @@ function Dmarc({ summary, t }: { summary: DmarcSummary; t: PanelProps['t'] }) {
     bad: day.messages - day.dmarcPass,
   }));
   return (
-    <section aria-label={t.dmarcTitle} className={cardClass}>
+    <Card aria-label={t.dmarcTitle}>
       <h3 className="font-semibold">{t.dmarcTitle}</h3>
       <div className="flex flex-wrap gap-x-8 gap-y-3">
         <Figure label={t.dmarcMessages} value={summary.messages} />
@@ -43,7 +43,7 @@ function Dmarc({ summary, t }: { summary: DmarcSummary; t: PanelProps['t'] }) {
         badLabel={t.dmarcFail}
         description={`${t.dmarcByDay}: ${String(summary.messages)} ${t.dmarcMessages}, ${String(summary.dmarcPass)} ${t.dmarcPass}`}
       />
-      <DataTable
+      <ChartData
         summary={`${t.chartData}: ${t.dmarcByDay}`}
         head={[t.when, t.dmarcPass, t.dmarcFail]}
         rows={days.map((day) => [day.label, day.good, day.bad])}
@@ -58,13 +58,13 @@ function Dmarc({ summary, t }: { summary: DmarcSummary; t: PanelProps['t'] }) {
         goodLabel={t.dmarcPass}
         badLabel={t.dmarcFail}
       />
-    </section>
+    </Card>
   );
 }
 
 function Tls({ summary, t }: { summary: TlsSummary; t: PanelProps['t'] }) {
   return (
-    <section aria-label={t.tlsTitle} className={cardClass}>
+    <Card aria-label={t.tlsTitle}>
       <h3 className="font-semibold">{t.tlsTitle}</h3>
       <div className="flex flex-wrap gap-x-8 gap-y-3">
         <Figure label={t.tlsSuccess} value={summary.successfulSessions} />
@@ -83,7 +83,7 @@ function Tls({ summary, t }: { summary: TlsSummary; t: PanelProps['t'] }) {
           />
         </>
       ) : null}
-    </section>
+    </Card>
   );
 }
 

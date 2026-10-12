@@ -1,8 +1,8 @@
 'use client';
 
-import { Button, homeSecurityUrl, Input } from '@nexus-mail/design-system/web';
+import { Button, Card, Input, homeSecurityUrl } from '@nexus-mail/design-system/web';
 import { useEffect, useState } from 'react';
-import { cardClass, type SavingPanelProps } from './panel';
+import type { SavingPanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 /** Mail retention of the organization; legal hold is set per mailbox (Users). */
@@ -18,7 +18,7 @@ function Retention({ client, organization, t, onError, onSaved }: SavingPanelPro
       setDays(state.data.retentionDays === null ? '' : String(state.data.retentionDays));
   }, [state]);
   return (
-    <section aria-label={t.policyRetention} className={cardClass}>
+    <Card aria-label={t.policyRetention}>
       <h2 className="text-lg font-semibold">{t.policyRetention}</h2>
       <ResourceView state={state} t={t} onRetry={reload}>
         {() => (
@@ -50,7 +50,7 @@ function Retention({ client, organization, t, onError, onSaved }: SavingPanelPro
           </form>
         )}
       </ResourceView>
-    </section>
+    </Card>
   );
 }
 
@@ -63,13 +63,13 @@ export function PolicyPanel(props: SavingPanelProps & { homeAccountUrl: string }
   return (
     <div className="flex flex-col gap-4">
       <Retention {...props} />
-      <section aria-label={t.policySignIn} className={cardClass}>
+      <Card aria-label={t.policySignIn}>
         <h2 className="text-lg font-semibold">{t.policySignIn}</h2>
         <p>{t.policySignInNote}</p>
         <a href={homeSecurityUrl(homeAccountUrl)} className="self-start font-semibold text-accent underline">
           {t.policySignInLink}
         </a>
-      </section>
+      </Card>
     </div>
   );
 }

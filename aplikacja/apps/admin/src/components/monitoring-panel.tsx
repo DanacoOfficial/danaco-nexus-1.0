@@ -1,11 +1,12 @@
 'use client';
 
+import { Card, DataTable } from '@nexus-mail/design-system/web';
 import type { ReactNode } from 'react';
 import type { Domain, PlatformMonitoring, QueueEntry } from '../client/admin-client';
 import { formatDuration, formatSize } from '@nexus-mail/i18n';
 import { count, format, languageOf } from '../i18n/messages';
 import { ConfirmButton } from './confirm-button';
-import { cardClass, type SavingPanelProps, type Texts } from './panel';
+import { type SavingPanelProps, type Texts } from './panel';
 import { ReportsPanel } from './reports-panel';
 import { ResourceView, useResource } from './resource';
 
@@ -13,10 +14,10 @@ const at = (value: string) => value.replace('T', ' ').slice(0, 19);
 
 function Tile({ title, tone, children }: { title: string; tone?: 'bad'; children: ReactNode }) {
   return (
-    <section aria-label={title} className={cardClass}>
+    <Card aria-label={title}>
       <h3 className="text-sm text-muted">{title}</h3>
       <div className={tone === 'bad' ? 'text-danger' : undefined}>{children}</div>
-    </section>
+    </Card>
   );
 }
 
@@ -64,7 +65,7 @@ function Health({ health, t }: { health: PlatformMonitoring; t: Texts }) {
           ) : null}
         </Tile>
       </div>
-      <section aria-label={t.monitoringCertificates} className={cardClass}>
+      <Card aria-label={t.monitoringCertificates}>
         <h3 className="text-sm text-muted">{t.monitoringCertificates}</h3>
         <ul className="flex flex-col gap-1">
           {health.certificates.map((certificate) => (
@@ -81,7 +82,7 @@ function Health({ health, t }: { health: PlatformMonitoring; t: Texts }) {
             </li>
           ))}
         </ul>
-      </section>
+      </Card>
     </div>
   );
 }
@@ -96,47 +97,53 @@ function Queue({
   const { client, t, onError, onSaved, reload } = props;
   if (entries.length === 0) return <p className="text-muted">{t.queueEmpty}</p>;
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left [&_td]:py-1.5 [&_td]:pr-4 [&_th]:pr-4">
-        <thead>
-          <tr>
-            <th>{t.queueCreated}</th>
-            <th>{t.queueReturnPath}</th>
-            <th>{t.queueRecipients}</th>
-            <th>{t.queueSize}</th>
-            <th>{t.queueNextRetry}</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map((entry) => (
-            <tr key={entry.id}>
-              <td>{at(entry.createdAt)}</td>
-              <td className="break-all">{entry.returnPath || '—'}</td>
-              <td className="break-all">{entry.recipients.join(', ')}</td>
-              <td>{formatSize(languageOf(t), entry.size)}</td>
-              <td>{entry.nextRetry ? at(entry.nextRetry) : '—'}</td>
-              <td>
-                <ConfirmButton
-                  t={t}
-                  label={t.queueCancel}
-                  title={t.confirmQueueTitle}
-                  description={t.confirmQueueDescription}
-                  confirmLabel={t.confirmQueueAction}
-                  target={`${entry.returnPath || entry.id} → ${entry.recipients.join(', ')}`}
-                  onConfirm={() => {
-                    client.cancelQueued(entry.id).then(() => {
-                      onSaved();
-                      reload();
-                    }, onError);
-                  }}
-                />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      label={t.monitoringQueue}
+      rows={entries}
+      rowKey={(entry) => entry.id}
+      columns={[
+        { id: 'created', header: t.queueCreated, cell: (entry) => at(entry.createdAt) },
+        {
+          id: 'returnPath',
+          header: t.queueReturnPath,
+          breakAnywhere: true,
+          cell: (entry) => entry.returnPath || '—',
+        },
+        {
+          id: 'recipients',
+          header: t.queueRecipients,
+          breakAnywhere: true,
+          cell: (entry) => entry.recipients.join(', '),
+        },
+        { id: 'size', header: t.queueSize, cell: (entry) => formatSize(languageOf(t), entry.size) },
+        {
+          id: 'nextRetry',
+          header: t.queueNextRetry,
+          cell: (entry) => (entry.nextRetry ? at(entry.nextRetry) : '—'),
+        },
+        {
+          id: 'actions',
+          header: t.columnActions,
+          headerHidden: true,
+          cell: (entry) => (
+            <ConfirmButton
+              t={t}
+              label={t.queueCancel}
+              title={t.confirmQueueTitle}
+              description={t.confirmQueueDescription}
+              confirmLabel={t.confirmQueueAction}
+              target={`${entry.returnPath || entry.id} → ${entry.recipients.join(', ')}`}
+              onConfirm={() => {
+                client.cancelQueued(entry.id).then(() => {
+                  onSaved();
+                  reload();
+                }, onError);
+              }}
+            />
+          ),
+        },
+      ]}
+    />
   );
 }
 

@@ -4,7 +4,7 @@
   flex: none;
   place-items: center;
   border-radius: var(--nm-radius-full);
-  color: #ffffff;
+  color: var(--nm-color-neutral-0);
   font-weight: var(--nm-font-weight-semibold);
   line-height: 1;
   user-select: none;

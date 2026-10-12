@@ -1,6 +1,6 @@
 'use client';
 
-import { AppHeader, Button, Input, Select, Tabs } from '@nexus-mail/design-system/web';
+import { AppHeader, Button, Input, Select, SkipLink, Tabs } from '@nexus-mail/design-system/web';
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   type AdminApi,
@@ -59,7 +59,7 @@ export interface AdminAppProps {
   /** The account settings of Nexus Home, where sign-in rules live. */
   homeAccountUrl: string;
   client?: AdminApi;
-  /** The brand mark; empty until the mark is approved. */
+  /** The brand mark of Nexus Mail; absent when its files were not generated. */
   logo?: ReactNode;
 }
 
@@ -168,12 +168,7 @@ export function AdminApp({ email, locale, homeAccountUrl, client: given, logo }:
   };
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-4 p-4 sm:p-6">
-      <a
-        href="#nm-content"
-        className="sr-only focus:not-sr-only focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2"
-      >
-        {t.skipToContent}
-      </a>
+      <SkipLink href="#nm-content">{t.skipToContent}</SkipLink>
       <AppHeader title={t.title} user={email} logo={logo} themeLabels={themeLabels(t)} />
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         {known.length > 0 ? (

@@ -60,7 +60,7 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
     method: 'GET',
     pattern: new RegExp(`^organizations/${ORGANIZATION}/domains/${DOMAIN}/reports/(dmarc|tls)$`),
   },
-  { method: 'GET', pattern: /^platform\/(monitoring|audit|queue|admins)$/ },
+  { method: 'GET', pattern: /^platform\/(monitoring|audit|security-events|queue|admins)$/ },
   { method: 'DELETE', pattern: /^platform\/queue\/[A-Za-z0-9_-]{1,64}$/ },
   { method: 'PUT', pattern: /^platform\/admins\/(?!\.\.?$)[^/]{1,200}$/ },
   { method: 'DELETE', pattern: /^platform\/admins\/(?!\.\.?$)[^/]{1,200}$/ },

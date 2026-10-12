@@ -57,6 +57,8 @@ describe('AdminClient', () => {
     await api.platformMonitoring();
     await api.platformAudit();
     await api.platformAudit(500);
+    await api.securityEvents();
+    await api.securityEvents({ from: '2026-09-29T00:00:00.000Z' }, 50);
     await api.queue();
     await api.cancelQueued('q/1');
     await api.platformAdmins();
@@ -109,6 +111,8 @@ describe('AdminClient', () => {
       'GET /admin/api/admin/platform/monitoring',
       'GET /admin/api/admin/platform/audit?limit=100',
       'GET /admin/api/admin/platform/audit?limit=500',
+      'GET /admin/api/admin/platform/security-events?limit=500',
+      'GET /admin/api/admin/platform/security-events?from=2026-09-29T00%3A00%3A00.000Z&limit=50',
       'GET /admin/api/admin/platform/queue?limit=100',
       'DELETE /admin/api/admin/platform/queue/q%2F1',
       'GET /admin/api/admin/platform/admins',

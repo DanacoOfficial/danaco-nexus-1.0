@@ -133,6 +133,65 @@ describe('audit', () => {
     expect(downloads[0]?.text).toContain('probation.end');
   });
 
+  it('lists the security log of the mail server for platform roles with a one-day period at first', async () => {
+    const { api } = panel(AuditPanel);
+    const log = await screen.findByRole('region', { name: t.securityEvents });
+    await within(log).findByText(t.securityEventFailed);
+    expect(within(log).getByText(t.securityEventBlocked)).toBeTruthy();
+    expect(within(log).getByText('anna@nexus.mail.pl')).toBeTruthy();
+    const [range, limit] = api.securityEvents.mock.calls[0] ?? [];
+    expect(limit).toBe(500);
+    const span = Date.now() - Date.parse(range?.from ?? '');
+    expect(span).toBeGreaterThan(86_400_000 - 60_000);
+    expect(span).toBeLessThan(86_400_000 + 60_000);
+  });
+
+  it('asks again for a longer period and filters the log by account and event', async () => {
+    const { api } = panel(AuditPanel);
+    const log = await screen.findByRole('region', { name: t.securityEvents });
+    await within(log).findByText(t.securityEventFailed);
+    fireEvent.change(within(log).getByLabelText(t.securityPeriod), { target: { value: '7' } });
+    await waitFor(() => {
+      expect(api.securityEvents).toHaveBeenCalledTimes(2);
+    });
+    const span = Date.now() - Date.parse(api.securityEvents.mock.calls[1]?.[0]?.from ?? '');
+    expect(Math.round(span / 86_400_000)).toBe(7);
+    await within(log).findByText(t.securityEventFailed);
+    fireEvent.change(within(log).getByLabelText(t.securityAccountPart), { target: { value: 'anna' } });
+    expect(within(log).queryByText(t.securityEventBlocked)).toBeNull();
+    fireEvent.change(within(log).getByLabelText(t.securityAccountPart), { target: { value: '' } });
+    fireEvent.change(within(log).getByLabelText(t.securityEventPart), { target: { value: 'zbyt' } });
+    expect(within(log).queryByText(t.securityEventFailed)).toBeNull();
+    expect(within(log).getByText(t.securityEventBlocked)).toBeTruthy();
+  });
+
+  it('exports the security log as CSV with the details of each event', async () => {
+    panel(AuditPanel);
+    const log = await screen.findByRole('region', { name: t.securityEvents });
+    await within(log).findByText(t.securityEventFailed);
+    fireEvent.click(within(log).getByRole('button', { name: t.exportCsv }));
+    await waitFor(() => {
+      expect(downloads).toHaveLength(1);
+    });
+    expect(downloads[0]?.filename).toBe('dziennik-bezpieczenstwa.csv');
+    expect(downloads[0]?.text).toContain('192.0.2.41');
+    expect(downloads[0]?.text).toContain('attempt');
+  });
+
+  it('explains that the security log needs a platform role without raising a notice or showing the filters', async () => {
+    const { onError } = panel(AuditPanel, { securityEvents: vi.fn().mockRejectedValue(new AdminError(403)) });
+    const log = await screen.findByRole('region', { name: t.securityEvents });
+    expect(await within(log).findByText(t.platformOnly)).toBeTruthy();
+    expect(within(log).queryByLabelText(t.securityPeriod)).toBeNull();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('says that the security log is empty', async () => {
+    panel(AuditPanel, { securityEvents: vi.fn().mockResolvedValue([]) });
+    const log = await screen.findByRole('region', { name: t.securityEvents });
+    expect(await within(log).findByText(t.empty)).toBeTruthy();
+  });
+
   it('explains that the audit of services needs a platform role without raising a notice', async () => {
     const { onError } = panel(AuditPanel, { platformAudit: vi.fn().mockRejectedValue(new AdminError(403)) });
     expect(await screen.findByText(t.platformOnly)).toBeTruthy();
