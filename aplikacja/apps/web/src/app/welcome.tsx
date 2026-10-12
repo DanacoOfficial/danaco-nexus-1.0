@@ -1,4 +1,4 @@
-import { Logo, type LogoMark } from '@nexus-mail/design-system/web';
+import { Logo, type LogoMark } from '../components/brand-logo';
 
 /**
  * The page of a visitor who is not signed in: sign in with the Nexus account, or create one. Creating an account is
