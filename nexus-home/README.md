@@ -1,14 +1,24 @@
 # Nexus Home
 
-Aplikacja domeny głównej `danaco-nexus.pl`: konta, logowanie (dostawca OIDC) dla aplikacji Nexus, Nexus One i Nexus Mail oraz plany i płatności.
+## Cel
 
-## Układ repozytorium
+Aplikacja domeny głównej `danaco-nexus.pl`: konta (adres `@nexus.mail.pl` jest loginem, skrzynką Nexus Mail i kontem Nexus One), logowanie jako dostawca OIDC dla aplikacji Nexus, Nexus One i Nexus Mail, plany i płatności oraz strona główna z dokumentami platformy.
 
-| Katalog | Rola |
-|---|---|
-| `backend/` | API kont, planów i płatności (Stripe), kredytów oraz dostawca OIDC (Python, FastAPI, PostgreSQL) |
-| `strona/` | strona główna `danaco-nexus.pl` oraz logowanie, zakładanie konta i panel konta |
-| `e2e/` | testy przeglądarkowe stron konta (Playwright, Caddy, zaplecze na tymczasowej bazie SQLite): `e2e/uruchom.sh` |
-| `dokumentacja/platnosci/` | plany, płatności i kredyty: trasy, zdarzenia Stripe, zmienne środowiskowe, oświadczenia planu |
-| `dokumentacja/` | konta i sesje, dostawca OIDC, integracja aplikacji, runbook (`dokumentacja/README.md`) |
-| `deploy/` | wdrożenie etapów i haki wydań (`deploy/README.md`) oraz `stripe-zaloz-produkty.py` — produkty i ceny planów w Stripe |
+## Kto korzysta
+
+Zespół Nexus Home, administrator platformy (wdrożenie i runbook), wykonawcy innych aplikacji Nexus (integracja przez OIDC i trasy usługowe).
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `backend/` | API kont, planów i płatności (Stripe), kredytów, poczta systemowa i dostawca OIDC (Python, FastAPI) | zespół (git) | tak |
+| `strona/` | strona główna `danaco-nexus.pl`, logowanie, zakładanie konta, panel konta i dokumenty platformy | zespół (git) | tak |
+| `e2e/` | testy przeglądarkowe stron konta (Playwright, Caddy, tymczasowa baza SQLite); uruchomienie `e2e/uruchom.sh` | zespół (git) | tak |
+| `dokumentacja/` | konta i sesje, OIDC, integracja aplikacji, drugi składnik, poczta, plany i płatności, runbook, decyzje (`dokumentacja/README.md`) | zespół (git) | tak |
+| `deploy/` | wdrożenie etapów, haki wydań, generator dokumentów prawnych, wzór listy kont startowych (`deploy/README.md`) | zespół (git) | tak |
+
+## Sprzątanie
+
+Zmiany wyłącznie commitem; plików roboczych, kopii i wyników uruchomień w repozytorium się nie zostawia. Zbędny plik usuwa się poleceniem `git rm` razem z wpisem w wykazie właściwego `README.md`.

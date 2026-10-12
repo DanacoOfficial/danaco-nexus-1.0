@@ -1,33 +1,129 @@
-# Rodzina, organizacja i dane Sync w panelu konta
+# Nexus Home — Rodzina, organizacja i dane synchronizacji w panelu konta
 
-Kod: `backend/nexus_home/rodzina_firma.py`, `backend/nexus_home/api/rodzina_firma.py`, komponenty `strona/komponenty/panel-*`.
-Umowy: `umowy/rodzina-firma/openapi.yaml` (Nexus) i `umowy/sync/openapi.yaml` (Sync) w repozytorium głównym.
+| | |
+|---|---|
+| **Produkt** | Danaco Nexus Home |
+| **Rodzaj** | Konta, logowanie, plany i płatności platformy Danaco Nexus |
+| **Opis** | Nexus Home prowadzi konta użytkowników platformy Danaco Nexus, loguje je do aplikacji jako dostawca OpenID Connect oraz obsługuje plany, płatności Stripe i kredyty. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Wersja** | 1.0.0 |
+| **Data** | 2026-10-12 |
 
-## Kto z kim rozmawia
-Panel działa na sesji konta Home (ciasteczko, nagłówek `X-Nexus-Request`). Przeglądarka woła wyłącznie Home
-(`/api/konto/rodzina…`, `/api/konto/organizacja…`, `/api/konto/sync`). Home woła po stronie serwera, przez pętlę zwrotną:
+**Informacje szczegółowe dokumentu:**
+
+| Pole | Wartość |
+|---|---|
+| **Tytuł** | Rodzina, organizacja i dane synchronizacji w panelu konta |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | programista Nexus Home, administrator Nexus Home |
+| **Przeznaczenie** | Opisuje, które usługi wywołuje panel konta w imieniu zalogowanego konta i jak wygląda odpowiedź. |
+| **Zakres** | trasy panelu `/api/konto/rodzina`, `/organizacja`, `/sync`; wywołania Nexusa i serwera Sync; kształt odpowiedzi; konfiguracja etapu |
+| **Poza zakresem** | logika rodzin i organizacji (leży w Nexusie), schemat danych Sync (umowa `sync`), wygląd komponentów panelu |
+| **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
+| **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [Integracja aplikacji](integracja-aplikacji.md) · [Runbook](runbook.md) |
+| **Źródła normatywne** | `backend/nexus_home/rodzina_firma.py`, `backend/nexus_home/api/rodzina_firma.py`, `strona/komponenty/panel-rodzina`, `strona/komponenty/panel-organizacja`, `strona/komponenty/panel-dane-sync`; umowy `rodzina-firma` i `sync` w repozytorium głównym platformy |
+| **Zasada nadrzędna** | Przeglądarka rozmawia wyłącznie z Nexus Home; konto, w którego imieniu Home działa, pochodzi z sesji, nigdy z żądania. |
+
+## Spis treści
+
+1. [Kto z kim rozmawia](#1-kto-z-kim-rozmawia)
+2. [Odpowiedzi](#2-odpowiedzi)
+3. [Konfiguracja etapu](#3-konfiguracja-etapu)
+4. [Usunięcie konta](#4-usunięcie-konta)
+5. [Kryteria odbioru](#5-kryteria-odbioru)
+
+---
+
+## 1. Kto z kim rozmawia
+
+Panel działa na sesji konta Home (ciasteczko i nagłówek `X-Nexus-Request`). Przeglądarka woła tylko
+Home: `/api/konto/rodzina…`, `/api/konto/organizacja…` i `/api/konto/sync`. Home woła po stronie
+serwera, przez pętlę zwrotną, dwie usługi.
+
+```
+Przeglądarka          Nexus Home                 Nexus / Sync
+     │  sesja konta        │                          │
+     ├────────────────────►│  sekret usługi + sub     │
+     │                     ├─────────────────────────►│
+     │                     │◄─────────────────────────┤
+     │◄────────────────────┤  treść bez zmian         │
+```
+
+Legenda: `sub` — identyfikator konta z sesji; sekret usługi — nagłówek z tabeli poniżej.
 
 | Dane | Usługa | Trasa | Sekret |
 |---|---|---|---|
-| rodzina, organizacja, zasady | Nexus | `/api/wewnetrzne/konta/{sub}/…` | `X-Nexus-Home-Sekret` z `NEXUS_HOME_NEXUS_SEKRET_PLIK` |
+| rodzina, organizacja, zasady | Nexus | `/api/wewnetrzne/konta/{sub}/…` | `X-Nexus-Home-Sekret` z pliku `NEXUS_HOME_NEXUS_SEKRET_PLIK` |
 | katalog zasad organizacji | Nexus | `GET /api/nexus-one/katalog-zasad` (publiczna) | brak |
-| dane synchronizacji i ich czyszczenie | Sync | `/wewnetrzne/konta/{sub}/sync` | `X-Nexus-One-Sekret` z `NEXUS_HOME_SYNC_SEKRET_PLIK` |
+| dane synchronizacji i ich czyszczenie | Sync | `/wewnetrzne/konta/{sub}/sync` | `X-Nexus-One-Sekret` z pliku `NEXUS_HOME_SYNC_SEKRET_PLIK` |
 
-Konto, w imieniu którego Home działa, to `sub` z sesji; przeglądarka nie podaje go nigdzie. Brama publiczna odpowiada 404 na
-`/api/wewnetrzne` i `/wewnetrzne`.
+Brama publiczna odpowiada 404 na ścieżki `/api/wewnetrzne` i `/wewnetrzne`, więc przeglądarka nie
+dotrze do tras wewnętrznych.
 
-## Odpowiedzi
-- Sukces: treść usługi bez zmian (`Cache-Control: no-store`) albo 204.
-- Odmowa użytkownika (4xx z Nexusa): `{"detail": komunikat, "kod": kod, "pola": {…}}`, ten sam status; `detail` jest po polsku.
-- Awaria, niezgodny sekret (401 i 403 od usługi) i brak połączenia: 503 `{"detail": …, "kod": "usluga_niedostepna"}`.
-- Brak adresu usługi albo pustego pliku sekretu: 200 `{"wylaczone": true, "komunikat": …}` — panel pokazuje „Ta część konta będzie
-  dostępna wkrótce.” (stan etapu, nie błąd).
-- `DELETE /api/konto/sync` wymaga hasła (`{"password": …}`) i ma licznik błędnych haseł jak zmiana hasła.
+### 1.1 Trasy panelu
 
-## Konfiguracja etapu
-`NEXUS_HOME_NEXUS_URL` i `NEXUS_HOME_NEXUS_SEKRET_PLIK` (`deploy/zainstaluj-etap.sh --nexus URL`); sekret ma te same bajty co
-`home-sekret-wewnetrzny` Nexusa. `NEXUS_HOME_SYNC_URL` i `NEXUS_HOME_SYNC_SEKRET_PLIK` są wspólne z usuwaniem danych Sync.
+| Metoda i trasa | Działanie |
+|---|---|
+| `GET /api/konto/rodzina`, `POST /api/konto/rodzina` | odczyt i założenie rodziny |
+| `POST /api/konto/rodzina/zaproszenia`, `DELETE /api/konto/rodzina/zaproszenia` | zaproszenie do rodziny i jego cofnięcie |
+| `POST /api/konto/rodzina/dolacz` | dołączenie do rodziny po zaproszeniu |
+| `PUT /api/konto/rodzina/dzieci/{dziecko}/zasady` | zasady dziecka |
+| `DELETE /api/konto/rodzina/czlonkowie/{czlonek}` | usunięcie członka rodziny |
+| `GET /api/konto/organizacja`, `POST`, `PATCH`, `DELETE` | odczyt, założenie, zmiana i usunięcie organizacji |
+| `GET /api/konto/organizacja/katalog-zasad` | katalog zasad organizacji |
+| `POST /api/konto/organizacja/zaproszenia`, `DELETE …/zaproszenia`, `POST …/dolacz` | zaproszenia do organizacji |
+| `PUT /api/konto/organizacja/zasady` | zasady organizacji |
+| `PATCH` i `DELETE /api/konto/organizacja/czlonkowie/{czlonek}` | zmiana i usunięcie członka organizacji |
+| `GET /api/konto/sync`, `DELETE /api/konto/sync` | dane synchronizacji Nexus One i ich czyszczenie |
 
-## Usunięcie konta
-Home niczego nie wysyła do Nexusa przy usunięciu konta: członkostwa w rodzinach i organizacjach znikają przy dobowym uzgodnieniu
-kont Nexusa z Home albo poleceniem `nexus-cli usun-dane-konta <sub>`. Dane Sync usuwa kolejka z `sync_usuwanie`.
+---
+
+## 2. Odpowiedzi
+
+| Sytuacja | Odpowiedź |
+|---|---|
+| sukces | treść usługi bez zmian (`Cache-Control: no-store`) albo 204 |
+| odmowa użytkownika (4xx z Nexusa) | ten sam status i `{"detail": komunikat, "kod": kod, "pola": {…}}`; `detail` jest po polsku |
+| awaria, niezgodny sekret (401 i 403 od usługi), brak połączenia | 503 `{"detail": …, "kod": "usluga_niedostepna"}` |
+| brak adresu usługi albo pusty plik sekretu | 200 `{"wylaczone": true, "komunikat": …}`; panel pokazuje „Ta część konta będzie dostępna wkrótce.” — to stan etapu, nie błąd |
+
+`DELETE /api/konto/sync` wymaga hasła (`{"password": …}`) i ma licznik błędnych haseł jak zmiana
+hasła.
+
+---
+
+## 3. Konfiguracja etapu
+
+| Zmienna | Znaczenie |
+|---|---|
+| `NEXUS_HOME_NEXUS_URL`, `NEXUS_HOME_NEXUS_SEKRET_PLIK` | adres Nexusa w pętli zwrotnej i plik sekretu; zapisuje je `deploy/zainstaluj-etap.sh --nexus URL`; sekret ma te same bajty co `home-sekret-wewnetrzny` Nexusa |
+| `NEXUS_HOME_SYNC_URL`, `NEXUS_HOME_SYNC_SEKRET_PLIK` | adres serwera Sync i plik sekretu; wspólne z usuwaniem danych Sync |
+
+---
+
+## 4. Usunięcie konta
+
+Usunięcie konta w Home jest natychmiastowe (decyzja 35). W tej samej transakcji Home zapisuje
+zdarzenie `konto_usuniete` dla Nexusa i Nexus Mail oraz wpis kolejki Sync, więc członkostwa w
+rodzinach i organizacjach znikają razem z danymi konta w Nexusie. Szczegóły:
+[Integracja aplikacji](integracja-aplikacji.md), rozdz. 6.
+
+---
+
+## 5. Kryteria odbioru
+
+| Warunek | Sposób sprawdzenia |
+|---|---|
+| Przeglądarka nie zna `sub` ani sekretów usług | test `backend/tests/test_rodzina_firma.py` |
+| Brak adresu lub sekretu daje 200 z `wylaczone` | test `backend/tests/test_rodzina_firma.py` |
+| Awaria usługi daje 503 z kodem `usluga_niedostepna` | test `backend/tests/test_rodzina_firma.py` |
+| Czyszczenie danych Sync wymaga hasła | test `backend/tests/test_rodzina_firma.py` |
+
+---
+
+*Koniec dokumentu. Rodzina, organizacja i dane synchronizacji w panelu konta — Stan wdrożenia, wersja 1.0.0, 2026-10-12.*
+
+---
+*Danaco Nexus Home — konta, logowanie, plany i płatności · v1.0.0*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: [Regulamin](https://danaco-nexus.pl/regulamin). Kontakt: support@danaco-nexus.pl*
