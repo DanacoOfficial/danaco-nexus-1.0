@@ -71,3 +71,22 @@ export const deviceKeySource = {
       keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
     }),
 };
+
+/**
+ * The key that seals the local copy of the mailbox at rest (ADR-0099). It is readable after the first unlock, so a
+ * background synchronisation can open the copy while the phone is locked, and it never leaves this device.
+ */
+const LOCAL_KEY = 'nexus-mail.local-key';
+const LOCAL_OPTIONS: SecureStore.SecureStoreOptions = {
+  keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
+};
+
+export const localKeySource = {
+  load: () => SecureStore.getItemAsync(LOCAL_KEY, LOCAL_OPTIONS),
+  save: (value: string) => SecureStore.setItemAsync(LOCAL_KEY, value, LOCAL_OPTIONS),
+};
+
+/** Deletes the key of the local copy at sign-out: what is left of the copy cannot be read any more. */
+export function deleteLocalKey(): Promise<void> {
+  return SecureStore.deleteItemAsync(LOCAL_KEY, LOCAL_OPTIONS).catch(() => undefined);
+}

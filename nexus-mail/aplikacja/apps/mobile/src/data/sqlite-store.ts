@@ -28,8 +28,8 @@ interface JsonRow {
 
 /**
  * The local replica of the account on SQLite (the mobile `Store` of `@nexus-mail/sync`, ADR-0006): every
- * method is a single statement, so each is atomic as the interface requires. Encryption of the file at rest
- * belongs to the security wave and is not part of this store.
+ * method is a single statement, so each is atomic as the interface requires. The content is sealed above this
+ * store by `EncryptedStore` (ADR-0099); what reaches the file is already sealed.
  */
 export class SqliteStore implements Store {
   constructor(private readonly database: SqlDatabase) {}
