@@ -5,6 +5,9 @@ numer wydania Nexus.
 
 ## [Unreleased]
 
+### Dodane
+- Godziny dostępu dziecka (ADR-0060): pole `access_windows` zasad profilu, filtr nawigacji poza oknem, strona `chrome://access-blocked`.
+
 ### Zmienione
 - Chromium 154.0.8037.57 -> 156.0.8078.25 (ADR-0073): przypięcie, łatki 010, 040, 045, 050, 070, 140 przeniesione na kontekst
   156, poprawki dryfu API (`SidePanelUI::From`, `WriteBehavior`, enum omnibox). Niepotwierdzone budową.

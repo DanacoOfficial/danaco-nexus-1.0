@@ -10,6 +10,7 @@
 
 #include "base/base64url.h"
 #include "base/command_line.h"
+#include "base/json/json_reader.h"
 #include "base/run_loop.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
@@ -17,6 +18,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
+#include "base/time/time_override.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.h"
 #include "chrome/browser/browser_process.h"
@@ -81,6 +83,7 @@
 #include "nexus/browser/account/nexus_oidc.h"
 #include "nexus/browser/collections/collections_store.h"
 #include "nexus/browser/profiles/profile_kind.h"
+#include "nexus/browser/profiles/profile_policy_provider.h"
 #include "nexus/browser/protection/protection_prefs.h"
 #include "nexus/browser/ui/account/nexus_account_service.h"
 #include "nexus/browser/ui/account/nexus_signin_navigation.h"
@@ -380,7 +383,8 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OnlyServicePagesMayUseTheNetwork) {
   }
   for (const char* host :
        {"nexus-collections.top-chrome", "nexus-notes.top-chrome",
-        "nexus-history.top-chrome", "nexus-welcome", "protection-warning"}) {
+        "nexus-history.top-chrome", "nexus-welcome", "protection-warning",
+        "access-blocked"}) {
     EXPECT_FALSE(
         ChromeWebUIControllerFactory::IsWebUIAllowedToMakeNetworkRequests(
             origin(host)))
@@ -1066,6 +1070,116 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest,
                          Issuer())),
             true);
   EXPECT_EQ(api_auth_, "Bearer t");
+}
+
+// The clock the hours of access are read from: Monday 12 October 2026 in the
+// time zone of the machine.
+base::Time g_access_now;
+base::Time AccessNow() {
+  return g_access_now;
+}
+
+// ADR-0060: a child's profile opens pages only in the hours the parent set.
+class NexusAccessWindowBrowserTest : public NexusBrowserTest {
+ protected:
+  content::WebContents* tab() {
+    return browser()->tab_strip_model()->GetActiveWebContents();
+  }
+
+  void SetClock(int hour, int minute) {
+    base::Time::Exploded exploded = {};
+    exploded.year = 2026;
+    exploded.month = 10;
+    exploded.day_of_month = 12;
+    exploded.day_of_week = 1;
+    exploded.hour = hour;
+    exploded.minute = minute;
+    ASSERT_TRUE(base::Time::FromLocalExploded(exploded, &g_access_now));
+  }
+
+  void ApplyAnswer(const char* answer) {
+    ProfilePolicyProvider* provider =
+        ProfilePolicyProvider::ForProfile(browser()->GetProfile()->GetPath());
+    ASSERT_TRUE(provider);
+    std::optional<ProfilePolicy> policy =
+        ParseProfilePolicy(*base::JSONReader::Read(answer));
+    ASSERT_TRUE(policy);
+    provider->Apply(*policy);
+  }
+
+  // The next opening that the page of the blocked hours carries.
+  base::Time NextOpening() {
+    std::string next;
+    int64_t milliseconds = 0;
+    EXPECT_TRUE(net::GetValueForKeyInQuery(tab()->GetLastCommittedURL(),
+                                           "next", &next));
+    EXPECT_TRUE(base::StringToInt64(next, &milliseconds));
+    return base::Time::FromMillisecondsSinceUnixEpoch(milliseconds);
+  }
+
+  // Starts a navigation to `url` and waits until the tab shows the page of
+  // the blocked hours.
+  void NavigateToBlockedPage(const GURL& url) {
+    tab()->GetController().LoadURL(url, content::Referrer(),
+                                   ui::PAGE_TRANSITION_TYPED, std::string());
+    ASSERT_TRUE(base::test::RunUntil([&] {
+      return tab()->GetLastCommittedURL().host() == kNexusAccessBlockedHost &&
+             !tab()->IsLoading();
+    }));
+  }
+};
+
+constexpr char kWeekdayAfternoons[] =
+    R"({"kind":"family","organization":null,"policies":{},
+        "access_windows":[
+          {"days":[1,2,3,4,5],"from":"15:00","to":"20:00"}]})";
+
+IN_PROC_BROWSER_TEST_F(NexusAccessWindowBrowserTest,
+                       BlocksNavigationsOutOfHours) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  base::subtle::ScopedTimeClockOverrides clock(&AccessNow, nullptr, nullptr);
+  const GURL page =
+      embedded_test_server()->GetURL("school.example", "/title2.html");
+
+  // Monday 16:00 is inside the hours.
+  ASSERT_NO_FATAL_FAILURE(SetClock(16, 0));
+  ASSERT_NO_FATAL_FAILURE(ApplyAnswer(kWeekdayAfternoons));
+  EXPECT_TRUE(content::NavigateToURL(tab(), page));
+
+  // Monday 10:00 is not: the tab shows the page of the blocked hours, which
+  // carries the next opening (Monday 15:00).
+  ASSERT_NO_FATAL_FAILURE(SetClock(10, 0));
+  ASSERT_NO_FATAL_FAILURE(NavigateToBlockedPage(page));
+  base::Time::Exploded opening = {};
+  NextOpening().LocalExplode(&opening);
+  EXPECT_EQ(opening.day_of_month, 12);
+  EXPECT_EQ(opening.hour, 15);
+  EXPECT_EQ(opening.minute, 0);
+
+  // The Nexus pages stay reachable.
+  EXPECT_TRUE(content::NavigateToURL(tab(), GURL("chrome://nexus-newtab/")));
+
+  // The parent removes the hours: the next answer has none.
+  ASSERT_NO_FATAL_FAILURE(ApplyAnswer(
+      R"({"kind":"family","organization":null,"policies":{}})"));
+  EXPECT_TRUE(content::NavigateToURL(tab(), page));
+}
+
+// A redirect is checked too: the address the page redirects to is blocked
+// out of hours as well, and after the last window of the day the next opening
+// is the next day's.
+IN_PROC_BROWSER_TEST_F(NexusAccessWindowBrowserTest,
+                       BlocksARedirectAfterTheLastWindowOfTheDay) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  base::subtle::ScopedTimeClockOverrides clock(&AccessNow, nullptr, nullptr);
+  ASSERT_NO_FATAL_FAILURE(SetClock(21, 0));
+  ASSERT_NO_FATAL_FAILURE(ApplyAnswer(kWeekdayAfternoons));
+  ASSERT_NO_FATAL_FAILURE(NavigateToBlockedPage(embedded_test_server()->GetURL(
+      "school.example", "/server-redirect?/title2.html")));
+  base::Time::Exploded opening = {};
+  NextOpening().LocalExplode(&opening);
+  EXPECT_EQ(opening.day_of_month, 13);
+  EXPECT_EQ(opening.hour, 15);
 }
 
 }  // namespace

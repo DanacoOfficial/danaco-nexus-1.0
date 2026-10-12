@@ -1,6 +1,6 @@
 # ADR-0060: Kontrola czasu u dziecka
 
-- Status: proponowana (decyzja właściciela)
+- Status: zaakceptowana w wariancie 2 (okno godzin dostępu; decyzja właściciela 12.10.2026, pozycja 50 rejestru); kod i testy napisane, niezbudowane; Nexus nie wysyła jeszcze pola `access_windows`
 - Data: 2026-10-11
 - Powiązane: ADR-0028, ADR-0059; PRD §2 „Rodzic: kontrola czasu”; rejestr NO-038
 
@@ -27,11 +27,31 @@ w kodzie jej nie ma. Sprawdzono, czy da się ją oprzeć na zasadach Chromium (k
 3. **Dzienny limit czasu aktywności.** Przeglądarka liczy czas aktywnych kart i po limicie blokuje nawigację do
    północy. Więcej kodu (licznik w profilu, odporność na restart, wiele urządzeń dziecka — suma po stronie Nexusa).
 
-## Rekomendacja
-Opcja 1 dla wydania 1.0 i zapis w dokumentacji produktu, że czas ograniczają narzędzia systemu; opcja 2 jako
-następna funkcja po wydaniu, jeśli właściciel chce spełnić PRD (szacunek: M, dotyka kontraktu Nexusa, przeglądarki
-i panelu). Opcji 3 nie rekomenduję przed zbudowaniem pomiaru czasu na wielu urządzeniach.
+## Decyzja (12.10.2026)
+Wariant 2, bez wariantu 3 (limit dzienny). Rodzic ustawia dni i godziny, w których dziecko może otwierać strony.
+- **Zasada** żyje w profilu rodzinnym: odpowiedź `GET /api/nexus-one/zasady-profilu` ma opcjonalne pole najwyższego poziomu
+  `access_windows` (nie zasada Chromium, więc poza `policies`):
+  `[{"days": [1,2,3,4,5], "from": "15:00", "to": "20:30"}]`; dni ISO 1 (poniedziałek) do 7 (niedziela), godziny `HH:MM`
+  czasu urządzenia (`to` do `24:00`; okno przez północ to dwa okna), do 28 okien. Brak pola albo `null` = bez limitu;
+  puste lub uszkodzone pole odrzuca całą odpowiedź (zostają poprzednie godziny), żeby uszkodzenie nigdy nie zdejmowało
+  ograniczenia.
+- **Przeglądarka:** `ProfilePolicyProvider` przechowuje godziny w pliku profilu razem z zasadami (działają od pierwszej
+  nawigacji po starcie, także offline); `NexusAccessWindowThrottle` (łatka 090, hak `CreateThrottlesForNavigation`) poza
+  oknem anuluje nawigację głównej ramki i pokazuje `chrome://access-blocked/?next=<ms>` (`nexus://access-blocked`) z
+  godziną najbliższego otwarcia; ramki wewnątrz strony są blokowane (`ERR_BLOCKED_BY_CLIENT`). Wyjątki: strony Nexus
+  (nowa karta, ustawienia, powitanie, strona blokady), `about:blank`, strony błędów przeglądarki.
+- **Strefa czasowa i zegar:** czas urządzenia dziecka (zmiana zegara lub strefy obchodzi limit; to ograniczenie wariantu 2,
+  znane z opisu opcji). Strona otwarta przed końcem okna zostaje otwarta (filtr decyduje o nawigacjach, nie zamyka kart).
+- **Panel rodzica** po stronie Nexusa i Home, zgodnie z dotychczasowym podziałem: ustawienia dziecka w Nexusie
+  (`ZasadyDziecka`) i widok w panelu konta Home; kontrakt `rodzina-firma` musi dostać pole godzin.
 
-## Pytanie do właściciela
-Czy kontrola czasu jest w zakresie wydania 1.0 (opcja 2 lub 3), czy wymaganie PRD wykreślamy (opcja 1)?
-Do czasu decyzji panel rodzica nie pokazuje żadnych ustawień czasu.
+## Co potrzeba od innych zakresów
+- **W5 (Nexus):** dodać do ustawień dziecka (`ZasadyDziecka`, `PUT` ustawień w `rodzina-firma`) pole godzin dostępu i oddawać je
+  jako `access_windows` w `zasady_profilu` dla `kind: "family"`. Kontrakt z `main` Nexusa `1664f715` takiego pola nie ma
+  (`zasady_chromium` zwraca tylko zasady Chromium).
+- **W6 (Nexus Home):** edytor godzin w panelu rodzica, zapis przez punkt wewnętrzny Nexusa.
+
+## Konsekwencje
+- Wymaganie PRD „kontrola czasu” jest spełnione w wersji „godziny dostępu”; dzienny limit czasu nie jest w zakresie.
+- Niesprawdzone budową: łatka, filtr, strona i testy (`access_windows_unittest`, `NexusAccessWindowBrowserTest`,
+  `access-blocked.test.ts`) nie były uruchomione.

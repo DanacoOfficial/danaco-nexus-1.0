@@ -228,7 +228,8 @@ base::DictValue ServiceConfig(bool incognito) {
 }
 
 // Data source, strings, CSP and bridge shared by every Nexus WebUI page.
-// A page with NexusBridgeScope::kThemeOnly (the protection warning) neither
+// A page with NexusBridgeScope::kThemeOnly (the protection warning, the page of
+// the hours of access) neither
 // calls the Nexus services nor gets their messages.
 void SetUpNexusPage(content::WebUI* web_ui,
                     std::string_view host,
@@ -318,6 +319,18 @@ NexusProtectionWarningUI::~NexusProtectionWarningUI() = default;
 
 WEB_UI_CONTROLLER_TYPE_IMPL(NexusProtectionWarningUI)
 
+NexusAccessBlockedUI::NexusAccessBlockedUI(content::WebUI* web_ui)
+    : content::WebUIController(web_ui) {
+  // Reduced bridge: the page only needs the theme and the language.
+  SetUpNexusPage(web_ui, kNexusAccessBlockedHost, "access-blocked",
+                 NexusBridgeScope::kThemeOnly);
+  web_ui->RegisterMessageCallback("showUI", base::DoNothing());
+}
+
+NexusAccessBlockedUI::~NexusAccessBlockedUI() = default;
+
+WEB_UI_CONTROLLER_TYPE_IMPL(NexusAccessBlockedUI)
+
 void RegisterNexusWebUIConfigs() {
   auto& map = content::WebUIConfigMap::GetInstance();
   map.AddWebUIConfig(std::make_unique<NexusPanelUIConfig<Panel::kAssistant>>());
@@ -330,6 +343,7 @@ void RegisterNexusWebUIConfigs() {
   map.AddWebUIConfig(std::make_unique<NexusWelcomeUIConfig>());
   map.AddWebUIConfig(std::make_unique<NexusSettingsUIConfig>());
   map.AddWebUIConfig(std::make_unique<NexusProtectionWarningUIConfig>());
+  map.AddWebUIConfig(std::make_unique<NexusAccessBlockedUIConfig>());
 }
 
 bool IsNexusWebUIAllowedToMakeNetworkRequests(const url::Origin& origin) {

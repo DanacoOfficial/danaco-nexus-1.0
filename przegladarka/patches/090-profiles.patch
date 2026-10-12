@@ -2,30 +2,33 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
 index 033f22b4146513c92f89eaa26bffc0366d7c9f19..999c2ab76aa634663b393464fd078b97990a9fe3 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -413,6 +413,12 @@
+@@ -413,6 +413,13 @@
  #include "net/ssl/client_cert_store.h"
  #include "net/ssl/ssl_cert_request_info.h"
  #include "net/ssl/ssl_private_key.h"
 +#if BUILDFLAG(IS_ANDROID)
 +#include "nexus/browser/android/nexus_signin_throttle.h"
 +#else
++#include "nexus/browser/ui/access/nexus_access_window.h"
 +#include "nexus/browser/ui/account/nexus_signin_navigation.h"
 +#include "nexus/browser/ui/protection/nexus_protection.h"
 +#endif
  #include "pdf/buildflags.h"
  #include "printing/buildflags/buildflags.h"
  #include "sandbox/policy/features.h"
-@@ -5512,6 +5518,17 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
+@@ -5667,6 +5674,19 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
  void ChromeContentBrowserClient::CreateThrottlesForNavigation(
      content::NavigationThrottleRegistry& registry) {
    CreateAndAddChromeThrottlesForNavigation(registry);
 +#if !BUILDFLAG(IS_ANDROID)
-+  const PrefService& nexus_prefs =
-+      *Profile::FromBrowserContext(
-+           registry.GetNavigationHandle().GetWebContents()->GetBrowserContext())
-+           ->GetPrefs();
++  Profile* nexus_profile = Profile::FromBrowserContext(
++      registry.GetNavigationHandle().GetWebContents()->GetBrowserContext());
 +  // Open threat lists instead of Google Safe Browsing (ADR-0044).
-+  nexus::NexusProtectionThrottle::MaybeAdd(registry, nexus_prefs);
++  nexus::NexusProtectionThrottle::MaybeAdd(registry,
++                                           *nexus_profile->GetPrefs());
++  // Hours of access of a child profile (ADR-0060).
++  nexus::NexusAccessWindowThrottle::MaybeAdd(registry,
++                                             nexus_profile->GetPath());
 +#endif
 +  // Hands the Nexus sign-in code to the account service (ADR-0043); the
 +  // desktop and Android services are different classes of the same name.

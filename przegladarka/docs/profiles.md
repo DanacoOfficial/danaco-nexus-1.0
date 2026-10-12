@@ -31,7 +31,7 @@ które Nexus składa z ustawień rodzica, a `ProfilePolicyProvider` stosuje jako
 Linux: `/etc/nexus-one/policies/managed/*.json` i `/etc/nexus-one/policies/recommended/*.json`
 (łatka `090-profiles.patch`, osobny katalog niż Chromium). Hosty natywne rozszerzeń:
 `/etc/nexus-one/native-messaging-hosts`. Windows: rejestr `HKLM\Software\Policies\Danaco\NexusOne` (ADR-0075); macOS: profil
-konfiguracyjny z domeną `app.nexus-one.NexusOne`. Szablony ADMX/ADML, `.reg`, `.mobileconfig` i JSON generuje
+konfiguracyjny z domeną `app.nexus-one.NexusOne`. Godziny dostępu dziecka (`access_windows`, ADR-0060) to osobne pole odpowiedzi `zasady-profilu`, nie zasada Chromium; poza oknem nawigacje kończą się stroną `nexus://access-blocked`. Szablony ADMX/ADML, `.reg`, `.mobileconfig` i JSON generuje
 `scripts/generate-policy-templates.py` z katalogu zasad Nexusa; wdrożenie opisuje `wdrozenie-firmowe.md`.
 
 ## Zasady z konta Nexus (ADR-0048, ADR-0059)

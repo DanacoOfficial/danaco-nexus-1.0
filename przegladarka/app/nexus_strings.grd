@@ -927,6 +927,18 @@
       <message name="IDS_NEXUS_PROTECTION_WARNING_NO_SITE" desc="Shown when the warning page is opened without a blocked site.">
         This page opens when Nexus One blocks a dangerous site.
       </message>
+      <message name="IDS_NEXUS_ACCESS_BLOCKED_TITLE" desc="Title of the page shown instead of an address when the hours of access set by a parent are closed.">
+        Browsing is closed for now
+      </message>
+      <message name="IDS_NEXUS_ACCESS_BLOCKED_BODY" desc="Explains why pages do not open: the parent set the hours of access.">
+        A parent set the hours in which you can open pages in Nexus One. Come back when they start.
+      </message>
+      <message name="IDS_NEXUS_ACCESS_BLOCKED_NEXT" desc="Time when pages open again, shown on the page of the closed hours; $1 is a day of the week and a time.">
+        Opens again: <ph name="VALUE_1">$1<ex>example</ex></ph>
+      </message>
+      <message name="IDS_NEXUS_ACCESS_BLOCKED_NO_TIME" desc="Shown when the page of the closed hours has no time of the next opening.">
+        This page opens when the hours of access set by a parent are closed.
+      </message>
       <message name="IDS_NEXUS_ASSISTANT_UPLOADING" desc="Shown while a file or an open PDF is being put in Nexus Cloud for the assistant.">
         Handing the document to Nexus
       </message>
