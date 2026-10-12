@@ -1,6 +1,6 @@
 # Znak Nexus Mail: cztery nowe konstrukcje litery m (runda 4, 2026-10)
 
-Stan: **propozycja**. Żaden wariant nie jest wybrany ani wdrożony; wybór należy do właściciela. Poprzedni zestaw (`../kierunki-2026-10-m/`, cztery warianty z kreski 12 j. z punktem) został odrzucony decyzją 59: zastrzeżenia dotyczyły **kształtu litery** i **kolorów gradientów**.
+Stan: **odrzucony przez właściciela decyzją 60 (zestaw historyczny)**; zatwierdzono później kierunek „Wysyłka” w palecie „Głębia” (decyzja 61, `directions/wysylka-glebia.json`). Poniższy opis zostaje jako historia wyboru. Pierwotny stan: propozycja; wybór należał do właściciela. Poprzedni zestaw (`../kierunki-2026-10-m/`, cztery warianty z kreski 12 j. z punktem) został odrzucony decyzją 59: zastrzeżenia dotyczyły **kształtu litery** i **kolorów gradientów**.
 
 ## Co zmieniono wobec odrzuconego zestawu
 

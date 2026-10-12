@@ -40,8 +40,9 @@
 
 ## 1. Stan i powód zestawu
 
-Stan: propozycja. Żaden kierunek nie jest wybrany ani wdrożony ([DO DECYZJI OPERATORA]). Decyzję
-o znaku podejmuje wyłącznie właściciel.
+Stan: zestaw historyczny. Żaden z pięciu kierunków nie został wybrany; właściciel zatwierdził
+później kierunek „Wysyłka” w palecie „Głębia” (decyzja 61, `directions/wysylka-glebia.json`).
+Pierwotny stan: propozycja; decyzję o znaku podejmuje wyłącznie właściciel.
 
 Właściciel stwierdził, że Nexus Mail nie ma logotypu. Obecny znak (dwa łuki Nexusa jako m na
 gradiencie Aurora, [decyzja: logotyp Nexus Mail](../../../../../dokumentacja/adr/0013-logo.md))
