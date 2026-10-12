@@ -24,6 +24,6 @@ jest teraz katalogiem `asystent` w repozytorium Nexus Mail, a nazwa „Copilot�
   z historii (`git filter-repo --path-glob '*/.next/*' --invert-paths`) — zapisane w BLOCKERS jako krok
   publikacji.
 - **Testy** — wartości są stałymi testów (nie działają nigdzie poza testem); odciski wpisane do
-  `.gitleaksignore` w każdym repozytorium, żeby kolejne skany (CI) zgłaszały tylko nowe znaleziska.
+  `.gitleaksignore` w każdym repozytorium, żeby kolejne skany bramki lokalnej zgłaszały tylko nowe znaleziska.
 
 Wynik: brak prawdziwych sekretów w historii; brak znalezisk High/Critical do poprawy w kodzie.

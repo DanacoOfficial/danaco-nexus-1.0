@@ -3,6 +3,8 @@
 Uprząż: `aplikacja/tests/e2e` (scenariusze), `aplikacja/playwright.config.ts`, skrypt stosu
 `aplikacja/tests/e2e/stack.sh` i przełączniki Stalwarta `serwer/scripts/e2e-stalwart.mjs`.
 
+Testy end-to-end uruchamia lokalna bramka wydań (`infrastruktura/deploy/wydania/aplikacja.sh`, ADR-0038, decyzja właściciela 47); nie ma CI ani GitHub Actions.
+
 ## Stos
 
 | Usługa | Adres | Uwagi |

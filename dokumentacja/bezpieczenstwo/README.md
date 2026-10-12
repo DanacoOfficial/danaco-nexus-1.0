@@ -26,7 +26,7 @@ ich nie uruchamia, więc aktualnego wyniku nie ma. Kod zmieniony po 2026-09-30 w
 
 - pnpm: `minimumReleaseAge` 1 doba, `blockExoticSubdeps`, `trustPolicy: no-downgrade`, jawne `allowBuilds`.
 - Obrazy bazowe przypięte do skrótu (ADR-0092); obrazy usług budowane lokalnie przez `zbuduj.sh nexus-mail` na hoście danaco-nexus; `stalwart-cli` pobierane z weryfikacją SHA-256.
-  Workflowów CI, podpisu cosign i ochrony gałęzi jako kodu nie ma: repozytorium nie ma zdalnego, a Terraform usunięto (ADR-0034, ADR-0038).
+  Workflowów CI, podpisu cosign i ochrony gałęzi jako kodu nie ma: repozytorium nie ma zdalnego, a Terraform usunięto (ADR-0034, ADR-0038, decyzja właściciela 47).
 
 ## Zasady w kodzie
 

@@ -1,6 +1,6 @@
 # ADR-0038: Bramka lokalna wydań zamiast CI
 
-- Status: proponowana — wymaga decyzji właściciela (decyzja agentów)
+- Status: przyjęta (decyzja właściciela 12.10.2026, nr 47: bez GitHub Actions, wydania przez lokalną bramkę skryptów wydań)
 - Data: 2026-10-11
 - Dotyczy: `infrastruktura/deploy/wydania/aplikacja.sh`, `infrastruktura/deploy/wydania/scenariusz_poczty.py`, `infrastruktura/Makefile`
 
