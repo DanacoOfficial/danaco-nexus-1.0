@@ -85,7 +85,7 @@ PETLE_PRODUKCYJNE: tuple[PetlaProdukcyjna, ...] = (
     # Publikacje stron ponad limit planu (wygasły albo niższy plan): zapowiedź, po karencji
     # wycofanie. Bez NEXUS_STRONY_LIMITY krok nic nie robi.
     PetlaProdukcyjna("wycofanie stron ponad limit planu", WYCOFANIE_STRON_CO_SEKUND, wycofaj_ponad_limit),
-    # Obsłużone zgłoszenia z formularza kontaktowego po okresie przechowywania (rejestr czynności „formularz kontaktu”);
+    # Obsłużone zgłoszenia z formularza kontaktowego po okresie przechowywania (rejestr czynności);
     # bez NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI krok nic nie robi.
     PetlaProdukcyjna("usuwanie obsłużonych zgłoszeń", WYCOFANIE_STRON_CO_SEKUND, usun_obsluzone),
     # Konta usunięte w Nexus Home: dane w Nexusie znikają (RODO — przechowywanie do usunięcia konta).
