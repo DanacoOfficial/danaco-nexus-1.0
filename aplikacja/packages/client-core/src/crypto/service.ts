@@ -4,6 +4,7 @@ import type { KeyRing } from './keyring.js';
 import { openInlinePgp, type OpenContext, openProtectedMessage } from './open.js';
 import {
   pgpCanEncrypt,
+  pgpCheckPassphrase,
   pgpGenerate,
   pgpOpenSetupMessage,
   pgpPublicArmor,
@@ -120,7 +121,7 @@ export class CryptoService extends Observable<KeysState> {
   /** Imports a secret OpenPGP key (armor) with the passphrase it is protected by. */
   async importPgp(armored: string, passphrase: string, backedUp = true): Promise<OwnKey> {
     // The passphrase must open the key: checked by signing nothing, only by unlocking it.
-    await pgpChangePassphraseCheck({ armored, passphrase });
+    await pgpCheckPassphrase({ armored, passphrase });
     const key = await this.deps.ring.addOpenPgp({ privateKey: armored, backedUp });
     this.remember(key, passphrase);
     return key;
@@ -183,7 +184,12 @@ export class CryptoService extends Observable<KeysState> {
       kept.push(
         await this.deps.ring.addPeer({
           email: address,
-          publicKey: typeof source === 'string' ? source : protocol === 'openpgp' ? '' : certificatePem(source),
+          publicKey:
+            typeof source === 'string'
+              ? source
+              : protocol === 'openpgp'
+                ? await pgpPublicArmor(source)
+                : certificatePem(source),
           protocol,
           source: 'imported',
         }),
@@ -273,12 +279,13 @@ export class CryptoService extends Observable<KeysState> {
     if (how.encrypt && missing.length > 0) throw new CryptoError('no-recipient-key', missing);
     const keys = [...others.flatMap((entry) => (entry.key ? [entry.key] : [])), own.publicKey];
     if (how.protocol === 'openpgp') {
-      const signer: SecretKeyInput | undefined = how.sign
-        ? { armored: await this.deps.ring.protectedSecret(own.id), passphrase: await this.passphraseFor(own) }
-        : undefined;
-      const sealed = await protectWithPgp(message, how, { recipients: keys, ...(signer ? { signer } : {}) });
-      if (signer) this.remember(own, typeof signer.passphrase === 'string' ? signer.passphrase : await signer.passphrase());
-      return sealed;
+      let signer: SecretKeyInput | undefined;
+      if (how.sign) {
+        const passphrase = await this.passphraseFor(own);
+        signer = { armored: await this.deps.ring.protectedSecret(own.id), passphrase };
+        this.remember(own, passphrase);
+      }
+      return protectWithPgp(message, how, { recipients: keys, ...(signer ? { signer } : {}) });
     }
     let signer: { certificates: string; privateKey: string } | undefined;
     if (how.sign) {
@@ -295,30 +302,20 @@ export class CryptoService extends Observable<KeysState> {
     const ring = this.deps.ring;
     return {
       sender,
-      pgpSecrets: async () =>
-        ring
-          .ownKeys()
-          .filter((key) => key.protocol === 'openpgp')
-          .map((key) => ({
-            armored: '',
-            passphrase: '',
-            key,
-          }))
-          .length === 0
-          ? []
-          : await Promise.all(
-              ring
-                .ownKeys()
-                .filter((key) => key.protocol === 'openpgp')
-                .map(async (key) => ({
-                  armored: await ring.protectedSecret(key.id),
-                  passphrase: async () => {
-                    const passphrase = await this.passphraseFor(key);
-                    this.remember(key, passphrase);
-                    return passphrase;
-                  },
-                })),
-            ),
+      pgpSecrets: () =>
+        Promise.all(
+          ring
+            .ownKeys()
+            .filter((key) => key.protocol === 'openpgp')
+            .map(async (key) => ({
+              armored: await ring.protectedSecret(key.id),
+              passphrase: async () => {
+                const passphrase = await this.passphraseFor(key);
+                this.remember(key, passphrase);
+                return passphrase;
+              },
+            })),
+        ),
       pgpSigners: () => [
         ...(sender ? ring.peers().filter((peer) => peer.protocol === 'openpgp' && peer.email === sender.toLowerCase()) : []).map(
           (peer) => peer.publicKey,
@@ -351,9 +348,4 @@ export class CryptoService extends Observable<KeysState> {
   openText(text: string, sender: string | null): Promise<OpenedContent | null> {
     return openInlinePgp(text, this.openContext(sender));
   }
-}
-
-async function pgpChangePassphraseCheck(secret: SecretKeyInput): Promise<void> {
-  const { pgpChangePassphrase } = await import('./pgp.js');
-  await pgpChangePassphrase(secret, typeof secret.passphrase === 'string' ? secret.passphrase : await secret.passphrase());
 }
