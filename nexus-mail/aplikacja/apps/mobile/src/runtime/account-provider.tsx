@@ -38,6 +38,7 @@ import { migrate, type SqlDatabase, SqliteStore } from '../data/sqlite-store';
 import { publishWidget } from '../widgets/publish-widget';
 import { endpoints, externalAccounts, mailTokens, serverProxy, signOut } from './auth';
 import { installWebCrypto } from './crypto';
+import { clearReminders } from '../push/reminders';
 import { kv } from './kv';
 import { deleteLocalKey, localKeySource } from './secure-values';
 import { useUi } from './ui-context';
@@ -504,6 +505,8 @@ export function AccountProvider({
 /** What the person does after sign-out: nothing of the account stays on the phone. */
 export async function forgetAccount(store: EncryptedStore<SqliteStore>): Promise<void> {
   await store.inner.wipe();
+  // Reminders scheduled with the system are made of the calendar that was just wiped.
+  await clearReminders().catch(() => undefined);
   // The key goes with the copy; a new sign-in makes a new one, and the key held in memory is renewed with it.
   await deleteLocalKey();
   sealing = deviceVault(localKeySource);

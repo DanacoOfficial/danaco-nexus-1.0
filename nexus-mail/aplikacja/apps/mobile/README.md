@@ -78,6 +78,8 @@ Stan opisują ścieżki w kodzie; funkcje zależne od serwera, których nie spra
 - Ustawienia konta jak w webmailu: Ustawienia → „Wysyłanie” (czas na cofnięcie, potwierdzenia odczytu, adres do zgłaszania phishingu) i „Kalendarz”
   (strefa, pierwszy dzień tygodnia, przypomnienie nowego wydarzenia), `src/app/settings-sending.tsx`, `src/app/settings-calendar.tsx` (ADR-0121); „Zgłoś jako phishing”
   w czytniku.
+- Przypomnienia wydarzeń i zadań: telefon planuje w systemie (do 50 na tydzień naprzód, `src/push/reminders.ts`, `src/components/reminder-sync.tsx`), więc
+  przychodzą także przy zamkniętej aplikacji, o ile powiadomienia są włączone; sprawdzenie na urządzeniu — w rejestrze blokad.
 - Pasek „Brak połączenia” jest na każdym ekranie modułu (`src/components/connection-notice.tsx`).
 - Obrazy zdalne po zgodzie i kalendarze z adresu idą przez pośrednika serwera (`client-core/src/server-proxy.ts`, ADR-0077,
   ADR-0086); bez wdrożonych tras kalendarz zostaje przy ostatniej pobranej kopii.

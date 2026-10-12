@@ -70,3 +70,22 @@ export class ReminderScheduler {
     };
   }
 }
+
+/** How far ahead the phone schedules reminders (it keeps a limited number of scheduled notifications). */
+export const REMINDER_HORIZON_MS = 7 * 86_400_000;
+/** The phone systems keep about 64 scheduled notifications per app; the reminders take fewer. */
+export const MAX_SCHEDULED_REMINDERS = 50;
+
+/**
+ * The reminders a phone schedules with the system now: the next ones in the week ahead, at most
+ * {@link MAX_SCHEDULED_REMINDERS}, each with the identifier that tells it from the others.
+ */
+export function remindersToSchedule(
+  events: readonly CalendarEvent[],
+  now: Date,
+  zone: string,
+): { identifier: string; reminder: Reminder }[] {
+  return remindersBetween(events, now, new Date(now.getTime() + REMINDER_HORIZON_MS), zone)
+    .slice(0, MAX_SCHEDULED_REMINDERS)
+    .map((reminder) => ({ identifier: `${reminder.key}@${reminder.at.toISOString()}`, reminder }));
+}
