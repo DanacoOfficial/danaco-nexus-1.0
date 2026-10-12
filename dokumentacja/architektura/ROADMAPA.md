@@ -119,6 +119,7 @@ testów przewidziane przez właściciela.
 | 7 | wersje minimalne klientów, aktualizacja Desktop, push Androida | w kodzie: `klienci.py`, `desktop/src/aktualizacje.js` (po podpisanym wydaniu), UnifiedPush w aplikacji Android |
 | — | testy instrumentowane Androida, kontrakt zdarzeń SSE | w kodzie: `android/…/androidTest`, `narzedzia/zdarzenia-sse` |
 | — | uzgodnienia po decyzjach 33–36 (12.10.2026): Nexus nie zakłada skrzynek, zdarzenia Home „konto usunięte” i „dane ponad plan”, usunięcie wpisów audytu konta | w kodzie: `api/modules/konta_wewnetrzne.py`, `usuwanie_konta.py`, `audyt.usun_wpisy_konta`, rewizje `0008` i `0009`; opis w `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; nadawca zdarzeń w Home — zakres W6 |
+| — | uzgodnienia po decyzjach 37, 50, 54 i 55 (12.10.2026): poczta bez limitów zależnych od planu i stażu, godziny dostępu dziecka w Nexus One, bez szyfrowania dysku serwera, izolacja narzędzi włączona domyślnie | w kodzie: `skrzynki/uzgodnienie.py`, `rodziny_organizacje/rodziny.py` (`godziny_dostepu`, rewizja `0010`), `kontrole/izolacja_narzedzi.py`, `tools/base.py`; opis w `dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md` |
 
 ---
 

@@ -6,7 +6,7 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | etap 1B |
+| **Wersja** | 1.0 |
 | **Status** | Deweloperski |
 | **Data** | 2026-10-11 |
 
@@ -62,6 +62,8 @@ obejmuje, mówi rozdz. 5 rejestru czynności.
 | `organizacje`, `organizacje_czlonkowie`, `organizacje_zaproszenia`, `organizacje_zasady` | `backend/nexus/models/rodziny_organizacje.py` | tak — przynależność kont do organizacji, role, adres e-mail osoby zaproszonej, skrót kodu zaproszenia, zasady Chromium | „rodziny i organizacje” |
 | `audit_log` | `backend/nexus/models/audyt.py` | tak — dziennik audytowy tylko do dopisywania: podmiot (sesja, urządzenie, aplikacja, agent), identyfikator konta, działanie, przedmiot, wynik, adres klienta, `run_id` | „dziennik audytowy” |
 | `nadzor_zdarzenia` | `backend/nexus/models/rodziny_organizacje.py` | tak — dziennik zmian ustawień rodzin i organizacji (konto wykonujące, rodzaj zmiany) | „rodziny i organizacje” |
+| `poczta_skrzynki`, `poczta_skrzynki_hasla` | `backend/nexus/models/skrzynki.py`, `backend/nexus/skrzynki/model.py` | tak — adres skrzynki założonej wcześniej przez Nexusa w domenie `nexus.mail.pl`, stan, zajętość, identyfikatory haseł aplikacji i ich etykiety (same hasła są tylko na serwerze poczty); od decyzji 33 i 34 Nexus nowych skrzynek nie zakłada | „poczta, kalendarz i chmura” |
+| `poczta_skrzynki_nagrobki` | `backend/nexus/models/skrzynki.py`, `backend/nexus/skrzynki/model.py` | nie — skrót adresu usuniętej skrzynki i data usunięcia (rezerwacja adresu, bez danych osoby) | „poczta, kalendarz i chmura” |
 | `sessions` | `backend/nexus/db.py` | tak | „utrzymanie sesji” |
 | `settings` | `backend/nexus/db.py` | skrót hasła administratora | „utrzymanie sesji” |
 | `device_tokens` | `backend/nexus/db.py` | tak | „klucze urządzeń” |
@@ -180,14 +182,14 @@ standardowego wyjścia CLI spoza JSON (poziom DEBUG; teraz tylko liczba bajtów)
 | plik do 2 GB | `upload_limit_mb` | `backend/nexus/config.py` |
 | przestrzeń konta według planu (limity podaje Home) | `przestrzen_mb` | `backend/nexus/platnosci/uprawnienia.py`, sprawdzenie `backend/nexus/api/files.py` przez `limity_uzytkownika` |
 | kredyty: 1 za 1000 żetonów wejścia, 5 za 1000 wyjścia, minimum 1 za przebieg | `DOMYSLNIE_1K_WEJSCIE`, `DOMYSLNIE_1K_WYJSCIE`, `DOMYSLNIE_MINIMUM` | `backend/nexus/platnosci/kredyty.py` |
-| zadanie do 2 godzin | `run_timeout_minutes` | `backend/nexus/config.py` |
+| zadanie do 24 godzin (1440 minut) | `run_timeout_minutes` | `backend/nexus/config.py` |
 | model domyślny i zapasowy | `claude_model`, `claude_fallback_model` | `backend/nexus/config.py` |
 
 ---
 
-*Koniec dokumentu. Mapa danych w kodzie — etap 1B, 2026-09-20.*
+*Koniec dokumentu. Mapa danych w kodzie — wersja 1.0, 2026-09-20.*
 
 ---
-*Danaco Nexus — Personal AI Workspace · etap 1B · status Deweloperski*
+*Danaco Nexus — Personal AI Workspace · wersja 1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
 *Kontakt: support@danaco-nexus.pl*

@@ -6,7 +6,7 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | etap 1B, stan po przeniesieniu kont i dokumentów prawnych do Nexus Home |
+| **Wersja** | 1.0, stan po przeniesieniu kont i dokumentów prawnych do Nexus Home |
 | **Status** | Deweloperski |
 | **Data** | 2026-10-11 |
 
@@ -143,9 +143,9 @@ które wymagają decyzji właściciela i opinii radcy prawnego, zanim Home je op
 
 ---
 
-*Koniec dokumentu. Zgodność prawna produktu — etap 1B, 2026-09-20.*
+*Koniec dokumentu. Zgodność prawna produktu — wersja 1.0, 2026-09-20.*
 
 ---
-*Danaco Nexus — Personal AI Workspace · etap 1B · status Deweloperski*
+*Danaco Nexus — Personal AI Workspace · wersja 1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
 *Kontakt: support@danaco-nexus.pl*

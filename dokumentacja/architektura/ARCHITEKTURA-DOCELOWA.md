@@ -9,7 +9,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-09-20 |
+| **Data** | 2026-10-12 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -72,8 +72,8 @@
 4. **Wdrożenie bez Dockera**, w katalogu projektu, pod systemd
    (`deploy/instalacja.sh`). Docelowa architektura tego nie odwraca; dodaje
    deklaratywność i powtarzalność w obecnym modelu.
-5. **Jeden użytkownik–właściciel**. Wielodostępność nie jest celem; celem jest rozdzielenie
-   ról technicznych (administrator, urządzenie, integracja) i audyt.
+5. **Konta prowadzi Nexus Home.** Nexus nie zakłada kont, nie przechowuje haseł i nie wystawia planów; rozdziela
+   dane kont (`owner_id`), role techniczne (administrator, urządzenie, integracja) i prowadzi audyt.
 
 ---
 
@@ -635,8 +635,8 @@ i wdrożenia są ćwiczone, zanim dotkną danych właściciela.
 | Wymiar | Dziś | Etap 1 | Etap docelowy |
 |---|---|---|---|
 | Repliki API | 1 (`danaco-nexus-api.service`) | 2 na jednej maszynie | 3+ , możliwe na wielu maszynach |
-| Procesy robocze | 1 proces × 4 przebiegi (`config.py`) | 2 procesy | N procesów z pulami sesji |
-| Równoległe przebiegi | 4 | 8 | ograniczone limitem konta Claude, nie kodem |
+| Procesy robocze | 1 proces × 24 przebiegi (`config.py`, na serwerze według liczby kont Claude) | 2 procesy | N procesów z pulami sesji |
+| Równoległe przebiegi | 24 | wg liczby kont Claude | ograniczone limitem konta Claude, nie kodem |
 | Miejsce plików | dysk lokalny | dysk lokalny | magazyn obiektowy |
 | Przepustowość strumieni | jedna pętla zdarzeń | dwie | liniowo z replikami |
 
@@ -667,7 +667,7 @@ Skutki uboczne skalowania, które trzeba przewidzieć:
 | Migracje | Alembic | dalsze `create_all` + `ADD COLUMN` | dzisiejszy mechanizm nie obsługuje zmiany typu, usunięcia ani wycofania (`db.py`) |
 | Metryki | Prometheus na porcie wewnętrznym | brak / tylko dzienniki | bez liczb nie da się planować zdolności ani wykryć regresji |
 | Uwierzytelnianie klientów | klucze urządzeń z zakresem i terminem | wspólny klucz, klucz bezterminowy | dziś klucz jest bezterminowy i pełnozakresowy (`db.py`) |
-| Wielodostępność | poza zakresem | konta i role użytkowników | model wdrożenia zakłada jednego właściciela; rozdzielamy tylko role techniczne |
+| Wielodostępność | konta i plany prowadzi Nexus Home; Nexus rozdziela dane kont | własny system kont i planów w Nexusie | konto powstaje w Home przy rejestracji (decyzje właściciela 33 i 34); Nexus tylko izoluje dane i audytuje działania |
 | Klucz obiektu w magazynie | ścieżka z bazy (`storage_path`, `xx/<uuid>.<rozszerzenie>`) w obu implementacjach | osobny identyfikator obiektu, zmiana kolumny | przełączenie dysk ↔ S3 jest konfiguracją, a migracja plików nie dotyka rekordów |
 | Poświadczenia S3 | plik z kluczem (`ACCESS_KEY_ID=`, `SECRET_ACCESS_KEY=`, prawa 0600) wskazany `NEXUS_S3_CREDENTIALS_FILE` | zmienne środowiska, klucz w pliku konfiguracji | sekrety nie trafiają do środowiska procesów ani do logów; usługi czytają plik z `/etc/danaco/secrets` |
 | Pliki dla narzędzi z magazynu obiektowego | pobranie kopii do katalogu roboczego (`FileStorage.fetch`), sprzątanie razem z katalogiem | montowanie kubełka jako systemu plików | narzędzia zostają bez zmian (`FileRef.path`), a magazyn dyskowy oddaje sam plik bez kopiowania |

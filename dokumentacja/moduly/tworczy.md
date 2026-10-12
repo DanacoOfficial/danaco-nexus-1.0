@@ -1,4 +1,4 @@
-# Moduły twórcze (`modul/tworczy`)
+# Moduły twórcze
 
 Cztery moduły aplikacji wzorowane na narzędziach Sider (Web Creator, Image Upscaler,
 Background Changer, Tłumacz): **Strony**, **Obrazy**, **Tłumacz**, **Studio**.
@@ -13,7 +13,6 @@ Background Changer, Tłumacz): **Strony**, **Obrazy**, **Tłumacz**, **Studio**.
 6. [Zadania w tle modułów](#zadania-w-tle-modułów)
 7. [Konfiguracja](#konfiguracja)
 8. [Testy](#testy)
-9. [Uwagi do scalenia](#uwagi-do-scalenia)
 
 ## Przegląd plików
 
@@ -223,12 +222,3 @@ który Nexus już ma.
 - `vitest` – adresy stron, znacznik strony, czas nagrań i polecenia Studia, odpytywanie zadań,
   suwak przed/po, rejestracja modułów.
 
-## Uwagi do scalenia
-
-- `frontend/vite.config.ts`: dopisane `/^\/s\//` w `navigateFallbackDenylist`.
-- Etykiety nowych narzędzi (`site_*`, `remove_background`, `change_background`,
-  `erase_objects`, `translate_document`) warto dopisać do `TOOL_LABELS` w `frontend/src/runState.ts`.
-- `nexus/tworczy/tlumaczenie.py` importuje `cli_environment` z `nexus/agent/runner.py`
-  (strumień `agenci`) – przy zmianie nazwy trzeba poprawić import.
-- Instrukcja `tryby/strona.md` jest plikiem danych – przy instalacji innej niż `-e` musi trafić
-  do pakietu (package data), razem z pozostałymi plikami `tryby/`.

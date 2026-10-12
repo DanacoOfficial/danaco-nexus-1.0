@@ -6,7 +6,7 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | etap 1B |
+| **Wersja** | 1.0 |
 | **Status** | Deweloperski |
 | **Data** | 2026-10-11 |
 
@@ -388,9 +388,9 @@ Dopisane 11.10.2026 razem z rewizją Alembic `0005`.
 
 ---
 
-*Koniec dokumentu. Rejestr czynności przetwarzania — etap 1B, 2026-09-28.*
+*Koniec dokumentu. Rejestr czynności przetwarzania — wersja 1.0, 2026-09-28.*
 
 ---
-*Danaco Nexus — Personal AI Workspace · etap 1B · status Deweloperski*
+*Danaco Nexus — Personal AI Workspace · wersja 1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
 *Kontakt: support@danaco-nexus.pl*

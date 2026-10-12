@@ -9,7 +9,7 @@ szkice odpowiedzi na SMS i lokalne powiadomienia.
 
 1. [Funkcje](#funkcje)
 2. [Architektura](#architektura)
-3. [Umowy z innymi strumieniami](#umowy-z-innymi-strumieniami)
+3. [Umowy z innymi modułami](#umowy-z-innymi-modułami)
 4. [Uprawnienia i zgody](#uprawnienia-i-zgody)
 5. [Budowa APK](#budowa-apk)
 6. [Instalacja na telefonie](#instalacja-na-telefonie)
@@ -69,9 +69,9 @@ Decyzje:
 - **Uruchamianie mikrofonu przez przezroczyste okno** (`VoiceStartActivity`): Android 14+ pozwala
   uruchomić usługę z mikrofonem tylko z widocznego okna; to samo okno prosi o zgody.
 
-## Umowy z innymi strumieniami
+## Umowy z innymi modułami
 
-### Tryb osadzony (strumień `start`)
+### Tryb osadzony (moduł `start`)
 
 Panel asystenta i języczka ładuje `https://app.danaco-nexus.pl/?widok=panel` i realizuje umowę:
 
@@ -88,7 +88,7 @@ Panel asystenta i języczka ładuje `https://app.danaco-nexus.pl/?widok=panel` i
 (`event.source === window`, `event.origin === location.origin`). Panel nie powinien więc wymagać
 `window.parent !== window` ani odrzucać wiadomości od samego siebie dla tych typów.
 
-### Okno główne (strumień `start`, opcjonalnie)
+### Okno główne (moduł `start`, opcjonalnie)
 
 Na Androidzie strona ma obiekt `window.nexusAndroid` (tylko w aplikacji):
 
@@ -152,9 +152,11 @@ mają tylko APK, które przeszły to porównanie. Bez klucza w katalogu sekretó
 z powodem w `MANIFEST.json`. Utrata klucza oznacza, że nowej wersji nie da się
 zainstalować jako aktualizacji.
 
-**Przed każdą nową paczką podnieś `versionCode`** w `android/android/app/build.gradle`
-(dziś `versionCode 2`, `versionName "1.0.0"`). Telefon odrzuca instalację aktualizacji
-o tym samym albo niższym `versionCode`, a komunikat systemu nie mówi o tym wprost —
+Paczka z bramki wydań dostaje `versionName` i `versionCode` z wydania (właściwości Gradle `nexusVersionName`
+i `nexusVersionCode`, wersja `1.0.<liczba commitów>`), więc `versionCode` rośnie sam. Przy budowie ręcznej
+(`deploy/android/buduj-apk.sh` bez bramki) w `android/android/app/build.gradle` obowiązują wartości domyślne
+(`versionCode 2`, `versionName "1.0.0"`) i przed każdą nową paczką trzeba je podnieść. Telefon odrzuca
+instalację aktualizacji o tym samym albo niższym `versionCode`, a komunikat systemu nie mówi o tym wprost —
 wygląda to jak zepsuta paczka.
 
 Numer produktu jest od 21 września 2026 wspólny dla wszystkich składników: **1.0.0**
@@ -213,8 +215,8 @@ nie da się uruchomić na serwerze). Zapisz tu wynik: data, model, wersja Androi
 - Emulatora nie da się uruchomić na serwerze (brak dostępu do `/dev/kvm`), więc zachowanie na urządzeniu
   – mikrofon, echo przy przerywaniu, usługa przy wygaszonym ekranie, sesja asystenta, nakładka,
   MediaProjection, wstawianie przez dostępność, odczyt SMS – wymaga sprawdzenia na telefonie.
-- Tryb `?widok=panel` realizuje strumień `start`; do czasu scalenia panel pokazuje zwykłą aplikację,
-  a wiadomości `nexus:*` czekają na `nexus:ready`.
+- Tryb `?widok=panel` obsługuje moduł `start` ([start.md](start.md)); wiadomości `nexus:*` czekają
+  w kolejce na `nexus:ready`.
 - Producenci (Xiaomi, Huawei, Samsung) mogą dodatkowo usypiać usługi w tle – wtedy trzeba wyłączyć
   optymalizację baterii dla Nexusa.
 - Wybór pliku (`<input type=file>`) działa w oknie głównym; w panelu nakładki i asystenta nie (brak

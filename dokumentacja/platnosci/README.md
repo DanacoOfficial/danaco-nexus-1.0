@@ -52,7 +52,7 @@ Najważniejszym limitem jest przydział kredytów — rozstrzyga, ile pracy kont
 
 | Gdzie | Co się dzieje |
 |---|---|
-| `POST /api/rozmowy/{id}/messages` (`backend/nexus/api/conversations.py`) | `sprawdz_przed_zleceniem` zatrzymuje zlecenie przed rozpoczęciem pracy; puste konto dostaje `402` z powodem |
+| `POST /api/conversations/{id}/messages` (`backend/nexus/api/conversations.py`) | `sprawdz_przed_zleceniem` zatrzymuje zlecenie przed rozpoczęciem pracy; puste konto dostaje `402` z powodem |
 | zakończony przebieg (`backend/nexus/agent/runner.py`) | `obciaz` zgłasza koszt policzony ze zużycia modelu i dopłat za ciężkie narzędzia |
 | `GET /api/platnosci/kredyty` | saldo dla widoku kredytów w interfejsie |
 

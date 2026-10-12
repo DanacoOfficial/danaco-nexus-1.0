@@ -457,7 +457,7 @@ dzięki temu czat po odświeżeniu znów pokazuje przycisk „Zobacz plany”). 
 
 Konta prowadzi Nexus Home i to Home po usunięciu konta prosi serwer Sync o skasowanie jego danych
 (kolejka usunięć Home, sekret współdzielony Home i Sync). Nexus nie woła serwera Sync: usuwa wyłącznie
-własne dane konta — po zdarzeniu Home o usuniętym koncie (`usun_dane_konta`) albo poleceniem
+własne dane konta — po zdarzeniu Home o usuniętym koncie (`usun_dane_konta`), przy uzgodnieniu kont z Home (konto, którego Home już nie zna) albo poleceniem
 `nexus-cli usun-dane-konta <sub>`. Dawna tabela kolejki Nexusa `nexus_one_usuniecia_sync` znika razem
 z tabelami kont (`nexus-cli tabele-kont --usun`).
 

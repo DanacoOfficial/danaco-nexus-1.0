@@ -39,7 +39,7 @@ Administrator serwera i zespół Nexusa; haki woła orkiestrator wydań (zbuduj,
 |---|---|---|---|
 | **Strefa robocza** | to repozytorium, tu się pracuje | nigdzie publicznie | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus` (ns341156) |
 | **Przedsionek** | gotowe wydanie po bramce, do obejrzenia i sprawdzenia | `https://test.danaco-nexus.pl` (hasło) | `aplikacja/przedsionek/wersja` → `aplikacja/wersje/<znacznik>` |
-| **Produkcja** | to, co widzą użytkownicy | `https://danaco-nexus.pl` | `aplikacja/produkcja/biezaca` → `aplikacja/wersje/<znacznik>` |
+| **Produkcja** | to, co widzą użytkownicy | `https://app.danaco-nexus.pl` (strona produktu i portal: `https://nexus.danaco-nexus.pl`) | `aplikacja/produkcja/biezaca` → `aplikacja/wersje/<znacznik>` |
 
 `aplikacja` to `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus` (`KATALOG_APLIKACJI` w `wydania/nexus.conf`,
 dla usług `NEXUS_APLIKACJA_DIR`; opis układu niżej).
@@ -87,7 +87,7 @@ $W/zbuduj.sh nexus --podglad --kod .
 
 ## Źródło wydania: origin/main
 
-Od fali 0 planu naprawy (28.09.2026) wydania powstają wyłącznie z commitów na `origin/main`.
+Od 28.09.2026 wydania powstają wyłącznie z commitów na `origin/main`.
 Wcześniej produkcja dwa razy jednego dnia stanęła na commicie z gałęzi, której nie było na
 `origin/main`, a drzewo wspólne `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus` bywa na innej gałęzi i z cudzymi
 niezatwierdzonymi zmianami — budowa z niego dawała wydanie niezgodne z żadnym commitem.

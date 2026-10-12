@@ -192,7 +192,7 @@ dokumencie (data, wersja, system).
 
 | # | Sprawdzenie | Oczekiwany wynik |
 |---|---|---|
-| 1 | Pobierz instalator z `https://danaco-nexus.pl/pobierz/nexus-desktop-setup.exe`; porównaj `Get-FileHash -Algorithm SHA256` z `sha256` z `GET /pobierz` | sumy równe |
+| 1 | Pobierz instalator z `https://app.danaco-nexus.pl/pobierz/nexus-desktop-setup.exe`; porównaj `Get-FileHash -Algorithm SHA256` z `sha256` z `GET /pobierz` | sumy równe |
 | 2 | Właściwości pliku → Podpisy cyfrowe | podpis wydawcy z certyfikatu, znacznik czasu obecny, „Ten podpis cyfrowy jest prawidłowy” |
 | 3 | `Get-AuthenticodeSignature` dla instalatora po instalacji: `Nexus Desktop.exe`, `resources\elevate.exe`, `Uninstall Nexus Desktop.exe` | `Status: Valid` w każdym |
 | 4 | Pierwsze uruchomienie instalatora | OV: SmartScreen może ostrzec, wydawca jest nazwany; EV: bez ostrzeżenia. Brak monitu UAC (instalacja per-użytkownik) |

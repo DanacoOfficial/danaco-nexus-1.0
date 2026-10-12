@@ -12,7 +12,7 @@ opublikowanej nie zajmuje nowego miejsca.
 
 Publikacje ponad limit po wygaśnięciu albo zmianie planu wycofuje ``wycofaj_ponad_limit``,
 pętla procesu roboczego tylko na produkcji (``NEXUS_PETLE_PRODUKCYJNE``). Zostają strony
-najstarsze (według założenia, jak skrzynki pocztowe). Pozostałe dostają w metadanych datę
+najstarsze (według założenia). Pozostałe dostają w metadanych datę
 wycofania po karencji (``wycofanie_po``, ``NEXUS_STRONY_KARENCJA_DNI``), którą pokazuje moduł
 Strony, a właściciel — wiadomość (szablon ``strony-wycofanie``, gdy jest w korespondencji).
 Po powrocie planu albo wycofaniu innej strony data znika.

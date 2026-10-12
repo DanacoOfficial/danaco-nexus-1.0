@@ -7,9 +7,11 @@
 | **Opis** | Osobisty agent AI do pracy i rozrywki, działający na serwerze Danaco i otwierany jako aplikacja PWA we własnym oknie: czat z modelem Claude, analiza dokumentów, OCR, poprawa skanów, obróbka zdjęć, wyszukiwanie wiedzy, chmura plików. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | etap 1 — projekt |
+| **Wersja** | 1.0 — projekt |
 | **Status** | Deweloperski |
 | **Data** | 2026-09-19 |
+
+Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do plików drzewa głównego na serwerze, poza gitem (wykaz: [marka/README.md](../README.md)).
 
 **Informacje szczegółowe dokumentu:**
 
@@ -2178,9 +2180,9 @@ interface BeforeAfterCompareProps extends BaseProps {
 
 ---
 
-*Koniec dokumentu. Biblioteka komponentów — Specyfikacja docelowa, etap 1, 2026-09-19.*
+*Koniec dokumentu. Biblioteka komponentów — Specyfikacja docelowa, wersja 1.0, 2026-09-19.*
 
 ---
-*Danaco Nexus — Personal AI Workspace · etap 1 · status Deweloperski*
+*Danaco Nexus — Personal AI Workspace · wersja 1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
 *Warunki korzystania: plik LICENSE. Kontakt: support@danaco-group.pl*

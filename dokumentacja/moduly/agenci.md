@@ -1,6 +1,6 @@
 # Moduł agenci: wiele sesji, podagenci, tryby rozmów, moduł Kod
 
-Gałąź `modul/agenci`. Zakres: proces roboczy wykonujący kilka zadań naraz, orkiestracja
+Zakres: proces roboczy wykonujący kilka zadań naraz, orkiestracja
 podagentów Claude Code widoczna w czacie, tryby rozmów (`chat`, `research`, `code`,
 `strona`), powiadomienie o zakończeniu zadania, moduł **Kod** (projekty i sesje
 programistyczne) oraz moduł **Agenci** (podgląd wszystkich sesji).
@@ -20,15 +20,15 @@ programistyczne) oraz moduł **Agenci** (podgląd wszystkich sesji).
 
 | Element | Działanie |
 |---|---|
-| `worker_concurrency` | domyślnie **4** zadania naraz w jednym procesie roboczym (wcześniej 2) |
+| `worker_concurrency` | domyślnie **24** zadania naraz w jednym procesie roboczym; na serwerze wartość ustawia `nexus.env` według liczby kont Claude w puli etapu |
 | Kolejność w rozmowie | bez zmian: kolejne wiadomości jednej rozmowy czekają na zakończenie poprzedniej |
 | Anulowanie | jak dotąd: `POST /api/runs/{id}/cancel` kończy całą grupę procesów CLI (z serwerem MCP i podagentami) |
 | Zatrzymanie procesu | po `SIGTERM` bieżące zadania mają `worker_stop_grace_s` (90 s) na zakończenie, potem są przerywane ze statusem „przerwane (restart procesu roboczego)” – mieści się w `TimeoutStopSec=120` |
 | Odzyskiwanie | co 60 s (nie tylko przy starcie) zadania bez sygnału życia od 3 min są oznaczane jako przerwane – nie blokują już rozmowy |
 | SQLite | kolejka działa też na SQLite (testy, rozwój) – bez `FOR UPDATE SKIP LOCKED` |
 
-Każde zadanie to osobny proces `claude -p` z własnym serwerem MCP. Cztery równoległe
-zadania to cztery sesje konta Claude naraz, a każda może uruchomić podagentów – limit
+Każde zadanie to osobny proces `claude -p` z własnym serwerem MCP. Każde równoległe
+zadanie to osobna sesja konta Claude, a każda może uruchomić podagentów – limit
 5-godzinny i tygodniowy konta wyczerpuje się szybciej. Ograniczenia ryzyka:
 
 - runner zapisuje stan limitów ze zdarzeń `rate_limit_event` CLI (ustawienie
@@ -149,7 +149,7 @@ Blok `# --- moduł agenci ---` w `backend/nexus/config.py` i `.env.example`:
 
 | Zmienna | Domyślnie | Znaczenie |
 |---|---|---|
-| `NEXUS_WORKER_CONCURRENCY` | `4` | liczba zadań wykonywanych naraz |
+| `NEXUS_WORKER_CONCURRENCY` | `24` | liczba zadań wykonywanych naraz |
 | `NEXUS_CLAUDE_SUBAGENTS` | `true` | narzędzie Agent i podagent `pomocnik` |
 | `NEXUS_CLAUDE_WEB_TOOLS` | `true` | WebSearch i WebFetch |
 | `NEXUS_CLAUDE_SUBAGENT_MODEL` | pusty | model podagentów (pusty = główny) |

@@ -7,7 +7,7 @@
 | **Opis** | Osobisty agent AI działający na serwerze Danaco, dostępny przez aplikację PWA: rozmowa z Claude, zdjęcia i wspomnienia, twórczość, czytanie na głos, plany i codzienne sprawy, dokumenty i OCR, przetwarzanie plików, automatyzacje, wyszukiwanie wiedzy i chmura plików. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | etap 1 (projekt) |
+| **Wersja** | 1.0 (projekt) |
 | **Status** | Deweloperski |
 | **Data** | 2026-09-19 |
 
@@ -976,9 +976,9 @@ Obraz atmosferyczny przyjmuje się do użycia, gdy spełnia wszystkie warunki:
 
 ---
 
-*Koniec dokumentu. Prompty do generatorów obrazów — Specyfikacja docelowa, etap 1, 2026-09-19.*
+*Koniec dokumentu. Prompty do generatorów obrazów — Specyfikacja docelowa, wersja 1.0, 2026-09-19.*
 
 ---
-*Danaco Nexus — Personal AI Workspace · etap 1 · status Deweloperski*
+*Danaco Nexus — Personal AI Workspace · wersja 1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
 *Kontakt: support@danaco-nexus.pl*
