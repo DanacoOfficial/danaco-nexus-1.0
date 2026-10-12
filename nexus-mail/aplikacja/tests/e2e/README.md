@@ -1,0 +1,30 @@
+# Scenariusze end-to-end (Playwright)
+
+## Cel
+
+Scenariusze Playwright na żywym stosie: Nexus Home, serwer poczty (Stalwart), płaszczyzna sterowania, asystent, admin-api i aplikacje. Stos uruchamia `stack.sh`. Opis stosu, zmiennych i scenariuszy: [dokumentacja/testy-e2e.md](../../../dokumentacja/testy-e2e.md).
+
+## Kto korzysta
+
+Programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail (ADR-0038, decyzja 47: bez GitHub Actions).
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `stack.sh` | uruchomienie i zatrzymanie stosu (`up`, `down`); zapisuje `.run/e2e/e2e.env`; ustawia domenę kont Home (`E2E_ACCOUNT_DOMAIN`), osobne tokeny Home do trasy skrzynki i zdarzeń, konto właściciela platformy | zespół (git) | tak |
+| `accounts.ts` | `createUser`: konto przez rejestrację Home z polem `nazwa` (adres jest loginem i skrzynką); `signInAtHome`: formularz logowania Home | zespół (git) | tak |
+| `nexus-assistant-double.mjs` | atrapa API asystenta Nexusa (prawdziwe działa tylko na produkcji) | zespół (git) | tak |
+| `rejestracja-home.spec.ts` | rejestracja w Nexus Home z webmaila → logowanie → wysyłka i odbiór (bramka F6) | zespół (git) | tak |
+| `webmail.spec.ts` | logowanie, wysyłka do siebie, czytnik, wyszukiwanie, cofnięcie, wylogowanie | zespół (git) | tak |
+| `attachments.spec.ts`, `threads.spec.ts`, `latency.spec.ts` | załączniki, wątki odpowiedzi, opóźnienie dostarczenia | zespół (git) | tak |
+| `calendar.spec.ts`, `contacts.spec.ts`, `notes.spec.ts`, `invitations.spec.ts` | kalendarz i zadania, kontakty, notatki, zaproszenia | zespół (git) | tak |
+| `rules.spec.ts`, `app-passwords.spec.ts`, `shared-mailbox.spec.ts`, `encryption.spec.ts`, `assistant.spec.ts` | reguły Sieve, hasła aplikacji, skrzynka udostępniona, szyfrowanie, asystent | zespół (git) | tak |
+| `admin.spec.ts` | portal administratora: role i audyt | zespół (git) | tak |
+| `final.spec.ts` | scenariusz końcowy F16 od rejestracji do portalu administratora | zespół (git) | tak |
+| `logowanie-home/` | osobny stos i scenariusz logowania kontem Home bez serwera poczty: `uruchom.sh`, `uslugi.mjs` (usługi na bazach w pamięci, dubler JMAP), `playwright.config.ts`, `logowanie.spec.ts` | zespół (git) | tak |
+
+## Sprzątanie
+
+Scenariusz usuwa się razem z funkcją, którą sprawdza. Wyniki uruchomień (`.run/e2e/report`, `.run/e2e/results`) nie trafiają do repozytorium.
