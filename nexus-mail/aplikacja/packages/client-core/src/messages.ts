@@ -8,6 +8,7 @@ import {
   type MessageKey,
   type Translator,
 } from '@nexus-mail/i18n';
+import { cryptoEn, cryptoPl } from './messages-crypto.js';
 import { featuresEn, featuresPl } from './messages-features.js';
 import { modulesEn, modulesPl } from './messages-modules.js';
 import { parityEn, parityPl } from './messages-parity.js';
@@ -253,6 +254,7 @@ export const clientPl = {
   'app.offlineBanner': 'Brak połączenia. Pokazujemy dane zapisane na urządzeniu.',
   'app.navigation': 'Moduły',
   ...featuresPl,
+  ...cryptoPl,
   ...parityPl,
   ...modulesPl,
 } as const satisfies Record<string, Message>;
@@ -491,6 +493,7 @@ export const clientEn: Record<keyof typeof clientPl, Message> = {
   'app.offlineBanner': 'No connection. Showing data saved on this device.',
   'app.navigation': 'Modules',
   ...featuresEn,
+  ...cryptoEn,
   ...parityEn,
   ...modulesEn,
 };

@@ -36,6 +36,8 @@ export interface DraftInput {
   importance?: Importance;
   /** Asks the recipient's program to confirm reading (Disposition-Notification-To, RFC 8098). */
   readReceipt?: boolean;
+  /** Value of an `Autocrypt` header that offers the sender's OpenPGP key to the recipients. */
+  autocrypt?: string;
   /** An iCalendar document sent next to the text, for example a proposal of another time for an event. */
   calendar?: string;
 }
@@ -54,6 +56,7 @@ function headers(input: DraftInput): Record<string, string> {
     result['header:X-Priority:asText'] = X_PRIORITY[input.importance];
   }
   if (input.readReceipt) result['header:Disposition-Notification-To:asText'] = input.identity.email;
+  if (input.autocrypt) result['header:Autocrypt:asText'] = input.autocrypt;
   return result;
 }
 

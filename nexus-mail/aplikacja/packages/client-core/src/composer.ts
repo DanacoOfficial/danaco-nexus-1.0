@@ -1,6 +1,7 @@
 import { forwardDraft, formatAddress, parseAddressList, replyDraft } from '@nexus-mail/domain';
 import type { DraftInput, Identity, Importance, MailApi } from '@nexus-mail/jmap-client';
 import { ComposeError } from './errors.js';
+import type { Protection } from './crypto/types.js';
 import type { ClientTranslator } from './messages.js';
 import type { MessageView } from './message-view.js';
 
@@ -27,6 +28,8 @@ export interface ComposeFields {
   inlineImages?: NonNullable<DraftInput['inlineImages']>;
   importance?: Importance;
   readReceipt?: boolean;
+  /** End-to-end protection chosen for this message (OpenPGP or S/MIME); absent for an ordinary message. */
+  protection?: Protection | undefined;
 }
 
 export function emptyFields(identityId: string): ComposeFields {
@@ -188,7 +191,8 @@ export interface Folders {
 type ComposerApi = Pick<
   MailApi,
   'saveDraft' | 'submit' | 'cancelSubmission' | 'updateEmails' | 'destroyEmails'
->;
+> &
+  Partial<Pick<MailApi, 'importDraft'>>;
 
 /**
  * Saves drafts and sends. The server holds every submission for the undo window (or until the chosen
@@ -216,6 +220,34 @@ export class Composer {
   async saveDraft(draft: DraftInput): Promise<string> {
     this.draftId = await this.api.saveDraft(draft, this.folders.drafts, this.draftId ?? undefined);
     return this.draftId;
+  }
+
+  /** Saves a message that was built as bytes (an encrypted or signed one) as the draft. */
+  async saveRawDraft(raw: Uint8Array): Promise<string> {
+    if (!this.api.importDraft) throw new Error('this connection cannot store a message built as bytes');
+    this.draftId = await this.api.importDraft(raw, this.folders.drafts, this.draftId ?? undefined);
+    return this.draftId;
+  }
+
+  /** Sends a message built as bytes; `recipients` are the addresses of the envelope, as the bytes do not say who is on Bcc. */
+  async sendRaw(
+    raw: Uint8Array,
+    options: { identityId: string; from: string; recipients: readonly string[]; sendAt?: Date },
+  ): Promise<{ submissionId: string; releaseAt: Date }> {
+    const emailId = await this.saveRawDraft(raw);
+    const releaseAt = options.sendAt ?? new Date(this.now().getTime() + UNDO_SECONDS * 1000);
+    const submissionId = await this.api.submit({
+      emailId,
+      identityId: options.identityId,
+      draftsMailboxId: this.folders.drafts,
+      sentMailboxId: this.folders.sent,
+      sendAt: options.sendAt
+        ? { at: options.sendAt, from: options.from, recipients: options.recipients }
+        : { holdForSeconds: UNDO_SECONDS, from: options.from, recipients: options.recipients },
+    });
+    this.submitted.set(submissionId, emailId);
+    this.draftId = null;
+    return { submissionId, releaseAt };
   }
 
   /** Removes the saved draft, if any (the person discarded the message). */

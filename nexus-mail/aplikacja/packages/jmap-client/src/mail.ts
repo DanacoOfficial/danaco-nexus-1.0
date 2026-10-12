@@ -330,6 +330,28 @@ export class MailApi {
   }
 
   /**
+   * Stores a message that was built as bytes (an encrypted or signed one, whose MIME structure the server must keep as
+   * it is) as a draft: the bytes are uploaded and imported (`Email/import`, RFC 8621 §4.8). The previous version of
+   * the draft goes only after the new one exists.
+   */
+  async importDraft(raw: Uint8Array, draftsMailboxId: Id, replaces?: Id): Promise<Id> {
+    const { blobId } = await this.client.upload(this.accountId, raw, 'message/rfc822');
+    const result = await this.client.call<{
+      created: Record<string, { id: Id }> | null;
+      notCreated: Record<string, { type: string }> | null;
+    }>('Email/import', {
+      accountId: this.accountId,
+      emails: { draft: { blobId, mailboxIds: { [draftsMailboxId]: true }, keywords: { $draft: true, $seen: true } } },
+    });
+    const created = result.created?.['draft'];
+    if (!created) throw new Error(`Draft not saved: ${result.notCreated?.['draft']?.type ?? 'unknown'}`);
+    if (replaces) {
+      await this.client.call<SetResponse<Email>>('Email/set', { accountId: this.accountId, destroy: [replaces] });
+    }
+    return created.id;
+  }
+
+  /**
    * Submits a saved draft. `sendAt` holds it in the server queue (SMTP FUTURERELEASE, RFC 4865),
    * which backs "undo send". A chosen time goes as `HOLDUNTIL`, the undo window as `HOLDFOR`
    * seconds counted by the server clock. The draft then moves to Sent without `$draft`.

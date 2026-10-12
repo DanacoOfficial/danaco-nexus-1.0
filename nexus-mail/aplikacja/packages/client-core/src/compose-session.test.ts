@@ -9,6 +9,8 @@ function setup(overrides: { size?: number; sendFails?: boolean } = {}) {
   const scheduled: { work: () => void; ms: number; cancelled: boolean }[] = [];
   const composer = {
     saveDraft: vi.fn(() => Promise.resolve('d1')),
+    saveRawDraft: vi.fn(() => Promise.resolve('d2')),
+    sendRaw: vi.fn(() => Promise.resolve({ submissionId: 's2', releaseAt: new Date(10_000) })),
     send: vi.fn(() =>
       overrides.sendFails
         ? Promise.reject(new Error('boom'))
