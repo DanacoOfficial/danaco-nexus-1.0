@@ -1,6 +1,8 @@
 // Copies the assets of the active brand direction (@nexus-mail/brand, directions/aktywny.txt) into the app:
-// icons, splash, notification icon and the images of the store listings. The files are generated, never edited
-// by hand and not kept in git; `app.config.ts` and fastlane read them from `assets/brand/` and `fastlane/`.
+// icons (the layers of the adaptive icon of Android, the three variants of the icon of iOS), splash, notification icon,
+// the logos of the sign-in screen and the images of the store listings. They are taken from the set kept in git
+// (`zasoby/<direction>/`); only when it is missing are they generated into `dist/<direction>/`. The copies are never
+// edited by hand and are not kept in git; `app.config.ts` and fastlane read them from `assets/brand/` and `fastlane/`.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -9,22 +11,25 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const brand = resolve(root, '../../packages/brand');
 const direction = readFileSync(join(brand, 'directions/aktywny.txt'), 'utf8').trim();
-const dist = join(brand, 'dist', direction);
 
-// Only an approved or the temporary neutral direction may be built into the app (see packages/brand/scripts/mark.py).
+// Only a direction approved by the owner may be built into the app (see packages/brand/scripts/mark.py).
 const definition = JSON.parse(readFileSync(join(brand, 'directions', `${direction}.json`), 'utf8'));
-if (!['zatwierdzony', 'tymczasowy'].includes(definition.status)) {
+if (definition.status !== 'zatwierdzony') {
   console.error(
-    `The brand direction "${direction}" has the status "${definition.status ?? 'none'}" and cannot be used in the app; set an approved or temporary direction (e.g. neutralny) in packages/brand/directions/aktywny.txt.`,
+    `The brand direction "${direction}" has the status "${definition.status ?? 'none'}" and cannot be used in the app; set the approved direction in packages/brand/directions/aktywny.txt.`,
   );
   process.exit(1);
 }
 
+let dist = join(brand, 'zasoby', direction);
 if (!existsSync(join(dist, 'index.json'))) {
-  const generated = spawnSync('python3', [join(brand, 'scripts/build-assets.py')], { stdio: 'inherit' });
-  if (generated.status !== 0) {
-    console.error('The brand generator failed (it needs python3 and rsvg-convert).');
-    process.exit(1);
+  dist = join(brand, 'dist', direction);
+  if (!existsSync(join(dist, 'index.json'))) {
+    const generated = spawnSync('python3', [join(brand, 'scripts/build-assets.py')], { stdio: 'inherit' });
+    if (generated.status !== 0) {
+      console.error('The brand generator failed (it needs python3 and rsvg-convert).');
+      process.exit(1);
+    }
   }
 }
 
@@ -49,8 +54,18 @@ for (const file of [
 copy('android/drawable-xxxhdpi/ic_stat_notification.png', 'notification-icon.png');
 copy('ios/AppIcon.appiconset/AppIcon-marketing-1024.png', 'ios-icon.png');
 copy('ios/AppIcon.appiconset/AppIcon-tinted-1024.png', 'ios-icon-tinted.png');
-const dark = join(dist, 'ios/AppIcon.appiconset/AppIcon-dark-1024.png');
-if (existsSync(dark)) cpSync(dark, join(target, 'ios-icon-dark.png'));
+copy('ios/AppIcon.appiconset/AppIcon-dark-1024.png', 'ios-icon-dark.png');
+
+// Logos of the sign-in screen: the set names the 1x file `<name>@1x.png`, React Native looks for `<name>.png`,
+// `<name>@2x.png` and `<name>@3x.png` beside each other.
+for (const kind of ['horizontal', 'signet']) {
+  for (const theme of ['light', 'dark']) {
+    const name = `logo-${kind}-${theme}`;
+    copy(join('expo', `${name}@1x.png`), `${name}.png`);
+    copy(join('expo', `${name}@2x.png`), `${name}@2x.png`);
+    copy(join('expo', `${name}@3x.png`), `${name}@3x.png`);
+  }
+}
 
 // Images of the store listings, where fastlane (Google Play) and the App Store metadata look for them.
 for (const locale of ['pl-PL', 'en-US']) {

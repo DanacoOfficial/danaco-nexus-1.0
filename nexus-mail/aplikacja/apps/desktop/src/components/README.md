@@ -13,7 +13,9 @@ Okna `../windows`; programiści i agenci Nexus Mail.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `sign-in-screen/` | ekran logowania: „Zaloguj się kontem Nexus” i „Utwórz konto Nexus” (rejestracja w Nexus Home, ADR-0108) | zespół (git) | tak |
+| `sign-in-screen/` | ekran logowania z logo poziomym 48 px: „Zaloguj się kontem Nexus” i „Utwórz konto Nexus” (rejestracja w Nexus Home, ADR-0108) | zespół (git) | tak |
+| `splash/` | ekran startowy: znak 96 px i napis wczytywania, do czasu poznania stanu logowania | zespół (git) | tak |
+| `about-panel/` | dział „O aplikacji” w ustawieniach: logo poziome 32 px, opis, wersja, producent i prawa | zespół (git) | tak |
 | `account-gate/` | start na kopii lokalnej, gdy serwer nie odpowiada; powrót do serwera | zespół (git) | tak |
 | `app-shell/` | powłoka okna głównego: nawigacja modułów, przełącznik skrzynek, pasek stanu | zespół (git) | tak |
 | `mail-view/` | widok poczty: foldery, lista, czytnik | zespół (git) | tak |
@@ -35,7 +37,7 @@ Okna `../windows`; programiści i agenci Nexus Mail.
 | `tasks-view/`, `task-dialog/` | zadania i okno zadania | zespół (git) | tak |
 | `contacts-view/` | kontakty: karta, grupy, katalog, import i eksport, duplikaty | zespół (git) | tak |
 | `notes-view/` | notatki: foldery, etykiety, przypięcie, wyszukiwanie | zespół (git) | tak |
-| `settings-view/` | ustawienia: działy Ogólne, Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki, Szyfrowanie, Skróty | zespół (git) | tak |
+| `settings-view/` | ustawienia: działy Ogólne, Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki, Szyfrowanie, Skróty, O aplikacji | zespół (git) | tak |
 | `rules-editor/`, `vacation-editor/`, `categories-editor/` | edytory reguł (Sieve), odpowiedzi automatycznej i kategorii | zespół (git) | tak |
 | `external-accounts-panel/` | konta u innych dostawców | zespół (git) | tak |
 | `sharing-panel/` | dostęp do skrzynki dla innych osób (delegowanie) | zespół (git) | tak |

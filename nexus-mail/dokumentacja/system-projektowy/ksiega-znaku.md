@@ -241,10 +241,11 @@ Account Center i panel administratora pobierają znak i ikony karty poleceniem `
 | Aplikacja | Pliki z kompletu | Stan |
 |---|---|---|
 | Account Center, panel administratora | `web/favicon*`, `web/apple-touch-icon.png`, `svg/logo-mark.json` przez `pnpm sync-brand`; akcent z tokenów | [DZIAŁA] |
-| webmail (`apps/web`) | `web/` (ikony, manifest, `head.html`), `svg/logo-mark.json`, tokeny akcentu | [BRAK] — należy do pracy nad webmailem |
-| desktop (`apps/desktop`) | `desktop/` (ICO, ICNS, PNG), `splash/` | [BRAK] — należy do pracy nad aplikacją desktopową |
-| mobile (`apps/mobile`) | `expo/`, `ios/`, `android/`, `splash/`; stała `ACCENT` w `app.config.ts` ma mieć wartość `#0B7378` | [BRAK] — należy do pracy nad aplikacją mobilną |
-| BIMI, sklepy, stopka e-mail | `bimi/`, `store/`, `email/` | [BRAK] — wymaga publikacji i certyfikatu VMC |
+| webmail (`apps/web`) | `web/` (ikony, manifest, obraz OG), `svg/logo-mark.json`, `email/` przez `pnpm sync-brand`; akcent z tokenów | [DZIAŁA] — logo 32 px w nagłówku (znak na wąskim ekranie), 48 px na ekranach powitalnym i logowania, karta przeglądarki, ikona przypięta w Safari, obraz podglądu odnośnika, strona bez połączenia |
+| desktop (`apps/desktop`) | `desktop/` (ICO, ICNS, PNG, kafle Windows), `svg/logo-mark.json` przez `pnpm run icons` | [DZIAŁA] — ikony pakietów, ekran startowy ze znakiem, logo na ekranie logowania, dział „O aplikacji” w ustawieniach |
+| mobile (`apps/mobile`) | `expo/`, `ios/AppIcon.appiconset` (trzy warianty), `android/` (warstwy ikony), `store/` przez `pnpm run brand`; stała `ACCENT` w `app.config.ts` ma wartość `#0B7378` | [DZIAŁA] — ikona, ikona adaptacyjna z osobnymi warstwami, ikona iOS jasna, ciemna i jednobarwna, ekran startowy, logo 48 px na ekranie logowania, ikona powiadomień |
+| stopka wiadomości | `email/signature-mark@*.png` | [DZIAŁA] — przycisk „Wstaw stopkę Nexus Mail” w podpisie tożsamości i w szablonie webmaila |
+| BIMI, sklepy | `bimi/`, `store/` | [BRAK] — wymaga publikacji i certyfikatu VMC; grafiki sklepów kopiuje `pnpm run brand` do metadanych fastlane |
 
 ---
 

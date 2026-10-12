@@ -1,15 +1,25 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Image, type ImageSourcePropType, Text, View } from 'react-native';
 import { Button, type NativeTheme, useStyles } from '@nexus-mail/design-system/native-ui';
 import { describeError } from '@nexus-mail/client-core';
 import { Screen } from '../components/screen';
 import { auth, signIn } from '../runtime/auth';
 import { useUi } from '../runtime/ui-context';
 
+/**
+ * The horizontal logo of the mark for the sign-in screen: 48 px high (the book of the mark), shown from the files
+ * `assets/brand/logo-horizontal-*` that `pnpm run brand` copies (React Native picks the 1x, 2x or 3x file).
+ */
+/* eslint-disable @typescript-eslint/no-require-imports */
+const LOGO_LIGHT: ImageSourcePropType = require('../../assets/brand/logo-horizontal-light.png');
+const LOGO_DARK: ImageSourcePropType = require('../../assets/brand/logo-horizontal-dark.png');
+/* eslint-enable @typescript-eslint/no-require-imports */
+
 function createStyles(theme: NativeTheme) {
   const { color, space, fontSize, fontWeight } = theme;
   return {
     body: { flex: 1, justifyContent: 'center', gap: space[4], padding: space[6] },
+    logo: { width: 248, height: 48, resizeMode: 'contain', alignSelf: 'flex-start' },
     title: {
       color: color.text,
       fontFamily: theme.fontFamily,
@@ -23,7 +33,7 @@ function createStyles(theme: NativeTheme) {
 
 export default function SignInScreen() {
   const styles = useStyles(createStyles);
-  const { translator } = useUi();
+  const { translator, themeName } = useUi();
   const t = translator.t;
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<unknown>(null);
@@ -45,6 +55,12 @@ export default function SignInScreen() {
   return (
     <Screen edges={['top', 'bottom']}>
       <View style={styles.body}>
+        <Image
+          source={themeName === 'light' ? LOGO_LIGHT : LOGO_DARK}
+          style={styles.logo}
+          accessibilityIgnoresInvertColors
+          accessible={false}
+        />
         <Text style={styles.title} accessibilityRole="header">
           {t('signin.title')}
         </Text>

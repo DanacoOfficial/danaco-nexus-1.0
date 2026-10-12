@@ -46,7 +46,7 @@
 
 1. **Szybkość odczuwalna** — lista wirtualizowana, kopia lokalna w przeglądarce (IndexedDB), która pozwala otworzyć skrzynkę bez czekania na sieć, oraz zmiany pokazywane od razu, z kolejką bez połączenia i komunikatem o konflikcie.
 2. **Bezpieczeństwo bez utrudnień** — obrazy zdalne dopiero na żądanie (przez pośrednika serwera), ostrzeżenia przy podszywaniu się (DMARC), akcje asystenta zawsze do potwierdzenia. Drugi składnik logowania i klucze dostępu należą do Nexus Home (konto jest tam jedno), nie do aplikacji pocztowych. Szyfrowanie wiadomości działa na życzenie osoby (ADR-0082).
-3. **Jeden wygląd, cztery motywy** — jasny, ciemny, AMOLED i północ, z tokenów W3C. Kontrast WCAG 2.2 AA jest sprawdzany automatycznie. Ruch używa tylko właściwości `transform` i `opacity` i respektuje `prefers-reduced-motion`. Znak Nexus Mail nie jest zatwierdzony, więc aplikacje używają kierunku roboczego.
+3. **Jeden wygląd, cztery motywy** — jasny, ciemny, AMOLED i północ, z tokenów W3C. Kontrast WCAG 2.2 AA jest sprawdzany automatycznie. Ruch używa tylko właściwości `transform` i `opacity` i respektuje `prefers-reduced-motion`. Znak Nexus Mail to „Wysyłka” w palecie „Głębia” (zatwierdzony przez właściciela); akcent interfejsu wynika z jego gradientu (skala `teal`), a zasady użycia, pole ochronne i rozmiary minimalne opisuje [Księga znaku](system-projektowy/ksiega-znaku.md).
 4. **Klawiatura na równi z myszą** — skróty w stylu Gmaila i Outlooka, pomoc pod „?”, widoczny fokus.
 5. **Język polski jako pierwszy** — teksty krótkie, w formie działań („Wyślij”, „Cofnij”); drugi język to angielski.
 6. **Asystent to Nexus** — w Nexus Mail jedynym asystentem jest Nexus, wyłącznie przez usługę asystenta Nexusa (ADR-0073).
