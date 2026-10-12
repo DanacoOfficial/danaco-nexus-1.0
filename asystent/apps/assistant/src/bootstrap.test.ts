@@ -50,9 +50,8 @@ describe('productionDependencies', () => {
     });
     expect(JSON.parse(lines[0] ?? '{}')).toMatchObject({ event: 'assistant.request', task: 'ask' });
     const fetchImpl = globalThis.fetch;
-    globalThis.fetch = (input: string | URL | Request, init: RequestInit = {}) => {
+    globalThis.fetch = (input: string | URL | Request) => {
       const path = new URL(String(input)).pathname;
-      if (init.method === 'DELETE') return Promise.resolve(new Response('', { status: 500 }));
       if (path === '/api/conversations') return Promise.resolve(Response.json({ id: 'c1' }));
       if (path.endsWith('/messages')) return Promise.resolve(Response.json({ run_id: 'r1' }));
       return Promise.resolve(new Response('event: run.completed\ndata: {}\n\n'));
@@ -71,7 +70,6 @@ describe('productionDependencies', () => {
     } finally {
       globalThis.fetch = fetchImpl;
     }
-    expect(lines.some((line) => line.includes('nexus-conversation-not-deleted'))).toBe(true);
     expect(await dependencies.verify('not-a-jwt')).toBeNull();
   });
 });

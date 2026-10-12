@@ -48,8 +48,8 @@ pozostały mechanizm modeli.
 
 ### Zostaje
 
-- `NexusAssistantClient` (`asystent/apps/assistant/src/nexus-assistant.ts`): rozmowa incognito, treść poczty w polu
-  `kontekst_strony`, usunięcie rozmowy po odpowiedzi;
+- `NexusAssistantClient` (`asystent/apps/assistant/src/nexus-assistant.ts`): zwykła rozmowa konta (zapisywana, ADR-0112),
+  treść poczty w polu `kontekst_strony`;
 - budowa promptów, schemat i filtr proponowanych akcji (`prompts.ts`), limit żądań, weryfikacja tokenu Home;
 - korpusy prompt injection (`apps/assistant/fixtures/injection`): nadal chronią Nexus Mail przed wykonaniem poleceń
   zawartych w poczcie (treść jako dane w bloku z losowym znacznikiem, akcje tylko po potwierdzeniu); nie służą już do

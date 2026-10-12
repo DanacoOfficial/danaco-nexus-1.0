@@ -51,9 +51,6 @@ export function productionDependencies(config: AppConfig, logger: JsonLogger): A
     assistant: new NexusAssistantClient({
       baseUrl: config.NEXUS_API_URL,
       timeoutMs: config.NEXUS_ASSISTANT_TIMEOUT_MS,
-      onWarning: (event) => {
-        logger.warn({ event: 'assistant.warning', warning: event });
-      },
     }),
     limiter: new RateLimiter(config.RATE_LIMIT_BURST, config.RATE_LIMIT_PER_MINUTE),
     verify: tokenVerifier(config),
