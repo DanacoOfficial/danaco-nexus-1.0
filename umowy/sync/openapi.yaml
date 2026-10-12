@@ -73,9 +73,8 @@ paths:
         karencji). Nie zapisuje zdarzenia o samym usunięciu. Powtórzenie wywołania też daje 204.
         Bez treści żądania.
 
-        Sync jest odbiorcą zdarzenia konta `dane_ponad_plan_do_usuniecia` (decyzja 36, umowa
-        `umowy/konta`) bez skutku: dane Sync zostają na planie bezpłatnym (ADR-0071), więc
-        zdarzenie nie usuwa nic (do potwierdzenia przez właściciela).
+        Zdarzenia konta Home (w tym `dane_ponad_plan_do_usuniecia`, które nic nie usuwa, bo dane Sync
+        zostają na planie bezpłatnym, ADR-0071) przyjmuje `POST /wewnetrzne/zdarzenia-konta`.
       x-stan: zaimplementowane
       x-potwierdzenia: [200, 202, 204]
       x-limit-czasu-s: 10
@@ -171,6 +170,69 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /wewnetrzne/zdarzenia-konta:
+    post:
+      operationId: przyjmijZdarzenieKontaSync
+      summary: Zdarzenie konta Nexus Home (odbiornik Sync webhooka `zdarzeniaKonta` z umowy `konta`)
+      description: |
+        Odbiornik Sync zdarzeń konta Home (decyzje 35, 36; ADR-0071 Nexus One). Home wysyła `POST` z nagłówkiem `X-Nexus-Sekret` (ten sam
+        sekret co `X-Nexus-One-Sekret`) i treścią `ZdarzenieKonta` z umowy `konta`; pole `zdarzenie` wybiera zachowanie. Sekret jest sprawdzany przed
+        treścią, więc żądanie bez sekretu daje 401 niezależnie od kształtu treści (nic o niej nie zdradza).
+
+        - `konto_usuniete`: Sync usuwa konto i wszystkie jego dane, także dziennik audytowy, natychmiast (jak `usunDaneKonta`). Odpowiedź 204,
+          także przy powtórzeniu i dla nieznanego `sub`.
+        - `dane_ponad_plan_do_usuniecia`: bez skutku, bo żadne dane Sync nie wymagają płatnego planu (ADR-0071). Odpowiedź 200 `{"wykonano": false}`,
+          czyli zdarzenie dostarczone (Home nie ponawia). Treść musi nieść `plan_docelowy` i `limity` (`przestrzen_mb`, `zadania_rownolegle`), inaczej 422.
+
+        Home uznaje za dostarczenie 200, 202 i 204; każda inna odpowiedź to ponowienie. Brama publiczna nie wystawia tej trasy
+        (`/nexus-one2/sync/wewnetrzne/*` to 404) i usuwa nagłówek `X-Nexus-Sekret` z żądań z zewnątrz.
+      x-stan: zaimplementowane
+      tags: [usuwanie]
+      security:
+        - sekretZdarzenKonta: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, zdarzenie, sub, czas]
+              properties:
+                id: { type: string, format: uuid }
+                zdarzenie: { type: string, enum: [konto_usuniete, dane_ponad_plan_do_usuniecia] }
+                sub: { type: string, format: uuid }
+                czas: { type: string, format: date-time }
+                plan_docelowy: { type: string, enum: [free, standard, premium, professional, ultra, bez_limitu] }
+                limity:
+                  type: object
+                  required: [przestrzen_mb, zadania_rownolegle]
+                  properties:
+                    przestrzen_mb: { type: integer, minimum: 0 }
+                    zadania_rownolegle: { type: integer, minimum: 0 }
+      responses:
+        "200":
+          description: "`dane_ponad_plan_do_usuniecia` dostarczone; Sync nie ma czego usuwać."
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [wykonano]
+                properties:
+                  wykonano: { type: boolean, const: false }
+        "204":
+          description: "`konto_usuniete` wykonane albo nie było czego usuwać (idempotentne). Bez treści."
+        "401":
+          description: Brak nagłówka sekretu, sekret niezgodny albo serwer Sync bez sekretu (sprawdzane przed treścią).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Nieznane zdarzenie, zły `sub` albo `dane_ponad_plan_do_usuniecia` bez `plan_docelowy` i `limity`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /health/live:
     get:
       operationId: sprawdzSerwerSync
@@ -197,6 +259,11 @@ components:
       in: header
       name: X-Nexus-One-Sekret
       description: Sekret współdzielony Home i serwera Sync; porównanie w stałym czasie (skróty SHA-256).
+    sekretZdarzenKonta:
+      type: apiKey
+      in: header
+      name: X-Nexus-Sekret
+      description: Ten sam sekret co `X-Nexus-One-Sekret`, pod nazwą nagłówka zdarzeń konta z umowy `konta` (webhook `zdarzeniaKonta`).
   schemas:
     Problem:
       type: object

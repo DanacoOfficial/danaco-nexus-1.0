@@ -979,6 +979,8 @@ webhooks:
           description: Zdarzenie wykonane bez treści (Home uznaje za dostarczone).
         "401":
           description: Zły sekret.
+        "409":
+          description: "`legal-hold` (Nexus Mail): skrzynka konta jest pod blokadą prawną i nic nie usunięto (decyzja 43, blokada prawna wygrywa). Odpowiedź ponawialna: Home ponawia zdarzenie `konto_usuniete`, a skrzynka zostaje do zdjęcia blokady."
         "422":
           description: "Nieznane zdarzenie, brak pola albo brak `limity` (`przestrzen_mb`, `zadania_rownolegle`) przy `dane_ponad_plan_do_usuniecia`."
 components:

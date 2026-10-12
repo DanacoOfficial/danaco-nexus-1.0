@@ -4,14 +4,18 @@ info:
   version: 1.1.0
   summary: Skrzynkę osobistą zakłada Nexus Home przez trasę usługową Nexus Mail; stan obecny - dwie aplikacje zakładają skrzynki na Stalwarcie.
   description: |
-    ## Stan docelowy (decyzje 33, 34, 37; ZAPROPONOWANE)
+    ## Stan docelowy (decyzje 33, 34, 35, 37, 43, 44; trasy usługowe zaimplementowane w gałęzi `realizacja-2-mail-serwer`)
     Skrzynkę osobistą zakłada **Nexus Home** przy rejestracji konta (umowa `konta/`, `POST /api/konto/rejestracja`), wywołując trasę usługową płaszczyzny
-    sterowania Nexus Mail: `POST /v1/service/accounts/{sub}/mailbox` (operacja `zalozSkrzynkeKonta` niżej; trasę buduje W1, Home ją woła). Adres skrzynki to
+    sterowania Nexus Mail: `POST /v1/service/accounts/{sub}/mailbox` (operacja `zalozSkrzynkeKonta` niżej; Home ją woła). Adres skrzynki to
     jednocześnie login konta Nexus Home i konto przeglądarki Nexus One. **Nexus nie zakłada skrzynek** (moduł `backend/nexus/skrzynki` i trasy
     `/api/poczta/skrzynki` są wycofywane), a **Account Center i aplikacje Nexus Mail ich nie zakładają** (rejestracja z aplikacji Nexus Mail to ta sama
     rejestracja w Home). Poczta nie ma limitów wysyłania, odbierania ani korzystania ze skrzynki, także w planie bezpłatnym (decyzja 37): Nexus Mail nie
     ustawia dla skrzynki osobistej limitu miejsca zależnego od planu, a lista `nowe-skrzynki` nie obniża limitów wysyłki. Usunięcie konta (decyzja 35) kończy
     się natychmiastowym usunięciem skrzynki ze wszystkimi wiadomościami przez zdarzenie `konto_usuniete` (umowa `konta/`, webhook `zdarzeniaKonta`).
+    **Blokada prawna wygrywa (decyzja 43):** skrzynka pod blokadą prawną nie jest usuwana, odbiornik odpowiada 409 `legal-hold`, a Home ponawia zdarzenie
+    (odpowiedź ponawialna), aż blokada zostanie zdjęta. **Adres usuniętej skrzynki jest zarezerwowany na 365 dni (decyzja 44)**, po czym wraca do puli.
+    Trasy usługowe (wszystkie po pętli zwrotnej, klucz usługi Home, brama ich nie wystawia): `POST /v1/service/accounts/{sub}/mailbox`,
+    `DELETE /v1/service/accounts/{sub}` i `GET /v1/service/addresses/{nazwa}`.
 
     ## Stan obecny na Stalwarcie (do wycofania w części Nexusa)
     Do czasu wydań zgodnych z decyzjami 33 i 34 skrzynki w domenie `nexus.mail.pl` zakładają dwie aplikacje, każda z własną rejestracją,
@@ -85,12 +89,13 @@ paths:
       operationId: zalozSkrzynkeKonta
       summary: Skrzynka osobista konta Nexus Home (wołana przy rejestracji)
       description: |
-        ZAPROPONOWANE (decyzje 33, 34, 37; trasę buduje W1, kontrakt uzgadnia Home). Nexus Home woła ją raz, przy rejestracji konta, zanim zapisze konto.
+        Decyzje 33, 34, 37 (kod Nexus Mail, gałąź `realizacja-2-mail-serwer`). Nexus Home woła ją raz, przy rejestracji konta, zanim zapisze konto.
         `sub` to identyfikator konta Home; płaszczyzna sterowania wiąże skrzynkę z `sub` i stosuje reguły nazw Nexus Mail (długość, znaki, nazwy zastrzeżone,
         rejestr adresów). Wywołanie jest idempotentne po `sub`: powtórzenie z tą samą nazwą zwraca istniejącą skrzynkę (200), z inną nazwą daje 409
         `konto_ma_skrzynke`. Skrzynka powstaje bez limitu miejsca zależnego od planu i bez obniżonych limitów wysyłki. Trasy nie wystawia brama (to wywołanie
         po pętli zwrotnej); wymaga klucza usługi Home. Skrzynka znika wraz z kontem przez zdarzenie `konto_usuniete` (umowa `konta/`).
-      x-stan: zaproponowane
+        Adres usuniętej skrzynki jest zarezerwowany na 365 dni (decyzja 44, `ADDRESS_GRACE_DAYS`), więc ta sama nazwa daje w tym czasie 409 `adres_zajety`.
+      x-stan: zaimplementowane
       x-klienci: [nexus-home]
       tags: [usluga]
       security:
@@ -114,9 +119,65 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/SkrzynkaKonta" }
         "401": { description: Zły klucz usługi. }
-        "409": { description: "Nazwa zajęta, zastrzeżona albo konto ma już inną skrzynkę (`adres_zajety`, `konto_ma_skrzynke`)." }
-        "422": { description: Nazwa niezgodna z regułami Nexus Mail. }
-        "503": { description: Serwer poczty nie odpowiada; Home nie zakłada konta. }
+        "400": { description: "`sub` albo treść żądania w złym kształcie." }
+        "409": { description: "Nazwa zajęta, zastrzeżona, zarezerwowana po usunięciu na 365 dni albo konto ma już inną skrzynkę (`adres_zajety`, `konto_ma_skrzynke`)." }
+        "422": { description: Nazwa niezgodna z regułami Nexus Mail (`nazwa_niezgodna`). }
+        "429": { description: Wyczerpany limit żądań (nagłówek `Retry-After`). }
+        "503": { description: Serwer poczty nie odpowiada (`serwer_poczty_niedostepny`); Home nie zakłada konta. }
+  /v1/service/accounts/{sub}:
+    delete:
+      operationId: usunDaneKontaWPoczcie
+      summary: Usunięcie skrzynki i wszystkich śladów konta, którego Home nie zapisał (i zdarzenie konto_usuniete)
+      description: |
+        Decyzje 35, 43, 44. Ten sam kod usuwa dane konta, gdy Home nie zapisał konta po założeniu skrzynki (wycofanie rejestracji) i gdy przychodzi zdarzenie
+        `konto_usuniete` (odbiornik `POST /wewnetrzne/zdarzenia-konta` w umowie `konta/`): skrzynkę ze wszystkimi wiadomościami, kolejkę wysyłki, listy,
+        klucze, konta zewnętrzne, wpisy dziennika audytowego. Wywołanie jest idempotentne: konto bez danych też daje 204.
+        **Blokada prawna wygrywa (decyzja 43):** gdy którakolwiek skrzynka konta jest pod blokadą prawną, nic nie jest usuwane i odpowiedź to 409 `legal-hold`.
+        Dla zdarzenia `konto_usuniete` jest to odpowiedź ponawialna: Home ponawia (1, 10, 60 minut, potem co godzinę), a skrzynka zostaje do zdjęcia blokady.
+        Adres usuniętej skrzynki jest zarezerwowany na 365 dni (decyzja 44), po czym wraca do puli.
+      x-stan: zaimplementowane
+      x-klienci: [nexus-home]
+      tags: [usluga]
+      security:
+        - kluczUslugiHome: []
+      parameters:
+        - { name: sub, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Dane konta usunięte albo nie było czego usuwać. }
+        "400": { description: "`sub` w złym kształcie (`invalid-subject`)." }
+        "401": { description: Zły klucz usługi. }
+        "409": { description: "Skrzynka konta pod blokadą prawną (`legal-hold`); nic nie usunięto, wywołanie jest ponawialne po zdjęciu blokady." }
+  /v1/service/addresses/{nazwa}:
+    get:
+      operationId: sprawdzNazweAdresuMail
+      summary: Czy nazwa jest wolna dla nowego konta (jedno źródło reguł nazw dla Home)
+      description: |
+        Decyzja 33. Home pyta tutaj, czy `<nazwa>@nexus.mail.pl` może trafić do nowego konta, zamiast trzymać własną kopię reguł (formularz rejestracji,
+        `GET /api/konto/adres/dostepnosc` w umowie `konta/`). `powod` jest `null`, gdy nazwa jest wolna; w przeciwnym razie kodem odmowy. Odpowiedź nie mówi,
+        kto zajął adres ani czy blokuje go okres rezerwacji po usunięciu (365 dni).
+      x-stan: zaimplementowane
+      x-klienci: [nexus-home]
+      tags: [usluga]
+      security:
+        - kluczUslugiHome: []
+      parameters:
+        - { name: nazwa, in: path, required: true, description: Część adresu przed `@`., schema: { type: string, minLength: 1, maxLength: 64 } }
+      responses:
+        "200":
+          description: Wynik sprawdzenia.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [dostepny, powod]
+                properties:
+                  dostepny: { type: boolean }
+                  powod:
+                    type: [string, "null"]
+                    enum: [too-short, too-long, invalid-characters, invalid-dots, numeric-only, reserved, confusable, taken, null]
+        "400": { description: "Nazwa w złym kształcie (`invalid-name`)." }
+        "401": { description: Zły klucz usługi. }
   /jmap/session:
     get:
       operationId: pobierzSesjeJmap

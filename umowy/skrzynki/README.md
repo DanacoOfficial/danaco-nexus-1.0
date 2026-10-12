@@ -18,7 +18,7 @@ Nexus Home (klient trasy usługowej Nexus Mail); Nexus Mail (`serwer/apps/contro
 | `.venv/` | środowisko testów | polecenie z sekcji „Testy” | nie (w `.gitignore`) |
 
 ## Testy
-Testy czytają źródła Nexusa (`NEXUS_KOD`) i Nexus Mail (`NEXUS_MAIL_KOD`; domyślnie repozytorium główne; kod umowy jest w gałęzi `integracja`, więc do jej scalenia wskazać drzewo `worktrees/nexus-mail/integracja`), nie uruchamiają ich: obiekty Stalwarta po obu stronach, wspólna domena i lista nowych skrzynek, reguły nazw i limity z tabeli, warunek założenia skrzynki.
+Testy czytają źródła Nexusa (`NEXUS_KOD`) i Nexus Mail (`NEXUS_MAIL_KOD`; domyślnie repozytorium główne; kod umowy jest w gałęzi `integracja`, a trasy usługowe (`/v1/service/accounts/{sub}/mailbox`, `DELETE /v1/service/accounts/{sub}`, `GET /v1/service/addresses/{nazwa}`, blokada prawna 409 `legal-hold`, rezerwacja adresu 365 dni) w `realizacja-2-mail-serwer`, więc do ich scalenia wskazać odpowiednie drzewo w `worktrees/nexus-mail/`), nie uruchamiają ich: obiekty Stalwarta po obu stronach, wspólna domena i lista nowych skrzynek, reguły nazw i limity z tabeli, warunek założenia skrzynki.
 
 ```bash
 cd umowy/skrzynki

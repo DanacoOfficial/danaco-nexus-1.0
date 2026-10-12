@@ -83,6 +83,26 @@ def test_trasa_i_odpowiedz_serwera(usuwanie: dict[str, Any]) -> None:
     assert "/wewnetrzne/konta/{owner}/usun" in _zrodlo(KLIENT)
 
 
+def test_odbiornik_zdarzen_konta_zgodny_z_serwerem_i_klientem_home(specyfikacja: dict[str, Any]) -> None:
+    operacja = specyfikacja["paths"]["/wewnetrzne/zdarzenia-konta"]["post"]
+    schemat = specyfikacja["components"]["securitySchemes"]["sekretZdarzenKonta"]
+    assert schemat["in"] == "header" and schemat["name"] == "X-Nexus-Sekret"
+    assert operacja["security"] == [{"sekretZdarzenKonta": []}]
+    assert {"200", "204", "401", "422"} <= set(operacja["responses"])
+    serwer = _zrodlo(SERWER)
+    assert "@Post('zdarzenia-konta')" in serwer
+    assert "@Headers('x-nexus-sekret')" in serwer
+    assert "{ wykonano: false }" in serwer and "void reply.status(204)" in serwer
+    # Sekret sprawdzany przed treścią: 401 wcześniej niż walidacja (422).
+    assert serwer.index("this.secretMatches(secret)") < serwer.index("accountEventSchema).transform(body)")
+    klient = _zrodlo(HOME / "zdarzenia_aplikacji.py")
+    assert 'NAGLOWEK_SEKRETU = "X-Nexus-Sekret"' in klient
+    assert 'CEL_SYNC: "/wewnetrzne/zdarzenia-konta"' in klient
+    zdarzenie = operacja["requestBody"]["content"]["application/json"]["schema"]
+    assert set(zdarzenie["properties"]["zdarzenie"]["enum"]) == {"konto_usuniete", "dane_ponad_plan_do_usuniecia"}
+    assert set(zdarzenie["properties"]["limity"]["required"]) == {"przestrzen_mb", "zadania_rownolegle"}
+
+
 def test_trasy_panelu_zgodne_z_serwerem_i_klientem(specyfikacja: dict[str, Any]) -> None:
     sciezka = specyfikacja["paths"]["/wewnetrzne/konta/{sub}/sync"]
     assert set(sciezka) >= {"get", "delete"}

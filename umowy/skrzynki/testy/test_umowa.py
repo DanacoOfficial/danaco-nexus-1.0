@@ -152,6 +152,45 @@ def test_trasa_uslugowa_skrzynki_konta_jest_opisana_zgodnie_z_decyzjami_33_34_37
     assert "Nexus nie zakłada skrzynek" in opis and "Poczta nie ma limitów" in opis
 
 
+def test_trasy_usuniecia_konta_i_sprawdzenia_nazwy_zgodne_z_decyzjami_35_43_44(
+    specyfikacja: dict[str, Any],
+) -> None:
+    usuniecie = specyfikacja["paths"]["/v1/service/accounts/{sub}"]["delete"]
+    assert usuniecie["x-klienci"] == ["nexus-home"] and usuniecie["security"] == [{"kluczUslugiHome": []}]
+    assert {"204", "400", "401", "409"} <= set(usuniecie["responses"])
+    # Decyzja 43: blokada prawna wygrywa, odpowiedź 409 `legal-hold` jest ponawialna, skrzynka zostaje.
+    assert "legal-hold" in usuniecie["responses"]["409"]["description"]
+    assert "ponawialne" in usuniecie["responses"]["409"]["description"]
+    assert "Blokada prawna wygrywa" in usuniecie["description"]
+    # Decyzja 44: rezerwacja adresu 365 dni, zgodna z domyślnym `ADDRESS_GRACE_DAYS` w tabeli reguł.
+    assert "365 dni" in usuniecie["description"]
+    assert "domyślnie 365" in specyfikacja["info"]["description"]
+    sprawdzenie = specyfikacja["paths"]["/v1/service/addresses/{nazwa}"]["get"]
+    assert sprawdzenie["x-klienci"] == ["nexus-home"] and sprawdzenie["security"] == [{"kluczUslugiHome": []}]
+    odpowiedz = sprawdzenie["responses"]["200"]["content"]["application/json"]["schema"]
+    assert set(odpowiedz["required"]) == {"dostepny", "powod"}
+    assert {"too-short", "reserved", "taken", None} <= set(odpowiedz["properties"]["powod"]["enum"])
+    assert "Poczta nie ma limitów" in specyfikacja["info"]["description"]
+
+
+def test_trasy_uslugowe_mail_istnieja_w_kodzie_tylko_gdy_umowa_je_opisuje() -> None:
+    """Kod Nexus Mail (`NEXUS_MAIL_KOD`; gałąź `realizacja-2-mail-serwer`) ma kontrolery zgodne z umową."""
+    kontroler = MAIL / "serwer/apps/control-plane/src/service-accounts/service-accounts.controller.ts"
+    if not kontroler.is_file():
+        pytest.skip("kod Nexus Mail bez tras usługowych: wskaż drzewo gałęzi realizacja-2-mail-serwer w NEXUS_MAIL_KOD")
+    zrodlo = kontroler.read_text(encoding="utf-8")
+    assert "@Controller('v1/service/accounts')" in zrodlo and "@Post(':sub/mailbox')" in zrodlo
+    assert "@Delete(':sub')" in zrodlo and "@HttpCode(204)" in zrodlo
+    assert "@Controller('v1/service/addresses')" in zrodlo and "@Get(':nazwa')" in zrodlo
+    assert "@Controller('wewnetrzne/zdarzenia-konta')" in zrodlo
+    assert "409, 'legal-hold'" in (MAIL / "serwer/apps/control-plane/src/mailboxes/account-purge.service.ts").read_text(
+        encoding="utf-8"
+    )
+    assert "ADDRESS_GRACE_DAYS: z.coerce.number().int().min(0).default(365)" in (
+        MAIL / "serwer/apps/control-plane/src/config.ts"
+    ).read_text(encoding="utf-8")
+
+
 def test_trasa_uslugowa_zmienia_stan_na_zaimplementowany_razem_z_kodem_nexus_mail(
     specyfikacja: dict[str, Any],
 ) -> None:

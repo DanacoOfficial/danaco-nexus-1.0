@@ -92,7 +92,9 @@ def test_zdarzenia_konta_maja_nazwy_i_pola_z_decyzji_35_i_36(specyfikacja: dict[
     assert "natychmiast" in opis and "dziennik" in opis and "30 dniach" in opis
     assert "/api/wewnetrzne/zdarzenia-konta" in opis and "/wewnetrzne/zdarzenia-konta" in opis
     assert "wykonano: false" in opis and "422" in opis and "200, 202 albo 204" in opis
-    assert {"200", "202", "204", "401", "422"} <= set(webhook["responses"])
+    assert {"200", "202", "204", "401", "409", "422"} <= set(webhook["responses"])
+    assert "legal-hold" in webhook["responses"]["409"]["description"]
+    assert "ponawialna" in webhook["responses"]["409"]["description"]
 
 
 def test_rejestracja_wymaga_adresu_w_domenie_poczty_i_wyboru_planu(specyfikacja: dict[str, Any]) -> None:
