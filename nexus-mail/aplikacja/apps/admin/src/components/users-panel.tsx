@@ -4,7 +4,6 @@ import { Button, Input } from '@nexus-mail/design-system/web';
 import { useEffect, useState } from 'react';
 import type { UserProfile } from '../client/admin-client';
 import { MailboxesPanel } from './mailboxes-panel';
-import { NewMailboxForm } from './new-mailbox-form';
 import type { SavingPanelProps } from './panel';
 
 const PAGE_SIZE = 50;
@@ -12,7 +11,11 @@ const PAGE_SIZE = 50;
 type Listing =
   { status: 'loading' } | { status: 'failed' } | { status: 'ready'; users: UserProfile[]; more: boolean };
 
-/** Users of the organization (Nexus accounts with mailboxes in its domains), a page at a time. */
+/**
+ * Users of the organization (Nexus accounts with mailboxes in its domains), a page at a time: found and
+ * managed here, never created. A personal account and its mailbox begin at registration in Nexus Home
+ * (decisions 33 and 34); shared and organization mailboxes have their own section.
+ */
 export function UsersPanel(props: SavingPanelProps) {
   const { client, organization, t, onError } = props;
   const [draft, setDraft] = useState('');
@@ -122,13 +125,7 @@ export function UsersPanel(props: SavingPanelProps) {
         </Button>
       ) : null}
       {open ? <MailboxesPanel {...props} userId={open} /> : null}
-      <NewMailboxForm
-        {...props}
-        onCreated={(userId) => {
-          setOpen(userId);
-          setVersion((value) => value + 1);
-        }}
-      />
+      <p className="text-muted">{t.usersHomeNote}</p>
     </div>
   );
 }

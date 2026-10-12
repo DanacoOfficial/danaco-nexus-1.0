@@ -29,12 +29,6 @@ export interface UserProfile {
   mailboxes: { id: string; address: string }[];
 }
 
-/** A Nexus Home account found by its e-mail address; the id is what a new mailbox is created for. */
-export interface AccountLookup {
-  id: string;
-  status: 'active' | 'disabled';
-}
-
 export interface AuditRecord {
   id: string;
   at: string;
@@ -65,7 +59,6 @@ export interface Mailbox {
   id: string;
   address: string;
   usedBytes: number;
-  quotaBytes: number;
   suspended: boolean;
   legalHold: boolean;
   aliases: string[];
@@ -80,13 +73,6 @@ export interface TraceEvent {
   recipient: string | null;
   remoteHost?: string | null;
   status: string | null;
-}
-
-/** Sending limits; `null` keeps the platform default of that limit. */
-export interface SendingLimits {
-  dailyRecipients: number | null;
-  maxMessageBytes: number | null;
-  maxRecipients: number | null;
 }
 
 export interface DomainDns {
@@ -206,23 +192,11 @@ export interface AdminApi {
   ) => Promise<Group>;
   setGroupMembers: (organization: string, domain: string, id: string, recipients: string[]) => Promise<Group>;
   deleteGroup: (organization: string, domain: string, id: string) => Promise<void>;
-  /** Finds a Nexus Home account by e-mail address; refused with 404 when there is none, 400 for a malformed address. */
-  lookupAccount: (organization: string, email: string) => Promise<AccountLookup>;
   mailboxes: (organization: string, userId: string) => Promise<Mailbox[]>;
-  createMailbox: (
-    organization: string,
-    userId: string,
-    input: { localPart: string; domain: string; displayName?: string },
-  ) => Promise<Mailbox>;
   deleteMailbox: (mailboxId: string) => Promise<void>;
-  setQuota: (mailboxId: string, quotaBytes: number) => Promise<Mailbox>;
   setSuspended: (mailboxId: string, enabled: boolean) => Promise<Mailbox>;
   setAliases: (mailboxId: string, aliases: string[]) => Promise<Mailbox>;
   setLegalHold: (mailboxId: string, enabled: boolean) => Promise<Mailbox>;
-  limits: (organization: string) => Promise<SendingLimits>;
-  setLimits: (organization: string, limits: SendingLimits) => Promise<SendingLimits>;
-  mailboxLimits: (mailboxId: string) => Promise<SendingLimits>;
-  setMailboxLimits: (mailboxId: string, limits: SendingLimits) => Promise<SendingLimits>;
   retention: (organization: string) => Promise<Retention>;
   setRetention: (organization: string, retentionDays: number | null) => Promise<Retention>;
   overview: (organization: string) => Promise<Overview>;
@@ -408,22 +382,6 @@ export class AdminClient implements AdminApi {
     return this.call(`organizations/${organization}/retention`, 'PUT', { retentionDays });
   }
 
-  limits(organization: string): Promise<SendingLimits> {
-    return this.call(`organizations/${organization}/limits`);
-  }
-
-  setLimits(organization: string, limits: SendingLimits): Promise<SendingLimits> {
-    return this.call(`organizations/${organization}/limits`, 'PUT', limits);
-  }
-
-  mailboxLimits(mailboxId: string): Promise<SendingLimits> {
-    return this.call(`mailboxes/${enc(mailboxId)}/limits`);
-  }
-
-  setMailboxLimits(mailboxId: string, limits: SendingLimits): Promise<SendingLimits> {
-    return this.call(`mailboxes/${enc(mailboxId)}/limits`, 'PUT', limits);
-  }
-
   overview(organization: string): Promise<Overview> {
     return this.call(`organizations/${organization}/overview`);
   }
@@ -498,28 +456,12 @@ export class AdminClient implements AdminApi {
     return this.call(`${this.listsPath(organization, domain)}/${enc(id)}`, 'DELETE');
   }
 
-  lookupAccount(organization: string, email: string): Promise<AccountLookup> {
-    return this.call(`organizations/${organization}/accounts/lookup?email=${enc(email)}`);
-  }
-
   mailboxes(organization: string, userId: string): Promise<Mailbox[]> {
     return this.call(`organizations/${organization}/users/${userId}/mailboxes`);
   }
 
-  createMailbox(
-    organization: string,
-    userId: string,
-    input: { localPart: string; domain: string; displayName?: string },
-  ): Promise<Mailbox> {
-    return this.call(`organizations/${organization}/users/${userId}/mailboxes`, 'POST', input);
-  }
-
   deleteMailbox(mailboxId: string): Promise<void> {
     return this.call(`mailboxes/${enc(mailboxId)}`, 'DELETE');
-  }
-
-  setQuota(mailboxId: string, quotaBytes: number): Promise<Mailbox> {
-    return this.call(`mailboxes/${enc(mailboxId)}/quota`, 'PUT', { quotaBytes });
   }
 
   setLegalHold(mailboxId: string, enabled: boolean): Promise<Mailbox> {

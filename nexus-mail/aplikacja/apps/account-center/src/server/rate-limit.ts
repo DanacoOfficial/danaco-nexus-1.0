@@ -11,21 +11,11 @@ export interface Limit {
   windowSeconds: number;
 }
 
-/** Daily limits of mailbox creation (F6): per address, session and browser (device cookie). */
-export const CREATE_LIMITS = {
-  ip: { name: 'create:ip', points: 10, windowSeconds: 86_400 },
-  session: { name: 'create:session', points: 3, windowSeconds: 86_400 },
-  device: { name: 'create:device', points: 3, windowSeconds: 86_400 },
-  unrecognizedDevice: { name: 'create:unrecognized-device', points: 2, windowSeconds: 86_400 },
-} satisfies Record<string, Limit>;
-
 /**
- * Limits of the checks that let a person probe for addresses and domains: the live availability check of an
- * address (a window short enough for typing, long enough to stop a script) and the verification of domains.
+ * Limits of the checks that make the platform look up a person's DNS: adding a domain and verifying it. They
+ * protect the platform from abuse; they are no limit of using mail (decision 37).
  */
 export const ATTEMPT_LIMITS = {
-  availability: { name: 'availability:session', points: 120, windowSeconds: 600 },
-  availabilityIp: { name: 'availability:ip', points: 600, windowSeconds: 600 },
   domain: { name: 'domain:session', points: 30, windowSeconds: 3_600 },
 } satisfies Record<string, Limit>;
 
@@ -45,22 +35,4 @@ export async function attempt(counters: Counters, limit: Limit, key: string): Pr
   // A key without an expiry (the first hit stopped between the count and the expiry) would block for ever.
   if (left === -1) await counters.expire(storageKey, limit.windowSeconds);
   return { allowed: false, retryAfterSeconds: left > 0 ? left : limit.windowSeconds };
-}
-
-/** Fixed-window counter: true while the key has points left; the window starts with the first hit. */
-export async function consume(counters: Counters, limit: Limit, key: string): Promise<boolean> {
-  return (await attempt(counters, limit, key)).allowed;
-}
-
-/** The first refusal of several limits counted together (every limit still counts the hit), or an allowance. */
-export async function attemptAll(
-  counters: Counters,
-  checks: readonly { limit: Limit; key: string }[],
-): Promise<Attempt> {
-  let refusal: Attempt | null = null;
-  for (const { limit, key } of checks) {
-    const result = await attempt(counters, limit, key);
-    if (!result.allowed && (!refusal || result.retryAfterSeconds > refusal.retryAfterSeconds)) refusal = result;
-  }
-  return refusal ?? { allowed: true, retryAfterSeconds: 0 };
 }

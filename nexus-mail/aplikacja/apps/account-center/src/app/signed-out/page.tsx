@@ -1,9 +1,10 @@
 import { readLogoMark } from '@nexus-mail/design-system/brand-server';
-import { Logo } from '@nexus-mail/design-system/web';
+import { homeRegistrationUrl, Logo } from '@nexus-mail/design-system/web';
 import { localeFromAcceptLanguage, signInFailureText } from '@nexus-mail/i18n';
 import { headers } from 'next/headers';
 import { withBasePath } from '../../base-path';
 import { messages } from '../../i18n/messages';
+import { centerConfig } from '../../server/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,12 @@ export default async function SignedOut({ searchParams }: { searchParams: Promis
         >
           {t.signInRetry}
         </a>
+        <p className="text-muted">
+          {t.signedOutRegister}{' '}
+          <a className="font-semibold text-accent underline" href={homeRegistrationUrl(centerConfig().HOME_ACCOUNT_URL)}>
+            {t.registerAccount}
+          </a>
+        </p>
       </div>
     </main>
   );
