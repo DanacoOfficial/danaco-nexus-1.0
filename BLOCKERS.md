@@ -1,32 +1,71 @@
-# Blokady Nexus One (zasoby zewnętrzne)
+# Nexus One — Blokady
 
-## Cel
-Rejestr tego, czego brakuje do dokończenia Nexus One, a co dostarcza właściciel (zakup, konto, klucz, decyzja).
-Odtworzony 11.10.2026 po audycie: poprzedni plik nie istniał w repozytorium, choć dokumenty odwoływały się do
-numerów B-01…B-13. Numery użyte w dokumentach zachowano; brakujących numerów (B-06…B-08, B-12) nie dało się
-odtworzyć i nie są używane. Element, któremu brakuje tylko zasobu, jest przygotowany w kodzie i skryptach.
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Kto korzysta
-Właściciel (dostarczanie zasobów), konto `admin` i podagenci (przygotowanie pracy do chwili dostarczenia).
+**Informacje szczegółowe dokumentu:**
 
-## Wykaz
+| | |
+|---|---|
+| **Tytuł** | Blokady |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | właściciel produktu · administrator serwera · wykonawcy prac |
+| **Przeznaczenie** | Wykazuje zasoby zewnętrzne potrzebne do dokończenia Nexus One (zakup, konto, klucz, decyzja), kto je dostarcza, co jest już przygotowane w kodzie i skryptach oraz stan każdej blokady. |
+| **Zakres** | blokady produktu, przygotowanie po stronie kodu, stan |
+| **Poza zakresem** | stan weryfikacji bramek — [Stan weryfikacji](docs/validation/gates.md); decyzje — [Rejestr decyzji](DECISIONS.md) |
+| **Dokument nadrzędny** | [Nexus One](README.md) |
+| **Dokumenty powiązane** | [Rejestr decyzji](DECISIONS.md) · [Stan weryfikacji](docs/validation/gates.md) · [Pakowanie przeglądarki](przegladarka/docs/packaging.md) · [Android: plan i stan](docs/android-plan.md) |
+| **Źródła normatywne** | `przegladarka/scripts/` · `infrastruktura/deploy/` · `docs/integration/` |
+| **Zasada nadrzędna** | Element, któremu brakuje tylko zasobu zewnętrznego, jest przygotowany w kodzie i skryptach, a blokadę zamyka dostarczenie zasobu. |
 
-| ID | Zasób | Kto dostarcza | Czego dotyczy | Co jest przygotowane | Stan |
-|---|---|---|---|---|---|
-| B-01 | Docker na hoście | — | testy integracyjne z kontenerami | zainstalowany 30.09 | zamknięta |
-| B-02 | klucze komercyjnych dostawców AI | — | dawna brama modeli `asystent/` | niepotrzebne po ADR-0043 (asystent to rozmowy Nexusa) | wycofana |
-| B-03 | klucz Google API | właściciel (decyzja, zmiana ADR-0010) | opcjonalna Safe Browsing (ADR-0047) | przełącznik w ustawieniach ochrony, nieaktywny bez klucza (`CanUseGoogleSafeBrowsing`; bez klucza `IsGoogleSafeBrowsingOn` też zwraca „wyłączone”, nawet gdy preferencja jest ustawiona); domyślnie `safebrowsing.enabled=false` (łatka 060); `scripts/build.sh` dopisuje klucz do `out/<wariant>/args.gn` (prawa 0600, poza repozytorium) tylko gdy ustawiono `NEXUS_GOOGLE_API_KEY_FILE`; na serwerze istnieje `api/google-api.key`. Włączenie: decyzja właściciela i zmiana ADR-0010, potem budowa z `NEXUS_GOOGLE_API_KEY_FILE=<plik klucza>`; klucz ograniczyć w konsoli Google do interfejsu Safe Browsing | otwarta |
-| B-04 | klucz CUP i klucz OpenPGP pakietów | — | podpis odpowiedzi serwera aktualizacji, repozytoria apt i dnf | klucze wygenerowane na `danaco-nexus` (ADR-0046) | zamknięta |
-| B-05 | certyfikat Authenticode (OV albo EV) | właściciel (zakup) | podpis instalatora i metainstalatora Windows | `przegladarka/scripts/sign-windows.sh` (osslsigncode), wywoływany przez `package-windows.sh`; certyfikat PKCS#12 i plik hasła w `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/` (`authenticode.pfx`, `authenticode-haslo`, `root:admin 0640`); certyfikaty EV bywają na tokenie, wtedy skrypt wymaga zmiany na `-pkcs11module`. Ograniczenie: pliki wewnątrz archiwum metainstalatora (aktualizator) nie są podpisywane | otwarta. Bez certyfikatu pakowanie niczego nie podpisuje i pomija oznaczenie (`tag_exe` dopisuje je jako dodatkowy certyfikat do podpisanego pliku), więc `NexusOneSetup.exe` nie powstaje; produkcja bez niego nie jest publikowana, przedsionek tak |
-| B-09 | Mac z Apple silicon albo zewnętrzny runner macOS (decyzja P-01); konto Apple Developer: certyfikat Developer ID Application i klucz App Store Connect do notaryzacji | właściciel | budowa, podpis i notaryzacja `.dmg` | `build/args/mac-*.gn` i `mac.gni`, łatka 210, `scripts/package-macos.sh` (potok `sign_chrome.py`, sekrety w plikach `apple-*` w `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/`), warianty w `docs/adr/0056-macos-build-and-signing.md`; nie napisano skryptu publikacji macOS (format ładunku updatera); nie napisano skrótów modułów sidebara `Cmd+Option+1…5` (ADR-0038, tabela w `global_keyboard_shortcuts_mac.mm`); nie zbudowano | otwarta |
-| B-10 | konto Google Play Developer dla `pl.danaco.nexusone`; zgoda na wygenerowanie dwóch kluczy Androida (klucz wydania APK, klucz wysyłkowy AAB); konto usługi API z uprawnieniem wydawania; `assetlinks.json` w Nexusie | właściciel (konta, zgoda), zespół Nexusa (plik, klient `nexus-one-android` w Home) | Android: AAB w Play, APK z serwera, powrót logowania jako App Link | `android-*.gn`, `package-android.sh`, `publish-play.sh` (`fastlane supply`), kod konta, JNI i ekrany (`docs/android-plan.md`), opis pliku w `docs/integration/android-assetlinks.md`; etap A (pobranie zależności i budowa) niewykonany | otwarta |
-| B-17 | urządzenia ARM do prób (Windows 11 ARM, Linux arm64) i decyzja P-02 o platformach pierwszego wydania | właściciel | Windows ARM64 i Linux arm64 | `win-arm64.gn`, `linux-arm64.gn`, `package-windows.sh --variant win-arm64`, `NEXUS_TARGET_CPU` w `sync.sh` (sysroot arm64), `docs/adr/0057-first-release-platforms.md`; nic nie zbudowano | otwarta |
-| B-11 | etap E5 w Nexusie (organizacje, rodziny, zasady profilu) | zespół Nexusa | profile firmowe i rodzinne (ADR-0048) | klient `ProfilePolicyProvider` (łatka 160) | otwarta |
-| B-13 | poprawka service workera aplikacji Nexus (`/oauth/` w `denylist`) | zespół Nexusa | logowanie przeglądarki na wystawcy Nexusa; dziś wystawcą jest Home | opis: `docs/integration/nexus-service-worker-oauth.md` | do sprawdzenia na żywo |
-| B-14 | licencje kodeków H.264/AAC i umowa Widevine | właściciel (decyzja) | odtwarzanie wielu filmów mp4 (ADR-0014) | flagi GN `proprietary_codecs`, `ffmpeg_branding`, `enable_widevine` wyłączone | otwarta |
-| B-15 | klucz licencyjny Windows (wersja ewaluacyjna wygasa po 90 dniach, ADR-0039) | właściciel | maszyna testowa `maszyna-windows` | skrypt odnawia maszynę przez ponowną instalację | okresowa |
-| B-16 | zgoda na wydanie: `/wydanie <wersja>` | właściciel | publikacja pakietów, katalog wydań Omaha, strona produktu | skrypty `publish-packages.sh`, `publish-windows.sh`, `katalog-wydan.py`; strona `nexus-one.html` w Nexus Home | otwarta |
+---
 
-## Sprzątanie
-Wpis zamyka się zmianą stanu na „zamknięta” z datą i dowodem; nie usuwa się go. Dokumenty odwołują się do
-numerów B-xx i do tego pliku.
+## Spis treści
+
+1. [Wykaz blokad](#1-wykaz-blokad)
+2. [Zamykanie blokady](#2-zamykanie-blokady)
+
+---
+
+## 1. Wykaz blokad
+
+Wiersze odwołują się do siebie nazwą zasobu, bez numerów. Dokumenty wskazują wiersz nazwą zasobu (na przykład „certyfikat Authenticode”).
+
+| Zasób | Kto dostarcza | Czego dotyczy | Co jest przygotowane | Stan |
+|---|---|---|---|---|
+| Docker na hoście | — | testy integracyjne z kontenerami | zainstalowany 30.09.2026 | zamknięta |
+| Klucze komercyjnych dostawców AI | — | dawna brama modeli asystenta | niepotrzebne po decyzji [Część pakietu połączonych aplikacji Nexus](docs/adr/0043-connected-nexus-suite.md) (asystent to rozmowy Nexusa) | wycofana |
+| Klucz Google API | właściciel (decyzja i zmiana [Brak kluczy Google API i usług Google](docs/adr/0010-no-google-services.md)) | opcjonalna Safe Browsing ([Domknięcie luk z decyzji właściciela](docs/adr/0047-closing-owner-gaps.md)) | przełącznik w ustawieniach ochrony, nieaktywny bez klucza (`CanUseGoogleSafeBrowsing`; bez klucza `IsGoogleSafeBrowsingOn` też zwraca „wyłączone”, nawet gdy preferencja jest ustawiona); domyślnie `safebrowsing.enabled=false` (`060-privacy-defaults.patch`); `scripts/build.sh` dopisuje klucz do `out/<wariant>/args.gn` (prawa 0600, poza repozytorium) tylko gdy ustawiono `NEXUS_GOOGLE_API_KEY_FILE`; na serwerze istnieje plik klucza Google API. Włączenie: decyzja właściciela i zmiana decyzji o braku kluczy Google, potem budowa z `NEXUS_GOOGLE_API_KEY_FILE=<plik klucza>`; klucz ograniczyć w konsoli Google do interfejsu Safe Browsing | otwarta |
+| Klucz CUP i klucz OpenPGP pakietów | — | podpis odpowiedzi serwera aktualizacji, repozytoria apt i dnf | klucze wygenerowane na `danaco-nexus` ([Usługi na przedsionku i produkcji Danaco Nexus oraz jedno logowanie](docs/adr/0046-nexus-one2-staging-services.md)) | zamknięta |
+| Certyfikat Authenticode (OV albo EV) | właściciel (zakup) | podpis instalatora i metainstalatora Windows | `przegladarka/scripts/sign-windows.sh` (osslsigncode), wywoływany przez `package-windows.sh`; certyfikat PKCS#12 i plik hasła w `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/` (`authenticode.pfx`, `authenticode-haslo`, `root:admin 0640`); certyfikaty EV bywają na tokenie, wtedy skrypt wymaga zmiany na `-pkcs11module`. Ograniczenie: pliki wewnątrz archiwum metainstalatora (aktualizator) nie są podpisywane | otwarta. Bez certyfikatu pakowanie niczego nie podpisuje i pomija oznaczenie (`tag_exe` dopisuje je jako dodatkowy certyfikat do podpisanego pliku), więc `NexusOneSetup.exe` nie powstaje; produkcja bez niego nie jest publikowana, przedsionek tak |
+| Komputer Mac i konto Apple Developer | właściciel | budowa, podpis i notaryzacja `.dmg` | Mac z Apple silicon albo zewnętrzny runner macOS (decyzja o platformach pierwszego wydania), konto Apple Developer z certyfikatem Developer ID Application i kluczem App Store Connect do notaryzacji; `build/args/mac-*.gn` i `mac.gni`, `210-mac-bundle.patch`, `scripts/package-macos.sh` (potok `sign_chrome.py`, sekrety w plikach `apple-*` w `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/`), warianty w [Budowa, podpis i notaryzacja na macOS](docs/adr/0056-macos-build-and-signing.md); nie napisano skryptu publikacji macOS (format ładunku updatera); nie napisano skrótów modułów panelu bocznego `Cmd+Option+1…5` ([Dostęp do modułów panelu bocznego z menu i klawiatury](docs/adr/0038-sidebar-module-access.md), tabela w `global_keyboard_shortcuts_mac.mm`); nie zbudowano | otwarta |
+| Android: konto Google Play, klucze i assetlinks | właściciel (konta, zgoda), zespół Nexusa (plik, klient `nexus-one-android` w Home) | Android: AAB w Play, APK z serwera, powrót logowania jako App Link | konto Google Play Developer dla `pl.danaco.nexusone`; zgoda na wygenerowanie dwóch kluczy Androida (klucz wydania APK, klucz wysyłkowy AAB); konto usługi API z uprawnieniem wydawania; `assetlinks.json` w Nexusie; gotowe: `android-*.gn`, `package-android.sh`, `publish-play.sh` (`fastlane supply`), kod konta, JNI i ekrany ([Android: plan i stan](docs/android-plan.md)), opis pliku w [Android App Links: plik assetlinks.json dla Nexusa](docs/integration/android-assetlinks.md); pierwszy etap planu (pobranie zależności i budowa) niewykonany | otwarta |
+| Urządzenia ARM do prób i decyzja o platformach pierwszego wydania | właściciel | Windows ARM64 i Linux arm64 | urządzenia: Windows 11 ARM i Linux arm64; gotowe: `win-arm64.gn`, `linux-arm64.gn`, `package-windows.sh --variant win-arm64`, `NEXUS_TARGET_CPU` w `sync.sh` (sysroot arm64), [Platformy i formaty pierwszego wydania](docs/adr/0057-first-release-platforms.md); nic nie zbudowano | otwarta |
+| Zasady profilu w Nexusie (organizacje, rodziny) | zespół Nexusa | profile firmowe i rodzinne ([Zasady profilu z konta Nexus jako zasady Chromium](docs/adr/0048-nexus-profile-policies.md)) | klient `ProfilePolicyProvider` (`160-profile-policy.patch`) | otwarta |
+| Poprawka service workera aplikacji Nexus | zespół Nexusa | logowanie przeglądarki na wystawcy Nexusa (`/oauth/` w `denylist`); dziś wystawcą jest Home | opis: [Service worker aplikacji Nexus przejmuje logowanie OAuth](docs/integration/nexus-service-worker-oauth.md) | do sprawdzenia na żywo |
+| Licencje kodeków H.264 i AAC oraz umowa Widevine | właściciel (decyzja) | odtwarzanie wielu filmów mp4 ([Widevine i kodeki własnościowe wyłączone domyślnie](docs/adr/0014-proprietary-codecs-widevine.md)) | flagi GN `proprietary_codecs`, `ffmpeg_branding`, `enable_widevine` wyłączone | otwarta |
+| Klucz licencyjny Windows | właściciel | maszyna testowa `maszyna-windows` (wersja ewaluacyjna wygasa po 90 dniach, [Budowa Windows na serwerze Linux i maszyna testowa Windows](docs/adr/0039-windows-cross-build-and-test-machine.md)) | skrypt odnawia maszynę przez ponowną instalację | okresowa |
+| Zgoda na wydanie | właściciel (polecenie `/wydanie <wersja>`) | publikacja pakietów, katalog wydań Omaha, strona produktu | skrypty `publish-packages.sh`, `publish-windows.sh`, `katalog-wydan.py`; strona `nexus-one.html` w Nexus Home | otwarta |
+
+---
+
+## 2. Zamykanie blokady
+
+Wpis zamyka się zmianą stanu na „zamknięta” z datą i dowodem; nie usuwa się go. Dokumenty odwołują się do wiersza nazwą zasobu i do tego pliku.
+
+---
+
+*Koniec dokumentu. Blokady — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](LICENSE). Kontakt: support@danaco-group.pl*
