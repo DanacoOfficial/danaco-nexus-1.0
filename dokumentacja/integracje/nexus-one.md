@@ -138,7 +138,7 @@ curl -s -u "$LOGIN:$HASLO_APLIKACJI" -X PROPFIND -H 'Depth: 1' "$WEBDAV_URL"    
   i `chrome://nexus-welcome`; wpis „example.com” obejmuje też subdomeny), `ForceGoogleSafeSearch` i
   `ForceYouTubeRestrict: 2` przy włączonym bezpiecznym wyszukiwaniu, `IncognitoModeAvailability: 1` przy włączonej
   blokadzie trybu incognito oraz zawsze `DeveloperToolsAvailability: 2`.
-- Godziny dostępu dziecka (decyzja właściciela 50, ADR-0060 Nexus One): gdy rodzic ustawił okna, odpowiedź dla
+- Godziny dostępu dziecka (ADR-0060 Nexus One): gdy rodzic ustawił okna, odpowiedź dla
   `kind: "family"` ma dodatkowe pole `access_windows` — lista `{"days": [1..7], "from": "HH:MM", "to": "HH:MM"}`
   (dni ISO: 1 poniedziałek … 7 niedziela, godziny w czasie lokalnym przeglądarki, `to` do `24:00`, najwyżej 28 okien).
   To osobne pole odpowiedzi, a nie zasada Chromium; poza oknem przeglądarka kończy nawigację stroną blokady. Brak
@@ -360,9 +360,10 @@ Poprzednia zawartość trafia do historii wersji pliku (`GET /api/cloud/wersje?p
 produkcji (127.0.0.1:8940 i `https://cloud.danaco-nexus.pl`): zapis 204, nowa wersja w historii, odmowa 403,
 link z hasłem bez Basic Auth 401, edycja Markdown na stronie linku w przeglądarce zapisana z nową wersją.
 
-### Jeden asystent na użytkownika (decyzja 67)
+### Jeden asystent na użytkownika
 
-Nexus One, Nexus Mail (`/v1/assistant/*`, token Home, zakres `nexus.assistant`) i aplikacja Nexus rozmawiają z tym samym
+Nexus One, Nexus Mail (usługa asystenta woła API Nexusa tokenem Home, zakres `nexus.assistant`; rozmowy Nexus Mail
+są incognito: asystent czyta konto, ale niczego nie zapisuje do wiedzy) i aplikacja Nexus rozmawiają z tym samym
 asystentem konta. Przestrzeń wyznacza `sub` tokenu (albo konto sesji) przez jedną funkcję `konta.przestrzen`, więc
 rozmowy, pliki, wiedza i katalog sesji CLI (pamięć rozmów) są wspólne dla wszystkich klientów tej osoby. Klient przekazuje
 tylko źródło rozmowy (`zrodlo`, np. przeglądarka albo poczta), które służy do rozróżnienia w historii, a nie do

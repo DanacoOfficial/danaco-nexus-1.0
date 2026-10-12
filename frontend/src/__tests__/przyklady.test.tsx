@@ -1,5 +1,5 @@
 // Karta 6.4: wynik „przed i po” w „Jak to działa”, trzy pliki do pobrania w „Zaufaniu”, blok
-// „Kto tworzy Nexusa” i teksty reklamowe „Czym to się różni” (decyzje 2.13 i rozdz. 12).
+// „Kto tworzy Nexusa” i teksty reklamowe „Czym to się różni”.
 
 import { cleanup, render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";

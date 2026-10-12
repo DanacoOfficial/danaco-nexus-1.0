@@ -20,9 +20,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from nexus.sciezki_programow import sciezka_programu
 from nexus.uklad import (
     dowiazanie_produkcji,
-    katalog_konfiguracji,
     katalog_platformy,
     katalog_produkcji,
+    katalog_sekretow,
     magazyn_wersji_produkcji,
 )
 
@@ -37,9 +37,13 @@ KATALOG_PRODUKCJI = katalog_produkcji()
 KATALOG_PLATFORMY = katalog_platformy()
 
 
-def _w_konfiguracji(nazwa: str) -> Callable[[dict[str, Any]], Path]:
-    """Wartość domyślna pliku z kluczem: katalog konfiguracji etapu obok jego danych (``nexus.uklad``)."""
-    return lambda pola: katalog_konfiguracji(pola["data_dir"]) / nazwa
+def _w_sekretach(nazwa: str) -> Callable[[dict[str, Any]], Path]:
+    """Wartość domyślna pliku z sekretem: katalog sekretów etapu (``nexus.uklad.katalog_sekretow``).
+
+    W układzie projektu to ``/etc/danaco/secrets/danaco-nexus-1.0/nexus/<production|staging>``; w poprzednim
+    układzie i poza układem etapów — katalog konfiguracji obok danych.
+    """
+    return lambda pola: katalog_sekretow(pola["data_dir"]) / nazwa
 
 
 class Settings(BaseSettings):
@@ -147,7 +151,7 @@ class Settings(BaseSettings):
     narzedzia_limit_pliku_mb: int = 8192
     narzedzia_limit_plikow: int = 4096
     narzedzia_cpu_mnoznik: int = 8
-    # Izolacja plikowa narzędzi (decyzja właściciela 55: domyślnie włączona): program zewnętrzny widzi w
+    # Izolacja plikowa narzędzi (domyślnie włączona): program zewnętrzny widzi w
     # piaskownicy
     # bwrap tylko łańcuch programów (tylko do odczytu), pliki wskazane w argumentach i katalog roboczy
     # przebiegu.
@@ -164,10 +168,10 @@ class Settings(BaseSettings):
     pula_robocza: str = ""
     pula_przejecie_s: int = 180
     # Migawki zapisów sesji CLI w magazynie plików (nexus.migawki_sesji): po przebiegu zapis idzie
-    # do magazynu, a gdy zapisu brak na dysku procesu, odtwarza go z magazynu. Decyzja właściciela 65:
-    # domyślnie włączone, gdy skonfigurowano magazyn S3 (wspólny dla procesów roboczych); przy magazynie
-    # dyskowym domyślnie wyłączone. ``NEXUS_MIGAWKI_SESJI=0`` wyłącza je także przy S3. Migawki znikają
-    # razem z rozmową, z danymi konta i z danymi funkcji płatnych ponad plan (``nexus.usuwanie_konta``).
+    # do magazynu, a gdy zapisu brak na dysku procesu, odtwarza go z magazynu. Domyślnie włączone, gdy
+    # skonfigurowano magazyn S3 (wspólny dla procesów roboczych); przy magazynie dyskowym domyślnie
+    # wyłączone. ``NEXUS_MIGAWKI_SESJI=0`` wyłącza je także przy S3. Migawki znikają razem z rozmową,
+    # z danymi konta i z danymi funkcji płatnych ponad plan (``nexus.usuwanie_konta``).
     migawki_sesji: bool | None = None
     migawki_lokalne_dni: int = 30
     # Pułap kredytów jednego zadania, niezależny od salda: pary „klucz=kredyty” po przecinku.
@@ -248,7 +252,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _migawki_sesji_domyslnie_przy_s3(self) -> Self:
-        """Migawki sesji CLI są domyślnie włączone przy magazynie S3 (decyzja właściciela 65)."""
+        """Migawki sesji CLI są domyślnie włączone przy magazynie S3."""
         if self.migawki_sesji is None:
             self.migawki_sesji = self.storage_backend == "s3"
         return self
@@ -280,7 +284,7 @@ class Settings(BaseSettings):
     voice_stt_model_dir: Path = Path("/danaco-nexus/danaco-programs/modele/whisper-large-v3-turbo")
     voice_tts_dir: Path = Path("/danaco-nexus/danaco-programs/modele/piper")
     voice_default: str = ""
-    voice_google_key_file: Path = Field(default_factory=_w_konfiguracji("google-api-key"))
+    voice_google_key_file: Path = Field(default_factory=_w_sekretach("google-api-key"))
     voice_threads: int = 16
     voice_warm_up: bool = True
     # Pule połączeń PostgreSQL (nexus.pula_polaczen): proces API i roboczy, procesy pomocnicze (media,
@@ -329,15 +333,14 @@ class Settings(BaseSettings):
     home_url_wewnetrzny: str = ""
     home_wystawca: str = ""
     home_klient: str = "nexus-web"
-    home_klucz_file: Path = Field(default_factory=_w_konfiguracji("home-klucz-aplikacji"))
+    home_klucz_file: Path = Field(default_factory=_w_sekretach("home-klucz-aplikacji"))
     # Sekret, którym Home wywołuje wewnętrzne punkty rodzin i organizacji (``/api/wewnetrzne``); bez pliku
     # albo z pustym plikiem każde takie wywołanie dostaje 401 (``sekret_niezgodny``).
-    home_sekret_wewnetrzny_file: Path = Field(default_factory=_w_konfiguracji("home-sekret-wewnetrzny"))
+    home_sekret_wewnetrzny_file: Path = Field(default_factory=_w_sekretach("home-sekret-wewnetrzny"))
     # Sekret zdarzeń konta z Home (``POST /api/wewnetrzne/zdarzenia-konta``, nagłówek ``X-Nexus-Sekret``):
-    # osobny na
-    # aplikację, nie wspólny z punktami rodzin i organizacji; bez pliku albo z pustym plikiem zdarzenie
-    # dostaje 401.
-    home_zdarzenia_sekret_file: Path = Field(default_factory=_w_konfiguracji("home-zdarzenia-sekret"))
+    # osobny na aplikację, nie wspólny z punktami rodzin i organizacji; bez pliku albo z pustym plikiem
+    # zdarzenie dostaje 401.
+    home_zdarzenia_sekret_file: Path = Field(default_factory=_w_sekretach("home-zdarzenia-sekret"))
     # Konto Home właściciela instalacji: loguje się do przestrzeni administratora (``ADMIN_OWNER``).
     admin_sub: str = ""
 
@@ -370,7 +373,7 @@ class Settings(BaseSettings):
     research_searxng_url: str = ""
     # Opcjonalny klucz API Semantic Scholar (wyższy limit zapytań); zapisuje go
     # deploy/zapisz-klucz-semantic-scholar.sh. Brak pliku = zapytania bez klucza.
-    research_semantic_scholar_key_file: Path = Field(default_factory=_w_konfiguracji("semantic-scholar-key"))
+    research_semantic_scholar_key_file: Path = Field(default_factory=_w_sekretach("semantic-scholar-key"))
     # --- moduł biuro ---
     # Poczta: plik z loginem, hasłem i serwerami (deploy/zapisz-poczte.sh; ścieżka względna = w data_dir).
     poczta_config_file: Path = Path("poczta.json")

@@ -1,8 +1,8 @@
 """Moduł skrzynek: odesłanie do skrzynki konta Home, limit miejsca, hasła aplikacji, usuwanie (atrapa
 Stalwarta).
 
-Nexus nie zakłada skrzynek (decyzje właściciela 33 i 34): skrzynkę ma konto od rejestracji w Nexus Home. Testy
-skrzynek założonych wcześniej korzystają z ``zaloz_skrzynke`` z ``skrzynki_pomoc`` (stan sprzed decyzji).
+Nexus nie zakłada skrzynek: skrzynkę ma konto od rejestracji w Nexus Home. Testy skrzynek założonych
+wcześniej korzystają z ``zaloz_skrzynke`` z ``skrzynki_pomoc`` (stan sprzed rejestracji w Home).
 """
 
 # Wspólne fikstury z skrzynki_pomoc są importowane i używane jako parametry testów.
@@ -48,7 +48,7 @@ def load_accounts_or_empty(settings: Settings, owner: object) -> list[MailConfig
         return []
 
 
-# --- odesłanie do skrzynki konta (decyzje 33 i 34) ---
+# --- odesłanie do skrzynki konta ---
 
 
 def test_nexus_nie_zaklada_skrzynek() -> None:
@@ -99,7 +99,7 @@ async def test_modul_bez_ustawien_niczego_nie_wola(
     assert atrapa.zadania == [], "bez ustawień moduł nie łączy się z serwerem poczty"
 
 
-# --- miejsce: poczta bez przydziału (decyzja 37) ---
+# --- miejsce: poczta bez przydziału ---
 
 
 async def test_skrzynka_nie_ma_limitu_miejsca(

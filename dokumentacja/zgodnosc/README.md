@@ -93,8 +93,8 @@ Najważniejsze zależności po stronie Nexusa:
 | Hasło podłączonej skrzynki i hasło do chmury przechowywane czytelnie, bo serwer loguje się nimi w imieniu użytkownika | `backend/nexus/mail.py` (`config_path`, `save_accounts`), `settings.chmura_token_file` |
 | Każde konto ma własną przestrzeń; limit pliku i przestrzeni | `owner_id` w `backend/nexus/db.py` i `models/research.py`, `auth.wlasciciel`, `backend/nexus/api/files.py` |
 | Kredyty konta i księga ich zmian w Home; naliczenia z Nexusa | `backend/nexus/home/rozliczenie.py` (`ObciazenieHome`), `backend/nexus/platnosci/kredyty.py`, `GET /api/platnosci/kredyty` |
-| Usunięcie konta w Home jest nieodwracalne, a Nexus kasuje natychmiast po zdarzeniu Home dane konta, także jego wpisy dziennika audytowego (decyzja 35); dobowe uzgodnienie zostaje zabezpieczeniem | `backend/nexus/api/modules/konta_wewnetrzne.py`, `backend/nexus/usuwanie_konta.py` (`usun_dane_konta`, `uzgodnij_konta_z_home`) |
-| Po 30 dniach braku opłaty Nexus usuwa dane funkcji płatnych ponad plan bezpłatny (rozmowy asystenta, zadania, baza wiedzy, pliki ponad przydział); konto zostaje (decyzja 36) | `backend/nexus/api/modules/konta_wewnetrzne.py`, `backend/nexus/usuwanie_konta.py` (`usun_dane_ponad_plan`) |
+| Usunięcie konta w Home jest nieodwracalne, a Nexus kasuje natychmiast po zdarzeniu Home dane konta, także jego wpisy dziennika audytowego; dobowe uzgodnienie zostaje zabezpieczeniem | `backend/nexus/api/modules/konta_wewnetrzne.py`, `backend/nexus/usuwanie_konta.py` (`usun_dane_konta`, `uzgodnij_konta_z_home`) |
+| Po 30 dniach braku opłaty Nexus usuwa dane funkcji płatnych ponad plan bezpłatny (rozmowy asystenta, zadania, baza wiedzy, pliki ponad przydział); konto zostaje | `backend/nexus/api/modules/konta_wewnetrzne.py`, `backend/nexus/usuwanie_konta.py` (`usun_dane_ponad_plan`) |
 | Klucze pamięci lokalnej i wpis pamięci sesji `dn-ladowanie` | `frontend/src/theme.ts`, `frontend/src/voice/VoiceMode.tsx`, `frontend/src/modules/research/index.tsx`, `frontend/public/ladowanie/ladowanie.js` |
 | Zasobnik `nexus-share` z plikami przekazanymi przez „Udostępnij” | `frontend/public/share-target.js`, `frontend/src/share.ts` |
 | Brak analityki i ciasteczek podmiotów trzecich | brak skryptów zewnętrznych w `frontend/index.html` |
@@ -129,14 +129,14 @@ która dotyka ich treści, wymaga zmiany tam; Nexus nie ma własnej kopii tych t
 ## 5. Sprawy otwarte
 
 Dokumenty prawne (regulamin, polityka prywatności, informacja o plikach cookie) przebudowuje i publikuje Nexus Home
-(decyzja właściciela 53); Nexus nie prowadzi własnych projektów tych tekstów. Po stronie Nexusa zostają sprawy,
+; Nexus nie prowadzi własnych projektów tych tekstów. Po stronie Nexusa zostają sprawy,
 które wymagają decyzji właściciela i opinii radcy prawnego, zanim Home je opisze:
 
 | Sprawa | Dlaczego |
 |---|---|
-| Brzmienie zgody na wizerunek w polityce Home | podstawa rozstrzygnięta (decyzja 64): wyraźna zgoda przy pierwszym użyciu, art. 9 ust. 2 lit. a RODO, z rejestrem zgód i wycofaniem w Ustawieniach (rejestr czynności, „Wizerunek”); do rozstrzygnięcia zostaje tylko opis w polityce Home i opinia radcy o treści okna zgody (`wizerunek.py`) |
-| Umowy powierzenia przetwarzania | art. 28 RODO: z Anthropic, Google, Stripe i dostawcą serwera; stan i co zaakceptować opisuje [DPA.md](DPA.md) |
-| Inspektor ochrony danych | czy wyznaczony; polityka Home nie twierdzi ani że jest, ani że go nie ma |
+| Brzmienie zgody na wizerunek w polityce Home | podstawa rozstrzygnięta: wyraźna zgoda przy pierwszym użyciu, art. 9 ust. 2 lit. a RODO, z rejestrem zgód i wycofaniem w Ustawieniach (rejestr czynności, „Wizerunek”); do rozstrzygnięcia zostaje tylko opis w polityce Home i opinia radcy o treści okna zgody (`wizerunek.py`) |
+| Umowy powierzenia przetwarzania | art. 28 RODO: standardowe umowy Anthropic, Google, Stripe i OVH, które użytkownik przyjmuje polem wyboru przy zakładaniu konta w Nexus Home (decyzja właściciela z 12.10.2026); pole i zapis akceptacji prowadzi Home, do wdrożenia; model i stan opisuje [DPA.md](DPA.md) |
+| Inspektor ochrony danych | nie wyznaczono; stan bez zmiany (rozstrzygnięcie właściciela z 12.10.2026); polityka Home nie twierdzi ani że jest, ani że go nie ma |
 | Rodzaj konta Anthropic, na które zalogowany jest Claude Code CLI | od tego zależy, czy przekazane treści mogą posłużyć do rozwoju modeli |
 | Rozmowa głosowa przez Google Cloud | dziś rozstrzyga o tym obecność klucza Google serwera, a nie osobne ustawienie produktu (rejestr czynności, „rozmowa głosowa”) |
 | Przegląd prawniczy całości | przytoczone przepisy i terminy wymagają potwierdzenia przez radcę prawnego przed publikacją |

@@ -11,7 +11,7 @@ przez rodzica, pozostałe — profil zwykły bez zasad. Pusty słownik ``policie
 w przeglądarce żadnej zasady obowiązkowej.
 
 Profil dziecka może mieć też ``access_windows`` — godziny dostępu ``[{"days": [1..7], "from": "HH:MM",
-"to": "HH:MM"}]`` w czasie lokalnym przeglądarki (decyzja właściciela 50, ADR-0060 Nexus One); poza oknem
+"to": "HH:MM"}]`` w czasie lokalnym przeglądarki (ADR-0060 Nexus One); poza oknem
 przeglądarka
 kończy nawigację stroną blokady. Brak pola oznacza brak limitu.
 """

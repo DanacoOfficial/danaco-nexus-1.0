@@ -12,7 +12,8 @@
 # Od produkcji różni się wszystkim poza programami (FrankenPHP, klaster PostgreSQL 5433):
 #   kod i dane Nextcloud     <dane przedsionka>/nextcloud/{nextcloud,dane}
 #   konfiguracja usługi      <konfiguracja przedsionka>/chmura/{Caddyfile,php/,sso-sekret.caddy}
-#   sekrety                  <konfiguracja przedsionka>/chmura-token, chmura-sso-sekret (600);
+#   sekrety                  <sekrety etapu przedsionka>/chmura-token, chmura-sso-sekret (600; katalog
+#                            /etc/danaco/secrets/danaco-nexus-1.0/nexus/staging, ten z przedsionek.env);
 #                            /etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek (caddy:caddy 600) dla Caddy hosta
 #   baza                     rola i baza nextcloud_test (wpis w deploy/postgres/pg_hba.conf.szablon)
 #   Valkey                   brak (APCu, blokady w bazie) — baza 1 Valkey należy do chmury produkcji
@@ -46,6 +47,8 @@ KONTO="$(wartosc PRZEDSIONEK_UZYTKOWNIK)"
 DANE="$(wartosc PRZEDSIONEK_DANE)"
 KONFIGURACJA="$(wartosc PRZEDSIONEK_KONFIGURACJA)"
 ENV_ETAPU="$(wartosc PRZEDSIONEK_ENV_ETAPU)"
+# Katalog sekretów etapu przedsionka = katalog jego pliku środowiska (przedsionek.env, nexus.env).
+SEKRETY="$(dirname -- "$ENV_ETAPU")"
 KOD="$(wartosc PRZEDSIONEK_KOD)"
 GNIAZDA="$(wartosc PRZEDSIONEK_GNIAZDA)"
 PORT="$(wartosc PRZEDSIONEK_CHMURA_PORT)"
@@ -60,7 +63,7 @@ DOMENA="${DOMENA%%/*}"
 NEXTCLOUD_WERSJA="$(sed -n 's/^NEXTCLOUD_WERSJA=//p' "$PROJEKT/deploy/instalacja.sh")"
 NC_KATALOG="$DANE/nextcloud"
 SEKRET_HOSTA=/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek
-SEKRET_USLUGI="$KONFIGURACJA/chmura-sso-sekret"
+SEKRET_USLUGI="$SEKRETY/chmura-sso-sekret"
 # Caddy hosta łączy się z chmurą przedsionka z tego adresu (local_address w platforma/caddy/danaco-nexus-home.caddy):
 # tylko ten ruch dostaje od Nextcloud adresy z prefiksem ścieżki.
 PROXY=127.0.0.2
@@ -72,7 +75,7 @@ JEDNOSTKI=(danaco-nexus-chmura-przedsionek.service danaco-nexus-chmura-cron-prze
 ZMIENNE=(
     "NEXUS_CHMURA_URL=http://127.0.0.1:$PORT"
     "NEXUS_CHMURA_PUBLIC_URL=$ADRES"
-    "NEXUS_CHMURA_TOKEN_FILE=$KONFIGURACJA/chmura-token"
+    "NEXUS_CHMURA_TOKEN_FILE=$SEKRETY/chmura-token"
     "NEXUS_CHMURA_OCC=$KOD/deploy/chmura/occ.sh"
     "NEXUS_CHMURA_KONTO=$KONTO"
     "NEXUS_CHMURA_KATALOG=$NC_KATALOG"
@@ -89,7 +92,8 @@ brak() { BRAKI+=("$1"); [ "$SPRAWDZ" = 1 ] || echo "-> $1"; }
 jako mkdir -p "$DANE/tmp"
 NADPISANIA="$(jako mktemp -p "$DANE/tmp" chmura-wartosci.XXXXXX)"
 trap 'jako rm -f "$NADPISANIA"' EXIT
-printf 'CHMURA_DANE=%s\nCHMURA_KONFIGURACJA=%s\nCHMURA_PORT=%s\n' "$DANE" "$KONFIGURACJA" "$PORT" | jako tee "$NADPISANIA" >/dev/null
+printf 'CHMURA_DANE=%s\nCHMURA_KONFIGURACJA=%s\nCHMURA_SEKRETY=%s\nCHMURA_PORT=%s\n' "$DANE" "$KONFIGURACJA" "$SEKRETY" "$PORT" \
+    | jako tee "$NADPISANIA" >/dev/null
 renderuj() { # szablon cel [opcje renderera]
     jako "$PYTHON" "$PLATFORMA/kontrole/renderuj.py" -w "$WARTOSCI" -w "$NADPISANIA" "$1" -o "$2" "${@:3}"
 }
@@ -135,7 +139,8 @@ if ! sudo test -s "$SEKRET_HOSTA"; then
 fi
 if ! jako test -s "$SEKRET_USLUGI" || ! sudo cmp -s "$SEKRET_HOSTA" "$SEKRET_USLUGI"; then
     brak "chmura-sso-sekret"
-    [ "$SPRAWDZ" = 1 ] || sudo cat "$SEKRET_HOSTA" | jako sh -c "umask 077; cat > '$SEKRET_USLUGI'"
+    [ "$SPRAWDZ" = 1 ] || sudo cat "$SEKRET_HOSTA" \
+        | sudo install -m 0600 -o "$KONTO" -g "$(id -gn "$KONTO")" /dev/stdin "$SEKRET_USLUGI"
 fi
 
 echo "== Jednostki systemd"
@@ -155,10 +160,15 @@ done
 [ "$nowe_jednostki" = 0 ] || sudo systemctl daemon-reload
 
 if [ "$SPRAWDZ" = 0 ]; then
+    # Katalog sekretów etapu bywa własnością roota: pusty plik konta usług pozwala konfiguracja.sh zapisać
+    # hasło aplikacji w miejscu (pusty plik liczy się jak brak hasła).
+    if ! sudo test -e "$SEKRETY/chmura-token"; then
+        sudo install -m 0600 -o "$KONTO" -g "$(id -gn "$KONTO")" /dev/null "$SEKRETY/chmura-token"
+    fi
     echo "== Instalacja i konfiguracja Nextcloud (deploy/chmura/konfiguracja.sh)"
     jako env NEXUS_CHMURA_KONTO="$KONTO" NEXUS_CHMURA_KATALOG="$NC_KATALOG" \
         NEXUS_CHMURA_DANE="$NC_KATALOG/dane" NEXUS_CHMURA_GNIAZDA="$GNIAZDA" NEXUS_CHMURA_TMP="$DANE/tmp" \
-        NEXUS_CHMURA_PHP_INI="$KONFIGURACJA/chmura/php" NEXUS_CHMURA_TOKEN_FILE="$KONFIGURACJA/chmura-token" \
+        NEXUS_CHMURA_PHP_INI="$KONFIGURACJA/chmura/php" NEXUS_CHMURA_TOKEN_FILE="$SEKRETY/chmura-token" \
         NEXUS_CHMURA_DOMENA="$DOMENA" NEXUS_CHMURA_SCIEZKA="$SCIEZKA" NEXUS_CHMURA_BAZA=nextcloud_test \
         NEXUS_CHMURA_VALKEY= NEXUS_CHMURA_PROXY="$PROXY" \
         "$PROJEKT/deploy/chmura/konfiguracja.sh"

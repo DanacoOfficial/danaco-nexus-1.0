@@ -1,4 +1,4 @@
-"""Jeden asystent na użytkownika (decyzja 67): Nexus, Nexus One i Nexus Mail dzielą pamięć konta Home.
+"""Jeden asystent na użytkownika: Nexus, Nexus One i Nexus Mail dzielą pamięć konta Home.
 
 Gdzie użytkownik jest, tam jest jego osobisty asystent: rozmowy, pliki i baza wiedzy należą do przestrzeni
 konta (``sub`` Home → ``konta.przestrzen``), niezależnie od klienta, który woła API. Klient (``nexus-mail-*``,

@@ -191,7 +191,7 @@ KATALOGI: list[tuple[str, str, tuple[str, ...]]] = [
     ("promocja/kampania/wideo", "kampania", WIDEO),
     ("promocja/kampania/napisy", "kampania/napisy", NAPISY_ROZSZ),
     ("motion/stany/wideo", "ruch/stany", WIDEO),
-    # Nagrania momentów startu. Decyzja pary P5: znak w stanach aplikacji rysuje CSS
+    # Nagrania momentów startu. Znak w stanach aplikacji rysuje CSS
     # (`src/ruch/znak.css`, komponent `ZnakRuchu`) – ten sam gest waży tysiące razy mniej
     # od nagrania i stoi sam przy ograniczonym ruchu. Nagrania wczytuje `ruch/NagranieStartu.tsx`
     # tam, gdzie moment ma wypełnić całe okno: ekran startowy, brak połączenia, powiadomienia.
@@ -217,7 +217,7 @@ ZAJAWKI = [
 ]
 ZAJAWKA_SZEROKOSC = 1280
 
-# `motion/start/lottie/intro-znaku.json` nie trafia do katalogu publicznego. Decyzja pary P5:
+# `motion/start/lottie/intro-znaku.json` nie trafia do katalogu publicznego:
 # odtwarzacz Lottie to osobna biblioteka w paczce strony produktu dla jednego ujęcia, które
 # `ZnakRuchu` rysuje momentem „uruchomienie”. Wraca, gdy Lottie będzie potrzebny gdzie indziej.
 

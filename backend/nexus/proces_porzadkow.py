@@ -129,7 +129,7 @@ async def oznacz_pliki_bez_rozmowy(settings: Settings, database: Database) -> in
     """Oznacza w metadanych pliki bez rozmowy i bez katalogu, starsze niż ``porzadki_pliki_bez_rozmowy_dni``.
 
     Oznaczenie niczego nie usuwa: usunięcie pliku wymaga potwierdzenia właściciela konta, a mechanizmu
-    takiego potwierdzenia nie ma, więc plików nie kasuje się wcale (decyzja 30 — pliki zostają).
+    takiego potwierdzenia nie ma, więc plików nie kasuje się wcale (pliki zostają na dysku).
     """
     granica = utcnow() - timedelta(days=settings.porzadki_pliki_bez_rozmowy_dni)
     oznaczone = 0

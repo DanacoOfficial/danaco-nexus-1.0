@@ -7,7 +7,7 @@ własne i kontrola odpowiedzi asystentów AI. Opisy i teksty są gotowe do wklej
 
 ## Cel
 
-Narzędzia pomiaru i kontroli SEO witryny produktu oraz opis czynności poza kodem aplikacji (Search Console, serwisy własne, kontrola odpowiedzi asystentów AI). Sekcja „Stan zadań planu” opisuje stan z 28.09.2026 i nie jest aktualizowana; witrynę danaco-nexus.pl obsługuje po decyzji właściciela 41 strona Nexus Home, więc zadania niedotyczące kodu Nexusa są historyczne.
+Narzędzia pomiaru i kontroli SEO witryny produktu oraz opis czynności poza kodem aplikacji (Search Console, serwisy własne, kontrola odpowiedzi asystentów AI). Sekcja „Stan zadań planu” opisuje stan z 28.09.2026 i nie jest aktualizowana; witrynę danaco-nexus.pl obsługuje strona Nexus Home, więc zadania niedotyczące kodu Nexusa są historyczne.
 
 ## Kto korzysta
 
@@ -30,7 +30,7 @@ wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 | FAQ o cenie z kwotami z cennika | `frontend/src/landing/ceny.ts` | w kodzie, testy |
 | metadane i odnośniki 24 pozycji | `dokumentacja/portal/tresci-*`, importer `materialy.py` | w plikach; do bazy: `materialy-portalu … --opublikuj` |
 | agregaty dziennika | ten katalog | zainstalowane 28.09.2026: timer co godzinę, skrypt w `/usr/local/sbin/danaco-nexus-seo-agregaty` (kopia z repozytorium — po zmianie skryptu zainstalować ponownie), wyniki `/var/lib/danaco-nexus-seo/dziennik/` |
-| kanoniczny ze stałego adresu strony produktu | `frontend/src/adresPubliczny.ts`, `backend/nexus/portal/ustawienia.py` | w kodzie: `https://nexus.danaco-nexus.pl` (`NEXUS_PORTAL_PUBLIC_URL`); `NEXUS_PUBLIC_URL` to adres aplikacji `https://app.danaco-nexus.pl` (stan wg decyzji 41; w dniu wdrożenia 28.09.2026 był to adres `danaco-nexus.pl`) |
+| kanoniczny ze stałego adresu strony produktu | `frontend/src/adresPubliczny.ts`, `backend/nexus/portal/ustawienia.py` | w kodzie: `https://nexus.danaco-nexus.pl` (`NEXUS_PORTAL_PUBLIC_URL`); `NEXUS_PUBLIC_URL` to adres aplikacji `https://app.danaco-nexus.pl` (stan z 12.10.2026; w dniu wdrożenia 28.09.2026 był to adres `danaco-nexus.pl`) |
 | `lastmod` tylko przy zmianie treści | `backend/nexus/portal/repozytorium.py` | w kodzie, testy |
 | `api.` 301, `http://www` jednym skokiem | `repozytorium/platforma/caddy/danaco-nexus-aplikacja.caddy` (`api.`) i `danaco-nexus-home.caddy` (`http://www`) | na serwerze od 28.09.2026 (kopia poprzedniego pliku: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kopie-caddy-20260928/`) |
 | host `app.` bez indeksu (część aplikacji) | `api/app.py`, `kanaly.py` | w kodzie, testy; DNS i blok Caddy — operator |

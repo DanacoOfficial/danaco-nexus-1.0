@@ -7,7 +7,7 @@
 | **Kod** | `backend/nexus/api/modules/konta_wewnetrzne.py`, `backend/nexus/usuwanie_konta.py`, `backend/nexus/audyt.py`, rewizje Alembic `0008` i `0009` |
 | **Testy** | `backend/tests/test_zdarzenia_konta_home.py`, `backend/tests/test_usuwanie_konta.py` |
 
-## 1. Skrzynki: Nexus nie zakłada skrzynek (decyzje 33 i 34)
+## 1. Skrzynki: Nexus nie zakłada skrzynek
 
 Konto powstaje w Nexus Home razem z adresem `nazwa@nexus.mail.pl`, który jest jednocześnie kontem użytkownika, skrzynką
 e-mail i kontem przeglądarki Nexus One. Rejestracja z aplikacji Nexus Mail to ta sama rejestracja w Home. Nexus:
@@ -45,7 +45,7 @@ Różnice wobec umowy: ścieżka ma przedrostek `/api` (jak wszystkie wewnętrzn
 wskazuje ją w całości), a idempotencja po `id` wynika z konstrukcji — powtórzone zdarzenie niczego już nie usuwa i nie
 dopisuje wpisu audytu (`id` trafia do dziennika aplikacji), więc Nexus nie ma tabeli przetworzonych identyfikatorów.
 
-## 3. `konto_usuniete` — usunięcie natychmiast (decyzja 35)
+## 3. `konto_usuniete` — usunięcie natychmiast
 
 Zdarzenie uruchamia `usuwanie_konta.usun_dane_konta`: rozmowy z zadaniami i wiadomościami, pliki (dysk i S3, miniatury),
 baza wiedzy z indeksem wektorowym, agenci użytkownika, strony, projekty, pamięć budów, migawki sesji, sesje i klucze
@@ -78,7 +78,7 @@ konta. Skutki i granice:
 
 Na SQLite (testy, rozwój) wyzwalacza nie ma; ścieżka usuwania działa tak samo.
 
-## 4. `dane_ponad_plan_do_usuniecia` — dane funkcji płatnych (decyzja 36)
+## 4. `dane_ponad_plan_do_usuniecia` — dane funkcji płatnych
 
 Po 30 dniach braku opłaty Home przenosi konto na plan `free` (konto zostaje, także skrzynka) i wysyła zdarzenie z limitami
 planu. Nexus (`usuwanie_konta.usun_dane_ponad_plan`) usuwa dane funkcji płatnych; ustalone z kodu:
@@ -99,11 +99,11 @@ Pola `limity` są wymagane: brak pola nie może oznaczać „plan bezpłatny”,
 
 - pliki w chmurze Nexus One (Nextcloud) i dane Sync ponad plan — obsługuje je serwer Sync (umowa `sync/`, odbiorca
   zdarzenia 36); Nexus nie czyta ich z tego zdarzenia;
-- dane w skrzynce na serwerze poczty — poczta nie ma limitów (decyzja 37).
+- dane w skrzynce na serwerze poczty — poczta nie ma limitów.
 
 ## 5. Czego nie sprawdzono
 
-Testy napisane, nie uruchomione (decyzja 8: jedno uruchomienie na końcu). Wyzwalacz PostgreSQL nie ma testu na
+Testy napisane, nie uruchomione (jedno uruchomienie na końcu prac). Wyzwalacz PostgreSQL nie ma testu na
 prawdziwej bazie — sprawdza go tylko treść rewizji; do wykonania na przedsionku przed produkcją: usunięcie konta
 testowego z wpisami audytu, próba `DELETE` bez zmiennej (musi się nie udać) i `UPDATE` (musi się nie udać).
 Nadawca zdarzeń w Home i plik sekretu `zdarzenia-nexus` po jego stronie to zakres zespołu Nexus Home; ten sam sekret trzeba położyć po stronie Nexusa w pliku z `NEXUS_HOME_ZDARZENIA_SEKRET_FILE` (prawa 600).

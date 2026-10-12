@@ -127,8 +127,8 @@ konta, tylko kolejną przestrzenią.
 Konta, plany i subskrypcje prowadzi Nexus Home: konto powstaje przy rejestracji w Home, a plan wybiera się przy
 rejestracji albo kupuje w Home (Stripe). Nexus nie zakłada kont ani skrzynek pocztowych i nie ma polecenia
 pomijającego płatność; konto testowe zakłada się w Home tak samo jak konto klienta. Usunięcie konta w Home
-(decyzja właściciela 35) kasuje od razu wszystkie dane konta w Nexusie, także wpisy jego dziennika audytowego,
-a brak opłaty przez 30 dni usuwa dane funkcji płatnych ponad plan bezpłatny, zostawiając konto (decyzja 36);
+kasuje od razu wszystkie dane konta w Nexusie, także wpisy jego dziennika audytowego,
+a brak opłaty przez 30 dni usuwa dane funkcji płatnych ponad plan bezpłatny, zostawiając konto;
 oba zdarzenia opisuje [nexus-home-zdarzenia-konta.md](dokumentacja/integracje/nexus-home-zdarzenia-konta.md).
 
 Rozdzielenie sprawdza `backend/tests/test_izolacja_kont.py`. Rozliczenie pracy opisuje
@@ -427,7 +427,7 @@ zdaniu, zanim cała zostanie wygenerowana. Potem słucha dalej. Odpowiedź możn
 przerwać głosem albo dotknięciem kuli; mikrofon można wyciszyć, a głos zmienić.
 W trakcie rozmowy ekran się nie wygasza.
 
-Mowa idzie dwutorowo. Gdy zapisany jest klucz Google (`konfiguracja/google-api-key` etapu),
+Mowa idzie dwutorowo. Gdy zapisany jest klucz Google (`google-api-key` w katalogu sekretów etapu),
 pierwszeństwo ma usługa Google: rozpoznawanie Cloud Speech i 30 polskich głosów
 Chirp3-HD — domyślnie `pl-PL-Chirp3-HD-Achernar`. Modele na serwerze są zapasem
 i przejmują pracę, gdy klucza nie ma albo usługa odpowie błędem; dzięki temu
@@ -436,9 +436,9 @@ z `/api/voice/config`, a wybór zapamiętuje się w ustawieniach.
 
 | Element | Technologia | Położenie |
 |---|---|---|
-| Rozpoznawanie mowy — pierwsze | Google Cloud Speech | klucz `konfiguracja/google-api-key` |
+| Rozpoznawanie mowy — pierwsze | Google Cloud Speech | klucz `google-api-key` (katalog sekretów etapu) |
 | Rozpoznawanie mowy — zapas | Whisper large-v3-turbo (faster-whisper, CTranslate2, int8, CPU) | `programy/modele/whisper-large-v3-turbo` |
-| Synteza mowy — pierwsza | Google Chirp3-HD, 30 głosów polskich | klucz `konfiguracja/google-api-key` |
+| Synteza mowy — pierwsza | Google Chirp3-HD, 30 głosów polskich | klucz `google-api-key` (katalog sekretów etapu) |
 | Synteza mowy — zapas | Piper, polskie głosy gosia, mc_speech, darkman (Gosia, Magda, Marek) | `programy/modele/piper` |
 | API | `/api/voice/config`, `/api/voice/transcribe`, `/api/voice/speak` | proces `mowa` (`backend/nexus/proces_mowy.py`, gniazdo `NEXUS_MOWA_GNIAZDO`; bez ustawionego gniazda modele ładuje proces API) — [SKALOWANIE.md](dokumentacja/eksploatacja/SKALOWANIE.md) |
 
@@ -452,7 +452,7 @@ przychodziła szybciej.
 | Adres | Zawartość |
 |---|---|
 | `https://app.danaco-nexus.pl` | aplikacja (PWA) i API (przedsionek: `https://test-app.danaco-nexus.pl`) |
-| `https://danaco-nexus.pl` | witryna firmowa: strona Nexus Home (decyzja właściciela 41) z kontami i logowaniem; adresy produktowe dawnej witryny dostają 301 na `nexus.`; `/api/*` dawnych klientów trafia do aplikacji, `/cloud` przechodzi do chmury |
+| `https://danaco-nexus.pl` | witryna firmowa: strona Nexus Home z kontami i logowaniem; adresy produktowe dawnej witryny dostają 301 na `nexus.`; `/api/*` dawnych klientów trafia do aplikacji, `/cloud` przechodzi do chmury |
 | `https://nexus.danaco-nexus.pl` | strona produktu Nexusa i portal (`/portal/…`) podawane przez aplikację (brama kieruje na zaplecze aplikacji; ekrany aplikacji dostają 301 na `app.`; wersja zaakceptowana 01.10.2026, ochrona zrzutami wzorcowymi) |
 | `https://api.danaco-nexus.pl` | samo API (`/api/*`) dla integracji i automatyzacji |
 | `https://cloud.danaco-nexus.pl` | chmura osobista Nextcloud z logowaniem jednokrotnym |
@@ -479,10 +479,10 @@ we własnym klastrze PostgreSQL projektu. Zadania w tle wykonuje co 5 minut
 | `/danaco-nexus/danaco-services/frankenphp/` | serwer PHP (FrankenPHP) |
 | `produkcja/dane/nextcloud/nextcloud/` | kod Nextcloud i jego `config/config.php` |
 | `produkcja/uzytkownicy/chmura/` | pliki użytkowników w chmurze |
-| `produkcja/konfiguracja/chmura/` | konfiguracja serwera (`Caddyfile`) i PHP z szablonów `deploy/chmura/*.szablon` |
+| `environments/production/nexus/config/chmura/` | konfiguracja serwera (`Caddyfile`) i PHP z szablonów `deploy/chmura/*.szablon` |
 | `deploy/chmura/` | szablony, skrypt instalacji (`konfiguracja.sh`) i `occ.sh` |
 
-Asystent korzysta z chmury przez WebDAV (hasło aplikacji w `produkcja/konfiguracja/chmura-token`):
+Asystent korzysta z chmury przez WebDAV (hasło aplikacji w `chmura-token` w katalogu sekretów etapu, `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production`):
 
 | Narzędzie | Działanie |
 |---|---|
@@ -549,10 +549,10 @@ rozdziały 10 i 11): `NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI` (ważność nowego klu
 `klucz_ostrzezenie`, `0` = egzekwowanie), `NEXUS_LIMIT_ZADAN_SESJA_MIN` i `NEXUS_LIMIT_ZADAN_ADRES_MIN` (limit żądań API na minutę dla poświadczenia i dla
 adresu klienta, `600` i `3000`, `0` = bez limitu), `NEXUS_NARZEDZIA_LIMIT_PAMIECI_MB`, `NEXUS_NARZEDZIA_LIMIT_PLIKU_MB`,
 `NEXUS_NARZEDZIA_LIMIT_PLIKOW`, `NEXUS_NARZEDZIA_CPU_MNOZNIK` (limity `prlimit` programów zewnętrznych narzędzi),
-`NEXUS_NARZEDZIA_IZOLACJA` (domyślnie `wlaczona`, decyzja właściciela 55: programy narzędzi pracują w `bwrap`, a bez
+`NEXUS_NARZEDZIA_IZOLACJA` (domyślnie `wlaczona`: programy narzędzi pracują w `bwrap`, a bez
 działającego `bwrap` narzędzie odmawia uruchomienia; opis i lista do potwierdzenia na przedsionku:
 [Izolacja narzędzi](dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md)) i `NEXUS_NARZEDZIA_SIEC`. Szyfrowania dysku
-serwera nie ma (decyzja 54).
+serwera nie ma.
 
 ## Obserwowalność
 

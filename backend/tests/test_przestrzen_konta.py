@@ -347,7 +347,7 @@ def test_pasek_modulu_pliki_nie_liczy_poczty(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    """Poczta nie ma przydziału miejsca (decyzja właściciela 37): zajętość skrzynek nie zmniejsza miejsca na
+    """Poczta nie ma przydziału miejsca: zajętość skrzynek nie zmniejsza miejsca na
     pliki.
 
     Pasek i wysyłka liczą te same pliki konta; skrzynka założona wcześniej przez Nexusa nic do nich nie

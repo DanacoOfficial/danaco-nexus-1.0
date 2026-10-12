@@ -5,7 +5,7 @@ Zapis nie przerywa działania, które opisuje: błąd bazy trafia do dziennika s
 Wyjątkiem jest wydanie i cofnięcie klucza — tam wywołujący zapisuje wpis w tej samej transakcji
 (``wpis``).
 
-Wpisów się nie zmienia ani nie usuwa; jedyny wyjątek to usunięcie konta (decyzja właściciela 35): wpisy
+Wpisów się nie zmienia ani nie usuwa; jedyny wyjątek to usunięcie konta: wpisy
 usuwanego
 konta znikają razem z jego danymi przez ``usun_wpisy_konta`` (wyzwalacz z rewizji ``0008``).
 """
@@ -31,7 +31,7 @@ WYNIKI = frozenset({"ok", "odmowa", "blad"})
 # odrzucony (przedmiot: ``termin`` albo ``zakres:<zakres>``). Poza listą dziewięciu działań z rozdziału 10.3.
 KLUCZ_OSTRZEZENIE = "klucz_ostrzezenie"
 
-# Zdarzenia Home o koncie (decyzje 35 i 36), poza listą dziewięciu działań z rozdziału 10.3.
+# Zdarzenia Home o koncie, poza listą dziewięciu działań z rozdziału 10.3.
 # ``konto_usuniete``
 # zapisuje wpis systemowy bez konta i bez danych osobowych (same liczby); ``dane_platne_usuniete`` zostaje w
 # dzienniku
@@ -39,7 +39,7 @@ KLUCZ_OSTRZEZENIE = "klucz_ostrzezenie"
 KONTO_USUNIETE = "konto_usuniete"
 DANE_PLATNE_USUNIETE = "dane_platne_usuniete"
 
-# Zgoda na przetwarzanie wizerunku (decyzja 64): udzielenie i wycofanie; poza listą działań z rozdz. 10.3.
+# Zgoda na przetwarzanie wizerunku: udzielenie i wycofanie; poza listą działań z rozdz. 10.3.
 ZGODA_WIZERUNEK_UDZIELONA = "zgoda_wizerunek_udzielona"
 ZGODA_WIZERUNEK_WYCOFANA = "zgoda_wizerunek_wycofana"
 

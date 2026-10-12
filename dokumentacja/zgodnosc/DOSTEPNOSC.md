@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Projekt do akceptacji** — czeka na ustalenie statusu mikroprzedsiębiorcy i opinię radcy prawnego. Nic z tego dokumentu nie jest opublikowane; teksty prawne przebudowuje i publikuje Nexus Home (decyzja właściciela 53) |
+| **Status** | **Projekt do akceptacji** — czeka na ustalenie statusu mikroprzedsiębiorcy i opinię radcy prawnego. Nic z tego dokumentu nie jest opublikowane; teksty prawne przebudowuje i publikuje Nexus Home |
 | **Data** | 2026-09-29 |
 | **Dokumenty powiązane** | regulamin — dokumenty prawne w Nexus Home; pomiary interfejsu — raport pomiarów interfejsu etapu 2 |
 | **Zasada** | Informacja o dostępności mówi tylko to, co potwierdza ocena interfejsu; brzmienie zatwierdza radca |
@@ -54,7 +54,7 @@ Brzmienie robocze do przeglądu radcy — miejsca w nawiasach kwadratowych uzupe
 
 Miejsce w regulaminie: osobny rozdział po rozdz. 11 („Dostępność usługi i etap rozwoju” dotyczy ciągłości działania,
 nie dostępności dla osób z niepełnosprawnościami — przy publikacji warto zmienić jego tytuł, żeby się nie myliły).
-Wejście w życie: z najbliższą wersją dokumentów prawnych publikowaną przez Nexus Home; zasada zapowiedzi zmian z wyprzedzeniem nie obowiązuje (decyzja właściciela 53).
+Wejście w życie: z najbliższą wersją dokumentów prawnych publikowaną przez Nexus Home; zasada zapowiedzi zmian z wyprzedzeniem nie obowiązuje.
 
 ## 4. Wpis dla wariantu A
 

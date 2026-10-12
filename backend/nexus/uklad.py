@@ -5,8 +5,8 @@ Układ projektu: ``<projekt>/environments/<production|staging>/nexus`` z ``app``
 Poprzedni układ ``<projekt>/nexus/<produkcja|przedsionek>`` z ``biezaca``/``wersja``, ``konfiguracja/``
 i ``dane/`` oraz ``<projekt>/nexus/wersje`` jest rozpoznawany, dopóki serwer stoi na nim.
 Etap wynika z katalogu danych (``NEXUS_DATA_DIR``). Zmienne ``NEXUS_PROJEKT_DIR``,
-``NEXUS_KONFIGURACJA_DIR``, ``NEXUS_PRODUKCJA_DIR``, ``NEXUS_PLATFORMA_DIR`` i ``NEXUS_WERSJE_DIR``
-nadpisują wartości wyznaczone z układu.
+``NEXUS_KONFIGURACJA_DIR``, ``NEXUS_SEKRETY_DIR``, ``NEXUS_PRODUKCJA_DIR``, ``NEXUS_PLATFORMA_DIR``
+i ``NEXUS_WERSJE_DIR`` nadpisują wartości wyznaczone z układu.
 """
 
 from __future__ import annotations
@@ -17,6 +17,8 @@ from pathlib import Path
 
 PROJEKT_DIR = Path(os.environ.get("NEXUS_PROJEKT_DIR") or "/danaco-nexus/danaco-projects/danaco-nexus-1.0")
 ELEMENT = "nexus"
+#: korzeń sekretów Nexusa na serwerze (``<korzeń>/<production|staging>``); ``NEXUS_SEKRETY_DIR`` go zmienia
+KORZEN_SEKRETOW = "/etc/danaco/secrets/danaco-nexus-1.0/nexus"
 #: katalog etapu w ``environments/`` → nazwa etapu używana w kontrolach i wykazach
 ETAPY_SRODOWISK = {"production": "produkcja", "staging": "przedsionek"}
 KATALOGI_ETAPOW = {etap: katalog for katalog, etap in ETAPY_SRODOWISK.items()}
@@ -79,6 +81,21 @@ def katalog_konfiguracji(dane: Path | str) -> Path:
     if uklad is not None:
         return uklad.konfiguracja
     return Path(dane).parent / "konfiguracja"
+
+
+def katalog_sekretow(dane: Path | str) -> Path:
+    """Katalog sekretów etapu: pojedyncze sekrety (klucze, tokeny, poczta systemowa) i pliki ``*.env``.
+
+    W układzie projektu to ``<NEXUS_SEKRETY_DIR>/<production|staging>`` (domyślnie
+    ``/etc/danaco/secrets/danaco-nexus-1.0/nexus``), tak samo jak ``nexus_sekrety_etapu`` w
+    ``deploy/uklad.sh``. W poprzednim układzie i poza układem etapów sekrety zostają w katalogu
+    konfiguracji (``katalog_konfiguracji``).
+    """
+    uklad = uklad_etapu(dane)
+    if uklad is not None and uklad.nowy:
+        korzen = os.environ.get("NEXUS_SEKRETY_DIR") or KORZEN_SEKRETOW
+        return Path(korzen) / KATALOGI_ETAPOW[uklad.etap]
+    return katalog_konfiguracji(dane)
 
 
 def _pierwszy_istniejacy(nowy: Path, poprzedni: Path) -> Path:

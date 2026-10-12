@@ -5,14 +5,11 @@ Moduł nie zna HTTP — wołają go trasy (``nexus.api.modules.skrzynki``), dobo
 w procesie roboczym i usuwanie konta. Odmowę dla użytkownika zgłasza ``BladSkrzynki`` z kodem
 HTTP i komunikatem po polsku.
 
-Nexus nie zakłada skrzynek (decyzje właściciela 33 i 34): konto powstaje w Nexus Home razem z adresem
-``*@nexus.mail.pl``, który jest jednocześnie skrzynką e-mail i kontem przeglądarki Nexus One, a Nexus odsyła
-do
-niej (``stan_konta``: ``skrzynka_konta``). Zostają skrzynki założone wcześniej przez Nexusa: ich hasła
-aplikacji,
-usunięcie i uzgodnienie z serwerem poczty. Poczta nie ma limitów zależnych od planu ani od stażu konta
-(decyzja
-właściciela 37), więc moduł niczego nie wstrzymuje, nie ogranicza miejsca i nie obniża progu nowych skrzynek.
+Nexus nie zakłada skrzynek: konto powstaje w Nexus Home razem z adresem ``*@nexus.mail.pl``, który jest
+jednocześnie skrzynką e-mail i kontem przeglądarki Nexus One, a Nexus odsyła do niej (``stan_konta``:
+``skrzynka_konta``). Zostają skrzynki założone wcześniej przez Nexusa: ich hasła aplikacji, usunięcie i
+uzgodnienie z serwerem poczty. Poczta nie ma limitów zależnych od planu ani od stażu konta, więc moduł
+niczego nie wstrzymuje, nie ogranicza miejsca i nie obniża progu nowych skrzynek.
 """
 
 from __future__ import annotations
@@ -137,7 +134,7 @@ async def stan_konta(
 
     ``skrzynka_konta`` to adres konta Home (jednocześnie skrzynka, gdy kończy się na domenie Nexusa) i adres
     panelu
-    konta, w którym użytkownik nią zarządza; Nexus nie zakłada skrzynek (decyzje 33 i 34).
+    konta, w którym użytkownik nią zarządza; Nexus nie zakłada skrzynek.
     """
     skrzynki = await skrzynki_konta(database, owner)
     hasla = await hasla_konta(database, owner)
@@ -168,7 +165,7 @@ async def zdejmij_z_listy_nowych(
 ) -> bool:
     """Zdejmuje adres z dawnej listy ``nowe-skrzynki`` (niższy próg wysyłki nowych kont, dziś zniesiony).
 
-    Poczta nie ma progów zależnych od stażu konta (decyzja właściciela 37, ADR-0101 Nexus Mail), a dawne
+    Poczta nie ma progów zależnych od stażu konta (ADR-0101 Nexus Mail), a dawne
     uzgodnienie
     dopisywało skrzynki do tej listy na 72 godziny od założenia. Zwraca ``True``, gdy lista się zmieniła —
     wtedy trzeba

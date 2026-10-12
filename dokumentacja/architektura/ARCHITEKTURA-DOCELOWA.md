@@ -249,7 +249,7 @@ Run(queued, pula = hash(conversation_id) % liczba_pul)
 
 W kodzie od 11.10.2026 (`conversations.pula`, `nexus.migawki_sesji`): pulę rozmowy ustawia proces,
 który podjął jej zadanie (`NEXUS_PULA_ROBOCZA`); zadanie czekające dłużej niż `NEXUS_PULA_PRZEJECIE_S`
-przejmuje każda pula, a brak lokalnego zapisu sesji uzupełnia migawka z magazynu (`NEXUS_MIGAWKI_SESJI`, od decyzji 65 domyślnie włączone przy magazynie S3, usuwane z rozmową i kontem). Zamiast liczby pul z `hash(conversation_id)` rozmowa zapamiętuje
+przejmuje każda pula, a brak lokalnego zapisu sesji uzupełnia migawka z magazynu (`NEXUS_MIGAWKI_SESJI`, domyślnie włączone przy magazynie S3, usuwane z rozmową i kontem). Zamiast liczby pul z `hash(conversation_id)` rozmowa zapamiętuje
 pulę, na której pracowała — zmiana liczby maszyn nie przestawia rozmów.
 
 Wariant prostszy, dopuszczalny jako etap pośredni: **współdzielony system plików** dla
@@ -477,7 +477,7 @@ Stan w kodzie (`audyt.py`, `models/audyt.py`): jedenaście działań ma wpis —
 PowerShell nie trafia do dziennika (może zawierać sekrety) — tylko opis dla użytkownika, długość
 i to, czy była zgoda. Zapis nie przerywa opisywanego działania; wyjątek: cofnięcie klucza zapisuje wpis
 w tej samej transakcji. Wpisów nie zmienia się (wyzwalacz PostgreSQL odrzuca każdy `UPDATE`) i nie usuwa, z jednym
-wyjątkiem: **usunięcie konta (decyzja właściciela 35) usuwa natychmiast także wpisy dziennika tego konta**. Retencji
+wyjątkiem: **usunięcie konta usuwa natychmiast także wpisy dziennika tego konta**. Retencji
 czasowej dziennika nie ma; decyzja otwarta o retencji i losie wpisów po usunięciu konta jest zamknięta tą decyzją
 (rejestr czynności „dziennik audytowy”).
 
@@ -490,7 +490,7 @@ zostaje jeden wpis systemowy bez konta i bez danych osobowych, z liczbami usuni�
 uruchamiają usunięcie (`konto_usuniete`, `dane_ponad_plan_do_usuniecia`), opisuje
 [`nexus-home-zdarzenia-konta.md`](../integracje/nexus-home-zdarzenia-konta.md).
 
-### 10.4 Zgoda na wizerunek (decyzja 64)
+### 10.4 Zgoda na wizerunek
 
 Programy do twarzy (rozpoznawanie, porównywanie, awatary mówiące) przetwarzają dane biometryczne, czyli szczególną
 kategorię danych. Podstawą jest wyraźna zgoda użytkownika (art. 9 ust. 2 lit. a RODO), wyrażana przy pierwszym użyciu.
@@ -501,14 +501,16 @@ komunikacie otwiera okno zgody. Zgoda trafia do rejestru `zgody` (kto, kiedy, we
 `meta.wizerunek` (wzorce twarzy i wyniki programów do twarzy, dysk lub S3 i indeks); usunięcie konta kasuje rejestr zgód
 razem z resztą danych. Udzielenie i wycofanie zostawiają wpis w `audit_log`.
 
-### 10.5 Jeden asystent na użytkownika (decyzja 67)
+### 10.5 Jeden asystent na użytkownika
 
 Gdzie użytkownik jest, tam jest jego osobisty asystent: aplikacja Nexus, Nexus Mail (`/v1/assistant/*`, token Home,
 zakres `nexus.assistant`) i Nexus One (API przeglądarki) rozmawiają z tym samym Nexusem. Przestrzeń wyznacza jedna
 funkcja, `konta.przestrzen(settings, sub)`, wołana zarówno przy sesji aplikacji, jak i przy tokenie Bearer, więc rozmowy,
 pliki, wiedza (Qdrant) i katalog sesji CLI (pamięć rozmów) są wspólne per `sub` konta Home. Klient wpływa wyłącznie
 na `meta.zrodlo` rozmowy (rozróżnienie źródła w historii), nigdy na przestrzeń. Izolacja: każde zapytanie filtruje po
-`owner_id`, a rozmowa innego użytkownika zwraca 404. Osobnej pamięci modelu per klient nie ma (automatyczna pamięć CLI
+`owner_id`, a rozmowa innego użytkownika zwraca 404. Trasa `/v1/assistant/{task}` należy do usługi asystenta Nexus Mail, która woła API Nexusa tokenem Home osoby; jej
+rozmowy są incognito (umowa asystenta): asystent czyta rozmowy, pliki i wiedzę konta, ale niczego do wiedzy nie
+zapisuje, a rozmowa znika po zadaniu. Osobnej pamięci modelu per klient nie ma (automatyczna pamięć CLI
 jest wyłączona celowo); ewentualna trwała pamięć asystenta byłaby dodana per `owner_id`, nie per klient. Testy:
 `backend/tests/test_wspolna_przestrzen_asystenta.py`. Umowę `/v1/assistant/*` (Nexus Mail, Nexus One) opisuje
 [`nexus-one.md`](../integracje/nexus-one.md).
@@ -523,7 +525,7 @@ dochodzą trzy warstwy; stan każdej opisuje ostatnia kolumna.
 | Warstwa | Środek | Ograniczenie, które usuwa | Stan w kodzie |
 |---|---|---|---|
 | Zasoby | każdy program zewnętrzny z `ToolContext.run_command` idzie przez `prlimit`: czas procesora (wielokrotność limitu czasu wywołania), największy zapisywany plik, liczba otwartych plików, opcjonalnie pamięć wirtualna; liczbę zadań ogranicza `TasksMax` jednostki | jedno wywołanie ImageMagick albo Real-ESRGAN mogło zająć cały procesor | limity na wywołanie włączone (`NEXUS_NARZEDZIA_*`); limit pamięci wirtualnej domyślnie wyłączony (modele ładowane przez `mmap` potrzebują dużej przestrzeni adresowej), pamięć całej jednostki ogranicza `MemoryMax` szablonu jednostki procesu roboczego |
-| System plików | program widzi w `bwrap` łańcuch narzędzi i `/usr` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz istniejące pliki z argumentów tylko do odczytu | narzędzia dziedziczą uprawnienia procesu serwera MCP | w kodzie, domyślnie włączona (decyzja właściciela 55, `NEXUS_NARZEDZIA_IZOLACJA`); bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (nie wyłącza izolacji po cichu), a kontrola `izolacja narzędzi` w `nexus-cli doctor` pokazuje ten stan; potwierdzenie działania na przedsionku przed produkcją opisuje [Eksploatacja: izolacja narzędzi](../eksploatacja/IZOLACJA-NARZEDZI.md) |
+| System plików | program widzi w `bwrap` łańcuch narzędzi i `/usr` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz istniejące pliki z argumentów tylko do odczytu | narzędzia dziedziczą uprawnienia procesu serwera MCP | w kodzie, domyślnie włączona (`NEXUS_NARZEDZIA_IZOLACJA`); bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (nie wyłącza izolacji po cichu), a kontrola `izolacja narzędzi` w `nexus-cli doctor` pokazuje ten stan; potwierdzenie działania na przedsionku przed produkcją opisuje [Eksploatacja: izolacja narzędzi](../eksploatacja/IZOLACJA-NARZEDZI.md) |
 | Sieć | w tej piaskownicy domyślnie pusta przestrzeń sieciowa (`NEXUS_NARZEDZIA_SIEC=1` wpuszcza do sieci hosta); narzędzia sieciowe z listą docelowych hostów — nie zrobione | ochrona jest w warstwie adresów (`research/web.py`), nie w warstwie procesu | tylko wspólny przełącznik dla wszystkich narzędzi |
 
 Izolacja plikowa dotyczy programów uruchamianych przez `run_command`; sam kod Pythona narzędzi (np. odczyt
@@ -532,7 +534,7 @@ wymagałaby uruchamiania całych narzędzi w osobnym procesie.
 
 ### 11.1 Szyfrowanie danych w spoczynku
 
-**Decyzja właściciela 54: serwer nie ma szyfrowania dysku (LUKS, dm-crypt).** Dane leżą na macierzy `md` z systemem
+**Decyzja właściciela z 12.10.2026: serwer nie ma szyfrowania dysku (LUKS, dm-crypt).** Dane leżą na macierzy `md` z systemem
 plików ext4 bez warstwy dm-crypt i taki stan jest przyjęty; repozytorium nie zakłada wolumenu szyfrowanego, nie ma
 kontroli „szyfrowanie dysku” w `nexus-cli doctor` ani ustawienia `NEXUS_SZYFROWANIE_DYSKU_WYMAGANE` (usunięte razem
 z decyzją). Skutek trzeba znać: odczyt zdjętego lub oddanego nośnika odsłania dane. Granicę przed kontem usług ani
@@ -690,7 +692,7 @@ Skutki uboczne skalowania, które trzeba przewidzieć:
 | Migracje | Alembic | dalsze `create_all` + `ADD COLUMN` | dzisiejszy mechanizm nie obsługuje zmiany typu, usunięcia ani wycofania (`db.py`) |
 | Metryki | Prometheus na porcie wewnętrznym | brak / tylko dzienniki | bez liczb nie da się planować zdolności ani wykryć regresji |
 | Uwierzytelnianie klientów | klucze urządzeń z zakresem i terminem | wspólny klucz, klucz bezterminowy | dziś klucz jest bezterminowy i pełnozakresowy (`db.py`) |
-| Wielodostępność | konta i plany prowadzi Nexus Home; Nexus rozdziela dane kont | własny system kont i planów w Nexusie | konto powstaje w Home przy rejestracji (decyzje właściciela 33 i 34); Nexus tylko izoluje dane i audytuje działania |
+| Wielodostępność | konta i plany prowadzi Nexus Home; Nexus rozdziela dane kont | własny system kont i planów w Nexusie | konto powstaje w Home przy rejestracji; Nexus tylko izoluje dane i audytuje działania |
 | Klucz obiektu w magazynie | ścieżka z bazy (`storage_path`, `xx/<uuid>.<rozszerzenie>`) w obu implementacjach | osobny identyfikator obiektu, zmiana kolumny | przełączenie dysk ↔ S3 jest konfiguracją, a migracja plików nie dotyka rekordów |
 | Poświadczenia S3 | plik z kluczem (`ACCESS_KEY_ID=`, `SECRET_ACCESS_KEY=`, prawa 0600) wskazany `NEXUS_S3_CREDENTIALS_FILE` | zmienne środowiska, klucz w pliku konfiguracji | sekrety nie trafiają do środowiska procesów ani do logów; usługi czytają plik z `/etc/danaco/secrets` |
 | Pliki dla narzędzi z magazynu obiektowego | pobranie kopii do katalogu roboczego (`FileStorage.fetch`), sprzątanie razem z katalogiem | montowanie kubełka jako systemu plików | narzędzia zostają bez zmian (`FileRef.path`), a magazyn dyskowy oddaje sam plik bez kopiowania |

@@ -1,4 +1,4 @@
-"""Pamięć kont Home: kiedy usunięto dane funkcji płatnych konta (decyzja 36).
+"""Pamięć kont Home: kiedy usunięto dane funkcji płatnych konta.
 
 Rewizja wyłącznie dodająca: kolumna ``konta_home.dane_platne_usuniete_at`` jest opcjonalna, więc poprzednia
 wersja

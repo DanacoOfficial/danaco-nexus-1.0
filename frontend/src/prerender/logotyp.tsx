@@ -1,8 +1,8 @@
 // Logotyp poziomy w stronie z prerenderu.
 //
 // `Logotype` z `components/icons.tsx` dobiera wariant do motywu, czytając klasę korzenia
-// dokumentu już w pierwszym renderze. Serwer motywu nie zna (strona gościa jest ciemna – decyzja
-// 2.7), więc gość z zapisanym motywem jasnym dostałby w hydratacji inny `src` niż w HTML-u,
+// dokumentu już w pierwszym renderze. Serwer motywu nie zna (strona gościa jest ciemna),
+// więc gość z zapisanym motywem jasnym dostałby w hydratacji inny `src` niż w HTML-u,
 // a React atrybutów nie poprawia. Pierwszy render hydratacji rysuje więc wariant ciemny,
 // a zwykły `Logotype` (zależny od motywu) przejmuje zaraz po niej.
 

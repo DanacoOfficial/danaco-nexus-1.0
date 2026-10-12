@@ -4,7 +4,7 @@
 
 Opis izolacji plikowej programów uruchamianych przez narzędzia agenta (`bwrap`): co jest domyślne, jak narzędzie
 zachowuje się bez działającego `bwrap`, jak sprawdzić stan i co potwierdzić na przedsionku przed produkcją
-(decyzja właściciela 55: izolacja jest włączona domyślnie, a jej działanie potwierdza się na przedsionku przed
+(izolacja jest włączona domyślnie, a jej działanie potwierdza się na przedsionku przed
 produkcją). Warstwy zabezpieczeń narzędzi w całości opisuje rozdział 11
 [Architektury docelowej](../architektura/ARCHITEKTURA-DOCELOWA.md#11-zabezpieczenia-wykonania-narzędzi).
 

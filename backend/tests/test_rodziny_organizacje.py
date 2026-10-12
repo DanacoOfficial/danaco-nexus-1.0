@@ -662,7 +662,7 @@ def test_katalog_zasad_jest_publiczny(client: TestClient) -> None:
     assert odpowiedz.status_code == 200 and odpowiedz.json() == katalog_json()
 
 
-# --- godziny dostępu dziecka (decyzja właściciela 50, ADR-0060 Nexus One) ---
+# --- godziny dostępu dziecka (ADR-0060 Nexus One) ---
 
 OKNA = [
     {"days": [5, 1, 3], "from": "15:00", "to": "18:30"},

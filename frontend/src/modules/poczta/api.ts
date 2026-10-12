@@ -167,7 +167,7 @@ export interface StanSkrzynek {
   /** Czy konto ma skrzynki założone wcześniej przez Nexusa (te obsługuje sekcja; nowych Nexus nie zakłada). */
   dostepne: boolean;
   domena: string;
-  /** Odesłanie do skrzynki konta Nexus Home (decyzje 33 i 34): adres konta i adres jego panelu. */
+  /** Odesłanie do skrzynki konta Nexus Home (konto i skrzynkę zakłada rejestracja w Home): adres konta i adres jego panelu. */
   skrzynka_konta: SkrzynkaKonta;
   serwer: SerwerPoczty;
   skrzynki: SkrzynkaNexusa[];

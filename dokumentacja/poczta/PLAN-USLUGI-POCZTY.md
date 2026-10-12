@@ -5,9 +5,9 @@
 | **Produkt** | Danaco Nexus |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Wersja** | 2.0 — przepisany na Stalwarta, serwer poczty na serwerze Nexusa |
-| **Status** | **Dokument historyczny** (decyzje właściciela 33, 34 i 37). Serwer Stalwart działa na serwerze Nexusa (jednostka `danaco-poczta`, 11.10.2026), poczta systemowa portalu wychodzi; etapy 3–8 z rozdz. 7 (dostarczalność, pilotaż, zaostrzenie polityk, otwarcie dla planów) nie są wykonane |
+| **Status** | **Dokument historyczny**. Serwer Stalwart działa na serwerze Nexusa (jednostka `danaco-poczta`, 11.10.2026), poczta systemowa portalu wychodzi; etapy 3–8 z rozdz. 7 (dostarczalność, pilotaż, zaostrzenie polityk, otwarcie dla planów) nie są wykonane |
 | **Data** | 2026-10-11 |
-| **Zmiana 12.10.2026** | Decyzje właściciela 33 i 34: **Nexus nie zakłada skrzynek** — skrzynkę `@nexus.mail.pl` zakłada rejestracja konta w Nexus Home; zakładanie skrzynki z Nexusa przy opłaconym planie (rozdz. 4 i 5.2 poz. 8, `NEXUS_SKRZYNKI_KONTA`) zostało usunięte, a Nexus odsyła do skrzynki konta. Decyzja 37: poczta bez limitów wysyłania, odbierania i korzystania ze skrzynki. Opis: `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; reszta dokumentu opisuje stan sprzed tych decyzji i skrzynki założone wcześniej |
+| **Zmiana 12.10.2026** | Rejestracja konta w Nexus Home zakłada skrzynkę: **Nexus nie zakłada skrzynek** — skrzynkę `@nexus.mail.pl` zakłada rejestracja konta w Nexus Home; zakładanie skrzynki z Nexusa przy opłaconym planie (rozdz. 4 i 5.2 poz. 8, `NEXUS_SKRZYNKI_KONTA`) zostało usunięte, a Nexus odsyła do skrzynki konta. Poczta bez limitów wysyłania, odbierania i korzystania ze skrzynki. Opis: `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; reszta dokumentu opisuje stan sprzed tych zmian i skrzynki założone wcześniej |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -44,7 +44,7 @@
 | Miejsce | ten sam serwer, na którym działa Nexus; osobnego VPS-a nie ma |
 | Oprogramowanie | Stalwart 0.16 (wersje i sumy w `deploy/poczta/README.md`) — jedna usługa zamiast zestawu Postfix, Dovecot i Rspamd |
 | Kanał Nexus → serwer poczty | API zarządzania Stalwarta (JMAP po HTTP) na `127.0.0.1:8080`, klient `backend/nexus/skrzynki/klient.py` |
-| Kto ma skrzynkę | każde konto Nexus Home: skrzynkę `@nexus.mail.pl` zakłada rejestracja w Home (decyzje właściciela 33 i 34); Nexus skrzynek nie zakłada, a poczta nie zależy od planu ani od stażu konta (decyzja 37) |
+| Kto ma skrzynkę | każde konto Nexus Home: skrzynkę `@nexus.mail.pl` zakłada rejestracja w Home; Nexus skrzynek nie zakłada, a poczta nie zależy od planu ani od stażu konta |
 | Kopie zapasowe | poza zakresem planu (decyzja właściciela z 11.10.2026) |
 
 ## 2. Serwer
@@ -92,8 +92,8 @@ zmian w logice poczty.
 |---|---|
 | `backend/nexus/skrzynki/model.py` | tabela skrzynek |
 | `backend/nexus/skrzynki/klient.py` | kanał do serwera poczty (rozdz. 4.3); protokół z implementacją HTTP i atrapą w testach |
-| `backend/nexus/skrzynki/uslugi.py` | stan konta, hasła aplikacji, wznowienie, usunięcie (zakładanie usunięte, decyzje 33 i 34) |
-| `backend/nexus/skrzynki/uzgodnienie.py` | dobowe uzgodnienie ze stanem serwera poczty, w procesie roboczym (decyzja 37: bez wstrzymywania) |
+| `backend/nexus/skrzynki/uslugi.py` | stan konta, hasła aplikacji, wznowienie, usunięcie (zakładanie usunięte) |
+| `backend/nexus/skrzynki/uzgodnienie.py` | dobowe uzgodnienie ze stanem serwera poczty, w procesie roboczym (bez wstrzymywania) |
 | `backend/nexus/skrzynki/eksport.py` | archiwum korespondencji do plików konta |
 | `backend/nexus/skrzynki/konfiguracja.py` | ustawienia `NEXUS_SKRZYNKI_*` |
 | `backend/nexus/api/modules/skrzynki.py` | trasy API skrzynek |
@@ -108,7 +108,7 @@ plik o prawach 600). Hasła aplikacji zakłada samo konto skrzynki (Basic), bo a
 przeglądać i odwoływać, ale nie zakładać. Bez adresu API i klucza moduł jest wyłączony, a uzgodnienie nic nie
 robi. Operacje są idempotentne, bo uzgodnienie wywołuje je wielokrotnie.
 
-### 4.4. Zakładanie skrzynki i konfiguracja bez hasła (model sprzed decyzji 33 i 34 — Nexus już skrzynek nie zakłada)
+### 4.4. Zakładanie skrzynki i konfiguracja bez hasła (model sprzed przeniesienia zakładania do Nexus Home — Nexus już skrzynek nie zakłada)
 
 1. Użytkownik w module Poczta wybiera „Załóż skrzynkę w Nexusie” i podaje część adresu przed `@`.
 2. Nexus sprawdza uprawnienie (rozdz. 4.6) i nazwę:
@@ -131,17 +131,17 @@ inaczej powstałaby skrzynka-sierota.
 
 ### 4.5. Miejsce skrzynki w przestrzeni konta
 
-Stan obowiązujący (decyzja właściciela 37): poczta nie ma przydziału miejsca i nie wlicza się do przestrzeni konta
+Stan obowiązujący: poczta nie ma przydziału miejsca i nie wlicza się do przestrzeni konta
 na pliki (`Limity.przestrzen_mb` z planu w Nexus Home); `zajete_miejsce` liczy tylko pliki. Zajętość skrzynki jest
 mierzona wyłącznie do wyświetlenia na ekranie skrzynki. Uzgodnienie zdejmuje limit miejsca także ze skrzynek
 założonych wcześniej, które go jeszcze miały.
 
 ### 4.6. Cykl życia skrzynki a subskrypcja
 
-**Rozdział historyczny.** Opisuje model sprzed decyzji właściciela 33, 34 i 37: wstrzymywanie skrzynek, karencja i
+**Rozdział historyczny.** Opisuje model sprzed przeniesienia zakładania skrzynek do Nexus Home i zniesienia limitów poczty: wstrzymywanie skrzynek, karencja i
 zawiadomienia zależne od planu oraz lista `nowe-skrzynki` nie obowiązują. Nexus niczego nie wstrzymuje ani nie
 ogranicza; uzgodnienie wznawia skrzynki wstrzymane dawniej i zdejmuje z nich limity oraz wpis na liście nowych
-skrzynek, a po usunięciu konta kasuje skrzynkę natychmiast (decyzja 35).
+skrzynek, a po usunięciu konta kasuje skrzynkę natychmiast.
 
 **Kto miał prawo do skrzynki.** Tylko konto z opłaconym planem w stanie uprawniającym (`Limity.skrzynki` > 0; okres
 próbny i konto bez planu: brak). Powód jest antyspamowy: darmowa skrzynka zakładana samoobsługowo to produkt,
@@ -240,7 +240,7 @@ Jednakowe dla wszystkich kont, niezależne od planu; realizuje je plan konfigura
 | adresatów w jednej wiadomości | 100 |
 | rozmiar wiadomości | 50 MiB |
 
-Decyzja właściciela 37: poza tymi dwoma zabezpieczeniami protokołu poczta nie ma limitów — ani na konto, ani na
+Decyzja właściciela z 12.10.2026: poza tymi dwoma zabezpieczeniami protokołu poczta nie ma limitów — ani na konto, ani na
 godzinę czy dobę, ani zależnych od stażu skrzynki albo planu (plan hosta `deploy/poczta/konfiguracja.ndjson` nie ma
 progu nowych skrzynek). Powtarzającym się nadużyciem zajmuje się procedura z rozdz. 6.3.
 
@@ -248,7 +248,7 @@ progu nowych skrzynek). Powtarzającym się nadużyciem zajmuje się procedura z
 
 Sygnały liczone w dobowym uzgodnieniu i z dzienników Stalwarta: nagły wzrost liczby adresatów, udział twardych
 odbić powyżej 15% w godzinie, logowania IMAP/SMTP z wielu krajów, wysyłka poza zwykłymi godzinami konta. Skrzynka
-z sygnałem ocenia operator według rozdz. 6.3 — Nexus nie wstrzymuje skrzynek automatycznie (decyzja właściciela 37).
+z sygnałem ocenia operator według rozdz. 6.3 — Nexus nie wstrzymuje skrzynek automatycznie.
 
 ### 6.3. Procedura przy wpisie na listę blokującą i obowiązki operatora
 
@@ -262,8 +262,8 @@ powstaje obowiązek rejestracyjny operatora telekomunikacyjnego i w jakim zakres
 komunikacji. Stanowisko właściciela z 20.09.2026 (wiążące do czasu opinii): hosting i skrzynka jako przestrzeń i
 narzędzie w ramach usługi głównej nie są działalnością telekomunikacyjną; Danaco gwarantuje ochronę danych przed
 dostępem osób trzecich, zachowanie danych do 30 dni po zakończeniu usługi i natychmiastowe skasowanie przy
-usunięciu konta. Operator odpowiada też za podprzetwarzających (dostawca serwera) — umowa powierzenia w
-[`../zgodnosc/DPA.md`](../zgodnosc/DPA.md).
+usunięciu konta. Operator odpowiada też za podprzetwarzających (dostawca serwera — OVH) — standardową umowę powierzenia
+użytkownik przyjmuje przy zakładaniu konta w Nexus Home ([`../zgodnosc/DPA.md`](../zgodnosc/DPA.md)).
 
 ## 7. Etapy wdrożenia
 
@@ -277,7 +277,7 @@ usunięciu konta. Operator odpowiada też za podprzetwarzających (dostawca serw
 | 5 | monitoring (listy blokujące, raporty DMARC, alarmy) | alarm testowy dochodzi do właściciela |
 | 6 | pilotaż 5–10 kont | rozdz. 5.2, tygodnie 3–4 |
 | 7 | zaostrzenie polityk | DMARC `quarantine`, potem `reject`, MTA-STS `enforce` |
-| 8 | otwarcie dla kont z opłaconym planem (ustawienie `NEXUS_SKRZYNKI_KONTA` usunięte decyzjami 33 i 34: skrzynki zakłada Nexus Home) | rozdz. 5.2, tygodnie 6–8 |
+| 8 | otwarcie dla kont z opłaconym planem (ustawienie `NEXUS_SKRZYNKI_KONTA` usunięte: skrzynki zakłada Nexus Home) | rozdz. 5.2, tygodnie 6–8 |
 
 ## 8. Ryzyka
 
@@ -310,4 +310,4 @@ celach innych niż dostarczenie usługi — to musi być prawdą wobec tabeli wy
 treść korespondencji (powierzoną) i dane o transmisji z dzienników (nasze, retencja 30 dni).
 
 Gwarancje wynikające ze stanowiska właściciela są wymaganiem projektowym: ochrona przed dostępem osób trzecich,
-30 dni po zakończeniu usługi (brak opłaty, decyzja 36; model wstrzymania z rozdz. 4.6 jest historyczny) i natychmiastowe skasowanie przy usunięciu konta.
+30 dni po zakończeniu usługi (brak opłaty; model wstrzymania z rozdz. 4.6 jest historyczny) i natychmiastowe skasowanie przy usunięciu konta.

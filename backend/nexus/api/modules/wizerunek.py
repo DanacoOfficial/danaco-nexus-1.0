@@ -1,4 +1,4 @@
-"""Zgoda na przetwarzanie wizerunku (decyzja właściciela 64, art. 9 ust. 2 lit. a RODO).
+"""Zgoda na przetwarzanie wizerunku (art. 9 ust. 2 lit. a RODO).
 
 Okno zgody pokazuje interfejs przed pierwszym użyciem programów do twarzy (agent odmawia bez zgody, patrz
 ``nexus.wizerunek``), a w Ustawieniach użytkownik ją wycofuje. Zgoda trafia do rejestru zgód (kto, kiedy,

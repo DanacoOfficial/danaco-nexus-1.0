@@ -54,7 +54,7 @@ renderowań (`nexus-mail/serwer/scripts/render-host-plan.sh <ten katalog>`; `--c
 Po etapie 2 plan stosuje się wyłącznie przez `--recovery`, a przeładowania (certyfikat, lista `nowe-skrzynki`)
 wykonuje klucz API. Zapora: `ufw allow 143/tcp`, `995/tcp`, `4190/tcp` dopiero po etapie 1 (do tej chwili
 nasłuchy nie istnieją). Skrzynki `@nexus.mail.pl` zakłada wyłącznie Nexus Home przez płaszczyznę sterowania
-Nexus Mail (decyzje właściciela 33 i 34; Nexus nie zakłada skrzynek ani nie ustawia ich haseł), bo po przełączeniu
+Nexus Mail (Nexus nie zakłada skrzynek ani nie ustawia ich haseł), bo po przełączeniu
 katalogu Stalwart odmawia ustawiania poświadczeń.
 
 Stalwart i `stalwart-cli` nie mają wpisu w katalogu programów agenta (`/danaco-nexus/danaco-programs/katalog`):
@@ -93,7 +93,7 @@ https://stalw.art/docs/configuration/recovery-mode.
 | 4 | `upsert Account` (`name`, `domainId`) | `postmaster@`, `abuse@`, `dmarc@`, `tlsrpt@` w obu domenach, `noreply@danaco-nexus.pl`, `support@danaco-nexus.pl` (obsługa klientów) i `administrator@danaco-nexus.pl` (rola Admin, logowanie tylko z 127.0.0.1 i ::1); w planie pierwszego etapu hasła `{"@plik": …}` z `/etc/danaco/secrets/danaco-mail/hasla/<adres>`, w planie końcowym bez poświadczeń (ADR-0032 pkt 4) | https://stalw.art/docs/ref/object/account, https://stalw.art/docs/auth/principals/individual, https://stalw.art/docs/management/cli/create |
 | 5 | (brak `DkimSignature`) | klucze RSA-SHA256 `r202609` i Ed25519 `e202609` założone przy pierwszej instalacji zostają w Stalwarcie (plan ich nie usuwa), a od uruchomienia Nexus Mail prowadzi je płaszczyzna sterowania: `POST /v1/domains` przejmuje je przy rejestracji domeny systemowej, rotacja `POST /v1/domains/{domena}/dkim/rotate` i zadanie `advance-dkim` (`nexus-mail/serwer/README.md`, „Rotacja kluczy DKIM domen systemowych”) | https://stalw.art/docs/ref/object/dkim-signature, https://stalw.art/docs/mta/authentication/dkim/sign |
 | 6 | `upsert MtaRoute` (`name`) | trasa `mx` z `ipLookupStrategy: v4Only` (do czasu PTR IPv6) i trasa `local` | https://stalw.art/docs/ref/object/mta-route, https://stalw.art/docs/mta/outbound/routing |
-| 7 | `reconcile MtaInboundThrottle` (`description`) | wartość pusta: decyzja właściciela 37 (poczta bez limitów wysyłania i odbierania) — plan nie ustawia limitów adresatów na konto, na godzinę ani na dobę, nie ma progu nowych skrzynek (lista `nowe-skrzynki`) ani 72 godzin; `reconcile` usuwa dławiki założone dawniejszym planem. Zostają wyłącznie zabezpieczenia protokołu z wierszy 9 i 10 (100 adresatów w jednej wiadomości, 50 MiB) | https://stalw.art/docs/ref/object/mta-inbound-throttle, https://stalw.art/docs/mta/outbound/rate-limit |
+| 7 | `reconcile MtaInboundThrottle` (`description`) | wartość pusta (poczta bez limitów wysyłania i odbierania) — plan nie ustawia limitów adresatów na konto, na godzinę ani na dobę, nie ma progu nowych skrzynek (lista `nowe-skrzynki`) ani 72 godzin; `reconcile` usuwa dławiki założone dawniejszym planem. Zostają wyłącznie zabezpieczenia protokołu z wierszy 9 i 10 (100 adresatów w jednej wiadomości, 50 MiB) | https://stalw.art/docs/ref/object/mta-inbound-throttle, https://stalw.art/docs/mta/outbound/rate-limit |
 | 8 | `upsert MtaOutboundThrottle` (`description`) | tylko w rozgrzewaniu IP (`limits.warmupMessagesPerDay` w środowisku hosta): limit dzienny wiadomości dla całego serwera, bez klucza (jeden kubełek); nadwyżka czeka w kolejce do następnej doby. Dawny wyłączony wariant z kluczem `sender` (pierwsza wersja planu) zostaje w bazie nieużywany. Działanie bez klucza do potwierdzenia na serwerze (niżej, pkt 12) | https://stalw.art/docs/ref/object/mta-outbound-throttle, https://stalw.art/docs/ref/expression/variable/mta-queue-host-variable |
 | 9 | `update MtaStageRcpt` | `maxRecipients` 100 | https://stalw.art/docs/ref/object/mta-stage-rcpt |
 | 10 | `update MtaStageData` | `maxMessageSize` 50 MiB (52 428 800 B) | https://stalw.art/docs/ref/object/mta-stage-data |
@@ -187,10 +187,10 @@ na atrapie API (sesja JMAP, `*/get`, `*/set`).
    `zastosuj.sh` zapisuje pełny adres.
 4. **Tak.** `allowedIps` `127.0.0.1/32`, `::1/128` przyjęte; administrator loguje się przez IMAP
    z 127.0.0.1, z adresu publicznego serwer zrywa połączenie.
-5. *(Stan sprzed decyzji 37 — plan nie ustawia już limitu.)* **Tak.** `key_exists('nowe-skrzynki', authenticated_as)` działa z kluczem = pełny adres
+5. *(Stan sprzed zniesienia limitów — plan nie ustawia już limitu.)* **Tak.** `key_exists('nowe-skrzynki', authenticated_as)` działa z kluczem = pełny adres
    (po `Action/ReloadLookupStores`): nowa skrzynka — 30 × `250`, 31. adresat `452`
    (dziennik: `smtp.rate-limit-exceeded`, limit `[30, 86400000ms]`); zwykła skrzynka — 32 × `250`.
-6. *(Stan sprzed decyzji 37.)* **Bez zmiennej adresata — wiadomości (MAIL FROM), nie adresatów.** Plan z repozytorium
+6. *(Stan sprzed zniesienia limitów.)* **Bez zmiennej adresata — wiadomości (MAIL FROM), nie adresatów.** Plan z repozytorium
    przepuszczał 102 adresatów w dwóch transakcjach. Po dodaniu `!is_empty(rcpt)` do `match`
    limit liczy adresatów przy RCPT; wiersz 8 zbędny. Limity z tym samym kluczem mają osobne
    kubełki (próba 5 / h i 8 / d: zwykła skrzynka — 5 adresatów, nowa (3 / d) — 3).
@@ -215,7 +215,7 @@ na atrapie API (sesja JMAP, `*/get`, `*/set`).
 - Plan pierwszego etapu ustawia na nowo listę `credentials` kont (hasło z pliku), więc hasła aplikacji
   dodane ręcznie do tych kont zniknęłyby. Plan końcowy (ADR-0032 pkt 4) `credentials` nie ustawia i hasła
   aplikacji zostają. Skrzynek użytkowników plan nie dotyka (zakłada je płaszczyzna sterowania Nexus Mail).
-- Decyzja właściciela 37: poczta nie ma limitów wysyłania, odbierania i korzystania ze skrzynki, także w planie
+- Poczta nie ma limitów wysyłania, odbierania i korzystania ze skrzynki, także w planie
   bezpłatnym. Plan hosta (wiersz 7) nie ustawia dławika adresatów ani progu nowych skrzynek; zostaje tylko limit
   adresatów jednej wiadomości i jej rozmiaru jako zabezpieczenie protokołu (wiersze 9 i 10), a dławik rozgrzewania IP
   (wiersz 8) działa wyłącznie przy ustawieniu `limits.warmupMessagesPerDay` w środowisku hosta.

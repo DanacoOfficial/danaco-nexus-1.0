@@ -19,7 +19,7 @@ from nexus.tools.base import FileRef, OutputFile, ToolError
 async def zajete_miejsce(database: Database, owner: uuid.UUID) -> int:
     """Zajęta przestrzeń konta w bajtach: pliki konta.
 
-    Poczta nie ma przydziału miejsca i nie wlicza się do przestrzeni planu (decyzja właściciela 37, ADR-0101
+    Poczta nie ma przydziału miejsca i nie wlicza się do przestrzeni planu (ADR-0101
     Nexus
     Mail), więc zajętość skrzynek, także założonych wcześniej przez Nexusa, nie zmniejsza miejsca na pliki.
     """

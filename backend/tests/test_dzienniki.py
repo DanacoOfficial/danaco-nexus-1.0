@@ -139,3 +139,12 @@ def test_format_dziennika_maskuje_slad_wyjatku() -> None:
     assert "Traceback" in wynik and "RuntimeError" in wynik
     assert "anna.nowak@example.com" not in wynik and "jan.kowalski@firma.pl" not in wynik
     assert "a***@example.com" in wynik and "j***@firma.pl" in wynik
+
+
+def test_format_tekstowy_maskuje_poswiadczenia_w_adresach() -> None:
+    format_tekstowy = FormatBezAdresow(LOG_FORMAT)
+    komunikat = "Powrót: /home/powrot?code=tajny&state=x&access_token=inny"
+    rekord = logging.LogRecord("nexus.test", logging.INFO, __file__, 1, komunikat, None, None)
+    wynik = format_tekstowy.format(rekord)
+    assert "tajny" not in wynik and "inny" not in wynik
+    assert "code=***&state=x&access_token=***" in wynik
