@@ -22,7 +22,7 @@
 | **Zakres** | stan wyboru znaku, wykaz plików pakietu, polecenia generatora, pobieranie zasobów przez aplikacje, dodanie lub zmiana kierunku, sprzątanie |
 | **Poza zakresem** | reguły użycia znaku ([Zasady użycia znaku](../../../dokumentacja/system-projektowy/znak-zasady-uzycia.md)), ocena kierunków ([Kierunki znaku](../../../dokumentacja/system-projektowy/znak-kierunki.md)), komponent `Logo` ([Pakiet design-system](../design-system/README.md)) |
 | **Dokument nadrzędny** | [Pakiety klienckie](../README.md) |
-| **Dokumenty powiązane** | [Wykaz zasobów marki](dokumentacja/zasoby.md) · [Pięć kierunków do wyboru](dokumentacja/kierunki-2026-10/README.md) · [Cztery warianty litery m](dokumentacja/kierunki-2026-10-m/README.md) · [Cztery konstrukcje litery m](dokumentacja/kierunki-2026-10-m2/README.md) · [Kierunki znaku](../../../dokumentacja/system-projektowy/znak-kierunki.md) · [Zasady użycia znaku](../../../dokumentacja/system-projektowy/znak-zasady-uzycia.md) · [Pakiet design-system](../design-system/README.md) |
+| **Dokumenty powiązane** | [Wykaz zasobów marki](dokumentacja/zasoby.md) · [Pięć kierunków do wyboru](dokumentacja/kierunki-2026-10/README.md) · [Cztery warianty litery m](dokumentacja/kierunki-2026-10-m/README.md) · [Cztery konstrukcje litery m](dokumentacja/kierunki-2026-10-m2/README.md) · [Cztery pomysły w gramatyce rodziny](dokumentacja/kierunki-2026-10-m3/README.md) · [Kierunki znaku](../../../dokumentacja/system-projektowy/znak-kierunki.md) · [Zasady użycia znaku](../../../dokumentacja/system-projektowy/znak-zasady-uzycia.md) · [Pakiet design-system](../design-system/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/directions/` · `aplikacja/packages/brand/scripts/` · [Logotyp Nexus Mail](../../../dokumentacja/adr/0013-logo.md) · [Wybór znaku Nexus Mail](../../../dokumentacja/adr/0089-znak-nexus-mail-wybor.md) |
 | **Zasada nadrzędna** | Wybór kierunku znaku należy do właściciela; do jego decyzji w użyciu jest kierunek `neutralny`. |
 
@@ -52,6 +52,7 @@ Kolejne zestawy znaku w postaci litery m:
 |---|---|---|
 | `dokumentacja/kierunki-2026-10-m/` | cztery warianty litery m z własnymi gradientami (decyzja właściciela o literze m) | odrzucony przez właściciela (kształt litery i kolory gradientów) |
 | `dokumentacja/kierunki-2026-10-m2/` | cztery konstrukcje litery m (Wstęga, Pióro, Cięcie, Matryca), po dwie palety każda | odrzucony przez właściciela (odejście od tożsamości rodziny Nexus) |
+| `dokumentacja/kierunki-2026-10-m3/` | cztery pomysły (Koperta, Pierścień, Łuk i oś, Wysyłka) w gramatyce rodziny Nexus, po dwie palety każdy; rozdz. 2 opisu zapisuje gramatykę jako reguły twarde | czeka na wybór właściciela |
 
 ---
 
@@ -79,6 +80,7 @@ web, desktop i mobile.
 | `dokumentacja/kierunki-2026-10/` | plansze, SVG kierunków i opis wyboru ([opis](dokumentacja/kierunki-2026-10/README.md)) | `build:directions` | tak |
 | `dokumentacja/kierunki-2026-10-m/` | cztery warianty litery m: `przeglad.png`, plansze, SVG, definicje w `zrodla/` i opis ([opis](dokumentacja/kierunki-2026-10-m/README.md)) | `scripts/build-directions.py` | tak |
 | `dokumentacja/kierunki-2026-10-m2/` | cztery konstrukcje litery m z dwiema paletami: `przeglad.png`, `rodzina.png`, plansze, SVG, generator w `zrodla/` i opis ([opis](dokumentacja/kierunki-2026-10-m2/README.md)) | `zrodla/generuj.py` | tak |
+| `dokumentacja/kierunki-2026-10-m3/` | cztery pomysły w gramatyce rodziny: `przeglad.png`, `rodzina.png`, plansze, SVG, generator w `zrodla/` i opis z regułami gramatyki ([opis](dokumentacja/kierunki-2026-10-m3/README.md)) | `zrodla/generuj.py` | tak |
 | `dokumentacja/zasoby.md` | wykaz zasobów i docelowe ścieżki w aplikacjach ([opis](dokumentacja/zasoby.md)) | zespół (git) | tak |
 | `dist/<id>/` | zbudowane zasoby kierunku | `pnpm build` | nie (poza git) |
 
