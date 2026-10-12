@@ -1,0 +1,173 @@
+# Drugi składnik logowania i klucze dostępu
+
+| | |
+|---|---|
+| **Zakres** | `backend/nexus_home/dwuetapowe/`, `api/dwuetapowe.py`, `limity_prob.py`, `captcha.py`, `zdarzenia_logowania.py`, `oidc/ponowne_logowanie.py`, `models/logowanie_dwuetapowe.py`, `strona/komponenty/{logowanie-drugi-skladnik,logowanie-kluczem,panel-drugi-skladnik,panel-klucze-dostepu,captcha-turnstile}` |
+| **Czytelnik** | programista i administrator Nexus Home |
+| **Stan** | opis kodu na dzień 11.10.2026; kod nieuruchamiany (zakaz właściciela z 11.10), nie deklaruje wdrożenia produkcji |
+| **Decyzja** | `adr/0001-drugi-skladnik-i-klucze-dostepu.md` |
+
+## Spis treści
+
+1. [Model](#1-model)
+2. [Aplikacja uwierzytelniająca i kody zapasowe](#2-aplikacja-uwierzytelniająca-i-kody-zapasowe)
+3. [Klucze dostępu](#3-klucze-dostępu)
+4. [Przebieg logowania](#4-przebieg-logowania)
+5. [Wykaz tras](#5-wykaz-tras)
+6. [OIDC: `prompt`, `max_age`, `acr`, `amr`](#6-oidc-prompt-max_age-acr-amr)
+7. [Trwałe limity prób](#7-trwałe-limity-prób)
+8. [Captcha Cloudflare Turnstile](#8-captcha-cloudflare-turnstile)
+9. [Konfiguracja](#9-konfiguracja)
+10. [Administracja](#10-administracja)
+11. [Granice znane z kodu](#11-granice-znane-z-kodu)
+
+## 1. Model
+
+| Tabela | Zawartość |
+|---|---|
+| `portal_totp` | sekret aplikacji zaszyfrowany AES-256-GCM (klucz z pliku, kontekst: identyfikator konta), chwila potwierdzenia, ostatni zużyty krok czasu |
+| `portal_kody_zapasowe` | skróty SHA-256 dziesięciu kodów konta i chwila użycia |
+| `portal_klucze_dostepu` | identyfikator poświadczenia (unikalny), klucz publiczny COSE, licznik podpisów, nazwa, flaga synchronizacji |
+| `portal_wyzwania_logowania` | skrót tokenu wyzwania, rodzaj (`drugi-skladnik`, `klucz-logowanie`, `klucz-rejestracja`), wyzwanie WebAuthn, adres powrotu, pozostałe próby, ważność |
+| `portal_proby_logowania` | jedna nieudana próba na wiersz: nazwa licznika, skrót klucza (adres IP albo login), czas |
+
+Schemat tworzy `Database.create_schema()` (nowe tabele przez `create_all`, kolumny przez listę `COLUMNS` modułu
+`models/logowanie_dwuetapowe.py`); Home nie ma numerowanych migracji. Kolumna `amr` (`VARCHAR(60)`, domyślnie `pwd`)
+trafia do `portal_sessions`, `oidc_kody` i `oidc_rodziny`.
+
+## 2. Aplikacja uwierzytelniająca i kody zapasowe
+
+- TOTP według RFC 6238 (HMAC-SHA1, 6 cyfr, krok 30 s, okno ±1 krok), bez zewnętrznej biblioteki (`dwuetapowe/totp.py`).
+- Włączenie: `POST /mfa/totp/start` (hasło) zwraca sekret i adres `otpauth://`; ochrona zaczyna działać po
+  `POST /mfa/totp/potwierdz` z poprawnym kodem. Potwierdzenie zwraca dziesięć kodów zapasowych — tylko ten jeden raz.
+- Kod z aplikacji działa raz: warunkowy `UPDATE … WHERE ostatni_krok < krok` zużywa krok, więc równoległe żądania
+  z tym samym kodem nie przejdą oba.
+- Kod zapasowy ma postać `abcde-fghij`, działa raz (warunkowy `UPDATE … WHERE uzyty_at IS NULL`); ponowne
+  wygenerowanie unieważnia wszystkie poprzednie.
+- Wyłączenie aplikacji i ponowne wygenerowanie kodów wymagają hasła i ważnego kodu. Każda zmiana zostawia wiadomość
+  `zabezpieczenia-zmienione` na adres konta.
+
+## 3. Klucze dostępu
+
+- WebAuthn bez zewnętrznej biblioteki: dekoder CBOR (`dwuetapowe/cbor.py`) i weryfikacja na `cryptography`
+  (`dwuetapowe/webauthn.py`). Algorytmy ES256 i RS256, atestacja `none` (zaświadczenie producenta nie jest sprawdzane).
+- Wymagana weryfikacja użytkownika (flaga UV): klucz bez PIN-u, odcisku palca albo twarzy zostaje odrzucony,
+  bo dopiero z UV jest drugim składnikiem. Poświadczenie jest wykrywalne (`residentKey: required`).
+- Identyfikator strony to domena z `NEXUS_HOME_PUBLIC_URL` (albo `NEXUS_HOME_WEBAUTHN_RP_ID`); adres IP nie jest
+  dozwolony, więc etap lokalny pod `127.0.0.1` nie oferuje kluczy dostępu.
+- Licznik podpisów musi rosnąć; cofnięcie licznika (klucz skopiowany) odrzuca logowanie. Zero po obu stronach
+  (klucze synchronizowane) jest dozwolone.
+- Najwyżej dziesięć kluczy na konto. Dodanie i usunięcie wymagają hasła.
+
+## 4. Przebieg logowania
+
+| Krok | Warunek | Wynik |
+|---|---|---|
+| `POST /logowanie` | hasło poprawne, aplikacja uwierzytelniająca wyłączona | sesja z `amr = pwd` |
+| `POST /logowanie` | hasło poprawne, aplikacja włączona | `{"mfa": true, "wyzwanie": …, "metody": […]}` bez sesji |
+| `POST /logowanie/mfa` | kod z aplikacji albo zapasowy | sesja z `amr = pwd otp mfa` |
+| `POST /logowanie/mfa/klucz/opcje` i `POST /logowanie/klucz` | klucz dostępu po haśle | sesja z `amr = pwd hwk user mfa` (`swk` dla klucza synchronizowanego) |
+| `POST /logowanie/klucz/opcje` i `POST /logowanie/klucz` | klucz dostępu bez hasła | sesja z `amr = hwk user mfa` |
+
+Wyzwanie drugiego składnika żyje `NEXUS_HOME_MFA_WYZWANIE_MINUTY` (5) i ma pięć prób; po wyczerpaniu przepada,
+a nowe daje tylko ponowne hasło. Błędne kody liczą się dodatkowo na konto (rozdz. 7), więc kolejne wyzwania nie
+dają nowych prób. Logowanie samym kluczem nie wymaga aplikacji uwierzytelniającej: klucz z UV to dwa składniki.
+
+## 5. Wykaz tras
+
+Wszystkie pod `/api/konto`. „sesja” = ważne ciasteczko; „CSRF” = nagłówek `X-Nexus-Request`.
+
+| Metoda i trasa | Ochrona | Działanie |
+|---|---|---|
+| `GET /mfa` | sesja | stan: `totp_wlaczone`, `kodow_zapasowych`, `kluczy_dostepu`, `totp_dostepne`, `klucze_dostepne` |
+| `POST /mfa/totp/start` | sesja + CSRF + hasło | nowy sekret i adres `otpauth://` |
+| `POST /mfa/totp/potwierdz` | sesja + CSRF | włączenie pierwszym kodem; zwraca kody zapasowe |
+| `POST /mfa/wylacz` | sesja + CSRF + hasło + kod | wyłączenie |
+| `POST /mfa/kody-zapasowe` | sesja + CSRF + hasło + kod | nowe kody, poprzednie unieważnione |
+| `GET /klucze-dostepu` | sesja | lista kluczy (bez kluczy publicznych) |
+| `POST /klucze-dostepu/opcje`, `POST /klucze-dostepu` | sesja + CSRF + hasło | rejestracja klucza w dwóch krokach |
+| `DELETE /klucze-dostepu/{id}` | sesja + CSRF + hasło | usunięcie klucza |
+| `POST /logowanie/mfa` | CSRF, limity | kod drugiego składnika po haśle |
+| `POST /logowanie/mfa/klucz/opcje` | CSRF | opcje WebAuthn dla klucza po haśle |
+| `POST /logowanie/klucz/opcje`, `POST /logowanie/klucz` | CSRF, limity | logowanie kluczem |
+
+`GET /stan` zwraca dodatkowo `captcha_klucz` (klucz witryny Turnstile albo pusty tekst) i `klucze_dostepne`.
+
+## 6. OIDC: `prompt`, `max_age`, `acr`, `amr`
+
+| Parametr | Zachowanie |
+|---|---|
+| `prompt=login` | przekierowanie na `/zaloguj` z adresem powrotu do `/oauth/authorize` bez `prompt=login` i ze znacznikiem `wymus_od` |
+| `prompt=none` | brak sesji albo wymagane nowe logowanie → `login_required`; łączenie z inną wartością → `invalid_request` |
+| `max_age` | sesja starsza niż `max_age` sekund wymusza nowe logowanie jak `prompt=login`; wartość niecałkowita → `invalid_request` |
+| `acr_values` | poziom `https://refeds.org/profile/mfa` wymusza ponowne logowanie, gdy konto ma drugi składnik, a sesja go nie ma; konto bez drugiego składnika dostaje token z faktycznym `acr` |
+
+`wymus_od` (`oidc/ponowne_logowanie.py`) to chwila żądania podpisana kluczem wystawcy (HMAC); sesja założona od tej
+chwili spełnia wymóg, co kończy pętlę authorize → logowanie → authorize. Znacznik jest ważny 30 minut, a podrobiony
+jest ignorowany. Strona `/zaloguj` nie przekierowuje zalogowanego użytkownika, gdy adres powrotu zawiera `wymus_od`.
+
+`id_token` niesie `amr` (lista z RFC 8176: `pwd`, `otp`, `hwk`, `swk`, `user`, `mfa`) i `acr`:
+`https://refeds.org/profile/mfa` gdy `amr` zawiera `mfa`, w przeciwnym razie `https://refeds.org/profile/sfa`.
+Kod autoryzacji i rodzina refresh tokenów przenoszą `amr` z sesji, więc odświeżenie zachowuje te wartości.
+Odkrywanie podaje `acr_values_supported` i `prompt_values_supported`.
+
+## 7. Trwałe limity prób
+
+`limity_prob.TrwalyLimit` zastępuje liczniki w pamięci procesu: nieudana próba to wiersz w `portal_proby_logowania`,
+blokada to liczba wierszy w oknie 15 minut. Licznik jest wspólny dla procesów uvicorn i przeżywa restart. Zapis idzie
+własną transakcją (odmowa żądania go nie cofa), a klucze (adres IP, login) leżą w bazie jako skrót SHA-256.
+
+| Licznik | Klucz | Próg |
+|---|---|---|
+| `logowanie`, `rejestracja`, `haslo`, `usuniecie`, `zmiana-adresu`, `odzyskiwanie-token`, `potwierdzenie-token` | adres IP (IPv6 do /64) | `NEXUS_HOME_LOGIN_ATTEMPTS_PER_15_MIN` (8) |
+| `logowanie-konto` | login | `NEXUS_HOME_LOGIN_ATTEMPTS_PER_ACCOUNT_15_MIN` (10) |
+| `odzyskiwanie`, `odzyskiwanie-konto` | adres IP; login | 8; 3 odsyłacze na adres |
+| `logowanie-mfa`, `logowanie-mfa-konto` | adres IP; identyfikator konta | 8; 10 |
+| `zabezpieczenia-haslo`, `zabezpieczenia-kod` | identyfikator konta | 8; 10 |
+| `oidc-wymiana` | adres IP | 30 |
+
+Limit nie liczy się atomowo (odczyt, potem zapis), więc przy równoległych żądaniach może zostać przekroczony o kilka prób.
+Wiersze starsze niż okno kasuje kolejna nieudana próba.
+
+## 8. Captcha Cloudflare Turnstile
+
+Kontrola jest wyłączona, dopóki `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY` jest pusty. Po ustawieniu klucza witryny
+`POST /rejestracja` wymaga pola `captcha` i sprawdza je w `https://challenges.cloudflare.com/turnstile/v0/siteverify`
+z sekretem z `NEXUS_HOME_TURNSTILE_SEKRET_PLIK`. Brak sekretu albo awaria usługi odrzuca rejestrację (nie przepuszcza jej).
+Strona dostaje klucz z `GET /stan` i ładuje widżet (`komponenty/captcha-turnstile`). Funkcja `captcha.sprawdz` jest
+gotowa dla zakładania skrzynek w Nexus Mail (zależność tego repozytorium opisana w raporcie strumienia). Brama
+musi dopuszczać `challenges.cloudflare.com` w nagłówku Content-Security-Policy.
+
+## 9. Konfiguracja
+
+| Zmienna | Domyślnie | Znaczenie |
+|---|---|---|
+| `NEXUS_HOME_MFA_KLUCZ_PLIK` | `<konfiguracja etapu>/sekrety/mfa-klucz` | klucz szyfrujący sekrety aplikacji (32 bajty, base64url, prawa 0600) |
+| `NEXUS_HOME_MFA_WYZWANIE_MINUTY` | 5 | ważność wyzwania drugiego składnika i klucza dostępu |
+| `NEXUS_HOME_WEBAUTHN_RP_ID` | domena z `PUBLIC_URL` | identyfikator strony WebAuthn |
+| `NEXUS_HOME_WEBAUTHN_ORIGINS` | `PUBLIC_URL` | JSON z dozwolonymi początkami adresów |
+| `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY` | pusty | klucz witryny; pusty wyłącza captcha |
+| `NEXUS_HOME_TURNSTILE_SEKRET_PLIK` | `<konfiguracja etapu>/sekrety/turnstile-sekret` | sekret Turnstile |
+
+Klucz szyfrujący zakłada `nexus-home-cli mfa-klucz utworz` (nie nadpisuje istniejącego pliku: nowy klucz unieważniłby
+sekrety wszystkich kont); `nexus-home-cli mfa-klucz pokaz` sprawdza poprawność pliku bez wypisywania treści.
+Bez klucza `GET /mfa` zgłasza `totp_dostepne: false`, a włączenie aplikacji odpowiada `503`.
+
+## 10. Administracja
+
+`nexus-home-cli konto mfa-wylacz ADRES` zdejmuje klientowi aplikację uwierzytelniającą, kody zapasowe i klucze dostępu,
+kończy jego sesje i logowania aplikacji (powód `drugi_skladnik`) i zapisuje wpis w `administracja_czynnosci`.
+`konto pokaz` podaje stan drugiego składnika. Eksport danych (`GET /api/konto/eksport`) zawiera sekcję
+`drugi_skladnik` bez sekretów i kodów.
+
+## 11. Granice znane z kodu
+
+- Dziennik bezpieczeństwa: zdarzenia przechodzą przez `zdarzenia_logowania.zapisz`, które zapisuje je w dzienniku
+  konta (`dziennik_bezpieczenstwa`, ADR-0004); zdarzenie bez rozpoznanego konta trafia tylko do dziennika aplikacji.
+- Logowanie kontem zewnętrznym: konto z włączoną aplikacją uwierzytelniającą dostaje po powrocie od dostawcy to samo
+  wyzwanie co po haśle (`/zaloguj#mfa=…`), a `amr` sesji zaczyna się od `fed` (ADR-0005).
+- Brak kodu QR: panel pokazuje sekret do wpisania i odsyłacz `otpauth://`.
+- Atestacja producenta kluczy nie jest sprawdzana; nie ma listy dopuszczonych modeli kluczy.
+- Konto z samymi kluczami dostępu (bez aplikacji) loguje się hasłem jednoskładnikowo; drugi składnik po haśle
+  wymusza dopiero włączona aplikacja uwierzytelniająca.
+- Klucz szyfrujący sekrety nie ma rotacji: wymiana wymaga ponownego włączenia aplikacji przez klientów.

@@ -1,6 +1,6 @@
 """Polecenia Nexus Home: ``schemat``, ``oidc-klucze``, ``klucz-aplikacji``, ``przenies-konta``,
 ``plany-platformy``, ``platnosci``, ``usuwanie-sync``, ``poczta``, ``zmiana-dokumentow``, ``konto``,
-``kontrola``.
+``mfa-klucz``, ``kontrola``.
 
 Wyjście podaje identyfikatory kluczy (``kid``), identyfikatory obiektów Stripe i liczby wierszy — nigdy
 treści kluczy OIDC ani danych kont. Wyjątki: ``klucz-aplikacji`` drukuje nowy klucz aplikacji jeden raz,
@@ -18,12 +18,13 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from nexus_home import administracja_kont, sync_usuwanie
+from nexus_home import administracja_kont, sync_usuwanie, wylogowanie_zaplecza
 from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
+from nexus_home.dwuetapowe import sekret
 from nexus_home.oidc.klienci import APLIKACJE
-from nexus_home.oidc.klucze import magazyn
+from nexus_home.oidc.klucze import RETENCJA, magazyn
 from nexus_home.platnosci import marza
 from nexus_home.platnosci.alarm_przydzialu import platnosci_bez_przydzialu
 from nexus_home.platnosci.zdarzenia import ponow_zdarzenia, stan_dziennika
@@ -48,7 +49,7 @@ def _klucze_oidc(dzialanie: str, zrodlo: Path | None) -> str:
         aktywny = klucze.aktywny().kid
         return f"Przeniesione klucze: {', '.join(przyjete) or 'brak nowych'}.\nAktywny: {aktywny}"
     if dzialanie == "rotuj":
-        return f"Nowy aktywny klucz: {klucze.rotuj()}. Poprzednie zostają w JWKS przez dobę."
+        return f"Nowy aktywny klucz: {klucze.rotuj()}. Poprzednie zostają w JWKS przez {RETENCJA.days} dni."
     if dzialanie == "sprzataj":
         usuniete = klucze.sprzataj()
         return f"Usunięte klucze: {', '.join(usuniete)}." if usuniete else "Nie ma kluczy do usunięcia."
@@ -63,6 +64,21 @@ def _klucz_aplikacji(aplikacja: str) -> str:
         f"Klucz aplikacji (dla jej serwera, nie zostanie pokazany ponownie):\n{klucz}\n"
         f'Wpis w NEXUS_HOME_KLUCZE_APLIKACJI:\n"{aplikacja}": "{skrot_klucza(klucz)}"'
     )
+
+
+def _mfa_klucz(dzialanie: str) -> str:
+    plik = get_settings().mfa_klucz_plik
+    if dzialanie == "utworz":
+        try:
+            sekret.utworz_klucz(plik)
+        except FileExistsError:
+            return f"Klucz już istnieje: {plik} (nie nadpisano — zmiana klucza unieważniłaby sekrety kont)."
+        return f"Utworzono klucz: {plik} (prawa 0600)."
+    try:
+        sekret.wczytaj_klucz(plik)
+    except sekret.BrakKluczaMfa as blad:
+        return f"Brak poprawnego klucza: {blad}"
+    return f"Klucz jest poprawny: {plik}"
 
 
 async def _schemat() -> str:
@@ -180,6 +196,31 @@ async def _poczta(dzialanie: str) -> tuple[str, int]:
     return "\n".join(wiersze), kod
 
 
+async def _wylogowania_zaplecza(dzialanie: str) -> tuple[str, int]:
+    """``ponow`` wysyła od razu wszystkie oczekujące wywołania wylogowania zaplecza (także te w przerwie);
+    ``kontrola`` zgłasza kodem 1 wpisy zaległe ponad ważność tokenu oraz porzucone i odrzucone z ostatniej doby."""
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        if dzialanie == "ponow":
+            if not settings.oidc_wylogowanie_zaplecza:
+                return "Wysyłka wyłączona: brak NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA.", 1
+            wynik = await wylogowanie_zaplecza.wyslij_oczekujace(settings, database, wszystkie=True)
+            opis = ", ".join(f"{nazwa} {liczba}" for nazwa, liczba in wynik.items() if liczba)
+            return f"Wylogowania zaplecza: {opis or 'brak oczekujących'}.", 1 if wynik.get("porzucone") else 0
+        stan = await wylogowanie_zaplecza.stan_kolejki(database)
+    finally:
+        await database.close()
+    wiersz = (
+        f"Wylogowania zaplecza: oczekujące {stan['oczekujace']}, zaległe {stan['zalegle']}; "
+        f"z ostatniej doby: porzucone {stan['porzucone']}, odrzucone {stan['odrzucone']}."
+    )
+    if not settings.oidc_wylogowanie_zaplecza:
+        wiersz += " Adresy klientów (NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA) nie są ustawione."
+    return wiersz, 1 if stan["zalegle"] or stan["porzucone"] or stan["odrzucone"] else 0
+
+
 async def _zmiana_dokumentow(zapowiedz: zmiana_dokumentow.Zapowiedz, wyslij: bool) -> str:
     """Bez ``wyslij`` tylko temat i liczba odbiorców; z ``wyslij`` zapowiedź trafia do kolejki poczty."""
     zmiana_dokumentow.sprawdz(zapowiedz, zmiana_dokumentow.dzis())
@@ -219,6 +260,8 @@ async def _konto(dzialanie: str, email: str, powod: str, cofnij: bool) -> str:
             return await administracja_kont.blokuj(database, email, powod)
         if dzialanie == "odblokuj":
             return await administracja_kont.odblokuj(database, email, powod)
+        if dzialanie == "mfa-wylacz":
+            return await administracja_kont.wylacz_drugi_skladnik(database, email, powod)
         return await administracja_kont.nadaj_plan(database, email, cofnij=cofnij)
     finally:
         await database.close()
@@ -231,6 +274,7 @@ async def _kontrola() -> int:
         ("platnosci", _platnosci),
         ("usuwanie-sync", _usuwanie_sync),
         ("poczta", _poczta),
+        ("wylogowania-zaplecza", _wylogowania_zaplecza),
     ):
         opis, kod = await kontrola("kontrola")
         print(f"[{nazwa}] {'wymaga uwagi' if kod else 'w porządku'}\n{opis}\n")
@@ -314,6 +358,12 @@ def main(argv: list[str] | None = None) -> int:
         "kontrola (konto SMTP i kolejka; kod 1, gdy coś wymaga uwagi)",
     )
     poczta.add_argument("dzialanie", choices=("ponow", "kontrola"))
+    wylogowania = polecenia.add_parser(
+        "wylogowania-zaplecza",
+        help="Wylogowanie jednokrotne klientów OIDC: ponow (wszystkie oczekujące teraz), "
+        "kontrola (kolejka; kod 1 przy zaległych albo porzuconych)",
+    )
+    wylogowania.add_argument("dzialanie", choices=("ponow", "kontrola"))
     dokumenty = polecenia.add_parser(
         "zmiana-dokumentow",
         help="Zapowiedz wszystkim kontom zmianę regulaminu albo polityki prywatności (min. 14 dni wcześniej)",
@@ -328,12 +378,19 @@ def main(argv: list[str] | None = None) -> int:
     konto = polecenia.add_parser(
         "konto",
         help="Konto klienta: pokaz (stan), blokuj i odblokuj (kończą sesje i logowania aplikacji), "
-        "plan (nadaje plan bez_limitu; --cofnij przywraca bezpłatny)",
+        "plan (nadaje plan bez_limitu; --cofnij przywraca bezpłatny), "
+        "mfa-wylacz (zdejmuje drugi składnik klientowi, który stracił telefon i kody zapasowe)",
     )
-    konto.add_argument("dzialanie", choices=("pokaz", "blokuj", "odblokuj", "plan"))
+    konto.add_argument("dzialanie", choices=("pokaz", "blokuj", "odblokuj", "plan", "mfa-wylacz"))
     konto.add_argument("email", help="Adres e-mail konta")
     konto.add_argument("--powod", default="", help="Powód blokady albo odblokowania (zapisany w dzienniku)")
     konto.add_argument("--cofnij", action="store_true", help="Dla plan: przywróć plan bezpłatny")
+    mfa_klucz = polecenia.add_parser(
+        "mfa-klucz",
+        help="Klucz szyfrujący sekrety aplikacji uwierzytelniających: utworz (plik 0600; istniejącego nie "
+        "nadpisuje) albo pokaz (czy plik istnieje, bez treści)",
+    )
+    mfa_klucz.add_argument("dzialanie", choices=("utworz", "pokaz"))
     polecenia.add_parser(
         "kontrola",
         help="Kontrole cykliczne: platnosci, usuwanie-sync i poczta po kolei; kod 1 przy problemie",
@@ -369,8 +426,18 @@ def main(argv: list[str] | None = None) -> int:
         opis, kod = asyncio.run(_poczta(argumenty.dzialanie))
         print(opis)
         return kod
+    elif argumenty.command == "wylogowania-zaplecza":
+        opis, kod = asyncio.run(_wylogowania_zaplecza(argumenty.dzialanie))
+        print(opis)
+        return kod
     elif argumenty.command == "kontrola":
         return asyncio.run(_kontrola())
+    elif argumenty.command == "mfa-klucz":
+        try:
+            print(_mfa_klucz(argumenty.dzialanie))
+        except OSError as blad:
+            print(f"mfa-klucz: {blad.strerror or blad}", file=sys.stderr)
+            return 1
     elif argumenty.command == "konto":
         try:
             print(

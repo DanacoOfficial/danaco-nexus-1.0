@@ -217,7 +217,7 @@ def test_rejestracje_mozna_wylaczyc(settings: Settings) -> None:
             headers=HEADERS,
         )
         assert odpowiedz.status_code == 403
-        assert wylaczona.get("/api/konto/stan").json() == {"registration_open": False}
+        assert wylaczona.get("/api/konto/stan").json()["registration_open"] is False
 
 
 def test_logowanie_ma_ograniczone_tempo(client: TestClient) -> None:

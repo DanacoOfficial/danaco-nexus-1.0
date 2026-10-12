@@ -247,3 +247,28 @@ def test_roszczenia_konta_zablokowanego_i_nieznanego_bez_aplikacji(klient_dostep
 
     assert asyncio.run(oswiadczenia(konto))["nexus_apps"] == []
     assert asyncio.run(oswiadczenia(uuid.uuid4()))["nexus_apps"] == []
+
+
+def test_wyszukiwanie_konta_po_adresie_kluczem_aplikacji(klient_dostepu) -> None:
+    klient, ustawienia = klient_dostepu
+    email = _konto(ustawienia, "free", email_confirmed_at=utcnow())
+    konto = _zmien_konto(ustawienia, email)
+    naglowek = {"Authorization": f"Bearer {KLUCZ_MAIL}"}
+    odpowiedz = klient.get("/api/dostep/wyszukaj", params={"email": email.upper()}, headers=naglowek)
+    assert odpowiedz.status_code == 200
+    assert odpowiedz.json() == {"sub": str(konto), "konto_aktywne": True}
+    _zmien_konto(ustawienia, email, active=False)
+    assert klient.get("/api/dostep/wyszukaj", params={"email": email}, headers=naglowek).json() == {
+        "sub": str(konto),
+        "konto_aktywne": False,
+    }
+    assert klient.get("/api/dostep/wyszukaj", params={"email": "brak@example.com"}, headers=naglowek).status_code == 404
+    assert klient.get("/api/dostep/wyszukaj", params={"email": ""}, headers=naglowek).status_code == 422
+
+
+def test_wyszukiwanie_konta_wymaga_klucza_aplikacji(klient_dostepu) -> None:
+    klient, ustawienia = klient_dostepu
+    email = _konto(ustawienia, "free")
+    assert klient.get("/api/dostep/wyszukaj", params={"email": email}).status_code == 401
+    zly = {"Authorization": "Bearer nxa_zly-klucz"}
+    assert klient.get("/api/dostep/wyszukaj", params={"email": email}, headers=zly).status_code == 401

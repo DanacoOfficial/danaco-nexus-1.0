@@ -21,7 +21,7 @@ Usługa `danaco-nexus-home`, zespół Nexus Home.
 | `__init__.py` | znacznik pakietu Pythona | zespół (git) | tak |
 | `administracja_kont.py` | Czynności administratora na kontach klientów: pokaz, blokada, odblokowanie, plan (`nexus-home-cli konto`) | zespół (git) | tak |
 | `aplikacje.py` | Usługi Nexus Home dla serwerów aplikacji (klucz aplikacji): rozliczenie konta i kredyty oraz wiadomość o wyczerpanym dostępie | zespół (git) | tak |
-| `cli.py` | Polecenia Nexus Home: ``schemat``, ``oidc-klucze``, ``klucz-aplikacji``, ``przenies-konta``, | zespół (git) | tak |
+| `cli.py` | Polecenia Nexus Home: `schemat`, `oidc-klucze`, `klucz-aplikacji`, `przenies-konta`, `plany-platformy`, `platnosci`, `usuwanie-sync`, `poczta`, `zmiana-dokumentow`, `konto`, `kontrola`, `marza` | zespół (git) | tak |
 | `aplikacje_konta.py` | Wykaz aplikacji platformy i ich stan w panelu konta z konfiguracji etapu | zespół (git) | tak |
 | `config.py` | Konfiguracja Nexus Home ze zmiennych środowiskowych ``NEXUS_HOME_*`` | zespół (git) | tak |
 | `db.py` | Dostęp do bazy PostgreSQL kont Nexus Home (SQLAlchemy, asyncio) | zespół (git) | tak |

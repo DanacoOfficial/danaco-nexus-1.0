@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Zakres** | `backend/nexus_home/api/oidc.py`, `oidc/` (`klienci.py`, `serwis.py`, `tokeny.py`, `klucze.py`, `roszczenia.py`), `models/oidc.py` |
+| **Zakres** | `backend/nexus_home/api/oidc.py`, `oidc/` (`klienci.py`, `serwis.py`, `tokeny.py`, `klucze.py`, `roszczenia.py`, `ponowne_logowanie.py`), `models/oidc.py`, `wylogowanie_zaplecza.py` |
 | **Czytelnik** | programista aplikacji logującej się kontem Danaco Nexus i administrator Nexus Home |
 | **Umowa** | `umowy/konta/openapi.yaml` w repozytorium głównym platformy (operacje `zaimplementowane` mają odpowiedniki w kodzie) |
 
@@ -16,7 +16,8 @@
 6. [Tokeny i ich czas życia](#6-tokeny-i-ich-czas-życia)
 7. [Klucze podpisu](#7-klucze-podpisu)
 8. [Wylogowanie](#8-wylogowanie)
-9. [Czego dostawca nie robi](#9-czego-dostawca-nie-robi)
+9. [Uwierzytelnienie: `prompt`, `max_age`, `acr`, `amr`](#9-uwierzytelnienie-prompt-max_age-acr-amr)
+10. [Czego dostawca nie robi](#10-czego-dostawca-nie-robi)
 
 ## 1. Model
 
@@ -33,7 +34,7 @@ Pod wystawcą etapu (`NEXUS_HOME_OIDC_WYSTAWCA`: `https://danaco-nexus.pl` albo 
 |---|---|
 | `GET /.well-known/openid-configuration` | odkrywanie (publiczne, pamięć podręczna 5 minut); bez wystawcy w konfiguracji `503` |
 | `GET /.well-known/jwks.json` | klucze publiczne: aktywny i poprzednie z okresu retencji |
-| `GET /oauth/authorize` | kod autoryzacji; niezalogowanego kieruje na `/zaloguj?next=…`, a przy `prompt=none` zwraca `login_required` |
+| `GET /oauth/authorize` | kod autoryzacji; niezalogowanego (albo wymagającego ponownego logowania) kieruje na `/zaloguj?next=…`, a przy `prompt=none` zwraca `login_required`; obsługuje `prompt=login`, `max_age`, `acr_values` (rozdz. 9) |
 | `POST /oauth/token` | `authorization_code` i `refresh_token` (rotacja); wymiana z kluczem aplikacji nie ma limitu po adresie IP |
 | `GET`, `POST /oauth/userinfo` | oświadczenia konta według zakresów tokenu |
 | `POST /oauth/revoke` | RFC 7009; unieważnia rodzinę tokenów, odpowiada `200` także dla nieznanego tokenu |
@@ -41,7 +42,7 @@ Pod wystawcą etapu (`NEXUS_HOME_OIDC_WYSTAWCA`: `https://danaco-nexus.pl` albo 
 | `GET /oauth/nexus-one/callback`, `/oauth/nexus-one/android` | strony zapasowe adresu powrotu Nexus One |
 
 Nieudane wymiany w `/oauth/token` z jednego adresu IP (sieć `/64` dla IPv6): po 30 w 15 minut odpowiedź `429`;
-licznik jest w pamięci procesu.
+licznik jest w bazie (wspólny dla procesów, trwały po restarcie).
 
 ## 3. Klienci i adresy powrotu
 
@@ -64,6 +65,14 @@ Zakresy: `openid`, `email`, `profile`, `offline_access` oraz zasobowe `nexus.syn
 `nexus.browser_policy`, `nexus.calendar`, `nexus.mail`. Odbiorca (`aud`) access tokenu wynika z zakresów:
 `nexus-api` (asystent, chmura, polityka przeglądarki, kalendarz), `nexus-one-sync` (`nexus.sync`), `nexus-mail`
 (`nexus.mail`); aplikacja może zawęzić odbiorcę parametrem `resource`.
+
+Asystent w Nexus Mail działa wyłącznie przez asystenta Nexusa: klient `nexus-mail-*` prosi w `authorize` o
+`nexus.assistant` (razem z `nexus.mail` albo osobno), a w wymianie kodu podaje `resource=nexus-api`; dostaje wtedy
+access token dla odbiorcy `nexus-api` z zakresem zasobowym `nexus.assistant` (bez `nexus.mail`; zakresy tożsamości `openid` i `email` zostają) i `nexus_uslugi` w `id_token`
+(usługa `agent` tylko w planach z asystentem, inaczej Nexus odpowiada 402). Zakresy nie są ograniczone do klienta:
+każdy klient z wykazu może o każdy poprosić, a o zakresie decyduje aplikacja (test:
+`backend/tests/test_klienci_poczty.py`). Telefon Nexus One to klient `nexus-one-android` (adres powrotu
+`<wystawca>/oauth/nexus-one/android`).
 
 Oświadczenia konta (`id_token`, `userinfo`): zawsze `sub`, `nexus_plan` (kod planu z asystentem albo `null`),
 `nexus_active`, `nexus_uslugi`, `nexus_krotnosc_agenta`, `nexus_apps` (aplikacje dostępne kontu — wszystkie dla
@@ -107,10 +116,37 @@ wygaśnięcia. Obsługa: `nexus-home-cli oidc-klucze pokaz|rotuj|sprzataj|przeni
 `post_logout_redirect_uri` jest na liście klienta — wraca do aplikacji (z `state`); inaczej pokazuje stronę
 „Wylogowano”. Panel konta pozwala wylogować pojedynczą aplikację (`DELETE /api/konto/urzadzenia/{id}`).
 
-## 9. Czego dostawca nie robi
+### 8.1 Wylogowanie jednokrotne (back-channel)
 
-- `prompt=login`, `max_age`, `acr` i `amr` nie są obsługiwane (tylko `prompt=none`).
-- Brak wylogowania jednokrotnego wywołaniem zwrotnym (back-channel): Nexus i Nexus Mail dowiadują się
-  o usunięciu i blokadzie konta przez pytanie `GET /api/dostep/…`.
-- Brak drugiego składnika i kluczy dostępu.
-Te pozycje są w rejestrze audytu jako fala bezpieczeństwa.
+Gdy rodzina tokenów kończy się poza aplikacją (zakończenie sesji w panelu, zmiana hasła, blokada, zmiana adresu,
+usunięcie konta, cofnięcie aplikacji), Home zapisuje w tej samej transakcji wpis w kolejce `wylogowania_zaplecza`
+i wysyła klientowi `POST` z polem `logout_token` (JWT ES256, `typ=logout+jwt`, `iss`, `sub`, `aud` = klient, `iat`,
+`exp` po 2 godzinach, `jti`, `events`, bez `nonce`; z `sid` dla jednej sesji, bez `sid` dla całego konta u klienta).
+2xx kończy wpis, 400 odrzuca bez ponawiania, inne odpowiedzi i błędy połączenia ponawia po 1, 10 i 60 minutach, a
+potem porzuca wpis. Wywołanie nie blokuje operacji na koncie; pewność daje pytanie `GET /api/dostep/…` przy odświeżeniu.
+Adresy klientów podaje `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (JSON `{"<client_id>": "https://…"}`); klient bez wpisu
+niczego nie dostaje. Odkrywanie ogłasza `backchannel_logout_supported` i `backchannel_logout_session_supported` tylko
+przy niepustej konfiguracji. Kontrola: `nexus-home-cli wylogowania-zaplecza kontrola|ponow` (`runbook.md`, rozdz. 12).
+
+| Klient | Odbiorca | Adres (produkcja; przedsionek pod `test.danaco-nexus.pl`) |
+|---|---|---|
+| `nexus-mail-*` | płaszczyzna sterowania Nexus Mail (ADR-0040) | `/v1/auth/backchannel-logout` na hoście poczty |
+| `nexus-one-desktop`, `nexus-one-android` | Sync Nexus One (ADR-0063 Nexus One) | `https://api.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout` |
+| `nexus-web` | aplikacja Nexus (`aud=nexus-web`) | `https://app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza` (przedsionek: `https://test-app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`) |
+
+## 9. Uwierzytelnienie: `prompt`, `max_age`, `acr`, `amr`
+
+`prompt=login` i `max_age` kończą się ponownym logowaniem ze znacznikiem `wymus_od` podpisanym kluczem wystawcy;
+`prompt=none` z brakiem sesji albo wymaganym nowym logowaniem daje `login_required`, a w połączeniu z inną wartością
+`invalid_request`. `acr_values=https://refeds.org/profile/mfa` wymusza logowanie tylko dla konta z drugim składnikiem
+(życzenie klienta, OIDC Core §3.1.2.1); konto bez niego dostaje token z faktycznym `acr`. `id_token` niesie `amr`
+(`pwd`, `otp`, `hwk`, `swk`, `user`, `mfa`, `fed` dla konta zewnętrznego) i `acr`: `https://refeds.org/profile/mfa`
+przy `mfa` w `amr`, inaczej `https://refeds.org/profile/sfa`. Kod autoryzacji i rodzina refresh tokenów przenoszą
+`amr` i skrót sesji przeglądarki (`sesja_hash`), więc odświeżenie zachowuje wartości, a zakończenie sesji kończy
+logowania aplikacji wydane z niej. Szczegóły drugiego składnika: `drugi-skladnik.md`.
+
+## 10. Czego dostawca nie robi
+
+- Nie sprawdza atestacji producenta kluczy dostępu.
+- Nie wysyła wylogowania jednokrotnego do klienta bez wpisu w `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA`.
+- Nie przyjmuje odpowiedzi SAML (brak zatwierdzonej biblioteki podpisu XML, ADR-0006).

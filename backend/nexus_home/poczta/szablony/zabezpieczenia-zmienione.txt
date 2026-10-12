@@ -1,0 +1,26 @@
+Zmiana zabezpieczeń
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Na koncie {{ email }} zmieniono zabezpieczenia: {{ zdarzenie }}. Zmiana nastąpiła {{ czas }}.
+
+Szczegóły zmiany
+  Kiedy:       {{ czas }}
+  Urządzenie:  {{ urzadzenie }}
+  Adres IP:    {{ adres_ip }}
+
+Jeśli to Ty — nic więcej nie musisz robić.
+
+Ktoś może mieć dostęp do Twojego konta
+Ustaw nowe hasło od razu: otwórz odzyskiwanie hasła i wpisz ten adres, a potem sprawdź w panelu konta aplikację uwierzytelniającą i klucze dostępu. Potem napisz na {{ email_pomocy }} — pomoc Danaco Nexus sprawdzi zdarzenia na koncie.
+Odzyskaj hasło: {{ link_odzyskiwania }}
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo zmieniono zabezpieczenia konta w Danaco Nexus przypisanego do tego adresu. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}

@@ -1,0 +1,68 @@
+"""Sesje w przeglądarkach i dziennik bezpieczeństwa konta (panel konta)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+
+from nexus_home import dziennik_bezpieczenstwa, konta, sesje_przegladarki
+from nexus_home.api.auth import token_hash
+from nexus_home.config import Settings
+from nexus_home.models.konta import PortalUser
+
+router = APIRouter(prefix="/api/konto", tags=["konto"])
+
+
+def _biezaca(request: Request) -> str:
+    settings: Settings = request.app.state.settings
+    return token_hash(request.cookies.get(settings.cookie_name, ""))
+
+
+@router.get("/sesje")
+async def sesje(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> list[dict[str, Any]]:
+    """Ważne sesje konta w przeglądarkach; ``biezaca`` oznacza tę, z której przyszło żądanie."""
+    async with request.app.state.database.session() as session:
+        return await sesje_przegladarki.lista(session, user.id, _biezaca(request))
+
+
+@router.delete("/sesje/pozostale")
+async def zakoncz_pozostale(
+    request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+) -> dict[str, Any]:
+    """Kończy wszystkie sesje poza bieżącą wraz z logowaniami aplikacji wydanymi z nich."""
+    async with request.app.state.database.session() as session:
+        liczba = await sesje_przegladarki.zakoncz_pozostale(session, user.id, _biezaca(request))
+        dziennik_bezpieczenstwa.zapisz(
+            session,
+            user.id,
+            dziennik_bezpieczenstwa.SESJE_ZAKONCZONE,
+            request=request,
+            szczegoly={"liczba": liczba},
+        )
+    return {"ok": True, "zakonczone": liczba}
+
+
+@router.delete("/sesje/{sesja_id}")
+async def zakoncz_sesje(
+    sesja_id: str, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+) -> dict[str, bool]:
+    """Kończy jedną sesję konta wraz z logowaniami aplikacji wydanymi z niej."""
+    async with request.app.state.database.session() as session:
+        try:
+            await sesje_przegladarki.zakoncz(session, user.id, sesja_id[:64], _biezaca(request))
+        except sesje_przegladarki.BladSesji as blad:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT if blad.biezaca else status.HTTP_404_NOT_FOUND, str(blad)
+            ) from blad
+        dziennik_bezpieczenstwa.zapisz(
+            session, user.id, dziennik_bezpieczenstwa.SESJA_ZAKONCZONA, request=request
+        )
+    return {"ok": True}
+
+
+@router.get("/dziennik")
+async def dziennik(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> list[dict[str, Any]]:
+    """Ostatnie zdarzenia bezpieczeństwa konta, od najnowszego."""
+    wpisy = await dziennik_bezpieczenstwa.ostatnie(request.app.state.database, user.id)
+    return [dziennik_bezpieczenstwa.opis_wpisu(wpis) for wpis in wpisy]

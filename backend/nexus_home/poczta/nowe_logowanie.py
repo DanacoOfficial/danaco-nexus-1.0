@@ -1,0 +1,66 @@
+"""Wiadomość „nowe logowanie”: logowanie z przeglądarki i sieci, których konto nie używało od 90 dni.
+
+Działa wyłącznie przy ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE``. Pierwsze logowanie konta (brak znanych
+urządzeń) niczego nie wysyła, tylko zapisuje odcisk. Wywołuje je ``konta.zaloz_sesje`` w transakcji logowania.
+"""
+
+from __future__ import annotations
+
+import hashlib
+from datetime import timedelta
+
+from fastapi import Request
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from nexus_home.api.auth import client_ip, grupa_adresu
+from nexus_home.config import Settings
+from nexus_home.db import utcnow
+from nexus_home.models.konta import PortalUser
+from nexus_home.models.znane_urzadzenia import ZnaneUrzadzenie
+from nexus_home.poczta import kolejka, wiadomosci
+
+PAMIEC = timedelta(days=90)
+
+
+def odcisk(request: Request) -> str:
+    urzadzenie = wiadomosci.urzadzenie(request.headers.get("user-agent", ""))
+    siec = grupa_adresu(client_ip(request))
+    return hashlib.sha256(f"{urzadzenie}|{siec}".encode()).hexdigest()
+
+
+async def odnotuj(session: AsyncSession, settings: Settings, user: PortalUser, request: Request) -> None:
+    if not settings.poczta_wiadomosci_dodatkowe:
+        return
+    teraz = utcnow()
+    znak = odcisk(request)
+    znane = (await session.scalars(select(ZnaneUrzadzenie).where(ZnaneUrzadzenie.user_id == user.id))).all()
+    obecne = next((wpis for wpis in znane if wpis.odcisk == znak), None)
+    if obecne is not None:
+        swieze = teraz - obecne.ostatnie_at <= PAMIEC
+        obecne.ostatnie_at = teraz
+        if swieze:
+            return
+    else:
+        try:
+            # Punkt zapisu: dwa równoległe logowania z tego samego urządzenia nie mogą przerwać logowania.
+            async with session.begin_nested():
+                session.add(ZnaneUrzadzenie(user_id=user.id, odcisk=znak, pierwsze_at=teraz, ostatnie_at=teraz))
+        except IntegrityError:
+            return
+        if not znane:
+            return
+    kolejka.zakolejkuj(
+        session,
+        wiadomosci.KOD_NOWE_LOGOWANIE,
+        user.email,
+        {
+            "email": user.email,
+            "imie": wiadomosci.imie(user.name),
+            "czas": wiadomosci.data_czas(teraz),
+            "adres_ip": client_ip(request) or "nieznany",
+            "urzadzenie": wiadomosci.urzadzenie(request.headers.get("user-agent", "")),
+        },
+        konto_id=user.id,
+    )
