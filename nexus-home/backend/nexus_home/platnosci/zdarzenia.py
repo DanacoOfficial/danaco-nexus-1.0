@@ -137,8 +137,8 @@ async def _klient_konta(database: Database, konto: str, klient_id: str) -> bool:
     Konto z zapisanym klientem Stripe przyjmuje wyłącznie jego zdarzenia. Konto bez zapisanego klienta
     (zdarzenie bywa doręczone, zanim odpowiedź kasy albo powrót z kasy zapisze klienta, a faktura przed
     subskrypcją) przyjmuje klienta ze zdarzenia tylko wtedy, gdy ten klient nie jest zapisany przy innym
-    koncie Nexus Home; zdarzenie bez klienta nie przyjmuje żadne konto. Obcy produkt na wspólnym koncie Stripe z UUID
-    konta w metadanych i klientem już przypisanym do innego konta nigdy nie zmienia tego konta.
+    koncie Nexus Home; zdarzenie bez klienta nie przyjmuje żadne konto. Obcy produkt na wspólnym koncie
+    Stripe z UUID konta w metadanych i klientem już przypisanym do innego konta nigdy nie zmienia tego konta.
     """
     if not klient_id:
         return False
@@ -223,7 +223,11 @@ async def _powod_pominiecia(
 
 
 async def _dopisz_doladowanie(
-    database: Database, uzytkownik: str, obiekt: dict[str, Any], metadane: dict[str, Any]
+    database: Database,
+    ustawienia: UstawieniaPlatnosci,
+    uzytkownik: str,
+    obiekt: dict[str, Any],
+    metadane: dict[str, Any],
 ) -> None:
     """Dopisuje kredyty z opłaconego doładowania kwotą (przedłużenie dostępu).
 
@@ -239,12 +243,16 @@ async def _dopisz_doladowanie(
     if konto is None:
         logger.warning("Nie rozpoznano konta %r przy doładowaniu — kredyty nie dopisane.", uzytkownik)
         return
-    # Kwota pozycji przed podatkiem: ``amount_total`` z naliczonym VAT nie pasuje do cennika doładowań.
-    kwota = obiekt.get("amount_subtotal") or obiekt.get("amount_total") or metadane.get("kwota_gr")
-    kwota_gr = int(str(kwota or "0") or 0)
+    # Stripe pobiera kwotę brutto (netto z cennika doładowań i VAT ze stawki z konfiguracji, decyzja 63);
+    # kredyty liczy się od kwoty netto, której ta wpłata odpowiada. Wpłata spoza cennika nie daje kredytów.
+    kwota = obiekt.get("amount_total") or obiekt.get("amount_subtotal") or metadane.get("kwota_brutto_gr")
+    kwota_brutto_gr = int(str(kwota or "0") or 0)
+    kwota_gr = kredyty.kwota_netto_z_brutto(kwota_brutto_gr, ustawienia.stawka_vat)
     ile = kredyty.kredyty_za_kwote(kwota_gr)
     if ile <= 0:
-        logger.warning("Doładowanie na %s gr nie daje kredytów — nic nie dopisuję.", kwota_gr)
+        logger.warning(
+            "Wpłata %s gr brutto nie odpowiada cennikowi doładowań — nic nie dopisuję.", kwota_brutto_gr
+        )
         return
     # Klucz sesji zakupu: ponowione zdarzenie nie dopisze kredytów drugi raz.
     klucz = _identyfikator(obiekt) or None
@@ -332,7 +340,7 @@ async def _checkout_zakonczony(
     # Doładowanie kwotą to jednorazowy zakup: nie zakłada ani nie zmienia subskrypcji,
     # dopisuje kredyty i na tym kończy.
     if metadane.get("doladowanie"):
-        await _dopisz_doladowanie(database, uzytkownik, obiekt, metadane)
+        await _dopisz_doladowanie(database, ustawienia, uzytkownik, obiekt, metadane)
         return
     # Pakietów kredytów nie ma w sprzedaży i żadnego nie sprzedano. Sesja z pakietem niczego
     # nie dopisuje ani nie rusza subskrypcji; ostrzeżenie niesie to, czego trzeba do wyjaśnienia.
