@@ -4,7 +4,9 @@
 use keyring::Entry;
 
 const SERVICE: &str = "pl.danaco-core.nexus-mail";
-const ALLOWED_NAMES: &[&str] = &["tokens"];
+/// `tokens`: the Home session; `key-wrap`: the key of the device that seals the secret keys of OpenPGP and S/MIME
+/// (ADR-0096); `local-key`: the key that seals the local copy of the mailbox at rest (ADR-0099).
+const ALLOWED_NAMES: &[&str] = &["tokens", "key-wrap", "local-key"];
 
 fn entry(name: &str) -> Result<Entry, String> {
     if !ALLOWED_NAMES.contains(&name) {
@@ -65,6 +67,7 @@ mod tests {
     #[test]
     fn refuses_names_outside_the_list() {
         assert!(entry("tokens").is_ok());
+        assert!(entry("key-wrap").is_ok());
         assert!(entry("../other").is_err());
         assert_eq!(
             read("password").unwrap_err(),

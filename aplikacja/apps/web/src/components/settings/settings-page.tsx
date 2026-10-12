@@ -10,6 +10,7 @@ import { VacationPanel } from '../vacation-panel';
 import { AppearanceSection } from './appearance-section';
 import { BookingSection } from './booking-section';
 import { CalendarSection } from './calendar-section';
+import { CryptoSection } from './crypto-section';
 import { ConnectSection } from './connect-section';
 import { ExternalAccountsSection } from './external-accounts-section';
 import { CategoriesSection } from './categories-section';
@@ -40,6 +41,7 @@ const LABELS: Record<SettingsSection, MessageKey> = {
   connect: 'connectTitle',
   accounts: 'accountsTitle',
   offline: 'settingsOffline',
+  crypto: 'settingsCrypto',
 };
 
 export interface SettingsPageProps {
@@ -88,6 +90,7 @@ export function SettingsPage({ context, section, onSection }: SettingsPageProps)
             api={context.mail}
             folders={context.mailboxes}
             categories={context.settings.categories}
+            identities={context.identities}
             onClose={context.onClose}
           />
         );
@@ -103,6 +106,8 @@ export function SettingsPage({ context, section, onSection }: SettingsPageProps)
         );
       case 'shortcuts':
         return <ShortcutsSection {...context} />;
+      case 'crypto':
+        return <CryptoSection {...context} />;
       case 'calendar':
         return <CalendarSection {...context} />;
       case 'booking':

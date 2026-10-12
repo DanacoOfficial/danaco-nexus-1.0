@@ -1,10 +1,11 @@
 'use client';
 
+import { Button, Input } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { Domain } from '../client/admin-client';
 import { DomainWizard } from './domain-wizard';
 import { GroupsPanel } from './groups-panel';
-import { buttonClass, inputClass, primaryButtonClass, type SavingPanelProps } from './panel';
+import type { SavingPanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 type Open = { domain: string; view: 'dns' | 'groups' } | null;
@@ -29,27 +30,25 @@ export function DomainsPanel(props: SavingPanelProps) {
                   <span className={domain.verified ? 'text-accent' : 'text-muted'}>
                     {domain.verified ? t.verified : t.unverified}
                   </span>
-                  <button
-                    type="button"
-                    className={buttonClass}
+                  <Button
+                    size="sm"
                     aria-label={`${t.dnsRecords} ${domain.name}`}
                     onClick={() => {
                       setOpen({ domain: domain.name, view: 'dns' });
                     }}
                   >
                     {t.dnsRecords}
-                  </button>
+                  </Button>
                   {domain.verified ? (
-                    <button
-                      type="button"
-                      className={buttonClass}
+                    <Button
+                      size="sm"
                       aria-label={`${t.groups} ${domain.name}`}
                       onClick={() => {
                         setOpen({ domain: domain.name, view: 'groups' });
                       }}
                     >
                       {t.groups}
-                    </button>
+                    </Button>
                   ) : null}
                 </li>
               ))}
@@ -81,20 +80,17 @@ export function DomainsPanel(props: SavingPanelProps) {
           }, onError);
         }}
       >
-        <label className="flex flex-col gap-1">
-          {t.domainName}
-          <input
-            className={inputClass}
-            value={name}
-            placeholder="firma.pl"
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-          />
-        </label>
-        <button type="submit" className={primaryButtonClass} disabled={!name.trim()}>
+        <Input
+          label={t.domainName}
+          value={name}
+          placeholder="firma.pl"
+          onChange={(event) => {
+            setName(event.target.value);
+          }}
+        />
+        <Button type="submit" variant="primary" disabled={!name.trim()}>
           {t.addDomain}
-        </button>
+        </Button>
       </form>
     </div>
   );

@@ -9,8 +9,9 @@ import {
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { TokenVerifier } from './auth.js';
-import { PORTAL, PortalController, ProblemFilter, VERIFIER } from './portal.controller.js';
+import { LIMITER, PORTAL, PortalController, ProblemFilter, VERIFIER } from './portal.controller.js';
 import type { PortalService } from './portal.service.js';
+import { RequestLimiter } from './rate-limit.js';
 
 @Controller('health')
 export class HealthController {
@@ -23,6 +24,10 @@ export class HealthController {
 export interface AdminDependencies {
   portal: PortalService;
   verify: TokenVerifier;
+  /** Reverse proxies in front of the API (the gateway): the client address is the entry that many places from the end. */
+  trustedProxyHops?: number;
+  /** Clock of the request limits, in milliseconds; tests pass their own. */
+  clock?: () => number;
 }
 
 @Module({})
@@ -34,6 +39,7 @@ export class AppModule {
       providers: [
         { provide: PORTAL, useValue: dependencies.portal },
         { provide: VERIFIER, useValue: dependencies.verify },
+        { provide: LIMITER, useValue: new RequestLimiter(dependencies.clock) },
       ],
     };
   }
@@ -87,5 +93,7 @@ export async function createApp(
     }),
   );
   app.disable('x-powered-by');
+  // Without this the address of every caller behind the gateway is the gateway's own.
+  app.set('trust proxy', dependencies.trustedProxyHops ?? 0);
   return app;
 }

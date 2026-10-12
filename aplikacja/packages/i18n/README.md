@@ -1,8 +1,9 @@
 # @nexus-mail/i18n
 
 Teksty interfejsu Nexus Mail: klucze, odmiana przez liczebnik po polsku, formatowanie dat i liczb, języki `pl` i `en`.
-Pakiet jest wspólny dla webmaila, Account Center, panelu administratora, aplikacji mobilnej i desktopowej. Przenoszenie tekstów
-istniejących aplikacji do pakietu należy do zespołów tych aplikacji (MK-017, MK-054, MK-110).
+Pakiet jest wspólny dla webmaila, Account Center, panelu administratora, aplikacji mobilnej i desktopowej. Aplikacje natywne
+używają go w całości (katalogi i tłumacz). Account Center i panel administratora zostają przy własnych typowanych katalogach kluczy,
+ale całą logikę biorą stąd (ADR-0088): język z `Accept-Language`, parametry, liczebniki, rozmiary i czas. Przejście webmaila: zakres W2.
 
 ## Zasady
 
@@ -25,6 +26,18 @@ translator.t('mail.unreadCount', { count: 3 }); // 3 nieprzeczytane wiadomości
 translator.formatDate(message.receivedAt, 'dateTime');
 translator.formatRelativeTime(message.receivedAt); // 5 minut temu
 const labels = componentLabels(translator); // gotowe etykiety komponentów design systemu
+```
+
+Aplikacja z własnymi kluczami (panele web):
+
+```ts
+import { countText, formatDuration, formatSize, formatText, localeFromAcceptLanguage } from '@nexus-mail/i18n';
+
+localeFromAcceptLanguage(request.headers.get('accept-language')); // 'pl' albo 'en', kolejność wg q
+formatText('pl', 'Pokazano {n} z {total}', { n: 3, total: 1234 });
+countText('pl', { one: '{count} dzień', few: '{count} dni', many: '{count} dni', other: '{count} dnia' }, 5); // 5 dni
+formatSize('pl', 1.5 * 1024 ** 3); // 1,5 GB
+formatDuration('pl', 300); // 5 min
 ```
 
 React (web i React Native): `import { I18nProvider, useI18n } from '@nexus-mail/i18n/react'`. Aplikacja z własnymi kluczami

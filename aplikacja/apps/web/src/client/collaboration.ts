@@ -23,9 +23,12 @@ import {
   noteFolderBackend,
   type Store,
 } from '@nexus-mail/sync';
-import { CalendarController, type FeedContent } from './calendar-controller';
-import { ContactsController } from './contacts-controller';
-import { NotesController } from './notes-controller';
+import {
+  CalendarController,
+  ContactsController,
+  type FeedContent,
+  NotesController,
+} from '@nexus-mail/client-core';
 
 const HIDDEN_FEEDS_KEY = 'nm-hidden-feeds';
 

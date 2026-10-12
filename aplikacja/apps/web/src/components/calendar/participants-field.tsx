@@ -2,7 +2,7 @@
 
 import type { DirectoryEntry, Participant } from '@nexus-mail/jmap-client';
 import { useEffect, useState } from 'react';
-import type { Suggestion } from '../../client/contacts-controller';
+import type { Suggestion } from '@nexus-mail/client-core';
 import type { MessageKey } from '../../i18n/messages';
 
 const ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

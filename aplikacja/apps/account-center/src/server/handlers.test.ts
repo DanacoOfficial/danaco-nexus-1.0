@@ -208,6 +208,7 @@ describe('Account Center routes', () => {
       webmailUrl: 'https://mail.example.com',
       homeAccountUrl: 'https://home.example.com/konto',
       homeSecurityUrl: 'https://home.example.com/konto#bezpieczenstwo',
+      captchaSiteKey: null,
     });
     const check = await availability(
       new Request(`${PUBLIC}/api/availability?localPart=a&domain=example.com`, { headers: { cookie } }),
@@ -359,5 +360,150 @@ describe('Account Center routes', () => {
     await expect(
       mailboxes(new Request(`${PUBLIC}/api/mailboxes`, { headers: { cookie: broken.cookie } })),
     ).rejects.toThrow('network down');
+  });
+});
+
+describe('attempt limits of the checks', () => {
+  const check = (cookie: string, headers: Record<string, string> = {}, extra = '') =>
+    availability(
+      new Request(`${PUBLIC}/api/availability?localPart=a&domain=example.com${extra}`, {
+        headers: { cookie, ...headers },
+      }),
+    );
+  const seenAvailability = () => {
+    const urls: string[] = [];
+    return {
+      urls,
+      respond: (url: string) => {
+        urls.push(url);
+        return Response.json({ address: 'a@example.com', available: true, reason: null, reasonCode: null });
+      },
+    };
+  };
+
+  it('answers 429 with Retry-After once the session has used its checks, and does not ask the control plane', async () => {
+    const seen = seenAvailability();
+    const { cookie } = await install(seen.respond);
+    const sessionId = cookie.slice(cookie.indexOf('=') + 1, cookie.indexOf(';'));
+    counters.values.set(`nexus-account-center:limit:availability:session:${sessionId}`, 120);
+    const limited = await check(cookie, { 'x-forwarded-for': '203.0.113.5' });
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('retry-after')).toBe('600');
+    expect(limited.headers.get('content-type')).toBe('application/problem+json');
+    expect(await limited.json()).toMatchObject({
+      type: 'https://docs.danaco-nexus.pl/problems/too-many-attempts',
+      retryAfterSeconds: 600,
+    });
+    expect(seen.urls).toEqual([]);
+  });
+
+  it('counts per address too and tells the time left when the store knows it', async () => {
+    const seen = seenAvailability();
+    const { cookie } = await install(seen.respond);
+    Object.assign(counters, { ttl: () => Promise.resolve(42) });
+    counters.values.set('nexus-account-center:limit:availability:ip:198.51.100.7', 600);
+    const limited = await check(cookie, { 'x-forwarded-for': '198.51.100.7' });
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('retry-after')).toBe('42');
+    // Another address is not affected by the first one's limit.
+    expect((await check(cookie, { 'x-forwarded-for': '198.51.100.8' })).status).toBe(200);
+  });
+
+  it('lets a normal run of checks through and counts each of them', async () => {
+    const seen = seenAvailability();
+    const { cookie } = await install(seen.respond);
+    for (let index = 0; index < 5; index += 1) expect((await check(cookie)).status).toBe(200);
+    expect(seen.urls).toHaveLength(5);
+    expect(counters.values.get('nexus-account-center:limit:availability:ip:unknown')).toBe(5);
+    expect(counters.expiries.get('nexus-account-center:limit:availability:ip:unknown')).toBe(600);
+  });
+
+  it('counts verifying and adding domains per session and refuses beyond the limit', async () => {
+    const seen: string[] = [];
+    const { cookie } = await install((url, init) => {
+      seen.push(`${init?.method ?? 'GET'} ${url}`);
+      return Response.json({ ready: true, checks: [] });
+    });
+    const sessionId = cookie.slice(cookie.indexOf('=') + 1, cookie.indexOf(';'));
+    const request = (method: string) =>
+      new Request(`${PUBLIC}/api/domains/firma.example/verify`, {
+        method,
+        headers: { cookie, origin: PUBLIC, 'x-requested-with': 'nexus' },
+      });
+    expect((await domainRoute(request('POST'), 'firma.example', true)).status).toBe(200);
+    expect(counters.values.get(`nexus-account-center:limit:domain:session:${sessionId}`)).toBe(1);
+    counters.values.set(`nexus-account-center:limit:domain:session:${sessionId}`, 30);
+    const limited = await domainRoute(request('POST'), 'firma.example', true);
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('retry-after')).toBe('3600');
+    const add = await domainRoute(
+      new Request(`${PUBLIC}/api/domains`, {
+        method: 'POST',
+        headers: { cookie, origin: PUBLIC, 'x-requested-with': 'nexus', 'content-type': 'application/json' },
+        body: JSON.stringify({ name: 'nowa.example' }),
+      }),
+    );
+    expect(add.status).toBe(429);
+    expect(seen).toHaveLength(1);
+    // Reading the list and the records is not a probe and is not counted.
+    const list = await domainRoute(
+      new Request(`${PUBLIC}/api/domains`, { headers: { cookie, 'x-requested-with': 'nexus' } }),
+    );
+    expect(list.status).toBe(200);
+  });
+});
+
+describe('captcha', () => {
+  it('takes the site key from the platform and leaves it out while the captcha is off or unknown', async () => {
+    const answer = (settings: unknown, status = 200) => (url: string) =>
+      url.endsWith('/v1/me/captcha') ? Response.json(settings, { status }) : Response.json([]);
+    const keyFor = async (respond: (url: string) => Response) => {
+      useRuntime(null);
+      const { cookie } = await install(respond);
+      const overview = await mailboxes(new Request(`${PUBLIC}/api/mailboxes`, { headers: { cookie } }));
+      return ((await overview.json()) as { captchaSiteKey: string | null }).captchaSiteKey;
+    };
+    expect(await keyFor(answer({ required: true, provider: 'turnstile', siteKey: '0x4AAAA-site' }))).toBe(
+      '0x4AAAA-site',
+    );
+    expect(await keyFor(answer({ required: false, provider: null, siteKey: null }))).toBeNull();
+    expect(await keyFor(answer({ title: 'unknown' }, 404))).toBeNull();
+  });
+
+  it('passes the token of a mailbox request on to the control plane and sends none with a check', async () => {
+    const bodies: string[] = [];
+    const urls: string[] = [];
+    const { cookie } = await install((url, init) => {
+      if (init?.method === 'POST') {
+        bodies.push(String(init.body));
+        return Response.json({ id: 'm', address: 'a@example.com', usedBytes: 0, quotaBytes: 1 }, { status: 201 });
+      }
+      urls.push(url);
+      return Response.json({ address: 'a@example.com', available: true, reason: null });
+    });
+    await create(post({ localPart: 'a', domain: 'example.com', captchaToken: 'token-1' }, cookie));
+    expect(JSON.parse(bodies[0] ?? '{}')).toMatchObject({ captchaToken: 'token-1' });
+    await create(post({ localPart: 'b', domain: 'example.com' }, cookie));
+    expect(JSON.parse(bodies[1] ?? '{}')).not.toHaveProperty('captchaToken');
+    // A token sent with a check is not passed on: the platform does not verify it there and the token is single-use.
+    await availability(
+      new Request(`${PUBLIC}/api/availability?localPart=a&domain=example.com&captchaToken=token-2`, {
+        headers: { cookie },
+      }),
+    );
+    expect(urls.at(-1)).not.toContain('captchaToken');
+    await availability(
+      new Request(`${PUBLIC}/api/availability?localPart=a&domain=example.com`, { headers: { cookie } }),
+    );
+    expect(urls.at(-1)).not.toContain('captchaToken');
+  });
+
+  it('refuses an empty or oversized token as a malformed request', async () => {
+    const { cookie } = await install(() => Response.json({}));
+    expect((await create(post({ localPart: 'a', domain: 'example.com', captchaToken: '' }, cookie))).status).toBe(400);
+    expect(
+      (await create(post({ localPart: 'a', domain: 'example.com', captchaToken: 'x'.repeat(5000) }, cookie)))
+        .status,
+    ).toBe(400);
   });
 });

@@ -1,37 +1,33 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
+import * as Sharing from 'expo-sharing';
 import {
   Button,
   CalendarGrid,
-  Dialog,
+  Chip,
   EmptyState,
-  Input,
   type NativeTheme,
-  Select,
   useStyles,
   useToast,
 } from '@nexus-mail/design-system/native-ui';
 import {
   type CalendarController,
   describeError,
-  type EventForm,
-  eventFromForm,
-  EventFormError,
-  eventsOnDay,
-  formFromEvent,
-  monthRange,
-  ownParticipation,
-  type Repeat,
-  toLocalString,
+  type EditedEvent,
+  type EventDraftDefaults,
+  saveCalendarEvent,
+  type SeriesScope,
 } from '@nexus-mail/client-core';
-import { expandEvents } from '@nexus-mail/domain';
-import type { CalendarEvent } from '@nexus-mail/jmap-client';
-import { DateTimeField } from '../../components/date-time-field';
+import { useObservable } from '@nexus-mail/client-core/react';
+import { addDaysLocal, expandEvents, type Occurrence } from '@nexus-mail/domain';
+import { canWrite, type CalendarEvent, type EventInput } from '@nexus-mail/jmap-client';
+import { CalendarsManager } from '../../components/calendars-manager';
+import { EventEditor } from '../../components/event-editor';
 import { Screen } from '../../components/screen';
 import { LoadingState } from '../../components/states';
-import { useObservable } from '@nexus-mail/client-core/react';
 import { useAccount } from '../../runtime/account-provider';
 import { useUi } from '../../runtime/ui-context';
+import { pickFiles, readFile, saveToCache } from '../../share/files';
 
 function createStyles(theme: NativeTheme) {
   const { color, space, fontSize, fontWeight } = theme;
@@ -51,6 +47,7 @@ function createStyles(theme: NativeTheme) {
       fontWeight: fontWeight.bold,
       textTransform: 'capitalize',
     },
+    modes: { flexDirection: 'row', gap: space[2], paddingHorizontal: space[3] },
     day: { gap: space[2], padding: space[3] },
     dayTitle: {
       color: color.text,
@@ -58,28 +55,36 @@ function createStyles(theme: NativeTheme) {
       fontSize: fontSize.md,
       fontWeight: fontWeight.semibold,
     },
-    event: {
-      flexDirection: 'row',
-      gap: space[3],
-      minHeight: theme.control.lg,
-      alignItems: 'center',
-      padding: space[2],
-      borderWidth: 1,
-      borderColor: color.border,
-      borderRadius: theme.radius.md,
-      backgroundColor: color.raised,
-    },
-    time: { minWidth: 72, color: color.textSecondary, fontFamily: theme.fontFamily, fontSize: fontSize.sm },
-    eventTitle: { flex: 1, color: color.text, fontFamily: theme.fontFamily, fontSize: fontSize.md },
-    form: { gap: space[3] },
+    time: { color: color.textSecondary, fontFamily: theme.fontFamily, fontSize: fontSize.sm },
     row: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-    problem: { color: color.textDanger, fontFamily: theme.fontFamily },
   } as const;
 }
 
+type Mode = 'day' | 'week' | 'month' | 'agenda';
+
 const DEVICE_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
-const parseLocal = (value: string) => new Date(value.length === 10 ? `${value}T00:00:00` : value);
-const REPEATS: Repeat[] = ['none', 'daily', 'weekly', 'monthly', 'yearly'];
+const WEEK_STARTS_ON = 1;
+const AGENDA_DAYS = 14;
+const localDay = (date: Date) => date.toLocaleDateString('sv-SE');
+
+/** Start and end of what a view shows, as instants; `date` is any day inside it. */
+function rangeOf(mode: Mode, date: Date): { from: Date; to: Date } {
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  if (mode === 'day') return { from: day, to: new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1) };
+  if (mode === 'agenda')
+    return { from: day, to: new Date(day.getFullYear(), day.getMonth(), day.getDate() + AGENDA_DAYS) };
+  if (mode === 'week') {
+    const back = (day.getDay() - WEEK_STARTS_ON + 7) % 7;
+    const from = new Date(day.getFullYear(), day.getMonth(), day.getDate() - back);
+    return { from, to: new Date(from.getFullYear(), from.getMonth(), from.getDate() + 7) };
+  }
+  const first = new Date(day.getFullYear(), day.getMonth(), 1);
+  const back = (first.getDay() - WEEK_STARTS_ON + 7) % 7;
+  const from = new Date(first.getFullYear(), first.getMonth(), 1 - back);
+  const last = new Date(day.getFullYear(), day.getMonth() + 1, 0);
+  const forward = (WEEK_STARTS_ON + 6 - last.getDay() + 7) % 7;
+  return { from, to: new Date(last.getFullYear(), last.getMonth(), last.getDate() + forward + 1) };
+}
 
 export default function CalendarScreen() {
   const { collaboration } = useAccount();
@@ -88,112 +93,153 @@ export default function CalendarScreen() {
   return <Calendar planner={collaboration.planner} />;
 }
 
+interface Editing extends EditedEvent {
+  occurrence: Occurrence | null;
+  defaults: EventDraftDefaults;
+  readOnly: boolean;
+}
+
 function Calendar({ planner }: { planner: CalendarController }) {
   const styles = useStyles(createStyles);
   const toast = useToast();
   const { translator } = useUi();
   const t = translator.t;
-  const { identities } = useAccount();
+  const { identities, collaboration } = useAccount();
   const ownAddress = identities[0]?.email ?? '';
   const state = useObservable(planner);
   const today = useMemo(() => new Date(), []);
+  const [mode, setMode] = useState<Mode>('month');
   const [date, setDate] = useState(today);
   const [selected, setSelected] = useState(today);
-  const [editing, setEditing] = useState<{
-    id: string | null;
-    form: EventForm;
-    event: CalendarEvent | null;
-  } | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Editing | null>(null);
+  const [managing, setManaging] = useState(false);
 
-  const range = useMemo(() => monthRange(date, 1), [date]);
-
-  // Series are expanded here, on the copy held on the phone, so the month works without a connection.
-  const shown = useMemo(
-    () =>
-      expandEvents(
-        [...state.objects, ...state.feeds.flatMap((feed) => feed.events)].filter(
-          (event) => event['@type'] !== 'Task',
-        ),
-        range.from,
-        range.to,
-        DEVICE_ZONE,
-      ).map((occurrence) => ({
-        key: occurrence.key,
-        eventId: occurrence.eventId,
-        event: occurrence.event,
-        interval: { start: occurrence.start, end: occurrence.end, allDay: occurrence.allDay },
-      })),
-    [state.objects, state.feeds, range],
+  const range = useMemo(() => rangeOf(mode, date), [mode, date]);
+  const hidden = useMemo(
+    () => new Set(state.calendars.filter((calendar) => calendar.isVisible === false).map((calendar) => calendar.id)),
+    [state.calendars],
   );
-  const gridEvents = shown.map(({ key, event, interval }) => ({
-    id: key,
-    title: event.title || t('calendar.untitled'),
-    start: interval.start,
-    end: interval.end,
-    allDay: interval.allDay,
+  const visibleObjects = useMemo(
+    () =>
+      state.objects.filter(
+        (object) =>
+          object['@type'] !== 'Task' &&
+          (Object.keys(object.calendarIds).length === 0 || Object.keys(object.calendarIds).some((id) => !hidden.has(id))),
+      ),
+    [state.objects, hidden],
+  );
+  const feedEvents = useMemo(
+    () => state.feeds.filter((feed) => !state.hiddenFeeds.includes(feed.id)).flatMap((feed) => feed.events),
+    [state.feeds, state.hiddenFeeds],
+  );
+
+  // Series are expanded here, on the copy held on the phone, so the views work without a connection.
+  const shown = useMemo(
+    () => expandEvents([...visibleObjects, ...feedEvents], range.from, range.to, DEVICE_ZONE),
+    [visibleObjects, feedEvents, range],
+  );
+  const gridEvents = shown.map((occurrence) => ({
+    id: occurrence.key,
+    title: occurrence.event.title || t('calendar.untitled'),
+    start: occurrence.start,
+    end: occurrence.end,
+    allDay: occurrence.allDay,
   }));
-  const dayEvents = eventsOnDay(shown, selected);
+  const onDay = (day: string) =>
+    shown.filter((occurrence) => occurrence.localStart.slice(0, 10) <= day && occurrence.localEnd.slice(0, 10) >= day);
 
   const fail = (error: unknown) => {
     const human = describeError(error);
     toast.show({ title: t(human.key, human.params), tone: 'danger' });
   };
 
-  const blank = (): EventForm => {
-    const start = new Date(selected.getFullYear(), selected.getMonth(), selected.getDate(), 9);
-    return {
-      title: '',
-      start: toLocalString(start).slice(0, 16),
-      end: toLocalString(new Date(start.getTime() + 3_600_000)).slice(0, 16),
-      allDay: false,
-      location: '',
-      description: '',
-      guests: [],
-      repeat: 'none',
-    };
+  const writable = state.calendars.filter(canWrite);
+  const defaultCalendar = writable.find((entry) => entry.isDefault) ?? writable[0];
+  const defaultsAt = (day: string): EventDraftDefaults => ({
+    calendarId: defaultCalendar?.id ?? '',
+    timeZone: DEVICE_ZONE,
+    start: `${day}T09:00:00`,
+    minutes: 60,
+    reminder: null,
+  });
+
+  const open = (key: string) => {
+    const occurrence = shown.find((entry) => entry.key === key);
+    if (!occurrence) return;
+    const master = state.objects.find((object) => object.id === occurrence.eventId);
+    // Calendars from the web cannot be changed.
+    if (!master) {
+      setEditing({ event: occurrence.event, occurrence, defaults: defaultsAt(occurrence.localStart.slice(0, 10)), readOnly: true });
+      return;
+    }
+    const calendar = state.calendars.find((entry) => master.calendarIds[entry.id]);
+    setEditing({
+      event: master,
+      occurrence,
+      defaults: defaultsAt(occurrence.localStart.slice(0, 10)),
+      readOnly: calendar ? !canWrite(calendar) : false,
+    });
   };
 
-  const save = async () => {
-    if (!editing) return;
-    const calendar = state.calendars.find((entry) => entry.isDefault) ?? state.calendars[0];
-    if (!calendar) return;
+  const move = (direction: -1 | 1) => {
+    const days = mode === 'day' ? 1 : mode === 'week' ? 7 : mode === 'agenda' ? AGENDA_DAYS : 0;
+    setDate(
+      days === 0
+        ? new Date(date.getFullYear(), date.getMonth() + direction, 1)
+        : new Date(`${addDaysLocal(`${localDay(date)}T00:00:00`, days * direction).slice(0, 10)}T12:00:00`),
+    );
+  };
+
+  const importFile = async () => {
+    if (!defaultCalendar) return;
     try {
-      await planner.saveEvent(eventFromForm(editing.form, calendar.id, DEVICE_ZONE), editing.event ?? undefined);
-      setEditing(null);
-      setProblem(null);
+      const [file] = await pickFiles();
+      if (!file) return;
+      const text = new TextDecoder().decode(await readFile(file.path));
+      const count = await planner.importIcs(text, defaultCalendar.id, DEVICE_ZONE);
+      toast.show({ title: t('calendar.imported', { count }), tone: 'success' });
     } catch (error) {
-      if (error instanceof EventFormError) setProblem(t('calendar.invalidRange'));
-      else fail(error);
+      fail(error);
     }
   };
 
-  const change = (patch: Partial<EventForm>) => {
-    setEditing((current) => (current ? { ...current, form: { ...current.form, ...patch } } : current));
+  const exportFile = async () => {
+    try {
+      const uri = saveToCache('kalendarz.ics', new TextEncoder().encode(planner.exportIcs([], t('calendar.title'))));
+      await Sharing.shareAsync(uri, { mimeType: 'text/calendar', dialogTitle: t('calendar.export') });
+    } catch (error) {
+      fail(error);
+    }
   };
-  const own = editing?.event ? ownParticipation(editing.event, ownAddress) : null;
-  const repeatLabels: Record<Repeat, string> = {
-    none: t('calendar.repeatNone'),
-    daily: t('calendar.repeatDaily'),
-    weekly: t('calendar.repeatWeekly'),
-    monthly: t('calendar.repeatMonthly'),
-    yearly: t('calendar.repeatYearly'),
-  };
+
+  const days = Array.from({ length: mode === 'agenda' ? AGENDA_DAYS : 1 }, (_, index) =>
+    addDaysLocal(`${localDay(mode === 'day' || mode === 'agenda' ? date : selected)}T00:00:00`, index).slice(0, 10),
+  );
+  const modes: { id: Mode; label: string }[] = [
+    { id: 'day', label: t('calendar.day') },
+    { id: 'week', label: t('calendar.week') },
+    { id: 'month', label: t('calendar.month') },
+    { id: 'agenda', label: t('calendar.agenda') },
+  ];
+  const item = (occurrence: Occurrence) => (
+    <Button
+      key={occurrence.key}
+      variant="ghost"
+      title={`${occurrence.allDay ? t('calendar.allDay') : translator.formatDate(occurrence.start, 'time')}  ${occurrence.event.title || t('calendar.untitled')}`}
+      onPress={() => {
+        open(occurrence.key);
+      }}
+    />
+  );
 
   return (
     <Screen>
       <View style={styles.bar}>
         <Text style={styles.heading} accessibilityRole="header">
-          {translator.formatDate(date, 'monthYear')}
+          {translator.formatDate(date, mode === 'month' ? 'monthYear' : 'dateLong')}
         </Text>
         <View style={styles.row}>
-          <Button
-            title={t('calendar.previous')}
-            size="sm"
-            onPress={() => {
-              setDate(new Date(date.getFullYear(), date.getMonth() - 1, 1));
-            }}
-          />
+          <Button title={t('calendar.previous')} size="sm" onPress={() => { move(-1); }} />
           <Button
             title={t('calendar.today')}
             size="sm"
@@ -202,199 +248,117 @@ function Calendar({ planner }: { planner: CalendarController }) {
               setSelected(today);
             }}
           />
-          <Button
-            title={t('calendar.next')}
-            size="sm"
-            onPress={() => {
-              setDate(new Date(date.getFullYear(), date.getMonth() + 1, 1));
-            }}
-          />
+          <Button title={t('calendar.next')} size="sm" onPress={() => { move(1); }} />
         </View>
         <Button
           title={t('calendar.newEvent')}
           variant="primary"
           size="sm"
+          disabled={!defaultCalendar}
           onPress={() => {
-            setEditing({ id: null, form: blank(), event: null });
+            setEditing({ event: null, occurrence: null, defaults: defaultsAt(localDay(selected)), readOnly: false });
           }}
         />
       </View>
+      <ScrollView horizontal style={{ flexGrow: 0 }} contentContainerStyle={styles.modes}>
+        {modes.map((entry) => (
+          <Chip
+            key={entry.id}
+            title={entry.label}
+            selected={mode === entry.id}
+            onPress={() => {
+              setMode(entry.id);
+            }}
+          />
+        ))}
+        <Button title={t('calendar.calendars')} size="sm" onPress={() => { setManaging(true); }} />
+        <Button title={t('calendar.import')} size="sm" disabled={!defaultCalendar} onPress={() => void importFile()} />
+        <Button title={t('calendar.export')} size="sm" onPress={() => void exportFile()} />
+      </ScrollView>
       {!state.loaded ? <LoadingState /> : null}
       {state.pending > 0 ? <Text style={styles.time}>{t('offline.pending', { count: state.pending })}</Text> : null}
       {state.loaded ? (
         <ScrollView>
-          <CalendarGrid
-            date={date}
-            selected={selected}
-            today={today}
-            events={gridEvents}
-            locale={translator.locale}
-            weekStartsOn={1}
-            labels={{
-              grid: translator.formatDate(date, 'monthYear'),
-              events: (count) => t('calendar.eventCount', { count }),
-            }}
-            onSelectDate={setSelected}
-          />
-          <View style={styles.day}>
-            <Text style={styles.dayTitle}>{translator.formatDate(selected, 'dateLong')}</Text>
-            {dayEvents.length === 0 ? (
-              <EmptyState title={t('calendar.noEvents')} />
-            ) : (
-              dayEvents.map(({ key, eventId, event, interval }) => (
-                <Button
-                  key={key}
-                  variant="ghost"
-                  title={`${interval.allDay ? t('calendar.allDay') : translator.formatDate(interval.start, 'time')}  ${event.title || t('calendar.untitled')}`}
-                  onPress={() => {
-                    // Calendars from the web cannot be changed; a series is edited as a whole.
-                    const master = state.objects.find((object) => object.id === eventId);
-                    const form = master ? formFromEvent(master) : null;
-                    if (master && form) setEditing({ id: master.id, form, event: master });
-                  }}
-                />
-              ))
-            )}
-          </View>
+          {mode === 'month' || mode === 'week' ? (
+            <>
+              <CalendarGrid
+                date={date}
+                selected={selected}
+                today={today}
+                mode={mode}
+                events={gridEvents}
+                locale={translator.locale}
+                weekStartsOn={WEEK_STARTS_ON}
+                labels={{
+                  grid: translator.formatDate(date, 'monthYear'),
+                  events: (count) => t('calendar.eventCount', { count }),
+                }}
+                onSelectDate={setSelected}
+              />
+              <View style={styles.day}>
+                <Text style={styles.dayTitle}>{translator.formatDate(selected, 'dateLong')}</Text>
+                {onDay(localDay(selected)).length === 0 ? (
+                  <EmptyState title={t('calendar.noEvents')} />
+                ) : (
+                  onDay(localDay(selected)).map(item)
+                )}
+              </View>
+            </>
+          ) : (
+            <View style={styles.day}>
+              {days.map((day) =>
+                onDay(day).length === 0 && mode === 'agenda' ? null : (
+                  <View key={day} style={styles.day}>
+                    <Text style={styles.dayTitle}>{translator.formatDate(`${day}T12:00:00`, 'dateLong')}</Text>
+                    {onDay(day).length === 0 ? <EmptyState title={t('calendar.noEvents')} /> : onDay(day).map(item)}
+                  </View>
+                ),
+              )}
+              {mode === 'agenda' && shown.length === 0 ? <EmptyState title={t('calendar.noEvents')} /> : null}
+            </View>
+          )}
         </ScrollView>
       ) : null}
-      <Dialog
-        visible={editing !== null}
+      {editing ? (
+        <EventEditor
+          calendars={writable}
+          event={editing.event}
+          occurrence={editing.occurrence}
+          defaults={editing.defaults}
+          objects={state.objects}
+          zone={DEVICE_ZONE}
+          readOnly={editing.readOnly}
+          ownAddress={ownAddress}
+          ownName={identities[0]?.name ?? ''}
+          people={collaboration.people}
+          principals={collaboration.principals}
+          onSave={(input: EventInput, scope: SeriesScope | null, current: EditedEvent) =>
+            saveCalendarEvent(planner, input, scope, current, DEVICE_ZONE)
+          }
+          onDelete={async (scope) => {
+            const event: CalendarEvent | null = editing.event;
+            if (!event) return;
+            if (scope && editing.occurrence) await planner.removeOccurrence(event, editing.occurrence, scope, DEVICE_ZONE);
+            else await planner.removeObject(event.id);
+          }}
+          onRespond={async (key, status, comment) => {
+            if (editing.event) await planner.respond(editing.event, key, status, comment);
+          }}
+          onClose={() => {
+            setEditing(null);
+          }}
+        />
+      ) : null}
+      <CalendarsManager
+        visible={managing}
+        planner={planner}
+        calendars={state.calendars}
+        principals={collaboration.principals}
+        onProblem={fail}
         onClose={() => {
-          setEditing(null);
-          setProblem(null);
+          setManaging(false);
         }}
-        title={editing?.id ? editing.form.title || t('calendar.untitled') : t('calendar.newEvent')}
-        closeLabel={t('actions.close')}
-        dismissOnBackdrop={false}
-        footer={
-          <>
-            {editing?.id ? (
-              <Button
-                title={t('calendar.deleteEvent')}
-                variant="danger"
-                onPress={() => {
-                  void (async () => {
-                    try {
-                      await planner.removeObject(editing.id ?? '');
-                      setEditing(null);
-                    } catch (error) {
-                      fail(error);
-                    }
-                  })();
-                }}
-              />
-            ) : null}
-            <Button title={t('actions.save')} variant="primary" onPress={() => void save()} />
-          </>
-        }
-      >
-        {editing ? (
-          <ScrollView contentContainerStyle={styles.form}>
-            {own ? (
-              <View style={styles.row}>
-                {(['accepted', 'tentative', 'declined'] as const).map((status) => (
-                  <Button
-                    key={status}
-                    size="sm"
-                    variant={status === 'accepted' ? 'primary' : 'secondary'}
-                    title={t(
-                      status === 'accepted'
-                        ? 'calendar.accept'
-                        : status === 'tentative'
-                          ? 'calendar.tentative'
-                          : 'calendar.decline',
-                    )}
-                    onPress={() => {
-                      void (async () => {
-                        try {
-                          if (editing.event) await planner.respond(editing.event, own.id, status);
-                          setEditing(null);
-                        } catch (error) {
-                          fail(error);
-                        }
-                      })();
-                    }}
-                  />
-                ))}
-              </View>
-            ) : null}
-            <Input
-              label={t('calendar.eventTitle')}
-              value={editing.form.title}
-              onChangeText={(title) => {
-                change({ title });
-              }}
-            />
-            <DateTimeField
-              label={t('calendar.start')}
-              value={parseLocal(editing.form.start)}
-              dateOnly={editing.form.allDay}
-              onChange={(value) => {
-                change({ start: toLocalString(value).slice(0, editing.form.allDay ? 10 : 16) });
-              }}
-            />
-            <DateTimeField
-              label={t('calendar.end')}
-              value={parseLocal(editing.form.end)}
-              dateOnly={editing.form.allDay}
-              onChange={(value) => {
-                change({ end: toLocalString(value).slice(0, editing.form.allDay ? 10 : 16) });
-              }}
-            />
-            <Button
-              title={t('calendar.allDay')}
-              variant={editing.form.allDay ? 'primary' : 'secondary'}
-              size="sm"
-              onPress={() => {
-                change({
-                  allDay: !editing.form.allDay,
-                  start: editing.form.start.slice(0, editing.form.allDay ? 16 : 10),
-                  end: editing.form.end.slice(0, editing.form.allDay ? 16 : 10),
-                });
-              }}
-            />
-            <Input
-              label={t('calendar.location')}
-              value={editing.form.location}
-              onChangeText={(location) => {
-                change({ location });
-              }}
-            />
-            <Input
-              label={t('calendar.guests')}
-              value={editing.form.guests.join(', ')}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              onChangeText={(text) => {
-                change({ guests: text.split(/[,;]/).map((guest) => guest.trim()) });
-              }}
-            />
-            <Select
-              label={t('calendar.repeat')}
-              value={editing.form.repeat}
-              closeLabel={t('actions.close')}
-              options={REPEATS.map((value) => ({ value, label: repeatLabels[value] }))}
-              onChange={(value) => {
-                change({ repeat: value as Repeat });
-              }}
-            />
-            <Input
-              label={t('calendar.description')}
-              multiline
-              value={editing.form.description}
-              onChangeText={(description) => {
-                change({ description });
-              }}
-            />
-            {problem ? (
-              <Text style={styles.problem} accessibilityRole="alert">
-                {problem}
-              </Text>
-            ) : null}
-          </ScrollView>
-        ) : null}
-      </Dialog>
+      />
     </Screen>
   );
 }

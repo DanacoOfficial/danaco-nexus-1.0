@@ -1,4 +1,5 @@
 import type { AttachmentView, MessageView } from '@nexus-mail/client-core';
+import { messageProtection } from '@nexus-mail/domain';
 import PostalMime, { type Address } from 'postal-mime';
 
 /** A message read from an `.eml` file: shown like any other, with its attachments held in memory. */
@@ -20,6 +21,28 @@ function bytesOf(content: ArrayBuffer | Uint8Array | string): Uint8Array {
 }
 
 const contentId = (cid: string) => cid.replace(/^<|>$/g, '');
+
+/** Protection of a message read from a file, judged by the kinds of its parts and by armor in the text, as for a message from the server. */
+function fileProtection(text: string, partTypes: readonly string[]): Pick<MessageView, 'encryption' | 'signature'> {
+  const part = (type: string) => ({
+    partId: null,
+    blobId: null,
+    size: 0,
+    name: null,
+    type,
+    charset: null,
+    disposition: null,
+    cid: null,
+  });
+  const { encryption, signature } = messageProtection({
+    textBody: [{ ...part('text/plain'), partId: 't' }],
+    htmlBody: [],
+    attachments: partTypes.map(part),
+    bodyValues: { t: { value: text, isEncodingProblem: false, isTruncated: false } },
+    preview: '',
+  });
+  return { encryption, signature };
+}
 
 export async function parseEml(raw: Uint8Array): Promise<OpenedEml> {
   const parsed = await PostalMime.parse(raw);
@@ -46,6 +69,7 @@ export async function parseEml(raw: Uint8Array): Promise<OpenedEml> {
     attachmentBytes,
     view: {
       id: 'file',
+      blobId: '',
       threadId: 'file',
       subject: parsed.subject ?? null,
       from,
@@ -62,6 +86,12 @@ export async function parseEml(raw: Uint8Array): Promise<OpenedEml> {
       references: parsed.references ? parsed.references.split(/\s+/).filter(Boolean) : [],
       keywords: { $seen: true },
       mailboxIds: {},
+      // A file has no receiving server whose verdict could be read, so there is nothing to warn about.
+      senderWarnings: [],
+      importance: null,
+      receiptRequested: false,
+      ...fileProtection(parsed.text ?? '', parsed.attachments.map((part) => part.mimeType)),
+      autocrypt: parsed.headers.find((header) => header.key === 'autocrypt')?.value ?? null,
     },
   };
 }

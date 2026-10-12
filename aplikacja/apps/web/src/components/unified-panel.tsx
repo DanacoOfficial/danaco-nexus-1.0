@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ExternalDetail } from '../client/external-accounts';
 import {
-  START,
+  UNIFIED_START,
   type UnifiedAction,
   type UnifiedCursor,
   type UnifiedEntry,
   type UnifiedFilter,
   type UnifiedInbox,
   type UnifiedPage,
-} from '../client/unified-inbox';
+} from '@nexus-mail/client-core';
 import type { MessageKey } from '../i18n/messages';
 import { ExternalMessageView } from './external-message-view';
 
@@ -57,7 +57,7 @@ export function UnifiedPanel({
   const [problem, setProblem] = useState(false);
   const [actionProblem, setActionProblem] = useState(false);
   const [open, setOpen] = useState<UnifiedEntry | null>(null);
-  const cursor = useRef<UnifiedCursor>(START);
+  const cursor = useRef<UnifiedCursor>(UNIFIED_START);
   const generation = useRef(0);
 
   const filter = useCallback(
@@ -75,7 +75,7 @@ export function UnifiedPanel({
       setLoading(true);
       setProblem(false);
       try {
-        const page = await inbox.load(filter(), restart ? START : cursor.current);
+        const page = await inbox.load(filter(), restart ? UNIFIED_START : cursor.current);
         if (mine !== generation.current) return;
         cursor.current = page.cursor;
         setEntries((current) => merge(restart ? [] : current, page.entries));

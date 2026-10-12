@@ -1,6 +1,7 @@
 import { forwardDraft, formatAddress, parseAddressList, replyDraft } from '@nexus-mail/domain';
-import type { DraftInput, Identity, MailApi } from '@nexus-mail/jmap-client';
+import type { DraftInput, Identity, Importance, MailApi } from '@nexus-mail/jmap-client';
 import { ComposeError } from './errors.js';
+import type { Protection } from './crypto/types.js';
 import type { ClientTranslator } from './messages.js';
 import type { MessageView } from './message-view.js';
 
@@ -20,6 +21,17 @@ export interface ComposeFields {
   inReplyTo: string[];
   references: string[];
   attachments: AttachmentRef[];
+  /** Where replies go when it is not the sender address. */
+  replyTo?: string;
+  /** The body as HTML (the HTML editor); `text` then holds its plain-text alternative. */
+  html?: string | undefined;
+  inlineImages?: NonNullable<DraftInput['inlineImages']>;
+  importance?: Importance;
+  readReceipt?: boolean;
+  /** End-to-end protection chosen for this message (OpenPGP or S/MIME); absent for an ordinary message. */
+  protection?: Protection | undefined;
+  /** The `Autocrypt` header of an ordinary message (the public key), set when the person agreed to send it. */
+  autocrypt?: string | undefined;
 }
 
 export function emptyFields(identityId: string): ComposeFields {
@@ -137,7 +149,8 @@ export function toDraftInput(
   const to = parseAddressList(fields.to);
   const cc = parseAddressList(fields.cc);
   const bcc = parseAddressList(fields.bcc);
-  const invalid = [...to.invalid, ...cc.invalid, ...bcc.invalid];
+  const replyTo = parseAddressList(fields.replyTo ?? '');
+  const invalid = [...to.invalid, ...cc.invalid, ...bcc.invalid, ...replyTo.invalid];
   if (!options.forDraft) {
     if (invalid.length > 0) throw new ComposeError('invalid-recipients', invalid);
     if (to.valid.length + cc.valid.length + bcc.valid.length === 0) throw new ComposeError('no-recipient');
@@ -147,8 +160,14 @@ export function toDraftInput(
     to: to.valid,
     cc: cc.valid,
     bcc: bcc.valid,
+    ...(replyTo.valid.length > 0 ? { replyTo: replyTo.valid } : {}),
     subject: fields.subject,
     textBody: fields.text,
+    ...(fields.html !== undefined ? { htmlBody: fields.html } : {}),
+    ...(fields.inlineImages?.length ? { inlineImages: fields.inlineImages } : {}),
+    ...(fields.importance ? { importance: fields.importance } : {}),
+    ...(fields.readReceipt ? { readReceipt: true } : {}),
+    ...(fields.autocrypt ? { autocrypt: fields.autocrypt } : {}),
     ...(fields.inReplyTo.length > 0 ? { inReplyTo: fields.inReplyTo } : {}),
     ...(fields.references.length > 0 ? { references: fields.references } : {}),
     ...(fields.attachments.length > 0 ? { attachments: fields.attachments } : {}),
@@ -175,7 +194,8 @@ export interface Folders {
 type ComposerApi = Pick<
   MailApi,
   'saveDraft' | 'submit' | 'cancelSubmission' | 'updateEmails' | 'destroyEmails'
->;
+> &
+  Partial<Pick<MailApi, 'importDraft'>>;
 
 /**
  * Saves drafts and sends. The server holds every submission for the undo window (or until the chosen
@@ -200,9 +220,42 @@ export class Composer {
     this.draftId = draftId;
   }
 
+  /** Called with the id of the draft as soon as the server has it; the outbox notes it for a retry. */
+  onSaved: ((draftId: string) => Promise<void>) | null = null;
+
   async saveDraft(draft: DraftInput): Promise<string> {
     this.draftId = await this.api.saveDraft(draft, this.folders.drafts, this.draftId ?? undefined);
+    await this.onSaved?.(this.draftId);
     return this.draftId;
+  }
+
+  /** Saves a message that was built as bytes (an encrypted or signed one) as the draft. */
+  async saveRawDraft(raw: Uint8Array): Promise<string> {
+    if (!this.api.importDraft) throw new Error('this connection cannot store a message built as bytes');
+    this.draftId = await this.api.importDraft(raw, this.folders.drafts, this.draftId ?? undefined);
+    await this.onSaved?.(this.draftId);
+    return this.draftId;
+  }
+
+  /** Sends a message built as bytes; `recipients` are the addresses of the envelope, as the bytes do not say who is on Bcc. */
+  async sendRaw(
+    raw: Uint8Array,
+    options: { identityId: string; from: string; recipients: readonly string[]; sendAt?: Date },
+  ): Promise<{ submissionId: string; releaseAt: Date }> {
+    const emailId = await this.saveRawDraft(raw);
+    const releaseAt = options.sendAt ?? new Date(this.now().getTime() + UNDO_SECONDS * 1000);
+    const submissionId = await this.api.submit({
+      emailId,
+      identityId: options.identityId,
+      draftsMailboxId: this.folders.drafts,
+      sentMailboxId: this.folders.sent,
+      sendAt: options.sendAt
+        ? { at: options.sendAt, from: options.from, recipients: options.recipients }
+        : { holdForSeconds: UNDO_SECONDS, from: options.from, recipients: options.recipients },
+    });
+    this.submitted.set(submissionId, emailId);
+    this.draftId = null;
+    return { submissionId, releaseAt };
   }
 
   /** Removes the saved draft, if any (the person discarded the message). */

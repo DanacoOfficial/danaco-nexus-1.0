@@ -6,3 +6,5 @@ export * from './session.js';
 export * from './csp.js';
 export * from './env.js';
 export * from './mail-token.js';
+export * from './client-address.js';
+export * from './rate-limit.js';

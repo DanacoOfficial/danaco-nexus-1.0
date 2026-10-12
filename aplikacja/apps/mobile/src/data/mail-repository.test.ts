@@ -41,7 +41,20 @@ async function setup(options: { offline?: boolean } = {}) {
         ? Promise.reject(down())
         : Promise.resolve({ accountId: 'a1', state: 'm1', list: [mailbox], notFound: [] }),
     ),
-    mailboxChanges: vi.fn(),
+    // Once a state is kept, a round asks what changed: nothing, or the connection is down.
+    mailboxChanges: vi.fn(() =>
+      offline
+        ? Promise.reject(down())
+        : Promise.resolve({
+            accountId: 'a1',
+            oldState: 'm1',
+            newState: 'm1',
+            hasMoreChanges: false,
+            created: [],
+            updated: [],
+            destroyed: [],
+          }),
+    ),
     emails: vi.fn((ids: readonly string[]) =>
       offline
         ? Promise.reject(down())
@@ -52,7 +65,19 @@ async function setup(options: { offline?: boolean } = {}) {
             notFound: [],
           }),
     ),
-    emailChanges: vi.fn(),
+    emailChanges: vi.fn(() =>
+      offline
+        ? Promise.reject(down())
+        : Promise.resolve({
+            accountId: 'a1',
+            oldState: 'e1',
+            newState: 'e1',
+            hasMoreChanges: false,
+            created: [],
+            updated: [],
+            destroyed: [],
+          }),
+    ),
     page: vi.fn((request: PageRequest) =>
       offline
         ? Promise.reject(down())

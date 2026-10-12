@@ -1,55 +1,36 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Button,
   CalendarGrid,
   type CalendarEvent as GridEvent,
-  Dialog,
   EmptyState,
-  Input,
-  Select,
   Tabs,
-  Textarea,
   useToast,
 } from '@nexus-mail/design-system/web';
 import {
   type CalendarController,
   describeError,
-  type EventForm,
-  eventFromForm,
-  EventFormError,
-  eventsOnDay,
-  formFromEvent,
-  monthRange,
-  ownParticipation,
-  type Repeat,
-  toLocalString,
-  weekRange,
+  type EditedEvent,
+  type EventDraftDefaults,
+  saveCalendarEvent,
+  type SeriesScope,
 } from '@nexus-mail/client-core';
-import type { CalendarEvent } from '@nexus-mail/jmap-client';
-import { useApp } from '../../app-context.js';
 import { useObservable } from '@nexus-mail/client-core/react';
-import { expandEvents } from '@nexus-mail/domain';
+import { addDaysLocal, expandEvents, type Occurrence } from '@nexus-mail/domain';
+import { canWrite, type CalendarEvent, type EventInput } from '@nexus-mail/jmap-client';
+import { useApp } from '../../app-context.js';
+import { tauriShell } from '../../shell.js';
+import { CalendarsDialog } from '../calendars-dialog/calendars-dialog.js';
+import { EventDialog } from '../event-dialog/event-dialog.js';
 import { LoadingView } from '../state-views.js';
 import './calendar-view.css';
 
-type Mode = 'month' | 'week';
+type Mode = 'day' | 'week' | 'month' | 'agenda';
 
 const DEVICE_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-function blankForm(day: Date): EventForm {
-  const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9);
-  const end = new Date(start.getTime() + 3_600_000);
-  return {
-    title: '',
-    start: toLocalString(start).slice(0, 16),
-    end: toLocalString(end).slice(0, 16),
-    allDay: false,
-    location: '',
-    description: '',
-    guests: [],
-    repeat: 'none',
-  };
-}
+const WEEK_STARTS_ON = 1;
+const AGENDA_DAYS = 14;
+const localDay = (date: Date) => date.toLocaleDateString('sv-SE');
 
 export function CalendarView() {
   const { collaboration, translator } = useApp();
@@ -57,55 +38,84 @@ export function CalendarView() {
   return <Calendar planner={collaboration.planner} />;
 }
 
+interface Editing extends EditedEvent {
+  occurrence: Occurrence | null;
+  defaults: EventDraftDefaults;
+  readOnly: boolean;
+}
+
+/** Start and end of what a view shows, as instants; `date` is any day inside it. */
+function rangeOf(mode: Mode, date: Date): { from: Date; to: Date } {
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  if (mode === 'day')
+    return { from: day, to: new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1) };
+  if (mode === 'agenda')
+    return { from: day, to: new Date(day.getFullYear(), day.getMonth(), day.getDate() + AGENDA_DAYS) };
+  if (mode === 'week') {
+    const back = (day.getDay() - WEEK_STARTS_ON + 7) % 7;
+    const from = new Date(day.getFullYear(), day.getMonth(), day.getDate() - back);
+    return { from, to: new Date(from.getFullYear(), from.getMonth(), from.getDate() + 7) };
+  }
+  const first = new Date(day.getFullYear(), day.getMonth(), 1);
+  const back = (first.getDay() - WEEK_STARTS_ON + 7) % 7;
+  const from = new Date(first.getFullYear(), first.getMonth(), 1 - back);
+  const last = new Date(day.getFullYear(), day.getMonth() + 1, 0);
+  const forward = (WEEK_STARTS_ON + 6 - last.getDay() + 7) % 7;
+  return { from, to: new Date(last.getFullYear(), last.getMonth(), last.getDate() + forward + 1) };
+}
+
 function Calendar({ planner }: { planner: CalendarController }) {
-  const { translator, ownAddress, signedOut } = useApp();
+  const { translator, signedOut, collaboration } = useApp();
   const t = translator.t;
   const toast = useToast();
   const today = useMemo(() => new Date(), []);
   const [mode, setMode] = useState<Mode>('month');
   const [date, setDate] = useState(today);
   const [selected, setSelected] = useState(today);
-  const [editing, setEditing] = useState<{
-    id: string | null;
-    form: EventForm;
-    event: CalendarEvent | null;
-  } | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const weekStartsOn = 1;
-
-  const range = useMemo(
-    () => (mode === 'month' ? monthRange(date, weekStartsOn) : weekRange(date, weekStartsOn)),
-    [mode, date],
-  );
+  const [editing, setEditing] = useState<Editing | null>(null);
+  const [managing, setManaging] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
   const state = useObservable(planner);
 
-  // Series are expanded here, on the copy held on this computer, so the grid works without a connection.
-  const shown = useMemo(
+  const range = useMemo(() => rangeOf(mode, date), [mode, date]);
+  const hidden = useMemo(
     () =>
-      expandEvents(
-        [...state.objects, ...state.feeds.flatMap((feed) => feed.events)].filter(
-          (event) => event['@type'] !== 'Task',
-        ),
-        range.from,
-        range.to,
-        DEVICE_ZONE,
-      ).map((occurrence) => ({
-        key: occurrence.key,
-        eventId: occurrence.eventId,
-        event: occurrence.event,
-        interval: { start: occurrence.start, end: occurrence.end, allDay: occurrence.allDay },
-      })),
-    [state.objects, state.feeds, range],
+      new Set(
+        state.calendars.filter((calendar) => calendar.isVisible === false).map((calendar) => calendar.id),
+      ),
+    [state.calendars],
+  );
+  const visibleObjects = useMemo(
+    () =>
+      state.objects.filter(
+        (object) =>
+          object['@type'] !== 'Task' &&
+          (Object.keys(object.calendarIds).length === 0 ||
+            Object.keys(object.calendarIds).some((id) => !hidden.has(id))),
+      ),
+    [state.objects, hidden],
+  );
+  const feedEvents = useMemo(
+    () => state.feeds.filter((feed) => !state.hiddenFeeds.includes(feed.id)).flatMap((feed) => feed.events),
+    [state.feeds, state.hiddenFeeds],
   );
 
-  const gridEvents: GridEvent[] = shown.map(({ key, event, interval }) => ({
-    id: key,
-    title: event.title || t('calendar.untitled'),
-    start: interval.start,
-    end: interval.end,
-    allDay: interval.allDay,
+  // Series are expanded here, on the copy held on this computer, so the views work without a connection.
+  const shown = useMemo(
+    () => expandEvents([...visibleObjects, ...feedEvents], range.from, range.to, DEVICE_ZONE),
+    [visibleObjects, feedEvents, range],
+  );
+  const gridEvents: GridEvent[] = shown.map((occurrence) => ({
+    id: occurrence.key,
+    title: occurrence.event.title || t('calendar.untitled'),
+    start: occurrence.start,
+    end: occurrence.end,
+    allDay: occurrence.allDay,
   }));
-  const dayEvents = eventsOnDay(shown, selected);
+  const onDay = (day: string) =>
+    shown.filter(
+      (occurrence) => occurrence.localStart.slice(0, 10) <= day && occurrence.localEnd.slice(0, 10) >= day,
+    );
 
   const fail = (error: unknown) => {
     const human = describeError(error);
@@ -113,75 +123,111 @@ function Calendar({ planner }: { planner: CalendarController }) {
     toast.show({ title: t(human.key, human.params), tone: 'danger' });
   };
 
-  const save = async () => {
-    if (!editing) return;
-    const calendar = state.calendars.find((entry) => entry.isDefault) ?? state.calendars[0];
-    if (!calendar) return;
-    try {
-      const input = eventFromForm(editing.form, calendar.id, DEVICE_ZONE);
-      await planner.saveEvent(input, editing.event ?? undefined);
-      setEditing(null);
-      setProblem(null);
-    } catch (error) {
-      if (error instanceof EventFormError) setProblem(t('calendar.invalidRange'));
-      else fail(error);
-    }
-  };
+  const writable = state.calendars.filter(canWrite);
+  const defaultCalendar = writable.find((entry) => entry.isDefault) ?? writable[0];
 
-  const remove = async () => {
-    if (!editing?.id) return;
-    try {
-      await planner.removeObject(editing.id);
-      setEditing(null);
-    } catch (error) {
-      fail(error);
-    }
-  };
+  const defaultsAt = (day: string): EventDraftDefaults => ({
+    calendarId: defaultCalendar?.id ?? '',
+    timeZone: DEVICE_ZONE,
+    start: `${day}T09:00:00`,
+    minutes: 60,
+    reminder: null,
+  });
 
-  const respond = async (status: 'accepted' | 'declined' | 'tentative') => {
-    const own = editing?.event ? ownParticipation(editing.event, ownAddress) : null;
-    if (!editing?.event || !own) return;
-    try {
-      await planner.respond(editing.event, own.id, status);
-      setEditing(null);
-    } catch (error) {
-      fail(error);
-    }
-  };
-
-  const move = (direction: -1 | 1) => {
-    setDate(
-      mode === 'month'
-        ? new Date(date.getFullYear(), date.getMonth() + direction, 1)
-        : new Date(date.getFullYear(), date.getMonth(), date.getDate() + 7 * direction),
-    );
+  const openNew = () => {
+    if (!defaultCalendar) return;
+    setEditing({ event: null, occurrence: null, defaults: defaultsAt(localDay(selected)), readOnly: false });
   };
 
   const open = (key: string) => {
-    const eventId = shown.find((entry) => entry.key === key)?.eventId;
-    // Calendars from the web are shown but cannot be changed; a series is edited as a whole.
-    const found = state.objects.find((object) => object.id === eventId);
-    const form = found ? formFromEvent(found) : null;
-    if (found && form) setEditing({ id: found.id, form, event: found });
+    const occurrence = shown.find((entry) => entry.key === key);
+    if (!occurrence) return;
+    // Calendars from the web are shown but cannot be changed.
+    const master = state.objects.find((object) => object.id === occurrence.eventId);
+    if (!master) {
+      setEditing({
+        event: occurrence.event,
+        occurrence,
+        defaults: defaultsAt(occurrence.localStart.slice(0, 10)),
+        readOnly: true,
+      });
+      return;
+    }
+    const calendar = state.calendars.find((entry) => master.calendarIds[entry.id]);
+    setEditing({
+      event: master,
+      occurrence,
+      defaults: defaultsAt(occurrence.localStart.slice(0, 10)),
+      readOnly: calendar ? !canWrite(calendar) : false,
+    });
   };
 
-  const change = (patch: Partial<EventForm>) => {
-    setEditing((current) => (current ? { ...current, form: { ...current.form, ...patch } } : current));
+  const move = (direction: -1 | 1) => {
+    const iso = `${localDay(date)}T00:00:00`;
+    const days = mode === 'day' ? 1 : mode === 'week' ? 7 : mode === 'agenda' ? AGENDA_DAYS : 0;
+    setDate(
+      days === 0
+        ? new Date(date.getFullYear(), date.getMonth() + direction, 1)
+        : new Date(`${addDaysLocal(iso, days * direction).slice(0, 10)}T12:00:00`),
+    );
   };
 
-  const own = editing?.event ? ownParticipation(editing.event, ownAddress) : null;
-  const repeats: { value: Repeat; label: string }[] = [
-    { value: 'none', label: t('calendar.repeatNone') },
-    { value: 'daily', label: t('calendar.repeatDaily') },
-    { value: 'weekly', label: t('calendar.repeatWeekly') },
-    { value: 'monthly', label: t('calendar.repeatMonthly') },
-    { value: 'yearly', label: t('calendar.repeatYearly') },
+  const importFile = async (file: File | undefined) => {
+    const calendar = defaultCalendar;
+    if (!file || !calendar) return;
+    try {
+      const count = await planner.importIcs(await file.text(), calendar.id, DEVICE_ZONE);
+      toast.show({ title: t('calendar.imported', { count }), tone: 'success' });
+    } catch (error) {
+      fail(error);
+    }
+  };
+
+  const exportFile = async () => {
+    try {
+      const text = planner.exportIcs([], t('modules.calendar'));
+      const saved = await tauriShell.saveFile('kalendarz.ics', new TextEncoder().encode(text), false);
+      if (saved) toast.show({ title: t('calendar.exported'), tone: 'success' });
+    } catch (error) {
+      fail(error);
+    }
+  };
+
+  const days = Array.from({ length: mode === 'agenda' ? AGENDA_DAYS : 1 }, (_, index) =>
+    addDaysLocal(
+      `${localDay(mode === 'day' ? date : mode === 'agenda' ? date : selected)}T00:00:00`,
+      index,
+    ).slice(0, 10),
+  );
+  const modes: { id: Mode; label: string }[] = [
+    { id: 'day', label: t('calendar.day') },
+    { id: 'week', label: t('calendar.week') },
+    { id: 'month', label: t('calendar.month') },
+    { id: 'agenda', label: t('calendar.agenda') },
   ];
+  const listItem = (occurrence: Occurrence) => (
+    <li key={occurrence.key}>
+      <button
+        type="button"
+        className="calendar-view-day-event"
+        onClick={() => {
+          open(occurrence.key);
+        }}
+      >
+        <span className="calendar-view-day-time">
+          {occurrence.allDay ? t('calendar.allDay') : translator.formatDate(occurrence.start, 'time')}
+        </span>
+        <span>{occurrence.event.title || t('calendar.untitled')}</span>
+      </button>
+    </li>
+  );
 
   return (
     <section className="calendar-view" aria-label={t('calendar.title')}>
       <header className="calendar-view-bar">
-        <h2 className="calendar-view-heading">{translator.formatDate(date, 'monthYear')}</h2>
+        <h2 className="calendar-view-heading">
+          {translator.formatDate(date, mode === 'month' ? 'monthYear' : 'dateLong')}
+        </h2>
         <Button
           onClick={() => {
             move(-1);
@@ -210,191 +256,160 @@ function Calendar({ planner }: { planner: CalendarController }) {
           onChange={(id) => {
             setMode(id as Mode);
           }}
-          tabs={[
-            { id: 'month', label: t('calendar.month'), panel: null },
-            { id: 'week', label: t('calendar.week'), panel: null },
-          ]}
+          tabs={modes.map((entry) => ({ ...entry, panel: null }))}
         />
-        <Button
-          variant="primary"
-          onClick={() => {
-            setEditing({ id: null, form: blankForm(selected), event: null });
-          }}
-        >
+        <Button variant="primary" disabled={!defaultCalendar} onClick={openNew}>
           {t('calendar.newEvent')}
         </Button>
+        <Button
+          onClick={() => {
+            setManaging(true);
+          }}
+        >
+          {t('calendar.calendars')}
+        </Button>
+        <Button
+          disabled={!defaultCalendar}
+          onClick={() => {
+            picker.current?.click();
+          }}
+        >
+          {t('calendar.import')}
+        </Button>
+        <Button onClick={() => void exportFile()}>{t('calendar.export')}</Button>
+        <input
+          ref={picker}
+          type="file"
+          accept=".ics,text/calendar"
+          hidden
+          onChange={(event) => {
+            void importFile(event.target.files?.[0]);
+            event.target.value = '';
+          }}
+        />
       </header>
+      {state.feeds.length > 0 ? (
+        <p className="calendar-view-feeds">
+          {state.feeds.map((feed, index) => (
+            <label key={feed.id}>
+              <input
+                type="checkbox"
+                checked={!state.hiddenFeeds.includes(feed.id)}
+                onChange={(event) => {
+                  planner.setFeedHidden(feed.id, !event.target.checked);
+                }}
+              />{' '}
+              {t('calendar.feed', { number: index + 1 })}{' '}
+            </label>
+          ))}
+        </p>
+      ) : null}
       {!state.loaded ? <LoadingView /> : null}
       {state.pending > 0 ? <p role="status">{t('offline.pending', { count: state.pending })}</p> : null}
       {state.rejected > 0 ? (
         <p role="alert">
           {t('offline.rejected', { count: state.rejected })}{' '}
-          <Button size="sm" variant="ghost" onClick={() => { planner.clearRejected(); }}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              planner.clearRejected();
+            }}
+          >
             {t('notifications.dismiss')}
           </Button>
         </p>
       ) : null}
       {state.loaded ? (
         <div className="calendar-view-body">
-          <CalendarGrid
-            date={date}
-            selected={selected}
-            today={today}
-            mode={mode}
-            events={gridEvents}
-            locale={translator.locale}
-            weekStartsOn={weekStartsOn}
-            labels={{
-              grid: translator.formatDate(date, 'monthYear'),
-              more: (count) => t('calendar.more', { count }),
-              allDay: t('calendar.allDay'),
-            }}
-            onSelectDate={setSelected}
-            onOpenEvent={open}
-          />
-          <aside className="calendar-view-day" aria-label={translator.formatDate(selected, 'dateLong')}>
-            <h3 className="calendar-view-day-title">{translator.formatDate(selected, 'dateLong')}</h3>
-            {dayEvents.length === 0 ? (
-              <EmptyState title={t('calendar.noEvents')} />
-            ) : (
-              <ul className="calendar-view-day-list">
-                {dayEvents.map(({ key, event, interval }) => (
-                  <li key={key}>
-                    <button
-                      type="button"
-                      className="calendar-view-day-event"
-                      onClick={() => {
-                        open(key);
-                      }}
-                    >
-                      <span className="calendar-view-day-time">
-                        {interval.allDay
-                          ? t('calendar.allDay')
-                          : translator.formatDate(interval.start, 'time')}
-                      </span>
-                      <span>{event.title || t('calendar.untitled')}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </aside>
+          {mode === 'month' || mode === 'week' ? (
+            <CalendarGrid
+              date={date}
+              selected={selected}
+              today={today}
+              mode={mode}
+              events={gridEvents}
+              locale={translator.locale}
+              weekStartsOn={WEEK_STARTS_ON}
+              labels={{
+                grid: translator.formatDate(date, 'monthYear'),
+                more: (count) => t('calendar.more', { count }),
+                allDay: t('calendar.allDay'),
+              }}
+              onSelectDate={setSelected}
+              onOpenEvent={open}
+            />
+          ) : null}
+          {mode === 'month' || mode === 'week' ? (
+            <aside className="calendar-view-day" aria-label={translator.formatDate(selected, 'dateLong')}>
+              <h3 className="calendar-view-day-title">{translator.formatDate(selected, 'dateLong')}</h3>
+              {onDay(localDay(selected)).length === 0 ? (
+                <EmptyState title={t('calendar.noEvents')} />
+              ) : (
+                <ul className="calendar-view-day-list">{onDay(localDay(selected)).map(listItem)}</ul>
+              )}
+            </aside>
+          ) : (
+            <div className="calendar-view-day">
+              {days.map((day) =>
+                onDay(day).length === 0 && mode === 'agenda' ? null : (
+                  <div key={day}>
+                    <h3 className="calendar-view-day-title">
+                      {translator.formatDate(`${day}T12:00:00`, 'dateLong')}
+                    </h3>
+                    {onDay(day).length === 0 ? (
+                      <EmptyState title={t('calendar.noEvents')} />
+                    ) : (
+                      <ul className="calendar-view-day-list">{onDay(day).map(listItem)}</ul>
+                    )}
+                  </div>
+                ),
+              )}
+              {mode === 'agenda' && shown.length === 0 ? <EmptyState title={t('calendar.noEvents')} /> : null}
+            </div>
+          )}
         </div>
       ) : null}
-      <Dialog
-        open={editing !== null}
-        onClose={() => {
-          setEditing(null);
-          setProblem(null);
-        }}
-        title={editing?.id ? editing.form.title || t('calendar.untitled') : t('calendar.newEvent')}
-        closeLabel={t('actions.close')}
-        footer={
-          <>
-            {editing?.id ? (
-              <Button variant="danger" onClick={() => void remove()}>
-                {t('calendar.deleteEvent')}
-              </Button>
-            ) : null}
-            <Button
-              onClick={() => {
-                setEditing(null);
-                setProblem(null);
-              }}
-            >
-              {t('actions.cancel')}
-            </Button>
-            <Button variant="primary" onClick={() => void save()}>
-              {t('actions.save')}
-            </Button>
-          </>
-        }
-      >
-        {editing ? (
-          <div className="calendar-view-form">
-            {own ? (
-              <div className="calendar-view-invitation" role="group" aria-label={t('calendar.invitation')}>
-                <Button size="sm" variant="primary" onClick={() => void respond('accepted')}>
-                  {t('calendar.accept')}
-                </Button>
-                <Button size="sm" onClick={() => void respond('tentative')}>
-                  {t('calendar.tentative')}
-                </Button>
-                <Button size="sm" onClick={() => void respond('declined')}>
-                  {t('calendar.decline')}
-                </Button>
-              </div>
-            ) : null}
-            <Input
-              label={t('calendar.eventTitle')}
-              value={editing.form.title}
-              onChange={(event) => {
-                change({ title: event.target.value });
-              }}
-            />
-            <label className="calendar-view-check">
-              <input
-                type="checkbox"
-                checked={editing.form.allDay}
-                onChange={(event) => {
-                  change({ allDay: event.target.checked });
-                }}
-              />
-              {t('calendar.allDay')}
-            </label>
-            <Input
-              label={t('calendar.start')}
-              type={editing.form.allDay ? 'date' : 'datetime-local'}
-              value={editing.form.allDay ? editing.form.start.slice(0, 10) : editing.form.start}
-              onChange={(event) => {
-                change({ start: event.target.value });
-              }}
-            />
-            <Input
-              label={t('calendar.end')}
-              type={editing.form.allDay ? 'date' : 'datetime-local'}
-              value={editing.form.allDay ? editing.form.end.slice(0, 10) : editing.form.end}
-              onChange={(event) => {
-                change({ end: event.target.value });
-              }}
-            />
-            <Input
-              label={t('calendar.location')}
-              value={editing.form.location}
-              onChange={(event) => {
-                change({ location: event.target.value });
-              }}
-            />
-            <Input
-              label={t('calendar.guests')}
-              value={editing.form.guests.join(', ')}
-              onChange={(event) => {
-                change({ guests: event.target.value.split(/[,;]/).map((address) => address.trim()) });
-              }}
-            />
-            <Select
-              label={t('calendar.repeat')}
-              options={repeats}
-              value={editing.form.repeat}
-              onChange={(event) => {
-                change({ repeat: event.target.value as Repeat });
-              }}
-            />
-            <Textarea
-              label={t('calendar.description')}
-              value={editing.form.description}
-              onChange={(event) => {
-                change({ description: event.target.value });
-              }}
-            />
-            {problem ? (
-              <p className="calendar-view-problem" role="alert">
-                {problem}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-      </Dialog>
+      {editing ? (
+        <EventDialog
+          calendars={writable}
+          event={editing.event}
+          occurrence={editing.occurrence}
+          defaults={editing.defaults}
+          objects={state.objects}
+          zone={DEVICE_ZONE}
+          readOnly={editing.readOnly}
+          people={collaboration.people}
+          principals={collaboration.principals}
+          onSave={(input: EventInput, scope: SeriesScope | null, current: EditedEvent) =>
+            saveCalendarEvent(planner, input, scope, current, DEVICE_ZONE)
+          }
+          onDelete={async (scope) => {
+            const event: CalendarEvent | null = editing.event;
+            if (!event) return;
+            if (scope && editing.occurrence)
+              await planner.removeOccurrence(event, editing.occurrence, scope, DEVICE_ZONE);
+            else await planner.removeObject(event.id);
+          }}
+          onRespond={async (key, status, comment) => {
+            if (editing.event) await planner.respond(editing.event, key, status, comment);
+          }}
+          onClose={() => {
+            setEditing(null);
+          }}
+        />
+      ) : null}
+      {managing ? (
+        <CalendarsDialog
+          planner={planner}
+          calendars={state.calendars}
+          principals={collaboration.principals}
+          onProblem={fail}
+          onClose={() => {
+            setManaging(false);
+          }}
+        />
+      ) : null}
     </section>
   );
 }

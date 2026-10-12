@@ -196,6 +196,11 @@ export function frameDocument(
   colorScheme: 'light' | 'dark',
   /** A fixed script (the print dialog) allowed by its SHA-256 hash; no other script can run. */
   script?: { source: string; hash: string },
+  /**
+   * Nonce of the page that holds the frame as `srcdoc`: such a frame inherits the policy of the page, which allows
+   * styles only with the nonce, so the base style carries it. Not needed for a frame served as a document of its own.
+   */
+  nonce?: string,
 ): string {
   const csp = [
     "default-src 'none'",
@@ -211,7 +216,7 @@ export function frameDocument(
     `<meta http-equiv="Content-Security-Policy" content="${csp}">` +
     `<meta name="color-scheme" content="${colorScheme}">` +
     `<meta name="referrer" content="no-referrer">` +
-    `<style>html,body{margin:0;padding:0;overflow-wrap:anywhere}body{padding:16px;font:15px/1.5 Figtree,system-ui,sans-serif}img{max-width:100%;height:auto}</style>` +
+    `<style${nonce && /^[A-Za-z0-9+/=_-]+$/.test(nonce) ? ` nonce="${nonce}"` : ''}>html,body{margin:0;padding:0;overflow-wrap:anywhere}body{padding:16px;font:15px/1.5 Figtree,system-ui,sans-serif}img{max-width:100%;height:auto}</style>` +
     `</head><body>${body}${script ? `<script>${script.source}</script>` : ''}</body></html>`
   );
 }

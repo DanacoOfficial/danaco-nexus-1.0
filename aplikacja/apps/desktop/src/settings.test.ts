@@ -32,6 +32,8 @@ describe('loadSettings', () => {
       locale: 'en',
       closeToTray: false,
       notifications: false,
+      // The custom shortcuts were added to the settings later; a stored record without them has none.
+      shortcuts: {},
     });
     expect(
       loadSettings(store('{"theme":"neon","locale":"de","closeToTray":"tak","notifications":1}')),
@@ -69,5 +71,12 @@ describe('effective choices', () => {
     expect(effectiveLocale({ locale: 'system' }, ['de-DE'])).toBe('pl');
     expect(effectiveLocale({ locale: 'system' }, [])).toBe('pl');
     expect(effectiveLocale({ locale: 'en' }, ['pl'])).toBe('en');
+  });
+});
+
+describe('shortcuts in the settings', () => {
+  it('keeps the bindings the person changed and drops the ones that are not valid keys', () => {
+    const loaded = loadSettings(store('{"shortcuts":{"compose":"n","reply":"ctrl+alt+shift+x y z w","delete":5}}'));
+    expect(loaded.shortcuts).toEqual({ compose: 'n' });
   });
 });

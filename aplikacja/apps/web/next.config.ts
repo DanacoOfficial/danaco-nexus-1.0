@@ -10,8 +10,10 @@ const config: NextConfig = {
   // JMAP URLs from the session (`/bff/jmap/`, `/bff/jmap/eventsource/`) are proxied as they are.
   skipTrailingSlashRedirect: true,
   transpilePackages: [
+    '@nexus-mail/client-core',
     '@nexus-mail/design-system',
     '@nexus-mail/domain',
+    '@nexus-mail/i18n',
     '@nexus-mail/jmap-client',
     '@nexus-mail/sync',
   ],

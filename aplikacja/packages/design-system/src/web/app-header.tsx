@@ -1,0 +1,30 @@
+import type { ReactNode } from 'react';
+import { cx } from './internal.js';
+import { ThemeSwitcher, type ThemeSwitcherLabels } from './theme-switcher.js';
+
+export interface AppHeaderProps {
+  /** Name of the application, the page's `h1`. */
+  title: string;
+  /** Who is signed in. */
+  user: string;
+  /** The brand mark; absent while none was generated. */
+  logo?: ReactNode;
+  themeLabels: ThemeSwitcherLabels;
+  className?: string;
+}
+
+/** Top bar of the portals: mark and title on the left, the signed-in person and the theme choice on the right. */
+export function AppHeader({ title, user, logo, themeLabels, className }: AppHeaderProps) {
+  return (
+    <header className={cx('nm-app-header', className)}>
+      <div className="nm-app-header-brand">
+        {logo ? <span className="nm-app-header-logo">{logo}</span> : null}
+        <h1 className="nm-app-header-title">{title}</h1>
+      </div>
+      <div className="nm-app-header-tools">
+        <span className="nm-app-header-user">{user}</span>
+        <ThemeSwitcher labels={themeLabels} />
+      </div>
+    </header>
+  );
+}

@@ -4,7 +4,7 @@ import { addLink, cleanTag, removeLink, sanitizeOutgoingHtml, tagCounts } from '
 import type { Editor } from '@tiptap/react';
 import type { Note, NoteFolder, NoteLink } from '@nexus-mail/jmap-client';
 import { useEffect, useRef, useState } from 'react';
-import type { NoteEdit } from '../../client/notes-controller';
+import type { NoteEdit } from '@nexus-mail/client-core';
 import type { MessageKey } from '../../i18n/messages';
 import { RichEditor } from '../rich-editor';
 

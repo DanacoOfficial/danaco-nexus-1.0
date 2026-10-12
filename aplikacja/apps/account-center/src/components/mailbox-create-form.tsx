@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Button, Input, Select } from '@nexus-mail/design-system/web';
+import { useEffect, useRef, useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
 import { withBasePath } from '../base-path';
-import { problemMessage, reasonText } from '../lib/problems';
+import { problemMessage, readProblem, reasonText } from '../lib/problems';
+import { useCaptcha } from './use-captcha';
 
 interface Availability {
   address: string;
@@ -28,51 +30,77 @@ export function MailboxCreateForm({
   domains,
   displayName,
   heading,
+  captchaSiteKey,
   onCreated,
 }: {
   t: Record<MessageKey, string>;
   domains: readonly string[];
   displayName: string;
   heading: string;
+  /** Site key of the captcha widget; without it the form works without a captcha. */
+  captchaSiteKey?: string | null | undefined;
   onCreated: (mailbox: CreatedMailbox) => void;
 }) {
   const [localPart, setLocalPart] = useState('');
   const [domain, setDomain] = useState(domains[0] ?? '');
   const [check, setCheck] = useState<Availability | null>(null);
-  const [checkFailed, setCheckFailed] = useState(false);
+  const [checkFailed, setCheckFailed] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [creating, setCreating] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const captcha = useCaptcha(captchaSiteKey, t);
+  const { enabled, token: captchaToken, take } = captcha;
+  // Until when the platform asked for no more checks (`Retry-After`).
+  const pausedUntil = useRef<{ at: number; message: string } | null>(null);
 
+  // The check carries no captcha token: the platform does not verify it there (ADR-0094), so the single-use
+  // token of the widget stays for creating the mailbox.
   useEffect(() => {
     setCheck(null);
-    setCheckFailed(false);
+    setCheckFailed(null);
     if (!localPart.trim() || !domain) return undefined;
+    const paused = pausedUntil.current;
+    if (paused && Date.now() < paused.at) {
+      setCheckFailed(paused.message);
+      return undefined;
+    }
     setChecking(true);
     const timer = setTimeout(() => {
       const query = new URLSearchParams({ localPart: localPart.trim(), domain });
       void fetch(withBasePath(`/api/availability?${query.toString()}`), { headers: HEADERS })
-        .then(async (response) => (response.ok ? ((await response.json()) as Availability) : null))
-        .catch(() => null)
-        .then((result) => {
+        .then(async (response) => {
+          if (response.ok) return { result: (await response.json()) as Availability, failure: null };
+          const refusal = await readProblem(response, t);
+          if (refusal.retryAfterSeconds !== null)
+            pausedUntil.current = { at: Date.now() + refusal.retryAfterSeconds * 1000, message: refusal.message };
+          return { result: null, failure: refusal.message };
+        })
+        .catch(() => ({ result: null, failure: t.genericError }))
+        .then(({ result, failure: message }) => {
           setCheck(result);
-          setCheckFailed(result === null);
+          setCheckFailed(result === null ? (message ?? t.genericError) : null);
           setChecking(false);
         });
     }, CHECK_DELAY_MS);
     return () => {
       clearTimeout(timer);
     };
-  }, [localPart, domain]);
+  }, [localPart, domain, t]);
 
   async function submit() {
     setFailure(null);
     setCreating(true);
     try {
+      const sent = enabled ? take() : null;
       const response = await fetch(withBasePath('/api/mailboxes'), {
         method: 'POST',
         headers: HEADERS,
-        body: JSON.stringify({ localPart: localPart.trim(), domain, displayName }),
+        body: JSON.stringify({
+          localPart: localPart.trim(),
+          domain,
+          displayName,
+          ...(sent ? { captchaToken: sent } : {}),
+        }),
       });
       if (!response.ok) {
         setFailure(await problemMessage(response, t));
@@ -87,11 +115,10 @@ export function MailboxCreateForm({
     }
   }
 
-  const input = 'rounded-lg border border-line bg-canvas px-3 py-2';
   const status = checking
     ? t.checking
     : checkFailed
-      ? t.genericError
+      ? checkFailed
       : check
         ? check.available
           ? `${t.available}: ${check.address}`
@@ -107,37 +134,27 @@ export function MailboxCreateForm({
     >
       <h2 className="text-lg font-semibold">{heading}</h2>
       <div className="flex flex-wrap items-end gap-2">
-        <label className="flex min-w-40 flex-1 flex-col gap-1">
-          <span>{t.name}</span>
-          <input
-            className={input}
-            value={localPart}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            aria-describedby="nm-availability"
-            onChange={(event) => {
-              setLocalPart(event.target.value);
-            }}
-          />
-        </label>
+        <Input
+          className="min-w-40 flex-1"
+          label={t.name}
+          value={localPart}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-describedby="nm-availability"
+          onChange={(event) => {
+            setLocalPart(event.target.value);
+          }}
+        />
         <span className="pb-2">@</span>
-        <label className="flex flex-col gap-1">
-          <span>{t.domain}</span>
-          <select
-            className={input}
-            value={domain}
-            onChange={(event) => {
-              setDomain(event.target.value);
-            }}
-          >
-            {domains.map((entry) => (
-              <option key={entry} value={entry}>
-                {entry}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          label={t.domain}
+          value={domain}
+          options={domains.map((entry) => ({ value: entry, label: entry }))}
+          onChange={(event) => {
+            setDomain(event.target.value);
+          }}
+        />
       </div>
       <p
         id="nm-availability"
@@ -146,18 +163,21 @@ export function MailboxCreateForm({
       >
         {status}
       </p>
+      {captcha.widget}
       {failure ? (
         <p role="alert" className="text-danger">
           {failure}
         </p>
       ) : null}
-      <button
+      <Button
         type="submit"
-        disabled={!check?.available || creating}
-        className="self-start rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent disabled:opacity-50"
+        variant="primary"
+        className="self-start"
+        disabled={!check?.available || creating || (enabled && !captchaToken)}
+        loading={creating}
       >
         {creating ? t.creating : t.create}
-      </button>
+      </Button>
     </form>
   );
 }

@@ -2,7 +2,7 @@
 import type { AddressBook, ContactCard, DirectoryEntry } from '@nexus-mail/jmap-client';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ContactsController } from '../../client/contacts-controller';
+import { ContactsController } from '@nexus-mail/client-core';
 import { DEFAULT_ROUTE, type Route } from '../../client/route';
 import { MemoryBackend, replicaOf } from '../../client/test-support/replicas';
 import { messages } from '../../i18n/messages';

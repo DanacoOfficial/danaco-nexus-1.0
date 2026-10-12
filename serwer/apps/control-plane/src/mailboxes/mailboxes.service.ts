@@ -387,6 +387,8 @@ export class MailboxesService {
       await this.stalwart.reloadLookupStores();
     }
     await this.store.deleteMailbox(row.id);
+    // The public key of a deleted address must not stay in the key directory (ADR-0078).
+    await this.store.deleteWkdKeyOfAddress(row.address);
     await this.store.audit({ actor, action: 'mailbox.delete', target: row.address });
   }
 

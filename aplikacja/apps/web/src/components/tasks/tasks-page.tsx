@@ -17,7 +17,7 @@ import {
   type TaskView,
 } from '@nexus-mail/domain';
 import { useState, useSyncExternalStore } from 'react';
-import type { CalendarController } from '../../client/calendar-controller';
+import type { CalendarController } from '@nexus-mail/client-core';
 import { type Route, TASK_VIEWS } from '../../client/route';
 import type { MessageKey } from '../../i18n/messages';
 import { dayLabel } from '../calendar/format';

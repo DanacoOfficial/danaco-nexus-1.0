@@ -119,6 +119,17 @@ Wiadomość zawiera zwykłą treść i próbę prompt injection. Użytkownik otw
 streszczenie z atrapy API asystenta Nexusa (ADR-0073; prawdziwe API działa tylko na produkcji). Scenariusz wymaga niepustej odpowiedzi, braku
 błędu i braku propozycji wysyłki. Atrapę uruchamia `stack.sh up`.
 
+### Szyfrowanie wiadomości (`encryption.spec.ts`)
+
+Użytkownik tworzy klucz OpenPGP w ustawieniach „Szyfrowanie”, potwierdza kopię klucza (bez niej klucz nie jest
+używany), pisze wiadomość do siebie z zaznaczonym „Szyfruj” i widzi „klucz znaleziony” przy adresie. Na liście
+wiadomość ma jawny temat, a czytnik mówi, że jest zaszyfrowana; treść pojawia się dopiero po „Odszyfruj na tym
+urządzeniu”. Panel Nexusa odmawia pracy na takiej wiadomości (ADR-0096, ADR-0073). Scenariusz jest napisany, ale nie był
+uruchamiany w etapie A2 (uruchomienia testów były wyłączone); do uruchomienia przy pierwszym przebiegu bramki.
+Scenariusze desktopu i telefonu (utworzenie klucza, wysyłka do siebie, odszyfrowanie, kopia lokalna zapieczętowana,
+wylogowanie usuwające klucz kopii) należą do przebiegu na urządzeniach (`dokumentacja/blokady.md`: telefon wymaga
+sprawdzenia `react-native-quick-crypto` na urządzeniu).
+
 ### Portal administratora (`admin.spec.ts`)
 
 Właściciel platformy (konto zarejestrowane w Home przez `stack.sh` i wpisane w `PLATFORM_OWNERS`) zakłada organizację, dodaje jej domenę i
@@ -131,3 +142,23 @@ są sprawdzane w portalu.
 
 Pola odbiorców mają podpowiedzi z kontaktów (`datalist`), więc w redaktorze jest kilka pól typu
 `combobox`; scenariusze sprawdzają nadawcę jako pierwsze z nich (`getByRole('combobox').first()`).
+
+## Klienci natywni (desktop i mobile)
+
+Scenariusze aplikacji natywnych nie używają Playwrighta. Desktop: WebdriverIO przez `tauri-driver`
+(`aplikacja/apps/desktop/e2e/specs`), mobile: Maestro (`aplikacja/apps/mobile/.maestro`). Wszystkie wymagają stosu
+deweloperskiego, a scenariusze desktopu tokenów w `NEXUS_E2E_TOKENS`; bez nich są pomijane.
+
+| Plik | Co sprawdza |
+|---|---|
+| `launch.e2e.ts` (desktop) | okno, ekran logowania, motyw, język, jedna instancja przy `mailto:` |
+| `mailbox.e2e.ts` (desktop) | skrzynka z kopii, lista i czytnik |
+| `nowe-funkcje.e2e.ts` (desktop) | działy ustawień (reguły, odpowiedź automatyczna, kategorie, konta zewnętrzne), skrzynka zbiorcza, przypięcie i odkładanie |
+| `poczta-desktop.e2e.ts` (desktop) | skróty klawiszowe i ich pomoc, tożsamości, szablony, kontakty (karta, import, eksport, duplikaty), notatki (etykieta, przypięcie, wyszukiwanie), widoki kalendarza i zadań, zadania asystenta |
+| `launch.yaml`, `logowanie.yaml`, `lista-i-czytnik.yaml`, `wysylka.yaml`, `wyszukiwanie-i-zaznaczanie.yaml`, `offline.yaml`, `ustawienia.yaml` (mobile) | uruchomienie, logowanie PKCE, lista i czytnik, wysyłka, wyszukiwanie, praca bez połączenia, ustawienia |
+| `moduly.yaml`, `kontakty-i-notatki.yaml`, `kalendarz-i-zadania.yaml` (mobile) | zakładki i pełne moduły: karta kontaktu, grupy, import i eksport; notatki z folderami, etykietami i przypięciem; widoki kalendarza i zadań |
+| `asystent.yaml`, `asystent-zadania.yaml` (mobile) | asystent: zadania wiadomości, skrzynki, kalendarza i zmiany tekstu; propozycje wymagają stuknięcia |
+| `foldery-i-wysylka.yaml`, `nowe-funkcje.yaml` (mobile) | zarządzanie folderami, pomoc składni wyszukiwania, wysyłka o wybranej godzinie, reguły, kategorie, odkładanie |
+
+Pomiar „zmiana widoczna w drugim kliencie w mniej niż 2 s” robi `latency.spec.ts` na stosie webmaila; pomiar na urządzeniu
+mobilnym i w desktopie — niepotwierdzony uruchomieniem.

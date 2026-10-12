@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext } from 'react';
+import { createContext, type ReactNode, type RefObject, useContext } from 'react';
 import type {
   AccessibleMailbox,
   ClientTranslator,
@@ -7,7 +7,8 @@ import type {
   ExternalAccountsApi,
   MailAccount,
 } from '@nexus-mail/client-core';
-import type { Category, Identity, Mailbox } from '@nexus-mail/jmap-client';
+import type { ShortcutAction } from '@nexus-mail/domain';
+import type { Category, Identity, Mailbox, NoteLink } from '@nexus-mail/jmap-client';
 import type { Replica } from './data/replica.js';
 import type { Settings } from './settings.js';
 
@@ -42,6 +43,12 @@ export interface AppServices {
   mailboxChoices: readonly AccessibleMailbox[];
   switchMailbox: (accountId: string) => void;
   openCompose: (seed: ComposeSeed) => void;
+  /** The mail screen, while it is shown, takes the shortcuts that act on messages and folders. */
+  mailShortcuts: RefObject<((action: ShortcutAction) => void) | null>;
+  /** Text the mail screen should search for when it is shown next (a link from a note). */
+  pendingMailSearch: RefObject<string | null>;
+  /** Opens what a note is linked to: the message in the mail screen, the event in the calendar. */
+  openNoteLink: (link: NoteLink) => void;
   /** The session is over (the server refused a renewed token). */
   signedOut: () => void;
   signOut: () => void;

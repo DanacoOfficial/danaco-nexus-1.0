@@ -15,6 +15,8 @@ export interface TabsProps {
   /** Id of the selected tab. */
   value: string;
   onChange: (id: string) => void;
+  /** Direction of the tab list: left and right arrows for `horizontal`, up and down for `vertical`. */
+  orientation?: 'horizontal' | 'vertical';
   className?: string;
 }
 
@@ -22,14 +24,14 @@ export interface TabsProps {
  * Tabs with automatic activation: the arrow keys, Home and End move focus and select at once, and
  * only the selected tab is in the tab order. Only the selected panel is rendered.
  */
-export function Tabs({ label, tabs, value, onChange, className }: TabsProps) {
+export function Tabs({ label, tabs, value, onChange, orientation = 'horizontal', className }: TabsProps) {
   const base = useId();
   const enabled = tabs.filter((tab) => !tab.disabled);
   const selected = tabs.find((tab) => tab.id === value);
 
   const keydown = (event: KeyboardEvent<HTMLDivElement>) => {
     const current = enabled.findIndex((tab) => tab.id === value);
-    const next = nextRovingIndex(event.key, current < 0 ? 0 : current, enabled.length, 'horizontal');
+    const next = nextRovingIndex(event.key, current < 0 ? 0 : current, enabled.length, orientation);
     const target = next === null ? undefined : enabled[next];
     if (!target) return;
     event.preventDefault();
@@ -40,12 +42,12 @@ export function Tabs({ label, tabs, value, onChange, className }: TabsProps) {
   };
 
   return (
-    <div className={cx('nm-tabs', className)}>
+    <div className={cx('nm-tabs', orientation === 'vertical' && 'nm-tabs-vertical', className)}>
       <div
         className="nm-tabs-list"
         role="tablist"
         aria-label={label}
-        aria-orientation="horizontal"
+        aria-orientation={orientation}
         onKeyDown={keydown}
       >
         {tabs.map((tab) => {

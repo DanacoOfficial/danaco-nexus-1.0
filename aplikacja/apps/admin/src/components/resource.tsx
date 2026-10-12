@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@nexus-mail/design-system/web';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { AdminError } from '../client/admin-client';
-import { buttonClass, type Texts } from './panel';
+import type { Texts } from './panel';
 
 export type ResourceState<T> =
   { status: 'loading' } | { status: 'failed'; forbidden: boolean } | { status: 'ready'; data: T };
@@ -24,9 +25,17 @@ export function useResource<T>(
   report.current = onError;
   const loader = useRef(load);
   loader.current = load;
+  const lastInputs = useRef<readonly unknown[] | null>(null);
   useEffect(() => {
     let current = true;
-    setState({ status: 'loading' });
+    // A reload after a save keeps showing the data it replaces: the section does not blink away, and a
+    // confirmation window or the focus inside it survives. Other inputs (another organization) start empty.
+    const sameInputs =
+      lastInputs.current !== null &&
+      lastInputs.current.length === inputs.length &&
+      lastInputs.current.every((value, index) => Object.is(value, inputs[index]));
+    lastInputs.current = inputs;
+    setState((now) => (sameInputs && now.status === 'ready' ? now : { status: 'loading' }));
     loader.current().then(
       (data) => {
         if (current) setState({ status: 'ready', data });
@@ -78,9 +87,7 @@ export function ResourceView<T>({
       </p>
     ) : (
       <p>
-        <button type="button" className={buttonClass} onClick={onRetry}>
-          {t.retry}
-        </button>
+        <Button onClick={onRetry}>{t.retry}</Button>
       </p>
     );
   return <>{children(state.data)}</>;

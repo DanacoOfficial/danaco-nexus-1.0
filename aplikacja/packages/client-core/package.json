@@ -23,7 +23,11 @@
     "@nexus-mail/domain": "workspace:*",
     "@nexus-mail/i18n": "workspace:*",
     "@nexus-mail/jmap-client": "workspace:*",
-    "@nexus-mail/sync": "workspace:*"
+    "@nexus-mail/sync": "workspace:*",
+    "asn1js": "^3.0.10",
+    "openpgp": "6.3.2",
+    "pkijs": "3.4.1",
+    "postal-mime": "^4.0.5"
   },
   "peerDependencies": {
     "react": "^19.0.0"

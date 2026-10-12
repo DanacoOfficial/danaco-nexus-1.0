@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { RATE_RULES, RequestLimiter, Throttled } from './rate-limit.js';
+
+const rule = { name: 'test', points: 2, windowSeconds: 10 };
+
+describe('RequestLimiter', () => {
+  it('refuses the request over the points, says when the window ends and reopens with it', () => {
+    let now = 1_000_000;
+    const limiter = new RequestLimiter(() => now);
+    limiter.take(rule, 'a');
+    limiter.take(rule, 'a');
+    expect(() => limiter.take(rule, 'a')).toThrow(Throttled);
+    now += 4_000;
+    try {
+      limiter.take(rule, 'a');
+    } catch (error) {
+      expect((error as Throttled).retryAfterSeconds).toBe(6);
+    }
+    limiter.take(rule, 'b');
+    now += 7_000;
+    limiter.take(rule, 'a');
+  });
+
+  it('counts recorded failures and refuses before the next request when the key is spent', () => {
+    const limiter = new RequestLimiter(() => 0);
+    for (let call = 0; call < RATE_RULES.badToken.points; call += 1) {
+      limiter.assertOpen(RATE_RULES.badToken, 'x');
+      limiter.record(RATE_RULES.badToken, 'x');
+    }
+    expect(() => limiter.assertOpen(RATE_RULES.badToken, 'x')).toThrow(Throttled);
+    limiter.assertOpen(RATE_RULES.badToken, 'y');
+  });
+});

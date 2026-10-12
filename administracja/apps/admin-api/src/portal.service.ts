@@ -16,6 +16,7 @@ import type {
   QuarantineListing,
   QueueEntry,
   ReportRange,
+  SecurityEvent,
   SendingLimits,
   ServiceAuditEntry,
   ServiceState,
@@ -613,6 +614,19 @@ export class PortalService {
     return this.controlPlane.createMailbox({ ...input, ownerSubject: userId }, subject);
   }
 
+  /**
+   * The Nexus Home account behind an e-mail address, for creating a mailbox without knowing the account's UUID.
+   * Needs the right to create mailboxes in the organization; the address is not written to the audit log.
+   */
+  async findAccount(
+    subject: string,
+    organizationId: string,
+    email: string,
+  ): Promise<{ id: string; status: 'active' | 'disabled' }> {
+    await this.guard(subject, 'mailboxes.write', organizationId, null);
+    return this.home.findByEmail(email.trim().toLowerCase());
+  }
+
   /** Deletes a mailbox; the control plane refuses under legal hold (409) and reserves the address. */
   async deleteMailbox(subject: string, mailboxId: string): Promise<void> {
     const mailbox = await this.ownedMailbox(subject, mailboxId, 'mailboxes.write');
@@ -629,6 +643,15 @@ export class PortalService {
   async platformAudit(subject: string, limit: number, before?: number): Promise<ServiceAuditEntry[]> {
     await this.guard(subject, 'audit.read', null, null);
     return this.controlPlane.serviceAudit(limit, before);
+  }
+
+  /** Sign-in failures and bans of the mail server; platform roles only, like the audit of the services. */
+  async securityEvents(
+    subject: string,
+    range: { from: string; to: string; limit: number },
+  ): Promise<SecurityEvent[]> {
+    await this.guard(subject, 'audit.read', null, null);
+    return this.controlPlane.securityEvents(range, subject);
   }
 
   async queue(subject: string, limit: number): Promise<QueueEntry[]> {

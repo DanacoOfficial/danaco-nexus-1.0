@@ -1,3 +1,5 @@
+import { countText, formatText, type Locale, type MessageParams, type PluralMessage } from '@nexus-mail/i18n';
+
 /** Interface texts of Account Center; Polish first, English second, identical keys. */
 const pl = {
   title: 'Konto Nexus',
@@ -102,7 +104,6 @@ const pl = {
   problemMailboxLimit: 'Osiągnięto limit skrzynek na koncie ({limit}).',
   problemAliasLimit: 'Osiągnięto limit aliasów ({limit}).',
   problemListLimit: 'Osiągnięto limit grup ({limit}).',
-  problemMemberLimit: 'Grupa może mieć najwyżej {limit} członków.',
   problemInvalidRecipient: 'Jeden z adresów członków jest niepoprawny: {detail}',
   problemDomainExists: 'Ta domena jest już dodana.',
   problemDomainLimit: 'Osiągnięto limit własnych domen ({limit}).',
@@ -113,6 +114,13 @@ const pl = {
   problemDomainNotSelfService: 'W tej domenie skrzynki i grupy zakłada administrator.',
   problemLegalHold: 'Skrzynka jest objęta blokadą prawną i nie można jej usunąć.',
   problemMailServer: 'Serwer poczty chwilowo nie odpowiada. Spróbuj ponownie za chwilę.',
+  problemTooManyAttempts: 'Zbyt wiele prób. Spróbuj ponownie za {wait}.',
+  problemCaptcha: 'Nie udało się potwierdzić, że jesteś człowiekiem. Spróbuj jeszcze raz.',
+  problemCaptchaUnavailable:
+    'Zabezpieczenie przed nadużyciami chwilowo nie działa, więc skrzynki nie da się teraz założyć. Spróbuj ponownie za chwilę.',
+  captchaWaiting: 'Sprawdzanie zabezpieczenia…',
+  captchaUnavailable: 'Nie udało się wczytać zabezpieczenia przed nadużyciami. Odśwież stronę i spróbuj ponownie.',
+  captchaRetry: 'Wczytaj ponownie',
   reasonTooShort: 'Nazwa musi mieć co najmniej 3 znaki.',
   reasonTooLong: 'Nazwa może mieć najwyżej 40 znaków.',
   reasonInvalidCharacters: 'Użyj małych liter bez polskich znaków, cyfr, kropek, myślników lub podkreśleń.',
@@ -123,6 +131,16 @@ const pl = {
   reasonNumericOnly: 'Nazwa musi zawierać co najmniej jedną literę.',
   reasonTaken:
     'Ten adres jest niedostępny: jest zajęty albo został niedawno zwolniony — adresy usuniętych skrzynek są przez pewien czas zarezerwowane.',
+  close: 'Zamknij',
+  confirmIrreversible: 'Tej operacji nie można cofnąć.',
+  confirmGroupTitle: 'Usunąć grupę?',
+  confirmGroupDescription: 'Adres grupy przestanie działać, a wiadomości na niego nie dotrą. Tej operacji nie można cofnąć.',
+  confirmDomainTitle: 'Usunąć domenę?',
+  signInFailedTitle: 'Nie udało się zalogować',
+  signInRetry: 'Zaloguj ponownie',
+  signInExpired: 'Logowanie trwało zbyt długo. Zaloguj się jeszcze raz.',
+  signInDenied: 'Logowanie zostało odrzucone. Zaloguj się jeszcze raz albo sprawdź, czy konto ma dostęp do poczty.',
+  signInFailed: 'Nie udało się dokończyć logowania. Spróbuj ponownie, a jeśli to się powtórzy, zgłoś to administratorowi.',
 };
 
 export type MessageKey = keyof typeof pl;
@@ -230,7 +248,6 @@ const en: Record<MessageKey, string> = {
   problemMailboxLimit: 'The mailbox limit of the account has been reached ({limit}).',
   problemAliasLimit: 'The alias limit has been reached ({limit}).',
   problemListLimit: 'The group limit has been reached ({limit}).',
-  problemMemberLimit: 'A group can have at most {limit} members.',
   problemInvalidRecipient: 'One of the member addresses is not valid: {detail}',
   problemDomainExists: 'This domain has already been added.',
   problemDomainLimit: 'The limit of custom domains has been reached ({limit}).',
@@ -240,6 +257,13 @@ const en: Record<MessageKey, string> = {
   problemDomainNotSelfService: 'In this domain, mailboxes and groups are created by an administrator.',
   problemLegalHold: 'The mailbox is under a legal hold and cannot be deleted.',
   problemMailServer: 'The mail server is not answering for a moment. Please try again shortly.',
+  problemTooManyAttempts: 'Too many attempts. Try again in {wait}.',
+  problemCaptcha: 'We could not confirm that you are a person. Please try again.',
+  problemCaptchaUnavailable:
+    'The protection against abuse is not working for a moment, so a mailbox cannot be created now. Please try again shortly.',
+  captchaWaiting: 'Checking the protection against abuse…',
+  captchaUnavailable: 'The protection against abuse could not be loaded. Refresh the page and try again.',
+  captchaRetry: 'Load again',
   reasonTooShort: 'The name must have at least 3 characters.',
   reasonTooLong: 'The name can have at most 40 characters.',
   reasonInvalidCharacters: 'Use lowercase letters without accents, digits, dots, hyphens or underscores.',
@@ -249,19 +273,67 @@ const en: Record<MessageKey, string> = {
   reasonNumericOnly: 'The name must contain at least one letter.',
   reasonTaken:
     'This address is not available: it is taken or was released recently — the addresses of deleted mailboxes stay reserved for a while.',
+  close: 'Close',
+  confirmIrreversible: 'This cannot be undone.',
+  confirmGroupTitle: 'Delete the group?',
+  confirmGroupDescription:
+    'The group address will stop working and messages sent to it will not arrive. This cannot be undone.',
+  confirmDomainTitle: 'Delete the domain?',
+  signInFailedTitle: 'Sign-in failed',
+  signInRetry: 'Sign in again',
+  signInExpired: 'Signing in took too long. Please sign in again.',
+  signInDenied: 'The sign-in was refused. Sign in again or check that the account has access to mail.',
+  signInFailed: 'The sign-in could not be completed. Try again, and tell the administrator if it keeps happening.',
 };
 
-export type Locale = 'pl' | 'en';
+export type { Locale };
+type Texts = Record<MessageKey, string>;
 
-export function messages(locale: Locale): Record<MessageKey, string> {
+const languages = new WeakMap<object, Locale>([
+  [pl, 'pl'],
+  [en, 'en'],
+]);
+
+export function messages(locale: Locale): Texts {
   return locale === 'en' ? en : pl;
 }
 
-/** Fills `{name}` placeholders of a text. */
-export function fill(text: string, values: Record<string, string | number>): string {
-  return text.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
+/** Language of a catalog obtained from `messages`; Polish for any other object. */
+export function languageOf(t: Texts): Locale {
+  return languages.get(t) ?? 'pl';
 }
 
-export function localeFromLanguage(language: string | null | undefined): Locale {
-  return language?.toLowerCase().startsWith('en') ? 'en' : 'pl';
+/** The labels of the theme choice, as the design system's `AppHeader` wants them. */
+export function themeLabels(t: Texts) {
+  return { theme: t.theme, light: t.themeLight, dark: t.themeDark, amoled: t.themeAmoled, midnight: t.themeMidnight };
+}
+
+/** A text of the catalog with its `{name}` placeholders filled; numbers are formatted for the language. */
+export function format(t: Texts, key: MessageKey, params: MessageParams = {}): string {
+  return formatText(languageOf(t), t[key], params);
+}
+
+/** Texts that depend on a count; the form follows the plural rules of the language. */
+export type CountKey = 'problemMemberLimit';
+
+const counts: Record<Locale, Record<CountKey, PluralMessage>> = {
+  pl: {
+    problemMemberLimit: {
+      one: 'Grupa może mieć najwyżej {count} członka.',
+      few: 'Grupa może mieć najwyżej {count} członków.',
+      many: 'Grupa może mieć najwyżej {count} członków.',
+      other: 'Grupa może mieć najwyżej {count} członka.',
+    },
+  },
+  en: {
+    problemMemberLimit: {
+      one: 'A group can have at most {count} member.',
+      other: 'A group can have at most {count} members.',
+    },
+  },
+};
+
+export function count(t: Texts, key: CountKey, number: number): string {
+  const locale = languageOf(t);
+  return countText(locale, counts[locale][key], number);
 }

@@ -1,8 +1,10 @@
 'use client';
 
+import { Button } from '@nexus-mail/design-system/web';
 import type { QuarantineListing } from '../client/admin-client';
-import { fill } from '../i18n/messages';
-import { buttonClass, type SavingPanelProps } from './panel';
+import { count } from '../i18n/messages';
+import { ConfirmButton } from './confirm-button';
+import type { SavingPanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 /** Quarantined (Junk) messages: headers only; the content is never shown (ADR-0029). */
@@ -22,7 +24,7 @@ export function QuarantinePanel({ client, organization, t, onError, onSaved }: S
     <ResourceView state={state} t={t} onRetry={reload}>
       {(listing: QuarantineListing) => (
         <div className="flex flex-col gap-3">
-          {listing.failed > 0 ? <p>{fill(t.quarantinePartial, { n: listing.failed })}</p> : null}
+          {listing.failed > 0 ? <p>{count(t, 'quarantinePartial', listing.failed)}</p> : null}
           {listing.messages.length === 0 ? <p className="text-muted">{t.empty}</p> : null}
           {listing.messages.length > 0 ? (
             <div className="overflow-x-auto">
@@ -46,24 +48,23 @@ export function QuarantinePanel({ client, organization, t, onError, onSaved }: S
                       <td>{message.subject || '—'}</td>
                       <td>{message.spamScore === null ? '—' : String(message.spamScore)}</td>
                       <td className="flex gap-2">
-                        <button
-                          type="button"
-                          className={buttonClass}
+                        <Button
                           onClick={() => {
                             act(client.releaseQuarantined(organization, message.mailboxId, message.id));
                           }}
                         >
                           {t.quarantineRelease}
-                        </button>
-                        <button
-                          type="button"
-                          className={buttonClass}
-                          onClick={() => {
+                        </Button>
+                        <ConfirmButton
+                          t={t}
+                          label={t.quarantineDelete}
+                          title={t.confirmQuarantineTitle}
+                          confirmLabel={t.confirmQuarantineAction}
+                          target={message.subject || message.from || message.id}
+                          onConfirm={() => {
                             act(client.deleteQuarantined(organization, message.mailboxId, message.id));
                           }}
-                        >
-                          {t.quarantineDelete}
-                        </button>
+                        />
                       </td>
                     </tr>
                   ))}

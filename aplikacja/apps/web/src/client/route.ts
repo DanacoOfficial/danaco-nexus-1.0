@@ -21,6 +21,7 @@ export const SETTINGS_SECTIONS = [
   'connect',
   'accounts',
   'offline',
+  'crypto',
 ] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 

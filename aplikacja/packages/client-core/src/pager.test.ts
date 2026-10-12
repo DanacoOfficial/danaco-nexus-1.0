@@ -1,6 +1,6 @@
 import type { Email, Mailbox, PageRequest } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
-import { listFilter, MessagePager } from './pager.js';
+import { listFilter, listFilters, MessagePager } from './pager.js';
 
 const email = (id: string): Email => ({ id, keywords: {} }) as unknown as Email;
 
@@ -116,3 +116,48 @@ describe('listFilter', () => {
     });
   });
 });
+
+describe('pinned messages', () => {
+  const now = new Date('2026-10-12T10:00:00Z');
+  const mailboxes = [{ id: 'm2', name: 'Odebrane', role: 'inbox' }] as Pick<Mailbox, 'id' | 'name' | 'role'>[];
+  it('splits a folder list into the pinned block and the rest, and leaves searches alone', () => {
+    const folder = listFilters({ mailboxId: 'm2', search: '', unreadOnly: false }, mailboxes, now);
+    expect(folder.pinned).toEqual({
+      operator: 'AND',
+      conditions: [{ inMailbox: 'm2' }, { hasKeyword: '$pinned' }],
+    });
+    expect(folder.filter).toEqual({
+      operator: 'AND',
+      conditions: [{ inMailbox: 'm2' }, { notKeyword: '$pinned' }],
+    });
+    const searched = listFilters({ mailboxId: null, search: 'faktura', unreadOnly: false }, mailboxes, now);
+    expect(searched.pinned).toBeNull();
+  });
+
+  it('shows the pinned block above the first page and does not count it in the position', async () => {
+    const requests: PageRequest[] = [];
+    const lists: Record<string, string[]> = { pinned: ['p1'], rest: ['1', '2', '3'] };
+    const pager = new MessagePager(
+      {
+        page: (request) => {
+          requests.push(request);
+          const ids = (request.filter === PINNED ? lists['pinned'] : lists['rest']) ?? [];
+          return Promise.resolve({
+            query: { accountId: 'a', queryState: 'q', canCalculateChanges: false, position: 0, ids, total: ids.length },
+            emails: { accountId: 'a', state: 's', list: ids.map(email), notFound: [] },
+          });
+        },
+      },
+      REST,
+      10,
+      PINNED,
+    );
+    await pager.loadMore();
+    expect(pager.items.map((item) => item.id)).toEqual(['p1', '1', '2', '3']);
+    expect(requests).toHaveLength(2);
+    expect(requests[1]?.position).toBe(0);
+  });
+});
+
+const PINNED = { hasKeyword: '$pinned' };
+const REST = { notKeyword: '$pinned' };

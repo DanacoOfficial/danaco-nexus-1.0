@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { SeriesScope } from '../../client/calendar-controller';
+import type { SeriesScope } from '@nexus-mail/client-core';
 import type { MessageKey } from '../../i18n/messages';
 import { Dialog } from '../dialog';
 

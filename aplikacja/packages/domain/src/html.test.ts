@@ -185,4 +185,9 @@ describe('message HTML sanitisation (ADR-0020)', () => {
     expect(document).not.toContain('script-src');
     expect(MESSAGE_FRAME_SANDBOX).not.toMatch(/allow-scripts|allow-same-origin|allow-forms/);
   });
+
+  it('puts the nonce of the page on the base style, and ignores a nonce that is not plain base64', () => {
+    expect(frameDocument('<p>x</p>', '', 'light', undefined, 'abc123==')).toContain('<style nonce="abc123==">');
+    expect(frameDocument('<p>x</p>', '', 'light', undefined, '"><script>')).toContain('<style>');
+  });
 });

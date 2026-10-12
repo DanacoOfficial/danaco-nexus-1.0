@@ -73,6 +73,42 @@ describe('message trace', () => {
     expect(new Date(rows.rows[1]!['at'] as string).toISOString()).toBe('2026-09-15T10:00:00.000Z');
   });
 
+  it('keeps sign-in failures and bans in the security log, without secrets, and serves them to services only', async () => {
+    const body = JSON.stringify({
+      events: [
+        {
+          createdAt: '2026-09-15T09:30:00Z',
+          type: 'auth.failed',
+          data: { accountName: 'Jan@Example.com', remoteIp: '203.0.113.9', protocol: 'imap', password: 'never-stored' },
+        },
+        { createdAt: '2026-09-15T09:31:00Z', type: 'security.authentication-ban', data: { remoteIp: '203.0.113.9' } },
+        { type: 'auth.success', data: { accountName: 'jan' } },
+      ],
+    });
+    expect((await ingest(body, sign(body)).expect(200)).body).toEqual({ accepted: 2 });
+    const rows = await h.pool.query('SELECT * FROM security_events ORDER BY id');
+    expect(rows.rows).toHaveLength(2);
+    expect(rows.rows[0]).toMatchObject({
+      event: 'auth.failed',
+      remote_ip: '203.0.113.9',
+      account: 'jan@example.com',
+      protocol: 'imap',
+    });
+    expect(JSON.stringify(rows.rows)).not.toContain('never-stored');
+    const query = { from: '2026-09-15T00:00:00Z', to: '2026-09-16T00:00:00Z' };
+    const listed = await api().get('/v1/security-events').query(query).set(h.auth).expect(200);
+    expect(listed.body.map((event: { event: string }) => event.event)).toEqual([
+      'security.authentication-ban',
+      'auth.failed',
+    ]);
+    await api().get('/v1/security-events').query(query).expect(401);
+    await api()
+      .get('/v1/security-events')
+      .query({ from: '2026-01-01T00:00:00Z', to: '2026-09-16T00:00:00Z' })
+      .set(h.auth)
+      .expect(400);
+  });
+
   it('rejects unsigned, wrongly signed and malformed webhooks', async () => {
     await api()
       .post('/internal/webhooks/stalwart')

@@ -4,7 +4,9 @@ import { Button, type NativeTheme, useStyles } from '@nexus-mail/design-system/n
 import { Screen } from '../components/screen';
 import { useUi } from '../runtime/ui-context';
 import { LockPolicy } from './lock-policy';
-import { authenticate, biometricAvailable } from './biometric';
+import { forgetAccount, useAccount } from '../runtime/account-provider';
+import { signOut } from '../runtime/auth';
+import { authenticate, deviceCanAuthenticate } from './biometric';
 
 function createStyles(theme: NativeTheme) {
   const { color, space, fontSize, fontWeight } = theme;
@@ -32,6 +34,7 @@ function createStyles(theme: NativeTheme) {
  */
 export function LockGate({ children }: { children: ReactNode }) {
   const { settings, translator } = useUi();
+  const { store } = useAccount();
   const t = translator.t;
   const styles = useStyles(createStyles);
   const enabled = useRef(settings.biometricLock);
@@ -40,6 +43,7 @@ export function LockGate({ children }: { children: ReactNode }) {
   policy.current ??= new LockPolicy(() => enabled.current);
   const [locked, setLocked] = useState(policy.current.locked);
   const [failed, setFailed] = useState(false);
+  const [noScreenLock, setNoScreenLock] = useState(false);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
@@ -58,8 +62,14 @@ export function LockGate({ children }: { children: ReactNode }) {
 
   const unlock = useCallback(async () => {
     setFailed(false);
-    // A device that lost its biometrics must not lock the person out of their own mail.
-    const ok = !(await biometricAvailable()) || (await authenticate(t('lock.reason'), t('actions.cancel')));
+    setNoScreenLock(false);
+    // Without any way to ask (no biometrics, no device code) the lock stays shut: opening it silently would make
+    // it worthless. The person can sign out, which removes the copy of the mailbox from the phone.
+    if (!(await deviceCanAuthenticate())) {
+      setNoScreenLock(true);
+      return;
+    }
+    const ok = await authenticate(t('lock.reason'), t('actions.cancel'));
     if (ok) {
       policy.current?.unlock();
       setLocked(false);
@@ -84,7 +94,24 @@ export function LockGate({ children }: { children: ReactNode }) {
             {t('lock.failed')}
           </Text>
         ) : null}
+        {noScreenLock ? (
+          <Text style={styles.problem} accessibilityRole="alert">
+            {t('lock.noScreenLock')}
+          </Text>
+        ) : null}
         <Button title={t('lock.unlock')} variant="primary" size="lg" onPress={() => void unlock()} />
+        {noScreenLock ? (
+          <Button
+            title={t('lock.signOut')}
+            size="lg"
+            onPress={() => {
+              // Signing out removes the local copy and its key too, as the sign-out in the settings does.
+              void forgetAccount(store)
+                .catch(() => undefined)
+                .then(() => signOut());
+            }}
+          />
+        ) : null}
       </View>
     </Screen>
   );

@@ -11,6 +11,7 @@ import {
   type StateChange,
 } from '@nexus-mail/jmap-client';
 import type { FlushResult, Store, SyncEngine } from '@nexus-mail/sync';
+import { freeTextOf, ProtectedIndex, withoutFreeText } from '../crypto/search.js';
 import { matchesFilter } from './local-filter.js';
 
 type Api = Pick<MailApi, 'accountId' | 'emails' | 'conversation'>;
@@ -40,12 +41,17 @@ export class MailRepository {
   /** False after a request failed for lack of a connection, until the next one succeeds. */
   online = true;
 
+  /** The text of encrypted messages opened on this device, for the search the server cannot do. */
+  readonly protectedIndex: ProtectedIndex;
+
   constructor(
     private readonly api: Api,
     private readonly engine: SyncEngine,
     private readonly store: Store,
     private readonly bodies: BodyStore,
-  ) {}
+  ) {
+    this.protectedIndex = new ProtectedIndex(store);
+  }
 
   private async remember<T>(online: () => Promise<T>, offline: () => Promise<T>): Promise<T> {
     try {
@@ -72,11 +78,43 @@ export class MailRepository {
   /** Pages of a message list for a `MessagePager`: from the server when reachable, from the replica otherwise. */
   pageSource(): PageSource {
     return {
-      page: (request) =>
-        this.remember(
-          () => this.serverPage(request),
-          () => this.replicaPage(request),
+      page: async (request) =>
+        this.withProtectedHits(
+          request,
+          await this.remember(
+            () => this.serverPage(request),
+            () => this.replicaPage(request),
+          ),
         ),
+    };
+  }
+
+  /**
+   * A search adds the encrypted messages the person opened on this device whose text matches (ADR-0096): the server
+   * cannot read them, so only the local index can find them by what they say.
+   */
+  private async withProtectedHits(
+    request: PageRequest,
+    result: { query: QueryResponse; emails: GetResponse<Email> },
+  ): Promise<{ query: QueryResponse; emails: GetResponse<Email> }> {
+    const text = freeTextOf(request.filter ?? null);
+    if (!text || (request.position ?? 0) > 0) return result;
+    const known = new Set(result.query.ids);
+    const ids = (await this.protectedIndex.match(text)).filter((id) => !known.has(id));
+    if (ids.length === 0) return result;
+    const rest = request.filter ? withoutFreeText(request.filter) : null;
+    const found = (await Promise.all(ids.map((id) => this.store.get('Email', id))))
+      .flatMap((entry) => (entry ? [entry as unknown as Email] : []))
+      .filter((email) => matchesFilter(email, rest));
+    if (found.length === 0) return result;
+    const list = [...result.emails.list, ...found].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
+    return {
+      query: {
+        ...result.query,
+        ids: list.map((email) => email.id),
+        total: (result.query.total ?? result.query.ids.length) + found.length,
+      },
+      emails: { ...result.emails, list },
     };
   }
 
@@ -157,6 +195,7 @@ export class MailRepository {
     for (const id of change.destroy) {
       await this.engine.destroyEmail(id);
       await this.bodies.remove([id]);
+      await this.protectedIndex.remove([id]);
     }
     return this.flush();
   }

@@ -9,6 +9,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { APP_CONFIG, type AppConfig } from './config.js';
 import { MAIL_SCOPE } from './home.js';
 import { DomainProblem } from './problem.js';
+import { RATE_RULES, RequestLimiter } from './rate-limit/request-limiter.js';
 import { ACCESS_TOKEN_VERIFIER, type AccessTokenVerifier } from './tokens.js';
 
 function digest(value: string): Buffer {
@@ -25,6 +26,8 @@ export function matchesAnyToken(presented: string, tokens: readonly string[]): b
 
 export interface ServiceRequest {
   headers: Record<string, string | undefined>;
+  /** Client address (behind the gateway: the address it saw, `TRUSTED_PROXY_HOPS`). */
+  ip?: string;
   /** Actor recorded in the audit log: the end user or administrator on whose behalf a service calls. */
   actor?: string;
 }
@@ -53,6 +56,29 @@ export class ServiceTokenGuard implements CanActivate {
       throw new DomainProblem(400, 'invalid-actor', 'The x-nexus-actor header is malformed');
     }
     request.actor = actor;
+    return true;
+  }
+}
+
+/**
+ * The webmail's own token for booking pages (`BOOKING_SERVICE_TOKENS`, ADR-0076): separate from the service
+ * tokens, so a compromised webmail cannot reach the administration routes. Without any configured it opens nothing.
+ */
+@Injectable()
+export class BookingServiceGuard implements CanActivate {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly limiter: RequestLimiter,
+  ) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    const request = context.switchToHttp().getRequest<ServiceRequest & { params?: Record<string, string> }>();
+    const header = request.headers['authorization'] ?? '';
+    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    if (!token || !matchesAnyToken(token, this.config.BOOKING_SERVICE_TOKENS))
+      throw new DomainProblem(401, 'unauthorized', 'Service token missing or invalid');
+    // One person's page cannot use up the token's allowance for others, and each request asks Home.
+    this.limiter.take(RATE_RULES.bookingToken, request.params?.['subject'] ?? 'unknown');
     return true;
   }
 }
@@ -89,15 +115,26 @@ export const HomeToken = createParamDecorator((_data: unknown, context: Executio
  */
 @Injectable()
 export class UserTokenGuard implements CanActivate {
-  constructor(@Inject(ACCESS_TOKEN_VERIFIER) private readonly verifyAccessToken: AccessTokenVerifier) {}
+  constructor(
+    @Inject(ACCESS_TOKEN_VERIFIER) private readonly verifyAccessToken: AccessTokenVerifier,
+    private readonly limiter: RequestLimiter,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<UserRequest>();
     const header = request.headers['authorization'] ?? '';
     const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
     const caller = JWT.test(token) ? await this.verifyAccessToken(token) : null;
-    if (!caller?.scopes.includes(MAIL_SCOPE))
+    if (!caller?.scopes.includes(MAIL_SCOPE)) {
+      // Tokens that fail verification are counted per address, so guessing or replaying them is slowed down. A valid
+      // token is never refused for the failures of others: the web applications call from one internal address.
+      const address = request.ip ?? 'unknown';
+      this.limiter.assertOpen(RATE_RULES.badToken, address);
+      this.limiter.record(RATE_RULES.badToken, address);
       throw new DomainProblem(401, 'unauthorized', 'Access token missing or invalid');
+    }
+    // The web applications call from their own addresses, so the person is counted, not the caller.
+    this.limiter.take(RATE_RULES.person, caller.subject);
     request.subject = caller.subject;
     request.actor = caller.subject;
     request.homeToken = token;

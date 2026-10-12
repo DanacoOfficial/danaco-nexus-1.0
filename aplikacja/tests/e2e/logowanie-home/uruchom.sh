@@ -13,7 +13,15 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 APP=$(cd "$HERE/../../.." && pwd)
 WORKSPACE=$(cd "$APP/.." && pwd)
 HOME_KOD=${NEXUS_HOME_KOD:?NEXUS_HOME_KOD: katalog repozytorium nexus-home (z .venv zaplecza)}
-VALKEY=${E2E_VALKEY_URL:-redis://127.0.0.1:16379}
+# The project Valkey asks for a password (ADR-0092): E2E_VALKEY_URL wins, otherwise the URL is built from the password file.
+VALKEY_PASSWORD_FILE=${E2E_VALKEY_PASSWORD_FILE:-$WORKSPACE/infrastruktura/compose/secrets/valkey_password}
+if [[ -n ${E2E_VALKEY_URL:-} ]]; then
+  VALKEY=$E2E_VALKEY_URL
+elif [[ -r $VALKEY_PASSWORD_FILE ]]; then
+  VALKEY="redis://:$(tr -d '\r\n' <"$VALKEY_PASSWORD_FILE")@127.0.0.1:16379"
+else
+  VALKEY=redis://127.0.0.1:16379
+fi
 VALKEY_DB=${E2E_VALKEY_DB:-12}
 
 export E2E_PORT_HOME=${E2E_PORT_HOME:-19300} E2E_PORT_HOME_API=${E2E_PORT_HOME_API:-19301}

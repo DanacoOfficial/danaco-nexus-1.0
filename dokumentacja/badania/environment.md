@@ -32,7 +32,7 @@
 | Java | OpenJDK 21.0.12 | Gradle 9.8 |
 | Tauri CLI | 2.11.5 | `tauri-driver`, `WebKitWebDriver`, `Xvfb` dostępne (E2E desktop) |
 | Android SDK | `/danaco-nexus/danaco-programs/kod/android/sdk` | emulator Androida 15 x86_64 (`android-emulator`), `adb`, `bundletool`, `maestro`, `appium` |
-| Xcode | brak (host Linux) | iOS → `BLOCKERS.md` |
+| Xcode | brak (host Linux) | iOS → `dokumentacja/blokady.md` |
 | Docker | brak → **zainstalowany 29.1.3** (Faza 0) | `data-root` `/danaco-nexus/danaco-cache/docker`, magazyn containerd `/danaco-nexus/danaco-cache/containerd`, domyślny adres publikacji portów `127.0.0.1` (`/etc/docker/daemon.json`) — kontener nie wystawi portu poza hosta z pominięciem UFW; ADR-0016 |
 | Podman | zainstalowany 5.7.0 | zapasowy; `admin` ma zakres `subuid/subgid` 165536:65536 |
 | Docker Compose | v2 (`docker compose`) | |
@@ -68,7 +68,7 @@ z danymi w katalogu obszaru roboczego. Przydział portów — `infrastruktura/do
 |---|---|---|
 | `nexus-account` (Nexus One) | **nie istnieje** pod tą nazwą. System kont Nexusa to `backend/nexus/portal/konta.py`, `logowania.py` (FastAPI, Python) w `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus`; brak OIDC, JWKS, WebAuthn | ADR-0008: `nexus-mail-accounts` jako dostawca OIDC całego ekosystemu; Nexus federuje się do niego później |
 | `nexus-design-system` | istnieje jako `design-tokens/*.json` (W3C Design Tokens) i `marka/design-system/DESIGN_SYSTEM.md` w repozytorium Nexusa | ADR-0009: Nexus Mail Design System rozszerza tokeny Nexusa |
-| Repozytorium strony `danaco-nexus.pl` | witryna i aplikacja Nexusa (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/witryna`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus`) — produkcyjne, poza zakresem zmian | Account Center jako samodzielna aplikacja + fragment konfiguracji Caddy + instrukcja podpięcia (`BLOCKERS.md`) |
+| Repozytorium strony `danaco-nexus.pl` | witryna i aplikacja Nexusa (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/witryna`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus`) — produkcyjne, poza zakresem zmian | Account Center jako samodzielna aplikacja + fragment konfiguracji Caddy + instrukcja podpięcia (`dokumentacja/blokady.md`) |
 | Poprzednie prace pocztowe | `dokumentacja/poczta/PLAN-USLUGI-POCZTY.md` i `deploy/poczta/` w repozytorium Nexusa: deklaratywny plan konfiguracji Stalwarta 0.16 (NDJSON, `stalwart-cli apply`), limity wysyłki, domeny `danaco-nexus.pl` i `nexus.mail.pl` | wiedza o formacie konfiguracji 0.16 użyta w `nexus-mail-server` |
 
 ## 5. Uruchomienie stosu pocztowego lokalnie
@@ -81,6 +81,6 @@ z danymi w katalogu obszaru roboczego. Przydział portów — `infrastruktura/do
 ## 6. Ograniczenia środowiska wpływające na pracę
 
 1. Katalog domowy jest zamknięty do zapisu nowych wpisów: każda budowa ładuje `. /etc/profile.d/51-danaco-cache.sh`.
-2. Brak hosta macOS: budowy macOS i iOS tylko w CI na runnerach macOS (`BLOCKERS.md`).
-3. Brak Windows: budowa Windows tylko w CI (`BLOCKERS.md`).
-4. Publiczny DNS, rDNS, port 25 wychodzący dla nowej instancji — zasoby zewnętrzne (`BLOCKERS.md`).
+2. Brak hosta macOS: budowy macOS i iOS na runnerach macOS (`dokumentacja/blokady.md`).
+3. Brak Windows: budowa Windows na runnerze Windows (`dokumentacja/blokady.md`).
+4. Publiczny DNS, rDNS, port 25 wychodzący dla nowej instancji — zasoby zewnętrzne (`dokumentacja/blokady.md`).

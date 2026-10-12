@@ -1,0 +1,36 @@
+import { describe, expect, it, vi } from 'vitest';
+import { LocalBlobs } from './local-blobs.js';
+
+const ref = (blobId: string, name = 'a.txt') => ({ blobId, type: 'text/plain', name, size: 3 });
+
+describe('LocalBlobs', () => {
+  it('keeps a file under a local id and serves it without the server', async () => {
+    const local = new LocalBlobs();
+    const id = local.add(new Uint8Array([1, 2, 3]));
+    expect(local.isLocal(id)).toBe(true);
+    const download = vi.fn();
+    expect(await local.loader(download)(id)).toEqual(new Uint8Array([1, 2, 3]));
+    expect(download).not.toHaveBeenCalled();
+  });
+
+  it('serves an uploaded file it remembers from memory and downloads one it never saw', async () => {
+    const local = new LocalBlobs();
+    local.remember('b1', new Uint8Array([9]));
+    const download = vi.fn().mockResolvedValue(new Uint8Array([7]));
+    expect(await local.loader(download)('b1')).toEqual(new Uint8Array([9]));
+    expect(await local.loader(download)('b2')).toEqual(new Uint8Array([7]));
+    expect(download).toHaveBeenCalledOnce();
+  });
+
+  it('uploads local files when encryption is off, once, and leaves the others alone', async () => {
+    const local = new LocalBlobs();
+    const id = local.add(new Uint8Array([1, 2, 3]));
+    const upload = vi.fn().mockResolvedValue({ blobId: 'server1', type: 'text/plain', name: 'a.txt', size: 3 });
+    const fields = { attachments: [ref(id), ref('server0', 'b.txt')], inlineImages: [] };
+    const first = await local.release(fields, upload);
+    expect(first?.attachments.map((entry) => entry.blobId)).toEqual(['server1', 'server0']);
+    await local.release(fields, upload);
+    expect(upload).toHaveBeenCalledOnce();
+    expect(await local.release({ attachments: [ref('server0')] }, upload)).toBeNull();
+  });
+});

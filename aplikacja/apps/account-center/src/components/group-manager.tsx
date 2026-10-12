@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, Input, Select, Textarea } from '@nexus-mail/design-system/web';
 import { useCallback, useEffect, useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
 import { withBasePath } from '../base-path';
@@ -23,9 +24,13 @@ export function GroupManager({ t, domains }: { t: Record<MessageKey, string>; do
   const [failure, setFailure] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const response = await fetch(withBasePath('/api/groups'), { headers: HEADERS });
-    const body: unknown = response.ok ? await response.json() : [];
-    setList(Array.isArray(body) ? (body as Group[]) : []);
+    try {
+      const response = await fetch(withBasePath('/api/groups'), { headers: HEADERS });
+      const body: unknown = response.ok ? await response.json() : [];
+      setList(Array.isArray(body) ? (body as Group[]) : []);
+    } catch {
+      setList([]);
+    }
   }, []);
 
   useEffect(() => {
@@ -34,17 +39,22 @@ export function GroupManager({ t, domains }: { t: Record<MessageKey, string>; do
 
   async function send(url: string, method: string, body?: unknown) {
     setFailure(null);
-    const response = await fetch(url, {
-      method,
-      headers: HEADERS,
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    if (!response.ok) {
-      setFailure(await problemMessage(response, t));
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: HEADERS,
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      if (!response.ok) {
+        setFailure(await problemMessage(response, t));
+        return false;
+      }
+      await load();
+      return true;
+    } catch {
+      setFailure(t.genericError);
       return false;
     }
-    await load();
-    return true;
   }
 
   async function create() {
@@ -60,7 +70,6 @@ export function GroupManager({ t, domains }: { t: Record<MessageKey, string>; do
     }
   }
 
-  const input = 'rounded-lg border border-line bg-canvas px-3 py-2';
   return (
     <section aria-labelledby="nm-groups" className="flex flex-col gap-4 rounded-2xl bg-surface p-6">
       <h2 id="nm-groups" className="text-lg font-semibold">
@@ -99,46 +108,34 @@ export function GroupManager({ t, domains }: { t: Record<MessageKey, string>; do
         }}
       >
         <div className="flex flex-wrap items-end gap-2">
-          <label className="flex min-w-40 flex-1 flex-col gap-1">
-            <span>{t.groupName}</span>
-            <input
-              className={input}
-              value={name}
-              onChange={(event) => {
-                setName(event.target.value);
-              }}
-            />
-          </label>
-          <span className="pb-2">@</span>
-          <label className="flex flex-col gap-1">
-            <span>{t.domain}</span>
-            <select
-              className={input}
-              value={domain}
-              onChange={(event) => {
-                setDomain(event.target.value);
-              }}
-            >
-              {domains.map((entry) => (
-                <option key={entry} value={entry}>
-                  {entry}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <label className="flex flex-col gap-1">
-          <span>{t.members}</span>
-          <textarea
-            className={`${input} min-h-24`}
-            value={members}
-            placeholder="anna@example.com"
+          <Input
+            className="min-w-40 flex-1"
+            label={t.groupName}
+            value={name}
             onChange={(event) => {
-              setMembers(event.target.value);
-              setPending(null);
+              setName(event.target.value);
             }}
           />
-        </label>
+          <span className="pb-2">@</span>
+          <Select
+            label={t.domain}
+            value={domain}
+            options={domains.map((entry) => ({ value: entry, label: entry }))}
+            onChange={(event) => {
+              setDomain(event.target.value);
+            }}
+          />
+        </div>
+        <Textarea
+          label={t.members}
+          rows={4}
+          value={members}
+          placeholder="anna@example.com"
+          onChange={(event) => {
+            setMembers(event.target.value);
+            setPending(null);
+          }}
+        />
         {pending ? (
           <ExternalMembersConfirmation
             t={t}
@@ -151,13 +148,9 @@ export function GroupManager({ t, domains }: { t: Record<MessageKey, string>; do
             }}
           />
         ) : (
-          <button
-            type="submit"
-            disabled={!name.trim()}
-            className="self-start rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent disabled:opacity-50"
-          >
+          <Button type="submit" variant="primary" className="self-start" disabled={!name.trim()}>
             {t.createGroup}
-          </button>
+          </Button>
         )}
       </form>
     </section>

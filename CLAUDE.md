@@ -13,7 +13,7 @@ składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw 
 | `serwer/` | konfiguracja Stalwarta 0.16.24 (plan NDJSON, Sieve, antyspam), płaszczyzna sterowania `control-plane` (także wystawca tokenów serwera poczty, ADR-0031) | NestJS |
 | `asystent/` | asystent (`assistant`): cienki pośrednik do asystenta Nexusa (token Home), prompty, filtr akcji, korpusy prompt injection (ADR-0073) | NestJS |
 | `administracja/` | API portalu administratora (`apps/admin-api`) i macierz ról (`packages/rbac`) | NestJS, PostgreSQL |
-| `infrastruktura/` | Docker Compose, stos etapów na danaco-nexus (`deploy/stos`), haki wydań i bramka lokalna (`deploy/wydania`), Caddy, monitoring, skrypty konserwacyjne; bez Helm, Terraform i kopii zapasowych (ADR-0034, `backup/README.md`) | Docker Compose, bash |
+| `infrastruktura/` | Docker Compose, stos etapów na danaco-nexus (`deploy/stos`), haki wydań i bramka lokalna (`deploy/wydania`), Caddy, monitoring, skrypty konserwacyjne; bez Helm, Terraform i kopii zapasowych (ADR-0034) | Docker Compose, bash |
 
 Konta są wyłącznie w Nexus Home (ADR-0031, umowa `repozytorium/umowy/konta`): aplikacje logują klientami OIDC
 Home, tożsamością jest `sub` konta Home, token serwera poczty wydaje płaszczyzna sterowania.

@@ -39,6 +39,7 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: 'PUT', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/(?!\.\.?$)[^/]{1,200}$/ },
   { method: 'DELETE', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/(?!\.\.?$)[^/]{1,200}$/ },
   { method: 'GET', pattern: /^organizations\/[0-9a-f-]{36}\/users\/[0-9a-f-]{36}\/mailboxes$/ },
+  { method: 'GET', pattern: /^organizations\/[0-9a-f-]{36}\/accounts\/lookup$/ },
   { method: 'GET', pattern: /^organizations\/[0-9a-f-]{36}\/domains\/[a-z0-9.-]{3,253}\/lists$/ },
   { method: 'POST', pattern: /^organizations\/[0-9a-f-]{36}\/domains\/[a-z0-9.-]{3,253}\/lists$/ },
   {

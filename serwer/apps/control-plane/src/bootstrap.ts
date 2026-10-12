@@ -53,6 +53,14 @@ export async function createApp(
   // Outlook autodiscover posts its request as XML.
   app.useBodyParser('text', { type: ['text/xml', 'application/xml'], limit: '16kb' });
   app.disable('x-powered-by');
+  // The key directory is public content that the webmail reads from the browser (ADR-0078): the header goes on
+  // every answer of the directory, errors included, or the browser reports a missing key as a network failure.
+  app.use('/.well-known/openpgpkey', (_request: unknown, response: { setHeader(name: string, value: string): void }, next: () => void) => {
+    response.setHeader('access-control-allow-origin', '*');
+    next();
+  });
+  // Without this the address of every caller behind the gateway is the gateway's own.
+  app.set('trust proxy', config.TRUSTED_PROXY_HOPS);
   return app;
 }
 

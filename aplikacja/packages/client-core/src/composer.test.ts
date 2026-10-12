@@ -20,6 +20,7 @@ const t = createClientTranslator('pl', 'UTC');
 
 const original: MessageView = {
   id: 'e1',
+  blobId: 'b-e1',
   threadId: 't1',
   subject: 'Spotkanie',
   from: { name: 'Anna', email: 'anna@x.pl' },
@@ -39,6 +40,12 @@ const original: MessageView = {
   references: ['<m0@x>'],
   keywords: {},
   mailboxIds: {},
+  senderWarnings: [],
+  importance: null,
+  receiptRequested: false,
+  encryption: 'none',
+  signature: null,
+  autocrypt: null,
 };
 
 describe('fields', () => {
@@ -92,6 +99,27 @@ describe('fields', () => {
 });
 
 describe('toDraftInput', () => {
+  it('carries the HTML body, reply-to, importance and read receipt into the draft', () => {
+    const draft = toDraftInput(
+      {
+        ...emptyFields('id1'),
+        to: 'a@x.pl',
+        text: 'tekst',
+        html: '<p>tekst</p>',
+        replyTo: 'biuro@x.pl',
+        importance: 'high',
+        readReceipt: true,
+      },
+      [identity],
+    );
+    expect(draft).toMatchObject({
+      htmlBody: '<p>tekst</p>',
+      replyTo: [{ email: 'biuro@x.pl' }],
+      importance: 'high',
+      readReceipt: true,
+    });
+  });
+
   const fields = { ...emptyFields('id1'), to: 'Anna <anna@x.pl>, ola@x.pl', subject: 'Temat', text: 'Treść' };
 
   it('builds a draft for valid recipients', () => {

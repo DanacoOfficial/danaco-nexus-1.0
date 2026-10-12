@@ -12,7 +12,6 @@ import {
 import { bearer, CalendarApi, JmapClient, PrincipalsApi } from '@nexus-mail/jmap-client';
 import {
   crossSiteRejected,
-  type MailTokenExchange,
   NoMailboxError,
   type OidcClient,
   SessionExpiredError,
@@ -20,11 +19,74 @@ import {
 } from '@nexus-mail/bff';
 import type { BookingStore } from './booking-store';
 
+/** The control plane did not give a mail token for the page: the owner withdrew consent, was blocked or left. */
+export class BookingGrantError extends Error {
+  constructor() {
+    super('The owner of the booking page no longer allows it');
+    this.name = 'BookingGrantError';
+  }
+}
+
+/**
+ * The consent of a person that the webmail answers for their booking page, and the token of the page's calendar
+ * (ADR-0076): the page lives on this consent, not on the session of its owner.
+ */
+export interface BookingGrants {
+  /** `PUT /v1/me/booking-grant` with the Home token of the owner; answers with the address of the mailbox. */
+  grant: (homeToken: string) => Promise<{ address: string }>;
+  /** `DELETE /v1/me/booking-grant`. */
+  revoke: (homeToken: string) => Promise<void>;
+  /** `POST /v1/booking-grants/{subject}/mail-token` with the service token of the webmail. */
+  mailToken: (subject: string) => Promise<string>;
+}
+
+/** Client of the booking routes of the control plane; the service token is the webmail's own (`BOOKING_SERVICE_TOKEN`). */
+export function controlPlaneBookingGrants(
+  controlPlaneUrl: string,
+  serviceToken: string,
+  fetchImpl: typeof fetch = (input, init) => fetch(input, init),
+): BookingGrants {
+  const root = controlPlaneUrl.replace(/\/+$/, '');
+  return {
+    async grant(homeToken) {
+      const response = await fetchImpl(`${root}/v1/me/booking-grant`, {
+        method: 'PUT',
+        headers: { authorization: `Bearer ${homeToken}`, accept: 'application/json' },
+      });
+      if (response.status === 401 || response.status === 403) throw new SessionExpiredError();
+      if (response.status === 409) throw new NoMailboxError();
+      if (!response.ok) throw new Error(`The control plane answered HTTP ${String(response.status)}`);
+      const body = (await response.json()) as { address?: unknown };
+      if (typeof body.address !== 'string') throw new Error('The control plane gave no address');
+      return { address: body.address };
+    },
+    async revoke(homeToken) {
+      const response = await fetchImpl(`${root}/v1/me/booking-grant`, {
+        method: 'DELETE',
+        headers: { authorization: `Bearer ${homeToken}` },
+      });
+      if (!response.ok && response.status !== 404) throw new Error(`HTTP ${String(response.status)}`);
+    },
+    async mailToken(subject) {
+      const response = await fetchImpl(`${root}/v1/booking-grants/${encodeURIComponent(subject)}/mail-token`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${serviceToken}`, accept: 'application/json' },
+      });
+      if (response.status === 403 || response.status === 404) throw new BookingGrantError();
+      if (!response.ok) throw new Error(`The control plane answered HTTP ${String(response.status)}`);
+      const body = (await response.json()) as { access_token?: unknown };
+      if (typeof body.access_token !== 'string') throw new Error('The control plane gave no token');
+      return body.access_token;
+    },
+  };
+}
+
 export interface BookingContext {
   store: BookingStore;
   sessions: SessionStore;
   oidc: OidcClient;
-  mailTokens: MailTokenExchange;
+  /** Null when the webmail has no service token: booking pages are then not offered. */
+  grants: BookingGrants | null;
   jmapUrl: string;
   publicOrigin: string;
   sessionId: string | undefined;
@@ -65,8 +127,8 @@ function publicView(page: BookingPage, owner: string) {
 }
 
 /**
- * `GET`, `PUT` and `DELETE /api/booking`: the signed-in person's own page. Saving ties the page to
- * the current session, so the page answers for as long as that session lives.
+ * `GET`, `PUT` and `DELETE /api/booking`: the signed-in person's own page. Saving records the person's consent in
+ * the control plane (ADR-0076), so the page answers also when its owner is not signed in.
  */
 export async function ownerBooking(request: Request, context: BookingContext): Promise<Response> {
   if (!context.sessionId) return problem(401, 'Sign-in required');
@@ -75,47 +137,44 @@ export async function ownerBooking(request: Request, context: BookingContext): P
   if (request.method !== 'GET' && crossSiteRejected(request, context.publicOrigin))
     return problem(403, 'Cross-site request refused');
   const { subject } = session;
+  const homeToken = async () => {
+    if (!context.sessionId) throw new SessionExpiredError();
+    return context.sessions.accessToken(context.sessionId, context.oidc);
+  };
   if (request.method === 'GET') {
     const stored = await context.store.forOwner(subject);
     if (!stored) return json({ page: null });
-    const alive = (await context.sessions.get(stored.sessionId)) !== null;
-    return json({ page: stored.page, active: alive });
+    return json({ page: stored.page, active: context.grants !== null });
   }
   if (request.method === 'DELETE') {
     await context.store.remove(subject);
+    // The consent is withdrawn too; when the control plane cannot be reached the page is gone anyway.
+    if (context.grants) await context.grants.revoke(await homeToken()).catch(() => undefined);
     return new Response(null, { status: 204 });
   }
   if (request.method !== 'PUT') return problem(405, 'Method not allowed');
   const page = parseBookingPage(await request.json().catch(() => null));
   if (!page) return problem(400, 'Invalid booking page');
+  if (!context.grants) return problem(503, 'Booking pages are not set up on this server');
   let address: string;
   try {
-    ({ mailbox: address } = await context.sessions.mailToken(
-      context.sessionId,
-      context.oidc,
-      context.mailTokens,
-    ));
+    ({ address } = await context.grants.grant(await homeToken()));
   } catch (error) {
     if (error instanceof SessionExpiredError) return problem(401, 'Sign-in required');
     if (error instanceof NoMailboxError) return problem(409, 'The account has no mailbox yet');
     throw error;
   }
-  const result = await context.store.publish({
-    subject,
-    sessionId: context.sessionId,
-    address,
-    name: session.name,
-    page,
-  });
+  const result = await context.store.publish({ subject, address, name: session.name, page });
   if (result === 'taken') return problem(409, 'This address is taken');
   return json({ page, active: true });
 }
 
-async function ownerApis(context: BookingContext, record: { sessionId: string }) {
-  const grant = await context.sessions.mailToken(record.sessionId, context.oidc, context.mailTokens);
+async function ownerApis(context: BookingContext, record: { subject: string }) {
+  if (!context.grants) throw new BookingGrantError();
+  const token = await context.grants.mailToken(record.subject);
   const client = new JmapClient({
     sessionUrl: `${context.jmapUrl.replace(/\/+$/, '')}/.well-known/jmap`,
-    authorization: bearer(() => Promise.resolve(grant.token)),
+    authorization: bearer(() => Promise.resolve(token)),
     sameOrigin: true,
     ...(context.fetch ? { fetch: context.fetch } : {}),
   });
@@ -144,7 +203,7 @@ async function busyOf(
 async function freeSlotsFor(context: BookingContext, slug: string, date: string) {
   const stored = await context.store.bySlug(slug);
   if (!stored || !stored.page.enabled) return { status: 404 as const };
-  if ((await context.sessions.get(stored.sessionId)) === null) return { status: 503 as const };
+  if (!context.grants) return { status: 503 as const };
   const apis = await ownerApis(context, stored);
   const busy = await busyOf(apis, stored.address, stored.page, date);
   const now = (context.now ?? (() => new Date()))();
@@ -172,7 +231,11 @@ export async function publicSlots(
       slots: found.slots.map((slot) => new Date(slot).toISOString()),
     });
   } catch (error) {
-    if (error instanceof SessionExpiredError || error instanceof NoMailboxError)
+    if (
+      error instanceof SessionExpiredError ||
+      error instanceof NoMailboxError ||
+      error instanceof BookingGrantError
+    )
       return problem(503, 'The page is not available now');
     return problem(502, 'The calendar could not be read');
   }
@@ -239,7 +302,11 @@ export async function publicBook(request: Request, slug: string, context: Bookin
     );
     return json({ ok: true, start: new Date(slot).toISOString() }, 201);
   } catch (error) {
-    if (error instanceof SessionExpiredError || error instanceof NoMailboxError)
+    if (
+      error instanceof SessionExpiredError ||
+      error instanceof NoMailboxError ||
+      error instanceof BookingGrantError
+    )
       return problem(503, 'The page is not available now');
     return problem(502, 'The booking could not be saved');
   }

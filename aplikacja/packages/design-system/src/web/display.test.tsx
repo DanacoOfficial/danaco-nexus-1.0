@@ -87,7 +87,8 @@ describe('EmptyState', () => {
     );
     expect(screen.getByRole('heading', { name: 'Brak wiadomości' })).toBeTruthy();
     expect(screen.getByText('Wróć później.')).toBeTruthy();
-    expect(screen.getByText('✉').parentElement?.getAttribute('aria-hidden')).toBe('true');
+    // The icon's own container is hidden from assistive technology; `getByText` returns that container.
+    expect(screen.getByText('✉').getAttribute('aria-hidden')).toBe('true');
     expect(screen.getByRole('button', { name: 'Odśwież' })).toBeTruthy();
   });
 

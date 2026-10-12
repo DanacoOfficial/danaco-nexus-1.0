@@ -10,6 +10,7 @@ import { AccountProvider } from '../runtime/account-provider';
 import { auth } from '../runtime/auth';
 import { UiProvider, useUi } from '../runtime/ui-context';
 import { SanitizerHost } from '../reader/sanitizer-host';
+import { PassphrasePrompt } from '../components/passphrase-prompt';
 import { LockGate } from '../security/lock-gate';
 import { IntakeHandler } from '../share/intake-handler';
 import { configureNotifications } from '../push/notifications';
@@ -76,6 +77,10 @@ function Root() {
           options={{ headerShown: true, title: translator.t('external.title') }}
         />
         <Stack.Screen
+          name="settings-encryption"
+          options={{ headerShown: true, title: translator.t('crypto.title') }}
+        />
+        <Stack.Screen
           name="settings-sharing"
           options={{ headerShown: true, title: translator.t('shared.title') }}
         />
@@ -103,6 +108,7 @@ function Root() {
             <LockGate>
               <IntakeHandler />
               {stack}
+              <PassphrasePrompt translator={translator} />
             </LockGate>
           </AccountProvider>
         ) : (

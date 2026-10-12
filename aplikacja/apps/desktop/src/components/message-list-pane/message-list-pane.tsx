@@ -17,12 +17,14 @@ import {
   type FolderEntry,
   folderLabelKey,
   moveTargets,
+  SEARCH_HELP,
   uiLabels,
 } from '@nexus-mail/client-core';
 import type { Email } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
 import { FailureView } from '../state-views.js';
 import type { MessageListState } from '@nexus-mail/client-core/react';
+import { MESSAGE_DRAG_TYPE } from '../folder-list/folder-list.js';
 import './message-list-pane.css';
 
 export interface MessageListPaneProps {
@@ -31,6 +33,9 @@ export interface MessageListPaneProps {
   search: string;
   unreadOnly: boolean;
   activeId: string | null;
+  /** The selected rows; the mail screen holds them so keyboard shortcuts can act on them. */
+  selection: ReadonlySet<string>;
+  onSelection: (selection: Set<string>) => void;
   onSearch: (text: string) => void;
   onUnreadOnly: (value: boolean) => void;
   onOpen: (email: Email) => void;
@@ -62,7 +67,7 @@ export function MessageListPane(props: MessageListPaneProps) {
   const t = translator.t;
   const { state, search } = props;
   const [typed, setTyped] = useState(search);
-  const [selection, setSelection] = useState<Set<string>>(new Set());
+  const { selection, onSelection: setSelection } = props;
   const labels = useMemo(() => uiLabels(translator).messageList, [translator]);
   const rows = useMemo(() => state.items.map(summary), [state.items]);
 
@@ -78,11 +83,10 @@ export function MessageListPane(props: MessageListPaneProps) {
 
   useEffect(() => {
     // Rows that left the list (moved, deleted) cannot stay selected.
-    setSelection((current) => {
-      const present = new Set(state.items.map((email) => email.id));
-      const kept = new Set([...current].filter((id) => present.has(id)));
-      return kept.size === current.size ? current : kept;
-    });
+    const present = new Set(state.items.map((email) => email.id));
+    const kept = new Set([...selection].filter((id) => present.has(id)));
+    if (kept.size !== selection.size) setSelection(kept);
+    // Only a change of the rows matters here; the selection itself is what this settles.
   }, [state.items]);
 
   const ids = [...selection];
@@ -110,6 +114,25 @@ export function MessageListPane(props: MessageListPaneProps) {
         <Chip selected={props.unreadOnly} onSelectedChange={props.onUnreadOnly}>
           {t('mail.unreadOnly')}
         </Chip>
+        <details>
+          <summary>{t('search.syntax')}</summary>
+          <ul>
+            {SEARCH_HELP.map(([example, meaning]) => (
+              <li key={example}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setTyped(example);
+                  }}
+                >
+                  {example}
+                </Button>{' '}
+                {t(meaning)}
+              </li>
+            ))}
+          </ul>
+        </details>
       </header>
       {ids.length > 0 ? (
         <div className="message-list-pane-bulk">
@@ -166,6 +189,10 @@ export function MessageListPane(props: MessageListPaneProps) {
               if (email) props.onOpen(email);
             }}
             onSelectionChange={setSelection}
+            onDragStart={(dragged, event) => {
+              event.dataTransfer.setData(MESSAGE_DRAG_TYPE, JSON.stringify(dragged));
+              event.dataTransfer.effectAllowed = 'move';
+            }}
             onEndReached={props.onLoadMore}
           />
         )}

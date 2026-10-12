@@ -4,6 +4,7 @@ import { Button, CountBadge, EmptyState, Select, useToast } from '@nexus-mail/de
 import { type ComposeSeed, mailboxWithRole, type MailAccount, parseIcs } from '@nexus-mail/client-core';
 import type { MessageView } from '@nexus-mail/client-core';
 import { useLoad } from '@nexus-mail/client-core/react';
+import type { ShortcutAction } from '@nexus-mail/domain';
 import { AppServicesProvider, type AppServices } from '../../app-context.js';
 import { loadCategories, loadIdentities } from '../../data/account-data.js';
 import type { Replica } from '../../data/replica.js';
@@ -21,6 +22,8 @@ import { MailView } from '../mail-view/mail-view.js';
 import { NotesView } from '../notes-view/notes-view.js';
 import { OutboxNotice } from '../outbox-notice/outbox-notice.js';
 import { SettingsView } from '../settings-view/settings-view.js';
+import { PassphraseDialog } from '../passphrase-dialog/passphrase-dialog.js';
+import { ShortcutsHelp, useShortcuts } from '../shortcuts/shortcuts.js';
 import { TasksView } from '../tasks-view/tasks-view.js';
 import { UnifiedView } from '../unified-view/unified-view.js';
 import type { AppShellProps } from './app-shell.js';
@@ -28,7 +31,15 @@ import './app-shell.css';
 
 export type ModuleId = 'mail' | 'unified' | 'calendar' | 'tasks' | 'contacts' | 'notes' | 'settings';
 
-const MODULES: readonly ModuleId[] = ['mail', 'unified', 'calendar', 'tasks', 'contacts', 'notes', 'settings'];
+const MODULES: readonly ModuleId[] = [
+  'mail',
+  'unified',
+  'calendar',
+  'tasks',
+  'contacts',
+  'notes',
+  'settings',
+];
 
 export interface AppShellBodyProps extends AppShellProps {
   shownAccount: MailAccount;
@@ -38,8 +49,17 @@ export interface AppShellBodyProps extends AppShellProps {
 }
 
 export function AppShellBody(props: AppShellBodyProps) {
-  const { account, shownAccount, replica, ownReplica, translator, settings, dark, incoming, onIncomingHandled } =
-    props;
+  const {
+    account,
+    shownAccount,
+    replica,
+    ownReplica,
+    translator,
+    settings,
+    dark,
+    incoming,
+    onIncomingHandled,
+  } = props;
   const t = translator.t;
   const toast = useToast();
   const [module, setModule] = useState<ModuleId>('mail');
@@ -51,6 +71,10 @@ export function AppShellBody(props: AppShellBodyProps) {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [assistantMessage, setAssistantMessage] = useState<MessageView | null>(null);
   const [file, setFile] = useState<OpenedFile | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const mailShortcuts = useRef<((action: ShortcutAction) => void) | null>(null);
+  const pendingShortcut = useRef<ShortcutAction | null>(null);
+  const pendingMailSearch = useRef<string | null>(null);
   const collaboration = ownReplica.collaboration;
 
   const mailboxLoad = useLoad(() => replica.repository.mailboxes(), [replica, mailboxVersion]);
@@ -162,6 +186,41 @@ export function AppShellBody(props: AppShellBodyProps) {
     void tauriShell.openCompose(seed);
   }, []);
 
+  const runShortcut = useCallback(
+    (action: ShortcutAction) => {
+      const modules: Partial<Record<ShortcutAction, ModuleId>> = {
+        goMail: 'mail',
+        goCalendar: 'calendar',
+        goTasks: 'tasks',
+        goContacts: 'contacts',
+        goNotes: 'notes',
+        goSettings: 'settings',
+      };
+      const target = modules[action];
+      if (target) {
+        setModule(target);
+        return;
+      }
+      if (action === 'compose') openCompose({ kind: 'new' });
+      else if (action === 'help') setHelpOpen(true);
+      else if (mailShortcuts.current) mailShortcuts.current(action);
+      else if (action.startsWith('go')) {
+        // A folder is opened from the mail screen: show it and let it take the action once it is there.
+        pendingShortcut.current = action;
+        setModule('mail');
+      }
+    },
+    [openCompose],
+  );
+  useShortcuts(settings.shortcuts, runShortcut);
+
+  useEffect(() => {
+    if (module !== 'mail' || pendingShortcut.current === null) return;
+    const action = pendingShortcut.current;
+    pendingShortcut.current = null;
+    mailShortcuts.current?.(action);
+  }, [module]);
+
   useEffect(() => {
     for (const item of incoming) {
       onIncomingHandled(item);
@@ -202,6 +261,14 @@ export function AppShellBody(props: AppShellBodyProps) {
       setModule('mail');
     },
     openCompose,
+    mailShortcuts,
+    pendingMailSearch,
+    openNoteLink: (link) => {
+      if (link.type === 'message') {
+        pendingMailSearch.current = link.title;
+        setModule('mail');
+      } else setModule('calendar');
+    },
     signedOut: props.onSignedOut,
     signOut: props.onSignOut,
   };
@@ -310,6 +377,13 @@ export function AppShellBody(props: AppShellBodyProps) {
           </div>
         ) : null}
       </div>
+      {helpOpen ? (
+        <ShortcutsHelp
+          onClose={() => {
+            setHelpOpen(false);
+          }}
+        />
+      ) : null}
       <FileViewer
         file={file}
         dark={dark}
@@ -317,6 +391,7 @@ export function AppShellBody(props: AppShellBodyProps) {
           setFile(null);
         }}
       />
+      <PassphraseDialog translator={translator} />
     </AppServicesProvider>
   );
 }

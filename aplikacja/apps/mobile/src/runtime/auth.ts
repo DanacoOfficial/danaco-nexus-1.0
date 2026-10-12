@@ -1,9 +1,17 @@
-import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
-import { ExternalAccountsApi, MailTokens, NativeAuth, OidcClient, Session, signInThroughBrowser } from '@nexus-mail/client-core';
+import {
+  ExternalAccountsApi,
+  MailTokens,
+  NativeAuth,
+  OidcClient,
+  ServerProxy,
+  Session,
+  signInThroughBrowser,
+} from '@nexus-mail/client-core';
 import { Platform } from 'react-native';
 import { mobileEndpoints } from '../config';
 import { expoCryptoSource } from './expo-crypto-source';
+import { chunkedSecureStore } from './secure-values';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -29,7 +37,8 @@ export const oidc = new OidcClient(
   expoCryptoSource,
 );
 
-const session = new Session(SecureStore, (refreshToken) => oidc.refresh(refreshToken));
+// Tokens go to Keychain / Android Keystore, bound to this device, in pieces when a value is longer than the store takes.
+const session = new Session(chunkedSecureStore(), (refreshToken) => oidc.refresh(refreshToken));
 
 /** Sign-in state of the app; the tokens live in Keychain / Android Keystore. */
 export const auth = new NativeAuth({ oidc, session });
@@ -42,6 +51,13 @@ export const externalAccounts = new ExternalAccountsApi(
   () => auth.accessToken(false),
   (input, init) => fetch(input, init),
 );
+
+/** Remote images and calendars on the web come through the server, never straight from their publishers. */
+export const serverProxy = new ServerProxy({
+  url: endpoints.proxyUrl,
+  token: () => auth.accessToken(false),
+  fetch: (input, init) => fetch(input, init),
+});
 
 export function signIn(): Promise<void> {
   return signInThroughBrowser(auth, async (url) => {

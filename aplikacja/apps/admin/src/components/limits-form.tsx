@@ -1,9 +1,10 @@
 'use client';
 
+import { Button, Input } from '@nexus-mail/design-system/web';
 import { useEffect, useState } from 'react';
 import type { SendingLimits } from '../client/admin-client';
 import { fromFields, type LimitFields, toFields } from '../lib/limits';
-import { inputClass, primaryButtonClass, type Texts } from './panel';
+import type { Texts } from './panel';
 import { ResourceView, useResource } from './resource';
 
 /** Sending limits of one organization or mailbox; an empty field keeps the platform default. */
@@ -31,19 +32,17 @@ export function LimitsForm({
     if (state.status === 'ready') setFields(toFields(state.data));
   }, [state]);
   const field = (key: keyof LimitFields, text: string, hint: string) => (
-    <label className="flex flex-col gap-1">
-      {text}
-      <input
-        inputMode="numeric"
-        className={`${inputClass} w-44`}
-        placeholder={hint}
-        value={fields?.[key] ?? ''}
-        onChange={(event) => {
-          setInvalid(false);
-          setFields((current) => (current ? { ...current, [key]: event.target.value } : current));
-        }}
-      />
-    </label>
+    <Input
+      className="w-44"
+      label={text}
+      inputMode="numeric"
+      placeholder={hint}
+      value={fields?.[key] ?? ''}
+      onChange={(event) => {
+        setInvalid(false);
+        setFields((current) => (current ? { ...current, [key]: event.target.value } : current));
+      }}
+    />
   );
   return (
     <ResourceView state={state} t={t} onRetry={reload}>
@@ -69,9 +68,9 @@ export function LimitsForm({
             {field('dailyRecipients', t.limitDailyRecipients, '1–1 000 000')}
             {field('maxMessageMegabytes', t.limitMessageSize, '1–2047')}
             {field('maxRecipients', t.limitRecipients, '1–1000')}
-            <button type="submit" className={primaryButtonClass}>
+            <Button type="submit" variant="primary">
               {t.saveLimits}
-            </button>
+            </Button>
           </div>
           <p className="text-muted">{t.limitsHint}</p>
           {invalid ? (

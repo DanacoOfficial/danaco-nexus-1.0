@@ -20,13 +20,19 @@ import {
   ComposeSession,
   describeError,
   type HumanError,
+  LocalBlobs,
   mailboxWithRole,
   seedToFields,
+  sessionProtector,
   uiLabels,
   UNDO_SECONDS,
 } from '@nexus-mail/client-core';
 import { formatAddress, parseAddressList } from '@nexus-mail/domain';
 import type { Identity } from '@nexus-mail/jmap-client';
+import { ComposeAssistant } from '../components/compose-assistant';
+import { ComposeProtection } from '../components/compose-protection';
+import { cryptoService } from '../runtime/crypto';
+import { DateTimeField } from '../components/date-time-field';
 import { Screen } from '../components/screen';
 import { FailureState, LoadingState } from '../components/states';
 import { useAccount } from '../runtime/account-provider';
@@ -117,6 +123,7 @@ export default function ComposeScreen() {
       if (draftId) composer.adopt(draftId);
       const core = await account.client.connect().catch(() => null);
       const queued = crypto.randomUUID();
+      const local = new LocalBlobs();
       const created = new ComposeSession(
         {
           composer,
@@ -131,6 +138,7 @@ export default function ComposeScreen() {
                       fields: message.fields,
                       identityId: message.fields.identityId,
                       ...(message.sendAt ? { sendAt: message.sendAt } : {}),
+                      ...(message.sealed ? { sealed: message.sealed } : {}),
                     }),
                   drop: () => outbox.drop(queued),
                 },
@@ -142,6 +150,27 @@ export default function ComposeScreen() {
           },
           pickFiles,
           readFile,
+          // Encrypted and signed messages are built here, with the keys of the person's own mailbox (ADR-0096).
+          protect: sessionProtector({
+            service: cryptoService(ownAccount),
+            identities: () => identities,
+            // Files of an encrypted message stay on the phone; only a blob never seen here is downloaded.
+            loadBlob: local.loader(async (blobId) => {
+              const response = await account.client.download(
+                account.mail.accountId,
+                blobId,
+                'attachment',
+                'application/octet-stream',
+              );
+              return new Uint8Array(await response.arrayBuffer());
+            }),
+          }),
+          local,
+          // With the agreement of the person, an ordinary message carries the public key (Autocrypt).
+          autocrypt: (identityId) => {
+            const email = identities.find((entry) => entry.id === identityId)?.email;
+            return email ? cryptoService(ownAccount).autocryptForPlain(email) : Promise.resolve(null);
+          },
           maxUploadBytes: core?.capabilities['urn:ietf:params:jmap:core'].maxSizeUpload ?? 25 * 1024 * 1024,
         },
         fields,
@@ -220,13 +249,16 @@ function ComposeForm({
   const styles = useStyles(createStyles);
   const router = useRouter();
   const toast = useToast();
-  const { collaboration } = useAccount();
+  const { collaboration, ownAccount } = useAccount();
   const t = translator.t;
   const [, redraw] = useReducer((value: number) => value + 1, 0);
   const [queries, setQueries] = useState({ to: '', cc: '', bcc: '' });
   const [suggestions, setSuggestions] = useState<Contact[]>([]);
   const [showCopies, setShowCopies] = useState(session.fields.cc !== '' || session.fields.bcc !== '');
   const [confirming, setConfirming] = useState(false);
+  const [laterAt, setLaterAt] = useState(() => new Date(Date.now() + 3_600_000));
+  const [laterOpen, setLaterOpen] = useState(false);
+  const [laterProblem, setLaterProblem] = useState(false);
   const { fields, status, error } = session;
   const labels = uiLabels(translator).contacts;
 
@@ -254,8 +286,8 @@ function ComposeForm({
     };
   }, [queries, collaboration]);
 
-  const send = async () => {
-    if (!(await session.send())) return;
+  const send = async (at?: Date) => {
+    if (!(await session.send(at))) return;
     router.back();
     if (session.status === 'queued') {
       toast.show({ title: t('offline.queued'), tone: 'info' });
@@ -348,6 +380,8 @@ function ComposeForm({
           </View>
         }
         toolbar={
+          <>
+          <ComposeProtection session={session} service={cryptoService(ownAccount)} translator={translator} />
           <View style={styles.row}>
             <Button title={t('compose.attach')} size="sm" onPress={() => void session.attach()} />
             <Button
@@ -356,6 +390,7 @@ function ComposeForm({
               onPress={() => void attachPhotos(session)}
             />
           </View>
+          </>
         }
         footer={
           <>
@@ -365,6 +400,37 @@ function ComposeForm({
               loading={status === 'sending'}
               onPress={() => void send()}
             />
+            <Button
+              title={t('compose.sendLater')}
+              onPress={() => {
+                setLaterOpen((open) => !open);
+                setLaterProblem(false);
+              }}
+            />
+            {laterOpen ? (
+              <>
+                <DateTimeField
+                  label={t('compose.sendAt')}
+                  value={laterAt}
+                  onChange={(picked) => {
+                    setLaterAt(picked);
+                    setLaterProblem(false);
+                  }}
+                />
+                {laterProblem ? <Text accessibilityRole="alert">{t('compose.sendAtPast')}</Text> : null}
+                <Button
+                  title={t('compose.sendAtConfirm')}
+                  variant="primary"
+                  onPress={() => {
+                    if (laterAt.getTime() <= Date.now()) {
+                      setLaterProblem(true);
+                      return;
+                    }
+                    void send(laterAt);
+                  }}
+                />
+              </>
+            ) : null}
             <Button title={t('actions.saveDraft')} onPress={() => void session.saveNow()} />
             <Button
               title={t('actions.discard')}
@@ -384,6 +450,17 @@ function ComposeForm({
             session.update({ text });
           }}
         />
+        {/* The text of a message that is to be encrypted is not given to the assistant (ADR-0073, ADR-0096). */}
+        {fields.protection?.encrypt ? null : (
+          <ComposeAssistant
+            currentText={fields.text}
+            apply={(text, mode) => {
+              session.update({
+                text: mode === 'replace' || !fields.text ? text : `${fields.text}\n\n${text}`,
+              });
+            }}
+          />
+        )}
         {fields.attachments.length > 0 ? (
           <ScrollView contentContainerStyle={styles.attachments} accessibilityLabel={t('mail.attachments')}>
             {fields.attachments.map((attachment) => (

@@ -282,4 +282,51 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
     id: '0012_push_pending_kind',
     sql: `ALTER TABLE push_devices ADD COLUMN pending_kind text CHECK (pending_kind IN ('mail', 'calendar', 'change'));`,
   },
+  {
+    // Consent of a person that the webmail answers for their booking page with a mail token issued to the service
+    // (ADR-0076), instead of keeping the person's own sign-in session alive. Withdrawn by the person, by deleting the
+    // page, or when the account disappears from Nexus Home.
+    id: '0013_booking_grants',
+    sql: `
+      CREATE TABLE booking_grants (
+        owner_subject text PRIMARY KEY,
+        granted_at timestamptz NOT NULL DEFAULT now()
+      );
+    `,
+  },
+  {
+    // Public OpenPGP keys published for Web Key Directory (ADR-0078): one key per address of a mailbox of the owner.
+    // `hash` is the z-base-32 SHA-1 of the lower-case local part, the name of the file in the directory.
+    id: '0014_wkd_keys',
+    sql: `
+      CREATE TABLE wkd_keys (
+        address text PRIMARY KEY,
+        domain text NOT NULL,
+        hash text NOT NULL,
+        owner_subject text NOT NULL,
+        public_key bytea NOT NULL,
+        updated_at timestamptz NOT NULL DEFAULT now()
+      );
+      CREATE INDEX wkd_keys_lookup ON wkd_keys (domain, hash);
+      CREATE INDEX wkd_keys_owner ON wkd_keys (owner_subject);
+    `,
+  },
+  {
+    // Security log of the mail server (ADR-0093): sign-in failures, bans and abuse events from the webhook.
+    // No passwords, no message content; the account is the name the client tried, the address the one it came from.
+    id: '0015_security_events',
+    sql: `
+      CREATE TABLE security_events (
+        id bigserial PRIMARY KEY,
+        at timestamptz NOT NULL,
+        event text NOT NULL,
+        remote_ip text,
+        account text,
+        protocol text,
+        details jsonb NOT NULL DEFAULT '{}'::jsonb
+      );
+      CREATE INDEX security_events_at ON security_events (at DESC);
+      CREATE INDEX security_events_ip ON security_events (remote_ip);
+    `,
+  },
 ];

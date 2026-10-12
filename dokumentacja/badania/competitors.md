@@ -17,12 +17,12 @@ Legenda: ● pełne · ◐ częściowe / płatne / przez dodatek · ○ brak.
 | Wyszukiwanie z operatorami | ● | ● | ◐ (lokalne indeksy) | ● | ● | ● | ◐ | ● |
 | Tryb offline web | ◐ | ● | ○ | ○ | ○ | n/d | n/d | ● (IndexedDB + kolejka) |
 | Szyfrowanie E2E | ◐ (S/MIME, OME) | ◐ (S/MIME, CSE w Enterprise) | ● (OpenPGP) | ○ | ◐ | ● (OpenPGP) | ○ | ◐ (ADR-0011: OpenPGP/S/MIME) |
-| Passkeys / MFA | ● / ● | ● / ● | ● / ● | ● / ● | ● / ● | n/d | ◐ | ● / ● |
+| Passkeys / MFA | ● / ● | ● / ● | ● / ● | ● / ● | ● / ● | n/d | ◐ | konto Nexus Home (MFA i passkeys należą do Home) |
 | Asystent AI | ● (Copilot, płatny) | ● (Gemini) | ◐ (Scribe, lokalny model) | ○ | ● (Zia) | ○ | ● | ● (asystent Nexusa) |
-| Wielokontowość w kliencie | ● | ◐ (Gmailify, wygaszane) | ○ | ◐ | ◐ | ● | ● | ◐ (Nexus ●; IMAP/Gmail/M365 w natywnych) |
+| Wielokontowość w kliencie | ● | ◐ (Gmailify, wygaszane) | ○ | ◐ | ◐ | ● | ● | ● (Nexus, IMAP, Gmail, Microsoft 365 także w webmailu — ADR-0070; Exchange kontraktowo) |
 | Panel admina z RBAC i audytem | ● | ● | ● | ◐ | ● | n/d | n/d | ● |
 | Ślad wiadomości (message trace) | ● | ● (Email Log Search) | ○ | ◐ | ● | n/d | n/d | ● |
-| Samodzielny hosting | ◐ (Exchange SE) | ○ | ○ | ○ | ○ | n/d | n/d | ● (Compose, Helm) |
+| Samodzielny hosting | ◐ (Exchange SE) | ○ | ○ | ○ | ○ | n/d | n/d | ● (Compose) |
 | Otwarte standardy klienta | ◐ | ◐ | ◐ | ● | ◐ | ● | ◐ | ● |
 
 ## Mocne i słabe strony
@@ -43,8 +43,8 @@ Legenda: ● pełne · ◐ częściowe / płatne / przez dodatek · ○ brak.
    treść poczty jako dane z ochroną przed prompt injection, akcje wyłącznie po potwierdzeniu.
 2. **Otwarte standardy od serwera po klienta** — JMAP dla klientów Nexus, a IMAP/POP3/CalDAV/CardDAV/
    ManageSieve dla wszystkich innych, bez „mostów” i płatnych progów.
-3. **Samodzielny hosting na poziomie SaaS** — konfiguracja serwera jako kod, Compose/Helm/Terraform,
-   kopie z testem odtworzenia, monitoring — rzadkie w otwartych rozwiązaniach.
+3. **Samodzielny hosting na poziomie SaaS** — konfiguracja serwera jako kod, Compose, wydania z bramką
+   lokalną, monitoring — rzadkie w otwartych rozwiązaniach (kopie zapasowe i Helm/Terraform nie wchodzą w zakres: ADR-0034).
 4. **Samoobsługa i administracja w jednym** — Account Center (skrzynki, aliasy, grupy, domeny
    z kreatorem DNS) i portal z RBAC, audytem oraz śladem wiadomości.
 5. **Offline w przeglądarce** — replika IndexedDB z kolejką zmian, jak Gmail, w otwartym produkcie.

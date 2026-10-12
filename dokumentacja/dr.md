@@ -2,7 +2,7 @@
 
 ## Stan
 
-Produkcja Nexus Mail nie ma kopii zapasowych (decyzja właściciela z 11.10.2026; `infrastruktura/backup/README.md`). Nie ma więc
+Produkcja Nexus Mail nie ma kopii zapasowych (decyzja właściciela z 11.10.2026, ADR-0034). Nie ma więc
 celu RPO ani RTO z kopii: po utracie danych produkcji odtworzenie z kopii nie jest możliwe. Powrót do poprzedniej wersji
 *aplikacji* zapewnia punkt przywracania wydań (`cofnij.sh nexus-mail 1`), a nie dane.
 
@@ -28,9 +28,9 @@ oraz rozgrzewanie od początku (`dokumentacja/deployment.md`, rozdział 3).
 ## Decyzja do przeglądu
 
 Brak kopii oznacza akceptację ryzyka utraty poczty użytkowników po awarii dysku. Jeśli właściciel zmieni decyzję, wymaga to zatwierdzonej
-automatyzacji kopii (poza zakresem tej dokumentacji); narzędzie ręczne do zrzutu stosu lokalnego pozostaje w `infrastruktura/backup`.
+automatyzacji kopii (osobna decyzja i ADR); repozytorium nie zawiera dziś żadnego narzędzia kopii ani testu odtworzenia.
 
-## Test odtworzenia
+## Test stosu
 
-`infrastruktura/scripts/smoke.sh` sprawdza na izolowanym projekcie Compose start stosu i odtworzenie baz ze zrzutu narzędzia ręcznego;
-nie dotyczy produkcji. Wynik: `dokumentacja/wydajnosc/odtworzenie.md`.
+`infrastruktura/scripts/smoke.sh` sprawdza na izolowanym projekcie Compose wyłącznie start stosu do zdrowia; nie dotyczy produkcji.
+Wynik z 30.09.2026: `dokumentacja/wydajnosc/start-stosu.md`.
