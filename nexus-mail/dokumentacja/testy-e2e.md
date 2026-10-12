@@ -1,5 +1,16 @@
 # Testy end-to-end Nexus Mail
 
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta, kalendarz, zadania, kontakty i notatki ekosystemu Nexus |
+| **Opis** | Nexus Mail to poczta e-mail z kalendarzem, zadaniami, kontaktami i notatkami na koncie Nexus, dostępna w przeglądarce oraz w aplikacjach na komputery i telefony. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 0.1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
 **Informacje szczegółowe dokumentu:**
 
 | | |
@@ -147,15 +158,17 @@ Scenariusze aplikacji natywnych nie używają Playwrighta. Desktop: WebdriverIO 
 | Plik | Co sprawdza |
 |---|---|
 | `launch.e2e.ts` (desktop) | okno, ekran logowania, motyw, język, jedna instancja przy `mailto:` |
+| `rejestracja.e2e.ts` (desktop) | rejestracja z aplikacji: „Utwórz konto Nexus” otwiera stronę rejestracji Home z `next` wskazującym żądanie logowania; rejestracja w Home, powrót na schemat `pl.danaco-core.nexus-mail://callback` i zalogowanie na nowe konto. Przeglądarki systemowej nie da się sterować, więc scenariusz zapisuje wywołanie wtyczki otwierającej adresy, wykonuje rejestrację jak strona Home i przekazuje adres powrotu działającej aplikacji. Wymaga `NEXUS_E2E_HOME_URL` i `NEXUS_E2E_ACCOUNT_DOMAIN` (napisany, nieuruchomiony) |
 | `mailbox.e2e.ts` (desktop) | skrzynka z kopii, lista i czytnik |
 | `nowe-funkcje.e2e.ts` (desktop) | działy ustawień (reguły, odpowiedź automatyczna, kategorie, konta zewnętrzne), skrzynka zbiorcza, przypięcie i odkładanie |
 | `poczta-desktop.e2e.ts` (desktop) | skróty klawiszowe i ich pomoc, tożsamości, szablony, kontakty (karta, import, eksport, duplikaty), notatki (etykieta, przypięcie, wyszukiwanie), widoki kalendarza i zadań, zadania asystenta |
+| `rejestracja.yaml` (mobile) | rejestracja z aplikacji: „Utwórz konto Nexus” → strona rejestracji Home w przeglądarce → powrót → zalogowanie na nowe konto → skrzynka; wymaga `NEXUS_E2E_PASSWORD` (napisany, nieuruchomiony) |
 | `launch.yaml`, `logowanie.yaml`, `lista-i-czytnik.yaml`, `wysylka.yaml`, `wyszukiwanie-i-zaznaczanie.yaml`, `offline.yaml`, `ustawienia.yaml` (mobile) | uruchomienie, logowanie PKCE, lista i czytnik, wysyłka, wyszukiwanie, praca bez połączenia, ustawienia |
 | `moduly.yaml`, `kontakty-i-notatki.yaml`, `kalendarz-i-zadania.yaml` (mobile) | zakładki i pełne moduły: karta kontaktu, grupy, import i eksport; notatki z folderami, etykietami i przypięciem; widoki kalendarza i zadań |
 | `asystent.yaml`, `asystent-zadania.yaml` (mobile) | asystent: zadania wiadomości, skrzynki, kalendarza i zmiany tekstu; propozycje wymagają stuknięcia |
 | `foldery-i-wysylka.yaml`, `nowe-funkcje.yaml` (mobile) | zarządzanie folderami, pomoc składni wyszukiwania, wysyłka o wybranej godzinie, reguły, kategorie, odkładanie |
 
-Rejestracja z desktopu i aplikacji mobilnej („Utwórz konto Nexus”) nie ma scenariusza end-to-end: wejście sprawdzają testy jednostkowe `NativeAuth` w `client-core`, a pełny przebieg rejestracji — scenariusz `rejestracja-home.spec.ts` na webmailu.
+Rejestracja z desktopu i aplikacji mobilnej („Utwórz konto Nexus”) ma własne scenariusze (`rejestracja.e2e.ts`, `rejestracja.yaml`), a rejestracja z webmaila — `rejestracja-home.spec.ts`. Wszystkie trzy są napisane i nieuruchomione; uruchomi je pierwszy przebieg bramki. Wejście sprawdzają dodatkowo testy jednostkowe `NativeAuth` w `client-core`.
 
 ---
 
@@ -173,8 +186,13 @@ Pomiar „zmiana widoczna w drugim kliencie w mniej niż 2 s” robi `latency.sp
 - `rejestracja-home.spec.ts` rejestruje konto w Home z webmaila, loguje je bez drugiego logowania i przesyła wiadomość na nowy adres.
 - Wszystkie konta testowe powstają przez rejestrację Home; żaden scenariusz nie zakłada skrzynki innym sposobem.
 - `stack.sh down` przywraca katalog wewnętrzny Stalwarta i usuwa dane Home.
-- Scenariusze natywne (rozdział 5) i pomiary urządzeń uruchamia się na maszynach z urządzeniem; do tego czasu są oznaczone jako niepotwierdzone uruchomieniem.
+- Scenariusze natywne (rozdział 5), w tym rejestracja z desktopu i telefonu, oraz pomiary urządzeń uruchamia się na maszynach z urządzeniem; do tego czasu są oznaczone jako niepotwierdzone uruchomieniem.
 
 ---
 
-*Koniec dokumentu. Testy end-to-end Nexus Mail — specyfikacja docelowa, 2026-10-12.*
+*Koniec dokumentu. Testy end-to-end Nexus Mail — specyfikacja docelowa, wersja 0.1.0, 2026-10-12.*
+
+---
+*Nexus Mail · v0.1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: [Licencja](../aplikacja/LICENSE). Kontakt: support@danaco-nexus.pl*
