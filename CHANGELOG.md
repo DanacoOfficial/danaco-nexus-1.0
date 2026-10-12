@@ -7,52 +7,52 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ### Zgoda na wizerunek, migawki sesji, jeden asystent (12.10.2026)
 
-- **Zgoda na wizerunek (decyzja 64):** programy do twarzy działają po wyraźnej zgodzie użytkownika (art. 9 ust. 2 lit. a
+- **Zgoda na wizerunek:** programy do twarzy działają po wyraźnej zgodzie użytkownika (art. 9 ust. 2 lit. a
   RODO). Okno zgody przy pierwszym użyciu, rejestr zgód (`zgody`, rewizja `0011`: wersja treści, czas udzielenia i
   wycofania), wycofanie w Ustawieniach blokuje narzędzia i usuwa dane biometryczne konta, rejestr znika z kontem,
   wpisy audytu `zgoda_wizerunek_udzielona` i `zgoda_wizerunek_wycofana`. Rejestr czynności i zgodność zaktualizowane.
-- **Migawki sesji CLI (decyzja 65):** `NEXUS_MIGAWKI_SESJI` domyślnie włączone przy `NEXUS_STORAGE_BACKEND=s3`;
+- **Migawki sesji CLI:** `NEXUS_MIGAWKI_SESJI` domyślnie włączone przy `NEXUS_STORAGE_BACKEND=s3`;
   usuwane z rozmową, kontem i danymi ponad plan.
-- **Jeden asystent na użytkownika (decyzja 67):** Nexus, Nexus One i Nexus Mail dzielą pamięć i kontekst per `sub`;
+- **Jeden asystent na użytkownika:** Nexus, Nexus One i Nexus Mail dzielą pamięć i kontekst per `sub`;
   test współdzielenia i izolacji, opis w architekturze i `integracje/nexus-one.md`.
 
 ### Izolacja narzędzi, bez szyfrowania dysku, dokumentacja (12.10.2026)
 
-- **Izolacja narzędzi domyślnie włączona (decyzja 55):** `NEXUS_NARZEDZIA_IZOLACJA` ma domyślnie wartość `wlaczona`.
+- **Izolacja narzędzi domyślnie włączona:** `NEXUS_NARZEDZIA_IZOLACJA` ma domyślnie wartość `wlaczona`.
   Bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (izolacja nie wyłącza się po
   cichu). Nowa kontrola `izolacja narzędzi` w `nexus-cli doctor`. Potwierdzenie na przedsionku przed produkcją i lista
   programów do sprawdzenia: `dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md`.
-- **Bez szyfrowania dysku (decyzja 54):** usunięta kontrola `szyfrowanie dysku` i ustawienie
+- **Bez szyfrowania dysku:** usunięta kontrola `szyfrowanie dysku` i ustawienie
   `NEXUS_SZYFROWANIE_DYSKU_WYMAGANE`; architektura, roadmapa i backlog zapisują decyzję.
-- **Godziny dostępu dziecka (decyzja 50):** `rodziny_zasady_dzieci.godziny_dostepu` (rewizja `0010`), pole
+- **Godziny dostępu dziecka:** `rodziny_zasady_dzieci.godziny_dostepu` (rewizja `0010`), pole
   `godziny_dostepu` w ustawieniach dziecka (punkt dla panelu Home) i `access_windows` w `zasady-profilu` dla `kind:
   "family"` (kształt z ADR-0060 Nexus One). Panel rodziny jest w Nexus Home; kontrakt dla niego w
   `dokumentacja/integracje/nexus-one.md`.
-- **Dokumentacja (decyzja 53):** README katalogów według standardu (Cel, Kto korzysta, Wykaz, Sprzątanie), usunięte
+- **Dokumentacja:** README katalogów według standardu (Cel, Kto korzysta, Wykaz, Sprzątanie), usunięte
   dokumenty nieaktualne (projekt dokumentów prawnych 1.4, rozdział witryny, otwarta decyzja o nazwach skrzynek,
-  szkice stron zaufania), pulpit lejka i raport marży oznaczone jako historyczne (raport marży prowadzi Nexus Home,
-  decyzja 56), teksty o usuwaniu konta i planach zgodne z decyzjami 33–37.
+  szkice stron zaufania), pulpit lejka i raport marży oznaczone jako historyczne (raport marży prowadzi Nexus Home),
+  teksty o usuwaniu konta i planach zgodne z obecnym stanem.
 
-- **Poczta bez limitów zależnych od planu i stażu (decyzja 37):** uzgodnienie wznawia skrzynki wstrzymane dawniej,
+- **Poczta bez limitów zależnych od planu i stażu:** uzgodnienie wznawia skrzynki wstrzymane dawniej,
   zdejmuje z nich limit miejsca i wpis na liście nowych skrzynek; przestrzeń konta na pliki nie liczy poczty;
   plan hosta poczty nie ustawia dławika adresatów ani progu nowych skrzynek (zostaje limit adresatów jednej
   wiadomości i jej rozmiaru).
-- **Raport marży (decyzja 56):** timer raportu marży wywołuje Nexus Home i jest włączany na serwerze produkcji.
-- **Witryna i portal (decyzja 41):** `danaco-nexus.pl` to strona Nexus Home; portal Nexusa działa pod
+- **Raport marży:** timer raportu marży wywołuje Nexus Home i jest włączany na serwerze produkcji.
+- **Witryna i portal:** `danaco-nexus.pl` to strona Nexus Home; portal Nexusa działa pod
   `nexus.danaco-nexus.pl`.
-- **Licencja i metryki (decyzja 58):** plik `LICENSE`; w dokumentach twórca „Danaco Holding Group Sp. z o.o. (Dariusz
+- **Licencja i metryki:** plik `LICENSE`; w dokumentach twórca „Danaco Holding Group Sp. z o.o. (Dariusz
   Naharnowicz)” i status „Deweloperski”.
 - **Nazwy zamiast kodów:** kody zadań i decyzji roboczych w dokumentach, komentarzach i testach zastąpione opisem;
   lista kontrolna CLI i rejestr czynności używają nazw pozycji.
 
-### Konta, skrzynki i dane po decyzjach 33–36 (12.10.2026)
+### Konta, skrzynki i dane po przeniesieniu kont do Nexus Home (12.10.2026)
 
-- **Skrzynki (decyzje 33 i 34):** Nexus nie zakłada skrzynek. Zniknęły trasy `POST /api/poczta/skrzynki` i
+- **Skrzynki:** Nexus nie zakłada skrzynek. Zniknęły trasy `POST /api/poczta/skrzynki` i
   `GET /api/poczta/skrzynki/sprawdz`, usługa zakładania, reguły nazw, wiadomość powitalna i ustawienie
   `NEXUS_SKRZYNKI_KONTA`. `GET /api/poczta/skrzynki` zwraca `skrzynka_konta` (adres konta Nexus Home i adres jego
   panelu), a ustawienia modułu Poczta odsyłają do skrzynki konta zamiast formularza. Skrzynki założone wcześniej są
   dalej obsługiwane (hasła aplikacji, eksport, usunięcie, uzgodnienie).
-- **Zdarzenia Home (decyzje 35 i 36):** `POST /api/wewnetrzne/zdarzenia-konta` (nagłówek `X-Nexus-Sekret` z osobnego pliku `NEXUS_HOME_ZDARZENIA_SEKRET_FILE`, nie ze wspólnego sekretu punktów rodzin i organizacji; umowa kont).
+- **Zdarzenia Home:** `POST /api/wewnetrzne/zdarzenia-konta` (nagłówek `X-Nexus-Sekret` z osobnego pliku `NEXUS_HOME_ZDARZENIA_SEKRET_FILE`, nie ze wspólnego sekretu punktów rodzin i organizacji; umowa kont).
   `konto_usuniete` usuwa natychmiast wszystkie dane konta razem z wpisami jego dziennika audytowego;
   `dane_ponad_plan_do_usuniecia` usuwa dane funkcji płatnych ponad plan bezpłatny (rozmowy asystenta, zadania, baza
   wiedzy, pliki ponad przydział), konto zostaje. Opis: `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`.
@@ -112,7 +112,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Wylogowanie jednokrotne z Home:** odbiorca back-channel logout `POST /api/auth/home/wylogowanie-zaplecza`
   (`home/wylogowanie.py`): podpis, wymagane `exp`, `iat` w oknie dwóch godzin, `jti` jednorazowe, koniec sesji po `sid`
   albo `sub`.
-- **Dziennik audytowy:** los wpisów po usunięciu konta rozstrzyga decyzja 35 (patrz „Konta, skrzynki i dane po decyzjach 33–36” niżej); retencji czasowej
+- **Dziennik audytowy:** los wpisów po usunięciu konta rozstrzyga usunięcie konta (patrz „Konta, skrzynki i dane po przeniesieniu kont do Nexus Home” niżej); retencji czasowej
   dziennika nie ma.
 - **Dzienniki aplikacji:** ogon błędu CLI skrócony do 500 znaków, wiersze spoza JSON bez treści.
 

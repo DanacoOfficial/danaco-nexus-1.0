@@ -69,7 +69,7 @@ class ZasadyDziecka(Base):
     hosty_blokowane: Mapped[list[str]] = mapped_column(JsonType, default=list)
     bezpieczne_wyszukiwanie: Mapped[bool] = mapped_column(Boolean, default=True)
     blokada_incognito: Mapped[bool] = mapped_column(Boolean, default=True)
-    # Godziny dostępu dziecka (decyzja właściciela 50, ADR-0060 Nexus One): lista okien
+    # Godziny dostępu dziecka (ADR-0060 Nexus One): lista okien
     # ``{"days": [1..7], "from": "HH:MM", "to": "HH:MM"}`` w czasie lokalnym przeglądarki; ``None`` — bez
     # limitu.
     godziny_dostepu: Mapped[list[dict[str, Any]] | None] = mapped_column(JsonType, nullable=True)

@@ -96,7 +96,7 @@ def klient(atrapa: AtrapaStalwarta, ustawienia: UstawieniaSkrzynek) -> KlientSta
 
 
 def nowe_haslo() -> str:
-    """Hasło skrzynki: 40 liter i cyfr, jak generował je Nexus przed decyzjami 33 i 34."""
+    """Hasło skrzynki: 40 liter i cyfr, jak generował je Nexus przed przeniesieniem zakładania do Home."""
     return "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(40))
 
 
@@ -134,12 +134,12 @@ async def zaloz_skrzynke(
     owner: uuid.UUID,
     nazwa: str,
 ) -> Skrzynka:
-    """Skrzynka w stanie, w jakim zostawił ją Nexus, zanim przestał zakładać skrzynki (decyzje 33 i 34).
+    """Skrzynka w stanie, w jakim zostawił ją Nexus, zanim przestał zakładać skrzynki.
 
     Produkcyjnego kodu zakładania już nie ma — skrzynkę zakłada Nexus Home. Testy usuwania, haseł aplikacji
     i uzgodnienia potrzebują jednak skrzynki, która istnieje na serwerze poczty, w bazie i w module Poczta.
     Skrzynka
-    nie ma limitu miejsca ani wpisu na dawnej liście nowych skrzynek (poczta bez limitów, decyzja 37).
+    nie ma limitu miejsca ani wpisu na dawnej liście nowych skrzynek (poczta bez limitów).
     """
     lokalna = nazwa.strip().lower().partition("@")[0]
     adres = f"{lokalna}@{ustawienia.domena}"

@@ -1,6 +1,6 @@
 # Portal produktowy Nexusa (`nexus.danaco-nexus.pl`)
 
-Witryna firmowa `danaco-nexus.pl` jest stroną Nexus Home (decyzja właściciela 41); portal opisany tutaj działa pod `nexus.danaco-nexus.pl`. Portal to publiczna, wielosekcyjna witryna produktowa z własnym zapleczem treści (CMS na bazie
+Witryna firmowa `danaco-nexus.pl` jest stroną Nexus Home; portal opisany tutaj działa pod `nexus.danaco-nexus.pl`. Portal to publiczna, wielosekcyjna witryna produktowa z własnym zapleczem treści (CMS na bazie
 aplikacji) i kanałami dla wyszukiwarek. Działa w tej samej aplikacji co Danaco Nexus, ale jest od niej
 oddzielony: własne trasy i własna nawigacja. **Konta klientów, logowanie, rejestracja, odzyskiwanie hasła,
 zgody i dokumenty prawne prowadzi Nexus Home** — portal w Nexusie nie ma kont klientów ani ich sesji
@@ -124,11 +124,11 @@ Test: `backend/tests/test_bezpieczenstwo.py`.
 
 Rejestrację, logowanie, odzyskiwanie i zmianę hasła, potwierdzenie adresu, usunięcie konta i dokumenty
 prawne (regulamin, polityka prywatności, cookies) prowadzi Nexus Home; adresy `/portal/regulamin` i pokrewne
-przekierowują do Home (301). Usunięcie konta w Home (decyzja właściciela 35) wysyła do Nexusa zdarzenie, po którym Nexus od razu kasuje dane
+przekierowują do Home (301). Usunięcie konta w Home wysyła do Nexusa zdarzenie, po którym Nexus od razu kasuje dane
 aplikacji tego konta (`backend/nexus/usuwanie_konta.py`: rozmowy z przebiegami, pliki, baza wiedzy z indeksem
 wektorowym, strony, projekty modułu Kod, zadania modułów twórczych, konfiguracja poczty, kalendarze, pliki w chmurze,
 sesje i klucze urządzeń, wpisy dziennika audytowego); brak opłaty przez 30 dni usuwa tylko dane funkcji płatnych
-(decyzja 36). Opis: [zdarzenia Home o koncie](../integracje/nexus-home-zdarzenia-konta.md). Zostają dokumenty rozliczeniowe w Home.
+Opis: [zdarzenia Home o koncie](../integracje/nexus-home-zdarzenia-konta.md). Zostają dokumenty rozliczeniowe w Home.
 
 ## Wysyłka poczty
 

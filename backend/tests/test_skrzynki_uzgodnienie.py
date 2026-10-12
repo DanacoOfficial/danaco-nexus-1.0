@@ -1,4 +1,4 @@
-"""Uzgodnienie skrzynek założonych wcześniej przez Nexusa: bez ograniczeń zależnych od planu (decyzja 37)."""
+"""Uzgodnienie skrzynek założonych wcześniej przez Nexusa: bez ograniczeń zależnych od planu."""
 
 # Wspólne fikstury z skrzynki_pomoc są importowane i używane jako parametry testów.
 # ruff: noqa: F811
@@ -55,7 +55,7 @@ async def test_utrata_planu_niczego_nie_wstrzymuje(
     klient: KlientStalwart,
     atrapa: AtrapaStalwarta,
 ) -> None:
-    """Poczta nie ma ograniczeń zależnych od planu (decyzja właściciela 37): wygasły plan nie wstrzymuje
+    """Poczta nie ma ograniczeń zależnych od planu: wygasły plan nie wstrzymuje
     skrzynki."""
     owner = await konto_portalu(database)
     await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "jan")
@@ -145,7 +145,7 @@ async def test_zakladana_bez_wpisu_w_poczcie_jest_cofana(
     atrapa: AtrapaStalwarta,
 ) -> None:
     owner = await konto_portalu(database)
-    # Stan po przerwanym zakładaniu (sprzed decyzji 33 i 34): konto na serwerze, wiersz „zakladana”, brak
+    # Stan po przerwanym zakładaniu (sprzed rejestracji w Home): konto na serwerze, wiersz „zakladana”, brak
     # wpisu w Poczcie.
     await klient.zaloz_konto("kasia", DOMENA, nowe_haslo(), 0, "")
     async with database.session() as session:

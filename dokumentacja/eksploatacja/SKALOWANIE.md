@@ -156,7 +156,7 @@ Narzędzia agenta dostają pliki przez `FileStorage.fetch` (kopia w katalogu rob
 
 `NEXUS_PULA_ROBOCZA` (nazwa puli procesu roboczego; pusta = obsługuje każdą rozmowę), `NEXUS_PULA_PRZEJECIE_S` (po ilu
 sekundach oczekiwania zadanie przejmuje inna pula) i `NEXUS_MIGAWKI_SESJI` (zapis migawki po każdym przebiegu i
-odtwarzanie, gdy zapisu brak na dysku procesu; od decyzji 65 domyślnie włączone przy `NEXUS_STORAGE_BACKEND=s3`, przy dysku
+odtwarzanie, gdy zapisu brak na dysku procesu; domyślnie włączone przy `NEXUS_STORAGE_BACKEND=s3`, przy dysku
 wyłączone, `0` wyłącza także przy S3). Migawki wymagają magazynu S3 wspólnego dla maszyn; przy magazynie
 dyskowym działają tylko w obrębie jednej maszyny. Metryka `nexus_migawki_sesji_cli_total{wynik}` pokazuje zapisy,
 odtworzenia i błędy, a `nexus_utrata_sesji_cli_total` — przebiegi, które mimo to zeszły do streszczenia.

@@ -987,7 +987,7 @@ zostanie odrzucony.""",
     UruchomInput,
 )
 def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
-    # Programy przetwarzające twarze (dane biometryczne) tylko po wyraźnej zgodzie konta (decyzja 64).
+    # Programy przetwarzające twarze (dane biometryczne) tylko po wyraźnej zgodzie konta.
     twarze = wizerunek.dotyczy_twarzy(args.polecenie, *args.argumenty, *args.pliki_tekstowe.values())
     if twarze and not ctx.zgoda_na_wizerunek():
         raise ToolError(wizerunek.odmowa())

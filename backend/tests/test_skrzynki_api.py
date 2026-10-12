@@ -85,7 +85,7 @@ def test_trasy_wymagaja_logowania(srodowisko: Srodowisko) -> None:
 
 
 def test_stan_odsyla_do_skrzynki_konta_home_a_zakladac_nie_wolno(srodowisko: Srodowisko) -> None:
-    """Decyzje 33 i 34: skrzynkę zakłada rejestracja w Nexus Home; Nexus tylko odsyła i obsługuje starsze
+    """Skrzynkę zakłada rejestracja w Nexus Home; Nexus tylko odsyła i obsługuje starsze
     skrzynki."""
     anna = srodowisko.jako(srodowisko.anna)
     stan = anna.get("/api/poczta/skrzynki").json()
@@ -117,7 +117,7 @@ def test_bez_ustawien_stalwarta_trasy_mowia_ze_skrzynek_nie_ma(wylaczone: Srodow
 
 
 def _zaloz(srodowisko: Srodowisko, owner: uuid.UUID, nazwa: str) -> dict[str, object]:
-    """Skrzynka założona wcześniej przez Nexusa (stan sprzed decyzji 33 i 34), bez trasy zakładania."""
+    """Skrzynka założona wcześniej przez Nexusa (stan sprzed rejestracji w Home), bez trasy zakładania."""
 
     async def zaloz() -> dict[str, object]:
         database = srodowisko.baza()

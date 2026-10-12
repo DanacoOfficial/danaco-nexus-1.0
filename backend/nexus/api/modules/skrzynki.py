@@ -1,7 +1,7 @@
 """Skrzynki w domenie Nexusa w module Poczta: ``/api/poczta/skrzynki``.
 
 Każda trasa działa na koncie z sesji (``wlasciciel``); skrzynka innego konta odpowiada 404
-tak samo jak nieistniejąca. Nexus nie zakłada skrzynek (decyzje właściciela 33 i 34): skrzynkę ma konto Nexus
+tak samo jak nieistniejąca. Nexus nie zakłada skrzynek: skrzynkę ma konto Nexus
 Home
 od rejestracji, a ``GET`` odsyła do niej (``skrzynka_konta``). Trasy obsługują skrzynki założone wcześniej
 przez

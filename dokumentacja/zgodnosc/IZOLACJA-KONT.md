@@ -1,7 +1,7 @@
 # Izolacja kont — przegląd z 24 września 2026
 
 Dokument historyczny: wynik przeglądu z 24.09.2026. Od 11.10.2026 konta, plany i konta próbne prowadzi Nexus Home,
-a Nexus kasuje dane konta natychmiast po zdarzeniu Home o usunięciu konta (decyzja właściciela 35); zasada
+a Nexus kasuje dane konta natychmiast po zdarzeniu Home o usunięciu konta; zasada
 rozdzielania danych kont z końca dokumentu obowiązuje bez zmian.
 
 Nexus obsługuje w jednej instalacji konto właściciela, konta klientów portalu i konta próbne.

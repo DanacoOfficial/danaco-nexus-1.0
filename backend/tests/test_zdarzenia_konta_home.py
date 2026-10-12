@@ -1,4 +1,4 @@
-"""Zdarzenia Home o koncie: konto usunięte (decyzja 35) i dane ponad plan bezpłatny (decyzja 36).
+"""Zdarzenia Home o koncie: konto usunięte i dane ponad plan bezpłatny.
 
 Odbiornik ``POST /api/wewnetrzne/zdarzenia-konta`` (umowa kont, webhook ``zdarzeniaKonta``; nagłówek
 ``X-Nexus-Sekret``)

@@ -1,4 +1,4 @@
-"""Dziennik audytowy: kontrolowane usunięcie wpisów konta przy usunięciu konta (decyzja 35).
+"""Dziennik audytowy: kontrolowane usunięcie wpisów konta przy usunięciu konta.
 
 Rewizja wyłącznie dodająca w sensie zgodności wstecznej: tabela i wyzwalacz ``audit_log_bez_zmian`` zostają,
 zmienia

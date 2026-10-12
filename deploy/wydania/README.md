@@ -465,7 +465,7 @@ menedżera sesji konta usług. Warunki, które serwer spełnia przed wydaniem z 
 
 Jednostki API i przedsionka zawierają też zestaw utwardzenia (`CapabilityBoundingSet=`,
 `PrivateDevices=`, `ProtectProc=invisible`, `SystemCallFilter`, limity pamięci) i zależności od Valkey.
-Jednostki `worker*`, `kontrola`, `raport-marzy` (raport marży planów z kodu wydania Nexus Home, decyzja właściciela 56), `valkey-przedsionek` i `danaco-powiadom@`
+Jednostki `worker*`, `kontrola`, `raport-marzy` (raport marży planów z kodu wydania Nexus Home), `valkey-przedsionek` i `danaco-powiadom@`
 w `/etc/systemd/system` różnią się od szablonów (`renderuj.py --sprawdz`) do czasu ich osobnego wdrożenia.
 
 ## Promocja: warunki, test dymny, cofnięcie, tagi

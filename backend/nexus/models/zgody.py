@@ -1,7 +1,7 @@
 """Rejestr zgód użytkownika w Nexusie: kto, kiedy i na jaką wersję treści wyraził zgodę.
 
 Dziś jeden rodzaj: ``wizerunek`` — wyraźna zgoda na przetwarzanie wizerunku (art. 9 ust. 2 lit. a RODO) przed
-pierwszym użyciem programów rozpoznających i przetwarzających twarze (decyzja właściciela 64). Zgoda nie jest
+pierwszym użyciem programów rozpoznających i przetwarzających twarze. Zgoda nie jest
 kasowana przy wycofaniu: wiersz dostaje ``wycofana_at``, żeby dało się wykazać, że zgoda była i kiedy ją
 cofnięto. Razem z kontem znikają wszystkie wiersze (``nexus.usuwanie_konta``).
 """

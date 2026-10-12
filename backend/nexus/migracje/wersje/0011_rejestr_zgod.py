@@ -1,4 +1,4 @@
-"""Rejestr zgód użytkownika (decyzja 64: zgoda na przetwarzanie wizerunku).
+"""Rejestr zgód użytkownika (zgoda na przetwarzanie wizerunku).
 
 Rewizja wyłącznie dodająca: nowa tabela ``zgody`` (konto, rodzaj zgody, wersja treści, daty udzielenia i
 wycofania). Poprzednia wersja kodu jej nie zna i działa na tym schemacie bez zmian.

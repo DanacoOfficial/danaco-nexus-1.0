@@ -1,4 +1,4 @@
-"""Zdarzenia Nexus Home o koncie dla Nexusa: usunięcie konta i dane ponad plan (decyzje właściciela 35 i 36).
+"""Zdarzenia Nexus Home o koncie dla Nexusa: usunięcie konta i dane ponad plan.
 
 Umowa: ``umowy/konta/openapi.yaml`` (webhook ``zdarzeniaKonta``, W7) i
 ``dokumentacja/integracje/nexus-home-zdarzenia-konta.md``. Home wysyła ``POST

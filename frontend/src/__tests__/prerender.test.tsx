@@ -233,7 +233,7 @@ describe("prerender: tekst i hydratacja", () => {
 
   it("znaczniki nagłówka strony wynikają z treści wpisu", async () => {
     const wynik = await renderuj("/portal/blog/plany-nexusa");
-    // Znak przed marką ustala portal/seo.ts (półpauza po decyzji 2.11); test nie zakłada, który.
+    // Znak przed marką ustala portal/seo.ts ; test nie zakłada, który.
     expect(wynik.glowa?.tytul).toMatch(/^Plany Osobisty, Pro i Grupa [–\u2014] Danaco Nexus$/);
     expect(wynik.glowa?.kanoniczny).toMatch(/^https?:\/\/[^/]+\/portal\/blog\/plany-nexusa$/);
     expect(wynik.glowa?.meta).toContainEqual(["property", "og:type", "article"]);

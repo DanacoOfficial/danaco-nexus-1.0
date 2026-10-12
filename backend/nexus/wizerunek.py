@@ -1,4 +1,4 @@
-"""Wizerunek: zgoda na programy przetwarzające twarze (decyzja właściciela 64, art. 9 ust. 2 lit. a RODO).
+"""Wizerunek: zgoda na programy przetwarzające twarze (art. 9 ust. 2 lit. a RODO).
 
 Programy serwera rozpoznające, poprawiające, podmieniające i animujące twarze (``danaco-twarze``,
 ``python-twarze``, ``python-awatar-*``) przetwarzają dane biometryczne. Agent uruchamia je dopiero wtedy, gdy

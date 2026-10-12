@@ -6,9 +6,9 @@ pyta Home o każde znane konto (``uzgodnij_konta_z_home``) i usuwa dane konta, k
 Ręcznie to samo robi ``nexus-cli usun-dane-konta <sub>``. Konto właściciela instalacji nie da się tędy usunąć.
 
 Zdarzenie Home „konto usunięte” (``api/modules/konta_wewnetrzne.py``) uruchamia to samo usunięcie od razu, bez
-czekania na dobowe uzgodnienie (decyzja właściciela 35); razem z danymi znikają wpisy dziennika audytowego
+czekania na dobowe uzgodnienie; razem z danymi znikają wpisy dziennika audytowego
 konta
-(``audyt.usun_wpisy_konta``). Zdarzenie „dane ponad plan do usunięcia” (decyzja 36) zostawia konto i usuwa
+(``audyt.usun_wpisy_konta``). Zdarzenie „dane ponad plan do usunięcia” zostawia konto i usuwa
 tylko
 dane funkcji płatnych (``usun_dane_ponad_plan``).
 """
@@ -244,7 +244,7 @@ async def usun_dane_konta(
         # Niezaksięgowane obciążenia kredytów: konto w Home już nie istnieje, więc ponawianie nie ma sensu.
         await session.execute(delete(ObciazenieHome).where(ObciazenieHome.owner_id == owner))
         await session.execute(delete(UstawieniaKonta).where(UstawieniaKonta.owner_id == owner))
-        # Rejestr zgód (m.in. zgoda na przetwarzanie wizerunku, decyzja 64) znika razem z kontem.
+        # Rejestr zgód (m.in. zgoda na przetwarzanie wizerunku) znika razem z kontem.
         await session.execute(delete(Zgoda).where(Zgoda.owner_id == owner))
         await session.execute(delete(UserSession).where(UserSession.owner_id == owner))
         await session.execute(delete(DeviceToken).where(DeviceToken.owner_id == owner))
@@ -256,7 +256,7 @@ async def usun_dane_konta(
         await oidc_chmura.oznacz_konto(session, owner)
         await rodziny.opusc_konto(session, owner)
         await organizacje.opusc_konto(session, owner)
-        # Decyzja 35: razem z kontem znikają wpisy jego dziennika audytowego (jedyna ścieżka usunięcia
+        # Razem z kontem znikają wpisy jego dziennika audytowego (jedyna ścieżka usunięcia
         # wpisów).
         wpisy_audytu = await audyt.usun_wpisy_konta(session, owner)
         # Wpis bez konta i bez danych osobowych — tylko liczby, żeby operator widział, że usunięcie zaszło.

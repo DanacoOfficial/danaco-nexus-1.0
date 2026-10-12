@@ -4,7 +4,7 @@ Moduł działa dopiero wtedy, gdy zna adres API zarządzania Stalwarta i klucz A
 (instalacja bez serwera poczty, rozwój, testy) trasy mówią, że skrzynek nie ma, a dobowe
 uzgodnienie nic nie robi — aplikacja działa wtedy tak, jakby modułu nie było.
 
-Nexus nie zakłada skrzynek (decyzje właściciela 33 i 34): skrzynkę ma konto od rejestracji w Nexus Home. Moduł
+Nexus nie zakłada skrzynek: skrzynkę ma konto od rejestracji w Nexus Home. Moduł
 obsługuje skrzynki założone wcześniej. Klucz API leży w pliku o prawach 600
 (``NEXUS_SKRZYNKI_STALWART_KLUCZ_PLIK``); plik ma pierwszeństwo przed zmienną.
 """
@@ -37,7 +37,7 @@ class UstawieniaSkrzynek(BaseSettings):
     imap_port: int = 993
     smtp_port: int = 465
     # Dawna lista wyszukiwania Stalwarta ze skrzynkami młodszymi niż 72 godziny (niższy próg wysyłki). Progi
-    # zależne od stażu konta zniesiono (decyzja właściciela 37); uzgodnienie tylko zdejmuje z tej listy
+    # zależne od stażu konta zniesiono; uzgodnienie tylko zdejmuje z tej listy
     # adresy.
     lista_nowych: str = "nowe-skrzynki"
     hasla_aplikacji: int = 5

@@ -1,6 +1,6 @@
 """Uzgodnienie skrzynek założonych wcześniej przez Nexusa ze stanem serwera poczty.
 
-Poczta nie ma limitów zależnych od planu ani od stażu konta (decyzja właściciela 37, ADR-0101 Nexus Mail),
+Poczta nie ma limitów zależnych od planu ani od stażu konta (ADR-0101 Nexus Mail),
 więc
 uzgodnienie niczego nie ogranicza: nie wstrzymuje skrzynek po utracie planu, nie ustawia limitu miejsca i nie
 prowadzi listy nowych skrzynek. Raz na dobę (``NEXUS_SKRZYNKI_UZGODNIENIE_CO_GODZIN``) proces roboczy
