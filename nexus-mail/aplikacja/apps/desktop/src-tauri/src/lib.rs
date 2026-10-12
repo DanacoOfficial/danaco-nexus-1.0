@@ -4,6 +4,7 @@
 //! and updates. Mail itself is fetched by the interface straight from the person's mail server.
 
 mod badge;
+mod directory;
 mod files;
 mod incoming;
 mod remote_image;
@@ -64,6 +65,7 @@ pub fn run() {
             secrets::secret_get,
             secrets::secret_set,
             secrets::secret_delete,
+            directory::directory_key,
             files::pick_files,
             files::read_file,
             files::save_file,
