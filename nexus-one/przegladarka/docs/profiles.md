@@ -30,7 +30,7 @@ które Nexus składa z ustawień rodzica, a `ProfilePolicyProvider` stosuje jako
 
 Linux: `/etc/nexus-one/policies/managed/*.json` i `/etc/nexus-one/policies/recommended/*.json`
 (łatka `090-profiles.patch`, osobny katalog niż Chromium). Hosty natywne rozszerzeń:
-`/etc/nexus-one/native-messaging-hosts`. Windows: rejestr `HKLM\Software\Policies\Chromium`; macOS: profil
+`/etc/nexus-one/native-messaging-hosts`. Windows: rejestr `HKLM\Software\Policies\Danaco\NexusOne` (ADR-0075); macOS: profil
 konfiguracyjny z domeną `app.nexus-one.NexusOne`. Szablony ADMX/ADML, `.reg`, `.mobileconfig` i JSON generuje
 `scripts/generate-policy-templates.py` z katalogu zasad Nexusa; wdrożenie opisuje `wdrozenie-firmowe.md`.
 

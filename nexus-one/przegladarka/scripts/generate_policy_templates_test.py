@@ -125,6 +125,39 @@ class AdmxTest(unittest.TestCase):
           self.assertIn(value[len("$(presentation."):-1], presentations, value)
 
 
+class UpdaterAdmxTest(unittest.TestCase):
+
+  def setUp(self):
+    self.root = ET.fromstring(templates.build_updater_admx())
+
+  def test_policies_write_to_the_key_of_the_updater(self):
+    policies = {p.get("name"): p for p in self.root.findall("p:policies/p:policy", NS)}
+    self.assertEqual(set(policies), {"NexusOneUpdatesBrowser", "NexusOneUpdatesDefault",
+                                     "NexusOneUpdateCheckPeriod"})
+    for policy in policies.values():
+      self.assertEqual(policy.get("key"), "Software\\Policies\\Danaco\\Update")
+      self.assertEqual(policy.get("class"), "Machine")
+    browser = policies["NexusOneUpdatesBrowser"].find("p:elements/p:enum", NS)
+    self.assertEqual(browser.get("valueName"),
+                     "Update{8a4e2b91-5c3d-4f76-a1e8-6b9d0c2f4e37}")
+    self.assertEqual(sorted(i.find("p:value/p:decimal", NS).get("value")
+                            for i in browser.findall("p:item", NS)), ["0", "1", "2", "3"])
+    period = policies["NexusOneUpdateCheckPeriod"].find("p:elements/p:decimal", NS)
+    self.assertEqual(period.get("valueName"), "AutoUpdateCheckPeriodMinutes")
+
+  def test_every_string_reference_has_a_resource(self):
+    resources = ET.fromstring(templates.build_updater_adml())
+    prefix = f"{{{templates.ADMX_NAMESPACE}}}"
+    strings = {s.get("id") for s in resources.iter(f"{prefix}string")}
+    presentations = {p.get("id") for p in resources.iter(f"{prefix}presentation")}
+    for element in self.root.iter():
+      for value in element.attrib.values():
+        if value.startswith("$(string."):
+          self.assertIn(value[len("$(string."):-1], strings, value)
+        if value.startswith("$(presentation."):
+          self.assertIn(value[len("$(presentation."):-1], presentations, value)
+
+
 class OutputsTest(unittest.TestCase):
 
   def test_mobileconfig_carries_values_under_the_bundle_id(self):
@@ -146,7 +179,7 @@ class OutputsTest(unittest.TestCase):
     self.assertTrue(text.startswith("Windows Registry Editor Version 5.00"))
     self.assertIn('"IncognitoModeAvailability"=dword:00000001', text)
     self.assertIn('"PasswordManagerEnabled"=dword:00000000', text)
-    self.assertIn("[HKEY_LOCAL_MACHINE\\Software\\Policies\\Chromium\\URLBlocklist]", text)
+    self.assertIn("[HKEY_LOCAL_MACHINE\\Software\\Policies\\Danaco\\NexusOne\\URLBlocklist]", text)
     self.assertIn('"2"="z \\"cudzysłowem\\".example"', text)
 
   def test_main_writes_the_files(self):
@@ -161,9 +194,12 @@ class OutputsTest(unittest.TestCase):
     self.assertEqual(written, [
         "linux/nexus-one.json",
         "macos/app.nexus-one.NexusOne.mobileconfig",
+        "windows/en-US/nexus-one-updater.adml",
         "windows/en-US/nexus-one.adml",
+        "windows/nexus-one-updater.admx",
         "windows/nexus-one.admx",
         "windows/nexus-one.reg",
+        "windows/pl-PL/nexus-one-updater.adml",
         "windows/pl-PL/nexus-one.adml",
     ])
 
@@ -173,7 +209,7 @@ class OutputsTest(unittest.TestCase):
       self.assertEqual(templates.main(["--catalog", write_catalog(directory),
                                        "--output", str(output)]), 0)
       written = sorted(p.suffix for p in output.rglob("*") if p.is_file())
-    self.assertEqual(written, [".adml", ".adml", ".admx"])
+    self.assertEqual(written, [".adml", ".adml", ".adml", ".adml", ".admx", ".admx"])
 
   def test_main_reports_invalid_values_with_exit_code_1(self):
     with tempfile.TemporaryDirectory() as directory:

@@ -57,6 +57,7 @@ profilu, ale zwracał zawsze profil zwykły (NX-075, NO-036). Persony Rodzic i A
 - W trybie listy dozwolonych Nexus dopisuje do `URLAllowlist` strony Nexus One otwierane w karcie
   (`chrome://nexus-newtab`, `chrome://nexus-settings`, `chrome://nexus-welcome`), bo `URLBlocklist: ["*"]` blokowałby
   też nową kartę. Hosty z polskimi znakami Nexus zapisuje jako punycode, bo przeglądarka porównuje hosty w ASCII.
-- Klucz rejestru zasad Windows (`Software\Policies\Chromium`) zostaje bez zmian do decyzji właściciela.
+- Klucz rejestru zasad Windows: własny `Software\Policies\Danaco\NexusOne` (decyzja właściciela 12.10.2026, ADR-0075; wcześniej
+  `Software\Policies\Chromium`).
 - Zastępuje ADR-0033 w części „panel rodzica i dostarczanie filtra”; reszta (kod zaproszenia 15 minut, jedno
   powiązanie rodzic–dziecko w obie strony, audyt) została przeniesiona do Nexusa.
