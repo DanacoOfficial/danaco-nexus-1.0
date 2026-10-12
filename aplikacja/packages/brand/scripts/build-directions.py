@@ -5,7 +5,9 @@ Every board shows the mark on light and dark surfaces and in one colour, the hor
 at 16, 32 and 64 px (real pixels next to a nearest-neighbour enlargement), and three mock-ups: the app icon on a
 phone home screen, the webmail header and the e-mail signature. Rendering needs `rsvg-convert`.
 
-Usage: build-directions.py OUTPUT_DIR [--only ID ...]
+Usage: build-directions.py OUTPUT_DIR [--only ID ...] [--directions DIR] [--title TEXT] [--tag TEXT]
+`--directions` reads the candidates from another folder (a round of proposals) instead of `directions/`; a direction
+may carry a `gradient` entry (name and description), which the board shows with the stops and the WCAG contrast of white.
 """
 import argparse
 import base64
@@ -28,8 +30,35 @@ LINE = "#DCDEE6"
 DARK = "#0D0F17"
 WIDTH, HEIGHT = 2000, 1500
 MARGIN = 64
-ORDER = ("adres", "odebrane", "golab", "znaczek", "dwa-kafle")
+ORDER = ("adres", "odebrane", "golab", "znaczek", "dwa-kafle", "rodzic-i-dziecko", "jedna-linia", "zawias", "przegrodka")
 _ids = itertools.count(1)
+# Title and subtitle of the boards; round 3 (the letter m) replaces them through --title and --subtitle.
+SET = {"title": "Nexus Mail · pięć kierunków znaku obok siebie", "tag": "kierunek znaku", "current": None}
+
+
+def luminance(color: str) -> float:
+    channels = [int(color.lstrip("#")[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+    linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def white_contrast(color: str) -> float:
+    """WCAG contrast of a white glyph on a tile colour (graphical objects need 3:1)."""
+    return 1.05 / (luminance(color) + 0.05)
+
+
+def gradient_strip(direction: dict, x: float, y: float, width: float) -> str:
+    """The tile gradient as a bar with the stops, their hex values and the contrast of the white glyph on each."""
+    stops = direction["tile"]["fill"]["stops"]
+    identifier = uid()
+    steps = "".join(f'<stop offset="{offset}" stop-color="{color}"/>' for offset, color in stops)
+    out = [f'<defs><linearGradient id="{identifier}" x1="0" y1="0" x2="1" y2="0">{steps}</linearGradient></defs>']
+    out.append(f'<rect x="{x}" y="{y}" width="{width}" height="44" rx="10" fill="url(#{identifier})"/>')
+    for offset, color in stops:
+        cx = x + 12 + offset * (width - 24)
+        out.append(text(cx, y + 70, color, 15, 600, INK, "middle"))
+        out.append(text(cx, y + 90, f"biel {white_contrast(color):.1f}:1", 14, 400, MUTED, "middle"))
+    return "".join(out)
 
 
 def uid() -> str:
@@ -157,15 +186,21 @@ def rating_rows(direction: dict, x: float, y: float) -> str:
 
 def board(direction: dict, number: int, total: int, directory: Path) -> str:
     out = [f'<rect width="{WIDTH}" height="{HEIGHT}" fill="{PAGE}"/>']
-    out.append(text(MARGIN, 70, f"Nexus Mail · kierunek znaku {number} z {total} · propozycja do wyboru przez właściciela", 20, 500, MUTED))
+    out.append(text(MARGIN, 70, f"Nexus Mail · {SET['tag']} {number} z {total} · propozycja do wyboru przez właściciela", 20, 500, MUTED))
     out.append(text(MARGIN, 150, direction["name"], 72, 800))
     tag = direction.get("rodzina", "")
-    out.append(f'<rect x="{MARGIN}" y="170" width="{12 + len(tag) * 11.5}" height="34" rx="17" fill="#E9E4FF"/>')
+    out.append(f'<rect x="{MARGIN}" y="170" width="{min(940, 12 + len(tag) * 11.5)}" height="34" rx="17" fill="#E9E4FF"/>')
     out.append(text(MARGIN + 16, 193, tag, 17, 600, "#3B2BB5"))
     idea, bottom = paragraph(MARGIN, 250, direction["idea"], 62, 28, 600)
     out.append(idea)
     reason, bottom = paragraph(MARGIN, bottom + 10, direction.get("uzasadnienie", ""), 96, 20, 400, MUTED)
     out.append(reason)
+    gradient = direction.get("gradient")
+    if gradient:
+        text_block, bottom = paragraph(MARGIN, bottom + 34, f"Gradient tła „{gradient['name']}”: {gradient['opis']}", 96, 20, 600)
+        out.append(text_block)
+        out.append(gradient_strip(direction, MARGIN, bottom + 8, 900))
+        bottom += 110
     px = 1060
     column_bottoms = []
     for offset, title, key, sign in ((0, "Zalety", "zalety", "+"), (480, "Ryzyka", "ryzyka", "–")):
@@ -212,9 +247,9 @@ def overview(directions: list[dict]) -> str:
     cell = 360
     height = 1210
     out = [f'<rect width="{WIDTH}" height="{height}" fill="{PAGE}"/>']
-    out.append(text(MARGIN, 80, "Nexus Mail · pięć kierunków znaku obok siebie", 40, 800))
+    out.append(text(MARGIN, 80, SET["title"], 40, 800))
     out.append(text(MARGIN, 118, "Wybór należy do właściciela. Żaden kierunek nie jest wdrożony; obecny znak (ADR-0013) pokazano w ostatniej kolumnie dla porównania.", 20, 400, MUTED))
-    shown = directions + [mark.load("obecny")]
+    shown = directions + [SET["current"] or mark.load("obecny")]
     for i, direction in enumerate(shown):
         x = MARGIN + i * 315
         out.append(text(x, 190, f"{i + 1}. {direction['name']}" if i < len(directions) else "Obecny znak", 22, 700))
@@ -228,6 +263,10 @@ def overview(directions: list[dict]) -> str:
             out.append(placed(direction, "light", x + j * 96 + (88 - size) / 2, 812 + (60 - size) / 2, size, small=size <= 24))
         out.append(app_icon(direction, x, 900, 120))
         out.append(placed_logo(direction, "light", x, 1050, 44))
+        gradient = direction.get("gradient")
+        label = f"gradient „{gradient['name']}”" if gradient else ("gradient Aurora (jak Danaco Nexus)" if direction.get("id") == "obecny" else "")
+        if label:
+            out.append(text(x, 1135, label, 16, 600, MUTED))
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" viewBox="0 0 {WIDTH} {height}">{"".join(out)}</svg>\n'
 
 
@@ -263,8 +302,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("output", type=Path)
     parser.add_argument("--only", nargs="*", default=None)
+    parser.add_argument("--directions", type=Path, default=None, help="folder z definicjami kierunków zamiast directions/ (kandydaci rundy)")
+    parser.add_argument("--title", default=None, help="tytuł przeglądu")
+    parser.add_argument("--tag", default=None, help="nazwa rzeczy na planszach (domyślnie: kierunek znaku)")
     args = parser.parse_args()
     out_dir: Path = args.output
+    SET["current"] = mark.load("obecny")
+    if args.directions:
+        mark.DIRECTIONS = args.directions.resolve()
+    if args.title:
+        SET["title"] = args.title
+    if args.tag:
+        SET["tag"] = args.tag
     work = out_dir / ".robocze"
     work.mkdir(parents=True, exist_ok=True)
     ids = sorted((i for i in mark.list_directions() if i not in ("obecny", "neutralny")), key=lambda i: (ORDER.index(i) if i in ORDER else len(ORDER), i))
