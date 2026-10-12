@@ -47,17 +47,18 @@ KOMUNIKATY_KUPONU = {
 }
 
 
-#: Ile dni po utracie płatnego planu Home zachowuje dane (jak ``Settings.zachowanie_danych_dni``).
-DNI_ZACHOWANIA_DANYCH = 30
-
-
 def _zachowanie_danych(subskrypcja: Subskrypcja) -> str:
-    """Zdanie o terminie zachowania danych po braku opłaty (decyzja 36); puste, gdy odliczanie nie trwa."""
+    """Zdanie o terminie zachowania danych po braku opłaty (decyzja 36); puste, gdy odliczanie nie trwa.
+
+    Liczba dni to ``Settings.zachowanie_danych_dni`` — ta sama, według której działa przegląd końca okresu.
+    """
+    from nexus_home.config import get_settings
+
     if subskrypcja.wygasla_at is None:
         return ""
     if subskrypcja.dane_usuniete_at is not None:
         return " Dane ponad plan bezpłatny zostały usunięte; konto i poczta zostają."
-    do_kiedy = zapis_daty(subskrypcja.wygasla_at + timedelta(days=DNI_ZACHOWANIA_DANYCH))
+    do_kiedy = zapis_daty(subskrypcja.wygasla_at + timedelta(days=get_settings().zachowanie_danych_dni))
     return (
         f" Dane planu zachowamy do {do_kiedy}. Opłać plan do tego dnia, żeby ich nie stracić; "
         "potem usuniemy dane ponad plan bezpłatny (konto i poczta zostają)."

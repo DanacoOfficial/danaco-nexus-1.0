@@ -204,7 +204,7 @@ async def _poczta(dzialanie: str) -> tuple[str, int]:
 
 async def _wylogowania_zaplecza(dzialanie: str) -> tuple[str, int]:
     """``ponow`` wysyła od razu wszystkie oczekujące wywołania wylogowania zaplecza (także te w przerwie);
-    ``kontrola`` zgłasza kodem 1 wpisy zaległe ponad ważność tokenu oraz porzucone i odrzucone z ostatniej doby."""
+    ``kontrola`` zgłasza kodem 1 wpisy zaległe ponad ważność tokenu oraz porzucone i odrzucone z doby."""
     settings = get_settings()
     database = Database(settings.database_url)
     try:
@@ -266,8 +266,9 @@ async def _zachowanie_danych(dzialanie: str) -> tuple[str, int]:
     finally:
         await database.close()
     wiersz = (
-        f"Zachowanie danych ({settings.zachowanie_danych_dni} dni po braku opłaty): w okresie {stan['zachowane']}, "
-        f"po terminie bez zgłoszenia {stan['zalegle']}, usunięcie zgłoszone {stan['zgloszone']}."
+        f"Zachowanie danych ({settings.zachowanie_danych_dni} dni po braku opłaty): "
+        f"w okresie {stan['zachowane']}, po terminie bez zgłoszenia {stan['zalegle']}, "
+        f"usunięcie zgłoszone {stan['zgloszone']}."
     )
     return wiersz, 1 if stan["zalegle"] else 0
 
@@ -458,8 +459,8 @@ def main(argv: list[str] | None = None) -> int:
     mfa_klucz.add_argument("dzialanie", choices=("utworz", "pokaz"))
     polecenia.add_parser(
         "kontrola",
-        help="Kontrole cykliczne: platnosci, usuwanie-sync, poczta, wylogowania-zaplecza, zdarzenia-aplikacji "
-        "i zachowanie-danych po kolei; kod 1 przy problemie",
+        help="Kontrole cykliczne: platnosci, usuwanie-sync, poczta, wylogowania-zaplecza, "
+        "zdarzenia-aplikacji i zachowanie-danych po kolei; kod 1 przy problemie",
     )
     raport_marzy = polecenia.add_parser(
         "marza", help="Tygodniowy raport marży planów: tabela na ekran albo e-mailem (--wyslij)"

@@ -85,8 +85,12 @@ Potwierdzenie ustawień po stronie Stripe (adres webhooka, zdarzenia, klucz, cen
 
 - `CLI zdarzenia-aplikacji kontrola` (kod 1: zdarzenie zaległe ponad 48 godzin albo po 20 próbach; wypisuje aplikacje
   bez adresu lub sekretu) i `CLI zdarzenia-aplikacji ponow`. Zdarzenia: `konto_usuniete` (Nexus, Mail) i
-  `dane_ponad_plan_do_usuniecia` (Nexus, Sync, Mail); wysyłka `POST <adres>/wewnetrzne/zdarzenia-konta` z
-  `X-Nexus-Sekret` (ADR-0011). Aplikacja zwracająca 404 albo 401/403 trzyma zdarzenia w kolejce do skutku.
+  `dane_ponad_plan_do_usuniecia` (Nexus, Sync, Mail); wysyłka z `X-Nexus-Sekret` (ADR-0011) na adres
+  **wewnętrzny** każdej aplikacji (pętla zwrotna; brama publiczna zwraca 404 dla tras wewnętrznych), ustawiany
+  osobno: `NEXUS_HOME_NEXUS_URL` (`POST …/api/wewnetrzne/zdarzenia-konta`, np. `http://127.0.0.1:8930`),
+  `NEXUS_HOME_SYNC_URL` i `NEXUS_HOME_MAIL_URL` (`POST …/wewnetrzne/zdarzenia-konta`), sekrety w plikach
+  `…_NEXUS_SEKRET_PLIK`, `…_SYNC_SEKRET_PLIK`, `…_MAIL_SEKRET_PLIK`. Aplikacja zwracająca 404 albo 401/403
+  trzyma zdarzenia w kolejce do skutku.
 - `CLI zachowanie-danych kontrola|wykonaj`: konta po utracie planu płatnego, okres zachowania
   (`NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`, 30), konta po terminie bez zgłoszenia (ADR-0013).
 - Rejestracja z adresem `@nexus.mail.pl` wymaga `NEXUS_HOME_POCZTA_DOMENA_KONT`, `NEXUS_HOME_MAIL_URL` i pliku

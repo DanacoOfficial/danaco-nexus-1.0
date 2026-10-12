@@ -1,15 +1,16 @@
 """Adres konta jest skrzynką Nexus Mail: nazwa, dostępność i założenie skrzynki przy rejestracji (ADR-0010).
 
-Przy rejestracji użytkownik wybiera nazwę, a konto dostaje adres ``<nazwa>@<poczta_domena_kont>`` — to jego login
-i skrzynka. Zasady nazwy są te same co w płaszczyźnie sterowania Nexus Mail
-(``serwer/apps/control-plane/src/mailboxes/address-policy.ts``): 3–40 znaków, małe litery, cyfry, ``.``, ``-``
-i ``_``, bez separatorów na brzegach i obok siebie, z co najmniej jedną literą, poza nazwami zastrzeżonymi
-i łudząco podobnymi do nich. Dostępność sprawdza Home (konta) i — gdy etap ma adres Nexus Mail — płaszczyzna
-sterowania (``GET /v1/mailboxes/availability``).
+Przy rejestracji użytkownik wybiera nazwę, a konto dostaje adres ``<nazwa>@<poczta_domena_kont>`` — to jego
+login i skrzynka. Zasady nazwy są te same co w płaszczyźnie sterowania Nexus Mail
+(``serwer/apps/control-plane/src/mailboxes/address-policy.ts``): 3–40 znaków, małe litery, cyfry, ``.``,
+``-`` i ``_``, bez separatorów na brzegach i obok siebie, z co najmniej jedną literą, poza nazwami
+zastrzeżonymi i łudząco podobnymi do nich. Dostępność sprawdza Home (konta) i — gdy etap ma adres Nexus
+Mail — płaszczyzna sterowania (``GET /v1/mailboxes/availability``).
 
-Skrzynkę zakłada Mail na żądanie Home (umowa ``umowy/skrzynki``): ``POST <MAIL_URL>/v1/service/accounts/<sub>/mailbox``
-z ``Authorization: Bearer <klucz usługi Home>`` i treścią ``{"nazwa", "nazwa_wyswietlana"}``. Home woła ją raz,
-przy rejestracji, zanim zapisze konto: gdy poczta nie odpowiada, konto nie powstaje (``PocztaNiedostepna``).
+Skrzynkę zakłada Mail na żądanie Home (umowa ``umowy/skrzynki``):
+``POST <MAIL_URL>/v1/service/accounts/<sub>/mailbox`` z ``Authorization: Bearer <klucz usługi Home>``
+i treścią ``{"nazwa", "nazwa_wyswietlana"}``. Home woła ją raz, przy rejestracji, zanim zapisze konto: gdy
+poczta nie odpowiada, konto nie powstaje (``PocztaNiedostepna``).
 """
 
 from __future__ import annotations
@@ -37,13 +38,13 @@ DOZWOLONE = re.compile(r"^[a-z0-9._-]+$")
 #: Nazwy ról, bezpieczeństwa i marki; lista jak ``RESERVED_LOCAL_PARTS`` w płaszczyźnie sterowania Mail.
 ZASTRZEZONE = frozenset(
     (
-        "abuse admin administrator hostmaster postmaster webmaster security noc root sysadmin support help info "
-        "noreply no-reply donotreply do-not-reply mailer-daemon daemon bounce bounces dmarc tlsrpt mta-sts "
-        "autoconfig autodiscover billing payments legal privacy gdpr rodo compliance sales marketing press jobs "
-        "careers contact kontakt biuro office team staff system service services account accounts verify "
-        "verification login signin password reset recovery notifications alerts status www mail email smtp imap "
-        "pop pop3 jmap caldav carddav ftp api test owner nexus nexusmail nexus-mail danaco danaco-nexus "
-        "danaconexus copilot assistant"
+        "abuse admin administrator hostmaster postmaster webmaster security noc root sysadmin support "
+        "help info noreply no-reply donotreply do-not-reply mailer-daemon daemon bounce bounces dmarc "
+        "tlsrpt mta-sts autoconfig autodiscover billing payments legal privacy gdpr rodo compliance "
+        "sales marketing press jobs careers contact kontakt biuro office team staff system service "
+        "services account accounts verify verification login signin password reset recovery "
+        "notifications alerts status www mail email smtp imap pop pop3 jmap caldav carddav ftp api "
+        "test owner nexus nexusmail nexus-mail danaco danaco-nexus danaconexus copilot assistant"
     ).split()
 )
 
@@ -51,14 +52,14 @@ KOMUNIKATY = {
     "za-krotka": f"Nazwa musi mieć co najmniej {MIN_NAZWA} znaki.",
     "za-dluga": f"Nazwa może mieć najwyżej {MAKS_NAZWA} znaków.",
     "znaki": "Użyj małych liter bez polskich znaków, cyfr oraz znaków . - _",
-    "separatory": "Kropka, myślnik i podkreślnik nie mogą stać na początku ani na końcu nazwy ani obok siebie.",
+    "separatory": "Kropka, myślnik i podkreślnik nie mogą stać na brzegach nazwy ani obok siebie.",
     "tylko-cyfry": "Nazwa musi zawierać literę.",
     "zastrzezona": "Ta nazwa jest zastrzeżona.",
     "podobna": "Ta nazwa jest zbyt podobna do nazwy zastrzeżonej.",
     "zajeta": "Ten adres jest niedostępny.",
     "odrzucona": "Nexus Mail nie przyjął tej nazwy. Wybierz inną.",
 }
-#: Powód odrzucenia nazwy w odpowiedzi dostępności (umowa ``konta``: ``zajety``, ``zastrzezony``, ``zla_nazwa``).
+#: Powód w odpowiedzi dostępności (umowa ``konta``): ``zajety``, ``zastrzezony``, ``zla_nazwa``.
 POWOD_UMOWY = {
     "za-krotka": "zla_nazwa",
     "za-dluga": "zla_nazwa",
@@ -172,7 +173,7 @@ async def dostepnosc(
     nazwa: str,
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> str | None:
-    """Kod odrzucenia nazwy (zasady, konta Home, a przy skonfigurowanym Mail także jego rejestr) albo ``None``.
+    """Kod odrzucenia nazwy (zasady, konta Home, przy skonfigurowanym Mail także jego rejestr) albo ``None``.
 
     „Zajęta” nie zdradza, czy blokuje konto, karencja skrzynki czy rejestr Mail.
     """
@@ -196,7 +197,8 @@ async def zaloz_skrzynke(
 ) -> str:
     """Prosi Nexus Mail o skrzynkę konta; zwraca adres skrzynki albo rzuca wyjątek.
 
-    ``BladNazwy`` (409 ``adres_zajety`` i ``konto_ma_skrzynke``, 422 — reguły nazw Mail), ``PocztaNiedostepna``
+    ``BladNazwy`` (409 ``adres_zajety`` i ``konto_ma_skrzynke``, 422 — reguły nazw Mail),
+    ``PocztaNiedostepna``
     (brak adresu lub klucza usługi, błąd połączenia, 401, 5xx).
     """
     if not zdarzenia_aplikacji.cele_dostepne(settings)[CEL_MAIL]:

@@ -137,6 +137,7 @@ def profil(user: PortalUser) -> dict[str, Any]:
         "adres_linia": user.adres_linia,
         "adres_kod_pocztowy": user.adres_kod_pocztowy,
         "adres_miasto": user.adres_miasto,
+        "adres_kontaktowy": user.adres_kontaktowy,
         "email_confirmed": user.email_confirmed_at is not None,
         "created_at": user.created_at.isoformat(),
         "last_login_at": user.last_login_at.isoformat() if user.last_login_at else None,
@@ -476,7 +477,7 @@ async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
     """Usuwa konto klienta wraz z sesjami, tokenami OIDC, zgodami i wpisami audytowymi (nieodwracalnie).
 
     W tej samej transakcji zgłasza usunięcie danych konta wszystkim aplikacjom: w serwerze Sync Nexus One
-    (``sync_usuwanie``) oraz w Nexusie i Nexus Mail (``zdarzenia_aplikacji``, typ ``konto-usuniete``). Konto nie
+    (``sync_usuwanie``) oraz w Nexusie i Nexus Mail (``zdarzenia_aplikacji``, ``konto_usuniete``). Konto nie
     zniknie bez wpisów w kolejkach, a zdarzenia dochodzą natychmiast, bez okresu karencji (decyzja 35).
     """
     await sync_usuwanie.zglos(session, user.id)
@@ -503,7 +504,7 @@ async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
 
 
 async def subskrypcja_do_zakonczenia(session: AsyncSession, user: PortalUser) -> str:
-    """Identyfikator odnawianej subskrypcji Stripe konta (do natychmiastowego zakończenia) albo pusty napis."""
+    """Identyfikator odnawianej subskrypcji Stripe konta (do zakończenia teraz) albo pusty napis."""
     subskrypcja = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(user.id)))
     if (
         subskrypcja is not None

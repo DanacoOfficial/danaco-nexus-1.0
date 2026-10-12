@@ -81,6 +81,8 @@ class ZmianaProfilu(BaseModel):
     company: str = Field("", max_length=200)
     # Dane nabywcy; brak pola zostawia dotychczasową wartość, pusty tekst ją usuwa.
     nip: str | None = Field(None, max_length=30)
+    # Adres kontaktowy konta (wiadomości systemowe); brak pola zostawia obecny, pusty tekst go usuwa.
+    adres_kontaktowy: str | None = Field(None, max_length=320)
     adres_linia: str | None = Field(None, max_length=200)
     adres_kod_pocztowy: str | None = Field(None, max_length=10)
     adres_miasto: str | None = Field(None, max_length=100)
@@ -198,7 +200,8 @@ async def _adres_rejestracji(
     Z domeną kont (``poczta_domena_kont``) adres to ``<nazwa>@<domena>`` po sprawdzeniu zasad i dostępności
     (konta Home, a przy skonfigurowanym Nexus Mail także jego rejestr); bez domeny — adres z formularza.
     """
-    kontaktowy = konta.sprawdz_adres_poczty(payload.email_kontaktowy) if payload.email_kontaktowy.strip() else ""
+    surowy_kontaktowy = payload.email_kontaktowy.strip()
+    kontaktowy = konta.sprawdz_adres_poczty(surowy_kontaktowy) if surowy_kontaktowy else ""
     pelny = payload.adres.strip() or payload.email.strip()
     domena = settings.poczta_domena_kont
     if not domena:
@@ -244,8 +247,8 @@ async def dostepnosc_adresu(
 ) -> dict[str, str | bool | None]:
     """Czy adres ``<nazwa>@<domena kont>`` jest wolny (formularz rejestracji); umowa ``konta``.
 
-    Odpowiedź ``{"dostepny", "powod"}`` (``zajety``, ``zastrzezony``, ``zla_nazwa``) nie mówi, kto zajął adres.
-    Publiczna, więc ograniczona tempem: każde zapytanie liczy się do limitu 60 na 15 minut z jednego adresu IP.
+    Odpowiedź ``{"dostepny", "powod"}`` (``zajety``, ``zastrzezony``, ``zla_nazwa``) nie mówi, kto zajął
+    adres. Publiczna, więc ograniczona tempem: zapytanie liczy się do limitu 60 na 15 minut z adresu IP.
     """
     settings = _ustawienia(request)
     if not settings.poczta_domena_kont:
@@ -321,9 +324,9 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
             )
             user.adres_kontaktowy = kontaktowy
             if domena_kont:
-                # Skrzynka najpierw, konto dopiero potem (umowa ``konta``): gdy Nexus Mail nie odpowie, wyjątek
-                # wycofuje transakcję i konto nie powstaje. Adres jest skrzynką, więc nie ma czego potwierdzać
-                # odsyłaczem wysłanym na ten sam adres.
+                # Skrzynka najpierw, konto dopiero potem (umowa ``konta``): gdy Nexus Mail nie odpowie,
+                # wyjątek wycofuje transakcję i konto nie powstaje. Adres jest skrzynką, więc nie ma czego
+                # potwierdzać odsyłaczem wysłanym na ten sam adres.
                 await skrzynki_kont.zaloz_skrzynke(
                     settings, sub, nazwa_skrzynki, payload.name, _transport_poczty(request)
                 )
@@ -361,13 +364,15 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
     dane["adres"] = user.email
     dane["platnosc_url"] = None
     if plan_do_zakupu is not None:
-        # Plan płatny kupuje się na stronie planów (zgody i płatność Stripe); konto działa na planie bezpłatnym,
-        # dopóki opłata nie wejdzie. Powrót do aplikacji czeka w ``powrot``.
+        # Plan płatny kupuje się na stronie planów (zgody i płatność Stripe); konto działa na planie
+        # bezpłatnym, dopóki opłata nie wejdzie. Gdy rejestracja przyszła z aplikacji (``next`` wskazuje
+        # ``/oauth/authorize`` albo aplikację), ``dalej`` zostaje tym adresem — logowanie aplikacji nie może
+        # zgubić się po drodze — a płatność czeka w ``platnosc_url`` (ADR-0010, pkt 4).
         adres_planow = f"/konto/plany?plan={plan_do_zakupu['plan']}&okres={plan_do_zakupu['okres']}"
-        dane["powrot"] = dane["dalej"]
         dane["plan_do_zakupu"] = plan_do_zakupu
         dane["platnosc_url"] = f"{settings.public_url.rstrip('/')}{adres_planow}"
-        dane["dalej"] = adres_planow
+        if not dane["dalej"]:
+            dane["dalej"] = adres_planow
     return dane
 
 
@@ -478,6 +483,12 @@ async def zmien_profil(
         try:
             if payload.nip is not None:
                 record.nip = konta.sprawdz_nip(payload.nip)
+            if payload.adres_kontaktowy is not None:
+                kontaktowy = payload.adres_kontaktowy.strip()
+                kontaktowy = konta.sprawdz_adres_poczty(kontaktowy) if kontaktowy else ""
+                if kontaktowy and skrzynki_kont.w_domenie_kont(kontaktowy, _ustawienia(request)):
+                    raise konta.BladKonta("Adres kontaktowy musi być adresem spoza skrzynki konta.")
+                record.adres_kontaktowy = kontaktowy
             if any(
                 pole is not None
                 for pole in (payload.adres_linia, payload.adres_kod_pocztowy, payload.adres_miasto)
@@ -718,6 +729,13 @@ async def popros_o_zmiane_adresu(
         if record is None or not konta.haslo_zgodne(record, payload.password):
             await licznik.porazka(adres_ip)
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie.")
+        if skrzynki_kont.w_domenie_kont(record.email, _ustawienia(request)):
+            # Adres konta jest skrzynką i loginem (decyzja 33): zmienia się tylko adres kontaktowy.
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "Adres tego konta jest jego skrzynką i nie można go zmienić. "
+                "Możesz zmienić adres kontaktowy w profilu.",
+            )
         try:
             token, nowy = await konta.token_zmiany_adresu(session, record, payload.nowy_email)
         except konta.BladKonta as error:

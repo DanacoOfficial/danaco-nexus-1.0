@@ -1,20 +1,23 @@
-"""Zdarzenia konta Home do aplikacji platformy (Nexus, Sync, Mail) z trwałą kolejką i ponowieniami (ADR-0011).
+"""Zdarzenia konta Home do aplikacji platformy (Nexus, Sync, Mail), trwała kolejka i ponowienia (ADR-0011).
 
 Umowa ``umowy/konta/openapi.yaml`` (webhook ``zdarzeniaKonta``). Dwa zdarzenia:
 
-* ``konto_usuniete`` (Nexus, Mail): konto usunięte na prośbę użytkownika, aplikacja natychmiast usuwa wszystkie
-  jego dane, także wpisy własnego dziennika audytowego. Dla Sync wykonaniem jest istniejąca kolejka
-  ``sync_usuwanie`` (``/wewnetrzne/konta/<sub>/usun``), więc w tej kolejce Sync dostaje tylko drugie zdarzenie;
-* ``dane_ponad_plan_do_usuniecia`` (Nexus, Sync, Mail): 30 dni po utracie płatnego planu (``zachowanie_danych``)
-  konto przechodzi na plan ``free``, a aplikacja usuwa dane ponad jego limity (``plan_docelowy`` i ``limity``
-  w treści). Konto, skrzynka i poczta zostają.
+* ``konto_usuniete`` (Nexus, Mail): konto usunięte na prośbę użytkownika, aplikacja natychmiast usuwa
+  wszystkie jego dane, także wpisy własnego dziennika audytowego. Dla Sync wykonaniem jest istniejąca
+  kolejka ``sync_usuwanie`` (``/wewnetrzne/konta/<sub>/usun``), więc w tej kolejce Sync dostaje tylko drugie
+  zdarzenie;
+* ``dane_ponad_plan_do_usuniecia`` (Nexus, Sync, Mail): 30 dni po utracie płatnego planu
+  (``zachowanie_danych``) konto przechodzi na plan ``free``, a aplikacja usuwa dane ponad jego limity
+  (``plan_docelowy`` i ``limity`` w treści). Konto, skrzynka i poczta zostają.
 
-Home wysyła ``POST <adres aplikacji>/wewnetrzne/zdarzenia-konta`` z nagłówkiem ``X-Nexus-Sekret`` (osobny sekret
-każdej aplikacji) i treścią ``{"id", "zdarzenie", "sub", "czas", "plan_docelowy"?, "limity"?}``. ``id`` jest ten
-sam przy każdej próbie. Aplikacja odpowiada 200 (albo 202/204) po wykonaniu; każda inna odpowiedź i błąd
-połączenia to ponowienie po 1, 10 i 60 minutach, a potem co godzinę do skutku — usunięcie danych jest
-obowiązkiem, więc wpis nie wypada z kolejki po żadnej liczbie prób (po ``MAKS_PROB`` dziennik dostaje błąd).
-Kontrola: ``nexus-home-cli zdarzenia-aplikacji kontrola``.
+Home wysyła ``POST <adres aplikacji><SCIEZKI[cel]>`` z nagłówkiem ``X-Nexus-Sekret`` (osobny sekret każdej
+aplikacji) i treścią ``{"id", "zdarzenie", "sub", "czas", "plan_docelowy"?, "limity"?}``. Adres to jej
+adres wewnętrzny (pętla zwrotna; brama publiczna tych tras nie wystawia): ``NEXUS_HOME_NEXUS_URL``,
+``NEXUS_HOME_SYNC_URL``, ``NEXUS_HOME_MAIL_URL``. ``id`` jest ten sam przy każdej próbie. Aplikacja odpowiada
+200 (albo 202/204) po wykonaniu — także 200 z ``wykonano: false`` (konto właściciela instalacji) to
+dostarczenie; każda inna odpowiedź i błąd połączenia to ponowienie po 1, 10 i 60 minutach, a potem co godzinę
+do skutku. Usunięcie danych jest obowiązkiem, więc wpis nie wypada z kolejki po żadnej liczbie prób (po
+``MAKS_PROB`` dziennik dostaje błąd). Kontrola: ``nexus-home-cli zdarzenia-aplikacji kontrola``.
 """
 
 from __future__ import annotations
@@ -37,7 +40,12 @@ from nexus_home.models.zdarzenia_aplikacji import CELE, CEL_MAIL, CEL_NEXUS, CEL
 logger = logging.getLogger(__name__)
 
 NAGLOWEK_SEKRETU = "X-Nexus-Sekret"
-SCIEZKA = "/wewnetrzne/zdarzenia-konta"
+#: Trasa odbioru zdarzeń w każdej aplikacji; Nexus ma ją pod prefiksem ``/api`` (umowa ``konta``).
+SCIEZKI = {
+    CEL_NEXUS: "/api/wewnetrzne/zdarzenia-konta",
+    CEL_SYNC: "/wewnetrzne/zdarzenia-konta",
+    CEL_MAIL: "/wewnetrzne/zdarzenia-konta",
+}
 POTWIERDZENIA = frozenset({200, 202, 204})
 CZAS_ZADANIA_S = 10.0
 #: Po tylu nieudanych próbach dziennik dostaje błąd, a kontrola zgłasza wpis; ponawianie trwa dalej.
@@ -148,7 +156,7 @@ async def wyslij(
     settings: Settings, wpis: ZdarzenieAplikacji, transport: httpx.AsyncBaseTransport | None = None
 ) -> int:
     """Wysyła zdarzenie; zwraca status potwierdzenia albo rzuca ``BladZdarzenia``."""
-    adres = f"{_adres_bazowy(settings, wpis.cel)}{SCIEZKA}"
+    adres = f"{_adres_bazowy(settings, wpis.cel)}{SCIEZKI[wpis.cel]}"
     naglowki = {NAGLOWEK_SEKRETU: sekret(_plik_sekretu(settings, wpis.cel))}
     try:
         async with httpx.AsyncClient(timeout=CZAS_ZADANIA_S, transport=transport) as http:
@@ -231,7 +239,7 @@ async def ponow_oczekujace(
             await wyslij(settings, wpis, transport)
         except BladZdarzenia as blad:
             logger.warning(
-                "Zdarzenie %s konta %s do %s nie dotarło, ponowię: %s", wpis.typ, wpis.konto_id, wpis.cel, blad
+                "Zdarzenie %s konta %s do %s nie dotarło: %s", wpis.typ, wpis.konto_id, wpis.cel, blad
             )
             await _zakoncz(database, identyfikator, str(blad))
             wynik["bledy"] += 1

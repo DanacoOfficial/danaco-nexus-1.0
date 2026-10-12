@@ -144,7 +144,9 @@ def wiersze(settings: Settings, model: Any) -> list[Any]:
         ("12345", False, "zla_nazwa"),
     ],
 )
-def test_dostepnosc_stosuje_zasady_nazw(client: TestClient, nazwa: str, dostepny: bool, powod: str | None) -> None:
+def test_dostepnosc_stosuje_zasady_nazw(
+    client: TestClient, nazwa: str, dostepny: bool, powod: str | None
+) -> None:
     odpowiedz = client.get("/api/konto/adres/dostepnosc", params={"nazwa": nazwa})
     assert odpowiedz.status_code == 200, odpowiedz.text
     assert odpowiedz.json() == {"dostepny": dostepny, "powod": powod}
@@ -165,7 +167,8 @@ def test_dostepnosc_bez_odpowiedzi_poczty_opiera_sie_na_zasadach_i_kontach(
     client.app.state.mail_transport = httpx.MockTransport(  # type: ignore[attr-defined]
         lambda zapytanie: (_ for _ in ()).throw(httpx.ConnectError("brak"))
     )
-    assert client.get("/api/konto/adres/dostepnosc", params={"nazwa": "wolna.nazwa"}).json()["dostepny"] is True
+    odpowiedz = client.get("/api/konto/adres/dostepnosc", params={"nazwa": "wolna.nazwa"})
+    assert odpowiedz.json()["dostepny"] is True
 
 
 def test_dostepnosc_wymaga_nazwy_i_domeny_kont(client: TestClient, tmp_path: Path) -> None:
@@ -262,13 +265,38 @@ def test_rejestracja_bez_odpowiedzi_poczty_to_503_i_brak_konta(
 
 
 def test_rejestracja_plan_platny_zostawia_plan_bezplatny_i_wskazuje_platnosc(client: TestClient) -> None:
-    odpowiedz = rejestruj(client, plan="premium", okres="rok", next="/konto")
+    odpowiedz = rejestruj(client, plan="premium", okres="rok")
     assert odpowiedz.status_code == 201, odpowiedz.text
     dane = odpowiedz.json()
     assert dane["plan"] == "free"
     assert dane["plan_do_zakupu"] == {"plan": "premium", "okres": "rok"}
     assert dane["platnosc_url"] == f"{WYSTAWCA}/konto/plany?plan=premium&okres=rok"
-    assert dane["dalej"] == "/konto/plany?plan=premium&okres=rok" and dane["powrot"] == "/konto"
+    assert dane["dalej"] == "/konto/plany?plan=premium&okres=rok"
+
+
+def test_rejestracja_z_aplikacji_z_planem_platnym_nie_gubi_powrotu_do_authorize(client: TestClient) -> None:
+    powrot = "/oauth/authorize?response_type=code&client_id=nexus-one-desktop&state=s"
+    dane = rejestruj(client, plan="premium", next=powrot).json()
+    assert dane["dalej"] == powrot
+    assert dane["platnosc_url"] == f"{WYSTAWCA}/konto/plany?plan=premium&okres=miesiac"
+
+
+def test_adres_konta_w_domenie_kont_nie_zmienia_sie_a_kontaktowy_tak(client: TestClient) -> None:
+    rejestruj(client)
+    odpowiedz = client.post(
+        "/api/konto/zmiana-adresu",
+        json={"nowy_email": "inny@example.com", "password": HASLO},
+        headers=HEADERS,
+    )
+    assert odpowiedz.status_code == 409 and "skrzynką" in odpowiedz.json()["detail"]
+    profil = client.patch(
+        "/api/konto/profil", json={"name": "Anna", "adres_kontaktowy": "Anna@Example.com"}, headers=HEADERS
+    )
+    assert profil.status_code == 200 and profil.json()["adres_kontaktowy"] == "anna@example.com"
+    w_domenie = client.patch(
+        "/api/konto/profil", json={"name": "Anna", "adres_kontaktowy": f"x@{DOMENA}"}, headers=HEADERS
+    )
+    assert w_domenie.status_code == 422
 
 
 def test_rejestracja_nieznany_plan_to_422(client: TestClient, settings: Settings, mail: AtrapaMail) -> None:
@@ -395,7 +423,9 @@ def usun(client: TestClient) -> Any:
     )
 
 
-def test_usuniecie_konta_zglasza_zdarzenia_nexusowi_mail_i_sync(client: TestClient, settings: Settings) -> None:
+def test_usuniecie_konta_zglasza_zdarzenia_nexusowi_mail_i_sync(
+    client: TestClient, settings: Settings
+) -> None:
     dane = rejestruj(client).json()
     assert usun(client).json() == {"ok": True}
 
@@ -471,7 +501,9 @@ def test_usuniecie_konta_zostawia_konto_gdy_stripe_nie_konczy_subskrypcji(
 # --- wysyłka zdarzeń do aplikacji ---------------------------------------------------------------------------
 
 
-def test_zdarzenia_ida_na_wewnetrzny_adres_z_sekretem_i_tym_samym_id(client: TestClient, settings: Settings) -> None:
+def test_zdarzenia_ida_na_wewnetrzny_adres_z_sekretem_i_tym_samym_id(
+    client: TestClient, settings: Settings
+) -> None:
     rejestruj(client)
     usun(client)
     odebrane: list[httpx.Request] = []
@@ -487,9 +519,12 @@ def test_zdarzenia_ida_na_wewnetrzny_adres_z_sekretem_i_tym_samym_id(client: Tes
     assert wynik == {"wykonane": 2, "bledy": 0}
     adresy = {z.url.host: z for z in odebrane}
     assert set(adresy) == {"nexus.test", "mail.test"}
-    for host, sekret in (("nexus.test", SEKRET_NEXUS), ("mail.test", SEKRET_MAIL)):
+    for host, sekret, sciezka in (
+        ("nexus.test", SEKRET_NEXUS, "/api/wewnetrzne/zdarzenia-konta"),
+        ("mail.test", SEKRET_MAIL, "/wewnetrzne/zdarzenia-konta"),
+    ):
         zapytanie = adresy[host]
-        assert zapytanie.url.path == "/wewnetrzne/zdarzenia-konta"
+        assert zapytanie.url.path == sciezka
         assert zapytanie.headers["x-nexus-sekret"] == sekret
         tresc = json.loads(zapytanie.content)
         assert set(tresc) == {"id", "zdarzenie", "sub", "czas"} and tresc["zdarzenie"] == "konto_usuniete"
@@ -540,7 +575,7 @@ def test_aplikacja_bez_adresu_lub_sekretu_dostaje_zdarzenie_dopiero_po_konfigura
     assert [w.cel for w in oczekujace] == [CEL_NEXUS]
 
 
-# --- brak opłaty: zachowanie danych (36) ---------------------------------------------------------------------
+# --- brak opłaty: zachowanie danych (36) -------------------------------------------------------------
 
 
 def _anulowana(settings: Settings, konto: str) -> None:
@@ -576,7 +611,8 @@ def test_po_utracie_planu_dane_sa_zachowane_30_dni_a_potem_idzie_zdarzenie_do_ws
     # 29. dzień: nadal okres zachowania.
     assert _przegladaj(settings, start + timedelta(days=29))["zgloszone"] == 0
     # 30. dzień: zdarzenie do Nexusa, Sync i Mail, konto zostaje.
-    assert _przegladaj(settings, start + timedelta(days=30)) == {"rozpoczete": 0, "zgloszone": 1, "przywrocone": 0}
+    wynik = _przegladaj(settings, start + timedelta(days=30))
+    assert wynik == {"rozpoczete": 0, "zgloszone": 1, "przywrocone": 0}
     wpisy = {w.cel: w for w in wiersze(settings, ZdarzenieAplikacji)}
     assert set(wpisy) == {CEL_NEXUS, CEL_SYNC, CEL_MAIL}
     for wpis in wpisy.values():
@@ -595,7 +631,8 @@ def test_po_utracie_planu_dane_sa_zachowane_30_dni_a_potem_idzie_zdarzenie_do_ws
     assert len(wiersze(settings, PortalUser)) == 1
     assert _subskrypcja_konta(settings).dane_usuniete_at is not None
     # Kolejny przegląd niczego nie dubluje.
-    assert _przegladaj(settings, start + timedelta(days=31)) == {"rozpoczete": 0, "zgloszone": 0, "przywrocone": 0}
+    wynik = _przegladaj(settings, start + timedelta(days=31))
+    assert wynik == {"rozpoczete": 0, "zgloszone": 0, "przywrocone": 0}
     assert len(wiersze(settings, ZdarzenieAplikacji)) == 3
 
 
@@ -613,7 +650,8 @@ def test_oplacenie_zaleglosci_przed_30_dniem_przedluza_plan_i_zeruje_odliczanie(
             rekord.status = STATUS_AKTYWNA
 
     uruchom(settings, oplac)
-    assert _przegladaj(settings, start + timedelta(days=20)) == {"rozpoczete": 0, "zgloszone": 0, "przywrocone": 1}
+    wynik = _przegladaj(settings, start + timedelta(days=20))
+    assert wynik == {"rozpoczete": 0, "zgloszone": 0, "przywrocone": 1}
     assert _subskrypcja_konta(settings).wygasla_at is None
     assert _przegladaj(settings, start + timedelta(days=45))["zgloszone"] == 0
     assert wiersze(settings, ZdarzenieAplikacji) == []
