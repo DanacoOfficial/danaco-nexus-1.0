@@ -65,7 +65,7 @@ Rola i baza pochodzą wyłącznie z parametru: skrypt uruchomiony dla drugiej in
 ## Chmura przedsionka pod ścieżką
 
 Adres `https://test.danaco-nexus.pl/chmura/` nie wymaga zmian DNS ani certyfikatu. Caddy hosta (blok `test.`
-w `repozytorium/platforma/caddy/danaco-nexus.caddy`) zdejmuje prefiks `/chmura` i łączy się z FrankenPHP **z adresu
+w `repozytorium/platforma/caddy/danaco-nexus-home.caddy`) zdejmuje prefiks `/chmura` i łączy się z FrankenPHP **z adresu
 127.0.0.2** (`transport http { local_address 127.0.0.2 }`). Nextcloud dokleja `/chmura` do adresów
 (`overwritewebroot`) tylko połączeniom z tego adresu (`overwritecondaddr ^127\.0\.0\.2$`). Nexus przedsionka
 łączy się wprost z `127.0.0.1:8945` i dostaje odnośniki WebDAV bez prefiksu — inaczej

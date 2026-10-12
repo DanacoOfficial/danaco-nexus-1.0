@@ -61,7 +61,7 @@ NEXTCLOUD_WERSJA="$(sed -n 's/^NEXTCLOUD_WERSJA=//p' "$PROJEKT/deploy/instalacja
 NC_KATALOG="$DANE/nextcloud"
 SEKRET_HOSTA=/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek
 SEKRET_USLUGI="$KONFIGURACJA/chmura-sso-sekret"
-# Caddy hosta łączy się z chmurą przedsionka z tego adresu (local_address w platforma/caddy/danaco-nexus.caddy):
+# Caddy hosta łączy się z chmurą przedsionka z tego adresu (local_address w platforma/caddy/danaco-nexus-home.caddy):
 # tylko ten ruch dostaje od Nextcloud adresy z prefiksem ścieżki.
 PROXY=127.0.0.2
 # Target zawiera je we Wants= przedsionka, więc wchodzi tu razem z nimi.

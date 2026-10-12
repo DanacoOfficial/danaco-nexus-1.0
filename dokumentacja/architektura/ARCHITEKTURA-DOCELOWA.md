@@ -446,7 +446,7 @@ To dobry wybór i nie wymaga zmiany. Zmieniają się trzy rzeczy.
   z zakresów tego klucza (`api/zakresy.narzedzie_dozwolone`): klucz rozszerzenia nie ma w rozmowie poczty,
   kalendarza, stron ani przekaźnika `pc_*`.
 - **Integracja** — nowy rodzaj podmiotu dla automatyzacji korzystających z
-  `api.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus.caddy`), z wąskim zakresem
+  `api.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus-aplikacja.caddy`), z wąskim zakresem
   i obowiązkowym audytem.
 
 ### 10.2 Autoryzacja

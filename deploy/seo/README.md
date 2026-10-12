@@ -30,11 +30,11 @@ wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 | FAQ o cenie z kwotami z cennika | `frontend/src/landing/ceny.ts` | w kodzie, testy |
 | metadane i odnośniki 24 pozycji | `dokumentacja/portal/tresci-*`, importer `materialy.py` | w plikach; do bazy: `materialy-portalu … --opublikuj` |
 | agregaty dziennika | ten katalog | zainstalowane 28.09.2026: timer co godzinę, skrypt w `/usr/local/sbin/danaco-nexus-seo-agregaty` (kopia z repozytorium — po zmianie skryptu zainstalować ponownie), wyniki `/var/lib/danaco-nexus-seo/dziennik/` |
-| kanoniczny ze stałego adresu | `frontend/src/adresPubliczny.ts` | w kodzie; produkcja ma `NEXUS_PUBLIC_URL=https://danaco-nexus.pl`, przedsionek dostał `NEXUS_PORTAL_PUBLIC_URL=https://danaco-nexus.pl` (28.09.2026) |
+| kanoniczny ze stałego adresu strony produktu | `frontend/src/adresPubliczny.ts`, `backend/nexus/portal/ustawienia.py` | w kodzie: `https://nexus.danaco-nexus.pl` (`NEXUS_PORTAL_PUBLIC_URL`); `NEXUS_PUBLIC_URL` to adres aplikacji `https://app.danaco-nexus.pl` (stan wg decyzji 41; w dniu wdrożenia 28.09.2026 był to adres `danaco-nexus.pl`) |
 | `lastmod` tylko przy zmianie treści | `backend/nexus/portal/repozytorium.py` | w kodzie, testy |
-| `api.` 301, `http://www` jednym skokiem | `repozytorium/platforma/caddy/danaco-nexus.caddy` | na serwerze od 28.09.2026 (kopia poprzedniego pliku: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kopie-caddy-20260928/`) |
+| `api.` 301, `http://www` jednym skokiem | `repozytorium/platforma/caddy/danaco-nexus-aplikacja.caddy` (`api.`) i `danaco-nexus-home.caddy` (`http://www`) | na serwerze od 28.09.2026 (kopia poprzedniego pliku: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kopie-caddy-20260928/`) |
 | host `app.` bez indeksu (część aplikacji) | `api/app.py`, `kanaly.py` | w kodzie, testy; DNS i blok Caddy — operator |
-| bloki `app.` i `test-app.` | `repozytorium/platforma/caddy/rozdzial-app.caddy.projekt` → `/etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy` | działa od 28.09.2026: rekordy A w OVH (`repozytorium/platforma/domeny/ustaw-dns.py`), certyfikaty, `app.` z `noindex` i kanonicznym na domenę główną, `test-app.` za hasłem |
+| bloki `app.` i `test-app.` | `repozytorium/platforma/caddy/rozdzial-app.caddy.projekt` → `/etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy` | działa od 28.09.2026: rekordy A w OVH (`repozytorium/platforma/domeny/ustaw-dns.py`), certyfikaty, `app.` z `noindex` i kanonicznym na stronę produktu, `test-app.` za hasłem |
 | blok domeny po przełączeniu (etap 4) i cofnięcie | `repozytorium/platforma/caddy/przelaczenie-domeny.caddy.projekt` | dwie próby na przedsionku 28.09.2026 (raport: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/skille-robocze/proba-domeny/RAPORT.md`). Próba 1 (import witryny na poziomie bloku): przełączenie i cofnięcie działają, ale nagłówki witryny nadpisywały nagłówki aplikacji (`microphone=()`, podwójne `Cache-Control`), pętla `/s/…`, `/404` → 200. Próba 2 (witryna w ostatnim `handle`, łatka witryny 0009, projekt poprawiony): nagłówki aplikacji bez zmian, bez pętli, `/404` → 404, 67 z 70 adresów `01-migracja-adresow.csv` → 200 albo 301→200 (3 wyjątki jak dziś w aplikacji), cofnięcie działa. Przełączenie domeny wdrożone 28.09.2026 23:12 UTC i **cofnięte 29.09.2026 00:17 UTC na polecenie właściciela**: nowa witryna miała ok. 1/3 treści dawnej strony głównej aplikacji (pełny zrzut 5060 px wobec 15659 px). Domena główna znów podaje portal aplikacji; ponowne przełączenie dopiero po zgodności treści witryny z portalem i akceptacji właściciela |
 | Fala 4: artykuły informacyjne (strategia 5/10, 5/14, 5/17) | `dokumentacja/portal/tresci-wiedza/11–13` | w bazach przedsionka i produkcji jako szkice (niepublikowane, poza mapą); publikacja po przeglądzie właściciela |
 | Zadania witryny (osobne repozytorium) | repozytorium witryny | łatki 0001–0007 nałożone na gałąź `seo/wdrozenie-planu` repozytorium witryny (lokalnie; wypchnięcie wymaga klucza `github-witryna`); bez `sameAs` i bez listy robotów (decyzje właściciela) |
@@ -92,7 +92,7 @@ Prerender powstaje w dwóch miejscach:
 3. wczytanie materiałów: `deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-<rodzaj> --rodzaj <rodzaj> --opublikuj`
    (dla czterech rodzajów: `dokumentacja` z `tresci-startowe`, `blog`, `wiedza`, `strona` z `tresci-strony`);
    ostatnie wywołanie odświeża prerender całej mapy witryny, wcześniejsze można wykonać z `--bez-prerenderu`,
-4. kontrola na produkcji: `python3 deploy/seo/surowy.py https://danaco-nexus.pl` – oczekiwane N/N.
+4. kontrola na produkcji: `python3 deploy/seo/surowy.py https://nexus.danaco-nexus.pl` – oczekiwane N/N.
 
 Po każdym wydaniu z nową powłoką katalog danych przestaje obowiązywać, a do pierwszej publikacji
 serwer podaje prerender z budowy (dane z instancji, która działała w chwili budowy).
@@ -203,7 +203,7 @@ obecność kwot i odpowiedź FAQ o cenie. Do czasu Search Console to jedyny spos
 czy artykuły nie renderują się jako „nie znaleziono” z „noindex”.
 
 ```bash
-PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright TMPDIR=/tmp /danaco-nexus/danaco-programs/bin/python-przegladarka deploy/seo/render_kontrola.py https://danaco-nexus.pl
+PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright TMPDIR=/tmp /danaco-nexus/danaco-programs/bin/python-przegladarka deploy/seo/render_kontrola.py https://nexus.danaco-nexus.pl
 ```
 
 Stan 28.09.2026 przed poprawką: `/portal/blog/plany-nexusa` → H1 „Nie znaleziono treści”,
@@ -216,7 +216,7 @@ startem sprzedaży”.
    **Domena** → `danaco-nexus.pl`. Google poda rekord `TXT` w postaci
    `google-site-verification=…`; dodaj go w strefie DNS domeny (obecne rekordy TXT: SPF
    i `1|www.danaco-nexus.pl` zostają bez zmian), odczekaj i kliknij „Zweryfikuj”.
-2. **Mapa witryny**: Search Console → Mapy witryn → `https://danaco-nexus.pl/sitemap.xml`.
+2. **Mapa witryny**: Search Console → Mapy witryn → `https://nexus.danaco-nexus.pl/sitemap.xml`.
 3. **Stan „przed”** (zanim zadziała nowe wydanie z poprawką robots.txt): eksport raportu
    „Strony” i „Skuteczność” (28 dni) do `/danaco-nexus/danaco-projects/danaco-nexus-1.0/audyt/03-seo/pomiar/przed/`.
 4. **Test adresu na żywo** po wdrożeniu poprawek: `/portal/blog/plany-nexusa`, `/portal/cennik`,
@@ -241,7 +241,7 @@ startem sprzedaży”.
 
 > **Danaco Nexus** — osobisty asystent AI po polsku, który oddaje gotowy plik: zamienia skany
 > w tekst i arkusze, spisuje nagrania ze spotkań, tłumaczy dokumenty z zachowaniem układu
-> i odnawia zdjęcia. [danaco-nexus.pl](https://danaco-nexus.pl)
+> i odnawia zdjęcia. [nexus.danaco-nexus.pl](https://nexus.danaco-nexus.pl)
 
 **Graf danych strukturalnych serwisu grupy** — do istniejącego węzła
 `https://www.danaco-group.pl/#organization` dopisz markę:
@@ -249,13 +249,13 @@ startem sprzedaży”.
 ```json
 {
   "@type": "Brand",
-  "@id": "https://danaco-nexus.pl/#marka",
+  "@id": "https://nexus.danaco-nexus.pl/#marka",
   "name": "Danaco Nexus",
-  "url": "https://danaco-nexus.pl/"
+  "url": "https://nexus.danaco-nexus.pl/"
 }
 ```
 
-i w węźle organizacji: `"brand": {"@id": "https://danaco-nexus.pl/#marka"}`.
+i w węźle organizacji: `"brand": {"@id": "https://nexus.danaco-nexus.pl/#marka"}`.
 
 **LinkedIn spółki** — wpis w sekcji „Informacje” (strona internetowa produktu) i jeden post
 z tym samym opisem co wyżej. Wszędzie pełna nazwa „Danaco Nexus”, bez nazwy dostawcy silnika
@@ -277,7 +277,7 @@ Systemy: ChatGPT (z wyszukiwaniem), Perplexity, Gemini, Copilot, Tryb AI Google.
 10. Kto stoi za Danaco Nexus?
 
 Zapis w arkuszu: data, system, pytanie, czy jest wzmianka, czy jest odnośnik do
-`danaco-nexus.pl`, błędne informacje (np. „open source”, „ceny przed startem sprzedaży”).
+`nexus.danaco-nexus.pl`, błędne informacje (np. „open source”, „ceny przed startem sprzedaży”).
 
 ## Opisy do katalogów narzędzi AI (po przełączeniu witryny i decyzji o katalogach)
 
@@ -286,8 +286,8 @@ aktualizują, więc zawsze odnośnik do cennika. Listę zgłoszeń (katalog, dat
 prowadzi właściciel w arkuszu pomiaru.
 
 - **Nazwa:** Danaco Nexus
-- **Adres:** `https://danaco-nexus.pl/`
-- **Cennik:** `https://danaco-nexus.pl/portal/cennik`
+- **Adres:** `https://nexus.danaco-nexus.pl/`
+- **Cennik:** `https://nexus.danaco-nexus.pl/portal/cennik`
 - **Kategoria:** asystent AI / automatyzacja dokumentów
 - **Język interfejsu:** polski
 - **Wydawca:** Danaco Group (pełne dane spółki z decyzji właściciela)
