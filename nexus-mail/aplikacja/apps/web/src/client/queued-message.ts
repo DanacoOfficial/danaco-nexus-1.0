@@ -9,4 +9,6 @@ export interface QueuedMessage {
   draftId?: string;
   /** Moment to release a scheduled message (ISO 8601). */
   sendAt?: string;
+  /** An encrypted or signed message: its bytes (base64) and envelope. The plain text is not kept next to it. */
+  sealed?: { message: string; from: string; recipients: string[] };
 }
