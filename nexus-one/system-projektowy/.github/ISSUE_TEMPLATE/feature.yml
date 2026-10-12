@@ -1,15 +1,15 @@
-name: Component or token request
-description: Propose a new component, variant or token
+name: Propozycja komponentu lub tokenu
+description: Zaproponuj nowy komponent, wariant lub token
 labels: [enhancement]
 body:
   - type: textarea
     id: need
     attributes:
-      label: Product need
-      description: Which screen needs it and why existing components do not fit
+      label: Potrzeba produktu
+      description: Który ekran tego potrzebuje i dlaczego istniejące komponenty nie wystarczają
     validations:
       required: true
   - type: textarea
     id: accessibility
     attributes:
-      label: Accessibility considerations
+      label: Uwagi o dostępności
