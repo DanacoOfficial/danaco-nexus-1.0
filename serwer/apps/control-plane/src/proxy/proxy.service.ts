@@ -66,7 +66,7 @@ export class ProxyService {
         }
         continue;
       }
-      const type = String(response.headers['content-type'] ?? '').split(';')[0]?.trim() ?? '';
+      const type = (response.headers['content-type'] ?? '').split(';')[0]?.trim() ?? '';
       if (response.status < 200 || response.status >= 300 || !kind.types.test(type))
         throw new DomainProblem(502, 'remote-unavailable', 'Remote content unavailable');
       if (response.body === null)
