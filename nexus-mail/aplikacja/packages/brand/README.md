@@ -55,7 +55,7 @@ Kierunki z wcześniejszych rund zostają jako historia wyboru (status „odrzuco
 |---|---|---|
 | `dokumentacja/kierunki-2026-10-m/` | cztery warianty litery m z własnymi gradientami (decyzja właściciela o literze m) | odrzucony przez właściciela (kształt litery i kolory gradientów) |
 | `dokumentacja/kierunki-2026-10-m2/` | cztery konstrukcje litery m (Wstęga, Pióro, Cięcie, Matryca), po dwie palety każda | odrzucony przez właściciela (odejście od tożsamości rodziny Nexus) |
-| `dokumentacja/kierunki-2026-10-m3/` | cztery pomysły (Koperta, Pierścień, Łuk i oś, Wysyłka) w gramatyce rodziny Nexus, po dwie palety każdy; rozdz. 2 opisu zapisuje gramatykę jako reguły twarde | wybrano pomysł 4 „Wysyłka” w palecie „Głębia” (decyzja 61); pozostałe odrzucone |
+| `dokumentacja/kierunki-2026-10-m3/` | cztery pomysły (Koperta, Pierścień, Łuk i oś, Wysyłka) w gramatyce rodziny Nexus, po dwie palety każdy; rozdz. 2 opisu zapisuje gramatykę jako reguły twarde | wybrano pomysł 4 „Wysyłka” w palecie „Głębia”; pozostałe odrzucone |
 
 ---
 

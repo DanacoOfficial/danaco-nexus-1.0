@@ -13,9 +13,10 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `dev-environment.mjs` | Writes the Stalwart plan environment and the DNS records of the local development stack | zespół (git) | tak |
-| `dev-stack.sh` | Local Nexus Mail server stack for development and integration tests: Stalwart, an authoritative DNS | zespół (git) | tak |
-| `e2e-stalwart.mjs` | Stalwart switches for the end-to-end stack of the clients (aplikacja/tests/e2e/stack.sh) | zespół (git) | tak |
+| `dev-environment.mjs` | zapisuje środowisko planu Stalwarta i rekordy DNS lokalnego stosu deweloperskiego | zespół (git) | tak |
+| `dev-stack.sh` | lokalny stos serwera poczty do pracy i testów integracyjnych: Stalwart, autorytatywny DNS, odbiornik SMTP, ClamAV milter | zespół (git) | tak |
+| `render-host-plan.sh` | generuje plan Stalwarta hosta danaco-nexus z `stalwart/environments/host-production.json` (dwa etapy; `--check` porównuje z plikami) | zespół (git) | tak |
+| `e2e-stalwart.mjs` | przełączniki Stalwarta dla stosu testów end-to-end klientów (`aplikacja/tests/e2e/stack.sh`) | zespół (git) | tak |
 
 ## Sprzątanie
 

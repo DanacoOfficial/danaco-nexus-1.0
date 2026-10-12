@@ -1,4 +1,40 @@
-# osv-scanner — zależności (2026-09-30)
+# Nexus Mail — Skan osv-scanner
+
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
+| **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | Nexus 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Skan osv-scanner |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | deweloper · Operator |
+| **Przeznaczenie** | Zapisuje wynik skanu zależności osv-scanner z 2026-09-30 i ocenę znalezisk. |
+| **Zakres** | podatności zależności, ocena |
+| **Poza zakresem** | aktualny stan po zmianach kodu od 2026-09-30 — wymaga nowego skanu; zestawienie skanów — [Bezpieczeństwo](../README.md) |
+| **Dokument nadrzędny** | [Bezpieczeństwo](../README.md) |
+| **Dokumenty powiązane** | [Bezpieczeństwo](../README.md) · [STRIDE](../stride.md) · [ASVS](../asvs-5.0-l2.md) |
+| **Źródła normatywne** | pliki pnpm-lock.yaml |
+| **Zasada nadrzędna** | Wynik dotyczy stanu kodu z dnia skanu (nazwy repozytoriów w tabelach są historyczne, sprzed konsolidacji do jednego repozytorium). |
+
+---
+
+## Spis treści
+
+1. [Przeznaczenie](#1-przeznaczenie)
+
+---
+
+## 1. Przeznaczenie
 
 Polecenie: `osv-scanner scan source --lockfile <repo>/pnpm-lock.yaml` dla repozytoriów Node.
 
@@ -20,3 +56,12 @@ Brak High/Critical. Ocena:
   służy do serializacji dokumentu OpenAPI (zapis YAML), a podatność dotyczy parsowania kluczy scalania
   (`<<`) w danych wejściowych. Płaszczyzna sterowania nie parsuje YAML od klientów, więc ścieżka ataku nie
   istnieje. Aktualizacja wraz z `@nestjs/swagger`, gdy wyda wersję z poprawionym `js-yaml`.
+
+---
+
+*Koniec dokumentu. Skan osv-scanner — Stan wdrożenia, wersja Nexus 1.0, 2026-10-12.*
+
+---
+*Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

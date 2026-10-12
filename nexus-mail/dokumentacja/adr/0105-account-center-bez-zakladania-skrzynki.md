@@ -4,7 +4,7 @@
 - Data: 2026-10-12
 - Dotyczy: `aplikacja/apps/account-center`, `aplikacja/packages/design-system/src/web/home-links.ts`
 - Zastępuje: ADR-0022 (samoobsługowe zakładanie skrzynek) i ADR-0042 (limit zakładania skrzynek na przeglądarkę, próby sprawdzania adresu, CAPTCHA w Account Center) w części dotyczącej Account Center
-- Wynika z: decyzji właściciela 33 i 34 (12.10.2026); po stronie serwera robi to W1 (wyłączenie samoobsługowego `POST /v1/me/mailboxes`)
+- Wynika z: decyzji właściciela z 12.10.2026 o koncie zaczynającym się w Nexus Home; po stronie serwera robi to część serwerowa (wyłączenie samoobsługowego `POST /v1/me/mailboxes`)
 
 ## Kontekst
 
@@ -17,9 +17,9 @@ mobile) jest tą samą rejestracją konta Nexus Home; skrzynki nie zakłada się
 
 | Kryterium | A. Zostawić formularz „Nowa skrzynka” dla dodatkowych skrzynek | B. Usunąć formularz; Account Center pokazuje i porządkuje istniejącą skrzynkę |
 |---|---|---|
-| Zgodność z decyzjami 33 i 34 | nie (druga ścieżka zakładania poza Home) | tak |
+| Zgodność z decyzjami o koncie w Nexus Home | nie (druga ścieżka zakładania poza Home) | tak |
 | Powierzchnia nadużyć (zgadywanie adresów, zalew skrzynek) | zostaje, wymaga CAPTCHA, limitów i ciasteczka urządzenia | znika razem z formularzem |
-| Zależność od serwera | samoobsługowe `POST /v1/me/mailboxes` musi zostać | W1 wyłącza je równolegle |
+| Zależność od serwera | samoobsługowe `POST /v1/me/mailboxes` musi zostać | część serwerowa wyłącza je równolegle |
 | Spójność z modelem „konto = skrzynka” | adres skrzynki może się rozjechać z kontem | jedno miejsce powstawania adresu |
 
 ## Decyzja
@@ -34,14 +34,14 @@ Wariant B.
    (`<host konta Home>/zaloz-konto`, `homeRegistrationUrl` z `HOME_ACCOUNT_URL`) i przycisk „Odśwież” na wypadek skrzynki dopiero przygotowywanej po rejestracji. Ekran nieudanego
    logowania zawiera ten sam odnośnik dla osoby, która nie ma konta.
 3. Osoba ze skrzynką widzi: skrzynkę z adresem, zajętym miejscem i odnośnikiem „Przejdź do poczty”, aliasy, grupy, domeny własne z kreatorem DNS i odnośnik do ustawień konta Home.
-4. Zostają limity prób dodawania i weryfikowania domen (ochrona platformy przed nadużyciem wyszukiwań DNS; nie są limitem korzystania z poczty, decyzja 37).
-5. Rozmiar skrzynki wynika z planu konta (decyzje 33, 37, 42), więc panel nie pokazuje limitu miejsca, tylko zajęte miejsce (ADR-0107).
+4. Zostają limity prób dodawania i weryfikowania domen (ochrona platformy przed nadużyciem wyszukiwań DNS; nie są limitem korzystania z poczty, poczta bez limitów).
+5. Rozmiar skrzynki wynika z planu konta (decyzje o koncie w Nexus Home, poczcie bez limitów i cenniku przestrzeni), więc panel nie pokazuje limitu miejsca, tylko zajęte miejsce (ADR-0107).
 
 ## Konsekwencje
 
 - `GET /api/mailboxes` zwraca dodatkowo `homeRegistrationUrl` i nie zwraca już `captchaSiteKey`; trasy `POST /api/mailboxes` i `GET /api/availability` nie istnieją.
 - Zmienna `MAIL_DOMAINS` zostaje (domeny platformy w wyborze domeny grupy); nie ma już zmiennych ani sekretów CAPTCHA w Account Center.
-- Opcja `turnstile` funkcji `contentSecurityPolicy` w `packages/bff` (ADR-0094) nie ma w tej aplikacji użytkownika; jej przeglądem zajmuje się właściciel pakietu (W1).
+- Opcja `turnstile` funkcji `contentSecurityPolicy` w `packages/bff` (ADR-0094) nie ma w tej aplikacji użytkownika; jej przeglądem zajmuje się właściciel pakietu (część serwerowa).
 - ADR-0094 (CAPTCHA przy zakładaniu skrzynek) dotyczy po zmianie wyłącznie serwera i Nexus Home; część o widżecie w Account Center jest nieaktualna.
 - Weryfikacja: testy komponentu (ekran bez skrzynki: odnośnik do rejestracji, brak pól tekstowych i CAPTCHA; ekran ze skrzynką: bez formularza zakładania), proxy (brak zewnętrznych źródeł i ciasteczka),
   obsługi tras (brak `create` i `availability`).

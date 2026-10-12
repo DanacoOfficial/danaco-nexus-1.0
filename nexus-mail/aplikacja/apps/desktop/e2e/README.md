@@ -1,0 +1,26 @@
+# Testy end-to-end aplikacji desktopowej
+
+## Cel
+
+Scenariusze WebdriverIO uruchamiane przez `tauri-driver` na zbudowanej aplikacji desktopowej. Wymagają maszyny z `WebKitWebDriver` i `tauri-driver` (bez ekranu pod `xvfb-run`) oraz stosu deweloperskiego; scenariusze poczty potrzebują tokenów w `NEXUS_E2E_TOKENS`, bez nich są pomijane.
+
+## Kto korzysta
+
+Programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail. Uruchomienie: `pnpm run build:e2e`, potem `pnpm run test:e2e`. Opis całości testów: [dokumentacja/testy-e2e.md](../../../../dokumentacja/testy-e2e.md).
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `wdio.conf.ts` | konfiguracja WebdriverIO i `tauri-driver` | zespół (git) | tak |
+| `tsconfig.json` | sprawdzanie typów scenariuszy | zespół (git) | tak |
+| `specs/launch.e2e.ts` | okno, ekran logowania, motyw, język, jedna instancja przy `mailto:` | zespół (git) | tak |
+| `specs/rejestracja.e2e.ts` | rejestracja z aplikacji: „Utwórz konto Nexus” otwiera stronę rejestracji Home z powrotem do żądania logowania → rejestracja w Home → powrót na schemat aplikacji → zalogowanie na nowe konto; wymaga `NEXUS_E2E_HOME_URL` i `NEXUS_E2E_ACCOUNT_DOMAIN` (napisany, nieuruchomiony) | zespół (git) | tak |
+| `specs/mailbox.e2e.ts` | skrzynka z kopii lokalnej, lista i czytnik | zespół (git) | tak |
+| `specs/nowe-funkcje.e2e.ts` | działy ustawień (reguły, odpowiedź automatyczna, kategorie, konta zewnętrzne), skrzynka zbiorcza, przypięcie i odkładanie | zespół (git) | tak |
+| `specs/poczta-desktop.e2e.ts` | skróty klawiszowe i ich pomoc, tożsamości, szablony, kontakty, notatki, widoki kalendarza i zadań, zadania asystenta | zespół (git) | tak |
+
+## Sprzątanie
+
+Scenariusz usuwa się razem z funkcją, którą sprawdza. Wyniki uruchomień (raporty, zrzuty, dzienniki) nie trafiają do repozytorium.
