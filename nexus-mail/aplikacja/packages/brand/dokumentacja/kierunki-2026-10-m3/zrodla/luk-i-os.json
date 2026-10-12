@@ -1,0 +1,135 @@
+{
+  "id": "luk-i-os",
+  "name": "Łuk i oś",
+  "idea": "Małe m z tego samego łuku co Nexus: łuk o osi r 19 na dwóch nogach, a trzecia noga zwisa z jego szczytu. Zamiast dwóch garbów jeden łuk i oś pośrodku.",
+  "konstrukcja": "łuk Nexusa bez zmian (osie nóg x = 23 i 61, nogi 22 j.); trzecia noga na osi x = 42 od szczytu łuku do poziomu stóp; bez punktu",
+  "brandColor": "#3454D1",
+  "rodzina": "Ten sam łuk, linia, zakończenia, kafel, gradient 135° i blask; punkt zastąpiony osią",
+  "uzasadnienie": "Znak macierzysty to n z jednego łuku. Dodanie trzeciej nogi z osi zmienia je w m i niczego nie wprowadza spoza rodziny: łuk, grubość, długość nóg i zakończenia są te same. Punkt Nexusa leżał na osi łuku; tutaj oś jest rysunkiem: noga zajmuje miejsce punktu. Dwa światła po 7 j. zamiast jednego o 26 j. wyglądają jak otwarte okna listu.",
+  "gradient": {
+    "name": "Kobalt",
+    "opis": "jedna barwa: od jasnego kobaltu do atramentowego granatu. Jedna barwa zamiast czterech: spokój i rzeczowość. Biel znaku ma na każdym przystanku kontrast co najmniej 3,9:1.",
+    "stops": [
+      [
+        0,
+        "#4B7BEC"
+      ],
+      [
+        0.38,
+        "#3454D1"
+      ],
+      [
+        0.72,
+        "#2A3CA6"
+      ],
+      [
+        1,
+        "#1B2570"
+      ]
+    ]
+  },
+  "gradientB": {
+    "name": "Morwa",
+    "opis": "jedna barwa: od orchidei przez śliwkę do ciemnego indygo. Jedna barwa: orchidea przechodząca w indygo, bliżej róży Nexusa. Biel znaku ma na każdym przystanku kontrast co najmniej 5,5:1.",
+    "stops": [
+      [
+        0,
+        "#B0398F"
+      ],
+      [
+        0.38,
+        "#8A2A8E"
+      ],
+      [
+        0.72,
+        "#5B2285"
+      ],
+      [
+        1,
+        "#2E1A63"
+      ]
+    ]
+  },
+  "zalety": [
+    "najbliższy znaku macierzystemu, bo to ten sam łuk",
+    "m bez dwóch garbów, które właściciel odrzucił w poprzednich rundach",
+    "bardzo prosty rysunek: jedna ścieżka"
+  ],
+  "ryzyka": [
+    "wąskie światła (7 j.) zlewają się w 16 px, więc znak czyta się jak Π lub Ш",
+    "bez punktu rodziny (odstępstwo od niezmiennika znaczeniowego)",
+    "nie ma tu wyraźnego odniesienia do poczty poza literą m"
+  ],
+  "ocena": {
+    "Czytelność 16 px": "z ubytkami (arkusz: SSIM 0,64; 32 px: 0,80)",
+    "Ikona mobilna": "dobra",
+    "Jeden kolor": "bardzo dobra",
+    "Spójność z Nexusem": "bardzo wysoka (ten sam łuk)",
+    "Odrębność": "średnia (podobny do Nexusa)",
+    "Znak bez nazwy": "czyta się jako m z jednego łuku"
+  },
+  "tile": {
+    "shape": "squircle",
+    "fill": {
+      "type": "gradient",
+      "stops": [
+        [
+          0,
+          "#4B7BEC"
+        ],
+        [
+          0.38,
+          "#3454D1"
+        ],
+        [
+          0.72,
+          "#2A3CA6"
+        ],
+        [
+          1,
+          "#1B2570"
+        ]
+      ]
+    },
+    "glow": true
+  },
+  "palette": {
+    "ink": {
+      "light": "#FFFFFF",
+      "dark": "#FFFFFF"
+    },
+    "accent": {
+      "light": "#FFFFFF",
+      "dark": "#FFFFFF"
+    }
+  },
+  "glyph": [
+    "<path d=\"M23 63V41A19 19 0 0 1 61 41V63M42 22V63\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+  ],
+  "appIcon": {
+    "background": {
+      "type": "gradient",
+      "stops": [
+        [
+          0,
+          "#4B7BEC"
+        ],
+        [
+          0.38,
+          "#3454D1"
+        ],
+        [
+          0.72,
+          "#2A3CA6"
+        ],
+        [
+          1,
+          "#1B2570"
+        ]
+      ]
+    },
+    "glow": true,
+    "ink": "#FFFFFF",
+    "accent": "#FFFFFF"
+  }
+}

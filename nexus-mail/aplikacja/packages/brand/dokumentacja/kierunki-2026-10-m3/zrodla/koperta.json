@@ -1,0 +1,136 @@
+{
+  "id": "koperta",
+  "name": "Koperta",
+  "idea": "Wielkie M jako otwarta koperta narysowana jedną linią: dwa boki i klapka to jedna kreska, a pod klapką leży punkt: wiadomość w środku.",
+  "konstrukcja": "linia 12 j. z zaokrąglonymi końcami r 6 i zgięciami; nogi na osiach x = 23 i 61 (jak nogi Nexusa), klapka od szczytu nóg do osi w y = 44; punkt r 6,5 na osi, 4,5 j. pod klapką",
+  "brandColor": "#C2185B",
+  "rodzina": "Ta sama linia, zakończenia, kafel, gradient 135°, blask i punkt; inny kształt linii (zgięcia zamiast łuku)",
+  "uzasadnienie": "Litera M i koperta to ten sam rysunek: dwa boki i klapka. Znak nie jest więc ilustracją koperty, tylko literą, która czyta się jako list. Linia ma szerokość 12 j. i półkoliste końce r 6 jak łuk Nexusa; nogi stoją na tych samych osiach (23 i 61), co nogi Nexusa, więc znak ma tę samą szerokość i światło między nogami (26 j.). Punkt r 6,5 leży na osi w świetle nóg tak jak w znaku macierzystym. Zmienia się tylko kształt linii: zgięcia klapki zamiast półokręgu.",
+  "gradient": {
+    "name": "Rubin",
+    "opis": "czerwień pocztowej skrzynki przechodząca w karmin i purpurę. Czerwień skrzynki pocztowej; w rodzinie nie ma czerwieni. Biel znaku ma na każdym przystanku kontrast co najmniej 4,3:1.",
+    "stops": [
+      [
+        0,
+        "#E5352B"
+      ],
+      [
+        0.38,
+        "#C2185B"
+      ],
+      [
+        0.72,
+        "#8E1B9C"
+      ],
+      [
+        1,
+        "#4A1C96"
+      ]
+    ]
+  },
+  "gradientB": {
+    "name": "Zmierzch",
+    "opis": "od granatu przez fiolet do różu: Aurora czytana od ciemnej strony. Odwrócony kierunek Aurory: ciemny granat u góry, róż u dołu. Biel znaku ma na każdym przystanku kontrast co najmniej 4,9:1.",
+    "stops": [
+      [
+        0,
+        "#1B2A6B"
+      ],
+      [
+        0.38,
+        "#3F2A9B"
+      ],
+      [
+        0.72,
+        "#8B2AA0"
+      ],
+      [
+        1,
+        "#D02A7A"
+      ]
+    ]
+  },
+  "zalety": [
+    "litera i koperta w jednym rysunku: dwa odczyty bez doklejonej ikony",
+    "nogi i światło takie same jak w Nexusie: znak należy do rodziny, nie tylko ją naśladuje",
+    "prosta sylwetka, czytelna w 32 px i w jednym kolorze"
+  ],
+  "ryzyka": [
+    "M z klapką kojarzy się z logo Gmail; odróżnia je punkt pod klapką, rodzinna linia i kafel (wcześniejsza runda odrzuciła takie M jako zbyt bliskie Gmailowi)",
+    "zgięcie klapki ma ostre światło wewnętrzne, którego Nexus nie ma (u niego tylko półokrąg)",
+    "wielkie M, a nie małe m jak w nazwie produktu"
+  ],
+  "ocena": {
+    "Czytelność 16 px": "z ubytkami (arkusz: SSIM 0,60; 32 px: 0,79)",
+    "Ikona mobilna": "dobra",
+    "Jeden kolor": "bardzo dobra",
+    "Spójność z Nexusem": "wysoka (linia, nogi, punkt, kafel)",
+    "Odrębność": "średnia do wysokiej",
+    "Znak bez nazwy": "czyta się jako M albo otwarta koperta z listem"
+  },
+  "tile": {
+    "shape": "squircle",
+    "fill": {
+      "type": "gradient",
+      "stops": [
+        [
+          0,
+          "#E5352B"
+        ],
+        [
+          0.38,
+          "#C2185B"
+        ],
+        [
+          0.72,
+          "#8E1B9C"
+        ],
+        [
+          1,
+          "#4A1C96"
+        ]
+      ]
+    },
+    "glow": true
+  },
+  "palette": {
+    "ink": {
+      "light": "#FFFFFF",
+      "dark": "#FFFFFF"
+    },
+    "accent": {
+      "light": "#FFFFFF",
+      "dark": "#FFFFFF"
+    }
+  },
+  "glyph": [
+    "<path d=\"M23 67V22L42 44L61 22V67\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"translate(0 -2.5)\"/>",
+    "<circle cx=\"42\" cy=\"58.5\" r=\"6.5\" fill=\"{ink}\"/>"
+  ],
+  "appIcon": {
+    "background": {
+      "type": "gradient",
+      "stops": [
+        [
+          0,
+          "#E5352B"
+        ],
+        [
+          0.38,
+          "#C2185B"
+        ],
+        [
+          0.72,
+          "#8E1B9C"
+        ],
+        [
+          1,
+          "#4A1C96"
+        ]
+      ]
+    },
+    "glow": true,
+    "ink": "#FFFFFF",
+    "accent": "#FFFFFF"
+  }
+}

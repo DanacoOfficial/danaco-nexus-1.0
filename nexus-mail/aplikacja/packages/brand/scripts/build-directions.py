@@ -30,7 +30,7 @@ LINE = "#DCDEE6"
 DARK = "#0D0F17"
 WIDTH, HEIGHT = 2000, 1500
 MARGIN = 64
-ORDER = ("adres", "odebrane", "golab", "znaczek", "dwa-kafle", "rodzic-i-dziecko", "jedna-linia", "zawias", "przegrodka", "wstega", "pioro", "ciecie", "matryca")
+ORDER = ("adres", "odebrane", "golab", "znaczek", "dwa-kafle", "rodzic-i-dziecko", "jedna-linia", "zawias", "przegrodka", "wstega", "pioro", "ciecie", "matryca", "koperta", "pierscien", "luk-i-os", "wysylka")
 _ids = itertools.count(1)
 # Title and subtitle of the boards; round 3 (the letter m) replaces them through --title and --subtitle.
 SET = {"title": "Nexus Mail · pięć kierunków znaku obok siebie", "tag": "kierunek znaku", "current": None}
@@ -296,12 +296,19 @@ def overview(directions: list[dict]) -> str:
 def family(directions: list[dict]) -> str:
     """Two-sided test: parent, sibling and candidate in one row at 64, 32 and 16 px, in colour and in grey."""
     parent, sibling = mark.load("danaco-nexus"), mark.load("nexus-one")
-    height = 360 + 280 * len(directions)
+    shift = 360 if SET.get("together") else 0
+    height = 360 + 280 * len(directions) + shift
     out = [f'<rect width="{WIDTH}" height="{height}" fill="{PAGE}"/>']
     out.append(text(MARGIN, 80, "Test rodziny: Danaco Nexus, Nexus One i kandydat Nexus Mail", 40, 800))
     out.append(text(MARGIN, 118, "Pytania: czy kandydat należy do rodziny (kafel, linia, punkt, światło)? Czy da się go pomylić z rodzicem lub z Nexus One (kolor w szarości)?", 20, 400, MUTED))
+    if shift:
+        out.append(card(MARGIN, 150, WIDTH - 2 * MARGIN, 330, "#FFFFFF", radius=16))
+        out.append(text(MARGIN + 24, 190, "Wszystkie razem: Danaco Nexus, Nexus One i kandydaci (ta sama linia, grubość, zakończenia, kafel)", 22, 700))
+        for i, item in enumerate([parent, sibling] + directions):
+            out.append(placed(item, "light", MARGIN + 40 + i * 305, 215, 220))
+            out.append(text(MARGIN + 40 + i * 305, 458, ("Danaco Nexus", "Nexus One")[i] if i < 2 else directions[i - 2]["name"], 18, 600, MUTED))
     for i, candidate in enumerate(directions):
-        y = 170 + i * 280
+        y = 170 + shift + i * 280
         out.append(card(MARGIN, y, WIDTH - 2 * MARGIN, 250, "#FFFFFF", radius=16))
         out.append(text(MARGIN + 24, y + 38, f"{i + 1}. {candidate['name']}", 24, 700))
         x = MARGIN + 24
@@ -327,12 +334,14 @@ def main() -> None:
     parser.add_argument("--only", nargs="*", default=None)
     parser.add_argument("--directions", type=Path, default=None, help="folder z definicjami kierunków zamiast directions/ (kandydaci rundy)")
     parser.add_argument("--title", default=None, help="tytuł przeglądu")
+    parser.add_argument("--razem", action="store_true", help="dodaje do planszy rodziny wspólny rząd wzorców i kandydatów")
     parser.add_argument("--tag", default=None, help="nazwa rzeczy na planszach (domyślnie: kierunek znaku)")
     args = parser.parse_args()
     out_dir: Path = args.output
     SET["current"] = mark.load("obecny")
     if args.directions:
         mark.DIRECTIONS = args.directions.resolve()
+    SET["together"] = args.razem
     if args.title:
         SET["title"] = args.title
     if args.tag:
