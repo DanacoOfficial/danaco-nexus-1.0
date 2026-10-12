@@ -9,7 +9,7 @@
 # tylko brakujące zmienne (istniejących nie zmienia), sekretów nie czyta ani nie zmienia, rolę
 # i bazę zakłada skrypt idempotentny. --sprawdz wypisuje, co trzeba zrobić (kod 1), i nic nie zmienia.
 # Kod 3: rola i baza są, ale konto usług nie loguje się rolą etapu — brak wpisów pg_hba.conf
-# i pg_ident.conf (deploy/README.md, „Baza”); po ich dopisaniu i przeładowaniu klastra bieg się powtarza.
+# i pg_ident.conf (deploy/wdrozenie.md, „Baza”); po ich dopisaniu i przeładowaniu klastra bieg się powtarza.
 # Bez roota (próby na katalogach tymczasowych) konto usług musi być kontem uruchamiającym.
 
 set -euo pipefail
@@ -316,7 +316,7 @@ WPISY=(
 )
 naglowek_zmiennych() {
   cat <<NAGLOWEK
-# Nexus Home — zmienne etapu $ETAP, bez sekretów (opis: deploy/README.md, backend/nexus_home/config.py,
+# Nexus Home — zmienne etapu $ETAP, bez sekretów (opis: deploy/wdrozenie.md, backend/nexus_home/config.py,
 # dokumentacja/platnosci/README.md). Plik czytają systemd i powłoka: wartości ze znakami specjalnymi
 # w apostrofach, np. NEXUS_HOME_KLUCZE_APLIKACJI='{"nexus": "<skrót>"}'. Sekrety: sekrety.env (0600)
 # i pliki w sekrety/ (0600). Puste NEXUS_HOME_PLATNOSCI_*_PLIK = sprzedaż wyłączona. Bez pliku
@@ -383,7 +383,7 @@ if [ "$SPRAWDZ" -eq 1 ] && [ "$STAN_BAZY" != "1,1" ]; then
 elif ! WYNIK="$(jako_konto "${PSQL[@]}" -X -q -tA -h "$PG_GNIAZDO" -p "$PG_PORT" -U "$ROLA" -d "$BAZA" -c 'SELECT 1' 2>&1)"; then
   cat >&2 <<HBA
 $([ "$SPRAWDZ" -eq 1 ] && echo 'do zrobienia' || echo 'BŁĄD'): konto $KONTO nie loguje się rolą $ROLA do bazy $BAZA: $WYNIK
-Brak wpisów w konfiguracji klastra (szablony Nexusa deploy/postgres/*.szablon, deploy/README.md, sekcja Baza):
+Brak wpisów w konfiguracji klastra (szablony Nexusa deploy/postgres/*.szablon, deploy/wdrozenie.md, sekcja Baza):
   pg_hba.conf:   local   $BAZA  $ROLA  peer map=$BAZA
   pg_ident.conf: $BAZA  $KONTO  $ROLA
 Po dopisaniu: SELECT pg_reload_conf(); i ponowny bieg tego skryptu.
@@ -410,7 +410,7 @@ else
     bash "$KOD/deploy/nexus-home-cli.sh" "$ETAP" "${APLIKACJA_CLI[@]}" --wersja "$WERSJA" schemat
 fi
 
-# Stan rzeczy, które przenosi koordynator (deploy/README.md): klucze OIDC i konto testowe.
+# Stan rzeczy, które przenosi koordynator (deploy/wdrozenie.md): klucze OIDC i konto testowe.
 if [ -n "$(find "$KONFIGURACJA/oidc-klucze" -maxdepth 1 -name '*.pem' -print -quit 2>/dev/null)" ]; then
   echo "klucze OIDC: są w $KONFIGURACJA/oidc-klucze"
 else
