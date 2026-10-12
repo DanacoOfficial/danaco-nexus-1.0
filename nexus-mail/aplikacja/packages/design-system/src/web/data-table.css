@@ -2,6 +2,10 @@
   overflow-x: auto;
 }
 
+.nm-data-table-scroll:focus-visible {
+  outline: 2px solid var(--nm-theme-border-focus);
+}
+
 .nm-data-table {
   width: 100%;
   border-collapse: collapse;

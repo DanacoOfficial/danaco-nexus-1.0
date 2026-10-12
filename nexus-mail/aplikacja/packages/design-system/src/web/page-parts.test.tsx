@@ -60,6 +60,11 @@ describe('DataTable', () => {
     expect(within(table).getAllByRole('row')).toHaveLength(3);
   });
 
+  it('makes the scrolling area a tab stop so that a keyboard reaches the columns off screen', () => {
+    render(<DataTable label="Osoby" columns={columns} rows={rows} rowKey={(row) => row.id} />);
+    expect(screen.getByRole('table', { name: 'Osoby' }).parentElement?.getAttribute('tabindex')).toBe('0');
+  });
+
   it('hides only the look of a hidden header', () => {
     render(<DataTable label="Osoby" columns={columns} rows={rows} rowKey={(row) => row.id} />);
     expect(screen.getAllByText('Działania')[0]?.className).toContain('nm-sr-only');
