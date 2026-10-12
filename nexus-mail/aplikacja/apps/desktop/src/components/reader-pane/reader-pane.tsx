@@ -75,7 +75,7 @@ function Conversation({
   onProblem,
   tools,
 }: ReaderPaneProps & { selected: Pick<Email, 'id' | 'threadId'> }) {
-  const { account, replica, translator, mailRevision, identities } = useApp();
+  const { account, ownAccount, replica, translator, mailRevision, identities } = useApp();
   const t = translator.t;
   const [source, setSource] = useState<string | null>(null);
   const [receiptDone, setReceiptDone] = useState<ReadonlySet<string>>(new Set());
@@ -101,11 +101,11 @@ function Conversation({
   // A key the sender offers in the Autocrypt header is kept for answering encrypted (ADR-0096).
   useEffect(() => {
     if (stored?.autocrypt) {
-      void cryptoService(account)
+      void cryptoService(ownAccount)
         .noteAutocrypt(stored.autocrypt, stored.from?.email ?? null)
         .catch(() => undefined);
     }
-  }, [account, stored]);
+  }, [ownAccount, stored]);
 
   useEffect(() => {
     if (view && !view.keywords['$seen']) onSeen(view.id);

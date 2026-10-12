@@ -233,14 +233,11 @@ export function ComposePanel(props: ComposePanelProps) {
     return { message: toBase64(sealed.message), from: sealed.from, recipients: sealed.recipients };
   }
 
-  /** `interactive`: the person leaves the window, so a locked key may be asked for; the timer never asks. */
-  async function autosave(interactive = false): Promise<void> {
+  async function autosave(): Promise<void> {
     try {
       const built = await build();
       const check = checkCompose(built, list ?? []);
       if (!check.draft) return;
-      if (!interactive && built.protection?.encrypt && props.crypto && props.crypto.service.snapshot().unlocked.length === 0)
-        return;
       // An encrypted draft is stored as bytes, encrypted for the sender alone; a failure to protect it stores nothing.
       const sealed = await protectedForm(built, 'draft');
       if (sealed) await composer.saveRawDraft(sealed.message);
@@ -333,7 +330,7 @@ export function ComposePanel(props: ComposePanelProps) {
   }
 
   async function close() {
-    if (dirty.current) await autosave(true);
+    if (dirty.current) await autosave();
     props.onClose();
   }
 

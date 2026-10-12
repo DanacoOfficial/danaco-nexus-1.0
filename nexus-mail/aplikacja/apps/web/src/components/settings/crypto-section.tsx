@@ -455,7 +455,8 @@ function Peers(props: { translator: ClientTranslator; accountId: string; onProbl
 }
 
 /** The section "Encryption" of the settings (ADR-0096): own keys, keys of correspondents, locking. */
-export function CryptoSection({ locale, mail, email }: SettingsContext) {
+export function CryptoSection({ locale, mail, email, keyAccountId }: SettingsContext) {
+  const accountId = keyAccountId ?? mail.accountId;
   const translator = useMemo(
     () =>
       createClientTranslator(
@@ -465,7 +466,7 @@ export function CryptoSection({ locale, mail, email }: SettingsContext) {
     [locale],
   );
   const t = translator.t;
-  const service = cryptoServiceFor(mail.accountId);
+  const service = cryptoServiceFor(accountId);
   const state = useSyncExternalStore(service.subscribe, service.snapshot, service.snapshot);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -486,14 +487,14 @@ export function CryptoSection({ locale, mail, email }: SettingsContext) {
             <OwnKeyItem
               key={key.id}
               translator={translator}
-              accountId={mail.accountId}
+              accountId={accountId}
               keyInfo={key}
               onProblem={setProblem}
             />
           ))}
         </ul>
       )}
-      <KeyMaker translator={translator} accountId={mail.accountId} email={email} onProblem={setProblem} />
+      <KeyMaker translator={translator} accountId={accountId} email={email} onProblem={setProblem} />
       <p role="status" className="text-muted">
         {state.unlocked.length > 0 ? t('crypto.unlocked', { count: state.unlocked.length }) : t('crypto.locked')}
       </p>
@@ -507,7 +508,7 @@ export function CryptoSection({ locale, mail, email }: SettingsContext) {
       >
         {t('crypto.lock')}
       </button>
-      <Peers translator={translator} accountId={mail.accountId} onProblem={setProblem} />
+      <Peers translator={translator} accountId={accountId} onProblem={setProblem} />
     </div>
   );
 }

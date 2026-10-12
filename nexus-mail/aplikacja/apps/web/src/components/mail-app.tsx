@@ -34,7 +34,7 @@ import {
   sessionProtector,
 } from '@nexus-mail/client-core';
 import { PassphraseDialog } from './passphrase-dialog';
-import { cryptoServiceFor } from '../client/crypto';
+import { cryptoServiceFor, lockAll, personalAccountId } from '../client/crypto';
 import { desktopNotifier } from '../client/desktop-notifications';
 import { type ComposeFields, Composer } from '../client/composer';
 import { AccountSessions } from '../client/account-sessions';
@@ -263,7 +263,7 @@ export function MailApp({
   );
   const encryption = useMemo(() => {
     if (!ready) return null;
-    const service = cryptoServiceFor(ready.api.accountId);
+    const service = cryptoServiceFor(personalAccountId(ready));
     const protect = sessionProtector({
       service,
       identities: () => identityList.current,
@@ -760,6 +760,7 @@ export function MailApp({
           external,
           online: state.online,
           connectHost,
+          keyAccountId: personalAccountId(ready),
           zone,
           calendars: collab?.planner?.snapshot().calendars ?? [],
           ...(settingsUrl ? { accountSettingsUrl: settingsUrl } : {}),
@@ -1137,6 +1138,7 @@ export function MailApp({
               sessions.forgetAll(),
               clearServiceWorkerCache(),
             ]).then(([body]) => {
+              lockAll();
               forgetSession(localStorage);
               window.location.assign(body.location);
             });

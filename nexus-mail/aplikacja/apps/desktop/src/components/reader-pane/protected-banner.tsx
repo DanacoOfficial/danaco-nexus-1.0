@@ -20,7 +20,7 @@ export function ProtectedBanner(props: {
   onOpened: (content: OpenedContent) => void;
 }) {
   const { view, opened } = props;
-  const { account, replica, translator } = useApp();
+  const { account, ownAccount, replica, translator } = useApp();
   const t = translator.t;
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -33,7 +33,8 @@ export function ProtectedBanner(props: {
     setBusy(true);
     setProblem(null);
     openMessageContent({
-      service: cryptoService(account),
+      // The keys are the person's own, also while a delegated mailbox is shown; the message comes from the shown one.
+      service: cryptoService(ownAccount),
       mail: account.mail,
       view,
       index: replica.repository.protectedIndex,

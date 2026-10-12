@@ -89,16 +89,6 @@ export function browserVault(factory: IDBFactory = indexedDB): KeyVault {
   };
 }
 
-/** Deletes the key of this browser: the sealed secret keys can no longer be opened (sign-out). */
-export async function forgetBrowserKey(factory: IDBFactory = indexedDB): Promise<void> {
-  const db = await database(factory);
-  try {
-    await request(db.transaction(STORE, 'readwrite').objectStore(STORE).delete(KEY_NAME));
-  } finally {
-    db.close();
-  }
-}
-
 type AskPassphrase = (key: OwnKey) => Promise<string | null>;
 
 let ask: AskPassphrase | null = null;
@@ -129,7 +119,15 @@ export function cryptoServiceFor(accountId: string): CryptoService {
   return service;
 }
 
-/** Forgets the services of the page (the keys stay in the storage; the passphrases in memory are dropped). */
+/**
+ * The keys belong to the person, not to the mailbox shown: when a delegated mailbox is open, the keys are still those
+ * of the person's own mailbox.
+ */
+export function personalAccountId(ready: { api: { accountId: string }; mailAccounts: readonly { id: string; personal: boolean }[] }): string {
+  return ready.mailAccounts.find((account) => account.personal)?.id ?? ready.api.accountId;
+}
+
+/** Drops the passphrases held in memory (sign-out): the keys stay in the storage of the browser, sealed. */
 export function lockAll(): void {
   for (const service of services.values()) service.lock();
 }

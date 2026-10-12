@@ -4,6 +4,7 @@ import { Button, type NativeTheme, useStyles } from '@nexus-mail/design-system/n
 import { Screen } from '../components/screen';
 import { useUi } from '../runtime/ui-context';
 import { LockPolicy } from './lock-policy';
+import { forgetAccount, useAccount } from '../runtime/account-provider';
 import { signOut } from '../runtime/auth';
 import { authenticate, deviceCanAuthenticate } from './biometric';
 
@@ -33,6 +34,7 @@ function createStyles(theme: NativeTheme) {
  */
 export function LockGate({ children }: { children: ReactNode }) {
   const { settings, translator } = useUi();
+  const { store } = useAccount();
   const t = translator.t;
   const styles = useStyles(createStyles);
   const enabled = useRef(settings.biometricLock);
@@ -98,7 +100,18 @@ export function LockGate({ children }: { children: ReactNode }) {
           </Text>
         ) : null}
         <Button title={t('lock.unlock')} variant="primary" size="lg" onPress={() => void unlock()} />
-        {noScreenLock ? <Button title={t('lock.signOut')} size="lg" onPress={() => void signOut()} /> : null}
+        {noScreenLock ? (
+          <Button
+            title={t('lock.signOut')}
+            size="lg"
+            onPress={() => {
+              // Signing out removes the local copy and its key too, as the sign-out in the settings does.
+              void forgetAccount(store)
+                .catch(() => undefined)
+                .then(() => signOut());
+            }}
+          />
+        ) : null}
       </View>
     </Screen>
   );
