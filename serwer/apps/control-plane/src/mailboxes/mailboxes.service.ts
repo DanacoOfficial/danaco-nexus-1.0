@@ -144,7 +144,7 @@ export class MailboxesService {
 
   /**
    * Creates a personal mailbox on the mail server before the first login (ADR-0008). Only the service route
-   * of Nexus Home reaches it (ADR-0100); there is no new-account throttling or probation (decision 37).
+   * of Nexus Home reaches it (ADR-0100); there is no new-account throttling or probation (ADR-0101).
    */
   async create(input: CreateMailboxInput, actor: string): Promise<MailboxView> {
     const address = await this.requireAvailable(input.localPart, input.domain);
@@ -172,7 +172,7 @@ export class MailboxesService {
   private readonly accountCreations = new Map<string, Promise<{ mailbox: MailboxView; created: boolean }>>();
 
   /**
-   * The personal mailbox of a Nexus Home account (ADR-0100, decisions 33 and 34): `<login>@PERSONAL_MAIL_DOMAIN`.
+   * The personal mailbox of a Nexus Home account (ADR-0100): `<login>@PERSONAL_MAIL_DOMAIN`.
    * Idempotent per account: when the account already has a personal mailbox it is returned (`created` false)
    * and nothing changes, so Home may repeat the call after any failure. Calls for one account run one after
    * another, so a retry that overlaps the first request cannot create a second mailbox.

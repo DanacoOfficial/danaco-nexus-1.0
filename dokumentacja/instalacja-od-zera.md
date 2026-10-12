@@ -19,7 +19,7 @@
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | deweloper |
 | **Przeznaczenie** | Podaje kroki przygotowania czystej maszyny deweloperskiej do budowy i uruchomienia części Nexus Mail. |
-| **Zakres** | wymagane narzędzia, kolejność budowy i uruchomienia części, odesłania do bramki wydań |
+| **Zakres** | wymagane narzędzia, kolejność budowy i uruchomienia części, środowisko testów na danaco-nexus, odesłania do bramki wydań |
 | **Poza zakresem** | wdrożenie produkcyjne — [Wdrożenie](deployment.md); testy end-to-end — [Testy end-to-end](testy-e2e.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [Wdrożenie](deployment.md) · [Testy end-to-end](testy-e2e.md) · [Runbook operacyjny](operations.md) |
@@ -33,6 +33,7 @@
 1. [Przeznaczenie](#1-przeznaczenie)
 2. [Wymagania](#2-wymagania)
 3. [Kolejność](#3-kolejność)
+4. [Testy serwera, asystenta i administracji na danaco-nexus](#4-testy-serwera-asystenta-i-administracji-na-danaco-nexus)
 
 ---
 
@@ -72,6 +73,36 @@ Konta użytkowników istnieją wyłącznie w Nexus Home; żadna część nie ma 
 
 Pełna bramka lokalna wydania (testy z progiem pokrycia, `make check`, testy integracyjne, dym Compose): `infrastruktura/deploy/wydania/aplikacja.sh`
 wywoływany przez `zbuduj.sh nexus-mail`. Testy end-to-end klientów: [testy end-to-end](testy-e2e.md). Wdrożenie produkcyjne i DNS: [wdrożenie](deployment.md).
+
+
+---
+
+## 4. Testy serwera, asystenta i administracji na danaco-nexus
+
+Testy jednostkowe tych trzech części uruchamia Vitest z wtyczką `unplugin-swc`: Nest potrzebuje metadanych dekoratorów (`emitDecoratorMetadata`), a konfiguracja testów powierza ich
+wytworzenie kompilatorowi SWC. Wtyczka ładuje jego natywny dodatek `@swc/core`.
+
+| Sprawa | Ustalenie |
+|---|---|
+| Przyczyna dawnej porażki | dodatek `@swc/core` 1.16.12 rozpakowuje się do katalogu pamięci i odrzuca każdy korzeń, w którego ścieżce jest dowiązanie albo katalog nadrzędny innego właściciela; `/danaco-nexus/danaco-cache/konta` jest dowiązaniem do `accounts`, a w piaskownicy sesji właściciel katalogów administratora jest odwzorowany na `nobody`, więc odrzucony był też `/run/user/<uid>/swc-native`; tryb `SWC_NATIVE_BINDING_CACHE=0` używa tego samego sprawdzenia |
+| Naprawa | `@swc/core` 1.16.18 w `serwer`, `asystent` i `administracja`; wersja ma `SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1`, który `env.sh` ustawia dla konta jednoosobowego; korzeń pamięci zostaje prywatny (0700) |
+| Sprawdzone | załadowanie dodatku i przekształcenie TypeScript z dekoratorami w trzech częściach, z korzeniem `/run/user/<uid>/swc-native`, z korzeniem nieistniejącym i z domyślnym; same testy nie były uruchamiane |
+| Testy jednostkowe | bez Dockera i bez PostgreSQL: baza to `pg-mem`, serwer poczty to atrapa (`test-support`) |
+
+Kolejność jednego przebiegu (w sesji z prawami roota albo z kontem `admin`):
+
+```bash
+cd <drzewo nexus-mail> && . ./env.sh
+for część in serwer asystent administracja; do (cd "$część" && pnpm install --frozen-lockfile); done
+(cd serwer && pnpm test:cov)
+(cd asystent && pnpm test:cov)
+(cd administracja && pnpm test:cov)
+```
+
+Próg 95% linii i gałęzi dla każdej części jest w jej `vitest.config.ts`; przebieg kończy się błędem, gdy pokrycie jest niższe. Testy integracyjne serwera wymagają Dockera:
+`serwer/scripts/dev-stack.sh up`, `pnpm test:integration`, `serwer/scripts/dev-stack.sh down`; z Home tylko przy testach end-to-end klientów ([Testy end-to-end](testy-e2e.md)).
+Kod `aplikacja/` ma osobne środowisko (`pnpm install` w `aplikacja/`) i własny przebieg `pnpm test:cov`.
+Hak jednokrotnych testów sesji koordynatora blokuje powtórzenie przebiegu; zgoda na jego ominięcie należy do koordynatora.
 
 ---
 

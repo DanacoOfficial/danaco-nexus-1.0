@@ -2,7 +2,7 @@
 
 - Status: przyjęta; w części dotyczącej interfejsu (panel administratora) zastąpiona przez ADR-0107 (decyzja właściciela z 12.10.2026: poczta bez limitów wysyłania i odbierania); część serwerowa — część serwerowa zastąpiona przez ADR-0101
 - Data: 2026-10-11
-- Dotyczy: `serwer/apps/control-plane/src/limits`, `StalwartAdminClient.applySendingLimits`, `administracja/apps/admin-api` (`…/limits`), panel administratora; MK-132
+- Dotyczy: `serwer/apps/control-plane/src/limits`, `StalwartAdminClient.applySendingLimits`, `administracja/apps/admin-api` (`…/limits`), panel administratora
 
 ## Kontekst
 

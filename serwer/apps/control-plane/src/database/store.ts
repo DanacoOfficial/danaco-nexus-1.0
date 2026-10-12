@@ -215,7 +215,7 @@ export class ControlPlaneStore {
 
   /**
    * Removes what the control plane still holds about a deleted Nexus Home account once its mailboxes, keys,
-   * groups and domains are gone (decision 35, ADR-0102): device registrations for push, the logout mark, the
+   * groups and domains are gone (ADR-0102): device registrations for push, the logout mark, the
    * account row, the entries of the audit log and the message trace that name the person or one of the
    * addresses, and the security log lines about them. The reservation of the freed addresses stays (see
    * `releaseAddress`): it names no person and keeps their old mail from reaching a new owner.
@@ -637,6 +637,11 @@ export class ControlPlaneStore {
        ON CONFLICT (address) DO UPDATE SET reusable_after = EXCLUDED.reusable_after`,
       [address, reusableAfter],
     );
+  }
+
+  /** Drops the reservations that have ended: the address is free again and the table keeps no trace of it. */
+  async deleteExpiredReservations(now: Date): Promise<void> {
+    await this.db.query('DELETE FROM released_addresses WHERE reusable_after <= $1', [now]);
   }
 
   /** True when the address belongs to a mailbox or is still inside its post-deletion grace period. */

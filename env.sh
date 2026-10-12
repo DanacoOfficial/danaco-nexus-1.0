@@ -2,8 +2,13 @@
 . /etc/profile.d/51-danaco-cache.sh
 export PNPM_CONFIG_STORE_DIR=/danaco-nexus/danaco-cache/konta/admin/pnpm-store
 export PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-cache/browsers/playwright
-# @swc/core unpacks its addon into a cache whose parents nobody else may write to (not /danaco-nexus/danaco-cache).
+# @swc/core (since 1.16.x one compressed addon per target) unpacks the addon into a cache root and refuses a root
+# with a symlink in its path (/danaco-nexus/danaco-cache/konta is a link) or a parent owned by another user (in a
+# session sandbox the owner of /run is mapped to nobody). SWC_NATIVE_BINDING_CACHE only picks the root; the
+# ownership and link checks are skipped by SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1, which exists from
+# @swc/core 1.16.18 and is meant for a trusted single-user account such as this one. The root stays private (0700).
 export SWC_NATIVE_BINDING_CACHE=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/swc-native
+export SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1
 # Android (apps/mobile): the server's shared build SDK, read-only; Gradle cannot install packages into it,
 # so the NDK is pinned to the one the SDK ships instead of the React Native default.
 # Writes (Gradle in GRADLE_USER_HOME, adb/AVD state, build outputs) go to the account cache or the project.
