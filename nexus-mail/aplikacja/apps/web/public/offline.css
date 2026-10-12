@@ -21,3 +21,8 @@ body {
 .nm-offline a {
   color: LinkText;
 }
+
+.nm-offline img {
+  display: block;
+  margin-bottom: 1rem;
+}
