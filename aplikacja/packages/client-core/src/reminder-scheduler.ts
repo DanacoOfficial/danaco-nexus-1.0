@@ -12,6 +12,11 @@ export interface ReminderDependencies {
   zone: () => string;
   notify: (reminder: Reminder) => void;
   storage: Pick<Storage, 'getItem' | 'setItem'>;
+  /**
+   * False while the events are still being read from the copy on the device: a look then would find nothing and
+   * move the time of the last look past the reminders that fell due while the app was closed.
+   */
+  ready?: () => boolean;
   now?: () => Date;
 }
 
@@ -43,6 +48,7 @@ export class ReminderScheduler {
 
   /** Looks for reminders due since the last look, shows the new ones and returns them. */
   check(): Reminder[] {
+    if (this.deps.ready && !this.deps.ready()) return [];
     const now = this.now();
     const stored = this.read<string | null>(LAST_KEY, null);
     const last = stored ? new Date(stored) : new Date(now.getTime() - CATCH_UP_MS);

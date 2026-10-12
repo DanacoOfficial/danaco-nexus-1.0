@@ -17,10 +17,11 @@ function memory(): Pick<Storage, 'getItem' | 'setItem'> {
   return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => void data.set(key, value) };
 }
 
-function setup(clock: { at: Date }, storage = memory()) {
+function setup(clock: { at: Date }, storage = memory(), ready?: () => boolean) {
   const shown: string[] = [];
   const scheduler = new ReminderScheduler({
     events: () => [meeting],
+    ...(ready ? { ready } : {}),
     zone: () => 'Europe/Warsaw',
     notify: (reminder) => shown.push(reminder.title),
     storage,
@@ -83,6 +84,18 @@ describe('reminders of the app', () => {
     clock.at = new Date('2026-10-12T07:46:00Z');
     vi.advanceTimersByTime(5_000);
     expect(shown).toHaveLength(1);
+  });
+});
+
+describe('a look before the events are read', () => {
+  it('finds nothing and keeps the reminders that fell due meanwhile for the next look', () => {
+    const clock = { at: new Date('2026-10-12T06:50:00Z') };
+    let loaded = false;
+    const { scheduler, shown } = setup(clock, memory(), () => loaded);
+    expect(scheduler.check()).toEqual([]);
+    loaded = true;
+    expect(scheduler.check().map((reminder) => reminder.title)).toEqual(['Spotkanie']);
+    expect(shown).toEqual(['Spotkanie']);
   });
 });
 

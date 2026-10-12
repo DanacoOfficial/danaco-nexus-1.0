@@ -388,6 +388,7 @@ export function MailApp({
     if (!planner) return undefined;
     const scheduler = new ReminderScheduler({
       events: () => planner.snapshot().objects,
+      ready: () => planner.snapshot().loaded,
       zone: () => zone,
       storage: localStorage,
       notify: (reminder) => {
