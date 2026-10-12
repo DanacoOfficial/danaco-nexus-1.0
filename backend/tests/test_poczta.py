@@ -443,17 +443,21 @@ def test_obrazy_wiadomosci_leza_w_stronie_home() -> None:
         assert (katalog / sciezka).is_file(), sciezka
 
 
-def test_zapowiedz_zmiany_dokumentow_z_wyprzedzeniem_raz_na_konto(settings: Settings) -> None:
-    dzis = dt.date(2026, 10, 10)
-    za_wczesnie = zmiana_dokumentow.Zapowiedz(dt.date(2026, 10, 23), {"regulamin": "1.4"}, ["Nowy rozdział."])
-    with pytest.raises(zmiana_dokumentow.BladZapowiedzi, match="najwcześniej 2026-10-24"):
-        zmiana_dokumentow.sprawdz(za_wczesnie, dzis)
+def test_informacja_o_zmianie_dokumentow_bez_wyprzedzenia_raz_na_konto(settings: Settings) -> None:
+    """Nowa wersja obowiązuje od publikacji: dzień obowiązywania może być dzisiejszy albo wcześniejszy."""
+    dzis = dt.date(2026, 10, 12)
+    z_przyszlosci = zmiana_dokumentow.Zapowiedz(dt.date(2026, 10, 13), {"regulamin": "1.4"}, ["Nowy rozdział."])
+    with pytest.raises(zmiana_dokumentow.BladZapowiedzi, match="nie może być późniejsza niż 2026-10-12"):
+        zmiana_dokumentow.sprawdz(z_przyszlosci, dzis)
+    zmiana_dokumentow.sprawdz(
+        zmiana_dokumentow.Zapowiedz(dzis, {"regulamin": "1.4"}, ["Nowy rozdział."]), dzis
+    )
     with pytest.raises(zmiana_dokumentow.BladZapowiedzi, match="Nieznane dokumenty"):
         zmiana_dokumentow.sprawdz(
-            zmiana_dokumentow.Zapowiedz(dt.date(2026, 11, 1), {"cennik": "2"}, ["X"]), dzis
+            zmiana_dokumentow.Zapowiedz(dt.date(2026, 10, 12), {"cennik": "2"}, ["X"]), dzis
         )
     zapowiedz = zmiana_dokumentow.Zapowiedz(
-        dt.date(2026, 11, 1), {"prywatnosc": "1.4", "regulamin": "1.4"}, ["Nowy rozdział.", " "]
+        dt.date(2026, 10, 12), {"prywatnosc": "1.4", "regulamin": "1.4"}, ["Nowy rozdział.", " "]
     )
     zmiana_dokumentow.sprawdz(zapowiedz, dzis)
 
@@ -475,29 +479,30 @@ def test_zapowiedz_zmiany_dokumentow_z_wyprzedzeniem_raz_na_konto(settings: Sett
 
     assert _uruchom(przebieg()) == ((1, 1), (1, 0))
     [rekord] = _uruchom(_wiadomosci(settings))
-    assert rekord.odbiorca == "anna@example.com" and rekord.wazna_do.date() <= dt.date(2026, 11, 1)
+    assert rekord.odbiorca == "anna@example.com" and rekord.wazna_do > dt.datetime.now(dt.UTC) + dt.timedelta(days=29)
     gotowa = wiadomosci.zbuduj(rekord.kod, settings, rekord.zmienne)
-    assert gotowa.temat == "Zmiany w dokumentach Nexusa od 1 listopada"
+    assert gotowa.temat == "Zmiany w dokumentach Nexusa od 12 października"
     assert "regulamin 1.4 i polityka prywatności 1.4" in gotowa.tekst
     assert "Zmiany w regulaminie i polityce prywatności" in gotowa.tekst
     assert "Dzień dobry, Anna." in gotowa.tekst
     assert "https://danaco-nexus.pl/regulamin" in gotowa.tekst and gotowa.tekst.count("  • ") == 1
+    assert "14" not in gotowa.tekst and "wyprzedzeniem" not in gotowa.tekst and "wyprzedzeniem" not in gotowa.html
 
 
 def test_polecenie_zmiana_dokumentow_najpierw_podglad_potem_kolejka(
     settings: Settings, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(cli, "get_settings", lambda: settings)
-    od = (zmiana_dokumentow.dzis() + dt.timedelta(days=20)).isoformat()
+    od = zmiana_dokumentow.dzis().isoformat()
     polecenie = ["zmiana-dokumentow", "--od", od, "--dokument", "regulamin=1.4", "--zmiana", "Nowy rozdział."]
     assert cli.main(polecenie) == 0
     assert "Podgląd" in capsys.readouterr().out and _uruchom(_wiadomosci(settings)) == []
     assert cli.main([*polecenie, "--wyslij"]) == 0
     assert "w kolejce: dodano 0, odbiorców 0" in capsys.readouterr().out
-    dzis = zmiana_dokumentow.dzis().isoformat()
-    za_wczesnie = ["zmiana-dokumentow", "--od", dzis, "--dokument", "regulamin=1", "--zmiana", "X"]
-    assert cli.main(za_wczesnie) == 1
-    assert "najwcześniej" in capsys.readouterr().err
+    jutro = (zmiana_dokumentow.dzis() + dt.timedelta(days=1)).isoformat()
+    z_przyszlosci = ["zmiana-dokumentow", "--od", jutro, "--dokument", "regulamin=1", "--zmiana", "X"]
+    assert cli.main(z_przyszlosci) == 1
+    assert "od publikacji" in capsys.readouterr().err
 
 
 def test_wartosci_zmiennych() -> None:

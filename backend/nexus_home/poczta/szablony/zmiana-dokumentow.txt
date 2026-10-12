@@ -11,13 +11,13 @@ Przeczytaj nowe wersje:
 {{ link_dokumentu }}
 
 Nie zgadzasz się ze zmianami?
-Przed {{ data_wejscia }} możesz usunąć konto albo zrezygnować z planu bez dodatkowych kosztów. Umowy zawarte przed zmianą podlegają regulaminowi w brzmieniu z dnia ich zawarcia, chyba że zmianę wymusza przepis prawa.
+Możesz usunąć konto albo zrezygnować z planu bez dodatkowych kosztów. Usunięcie konta jest natychmiastowe.
 
 Pytania o zmiany? Napisz na {{ email_pomocy }}.
 
 -- 
 Danaco Nexus · Twoja AI. Pod Twoim dachem.
-Ta wiadomość trafiła na adres {{ email }}, bo masz konto w Danaco Nexus, a regulamin wymaga powiadomienia o zmianach dokumentów z wyprzedzeniem co najmniej 14 dni. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Ta wiadomość trafiła na adres {{ email }}, bo masz konto w Danaco Nexus, a zmieniły się jego dokumenty. To informacja o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
 Pomoc: {{ email_pomocy }}
 Regulamin: {{ link_regulaminu }}
 Polityka prywatności: {{ link_prywatnosci }}
