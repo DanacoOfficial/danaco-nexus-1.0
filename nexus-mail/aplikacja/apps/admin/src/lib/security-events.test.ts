@@ -59,17 +59,18 @@ describe('filterSecurityEvents', () => {
 });
 
 describe('securityEventRows', () => {
-  it('writes the shown name of the event and the details as JSON, empty cells for missing values', () => {
+  it('writes the shown name of the event, its type and the details as JSON, empty cells for missing values', () => {
     expect(securityEventRows(events, label)).toEqual([
       [
         '2026-09-30T05:10:00.000Z',
         'Nieudane logowanie',
+        'auth.failed',
         'Anna@nexus.mail.pl',
         '192.0.2.41',
         'imap',
         '{"attempt":3}',
       ],
-      ['2026-09-30T05:00:00.000Z', 'Inne zdarzenie', '', '', '', ''],
+      ['2026-09-30T05:00:00.000Z', 'Inne zdarzenie', 'security.ban', '', '', '', ''],
     ]);
   });
 });
