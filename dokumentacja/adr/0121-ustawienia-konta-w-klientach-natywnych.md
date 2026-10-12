@@ -25,9 +25,10 @@ ostrzeżenia), kalendarz używał strefy urządzenia i poniedziałku, a nowe wyd
    a przy ustawionym adresie otwiera się nowa wiadomość z oryginałem jako załącznikiem `.eml` (`phishingReport`).
 5. Kalendarz: strefa (`calendarZone`), pierwszy dzień tygodnia i przypomnienie nowego wydarzenia z konta w widokach kalendarza,
    zadań, karcie zaproszenia i asystencie.
-6. Ustawienia: desktop ma działy „Wysyłanie” i „Kalendarz”, telefon podekrany o tych samych nazwach. Wygląd, układ okna i widok
-   rozmów pozostają ustawieniami urządzenia: desktop i telefon mają własny układ.
-7. Wylogowanie zapomina także te dane w pamięci aplikacji (`forgetRememberedData`); wcześniej desktop zostawiał tożsamości i
+6. Nadawca, od którego zaczyna się nowa wiadomość (`defaultIdentityId`), obowiązuje także na telefonie (desktop miał go wcześniej).
+7. Ustawienia: desktop ma działy „Wysyłanie” i „Kalendarz”, telefon podekrany o tych samych nazwach. Wygląd, układ okna i widok
+   rozmów oraz skróty klawiszowe desktopu pozostają ustawieniami urządzenia: desktop i telefon mają własny układ.
+8. Wylogowanie zapomina także te dane w pamięci aplikacji (`forgetRememberedData`); wcześniej desktop zostawiał tożsamości i
    kategorie.
 
 ## Skutki

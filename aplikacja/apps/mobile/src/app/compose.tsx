@@ -90,8 +90,8 @@ export default function ComposeScreen() {
   const { account, ownAccount, outbox, repository, identities, userSettings } = useAccount();
   const { translator } = useUi();
   // Read when the window opens: a change of the setting while writing does not rebuild the form.
-  const undoSeconds = useRef(userSettings.undoSeconds);
-  undoSeconds.current = userSettings.undoSeconds;
+  const preferences = useRef(userSettings);
+  preferences.current = userSettings;
   const [session, setSession] = useState<ComposeSession | null>(null);
   const [failure, setFailure] = useState<HumanError | null>(null);
   const [templates, setTemplates] = useState<readonly MailTemplate[]>([]);
@@ -100,7 +100,9 @@ export default function ComposeScreen() {
     let current = true;
     const isCurrent = () => current;
     (async () => {
-      const identity = identities[0];
+      // The sender the person chose to write from first (the same choice as in the webmail), else the first one.
+      const identity =
+        identities.find((entry) => entry.id === preferences.current.defaultIdentityId) ?? identities[0];
       if (!identity) throw new Error('no-identity');
       // Folders come from the replica, so a message can be written without a connection.
       const mailboxes = await repository.mailboxes();
@@ -135,7 +137,7 @@ export default function ComposeScreen() {
       const composer = new Composer(
         account.mail,
         { drafts: drafts.id, sent: sent.id },
-        { undoSeconds: undoSeconds.current },
+        { undoSeconds: preferences.current.undoSeconds },
       );
       if (draftId) composer.adopt(draftId);
       const core = await account.client.connect().catch(() => null);
