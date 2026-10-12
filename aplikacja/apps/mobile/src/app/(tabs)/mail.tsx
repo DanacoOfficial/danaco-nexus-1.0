@@ -95,6 +95,7 @@ export default function MailScreen() {
     switchMailbox,
     waiting,
     categories,
+    userSettings,
   } = useAccount();
   const entries = useMemo(() => folderEntries(mailboxes), [mailboxes]);
   const inbox = mailboxWithRole(mailboxes, 'inbox');
@@ -121,8 +122,13 @@ export default function MailScreen() {
   const activeId = folderId ?? inbox?.id ?? null;
   const active = entries.find((entry) => entry.id === activeId);
   const query = useMemo(
-    () => ({ mailboxId: search.trim() === '' ? activeId : null, search, unreadOnly }),
-    [activeId, search, unreadOnly],
+    () => ({
+      mailboxId: search.trim() === '' ? activeId : null,
+      search,
+      unreadOnly,
+      conversations: userSettings.conversations,
+    }),
+    [activeId, search, unreadOnly, userSettings.conversations],
   );
   const backend = useMemo(
     () => ({
