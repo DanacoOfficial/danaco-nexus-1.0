@@ -281,6 +281,8 @@ tekstem statycznym) oraz teksty „w przygotowaniu” w `platnosci/plany.py` (pl
 panel; ręcznie zostają w niej tylko stany aplikacji na komputer i telefon
 (`strona/nexus-mail.html`, sekcja `#aplikacje`).
 
+Wykaz pobrań Nexus One (Windows x64 i Android: pliki `metainstalator`, `instalator`, `apk` oraz wpis `sklep` z adresem `https` Google Play) trafia na stronę po publikacji skryptami Nexus One (`katalog-wydan.py strona`): `deploy/wykaz-nexus-one.py ŚCIEŻKA/wydania.json` sprawdza wpisy (adres `https`, suma SHA-256 i rozmiar plików) i zapisuje `strona/pobieranie/nexus-one.json`; zmianę zatwierdza się w repozytorium i wydaje razem z kolejną wersją Home (strona działa z niezmiennej wersji). Instalatory Windows nie są podpisane, strona mówi o tym wprost. Powrót logowania Androida (`/oauth/nexus-one/android`, klient `nexus-one-android`) wymaga na domenie głównej pliku `/.well-known/assetlinks.json` z odciskami podpisu aplikacji; plik podaje API Nexusa po uzupełnieniu odcisków przez właściciela, a brama musi kierować tę ścieżkę do niego.
+
 ---
 
 ## 11. Raport marży
