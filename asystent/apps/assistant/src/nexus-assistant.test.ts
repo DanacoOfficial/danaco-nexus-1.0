@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { type AssistantRequest, NexusAssistantClient, NexusAssistantError } from './nexus-assistant.js';
 import { all, streamResponse } from './test-support/streams.js';
 
@@ -34,7 +34,6 @@ function nexus(events: string, overrides: Record<string, () => Response> = {}) {
     'POST /api/conversations': () => Response.json({ id: 'c1' }, { status: 201 }),
     'POST /api/conversations/c1/messages': () => Response.json({ run_id: 'r1' }, { status: 202 }),
     'GET /api/runs/r1/events': () => streamResponse(events),
-    'DELETE /api/conversations/c1': () => Response.json({ ok: true }),
     ...overrides,
   };
   const fetchImpl = ((input: string | URL | Request, init: RequestInit = {}) => {
@@ -59,7 +58,7 @@ const client = (fetch: typeof globalThis.fetch, extra: { timeoutMs?: number } = 
   new NexusAssistantClient({ baseUrl: 'https://nexus.example/', fetch, ...extra });
 
 describe('NexusAssistantClient', () => {
-  it('asks the Nexus assistant in an incognito conversation, streams its text and deletes the conversation', async () => {
+  it('asks the Nexus assistant in an ordinary conversation, streams its text and keeps the conversation', async () => {
     const { fetch, requests } = nexus(
       sse(
         ['run.started', {}],
@@ -78,10 +77,9 @@ describe('NexusAssistantClient', () => {
       'POST /api/conversations',
       'POST /api/conversations/c1/messages',
       'GET /api/runs/r1/events',
-      'DELETE /api/conversations/c1',
     ]);
     expect(requests.every((request) => request.authorization === 'Bearer home-token')).toBe(true);
-    expect(requests[0]?.body).toEqual({ incognito: true });
+    expect(requests[0]?.body).toEqual({});
     expect(requests[1]?.body).toEqual({
       text: 'Zasady.\n\nStreść rozmowę.',
       kontekst_strony: {
@@ -161,7 +159,7 @@ describe('NexusAssistantClient', () => {
     ).toMatchObject({ status: 429, retryAfterSeconds: 5 });
   });
 
-  it('fails on a failed run without echoing it, and still deletes the conversation', async () => {
+  it('fails on a failed run without echoing it', async () => {
     const failed = nexus(sse(['run.failed', { error: 'secret prompt echoed' }]));
     const failure = (await all(client(failed.fetch).stream(DATA_REQUEST)).then(
       () => null,
@@ -169,7 +167,6 @@ describe('NexusAssistantClient', () => {
     )) as NexusAssistantError;
     expect(failure).toMatchObject({ status: 502 });
     expect(failure.message).not.toContain('secret');
-    expect(failed.requests.at(-1)?.method).toBe('DELETE');
   });
 
   it('fails on a malformed stream and on malformed answers', async () => {
@@ -183,17 +180,6 @@ describe('NexusAssistantClient', () => {
     await expect(all(client(noRun.fetch).stream(DATA_REQUEST))).rejects.toMatchObject({ status: 502 });
     const noBody = nexus('', { 'GET /api/runs/r1/events': () => new Response(null, { status: 200 }) });
     await expect(all(client(noBody.fetch).stream(DATA_REQUEST))).rejects.toMatchObject({ status: 502 });
-  });
-
-  it('reports a conversation that could not be deleted without failing the answer', async () => {
-    const warn = vi.fn();
-    const { fetch } = nexus(sse(['run.completed', {}]), {
-      'DELETE /api/conversations/c1': () => new Response('', { status: 500 }),
-    });
-    await all(
-      new NexusAssistantClient({ baseUrl: 'https://n', fetch, onWarning: warn }).stream(DATA_REQUEST),
-    );
-    expect(warn).toHaveBeenCalledWith('nexus-conversation-not-deleted');
   });
 
   it('reports a lost connection as status 0 and lets a cancellation through', async () => {
@@ -221,7 +207,6 @@ describe('NexusAssistantClient', () => {
         });
       }
       if (url.endsWith('/messages')) return Promise.resolve(Response.json({ run_id: 'r1' }));
-      if (init?.method === 'DELETE') return Promise.resolve(Response.json({}));
       return Promise.resolve(Response.json({ id: 'c1' }));
     }) as typeof fetch;
     await expect(all(client(slow, { timeoutMs: 20 }).stream(DATA_REQUEST))).rejects.toMatchObject({

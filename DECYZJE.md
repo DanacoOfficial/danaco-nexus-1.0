@@ -36,7 +36,7 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 | [0030](dokumentacja/adr/0030-skrzynki-wspoldzielone.md) | Skrzynki współdzielone organizacji jako konta grupowe Stalwarta z dostępem przez udostępnienie folderów. |
 | [0031](dokumentacja/adr/0031-konta-nexus-home.md) | Konta wyłącznie w Nexus Home: klienci OIDC Home, tożsamość = `sub` Home, token serwera poczty wydaje płaszczyzna sterowania (`/mail-tokens`), organizacje w płaszczyźnie sterowania; składnik `konta/` usunięty. |
 | [0032](dokumentacja/adr/0032-jeden-adres-i-serwer-poczty-hosta.md) | Jeden adres poczty i serwer poczty hosta danaco-nexus z katalogiem tokenów poczty jako domyślnym. |
-| [0033](dokumentacja/adr/0033-antyspam.md) | Greylisting wyłączony, Bayes i DNSBL domyślne Stalwarta. |
+| [0033](dokumentacja/adr/0033-antyspam.md) | Greylisting wyłączony (decyzja właściciela z 12.10.2026), klasyfikator spamu i DNSBL domyślne Stalwarta. |
 | [0034](dokumentacja/adr/0034-bez-helm-terraform-i-kopii.md) | Bez Helm, Terraform i kopii zapasowych produkcji. Przyjęta (decyzja właściciela z 12.10.2026); brak kopii zapasowych to decyzja właściciela z 11.10.2026. |
 | [0035](dokumentacja/adr/0035-mta-sts-i-autokonfiguracja-domen-klientow.md) | MTA-STS i autokonfiguracja domen klientów serwuje płaszczyzna sterowania, certyfikaty na żądanie. |
 | [0036](dokumentacja/adr/0036-plan-hosta-z-jednego-generatora.md) | Plan serwera poczty hosta z jednego generatora w dwóch etapach. |
@@ -99,6 +99,12 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 | [0109](dokumentacja/adr/0109-poczta-bez-limitow-w-klientach.md) | Poczta bez limitów w klientach. |
 | [0110](dokumentacja/adr/0110-blokada-prawna-przy-usunieciu-konta.md) | Blokada prawna przy usunięciu konta: zostaje tylko skrzynka pod blokadą, reszta konta znika od razu; zdarzenie dostaje 409 do zdjęcia blokady; zmienia ADR-0102. |
 | [0111](dokumentacja/adr/0111-plan-serwera-poczty-wobec-schematu-wydania.md) | Plan serwera poczty i klient zarządzania sprawdzone ze schematem Stalwarta 0.16.24 (nazwy, typy, wartości wyliczeń); ustalenia o ARC, TLS, blokadach logowań i `Domain.directoryId`. |
+| [0112](dokumentacja/adr/0112-asystent-poczty-z-pelnym-zapisem.md) | Asystent poczty zapisuje rozmowy jak asystent w Nexusie (bez incognito i kasowania); zmienia ADR-0071 i ADR-0073. |
+| [0120](dokumentacja/adr/0120-parytet-telefonu-z-webmailem.md) | Parytet telefonu z webmailem: okno wiadomości, źródło i druk, przesył fragmentami, pasek połączenia. |
+| [0121](dokumentacja/adr/0121-ustawienia-konta-w-klientach-natywnych.md) | Ustawienia konta działają tak samo w desktopie i telefonie jak w webmailu. |
+| [0130](dokumentacja/adr/0130-tylko-zatwierdzony-kierunek-znaku.md) | W aplikacjach tylko zatwierdzony kierunek znaku, bez kierunku zapasowego. |
+| [0131](dokumentacja/adr/0131-dziennik-bezpieczenstwa-w-panelu-administratora.md) | Dziennik bezpieczeństwa serwera poczty w panelu administratora. |
+| [0132](dokumentacja/adr/0132-strony-paneli-z-komponentow-systemu.md) | Strony paneli składane z komponentów systemu projektowego. |
 
 
 - 2026-09-30 — ADR-0023: konta innych dostawców (IMAP/SMTP) tylko w klientach natywnych; webmail obsługuje konta Nexus i skrzynki udostępnione przez JMAP, serwer nie przechowuje poświadczeń cudzych kont.
@@ -137,3 +143,4 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 - 2026-10-12 — Runda 2, decyzje właściciela z 12.10.2026 (część serwerowa): ADR-0100 skrzynkę osobistą zakłada Home (trasa usługowa, token `HOME_SERVICE_TOKENS`), ADR-0101 poczta bez limitów zależnych od planu (usunięte: moduł limitów, listy nowych kont, okres próbny, throttle Stalwarta; quota domyślnie 0), ADR-0102 zdarzenie `konto_usuniete` usuwa natychmiast dane konta razem z wpisami audytu, ADR-0103 `dane_ponad_plan_do_usuniecia` nic nie usuwa w poczcie, ADR-0104 captcha i samoobsługowe zakładanie skrzynek wycofane (ADR-0094 zastąpiona, ADR-0022 w części zakładania), ADR-0034 przyjęta (decyzja właściciela z 12.10.2026). Nie uruchamiano testów.
 - 2026-10-11 — Poprawki po kontroli bloku (część serwerowa): klient `nexus-mail-desktop` wśród klientów Home; wylogowanie z `sid` kończy tylko tę sesję (ADR-0040); legal hold wyłącza globalnie automatyczne czyszczenie Kosza, bo `expungeTrashAfter` nie jest ustawieniem konta (ADR-0037); odłożone wiadomości wracają do Odebranych po stronie serwera (zadanie `wake-snoozed` co minutę, ADR-0051); asystent w potoku wydań. Nie uruchamiano testów.
 - 2026-10-12 — Decyzja właściciela o znaku: przyjęty znak „Wysyłka” w palecie „Głębia” (ADR-0089 przyjęta, ADR-0013 zastąpiona); kierunek `wysylka-glebia` zatwierdzony i aktywny w `aplikacja/packages/brand`, komplet zasobów w `packages/brand/zasoby/wysylka-glebia`, akcent interfejsu teal w tokenach `design-system` (kontrast WCAG 2.2 AA policzony dla czterech motywów), księga znaku `dokumentacja/system-projektowy/ksiega-znaku.md`, portfolio w `dokumentacja/marka/portfolio`.
+- 2026-10-12 — Runda 6b: ADR-0112 asystent poczty zapisuje rozmowy w Nexusie jak każda rozmowa (bez incognito i kasowania); greylisting wyłączony decyzją właściciela (ADR-0033); instalatory Windows bez podpisu Authenticode dozwolone (nota w zleceniu); rekordy `konto` i `admin` usunięte z opisu DNS, bo panele są pod `/ustawienia` i `/admin` hosta poczty.
