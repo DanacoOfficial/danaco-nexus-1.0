@@ -30,7 +30,7 @@ LINE = "#DCDEE6"
 DARK = "#0D0F17"
 WIDTH, HEIGHT = 2000, 1500
 MARGIN = 64
-ORDER = ("adres", "odebrane", "golab", "znaczek", "dwa-kafle", "rodzic-i-dziecko", "jedna-linia", "zawias", "przegrodka")
+ORDER = ("adres", "odebrane", "golab", "znaczek", "dwa-kafle", "rodzic-i-dziecko", "jedna-linia", "zawias", "przegrodka", "wstega", "pioro", "ciecie", "matryca")
 _ids = itertools.count(1)
 # Title and subtitle of the boards; round 3 (the letter m) replaces them through --title and --subtitle.
 SET = {"title": "Nexus Mail · pięć kierunków znaku obok siebie", "tag": "kierunek znaku", "current": None}
@@ -47,9 +47,18 @@ def white_contrast(color: str) -> float:
     return 1.05 / (luminance(color) + 0.05)
 
 
-def gradient_strip(direction: dict, x: float, y: float, width: float) -> str:
-    """The tile gradient as a bar with the stops, their hex values and the contrast of the white glyph on each."""
-    stops = direction["tile"]["fill"]["stops"]
+def with_palette(direction: dict, palette: dict) -> dict:
+    """A copy of the direction painted with another gradient (`gradientB`: name, description, stops)."""
+    import copy
+
+    other = copy.deepcopy(direction)
+    other["tile"]["fill"]["stops"] = palette["stops"]
+    other["appIcon"]["background"]["stops"] = palette["stops"]
+    return other
+
+
+def gradient_strip(stops: list, x: float, y: float, width: float) -> str:
+    """A gradient as a bar with the stops, their hex values and the contrast of the white glyph on each."""
     identifier = uid()
     steps = "".join(f'<stop offset="{offset}" stop-color="{color}"/>' for offset, color in stops)
     out = [f'<defs><linearGradient id="{identifier}" x1="0" y1="0" x2="1" y2="0">{steps}</linearGradient></defs>']
@@ -199,8 +208,16 @@ def board(direction: dict, number: int, total: int, directory: Path) -> str:
     if gradient:
         text_block, bottom = paragraph(MARGIN, bottom + 34, f"Gradient tła „{gradient['name']}”: {gradient['opis']}", 96, 20, 600)
         out.append(text_block)
-        out.append(gradient_strip(direction, MARGIN, bottom + 8, 900))
-        bottom += 110
+        out.append(placed(direction, "light", MARGIN + 950, bottom - 4, 88))
+        out.append(gradient_strip(direction["tile"]["fill"]["stops"], MARGIN, bottom + 8, 900))
+        bottom += 125
+        alternative = direction.get("gradientB")
+        if alternative:
+            text_block, bottom = paragraph(MARGIN, bottom + 14, f"Druga paleta „{alternative['name']}”: {alternative['opis']}", 96, 20, 600)
+            out.append(text_block)
+            out.append(placed(with_palette(direction, alternative), "light", MARGIN + 950, bottom - 4, 88))
+            out.append(gradient_strip(alternative["stops"], MARGIN, bottom + 8, 900))
+            bottom += 125
     px = 1060
     column_bottoms = []
     for offset, title, key, sign in ((0, "Zalety", "zalety", "+"), (480, "Ryzyka", "ryzyka", "–")):
@@ -245,7 +262,7 @@ def board(direction: dict, number: int, total: int, directory: Path) -> str:
 
 def overview(directions: list[dict]) -> str:
     cell = 360
-    height = 1210
+    height = 1210 if not any(d.get("gradientB") for d in directions) else 1330
     out = [f'<rect width="{WIDTH}" height="{height}" fill="{PAGE}"/>']
     out.append(text(MARGIN, 80, SET["title"], 40, 800))
     out.append(text(MARGIN, 118, "Wybór należy do właściciela. Żaden kierunek nie jest wdrożony; obecny znak (ADR-0013) pokazano w ostatniej kolumnie dla porównania.", 20, 400, MUTED))
@@ -267,6 +284,12 @@ def overview(directions: list[dict]) -> str:
         label = f"gradient „{gradient['name']}”" if gradient else ("gradient Aurora (jak Danaco Nexus)" if direction.get("id") == "obecny" else "")
         if label:
             out.append(text(x, 1135, label, 16, 600, MUTED))
+        alternative = direction.get("gradientB")
+        if alternative:
+            painted = with_palette(direction, alternative)
+            out.append(app_icon(painted, x, 1160, 96))
+            out.append(placed_logo(painted, "light", x + 108, 1193, 30))
+            out.append(text(x, 1285, f"druga paleta „{alternative['name']}”", 16, 600, MUTED))
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" viewBox="0 0 {WIDTH} {height}">{"".join(out)}</svg>\n'
 
 
