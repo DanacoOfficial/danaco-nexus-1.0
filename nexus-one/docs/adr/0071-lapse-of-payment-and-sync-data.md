@@ -29,8 +29,9 @@ stronie Home, analogicznie do ADR-0070, a usuwanie ogranicza się do danych pona
 
 ## Odbiornik zdarzeń konta w Sync (uzupełnienie 12.10.2026)
 Home wysyła zdarzenia konta (`ZdarzenieKonta` w umowie kont; pole `zdarzenie`, nie `typ`) także do Sync:
-`POST /wewnetrzne/zdarzenia-konta`, nagłówek `X-Nexus-Sekret`, ten sam sekret z pliku co pozostałe wywołania wewnętrzne
-(`NEXUS_ONE_SYNC_SEKRET_FILE`), porównanie stałoczasowe. Odbiornik jest w `InternalController` serwera Sync
+`POST /wewnetrzne/zdarzenia-konta`, nagłówek `X-Nexus-Sekret`, osobny sekret tej aplikacji (plik Home `sekrety/zdarzenia-sync`, w Sync
+`ZDARZENIA_KONTA_SEKRET_FILE`, w stosie `ZDARZENIA_KONTA_SEKRET_PLIK`), nie wspólny sekret pozostałych tras wewnętrznych
+(`NEXUS_ONE_SYNC_SEKRET_FILE`, nagłówek `X-Nexus-One-Sekret`); porównanie stałoczasowe, sekret jednej trasy nie otwiera drugiej. Odbiornik jest w `InternalController` serwera Sync
 (`sync/apps/api/src/sync/internal.controller.ts`, schemat `account-events.ts`):
 - zły lub brakujący sekret: 401 przed sprawdzeniem treści; nieprawidłowa treść (nieznane zdarzenie, `sub` nie-UUID,
   brak `plan_docelowy` i `limity` przy `dane_ponad_plan_do_usuniecia`): 422;

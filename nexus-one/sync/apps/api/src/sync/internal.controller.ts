@@ -41,21 +41,20 @@ export class InternalController {
     private readonly erasure: AccountErasureService,
   ) {}
 
-  private secretMatches(secret: string | undefined): boolean {
-    const expected = this.config.NEXUS_ONE_SYNC_SEKRET;
-    // Comparing digests keeps the comparison constant-time regardless of the header length.
+  /** Comparing digests keeps the comparison constant-time regardless of the header length. */
+  private secretMatches(secret: string | undefined, expected: string | undefined): boolean {
     return !!expected && !!secret && timingSafeEqual(digest(secret), digest(expected));
   }
 
   private requireSecret(secret: string | undefined): void {
-    if (!this.secretMatches(secret)) {
+    if (!this.secretMatches(secret, this.config.NEXUS_ONE_SYNC_SEKRET)) {
       throw new ForbiddenError('forbidden', 'Invalid internal call secret');
     }
   }
 
   /**
    * Account events of Nexus Home (accounts contract, `przyjmijZdarzenieKonta`; header `X-Nexus-Sekret`,
-   * the same secret as the other internal calls). `konto_usuniete` erases the account at once (204,
+   * its own secret `ZDARZENIA_KONTA_SEKRET`). `konto_usuniete` erases the account at once (204,
    * also when repeated); `dane_ponad_plan_do_usuniecia` is delivered and does nothing: no Sync data needs
    * a paid plan (ADR-0071). Home retries every answer other than 200, 202 and 204.
    */
@@ -66,7 +65,8 @@ export class InternalController {
     @Body() body: unknown,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<{ wykonano: boolean } | undefined> {
-    if (!this.secretMatches(secret)) {
+    // Its own secret (Home's file sekrety/zdarzenia-sync), not the one of the other internal calls.
+    if (!this.secretMatches(secret, this.config.ZDARZENIA_KONTA_SEKRET)) {
       throw new UnauthorizedError('unauthorized', 'Invalid internal call secret');
     }
     // Validated after the secret, so an unauthenticated caller learns nothing about the shape.

@@ -21,6 +21,8 @@ import { createSyncApp } from '../../src/sync/sync.module';
 import { startApp, uniqueEmail, type TestApp } from '../support/app';
 
 const SECRET = randomBytes(32).toString('base64url');
+/** The account events of Home have a secret of their own (X-Nexus-Sekret), not the one of the other calls. */
+const EVENTS_SECRET = randomBytes(32).toString('base64url');
 
 let t: TestApp;
 let sync: NestFastifyApplication;
@@ -28,13 +30,13 @@ let unconfigured: NestFastifyApplication;
 let db: Database;
 
 beforeAll(async () => {
-  t = await startApp({ NEXUS_ONE_SYNC_SEKRET: SECRET });
+  t = await startApp({ NEXUS_ONE_SYNC_SEKRET: SECRET, ZDARZENIA_KONTA_SEKRET: EVENTS_SECRET });
   db = t.app.get<Database>(DATABASE);
   sync = await createSyncApp(t.config, undefined, t.clock);
   await sync.init();
   await sync.getHttpAdapter().getInstance().ready();
   unconfigured = await createSyncApp(
-    { ...t.config, NEXUS_ONE_SYNC_SEKRET: undefined },
+    { ...t.config, NEXUS_ONE_SYNC_SEKRET: undefined, ZDARZENIA_KONTA_SEKRET: undefined },
     undefined,
     t.clock,
   );
@@ -313,7 +315,9 @@ describe('Account events of Nexus Home (accounts contract, ADR-0070, ADR-0071)',
     for (const res of [
       await accountEvent(event),
       await accountEvent(event, 'wrong'),
-      await accountEvent(event, SECRET, unconfigured),
+      // The secret of the other internal calls does not open the events endpoint.
+      await accountEvent(event, SECRET),
+      await accountEvent(event, EVENTS_SECRET, unconfigured),
     ]) {
       expect(res.statusCode).toBe(401);
     }
@@ -332,8 +336,14 @@ describe('Account events of Nexus Home (accounts contract, ADR-0070, ADR-0071)',
       { ...eventBase(), zdarzenie: 'dane_ponad_plan_do_usuniecia', sub },
       { ...eventBase(), zdarzenie: 'dane_ponad_plan_do_usuniecia', sub, plan_docelowy: 'free' },
     ]) {
-      expect((await accountEvent(body, SECRET)).statusCode).toBe(422);
+      expect((await accountEvent(body, EVENTS_SECRET)).statusCode).toBe(422);
     }
+  });
+
+  it('does not let the secret of the events open the other internal calls', async () => {
+    const { accountId, sub } = await nexusAccount(true);
+    expect((await remove(sub, EVENTS_SECRET)).statusCode).toBe(403);
+    expect(await accountRows(accountId)).toBe(1);
   });
 
   it('erases the account on konto_usuniete at once, also when the event is repeated', async () => {
@@ -341,7 +351,7 @@ describe('Account events of Nexus Home (accounts contract, ADR-0070, ADR-0071)',
     const other = await nexusAccount(true);
     const event = { ...eventBase(), zdarzenie: 'konto_usuniete', sub: target.sub.toUpperCase() };
 
-    const first = await accountEvent(event, SECRET);
+    const first = await accountEvent(event, EVENTS_SECRET);
     expect(first.statusCode).toBe(204);
     expect(first.body).toBe('');
     expect(await accountRows(target.accountId)).toBe(0);
@@ -349,8 +359,8 @@ describe('Account events of Nexus Home (accounts contract, ADR-0070, ADR-0071)',
     expect(await db.select().from(auditEvents).where(eq(auditEvents.accountId, target.accountId))).toEqual([]);
     expect(await accountRows(other.accountId)).toBe(1);
 
-    expect((await accountEvent(event, SECRET)).statusCode).toBe(204);
-    expect((await accountEvent({ ...event, sub: randomUUID() }, SECRET)).statusCode).toBe(204);
+    expect((await accountEvent(event, EVENTS_SECRET)).statusCode).toBe(204);
+    expect((await accountEvent({ ...event, sub: randomUUID() }, EVENTS_SECRET)).statusCode).toBe(204);
   });
 
   it('delivers dane_ponad_plan_do_usuniecia with wykonano:false and keeps the account and its data', async () => {
