@@ -233,7 +233,7 @@ paths:
       summary: Rozmowy konta od najnowszej
       description: |
         Bez rozmów incognito. Następną stronę zwraca kursor z ostatniej pozycji poprzedniej (`przed_czas` i `przed_id`); pełna strona
-        znaczy, że mogą być dalsze. Rozmowa z przeglądarki ma `zrodlo: "nexus-one"`, rozmowa z aplikacji Nexusa - pusty napis.
+        znaczy, że mogą być dalsze. Lista obejmuje rozmowy konta ze wszystkich klientów (jedna przestrzeń per `sub` konta Home): rozmowa z przeglądarki ma `zrodlo: "nexus-one"`, z Nexus Mail `zrodlo: "nexus-mail"`, z aplikacji Nexusa - pusty napis. Cudzych rozmów lista nie zawiera.
       x-stan: zaimplementowane
       x-klient: przeglądarka
       tags: [asystent]
@@ -258,7 +258,7 @@ paths:
       operationId: utworzRozmowe
       summary: Nowa rozmowa na koncie
       description: |
-        Rozmowa utworzona z tokenem dostaje `zrodlo: "nexus-one"`. Z `incognito: true` rozmowa nie pojawia się na liście, w eksporcie konta,
+        Rozmowa utworzona z tokenem klienta `nexus-one-*` dostaje `zrodlo: "nexus-one"` (z tokenem `nexus-mail-*` - `nexus-mail`); należy do przestrzeni konta Home, tak samo jak rozmowy z pozostałych klientów (umowa `umowy/asystent`, sekcja „Jeden asystent na użytkownika”). Z `incognito: true` rozmowa nie pojawia się na liście, w eksporcie konta,
         w module Pliki ani w historii zadań, a agent nie zapisuje z niej niczego do bazy wiedzy; znika po `DELETE` albo po bezczynności
         dłuższej niż `incognito_bezczynnosc_min` (`NEXUS_INCOGNITO_BEZCZYNNOSC_MIN`, domyślnie 120).
       x-stan: zaimplementowane
@@ -1454,7 +1454,7 @@ components:
         title: { type: string }
         updated_at: { type: string, format: date-time }
         active: { type: boolean, description: Czy w rozmowie trwa zadanie. }
-        zrodlo: { type: string, description: "`nexus-one` dla rozmowy z tokenem, pusty napis dla rozmowy z aplikacji Nexusa." }
+        zrodlo: { type: string, enum: [nexus-one, nexus-mail, ""], description: "`nexus-one` dla rozmowy z tokenem przeglądarki, `nexus-mail` dla tokenu Nexus Mail, pusty napis dla rozmowy z aplikacji Nexusa. Tylko rozróżnienie źródła; nie wpływa na przestrzeń rozmowy." }
         incognito: { type: boolean }
         incognito_bezczynnosc_min: { type: integer, minimum: 1, description: Tylko dla rozmowy incognito. }
     Rozmowa:

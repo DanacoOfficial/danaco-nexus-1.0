@@ -18,13 +18,13 @@
 | **Tytuł** | Umowa asystenta Nexusa dla Nexus Mail |
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Odbiorcy** | deweloper · zespoły Nexusa i Nexus Mail |
-| **Przeznaczenie** | Opisuje drugi odcinek asystenta w Nexus Mail: usługa asystenta woła API Nexusa tokenem Nexus Home osoby |
-| **Zakres** | rozmowa incognito, polecenie z materiałem poczty w `kontekst_strony`, strumień odpowiedzi, usunięcie rozmowy, wymagany token, odwzorowanie odmów, skutki planu |
+| **Przeznaczenie** | Opisuje drugi odcinek asystenta w Nexus Mail (usługa asystenta woła API Nexusa tokenem Nexus Home osoby) oraz zasadę jednego asystenta na użytkownika we wszystkich aplikacjach |
+| **Zakres** | rozmowa incognito, polecenie z materiałem poczty w `kontekst_strony`, strumień odpowiedzi, usunięcie rozmowy, wymagany token, odwzorowanie odmów, skutki planu, wspólna pamięć i kontekst asystenta per `sub` konta Home, pole `zrodlo`, izolacja między użytkownikami |
 | **Poza zakresem** | pierwszy odcinek (przeglądarka do usługi, `POST /v1/assistant/{task}`) — `asystent/apps/assistant/openapi.json` w repozytorium Nexus Mail; te same punkty dla przeglądarki Nexus One — [Umowa Nexus z aplikacjami](../nexus-one/README.md) |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
 | **Dokumenty powiązane** | [Umowa Nexus z aplikacjami](../nexus-one/README.md) · [Umowa kont Nexus Home](../konta/README.md) |
 | **Źródła normatywne** | `umowy/asystent/openapi.yaml` · `umowy/asystent/testy/` · kod Nexusa (`NEXUS_KOD`), Nexus Home (`NEXUS_HOME_KOD`) i usługi asystenta Nexus Mail (`NEXUS_MAIL_KOD`) |
-| **Zasada nadrzędna** | W Nexus Mail asystentem jest wyłącznie asystent Nexusa; bez Ollamy, trybu lokalnego i innych bram modeli |
+| **Zasada nadrzędna** | Gdzie użytkownik jest, tam jest jego osobisty asystent: ten sam Nexus z kontekstem izolowanym na pamięci per użytkownik; w Nexus Mail wyłącznie asystent Nexusa, bez Ollamy, trybu lokalnego i innych bram modeli |
 
 ---
 
@@ -51,6 +51,16 @@ Opis (OpenAPI 3.1) drugiego odcinka asystenta w Nexus Mail: usługa asystenta Ne
 | strumień odpowiedzi | `GET /api/runs/{id}/events` |
 | usunięcie rozmowy | usunięcie rozmowy |
 
+Ta sama specyfikacja stwierdza wprost zasadę jednego asystenta na użytkownika (sekcja „Jeden asystent na użytkownika”
+w opisie `openapi.yaml`):
+
+| Zasada | Treść |
+|---|---|
+| wspólna pamięć i kontekst | aplikacja Nexus, Nexus One i Nexus Mail trafiają do jednej przestrzeni wyznaczanej z `sub` konta Home (`konta.przestrzen`): rozmowy, pliki, baza wiedzy i katalog sesji CLI są wspólne dla wszystkich klientów osoby; osobnej pamięci per klient nie ma |
+| źródło rozmowy | pole `zrodlo`: `nexus-mail`, `nexus-one` albo pusty napis (aplikacja Nexus); tylko rozróżnienie w historii |
+| izolacja | zapytania filtrują po właścicielu; cudza rozmowa daje 404 |
+| Nexus Mail | zadania asystenta są rozmowami incognito (materiał osób trzecich nie trafia do historii ani do bazy wiedzy) w przestrzeni tej samej osoby |
+
 W specyfikacji są też: wymagany token (zakresy `nexus.mail` i `nexus.assistant`), odwzorowanie odmów Nexusa na
 odpowiedzi usługi Nexus Mail (403 `assistant-sign-in-required`, 402 `plan-required`, 503 `assistant-unavailable`) i
 skutki planu. Decyzja o asystencie Nexus Mail (zapis architektoniczny w repozytorium Nexus Mail): asystent wyłącznie przez
@@ -64,6 +74,7 @@ asystenta Nexusa.
 |---|---|
 | Nexus | udostępnia |
 | Nexus Mail (usługa asystenta) | klient |
+| Nexus One (przeglądarka), aplikacja Nexus | klienci tej samej przestrzeni konta; opis punktów: [Umowa Nexus z aplikacjami](../nexus-one/README.md) |
 
 Kod po stronie Nexus Mail jest w `main` repozytorium Nexus Mail. Nexus Mail nie działa na produkcji, więc zgodność
 sprawdzają testy na kodzie, nie ruch. Token i plany: [Umowa kont Nexus Home](../konta/README.md).
@@ -112,6 +123,7 @@ wskazać drzewem roboczym w `NEXUS_MAIL_KOD`. Zmianę łamiącą sprawdza `oasdi
 |---|---|
 | Trzy strony umowy są zgodne | testy w `testy/` |
 | Specyfikacja przechodzi lint | `spectral lint openapi.yaml --fail-severity=warn` |
+| Umowa stwierdza wspólną przestrzeń per `sub`, pole `zrodlo` i izolację, a kod Nexusa to potwierdza | `testy/test_umowa.py` (testy `jednego_asystenta`, `przestrzen_z_sub`, `zrodlo_rozmowy`, `404`) oraz `backend/tests/test_wspolna_przestrzen_asystenta.py` w repozytorium Nexusa |
 
 ---
 
