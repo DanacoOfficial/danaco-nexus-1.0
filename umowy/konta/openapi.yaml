@@ -9,8 +9,10 @@ info:
 
     ## Stan wdrożenia
     Każda operacja i schemat ma pole `x-stan`: `zaimplementowane` (działa w Nexus Home i jest
-    sprawdzane testami zgodności z tym plikiem) albo `zaproponowane` (część umowy do wdrożenia
-    w etapie 4; Home jeszcze tego nie robi).
+    sprawdzane testami zgodności z tym plikiem) albo `zaproponowane` (część umowy, której Home jeszcze nie robi:
+    dziś odbiór odpowiedzi SAML organizacji). Stan `zaimplementowane` dla elementów z gałęzi `realizacja-nexus-home`
+    (drugi składnik, `acr`/`amr`, back-channel logout, trasy panelu konta) dotyczy kodu tej gałęzi; w `main` Home
+    będą po jej scaleniu.
 
     ## Klienci i adresy powrotu
     | Klient | Aplikacja | `redirect_uri` | `post_logout_redirect_uri` |
