@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Stan** | zaimplementowane po stronie Nexusa (runda 2, 12.10.2026); nadawca w Nexus Home — zakres zespołu Nexus Home, kontrakt: `umowy/konta/openapi.yaml`, webhook `zdarzeniaKonta` |
-| **Decyzje właściciela** | 33 i 34 (skrzynki), 35 (usunięcie konta), 36 (brak opłaty), 42 (cennik przestrzeni) |
+| **Stan** | zaimplementowane po stronie Nexusa (12.10.2026); nadawca w Nexus Home — zakres zespołu Nexus Home, kontrakt: `umowy/konta/openapi.yaml`, webhook `zdarzeniaKonta` |
+| **Decyzje właściciela** | 33 i 34 (skrzynki), 35 (usunięcie konta), 36 (brak opłaty), 37 (poczta bez limitów), 42 (cennik przestrzeni) |
 | **Kod** | `backend/nexus/api/modules/konta_wewnetrzne.py`, `backend/nexus/usuwanie_konta.py`, `backend/nexus/audyt.py`, rewizje Alembic `0008` i `0009` |
 | **Testy** | `backend/tests/test_zdarzenia_konta_home.py`, `backend/tests/test_usuwanie_konta.py` |
 
@@ -17,8 +17,8 @@ e-mail i kontem przeglądarki Nexus One. Rejestracja z aplikacji Nexus Mail to t
 - odsyła do skrzynki konta: `GET /api/poczta/skrzynki` zwraca `skrzynka_konta` (`adres` konta Home,
   `w_domenie_nexusa`, `panel_url` = `<NEXUS_HOME_URL>/konto`), a ustawienia modułu Poczta pokazują ten adres z przyciskiem
   „Kopiuj” i odnośnikiem do konta Home;
-- dalej obsługuje skrzynki założone wcześniej przez Nexusa (hasła aplikacji, eksport, usunięcie, wstrzymanie po utracie
-  planu, uzgodnienie z serwerem poczty). Nowych takich skrzynek nie przybywa; ich przeniesienie do konta Home nie jest
+- dalej obsługuje skrzynki założone wcześniej przez Nexusa (hasła aplikacji, eksport, usunięcie, wznowienie wstrzymanych dawniej
+  i zdjęcie z nich limitów, uzgodnienie z serwerem poczty). Nowych takich skrzynek nie przybywa; ich przeniesienie do konta Home nie jest
   w zakresie Nexusa.
 
 Klient Stalwarta (`skrzynki/klient.py`) zachowuje metodę `zaloz_konto` na potrzeby atrapy w testach; produkcyjny kod jej

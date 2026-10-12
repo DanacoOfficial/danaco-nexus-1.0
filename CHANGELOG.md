@@ -22,6 +22,18 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   szkice stron zaufania), pulpit lejka i raport marży oznaczone jako historyczne (raport marży prowadzi Nexus Home,
   decyzja 56), teksty o usuwaniu konta i planach zgodne z decyzjami 33–37.
 
+- **Poczta bez limitów zależnych od planu i stażu (decyzja 37):** uzgodnienie wznawia skrzynki wstrzymane dawniej,
+  zdejmuje z nich limit miejsca i wpis na liście nowych skrzynek; przestrzeń konta na pliki nie liczy poczty;
+  plan hosta poczty nie ustawia dławika adresatów ani progu nowych skrzynek (zostaje limit adresatów jednej
+  wiadomości i jej rozmiaru).
+- **Raport marży (decyzja 56):** timer raportu marży wywołuje Nexus Home i jest włączany na serwerze produkcji.
+- **Witryna i portal (decyzja 41):** `danaco-nexus.pl` to strona Nexus Home; portal Nexusa działa pod
+  `nexus.danaco-nexus.pl`.
+- **Licencja i metryki (decyzja 58):** plik `LICENSE`; w dokumentach twórca „Danaco Holding Group Sp. z o.o. (Dariusz
+  Naharnowicz)” i status „Deweloperski”.
+- **Nazwy zamiast kodów:** kody zadań i decyzji roboczych w dokumentach, komentarzach i testach zastąpione opisem;
+  lista kontrolna CLI i rejestr czynności używają nazw pozycji.
+
 ### Konta, skrzynki i dane po decyzjach 33–36 (12.10.2026)
 
 - **Skrzynki (decyzje 33 i 34):** Nexus nie zakłada skrzynek. Zniknęły trasy `POST /api/poczta/skrzynki` i
