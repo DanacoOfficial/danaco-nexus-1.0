@@ -57,14 +57,6 @@ const systemAccountSchema = z
     message: 'set exactly one of passwordVariable and passwordFile',
   });
 
-const throttleSchema = z.object({
-  perHour: z.number().int().positive(),
-  perDay: z.number().int().positive(),
-  newAccountPerDay: z.number().int().positive(),
-  /** Memory lookup list holding addresses of mailboxes created within the probation period. */
-  newAccountList: z.string().regex(/^[a-z][a-z0-9-]*$/),
-});
-
 export const PlanEnvironmentSchema = z.object({
   hostname,
   primaryDomain: hostname,
@@ -114,7 +106,6 @@ export const PlanEnvironmentSchema = z.object({
     maxMessageSizeBytes: z.number().int().positive(),
     maxRecipients: z.number().int().positive(),
     futureReleaseMaxDays: z.number().int().min(1).max(365),
-    outbound: throttleSchema,
     /** Whole-server daily cap during IP warm-up. */
     warmupMessagesPerDay: z.number().int().positive().nullable().default(null),
   }),

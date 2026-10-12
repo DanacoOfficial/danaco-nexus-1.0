@@ -18,6 +18,7 @@ export const RATE_RULES = {
   person: { name: 'person', points: 600, windowSeconds: 60 },
   mailToken: { name: 'mail-token', points: 30, windowSeconds: 60 },
   bookingToken: { name: 'booking-token', points: 120, windowSeconds: 60 },
+  homeService: { name: 'home-service', points: 600, windowSeconds: 60 },
   badToken: { name: 'bad-token', points: 60, windowSeconds: 60 },
   mailTokenDocuments: { name: 'mail-token-documents', points: 1_200, windowSeconds: 60 },
   discovery: { name: 'discovery', points: 120, windowSeconds: 60 },

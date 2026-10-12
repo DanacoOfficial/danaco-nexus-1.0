@@ -87,19 +87,20 @@ describe('mailboxes', () => {
     await api().get('/v1/mailboxes/availability').query({ domain: 'example.com' }).set(h.auth).expect(400);
   });
 
-  it('creates a mailbox on the mail server with probation throttling and audit', async () => {
+  it('creates a mailbox on the mail server without a quota or a throttle list (decision 37) and with audit', async () => {
     const mailbox = await createMailbox();
     expect(mailbox).toMatchObject({
       address: 'jan.kowalski@example.com',
       kind: 'user',
       ownerSubject: 'user-1',
-      quotaBytes: h.config.DEFAULT_QUOTA_BYTES,
-      probationUntil: '2026-09-29T10:00:00.000Z',
+      quotaBytes: 0,
       suspended: false,
       aliases: [],
     });
-    expect(h.stalwart.lookup.get('new-accounts')).toEqual(new Set(['jan.kowalski@example.com']));
-    expect(h.stalwart.reloads).toBe(1);
+    expect(mailbox).not.toHaveProperty('probationUntil');
+    expect(h.config.DEFAULT_QUOTA_BYTES).toBe(0);
+    expect(h.stalwart.lookup.size).toBe(0);
+    expect(h.stalwart.reloads).toBe(0);
     const duplicate = await api()
       .post('/v1/mailboxes')
       .set(h.auth)
@@ -115,14 +116,10 @@ describe('mailboxes', () => {
     ]);
   });
 
-  it('creates mailboxes without probation when the period is zero', async () => {
-    await h.app.close();
-    h = await createHarness({ PROBATION_DAYS: '0' });
-    await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+  it('deletes a mailbox without touching any lookup list', async () => {
     const mailbox = await createMailbox();
-    expect(mailbox).toMatchObject({ probationUntil: null });
-    expect(h.stalwart.lookup.size).toBe(0);
     await api().delete(`/v1/mailboxes/${mailbox.id}`).set(h.auth).expect(204);
+    expect(h.stalwart.lookup.size).toBe(0);
     expect(h.stalwart.reloads).toBe(0);
   });
 
@@ -213,7 +210,6 @@ describe('mailboxes', () => {
       .expect(200);
     await api().delete(`/v1/mailboxes/${id}`).set(h.auth).expect(204);
     expect(h.stalwart.accounts.size).toBe(0);
-    expect(h.stalwart.lookup.get('new-accounts')?.size).toBe(0);
     for (const localPart of ['jan.kowalski', 'jkow']) {
       const check = await api()
         .get('/v1/mailboxes/availability')
@@ -241,18 +237,6 @@ describe('mailboxes', () => {
     const orphan = await api().get(`/v1/mailboxes/${id}`).set(h.auth).expect(200);
     expect(orphan.body).toMatchObject({ usedBytes: 0, quotaBytes: 0, suspended: false, aliases: [] });
   });
-
-  it('lifts the new-account limit when probation ends', async () => {
-    await createMailbox();
-    const early = await api().post('/v1/mailboxes/maintenance/end-probations').set(h.auth).expect(200);
-    expect(early.body).toEqual({ released: [] });
-    h.now.value = new Date(h.now.value.getTime() + 15 * 24 * 60 * 60 * 1000);
-    const released = await api().post('/v1/mailboxes/maintenance/end-probations').set(h.auth).expect(200);
-    expect(released.body).toEqual({ released: ['jan.kowalski@example.com'] });
-    expect(h.stalwart.lookup.get('new-accounts')?.size).toBe(0);
-    const again = await api().post('/v1/mailboxes/maintenance/end-probations').set(h.auth).expect(200);
-    expect(again.body.released).toEqual([]);
-  });
 });
 
 describe('account sync with Nexus Home', () => {
@@ -277,10 +261,14 @@ describe('account sync with Nexus Home', () => {
     expect(left.body).toEqual([]);
     const locked = await api().get('/v1/mailboxes').query({ owner: 'subject-4' }).set(h.auth).expect(200);
     expect(locked.body).toHaveLength(1);
-    const audit = await h.pool.query<{ actor: string }>(
-      "SELECT actor FROM audit_log WHERE action = 'mailbox.delete'",
+    // Decision 35: the entries naming the deleted mailboxes go too; only the neutral record of the removal stays.
+    const audit = await h.pool.query<{ actor: string; action: string; target: string }>(
+      "SELECT actor, action, target FROM audit_log WHERE action IN ('mailbox.delete', 'account.purge')",
     );
-    expect(audit.rows.map((row) => row.actor)).toEqual(['account-sync', 'account-sync']);
+    expect(audit.rows).toEqual([
+      { actor: 'account-sync', action: 'account.purge', target: 'account' },
+      { actor: 'account-sync', action: 'account.purge', target: 'account' },
+    ]);
   });
 
   it('removes the groups and self-service domains of a deleted account', async () => {
@@ -368,98 +356,37 @@ describe('account sync with Nexus Home', () => {
   });
 });
 
-describe('self-service mailboxes (Account Center)', () => {
+describe('mailboxes of a person (Account Center)', () => {
   async function selfHarness() {
     await h.app.close();
-    h = await createHarness({ SELF_SERVICE_DOMAINS: 'Example.com', SELF_SERVICE_MAX_MAILBOXES: '2' });
+    h = await createHarness({ SELF_SERVICE_DOMAINS: 'Example.com' });
     await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
   }
   const as = (subject: string, scope = 'nexus.mail') => ({
     authorization: `Bearer ${userToken(subject, scope)}`,
   });
-  /** Records the person's first use of Nexus Mail and moves past the new-account period. */
-  async function knownFor8Days(subject: string) {
-    await api()
-      .post('/v1/me/mailboxes')
-      .set(as(subject))
-      .send({ localPart: 'nope', domain: 'example.net' })
-      .expect(403);
-    h.now.value = new Date(h.now.value.getTime() + 8 * 24 * 60 * 60 * 1000);
-  }
 
-  it('lets a person check, create and list their own mailboxes up to the limit', async () => {
+  it('lists only the mailboxes of the person and gives them no way to create one (decisions 33, 34)', async () => {
     await selfHarness();
-    await knownFor8Days('u-ewa');
-    const free = await api()
-      .get('/v1/me/mailboxes/availability?localPart=Ewa&domain=example.com')
-      .set(as('u-ewa'))
-      .expect(200);
-    expect(free.body).toMatchObject({ address: 'ewa@example.com', available: true });
-    const created = await api()
-      .post('/v1/me/mailboxes')
-      .set(as('u-ewa'))
-      .send({ localPart: 'ewa', domain: 'EXAMPLE.com', ownerSubject: 'someone-else' })
-      .expect(201);
-    expect(created.body).toMatchObject({ address: 'ewa@example.com', ownerSubject: 'u-ewa' });
-    await api()
-      .post('/v1/me/mailboxes')
-      .set(as('u-ewa'))
-      .send({ localPart: 'ewa.nowak', domain: 'example.com' })
-      .expect(201);
-    const limited = await api()
-      .post('/v1/me/mailboxes')
-      .set(as('u-ewa'))
-      .send({ localPart: 'ewa.trzecia', domain: 'example.com' })
-      .expect(409);
-    expect(limited.body).toMatchObject({ type: expect.stringContaining('mailbox-limit'), limit: 2 });
+    await createMailbox('ewa', 'u-ewa');
     const mine = await api().get('/v1/me/mailboxes').set(as('u-ewa')).expect(200);
-    expect(mine.body.map((mailbox: { address: string }) => mailbox.address).sort()).toEqual([
-      'ewa.nowak@example.com',
-      'ewa@example.com',
-    ]);
+    expect(mine.body.map((mailbox: { address: string }) => mailbox.address)).toEqual(['ewa@example.com']);
     expect((await api().get('/v1/me/mailboxes').set(as('u-other')).expect(200)).body).toEqual([]);
-    const audit = await h.pool.query<{ actor: string }>(
-      "SELECT actor FROM audit_log WHERE action = 'mailbox.create'",
-    );
-    expect(audit.rows.every((row) => row.actor === 'u-ewa')).toBe(true);
-  });
-
-  it('allows a single mailbox during the first days of using Nexus Mail', async () => {
-    await selfHarness();
     await api()
       .post('/v1/me/mailboxes')
       .set(as('u-new'))
       .send({ localPart: 'first', domain: 'example.com' })
-      .expect(201);
-    const second = await api()
-      .post('/v1/me/mailboxes')
-      .set(as('u-new'))
-      .send({ localPart: 'second', domain: 'example.com' })
-      .expect(409);
-    expect(second.body).toMatchObject({ limit: 1, newAccount: true });
-    h.now.value = new Date(h.now.value.getTime() + 24 * 60 * 60 * 1000);
-    const dayLater = await api()
-      .post('/v1/me/mailboxes')
-      .set(as('u-new'))
-      .send({ localPart: 'second', domain: 'example.com' })
-      .expect(409);
-    expect(dayLater.body).toMatchObject({ newAccount: true });
-    h.now.value = new Date(h.now.value.getTime() + 6 * 24 * 60 * 60 * 1000);
+      .expect(404);
     await api()
-      .post('/v1/me/mailboxes')
-      .set(as('u-new'))
-      .send({ localPart: 'second', domain: 'example.com' })
-      .expect(201);
+      .get('/v1/me/mailboxes/availability?localPart=Ewa&domain=example.com')
+      .set(as('u-ewa'))
+      .expect(404);
+    await api().get('/v1/me/captcha').set(as('u-ewa')).expect(404);
   });
 
   it('lets a person manage aliases of their own mailbox only', async () => {
     await selfHarness();
-    const created = await api()
-      .post('/v1/me/mailboxes')
-      .set(as('u-ewa'))
-      .send({ localPart: 'ewa', domain: 'example.com' })
-      .expect(201);
-    const id = (created.body as { id: string }).id;
+    const { id } = await createMailbox('ewa', 'u-ewa');
     const updated = await api()
       .put(`/v1/me/mailboxes/${id}/aliases`)
       .set(as('u-ewa'))
@@ -480,13 +407,8 @@ describe('self-service mailboxes (Account Center)', () => {
     await api().put(`/v1/me/mailboxes/${id}/aliases`).set(as('u-ewa')).send({ aliases: tooMany }).expect(409);
   });
 
-  it('refuses other domains, missing or wrong tokens and service tokens', async () => {
+  it('refuses missing or wrong tokens and service tokens', async () => {
     await selfHarness();
-    await api()
-      .post('/v1/me/mailboxes')
-      .set(as('u-ewa'))
-      .send({ localPart: 'ewa', domain: 'example.net' })
-      .expect(403);
     await api().get('/v1/me/mailboxes').expect(401);
     await api().get('/v1/me/mailboxes').set({ authorization: 'Bearer not-a-jwt' }).expect(401);
     await api().get('/v1/me/mailboxes').set(h.auth).expect(401);
