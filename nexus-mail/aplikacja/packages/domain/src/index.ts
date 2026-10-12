@@ -14,3 +14,4 @@ export * from './search.js';
 export * from './shortcuts.js';
 export * from './sieve.js';
 export * from './templates.js';
+export * from './registration.js';

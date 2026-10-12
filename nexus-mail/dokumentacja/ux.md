@@ -16,7 +16,7 @@
 
 | Ścieżka | Kroki | Test |
 |---|---|---|
-| Rejestracja → pierwsza wiadomość | Nexus Home: konto, CAPTCHA i weryfikacja e-mail (należą do Home) → Account Center: wybór adresu (dostępność na żywo) → SSO do webmaila → wysyłka | E2E F6 |
+| Rejestracja → pierwsza wiadomość | web, desktop i mobile: „Utwórz konto Nexus” na ekranie startowym → rejestracja w Nexus Home (konto, CAPTCHA, weryfikacja e-mail i wybór planu należą do Home; konto ma adres `…@nexus.mail.pl`, który jest też skrzynką) → powrót do aplikacji i zalogowanie na nowe konto bez drugiego logowania → wysyłka. Skrzynki nie zakłada się osobno (ADR-0108); jeśli skrzynka konta jeszcze powstaje, aplikacja pokazuje „Przygotowujemy Twoją skrzynkę” | E2E F6 |
 | Codzienna praca z pocztą | lista wątków → czytnik → odpowiedź z cofnięciem (HOLDUNTIL) → archiwizacja; wyszukiwanie z operatorami (`from:`, `has:attachment`, `newer_than:`) | E2E F7 (7 scenariuszy) |
 | Reguły | Ustawienia lub panel „Reguły”: warunki (wszystkie/dowolny), wyjątki, akcje, kolejność, okno dat, próba na przykładowej wiadomości → skrypt Sieve na serwerze (ADR-0053) | E2E Sieve |
 | Porządkowanie poczty | foldery użytkownika (zakładanie, zmiana nazwy, przenoszenie, subskrypcja), kategorie z kolorem, przypięcie, flaga z terminem, odłożenie, przeciągnięcie wiadomości na folder; zaznaczanie wielu wiadomości i pasek akcji zbiorczych (ADR-0051) | testy komponentów |

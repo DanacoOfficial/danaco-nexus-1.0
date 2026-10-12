@@ -96,6 +96,8 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0097-ochrona-kluczy-prywatnych-w-klientach.md` | ADR-0097: Ochrona kluczy prywatnych w klientach — hasło, klucz urządzenia, wymuszona kopia | zespół (git) | tak |
 | `0098-klucze-rozmowcow-i-katalog-wkd.md` | ADR-0098: Klucze rozmówców — Autocrypt, WKD i publikacja własnego klucza | zespół (git) | tak |
 | `0099-ochrona-danych-lokalnych-w-klientach.md` | ADR-0099: Ochrona danych lokalnych — kopia zapieczętowana at rest, CSP i uprawnienia desktopu | zespół (git) | tak |
+| `0108-rejestracja-konta-z-aplikacji-mail.md` | ADR-0108: Rejestracja konta z aplikacji Mail to rejestracja w Nexus Home | zespół (git) | tak |
+| `0109-poczta-bez-limitow-w-klientach.md` | ADR-0109: Poczta bez limitów w klientach | zespół (git) | tak |
 
 ## Sprzątanie
 

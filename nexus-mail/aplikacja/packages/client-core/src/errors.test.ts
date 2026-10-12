@@ -40,7 +40,8 @@ describe('describeError', () => {
       key: 'errors.network',
       retry: true,
     });
-    expect(describeError(new JmapMethodError('Email/set', 'overQuota')).key).toBe('errors.overQuota');
+    // The mailbox has no limit to run into (decision 37): a refusal of that kind is an ordinary failure.
+    expect(describeError(new JmapMethodError('Email/set', 'overQuota')).key).toBe('errors.generic');
     expect(describeError(new JmapMethodError('Email/set', 'weird')).key).toBe('errors.generic');
     expect(describeError(new NoMailboxError()).key).toBe('errors.noMailbox');
     expect(describeError(new KeychainError('locked')).key).toBe('errors.keychain');
