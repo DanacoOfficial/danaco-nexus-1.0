@@ -79,8 +79,9 @@ export class AccountPurgeService {
   }
 
   /**
-   * Self-service groups and domains of a deleted account. A domain that still holds someone
-   * else's mailbox stays (logged) instead of failing the account on every run.
+   * Self-service groups and domains of a deleted account. A domain that still holds someone else's mailbox
+   * stays (logged) without an owner, like a domain made by an administrator, so the account leaves no row behind
+   * and is not found again by the account sync.
    */
   private async removeGroupsAndDomainsOf(subject: string): Promise<void> {
     for (const list of await this.store.listsOwnedBy(subject)) {
@@ -97,8 +98,8 @@ export class AccountPurgeService {
         await this.domains.remove(domain, STEPS_ACTOR);
       } catch (error) {
         if (!(error instanceof DomainProblem && error.type === 'domain-in-use')) throw error;
+        // The domain stays for the other mailboxes in it, but no longer belongs to the deleted account.
         this.logger.warn({ event: 'account-purge-domain-in-use', domain });
-        continue;
       }
       await this.store.deleteDomainOwner(domain);
     }

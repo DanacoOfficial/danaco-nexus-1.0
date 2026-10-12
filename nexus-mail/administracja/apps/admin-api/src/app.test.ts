@@ -435,7 +435,6 @@ describe('organization mail retention', () => {
   });
 });
 
-
 describe('sending limits', () => {
   it('has no routes for limits of sending or receiving: the mail has none (decision 37)', async () => {
     const { server } = await start();

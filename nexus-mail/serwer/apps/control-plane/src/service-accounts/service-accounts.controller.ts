@@ -1,5 +1,6 @@
 import { Body, Controller, HttpCode, Logger, Param, Post, Res, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiSecurity, ApiTags } from '@nestjs/swagger';
+import { StalwartError } from '@nexus-mail/stalwart-client';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { ControlPlaneStore } from '../database/store.js';
@@ -63,6 +64,11 @@ export class ServiceAccountsController {
   })
   @ApiResponse({ status: 422, description: 'nazwa_niezgodna: the name breaks the address rules.' })
   @ApiResponse({ status: 429, description: 'Request limit spent (Retry-After).' })
+  @ApiResponse({
+    status: 503,
+    description:
+      'serwer_poczty_niedostepny: the mail server does not answer; Home does not create the account.',
+  })
   @BodySchema(CreateMailboxSchema)
   async createMailbox(
     @Param('sub') sub: string,
@@ -72,12 +78,26 @@ export class ServiceAccountsController {
   ): Promise<AccountMailbox> {
     const subject = requireSubject(sub);
     const input = parse(CreateMailboxSchema, body);
-    const result = await this.mailboxes.createForAccount(
-      subject,
-      input.nazwa,
-      actor,
-      input.nazwa_wyswietlana,
-    );
+    const result = await this.mailboxes
+      .createForAccount(subject, input.nazwa, actor, input.nazwa_wyswietlana)
+      .catch((error: unknown) => {
+        // Contract umowy/skrzynki: the mail server refusing the name is a clash (409 adres_zajety), and a mail
+        // server that does not answer is 503, so Home does not create the account.
+        if (error instanceof StalwartError) {
+          if (error.status === 409) {
+            throw new DomainProblem(
+              409,
+              'adres_zajety',
+              'Address not available',
+              'This address is not available.',
+            );
+          }
+          if (![404, 422].includes(error.status)) {
+            throw new DomainProblem(503, 'serwer_poczty_niedostepny', 'Mail server unavailable');
+          }
+        }
+        throw error;
+      });
     response.status(result.created ? 201 : 200).setHeader('cache-control', 'no-store');
     return { id: result.mailbox.id, adres: result.mailbox.address, sub: subject };
   }
