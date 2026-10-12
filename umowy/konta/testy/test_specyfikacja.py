@@ -81,12 +81,17 @@ def test_zdarzenia_konta_maja_nazwy_i_pola_z_decyzji_35_i_36(specyfikacja: dict[
     assert set(zdarzenie["required"]) == {"id", "zdarzenie", "sub", "czas"}
     # Dane ponad plan niosą plan bezpłatny i jego limity; usunięcie konta nie niesie niczego poza tożsamością.
     assert zdarzenie["properties"]["plan_docelowy"]["$ref"].endswith("/KodPlanu")
-    assert zdarzenie["properties"]["limity"]["$ref"].endswith("/LimityPlanu")
+    limity = zdarzenie["properties"]["limity"]
+    assert set(limity["required"]) == {"przestrzen_mb", "zadania_rownolegle"}
+    assert zdarzenie["then"]["required"] == ["plan_docelowy", "limity"]
+    assert zdarzenie["if"]["properties"]["zdarzenie"]["const"] == "dane_ponad_plan_do_usuniecia"
     webhook = specyfikacja["webhooks"]["zdarzeniaKonta"]["post"]
     assert webhook["security"] == [{"sekretUslugi": []}]
     assert specyfikacja["components"]["securitySchemes"]["sekretUslugi"]["name"] == "X-Nexus-Sekret"
     opis = webhook["description"]
     assert "natychmiast" in opis and "dziennik" in opis and "30 dniach" in opis
+    assert "/api/wewnetrzne/zdarzenia-konta" in opis and "wykonano: false" in opis and "422" in opis
+    assert {"200", "401", "422"} <= set(webhook["responses"])
 
 
 def test_rejestracja_wymaga_adresu_w_domenie_poczty_i_wyboru_planu(specyfikacja: dict[str, Any]) -> None:

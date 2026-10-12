@@ -950,7 +950,7 @@ webhooks:
             schema: { $ref: "#/components/schemas/ZdarzenieKonta" }
       responses:
         "200":
-          description: Zdarzenie dostarczone: wykonane, już wykonane albo bez skutku (`wykonano: false`).
+          description: "Zdarzenie dostarczone: wykonane, już wykonane albo bez skutku (`wykonano: false`)."
           content:
             application/json:
               schema:
@@ -960,7 +960,7 @@ webhooks:
         "401":
           description: Zły sekret.
         "422":
-          description: Nieznane zdarzenie, brak pola albo brak `limity` (`przestrzen_mb`, `zadania_rownolegle`) przy `dane_ponad_plan_do_usuniecia`.
+          description: "Nieznane zdarzenie, brak pola albo brak `limity` (`przestrzen_mb`, `zadania_rownolegle`) przy `dane_ponad_plan_do_usuniecia`."
 components:
   securitySchemes:
     tokenDostepu:
