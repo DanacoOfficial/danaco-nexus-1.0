@@ -8,6 +8,19 @@ serwera i ich parametry, wykonuje operacje na plikach i zwraca gotowe wyniki do
 pobrania. Wygląd i zachowanie interfejsu rozstrzyga
 [system projektowy Danaco Nexus](marka/design-system/DESIGN_SYSTEM.md).
 
+## Cel
+
+Repozytorium aplikacji Danaco Nexus: serwer (`backend/`), interfejs WWW i aplikacja instalowana (`frontend/`), klient
+na komputer (`desktop/`), aplikacja na Androida (`android/`), rozszerzenie przeglądarki (`extension/`), skrypty
+wdrożenia i wydań (`deploy/`), źródła marki i tokeny projektowe (`marka/`, `design-tokens/`) oraz dokumentacja
+(`dokumentacja/`). Ten plik opisuje stan wdrożenia aplikacji na `main`; kierunek rozwoju opisuje
+[Architektura docelowa](dokumentacja/architektura/README.md).
+
+## Kto korzysta
+
+Zespół Nexusa i administrator serwera. Konta, plany i płatności prowadzi Nexus Home, pocztę — Nexus Mail;
+dokumentacja Nexusa opisuje tylko to, co dotyczy samej aplikacji i jej integracji z nimi.
+
 ## Spis treści
 
 1. [Architektura](#architektura)
@@ -23,6 +36,8 @@ pobrania. Wygląd i zachowanie interfejsu rozstrzyga
 11. [Chmura osobista](#chmura-osobista)
 12. [System projektowy](#system-projektowy)
 13. [Obserwowalność](#obserwowalność)
+14. [Wykaz](#wykaz)
+15. [Sprzątanie](#sprzątanie)
 
 ## Architektura
 
@@ -93,7 +108,8 @@ użytkownik. Pilnuje go `backend/tests/test_tozsamosc.py` (instrukcja agenta, pl
 
 ## Konta i przestrzenie
 
-Aplikacja przyjmuje logowanie **kontem klienta założonym w portalu** oraz kontem
+Aplikacja przyjmuje logowanie **kontem Nexus Home** (konto powstaje w Home przy rejestracji, razem z adresem
+`nazwa@nexus.mail.pl`, który jest jednocześnie skrzynką e-mail i kontem przeglądarki Nexus One) oraz kontem
 administratora serwera. Każde z nich ma własną, oddzieloną przestrzeń: rozmowy, pliki
 i przebiegi mają właściciela (`owner_id`) i są widoczne wyłącznie dla niego. Odwołanie do
 cudzego zasobu odpowiada `404`, a nie `403` — inaczej sam kod odpowiedzi potwierdzałby, że
@@ -108,9 +124,12 @@ konta, tylko kolejną przestrzenią.
 | Sesje i klucze urządzeń | `sessions.owner_id`, `device_tokens.owner_id` |
 | Kredyty i ich księga | w Nexus Home; Nexus liczy koszt pracy (`platnosci/kredyty.py`) i zgłasza obciążenia (dawne tabele `platnosci_kredyty*` są tylko na liście do usunięcia w `home/migracja.py`) |
 
-Konta, plany i subskrypcje prowadzi Nexus Home: konto klienta powstaje przy rejestracji w Home,
-a plan przychodzi z zakupu w Home (Stripe). Nexus nie zakłada kont sam i nie ma polecenia
-pomijającego płatność; konto testowe zakłada się w Home tak samo jak konto klienta.
+Konta, plany i subskrypcje prowadzi Nexus Home: konto powstaje przy rejestracji w Home, a plan wybiera się przy
+rejestracji albo kupuje w Home (Stripe). Nexus nie zakłada kont ani skrzynek pocztowych i nie ma polecenia
+pomijającego płatność; konto testowe zakłada się w Home tak samo jak konto klienta. Usunięcie konta w Home
+(decyzja właściciela 35) kasuje od razu wszystkie dane konta w Nexusie, także wpisy jego dziennika audytowego,
+a brak opłaty przez 30 dni usuwa dane funkcji płatnych ponad plan bezpłatny, zostawiając konto (decyzja 36);
+oba zdarzenia opisuje [nexus-home-zdarzenia-konta.md](dokumentacja/integracje/nexus-home-zdarzenia-konta.md).
 
 Rozdzielenie sprawdza `backend/tests/test_izolacja_kont.py`. Rozliczenie pracy opisuje
 [`dokumentacja/platnosci/KREDYTY.md`](dokumentacja/platnosci/KREDYTY.md); silnik, jego konta i limity nie
@@ -347,7 +366,7 @@ Sprawdzenie po restarcie serwera: `platforma/kontrole/ZIMNY-START.md`
 Polecenie `doctor` sprawdza bazę i rolę, którą aplikacja się łączy, kolejkę zadań (czy ktokolwiek
 ją odbiera), katalog danych i ścieżki etapu (przedsionek nie wskazuje plików produkcji), pliki
 konfiguracji, limit czasu zadania, czcionkę warstwy tekstowej, programy narzędziowe i programy
-serwera (także ich sumy SHA-256 z rejestru), miejsce na dysku, informację o kopii zapasowej
+serwera (także ich sumy SHA-256 z rejestru), izolację narzędzi (czy działa `bwrap`), miejsce na dysku, informację o kopii zapasowej
 (ostrzeżenie: aplikacja jej nie robi), rewizję schematu bazy (tylko odczyt), pocztę portalu, Real-ESRGAN, Qdrant (z kluczem API), Tikę, LanguageTool,
 Valkey, chmurę, `kernel.yama.ptrace_scope`, Claude Code CLI z tokenem oraz serwer MCP. Kontrole leżą w
 `backend/nexus/doctor.py` i w modułach `backend/nexus/kontrole/` (rejestr). `--cykliczny`
@@ -530,8 +549,10 @@ rozdziały 10 i 11): `NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI` (ważność nowego klu
 `klucz_ostrzezenie`, `0` = egzekwowanie), `NEXUS_LIMIT_ZADAN_SESJA_MIN` i `NEXUS_LIMIT_ZADAN_ADRES_MIN` (limit żądań API na minutę dla poświadczenia i dla
 adresu klienta, `600` i `3000`, `0` = bez limitu), `NEXUS_NARZEDZIA_LIMIT_PAMIECI_MB`, `NEXUS_NARZEDZIA_LIMIT_PLIKU_MB`,
 `NEXUS_NARZEDZIA_LIMIT_PLIKOW`, `NEXUS_NARZEDZIA_CPU_MNOZNIK` (limity `prlimit` programów zewnętrznych narzędzi),
-`NEXUS_NARZEDZIA_IZOLACJA` (`wlaczona` zamyka je w `bwrap`; domyślnie `wylaczona`), `NEXUS_NARZEDZIA_SIEC`
-i `NEXUS_SZYFROWANIE_DYSKU_WYMAGANE` (kontrola szyfrowania dysku w `nexus-cli doctor` jako błąd, nie ostrzeżenie).
+`NEXUS_NARZEDZIA_IZOLACJA` (domyślnie `wlaczona`, decyzja właściciela 55: programy narzędzi pracują w `bwrap`, a bez
+działającego `bwrap` narzędzie odmawia uruchomienia; opis i lista do potwierdzenia na przedsionku:
+[Izolacja narzędzi](dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md)) i `NEXUS_NARZEDZIA_SIEC`. Szyfrowania dysku
+serwera nie ma (decyzja 54).
 
 ## Obserwowalność
 
@@ -590,8 +611,8 @@ są pomijane w repozytorium — źródłem prawdy pozostają pakiety marki.
 | [Tokeny projektowe](design-tokens/README.md) | architektura tokenów i generator |
 | [Biblioteka komponentów](marka/ui-kit/COMPONENT_LIBRARY.md) | specyfikacja komponentów |
 | [Wytyczne ruchu](marka/motion/MOTION_GUIDELINES.md) | czasy, krzywe, choreografia |
-| [Znak i logotyp](marka/logo/LOGO_CONCEPTS.md) · [Wytyczne ikon](marka/logo/ICON_GUIDELINES.md) | marka i ikony (pliki tylko w drzewie głównym na serwerze, poza gitem — wykaz w `marka/README.md`) |
-| [Strona produktu](marka/landing/LANDING_PAGE_SPEC.md) | treść i zachowanie strony `danaco-nexus.pl` (plik tylko w drzewie głównym na serwerze) |
+| Znak i logotyp (`marka/logo/LOGO_CONCEPTS.md`) · wytyczne ikon (`marka/logo/ICON_GUIDELINES.md`) | marka i ikony (pliki tylko w drzewie głównym na serwerze, poza gitem — wykaz w `marka/README.md`) |
+| Strona produktu (`marka/landing/LANDING_PAGE_SPEC.md`) | treść i zachowanie strony produktu (plik tylko w drzewie głównym na serwerze) |
 
 Dokumentacja techniczna poza warstwą projektową:
 
@@ -602,7 +623,9 @@ Dokumentacja techniczna poza warstwą projektową:
 | [Portal produktowy](dokumentacja/portal/README.md) | witryna `/portal`: treść, konta, kanały dla wyszukiwarek |
 | [Płatności](dokumentacja/platnosci/README.md) | co zostało w Nexusie po przeniesieniu płatności do Nexus Home: kredyty, uprawnienia planu, publikacja stron |
 | [Alarmy](dokumentacja/eksploatacja/ALARMY.md) | reguły alarmowe, progi i powiadomienia |
-| [Kampania promocyjna](marka/promocja/kampania/README.md) | filmy i animacje kampanii, odtworzenie renderu (plik tylko w drzewie głównym na serwerze) |
+| Kampania promocyjna (`marka/promocja/kampania/README.md`) | filmy i animacje kampanii, odtworzenie renderu (plik tylko w drzewie głównym na serwerze) |
+| [Izolacja narzędzi](dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md) | izolacja programów narzędzi, kontrola i lista do potwierdzenia na przedsionku |
+| [Zdarzenia Nexus Home o koncie](dokumentacja/integracje/nexus-home-zdarzenia-konta.md) | usunięcie konta, dane ponad plan, odesłanie do skrzynki konta |
 
 ## Bezpieczeństwo
 
@@ -627,3 +650,28 @@ Dokumentacja techniczna poza warstwą projektową:
   superużytkownika (`deploy/postgres/rola-nexus-app.sql`) i Qdrant ma pracować z kluczem API
   (`deploy/zapisz-klucz-qdrant.sh`; plik klucza istnieje); aktualny stan pokazują kontrole „rola bazy”
   i „qdrant” w `deploy/nexus-cli.sh doctor`, nie ten opis.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `CHANGELOG.md` | dziennik zmian aplikacji | zespół (git) | tak |
+| `NOWOSCI.md` | lista nowości pokazywana użytkownikowi | zespół (git) | tak |
+| `.env.example` | wzór zmiennych środowiskowych z opisami | zespół (git) | tak |
+| `.gitattributes`, `.gitignore`, `.gitleaks.toml` | ustawienia gita i skanera sekretów | zespół (git) | tak |
+| `backend/` | serwer: API, proces roboczy, agent, narzędzia, migracje i testy | zespół (git) | tak |
+| `frontend/` | interfejs WWW i aplikacja instalowana (PWA) | zespół (git) | tak |
+| `desktop/` | klient na komputer (Nexus Desktop) | zespół (git) | tak |
+| `android/` | aplikacja na Androida | zespół (git) | tak |
+| `extension/` | rozszerzenie przeglądarki | zespół (git) | tak |
+| `deploy/` | instalacja, wydania, usługi pomocnicze, poczta hosta i skrypty eksploatacji | zespół (git) | tak |
+| `design-tokens/` | tokeny projektowe i generator `tokens.css` | zespół (git) | tak |
+| `marka/` | źródła marki: logo, system projektowy, ruch, zestaw UI | zespół (git) | tak |
+| `narzedzia/` | kontrole bramki, generator poczty, pulpit lejka, schemat zdarzeń SSE | zespół (git) | tak |
+| `dokumentacja/` | architektura, moduły, zgodność, płatności, poczta, lejek, eksploatacja, portal | zespół (git) | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą kodu, której dotyczy; nieaktualny fragment poprawia się albo usuwa w tym
+samym commicie. Plików roboczych, kopii i wyników uruchomień w korzeniu repozytorium się nie zostawia.

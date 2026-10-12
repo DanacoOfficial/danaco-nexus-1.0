@@ -500,7 +500,7 @@ dochodzą trzy warstwy; stan każdej opisuje ostatnia kolumna.
 | Warstwa | Środek | Ograniczenie, które usuwa | Stan w kodzie |
 |---|---|---|---|
 | Zasoby | każdy program zewnętrzny z `ToolContext.run_command` idzie przez `prlimit`: czas procesora (wielokrotność limitu czasu wywołania), największy zapisywany plik, liczba otwartych plików, opcjonalnie pamięć wirtualna; liczbę zadań ogranicza `TasksMax` jednostki | jedno wywołanie ImageMagick albo Real-ESRGAN mogło zająć cały procesor | limity na wywołanie włączone (`NEXUS_NARZEDZIA_*`); limit pamięci wirtualnej domyślnie wyłączony (modele ładowane przez `mmap` potrzebują dużej przestrzeni adresowej), pamięć całej jednostki ogranicza `MemoryMax` szablonu jednostki procesu roboczego |
-| System plików | program widzi w `bwrap` łańcuch narzędzi i `/usr` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz istniejące pliki z argumentów tylko do odczytu | narzędzia dziedziczą uprawnienia procesu serwera MCP | w kodzie (`NEXUS_NARZEDZIA_IZOLACJA=wlaczona`), domyślnie wyłączone do pierwszego sprawdzenia na serwerze |
+| System plików | program widzi w `bwrap` łańcuch narzędzi i `/usr` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz istniejące pliki z argumentów tylko do odczytu | narzędzia dziedziczą uprawnienia procesu serwera MCP | w kodzie, domyślnie włączona (decyzja właściciela 55, `NEXUS_NARZEDZIA_IZOLACJA`); bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (nie wyłącza izolacji po cichu), a kontrola `izolacja narzędzi` w `nexus-cli doctor` pokazuje ten stan; potwierdzenie działania na przedsionku przed produkcją opisuje [Eksploatacja: izolacja narzędzi](../eksploatacja/IZOLACJA-NARZEDZI.md) |
 | Sieć | w tej piaskownicy domyślnie pusta przestrzeń sieciowa (`NEXUS_NARZEDZIA_SIEC=1` wpuszcza do sieci hosta); narzędzia sieciowe z listą docelowych hostów — nie zrobione | ochrona jest w warstwie adresów (`research/web.py`), nie w warstwie procesu | tylko wspólny przełącznik dla wszystkich narzędzi |
 
 Izolacja plikowa dotyczy programów uruchamianych przez `run_command`; sam kod Pythona narzędzi (np. odczyt
@@ -509,26 +509,17 @@ wymagałaby uruchamiania całych narzędzi w osobnym procesie.
 
 ### 11.1 Szyfrowanie danych w spoczynku
 
-**Propozycja do decyzji właściciela (nie decyzja; szyfrowanie dysku LUKS jest sprawą otwartą): szyfrowanie
-wolumenu (dm-crypt, LUKS2), nie szyfrowanie pól bazy ani plików w aplikacji.** Jeden mechanizm objąłby bazę
-PostgreSQL, magazyn plików, dzienniki, pocztę i pliki robocze, nie zmieniałby zapytań ani indeksów i nie wymagałby
-kodu w aplikacji. Szyfrowanie pól (`pgcrypto`) chroniłoby
-tylko wybrane kolumny, psułoby wyszukiwanie i nie obejmowałoby plików. Aplikacyjnie szyfrowane są nadal
-wyłącznie sekrety, które aplikacja sama przechowuje (token odświeżania Home w sesji).
+**Decyzja właściciela 54: serwer nie ma szyfrowania dysku (LUKS, dm-crypt).** Dane leżą na macierzy `md` z systemem
+plików ext4 bez warstwy dm-crypt i taki stan jest przyjęty; repozytorium nie zakłada wolumenu szyfrowanego, nie ma
+kontroli „szyfrowanie dysku” w `nexus-cli doctor` ani ustawienia `NEXUS_SZYFROWANIE_DYSKU_WYMAGANE` (usunięte razem
+z decyzją). Skutek trzeba znać: odczyt zdjętego lub oddanego nośnika odsłania dane. Granicę przed kontem usług ani
+rootem na działającym serwerze utrzymuje i tak izolacja kont ([Izolacja kont](../zgodnosc/IZOLACJA-KONT.md)), nie
+szyfrowanie dysku.
 
-Granica ochrony: wolumen szyfrowany chroni dane przed odczytem zdjętego lub oddanego nośnika i kopii
-dysku; nie chroni przed kontem usług ani rootem na działającym serwerze (tę granicę utrzymuje izolacja
-kont, `dokumentacja/zgodnosc/IZOLACJA-KONT.md`).
+Szyfrowane aplikacyjnie są wyłącznie sekrety, które aplikacja sama przechowuje (token odświeżania Home w sesji).
+Szyfrowanie poczty na życzenie osoby (ADR-0082) należy do Nexus Mail, nie do Nexusa.
 
-Stan na serwerze produkcyjnym: dane leżą na macierzy `md` z systemem plików ext4 bez warstwy dm-crypt,
-więc szyfrowania w spoczynku **nie ma**. Wdrożenie wymaga założenia wolumenu LUKS2 pod `/danaco-nexus`
-i przeniesienia danych, a więc przestoju i decyzji właściciela infrastruktury o sposobie odblokowania
-przy rozruchu (hasło, klucz zdalny albo TPM) — tej operacji repozytorium nie wykonuje. Kontrola
-`szyfrowanie dysku` w `nexus-cli doctor` (`kontrole/szyfrowanie_dysku.py`) odczytuje łańcuch urządzeń
-katalogu danych i pokazuje stan: bez dm-crypt jest ostrzeżeniem, a po ustawieniu
-`NEXUS_SZYFROWANIE_DYSKU_WYMAGANE=1` — błędem, więc po wdrożeniu wolumenu regres wychodzi w diagnostyce.
-
-Dodatkowo:
+Pozostałe zabezpieczenia narzędzi, jeszcze niewykonane:
 
 - **tryb `code`**: dzisiejsze reguły blokujące polecenia sieciowe i podnoszące uprawnienia
   (`runner.py`) są „w dobrej wierze” (komentarz `runner.py`). Docelowo

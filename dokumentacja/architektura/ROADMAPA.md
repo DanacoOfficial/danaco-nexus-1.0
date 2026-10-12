@@ -113,7 +113,7 @@ testów przewidziane przez właściciela.
 | 5 | magazyn: protokół `FileStorage`, implementacja S3, migracja plików z SHA-256, pliki robocze narzędzi i miniatury przez magazyn | w kodzie: `storage.py`, `storage_s3.py`, `migracja_plikow.py`; usługi S3 repozytorium nie stawia |
 | 5 | kolejka: priorytety, ponowienia, zadania martwe, widok i metryki | w kodzie: rewizja `0003`, `kolejka_zadan.py`, `agent/bledy.py` |
 | 5 | proces porządków | w kodzie: `proces_porzadkow.py` |
-| 6 | klucze urządzeń z terminem i zakresem, dziennik audytowy, limit częstości żądań, limity zasobów i izolacja narzędzi, kontrola szyfrowania dysku, twardy limit podagentów, odcięcie sieci trybu `code` | w kodzie: rewizje `0005` i `0006`, `api/zakresy.py`, `audyt.py`, `limit_zadan.py`, `tools/base.py`, `kontrole/szyfrowanie_dysku.py`; drugi składnik logowania należy do Nexus Home; wolumen szyfrowany nie jest założony (decyzja w `ARCHITEKTURA-DOCELOWA.md`, rozdz. 11.1); izolacja plikowa narzędzi domyślnie wyłączona do sprawdzenia na serwerze |
+| 6 | klucze urządzeń z terminem i zakresem, dziennik audytowy, limit częstości żądań, limity zasobów i izolacja narzędzi, twardy limit podagentów, odcięcie sieci trybu `code` | w kodzie: rewizje `0005` i `0006`, `api/zakresy.py`, `audyt.py`, `limit_zadan.py`, `tools/base.py`, `kontrole/izolacja_narzedzi.py`; drugi składnik logowania należy do Nexus Home; bez szyfrowania dysku (decyzja właściciela 54, `ARCHITEKTURA-DOCELOWA.md`, rozdz. 11.1); izolacja plikowa narzędzi domyślnie włączona (decyzja 55), potwierdzenie na przedsionku przed produkcją: [Izolacja narzędzi](../eksploatacja/IZOLACJA-NARZEDZI.md) |
 | 7 | pule sesji, migawki sesji CLI | w kodzie: `conversations.pula`, `migawki_sesji.py` (przy magazynie S3 wspólnym dla maszyn) |
 | 7 | wdrożenie kroczące | w kodzie: `deploy/wdrozenie-kroczace.sh` (skrypt i opis, nie uruchamiany na serwerze) |
 | 7 | wersje minimalne klientów, aktualizacja Desktop, push Androida | w kodzie: `klienci.py`, `desktop/src/aktualizacje.js` (po podpisanym wydaniu), UnifiedPush w aplikacji Android |
@@ -292,15 +292,16 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 5. Limity zasobów dla programów zewnętrznych uruchamianych przez narzędzia
    (`backend/nexus/tools/base.py`) i odcięcie sieci dla narzędzi, które jej nie
    potrzebują — wykonane w kodzie: limity `prlimit` na wywołanie (czas procesora, plik, deskryptory,
-   opcjonalnie pamięć) oraz izolacja plikowa i sieciowa w `bwrap`, domyślnie wyłączona do pierwszego
-   sprawdzenia na serwerze (`NEXUS_NARZEDZIA_IZOLACJA`).
+   opcjonalnie pamięć) oraz izolacja plikowa i sieciowa w `bwrap`, domyślnie włączona (decyzja właściciela 55,
+   `NEXUS_NARZEDZIA_IZOLACJA`): bez działającego `bwrap` narzędzie odmawia uruchomienia programu, a kontrola
+   `izolacja narzędzi` w `nexus-cli doctor` pokazuje stan; działanie trzeba potwierdzić na przedsionku przed produkcją
+   ([Izolacja narzędzi](../eksploatacja/IZOLACJA-NARZEDZI.md)).
 6. Twardy limit równoległych podagentów po stronie serwera — wykonany: limit wymusza CLI
    (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, `backend/nexus/agent/runner.py`).
 7. Tryb `code` z odciętą siecią zamiast reguł „w dobrej wierze” — wykonany: piaskownica ma
    własną przestrzeń sieciową, internet tylko przez pośrednika (`backend/nexus/agent/piaskownica.py`).
-8. Szyfrowanie danych w spoczynku — propozycja do decyzji właściciela w
-   [rozdziale 11.1](ARCHITEKTURA-DOCELOWA.md#111-szyfrowanie-danych-w-spoczynku) (wolumen dm-crypt);
-   wolumenu repozytorium nie zakłada, a kontrola `szyfrowanie dysku` w `nexus-cli doctor` pokazuje stan.
+8. Szyfrowanie danych w spoczynku — decyzja właściciela 54: bez szyfrowania dysku serwera (LUKS); kontroli
+   `szyfrowanie dysku` i jej ustawienia usunięto ([rozdział 11.1](ARCHITEKTURA-DOCELOWA.md#111-szyfrowanie-danych-w-spoczynku)).
 
 Dowody w kodzie bez uruchomienia testów (zakaz właściciela): kryteria 6.1–6.5 mają testy napisane, ale
 niewykonane (`test_klucze_urzadzen_zakres.py`, `test_limit_zadan.py`, `test_narzedzia_limity.py`).
