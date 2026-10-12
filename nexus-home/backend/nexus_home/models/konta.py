@@ -44,8 +44,8 @@ class PortalUser(Base):
     # (login) jest skrzynką ``@nexus.mail.pl`` albo gdy użytkownik chce innej skrzynki. Pusty — wiadomości
     # idą na adres konta. Adres kontaktowy nie służy do logowania.
     adres_kontaktowy: Mapped[str] = mapped_column(String(320), default="")
-    # Konto startowe (``nexus-home-cli konta-startowe``) ma losowe hasło początkowe: do czasu ustawienia własnego
-    # hasła API konta odpowiada 403 poza zmianą hasła (``konta.wymagaj_konta``).
+    # Konto startowe (``nexus-home-cli konta-startowe``) ma losowe hasło początkowe: do czasu ustawienia
+    # własnego hasła API konta odpowiada 403 poza zmianą hasła (``konta.wymagaj_konta``).
     haslo_do_zmiany: Mapped[bool] = mapped_column(Boolean, default=False)
 
 

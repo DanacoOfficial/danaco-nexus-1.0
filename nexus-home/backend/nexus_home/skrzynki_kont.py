@@ -297,7 +297,8 @@ async def zaloz_konto_ze_skrzynka(
 ) -> PortalUser:
     """Jedyna ścieżka założenia konta: rejestracja (``api/konto``) i ``nexus-home-cli konta-startowe``.
 
-    Z domeną kont: rezerwacja nazwy (krótka transakcja), skrzynka w Nexus Mail, zapis konta (krótka transakcja).
+    Z domeną kont: rezerwacja nazwy (krótka transakcja), skrzynka w Nexus Mail, zapis konta
+    (krótka transakcja).
     Błąd w dowolnym kroku zwalnia rezerwację i usuwa założoną skrzynkę, więc nie zostaje ani konto bez
     skrzynki, ani skrzynka bez konta. Bez domeny kont (etap bez Nexus Mail) zapisuje samo konto.
     ``po_utworzeniu`` dopisuje do tej samej transakcji dalsze zapisy (zgody, dziennik, sesję).

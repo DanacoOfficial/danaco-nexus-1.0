@@ -8,8 +8,8 @@ Polecenie jest idempotentne. Konto, którego nie ma, powstaje tą samą ścieżk
 (``skrzynki_kont.zaloz_konto_ze_skrzynka``: rezerwacja nazwy, skrzynka w Nexus Mail, zapis konta), dostaje
 losowe hasło początkowe i znacznik ``haslo_do_zmiany`` (do ustawienia własnego hasła API konta odmawia).
 Hasło trafia wyłącznie do pliku 0600 ``konto-startowe-<nazwa>.haslo`` w katalogu sekretów etapu; nie jest
-wypisywane ani zapisywane gdziekolwiek indziej. Konto, które już istnieje, zostaje bez zmiany hasła — polecenie
-sprawdza tylko plan i dopisuje go, gdy brakuje.
+wypisywane ani zapisywane gdziekolwiek indziej. Konto, które już istnieje, zostaje bez zmiany hasła —
+polecenie sprawdza tylko plan i dopisuje go, gdy brakuje.
 """
 
 from __future__ import annotations
@@ -161,7 +161,11 @@ async def zaloz_wszystkie(
     for pozycja in pozycje:
         try:
             opis, _ = await zaloz(database, settings, pozycja, transport)
-        except (konta.BladKonta, skrzynki_kont.PocztaNiedostepna, administracja_kont.BladAdministracji) as blad:
+        except (
+            konta.BladKonta,
+            skrzynki_kont.PocztaNiedostepna,
+            administracja_kont.BladAdministracji,
+        ) as blad:
             wiersze.append(f"{pozycja.adres}: BŁĄD — {blad}")
             bledy += 1
         else:
