@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { autocryptHeader, parseAutocrypt, wkdAddresses, wkdName, zBase32 } from './directory.js';
 import { KeyRing } from './keyring.js';
-import { bytesOf, contentEntity, decodedBody, entityBytes, headerParameter, mediaType, parseEntity, splitMultipart, textOf } from './mime.js';
+import { sessionProtector } from './compose.js';
+import {
+  bytesOf,
+  contentEntity,
+  decodedBody,
+  entityBytes,
+  headerParameter,
+  mediaType,
+  messageBytes,
+  parseEntity,
+  splitMultipart,
+  textEntity,
+  textOf,
+} from './mime.js';
 import { pgpDecrypt, pgpEncrypt, pgpGenerate, pgpSignDetached, pgpSummary, pgpVerifyDetached } from './pgp.js';
 import { CryptoService } from './service.js';
 import { CryptoError } from './types.js';
@@ -102,6 +115,55 @@ describe('OpenPGP', () => {
     const pair = await pgpGenerate({ name: 'Anna', email: 'anna@x.pl', passphrase: 'dobre-haslo-1' });
     const header = await autocryptHeader('anna@x.pl', pair.publicKey);
     expect(parseAutocrypt(header, 'anna@x.pl')?.preferEncrypt).toBe('mutual');
+  });
+});
+
+describe('poprawki z debugowania', () => {
+  it('odrzuca zapieczętowany tekst z mniejszą liczbą iteracji, niż zapisujemy', async () => {
+    const sealed = JSON.parse(await sealWithPassphrase('tajne', 'hasło-do-klucza')) as { i: number };
+    sealed.i = 1000;
+    await expect(openWithPassphrase(JSON.stringify(sealed), 'hasło-do-klucza')).rejects.toMatchObject({
+      reason: 'damaged',
+    });
+  });
+
+  it('wiadomość tylko z UDW dostaje poprawny nagłówek To', () => {
+    const bytes = messageBytes({ from: 'anna@x.pl', to: [], subject: 'T' }, textEntity('x'));
+    expect(textOf(bytes)).toContain('To: undisclosed-recipients:;');
+  });
+
+  it('nazwa nadawcy z polskimi literami idzie jako słowo kodowane', async () => {
+    const ring = new KeyRing(memory(), openVault, 'a1');
+    const crypto = new CryptoService({ ring, askPassphrase: () => Promise.resolve('dobre-haslo-1') });
+    const key = await crypto.generate({ name: 'Anna', email: 'anna@x.pl', passphrase: 'dobre-haslo-1' });
+    crypto.confirmBackup(key.id);
+    const protect = sessionProtector({
+      service: crypto,
+      identities: () => [{ id: 'i1', name: 'Zażółć Gęślą', email: 'anna@x.pl' } as never],
+      loadBlob: () => Promise.resolve(new Uint8Array(0)),
+    });
+    const sealed = await protect(
+      {
+        identityId: 'i1',
+        to: 'anna@x.pl',
+        cc: '',
+        bcc: '',
+        subject: 'T',
+        text: 'x',
+        attachments: [],
+        protection: { encrypt: true, sign: false, protocol: 'openpgp' },
+      } as unknown as Parameters<typeof protect>[0],
+      'send',
+    );
+    expect(textOf(sealed?.message ?? new Uint8Array(0))).toContain('From: =?UTF-8?B?');
+  });
+
+  it('adres, dla którego osoba ma klucz, nie wymaga wyszukiwania', async () => {
+    const ring = new KeyRing(memory(), openVault, 'a1');
+    const crypto = new CryptoService({ ring, askPassphrase: () => Promise.resolve('dobre-haslo-1') });
+    await crypto.generate({ name: 'Anna', email: 'anna@x.pl', passphrase: 'dobre-haslo-1' });
+    const [entry] = await crypto.recipientKeys(['Anna@x.pl'], 'openpgp');
+    expect(entry?.key).toContain('BEGIN PGP PUBLIC KEY BLOCK');
   });
 });
 
