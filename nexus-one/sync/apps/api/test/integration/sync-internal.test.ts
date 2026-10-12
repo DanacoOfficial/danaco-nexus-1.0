@@ -1,11 +1,22 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { REVOKED_SESSION_PREFIX } from '@nexus/service-kit';
 import { and, eq, isNotNull } from 'drizzle-orm';
+import type { Redis } from 'ioredis';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { uuidv7 } from '../../src/common/ids';
 import { DATABASE, type Database } from '../../src/database/db';
-import { auditEvents, devices, syncEntities, syncStores } from '../../src/database/schema';
+import {
+  accounts,
+  auditEvents,
+  devices,
+  externalIdentities,
+  sessions,
+  syncEntities,
+  syncStores,
+} from '../../src/database/schema';
 import { HomeIdentityService } from '../../src/home/home-identity.service';
+import { TokensService, VALKEY } from '../../src/tokens/tokens.service';
 import { createSyncApp } from '../../src/sync/sync.module';
 import { startApp, uniqueEmail, type TestApp } from '../support/app';
 
@@ -96,6 +107,10 @@ async function counts(accountId: string) {
   };
 }
 
+async function accountRows(accountId: string) {
+  return (await db.select().from(accounts).where(eq(accounts.id, accountId))).length;
+}
+
 function remove(sub: string, secret?: string, app = sync) {
   return app.inject({
     method: 'POST',
@@ -133,9 +148,10 @@ describe('Sync data deletion for a deleted Danaco Nexus account', () => {
     const { accountId, sub } = await nexusAccount(false);
     expect((await remove(sub, SECRET)).statusCode).toBe(204);
     expect(await counts(accountId)).toEqual({ stores: 0, entities: 0, syncDevices: 0, devices: 0 });
+    expect(await accountRows(accountId)).toBe(0);
   });
 
-  it('deletes Sync devices of an account whose store is already gone', async () => {
+  it('erases an account whose store is already gone, with its devices', async () => {
     const { accountId, sub } = await nexusAccount(false);
     await db.insert(devices).values({
       id: uuidv7(),
@@ -146,48 +162,47 @@ describe('Sync data deletion for a deleted Danaco Nexus account', () => {
     });
     expect((await remove(sub, SECRET)).statusCode).toBe(204);
     expect(await counts(accountId)).toEqual({ stores: 0, entities: 0, syncDevices: 0, devices: 0 });
-    const events = await db.select().from(auditEvents).where(eq(auditEvents.accountId, accountId));
-    expect(events.filter((event) => event.type === 'sync_data_cleared')).toHaveLength(1);
+    expect(await accountRows(accountId)).toBe(0);
   });
 
-  it('deletes the Sync store, entities and Sync devices of the account only', async () => {
+  it('erases the account of the subject at once, with all its data, and no other account', async () => {
     const target = await nexusAccount(true);
     const other = await nexusAccount(true);
+    const { sessionId } = await t.app
+      .get(TokensService)
+      .createSession(target.accountId, 'nexus-one-desktop', ['ext'], {
+        ip: '10.0.0.1',
+        userAgent: 'NexusOne/154',
+      });
+    await db.insert(auditEvents).values({ type: 'browser_signin', accountId: target.accountId });
+    expect(
+      (await db.select().from(auditEvents).where(eq(auditEvents.accountId, target.accountId))).length,
+    ).toBeGreaterThan(0);
 
     const res = await remove(target.sub.toUpperCase(), SECRET);
     expect(res.statusCode).toBe(204);
     expect(res.body).toBe('');
-    expect(await counts(target.accountId)).toEqual({
-      stores: 0,
-      entities: 0,
-      syncDevices: 0,
-      devices: 1,
-    });
-    expect(await counts(other.accountId)).toEqual({
-      stores: 1,
-      entities: 2,
-      syncDevices: 1,
-      devices: 2,
-    });
 
-    const events = await db
-      .select()
-      .from(auditEvents)
-      .where(
-        and(eq(auditEvents.accountId, target.accountId), eq(auditEvents.type, 'sync_data_cleared')),
-      );
-    expect(events).toHaveLength(1);
-    expect(events[0]!.details).toEqual({ reason: 'home_account_deleted' });
-    expect(events[0]!.ip).toBeNull();
-    expect(events[0]!.userAgent).toBeNull();
+    // Nothing of the account is left: Sync data, all devices, sessions, the link to Home, and the
+    // audit log (also the entry of the erasure itself: none is written).
+    expect(await accountRows(target.accountId)).toBe(0);
+    expect(await counts(target.accountId)).toEqual({ stores: 0, entities: 0, syncDevices: 0, devices: 0 });
+    expect(await db.select().from(sessions).where(eq(sessions.accountId, target.accountId))).toEqual([]);
+    expect(
+      await db
+        .select()
+        .from(externalIdentities)
+        .where(eq(externalIdentities.accountId, target.accountId)),
+    ).toEqual([]);
+    expect(await db.select().from(auditEvents).where(eq(auditEvents.accountId, target.accountId))).toEqual([]);
+    // The access tokens of the open session stop working at once.
+    expect(await t.app.get<Redis>(VALKEY).get(`${REVOKED_SESSION_PREFIX}${sessionId}`)).toBe('1');
 
+    expect(await accountRows(other.accountId)).toBe(1);
+    expect(await counts(other.accountId)).toEqual({ stores: 1, entities: 2, syncDevices: 1, devices: 2 });
+
+    // Home may repeat the call: the account is gone, the answer stays 204.
     expect((await remove(target.sub, SECRET)).statusCode).toBe(204);
-    expect(await counts(target.accountId)).toEqual({
-      stores: 0,
-      entities: 0,
-      syncDevices: 0,
-      devices: 1,
-    });
   });
 });
 

@@ -1,6 +1,7 @@
 # ADR-0040: Decyzje właściciela z 30.09.2026 — platformy, hosting, ochrona, klucze, Android
 
-- Status: zaakceptowana
+- Status: zaakceptowana; pkt 2 zmieniony decyzją właściciela z 12.10.2026 (pozycja 38 rejestru): bez Helm i Terraform,
+  wdrożenie przez Docker Compose i skrypty wydań
 - Data: 2026-09-30
 
 ## Decyzje
@@ -8,7 +9,9 @@
 2. **Hosting usług produkcyjnych** (Account, Sync, Cloud, Assistant, serwer aktualizacji):
    serwer `danaco-nexus`, tak jak usługi Danaco Nexus — jednostki systemd, brama Caddy
    (`/etc/caddy/witryny/*.caddy`), wspólne PostgreSQL 18 i Valkey z `/danaco/uslugi`.
-   Warstwa Helm/Terraform zostaje jako opcja, nie jest ścieżką wdrożenia.
+   ~~Warstwa Helm/Terraform zostaje jako opcja, nie jest ścieżką wdrożenia.~~ Od 12.10.2026 (decyzja właściciela, pozycja 38):
+   Nexus One nie ma Helm ani Terraform; wdrożenie to Docker Compose (stos `infrastruktura/deploy/stos`) i skrypty wydań.
+   Usunięcie warstwy w commicie `f0625ce` jest więc zgodne z decyzją.
 3. **Ochrona przed złośliwymi stronami:** otwarte listy zagrożeń domyślnie, Google Safe
    Browsing jako wybór użytkownika (opt-in) — uzupełnienie ADR-0010.
 4. **Klucze kryptograficzne:** klucz CUP serwera aktualizacji i klucz OpenPGP repozytoriów

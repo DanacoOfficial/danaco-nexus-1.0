@@ -48,6 +48,12 @@ nie zależy od planu, więc żaden punkt Sync nie jest przez limity wyłączany.
 dawne `plus`, `pro`, `business` zamienione na `standard`, `professional`, `ultra`); nic jej nie
 zapisuje, plan żyje tylko w Home.
 
+## Usunięcie konta
+
+`POST /wewnetrzne/konta/{sub}/usun` (sekret `X-Nexus-One-Sekret`) kasuje od razu konto Nexus One powiązane z `sub` razem ze
+wszystkimi danymi: magazyn Sync, urządzenia, sesje, powiązanie z Home i dziennik audytowy (ADR-0070). Nic nie zostaje, także
+wpis o samym usunięciu. Brak opłaty nie usuwa danych Sync, bo plan bezpłatny je obejmuje (ADR-0071).
+
 ## Unieważnienie tokenów Home
 
 Token Home, który Home odrzuca przy odczycie planu (401), dostaje w Sync 401 `token_revoked` w ciągu minuty. Wylogowanie

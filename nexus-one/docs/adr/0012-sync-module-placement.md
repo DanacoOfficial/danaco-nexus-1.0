@@ -24,7 +24,7 @@ Serwer Sync (ADR-0005) potrzebuje tożsamości konta i urządzeń (Account) oraz
 
 Wariant środkowy: kod w `sync/src/sync/` (schemat bazy `sync`), dwa punkty wejścia:
 `main.ts` (API kont) i `sync-main.ts` (endpoint `/chrome-sync/command`), osobne Deploymenty w Helm
-i osobne HPA. Tokeny dostępu weryfikowane lokalnie przez JWKS, bez wywołań sieciowych.
+i osobne HPA (Helm usunięty decyzją właściciela z 12.10.2026, ADR-0040; dwa procesy działają dziś w osobnych kontenerach Compose). Tokeny dostępu weryfikowane lokalnie przez JWKS, bez wywołań sieciowych.
 
 ## Konsekwencje
 

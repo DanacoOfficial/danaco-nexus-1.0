@@ -6,7 +6,8 @@
 > `danaco-nexus` przez systemd + `docker compose`, po jednym stosie na etap (przedsionek,
 > produkcja), za Caddy Nexusa. Opis i polecenia: `../deploy/stos/README.md`. Dawne warianty
 > (`compose/`, `nginx/`, `helm/`, `terraform/`, usługi `cloud-api` i `assistant-api`) usunięto
-> 11.10.2026; historia zostaje w git.
+> 11.10.2026; historia zostaje w git. Decyzja właściciela z 12.10.2026 (ADR-0040 pkt 2): Nexus One nie ma
+> Helm ani Terraform; wdrożenie to Docker Compose i skrypty wydań.
 
 ## Wymagania
 - Obrazy `account-api` (także `sync-api`) i `update-server` budowane przez wydania Nexus 1.0

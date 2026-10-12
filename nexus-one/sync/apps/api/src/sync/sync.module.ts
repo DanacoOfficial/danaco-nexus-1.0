@@ -11,6 +11,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { createLocalJWKSet, type JWTHeaderParameters } from 'jose';
 import type { Logger } from 'pino';
 import { coreProviders } from '../app.module.js';
+import { AccountErasureService } from '../accounts/account-erasure.service.js';
 import { Clock } from '../common/clock.js';
 import type { AccountConfig } from '../config.js';
 import { HomeLinks } from '../home/home-links.js';
@@ -54,6 +55,7 @@ export class SyncModule {
       providers: [
         ...shared,
         SyncService,
+        AccountErasureService,
         HomeClient,
         HomeLinks,
         {

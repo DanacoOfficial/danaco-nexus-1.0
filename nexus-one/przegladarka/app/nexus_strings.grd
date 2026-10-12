@@ -270,7 +270,7 @@
       <message name="IDS_NEXUS_SETTINGS_TITLE" desc="Heading of the Nexus settings page.">
         Nexus settings
       </message>
-      <message name="IDS_NEXUS_SETTINGS_MANAGE_ACCOUNT" desc="Opens the Nexus Account portal.">
+      <message name="IDS_NEXUS_SETTINGS_MANAGE_ACCOUNT" desc="Opens the account panel of Nexus Home.">
         Manage account
       </message>
       <message name="IDS_NEXUS_SETTINGS_PROFILE" desc="Heading of the profile kind on the settings page.">
@@ -286,7 +286,13 @@
         Nexus account
       </message>
       <message name="IDS_NEXUS_WELCOME_ACCOUNT_HINT" desc="Explains what signing in gives on the first-run page.">
-        Sign in to sync bookmarks, passwords and collections and to use Cloud and the assistant.
+        Sign in with your Nexus account (the @nexus.mail.pl address) to sync bookmarks, passwords and collections and to use Cloud and the assistant.
+      </message>
+      <message name="IDS_NEXUS_WELCOME_ACCOUNT_NOTE" desc="Tells where the account is created: the browser has no registration of its own, Nexus Home does it.">
+        No account yet? You create it in Nexus Home: the @nexus.mail.pl address is your account, your mailbox and your browser account.
+      </message>
+      <message name="IDS_NEXUS_WELCOME_CREATE_ACCOUNT" desc="Button that opens the registration page of Nexus Home.">
+        Create account
       </message>
       <message name="IDS_NEXUS_WELCOME_SIGNED_IN" desc="Shown on the first-run page when an account is signed in.">
         You are signed in.
@@ -304,7 +310,7 @@
         Family — for a child, filtered by a parent
       </message>
       <message name="IDS_NEXUS_WELCOME_PROFILE_LOCKED" desc="Shown when the profile kind is managed and cannot be changed here.">
-        This profile is managed; its kind is changed in Nexus Account.
+        This profile is managed; its kind is changed in Nexus Home.
       </message>
       <message name="IDS_NEXUS_WELCOME_START" desc="Button that finishes the first-run page.">
         Start browsing

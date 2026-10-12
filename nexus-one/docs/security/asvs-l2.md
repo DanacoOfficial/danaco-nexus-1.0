@@ -20,7 +20,7 @@ dowodu. Uwierzytelnianie hasłem, MFA, passkeys i eksport danych realizuje Nexus
 | V11 Kryptografia | KEK dla sekretów w bazie, TLS 1.3, CUP P-256 (klucz 2), podpis pakietów OpenPGP, token odświeżania w OSCrypt | `nexus.conf`, testy CUP, `apt`/`dnf` z weryfikacją podpisu (1.10) | dowód z 1.10; otwarte: podpis kodu Authenticode (B-05), Developer ID (B-09) |
 | V12 Komunikacja | TLS 1.3 na brzegu, HSTS preload | brama Caddy (repozytorium platformy) | poza zakresem tego repozytorium |
 | V13 Konfiguracja | zmienne walidowane przy starcie, sekrety poza repozytorium, obrazy bez menedżerów pakietów, non-root | gitleaks 0, Trivy 0 High/Critical (30.09) | dowód z 30.09; Helm nieużywany (ADR-0040) |
-| V14 Ochrona danych | czyszczenie Sync po usunięciu konta w Home (kolejka Home, `POST /wewnetrzne/konta/{sub}/usun`); hasła w Sync tylko zaszyfrowane E2E | testy Sync; przebieg Home → Sync na przedsionku nie sprawdzony | otwarte: przebieg na żywo; eksport danych w Home (NH-016) |
+| V14 Ochrona danych | usunięcie konta w Home kasuje od razu konto Nexus One ze wszystkimi danymi i dziennikiem audytowym (ADR-0070; kolejka Home, `POST /wewnetrzne/konta/{sub}/usun`); hasła w Sync tylko zaszyfrowane E2E | testy Sync; przebieg Home → Sync na przedsionku nie sprawdzony | otwarte: przebieg na żywo; eksport danych w Home (NH-016) |
 | V15 Bezpieczne kodowanie i architektura | model zagrożeń, zależności bez znanych podatności | `threat-model.md`, osv-scanner 0 (30.09) | dowód z 30.09 |
 | V16 Logowanie i obsługa błędów | pino JSON, bez sekretów w logach | redakcja w kolektorze OTel | dowód z 30.09; audyt zdarzeń bezpieczeństwa konta jest w Home |
 | V17 WebRTC | — | nie dotyczy | — |
