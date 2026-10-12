@@ -171,8 +171,11 @@ services:
       MAIL_HOST_IPV6: ${MAIL_HOST_IPV6:-}
       REPORT_DOMAIN: ${PRIMARY_DOMAIN}
       DNS_RESOLVER: ${DNS_RESOLVER:-127.0.0.11:53}
-      # The list the mail server's plan uses for the lower sending limit of new mailboxes.
-      NEW_ACCOUNT_LIST: ${NEW_ACCOUNT_LIST:-new-accounts}
+      # Nexus Home creates the personal mailbox `<login>@PERSONAL_MAIL_DOMAIN` (token, ADR-0100) and reports deleted
+      # accounts (secret, ADR-0102). Both routes are reached on the internal network only; the gateway does not publish them.
+      PERSONAL_MAIL_DOMAIN: ${PERSONAL_MAIL_DOMAIN:-nexus.mail.pl}
+      HOME_SERVICE_TOKENS_FILE: /run/secrets/home_service_token
+      HOME_EVENT_SECRETS_FILE: /run/secrets/home_event_secret
       # MTA-STS mode of the policy served for hosted domains: `testing` until deliveries were observed.
       MTA_STS_MODE: ${MTA_STS_MODE:-testing}
       OFFER_POP3: ${OFFER_POP3:-true}
@@ -183,6 +186,8 @@ services:
         control_plane_database_url,
         control_plane_service_token,
         booking_service_token,
+        home_service_token,
+        home_event_secret,
         webhook_secret,
         home_app_key,
         mail_token_signing_key,
@@ -211,8 +216,8 @@ services:
       postgres: { condition: service_healthy }
       control-plane: { condition: service_healthy }
 
-  # Periodic control-plane jobs: flush-push and wake-snoozed every minute; end-probations, sync-accounts and
-  # collect-reports hourly; apply-retention, apply-limits, purge-trace, purge-reports, advance-dkim and
+  # Periodic control-plane jobs: flush-push and wake-snoozed every minute; sync-accounts and
+  # collect-reports hourly; apply-retention, purge-trace, purge-reports, advance-dkim and
   # reseal-credentials daily.
   maintenance:
     <<: *service
@@ -320,6 +325,9 @@ secrets:
   control_plane_database_url: { file: ./secrets/control_plane_database_url }
   control_plane_service_token: { file: ./secrets/control_plane_service_token }
   booking_service_token: { file: ./secrets/booking_service_token }
+  # Shared with Nexus Home: the token of its mailbox route and the secret of its account events.
+  home_service_token: { file: ./secrets/home_service_token }
+  home_event_secret: { file: ./secrets/home_event_secret }
   stalwart_admin_password: { file: ./secrets/stalwart_admin_password }
   stalwart_system_password: { file: ./secrets/stalwart_system_password }
   webhook_secret: { file: ./secrets/webhook_secret }

@@ -14,6 +14,17 @@ Wpisy generuje release-please z commitów Conventional Commits.
   skrzynki, aliasy, listy dystrybucyjne, okres próbny nowych kont, karencja usuniętych adresów,
   legal hold, message trace z podpisanych webhooków, dziennik audytu, OpenAPI 3.1.
 
+## Realizacja (runda 2, 12.10.2026)
+
+### Added
+
+- Sekrety `home_service_token` i `home_event_secret` (trasa skrzynki i zdarzenia konta Nexus Home, ADR-0100 i ADR-0102) oraz zmienna `PERSONAL_MAIL_DOMAIN` w stosie.
+
+### Removed
+
+- Nakładka `compose.captcha.yaml` i sekret `turnstile_secret_key` (captcha jest w Nexus Home, ADR-0094 zastąpiona).
+- Zadania `end-probations` i `apply-limits` w `maintenance.sh` oraz zmienna `NEW_ACCOUNT_LIST`: poczta bez limitów zależnych od planu (decyzja 37, ADR-0101).
+
 ## Realizacja (A2, część funkcjonalna, 11.10.2026)
 
 ### Added

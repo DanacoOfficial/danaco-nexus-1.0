@@ -1,6 +1,6 @@
 # ADR-0022: Samoobsługowe zakładanie skrzynek (Account Center)
 
-- Status: zastąpiona w części dotyczącej Account Center przez ADR-0105 (decyzje 33 i 34: skrzynka powstaje razem z kontem w Nexus Home, Account Center jej nie zakłada); adres logowania i tokeny zmienione przez ADR-0031 (pierwsza skrzynka konta Home w płaszczyźnie sterowania)
+- Status: zastąpiona w części zakładania skrzynki osobistej: skrzynkę zakłada Nexus Home razem z kontem (decyzje właściciela 33, 34; ADR-0100 i ADR-0104 — serwer, ADR-0105 — Account Center); adres logowania i tokeny zmienione przez ADR-0031 (pierwsza skrzynka konta Home w płaszczyźnie sterowania).
 - Data: 2026-09-30
 
 ## Kontekst

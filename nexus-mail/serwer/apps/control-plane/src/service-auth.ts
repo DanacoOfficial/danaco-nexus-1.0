@@ -83,6 +83,61 @@ export class BookingServiceGuard implements CanActivate {
   }
 }
 
+/**
+ * The token of Nexus Home for the account routes `/v1/service/accounts/{sub}/…` (`HOME_SERVICE_TOKENS`,
+ * ADR-0100): separate from the service tokens of the administration, so a leak at one side opens nothing of the
+ * other. Without any configured it opens nothing. The actor in the audit log is `home`.
+ */
+@Injectable()
+export class HomeServiceGuard implements CanActivate {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly limiter: RequestLimiter,
+  ) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    const request = context.switchToHttp().getRequest<ServiceRequest>();
+    const header = request.headers['authorization'] ?? '';
+    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    if (!token || !matchesAnyToken(token, this.config.HOME_SERVICE_TOKENS)) {
+      // Wrong tokens are counted per client address, so guessing is slowed down.
+      const address = request.ip ?? 'unknown';
+      this.limiter.assertOpen(RATE_RULES.badToken, address);
+      this.limiter.record(RATE_RULES.badToken, address);
+      throw new DomainProblem(401, 'unauthorized', 'Service token missing or invalid');
+    }
+    this.limiter.take(RATE_RULES.homeService, 'home');
+    request.actor = 'home';
+    return true;
+  }
+}
+
+/**
+ * The shared secret of Nexus Home for its account events (`HOME_EVENT_SECRETS`, header `X-Nexus-Sekret`,
+ * ADR-0102). Without any configured it opens nothing. The actor in the audit log is `home`.
+ */
+@Injectable()
+export class HomeEventGuard implements CanActivate {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly limiter: RequestLimiter,
+  ) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    const request = context.switchToHttp().getRequest<ServiceRequest>();
+    const secret = request.headers['x-nexus-sekret'] ?? '';
+    if (!secret || !matchesAnyToken(secret, this.config.HOME_EVENT_SECRETS)) {
+      const address = request.ip ?? 'unknown';
+      this.limiter.assertOpen(RATE_RULES.badToken, address);
+      this.limiter.record(RATE_RULES.badToken, address);
+      throw new DomainProblem(401, 'unauthorized', 'Event secret missing or invalid');
+    }
+    this.limiter.take(RATE_RULES.homeService, 'home-events');
+    request.actor = 'home';
+    return true;
+  }
+}
+
 /** Subject of the verified user token (set by `UserTokenGuard`). */
 export const Subject = createParamDecorator((_data: unknown, context: ExecutionContext): string => {
   const subject = context.switchToHttp().getRequest<UserRequest>().subject;

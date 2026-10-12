@@ -38,7 +38,6 @@
     "maxMessageSizeBytes": 52428800,
     "maxRecipients": 100,
     "futureReleaseMaxDays": 30,
-    "outbound": { "perHour": 100, "perDay": 400, "newAccountPerDay": 30, "newAccountList": "nowe-skrzynki" },
     "warmupMessagesPerDay": null
   },
   "sieve": { "maxRedirects": 3, "maxOutMessages": 3 },

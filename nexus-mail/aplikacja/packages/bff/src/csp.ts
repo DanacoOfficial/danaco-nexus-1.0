@@ -3,24 +3,17 @@
  * only to the webmail's own origin (the BFF proxies JMAP), message bodies only in same-origin
  * frames that carry their own sandboxed policy (ADR-0020), and no embedding by other sites.
  */
-export function contentSecurityPolicy(
-  nonce: string,
-  development: boolean,
-  secureOrigin = true,
-  options: { turnstile?: boolean } = {},
-): string {
-  // The Turnstile widget (ADR-0094) loads a script from Cloudflare, shows its challenge in a frame and talks to it.
-  const turnstile = options.turnstile === true;
+export function contentSecurityPolicy(nonce: string, development: boolean, secureOrigin = true): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ''}${turnstile ? ' https://challenges.cloudflare.com' : ''}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ''}`,
     `style-src 'self' 'nonce-${nonce}'`,
     // React sets `style` attributes (virtualised list positions); attributes cannot carry a nonce.
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    turnstile ? "connect-src 'self' https://challenges.cloudflare.com" : "connect-src 'self'",
-    turnstile ? "frame-src 'self' https://challenges.cloudflare.com" : "frame-src 'self'",
+    "connect-src 'self'",
+    "frame-src 'self'",
     "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
