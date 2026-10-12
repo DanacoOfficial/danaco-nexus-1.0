@@ -255,7 +255,8 @@ def account_delegate_state(pinned: str, version: str) -> list[tuple[str, str]]:
     """Android risk of docs/android-plan.md: NexusAccountManagerDelegate implements today's
     AccountManagerDelegate, which kMigrateAccountManagerDelegate moves to a new shape."""
     rows: list[tuple[str, str]] = []
-    flag = re.compile(r"BASE_FEATURE\(kMigrateAccountManagerDelegate,\s*(base::FEATURE_\w+)\)")
+    # Tolerates the macro with or without a name string: the default is the first FEATURE_ token.
+    flag = re.compile(r"BASE_FEATURE\(\s*kMigrateAccountManagerDelegate\s*,[^;]*?(base::FEATURE_\w+)", re.S)
     for label, tag in (("przypięta", pinned), ("nowa", version)):
         text = upstream_text(tag, MIGRATE_FLAG_PATH)
         match = flag.search(text) if text else None

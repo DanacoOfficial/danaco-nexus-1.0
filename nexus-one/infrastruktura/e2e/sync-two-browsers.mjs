@@ -148,7 +148,8 @@ async function createNexusData(context) {
   await web.goto('https://example.com/');
   const page = await context.newPage();
   await page.goto('chrome://nexus-settings/');
-  await page.waitForFunction(() => !!globalThis.chrome?.send);
+  // The page builds its bridge (and its cr.webUIResponse) once the element is defined.
+  await page.waitForFunction(() => !!customElements.get('nexus-settings-app') && !!globalThis.chrome?.send);
   await bridgeCall(page, 'createCollection', `${marker} collection`);
   await bridgeCall(page, 'saveWorkspace', `${marker} workspace`);
   console.log('OK   first browser: collection and workspace created');
@@ -159,7 +160,8 @@ async function createNexusData(context) {
 async function waitForNexusData(context) {
   const page = await context.newPage();
   await page.goto('chrome://nexus-settings/');
-  await page.waitForFunction(() => !!globalThis.chrome?.send);
+  // The page builds its bridge (and its cr.webUIResponse) once the element is defined.
+  await page.waitForFunction(() => !!customElements.get('nexus-settings-app') && !!globalThis.chrome?.send);
   const deadline = Date.now() + 180_000;
   for (;;) {
     const collections = await bridgeCall(page, 'listCollections');
@@ -178,7 +180,8 @@ async function waitForNexusData(context) {
 async function historyArrived(context) {
   const page = await context.newPage();
   await page.goto('chrome://nexus-settings/');
-  await page.waitForFunction(() => !!globalThis.chrome?.send);
+  // The page builds its bridge (and its cr.webUIResponse) once the element is defined.
+  await page.waitForFunction(() => !!customElements.get('nexus-settings-app') && !!globalThis.chrome?.send);
   const deadline = Date.now() + 90_000;
   while (Date.now() < deadline) {
     const entries = await bridgeCall(page, 'queryHistory', 'example.com');
