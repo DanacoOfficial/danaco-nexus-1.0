@@ -1,14 +1,14 @@
-# Changelog
+# Dziennik zmian
 
-All notable changes follow [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/).
+Istotne zmiany systemu projektowego Nexus One według [Keep a Changelog](https://keepachangelog.com/) i [Semantic Versioning](https://semver.org/).
 
 ## [1.0.0] - 2026-09-29
 
-### Added
+### Dodano
 
-- W3C design tokens: OKLCH palette, typography, spacing, radius, shadow, elevation, motion, z-index, opacity.
-- Themes Light, Dark, AMOLED and Midnight with automated WCAG 2.2 AA contrast verification.
-- Builds to CSS custom properties, Tailwind 4 theme, TypeScript and a Chromium C++ header.
-- Motion system restricted to transform/opacity with reduced-motion handling.
-- 18 components in Lit and React with identical visuals (visual parity suite) and axe checks.
-- Nexus One logo (4 directions, selected "Continuous N") and generated platform, store and Chromium assets.
+- Tokeny projektowe W3C: paleta OKLCH, typografia, odstępy, promienie, cienie, elewacja, ruch, z-index, nieprzezroczystość.
+- Motywy Light, Dark, AMOLED i Midnight z automatyczną kontrolą kontrastu WCAG 2.2 AA.
+- Budowa do zmiennych CSS, motywu Tailwind 4, TypeScript i nagłówka C++ dla Chromium.
+- System ruchu ograniczony do `transform` i `opacity`, z obsługą ograniczenia ruchu.
+- 18 komponentów w Lit i React o identycznym wyglądzie (testy zgodności wizualnej) i kontrolą axe.
+- Znak Nexus One (cztery kierunki; kierunek wybrany później zmieniono na „Satelita” na gradiencie „Laguna”) oraz generowane zasoby platform, sklepów i Chromium.

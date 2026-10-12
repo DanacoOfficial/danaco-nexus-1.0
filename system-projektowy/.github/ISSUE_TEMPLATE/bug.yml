@@ -1,28 +1,28 @@
-name: Bug report
-description: Something renders or behaves incorrectly
+name: Zgłoszenie błędu
+description: Coś wyświetla się lub działa nieprawidłowo
 labels: [bug]
 body:
   - type: input
     id: component
     attributes:
-      label: Component or token
+      label: Komponent lub token
     validations:
       required: true
   - type: dropdown
     id: implementation
     attributes:
-      label: Implementation
-      options: [Lit, React, Both, Tokens only]
+      label: Implementacja
+      options: [Lit, React, Obie, Tylko tokeny]
     validations:
       required: true
   - type: dropdown
     id: theme
     attributes:
-      label: Theme
-      options: [Light, Dark, AMOLED, Midnight, All]
+      label: Motyw
+      options: [Light, Dark, AMOLED, Midnight, Wszystkie]
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce and expected result
+      label: Kroki odtworzenia i oczekiwany wynik
     validations:
       required: true
