@@ -122,9 +122,11 @@ Plan: [Decyzje właściciela z 30.09.2026](../../docs/adr/0040-owner-decisions-2
 scripts/build.sh android-arm64 chrome_public_apk chrome_public_bundle
 scripts/package-android.sh [--require-signature] android-arm64 ../dist
 scripts/publish-play.sh ../dist/android/NexusOne-<wersja>-android-arm64.aab   # wersja robocza ścieżki wewnętrznej
+../infrastruktura/deploy/publish-android.sh przedsionek ../dist/android      # plik APK na serwer: przedsionek, potem produkcja
 ```
 
-Wynik w `../dist/android`: APK (klucz wydania), AAB (klucz wysyłkowy) i `SHA256SUMS-android-arm64`. Klucze i konto usługi Google Play to pliki (`NEXUS_ONE_ANDROID_*`, `NEXUS_ONE_PLAY_KEY`). Nie zbudowano
+Wynik w `../dist/android`: APK (klucz wydania), AAB (klucz wysyłkowy) i `SHA256SUMS-android-arm64`. APK na serwer publikuje `infrastruktura/deploy/publish-android.sh`
+([Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](../../docs/adr/0077-android-apk-publication.md)); AAB trafia do Google Play przez `publish-play.sh`. Klucze i konto usługi Google Play to pliki (`NEXUS_ONE_ANDROID_*`, `NEXUS_ONE_PLAY_KEY`). Nie zbudowano
 (pierwszy etap planu Androida niewykonany; wiersz „Android” w [Blokady](../../BLOCKERS.md)).
 
 ---
