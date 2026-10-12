@@ -98,7 +98,7 @@ export async function checkAvailability(
 
 /**
  * Site key of the captcha widget when the platform asks for a captcha at mailbox creation (ADR-0094), otherwise
- * null. A platform that does not know the endpoint (404) is treated as having no captcha.
+ * null. A platform that does not know the endpoint (404) or refuses it is treated as having no captcha.
  */
 export async function captchaSiteKey(context: MailboxContext, sessionId: string | undefined): Promise<string | null> {
   const token = await userToken(context, sessionId);
@@ -112,7 +112,9 @@ export async function captchaSiteKey(context: MailboxContext, sessionId: string 
       ? settings.siteKey || null
       : null;
   } catch (error) {
-    if (error instanceof CenterError && error.status === 404) return null;
+    // The settings are a convenience of the overview: a platform that does not know them (404) or fails on them
+    // must not hide the person's mailboxes. Without a widget the creation is refused with `captcha-required`.
+    if (error instanceof CenterError && error.status !== 401) return null;
     throw error;
   }
 }

@@ -42,6 +42,8 @@ export async function attempt(counters: Counters, limit: Limit, key: string): Pr
   if (used === 1) await counters.expire(storageKey, limit.windowSeconds);
   if (used <= limit.points) return { allowed: true, retryAfterSeconds: 0 };
   const left = counters.ttl ? await counters.ttl(storageKey) : limit.windowSeconds;
+  // A key without an expiry (the first hit stopped between the count and the expiry) would block for ever.
+  if (left === -1) await counters.expire(storageKey, limit.windowSeconds);
   return { allowed: false, retryAfterSeconds: left > 0 ? left : limit.windowSeconds };
 }
 

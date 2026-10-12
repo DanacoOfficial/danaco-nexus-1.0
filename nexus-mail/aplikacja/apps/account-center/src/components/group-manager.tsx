@@ -24,9 +24,13 @@ export function GroupManager({ t, domains }: { t: Record<MessageKey, string>; do
   const [failure, setFailure] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const response = await fetch(withBasePath('/api/groups'), { headers: HEADERS });
-    const body: unknown = response.ok ? await response.json() : [];
-    setList(Array.isArray(body) ? (body as Group[]) : []);
+    try {
+      const response = await fetch(withBasePath('/api/groups'), { headers: HEADERS });
+      const body: unknown = response.ok ? await response.json() : [];
+      setList(Array.isArray(body) ? (body as Group[]) : []);
+    } catch {
+      setList([]);
+    }
   }, []);
 
   useEffect(() => {
@@ -35,17 +39,22 @@ export function GroupManager({ t, domains }: { t: Record<MessageKey, string>; do
 
   async function send(url: string, method: string, body?: unknown) {
     setFailure(null);
-    const response = await fetch(url, {
-      method,
-      headers: HEADERS,
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    if (!response.ok) {
-      setFailure(await problemMessage(response, t));
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: HEADERS,
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      if (!response.ok) {
+        setFailure(await problemMessage(response, t));
+        return false;
+      }
+      await load();
+      return true;
+    } catch {
+      setFailure(t.genericError);
       return false;
     }
-    await load();
-    return true;
   }
 
   async function create() {
