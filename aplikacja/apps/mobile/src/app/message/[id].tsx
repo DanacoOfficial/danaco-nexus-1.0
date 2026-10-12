@@ -338,10 +338,11 @@ export default function MessageScreen() {
   };
 
   /** The message goes to spam and, when the person gave an address, a report with the message attached is written. */
-  const reportPhishing = () => {
+  const reportPhishing = async () => {
     if (!view) return;
-    void act('spam');
     const report = phishingReport(view, userSettings.phishingReportAddress, t('mail.phishingReportSubject'));
+    // Moving the message to spam leaves this screen; the report opens after that, or the screen would close it again.
+    await act('spam');
     if (report?.kind === 'fields') {
       hand(report.fields);
       router.push('/compose');
@@ -464,7 +465,7 @@ export default function MessageScreen() {
           {view.senderWarnings.map((warning) => (
             <Text key={warning} style={styles.warningText}>{`• ${t(`mail.warn.${warning}`)}`}</Text>
           ))}
-          <Button title={t('mail.reportPhishing')} size="sm" onPress={reportPhishing} />
+          <Button title={t('mail.reportPhishing')} size="sm" onPress={() => void reportPhishing()} />
         </View>
       ) : null}
       {stored ? (
@@ -524,7 +525,7 @@ export default function MessageScreen() {
         <Button title={t('actions.archive')} size="sm" onPress={() => void act('archive')} />
         <Button title={t('actions.delete')} size="sm" variant="danger" onPress={() => void act('delete')} />
         <Button title={t('mail.reportSpam')} size="sm" onPress={() => void act('spam')} />
-        <Button title={t('mail.reportPhishing')} size="sm" onPress={reportPhishing} />
+        <Button title={t('mail.reportPhishing')} size="sm" onPress={() => void reportPhishing()} />
         <Button
           title={starred ? t('mail.unstar') : t('mail.star')}
           size="sm"
