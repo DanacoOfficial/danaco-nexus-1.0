@@ -1,6 +1,6 @@
 # ADR-0002: Wiadomości „plan wznowiony” i „nowe logowanie” za przełącznikiem
 
-- Status: proponowana (decyzja właściciela otwarta: wiadomości kont i płatności, plan 3.3)
+- Status: przyjęta; decyzja właściciela 62 (12.10.2026) włączyła wiadomości domyślnie — `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` ma teraz wartość domyślną `true` i służy do wyłączenia na etapie testowym
 - Data: 2026-10-11
 - Dotyczy: `backend/nexus_home/poczta/nowe_logowanie.py`, `platnosci/powiadomienia.py`, `platnosci/zdarzenia.py`, `models/znane_urzadzenia.py`
 

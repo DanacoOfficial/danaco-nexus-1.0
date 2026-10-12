@@ -44,7 +44,7 @@ from nexus_home.platnosci.zdarzenia import POMINIETE_CENA_NEXUSA, POMINIETE_OBCE
 
 PASSWORD = "bardzo-tajne-haslo-2026"
 HEADERS = {"X-Nexus-Request": "1"}
-ZGODY = {"zgoda_regulamin": True, "zgoda_natychmiastowe": True}
+ZGODY = {"zgoda_regulamin": True, "zgoda_natychmiastowe": True, "zgoda_kwota_brutto": True}
 # Konto zalogowane w testach; subskrypcja jest kluczowana identyfikatorem konta.
 KONTO_TESTOWE = "0d9f6c1e-7a52-4b8e-9c33-5e1a2b7d4f60"
 ADRES_TESTOWY = "konto-testowe@example.com"
@@ -53,14 +53,14 @@ KLUCZ_TESTOWY = "sk_test_atrapa"
 SEKRET_TESTOWY = "whsec_atrapa_testowa"
 CENA_MIESIAC = "price_test_professional_miesiac"
 CENA_ROK = "price_test_professional_rok"
-KLUCZ_MIESIAC = "nexus_professional_month"
-KLUCZ_ROK = "nexus_professional_year"
+KLUCZ_MIESIAC = "nexus_professional_month_brutto"
+KLUCZ_ROK = "nexus_professional_year_brutto"
 # Ceny w atrapie Stripe: klucz wyszukiwania → identyfikator ceny (ceny planów płatnych).
 CENY_STRIPE = {
     KLUCZ_MIESIAC: CENA_MIESIAC,
     KLUCZ_ROK: CENA_ROK,
-    "nexus_premium_month": "price_test_premium_miesiac",
-    "nexus_ultra_month": "price_test_ultra_miesiac",
+    "nexus_premium_month_brutto": "price_test_premium_miesiac",
+    "nexus_ultra_month_brutto": "price_test_ultra_miesiac",
 }
 KLIENT_STRIPE = "cus_test_1"
 SUBSKRYPCJA_STRIPE = "sub_test_1"
@@ -144,7 +144,8 @@ def sesja_doladowania(
         "mode": "payment",
         "payment_status": "paid",
         "customer": KLIENT_STRIPE,
-        "amount_total": kwota_gr,
+        # Stripe pobiera brutto: netto z cennika doładowań i VAT 23% (decyzja 63).
+        "amount_total": kwota_gr * 123 // 100,
         "metadata": {
             "uzytkownik": konto,
             "doladowanie": "1",
@@ -457,8 +458,8 @@ def test_zakup_uzywa_ceny_z_konfiguracji(
     sesja = atrapa.sesje_checkout[-1]
     assert sesja["line_items"] == [{"price": CENA_ROK, "quantity": 1}]
     assert sesja["mode"] == "subscription" and sesja["client_reference_id"] == KONTO_TESTOWE
-    # Ceny planów w Stripe są netto: VAT dolicza Stripe Tax z adresu klienta.
-    assert sesja["automatic_tax"] == {"enabled": True}
+    # Decyzja 63: Stripe Tax wyłączony; ceny planów w Stripe są brutto (VAT dolicza Nexus Home).
+    assert "automatic_tax" not in sesja
     assert sesja["billing_address_collection"] == "required"
     assert sesja["customer_update"] == {"address": "auto", "name": "auto"}
     assert "1" not in json.dumps(sesja.get("amount", ""))
@@ -1334,18 +1335,18 @@ def test_cennik_pomija_klucz_wycofanego_pakietu_z_ostrzezeniem(caplog: pytest.Lo
     # Nadpisanie klucza ze środowiska zastępuje klucz domyślny; pozostałe zostają.
     assert ustawienia.klucz_ceny("premium", "miesiac") == "nexus_premium_inna"
     assert ustawienia.plan_dla_klucza("nexus_premium_inna") == ("premium", "miesiac")
-    assert ustawienia.klucz_ceny("ultra", "rok") == "nexus_ultra_year"
+    assert ustawienia.klucz_ceny("ultra", "rok") == "nexus_ultra_year_brutto"
 
 
 def test_klucze_cen_jak_w_nexus_2() -> None:
-    """Klucze wyszukiwania cen Stripe planów płatnych — te same co w cenniku Nexus 2.0."""
+    """Klucze wyszukiwania cen Stripe planów płatnych: ceny brutto z przyrostkiem ``_brutto`` (decyzja 63)."""
     ustawienia = UstawieniaPlatnosci()
     for plan in ("standard", "premium", "professional", "ultra"):
-        assert ustawienia.klucz_ceny(plan, "miesiac") == f"nexus_{plan}_month"
-        assert ustawienia.klucz_ceny(plan, "rok") == f"nexus_{plan}_year"
+        assert ustawienia.klucz_ceny(plan, "miesiac") == f"nexus_{plan}_month_brutto"
+        assert ustawienia.klucz_ceny(plan, "rok") == f"nexus_{plan}_year_brutto"
     assert (
         ustawienia.klucz_ceny("free", "miesiac") == ""
-        and ustawienia.plan_dla_klucza("nexus_business_month") is None
+        and ustawienia.plan_dla_klucza("nexus_business_month_brutto") is None
     )
 
 
@@ -1398,7 +1399,7 @@ KONTO_KLIENTA = "5b0c3a52-6f1e-4c8e-9d7a-2f4e8b1c9a10"
 
 
 def subskrypcja_klienta(
-    status: str, plan: str = "premium", cena: str = CENA_PREMIUM, klucz: str = "nexus_premium_month"
+    status: str, plan: str = "premium", cena: str = CENA_PREMIUM, klucz: str = "nexus_premium_month_brutto"
 ) -> dict[str, Any]:
     """Subskrypcja klienta z ceną rozwiniętą do obiektu (identyfikator i klucz wyszukiwania)."""
     return {
@@ -1577,7 +1578,7 @@ def test_odnowienie_po_zmianie_planu_w_portalu_bierze_plan_z_bazy(
 ) -> None:
     """Zmiana planu w portalu nie zmienia metadanych subskrypcji: faktura odnowienia wskazuje plan
     sprzed zmiany, a rozstrzyga plan zapisany w bazie ze zdarzenia subskrypcji."""
-    zmieniona = subskrypcja_klienta("active", "premium", "price_ultra", "nexus_ultra_month")
+    zmieniona = subskrypcja_klienta("active", "premium", "price_ultra", "nexus_ultra_month_brutto")
     wyslij_zdarzenie(client, zdarzenie("customer.subscription.updated", zmieniona, "evt_zmiana_1"))
     faktura = {
         **faktura_subskrypcji("in_ultra_1", 88_900, "subscription_cycle"),
@@ -1596,8 +1597,14 @@ def test_plan_z_faktury_pomija_zwrot_za_poprzedni_plan() -> None:
     faktura = {
         "lines": {
             "data": [
-                {"amount": -1_900, "price": {"id": "price_premium", "lookup_key": "nexus_premium_month"}},
-                {"amount": 4_900, "price": {"id": "price_pro", "lookup_key": "nexus_professional_month"}},
+                {
+                    "amount": -1_900,
+                    "price": {"id": "price_premium", "lookup_key": "nexus_premium_month_brutto"},
+                },
+                {
+                    "amount": 4_900,
+                    "price": {"id": "price_pro", "lookup_key": "nexus_professional_month_brutto"},
+                },
             ]
         }
     }
@@ -2138,14 +2145,14 @@ def test_przelaczanie_planow_w_okresie_nie_dokłada_kredytow(client: TestClient,
     Przejście w dół i z powrotem w górę (dopłata pokryta saldem klienta w Stripe) nie dopisuje
     drugiego pełnego przydziału, a przejście w górę dopłaca tylko różnicę.
     """
-    zakup = faktura_okresu("in_okres_1", "subscription_create", [("nexus_premium_month", 8_900)])
+    zakup = faktura_okresu("in_okres_1", "subscription_create", [("nexus_premium_month_brutto", 8_900)])
     wyslij_zdarzenie(client, zdarzenie("invoice.paid", zakup, "evt_okres_1"))
     assert ksiega_klienta(settings)[0] == PREMIUM.kredyty_okresowo
-    zmiana_w_gore = [("nexus_premium_month", -8_000), ("nexus_professional_month", 22_000)]
+    zmiana_w_gore = [("nexus_premium_month_brutto", -8_000), ("nexus_professional_month_brutto", 22_000)]
     w_gore = faktura_okresu("in_okres_2", "subscription_update", zmiana_w_gore)
     wyslij_zdarzenie(client, zdarzenie("invoice.paid", w_gore, "evt_okres_2"))
     assert ksiega_klienta(settings)[0] == PROFESSIONAL.kredyty_okresowo
-    zmiana_w_dol = [("nexus_professional_month", -22_000), ("nexus_premium_month", 8_000)]
+    zmiana_w_dol = [("nexus_professional_month_brutto", -22_000), ("nexus_premium_month_brutto", 8_000)]
     w_dol = faktura_okresu("in_okres_3", "subscription_update", zmiana_w_dol)
     wyslij_zdarzenie(client, zdarzenie("invoice.paid", w_dol, "evt_okres_3"))
     znowu_w_gore = faktura_okresu("in_okres_4", "subscription_update", zmiana_w_gore)
@@ -2174,10 +2181,11 @@ def test_dahlia_doladowanie_i_jego_faktura(
     assert odpowiedz.status_code == 200, odpowiedz.text
     kasa = atrapa.sesje_checkout[-1]
     assert kasa["mode"] == "payment"
-    assert kasa["line_items"][0]["price_data"]["unit_amount"] == 5_000
-    # Kwota doładowania to cena konsumencka z VAT; podatek wylicza Stripe Tax.
-    assert kasa["line_items"][0]["price_data"]["tax_behavior"] == "inclusive"
-    assert kasa["automatic_tax"] == {"enabled": True}
+    # Kwota z cennika doładowań jest netto; do Stripe idzie brutto (23%), bez Stripe Tax (decyzja 63).
+    assert kasa["line_items"][0]["price_data"]["unit_amount"] == 6_150
+    assert "tax_behavior" not in kasa["line_items"][0]["price_data"]
+    assert "automatic_tax" not in kasa
+    assert kasa["metadata"]["kwota_gr"] == "5000" and kasa["metadata"]["kwota_brutto_gr"] == "6150"
     assert kasa["metadata"]["uzytkownik"] == KONTO_TESTOWE
     przed = migawka_bazy(settings)
 
@@ -2186,7 +2194,7 @@ def test_dahlia_doladowanie_i_jego_faktura(
         payment_status="paid",
         subscription=None,
         client_reference_id=KONTO_TESTOWE,
-        amount_total=5_000,
+        amount_total=6_150,
         invoice="in_doladowanie_1",
         metadata=kasa["metadata"],
     )
@@ -2834,7 +2842,7 @@ def test_cena_stripe_z_inna_kwota_niz_katalog_nie_trafia_do_kasy(
     assert atrapa.sesje_checkout == []
 
     async def cena_zgodna(klucz: str) -> dict[str, Any] | None:
-        return {"id": CENY_STRIPE[klucz], "lookup_key": klucz, "unit_amount": 24_900}
+        return {"id": CENY_STRIPE[klucz], "lookup_key": klucz, "unit_amount": 30_627}
 
     atrapa.znajdz_cene = cena_zgodna  # type: ignore[method-assign]
     odpowiedz = client.post(

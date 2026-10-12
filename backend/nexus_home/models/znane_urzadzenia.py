@@ -1,7 +1,8 @@
 """Odciski przeglądarek i sieci, z których konto się logowało (wiadomość „nowe logowanie”).
 
-Tabela jest zapisywana tylko przy włączonym ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE``. Odcisk to skrót
-SHA-256 nazwy przeglądarki z systemem i sieci adresu IP (IPv6 do /64), więc nie przechowuje adresu ani nagłówka.
+Tabela jest zapisywana, dopóki ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE`` jest włączone (domyślnie).
+Odcisk to skrót SHA-256 nazwy przeglądarki z systemem i sieci adresu IP (IPv6 do /64), więc nie przechowuje
+adresu ani nagłówka.
 """
 
 from __future__ import annotations

@@ -469,6 +469,16 @@ MAKSIMUM_DOLADOWANIA_GR = KWOTY_DOLADOWANIA_GR[-1]
 KWOTY_SZYBKIE_GR: tuple[int, ...] = KWOTY_DOLADOWANIA_GR
 
 
+def kwota_netto_z_brutto(kwota_brutto_gr: int, stawka_vat: int) -> int:
+    """Kwota netto z cennika doładowań, której brutto (ze stawką VAT) równa się wpłacie; 0, gdy żadna."""
+    from nexus_home.platnosci.plany import brutto
+
+    for kwota_gr in KWOTY_DOLADOWANIA_GR:
+        if brutto(kwota_gr, stawka_vat) == kwota_brutto_gr:
+            return kwota_gr
+    return 0
+
+
 def kredyty_za_kwote(kwota_gr: int) -> int:
     """Ile kredytów dopisujemy za wpłatę w groszach: tylko kwoty z cennika, 30 kredytów za złotówkę."""
     if kwota_gr not in KWOTY_DOLADOWANIA_GR:

@@ -1,7 +1,8 @@
 import { podlaczMenu, pokazStanKonta } from "./menu-sesja.js";
 import { wczytajWykaz } from "./nexus-one-wykaz.js";
 
-const NAZWY_SYSTEMOW = { windows: "Windows", debian: "Debian i Ubuntu", fedora: "Fedora i RHEL", archiwum: "Linux" };
+// Pierwsze wydanie: Windows x64 i Android (decyzja 69); pozostałe systemy są „wkrótce” bez odnośników.
+const NAZWY_SYSTEMOW = { windows: "Windows", android: "Android" };
 const FORMAT_DATY = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "long", year: "numeric" });
 
 const formatRozmiaru = (bajty) => {
@@ -11,9 +12,8 @@ const formatRozmiaru = (bajty) => {
 
 const wykryjSystem = () => {
   const opis = `${navigator.userAgent} ${navigator.platform || ""}`;
-  if (/Android/i.test(opis)) return null;
+  if (/Android/i.test(opis)) return "android";
   if (/Win/i.test(opis)) return "windows";
-  if (/Linux|X11/i.test(opis)) return /Fedora|Red Hat|CentOS/i.test(opis) ? "fedora" : "debian";
   return null;
 };
 
@@ -73,11 +73,24 @@ const wypelnijPanel = (panel, znaleziony, alternatywa) => {
 const ustawPanele = (wersje) => {
   const dostepne = {};
   document.querySelectorAll("[data-panel]").forEach((panel) => {
-    const znaleziony = znajdzPlik(wersje, panel.dataset.wymaga);
+    const android = panel.dataset.panel === "android";
+    // Android: plik APK i/albo odnośnik do sklepu Google Play (wpis `sklep` w wykazie niesie adres https).
+    const sklep = android ? znajdzPlik(wersje, "sklep") : null;
+    const znaleziony = znajdzPlik(wersje, panel.dataset.wymaga) || sklep;
     if (!znaleziony) return;
     dostepne[panel.dataset.panel] = znaleziony;
     const alternatywa = panel.dataset.panel === "windows" ? znajdzPlik(wersje, "instalator") : null;
     wypelnijPanel(panel, znaleziony, alternatywa);
+    if (android) {
+      const bezApk = znaleziony.plik.rodzaj !== "apk";
+      panel.querySelector("[data-apk]").hidden = bezApk;
+      panel.querySelector(".nexus-one-dane").hidden = bezApk;
+      const miejsceSklepu = panel.querySelector("[data-sklep]");
+      if (sklep && /^https:\/\//.test(sklep.plik.adres)) {
+        miejsceSklepu.hidden = false;
+        miejsceSklepu.querySelector("a").href = sklep.plik.adres;
+      }
+    }
   });
   return dostepne;
 };

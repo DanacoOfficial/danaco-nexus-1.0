@@ -69,14 +69,14 @@ marketingowych.
 | `plan-zakonczony` | `customer.subscription.deleted` | `plan-zakonczony:{subskrypcja}` |
 | `dostep-konczy-sie` | obciążenie w księdze kredytów przenosi wykorzystanie przydziału przez 85% (`kredyty.PROG_OSTRZEZENIA`), dostęp jeszcze jest | `dostep-konczy-sie:{konto}:{okres}`; okres to koniec okresu subskrypcji albo miesiąc kalendarzowy |
 | `dostep-wyczerpany` | obciążenie zmniejsza saldo poniżej progu zlecenia | `dostep-wyczerpany:{konto}:{klucz obciążenia}` |
-| `nowe-logowanie` | logowanie z przeglądarki i sieci nieużywanych od 90 dni; pierwsze logowanie konta nie wysyła; **za przełącznikiem** `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` (domyślnie wyłączony) | kolejka bez klucza |
-| `plan-wznowiony` | `customer.subscription.updated`, w którym `cancel_at_period_end` przestało być prawdą; **za tym samym przełącznikiem** | zależy od zdarzenia |
+| `nowe-logowanie` | logowanie z przeglądarki i sieci nieużywanych od 90 dni; pierwsze logowanie konta nie wysyła; wychodzi domyślnie (decyzja 62); przełącznik `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` ją wyłącza | kolejka bez klucza |
+| `plan-wznowiony` | `customer.subscription.updated`, w którym `cancel_at_period_end` przestało być prawdą; wychodzi domyślnie, tym samym przełącznikiem da się ją wyłączyć | zależy od zdarzenia |
 
 `odnowienie-zapowiedz` wychodzi tylko przy rozpoznanej subskrypcji planu i koncie Home; termin to
 `next_payment_attempt`, a bez niego `period_end` podglądu. Stripe wysyła `invoice.upcoming` na ustawioną
 liczbę dni przed odnowieniem; ustawienie jest w panelu Stripe i należy do właściciela.
 
-Przełącznik `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` włączony zapisuje też skróty urządzeń kont
+Przełącznik `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` (domyślnie włączony, decyzja 62) zapisuje też skróty urządzeń kont
 (`portal_znane_urzadzenia`). Odcisk nieużywany od 90 dni przestaje być uznawany za znany.
 
 ---
@@ -114,7 +114,7 @@ Wiersze listy (`lista-kontrolna.md`, rozdz. 6) i ich wykonawca:
 | 17 | `dostep-przedluzony` | Home jako `platnosc-przyjeta` („przedłużenie dostępu”) | |
 | 18, 19 | `dostep-konczy-sie`, `dostep-wyczerpany` | Home | |
 | 23 | `zmiana-dokumentow` | Home | informacyjna |
-| 24 | `pierwsze-zadanie` | Nexus, za przełącznikiem aktywacyjnym | zdarzenie z aplikacji |
+| 24 | `pierwsze-zadanie` | Nexus, domyślnie włączona (decyzja 62; przełącznik aktywacyjny po stronie Nexusa) | zdarzenie z aplikacji; Home nie wysyła tej wiadomości |
 | 25 | `strony-wycofanie` | Nexus | limity stron to sprawa aplikacji |
 | 26, 27 | `kontakt-zespol`, `kontakt-potwierdzenie` | Nexus | formularz kontaktowy witryny Nexusa; Home ma własną `wiadomosc-z-formularza` |
 | 6, 7 | `okres-probny-*` | nikt | katalog planów Home nie ma okresów próbnych |

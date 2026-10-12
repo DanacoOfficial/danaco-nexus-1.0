@@ -283,8 +283,8 @@ Każda czynność ma wpis w `administracja_czynnosci`.
   konfiguracji jest wyłączony ([ADR-0005](adr/0005-logowanie-kontem-zewnetrznym.md)).
 - **SAML.** Administrator organizacji zapisuje dostawcę tożsamości i domeny; odbiór odpowiedzi jest wyłączony
   [BRAK] ([ADR-0006](adr/0006-saml-organizacji-konfiguracja-bez-odbioru.md)).
-- **Wiadomości.** Wiadomości o blokadzie wychodzą zawsze; przełącznik `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE`
-  dotyczy wyłącznie wiadomości „plan wznowiony” i „nowe logowanie”.
+- **Wiadomości.** Wiadomości o blokadzie wychodzą zawsze; „plan wznowiony” i „nowe logowanie” wychodzą domyślnie
+  (decyzja 62), a przełącznik `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza wyłącznie te dwie.
 
 ---
 

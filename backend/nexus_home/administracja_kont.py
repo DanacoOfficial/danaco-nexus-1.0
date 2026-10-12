@@ -64,7 +64,7 @@ def _powiadom(session: AsyncSession, konto: PortalUser, kod: str) -> None:
     """Wiadomość do właściciela konta o blokadzie albo odblokowaniu; powodu czynności w niej nie ma.
 
     Wychodzi zawsze (decyzja właściciela 39); przełącznik ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE``
-    dotyczy już tylko wiadomości „plan wznowiony” i „nowe logowanie”.
+    dotyczy już tylko wiadomości „plan wznowiony” i „nowe logowanie” (domyślnie włączone, decyzja 62).
     """
     kolejka.zakolejkuj(
         session,

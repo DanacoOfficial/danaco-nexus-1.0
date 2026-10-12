@@ -35,6 +35,70 @@ function zgodyZakupu(miejsceBledu) {
   return { zgoda_regulamin: true, zgoda_natychmiastowe: true };
 }
 
+/**
+ * Ekran potwierdzenia kwoty tuż przed przekazaniem do Stripe (decyzja 63): cena netto, VAT i kwota brutto.
+ * Zwraca `true`, gdy użytkownik zatwierdził kwotę brutto, i `false`, gdy wrócił. Okno modalne (`dialog`)
+ * przejmuje fokus, zamyka się klawiszem Esc, a po zamknięciu oddaje fokus przyciskowi, który je otworzył.
+ */
+function potwierdzKwote({ nazwa, nettoGr, bruttoGr, stawka, powrot }) {
+  return new Promise((rozstrzygnij) => {
+    const okno = document.createElement("dialog");
+    okno.className = "cennik-potwierdzenie";
+    okno.setAttribute("aria-labelledby", "potwierdzenie-tytul");
+    const wiersz = (etykieta, wartosc, mocny) => {
+      const w = document.createElement("div");
+      if (mocny) w.className = "cennik-potwierdzenie__suma";
+      const dt = document.createElement("dt");
+      dt.textContent = etykieta;
+      const dd = document.createElement("dd");
+      dd.textContent = wartosc;
+      w.append(dt, dd);
+      return w;
+    };
+    const tytul = document.createElement("h2");
+    tytul.id = "potwierdzenie-tytul";
+    tytul.textContent = "Potwierdź kwotę do zapłaty";
+    const opis = document.createElement("p");
+    opis.className = "tekst-pomocniczy";
+    opis.textContent = `${nazwa}. Za chwilę przejdziesz do płatności w Stripe, która pobierze kwotę brutto.${
+      stan.kupon && nazwa.startsWith("Plan") ? " Kod rabatowy zostanie uwzględniony w płatności, od kwoty brutto." : ""
+    }`;
+    const lista = document.createElement("dl");
+    lista.className = "cennik-potwierdzenie__kwoty";
+    lista.append(
+      wiersz("Cena netto", kwota(nettoGr)),
+      wiersz(`VAT ${stawka}%`, kwota(bruttoGr - nettoGr)),
+      wiersz("Do zapłaty brutto", kwota(bruttoGr), true),
+    );
+    const zatwierdz = document.createElement("button");
+    zatwierdz.type = "button";
+    zatwierdz.className = "przycisk przycisk--glowny";
+    zatwierdz.textContent = `Zatwierdzam kwotę brutto ${kwota(bruttoGr)}`;
+    const wroc = document.createElement("button");
+    wroc.type = "button";
+    wroc.className = "przycisk przycisk--drugi";
+    wroc.textContent = "Wróć";
+    const akcje = document.createElement("div");
+    akcje.className = "cennik-potwierdzenie__akcje";
+    akcje.append(zatwierdz, wroc);
+    okno.append(tytul, opis, lista, akcje);
+    let wynik = false;
+    zatwierdz.addEventListener("click", () => {
+      wynik = true;
+      okno.close();
+    });
+    wroc.addEventListener("click", () => okno.close());
+    okno.addEventListener("close", () => {
+      okno.remove();
+      if (powrot) powrot.focus();
+      rozstrzygnij(wynik);
+    });
+    document.body.append(okno);
+    okno.showModal();
+    zatwierdz.focus();
+  });
+}
+
 function przejdzDoLogowania() {
   przejdz(adresZNext("/zaloguj", window.location.pathname), "/zaloguj");
 }
@@ -166,12 +230,32 @@ function pokazDostep(kredyty) {
     const przycisk = document.createElement("button");
     przycisk.type = "button";
     przycisk.className = "przycisk przycisk--drugi przycisk--maly";
-    przycisk.textContent = kwota(grosze);
+    przycisk.textContent = `${kwota(grosze)} + VAT`;
     przycisk.dataset.zajety = "Otwieram…";
-    przycisk.addEventListener("click", () => {
+    przycisk.addEventListener("click", async () => {
       const miejsceBledu = szukaj("[data-blad-doladowania]");
       const zgody = zgodyZakupu(miejsceBledu);
-      if (zgody) doStripe(przycisk, `${API}/doladowanie/checkout`, { kwota_gr: grosze, ...zgody }, miejsceBledu);
+      if (!zgody) return;
+      const kwoty = stan.cennik.doladowania_gr || [];
+      const bruttoGr = (stan.cennik.doladowania_brutto_gr || [])[kwoty.indexOf(grosze)];
+      if (bruttoGr === undefined) {
+        miejsceBledu.textContent = "Nie udało się ustalić kwoty brutto. Odśwież stronę i spróbuj ponownie.";
+        return;
+      }
+      const zatwierdzono = await potwierdzKwote({
+        nazwa: "Przedłużenie dostępu",
+        nettoGr: grosze,
+        bruttoGr,
+        stawka: stan.cennik.stawka_vat,
+        powrot: przycisk,
+      });
+      if (!zatwierdzono) return;
+      doStripe(
+        przycisk,
+        `${API}/doladowanie/checkout`,
+        { kwota_gr: grosze, ...zgody, zgoda_kwota_brutto: true, kwota_brutto_gr: bruttoGr },
+        miejsceBledu,
+      );
     });
     return przycisk;
   }));
@@ -225,10 +309,20 @@ async function wybierzPlan(plan, okres, przycisk) {
   const miejsceBledu = szukaj("[data-blad-zakupu]");
   const zgody = zgodyZakupu(miejsceBledu);
   if (!zgody) return;
+  const nettoGr = okres === "rok" ? plan.cena_rok_gr : plan.cena_miesiac_gr;
+  const bruttoGr = okres === "rok" ? plan.cena_rok_brutto_gr : plan.cena_miesiac_brutto_gr;
+  const zatwierdzono = await potwierdzKwote({
+    nazwa: `Plan ${plan.nazwa}, rozliczenie ${okres === "rok" ? "roczne" : "miesięczne"}`,
+    nettoGr,
+    bruttoGr,
+    stawka: plan.stawka_vat,
+    powrot: przycisk,
+  });
+  if (!zatwierdzono) return;
   await doStripe(
     przycisk,
     `${API}/checkout`,
-    { plan: plan.kod, okres, kupon: stan.kupon, ...zgody },
+    { plan: plan.kod, okres, kupon: stan.kupon, ...zgody, zgoda_kwota_brutto: true, kwota_brutto_gr: bruttoGr },
     miejsceBledu,
   );
 }
