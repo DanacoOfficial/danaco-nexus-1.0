@@ -15,7 +15,9 @@
 2. Użytkownik przyjmuje te standardowe umowy polem wyboru przy zakładaniu konta w Nexus Home, w ramach akceptacji
    warunków świadczenia usługi. Rejestracja z aplikacji Nexus Mail jest tą samą rejestracją konta Home, więc pole
    jest jedno dla całej platformy; Nexus konta nie zakłada.
-3. Akceptację ma zapisywać Nexus Home przy koncie (wersja warunków i data); dziś tego zapisu nie ma (rozdz. 4).
+3. Akceptację ma zapisywać Nexus Home przy koncie (wpis `powierzenie`: wersja warunków i data; obejmuje Google, Stripe
+   i OVH; Anthropic jest w regulaminie 1.7 i polityce 1.6 Home opisany jako dostawca modelu i podmiot przetwarzający,
+   bez powołania na jego standardową umowę); dziś tego zapisu nie ma (rozdz. 4).
    Nexus nie przechowuje akceptacji i jej nie sprawdza — dostęp do usług daje mu decyzja Home o koncie.
 4. Wykaz dostawców opisują: polityka prywatności i regulamin w Nexus Home (rozdział o podmiotach przetwarzających),
    rejestr czynności i ten dokument. Tekst pola i dokumenty prawne prowadzi Nexus Home.
