@@ -25,6 +25,7 @@ import {
 } from '@nexus-mail/domain';
 import type { CalendarEvent, EventInput } from '@nexus-mail/jmap-client';
 import { Screen } from '../../components/screen';
+import { ConnectionNotice } from '../../components/connection-notice';
 import { LoadingState } from '../../components/states';
 import { TaskEditor } from '../../components/task-editor';
 import { useAccount } from '../../runtime/account-provider';
@@ -140,6 +141,7 @@ function Tasks({ planner }: { planner: CalendarController }) {
 
   return (
     <Screen>
+      <ConnectionNotice />
       <View style={styles.add}>
         <Input label={t('tasks.taskTitle')} value={title} onChangeText={setTitle} />
         <View style={styles.row}>

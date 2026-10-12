@@ -24,6 +24,7 @@ export { useWebCrypto } from './crypto/smime.js';
 export * from './crypto/service.js';
 export * from './crypto/types.js';
 export * from './crypto/vault.js';
+export * from './message-source.js';
 export * from './note-markdown.js';
 export * from './local-blobs.js';
 export * from './uploads.js';

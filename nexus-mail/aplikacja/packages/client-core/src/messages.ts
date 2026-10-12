@@ -21,7 +21,7 @@ export const clientPl = {
   'signin.waiting': 'Dokończ logowanie w przeglądarce…',
   'signin.register': 'Utwórz konto Nexus',
   'signin.registerHint':
-    'Nie masz jeszcze konta? Założysz je w przeglądarce. Adres konta (…@nexus.mail.pl) jest też Twoją skrzynką, a po rejestracji zalogujemy Cię tutaj od razu.',
+    'Nie masz jeszcze konta? Założysz je w przeglądarce. Adres konta (…@nexus.mail.pl) jest też Twoją skrzynką, a po rejestracji zalogujemy Cię tutaj od razu. Regulamin i umowy powierzenia przetwarzania danych akceptujesz przy zakładaniu konta w Nexus Home.',
   'signin.signOut': 'Wyloguj',
   'errors.signedOut': 'Sesja wygasła. Zaloguj się ponownie.',
   'errors.signInFailed': 'Logowanie nie powiodło się. Spróbuj ponownie.',
@@ -273,7 +273,7 @@ export const clientEn: Record<keyof typeof clientPl, Message> = {
   'signin.waiting': 'Finish signing in in your browser…',
   'signin.register': 'Create a Nexus account',
   'signin.registerHint':
-    'No account yet? You create it in the browser. The address of the account (…@nexus.mail.pl) is also your mailbox, and after registering we sign you in here at once.',
+    'No account yet? You create it in the browser. The address of the account (…@nexus.mail.pl) is also your mailbox, and after registering we sign you in here at once. You accept the terms and the data processing agreements when you create the account in Nexus Home.',
   'signin.signOut': 'Sign out',
   'errors.signedOut': 'Your session has expired. Sign in again.',
   'errors.signInFailed': 'Signing in failed. Try again.',

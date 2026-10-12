@@ -10,14 +10,14 @@ const TEXT = {
     lead: 'Poczta, kalendarz, zadania, kontakty i notatki na Twoim koncie Nexus.',
     signIn: 'Zaloguj się kontem Nexus',
     register: 'Utwórz konto Nexus',
-    hint: 'Adres Twojego konta (…@nexus.mail.pl) jest też skrzynką. Po rejestracji zalogujemy Cię tutaj od razu.',
+    hint: 'Adres Twojego konta (…@nexus.mail.pl) jest też skrzynką. Po rejestracji zalogujemy Cię tutaj od razu. Regulamin i umowy powierzenia przetwarzania danych akceptujesz przy zakładaniu konta w Nexus Home.',
   },
   en: {
     title: 'Nexus Mail',
     lead: 'Mail, calendar, tasks, contacts and notes on your Nexus account.',
     signIn: 'Sign in with your Nexus account',
     register: 'Create a Nexus account',
-    hint: 'The address of your account (…@nexus.mail.pl) is also your mailbox. After registering we sign you in here at once.',
+    hint: 'The address of your account (…@nexus.mail.pl) is also your mailbox. After registering we sign you in here at once. You accept the terms and the data processing agreements when you create the account in Nexus Home.',
   },
 };
 
