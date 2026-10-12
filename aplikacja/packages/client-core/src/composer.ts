@@ -30,6 +30,8 @@ export interface ComposeFields {
   readReceipt?: boolean;
   /** End-to-end protection chosen for this message (OpenPGP or S/MIME); absent for an ordinary message. */
   protection?: Protection | undefined;
+  /** The `Autocrypt` header of an ordinary message (the public key), set when the person agreed to send it. */
+  autocrypt?: string | undefined;
 }
 
 export function emptyFields(identityId: string): ComposeFields {
@@ -165,6 +167,7 @@ export function toDraftInput(
     ...(fields.inlineImages?.length ? { inlineImages: fields.inlineImages } : {}),
     ...(fields.importance ? { importance: fields.importance } : {}),
     ...(fields.readReceipt ? { readReceipt: true } : {}),
+    ...(fields.autocrypt ? { autocrypt: fields.autocrypt } : {}),
     ...(fields.inReplyTo.length > 0 ? { inReplyTo: fields.inReplyTo } : {}),
     ...(fields.references.length > 0 ? { references: fields.references } : {}),
     ...(fields.attachments.length > 0 ? { attachments: fields.attachments } : {}),

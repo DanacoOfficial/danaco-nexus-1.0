@@ -25,6 +25,7 @@ export * from './crypto/service.js';
 export * from './crypto/types.js';
 export * from './crypto/vault.js';
 export * from './note-markdown.js';
+export * from './local-blobs.js';
 export * from './uploads.js';
 export * from './config.js';
 export * from './eml-import.js';

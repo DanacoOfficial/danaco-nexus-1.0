@@ -2,7 +2,8 @@ import { type Identity, JmapNetworkError } from '@nexus-mail/jmap-client';
 import { type AttachmentRef, type ComposeFields, type Composer, isBlank, toDraftInput } from './composer.js';
 import { toBase64 } from './bytes.js';
 import { CryptoError } from './crypto/types.js';
-import { describeError, type HumanError } from './errors.js';
+import type { LocalBlobs } from './local-blobs.js';
+import { describeError, type HumanError, NeedsConnectionError } from './errors.js';
 
 /** A file the person chose to attach, as the platform picker describes it. */
 export interface PickedFile {
@@ -58,6 +59,13 @@ export interface ComposeDependencies {
    * passphrase refused) is shown as the reason the message was not stored or sent.
    */
   protect?: (fields: ComposeFields, mode: 'draft' | 'send') => Promise<ProtectedMessage | null>;
+  /**
+   * Files that stay on this device while the message is to be encrypted (ADR-0096). Without it every attachment is
+   * uploaded at once, as before.
+   */
+  local?: LocalBlobs;
+  /** The `Autocrypt` header for an ordinary message of the identity, when the person agreed to send their key. */
+  autocrypt?: (identityId: string) => Promise<string | null>;
   /** Runs `work` after a pause and returns a function that cancels it. */
   schedule?: (work: () => void, milliseconds: number) => () => void;
 }
@@ -186,8 +194,17 @@ export class ComposeSession {
   }
 
   private async prepareFields(): Promise<void> {
-    if (!this.deps.prepare) return;
-    this.fields = { ...this.fields, ...(await this.deps.prepare(this.fields)) };
+    if (this.deps.prepare) this.fields = { ...this.fields, ...(await this.deps.prepare(this.fields)) };
+    const chosen = this.fields.protection;
+    if (this.deps.local && !chosen?.encrypt) {
+      // Encryption is off: files kept only on this device go to the server the ordinary way now.
+      const released = await this.deps.local.release(this.fields, this.deps.upload);
+      if (released) this.fields = { ...this.fields, ...released };
+    }
+    if (this.deps.autocrypt && !(chosen && (chosen.encrypt || chosen.sign))) {
+      const header = await this.deps.autocrypt(this.fields.identityId).catch(() => null);
+      this.fields = { ...this.fields, autocrypt: header ?? undefined };
+    }
   }
 
   /** Puts the message in the outbox of the device; a failure of the outbox itself is shown as any other. */
@@ -201,6 +218,9 @@ export class ComposeSession {
         sealed = (await this.deps.protect?.(this.fields, kind === 'send' ? 'send' : 'draft')) ?? null;
         if (!sealed) throw new CryptoError('unsupported', ['protect']);
       }
+      // Files kept only on this device cannot wait in the outbox of a message that is not encrypted: they have to be
+      // uploaded first, and that needs the connection.
+      if (!sealed && this.deps.local?.hasLocal(this.fields)) throw new NeedsConnectionError();
       await this.deps.queue?.keep({
         kind,
         // A protected message waits as its protected bytes only: the plain text must not stay in the outbox.
@@ -235,8 +255,16 @@ export class ComposeSession {
           continue;
         }
         const bytes = await this.deps.readFile(file.path);
-        const uploaded = await this.deps.upload(bytes, file.name, file.type ?? mimeFromName(file.name));
-        this.update({ attachments: [...this.fields.attachments, uploaded] });
+        const type = file.type ?? mimeFromName(file.name);
+        let attached: AttachmentRef;
+        if (this.deps.local && this.fields.protection?.encrypt) {
+          // To be encrypted: the file stays here and travels only inside the encrypted message.
+          attached = { blobId: this.deps.local.add(bytes), type, name: file.name, size: bytes.length };
+        } else {
+          attached = await this.deps.upload(bytes, file.name, type);
+          this.deps.local?.remember(attached.blobId, bytes);
+        }
+        this.update({ attachments: [...this.fields.attachments, attached] });
       }
     } catch (error) {
       this.publish('failed', describeError(error));
@@ -319,6 +347,7 @@ export class ComposeSession {
   dispose(): void {
     this.cancelAutosave?.();
     this.cancelAutosave = null;
+    this.deps.local?.clear();
     this.listeners.clear();
   }
 }
