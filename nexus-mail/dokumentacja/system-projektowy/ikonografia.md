@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper aplikacji web, desktop i mobile, projektant interfejsu, osoba budująca zasoby znaku |
 | **Przeznaczenie** | Rozstrzyga zasady ikony aplikacji i ikon interfejsu, na podstawie których powstają zasoby znaku i ikony w komponentach. |
 | **Zakres** | ikona aplikacji na platformach (iOS, Android, Windows i Linux, macOS, web, sklepy, poczta), ikony interfejsu: rysunek, rozmiary, dostępność, źródło zestawu |
-| **Poza zakresem** | wybór i rysunek znaku ([Kierunki znaku](znak-kierunki.md)), wykaz plików zasobów i ich ścieżki (`aplikacja/packages/brand/dokumentacja/zasoby.md`), reguły użycia znaku ([Zasady użycia znaku](znak-zasady-uzycia.md)) |
+| **Poza zakresem** | wybór i rysunek znaku ([Kierunki znaku](znak-kierunki.md)), wykaz plików zasobów i ich ścieżki (`aplikacja/packages/brand/dokumentacja/zasoby.md`), reguły użycia znaku ([Księga znaku](ksiega-znaku.md)) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
-| **Dokumenty powiązane** | [Zasady użycia znaku](znak-zasady-uzycia.md) · [Dostępność](dostepnosc.md) · [Katalog komponentów](komponenty.md) · [Kierunki znaku](znak-kierunki.md) |
+| **Dokumenty powiązane** | [Księga znaku](ksiega-znaku.md) · [Dostępność](dostepnosc.md) · [Katalog komponentów](komponenty.md) · [Kierunki znaku](znak-kierunki.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-assets.py` · `design-tokens/icons.json` (system ikon Nexusa) · `repositories/nexus/marka/ui-kit/ikony` |
 | **Zasada nadrzędna** | Ikona spoza zestawu ikon Nexusa powstaje według zasad z rozdz. 3. |
 

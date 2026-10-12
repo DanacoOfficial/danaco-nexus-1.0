@@ -22,7 +22,7 @@
 | **Zakres** | spis dokumentów systemu projektowego, warstwy systemu, zasady jakości, motywy, polecenia budowy, stan prac względem zlecenia |
 | **Poza zakresem** | wartości tokenów i komponentów (dokumenty szczegółowe z rozdz. 2), kod pakietów (`aplikacja/packages/`), architektura aplikacji (`dokumentacja/architektura/`) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Mail](../README.md) |
-| **Dokumenty powiązane** | [Kierunki znaku](znak-kierunki.md) · [Zasady użycia znaku](znak-zasady-uzycia.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Katalog komponentów](komponenty.md) · [Wzorce](wzorce.md) · [Ikonografia](ikonografia.md) · [Dostępność](dostepnosc.md) · [Pakiet design-system](../../aplikacja/packages/design-system/README.md) · [Pakiet brand](../../aplikacja/packages/brand/README.md) · [Pakiet i18n](../../aplikacja/packages/i18n/README.md) |
+| **Dokumenty powiązane** | [Kierunki znaku](znak-kierunki.md) · [Księga znaku](ksiega-znaku.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Katalog komponentów](komponenty.md) · [Wzorce](wzorce.md) · [Ikonografia](ikonografia.md) · [Dostępność](dostepnosc.md) · [Pakiet design-system](../../aplikacja/packages/design-system/README.md) · [Pakiet brand](../../aplikacja/packages/brand/README.md) · [Pakiet i18n](../../aplikacja/packages/i18n/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/design-system/` · `aplikacja/packages/brand/` · `aplikacja/packages/i18n/` · [Zlecenie Nexus Mail](../zlecenie.md) |
 | **Zasada nadrzędna** | Gdy ten dokument i kod pakietu różnią się, rozstrzyga kod pakietu, a dokument podlega poprawce. |
 
@@ -47,10 +47,10 @@ Storybook i pakiet tekstów. Źródła kodu: `aplikacja/packages/design-system`
 [decyzja: budowa tokenów](../adr/0014-tokeny.md)), `aplikacja/packages/brand` (znak) i
 `aplikacja/packages/i18n` (teksty).
 
-Stan na 2026-10-11: tokeny, motywy, komponenty web i React Native, Storybook i pakiet tekstów mają
-oznaczenie [DZIAŁA]. Znak ma oznaczenie [DO DECYZJI OPERATORA]: właściciel go nie wybrał
-([Kierunki znaku](znak-kierunki.md)), więc [Zasady użycia znaku](znak-zasady-uzycia.md) są roboczym
-szkieletem do zatwierdzenia po jego decyzji.
+Stan na 2026-10-12: tokeny, motywy, komponenty web i React Native, Storybook i pakiet tekstów mają
+oznaczenie [DZIAŁA]. Znak jest zatwierdzony: właściciel wybrał 12.10.2026 kierunek „Wysyłka”
+w palecie „Głębia”. Jego zasady opisuje [Księga znaku](ksiega-znaku.md), a historię wyboru
+[Kierunki znaku](znak-kierunki.md). Akcent interfejsu wynika z gradientu Głębia.
 
 ---
 
@@ -58,8 +58,8 @@ szkieletem do zatwierdzenia po jego decyzji.
 
 | Dokument | Treść |
 |---|---|
-| [Kierunki znaku](znak-kierunki.md) | pięć kierunków znaku do wyboru, pomiary, test rodziny |
-| [Zasady użycia znaku](znak-zasady-uzycia.md) | pole ochronne, rozmiary minimalne, tła, zakazy, zastosowania (do zatwierdzenia po wyborze znaku) |
+| [Kierunki znaku](znak-kierunki.md) | historia wyboru znaku: pięć kierunków, pomiary, test rodziny |
+| [Księga znaku](ksiega-znaku.md) | zatwierdzony znak: idea, rodzina Nexus, konstrukcja, pole ochronne, rozmiary, wersje, barwy, zakazy, zastosowania |
 | [Kolor, typografia i układ](kolor-typografia-uklad.md) | tokeny, role semantyczne, motywy, typografia, odstępy, siatka, ruch |
 | [Katalog komponentów](komponenty.md) | komponenty web i React Native: przeznaczenie, klawiatura, ARIA, stany |
 | [Wzorce](wzorce.md) | wzorce złożone: formularze, listy, stany puste i ładowania, okna, powiadomienia, układ responsywny |
@@ -140,8 +140,8 @@ Zakres zlecenia: [Zlecenie Nexus Mail](../zlecenie.md), część o marce i syste
 | komponenty web i React Native | [DZIAŁA] | w tym `ConfirmAction`, `Tabs` pionowe i natywna `MessageList`; wdrożenie w aplikacjach należy do zespołów aplikacji; Account Center i panel administratora używają `ConfirmAction`, `Tabs`, `Logo`, `ThemeSwitcher` i `DnsRecords` |
 | Storybook w czterech motywach | [DZIAŁA CZĘŚCIOWO] | historia każdego komponentu web, build sprawdzony, testy interakcji nie uruchomione |
 | testy wizualne | [DZIAŁA CZĘŚCIOWO] | napisane, nie uruchomione, brak obrazów wzorcowych |
-| znak: kierunki, makiety, zasoby | [DO DECYZJI OPERATORA] | kierunki gotowe do wyboru; zasoby generowane po decyzji |
-| księga znaku | [DO DECYZJI OPERATORA] | szkielet zasad; pełna po wyborze znaku |
+| znak: kierunki, makiety, zasoby | [DZIAŁA] | znak zatwierdzony 12.10.2026; komplet zasobów w `aplikacja/packages/brand/zasoby/wysylka-glebia`; wdrożony w Account Center i panelu administratora, pozostałe aplikacje czekają na wdrożenie |
+| księga znaku | [DZIAŁA] | [Księga znaku](ksiega-znaku.md) i plansze w `dokumentacja/marka/ksiega-znaku/` |
 
 ---
 

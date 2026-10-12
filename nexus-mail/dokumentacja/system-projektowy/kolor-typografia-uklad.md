@@ -69,10 +69,13 @@ komunikat „Po terminie: 8 paź”) albo ikonę z nazwą.
 
 | Motyw | Tło strony | Tło panelu | Tekst główny | Akcent |
 |---|---|---|---|---|
-| Light | `#F9FAFE` | `#FFFFFF` | `#191B25` | `#6A45F5` |
-| Dark | `#0D0F17` | `#191B25` | `#F9FAFE` | `#9377FF` |
-| AMOLED | `#000000` | `#000000` | `#F9FAFE` | `#9377FF` |
-| Midnight | `#0B1230` | `#111A40` | `#E8ECFF` | `#9377FF` |
+| Light | `#F9FAFE` | `#FFFFFF` | `#191B25` | `#0B7378` |
+| Dark | `#0D0F17` | `#191B25` | `#F9FAFE` | `#2FB0AB` |
+| AMOLED | `#000000` | `#000000` | `#F9FAFE` | `#2FB0AB` |
+| Midnight | `#0B1230` | `#111A40` | `#E8ECFF` | `#2FB0AB` |
+
+Akcent pochodzi ze skali `teal`, wyprowadzonej z gradientu Głębia znaku Nexus Mail (zatwierdzony 12.10.2026);
+skalę i kontrasty opisuje [Księga znaku](ksiega-znaku.md), rozdz. 7.
 
 ---
 
