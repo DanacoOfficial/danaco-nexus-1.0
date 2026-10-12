@@ -416,6 +416,17 @@ export function CryptoPanel() {
         </ul>
       )}
       <KeyMaker onProblem={setProblem} />
+      <label className="settings-view-check">
+        <input
+          type="checkbox"
+          checked={state.autocrypt}
+          onChange={(event) => {
+            service.setAutocrypt(event.target.checked);
+          }}
+        />
+        {t('crypto.autocrypt')}
+      </label>
+      <p className="settings-view-hint">{t('crypto.autocryptHint')}</p>
       <p className="settings-view-hint" role="status">
         {state.unlocked.length > 0 ? t('crypto.unlocked', { count: state.unlocked.length }) : t('crypto.locked')}
       </p>

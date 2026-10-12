@@ -32,6 +32,7 @@ import {
   type ComposeFields,
   Composer,
   type ComposeSeed,
+  LocalBlobs,
   sessionProtector,
   seedToFields,
   ComposeSession,
@@ -80,6 +81,8 @@ interface Prepared {
   replica: Replica;
   hooks: FormHooks;
   uploads: UploadQueue;
+  /** Files of a message to be encrypted, kept on this computer instead of the server (ADR-0096). */
+  local: LocalBlobs;
   templates: readonly MailTemplate[];
   /** The draft continued in this window; its signature is already part of the text. */
   draftId: string | null;
@@ -130,6 +133,7 @@ async function prepare(
   const queued = crypto.randomUUID();
   const hooks: FormHooks = { build: () => Promise.resolve({}) };
   const maxUploadBytes = core?.capabilities['urn:ietf:params:jmap:core'].maxSizeUpload ?? 25 * 1024 * 1024;
+  const local = new LocalBlobs();
   const session = new ComposeSession(
     {
       composer,
@@ -156,7 +160,8 @@ async function prepare(
       protect: sessionProtector({
         service: cryptoService(account),
         identities: () => identities,
-        loadBlob: async (blobId) => {
+        // Files of an encrypted message stay here; only a blob never seen here is downloaded.
+        loadBlob: local.loader(async (blobId) => {
           const response = await account.client.download(
             account.mail.accountId,
             blobId,
@@ -164,8 +169,14 @@ async function prepare(
             'application/octet-stream',
           );
           return new Uint8Array(await response.arrayBuffer());
-        },
+        }),
       }),
+      local,
+      // With the agreement of the person, an ordinary message carries the public key (Autocrypt).
+      autocrypt: (identityId) => {
+        const email = identities.find((entry) => entry.id === identityId)?.email;
+        return email ? cryptoService(account).autocryptForPlain(email) : Promise.resolve(null);
+      },
     },
     fields,
   );
@@ -179,7 +190,7 @@ async function prepare(
           .then((emails) => emails.map(toAssistantMail))
           .catch(() => [])
       : [];
-  return { session, identities, replica, hooks, uploads, templates, draftId: draftId ?? null, thread };
+  return { session, identities, replica, hooks, uploads, local, templates, draftId: draftId ?? null, thread };
 }
 
 /** The message window: loads what it was asked to open, then shows the form. */
@@ -246,6 +257,7 @@ function ComposeForm({
   identities,
   hooks,
   uploads,
+  local,
   templates,
   draftId,
   thread,
@@ -305,12 +317,24 @@ function ComposeForm({
       const key = pictureKey(dataUrls[index] ?? '');
       let known = pictures.current.get(key);
       if (!known) {
-        const blob = await account.client.upload(
-          account.mail.accountId,
-          new Blob([image.bytes as BlobPart], { type: image.type }),
-          image.type,
-        );
-        known = { blobId: blob.blobId, type: image.type, name: image.name, size: blob.size, cid: image.cid };
+        if (session.fields.protection?.encrypt) {
+          // To be encrypted: the picture stays here and travels only inside the encrypted message.
+          known = {
+            blobId: local.add(image.bytes),
+            type: image.type,
+            name: image.name,
+            size: image.bytes.length,
+            cid: image.cid,
+          };
+        } else {
+          const blob = await account.client.upload(
+            account.mail.accountId,
+            new Blob([image.bytes as BlobPart], { type: image.type }),
+            image.type,
+          );
+          known = { blobId: blob.blobId, type: image.type, name: image.name, size: blob.size, cid: image.cid };
+          local.remember(blob.blobId, image.bytes);
+        }
         pictures.current.set(key, known);
       }
       withCids = withCids.split(`cid:${image.cid}`).join(`cid:${known.cid}`);
@@ -325,14 +349,19 @@ function ComposeForm({
   };
 
   const startUpload = (file: File) => {
-    uploads.add(file, (uploaded) => {
-      session.update({
-        attachments: [
-          ...session.fields.attachments,
-          { blobId: uploaded.blobId, type: uploaded.type, name: uploaded.name, size: uploaded.size },
-        ],
-      });
-    });
+    uploads.add(
+      file,
+      (uploaded) => {
+        session.update({
+          attachments: [
+            ...session.fields.attachments,
+            { blobId: uploaded.blobId, type: uploaded.type, name: uploaded.name, size: uploaded.size },
+          ],
+        });
+      },
+      // To be encrypted: the file is not uploaded, it waits here for the encrypted message.
+      { blobs: local, only: session.fields.protection?.encrypt === true },
+    );
   };
 
   const attach = async () => {

@@ -16,6 +16,7 @@ import {
   createClientTranslator,
   type CryptoService,
   describeError,
+  type LocalBlobs,
   type ProtectedMessage,
   toBase64,
 } from '@nexus-mail/client-core';
@@ -73,6 +74,10 @@ export interface ComposePanelProps {
   crypto?: {
     service: CryptoService;
     protect: (fields: ComposeFields, mode: 'draft' | 'send') => Promise<ProtectedMessage | null>;
+    /** Files of a message to be encrypted, kept on this computer instead of the server (ADR-0096). */
+    local: LocalBlobs;
+    /** The `Autocrypt` header for an ordinary message of the identity (when the person agreed), else null. */
+    autocrypt: (identityId: string) => Promise<string | null>;
   };
   /** The deployment has an assistant: offers "Help me write", "Correct" and "Shorten". */
   assistant?: boolean;
@@ -159,6 +164,14 @@ export function ComposePanel(props: ComposePanelProps) {
     };
   }, []);
 
+  // The files kept on this computer belong to this window only.
+  useEffect(
+    () => () => {
+      props.crypto?.local.clear();
+    },
+    [],
+  );
+
   useEffect(() => {
     props.templates?.().then(setTemplateList, () => {
       setTemplateList([]);
@@ -173,6 +186,27 @@ export function ComposePanel(props: ComposePanelProps) {
 
   /** The message as it will be stored: pictures uploaded, HTML cleaned, plain-text alternative made. */
   async function build(): Promise<ComposeFields> {
+    const built = await buildContent();
+    if (!props.crypto) return built;
+    const chosen = built.protection;
+    let result = built;
+    if (!chosen?.encrypt) {
+      // Encryption is off: files kept only on this computer go to the server the ordinary way now.
+      const released = await props.crypto.local.release(
+        { attachments: built.attachments ?? [], inlineImages: built.inlineImages },
+        (bytes, name, type) => props.uploadBlob(new Blob([bytes as BlobPart], { type }), name),
+      );
+      if (released) result = { ...result, ...released };
+    }
+    if (!(chosen && (chosen.encrypt || chosen.sign))) {
+      // With the agreement of the person, an ordinary message carries the public key (Autocrypt).
+      const header = await props.crypto.autocrypt(built.identityId).catch(() => null);
+      result = { ...result, autocrypt: header ?? undefined };
+    }
+    return result;
+  }
+
+  async function buildContent(): Promise<ComposeFields> {
     const editor = editorRef.current;
     if (plain || !editor) return fields;
     let html = editor.getHTML();
@@ -187,11 +221,23 @@ export function ComposePanel(props: ComposePanelProps) {
       const key = pictureKey(dataUrls[index] ?? '');
       let stored = pictures.current.get(key);
       if (!stored) {
-        const blob = await props.uploadBlob(
-          new Blob([image.bytes as BlobPart], { type: image.type }),
-          image.name,
-        );
-        stored = { ...blob, cid: image.cid };
+        if (fields.protection?.encrypt && props.crypto) {
+          // To be encrypted: the picture stays here and travels only inside the encrypted message.
+          stored = {
+            blobId: props.crypto.local.add(image.bytes),
+            type: image.type,
+            name: image.name,
+            size: image.bytes.length,
+            cid: image.cid,
+          };
+        } else {
+          const blob = await props.uploadBlob(
+            new Blob([image.bytes as BlobPart], { type: image.type }),
+            image.name,
+          );
+          stored = { ...blob, cid: image.cid };
+          props.crypto?.local.remember(blob.blobId, image.bytes);
+        }
         pictures.current.set(key, stored);
       }
       withCids = withCids.split(`cid:${image.cid}`).join(`cid:${stored.cid}`);
@@ -599,21 +645,28 @@ export function ComposePanel(props: ComposePanelProps) {
                   const files = [...(event.target.files ?? [])];
                   event.target.value = '';
                   for (const file of files)
-                    props.uploads.add(file, (uploaded) => {
-                      dirty.current = true;
-                      setFields((current) => ({
-                        ...current,
-                        attachments: [
-                          ...(current.attachments ?? []),
-                          {
-                            blobId: uploaded.blobId,
-                            type: uploaded.type,
-                            name: uploaded.name,
-                            size: uploaded.size,
-                          },
-                        ],
-                      }));
-                    });
+                    props.uploads.add(
+                      file,
+                      (uploaded) => {
+                        dirty.current = true;
+                        setFields((current) => ({
+                          ...current,
+                          attachments: [
+                            ...(current.attachments ?? []),
+                            {
+                              blobId: uploaded.blobId,
+                              type: uploaded.type,
+                              name: uploaded.name,
+                              size: uploaded.size,
+                            },
+                          ],
+                        }));
+                      },
+                      // To be encrypted: the file is not uploaded, it waits here for the encrypted message.
+                      props.crypto
+                        ? { blobs: props.crypto.local, only: fields.protection?.encrypt === true }
+                        : undefined,
+                    );
                 }}
               />
             </label>

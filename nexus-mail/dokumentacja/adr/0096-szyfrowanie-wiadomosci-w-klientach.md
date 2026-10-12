@@ -44,10 +44,19 @@ implementacji: wiadomość zaszyfrowana była dla nich nieczytelnym blokiem, a a
 - Temat (`Subject`) pozostaje jawny: brak „protected headers”, bo serwer i listy wiadomości potrzebują tematu.
 - S/MIME szyfruje tylko kluczem RSA (klucze krzywych eliptycznych służą do podpisu); łańcuch certyfikatów nie jest
   sprawdzany względem zaufanych urzędów, bo klienci nie niosą listy korzeni, o czym raport podpisu mówi wprost.
-- **Załączniki i obrazy w treści trafiają na serwer jawnie** (są wysyłane jako bloby, zanim klient włoży je do zaszyfrowanej
-  części) i znikają po wygaśnięciu niewykorzystanych blobów. Serwer widzi je więc przejściowo. Pełna ochrona wymaga
-  trzymania bajtów załączników u klienta do chwili szyfrowania (zmiana modelu załączników we wszystkich trzech
-  klientach); to otwarta decyzja, zgłoszona w `debugowanie-W2.md` i opisana w tekście ustawień szyfrowania.
+- **Załączniki i obrazy w treści zaszyfrowanej wiadomości nie trafiają na serwer jawnie.** Przy zaznaczonym „Szyfruj”
+  klient trzyma bajty plików u siebie (`LocalBlobs` w `client-core`, w pamięci okna wiadomości, pod identyfikatorem
+  `local:…`) i wysyła tylko zaszyfrowaną całość jednym blobem (`Email/import`). Po wyłączeniu szyfrowania pliki
+  lokalne są wgrywane zwykłą drogą przed zapisem lub wysłaniem; wiadomość niezaszyfrowana nigdy nie niesie
+  identyfikatora lokalnego. Plik wgrany, zanim osoba zaznaczyła „Szyfruj”, leży już na serwerze: wiadomość zaszyfrowana
+  go nie używa (bajty ma klient), a JMAP nie ma usuwania blobów, więc serwer zwolni go po wygaśnięciu niewykorzystanego
+  bloba. Zaszyfrowana wiadomość czekająca w kolejce wychodzącej niesie wszystko w zapieczętowanych bajtach.
+- Nagłówek `Autocrypt` w zwykłych wiadomościach jest dołączany tylko po zgodzie osoby (ustawienia szyfrowania, domyślnie
+  wyłączona) i tylko dla adresu, dla którego osoba ma klucz OpenPGP; w wiadomościach szyfrowanych i podpisywanych jest
+  zawsze, bo odbiorca ma wtedy już ich treść.
+- Parametr `micalg` podpisu PGP/MIME jest odczytywany z podpisu, a nie zakładany. Plik `.p12` z wieloma certyfikatami:
+  certyfikat osoby wybiera próbny podpis kluczem prywatnym; stare szyfrowanie PKCS#12 (RC2, 3DES) nie jest czytane, a
+  komunikat mówi to wprost (hasło jest kodowane jak chce specyfikacja: UTF-8 dla PBES2, BMPString dla sumy kontrolnej).
 - Klucz bez potwierdzonej kopii nie jest używany (ADR-0097).
 - Setup Message (Autocrypt) jest tekstem z hasłem przeniesienia, bez wysyłki wiadomością.
 - Mobile: Hermes nie ma WebCrypto, dlatego telefon używa `react-native-quick-crypto` (ADR-0097); działanie nie było

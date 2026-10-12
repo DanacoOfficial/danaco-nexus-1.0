@@ -3,7 +3,10 @@
 export const cryptoPl = {
   'crypto.title': 'Szyfrowanie wiadomości',
   'crypto.intro':
-    'Szyfrowane wiadomości odczytasz tylko Ty i ich adresaci: klucz prywatny zostaje na tym urządzeniu, zabezpieczony hasłem. Serwer nie widzi treści zaszyfrowanej wiadomości, a asystent Nexus jej nie dostaje. Temat i adresy pozostają jawne, a załączniki trafiają na serwer jawnie, zanim zostaną dołączone do zaszyfrowanej części.',
+    'Szyfrowane wiadomości odczytasz tylko Ty i ich adresaci: klucz prywatny zostaje na tym urządzeniu, zabezpieczony hasłem. Serwer nie widzi treści zaszyfrowanej wiadomości ani jej załączników, a asystent Nexus ich nie dostaje. Temat i adresy pozostają jawne.',
+  'crypto.autocrypt': 'Dołączaj mój klucz publiczny do wysyłanych wiadomości (Autocrypt)',
+  'crypto.autocryptHint':
+    'Rozmówcy z programem obsługującym Autocrypt będą mogli odpowiadać Ci zaszyfrowanie. Klucz publiczny nie jest tajny, ale pokazuje adres i datę utworzenia klucza każdemu adresatowi.',
   'crypto.sectionOwn': 'Twoje klucze',
   'crypto.sectionPeers': 'Klucze rozmówców',
   'crypto.empty': 'Nie masz jeszcze klucza. Utwórz go albo zaimportuj.',
@@ -92,7 +95,10 @@ export const cryptoPl = {
 export const cryptoEn: Record<keyof typeof cryptoPl, string> = {
   'crypto.title': 'Message encryption',
   'crypto.intro':
-    'Only you and the recipients can read encrypted messages: the private key stays on this device, protected by a passphrase. The server does not see the content of an encrypted message and the Nexus assistant does not receive it. The subject and the addresses stay readable, and attachments reach the server unencrypted before they are put into the encrypted part.',
+    'Only you and the recipients can read encrypted messages: the private key stays on this device, protected by a passphrase. The server does not see the content or the attachments of an encrypted message, and the Nexus assistant does not receive them. The subject and the addresses stay readable.',
+  'crypto.autocrypt': 'Attach my public key to the messages I send (Autocrypt)',
+  'crypto.autocryptHint':
+    'Correspondents whose program supports Autocrypt will be able to answer you encrypted. A public key is not secret, but it shows the address and the creation date of the key to every recipient.',
   'crypto.sectionOwn': 'Your keys',
   'crypto.sectionPeers': 'Keys of your correspondents',
   'crypto.empty': 'You have no key yet. Create one or import one.',

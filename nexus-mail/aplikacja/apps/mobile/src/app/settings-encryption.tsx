@@ -314,6 +314,15 @@ export default function EncryptionScreen() {
           />
         </View>
 
+        <Chip
+          title={t('crypto.autocrypt')}
+          selected={state.autocrypt}
+          onPress={() => {
+            service.setAutocrypt(!state.autocrypt);
+          }}
+        />
+        <Text style={styles.hint}>{t('crypto.autocryptHint')}</Text>
+
         <Text style={styles.hint} accessibilityLiveRegion="polite">
           {state.unlocked.length > 0 ? t('crypto.unlocked', { count: state.unlocked.length }) : t('crypto.locked')}
         </Text>
