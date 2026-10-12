@@ -53,6 +53,8 @@ class Settings(BaseSettings):
     # Dzienniki API, procesu roboczego i serwera MCP; bez NEXUS_LOGI_DIR — ``<data_dir>/logs``.
     logi_dir: Path = Field(default_factory=lambda pola: pola["data_dir"] / "logs")
 
+    # Bez NEXUS_CLAUDE_BIN: polecenie ``claude`` z PATH (na serwerze /danaco-nexus/danaco-services/code-cli/bin/claude =
+    # wersja produkcji). Usługi Nexusa ustawiają pełną ścieżkę ``bin/claude-<etap>`` magazynu Code CLI.
     claude_bin: str = "claude"
     # Polecenie Code CLI serwera, z którego pomocnicze funkcje modelu (szybkie pytanie, tłumacz, kontrola
     # kont) biorą program, argumenty i zmienne silnika: ``danaco-code-cli polecenie <miejsce>``.
