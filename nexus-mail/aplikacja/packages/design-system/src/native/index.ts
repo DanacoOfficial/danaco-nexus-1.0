@@ -13,6 +13,7 @@ export * from './message-list.js';
 export * from './reader.js';
 export * from './select.js';
 export * from './skeleton.js';
+export * from './swipe-row.js';
 export * from './tabs.js';
 export * from './task-list.js';
 export * from './theme.js';
