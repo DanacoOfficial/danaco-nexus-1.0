@@ -1,7 +1,7 @@
 {
   "id": "obecny",
   "name": "Obecny znak (ADR-0013)",
-  "status": "niezatwierdzony przez właściciela",
+  "status": "odrzucony przez właściciela (Nexus Mail nie miał logotypu; zastąpiony kierunkiem wysylka-glebia, decyzja 61)",
   "idea": "Dwa łuki Nexusa złączone w literę m na gradiencie Aurora; decyzja agenta z 29.09.2026, bez zgody właściciela.",
   "brandColor": "#F2528F",
   "tile": {

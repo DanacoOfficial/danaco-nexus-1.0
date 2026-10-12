@@ -1,6 +1,6 @@
 # Znak Nexus Mail: cztery pomysły w gramatyce rodziny Nexus (runda 3 litery, 2026-10)
 
-Stan: **propozycja**. Żaden pomysł nie jest wybrany ani wdrożony; wybór należy do właściciela.
+Stan: **wybrano pomysł 4 „Wysyłka” w palecie „Głębia” (decyzja 61, 12.10.2026)**: kierunek `directions/wysylka-glebia.json` jest zatwierdzony i aktywny. Pozostałe trzy pomysły i pozostałe palety są odrzucone i zostają jako historia wyboru. Pierwotny stan: propozycja do wyboru przez właściciela.
 
 Poprzedni zestaw (`../kierunki-2026-10-m2/`, cztery konstrukcje litery m z paletami) właściciel odrzucił decyzją 60: „żaden, bo odchodzi od tożsamości rodziny Nexus”. Spójne mają być **koncept kształtu linii, jej grubość i pole ochronne**, a różnić się mają **gradient** i **forma pomysłu**: litera m, @ albo symbol bezpośrednio odwołujący się do poczty, ale jako litera lub symbol, tak jak w głównym logo i w logo One.
 
