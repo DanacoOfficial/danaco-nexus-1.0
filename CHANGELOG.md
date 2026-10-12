@@ -5,6 +5,17 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Zgoda na wizerunek, migawki sesji, jeden asystent (12.10.2026)
+
+- **Zgoda na wizerunek (decyzja 64):** programy do twarzy działają po wyraźnej zgodzie użytkownika (art. 9 ust. 2 lit. a
+  RODO). Okno zgody przy pierwszym użyciu, rejestr zgód (`zgody`, rewizja `0011`: wersja treści, czas udzielenia i
+  wycofania), wycofanie w Ustawieniach blokuje narzędzia i usuwa dane biometryczne konta, rejestr znika z kontem,
+  wpisy audytu `zgoda_wizerunek_udzielona` i `zgoda_wizerunek_wycofana`. Rejestr czynności i zgodność zaktualizowane.
+- **Migawki sesji CLI (decyzja 65):** `NEXUS_MIGAWKI_SESJI` domyślnie włączone przy `NEXUS_STORAGE_BACKEND=s3`;
+  usuwane z rozmową, kontem i danymi ponad plan.
+- **Jeden asystent na użytkownika (decyzja 67):** Nexus, Nexus One i Nexus Mail dzielą pamięć i kontekst per `sub`;
+  test współdzielenia i izolacji, opis w architekturze i `integracje/nexus-one.md`.
+
 ### Izolacja narzędzi, bez szyfrowania dysku, dokumentacja (12.10.2026)
 
 - **Izolacja narzędzi domyślnie włączona (decyzja 55):** `NEXUS_NARZEDZIA_IZOLACJA` ma domyślnie wartość `wlaczona`.

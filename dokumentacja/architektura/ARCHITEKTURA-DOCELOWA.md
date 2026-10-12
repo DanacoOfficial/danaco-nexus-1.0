@@ -249,8 +249,7 @@ Run(queued, pula = hash(conversation_id) % liczba_pul)
 
 W kodzie od 11.10.2026 (`conversations.pula`, `nexus.migawki_sesji`): pulę rozmowy ustawia proces,
 który podjął jej zadanie (`NEXUS_PULA_ROBOCZA`); zadanie czekające dłużej niż `NEXUS_PULA_PRZEJECIE_S`
-przejmuje każda pula, a brak lokalnego zapisu sesji uzupełnia migawka z magazynu (`NEXUS_MIGAWKI_SESJI=1`,
-wymaga magazynu S3 wspólnego dla maszyn). Zamiast liczby pul z `hash(conversation_id)` rozmowa zapamiętuje
+przejmuje każda pula, a brak lokalnego zapisu sesji uzupełnia migawka z magazynu (`NEXUS_MIGAWKI_SESJI`, od decyzji 65 domyślnie włączone przy magazynie S3, usuwane z rozmową i kontem). Zamiast liczby pul z `hash(conversation_id)` rozmowa zapamiętuje
 pulę, na której pracowała — zmiana liczby maszyn nie przestawia rozmów.
 
 Wariant prostszy, dopuszczalny jako etap pośredni: **współdzielony system plików** dla
@@ -372,6 +371,7 @@ dodawania kolumn i nie wystarczają do niczego więcej. Docelowo:
 | `module_jobs` | zadania modułów twórczych: rodzaj, status, postęp, wynik, właściciel, czas | dawny rejestr w pamięci procesu API (usunięty) |
 | `audit_log` | działanie, podmiot (sesja, urządzenie, aplikacja albo agent), przedmiot, wynik, czas, adres, `run_id` | w kodzie: `models/audyt.py`, rewizja `0005` (wyzwalacz PostgreSQL odrzuca zmianę i usunięcie wpisów) |
 | `device_tokens` — rozszerzenie | `expires_at`, `scope` (ostatnie użycie to dotychczasowe `last_used_at`) | w kodzie: `db.py`, rewizje `0005` i `0006` |
+| `zgody` | rejestr zgód konta: rodzaj (`wizerunek`), wersja treści, `udzielona_at`, `wycofana_at`, źródło | w kodzie: `models/zgody.py`, rewizja `0011`; usuwana z kontem |
 | `runs` — rozszerzenie | `priority`, `pool`, `attempts`, `next_attempt_at` | rozdział 6 |
 
 ### 8.3 Cykl życia danych
@@ -465,15 +465,15 @@ klucza (`modules/urzadzenia.py`, `urzadzenia.py`), zatwierdzenie wysyłki poczty
 (`api/modules/poczta.py`), usunięcie wydarzenia (`api/modules/kalendarz.py`),
 zgoda na polecenie PowerShell (`tools/pc.py`), publikacja i cofnięcie publikacji
 strony (`tools/strony.py`, `strony.py`), usunięcie rozmowy
-(`conversations.py`) i projektu (`modules/kod.py`).
+(`conversations.py`), projektu (`modules/kod.py`) oraz udzielenie i wycofanie zgody na wizerunek (`wizerunek.py`).
 
 Wpis zawiera: czas, podmiot, rodzaj działania, przedmiot, wynik, adres źródłowy oraz
 `run_id`, gdy działanie pochodzi od agenta. Dziennik jest tylko do dopisywania.
 
-Stan w kodzie (`audyt.py`, `models/audyt.py`): dziewięć działań ma wpis — `klucz_wydany`,
+Stan w kodzie (`audyt.py`, `models/audyt.py`): jedenaście działań ma wpis — `klucz_wydany`,
 `klucz_cofniety`, `poczta_wyslana`, `wydarzenie_usuniete` (także po zatwierdzeniu prośby asystenta),
 `powershell_wykonany`, `strona_opublikowana`, `strona_wycofana` (także narzędzie agenta),
-`rozmowa_usunieta` i `projekt_usuniety`. Rozmowa incognito nie zostawia wpisu. Treść polecenia
+`rozmowa_usunieta`, `projekt_usuniety`, `zgoda_wizerunek_udzielona` i `zgoda_wizerunek_wycofana`. Rozmowa incognito nie zostawia wpisu. Treść polecenia
 PowerShell nie trafia do dziennika (może zawierać sekrety) — tylko opis dla użytkownika, długość
 i to, czy była zgoda. Zapis nie przerywa opisywanego działania; wyjątek: cofnięcie klucza zapisuje wpis
 w tej samej transakcji. Wpisów nie zmienia się (wyzwalacz PostgreSQL odrzuca każdy `UPDATE`) i nie usuwa, z jednym
@@ -489,6 +489,29 @@ posiadaczem prawa zapisu do bazy (ten może zmienić wyzwalacz) — dostęp do b
 zostaje jeden wpis systemowy bez konta i bez danych osobowych, z liczbami usuniętych pozycji. Zdarzenia Home, które
 uruchamiają usunięcie (`konto_usuniete`, `dane_ponad_plan_do_usuniecia`), opisuje
 [`nexus-home-zdarzenia-konta.md`](../integracje/nexus-home-zdarzenia-konta.md).
+
+### 10.4 Zgoda na wizerunek (decyzja 64)
+
+Programy do twarzy (rozpoznawanie, porównywanie, awatary mówiące) przetwarzają dane biometryczne, czyli szczególną
+kategorię danych. Podstawą jest wyraźna zgoda użytkownika (art. 9 ust. 2 lit. a RODO), wyrażana przy pierwszym użyciu.
+Kod (`wizerunek.py`): `run_program` rozpoznaje takie programy po poleceniu, argumentach i ścieżkach plików i bez
+aktualnej zgody odmawia komunikatem zaczynającym się od „Brak zgody na przetwarzanie wizerunku”; interfejs po tym
+komunikacie otwiera okno zgody. Zgoda trafia do rejestru `zgody` (kto, kiedy, wersja treści); zmiana treści
+(`WERSJA_TRESCI`) wymaga zgody od nowa. Wycofanie w Ustawieniach blokuje narzędzia i usuwa pliki oznaczone
+`meta.wizerunek` (wzorce twarzy i wyniki programów do twarzy, dysk lub S3 i indeks); usunięcie konta kasuje rejestr zgód
+razem z resztą danych. Udzielenie i wycofanie zostawiają wpis w `audit_log`.
+
+### 10.5 Jeden asystent na użytkownika (decyzja 67)
+
+Gdzie użytkownik jest, tam jest jego osobisty asystent: aplikacja Nexus, Nexus Mail (`/v1/assistant/*`, token Home,
+zakres `nexus.assistant`) i Nexus One (API przeglądarki) rozmawiają z tym samym Nexusem. Przestrzeń wyznacza jedna
+funkcja, `konta.przestrzen(settings, sub)`, wołana zarówno przy sesji aplikacji, jak i przy tokenie Bearer, więc rozmowy,
+pliki, wiedza (Qdrant) i katalog sesji CLI (pamięć rozmów) są wspólne per `sub` konta Home. Klient wpływa wyłącznie
+na `meta.zrodlo` rozmowy (rozróżnienie źródła w historii), nigdy na przestrzeń. Izolacja: każde zapytanie filtruje po
+`owner_id`, a rozmowa innego użytkownika zwraca 404. Osobnej pamięci modelu per klient nie ma (automatyczna pamięć CLI
+jest wyłączona celowo); ewentualna trwała pamięć asystenta byłaby dodana per `owner_id`, nie per klient. Testy:
+`backend/tests/test_wspolna_przestrzen_asystenta.py`. Umowę `/v1/assistant/*` (Nexus Mail, Nexus One) opisuje
+[`nexus-one.md`](../integracje/nexus-one.md).
 
 ---
 

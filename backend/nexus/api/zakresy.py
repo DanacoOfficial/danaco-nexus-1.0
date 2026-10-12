@@ -25,6 +25,7 @@ PREFIKSY: dict[str, str] = {
     "/api/nowosci": "czat",
     "/api/tlumacz": "czat",
     "/api/obrazy": "czat",
+    "/api/wizerunek": "czat",
     "/api/konto": "czat",
     "/api/push": "czat",
     "/api/zaznaczenia": "czat",

@@ -360,6 +360,19 @@ Poprzednia zawartość trafia do historii wersji pliku (`GET /api/cloud/wersje?p
 produkcji (127.0.0.1:8940 i `https://cloud.danaco-nexus.pl`): zapis 204, nowa wersja w historii, odmowa 403,
 link z hasłem bez Basic Auth 401, edycja Markdown na stronie linku w przeglądarce zapisana z nową wersją.
 
+### Jeden asystent na użytkownika (decyzja 67)
+
+Nexus One, Nexus Mail (`/v1/assistant/*`, token Home, zakres `nexus.assistant`) i aplikacja Nexus rozmawiają z tym samym
+asystentem konta. Przestrzeń wyznacza `sub` tokenu (albo konto sesji) przez jedną funkcję `konta.przestrzen`, więc
+rozmowy, pliki, wiedza i katalog sesji CLI (pamięć rozmów) są wspólne dla wszystkich klientów tej osoby. Klient przekazuje
+tylko źródło rozmowy (`zrodlo`, np. przeglądarka albo poczta), które służy do rozróżnienia w historii, a nie do
+rozdzielania pamięci. Inny użytkownik nie widzi cudzych rozmów (404). Osobnej pamięci modelu per klient nie ma i nie wolno
+jej dodawać; trwała pamięć asystenta, gdyby powstała, będzie per konto. Test: `backend/tests/test_wspolna_przestrzen_asystenta.py`.
+
+Zgłoszenie dla W7 (umowa asystenta): umowa `/v1/assistant/*` powinna wprost stwierdzać wspólną pamięć i kontekst per `sub`
+konta Home dla wszystkich klientów (Nexus, Nexus One, Nexus Mail), rozróżnienie źródła rozmowy polem `zrodlo` oraz
+izolację między użytkownikami.
+
 ## 4. Kody błędów
 
 | Kod | Kiedy | Treść |

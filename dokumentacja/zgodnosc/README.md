@@ -134,7 +134,7 @@ które wymagają decyzji właściciela i opinii radcy prawnego, zanim Home je op
 
 | Sprawa | Dlaczego |
 |---|---|
-| Podstawa przetwarzania wizerunku | agent uruchamia na serwerze programy, które przetwarzają zdjęcia osób; podstawę prawną i brzmienie w polityce Home rozstrzyga właściciel z radcą |
+| Brzmienie zgody na wizerunek w polityce Home | podstawa rozstrzygnięta (decyzja 64): wyraźna zgoda przy pierwszym użyciu, art. 9 ust. 2 lit. a RODO, z rejestrem zgód i wycofaniem w Ustawieniach (rejestr czynności, „Wizerunek”); do rozstrzygnięcia zostaje tylko opis w polityce Home i opinia radcy o treści okna zgody (`wizerunek.py`) |
 | Umowy powierzenia przetwarzania | art. 28 RODO: z Anthropic, Google, Stripe i dostawcą serwera; stan i co zaakceptować opisuje [DPA.md](DPA.md) |
 | Inspektor ochrony danych | czy wyznaczony; polityka Home nie twierdzi ani że jest, ani że go nie ma |
 | Rodzaj konta Anthropic, na które zalogowany jest Claude Code CLI | od tego zależy, czy przekazane treści mogą posłużyć do rozwoju modeli |

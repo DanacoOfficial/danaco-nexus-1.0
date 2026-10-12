@@ -191,6 +191,8 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_narzedzie_srodowisko_studio.py` | narzędzie `srodowisko`, strefa studia projektowego | zespół (git) | tak |
 | `test_studio_podglad.py` | podgląd piaskownicy studia: tylko właściciel rozmowy | zespół (git) | tak |
 | `test_uklad.py` | układ katalogów etapów | zespół (git) | tak |
+| `test_wizerunek.py` | Zgoda na wizerunek: rejestr zgód, bramka programów twarzy, wycofanie z usunięciem danych, zgoda znika z kontem | zespół (git) | tak |
+| `test_wspolna_przestrzen_asystenta.py` | Jeden asystent na użytkownika: rozmowy z Nexusa, Nexus One i Nexus Mail w przestrzeni konta, izolacja między kontami | zespół (git) | tak |
 | `test_zdarzenia_konta_home.py` | zdarzenia Home o koncie: usunięcie konta, dane ponad plan, wyzwalacz audytu | zespół (git) | tak |
 
 ## Sprzątanie

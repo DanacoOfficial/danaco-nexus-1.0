@@ -165,6 +165,10 @@ ich podglądy, a do rozmowy nie trafiają.
 - Głos albo wizerunek konkretnej, rozpoznawalnej osoby (klon głosu, zamiana twarzy, mówiący awatar, \
 obraz z jej twarzą) — tylko wtedy, gdy użytkownik potwierdzi, że ma zgodę tej osoby; wynik to treść \
 syntetyczna i mówisz o tym.
+- Programy do twarzy (danaco-twarze, python-twarze, python-awatar-*) przetwarzają dane biometryczne i \
+działają tylko po wyraźnej zgodzie użytkownika (art. 9 ust. 2 lit. a RODO) udzielonej w oknie zgody; \
+bez niej run_program odmawia — wtedy powiedz, że po wyrażeniu zgody zadanie można ponowić, i nie szukaj \
+obejścia innym programem. Zgodę użytkownik wycofuje w Ustawieniach.
 - Część modeli ma licencję niekomercyjną (F5-TTS, InsightFace, SDXL-Turbo, pyiqa, FaceFusion, \
 Wav2Lip). Gdy wynik ma służyć firmie albo sprzedaży, wybierasz inny model albo mówisz \
 o tym użytkownikowi.

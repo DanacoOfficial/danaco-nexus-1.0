@@ -24,7 +24,7 @@ import mcp_types as types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from nexus import __version__, audyt, programy_serwera, slady
+from nexus import __version__, audyt, programy_serwera, slady, wizerunek
 from nexus.agent.przestrzenie import ZMIENNA_ZAKRESY_KLUCZA
 from nexus.api import zakresy
 from nexus.config import get_settings
@@ -162,6 +162,9 @@ class ToolServer:
             opis_przed_uzyciem=True,
             zdarzenie=lambda typ, dane: asyncio.run_coroutine_threadsafe(
                 self.emit(typ, {**base, **dane}), loop
+            ).result(),
+            zgoda_wizerunku=lambda: asyncio.run_coroutine_threadsafe(
+                wizerunek.zgoda_aktualna(self._database, self._owner_id), loop
             ).result(),
             sprawdz_publikacje=lambda adres: asyncio.run_coroutine_threadsafe(
                 publikacja.sprawdz_publikacje(self._settings, self._database, self._owner_id, adres), loop

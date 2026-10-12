@@ -59,6 +59,7 @@ from nexus.models.push import PushSubscription
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
 from nexus.models.tworczy import STAN_ANULOWANE, STAN_OCZEKUJE, STAN_WYKONYWANE, ZadanieModulu
 from nexus.models.ustawienia import UstawieniaKonta
+from nexus.models.zgody import Zgoda
 from nexus.nexus_one import chmura as oidc_chmura
 from nexus.rodziny_organizacje import organizacje, rodziny
 from nexus.storage import create_storage
@@ -243,6 +244,8 @@ async def usun_dane_konta(
         # Niezaksięgowane obciążenia kredytów: konto w Home już nie istnieje, więc ponawianie nie ma sensu.
         await session.execute(delete(ObciazenieHome).where(ObciazenieHome.owner_id == owner))
         await session.execute(delete(UstawieniaKonta).where(UstawieniaKonta.owner_id == owner))
+        # Rejestr zgód (m.in. zgoda na przetwarzanie wizerunku, decyzja 64) znika razem z kontem.
+        await session.execute(delete(Zgoda).where(Zgoda.owner_id == owner))
         await session.execute(delete(UserSession).where(UserSession.owner_id == owner))
         await session.execute(delete(DeviceToken).where(DeviceToken.owner_id == owner))
         await session.execute(delete(PushSubscription).where(PushSubscription.owner_id == owner))

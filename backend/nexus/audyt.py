@@ -39,6 +39,10 @@ KLUCZ_OSTRZEZENIE = "klucz_ostrzezenie"
 KONTO_USUNIETE = "konto_usuniete"
 DANE_PLATNE_USUNIETE = "dane_platne_usuniete"
 
+# Zgoda na przetwarzanie wizerunku (decyzja 64): udzielenie i wycofanie; poza listą działań z rozdz. 10.3.
+ZGODA_WIZERUNEK_UDZIELONA = "zgoda_wizerunek_udzielona"
+ZGODA_WIZERUNEK_WYCOFANA = "zgoda_wizerunek_wycofana"
+
 # Działania z rozdziału 10.3 architektury docelowej.
 KLUCZ_WYDANY = "klucz_wydany"
 KLUCZ_COFNIETY = "klucz_cofniety"

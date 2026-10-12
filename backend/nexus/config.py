@@ -164,9 +164,11 @@ class Settings(BaseSettings):
     pula_robocza: str = ""
     pula_przejecie_s: int = 180
     # Migawki zapisów sesji CLI w magazynie plików (nexus.migawki_sesji): po przebiegu zapis idzie
-    # do magazynu, a gdy zapisu brak na dysku procesu, odtwarza go z magazynu. Domyślnie wyłączone,
-    # bo wymaga magazynu wspólnego dla wszystkich procesów roboczych (S3).
-    migawki_sesji: bool = False
+    # do magazynu, a gdy zapisu brak na dysku procesu, odtwarza go z magazynu. Decyzja właściciela 65:
+    # domyślnie włączone, gdy skonfigurowano magazyn S3 (wspólny dla procesów roboczych); przy magazynie
+    # dyskowym domyślnie wyłączone. ``NEXUS_MIGAWKI_SESJI=0`` wyłącza je także przy S3. Migawki znikają
+    # razem z rozmową, z danymi konta i z danymi funkcji płatnych ponad plan (``nexus.usuwanie_konta``).
+    migawki_sesji: bool | None = None
     migawki_lokalne_dni: int = 30
     # Pułap kredytów jednego zadania, niezależny od salda: pary „klucz=kredyty” po przecinku.
     # „osobisty” to podstawa mnożona przez krotność pracy agenta z planu Home
@@ -242,6 +244,13 @@ class Settings(BaseSettings):
         """Porządki kasują osierocone obiekty; bez przedrostka objęłyby cały kubełek, także cudze obiekty."""
         if self.storage_backend == "s3" and not self.s3_prefix.strip().strip("/"):
             raise ValueError("NEXUS_S3_PREFIX: magazyn S3 wymaga niepustego przedrostka kluczy")
+        return self
+
+    @model_validator(mode="after")
+    def _migawki_sesji_domyslnie_przy_s3(self) -> Self:
+        """Migawki sesji CLI są domyślnie włączone przy magazynie S3 (decyzja właściciela 65)."""
+        if self.migawki_sesji is None:
+            self.migawki_sesji = self.storage_backend == "s3"
         return self
 
     @property
