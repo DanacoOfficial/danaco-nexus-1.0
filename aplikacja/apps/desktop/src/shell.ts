@@ -23,6 +23,8 @@ export interface TrayLabels {
 
 /** The commands of the Rust shell the interface uses; everything native goes through here. */
 export interface Shell {
+  /** The binary key a key directory serves at an address (a public host, key directory paths only); null when none. */
+  directoryKey: (address: string) => Promise<Uint8Array | null>;
   secretGet: (name: string) => Promise<string | null>;
   secretSet: (name: string, value: string) => Promise<void>;
   secretDelete: (name: string) => Promise<void>;
@@ -49,6 +51,10 @@ async function keychain<T>(work: Promise<T>): Promise<T> {
 }
 
 export const tauriShell: Shell = {
+  directoryKey: async (address) => {
+    const bytes = await invoke<number[] | null>('directory_key', { address });
+    return bytes ? Uint8Array.from(bytes) : null;
+  },
   secretGet: (name) => keychain(invoke<string | null>('secret_get', { name })),
   secretSet: (name, value) => keychain(invoke<undefined>('secret_set', { name, value })),
   secretDelete: (name) => keychain(invoke<undefined>('secret_delete', { name })),

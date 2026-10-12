@@ -116,8 +116,10 @@ impl reqwest::dns::Resolve for PublicResolver {
     }
 }
 
-async fn fetch(target: Url) -> Result<(String, Vec<u8>), StatusCode> {
-    let client = reqwest::Client::builder()
+/// A client that connects only to public addresses and follows only redirects to public https hosts; used for
+/// everything the shell fetches on behalf of content that is not ours (remote images, key directories).
+pub fn public_client() -> Result<reqwest::Client, reqwest::Error> {
+    reqwest::Client::builder()
         .dns_resolver(Arc::new(PublicResolver))
         .timeout(Duration::from_secs(15))
         .redirect(reqwest::redirect::Policy::custom(|attempt| {
@@ -128,7 +130,10 @@ async fn fetch(target: Url) -> Result<(String, Vec<u8>), StatusCode> {
             }
         }))
         .build()
-        .map_err(|_| StatusCode::BAD_GATEWAY)?;
+}
+
+async fn fetch(target: Url) -> Result<(String, Vec<u8>), StatusCode> {
+    let client = public_client().map_err(|_| StatusCode::BAD_GATEWAY)?;
     let mut response = client
         .get(target)
         .header(reqwest::header::ACCEPT, "image/*")
