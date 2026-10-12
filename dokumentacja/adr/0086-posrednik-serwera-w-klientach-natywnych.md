@@ -22,7 +22,7 @@ i limitami rozmiaru, czasu i przekierowań.
 3. Subskrypcje kalendarzy z adresu: `readFeed` klienta natywnego (desktop: `data/use-replica.ts`, mobile:
    `runtime/account-provider.tsx`) woła trasę `calendar-feed`. Gdy odczyt się nie uda, kalendarz zachowuje kopię
    z poprzedniego pobrania (zachowanie `CalendarController`), więc brak trasy nie psuje pozostałych kalendarzy.
-   Odczyt wprost z ograniczeniami (R-W2-34) został zastąpiony tym wariantem, bo ujawniałby adres IP urządzenia.
+   Odczyt wprost z ograniczeniami został zastąpiony tym wariantem, bo ujawniałby adres IP urządzenia.
 4. Żadna funkcja nie jest usuwana: subskrypcje i obrazy zdalne działają po wdrożeniu tras ADR-0077.
 
 ## Skutki

@@ -30,7 +30,7 @@ leży w którym magazynie, kiedy pytamy o hasło i jak wymusić kopię.
    Błąd mówi, czego brakuje (`errors.cryptoBackup`).
 5. **Telefon**: `react-native-quick-crypto` jest wpięty na starcie ścieżki szyfrowania (`install()`), a PKIJS dostaje
    jego `crypto.subtle` (`useWebCrypto`). Wtyczka Expo jest dopisana w `app.config.ts`.
-6. **Tokeny sesji** (R-W2-38 i punkt „sprawdź i popraw”): desktop trzyma je w pęku kluczy (wpis `tokens`); telefon w
+6. **Tokeny sesji** (punkt „sprawdź i popraw”): desktop trzyma je w pęku kluczy (wpis `tokens`); telefon w
    `expo-secure-store`. Poprawka: wartości zapisywane są z `AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY` (nie przechodzą na
    inne urządzenie z kopią zapasową) i dzielone na kawałki, gdy są dłuższe niż limit magazynu (~2 KB na części
    systemów). Token poczty (JMAP) żyje tylko w pamięci.

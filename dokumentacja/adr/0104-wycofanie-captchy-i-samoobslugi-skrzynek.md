@@ -7,7 +7,7 @@
 
 ## Kontekst
 
-Skrzynkę osobistą zakłada teraz Nexus Home przy rejestracji konta (ADR-0100), a captcha przy rejestracji jest w Home. Account Center (W3, ADR-0105 do 0107) nie ma formularza zakładania skrzynki,
+Skrzynkę osobistą zakłada teraz Nexus Home przy rejestracji konta (ADR-0100), a captcha przy rejestracji jest w Home. Account Center ([ADR-0105](0105-account-center-bez-zakladania-skrzynki.md) do [ADR-0107](0107-panele-bez-limitow-wysylki-odbioru-i-przydzialu.md)) nie ma formularza zakładania skrzynki,
 sprawdzania dostępności ani widżetu Turnstile.
 
 ## Rozważone warianty
@@ -25,7 +25,7 @@ sprawdzania dostępności ani widżetu Turnstile.
 2. Zostają: `GET /v1/me/mailboxes` (lista skrzynek osoby; z niej korzystają panele), `PUT /v1/me/mailboxes/{id}/aliases`, eksport skrzynki. Dla administratorów (token usługowy) zostają `GET /v1/mailboxes/availability`,
    `POST /v1/mailboxes` (skrzynki w domenach klientów) i skrzynki współdzielone.
 3. Odpowiedzi skrzynek nie mają już pola `probationUntil` (ADR-0101).
-4. Kolejność scalenia: gałąź W3 `realizacja-2-mail-panele` przed tą gałęzią lub razem z nią — Account Center z `main` jeszcze przekazuje `{ turnstile: true }` do `contentSecurityPolicy`.
+4. Kolejność scalenia: zmiany Account Center (gałąź `realizacja-2-mail-panele`) przed zmianami serwera lub razem z nimi — Account Center z `main` jeszcze przekazuje `{ turnstile: true }` do `contentSecurityPolicy`.
 
 ## Konsekwencje
 

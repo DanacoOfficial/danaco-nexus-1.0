@@ -1,6 +1,6 @@
 # ADR-0075: Katalogi tekstów aplikacji — własne w web i panelach, wspólny pakiet w aplikacjach natywnych
 
-- Status: zastąpiona przez ADR-0088 w części dotyczącej Account Center i panelu administratora (decyzja koordynatora 15; ADR-0075 był decyzją wykonawcy, nie właściciela); webmail zostaje przy własnym katalogu do rozstrzygnięcia w zakresie W2
+- Status: zastąpiona przez ADR-0088 w części dotyczącej Account Center i panelu administratora (decyzja koordynatora 15; ADR-0075 był decyzją wykonawcy, nie właściciela); webmail zostaje przy własnym katalogu do rozstrzygnięcia w zakresie klientów
 - Data: 2026-10-11
 - Dotyczy: `aplikacja/apps/web/src/i18n`, `aplikacja/apps/account-center/src/i18n`, `aplikacja/apps/admin/src/i18n`, `aplikacja/packages/i18n`
 - Uzupełnia: ADR-0006 (aplikacje natywne)

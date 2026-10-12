@@ -47,4 +47,4 @@ Zostają wyłącznie zabezpieczenia, które nie ograniczają zwykłego korzystan
 
 - Skrzynka przejętego konta może wysyłać bez dziennego pułapu: ochroną jest wykrywanie nadużyć (spam, bany), a w razie incydentu wstrzymanie skrzynki (`suspended`) przez administratora.
 - Zdarzenia Stalwarta `queue.quota-exceeded` i `queue.rate-limit-exceeded` zostają na liście webhooka: pojawią się tylko, gdy zadziała zabezpieczenie serwera (przydziału miejsca nie ma).
-- Do usunięcia po stronie klientów: pola `probationUntil` w odpowiedziach skrzynek (usunięte z API) i formularze limitów w panelu administratora (W3, ADR-0105 do 0107).
+- Do usunięcia po stronie klientów: pola `probationUntil` w odpowiedziach skrzynek (usunięte z API) i formularze limitów w panelu administratora (ADR-0105 do ADR-0107).
