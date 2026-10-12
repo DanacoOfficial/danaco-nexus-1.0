@@ -45,8 +45,7 @@ Ekran logowania ma dwa przyciski: „Zaloguj się kontem Nexus” i „Utwórz k
 
 `src/data/replica.ts` otwiera kopię każdej skrzynki w osobnej bazie IndexedDB (`SyncEngine`, `MessageOutbox` i kontrolery
 kalendarza, kontaktów i notatek z `client-core/collab`). Listy i wiadomości czyta kopia; zmiany trafiają do kolejki
-silnika i wychodzą po połączeniu (`src/data/use-background-sync.ts`: runda co 30 s, po zdarzeniu `online` i po powiadomieniu
-push). Wiadomość napisana bez serwera zostaje w kolejce wychodzącej (okno wiadomości, `ComposeSession` z `queue`) i wychodzi
+silnika i wychodzą po połączeniu (`src/data/use-background-sync.ts`: runda co 30 s, po zdarzeniu `online` i po powiadomieniu o zmianie). Wiadomość napisana bez serwera zostaje w kolejce wychodzącej (okno wiadomości, `ComposeSession` z `queue`) i wychodzi
 po połączeniu; wiadomość odrzucona przez serwer czeka z powodem i przyciskami „Wyślij ponownie” i „Odrzuć”. Gdy serwer nie
 odpowiada przy starcie, aplikacja otwiera się na kopii ostatniej sesji (`AccountGate`) i sama wraca do serwera. Zmiany
 kalendarzy i książek adresowych oraz odpowiedzi na zaproszenia wymagają połączenia i mówią o tym. Wylogowanie usuwa
@@ -72,7 +71,7 @@ przez kolegę; kalendarz i kontakty zostają własne.
 | `mailto:`, pliki `.eml` i `.ics` (skojarzenia w pakiecie), jedna instancja przekazująca argumenty | `src-tauri/src/incoming.rs`, `files.rs`, `src/incoming-router.ts`, `src/eml.ts` |
 | wiele okien: osobne okno każdej nowej wiadomości, szkic w oknie                                   | `src-tauri/src/windows.rs`, `src/windows/`                                      |
 | asystent Nexus w panelu bocznym (usługa `assistant`, token Home z zakresem `nexus.assistant`)     | `src/components/assistant-sidebar/`                                             |
-| powiadomienia o poczcie bez nadawcy i tematu (JMAP push)                                          | `src/push-stream.ts`, `src/unread.ts`                                           |
+| powiadomienia o poczcie bez nadawcy i tematu (strumień zmian JMAP)                                          | `src/push-stream.ts`, `src/unread.ts`                                           |
 | aktualizacje podpisane kluczem wydania (wyłączone, gdy adres zwraca 404 albo brak klucza)         | `src/updates.ts`, wtyczka `updater`                                             |
 | kopia offline, kolejka wychodząca, kalendarz, kontakty i notatki na kopii                         | `src/data/`, `client-core/src/offline/`, `client-core/src/collab/`              |
 | reguły, odpowiedź automatyczna, kategorie, konta zewnętrzne, delegacje, wspólna skrzynka          | `src/components/rules-editor/` i sąsiednie, `src/components/unified-view/`      |

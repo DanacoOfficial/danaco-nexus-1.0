@@ -12,7 +12,7 @@ w Home. Poczta przez JMAP (`@nexus-mail/jmap-client`) z tokenem serwera poczty, 
 za token Home w płaszczyźnie sterowania (`POST /v1/me/mail-token`, ADR-0031) i trzyma tylko w pamięci. Katalogi
 natywne (`android/`, `ios/`) generuje `expo prebuild` i nie są w repozytorium.
 
-Wspólna logika (PKCE, konto, poczta, kalendarz, asystent, rejestracja push) jest w `@nexus-mail/client-core`, ta sama
+Wspólna logika (PKCE, konto, poczta, kalendarz, asystent, rejestracja powiadomień) jest w `@nexus-mail/client-core`, ta sama
 co w aplikacji desktopowej; teksty w `@nexus-mail/i18n` i `client-core` (polski, angielski); komponenty i cztery
 motywy (jasny, ciemny, AMOLED, północ) w `@nexus-mail/design-system/native`.
 
@@ -82,7 +82,7 @@ Stan opisują ścieżki w kodzie; funkcje zależne od serwera, których nie spra
 - Blokada biometryczna używa też kodu urządzenia; urządzenie bez żadnej blokady dostaje komunikat zamiast cichego odblokowania
   (`src/security/biometric.ts`, `src/security/lock-gate.tsx`).
 
-Kalendarz, zadania, kontakty i notatki czytają i zapisują replikę SQLite (`CollectionReplica` z `@nexus-mail/sync`) i
+Kalendarz, zadania, kontakty i notatki czytają i zapisują kopię lokalną SQLite (`CollectionReplica` z `@nexus-mail/sync`) i
 wysyłają zmiany po połączeniu; zmiany kalendarzy i książek oraz odpowiedzi na zaproszenia wymagają serwera. Wiadomość
 napisana bez połączenia zostaje w kolejce wychodzącej i wychodzi przy najbliższej rundzie synchronizacji (co 30 s, po
 powrocie aplikacji na pierwszy plan). Skrzynka udostępniona przez kolegę (przycisk „Skrzynka” w poczcie) ma osobną

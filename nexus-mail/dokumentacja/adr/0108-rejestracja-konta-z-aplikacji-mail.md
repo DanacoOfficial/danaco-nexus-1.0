@@ -3,7 +3,7 @@
 - Status: przyjęta
 - Data: 2026-10-12
 - Dotyczy: `aplikacja/apps/web` (`/auth/register`, strona startowa), `aplikacja/apps/desktop`, `aplikacja/apps/mobile`, `aplikacja/packages/client-core/src/native-auth.ts`, `aplikacja/packages/domain/src/registration.ts`
-- Powiązane: decyzje właściciela 33 i 34 (12.10.2026), ADR-0021 (BFF), ADR-0031 (token poczty)
+- Powiązane: decyzje właściciela 33 i 34 (12.10.2026), ADR-0021 (serwer aplikacji, BFF), ADR-0031 (token poczty)
 
 ## Kontekst
 
@@ -22,7 +22,7 @@ użytkownika i skrzynką (decyzja 33). Dotąd osoba bez skrzynki trafiała z web
    `state`/PKCE) i przekierowuje na adres rejestracji. Desktop i telefon: `NativeAuth.prepare({ register: true })`.
 4. Skrzynki nie zakłada się nigdzie w klientach. Konto bez skrzynki (409 przy wymianie tokenu, gdy skrzynka konta jeszcze
    powstaje) pokazuje „Przygotowujemy Twoją skrzynkę” z odświeżeniem zamiast przekierowania do Account Center.
-   Kto i kiedy zakłada skrzynkę `@nexus.mail.pl` po stronie serwera, ustalają W1 i Home (decyzja otwarta PL-020).
+   Kto i kiedy zakłada skrzynkę `@nexus.mail.pl` po stronie serwera, ustalają zespół serwera poczty i zespół Nexus Home (decyzja otwarta PL-020 z rejestru decyzji otwartych planu ukończenia).
 
 ## Skutki
 
