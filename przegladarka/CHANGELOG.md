@@ -11,6 +11,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
 
 ### Zmienione
 
+- Instalatory Windows wychodzą bez podpisu Authenticode (certyfikat opcjonalny): `NexusOneSetup.exe` powstaje zawsze, bez certyfikatu z podpisem nośnikowym tylko na oznaczenie, `publish-windows.sh` publikuje z ostrzeżeniem ([Windows bez podpisu Authenticode do czasu certyfikatu](../docs/adr/0080-windows-unsigned-release.md)). Niepotwierdzone budową.
 - Instalator Windows rejestruje schemat `nexus://` (łatka `120-windows-install-identity.patch`: `direct_launch_url_scheme = "nexus"`), więc odnośnik „Otwórz w Nexus One” działa także po instalacji z `NexusOneSetup.exe` ([Schemat nexus rejestrowany przez instalator Windows](../docs/adr/0079-nexus-scheme-in-the-windows-installer.md)). Niepotwierdzone budową.
 - Panel plików nie zapisuje już jawnej kopii profilu (przycisk „Kopia zapasowa profilu” przeniesiony do ustawień jako kopia szyfrowana); pliki kopii w wersji 1 nie są odczytywane.
 - Pierwsze wydanie to Windows x64 i Android; Linux, Windows ARM64 i macOS później ([Platformy i formaty pierwszego wydania](../docs/adr/0057-first-release-platforms.md)).

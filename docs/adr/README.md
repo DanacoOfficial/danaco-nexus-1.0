@@ -22,7 +22,7 @@ Właściciel produktu, dewelopersi i architekci. Wykaz ze stanami i streszczenia
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten wykaz | człowiek | tak |
-| `0001-*.md` … `0079-*.md` | 73 dokumenty decyzji, każdy z metryką, stanem decyzji (Przyjęta, Przyjęta w części, Proponowana, Zastąpiona), kontekstem i konsekwencjami | człowiek | tak |
+| `0001-*.md` … `0080-*.md` | 74 dokumenty decyzji, każdy z metryką, stanem decyzji (Przyjęta, Przyjęta w części, Proponowana, Zastąpiona), kontekstem i konsekwencjami | człowiek | tak |
 
 ## Sprzątanie
 Decyzji zastąpionych nie usuwa się: zmienia się ich stan na „Zastąpiona” z odsyłaczem do decyzji, która je zastępuje, i aktualizuje [Rejestr decyzji](../../DECISIONS.md).

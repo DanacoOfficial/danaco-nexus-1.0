@@ -72,7 +72,7 @@ Nexus Home i tam wymagają osobnych dowodów.
 ## 3. Braki do domknięcia
 
 - Portale konta, plików i asystenta nie istnieją; wyniki ZAP i CodeQL z 2026-09-30 i 2026-10-01 dotyczyły ich stanu z tamtych dni i nie opisują obecnego kodu.
-- Podpis kodu instalatora Windows wymaga certyfikatu ([Blokady](../../BLOCKERS.md)); klucze CUP i OpenPGP są produkcyjne.
+- Podpis kodu instalatora Windows jest opcjonalny do czasu certyfikatu ([Windows bez podpisu Authenticode do czasu certyfikatu](../adr/0080-windows-unsigned-release.md)); klucze CUP i OpenPGP są produkcyjne.
 - Strony WebUI mają dostęp do API Nexusa tylko przez listę dostępu CORS i tylko cztery strony usług ([Dostęp paneli WebUI Nexus do sieci](../adr/0035-webui-network-access.md));
   zasady profilu z Nexusa są stosowane wyłącznie z odpowiedzi 200 o poprawnym kształcie.
 

@@ -17,7 +17,7 @@
 #                                           only; copy it to nexus-home strona/pobieranie/nexus-one.json
 # Linux is not in the Omaha catalog: publish-packages.sh covers apt, dnf and the archive.
 #
-# Needs: the CRX3 tool of the Chromium tree (NEXUS_CRX_TOOL, default out/linux-x64/crx3_build_action),
+# Needs (osslsigncode is optional: it only checks the signatures for the warning): the CRX3 tool of the Chromium tree (NEXUS_CRX_TOOL, default out/linux-x64/crx3_build_action),
 # the release key /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der (group admin), zip, python3.
 set -euo pipefail
 
@@ -54,13 +54,22 @@ installers=("${windows_dir}"/NexusOne-*-win-x64.exe)
 }
 installer="${installers[0]}"
 setup="${windows_dir}/NexusOneSetup.exe"
-if [[ ! -f "${setup}" ]]; then
-  # Without an Authenticode certificate package-windows.sh writes no metainstaller.
-  [[ "${stage}" == przedsionek ]] || {
-    echo "missing ${setup}; produkcja needs the tagged metainstaller" >&2
-    exit 2
-  }
-  echo "warning: no ${setup}; przedsionek gets the installer and the update package only" >&2
+# package-windows.sh always writes the metainstaller (owner decision 79); a directory without it comes
+# from an older packaging run.
+[[ -f "${setup}" ]] || {
+  echo "missing ${setup}; run package-windows.sh again" >&2
+  exit 2
+}
+# Publishing without an Authenticode signature is allowed on both stages (decision 79), with a warning in
+# the log: Windows SmartScreen then shows "unknown publisher". The metainstaller of an unsigned run carries
+# only a throwaway signature for its tag, which no CA vouches for, so the check fails for it too.
+if command -v osslsigncode >/dev/null 2>&1; then
+  for file in "${installer}" "${setup}"; do
+    osslsigncode verify -in "${file}" >/dev/null 2>&1 ||
+      echo "warning: ${file##*/} has no Authenticode signature trusted by a public CA; publishing it unsigned" >&2
+  done
+else
+  echo "warning: osslsigncode is missing; the Authenticode signatures are not checked" >&2
 fi
 version="$(basename "${installer}" | sed -E 's/^NexusOne-([0-9.]+)-win-x64\.exe$/\1/')"
 [[ "${version}" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || {
@@ -78,7 +87,7 @@ stage_dir="${repo}/windows/${stage}"
 mkdir -p "${stage_dir}"
 "${crx_tool}" "${stage_dir}/${crx_name}" "${work}/payload.zip" "${key}"
 cp -f "${installer}" "${windows_dir}/SHA256SUMS-win-x64" "${stage_dir}/"
-[[ ! -f "${setup}" ]] || cp -f "${setup}" "${stage_dir}/"
+cp -f "${setup}" "${stage_dir}/"
 
 python3 "${workspace}/infrastruktura/deploy/katalog-wydan.py" omaha \
   --catalog "${data_dir}/update/releases.json" --version "${version}" --appid "${appid}" \
