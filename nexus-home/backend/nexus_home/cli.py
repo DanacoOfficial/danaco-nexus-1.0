@@ -36,7 +36,7 @@ from nexus_home.oidc.klienci import APLIKACJE
 from nexus_home.oidc.klucze import RETENCJA, magazyn
 from nexus_home.platnosci import marza
 from nexus_home.platnosci.alarm_przydzialu import platnosci_bez_przydzialu
-from nexus_home.platnosci.ceny_stripe import przenies_na_ceny_brutto
+from nexus_home.platnosci.ceny_stripe import cofnij_na_ceny_netto, przenies_na_ceny_brutto
 from nexus_home.platnosci.klient import BladStripe
 from nexus_home.platnosci.konfiguracja import ustawienia_platnosci
 from nexus_home.platnosci.zdarzenia import ponow_zdarzenia, stan_dziennika
@@ -130,10 +130,13 @@ async def _lejek(okres: str, liczba: int | None) -> str:
         await database.close()
 
 
-async def _subskrypcje_brutto(wykonaj: bool) -> int:
-    """Ceny brutto planów w Stripe i przeniesienie subskrypcji z cen netto z ``automatic_tax``."""
+async def _subskrypcje_brutto(wykonaj: bool, cofnij: bool = False) -> int:
+    """Ceny brutto planów w Stripe i przeniesienie subskrypcji z cen netto z ``automatic_tax``; ``cofnij``
+    przywraca subskrypcje z dziennika na dawną cenę i ustawienie podatku."""
     database = Database(get_settings().database_url)
     try:
+        if cofnij:
+            return await cofnij_na_ceny_netto(database, ustawienia_platnosci(), wykonaj, print)
         return await przenies_na_ceny_brutto(database, ustawienia_platnosci(), wykonaj, print)
     except BladStripe as blad:
         print(f"subskrypcje-brutto: {blad}", file=sys.stderr)
@@ -464,6 +467,12 @@ def main(argv: list[str] | None = None) -> int:
     brutto.add_argument(
         "--wykonaj", action="store_true", help="Wykonaj zmiany w Stripe (bez tego: tryb próbny)"
     )
+    brutto.add_argument(
+        "--cofnij",
+        action="store_true",
+        help="Powrót: przywróć subskrypcje z dziennika na dawną cenę i ustawienie podatku "
+        "(zmiany z --cofnij --wykonaj)",
+    )
     platnosci = polecenia.add_parser(
         "platnosci",
         help="Zdarzenia Stripe: ponow (z błędem i osierocone), kontrola (kod 1, gdy coś wymaga uwagi)",
@@ -569,7 +578,7 @@ def main(argv: list[str] | None = None) -> int:
             print(str(blad), file=sys.stderr)
             return 1
     elif argumenty.command == "subskrypcje-brutto":
-        return asyncio.run(_subskrypcje_brutto(argumenty.wykonaj))
+        return asyncio.run(_subskrypcje_brutto(argumenty.wykonaj, argumenty.cofnij))
     elif argumenty.command == "platnosci":
         opis, kod = asyncio.run(_platnosci(argumenty.dzialanie))
         print(opis)
