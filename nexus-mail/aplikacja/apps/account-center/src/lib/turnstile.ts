@@ -1,4 +1,5 @@
-import { CAPTCHA_ORIGIN } from '../server/captcha';
+/** Origin that serves the Turnstile widget; the page policy opens it through `contentSecurityPolicy` of `@nexus-mail/bff`. */
+const CAPTCHA_ORIGIN = 'https://challenges.cloudflare.com';
 
 /** The part of the Cloudflare Turnstile browser API this application uses. */
 export interface TurnstileApi {
