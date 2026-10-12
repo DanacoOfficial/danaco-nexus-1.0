@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CAPABILITIES } from './types.js';
 import { scriptedServer, session } from './test-support/server.js';
 import {
+  bytesSource,
   type LedgerEntry,
   type UploadLedger,
   uploadFile,
@@ -150,5 +151,37 @@ describe('uploading a file', () => {
     const controller = new AbortController();
     controller.abort();
     await expect(uploadFile(server.client, 'a1', file(5), { signal: controller.signal })).rejects.toThrow();
+  });
+
+  describe('from bytes in memory (the phone app)', () => {
+    const sizeOf = (body: unknown) => (body as Uint8Array).byteLength;
+
+    it('sends a small file whole', async () => {
+      const server = scriptedServer({});
+      const stored = await uploadFile(server.client, 'a1', bytesSource(new Uint8Array(10), { name: 'a.pdf', type: 'application/pdf' }));
+      expect(stored.size).toBe(10);
+      expect(server.uploads.map(sizeOf)).toEqual([10]);
+    });
+
+    it('sends a big file in chunks and has the server join them', async () => {
+      const server = scriptedServer(
+        { 'Blob/upload': () => ({ created: { whole: { id: 'joined', type: 'application/pdf', size: 25 } }, notCreated: null }) },
+        { session: blobSession() },
+      );
+      const stored = await uploadFile(server.client, 'a1', bytesSource(new Uint8Array(25), { name: 'a.pdf', type: 'application/pdf' }), {
+        chunkSize: 10,
+        ledger: memoryLedger(),
+        sleep: noSleep,
+      });
+      expect(stored).toMatchObject({ blobId: 'joined', size: 25 });
+      expect(server.uploads.map(sizeOf)).toEqual([10, 10, 5]);
+    });
+
+    it('refuses a file above the limit of the server', async () => {
+      const server = scriptedServer({}, { session: session({}, 5) });
+      await expect(
+        uploadFile(server.client, 'a1', bytesSource(new Uint8Array(10), { name: 'a', type: 'text/plain' })),
+      ).rejects.toBeInstanceOf(UploadTooLargeError);
+    });
   });
 });

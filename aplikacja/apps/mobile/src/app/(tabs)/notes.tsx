@@ -25,6 +25,7 @@ import {
 } from '@nexus-mail/domain';
 import type { Note, NoteFolder, NoteLink } from '@nexus-mail/jmap-client';
 import { Screen } from '../../components/screen';
+import { ConnectionNotice } from '../../components/connection-notice';
 import { LoadingState } from '../../components/states';
 import { useAccount } from '../../runtime/account-provider';
 import { useUi } from '../../runtime/ui-context';
@@ -162,6 +163,7 @@ export default function NotesScreen() {
 
   return (
     <Screen>
+      <ConnectionNotice />
       <View style={styles.tools}>
         <Input label={t('notes.search')} value={query} onChangeText={setQuery} autoCapitalize="none" />
         <Select

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import { Button, Chip, type NativeTheme, useStyles, useToast } from '@nexus-mail/design-system/native-ui';
+import { Button, Chip, Dialog, type NativeTheme, useStyles, useToast } from '@nexus-mail/design-system/native-ui';
 import {
   type AttachmentView,
   bulkChange,
@@ -16,6 +17,7 @@ import {
   type OpenedContent,
   safeFileName,
   snoozeChange,
+  sourceText,
   toMessageView,
   viewOfOpened,
 } from '@nexus-mail/client-core';
@@ -51,6 +53,8 @@ function createStyles(theme: NativeTheme) {
       fontSize: fontSize.md,
       fontWeight: fontWeight.semibold,
     },
+    source: { maxHeight: 420 },
+    sourceText: { color: color.text, fontFamily: 'monospace', fontSize: fontSize.xs },
     chips: { flexDirection: 'row', gap: space[2], padding: space[3] },
     actions: { flexDirection: 'row', gap: space[2], paddingHorizontal: space[3], paddingBottom: space[2] },
     notice: {
@@ -115,6 +119,7 @@ export default function MessageScreen() {
     blocked: number;
   } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [source, setSource] = useState<string | null>(null);
 
   useEffect(() => {
     let current = true;
@@ -307,6 +312,32 @@ export default function MessageScreen() {
     );
   };
 
+  const showSource = async () => {
+    if (!view || view.blobId === '') return;
+    try {
+      const response = await account.client.download(
+        account.mail.accountId,
+        view.blobId,
+        'message.eml',
+        'message/rfc822',
+      );
+      setSource(sourceText(new Uint8Array(await response.arrayBuffer()), t('mail.sourceTruncated')));
+    } catch (failure) {
+      const human = describeError(failure);
+      toast.show({ title: t(human.key, human.params), tone: 'danger' });
+    }
+  };
+
+  /** The system print dialog gets the same document the frame shows: no remote content, only what was opened. */
+  const printMessage = async () => {
+    if (!frame || frame.id !== view?.id) return;
+    try {
+      await Print.printAsync({ html: frame.document });
+    } catch {
+      toast.show({ title: t('mail.printFailed'), tone: 'danger' });
+    }
+  };
+
   const shareEml = async () => {
     if (!view || view.blobId === '') return;
     try {
@@ -454,6 +485,8 @@ export default function MessageScreen() {
         />
         <Button title={t('mail.markUnread')} size="sm" onPress={() => void act('unread')} />
         <Button title={t('mail.saveEml')} size="sm" onPress={() => void shareEml()} />
+        <Button title={t('mail.viewSource')} size="sm" onPress={() => void showSource()} />
+        <Button title={t('mail.print')} size="sm" onPress={() => void printMessage()} />
         <Button title={t('notes.fromMessage')} size="sm" onPress={saveAsNote} />
         <Button
           title={t('assistant.ask')}
@@ -545,6 +578,20 @@ export default function MessageScreen() {
           ))}
         </View>
       ) : null}
+      <Dialog
+        visible={source !== null}
+        onClose={() => {
+          setSource(null);
+        }}
+        title={t('mail.sourceTitle')}
+        closeLabel={t('actions.close')}
+      >
+        <ScrollView style={styles.source} accessibilityLabel={t('mail.sourceTitle')}>
+          <Text selectable style={styles.sourceText}>
+            {source ?? ''}
+          </Text>
+        </ScrollView>
+      </Dialog>
     </Screen>
   );
 }

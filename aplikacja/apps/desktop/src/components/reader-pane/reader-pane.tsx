@@ -14,6 +14,7 @@ import {
   displayName,
   describeError,
   safeFileName,
+  sourceText,
   toMessageView,
   type MessageView,
   type OpenedContent,
@@ -29,9 +30,6 @@ import { InvitationCard } from '../invitation-card/invitation-card.js';
 import { MessageFrame } from '../message-frame/message-frame.js';
 import { FailureView, LoadingView } from '../state-views.js';
 import './reader-pane.css';
-
-/** Largest part of the source shown in the window; the whole message is available as an `.eml` file. */
-const SOURCE_LIMIT = 200_000;
 
 export type ReaderAction = 'archive' | 'delete' | 'spam' | 'star' | 'unstar' | 'unread';
 
@@ -166,8 +164,7 @@ function Conversation({
     try {
       const bytes = await rawMessage();
       if (!bytes) return;
-      const text = new TextDecoder().decode(bytes.subarray(0, SOURCE_LIMIT));
-      setSource(bytes.length > SOURCE_LIMIT ? `${text}\n\n${t('mail.sourceTruncated')}` : text);
+      setSource(sourceText(bytes, t('mail.sourceTruncated')));
     } catch (error) {
       const problem = describeError(error);
       onProblem(t(problem.key, problem.params));

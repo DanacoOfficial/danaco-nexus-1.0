@@ -24,6 +24,7 @@ import { canWrite, type CalendarEvent, type EventInput } from '@nexus-mail/jmap-
 import { CalendarsManager } from '../../components/calendars-manager';
 import { EventEditor } from '../../components/event-editor';
 import { Screen } from '../../components/screen';
+import { ConnectionNotice } from '../../components/connection-notice';
 import { LoadingState } from '../../components/states';
 import { useAccount } from '../../runtime/account-provider';
 import { useUi } from '../../runtime/ui-context';
@@ -234,6 +235,7 @@ function Calendar({ planner }: { planner: CalendarController }) {
 
   return (
     <Screen>
+      <ConnectionNotice />
       <View style={styles.bar}>
         <Text style={styles.heading} accessibilityRole="header">
           {translator.formatDate(date, mode === 'month' ? 'monthYear' : 'dateLong')}

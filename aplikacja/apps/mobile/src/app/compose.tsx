@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Button,
+  Chip,
   type Contact,
   ContactPicker,
   Dialog,
@@ -22,13 +23,21 @@ import {
   type HumanError,
   LocalBlobs,
   mailboxWithRole,
+  memoryLedger,
   seedToFields,
   sessionProtector,
   uiLabels,
   UNDO_SECONDS,
 } from '@nexus-mail/client-core';
-import { formatAddress, parseAddressList } from '@nexus-mail/domain';
-import type { Identity } from '@nexus-mail/jmap-client';
+import { applyTemplateText, formatAddress, parseAddressList } from '@nexus-mail/domain';
+import {
+  bytesSource,
+  type Identity,
+  type Importance,
+  type MailTemplate,
+  TemplatesApi,
+  uploadFile,
+} from '@nexus-mail/jmap-client';
 import { ComposeAssistant } from '../components/compose-assistant';
 import { ComposeProtection } from '../components/compose-protection';
 import { cryptoService } from '../runtime/crypto';
@@ -82,6 +91,7 @@ export default function ComposeScreen() {
   const { translator } = useUi();
   const [session, setSession] = useState<ComposeSession | null>(null);
   const [failure, setFailure] = useState<HumanError | null>(null);
+  const [templates, setTemplates] = useState<readonly MailTemplate[]>([]);
 
   useEffect(() => {
     let current = true;
@@ -124,6 +134,14 @@ export default function ComposeScreen() {
       const core = await account.client.connect().catch(() => null);
       const queued = crypto.randomUUID();
       const local = new LocalBlobs();
+      // A file goes in chunks that the server joins; a lost connection costs one chunk, not the whole file.
+      const ledger = memoryLedger();
+      const upload = async (bytes: Uint8Array, name: string, type: string) => {
+        const stored = await uploadFile(account.client, account.mail.accountId, bytesSource(bytes, { name, type }), {
+          ledger,
+        });
+        return { blobId: stored.blobId, type: stored.type, name, size: stored.size };
+      };
       const created = new ComposeSession(
         {
           composer,
@@ -144,10 +162,7 @@ export default function ComposeScreen() {
                 },
               }
             : {}),
-          upload: async (bytes, name, type) => {
-            const uploaded = await account.client.upload(account.mail.accountId, bytes, type);
-            return { blobId: uploaded.blobId, type: uploaded.type, name, size: uploaded.size };
-          },
+          upload,
           pickFiles,
           readFile,
           // Encrypted and signed messages are built here, with the keys of the person's own mailbox (ADR-0096).
@@ -179,18 +194,18 @@ export default function ComposeScreen() {
         // Shared files are attached once the form exists.
         void Promise.all(
           handed.files.map(async (file) => {
-            const bytes = await readFile(file.path);
-            const uploaded = await account.client.upload(account.mail.accountId, bytes, file.type);
-            created.update({
-              attachments: [
-                ...created.fields.attachments,
-                { blobId: uploaded.blobId, type: uploaded.type, name: file.name, size: uploaded.size },
-              ],
-            });
+            const uploaded = await upload(await readFile(file.path), file.name, file.type);
+            created.update({ attachments: [...created.fields.attachments, uploaded] });
           }),
         );
       }
-      if (isCurrent()) setSession(created);
+      const templates = await TemplatesApi.open(account.client)
+        .then((api) => api.list())
+        .catch(() => [] as MailTemplate[]);
+      if (isCurrent()) {
+        setTemplates(templates);
+        setSession(created);
+      }
     })().catch((error: unknown) => {
       if (!isCurrent()) return;
       setFailure(describeError(error));
@@ -234,16 +249,18 @@ export default function ComposeScreen() {
       </Screen>
     );
   }
-  return <ComposeForm session={session} identities={identities} translator={translator} />;
+  return <ComposeForm session={session} identities={identities} templates={templates} translator={translator} />;
 }
 
 function ComposeForm({
   session,
   identities,
+  templates,
   translator,
 }: {
   session: ComposeSession;
   identities: readonly Identity[];
+  templates: readonly MailTemplate[];
   translator: ClientTranslator;
 }) {
   const styles = useStyles(createStyles);
@@ -256,6 +273,11 @@ function ComposeForm({
   const [suggestions, setSuggestions] = useState<Contact[]>([]);
   const [showCopies, setShowCopies] = useState(session.fields.cc !== '' || session.fields.bcc !== '');
   const [confirming, setConfirming] = useState(false);
+  const [showOptions, setShowOptions] = useState(
+    (session.fields.replyTo ?? '') !== '' ||
+      (session.fields.importance ?? 'normal') !== 'normal' ||
+      session.fields.readReceipt === true,
+  );
   const [laterAt, setLaterAt] = useState(() => new Date(Date.now() + 3_600_000));
   const [laterOpen, setLaterOpen] = useState(false);
   const [laterProblem, setLaterProblem] = useState(false);
@@ -306,6 +328,21 @@ function ComposeForm({
         },
       },
     });
+  };
+
+  /** The text of a template goes under what is written; its variables take the values of this message. */
+  const insertTemplate = (id: string) => {
+    const template = templates.find((entry) => entry.id === id);
+    if (!template) return;
+    const identity = identities.find((entry) => entry.id === session.fields.identityId);
+    const text = applyTemplateText(template.text, {
+      name: identity?.name ?? '',
+      email: identity?.email ?? '',
+      recipient: session.fields.to.split(',')[0]?.trim() ?? '',
+      date: new Date().toLocaleDateString(),
+      subject: session.fields.subject,
+    });
+    session.update({ text: `${session.fields.text}${text}` });
   };
 
   const picker = (name: 'to' | 'cc' | 'bcc', label: string) => (
@@ -377,6 +414,47 @@ function ComposeForm({
                 session.update({ subject });
               }}
             />
+            <Button
+              title={t('compose.options')}
+              variant="ghost"
+              size="sm"
+              onPress={() => {
+                setShowOptions((open) => !open);
+              }}
+            />
+            {showOptions ? (
+              <>
+                <Input
+                  label={t('compose.replyTo')}
+                  value={fields.replyTo ?? ''}
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                  onChangeText={(replyTo) => {
+                    session.update({ replyTo });
+                  }}
+                />
+                <Select
+                  label={t('compose.importance')}
+                  value={fields.importance ?? 'normal'}
+                  closeLabel={t('actions.close')}
+                  options={[
+                    { value: 'high', label: t('compose.importanceHigh') },
+                    { value: 'normal', label: t('compose.importanceNormal') },
+                    { value: 'low', label: t('compose.importanceLow') },
+                  ]}
+                  onChange={(value) => {
+                    session.update({ importance: value as Importance });
+                  }}
+                />
+                <Chip
+                  title={t('compose.receipt')}
+                  selected={fields.readReceipt === true}
+                  onPress={() => {
+                    session.update({ readReceipt: fields.readReceipt !== true });
+                  }}
+                />
+              </>
+            ) : null}
           </View>
         }
         toolbar={
@@ -389,6 +467,16 @@ function ComposeForm({
               size="sm"
               onPress={() => void attachPhotos(session)}
             />
+            {templates.length > 0 ? (
+              <Select
+                label={t('compose.template')}
+                value={null}
+                placeholder={t('compose.template')}
+                closeLabel={t('actions.close')}
+                options={templates.map((template) => ({ value: template.id, label: template.name }))}
+                onChange={insertTemplate}
+              />
+            ) : null}
           </View>
           </>
         }
