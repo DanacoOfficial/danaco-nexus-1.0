@@ -14,6 +14,19 @@ Wpisy generuje release-please z commitów Conventional Commits.
   skrzynki, aliasy, listy dystrybucyjne, okres próbny nowych kont, karencja usuniętych adresów,
   legal hold, message trace z podpisanych webhooków, dziennik audytu, OpenAPI 3.1.
 
+## Realizacja (runda 2, 12.10.2026)
+
+### Added
+
+- Trasa `POST /v1/service/accounts/{sub}/mailbox` (skrzynka osobista zakładana przez Nexus Home, idempotentna) i odbiornik `POST /wewnetrzne/zdarzenia-konta` (`konto_usuniete`, `dane_ponad_plan_do_usuniecia`) (ADR-0100, ADR-0102, ADR-0103).
+- Natychmiastowe usunięcie danych konta: skrzynki, kolejka, konta zewnętrzne, klucze WKD, urządzenia push, wpisy audytu, śladu i dziennika bezpieczeństwa; ten sam kod w zadaniu `sync-accounts`.
+- Migracja `0016_remove_plan_limits`.
+
+### Removed
+
+- Limity wysyłki i okres próbny nowych kont: moduł `limits/`, tabela `sending_limits`, kolumna `probation_until`, zasady `MtaInboundThrottle`, zadania `end-probations` i `apply-limits`, trasy `…/limits` w `admin-api`; domyślny przydział miejsca 0 (ADR-0101).
+- Samoobsługowe zakładanie skrzynki osobistej, sprawdzanie dostępności osoby i captcha (`POST /v1/me/mailboxes`, `GET /v1/me/mailboxes/availability`, `GET /v1/me/captcha`; ADR-0104, ADR-0094 zastąpiona).
+
 ## Realizacja (A2, część funkcjonalna, 11.10.2026)
 
 ### Added

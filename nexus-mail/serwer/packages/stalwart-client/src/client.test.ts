@@ -348,7 +348,7 @@ describe('domains and accounts', () => {
     expect(fake.store['x:Domain']![id]).toBeUndefined();
   });
 
-  it('creates users with password, quota and description, and without them', async () => {
+  it('creates users with password and description, and without them', async () => {
     const fake = new FakeStalwart();
     fake.seed('x:Domain', 'd1', { name: 'example.com' });
     const admin = client(fake);
@@ -356,7 +356,6 @@ describe('domains and accounts', () => {
       name: 'jan',
       domain: 'example.com',
       password: 'secret',
-      quotaBytes: 100,
       description: 'x'.repeat(300),
       admin: true,
     });
@@ -364,7 +363,7 @@ describe('domains and accounts', () => {
       '@type': 'User',
       domainId: 'd1',
       credentials: { '0': { '@type': 'Password', secret: 'secret' } },
-      quotas: { maxDiskQuota: 100 },
+      quotas: {},
       roles: { '@type': 'Admin' },
       locale: 'pl-PL',
       timeZone: 'Europe/Warsaw',
@@ -447,15 +446,11 @@ describe('domains and accounts', () => {
     expect(partial.deletionBlocked).toBe(false);
   });
 
-  it('changes quota, password, aliases, suspension and deletes accounts', async () => {
+  it('changes password, aliases, suspension and deletes accounts', async () => {
     const fake = new FakeStalwart();
     fake.seed('x:Domain', 'd1', { name: 'example.com' });
     fake.seed('x:Account', 'a1', { name: 'jan', domainId: 'd1' });
     const admin = client(fake);
-    await admin.setQuota('a1', 0);
-    expect(lastCall(fake)[1]).toEqual({ update: { a1: { quotas: {} } } });
-    await admin.setQuota('a1', 5);
-    expect(fake.store['x:Account']!['a1']!['quotas']).toEqual({ maxDiskQuota: 5 });
     await admin.setPassword('a1', 'new');
     expect(fake.store['x:Account']!['a1']!['credentials']).toEqual({
       '0': { '@type': 'Password', secret: 'new' },
@@ -506,12 +501,11 @@ describe('domains and accounts', () => {
       name: 'biuro',
       domain: 'example.com',
       description: 'Biuro',
-      quotaBytes: 10,
     });
     expect(fake.store['x:Account']![group]).toMatchObject({
       '@type': 'Group',
       roles: { '@type': 'Default' },
-      quotas: { maxDiskQuota: 10 },
+      quotas: {},
       description: 'Biuro',
     });
     const bare = await admin.createGroup({ name: 'zespol', domain: 'example.com' });

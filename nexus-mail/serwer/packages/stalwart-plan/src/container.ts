@@ -96,7 +96,6 @@ export function containerEnvironment(variables: Record<string, string | undefine
       maxMessageSizeBytes: 52_428_800,
       maxRecipients: 100,
       futureReleaseMaxDays: 30,
-      outbound: { perHour: 100, perDay: 400, newAccountPerDay: 30, newAccountList: 'new-accounts' },
       warmupMessagesPerDay: optionalNumber(variables['WARMUP_DAILY_LIMIT']),
     },
     sieve: {

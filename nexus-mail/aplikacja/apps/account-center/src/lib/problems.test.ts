@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { format, messages } from '../i18n/messages';
-import { problemMessage, readProblem, reasonText } from './problems';
+import { messages } from '../i18n/messages';
+import { problemMessage, readProblem } from './problems';
 
 const t = messages('pl');
 const problem = (type: string, extra: Record<string, unknown> = {}, status = 409) =>
@@ -9,44 +9,10 @@ const problem = (type: string, extra: Record<string, unknown> = {}, status = 409
     { status },
   );
 
-describe('reasonText', () => {
-  it('has a sentence for every reason of the control plane', () => {
-    const codes = [
-      'too-short',
-      'too-long',
-      'invalid-characters',
-      'invalid-dots',
-      'reserved',
-      'confusable',
-      'numeric-only',
-      'taken',
-    ];
-    const texts = codes.map((code) => reasonText(t, code));
-    expect(new Set(texts).size).toBe(codes.length);
-    for (const text of texts) expect(text).not.toBe(t.problemAddressUnavailable);
-  });
-
-  it('falls back to a general refusal for an unknown or missing reason', () => {
-    expect(reasonText(t, 'new-reason')).toBe(t.problemAddressUnavailable);
-    expect(reasonText(t, null)).toBe(t.problemAddressUnavailable);
-  });
-
-  it('does not tell a taken address from one in its grace period', () => {
-    expect(reasonText(t, 'taken')).toBe(t.reasonTaken);
-  });
-});
-
 describe('problemMessage', () => {
-  it('turns an unavailable address into the sentence of its reason', async () => {
-    expect(await problemMessage(problem('address-unavailable', { reasonCode: 'reserved' }), t)).toBe(
-      t.reasonReserved,
-    );
-  });
-
   it('puts the limit of the problem into the sentence', async () => {
-    expect(await problemMessage(problem('mailbox-limit', { limit: 5 }), t)).toBe(
-      format(t, 'problemMailboxLimit', { limit: 5 }),
-    );
+    const aliases = await problemMessage(problem('alias-limit', { limit: 5 }), t);
+    expect(aliases).toContain('5');
   });
 
   it('declines the noun of the member limit by the number', async () => {
@@ -83,13 +49,7 @@ describe('problemMessage', () => {
     );
     const read = await readProblem(attempts({}, { 'retry-after': '12' }), t);
     expect(read.retryAfterSeconds).toBe(12);
-    expect((await readProblem(problem('rate-limited'), t)).retryAfterSeconds).toBeNull();
-  });
-
-  it('turns a refused captcha into one sentence whatever the control plane calls it', async () => {
-    expect(await problemMessage(problem('captcha-required', {}, 400), t)).toBe(t.problemCaptcha);
-    expect(await problemMessage(problem('captcha-failed', {}, 400), t)).toBe(t.problemCaptcha);
-    expect(await problemMessage(problem('captcha-unavailable', {}, 503), t)).toBe(t.problemCaptchaUnavailable);
+    expect((await readProblem(problem('domain-exists'), t)).retryAfterSeconds).toBeNull();
   });
 
   it('shows the offending address of an invalid group member', async () => {
@@ -97,7 +57,6 @@ describe('problemMessage', () => {
   });
 
   it.each([
-    ['rate-limited', 'problemRateLimited'],
     ['sign-in-required', 'problemSignIn'],
     ['domain-in-use', 'problemDomainInUse'],
     ['domain-not-verified', 'problemDomainNotVerified'],
@@ -109,11 +68,13 @@ describe('problemMessage', () => {
 
   it('never shows server text or status codes for an unknown problem or a broken answer', async () => {
     expect(await problemMessage(problem('something-new'), t)).toBe(t.genericError);
+    // Creating a mailbox no longer happens here, so its refusals have no sentence of their own.
+    expect(await problemMessage(problem('captcha-required', {}, 400), t)).toBe(t.genericError);
     expect(await problemMessage(new Response('<html>', { status: 502 }), t)).toBe(t.genericError);
   });
 
   it('answers in English for the English interface', async () => {
     const en = messages('en');
-    expect(await problemMessage(problem('rate-limited'), en)).toBe(en.problemRateLimited);
+    expect(await problemMessage(problem('sign-in-required'), en)).toBe(en.problemSignIn);
   });
 });

@@ -25,3 +25,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
   tym urządzeniu; CSP i uprawnienia produkcyjne desktopu bez adresów deweloperskich; limity BFF w webmailu (ADR-0096 do 0099).
 - Account Center (W3, bezpieczeństwo): limity prób sprawdzania dostępności adresu i weryfikacji domen (429 z `Retry-After`), widżet CAPTCHA Turnstile
   przy zakładaniu skrzynki (klucz witryny z `GET /v1/me/captcha`, ADR-0094; token tylko przy zakładaniu, komunikat dla `captcha-unavailable`); panel: odnośnik do ustawień bezpieczeństwa konta w Nexus Home.
+
+### Removed
+
+- Panele (W3, runda 2): Account Center nie zakłada skrzynki (konto Nexus Home jest skrzynką `@nexus.mail.pl`; odnośnik do rejestracji w Home, usunięte: formularz, sprawdzanie adresu, widżet CAPTCHA,
+  ciasteczko urządzenia i limity zakładania, ADR-0105); panel administratora nie zakłada osobistych skrzynek (zostają wyszukiwanie i zarządzanie, skrzynki współdzielone, ADR-0106); panele bez limitów
+  wysyłki, odbioru i miejsca zależnych od planu — zostaje retencja poczty (ADR-0107).

@@ -142,6 +142,8 @@ Każda faza kończy się bramką (polecenia potwierdzające); bez przechodzenia 
   przekierowanie do Nexus Mail z sesją OIDC; skrzynki, aliasy, grupy, domeny własne (TXT, kreator DNS);
   walidacja RFC 5321, nazwy zarezerwowane, homoglify, karencja; captcha, limity per IP i urządzenie, niższy limit
   nowych kont; domeny systemowe konfiguracją. Bramka E2E: rejestracja → skrzynka → wysyłka i odbiór w webmailu.
+  Nota (decyzje właściciela 33, 34, 37 z 12.10.2026, ADR-0100, ADR-0101, ADR-0104): skrzynkę osobistą zakłada Nexus Home przy rejestracji, Account Center jej nie zakłada;
+  captcha, limity zakładania, limity wysyłki i niższy limit nowych kont wykreślone.
 - **F7** Webmail klasy Outlook: foldery, etykiety, kategorie, flagi, przypięcia, drag & drop, wątki, zaznaczanie,
   skróty; edytor HTML/tekst, szablony, podpisy, tożsamości, wznawialny upload, obrazy, autozapis, opóźnienie,
   cofnięcie; Sieve, autoresponder, przekierowania bez pętli; delegacje i skrzynki współdzielone; bezpieczne

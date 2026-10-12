@@ -259,12 +259,12 @@ describe('self-service custom domains (Account Center)', () => {
       .post('/v1/me/mailboxes')
       .set(as('u-ewa'))
       .send({ localPart: 'ewa', domain: 'nowak.example' })
-      .expect(201);
+      .expect(404);
     await api()
       .post('/v1/me/mailboxes')
       .set(as('u-other'))
       .send({ localPart: 'intruz', domain: 'nowak.example' })
-      .expect(403);
+      .expect(404);
 
     await api().delete('/v1/me/domains/nowak.example').set(as('u-other')).expect(404);
   });

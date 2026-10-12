@@ -25,7 +25,7 @@ Konta, hasła, MFA i passkeys należą do Nexus Home (ADR-0031); Nexus Mail jest
 | T | podmiana tokenu | token poczty ES256 z JWKS, krótki czas życia 5 minut, unieważnienie przez back-channel logout (W, ADR-0040) |
 | R | brak śladu logowań | dziennik niepowodzeń i blokad serwera poczty (W, ADR-0093); ślad logowań kont w Home |
 | I | tokeny o zbyt szerokim zasięgu | odbiorca `nexus-mail` i zakres `nexus.mail`; token usługowy webmaila dla stron rezerwacji otwiera tylko jedną trasę (W, ADR-0076) |
-| D | zgadywanie i zalew żądań | limity 429 po osobie i po adresie klienta (W, ADR-0081); captcha przy zakładaniu skrzynki po dostarczeniu kluczy (W, ADR-0094) |
+| D | zgadywanie i zalew żądań | limity 429 po osobie i po adresie klienta (W, ADR-0081); captcha przy rejestracji jest w Nexus Home, a Mail nie ma samoobsługowego zakładania skrzynek (ADR-0104); poczta bez limitów planu, zostają zabezpieczenia API i protokołu (ADR-0101) |
 | E | zakresy administracyjne dla zwykłych kont | trasy administracyjne tylko z tokenem usługi; portal z macierzą RBAC (W, ADR-0025) |
 
 ## Płaszczyzna sterowania i Stalwart

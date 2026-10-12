@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { AuditRecord, ServiceAuditEntry, TraceEvent } from '../client/admin-client';
 import { auditRows, filterAudit, filterServiceAudit, NO_FILTERS, serviceAuditRows } from './audit-filter';
 import { toCsv } from './csv';
-import { fromFields, toFields } from './limits';
 import { messageTimelines, traceRows } from './trace-timeline';
 
 describe('toCsv', () => {
@@ -138,41 +137,5 @@ describe('message timelines', () => {
       'q1',
       'mx.example.net',
     ]);
-  });
-});
-
-describe('sending limit fields', () => {
-  it('shows bytes as whole megabytes and empty fields for the defaults', () => {
-    expect(
-      toFields({ dailyRecipients: 500, maxMessageBytes: 10 * 1024 * 1024, maxRecipients: null }),
-    ).toEqual({
-      dailyRecipients: '500',
-      maxMessageMegabytes: '10',
-      maxRecipients: '',
-    });
-  });
-
-  it('converts fields back and refuses anything outside the ranges', () => {
-    expect(fromFields({ dailyRecipients: '', maxMessageMegabytes: '', maxRecipients: '' })).toEqual({
-      dailyRecipients: null,
-      maxMessageBytes: null,
-      maxRecipients: null,
-    });
-    expect(
-      fromFields({ dailyRecipients: ' 20 ', maxMessageMegabytes: '2047', maxRecipients: '1000' }),
-    ).toEqual({
-      dailyRecipients: 20,
-      maxMessageBytes: 2047 * 1024 * 1024,
-      maxRecipients: 1000,
-    });
-    for (const bad of [
-      { dailyRecipients: '0', maxMessageMegabytes: '', maxRecipients: '' },
-      { dailyRecipients: '1000001', maxMessageMegabytes: '', maxRecipients: '' },
-      { dailyRecipients: '', maxMessageMegabytes: '2048', maxRecipients: '' },
-      { dailyRecipients: '', maxMessageMegabytes: '', maxRecipients: '1001' },
-      { dailyRecipients: '1.5', maxMessageMegabytes: '', maxRecipients: '' },
-      { dailyRecipients: '', maxMessageMegabytes: 'abc', maxRecipients: '' },
-    ])
-      expect(fromFields(bad)).toBeNull();
   });
 });

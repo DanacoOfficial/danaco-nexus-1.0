@@ -169,6 +169,12 @@ export function MainWindow() {
                 setFailure(error);
               });
             }}
+            onRegister={() => {
+              setFailure(null);
+              void auth.begin({ register: true }).catch((error: unknown) => {
+                setFailure(error);
+              });
+            }}
             onCancel={() => {
               auth.cancel();
             }}

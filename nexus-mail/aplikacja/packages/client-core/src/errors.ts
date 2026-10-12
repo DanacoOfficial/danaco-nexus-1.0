@@ -106,7 +106,6 @@ export interface HumanError {
 const plain = (key: ClientMessageKey, retry = false): HumanError => ({ key, retry, signIn: false });
 
 const METHOD_ERRORS: Record<string, HumanError> = {
-  overQuota: plain('errors.overQuota'),
   tooLarge: plain('errors.tooLarge'),
   notFound: plain('errors.notFound'),
   forbidden: plain('errors.forbidden'),

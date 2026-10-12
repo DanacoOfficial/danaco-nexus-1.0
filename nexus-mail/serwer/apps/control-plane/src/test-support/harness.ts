@@ -21,6 +21,8 @@ import { FakeStalwart } from './fake-stalwart.js';
 
 export const SERVICE_TOKEN = 's'.repeat(40);
 export const WEBHOOK_SECRET = 'w'.repeat(40);
+export const HOME_SERVICE_TOKEN = 'h'.repeat(40);
+export const HOME_EVENT_SECRET = 'e'.repeat(40);
 export const HOME_ISSUER = 'https://home.example.com';
 export const MAIL_TOKEN_ISSUER = 'http://control-plane.example.com/mail-tokens';
 
@@ -126,6 +128,9 @@ export function testConfig(overrides: Record<string, string> = {}): AppConfig {
     STALWART_API_KEY: 'api_test',
     SERVICE_TOKENS: `${SERVICE_TOKEN},${'t'.repeat(40)}`,
     WEBHOOK_SECRET,
+    HOME_SERVICE_TOKENS: HOME_SERVICE_TOKEN,
+    HOME_EVENT_SECRETS: HOME_EVENT_SECRET,
+    PERSONAL_MAIL_DOMAIN: 'example.com',
     SYSTEM_DOMAINS: 'example.com',
     REPORT_DOMAIN: 'example.com',
     MAIL_HOST: 'mail.example.com',

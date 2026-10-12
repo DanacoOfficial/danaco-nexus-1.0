@@ -2,33 +2,21 @@ import { randomBytes } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { createUser, signInAtHome } from './accounts';
 
-const CENTER = process.env['ACCOUNT_CENTER_URL'] ?? '';
 const WEBMAIL = process.env['WEBMAIL_URL'] ?? '';
 const ADMIN = process.env['ADMIN_URL'] ?? '';
 
 /**
- * F16 closing scenario on the live stack, one person from start to finish: Nexus Home account and
- * mailbox in Account Center → sign-in again in a new browser session → mail sent and received → a
+ * F16 closing scenario on the live stack, one person from start to finish: account registered at Nexus Home
+ * (the address is the mailbox) → sign-in again in a new browser session → mail sent and received → a
  * server-side Sieve rule files mail → an invitation answered with RSVP → Nexus summarizes → the
  * platform owner works in the administration portal.
  */
 test('closing scenario: from registration to the administration portal', async ({ browser }) => {
   test.setTimeout(420_000);
-  const user = await createUser({ withMailbox: false });
-  const localPart = `final${Date.now().toString(36)}`;
-  const address = `${localPart}@example.edu`;
-  const page = await (await browser.newContext()).newPage();
+  const user = await createUser();
+  const address = user.email;
 
-  // 1. Registration is done; the mailbox is created in Account Center.
-  await page.goto(CENTER);
-  await signInAtHome(page, user);
-  // The list loads on the client: once it shows, the form is hydrated and keeps what is typed.
-  await expect(page.getByRole('heading', { name: 'Załóż pierwszą skrzynkę' })).toBeVisible();
-  await page.getByLabel('Nazwa', { exact: true }).fill(localPart);
-  await expect(page.getByText(`Adres jest dostępny: ${address}`)).toBeVisible();
-  await page.getByRole('button', { name: 'Utwórz skrzynkę' }).click();
-  await expect(page.getByText(`Skrzynka ${address} jest gotowa`)).toBeVisible();
-
+  // 1. Registration at Nexus Home is done: the address of the account is its mailbox (decisions 33 and 34).
   // 2. A new browser session signs in to the webmail at Nexus Home and lands in the new mailbox.
   const mail = await (await browser.newContext()).newPage();
   await mail.goto(WEBMAIL);

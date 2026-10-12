@@ -3,10 +3,7 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { ControlPlaneStore } from '../database/store.js';
 import { DomainProblem, errorName } from '../problem.js';
 import { CLOCK, type Clock, HOME_ACCOUNTS, type HomeAccounts } from '../tokens.js';
-import { DomainsService } from '../domains/domains.service.js';
-import { ExternalAccountsStore } from '../external-accounts/external-accounts.store.js';
-import { MailingListsService } from '../mailing-lists/mailing-lists.service.js';
-import { MailboxesService } from './mailboxes.service.js';
+import { AccountPurgeService } from './account-purge.service.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 const ACTOR = 'account-sync';
@@ -20,9 +17,9 @@ export interface AccountSyncRun {
 }
 
 /**
- * Nexus Home does not notify Nexus Mail when an account is deleted, so this job asks Home about
- * mailbox owners not confirmed recently and removes the mailboxes of unknown accounts. A locked
- * account keeps its mailboxes: Home refuses its tokens, so no mail token is issued.
+ * Safety net next to the event of Nexus Home (`DELETE /v1/service/accounts/{sub}`, ADR-0102): the job asks Home
+ * about mailbox owners not confirmed recently and removes everything of unknown accounts, in case the event was
+ * lost. A locked account keeps its mailboxes: Home refuses its tokens, so no mail token is issued.
  */
 @Injectable()
 export class AccountSyncService {
@@ -33,10 +30,7 @@ export class AccountSyncService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(HOME_ACCOUNTS) private readonly home: HomeAccounts,
     private readonly store: ControlPlaneStore,
-    private readonly mailboxes: MailboxesService,
-    private readonly lists: MailingListsService,
-    private readonly domains: DomainsService,
-    private readonly externalAccounts: ExternalAccountsStore,
+    private readonly purge: AccountPurgeService,
   ) {}
 
   async run(): Promise<AccountSyncRun> {
@@ -47,13 +41,10 @@ export class AccountSyncService {
       try {
         const account = await this.home.bySubject(subject);
         if (account.reason === 'konto_nieznane') {
-          run.removed += await this.mailboxes.removeAllOf(subject, ACTOR);
-          await this.externalAccounts.removeAllOf(subject);
-          await this.store.deleteBookingGrant(subject);
-          await this.store.deleteWkdKeysOf(subject);
-          await this.removeGroupsAndDomainsOf(subject);
+          run.removed += (await this.purge.purge(subject, ACTOR)).mailboxes;
+        } else {
+          await this.store.markChecked(subject);
         }
-        await this.store.markChecked(subject);
         run.checked += 1;
       } catch (error) {
         if (error instanceof DomainProblem && error.type === 'legal-hold') {
@@ -66,31 +57,5 @@ export class AccountSyncService {
       }
     }
     return run;
-  }
-
-  /**
-   * Self-service groups and domains of a deleted account. A domain that still holds someone
-   * else's mailbox stays (logged) instead of failing the account on every run.
-   */
-  private async removeGroupsAndDomainsOf(subject: string): Promise<void> {
-    for (const list of await this.store.listsOwnedBy(subject)) {
-      try {
-        await this.lists.remove(list.listId, list.domain, ACTOR);
-      } catch (error) {
-        // Already gone from the mail server: only the ownership row is left to clear.
-        if (!(error instanceof DomainProblem && error.type === 'list-not-found')) throw error;
-      }
-      await this.store.deleteListOwner(list.listId);
-    }
-    for (const domain of await this.store.domainsOwnedBy(subject)) {
-      try {
-        await this.domains.remove(domain, ACTOR);
-      } catch (error) {
-        if (!(error instanceof DomainProblem && error.type === 'domain-in-use')) throw error;
-        this.logger.warn({ event: 'account-sync-domain-in-use', domain });
-        continue;
-      }
-      await this.store.deleteDomainOwner(domain);
-    }
   }
 }

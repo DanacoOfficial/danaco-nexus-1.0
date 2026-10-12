@@ -1,6 +1,6 @@
 # ADR-0094: Captcha (Turnstile) przy zakładaniu skrzynek
 
-- Status: przyjęta
+- Status: zastąpiona przez ADR-0104 (12.10.2026): captcha jest w Nexus Home przy rejestracji konta, a skrzynki osobistej Mail nie zakłada już osoba; kod, trasa `GET /v1/me/captcha` i nakładka `compose.captcha.yaml` usunięte
 - Data: 2026-10-11
 - Dotyczy: `serwer/apps/control-plane/src/captcha/`, `POST /v1/me/mailboxes`, `GET /v1/me/captcha`, `aplikacja/packages/bff/src/csp.ts`
 
@@ -30,4 +30,5 @@ klucze należą do właściciela i nie ma ich w repozytorium.
 ## Konsekwencje
 
 - Do włączenia brakuje wyłącznie kluczy Turnstile (`dokumentacja/blokady.md`).
-- Widżet w Account Center należy do zakresu paneli; kontrakt pola: `captchaToken`.
+- Widżet w Account Center został usunięty razem z formularzem zakładania skrzynki (ADR-0105, decyzje 33 i 34): CAPTCHA jest przy rejestracji konta w Nexus Home. Kontrakt pola `captchaToken`
+  serwera nie jest już używany przez żadną aplikację paneli.

@@ -9,17 +9,19 @@ sequenceDiagram
   participant H as Nexus Home
   participant P as control-plane
   participant S as Stalwart
-  U->>H: rejestracja i potwierdzenie adresu (konto Home)
+  U->>H: rejestracja (captcha, wybór planu i loginu)
+  H->>P: POST /v1/service/accounts/{sub}/mailbox (token Home, pętla zwrotna)
+  P->>S: utworzenie konta login@nexus.mail.pl (API zarządzania, klucz API)
+  P-->>H: 201 { id, adres, sub }
+  H-->>U: konto założone (adres = login konta)
   U->>C: GET /ustawienia
   C-->>U: przekierowanie do Home (OIDC, PKCE)
   U->>H: logowanie
   H-->>C: kod → tokeny (odbiorca nexus-mail)
-  U->>C: wybór adresu w domenie samoobsługowej
-  C->>P: POST /v1/me/mailboxes (token Home)
-  P->>S: utworzenie konta (API zarządzania, klucz API)
-  P-->>C: skrzynka + adres
   C-->>U: przejście do webmaila (SSO)
 ```
+
+Usunięcie konta w Home kończy się zdarzeniem `konto_usuniete` na `/wewnetrzne/zdarzenia-konta` i natychmiastowym usunięciem danych Mail (ADR-0102).
 
 ## Logowanie do webmaila i token poczty
 

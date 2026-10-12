@@ -12,8 +12,6 @@ export interface TestUser {
   displayName: string;
 }
 
-const MAIL_DOMAIN = 'example.edu';
-
 function setting(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is set by tests/e2e/stack.sh (settings in .run/e2e/e2e.env)`);
@@ -21,38 +19,27 @@ function setting(name: string): string {
 }
 
 /**
- * Creates a Nexus Home account through its public API and, unless told otherwise, a mailbox in the
- * example.edu domain for it through the control plane, as Account Center does (F6). Stalwart then
- * authenticates the account by the mail token the control plane issues for its Home session.
+ * Creates a Nexus Home account through its public registration API (decisions 33 and 34). The address chosen
+ * (`<name>@E2E_ACCOUNT_DOMAIN`) is the sign-in name and the mailbox: Home asks Mail to create the mailbox, so no
+ * account is without one. The option `withMailbox` is kept for the specs that name the intent, but it has no
+ * effect any more.
  */
 export async function createUser(
-  options: { withMailbox: boolean } = { withMailbox: true },
+  _options: { withMailbox: boolean } = { withMailbox: true },
 ): Promise<TestUser> {
-  const login = `e2e-${randomBytes(5).toString('hex')}@example.org`;
+  const name = `e2e-${randomBytes(5).toString('hex')}`;
+  const login = `${name}@${setting('E2E_ACCOUNT_DOMAIN')}`;
   const password = `Nx-${randomBytes(12).toString('base64url')}`;
   const displayName = 'Ewa Testowa';
   const registered = await fetch(`${setting('E2E_HOME_URL')}/api/konto/rejestracja`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-nexus-request': '1' },
-    body: JSON.stringify({ email: login, password, name: displayName }),
+    body: JSON.stringify({ nazwa: name, password, name: displayName, zgoda: true }),
   });
   if (registered.status !== 201)
     throw new Error(`registration failed: ${registered.status} ${await registered.text()}`);
   const { id } = (await registered.json()) as { id: string };
-  if (!options.withMailbox) return { id, login, email: login, password, displayName };
-
-  const localPart = `e2e-${randomBytes(5).toString('hex')}`;
-  const created = await fetch(`${setting('E2E_CONTROL_PLANE_URL')}/v1/mailboxes`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${setting('E2E_CONTROL_PLANE_TOKEN')}`,
-    },
-    body: JSON.stringify({ localPart, domain: MAIL_DOMAIN, ownerSubject: id, displayName }),
-  });
-  if (created.status !== 201)
-    throw new Error(`mailbox creation failed: ${created.status} ${await created.text()}`);
-  return { id, login, email: `${localPart}@${MAIL_DOMAIN}`, password, displayName };
+  return { id, login, email: login, password, displayName };
 }
 
 /** The Nexus Home sign-in form, which every application sends an unsigned browser to. */

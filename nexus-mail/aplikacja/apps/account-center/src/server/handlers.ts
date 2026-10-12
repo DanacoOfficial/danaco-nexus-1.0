@@ -1,18 +1,8 @@
 import { authRoutes, crossSiteRejected, readCookie } from '@nexus-mail/bff';
 import { COOKIES } from './cookies';
-import { DEVICE_COOKIE, deviceId } from './device';
 import { z } from 'zod';
-import {
-  captchaSiteKey,
-  CenterError,
-  checkAvailability,
-  createMailbox,
-  domains,
-  groups,
-  listMailboxes,
-  setAliases,
-} from './mailboxes';
-import { ATTEMPT_LIMITS, attempt, attemptAll, consume, CREATE_LIMITS } from './rate-limit';
+import { CenterError, domains, groups, listMailboxes, setAliases } from './mailboxes';
+import { ATTEMPT_LIMITS, attempt } from './rate-limit';
 import { runtime } from './runtime';
 
 const routes = authRoutes(runtime);
@@ -21,14 +11,6 @@ export const login = routes.login;
 export const callback = routes.callback;
 export const signOut = routes.signOut;
 export const me = routes.me;
-
-const CreateSchema = z.object({
-  localPart: z.string().trim().min(1).max(64),
-  domain: z.string().trim().min(3).max(253),
-  displayName: z.string().trim().min(1).max(200).optional(),
-  /** Answer of the captcha widget, used once at creation; the control plane verifies it (absent while the captcha is off). */
-  captchaToken: z.string().min(1).max(4096).optional(),
-});
 
 function problem(
   status: number,
@@ -77,7 +59,10 @@ export function clientAddress(request: Request): string {
 
 const session = (request: Request) => readCookie(request.headers.get('cookie'), COOKIES.session);
 
-/** `GET /api/mailboxes` — the signed-in person's mailboxes and the domains offered to them. */
+/**
+ * `GET /api/mailboxes` — the signed-in person's mailboxes and the domains offered to them. Mailboxes are not
+ * created here: the account and its `@nexus.mail.pl` mailbox begin at registration in Nexus Home (decisions 33, 34).
+ */
 export function mailboxes(request: Request): Promise<Response> {
   const {
     mailboxes: context,
@@ -85,6 +70,7 @@ export function mailboxes(request: Request): Promise<Response> {
     webmailUrl,
     homeAccountUrl,
     homeSecurityUrl,
+    homeRegistrationUrl,
   } = runtime();
   return guarded(async () => {
     const sessionId = session(request);
@@ -99,29 +85,9 @@ export function mailboxes(request: Request): Promise<Response> {
       webmailUrl,
       homeAccountUrl,
       homeSecurityUrl,
-      captchaSiteKey: await captchaSiteKey(context, sessionId),
+      homeRegistrationUrl,
     };
   });
-}
-
-/** `GET /api/availability?localPart=…&domain=…` — live check while the person types. */
-export async function availability(request: Request): Promise<Response> {
-  const { mailboxes: context, counters } = runtime();
-  const query = new URL(request.url).searchParams;
-  // The check shows whether an address is taken, so it is counted like an attempt: per session and per address.
-  const counted = await attemptAll(counters, [
-    { limit: ATTEMPT_LIMITS.availability, key: session(request) ?? 'anonymous' },
-    { limit: ATTEMPT_LIMITS.availabilityIp, key: clientAddress(request) },
-  ]);
-  if (!counted.allowed) return tooManyAttempts(counted.retryAfterSeconds);
-  return guarded(() =>
-    checkAvailability(
-      context,
-      session(request),
-      query.get('localPart') ?? '',
-      query.get('domain') ?? '',
-    ),
-  );
 }
 
 const AliasesSchema = z.object({ aliases: z.array(z.string().trim().min(1).max(320)).max(50) });
@@ -198,25 +164,4 @@ export async function domainRoute(request: Request, name?: string, verify = fals
   const parsed = DomainSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return problem(400, 'invalid-request', 'Enter a domain name');
   return guarded(() => domains(context, sessionId, { kind: 'create', name: parsed.data.name }));
-}
-
-/** `POST /api/mailboxes` — creates a mailbox for the signed-in person. */
-export async function create(request: Request): Promise<Response> {
-  const { mailboxes: context, publicOrigin, counters, deviceKey } = runtime();
-  if (crossSiteRejected(request, publicOrigin))
-    return problem(403, 'cross-site', 'Cross-site request refused');
-  const parsed = CreateSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return problem(400, 'invalid-request', 'Enter a name and a domain');
-  // Limits count attempts, successful or not, so guessing addresses cannot be used to probe.
-  const ip = clientAddress(request);
-  const sessionId = session(request) ?? 'anonymous';
-  const device = deviceId(deviceKey, readCookie(request.headers.get('cookie'), DEVICE_COOKIE));
-  const allowed =
-    (await consume(counters, CREATE_LIMITS.ip, ip)) &&
-    (await consume(counters, CREATE_LIMITS.session, sessionId)) &&
-    (device
-      ? await consume(counters, CREATE_LIMITS.device, device)
-      : await consume(counters, CREATE_LIMITS.unrecognizedDevice, ip));
-  if (!allowed) return problem(429, 'rate-limited', 'Too many new mailboxes. Try again tomorrow.');
-  return guarded(() => createMailbox(context, session(request), parsed.data));
 }
