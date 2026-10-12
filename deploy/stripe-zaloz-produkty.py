@@ -2,11 +2,12 @@
 """Zapewnia w Stripe ceny planów platformy pod kluczami wyszukiwania, których szuka Nexus Home.
 
 Plany i kwoty netto bierze z katalogu Nexus Home (``nexus_home/platnosci/plany.py``), klucze
-wyszukiwania — z ``KLUCZE_CEN`` (``nexus_<plan>_month``, ``nexus_<plan>_year``, jak w Nexus 2.0).
-Cenę z kluczem, który już istnieje (np. założoną dla Nexus 2.0 na wspólnym koncie), zostawia.
-Ceny w Stripe nie da się zmienić: przy innej kwocie zakłada nową cenę i przenosi na nią klucz
-(``transfer_lookup_key``), a stara zostaje przy tych, którzy już płacą. Ceny są netto
-(``tax_behavior=exclusive``), jak w Nexus 2.0.
+wyszukiwania — z ``KLUCZE_CEN`` (``nexus_<plan>_month_brutto``, ``nexus_<plan>_year_brutto``). Ceny w Stripe
+są brutto (decyzja 63: Stripe Tax wyłączony, VAT dolicza Nexus Home): kwota netto z katalogu plus VAT ze stawki
+``NEXUS_HOME_PLATNOSCI_STAWKA_VAT`` (domyślnie 23%). Przyrostek ``_brutto`` oddziela je od cen netto Nexus 2.0
+na wspólnym koncie Stripe, których skrypt nie rusza. Cenę z kluczem, który już istnieje z właściwą kwotą,
+zostawia. Ceny w Stripe nie da się zmienić: przy innej kwocie zakłada nową cenę i przenosi na nią klucz
+(``transfer_lookup_key``), a stara zostaje przy tych, którzy już płacą.
 
   deploy/stripe-zaloz-produkty.py [--na-sucho]
 
@@ -26,7 +27,8 @@ import urllib.parse
 import urllib.request
 
 from nexus_home.platnosci.konfiguracja import KLUCZE_CEN, OKRESY
-from nexus_home.platnosci.plany import KATALOG
+from nexus_home.platnosci.konfiguracja import UstawieniaPlatnosci
+from nexus_home.platnosci.plany import KATALOG, brutto
 
 API = "https://api.stripe.com/v1"
 ZNACZNIK = "danaco-nexus"
@@ -116,7 +118,7 @@ def zapewnij_cene(  # type: ignore[no-untyped-def]
     zmiana = f" (dotąd {istniejaca['unit_amount'] / 100:.2f} zł)" if istniejaca else ""
     if na_sucho or not produkt["id"].startswith("prod_"):
         print(
-            f"    {klucz_wyszukiwania}: DO ZAŁOŻENIA — {kwota / 100:.2f} zł netto{zmiana}",
+            f"    {klucz_wyszukiwania}: DO ZAŁOŻENIA — {kwota / 100:.2f} zł brutto{zmiana}",
             file=sys.stderr,
         )
         return
@@ -124,7 +126,6 @@ def zapewnij_cene(  # type: ignore[no-untyped-def]
         "product": produkt["id"],
         "currency": "pln",
         "unit_amount": str(kwota),
-        "tax_behavior": "exclusive",
         "recurring[interval]": INTERWALY[okres],
         "lookup_key": klucz_wyszukiwania,
         "transfer_lookup_key": "true",
@@ -132,7 +133,7 @@ def zapewnij_cene(  # type: ignore[no-untyped-def]
     }
     cena = wywolaj(klucz, "prices", dane)
     print(
-        f"    {klucz_wyszukiwania}: założona ({cena['id']}, {kwota / 100:.2f} zł netto){zmiana}",
+        f"    {klucz_wyszukiwania}: założona ({cena['id']}, {kwota / 100:.2f} zł brutto){zmiana}",
         file=sys.stderr,
     )
 
@@ -145,7 +146,8 @@ def main() -> int:
         f"Konto Stripe: tryb {tryb}{' — nic nie zakładam' if na_sucho else ''}",
         file=sys.stderr,
     )
-    print("Plany:", file=sys.stderr)
+    stawka = UstawieniaPlatnosci().stawka_vat
+    print(f"Plany (ceny brutto, VAT {stawka}% dodany do kwot netto z katalogu):", file=sys.stderr)
     for plan in KATALOG:
         if plan.bezplatny:
             continue
@@ -156,7 +158,7 @@ def main() -> int:
             zapewnij_cene(
                 klucz,
                 produkt,
-                plan.cena_gr(okres),
+                brutto(plan.cena_gr(okres), stawka),
                 okres,
                 KLUCZE_CEN[f"{plan.kod}:{okres}"],
                 na_sucho,

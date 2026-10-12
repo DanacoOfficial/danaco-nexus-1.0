@@ -34,6 +34,7 @@ from nexus_home.platnosci.model import (
 from nexus_home.platnosci.plany import (
     PLAN_DOMYSLNY,
     USLUGA_AGENT,
+    brutto,
     do_kupienia,
     obecny_kod,
     plan_dla_ceny,
@@ -49,9 +50,10 @@ logger = logging.getLogger(__name__)
 TRYB_CHECKOUT = "checkout"
 TRYB_PORTAL = "portal"
 
-# VAT liczy Stripe Tax z adresu klienta (ceny planów w Stripe są netto); NIP firmy trafia na fakturę.
-NALICZANIE_PODATKU: dict[str, Any] = {
-    "automatic_tax": {"enabled": True},
+# Decyzja 63: Stripe Tax jest wyłączony (bez ``automatic_tax``), więc kasa nie zależy od rejestracji VAT
+# w Stripe. VAT doliczają Nexus Home (cennik netto, stawka z konfiguracji), a do Stripe idzie kwota brutto
+# (ceny planów brutto, doładowanie ``price_data`` brutto). Adres i NIP firmy nadal trafiają na fakturę.
+DANE_NABYWCY_W_KASIE: dict[str, Any] = {
     "billing_address_collection": "required",
     "customer_update": {"address": "auto", "name": "auto"},
     "tax_id_collection": {"enabled": True},
@@ -372,8 +374,8 @@ async def _cena_planu(
 ) -> str:
     """Identyfikator ceny Stripe planu, wyszukany po kluczu z konfiguracji i zapamiętany w bazie.
 
-    Kwota ceny w Stripe musi zgadzać się z kwotą netto z katalogu — inaczej kasa pobrałaby
-    inną kwotę niż ta, którą pokazuje cennik.
+    Cena w Stripe jest brutto (decyzja 63) i musi zgadzać się z kwotą netto z katalogu powiększoną
+    o VAT ze stawki z konfiguracji — inaczej kasa pobrałaby inną kwotę niż ta, którą użytkownik zatwierdził.
     """
     klucz = ustawienia.klucz_ceny(plan, okres)
     znaleziona = await klient.znajdz_cene(klucz)
@@ -382,9 +384,10 @@ async def _cena_planu(
         raise BladStripe("Ten plan nie jest jeszcze w sprzedaży. Spróbuj później albo napisz do nas.", 409)
     pozycja = pozycja_katalogu(plan)
     kwota = (znaleziona or {}).get("unit_amount")
-    if pozycja is not None and kwota is not None and kwota != pozycja.cena_gr(okres):
+    oczekiwana = brutto(pozycja.cena_gr(okres), ustawienia.stawka_vat) if pozycja is not None else None
+    if oczekiwana is not None and kwota is not None and kwota != oczekiwana:
         logger.warning(
-            "Cena Stripe %s (%s): %s gr zamiast %s gr z katalogu.", cena, klucz, kwota, pozycja.cena_gr(okres)
+            "Cena Stripe %s (%s): %s gr zamiast %s gr brutto z katalogu.", cena, klucz, kwota, oczekiwana
         )
         raise BladStripe(
             "Ten plan jest chwilowo niedostępny w kasie. Spróbuj później albo napisz do nas.", 409
@@ -402,13 +405,25 @@ async def rozpocznij_zakup(
     plan: str,
     okres: str,
     kupon: str = "",
+    zatwierdzona_brutto_gr: int | None = None,
 ) -> Zakup:
-    """Prowadzi do zakupu planu: nowa sesja Checkout albo zmiana planu w portalu."""
+    """Prowadzi do zakupu planu: nowa sesja Checkout albo zmiana planu w portalu.
+
+    ``zatwierdzona_brutto_gr`` to kwota brutto z ekranu potwierdzenia (decyzja 63). Gdy jest podana,
+    musi równać się kwocie z katalogu i stawki VAT z konfiguracji — inaczej zakup się nie zaczyna, bo
+    użytkownik zatwierdził inną kwotę niż ta, którą pobrałaby kasa.
+    """
     if okres not in OKRESY:
         raise BladStripe("Nieznany okres rozliczeniowy. Wybierz rozliczenie miesięczne albo roczne.", 400)
     pozycja = pozycja_katalogu(plan)
     if pozycja is None or pozycja.wewnetrzny:
         raise BladStripe("Nie znamy takiego planu. Wybierz plan z cennika.", 400)
+    if zatwierdzona_brutto_gr is not None and zatwierdzona_brutto_gr != brutto(
+        pozycja.cena_gr(okres), ustawienia.stawka_vat
+    ):
+        raise BladStripe(
+            "Cena planu zmieniła się od chwili jej zatwierdzenia. Odśwież stronę i sprawdź kwotę.", 409
+        )
     if pozycja.bezplatny:
         raise BladStripe(
             f"Plan {pozycja.nazwa} jest bezpłatny i nie wymaga zakupu. Z płatnego planu zrezygnujesz "
@@ -453,7 +468,7 @@ async def rozpocznij_zakup(
         "line_items": [{"price": cena, "quantity": 1}],
         "success_url": adresy.sukces,
         "cancel_url": adresy.anulowanie,
-        **NALICZANIE_PODATKU,
+        **DANE_NABYWCY_W_KASIE,
         "metadata": {"uzytkownik": uzytkownik, "plan": pozycja.kod, "okres": okres},
         "subscription_data": {"metadata": {"uzytkownik": uzytkownik, "plan": pozycja.kod, "okres": okres}},
     }
@@ -475,8 +490,12 @@ async def rozpocznij_doladowanie(
     adresy: AdresyPowrotu,
     uzytkownik: str,
     kwota_gr: int,
+    zatwierdzona_brutto_gr: int | None = None,
 ) -> Zakup:
     """Jednorazowe doładowanie dostępu kwotą wpisaną przez użytkownika.
+
+    Kwota z cennika doładowań jest netto; do Stripe idzie kwota brutto (VAT ze stawki z konfiguracji,
+    decyzja 63), a ``zatwierdzona_brutto_gr`` z ekranu potwierdzenia, gdy podana, musi jej odpowiadać.
 
     Nie ma tu gotowej ceny w Stripe: kwotę wybiera użytkownik z cennika (``KWOTY_DOLADOWANIA_GR``),
     więc pozycję składamy w locie (``price_data``). Kredyty dopisuje webhook po
@@ -500,6 +519,12 @@ async def rozpocznij_doladowanie(
     ile_kredytow = ksiega.kredyty_za_kwote(kwota_gr)
     if ile_kredytow <= 0:
         raise BladStripe("Ta kwota jest za niska, żeby przedłużyć dostęp.")
+    kwota_brutto_gr = brutto(kwota_gr, ustawienia.stawka_vat)
+    if zatwierdzona_brutto_gr is not None and zatwierdzona_brutto_gr != kwota_brutto_gr:
+        raise BladStripe(
+            "Kwota doładowania zmieniła się od chwili jej zatwierdzenia. Odśwież stronę i sprawdź kwotę.",
+            409,
+        )
 
     rekord = await zapewnij_klienta(database, klient, uzytkownik)
     dane: dict[str, Any] = {
@@ -512,21 +537,21 @@ async def rozpocznij_doladowanie(
                 "quantity": 1,
                 "price_data": {
                     "currency": ustawienia.waluta,
-                    "unit_amount": kwota_gr,
-                    # Kwota doładowania jest ceną dla konsumenta, więc zawiera VAT.
-                    "tax_behavior": "inclusive",
+                    # Kwota brutto: netto z cennika doładowań plus VAT ze stawki z konfiguracji.
+                    "unit_amount": kwota_brutto_gr,
                     "product_data": {"name": "Danaco Nexus — przedłużenie dostępu"},
                 },
             }
         ],
         "success_url": adresy.sukces,
         "cancel_url": adresy.anulowanie,
-        **NALICZANIE_PODATKU,
+        **DANE_NABYWCY_W_KASIE,
         "invoice_creation": {"enabled": True},
         "metadata": {
             "uzytkownik": uzytkownik,
             "doladowanie": "1",
             "kwota_gr": str(kwota_gr),
+            "kwota_brutto_gr": str(kwota_brutto_gr),
             "kredyty": str(ile_kredytow),
         },
     }

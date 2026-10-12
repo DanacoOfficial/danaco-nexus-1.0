@@ -35,9 +35,9 @@ USLUGA_AGENT = "agent"
 KREDYTY_PODSTAWY = 4_000
 
 
-def brutto(netto_gr: int) -> int:
-    """Kwota brutto w groszach, zaokrąglona handlowo (jak w cenniku Nexus 2.0)."""
-    wynik = Decimal(netto_gr) * (100 + STAWKA_VAT) / 100
+def brutto(netto_gr: int, stawka_vat: int = STAWKA_VAT) -> int:
+    """Kwota brutto w groszach, zaokrąglona handlowo; stawka z konfiguracji płatności (domyślnie 23%)."""
+    wynik = Decimal(netto_gr) * (100 + stawka_vat) / 100
     return int(wynik.quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 

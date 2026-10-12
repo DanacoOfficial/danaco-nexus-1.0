@@ -351,7 +351,8 @@ def test_godziny_dostepu_dziecka_przechodza_do_nexusa_tylko_gdy_podane(
 ) -> None:
     sub = zaloguj(client)
     dziecko = "00000000-0000-0000-0000-000000000001"
-    uslugi.ustaw("nexus.test", "PUT", f"/konta/{sub}/rodzina/dzieci/{dziecko}/zasady", 200, {"ustawienia": {}})
+    sciezka = f"/konta/{sub}/rodzina/dzieci/{dziecko}/zasady"
+    uslugi.ustaw("nexus.test", "PUT", sciezka, 200, {"ustawienia": {}})
     zasady = {"tryb_filtra": "blocklist", "bezpieczne_wyszukiwanie": True, "blokada_incognito": False}
     okna = [{"days": [1, 2, 3, 4, 5], "from": "15:00", "to": "19:30"}]
     adres = f"/api/konto/rodzina/dzieci/{dziecko}/zasady"
