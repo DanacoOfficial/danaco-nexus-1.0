@@ -1,33 +1,74 @@
-# ADR-0037: Edycja pliku przez link udostępnienia (CL-04)
+# Nexus One — Edycja pliku przez link udostępnienia (zastąpiona)
 
-- Status: zastąpiona przez ADR-0043 (2026-10-01) — funkcja zostaje, realizuje ją chmura Nexusa (uzupełnienie niżej)
-- Data: 2026-09-30
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Kontekst
-Wymaganie CL-04 obejmuje udostępnianie linkiem z prawem edycji; Cloud miał tylko `view`
-i `download`. Anonimowy odbiorca nie ma tokenu z planem, a limity (rozmiar pliku, liczba wersji,
-przydział) wynikają z planu właściciela (ADR-0015 — plan z tokenu dostępu).
+**Informacje szczegółowe dokumentu:**
 
-## Decyzja
-- Nowe uprawnienie `edit`, tylko dla pliku (folder → 422 `not_a_file`).
-- Link zapamiętuje plan właściciela z chwili utworzenia (`shares.owner_plan`); podmiana liczy się do
-  przydziału właściciela i podlega limitom tego planu.
-- `PUT /v1/public/shares/{token}/files/{fileId}/content` z ciałem `application/octet-stream`
-  (limit jak fragment tus) tworzy nową wersję przez ten sam tor co wysyłka tus (szyfrowanie,
-  skan ClamAV, limit wersji); link z hasłem wymaga `X-Share-Grant`; limit 30 żądań / 5 min.
-- Portal: opcja „Wyświetlać, pobierać i podmieniać” dla pliku, na stronie linku przycisk
-  „Wyślij nową wersję”.
+| | |
+|---|---|
+| **Tytuł** | Edycja pliku przez link udostępnienia (zastąpiona) |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Zastąpiona przez [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) (2026-10-01): funkcję zachowano, realizuje ją chmura Nexusa |
+| **Odbiorcy** | deweloper · architekt |
+| **Przeznaczenie** | Zachowuje pierwotny projekt prawa edycji w linku udostępnienia pliku i opisuje, jak funkcję realizuje chmura Nexusa. |
+| **Zakres** | pierwotne uprawnienie `edit`, zasady limitów, stan obecny w chmurze Nexusa |
+| **Poza zakresem** | obsługa plików w przeglądarce — [Domknięcie luk z decyzji właściciela](0047-closing-owner-gaps.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Domknięcie luk z decyzji właściciela](0047-closing-owner-gaps.md) · [Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md) |
+| **Źródła normatywne** | kontrakt udostępnień w repozytorium Nexus (`/api/cloud/udostepnienia`) · historia gałęzi repozytorium (usługa plików Nexus One usunięta) |
+| **Zasada nadrzędna** | Udostępnianie plików osobom z zewnątrz, także z prawem edycji, obsługuje chmura Nexusa; przeglądarka korzysta z jej API. |
 
-## Konsekwencje
-- Zmiana planu właściciela nie zmienia limitów istniejących linków — nowy link odświeża plan.
-- Wersje utworzone przez link są widoczne w historii wersji właściciela i można je przywrócić.
-- Pliki większe niż limit fragmentu wymagają wysyłki przez właściciela (tus).
+---
 
-## Uzupełnienie 2026-10-01 (ADR-0043)
-Właściciel: udostępnianie plików z chmury osobom z zewnątrz, „tak jak ma to OneDrive”, jest
-konieczne. Implementacja w `nexus-cloud` odpada razem z tą usługą; funkcję realizują udostępnienia
-chmury Nexusa (`/api/cloud/udostepnienia`, linki publiczne Nextcloud). Stan Nexusa (1.10): link
-tylko do odczytu albo z wgrywaniem (dla folderów), hasło, data wygaśnięcia, etykieta. Do dodania
-w Nexusie: prawo edycji dla pojedynczego pliku przez link (nowa wersja pliku, historia wersji jak
-dotąd). Przeglądarka udostępnia pliki z panelu Cloud i z menu pobranych przez to samo API.
+## Spis treści
 
+1. [Kontekst](#1-kontekst)
+2. [Pierwotna decyzja](#2-pierwotna-decyzja)
+3. [Stan obecny](#3-stan-obecny)
+
+---
+
+## 1. Kontekst
+
+Wymaganie udostępniania linkiem z prawem edycji obejmowało uprawnienia podglądu, pobierania i edycji. Usługa plików Nexus One
+miała tylko podgląd i pobieranie, a anonimowy odbiorca nie ma tokenu z planem; limity (rozmiar pliku, liczba wersji, przydział)
+wynikają z planu właściciela.
+
+---
+
+## 2. Pierwotna decyzja
+
+| Element | Zasada |
+|---|---|
+| Uprawnienie | nowe uprawnienie `edit`, tylko dla pliku (folder kończył się kodem 422 `not_a_file`) |
+| Plan | link zapamiętywał plan właściciela z chwili utworzenia, a podmiana liczyła się do przydziału właściciela |
+| Wysyłka | `PUT /v1/public/shares/{token}/files/{fileId}/content` tworzył nową wersję tym samym torem co wysyłka tus (szyfrowanie, skan, limit wersji); link z hasłem wymagał nagłówka `X-Share-Grant`; limit 30 żądań na 5 minut |
+| Interfejs | opcja „Wyświetlać, pobierać i podmieniać” i przycisk „Wyślij nową wersję” |
+
+---
+
+## 3. Stan obecny
+
+Właściciel potwierdził (2026-10-01), że udostępnianie plików z chmury osobom z zewnątrz, „tak jak ma to OneDrive”, jest
+konieczne. Implementacja w usłudze plików Nexus One odpadła razem z usługą; funkcję realizują udostępnienia chmury Nexusa
+(`/api/cloud/udostepnienia`, linki publiczne). Link może być tylko do odczytu albo z wgrywaniem (dla folderów), z hasłem,
+datą wygaśnięcia i etykietą; prawo edycji pojedynczego pliku przez link (nowa wersja pliku z historią wersji) jest
+do dodania po stronie Nexusa. Przeglądarka udostępnia pliki z panelu Cloud i z listy pobranych przez to samo API.
+
+---
+
+*Koniec dokumentu. Edycja pliku przez link udostępnienia (zastąpiona) — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

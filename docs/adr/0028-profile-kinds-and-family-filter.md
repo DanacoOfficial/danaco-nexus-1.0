@@ -1,44 +1,91 @@
-# ADR-0028: Rodzaje profili i filtr treści profilu rodzinnego
+# Nexus One — Rodzaje profili
 
-- Status: zaakceptowana; w części o panelu rodzica patrz ADR-0033 (klient panelu usunięty w ADR-0051). Filtr treści
-  z prefów i `NavigationThrottle` zastąpiły zasady Chromium z Nexusa (ADR-0059), który dostarcza też zasady profili
-  firmowych i rodzinnych z konta Nexus (ADR-0048)
-- Data: 2026-09-30
-- Powiązane: ADR-0019 (Nexus Account jako Gaia), ADR-0027 (synchronizacja prefów)
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Kontekst
+**Informacje szczegółowe dokumentu:**
 
-PRD wymaga profili prywatnych, biznesowych (polityki, SSO) i rodzinnych (ochrona rodzicielska,
-filtrowanie). Chromium ma nadzór rodzicielski (`supervised_user`) zależny od Family Link i usług Google
-(klasyfikacja treści, zatwierdzanie przez rodzica) — w przeglądarce bez usług Google nie działa.
+| | |
+|---|---|
+| **Tytuł** | Rodzaje profili |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Przyjęta w części (2026-09-30): rodzaje profili obowiązują; filtr rodzinny w przeglądarce zastąpiły zasady Chromium z Nexusa ([Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md), [Zasady profilu z konta Nexus jako zasady Chromium](0048-nexus-profile-policies.md)) |
+| **Odbiorcy** | deweloper · administrator IT |
+| **Przeznaczenie** | Ustala rodzaje profili przeglądarki (osobisty, służbowy, rodzinny) i wskazuje, skąd pochodzą ich ograniczenia. |
+| **Zakres** | rodzaje profili, pierwotne warianty filtra rodzinnego, profil służbowy |
+| **Poza zakresem** | obecne zasady profilu — [Zasady profilu z konta Nexus jako zasady Chromium](0048-nexus-profile-policies.md); panel rodzica — [Panel rodzica i dostarczanie filtra rodzinnego](0033-family-parent-panel.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Strona powitalna i wybór rodzaju profilu](0031-welcome-page.md) · [Panel rodzica i dostarczanie filtra rodzinnego](0033-family-parent-panel.md) · [Zasady profilu z konta Nexus jako zasady Chromium](0048-nexus-profile-policies.md) · [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) |
+| **Źródła normatywne** | `przegladarka/browser/profiles/profile_kind.h` · `przegladarka/browser/profiles/profile_policy_provider.h` · `przegladarka/patches/090-profiles.patch` · `przegladarka/patches/160-profile-policy.patch` |
+| **Zasada nadrzędna** | Rodzaj profilu jest znacznikiem dla interfejsu; ograniczenia profili służbowych i rodzinnych wynikają z zasad Chromium dostarczanych przez konto Nexus. |
 
-## Rozważone opcje
+---
 
-1. **`supervised_user` upstream** — wymaga serwerów Google (KidsManagement, SafeSearch API).
-2. **Polityki `URLBlocklist`/`URLAllowlist`** — zarządzane per maszyna, nie per profil konta rodzica.
-3. **Własny rodzaj profilu + `NavigationThrottle`** — pref `nexus.profile.kind`
-   (`personal|business|family`), listy hostów ustawiane przez rodzica, sprawdzanie przy starcie
-   żądania i każdym przekierowaniu.
+## Spis treści
 
-## Decyzja
+1. [Kontekst](#1-kontekst)
+2. [Pierwotne opcje filtra rodzinnego](#2-pierwotne-opcje-filtra-rodzinnego)
+3. [Decyzja](#3-decyzja)
+4. [Konsekwencje](#4-konsekwencje)
 
-Opcja 3 dla profilu rodzinnego: `nexus/browser/profiles/profile_kind.{h,cc}` (filtr, normalizacja
-hostów), `family_navigation_throttle.{h,cc}` (błąd `ERR_BLOCKED_BY_ADMINISTRATOR`), rejestracja w
-`ChromeContentBrowserClient::CreateThrottlesForNavigation` (łatka `090-profiles.patch`). Tryby:
-`blocklist` (wszystko poza listą) i `allowlist` (tylko lista); reguła obejmuje host i subdomeny.
-Strony wewnętrzne nie są filtrowane.
+---
 
-Profil biznesowy korzysta ze stosu polityk Chromium (polityki platformowe i chmurowe) oraz SSO
-Nexus Account (ADR-0019); rodzaj profilu jest tylko znacznikiem dla UI i raportowania.
+## 1. Kontekst
 
-## Konsekwencje
+Wymagania produktu obejmują profile prywatne, służbowe (zasady, logowanie jednokrotne) i rodzinne (ochrona rodzicielska,
+filtrowanie). Chromium ma nadzór rodzicielski `supervised_user`, który zależy od Family Link i usług Google
+(klasyfikacja treści, zatwierdzanie przez rodzica), więc w przeglądarce bez usług Google nie działa.
 
-- Rodzic ustawia listy w Nexus Account; do profilu trafiają przez synchronizację prefów.
-- Filtr działa na poziomie hostów; klasyfikacja treści (kategorie stron) nie jest częścią tej decyzji.
-- Blokada zmiany rodzaju profilu przez dziecko: domknięta w ADR-0031 (strona może zmienić rodzaj tylko
-  profilu osobistego) i ADR-0033 (serwer Sync odrzuca zmiany zarządzanych prefów i odtwarza je po
-  wyczyszczeniu danych).
-- Profil biznesowy: polityki platformowe z `/etc/nexus-one/policies` (Linux), rejestru i profili MDM
-  (Windows/macOS, katalogi z łatki 090) wdraża dział IT organizacji; logowanie przez SSO organizacji
-  w Nexus Account (OIDC/SAML po weryfikacji domeny). Chmurowe zarządzanie politykami (odpowiednik
-  Chrome Enterprise Core) — poza zakresem 1.0.
+---
+
+## 2. Pierwotne opcje filtra rodzinnego
+
+| Opcja | Ocena |
+|---|---|
+| `supervised_user` upstream | odrzucona: wymaga serwerów Google |
+| Zasady `URLBlocklist` i `URLAllowlist` ustawiane na komputerze | odrzucona w pierwotnej wersji: zarządzane na maszynę, a nie na profil konta rodzica |
+| Własny rodzaj profilu i `NavigationThrottle` | wybrana pierwotnie: preferencja `nexus.profile.kind` (`personal`, `business`, `family`), listy hostów ustawiane przez rodzica |
+
+---
+
+## 3. Decyzja
+
+Rodzaj profilu (`personal`, `business`, `family`) jest przechowywany w preferencji profilu i opisany w
+`przegladarka/browser/profiles/profile_kind.{h,cc}`. Rodzaj służy interfejsowi i raportowaniu; nie nadaje uprawnień.
+
+Filtr stron dziecka nie jest już preferencją z `NavigationThrottle`: filtr treści dostarcza Nexus jako zasady Chromium
+(`URLBlocklist`, `URLAllowlist`, `ForceGoogleSafeSearch` i pokrewne) przez `ProfilePolicyProvider`
+([Zasady profilu z konta Nexus jako zasady Chromium](0048-nexus-profile-policies.md),
+[Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md)). Strona zablokowana
+filtrem kończy się błędem `ERR_BLOCKED_BY_ADMINISTRATOR`.
+
+Profil służbowy korzysta ze stosu zasad Chromium: zasady platformowe z `/etc/nexus-one/policies` (Linux), rejestru
+(Windows) i profili MDM (macOS) oraz zasad z konta organizacji w Nexusie. Szablony dla administratorów opisuje
+[Szablony zasad i instalator MSI dla administratorów IT](0061-enterprise-deployment-templates.md). Chmurowe zarządzanie
+zasadami bez konta (odpowiednik Chrome Enterprise Core) jest poza zakresem wersji 1.0.
+
+---
+
+## 4. Konsekwencje
+
+- Blokadę zmiany rodzaju profilu przez dziecko zapewnia [Strona powitalna i wybór rodzaju profilu](0031-welcome-page.md): rodzaj
+  zmienia tylko profil osobisty.
+- Filtr działa na poziomie hostów; klasyfikacja treści według kategorii nie jest częścią tej decyzji.
+- Kontrolę czasu dziecka opisuje [Kontrola czasu u dziecka](0060-child-screen-time-control.md).
+
+---
+
+*Koniec dokumentu. Rodzaje profili — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

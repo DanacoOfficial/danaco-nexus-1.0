@@ -1,67 +1,105 @@
-# ADR-0045: Logowanie przeglądarki kontem Nexus (OIDC) i dostęp stron do API Nexusa
+# Nexus One — Logowanie przeglądarki kontem Nexus (OIDC) i dostęp stron do API Nexusa
 
-- Status: zaakceptowana
-- Data: 2026-10-01
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Kontekst
-ADR-0043: asystent, pliki i konto są usługami Danaco Nexus. Kontrakt Nexusa
-(`docs/integracje/nexus-one.md`, PR DanacoGroup/danaco-nexus#54) opisuje przeglądarkę jako publicznego
-klienta OIDC `nexus-one-desktop` (PKCE S256, powrót `<wystawca>/oauth/nexus-one/callback`, rotacja
-tokenu odświeżania, zasoby `nexus-api` i `nexus-one-sync`). API Nexusa jest API dla klientów
-natywnych: nie odpowiada na zapytania wstępne CORS, a na przedsionku zapytanie wstępne (bez nagłówka
-`Authorization`) zatrzymuje hasło Basic (sprawdzone 1.10: `OPTIONS /api/conversations` → 401).
-Dotychczas strony WebUI brały tokeny z `IdentityManager` (konto Gaia przez `nexus-account`).
+**Informacje szczegółowe dokumentu:**
 
-## Decyzja
-- **Klient OIDC w przeglądarce:** `NexusAccountService` (jeden na profil oryginalny) otwiera stronę
-  logowania Nexusa w karcie, `NexusSignInThrottle` przechwytuje powrót i wymienia kod na tokeny.
-  Token odświeżania leży w prefach profilu zaszyfrowany kluczem systemu (OSCrypt); odświeżanie
-  pojedynczo (rotacja), token dostępu w pamięci per zasób; 401 usługi oddaje odrzucony token, który
-  wypada z pamięci; odrzucone odświeżenie wylogowuje konto.
-- **Adres:** `nexus_issuer` w GN (domyślnie `https://danaco-nexus.pl`, przedsionek
-  `https://test.danaco-nexus.pl`) i przełącznik `--nexus-issuer`; API asystenta i plików to API
-  wystawcy (`nexus_assistant_api = nexus_cloud_api = nexus_issuer`).
-- **Dostęp stron do API bez CORS:** strony z prawem do sieci (asystent, Cloud, nowa karta) dostają
-  listę dostępu CORS na origin API Nexusa (`CorsOriginPatternSetter`, ten sam mechanizm co
-  uprawnienia hostów rozszerzeń). Zapytanie idzie bez preflightu; zakres nadal ogranicza CSP
-  `connect-src`. Nexus nie musi dodawać CORS dla `chrome://`.
-- **Panel Cloud** korzysta z `/api/cloud/*` (lista, szukanie, pobieranie, przesyłanie małych plików
-  jednym żądaniem i dużych w kawałkach, udostępnienia linkiem — także z edycją, hasłem i datą
-  wygaśnięcia). „Otwórz w Nexusie” prowadzi do modułu Cloud aplikacji Nexus (`/m/cloud`).
-- **Nowa karta:** tryb „Szukaj w plikach” i karta „Ostatnie w Cloud” (ADR-0042).
-- **Ustawienia:** konto (e-mail), „Zarządzaj kontem” (`/portal/konto` Nexusa), „Wyloguj się”.
+| | |
+|---|---|
+| **Tytuł** | Logowanie przeglądarki kontem Nexus (OIDC) i dostęp stron do API Nexusa |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Przyjęta (2026-10-01); od 2026-10-11 wystawcą OIDC jest Nexus Home ([Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md)) |
+| **Odbiorcy** | deweloper · tester |
+| **Przeznaczenie** | Ustala klienta OIDC w przeglądarce, dostęp stron WebUI do API Nexusa bez CORS i wymianę tokenu dla Sync. |
+| **Zakres** | klient OIDC, adresy, dostęp stron do API, panel plików, ustawienia konta, wymiana tokenu dla Sync, stan Sync po ponownym uruchomieniu |
+| **Poza zakresem** | konta w Nexus Home — [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md); punkty Gaia — [Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](0019-browser-authentication.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](0019-browser-authentication.md) · [Usługi na przedsionku Danaco Nexus](0046-nexus-one2-staging-services.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) |
+| **Źródła normatywne** | `przegladarka/browser/account/nexus_account_core.cc` · `przegladarka/browser/account/nexus_oidc.cc` · `przegladarka/browser/ui/nexus_browsertest.cc` · `sync/apps/api/src/oauth/oauth.service.ts` · `infrastruktura/e2e/nexus-staging-smoke.py` |
+| **Zasada nadrzędna** | Przeglądarka jest publicznym klientem OIDC `nexus-one-desktop` (PKCE), a tokeny odświeżania przechowuje zaszyfrowane kluczem systemu. |
 
-## Konsekwencje
-- Chromium Sync nadal loguje się osobno, przez fasadę Gaia `nexus-account`. Następny krok:
-  fasada przyjmuje token Nexusa (`resource=nexus-one-sync`, weryfikacja JWKS, powiązanie po `sub`),
-  a konto główne Chromium ustawia `NexusAccountService` — jedno logowanie. Od ADR-0046 i ADR-0051 stos
-  Sync działa na przedsionku i produkcji (`/health/ready` odpowiada 200, 11.10.2026); logowanie Home → Sync
-  na żywo nie zostało powtórzone po przejściu na Home.
-- Identyfikatory konsumentów OAuth `kNexusAssistant`/`kNexusCloud` (łatka 030) nie są już używane
-  przez strony — do usunięcia razem z przejściem Sync na token Nexusa.
-- Test przeglądarkowy `NexusAccountBrowserTest` sprawdza cały przepływ na lokalnym wystawcy
-  (kod, rotacja, unieważnienie, wylogowanie) i zapytanie strony do API bez CORS.
+---
 
-## Uzupełnienie 2026-10-01 — sprawdzenie na żywo i wymiana tokenu dla Sync
-- `infrastruktura/e2e/nexus-staging-smoke.py` odtwarza żądania przeglądarki na przedsionku: logowanie,
-  kod, tokeny, rotacja per zasób, rozmowa z kontekstem strony i SSE — zgodne z kontraktem.
-  Nexus wydaje `email_verified=false` dla niepotwierdzonych adresów (u niego to nie blokada).
-- `nexus-account` przyjmuje wymianę tokenu (RFC 8693) `subject_token` = token Nexusa dla
-  `nexus-one-sync` (ES256, `scope` z `nexus.sync`) + `actor_token` = `id_token` tego samego
-  logowania; konto Nexus One wiąże `sub` Nexusa (`external_identities`, dostawca `danaco-nexus`).
+## Spis treści
+
+1. [Kontekst](#1-kontekst)
+2. [Decyzja](#2-decyzja)
+3. [Konsekwencje](#3-konsekwencje)
+4. [Uzupełnienie z 2026-10-01: wymiana tokenu dla Sync](#4-uzupełnienie-z-2026-10-01-wymiana-tokenu-dla-sync)
+5. [Uzupełnienie: Sync po ponownym uruchomieniu](#5-uzupełnienie-sync-po-ponownym-uruchomieniu)
+
+---
+
+## 1. Kontekst
+
+Asystent, pliki i konto są usługami Danaco Nexus ([Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md)).
+Kontrakt Nexusa (`docs/integracje/nexus-one.md`) opisuje przeglądarkę jako publicznego klienta OIDC `nexus-one-desktop`
+(PKCE S256, powrót `<wystawca>/oauth/nexus-one/callback`, rotacja tokenu odświeżania, zasoby `nexus-api` i `nexus-one-sync`).
+API Nexusa jest przeznaczone dla klientów natywnych: nie odpowiada na zapytania wstępne CORS, a na przedsionku zapytanie
+wstępne (bez nagłówka `Authorization`) zatrzymuje hasło Basic (`OPTIONS /api/conversations` kończył się kodem 401). Dotychczas
+strony WebUI brały tokeny z `IdentityManager` (konto Gaia przez fasadę).
+
+---
+
+## 2. Decyzja
+
+| Obszar | Rozstrzygnięcie |
+|---|---|
+| Klient OIDC | `NexusAccountService` (jeden na profil oryginalny) otwiera stronę logowania w karcie, `NexusSignInThrottle` przechwytuje powrót i wymienia kod na tokeny; token odświeżania leży w preferencjach profilu zaszyfrowany kluczem systemu (`OSCrypt`); odświeżanie pojedynczo (rotacja), token dostępu w pamięci na zasób; kod 401 usługi oddaje odrzucony token, który wypada z pamięci; odrzucone odświeżenie wylogowuje konto |
+| Adres | `nexus_issuer` w GN (domyślnie `https://danaco-nexus.pl`, przedsionek `https://test.danaco-nexus.pl`) i przełącznik `--nexus-issuer`; API asystenta i plików to API wystawcy (`nexus_assistant_api = nexus_cloud_api = nexus_issuer`) |
+| Dostęp stron do API bez CORS | strony z prawem do sieci (asystent, Cloud, nowa karta) dostają listę dostępu na origin API Nexusa (`CorsOriginPatternSetter`, mechanizm uprawnień hostów rozszerzeń); zapytanie idzie bez zapytania wstępnego, a zakres ogranicza CSP `connect-src`; Nexus nie dodaje CORS dla `chrome://` |
+| Panel plików | `/api/cloud/*`: lista, wyszukiwanie, pobieranie, wysyłanie małych plików jednym żądaniem i dużych w kawałkach, udostępnienia linkiem (także z edycją, hasłem i datą wygaśnięcia); „Otwórz w Nexusie” prowadzi do modułu plików aplikacji Nexus (`/m/cloud`) |
+| Nowa karta | tryb „Szukaj w plikach” i karta „Ostatnie w Cloud” ([Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md)) |
+| Ustawienia | konto (adres e-mail), „Zarządzaj kontem” (`/portal/konto` Nexusa), „Wyloguj się” |
+
+---
+
+## 3. Konsekwencje
+
+- Chromium Sync loguje się przez fasadę Gaia, która przyjmuje token wystawcy (RFC 8693: `resource=nexus-one-sync`, weryfikacja JWKS,
+  powiązanie po `sub`), a konto główne Chromium ustawia `NexusAccountService`: jedno logowanie
+  ([Usługi na przedsionku Danaco Nexus](0046-nexus-one2-staging-services.md)).
+- Test przeglądarkowy `NexusAccountBrowserTest` sprawdza cały przepływ na lokalnym wystawcy (kod, rotacja, unieważnienie,
+  wylogowanie) i zapytanie strony do API bez CORS.
+
+---
+
+## 4. Uzupełnienie z 2026-10-01: wymiana tokenu dla Sync
+
+- `infrastruktura/e2e/nexus-staging-smoke.py` odtwarza żądania przeglądarki na przedsionku (logowanie, kod, tokeny, rotacja
+  na zasób, rozmowa z kontekstem strony i SSE) i potwierdza zgodność z kontraktem.
+- Fasada przyjmuje wymianę tokenu (RFC 8693): `subject_token` to token wystawcy dla `nexus-one-sync` (zakres `nexus.sync`),
+  a `actor_token` to `id_token` tego samego logowania; konto Nexus One wiąże `sub` wystawcy (`external_identities`).
   Niepotwierdzony adres zakłada nowe konto, ale nie przejmuje istniejącego z tym adresem.
-- Kompilacje dla właściciela wskazują przedsionek (`build/args/staging.gni`) do czasu wdrożenia
-  endpointów OIDC Nexus One na produkcji Nexusa.
 
-## Uzupełnienie 1.10.2026 — Sync po ponownym uruchomieniu
-- Chromium 154 na desktopie trzyma konto Nexus jako „zalogowane, bez zgody Sync” i synchronizuje
-  w trybie transportu (dane konta, nie „funkcja Sync”); `SetPrimaryAccount(kSync)` nie zmienia
-  tego stanu. Wiersz stanu nowej karty i testy E2E patrzą więc na stan transportu.
-- Po starcie przeglądarka pobiera dane konta z `/oauth2/v1/userinfo` z nagłówkiem
-  `Authorization: OAuth <token>` (`GaiaOAuthClient`), nie `Bearer`. Nexus One Account przyjmuje oba
-  schematy; bez tego Sync przywróconego profilu stał w „Initializing” (wykryte w maszynie Windows).
-- `accountcapabilities:batchGet` odpowiada (wcześniej 404): wyświetlanie e-maila, propozycje
-  synchronizacji historii bez ograniczeń dla nieletnich i wybór wyszukiwarki — prawda; funkcje
-  wyłącznie Google, kontrola rodzicielska i zasady firmowe — fałsz, także dla kont dzieci z rodziny
-  (ADR-0033). Filtr rodzinny działa wyłącznie przez zarządzane preferencje z Nexus Sync, nie przez
-  mechanizm nadzorowanych użytkowników Chromium; zasady firmowe — ADR-0048 i polityki platformy.
+---
+
+## 5. Uzupełnienie: Sync po ponownym uruchomieniu
+
+- Chromium na komputerze trzyma konto Nexus jako zalogowane bez zgody Sync i synchronizuje w trybie transportu (dane konta, a nie
+  „funkcja Sync”); `SetPrimaryAccount(kSync)` nie zmienia tego stanu, więc wiersz stanu nowej karty i testy patrzą na stan transportu.
+- Po starcie przeglądarka pobiera dane konta z `/oauth2/v1/userinfo` z nagłówkiem `Authorization: OAuth <token>`
+  (`GaiaOAuthClient`), a nie `Bearer`; fasada przyjmuje oba schematy (bez tego Sync przywróconego profilu stał w stanie
+  „Initializing”, co wykryto w maszynie Windows).
+- `accountcapabilities:batchGet` odpowiada: wyświetlanie adresu e-mail, propozycje synchronizacji historii bez ograniczeń dla
+  nieletnich i wybór wyszukiwarki są prawdziwe; funkcje wyłącznie Google, kontrola rodzicielska Chromium i zasady firmowe Google
+  są fałszywe, także dla kont dzieci. Filtr rodzinny działa przez zasady Chromium z Nexusa
+  ([Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md)).
+
+---
+
+*Koniec dokumentu. Logowanie przeglądarki kontem Nexus (OIDC) i dostęp stron do API Nexusa — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
