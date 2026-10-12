@@ -35,7 +35,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.models.zdarzenia_aplikacji import CELE, CEL_MAIL, CEL_NEXUS, CEL_SYNC, ZdarzenieAplikacji
+from nexus_home.models.zdarzenia_aplikacji import CEL_MAIL, CEL_NEXUS, CEL_SYNC, CELE, ZdarzenieAplikacji
 
 logger = logging.getLogger(__name__)
 
@@ -72,8 +72,8 @@ class OdmowaTrwala(BladZdarzenia):
 class Wstrzymanie(BladZdarzenia):
     """Aplikacja wstrzymała zdarzenie (409, np. ``legal-hold``: blokada prawna skrzynki, decyzja 43).
 
-    Wpis wraca raz na dobę do skutku i nie wywołuje alarmu kontroli — blokada bywa długa i zdejmuje ją prawnik,
-    a nie operator.
+    Wpis wraca raz na dobę do skutku i nie wywołuje alarmu kontroli — blokada bywa długa i zdejmuje ją
+    prawnik, a nie operator.
     """
 
 

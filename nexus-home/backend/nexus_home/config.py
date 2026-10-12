@@ -138,6 +138,10 @@ class Settings(BaseSettings):
     # Domena adresów kont. Niepusta — rejestracja zakłada konto ``<nazwa>@<domena>`` ze skrzynką w Nexus Mail
     # (decyzje 33 i 34); pusta — rejestracja przyjmuje dowolny adres e-mail (etap bez Nexus Mail, testy).
     poczta_domena_kont: str = ""
+    # Lista kont zakładanych poleceniem ``nexus-home-cli konta-startowe`` (adres i plan, bez haseł; wzór:
+    # ``deploy/konta-startowe.json.wzor``). Hasła początkowe trafiają wyłącznie do plików 0600
+    # w katalogu sekretów.
+    konta_startowe_plik: Path = Field(default_factory=_w_konfiguracji("konta-startowe.json"))
     # Osobne sekrety odbioru zdarzeń konta w aplikacjach (nagłówek ``X-Nexus-Sekret``, umowa ``konta``):
     # każda aplikacja ma własny plik, inny niż sekrety pozostałych tras (``zdarzenia_aplikacji``).
     zdarzenia_nexus_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/zdarzenia-nexus"))
@@ -183,7 +187,8 @@ class Settings(BaseSettings):
     # Captcha Cloudflare Turnstile przy zakładaniu konta. Pusty klucz witryny wyłącza kontrolę.
     turnstile_klucz_witryny: str = ""
     turnstile_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/turnstile-sekret"))
-    raport_marzy_do: str = ""
+    # Odbiorca cotygodniowego raportu marży (``nexus-home-cli marza --wyslij``, decyzja 56).
+    raport_marzy_do: str = "support@danaco-nexus.pl"
     # Ważność odsyłacza odzyskiwania hasła (minuty).
     odzyskiwanie_minuty: int = Field(default=60, ge=5, le=24 * 60)
 
@@ -253,6 +258,11 @@ class Settings(BaseSettings):
         if not re.fullmatch(r"common|organizations|consumers|[0-9a-f]{8}-[0-9a-f-]{27}", wartosc):
             raise ValueError(f"NEXUS_HOME_SSO_MICROSOFT_DZIERZAWA: niedozwolona wartość {wartosc!r}")
         return wartosc
+
+    @property
+    def katalog_sekretow(self) -> Path:
+        """Katalog sekretów etapu: ten, w którym leży klucz usługi Nexus Mail (``mail_sekret_plik``)."""
+        return self.mail_sekret_plik.parent
 
     @field_validator("poczta_domena_kont")
     @classmethod

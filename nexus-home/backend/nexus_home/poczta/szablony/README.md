@@ -1,0 +1,23 @@
+# szablony
+
+## Cel
+
+Szablony wiadomości systemowych kont w dwóch postaciach (HTML i tekst) oraz wykaz wiadomości z tematami i zmiennymi. Wykaz `wiadomosci.json` jest jedynym źródłem listy wiadomości: każda wiadomość ma jeden szablon HTML i jeden tekstowy, a zmienne użyte w szablonach muszą należeć do wykazu.
+
+## Kto korzysta
+
+Moduł `poczta/wiadomosci.py` (wczytanie wykazu i render Jinja2), proces roboczy wysyłki, testy `backend/tests/test_poczta.py`. Opis wiadomości i wyzwalaczy: `dokumentacja/poczta-systemowa.md`.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `wiadomosci.json` | wykaz wiadomości: kod, temat, zmienne | zespół (git) | tak |
+| `_uklad.html` | wspólny układ wiadomości HTML (nagłówek, stopka, obrazy z `strona/marka/e-mail/v1/`) | zespół (git) | tak |
+| `_makra.html`, `_makra.txt` | wspólne makra wiadomości: powitanie, akapit, przycisk, odsyłacz, pola ze szczegółami, ramka | zespół (git) | tak |
+| `<kod>.html`, `<kod>.txt` | po jednej parze na wiadomość z wykazu `wiadomosci.json` (np. `potwierdzenie-adresu`, `reset-hasla`, `konto-usuniete`, `zmiana-dokumentow`) | zespół (git) | tak |
+
+## Sprzątanie
+
+Nowa wiadomość to wpis w `wiadomosci.json` i para szablonów; usunięcie wiadomości usuwa wpis i oba pliki razem (`git rm`). Szablony nie zawierają sekretów ani danych osobowych poza zmiennymi podstawianymi przy wysyłce.

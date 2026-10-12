@@ -6,6 +6,15 @@ const OPIS_ODSWIEZANIA =
   "Przeglądarka dziecka pobiera zmiany przy uruchomieniu, po zalogowaniu i co 3 godziny.";
 
 const strony = (liczba) => `${liczba} ${odmiana(liczba, "strona", "strony", "stron")}`;
+const okna = (liczba) => `${liczba} ${odmiana(liczba, "okno", "okna", "okien")}`;
+
+const NAJWIECEJ_OKIEN = 28;
+const DNI_TYGODNIA = [
+  [1, "Pn", "poniedziałek"], [2, "Wt", "wtorek"], [3, "Śr", "środa"], [4, "Cz", "czwartek"],
+  [5, "Pt", "piątek"], [6, "So", "sobota"], [7, "Nd", "niedziela"],
+];
+const skrotDnia = (dzien) => DNI_TYGODNIA.find((wpis) => wpis[0] === dzien)?.[1] || String(dzien);
+const opisOkna = (okno) => `${okno.days.map(skrotDnia).join(", ")} ${okno.from}–${okno.to}`;
 
 function opisUstawien(ustawienia) {
   const liczba = ustawienia.tryb_filtra === "allowlist" ? ustawienia.hosty_dozwolone.length : ustawienia.hosty_blokowane.length;
@@ -16,7 +25,8 @@ function opisUstawien(ustawienia) {
     opisStron,
     ustawienia.bezpieczne_wyszukiwanie ? "bezpieczne wyszukiwanie włączone" : "bezpieczne wyszukiwanie wyłączone",
     ustawienia.blokada_incognito ? "tryb incognito zablokowany" : "tryb incognito dostępny",
-  ].join("; ");
+    ustawienia.godziny_dostepu?.length ? `godziny dostępu: ${okna(ustawienia.godziny_dostepu.length)}` : "",
+  ].filter(Boolean).join("; ");
 }
 
 const liniePoleTekstowe = (tekst) =>
@@ -31,6 +41,40 @@ function komunikatPol(odpowiedz, pole, wiersze) {
     return `To nie ${bledne.length === 1 ? "jest nazwa strony" : "są nazwy stron"}, na przykład wikipedia.org. Sprawdź ${odmiana(bledne.length, "wiersz", "wiersze", "wiersze")} ${bledne.join(", ")}.`;
   }
   return odpowiedz.dane?.pola?.[pole] || "";
+}
+
+/** Jedno okno godzin dostępu: dni tygodnia i godziny od–do; `odczyt()` zwraca okno albo komunikat o błędzie. */
+function wierszOkna(identyfikator, okno, usun) {
+  const legenda = el("legend", { tekst: "Okno" });
+  const dni = DNI_TYGODNIA.map(([numer, skrot, nazwa]) => {
+    const pole = el("input", { type: "checkbox", value: String(numer), checked: okno.days.includes(numer) });
+    pole.setAttribute("aria-label", nazwa);
+    return el("label", { class: "panel-rodzina-dzien", title: nazwa }, pole, el("span", { tekst: skrot, "aria-hidden": "true" }));
+  });
+  const od = el("input", { id: `${identyfikator}-od`, type: "time", required: true, value: okno.from });
+  const doGodziny = el("input", { id: `${identyfikator}-do`, type: "time", required: true, value: okno.to });
+  const przyciskUsun = el("button", { class: "przycisk-tekst", type: "button", tekst: "Usuń okno", onclick: usun });
+  const element = el("fieldset", { class: "panel-rodzina-okno" },
+    legenda,
+    el("div", { class: "panel-rodzina-dni" }, ...dni),
+    el("div", { class: "panel-rodzina-godziny" },
+      el("div", { class: "pole" }, el("label", { for: od.id, tekst: "Od" }), od),
+      el("div", { class: "pole" }, el("label", { for: doGodziny.id, tekst: "Do" }), doGodziny)),
+    przyciskUsun);
+  return {
+    element,
+    numer(wartosc) {
+      legenda.textContent = `Okno ${wartosc}`;
+      przyciskUsun.setAttribute("aria-label", `Usuń okno ${wartosc}`);
+    },
+    odczyt() {
+      const zaznaczone = dni.map((etykieta) => etykieta.querySelector("input")).filter((pole) => pole.checked).map((pole) => Number(pole.value));
+      if (!zaznaczone.length) return { blad: "Zaznacz co najmniej jeden dzień tygodnia." };
+      if (!od.value || !doGodziny.value) return { blad: "Podaj godzinę początku i końca." };
+      if (od.value >= doGodziny.value) return { blad: "Godzina końca musi być późniejsza niż godzina początku." };
+      return { okno: { days: zaznaczone, from: od.value, to: doGodziny.value } };
+    },
+  };
 }
 
 export function zamontuj(korzen, kontekst) {
@@ -118,6 +162,36 @@ export function zamontuj(korzen, kontekst) {
     const blokDozwolone = el("div", { class: "pole" }, el("label", { for: dozwolone.id, tekst: "Dozwolone strony (jedna w wierszu)" }), dozwolone, bladDozwolone);
     const wyszukiwanie = el("input", { type: "checkbox", name: "bezpieczne_wyszukiwanie", checked: ustawienia.bezpieczne_wyszukiwanie });
     const incognito = el("input", { type: "checkbox", name: "blokada_incognito", checked: ustawienia.blokada_incognito });
+    const ograniczenie = el("input", { type: "checkbox", name: "ogranicz_godziny", checked: Boolean(ustawienia.godziny_dostepu?.length) });
+    const miejsceOkien = el("div", { class: "panel-rodzina-okna" });
+    const bladGodzin = el("p", { class: "blad", id: `${id}-godziny-blad`, role: "alert" });
+    const dodajOkno = el("button", { class: "przycisk przycisk--drugi przycisk--maly", type: "button", tekst: "Dodaj okno" });
+    const wierszeOkien = [];
+    const oknoPoczatkowe = () => ({ days: [1, 2, 3, 4, 5], from: "15:00", to: "19:00" });
+    const odswiezOkna = () => {
+      wierszeOkien.forEach((wiersz, indeks) => wiersz.numer(indeks + 1));
+      dodajOkno.disabled = wierszeOkien.length >= NAJWIECEJ_OKIEN;
+    };
+    const dodajWiersz = (okno) => {
+      const wiersz = wierszOkna(`${id}-okno-${Date.now()}-${wierszeOkien.length}`, okno, () => {
+        wierszeOkien.splice(wierszeOkien.indexOf(wiersz), 1);
+        wiersz.element.remove();
+        odswiezOkna();
+        (wierszeOkien.length ? miejsceOkien.querySelector("input") : dodajOkno).focus();
+      });
+      wierszeOkien.push(wiersz);
+      miejsceOkien.append(wiersz.element);
+      odswiezOkna();
+      return wiersz;
+    };
+    (ustawienia.godziny_dostepu || []).forEach(dodajWiersz);
+    const pokazGodziny = () => {
+      miejsceOkien.hidden = !ograniczenie.checked;
+      dodajOkno.hidden = !ograniczenie.checked;
+      if (ograniczenie.checked && !wierszeOkien.length) dodajWiersz(oknoPoczatkowe());
+    };
+    dodajOkno.addEventListener("click", () => dodajWiersz(oknoPoczatkowe()).element.querySelector("input")?.focus());
+    ograniczenie.addEventListener("change", pokazGodziny);
     const bladFormularza = el("p", { class: "komunikat", role: "alert" });
     const zapisz = el("button", { class: "przycisk przycisk--glowny przycisk--maly", type: "submit", tekst: "Zapisz ustawienia" });
     const formularz = el("form", { class: "panel-rodzina-edytor formularz formularz--w-karcie", novalidate: true },
@@ -127,6 +201,13 @@ export function zamontuj(korzen, kontekst) {
       el("p", { class: "podpowiedz", id: `${id}-podp`, tekst: "Wpisz nazwy stron, na przykład wikipedia.org. Wpis obejmuje też podstrony i subdomeny." }),
       el("label", { class: "zgoda" }, wyszukiwanie, el("span", { tekst: "Bezpieczne wyszukiwanie (filtr w Google, tryb ścisły w YouTube)" })),
       el("label", { class: "zgoda" }, incognito, el("span", { tekst: "Zablokuj tryb incognito" })),
+      el("fieldset", { class: "panel-rodzina-grupa" },
+        el("legend", { tekst: "Godziny dostępu" }),
+        el("label", { class: "zgoda" }, ograniczenie, el("span", { tekst: "Ogranicz godziny, w których dziecko korzysta z przeglądarki" })),
+        miejsceOkien,
+        dodajOkno,
+        el("p", { class: "podpowiedz", tekst: "Godziny obowiązują w czasie lokalnym przeglądarki dziecka. Poza oknem przeglądarka pokazuje stronę blokady. Bez ograniczenia dziecko korzysta o każdej porze." }),
+        bladGodzin),
       bladFormularza,
       el("div", { class: "panel-rodzina-akcje" }, zapisz,
         el("button", { class: "przycisk przycisk--drugi przycisk--maly", type: "button", tekst: "Anuluj", onclick: zamknij })),
@@ -138,11 +219,27 @@ export function zamontuj(korzen, kontekst) {
     };
     polaTrybu.forEach((etykieta) => etykieta.querySelector("input").addEventListener("change", pokazWlasciwaListe));
     pokazWlasciwaListe();
+    pokazGodziny();
     formularz.addEventListener("submit", async (zdarzenie) => {
       zdarzenie.preventDefault();
       bladFormularza.textContent = "";
       bladBlokowane.textContent = "";
       bladDozwolone.textContent = "";
+      bladGodzin.textContent = "";
+      let godziny = [];
+      if (ograniczenie.checked) {
+        const odczyty = wierszeOkien.map((wiersz) => wiersz.odczyt());
+        const bledne = odczyty.findIndex((odczyt) => odczyt.blad);
+        if (!odczyty.length) {
+          bladGodzin.textContent = "Dodaj co najmniej jedno okno albo wyłącz ograniczenie godzin.";
+          return;
+        }
+        if (bledne >= 0) {
+          bladGodzin.textContent = `Okno ${bledne + 1}: ${odczyty[bledne].blad}`;
+          return;
+        }
+        godziny = odczyty.map((odczyt) => odczyt.okno);
+      }
       const wierszeBlokowane = liniePoleTekstowe(blokowane.value);
       const wierszeDozwolone = liniePoleTekstowe(dozwolone.value);
       await zablokowany(zapisz, async () => {
@@ -152,12 +249,15 @@ export function zamontuj(korzen, kontekst) {
           hosty_dozwolone: wierszeDozwolone.map((wpis) => wpis.linia),
           bezpieczne_wyszukiwanie: wyszukiwanie.checked,
           blokada_incognito: incognito.checked,
+          godziny_dostepu: godziny,
         });
         if (wynik.status === 401) return kontekst.wylogowano();
         if (!wynik.ok) {
           bladBlokowane.textContent = komunikatPol(wynik, "hosty_blokowane", wierszeBlokowane);
           bladDozwolone.textContent = komunikatPol(wynik, "hosty_dozwolone", wierszeDozwolone);
-          bladFormularza.textContent = bladBlokowane.textContent || bladDozwolone.textContent ? "" : wynik.komunikat;
+          bladGodzin.textContent = wynik.dane?.pola?.godziny_dostepu || "";
+          bladFormularza.textContent =
+            bladBlokowane.textContent || bladDozwolone.textContent || bladGodzin.textContent ? "" : wynik.komunikat;
           return undefined;
         }
         await wczytaj(false);
@@ -262,7 +362,8 @@ export function zamontuj(korzen, kontekst) {
       rodzina.ustawienia && el("dl", { class: "dane" },
         el("div", {}, el("dt", { tekst: "Strony" }), el("dd", { tekst: opisUstawien(rodzina.ustawienia).split("; ")[0] })),
         el("div", {}, el("dt", { tekst: "Wyszukiwanie" }), el("dd", { tekst: rodzina.ustawienia.bezpieczne_wyszukiwanie ? "bezpieczne" : "zwykłe" })),
-        el("div", {}, el("dt", { tekst: "Tryb incognito" }), el("dd", { tekst: rodzina.ustawienia.blokada_incognito ? "zablokowany" : "dostępny" }))),
+        el("div", {}, el("dt", { tekst: "Tryb incognito" }), el("dd", { tekst: rodzina.ustawienia.blokada_incognito ? "zablokowany" : "dostępny" })),
+        el("div", {}, el("dt", { tekst: "Godziny dostępu" }), el("dd", { tekst: rodzina.ustawienia.godziny_dostepu?.length ? rodzina.ustawienia.godziny_dostepu.map(opisOkna).join("; ") : "bez ograniczeń" }))),
       el("p", { class: "tekst-pomocniczy", tekst: "Ustawienia zmienia rodzic. Jeśli to pomyłka, poproś rodzica o zdjęcie nadzoru." }),
     ];
   }

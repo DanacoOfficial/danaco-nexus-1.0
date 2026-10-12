@@ -11,6 +11,18 @@
 .panel-rodzina-edytor { display: grid; gap: 16px; padding: 16px; border: 1px solid var(--linia); border-radius: 16px; background: var(--tlo-2); max-width: none; }
 .panel-rodzina-grupa { margin: 0; padding: 0; border: 0; display: grid; gap: 4px; }
 .panel-rodzina-grupa legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
+.panel-rodzina-okna { display: grid; gap: 12px; margin-top: 8px; }
+.panel-rodzina-okna[hidden], .panel-rodzina-grupa > [hidden] { display: none; }
+.panel-rodzina-okno { margin: 0; padding: 12px 16px; display: grid; gap: 12px; border: 1px solid var(--linia); border-radius: 12px; background: var(--karta); }
+.panel-rodzina-okno legend { padding: 0 4px; font-weight: 600; }
+.panel-rodzina-dni { display: flex; flex-wrap: wrap; gap: 8px; }
+.panel-rodzina-dzien { position: relative; display: inline-flex; min-width: 44px; min-height: 44px; }
+.panel-rodzina-dzien input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.panel-rodzina-dzien span { display: grid; place-items: center; width: 100%; border: 1px solid var(--tekst-2); border-radius: 12px; background: var(--karta); color: var(--tekst); font: 600 14px var(--krój-tekst); }
+.panel-rodzina-dzien input:checked + span { background: var(--akcent); border-color: var(--akcent); color: #fff; }
+.panel-rodzina-dzien input:focus-visible + span { outline: 3px solid var(--akcent); outline-offset: 2px; }
+.panel-rodzina-godziny { display: flex; flex-wrap: wrap; gap: 16px; }
+.panel-rodzina-godziny input { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--tekst-2); background: var(--karta); color: var(--tekst); font: 400 16px var(--krój-tekst); }
 .panel-rodzina-wybor { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
 .panel-rodzina-wybor input { width: 20px; height: 20px; accent-color: var(--akcent); }
 .panel-rodzina-pole-wyboru select { width: min(100%, 280px); min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--tekst-2); background: var(--karta); color: var(--tekst); font: 400 16px var(--krój-tekst); }

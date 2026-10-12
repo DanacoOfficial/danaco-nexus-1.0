@@ -33,6 +33,8 @@ Zespół Nexus Home (programiści i agenci) oraz bramka wydań Nexus Home.
 | `test_podpis.py` | Podpis webhooka Stripe: okno czasu, wiele podpisów, treść surowa | zespół (git) | tak |
 | `test_oidc.py` | Dostawca OIDC Nexus Home: authorize z PKCE, token z rotacją, userinfo, revoke, end-session | zespół (git) | tak |
 | `test_plan_wlasciciela.py` | Plan właściciela: bez limitów, ale poza cennikiem, Stripe i zakupem | zespół (git) | tak |
+| `test_konta_startowe.py` | Konta startowe wydania i plan `pro_goscinny`: lista kont, hasła początkowe, wymuszona zmiana hasła | zespół (git) | tak |
+| `test_konto_nexus_mail.py` | Konto jako skrzynka Nexus Mail: rejestracja z adresem `@nexus.mail.pl`, natychmiastowe usunięcie, zdarzenia do aplikacji, zachowanie danych po braku opłaty | zespół (git) | tak |
 | `test_platnosci.py` | Testy planów i płatności Nexus Home: cennik, zakup ze zgodami, dane nabywcy w Stripe, portal, kupony, faktury, webhook, wiadomości o planie i płatnościach oraz limity planów | zespół (git) | tak |
 | `test_platnosci_wyscig.py` | Wyścig zapisu subskrypcji (V15): równoległy webhook i powrót z kasy albo dwa webhooki naraz | zespół (git) | tak |
 | `test_poczta.py` | Poczta systemowa kont: wysyłka przez lokalny serwer SMTP (aiosmtpd, TLS), kolejka, szablony i API | zespół (git) | tak |

@@ -1,20 +1,20 @@
-# Wydania Nexus Home
+# wydania
 
 ## Cel
 
-Haki budowy wydania Nexus Home dla wspólnych skryptów `repozytorium/wydania`.
+Haki budowy wydania Nexus Home dla wspólnych skryptów `repozytorium/wydania` (bramka, skład artefaktu, parametry etapu). Opis wdrożenia: `deploy/wdrozenie.md`.
 
 ## Kto korzysta
 
-`repozytorium/wydania/zbuduj.sh nexus-home`.
+Skrypty `zbuduj.sh nexus-home`, `wypchnij.sh`, `cofnij.sh` i `dym.sh` repozytorium głównego.
 
 ## Wykaz
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `aplikacja.sh` | haki bramki, budowy i składu artefaktu Nexus Home | zespół (git) | tak |
+| `aplikacja.sh` | funkcje haków: bramka, budowa, skład artefaktu, przedsionek; plik tylko definiuje funkcje | zespół (git) | tak |
 
 ## Sprzątanie
 
-Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się `git rm` i wpisem w tym wykazie. Plików roboczych, kopii i wyników uruchomień tu się nie zostawia.
+Katalog nie zbiera plików roboczych. Wersje wydań sprząta `sprzataj.sh nexus-home --wykonaj` z repozytorium głównego.

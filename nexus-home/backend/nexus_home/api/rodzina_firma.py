@@ -48,6 +48,9 @@ class UstawieniaDziecka(BaseModel):
     hosty_blokowane: list[Host] = Field(default_factory=list, max_length=500)
     bezpieczne_wyszukiwanie: bool
     blokada_incognito: bool
+    # Godziny dostępu dziecka (decyzja 50): ``[{"days": [1..7], "from": "GG:MM", "to": "GG:MM"}]``, najwyżej 28
+    # okien; pusta lista zdejmuje limit, brak klucza zostawia godziny bez zmiany. Treść sprawdza Nexus.
+    godziny_dostepu: list[dict[str, Any]] | None = Field(default=None, max_length=28)
 
 
 class ZasadyOrganizacji(BaseModel):
@@ -163,7 +166,11 @@ async def zasady_dziecka(
     request: Request,
     user: PortalUser = Depends(konta.wymagaj_konta),
 ) -> Response:
-    return await _nexus(request, user, "PUT", f"/rodzina/dzieci/{dziecko}/zasady", json=payload.model_dump())
+    tresc = payload.model_dump()
+    if "godziny_dostepu" not in payload.model_fields_set:
+        # Starszy panel nie zna godzin dostępu: Nexus ma ich wtedy nie zmieniać.
+        del tresc["godziny_dostepu"]
+    return await _nexus(request, user, "PUT", f"/rodzina/dzieci/{dziecko}/zasady", json=tresc)
 
 
 @router.delete("/rodzina/czlonkowie/{czlonek}")

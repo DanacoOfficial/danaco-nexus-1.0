@@ -136,8 +136,8 @@ async def _klient_konta(database: Database, konto: str, klient_id: str) -> bool:
 
     Konto z zapisanym klientem Stripe przyjmuje wyłącznie jego zdarzenia. Konto bez zapisanego klienta
     (zdarzenie bywa doręczone, zanim odpowiedź kasy albo powrót z kasy zapisze klienta, a faktura przed
-    subskrypcją) przyjmuje klienta ze zdarzenia tylko wtedy, gdy ten klient nie jest zapisany przy innym koncie
-    Nexus Home; zdarzenie bez klienta nie przyjmuje żadne konto. Obcy produkt na wspólnym koncie Stripe z UUID
+    subskrypcją) przyjmuje klienta ze zdarzenia tylko wtedy, gdy ten klient nie jest zapisany przy innym
+    koncie Nexus Home; zdarzenie bez klienta nie przyjmuje żadne konto. Obcy produkt na wspólnym koncie Stripe z UUID
     konta w metadanych i klientem już przypisanym do innego konta nigdy nie zmienia tego konta.
     """
     if not klient_id:
@@ -395,7 +395,8 @@ async def _subskrypcja_zmieniona(
         konto is not None
         and not rekord.anuluj_na_koniec
         and rekord.status in STATUSY_UPRAWNIAJACE
-        and ((zdarzenie.get("data") or {}).get("previous_attributes") or {}).get("cancel_at_period_end") is True
+        and ((zdarzenie.get("data") or {}).get("previous_attributes") or {}).get("cancel_at_period_end")
+        is True
     ):
         await powiadomienia.wznowienie(
             database, konto, rekord.stripe_subscription_id, rekord.plan_kod, rekord.okres_do

@@ -1,8 +1,8 @@
-# Backend Nexus Home
+# backend
 
 ## Cel
 
-Usługa kont, logowania OIDC, planów i płatności Nexus Home (Python) z testami.
+Usługa kont, logowania OIDC, planów i płatności Nexus Home (Python, FastAPI, SQLAlchemy) wraz z testami.
 
 ## Kto korzysta
 
@@ -13,11 +13,11 @@ Usługa `danaco-nexus-home`, zespół Nexus Home, bramka wydań.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `nexus_home/` | kod usługi Nexus Home | zespół (git) | tak |
+| `nexus_home/` | kod usługi: API, dostawca OIDC, konta, płatności, poczta systemowa, polecenie `nexus-home-cli` | zespół (git) | tak |
 | `tests/` | testy pytest usługi | zespół (git) | tak |
-| `pyproject.toml` | manifest pakietu Pythona: zależności, narzędzia i ustawienia testów | zespół (git) | tak |
-| `uv.lock` | zamrożone wersje zależności Pythona (generuje uv) | zespół (git) | tak |
+| `pyproject.toml` | manifest pakietu: zależności, narzędzia i ustawienia testów | zespół (git) | tak |
+| `uv.lock` | zamrożone wersje zależności (generuje uv) | uv | tak |
 
 ## Sprzątanie
 
-Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się `git rm` i wpisem w tym wykazie. Plików roboczych, kopii i wyników uruchomień tu się nie zostawia.
+Zmiany wyłącznie commitem; zbędny plik usuwa się poleceniem `git rm` razem z wpisem w wykazie. Plików roboczych, kopii i wyników uruchomień tu się nie zostawia.

@@ -1,14 +1,15 @@
-"""Zapowiedź zmiany regulaminu albo polityki prywatności do wszystkich aktywnych kont.
+"""Informacja o zmianie regulaminu albo polityki prywatności do wszystkich aktywnych kont.
 
-Regulamin (rozdz. 14) obiecuje wiadomość co najmniej 14 dni przed wejściem zmian w życie. Wysyłkę
+Nowa wersja dokumentu obowiązuje od publikacji (regulamin, rozdz. 14); wiadomość jest wyłącznie
+informacyjna i nie warunkuje wejścia zmiany w życie, więc nie ma wymaganego wyprzedzenia. Wysyłkę
 uruchamia administrator poleceniem ``nexus-home-cli zmiana-dokumentow``; bez ``--wyslij`` polecenie tylko
-liczy odbiorców. Konto, które ma już w kolejce tę samą zapowiedź, nie dostaje jej drugi raz.
+liczy odbiorców. Konto, które ma już w kolejce tę samą informację, nie dostaje jej drugi raz.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import select
@@ -26,17 +27,19 @@ DOKUMENTY = {
     "regulamin": ("regulamin", "regulaminie", "/regulamin"),
     "prywatnosc": ("polityka prywatności", "polityce prywatności", "/prywatnosc"),
 }
-WYPRZEDZENIE = timedelta(days=14)
+#: Jak długo wiadomość informacyjna czeka w kolejce na wysyłkę, zanim traci sens.
+WAZNOSC_INFORMACJI = timedelta(days=30)
 ZMIAN_MAX = 5
 DLUGOSC_ZMIANY = 300
 
 
 class BladZapowiedzi(ValueError):
-    """Zapowiedź niezgodna z regulaminem albo z szablonem wiadomości."""
+    """Informacja niezgodna z szablonem wiadomości."""
 
 
 @dataclass(frozen=True)
 class Zapowiedz:
+    #: Dzień, od którego nowa wersja obowiązuje (dzień publikacji albo wcześniejszy).
     data_wejscia: date
     dokumenty: dict[str, str]
     zmiany: list[str] = field(default_factory=list)
@@ -48,7 +51,7 @@ def dzis() -> date:
 
 
 def sprawdz(zapowiedz: Zapowiedz, dzien: date) -> None:
-    """Dokumenty, wersje, lista zmian i co najmniej 14 dni do wejścia w życie."""
+    """Dokumenty, wersje, lista zmian i dzień obowiązywania nie późniejszy niż dziś."""
     if not zapowiedz.dokumenty:
         raise BladZapowiedzi("Podaj co najmniej jeden dokument: regulamin=WERSJA albo prywatnosc=WERSJA.")
     nieznane = sorted(set(zapowiedz.dokumenty) - set(DOKUMENTY))
@@ -61,10 +64,10 @@ def sprawdz(zapowiedz: Zapowiedz, dzien: date) -> None:
         raise BladZapowiedzi(f"Podaj od 1 do {ZMIAN_MAX} zdań o najważniejszych zmianach (--zmiana).")
     if any(len(zmiana) > DLUGOSC_ZMIANY for zmiana in zmiany):
         raise BladZapowiedzi(f"Zdanie o zmianie może mieć najwyżej {DLUGOSC_ZMIANY} znaków.")
-    if zapowiedz.data_wejscia < dzien + WYPRZEDZENIE:
+    if zapowiedz.data_wejscia > dzien:
         raise BladZapowiedzi(
-            f"Zmiany mogą wejść w życie najwcześniej {dzien + WYPRZEDZENIE:%Y-%m-%d} "
-            "(regulamin, rozdz. 14: co najmniej 14 dni od powiadomienia)."
+            f"Nowa wersja obowiązuje od publikacji, więc data obowiązywania nie może być późniejsza niż "
+            f"{dzien:%Y-%m-%d}."
         )
 
 
@@ -101,7 +104,7 @@ async def zakolejkuj(database: Database, zapowiedz: Zapowiedz, settings: Setting
     """Dodaje wiadomości do kolejki; zwraca liczbę odbiorców i liczbę nowo dodanych wiadomości."""
     wspolne = zmienne(zapowiedz, settings)
     konta = await odbiorcy(database)
-    wazna_do = datetime.combine(zapowiedz.data_wejscia, time(0), tzinfo=wiadomosci.STREFA)
+    wazna_do = datetime.now(wiadomosci.STREFA) + WAZNOSC_INFORMACJI
     async with database.session() as session:
         wczesniejsze = (
             await session.scalars(select(WiadomoscPoczty).where(WiadomoscPoczty.kod == KOD))

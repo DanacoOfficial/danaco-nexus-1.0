@@ -2,41 +2,55 @@
 
 ## Cel
 
-Kod usługi Nexus Home: konta, OIDC, plany, płatności, poczta transakcyjna.
+Kod usługi Nexus Home: konta i logowanie, dostawca OpenID Connect dla aplikacji platformy, plany i płatności Stripe, kredyty, poczta systemowa kont oraz zdarzenia konta wysyłane do aplikacji. Moduły w tym katalogu to logika dziedziny; trasy HTTP leżą w `api/`, tabele w `models/`.
 
 ## Kto korzysta
 
-Usługa `danaco-nexus-home`, zespół Nexus Home.
+Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`cli.py`, wywoływane przez `deploy/nexus-home-cli.sh`) oraz testy z `backend/tests/`.
 
 ## Wykaz
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `api/` | trasy HTTP: konto, logowanie, OIDC, płatności | zespół (git) | tak |
-| `models/` | modele bazy danych; `models/administracja.py` — wpisy dziennika czynności administratora na kontach | zespół (git) | tak |
-| `oidc/` | dostawca OpenID Connect dla aplikacji Nexus 1.0 | zespół (git) | tak |
-| `platnosci/` | plany, kredyty i płatności Stripe; `platnosci/powiadomienia.py` — wiadomości e-mail o planie, płatnościach i końcu dostępu, `platnosci/synchronizacja_nabywcy.py` — dane konta w kliencie Stripe po zmianie profilu lub adresu | zespół (git) | tak |
-| `poczta/` | poczta transakcyjna i klienci poczty | zespół (git) | tak |
-| `__init__.py` | znacznik pakietu Pythona | zespół (git) | tak |
-| `administracja_kont.py` | Czynności administratora na kontach klientów: pokaz, blokada, odblokowanie, plan (`nexus-home-cli konto`) | zespół (git) | tak |
-| `aplikacje.py` | Usługi Nexus Home dla serwerów aplikacji (klucz aplikacji): rozliczenie konta i kredyty oraz wiadomość o wyczerpanym dostępie | zespół (git) | tak |
-| `cli.py` | Polecenia Nexus Home: `schemat`, `oidc-klucze`, `klucz-aplikacji`, `przenies-konta`, `plany-platformy`, `platnosci`, `usuwanie-sync`, `poczta`, `zmiana-dokumentow`, `konto`, `kontrola`, `marza` | zespół (git) | tak |
-| `aplikacje_konta.py` | Wykaz aplikacji platformy i ich stan w panelu konta z konfiguracji etapu | zespół (git) | tak |
-| `config.py` | Konfiguracja Nexus Home ze zmiennych środowiskowych ``NEXUS_HOME_*`` | zespół (git) | tak |
-| `db.py` | Dostęp do bazy PostgreSQL kont Nexus Home (SQLAlchemy, asyncio) | zespół (git) | tak |
-| `dokumenty.py` | Wersje regulaminu i polityki prywatności obowiązujące w chwili zgody | zespół (git) | tak |
-| `dokumenty_wersje.json` | Wersje dokumentów z `deploy/dokumenty/tresc.json` (zapisuje generator dokumentów) | generator | tak |
-| `eksport_danych.py` | Eksport danych konta przechowywanych w Nexus Home (RODO art. 20) | zespół (git) | tak |
-| `dostep.py` | Pytanie aplikacji o konto: kto to jest i czy ma dostęp do danej aplikacji | zespół (git) | tak |
-| `konta.py` | Konta klientów: rejestracja, logowanie, sesje, profil, hasło, odzyskiwanie i usunięcie konta | zespół (git) | tak |
-| `logging_setup.py` | Konfiguracja dziennika zdarzeń: konsola (journald) i plik z rotacją — bez pełnych adresów e-mail | zespół (git) | tak |
-| `przeniesienie_kont.py` | Przeniesienie kont z bazy Nexusa do bazy Nexus Home | zespół (git) | tak |
-| `przeniesienie_planow.py` | Przejście bazy Nexus Home na plany platformy z 07.10.2026 (``nexus-home-cli plany-platformy``) | zespół (git) | tak |
-| `rodzina_firma.py` | Wywołania Nexusa (rodziny, organizacje) i serwera Sync (dane synchronizacji) w imieniu zalogowanego konta; punkty panelu: `api/rodzina_firma.py` | zespół (git) | tak |
-| `sync_usuwanie.py` | Usuwanie danych synchronizacji usuniętych kont w serwerze Sync Nexus One | zespół (git) | tak |
-| `zgody.py` | Zapis zgód konta z wersjami dokumentów (rejestracja, kasa, natychmiastowe wykonanie usługi) | zespół (git) | tak |
+| `__init__.py` | znacznik pakietu | zespół (git) | tak |
+| `api/` | trasy HTTP | zespół (git) | tak |
+| `dwuetapowe/` | drugi składnik logowania: aplikacja uwierzytelniająca, kody zapasowe, klucze dostępu | zespół (git) | tak |
+| `models/` | tabele bazy danych | zespół (git) | tak |
+| `oidc/` | dostawca OpenID Connect | zespół (git) | tak |
+| `platnosci/` | plany, subskrypcje, faktury, kredyty i zdarzenia Stripe | zespół (git) | tak |
+| `poczta/` | wiadomości systemowe kont: kolejka, szablony, wysyłka SMTP | zespół (git) | tak |
+| `administracja_kont.py` | czynności administratora na kontach: pokaz, blokada, odblokowanie, plan ręczny, zdjęcie drugiego składnika | zespół (git) | tak |
+| `aplikacje.py` | usługi dla serwerów aplikacji (klucz aplikacji): rozliczenie konta, kredyty, wiadomość o wyczerpanym dostępie | zespół (git) | tak |
+| `aplikacje_konta.py` | wykaz aplikacji platformy i ich stan w panelu konta | zespół (git) | tak |
+| `captcha.py` | kontrola Cloudflare Turnstile przy zakładaniu konta | zespół (git) | tak |
+| `cli.py` | polecenia `nexus-home-cli` | zespół (git) | tak |
+| `config.py` | konfiguracja ze zmiennych `NEXUS_HOME_*` | zespół (git) | tak |
+| `db.py` | dostęp do bazy (SQLAlchemy, asyncio), tworzenie tabel i kolumn | zespół (git) | tak |
+| `dokumenty.py` | wersje regulaminu i polityki prywatności zapisywane przy zgodzie | zespół (git) | tak |
+| `dokumenty_wersje.json` | wersje dokumentów z `deploy/dokumenty/tresc.json` | generator dokumentów | tak |
+| `dostep.py` | odpowiedź na pytanie aplikacji, kto to jest i czy ma dostęp | zespół (git) | tak |
+| `dziennik_bezpieczenstwa.py` | zapis i odczyt dziennika bezpieczeństwa konta (180 dni) | zespół (git) | tak |
+| `eksport_danych.py` | eksport danych konta w JSON (RODO art. 20) | zespół (git) | tak |
+| `konta.py` | rejestracja, logowanie, sesje, profil, hasło, odzyskiwanie i usunięcie konta | zespół (git) | tak |
+| `konta_startowe.py` | konta startowe wydania z listy etapu (`nexus-home-cli konta-startowe`) | zespół (git) | tak |
+| `limity_prob.py` | trwałe limity nieudanych prób logowania, odzyskiwania hasła i kodów | zespół (git) | tak |
+| `logging_setup.py` | dziennik zdarzeń: konsola i plik z rotacją, bez pełnych adresów e-mail | zespół (git) | tak |
+| `plany_reczne.py` | przydziały kredytów planów nadawanych ręcznie (`bez_limitu`, `pro_goscinny`) | zespół (git) | tak |
+| `przeniesienie_kont.py` | przeniesienie kont z bazy Nexusa do bazy Nexus Home | zespół (git) | tak |
+| `przeniesienie_planow.py` | przejście bazy na plany z 07.10.2026 | zespół (git) | tak |
+| `rodzina_firma.py` | wywołania Nexusa (rodziny, organizacje) i serwera Sync w imieniu zalogowanego konta | zespół (git) | tak |
+| `saml.py` | konfiguracja dostawcy tożsamości SAML organizacji i metadane usługodawcy | zespół (git) | tak |
+| `sesje_przegladarki.py` | lista i zakończenie sesji konta w przeglądarkach | zespół (git) | tak |
+| `skrzynki_kont.py` | adres konta jako skrzynka Nexus Mail: nazwa, dostępność, rezerwacja, założenie konta ze skrzynką | zespół (git) | tak |
+| `sso.py` | logowanie kontem Google lub Microsoft (OpenID Connect z PKCE) | zespół (git) | tak |
+| `sync_usuwanie.py` | kolejka usunięć danych kont w serwerze Sync Nexus One | zespół (git) | tak |
+| `wylogowanie_zaplecza.py` | wylogowanie jednokrotne wywołaniem zwrotnym klientów OIDC | zespół (git) | tak |
+| `zachowanie_danych.py` | 30 dni zachowania danych po braku opłaty i zdarzenie o danych ponad plan bezpłatny | zespół (git) | tak |
+| `zdarzenia_aplikacji.py` | kolejka zdarzeń konta do Nexusa, Sync i Mail z ponowieniami | zespół (git) | tak |
+| `zdarzenia_logowania.py` | zdarzenia logowania i drugiego składnika zapisywane w dzienniku bezpieczeństwa | zespół (git) | tak |
+| `zgody.py` | zapis zgód konta z wersjami dokumentów | zespół (git) | tak |
 
 ## Sprzątanie
 
-Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się `git rm` i wpisem w tym wykazie. Plików roboczych, kopii i wyników uruchomień tu się nie zostawia.
+Zmiany wyłącznie commitem w tym repozytorium. Zbędny plik usuwa się poleceniem `git rm` razem z wpisem w tym wykazie. Plików roboczych, kopii i wyników uruchomień tu się nie zostawia; katalogi `__pycache__` ignoruje `.gitignore`.
