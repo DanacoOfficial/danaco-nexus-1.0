@@ -1,5 +1,4 @@
-import { homeSecurityUrl } from '@nexus-mail/design-system/web';
-import { deviceKey } from './device';
+import { homeRegistrationUrl, homeSecurityUrl } from '@nexus-mail/design-system/web';
 import { type AuthContext, type KeyValue, OidcClient, SessionStore } from '@nexus-mail/bff';
 import { COOKIES } from './cookies';
 import { Redis } from 'ioredis';
@@ -15,8 +14,8 @@ export interface CenterRuntime {
   homeAccountUrl: string;
   /** The security section of the Nexus account settings (password, address, signed-in apps). */
   homeSecurityUrl: string;
-  /** Key signing the persistent device cookie. */
-  deviceKey: Buffer;
+  /** Registration in Nexus Home: the account is the person's mailbox, so mailboxes are not created here. */
+  homeRegistrationUrl: string;
   domains: string[];
   counters: Counters;
 }
@@ -39,7 +38,7 @@ export function runtime(): CenterRuntime {
     webmailUrl: config.WEBMAIL_URL,
     homeAccountUrl: config.HOME_ACCOUNT_URL,
     homeSecurityUrl: homeSecurityUrl(config.HOME_ACCOUNT_URL),
-    deviceKey: deviceKey(key),
+    homeRegistrationUrl: homeRegistrationUrl(config.HOME_ACCOUNT_URL),
     domains: config.MAIL_DOMAINS,
     counters: valkey,
   };

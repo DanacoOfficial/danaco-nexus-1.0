@@ -3,8 +3,6 @@ import type { AdminApi } from '../client/admin-client';
 
 export const ORG = '0b6c7a2e-8d1f-4c3a-9e5b-1a2b3c4d5e6f';
 
-const NO_LIMITS = { dailyRecipients: null, maxMessageBytes: null, maxRecipients: null };
-
 const DNS = {
   zoneFile: '@ IN TXT "nexus-mail-verification=abc"',
   records: [
@@ -142,7 +140,6 @@ export function fakeClient(overrides: Overrides = {}): FakeClient {
         id: 'm1',
         address: 'a@a.example',
         usedBytes: 1024 ** 3,
-        quotaBytes: 15 * 1024 ** 3,
         suspended: false,
         legalHold: false,
         aliases: ['info@a.example'],
@@ -151,25 +148,15 @@ export function fakeClient(overrides: Overrides = {}): FakeClient {
         id: 'm2',
         address: 'b@a.example',
         usedBytes: 0,
-        quotaBytes: 1024 ** 3,
         suspended: true,
         legalHold: true,
         aliases: [],
       },
     ]),
-    lookupAccount: vi
-      .fn()
-      .mockResolvedValue({ id: '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', status: 'active' }),
-    createMailbox: vi.fn().mockResolvedValue({ id: 'm9', address: 'new@a.example' }),
     deleteMailbox: vi.fn().mockResolvedValue(undefined),
     setAliases: vi.fn().mockResolvedValue({}),
-    setQuota: vi.fn().mockResolvedValue({}),
     setSuspended: vi.fn().mockResolvedValue({}),
     setLegalHold: vi.fn().mockResolvedValue({}),
-    limits: vi.fn().mockResolvedValue({ ...NO_LIMITS }),
-    setLimits: vi.fn((_org: string, limits: object) => Promise.resolve(limits)),
-    mailboxLimits: vi.fn().mockResolvedValue({ ...NO_LIMITS, dailyRecipients: 20 }),
-    setMailboxLimits: vi.fn((_id: string, limits: object) => Promise.resolve(limits)),
     retention: vi.fn().mockResolvedValue({ retentionDays: null }),
     setRetention: vi.fn((_org: string, days: number | null) => Promise.resolve({ retentionDays: days })),
     overview: vi.fn().mockResolvedValue({

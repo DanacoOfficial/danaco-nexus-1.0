@@ -2,8 +2,11 @@
 
 ## Cel
 
-Administracja organizacji i platformy Nexus Mail: domeny z kreatorem DNS, użytkownicy i ich skrzynki, grupy, skrzynki współdzielone, role (właściciel, administrator,
-helpdesk, audytor), kwarantanna, retencja, limity wysyłki, legal hold, ślad wiadomości, audyt z eksportem, monitoring (kondycja, kolejka, certyfikaty, raporty DMARC i TLS-RPT).
+Administracja organizacji i platformy Nexus Mail: domeny z kreatorem DNS, użytkownicy (wyszukiwanie kont i zarządzanie ich istniejącymi skrzynkami: wstrzymanie wysyłki, aliasy,
+legal hold, usunięcie), grupy, skrzynki współdzielone, role (właściciel, administrator, helpdesk, audytor), kwarantanna, retencja, ślad wiadomości, audyt z eksportem,
+monitoring (kondycja, kolejka, certyfikaty, raporty DMARC i TLS-RPT). Osobiste konto i jego skrzynka `@nexus.mail.pl` powstają przy rejestracji w Nexus Home, więc portal ich nie zakłada
+(ADR-0106); poczta nie ma limitów wysyłania, odbierania ani miejsca ustawianych w portalu, bo rozmiar wynika z planu konta (ADR-0107). Niezależne od planu ustawienie organizacji,
+które zostaje, to retencja poczty.
 Role rozstrzyga `admin-api` (ADR-0025); portal pokazuje wszystkie sekcje i wyjaśnia odmowę. Hasła, drugi składnik i zasady logowania należą do Nexus Home. Aplikacja Next.js
 z warstwą BFF, działa pod ścieżką `/admin` hosta poczty (`src/base-path.ts`), port deweloperski 13102.
 

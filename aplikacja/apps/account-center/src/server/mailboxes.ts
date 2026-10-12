@@ -5,14 +5,7 @@ export interface MailboxView {
   address: string;
   domain: string;
   usedBytes: number;
-  quotaBytes: number;
   aliases: string[];
-}
-
-export interface Availability {
-  address: string;
-  available: boolean;
-  reason: string | null;
 }
 
 export interface MailboxContext {
@@ -79,44 +72,6 @@ export async function listMailboxes(
 ): Promise<MailboxView[]> {
   const token = await userToken(context, sessionId);
   return call(context, `${base(context.controlPlaneUrl)}/v1/me/mailboxes`, token);
-}
-
-export async function checkAvailability(
-  context: MailboxContext,
-  sessionId: string | undefined,
-  localPart: string,
-  domain: string,
-): Promise<Availability> {
-  const token = await userToken(context, sessionId);
-  const query = new URLSearchParams({ localPart, domain });
-  return call(
-    context,
-    `${base(context.controlPlaneUrl)}/v1/me/mailboxes/availability?${query.toString()}`,
-    token,
-  );
-}
-
-/**
- * Site key of the captcha widget when the platform asks for a captcha at mailbox creation (ADR-0094), otherwise
- * null. A platform that does not know the endpoint (404) or refuses it is treated as having no captcha.
- */
-export async function captchaSiteKey(context: MailboxContext, sessionId: string | undefined): Promise<string | null> {
-  const token = await userToken(context, sessionId);
-  try {
-    const settings = await call<{ required?: unknown; provider?: unknown; siteKey?: unknown }>(
-      context,
-      `${base(context.controlPlaneUrl)}/v1/me/captcha`,
-      token,
-    );
-    return settings.required === true && settings.provider === 'turnstile' && typeof settings.siteKey === 'string'
-      ? settings.siteKey || null
-      : null;
-  } catch (error) {
-    // The settings are a convenience of the overview: a platform that does not know them (404) or fails on them
-    // must not hide the person's mailboxes. Without a widget the creation is refused with `captcha-required`.
-    if (error instanceof CenterError && error.status !== 401) return null;
-    throw error;
-  }
 }
 
 export interface GroupView {
@@ -209,25 +164,4 @@ export async function setAliases(
     token,
     { method: 'PUT', body: JSON.stringify({ aliases }) },
   );
-}
-
-/**
- * Creates a mailbox for the signed-in person; the control plane makes the first one the address
- * they sign in to mail with (ADR-0022).
- */
-export async function createMailbox(
-  context: MailboxContext,
-  sessionId: string | undefined,
-  input: {
-    localPart: string;
-    domain: string;
-    displayName?: string | undefined;
-    captchaToken?: string | undefined;
-  },
-): Promise<MailboxView> {
-  const token = await userToken(context, sessionId);
-  return call(context, `${base(context.controlPlaneUrl)}/v1/me/mailboxes`, token, {
-    method: 'POST',
-    body: JSON.stringify(input),
-  });
 }

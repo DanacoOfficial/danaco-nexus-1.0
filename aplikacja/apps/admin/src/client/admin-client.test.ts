@@ -26,18 +26,11 @@ describe('AdminClient', () => {
     await api.createGroup(ORG, 'a.example', 'sales', []);
     await api.setGroupMembers(ORG, 'a.example', 'l 1', []);
     await api.deleteGroup(ORG, 'a.example', 'l1');
-    await api.lookupAccount(ORG, 'ewa+x@example.com');
     await api.mailboxes(ORG, 'u1');
-    await api.createMailbox(ORG, 'u1', { localPart: 'ewa', domain: 'a.example' });
     await api.deleteMailbox('m 1');
-    await api.setQuota('m 1', 5);
     await api.setSuspended('m1', true);
     await api.setAliases('m1', []);
     await api.setLegalHold('m1', true);
-    await api.limits(ORG);
-    await api.setLimits(ORG, { dailyRecipients: 5, maxMessageBytes: null, maxRecipients: null });
-    await api.mailboxLimits('m 1');
-    await api.setMailboxLimits('m 1', { dailyRecipients: null, maxMessageBytes: 2048, maxRecipients: 3 });
     await api.retention(ORG);
     await api.setRetention(ORG, 30);
     await api.overview(ORG);
@@ -88,18 +81,11 @@ describe('AdminClient', () => {
       `POST ${org}/domains/a.example/lists`,
       `PUT ${org}/domains/a.example/lists/l%201/recipients`,
       `DELETE ${org}/domains/a.example/lists/l1`,
-      `GET ${org}/accounts/lookup?email=ewa%2Bx%40example.com`,
       `GET ${org}/users/u1/mailboxes`,
-      `POST ${org}/users/u1/mailboxes`,
       'DELETE /admin/api/admin/mailboxes/m%201',
-      'PUT /admin/api/admin/mailboxes/m%201/quota',
       'PUT /admin/api/admin/mailboxes/m1/suspended',
       'PUT /admin/api/admin/mailboxes/m1/aliases',
       'PUT /admin/api/admin/mailboxes/m1/legal-hold',
-      `GET ${org}/limits`,
-      `PUT ${org}/limits`,
-      'GET /admin/api/admin/mailboxes/m%201/limits',
-      'PUT /admin/api/admin/mailboxes/m%201/limits',
       `GET ${org}/retention`,
       `PUT ${org}/retention`,
       `GET ${org}/overview`,
@@ -136,19 +122,6 @@ describe('AdminClient', () => {
     expect(new AdminError(500).forbidden).toBe(false);
     expect(new AdminError(409).conflict).toBe(true);
     expect(new AdminError(403).conflict).toBe(false);
-  });
-
-  it('sends the limits as the body of the request', async () => {
-    const fetchImpl = vi.fn(() => Promise.resolve(Response.json({})));
-    const api = new AdminClient(fetchImpl as unknown as typeof fetch);
-    await api.setLimits(ORG, { dailyRecipients: 5, maxMessageBytes: null, maxRecipients: 2 });
-    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect(JSON.parse(String(init.body))).toEqual({
-      dailyRecipients: 5,
-      maxMessageBytes: null,
-      maxRecipients: 2,
-    });
-    expect(new Headers(init.headers).get('content-type')).toBe('application/json');
   });
 
   it('answers an empty result for 204', async () => {

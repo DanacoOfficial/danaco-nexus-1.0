@@ -6,26 +6,25 @@ import { type Locale, messages, themeLabels } from '../i18n/messages';
 import { withBasePath } from '../base-path';
 import { problemMessage } from '../lib/problems';
 import { DomainWizard } from './domain-wizard';
-import { FirstRun } from './first-run';
 import { GroupManager } from './group-manager';
-import { type CreatedMailbox, MailboxCreateForm } from './mailbox-create-form';
 import { type Mailbox, MailboxList } from './mailbox-list';
-import { RedirectNotice } from './redirect-notice';
+import { NoMailbox } from './no-mailbox';
 
 interface Overview {
   mailboxes: Mailbox[];
   domains: string[];
   webmailUrl: string;
   homeSecurityUrl: string;
-  /** Site key of the captcha widget; null while the captcha is off. */
-  captchaSiteKey?: string | null;
+  /** Registration page of Nexus Home, for a person whose account has no mailbox. */
+  homeRegistrationUrl: string;
 }
 
 const HEADERS = { 'content-type': 'application/json', 'x-requested-with': 'nexus' };
 
 /**
- * Account Center home (ADR-0022): a person without a mailbox starts with the address form and is taken to
- * mail once it exists; otherwise the mailboxes, groups, custom domains and the link to account security.
+ * Account Center home (ADR-0105): the mailbox, its aliases, groups, custom domains and the link to account
+ * security. A mailbox is not created here — the account and its mailbox begin at registration in Nexus Home — so
+ * a person without one is pointed to the registration (decisions 33, 34).
  */
 export function MailboxManager({
   name,
@@ -40,7 +39,6 @@ export function MailboxManager({
   const t = messages(locale);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const [created, setCreated] = useState<{ address: string; first: boolean } | null>(null);
 
   const load = useCallback(async () => {
     setFailure(null);
@@ -64,34 +62,24 @@ export function MailboxManager({
     void load();
   }, [load]);
 
-  function mailboxCreated(mailbox: CreatedMailbox) {
-    setCreated({ address: mailbox.address, first: (overview?.mailboxes.length ?? 0) === 0 });
-    void load();
-  }
-
   function content(current: Overview) {
-    if (created?.first) {
-      return <RedirectNotice t={t} address={created.address} webmailUrl={current.webmailUrl} automatic />;
-    }
     if (current.mailboxes.length === 0) {
       return (
-        <FirstRun
+        <NoMailbox
           t={t}
-          domains={current.domains}
-          displayName={name}
-          captchaSiteKey={current.captchaSiteKey}
-          onCreated={mailboxCreated}
+          registrationUrl={current.homeRegistrationUrl}
+          onRefresh={() => {
+            void load();
+          }}
         />
       );
     }
     return (
       <>
-        {created ? (
-          <RedirectNotice t={t} address={created.address} webmailUrl={current.webmailUrl} automatic={false} />
-        ) : null}
         <MailboxList
           t={t}
           mailboxes={current.mailboxes}
+          webmailUrl={current.webmailUrl}
           onAliases={(mailboxId, aliases) => {
             setOverview({
               ...current,
@@ -100,14 +88,6 @@ export function MailboxManager({
               ),
             });
           }}
-        />
-        <MailboxCreateForm
-          t={t}
-          domains={current.domains}
-          displayName={name}
-          heading={t.create}
-          captchaSiteKey={current.captchaSiteKey}
-          onCreated={mailboxCreated}
         />
         <GroupManager t={t} domains={current.domains} />
         <DomainWizard
