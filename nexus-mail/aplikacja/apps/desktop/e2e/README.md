@@ -19,7 +19,7 @@ Programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail. Uruchomienie: `p
 | `specs/rejestracja.e2e.ts` | rejestracja z aplikacji: „Utwórz konto Nexus” otwiera stronę rejestracji Home z powrotem do żądania logowania → rejestracja w Home → powrót na schemat aplikacji → zalogowanie na nowe konto; wymaga `NEXUS_E2E_HOME_URL` i `NEXUS_E2E_ACCOUNT_DOMAIN` (napisany, nieuruchomiony) | zespół (git) | tak |
 | `specs/mailbox.e2e.ts` | skrzynka z kopii lokalnej, lista i czytnik | zespół (git) | tak |
 | `specs/nowe-funkcje.e2e.ts` | działy ustawień (reguły, odpowiedź automatyczna, kategorie, konta zewnętrzne), skrzynka zbiorcza, przypięcie i odkładanie | zespół (git) | tak |
-| `specs/poczta-desktop.e2e.ts` | skróty klawiszowe i ich pomoc, tożsamości, szablony, kontakty, notatki, widoki kalendarza i zadań, zadania asystenta | zespół (git) | tak |
+| `specs/poczta-desktop.e2e.ts` | skróty klawiszowe i ich pomoc, tożsamości, szablony, ustawienia „Wysyłanie” i „Kalendarz”, kontakty, notatki, widoki kalendarza i zadań, zadania asystenta | zespół (git) | tak |
 
 ## Sprzątanie
 

@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Button, Dialog, Input, Select } from '@nexus-mail/design-system/web';
-import type { CalendarController } from '@nexus-mail/client-core';
+import {
+  type CalendarController,
+  type ClientMessageKey,
+  FeedNotReadError,
+  subscribeFeed,
+  unsubscribeFeed,
+} from '@nexus-mail/client-core';
+import { useObservable } from '@nexus-mail/client-core/react';
+import { CATEGORY_COLOR_NAMES } from '@nexus-mail/domain';
 import {
   accessOf,
   CALENDAR_ACCESS,
@@ -21,7 +29,7 @@ export interface CalendarsDialogProps {
 
 const ACCESS: readonly CalendarAccess[] = ['free-busy', 'read', 'write'];
 
-/** The calendars of the person: show or hide, rename, create, delete, and share each with other people. */
+/** The calendars of the person: show or hide, rename and colour, create, delete, share each with other people, and subscribe to calendars on the web. */
 export function CalendarsDialog({
   planner,
   calendars,
@@ -29,9 +37,19 @@ export function CalendarsDialog({
   onClose,
   onProblem,
 }: CalendarsDialogProps) {
-  const { translator } = useApp();
+  const { translator, userSettings, ownAccount, reloadUserSettings } = useApp();
   const t = translator.t;
+  const planned = useObservable(planner);
+  const colors = CATEGORY_COLOR_NAMES.map((value) => ({
+    value,
+    label: t(`categories.color.${value}` as ClientMessageKey),
+  }));
   const [name, setName] = useState('');
+  const [newColor, setNewColor] = useState('blue');
+  const [editing, setEditing] = useState<{ calendar: Calendar; name: string; color: string } | null>(null);
+  const [feedUrl, setFeedUrl] = useState('');
+  const [feedName, setFeedName] = useState('');
+  const [feedProblem, setFeedProblem] = useState<string | null>(null);
   const [sharing, setSharing] = useState<Calendar | null>(null);
   const [deleting, setDeleting] = useState<Calendar | null>(null);
   const [address, setAddress] = useState('');
@@ -55,6 +73,19 @@ export function CalendarsDialog({
     void work().catch(onProblem);
   };
 
+  const subscribe = async () => {
+    setFeedProblem(null);
+    try {
+      await subscribeFeed(planner, await ownAccount.settings(), userSettings.calendarFeeds, feedName, feedUrl);
+      reloadUserSettings();
+      setFeedUrl('');
+      setFeedName('');
+    } catch (error) {
+      if (error instanceof FeedNotReadError) setFeedProblem(t('calendar.subscribeFailed'));
+      else onProblem(error);
+    }
+  };
+
   const share = async () => {
     const person = await principals?.byEmail(address.trim());
     if (!person || !sharing) throw new Error('unknown person');
@@ -65,7 +96,7 @@ export function CalendarsDialog({
   return (
     <>
       <Dialog
-        open={deleting === null}
+        open={deleting === null && editing === null}
         onClose={onClose}
         title={t('calendar.calendars')}
         closeLabel={t('actions.close')}
@@ -83,6 +114,15 @@ export function CalendarsDialog({
                 />{' '}
                 {calendar.name}
               </label>{' '}
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setEditing({ calendar, name: calendar.name, color: calendar.color ?? 'blue' });
+                }}
+              >
+                {t('calendar.edit')}
+              </Button>
               <Button
                 size="sm"
                 variant="ghost"
@@ -113,16 +153,127 @@ export function CalendarsDialog({
             setName(event.target.value);
           }}
         />
+        <Select
+          label={t('calendar.color')}
+          value={newColor}
+          options={colors}
+          onChange={(event) => {
+            setNewColor(event.target.value);
+          }}
+        />
         <Button
           variant="primary"
           disabled={name.trim() === ''}
           onClick={() => {
-            run(() => planner.createCalendar(name.trim(), 'blue'));
+            run(() => planner.createCalendar(name.trim(), newColor));
             setName('');
           }}
         >
           {t('calendar.newCalendar')}
         </Button>
+        <h3>{t('calendar.webCalendars')}</h3>
+        <ul>
+          {userSettings.calendarFeeds.map((feed) => (
+            <li key={feed.id}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={!planned.hiddenFeeds.includes(feed.id)}
+                  onChange={(event) => {
+                    planner.setFeedHidden(feed.id, !event.target.checked);
+                  }}
+                />{' '}
+                {feed.name}
+              </label>{' '}
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label={`${t('calendar.unsubscribe')}: ${feed.name}`}
+                onClick={() => {
+                  run(async () => {
+                    await unsubscribeFeed(planner, await ownAccount.settings(), userSettings.calendarFeeds, feed.id);
+                    reloadUserSettings();
+                  });
+                }}
+              >
+                {t('calendar.unsubscribe')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <p>{t('calendar.subscribeHint')}</p>
+        <Input
+          label={t('calendar.feedUrl')}
+          value={feedUrl}
+          placeholder="https://"
+          onChange={(event) => {
+            setFeedUrl(event.target.value);
+          }}
+        />
+        <Input
+          label={t('calendar.calendarName')}
+          value={feedName}
+          onChange={(event) => {
+            setFeedName(event.target.value);
+          }}
+        />
+        {feedProblem ? <p role="alert">{feedProblem}</p> : null}
+        <Button
+          disabled={feedUrl.trim() === ''}
+          onClick={() => {
+            void subscribe();
+          }}
+        >
+          {t('calendar.subscribe')}
+        </Button>
+      </Dialog>
+      <Dialog
+        open={editing !== null}
+        onClose={() => {
+          setEditing(null);
+        }}
+        title={t('calendar.edit')}
+        closeLabel={t('actions.close')}
+        footer={
+          <>
+            <Button
+              onClick={() => {
+                setEditing(null);
+              }}
+            >
+              {t('actions.cancel')}
+            </Button>
+            <Button
+              variant="primary"
+              disabled={editing === null || editing.name.trim() === ''}
+              onClick={() => {
+                if (editing) {
+                  const { calendar, name: changed, color } = editing;
+                  run(() => planner.updateCalendar(calendar.id, { name: changed.trim(), color }));
+                }
+                setEditing(null);
+              }}
+            >
+              {t('actions.save')}
+            </Button>
+          </>
+        }
+      >
+        <Input
+          label={t('calendar.calendarName')}
+          value={editing?.name ?? ''}
+          onChange={(event) => {
+            setEditing((current) => (current ? { ...current, name: event.target.value } : current));
+          }}
+        />
+        <Select
+          label={t('calendar.color')}
+          value={editing?.color ?? 'blue'}
+          options={colors}
+          onChange={(event) => {
+            setEditing((current) => (current ? { ...current, color: event.target.value } : current));
+          }}
+        />
       </Dialog>
       <Dialog
         open={sharing !== null}
@@ -166,7 +317,9 @@ export function CalendarsDialog({
                 setAccess(event.target.value as CalendarAccess);
               }}
             />
-            <Button variant="primary" disabled={address.trim() === ''} onClick={() => run(share)}>
+            <Button variant="primary" disabled={address.trim() === ''} onClick={() => {
+                run(share);
+              }}>
               {t('calendar.share')}
             </Button>
           </>

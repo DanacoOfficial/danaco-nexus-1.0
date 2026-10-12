@@ -17,6 +17,8 @@ export interface MessageView {
   id: string;
   /** The whole message as an RFC 5322 blob: the source and the `.eml` file; empty for a message read from a file. */
   blobId: string;
+  /** Size of the whole message in bytes (0 for a message read from a file). */
+  size: number;
   threadId: string;
   subject: string | null;
   from: EmailAddress | null;
@@ -76,6 +78,7 @@ export function toMessageView(email: Email): MessageView {
   return {
     id: email.id,
     blobId: email.blobId,
+    size: email.size,
     threadId: email.threadId,
     subject: email.subject,
     from: email.from?.[0] ?? null,

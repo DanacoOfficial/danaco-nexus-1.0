@@ -42,14 +42,7 @@ import { AccountSessions } from '../client/account-sessions';
 import { bffExternalAccounts } from '../client/external-accounts';
 import { outboxDelivery, type Ready, suggestAddresses } from '../client/connection';
 import { INITIAL_STATE, mailboxByRole } from '../client/mail-state';
-import {
-  addProposedEvent,
-  createEventFromMessage,
-  createTaskFromMessage,
-  plannerCalendar,
-} from '../client/message-items';
 import { sendCounterProposal } from '../client/invitations';
-import { ReminderScheduler } from '../client/reminders';
 import { browserPush, enableNotifications, type NotificationsResult } from '../client/notifications';
 import type { QueuedMessage } from '../client/queued-message';
 import { clearServiceWorkerCache, registerServiceWorker } from '../client/service-worker';
@@ -61,8 +54,13 @@ import { DEFAULT_ROUTE, type ModuleId, type Route } from '../client/route';
 import { useNarrow } from '../client/use-narrow';
 import { useRoute } from '../client/use-route';
 import {
+  addProposedEvent,
   calendarMaterial,
+  createEventFromMessage,
+  createTaskFromMessage,
   mailboxMaterial,
+  plannerCalendar,
+  ReminderScheduler,
   rescheduleEvent,
   saveTask,
   toAssistantMail,
@@ -390,6 +388,7 @@ export function MailApp({
     if (!planner) return undefined;
     const scheduler = new ReminderScheduler({
       events: () => planner.snapshot().objects,
+      ready: () => planner.snapshot().loaded,
       zone: () => zone,
       storage: localStorage,
       notify: (reminder) => {

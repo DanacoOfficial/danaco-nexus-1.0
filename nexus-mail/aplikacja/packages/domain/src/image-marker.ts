@@ -2,7 +2,7 @@
 export const IMAGE_MARKER_HOST = 'nexus-image-proxy.invalid';
 
 const hex = (text: string): string =>
-  [...text].map((character) => character.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+  Array.from(text, (character) => character.charCodeAt(0).toString(16).padStart(2, '0')).join('');
 
 /**
  * Address that stands for `url` in a sanitised document. Apps that cannot let a message's images load straight from

@@ -8,7 +8,7 @@ import type {
   MailAccount,
 } from '@nexus-mail/client-core';
 import type { ShortcutAction } from '@nexus-mail/domain';
-import type { Category, Identity, Mailbox, NoteLink } from '@nexus-mail/jmap-client';
+import type { Category, Identity, Mailbox, NoteLink, UserSettings } from '@nexus-mail/jmap-client';
 import type { Replica } from './data/replica.js';
 import type { Settings } from './settings.js';
 
@@ -39,6 +39,9 @@ export interface AppServices {
   /** Categories of the person, kept in the account settings. */
   categories: readonly Category[];
   reloadCategories: () => void;
+  /** Preferences of the person kept in the account (sending, calendar), the same in every client of theirs. */
+  userSettings: UserSettings;
+  reloadUserSettings: () => void;
   /** Mailboxes the session gives access to; more than one when somebody delegated theirs. */
   mailboxChoices: readonly AccessibleMailbox[];
   switchMailbox: (accountId: string) => void;

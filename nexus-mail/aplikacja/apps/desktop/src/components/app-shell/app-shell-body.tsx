@@ -1,12 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification';
 import { Button, CountBadge, EmptyState, Select, useToast } from '@nexus-mail/design-system/web';
-import { type ComposeSeed, mailboxWithRole, type MailAccount, parseIcs } from '@nexus-mail/client-core';
+import {
+  calendarZone,
+  type ComposeSeed,
+  createEventFromMessage,
+  createTaskFromMessage,
+  mailboxWithRole,
+  type MailAccount,
+  parseIcs,
+  plannerCalendar,
+  ReminderScheduler,
+} from '@nexus-mail/client-core';
 import type { MessageView } from '@nexus-mail/client-core';
 import { useLoad } from '@nexus-mail/client-core/react';
+import { type CalendarFeed, DEFAULT_SETTINGS } from '@nexus-mail/jmap-client';
 import type { ShortcutAction } from '@nexus-mail/domain';
 import { AppServicesProvider, type AppServices } from '../../app-context.js';
-import { loadCategories, loadIdentities } from '../../data/account-data.js';
+import { loadCategories, loadIdentities, loadUserSettings } from '../../data/account-data.js';
 import type { Replica } from '../../data/replica.js';
 import { useBackgroundSync } from '../../data/use-background-sync.js';
 import { parseEml } from '../../eml.js';
@@ -18,6 +29,7 @@ import { AssistantSidebar } from '../assistant-sidebar/assistant-sidebar.js';
 import { CalendarView } from '../calendar-view/calendar-view.js';
 import { ContactsView } from '../contacts-view/contacts-view.js';
 import { FileViewer, type OpenedFile } from '../file-viewer/file-viewer.js';
+import { draggedIds, MESSAGE_DRAG_TYPE } from '../folder-list/folder-list.js';
 import { MailView } from '../mail-view/mail-view.js';
 import { NotesView } from '../notes-view/notes-view.js';
 import { OutboxNotice } from '../outbox-notice/outbox-notice.js';
@@ -65,6 +77,7 @@ export function AppShellBody(props: AppShellBodyProps) {
   const [module, setModule] = useState<ModuleId>('mail');
   const [mailboxVersion, setMailboxVersion] = useState(0);
   const [categoryVersion, setCategoryVersion] = useState(0);
+  const [settingsVersion, setSettingsVersion] = useState(0);
   const [mailRevision, setMailRevision] = useState(0);
   const [syncOnline, setSyncOnline] = useState(!account.offline);
   const [waiting, setWaiting] = useState(0);
@@ -80,10 +93,15 @@ export function AppShellBody(props: AppShellBodyProps) {
   const mailboxLoad = useLoad(() => replica.repository.mailboxes(), [replica, mailboxVersion]);
   const identityLoad = useLoad(() => loadIdentities(shownAccount, localStorage), [shownAccount]);
   const categoryLoad = useLoad(() => loadCategories(account, localStorage), [account, categoryVersion]);
+  const settingsLoad = useLoad(() => loadUserSettings(account, localStorage), [account, settingsVersion]);
   const choicesLoad = useLoad(() => account.accessibleMailboxes().catch(() => []), [account]);
   const mailboxes = mailboxLoad.status === 'ready' ? mailboxLoad.data : [];
   const identities = identityLoad.status === 'ready' ? identityLoad.data : [];
   const categories = categoryLoad.status === 'ready' ? categoryLoad.data : [];
+  // While the settings are read again after a change, the last ones stay in force.
+  const lastSettings = useRef(DEFAULT_SETTINGS);
+  if (settingsLoad.status === 'ready') lastSettings.current = settingsLoad.data;
+  const userSettings = lastSettings.current;
   const mailboxChoices = choicesLoad.status === 'ready' ? choicesLoad.data : [];
   const ownAddress = identities[0]?.email ?? '';
 
@@ -129,6 +147,12 @@ export function AppShellBody(props: AppShellBodyProps) {
     })();
   }, [account, collaboration]);
 
+  // Calendars from the web the person subscribed to (here or in another client) are read again when the list changes.
+  const feedKey = settingsLoad.status === 'ready' ? JSON.stringify(settingsLoad.data.calendarFeeds) : null;
+  useEffect(() => {
+    if (feedKey !== null) void collaboration?.planner?.refreshFeeds(JSON.parse(feedKey) as CalendarFeed[]);
+  }, [collaboration, feedKey]);
+
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const translatorRef = useRef(translator);
@@ -149,6 +173,32 @@ export function AppShellBody(props: AppShellBodyProps) {
       ),
     [],
   );
+
+  // The reminders of events and tasks are shown when they fall due, and those that fell due while the app was closed.
+  const reminderPlanner = collaboration?.planner ?? null;
+  const reminderZone = calendarZone(userSettings, Intl.DateTimeFormat().resolvedOptions().timeZone);
+  useEffect(() => {
+    if (!reminderPlanner) return undefined;
+    const scheduler = new ReminderScheduler({
+      events: () => reminderPlanner.snapshot().objects,
+      ready: () => reminderPlanner.snapshot().loaded,
+      zone: () => reminderZone,
+      storage: localStorage,
+      notify: (reminder) => {
+        const when = reminder.subjectAt.toLocaleTimeString(translatorRef.current.locale, {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        toast.show({ title: `${reminder.title} · ${when}` });
+        if (!settingsRef.current.notifications) return;
+        void (async () => {
+          if (!(await isPermissionGranted()) && (await requestPermission()) !== 'granted') return;
+          sendNotification({ title: reminder.title, body: reminder.location ? `${when} · ${reminder.location}` : when });
+        })();
+      },
+    });
+    return scheduler.start();
+  }, [reminderPlanner, reminderZone, toast]);
 
   const inboxUnread = mailboxWithRole(mailboxes, 'inbox')?.unreadEmails;
   useEffect(() => {
@@ -185,6 +235,32 @@ export function AppShellBody(props: AppShellBodyProps) {
   const openCompose = useCallback((seed: ComposeSeed) => {
     void tauriShell.openCompose(seed);
   }, []);
+
+  /** Messages dropped on "Tasks" or "Calendar" become a task or an event named after each message. */
+  const dropMessages = (target: 'tasks' | 'calendar', ids: readonly string[]) => {
+    const planner = collaboration?.planner;
+    if (!planner) return;
+    const calendar = plannerCalendar(planner);
+    const zone = calendarZone(userSettings, Intl.DateTimeFormat().resolvedOptions().timeZone);
+    for (const id of ids) {
+      void replica.repository
+        .message(id)
+        .then((email) => {
+          const subject = email?.subject ?? t('mail.noSubject');
+          return target === 'tasks'
+            ? createTaskFromMessage(calendar, subject, zone)
+            : createEventFromMessage(calendar, subject, new Date(), zone);
+        })
+        .then(
+          () => {
+            toast.show({ title: t(target === 'tasks' ? 'mail.taskCreated' : 'mail.eventCreated') });
+          },
+          () => {
+            toast.show({ title: t('mail.itemFailed'), tone: 'danger' });
+          },
+        );
+    }
+  };
 
   const runShortcut = useCallback(
     (action: ShortcutAction) => {
@@ -255,6 +331,10 @@ export function AppShellBody(props: AppShellBodyProps) {
     reloadCategories: () => {
       setCategoryVersion((value) => value + 1);
     },
+    userSettings,
+    reloadUserSettings: () => {
+      setSettingsVersion((value) => value + 1);
+    },
     mailboxChoices,
     switchMailbox: (id) => {
       props.switchMailbox(id);
@@ -312,6 +392,19 @@ export function AppShellBody(props: AppShellBodyProps) {
               onClick={() => {
                 setModule(id);
               }}
+              {...(id === 'tasks' || id === 'calendar'
+                ? {
+                    onDragOver: (event: React.DragEvent) => {
+                      if (event.dataTransfer.types.includes(MESSAGE_DRAG_TYPE)) event.preventDefault();
+                    },
+                    onDrop: (event: React.DragEvent) => {
+                      const ids = draggedIds(event);
+                      if (ids.length === 0) return;
+                      event.preventDefault();
+                      dropMessages(id, ids);
+                    },
+                  }
+                : {})}
             >
               <span>{moduleName[id]}</span>
               {id === 'mail' && inboxUnread ? (

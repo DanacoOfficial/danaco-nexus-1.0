@@ -35,7 +35,8 @@ export function useMessageList(
   const [, redraw] = useReducer((value: number) => value + 1, 0);
   const latest = useRef({ query, mailboxes, labelKeyword });
   latest.current = { query, mailboxes, labelKeyword };
-  const filterKey = `${query.mailboxId ?? ''}|${query.search}|${String(query.unreadOnly)}`;
+  const collapse = query.conversations !== false && query.search.trim() === '';
+  const filterKey = `${query.mailboxId ?? ''}|${query.search}|${String(query.unreadOnly)}|${String(collapse)}`;
   const foldersKnown = mailboxes.length > 0;
   const { source, applyChange } = backend;
 
@@ -55,7 +56,8 @@ export function useMessageList(
   const restart = useCallback(() => {
     const { query: wanted, mailboxes: folders } = latest.current;
     const { filter, pinned } = listFilters(wanted, folders, new Date(), latest.current.labelKeyword);
-    const next = new MessagePager(source, filter, undefined, pinned);
+    const wantedCollapse = wanted.conversations !== false && wanted.search.trim() === '';
+    const next = new MessagePager(source, filter, undefined, pinned, wantedCollapse);
     pager.current = next;
     void run(next);
   }, [source, run]);

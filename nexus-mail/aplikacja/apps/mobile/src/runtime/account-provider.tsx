@@ -12,7 +12,9 @@ import {
   deviceVault,
   type ExternalAccountsApi,
   type HumanError,
+  forgetRememberedData,
   loadCategories,
+  loadUserSettings,
   loadIdentities,
   MailAccount,
   MailRepository,
@@ -22,13 +24,22 @@ import {
   startPushStream,
   wakeDue,
 } from '@nexus-mail/client-core';
-import { type Category, type Identity, JmapNetworkError, type Mailbox } from '@nexus-mail/jmap-client';
+import {
+  type CalendarFeed,
+  type Category,
+  DEFAULT_SETTINGS,
+  type Identity,
+  JmapNetworkError,
+  type Mailbox,
+  type UserSettings,
+} from '@nexus-mail/jmap-client';
 import { EncryptedStore, SyncEngine } from '@nexus-mail/sync';
 import { BodyCache } from '../data/body-cache';
 import { migrate, type SqlDatabase, SqliteStore } from '../data/sqlite-store';
 import { publishWidget } from '../widgets/publish-widget';
 import { endpoints, externalAccounts, mailTokens, serverProxy, signOut } from './auth';
 import { installWebCrypto } from './crypto';
+import { clearReminders } from '../push/reminders';
 import { kv } from './kv';
 import { deleteLocalKey, localKeySource } from './secure-values';
 import { useUi } from './ui-context';
@@ -88,6 +99,9 @@ export interface AccountServices {
   streamingFetch: typeof fetch;
   categories: readonly Category[];
   reloadCategories: () => void;
+  /** Preferences of the person kept in the account (sending, calendar), the same in every client of theirs. */
+  userSettings: UserSettings;
+  reloadUserSettings: () => void;
   externalAccounts: ExternalAccountsApi;
   /** Mailboxes the session gives access to; more than one when somebody delegated theirs. */
   mailboxChoices: readonly AccessibleMailbox[];
@@ -205,6 +219,9 @@ export function AccountProvider({
   const [revision, setRevision] = useState(0);
   const [categories, setCategories] = useState<readonly Category[]>([]);
   const [categoryVersion, setCategoryVersion] = useState(0);
+  const [userSettings, setUserSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
+  const [settingsVersion, setSettingsVersion] = useState(0);
+  const [settingsRead, setSettingsRead] = useState(false);
   const [mailboxChoices, setMailboxChoices] = useState<readonly AccessibleMailbox[]>([]);
   const busy = useRef(false);
   const again = useRef(false);
@@ -264,6 +281,28 @@ export function AccountProvider({
       current = false;
     };
   }, [opened, categoryVersion]);
+
+  // Calendars from the web the person subscribed to (here or in another client) are read again when the list changes.
+  const feedKey = settingsRead ? JSON.stringify(userSettings.calendarFeeds) : null;
+  useEffect(() => {
+    if (opened && feedKey !== null) void opened.collaboration.planner?.refreshFeeds(JSON.parse(feedKey) as CalendarFeed[]);
+  }, [opened, feedKey]);
+
+  useEffect(() => {
+    if (!opened) return;
+    let current = true;
+    void loadUserSettings(opened.account, kv).then(
+      (loaded) => {
+        if (!current) return;
+        setUserSettings(loaded);
+        setSettingsRead(true);
+      },
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [opened, settingsVersion]);
 
   useEffect(() => {
     if (!opened || wantedId === null || wantedId === opened.account.mail.accountId) {
@@ -429,6 +468,10 @@ export function AccountProvider({
             reloadCategories: () => {
               setCategoryVersion((count) => count + 1);
             },
+            userSettings,
+            reloadUserSettings: () => {
+              setSettingsVersion((count) => count + 1);
+            },
             externalAccounts,
             mailboxChoices,
             shownId: shownAccount.mail.accountId,
@@ -450,6 +493,7 @@ export function AccountProvider({
       refresh,
       signedOut,
       categories,
+      userSettings,
       mailboxChoices,
     ],
   );
@@ -471,14 +515,15 @@ export function AccountProvider({
 /** What the person does after sign-out: nothing of the account stays on the phone. */
 export async function forgetAccount(store: EncryptedStore<SqliteStore>): Promise<void> {
   await store.inner.wipe();
+  // Reminders scheduled with the system are made of the calendar that was just wiped.
+  await clearReminders().catch(() => undefined);
   // The key goes with the copy; a new sign-in makes a new one, and the key held in memory is renewed with it.
   await deleteLocalKey();
   sealing = deviceVault(localKeySource);
   kv.removeItem(SEALED_KEY);
   const id = kv.getItem(ACCOUNT_KEY);
   if (id !== null) {
-    kv.removeItem(`nexus-mail.identities.${id}`);
-    kv.removeItem(`nexus-mail.categories.${id}`);
+    forgetRememberedData(kv, id);
   }
   kv.removeItem(ACCOUNT_KEY);
   for (const name of knownShared()) {

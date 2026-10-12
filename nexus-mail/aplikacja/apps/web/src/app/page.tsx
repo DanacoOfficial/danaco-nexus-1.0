@@ -1,8 +1,8 @@
 import { readLogoMark } from '@nexus-mail/design-system/brand-server';
-import { Logo } from '@nexus-mail/design-system/web';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { MailboxPending, Welcome } from './welcome';
+import { Logo } from '../components/brand-logo';
 import { MailApp } from '../components/mail-app';
 import { localeFromLanguage } from '../i18n/messages';
 import { NoMailboxError, SessionExpiredError, SESSION_COOKIE } from '@nexus-mail/bff';
