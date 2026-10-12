@@ -1,15 +1,28 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { REVOKED_SESSION_PREFIX } from '@nexus/service-kit';
 import { and, eq, isNotNull } from 'drizzle-orm';
+import type { Redis } from 'ioredis';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { uuidv7 } from '../../src/common/ids';
 import { DATABASE, type Database } from '../../src/database/db';
-import { auditEvents, devices, syncEntities, syncStores } from '../../src/database/schema';
+import {
+  accounts,
+  auditEvents,
+  devices,
+  externalIdentities,
+  sessions,
+  syncEntities,
+  syncStores,
+} from '../../src/database/schema';
 import { HomeIdentityService } from '../../src/home/home-identity.service';
+import { TokensService, VALKEY } from '../../src/tokens/tokens.service';
 import { createSyncApp } from '../../src/sync/sync.module';
 import { startApp, uniqueEmail, type TestApp } from '../support/app';
 
 const SECRET = randomBytes(32).toString('base64url');
+/** The account events of Home have a secret of their own (X-Nexus-Sekret), not the one of the other calls. */
+const EVENTS_SECRET = randomBytes(32).toString('base64url');
 
 let t: TestApp;
 let sync: NestFastifyApplication;
@@ -17,13 +30,13 @@ let unconfigured: NestFastifyApplication;
 let db: Database;
 
 beforeAll(async () => {
-  t = await startApp({ NEXUS_ONE_SYNC_SEKRET: SECRET });
+  t = await startApp({ NEXUS_ONE_SYNC_SEKRET: SECRET, ZDARZENIA_KONTA_SEKRET: EVENTS_SECRET });
   db = t.app.get<Database>(DATABASE);
   sync = await createSyncApp(t.config, undefined, t.clock);
   await sync.init();
   await sync.getHttpAdapter().getInstance().ready();
   unconfigured = await createSyncApp(
-    { ...t.config, NEXUS_ONE_SYNC_SEKRET: undefined },
+    { ...t.config, NEXUS_ONE_SYNC_SEKRET: undefined, ZDARZENIA_KONTA_SEKRET: undefined },
     undefined,
     t.clock,
   );
@@ -96,6 +109,10 @@ async function counts(accountId: string) {
   };
 }
 
+async function accountRows(accountId: string) {
+  return (await db.select().from(accounts).where(eq(accounts.id, accountId))).length;
+}
+
 function remove(sub: string, secret?: string, app = sync) {
   return app.inject({
     method: 'POST',
@@ -133,9 +150,10 @@ describe('Sync data deletion for a deleted Danaco Nexus account', () => {
     const { accountId, sub } = await nexusAccount(false);
     expect((await remove(sub, SECRET)).statusCode).toBe(204);
     expect(await counts(accountId)).toEqual({ stores: 0, entities: 0, syncDevices: 0, devices: 0 });
+    expect(await accountRows(accountId)).toBe(0);
   });
 
-  it('deletes Sync devices of an account whose store is already gone', async () => {
+  it('erases an account whose store is already gone, with its devices', async () => {
     const { accountId, sub } = await nexusAccount(false);
     await db.insert(devices).values({
       id: uuidv7(),
@@ -146,48 +164,47 @@ describe('Sync data deletion for a deleted Danaco Nexus account', () => {
     });
     expect((await remove(sub, SECRET)).statusCode).toBe(204);
     expect(await counts(accountId)).toEqual({ stores: 0, entities: 0, syncDevices: 0, devices: 0 });
-    const events = await db.select().from(auditEvents).where(eq(auditEvents.accountId, accountId));
-    expect(events.filter((event) => event.type === 'sync_data_cleared')).toHaveLength(1);
+    expect(await accountRows(accountId)).toBe(0);
   });
 
-  it('deletes the Sync store, entities and Sync devices of the account only', async () => {
+  it('erases the account of the subject at once, with all its data, and no other account', async () => {
     const target = await nexusAccount(true);
     const other = await nexusAccount(true);
+    const { sessionId } = await t.app
+      .get(TokensService)
+      .createSession(target.accountId, 'nexus-one-desktop', ['ext'], {
+        ip: '10.0.0.1',
+        userAgent: 'NexusOne/154',
+      });
+    await db.insert(auditEvents).values({ type: 'browser_signin', accountId: target.accountId });
+    expect(
+      (await db.select().from(auditEvents).where(eq(auditEvents.accountId, target.accountId))).length,
+    ).toBeGreaterThan(0);
 
     const res = await remove(target.sub.toUpperCase(), SECRET);
     expect(res.statusCode).toBe(204);
     expect(res.body).toBe('');
-    expect(await counts(target.accountId)).toEqual({
-      stores: 0,
-      entities: 0,
-      syncDevices: 0,
-      devices: 1,
-    });
-    expect(await counts(other.accountId)).toEqual({
-      stores: 1,
-      entities: 2,
-      syncDevices: 1,
-      devices: 2,
-    });
 
-    const events = await db
-      .select()
-      .from(auditEvents)
-      .where(
-        and(eq(auditEvents.accountId, target.accountId), eq(auditEvents.type, 'sync_data_cleared')),
-      );
-    expect(events).toHaveLength(1);
-    expect(events[0]!.details).toEqual({ reason: 'home_account_deleted' });
-    expect(events[0]!.ip).toBeNull();
-    expect(events[0]!.userAgent).toBeNull();
+    // Nothing of the account is left: Sync data, all devices, sessions, the link to Home, and the
+    // audit log (also the entry of the erasure itself: none is written).
+    expect(await accountRows(target.accountId)).toBe(0);
+    expect(await counts(target.accountId)).toEqual({ stores: 0, entities: 0, syncDevices: 0, devices: 0 });
+    expect(await db.select().from(sessions).where(eq(sessions.accountId, target.accountId))).toEqual([]);
+    expect(
+      await db
+        .select()
+        .from(externalIdentities)
+        .where(eq(externalIdentities.accountId, target.accountId)),
+    ).toEqual([]);
+    expect(await db.select().from(auditEvents).where(eq(auditEvents.accountId, target.accountId))).toEqual([]);
+    // The access tokens of the open session stop working at once.
+    expect(await t.app.get<Redis>(VALKEY).get(`${REVOKED_SESSION_PREFIX}${sessionId}`)).toBe('1');
 
+    expect(await accountRows(other.accountId)).toBe(1);
+    expect(await counts(other.accountId)).toEqual({ stores: 1, entities: 2, syncDevices: 1, devices: 2 });
+
+    // Home may repeat the call: the account is gone, the answer stays 204.
     expect((await remove(target.sub, SECRET)).statusCode).toBe(204);
-    expect(await counts(target.accountId)).toEqual({
-      stores: 0,
-      entities: 0,
-      syncDevices: 0,
-      devices: 1,
-    });
   });
 });
 
@@ -276,5 +293,86 @@ describe('Sync data view for the Nexus Home account panel', () => {
     expect(events.map((event) => event.details)).toEqual([{ reason: 'home_panel' }]);
     expect((await clearData(target.sub, SECRET)).statusCode).toBe(204);
     expect((await clearData(randomUUID(), SECRET)).statusCode).toBe(204);
+  });
+});
+
+function accountEvent(body: unknown, secret?: string, app = sync) {
+  return app.inject({
+    method: 'POST',
+    url: '/wewnetrzne/zdarzenia-konta',
+    headers: secret === undefined ? {} : { 'x-nexus-sekret': secret },
+    payload: body as object,
+  });
+}
+
+// Home writes `czas` with an offset and microseconds (Python isoformat); the format is not checked.
+const eventBase = () => ({ id: randomUUID(), czas: '2026-10-12T10:00:00.123456+00:00' });
+const freePlan = { plan_docelowy: 'free', limity: { przestrzen_mb: 0, zadania_rownolegle: 0 } };
+
+describe('Account events of Nexus Home (accounts contract, ADR-0070, ADR-0071)', () => {
+  it('rejects a missing, wrong or unconfigured secret with 401 and changes nothing', async () => {
+    const { accountId, sub } = await nexusAccount(true);
+    const event = { ...eventBase(), zdarzenie: 'konto_usuniete', sub };
+    for (const res of [
+      await accountEvent(event),
+      await accountEvent(event, 'wrong'),
+      // The secret of the other internal calls does not open the events endpoint.
+      await accountEvent(event, SECRET),
+      await accountEvent(event, EVENTS_SECRET, unconfigured),
+    ]) {
+      expect(res.statusCode).toBe(401);
+    }
+    // The secret is checked before the body, so a malformed event without it is 401, not 422.
+    expect((await accountEvent({ zdarzenie: 'inne' })).statusCode).toBe(401);
+    expect(await accountRows(accountId)).toBe(1);
+    expect(await counts(accountId)).toEqual({ stores: 1, entities: 2, syncDevices: 1, devices: 2 });
+  });
+
+  it('answers 422 to an unknown event, a bad subject and a data event without limits', async () => {
+    const sub = randomUUID();
+    for (const body of [
+      { ...eventBase(), zdarzenie: 'inne', sub },
+      { ...eventBase(), zdarzenie: 'konto_usuniete', sub: 'not-a-uuid' },
+      { ...eventBase(), zdarzenie: 'konto_usuniete' },
+      { ...eventBase(), zdarzenie: 'dane_ponad_plan_do_usuniecia', sub },
+      { ...eventBase(), zdarzenie: 'dane_ponad_plan_do_usuniecia', sub, plan_docelowy: 'free' },
+    ]) {
+      expect((await accountEvent(body, EVENTS_SECRET)).statusCode).toBe(422);
+    }
+  });
+
+  it('does not let the secret of the events open the other internal calls', async () => {
+    const { accountId, sub } = await nexusAccount(true);
+    expect((await remove(sub, EVENTS_SECRET)).statusCode).toBe(403);
+    expect(await accountRows(accountId)).toBe(1);
+  });
+
+  it('erases the account on konto_usuniete at once, also when the event is repeated', async () => {
+    const target = await nexusAccount(true);
+    const other = await nexusAccount(true);
+    const event = { ...eventBase(), zdarzenie: 'konto_usuniete', sub: target.sub.toUpperCase() };
+
+    const first = await accountEvent(event, EVENTS_SECRET);
+    expect(first.statusCode).toBe(204);
+    expect(first.body).toBe('');
+    expect(await accountRows(target.accountId)).toBe(0);
+    expect(await counts(target.accountId)).toEqual({ stores: 0, entities: 0, syncDevices: 0, devices: 0 });
+    expect(await db.select().from(auditEvents).where(eq(auditEvents.accountId, target.accountId))).toEqual([]);
+    expect(await accountRows(other.accountId)).toBe(1);
+
+    expect((await accountEvent(event, EVENTS_SECRET)).statusCode).toBe(204);
+    expect((await accountEvent({ ...event, sub: randomUUID() }, EVENTS_SECRET)).statusCode).toBe(204);
+  });
+
+  it('delivers dane_ponad_plan_do_usuniecia with wykonano:false and keeps the account and its data', async () => {
+    const { accountId, sub } = await nexusAccount(true);
+    const res = await accountEvent(
+      { ...eventBase(), zdarzenie: 'dane_ponad_plan_do_usuniecia', sub, ...freePlan },
+      SECRET,
+    );
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ wykonano: false });
+    expect(await accountRows(accountId)).toBe(1);
+    expect(await counts(accountId)).toEqual({ stores: 1, entities: 2, syncDevices: 1, devices: 2 });
   });
 });

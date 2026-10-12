@@ -108,11 +108,19 @@ export class NexusSettingsApp extends LitElement {
               </div>
             </div>`
           : html`<div class="surface__row">
-              <p class="surface__label">${t('welcomeAccountHint')}</p>
-              <nx-button variant="primary" @click=${() => void this.bridge.startSignIn()}
-                >${t('signIn')}</nx-button
-              >
-            </div>`
+                <p class="surface__label">${t('welcomeAccountHint')}</p>
+                <nx-button variant="primary" @click=${() => void this.bridge.startSignIn()}
+                  >${t('signIn')}</nx-button
+                >
+              </div>
+              <div class="surface__row">
+                <p class="surface__label">${t('welcomeAccountNote')}</p>
+                <nx-button
+                  variant="ghost"
+                  @click=${() => void this.bridge.openUrl(`${config.issuer}/zaloz-konto`)}
+                  >${t('welcomeCreateAccount')}</nx-button
+                >
+              </div>`
       }
     </section>`;
   }

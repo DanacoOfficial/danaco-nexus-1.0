@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
@@ -8,20 +9,24 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Res,
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
-import { ForbiddenError, Public } from '@nexus/service-kit';
+import { ForbiddenError, Public, UnauthorizedError, ZodValidationPipe } from '@nexus/service-kit';
+import type { FastifyReply } from 'fastify';
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { AccountErasureService } from '../accounts/account-erasure.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { ACCOUNT_CONFIG, type AccountConfig } from '../config.js';
 import { HomeLinks } from '../home/home-links.js';
+import { accountEventSchema, type AccountEvent } from './account-events.js';
 import { SyncService } from './sync.service.js';
 
 const digest = (value: string) => createHash('sha256').update(value).digest();
 
 /**
  * Calls from Nexus Home over the loopback interface (the gateway answers 404 for `/wewnetrzne/*`):
- * deleting a Home account deletes its Sync data, and the account panel reads and clears the Sync
+ * deleting a Home account erases its Nexus One account with all data at once, and the account panel reads and clears the Sync
  * data of the signed-in person. An unknown subject gets the answer of an account without data.
  */
 @ApiExcludeController()
@@ -33,14 +38,45 @@ export class InternalController {
     private readonly links: HomeLinks,
     private readonly sync: SyncService,
     private readonly audit: AuditService,
+    private readonly erasure: AccountErasureService,
   ) {}
 
+  /** Comparing digests keeps the comparison constant-time regardless of the header length. */
+  private secretMatches(secret: string | undefined, expected: string | undefined): boolean {
+    return !!expected && !!secret && timingSafeEqual(digest(secret), digest(expected));
+  }
+
   private requireSecret(secret: string | undefined): void {
-    const expected = this.config.NEXUS_ONE_SYNC_SEKRET;
-    // Comparing digests keeps the comparison constant-time regardless of the header length.
-    if (!expected || !secret || !timingSafeEqual(digest(secret), digest(expected))) {
+    if (!this.secretMatches(secret, this.config.NEXUS_ONE_SYNC_SEKRET)) {
       throw new ForbiddenError('forbidden', 'Invalid internal call secret');
     }
+  }
+
+  /**
+   * Account events of Nexus Home (accounts contract, `przyjmijZdarzenieKonta`; header `X-Nexus-Sekret`,
+   * its own secret `ZDARZENIA_KONTA_SEKRET`). `konto_usuniete` erases the account at once (204,
+   * also when repeated); `dane_ponad_plan_do_usuniecia` is delivered and does nothing: no Sync data needs
+   * a paid plan (ADR-0071). Home retries every answer other than 200, 202 and 204.
+   */
+  @Post('zdarzenia-konta')
+  @HttpCode(200)
+  async accountEvent(
+    @Headers('x-nexus-sekret') secret: string | undefined,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<{ wykonano: boolean } | undefined> {
+    // Its own secret (Home's file sekrety/zdarzenia-sync), not the one of the other internal calls.
+    if (!this.secretMatches(secret, this.config.ZDARZENIA_KONTA_SEKRET)) {
+      throw new UnauthorizedError('unauthorized', 'Invalid internal call secret');
+    }
+    // Validated after the secret, so an unauthenticated caller learns nothing about the shape.
+    const event: AccountEvent = new ZodValidationPipe(accountEventSchema).transform(body);
+    if (event.zdarzenie === 'konto_usuniete') {
+      await this.erasure.erase(event.sub);
+      void reply.status(204);
+      return undefined;
+    }
+    return { wykonano: false };
   }
 
   @Post('konta/:sub/usun')
@@ -50,13 +86,8 @@ export class InternalController {
     @Headers('x-nexus-one-sekret') secret: string | undefined,
   ): Promise<void> {
     this.requireSecret(secret);
-    const accountId = await this.links.accountOf(sub);
-    if (!accountId) return;
-    if (await this.sync.deleteAccountData(accountId)) {
-      await this.audit.record('sync_data_cleared', accountId, undefined, {
-        reason: 'home_account_deleted',
-      });
-    }
+    // The account and everything that belongs to it, the audit log included; no grace period.
+    await this.erasure.erase(sub);
   }
 
   /** Item counts per data type and the browsers registered with Sync, for the Home account panel. */

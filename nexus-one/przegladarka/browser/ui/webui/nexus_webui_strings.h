@@ -71,6 +71,8 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"welcomeTitle", IDS_NEXUS_WELCOME_TITLE},
     {"welcomeAccount", IDS_NEXUS_WELCOME_ACCOUNT},
     {"welcomeAccountHint", IDS_NEXUS_WELCOME_ACCOUNT_HINT},
+    {"welcomeAccountNote", IDS_NEXUS_WELCOME_ACCOUNT_NOTE},
+    {"welcomeCreateAccount", IDS_NEXUS_WELCOME_CREATE_ACCOUNT},
     {"welcomeSignedIn", IDS_NEXUS_WELCOME_SIGNED_IN},
     {"welcomeProfile", IDS_NEXUS_WELCOME_PROFILE},
     {"welcomePersonal", IDS_NEXUS_WELCOME_PERSONAL},

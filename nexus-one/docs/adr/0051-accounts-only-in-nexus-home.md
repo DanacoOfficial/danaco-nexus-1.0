@@ -46,7 +46,8 @@ ADR-0043 zostawiał w Nexus One Account własne konta „o ile Nexus ich nie prz
 - Zgodność z umową kont sprawdza `apps/api/test/integration/home-contract.test.ts` (schematy odpowiedzi,
   operacje, poświadczenia i nazwy aplikacji, zakresów, klientów względem `openapi.yaml`; ścieżka z
   `NEXUS_HOME_CONTRACT`, domyślnie kopia na serwerze).
-- Usunięcie konta w Home dochodzi do Sync przez `POST /wewnetrzne/konta/{sub}/usun` (sekret
+- (Od 12.10.2026, ADR-0070: to wywołanie kasuje całe konto Nexus One z danymi i dziennikiem audytowym, natychmiast.)
+  Usunięcie konta w Home dochodzi do Sync przez `POST /wewnetrzne/konta/{sub}/usun` (sekret
   `X-Nexus-One-Sekret`) — Home kolejkuje i wysyła je przy usunięciu konta (`nexus_home/konta.py`,
   `sync_usuwanie.py`); przebieg na przedsionku nie został sprawdzony na żywo. Back-channel logout jest w umowie
   jako zaproponowany i Home go nie wysyła: sesja usuniętego konta kończy się przy odświeżeniu tokenu.
