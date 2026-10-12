@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LOGIN_COOKIE, SESSION_COOKIE } from '@nexus-mail/bff';
-import { assistant, callback, jmap, login, me, signOut } from './handlers';
+import { assistant, callback, jmap, login, me, register, signOut } from './handlers';
 import { OidcClient } from '@nexus-mail/bff';
 import { runtime, useRuntime } from './runtime';
 import { type KeyValue, SessionStore } from '@nexus-mail/bff';
@@ -59,6 +59,16 @@ describe('route handlers', () => {
     const response = await login(new Request(`${PUBLIC}/auth/login?returnTo=/settings`));
     expect(response.status).toBe(302);
     expect(response.headers.get('location')).toBe('https://accounts.example.com/oidc/auth?x=1');
+    expect(response.headers.get('set-cookie')).toContain(`${LOGIN_COOKIE}=`);
+  });
+
+  it('sends registration to the Home sign-up page and back to the authorization request', async () => {
+    install({ authorizationUrl: () => Promise.resolve('https://accounts.example.com/oidc/auth?x=1') });
+    const response = await register(new Request(`${PUBLIC}/auth/register`));
+    expect(response.status).toBe(302);
+    const target = new URL(response.headers.get('location') ?? '');
+    expect(target.origin + target.pathname).toBe('https://accounts.example.com/zaloz-konto');
+    expect(target.searchParams.get('next')).toBe('/oidc/auth?x=1');
     expect(response.headers.get('set-cookie')).toContain(`${LOGIN_COOKIE}=`);
   });
 

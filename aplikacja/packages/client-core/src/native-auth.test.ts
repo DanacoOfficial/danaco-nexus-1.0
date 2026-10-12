@@ -37,7 +37,7 @@ function setup(overrides: { complete?: () => Promise<Tokens> } = {}) {
     ),
     revoke: vi.fn(() => Promise.resolve()),
   };
-  const openBrowser = vi.fn(() => Promise.resolve());
+  const openBrowser = vi.fn((_url: string) => Promise.resolve());
   const auth = new NativeAuth({
     oidc,
     session: new Session(store, (token) => oidc.refresh(token)),
@@ -47,6 +47,25 @@ function setup(overrides: { complete?: () => Promise<Tokens> } = {}) {
   auth.subscribe((state) => states.push(state));
   return { auth, oidc, openBrowser, store, states };
 }
+
+describe('NativeAuth registration', () => {
+  it('opens the registration page of Home that continues to the same sign-in, and finishes it like a sign-in', async () => {
+    const { auth, openBrowser, oidc, states } = setup();
+    await auth.begin({ register: true });
+    const opened = new URL(String(openBrowser.mock.calls[0]?.[0]));
+    expect(opened.origin + opened.pathname).toBe('https://home.example/zaloz-konto');
+    expect(opened.searchParams.get('next')).toBe('/authorize?x=1');
+    await auth.handleCallback('pl.danaco-core.nexus-mail://callback?code=c&state=s');
+    expect(oidc.complete).toHaveBeenCalledOnce();
+    expect(states.at(-1)).toBe('signed-in');
+  });
+
+  it('opens the plain sign-in address without the option', async () => {
+    const { auth, openBrowser } = setup();
+    await auth.begin();
+    expect(openBrowser).toHaveBeenCalledWith('https://home.example/authorize?x=1');
+  });
+});
 
 describe('NativeAuth', () => {
   it('starts signed out when the key store is empty', async () => {

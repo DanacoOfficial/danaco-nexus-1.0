@@ -10,7 +10,7 @@ export const WebConfigSchema = z.object({
   OIDC_CLIENT_ID: z.string().min(1).default('nexus-mail-web'),
   /** Control plane exchanging the Home token for a token of the mail server (ADR-0031). */
   CONTROL_PLANE_URL: z.url(),
-  /** Account Center, where a person without a mailbox creates one. */
+  /** Account Center: the settings of the mailbox (addresses, aliases, groups). It no longer creates mailboxes (decision 34). */
   ACCOUNT_CENTER_URL: z.url(),
   /** Base URL of Stalwart's HTTP listener reachable from the server (JMAP). */
   JMAP_URL: z.url(),

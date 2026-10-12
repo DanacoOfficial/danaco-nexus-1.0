@@ -1,4 +1,13 @@
-import { authRoutes, limitRequest, readCookie, ROUTE_LIMITS, SESSION_COOKIE } from '@nexus-mail/bff';
+import {
+  authRoutes,
+  cookieHeader,
+  limitRequest,
+  readCookie,
+  ROUTE_LIMITS,
+  SESSION_COOKIE,
+  startLogin,
+} from '@nexus-mail/bff';
+import { registrationUrl } from '@nexus-mail/domain';
 import { proxyAssistant } from './assistant';
 import { ownerBooking, publicBook, publicSlots } from './booking';
 import { bookingStore } from './booking-store';
@@ -17,6 +26,26 @@ export const login = routes.login;
 export const callback = routes.callback;
 export const signOut = routes.signOut;
 export const me = routes.me;
+
+/**
+ * `/auth/register` — creating an account (decisions 33 and 34). It is not a registration of this app: the person goes
+ * to the registration page of Nexus Home, which makes the account (its address `…@nexus.mail.pl` is the mailbox) and
+ * continues to the sign-in request of this app, so the webmail opens on the new account without a second login.
+ */
+export async function register(request: Request): Promise<Response> {
+  const { auth, limits } = runtime();
+  const refused = await limitRequest(limits, request, ROUTE_LIMITS.login);
+  if (refused) return refused;
+  const started = await startLogin(auth, new URL(request.url).searchParams.get('returnTo'));
+  return new Response(null, {
+    status: 302,
+    headers: {
+      location: registrationUrl(started.location),
+      'set-cookie': cookieHeader(started.cookie),
+      'cache-control': 'no-store',
+    },
+  });
+}
 
 export async function jmap(request: Request): Promise<Response> {
   const { auth, mailTokens, jmapUrl, publicOrigin, fetch, limits } = runtime();
