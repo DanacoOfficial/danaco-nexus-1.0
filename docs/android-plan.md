@@ -23,8 +23,8 @@
 | **Poza zakresem** | pozostałe platformy — [Stan weryfikacji](validation/gates.md); plik `assetlinks.json` — [Android App Links](integration/android-assetlinks.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](README.md) |
 | **Dokumenty powiązane** | [Decyzje właściciela z 30.09.2026](adr/0040-owner-decisions-2026-09-30.md) · [Android App Links](integration/android-assetlinks.md) · [Raport konfliktów łatek: Chromium 156.0.8078.25](wydania/chromium-156.0.8078.25-konflikty.md) · [Blokady](../BLOCKERS.md) |
-| **Źródła normatywne** | `przegladarka/build/args/android.gni` · `przegladarka/browser/android/` · `przegladarka/patches/200-android-account.patch` · `przegladarka/scripts/package-android.sh` · `przegladarka/scripts/publish-play.sh` |
-| **Zasada nadrzędna** | Rdzeń konta, logowanie i ekrany są w kodzie i skryptach; nic nie zbudowano ani nie uruchomiono (żadnej budowy Androida, emulatora ani urządzenia). |
+| **Źródła normatywne** | `przegladarka/build/args/android.gni` · `przegladarka/browser/android/` · `przegladarka/patches/200-android-account.patch` · `przegladarka/scripts/package-android.sh` · `przegladarka/scripts/publish-play.sh` · `infrastruktura/deploy/publish-android.sh` |
+| **Zasada nadrzędna** | Rdzeń konta, logowanie, ekrany i skrypty dystrybucji (podpis, Google Play, publikacja APK na serwer) są w kodzie i skryptach; nic nie zbudowano ani nie uruchomiono (żadnej budowy Androida, emulatora ani urządzenia). |
 
 ---
 
@@ -133,7 +133,7 @@ Pozycji w menu Chromium nie dodano (wymaga łatki menu i plików oczekiwań). Re
 | Pakowanie | `scripts/package-android.sh [--require-signature] <wariant> [katalog]`: `apksigner` (APK) i `jarsigner` (AAB), sumy SHA-256; bez kluczy kopiuje pliki niepodpisane z ostrzeżeniem (kod 3 z `--require-signature`) |
 | Publikacja w Google Play | `scripts/publish-play.sh <aab> [ścieżka] [status]`: `fastlane supply`, domyślnie ścieżka `internal` i wersja robocza; na inne ścieżki tylko wersje robocze; klucz konta usługi API Google Play: `google-play-konto.json` (ścieżka z `NEXUS_ONE_PLAY_KEY`); wydanie użytkownikom to decyzja właściciela w Play Console |
 | App Links | opis pliku `assetlinks.json` dla zespołu Nexusa w [Android App Links](integration/android-assetlinks.md) |
-| Własny APK | plik podpisany kluczem wydania w `/repo/android/` serwera aktualizacji; skrypt publikacji i wpis w `wydania.json` nie są napisane (zależą od układu strony produktu) **[BRAK]**; aktualizacji automatycznych poza Google Play nie ma |
+| Własny APK | `infrastruktura/deploy/publish-android.sh [--sklep] <przedsionek\|produkcja> <katalog>`: plik podpisany kluczem wydania trafia do `/repo/android/<etap>/` serwera aktualizacji; produkcja przyjmuje tylko certyfikat klucza wydania; wpis `apk` (z sumą) i, po jawnym `--sklep`, wpis `sklep` (adres Google Play) w `wydania.json` na produkcji ([Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](adr/0077-android-apk-publication.md)); aktualizacji automatycznych poza Google Play nie ma |
 
 Zasoby od właściciela: konto Google Play Developer dla pakietu `pl.danaco.nexusone`, zgoda na wygenerowanie dwóch kluczy, konto usługi API z uprawnieniem wydawania ([Blokady](../BLOCKERS.md)).
 
@@ -144,7 +144,8 @@ Zasoby od właściciela: konto Google Play Developer dla pakietu `pl.danaco.nexu
 Jakiejkolwiek budowy Androida; zgodności nazw w `BUILD.gn` i manifeście z drzewem (poza tym, że łatka `200` nakłada się na pliki 154.0.8037.57 i 156.0.8078.25); rejestracji JNI; działania Custom Tab
 skierowanego do własnej aplikacji; `SigninManager.signin` z kontem spoza Google (konto typu `com.google` bez wpisu w systemowym menedżerze kont); włączenia synchronizacji historii i kart po zalogowaniu;
 odpowiedzi `userinfo` i `accountcapabilities` fasady dla tokenów tej sesji (ten sam kod co komputer); skrótów launchera do aktywności niewyeksportowanych; testów Java (sprawdzone tylko `javac` z atrapami zależności).
-Strona nowej karty: domyślna strona Chromium bez usług Google; strona Nexus jako nowa karta Androida nie jest zrobiona **[BRAK]**.
+Strona nowej karty: domyślna strona Chromium bez usług Google; własnej nowej karty Androida nie ma i nie należy do zakresu „rdzeń i usługi” ([Decyzje właściciela z 30.09.2026](adr/0040-owner-decisions-2026-09-30.md)).
+Skryptu publikacji APK `publish-android.sh` nie uruchomiono: brak zbudowanego pliku i kluczy.
 
 ---
 
