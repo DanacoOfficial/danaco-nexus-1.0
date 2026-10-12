@@ -2,7 +2,7 @@
 
 Stan: **wybrano pomysł 4 „Wysyłka” w palecie „Głębia” (12.10.2026)**: kierunek `directions/wysylka-glebia.json` jest zatwierdzony i aktywny. Pozostałe trzy pomysły i pozostałe palety są odrzucone i zostają jako historia wyboru. Pierwotny stan: propozycja do wyboru przez właściciela.
 
-Poprzedni zestaw (`../kierunki-2026-10-m2/`, cztery konstrukcje litery m z paletami) właściciel odrzucił to zestaw: „żaden, bo odchodzi od tożsamości rodziny Nexus”. Spójne mają być **koncept kształtu linii, jej grubość i pole ochronne**, a różnić się mają **gradient** i **forma pomysłu**: litera m, @ albo symbol bezpośrednio odwołujący się do poczty, ale jako litera lub symbol, tak jak w głównym logo i w logo One.
+Poprzedni zestaw (`../kierunki-2026-10-m2/`, cztery konstrukcje litery m z paletami) właściciel odrzucił w tych słowach: „żaden, bo odchodzi od tożsamości rodziny Nexus”. Spójne mają być **koncept kształtu linii, jej grubość i pole ochronne**, a różnić się mają **gradient** i **forma pomysłu**: litera m, @ albo symbol bezpośrednio odwołujący się do poczty, ale jako litera lub symbol, tak jak w głównym logo i w logo One.
 
 Ten zestaw zaczyna się od rozbioru geometrii obu znaków rodziny. Rozdział 2 zapisuje ją jako reguły twarde; wszystkie cztery pomysły są narysowane wyłącznie tymi regułami.
 
