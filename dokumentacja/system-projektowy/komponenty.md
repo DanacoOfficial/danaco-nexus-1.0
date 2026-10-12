@@ -59,6 +59,21 @@ Komponenty nie zawierają tekstów wpisanych na stałe poza symbolami (×, ✓, 
 Każdy komponent ma stany opisane w Storybooku (`src/web/*.stories.tsx`): domyślny, najechanie, fokus, wyłączony, ładowanie, błąd, pusty tam, gdzie ma to sens.
 Widok `AllThemes` pokazuje komponent w czterech motywach obok siebie, a testy wizualne porównują go z obrazem wzorcowym.
 
+## Natywna lista wiadomości: zaznaczanie i akcje
+
+Natywny `MessageList` (`src/native/message-list.tsx`) obsługuje zaznaczanie wielokrotne i akcje na wiadomościach; obie właściwości są opcjonalne, więc lista bez nich działa jak dotąd.
+
+| Właściwość | Znaczenie |
+|---|---|
+| `selection.selectedIds`, `selection.onToggle(id)`, `selection.onClear()` | zbiór zaznaczonych należy do aplikacji; długie przytrzymanie wiersza przełącza zaznaczenie, a gdy cokolwiek jest zaznaczone, zwykłe dotknięcie przełącza zamiast otwierać |
+| `selection.actions`, `selection.onAction(actionId, ids)` | akcje na zaznaczonych (przenieś do archiwum, usuń, oznacz…); pokazuje je pasek nad listą z licznikiem (`aria-live`), każda akcja to zwykły przycisk, więc działa bez gestu |
+| `selection.labels` | `count(n)`, `clear`, `select`, `deselect`; teksty podaje aplikacja |
+| `rowActions.start`, `rowActions.end`, `rowActions.onAction(actionId, messageId)` | akcje jednej wiadomości pod przeciągnięciem w prawo i w lewo (komponent `SwipeRow`); przeciągnięcie jest tylko skrótem |
+| Odpowiedniki bez gestu | każdy wiersz ma akcje dostępności: akcje przeciągnięcia (nazwa = `id` akcji) oraz „zaznacz/odznacz”; wiersz ma też `accessibilityState.selected` |
+
+`MessageAction` ma pola `id`, `label` i opcjonalnie `tone` (`accent` lub `danger`). Podczas zaznaczania wiersze nie reagują na przeciągnięcie, żeby nie kolidowało ono
+z przełączaniem. Test: `src/native/native-components.test.tsx` (zaznaczanie długim przytrzymaniem, przełączanie dotknięciem, akcja paska na zaznaczonych, akcje dostępności).
+
 ## Logo jako parametr
 
 `Logo` nie zna znaku. Web otrzymuje obiekt `LogoMark` (`logo-mark.json` generowany przez `@nexus-mail/brand`), z jasnym i ciemnym wariantem znaku i logo poziomego;
@@ -77,7 +92,7 @@ Account Center i panel administratora są przepięte w całości (przyciski, pol
 | Panele: celowo bez komponentu | `EmptyState`, `Skeleton`, `Toast`, `Toolbar` | puste i ładujące się sekcje to jednowierszowe komunikaty `role="status"` w treści sekcji (`EmptyState` ma własny nagłówek i układ strony, `Skeleton` jest dla list), a komunikat o zapisie i błędzie panelu zostaje na stronie do czasu kolejnej akcji, bo `Toast` znika sam |
 | Tylko natywne (React Native) | `native-ui` (`src/native`): arkusze, selektory i układy dotykowe | używane przez `apps/mobile`; `apps/desktop` używa wersji web |
 | Webmail: jeszcze nie przepięty | `Dialog`, `Toolbar`, `Toast`, `EmptyState`, `Skeleton`, `Select`, `Button`, `Input` | webmail ma okna i stany własnymi klasami; przepięcie wymaga osobnych testów dla każdego widoku (zakres W2) |
-| Web i natywne | `MessageList` (web: lista wirtualizowana z zaznaczaniem i przeciąganiem; natywna: `FlatList`, wiersze z gotowymi tekstami) | osobne implementacje o różnych właściwościach |
+| Web i natywne | `MessageList` (web: lista wirtualizowana z zaznaczaniem i przeciąganiem; natywna: `FlatList`, wiersze z gotowymi tekstami, zaznaczanie wielokrotne i akcje przeciągnięcia z odpowiednikami bez gestu) | osobne implementacje; lista poczty mobile ma przejść na natywną (W2) |
 | Web, bez odpowiednika natywnego | `Avatar` | tylko web |
 
 Zasada przy nowej pracy: nowy dialog, menu lub stan modułu w webmailu i panelach powstaje z komponentu systemu, a jeśli go brakuje, komponent dopisuje się
