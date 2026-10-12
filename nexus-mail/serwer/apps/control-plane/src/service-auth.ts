@@ -122,13 +122,14 @@ export class UserTokenGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<UserRequest>();
-    const address = request.ip ?? 'unknown';
-    // Tokens that fail verification are counted per address, so guessing or replaying them is slowed down.
-    this.limiter.assertOpen(RATE_RULES.badToken, address);
     const header = request.headers['authorization'] ?? '';
     const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
     const caller = JWT.test(token) ? await this.verifyAccessToken(token) : null;
     if (!caller?.scopes.includes(MAIL_SCOPE)) {
+      // Tokens that fail verification are counted per address, so guessing or replaying them is slowed down. A valid
+      // token is never refused for the failures of others: the web applications call from one internal address.
+      const address = request.ip ?? 'unknown';
+      this.limiter.assertOpen(RATE_RULES.badToken, address);
       this.limiter.record(RATE_RULES.badToken, address);
       throw new DomainProblem(401, 'unauthorized', 'Access token missing or invalid');
     }

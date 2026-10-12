@@ -34,7 +34,8 @@ export interface GuardedRequest {
 /**
  * One GET to an address chosen by a message or a person: no cookies, no Referer, and the connection goes only to
  * an address checked here (`lookup` of the socket itself), so a DNS answer that changes between the check and the
- * connection cannot reach a private network. Redirects are not followed; the caller decides.
+ * connection cannot reach a private network. Redirects are not followed; the caller decides. `timeoutMs` bounds the
+ * silence on the socket and, doubled, the whole exchange, so a server that sends a byte at a time cannot hold it.
  */
 export async function guardedGet(options: GuardedRequest): Promise<GuardedResponse | null> {
   const { url } = options;
@@ -45,6 +46,14 @@ export async function guardedGet(options: GuardedRequest): Promise<GuardedRespon
   const pinned = addresses[0] as string;
   const send = url.protocol === 'https:' ? httpsRequest : httpRequest;
   return new Promise((resolveResponse) => {
+    let settled = false;
+    let total: NodeJS.Timeout | undefined;
+    const finish = (value: GuardedResponse | null): void => {
+      if (settled) return;
+      settled = true;
+      if (total) clearTimeout(total);
+      resolveResponse(value);
+    };
     const request = send(
       url,
       {
@@ -62,35 +71,39 @@ export async function guardedGet(options: GuardedRequest): Promise<GuardedRespon
         const declared = Number(response.headers['content-length'] ?? '0');
         if (declared > options.maxBytes) {
           response.destroy();
-          resolveResponse({ status: response.statusCode ?? 502, headers: response.headers, body: null });
+          finish({ status: response.statusCode ?? 502, headers: response.headers, body: null });
           return;
         }
         const chunks: Buffer[] = [];
-        let total = 0;
+        let received = 0;
         response.on('data', (chunk: Buffer) => {
-          total += chunk.length;
-          if (total > options.maxBytes) {
+          received += chunk.length;
+          if (received > options.maxBytes) {
             response.destroy();
-            resolveResponse({ status: response.statusCode ?? 502, headers: response.headers, body: null });
+            finish({ status: response.statusCode ?? 502, headers: response.headers, body: null });
             return;
           }
           chunks.push(chunk);
         });
         response.on('end', () =>
-          resolveResponse({
-            status: response.statusCode ?? 502,
-            headers: response.headers,
-            body: Buffer.concat(chunks),
-          }),
+          finish({ status: response.statusCode ?? 502, headers: response.headers, body: Buffer.concat(chunks) }),
         );
-        response.on('error', () => resolveResponse(null));
+        response.on('error', () => finish(null));
+        // A connection cut in the middle of the body must not pass for a complete answer.
+        response.on('close', () => {
+          if (!response.complete) finish(null);
+        });
       },
     );
+    total = setTimeout(() => {
+      request.destroy();
+      finish(null);
+    }, options.timeoutMs * 2);
     request.on('timeout', () => {
       request.destroy();
-      resolveResponse(null);
+      finish(null);
     });
-    request.on('error', () => resolveResponse(null));
+    request.on('error', () => finish(null));
     request.end();
   });
 }

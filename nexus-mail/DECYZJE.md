@@ -66,14 +66,14 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 | [0081](dokumentacja/adr/0081-limity-tempa-zadan-i-adres-klienta.md) | Limity tempa żądań (429 z `Retry-After`) w płaszczyźnie sterowania, `admin-api` i BFF oraz prawdziwy adres klienta za bramą (`TRUSTED_PROXY_HOPS`, `Http.useXForwarded`). |
 | [0082](dokumentacja/adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md) | `Email.encryptAtRest` Stalwarta jako opcja osoby; szyfrowanie dysków pozostaje decyzją otwartą właściciela. |
 | [0083](dokumentacja/adr/0083-dane-i-strategia-tls-wysylki.md) | Rekord DANE hosta (po ustawieniu certyfikatu i DNSSEC) oraz strategia TLS wysyłki: STARTTLS, DANE i MTA-STS „opcjonalne”. |
-| [0092](dokumentacja/adr/0092-haslo-valkey-i-obrazy-po-skrocie.md) | Hasło Valkey z pliku sekretu (nie w argumentach procesu) i obrazy przypięte do skrótu. |
-| [0093](dokumentacja/adr/0093-dziennik-bezpieczenstwa-serwera-poczty.md) | Dziennik zdarzeń `auth.*` i `security.*` serwera poczty w osobnej tabeli; zmienia ADR-0019. |
-| [0094](dokumentacja/adr/0094-captcha-przy-zakladaniu-skrzynek.md) | Turnstile weryfikowany w płaszczyźnie sterowania przy zakładaniu skrzynki, wyłączony bez klucza. |
-| [0095](dokumentacja/adr/0095-skany-w-bramce-wydan.md) | Skany gitleaks, osv-scanner i trivy w bramce wydań za przełącznikiem `NEXUS_MAIL_BEZ_SKANOW`, nieuruchamiane w etapach realizacji. |
 | [0088](dokumentacja/adr/0088-wspolna-logika-tekstow-paneli.md) | Wspólna logika tekstów w Account Center i panelu administratora (gałąź `realizacja-mail-panele`). |
 | [0089](dokumentacja/adr/0089-znak-nexus-mail-wybor.md) | Znak Nexus Mail — wybór kierunku, następca ADR-0013; proponowana, wybór należy do właściciela. |
 | [0090](dokumentacja/adr/0090-potwierdzenia-operacji-nieodwracalnych.md) | Potwierdzenia operacji nieodwracalnych w oknie systemu projektowego. |
 | [0091](dokumentacja/adr/0091-zasoby-znaku-w-aplikacjach-web.md) | Zasoby znaku w Account Center i panelu administratora. |
+| [0092](dokumentacja/adr/0092-haslo-valkey-i-obrazy-po-skrocie.md) | Hasło Valkey z pliku sekretu (nie w argumentach procesu) i obrazy przypięte do skrótu. |
+| [0093](dokumentacja/adr/0093-dziennik-bezpieczenstwa-serwera-poczty.md) | Dziennik zdarzeń `auth.*` i `security.*` serwera poczty w osobnej tabeli; zmienia ADR-0019. |
+| [0094](dokumentacja/adr/0094-captcha-przy-zakladaniu-skrzynek.md) | Turnstile weryfikowany w płaszczyźnie sterowania przy zakładaniu skrzynki, wyłączony bez klucza. |
+| [0095](dokumentacja/adr/0095-skany-w-bramce-wydan.md) | Skany gitleaks, osv-scanner i trivy w bramce wydań za przełącznikiem `NEXUS_MAIL_BEZ_SKANOW`, nieuruchamiane w etapach realizacji. |
 
 
 - 2026-09-30 — ADR-0023: konta innych dostawców (IMAP/SMTP) tylko w klientach natywnych; webmail obsługuje konta Nexus i skrzynki udostępnione przez JMAP, serwer nie przechowuje poświadczeń cudzych kont.

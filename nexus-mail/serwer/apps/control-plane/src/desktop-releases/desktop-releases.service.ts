@@ -17,7 +17,7 @@ const PlatformSchema = z.object({
 const ManifestSchema = z.object({
   version: z.string().regex(SEMVER),
   notes: z.string().max(10_000).optional(),
-  pub_date: z.iso.datetime().optional(),
+  pub_date: z.iso.datetime({ offset: true }).optional(),
   platforms: z.record(z.string().regex(TARGET), PlatformSchema),
 });
 
@@ -78,13 +78,14 @@ export class DesktopReleasesService {
     const current = parseVersion(currentVersion);
     if (!TARGET.test(target) || !current)
       throw new DomainProblem(400, 'invalid-request', 'The platform or the version is malformed');
-    let text: string;
+    let document: unknown;
     try {
-      text = await readFile(join(directory, 'latest.json'), 'utf8');
+      document = JSON.parse(await readFile(join(directory, 'latest.json'), 'utf8')) as unknown;
     } catch {
+      // No manifest, or one that is not JSON (for example half written by the release step): nothing is served.
       throw new DomainProblem(404, 'releases-not-served', 'No desktop release is published');
     }
-    const parsed = ManifestSchema.safeParse(JSON.parse(text) as unknown);
+    const parsed = ManifestSchema.safeParse(document);
     if (!parsed.success)
       throw new DomainProblem(404, 'releases-not-served', 'No desktop release is published');
     const manifest = parsed.data;
