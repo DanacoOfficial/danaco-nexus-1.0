@@ -17,7 +17,7 @@ Okna `../windows`; programiści i agenci Nexus Mail.
 | `splash/` | ekran startowy: znak 96 px i napis wczytywania, do czasu poznania stanu logowania | zespół (git) | tak |
 | `about-panel/` | dział „O aplikacji” w ustawieniach: logo poziome 32 px, opis, wersja, producent i prawa | zespół (git) | tak |
 | `account-gate/` | start na kopii lokalnej, gdy serwer nie odpowiada; powrót do serwera | zespół (git) | tak |
-| `app-shell/` | powłoka okna głównego: nawigacja modułów, przełącznik skrzynek, pasek stanu | zespół (git) | tak |
+| `app-shell/` | powłoka okna głównego: nawigacja modułów (wiadomość upuszczona na „Zadania” lub „Kalendarz” tworzy zadanie albo wydarzenie), przełącznik skrzynek, pasek stanu | zespół (git) | tak |
 | `mail-view/` | widok poczty: foldery, lista, czytnik | zespół (git) | tak |
 | `folder-list/` | drzewo folderów, kategorie, zarządzanie folderami | zespół (git) | tak |
 | `message-list-pane/` | lista wiadomości z przypiętymi na górze i przeciąganiem na folder lub kategorię | zespół (git) | tak |

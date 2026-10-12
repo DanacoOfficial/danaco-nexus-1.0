@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification';
 import { Button, CountBadge, EmptyState, Select, useToast } from '@nexus-mail/design-system/web';
-import { type ComposeSeed, mailboxWithRole, type MailAccount, parseIcs } from '@nexus-mail/client-core';
+import {
+  calendarZone,
+  type ComposeSeed,
+  createEventFromMessage,
+  createTaskFromMessage,
+  mailboxWithRole,
+  type MailAccount,
+  parseIcs,
+  plannerCalendar,
+} from '@nexus-mail/client-core';
 import type { MessageView } from '@nexus-mail/client-core';
 import { useLoad } from '@nexus-mail/client-core/react';
 import { DEFAULT_SETTINGS } from '@nexus-mail/jmap-client';
@@ -19,6 +28,7 @@ import { AssistantSidebar } from '../assistant-sidebar/assistant-sidebar.js';
 import { CalendarView } from '../calendar-view/calendar-view.js';
 import { ContactsView } from '../contacts-view/contacts-view.js';
 import { FileViewer, type OpenedFile } from '../file-viewer/file-viewer.js';
+import { draggedIds, MESSAGE_DRAG_TYPE } from '../folder-list/folder-list.js';
 import { MailView } from '../mail-view/mail-view.js';
 import { NotesView } from '../notes-view/notes-view.js';
 import { OutboxNotice } from '../outbox-notice/outbox-notice.js';
@@ -193,6 +203,32 @@ export function AppShellBody(props: AppShellBodyProps) {
     void tauriShell.openCompose(seed);
   }, []);
 
+  /** Messages dropped on "Tasks" or "Calendar" become a task or an event named after each message. */
+  const dropMessages = (target: 'tasks' | 'calendar', ids: readonly string[]) => {
+    const planner = collaboration?.planner;
+    if (!planner) return;
+    const calendar = plannerCalendar(planner);
+    const zone = calendarZone(userSettings, Intl.DateTimeFormat().resolvedOptions().timeZone);
+    for (const id of ids) {
+      void replica.repository
+        .message(id)
+        .then((email) => {
+          const subject = email?.subject ?? t('mail.noSubject');
+          return target === 'tasks'
+            ? createTaskFromMessage(calendar, subject, zone)
+            : createEventFromMessage(calendar, subject, new Date(), zone);
+        })
+        .then(
+          () => {
+            toast.show({ title: t(target === 'tasks' ? 'mail.taskCreated' : 'mail.eventCreated') });
+          },
+          () => {
+            toast.show({ title: t('mail.itemFailed'), tone: 'danger' });
+          },
+        );
+    }
+  };
+
   const runShortcut = useCallback(
     (action: ShortcutAction) => {
       const modules: Partial<Record<ShortcutAction, ModuleId>> = {
@@ -323,6 +359,19 @@ export function AppShellBody(props: AppShellBodyProps) {
               onClick={() => {
                 setModule(id);
               }}
+              {...(id === 'tasks' || id === 'calendar'
+                ? {
+                    onDragOver: (event: React.DragEvent) => {
+                      if (event.dataTransfer.types.includes(MESSAGE_DRAG_TYPE)) event.preventDefault();
+                    },
+                    onDrop: (event: React.DragEvent) => {
+                      const ids = draggedIds(event);
+                      if (ids.length === 0) return;
+                      event.preventDefault();
+                      dropMessages(id, ids);
+                    },
+                  }
+                : {})}
             >
               <span>{moduleName[id]}</span>
               {id === 'mail' && inboxUnread ? (

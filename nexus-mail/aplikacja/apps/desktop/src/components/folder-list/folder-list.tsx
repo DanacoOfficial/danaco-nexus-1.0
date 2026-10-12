@@ -8,7 +8,8 @@ import './folder-list.css';
 /** Data type of a drag of messages; the folder list and the categories accept it. */
 export const MESSAGE_DRAG_TYPE = 'application/x-nexus-emails';
 
-function draggedIds(event: React.DragEvent): string[] {
+/** The ids of the messages a drag carries; empty for any other drag. */
+export function draggedIds(event: React.DragEvent): string[] {
   try {
     const ids: unknown = JSON.parse(event.dataTransfer.getData(MESSAGE_DRAG_TYPE) || '[]');
     return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
