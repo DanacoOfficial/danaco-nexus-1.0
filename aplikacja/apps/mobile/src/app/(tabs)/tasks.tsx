@@ -129,7 +129,7 @@ function Tasks({ planner }: { planner: CalendarController }) {
   const add = async () => {
     if (!defaultList || title.trim() === '') return;
     try {
-      await planner.saveEvent(newTask(title, null, defaultList.id, zone));
+      await planner.saveEvent(newTask(title, null, listFilter === '' ? defaultList.id : listFilter, zone));
       setTitle('');
     } catch (error) {
       fail(error);
@@ -274,7 +274,7 @@ function Tasks({ planner }: { planner: CalendarController }) {
         <TaskEditor
           task={editing.task}
           lists={lists}
-          defaultListId={defaultList.id}
+          defaultListId={listFilter === '' ? defaultList.id : listFilter}
           parents={tasks}
           zone={zone}
           onSave={save}

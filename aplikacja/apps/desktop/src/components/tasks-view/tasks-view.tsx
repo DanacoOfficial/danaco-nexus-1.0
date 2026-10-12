@@ -118,7 +118,7 @@ function Tasks({
   const add = async () => {
     if (!defaultList || title.trim() === '') return;
     try {
-      await planner.saveEvent(newTask(title, due || null, defaultList.id, zone));
+      await planner.saveEvent(newTask(title, due || null, listFilter === '' ? defaultList.id : listFilter, zone));
       setTitle('');
       setDue('');
     } catch (error) {
@@ -274,7 +274,7 @@ function Tasks({
         <TaskDialog
           task={editing.task}
           lists={lists}
-          defaultListId={defaultList.id}
+          defaultListId={listFilter === '' ? defaultList.id : listFilter}
           parents={tasks}
           zone={zone}
           onSave={save}
