@@ -25,6 +25,7 @@ import {
 } from '@nexus-mail/client-core';
 import { useLoad } from '@nexus-mail/client-core/react';
 import { Screen } from '../../components/screen';
+import { selectionLabels } from '../../components/selection-labels';
 import { LoadingState } from '../../components/states';
 import { useAccount } from '../../runtime/account-provider';
 import { useUi } from '../../runtime/ui-context';
@@ -133,10 +134,19 @@ export default function UnifiedScreen() {
     void load(false);
   }, [load, revision]);
 
-  const act = async (entry: UnifiedEntry, action: UnifiedAction) => {
-    if (!inbox) return;
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const toggleSelected = (key: string) => {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  };
+
+  const actOn = async (entries: readonly UnifiedEntry[], action: UnifiedAction) => {
+    if (!inbox || entries.length === 0) return;
     try {
-      await inbox.act([entry], action);
+      await inbox.act([...entries], action);
       toast.show({ title: t('tools.done'), tone: 'success' });
       void load(false);
     } catch (error) {
@@ -229,12 +239,12 @@ export default function UnifiedScreen() {
             id: entry.key,
             sender: entry.from,
             subject: entry.subject,
-            preview: entry.snippet,
+            // The account the message belongs to leads the preview, so the combined list stays readable.
+            preview: `${entry.account} · ${entry.snippet}`,
             dateLabel: translator.formatDate(entry.receivedAt, 'dateTime'),
             unread: entry.unread,
             flagged: entry.flagged,
             hasAttachment: entry.hasAttachments,
-            account: entry.account,
           }))}
           labels={uiLabels(translator).messageList}
           refreshing={loading}
@@ -248,35 +258,25 @@ export default function UnifiedScreen() {
             const entry = page.entries.find((candidate) => candidate.key === key);
             if (entry) void open(entry);
           }}
-          renderActions={(key) => {
-            const entry = page.entries.find((candidate) => candidate.key === key);
-            if (!entry) return null;
-            return (
-              <View style={styles.actions}>
-                <Button
-                  title={entry.unread ? t('mail.markRead') : t('mail.markUnread')}
-                  size="sm"
-                  variant="ghost"
-                  onPress={() => void act(entry, entry.unread ? 'mark-read' : 'mark-unread')}
-                />
-                <Button
-                  title={t('actions.archive')}
-                  size="sm"
-                  variant="ghost"
-                  onPress={() => void act(entry, 'archive')}
-                />
-                <Button
-                  title={t('actions.delete')}
-                  size="sm"
-                  variant="ghost"
-                  onPress={() => void act(entry, 'trash')}
-                />
-              </View>
-            );
+          selection={{
+            selectedIds: selected,
+            onToggle: toggleSelected,
+            onClear: () => {
+              setSelected(new Set());
+            },
+            actions: [
+              { id: 'mark-read', label: t('mail.markRead') },
+              { id: 'mark-unread', label: t('mail.markUnread') },
+              { id: 'archive', label: t('actions.archive') },
+              { id: 'trash', label: t('actions.delete'), tone: 'danger' },
+            ],
+            onAction: (actionId, keys) => {
+              const entries = page.entries.filter((candidate) => keys.includes(candidate.key));
+              setSelected(new Set());
+              void actOn(entries, actionId as UnifiedAction);
+            },
+            labels: selectionLabels(translator),
           }}
-          footer={
-            page.hasMore ? <Button title={t('unified.loadMore')} onPress={() => void load(true)} /> : null
-          }
         />
       )}
       <Dialog

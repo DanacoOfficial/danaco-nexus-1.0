@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, RefreshControl, Text, View } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
+import { Pressable, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Button,
   EmptyState,
   Input,
+  MessageList,
   type NativeTheme,
   Sheet,
   useStyles,
@@ -16,6 +16,7 @@ import {
   bulkNotice,
   type BulkAction,
   describeError,
+  displayName,
   ensureSnoozedFolder,
   folderEntries,
   folderLabelKey,
@@ -24,16 +25,16 @@ import {
   moveTo,
   SEARCH_HELP,
   snoozeChange,
+  uiLabels,
 } from '@nexus-mail/client-core';
 import { useMessageList } from '@nexus-mail/client-core/react';
 import { labelKeyword } from '@nexus-mail/domain';
 import type { Email } from '@nexus-mail/jmap-client';
 import { FolderManager } from '../../components/folder-manager';
-import { MessageRow } from '../../components/message-row';
 import { MessageTools } from '../../components/message-tools';
 import { Screen } from '../../components/screen';
+import { selectionLabels } from '../../components/selection-labels';
 import { FailureState, LoadingState, OfflineBanner } from '../../components/states';
-import { SwipeRow } from '../../components/swipe-row';
 import { useAccount } from '../../runtime/account-provider';
 import { useUi } from '../../runtime/ui-context';
 
@@ -167,10 +168,6 @@ export default function MailScreen() {
   );
 
   const chosen = () => list.state.items.filter((email) => selected.has(email.id));
-  const bulk = (action: BulkAction) => () => {
-    void run(action, chosen());
-    setSelected(new Set());
-  };
 
   const toggle = useCallback((id: string) => {
     setSelected((current) => {
@@ -199,6 +196,20 @@ export default function MailScreen() {
           : active.name
         : t('modules.mail');
   const items = list.state.items;
+  const rows = useMemo(
+    () =>
+      items.map((email) => ({
+        id: email.id,
+        sender: displayName(email.from?.[0] ?? null),
+        subject: email.subject,
+        preview: email.preview,
+        dateLabel: translator.formatRelativeTime(email.receivedAt),
+        unread: email.keywords['$seen'] !== true,
+        flagged: email.keywords['$flagged'] === true,
+        hasAttachment: email.hasAttachment,
+      })),
+    [items, translator],
+  );
 
   return (
     <Screen edges={['top']}>
@@ -293,32 +304,6 @@ export default function MailScreen() {
       ) : null}
       {selecting ? (
         <View style={styles.bulk}>
-          <Text accessibilityLiveRegion="polite" style={styles.folderName}>
-            {t('mail.selectedCount', { count: selected.size })}
-          </Text>
-          <View style={styles.bulkRow}>
-            <Button title={t('mail.markRead')} size="sm" onPress={bulk('read')} />
-            <Button title={t('mail.markUnread')} size="sm" onPress={bulk('unread')} />
-            <Button title={t('mail.star')} size="sm" onPress={bulk('star')} />
-            <Button title={t('actions.archive')} size="sm" onPress={bulk('archive')} />
-            <Button
-              title={t('mail.moveTo')}
-              size="sm"
-              onPress={() => {
-                setPicker('move');
-              }}
-            />
-            <Button title={t('mail.reportSpam')} size="sm" onPress={bulk('spam')} />
-            <Button title={t('actions.delete')} size="sm" variant="danger" onPress={bulk('delete')} />
-            <Button
-              title={t('mail.clearSelection')}
-              size="sm"
-              variant="ghost"
-              onPress={() => {
-                setSelected(new Set());
-              }}
-            />
-          </View>
           <MessageTools
             targets={chosen()}
             onChange={(change) => {
@@ -359,53 +344,55 @@ export default function MailScreen() {
             {...(search || unreadOnly ? {} : { description: t('mail.emptyDescription') })}
           />
         ) : (
-          <FlashList
-            data={items}
-            keyExtractor={(email) => email.id}
+          <MessageList
+            messages={rows}
+            labels={uiLabels(translator).messageList}
+            onOpen={(id) => {
+              const email = items.find((candidate) => candidate.id === id);
+              if (email) open(email);
+            }}
             onEndReached={list.loadMore}
-            onEndReachedThreshold={0.6}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={() => {
-                  setRefreshing(true);
-                  void refresh().finally(() => {
-                    setRefreshing(false);
-                  });
-                }}
-              />
-            }
-            renderItem={({ item }) => (
-              <SwipeRow
-                start={{
-                  label: t('actions.archive'),
-                  tone: 'accent',
-                  onTrigger: () => {
-                    void run('archive', [item]);
-                  },
-                }}
-                end={{
-                  label: t('actions.delete'),
-                  tone: 'danger',
-                  onTrigger: () => {
-                    void run('delete', [item]);
-                  },
-                }}
-              >
-                <MessageRow
-                  email={item}
-                  selected={selected.has(item.id)}
-                  selecting={selecting}
-                  onPress={() => {
-                    if (selecting) toggle(item.id);
-                    else open(item);
-                  }}
-                  onLongPress={() => {
-                    toggle(item.id);
-                  }}
-                />
-              </SwipeRow>
-            )}
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true);
+              void refresh().finally(() => {
+                setRefreshing(false);
+              });
+            }}
+            rowActions={{
+              start: { id: 'archive', label: t('actions.archive'), tone: 'accent' },
+              end: { id: 'delete', label: t('actions.delete'), tone: 'danger' },
+              onAction: (actionId, id) => {
+                const email = items.find((candidate) => candidate.id === id);
+                if (email) void run(actionId as BulkAction, [email]);
+              },
+            }}
+            selection={{
+              selectedIds: selected,
+              onToggle: toggle,
+              onClear: () => {
+                setSelected(new Set());
+              },
+              actions: [
+                { id: 'read', label: t('mail.markRead') },
+                { id: 'unread', label: t('mail.markUnread') },
+                { id: 'star', label: t('mail.star') },
+                { id: 'archive', label: t('actions.archive') },
+                { id: 'move', label: t('mail.moveTo') },
+                { id: 'spam', label: t('mail.reportSpam') },
+                { id: 'delete', label: t('actions.delete'), tone: 'danger' },
+              ],
+              onAction: (actionId, ids) => {
+                if (actionId === 'move') {
+                  setPicker('move');
+                  return;
+                }
+                const targets = items.filter((email) => ids.includes(email.id));
+                setSelected(new Set());
+                void run(actionId as BulkAction, targets);
+              },
+              labels: selectionLabels(translator),
+            }}
           />
         )}
       </View>
