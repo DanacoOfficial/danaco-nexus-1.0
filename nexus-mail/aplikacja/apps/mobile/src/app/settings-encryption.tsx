@@ -136,17 +136,20 @@ export default function EncryptionScreen() {
         </Text>
       ) : null}
       <View style={styles.row}>
-        <Button
-          title={t('crypto.backup')}
-          size="sm"
-          onPress={() => {
-            guarded(async () => {
-              const secret = await service.backup(key.id);
-              setBackupFor(key.id);
-              await share(`${key.emails[0] ?? 'klucz'}-kopia.asc`, secret);
-            });
-          }}
-        />
+        {/* An S/MIME identity comes from a .p12 file the person keeps; only an OpenPGP key has a backup to write. */}
+        {key.protocol === 'openpgp' ? (
+          <Button
+            title={t('crypto.backup')}
+            size="sm"
+            onPress={() => {
+              guarded(async () => {
+                const secret = await service.backup(key.id);
+                setBackupFor(key.id);
+                await share(`${key.emails[0] ?? 'klucz'}-kopia.asc`, secret);
+              });
+            }}
+          />
+        ) : null}
         {!key.active ? (
           <Button
             title={t('crypto.makeActive')}
