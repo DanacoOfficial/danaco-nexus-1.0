@@ -1,4 +1,4 @@
-import { Button } from '@nexus-mail/design-system/web';
+import { Button, Card } from '@nexus-mail/design-system/web';
 import type { MessageKey } from '../i18n/messages';
 
 /** Asks the person to confirm group members whose addresses are outside their own domains. */
@@ -14,11 +14,7 @@ export function ExternalMembersConfirmation({
   onCancel: () => void;
 }) {
   return (
-    <div
-      role="alertdialog"
-      aria-labelledby="nm-external-title"
-      className="flex flex-col gap-3 rounded-xl border border-line bg-subtle p-4"
-    >
+    <Card as="div" tone="subtle" role="alertdialog" aria-labelledby="nm-external-title">
       <h3 id="nm-external-title" className="font-semibold">
         {t.externalMembersTitle}
       </h3>
@@ -38,6 +34,6 @@ export function ExternalMembersConfirmation({
           {t.cancel}
         </Button>
       </div>
-    </div>
+    </Card>
   );
 }

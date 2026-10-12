@@ -30,3 +30,7 @@
 @import './skeleton.css';
 @import './logo.css';
 @import './dns-records.css';
+@import './card.css';
+@import './data-table.css';
+@import './sign-in-failure.css';
+@import './skip-link.css';

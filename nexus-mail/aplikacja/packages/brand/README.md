@@ -110,9 +110,8 @@ skryptem:
 | mobile | `scripts/sync-brand.mjs` |
 | Account Center i panel administratora | `pnpm sync-brand`, który uruchamia `scripts/sync-web.mjs` przed `dev` i `build` |
 
-Wszystkie skrypty przyjmują tylko kierunek o statusie `zatwierdzony` albo `tymczasowy`, a pobrane
-pliki nie są w git. W użyciu jest kierunek `wysylka-glebia`; `neutralny` (litery NM na szarym kaflu)
-zostaje jako zapasowy kierunek tymczasowy.
+Wszystkie skrypty przyjmują tylko kierunek o statusie `zatwierdzony` ([W aplikacjach tylko zatwierdzony kierunek znaku](../../../dokumentacja/adr/0130-tylko-zatwierdzony-kierunek-znaku.md)),
+a pobrane pliki nie są w git. W użyciu jest kierunek `wysylka-glebia`.
 
 Komplet zasobów zatwierdzonego kierunku leży w git w `zasoby/wysylka-glebia/` (kopia wyjścia
 `build-assets.py`, żeby zespoły aplikacji kopiowały pliki bez python3 i rsvg-convert); po zmianie znaku

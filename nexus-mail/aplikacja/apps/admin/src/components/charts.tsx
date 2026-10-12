@@ -1,3 +1,4 @@
+import { DataTable } from '@nexus-mail/design-system/web';
 import type { ReactNode } from 'react';
 
 const PASS = 'var(--nm-theme-accent-fill)';
@@ -25,29 +26,21 @@ function Legend({ items }: { items: { color: string; label: string }[] }) {
 }
 
 /** Data table behind a chart, for readers who cannot see colors and for exact values. */
-export function DataTable({ summary, head, rows }: { summary: string; head: string[]; rows: ReactNode[][] }) {
+export function ChartData({ summary, head, rows }: { summary: string; head: string[]; rows: ReactNode[][] }) {
   return (
     <details>
       <summary className="cursor-pointer text-accent">{summary}</summary>
-      <div className="mt-2 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr>
-              {head.map((cell) => (
-                <th key={cell}>{cell}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, index) => (
-              <tr key={index}>
-                {row.map((cell, column) => (
-                  <td key={column}>{cell}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="mt-2">
+        <DataTable
+          label={summary}
+          rows={rows}
+          rowKey={(_row, index) => String(index)}
+          columns={head.map((header, column) => ({
+            id: String(column),
+            header,
+            cell: (row: ReactNode[]) => row[column],
+          }))}
+        />
       </div>
     </details>
   );

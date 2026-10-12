@@ -4,6 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { THEME_BOOT_SCRIPT, THEME_STORAGE_KEY, THEMES } from './theme-boot.js';
 import { applyTheme, ThemeSwitcher } from './theme-switcher.js';
 
+/** Runs a script the way the page does: as a script element of the document. */
+function runInPage(source: string): void {
+  const script = document.createElement('script');
+  script.textContent = source;
+  document.head.append(script);
+  script.remove();
+}
+
 const labels = { theme: 'Motyw', light: 'Jasny', dark: 'Ciemny', amoled: 'AMOLED', midnight: 'Midnight' };
 
 beforeEach(() => {
@@ -40,11 +48,11 @@ describe('ThemeSwitcher', () => {
 
   it('boot script applies a stored known theme and ignores an unknown value', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'midnight');
-    new Function(THEME_BOOT_SCRIPT)();
+    runInPage(THEME_BOOT_SCRIPT);
     expect(document.documentElement.dataset['theme']).toBe('midnight');
     delete document.documentElement.dataset['theme'];
     localStorage.setItem(THEME_STORAGE_KEY, '<img onerror=x>');
-    new Function(THEME_BOOT_SCRIPT)();
+    runInPage(THEME_BOOT_SCRIPT);
     expect(document.documentElement.dataset['theme']).toBeUndefined();
   });
 

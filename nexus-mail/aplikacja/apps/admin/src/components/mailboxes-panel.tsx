@@ -1,12 +1,12 @@
 'use client';
 
-import { Button, Input } from '@nexus-mail/design-system/web';
+import { Button, Card, Input } from '@nexus-mail/design-system/web';
 import { formatSize } from '@nexus-mail/i18n';
 import { useState } from 'react';
 import { AdminError, type Mailbox } from '../client/admin-client';
 import { languageOf } from '../i18n/messages';
 import { ConfirmButton } from './confirm-button';
-import { cardClass, type SavingPanelProps } from './panel';
+import type { SavingPanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 const lines = (text: string) =>
@@ -17,7 +17,7 @@ const lines = (text: string) =>
 
 /**
  * One existing mailbox: space used, sending on or off, legal hold, aliases and deletion. Limits and the quota
- * follow from the plan of the account (decision 37) and are neither shown nor edited here.
+ * follow from the plan of the account (ADR-0107) and are neither shown nor edited here.
  */
 function MailboxCard({
   mailbox,
@@ -39,7 +39,7 @@ function MailboxCard({
     }, onError);
   };
   return (
-    <li className={cardClass}>
+    <Card as="li">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <strong className="break-all">{mailbox.address}</strong>
         <span className="text-muted">{formatSize(languageOf(t), mailbox.usedBytes)}</span>
@@ -113,7 +113,7 @@ function MailboxCard({
         />
         {notice ? <p role="alert">{notice}</p> : null}
       </div>
-    </li>
+    </Card>
   );
 }
 

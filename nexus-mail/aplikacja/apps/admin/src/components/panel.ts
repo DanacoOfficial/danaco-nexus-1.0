@@ -15,9 +15,3 @@ export interface PanelProps {
 export interface SavingPanelProps extends PanelProps {
   onSaved: () => void;
 }
-
-export const inputClass = 'rounded-lg border border-line bg-canvas px-3 py-2';
-export const buttonClass = 'rounded-lg border border-line px-3 py-1.5 hover:bg-hover disabled:opacity-50';
-export const primaryButtonClass =
-  'rounded-lg bg-accent px-4 py-2 font-semibold text-on-accent disabled:opacity-50';
-export const cardClass = 'flex flex-col gap-3 rounded-xl border border-line bg-surface p-4';

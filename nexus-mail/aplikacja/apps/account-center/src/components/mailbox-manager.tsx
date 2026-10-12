@@ -1,6 +1,6 @@
 'use client';
 
-import { AppHeader, Button } from '@nexus-mail/design-system/web';
+import { AppHeader, Button, SkipLink } from '@nexus-mail/design-system/web';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { type Locale, messages, themeLabels } from '../i18n/messages';
 import { withBasePath } from '../base-path';
@@ -24,7 +24,7 @@ const HEADERS = { 'content-type': 'application/json', 'x-requested-with': 'nexus
 /**
  * Account Center home (ADR-0105): the mailbox, its aliases, groups, custom domains and the link to account
  * security. A mailbox is not created here — the account and its mailbox begin at registration in Nexus Home — so
- * a person without one is pointed to the registration (decisions 33, 34).
+ * a person without one is pointed to the registration (ADR-0105).
  */
 export function MailboxManager({
   name,
@@ -104,7 +104,7 @@ export function MailboxManager({
           <p className="text-muted">{t.securityNote}</p>
           <a href={current.homeSecurityUrl} className="self-start font-semibold text-accent underline">
             {t.accountSettings}
-            <span className="sr-only"> — {t.externalLink}</span>
+            <span className="nm-sr-only"> — {t.externalLink}</span>
           </a>
         </section>
       </>
@@ -113,12 +113,7 @@ export function MailboxManager({
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 p-4 sm:p-8">
-      <a
-        href="#nm-content"
-        className="sr-only focus:not-sr-only focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2"
-      >
-        {t.skipToContent}
-      </a>
+      <SkipLink href="#nm-content">{t.skipToContent}</SkipLink>
       <AppHeader title={t.title} user={name} logo={logo} themeLabels={themeLabels(t)} />
       <div id="nm-content" className="flex flex-col gap-6">
         {failure ? (

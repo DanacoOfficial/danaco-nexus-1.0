@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@nexus-mail/design-system/web';
+import { Button, DataTable } from '@nexus-mail/design-system/web';
 import type { QuarantineListing } from '../client/admin-client';
 import { count } from '../i18n/messages';
 import { ConfirmButton } from './confirm-button';
@@ -27,50 +27,57 @@ export function QuarantinePanel({ client, organization, t, onError, onSaved }: S
           {listing.failed > 0 ? <p>{count(t, 'quarantinePartial', listing.failed)}</p> : null}
           {listing.messages.length === 0 ? <p className="text-muted">{t.empty}</p> : null}
           {listing.messages.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left [&_td]:py-1.5 [&_td]:pr-4 [&_th]:pr-4">
-                <thead>
-                  <tr>
-                    <th>{t.when}</th>
-                    <th>{t.quarantineMailbox}</th>
-                    <th>{t.sender}</th>
-                    <th>{t.quarantineSubject}</th>
-                    <th>{t.quarantineScore}</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {listing.messages.map((message) => (
-                    <tr key={`${message.mailboxId}/${message.id}`}>
-                      <td>{message.receivedAt.replace('T', ' ').slice(0, 19)}</td>
-                      <td>{message.mailbox}</td>
-                      <td>{message.from || '—'}</td>
-                      <td>{message.subject || '—'}</td>
-                      <td>{message.spamScore === null ? '—' : String(message.spamScore)}</td>
-                      <td className="flex gap-2">
-                        <Button
-                          onClick={() => {
-                            act(client.releaseQuarantined(organization, message.mailboxId, message.id));
-                          }}
-                        >
-                          {t.quarantineRelease}
-                        </Button>
-                        <ConfirmButton
-                          t={t}
-                          label={t.quarantineDelete}
-                          title={t.confirmQuarantineTitle}
-                          confirmLabel={t.confirmQuarantineAction}
-                          target={message.subject || message.from || message.id}
-                          onConfirm={() => {
-                            act(client.deleteQuarantined(organization, message.mailboxId, message.id));
-                          }}
-                        />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable
+              label={t.quarantine}
+              rows={listing.messages}
+              rowKey={(message) => `${message.mailboxId}/${message.id}`}
+              columns={[
+                {
+                  id: 'at',
+                  header: t.when,
+                  cell: (message) => message.receivedAt.replace('T', ' ').slice(0, 19),
+                },
+                {
+                  id: 'mailbox',
+                  header: t.quarantineMailbox,
+                  breakAnywhere: true,
+                  cell: (message) => message.mailbox,
+                },
+                { id: 'from', header: t.sender, breakAnywhere: true, cell: (message) => message.from || '—' },
+                { id: 'subject', header: t.quarantineSubject, cell: (message) => message.subject || '—' },
+                {
+                  id: 'score',
+                  header: t.quarantineScore,
+                  cell: (message) => (message.spamScore === null ? '—' : String(message.spamScore)),
+                },
+                {
+                  id: 'actions',
+                  header: t.columnActions,
+                  headerHidden: true,
+                  cell: (message) => (
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => {
+                          act(client.releaseQuarantined(organization, message.mailboxId, message.id));
+                        }}
+                      >
+                        {t.quarantineRelease}
+                      </Button>
+                      <ConfirmButton
+                        t={t}
+                        label={t.quarantineDelete}
+                        title={t.confirmQuarantineTitle}
+                        confirmLabel={t.confirmQuarantineAction}
+                        target={message.subject || message.from || message.id}
+                        onConfirm={() => {
+                          act(client.deleteQuarantined(organization, message.mailboxId, message.id));
+                        }}
+                      />
+                    </div>
+                  ),
+                },
+              ]}
+            />
           ) : null}
         </div>
       )}

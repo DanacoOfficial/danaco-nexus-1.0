@@ -1,3 +1,5 @@
+'use client';
+
 import { type ChangeEvent, type KeyboardEvent, useId, useState } from 'react';
 import { Chip } from './chip.js';
 import { Field } from './field.js';

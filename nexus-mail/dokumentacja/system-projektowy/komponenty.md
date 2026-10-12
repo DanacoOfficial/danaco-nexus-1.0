@@ -57,6 +57,7 @@ Zasady wspólne:
   aplikacji już oczyszczona i odizolowana
   ([decyzja: renderowanie treści HTML wiadomości](../adr/0020-renderowanie-html.md)).
 - Przyciski mają `type="button"`, żeby nie wysyłały formularza przypadkiem.
+- Komponent z hookami stanu, efektów albo kontekstu (`useState`, `useEffect`, `createContext`) zaczyna się dyrektywą `'use client'`; dzięki temu kod serwerowy aplikacji Next.js może importować zbiorczy punkt wejścia (`@nexus-mail/design-system/web`) bez błędu budowy.
 
 ---
 
@@ -65,6 +66,7 @@ Zasady wspólne:
 | Komponent | Web | React Native | Przeznaczenie |
 |---|---|---|---|
 | Button, IconButton | `button.tsx` | `button.tsx` | akcje; warianty `primary`, `secondary`, `ghost`, `danger`; stan ładowania zachowuje fokus |
+| LinkButton | `button.tsx` | n/d | odnośnik w kształcie przycisku: przejście na inną stronę, tam gdzie przycisk działałby na tej samej |
 | Input, Textarea | `input.tsx` | `input.tsx` | pola tekstowe z etykietą, podpowiedzią i błędem |
 | Select | `select.tsx` | `select.tsx` | wybór z listy; web: element natywny, React Native: arkusz z przyciskami opcji |
 | Dialog, Sheet | `dialog.tsx` | `dialog.tsx` | okno nakładkowe i arkusz od krawędzi |
@@ -72,6 +74,10 @@ Zasady wspólne:
 | Tabs | `tabs.tsx` | `tabs.tsx` | karty z automatyczną aktywacją; lista pozioma albo pionowa (`orientation`) |
 | ConfirmAction | `confirm-action.tsx` | n/d | przycisk operacji nieodwracalnej; potwierdzenie w oknie `Dialog`, przycisk działania nazywa operację |
 | AppHeader | `app-header.tsx` | n/d | pasek portalu: znak i tytuł, zalogowana osoba, wybór motywu |
+| Card | `card.tsx` | n/d | ramka grupująca pola i tekst jednego zadania; element `section`, `li`, `div` albo `article`, ton `surface` albo `subtle` |
+| DataTable | `data-table.tsx` | n/d | tabela rekordów: nagłówki powiązane z komórkami (`scope="col"`), nazwa tabeli jako opis dla czytnika, przewijanie w poziomie na wąskim ekranie, kolumna działań z ukrytym nagłówkiem |
+| SignInFailure | `sign-in-failure.tsx` | n/d | strona nieudanego logowania: znak, nagłówek, komunikat dla człowieka, ponowienie, odnośnik do rejestracji |
+| SkipLink | `skip-link.tsx` | n/d | pierwszy przystanek Tab, widoczny po fokusie: przejście do treści z pominięciem nawigacji |
 | Motyw przed rysowaniem strony | `theme-boot.ts` (`THEME_BOOT_SCRIPT`) | n/d | skrypt do `<head>` stosujący zapamiętany motyw; bez dyrektywy klienta, więc czyta go układ serwerowy |
 | Toast | `toast.tsx` | `toast.tsx` | dymek powiadomienia o zakończonych działaniach, z akcją „Cofnij” |
 | Badge, CountBadge | `badge.tsx` | `badge.tsx` | status i liczniki |
@@ -152,12 +158,12 @@ wymaga zmian w komponentach.
 
 Webmail zachowuje własne układy, a komponenty systemu projektowego przejmują element po elemencie,
 gdy komponent systemu istnieje i jest pokryty testem. Account Center i panel administratora są
-przepięte w całości (przyciski, pola, listy wyboru, nagłówek, karty, potwierdzenia). Stan na
-2026-10-11:
+przepięte w całości (przyciski, odnośniki-przyciski, pola, listy wyboru, nagłówek, karty, tabele,
+potwierdzenia, ekran błędu logowania, odnośnik pomijający nawigację). Stan na 2026-10-12:
 
 | Grupa | Komponenty | Oznaczenie | Uwagi |
 |---|---|---|---|
-| Wspólne dla web i paneli, przejęte | `ThemeSwitcher`, `DnsRecords` i `DnsRecordsView` (teksty z katalogu aplikacji), `AppHeader`, `Logo`, `ConfirmAction`, skrypt motywu (`theme-boot.ts`), `Tabs` (panel administratora), `Button`, `IconButton`, `Input`, `Textarea`, `Select` (obie aplikacje, każdy formularz i przycisk) | [DZIAŁA] | jedna implementacja w `packages/design-system/src/web`; Account Center i panel nie mają własnych przycisków, pól, nagłówka ani widoku rekordów DNS; potwierdzenia operacji nieodwracalnych tylko przez `ConfirmAction` |
+| Wspólne dla web i paneli, przejęte | `ThemeSwitcher`, `DnsRecords` i `DnsRecordsView` (teksty z katalogu aplikacji), `AppHeader`, `Logo`, `ConfirmAction`, skrypt motywu (`theme-boot.ts`), `Tabs` (panel administratora), `Card`, `DataTable`, `LinkButton`, `SignInFailure`, `SkipLink`, `Button`, `IconButton`, `Input`, `Textarea`, `Select` (obie aplikacje, każdy formularz i przycisk) | [DZIAŁA] | jedna implementacja w `packages/design-system/src/web`; Account Center i panel nie mają własnych przycisków, pól, kart, tabel, nagłówka, ekranu błędu logowania ani widoku rekordów DNS; potwierdzenia operacji nieodwracalnych tylko przez `ConfirmAction` |
 | Strona serwerowa zasobów znaku | `@nexus-mail/design-system/brand-server` (`readLogoMark`, `iconLinks`) | [DZIAŁA] | jeden moduł dla Account Center i panelu; czyta pliki zapisane przez `pnpm sync-brand` |
 | Panele: celowo bez komponentu | `EmptyState`, `Skeleton`, `Toast`, `Toolbar` | [DZIAŁA] | puste i ładujące się sekcje to jednowierszowe komunikaty `role="status"` w treści sekcji (`EmptyState` ma własny nagłówek i układ strony, `Skeleton` jest dla list), a komunikat o zapisie i błędzie panelu zostaje na stronie do czasu kolejnej akcji, bo `Toast` znika sam |
 | Tylko natywne (React Native) | `native-ui` (`src/native`): arkusze, selektory i układy dotykowe | [DZIAŁA] | używane przez `apps/mobile`; `apps/desktop` używa wersji web |
@@ -180,7 +186,7 @@ parametrów, liczebniki, rozmiary) dostarcza `@nexus-mail/i18n`, także panelom.
 | Każdy komponent z rozdz. 2 ma plik wskazany w kolumnie „Web” lub „React Native” | porównanie tabeli z `aplikacja/packages/design-system/src/web` i `src/native` |
 | Każdy komponent web ma historię w Storybooku | `pnpm --filter @nexus-mail/design-system build-storybook` |
 | Zaznaczanie i akcje natywnej listy działają | `pnpm test` w korzeniu `aplikacja` (plik `native-components.test.tsx`) |
-| Account Center i panel administratora nie mają własnych przycisków, pól ani nagłówka | przegląd `aplikacja/apps/account-center/src` i `aplikacja/apps/admin/src` |
+| Account Center i panel administratora nie mają własnych przycisków, pól, kart, tabel ani nagłówka | przegląd `aplikacja/apps/account-center/src` i `aplikacja/apps/admin/src`: brak elementów `button`, `input`, `select`, `table` i klas ramek wpisanych wprost |
 
 ---
 
