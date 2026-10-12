@@ -159,7 +159,7 @@ gałęzi `realizacja-2-home`.
 | Rejestracja | przyjmuje `adres`, `nazwa` albo dawne `email` (`name` i `plan` opcjonalne); odpowiedź 201 niesie `dalej`, `plan_do_zakupu` i `platnosc_url` (strona planów, nie sesja Stripe) |
 | Odbiorcy zdarzeń | z nagłówkiem `X-Nexus-Sekret` (osobny sekret na aplikację) na adres każdej aplikacji: Nexus `/api/wewnetrzne/zdarzenia-konta`, Sync i Mail `/wewnetrzne/zdarzenia-konta`; Home uznaje 200, 202 i 204 |
 | Ponawianie | po 1, 10 i 60 minutach, potem co godzinę do skutku; odmowa trwała (400, 404, 410, 422) kończy ponawianie |
-| Blokada prawna | Nexus Mail odpowiada 409 `legal-hold`, gdy skrzynka jest pod blokadą prawną; to odpowiedź ponawialna |
+| Blokada prawna | Nexus Mail odpowiada 409 `legal-hold`, gdy po usunięciu reszty konta zostaje skrzynka pod blokadą prawną; to odpowiedź ponawialna (reszta konta jest już usunięta) |
 | Poczta | bez limitów wysyłania i odbierania, więc `LimityPlanu` nie zawiera limitów poczty |
 | Test | `test_specyfikacja.py` pilnuje zgodności `x-stan` z obecnością nazw zdarzeń w kodzie Home (zmienna `NEXUS_HOME_KOD` kieruje go na drzewo gałęzi) |
 

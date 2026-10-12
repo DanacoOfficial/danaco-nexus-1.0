@@ -984,7 +984,7 @@ webhooks:
         "401":
           description: Zły sekret.
         "409":
-          description: "Odpowiedź ponawialna. Nexus: `zadania_trwaja` (zadania konta jeszcze się zatrzymują, ponów za chwilę). `legal-hold` (Nexus Mail): skrzynka konta jest pod blokadą prawną i nic nie usunięto (decyzja 43, blokada prawna wygrywa). Odpowiedź ponawialna: Home ponawia zdarzenie `konto_usuniete`, a skrzynka zostaje do zdjęcia blokady."
+          description: "Odpowiedź ponawialna. Nexus: `zadania_trwaja` (zadania konta jeszcze się zatrzymują, ponów za chwilę). `legal-hold` (Nexus Mail): reszta konta w Nexus Mail jest już usunięta, a zostaje wyłącznie skrzynka pod blokadą prawną (decyzja 43, blokada prawna wygrywa z usunięciem konta; skrzynka znika automatycznie po zdjęciu blokady). Odpowiedź ponawialna: Home ponawia zdarzenie `konto_usuniete`, a ponowienie niczego już nie usuwa poza skrzynką po zdjęciu blokady."
         "422":
           description: "Nieznane zdarzenie, brak pola albo brak `limity` (`przestrzen_mb`, `zadania_rownolegle`) przy `dane_ponad_plan_do_usuniecia`."
 components:

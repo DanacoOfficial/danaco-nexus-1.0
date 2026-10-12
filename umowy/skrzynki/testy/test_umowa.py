@@ -24,9 +24,11 @@ KORZEN = (
 NEXUS = Path(os.environ.get("NEXUS_KOD", KORZEN / "nexus")) / "backend/nexus/skrzynki"
 MAIL = Path(os.environ.get("NEXUS_MAIL_KOD", KORZEN / "nexus-mail"))
 METODY = ("get", "post", "put", "patch", "delete")
-#: Moduł skrzynek Nexusa znika z repozytorium Nexusa (decyzje 33, 34); testy jego strony działają, dopóki istnieje.
+#: Moduł skrzynek Nexusa znika z repozytorium Nexusa (decyzje 33, 34); testy jego strony działają, dopóki jest w pełni
+#: (rejestr nazw `adresy.py` to ostatni plik, który zniknie razem z regułami nazw Nexusa).
 BEZ_MODULU_NEXUSA = pytest.mark.skipif(
-    not NEXUS.is_dir(), reason="moduł skrzynek Nexusa wycofany decyzją 34 (skrzynki zakłada Home przez Nexus Mail)"
+    not (NEXUS / "adresy.py").is_file(),
+    reason="moduł skrzynek Nexusa wycofany decyzją 34 (skrzynki zakłada Home przez Nexus Mail)",
 )
 
 
@@ -99,8 +101,9 @@ def test_wspolne_ustawienia_domeny_i_listy_nowych_skrzynek() -> None:
     assert 'lista_nowych: str = "nowe-skrzynki"' in konfiguracja
     produkcja = _zrodlo(MAIL / "infrastruktura/deploy/stos/produkcja.env")
     assert "SELF_SERVICE_DOMAINS=nexus.mail.pl" in produkcja
-    assert "NEW_ACCOUNT_LIST=nowe-skrzynki" in produkcja
-    assert '"newAccountList": "nowe-skrzynki"' in _zrodlo(MAIL / "serwer/stalwart/environments/host-production.json")
+    # Decyzja 37 (poczta bez limitów): Nexus Mail nie ustawia listy nowych kont ani obniżonych limitów.
+    assert "NEW_ACCOUNT_LIST" not in produkcja
+    assert "newAccountList" not in _zrodlo(MAIL / "serwer/stalwart/environments/host-production.json")
 
 
 @BEZ_MODULU_NEXUSA
@@ -111,9 +114,9 @@ def test_reguly_nazw_i_limity_z_tabeli_zgodne_z_kodem() -> None:
     polityka = _zrodlo(MAIL / "serwer/apps/control-plane/src/mailboxes/address-policy.ts")
     assert "MIN_LOCAL_PART = 3" in polityka and "MAX_LOCAL_PART = 40" in polityka
     konfiguracja = _zrodlo(MAIL / "serwer/apps/control-plane/src/config.ts")
-    assert "SELF_SERVICE_MAX_MAILBOXES: z.coerce.number().int().min(0).max(100).default(3)" in konfiguracja
-    assert "NEW_ACCOUNT_MAX_MAILBOXES: z.coerce.number().int().min(0).max(100).default(1)" in konfiguracja
-    assert ".default(15 * 1024 ** 3)" in konfiguracja
+    # Decyzja 37: bez limitu liczby skrzynek na osobę i bez limitu miejsca zależnego od planu.
+    assert "SELF_SERVICE_MAX_MAILBOXES" not in konfiguracja and "NEW_ACCOUNT_MAX_MAILBOXES" not in konfiguracja
+    assert "15 * 1024 ** 3" not in konfiguracja
     assert "ADDRESS_GRACE_DAYS: z.coerce.number().int().min(0).default(365)" in konfiguracja
     nexus = _zrodlo(NEXUS / "konfiguracja.py")
     assert "karencja_dni: int = 30" in nexus and "nowe_godzin: int = 72" in nexus
@@ -161,6 +164,8 @@ def test_trasy_usuniecia_konta_i_sprawdzenia_nazwy_zgodne_z_decyzjami_35_43_44(
     # Decyzja 43: blokada prawna wygrywa, odpowiedź 409 `legal-hold` jest ponawialna, skrzynka zostaje.
     assert "legal-hold" in usuniecie["responses"]["409"]["description"]
     assert "ponawialne" in usuniecie["responses"]["409"]["description"]
+    # Reszta konta jest usunięta, zostaje wyłącznie skrzynka pod blokadą.
+    assert "reszta konta usunięta" in usuniecie["responses"]["409"]["description"]
     assert "Blokada prawna wygrywa" in usuniecie["description"]
     # Decyzja 44: rezerwacja adresu 365 dni, zgodna z domyślnym `ADDRESS_GRACE_DAYS` w tabeli reguł.
     assert "365 dni" in usuniecie["description"]
