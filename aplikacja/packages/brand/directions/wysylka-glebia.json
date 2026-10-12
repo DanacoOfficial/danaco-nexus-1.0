@@ -1,0 +1,73 @@
+{
+  "id": "wysylka-glebia",
+  "name": "Wysyłka (Głębia)",
+  "status": "zatwierdzony",
+  "zatwierdzenie": "przez właściciela 12.10.2026: kierunek 4 „Wysyłka” w palecie „Głębia”",
+  "idea": "Małe m z dwóch łuków, któremu prawa noga kończy się wcześniej, a na miejscu stopy stoi punkt: list wyszedł z litery i jest w drodze.",
+  "konstrukcja": "dwa łuki o osi R 10 na trzech nogach (osie x = 22, 42, 62); prawa noga skrócona do y = 48, punkt r 6,5 na osi nogi, 3,5 j. od jej końca; linia 12 j., zakończenia r 6",
+  "brandColor": "#0C7A7E",
+  "rodzina": "Ta sama linia, zakończenia, punkt, kafel, gradient 135° i blask; łuki mniejsze niż w Nexusie",
+  "uzasadnienie": "Klasyczne m z trzech nóg i dwóch łuków, ale z jedną zmianą: stopa prawej nogi jest punktem rodziny. Punkt „Twoja AI” nie leży w środku figury, tylko jest wiadomością, która właśnie ją opuściła; to poczta jako ruch. Łuki mają oś 10 zamiast 19, bo przy linii 12 j. litera m z trzech nóg musi się zmieścić w 52 j.; reszta (linia, zakończenia r 6, punkt r 6,5, odstęp punkt–noga 3,5 j.) jest ta sama co w Nexus One.",
+  "gradient": {
+    "name": "Głębia",
+    "opis": "Jedna barwa: turkus przechodzący w ciemną morską zieleń, bez fioletu i błękitu rodziny Nexus. Biel znaku ma na każdym przystanku kontrast co najmniej 4,0:1.",
+    "stops": [
+      [0, "#0F8F8A"],
+      [0.38, "#0C7A7E"],
+      [0.72, "#0A6070"],
+      [1, "#08475C"]
+    ]
+  },
+  "zalety": [
+    "jedyny znak z ruchem: wiadomość odchodzi od litery",
+    "czyta się jako m od pierwszego spojrzenia, bez tłumaczenia",
+    "punkt jako stopa nogi jest nowym użyciem elementu rodziny"
+  ],
+  "ryzyka": [
+    "światła łuków po 8 j. są wąskie i w 16 px się zlewają",
+    "w jednym kolorze punkt oddzielony od nogi 3,5 j. wymaga przerwy w wycięciu"
+  ],
+  "ocena": {
+    "Czytelność 16 px": "z ubytkami (arkusz: SSIM 0,66; 32 px: 0,83)",
+    "Ikona mobilna": "dobra",
+    "Jeden kolor": "dobra",
+    "Spójność z Nexusem": "wysoka (linia, zakończenia, punkt; mniejsze łuki)",
+    "Odrębność": "wysoka",
+    "Znak bez nazwy": "czyta się jako m z kropką"
+  },
+  "tile": {
+    "shape": "squircle",
+    "fill": {
+      "type": "gradient",
+      "stops": [
+        [0, "#0F8F8A"],
+        [0.38, "#0C7A7E"],
+        [0.72, "#0A6070"],
+        [1, "#08475C"]
+      ]
+    },
+    "glow": true
+  },
+  "palette": {
+    "ink": {"light": "#FFFFFF", "dark": "#FFFFFF"},
+    "accent": {"light": "#FFFFFF", "dark": "#FFFFFF"}
+  },
+  "glyph": [
+    "<path d=\"M22 64V38A10 10 0 0 1 42 38V64M42 38A10 10 0 0 1 62 38V48\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"translate(0 -4)\"/>",
+    "<circle cx=\"62\" cy=\"60\" r=\"6.5\" fill=\"{ink}\"/>"
+  ],
+  "appIcon": {
+    "background": {
+      "type": "gradient",
+      "stops": [
+        [0, "#0F8F8A"],
+        [0.38, "#0C7A7E"],
+        [0.72, "#0A6070"],
+        [1, "#08475C"]
+      ]
+    },
+    "glow": true,
+    "ink": "#FFFFFF",
+    "accent": "#FFFFFF"
+  }
+}

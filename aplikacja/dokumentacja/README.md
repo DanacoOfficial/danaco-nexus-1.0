@@ -22,7 +22,7 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | Rejestracja konta z aplikacji i brak zakładania skrzynki | ADR-0108; [ux.md](../../dokumentacja/ux.md) |
 | Poczta bez limitów w klientach | ADR-0109 |
 | Design system (cztery motywy, tokeny, komponenty) | ADR-0009, `packages/design-system` |
-| Marka i generowanie zasobów | ADR-0013, `packages/brand` (`scripts/build-logos.py`, `build-assets.py`) |
+| Marka i generowanie zasobów | ADR-0089 (znak „Wysyłka”, paleta „Głębia”), `packages/brand` (`scripts/build-logos.py`, `build-assets.py`) |
 | Renderowanie HTML wiadomości i pośrednik obrazów | ADR-0020, `apps/web/src/server/image-proxy.ts` |
 | Desktop (Tauri 2) | ADR-0005, `apps/desktop` |
 | Mobile (Expo) | ADR-0006, `apps/mobile` (scenariusze Maestro: `.maestro/`) |
