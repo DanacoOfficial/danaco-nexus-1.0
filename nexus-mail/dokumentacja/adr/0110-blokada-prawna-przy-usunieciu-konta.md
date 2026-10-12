@@ -27,8 +27,8 @@ push, zgoda rezerwacji, grupy i domeny oraz pozostałe skrzynki konta. To było 
    autoryzacje OAuth, zgoda rezerwacji, klucze WKD, grupy, własne domeny, urządzenia push, znacznik wylogowania, wiersz konta oraz wpisy audytu, śladu i dziennika
    bezpieczeństwa dotyczące usuwanych adresów są usuwane od razu. Skrzynka pod blokadą zachowuje pocztę, aliasy, wpisy śladu i audytu swoich adresów.
 2. Wynik zawiera liczbę zatrzymanych skrzynek (`held`). Gdy jest większa od zera, trasy odpowiadają `409 legal-hold`: zdarzenie `konto_usuniete` (Home powtarza je po
-   1, 10, 60 minutach, potem co godzinę) i `DELETE /v1/service/accounts/{sub}`. Powtórzenie nie zmienia już niczego, więc jest bezpieczne; dopóki nic nie zostało usunięte,
-   nie dopisuje wpisu `account.purge`.
+   1, 10, 60 minutach, potem co godzinę) i `DELETE /v1/service/accounts/{sub}`. Powtórzenie nie zmienia już niczego, więc jest bezpieczne. Neutralny wpis `account.purge` powstaje, gdy nic nie zostaje albo usunięto skrzynkę lub wiadomość z kolejki;
+   samo usunięcie kluczy WKD, urządzeń push, kont zewnętrznych, grup i domen przy zatrzymanej skrzynce wpisu nie tworzy, żeby powtórzenia zdarzenia nie zapełniały dziennika.
 3. Zadanie `sync-accounts` dla konta nieznanego Home usuwa to, co wolno, liczy je jako `held` i zapisuje sprawdzenie, a po zdjęciu blokady usuwa skrzynkę
    w kolejnym przebiegu (co dobę na konto, wcześniej przy ponowieniu zdarzenia przez Home). Skrzynka pod blokadą pozostaje właścicielem swojego `sub`, więc zadanie ją znajduje.
 4. Zadanie `sync-accounts` usuwa też rezerwacje adresów, których okres karencji minął (`released_addresses`). Wiersz zawiera tylko adres i datę, więc nie zostaje po nim ślad,

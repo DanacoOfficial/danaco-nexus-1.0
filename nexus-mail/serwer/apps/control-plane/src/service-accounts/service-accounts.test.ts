@@ -226,11 +226,11 @@ describe('account events of Nexus Home', () => {
     for (const table of ['push_devices', 'wkd_keys', 'booking_grants']) {
       expect((await h.pool.query(`SELECT * FROM ${table} WHERE owner_subject = $1`, [SUB])).rows).toEqual([]);
     }
-    expect((await api().get('/v1/mailboxes').query({ owner: SUB }).set(h.auth).expect(200)).body).toHaveLength(1);
-    // Nothing was removed, so the repeats left no record.
     expect(
-      (await h.pool.query("SELECT * FROM audit_log WHERE action = 'account.purge'")).rows,
-    ).toEqual([]);
+      (await api().get('/v1/mailboxes').query({ owner: SUB }).set(h.auth).expect(200)).body,
+    ).toHaveLength(1);
+    // Nothing was removed, so the repeats left no record.
+    expect((await h.pool.query("SELECT * FROM audit_log WHERE action = 'account.purge'")).rows).toEqual([]);
 
     await api()
       .put(`/v1/mailboxes/${created.body.id}/legal-hold`)

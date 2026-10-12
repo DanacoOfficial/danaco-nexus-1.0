@@ -22,12 +22,8 @@ export interface AccountPurge {
 
 /** The refusal callers answer with while a mailbox of the account is kept under legal hold (Home repeats the event). */
 export function legalHoldKept(): DomainProblem {
-  return new DomainProblem(
-    409,
-    'legal-hold',
-    'A mailbox of the account is under legal hold',
-    'The rest of the account is removed; the mailbox stays until the hold is lifted.',
-  );
+  const detail = 'The rest of the account is removed; the mailbox stays until the hold is lifted.';
+  return new DomainProblem(409, 'legal-hold', 'A mailbox of the account is under legal hold', detail);
 }
 
 /**
@@ -55,7 +51,11 @@ export class AccountPurgeService {
    * person, so it keeps its mail, aliases and trace until an administrator lifts the hold, and the account sync
    * job (or the repeated event of Home) removes it then. Everything else of the account goes at once.
    */
-  async purge(subject: string, actor: string, options: { releaseUnused?: boolean } = {}): Promise<AccountPurge> {
+  async purge(
+    subject: string,
+    actor: string,
+    options: { releaseUnused?: boolean } = {},
+  ): Promise<AccountPurge> {
     const views = await this.mailboxes.listByOwner(subject);
     const held = views.filter((view) => view.legalHold);
     const removable = views.filter((view) => !view.legalHold);
@@ -65,7 +65,11 @@ export class AccountPurgeService {
     for (const view of removable) {
       try {
         // A mailbox that never held mail and is removed on the request of the unsaved registration is not reserved.
-        await this.mailboxes.remove(view.id, STEPS_ACTOR, !(options.releaseUnused === true && view.usedBytes === 0));
+        await this.mailboxes.remove(
+          view.id,
+          STEPS_ACTOR,
+          !(options.releaseUnused === true && view.usedBytes === 0),
+        );
         mailboxes += 1;
       } catch (error) {
         // Removed meanwhile by the other path (event and sync job): nothing is left of it.
