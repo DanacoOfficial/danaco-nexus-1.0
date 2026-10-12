@@ -31,7 +31,8 @@ Logika wspólna aplikacji natywnych Nexus Mail: desktopu (`apps/desktop`) i apli
 | `actions`, `message-tools`, `categories` | zmiany wiadomości (przeczytana, gwiazdka, archiwum, kosz, spam, przeniesienie), przypięcie, termin, odłożenie, kategorie |
 | `message-view`, `eml-import`, `remote-images`, `server-proxy` | model otwartej wiadomości, załączniki, obrazy osadzone, zapis i odczyt `.eml`, obrazy i kalendarze z adresu przez pośrednika serwera (ADR-0077, ADR-0086) |
 | `composer`, `compose-seed`, `compose-session` | pola redaktora, odpowiedź, przekazanie, `mailto:`, szkice, autozapis, wysyłka z oknem cofnięcia |
-| `uploads`, `local-blobs` | kolejka przesyłu załączników z postępem, ponowieniem i rejestrem fragmentów; pliki szyfrowanej wiadomości trzymane na urządzeniu aż do wysłania (ADR-0096) |
+| `message-source` | źródło wiadomości do okna „Pokaż źródło” (desktop, telefon): początek do 200 000 bajtów i uwaga o pliku `.eml` |
+| `uploads`, `local-blobs` | kolejka przesyłu załączników z postępem, ponowieniem i rejestrem fragmentów (w przeglądarce w pamięci przeglądarki, na telefonie w pamięci okna); pliki szyfrowanej wiadomości trzymane na urządzeniu aż do wysłania (ADR-0096) |
 | `calendar`, `calendar-save`, `ics`, `invitations`, `reminders`, `event-editor`, `task-editor`, `contact-editor`, `modules` | wydarzenia (zakresy, formularz, zaproszenia), plik `.ics`, zadania, kontakty, przypomnienia (ADR-0087) |
 | `note-markdown`, `plain-notes` | notatka pisana znacznikami zapisywana jako HTML formatu notatek (telefon) oraz notatki tekstowe |
 | `automation` | reguły, odpowiedź automatyczna i ich zapis jako skrypt Sieve `nexus-rules` |
