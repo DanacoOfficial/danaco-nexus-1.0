@@ -37,50 +37,53 @@ export function SecurityEvents({ client, t, onError }: Omit<PanelProps, 'organiz
     onError,
     true,
   );
+  const forbidden = state.status === 'failed' && state.forbidden;
   const label = useMemo(() => (event: string) => t[eventLabelKey(event)], [t]);
   return (
     <section aria-label={t.securityEvents} className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">{t.securityEvents}</h2>
       <p className="text-muted">{t.securityEventsNote}</p>
-      <form
-        aria-label={t.auditFilters}
-        className="flex flex-wrap items-end gap-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-        }}
-      >
-        <Select
-          label={t.securityPeriod}
-          value={String(period)}
-          options={SECURITY_PERIODS.map((days) => ({ value: String(days), label: t[PERIOD_LABELS[days]] }))}
-          onChange={(event) => {
-            setPeriod(Number(event.target.value) as SecurityPeriod);
-          }}
-        />
-        <Input
-          className="w-44"
-          label={t.securityAccountPart}
-          value={filters.account}
-          onChange={(event) => {
-            setFilters({ ...filters, account: event.target.value });
-          }}
-        />
-        <Input
-          className="w-44"
-          label={t.securityEventPart}
-          value={filters.event}
-          onChange={(event) => {
-            setFilters({ ...filters, event: event.target.value });
-          }}
-        />
-        <Button
-          onClick={() => {
-            setFilters(NO_SECURITY_FILTERS);
+      {forbidden ? null : (
+        <form
+          aria-label={t.auditFilters}
+          className="flex flex-wrap items-end gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
           }}
         >
-          {t.clearFilters}
-        </Button>
-      </form>
+          <Select
+            label={t.securityPeriod}
+            value={String(period)}
+            options={SECURITY_PERIODS.map((days) => ({ value: String(days), label: t[PERIOD_LABELS[days]] }))}
+            onChange={(event) => {
+              setPeriod(Number(event.target.value) as SecurityPeriod);
+            }}
+          />
+          <Input
+            className="w-44"
+            label={t.securityAccountPart}
+            value={filters.account}
+            onChange={(event) => {
+              setFilters({ ...filters, account: event.target.value });
+            }}
+          />
+          <Input
+            className="w-44"
+            label={t.securityEventPart}
+            value={filters.event}
+            onChange={(event) => {
+              setFilters({ ...filters, event: event.target.value });
+            }}
+          />
+          <Button
+            onClick={() => {
+              setFilters(NO_SECURITY_FILTERS);
+            }}
+          >
+            {t.clearFilters}
+          </Button>
+        </form>
+      )}
       <ResourceView state={state} t={t} onRetry={reload} forbiddenText={t.platformOnly}>
         {(events: SecurityEvent[]) => {
           const shown = filterSecurityEvents(events, filters, label);

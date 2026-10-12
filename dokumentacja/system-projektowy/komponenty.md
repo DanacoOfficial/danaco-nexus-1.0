@@ -57,6 +57,7 @@ Zasady wspólne:
   aplikacji już oczyszczona i odizolowana
   ([decyzja: renderowanie treści HTML wiadomości](../adr/0020-renderowanie-html.md)).
 - Przyciski mają `type="button"`, żeby nie wysyłały formularza przypadkiem.
+- Komponent z hookami stanu, efektów albo kontekstu (`useState`, `useEffect`, `createContext`) zaczyna się dyrektywą `'use client'`; dzięki temu kod serwerowy aplikacji Next.js może importować zbiorczy punkt wejścia (`@nexus-mail/design-system/web`) bez błędu budowy.
 
 ---
 
