@@ -39,7 +39,7 @@ cykliczna świeciłaby na czerwono przy każdym przebiegu (brak kopii) albo nie 
 
    account default : powiadomienia
    ```
-4. `/etc/aliases`: `root: <adres właściciela>` (drugi adres po przecinku, jeśli ma być druga osoba).
+4. `/etc/aliases`: `root: support@danaco-nexus.pl` (adres alarmów rozstrzygnięty decyzją właściciela 48; drugi adres po przecinku, jeśli ma być druga osoba).
    `mdadm.conf` (`MAILADDR root`) i `smartd.conf` (`-m root`) zostają bez zmian — alias kieruje je dalej.
 5. `sudo install -m 755 -o root -g root platforma/kontrole/danaco-powiadom /usr/local/sbin/danaco-powiadom`
 6. Jednostki: render (`platforma/jednostki/renderuj.py --wartosci platforma/kontrole/wartosci-ns341156.env --do /tmp/jednostki`),
