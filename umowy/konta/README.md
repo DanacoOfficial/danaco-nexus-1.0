@@ -1,22 +1,97 @@
-# Umowa kont Nexus Home
+# Danaco Nexus 1.0 — Umowa kont Nexus Home
 
-## Cel
-Opis (OpenAPI 3.1) tego, czego aplikacje Nexus, Nexus One i Nexus Mail używają od Nexus Home: logowanie OIDC (odkrywanie, authorize z PKCE, token, userinfo, revoke, end-session, JWKS), roszczenia tokenów, punkty „kto to jest i czy ma dostęp", rozliczenie pracy w aplikacji (plan i limity, kredyty; kont próbnych i gościa nie ma), wyszukiwanie konta po adresie dla zaufanych usług, wysyłanie back-channel logout do aplikacji oraz trasy panelu konta Home (sesje, dziennik bezpieczeństwa, logowanie zewnętrzne Google i Microsoft, SAML organizacji), które wołają strony Home, a nie aplikacje. Pole `x-stan` przy operacjach i schematach oddziela to, co działa w Home (`zaimplementowane`), od propozycji (`zaproponowane`: odbiór odpowiedzi SAML `/saml/{organizacja}/acs`, który odpowiada 503 do czasu zatwierdzenia biblioteki podpisu XML). Witryna Nexusa (`nexus-web`) ma adresy powrotu od adresu aplikacji etapu (`NEXUS_HOME_ADRESY_APLIKACJI`), klienci Nexus Mail — z konfiguracji etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`); zakres `nexus.mail` daje token dla odbiorcy `nexus-mail`.
+| | |
+|---|---|
+| **Produkt** | Danaco Nexus 1.0 |
+| **Rodzaj** | Platforma aplikacji: Nexus, Nexus Home, Nexus One, Nexus Mail i usługi wspólne |
+| **Opis** | Platforma łączy asystenta pracy z agentem AI (Nexus), konta, plany i płatności (Nexus Home), przeglądarkę (Nexus One) oraz pocztę (Nexus Mail) w jednym koncie. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Dariusz Naharnowicz |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Kto korzysta
-Zespoły aplikacji przy przejściu na logowanie kontem Home (etap 4) oraz zaplecze Nexus Home, które musi pozostać zgodne z tym opisem.
+**Informacje szczegółowe dokumentu:**
 
-## Wykaz
+| | |
+|---|---|
+| **Tytuł** | Umowa kont Nexus Home |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Odbiorcy** | deweloper · zespoły aplikacji |
+| **Przeznaczenie** | Opisuje umowę (OpenAPI 3.1), której Nexus Home udostępnia aplikacjom logowanie, dostęp, plan i limity, rozliczenie, rejestrację i zdarzenia konta, oraz sposób sprawdzania zgodności |
+| **Zakres** | logowanie OIDC, roszczenia tokenów, dostęp, rozliczenie, wyszukiwanie konta, back-channel logout, panel konta Home, rejestracja, zdarzenia konta; testy zgodności |
+| **Poza zakresem** | usuwanie danych Sync — [Umowa usuwania i widoku danych Sync](../sync/README.md); skrzynki — [Umowa skrzynek](../skrzynki/README.md) |
+| **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
+| **Dokumenty powiązane** | [Umowa usuwania i widoku danych Sync](../sync/README.md) · [Umowa skrzynek](../skrzynki/README.md) · [Umowa Nexus z aplikacjami](../nexus-one/README.md) · [Umowa asystenta](../asystent/README.md) · [Umowa rodzin i organizacji](../rodzina-firma/README.md) · [Testy end-to-end platformy](../../testy-e2e/README.md) |
+| **Źródła normatywne** | `umowy/konta/openapi.yaml` · `umowy/konta/testy/` · kod Nexus Home (`NEXUS_HOME_KOD`) |
+| **Zasada nadrzędna** | Specyfikacja i zaplecze Home zmieniają się razem; niezgodność wykrywają testy zgodności |
+
+---
+
+## Spis treści
+
+1. [Cel](#1-cel)
+2. [Kto korzysta](#2-kto-korzysta)
+3. [Wykaz](#3-wykaz)
+4. [Testy](#4-testy)
+5. [Konfiguracja Home dla aplikacji](#5-konfiguracja-home-dla-aplikacji)
+6. [Zmiany wydane aplikacjom](#6-zmiany-wydane-aplikacjom)
+7. [Zakres umowy względem kodu Home](#7-zakres-umowy-względem-kodu-home)
+8. [Rejestracja, usunięcie konta i dane ponad plan](#8-rejestracja-usunięcie-konta-i-dane-ponad-plan)
+9. [Sprzątanie](#9-sprzątanie)
+10. [Kryteria odbioru](#10-kryteria-odbioru)
+
+---
+
+## 1. Cel
+
+Opis (OpenAPI 3.1) tego, czego aplikacje Nexus, Nexus One i Nexus Mail używają od Nexus Home:
+
+| Obszar | Zawartość |
+|---|---|
+| logowanie OIDC | odkrywanie, authorize z PKCE, token, userinfo, revoke, end-session, JWKS |
+| roszczenia tokenów | pola tokenów dostępu i tożsamości |
+| dostęp | punkty „kto to jest i czy ma dostęp” |
+| rozliczenie | praca w aplikacji: plan i limity, kredyty; kont próbnych i gościa nie ma |
+| wyszukiwanie | konto po adresie, dla zaufanych usług |
+| wylogowanie | wysyłanie back-channel logout do aplikacji |
+| panel konta Home | sesje, dziennik bezpieczeństwa, logowanie zewnętrzne Google i Microsoft, SAML organizacji — trasy, które wołają strony Home, a nie aplikacje |
+| rejestracja i zdarzenia konta | rejestracja z adresem `@nexus.mail.pl`, sprawdzenie dostępności adresu, zdarzenia `konto_usuniete` i `dane_ponad_plan_do_usuniecia` (rozdz. 8) |
+
+Pole `x-stan` przy operacjach i schematach oddziela to, co działa w Home (`zaimplementowane`), od propozycji
+(`zaproponowane`): odbiór odpowiedzi SAML `/saml/{organizacja}/acs` odpowiada 503 do czasu zatwierdzenia biblioteki
+podpisu XML. Witryna Nexusa (`nexus-web`) ma adresy powrotu od adresu aplikacji etapu (`NEXUS_HOME_ADRESY_APLIKACJI`),
+klienci Nexus Mail — z konfiguracji etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`); zakres `nexus.mail` daje token dla
+odbiorcy `nexus-mail`.
+
+---
+
+## 2. Kto korzysta
+
+| Odbiorca | Do czego |
+|---|---|
+| Zespoły aplikacji | przejście na logowanie kontem Home |
+| Zaplecze Nexus Home | pozostaje zgodne z tym opisem |
+
+---
+
+## 3. Wykaz
+
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `openapi.yaml` | specyfikacja umowy | ręcznie, razem ze zmianą w Home | tak |
 | `.spectral.yaml` | reguły lintu specyfikacji (spectral) | ręcznie | tak |
 | `pyproject.toml` | zależności testów zgodności | ręcznie | tak |
 | `testy/` | testy specyfikacji i zgodności zaplecza Home z nią | ręcznie | tak |
-| `.venv/` | środowisko testów | polecenie z sekcji „Testy" | nie (w `.gitignore`) |
+| `.venv/` | środowisko testów | polecenie z rozdz. 4 | nie (w `.gitignore`) |
+| `README.md` | ten opis | ręcznie | tak |
 
-## Testy
-Testy uruchamiają zaplecze Nexus Home z gałęzi/katalogu Home (`NEXUS_HOME_KOD`) na tymczasowej bazie SQLite w `$TMPDIR` i porównują odpowiedzi ze specyfikacją.
+---
+
+## 4. Testy
+
+Testy uruchamiają zaplecze Nexus Home z gałęzi lub katalogu Home (`NEXUS_HOME_KOD`) na tymczasowej bazie SQLite w
+`$TMPDIR` i porównują odpowiedzi ze specyfikacją.
 
 ```bash
 cd umowy/konta
@@ -25,15 +100,18 @@ uv pip install --python .venv/bin/python -e "$NEXUS_HOME_KOD/backend" aiosqlite 
 .venv/bin/pytest
 ```
 
-`NEXUS_HOME_KOD` to katalog repozytorium nexus-home (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus-home` albo jego worktree). Bramka: `BRAMKA_PYTHON=$PWD/.venv/bin/python bramka umowy/konta`.
+`NEXUS_HOME_KOD` to katalog repozytorium nexus-home (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus-home`
+albo jego drzewo robocze). Bramka: `BRAMKA_PYTHON=$PWD/.venv/bin/python bramka umowy/konta`.
 
-Co sprawdzają testy:
-- `test_specyfikacja.py` — poprawność OpenAPI 3.1, `x-stan` przy każdej operacji, zgodność wyliczeń (aplikacje, klienci, zakresy) ze stałymi w kodzie Home;
-- `test_zgodnosc.py` — pełne logowanie na prawdziwym zapleczu (authorize, token, odświeżenie, userinfo, dostęp tokenem i kluczem aplikacji, grupa konta w oświadczeniach i dostępie, wylogowanie, zmiana hasła, blokada) i walidacja każdej odpowiedzi (status, nagłówki, treść) względem specyfikacji; test przypominający o zmianie `x-stan`, gdy Home zacznie ogłaszać back-channel logout;
-- `test_rozliczenie.py` — logowanie klientem `nexus-web` (adres powrotu i strona po wylogowaniu na hoście Nexusa, wymiana z kluczem aplikacji), rozliczenie konta, sprawdzenie przed zleceniem, obciążenie jednorazowe po kluczu, konta próbne i błędy tych punktów;
-- `test_schemathesis.py` — Schemathesis na działającym procesie Home: wygenerowane żądania, odpowiedzi zgodne z umową, brak błędów 500.
+| Plik testu | Co sprawdza |
+|---|---|
+| `test_specyfikacja.py` | poprawność OpenAPI 3.1, `x-stan` przy każdej operacji, zgodność wyliczeń (aplikacje, klienci, zakresy) ze stałymi w kodzie Home, zdarzenia konta, rejestracja, brak limitów poczty w `LimityPlanu`, zgodność `x-stan` z obecnością nazw zdarzeń w kodzie Home |
+| `test_zgodnosc.py` | pełne logowanie na prawdziwym zapleczu (authorize, token, odświeżenie, userinfo, dostęp tokenem i kluczem aplikacji, grupa konta w oświadczeniach i dostępie, wylogowanie, zmiana hasła, blokada) i walidacja każdej odpowiedzi (status, nagłówki, treść) względem specyfikacji; test przypominający o zmianie `x-stan`, gdy Home zacznie ogłaszać back-channel logout |
+| `test_rozliczenie.py` | logowanie klientem `nexus-web` (adres powrotu i strona po wylogowaniu na hoście Nexusa, wymiana z kluczem aplikacji), rozliczenie konta, sprawdzenie przed zleceniem, obciążenie jednorazowe po kluczu, konta próbne i błędy tych punktów |
+| `test_schemathesis.py` | Schemathesis na działającym procesie Home: wygenerowane żądania, odpowiedzi zgodne z umową, brak błędów 500 |
 
 Narzędzia kontroli samej specyfikacji (programy serwera):
+
 ```bash
 spectral lint openapi.yaml --fail-severity=warn
 oasdiff validate openapi.yaml
@@ -41,30 +119,72 @@ openapi-generator validate -i openapi.yaml
 oasdiff breaking <stara> openapi.yaml --fail-on ERR   # przed zmianą wydaną aplikacjom
 ```
 
-## Konfiguracja Home dla aplikacji
-- `NEXUS_HOME_KLUCZE_APLIKACJI` — skróty kluczy serwerów aplikacji (`nexus-home-cli klucz-aplikacji <aplikacja>`); klucz otwiera `/api/dostep/konta/…`, rozliczenie, kredyty i (tylko `nexus`) konta próbne.
-- `NEXUS_HOME_ADRESY_APLIKACJI` — adresy aplikacji na własnych hostach, np. `{"nexus": "https://nexus.danaco-nexus.pl"}`; bez wpisu klient `nexus-web` nie zaloguje (authorize odpowiada 400).
+---
 
-## Zmiany wydane aplikacjom
-`oasdiff breaking` względem poprzedniej wersji zgłasza dodanie `nexus-web` do wyliczenia klientów w treści tokenów (`response-property-enum-value-added`). Token z `client_id`/`aud` równym `nexus-web` dostaje wyłącznie klient `nexus-web`, więc istniejący klienci Nexus One takiej wartości nie zobaczą.
+## 5. Konfiguracja Home dla aplikacji
 
-## Sprzątanie
-Środowisko `.venv/` można usunąć i odtworzyć. Zmiana umowy idzie razem ze zmianą w Nexus Home i testami; zmianę łamiącą sprawdza `oasdiff breaking`.
+| Zmienna | Znaczenie |
+|---|---|
+| `NEXUS_HOME_KLUCZE_APLIKACJI` | skróty kluczy serwerów aplikacji (`nexus-home-cli klucz-aplikacji <aplikacja>`); klucz otwiera `/api/dostep/konta/…`, rozliczenie, kredyty i (tylko `nexus`) konta próbne |
+| `NEXUS_HOME_ADRESY_APLIKACJI` | adresy aplikacji na własnych hostach, w postaci `{"nexus": "https://nexus.danaco-nexus.pl"}`; bez wpisu klient `nexus-web` nie zaloguje (authorize odpowiada 400) |
 
-## Odpowiedź dostępu po scaleniu `dostep-plan-limity`
-Schemat `Dostep` (odpowiedzi `/api/dostep/*`) opisuje stan Home `main`: `plan` zawsze podany dla konta aktywnego i wymagane pole `limity`; oba pola mają `x-stan: zaimplementowane`. Testy zgodności `test_zgodnosc.py` na `main` Home nie wymagają już wskazywania gałęzi.
+---
 
-## Zgodność z gałęzią `realizacja-nexus-home`
-Umowa opisuje kod Home z gałęzi `realizacja-nexus-home` (drugi składnik, `acr`/`amr`, `prompt=login`, `max_age`, `acr_values`,
-back-channel logout, trasy sesji, dziennika, logowania zewnętrznego i SAML, wyszukiwanie konta). Do jej scalenia z `main` Home
-testy zgodności kierują na drzewo tej gałęzi zmienną `NEXUS_HOME_KOD` (`worktrees/nexus-home/realizacja-nexus-home`); na samym
-`main` Home część testów (odkrywanie z polami `backchannel_logout_*`, `acr_values_supported`) wskazałaby różnicę.
+## 6. Zmiany wydane aplikacjom
 
-## Rejestracja, usunięcie konta i dane ponad plan (decyzje 33–37)
-Operacje `zalozKonto` (`POST /api/konto/rejestracja`), `sprawdzDostepnoscAdresu` i webhook `zdarzeniaKonta` (zdarzenia `konto_usuniete` i
-`dane_ponad_plan_do_usuniecia`) mają `x-stan: zaimplementowane`: umowa jest wyrównana do kodu Home z gałęzi `realizacja-2-home` (commity `9b922dac`
-i `b6522430`). Rejestracja przyjmuje `adres`, `nazwa` albo dawne `email` (`name` i `plan` opcjonalne), a odpowiedź 201 niesie `dalej`, `plan_do_zakupu`
-i `platnosc_url` (strona planów, nie sesja Stripe). Zdarzenia przychodzą z nagłówkiem `X-Nexus-Sekret` na adres każdej aplikacji (Nexus
-`/api/wewnetrzne/zdarzenia-konta`, Sync i Mail `/wewnetrzne/zdarzenia-konta`; Home uznaje 200, 202 i 204) i są ponawiane do skutku. Test
-`test_specyfikacja.py` pilnuje zgodności `x-stan` z obecnością nazw zdarzeń w kodzie Home (zmienna `NEXUS_HOME_KOD` kieruje go na drzewo gałęzi). Poczta nie ma limitów
-wysyłania i odbierania, więc `LimityPlanu` nie zawiera limitów poczty.
+Polecenie `oasdiff breaking` względem poprzedniej wersji zgłasza dodanie `nexus-web` do wyliczenia klientów w treści
+tokenów (`response-property-enum-value-added`). Token z `client_id` i `aud` równym `nexus-web` dostaje wyłącznie klient
+`nexus-web`, więc istniejący klienci Nexus One takiej wartości nie zobaczą.
+
+---
+
+## 7. Zakres umowy względem kodu Home
+
+| Obszar | Stan |
+|---|---|
+| odpowiedź dostępu | schemat `Dostep` (odpowiedzi `/api/dostep/*`) opisuje stan Home `main`: `plan` zawsze podany dla konta aktywnego i wymagane pole `limity`; oba pola mają `x-stan: zaimplementowane` |
+| gałąź `realizacja-nexus-home` | umowa opisuje jej kod Home: drugi składnik, `acr`/`amr`, `prompt=login`, `max_age`, `acr_values`, back-channel logout, trasy sesji, dziennika, logowania zewnętrznego i SAML, wyszukiwanie konta |
+| wskazanie kodu Home | testy zgodności czytają kod z katalogu `NEXUS_HOME_KOD`; do scalenia gałęzi z `main` Home wskazuje się drzewo gałęzi (`worktrees/nexus-home/realizacja-nexus-home`), bo część testów (odkrywanie z polami `backchannel_logout_*`, `acr_values_supported`) na samym `main` wskazałaby różnicę |
+
+---
+
+## 8. Rejestracja, usunięcie konta i dane ponad plan
+
+Operacje `zalozKonto` (`POST /api/konto/rejestracja`), `sprawdzDostepnoscAdresu` i webhook `zdarzeniaKonta` (zdarzenia
+`konto_usuniete` i `dane_ponad_plan_do_usuniecia`) mają `x-stan: zaimplementowane`: umowa jest wyrównana do kodu Home z
+gałęzi `realizacja-2-home`.
+
+| Aspekt | Treść |
+|---|---|
+| Rejestracja | przyjmuje `adres`, `nazwa` albo dawne `email` (`name` i `plan` opcjonalne); odpowiedź 201 niesie `dalej`, `plan_do_zakupu` i `platnosc_url` (strona planów, nie sesja Stripe) |
+| Odbiorcy zdarzeń | z nagłówkiem `X-Nexus-Sekret` (osobny sekret na aplikację) na adres każdej aplikacji: Nexus `/api/wewnetrzne/zdarzenia-konta`, Sync i Mail `/wewnetrzne/zdarzenia-konta`; Home uznaje 200, 202 i 204 |
+| Ponawianie | po 1, 10 i 60 minutach, potem co godzinę do skutku; odmowa trwała (400, 404, 410, 422) kończy ponawianie |
+| Blokada prawna | Nexus Mail odpowiada 409 `legal-hold`, gdy skrzynka jest pod blokadą prawną; to odpowiedź ponawialna |
+| Poczta | bez limitów wysyłania i odbierania, więc `LimityPlanu` nie zawiera limitów poczty |
+| Test | `test_specyfikacja.py` pilnuje zgodności `x-stan` z obecnością nazw zdarzeń w kodzie Home (zmienna `NEXUS_HOME_KOD` kieruje go na drzewo gałęzi) |
+
+---
+
+## 9. Sprzątanie
+
+Środowisko `.venv/` można usunąć i odtworzyć. Zmiana umowy idzie razem ze zmianą w Nexus Home i testami; zmianę łamiącą
+sprawdza `oasdiff breaking`.
+
+---
+
+## 10. Kryteria odbioru
+
+| Warunek sprawdzalny | Sposób sprawdzenia |
+|---|---|
+| Specyfikacja jest poprawnym OpenAPI 3.1 | `test_specyfikacja.py`, `spectral lint openapi.yaml --fail-severity=warn` |
+| Zaplecze Home odpowiada zgodnie ze specyfikacją | `test_zgodnosc.py`, `test_schemathesis.py` |
+| Zmiana nie łamie aplikacji | `oasdiff breaking <stara> openapi.yaml --fail-on ERR` |
+
+---
+
+*Koniec dokumentu. Umowa kont Nexus Home — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Danaco Nexus 1.0 — platforma aplikacji · v1.0 · status Deweloperski*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: repozytorium nie ma pliku licencji produktu [DO DECYZJI OPERATORA]. Kontakt: support@danaco-group.pl*
