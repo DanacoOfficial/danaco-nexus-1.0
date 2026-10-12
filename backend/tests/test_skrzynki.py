@@ -1,8 +1,8 @@
 """Moduł skrzynek: odesłanie do skrzynki konta Home, limit miejsca, hasła aplikacji, usuwanie (atrapa
 Stalwarta).
 
-Nexus nie zakłada skrzynek: skrzynkę ma konto od rejestracji w Nexus Home. Testy
-skrzynek założonych wcześniej korzystają z ``zaloz_skrzynke`` z ``skrzynki_pomoc`` (stan sprzed rejestracji w Home).
+Nexus nie zakłada skrzynek: skrzynkę ma konto od rejestracji w Nexus Home. Testy skrzynek założonych
+wcześniej korzystają z ``zaloz_skrzynke`` z ``skrzynki_pomoc`` (stan sprzed rejestracji w Home).
 """
 
 # Wspólne fikstury z skrzynki_pomoc są importowane i używane jako parametry testów.

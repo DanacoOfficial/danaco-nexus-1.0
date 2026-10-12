@@ -240,7 +240,7 @@ Jednakowe dla wszystkich kont, niezależne od planu; realizuje je plan konfigura
 | adresatów w jednej wiadomości | 100 |
 | rozmiar wiadomości | 50 MiB |
 
-Poza tymi dwoma zabezpieczeniami protokołu poczta nie ma limitów — ani na konto, ani na
+Decyzja właściciela z 12.10.2026: poza tymi dwoma zabezpieczeniami protokołu poczta nie ma limitów — ani na konto, ani na
 godzinę czy dobę, ani zależnych od stażu skrzynki albo planu (plan hosta `deploy/poczta/konfiguracja.ndjson` nie ma
 progu nowych skrzynek). Powtarzającym się nadużyciem zajmuje się procedura z rozdz. 6.3.
 
@@ -262,8 +262,8 @@ powstaje obowiązek rejestracyjny operatora telekomunikacyjnego i w jakim zakres
 komunikacji. Stanowisko właściciela z 20.09.2026 (wiążące do czasu opinii): hosting i skrzynka jako przestrzeń i
 narzędzie w ramach usługi głównej nie są działalnością telekomunikacyjną; Danaco gwarantuje ochronę danych przed
 dostępem osób trzecich, zachowanie danych do 30 dni po zakończeniu usługi i natychmiastowe skasowanie przy
-usunięciu konta. Operator odpowiada też za podprzetwarzających (dostawca serwera) — umowa powierzenia w
-[`../zgodnosc/DPA.md`](../zgodnosc/DPA.md).
+usunięciu konta. Operator odpowiada też za podprzetwarzających (dostawca serwera — OVH) — standardową umowę powierzenia
+użytkownik przyjmuje przy zakładaniu konta w Nexus Home ([`../zgodnosc/DPA.md`](../zgodnosc/DPA.md)).
 
 ## 7. Etapy wdrożenia
 

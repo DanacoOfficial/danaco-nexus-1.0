@@ -324,7 +324,7 @@ def _home_klucz(dzialanie: str, wejscie: str = "") -> str:
     if not klucz:
         raise ValueError("Na wejściu nie ma klucza aplikacji (wiersz zaczynający się od nxa_).")
     if plik.is_file() and os.access(plik, os.W_OK) and not os.access(plik.parent, os.W_OK):
-        # Katalog sekretów etapu należy do roota, a plik do konta usług: zapis w miejscu (prawa pliku bez zmian).
+        # Katalog sekretów etapu należy do roota, a plik do konta usług: zapis w miejscu.
         with plik.open("w", encoding="utf-8") as zapis:
             zapis.write(klucz + "\n")
         return f"Zapisano klucz aplikacji Nexus Home: {plik} (prawa bez zmian)."

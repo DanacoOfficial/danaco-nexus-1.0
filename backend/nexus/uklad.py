@@ -5,8 +5,8 @@ Układ projektu: ``<projekt>/environments/<production|staging>/nexus`` z ``app``
 Poprzedni układ ``<projekt>/nexus/<produkcja|przedsionek>`` z ``biezaca``/``wersja``, ``konfiguracja/``
 i ``dane/`` oraz ``<projekt>/nexus/wersje`` jest rozpoznawany, dopóki serwer stoi na nim.
 Etap wynika z katalogu danych (``NEXUS_DATA_DIR``). Zmienne ``NEXUS_PROJEKT_DIR``,
-``NEXUS_KONFIGURACJA_DIR``, ``NEXUS_SEKRETY_DIR``, ``NEXUS_PRODUKCJA_DIR``, ``NEXUS_PLATFORMA_DIR`` i ``NEXUS_WERSJE_DIR``
-nadpisują wartości wyznaczone z układu.
+``NEXUS_KONFIGURACJA_DIR``, ``NEXUS_SEKRETY_DIR``, ``NEXUS_PRODUKCJA_DIR``, ``NEXUS_PLATFORMA_DIR``
+i ``NEXUS_WERSJE_DIR`` nadpisują wartości wyznaczone z układu.
 """
 
 from __future__ import annotations
@@ -84,11 +84,12 @@ def katalog_konfiguracji(dane: Path | str) -> Path:
 
 
 def katalog_sekretow(dane: Path | str) -> Path:
-    """Katalog sekretów etapu: pojedyncze sekrety (klucze, tokeny, ``poczta-systemowa.json``) obok plików ``*.env``.
+    """Katalog sekretów etapu: pojedyncze sekrety (klucze, tokeny, poczta systemowa) i pliki ``*.env``.
 
     W układzie projektu to ``<NEXUS_SEKRETY_DIR>/<production|staging>`` (domyślnie
-    ``/etc/danaco/secrets/danaco-nexus-1.0/nexus``), tak samo jak ``nexus_sekrety_etapu`` w ``deploy/uklad.sh``.
-    W poprzednim układzie i poza układem etapów sekrety zostają w katalogu konfiguracji (``katalog_konfiguracji``).
+    ``/etc/danaco/secrets/danaco-nexus-1.0/nexus``), tak samo jak ``nexus_sekrety_etapu`` w
+    ``deploy/uklad.sh``. W poprzednim układzie i poza układem etapów sekrety zostają w katalogu
+    konfiguracji (``katalog_konfiguracji``).
     """
     uklad = uklad_etapu(dane)
     if uklad is not None and uklad.nowy:

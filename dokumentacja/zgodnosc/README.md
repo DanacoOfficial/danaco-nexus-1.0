@@ -135,8 +135,8 @@ które wymagają decyzji właściciela i opinii radcy prawnego, zanim Home je op
 | Sprawa | Dlaczego |
 |---|---|
 | Brzmienie zgody na wizerunek w polityce Home | podstawa rozstrzygnięta: wyraźna zgoda przy pierwszym użyciu, art. 9 ust. 2 lit. a RODO, z rejestrem zgód i wycofaniem w Ustawieniach (rejestr czynności, „Wizerunek”); do rozstrzygnięcia zostaje tylko opis w polityce Home i opinia radcy o treści okna zgody (`wizerunek.py`) |
-| Umowy powierzenia przetwarzania | art. 28 RODO: z Anthropic, Google, Stripe i dostawcą serwera; stan i co zaakceptować opisuje [DPA.md](DPA.md) |
-| Inspektor ochrony danych | czy wyznaczony; polityka Home nie twierdzi ani że jest, ani że go nie ma |
+| Umowy powierzenia przetwarzania | art. 28 RODO: standardowe umowy Anthropic, Google, Stripe i OVH, które użytkownik przyjmuje polem wyboru przy zakładaniu konta w Nexus Home (decyzja właściciela z 12.10.2026); pole i zapis akceptacji prowadzi Home, do wdrożenia; model i stan opisuje [DPA.md](DPA.md) |
+| Inspektor ochrony danych | nie wyznaczono; stan bez zmiany (rozstrzygnięcie właściciela z 12.10.2026); polityka Home nie twierdzi ani że jest, ani że go nie ma |
 | Rodzaj konta Anthropic, na które zalogowany jest Claude Code CLI | od tego zależy, czy przekazane treści mogą posłużyć do rozwoju modeli |
 | Rozmowa głosowa przez Google Cloud | dziś rozstrzyga o tym obecność klucza Google serwera, a nie osobne ustawienie produktu (rejestr czynności, „rozmowa głosowa”) |
 | Przegląd prawniczy całości | przytoczone przepisy i terminy wymagają potwierdzenia przez radcę prawnego przed publikacją |

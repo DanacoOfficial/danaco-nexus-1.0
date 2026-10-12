@@ -8,7 +8,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-11 |
+| **Data** | 2026-10-12 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -47,7 +47,7 @@ klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 | Siedziba i adres | ul. Gen. J. Hallera 81, 43-400 Cieszyn |
 | Dane rejestrowe | KRS 0000882447, NIP 5482734802, REGON 388115432 (dane potwierdzone przez właściciela 28.09.2026); sąd rejestrowy i kapitał zakładowy — do dopisania z odpisu KRS |
 | Kontakt w sprawach danych | support@danaco-nexus.pl |
-| Inspektor ochrony danych | czeka na decyzję właściciela (umowy powierzenia i inspektor): powołać inspektora albo zapisać, dlaczego art. 37 RODO go nie wymaga — [DPA.md, rozdz. 3](DPA.md#3-decyzje-właściciela) |
+| Inspektor ochrony danych | nie wyznaczono; stan bez zmiany (rozstrzygnięcie właściciela z 12.10.2026) — dokument nie twierdzi ani że inspektor jest, ani że nie jest wymagany; [DPA.md, rozdz. 4](DPA.md#4-stan-spraw-pozostałych) |
 
 ## 2. Czynności przetwarzania
 
@@ -128,7 +128,7 @@ klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 | Czego nie obejmuje | pełna treść plików niepotrzebnych do zadania, baza wiedzy i indeks znaczeniowy, hasła i skróty haseł, tokeny sesji, klucze urządzeń, dane kont i rozliczeń |
 | Miejsce w kodzie | `backend/nexus/agent/runner.py`, `backend/nexus/agent/prompt.py`; praca w przeglądarce — `backend/nexus/tools/przegladarka.py`, `backend/nexus/tworczy/przegladarka.py`; model domyślny i zapasowy — `backend/nexus/config.py` |
 | Odbiorcy | Anthropic |
-| Przekazanie poza EOG | tak — instrument z umowy powierzenia dostawcy; do wpisania po jej akceptacji ([DPA.md](DPA.md), czeka na decyzję właściciela o umowach powierzenia) |
+| Przekazanie poza EOG | tak — instrument ze standardowej umowy powierzenia dostawcy, którą użytkownik przyjmuje przy zakładaniu konta w Nexus Home; wpisywany po wdrożeniu pola wyboru ([DPA.md](DPA.md)) |
 | Termin usunięcia | po stronie Anthropic według warunków konta, na które zalogowany jest Claude Code CLI |
 
 ### Sprzedaż planów i rozliczenia
@@ -141,7 +141,7 @@ klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 | Kategorie danych | identyfikator użytkownika, kod planu, okres, stan subskrypcji, identyfikatory klienta i subskrypcji w Stripe, numer, kwota i stan faktury, adresy dokumentu, kod rabatowy, treść zdarzeń rozliczeniowych |
 | Miejsce w kodzie | plany, subskrypcje, faktury i zdarzenia Stripe prowadzi Nexus Home; w Nexusie tylko `backend/nexus/platnosci/kredyty.py` i `backend/nexus/home/rozliczenie.py` |
 | Odbiorcy | Stripe |
-| Przekazanie poza EOG | tak — instrument z umowy powierzenia dostawcy; do wpisania po jej akceptacji ([DPA.md](DPA.md), czeka na decyzję właściciela o umowach powierzenia) |
+| Przekazanie poza EOG | tak — instrument ze standardowej umowy powierzenia dostawcy, którą użytkownik przyjmuje przy zakładaniu konta w Nexus Home; wpisywany po wdrożeniu pola wyboru ([DPA.md](DPA.md)) |
 | Termin usunięcia | faktury i dane rozliczeniowe przez okres wymagany przepisami podatkowymi i o rachunkowości |
 
 Numery kart płatniczych nie są przyjmowane ani przechowywane przez Nexusa; dane karty
@@ -201,7 +201,7 @@ w Nexusie są więc te same co dla zwykłego konta (prowadzenie konta, sesje, od
 | Miejsce w kodzie | `backend/nexus/api/voice.py`, `backend/nexus/voice.py` (`transcribe`, `speak`), `backend/nexus/voice_google.py` |
 | Odbiorcy | Google — Cloud Speech-to-Text (`https://speech.googleapis.com/v1/speech:recognize`) i Cloud Text-to-Speech (`https://texttospeech.googleapis.com/v1`) |
 | Warunek przekazania | obecność klucza API w pliku `voice_google_key_file` (`GoogleSpeech.available()`, `voice_google.py:61-62`). Klucz na tym serwerze istnieje — `dane/app/google-api-key`, 40 B, prawa 600; `.env.example` ustawia go domyślnie. Przy kluczu Google rozpoznaje mowę **jako pierwszy** (`voice.py:97-99`), a model lokalny Whisper jest zapasem; synteza idzie do Google dla głosów z przedrostkiem `google:` (`voice.py:179-181`) |
-| Przekazanie poza EOG | tak — instrument z umowy powierzenia dostawcy; do wpisania po jej akceptacji ([DPA.md](DPA.md), czeka na decyzję właściciela o umowach powierzenia) |
+| Przekazanie poza EOG | tak — instrument ze standardowej umowy powierzenia dostawcy, którą użytkownik przyjmuje przy zakładaniu konta w Nexus Home; wpisywany po wdrożeniu pola wyboru ([DPA.md](DPA.md)) |
 | Termin usunięcia | nagranie w katalogu roboczym kasowane zaraz po rozpoznaniu (`NamedTemporaryFile`, `api/voice.py:59-73`); rozpoznany tekst — jak „praca agenta na materiałach”, gdy użytkownik wyśle go jako wiadomość; po stronie Google według warunków usługi |
 
 ### Poczta, kalendarz i chmura osobista
@@ -242,7 +242,7 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 | Materiały wgrane przez użytkownika do pracy agenta | podmiot przetwarzający wobec danych osób trzecich zawartych w tych materiałach | administratorem pozostaje użytkownik — zapisano to w rozdz. 12 regulaminu |
 | Rozmowa głosowa, poczta, kalendarz i chmura osobista | jak wyżej: administrator wobec danych konta, podmiot przetwarzający wobec danych osób trzecich w wypowiedziach, korespondencji i wydarzeniach | „rozmowa głosowa” i „poczta, kalendarz i chmura” |
 | Strona opublikowana przez użytkownika pod `/s/<adres>/` | podmiot przetwarzający (hosting) wobec odwiedzających | administratorem jest użytkownik: to on decyduje o treści strony i o tym, czy zostawia na niej odwołania do cudzych serwerów |
-| Anthropic, Google (usługa mowy), Stripe | podmioty przetwarzające wobec Danaco | wymagana umowa powierzenia (art. 28 RODO) |
+| Anthropic, Google (usługa mowy), Stripe, OVH (serwer i strefy DNS) | podmioty przetwarzające wobec Danaco | standardowe umowy powierzenia dostawców (art. 28 RODO), przyjmowane przez użytkownika polem wyboru przy zakładaniu konta w Nexus Home; opis w [DPA.md](DPA.md) |
 | Dostawca serwera poczty | odbiorca techniczny — przenosi wiadomość do adresata, nie przetwarza jej na zlecenie Danaco w innym celu | ta sama kwalifikacja co w rozdz. 6 polityki prywatności. Konto poczty w module Poczta należy do użytkownika i to on wybiera dostawcę; przy wiadomościach portalu (`NadawcaSmtp`) rozstrzygnięcie, czy potrzebna jest umowa z art. 28 RODO, jest w rozdz. 5 |
 
 ## 4. Środki techniczne i organizacyjne
@@ -363,7 +363,7 @@ Dopisane 11.10.2026 razem z rewizją Alembic `0005`.
 | Miejsce w kodzie | `backend/nexus/audyt.py`, `backend/nexus/models/audyt.py`, wywołania w modułach API i narzędziach; ostrzeżenia trybu ostrzegawczego kluczy (`klucz_ostrzezenie`) |
 | Odbiorcy | administrator serwera; dziennik nie wychodzi na zewnątrz |
 | Przekazanie poza EOG | nie |
-| Termin usunięcia | **natychmiast** (od 12.10.2026): zdarzenie Nexus Home „konto usunięte” usuwa wszystkie dane konta w Nexusie razem z jego wpisami `audit_log`. Wyzwalacz PostgreSQL nadal odrzuca każdy `UPDATE` i każde `DELETE`, z jednym wyjątkiem: `DELETE` wierszy konta ustawionego w transakcji usuwania (rewizja `0008`, `audyt.usun_wpisy_konta`). Poza usunięciem konta wpisy nie mają okresu przechowywania; osobnej retencji czasowej nie wprowadzono. Po usunięciu zostaje jeden wpis systemowy bez konta i danych osobowych (same liczby) |
+| Termin usunięcia | **natychmiast** (decyzja właściciela z 12.10.2026): zdarzenie Nexus Home „konto usunięte” usuwa wszystkie dane konta w Nexusie razem z jego wpisami `audit_log`. Wyzwalacz PostgreSQL nadal odrzuca każdy `UPDATE` i każde `DELETE`, z jednym wyjątkiem: `DELETE` wierszy konta ustawionego w transakcji usuwania (rewizja `0008`, `audyt.usun_wpisy_konta`). Poza usunięciem konta wpisy nie mają okresu przechowywania; osobnej retencji czasowej nie wprowadzono. Po usunięciu zostaje jeden wpis systemowy bez konta i danych osobowych (same liczby) |
 | Dane po braku opłaty | zdarzenie „dane ponad plan do usunięcia” nie usuwa wpisów audytu: konto zostaje; dopisuje wpis `dane_platne_usuniete` o usunięciu danych funkcji płatnych (rozmowy asystenta, zadania, baza wiedzy, pliki ponad przydział planu bezpłatnego) |
 | Opis rozstrzygnięcia | `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`, `dokumentacja/architektura/ARCHITEKTURA-DOCELOWA.md` rozdz. 10.3 |
 
@@ -374,14 +374,14 @@ Dopisane 11.10.2026 razem z rewizją Alembic `0005`.
 | Sąd rejestrowy administratora | część identyfikacyjna (art. 30 ust. 1 lit. a RODO) ma firmę, adres, KRS, NIP i REGON; oznaczenie sądu rejestrowego dochodzi z odpisu KRS |
 | Licencje modeli twarzy | „wizerunek”: podstawa z art. 9 rozstrzygnięta zgodą; blokadę modeli o licencjach niekomercyjnych dla kont klientów właściciel wykreślił z planu napraw 28.09.2026 |
 | Rozdzielenie kont w chmurze i kalendarzu opiera się na nazwie, nie na osobnym koncie | `CloudService` i `CalendarClient` nadal logują się jednym kontem Nextcloud (`settings.chmura_user`, `chmura_token_file`), ale każde konto pracuje w swoim zakresie: pliki w `/Konta/<owner>` (`cloud_service.katalog_konta`), kalendarze z przedrostkiem `konto-<owner>-` (`calendar.przedrostek_konta`), a żądania poza ten zakres są odrzucane. Rozdział trzyma się więc kodu Nexusa — administrator Nextcloud widzi wszystko |
-| Umowy powierzenia z Anthropic, Google, Stripe i dostawcą serwera | „przekazanie treści do modelu”, „sprzedaż planów” i „rozmowa głosowa” nie mają udokumentowanej podstawy powierzenia — stan w [DPA.md](DPA.md), czeka na decyzję właściciela (umowy powierzenia) |
+| Pole wyboru z umowami powierzenia Anthropic, Google, Stripe i OVH | model przyjęty (decyzja właściciela z 12.10.2026): użytkownik przyjmuje standardowe umowy dostawców przy zakładaniu konta w Nexus Home. Pole i zapis akceptacji prowadzi Nexus Home i jeszcze go nie wdrożono; do tego czasu „przekazanie treści do modelu”, „sprzedaż planów” i „rozmowa głosowa” nie mają zapisanej akceptacji — stan w [DPA.md](DPA.md) |
 | Kwalifikacja dostawcy serwera poczty portalu | rozdz. 3 tego rejestru i rozdz. 6 polityki opisują go jako odbiorcę technicznego. Jeżeli właściciel produktu uzna, że dostawca przechowuje wiadomości portalu na zlecenie Danaco, potrzebna będzie umowa z art. 28 RODO i zmiana obu dokumentów |
-| Wskazanie instrumentu przekazania poza EOG | „przekazanie treści do modelu”, „sprzedaż planów”, „powiadomienia” i „rozmowa głosowa” opisują przekazanie ogólnie (art. 30 ust. 1 lit. e RODO); instrument dochodzi z umów powierzenia ([DPA.md](DPA.md)) |
+| Wskazanie instrumentu przekazania poza EOG | „przekazanie treści do modelu”, „sprzedaż planów”, „powiadomienia” i „rozmowa głosowa” opisują przekazanie ogólnie (art. 30 ust. 1 lit. e RODO); instrument dochodzi ze standardowych umów dostawców po wdrożeniu pola wyboru w Nexus Home ([DPA.md](DPA.md)) |
 | Rozstrzygnięcie, czy rozmowa głosowa ma iść przez Google | dziś decyduje o tym obecność pliku z kluczem, a nie osobne ustawienie; wyłączenie wymaga usunięcia klucza albo zmiany `NEXUS_VOICE_GOOGLE_KEY_FILE`. Bez świadomej decyzji właściciela produktu nagranie głosu trafia do Google przy każdej wypowiedzi |
 | Warunki usługi Google Cloud w zakresie wykorzystania przekazanych nagrań | rejestr nie rozstrzyga, co Google robi z nagraniem po rozpoznaniu; potrzebne potwierdzenie umową, tak jak przy Anthropic |
 | Zasoby z cudzych serwerów na stronach użytkowników | „strona użytkownika”: narzędzia (`site_fonts_local`, `site_vendor_assets`) zdejmują je na życzenie, a `site_publish` wymienia to, co zostało, zanim użytkownik potwierdzi publikację. Czego nadal nie ma: twardej blokady — użytkownik może opublikować stronę mimo ostrzeżenia. To świadomy wybór (strona jest jego), ale przed sprzedażą warto rozstrzygnąć, czy wystarczy |
-| Inspektor ochrony danych | czeka na decyzję właściciela (umowy powierzenia) |
-| Ocena skutków dla ochrony danych | czeka na decyzję właściciela (umowy powierzenia): do rozważenia dla „praca agenta na materiałach”, „przekazanie treści do modelu”, „wizerunek” i „zawartość ekranu telefonu” ze względu na zakres materiałów przekazywanych agentowi |
+| Inspektor ochrony danych | nie wyznaczono; stan bez zmiany (rozstrzygnięcie właściciela z 12.10.2026) |
+| Ocena skutków dla ochrony danych | bez rozstrzygnięcia: do rozważenia dla „praca agenta na materiałach”, „przekazanie treści do modelu”, „wizerunek” i „zawartość ekranu telefonu” ze względu na zakres materiałów przekazywanych agentowi |
 
 ---
 

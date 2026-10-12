@@ -362,7 +362,8 @@ link z hasłem bez Basic Auth 401, edycja Markdown na stronie linku w przegląda
 
 ### Jeden asystent na użytkownika
 
-Nexus One, Nexus Mail (`/v1/assistant/*`, token Home, zakres `nexus.assistant`) i aplikacja Nexus rozmawiają z tym samym
+Nexus One, Nexus Mail (usługa asystenta woła API Nexusa tokenem Home, zakres `nexus.assistant`; rozmowy Nexus Mail
+są incognito: asystent czyta konto, ale niczego nie zapisuje do wiedzy) i aplikacja Nexus rozmawiają z tym samym
 asystentem konta. Przestrzeń wyznacza `sub` tokenu (albo konto sesji) przez jedną funkcję `konta.przestrzen`, więc
 rozmowy, pliki, wiedza i katalog sesji CLI (pamięć rozmów) są wspólne dla wszystkich klientów tej osoby. Klient przekazuje
 tylko źródło rozmowy (`zrodlo`, np. przeglądarka albo poczta), które służy do rozróżnienia w historii, a nie do

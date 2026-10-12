@@ -1,13 +1,12 @@
 """Kontrola „izolacja narzędzi”: czy programy narzędzi agenta mogą działać w piaskownicy bwrap.
 
-Izolacja plikowa programów zewnętrznych jest domyślnie włączona (``NEXUS_NARZEDZIA_IZOLACJA``). Gdy bwrap nie działa, narzędzie nie uruchamia programu i zgłasza czytelny błąd
-(``tools.base.ToolContext._ogranicz``) — nie wyłącza izolacji po cichu. Kontrola pokazuje ten stan z
-wyprzedzeniem:
-uruchamia bwrap z procesem próbnym (``agent.piaskownica.dostepna``), więc należy do kontroli ciężkich.
+Izolacja plikowa programów zewnętrznych jest domyślnie włączona (``NEXUS_NARZEDZIA_IZOLACJA``). Gdy bwrap
+nie działa, narzędzie nie uruchamia programu i zgłasza czytelny błąd (``tools.base.ToolContext._ogranicz``) —
+nie wyłącza izolacji po cichu. Kontrola pokazuje ten stan z wyprzedzeniem: uruchamia bwrap z procesem
+próbnym (``agent.piaskownica.dostepna``), więc należy do kontroli ciężkich.
 
 Wynik: bez bwrap przy włączonej izolacji — błąd (narzędzia z programami są wtedy nieczynne); izolacja
-wyłączona
-świadomą zmianą ustawienia — ostrzeżenie.
+wyłączona świadomą zmianą ustawienia — ostrzeżenie.
 """
 
 from __future__ import annotations

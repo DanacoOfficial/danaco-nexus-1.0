@@ -168,9 +168,10 @@ class Settings(BaseSettings):
     pula_robocza: str = ""
     pula_przejecie_s: int = 180
     # Migawki zapisów sesji CLI w magazynie plików (nexus.migawki_sesji): po przebiegu zapis idzie
-    # do magazynu, a gdy zapisu brak na dysku procesu, odtwarza go z magazynu. Domyślnie włączone, gdy skonfigurowano magazyn S3 (wspólny dla procesów roboczych); przy magazynie
-    # dyskowym domyślnie wyłączone. ``NEXUS_MIGAWKI_SESJI=0`` wyłącza je także przy S3. Migawki znikają
-    # razem z rozmową, z danymi konta i z danymi funkcji płatnych ponad plan (``nexus.usuwanie_konta``).
+    # do magazynu, a gdy zapisu brak na dysku procesu, odtwarza go z magazynu. Domyślnie włączone, gdy
+    # skonfigurowano magazyn S3 (wspólny dla procesów roboczych); przy magazynie dyskowym domyślnie
+    # wyłączone. ``NEXUS_MIGAWKI_SESJI=0`` wyłącza je także przy S3. Migawki znikają razem z rozmową,
+    # z danymi konta i z danymi funkcji płatnych ponad plan (``nexus.usuwanie_konta``).
     migawki_sesji: bool | None = None
     migawki_lokalne_dni: int = 30
     # Pułap kredytów jednego zadania, niezależny od salda: pary „klucz=kredyty” po przecinku.

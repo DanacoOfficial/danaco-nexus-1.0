@@ -508,7 +508,9 @@ zakres `nexus.assistant`) i Nexus One (API przeglądarki) rozmawiają z tym samy
 funkcja, `konta.przestrzen(settings, sub)`, wołana zarówno przy sesji aplikacji, jak i przy tokenie Bearer, więc rozmowy,
 pliki, wiedza (Qdrant) i katalog sesji CLI (pamięć rozmów) są wspólne per `sub` konta Home. Klient wpływa wyłącznie
 na `meta.zrodlo` rozmowy (rozróżnienie źródła w historii), nigdy na przestrzeń. Izolacja: każde zapytanie filtruje po
-`owner_id`, a rozmowa innego użytkownika zwraca 404. Osobnej pamięci modelu per klient nie ma (automatyczna pamięć CLI
+`owner_id`, a rozmowa innego użytkownika zwraca 404. Trasa `/v1/assistant/{task}` należy do usługi asystenta Nexus Mail, która woła API Nexusa tokenem Home osoby; jej
+rozmowy są incognito (umowa asystenta): asystent czyta rozmowy, pliki i wiedzę konta, ale niczego do wiedzy nie
+zapisuje, a rozmowa znika po zadaniu. Osobnej pamięci modelu per klient nie ma (automatyczna pamięć CLI
 jest wyłączona celowo); ewentualna trwała pamięć asystenta byłaby dodana per `owner_id`, nie per klient. Testy:
 `backend/tests/test_wspolna_przestrzen_asystenta.py`. Umowę `/v1/assistant/*` (Nexus Mail, Nexus One) opisuje
 [`nexus-one.md`](../integracje/nexus-one.md).
@@ -532,7 +534,7 @@ wymagałaby uruchamiania całych narzędzi w osobnym procesie.
 
 ### 11.1 Szyfrowanie danych w spoczynku
 
-**Serwer nie ma szyfrowania dysku (LUKS, dm-crypt).** Dane leżą na macierzy `md` z systemem
+**Decyzja właściciela z 12.10.2026: serwer nie ma szyfrowania dysku (LUKS, dm-crypt).** Dane leżą na macierzy `md` z systemem
 plików ext4 bez warstwy dm-crypt i taki stan jest przyjęty; repozytorium nie zakłada wolumenu szyfrowanego, nie ma
 kontroli „szyfrowanie dysku” w `nexus-cli doctor` ani ustawienia `NEXUS_SZYFROWANIE_DYSKU_WYMAGANE` (usunięte razem
 z decyzją). Skutek trzeba znać: odczyt zdjętego lub oddanego nośnika odsłania dane. Granicę przed kontem usług ani

@@ -5,6 +5,17 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Sekrety etapu poza projektem, umowy powierzenia, porządek w komentarzach (12.10.2026)
+
+- **Sekrety etapu:** klucze, tokeny i pliki `*.env` etapów leżą w katalogu sekretów
+  (`/etc/danaco/secrets/danaco-nexus-1.0/nexus/<production|staging>`, `nexus.uklad.katalog_sekretow`); domyślne
+  ścieżki w `config.py`, skrypty zapisu kluczy, instalacja, przedsionek, chmura i wykaz kontroli „pliki
+  konfiguracji” zgodne z tym układem (scalona gałąź `sekrety-poza-projektem`).
+- **Umowy powierzenia:** `DPA.md`, rejestr czynności i zgodność opisują model z decyzji właściciela z 12.10.2026:
+  użytkownik przyjmuje standardowe umowy Anthropic, Google, Stripe i OVH polem wyboru przy zakładaniu konta w Nexus
+  Home; inspektor ochrony danych — stan bez zmiany (nie wyznaczono).
+- **Porządek:** numery decyzji koordynatora w komentarzach kodu, testach i dokumentach zastąpione opisem rzeczy.
+
 ### Zgoda na wizerunek, migawki sesji, jeden asystent (12.10.2026)
 
 - **Zgoda na wizerunek:** programy do twarzy działają po wyraźnej zgodzie użytkownika (art. 9 ust. 2 lit. a
