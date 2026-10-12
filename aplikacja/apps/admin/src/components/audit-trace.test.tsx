@@ -174,6 +174,8 @@ describe('audit', () => {
       expect(downloads).toHaveLength(1);
     });
     expect(downloads[0]?.filename).toBe('dziennik-bezpieczenstwa.csv');
+    expect(downloads[0]?.text).toContain(`${t.when},${t.event},${t.securityEventType},${t.securityAccount}`);
+    expect(downloads[0]?.text).toContain('auth.failed');
     expect(downloads[0]?.text).toContain('192.0.2.41');
     expect(downloads[0]?.text).toContain('attempt');
   });

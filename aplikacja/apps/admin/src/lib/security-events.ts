@@ -54,6 +54,7 @@ export const securityEventRows = (
   events.map((entry) => [
     entry.at,
     label(entry.event),
+    entry.event,
     entry.account ?? '',
     entry.remoteIp ?? '',
     entry.protocol ?? '',

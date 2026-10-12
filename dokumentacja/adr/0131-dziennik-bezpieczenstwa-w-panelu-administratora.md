@@ -24,7 +24,7 @@ Wariant B.
 
 1. W sekcji Audyt, pod audytem organizacji i audytem usług, jest blok „Dziennik bezpieczeństwa serwera poczty”: tabela zdarzeń (czas, zdarzenie, konto, adres sieciowy, protokół), wybór okresu (ostatnia doba, 7 dni, 30 dni), filtry po koncie i zdarzeniu oraz eksport CSV z polem szczegółów.
 2. Okres wybiera osoba; interfejs liczy jego początek i pyta serwer parametrem `from`, bez własnego limitu poza 500 wpisami. Serwer zwraca zdarzenia w okresie retencji śladu wiadomości.
-3. Nazwy zdarzeń (`auth.failed`, `auth.too-many-attempts`, `auth.error`) mają teksty w katalogu językowym; pozostałe zdarzenia dostają jedną ogólną nazwę, a surowy typ trafia tylko do eksportu.
+3. Nazwy zdarzeń (`auth.failed`, `auth.too-many-attempts`, `auth.error`) mają teksty w katalogu językowym; pozostałe zdarzenia dostają jedną ogólną nazwę, a surowy typ jest osobną kolumną eksportu CSV.
 4. Pośrednik przepuszcza `GET platform/security-events` i nic poza tym; rola platformy jest rozstrzygana w `admin-api`, a odmowa jest wyjaśniona zdaniem w bloku, bez komunikatu o błędzie.
 
 ## Konsekwencje

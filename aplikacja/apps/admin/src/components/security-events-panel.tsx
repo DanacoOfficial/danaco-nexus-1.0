@@ -98,7 +98,8 @@ export function SecurityEvents({ client, t, onError }: Omit<PanelProps, 'organiz
                   filename="dziennik-bezpieczenstwa.csv"
                   header={[
                     t.when,
-                    t.securityEvents,
+                    t.event,
+                    t.securityEventType,
                     t.securityAccount,
                     t.securityAddress,
                     t.securityProtocol,
