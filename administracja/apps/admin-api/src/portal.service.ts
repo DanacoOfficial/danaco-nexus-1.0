@@ -17,7 +17,6 @@ import type {
   QueueEntry,
   ReportRange,
   SecurityEvent,
-  SendingLimits,
   ServiceAuditEntry,
   ServiceState,
   SharedMailbox,
@@ -38,7 +37,6 @@ export class PortalDenied extends Error {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const NO_LIMITS: SendingLimits = { dailyRecipients: null, maxMessageBytes: null, maxRecipients: null };
 export const DEFAULT_PAGE = 100;
 const HOME_CONCURRENCY = 10;
 
@@ -365,33 +363,6 @@ export class PortalService {
     await this.guard(subject, 'policies.write', organizationId, JSON.stringify({ retentionDays }));
     await this.requireOrganization(organizationId);
     return this.controlPlane.setRetention(organizationId, retentionDays);
-  }
-
-  /** Sending limits of the organization; an organization unknown to the control plane has none. */
-  async limits(subject: string, organizationId: string): Promise<SendingLimits> {
-    await this.guard(subject, 'policies.read', organizationId, null);
-    try {
-      return await this.controlPlane.organizationLimits(organizationId);
-    } catch (error) {
-      if (error instanceof UpstreamError && error.status === 404) return { ...NO_LIMITS };
-      throw error;
-    }
-  }
-
-  async setLimits(subject: string, organizationId: string, limits: SendingLimits): Promise<SendingLimits> {
-    await this.guard(subject, 'quotas.write', organizationId, JSON.stringify(limits));
-    await this.requireOrganization(organizationId);
-    return this.controlPlane.setOrganizationLimits(organizationId, limits, subject);
-  }
-
-  async mailboxLimits(subject: string, mailboxId: string): Promise<SendingLimits> {
-    const mailbox = await this.ownedMailbox(subject, mailboxId, 'mailboxes.read');
-    return this.controlPlane.mailboxLimits(mailbox.id);
-  }
-
-  async setMailboxLimits(subject: string, mailboxId: string, limits: SendingLimits): Promise<SendingLimits> {
-    const mailbox = await this.ownedMailbox(subject, mailboxId, 'quotas.write');
-    return this.controlPlane.setMailboxLimits(mailbox.id, limits, subject);
   }
 
   /**
