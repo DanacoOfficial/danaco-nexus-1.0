@@ -64,10 +64,10 @@ info:
     | `zdarzenie` | `konto_usuniete` albo `dane_ponad_plan_do_usuniecia` |
     | `sub` | identyfikator konta |
     | `czas` | chwila zdarzenia (UTC) |
-    | `plan_docelowy`, `limity` | tylko przy `dane_ponad_plan_do_usuniecia`: plan `free` i jego `LimityPlanu`, według których aplikacja zostawia dane |
+    | `plan_docelowy`, `limity` | wymagane przy `dane_ponad_plan_do_usuniecia` (422 bez nich): plan `free` i jego limity, w tym `przestrzen_mb` i `zadania_rownolegle`, według których aplikacja zostawia dane |
 
-    Home wysyła `POST` na wewnętrzny adres aplikacji (pętla zwrotna, trasa `/wewnetrzne/zdarzenia-konta`, której brama nie wystawia na zewnątrz) z nagłówkiem
-    `X-Nexus-Sekret` (osobny sekret na aplikację, jak sekret Sync). Aplikacja odpowiada 200 po wykonaniu; inna odpowiedź to ponowienie po 1, 10 i 60 minutach,
+    Home wysyła `POST` na wewnętrzny adres aplikacji, konfigurowany osobno dla każdej (Nexus: `/api/wewnetrzne/zdarzenia-konta`, którą brama blokuje od zewnątrz; Mail i Sync: według ich gałęzi) z nagłówkiem
+    `X-Nexus-Sekret` (osobny sekret na aplikację, jak sekret Sync). Aplikacja odpowiada 200 po dostarczeniu (`wykonano: false` = nic do zrobienia, też dostarczone); inna odpowiedź to ponowienie po 1, 10 i 60 minutach,
     a potem co godzinę do skutku, bo usunięcie danych jest obowiązkiem, a nie powiadomieniem (inaczej niż back-channel logout). Dla Nexus One Sync
     wykonaniem `konto_usuniete` jest istniejąca trasa z umowy `sync/` (`/wewnetrzne/konta/{owner}/usun`).
 
@@ -933,7 +933,12 @@ webhooks:
         ZAPROPONOWANE (decyzje 35, 36). Home wywołuje wewnętrzny adres aplikacji (pętla zwrotna, `/wewnetrzne/zdarzenia-konta`) z nagłówkiem `X-Nexus-Sekret`.
         `konto_usuniete`: aplikacja natychmiast usuwa wszystkie dane konta, także własny dziennik audytowy. `dane_ponad_plan_do_usuniecia`: konto zostało
         przeniesione na plan `free` po 30 dniach braku opłaty; aplikacja usuwa dane ponad `limity` tego planu, nie usuwa konta ani skrzynki.
-        Przetwarzanie jest idempotentne po `id`; odpowiedź 200 oznacza wykonanie. Home ponawia po 1, 10 i 60 minutach, a potem co godzinę do skutku.
+        Adres odbiorcy Home konfiguruje osobno dla każdej aplikacji: Nexus przyjmuje `POST /api/wewnetrzne/zdarzenia-konta` na adresie wewnętrznym (brama blokuje
+        `/api/wewnetrzne/*` od zewnątrz); adresy Nexus Mail i Nexus One Sync wyznaczają ich własne gałęzie. Zdarzenie `dane_ponad_plan_do_usuniecia` niesie `limity` planu
+        bezpłatnego, w tym wymagane `przestrzen_mb` i `zadania_rownolegle`; bez nich odbiorca odpowiada 422.
+        Idempotencja może wynikać z konstrukcji odbiorcy (np. usunięcie nieistniejących danych nic nie zmienia), nie musi opierać się na zapisie `id`. Odpowiedź 200 oznacza
+        dostarczenie; w treści `wykonano: false` oznacza, że odbiorca nie miał nic do zrobienia (też dostarczone, bez ponowienia). Home ponawia po 1, 10 i 60 minutach,
+        a potem co godzinę do skutku przy każdej innej odpowiedzi.
       x-stan: zaproponowane
       tags: [zdarzenia-konta]
       security:
@@ -945,11 +950,17 @@ webhooks:
             schema: { $ref: "#/components/schemas/ZdarzenieKonta" }
       responses:
         "200":
-          description: Zdarzenie wykonane (albo już wykonane).
+          description: Zdarzenie dostarczone: wykonane, już wykonane albo bez skutku (`wykonano: false`).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  wykonano: { type: boolean, description: "false — odbiorca nie miał nic do zrobienia; zdarzenie i tak jest dostarczone." }
         "401":
           description: Zły sekret.
         "422":
-          description: Nieznane zdarzenie albo brak pola.
+          description: Nieznane zdarzenie, brak pola albo brak `limity` (`przestrzen_mb`, `zadania_rownolegle`) przy `dane_ponad_plan_do_usuniecia`.
 components:
   securitySchemes:
     tokenDostepu:
@@ -1284,7 +1295,18 @@ components:
         sub: { type: string, format: uuid }
         czas: { type: string, format: date-time }
         plan_docelowy: { $ref: "#/components/schemas/KodPlanu", description: "Tylko przy `dane_ponad_plan_do_usuniecia`: `free`." }
-        limity: { $ref: "#/components/schemas/LimityPlanu" }
+        limity:
+          type: object
+          description: "Tylko przy `dane_ponad_plan_do_usuniecia`: limity planu bezpłatnego (te same nazwy co w `LimityPlanu`); `przestrzen_mb` i `zadania_rownolegle` są wymagane, pozostałe pola opcjonalne."
+          required: [przestrzen_mb, zadania_rownolegle]
+          properties:
+            przestrzen_mb: { type: integer, minimum: 0 }
+            zadania_rownolegle: { type: integer, minimum: 0 }
+      if:
+        properties:
+          zdarzenie: { const: dane_ponad_plan_do_usuniecia }
+      then:
+        required: [plan_docelowy, limity]
     KodPlanu:
       type: string
       enum: [free, standard, premium, professional, ultra, bez_limitu]
