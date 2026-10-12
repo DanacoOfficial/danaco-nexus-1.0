@@ -435,7 +435,7 @@ describe('organization mail retention', () => {
 });
 
 describe('sending limits', () => {
-  it('has no routes for limits of sending or receiving: the mail has none (decision 37)', async () => {
+  it('has no routes for limits of sending or receiving: the mail has none', async () => {
     const { server } = await start();
     const token = await auth('admin-a');
     const body = { dailyRecipients: 500, maxMessageBytes: 10_485_760, maxRecipients: 50 };

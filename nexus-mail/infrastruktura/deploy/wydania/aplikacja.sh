@@ -265,6 +265,8 @@ dym_aplikacji() {
     "http://127.0.0.1:$(port PORT_SETTINGS)/ustawienia/signed-out"
     "http://127.0.0.1:$(port PORT_ADMIN)/admin/signed-out"
   )
+  # The assistant runs in the stages whose settings name the Nexus API (stack.sh); its health route needs no token.
+  if [ -n "$(port NEXUS_API_URL)" ]; then adresy+=("http://127.0.0.1:$(port PORT_ASSISTANT)/health"); fi
   koniec=$((SECONDS + ${DYM_LIMIT_S:-120}))
   while :; do
     bledy=0
