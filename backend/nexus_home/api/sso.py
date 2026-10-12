@@ -14,7 +14,7 @@ from urllib.parse import urlencode
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import RedirectResponse, Response
 
-from nexus_home import dziennik_bezpieczenstwa, konta, sso, zgody
+from nexus_home import dziennik_bezpieczenstwa, konta, lejek, sso, zgody
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.dwuetapowe import uslugi as dwuetapowe
@@ -223,7 +223,7 @@ async def _zakoncz_logowanie(request: Request, przebieg: Any, tozsamosc: sso.Toz
             if await konta.znajdz_konto(session, tozsamosc.email) is not None:
                 return "konto_istnieje"
             if ustawienia.poczta_domena_kont:
-                # Konto zaczyna się od wyboru nazwy adresu w domenie kont (decyzja 33); zewnętrzne konto
+                # Konto zaczyna się od wyboru nazwy adresu w domenie kont; zewnętrzne konto
                 # można połączyć dopiero z założonym kontem.
                 return "adres_wybor"
             if not przebieg.zgoda:
@@ -238,7 +238,8 @@ async def _zakoncz_logowanie(request: Request, przebieg: Any, tozsamosc: sso.Toz
                 await session.rollback()
                 return "konto_istnieje"
             user.email_confirmed_at = utcnow()
-            await zgody.zapisz(session, user.id, "rejestracja", zgody.TRESC_REGULAMIN)
+            await zgody.zapisz_zgody_rejestracji(session, user.id)
+            lejek.zapisz(session, lejek.REJESTRACJA)
             session.add(
                 PowiazanieSso(
                     user_id=user.id,

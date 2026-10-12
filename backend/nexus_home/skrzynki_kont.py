@@ -154,7 +154,7 @@ async def _powod_mail(
     Wywołuje ``GET <MAIL_URL>/v1/service/addresses/<nazwa>`` (klucz usługi Home): odpowiedź
     ``{"dostepny", "powod"}`` z kodami ``too-short``, ``too-long``, ``invalid-characters``, ``invalid-dots``,
     ``numeric-only``, ``reserved``, ``confusable``, ``taken``. Adres usuniętego konta jest zarezerwowany
-    365 dni (decyzja 44) i Mail zgłasza go jako ``taken`` albo ``reserved``. Brak odpowiedzi nie blokuje
+    365 dni i Mail zgłasza go jako ``taken`` albo ``reserved``. Brak odpowiedzi nie blokuje
     podpowiedzi dostępności; rejestracja i tak zależy od Mail (503).
     """
     if not mail_skonfigurowany(settings):

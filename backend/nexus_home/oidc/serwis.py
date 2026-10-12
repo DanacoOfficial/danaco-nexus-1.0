@@ -18,7 +18,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import delete, exists, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import wylogowanie_zaplecza
+from nexus_home import lejek, wylogowanie_zaplecza
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.oidc import OidcKod, OidcRefresh, OidcRodzina, OidcUrzadzenie
@@ -59,6 +59,21 @@ class Wydanie:
 async def konto_aktywne(session: AsyncSession, owner: uuid.UUID) -> bool:
     konto = await session.get(PortalUser, owner)
     return konto is not None and konto.active
+
+
+async def _odnotuj_aktywacje(session: AsyncSession, owner: uuid.UUID, teraz: datetime) -> None:
+    """Pierwsze zalogowanie konta do aplikacji: znacznik na koncie i zdarzenie lejka.
+
+    Konto, które miało już logowanie aplikacji przed wprowadzeniem znacznika, dostaje go bez zdarzenia —
+    jego aktywacja nie wydarzyła się teraz.
+    """
+    konto = await session.get(PortalUser, owner)
+    if konto is None or konto.aktywowane_at is not None:
+        return
+    konto.aktywowane_at = teraz
+    wczesniej = await session.scalar(select(exists().where(OidcRodzina.owner_id == owner)))
+    if not wczesniej:
+        lejek.zapisz(session, lejek.AKTYWACJA)
 
 
 async def wydaj_kod(
@@ -186,6 +201,7 @@ async def wymien_kod(
         elif not await konto_aktywne(session, wpis.owner_id):
             blad = BladOAuth("invalid_grant", "Konto jest nieaktywne.")
         else:
+            await _odnotuj_aktywacje(session, wpis.owner_id, teraz)
             urzadzenie = await _urzadzenie(session, wpis)
             rodzina = OidcRodzina(
                 urzadzenie_id=urzadzenie.id,

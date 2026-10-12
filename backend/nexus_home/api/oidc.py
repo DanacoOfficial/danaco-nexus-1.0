@@ -265,7 +265,7 @@ async def authorize(request: Request) -> Response:
             return odmowa("login_required", "Wymagane logowanie.")
         cel = _wznowienie_po_logowaniu(request, settings)
         if "create" in prompty and konto is None:
-            # Rejestracja z aplikacji (decyzja 34) to ten sam formularz Home; po założeniu konta wraca tu bez
+            # Rejestracja z aplikacji to ten sam formularz Home; po założeniu konta wraca tu bez
             # ``prompt=create`` i kończy logowanie aplikacji.
             adres_rejestracji = f"/zaloz-konto?next={quote(cel, safe='')}"
             return RedirectResponse(adres_rejestracji, status_code=302, headers=BEZ_PAMIECI)

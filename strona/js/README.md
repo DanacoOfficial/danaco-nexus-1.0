@@ -23,6 +23,7 @@ Strony z `strona/` (HTML ładuje moduły przez `<script type="module">`) i testy
 | `nexus-one.js`, `nexus-one-wykaz.js`, `nexus-one-stan.js` | strona produktu Nexus One: lista pobrań z sumami, odczyt wykazu pobrań, etykieta „Dostępny” | zespół (git) | tak |
 | `nowe-haslo.js`, `odzyskaj-haslo.js`, `potwierdz-adres.js`, `potwierdz-zmiane-adresu.js`, `token-odsylacza.js` | strony z odsyłaczy w wiadomościach; `token-odsylacza.js` czyta token z fragmentu adresu i usuwa go z paska adresu | zespół (git) | tak |
 | `panel.js`, `panel-aplikacje.js` | panel konta i jego sekcja „Aplikacje” | zespół (git) | tak |
+| `administracja.js` | strona `/administracja`: montaż panelu „Lejek” (komponent `panel-lejek`) | zespół (git) | tak |
 | `plany.js` | strona planów i płatności: plan, doładowanie, zmiana planu, kupon, zgody, faktury, podświetlenie planu z rejestracji | zespół (git) | tak |
 | `produkt-karta.js` | karty produktów strony głównej | zespół (git) | tak |
 | `strona.js` | strona główna: menu, okno logowania i zakładania konta, cennik, karty produktów | zespół (git) | tak |

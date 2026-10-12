@@ -16,6 +16,7 @@ Zespół Nexus Home (programiści i agenci) oraz bramka wydań Nexus Home.
 | `test_administracja_kont.py` | Administracja kontami: blokada, odblokowanie, plan bez limitów, podgląd, polecenia `konto` i `kontrola` | zespół (git) | tak |
 | `test_aplikacja.py` | Konfiguracja, uruchomienie aplikacji (dzienniki) i polecenia schematu oraz kluczy | zespół (git) | tak |
 | `test_aplikacje.py` | Usługi Home dla serwerów aplikacji: klient OIDC witryny Nexusa, rozliczenie i kredyty | zespół (git) | tak |
+| `test_ceny_stripe.py` | Ceny brutto w Stripe i przeniesienie subskrypcji z cen netto: tryb próbny, wykonanie, idempotencja, subskrypcje nietypowe i obce, dziennik, brak danych osobowych (atrapa Stripe) | zespół (git) | tak |
 | `test_dokumenty_platformy.py` | Dokumenty platformy: strony `strona/*.html` są wynikiem generatora z `deploy/dokumenty/tresc.json` | zespół (git) | tak |
 | `test_dostep.py` | Pytanie aplikacji o konto: dostęp tokenem konta i kluczem aplikacji, klucze, roszczenie ``nexus_apps`` | zespół (git) | tak |
 | `test_klienci_poczty.py` | Klienci Nexus Mail: adresy powrotu i wylogowania z konfiguracji etapu, zakres i odbiorca ``nexus-mail`` | zespół (git) | tak |
@@ -29,6 +30,7 @@ Zespół Nexus Home (programiści i agenci) oraz bramka wydań Nexus Home.
 | `test_sso.py` | Logowanie Google i Microsoft: przebieg, powiązania, konta nowe i istniejące | zespół (git) | tak |
 | `test_saml.py` | SAML organizacji: konfiguracja, metadane, wyłączony odbiór odpowiedzi | zespół (git) | tak |
 | `test_wylogowanie_zaplecza.py` | Wylogowanie jednokrotne: tokeny, kolejka, ponowienia, polecenie kontroli | zespół (git) | tak |
+| `test_lejek.py` | Lejek: zdarzenia rejestracji, aktywacji, zakupu, zmiany planu, rezygnacji i końca planu bez danych osoby, zestawienie w okresach, trasa administracji z listą administratorów, polecenie `lejek` | zespół (git) | tak |
 | `test_marza.py` | Raport marży planów: parametry kosztu, zestawienie tygodniowe, polecenie `marza` | zespół (git) | tak |
 | `test_podpis.py` | Podpis webhooka Stripe: okno czasu, wiele podpisów, treść surowa | zespół (git) | tak |
 | `test_oidc.py` | Dostawca OIDC Nexus Home: authorize z PKCE, token z rotacją, userinfo, revoke, end-session | zespół (git) | tak |

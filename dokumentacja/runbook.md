@@ -120,6 +120,54 @@ fakturę nie wpisuje się ręcznie: klucz `klucz_stripe` czyni go idempotentnym,
 przyczyny wystarcza `platnosci ponow`. Potwierdzenie ustawień po stronie Stripe (adres webhooka,
 zdarzenia, klucz, ceny) wykonuje właściciel w panelu Stripe.
 
+### 5.1 Przeniesienie subskrypcji na ceny brutto bez Stripe Tax
+
+Subskrypcje założone, gdy Stripe liczył VAT (cena netto z `automatic_tax`), przechodzą na ceny brutto
+tego samego planu i okresu, bez Stripe Tax: `CLI subskrypcje-brutto` (`--wykonaj` wykonuje zmiany; bez niego
+jest tryb próbny). Polecenie jest idempotentne i robi kolejno:
+
+1. zakłada brakujące produkty i ceny brutto planów płatnych (`nexus_<plan>_month_brutto`,
+   `nexus_<plan>_year_brutto`; ta sama funkcja co `deploy/stripe-zaloz-produkty.py`, ceny netto Nexus 2.0 na
+   wspólnym koncie zostają nietknięte); doładowania nie mają cen w Stripe (kwotę składa kasa w locie),
+2. bierze z bazy Home konta z płatnym planem i identyfikatorem subskrypcji (nigdy z listy subskrypcji
+   Stripe, bo wspólne konto ma subskrypcje innych produktów), pobiera każdą ze Stripe i sprawdza ją: jedna
+   pozycja, okres miesiąc albo rok, kwota równa cenie netto albo brutto z katalogu, brak harmonogramu,
+3. przenosi subskrypcję na cenę brutto tego planu i okresu, wyłącza `automatic_tax`,
+   `proration_behavior=none`; termin odnowienia zostaje ten sam, a po zmianie polecenie porównuje koniec
+   okresu przed zmianą i po niej. Subskrypcja już na cenie brutto z włączonym podatkiem dostaje tylko
+   wyłączenie podatku; na cenie brutto bez podatku jest pomijana,
+4. wpisuje do `administracja_czynnosci` czynność `ceny_brutto` (identyfikatory subskrypcji i cen, bez adresów).
+
+Wynik podaje liczby i identyfikatory Stripe (`sub_…`, `price_…`), bez danych osobowych; kod wyjścia 1 oznacza
+subskrypcje do ręcznego sprawdzenia (nietypowa kwota, harmonogram, kilka pozycji) albo błąd Stripe. Klucz
+Stripe czytany jest wyłącznie z pliku `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK` i nie trafia na ekran.
+
+**Kolejność.** Wdrożenie Home z `main` → `CLI subskrypcje-brutto` (próbny) → przejrzenie wyniku →
+`CLI subskrypcje-brutto --wykonaj` → `CLI platnosci kontrola`. Powód wynika z kodu wersji działającej dziś na
+produkcji (`927a35f6`): plan z subskrypcji i faktury rozpoznaje ona po kluczu wyszukiwania ceny z `KLUCZE_CEN`,
+wtedy tylko cen netto (`zdarzenia.py:188-190`, `:462-466`, `uslugi.py:567-575`), a gdy klucza nie zna — po
+zapamiętanym identyfikatorze ceny i na końcu po metadanych `plan` albo planie zapisanym w koncie
+(`uslugi.py:615-619`, `zdarzenia.py:347`). Cena `_brutto` jest dla niej nieznana, więc po przeniesieniu przed
+wdrożeniem plan trzymałby się wyłącznie na tych zapasowych źródłach. Wersja z `main` zna klucze `_brutto`,
+zapamiętuje identyfikatory cen i po wdrożeniu rozpoznaje subskrypcje przeniesione. Wdrożenie nie wymaga, żeby
+ceny brutto istniały wcześniej, a sama kasa działa dopiero po ich założeniu (bez nich: „Ten plan nie jest
+jeszcze w sprzedaży”), więc polecenie z `--wykonaj` zakłada je w tym samym przebiegu.
+
+Przed pierwszym uruchomieniem sprawdź w pliku konfiguracji etapu, że `NEXUS_HOME_PLATNOSCI_CENY` nie zmienia
+kluczy cen planów; polecenie ostrzega, gdy zmienia. Zmiany w Stripe skutkują zdarzeniami
+`customer.subscription.updated`, które Home przyjmuje webhookiem; do sprawdzenia po przebiegu służy
+`CLI platnosci kontrola`.
+
+### 5.2 Lejek i panel administracji
+
+`CLI lejek [--okres dzien|tydzien|miesiac] [--liczba N]` wypisuje rejestracje, aktywacje (pierwsze zalogowanie do
+aplikacji), zakupy planów, zmiany planu, rezygnacje, cofnięte rezygnacje i końce planu w okresach (UTC), zakupy według
+planu, przejścia między planami i stan bieżący; te same dane pokazuje strona `/administracja` (panel „Lejek”,
+`GET /api/konto/administracja/lejek`). Dostęp do strony mają konta z adresami w `NEXUS_HOME_ADMINISTRATORZY`
+(po przecinku, w `nexus-home.env`); przy pustej wartości panel jest wyłączony. Zestawienie nie zawiera adresów ani
+innych danych kont (tabela `lejek_zdarzenia` nie ma identyfikatora konta). Zdarzenia są zapisywane od wdrożenia
+wersji z lejkiem; pole „zdarzenia zapisujemy od” podaje początek danych.
+
 ---
 
 ## 6. Usuwanie danych Sync i zdarzenia konta
@@ -148,7 +196,7 @@ ma te same bajty, co ma odbiorca, i jest inny niż sekrety pozostałych tras.
 |---|---|
 | 200, 202, 204 | dostarczone |
 | 401, 403, inne kody, błąd połączenia | ponowienie po 1, 10 i 60 minutach, potem co godzinę |
-| 409 (na przykład `legal-hold` skrzynki w Mail, decyzja 43) | wstrzymanie: ponowienie raz na dobę, bez alarmu |
+| 409 (na przykład `legal-hold` skrzynki w Mail) | wstrzymanie: ponowienie raz na dobę, bez alarmu |
 | 400, 404, 410, 422 | odmowa trwała: wpis „odrzucone”, kontrola zwraca kod 1; po poprawie odbiorcy `ponow` próbuje jeszcze raz |
 
 ### 6.2 Zachowanie danych po braku opłaty
@@ -193,7 +241,7 @@ decyzji właściciela — Home nie ma polecenia zmiany adresu za użytkownika.
 
 ## 8. Konta startowe wydania
 
-Dotyczy decyzji 57 ([ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md)). **Krok wykonuje się
+Dotyczy kont startowych i planu Pro-gościnnego ([ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md)). **Krok wykonuje się
 przy budowie wydania, w sesji z prawami roota.**
 
 1. Skopiuj `deploy/konta-startowe.json.wzor` do pliku konfiguracji etapu (`Settings.konta_startowe_plik`,
@@ -237,7 +285,7 @@ panel; ręcznie zostają w niej tylko stany aplikacji na komputer i telefon
 
 ## 11. Raport marży
 
-Decyzja 56: cotygodniowy raport marży planów wysyła Home. `CLI marza --wyslij` składa zestawienie z
+Cotygodniowy raport marży planów wysyła Home. `CLI marza --wyslij` składa zestawienie z
 faktur i księgi kredytów i wysyła je kontem SMTP Home na adres `NEXUS_HOME_RAPORT_MARZY_DO` (domyślnie
 `support@danaco-nexus.pl`; pusta zmienna wyłącza wysyłkę). Poniedziałek o 7:00 (czas polski) uruchamia
 go `danaco-nexus-raport-marzy.timer` z jednostką `danaco-nexus-raport-marzy.service`, które instaluje
@@ -275,8 +323,8 @@ listy `COLUMNS` modeli.
 | Captcha Turnstile | `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY` i plik `sekrety/turnstile-sekret`; brama dopuszcza `challenges.cloudflare.com` w CSP. Pusty klucz wyłącza kontrolę |
 | Klucze dostępu | `NEXUS_HOME_WEBAUTHN_RP_ID` i `NEXUS_HOME_WEBAUTHN_ORIGINS` (domyślnie z `PUBLIC_URL`); etap pod adresem IP ich nie oferuje |
 | SAML | konfiguracja i metadane działają, odbiór odpowiedzi jest wyłączony [BRAK] do zatwierdzenia biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organizacji-konfiguracja-bez-odbioru.md)) |
-| Wiadomości o blokadzie i odblokowaniu | włączone zawsze (decyzja 39, [ADR-0014](adr/0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md)) |
-| Nowe logowanie i wznowienie planu | wychodzą domyślnie (decyzja 62); `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza je na etapie testowym ([ADR-0002](adr/0002-wiadomosci-dodatkowe-za-przelacznikiem.md)) |
+| Wiadomości o blokadzie i odblokowaniu | włączone zawsze ([ADR-0014](adr/0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md)) |
+| Nowe logowanie i wznowienie planu | wychodzą domyślnie; `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza je na etapie testowym ([ADR-0002](adr/0002-wiadomosci-dodatkowe-za-przelacznikiem.md)) |
 
 ---
 

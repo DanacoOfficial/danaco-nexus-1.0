@@ -18,6 +18,7 @@ from sqlalchemy import select
 from nexus_home.config import Settings
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
+from nexus_home.models.zgody import PortalZgoda
 from nexus_home.oidc.roszczenia import aplikacje_z_dostepem, usluga_z_limitow
 from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 
@@ -69,6 +70,10 @@ class Dostep:
     email: str | None
     email_verified: bool
     name: str | None
+    # Akceptacja umów powierzenia przy zakładaniu konta (rejestr zgód): ``wersja_regulaminu``,
+    # ``wersja_polityki`` i ``at`` (czas, ISO 8601); ``None``, gdy konto jej nie ma (konta startowe,
+    # przeniesione z Nexusa, założone przed wprowadzeniem pola) albo konto jest nieznane.
+    powierzenie: dict[str, str] | None = None
 
     def jako_slownik(self) -> dict[str, Any]:
         return {
@@ -88,6 +93,7 @@ class Dostep:
             "email": self.email,
             "email_verified": self.email_verified,
             "name": self.name,
+            "powierzenie": self.powierzenie,
         }
 
 
@@ -95,6 +101,16 @@ async def ocen_dostep(database: Database, owner: uuid.UUID, aplikacja: str) -> D
     """Czy konto ``owner`` ma dostęp do ``aplikacja``; dane osobowe tylko dla konta aktywnego."""
     async with database.session() as session:
         konto = await session.get(PortalUser, owner)
+        zgoda = (
+            await session.scalar(
+                select(PortalZgoda)
+                .where(PortalZgoda.user_id == owner, PortalZgoda.rodzaj == "powierzenie")
+                .order_by(PortalZgoda.created_at.desc())
+                .limit(1)
+            )
+            if konto is not None
+            else None
+        )
     if konto is None or not konto.active:
         powod = POWOD_KONTO_NIEZNANE if konto is None else POWOD_KONTO_NIEAKTYWNE
         return Dostep(owner, aplikacja, False, powod, False, None, None, False, [], 0, [], None, False, None)
@@ -116,4 +132,11 @@ async def ocen_dostep(database: Database, owner: uuid.UUID, aplikacja: str) -> D
         email=konto.email,
         email_verified=bool(konto.email_confirmed_at),
         name=konto.name or konto.email,
+        powierzenie=None
+        if zgoda is None
+        else {
+            "wersja_regulaminu": zgoda.regulamin_wersja,
+            "wersja_polityki": zgoda.polityka_wersja,
+            "at": zgoda.created_at.isoformat(),
+        },
     )

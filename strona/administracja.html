@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administracja — Danaco Nexus</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="zasoby/favicon-32.svg">
+<link rel="apple-touch-icon" href="zasoby/apple-touch-icon.png">
+<link rel="stylesheet" href="css/strona.css">
+<link rel="stylesheet" href="css/konto.css">
+<link rel="stylesheet" href="komponenty/panel-lejek/panel-lejek.css">
+<script type="module" src="js/administracja.js"></script>
+</head>
+<body>
+<a class="pomin" href="#tresc">Przejdź do treści</a>
+
+<header class="naglowek">
+  <div class="kontener naglowek__wnetrze">
+    <a class="naglowek__logo" href="/" aria-label="Danaco Nexus — strona główna"><img src="zasoby/logo-horizontal-on-light.svg" alt="Danaco Nexus" width="152" height="24"></a>
+    <div class="naglowek__akcje naglowek__akcje--prawo">
+      <a class="przycisk przycisk--drugi przycisk--maly" href="konto">Twoje konto</a>
+    </div>
+  </div>
+</header>
+
+<main id="tresc" class="panel">
+  <div class="kontener">
+    <h1 class="panel__tytul">Administracja</h1>
+    <noscript><p class="komunikat">Administracja wymaga włączonego JavaScriptu.</p></noscript>
+    <div data-komponent="panel-lejek"></div>
+  </div>
+</main>
+</body>
+</html>

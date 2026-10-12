@@ -24,6 +24,7 @@ from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
+from nexus_home.models.zgody import PortalZgoda
 from nexus_home.oidc.roszczenia import roszczenia_konta
 from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE
 from nexus_home.platnosci.uprawnienia import limity_planu
@@ -99,12 +100,42 @@ def test_dostep_tokenem_wedlug_planu(klient_dostepu, plan, status, asystent) -> 
         assert dane["aplikacje"] == dostepne and dane["aplikacja"] == aplikacja
         assert (dane["email"], dane["email_verified"], dane["name"]) == (email, True, "Klient")
         assert dane["konto_aktywne"] is True and dane["grupa"] is None
+        assert dane["powierzenie"] is None  # konto z bazy testu nie zaznaczało pola przy rejestracji
         assert dane["nexus_active"] is asystent
         assert dane["nexus_uslugi"] == (["agent"] if asystent else [])
         # Plan i limity są podawane zawsze; konto bez opłaconego planu pracuje na planie bezpłatnym.
         oczekiwany_plan = plan if status in STATUSY_UPRAWNIAJACE and plan else "free"
         assert dane["plan"] == oczekiwany_plan
         assert dane["limity"] == limity_planu(oczekiwany_plan, status).mapa()
+
+
+def test_dostep_podaje_akceptacje_umow_powierzenia_z_rejestru_zgod(klient_dostepu) -> None:
+    """Aplikacja widzi, od kiedy i na jakich wersjach dokumentów konto przyjęło umowy powierzenia."""
+    klient, ustawienia = klient_dostepu
+    email = _konto(ustawienia, "premium", "aktywna", email_confirmed_at=utcnow())
+    konto = _zmien_konto(ustawienia, email)
+
+    async def zgoda() -> None:
+        baza = Database(ustawienia.database_url)
+        async with baza.session() as session:
+            session.add(
+                PortalZgoda(
+                    user_id=konto,
+                    rodzaj="powierzenie",
+                    regulamin_wersja="1.6",
+                    polityka_wersja="1.5",
+                    tresc="Akceptuję umowy powierzenia.",
+                )
+            )
+        await baza.close()
+
+    asyncio.run(zgoda())
+    _zaloguj(klient, email)
+    token = _tokeny(klient)["access_token"]
+    powierzenie = _pytaj_tokenem(klient, token, "nexus").json()["powierzenie"]
+    assert (powierzenie["wersja_regulaminu"], powierzenie["wersja_polityki"]) == ("1.6", "1.5")
+    assert powierzenie["at"]
+    assert _pytaj_kluczem(klient, konto).json()["powierzenie"] == powierzenie
 
 
 def test_dostep_tokenem_wymaga_znanej_aplikacji_i_tokenu(klient_dostepu) -> None:

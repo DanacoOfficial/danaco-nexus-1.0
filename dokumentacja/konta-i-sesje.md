@@ -92,7 +92,7 @@ Wszystkie trasy leżą pod `/api/konto`. „Sesja” oznacza ważne ciasteczko, 
 
 | Metoda i trasa | Ochrona | Działanie |
 |---|---|---|
-| `GET /stan` | brak | `registration_open`, `domena_kont`, `captcha_klucz`, `klucze_dostepu` |
+| `GET /stan` | brak | `registration_open`, `domena_kont`, `captcha_klucz`, `klucze_dostepu`, `zgoda_rejestracji` (brzmienie pola akceptacji przy zakładaniu konta) |
 | `GET /adres/dostepnosc?nazwa=…` | brak, limit IP | dostępność adresu: `{dostepny, powod}` (rozdz. 9) |
 | `GET /aplikacje` | brak | aplikacje platformy: kod, nazwa, `dostepna`, `adres` z konfiguracji etapu |
 | `POST /rejestracja` | CSRF, limit IP | zakłada konto i loguje; wymaga `zgoda: true`; z domeną kont zakłada skrzynkę (rozdz. 9) |
@@ -150,12 +150,20 @@ Dotyczy kont z adresem spoza domeny kont. Adres w domenie kont jest skrzynką i 
 
 ## 6. Zgody
 
-Tabela `portal_zgody` zapisuje rodzaj zgody (`rejestracja`, `kasa`, `natychmiastowe-wykonanie`), wersję
+Tabela `portal_zgody` zapisuje rodzaj zgody (`rejestracja`, `powierzenie`, `kasa`, `natychmiastowe-wykonanie`,
+`kwota-brutto`), wersję
 regulaminu i polityki prywatności z chwili zgody, brzmienie zgody i czas. Wersje pochodzą z
 `deploy/dokumenty/tresc.json` przez `backend/nexus_home/dokumenty_wersje.json`, który zapisuje generator
 `deploy/dokumenty/generuj.py`; test pilnuje zgodności stron z danymi. Wpisów się nie zmienia, a powtórzenie
-identycznej zgody w ciągu godziny nie dodaje wiersza. Rejestracja bez `zgoda: true` kończy się kodem 422;
-zakup planu i przedłużenie dostępu wymagają `zgoda_regulamin` i `zgoda_natychmiastowe`.
+identycznej zgody w ciągu godziny nie dodaje wiersza. Rejestracja bez `zgoda: true` kończy się kodem 422.
+Jedno pole akceptacji przy zakładaniu konta oznacza akceptację warunków świadczenia usługi: regulaminu,
+polityki prywatności i standardowych umów powierzenia przetwarzania danych Anthropic, Google, Stripe i OVH
+(regulamin, rozdział 14). Każda ścieżka zakładania konta — formularz Home, w tym przejście z aplikacji Nexus Mail
+i Nexus One, oraz rejestracja kontem zewnętrznym — zapisuje dwa wpisy (`zgody.zapisz_zgody_rejestracji`):
+`rejestracja` z brzmieniem `zgody.TRESC_REJESTRACJA` i `powierzenie` z brzmieniem `zgody.TRESC_POWIERZENIE`.
+Klient własnego ekranu rejestracji pokazuje brzmienie z `GET /api/konto/stan` (`zgoda_rejestracji`). Konta
+zakładane przez administratora (`konta-startowe`) i przeniesione z Nexusa (`przenies-konta`) nie mają wpisu
+`powierzenie`, bo nikt przy nich nie zaznaczał pola. Zakup planu i przedłużenie dostępu wymagają `zgoda_regulamin` i `zgoda_natychmiastowe`.
 
 ---
 
@@ -176,7 +184,7 @@ samych aplikacjach (rozmowy i pliki Nexusa, dane synchronizacji Nexus One, skrzy
 eksportuje aplikacja.
 
 Usunięcie konta (`DELETE /api/konto`) wymaga hasła i słowa `USUWAM` i jest natychmiastowe, bez okresu
-karencji (decyzja 35, [ADR-0012](adr/0012-natychmiastowe-usuniecie-konta.md)).
+karencji ([ADR-0012](adr/0012-natychmiastowe-usuniecie-konta.md)).
 
 | Krok | Skutek |
 |---|---|
@@ -187,15 +195,15 @@ karencji (decyzja 35, [ADR-0012](adr/0012-natychmiastowe-usuniecie-konta.md)).
 
 Subskrypcja ze Stripe i faktury zostają w rozliczeniach (obowiązek przechowywania dokumentów księgowych).
 Skrzynka objęta blokadą prawną zostaje do jej zdjęcia, a zdarzenie dla Mail jest ponawiane
-(decyzja 43, [Integracja aplikacji](integracja-aplikacji.md)). Adres usuniętego konta jest zarezerwowany
-przez 365 dni w rejestrze Nexus Mail (decyzja 44).
+([Integracja aplikacji](integracja-aplikacji.md)). Adres usuniętego konta jest zarezerwowany
+przez 365 dni w rejestrze Nexus Mail.
 
 ---
 
 ## 9. Rejestracja z adresem w domenie kont
 
 Przy ustawionym `NEXUS_HOME_POCZTA_DOMENA_KONT` rejestracja zakłada konto `<nazwa>@nexus.mail.pl`
-(decyzja 33, [ADR-0010](adr/0010-adres-konta-jest-skrzynka-nexus-mail.md)). Bez tej zmiennej
+([ADR-0010](adr/0010-adres-konta-jest-skrzynka-nexus-mail.md)). Bez tej zmiennej
 rejestracja przyjmuje dowolny adres e-mail (etapy bez Nexus Mail).
 
 ```
@@ -229,7 +237,7 @@ nie traci konta.
 
 ## 10. Brak opłaty i zachowanie danych
 
-Opisuje [ADR-0013](adr/0013-brak-oplaty-30-dni-zachowania-danych.md) (decyzja 36).
+Opisuje [ADR-0013](adr/0013-brak-oplaty-30-dni-zachowania-danych.md).
 
 | Chwila | Zdarzenie |
 |---|---|
@@ -245,7 +253,7 @@ wchodzą w to odliczanie.
 
 ## 11. Konta startowe i hasło początkowe
 
-Opisuje [ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md) (decyzja 57).
+Opisuje [ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md).
 
 `nexus-home-cli konta-startowe` czyta listę etapu (adres i plan, bez haseł; wzór
 `deploy/konta-startowe.json.wzor`) i zakłada konta tą samą funkcją co rejestracja. Jest idempotentne.
@@ -283,8 +291,7 @@ Każda czynność ma wpis w `administracja_czynnosci`.
   konfiguracji jest wyłączony ([ADR-0005](adr/0005-logowanie-kontem-zewnetrznym.md)).
 - **SAML.** Administrator organizacji zapisuje dostawcę tożsamości i domeny; odbiór odpowiedzi jest wyłączony
   [BRAK] ([ADR-0006](adr/0006-saml-organizacji-konfiguracja-bez-odbioru.md)).
-- **Wiadomości.** Wiadomości o blokadzie wychodzą zawsze; „plan wznowiony” i „nowe logowanie” wychodzą domyślnie
-  (decyzja 62), a przełącznik `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza wyłącznie te dwie.
+- **Wiadomości.** Wiadomości o blokadzie wychodzą zawsze; „plan wznowiony” i „nowe logowanie” wychodzą domyślnie, a przełącznik `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza wyłącznie te dwie.
 
 ---
 

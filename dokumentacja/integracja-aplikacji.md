@@ -77,7 +77,9 @@ Dwa sposoby dają tę samą decyzję (`dostep.ocen_dostep`).
 
 Odpowiedź niesie `sub`, `aplikacja`, `dostep` (bool), `powod` (`konto_nieznane`, `konto_nieaktywne` albo
 `null`), `konto_aktywne`, `plan`, `nexus_active`, `nexus_uslugi`, `nexus_krotnosc_agenta`, `aplikacje`,
-`email`, `email_verified`, `name`; `grupa` jest zawsze `null`. Odpowiedzi mają `Cache-Control: no-store`.
+`email`, `email_verified`, `name`, `powierzenie`; `grupa` jest zawsze `null`. Pole `powierzenie` to akceptacja umów powierzenia
+przetwarzania danych z rejestru zgód — `{wersja_regulaminu, wersja_polityki, at}` (czas ISO 8601) — albo `null`, gdy konto jej
+nie ma (konto startowe, przeniesione z Nexusa, założone przed wprowadzeniem pola) albo jest nieznane. Odpowiedzi mają `Cache-Control: no-store`.
 Token z unieważnionej rodziny albo z konta zablokowanego daje 401.
 
 Pole `plan` to kod planu z asystentem albo `null`. Plan nadawany ręcznie `pro_goscinny` występuje w nim
@@ -96,8 +98,7 @@ Home kluczem aplikacji (z krótką pamięcią podręczną) przy tworzeniu sesji 
 **Rozliczenie konta:** `GET /api/dostep/konta/{sub}/rozliczenie` (klucz aplikacji) zwraca `plan`,
 `nazwa_planu`, `status`, `uslugi`, `krotnosc_agenta`, `limity` i `kredyty` (`saldo`, `przydzielone`,
 `zuzyte`). Limity planu (`zadania_rownolegle`, `automatyzacje`, `konta`, `skrzynki`, `wersjonowanie`,
-`synchronizacja`, `przestrzen_mb`) egzekwuje aplikacja. Poczta nie ma limitów wysyłania ani odbierania
-(decyzja 37), więc dziennego limitu wysyłki w tej mapie nie ma. Limit `synchronizacja` dotyczy
+`synchronizacja`, `przestrzen_mb`) egzekwuje aplikacja. Poczta nie ma limitów wysyłania ani odbierania, więc dziennego limitu wysyłki w tej mapie nie ma. Limit `synchronizacja` dotyczy
 synchronizacji plików konta z komputerem w Nexusie; Sync Nexus One (zakładki, hasła) i skrzynka
 Nexus Mail działają w każdym planie niezależnie od niego.
 
@@ -146,7 +147,7 @@ więc przetwarzanie musi być idempotentne.
 |---|---|
 | 200, 202, 204 (także 200 z `wykonano: false` dla konta właściciela instalacji) | zdarzenie dostarczone |
 | 400, 404, 410, 422 | odmowa trwała: koniec ponawiania, wpis w kontroli (kod 1) |
-| 409 (np. `legal-hold` skrzynki w Nexus Mail, decyzja 43) | wstrzymanie: ponowienie raz na dobę, bez alarmu |
+| 409 (np. `legal-hold` skrzynki w Nexus Mail) | wstrzymanie: ponowienie raz na dobę, bez alarmu |
 | 401, 403, inne kody, błąd połączenia | ponowienie po 1, 10 i 60 minutach, potem co godzinę |
 
 Aplikacja obsługuje też powody odmowy `konto_nieznane` i `konto_nieaktywne` w pytaniu o dostęp

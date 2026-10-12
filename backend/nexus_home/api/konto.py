@@ -23,6 +23,7 @@ from nexus_home import (
     dziennik_bezpieczenstwa,
     eksport_danych,
     konta,
+    lejek,
     skrzynki_kont,
     zgody,
 )
@@ -226,6 +227,12 @@ async def _adres_rejestracji(
     return f"{nazwa}@{domena}", nazwa, kontaktowy
 
 
+def _plan_wybrany(payload: Rejestracja) -> str:
+    """Plan wybrany przy rejestracji do zestawienia lejka; pusty, gdy go nie wybrano albo jest nieznany."""
+    pozycja = pozycja_katalogu(payload.plan.strip().lower())
+    return pozycja.kod if pozycja is not None and not pozycja.wewnetrzny else ""
+
+
 def _plan_rejestracji(payload: Rejestracja) -> dict[str, str] | None:
     """Plan płatny wybrany przy rejestracji (kod i okres) albo ``None`` dla planu bezpłatnego."""
     kod = payload.plan.strip().lower()
@@ -277,6 +284,7 @@ async def stan(request: Request) -> dict[str, Any]:
         "domena_kont": settings.poczta_domena_kont,
         "captcha_klucz": settings.turnstile_klucz_witryny.strip(),
         "klucze_dostepu": klucze_dostepu,
+        "zgoda_rejestracji": zgody.TRESC_REJESTRACJA,
     }
 
 
@@ -318,7 +326,8 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
     sesja: dict[str, Any] = {}
 
     async def po_utworzeniu(session: AsyncSession, nowe: PortalUser) -> None:
-        await zgody.zapisz(session, nowe.id, "rejestracja", zgody.TRESC_REGULAMIN)
+        await zgody.zapisz_zgody_rejestracji(session, nowe.id)
+        lejek.zapisz(session, lejek.REJESTRACJA, plan_do=_plan_wybrany(payload))
         dziennik_bezpieczenstwa.zapisz(
             session, nowe.id, dziennik_bezpieczenstwa.KONTO_ZALOZONE, request=request
         )
@@ -746,7 +755,7 @@ async def popros_o_zmiane_adresu(
             await licznik.porazka(adres_ip)
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie.")
         if skrzynki_kont.w_domenie_kont(record.email, _ustawienia(request)):
-            # Adres konta jest skrzynką i loginem (decyzja 33): zmienia się tylko adres kontaktowy.
+            # Adres konta jest skrzynką i loginem: zmienia się tylko adres kontaktowy.
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
                 "Adres tego konta jest jego skrzynką i nie można go zmienić. "

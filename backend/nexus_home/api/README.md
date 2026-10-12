@@ -23,6 +23,7 @@ Usługa `danaco-nexus-home` (`app.create_app`), testy z `backend/tests/` (klient
 | `platnosci.py` | `/api/konto/platnosci/*`: cennik, zakup, portal rozliczeniowy, rezygnacja, kupony, faktury, kredyty, webhook Stripe | zespół (git) | tak |
 | `rodzina_firma.py` | panel konta: rodzina, organizacja i dane synchronizacji Nexus One | zespół (git) | tak |
 | `saml.py` | konfiguracja SAML organizacji i metadane usługodawcy | zespół (git) | tak |
+| `administracja.py` | zestawienie lejka dla administratorów platformy (`/api/konto/administracja/lejek`) | zespół (git) | tak |
 | `sesje.py` | lista i zakończenie sesji, dziennik bezpieczeństwa | zespół (git) | tak |
 | `sso.py` | logowanie kontem Google lub Microsoft i powiązania konta | zespół (git) | tak |
 

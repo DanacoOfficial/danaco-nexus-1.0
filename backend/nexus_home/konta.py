@@ -44,11 +44,11 @@ from nexus_home.models.konta import (
 from nexus_home.models.poczta import STAN_CZEKA, WiadomoscPoczty
 from nexus_home.models.zdarzenia_aplikacji import CEL_MAIL, CEL_NEXUS, TYP_KONTO_USUNIETE
 from nexus_home.models.zgody import PortalZgoda
+from nexus_home.models.znane_urzadzenia import ZnaneUrzadzenie
 from nexus_home.oidc.serwis import sprzataj as sprzataj_oidc
 from nexus_home.oidc.serwis import uniewaznij_konto, uniewaznij_sesje
 from nexus_home.oidc.serwis import usun_konto as usun_dane_oidc
 from nexus_home.platnosci.kredyty import RuchKredytow, SaldoKredytow
-from nexus_home.models.znane_urzadzenia import ZnaneUrzadzenie
 from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus_home.poczta import nowe_logowanie
 
@@ -498,7 +498,7 @@ async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
 
     W tej samej transakcji zgłasza usunięcie danych konta wszystkim aplikacjom: w serwerze Sync Nexus One
     (``sync_usuwanie``) oraz w Nexusie i Nexus Mail (``zdarzenia_aplikacji``, ``konto_usuniete``). Konto nie
-    zniknie bez wpisów w kolejkach, a zdarzenia dochodzą natychmiast, bez okresu karencji (decyzja 35).
+    zniknie bez wpisów w kolejkach, a zdarzenia dochodzą natychmiast, bez okresu karencji.
     """
     await sync_usuwanie.zglos(session, user.id)
     await zdarzenia_aplikacji.zglos_wszystkim(
@@ -506,9 +506,7 @@ async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
     )
     await session.execute(delete(CzynnoscAdministratora).where(CzynnoscAdministratora.konto_id == user.id))
     await session.execute(
-        delete(WiadomoscPoczty).where(
-            WiadomoscPoczty.konto_id == user.id, WiadomoscPoczty.stan == STAN_CZEKA
-        )
+        delete(WiadomoscPoczty).where(WiadomoscPoczty.konto_id == user.id, WiadomoscPoczty.stan == STAN_CZEKA)
     )
     await usun_dane_oidc(session, user.id)
     await session.execute(delete(PortalSession).where(PortalSession.user_id == user.id))
@@ -538,7 +536,7 @@ async def subskrypcja_do_zakonczenia(session: AsyncSession, user: PortalUser) ->
 async def usun_konto_klienta(session: AsyncSession, user: PortalUser) -> None:
     """Usunięcie konta na prośbę klienta: najpierw rozliczenia, potem ``usun_konto``.
 
-    Usunięcie jest natychmiastowe (decyzja 35). Odnawiany plan kończy przed wywołaniem tej funkcji trasa
+    Usunięcie jest natychmiastowe. Odnawiany plan kończy przed wywołaniem tej funkcji trasa
     ``DELETE /api/konto`` (natychmiastowe anulowanie subskrypcji w Stripe, ``subskrypcja_do_zakonczenia``),
     więc Stripe nie pobierze kolejnej opłaty za konto, którego nie ma. Subskrypcja ze Stripe zostaje w bazie
     dla zdarzeń rozliczeniowych i faktur (obowiązek przechowywania dokumentów księgowych); pozostałe dane
