@@ -89,13 +89,15 @@ def test_rejestracja_bez_zgody_nie_zaklada_konta(client: TestClient, settings: S
     assert odczytaj(settings, PortalUser) == []
 
 
-def test_rejestracja_zapisuje_zgode_z_wersjami_dokumentow(client: TestClient, settings: Settings) -> None:
+def test_rejestracja_zapisuje_zgody_z_wersjami_dokumentow(client: TestClient, settings: Settings) -> None:
     konto = zarejestruj(client)
-    [zgoda] = odczytaj(settings, PortalZgoda)
-    assert str(zgoda.user_id) == konto["id"] and zgoda.rodzaj == "rejestracja"
-    assert zgoda.regulamin_wersja == dokumenty.wersje()["regulamin"]
-    assert zgoda.polityka_wersja == dokumenty.wersje()["prywatnosc"]
-    assert "regulamin" in zgoda.tresc
+    zgody_konta = sorted(odczytaj(settings, PortalZgoda), key=lambda zgoda: zgoda.rodzaj)
+    assert [zgoda.rodzaj for zgoda in zgody_konta] == ["powierzenie", "rejestracja"]
+    for zgoda in zgody_konta:
+        assert str(zgoda.user_id) == konto["id"]
+        assert zgoda.regulamin_wersja == dokumenty.wersje()["regulamin"]
+        assert zgoda.polityka_wersja == dokumenty.wersje()["prywatnosc"]
+    assert "umowy powierzenia" in zgody_konta[1].tresc
 
 
 # --- plan w profilu ---------------------------------------------------------------------------------
@@ -269,7 +271,7 @@ def test_eksport_wymaga_logowania_i_nie_zawiera_hasla(client: TestClient) -> Non
     assert odpowiedz.headers["cache-control"] == "no-store"
     dane = odpowiedz.json()
     assert dane["konto"]["id"] == konto["id"] and dane["konto"]["email"] == ADRES
-    assert [zgoda["rodzaj"] for zgoda in dane["zgody"]] == ["rejestracja"]
+    assert sorted(zgoda["rodzaj"] for zgoda in dane["zgody"]) == ["powierzenie", "rejestracja"]
     assert len(dane["sesje_przegladarki"]) == 1 and dane["subskrypcja"] is None
     assert "password" not in odpowiedz.text and "$argon2" not in odpowiedz.text
 

@@ -92,7 +92,7 @@ Wszystkie trasy leżą pod `/api/konto`. „Sesja” oznacza ważne ciasteczko, 
 
 | Metoda i trasa | Ochrona | Działanie |
 |---|---|---|
-| `GET /stan` | brak | `registration_open`, `domena_kont`, `captcha_klucz`, `klucze_dostepu` |
+| `GET /stan` | brak | `registration_open`, `domena_kont`, `captcha_klucz`, `klucze_dostepu`, `zgoda_rejestracji` (brzmienie pola akceptacji przy zakładaniu konta) |
 | `GET /adres/dostepnosc?nazwa=…` | brak, limit IP | dostępność adresu: `{dostepny, powod}` (rozdz. 9) |
 | `GET /aplikacje` | brak | aplikacje platformy: kod, nazwa, `dostepna`, `adres` z konfiguracji etapu |
 | `POST /rejestracja` | CSRF, limit IP | zakłada konto i loguje; wymaga `zgoda: true`; z domeną kont zakłada skrzynkę (rozdz. 9) |
@@ -150,12 +150,20 @@ Dotyczy kont z adresem spoza domeny kont. Adres w domenie kont jest skrzynką i 
 
 ## 6. Zgody
 
-Tabela `portal_zgody` zapisuje rodzaj zgody (`rejestracja`, `kasa`, `natychmiastowe-wykonanie`), wersję
+Tabela `portal_zgody` zapisuje rodzaj zgody (`rejestracja`, `powierzenie`, `kasa`, `natychmiastowe-wykonanie`,
+`kwota-brutto`), wersję
 regulaminu i polityki prywatności z chwili zgody, brzmienie zgody i czas. Wersje pochodzą z
 `deploy/dokumenty/tresc.json` przez `backend/nexus_home/dokumenty_wersje.json`, który zapisuje generator
 `deploy/dokumenty/generuj.py`; test pilnuje zgodności stron z danymi. Wpisów się nie zmienia, a powtórzenie
-identycznej zgody w ciągu godziny nie dodaje wiersza. Rejestracja bez `zgoda: true` kończy się kodem 422;
-zakup planu i przedłużenie dostępu wymagają `zgoda_regulamin` i `zgoda_natychmiastowe`.
+identycznej zgody w ciągu godziny nie dodaje wiersza. Rejestracja bez `zgoda: true` kończy się kodem 422.
+Jedno pole akceptacji przy zakładaniu konta oznacza akceptację warunków świadczenia usługi: regulaminu,
+polityki prywatności i standardowych umów powierzenia przetwarzania danych Anthropic, Google, Stripe i OVH
+(regulamin, rozdział 14). Każda ścieżka zakładania konta — formularz Home, w tym przejście z aplikacji Nexus Mail
+i Nexus One, oraz rejestracja kontem zewnętrznym — zapisuje dwa wpisy (`zgody.zapisz_zgody_rejestracji`):
+`rejestracja` z brzmieniem `zgody.TRESC_REJESTRACJA` i `powierzenie` z brzmieniem `zgody.TRESC_POWIERZENIE`.
+Klient własnego ekranu rejestracji pokazuje brzmienie z `GET /api/konto/stan` (`zgoda_rejestracji`). Konta
+zakładane przez administratora (`konta-startowe`) i przeniesione z Nexusa (`przenies-konta`) nie mają wpisu
+`powierzenie`, bo nikt przy nich nie zaznaczał pola. Zakup planu i przedłużenie dostępu wymagają `zgoda_regulamin` i `zgoda_natychmiastowe`.
 
 ---
 

@@ -277,6 +277,7 @@ async def stan(request: Request) -> dict[str, Any]:
         "domena_kont": settings.poczta_domena_kont,
         "captcha_klucz": settings.turnstile_klucz_witryny.strip(),
         "klucze_dostepu": klucze_dostepu,
+        "zgoda_rejestracji": zgody.TRESC_REJESTRACJA,
     }
 
 
@@ -318,7 +319,7 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
     sesja: dict[str, Any] = {}
 
     async def po_utworzeniu(session: AsyncSession, nowe: PortalUser) -> None:
-        await zgody.zapisz(session, nowe.id, "rejestracja", zgody.TRESC_REGULAMIN)
+        await zgody.zapisz_zgody_rejestracji(session, nowe.id)
         dziennik_bezpieczenstwa.zapisz(
             session, nowe.id, dziennik_bezpieczenstwa.KONTO_ZALOZONE, request=request
         )

@@ -238,7 +238,7 @@ async def _zakoncz_logowanie(request: Request, przebieg: Any, tozsamosc: sso.Toz
                 await session.rollback()
                 return "konto_istnieje"
             user.email_confirmed_at = utcnow()
-            await zgody.zapisz(session, user.id, "rejestracja", zgody.TRESC_REGULAMIN)
+            await zgody.zapisz_zgody_rejestracji(session, user.id)
             session.add(
                 PowiazanieSso(
                     user_id=user.id,

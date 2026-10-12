@@ -16,7 +16,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select, update
 
-from nexus_home import konta
+from nexus_home import konta, zgody
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
@@ -93,6 +93,20 @@ def test_rejestracja_logowanie_i_profil(client: TestClient) -> None:
     )
     assert zalogowanie.status_code == 200
     assert zalogowanie.json()["last_login_at"] is not None
+
+
+def test_stan_podaje_brzmienie_zgody_rejestracji(client: TestClient) -> None:
+    assert client.get("/api/konto/stan").json()["zgoda_rejestracji"] == zgody.TRESC_REJESTRACJA
+
+
+def test_rejestracja_bez_zgody_jest_odrzucona(client: TestClient) -> None:
+    odpowiedz = client.post(
+        "/api/konto/rejestracja",
+        json={"email": "bez.zgody@example.com", "password": HASLO_KLIENTA, "zgoda": False},
+        headers=HEADERS,
+    )
+    assert odpowiedz.status_code == 422
+    assert odpowiedz.json()["detail"] == zgody.BRAK_ZGODY_REJESTRACJA
 
 
 ADRESY_ODRZUCONE = ["//obcy.example/x", "https://obcy.example", "/a\\b", "plany", "/\t/obcy.example", "/a\nb"]

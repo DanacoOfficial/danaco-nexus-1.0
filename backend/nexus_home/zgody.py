@@ -19,11 +19,28 @@ from nexus_home.db import utcnow
 from nexus_home.models.zgody import PortalZgoda
 
 TRESC_REGULAMIN = "Akceptuję regulamin i politykę prywatności."
+#: Brzmienie pola wyboru przy zakładaniu konta (każda ścieżka rejestracji, także z aplikacji Nexus Mail
+#: i Nexus One, które odsyłają do Nexus Home). Obejmuje warunki świadczenia usługi z umowami powierzenia
+#: przetwarzania danych Anthropic, Google, Stripe i OVH. Klienci biorą brzmienie z ``GET /api/konto/stan``.
+TRESC_REJESTRACJA = (
+    "Akceptuję regulamin, politykę prywatności i warunki świadczenia usługi, w tym umowy powierzenia "
+    "przetwarzania danych z podmiotami przetwarzającymi: Anthropic, Google, Stripe i OVH."
+)
+#: Osobny wpis w rejestrze zgód: co dokładnie dotyczy powierzenia (wykaz i zakres jest w regulaminie,
+#: rozdział 14, i w polityce prywatności, rozdział 6).
+TRESC_POWIERZENIE = (
+    "Akceptuję standardowe umowy powierzenia przetwarzania danych osobowych podmiotów przetwarzających: "
+    "Anthropic (silnik asystenta), Google (usługa mowy), Stripe (płatności) i OVH (serwer), "
+    "wskazane w regulaminie."
+)
 TRESC_NATYCHMIASTOWE = (
     "Żądam rozpoczęcia świadczenia usługi przed upływem terminu na odstąpienie od umowy i przyjmuję "
     "do wiadomości, że z chwilą pełnego wykonania usługi tracę prawo odstąpienia."
 )
-BRAK_ZGODY_REJESTRACJA = "Bez akceptacji regulaminu i polityki prywatności nie założysz konta."
+BRAK_ZGODY_REJESTRACJA = (
+    "Bez akceptacji warunków świadczenia usługi (regulaminu, polityki prywatności i umów powierzenia "
+    "przetwarzania danych) nie założysz konta."
+)
 BRAK_ZGODY_KASA = (
     "Przed zakupem zaakceptuj regulamin i politykę prywatności oraz zgodę na rozpoczęcie usługi "
     "i zatwierdź kwotę brutto do zapłaty."
@@ -66,6 +83,12 @@ async def zapisz(session: AsyncSession, konto: uuid.UUID, rodzaj: str, tresc: st
                 tresc=tresc,
             )
         )
+
+
+async def zapisz_zgody_rejestracji(session: AsyncSession, konto: uuid.UUID) -> None:
+    """Zgody przy zakładaniu konta: warunki świadczenia usługi i umowy powierzenia, z wersjami dokumentów."""
+    await zapisz(session, konto, "rejestracja", TRESC_REJESTRACJA)
+    await zapisz(session, konto, "powierzenie", TRESC_POWIERZENIE)
 
 
 def tresc_kwoty_brutto(kwota_brutto_gr: int) -> str:
