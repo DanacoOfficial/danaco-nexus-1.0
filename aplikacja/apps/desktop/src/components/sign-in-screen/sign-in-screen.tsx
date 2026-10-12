@@ -7,10 +7,12 @@ export interface SignInScreenProps {
   waiting: boolean;
   failure: unknown;
   onSignIn: () => void;
+  /** Creating an account is registering at Nexus Home (decision 34); the app then signs in with it. */
+  onRegister: () => void;
   onCancel: () => void;
 }
 
-export function SignInScreen({ translator, waiting, failure, onSignIn, onCancel }: SignInScreenProps) {
+export function SignInScreen({ translator, waiting, failure, onSignIn, onRegister, onCancel }: SignInScreenProps) {
   const t = translator.t;
   const problem = failure === null ? null : describeError(failure);
   return (
@@ -33,9 +35,15 @@ export function SignInScreen({ translator, waiting, failure, onSignIn, onCancel 
             <Button onClick={onCancel}>{t('actions.cancel')}</Button>
           </>
         ) : (
-          <Button variant="primary" size="lg" onClick={onSignIn}>
-            {t('signin.action')}
-          </Button>
+          <>
+            <Button variant="primary" size="lg" onClick={onSignIn}>
+              {t('signin.action')}
+            </Button>
+            <Button size="lg" onClick={onRegister}>
+              {t('signin.register')}
+            </Button>
+            <p className="sign-in-screen-text">{t('signin.registerHint')}</p>
+          </>
         )}
       </section>
     </main>

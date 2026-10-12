@@ -1,4 +1,5 @@
 import type { OidcClient, PendingAuthorization } from './oidc.js';
+import { registrationUrl } from '@nexus-mail/domain';
 import type { Session, Tokens } from './session.js';
 
 export type AuthState = 'unknown' | 'signed-out' | 'waiting' | 'signed-in';
@@ -45,18 +46,21 @@ export class NativeAuth {
     return this.current;
   }
 
-  /** Starts a sign-in and returns the address to open in the browser. */
-  async prepare(): Promise<string> {
+  /**
+   * Starts a sign-in and returns the address to open in the browser. With `register` the address is the registration
+   * page of Nexus Home, which continues to the same sign-in once the account exists (decision 34).
+   */
+  async prepare(options: { register?: boolean } = {}): Promise<string> {
     const { url, pending } = await this.deps.oidc.start();
     this.pending = pending;
     this.set('waiting');
-    return url;
+    return options.register ? registrationUrl(url) : url;
   }
 
-  async begin(): Promise<void> {
+  async begin(options: { register?: boolean } = {}): Promise<void> {
     const open = this.deps.openBrowser;
     if (!open) throw new Error('this app opens the browser itself');
-    await open(await this.prepare());
+    await open(await this.prepare(options));
   }
 
   /** Abandons a sign-in the person does not want to finish. */
@@ -107,8 +111,9 @@ export type BrowserResult =
 export async function signInThroughBrowser(
   auth: Pick<NativeAuth, 'prepare' | 'handleCallback' | 'cancel'>,
   browse: (url: string) => Promise<BrowserResult>,
+  options: { register?: boolean } = {},
 ): Promise<void> {
-  const url = await auth.prepare();
+  const url = await auth.prepare(options);
   const result = await browse(url);
   if (result.type === 'success') await auth.handleCallback(result.url);
   else auth.cancel();

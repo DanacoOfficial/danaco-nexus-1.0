@@ -29,11 +29,11 @@ export default function SignInScreen() {
   const [failure, setFailure] = useState<unknown>(null);
   const problem = failure === null ? null : describeError(failure);
 
-  const start = async () => {
+  const start = async (register = false) => {
     setBusy(true);
     setFailure(null);
     try {
-      await signIn();
+      await signIn({ register });
     } catch (error) {
       auth.cancel();
       setFailure(error);
@@ -61,6 +61,8 @@ export default function SignInScreen() {
           loading={busy}
           onPress={() => void start()}
         />
+        <Button title={t('signin.register')} size="lg" disabled={busy} onPress={() => void start(true)} />
+        <Text style={styles.text}>{t('signin.registerHint')}</Text>
       </View>
     </Screen>
   );
