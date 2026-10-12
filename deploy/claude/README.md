@@ -27,7 +27,7 @@ Zespół Nexusa i runner agenta (`backend/nexus/agent/runner.py`); administrator
 | `nexus-kod.settings.json` | `--settings` sesji Kod (`acceptEdits`, hook zgody Bash) | zespół (git) | tak |
 | `nexus-<profil>.zmienne.txt` | zmienne procesu CLI (bez sekretów); wartości `<…>` ustawia runner | zespół (git) | tak |
 | `hooki/zgoda_bash.py` | hook `PreToolUse` sesji Kod: zgoda na polecenie Bash albo odmowa z powodem | zespół (git) | tak |
-| `kontrola.py`, `kontrola/` | lista kontrolna wtyczki (28 punktów, profil `usluga`) na prawdziwym poleceniu i środowisku runnera | zespół (git) | tak |
+| `kontrola.py`, `kontrola/` | lista kontrolna wtyczki (28 pozycji pod nazwami, profil `usluga`) na prawdziwym poleceniu i środowisku runnera | zespół (git) | tak |
 
 ## Co dostaje agent przed pierwszą wiadomością
 
