@@ -38,6 +38,8 @@ Home wysyła zdarzenia konta (`ZdarzenieKonta` w umowie kont; pole `zdarzenie`, 
 - `konto_usuniete`: to samo co `POST /wewnetrzne/konta/{sub}/usun` (ADR-0070), 204, także przy powtórzeniu i dla nieznanego `sub`;
 - `dane_ponad_plan_do_usuniecia`: 200 `{ "wykonano": false }` — zdarzenie dostarczone, dane Sync zostają (mieszczą się
   w planie bezpłatnym), Home nie ponawia.
+Home traktuje 400, 404, 410 i 422 jako odmowę trwałą (kończy ponawianie), a 401 i 403 jako błąd sekretu do ponowienia, dlatego odbiornik
+nie sprawdza formatu pól, których nie używa (np. `czas`), i odpowiada 422 tylko na treść, która łamie umowę.
 Trasa jest wewnętrzna: brama odpowiada 404 na `/nexus-one2/konto/wewnetrzne/*` i `/nexus-one2/sync/wewnetrzne/*`
 (`platforma/caddy/00-nexus-wspolne.caddy:44-56`), więc adres dla Home to pętla zwrotna serwera Sync
 (`NEXUS_HOME_SYNC_URL`, port Sync stosu). Brama usuwa dziś z żądań tylko nagłówek `X-Nexus-One-Sekret`; usunięcie także

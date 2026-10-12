@@ -305,7 +305,8 @@ function accountEvent(body: unknown, secret?: string, app = sync) {
   });
 }
 
-const eventBase = () => ({ id: randomUUID(), czas: '2026-10-12T10:00:00Z' });
+// Home writes `czas` with an offset and microseconds (Python isoformat); the format is not checked.
+const eventBase = () => ({ id: randomUUID(), czas: '2026-10-12T10:00:00.123456+00:00' });
 const freePlan = { plan_docelowy: 'free', limity: { przestrzen_mb: 0, zadania_rownolegle: 0 } };
 
 describe('Account events of Nexus Home (accounts contract, ADR-0070, ADR-0071)', () => {
