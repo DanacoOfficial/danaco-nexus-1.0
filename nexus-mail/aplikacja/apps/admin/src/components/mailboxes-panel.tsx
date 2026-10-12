@@ -6,11 +6,8 @@ import { useState } from 'react';
 import { AdminError, type Mailbox } from '../client/admin-client';
 import { languageOf } from '../i18n/messages';
 import { ConfirmButton } from './confirm-button';
-import { LimitsForm } from './limits-form';
 import { cardClass, type SavingPanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
-
-const GB = 1024 ** 3;
 
 const lines = (text: string) =>
   text
@@ -18,7 +15,10 @@ const lines = (text: string) =>
     .map((entry) => entry.trim())
     .filter(Boolean);
 
-/** One mailbox: usage, quota, sending on or off, legal hold, aliases, sending limits and deletion. */
+/**
+ * One existing mailbox: space used, sending on or off, legal hold, aliases and deletion. Limits and the quota
+ * follow from the plan of the account (decision 37) and are neither shown nor edited here.
+ */
 function MailboxCard({
   mailbox,
   props,
@@ -29,7 +29,6 @@ function MailboxCard({
   onChanged: () => void;
 }) {
   const { client, t, onError, onSaved } = props;
-  const [quota, setQuota] = useState('');
   const [aliases, setAliases] = useState(mailbox.aliases.join(', '));
   const [notice, setNotice] = useState<string | null>(null);
   const act = (action: Promise<unknown>) => {
@@ -43,32 +42,9 @@ function MailboxCard({
     <li className={cardClass}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <strong className="break-all">{mailbox.address}</strong>
-        <span className="text-muted">
-          {formatSize(languageOf(t), mailbox.usedBytes)} / {formatSize(languageOf(t), mailbox.quotaBytes)}
-        </span>
+        <span className="text-muted">{formatSize(languageOf(t), mailbox.usedBytes)}</span>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <form
-          className="flex items-center gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const gigabytes = Number(quota);
-            if (Number.isFinite(gigabytes) && gigabytes > 0)
-              act(client.setQuota(mailbox.id, Math.round(gigabytes * GB)));
-          }}
-        >
-          <Input
-            className="w-24"
-            label={`${t.quota} ${mailbox.address}`}
-            labelHidden
-            inputMode="decimal"
-            value={quota}
-            onChange={(event) => {
-              setQuota(event.target.value);
-            }}
-          />
-          <Button type="submit">{t.setQuota}</Button>
-        </form>
         <Button
           onClick={() => {
             act(client.setSuspended(mailbox.id, !mailbox.suspended));
@@ -115,15 +91,6 @@ function MailboxCard({
         />
         <Button type="submit">{t.saveAliases}</Button>
       </form>
-      <LimitsForm
-        t={t}
-        label={`${t.limitsTitle} ${mailbox.address}`}
-        inputs={[client, mailbox.id]}
-        load={() => client.mailboxLimits(mailbox.id)}
-        save={(limits) => client.setMailboxLimits(mailbox.id, limits)}
-        onError={onError}
-        onSaved={onSaved}
-      />
       <div className="flex flex-wrap items-center gap-2">
         <ConfirmButton
           t={t}

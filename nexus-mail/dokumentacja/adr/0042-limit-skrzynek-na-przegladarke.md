@@ -1,6 +1,6 @@
 # ADR-0042: Limit zakładania skrzynek na przeglądarkę (urządzenie)
 
-- Status: przyjęta
+- Status: zastąpiona przez ADR-0105 (12.10.2026): Account Center nie zakłada skrzynek, więc ciasteczko urządzenia, dzienne limity zakładania, sprawdzanie dostępności adresu i CAPTCHA w tej aplikacji zostały usunięte; zapis poniżej jest historyczny
 - Data: 2026-10-11
 - Dotyczy: `aplikacja/apps/account-center/src/server/device.ts`, `rate-limit.ts`, `handlers.ts`, `proxy.ts`; zamyka MS-052
 

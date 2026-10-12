@@ -96,6 +96,9 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0097-ochrona-kluczy-prywatnych-w-klientach.md` | ADR-0097: Ochrona kluczy prywatnych w klientach — hasło, klucz urządzenia, wymuszona kopia | zespół (git) | tak |
 | `0098-klucze-rozmowcow-i-katalog-wkd.md` | ADR-0098: Klucze rozmówców — Autocrypt, WKD i publikacja własnego klucza | zespół (git) | tak |
 | `0099-ochrona-danych-lokalnych-w-klientach.md` | ADR-0099: Ochrona danych lokalnych — kopia zapieczętowana at rest, CSP i uprawnienia desktopu | zespół (git) | tak |
+| `0105-account-center-bez-zakladania-skrzynki.md` | ADR-0105: Account Center nie zakłada skrzynki — konto Nexus Home jest skrzynką (decyzje 33, 34) | zespół (git) | tak |
+| `0106-panel-administratora-konta-osobiste-tylko-zarzadzanie.md` | ADR-0106: Panel administratora — konta osobiste tylko wyszukiwane i zarządzane (decyzje 33, 34) | zespół (git) | tak |
+| `0107-panele-bez-limitow-wysylki-odbioru-i-przydzialu.md` | ADR-0107: Panele bez limitów wysyłki, odbioru i przydziału zależnych od planu (decyzje 37, 42) | zespół (git) | tak |
 
 ## Sprzątanie
 

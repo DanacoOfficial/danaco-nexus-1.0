@@ -97,12 +97,8 @@ describe('policy', () => {
     });
   });
 
-  it('sets the sending limits of the organization', async () => {
-    const { api, onError, onSaved } = setup({
-      limits: vi
-        .fn()
-        .mockResolvedValue({ dailyRecipients: 500, maxMessageBytes: 10_485_760, maxRecipients: null }),
-    });
+  it('offers no sending or receiving limits, only the retention that does not depend on a plan', async () => {
+    const { api, onError, onSaved } = setup();
     render(
       <PolicyPanel
         client={api}
@@ -113,43 +109,9 @@ describe('policy', () => {
         homeAccountUrl={HOME}
       />,
     );
-    const form = await screen.findByRole('form', { name: t.limitsTitle });
-    await waitFor(() => {
-      expect((within(form).getByLabelText(t.limitDailyRecipients) as HTMLInputElement).value).toBe('500');
-    });
-    expect((within(form).getByLabelText(t.limitMessageSize) as HTMLInputElement).value).toBe('10');
-    fireEvent.change(within(form).getByLabelText(t.limitDailyRecipients), { target: { value: '' } });
-    fireEvent.change(within(form).getByLabelText(t.limitRecipients), { target: { value: '25' } });
-    fireEvent.click(within(form).getByRole('button', { name: t.saveLimits }));
-    await waitFor(() => {
-      expect(api.setLimits).toHaveBeenCalledWith(ORG, {
-        dailyRecipients: null,
-        maxMessageBytes: 10_485_760,
-        maxRecipients: 25,
-      });
-    });
-    expect(onSaved).toHaveBeenCalled();
-    expect(within(form).getByText(t.limitsHint)).toBeTruthy();
-  });
-
-  it('reports a refused change of the limits', async () => {
-    const { api, onError, onSaved } = setup({ setLimits: vi.fn().mockRejectedValue(new AdminError(403)) });
-    render(
-      <PolicyPanel
-        client={api}
-        organization={ORG}
-        t={t}
-        onError={onError}
-        onSaved={onSaved}
-        homeAccountUrl={HOME}
-      />,
-    );
-    const form = await screen.findByRole('form', { name: t.limitsTitle });
-    fireEvent.click(within(form).getByRole('button', { name: t.saveLimits }));
-    await waitFor(() => {
-      expect(onError).toHaveBeenCalled();
-    });
-    expect(onSaved).not.toHaveBeenCalled();
+    expect(await screen.findByLabelText(t.retentionDays)).toBeTruthy();
+    expect(screen.queryByRole('form', { name: /limit/i })).toBeNull();
+    expect('setLimits' in api).toBe(false);
   });
 
   it('sends sign-in rules to Nexus Home instead of offering them', async () => {
