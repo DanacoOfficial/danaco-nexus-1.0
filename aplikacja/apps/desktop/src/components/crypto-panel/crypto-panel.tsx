@@ -191,15 +191,18 @@ function OwnKeyItem(props: { keyInfo: OwnKey; onProblem: (message: string | null
         </p>
       ) : null}
       <div className="settings-view-actions">
-        <Button
-          onClick={() => {
-            guarded(async () => {
-              setSecret(await service.backup(key.id));
-            });
-          }}
-        >
-          {t('crypto.backup')}
-        </Button>
+        {/* An S/MIME identity comes from a .p12 file the person keeps; only an OpenPGP key has a backup to write. */}
+        {key.protocol === 'openpgp' ? (
+          <Button
+            onClick={() => {
+              guarded(async () => {
+                setSecret(await service.backup(key.id));
+              });
+            }}
+          >
+            {t('crypto.backup')}
+          </Button>
+        ) : null}
         {!key.active ? (
           <Button
             onClick={() => {

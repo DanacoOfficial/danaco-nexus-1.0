@@ -93,6 +93,8 @@ export class CryptoService extends Observable<KeysState> {
 
   /** The secret key as armor (still protected by its passphrase) for the backup file; the revocation is made apart. */
   async backup(id: string): Promise<string> {
+    // Only an OpenPGP key has a text a backup can be restored from; an S/MIME identity stays in its .p12 file.
+    this.requireOwn(id, 'openpgp');
     return this.deps.ring.protectedSecret(id);
   }
 

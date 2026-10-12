@@ -222,17 +222,20 @@ function OwnKeyItem(props: {
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          className={quiet}
-          onClick={() => {
-            guarded(async () => {
-              setSecret(await service.backup(key.id));
-            });
-          }}
-        >
-          {t('crypto.backup')}
-        </button>
+        {/* An S/MIME identity comes from a .p12 file the person keeps; only an OpenPGP key has a backup to write. */}
+        {key.protocol === 'openpgp' ? (
+          <button
+            type="button"
+            className={quiet}
+            onClick={() => {
+              guarded(async () => {
+                setSecret(await service.backup(key.id));
+              });
+            }}
+          >
+            {t('crypto.backup')}
+          </button>
+        ) : null}
         {!key.active ? (
           <button
             type="button"
