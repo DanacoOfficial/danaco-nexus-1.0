@@ -64,5 +64,5 @@ Można go wdrożyć przez GPO (Instalacja oprogramowania), Intune lub SCCM. Aktu
 Updater (ADR-0050); nowe MSI służy do ponownego wdrożenia. Pakiet buduje runner Windows z WiX 4 i podpisem
 Authenticode (B-05) — bez podpisu SmartScreen ostrzega przy ręcznej instalacji.
 
-Poza zakresem tego etapu: instalator PKG dla macOS (budowa i notaryzacja w CI na macOS) oraz zarządzanie zasadami
+Poza zakresem tego etapu: instalator PKG dla macOS (budowa i notaryzacja na maszynie macOS) oraz zarządzanie zasadami
 z chmury bez konta (odpowiednik Chrome Enterprise Core, ADR-0028).
