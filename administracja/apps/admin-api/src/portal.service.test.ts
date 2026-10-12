@@ -25,7 +25,6 @@ let controlPlane: {
   trace: ReturnType<typeof vi.fn>;
   mailboxesOf: ReturnType<typeof vi.fn>;
   mailbox: ReturnType<typeof vi.fn>;
-  setQuota: ReturnType<typeof vi.fn>;
   setSuspended: ReturnType<typeof vi.fn>;
   setAliases: ReturnType<typeof vi.fn>;
   setLegalHold: ReturnType<typeof vi.fn>;
@@ -123,9 +122,6 @@ beforeEach(async () => {
             ? { ...mailbox(id, 'bob'), domain: 'b.example' }
             : mailbox(id, 'alice'),
       ),
-    ),
-    setQuota: vi.fn((id: string, quotaBytes: number) =>
-      Promise.resolve({ ...mailbox(id, 'alice'), quotaBytes }),
     ),
     setLegalHold: vi.fn((id: string, legalHold: boolean) =>
       Promise.resolve({ ...mailbox(id, 'alice'), legalHold }),
@@ -358,12 +354,10 @@ describe('PortalService groups', () => {
 });
 
 describe('PortalService mailboxes', () => {
-  it('lists, sets quotas and suspends mailboxes of the organization’s users', async () => {
+  it('lists and suspends mailboxes of the organization’s users', async () => {
     // Only mailboxes in the organization's domains: m2 of the same account is in b.example.
     expect((await portal.mailboxes('helpdesk-a', ORG_A, 'alice')).map((entry) => entry.id)).toEqual(['m1']);
-    expect(await portal.setQuota('admin-a', 'm-alice', 5)).toMatchObject({ quotaBytes: 5 });
     expect(await portal.setSuspended('helpdesk-a', 'm-alice', true)).toMatchObject({ suspended: true });
-    expect(controlPlane.setQuota).toHaveBeenCalledWith('m-alice', 5);
     expect(await portal.setAliases('admin-a', 'm-alice', ['info@a.example'])).toMatchObject({
       aliases: ['info@a.example'],
     });
@@ -374,10 +368,7 @@ describe('PortalService mailboxes', () => {
 
   it('refuses mailboxes of another organization and unowned mailboxes', async () => {
     await expect(portal.mailboxes('admin-a', ORG_B, 'bob')).rejects.toThrow('denied');
-    await expect(portal.setQuota('admin-a', 'm-bob', 5)).rejects.toThrow('denied');
     await expect(portal.setSuspended('admin-a', 'system', true)).rejects.toThrow('not found');
-    await expect(portal.setQuota('auditor-a', 'm-alice', 5)).rejects.toThrow('denied');
-    expect(controlPlane.setQuota).not.toHaveBeenCalled();
     expect(controlPlane.setSuspended).not.toHaveBeenCalled();
   });
 });

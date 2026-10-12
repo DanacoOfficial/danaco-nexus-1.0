@@ -171,11 +171,6 @@ const fields = z.object({
       return { host: match[1], port: Number(match[2]) };
     }),
   ADDRESS_GRACE_DAYS: z.coerce.number().int().min(0).default(365),
-  /**
-   * Storage quota of a new mailbox in bytes. 0 (the default) means no quota: the plan of the account does not
-   * limit the mailbox (decision 37 of the owner, ADR-0101); the disk of the host is the only bound.
-   */
-  DEFAULT_QUOTA_BYTES: z.coerce.number().int().min(0).default(0),
   TRACE_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
   /** Messages destroyed per request by the organization mail retention job. */
   RETENTION_BATCH_SIZE: z.coerce.number().int().min(1).max(5000).default(500),

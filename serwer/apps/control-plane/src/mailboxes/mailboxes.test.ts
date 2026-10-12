@@ -98,7 +98,6 @@ describe('mailboxes', () => {
       aliases: [],
     });
     expect(mailbox).not.toHaveProperty('probationUntil');
-    expect(h.config.DEFAULT_QUOTA_BYTES).toBe(0);
     expect(h.stalwart.lookup.size).toBe(0);
     expect(h.stalwart.reloads).toBe(0);
     const duplicate = await api()
@@ -123,14 +122,8 @@ describe('mailboxes', () => {
     expect(h.stalwart.reloads).toBe(0);
   });
 
-  it('changes quota, suspension and legal hold', async () => {
+  it('changes suspension and legal hold', async () => {
     const { id } = await createMailbox();
-    const quota = await api()
-      .put(`/v1/mailboxes/${id}/quota`)
-      .set(h.auth)
-      .send({ quotaBytes: 1000 })
-      .expect(200);
-    expect(quota.body.quotaBytes).toBe(1000);
     const suspended = await api()
       .put(`/v1/mailboxes/${id}/suspended`)
       .set(h.auth)
@@ -152,7 +145,6 @@ describe('mailboxes', () => {
     const blocked = await api().delete(`/v1/mailboxes/${id}`).set(h.auth).expect(409);
     expect(blocked.body.type).toContain('legal-hold');
     await api().put(`/v1/mailboxes/${id}/legal-hold`).set(h.auth).send({ enabled: false }).expect(200);
-    await api().put(`/v1/mailboxes/${id}/quota`).set(h.auth).send({ quotaBytes: -1 }).expect(400);
     await api().get('/v1/mailboxes/unknown').set(h.auth).expect(404);
   });
 

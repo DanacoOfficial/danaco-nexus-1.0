@@ -74,7 +74,7 @@ odbierania listów i bez limitów korzystania ze skrzynki, także w planie bezp�
 płaszczyzna sterowania nie ma tras `…/limits` ani zadania `apply-limits`, a plan Stalwarta nie ustawia
 progów na konto ani progu nowych kont (kolejne nałożenie planu usuwa dawne zasady). Zostają zabezpieczenia
 przed nadużyciem: 429 na trasach HTTP, rozmiar wiadomości 50 MiB i 100 odbiorców (protokół), bany po błędach logowania,
-filtr spamu, a administrator organizacji może wstrzymać skrzynkę (`suspended`) albo ustawić jej przydział miejsca.
+filtr spamu, a administrator organizacji może wstrzymać skrzynkę (`suspended`).
 Podczas rozgrzewania adresu IP operator może ustawić dzienny pułap całego serwera zmienną `WARMUP_DAILY_LIMIT`
 (domyślnie wyłączony). Bez przydziałów jedynym ograniczeniem jest dysk hosta — obserwuj go w monitoringu hosta.
 

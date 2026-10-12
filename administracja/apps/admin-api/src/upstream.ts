@@ -420,16 +420,6 @@ export class ControlPlaneClient {
     );
   }
 
-  setQuota(id: string, quotaBytes: number): Promise<Mailbox> {
-    return call(
-      'control-plane',
-      this.fetchImpl,
-      this.url(`/v1/mailboxes/${encodeURIComponent(id)}/quota`),
-      this.token,
-      { method: 'PUT', body: { quotaBytes } },
-    );
-  }
-
   setAliases(id: string, aliases: string[]): Promise<Mailbox> {
     return call(
       'control-plane',

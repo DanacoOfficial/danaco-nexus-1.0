@@ -895,11 +895,6 @@
                     "minLength": 1,
                     "maxLength": 200
                   },
-                  "quotaBytes": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991
-                  },
                   "displayName": {
                     "type": "string",
                     "minLength": 1,
@@ -971,55 +966,6 @@
         ],
         "responses": {
           "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "mailboxes"
-        ]
-      }
-    },
-    "/v1/mailboxes/{id}/quota": {
-      "put": {
-        "operationId": "MailboxesController_quota",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "type": "object",
-                "properties": {
-                  "quotaBytes": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991
-                  }
-                },
-                "required": [
-                  "quotaBytes"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
             "description": ""
           }
         },

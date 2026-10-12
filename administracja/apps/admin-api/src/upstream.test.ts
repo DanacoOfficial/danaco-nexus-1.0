@@ -156,7 +156,7 @@ describe('ControlPlaneClient shared mailboxes', () => {
 });
 
 describe('ControlPlaneClient mailboxes', () => {
-  it('lists by owner, reads and updates quota and sending', async () => {
+  it('lists by owner, reads and updates sending', async () => {
     const { fetch, calls } = recorder(
       Response.json([]),
       Response.json({ id: 'm 1' }),
@@ -170,7 +170,6 @@ describe('ControlPlaneClient mailboxes', () => {
     await client.setLegalHold('m 1', true);
     await client.mailboxesOf('u 1');
     await client.mailbox('m 1');
-    await client.setQuota('m 1', 10);
     await client.setSuspended('m 1', true);
     expect(
       calls.map((call) => `${call.init.method} ${call.url} ${String(call.init.body ?? '')}`.trim()),
@@ -179,7 +178,6 @@ describe('ControlPlaneClient mailboxes', () => {
       'PUT http://cp/v1/mailboxes/m%201/legal-hold {"enabled":true}',
       'GET http://cp/v1/mailboxes?owner=u%201',
       'GET http://cp/v1/mailboxes/m%201',
-      'PUT http://cp/v1/mailboxes/m%201/quota {"quotaBytes":10}',
       'PUT http://cp/v1/mailboxes/m%201/suspended {"enabled":true}',
     ]);
   });

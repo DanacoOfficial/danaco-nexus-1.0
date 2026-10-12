@@ -34,10 +34,8 @@ const CreateMailboxSchema = z.object({
   localPart: z.string().min(1).max(64),
   domain: z.string().min(3).max(253),
   ownerSubject: z.string().min(1).max(200),
-  quotaBytes: z.number().int().min(0).optional(),
   displayName: z.string().min(1).max(200).optional(),
 });
-const QuotaSchema = z.object({ quotaBytes: z.number().int().min(0) });
 const FlagSchema = z.object({ enabled: z.boolean() });
 const AliasesSchema = z.object({ aliases: z.array(z.string().min(1).max(320)).max(50) });
 
@@ -74,12 +72,6 @@ export class MailboxesController {
   @Get(':id')
   get(@Param('id') id: string): Promise<MailboxView> {
     return this.mailboxes.get(id);
-  }
-
-  @Put(':id/quota')
-  @BodySchema(QuotaSchema)
-  quota(@Param('id') id: string, @Body() body: unknown, @Actor() actor: string): Promise<MailboxView> {
-    return this.mailboxes.setQuota(id, parse(QuotaSchema, body).quotaBytes, actor);
   }
 
   @Put(':id/suspended')

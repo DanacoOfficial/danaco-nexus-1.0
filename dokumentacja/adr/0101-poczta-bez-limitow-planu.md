@@ -29,9 +29,7 @@ Usunięte (żaden z nich nie wraca bez nowej decyzji właściciela):
 2. Zasady `MtaInboundThrottle` planu Stalwarta (odbiorcy na konto na godzinę i dobę, osobny próg nowych kont). Plan zawiera teraz operację `reconcile` na `MtaInboundThrottle` bez wpisów,
    więc kolejne nałożenie planu usuwa zasady zostawione na serwerze przez wcześniejsze plany. Do sprawdzenia na etapie przy pierwszym nałożeniu (nie uruchamiano).
 3. Okres próbny nowych kont: lista `new-accounts`, `PROBATION_DAYS`, `NEW_ACCOUNT_LIST`, zadanie `end-probations`, `NEW_ACCOUNT_MAX_MAILBOXES`, `NEW_ACCOUNT_DAYS`, `SELF_SERVICE_MAX_MAILBOXES`.
-4. Przydział miejsca: `DEFAULT_QUOTA_BYTES` ma wartość domyślną 0, co klient Stalwarta zapisuje jako brak limitu (`quotas: {}`). Przydział nie zależy od planu Home. Pole `quotaBytes` w odpowiedziach
-   zostaje i znaczy „przydział ustawiony przez administratora; 0 = bez przydziału” — odbiorcy (panele) pokazują wtedy samo zajęte miejsce (`usedBytes`). Administrator organizacji nadal może ustawić przydział
-   skrzynki w swojej organizacji (`PUT /v1/mailboxes/{id}/quota`); to polityka organizacji, nie plan.
+4. Przydział miejsca: nie ma go wcale (poprawka B1 nr 15). Trasa `PUT /v1/mailboxes/{id}/quota`, klient i trasa w `admin-api`, `setQuota` klienta Stalwarta i zmienna `DEFAULT_QUOTA_BYTES` zostały usunięte; skrzynki powstają z `quotas: {}`, czyli bez limitu. Pole `quotaBytes` w odpowiedziach zostaje wyłącznie jako odczyt stanu serwera i dla skrzynek tworzonych przez Mail jest zawsze 0 („bez przydziału”); odbiorcy (panele) pokazują samo zajęte miejsce (`usedBytes`). Przydział mógłby ustawić tylko operator bezpośrednio na Stalwarcie; nie jest to funkcja produktu.
 
 Zostają wyłącznie zabezpieczenia, które nie ograniczają zwykłego korzystania ze skrzynki:
 
@@ -43,11 +41,10 @@ Zostają wyłącznie zabezpieczenia, które nie ograniczają zwykłego korzystan
 | Bany po błędach logowania i zdarzeniach nadużyć, filtr spamu, ClamAV, greylisting | Stalwart, ADR-0093 | wykrywanie nadużyć, nie limit ilości poczty |
 | Limity zasobów samoobsługi: grupy (`SELF_SERVICE_MAX_LISTS`, `…_LIST_MEMBERS`), własne domeny (`…_MAX_DOMAINS`), aliasy skrzynki (`…_MAX_ALIASES`) | `config.ts` | ochrona przestrzeni nazw i DNS przed masowym zakładaniem, nie ograniczają wysyłania ani odbierania |
 | Opcjonalny dzienny pułap całego serwera podczas rozgrzewania adresu IP (`WARMUP_DAILY_LIMIT`, domyślnie wyłączony) | plan Stalwarta | decyzja operacyjna hosta o reputacji IP; bez zmiennej nie ma żadnego pułapu |
-| Przydział miejsca ustawiony przez administratora organizacji | `PUT /v1/mailboxes/{id}/quota` | polityka organizacji, niezależna od planu |
 | Dysk hosta | operacje | bez przydziałów jedynym ograniczeniem jest miejsce na dysku; obserwuje je monitoring hosta |
 
 ## Konsekwencje
 
 - Skrzynka przejętego konta może wysyłać bez dziennego pułapu: ochroną jest wykrywanie nadużyć (spam, bany), a w razie incydentu wstrzymanie skrzynki (`suspended`) przez administratora.
-- Zdarzenia Stalwarta `queue.quota-exceeded` i `queue.rate-limit-exceeded` zostają na liście webhooka: pojawią się tylko, gdy zadziała zabezpieczenie serwera albo przydział administratora.
+- Zdarzenia Stalwarta `queue.quota-exceeded` i `queue.rate-limit-exceeded` zostają na liście webhooka: pojawią się tylko, gdy zadziała zabezpieczenie serwera (przydziału miejsca nie ma).
 - Do usunięcia po stronie klientów: pola `probationUntil` w odpowiedziach skrzynek (usunięte z API) i formularze limitów w panelu administratora (W3, ADR-0105 do 0107).
