@@ -58,8 +58,8 @@ Opcje (domyślne: układ serwera ns341156):
   --sync URL            NEXUS_HOME_SYNC_URL       [produkcja http://127.0.0.1:8991, przedsionek http://127.0.0.1:8981]
   --nexus URL           NEXUS_HOME_NEXUS_URL      [produkcja http://127.0.0.1:8930, przedsionek http://127.0.0.1:8950]
   --domena-kont DOMENA  NEXUS_HOME_POCZTA_DOMENA_KONT (decyzja 33)  [nexus.mail.pl na obu etapach]
-  --mail URL            NEXUS_HOME_MAIL_URL: płaszczyzna sterowania Nexus Mail etapu; adresu nie ustala
-                        ten skrypt (pusty — rejestracja z domeną kont odpowiada 503, dopóki go nie ustawisz)
+  --mail URL            NEXUS_HOME_MAIL_URL: płaszczyzna sterowania Nexus Mail (pętla zwrotna)
+                        [produkcja http://127.0.0.1:8913, przedsionek http://127.0.0.1:8903]
   --baza NAZWA          baza etapu                [nexus_home, nexus_home_przedsionek]
   --rola NAZWA          rola aplikacji etapu      [nexus_home_app, nexus_home_test_app]
   --limit-polaczen N    CONNECTION LIMIT roli     [produkcja 30, przedsionek 15]
@@ -127,6 +127,7 @@ if [ "$ETAP" = produkcja ]; then
   ADRES="${ADRES:-https://danaco-nexus.pl}"
   SYNC="${SYNC:-http://127.0.0.1:8991}"
   NEXUS="${NEXUS:-http://127.0.0.1:8930}"
+  MAIL="${MAIL:-http://127.0.0.1:8913}"
   BAZA="${BAZA:-nexus_home}"
   ROLA="${ROLA:-nexus_home_app}"
   LIMIT="${LIMIT:-30}"
@@ -134,6 +135,7 @@ else
   ADRES="${ADRES:-https://test.danaco-nexus.pl}"
   SYNC="${SYNC:-http://127.0.0.1:8981}"
   NEXUS="${NEXUS:-http://127.0.0.1:8950}"
+  MAIL="${MAIL:-http://127.0.0.1:8903}"
   BAZA="${BAZA:-nexus_home_przedsionek}"
   ROLA="${ROLA:-nexus_home_test_app}"
   LIMIT="${LIMIT:-15}"
