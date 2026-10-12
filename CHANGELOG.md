@@ -5,6 +5,22 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Runda 2: konta, skrzynki i dane po decyzjach 33–36 (12.10.2026)
+
+- **Skrzynki (decyzje 33 i 34):** Nexus nie zakłada skrzynek. Zniknęły trasy `POST /api/poczta/skrzynki` i
+  `GET /api/poczta/skrzynki/sprawdz`, usługa zakładania, reguły nazw, wiadomość powitalna i ustawienie
+  `NEXUS_SKRZYNKI_KONTA`. `GET /api/poczta/skrzynki` zwraca `skrzynka_konta` (adres konta Nexus Home i adres jego
+  panelu), a ustawienia modułu Poczta odsyłają do skrzynki konta zamiast formularza. Skrzynki założone wcześniej są
+  dalej obsługiwane (hasła aplikacji, eksport, usunięcie, uzgodnienie).
+- **Zdarzenia Home (decyzje 35 i 36):** `POST /api/wewnetrzne/zdarzenia-konta` (nagłówek `X-Nexus-Sekret`, umowa kont).
+  `konto_usuniete` usuwa natychmiast wszystkie dane konta razem z wpisami jego dziennika audytowego;
+  `dane_ponad_plan_do_usuniecia` usuwa dane funkcji płatnych ponad plan bezpłatny (rozmowy asystenta, zadania, baza
+  wiedzy, pliki ponad przydział), konto zostaje. Opis: `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`.
+- **Dziennik audytowy:** rewizja `0008` zmienia funkcję wyzwalacza `audit_log_bez_zmian`: `DELETE` wiersza jest
+  dopuszczony tylko dla konta ustawionego w transakcji usuwania (`audyt.usun_wpisy_konta`); `UPDATE` i każde inne
+  usunięcie nadal są odrzucane. Zamyka decyzję otwartą o retencji `audit_log` przy usunięciu konta.
+- **Rewizja `0009`:** `konta_home.dane_platne_usuniete_at` (kolumna opcjonalna).
+
 ### Rodziny i organizacje dla Nexus One (etap E5; 11.10.2026)
 
 - **Zasady profilu przeglądarki z konta**: `GET /api/nexus-one/zasady-profilu` zwraca prawdziwy profil —
@@ -56,7 +72,8 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Wylogowanie jednokrotne z Home:** odbiorca back-channel logout `POST /api/auth/home/wylogowanie-zaplecza`
   (`home/wylogowanie.py`): podpis, wymagane `exp`, `iat` w oknie dwóch godzin, `jti` jednorazowe, koniec sesji po `sid`
   albo `sub`.
-- **Dziennik audytowy:** retencja i anonimizacja przy usunięciu konta to decyzja otwarta; wyzwalacz bez zmian.
+- **Dziennik audytowy:** los wpisów po usunięciu konta rozstrzyga decyzja 35 (patrz „Runda 2” niżej); retencji czasowej
+  dziennika nie ma.
 - **Dzienniki aplikacji:** ogon błędu CLI skrócony do 500 znaków, wiersze spoza JSON bez treści.
 
 ### Skalowanie poziome, magazyn plików i praca wielomaszynowa (11.10.2026)

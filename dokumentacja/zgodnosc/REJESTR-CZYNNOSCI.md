@@ -351,7 +351,7 @@ Nexus trzyma wyłącznie przynależność konta (`sub`) do rodziny albo organiza
 | Odbiorcy | Nexus Home (panel konta woła punkty wewnętrzne z sekretem współdzielonym), przeglądarka Nexus One (zasady profilu); model Claude nie dostaje tych danych |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | usunięcie konta w Home usuwa członkostwa i wpisy dziennika (`backend/nexus/usuwanie_konta.py`); po odejściu ostatniego rodzica znika rodzina, a organizacja bez członków znika razem z zasadami; kody zaproszeń wygasają po 15 minutach (rodzina) i 7 dniach (organizacja) |
-| Uwaga | kontrola czasu u dziecka jest poza zakresem (decyzja otwarta); dziennik zmian ustawień nie jest dziennikiem audytowym Nexusa — retencja `audit_log` czeka na osobną decyzję |
+| Uwaga | kontrola czasu u dziecka jest poza zakresem (decyzja otwarta); dziennik zmian ustawień nie jest dziennikiem audytowym Nexusa — wpisy `audit_log` znikają z usunięciem konta (CZ-19, decyzja 35) |
 
 ### CZ-19. Dziennik audytowy działań zmieniających stan (`audit_log`)
 
@@ -360,13 +360,15 @@ Dopisane 11.10.2026 razem z rewizją Alembic `0005`.
 | Pozycja | Treść |
 |---|---|
 | Cel | Rozliczalność działań wykonywanych w imieniu użytkownika: wydanie i cofnięcie klucza urządzenia, wysyłka poczty, usunięcie wydarzenia, polecenie PowerShell, publikacja i wycofanie strony, usunięcie rozmowy i projektu |
-| Podstawa prawna | uzasadniony interes administratora w bezpieczeństwie systemu (art. 6 ust. 1 lit. f RODO) wobec użytkownika; ocena równowagi interesów i okres przechowywania — **do decyzji właściciela** |
+| Podstawa prawna | uzasadniony interes administratora w bezpieczeństwie systemu (art. 6 ust. 1 lit. f RODO) wobec użytkownika; ocena równowagi interesów — **do decyzji właściciela**; okres przechowywania wpisów konta kończy się z usunięciem konta (decyzja 35) |
 | Kategorie osób | użytkownik (konto), osoby korzystające z kluczy urządzeń |
 | Kategorie danych | identyfikator konta, rodzaj i identyfikator podmiotu (sesja, urządzenie, aplikacja, agent), działanie, przedmiot, wynik, adres klienta (IP), `run_id`, krótkie szczegóły; treść poleceń PowerShell nie jest zapisywana |
 | Miejsce w kodzie | `backend/nexus/audyt.py`, `backend/nexus/models/audyt.py`, wywołania w modułach API i narzędziach; ostrzeżenia trybu ostrzegawczego kluczy (`klucz_ostrzezenie`) |
 | Odbiorcy | administrator serwera; dziennik nie wychodzi na zewnątrz |
 | Przekazanie poza EOG | nie |
-| Termin usunięcia | **decyzja otwarta (retencja)**. Wyzwalacz PostgreSQL odrzuca zmianę i usunięcie wpisów, więc dziś wpisy zostają także po usunięciu konta. Zasada pozostaje bez zmian do decyzji właściciela; warianty: (a) okres przechowywania z archiwizacją, (b) wyjątek wyzwalacza wyłącznie dla anonimizacji (`owner_id`, `adres`) przy usunięciu konta, (c) skrót identyfikatora konta zamiast samego identyfikatora |
+| Termin usunięcia | **natychmiast** (decyzja właściciela 35, 12.10.2026): zdarzenie Nexus Home „konto usunięte” usuwa wszystkie dane konta w Nexusie razem z jego wpisami `audit_log`. Wyzwalacz PostgreSQL nadal odrzuca każdy `UPDATE` i każde `DELETE`, z jednym wyjątkiem: `DELETE` wierszy konta ustawionego w transakcji usuwania (rewizja `0008`, `audyt.usun_wpisy_konta`). Poza usunięciem konta wpisy nie mają okresu przechowywania; osobnej retencji czasowej nie wprowadzono. Po usunięciu zostaje jeden wpis systemowy bez konta i danych osobowych (same liczby) |
+| Dane po braku opłaty | zdarzenie „dane ponad plan do usunięcia” (decyzja 36) nie usuwa wpisów audytu: konto zostaje; dopisuje wpis `dane_platne_usuniete` o usunięciu danych funkcji płatnych (rozmowy asystenta, zadania, baza wiedzy, pliki ponad przydział planu bezpłatnego) |
+| Opis rozstrzygnięcia | `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`, `dokumentacja/architektura/ARCHITEKTURA-DOCELOWA.md` rozdz. 10.3 |
 
 ## 5. Braki rejestru
 

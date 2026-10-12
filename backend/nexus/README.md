@@ -26,7 +26,7 @@ Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa.
 | `platnosci/` | Kredyty i limity planu w Nexusie: cennik pracy, pułapy zadań i limity, które Nexus egzekwuje | zespół (git) | tak |
 | `portal/` | Portal produktowy danaco-nexus.pl: treści (CMS na własnej bazie), konta klientów i kanały SEO | zespół (git) | tak |
 | `research/` | Research i Baza wiedzy: pobieranie stron, wyszukiwarki prac naukowych, zapis źródeł | zespół (git) | tak |
-| `skrzynki/` | Skrzynki pocztowe użytkowników w domenie Nexusa (``nexus.mail.pl``) na serwerze Stalwart | zespół (git) | tak |
+| `skrzynki/` | Skrzynki w domenie Nexusa (``nexus.mail.pl``) założone wcześniej przez Nexusa (hasła aplikacji, eksport, usuwanie, uzgodnienie z serwerem Stalwart); Nexus nie zakłada nowych — skrzynkę ma konto Nexus Home | zespół (git) | tak |
 | `tools/` | Narzędzia agenta. Import modułów rejestruje narzędzia w rejestrze | zespół (git) | tak |
 | `tworczy/` | Logika modułów twórczych: strony WWW, obróbka obrazów, tłumaczenia, zadania w tle | zespół (git) | tak |
 | `__init__.py` | znacznik pakietu Pythona | zespół (git) | tak |

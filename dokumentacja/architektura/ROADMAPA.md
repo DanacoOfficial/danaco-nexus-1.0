@@ -118,6 +118,7 @@ testów przewidziane przez właściciela.
 | 7 | wdrożenie kroczące | w kodzie: `deploy/wdrozenie-kroczace.sh` (skrypt i opis, nie uruchamiany na serwerze) |
 | 7 | wersje minimalne klientów, aktualizacja Desktop, push Androida | w kodzie: `klienci.py`, `desktop/src/aktualizacje.js` (po podpisanym wydaniu), UnifiedPush w aplikacji Android |
 | — | testy instrumentowane Androida, kontrakt zdarzeń SSE | w kodzie: `android/…/androidTest`, `narzedzia/zdarzenia-sse` |
+| — | runda 2 (decyzje 33–36, 12.10.2026): Nexus nie zakłada skrzynek, zdarzenia Home „konto usunięte” i „dane ponad plan”, usunięcie wpisów audytu konta | w kodzie: `api/modules/konta_wewnetrzne.py`, `usuwanie_konta.py`, `audyt.usun_wpisy_konta`, rewizje `0008` i `0009`; opis w `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; nadawca zdarzeń w Home — zakres W6 |
 
 ---
 
@@ -305,7 +306,8 @@ Dowody w kodzie bez uruchomienia testów (zakaz właściciela): kryteria 6.1–6
 niewykonane (`test_klucze_urzadzen_zakres.py`, `test_limit_zadan.py`, `test_narzedzia_limity.py`).
 Kryterium 6.3 liczy dziewięć działań z rozdziału 10.3 (wydanie i cofnięcie klucza liczone osobno); wszystkie
 dziewięć ma zapis. Podmiot „integracja” (`nxi_…`) z rozdziału 10.1 nie istnieje w kodzie i jest poza tym etapem.
-Retencja `audit_log` i los wpisów po usunięciu konta to decyzja otwarta właściciela; wyzwalacz bez zmian.
+Los wpisów `audit_log` po usunięciu konta rozstrzygnęła decyzja właściciela 35 (12.10.2026): wpisy konta znikają razem
+z kontem, a wyzwalacz „tylko dopisywanie” dopuszcza to wyłącznie przez kontrolowaną ścieżkę (rewizja `0008`).
 
 **Kryteria odbioru.**
 

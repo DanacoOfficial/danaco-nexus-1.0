@@ -476,11 +476,19 @@ Stan w kodzie (`audyt.py`, `models/audyt.py`): dziewięć działań ma wpis — 
 `rozmowa_usunieta` i `projekt_usuniety`. Rozmowa incognito nie zostawia wpisu. Treść polecenia
 PowerShell nie trafia do dziennika (może zawierać sekrety) — tylko opis dla użytkownika, długość
 i to, czy była zgoda. Zapis nie przerywa opisywanego działania; wyjątek: cofnięcie klucza zapisuje wpis
-w tej samej transakcji. Wpisów nie zmienia się ani nie usuwa (wyzwalacz PostgreSQL), więc retencji
-dziennika nie ma. **Retencja i los wpisów po usunięciu konta to decyzja otwarta właściciela** (rejestr czynności
-CZ-19): zasada wyzwalacza zostaje bez zmian do tej decyzji; rozważane warianty to okres przechowywania z archiwum,
-wyjątek wyzwalacza wyłącznie dla anonimizacji identyfikatora konta i adresu przy usunięciu konta oraz skrót
-identyfikatora konta zamiast samego identyfikatora.
+w tej samej transakcji. Wpisów nie zmienia się (wyzwalacz PostgreSQL odrzuca każdy `UPDATE`) i nie usuwa, z jednym
+wyjątkiem: **usunięcie konta (decyzja właściciela 35) usuwa natychmiast także wpisy dziennika tego konta**. Retencji
+czasowej dziennika nie ma; decyzja otwarta o retencji i losie wpisów po usunięciu konta jest zamknięta tą decyzją
+(rejestr czynności CZ-19).
+
+Wyjątek jest wąski i kontrolowany (rewizja `0008`, `audyt.usun_wpisy_konta`): funkcja wyzwalacza dopuszcza `DELETE`
+wiersza tylko wtedy, gdy zmienna transakcji `nexus.usuwanie_konta` jest równa `owner_id` tego wiersza. Zmienną ustawia
+jedna funkcja aplikacji, wołana z usuwania danych konta w tej samej transakcji co reszta danych, i zeruje ją zaraz po
+usunięciu; wpisy innych kont i wpisy bez konta pozostają nietykalne. To ochrona przed błędem aplikacji, nie przed
+posiadaczem prawa zapisu do bazy (ten może zmienić wyzwalacz) — dostęp do bazy ogranicza rola bazy. Po usunięciu
+zostaje jeden wpis systemowy bez konta i bez danych osobowych, z liczbami usuniętych pozycji. Zdarzenia Home, które
+uruchamiają usunięcie (`konto_usuniete`, `dane_ponad_plan_do_usuniecia`), opisuje
+[`nexus-home-zdarzenia-konta.md`](../integracje/nexus-home-zdarzenia-konta.md).
 
 ---
 

@@ -69,7 +69,8 @@ Najważniejsze zależności po stronie Nexusa:
 | Hasło podłączonej skrzynki i hasło do chmury przechowywane czytelnie, bo serwer loguje się nimi w imieniu użytkownika | `backend/nexus/mail.py` (`config_path`, `save_accounts`), `settings.chmura_token_file` |
 | Każde konto ma własną przestrzeń; limit pliku i przestrzeni | `owner_id` w `backend/nexus/db.py` i `models/research.py`, `auth.wlasciciel`, `backend/nexus/api/files.py` |
 | Kredyty konta i księga ich zmian w Home; naliczenia z Nexusa | `backend/nexus/home/rozliczenie.py` (`ObciazenieHome`), `backend/nexus/platnosci/kredyty.py`, `GET /api/platnosci/kredyty` |
-| Usunięcie konta w Home jest nieodwracalne, a Nexus kasuje potem dane konta | `backend/nexus/usuwanie_konta.py` (`uzgodnij_konta_z_home`, `usun_dane_konta`) |
+| Usunięcie konta w Home jest nieodwracalne, a Nexus kasuje natychmiast po zdarzeniu Home dane konta, także jego wpisy dziennika audytowego (decyzja 35); dobowe uzgodnienie zostaje zabezpieczeniem | `backend/nexus/api/modules/konta_wewnetrzne.py`, `backend/nexus/usuwanie_konta.py` (`usun_dane_konta`, `uzgodnij_konta_z_home`) |
+| Po 30 dniach braku opłaty Nexus usuwa dane funkcji płatnych ponad plan bezpłatny (rozmowy asystenta, zadania, baza wiedzy, pliki ponad przydział); konto zostaje (decyzja 36) | `backend/nexus/api/modules/konta_wewnetrzne.py`, `backend/nexus/usuwanie_konta.py` (`usun_dane_ponad_plan`) |
 | Klucze pamięci lokalnej i wpis pamięci sesji `dn-ladowanie` | `frontend/src/theme.ts`, `frontend/src/voice/VoiceMode.tsx`, `frontend/src/modules/research/index.tsx`, `frontend/public/ladowanie/ladowanie.js` |
 | Zasobnik `nexus-share` z plikami przekazanymi przez „Udostępnij” | `frontend/public/share-target.js`, `frontend/src/share.ts` |
 | Brak analityki i ciasteczek podmiotów trzecich | brak skryptów zewnętrznych w `frontend/index.html` |

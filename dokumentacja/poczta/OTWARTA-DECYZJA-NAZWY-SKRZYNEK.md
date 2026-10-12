@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stan** | otwarta decyzja właściciela; kod nie zmienia zachowania |
+| **Stan** | zamknięta decyzjami właściciela 33 i 34 (12.10.2026): skrzynkę zakłada rejestracja w Nexus Home, Nexus nie zakłada skrzynek (`nazwa_skrzynki` i moduł adresów usunięte z Nexusa); reguły nazw prowadzi Home razem z Nexus Mail. Treść poniżej to historia rozbieżności |
 | **Dotyczy** | reguły nazwy (części adresu przed `@`) skrzynek `@nexus.mail.pl`, zakładanych dziś przez dwie aplikacje |
 | **Umowa** | `skrzynki/` (umowy Nexus 1.0, tabela „Co robi każda ze stron” i „Znane rozbieżności”) |
 | **Powiązane** | `PLAN-USLUGI-POCZTY.md` rozdz. 4.4; `backend/nexus/skrzynki/adresy.py`; Nexus Mail: `address-policy.ts`, ADR-0036 (PL-020) |
