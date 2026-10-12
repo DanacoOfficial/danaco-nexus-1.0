@@ -68,12 +68,14 @@
   [Dostęp do modułów panelu bocznego z menu i klawiatury](../adr/0038-sidebar-module-access.md)); moduły są też w menu panelu bocznego.
   - Asystent: rozmowy Nexusa strumieniowane, historia rozmów, rozmowa incognito, podsumowanie strony i otwartych kart, notatka do Kolekcji. Otwarty PDF i pliki z komputera (PDF, dokumenty biurowe, tekst) idą do rozmowy
     jako pliki przez pliki Nexusa, bo tekst z nich czyta Nexus ([Asystent w przeglądarce](../adr/0054-assistant-models-documents-plan.md)). Akcje „Zapamiętaj w Nexusie”, „Zapisz stronę w plikach”, „Dodaj do kalendarza”
-    i „Otwórz w Nexusie” opisuje [Przenikanie Nexus One i Nexusa](../integration/przenikanie-aplikacji.md). Wyboru modelu nie ma: modele wybiera Nexus, a jego API nie udostępnia wyboru.
-  - Cloud: pliki Nexusa (API `/api/cloud`), wysyłanie, „Zapisz w Cloud” dla ostatnich pobrań, kopia ustawień profilu w jednym pliku JSON bez szyfrowania i bez przywracania
+    i „Otwórz w Nexusie” opisuje [Przenikanie Nexus One i Nexusa](../integration/przenikanie-aplikacji.md). Wyboru modelu, kluczy dostawców ani trybu lokalnego nie ma i nie będzie: asystent to zawsze ten sam Nexus z pełnym kontekstem
+    i pamięcią osoby prowadzoną dla jej konta, a przeglądarka tylko przekazuje token konta.
+  - Cloud: pliki Nexusa (API `/api/cloud`), wysyłanie, „Zapisz w Cloud” dla ostatnich pobrań
     ([Zapis pobranych plików do Nexus Cloud](../adr/0032-save-downloads-to-cloud.md)).
   - Kolekcje: kolekcje stron, przestrzenie robocze (zapis kart okna, otwarcie w nowym oknie), motyw ciemny.
 - Menu aplikacji: pod „Ustawieniami” wpis „Nexus settings” prowadzi do `chrome://nexus-settings`: konto, rodzaj profilu, plan i kredyty (stan „Bez planu” z przyciskiem zakupu), Sync (stan), asystent, układ okna, motyw
-  ciemny (Ciemny, AMOLED, Północ), ochrona, przeglądarka domyślna, język, wersja i aktualizacje, odnośnik do pełnych ustawień.
+  ciemny (Ciemny, AMOLED, Północ), ochrona, kopia zapasowa profilu (plik szyfrowany hasłem użytkownika, hasło co najmniej 12 znaków, dwukrotnie przy zapisie; przywracanie dopisuje brakujące kolekcje, wpisy
+  i przestrzenie robocze, [Kopia profilu: stan i warianty](../adr/0055-profile-backup-options.md)), przeglądarka domyślna, język, wersja i aktualizacje, odnośnik do pełnych ustawień.
 - Strona ostrzeżenia ochrony `nexus://protection-warning`: „Wróć”, „Przejdź mimo to” (wyjątek dla hosta w danym profilu do zamknięcia profilu) i „Zgłoś błąd”
   ([Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony](../adr/0053-webui-visual-pattern.md)).
 - Strona godzin dostępu `nexus://access-blocked`: pokazuje się zamiast adresu, gdy profil dziecka jest poza godzinami dostępu ustawionymi przez rodzica; podaje dzień i godzinę najbliższego otwarcia

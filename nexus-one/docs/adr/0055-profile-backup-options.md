@@ -17,15 +17,15 @@
 |---|---|
 | **Tytuł** | Kopia profilu: stan i warianty |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Status decyzji** | Proponowana; wybór wariantu należy do właściciela, a do decyzji kod zostaje bez zmian |
+| **Status decyzji** | Przyjęta (decyzja właściciela z 12.10.2026): eksport szyfrowany hasłem użytkownika i import z przywracaniem ustawień, interfejs w ustawieniach |
 | **Odbiorcy** | właściciel produktu · deweloper |
-| **Przeznaczenie** | Opisuje stan kopii zapasowej profilu przeglądarki i trzy warianty dalszego postępowania z rekomendacją. |
-| **Zakres** | stan kopii profilu, warianty (przywracanie, rezygnacja, szyfrowanie), rekomendacja, pytanie do właściciela |
+| **Przeznaczenie** | Opisuje stan kopii zapasowej profilu przeglądarki, rozważane warianty i przyjęte rozstrzygnięcie: kopia szyfrowana hasłem użytkownika z przywracaniem. |
+| **Zakres** | stan sprzed decyzji, warianty (przywracanie, rezygnacja, szyfrowanie), decyzja właściciela, realizacja i ograniczenia |
 | **Poza zakresem** | sam zapis kopii — [Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
 | **Dokumenty powiązane** | [Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md) · [Synchronizacja kolekcji przez typ PREFERENCES](0027-collections-sync-via-preferences.md) · [Wymagania produktu](../architecture/prd.md) |
-| **Źródła normatywne** | `przegladarka/webui/src/pages/cloud/cloud-app.ts` (`backupProfile`) · `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` |
-| **Zasada nadrzędna** | Do decyzji właściciela kopia profilu pozostaje w obecnym kształcie: plik JSON bez szyfrowania i bez przywracania. |
+| **Źródła normatywne** | `przegladarka/webui/src/profile-backup.ts` · `przegladarka/webui/src/pages/settings/backup-section.ts` · `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` (`importWorkspace`) |
+| **Zasada nadrzędna** | Kopia profilu jest plikiem szyfrowanym hasłem użytkownika, które nie opuszcza strony i którego Nexus nie odzyska; przywracanie dopisuje brakujące dane i niczego nie kasuje. |
 
 ---
 
@@ -33,18 +33,16 @@
 
 1. [Kontekst](#1-kontekst)
 2. [Warianty](#2-warianty)
-3. [Rekomendacja](#3-rekomendacja)
-4. [Pytanie do właściciela](#4-pytanie-do-właściciela)
-
----
+3. [Decyzja właściciela](#3-decyzja-właściciela)
+4. [Realizacja i ograniczenia](#4-realizacja-i-ograniczenia)
 
 ## 1. Kontekst
 
 Wymagania produktu obejmują kopie zapasowe danych profilu przeglądarki „szyfrowane kluczem klienta” i integrację kopii z panelem
-plików ([Wymagania produktu](../architecture/prd.md)). Obecnie ([Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md))
-przycisk „Kopia zapasowa profilu” w panelu plików zapisuje jeden plik `nexus-one-backup-<data>.json`
+plików ([Wymagania produktu](../architecture/prd.md)). Przed decyzją ([Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md))
+przycisk „Kopia zapasowa profilu” w panelu plików zapisywał jeden plik `nexus-one-backup-<data>.json`
 (`format: nexus-one-profile-backup`, `version: 1`) z kolekcjami, przestrzeniami roboczymi, odmianą motywu i rodzajem profilu.
-Plik jest jawnym tekstem w plikach konta (magazyn szyfruje kluczem serwera) i nie ma funkcji przywracania. Zakładki, hasła, karty
+Plik był jawnym tekstem w plikach konta (magazyn szyfruje kluczem serwera) i nie miał funkcji przywracania. Zakładki, hasła, karty
 i ustawienia przenosi Sync; kolekcje i przestrzenie robocze są synchronizowane z kontem
 ([Synchronizacja kolekcji przez typ PREFERENCES](0027-collections-sync-via-preferences.md)).
 
@@ -63,16 +61,29 @@ mostka po stronie C++ albo spakowania katalogu profilu, czego ta decyzja nie obe
 
 ---
 
-## 3. Rekomendacja
+## 3. Decyzja właściciela
 
-Wariant A teraz, wariant C w zakresie bezpieczeństwa (szyfrowanie dokłada się do gotowego formatu przez podniesienie `version`),
-wariant B tylko wtedy, gdy właściciel uzna, że Sync wystarcza. Żaden wariant nie jest wykonany.
+Właściciel wybrał (12.10.2026) wariant C z przywracaniem z wariantu A: eksport szyfrowany hasłem użytkownika, import z przywracaniem ustawień i interfejs w ustawieniach Nexus.
+Wariant B (rezygnacja) odpada.
+
+| Obszar | Rozstrzygnięcie |
+|---|---|
+| Zakres kopii | kolekcje z notatkami, przestrzenie robocze, odmiana ciemnego motywu i rodzaj profilu; zakładki, hasła i historię przenosi Sync |
+| Szyfr | AES-256-GCM z losowym wektorem początkowym; nagłówek pliku jest dodatkowymi danymi uwierzytelnianymi, więc zmiana soli lub liczby iteracji kończy się jak błędne hasło |
+| Klucz | PBKDF2-HMAC-SHA256, 600 000 iteracji, losowa sól 16 bajtów, hasło znormalizowane NFKC; Argon2id nie jest dostępny w Web Crypto, a strona nie może pobierać kodu z sieci, więc wybrano PBKDF2 |
+| Hasło | co najmniej 12 znaków, podawane dwa razy przy zapisie; nie opuszcza strony, nie jest nigdzie zapisywane, a Nexus nie odzyska zgubionego |
+| Format | `format: nexus-one-profile-backup`, `version: 2`; pliki w wersji 1 (jawny tekst) nie są odczytywane |
+| Przywracanie | kolekcja o tej samej nazwie dostaje tylko brakujące wpisy, przestrzeń robocza o tej samej nazwie jest zastępowana, wariant motywu jest ustawiany, rodzaj profilu zarządzanego pozostaje bez zmian; nic nie jest kasowane |
+| Interfejs | karta „Kopia zapasowa profilu” w ustawieniach Nexus; przycisk w panelu plików zniknął, bo zapisywał jawny plik |
 
 ---
 
-## 4. Pytanie do właściciela
+## 4. Realizacja i ograniczenia
 
-Który wariant: A (przywracanie), B (rezygnacja) czy C (szyfrowanie po A)?
+- Moduł `profile-backup.ts` (szyfrowanie, odczyt i sprawdzenie formatu, zbieranie i przywracanie), sekcja `backup-section.ts`, nowy punkt mostka `importWorkspace` (przestrzeń robocza z kopii przechodzi tę samą walidację co zapisana: tylko strony http i https, limity liczby kart i długości).
+- Z pliku przyjmowane są tylko liczby iteracji od 100 000 do 5 000 000 i dokładnie określone pola, więc spreparowany plik nie zatrzyma strony ani nie osłabi klucza.
+- Testy napisane (`profile-backup.test.ts`, `backup-section.test.ts`, test mostka `ImportsWorkspaceFromBackup`) i nieuruchomione; sprawdzono tylko typy (`tsc`).
+- Kopia nie jest synchronizowana ani wysyłana do Nexusa; plik użytkownik zapisuje tam, gdzie chce. Zapis kopii w plikach Nexusa nie jest częścią tej decyzji.
 
 ---
 

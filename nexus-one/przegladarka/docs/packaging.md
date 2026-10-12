@@ -43,6 +43,8 @@
 
 ## 1. Linux (x64, arm64)
 
+Linux, Windows ARM64 i macOS nie należą do pierwszego wydania (Windows x64 i Android, [Platformy i formaty pierwszego wydania](../../docs/adr/0057-first-release-platforms.md)); skrypty i pakiety zostają w repozytorium.
+
 ```bash
 scripts/build.sh linux-x64 chrome chrome_sandbox
 scripts/package.sh linux-x64 ../dist

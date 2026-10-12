@@ -40,7 +40,7 @@
 
 | Numer | Obszar | Decyzja |
 |---|---|---|
-| 1 | Platformy pierwszego wydania | Linux, Windows, macOS i Android |
+| 1 | Platformy pierwszego wydania | Linux, Windows, macOS i Android; zawężone decyzją z 12.10.2026 do Windows x64 i Androida ([Platformy i formaty pierwszego wydania](0057-first-release-platforms.md)) |
 | 2 | Hosting usług | serwer `danaco-nexus` jak usługi Danaco Nexus: jednostki systemd, brama Caddy, wspólne PostgreSQL 18 i Valkey; od 2026-10-12 bez Helm i Terraform, wdrożenie przez stos Docker Compose (`infrastruktura/deploy/stos`) i skrypty wydań; usunięcie warstwy Helm i Terraform jest zgodne z decyzją |
 | 3 | Ochrona przed złośliwymi stronami | otwarte listy zagrożeń domyślnie, Google Safe Browsing jako wybór użytkownika, uzupełnienie [Brak kluczy Google API i usług Google](0010-no-google-services.md) |
 | 4 | Klucze kryptograficzne | klucz CUP serwera aktualizacji i klucz OpenPGP repozytoriów apt i dnf generowane na `danaco-nexus` |
