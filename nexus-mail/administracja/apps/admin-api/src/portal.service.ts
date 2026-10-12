@@ -501,12 +501,6 @@ export class PortalService {
     return (await this.controlPlane.mailboxesOf(userId)).filter((mailbox) => owned.has(mailbox.domain));
   }
 
-  /** Quota of a mailbox; the organization comes from the mailbox's owner. */
-  async setQuota(subject: string, mailboxId: string, quotaBytes: number): Promise<Mailbox> {
-    const mailbox = await this.ownedMailbox(subject, mailboxId, 'quotas.write');
-    return this.controlPlane.setQuota(mailbox.id, quotaBytes);
-  }
-
   /** Replaces the aliases of a mailbox; the control plane checks each address is free and in a usable domain. */
   async setAliases(subject: string, mailboxId: string, aliases: string[]): Promise<Mailbox> {
     const mailbox = await this.ownedMailbox(subject, mailboxId, 'aliases.write');

@@ -38,13 +38,6 @@ const DomainBody = z.object({ name: z.string().min(3).max(253) });
 const RoleBody = z.object({ role: z.string().refine(isRole) });
 const DAY_MS = 86_400_000;
 const MailboxId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
-const QuotaBody = z.object({
-  quotaBytes: z
-    .number()
-    .int()
-    .min(0)
-    .max(1024 ** 4),
-});
 const FlagBody = z.object({ enabled: z.boolean() });
 const DomainName = z.string().regex(/^[a-z0-9.-]{3,253}$/);
 const Recipients = z.array(z.email()).max(5000);
@@ -460,12 +453,6 @@ export class PortalController {
   @Get('organizations/:org/users/:id/mailboxes')
   async mailboxes(@Req() request: Request, @Param('org') org: string, @Param('id') id: string) {
     return this.portal.mailboxes(await this.subject(request), parse(Organization, org), parse(z.uuid(), id));
-  }
-
-  @Put('mailboxes/:id/quota')
-  async quota(@Req() request: Request, @Param('id') id: string, @Body() body: unknown) {
-    const { quotaBytes } = parse(QuotaBody, body);
-    return this.portal.setQuota(await this.subject(request), parse(MailboxId, id), quotaBytes);
   }
 
   @Put('mailboxes/:id/aliases')

@@ -41,7 +41,6 @@ export interface CreateMailboxInput {
   localPart: string;
   domain: string;
   ownerSubject: string;
-  quotaBytes?: number | undefined;
   displayName?: string | undefined;
 }
 
@@ -153,7 +152,6 @@ export class MailboxesService {
     const id = await this.stalwart.createUser({
       name: localPart,
       domain,
-      quotaBytes: input.quotaBytes ?? this.config.DEFAULT_QUOTA_BYTES,
       ...(input.displayName ? { description: input.displayName } : {}),
     });
     await this.recordCreated(id, {
@@ -283,7 +281,6 @@ export class MailboxesService {
     const id = await this.stalwart.createGroup({
       name: localPart,
       domain,
-      quotaBytes: input.quotaBytes ?? this.config.DEFAULT_QUOTA_BYTES,
       ...(input.displayName ? { description: input.displayName } : {}),
     });
     await this.recordCreated(id, {
@@ -306,13 +303,6 @@ export class MailboxesService {
   /** Domains a person may use themselves: the platform's self-service domains and their own. */
   private async selfServiceDomains(subject: string): Promise<string[]> {
     return [...this.config.SELF_SERVICE_DOMAINS, ...(await this.store.domainsOwnedBy(subject))];
-  }
-
-  async setQuota(id: string, quotaBytes: number, actor: string): Promise<MailboxView> {
-    const row = await this.requireRow(id);
-    await this.stalwart.setQuota(row.id, quotaBytes);
-    await this.store.audit({ actor, action: 'mailbox.quota', target: row.address, details: { quotaBytes } });
-    return this.get(id);
   }
 
   async setSuspended(id: string, suspended: boolean, actor: string): Promise<MailboxView> {

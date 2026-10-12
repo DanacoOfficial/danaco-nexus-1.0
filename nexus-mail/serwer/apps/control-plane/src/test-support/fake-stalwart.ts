@@ -141,7 +141,7 @@ export class FakeStalwart {
     this.dkim.delete(id);
   }
 
-  async createUser(input: { name: string; domain: string; quotaBytes?: number }): Promise<string> {
+  async createUser(input: { name: string; domain: string }): Promise<string> {
     this.check();
     const domainId = await this.domainId(input.domain);
     const id = this.id('a');
@@ -149,7 +149,7 @@ export class FakeStalwart {
       id,
       name: input.name,
       domainId,
-      quotaBytes: input.quotaBytes ?? 0,
+      quotaBytes: 0,
       suspended: false,
       deletionBlocked: false,
       aliases: [],
@@ -170,7 +170,7 @@ export class FakeStalwart {
   /** Rights given on the folders of each account, per principal. */
   readonly shares = new Map<string, Map<string, string>>();
 
-  async createGroup(input: { name: string; domain: string; quotaBytes?: number }): Promise<string> {
+  async createGroup(input: { name: string; domain: string }): Promise<string> {
     const id = await this.createUser(input);
     this.groups.add(id);
     return id;
@@ -207,11 +207,6 @@ export class FakeStalwart {
     const account = this.accounts.get(id);
     if (!account) throw new StalwartError('Could not update x:Account', 'notFound', 404);
     return account;
-  }
-
-  async setQuota(id: string, quotaBytes: number): Promise<void> {
-    this.check();
-    this.requireAccount(id).quotaBytes = quotaBytes;
   }
 
   async setRestrictions(id: string, restrictions: { suspended: boolean; legalHold: boolean }): Promise<void> {

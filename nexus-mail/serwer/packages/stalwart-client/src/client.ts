@@ -54,7 +54,6 @@ export interface CreateUserInput {
   domain: string;
   /** Omitted for accounts that authenticate only through the OIDC directory or app passwords. */
   password?: string;
-  quotaBytes?: number;
   description?: string;
   locale?: string;
   timeZone?: string;
@@ -65,7 +64,6 @@ export interface CreateGroupInput {
   name: string;
   domain: string;
   description?: string;
-  quotaBytes?: number;
 }
 
 export interface DkimKeyInput {
@@ -320,7 +318,7 @@ export class StalwartAdminClient {
       memberGroupIds: {},
       roles: { '@type': input.admin ? 'Admin' : 'User' },
       permissions: { '@type': 'Inherit' },
-      quotas: input.quotaBytes && input.quotaBytes > 0 ? { maxDiskQuota: input.quotaBytes } : {},
+      quotas: {},
       aliases: {},
       encryptionAtRest: { '@type': 'Disabled' },
       locale: input.locale ?? 'pl-PL',
@@ -338,7 +336,7 @@ export class StalwartAdminClient {
       domainId: await this.domainId(input.domain),
       roles: { '@type': 'Default' },
       permissions: { '@type': 'Inherit' },
-      quotas: input.quotaBytes && input.quotaBytes > 0 ? { maxDiskQuota: input.quotaBytes } : {},
+      quotas: {},
       aliases: {},
       locale: 'pl-PL',
     };
@@ -363,10 +361,6 @@ export class StalwartAdminClient {
         String(record['domainId']) === domainId,
     );
     return match ? toMailboxAccount(match) : null;
-  }
-
-  async setQuota(id: string, quotaBytes: number): Promise<void> {
-    await this.update('x:Account', id, { quotas: quotaBytes > 0 ? { maxDiskQuota: quotaBytes } : {} });
   }
 
   async setPassword(id: string, password: string): Promise<void> {
