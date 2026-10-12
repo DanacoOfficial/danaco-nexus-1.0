@@ -16,6 +16,19 @@ interface Stored {
 
 const newId = (): string => crypto.randomUUID();
 
+/** Keys that arrived by themselves (headers, directories, signatures) are kept up to this many; the oldest go first. */
+const AUTOMATIC_PEERS = 500;
+
+/** The list without the oldest automatic keys beyond the limit; keys the person imported or checked always stay. */
+function pruned(peers: PeerKey[]): PeerKey[] {
+  const automatic = peers.filter((peer) => peer.source !== 'imported' && !peer.verified);
+  if (automatic.length <= AUTOMATIC_PEERS) return peers;
+  const drop = new Set(
+    [...automatic].sort((a, b) => a.seenAt.localeCompare(b.seenAt)).slice(0, automatic.length - AUTOMATIC_PEERS),
+  );
+  return peers.filter((peer) => !drop.has(peer));
+}
+
 export class KeyRing {
   private readonly storageKey: string;
 
@@ -96,6 +109,8 @@ export class KeyRing {
       (key) => key.protocol === fields.protocol && key.fingerprint === fields.fingerprint,
     );
     if (duplicate) throw new CryptoError('invalid-key', ['already-present']);
+    // A key without an address can be neither found for a sender nor offered for a recipient.
+    if (fields.emails.length === 0) throw new CryptoError('invalid-key', ['no-address']);
     const hasActive = stored.own.some(
       (key) => key.protocol === fields.protocol && key.active && key.emails.some((email) => fields.emails.includes(email)),
     );
@@ -135,12 +150,16 @@ export class KeyRing {
     this.write({ ...stored, own: stored.own.filter((key) => key.id !== id) });
   }
 
-  /** The best known key of an address for a protocol: one the person checked, then the newest. */
+  /**
+   * The best known key of an address for a protocol: one the person checked, then one the person imported
+   * themselves, then the newest seen. A key that only arrived in a message never outranks those two.
+   */
   peerFor(email: string, protocol: Protocol): PeerKey | null {
     const wanted = email.toLowerCase();
     const found = this.peers().filter((peer) => peer.protocol === protocol && peer.email === wanted);
     return (
       found.find((peer) => peer.verified) ??
+      [...found].filter((peer) => peer.source === 'imported').sort((a, b) => b.seenAt.localeCompare(a.seenAt))[0] ??
       [...found].sort((a, b) => b.seenAt.localeCompare(a.seenAt))[0] ??
       null
     );
@@ -166,7 +185,7 @@ export class KeyRing {
     };
     this.write({
       ...stored,
-      peers: [...stored.peers.filter((candidate) => candidate !== existing), peer],
+      peers: pruned([...stored.peers.filter((candidate) => candidate !== existing), peer]),
     });
     return peer;
   }

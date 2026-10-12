@@ -19,6 +19,8 @@ export interface PgpSignatureResult {
   /** Hex key ID of the signing key. */
   keyId: string;
   valid: boolean;
+  /** The signature could not be checked because none of the given keys made it (not the same as a broken signature). */
+  unknownKey?: boolean;
 }
 
 function addressesOf(userIds: readonly string[]): string[] {
@@ -160,8 +162,10 @@ async function collect(results: readonly openpgp.VerifyMessageResult['signatures
       try {
         await result.verified;
         return { keyId: result.keyID.toHex(), valid: true };
-      } catch {
-        return { keyId: result.keyID.toHex(), valid: false };
+      } catch (error) {
+        // openpgp.js says "Could not find signing key" when the key that made the signature was not given.
+        const unknownKey = error instanceof Error && /could not find signing key/i.test(error.message);
+        return { keyId: result.keyID.toHex(), valid: false, ...(unknownKey ? { unknownKey: true } : {}) };
       }
     }),
   );

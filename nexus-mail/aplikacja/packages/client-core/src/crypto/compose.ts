@@ -2,8 +2,17 @@ import { formatAddress, parseAddressList } from '@nexus-mail/domain';
 import type { Identity } from '@nexus-mail/jmap-client';
 import type { ComposeFields } from '../composer.js';
 import type { ProtectedMessage } from '../compose-session.js';
-import type { ContentFile, Header } from './mime.js';
+import { type ContentFile, encodeWords, type Header } from './mime.js';
 import type { CryptoService } from './service.js';
+
+/**
+ * An address for a header of the protected message. The server cannot encode it for us (the message is built here), so a
+ * name with letters beyond ASCII goes as an encoded word (RFC 2047), as mail servers and older readers expect.
+ */
+function headerAddress(address: Parameters<typeof formatAddress>[0]): string {
+  if (!address.name || /^[\x20-\x7e]*$/.test(address.name)) return formatAddress(address);
+  return `${encodeWords(address.name)} <${address.email}>`;
+}
 
 /**
  * Makes the `protect` step of a compose session: turns the form into the protected message (ADR-0096). The bytes of
@@ -44,9 +53,9 @@ export function sessionProtector(deps: {
     const message = await deps.service.protect(
       {
         headers: {
-          from: formatAddress({ name: identity.name, email: identity.email }),
-          to: to.map(formatAddress),
-          cc: cc.map(formatAddress),
+          from: headerAddress({ name: identity.name, email: identity.email }),
+          to: to.map(headerAddress),
+          cc: cc.map(headerAddress),
           subject: fields.subject,
           messageId: (deps.newMessageId ?? ((host: string) => `<${crypto.randomUUID()}@${host}>`))(domain),
           inReplyTo: fields.inReplyTo,

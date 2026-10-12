@@ -140,7 +140,7 @@ export class Composer {
         ? { sendAt: { at: options.sendAt, from, recipients } }
         : hold
           ? { sendAt: { holdForSeconds: this.undoSeconds, from, recipients } }
-          : {}),
+          : { envelope: { from, recipients } }),
     });
     this.submitted.set(submissionId, emailId);
     this.draftId = null;
