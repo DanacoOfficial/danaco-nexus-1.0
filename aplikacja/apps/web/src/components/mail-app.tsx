@@ -43,7 +43,6 @@ import { bffExternalAccounts } from '../client/external-accounts';
 import { outboxDelivery, type Ready, suggestAddresses } from '../client/connection';
 import { INITIAL_STATE, mailboxByRole } from '../client/mail-state';
 import { sendCounterProposal } from '../client/invitations';
-import { ReminderScheduler } from '../client/reminders';
 import { browserPush, enableNotifications, type NotificationsResult } from '../client/notifications';
 import type { QueuedMessage } from '../client/queued-message';
 import { clearServiceWorkerCache, registerServiceWorker } from '../client/service-worker';
@@ -61,6 +60,7 @@ import {
   createTaskFromMessage,
   mailboxMaterial,
   plannerCalendar,
+  ReminderScheduler,
   rescheduleEvent,
   saveTask,
   toAssistantMail,

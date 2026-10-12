@@ -10,6 +10,7 @@ import {
   type MailAccount,
   parseIcs,
   plannerCalendar,
+  ReminderScheduler,
 } from '@nexus-mail/client-core';
 import type { MessageView } from '@nexus-mail/client-core';
 import { useLoad } from '@nexus-mail/client-core/react';
@@ -166,6 +167,31 @@ export function AppShellBody(props: AppShellBodyProps) {
       ),
     [],
   );
+
+  // The reminders of events and tasks are shown when they fall due, and those that fell due while the app was closed.
+  const reminderPlanner = collaboration?.planner ?? null;
+  const reminderZone = calendarZone(userSettings, Intl.DateTimeFormat().resolvedOptions().timeZone);
+  useEffect(() => {
+    if (!reminderPlanner) return undefined;
+    const scheduler = new ReminderScheduler({
+      events: () => reminderPlanner.snapshot().objects,
+      zone: () => reminderZone,
+      storage: localStorage,
+      notify: (reminder) => {
+        const when = reminder.subjectAt.toLocaleTimeString(translatorRef.current.locale, {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        toast.show({ title: `${reminder.title} · ${when}` });
+        if (!settingsRef.current.notifications) return;
+        void (async () => {
+          if (!(await isPermissionGranted()) && (await requestPermission()) !== 'granted') return;
+          sendNotification({ title: reminder.title, body: reminder.location ? `${when} · ${reminder.location}` : when });
+        })();
+      },
+    });
+    return scheduler.start();
+  }, [reminderPlanner, reminderZone, toast]);
 
   const inboxUnread = mailboxWithRole(mailboxes, 'inbox')?.unreadEmails;
   useEffect(() => {

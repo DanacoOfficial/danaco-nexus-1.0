@@ -4,9 +4,10 @@ import { Platform } from 'react-native';
 import type { DeviceToken } from '@nexus-mail/client-core';
 
 export const MAIL_CHANNEL = 'mail';
+export const REMINDER_CHANNEL = 'reminders';
 
 /** A notification that arrives while the app is open is shown too: it only says that mail came. */
-export function configureNotifications(channelName: string): void {
+export function configureNotifications(channelNames: { mail: string; reminders: string }): void {
   Notifications.setNotificationHandler({
     handleNotification: () =>
       Promise.resolve({
@@ -18,9 +19,14 @@ export function configureNotifications(channelName: string): void {
   });
   if (Platform.OS === 'android') {
     void Notifications.setNotificationChannelAsync(MAIL_CHANNEL, {
-      name: channelName,
+      name: channelNames.mail,
       importance: Notifications.AndroidImportance.DEFAULT,
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.SECRET,
+    });
+    void Notifications.setNotificationChannelAsync(REMINDER_CHANNEL, {
+      name: channelNames.reminders,
+      importance: Notifications.AndroidImportance.HIGH,
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
     });
   }
 }

@@ -26,7 +26,6 @@ Komponenty webmaila; programiści i agenci Nexus Mail.
 | `settings-controller.ts` | `SettingsController`: ustawienia, kategorie, tożsamości, szablony | zespół (git) | tak |
 | `collaboration.ts` | kalendarz, zadania, kontakty i notatki, kalendarze z adresu przez serwer aplikacji | zespół (git) | tak |
 | `invitations.ts` | zaproszenie w wiadomości (część `text/calendar` albo plik `.ics`) i odpowiedź | zespół (git) | tak |
-| `reminders.ts` | przypomnienia wydarzeń, także zapadłe, gdy aplikacja była zamknięta | zespół (git) | tak |
 | `external-accounts.ts` | konta u innych dostawców przez trasy serwera aplikacji (bez tokenów w stronie) | zespół (git) | tak |
 | `assistant.ts` | zadania asystenta Nexus | zespół (git) | tak |
 | `crypto.ts` | szyfrowanie wiadomości w przeglądarce (klucze, hasło klucza, kopia klucza; ADR-0096 do 0099) | zespół (git) | tak |
