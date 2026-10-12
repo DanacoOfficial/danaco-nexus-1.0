@@ -268,11 +268,22 @@ async def odejmij_probe(session: AsyncSession, wpis: PortalWyzwanieLogowania) ->
 
     Wywołujący musi zatwierdzić transakcję przed odmową żądania — wyjątek HTTP wycofałby odjętą próbę.
     """
-    wpis.pozostale_proby -= 1
-    if wpis.pozostale_proby <= 0:
+    # Odejmowanie w bazie (nie przypisaniem w ORM): równoległe żądania nie przekroczą limitu prób wyzwania.
+    wynik = await session.execute(
+        update(PortalWyzwanieLogowania)
+        .where(
+            PortalWyzwanieLogowania.token_hash == wpis.token_hash,
+            PortalWyzwanieLogowania.pozostale_proby > 0,
+        )
+        .values(pozostale_proby=PortalWyzwanieLogowania.pozostale_proby - 1)
+        .returning(PortalWyzwanieLogowania.pozostale_proby)
+    )
+    pozostalo = wynik.scalar_one_or_none()
+    if pozostalo is None or pozostalo <= 0:
+        # Brak wiersza: próby wyczerpał inny proces albo wyzwanie już zabrano.
         await zuzyj_wyzwanie(session, wpis)
         return 0
-    return wpis.pozostale_proby
+    return int(pozostalo)
 
 
 # --- Sposoby uwierzytelnienia ------------------------------------------------------------------------------

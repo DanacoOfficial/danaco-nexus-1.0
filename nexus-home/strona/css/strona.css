@@ -30,6 +30,8 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+/* !important: preferencja użytkownika (mniej ruchu) musi wygrać z animacjami i przejściami ustawianymi
+   klasami komponentów o dowolnej specyficzności; inaczej każdy komponent musiałby ją powtarzać. */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 body { margin: 0; background: var(--tlo); color: var(--tekst); font: 400 16px/1.6 var(--krój-tekst); -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
 img, svg { display: block; max-width: 100%; }
@@ -223,5 +225,6 @@ dialog .formularz { position: relative; box-shadow: 0 40px 120px rgba(13, 15, 23
 .stopka__dol { margin-top: 48px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.12); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; }
 @media (max-width: 860px) { .stopka__siatka { grid-template-columns: 1fr 1fr; } .stopka__marka { grid-column: 1 / -1; } }
 
-/* Atrybut hidden wygrywa z display ustawianym klasami */
+/* Atrybut hidden wygrywa z display ustawianym klasami (!important, bo klasy komponentów ustawiają display
+   z wyższą specyficznością niż atrybut, a ukryty element nie może się pokazać) */
 [hidden] { display: none !important; }
