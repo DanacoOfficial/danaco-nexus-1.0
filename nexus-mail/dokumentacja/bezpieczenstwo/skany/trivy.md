@@ -1,7 +1,7 @@
 # Trivy — obrazy kontenerów
 
 Data: 2026-09-30. `aquasec/trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed`
-(logi: `logs/security/trivy/*.txt`). W CI ta sama komenda z `--exit-code 1` blokuje wydanie.
+(logi: `logs/security/trivy/*.txt`). W bramce lokalnej wydań ta sama komenda z `--exit-code 1` blokuje wydanie (decyzja właściciela 47).
 
 ## Pierwszy skan
 

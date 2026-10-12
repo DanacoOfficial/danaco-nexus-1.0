@@ -7,7 +7,7 @@ Reguły: `p/typescript`, `p/owasp-top-ten`, `p/secrets` (dla `nexus-mail` także
 |---|---|---|
 | `nexus-mail-accounts` | **ERROR** `gcm-no-tag-length` (`src/crypto/secret-box.ts`) | poprawione: deszyfrowanie wymaga 16-bajtowego znacznika GCM; test ze skróconym znacznikiem |
 | `nexus-mail` (BFF) | ten sam wzorzec w `packages/bff/src/crypto.ts` (znaleziony przeglądem po powyższym) | poprawione tak samo; test w `apps/web` |
-| wszystkie z CI | WARNING `github-actions-mutable-action-tag` | akcje przypięte do SHA (`actions/checkout`, `actions/setup-node`, `pnpm/action-setup`) z tagiem w komentarzu |
+| dawne workflowy | WARNING `github-actions-mutable-action-tag` | dotyczyło workflowów GitHub Actions; pliki usunięte (decyzja właściciela 47), nie ma już czego przypinać |
 | wszystkie Node | MEDIUM `pnpm-minimum-release-age`, `pnpm-block-exotic-sub-dependencies`, `pnpm-trust-policy` | dopisane do `pnpm-workspace.yaml`: `minimumReleaseAge: 1440`, `blockExoticSubdeps: true`, `trustPolicy: no-downgrade` |
 
 ## Wyjątek polityki zaufania
