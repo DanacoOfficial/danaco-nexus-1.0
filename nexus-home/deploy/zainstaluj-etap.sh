@@ -32,6 +32,8 @@ ADRES=""
 WYSTAWCA=""
 SYNC=""
 NEXUS=""
+MAIL=""
+DOMENA_KONT=""
 BAZA=""
 ROLA=""
 LIMIT=""
@@ -55,6 +57,9 @@ Opcje (domyślne: układ serwera ns341156):
   --wystawca URL        NEXUS_HOME_OIDC_WYSTAWCA                   [adres]
   --sync URL            NEXUS_HOME_SYNC_URL       [produkcja http://127.0.0.1:8991, przedsionek http://127.0.0.1:8981]
   --nexus URL           NEXUS_HOME_NEXUS_URL      [produkcja http://127.0.0.1:8930, przedsionek http://127.0.0.1:8950]
+  --domena-kont DOMENA  NEXUS_HOME_POCZTA_DOMENA_KONT (decyzja 33)  [nexus.mail.pl na obu etapach]
+  --mail URL            NEXUS_HOME_MAIL_URL: płaszczyzna sterowania Nexus Mail etapu; adresu nie ustala
+                        ten skrypt (pusty — rejestracja z domeną kont odpowiada 503, dopóki go nie ustawisz)
   --baza NAZWA          baza etapu                [nexus_home, nexus_home_przedsionek]
   --rola NAZWA          rola aplikacji etapu      [nexus_home_app, nexus_home_test_app]
   --limit-polaczen N    CONNECTION LIMIT roli     [produkcja 30, przedsionek 15]
@@ -77,7 +82,7 @@ while [ $# -gt 0 ]; do
       shift
       ;;
     --aplikacja | --konto | --operator | --pg-gniazdo | --pg-port | --pg-admin | --pg-bin | --pg-lib | \
-      --adres | --wystawca | --sync | --nexus | --baza | --rola | --limit-polaczen | --wersja)
+      --adres | --wystawca | --sync | --nexus | --mail | --domena-kont | --baza | --rola | --limit-polaczen | --wersja)
       [ $# -ge 2 ] || {
         echo "$1 wymaga wartości." >&2
         exit 2
@@ -95,6 +100,8 @@ while [ $# -gt 0 ]; do
         --wystawca) WYSTAWCA="${2%/}" ;;
         --sync) SYNC="${2%/}" ;;
         --nexus) NEXUS="${2%/}" ;;
+        --mail) MAIL="${2%/}" ;;
+        --domena-kont) DOMENA_KONT="$2" ;;
         --baza) BAZA="$2" ;;
         --rola) ROLA="$2" ;;
         --limit-polaczen) LIMIT="$2" ;;
@@ -132,6 +139,9 @@ else
   LIMIT="${LIMIT:-15}"
 fi
 WYSTAWCA="${WYSTAWCA:-$ADRES}"
+# Decyzja 33: konto to adres @nexus.mail.pl. Przedsionek używa tej samej domeny, bo zakłada skrzynki w swoim
+# Nexus Mail (--mail), nie w produkcyjnym; domenę testową wolno podać przez --domena-kont.
+DOMENA_KONT="${DOMENA_KONT:-nexus.mail.pl}"
 PG_ADMIN="${PG_ADMIN:-$KONTO}"
 case "${APLIKACJA:-/}" in /*) ;; *)
   echo "--aplikacja musi być ścieżką bezwzględną." >&2
@@ -313,6 +323,9 @@ WPISY=(
   "NEXUS_HOME_NEXUS_URL=$NEXUS"
   "NEXUS_HOME_NEXUS_SEKRET_PLIK=$PLIKI_ETAPU/sekrety/nexus-sekret-wewnetrzny"
   "NEXUS_HOME_POCZTA_PLIK=$PLIKI_ETAPU/sekrety/poczta-systemowa.json"
+  "NEXUS_HOME_POCZTA_DOMENA_KONT=$DOMENA_KONT"
+  "NEXUS_HOME_MAIL_URL=$MAIL"
+  "NEXUS_HOME_MAIL_SEKRET_PLIK=$PLIKI_ETAPU/sekrety/nexus-mail-sekret-usluga"
 )
 naglowek_zmiennych() {
   cat <<NAGLOWEK

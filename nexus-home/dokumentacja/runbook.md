@@ -160,7 +160,9 @@ ręcznych.
 
 ### 6.3 Rejestracja z adresem w domenie kont
 
-Wymaga `NEXUS_HOME_POCZTA_DOMENA_KONT`, `NEXUS_HOME_MAIL_URL` i pliku `NEXUS_HOME_MAIL_SEKRET_PLIK` (klucz
+Domenę `nexus.mail.pl` na obu etapach dopisuje `zainstaluj-etap.sh` (`NEXUS_HOME_POCZTA_DOMENA_KONT`);
+adres Nexus Mail etapu podaje się opcją `--mail` ([Wdrożenie](../deploy/wdrozenie.md)). Rejestracja wymaga
+`NEXUS_HOME_POCZTA_DOMENA_KONT`, `NEXUS_HOME_MAIL_URL` i pliku `NEXUS_HOME_MAIL_SEKRET_PLIK` (klucz
 usługi Home dla płaszczyzny sterowania Nexus Mail). Bez Mail rejestracja odpowiada 503
 `poczta_niedostepna` i nie zakłada konta ([ADR-0010](adr/0010-adres-konta-jest-skrzynka-nexus-mail.md)).
 Osierocona skrzynka (konto nie powstało po założeniu skrzynki) znika od razu, a w razie błędu — w
