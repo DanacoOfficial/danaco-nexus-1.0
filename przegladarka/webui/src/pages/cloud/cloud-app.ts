@@ -507,38 +507,6 @@ export class NexusCloudApp extends LitElement {
     }
   }
 
-  /**
-   * Backs up the profile's Nexus data (collections with notes, workspaces, theme and profile kind)
-   * as a JSON file in the open folder. Bookmarks, passwords and history are kept by Sync.
-   */
-  async backupProfile(now = new Date()) {
-    try {
-      const [collections, workspaces, darkVariant, profileKind] = await Promise.all([
-        this.bridge.listCollections(),
-        this.bridge.listWorkspaces(),
-        this.bridge.getDarkVariant(),
-        this.bridge.getProfileKind(),
-      ]);
-      const backup = {
-        format: 'nexus-one-profile-backup',
-        version: 1,
-        createdAt: now.toISOString(),
-        profileKind,
-        darkVariant,
-        collections,
-        workspaces,
-      };
-      const stamp = now.toISOString().slice(0, 19).replace(/[:T]/g, '-');
-      await this.upload([
-        new File([JSON.stringify(backup, null, 2)], `nexus-one-backup-${stamp}.json`, {
-          type: 'application/json',
-        }),
-      ]);
-    } catch (error) {
-      this.fail(error);
-    }
-  }
-
   async upload(files: FileList | File[] | null) {
     if (!files?.length) return;
     this.clearError();
@@ -611,13 +579,6 @@ export class NexusCloudApp extends LitElement {
             variant="secondary"
             @click=${() => (this.creatingFolder = !this.creatingFolder)}
             >${t('cloudNewFolder')}</nx-button
-          >
-          <nx-button
-            size="sm"
-            variant="secondary"
-            ?disabled=${!!this.uploading}
-            @click=${() => void this.backupProfile()}
-            >${t('cloudBackup')}</nx-button
           >
           <nx-button
             size="sm"

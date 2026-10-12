@@ -158,6 +158,8 @@ export interface BrowserBridge {
   listWorkspaces(): Promise<Workspace[]>;
   /** Saves the tabs of the current window under `name` (replaces a workspace of that name). */
   saveWorkspace(name: string): Promise<Workspace>;
+  /** Restores a workspace from a profile backup; keeps web pages only, replaces one of that name. */
+  importWorkspace(name: string, tabs: Workspace['tabs']): Promise<Workspace>;
   /** Opens the workspace's tabs in a new window. */
   openWorkspace(id: string): Promise<void>;
   renameWorkspace(id: string, name: string): Promise<void>;
@@ -327,6 +329,9 @@ export class ChromeBridge implements BrowserBridge {
   }
   saveWorkspace(name: string) {
     return this.send<Workspace>('saveWorkspace', name);
+  }
+  importWorkspace(name: string, tabs: Workspace['tabs']) {
+    return this.send<Workspace>('importWorkspace', name, tabs);
   }
   openWorkspace(id: string) {
     return this.send<undefined>('openWorkspace', id);

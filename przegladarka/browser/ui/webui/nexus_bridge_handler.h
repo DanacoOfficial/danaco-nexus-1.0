@@ -251,6 +251,7 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
                       std::optional<std::string> contents);
   void HandleListWorkspaces(const base::ListValue& args);
   void HandleSaveWorkspace(const base::ListValue& args);
+  void HandleImportWorkspace(const base::ListValue& args);
   void HandleOpenWorkspace(const base::ListValue& args);
   void HandleRenameWorkspace(const base::ListValue& args);
   void HandleDeleteWorkspace(const base::ListValue& args);

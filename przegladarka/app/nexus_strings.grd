@@ -258,8 +258,47 @@
       <message name="IDS_NEXUS_NEWTAB_SEARCH_BUTTON" desc="Button that runs the search on the new tab page.">
         Search
       </message>
-      <message name="IDS_NEXUS_CLOUD_BACKUP" desc="Button that saves a backup of the profile&#x27;s Nexus data to the open Cloud folder.">
-        Back up profile
+      <message name="IDS_NEXUS_BACKUP_TITLE" desc="Heading of the profile backup card on the settings page.">
+        Profile backup
+      </message>
+      <message name="IDS_NEXUS_BACKUP_HINT" desc="Explains what the profile backup contains and that it is encrypted.">
+        Collections with notes, workspaces, theme and profile kind in a file encrypted with your password. Bookmarks, passwords and history stay in Sync.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_PASSWORD" desc="Label of the field with the backup password.">
+        Backup password
+      </message>
+      <message name="IDS_NEXUS_BACKUP_PASSWORD_REPEAT" desc="Label of the field that repeats the backup password when saving.">
+        Repeat password
+      </message>
+      <message name="IDS_NEXUS_BACKUP_PASSWORD_HINT" desc="Warns that a lost backup password cannot be recovered.">
+        At least 12 characters. Nexus cannot recover a lost password, and without it the file cannot be opened.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_EXPORT" desc="Button that saves an encrypted backup file.">
+        Save backup
+      </message>
+      <message name="IDS_NEXUS_BACKUP_IMPORT" desc="Button that restores the profile from a backup file.">
+        Restore from file
+      </message>
+      <message name="IDS_NEXUS_BACKUP_PASSWORD_SHORT" desc="Error shown when the backup password is too short.">
+        The password needs at least 12 characters.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_PASSWORD_MISMATCH" desc="Error shown when the two backup passwords differ.">
+        The passwords differ.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_WRONG_PASSWORD" desc="Error shown when a backup cannot be decrypted.">
+        Wrong password or damaged file.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_INVALID" desc="Error shown when the chosen file is not a Nexus One backup.">
+        This is not a Nexus One backup.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_SAVED" desc="Confirmation after a backup file was saved.">
+        Backup saved.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_RESTORED" desc="Confirmation after a restore; $1 is the number of collections, $2 the number of workspaces.">
+        Restored: <ph name="VALUE_1">$1<ex>example</ex></ph> collections, <ph name="VALUE_2">$2<ex>example</ex></ph> workspaces.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_PROFILE_KEPT" desc="Note shown after a restore when the profile kind could not be changed.">
+        The profile kind was left as it is.
       </message>
       <message name="IDS_NEXUS_CLOUD_DOWNLOADS" desc="Heading of the recent downloads list in the Cloud panel.">
         Recent downloads

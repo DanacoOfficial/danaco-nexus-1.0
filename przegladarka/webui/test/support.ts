@@ -141,6 +141,16 @@ export class FakeBridge implements BrowserBridge {
     workspace.updatedAt = '2026-09-30T10:00:00.000Z';
     return structuredClone(workspace);
   });
+  importWorkspace = vi.fn(async (name: string, tabs: Workspace['tabs']) => {
+    let workspace = this.workspaces.find((w) => w.name === name);
+    if (!workspace) {
+      workspace = { id: `w${++this.ids}`, name, updatedAt: '', tabs: [] };
+      this.workspaces.push(workspace);
+    }
+    workspace.tabs = structuredClone(tabs);
+    workspace.updatedAt = '2026-09-30T10:00:00.000Z';
+    return structuredClone(workspace);
+  });
   openWorkspace = vi.fn(async (id: string) => {
     this.openedWorkspaces.push(id);
   });

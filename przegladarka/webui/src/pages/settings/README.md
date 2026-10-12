@@ -24,6 +24,7 @@ Użytkownik przeglądarki; dewelopersi stron WebUI.
 | `index.html`, `main.ts` | punkt wejścia strony | człowiek | tak |
 | `settings-app.ts`, `settings.css` | komponent główny i styl strony | człowiek | tak |
 | `plan-section.ts`, `sync-section.ts`, `assistant-section.ts`, `protection-section.ts`, `layout-section.ts`, `language-section.ts`, `default-browser-section.ts`, `version-section.ts` | sekcje ustawień | człowiek | tak |
+| `backup-section.ts`, `backup-section.css` | sekcja kopii zapasowej profilu: zapis pliku szyfrowanego hasłem i przywracanie z pliku; styl z przedrostkiem `backup-` | człowiek | tak |
 
 ## Sprzątanie
 Katalog nie zawiera plików tymczasowych.
