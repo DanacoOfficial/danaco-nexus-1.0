@@ -1,12 +1,57 @@
-# Nexus Mail na danaco-nexus: stos etapu i wydania
+# Nexus Mail — Stos etapu i wydania
 
-## Cel
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
+| **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Dariusz Naharnowicz |
+| **Wersja** | Nexus 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Stos etapu i wydania |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | Operator |
+| **Przeznaczenie** | Opisuje stos Docker Compose etapu Nexus Mail na danaco-nexus, wydania, instalację etapu, sekrety, wpisy w Nexus Home i kolejność uruchomienia produkcji. |
+| **Zakres** | etapy, wersja i wydania, instalacja etapu, sekrety etapu, wpisy w Nexus Home, kolejność uruchomienia produkcji, sondy i alarmy, wykaz katalogu |
+| **Poza zakresem** | pliki Compose i polecenia — [Infrastruktura](../../README.md); wdrożenie samodzielnego hosta — [Wdrożenie](../../../dokumentacja/deployment.md) |
+| **Dokument nadrzędny** | [Infrastruktura](../../README.md) |
+| **Dokumenty powiązane** | [Infrastruktura](../../README.md) · [Wdrożenie](../../../dokumentacja/deployment.md) · [Rejestr blokad](../../../dokumentacja/blokady.md) · [Runbook operacyjny](../../../dokumentacja/operations.md) |
+| **Źródła normatywne** | `stack.sh` · `zaloz-etap.sh` · `uprawnienia-sekretow.sh` · `produkcja.env` · `przedsionek.env` · `../wydania/aplikacja.sh` |
+| **Zasada nadrzędna** | W opisie są tylko nazwy i ścieżki sekretów, nigdy wartości. |
+
+---
+
+## Spis treści
+
+1. [Przeznaczenie](#1-przeznaczenie)
+2. [Kto korzysta](#2-kto-korzysta)
+3. [Wersja](#3-wersja)
+4. [Instalacja etapu](#4-instalacja-etapu)
+   - [4.1 Sekrety etapu produkcyjnego (`…/nexus-mail/production/`)](#41-sekrety-etapu-produkcyjnego-nexus-mailproduction)
+   - [4.2 Wpisy w Nexus Home etapu produkcyjnego](#42-wpisy-w-nexus-home-etapu-produkcyjnego)
+5. [Uruchomienie produkcji — kolejność](#5-uruchomienie-produkcji--kolejność)
+6. [Sondy i alarmy](#6-sondy-i-alarmy)
+7. [Wykaz katalogu](#7-wykaz-katalogu)
+8. [Sprzątanie](#8-sprzątanie)
+
+---
+
+## 1. Przeznaczenie
 
 Jeden stos Docker Compose na etap; wydania wspólnymi skryptami `repozytorium/wydania` z konfiguracją
-`nexus-mail.conf` i hakami `../wydania/aplikacja.sh` (ADR-0032). Ten opis zawiera też komplet kroków
+`nexus-mail.conf` i hakami `../wydania/aplikacja.sh` ([ADR-0032](../../../dokumentacja/adr/0032-jeden-adres-i-serwer-poczty-hosta.md)). Ten opis zawiera też komplet kroków
 uruchomienia produkcji i listę sekretów do założenia (tylko nazwy i ścieżki, nigdy wartości).
 
-## Kto korzysta
+---
+
+## 2. Kto korzysta
 
 Administrator hosta (konto `admin`, root) i skrypty wydań.
 
@@ -18,7 +63,9 @@ Administrator hosta (konto `admin`, root) i skrypty wydań.
 Obie nakładki idą z `compose.host.yaml` (sekrety z `SECRETS_DIR`, dane w `DATA_DIR`, obrazy wersji). Porty
 na 127.0.0.1: produkcja 8910–8917, przedsionek 8900–8908 (`<etap>.env`); porty 8917 i 8908 należą do asystenta (`PORT_ASSISTANT`).
 
-## Wersja
+---
+
+## 3. Wersja
 
 Obrazy `nexus-mail/<usługa>:<znacznik>` (control-plane, admin-api, web, account-center, admin, stalwart-init, assistant)
 oraz `nexus-mail/wersje/<znacznik>` z plikami Compose, ustawieniami etapów, `obrazy.env` i `obrazy.id`.
@@ -32,13 +79,15 @@ sudo $W/wypchnij.sh nexus-mail produkcja
 sudo $W/cofnij.sh nexus-mail 1
 ```
 
-Bramka lokalna zastępuje CI (workflowy GitHub usunięto w `8160367`, repozytorium nie ma zdalnego): `zbuduj.sh` uruchamia
+Bramka lokalna zastępuje CI (nie ma GitHub Actions, repozytorium nie ma zdalnego): `zbuduj.sh` uruchamia
 `test:cov` w `aplikacja`, `serwer` i `administracja` (próg 95% linii i gałęzi z `vitest.config.ts`), `make -C infrastruktura check`,
 testy integracyjne serwera na stosie lokalnym (pomija je `NEXUS_MAIL_BEZ_INTEGRACYJNYCH=1`) i test dymny Compose na obrazach
 wersji (pomija go `NEXUS_MAIL_BEZ_DYMU_COMPOSE=1`). Bramka ma też przygotowane skany gitleaks, osv-scanner i trivy (źródła, zależności, obrazy wersji; ADR-0095);
 pomija je `NEXUS_MAIL_BEZ_SKANOW=1`, a żaden etap realizacji ich nie uruchamia.
 
-## Instalacja etapu
+---
+
+## 4. Instalacja etapu
 
 | Co | Gdzie |
 |---|---|
@@ -52,7 +101,7 @@ pomija je `NEXUS_MAIL_BEZ_SKANOW=1`, a żaden etap realizacji ich nie uruchamia.
 | brama | `repozytorium/platforma/caddy` (`poczta.`, `test-poczta.`); domeny klientów: `caddy-domeny-klientow.caddy` |
 | domeny poczty w płaszczyźnie sterowania | po pierwszym starcie etapu każda domena z `MAIL_DOMAINS` raz: `POST http://127.0.0.1:<PORT_CONTROL_PLANE>/v1/domains` z `{"name": "<domena>"}` i tokenem `control_plane_service_token`; domenę, którą serwer poczty już ma z planu, płaszczyzna przejmuje razem z jej kluczami DKIM. Bez tego zakładanie skrzynek kończy się 404 `domain-not-found` |
 
-### Sekrety etapu produkcyjnego (`…/nexus-mail/production/`)
+### 4.1 Sekrety etapu produkcyjnego (`…/nexus-mail/production/`)
 
 | Plik | Treść | Skąd |
 |---|---|---|
@@ -77,7 +126,7 @@ pomija je `NEXUS_MAIL_BEZ_SKANOW=1`, a żaden etap realizacji ich nie uruchamia.
 
 `zaloz-etap.sh produkcja --sprawdz` wypisuje, co zostałoby założone i czego brakuje; niczego nie zmienia.
 
-### Wpisy w Nexus Home etapu produkcyjnego (PL-003, PL-004, MS-003)
+### 4.2 Wpisy w Nexus Home etapu produkcyjnego
 
 Plik `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/production/nexus-home.env` (sekrety stosu Home; wartości poza repozytorium):
 
@@ -120,10 +169,12 @@ jednokrotne: po wdrożeniu odbiorcy w Home klient dostaje `backchannel_logout_ur
 sterowania już działa, nadawcą jest Home — zadanie bezpieczeństwa). Do chwili, gdy Home je wyśle, unieważnienie konta dociera do
 Nexus Mail przy najbliższej wymianie tokenu albo pętli `sync-accounts`.
 
-## Uruchomienie produkcji — kolejność
+---
+
+## 5. Uruchomienie produkcji — kolejność
 
 Wszystko poniżej wykonuje administrator; nic z tego nie jest uruchamiane przez repozytorium. Produkcji nie zatrzymuje żaden
-element zewnętrzny poza decyzjami z `dokumentacja/blokady.md`.
+element zewnętrzny poza pozycjami z [rejestru blokad](../../../dokumentacja/blokady.md).
 
 1. **Decyzje przed pracą**: POP3S, ManageSieve i IMAP 143 są częścią Definicji Ukończenia (włączone w planie hosta); antywirus
    wymaga zatwierdzenia pakietu `clamav-milter` przez właściciela; zakres kont Home (MFA, captcha) to zadania bezpieczeństwa.
@@ -141,18 +192,20 @@ element zewnętrzny poza decyzjami z `dokumentacja/blokady.md`.
 7. **Domeny w płaszczyźnie sterowania**: `POST /v1/domains` dla `danaco-nexus.pl` i `nexus.mail.pl` (przejęcie domen razem z kluczami
    DKIM `r202609` i `e202609`), `PLATFORM_OWNERS`, pierwsza organizacja z portalu.
 8. **Serwer poczty hosta, etap końcowy**: `zastosuj.sh --recovery` — katalog tokenów poczty jako domyślny, konta bez poświadczeń.
-   Przed tym krokiem skrzynki `@nexus.mail.pl` musi zakładać wyłącznie płaszczyzna sterowania (PL-020), bo potem Stalwart
+   Przed tym krokiem skrzynki `@nexus.mail.pl` zakłada wyłącznie płaszczyzna sterowania na wywołanie Nexus Home, bo potem Stalwart
    odmawia ustawiania poświadczeń.
 9. **Brama**: vhost `poczta.danaco-nexus.pl` z `repozytorium/platforma/caddy/danaco-nexus-produkty.caddy` (zamiast przekierowania)
    i `caddy-domeny-klientow.caddy`; `caddy validate`, przeładowanie; nagłówki do sprawdzenia na `poczta.danaco-nexus.pl`.
-10. **DNS** (`platforma/domeny/ustaw-dns.py`, najpierw `--sprawdz`): rekordy hosta i obu domen według `dokumentacja/deployment.md`,
+10. **DNS** (`platforma/domeny/ustaw-dns.py`, najpierw `--sprawdz`): rekordy hosta i obu domen według [wdrożenia](../../../dokumentacja/deployment.md),
     rekordy autoryzacji raportów dla domen klientów (`GET /v1/domains/report-authorizations`), PTR `5.39.69.152`.
 11. **Weryfikacja**: `scenariusz_poczty.py` (porty, przekaźnik, klienci Home, obieg z kontem próbnym), `testssl.sh`, EICAR i GTUBE po
     włączeniu antywirusa, ślad wiadomości w portalu, zadania `maintenance` w dzienniku.
-12. **Rozgrzewanie IP**: limit dzienny całego serwera (`limits.warmupMessagesPerDay` w środowisku hosta), harmonogram w
+12. **Rozgrzewanie IP**: opcjonalny pułap dzienny całego serwera (`limits.warmupMessagesPerDay` w środowisku hosta), harmonogram w
     `dokumentacja/deployment.md`.
 
-## Sondy i alarmy
+---
+
+## 6. Sondy i alarmy
 
 Host poczty: `danaco-poczta-sondy.timer` (porty, TLS, kolejka, dysk, co 15 minut) i `danaco-poczta-listy.timer` (DNSBL, raz na
 dobę), z powiadomieniem przez `OnFailure=` (`nexus/deploy/poczta`). Stos: widok monitoringu w portalu administratora
@@ -161,7 +214,9 @@ dobę), z powiadomieniem przez `OnFailure=` (`nexus/deploy/poczta`). Stos: widok
 Serwer poczty hosta (produkcja): katalog tokenów poczty jako domyślny katalog `danaco-poczta`, konta systemowe
 na hasłach aplikacji — `nexus/deploy/poczta` i ADR-0032.
 
-## Wykaz
+---
+
+## 7. Wykaz katalogu
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
@@ -174,6 +229,17 @@ na hasłach aplikacji — `nexus/deploy/poczta` i ADR-0032.
 | `caddy-domeny-klientow.caddy` | fragment bramy produkcyjnej dla nazw usługowych domen klientów | zespół (git) | tak |
 | `obrazy.env`, `obrazy.id` | znaczniki i identyfikatory obrazów wersji | skrypt budowy wydania | nie (tylko w wersji) |
 
-## Sprzątanie
+---
+
+## 8. Sprzątanie
 
 Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się z wpisem w tym wykazie.
+
+---
+
+*Koniec dokumentu. Stos etapu i wydania — Stan wdrożenia, wersja Nexus 1.0, 2026-10-12.*
+
+---
+*Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

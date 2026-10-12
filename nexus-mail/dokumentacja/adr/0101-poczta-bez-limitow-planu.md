@@ -1,6 +1,6 @@
 # ADR-0101: Poczta bez limitów zależnych od planu — granica zabezpieczeń
 
-- Status: przyjęta (decyzja właściciela 37, 12.10.2026)
+- Status: przyjęta (decyzja właściciela z 12.10.2026: poczta bez limitów)
 - Data: 2026-10-12
 - Dotyczy: `serwer/packages/stalwart-plan` (`plan.ts`, `environment.ts`, `container.ts`, `host-production.json`), `serwer/packages/stalwart-client`, `serwer/apps/control-plane` (usunięty moduł `limits/`, `config.ts`, migracja `0016`), `administracja/apps/admin-api`, `infrastruktura/scripts/maintenance.sh`
 - Zmienia: ADR-0019 w części limitów wysyłki (`sending_limits`); zastępuje okres próbny nowych kont

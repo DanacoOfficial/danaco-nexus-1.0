@@ -7,7 +7,7 @@
 
 ## Kontekst
 
-Zlecenie (F3, decyzja 7 o strukturze monorepo) wymienia pakiet `i18n` wśród pakietów wspólnych klientów. ADR-0075 zostawił Account Center
+Zlecenie (F3, struktura monorepo) wymienia pakiet `i18n` wśród pakietów wspólnych klientów. ADR-0075 zostawił Account Center
 i panel administratora przy własnych katalogach tekstów razem z własnymi kopiami logiki: wyboru języka z `Accept-Language`, wstawiania parametrów
 i formatowania liczb. Skutki: dwie identyczne funkcje `fill` i `localeFromLanguage`, wybór języka po pierwszej literze nagłówka (odrzucał
 `de, en;q=0.8`), brak odmiany polskich liczebników („wygasa za 1 dni”) i jednostki wpisane w komponentach („KB”, „GB”, „min”).

@@ -1,6 +1,6 @@
 # ADR-0102: Usunięcie konta Home — natychmiastowe usunięcie danych Nexus Mail
 
-- Status: przyjęta (decyzja właściciela 35, 12.10.2026)
+- Status: przyjęta (decyzja właściciela z 12.10.2026: usunięcie konta usuwa dane od razu)
 - Data: 2026-10-12
 - Dotyczy: `serwer/apps/control-plane/src/mailboxes/account-purge.service.ts`, `account-sync.service.ts`, `service-accounts/service-accounts.controller.ts` (`/wewnetrzne/zdarzenia-konta`), `service-auth.ts` (`HomeEventGuard`), `database/store.ts` (`deleteAccountRecords`), `config.ts` (`HOME_EVENT_SECRETS`)
 - Zmienia: dotychczasowe uzgadnianie dobowe (`sync-accounts`) jako jedyną drogę usunięcia

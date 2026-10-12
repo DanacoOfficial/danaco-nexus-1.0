@@ -1,6 +1,6 @@
 # ADR-0100: Skrzynkę osobistą zakłada Nexus Home
 
-- Status: przyjęta (decyzje właściciela 33 i 34, 12.10.2026)
+- Status: przyjęta (decyzje właściciela z 12.10.2026: konto zaczyna się w Nexus Home, skrzynki nie zakłada się osobno)
 - Data: 2026-10-12
 - Dotyczy: `serwer/apps/control-plane/src/service-accounts/`, `mailboxes/mailboxes.service.ts` (`createForAccount`), `service-auth.ts` (`HomeServiceGuard`), `config.ts` (`HOME_SERVICE_TOKENS`, `PERSONAL_MAIL_DOMAIN`), `infrastruktura/` (sekret `home_service_token`)
 - Zmienia: ADR-0022 (samoobsługowe zakładanie skrzynek) w części zakładania skrzynki osobistej; uzupełnia ADR-0031

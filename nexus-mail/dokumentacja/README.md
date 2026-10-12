@@ -2,11 +2,12 @@
 
 ## Cel
 
-Dokumentacja Nexus Mail: decyzje, architektura, badania, bezpieczeństwo, wydajność, wdrożenie i eksploatacja.
+Spis dokumentacji Nexus Mail: wymagania, architektura, decyzje, bezpieczeństwo, wydajność, wdrożenie i eksploatacja. Opracowania mają jednakową budowę
+(metryka produktu i dokumentu, spis treści, rozdziały numerowane, stopka) według standardu redakcyjnego i językowego Danaco; katalogi mają opis w tej samej formie co ten plik.
 
 ## Kto korzysta
 
-Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
+Zespół Nexus Mail (programiści i agenci), Operator oraz bramka wydań Nexus Mail.
 
 ## Wykaz
 
@@ -14,21 +15,21 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `adr/` | rejestr decyzji architektonicznych (ADR) | zespół (git) | tak |
-| `architektura/` | Architektura Nexus Mail | zespół (git) | tak |
+| `architektura/` | architektura: składniki, model danych, diagramy | zespół (git) | tak |
 | `badania/` | badania: konkurencja, środowisko, standardy | zespół (git) | tak |
-| `bezpieczenstwo/` | Bezpieczeństwo — raport | zespół (git) | tak |
-| `system-projektowy/` | Nexus Mail Design System | zespół (git) | tak |
-| `wydajnosc/` | Raport wydajności Nexus Mail | zespół (git) | tak |
+| `bezpieczenstwo/` | bezpieczeństwo: raport, model zagrożeń, macierz ASVS, skany | zespół (git) | tak |
+| `system-projektowy/` | system projektowy Nexus Mail | zespół (git) | tak |
+| `wydajnosc/` | raport wydajności i pomiary | zespół (git) | tak |
 | `api.md` | API Nexus Mail | zespół (git) | tak |
 | `blokady.md` | rejestr blokad zewnętrznych | zespół (git) | tak |
-| `deployment.md` | Wdrożenie Nexus Mail | zespół (git) | tak |
-| `dr.md` | Disaster Recovery | zespół (git) | tak |
-| `instalacja-od-zera.md` | Instalacja od zera | zespół (git) | tak |
-| `operations.md` | Runbook operacyjny | zespół (git) | tak |
-| `prd.md` | PRD — Nexus Mail | zespół (git) | tak |
-| `testy-e2e.md` | Testy end-to-end (Playwright) | zespół (git) | tak |
-| `ux.md` | UX Nexus Mail | zespół (git) | tak |
-| `zlecenie.md` | Zlecenie Nexus Mail — treść źródłowa | zespół (git) | tak |
+| `deployment.md` | wdrożenie Nexus Mail | zespół (git) | tak |
+| `dr.md` | powrót wersji i skutki braku kopii zapasowych | zespół (git) | tak |
+| `instalacja-od-zera.md` | instalacja od zera na maszynie deweloperskiej | zespół (git) | tak |
+| `operations.md` | runbook operacyjny | zespół (git) | tak |
+| `prd.md` | wymagania produktowe | zespół (git) | tak |
+| `testy-e2e.md` | testy end-to-end | zespół (git) | tak |
+| `ux.md` | interfejs użytkownika Nexus Mail | zespół (git) | tak |
+| `zlecenie.md` | zlecenie Nexus Mail, treść źródłowa z notami późniejszych decyzji | zespół (git) | tak |
 
 ## Sprzątanie
 

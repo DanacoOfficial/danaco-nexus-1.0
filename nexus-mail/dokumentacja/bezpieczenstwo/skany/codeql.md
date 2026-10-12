@@ -1,4 +1,40 @@
-# CodeQL — wyniki i ocena (F14)
+# Nexus Mail — Skan CodeQL
+
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
+| **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Dariusz Naharnowicz |
+| **Wersja** | Nexus 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Skan CodeQL |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | deweloper · Operator |
+| **Przeznaczenie** | Zapisuje wynik skanu CodeQL z 2026-09-30 i ocenę każdego alertu. |
+| **Zakres** | zestaw javascript-security-extended, 19 alertów, ocena i działanie |
+| **Poza zakresem** | aktualny stan po zmianach kodu od 2026-09-30 — wymaga nowego skanu; zestawienie skanów — [Bezpieczeństwo](../README.md) |
+| **Dokument nadrzędny** | [Bezpieczeństwo](../README.md) |
+| **Dokumenty powiązane** | [Bezpieczeństwo](../README.md) · [STRIDE](../stride.md) · [ASVS](../asvs-5.0-l2.md) |
+| **Źródła normatywne** | logi skanu poza repozytorium |
+| **Zasada nadrzędna** | Wynik dotyczy stanu kodu z dnia skanu (nazwy repozytoriów w tabelach są historyczne, sprzed konsolidacji do jednego repozytorium). |
+
+---
+
+## Spis treści
+
+1. [Przeznaczenie](#1-przeznaczenie)
+
+---
+
+## 1. Przeznaczenie
 
 Data: 2026-09-30. Zestaw `javascript-security-extended` na wszystkich sześciu repozytoriach
 (logi: `logs/security/codeql/`, podsumowanie `summary-all.log`). 19 alertów; poniżej ocena
@@ -14,3 +50,12 @@ każdego. Po poprawkach nie zostaje żaden alert High/Critical możliwy do wykor
 | js/polynomial-redos (7.5) — konfiguracja | `/\/+$/` w `bff/oidc.ts`, `bff/auth.ts` (2), `stalwart-client/transport.ts` (2), `dns-zone/verify.ts` | Wejście to adresy z konfiguracji (issuer, `PUBLIC_URL`, bazowy URL) albo stałe ścieżki API — nie dane od atakującego. | Brak. |
 | js/polynomial-redos (7.5) | `packages/domain/src/search.ts` `TOKEN` | Wyrażenie globalne konsumuje całe słowo; zapytanie wpisuje sam użytkownik w swojej przeglądarce. | Brak. |
 | js/file-access-to-http (6.5) | `serwer/tests/integration/jmap.test.ts` | Kod testowy. | Brak. |
+
+---
+
+*Koniec dokumentu. Skan CodeQL — Stan wdrożenia, wersja Nexus 1.0, 2026-10-12.*
+
+---
+*Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

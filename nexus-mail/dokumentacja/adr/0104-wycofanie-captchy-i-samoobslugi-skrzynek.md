@@ -1,6 +1,6 @@
 # ADR-0104: Wycofanie captchy i samoobsługowego zakładania skrzynek z płaszczyzny sterowania
 
-- Status: przyjęta (decyzje właściciela 33 i 34, 12.10.2026)
+- Status: przyjęta (decyzje właściciela z 12.10.2026: konto zaczyna się w Nexus Home, skrzynki nie zakłada się osobno)
 - Data: 2026-10-12
 - Dotyczy: `serwer/apps/control-plane` (usunięty moduł `captcha/`, `POST /v1/me/mailboxes`, `GET /v1/me/mailboxes/availability`, `GET /v1/me/captcha`), `aplikacja/packages/bff/src/csp.ts`, `infrastruktura/compose/compose.captcha.yaml`
 - Zastępuje: ADR-0094; zastępuje w części zakładania ADR-0022; ADR-0042 (limit zakładania skrzynek na urządzenie) traci przedmiot
@@ -15,7 +15,7 @@ sprawdzania dostępności ani widżetu Turnstile.
 | Kryterium | Usunąć kod i trasy (wybrany) | Zostawić trasy wyłączone przełącznikiem | Zostawić captchę dla innych tras |
 |---|---|---|---|
 | Powierzchnia ataku | najmniejsza | trasy z tokenem Home dalej odpowiadają | sekret Turnstile bez przeznaczenia |
-| Zgodność z decyzjami 33 i 34 | tak | tak, ale martwy kod | częściowo |
+| Zgodność z decyzjami o koncie w Nexus Home | tak | tak, ale martwy kod | częściowo |
 | Koszt zmiany | umiarkowany | mały | mały |
 
 ## Decyzja

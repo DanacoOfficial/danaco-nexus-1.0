@@ -1,93 +1,60 @@
-# nexus-mail-infra
+# Nexus Mail — Infrastruktura
 
-## Cel
-
-Wdrożenie Nexus Mail na jednym hoście: Docker Compose (`compose/`), stos etapów na danaco-nexus i haki wydań
-(`deploy/`), skrypty kontrolne i konserwacyjne (`scripts/`), pomiary (`perf/`). Pozostałe elementy dawnego planu F15 nie
-istnieją i nie są obiecywane: Helm i Terraform usunięto (ADR-0034), kopii zapasowych nie ma (decyzja właściciela z
-11.10.2026), a CI zastępuje bramka lokalna wydań (`deploy/wydania/aplikacja.sh`; decyzja właściciela 47, ADR-0038).
-
-## Kto korzysta
-
-Administrator hosta, skrypty wydań (`repozytorium/wydania`) i programiści stosu lokalnego.
-
-## Polecenia
-
-| Cel | Polecenie |
+| | |
 |---|---|
-| Sekrety (losowe, `compose/secrets`, 0600; istniejące zostają) | `make secrets` |
-| Obrazy z sąsiednich repozytoriów (bez BuildKit) | `make images` (`REGISTRY`, `TAG`) |
-| Kontrole statyczne: modele Compose, shellcheck skryptów, konfiguracja Prometheusa | `make check` |
-| Uruchomienie produkcyjne | `cp compose/.env.example compose/.env`, uzupełnić, `docker compose -f compose/compose.yaml up -d` |
-| Uruchomienie deweloperskie (porty 127.0.0.1 z tabeli CLAUDE.md, bez Caddy) | `docker compose -f compose/compose.yaml -f compose/compose.dev.yaml up -d` |
-| Test dymny: start stosu do zdrowia na izolowanym projekcie | `scripts/smoke.sh` |
-| Etap na danaco-nexus (produkcja, przedsionek) | `deploy/stos/README.md` |
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
+| **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Dariusz Naharnowicz |
+| **Wersja** | Nexus 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Kolejność startu
+**Informacje szczegółowe dokumentu:**
 
-1. `postgres` (bazy `control`, `admin` z `postgres/init.sql`), `valkey`, `clamd` (z milterem na 7357).
-2. `control-plane` — wystawca tokenów serwera poczty (`/mail-tokens`, ADR-0031) musi odpowiadać, zanim Stalwart
-   zbuduje katalog OIDC; klucz API Stalwarta czyta z wolumenu przy pierwszym użyciu (`STALWART_API_KEY_PATH`).
-3. `stalwart-init` — jednorazowo: Stalwart w trybie recovery na wolumenie danych, nałożenie planu
-   (`stalwart-plan --container`), nowy klucz API płaszczyzny sterowania w wolumenie `stalwart-credentials`.
-4. `stalwart`, `admin-api`, aplikacje Next.js, `caddy`.
-
-Konta są wyłącznie w Nexus Home (`HOME_URL`): aplikacje logują klientami OIDC Home (`nexus-mail-web`,
-`nexus-mail-account-center`, `nexus-mail-admin`, `nexus-mail-mobile`, `nexus-mail-desktop`), których adresy powrotu i wylogowania
-(`https://mail.<domena>/auth/callback`, `https://mail.<domena>/` itd.) wpisuje się w konfiguracji etapu Home
-(`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`).
-
-## Zadania okresowe
-
-`scripts/maintenance.sh` wywołuje zadania płaszczyzny sterowania tokenem usługowym
-(`control_plane_service_token`): co minutę `flush-push` (powiadomienia push wstrzymane odstępem między wysyłkami) i `wake-snoozed`
-(odłożone wiadomości, którym minął termin, wracają do Odebranych), co godzinę `sync-accounts` (skrzynki kont usuniętych z Nexus Home)
-i `collect-reports` (raporty DMARC i TLS-RPT z skrzynek `dmarc@` i `tlsrpt@`), raz na dobę `apply-retention` (retencja poczty
-organizacji), `purge-trace` (ślad wiadomości starszy niż `TRACE_RETENTION_DAYS`, ADR-0019), `purge-reports` (sparsowane
-raporty starsze niż `REPORT_DATA_RETENTION_DAYS`), `advance-dkim` (kolejny krok rotacji kluczy DKIM domen)
-i `reseal-credentials` (poświadczenia kont zewnętrznych zaszyfrowane starszym kluczem głównym). W Compose robi to
-usługa `maintenance` (`maintenance.sh loop`, godzina retencji UTC w `RETENTION_HOUR`, domyślnie 3).
-
-## Pliki do przygotowania
-
-- `compose/tls/mail.crt`, `mail.key`, `ca.crt` — certyfikat serwera poczty (SMTP/IMAP; HTTPS robi Caddy).
-- `compose/dkim/<domena>/rsa.key` i `ed25519.key` — klucze DKIM; rekordy DNS podaje płaszczyzna sterowania.
-- `compose/secrets/home_app_key` — klucz aplikacji Nexus Mail w Nexus Home (`nexus-home-cli klucz-aplikacji
-  nexus-mail`; Home trzyma tylko jego skrót w `NEXUS_HOME_KLUCZE_APLIKACJI`). `make secrets` go nie tworzy.
-- `compose/secrets/mail_token_signing_key` — klucz ES256 tokenów serwera poczty; tworzy go `make secrets`.
-
-Sekrety trafiają do usług wyłącznie jako pliki (`*_FILE`, `/run/secrets`); `.env` nie zawiera sekretów.
-
-## Nakładki Compose
-
-| Plik | Cel |
+| | |
 |---|---|
-| `compose.dev.yaml` | porty na 127.0.0.1 (tabela CLAUDE.md), bez Caddy |
-| `compose.test.yaml` | bez portów i bez Caddy — test dymny obok innych usług hosta |
-| `compose.assistant.yaml` | asystent (wyłącznie asystent Nexusa, `NEXUS_API_URL`); ustawia `ASSISTANT_URL` webmaila |
-| `compose.host-assistant.yaml` | asystent w etapie na danaco-nexus (ADR-0073); włącza go `NEXUS_API_URL` w `<etap>.env` |
-| `compose.external-accounts.yaml` | konta zewnętrzne (ADR-0070): klucz nadrzędny i aplikacje OAuth; włącza je plik `connector_kek` w sekretach etapu |
-| `compose.push.yaml` | brama powiadomień push (ADR-0074): ścieżki sekretów FCM i APNs; włączają ją pliki `fcm_service_account` i `apns_key` w sekretach etapu |
-| `compose.observability.yaml` | Prometheus, blackbox, alerty, Loki, Alloy, Grafana (`grafana.<domena>` w Caddy) |
-| `compose.host.yaml` | wspólna część etapów na danaco-nexus: sekrety z `SECRETS_DIR`, dane w `DATA_DIR`, obrazy wydania |
-| `compose.host-mail.yaml` | produkcja na danaco-nexus (ADR-0032): bez Stalwarta, milteru i Caddy, usługi na 127.0.0.1, serwer poczty hosta `danaco-poczta` |
-| `compose.host-staging.yaml` | przedsionek na danaco-nexus: własny Stalwart bez portów poczty |
+| **Tytuł** | Infrastruktura |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | Operator · deweloper |
+| **Przeznaczenie** | Opisuje wdrożenie Nexus Mail na jednym hoście: polecenia, kolejność startu, zadania okresowe, nakładki Compose, pliki do przygotowania i monitoring. |
+| **Zakres** | wykaz katalogu, polecenia, kolejność startu usług, zadania okresowe, pliki do przygotowania, nakładki Compose, stos deweloperski, monitoring, obrazy przypięte do skrótu |
+| **Poza zakresem** | kolejność kroków na danaco-nexus — [Stos etapu](deploy/stos/README.md); wdrożenie samodzielnego hosta — [Wdrożenie](../dokumentacja/deployment.md) |
+| **Dokument nadrzędny** | [Spis dokumentacji](../dokumentacja/README.md) |
+| **Dokumenty powiązane** | [Stos etapu](deploy/stos/README.md) · [Wdrożenie](../dokumentacja/deployment.md) · [Runbook operacyjny](../dokumentacja/operations.md) · [Serwer](../serwer/README.md) |
+| **Źródła normatywne** | `Makefile` · `compose/` · `deploy/` · `scripts/maintenance.sh` |
+| **Zasada nadrzędna** | Gdy opis i pliki Compose lub skrypty różnią się, rozstrzygają pliki Compose i skrypty. |
 
-## Stos deweloperski na hoście produkcyjnym
+---
 
-Host danaco-nexus jest produkcyjny dla innych usług, ale stos deweloperski wolno na nim uruchomić, bo słucha wyłącznie na
-127.0.0.1 (tabela portów w `CLAUDE.md`). Po pracy należy go zatrzymać: `serwer/scripts/dev-stack.sh down`, a kontenery
-`nexus-mail-postgres` (127.0.0.1:15432) i `nexus-mail-valkey` (127.0.0.1:16379) przez
-`docker compose -f compose/compose.yaml -f compose/compose.dev.yaml down`. Sprawdzenie, czy nic nie zostało:
-`docker ps --filter name=nexus-mail` (poza kontenerami etapów `nexus-mail-przedsionek` i `nexus-mail-produkcja`).
+## Spis treści
 
-## Monitoring
+1. [Przeznaczenie](#1-przeznaczenie)
+2. [Wykaz katalogu](#2-wykaz-katalogu)
+3. [Polecenia](#3-polecenia)
+4. [Kolejność startu](#4-kolejność-startu)
+5. [Zadania okresowe](#5-zadania-okresowe)
+6. [Pliki do przygotowania](#6-pliki-do-przygotowania)
+7. [Nakładki Compose](#7-nakładki-compose)
+8. [Stos deweloperski na hoście produkcyjnym](#8-stos-deweloperski-na-hoście-produkcyjnym)
+9. [Monitoring](#9-monitoring)
+10. [Obrazy przypięte do skrótu](#10-obrazy-przypięte-do-skrótu)
+11. [Sprzątanie](#11-sprzątanie)
 
-Pełny stos Compose ma Prometheusa, Grafanę, Lokiego i alerty (`compose.observability.yaml`). Etapy na danaco-nexus
-monitoruje host: sondy i alarmy serwera poczty (`nexus/deploy/poczta`, `danaco-poczta-sondy`), widok monitoringu w portalu
-administratora oraz `scenariusz_poczty.py` w teście dymnym wydania.
+---
 
-## Wykaz
+## 1. Przeznaczenie
+
+Wdrożenie Nexus Mail na jednym hoście: Docker Compose (`compose/`), stos etapów na danaco-nexus i haki wydań (`deploy/`), skrypty kontrolne i konserwacyjne (`scripts/`), pomiary (`perf/`).
+Kto korzysta: administrator hosta, skrypty wydań (`wydania` w repozytorium platformy) i programiści stosu lokalnego.
+
+Nie ma i nie jest obiecywane: Helm i Terraform ([ADR-0034](../dokumentacja/adr/0034-bez-helm-terraform-i-kopii.md)), kopii zapasowych (decyzja właściciela z 11.10.2026),
+GitHub Actions ani CI zdalnego; wydania i kontrole wykonuje lokalna bramka wydań (`deploy/wydania/aplikacja.sh`, [ADR-0038](../dokumentacja/adr/0038-bramka-lokalna-zamiast-ci.md)).
+
+---
+
+## 2. Wykaz katalogu
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
@@ -99,13 +66,116 @@ administratora oraz `scenariusz_poczty.py` w teście dymnym wydania.
 | `perf/` | generatory obciążenia i procedura pomiarów | zespół (git) | tak |
 | `dokumentacja/` | opis katalogu dokumentacji infrastruktury | zespół (git) | tak |
 | `CHANGELOG.md`, `LICENSE` | historia zmian i licencja | zespół (git) | tak |
+| `.github/CODEOWNERS`, `.gitignore` | właściciele kodu i wzorce ignorowanych plików | zespół (git) | tak |
 
-## Obrazy przypięte do skrótu
+---
 
-Każdy `FROM` w `Dockerfile` składników i każdy `image:` w plikach Compose ma skrót `@sha256:…` (ADR-0092). Aktualizacja: pobrać nowy obraz, odczytać jego skrót
-(`docker buildx imagetools inspect <obraz>:<tag>`), zmienić wiersz w jednym commicie z powodem zmiany; bramka wydania budując obrazy sprawdza, że skróty są dostępne.
+## 3. Polecenia
 
-## Sprzątanie
+| Cel | Polecenie |
+|---|---|
+| Sekrety (losowe, `compose/secrets`, 0600; istniejące zostają) | `make secrets` |
+| Obrazy z sąsiednich katalogów (bez BuildKit) | `make images` (`REGISTRY`, `TAG`) |
+| Kontrole statyczne: modele Compose, shellcheck skryptów, konfiguracja Prometheusa | `make check` |
+| Uruchomienie produkcyjne | `cp compose/.env.example compose/.env`, uzupełnić, `docker compose -f compose/compose.yaml up -d` |
+| Uruchomienie deweloperskie (porty 127.0.0.1 z tabeli w `CLAUDE.md`, bez Caddy) | `docker compose -f compose/compose.yaml -f compose/compose.dev.yaml up -d` |
+| Test dymny: start stosu do zdrowia na izolowanym projekcie | `scripts/smoke.sh` |
+| Etap na danaco-nexus (produkcja, przedsionek) | [stos etapu](deploy/stos/README.md) |
 
-Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się z wpisem w tym wykazie. Plików roboczych, zrzutów i wyników
-uruchomień tu się nie zostawia.
+---
+
+## 4. Kolejność startu
+
+| Krok | Usługi | Uwagi |
+|---|---|---|
+| 1 | `postgres` (bazy `control`, `admin` z `postgres/init.sql`), `valkey`, `clamd` (z milterem na 7357) | — |
+| 2 | `control-plane` | wystawca tokenów serwera poczty (`/mail-tokens`, [ADR-0031](../dokumentacja/adr/0031-konta-nexus-home.md)) musi odpowiadać, zanim Stalwart zbuduje katalog OIDC; klucz API Stalwarta czyta z wolumenu przy pierwszym użyciu (`STALWART_API_KEY_PATH`) |
+| 3 | `stalwart-init` | jednorazowo: Stalwart w trybie recovery na wolumenie danych, nałożenie planu (`stalwart-plan --container`), nowy klucz API płaszczyzny sterowania w wolumenie `stalwart-credentials` |
+| 4 | `stalwart`, `admin-api`, aplikacje Next.js, `caddy` | — |
+
+Konta są wyłącznie w Nexus Home (`HOME_URL`): aplikacje logują klientami OIDC Home (`nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`, `nexus-mail-mobile`, `nexus-mail-desktop`),
+których adresy powrotu i wylogowania (`https://mail.<domena>/auth/callback`, `https://mail.<domena>/` itd.) wpisuje się w konfiguracji etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`).
+Skrzynkę osobistą zakłada Home trasą usługową control-plane (token `home_service_token`), a usunięcie konta zgłasza zdarzeniem (sekret `home_event_secret`); domena adresów to `PERSONAL_MAIL_DOMAIN`.
+
+---
+
+## 5. Zadania okresowe
+
+`scripts/maintenance.sh` wywołuje zadania płaszczyzny sterowania tokenem usługowym (`control_plane_service_token`). W Compose robi to usługa `maintenance`
+(`maintenance.sh loop`, godzina retencji UTC w `RETENTION_HOUR`, domyślnie 3).
+
+| Częstotliwość | Zadania |
+|---|---|
+| co minutę | `flush-push` (powiadomienia wstrzymane odstępem między wysyłkami), `wake-snoozed` (odłożone wiadomości, którym minął termin, wracają do Odebranych) |
+| co godzinę | `sync-accounts` (dane kont usuniętych z Nexus Home), `collect-reports` (raporty DMARC i TLS-RPT ze skrzynek `dmarc@` i `tlsrpt@`) |
+| raz na dobę | `apply-retention` (retencja poczty organizacji), `purge-trace` (ślad wiadomości starszy niż `TRACE_RETENTION_DAYS`, [ADR-0019](../dokumentacja/adr/0019-slad-wiadomosci-i-organizacje.md)), `purge-reports` (sparsowane raporty starsze niż `REPORT_DATA_RETENTION_DAYS`), `advance-dkim` (kolejny krok rotacji kluczy DKIM domen), `reseal-credentials` (poświadczenia kont zewnętrznych zaszyfrowane starszym kluczem głównym) |
+
+---
+
+## 6. Pliki do przygotowania
+
+| Plik | Treść |
+|---|---|
+| `compose/tls/mail.crt`, `mail.key`, `ca.crt` | certyfikat serwera poczty (SMTP i IMAP; HTTPS robi Caddy) |
+| `compose/dkim/<domena>/rsa.key` i `ed25519.key` | klucze DKIM; rekordy DNS podaje płaszczyzna sterowania |
+| `compose/secrets/home_app_key` | klucz aplikacji Nexus Mail w Nexus Home (`nexus-home-cli klucz-aplikacji nexus-mail`; Home trzyma tylko jego skrót w `NEXUS_HOME_KLUCZE_APLIKACJI`); `make secrets` go nie tworzy |
+| `compose/secrets/mail_token_signing_key` | klucz ES256 tokenów serwera poczty; tworzy go `make secrets` |
+| `compose/secrets/home_service_token`, `home_event_secret` | token trasy skrzynki i sekret zdarzeń konta dla Nexus Home; tworzy je `make secrets`, te same wartości musi mieć Home |
+
+Sekrety trafiają do usług wyłącznie jako pliki (`*_FILE`, `/run/secrets`); `.env` nie zawiera sekretów.
+
+---
+
+## 7. Nakładki Compose
+
+| Plik | Cel |
+|---|---|
+| `compose.dev.yaml` | porty na 127.0.0.1 (tabela w `CLAUDE.md`), bez Caddy |
+| `compose.test.yaml` | bez portów i bez Caddy — test dymny obok innych usług hosta |
+| `compose.assistant.yaml` | asystent (wyłącznie asystent Nexusa, `NEXUS_API_URL`); ustawia `ASSISTANT_URL` webmaila |
+| `compose.host-assistant.yaml` | asystent w etapie na danaco-nexus ([ADR-0073](../dokumentacja/adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md)); włącza go `NEXUS_API_URL` w `<etap>.env` |
+| `compose.external-accounts.yaml` | konta zewnętrzne ([ADR-0070](../dokumentacja/adr/0070-konta-zewnetrzne-w-plaszczyznie-sterowania.md)): klucz nadrzędny i aplikacje OAuth; włącza je plik `connector_kek` w sekretach etapu |
+| `compose.push.yaml` | brama powiadomień push ([ADR-0074](../dokumentacja/adr/0074-brama-powiadomien-push.md)): ścieżki sekretów FCM i APNs; włączają ją pliki `fcm_service_account` i `apns_key` w sekretach etapu |
+| `compose.observability.yaml` | Prometheus, blackbox, alerty, Loki, Alloy, Grafana (`grafana.<domena>` w Caddy) |
+| `compose.host.yaml` | wspólna część etapów na danaco-nexus: sekrety z `SECRETS_DIR`, dane w `DATA_DIR`, obrazy wydania |
+| `compose.host-mail.yaml` | produkcja na danaco-nexus ([ADR-0032](../dokumentacja/adr/0032-jeden-adres-i-serwer-poczty-hosta.md)): bez Stalwarta, milteru i Caddy, usługi na 127.0.0.1, serwer poczty hosta `danaco-poczta` |
+| `compose.host-staging.yaml` | przedsionek na danaco-nexus: własny Stalwart bez portów poczty |
+
+---
+
+## 8. Stos deweloperski na hoście produkcyjnym
+
+Host danaco-nexus jest produkcyjny dla innych usług, ale stos deweloperski wolno na nim uruchomić, bo słucha wyłącznie na 127.0.0.1 (tabela portów w `CLAUDE.md`).
+Po pracy należy go zatrzymać: `serwer/scripts/dev-stack.sh down`, a kontenery `nexus-mail-postgres` (127.0.0.1:15432) i `nexus-mail-valkey` (127.0.0.1:16379) przez
+`docker compose -f compose/compose.yaml -f compose/compose.dev.yaml down`. Sprawdzenie, czy nic nie zostało: `docker ps --filter name=nexus-mail`
+(poza kontenerami etapów `nexus-mail-przedsionek` i `nexus-mail-produkcja`).
+
+---
+
+## 9. Monitoring
+
+Pełny stos Compose ma Prometheusa, Grafanę, Lokiego i alerty (`compose.observability.yaml`). Etapy na danaco-nexus monitoruje host: sondy i alarmy serwera poczty
+(`nexus/deploy/poczta`, `danaco-poczta-sondy`), widok monitoringu w portalu administratora oraz `scenariusz_poczty.py` w teście dymnym wydania.
+Alarmy o awariach trafiają na adres `support@danaco-nexus.pl`.
+
+---
+
+## 10. Obrazy przypięte do skrótu
+
+Każdy `FROM` w `Dockerfile` składników i każdy `image:` w plikach Compose ma skrót `@sha256:…` ([ADR-0092](../dokumentacja/adr/0092-haslo-valkey-i-obrazy-po-skrocie.md)). Aktualizacja: pobrać nowy obraz,
+odczytać jego skrót (`docker buildx imagetools inspect <obraz>:<tag>`), zmienić wiersz w jednym commicie z powodem zmiany; bramka wydania budując obrazy sprawdza, że skróty są dostępne.
+
+---
+
+## 11. Sprzątanie
+
+Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się z wpisem w wykazie katalogu. Plików roboczych, zrzutów i wyników uruchomień tu się nie zostawia.
+
+---
+
+*Koniec dokumentu. Infrastruktura — Stan wdrożenia, wersja Nexus 1.0, 2026-10-12.*
+
+---
+*Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](LICENSE). Kontakt: support@danaco-group.pl*
