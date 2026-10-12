@@ -48,5 +48,5 @@ od nowa przy każdym logowaniu, więc ta sama przeglądarka, logując się kolej
    adresu go nie niesie, bo token działa raz i ma zostać na założenie skrzynki. BFF przekazuje go bez oceny, weryfikację wykonuje płaszczyzna sterowania (W1),
    a odmowy (`captcha-required`, `captcha-failed`, `captcha-unavailable`) strona pokazuje jednym zdaniem (ostatnia: zabezpieczenie chwilowo nie działa).
    Widżet rozwiązuje się w tle i po użyciu dostaje nowy token.
-3. Polityka CSP strony zostaje ścisła; origin `https://challenges.cloudflare.com` dostaje wyłącznie `script-src`, `connect-src` i `frame-src` (`server/captcha.ts`,
-   odpowiednik opcji `turnstile` funkcji `contentSecurityPolicy` z `packages/bff` gałęzi serwera).
+3. Polityka CSP strony zostaje ścisła; origin `https://challenges.cloudflare.com` dostaje wyłącznie `script-src`, `connect-src` i `frame-src` przez opcję `turnstile` funkcji
+   `contentSecurityPolicy` z `packages/bff` (ADR-0094). Proxy Account Center włącza ją na każdej stronie, bo czy CAPTCHA jest wymagana, wie dopiero płaszczyzna sterowania.

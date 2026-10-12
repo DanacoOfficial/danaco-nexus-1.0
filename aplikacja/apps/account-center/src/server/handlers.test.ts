@@ -506,14 +506,4 @@ describe('captcha', () => {
         .status,
     ).toBe(400);
   });
-
-  it('opens script, connection and frame of the widget in the page policy and nothing else', async () => {
-    const { withTurnstilePolicy } = await import('./captcha');
-    const policy = "default-src 'self'; script-src 'nonce-x' 'strict-dynamic'; connect-src 'self'; frame-src 'self'; object-src 'none'";
-    const widened = withTurnstilePolicy(policy);
-    expect(widened).toBe(
-      "default-src 'self'; script-src 'nonce-x' 'strict-dynamic' https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; object-src 'none'",
-    );
-    expect(withTurnstilePolicy(widened)).toBe(widened);
-  });
 });
