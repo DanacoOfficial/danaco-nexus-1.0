@@ -96,9 +96,7 @@
       <div class="nexus-one-pobranie">
         <div class="nexus-one-karty" role="tablist" aria-label="System operacyjny">
           <button class="nexus-one-karta" type="button" role="tab" id="karta-windows" aria-controls="panel-windows" aria-selected="true" data-system="windows">Windows</button>
-          <button class="nexus-one-karta" type="button" role="tab" id="karta-debian" aria-controls="panel-debian" aria-selected="false" tabindex="-1" data-system="debian">Debian i Ubuntu</button>
-          <button class="nexus-one-karta" type="button" role="tab" id="karta-fedora" aria-controls="panel-fedora" aria-selected="false" tabindex="-1" data-system="fedora">Fedora i RHEL</button>
-          <button class="nexus-one-karta" type="button" role="tab" id="karta-archiwum" aria-controls="panel-archiwum" aria-selected="false" tabindex="-1" data-system="archiwum">Inny Linux</button>
+          <button class="nexus-one-karta" type="button" role="tab" id="karta-android" aria-controls="panel-android" aria-selected="false" tabindex="-1" data-system="android">Android</button>
         </div>
 
         <div class="nexus-one-panel" role="tabpanel" id="panel-windows" aria-labelledby="karta-windows" data-panel="windows" data-wymaga="metainstalator">
@@ -126,56 +124,14 @@
           </div>
         </div>
 
-        <div class="nexus-one-panel" role="tabpanel" id="panel-debian" aria-labelledby="karta-debian" data-panel="debian" data-wymaga="apt" hidden>
+        <div class="nexus-one-panel" role="tabpanel" id="panel-android" aria-labelledby="karta-android" data-panel="android" data-wymaga="apk" hidden>
           <div class="nexus-one-panel__plik">
-            <h3>Nexus One dla Debiana i Ubuntu</h3>
-            <p class="nexus-one-panel__opis">64-bitowy system z <code>apt</code>. Pakiet i indeks repozytorium są podpisane kluczem OpenPGP, a aktualizacje przychodzą z <code>apt upgrade</code>.</p>
-            <p class="nexus-one-niedostepne" data-gdy-niedostepny>Repozytorium apt nie jest jeszcze ogłoszone. Wydanie jest w przygotowaniu.</p>
-            <dl class="nexus-one-dane" data-gdy-dostepny hidden>
-              <div><dt>Wersja</dt><dd data-wersja></dd></div>
-              <div><dt>Rozmiar pakietu</dt><dd data-rozmiar></dd></div>
-              <div class="nexus-one-dane__suma"><dt>SHA-256 pakietu</dt><dd><code data-suma></code></dd></div>
-            </dl>
-          </div>
-          <div class="nexus-one-panel__kroki" data-gdy-dostepny hidden>
-            <h3>Dodaj repozytorium i zainstaluj</h3>
-            <div class="nexus-one-polecenie">
-              <pre><code>curl -fsSL https://api.danaco-nexus.pl/nexus-one2/update/repo/nexus-one.asc | sudo gpg --dearmor -o /usr/share/keyrings/nexus-one.gpg
-echo "deb [signed-by=/usr/share/keyrings/nexus-one.gpg] https://api.danaco-nexus.pl/nexus-one2/update/repo stable main" | sudo tee /etc/apt/sources.list.d/nexus-one.list
-sudo apt update &amp;&amp; sudo apt install nexus-one</code></pre>
-              <button class="nexus-one-kopiuj" type="button" data-kopiuj hidden><svg class="ik" aria-hidden="true"><use href="#i-copy"/></svg><span>Kopiuj</span></button>
-            </div>
-          </div>
-        </div>
-
-        <div class="nexus-one-panel" role="tabpanel" id="panel-fedora" aria-labelledby="karta-fedora" data-panel="fedora" data-wymaga="dnf" hidden>
-          <div class="nexus-one-panel__plik">
-            <h3>Nexus One dla Fedory i RHEL</h3>
-            <p class="nexus-one-panel__opis">64-bitowy system z <code>dnf</code>. Pakiety i indeks repozytorium są podpisane tym samym kluczem co dla Debiana.</p>
-            <p class="nexus-one-niedostepne" data-gdy-niedostepny>Repozytorium dnf nie jest jeszcze ogłoszone. Wydanie jest w przygotowaniu.</p>
-            <dl class="nexus-one-dane" data-gdy-dostepny hidden>
-              <div><dt>Wersja</dt><dd data-wersja></dd></div>
-              <div><dt>Rozmiar pakietu</dt><dd data-rozmiar></dd></div>
-              <div class="nexus-one-dane__suma"><dt>SHA-256 pakietu</dt><dd><code data-suma></code></dd></div>
-            </dl>
-          </div>
-          <div class="nexus-one-panel__kroki" data-gdy-dostepny hidden>
-            <h3>Dodaj repozytorium i zainstaluj</h3>
-            <div class="nexus-one-polecenie">
-              <pre><code>sudo curl -fsSL -o /etc/yum.repos.d/nexus-one.repo https://api.danaco-nexus.pl/nexus-one2/update/repo/nexus-one.repo
-sudo dnf install nexus-one</code></pre>
-              <button class="nexus-one-kopiuj" type="button" data-kopiuj hidden><svg class="ik" aria-hidden="true"><use href="#i-copy"/></svg><span>Kopiuj</span></button>
-            </div>
-          </div>
-        </div>
-
-        <div class="nexus-one-panel" role="tabpanel" id="panel-archiwum" aria-labelledby="karta-archiwum" data-panel="archiwum" data-wymaga="archiwum" hidden>
-          <div class="nexus-one-panel__plik">
-            <h3>Archiwum dla innych dystrybucji</h3>
-            <p class="nexus-one-panel__opis">Archiwum <code>.tar.xz</code> dla 64-bitowego Linuksa. Aktualizujesz je ręcznie, pobierając nowsze archiwum.</p>
-            <p class="nexus-one-niedostepne" data-gdy-niedostepny>Archiwum dla Linuksa jest jeszcze niedostępne. Wydanie jest w przygotowaniu.</p>
+            <h3>Nexus One na Androida</h3>
+            <p class="nexus-one-panel__opis">Telefon albo tablet z Androidem. Aplikację instalujesz ze sklepu Google Play albo, gdy sklep jej jeszcze nie udostępnia, z pliku APK.</p>
+            <p class="nexus-one-niedostepne" data-gdy-niedostepny>Pobieranie dla Androida jest jeszcze niedostępne. Wydanie jest w przygotowaniu.</p>
             <div data-gdy-dostepny hidden>
-              <a class="przycisk przycisk--glowny" href="#pobierz" data-pobierz="archiwum"><svg class="ik" aria-hidden="true"><use href="#i-download"/></svg>Pobierz archiwum</a>
+              <p data-sklep hidden><a class="przycisk przycisk--glowny" href="#pobierz" data-pobierz="sklep" rel="noopener">Otwórz w Google Play</a></p>
+              <p data-apk><a class="przycisk przycisk--glowny" href="#pobierz" data-pobierz="apk"><svg class="ik" aria-hidden="true"><use href="#i-download"/></svg>Pobierz plik APK</a></p>
               <dl class="nexus-one-dane">
                 <div><dt>Wersja</dt><dd data-wersja></dd></div>
                 <div><dt>Rozmiar</dt><dd data-rozmiar></dd></div>
@@ -184,29 +140,21 @@ sudo dnf install nexus-one</code></pre>
             </div>
           </div>
           <div class="nexus-one-panel__kroki" data-gdy-dostepny hidden>
-            <h3>Rozpakuj i uruchom</h3>
-            <div class="nexus-one-polecenie">
-              <pre><code>sudo tar -C /opt -xf nexus-one-*-amd64.tar.xz
-sudo chown root:root /opt/nexus-one/chrome-sandbox
-sudo chmod 4755 /opt/nexus-one/chrome-sandbox
-/opt/nexus-one/nexus-one</code></pre>
-              <button class="nexus-one-kopiuj" type="button" data-kopiuj hidden><svg class="ik" aria-hidden="true"><use href="#i-copy"/></svg><span>Kopiuj</span></button>
-            </div>
+            <h3>Jak zainstalować</h3>
+            <ol class="nexus-one-kroki">
+              <li>Ze sklepu Google Play: otwórz stronę aplikacji i wybierz „Zainstaluj”.</li>
+              <li>Z pliku APK: pobierz plik na telefon, porównaj jego sumę SHA-256 z podaną obok i otwórz go. Android poprosi o zezwolenie na instalację z tego źródła tylko dla przeglądarki, z której otwierasz plik.</li>
+              <li>Przy pierwszym uruchomieniu zalogujesz się kontem Danaco Nexus albo pominiesz logowanie.</li>
+            </ol>
           </div>
-        </div>
-
-        <div class="nexus-one-klucz">
-          <h3>Odcisk klucza repozytorium</h3>
-          <p>Klucz pakietów Nexus One (Ed25519, ważny do 30 września 2029). Po pobraniu klucza sprawdź, czy jego odcisk jest taki sam:</p>
-          <p class="nexus-one-klucz__odcisk"><code>EE73 FA3A 7192 C7F1 E313  E439 267B 5DB6 40D4 B44E</code></p>
-          <p class="nexus-one-klucz__polecenie">W terminalu: <code>gpg --show-keys --with-fingerprint nexus-one.asc</code></p>
         </div>
       </div>
 
+      <h3 class="nexus-one-wkrotce__tytul">Kolejne systemy</h3>
       <ul class="nexus-one-inne-systemy">
-        <li><strong>macOS</strong><span>W przygotowaniu</span></li>
-        <li><strong>Android</strong><span>W przygotowaniu</span></li>
-        <li><strong>Linux arm64 i Windows ARM64</strong><span>Jeszcze bez terminu</span></li>
+        <li><strong>Linux (Debian, Ubuntu, Fedora, RHEL i pozostałe dystrybucje)</strong><span>Wkrótce</span></li>
+        <li><strong>macOS</strong><span>Wkrótce</span></li>
+        <li><strong>Windows ARM64 i Linux ARM64</strong><span>Wkrótce</span></li>
       </ul>
     </div>
   </section>
@@ -253,7 +201,7 @@ sudo chmod 4755 /opt/nexus-one/chrome-sandbox
       </div>
       <dl class="nexus-one-wymagania__lista">
         <div><dt>Windows</dt><dd>Windows 10 lub nowszy, wersja 64-bitowa (x64).</dd></div>
-        <div><dt>Linux</dt><dd>64-bitowy system na procesorze x86-64. Pakiety dla Debiana, Ubuntu, Fedory i RHEL, archiwum dla pozostałych dystrybucji.</dd></div>
+        <div><dt>Android</dt><dd>Telefon albo tablet z Androidem; aplikacja ze sklepu Google Play albo z pliku APK.</dd></div>
         <div><dt>Połączenie z internetem</dt><dd>Przy instalacji (pobranie pakietów) oraz do synchronizacji, asystenta i plików. Przeglądanie stron działa tak jak w każdej przeglądarce.</dd></div>
         <div><dt>Konto Danaco Nexus</dt><dd>Opcjonalne. Bez konta Nexus One jest zwykłą przeglądarką; konto włącza synchronizację, asystenta i pliki. <a href="zaloz-konto">Załóż konto</a>.</dd></div>
       </dl>
@@ -276,11 +224,11 @@ sudo chmod 4755 /opt/nexus-one/chrome-sandbox
       <div class="pytania">
         <details>
           <summary>Jak sprawdzić, że pobrany plik jest prawdziwy?</summary>
-          <p>Przy każdym pliku podajemy sumę SHA-256. W PowerShellu policzysz ją poleceniem <code>Get-FileHash plik</code>, w Linuksie <code>sha256sum plik</code>. Suma musi być identyczna z podaną na tej stronie. Pakiety z repozytoriów apt i dnf sprawdza dodatkowo menedżer pakietów, kluczem o odcisku podanym wyżej.</p>
+          <p>Przy każdym pliku podajemy sumę SHA-256. W PowerShellu policzysz ją poleceniem <code>Get-FileHash plik</code>, w Linuksie <code>sha256sum plik</code>. Suma musi być identyczna z podaną na tej stronie. Aplikacja ze sklepu Google Play jest sprawdzana przez sklep.</p>
         </details>
         <details>
           <summary>Jak Nexus One się aktualizuje?</summary>
-          <p>W Linuksie przez menedżer pakietów (<code>apt upgrade</code> albo <code>dnf upgrade</code>). W Windows przez Aktualizator Nexus One, który instaluje się razem z przeglądarką. Archiwum <code>.tar.xz</code> aktualizujesz ręcznie.</p>
+          <p>W Windows przez Aktualizator Nexus One, który instaluje się razem z przeglądarką. Na Androidzie przez sklep Google Play; aplikację z pliku APK aktualizujesz, instalując nowszy plik.</p>
         </details>
         <details>
           <summary>Czy mogę używać Nexus One bez konta?</summary>

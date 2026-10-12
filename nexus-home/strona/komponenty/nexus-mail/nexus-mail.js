@@ -65,7 +65,7 @@ function opisAdresow(cennik) {
 }
 
 function cenaPlanu(plan, format) {
-  return plan.bezplatny || !plan.cena_miesiac_gr ? "Bez opłat" : `${format.format(plan.cena_miesiac_gr / 100)} miesięcznie`;
+  return plan.bezplatny || !plan.cena_miesiac_gr ? "Bez opłat" : `${format.format(plan.cena_miesiac_gr / 100)} miesięcznie + VAT`;
 }
 
 function wierszPlanu(plan, format) {
@@ -84,7 +84,7 @@ function pokazPlany(cennik) {
   szukaj("[data-plany-wiersze]").replaceChildren(...cennik.plany.map((plan) => wierszPlanu(plan, format)));
   szukaj("[data-plany-tabela]").hidden = false;
   const vat = cennik.plany.find((plan) => plan.stawka_vat)?.stawka_vat;
-  szukaj("[data-plany-uwaga]").textContent = vat ? `Ceny są netto; VAT ${vat}% doliczamy przy płatności.` : "";
+  szukaj("[data-plany-uwaga]").textContent = vat ? `Ceny są netto; VAT ${vat}% jest doliczany, a kwotę brutto zatwierdzasz przed przejściem do płatności.` : "";
   const asystent = planyZAsystentem(cennik);
   if (asystent.length) szukaj("[data-cennik-asystent]").textContent = `w planach ${wymien(asystent)}`;
   const adresy = opisAdresow(cennik);

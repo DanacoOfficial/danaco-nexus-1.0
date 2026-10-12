@@ -44,7 +44,7 @@ function wierszPlanu(plan, okres, format, opcje) {
   const ceny = cenaPlanu(plan, okres, format);
   const cena = element("p", "cennik-cena");
   if (ceny) {
-    cena.append(ceny.netto, element("small", "", ` ${ceny.okres}`));
+    cena.append(ceny.netto, element("small", "", ` ${ceny.okres} + VAT`));
   } else {
     cena.textContent = "Bez opłat";
   }
@@ -70,7 +70,11 @@ function wierszPlanu(plan, okres, format, opcje) {
 function opisUwagi(cennik) {
   const vat = cennik.plany.find((plan) => plan.stawka_vat)?.stawka_vat;
   const zdania = [];
-  if (vat) zdania.push(`Ceny są netto. VAT ${vat}% doliczamy przy płatności, a kwotę brutto podajemy pod ceną.`);
+  if (vat) {
+    zdania.push(
+      `Ceny są netto, VAT ${vat}% jest doliczany. Kwotę brutto podajemy pod ceną, a przed przejściem do płatności prosimy o jej zatwierdzenie.`,
+    );
+  }
   const asystent = planyZAsystentem(cennik);
   if (asystent.length) zdania.push(`Asystent Nexus jest w planach ${wymien(asystent)}.`);
   return zdania.join(" ");

@@ -276,7 +276,7 @@ listy `COLUMNS` modeli.
 | Klucze dostępu | `NEXUS_HOME_WEBAUTHN_RP_ID` i `NEXUS_HOME_WEBAUTHN_ORIGINS` (domyślnie z `PUBLIC_URL`); etap pod adresem IP ich nie oferuje |
 | SAML | konfiguracja i metadane działają, odbiór odpowiedzi jest wyłączony [BRAK] do zatwierdzenia biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organizacji-konfiguracja-bez-odbioru.md)) |
 | Wiadomości o blokadzie i odblokowaniu | włączone zawsze (decyzja 39, [ADR-0014](adr/0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md)) |
-| Nowe logowanie i wznowienie planu | `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=true` po decyzji właściciela ([ADR-0002](adr/0002-wiadomosci-dodatkowe-za-przelacznikiem.md)) |
+| Nowe logowanie i wznowienie planu | wychodzą domyślnie (decyzja 62); `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza je na etapie testowym ([ADR-0002](adr/0002-wiadomosci-dodatkowe-za-przelacznikiem.md)) |
 
 ---
 

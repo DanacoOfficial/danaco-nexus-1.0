@@ -22,7 +22,13 @@ from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import dziennik_bezpieczenstwa, sso, sync_usuwanie, wylogowanie_zaplecza, zdarzenia_aplikacji
+from nexus_home import (
+    dziennik_bezpieczenstwa,
+    sso,
+    sync_usuwanie,
+    wylogowanie_zaplecza,
+    zdarzenia_aplikacji,
+)
 from nexus_home.api import auth
 from nexus_home.config import Settings
 from nexus_home.db import utcnow

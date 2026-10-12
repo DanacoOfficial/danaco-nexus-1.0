@@ -25,6 +25,7 @@ Zespół Nexus Home (programiści i agenci).
 | `0012-natychmiastowe-usuniecie-konta.md` | usunięcie konta bez karencji, koniec subskrypcji w Stripe | zespół (git) | tak |
 | `0013-brak-oplaty-30-dni-zachowania-danych.md` | brak opłaty: 30 dni zachowania danych, potem dane ponad plan bezpłatny | zespół (git) | tak |
 | `0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md` | wiadomości o blokadzie i odblokowaniu konta wychodzą domyślnie | zespół (git) | tak |
+| `0016-ceny-netto-i-kwota-brutto-do-stripe.md` | Stripe Tax wyłączony, VAT ze stawki z konfiguracji, ceny brutto w Stripe, ekran potwierdzenia kwoty brutto | zespół (git) | tak |
 | `0015-konta-startowe-i-plan-pro-goscinny.md` | ukryty plan `pro_goscinny`, polecenie `konta-startowe`, hasło początkowe i wymuszona zmiana hasła | zespół (git) | tak |
 
 ## Sprzątanie

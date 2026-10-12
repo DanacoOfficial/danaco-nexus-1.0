@@ -48,8 +48,9 @@ class UstawieniaDziecka(BaseModel):
     hosty_blokowane: list[Host] = Field(default_factory=list, max_length=500)
     bezpieczne_wyszukiwanie: bool
     blokada_incognito: bool
-    # Godziny dostępu dziecka (decyzja 50): ``[{"days": [1..7], "from": "GG:MM", "to": "GG:MM"}]``, najwyżej 28
-    # okien; pusta lista zdejmuje limit, brak klucza zostawia godziny bez zmiany. Treść sprawdza Nexus.
+    # Godziny dostępu dziecka (decyzja 50): ``[{"days": [1..7], "from": "GG:MM", "to": "GG:MM"}]``,
+    # najwyżej 28 okien; pusta lista zdejmuje limit, brak klucza zostawia godziny bez zmiany.
+    # Treść sprawdza Nexus.
     godziny_dostepu: list[dict[str, Any]] | None = Field(default=None, max_length=28)
 
 

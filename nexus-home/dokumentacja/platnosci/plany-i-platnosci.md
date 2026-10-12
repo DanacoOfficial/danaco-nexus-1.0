@@ -117,7 +117,7 @@ publicznym cennikiem; trasy zmieniające stan wymagają też nagłówka `X-Nexus
 | POST | `/api/konto/platnosci/powrot` | sesja + CSRF | uzgodnienie stanu po powrocie z kasy, bez czekania na webhook |
 | GET | `/api/konto/platnosci/faktury` | sesja | faktury; `?odswiez=1` pobiera je najpierw ze Stripe |
 | GET | `/api/konto/platnosci/kredyty` | sesja | wykorzystanie dostępu (udział 0–1, stan słowny, historia bez wartości) i możliwość przedłużenia |
-| POST | `/api/konto/platnosci/doladowanie/checkout` | sesja + CSRF | przedłużenie dostępu kwotą z cennika (20, 50, 100, 150, 200 zł); tylko w planach z asystentem; te same dwie zgody co przy zakupie planu |
+| POST | `/api/konto/platnosci/doladowanie/checkout` | sesja + CSRF | przedłużenie dostępu kwotą z cennika (20, 50, 100, 150, 200 zł); kwoty z cennika są netto, do Stripe idzie brutto (VAT ze stawki z konfiguracji); tylko w planach z asystentem; te same dwie zgody co przy zakupie planu i zatwierdzenie kwoty brutto (`zgoda_kwota_brutto`, `kwota_brutto_gr`) |
 | POST | `/api/konto/platnosci/webhook` | podpis Stripe | zdarzenia Stripe; bez sesji i ciasteczek, treść najwyżej 1 MB (413 powyżej) |
 
 Kody warte uwagi: 409 — sprzedaż niewłączona, plan bezpłatny, spoza sprzedaży albo już aktywny, brak
@@ -129,8 +129,10 @@ okres, kwota spoza cennika, nieważny kupon, zły podpis webhooka.
 ## 5. Ścieżka zakupu i stany brzegowe
 
 Cennik jest jeden: katalog `KATALOG` z `plany.py`; publiczny cennik i ekran planów konta biorą z niego
-nazwy, zakresy i kwoty. Kwoty są netto, brutto liczy się ze stawki VAT 23 %, a rok to 11 × cena
-miesięczna. Ekran planów konta to `/konto/plany` (`konfiguracja.EKRAN_PLANOW`): tam wraca kasa Stripe
+nazwy, zakresy i kwoty. Kwoty w katalogu i w cenniku są netto (małym drukiem „+ VAT”); brutto liczy się ze
+stawki VAT z konfiguracji (`NEXUS_HOME_PLATNOSCI_STAWKA_VAT`, domyślnie 23 %), a rok to 11 × cena
+miesięczna. Stripe Tax jest wyłączony (decyzja 63, [ADR-0016](../adr/0016-ceny-netto-i-kwota-brutto-do-stripe.md)):
+kasa nie zależy od rejestracji VAT w Stripe, a do Stripe idzie kwota brutto. Ekran planów konta to `/konto/plany` (`konfiguracja.EKRAN_PLANOW`): tam wraca kasa Stripe
 (`?zakup=udany&sesja=…`, `?zakup=anulowany`) i portal rozliczeniowy (`?powrot=rozliczenia`); ten sam
 ekran przyjmuje `?plan=…&okres=…` z rejestracji i podświetla wybrany plan.
 
@@ -157,12 +159,13 @@ odpowiada 409.
 
 | Krok | Trasa | Co się dzieje |
 |---|---|---|
-| Wybór planu | `POST /checkout` | zgody z żądania zapisane w rejestrze (`kasa`, `natychmiastowe-wykonanie`); sesja Checkout `mode: "subscription"`; klient Stripe z e-mailem, nazwą (firma, bez niej nazwa konta), adresem rozliczeniowym i NIP-em z profilu (`customer.address`, numer `eu_vat` jako `PL` i cyfry); klient założony wcześniej dostaje brakujące dane przy kolejnym zakupie, istniejących nie nadpisujemy |
+| Potwierdzenie kwoty | ekran przed `POST /checkout` | okno z ceną netto, VAT (stawka z konfiguracji) i kwotą brutto; użytkownik zatwierdza kwotę brutto, a żądanie niesie `zgoda_kwota_brutto: true` i `kwota_brutto_gr`; serwer odrzuca zakup bez zgody (422), a kwotę różną od wyliczonej — kodem 409 |
+| Wybór planu | `POST /checkout` | zgody z żądania zapisane w rejestrze (`kasa`, `natychmiastowe-wykonanie`, `kwota-brutto` z brzmieniem zatwierdzonej kwoty); sesja Checkout bez `automatic_tax`, z ceną Stripe brutto `mode: "subscription"`; klient Stripe z e-mailem, nazwą (firma, bez niej nazwa konta), adresem rozliczeniowym i NIP-em z profilu (`customer.address`, numer `eu_vat` jako `PL` i cyfry); klient założony wcześniej dostaje brakujące dane przy kolejnym zakupie, istniejących nie nadpisujemy |
 | Płatność | Stripe Checkout | opłata za plan (jedna pozycja, ilość 1); kod rabatowy z żądania albo pole kodu promocyjnego w kasie |
 | Powrót | `POST /powrot` | stan subskrypcji wprost ze Stripe, ze znacznikiem chwili odpowiedzi |
 | Zmiana planu | `POST /checkout` przy opłaconym planie | portal rozliczeniowy z wybraną ceną i kodem rabatowym (`subscription_update_confirm`) |
 | Rezygnacja | `POST /rezygnacja` | portal na `subscription_cancel` |
-| Przedłużenie dostępu | `POST /doladowanie/checkout` | `mode: "payment"`, pozycja z kwoty (`price_data`); kredyty dopisuje webhook |
+| Przedłużenie dostępu | `POST /doladowanie/checkout` | `mode: "payment"`, pozycja z kwoty brutto (`price_data`, bez `tax_behavior`); kredyty dopisuje webhook |
 
 Druga sesja Checkout założyłaby drugą subskrypcję, dlatego zmiana opłaconego planu idzie przez portal
 rozliczeniowy.
@@ -245,8 +248,9 @@ W repozytorium nie ma żadnego klucza, sekretu webhooka ani identyfikatora ceny.
 |---|---|
 | `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK` | plik z kluczem tajnym (`sk_…`, prawa 600); ma pierwszeństwo przed `…_STRIPE_KLUCZ`; pusty klucz wyłącza sprzedaż |
 | `NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK` | plik z sekretem podpisu webhooka (`whsec_…`); ma pierwszeństwo przed `…_WEBHOOK_SEKRET` |
-| `NEXUS_HOME_PLATNOSCI_CENY` | `plan:okres=klucz_wyszukiwania;…` — nadpisanie kluczy wyszukiwania cen Stripe (domyślnie `KLUCZE_CEN`: `nexus_<plan>_month`, `nexus_<plan>_year`); wpis `pakiet:<kod>` jest pomijany z ostrzeżeniem; plany ręczne nie mają ceny w Stripe |
+| `NEXUS_HOME_PLATNOSCI_CENY` | `plan:okres=klucz_wyszukiwania;…` — nadpisanie kluczy wyszukiwania cen Stripe (domyślnie `KLUCZE_CEN`: `nexus_<plan>_month_brutto`, `nexus_<plan>_year_brutto`; ceny brutto, więc osobne od cen netto Nexus 2.0); wpis `pakiet:<kod>` jest pomijany z ostrzeżeniem; plany ręczne nie mają ceny w Stripe |
 | `NEXUS_HOME_PLATNOSCI_WALUTA` | waluta rozliczeń (domyślnie `pln`) |
+| `NEXUS_HOME_PLATNOSCI_STAWKA_VAT` | stawka VAT w procentach (0–100, domyślnie 23) doliczana do cen netto; z niej liczą się ceny brutto w cenniku, ekranie potwierdzenia, cenach Stripe i kwotach doładowania |
 | `NEXUS_HOME_PLATNOSCI_API_URL`, `…_WERSJA_API`, `…_TIMEOUT_S` | adres API Stripe, nagłówek `Stripe-Version` (pusty — wersja konta), limit czasu wywołania (20 s) |
 | `NEXUS_HOME_PLATNOSCI_ADRES_POWROTU` | adres bazowy powrotu ze Stripe; pusty — `NEXUS_HOME_PUBLIC_URL` |
 
@@ -259,9 +263,11 @@ ustawiony w `.env`.
 
 1. **Produkty i ceny** zakłada `deploy/stripe-zaloz-produkty.py` dla planów płatnych z katalogu
    (idempotentnie, po znaczniku `metadata.nexus`; klucz wyłącznie z
-   `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`). Ceny dostają klucze wyszukiwania z `KLUCZE_CEN`, kwoty
-   netto — z katalogu; cena istniejąca z inną kwotą zostaje, a klucz przechodzi na nową
-   (`transfer_lookup_key`). Opcja `--na-sucho` pokazuje plan bez zmian.
+   `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`). Ceny dostają klucze wyszukiwania z `KLUCZE_CEN` (z przyrostkiem
+   `_brutto`), kwoty brutto — z katalogu (netto) i stawki VAT; cena istniejąca z inną kwotą zostaje, a klucz
+   przechodzi na nową (`transfer_lookup_key`). Stripe Tax nie jest włączany, a rejestracja VAT w Stripe nie jest
+   potrzebna. Subskrypcje założone przed decyzją 63 mają ceny netto i `automatic_tax`; przejdą na ceny brutto
+   przy zmianie planu w portalu albo po założeniu nowych subskrypcji (opis w ADR-0016). Opcja `--na-sucho` pokazuje plan bez zmian.
 2. **Portal rozliczeniowy** (Settings → Billing → Customer portal): zmiana metody płatności, rezygnacja,
    faktury, język polski. **Faktury**: automatyczne wystawianie i PDF.
 3. **Kupony**: kod promocyjny (moduł szuka przez `/v1/promotion_codes`, kupon dociąga z
@@ -353,7 +359,7 @@ bazy; pomiar wyścigu bez wstrzymania włącza `NEXUS_HOME_TEST_WYSCIG_PRZEBIEGI
 | Brak | Gdzie dziś | Kiedy |
 |---|---|---|
 | Doręczenie wiadomości o planie i płatnościach niezweryfikowane próbą na serwerze poczty (SPF, DKIM, DMARC) [DO DECYZJI OPERATORA] | — | próba doręczenia na przedsionku (`nexus-home-cli poczta kontrola`, potem zakup próbny) |
-| Które wiadomości kont i płatności wysyła Home, a które poczta Stripe (zapowiedź odnowienia i ostrzeżenie o 85 % dostępu są w kodzie; „plan wznowiony” i „nowe logowanie” są za przełącznikiem `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE`) | [Poczta systemowa](../poczta-systemowa.md) | do decyzji właściciela |
+| Które wiadomości kont i płatności wysyła Home, a które poczta Stripe (zapowiedź odnowienia i ostrzeżenie o 85 % dostępu są w kodzie; „plan wznowiony” i „nowe logowanie” wychodzą domyślnie, decyzja 62; „pierwsze zadanie” wysyła Nexus) | [Poczta systemowa](../poczta-systemowa.md) | rozstrzygnięte |
 | Cennik pracy agenta (żetony, narzędzia, maszyny) i limit zadań naraz | Nexus | zostaje w aplikacji; Nexus Home prowadzi księgę |
 | Limity stron, pułapy przebiegu, limit chmury Nextcloud | Nexus | zostają w aplikacji |
 | Potwierdzenie w panelu Stripe: adres webhooka Nexus Home i zdarzenia (między innymi `checkout.session.async_payment_succeeded`), klucz i ceny na etapie, zakup próbny | — | właściciel (dostęp do Stripe) |
