@@ -5,6 +5,19 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Runda 4: izolacja narzędzi, bez szyfrowania dysku, dokumentacja (12.10.2026)
+
+- **Izolacja narzędzi domyślnie włączona (decyzja 55):** `NEXUS_NARZEDZIA_IZOLACJA` ma domyślnie wartość `wlaczona`.
+  Bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (izolacja nie wyłącza się po
+  cichu). Nowa kontrola `izolacja narzędzi` w `nexus-cli doctor`. Potwierdzenie na przedsionku przed produkcją i lista
+  programów do sprawdzenia: `dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md`.
+- **Bez szyfrowania dysku (decyzja 54):** usunięta kontrola `szyfrowanie dysku` i ustawienie
+  `NEXUS_SZYFROWANIE_DYSKU_WYMAGANE`; architektura, roadmapa i backlog zapisują decyzję.
+- **Dokumentacja (decyzja 53):** README katalogów według standardu (Cel, Kto korzysta, Wykaz, Sprzątanie), usunięte
+  dokumenty nieaktualne (projekt dokumentów prawnych 1.4, rozdział witryny, otwarta decyzja o nazwach skrzynek,
+  szkice stron zaufania), pulpit lejka i raport marży oznaczone jako historyczne (raport marży prowadzi Nexus Home,
+  decyzja 56), teksty o usuwaniu konta i planach zgodne z decyzjami 33–37.
+
 ### Runda 2: konta, skrzynki i dane po decyzjach 33–36 (12.10.2026)
 
 - **Skrzynki (decyzje 33 i 34):** Nexus nie zakłada skrzynek. Zniknęły trasy `POST /api/poczta/skrzynki` i
