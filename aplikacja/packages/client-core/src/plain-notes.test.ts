@@ -56,7 +56,7 @@ describe('plain notes', () => {
       folderId: 'root',
       tags: [],
       pinned: false,
-      html: '<p>a &lt; b<br>koniec</p><p>drugi akapit</p>',
+      html: '<p>a &#60; b<br>koniec</p><p>drugi akapit</p>',
     });
     expect(saved[0]?.draft.id).toBeTruthy();
     expect(saved[0]?.replaces).toBeUndefined();
@@ -103,20 +103,22 @@ describe('plain notes', () => {
 describe('plain notes in the offline copy', () => {
   const folder: NoteFolder = { id: 'root', name: 'Notes', parentId: null };
 
+  /** A controller over a server that holds `initial`; the test decides when the connection is lost. */
   function controller(initial: Note[] = []) {
     const backend = new MemoryBackend<Note>(initial);
-    backend.online = false;
-    return new NotesController({
+    const notes = new NotesController({
       api: {} as never,
       notes: replicaOf<Note>('Note', backend),
       folders: replicaOf<NoteFolder>('NoteFolder', new MemoryBackend<NoteFolder>([folder])),
       newId: () => 'n-new',
       now: () => new Date('2026-10-11T08:00:00Z'),
     });
+    return { backend, notes };
   }
 
   it('creates a note in the root folder and keeps the paragraphs', async () => {
-    const notes = controller();
+    const { backend, notes } = controller();
+    backend.online = false;
     await notes.start();
     const created = await savePlainNoteOffline(notes, 'Lista', 'Chleb\n\nMleko', null);
     expect(created).toMatchObject({ id: 'n-new', title: 'Lista', html: '<p>Chleb</p><p>Mleko</p>' });
@@ -124,8 +126,11 @@ describe('plain notes in the offline copy', () => {
 
   it('keeps the formatting made elsewhere when only the title changed', async () => {
     const existing = note({ html: '<p><b>Treść</b></p>' });
-    const notes = controller([existing]);
+    // The copy has the note from an earlier visit; only then the connection is lost.
+    const { backend, notes } = controller([existing]);
     await notes.start();
+    backend.online = false;
+    await notes.setOnline(false);
     const saved = await savePlainNoteOffline(notes, 'Nowy tytuł', 'Treść', existing);
     expect(saved?.title).toBe('Nowy tytuł');
     expect(saved?.html).toBe('<p><b>Treść</b></p>');

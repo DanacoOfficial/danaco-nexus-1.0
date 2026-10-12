@@ -17,7 +17,8 @@ const SAFE_ADDRESS = /^(?:https?:\/\/|mailto:)[^\s"'<>]+$/i;
 function inline(escaped: string): string {
   return escaped
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (whole, label: string, address: string) => {
-      const plain = address.replace(/&amp;/g, '&');
+      // `escapeHtml` writes an ampersand as `&#38;`; the address is judged as the person typed it.
+      const plain = address.replace(/&(?:amp|#38);/g, '&');
       return SAFE_ADDRESS.test(plain) ? `<a href="${address}">${label}</a>` : whole;
     })
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')

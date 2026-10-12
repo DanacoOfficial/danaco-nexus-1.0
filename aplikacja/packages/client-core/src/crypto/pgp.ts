@@ -1,5 +1,12 @@
-import * as openpgp from 'openpgp';
+import type * as OpenPgp from 'openpgp';
 import { CryptoError, type KeySummary } from './types.js';
+
+/**
+ * openpgp.js is loaded when a key is first used, not when the app starts: most people read mail without it, and the
+ * library is large. Pages that never encrypt do not run its start-up code at all.
+ */
+let library: Promise<typeof OpenPgp> | null = null;
+const loadOpenPgp = (): Promise<typeof OpenPgp> => (library ??= import('openpgp'));
 
 /**
  * OpenPGP (RFC 9580 and RFC 4880 keys, RFC 3156 messages) on openpgp.js. Keys come and go as armored text;
@@ -30,7 +37,7 @@ function addressesOf(userIds: readonly string[]): string[] {
   });
 }
 
-function algorithmName(key: openpgp.Key): string {
+function algorithmName(key: OpenPgp.Key): string {
   const info = key.getAlgorithmInfo();
   const bits = info.bits ? ` ${String(info.bits)}` : '';
   return `${String(info.algorithm)}${info.curve ? ` ${String(info.curve)}` : bits}`;
@@ -53,7 +60,8 @@ export async function pgpSummary(armoredOrBinary: string | Uint8Array): Promise<
   };
 }
 
-async function readAnyKey(source: string | Uint8Array): Promise<openpgp.Key> {
+async function readAnyKey(source: string | Uint8Array): Promise<OpenPgp.Key> {
+  const openpgp = await loadOpenPgp();
   try {
     if (typeof source === 'string') {
       const text = source.trim();
@@ -73,6 +81,7 @@ export async function pgpGenerate(input: {
   email: string;
   passphrase: string;
 }): Promise<{ privateKey: string; publicKey: string; revocationCertificate: string }> {
+  const openpgp = await loadOpenPgp();
   if (input.passphrase.length < 8) throw new CryptoError('wrong-passphrase', ['short']);
   const generated = await openpgp.generateKey({
     type: 'curve25519',
@@ -102,6 +111,7 @@ export async function pgpPublicBinary(source: string | Uint8Array): Promise<Uint
 
 /** Changes the passphrase of a secret key. */
 export async function pgpChangePassphrase(secret: SecretKeyInput, passphrase: string): Promise<string> {
+  const openpgp = await loadOpenPgp();
   const unlocked = await unlock(secret);
   return (await openpgp.encryptKey({ privateKey: unlocked, passphrase })).armor();
 }
@@ -111,8 +121,9 @@ export async function pgpCheckPassphrase(secret: SecretKeyInput): Promise<void> 
   await unlock(secret);
 }
 
-async function unlock(secret: SecretKeyInput): Promise<openpgp.PrivateKey> {
-  let key: openpgp.PrivateKey;
+async function unlock(secret: SecretKeyInput): Promise<OpenPgp.PrivateKey> {
+  const openpgp = await loadOpenPgp();
+  let key: OpenPgp.PrivateKey;
   try {
     key = await openpgp.readPrivateKey({ armoredKey: secret.armored });
   } catch {
@@ -136,6 +147,7 @@ export async function pgpEncrypt(input: {
   recipients: readonly string[];
   sign?: SecretKeyInput;
 }): Promise<string> {
+  const openpgp = await loadOpenPgp();
   if (input.recipients.length === 0) throw new CryptoError('no-recipient-key');
   const encryptionKeys = await Promise.all(input.recipients.map((armoredKey) => readPublic(armoredKey)));
   const signingKeys = input.sign ? await unlock(input.sign) : undefined;
@@ -148,7 +160,8 @@ export async function pgpEncrypt(input: {
   });
 }
 
-async function readPublic(armoredKey: string): Promise<openpgp.PublicKey> {
+async function readPublic(armoredKey: string): Promise<OpenPgp.PublicKey> {
+  const openpgp = await loadOpenPgp();
   try {
     return (await openpgp.readKey({ armoredKey })).toPublic();
   } catch {
@@ -156,7 +169,7 @@ async function readPublic(armoredKey: string): Promise<openpgp.PublicKey> {
   }
 }
 
-async function collect(results: readonly openpgp.VerifyMessageResult['signatures'][number][]): Promise<PgpSignatureResult[]> {
+async function collect(results: readonly OpenPgp.VerifyMessageResult['signatures'][number][]): Promise<PgpSignatureResult[]> {
   return Promise.all(
     results.map(async (result) => {
       try {
@@ -180,18 +193,19 @@ export async function pgpDecrypt(input: {
   secrets: readonly SecretKeyInput[];
   verifyWith: readonly string[];
 }): Promise<{ data: Uint8Array; signatures: PgpSignatureResult[] }> {
+  const openpgp = await loadOpenPgp();
   if (input.secrets.length === 0) throw new CryptoError('no-key');
-  let message: openpgp.Message<string>;
+  let message: OpenPgp.Message<string>;
   try {
     message = await openpgp.readMessage({ armoredMessage: input.armored });
   } catch {
     throw new CryptoError('damaged');
   }
   const wanted = new Set(message.getEncryptionKeyIDs().map((id) => id.toHex()));
-  const decryptionKeys: openpgp.PrivateKey[] = [];
+  const decryptionKeys: OpenPgp.PrivateKey[] = [];
   let wrongPassphrase = false;
   for (const secret of input.secrets) {
-    let candidate: openpgp.PrivateKey;
+    let candidate: OpenPgp.PrivateKey;
     try {
       candidate = await openpgp.readPrivateKey({ armoredKey: secret.armored });
     } catch {
@@ -223,6 +237,7 @@ export async function pgpDecrypt(input: {
 
 /** A detached signature (armored) over bytes, the second part of a `multipart/signed` message (RFC 3156). */
 export async function pgpSignDetached(data: Uint8Array, secret: SecretKeyInput): Promise<string> {
+  const openpgp = await loadOpenPgp();
   const signingKeys = await unlock(secret);
   const message = await openpgp.createMessage({ binary: data });
   return openpgp.sign({ message, signingKeys, detached: true, format: 'armored' });
@@ -233,6 +248,7 @@ export async function pgpSignDetached(data: Uint8Array, secret: SecretKeyInput):
  * read from the signature itself, because the library takes the hash from the preferences of the key.
  */
 export async function pgpMicalg(armoredSignature: string): Promise<string> {
+  const openpgp = await loadOpenPgp();
   try {
     const signature = await openpgp.readSignature({ armoredSignature });
     const packet = signature.packets[0] as unknown as { hashAlgorithm?: number } | undefined;
@@ -249,7 +265,8 @@ export async function pgpVerifyDetached(input: {
   signature: string;
   keys: readonly string[];
 }): Promise<PgpSignatureResult[]> {
-  let signature: openpgp.Signature;
+  const openpgp = await loadOpenPgp();
+  let signature: OpenPgp.Signature;
   try {
     signature = await openpgp.readSignature({ armoredSignature: input.signature });
   } catch {
@@ -266,7 +283,8 @@ export async function pgpVerifyCleartext(
   cleartext: string,
   keys: readonly string[],
 ): Promise<{ text: string; signatures: PgpSignatureResult[] }> {
-  let message: openpgp.CleartextMessage;
+  const openpgp = await loadOpenPgp();
+  let message: OpenPgp.CleartextMessage;
   try {
     message = await openpgp.readCleartextMessage({ cleartextMessage: cleartext });
   } catch {
@@ -279,6 +297,7 @@ export async function pgpVerifyCleartext(
 
 /** Key IDs (hex) of the keys a message is encrypted to, to find out which of the person's keys opens it. */
 export async function pgpRecipientKeyIds(armored: string): Promise<string[]> {
+  const openpgp = await loadOpenPgp();
   try {
     return (await openpgp.readMessage({ armoredMessage: armored })).getEncryptionKeyIDs().map((id) => id.toHex());
   } catch {
@@ -329,6 +348,7 @@ export function setupPassphrase(random: (size: number) => Uint8Array = (size) =>
  * symmetrically to the setup passphrase, so that another device of the person can take the key over.
  */
 export async function pgpSetupMessage(secret: SecretKeyInput, setup: string): Promise<string> {
+  const openpgp = await loadOpenPgp();
   const key = await openpgp.readPrivateKey({ armoredKey: secret.armored });
   const inner = `${key.armor()}`;
   const message = await openpgp.createMessage({ text: inner });
@@ -341,6 +361,7 @@ export async function pgpSetupMessage(secret: SecretKeyInput, setup: string): Pr
 
 /** Takes the secret key out of an Autocrypt Setup Message with its setup passphrase. */
 export async function pgpOpenSetupMessage(armored: string, setup: string): Promise<string> {
+  const openpgp = await loadOpenPgp();
   try {
     const message = await openpgp.readMessage({ armoredMessage: armored });
     const decrypted = await openpgp.decrypt({ message, passwords: [setup.replace(/\s/g, '')] });

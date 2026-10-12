@@ -59,7 +59,10 @@ describe('delegation through JMAP Sharing', () => {
   });
 
   it('lists nobody when no folder is shared', async () => {
-    const server = scriptedServer({ 'Mailbox/get': () => ({ list: [{ id: 'inbox', shareWith: null }] }) });
+    const server = scriptedServer(
+      { 'Mailbox/get': () => ({ list: [{ id: 'inbox', shareWith: null }] }) },
+      { session: session({ [CAPABILITIES.principals]: {} }) },
+    );
     expect(await new SharingApi(server.client, 'a1').delegates()).toEqual([]);
   });
 
@@ -82,7 +85,10 @@ describe('delegation through JMAP Sharing', () => {
     await expect(
       new SharingApi(sharedServer({ inbox: { type: 'forbidden' } }).client, 'a1').share('p3', 'read'),
     ).rejects.toThrow('forbidden');
-    const none = scriptedServer({ 'Mailbox/get': () => ({ list: [] }) });
+    const none = scriptedServer(
+      { 'Mailbox/get': () => ({ list: [] }) },
+      { session: session({ [CAPABILITIES.principals]: {} }) },
+    );
     expect(await new SharingApi(none.client, 'a1').share('p3', 'read')).toBe(0);
   });
 });

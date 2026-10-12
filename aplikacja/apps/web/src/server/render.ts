@@ -195,19 +195,21 @@ export async function renderEmail(
 
   const htmlPart = email.htmlBody.find((part) => part.type === 'text/html');
   const textPart = email.textBody.find((part) => part.type === 'text/plain');
-  const downloadPath = (part: BodyPart) =>
-    `/bff/jmap/download/${encodeURIComponent(accountId)}/${encodeURIComponent(String(part.blobId))}/${encodeURIComponent(part.name ?? 'inline')}?accept=${encodeURIComponent(part.type)}`;
+  // The same file at two addresses: on the mail server (`/jmap/…`, which this server calls) and behind the proxy of the
+  // webmail (`/bff/jmap/…`, which the browser calls).
+  const downloadPath = (part: BodyPart, prefix: string) =>
+    `${prefix}/jmap/download/${encodeURIComponent(accountId)}/${encodeURIComponent(String(part.blobId))}/${encodeURIComponent(part.name ?? 'inline')}?accept=${encodeURIComponent(part.type)}`;
   const inline = new Map(
     [...email.attachments, ...email.htmlBody]
       .filter((part) => part.cid && part.blobId)
-      .map((part) => [contentId(String(part.cid)), downloadPath(part)]),
+      .map((part) => [contentId(String(part.cid)), downloadPath(part, '/bff')]),
   );
   let body = '';
   let blockedRemote = 0;
   if (htmlPart?.partId && email.bodyValues[htmlPart.partId]) {
     const source = email.bodyValues[htmlPart.partId]?.value ?? '';
     const embedded = await inlineImages(email, source, (part) =>
-      fetchImpl(`${jmapBase}${downloadPath(part)}`, { headers: { authorization: `Bearer ${token}` } }),
+      fetchImpl(`${jmapBase}${downloadPath(part, '')}`, { headers: { authorization: `Bearer ${token}` } }),
     );
     const { linkKey } = context;
     const { window } = new JSDOM('');
