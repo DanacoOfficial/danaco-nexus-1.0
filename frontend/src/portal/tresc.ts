@@ -283,7 +283,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Co z pocztą – czy dostaję własny adres?",
     odpowiedz:
-      "Dziś podłączasz własne konta IMAP i SMTP – także kilka naraz; wiadomości zostają u Twojego dostawcy, bo Nexus nie prowadzi ich kopii. Adresy @nexus.mail.pl, na przykład jan.nowak@nexus.mail.pl, są w przygotowaniu – ruszą wraz z uruchomieniem Nexus Mail, a skrzynka zajmie część wspólnego miejsca na pliki konta. Adres kończy się na @nexus.mail.pl, nie na @nexus.pl – domena nexus.pl należy do kogoś innego.",
+      "Dziś podłączasz własne konta IMAP i SMTP – także kilka naraz; wiadomości zostają u Twojego dostawcy, bo Nexus nie prowadzi ich kopii. Adresy @nexus.mail.pl, na przykład jan.nowak@nexus.mail.pl, są w przygotowaniu – ruszą wraz z uruchomieniem Nexus Mail. Dostajesz taki adres razem z kontem Nexus Home: to jednocześnie Twoja skrzynka, a Nexus nie zakłada osobnych skrzynek. Adres kończy się na @nexus.mail.pl, nie na @nexus.pl – domena nexus.pl należy do kogoś innego.",
   },
   {
     pytanie: "Pod jakim adresem staje opublikowana strona?",

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { nazwaZWpisu, rozmiar, type SkrzynkaNexusa as Skrzynka, type StanSkrzynek } from "../modules/poczta/api";
+import { rozmiar, type SkrzynkaNexusa as Skrzynka, type StanSkrzynek } from "../modules/poczta/api";
 import { SkrzynkaNexusa } from "../modules/poczta/SkrzynkaNexusa";
 import { UstawieniaKonta } from "../modules/poczta/UstawieniaKonta";
 
@@ -28,14 +28,13 @@ const SKRZYNKA: Skrzynka = {
 function stan(zmiany: Partial<StanSkrzynek> = {}): StanSkrzynek {
   return {
     wlaczone: true,
-    dostepne: true,
-    mozna_zalozyc: true,
-    powod: "",
+    dostepne: false,
     domena: "nexus.mail.pl",
-    limit: 10,
-    plan: "Pro",
-    przestrzen_bajtow: 2048 * 1024 * 1024,
-    propozycja: "anna.kowalska",
+    skrzynka_konta: {
+      adres: "anna.kowalska@nexus.mail.pl",
+      w_domenie_nexusa: true,
+      panel_url: "https://home.example/konto",
+    },
     serwer: { host: "mail.danaco-nexus.pl", imap_port: 993, smtp_port: 465 },
     skrzynki: [],
     ...zmiany,
@@ -47,68 +46,58 @@ function json(dane: unknown, status = 200): Response {
 }
 
 describe("Skrzynka w Nexusie", () => {
-  it("nazwa z wpisu i rozmiar", () => {
-    expect(nazwaZWpisu("  Jan.Nowak@NEXUS.MAIL.PL ", "nexus.mail.pl")).toBe("jan.nowak");
-    expect(nazwaZWpisu("jan@nexus.pl", "nexus.mail.pl")).toBe("jan@nexus.pl");
+  it("rozmiar w czytelnej postaci", () => {
     expect(rozmiar(300 * 1024 * 1024)).toBe("300 MB");
     expect(rozmiar(1536 * 1024 * 1024)).toBe("1,5 GB");
   });
 
-  it("bez serwera poczty na instalacji sekcji nie ma", async () => {
-    const fetchMock = vi.fn(async () => json(stan({ wlaczone: false, dostepne: false, mozna_zalozyc: false })));
+  it("bez adresu konta i bez skrzynek sekcji nie ma", async () => {
+    const fetchMock = vi.fn(async () =>
+      json(stan({ wlaczone: false, skrzynka_konta: { adres: "", w_domenie_nexusa: false, panel_url: "" } })),
+    );
     vi.stubGlobal("fetch", fetchMock);
     const { container } = render(<SkrzynkaNexusa onZmiana={() => undefined} />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(container.textContent).toBe("");
   });
 
-  it("pokazuje pełny adres przy zakładaniu i ostrzega przed nexus.pl", async () => {
+  it("odsyła do skrzynki konta Nexus Home, ostrzega przed nexus.pl i nie pozwala zakładać skrzynek", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json(stan())));
+    render(<SkrzynkaNexusa onZmiana={() => undefined} />);
+
+    await waitFor(() => expect(screen.getByText("Twoja skrzynka to adres konta Nexus Home:")).toBeTruthy());
+    expect(screen.getByText("anna.kowalska@nexus.mail.pl")).toBeTruthy();
+    expect(screen.getByText(/nie na @nexus\.pl/)).toBeTruthy();
+    const odnosnik = screen.getByRole("link", { name: "Otwórz konto Nexus Home" }) as HTMLAnchorElement;
+    expect(odnosnik.href).toBe("https://home.example/konto");
+    expect(screen.queryByRole("button", { name: "Załóż skrzynkę" })).toBeNull();
+    expect(screen.queryByLabelText(/Nazwa skrzynki/)).toBeNull();
+  });
+
+  it("adres konta poza domeną Nexusa też jest pokazany, bez ostrzeżenia o nexus.pl", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (url: string) =>
-        url.includes("/sprawdz")
-          ? json({ nazwa: "anna.kowalska", adres: SKRZYNKA.adres, wolny: true, powod: "", propozycje: [] })
-          : json(stan()),
+      vi.fn(async () =>
+        json(stan({ skrzynka_konta: { adres: "jan@example.com", w_domenie_nexusa: false, panel_url: "" } })),
       ),
     );
     render(<SkrzynkaNexusa onZmiana={() => undefined} />);
 
-    await waitFor(() => expect(screen.getByText("anna.kowalska@nexus.mail.pl")).toBeTruthy());
-    expect(screen.getByText(/nie na @nexus\.pl/)).toBeTruthy();
-
-    fireEvent.change(screen.getByLabelText(/Nazwa skrzynki/), { target: { value: "anna@nexus.pl" } });
-    expect(screen.getByText(/to domena innej firmy/)).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Załóż skrzynkę" }) as HTMLButtonElement).disabled).toBe(true);
+    await waitFor(() => expect(screen.getByText("jan@example.com")).toBeTruthy());
+    expect(screen.queryByText(/nie na @nexus\.pl/)).toBeNull();
+    expect(screen.queryByRole("link", { name: "Otwórz konto Nexus Home" })).toBeNull();
   });
 
-  it("po założeniu wita pełnym adresem z przyciskiem „Kopiuj”", async () => {
+  it("starsza skrzynka Nexusa zostaje do obsługi: kopiowanie adresu, hasła, eksport", async () => {
     const skopiowane: string[] = [];
     vi.stubGlobal("navigator", { clipboard: { writeText: async (tekst: string) => void skopiowane.push(tekst) } });
-    let zalozona = false;
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (url: string, init?: RequestInit) => {
-        if (url.includes("/sprawdz")) return json({ nazwa: "anna.kowalska", adres: SKRZYNKA.adres, wolny: true, powod: "", propozycje: [] });
-        if (init?.method === "POST") {
-          zalozona = true;
-          return json({ skrzynka: SKRZYNKA }, 201);
-        }
-        return json(stan(zalozona ? { skrzynki: [SKRZYNKA], mozna_zalozyc: false, powod: "Plan Osobisty obejmuje 1 skrzynkę — wszystkie są już założone." } : {}));
-      }),
-    );
-    const onZmiana = vi.fn();
-    render(<SkrzynkaNexusa onZmiana={onZmiana} />);
+    vi.stubGlobal("fetch", vi.fn(async () => json(stan({ dostepne: true, skrzynki: [SKRZYNKA] }))));
+    render(<SkrzynkaNexusa onZmiana={() => undefined} />);
 
-    const przycisk = await screen.findByRole("button", { name: "Załóż skrzynkę" });
-    await waitFor(() => expect((przycisk as HTMLButtonElement).disabled).toBe(false));
-    fireEvent.click(przycisk);
-
-    await waitFor(() => expect(screen.getByText("Skrzynka działa. Twój adres:")).toBeTruthy());
-    expect(onZmiana).toHaveBeenCalled();
     const kopiuj = await screen.findAllByRole("button", { name: `Kopiuj adres ${SKRZYNKA.adres}` });
     fireEvent.click(kopiuj[0]);
     await waitFor(() => expect(skopiowane).toEqual([SKRZYNKA.adres]));
-    await waitFor(() => expect(screen.getByText(/obejmuje 1 skrzynkę/)).toBeTruthy());
+    expect(screen.getByRole("button", { name: "Eksportuj pocztę do Plików" })).toBeTruthy();
   });
 
   it("wstrzymana skrzynka mówi, do kiedy można odzyskać pocztę", async () => {
@@ -118,7 +107,7 @@ describe("Skrzynka w Nexusie", () => {
       wstrzymana_at: "2026-09-01T10:00:00+00:00",
       usuniecie_at: "2026-10-01T10:00:00+00:00",
     };
-    vi.stubGlobal("fetch", vi.fn(async () => json(stan({ skrzynki: [wstrzymana], mozna_zalozyc: false }))));
+    vi.stubGlobal("fetch", vi.fn(async () => json(stan({ dostepne: true, skrzynki: [wstrzymana] }))));
     render(<SkrzynkaNexusa onZmiana={() => undefined} />);
 
     await waitFor(() => expect(screen.getByText(/Wstrzymana: plan nie obejmuje skrzynki/)).toBeTruthy());
@@ -127,7 +116,7 @@ describe("Skrzynka w Nexusie", () => {
   });
 
   it("skrzynki Nexusa nie da się odłączyć jak zwykłego konta", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => json(stan({ skrzynki: [SKRZYNKA], mozna_zalozyc: false }))));
+    vi.stubGlobal("fetch", vi.fn(async () => json(stan({ dostepne: true, skrzynki: [SKRZYNKA] }))));
     render(
       <UstawieniaKonta
         konta={[

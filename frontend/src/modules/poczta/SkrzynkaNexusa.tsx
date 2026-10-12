@@ -1,22 +1,21 @@
-// Skrzynka w domenie Nexusa (nexus.mail.pl): założenie, adres z przyciskiem „Kopiuj”, hasła
-// aplikacji do programów pocztowych, eksport i usunięcie.
+// Skrzynka w domenie Nexusa (nexus.mail.pl): odesłanie do skrzynki konta Nexus Home (adres z przyciskiem „Kopiuj”)
+// oraz obsługa skrzynek założonych wcześniej przez Nexusa — hasła aplikacji do programów pocztowych, eksport
+// i usunięcie. Nexus nie zakłada skrzynek: skrzynkę ma konto od rejestracji w Nexus Home.
 //
 // Obca firma ma domenę nexus.pl z działającą pocztą, więc adres skrzynki pokazujemy zawsze
 // w całości, z przyciskiem kopiowania i z ostrzeżeniem o końcówce — wiadomości wysłane na
-// „…@nexus.pl” trafiłyby do kogoś innego. Bez serwera poczty na instalacji sekcja się nie pokazuje.
+// „…@nexus.pl” trafiłyby do kogoś innego. Bez adresu konta i bez skrzynek sekcja się nie pokazuje.
 
 import { useEffect, useState, type FormEvent } from "react";
 import { describe as opisBledu } from "../_biuro/http";
 import { copyText, ErrorBanner, Field, inputClass, Modal } from "../_biuro/ui";
 import {
   DOMENA_OBCA,
-  nazwaZWpisu,
   rozmiar,
   skrzynkiApi,
   type NoweHasloAplikacji,
   type SerwerPoczty,
   type SkrzynkaNexusa as Skrzynka,
-  type SprawdzenieNazwy,
   type StanSkrzynek,
 } from "./api";
 
@@ -282,95 +281,25 @@ function PozycjaSkrzynki({
   );
 }
 
-function Zakladanie({ stan, onZalozona }: { stan: StanSkrzynek; onZalozona: (skrzynka: Skrzynka) => void }) {
-  const [wpis, setWpis] = useState(stan.propozycja);
-  const [sprawdzenie, setSprawdzenie] = useState<SprawdzenieNazwy | null>(null);
-  const [blad, setBlad] = useState("");
-  const [zajety, setZajety] = useState(false);
-  const nazwa = nazwaZWpisu(wpis, stan.domena);
-  const obca = nazwa.includes("@");
-
-  useEffect(() => {
-    setSprawdzenie(null);
-    if (!nazwa || obca) return;
-    const przerwij = new AbortController();
-    const zegar = window.setTimeout(() => {
-      skrzynkiApi
-        .sprawdz(nazwa, przerwij.signal)
-        .then(setSprawdzenie)
-        .catch(() => undefined);
-    }, 300);
-    return () => {
-      window.clearTimeout(zegar);
-      przerwij.abort();
-    };
-  }, [nazwa, obca]);
-
-  const zaloz = async (zdarzenie: FormEvent) => {
-    zdarzenie.preventDefault();
-    setZajety(true);
-    setBlad("");
-    try {
-      onZalozona((await skrzynkiApi.zaloz(nazwa)).skrzynka);
-    } catch (awaria) {
-      setBlad(opisBledu(awaria));
-    } finally {
-      setZajety(false);
-    }
-  };
-
+/** Odesłanie do skrzynki konta Nexus Home: Nexus nie zakłada skrzynek, skrzynkę ma konto od rejestracji. */
+function SkrzynkaKonta({ stan }: { stan: StanSkrzynek }) {
+  const konto = stan.skrzynka_konta;
+  if (!konto.adres) return null;
   return (
-    <form onSubmit={zaloz} className="mt-4 space-y-3">
-      <Field label="Nazwa skrzynki (część przed @)">
-        <div className="flex items-center gap-1">
-          <input
-            className={inputClass}
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="imie.nazwisko"
-            maxLength={320}
-            value={wpis}
-            onChange={(zdarzenie) => setWpis(zdarzenie.target.value)}
-          />
-          <span className="shrink-0 font-mono text-sm text-muted">@{stan.domena}</span>
-        </div>
-      </Field>
-      {nazwa && !obca && (
-        <p className="text-sm">
-          Twój adres: <span className="font-mono font-semibold break-all text-fg">{`${nazwa}@${stan.domena}`}</span>
-        </p>
+    <div className="mt-4 space-y-2 rounded-lg border border-line bg-app px-3.5 py-3">
+      <p className="text-sm font-medium text-fg">Twoja skrzynka to adres konta Nexus Home:</p>
+      <AdresSkrzynki adres={konto.adres} duzy />
+      {konto.w_domenie_nexusa && <OstrzezenieDomeny domena={stan.domena} />}
+      <p className="text-xs text-muted">
+        Adres konta jest jednocześnie skrzynką e-mail i kontem przeglądarki Nexus One. Skrzynkami zarządzasz na koncie
+        Nexus Home – Nexus nie zakłada osobnych skrzynek.
+      </p>
+      {konto.panel_url && (
+        <a className="text-sm text-accent underline" href={konto.panel_url} target="_blank" rel="noreferrer">
+          Otwórz konto Nexus Home
+        </a>
       )}
-      {obca && (
-        <p className="text-sm text-danger">
-          Wpisz tylko część przed @ – adres zawsze kończy się na @{stan.domena}
-          {nazwa.endsWith(`@${DOMENA_OBCA}`) ? `, nie na @${DOMENA_OBCA} (to domena innej firmy).` : "."}
-        </p>
-      )}
-      {sprawdzenie && !sprawdzenie.wolny && (
-        <div className="text-sm text-danger">
-          <p>{sprawdzenie.powod}</p>
-          {sprawdzenie.propozycje.length > 0 && (
-            <p className="mt-1 flex flex-wrap items-center gap-1 text-muted">
-              Wolne:
-              {sprawdzenie.propozycje.map((propozycja) => (
-                <Button variant="ghost" key={propozycja} type="button" onClick={() => setWpis(propozycja)}>
-                  {propozycja}@{stan.domena}
-                </Button>
-              ))}
-            </p>
-          )}
-        </div>
-      )}
-      <OstrzezenieDomeny domena={stan.domena} />
-      {blad && <ErrorBanner message={blad} />}
-      <Button
-        variant="primary"
-        type="submit"
-        disabled={zajety || !nazwa || obca || sprawdzenie?.wolny === false}
-      >
-        {zajety ? "Zakładam…" : "Załóż skrzynkę"}
-      </Button>
-    </form>
+    </div>
   );
 }
 
@@ -378,7 +307,6 @@ function Zakladanie({ stan, onZalozona }: { stan: StanSkrzynek; onZalozona: (skr
 export function SkrzynkaNexusa({ onZmiana }: { onZmiana: () => void }) {
   const [stan, setStan] = useState<StanSkrzynek | null>(null);
   const [blad, setBlad] = useState("");
-  const [powitanie, setPowitanie] = useState<Skrzynka | null>(null);
 
   const wczytaj = (odswiez = false) =>
     skrzynkiApi
@@ -393,7 +321,7 @@ export function SkrzynkaNexusa({ onZmiana }: { onZmiana: () => void }) {
     void wczytaj(true);
   }, []);
 
-  if (!stan?.dostepne) return null;
+  if (!stan || (!stan.dostepne && !stan.skrzynka_konta.adres)) return null;
 
   const zmiana = () => {
     void wczytaj();
@@ -406,18 +334,11 @@ export function SkrzynkaNexusa({ onZmiana }: { onZmiana: () => void }) {
         Skrzynka w Nexusie
       </h3>
       <p className="mt-1 text-sm text-muted">
-        Własny adres w domenie <span className="font-mono text-fg">{stan.domena}</span>, od razu podłączony w module Poczta –
-        bez wpisywania serwerów i haseł.
+        Skrzynkę w domenie <span className="font-mono text-fg">{stan.domena}</span> ma Twoje konto Nexus Home od
+        rejestracji.
       </p>
 
-      {powitanie && (
-        <div role="status" className="mt-4 space-y-2 rounded-lg border border-success/40 bg-success-soft px-3.5 py-3">
-          <p className="text-sm font-medium text-fg">Skrzynka działa. Twój adres:</p>
-          <AdresSkrzynki adres={powitanie.adres} duzy />
-          <OstrzezenieDomeny domena={stan.domena} />
-          <p className="text-xs text-muted">Wiadomość powitalną znajdziesz w Odebranych.</p>
-        </div>
-      )}
+      <SkrzynkaKonta stan={stan} />
 
       {stan.skrzynki.length > 0 && (
         <ul className="mt-4 space-y-3">
@@ -428,17 +349,6 @@ export function SkrzynkaNexusa({ onZmiana }: { onZmiana: () => void }) {
       )}
 
       {blad && <ErrorBanner message={blad} />}
-      {stan.mozna_zalozyc ? (
-        <Zakladanie
-          stan={stan}
-          onZalozona={(skrzynka) => {
-            setPowitanie(skrzynka);
-            zmiana();
-          }}
-        />
-      ) : (
-        stan.powod && <p className="mt-4 text-sm text-muted">{stan.powod}</p>
-      )}
     </section>
   );
 }

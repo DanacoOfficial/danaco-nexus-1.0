@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import uuid
 from pathlib import Path
 
 import pytest
@@ -216,13 +215,3 @@ def test_klucz_z_pliku_ma_pierwszenstwo(tmp_path: Path) -> None:
     assert ustawienia(stalwart_klucz="z-env", stalwart_klucz_plik=plik).klucz == "klucz-z-pliku"
     assert ustawienia(stalwart_klucz_plik="").klucz == KLUCZ_API
     assert not ustawienia(stalwart_klucz_plik=tmp_path / "brak").wlaczone
-
-
-def test_bramka_otwarcia_skrzynek() -> None:
-    konto = uuid.uuid4()
-    assert not UstawieniaSkrzynek(konta="").otwarte_dla(konto, "tester@example.com")
-    testowe = UstawieniaSkrzynek(konta=f"tester@example.com, {konto}")
-    assert testowe.otwarte_dla(uuid.uuid4(), "Tester@Example.com")
-    assert testowe.otwarte_dla(konto, "")
-    assert not testowe.otwarte_dla(uuid.uuid4(), "obcy@example.com")
-    assert UstawieniaSkrzynek(konta="*").otwarte_dla(uuid.uuid4(), "")
