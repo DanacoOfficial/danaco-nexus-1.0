@@ -14,7 +14,8 @@ Ekrany z `../app`; programiści i agenci Nexus Mail.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `screen.tsx` | rama ekranu | zespół (git) | tak |
-| `states.tsx` | stany ekranów: ładowanie, pusty, błąd | zespół (git) | tak |
+| `states.tsx` | stany ekranów: ładowanie, pusty, błąd, pasek braku połączenia | zespół (git) | tak |
+| `connection-notice.tsx` | pasek braku połączenia na ekranie modułu (ADR-0120) | zespół (git) | tak |
 | `message-tools.tsx`, `selection-labels.ts` | pasek narzędzi wiadomości (przypnij, odłóż, termin, kategorie) i etykiety zaznaczenia | zespół (git) | tak |
 | `folder-manager.tsx` | zakładanie, przenoszenie, subskrypcja i usuwanie folderów | zespół (git) | tak |
 | `invitation-card.tsx` | karta zaproszenia w czytniku | zespół (git) | tak |

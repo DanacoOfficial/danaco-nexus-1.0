@@ -199,13 +199,14 @@ export default function ComposeScreen() {
           }),
         );
       }
-      const templates = await TemplatesApi.open(account.client)
+      // Templates come from the server; a message can be written without them, so the window does not wait for them.
+      void TemplatesApi.open(account.client)
         .then((api) => api.list())
-        .catch(() => [] as MailTemplate[]);
-      if (isCurrent()) {
-        setTemplates(templates);
-        setSession(created);
-      }
+        .then((list) => {
+          if (isCurrent()) setTemplates(list);
+        })
+        .catch(() => undefined);
+      if (isCurrent()) setSession(created);
     })().catch((error: unknown) => {
       if (!isCurrent()) return;
       setFailure(describeError(error));
