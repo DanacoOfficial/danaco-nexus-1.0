@@ -184,12 +184,8 @@ export class CryptoService extends Observable<KeysState> {
       kept.push(
         await this.deps.ring.addPeer({
           email: address,
-          publicKey:
-            typeof source === 'string'
-              ? source
-              : protocol === 'openpgp'
-                ? await pgpPublicArmor(source)
-                : certificatePem(source),
+          // Always the public part in normal form: a pasted secret key must never be kept in this list.
+          publicKey: protocol === 'openpgp' ? await pgpPublicArmor(source) : certificatePem(source),
           protocol,
           source: 'imported',
         }),
@@ -245,7 +241,9 @@ export class CryptoService extends Observable<KeysState> {
       }
       if (protocol === 'openpgp') {
         const found = await lookupWkd(email, this.deps.fetch).catch(() => null);
-        if (found && (await pgpCanEncrypt(found))) {
+        // A key served for an address must be issued for that address (a directory answers for the whole domain).
+        const issuedFor = found ? (await pgpSummary(found).catch(() => null))?.emails ?? [] : [];
+        if (found && issuedFor.includes(email) && (await pgpCanEncrypt(found))) {
           const peer = await this.deps.ring.addPeer({
             email,
             publicKey: await pgpPublicArmor(found),
@@ -283,7 +281,8 @@ export class CryptoService extends Observable<KeysState> {
     const others = input.draft ? [] : await this.recipientKeys(input.recipients, how.protocol);
     const missing = others.filter((entry) => entry.key === null).map((entry) => entry.email);
     if (how.encrypt && missing.length > 0) throw new CryptoError('no-recipient-key', missing);
-    const keys = [...others.flatMap((entry) => (entry.key ? [entry.key] : [])), own.publicKey];
+    // Each key once: the sender is often also among the recipients.
+    const keys = [...new Set([...others.flatMap((entry) => (entry.key ? [entry.key] : [])), own.publicKey])];
     if (how.protocol === 'openpgp') {
       let signer: SecretKeyInput | undefined;
       if (how.sign) {
@@ -337,7 +336,17 @@ export class CryptoService extends Observable<KeysState> {
         }
         return identities;
       },
+      smimeTrust: (email, fingerprint) => {
+        if (!email || !fingerprint) return 'new';
+        const mine = ring.ownKeys().some((key) => key.protocol === 'smime' && key.fingerprint === fingerprint);
+        const known = ring.peers().filter((peer) => peer.protocol === 'smime' && peer.email === email.toLowerCase());
+        if (mine || known.some((peer) => peer.fingerprint === fingerprint)) return 'known';
+        return known.length === 0 ? 'new' : 'changed';
+      },
       learnedCertificate: (email, certificates) => {
+        // Only the certificate of the sender, and only while nothing is known for the address: a message must not
+        // replace the certificate our replies are encrypted to.
+        if (!sender || email.toLowerCase() !== sender.toLowerCase() || ring.peerFor(email, 'smime')) return;
         void ring.addPeer({ email, publicKey: certificates, protocol: 'smime', source: 'message' }).then(() => {
           this.refresh();
         }, () => undefined);

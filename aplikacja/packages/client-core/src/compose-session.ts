@@ -1,6 +1,7 @@
 import { type Identity, JmapNetworkError } from '@nexus-mail/jmap-client';
 import { type AttachmentRef, type ComposeFields, type Composer, isBlank, toDraftInput } from './composer.js';
 import { toBase64 } from './bytes.js';
+import { CryptoError } from './crypto/types.js';
 import { describeError, type HumanError } from './errors.js';
 
 /** A file the person chose to attach, as the platform picker describes it. */
@@ -190,8 +191,16 @@ export class ComposeSession {
   }
 
   /** Puts the message in the outbox of the device; a failure of the outbox itself is shown as any other. */
-  private async keepForLater(kind: 'send' | 'draft', sendAt?: Date, sealed?: ProtectedMessage | null): Promise<boolean> {
+  private async keepForLater(kind: 'send' | 'draft', sendAt?: Date, given?: ProtectedMessage | null): Promise<boolean> {
     try {
+      let sealed = given ?? null;
+      const chosen = this.fields.protection;
+      if (!sealed && chosen && (chosen.encrypt || (kind === 'send' && chosen.sign))) {
+        // The connection failed before the protected form existed. A message meant to be encrypted or signed must not
+        // wait as plain text (it would go out unprotected later), so it is protected now or not kept at all.
+        sealed = (await this.deps.protect?.(this.fields, kind === 'send' ? 'send' : 'draft')) ?? null;
+        if (!sealed) throw new CryptoError('unsupported', ['protect']);
+      }
       await this.deps.queue?.keep({
         kind,
         // A protected message waits as its protected bytes only: the plain text must not stay in the outbox.

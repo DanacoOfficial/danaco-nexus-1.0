@@ -26,8 +26,9 @@ export const crlf = (text: string): string => text.replace(/\r\n|\r|\n/g, '\r\n'
 
 function base64Of(bytes: Uint8Array): string {
   let text = '';
-  for (let at = 0; at < bytes.length; at += 0x8000) {
-    text += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
+  // Small slices: a call with tens of thousands of arguments overflows the stack of Hermes on the phone.
+  for (let at = 0; at < bytes.length; at += 0x1000) {
+    text += String.fromCharCode(...bytes.subarray(at, at + 0x1000));
   }
   return btoa(text);
 }
@@ -127,7 +128,9 @@ const quote = (value: string): string => `"${value.replace(/["\\]/g, '\\$&')}"`;
 /** Content-Disposition and Content-Type parameters for a file name (RFC 2231 for non-ASCII). */
 function fileParameter(name: string): string {
   if (/^[\x20-\x7e]*$/.test(name)) return `filename=${quote(name)}`;
-  return `filename*=UTF-8''${encodeURIComponent(name)}`;
+  // `encodeURIComponent` leaves ' ( ) * alone, which RFC 2231 does not allow in the value.
+  const value = encodeURIComponent(name).replace(/['()*]/g, (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `filename*=UTF-8''${value}`;
 }
 
 export function fileEntity(file: {
@@ -209,7 +212,8 @@ export interface MessageHeaders {
 export function messageBytes(headers: MessageHeaders, entity: MimeEntity): Uint8Array {
   const own: Header[] = [
     ['From', headers.from],
-    ['To', headers.to.join(', ')],
+    // Only Bcc recipients: the header may not be empty (RFC 5322), and the envelope names the real ones.
+    ['To', headers.to.length > 0 ? headers.to.join(', ') : 'undisclosed-recipients:;'],
     ...(headers.cc?.length ? ([['Cc', headers.cc.join(', ')]] as Header[]) : []),
     ['Subject', encodeWords(headers.subject)],
     ['Date', (headers.date ?? new Date()).toUTCString().replace('GMT', '+0000')],

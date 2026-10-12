@@ -65,6 +65,10 @@ export function deviceVault(source: DeviceKeySource): KeyVault {
       }
       return aesKey(fromBase64(stored), ['encrypt', 'decrypt']);
     })();
+    // A key store that did not answer (locked, busy) must not poison the vault until the app restarts.
+    cached.catch(() => {
+      cached = null;
+    });
     return cached;
   };
   return {
@@ -82,7 +86,10 @@ export function deviceVault(source: DeviceKeySource): KeyVault {
 const PBKDF2_ITERATIONS = 600_000;
 
 async function derive(passphrase: string, salt: Uint8Array, iterations: number): Promise<CryptoKey> {
-  const material = await crypto.subtle.importKey('raw', encoder.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+  // Composed and decomposed letters (ń) are the same passphrase on every keyboard.
+  const material = await crypto.subtle.importKey('raw', encoder.encode(passphrase.normalize('NFKC')), 'PBKDF2', false, [
+    'deriveKey',
+  ]);
   return crypto.subtle.deriveKey(
     { name: 'PBKDF2', salt: salt as BufferSource, iterations, hash: 'SHA-256' },
     material,

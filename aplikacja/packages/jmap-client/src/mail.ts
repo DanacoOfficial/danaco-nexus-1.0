@@ -362,8 +362,19 @@ export class MailApi {
     draftsMailboxId: Id;
     sentMailboxId: Id;
     sendAt?: { from: string; recipients: readonly string[] } & ({ at: Date } | { holdForSeconds: number });
+    /**
+     * The envelope of a send that is released at once: for a message built as bytes the headers do not name the
+     * people on Bcc, so without it they would not receive the message.
+     */
+    envelope?: { from: string; recipients: readonly string[] };
   }): Promise<Id> {
     const submission: Record<string, unknown> = { identityId: options.identityId, emailId: options.emailId };
+    if (!options.sendAt && options.envelope) {
+      submission['envelope'] = {
+        mailFrom: { email: options.envelope.from, parameters: null },
+        rcptTo: options.envelope.recipients.map((email) => ({ email, parameters: null })),
+      };
+    }
     if (options.sendAt) {
       const hold =
         'at' in options.sendAt
