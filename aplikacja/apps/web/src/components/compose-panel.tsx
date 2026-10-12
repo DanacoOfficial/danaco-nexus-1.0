@@ -12,6 +12,13 @@ import {
   wrapOutgoingHtml,
   type DomWindow,
 } from '@nexus-mail/domain';
+import {
+  createClientTranslator,
+  type CryptoService,
+  describeError,
+  type ProtectedMessage,
+  toBase64,
+} from '@nexus-mail/client-core';
 import { fileSize } from '@nexus-mail/design-system/web';
 import {
   type DraftAttachment,
@@ -31,6 +38,7 @@ import { useNarrow } from '../client/use-narrow';
 import type { UploadQueue } from '../client/uploads';
 import type { MessageKey } from '../i18n/messages';
 import { ComposeAssistant } from './compose-assistant';
+import { ComposeProtection } from './compose-protection';
 import { useFocusTrap } from './dialog';
 import { MenuButton } from './menu-button';
 import { RichEditor, setSignature } from './rich-editor';
@@ -61,6 +69,11 @@ export interface ComposePanelProps {
   onSent: (undo: (() => void) | null) => void;
   onQueued: (kind: 'send' | 'draft') => void;
   onUndone: () => void;
+  /** End-to-end encryption: the keys of the person and the step that turns the form into a protected message. */
+  crypto?: {
+    service: CryptoService;
+    protect: (fields: ComposeFields, mode: 'draft' | 'send') => Promise<ProtectedMessage | null>;
+  };
   /** The deployment has an assistant: offers "Help me write", "Correct" and "Shorten". */
   assistant?: boolean;
   /** The conversation this message answers, for the assistant. */
@@ -105,6 +118,10 @@ export function ComposePanel(props: ComposePanelProps) {
   const [later, setLater] = useState('');
   const [advanced, setAdvanced] = useState(Boolean(seeded.fields.replyTo));
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const translator = useMemo(
+    () => createClientTranslator(props.locale.toLowerCase().startsWith('en') ? 'en' : 'pl', Intl.DateTimeFormat().resolvedOptions().timeZone),
+    [props.locale],
+  );
   const [templateList, setTemplateList] = useState<MailTemplate[] | null>(null);
   const dirty = useRef(false);
   const pictures = useRef(new Map<string, DraftInlineImage>());
@@ -201,17 +218,47 @@ export function ComposePanel(props: ComposePanelProps) {
     };
   }, [fields]);
 
-  async function autosave(): Promise<void> {
+  /** The protected form of the message when the person chose encryption or a signature; null for an ordinary one. */
+  async function protectedForm(built: ComposeFields, mode: 'draft' | 'send'): Promise<ProtectedMessage | null> {
+    return props.crypto ? props.crypto.protect(built, mode) : null;
+  }
+
+  /** What the outbox may keep of a protected message: the envelope, not the text. */
+  function withoutContent(built: ComposeFields): ComposeFields {
+    const { html: _html, attachments: _attachments, inlineImages: _inline, ...rest } = built;
+    return { ...rest, text: '' };
+  }
+
+  function sealedOf(sealed: ProtectedMessage): NonNullable<QueuedMessage['sealed']> {
+    return { message: toBase64(sealed.message), from: sealed.from, recipients: sealed.recipients };
+  }
+
+  /** `interactive`: the person leaves the window, so a locked key may be asked for; the timer never asks. */
+  async function autosave(interactive = false): Promise<void> {
     try {
-      const check = checkCompose(await build(), list ?? []);
+      const built = await build();
+      const check = checkCompose(built, list ?? []);
       if (!check.draft) return;
-      await composer.saveDraft(check.draft);
+      if (!interactive && built.protection?.encrypt && props.crypto && props.crypto.service.snapshot().unlocked.length === 0)
+        return;
+      // An encrypted draft is stored as bytes, encrypted for the sender alone; a failure to protect it stores nothing.
+      const sealed = await protectedForm(built, 'draft');
+      if (sealed) await composer.saveRawDraft(sealed.message);
+      else await composer.saveDraft(check.draft);
       setStatus('saved');
     } catch (error) {
       if (!(error instanceof JmapNetworkError)) return;
       const built = await build();
       const draftId = composer.savedDraft;
-      await props.queue({ kind: 'draft', fields: built, identityId: fields.identityId, ...(draftId ? { draftId } : {}) });
+      const sealed = await protectedForm(built, 'draft').catch(() => null);
+      if (props.crypto && built.protection?.encrypt && !sealed) return;
+      await props.queue({
+        kind: 'draft',
+        fields: sealed ? withoutContent(built) : built,
+        identityId: fields.identityId,
+        ...(draftId ? { draftId } : {}),
+        ...(sealed ? { sealed: sealedOf(sealed) } : {}),
+      });
       setStatus('queued');
     }
   }
@@ -235,9 +282,24 @@ export function ComposePanel(props: ComposePanelProps) {
         setProblem(t.waitForUploads);
         return;
       }
+      let sealed: ProtectedMessage | null = null;
+      try {
+        sealed = await protectedForm(built, 'send');
+      } catch (error) {
+        const human = describeError(error);
+        setProblem(translator.t(human.key, human.params));
+        return;
+      }
       try {
         if (!props.online) throw new JmapNetworkError(new Error('offline'));
-        const { submissionId } = await composer.send(check.draft, fields.identityId, sendAt);
+        const { submissionId } = sealed
+          ? await composer.sendRaw(sealed.message, {
+              identityId: fields.identityId,
+              from: sealed.from,
+              recipients: sealed.recipients,
+              ...(sendAt ? { sendAt } : {}),
+            })
+          : await composer.send(check.draft, fields.identityId, sendAt);
         dirty.current = false;
         props.onClose();
         props.onSent(
@@ -253,10 +315,11 @@ export function ComposePanel(props: ComposePanelProps) {
         if (!(error instanceof JmapNetworkError)) throw error;
         await props.queue({
           kind: 'send',
-          fields: built,
+          fields: sealed ? withoutContent(built) : built,
           identityId: fields.identityId,
           ...(composer.savedDraft ? { draftId: composer.savedDraft } : {}),
           ...(sendAt ? { sendAt: sendAt.toISOString() } : {}),
+          ...(sealed ? { sealed: sealedOf(sealed) } : {}),
         });
         dirty.current = false;
         props.onClose();
@@ -270,7 +333,7 @@ export function ComposePanel(props: ComposePanelProps) {
   }
 
   async function close() {
-    if (dirty.current) await autosave();
+    if (dirty.current) await autosave(true);
     props.onClose();
   }
 
@@ -485,6 +548,17 @@ export function ComposePanel(props: ComposePanelProps) {
                 <span>{t.requestReceipt}</span>
               </label>
             </div>
+          ) : null}
+          {props.crypto ? (
+            <ComposeProtection
+              translator={translator}
+              service={props.crypto.service}
+              protection={fields.protection}
+              recipients={[fields.to, fields.cc, fields.bcc].join(',')}
+              onChange={(protection) => {
+                touch({ protection });
+              }}
+            />
           ) : null}
           {props.assistant ? (
             <ComposeAssistant

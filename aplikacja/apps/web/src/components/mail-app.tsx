@@ -28,8 +28,10 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { type ComposeFields as ClientComposeFields, sessionProtector } from '@nexus-mail/client-core';
+import { cryptoServiceFor } from '../client/crypto';
 import { desktopNotifier } from '../client/desktop-notifications';
-import { Composer } from '../client/composer';
+import { type ComposeFields, Composer } from '../client/composer';
 import { AccountSessions } from '../client/account-sessions';
 import { bffExternalAccounts } from '../client/external-accounts';
 import { outboxDelivery, type Ready, suggestAddresses } from '../client/connection';
@@ -239,8 +241,35 @@ export function MailApp({
       if (!(error instanceof JmapNetworkError) || list.length === 0) throw error;
     }
     const wanted = settings.defaultIdentityId;
-    return [...list].sort((a, b) => Number(b.id === wanted) - Number(a.id === wanted));
+    const sorted = [...list].sort((a, b) => Number(b.id === wanted) - Number(a.id === wanted));
+    identityList.current = sorted;
+    return sorted;
   }, [controller, settings.defaultIdentityId]);
+
+  // End-to-end encryption (ADR-0096): the keys of this browser and the step that protects a message before it is stored.
+  const identityList = useRef<Identity[]>([]);
+  const encryption = useMemo(() => {
+    if (!ready) return null;
+    const service = cryptoServiceFor(ready.api.accountId);
+    const protect = sessionProtector({
+      service,
+      identities: () => identityList.current,
+      loadBlob: async (blobId) => {
+        const response = await ready.client.download(
+          ready.api.accountId,
+          blobId,
+          'attachment',
+          'application/octet-stream',
+        );
+        return new Uint8Array(await response.arrayBuffer());
+      },
+    });
+    return {
+      service,
+      protect: (fields: ComposeFields, mode: 'draft' | 'send') =>
+        protect({ ...fields, attachments: fields.attachments ?? [] } as unknown as ClientComposeFields, mode),
+    };
+  }, [ready]);
 
   const assistantHost = useMemo<AssistantHost | null>(() => {
     if (!ready) return null;
@@ -1164,6 +1193,7 @@ export function MailApp({
           locale={dateLocale}
           seed={compose}
           composer={composer}
+          {...(encryption ? { crypto: encryption } : {})}
           identities={loadIdentities}
           templates={() => ready.templates.list()}
           uploads={ready.uploads}

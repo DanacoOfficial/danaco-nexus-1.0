@@ -147,7 +147,20 @@ export function outboxDelivery(api: MailApi, folders: () => Folders | null) {
   return async (entry: OutboxEntry<QueuedMessage>): Promise<void> => {
     const place = folders();
     if (!place) throw new Error('mailbox folders not loaded');
-    const { fields, identityId, sendAt, draftId } = entry.payload;
+    const { fields, identityId, sendAt, draftId, sealed } = entry.payload;
+    if (sealed) {
+      const composer = new Composer(api, place, { undoSeconds: 0, ...(draftId ? { draftId } : {}) });
+      const bytes = Uint8Array.from(atob(sealed.message), (char) => char.charCodeAt(0));
+      if (entry.kind === 'draft') await composer.saveRawDraft(bytes);
+      else
+        await composer.sendRaw(bytes, {
+          identityId,
+          from: sealed.from,
+          recipients: sealed.recipients,
+          ...(sendAt ? { sendAt: new Date(sendAt) } : {}),
+        });
+      return;
+    }
     const check = checkCompose(fields, (await api.identities()).list);
     if (!check.draft) throw new Error(check.problem ?? 'invalid message');
     const composer = new Composer(api, place, { undoSeconds: 0, ...(draftId ? { draftId } : {}) });
