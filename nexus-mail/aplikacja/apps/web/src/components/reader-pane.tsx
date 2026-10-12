@@ -10,6 +10,7 @@ import {
   snoozeChoices,
 } from '@nexus-mail/domain';
 import { fileSize } from '@nexus-mail/design-system/web';
+import type { OpenedContent } from '@nexus-mail/client-core';
 import type { Category, Email } from '@nexus-mail/jmap-client';
 import { useCallback, useEffect, useState } from 'react';
 import type { MessageReader } from '../client/message-reader';
@@ -18,6 +19,7 @@ import { categoryColor, CategoryChip } from './category-chip';
 import { MenuButton, type MenuItem } from './menu-button';
 import { InvitationCard, type InvitationCardProps } from './invitation-card';
 import { MessageFrame } from './message-frame';
+import { OpenedDownload, OpenedFrame, ProtectedBanner, type ProtectionServices } from './protected-message';
 import { SenderBanner } from './sender-banner';
 import { SourceDialog } from './source-dialog';
 
@@ -57,6 +59,8 @@ export interface ReaderPaneProps {
   actions: ReaderActions;
   /** What the invitation card needs; absent when the account has no calendar. */
   invitations?: Omit<InvitationCardProps, 't' | 'locale' | 'message' | 'accountId'>;
+  /** End-to-end encryption: opens encrypted and signed messages on this device; absent when the page has no keys. */
+  protection?: ProtectionServices;
   /** Narrow screens: leads back to the list. */
   onBack?: () => void;
 }
@@ -86,6 +90,7 @@ function MessageView(props: MessageViewProps) {
   const [remote, setRemote] = useState(false);
   const [blocked, setBlocked] = useState(0);
   const [receipt, setReceipt] = useState<'idle' | 'sent' | 'failed' | 'declined'>('idle');
+  const [opened, setOpened] = useState<OpenedContent | null>(null);
   const onBlocked = useCallback((count: number) => {
     setBlocked(count);
   }, []);
@@ -240,15 +245,38 @@ function MessageView(props: MessageViewProps) {
               accountId={accountId}
             />
           ) : null}
-          <MessageFrame
-            accountId={accountId}
-            email={message}
-            title={message.subject || t.noSubject}
-            remote={remote}
-            onBlocked={onBlocked}
-            className={`w-full border-0 bg-surface ${single ? 'min-h-0 flex-1' : 'h-96'}`}
-          />
-          {message.attachments.length > 0 ? (
+          {props.protection ? (
+            <ProtectedBanner email={message} services={props.protection} opened={opened} onOpened={setOpened} />
+          ) : null}
+          {opened ? (
+            <OpenedFrame
+              opened={opened}
+              title={message.subject || t.noSubject}
+              className={`w-full border-0 bg-surface ${single ? 'min-h-0 flex-1' : 'h-96'}`}
+            />
+          ) : (
+            <MessageFrame
+              accountId={accountId}
+              email={message}
+              title={message.subject || t.noSubject}
+              remote={remote}
+              onBlocked={onBlocked}
+              className={`w-full border-0 bg-surface ${single ? 'min-h-0 flex-1' : 'h-96'}`}
+            />
+          )}
+          {opened && opened.attachments.some((attachment) => attachment.cid === null) ? (
+            <ul className="flex flex-wrap gap-2 border-t border-line px-6 py-3" aria-label={t.attachment}>
+              {opened.attachments
+                .filter((attachment) => attachment.cid === null)
+                .map((attachment, index) => (
+                  <li key={`${attachment.name}:${String(index)}`} className="rounded-lg border border-line px-3 py-1.5">
+                    <OpenedDownload attachment={attachment} />{' '}
+                    <span className="text-muted">{fileSize(attachment.bytes.length, props.locale)}</span>
+                  </li>
+                ))}
+            </ul>
+          ) : null}
+          {!opened && message.attachments.length > 0 ? (
             <ul className="flex flex-wrap gap-2 border-t border-line px-6 py-3" aria-label={t.attachment}>
               {message.attachments.map((part) => (
                 <li key={part.blobId ?? part.partId} className="rounded-lg border border-line px-3 py-1.5">
