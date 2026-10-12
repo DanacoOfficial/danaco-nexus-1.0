@@ -29,7 +29,7 @@ na żywym serwerze. Serwer poczty hosta (0.16.24) jest uruchomiony, ale jego int
    i list są zgodne. Zdarzenia webhooka (`auth.failed`, `auth.too-many-attempts`, `security.authentication-ban`, `security.abuse-ban`, `security.scan-ban` i pozostałe) są wartościami wyliczenia `EventType`.
 3. Ciała wywołań klienta zarządzania (domena, konto, grupa, aliasy, ograniczenia, lista dystrybucyjna, hasło aplikacji, klucz wyszukiwania, klucze DKIM, `DataRetention`) przeszły
    to samo sprawdzenie; nazwy uprawnień zawieszenia (20) i blokady prawnej (5) należą do wyliczenia `Permission`. Klucze danych zdarzeń czytane z webhooka (`queueId`, `messageId`, `from`, `to`,
-   `hostname`, `remoteIp`, `accountName`, `listenerId`, `code`, `result`, `reason`) są nazwami `Key` serwera zapisywanymi wielką literą w środku.
+   `hostname`, `remoteIp`, `accountName`, `listenerId`, `code`, `result`, `reason`) są nazwami kluczy zdarzeń serwera (wyliczenie `Key` w źródłach 0.16.24, zapis camelCase).
 4. Wnioski ze schematu:
 
 | Sprawa | Ustalenie |
