@@ -60,9 +60,13 @@ export function DomainWizard({
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const response = await fetch(withBasePath('/api/domains'), { headers: HEADERS });
-    const body: unknown = response.ok ? await response.json() : [];
-    setList(Array.isArray(body) ? (body as Domain[]) : []);
+    try {
+      const response = await fetch(withBasePath('/api/domains'), { headers: HEADERS });
+      const body: unknown = response.ok ? await response.json() : [];
+      setList(Array.isArray(body) ? (body as Domain[]) : []);
+    } catch {
+      setList([]);
+    }
   }, []);
 
   useEffect(() => {
@@ -71,16 +75,22 @@ export function DomainWizard({
 
   async function request(url: string, method = 'GET', body?: unknown): Promise<unknown> {
     setFailure(null);
-    const response = await fetch(url, {
-      method,
-      headers: HEADERS,
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    if (!response.ok) {
-      setFailure(await problemMessage(response, t));
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: HEADERS,
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      if (!response.ok) {
+        setFailure(await problemMessage(response, t));
+        return null;
+      }
+      return await response.json();
+    } catch {
+      // No network: say so, instead of leaving a button busy for ever.
+      setFailure(t.genericError);
       return null;
     }
-    return response.json();
   }
 
   async function showDns(domain: string) {

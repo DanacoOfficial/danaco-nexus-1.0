@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input } from '@nexus-mail/design-system/web';
+import { Button, homeSecurityUrl, Input } from '@nexus-mail/design-system/web';
 import { useEffect, useState } from 'react';
 import { LimitsForm } from './limits-form';
 import { cardClass, type SavingPanelProps } from './panel';
@@ -78,7 +78,7 @@ export function PolicyPanel(props: SavingPanelProps & { homeAccountUrl: string }
       <section aria-label={t.policySignIn} className={cardClass}>
         <h2 className="text-lg font-semibold">{t.policySignIn}</h2>
         <p>{t.policySignInNote}</p>
-        <a href={homeAccountUrl} className="self-start font-semibold text-accent underline">
+        <a href={homeSecurityUrl(homeAccountUrl)} className="self-start font-semibold text-accent underline">
           {t.policySignInLink}
         </a>
       </section>

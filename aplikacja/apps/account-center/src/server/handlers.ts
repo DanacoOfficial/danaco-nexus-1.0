@@ -3,6 +3,7 @@ import { COOKIES } from './cookies';
 import { DEVICE_COOKIE, deviceId } from './device';
 import { z } from 'zod';
 import {
+  captchaSiteKey,
   CenterError,
   checkAvailability,
   createMailbox,
@@ -11,7 +12,7 @@ import {
   listMailboxes,
   setAliases,
 } from './mailboxes';
-import { consume, CREATE_LIMITS } from './rate-limit';
+import { ATTEMPT_LIMITS, attempt, attemptAll, consume, CREATE_LIMITS } from './rate-limit';
 import { runtime } from './runtime';
 
 const routes = authRoutes(runtime);
@@ -25,6 +26,8 @@ const CreateSchema = z.object({
   localPart: z.string().trim().min(1).max(64),
   domain: z.string().trim().min(3).max(253),
   displayName: z.string().trim().min(1).max(200).optional(),
+  /** Answer of the captcha widget, used once at creation; the control plane verifies it (absent while the captcha is off). */
+  captchaToken: z.string().min(1).max(4096).optional(),
 });
 
 function problem(
@@ -32,10 +35,25 @@ function problem(
   code: string,
   title: string,
   details: Record<string, unknown> = {},
+  headers: Record<string, string> = {},
 ): Response {
   return Response.json(
     { type: `https://docs.danaco-nexus.pl/problems/${code}`, title, status, ...details },
-    { status, headers: { 'content-type': 'application/problem+json', 'cache-control': 'no-store' } },
+    {
+      status,
+      headers: { 'content-type': 'application/problem+json', 'cache-control': 'no-store', ...headers },
+    },
+  );
+}
+
+/** 429 for a check that was tried too often; `Retry-After` tells the browser when to try again. */
+function tooManyAttempts(retryAfterSeconds: number): Response {
+  return problem(
+    429,
+    'too-many-attempts',
+    'Too many attempts',
+    { retryAfterSeconds },
+    { 'retry-after': String(retryAfterSeconds) },
   );
 }
 
@@ -61,7 +79,13 @@ const session = (request: Request) => readCookie(request.headers.get('cookie'), 
 
 /** `GET /api/mailboxes` — the signed-in person's mailboxes and the domains offered to them. */
 export function mailboxes(request: Request): Promise<Response> {
-  const { mailboxes: context, domains: offered, webmailUrl, homeAccountUrl, homeSecurityUrl } = runtime();
+  const {
+    mailboxes: context,
+    domains: offered,
+    webmailUrl,
+    homeAccountUrl,
+    homeSecurityUrl,
+  } = runtime();
   return guarded(async () => {
     const sessionId = session(request);
     const owned = (await domains(context, sessionId, { kind: 'list' })) as {
@@ -75,16 +99,24 @@ export function mailboxes(request: Request): Promise<Response> {
       webmailUrl,
       homeAccountUrl,
       homeSecurityUrl,
+      captchaSiteKey: await captchaSiteKey(context, sessionId),
     };
   });
 }
 
 /** `GET /api/availability?localPart=…&domain=…` — live check while the person types. */
-export function availability(request: Request): Promise<Response> {
+export async function availability(request: Request): Promise<Response> {
+  const { mailboxes: context, counters } = runtime();
   const query = new URL(request.url).searchParams;
+  // The check shows whether an address is taken, so it is counted like an attempt: per session and per address.
+  const counted = await attemptAll(counters, [
+    { limit: ATTEMPT_LIMITS.availability, key: session(request) ?? 'anonymous' },
+    { limit: ATTEMPT_LIMITS.availabilityIp, key: clientAddress(request) },
+  ]);
+  if (!counted.allowed) return tooManyAttempts(counted.retryAfterSeconds);
   return guarded(() =>
     checkAvailability(
-      runtime().mailboxes,
+      context,
       session(request),
       query.get('localPart') ?? '',
       query.get('domain') ?? '',
@@ -150,6 +182,11 @@ export async function domainRoute(request: Request, name?: string, verify = fals
   if (crossSiteRejected(request, publicOrigin))
     return problem(403, 'cross-site', 'Cross-site request refused');
   const sessionId = session(request);
+  // Verifying and adding make the platform look up the person's DNS, so they are counted per session.
+  if ((name && verify) || (!name && request.method === 'POST')) {
+    const counted = await attempt(runtime().counters, ATTEMPT_LIMITS.domain, sessionId ?? clientAddress(request));
+    if (!counted.allowed) return tooManyAttempts(counted.retryAfterSeconds);
+  }
   if (name && verify) return guarded(() => domains(context, sessionId, { kind: 'verify', name }));
   if (name && request.method === 'DELETE')
     return guarded(async () => {

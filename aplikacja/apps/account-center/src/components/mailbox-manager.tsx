@@ -17,6 +17,8 @@ interface Overview {
   domains: string[];
   webmailUrl: string;
   homeSecurityUrl: string;
+  /** Site key of the captcha widget; null while the captcha is off. */
+  captchaSiteKey?: string | null;
 }
 
 const HEADERS = { 'content-type': 'application/json', 'x-requested-with': 'nexus' };
@@ -72,7 +74,15 @@ export function MailboxManager({
       return <RedirectNotice t={t} address={created.address} webmailUrl={current.webmailUrl} automatic />;
     }
     if (current.mailboxes.length === 0) {
-      return <FirstRun t={t} domains={current.domains} displayName={name} onCreated={mailboxCreated} />;
+      return (
+        <FirstRun
+          t={t}
+          domains={current.domains}
+          displayName={name}
+          captchaSiteKey={current.captchaSiteKey}
+          onCreated={mailboxCreated}
+        />
+      );
     }
     return (
       <>
@@ -96,6 +106,7 @@ export function MailboxManager({
           domains={current.domains}
           displayName={name}
           heading={t.create}
+          captchaSiteKey={current.captchaSiteKey}
           onCreated={mailboxCreated}
         />
         <GroupManager t={t} domains={current.domains} />

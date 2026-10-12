@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { ReactElement } from 'react';
+import { type ReactElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { THEME_NAMES } from '../themes.js';
 import { AssistantPanel } from './assistant-panel.js';
@@ -21,7 +21,7 @@ import { Skeleton, SkeletonList } from './skeleton.js';
 import { Tabs } from './tabs.js';
 import { TaskList } from './task-list.js';
 import { createNativeTheme, ThemeProvider, useTheme } from './theme.js';
-import { AccessibilityInfo } from './test-support/react-native-stub.js';
+import { accessibilityAction, AccessibilityInfo, longPress } from './test-support/react-native-stub.js';
 import { fixtureTokens } from './test-support/tokens.js';
 import { defaultToastDuration, ToastProvider, useToast } from './toast.js';
 import { Toolbar, ToolbarButton, ToolbarSeparator } from './toolbar.js';
@@ -624,6 +624,115 @@ describe('MessageList', () => {
   it('shows the empty message', () => {
     renderThemed(<MessageList messages={[]} labels={labels} onOpen={() => undefined} />);
     expect(screen.getByText('Skrzynka jest pusta')).toBeTruthy();
+  });
+
+  describe('selection and row actions', () => {
+    const archive = { id: 'archive', label: 'Archiwizuj' };
+    const remove = { id: 'delete', label: 'Usuń', tone: 'danger' as const };
+    const selectionLabels = {
+      count: (count: number) => `Zaznaczono: ${count}`,
+      clear: 'Wyczyść zaznaczenie',
+      select: 'Zaznacz',
+      deselect: 'Odznacz',
+    };
+    const first = 'Nieprzeczytana, Anna Kowalska, Faktura marzec, 14:32, Oznaczona, Z załącznikiem';
+    const second = 'Jan Nowak, (bez tematu), wczoraj';
+
+    /** The list with the selection kept by the test, as the application does. */
+    function Harness({
+      onAction,
+      onOpen,
+    }: {
+      onAction: (id: string, ids: readonly string[]) => void;
+      onOpen: (id: string) => void;
+    }) {
+      const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
+      return (
+        <MessageList
+          messages={messages}
+          labels={labels}
+          onOpen={onOpen}
+          rowActions={{
+            start: archive,
+            end: remove,
+            onAction: (action, id) => {
+              onAction(action, [id]);
+            },
+          }}
+          selection={{
+            selectedIds,
+            onToggle: (id) => {
+              setSelectedIds((current) => {
+                const next = new Set(current);
+                if (!next.delete(id)) next.add(id);
+                return next;
+              });
+            },
+            onClear: () => {
+              setSelectedIds(new Set());
+            },
+            actions: [archive, remove],
+            onAction,
+            labels: selectionLabels,
+          }}
+        />
+      );
+    }
+
+    it('selects several messages by a long press, then a press toggles instead of opening', () => {
+      const onOpen = vi.fn();
+      renderThemed(<Harness onAction={() => undefined} onOpen={onOpen} />);
+      expect(screen.queryByText('Zaznaczono: 1')).toBeNull();
+      act(() => {
+        longPress(screen.getByRole('button', { name: first }));
+      });
+      expect(screen.getByText('Zaznaczono: 1')).toBeTruthy();
+      expect(screen.getByRole('button', { name: first }).getAttribute('aria-selected')).toBe('true');
+      fireEvent.click(screen.getByRole('button', { name: second }));
+      expect(onOpen).not.toHaveBeenCalled();
+      expect(screen.getByText('Zaznaczono: 2')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: first }));
+      expect(screen.getByText('Zaznaczono: 1')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Wyczyść zaznaczenie' }));
+      expect(screen.queryByText(/Zaznaczono/)).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: second }));
+      expect(onOpen).toHaveBeenCalledWith('m2');
+    });
+
+    it('runs a bar action on the selected messages without any gesture', () => {
+      const onAction = vi.fn();
+      renderThemed(<Harness onAction={onAction} onOpen={() => undefined} />);
+      act(() => {
+        longPress(screen.getByRole('button', { name: first }));
+      });
+      fireEvent.click(screen.getByRole('button', { name: second }));
+      fireEvent.click(screen.getByRole('button', { name: 'Archiwizuj' }));
+      expect(onAction).toHaveBeenCalledWith('archive', ['m1', 'm2']);
+    });
+
+    it('offers swipe actions and selecting as accessibility actions of a row', () => {
+      const onAction = vi.fn();
+      renderThemed(<Harness onAction={onAction} onOpen={() => undefined} />);
+      const row = screen.getByRole('button', { name: first });
+      expect(row.getAttribute('data-actions')).toBe('archive delete select');
+      act(() => {
+        accessibilityAction(row, 'delete');
+      });
+      expect(onAction).toHaveBeenCalledWith('delete', ['m1']);
+      act(() => {
+        accessibilityAction(row, 'select');
+      });
+      expect(screen.getByText('Zaznaczono: 1')).toBeTruthy();
+      expect(screen.getByRole('button', { name: first }).getAttribute('data-actions')).toBe(
+        'archive delete deselect',
+      );
+    });
+
+    it('behaves as before without selection and row actions', () => {
+      renderThemed(<MessageList messages={messages} labels={labels} onOpen={() => undefined} />);
+      expect(screen.getByRole('button', { name: second }).getAttribute('data-actions')).toBeNull();
+      expect(screen.getByRole('button', { name: second }).getAttribute('aria-selected')).toBeNull();
+    });
   });
 });
 
