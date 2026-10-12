@@ -6,7 +6,9 @@ const planCode = z.enum(['free', 'standard', 'premium', 'professional', 'ultra',
 const common = {
   id: z.uuid(),
   sub: z.uuid(),
-  czas: z.iso.datetime({ offset: true }),
+  // Not interpreted here, so not checked for its format: Home treats 422 as a permanent refusal and stops
+  // retrying, and an account whose data must go cannot depend on how Home writes a timestamp.
+  czas: z.string().min(1),
 };
 
 /**

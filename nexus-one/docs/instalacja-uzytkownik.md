@@ -1,7 +1,7 @@
 # Instalacja Nexus One
 
 Instrukcja dla użytkownika. Pakiety pojawią się na stronie produktu w Nexus Home po opublikowaniu wydania; do tego
-czasu adresy poniżej nie wskazują jeszcze gotowych plików. Do logowania potrzebne jest konto Danaco Nexus.
+czasu adresy poniżej nie wskazują jeszcze gotowych plików. Do logowania potrzebne jest konto Nexus z adresem `@nexus.mail.pl`, które zakłada się w Nexus Home.
 
 ## Windows
 1. Pobierz instalator ze strony produktu i sprawdź jego sumę SHA-256 z wykazu na stronie.
