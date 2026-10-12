@@ -1,76 +1,127 @@
-# Indeks decyzji architektonicznych (ADR)
+# Nexus One — Rejestr decyzji
 
-Pełne ADR w formacie MADR: `docs/adr/`.
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-| ADR | Tytuł | Streszczenie | Status |
-|---|---|---|---|
-| [0001](docs/adr/0001-chromium-overlay-model.md) | Model forka Chromium: nakładka (łatki + nadpisania) na przypiętą wersję | Przeglądarka jako nakładka (łatki, nadpisania, `//nexus`) na przypiętą wersję Chromium zamiast kopii drzewa. | zaakceptowana |
-| [0002](docs/adr/0002-browser-ui-views-and-webui-lit.md) | Interfejs przeglądarki: rama natywna w Views, strony wewnętrzne jako WebUI (Lit + Mojo) | Rama natywna w Views (C++), strony wewnętrzne jako WebUI Lit + Mojo, kolory z tokenów przez mikser. | zaakceptowana |
-| [0003](docs/adr/0003-no-electron.md) | Electron nie jest używany | Electron nie jest używany — każda funkcja ma odpowiednik w Chromium. | zaakceptowana |
-| [0004](docs/adr/0004-web-portals-react-tailwind.md) | Portale webowe: React + Tailwind CSS na wspólnych tokenach | Portale jako statyczne SPA React + Tailwind na zmiennych CSS z tokenów. | zaakceptowana |
-| [0005](docs/adr/0005-sync-protocol-server.md) | Synchronizacja: serwer protokołu Chromium Sync z szyfrowaniem E2E danych wrażliwych | Serwer protokołu Chromium Sync; hasła i dane wrażliwe szyfrowane E2E kluczem Nigori klienta. | zaakceptowana |
-| [0006](docs/adr/0006-backend-nestjs-postgres-redis.md) | Backend: NestJS, PostgreSQL, Redis (Valkey), bezstanowe kontenery, gotowość multi-region | NestJS/Fastify, Drizzle, PostgreSQL 18, Valkey 9, zod, pino, OpenTelemetry; region jako parametr. | zaakceptowana |
-| [0007](docs/adr/0007-updater.md) | Nexus Updater: Omaha 4 (`//chrome/updater`) na Windows i macOS, repozytoria APT/RPM na Linux | `//chrome/updater` (Omaha 4, CUP) na Windows i macOS, APT/RPM z GPG na Linux. | zaakceptowana |
-| [0008](docs/adr/0008-extensions-mv3-cws.md) | Rozszerzenia: pełna zgodność z Manifest V3 i instalacja z Chrome Web Store | Pełna zgodność MV3 i instalacja z Chrome Web Store (jedyny zachowany kontakt z Google obok CRLSet). | zaakceptowana |
-| [0009](docs/adr/0009-assistant-naming.md) | Nazwa „Nexus Copilot” — identyfikatory techniczne `assistant` | Identyfikatory techniczne `assistant`; nazwa „Nexus Copilot” tylko w zasobach tekstowych. | zastąpiona w części nazwy przez 0043 (nazwa „Nexus Copilot” wypada; identyfikatory `assistant` zostają) |
-| [0010](docs/adr/0010-no-google-services.md) | Brak kluczy Google API i usług Google | Brak kluczy Google API; Sync, metryki, tłumaczenie, Safe Browsing, wyszukiwarka domyślna zastąpione lub wyłączone. | zaakceptowana |
-| [0011](docs/adr/0011-nexus-url-scheme.md) | Schemat `nexus://` dla stron wewnętrznych | `nexus://` jako alias wyświetlania `chrome://` (wzorzec Edge/Brave). | zaakceptowana |
-| [0012](docs/adr/0012-sync-module-placement.md) | Serwer Sync jako moduł `nexus-account`, wdrażany jako osobny proces | Serwer Sync jako moduł `nexus-account` z osobnym punktem wejścia i Deploymentem. | zaakceptowana |
-| [0013](docs/adr/0013-custom-sync-types.md) | Własne typy synchronizacji: kolekcje i workspace'y | Kolekcje i workspace'y jako własne typy Sync w polach `EntitySpecifics` 500000001/500000002. | zastąpiona przez 0027 |
-| [0014](docs/adr/0014-proprietary-codecs-widevine.md) | Widevine i kodeki własnościowe: domyślnie wyłączone, włączane flagami GN | Kodeki własnościowe i Widevine wyłączone domyślnie; flagi GN i procedura włączenia. | zaakceptowana |
-| [0015](docs/adr/0015-auth-tokens.md) | Tokeny: JWT EdDSA z JWKS, refresh token z rotacją i wykrywaniem ponownego użycia | JWT EdDSA z JWKS i rotacją kluczy; refresh token z rotacją i wykrywaniem ponownego użycia. | zaakceptowana |
-| [0016](docs/adr/0016-local-stack-without-containers.md) | Testy integracyjne: Testcontainers z natywnym zapleczem zastępczym | Testcontainers dla testów integracyjnych (natywne zaplecze wycofane po instalacji Dockera). | zastąpiona (aktualizacja w treści) |
-| [0017](docs/adr/0017-logo-direction.md) | Znak Nexus One: kierunek „Ciągła N” (złożona wstęga) | Wybrany na podstawie ważonej oceny 4 kierunków (16 px, monochrom, unikalność, skalowalność). | zastąpiona przez 0020 |
-| [0018](docs/adr/0018-frontend-toolchain.md) | Narzędzia frontendowe: TypeScript 6.0, Vitest 5 w trybie przeglądarkowym, pnpm | TS 6 ze względu na typescript-eslint; komponenty testowane w prawdziwym Chromium. | zaakceptowana |
-| [0019](docs/adr/0019-browser-authentication.md) | Uwierzytelnianie przeglądarki: endpointy OAuth2 zgodne z Gaia i wbudowana konfiguracja Gaia | Account jako serwer OAuth 2.1 dla klienta przeglądarki; Sync i tokeny obsługuje kod upstream. | zaakceptowana |
-| [0021](docs/adr/0021-sync-end-to-end-passphrase.md) | Szyfrowanie E2E w Sync: obowiązkowe hasło synchronizacji dla danych wrażliwych | Serwer wydaje klucze keystore, ale typy wrażliwe przyjmuje tylko przy `CUSTOM_PASSPHRASE` i polu `encrypted`. | zaakceptowana |
-| [0022](docs/adr/0022-shared-service-kit.md) | Wspólny `@nexus/service-kit` dla usług w osobnych repozytoriach | Zależność od źródła (`link:`) w pracy i CI; wersja z GitHub Packages w wydaniach. | zastąpiona przez 0043 (osobne repozytoria usług wycofane; `service-kit` zostaje pakietem w `sync/packages`) |
-| [0023](docs/adr/0023-portal-origin-and-service-tokens.md) | Portale na wspólnym originie i tokeny usług wydawane przez Account | `my.<domena>` z `/`, `/cloud/`, `/assistant/`; `POST /v1/auth/service-token` wymienia token portalu na `aud` usługi. | zastąpiona przez 0051 (portale usunięte) |
-| [0024](docs/adr/0024-cloud-storage-encryption-and-scanning.md) | Nexus Cloud: szyfrowanie segmentowe, tus na S3 multipart, ClamAV | Segmenty 64 KiB AES-256-GCM kluczem konta (odczyt zakresów), tus 1.0, skan INSTREAM przed udostępnieniem pobrania. | zastąpiona przez 0041 i 0043 (usługa wycofana, kod usunięty 11.10) |
-| [0025](docs/adr/0025-assistant-gateway.md) | Brama modeli asystenta: adaptery, fallback, SSE, klucze użytkowników | Izomorficzne adaptery `fetch`, fallback tylko przed pierwszą deltą, zdarzenia `meta/delta/error/done`, limity i kolejka w Valkey, klucze szyfrowane KEK. | zastąpiona przez 0043 (usługa wycofana, kod usunięty 11.10) |
-| [0026](docs/adr/0026-webui-build-and-side-panel.md) | Strony WebUI Nexus i sidebar | Lit + DS budowane Vite w `webui/`, pakowane GRIT; `WebUIMessageHandler` do przeglądarki; sidebar na `SidePanelRegistry` upstream z wpisami Nexus. | zaakceptowana |
-| [0027](docs/adr/0027-collections-sync-via-preferences.md) | Synchronizacja kolekcji przez PREFERENCES | Pref `nexus.collections` na allowliście syncable (id 190000, wymaga historii), bez zmian serwera Sync. | zaakceptowana |
-| [0028](docs/adr/0028-profile-kinds-and-family-filter.md) | Rodzaje profili i filtr rodzinny | `nexus.profile.kind`; profil rodzinny filtrowany `NavigationThrottle` (blocklist/allowlist hostów), biznesowy przez polityki Chromium + SSO. | zaakceptowana; filtr rodzinny zastąpiony przez 0059 |
-| [0029](docs/adr/0029-update-server.md) | Serwer aktualizacji Omaha 4 z CUP | `node:http` + zod, katalog wydań w JSON, CUP P-256; klient wybiera klucz Nexus tylko dla hosta serwera Nexus (CWS zostaje na kluczu upstream). | zaakceptowana |
-| [0030](docs/adr/0030-new-tab-page.md) | Strona nowej karty Nexus One | Własna strona WebUI (Lit + DS) jako `chrome://newtab` zamiast NTP upstream zależnego od usług Google; Home = nowa karta. | zaakceptowana |
-| [0031](docs/adr/0031-welcome-page.md) | Strona powitalna i wybór rodzaju profilu | `chrome://nexus-welcome` przy pierwszym uruchomieniu; rodzaj profilu zmienialny ze strony tylko w profilu osobistym. | zaakceptowana |
-| [0032](docs/adr/0032-save-downloads-to-cloud.md) | Zapis pobranych plików do Nexus Cloud | Most `listDownloads`/`readDownload` (GUID, ≤64 MB), przycisk „Zapisz w Cloud” w panelu, przesyłanie tus. | zaakceptowana |
-| [0033](docs/adr/0033-family-parent-panel.md) | Panel rodzica i dostarczanie filtra rodzinnego | Kod zaproszenia; filtr w `family_filters`, zapisywany przez serwer jako PREFERENCES w Sync dziecka, odtwarzany po resecie, commit dziecka → CONFLICT. | zastąpiona w części panelu i dostarczania przez 0059 |
-| [0034](docs/adr/0034-service-endpoint-switches.md) | Przełączniki adresów usług w czasie uruchomienia | `--nexus-account-origin`, `--nexus-sync-url`, `--nexus-portal-origin`, `--nexus-assistant-api`, `--nexus-cloud-api`; tylko https albo http pętli zwrotnej. | zaakceptowana |
-| [0035](docs/adr/0035-webui-network-access.md) | Dostęp paneli WebUI do sieci | Tylko panele Cloud i asystenta na liście `IsWebUIAllowedToMakeNetworkRequests`; zakres ogranicza CSP `connect-src`. | zaakceptowana |
-| [0020](docs/adr/0020-logo-danaco-nexus-family.md) | Znak Nexus One w rodzinie Danaco Nexus: kierunek „Brama” | Kafel, Aurora, grubość, punkt i Figtree z Danaco Nexus; łuk rodzica domknięty podstawą; geometria w `draw.ts`. | zastąpiona przez 0042 |
-| [0036](docs/adr/0036-pnpm-supply-chain-policies.md) | Polityki łańcucha dostaw pnpm | `blockExoticSubdeps`, `minimumReleaseAge` 1 doba, `trustPolicy: no-downgrade` z dwoma wyjątkami; sprawdzane `--frozen-lockfile`. | zaakceptowana |
-| [0037](docs/adr/0037-cloud-edit-share-links.md) | Edycja pliku przez link udostępnienia (CL-04) | Uprawnienie `edit` tylko dla pliku, plan właściciela zapisany w linku, `PUT` treści tworzy nową wersję torem tus. | zastąpiona przez 0043 (udostępnienia chmury Nexusa) |
-| [0038](docs/adr/0038-sidebar-module-access.md) | Dostęp do modułów sidebara z menu i klawiatury | Podmenu „Nexus One” w menu aplikacji i skróty `Alt+Shift+1…5`; wdrożenie po budowie oficjalnej. | zaakceptowana |
-| [0039](docs/adr/0039-windows-cross-build-and-test-machine.md) | Budowa Windows na serwerze Linux i maszyna testowa Windows | MSVC + Windows SDK pobrane od Microsoftu do `/danaco-nexus/danaco-programs/kod/msvc`, pakiet Chromium składany na serwerze; Windows 11 w KVM (`maszyna-windows`) do uruchamiania i klikania. | zaakceptowana |
-| [0040](docs/adr/0040-owner-decisions-2026-09-30.md) | Decyzje właściciela z 30.09 | Linux+Windows+macOS+Android; usługi na `danaco-nexus` (systemd + Docker Compose + Caddy, bez Helm i Terraform od 12.10.2026); otwarte listy zagrożeń + Google SB opt-in; klucze CUP/OpenPGP generowane na serwerze; Android rdzeń + usługi, Play + APK. | zaakceptowana |
-| [0041](docs/adr/0041-single-account-with-danaco-nexus.md) | Jedno konto z Danaco Nexus | Jedno konto Danaco Nexus; pliki przez API plików Nexusa (`/api/cloud`), własny magazyn `nexus-cloud` wycofany; usługi w `danaco-nexus.pl`. | zaakceptowana |
-| [0042](docs/adr/0042-start-page-and-toolbar-design.md) | Strona startowa z rozmową z Nexus i pasek narzędzi | Nowa karta wg makiety (animacja, znak, rozmowa z asystentem, kafelki, karty), sieć dla nowej karty, przypięte przyciski Nexus, bez paska kluczy Google. | zaakceptowana (znak Satelita·Laguna, pasek modułów, ustawienia strony) |
-| [0043](docs/adr/0043-connected-nexus-suite.md) | Nexus One w pakiecie połączonych aplikacji Nexus | Ten sam asystent (rozmowy Nexusa), te same pliki i konto; Nexus One zachowuje tylko Sync, OAuth/Gaia i aktualizacje; `nexus-cloud` i `nexus-copilot` wycofane. | zaakceptowana |
-| [0044](docs/adr/0044-protection-open-threat-lists.md) | Ochrona z otwartych list zagrożeń | URLhaus + Phishing.Database scalane przez serwer aktualizacji, lista pobierana przez przeglądarkę raz na dobę, blokada hosta stroną ostrzeżenia Nexus; Google SB opt-in czeka na klucz. | zaakceptowana |
-| [0045](docs/adr/0045-nexus-oidc-in-the-browser.md) | Logowanie przeglądarki kontem Nexus (OIDC) i dostęp stron do API | `NexusAccountService` (PKCE, `nexus-one-desktop`, rotacja tokenu, OSCrypt), `nexus_issuer`/`--nexus-issuer`, lista dostępu CORS stron WebUI na API Nexusa, panel Cloud na `/api/cloud`, szukanie plików i ostatnie pliki na nowej karcie. | zaakceptowana |
-| [0046](docs/adr/0046-nexus-one2-staging-services.md) | Usługi nexus-one2 na przedsionku i jedno logowanie | Konto/Gaia + wymiana tokenu, Sync i serwer aktualizacji z listą zagrożeń pod `test.danaco-nexus.pl/nexus-one2/*` (systemd + compose); klucze CUP v2 i OpenPGP; logowanie Nexusa ustawia konto Chromium Sync; PATCH = 1000 + wydanie. | zaakceptowana |
-| [0047](docs/adr/0047-closing-owner-gaps.md) | Domknięcie luk z decyzji właściciela | Edycja plików tekstowych w panelu Cloud (If-Match SHA-256, konflikt), karta „Dziś w kalendarzu” (`nexus.calendar`), repozytorium apt podpisane kluczem pakietów (`/repo/`), przełącznik Google Safe Browsing aktywny tylko z kluczem Google API. | zaakceptowana |
-| [0048](docs/adr/0048-nexus-profile-policies.md) | Zasady profilu z konta Nexus jako zasady Chromium | `GET /api/nexus-one/zasady-profilu` (`nexus.browser_policy`) → `ProfilePolicyProvider` w miejscu zasad chmurowych Google (łatka 160), zapis w katalogu profilu, odświeżanie co 3 h, „Zarządzany przez” w ustawieniach; wylogowanie nie zdejmuje zasad. | zaakceptowana |
-| [0049](docs/adr/0049-nexus-keyword-in-address-bar.md) | „@nexus” w pasku adresu | Wpis `@gemini` pakietu startowego zastąpiony `@nexus` (łatka 170) → `chrome://nexus-newtab/?ask=`; nowa karta od razu pyta asystenta; dane pakietu w wersji 14. | zaakceptowana |
-| [0050](docs/adr/0050-windows-auto-update.md) | Automatyczne aktualizacje Windows | Oznaczony `UpdaterSetup.exe` (Nexus One Updater) instaluje i aktualizuje przeglądarkę z serwera aktualizacji; rejestracja w updaterze przez `install_static` (ścieżki `Software\Danaco\Update`), własne GUID-y COM, wpisy `releases.json` z instalatorem w `/repo/windows/`. | proponowana (kod i skrypty w repozytorium; GUID-y COM i sprawdzenie w maszynie Windows otwarte) |
-| [0052](docs/adr/0052-no-appimage.md) | Brak formatu AppImage | Linux dostaje `.deb`, `.rpm` i `.tar.xz` z podpisanych repozytoriów; AppImage nie jest wytwarzany. | zaakceptowana (decyzja właściciela 12.10.2026) |
-| [0051](docs/adr/0051-accounts-only-in-nexus-home.md) | Konta wyłącznie w Nexus Home | Weryfikacja JWKS Home i pytanie `/api/dostep` przy wymianie i odświeżeniu sesji, Sync przyjmuje tokeny Home, konto lokalne przypięte do `sub`; usunięte hasła, MFA, passkeys, SSO, płatności, poczta i portal; zmienne `NEXUS_HOME_*`. | zaakceptowana |
-| [0053](docs/adr/0053-webui-visual-pattern.md) | Wzorzec wizualny stron WebUI, motywy na stronach, ostrzeżenie ochrony | Wzorcem jest nowa karta (`docs/design/wzorzec-nowa-karta.md`); odmiana ciemna (AMOLED, Północ) dociera do stron przez `data-nx-theme`; ostrzeżenie to strona `nexus://protection-warning` z „Wróć”, „Przejdź mimo to”, „Zgłoś błąd” (`POST /protection/report`). | proponowana (wygląd z podglądu; akceptuje właściciel) |
-| [0054](docs/adr/0054-assistant-models-documents-plan.md) | Asystent: modele wybiera Nexus, dokumenty jako pliki, plan z uprawnień | API Nexusa nie ma wyboru modelu; PDF i pliki z komputera idą do rozmowy przez Cloud; plan i kredyty z `/api/nexus-one/uprawnienia` przy otwarciu ustawień i co 15 minut. | proponowana (P-K2 czeka) |
-| [0055](docs/adr/0055-profile-backup-options.md) | Kopia profilu: stan i warianty | Dziś jawny JSON w Cloud bez przywracania; warianty A (przywracanie), B (rezygnacja), C (szyfrowanie); rekomendacja A teraz, C w fali bezpieczeństwa. | proponowana (P-K3) |
-| [0056](docs/adr/0056-macos-build-and-signing.md) | Budowa, podpis i notaryzacja na macOS | Budowa na Macu lub runnerze (warianty A–D), podpis Developer ID i notaryzacja potokiem `sign_chrome.py` z sekretami w plikach, `enable_updater` i klucze Keystone (łatka 210); skrypt publikacji macOS niepisany. | proponowana (P-01) |
-| [0057](docs/adr/0057-first-release-platforms.md) | Platformy i formaty pierwszego wydania | Windows ARM64 i Linux arm64: argumenty GN i pakowanie gotowe, brak budowy i sprzętu do prób; rekomendacja: pierwsze wydanie bez ARM, AppImage wykreślony (ADR-0052, zaakceptowana 12.10.2026). | proponowana (P-02) |
-| [0058](docs/adr/0058-chromium-update-procedure.md) | Procedura przejścia na nową wersję Chromium | `update-chromium.py`: `check` (terminy 7 dni i 48 h), `conflicts` (próba łatek na plikach nowego wydania), `bump`; szablony jednostki i timera. | proponowana (kontrola i raport uruchomione; pierwsze przeniesienie łatek: ADR-0073) |
-| [0059](docs/adr/0059-families-and-organisations-in-nexus.md) | Rodziny i organizacje w Nexusie, zasady jako zasady Chromium | Organizacje i rodziny prowadzi Nexus (etap E5), panel w panelu konta Nexus Home (Home woła Nexusa i Sync przez pętlę zwrotną z sekretem); filtr dziecka i zasady organizacji docierają jako zasady Chromium z `zasady-profilu`; zastępuje ADR-0033 w części panelu i dostarczania | zaakceptowana tylko w części „dane starych rodzin w Sync zostają” (pozycja 31); reszta proponowana |
-| [0060](docs/adr/0060-child-screen-time-control.md) | Kontrola czasu u dziecka | Zasady Chromium nie obsługują limitu czasu poza ChromeOS (`UsageTimeLimit`); przyjęty wariant: okno godzin dostępu w filtrze nawigacji (`access_windows` w odpowiedzi zasad profilu, strona `access-blocked`); Nexus nie wysyła jeszcze pola (W5/W6) | zaakceptowana (niezbudowane) |
-| [0061](docs/adr/0061-enterprise-deployment-templates.md) | Szablony zasad i instalator MSI dla administratorów IT | ADMX/ADML, `.reg`, `.mobileconfig` i JSON generowane z katalogu zasad Nexusa; MSI (WiX 4) osadza instalator przeglądarki, wersja `MAJOR.(PATCH-1000).BUILD`; PKG poza etapem | zaakceptowana w zakresie kluczy i updatera (ADR-0075, ADR-0076); generator wykonany, MSI niezbudowany |
-| [0062](docs/adr/0062-access-plan-and-leftover-account-tables.md) | Dostęp do Sync a plan płatny; pozostałości kont w Sync | Dostęp (pozycja 20) wymaga `dostep` z Home, plan płatny (pozycja 21) egzekwuje API Nexusa przez 402; Sync nie ma bramki planu; punkty `/v1/me/*` i tabele kont zostają | proponowana |
-| [0063](docs/adr/0063-backchannel-logout-receiver-in-sync.md) | Odbiorca wylogowania jednokrotnego w Sync | `POST /oauth2/backchannel-logout`: podpis JWKS Home, `iss`, `aud`, `events`, brak `nonce`, jednorazowość po `jti`; `sid` kończy sesję Home, samo `sub` wszystkie sesje konta | proponowana |
-| [0070](docs/adr/0070-immediate-account-erasure.md) | Natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home | `POST /wewnetrzne/konta/{sub}/usun` kasuje konto z wszystkimi danymi i dziennikiem audytowym, bez karencji i bez wpisu o usunięciu | zaakceptowana |
-| [0071](docs/adr/0071-lapse-of-payment-and-sync-data.md) | Brak opłaty subskrypcji a dane Sync | Dane Sync (zakładki, hasła, kolekcje) są w planie bezpłatnym, więc zdarzenie „dane ponad plan bezpłatny” nie usuwa nic w Nexus One; konto zostaje | zaakceptowana w części decyzji 36 |
-| [0072](docs/adr/0072-browser-account-is-the-home-account.md) | Konto przeglądarki to konto Home z adresem @nexus.mail.pl | Przeglądarka nie rejestruje kont; „Załóż konto” otwiera rejestrację w Nexus Home | zaakceptowana |
-| [0073](docs/adr/0073-chromium-156.md) | Przejście na Chromium 156.0.8078.25 | Pin, 6 łatek przeniesionych na kontekst 156, 16 sprawdzonych czytaniem kontekstu, dryf API poprawiony; bez budowy. | zaakceptowana (niepotwierdzone budową) |
-| [0074](docs/adr/0074-releases-through-the-local-gate.md) | Wydania Nexus One przez lokalną bramkę skryptów wydań, bez GitHub Actions | Bramka `zbuduj.sh nexus-one` obejmuje `sync/`, serwer aktualizacji, WebUI przeglądarki, skrypty wdrożenia i stos compose; Chromium sprawdza się na maszynach budujących; brak workflowów | zaakceptowana |
-| [0075](docs/adr/0075-own-windows-policy-key.md) | Własny klucz zasad Windows `Software\Policies\Danaco\NexusOne` | Łatka 090 zmienia `kRegistryChromePolicyKey`; szablony ADMX/.reg do nowego klucza; migracja ze starego klucza w dokumentacji administratora. | zaakceptowana (niepotwierdzone budową) |
-| [0076](docs/adr/0076-msi-with-updater.md) | MSI instaluje też Nexus One Updater, wyłączalny zasadą grupy | `UpdaterSetup.exe` w MSI po przeglądarce; `INSTALL_UPDATER=0`; zasady `Software\Policies\Danaco\Update` w szablonie `nexus-one-updater.admx`. | zaakceptowana (niezbudowane) |
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Rejestr decyzji |
+| **Klasa dokumentu** | Nawigacja |
+| **Odbiorcy** | właściciel produktu · deweloper · architekt |
+| **Przeznaczenie** | Wykazuje decyzje architektoniczne i produktowe Nexus One zapisane w katalogu `docs/adr/`, z krótkim stanem każdej. |
+| **Zakres** | 70 decyzji z katalogu `docs/adr/`, ich stan i jednozdaniowe streszczenie |
+| **Poza zakresem** | treść decyzji — dokumenty w katalogu `docs/adr/`; wymagania — [Wymagania produktu](docs/architecture/prd.md) |
+| **Dokument nadrzędny** | [Dokumentacja Nexus One](docs/README.md) |
+| **Dokumenty powiązane** | [Decyzje (katalog)](docs/adr/README.md) · [Wymagania produktu](docs/architecture/prd.md) · [Stan weryfikacji](docs/validation/gates.md) |
+| **Źródła normatywne** | metryki dokumentów w `docs/adr/` |
+| **Zasada nadrzędna** | Pełny stan decyzji opisuje dokument decyzji; ten rejestr tylko do niego odsyła. |
+
+---
+
+## Spis treści
+
+1. [Sposób czytania](#1-sposób-czytania)
+2. [Wykaz decyzji](#2-wykaz-decyzji)
+
+---
+
+## 1. Sposób czytania
+
+Każda decyzja jest osobnym dokumentem w katalogu `docs/adr/`; numer w nazwie pliku porządkuje kolejność powstania i nie jest identyfikatorem do przywoływania w tekście (w tekście odsyła się nazwą decyzji
+z odsyłaczem). Stany: „Przyjęta” (obowiązuje), „Przyjęta w części” (część zastąpiona późniejszą decyzją), „Proponowana” (czeka na właściciela), „Zastąpiona” (obowiązuje inna decyzja).
+
+---
+
+## 2. Wykaz decyzji
+
+| Decyzja | Stan | Streszczenie |
+|---|---|---|
+| [Model nakładki na Chromium](docs/adr/0001-chromium-overlay-model.md) | Przyjęta | Ustala sposób utrzymywania zmian Nexus One względem drzewa Chromium: nakładka łatek, nadpisań i własnego kodu na przypiętą wersję. |
+| [Interfejs przeglądarki: rama w Views, strony w WebUI](docs/adr/0002-browser-ui-views-and-webui-lit.md) | Przyjęta | Ustala technologię każdej warstwy interfejsu przeglądarki: rama natywna w Views, strony wewnętrzne w WebUI z Lit i Mojo. |
+| [Brak Electrona](docs/adr/0003-no-electron.md) | Przyjęta | Rozstrzyga, że żaden komponent Nexus One nie używa Electrona, i wskazuje odpowiedniki w drzewie Chromium. |
+| [Portale webowe w React i Tailwind (zastąpione)](docs/adr/0004-web-portals-react-tailwind.md) | Zastąpiona | Zachowuje pierwotną decyzję o portalach webowych Nexus One i wskazuje, które decyzje ją zastąpiły. |
+| [Serwer protokołu Chromium Sync z szyfrowaniem end-to-end](docs/adr/0005-sync-protocol-server.md) | Przyjęta | Ustala, że synchronizację przeglądarki obsługuje serwer protokołu Chromium Sync, a dane wrażliwe są szyfrowane po stronie klienta. |
+| [Warstwa serwerowa: NestJS, PostgreSQL, Valkey](docs/adr/0006-backend-nestjs-postgres-redis.md) | Przyjęta w części | Ustala technologie warstwy serwerowej Nexus One (konto Gaia i Sync) oraz zasadę bezstanowych procesów. |
+| [Nexus Updater: Omaha 4 i repozytoria pakietów](docs/adr/0007-updater.md) | Przyjęta | Ustala mechanizm aktualizacji przeglądarki na każdej platformie: aktualizator Chromium z serwerem Omaha 4 na Windows i macOS, repozytoria pakietów na Linuksie. |
+| [Rozszerzenia Manifest V3 z Chrome Web Store](docs/adr/0008-extensions-mv3-cws.md) | Przyjęta | Ustala, że przeglądarka zachowuje pełną zgodność z rozszerzeniami Manifest V3 i instalację z Chrome Web Store. |
+| [Identyfikatory techniczne asystenta](docs/adr/0009-assistant-naming.md) | Przyjęta w części | Ustala, że kod, interfejsy i nazwy techniczne używają identyfikatora `assistant`, a nazwa marketingowa asystenta występuje tylko w zasobach tekstowych. |
+| [Brak kluczy Google API i usług Google](docs/adr/0010-no-google-services.md) | Przyjęta | Ustala, które usługi Google przeglądarka wyłącza lub zastępuje, i jakie połączenia z Google zostają. |
+| [Schemat nexus:// dla stron wewnętrznych](docs/adr/0011-nexus-url-scheme.md) | Przyjęta | Ustala, że strony wewnętrzne pozostają pod schematem `chrome://`, a użytkownik widzi i wpisuje `nexus://`. |
+| [Serwer Sync jako moduł konta w osobnym procesie](docs/adr/0012-sync-module-placement.md) | Przyjęta | Ustala miejsce serwera Sync w kodzie: moduł wspólnego projektu z fasadą konta, uruchamiany jako osobny proces. |
+| [Własne typy synchronizacji (zastąpione)](docs/adr/0013-custom-sync-types.md) | Zastąpiona | Zachowuje pierwotny projekt własnych typów Sync dla kolekcji i przestrzeni roboczych i wskazuje decyzję, która go zastąpiła. |
+| [Widevine i kodeki własnościowe wyłączone domyślnie](docs/adr/0014-proprietary-codecs-widevine.md) | Przyjęta | Ustala, że budowa domyślna nie zawiera kodeków własnościowych ani Widevine, i opisuje procedurę ich włączenia po uzyskaniu licencji. |
+| [Tokeny dostępu i sesje fasady konta](docs/adr/0015-auth-tokens.md) | Przyjęta w części | Ustala rodzaje i czas życia tokenów wystawianych przez fasadę konta Nexus One oraz zasady podpisywania i unieważniania. |
+| [Testy integracyjne na Testcontainers](docs/adr/0016-local-stack-without-containers.md) | Przyjęta | Ustala, że testy integracyjne usług uruchamiają PostgreSQL i Valkey wyłącznie przez Testcontainers. |
+| [Kierunek znaku „Ciągła N” (zastąpiony)](docs/adr/0017-logo-direction.md) | Zastąpiona | Zachowuje pierwotny wybór kierunku znaku Nexus One i kryteria oceny, z których korzystały kolejne decyzje o znaku. |
+| [Narzędzia warstwy klienckiej: TypeScript, Vitest, pnpm](docs/adr/0018-frontend-toolchain.md) | Przyjęta | Ustala kompilator, narzędzia testowe i menedżer pakietów dla kodu TypeScript w repozytorium. |
+| [Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](docs/adr/0019-browser-authentication.md) | Przyjęta w części | Ustala, że przeglądarka loguje się przez punkty OAuth zgodne z formatem Gaia i wbudowaną konfigurację Gaia, dzięki czemu silnik Sync działa bez zmian. |
+| [Znak w rodzinie Danaco Nexus: kierunek „Brama” (zastąpiony)](docs/adr/0020-logo-danaco-nexus-family.md) | Zastąpiona | Zachowuje decyzję o znaku Nexus One spójnym ze znakiem Danaco Nexus: wspólne cechy rodziny, cztery kierunki i ocenę. |
+| [Szyfrowanie end-to-end w Sync: hasło synchronizacji dla danych wrażliwych](docs/adr/0021-sync-end-to-end-passphrase.md) | Przyjęta | Ustala, że dane wrażliwe synchronizują się wyłącznie jako szyfrogram wyprowadzony z hasła synchronizacji, którego serwer nie zna. |
+| [Wspólny pakiet usług (zastąpiony)](docs/adr/0022-shared-service-kit.md) | Zastąpiona | Zachowuje pierwotną decyzję o współdzieleniu podstawy usług między repozytoriami i opisuje obecne użycie pakietu. |
+| [Wspólny origin portali i tokeny usług (zastąpione)](docs/adr/0023-portal-origin-and-service-tokens.md) | Zastąpiona | Zachowuje pierwotną decyzję o wspólnym originie portali i wymianie tokenów usług oraz wskazuje, co ją zastąpiło. |
+| [Szyfrowanie i skanowanie plików w usłudze Cloud (zastąpione)](docs/adr/0024-cloud-storage-encryption-and-scanning.md) | Zastąpiona | Zachowuje pierwotne decyzje projektowe usługi plików Nexus One: szyfrowanie segmentowe, wznawialne wysyłanie, skanowanie antywirusowe. |
+| [Brama modeli asystenta (zastąpiona)](docs/adr/0025-assistant-gateway.md) | Zastąpiona | Zachowuje decyzje projektowe wycofanej bramy modeli asystenta jako materiał historyczny. |
+| [Budowa stron WebUI i panel boczny](docs/adr/0026-webui-build-and-side-panel.md) | Przyjęta w części | Ustala sposób budowy stron WebUI Nexus (Lit, Vite, GRIT), kanał komunikacji z przeglądarką i użycie panelu bocznego upstream. |
+| [Synchronizacja kolekcji przez typ PREFERENCES](docs/adr/0027-collections-sync-via-preferences.md) | Przyjęta | Ustala, że kolekcje i przestrzenie robocze synchronizują się jako preferencje profilu typu PREFERENCES, bez zmian serwera Sync. |
+| [Rodzaje profili](docs/adr/0028-profile-kinds-and-family-filter.md) | Przyjęta w części | Ustala rodzaje profili przeglądarki (osobisty, służbowy, rodzinny) i wskazuje, skąd pochodzą ich ograniczenia. |
+| [Serwer aktualizacji: Omaha 4 z CUP](docs/adr/0029-update-server.md) | Przyjęta | Ustala budowę serwera aktualizacji dla Nexus Updater: lekka usługa Node z podpisem odpowiedzi CUP. |
+| [Strona nowej karty](docs/adr/0030-new-tab-page.md) | Przyjęta | Ustala, że nowa karta jest własną stroną WebUI Nexus zamiast strony upstream zależnej od usług Google. |
+| [Strona powitalna i wybór rodzaju profilu](docs/adr/0031-welcome-page.md) | Przyjęta | Ustala stronę powitalną pierwszego uruchomienia: logowanie kontem Nexus i wybór rodzaju profilu, który zmienia wyłącznie profil osobisty. |
+| [Zapis pobranych plików do Nexus Cloud](docs/adr/0032-save-downloads-to-cloud.md) | Przyjęta | Ustala sposób zapisu ukończonych pobrań i kopii ustawień profilu do plików Nexusa z panelu Cloud przeglądarki. |
+| [Panel rodzica i dostarczanie filtra rodzinnego (zastąpione)](docs/adr/0033-family-parent-panel.md) | Zastąpiona | Zachowuje pierwotny projekt panelu rodzica i dostarczania filtra przez Sync oraz opisuje, co z niego zostało w kodzie. |
+| [Przełączniki adresów usług Nexus w czasie uruchomienia](docs/adr/0034-service-endpoint-switches.md) | Przyjęta | Ustala przełączniki wiersza poleceń zmieniające adresy usług Nexus bez ponownej budowy przeglądarki. |
+| [Dostęp paneli WebUI Nexus do sieci](docs/adr/0035-webui-network-access.md) | Przyjęta | Ustala, które strony WebUI Nexus mogą wysyłać żądania sieciowe do usług Nexus, i jak ogranicza je CSP. |
+| [Polityki łańcucha dostaw pnpm](docs/adr/0036-pnpm-supply-chain-policies.md) | Przyjęta | Ustala jawne polityki instalacji zależności pnpm ograniczające ryzyko przejętego wydania pakietu. |
+| [Edycja pliku przez link udostępnienia (zastąpiona)](docs/adr/0037-cloud-edit-share-links.md) | Zastąpiona | Zachowuje pierwotny projekt prawa edycji w linku udostępnienia pliku i opisuje, jak funkcję realizuje chmura Nexusa. |
+| [Dostęp do modułów panelu bocznego z menu i klawiatury](docs/adr/0038-sidebar-module-access.md) | Przyjęta | Ustala menu i skróty klawiszowe otwierające moduły panelu bocznego Nexus. |
+| [Budowa Windows na serwerze Linux i maszyna testowa Windows](docs/adr/0039-windows-cross-build-and-test-machine.md) | Przyjęta | Ustala sposób budowy przeglądarki dla Windows na serwerze Linux i maszynę testową do sprawdzania instalacji i uruchomienia. |
+| [Decyzje właściciela z 30.09.2026: platformy, hosting, ochrona, klucze, Android](docs/adr/0040-owner-decisions-2026-09-30.md) | Przyjęta | Zbiera sześć decyzji właściciela o platformach pierwszego wydania, hostingu usług, ochronie przed złośliwymi stronami, kluczach, Androidzie i kontach. |
+| [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](docs/adr/0041-single-account-with-danaco-nexus.md) | Przyjęta | Ustala, że Nexus One używa jednego konta wspólnego z Danaco Nexus i plików z chmury Nexusa, a własnej usługi plików nie ma. |
+| [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](docs/adr/0042-start-page-and-toolbar-design.md) | Przyjęta | Ustala układ nowej karty z rozmową z Nexus, pasek narzędzi i pasek modułów oraz znak Nexus One („Satelita” na gradiencie „Laguna”). |
+| [Część pakietu połączonych aplikacji Nexus](docs/adr/0043-connected-nexus-suite.md) | Przyjęta | Ustala, że Nexus One jest klientem tych samych usług co pozostałe aplikacje Nexus: konta, asystenta i plików, a własne usługi zachowuje tylko tam, gdzie wymagają ich protokoły Chromium. |
+| [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](docs/adr/0044-protection-open-threat-lists.md) | Przyjęta | Ustala ochronę przed niebezpiecznymi stronami opartą na otwartych listach zagrożeń scalanych przez serwer aktualizacji zamiast Google Safe Browsing. |
+| [Logowanie przeglądarki kontem Nexus (OIDC) i dostęp stron do API Nexusa](docs/adr/0045-nexus-oidc-in-the-browser.md) | Przyjęta | Ustala klienta OIDC w przeglądarce, dostęp stron WebUI do API Nexusa bez CORS i wymianę tokenu dla Sync. |
+| [Usługi na przedsionku i produkcji Danaco Nexus oraz jedno logowanie](docs/adr/0046-nexus-one2-staging-services.md) | Przyjęta | Ustala usługi Nexus One na serwerze Danaco Nexus (fasada konta, Sync, serwer aktualizacji z listą zagrożeń), adresy, klucze i jedno logowanie. |
+| [Domknięcie luk z decyzji właściciela: edycja plików, kalendarz, apt, Google Safe Browsing](docs/adr/0047-closing-owner-gaps.md) | Przyjęta | Ustala cztery funkcje domykające luki wskazane przez właściciela: edycję plików w chmurze, kalendarz na nowej karcie, repozytoria pakietów i przełącznik Google Safe Browsing. |
+| [Zasady profilu z konta Nexus jako zasady Chromium](docs/adr/0048-nexus-profile-policies.md) | Przyjęta | Ustala, że zasady profilu służbowego i rodzinnego pochodzą z konta Nexus i działają w przeglądarce jako zasady Chromium. |
+| [„@nexus” w pasku adresu zamiast „@gemini”](docs/adr/0049-nexus-keyword-in-address-bar.md) | Przyjęta | Ustala, że słowo kluczowe pakietu startowego „@gemini” zastępuje „@nexus”, a pasek adresu proponuje zadanie pytania Nexusowi. |
+| [Automatyczne aktualizacje na Windows](docs/adr/0050-windows-auto-update.md) | Proponowana | Ustala rejestrację przeglądarki w Nexus One Updater na Windows, instalator online, własne identyfikatory COM, pakiety CRX3 i sprawdzenie w maszynie testowej. |
+| [Konta wyłącznie w Nexus Home](docs/adr/0051-accounts-only-in-nexus-home.md) | Przyjęta | Ustala, że konta, hasła, logowanie i dostęp do aplikacji prowadzi wyłącznie Nexus Home, a Nexus One zachowuje tylko fasadę Gaia, Sync i dane przeglądarki. |
+| [Brak formatu AppImage](docs/adr/0052-no-appimage.md) | Przyjęta | Rozstrzyga, że pierwsze wydanie nie zawiera formatu AppImage, i wskazuje formaty pakietów Linuksa. |
+| [Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony](docs/adr/0053-webui-visual-pattern.md) | Proponowana | Ustala wzorzec wizualny stron WebUI wyprowadzony z nowej karty, dostarczanie odmian ciemnych na strony i stronę ostrzeżenia ochrony jako stronę WebUI. |
+| [Asystent w przeglądarce: modele wybiera Nexus, dokumenty jako pliki, plan z uprawnień](docs/adr/0054-assistant-models-documents-plan.md) | Proponowana | Ustala, że przeglądarka nie wybiera modelu asystenta, że dokumenty trafiają do Nexusa jako pliki i że plan konta jest odczytywany z uprawnień. |
+| [Kopia profilu: stan i warianty](docs/adr/0055-profile-backup-options.md) | Proponowana | Opisuje stan kopii zapasowej profilu przeglądarki i trzy warianty dalszego postępowania z rekomendacją. |
+| [Budowa, podpis i notaryzacja na macOS](docs/adr/0056-macos-build-and-signing.md) | Proponowana | Opisuje stan przygotowania wydania macOS, warianty budowy z rekomendacją i listę tego, czego nie sprawdzono. |
+| [Platformy i formaty pierwszego wydania: Windows ARM64 i Linux arm64](docs/adr/0057-first-release-platforms.md) | Proponowana | Opisuje stan przygotowania architektur ARM i trzy warianty zakresu pierwszego wydania z rekomendacją. |
+| [Procedura przejścia na nową wersję Chromium](docs/adr/0058-chromium-update-procedure.md) | Proponowana | Ustala procedurę przejścia na nową wersję Chromium i narzędzie `update-chromium.py` z trzema poleceniami: `check`, `conflicts` i `bump`. |
+| [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](docs/adr/0059-families-and-organisations-in-nexus.md) | Przyjęta w części „dane starych rodzin w Sync zostają” | Ustala, że rodziny i organizacje prowadzi Nexus, a zasady dziecka i organizacji docierają do przeglądarki wyłącznie jako zasady Chromium. |
+| [Kontrola czasu u dziecka](docs/adr/0060-child-screen-time-control.md) | Przyjęta w wariancie „okno godzin dostępu” | Ustala kontrolę czasu dziecka jako okno godzin dostępu w filtrze nawigacji przeglądarki i opisuje pole `access_windows` odpowiedzi `zasady-profilu`. |
+| [Szablony zasad i instalator MSI dla administratorów IT](docs/adr/0061-enterprise-deployment-templates.md) | Przyjęta w zakresie kluczy i aktualizatora | Ustala szablony zasad (ADMX, ADML, rejestr, profil macOS, JSON Linuksa) generowane z katalogu zasad Nexusa oraz instalator MSI dla organizacji. |
+| [Dostęp do Sync a plan płatny; pozostałości kont w Sync](docs/adr/0062-access-plan-and-leftover-account-tables.md) | Proponowana | Rozstrzyga, jak plan płatny wpływa na dostęp do Sync i co robić z punktami i tabelami pozostałymi po usunięciu portalu konta. |
+| [Odbiorca wylogowania jednokrotnego (back-channel logout) w Sync](docs/adr/0063-backchannel-logout-receiver-in-sync.md) | Proponowana | Ustala punkt `POST /oauth2/backchannel-logout` w fasadzie konta, który kończy sesje Nexus One po wylogowaniu zgłoszonym przez Nexus Home. |
+| [Natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home](docs/adr/0070-immediate-account-erasure.md) | Przyjęta | Ustala, że usunięcie konta w Nexus Home kasuje w Nexus One konto ze wszystkimi danymi, w tym dziennikiem audytowym, natychmiast i bez wpisu o samym usunięciu. |
+| [Brak opłaty subskrypcji a dane Sync](docs/adr/0071-lapse-of-payment-and-sync-data.md) | Przyjęta w części „dane po 30 dniach są usuwane, a konto zostaje” | Ustala, które dane Sync wymagają planu płatnego, i opisuje odbiornik zdarzeń konta Home w Sync. |
+| [Konto przeglądarki to konto Nexus Home z adresem @nexus.mail.pl](docs/adr/0072-browser-account-is-the-home-account.md) | Przyjęta | Ustala, że konto przeglądarki jest kontem Nexus Home z adresem `@nexus.mail.pl`, a rejestracja odbywa się wyłącznie w Home. |
+| [Przejście na Chromium 156.0.8078.25](docs/adr/0073-chromium-156.md) | Przyjęta | Ustala przypięcie Chromium 156.0.8078.25, wykaz łatek przeniesionych i sprawdzonych oraz listę tego, czego bez budowy nie sprawdzono. |
+| [Wydania przez lokalną bramkę skryptów wydań, bez GitHub Actions](docs/adr/0074-releases-through-the-local-gate.md) | Przyjęta | Ustala, że wydania Nexus One przechodzą przez lokalną bramkę skryptów wydań repozytorium głównego, a repozytorium nie używa GitHub Actions. |
+| [Własny klucz zasad Windows Software\Policies\Danaco\NexusOne](docs/adr/0075-own-windows-policy-key.md) | Przyjęta | Ustala, że przeglądarka na Windows czyta zasady komputera z własnego klucza rejestru, a nie z klucza wspólnego z innymi przeglądarkami na Chromium. |
+| [Instalator MSI instaluje też Nexus One Updater](docs/adr/0076-msi-with-updater.md) | Przyjęta | Ustala, że instalator MSI instaluje przeglądarkę razem z aktualizatorem, który administrator wyłącza parametrem instalatora albo zasadą grupy. |
+
+---
+
+*Koniec dokumentu. Rejestr decyzji — Nawigacja, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](LICENSE). Kontakt: support@danaco-group.pl*
