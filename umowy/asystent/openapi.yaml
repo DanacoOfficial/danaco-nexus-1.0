@@ -67,9 +67,10 @@ info:
       aplikacji Nexus (sesja bez tokenu). Pole służy do rozróżnienia w historii; nigdy nie zmienia właściciela rozmowy ani przestrzeni.
     - **Izolacja między użytkownikami.** Każde zapytanie filtruje po `owner_id`; rozmowa i przebieg innego użytkownika odpowiadają 404 (nie 403),
       także przy tokenie tego samego klienta. Lista rozmów użytkownika nie zawiera cudzych.
-    - **Nexus Mail a tryb incognito.** Usługa asystenta Nexus Mail zakłada rozmowy incognito (materiał osób trzecich z poczty nie trafia do historii ani do
-      bazy wiedzy, a rozmowa znika po odpowiedzi), ale działa w przestrzeni tej samej osoby co pozostałe klienty. Rozmowa Nexus Mail nie jest osobnym
-      asystentem; pełna rozmowa w historii konta powstaje w aplikacji Nexus i w przeglądarce Nexus One. Zmiana tego trybu wymaga nowej decyzji.
+    - **Nexus Mail a tryb incognito.** Rozmowy asystenta z Nexus Mail są incognito: nie zapisują niczego do bazy wiedzy konta, nie trafiają do historii ani
+      do listy rozmów i znikają po odpowiedzi (materiał osób trzecich z poczty nie zostaje w Nexusie). Działają jednak w tej samej przestrzeni per `sub` co
+      pozostałe klienty, więc to ten sam asystent tej samej osoby, a nie osobny. Pełna rozmowa w historii konta powstaje w aplikacji Nexus i w przeglądarce
+      Nexus One. Zmiana tego trybu wymaga nowej decyzji.
     Sprawdza to `backend/tests/test_wspolna_przestrzen_asystenta.py` w repozytorium Nexusa oraz `testy/test_umowa.py` tej umowy (czytanie źródeł obu stron).
 
     ## Plan

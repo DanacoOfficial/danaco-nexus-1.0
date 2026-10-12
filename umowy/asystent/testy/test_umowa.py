@@ -149,6 +149,7 @@ def test_umowa_stwierdza_jednego_asystenta_na_uzytkownika(specyfikacja: dict[str
         "404",
         "owner_id",
         "Osobnej pamięci modelu per klient nie ma",
+        "Rozmowy asystenta z Nexus Mail są incognito: nie zapisują niczego do bazy wiedzy konta",
     ):
         assert fragment in opis, fragment
     utworzenie = specyfikacja["paths"]["/api/conversations"]["post"]["responses"]["201"]

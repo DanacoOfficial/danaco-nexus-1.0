@@ -59,7 +59,7 @@ w opisie `openapi.yaml`):
 | wspólna pamięć i kontekst | aplikacja Nexus, Nexus One i Nexus Mail trafiają do jednej przestrzeni wyznaczanej z `sub` konta Home (`konta.przestrzen`): rozmowy, pliki, baza wiedzy i katalog sesji CLI są wspólne dla wszystkich klientów osoby; osobnej pamięci per klient nie ma |
 | źródło rozmowy | pole `zrodlo`: `nexus-mail`, `nexus-one` albo pusty napis (aplikacja Nexus); tylko rozróżnienie w historii |
 | izolacja | zapytania filtrują po właścicielu; cudza rozmowa daje 404 |
-| Nexus Mail | zadania asystenta są rozmowami incognito (materiał osób trzecich nie trafia do historii ani do bazy wiedzy) w przestrzeni tej samej osoby |
+| Nexus Mail | rozmowy asystenta są incognito: nie zapisują niczego do bazy wiedzy konta i nie trafiają do historii, ale działają w przestrzeni per `sub` tej samej osoby |
 
 W specyfikacji są też: wymagany token (zakresy `nexus.mail` i `nexus.assistant`), odwzorowanie odmów Nexusa na
 odpowiedzi usługi Nexus Mail (403 `assistant-sign-in-required`, 402 `plan-required`, 503 `assistant-unavailable`) i
