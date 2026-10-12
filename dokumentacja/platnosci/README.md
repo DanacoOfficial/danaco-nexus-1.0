@@ -8,6 +8,14 @@
 | **Testy** | `backend/tests/test_kredyty.py`, `backend/tests/test_cennik_kredytow.py` |
 | **Data** | 2026-10-11 |
 
+## Cel
+
+Co zostało w Nexusie po przeniesieniu płatności do Nexus Home: obciążenie kredytami za pracę agenta, egzekwowanie limitów planu (zadania naraz, przestrzeń plików, publikacja stron) i trasy kredytów.
+
+## Kto korzysta
+
+Zespół Nexusa; plany, subskrypcje, faktury i kupony prowadzi Nexus Home.
+
 ## Spis treści
 
 1. [Podział między Nexusem a Home](#1-podział-między-nexusem-a-home)
