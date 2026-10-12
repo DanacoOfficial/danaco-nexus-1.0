@@ -66,7 +66,8 @@ Dwa sposoby uruchomienia, oba z tych samych obrazów, zmiennych i sekretów:
 
 | Nazwa | Typ | Wartość |
 |---|---|---|
-| `mail`, `konto`, `admin`, `mta-sts` | A / AAAA | IPv4 / IPv6 hosta |
+| `mail`, `mta-sts` | A / AAAA | IPv4 / IPv6 hosta |
+| `autoconfig`, `autodiscover`, `openpgpkey` | CNAME | host sieciowy poczty (`poczta.<domena>`) |
 | `<domena>` | MX 10 | `mail.<domena>.` |
 | `<domena>` | TXT | `v=spf1 mx -all` |
 | `r<sufiks>._domainkey` | TXT | `v=DKIM1; k=rsa; p=<RSA>` |
@@ -76,6 +77,8 @@ Dwa sposoby uruchomienia, oba z tych samych obrazów, zmiennych i sekretów:
 | `_smtp._tls` | TXT | `v=TLSRPTv1; rua=mailto:tlsrpt@<domena>` |
 | `_submissions._tcp`, `_imaps._tcp`, `_pop3s._tcp` | SRV | `0 1 465/993/995 mail.<domena>.` |
 | PTR IPv4 i IPv6 | PTR | `mail.<domena>.` |
+
+Ustawienia konta i portal administratora nie mają własnych nazw: brama obsługuje je pod `/ustawienia` i `/admin` hosta poczty, więc rekordów `konto` i `admin` nie ma.
 
 Publiczne części kluczy DKIM: `openssl pkey -in compose/dkim/<domena>/rsa.key -pubout -outform DER | base64 -w0`; dla Ed25519 ostatnie
 32 bajty `-outform DER`.

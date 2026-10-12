@@ -107,6 +107,8 @@ przygotowany do chwili, gdy brakuje wyłącznie zasobu zewnętrznego; brak → `
 | Captcha | Turnstile / hCaptcha | integracja, env |
 | Strona `danaco-nexus.pl` | repozytorium strony | integracja albo samodzielna aplikacja za reverse proxy z instrukcją |
 
+Nota (decyzja właściciela z 12.10.2026): instalatory Windows bez podpisu Authenticode są dozwolone; podpis dochodzi, gdy właściciel dostarczy certyfikat.
+
 Test doubles dozwolone i wymagane w testach; zakazane w kodzie produkcyjnym (puste endpointy, stałe odpowiedzi,
 martwe widoki, `TODO`, `FIXME`).
 
