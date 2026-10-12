@@ -47,6 +47,8 @@ WEB_URL=http://poczta.localhost:$PORT_MAIL
 CENTER_URL=$WEB_URL/ustawienia
 ADMIN_URL=$WEB_URL/admin
 CONTROL_PLANE_URL=http://127.0.0.1:$PORT_CONTROL_PLANE
+# Domain of the account addresses (decisions 33 and 34): an account is <name>@<domain> and that address is its mailbox.
+ACCOUNT_DOMAIN=${E2E_ACCOUNT_DOMAIN:-example.edu}
 
 log() { printf '%s %s\n' "$(date +%H:%M:%S)" "$*"; }
 fail() { printf 'e2e-stack: %s\n' "$*" >&2; exit 1; }
@@ -184,8 +186,14 @@ up() {
 
   log 'Nexus Home'
   write_caddyfile
+  # Home asks Mail for the mailbox of a new account through the service route (POST <MAIL_URL>/v1/service/accounts/<sub>/mailbox)
+  # with the service token of the control plane, read from this file. Names: NEXUS_HOME_MAIL_URL, NEXUS_HOME_MAIL_SEKRET_PLIK,
+  # NEXUS_HOME_POCZTA_DOMENA_KONT (config.py of Home, branch realizacja-2-home, W6 not committed yet: coordinator to confirm).
+  secret control-service 48 >/dev/null
   start home env NEXUS_HOME_DATABASE_URL="sqlite+aiosqlite:///$RUN/home/home.db" NEXUS_HOME_DATA_DIR="$RUN/home/app" \
     NEXUS_HOME_COOKIE_SECURE=false NEXUS_HOME_PUBLIC_URL="$HOME_URL" \
+    NEXUS_HOME_POCZTA_DOMENA_KONT="$ACCOUNT_DOMAIN" NEXUS_HOME_MAIL_URL="$CONTROL_PLANE_URL" \
+    NEXUS_HOME_MAIL_SEKRET_PLIK="$RUN/secrets/control-service" \
     NEXUS_HOME_KLUCZE_APLIKACJI="{\"nexus-mail\":\"$app_key_hash\"}" NEXUS_HOME_OIDC_ADRESY_KLIENTOW="$(write_home_clients)" \
     bash -c "cd '$HOME_KOD/backend' && exec ../.venv/bin/uvicorn --factory nexus_home.api.app:create_app --host 127.0.0.1 --port $PORT_HOME_API"
   start caddy env XDG_DATA_HOME="$RUN/caddy" XDG_CONFIG_HOME="$RUN/caddy" caddy run --config "$RUN/Caddyfile" --adapter caddyfile
@@ -259,6 +267,7 @@ up() {
     umask 077
     cat >"$RUN/e2e.env" <<ENV
 E2E_HOME_URL=$HOME_URL
+E2E_ACCOUNT_DOMAIN=$ACCOUNT_DOMAIN
 WEBMAIL_URL=$WEB_URL
 ACCOUNT_CENTER_URL=$CENTER_URL
 ADMIN_URL=$ADMIN_URL
