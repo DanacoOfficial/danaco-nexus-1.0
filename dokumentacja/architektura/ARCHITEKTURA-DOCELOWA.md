@@ -6,7 +6,7 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Opis** | Osobisty agent AI działający na serwerze Danaco: rozmowa z modelem Claude przez Claude Code CLI, narzędzia na plikach, OCR, obrazy, poczta, kalendarz, chmura osobista, baza wiedzy, moduł Kod, klienci PWA / Android / Windows / rozszerzenie przeglądarki. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Dariusz Naharnowicz |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
 | **Data** | 2026-09-20 |
@@ -81,20 +81,20 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│  W0  BRZEG            Caddy: TLS, HSTS, limity ciała, limit częstości,   │
+│      BRZEG            Caddy: TLS, HSTS, limity ciała, limit częstości,   │
 │                       SSO do chmury, kierowanie po rodzaju ruchu         │
 ├──────────────────────────────────────────────────────────────────────────┤
-│  W1  APLIKACJA        API (N replik, bezstanowe): REST, SSE, WebSocket,  │
+│      APLIKACJA        API (N replik, bezstanowe): REST, SSE, WebSocket,  │
 │                       walidacja, autoryzacja, serwowanie interfejsu      │
 ├──────────────────────────────────────────────────────────────────────────┤
-│  W2  WYKONANIE        procesy robocze (N, z powinowactwem rozmowy):      │
+│      WYKONANIE        procesy robocze (N, z powinowactwem rozmowy):      │
 │                       przebieg agenta, serwer MCP, narzędzia             │
 │                       procesy pomocnicze: notifier, indexer, media       │
 ├──────────────────────────────────────────────────────────────────────────┤
-│  W3  DANE             PostgreSQL (prawda) · Valkey (sygnały, blokady)    │
+│      DANE             PostgreSQL (prawda) · Valkey (sygnały, blokady)    │
 │                       Qdrant (wektory) · magazyn obiektowy (pliki)       │
 ├──────────────────────────────────────────────────────────────────────────┤
-│  W4  INTEGRACJE       Nextcloud · IMAP/SMTP · CalDAV · sieć · bazy nauki │
+│      INTEGRACJE       Nextcloud · IMAP/SMTP · CalDAV · sieć · bazy nauki │
 │                       komputer użytkownika (przekaźnik pc_*)             │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
@@ -103,11 +103,11 @@ Reguły granic:
 
 | Reguła | Uzasadnienie |
 |---|---|
-| W1 nie wykonuje pracy długiej ani obliczeń modeli | jedna pętla zdarzeń obsługuje strumienie; obliczenia je zatrzymują (dziś: `backend/nexus/api/app.py`) |
-| W1 nie trzyma stanu, który przeżywa żądanie | inaczej repliki się rozjeżdżają (dziś: `auth.py`, `tworczy/zadania.py`, `modules/pulpit.py`) |
-| W2 nie jest wywoływane z W1 synchronicznie | jedynym kontraktem jest kolejka i zdarzenia |
-| W3 jest jedynym miejscem trwałego stanu | plik na dysku repliki nie jest stanem trwałym |
-| W4 zawsze za limitem czasu i z obsługą niedostępności | integracja zewnętrzna nie może zatrzymać przebiegu (wzorzec z `research/scholar.py`) |
+| Warstwa aplikacji nie wykonuje pracy długiej ani obliczeń modeli | jedna pętla zdarzeń obsługuje strumienie; obliczenia je zatrzymują (dziś: `backend/nexus/api/app.py`) |
+| Warstwa aplikacji nie trzyma stanu, który przeżywa żądanie | inaczej repliki się rozjeżdżają (dziś: `auth.py`, `tworczy/zadania.py`, `modules/pulpit.py`) |
+| Warstwa wykonania nie jest wywoływana z warstwy aplikacji synchronicznie | jedynym kontraktem jest kolejka i zdarzenia |
+| Warstwa danych jest jedynym miejscem trwałego stanu | plik na dysku repliki nie jest stanem trwałym |
+| Warstwa integracji zawsze za limitem czasu i z obsługą niedostępności | integracja zewnętrzna nie może zatrzymać przebiegu (wzorzec z `research/scholar.py`) |
 
 ---
 
@@ -152,7 +152,7 @@ Zmiany względem stanu obecnego, wprost:
 | Element | Dziś | Docelowo |
 |---|---|---|
 | API | jeden proces (`repozytorium/platforma/jednostki/danaco-nexus-api.service`) | pula replik, bezstanowa |
-| Obliczenia mowy i osadzeń | w procesie API (`app.py`) | osobne procesy warstwy W2 |
+| Obliczenia mowy i osadzeń | w procesie API (`app.py`) | osobne procesy warstwy wykonania |
 | Zadania modułów twórczych | pamięć procesu API (`tworczy/zadania.py`) | tabela zadań + proces `media` |
 | Powiadomienia push | każda replika (`modules/push.py`) | jeden proces `notifier` z wyborem przez blokadę |
 | Pliki | dysk lokalny (`storage.py`) | magazyn obiektowy za tym samym interfejsem |
@@ -200,7 +200,7 @@ odpowiedzi strumienia przestaje zależeć od tego, czy ktoś równolegle indeksu
 
 Replika API musi spełniać cztery warunki:
 
-1. Cały stan zapisuje w W3 albo odrzuca żądanie.
+1. Cały stan zapisuje w warstwie danych albo odrzuca żądanie.
 2. Ma punkt gotowości `GET /api/health` (istnieje — `app.py`) oraz nowy punkt
    „gotów do ruchu”, który sprawdza bazę i Valkey.
 3. Kończy pracę łagodnie: przestaje przyjmować nowe połączenia, domyka strumienie SSE

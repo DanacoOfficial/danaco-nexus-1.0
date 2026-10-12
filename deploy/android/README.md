@@ -15,7 +15,7 @@ Administrator przy wydaniu aplikacji Android.
 | `README.md` | ten opis | zespół (git) | tak |
 | `buduj-apk.sh` | Odtwarzalna budowa podpisanej aplikacji Android Nexusa (APK wydania) | zespół (git) | tak |
 | `odcisk-certyfikatu.txt` | publiczny odcisk SHA-256 certyfikatu podpisu aplikacji Android | zespół (git) | tak |
-| `porownaj-odcisk.sh` | Czy klucz w magazynie podpisu APK to ten, którym podpisano opublikowaną aplikację (Z49) | zespół (git) | tak |
+| `porownaj-odcisk.sh` | Czy klucz w magazynie podpisu APK to ten, którym podpisano opublikowaną aplikację | zespół (git) | tak |
 
 ## Sprzątanie
 

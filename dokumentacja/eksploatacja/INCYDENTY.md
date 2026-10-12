@@ -4,10 +4,10 @@
 |---|---|
 | **Produkt** | Danaco Nexus |
 | **Administrator danych** | Danaco Holding Group Sp. z o.o., ul. Gen. J. Hallera 81, 43-400 Cieszyn |
-| **Status** | **Projekt procedury do akceptacji właściciela.** Role, wzór zawiadomienia i miejsce ewidencji naruszeń czekają na decyzję D21; brzmienie zawiadomień — na opinię radcy (pytanie 7 zlecenia przeglądu, Z02) |
+| **Status** | **Projekt procedury do akceptacji właściciela.** Role, wzór zawiadomienia i miejsce ewidencji naruszeń czekają na decyzję właściciela (rozdz. 2); brzmienie zawiadomień — na opinię radcy (pytanie 7 zlecenia przeglądu) |
 | **Data** | 2026-09-28 |
 | **Dotyczy** | produkcja i przedsionek na serwerze ns341156: aplikacja, API, proces roboczy, baza, Qdrant, Valkey, chmura, poczta |
-| **Powiązane** | rotacja sekretów — `repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md` (zadanie Z15, w przygotowaniu); rejestr czynności — [`dokumentacja/zgodnosc/REJESTR-CZYNNOSCI.md`](../zgodnosc/REJESTR-CZYNNOSCI.md); izolacja kont — [`dokumentacja/zgodnosc/IZOLACJA-KONT.md`](../zgodnosc/IZOLACJA-KONT.md) |
+| **Powiązane** | rotacja sekretów — `repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md` (w przygotowaniu); rejestr czynności — [`dokumentacja/zgodnosc/REJESTR-CZYNNOSCI.md`](../zgodnosc/REJESTR-CZYNNOSCI.md); izolacja kont — [`dokumentacja/zgodnosc/IZOLACJA-KONT.md`](../zgodnosc/IZOLACJA-KONT.md) |
 
 Dokument mówi, co zrobić od chwili, w której ktoś zauważy, że coś poszło nie tak: jak odróżnić incydent od
 naruszenia ochrony danych i od zwykłej awarii, kto co robi, jak zmieścić się w 72 godzinach i gdzie zapisać,
@@ -32,15 +32,15 @@ Zasady rozstrzygania:
   @nexus.mail.pl po uruchomieniu), naruszenie tych danych zgłaszamy **użytkownikowi** jako administratorowi, bez
   zbędnej zwłoki (art. 33 ust. 2 RODO; regulamin rozdz. 9 pkt 7).
 
-## 2. Role — czeka na decyzję D21
+## 2. Role — czeka na decyzję właściciela
 
-| Rola | Zadanie | Kto (D21) | Zastępstwo (D21) |
+| Rola | Zadanie | Kto | Zastępstwo |
 |---|---|---|---|
 | Zgłaszający | każdy: zespół, agent orkiestracji, klient (support@danaco-nexus.pl), dostawca | — | — |
 | Operator | ograniczenie skutków, zabezpieczenie dowodów, przywrócenie usługi | do wskazania | do wskazania — dziś serwer obsługuje jedna osoba |
 | Oceniający | czy to naruszenie ochrony danych i jakie ryzyko dla osób; decyzja o zgłoszeniu | do wskazania | do wskazania |
 | Zawiadamiający | zgłoszenie do Prezesa UODO, zawiadomienie osób i klientów biznesowych | do wskazania | do wskazania |
-| Doradca | konsultacja oceny ryzyka i brzmienia zawiadomień | radca prawny (D05) | — |
+| Doradca | konsultacja oceny ryzyka i brzmienia zawiadomień | radca prawny | — |
 
 Rekomendacja do decyzji: właściciel produktu ocenia i zawiadamia, operator ogranicza skutki, radca konsultuje
 ocenę. Bez wskazanego zastępstwa nieobecność jednej osoby może oznaczać przekroczenie 72 godzin.
@@ -63,12 +63,12 @@ zakończenia analizy.
 Zgłoszenie do Prezesa UODO składa się formularzem zgłoszenia naruszenia ochrony danych osobowych udostępnionym
 przez Urząd drogą elektroniczną. Adres Urzędu: ul. Stawki 2, 00-193 Warszawa.
 
-## 4. Wzór zawiadomienia — do akceptacji (D21, opinia radcy)
+## 4. Wzór zawiadomienia — do akceptacji (właściciel, opinia radcy)
 
 ### 4.1 Zgłoszenie do Prezesa UODO — co musi zawierać (art. 33 ust. 3 RODO)
 
 1. Charakter naruszenia: kategorie i przybliżona liczba osób oraz wpisów danych.
-2. Dane kontaktowe: support@danaco-nexus.pl, a po powołaniu — inspektor ochrony danych (D19).
+2. Dane kontaktowe: support@danaco-nexus.pl, a po powołaniu — inspektor ochrony danych (jeśli zostanie powołany).
 3. Możliwe konsekwencje naruszenia.
 4. Środki zastosowane lub proponowane, w tym ograniczające skutki.
 
@@ -110,9 +110,9 @@ Każde naruszenie — także niezgłoszone do UODO — trafia do ewidencji. Wpis
 | Zgłoszenia | data zgłoszenia do UODO i jego numer; data zawiadomienia osób albo uzasadnienie, dlaczego nie |
 
 **Miejsce: poza repozytorium** — repozytorium jest współdzielone, a wpis może zawierać dane osobowe. Miejsce
-i dostęp wskazuje właściciel (D21); dostęp tylko osoby z rozdz. 2 i radca.
+i dostęp wskazuje właściciel; dostęp tylko osoby z rozdz. 2 i radca.
 
-Zdarzenia do oceny po odpowiedzi radcy na pytanie 7 zlecenia przeglądu (Z02) — wpis do ewidencji albo zapis
+Zdarzenia do oceny po odpowiedzi radcy na pytanie 7 zlecenia przeglądu — wpis do ewidencji albo zapis
 rozstrzygnięcia, że nie jest wymagany:
 
 | Data | Zdarzenie | Źródło faktów |
@@ -124,16 +124,16 @@ rozstrzygnięcia, że nie jest wymagany:
 
 Wykrycie:
 
-- zewnętrzny monitor dostępności i certyfikatów z powiadomieniem na telefon — zadanie Z12 (decyzja D08);
-- powiadomienia z serwera: `msmtp` jako `sendmail`, `OnFailure=` jednostek, cykliczna lekka kontrola — Z18;
+- zewnętrzny monitor dostępności i certyfikatów z powiadomieniem na telefon — zadanie z planu napraw;
+- powiadomienia z serwera: `msmtp` jako `sendmail`, `OnFailure=` jednostek, cykliczna lekka kontrola;
 - `nexus-cli doctor --online` i `--cykliczny` w produkcji i przedsionku.
 
 Postępowanie:
 
 1. Ocena, czy to tylko awaria (rozdz. 1) — przy jakiejkolwiek wątpliwości co do danych przejście do rozdz. 3.
 2. Nieudane wydanie: `repozytorium/wydania/cofnij.sh` do poprzedniego wydania (operator).
-3. Utrata danych: kopii zapasowych nie ma (decyzja właściciela z 11.10.2026; zadania Z03 i Z31 wykreślone 28.09.2026),
-   a dyski stoją na RAID0 (Z56 wykreślone).
+3. Utrata danych: kopii zapasowych nie ma (decyzja właściciela z 11.10.2026; zadania kopii wykreślone z planu napraw 28.09.2026),
+   a dyski stoją na RAID0 (zadanie wykreślone z planu napraw).
    Awaria dysku może więc oznaczać utratę danych wszystkich kont, czyli naruszenie
    dostępności — wtedy obowiązuje ścieżka z rozdz. 3.
 4. Przerwa planowana dłuższa niż dwie godziny — zapowiedź w portalu z wyprzedzeniem (regulamin rozdz. 11).
@@ -142,7 +142,7 @@ Postępowanie:
 ## 7. Sekrety
 
 Wyciek albo podejrzenie wycieku sekretu to incydent. Wymianę opisuje runbook rotacji
-`repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md` (zadanie Z15 toru serwerowego) —
+`repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md` —
 ten dokument nie powtarza procedury. Runbook obejmuje każdy sekret z katalogów konfiguracji produkcji
 i przedsionka oraz każde konto silnika z `claude-profil/oauth-tokeny/`. W zgłoszeniach, w ewidencji
 i w dziennikach nie zapisuje się wartości sekretów — tylko nazwę pliku, datę i to, że wymiana nastąpiła.

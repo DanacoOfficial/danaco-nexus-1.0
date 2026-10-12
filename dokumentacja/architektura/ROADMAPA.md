@@ -6,7 +6,7 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Opis** | Osobisty agent AI działający na serwerze Danaco: rozmowa z modelem Claude przez Claude Code CLI, narzędzia na plikach, OCR, obrazy, poczta, kalendarz, chmura osobista, baza wiedzy, moduł Kod, klienci PWA / Android / Windows / rozszerzenie przeglądarki. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Dariusz Naharnowicz |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.1 |
 | **Status** | Deweloperski |
 | **Data** | 2026-10-11 |
@@ -118,7 +118,7 @@ testów przewidziane przez właściciela.
 | 7 | wdrożenie kroczące | w kodzie: `deploy/wdrozenie-kroczace.sh` (skrypt i opis, nie uruchamiany na serwerze) |
 | 7 | wersje minimalne klientów, aktualizacja Desktop, push Androida | w kodzie: `klienci.py`, `desktop/src/aktualizacje.js` (po podpisanym wydaniu), UnifiedPush w aplikacji Android |
 | — | testy instrumentowane Androida, kontrakt zdarzeń SSE | w kodzie: `android/…/androidTest`, `narzedzia/zdarzenia-sse` |
-| — | runda 2 (decyzje 33–36, 12.10.2026): Nexus nie zakłada skrzynek, zdarzenia Home „konto usunięte” i „dane ponad plan”, usunięcie wpisów audytu konta | w kodzie: `api/modules/konta_wewnetrzne.py`, `usuwanie_konta.py`, `audyt.usun_wpisy_konta`, rewizje `0008` i `0009`; opis w `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; nadawca zdarzeń w Home — zakres W6 |
+| — | uzgodnienia po decyzjach 33–36 (12.10.2026): Nexus nie zakłada skrzynek, zdarzenia Home „konto usunięte” i „dane ponad plan”, usunięcie wpisów audytu konta | w kodzie: `api/modules/konta_wewnetrzne.py`, `usuwanie_konta.py`, `audyt.usun_wpisy_konta`, rewizje `0008` i `0009`; opis w `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; nadawca zdarzeń w Home — zakres W6 |
 
 ---
 

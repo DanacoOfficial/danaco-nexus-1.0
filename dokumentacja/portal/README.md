@@ -1,6 +1,6 @@
-# Portal produktowy danaco-nexus.pl
+# Portal produktowy Nexusa (`nexus.danaco-nexus.pl`)
 
-Portal to publiczna, wielosekcyjna witryna produktowa z własnym zapleczem treści (CMS na bazie
+Witryna firmowa `danaco-nexus.pl` jest stroną Nexus Home (decyzja właściciela 41); portal opisany tutaj działa pod `nexus.danaco-nexus.pl`. Portal to publiczna, wielosekcyjna witryna produktowa z własnym zapleczem treści (CMS na bazie
 aplikacji) i kanałami dla wyszukiwarek. Działa w tej samej aplikacji co Danaco Nexus, ale jest od niej
 oddzielony: własne trasy i własna nawigacja. **Konta klientów, logowanie, rejestracja, odzyskiwanie hasła,
 zgody i dokumenty prawne prowadzi Nexus Home** — portal w Nexusie nie ma kont klientów ani ich sesji

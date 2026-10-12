@@ -5,7 +5,7 @@
 | **Produkt** | Danaco Nexus |
 | **Rodzaj** | Personal AI Workspace |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Dariusz Naharnowicz |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | etap 1B, stan po przeniesieniu kont i dokumentów prawnych do Nexus Home |
 | **Status** | Deweloperski |
 | **Data** | 2026-10-11 |

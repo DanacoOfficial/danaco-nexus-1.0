@@ -286,7 +286,7 @@ Usługi działają jako `danaco-nexus` z zabezpieczeniami systemd (`ProtectSyste
 `ProtectHome`, `NoNewPrivileges`, zapis tylko do danych, logów i danych kont etapu). Szablony API,
 procesu roboczego i przedsionka mają ponadto utwardzenie zgodne z piaskownicą bwrap (pusty zbiór
 uprawnień, `PrivateDevices`, `ProtectProc=invisible`, filtr wywołań systemowych i inne; ocena
-`systemd-analyze security --offline` szablonów 3,0 — na serwerze po instalacji jednostek, Z51) i limity
+`systemd-analyze security --offline` szablonów 3,0 — na serwerze po instalacji jednostek) i limity
 pamięci — program ponad limit ginie sam, usługa zostaje (`OOMPolicy=continue`); bazy mają
 pierwszeństwo przy procesorze (`CPUWeight=200`).
 
@@ -452,8 +452,8 @@ przychodziła szybciej.
 | Adres | Zawartość |
 |---|---|
 | `https://app.danaco-nexus.pl` | aplikacja (PWA) i API (przedsionek: `https://test-app.danaco-nexus.pl`) |
-| `https://danaco-nexus.pl` | Nexus Home: konta i logowanie; `/api/*` dawnych klientów trafia do aplikacji, `/cloud` przechodzi do chmury |
-| `https://nexus.danaco-nexus.pl` | strona produktu Nexusa i portal (`/portal/…`), podawane przez aplikację (wersja zaakceptowana 01.10.2026, ochrona zrzutami wzorcowymi) |
+| `https://danaco-nexus.pl` | witryna firmowa: strona Nexus Home (decyzja właściciela 41) z kontami i logowaniem; adresy produktowe dawnej witryny dostają 301 na `nexus.`; `/api/*` dawnych klientów trafia do aplikacji, `/cloud` przechodzi do chmury |
+| `https://nexus.danaco-nexus.pl` | strona produktu Nexusa i portal (`/portal/…`) podawane przez aplikację (brama kieruje na zaplecze aplikacji; ekrany aplikacji dostają 301 na `app.`; wersja zaakceptowana 01.10.2026, ochrona zrzutami wzorcowymi) |
 | `https://api.danaco-nexus.pl` | samo API (`/api/*`) dla integracji i automatyzacji |
 | `https://cloud.danaco-nexus.pl` | chmura osobista Nextcloud z logowaniem jednokrotnym |
 
@@ -658,6 +658,7 @@ Dokumentacja techniczna poza warstwą projektową:
 | `README.md` | ten opis | zespół (git) | tak |
 | `CHANGELOG.md` | dziennik zmian aplikacji | zespół (git) | tak |
 | `NOWOSCI.md` | lista nowości pokazywana użytkownikowi | zespół (git) | tak |
+| `LICENSE` | prawa do kodu: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone | zespół (git) | tak |
 | `.env.example` | wzór zmiennych środowiskowych z opisami | zespół (git) | tak |
 | `.gitattributes`, `.gitignore`, `.gitleaks.toml` | ustawienia gita i skanera sekretów | zespół (git) | tak |
 | `backend/` | serwer: API, proces roboczy, agent, narzędzia, migracje i testy | zespół (git) | tak |

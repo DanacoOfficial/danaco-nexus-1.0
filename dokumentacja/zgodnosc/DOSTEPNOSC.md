@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | **Projekt do akceptacji** — czeka na ustalenie statusu mikroprzedsiębiorcy i opinię radcy prawnego. Nic z tego dokumentu nie jest opublikowane; teksty prawne przebudowuje i publikuje Nexus Home (decyzja właściciela 53) |
 | **Data** | 2026-09-29 |
-| **Dokumenty powiązane** | regulamin — dokumenty prawne w Nexus Home; pomiary interfejsu — raport R3 etapu 2 |
+| **Dokumenty powiązane** | regulamin — dokumenty prawne w Nexus Home; pomiary interfejsu — raport pomiarów interfejsu etapu 2 |
 | **Zasada** | Informacja o dostępności mówi tylko to, co potwierdza ocena interfejsu; brzmienie zatwierdza radca |
 
 ## 1. Skąd obowiązek
@@ -19,9 +19,9 @@ dostępności i obowiązek informowania, jak usługa je spełnia. Do oceny radcy
    holdingowej liczy się tylko jej własne zatrudnienie, obrót i sumę bilansową, czy także dane spółek powiązanych.
 3. **Forma informacji.** Czy rozdział regulaminu (wariant B niżej) wystarcza, czy potrzebna jest także osobna strona.
 
-## 2. Warianty według decyzji D38
+## 2. Warianty
 
-| Wariant | Kiedy | Co robimy | Kryterium planu (Z70) |
+| Wariant | Kiedy | Co robimy | Kryterium planu naprawy |
 |---|---|---|---|
 | A | spółka jest mikroprzedsiębiorcą i wyłączenie obejmuje jej usługi | wpis w rozdz. 4 tego dokumentu: dane, z których wynika status (rok obrotowy, zatrudnienie, obrót albo suma bilansowa, powiązania), data i kto ustalił; bez zmian w regulaminie | wpis z uzasadnieniem i datą |
 | B | wyłączenie nie przysługuje | rozdział regulaminu z rozdz. 3 (po ocenie dostępności i opinii radcy), ta sama treść w witrynie; stała droga zgłaszania barier | regulamin w Nexus Home zawiera informację o dostępności |
@@ -32,7 +32,7 @@ obszaru 02.
 
 **Co wiemy dziś (29.09.2026, pomiary na odizolowanej instancji, bez oceny zgodności):** odsyłacze w tekście strony
 produktu i portalu mają stałe podkreślenie — axe `link-in-text-block` 0 naruszeń w obu motywach i szerokościach 390
-i 1440 px (Z66); nagłówek strony produktu w motywie jasnym ma kontrast ≥ 4,5:1 do tła pod literami (Z65); strona
+i 1440 px; nagłówek strony produktu w motywie jasnym ma kontrast ≥ 4,5:1 do tła pod literami; strona
 produktu i portal mają odsyłacz „Przejdź do treści”, a portal przenosi fokus na nagłówek po zmianie strony.
 
 ## 3. Projekt rozdziału regulaminu (wariant B)

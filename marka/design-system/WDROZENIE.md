@@ -6,7 +6,7 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Opis** | Osobisty agent AI do pracy i rozrywki, działający na serwerze Danaco i otwierany jako aplikacja PWA we własnym oknie. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Dariusz Naharnowicz |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | etap 1B — wykonanie |
 | **Status** | Deweloperski |
 | **Data** | 2026-09-20 |

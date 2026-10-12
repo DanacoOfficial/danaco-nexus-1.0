@@ -1,9 +1,9 @@
 # SEO: pomiar i czynności poza kodem
 
 Katalog wykonuje część planu wdrożenia SEO (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/audyt/03-seo/plan-wdrozenia/plan-wdrozenia-seo.md`),
-której nie da się zamknąć w kodzie aplikacji: pomiar z dziennika dostępu (Z11) oraz czynności na
-kontach właściciela — Search Console i Bing (Z1), nieaktualny wynik z GitHuba (Z8), serwisy
-własne (Z16) i kontrola odpowiedzi asystentów AI (Z17). Opisy i teksty są gotowe do wklejenia.
+której nie da się zamknąć w kodzie aplikacji: pomiar z dziennika dostępu oraz czynności na
+kontach właściciela — Search Console i Bing, nieaktualny wynik z GitHuba, serwisy
+własne i kontrola odpowiedzi asystentów AI. Opisy i teksty są gotowe do wklejenia.
 
 ## Cel
 
@@ -22,28 +22,28 @@ wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 
 | Zadanie | Gdzie | Stan |
 |---|---|---|
-| Z2 robots.txt: trzy źródła treści otwarte, `X-Robots-Tag` na `/api/*` | `backend/nexus/portal/kanaly.py`, `api/app.py` | w kodzie, testy |
-| Z3 `/wyprobuj` poza mapą i z „noindex” | `kanaly.py`, `api/znaczniki.py` | w kodzie, testy |
-| Z4 kanoniczny `/start` → `/` | `api/znaczniki.py` | w kodzie, testy |
-| Z5 „noindex” tylko po 404 | `frontend/src/portal/dane.ts`, `Wpis.tsx`, `Dokumentacja.tsx` | w kodzie |
-| Z6 liczby z jednego źródła | `Zastosowania.tsx`, wpis bloga, `narzedzia.ts`, ostrzeżenie w `zbuduj.sh`, łatka witryny | w kodzie |
-| Z7 FAQ o cenie z kwotami z cennika | `frontend/src/landing/ceny.ts` | w kodzie, testy |
-| Z9–Z10 metadane i odnośniki 24 pozycji | `dokumentacja/portal/tresci-*`, importer `materialy.py` | w plikach; do bazy: `materialy-portalu … --opublikuj` |
-| Z11 agregaty dziennika | ten katalog | zainstalowane 28.09.2026: timer co godzinę, skrypt w `/usr/local/sbin/danaco-nexus-seo-agregaty` (kopia z repozytorium — po zmianie skryptu zainstalować ponownie), wyniki `/var/lib/danaco-nexus-seo/dziennik/` |
-| Z13 kanoniczny ze stałego adresu | `frontend/src/adresPubliczny.ts` | w kodzie; produkcja ma `NEXUS_PUBLIC_URL=https://danaco-nexus.pl`, przedsionek dostał `NEXUS_PORTAL_PUBLIC_URL=https://danaco-nexus.pl` (28.09.2026) |
-| Z14 `lastmod` tylko przy zmianie treści | `backend/nexus/portal/repozytorium.py` | w kodzie, testy |
-| Z15 `api.` 301, `http://www` jednym skokiem | `repozytorium/platforma/caddy/danaco-nexus.caddy` | na serwerze od 28.09.2026 (kopia poprzedniego pliku: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kopie-caddy-20260928/`) |
-| Z21 host `app.` bez indeksu (część aplikacji) | `api/app.py`, `kanaly.py` | w kodzie, testy; DNS i blok Caddy — operator |
-| Z20–Z21 bloki `app.` i `test-app.` | `repozytorium/platforma/caddy/rozdzial-app.caddy.projekt` → `/etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy` | działa od 28.09.2026: rekordy A w OVH (`repozytorium/platforma/domeny/ustaw-dns.py`), certyfikaty, `app.` z `noindex` i kanonicznym na domenę główną, `test-app.` za hasłem |
-| Z29–Z30 blok domeny po przełączeniu (etap 4) i cofnięcie | `repozytorium/platforma/caddy/przelaczenie-domeny.caddy.projekt` | dwie próby na przedsionku 28.09.2026 (raport: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/skille-robocze/proba-domeny/RAPORT.md`). Próba 1 (import witryny na poziomie bloku): przełączenie i cofnięcie działają, ale nagłówki witryny nadpisywały nagłówki aplikacji (`microphone=()`, podwójne `Cache-Control`), pętla `/s/…`, `/404` → 200. Próba 2 (witryna w ostatnim `handle`, łatka witryny 0009, projekt poprawiony): nagłówki aplikacji bez zmian, bez pętli, `/404` → 404, 67 z 70 adresów `01-migracja-adresow.csv` → 200 albo 301→200 (3 wyjątki jak dziś w aplikacji), cofnięcie działa. Z31 wdrożone 28.09.2026 23:12 UTC i **cofnięte 29.09.2026 00:17 UTC na polecenie właściciela**: nowa witryna miała ok. 1/3 treści dawnej strony głównej aplikacji (pełny zrzut 5060 px wobec 15659 px). Domena główna znów podaje portal aplikacji; ponowne przełączenie dopiero po zgodności treści witryny z portalem i akceptacji właściciela |
-| Fala 4: artykuły informacyjne (strategia 5/10, 5/14, 5/17) | `dokumentacja/portal/tresci-wiedza/11–13` | w bazach przedsionka i produkcji jako szkice (niepublikowane, poza mapą); publikacja po przeglądzie właściciela (D6) |
-| Z12, Z18, Z19, Z22–Z28 | repozytorium witryny | łatki 0001–0007 nałożone na gałąź `seo/wdrozenie-planu` repozytorium witryny (lokalnie; wypchnięcie wymaga klucza `github-witryna`); Z26 bez `sameAs` — D5; Z27 listy robotów — D2 |
-| Z37 opisy do katalogów | ten plik | tekst gotowy; zgłoszenia — właściciel po Z31 i D8 |
-| Z32 „Jak działa Danaco Nexus” | `dokumentacja/portal/tresci-wiedza/14-jak-dziala-danaco-nexus.md` | opublikowany 28.09.2026 |
-| D4 | wpis `tresci-blog/02-prywatnosc-i-dane.md` | nadal „serwer w Polsce” — zmiana po decyzji D4 |
-| Z1 Google Search Console | `deploy/seo/gsc_konto_uslugi.py`, rekord TXT w `repozytorium/platforma/domeny/danaco-nexus.pl.json` | 28.09.2026: domena `sc-domain:danaco-nexus.pl` zweryfikowana kontem usługi `danaco-nexus@danaco-nexus.iam.gserviceaccount.com`, właściciele: to konto i dnaharnowicz@danaco-group.pl, `sitemap.xml` zgłoszona; Bing bez konta: IndexNow (`deploy/seo/indexnow.py`, klucz pod `/36c2901183302bd2084a3bc50df7f324.txt`), 41 adresów zgłoszonych 28.09.2026; import do Bing Webmaster Tools wymaga logowania właściciela |
-| Z8 wynik z GitHuba | konta właściciela | 28.09.2026: adres profilu DanacoGroup na GitHubie = https://danaco-nexus.pl; Google „Refresh Outdated Content” dla github.com/DanacoGroup/danaco-nexus — oczekuje (29.09.2026); Bing Content Removal — do zrobienia; kontrola wyniku „danaco nexus” co tydzień |
-| Z16, Z17 | konta właściciela | instrukcje niżej |
+| robots.txt: trzy źródła treści otwarte, `X-Robots-Tag` na `/api/*` | `backend/nexus/portal/kanaly.py`, `api/app.py` | w kodzie, testy |
+| `/wyprobuj` poza mapą i z „noindex” | `kanaly.py`, `api/znaczniki.py` | w kodzie, testy |
+| kanoniczny `/start` → `/` | `api/znaczniki.py` | w kodzie, testy |
+| „noindex” tylko po 404 | `frontend/src/portal/dane.ts`, `Wpis.tsx`, `Dokumentacja.tsx` | w kodzie |
+| liczby z jednego źródła | `Zastosowania.tsx`, wpis bloga, `narzedzia.ts`, ostrzeżenie w `zbuduj.sh`, łatka witryny | w kodzie |
+| FAQ o cenie z kwotami z cennika | `frontend/src/landing/ceny.ts` | w kodzie, testy |
+| metadane i odnośniki 24 pozycji | `dokumentacja/portal/tresci-*`, importer `materialy.py` | w plikach; do bazy: `materialy-portalu … --opublikuj` |
+| agregaty dziennika | ten katalog | zainstalowane 28.09.2026: timer co godzinę, skrypt w `/usr/local/sbin/danaco-nexus-seo-agregaty` (kopia z repozytorium — po zmianie skryptu zainstalować ponownie), wyniki `/var/lib/danaco-nexus-seo/dziennik/` |
+| kanoniczny ze stałego adresu | `frontend/src/adresPubliczny.ts` | w kodzie; produkcja ma `NEXUS_PUBLIC_URL=https://danaco-nexus.pl`, przedsionek dostał `NEXUS_PORTAL_PUBLIC_URL=https://danaco-nexus.pl` (28.09.2026) |
+| `lastmod` tylko przy zmianie treści | `backend/nexus/portal/repozytorium.py` | w kodzie, testy |
+| `api.` 301, `http://www` jednym skokiem | `repozytorium/platforma/caddy/danaco-nexus.caddy` | na serwerze od 28.09.2026 (kopia poprzedniego pliku: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kopie-caddy-20260928/`) |
+| host `app.` bez indeksu (część aplikacji) | `api/app.py`, `kanaly.py` | w kodzie, testy; DNS i blok Caddy — operator |
+| bloki `app.` i `test-app.` | `repozytorium/platforma/caddy/rozdzial-app.caddy.projekt` → `/etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy` | działa od 28.09.2026: rekordy A w OVH (`repozytorium/platforma/domeny/ustaw-dns.py`), certyfikaty, `app.` z `noindex` i kanonicznym na domenę główną, `test-app.` za hasłem |
+| blok domeny po przełączeniu (etap 4) i cofnięcie | `repozytorium/platforma/caddy/przelaczenie-domeny.caddy.projekt` | dwie próby na przedsionku 28.09.2026 (raport: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/skille-robocze/proba-domeny/RAPORT.md`). Próba 1 (import witryny na poziomie bloku): przełączenie i cofnięcie działają, ale nagłówki witryny nadpisywały nagłówki aplikacji (`microphone=()`, podwójne `Cache-Control`), pętla `/s/…`, `/404` → 200. Próba 2 (witryna w ostatnim `handle`, łatka witryny 0009, projekt poprawiony): nagłówki aplikacji bez zmian, bez pętli, `/404` → 404, 67 z 70 adresów `01-migracja-adresow.csv` → 200 albo 301→200 (3 wyjątki jak dziś w aplikacji), cofnięcie działa. Przełączenie domeny wdrożone 28.09.2026 23:12 UTC i **cofnięte 29.09.2026 00:17 UTC na polecenie właściciela**: nowa witryna miała ok. 1/3 treści dawnej strony głównej aplikacji (pełny zrzut 5060 px wobec 15659 px). Domena główna znów podaje portal aplikacji; ponowne przełączenie dopiero po zgodności treści witryny z portalem i akceptacji właściciela |
+| Fala 4: artykuły informacyjne (strategia 5/10, 5/14, 5/17) | `dokumentacja/portal/tresci-wiedza/11–13` | w bazach przedsionka i produkcji jako szkice (niepublikowane, poza mapą); publikacja po przeglądzie właściciela |
+| Zadania witryny (osobne repozytorium) | repozytorium witryny | łatki 0001–0007 nałożone na gałąź `seo/wdrozenie-planu` repozytorium witryny (lokalnie; wypchnięcie wymaga klucza `github-witryna`); bez `sameAs` i bez listy robotów (decyzje właściciela) |
+| opisy do katalogów | ten plik | tekst gotowy; zgłoszenia — właściciel po przełączeniu witryny i decyzji o katalogach |
+| „Jak działa Danaco Nexus” | `dokumentacja/portal/tresci-wiedza/14-jak-dziala-danaco-nexus.md` | opublikowany 28.09.2026 |
+| Hasło o lokalizacji serwera | wpis `tresci-blog/02-prywatnosc-i-dane.md` | nadal „serwer w Polsce” — zmiana po potwierdzeniu lokalizacji |
+| Google Search Console | `deploy/seo/gsc_konto_uslugi.py`, rekord TXT w `repozytorium/platforma/domeny/danaco-nexus.pl.json` | 28.09.2026: domena `sc-domain:danaco-nexus.pl` zweryfikowana kontem usługi `danaco-nexus@danaco-nexus.iam.gserviceaccount.com`, właściciele: to konto i dnaharnowicz@danaco-group.pl, `sitemap.xml` zgłoszona; Bing bez konta: IndexNow (`deploy/seo/indexnow.py`, klucz pod `/36c2901183302bd2084a3bc50df7f324.txt`), 41 adresów zgłoszonych 28.09.2026; import do Bing Webmaster Tools wymaga logowania właściciela |
+| wynik z GitHuba | konta właściciela | 28.09.2026: adres profilu DanacoGroup na GitHubie = https://danaco-nexus.pl; Google „Refresh Outdated Content” dla github.com/DanacoGroup/danaco-nexus — oczekuje (29.09.2026); Bing Content Removal — do zrobienia; kontrola wyniku „danaco nexus” co tydzień |
+| Serwisy własne i kontrola odpowiedzi asystentów AI | konta właściciela | instrukcje niżej |
 
 ## Prerender stron i kontrola surowego HTML (karta 5.1)
 
@@ -158,7 +158,7 @@ Skutki, o których wiedzieć:
   w `#root` i `<h1>`; `/czat`, `/c/<uuid>`, `/m/<id>`, `/start`, `/wyprobuj`, `/zaloguj`, `/?source=pwa` odpowiadają
   z workera i rysują aplikację, także po odcięciu sieci.
 
-## Z11 — agregaty dziennika dostępu
+## agregaty dziennika dostępu
 
 `agregaty_dziennika.py` czyta dziennik Caddy w formacie JSON i zapisuje po jednym pliku na dzień
 (UTC): statusy odpowiedzi, 404 według ścieżki, wizyty robotów (wyszukiwarki i asystenci AI,
@@ -190,7 +190,7 @@ Wyniki: `/var/lib/danaco-nexus-seo/dziennik/<RRRR-MM-DD>.json`. Przegląd tygodn
 Agregat z 28.09.2026 liczy 972 żądania „Googlebota” — w większości z kontroli renderowania,
 która do 28.09.2026 przedstawiała się jak Googlebot; od tego dnia używa własnej nazwy.
 
-Retencja surowego dziennika zależy od `roll_keep` w `/etc/caddy/Caddyfile` (decyzja D7 planu;
+Retencja surowego dziennika zależy od `roll_keep` w `/etc/caddy/Caddyfile` (decyzja właściciela;
 rekomendacja: 14 dni surowych, agregaty bez limitu). Agregaty przeżywają obrót dziennika, bo
 każdy dzień ma osobny plik.
 
@@ -210,7 +210,7 @@ Stan 28.09.2026 przed poprawką: `/portal/blog/plany-nexusa` → H1 „Nie znale
 `noindex, follow`, 20 słów; `/portal/cennik` bez kwot; FAQ strony głównej „Ceny podamy przed
 startem sprzedaży”.
 
-## Z1 — Google Search Console i Bing Webmaster Tools
+## Google Search Console i Bing Webmaster Tools
 
 1. **Search Console** (konto Google właściciela, nie konto techniczne): „Dodaj usługę” →
    **Domena** → `danaco-nexus.pl`. Google poda rekord `TXT` w postaci
@@ -225,7 +225,7 @@ startem sprzedaży”.
 5. **Bing Webmaster Tools**: „Importuj z Google Search Console” (weryfikacja przechodzi razem
    z usługą Google), potem ta sama mapa witryny.
 
-## Z8 — nieaktualny wynik z GitHuba
+## nieaktualny wynik z GitHuba
 
 1. Google: <https://search.google.com/search-console/remove-outdated-content> → adres
    `https://github.com/DanacoGroup/danaco-nexus` (strona zwraca 404, więc wniosek dotyczy
@@ -235,7 +235,7 @@ startem sprzedaży”.
 4. Co tydzień: zapytanie „danaco nexus” w oknie prywatnym google.pl i bing.com; zapis wyniku
    w arkuszu pomiaru, do skutku.
 
-## Z16 — serwisy własne
+## serwisy własne
 
 **danaco-group.pl, sekcja technologii (`obszary.html#technologia`) — tekst do wstawienia:**
 
@@ -259,9 +259,9 @@ i w węźle organizacji: `"brand": {"@id": "https://danaco-nexus.pl/#marka"}`.
 
 **LinkedIn spółki** — wpis w sekcji „Informacje” (strona internetowa produktu) i jeden post
 z tym samym opisem co wyżej. Wszędzie pełna nazwa „Danaco Nexus”, bez nazwy dostawcy silnika
-i bez hasła „serwer w Polsce” do czasu potwierdzenia lokalizacji (decyzja D4).
+i bez hasła „serwer w Polsce” do czasu potwierdzenia lokalizacji (decyzja właściciela).
 
-## Z17 — kontrola odpowiedzi asystentów AI (co miesiąc)
+## kontrola odpowiedzi asystentów AI (co miesiąc)
 
 Systemy: ChatGPT (z wyszukiwaniem), Perplexity, Gemini, Copilot, Tryb AI Google. Pytania:
 
@@ -279,7 +279,7 @@ Systemy: ChatGPT (z wyszukiwaniem), Perplexity, Gemini, Copilot, Tryb AI Google.
 Zapis w arkuszu: data, system, pytanie, czy jest wzmianka, czy jest odnośnik do
 `danaco-nexus.pl`, błędne informacje (np. „open source”, „ceny przed startem sprzedaży”).
 
-## Z37 — opisy do katalogów narzędzi AI (po przełączeniu witryny, Z31, i decyzji D8)
+## Opisy do katalogów narzędzi AI (po przełączeniu witryny i decyzji o katalogach)
 
 Ten sam opis i te same fakty we wszystkich zgłoszeniach; cen nie wpisujemy — katalogi rzadko je
 aktualizują, więc zawsze odnośnik do cennika. Listę zgłoszeń (katalog, data, adres wpisu, stan)
@@ -290,7 +290,7 @@ prowadzi właściciel w arkuszu pomiaru.
 - **Cennik:** `https://danaco-nexus.pl/portal/cennik`
 - **Kategoria:** asystent AI / automatyzacja dokumentów
 - **Język interfejsu:** polski
-- **Wydawca:** Danaco Group (pełne dane spółki z decyzji D3)
+- **Wydawca:** Danaco Group (pełne dane spółki z decyzji właściciela)
 
 **Opis krótki (do 160 znaków):**
 
@@ -305,7 +305,7 @@ prowadzi właściciel w arkuszu pomiaru.
 > zdjęcia do druku. Wynik pobierasz jako plik — DOCX, XLSX, PDF albo obraz. Działa w
 > przeglądarce, bez instalacji; aktualne plany i ceny są w cenniku.
 
-Bez nazwy dostawcy silnika, bez „open source” i bez hasła „serwer w Polsce” do decyzji D4.
+Bez nazwy dostawcy silnika, bez „open source” i bez hasła „serwer w Polsce” do potwierdzenia lokalizacji.
 
 ## Wykaz
 

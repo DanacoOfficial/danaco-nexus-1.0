@@ -5,7 +5,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
-### Runda 4: izolacja narzędzi, bez szyfrowania dysku, dokumentacja (12.10.2026)
+### Izolacja narzędzi, bez szyfrowania dysku, dokumentacja (12.10.2026)
 
 - **Izolacja narzędzi domyślnie włączona (decyzja 55):** `NEXUS_NARZEDZIA_IZOLACJA` ma domyślnie wartość `wlaczona`.
   Bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (izolacja nie wyłącza się po
@@ -22,7 +22,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   szkice stron zaufania), pulpit lejka i raport marży oznaczone jako historyczne (raport marży prowadzi Nexus Home,
   decyzja 56), teksty o usuwaniu konta i planach zgodne z decyzjami 33–37.
 
-### Runda 2: konta, skrzynki i dane po decyzjach 33–36 (12.10.2026)
+### Konta, skrzynki i dane po decyzjach 33–36 (12.10.2026)
 
 - **Skrzynki (decyzje 33 i 34):** Nexus nie zakłada skrzynek. Zniknęły trasy `POST /api/poczta/skrzynki` i
   `GET /api/poczta/skrzynki/sprawdz`, usługa zakładania, reguły nazw, wiadomość powitalna i ustawienie
@@ -89,7 +89,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Wylogowanie jednokrotne z Home:** odbiorca back-channel logout `POST /api/auth/home/wylogowanie-zaplecza`
   (`home/wylogowanie.py`): podpis, wymagane `exp`, `iat` w oknie dwóch godzin, `jti` jednorazowe, koniec sesji po `sid`
   albo `sub`.
-- **Dziennik audytowy:** los wpisów po usunięciu konta rozstrzyga decyzja 35 (patrz „Runda 2” niżej); retencji czasowej
+- **Dziennik audytowy:** los wpisów po usunięciu konta rozstrzyga decyzja 35 (patrz „Konta, skrzynki i dane po decyzjach 33–36” niżej); retencji czasowej
   dziennika nie ma.
 - **Dzienniki aplikacji:** ogon błędu CLI skrócony do 500 znaków, wiersze spoza JSON bez treści.
 
@@ -259,18 +259,18 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   zapis nowej wersji przez publiczny WebDAV, wybór „Tylko podgląd / Może edytować” w module Chmura.
   Kontrakt: `docs/integracje/nexus-one.md`, rozdz. 3.
 
-### Serwer, dane i brama (naprawy po audycie, tor R1, etap 2)
+### Serwer, dane i brama (naprawy po audycie, tor serwerowy, etap 2)
 
 - **Certyfikat poczty:** kopia z dowolnego katalogu wystawcy (zapasowy ZeroSSL), timer dobowy i kontrola
-  portów 25/465/587/993 po każdej kopii (Z77, `deploy/poczta/PROBA-PRZEKAZNIKA.md`).
-- **Jądro:** `kernel.yama.ptrace_scope = 1` z wdrożenia i kontrola doctor „ptrace” (Z76).
-- **Jednostki:** aplikacja startuje po Valkey; sprawdzenie po zimnym starcie `deploy/serwer/po-starcie.sh` (Z55);
-  utwardzenie zgodne z piaskownicą bwrap i limity pamięci — ocena `systemd-analyze security` 8,3 → 3,0 (Z51).
-- **Baza:** rola aplikacji bez superużytkownika (Z29).
-- **Przedsionek:** oddzielenie od produkcji — konto, rola bazy, własny Valkey, token Qdranta; za przełącznikami (Z30).
-- **DNS:** gotowe rekordy CAA i harmonogram egzekwowania DMARC/MTA-STS (Z58); warianty dla nexus.mail.pl (Z59).
-- **Programy agenta:** sumy SHA-256 w rejestrze i kontrola „sumy programów” (Z80, część w repozytorium).
-- **Porządki:** test pilnujący braku układu starego serwera (Z79); dokumentacja na układ ns341156 (Z78).
+  portów 25/465/587/993 po każdej kopii (`deploy/poczta/PROBA-PRZEKAZNIKA.md`).
+- **Jądro:** `kernel.yama.ptrace_scope = 1` z wdrożenia i kontrola doctor „ptrace”.
+- **Jednostki:** aplikacja startuje po Valkey; sprawdzenie po zimnym starcie `deploy/serwer/po-starcie.sh`;
+  utwardzenie zgodne z piaskownicą bwrap i limity pamięci — ocena `systemd-analyze security` 8,3 → 3,0.
+- **Baza:** rola aplikacji bez superużytkownika.
+- **Przedsionek:** oddzielenie od produkcji — konto, rola bazy, własny Valkey, token Qdranta; za przełącznikami.
+- **DNS:** gotowe rekordy CAA i harmonogram egzekwowania DMARC/MTA-STS; warianty dla nexus.mail.pl.
+- **Programy agenta:** sumy SHA-256 w rejestrze i kontrola „sumy programów” (część w repozytorium).
+- **Porządki:** test pilnujący braku układu starego serwera; dokumentacja na układ ns341156.
 
 ### Realizacja audytu A2, część funkcjonalna (11.10.2026)
 
@@ -291,15 +291,15 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [2026-09-29] — wydanie 20260929-010654-ab8663d (naprawy po audycie, runda 1)
 
-Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykonawcy.
+Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych niż serwerowy dopisują ich wykonawcy.
 
-### Serwer, dane i brama (tor R1)
+### Serwer, dane i brama (tor serwerowy)
 
-- **Qdrant z kluczem API** i kontrola doctor pytająca zawsze o `/collections` (Z05).
-- **Powiadomienia** o upadku usług (`danaco-powiadom@`, `OnFailure=`) i kontrola cykliczna (Z18).
-- **Przedsionek** bez wskazań na pliki produkcji i kontrola „ścieżki etapu” (Z13); kontrole „limit czasu zadania”
-  (Z14) i „pliki konfiguracji” z runbookiem rotacji sekretów (Z15); przegląd sekretów w katalogu programów (Z16);
-  archiwa poza repozytorium (Z07).
+- **Qdrant z kluczem API** i kontrola doctor pytająca zawsze o `/collections`.
+- **Powiadomienia** o upadku usług (`danaco-powiadom@`, `OnFailure=`) i kontrola cykliczna.
+- **Przedsionek** bez wskazań na pliki produkcji i kontrola „ścieżki etapu”; kontrole „limit czasu zadania”
+  i „pliki konfiguracji” z runbookiem rotacji sekretów; przegląd sekretów w katalogu programów;
+  archiwa poza repozytorium.
 
 ## [2026-09-28] — wydanie 20260928-225754-d8c2131 i wcześniejsze wydania na ns341156
 

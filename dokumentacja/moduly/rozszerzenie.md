@@ -175,7 +175,7 @@ npm test               # vitest (jsdom): ekstraktor, wstawianie, opinie, most, u
 Dystrybucja: bramka wydań (`deploy/wydania/klienci.sh`) buduje ZIP zawsze i kładzie go w `<wersja>/pobieranie`
 razem z `MANIFEST.json`; po włączeniu `NEXUS_POBIERANIE_Z_WYDANIA=1` `/pobierz/nexus-rozszerzenie.zip` serwuje
 paczkę bieżącej wersji (wersja 1.0.N, dostęp do stron na żądanie), a nie dawną 0.1.0 z katalogu danych.
-Rozszerzenie nie wymaga podpisu; kanał dystrybucji (ZIP czy sklep Chrome) to decyzja D22.
+Rozszerzenie nie wymaga podpisu; kanał dystrybucji (ZIP czy sklep Chrome) to decyzja właściciela.
 
 Test end-to-end na serwerze (Chromium z Playwright, rozpakowane rozszerzenie, serwer testowy
 Nexusa na SQLite pod `127.0.0.1:18913`):

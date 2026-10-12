@@ -21,7 +21,7 @@ Zespół Nexusa, właściciel, polecenie `materialy-portalu` (treści portalu).
 | `moduly/` | opisy modułów aplikacji | zespół (git) | tak |
 | `platnosci/` | Moduł Płatności: subskrypcje Stripe, faktury, kupony i limity planów | zespół (git) | tak |
 | `poczta/` | usługa poczty: plan i lista kontrolna | zespół (git) | tak |
-| `portal/` | Portal produktowy danaco-nexus.pl | zespół (git) | tak |
+| `portal/` | Portal produktowy Nexusa (nexus.danaco-nexus.pl) | zespół (git) | tak |
 | `zgodnosc/` | Danaco Nexus — Zgodność prawna i ochrona danych | zespół (git) | tak |
 
 ## Sprzątanie

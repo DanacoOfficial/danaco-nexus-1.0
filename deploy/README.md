@@ -29,11 +29,11 @@ Administrator serwera i skrypty wydań.
 | `wdrozenie-kroczace.sh` | Wdrożenie kroczące: restart replik API i procesów po kolei z czekaniem na gotowość (`--sprawdz` tylko planuje) | zespół (git) | tak |
 | `nexus-cli.sh` | Polecenia administracyjne Danaco Nexus z uprawnieniami usługi i konfiguracją etapu, np.: | zespół (git) | tak |
 | `zapisz-klucz-google.sh` | Zapisuje klucz API Google Cloud dla rozmowy głosowej (konfiguracja/google-api-key produkcji) | zespół (git) | tak |
-| `zapisz-klucz-qdrant.sh` | Zakłada klucz API Qdranta (Z05): losowy klucz w dwóch plikach konfiguracji produkcji — | zespół (git) | tak |
+| `zapisz-klucz-qdrant.sh` | Zakłada klucz API Qdranta: losowy klucz w dwóch plikach konfiguracji produkcji — | zespół (git) | tak |
 | `zapisz-klucz-semantic-scholar.sh` | Zapisuje klucz API Semantic Scholar dla modułu Research (konfiguracja/semantic-scholar-key produkcji) | zespół (git) | tak |
 | `zapisz-poczte.sh` | Dodaje (albo zastępuje) konto pocztowe modułu Poczta w dane/poczta.json – pozostałe konta | zespół (git) | tak |
 | `studio-projektowe-dostep.sh` | Nadaje kontu usługi stref (`danaco-srodowiska`) przejście do katalogu projektów etapu i odczyt jego drzewa (ACL), żeby studio projektowe mogło zamontować projekt klienta tylko do odczytu; uruchamiane przez sudo dla każdego etapu | zespół (git) | tak |
-| `zapisz-token-qdrant-przedsionka.sh` | Token Qdranta przedsionka ograniczony do jego kolekcji (Z30): JWT HS256 podpisany kluczem API | zespół (git) | tak |
+| `zapisz-token-qdrant-przedsionka.sh` | Token Qdranta przedsionka ograniczony do jego kolekcji: JWT HS256 podpisany kluczem API | zespół (git) | tak |
 | `zapisz-token.sh` | Zapisuje token OAuth Claude Code CLI w profilu projektu | zespół (git) | tak |
 | `uklad.sh` | układ katalogów etapów Nexusa dla skryptów (odpowiednik `backend/nexus/uklad.py`) | zespół (git) | tak |
 

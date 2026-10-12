@@ -59,7 +59,7 @@ podglądu, zmiana tytułu/opisu, usunięcie, `POST /{adres}/rozmowa`, `GET /{adr
 `POST /{adres}/wycofaj`, `POST /{adres}/odrzuc-publikacje`, `GET /_publikacja` (limit publikacji
 planu konta i liczba opublikowanych stron; `limit` = null — bez limitu).
 
-**Limit publikacji według planu** (`nexus/platnosci/publikacja.py`, decyzja D13): przy ustawionym
+**Limit publikacji według planu** (`nexus/platnosci/publikacja.py`, decyzja właściciela): przy ustawionym
 `NEXUS_STRONY_LIMITY` publikacja ponad limit planu dostaje 402, a narzędzie `site_publish` mówi
 o tym agentowi od razu (prośba o publikację nie powstaje). Okres próbny i konto próbne nie
 publikują (klucz `probny`, domyślnie 0). Aktualizacja strony już opublikowanej nie zajmuje miejsca.

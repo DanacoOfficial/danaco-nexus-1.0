@@ -44,7 +44,7 @@
 | Miejsce | ten sam serwer, na którym działa Nexus; osobnego VPS-a nie ma |
 | Oprogramowanie | Stalwart 0.16 (wersje i sumy w `deploy/poczta/README.md`) — jedna usługa zamiast zestawu Postfix, Dovecot i Rspamd |
 | Kanał Nexus → serwer poczty | API zarządzania Stalwarta (JMAP po HTTP) na `127.0.0.1:8080`, klient `backend/nexus/skrzynki/klient.py` |
-| Kto ma skrzynkę | tylko konto z opłaconym planem (`Limity.skrzynki` > 0), rozdz. 4.6 |
+| Kto ma skrzynkę | każde konto Nexus Home: skrzynkę `@nexus.mail.pl` zakłada rejestracja w Home (decyzje właściciela 33 i 34); Nexus skrzynek nie zakłada, a poczta nie zależy od planu ani od stażu konta (decyzja 37) |
 | Kopie zapasowe | poza zakresem planu (decyzja właściciela z 11.10.2026) |
 
 ## 2. Serwer
@@ -133,18 +133,19 @@ inaczej powstałaby skrzynka-sierota.
 
 ### 4.5. Miejsce skrzynki w przestrzeni konta
 
-Przestrzeń konta jest wspólna dla plików, chmury i poczty (`Limity.przestrzen_mb` z planu w Nexus Home).
-`zajete_miejsce` dolicza zajętość skrzynki. Wartość nie jest pobierana z serwera przy każdym wysłaniu pliku
-(wywołanie sieciowe na ścieżce krytycznej): odświeża ją uzgodnienie dobowe i otwarcie ekranu skrzynki.
-
-Limit miejsca skrzynki na serwerze ustawia uzgodnienie z planu. Twarde blokowanie dotyczy **wysyłek plików**, nie
-poczty przychodzącej: to działanie zainicjowane przez użytkownika, natychmiast widoczne i z czytelnym komunikatem,
-a odrzucona poczta przychodząca jest niewidoczna dla użytkownika i wygląda jak awaria. Skutek uboczny: konto może
-chwilowo przekroczyć limit, jeśli ma pełną skrzynkę i pełne pliki — świadomie przyjęte.
+Stan obowiązujący (decyzja właściciela 37): poczta nie ma przydziału miejsca i nie wlicza się do przestrzeni konta
+na pliki (`Limity.przestrzen_mb` z planu w Nexus Home); `zajete_miejsce` liczy tylko pliki. Zajętość skrzynki jest
+mierzona wyłącznie do wyświetlenia na ekranie skrzynki. Uzgodnienie zdejmuje limit miejsca także ze skrzynek
+założonych wcześniej, które go jeszcze miały.
 
 ### 4.6. Cykl życia skrzynki a subskrypcja
 
-**Kto ma prawo do skrzynki.** Tylko konto z opłaconym planem w stanie uprawniającym (`Limity.skrzynki` > 0; okres
+**Rozdział historyczny.** Opisuje model sprzed decyzji właściciela 33, 34 i 37: wstrzymywanie skrzynek, karencja i
+zawiadomienia zależne od planu oraz lista `nowe-skrzynki` nie obowiązują. Nexus niczego nie wstrzymuje ani nie
+ogranicza; uzgodnienie wznawia skrzynki wstrzymane dawniej i zdejmuje z nich limity oraz wpis na liście nowych
+skrzynek, a po usunięciu konta kasuje skrzynkę natychmiast (decyzja 35).
+
+**Kto miał prawo do skrzynki.** Tylko konto z opłaconym planem w stanie uprawniającym (`Limity.skrzynki` > 0; okres
 próbny i konto bez planu: brak). Powód jest antyspamowy: darmowa skrzynka zakładana samoobsługowo to produkt,
 który spamerzy zakładają masowo, a koszt incydentu ponoszą wszyscy użytkownicy domeny. Liczba skrzynek wynika z
 planu w Nexus Home.
@@ -239,18 +240,17 @@ Jednakowe dla wszystkich kont, niezależne od planu; realizuje je plan konfigura
 | Próg | Wartość |
 |---|---|
 | adresatów w jednej wiadomości | 100 |
-| adresatów na zalogowane konto | 100 na godzinę, 400 na dobę |
-| adresatów z nowej skrzynki (pierwsze 72 godziny, lista `nowe-skrzynki`) | 30 na dobę |
 | rozmiar wiadomości | 50 MiB |
 
-Przekroczenie kończy się odpowiedzią tymczasową `452 4.4.5` w sesji SMTP. Po przekroczeniu progów powtarzającym
-się nadużyciem zajmuje się procedura z rozdz. 6.3.
+Decyzja właściciela 37: poza tymi dwoma zabezpieczeniami protokołu poczta nie ma limitów — ani na konto, ani na
+godzinę czy dobę, ani zależnych od stażu skrzynki albo planu (plan hosta `deploy/poczta/konfiguracja.ndjson` nie ma
+progu nowych skrzynek). Powtarzającym się nadużyciem zajmuje się procedura z rozdz. 6.3.
 
 ### 6.2. Wykrywanie przejętych kont
 
 Sygnały liczone w dobowym uzgodnieniu i z dzienników Stalwarta: nagły wzrost liczby adresatów, udział twardych
 odbić powyżej 15% w godzinie, logowania IMAP/SMTP z wielu krajów, wysyłka poza zwykłymi godzinami konta. Skrzynka
-z sygnałem jest wstrzymywana (rozdz. 4.6), a właściciel konta dostaje zawiadomienie na adres kontaktowy.
+z sygnałem ocenia operator według rozdz. 6.3 — Nexus nie wstrzymuje skrzynek automatycznie (decyzja właściciela 37).
 
 ### 6.3. Procedura przy wpisie na listę blokującą i obowiązki operatora
 

@@ -14,7 +14,7 @@ Nikt na bieżąco; plik zostaje do decyzji o odbudowie albo porzuceniu zestawie�
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `metabase_pulpit.py` | Pulpit lejka w Metabase (plan lejka S27): pytania SQL na widokach bez kont testowych | zespół (git) | tak |
+| `metabase_pulpit.py` | Pulpit lejka w Metabase: pytania SQL na widokach bez kont testowych | zespół (git) | tak |
 
 ## Sprzątanie
 

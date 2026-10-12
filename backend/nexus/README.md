@@ -18,7 +18,7 @@ Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa.
 | `demo/` | Pliki przykładowe zadań (``przyklady``): skany, nagrania i notatki dla pomiaru koszyka zadań wzorcowych | zespół (git) | tak |
 | `home/` | Konta Nexus Home: logowanie OIDC, sesje Nexusa na tożsamości z Home, rozliczenie pracy przez API Home | zespół (git) | tak |
 | `kontrole/` | Kontrole diagnostyki (``nexus-cli doctor``) zapisane w osobnych modułach tego pakietu | zespół (git) | tak |
-| `lejek/` | Pomiar lejka sprzedażowego po stronie serwera (plan lejka S17, etap 1) | zespół (git) | tak |
+| `lejek/` | Pomiar lejka sprzedażowego po stronie serwera (pierwszy etap planu lejka) | zespół (git) | tak |
 | `models/` | Tabele modułów (Cloud, Research, Poczta, Kod…) | zespół (git) | tak |
 | `nexus_one/` | Wsparcie aplikacji Nexus One po stronie Nexusa: hasła WebDAV urządzeń, zasady profilu przeglądarki i katalog zasad organizacji | zespół (git) | tak |
 | `rodziny_organizacje/` | Rodziny (rodzice, dzieci, zasady dziecka) i organizacje (administratorzy, członkowie, zasady Chromium), zaproszenia kodem i dziennik zmian; punkty dla panelu Home: `api/modules/rodziny_organizacje_wewnetrzne.py` | zespół (git) | tak |

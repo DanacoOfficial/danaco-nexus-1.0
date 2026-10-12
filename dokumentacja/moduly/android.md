@@ -185,7 +185,7 @@ Wersje: Capacitor 8.5.2, AGP 8.13.0, Gradle 8.14.3, Kotlin 2.2.21, compileSdk/ta
 
 Uruchamiane przez `deploy/android/buduj-apk.sh` (Gradle `testReleaseUnitTest lintRelease`).
 
-## Lista kontrolna na telefonie (NX-069)
+## Lista kontrolna na telefonie
 
 Do wykonania ręcznie na fizycznym telefonie po pierwszym wydaniu APK; niczego z niej nie wykonano (emulatora
 nie da się uruchomić na serwerze). Zapisz tu wynik: data, model, wersja Androida, wersja aplikacji.
@@ -204,7 +204,7 @@ nie da się uruchomić na serwerze). Zapisz tu wynik: data, model, wersja Androi
 | 10 | Rola asystenta (przytrzymanie przycisku zasilania) | otwiera panel z kontekstem ekranu po włączeniu „Użyj tekstu z ekranu” |
 | 11 | SMS: włączenie modułu, `READ_SMS`, szkic odpowiedzi | tylko szkic, nic nie wysyła się samo |
 | 12 | Kafelek „Nexus – rozmowa” w szybkich ustawieniach | dodaje się i uruchamia rozmowę |
-| 13 | Zadanie kończące się przy zamkniętej aplikacji | powiadomienie o końcu zadania (mechanizm powiadomień to NX-059, poza tą listą) |
+| 13 | Zadanie kończące się przy zamkniętej aplikacji | powiadomienie o końcu zadania (mechanizm powiadomień jest osobnym zadaniem, poza tą listą) |
 | 14 | Producent z agresywnym usypianiem (Xiaomi, Huawei, Samsung): wyłączona optymalizacja baterii | usługa w tle przeżywa godzinę przy wygaszonym ekranie |
 | 15 | `https://app.danaco-nexus.pl/.well-known/assetlinks.json` oraz `adb shell pm get-app-links pl.danaco.nexus` | plik odpowiada 200 z odciskiem aplikacji; stan weryfikacji domeny odczytany (intent-filter ma dziś `autoVerify="false"`) |
 

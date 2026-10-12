@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stan** | zaimplementowane po stronie Nexusa (runda 2, 12.10.2026); nadawca w Nexus Home — zakres W6, kontrakt: `umowy/konta/openapi.yaml`, webhook `zdarzeniaKonta` (W7) |
+| **Stan** | zaimplementowane po stronie Nexusa (runda 2, 12.10.2026); nadawca w Nexus Home — zakres zespołu Nexus Home, kontrakt: `umowy/konta/openapi.yaml`, webhook `zdarzeniaKonta` |
 | **Decyzje właściciela** | 33 i 34 (skrzynki), 35 (usunięcie konta), 36 (brak opłaty), 42 (cennik przestrzeni) |
 | **Kod** | `backend/nexus/api/modules/konta_wewnetrzne.py`, `backend/nexus/usuwanie_konta.py`, `backend/nexus/audyt.py`, rewizje Alembic `0008` i `0009` |
 | **Testy** | `backend/tests/test_zdarzenia_konta_home.py`, `backend/tests/test_usuwanie_konta.py` |
@@ -41,7 +41,7 @@ publiczna odpowiada 404 na `/api/wewnetrzne`). Treść (`ZdarzenieKonta`): `id` 
 | 409 `zadania_trwaja` | zadania konta jeszcze się zatrzymują; ponowić za chwilę |
 | 422 | nieznane zdarzenie, błędne pole albo brak `limity` przy zdarzeniu 36 |
 
-Różnice wobec umowy W7: ścieżka ma przedrostek `/api` (jak wszystkie wewnętrzne punkty Nexusa; adres odbiorcy w Home
+Różnice wobec umowy: ścieżka ma przedrostek `/api` (jak wszystkie wewnętrzne punkty Nexusa; adres odbiorcy w Home
 wskazuje ją w całości), a idempotencja po `id` wynika z konstrukcji — powtórzone zdarzenie niczego już nie usuwa i nie
 dopisuje wpisu audytu (`id` trafia do dziennika aplikacji), więc Nexus nie ma tabeli przetworzonych identyfikatorów.
 
@@ -106,4 +106,4 @@ Pola `limity` są wymagane: brak pola nie może oznaczać „plan bezpłatny”,
 Testy napisane, nie uruchomione (decyzja 8: jedno uruchomienie na końcu). Wyzwalacz PostgreSQL nie ma testu na
 prawdziwej bazie — sprawdza go tylko treść rewizji; do wykonania na przedsionku przed produkcją: usunięcie konta
 testowego z wpisami audytu, próba `DELETE` bez zmiennej (musi się nie udać) i `UPDATE` (musi się nie udać).
-Nadawca zdarzeń w Home i plik sekretu `zdarzenia-nexus` po jego stronie to zakres W6; ten sam sekret trzeba położyć po stronie Nexusa w pliku z `NEXUS_HOME_ZDARZENIA_SEKRET_FILE` (prawa 600).
+Nadawca zdarzeń w Home i plik sekretu `zdarzenia-nexus` po jego stronie to zakres zespołu Nexus Home; ten sam sekret trzeba położyć po stronie Nexusa w pliku z `NEXUS_HOME_ZDARZENIA_SEKRET_FILE` (prawa 600).

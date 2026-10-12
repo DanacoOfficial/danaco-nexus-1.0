@@ -1,7 +1,7 @@
 # Parametry kampanii i pomiar lejka (etap 1)
 
 Jak oznaczać odsyłacze kampanii, co z nich zapisuje aplikacja i skąd biorą się liczby
-w zestawieniach lejka. Plan lejka S17 (pomiar po stronie serwera); pulpit — S27.
+w zestawieniach lejka. Pomiar po stronie serwera; pulpit w Metabase.
 
 ## Parametry w odsyłaczach
 
@@ -27,13 +27,13 @@ Odsyłacz kampanii prowadzi na stronę produktu albo wprost na `/wyprobuj`, np.
   w ciasteczku ani `localStorage`) i dopisuje `utm_*` oraz `z` do klikanych odsyłaczy na
   `/wyprobuj` i do rejestracji (`/portal/konto`) — także przy przejściu, które przeładowuje
   stronę (`frontend/src/lejek/wejscie.ts`). Odsyłacze witryny (osobne repozytorium) muszą
-  nieść parametry same (plan lejka S30).
+  nieść parametry same.
 - **Zapis źródła wejścia.** Po założeniu konta próbnego i po rejestracji interfejs wysyła
   `POST /api/lejek/zrodlo`. Serwer zapisuje pierwsze wejście konta (`lejek_zrodla_wejscia`):
   parametry `utm_*`, ścieżkę strony wejścia bez zapytania, **samą domenę** odsyłającą (bez
   ścieżki; adresy IP i własna domena odpadają) i znacznik `z`. Późniejsze wejścia go nie nadpisują.
 - **Włącznik.** Zapis działa wyłącznie przy `NEXUS_LEJEK_ZRODLO_WEJSCIA=1` — włączany dopiero
-  po wejściu w życie polityki prywatności 1.4, która go opisuje (S19). Domyślnie wyłączony:
+  po wejściu w życie polityki prywatności 1.4, która go opisuje. Domyślnie wyłączony:
   punkt odpowiada `{"zapisane": false}` i niczego nie zapisuje.
 
 ## Zdarzenia lejka
@@ -77,7 +77,7 @@ Konto testowe albo wewnętrzne nie wchodziło do żadnego zestawienia. Było nim
 `nexus-cli lejek widoki` zakłada (albo odświeża) widoki w bazie etapu; wykonuje operator po
 wydaniu z tym kodem. W PostgreSQL to `CREATE OR REPLACE VIEW`, które zachowuje uprawnienia roli
 analitycznej, ale przyjmuje zmianę widoku tylko wtedy, gdy **nowe kolumny dochodzą na końcu**
-(bez zmiany nazw, typów i kolejności istniejących). Rola analityczna (S27) czyta wyłącznie
+(bez zmiany nazw, typów i kolejności istniejących). Rola analityczna czyta wyłącznie
 widoki — żaden nie ma kolumny z adresem ani treścią:
 
 | Widok | Zawartość |
