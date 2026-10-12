@@ -70,7 +70,7 @@ def cover(d: dict) -> str:
     body += text(900, 470, "Księga znaku", 112, 800, "#FFFFFF")
     body += text(900, 560, "Nexus Mail", 72, 400, "#9A9EA9")
     body += board.paragraph(900, 650, "Zasady użycia znaku Wysyłka w palecie Głębia: idea, rodzina Nexus, konstrukcja, pole ochronne, rozmiary, wersje barwne, zakazy i barwy interfejsu.", 58, 26, 400, "#C8CAD2")[0]
-    body += text(900, 840, "Znak zatwierdził właściciel 12.10.2026 (decyzja 61).", 22, 600, "#9A9EA9")
+    body += text(900, 840, "Znak zatwierdził właściciel 12.10.2026.", 22, 600, "#9A9EA9")
     body += text(900, 876, "Danaco Holding Group Sp. z o.o.", 22, 400, "#9A9EA9")
     body += placed_logo(d, "dark", 900, 1000, 84)
     return frame("", "", 1, body, dark=True)

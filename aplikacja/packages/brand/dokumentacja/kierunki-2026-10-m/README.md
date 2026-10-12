@@ -1,6 +1,6 @@
 # Znak Nexus Mail: cztery warianty litery m (runda 3, 2026-10)
 
-Stan: **odrzucony przez właściciela decyzją 59 (zestaw historyczny)**; zatwierdzono później kierunek „Wysyłka” w palecie „Głębia” (decyzja 61, `directions/wysylka-glebia.json`). Poniższy opis zostaje jako historia wyboru. Pierwotny stan: propozycja; wybór należał do właściciela (decyzja 49, 12.10.2026). Obecny znak (dwa łuki Nexusa złączone w m, ADR-0013) pozostaje do przerobienia.
+Stan: **odrzucony przez właściciela (zestaw historyczny)**; zatwierdzono później kierunek „Wysyłka” w palecie „Głębia” (`directions/wysylka-glebia.json`). Poniższy opis zostaje jako historia wyboru. Pierwotny stan: propozycja; wybór należał do właściciela (12.10.2026). Obecny znak (dwa łuki Nexusa złączone w m, ADR-0013) pozostaje do przerobienia.
 
 ## Polecenie właściciela i jego sens
 

@@ -1,0 +1,29 @@
+# Ekrany aplikacji mobilnej
+
+## Cel
+
+Trasy expo-router: każdy plik jest ekranem albo układem. Zakładki dolne to Poczta, Wszystkie skrzynki, Kalendarz, Zadania, Kontakty i Notatki.
+
+## Kto korzysta
+
+Programiści i agenci Nexus Mail.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `_layout.tsx` | układ główny: dostawcy usług, blokada, przyjmowanie udostępnień | zespół (git) | tak |
+| `+native-intent.ts` | linki z zewnątrz stają się trasami: `mailto:` otwiera nową wiadomość | zespół (git) | tak |
+| `index.tsx` | przekierowanie na zakładkę Poczta | zespół (git) | tak |
+| `sign-in.tsx` | ekran logowania: „Zaloguj się kontem Nexus” i „Utwórz konto Nexus” (rejestracja w Nexus Home, ADR-0108) | zespół (git) | tak |
+| `(tabs)/` | zakładki: `mail.tsx`, `unified.tsx`, `calendar.tsx`, `tasks.tsx`, `contacts.tsx`, `notes.tsx` i układ `_layout.tsx` | zespół (git) | tak |
+| `message/[id].tsx` | czytnik wiadomości: ostrzeżenie o podszywaniu, karta zaproszenia, zapis `.eml`, obrazy zdalne | zespół (git) | tak |
+| `compose.tsx` | okno wiadomości: załączniki, szkice, cofnięcie wysyłki, wysyłka o wybranej godzinie, ochrona | zespół (git) | tak |
+| `assistant.tsx` | asystent Nexus (ADR-0085) | zespół (git) | tak |
+| `settings.tsx` | ustawienia: motyw, język, powiadomienia, blokada, dane offline | zespół (git) | tak |
+| `settings-rules.tsx`, `settings-vacation.tsx`, `settings-categories.tsx`, `settings-accounts.tsx`, `settings-sharing.tsx`, `settings-encryption.tsx` | podekrany ustawień: Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki, Szyfrowanie | zespół (git) | tak |
+
+## Sprzątanie
+
+Zbędny ekran usuwa się poleceniem `git rm` razem z wpisem w wykazie.

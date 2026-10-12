@@ -1,9 +1,50 @@
-# Analiza konkurencji
+# Nexus Mail — Analiza konkurencji
+
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
+| **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | Nexus 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Analiza konkurencji |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | deweloper · Operator |
+| **Przeznaczenie** | Porównuje funkcje Nexus Mail z produktami konkurencyjnymi i wskazuje luki, które Nexus Mail wypełnia. |
+| **Zakres** | macierz funkcji, mocne i słabe strony konkurentów, luki |
+| **Poza zakresem** | ceny i warunki handlowe konkurentów |
+| **Dokument nadrzędny** | [Badania](README.md) |
+| **Dokumenty powiązane** | [Wymagania produktowe](../prd.md) · [Architektura](../architektura/README.md) · [Badania](README.md) |
+| **Źródła normatywne** | dokumentacja publiczna produktów, cenniki, specyfikacje protokołów (stan wiedzy 2026) |
+| **Zasada nadrzędna** | Ocena konkurentów opiera się na publicznie dostępnej dokumentacji z 2026 roku. |
+
+---
+
+## Spis treści
+
+1. [Przeznaczenie](#1-przeznaczenie)
+2. [Macierz funkcji](#2-macierz-funkcji)
+3. [Mocne i słabe strony](#3-mocne-i-słabe-strony)
+4. [Luki, które wypełnia Nexus Mail](#4-luki-które-wypełnia-nexus-mail)
+
+---
+
+## 1. Przeznaczenie
 
 Stan wiedzy: 2026. Źródła: dokumentacja publiczna produktów, cenniki, specyfikacje protokołów.
 Legenda: ● pełne · ◐ częściowe / płatne / przez dodatek · ○ brak.
 
-## Macierz funkcji
+---
+
+## 2. Macierz funkcji
 
 | Funkcja | Outlook + Exchange Online (M365) | Gmail + Workspace | Proton Mail | Fastmail | Zoho Mail | Thunderbird | Spark | **Nexus Mail** |
 |---|---|---|---|---|---|---|---|---|
@@ -25,7 +66,9 @@ Legenda: ● pełne · ◐ częściowe / płatne / przez dodatek · ○ brak.
 | Samodzielny hosting | ◐ (Exchange SE) | ○ | ○ | ○ | ○ | n/d | n/d | ● (Compose) |
 | Otwarte standardy klienta | ◐ | ◐ | ◐ | ● | ◐ | ● | ◐ | ● |
 
-## Mocne i słabe strony
+---
+
+## 3. Mocne i słabe strony
 
 | Produkt | Mocne strony | Słabe strony / luki |
 |---|---|---|
@@ -37,7 +80,9 @@ Legenda: ● pełne · ◐ częściowe / płatne / przez dodatek · ○ brak.
 | Thunderbird | wolny klient, OpenPGP | brak własnego serwera i usług, synchronizacja między urządzeniami zależna od serwera |
 | Spark | wygodny klient wielokontowy, AI | dane przechodzą przez serwery Readdle, brak serwera poczty |
 
-## Luki, które wypełnia Nexus Mail
+---
+
+## 4. Luki, które wypełnia Nexus Mail
 
 1. **Asystent AI z kontrolą danych** — asystent Nexusa tylko na jawne żądanie (rozmowa incognito),
    treść poczty jako dane z ochroną przed prompt injection, akcje wyłącznie po potwierdzeniu.
@@ -48,3 +93,12 @@ Legenda: ● pełne · ◐ częściowe / płatne / przez dodatek · ○ brak.
 4. **Samoobsługa i administracja w jednym** — Account Center (skrzynki, aliasy, grupy, domeny
    z kreatorem DNS) i portal z RBAC, audytem oraz śladem wiadomości.
 5. **Offline w przeglądarce** — replika IndexedDB z kolejką zmian, jak Gmail, w otwartym produkcie.
+
+---
+
+*Koniec dokumentu. Analiza konkurencji — Stan wdrożenia, wersja Nexus 1.0, 2026-10-12.*
+
+---
+*Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

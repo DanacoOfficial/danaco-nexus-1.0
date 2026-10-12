@@ -1,13 +1,57 @@
-# Wdrożenie Nexus Mail
+# Nexus Mail — Wdrożenie
+
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
+| **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | Nexus 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Wdrożenie |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | Operator · deweloper |
+| **Przeznaczenie** | Opisuje uruchomienie Nexus Mail na danaco-nexus i na samodzielnym hoście Docker Compose: wymagania, rekordy DNS, instalację, rozgrzewanie adresu IP i aktualizacje. |
+| **Zakres** | wymagania hosta, rekordy DNS domeny systemowej, instalacja Compose, monitoring, rozgrzewanie adresu IP, aktualizacje |
+| **Poza zakresem** | obsługa codzienna — [Runbook operacyjny](operations.md); powrót wersji — [Powrót wersji i skutki braku kopii](dr.md); kolejność kroków na danaco-nexus — [Stos etapu](../infrastruktura/deploy/stos/README.md) |
+| **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
+| **Dokumenty powiązane** | [Runbook operacyjny](operations.md) · [Powrót wersji i skutki braku kopii](dr.md) · [Instalacja od zera](instalacja-od-zera.md) · [Stos etapu](../infrastruktura/deploy/stos/README.md) |
+| **Źródła normatywne** | `infrastruktura/compose` · `infrastruktura/deploy` · `serwer/stalwart/environments/host-production.json` |
+| **Zasada nadrzędna** | Gdy opis i pliki Compose różnią się, rozstrzygają pliki Compose. |
+
+---
+
+## Spis treści
+
+1. [Sposoby uruchomienia](#1-sposoby-uruchomienia)
+2. [Wymagania hosta Compose](#2-wymagania-hosta-compose)
+   - [2.1 Rekordy DNS dla domeny systemowej](#21-rekordy-dns-dla-domeny-systemowej)
+3. [Instalacja Compose](#3-instalacja-compose)
+   - [3.1 Monitoring i ślady](#31-monitoring-i-ślady)
+4. [Rozgrzewanie adresu IP](#4-rozgrzewanie-adresu-ip)
+5. [Aktualizacje](#5-aktualizacje)
+
+---
+
+## 1. Sposoby uruchomienia
 
 Dwa sposoby uruchomienia, oba z tych samych obrazów, zmiennych i sekretów:
 
-- **danaco-nexus (produkcja Danaco)** — stos etapu z serwerem poczty hosta `danaco-poczta` (ADR-0032). Kolejność kroków,
-  sekrety i wpisy w Nexus Home: `infrastruktura/deploy/stos/README.md`. Plan serwera poczty: `nexus/deploy/poczta` (repozytorium
+- **danaco-nexus (produkcja Danaco)** — stos etapu z serwerem poczty hosta `danaco-poczta` ([ADR-0032](adr/0032-jeden-adres-i-serwer-poczty-hosta.md)). Kolejność kroków,
+  sekrety i wpisy w Nexus Home: [stos etapu](../infrastruktura/deploy/stos/README.md). Plan serwera poczty: `nexus/deploy/poczta` (repozytorium
   `nexus`), generowany z `serwer/stalwart/environments/host-production.json`.
-- **Samodzielny host Docker Compose** (ADR-0026) — własny Stalwart w stosie, opisany niżej. Helm i Terraform usunięto (ADR-0034).
+- **Samodzielny host Docker Compose** (ADR-0026) — własny Stalwart w stosie, opisany niżej. Helm i Terraform nie są używane ([ADR-0034](adr/0034-bez-helm-terraform-i-kopii.md)); wdrożenie to Docker Compose i skrypty wydań.
 
-## 1. Wymagania hosta Compose
+---
+
+## 2. Wymagania hosta Compose
 
 | Zasób | Minimum | Uwagi |
 |---|---|---|
@@ -18,7 +62,7 @@ Dwa sposoby uruchomienia, oba z tych samych obrazów, zmiennych i sekretów:
 | Porty | 25, 465, 587, 993, 995, 4190, 80, 443 (TCP), 443 (UDP) | 22 tylko z sieci administracyjnych |
 | Oprogramowanie | Docker 27+ z Compose v2, `make`, `jq`, `openssl`, Node.js (skrypty konserwacyjne) | |
 
-### Rekordy DNS dla domeny systemowej
+### 2.1 Rekordy DNS dla domeny systemowej
 
 | Nazwa | Typ | Wartość |
 |---|---|---|
@@ -42,7 +86,9 @@ gotowy fragment pliku strefy) z własnymi selektorami DKIM; kreator DNS jest w A
 (ADR-0035). Aby odbierać raporty DMARC innych domen na adres `dmarc@<domena systemowa>`, domena systemowa publikuje rekordy autoryzacji
 `<domena klienta>._report._dmarc` (`GET /v1/domains/report-authorizations`).
 
-## 2. Instalacja Compose
+---
+
+## 3. Instalacja Compose
 
 ```bash
 cd infrastruktura
@@ -56,7 +102,7 @@ cp compose/.env.example compose/.env && $EDITOR compose/.env
 docker compose -f compose/compose.yaml up -d --wait
 ```
 
-`--wait` kończy się, gdy wszystkie usługi są zdrowe. Monitoring: `-f compose/compose.observability.yaml`; asystent z lokalnym modelem:
+`--wait` kończy się, gdy wszystkie usługi są zdrowe. Monitoring: `-f compose/compose.observability.yaml`; asystent (pośrednik do asystenta Nexusa):
 `-f compose/compose.assistant.yaml`.
 
 Weryfikacja:
@@ -71,7 +117,7 @@ openssl s_client -connect mail.<domena>:465 -quiet </dev/null | head -n1   # 220
 Pierwszy administrator platformy: `sub` jego konta Nexus Home w `PLATFORM_OWNERS` (`compose/.env`); w portalu zakłada organizacje i nadaje
 role kolejnym administratorom.
 
-### Monitoring i ślady
+### 3.1 Monitoring i ślady
 
 ```bash
 make secrets    # tworzy też grafana_admin_password
@@ -81,11 +127,13 @@ docker compose -f compose/compose.yaml -f compose/compose.observability.yaml up 
 Prometheus (zdrowie usług, powitanie SMTP, ważność certyfikatów, reguły alertów), Loki (logi JSON kontenerów przez Alloy), Tempo (ślady
 OpenTelemetry) i Grafana z pulpitem „Nexus Mail — stan usług” (ADR-0027). Grafana jest pod `grafana.<domena>` w Caddy.
 
-## 3. Rozgrzewanie IP (warm-up)
+---
+
+## 4. Rozgrzewanie adresu IP
 
 Nowy adres nie ma reputacji; duże serwisy ograniczają pocztę z niego. Dobowy limit całego serwera ustawia `limits.warmupMessagesPerDay`
 w środowisku hosta (w kontenerze zmienna `WARMUP_DAILY_LIMIT`); plan nakłada go jako ogólny limit wysyłki, a po rozgrzaniu pole usuwa się
-z planu i nakłada plan ponownie. Limitów na konto i progu nowych kont plan nie ma (decyzja 37, ADR-0101); ten pułap całego serwera jest jedynym i decyzją operacyjną hosta, domyślnie wyłączony. Działanie tego ograniczenia na żywym serwerze (obiekt
+z planu i nakłada plan ponownie. Limitów na konto i progu nowych kont plan nie ma ([ADR-0101](adr/0101-poczta-bez-limitow-planu.md)); ten pułap całego serwera jest jedynym i decyzją operacyjną hosta, domyślnie wyłączony. Działanie tego ograniczenia na żywym serwerze (obiekt
 `MtaOutboundThrottle` bez klucza) trzeba potwierdzić przy pierwszym nałożeniu planu: `plan.py sprawdz --schemat`, potem próba wysyłki ponad limit.
 
 | Tydzień | Limit dzienny | Działania |
@@ -98,7 +146,9 @@ z planu i nakłada plan ponownie. Limitów na konto i progu nowych kont plan nie
 Warunki zwiększania: odrzucenia poniżej 2%, zgłoszenia spamu poniżej 0,1%, brak wpisu na listach (Spamhaus, Barracuda, SORBS). Każde
 zwiększenie to zmiana pola w środowisku i ponowne nałożenie planu (`zastosuj.sh` na hoście poczty, `stalwart-init` w Compose).
 
-## 4. Aktualizacja
+---
+
+## 5. Aktualizacje
 
 Compose:
 
@@ -111,4 +161,13 @@ TAG=<nowa wersja> docker compose -f compose/compose.yaml up -d --wait
 baz wykonują usługi przy starcie. Po aktualizacji: `scripts/smoke.sh`.
 
 danaco-nexus: `zbuduj.sh nexus-mail`, `wypchnij.sh nexus-mail przedsionek`, `wypchnij.sh nexus-mail produkcja`, powrót `cofnij.sh nexus-mail 1`
-(`infrastruktura/deploy/stos/README.md`). Poprzednia wersja produkcji zostaje punktem przywracania do następnej zmiany.
+([stos etapu](../infrastruktura/deploy/stos/README.md)). Poprzednia wersja produkcji zostaje punktem przywracania do następnej zmiany.
+
+---
+
+*Koniec dokumentu. Wdrożenie — Stan wdrożenia, wersja Nexus 1.0, 2026-10-12.*
+
+---
+*Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-group.pl*

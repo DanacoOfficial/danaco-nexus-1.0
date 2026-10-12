@@ -13,9 +13,10 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `e2e/` | scenariusze Playwright | zespół (git) | tak |
-| `integration/` | test integracyjny JMAP | zespół (git) | tak |
-| `perf/` | test wydajności skrzynki | zespół (git) | tak |
+| `e2e/` | scenariusze Playwright na żywym stosie; opis w [e2e/README.md](e2e/README.md) | zespół (git) | tak |
+| `integration/` | test integracyjny JMAP (`jmap.test.ts`) | zespół (git) | tak |
+| `perf/` | test wydajności skrzynki (`mailbox.perf.ts`) | zespół (git) | tak |
+| `setup/` | `match-media.ts`: przygotowanie środowiska testów jednostkowych | zespół (git) | tak |
 
 ## Sprzątanie
 
