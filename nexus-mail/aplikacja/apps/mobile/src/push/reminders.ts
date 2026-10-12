@@ -6,34 +6,53 @@ import { REMINDER_CHANNEL } from './notifications';
 /** Identifiers of the notifications this file schedules start with this, so others are left alone. */
 const PREFIX = 'nexus-mail-reminder:';
 
-async function scheduledReminders(): Promise<string[]> {
+/** Calls go one after another: a change of the calendar during scheduling must not interleave with it. */
+let running: Promise<void> = Promise.resolve();
+/** What is scheduled now, so that an unchanged calendar does not cancel and schedule everything again. */
+let scheduled: string | null = null;
+
+function inOrder(work: () => Promise<void>): Promise<void> {
+  running = running.then(work, work);
+  return running;
+}
+
+async function cancelAll(): Promise<void> {
   const all = await Notifications.getAllScheduledNotificationsAsync();
-  return all.map((entry) => entry.identifier).filter((identifier) => identifier.startsWith(PREFIX));
+  const ours = all.map((entry) => entry.identifier).filter((identifier) => identifier.startsWith(PREFIX));
+  await Promise.all(ours.map((id) => Notifications.cancelScheduledNotificationAsync(id)));
+  scheduled = null;
 }
 
 /** Removes every reminder scheduled with the system (notifications are off, or the person signed out). */
-export async function clearReminders(): Promise<void> {
-  await Promise.all((await scheduledReminders()).map((id) => Notifications.cancelScheduledNotificationAsync(id)));
+export function clearReminders(): Promise<void> {
+  return inOrder(cancelAll);
 }
 
 /**
  * Schedules the reminders of the next week with the system, so they come when the app is closed. What was scheduled
  * before is replaced, so a changed or removed event does not remind. Without the permission nothing is scheduled.
  */
-export async function scheduleReminders(
-  events: readonly CalendarEvent[],
-  zone: string,
-  locale: string,
-): Promise<void> {
-  const { status } = await Notifications.getPermissionsAsync();
-  await clearReminders();
-  if (status !== Notifications.PermissionStatus.GRANTED) return;
-  for (const { identifier, reminder } of remindersToSchedule(events, new Date(), zone)) {
-    const when = reminder.subjectAt.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
-    await Notifications.scheduleNotificationAsync({
-      identifier: `${PREFIX}${identifier}`,
-      content: { title: reminder.title, body: reminder.location ? `${when} · ${reminder.location}` : when },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.at, channelId: REMINDER_CHANNEL },
+export function scheduleReminders(events: readonly CalendarEvent[], zone: string, locale: string): Promise<void> {
+  return inOrder(async () => {
+    const { status } = await Notifications.getPermissionsAsync();
+    if (status !== Notifications.PermissionStatus.GRANTED) {
+      await cancelAll();
+      return;
+    }
+    const next = remindersToSchedule(events, new Date(), zone).map(({ identifier, reminder }) => {
+      const when = reminder.subjectAt.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+      return { identifier, at: reminder.at, title: reminder.title, body: reminder.location ? `${when} · ${reminder.location}` : when };
     });
-  }
+    const signature = JSON.stringify(next);
+    if (signature === scheduled) return;
+    await cancelAll();
+    for (const entry of next) {
+      await Notifications.scheduleNotificationAsync({
+        identifier: `${PREFIX}${entry.identifier}`,
+        content: { title: entry.title, body: entry.body },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: entry.at, channelId: REMINDER_CHANNEL },
+      });
+    }
+    scheduled = signature;
+  });
 }
