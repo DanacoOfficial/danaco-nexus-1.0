@@ -12,11 +12,12 @@ export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   const { auth, mailTokens, assistantUrl, accountCenterUrl, mailPublicHost } = runtime();
+  const logoMark = readLogoMark();
   const sessionId = (await cookies()).get(SESSION_COOKIE)?.value;
   const session = await auth.sessions.get(sessionId);
   const locale = localeFromLanguage((await headers()).get('accept-language'));
   // Not signed in: sign in with the Nexus account, or create one (registration at Nexus Home).
-  if (!session || !sessionId) return <Welcome locale={locale} />;
+  if (!session || !sessionId) return <Welcome locale={locale} {...(logoMark ? { mark: logoMark } : {})} />;
   let mailbox: string;
   try {
     ({ mailbox } = await auth.sessions.mailToken(sessionId, auth.oidc, mailTokens));
@@ -24,9 +25,9 @@ export default async function Home() {
     if (error instanceof SessionExpiredError) redirect('/auth/login');
     if (!(error instanceof NoMailboxError)) throw error;
     // The mailbox is made together with the account (decisions 33 and 34); nothing is created here, the person waits.
-    return <MailboxPending locale={locale} />;
+    return <MailboxPending locale={locale} {...(logoMark ? { mark: logoMark } : {})} />;
   }
-  const mark = readLogoMark();
+  const mark = logoMark;
   return (
     <MailApp
       email={mailbox}
@@ -34,7 +35,12 @@ export default async function Home() {
       locale={locale}
       assistant={assistantUrl !== null}
       settingsUrl={accountCenterUrl}
-      {...(mark ? { logo: <Logo mark={mark} variant="horizontal" height={28} /> } : {})}
+      {...(mark
+        ? {
+            logo: <Logo mark={mark} variant="horizontal" height={32} />,
+            compactLogo: <Logo mark={mark} variant="signet" height={32} />,
+          }
+        : {})}
       {...(mailPublicHost ? { connectHost: mailPublicHost } : {})}
     />
   );

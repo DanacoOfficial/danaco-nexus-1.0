@@ -4,6 +4,7 @@
 
 const CACHE = 'nexus-webmail';
 const OFFLINE_PAGE = '/offline.html';
+const MARK_FILES = ['/icons/favicon.svg', '/icons/favicon-dark.svg'];
 const SHELL = '/shell';
 const NEVER_CACHED = /^\/(?:bff|api|auth)(?:\/|$)/;
 
@@ -11,7 +12,11 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll([OFFLINE_PAGE, '/offline.css']))
+      .then(async (cache) => {
+        await cache.addAll([OFFLINE_PAGE, '/offline.css']);
+        // The mark of the offline page; a missing file (brand files not synchronized) does not stop the installation.
+        await Promise.all(MARK_FILES.map((file) => cache.add(file).catch(() => undefined)));
+      })
       .then(() => self.skipWaiting()),
   );
 });

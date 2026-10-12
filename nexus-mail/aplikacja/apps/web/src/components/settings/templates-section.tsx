@@ -4,6 +4,7 @@ import { htmlToText, sanitizeOutgoingHtml, TEMPLATE_VARIABLES, textToHtml } from
 import type { MailTemplate } from '@nexus-mail/jmap-client';
 import type { Editor } from '@tiptap/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { insertBrandFooter } from '../../client/brand-footer';
 import { RichEditor } from '../rich-editor';
 import type { SettingsContext } from './context';
 
@@ -67,6 +68,19 @@ function TemplateForm({
         }}
         onProblem={setProblem}
       />
+      <button
+        type="button"
+        className="self-start rounded-lg border border-line px-3 py-1 font-semibold"
+        onClick={() => {
+          const editor = editorRef.current;
+          if (!editor) return;
+          void insertBrandFooter(editor, t.brandFooterText).then((inserted) => {
+            if (!inserted) setProblem(t.saveFailed);
+          });
+        }}
+      >
+        {t.insertBrandFooter}
+      </button>
       {problem ? (
         <p role="alert" className="text-danger">
           {problem}

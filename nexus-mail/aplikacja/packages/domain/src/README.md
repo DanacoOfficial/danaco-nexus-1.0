@@ -15,6 +15,7 @@ Programiści i agenci Nexus Mail. Wejściem pakietu jest `index.ts`.
 | `README.md` | ten opis | zespół (git) | tak |
 | `index.ts` | eksporty pakietu | zespół (git) | tak |
 | `authentication.ts` | wynik uwierzytelnienia nadawcy z nagłówków (RFC 8601: SPF, DKIM, DMARC) i ostrzeżenie o podszywaniu | zespół (git) | tak |
+| `brand-footer.ts` | `brandFooterHtml`: stopka Nexus Mail (znak 52 px i wiersz podpisu) do podpisu lub szablonu | zespół (git) | tak |
 | `bodies.ts` | tekst i HTML wiadomości z części treści, zamiana tekstu na HTML | zespół (git) | tak |
 | `categories.ts` | kategorie z kolorem jako słowa kluczowe wiadomości | zespół (git) | tak |
 | `compose.ts` | lista adresów, temat odpowiedzi i przekazania, szkice odpowiedzi | zespół (git) | tak |

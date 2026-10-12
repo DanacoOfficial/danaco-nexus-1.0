@@ -4,7 +4,10 @@ import type { ExpoConfig } from 'expo/config';
 /** Values of the design tokens (theme.bg.canvas of light and dark, theme.accent.fill of light): the splash has the colour of the first screen. */
 const SPLASH_LIGHT = '#F9FAFE';
 const SPLASH_DARK = '#0D0F17';
-const ACCENT = '#6A45F5';
+/** Accent of the interface in the light theme (`accent.fill` of the scale `teal`, book of the mark): the colour of the notification icon. */
+const ACCENT = '#0B7378';
+/** Second stop of the gradient "Głębia": the colour under the layers of the adaptive icon of Android. */
+const ICON_BACKGROUND = '#0C7A7E';
 
 const googleServices = './google-services.json';
 const teamIdFromEnvironment: unknown = process.env['NEXUS_MAIL_APPLE_TEAM_ID'];
@@ -35,7 +38,7 @@ const config: ExpoConfig = {
     versionCode: Number(process.env['NEXUS_MAIL_VERSION_CODE'] ?? '1'),
     ...(existsSync(googleServices) ? { googleServicesFile: googleServices } : {}),
     adaptiveIcon: {
-      backgroundColor: SPLASH_DARK,
+      backgroundColor: ICON_BACKGROUND,
       foregroundImage: './assets/brand/android-icon-foreground.png',
       backgroundImage: './assets/brand/android-icon-background.png',
       monochromeImage: './assets/brand/android-icon-monochrome.png',

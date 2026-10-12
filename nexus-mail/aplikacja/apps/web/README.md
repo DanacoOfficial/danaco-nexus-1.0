@@ -29,6 +29,15 @@ Webmail (Next.js, port 13100): poczta, kalendarz, zadania, kontakty, notatki, us
 - Webmail nie zakłada skrzynek. Adres konta `…@nexus.mail.pl` jest jednocześnie skrzynką, którą zakłada Home. Gdy skrzynka konta jeszcze powstaje, webmail pokazuje ekran „Przygotowujemy Twoją skrzynkę” z przyciskiem „Odśwież”.
 - Poczta nie ma limitów wysyłania, odbioru ani zajętego miejsca widocznych w aplikacji (decyzja 37, ADR-0109). Zostają ograniczenie tempa żądań serwera aplikacji (ADR-0081) i największy rozmiar przesyłanego pliku.
 
+## Znak
+
+Znak „Wysyłka” w palecie „Głębia” (zatwierdzony zestaw `packages/brand/zasoby/wysylka-glebia/`) trafia do webmaila poleceniem `sync-brand` (uruchamianym przed `dev` i `build`):
+
+- ikony karty (`favicon.svg` i wersja ciemna wybierane przez `prefers-color-scheme`, `favicon.ico`, ikona Apple, ikona przypiętej karty Safari) i ikony manifestu w `public/icons`; kolor ramki przeglądarki to pierwszy przystanek gradientu `#0C7A7E`;
+- znak komponentu `Logo` i obraz podglądu odnośnika (Open Graph, Twitter) w `public/brand`;
+- logo poziome 32 px w nagłówku (sam znak na wąskim ekranie), 48 px na ekranach powitalnym, logowania i „Przygotowujemy Twoją skrzynkę”;
+- obrazy stopki wiadomości w `public/brand/email`: przycisk „Wstaw stopkę Nexus Mail” w podpisie tożsamości i w szablonie wstawia znak 52 px z podpisem „Wysłano z Nexus Mail”.
+
 ## Polecenia
 
 ```bash

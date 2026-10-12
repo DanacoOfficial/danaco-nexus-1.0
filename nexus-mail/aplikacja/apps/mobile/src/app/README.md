@@ -16,7 +16,7 @@ Programiści i agenci Nexus Mail.
 | `_layout.tsx` | układ główny: dostawcy usług, blokada, przyjmowanie udostępnień | zespół (git) | tak |
 | `+native-intent.ts` | linki z zewnątrz stają się trasami: `mailto:` otwiera nową wiadomość | zespół (git) | tak |
 | `index.tsx` | przekierowanie na zakładkę Poczta | zespół (git) | tak |
-| `sign-in.tsx` | ekran logowania: „Zaloguj się kontem Nexus” i „Utwórz konto Nexus” (rejestracja w Nexus Home, ADR-0108) | zespół (git) | tak |
+| `sign-in.tsx` | ekran logowania z logo poziomym 48 px (jasnym albo ciemnym według motywu): „Zaloguj się kontem Nexus” i „Utwórz konto Nexus” (rejestracja w Nexus Home, ADR-0108) | zespół (git) | tak |
 | `(tabs)/` | zakładki: `mail.tsx`, `unified.tsx`, `calendar.tsx`, `tasks.tsx`, `contacts.tsx`, `notes.tsx` i układ `_layout.tsx` | zespół (git) | tak |
 | `message/[id].tsx` | czytnik wiadomości: ostrzeżenie o podszywaniu, karta zaproszenia, zapis `.eml`, obrazy zdalne | zespół (git) | tak |
 | `compose.tsx` | okno wiadomości: załączniki, szkice, cofnięcie wysyłki, wysyłka o wybranej godzinie, ochrona | zespół (git) | tak |
