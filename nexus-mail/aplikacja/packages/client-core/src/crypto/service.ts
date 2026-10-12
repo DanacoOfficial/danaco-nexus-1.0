@@ -37,6 +37,8 @@ export interface KeysState {
   peers: PeerKey[];
   /** Keys whose passphrase is held in memory now. */
   unlocked: string[];
+  /** The person agreed to send the public key in ordinary messages (Autocrypt). */
+  autocrypt: boolean;
 }
 
 export interface RecipientKey {
@@ -53,11 +55,16 @@ export class CryptoService extends Observable<KeysState> {
   private readonly passphrases = new Map<string, string>();
 
   constructor(private readonly deps: CryptoServiceDependencies) {
-    super({ own: deps.ring.ownKeys(), peers: deps.ring.peers(), unlocked: [] });
+    super({ own: deps.ring.ownKeys(), peers: deps.ring.peers(), unlocked: [], autocrypt: deps.ring.autocrypt() });
   }
 
   private refresh(): void {
-    this.set({ own: this.deps.ring.ownKeys(), peers: this.deps.ring.peers(), unlocked: [...this.passphrases.keys()] });
+    this.set({
+      own: this.deps.ring.ownKeys(),
+      peers: this.deps.ring.peers(),
+      unlocked: [...this.passphrases.keys()],
+      autocrypt: this.deps.ring.autocrypt(),
+    });
   }
 
   /** The passphrase of a key: held in memory, or asked for. Throws `locked` when the person cancels. */
@@ -260,6 +267,21 @@ export class CryptoService extends Observable<KeysState> {
       result.push({ email, key: null, source: null, verified: false });
     }
     return result;
+  }
+
+  setAutocrypt(on: boolean): void {
+    this.deps.ring.setAutocrypt(on);
+    this.refresh();
+  }
+
+  /**
+   * The Autocrypt header for an ordinary (not encrypted) message, in one line as `Email/set` takes it. Null unless the
+   * person agreed in the settings and has an OpenPGP key for the address.
+   */
+  async autocryptForPlain(address: string): Promise<string | null> {
+    if (!this.deps.ring.autocrypt()) return null;
+    const header = await this.autocryptFor(address);
+    return header ? header.replace(/\r\n /g, '') : null;
   }
 
   /** The header that offers the key of the sender to the recipients (Autocrypt); null without an OpenPGP key. */

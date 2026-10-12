@@ -7,6 +7,8 @@ import {
   UploadTooLargeError,
 } from '@nexus-mail/jmap-client';
 
+import type { LocalBlobs } from './local-blobs.js';
+
 export type UploadState = 'uploading' | 'done' | 'failed';
 
 export interface UploadJob {
@@ -61,6 +63,7 @@ export class UploadQueue {
   private readonly listeners = new Set<() => void>();
   private readonly controllers = new Map<string, AbortController>();
   private readonly callbacks = new Map<string, (uploaded: UploadedFile) => void>();
+  private readonly locals = new Map<string, { blobs: LocalBlobs; only: boolean }>();
   private sequence = 0;
 
   constructor(
@@ -81,12 +84,17 @@ export class UploadQueue {
     for (const listener of this.listeners) listener();
   }
 
-  /** Starts uploading; `onDone` receives the stored blob when the server has the whole file. */
-  add(file: File, onDone: (uploaded: UploadedFile) => void): string {
+  /**
+   * Starts uploading; `onDone` receives the stored blob when the server has the whole file. With `local` the bytes are
+   * also kept on this device; with `local.only` (the message is to be encrypted) they are not uploaded at all and
+   * `onDone` receives a local id instead of a blob id (see `LocalBlobs`).
+   */
+  add(file: File, onDone: (uploaded: UploadedFile) => void, local?: { blobs: LocalBlobs; only: boolean }): string {
     this.sequence += 1;
     const id = `upload-${String(this.sequence)}`;
     this.jobs = [...this.jobs, { id, file, state: 'uploading', loaded: 0, total: file.size, problem: null }];
     this.callbacks.set(id, onDone);
+    if (local) this.locals.set(id, local);
     void this.run(id);
     return id;
   }
@@ -100,6 +108,7 @@ export class UploadQueue {
     this.controllers.get(id)?.abort();
     this.controllers.delete(id);
     this.callbacks.delete(id);
+    this.locals.delete(id);
     this.jobs = this.jobs.filter((job) => job.id !== id);
     for (const listener of this.listeners) listener();
   }
@@ -110,7 +119,22 @@ export class UploadQueue {
     const controller = new AbortController();
     this.controllers.set(id, controller);
     this.change(id, { state: 'uploading', loaded: 0, problem: null });
+    const local = this.locals.get(id);
     try {
+      if (local?.only) {
+        // To be encrypted: nothing goes to the server, the bytes wait here for the encrypted message.
+        const bytes = new Uint8Array(await job.file.arrayBuffer());
+        const blobId = local.blobs.add(bytes);
+        this.change(id, { state: 'done', loaded: job.file.size });
+        this.callbacks.get(id)?.({
+          blobId,
+          type: job.file.type || 'application/octet-stream',
+          size: bytes.length,
+          name: job.file.name,
+        });
+        this.remove(id);
+        return;
+      }
       const stored = await uploadFile(this.client, this.accountId, job.file, {
         signal: controller.signal,
         ...(this.ledger ? { ledger: this.ledger } : {}),
@@ -119,6 +143,8 @@ export class UploadQueue {
         },
       });
       if (controller.signal.aborted) return;
+      // The bytes are kept as well, so that encrypting the message later needs no download.
+      if (local) local.blobs.remember(stored.blobId, new Uint8Array(await job.file.arrayBuffer()));
       this.change(id, { state: 'done', loaded: job.file.size });
       this.callbacks.get(id)?.({ ...stored, name: job.file.name });
       this.remove(id);

@@ -12,6 +12,8 @@ import { openWithPassphrase, sealWithPassphrase, type KeyVault } from './vault.j
 interface Stored {
   own: OwnKey[];
   peers: PeerKey[];
+  /** The person agreed to send the public key in the `Autocrypt` header of ordinary messages. */
+  autocrypt?: boolean;
 }
 
 const newId = (): string => crypto.randomUUID();
@@ -45,7 +47,7 @@ export class KeyRing {
       const raw = this.storage.getItem(this.storageKey);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<Stored>;
-        return { own: parsed.own ?? [], peers: parsed.peers ?? [] };
+        return { own: parsed.own ?? [], peers: parsed.peers ?? [], autocrypt: parsed.autocrypt === true };
       }
     } catch {
       // A damaged record is treated as an empty ring; the keys can be imported again from their backups.
@@ -215,6 +217,15 @@ export class KeyRing {
           ),
       ),
     });
+  }
+
+  /** Whether the public key goes out in the `Autocrypt` header of ordinary messages (off until the person agrees). */
+  autocrypt(): boolean {
+    return this.read().autocrypt === true;
+  }
+
+  setAutocrypt(on: boolean): void {
+    this.write({ ...this.read(), autocrypt: on });
   }
 
   /** Forgets everything (sign-out): the sealed secrets and the public keys of this mailbox. */
