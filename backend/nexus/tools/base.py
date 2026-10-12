@@ -220,7 +220,11 @@ class ToolContext:
         if self.settings.narzedzia_izolacja != "wlaczona" or gotowe:
             return wywolanie, env
         if not piaskownica.dostepna():
-            raise ToolError("Izolacja narzędzi jest włączona, a piaskownica (bwrap) nie działa na serwerze.")
+            raise ToolError(
+                "Narzędzie nie zostało uruchomione: izolacja programów jest włączona, a piaskownica (bwrap) "
+                "nie działa na tym serwerze. Zgłoś to administratorowi "
+                "(kontrola „izolacja narzędzi” w nexus-cli doctor)."
+            )
         katalog = (cwd or self.work_dir).resolve()
         wejscia = tuple(
             dict.fromkeys(

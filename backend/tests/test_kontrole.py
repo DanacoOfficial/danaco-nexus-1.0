@@ -65,6 +65,10 @@ def _bez_ciezkich(monkeypatch: pytest.MonkeyPatch) -> dict[str, int]:
         "check_tika_app",
     ):
         monkeypatch.setattr(doctor, nazwa, atrapa(nazwa))
+    # Kontrola „izolacja narzędzi” uruchamia bwrap; w testach podstawiona.
+    from nexus.agent import piaskownica
+
+    monkeypatch.setattr(piaskownica, "dostepna", lambda: True)
     # Usługi na pętli zwrotnej serwera (Qdrant, chmura, Valkey, LanguageTool) bez zapytań.
     monkeypatch.setattr(doctor, "check_qdrant", lambda settings: doctor.Check("qdrant", True, "atrapa"))
     monkeypatch.setattr(doctor, "check_chmura", lambda settings: doctor.Check("chmura", True, "atrapa"))

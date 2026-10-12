@@ -144,15 +144,13 @@ class Settings(BaseSettings):
     narzedzia_limit_pliku_mb: int = 8192
     narzedzia_limit_plikow: int = 4096
     narzedzia_cpu_mnoznik: int = 8
-    # Izolacja plikowa narzędzi: program zewnętrzny widzi w piaskownicy bwrap tylko łańcuch programów
-    # (tylko do odczytu), pliki wskazane w argumentach i katalog roboczy przebiegu. ``wlaczona`` wymaga
-    # bwrap — bez niego narzędzie kończy się błędem; ``wylaczona`` zostawia dawne działanie.
-    narzedzia_izolacja: Literal["wlaczona", "wylaczona"] = "wylaczona"
+    # Izolacja plikowa narzędzi (decyzja właściciela 55: domyślnie włączona): program zewnętrzny widzi w piaskownicy
+    # bwrap tylko łańcuch programów (tylko do odczytu), pliki wskazane w argumentach i katalog roboczy przebiegu.
+    # ``wlaczona`` wymaga bwrap — bez niego narzędzie nie jest uruchamiane i kończy się czytelnym błędem (kontrola
+    # „izolacja narzędzi” w ``nexus-cli doctor`` pokazuje ten stan); ``wylaczona`` to świadoma zmiana, nie awaria.
+    narzedzia_izolacja: Literal["wlaczona", "wylaczona"] = "wlaczona"
     # Czy program w piaskownicy narzędzi widzi sieć hosta (większość narzędzi jej nie potrzebuje).
     narzedzia_siec: bool = False
-    # Kontrola „szyfrowanie dysku” (``nexus-cli doctor``): katalog danych bez wolumenu dm-crypt to
-    # ostrzeżenie; z ``NEXUS_SZYFROWANIE_DYSKU_WYMAGANE=1`` — błąd kontroli.
-    szyfrowanie_dysku_wymagane: bool = False
     # Pula procesów roboczych (NEXUS_PULA_ROBOCZA): rozmowa zapamiętuje pulę, na której leży zapis
     # jej sesji CLI, i wraca do niej. Pusta pula obsługuje każdą rozmowę. Zadanie oczekujące dłużej
     # niż pula_przejecie_s może przejąć każda pula — sesję odtwarza wtedy migawka z magazynu.
