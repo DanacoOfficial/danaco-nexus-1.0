@@ -10,6 +10,11 @@ tags: [konto]
 - assertVisible: 'Miesiąc'
 - assertVisible: 'Agenda'
 - assertVisible: 'Kalendarze'
+- tapOn: 'Kalendarze'
+- assertVisible: 'Edytuj'
+- assertVisible: 'Kalendarze z internetu'
+- assertVisible: 'Subskrybuj'
+- back
 - tapOn: 'Nowe wydarzenie'
 - assertVisible: 'Powtarzanie'
 - assertVisible: 'Przypomnienia'

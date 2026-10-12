@@ -83,7 +83,7 @@ Stan opisują ścieżki w kodzie; funkcje zależne od serwera, których nie spra
 - Pasek „Brak połączenia” jest na każdym ekranie modułu (`src/components/connection-notice.tsx`).
 - Obrazy zdalne po zgodzie i kalendarze z adresu idą przez pośrednika serwera (`client-core/src/server-proxy.ts`, ADR-0077,
   ADR-0086); bez wdrożonych tras kalendarz zostaje przy ostatniej pobranej kopii.
-- Kalendarz (widoki dnia, tygodnia, miesiąca i agendy, wiele kalendarzy, powtarzanie z zakresem serii, goście, sale, wolne
+- Kalendarz (widoki dnia, tygodnia, miesiąca i agendy, wiele kalendarzy z nazwą i kolorem, subskrypcje kalendarzy z internetu (`client-core/src/calendar-feeds.ts`), powtarzanie z zakresem serii, goście, sale, wolne
   terminy, udostępnianie, ICS), zadania, kontakty (karta, grupy, katalog, vCard i CSV, duplikaty) i notatki (foldery, etykiety,
   przypięcie, powiązania, formatowanie znacznikami — ADR-0087); wolne terminy i udostępnianie — niepotwierdzone uruchomieniem
   (`Principal/getAvailability`, `packages/jmap-client/src/principals.ts:89`; `shareWith`, `packages/jmap-client/src/calendars.ts:247`).

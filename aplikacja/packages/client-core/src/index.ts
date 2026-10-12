@@ -6,6 +6,7 @@ export * from './assistant-material.js';
 export * from './assistant-session.js';
 export * from './automation.js';
 export * from './bytes.js';
+export * from './calendar-feeds.js';
 export * from './calendar.js';
 export * from './calendar-save.js';
 export * from './categories.js';

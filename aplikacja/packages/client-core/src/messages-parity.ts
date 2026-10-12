@@ -86,6 +86,14 @@ export const parityPl = {
   'preferences.weekSunday': 'niedziela',
   'preferences.defaultReminder': 'Przypomnienie nowego wydarzenia',
   'preferences.noReminder': 'bez przypomnienia',
+  'calendar.edit': 'Edytuj',
+  'calendar.color': 'Kolor',
+  'calendar.webCalendars': 'Kalendarze z internetu',
+  'calendar.subscribe': 'Subskrybuj',
+  'calendar.unsubscribe': 'Usuń subskrypcję',
+  'calendar.feedUrl': 'Adres kalendarza (iCal)',
+  'calendar.subscribeHint': 'Kalendarz z internetu jest tylko do odczytu; odczytuje go serwer poczty, nie to urządzenie.',
+  'calendar.subscribeFailed': 'Nie udało się odczytać kalendarza z tego adresu.',
 } as const;
 
 export const parityEn: Record<keyof typeof parityPl, string> = {
@@ -172,4 +180,12 @@ export const parityEn: Record<keyof typeof parityPl, string> = {
   'preferences.weekSunday': 'Sunday',
   'preferences.defaultReminder': 'Reminder of a new event',
   'preferences.noReminder': 'no reminder',
+  'calendar.edit': 'Edit',
+  'calendar.color': 'Colour',
+  'calendar.webCalendars': 'Calendars from the web',
+  'calendar.subscribe': 'Subscribe',
+  'calendar.unsubscribe': 'Remove the subscription',
+  'calendar.feedUrl': 'Address of the calendar (iCal)',
+  'calendar.subscribeHint': 'A calendar from the web is read only; the mail server reads it, not this device.',
+  'calendar.subscribeFailed': 'The calendar could not be read from this address.',
 };
