@@ -37,6 +37,33 @@
 11. [Odstępstwa od specyfikacji](#11-odstępstwa-od-specyfikacji)
 12. [Kontrole](#12-kontrole)
 
+Opis katalogu: [Cel](#cel) · [Kto korzysta](#kto-korzysta) · [Wykaz](#wykaz) · [Sprzątanie](#sprzątanie)
+
+---
+
+## Cel
+
+Biblioteka komponentów interfejsu Nexusa (przyciski, pola, nakładki, tabele, powiadomienia, ruch) oparta na tokenach projektowych; opis zasad, wykaz komponentów i kontrole.
+
+## Kto korzysta
+
+Deweloperzy warstwy klienckiej i projektanci.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `index.ts`, `types.ts`, `pasmo.ts` | wejście biblioteki, typy wspólne, pasma szerokości | zespół (git) | tak |
+| `*.tsx` (Button, Input, Dialog, Menu, Tabs, Table, Toast i pozostałe komponenty) | komponenty biblioteki; wykaz w rozdz. 3 | zespół (git) | tak |
+| `useOknoModalne.ts`, `usePress.ts`, `useReducedMotion.ts`, `useReveal.ts` | haki dostępności i ruchu | zespół (git) | tak |
+| `ruch.css` | style warstwy ruchu | zespół (git) | tak |
+| `__tests__/` | testy dostępności, klawiatury i stanów komponentów | zespół (git) | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.
+
 ---
 
 ## 1. Co trzeba podłączyć

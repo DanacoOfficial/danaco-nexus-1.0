@@ -37,6 +37,34 @@ Nexusa i służą Home jako źródło prawdy o tym, co Nexus przetwarza.
 4. [Utrzymanie: kiedy dokument trzeba zmienić](#4-utrzymanie-kiedy-dokument-trzeba-zmienić)
 5. [Sprawy otwarte](#5-sprawy-otwarte)
 
+Opis katalogu: [Cel](#cel) · [Kto korzysta](#kto-korzysta) · [Wykaz](#wykaz) · [Sprzątanie](#sprzątanie)
+
+---
+
+## Cel
+
+Zgodność prawna i ochrona danych po stronie Nexusa: rejestr czynności przetwarzania, mapa danych w kodzie, umowy powierzenia, dostępność i izolacja kont. Teksty prawne (regulamin, polityka prywatności, cookies) prowadzi Nexus Home.
+
+## Kto korzysta
+
+Właściciel produktu, radca prawny, zespół Nexusa i zespół Nexus Home.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `REJESTR-CZYNNOSCI.md` | rejestr czynności przetwarzania | zespół (git) | tak |
+| `DANE-W-KODZIE.md` | mapa danych w kodzie | zespół (git) | tak |
+| `DPA.md` | umowy powierzenia i instrumenty przekazania poza EOG | zespół (git) | tak |
+| `LOKALIZACJA-SERWERA.md` | lokalizacja serwera (dowód) | zespół (git) | tak |
+| `DOSTEPNOSC.md` | dostępność usługi dla osób z niepełnosprawnościami (projekt do akceptacji) | zespół (git) | tak |
+| `IZOLACJA-KONT.md` | rozdzielenie danych kont | zespół (git) | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.
+
 ---
 
 ## 1. Co jest w pakiecie
