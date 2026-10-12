@@ -47,6 +47,8 @@ export interface SettingsContext {
   /** Deletes the local copy of the mailbox kept for offline use. */
   clearLocalCopy: () => Promise<void>;
   online: boolean;
+  /** The mailbox that holds the encryption keys of the person (their own, also while a delegated one is shown). */
+  keyAccountId?: string;
   /** Host that programs outside Nexus connect to (IMAP, SMTP, CalDAV, CardDAV). */
   connectHost: string;
   /** Zone of the calendar screens: the chosen one or the zone of the device. */
