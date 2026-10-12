@@ -28,7 +28,7 @@ export function NoMailbox({
       <div className="flex flex-wrap items-center gap-3">
         <a className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent" href={registrationUrl}>
           {t.registerAccount}
-          <span className="sr-only"> — {t.externalLink}</span>
+          <span className="sr-only"> — {t.opensHome}</span>
         </a>
         <Button variant="ghost" onClick={onRefresh}>
           {t.refresh}
