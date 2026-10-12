@@ -1,5 +1,12 @@
-/* Strona produktu Nexus Mail. Klasy zaczynają się od „nexus-mail-”; kolory i kroje pochodzą ze zmiennych strona.css.
-   Znak produktu nie jest zatwierdzony, więc strona używa samej nazwy i palety Home. */
+/* Strona produktu Nexus Mail. Klasy zaczynają się od „nexus-mail-”; kroje i neutralne kolory pochodzą ze zmiennych strona.css.
+   Znak „Wysyłka” w palecie „Głębia” (decyzja 61): w treści strony (main) akcent to turkus Głębi z księgi znaku
+   (skala teal 600 i 700, kontrast bieli na akcencie 5,6:1); nagłówek i stopka zostają w palecie Home. */
+.nexus-mail-strona main {
+  --akcent: #0B7378;
+  --akcent-wypelnienie: #0B7378;
+  --akcent-wypelnienie-mocny: #095B69;
+}
+.nexus-mail-poczatek__logo { display: block; height: 40px; width: auto; margin-bottom: 24px; }
 @media (max-width: 900px) { .nexus-mail-wejscie { display: none; } }
 
 /* Początek strony */

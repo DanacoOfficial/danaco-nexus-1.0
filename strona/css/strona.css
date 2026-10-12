@@ -19,6 +19,8 @@
   --aurora: linear-gradient(135deg, var(--apricot) 0%, var(--rose) 38%, var(--iris) 72%, var(--sky) 100%);
   --laguna-0: #14D2B8; --laguna-40: #1FA8F0; --laguna-75: #5B6CFF; --laguna-100: #8B4DFF;
   --laguna: linear-gradient(135deg, var(--laguna-0) 0%, var(--laguna-40) 40%, var(--laguna-75) 75%, var(--laguna-100) 100%);
+  --glebia-0: #0F8F8A; --glebia-38: #0C7A7E; --glebia-72: #0A6070; --glebia-100: #08475C;
+  --glebia: linear-gradient(135deg, var(--glebia-0) 0%, var(--glebia-38) 38%, var(--glebia-72) 72%, var(--glebia-100) 100%);
   --sukces: #0F7A4B;
   --blad: #B3261E;
   --cien-przelacznika: rgba(25, 27, 37, .12);
@@ -101,6 +103,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .kafel svg { width: 100%; height: 100%; color: #fff; position: relative; z-index: 1; }
 .kafel--duzy { width: 56px; height: 56px; }
 .kafel--nexus-one { background: var(--laguna); }
+.kafel--nexus-mail { background: var(--glebia); }
 
 /* Sekcje */
 .sekcja { padding: clamp(72px, 10vw, 136px) 0; }
