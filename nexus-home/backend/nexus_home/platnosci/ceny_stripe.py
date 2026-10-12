@@ -41,6 +41,7 @@ logger = logging.getLogger(__name__)
 
 ZNACZNIK = "danaco-nexus"
 CZYNNOSC_CENY_BRUTTO = "ceny_brutto"
+CZYNNOSC_CENY_NETTO_PRZYWROCONE = "ceny_brutto_cofniete"
 INTERWALY = {"miesiac": "month", "rok": "year"}
 OKRESY_Z_INTERWALU = {interwal: okres for okres, interwal in INTERWALY.items()}
 #: Stany subskrypcji w Stripe, które jeszcze naliczają opłaty i dlatego wymagają przeniesienia.
@@ -87,14 +88,22 @@ class KlientCenStripe(KlientHttpStripe):
         }
         return await self._zadanie("POST", "/prices", dane)
 
+    async def pobierz_cene(self, identyfikator: str) -> dict[str, Any]:
+        return await self._zadanie("GET", f"/prices/{quote(identyfikator, safe='')}")
+
     async def zmien_subskrypcje(
-        self, identyfikator: str, pozycja: str, cena: str, klucz_idempotencji: str
+        self,
+        identyfikator: str,
+        pozycja: str,
+        cena: str,
+        klucz_idempotencji: str,
+        podatek: bool = False,
     ) -> dict[str, Any]:
-        """Cena pozycji na ``cena``, bez podatku automatycznego i bez naliczania proporcji."""
+        """Cena pozycji na ``cena``, ``automatic_tax`` na ``podatek`` (domyślnie wyłączony), bez proporcji."""
         dane = {
             "items": [{"id": pozycja, "price": cena}],
             "proration_behavior": "none",
-            "automatic_tax": {"enabled": False},
+            "automatic_tax": {"enabled": podatek},
         }
         sciezka = f"/subscriptions/{quote(identyfikator, safe='')}"
         return await self._zadanie("POST", sciezka, dane, klucz_idempotencji=klucz_idempotencji)
@@ -335,7 +344,117 @@ async def _przenies_jedna(
                 konto_id=konto,
                 czynnosc=CZYNNOSC_CENY_BRUTTO,
                 wykonawca=wykonawca()[:80],
-                szczegoly={"subskrypcja": identyfikator, "cena_przed": cena_przed, "cena_po": docelowa},
+                szczegoly={
+                    "subskrypcja": identyfikator,
+                    "cena_przed": cena_przed,
+                    "cena_po": docelowa,
+                    "podatek_przed": _podatek_wlaczony(przed),
+                },
+            )
+        )
+
+
+def _stan_pozycji(subskrypcja: Mapping[str, Any]) -> tuple[str, str]:
+    """Identyfikatory pierwszej pozycji i jej ceny (puste, gdy subskrypcja nie ma pozycji)."""
+    pozycje = (subskrypcja.get("items") or {}).get("data") or []
+    if not pozycje:
+        return "", ""
+    return str(pozycje[0].get("id") or ""), _identyfikator(pozycje[0].get("price"))
+
+
+async def _wpisy_przeniesienia(database: Database) -> dict[str, tuple[uuid.UUID, dict[str, Any]]]:
+    """Dziennik przeniesień: dla każdej subskrypcji najstarszy wpis, czyli stan sprzed pierwszej zmiany."""
+    async with database.session() as session:
+        wpisy = (
+            await session.scalars(
+                select(CzynnoscAdministratora)
+                .where(CzynnoscAdministratora.czynnosc == CZYNNOSC_CENY_BRUTTO)
+                .order_by(CzynnoscAdministratora.created_at)
+            )
+        ).all()
+    wynik: dict[str, tuple[uuid.UUID, dict[str, Any]]] = {}
+    for wpis in wpisy:
+        identyfikator = str((wpis.szczegoly or {}).get("subskrypcja") or "")
+        if identyfikator and identyfikator not in wynik:
+            wynik[identyfikator] = (wpis.konto_id, dict(wpis.szczegoly))
+    return wynik
+
+
+async def cofnij_przeniesienie(
+    database: Database, klient: KlientCenStripe, wykonaj: bool
+) -> WynikPrzeniesienia:
+    """Przywraca subskrypcje z dziennika na cenę sprzed przeniesienia i dawny ``automatic_tax``.
+
+    Dotyczy wyłącznie subskrypcji, które mają wpis ``ceny_brutto`` w ``administracja_czynnosci``. Subskrypcja,
+    która już ma zapamiętaną cenę i ustawienie podatku, jest pomijana (idempotencja); cena zmieniona
+    od przeniesienia, harmonogram, kilka pozycji albo nieaktywna dawna cena to „do ręcznego sprawdzenia”.
+    Wpisy sprzed pola ``podatek_przed`` przyjmują, że podatek był włączony (po to była zmiana).
+    """
+    wynik = WynikPrzeniesienia()
+    for identyfikator, (konto, szczegoly) in (await _wpisy_przeniesienia(database)).items():
+        cena_netto = str(szczegoly.get("cena_przed") or "")
+        cena_brutto = str(szczegoly.get("cena_po") or "")
+        podatek = bool(szczegoly.get("podatek_przed", True))
+        try:
+            aktualna = await klient.pobierz_subskrypcje(identyfikator)
+        except BladStripe as blad:
+            wynik.bledy[identyfikator] = f"nie udało się pobrać ze Stripe ({blad})"
+            continue
+        pozycja, cena_teraz = _stan_pozycji(aktualna)
+        if aktualna.get("status") not in STATUSY_STRIPE_AKTYWNE:
+            wynik.juz_brutto.append(identyfikator)
+        elif aktualna.get("schedule") or len((aktualna.get("items") or {}).get("data") or []) != 1:
+            wynik.wymaga_reki[identyfikator] = "subskrypcja ma harmonogram albo kilka pozycji"
+        elif cena_teraz == cena_netto and _podatek_wlaczony(aktualna) == podatek:
+            wynik.juz_brutto.append(identyfikator)
+        elif cena_teraz not in (cena_netto, cena_brutto):
+            wynik.wymaga_reki[identyfikator] = "cena zmieniona od przeniesienia, nie cofam"
+        elif not wykonaj:
+            wynik.do_przeniesienia.append(identyfikator)
+        else:
+            try:
+                await _cofnij_jedna(
+                    database, klient, konto, aktualna, pozycja, cena_netto, cena_brutto, podatek
+                )
+            except (BladStripe, ValueError) as blad:
+                wynik.bledy[identyfikator] = str(blad)
+            else:
+                wynik.przeniesione.append(identyfikator)
+    return wynik
+
+
+async def _cofnij_jedna(
+    database: Database,
+    klient: KlientCenStripe,
+    konto: uuid.UUID,
+    przed: Mapping[str, Any],
+    pozycja: str,
+    cena_netto: str,
+    cena_brutto: str,
+    podatek: bool,
+) -> None:
+    identyfikator = str(przed["id"])
+    if not bool((await klient.pobierz_cene(cena_netto)).get("active")):
+        raise ValueError(f"dawna cena {cena_netto} jest nieaktywna w Stripe — przywróć ją albo zmień ręcznie")
+    klucz = f"nexus-home-brutto-cofnij-{identyfikator}-{cena_netto}"
+    po = await klient.zmien_subskrypcje(identyfikator, pozycja, cena_netto, klucz, podatek)
+    _, cena_po = _stan_pozycji(po)
+    if cena_po != cena_netto or _podatek_wlaczony(po) != podatek:
+        raise ValueError(f"Stripe nie zastosował cofnięcia (cena {cena_po or 'brak'})")
+    if _koniec_okresu(po) != _koniec_okresu(przed):
+        raise ValueError("okres rozliczeniowy zmienił się po cofnięciu — sprawdź subskrypcję w Stripe")
+    async with database.session() as session:
+        session.add(
+            CzynnoscAdministratora(
+                konto_id=konto,
+                czynnosc=CZYNNOSC_CENY_NETTO_PRZYWROCONE,
+                wykonawca=wykonawca()[:80],
+                szczegoly={
+                    "subskrypcja": identyfikator,
+                    "cena_z": cena_brutto,
+                    "cena_na": cena_netto,
+                    "podatek": podatek,
+                },
             )
         )
 
@@ -355,6 +474,47 @@ def opis_przeniesienia(wynik: WynikPrzeniesienia, wykonaj: bool) -> list[str]:
     wiersze.append(f"  błędy: {len(wynik.bledy)}")
     wiersze += [f"    {identyfikator}: {powod}" for identyfikator, powod in wynik.bledy.items()]
     return wiersze
+
+
+def opis_cofniecia(wynik: WynikPrzeniesienia, wykonaj: bool) -> list[str]:
+    """Podsumowanie cofnięcia: liczby i identyfikatory Stripe, bez danych kont."""
+    wiersze = [f"Subskrypcje z dziennika przeniesień: {wynik.wszystkich}."]
+    if wykonaj:
+        wiersze.append(f"  przywrócone na dawną cenę i ustawienie podatku: {len(wynik.przeniesione)}")
+        wiersze += [f"    {identyfikator}" for identyfikator in wynik.przeniesione]
+    else:
+        wiersze.append(f"  do przywrócenia na dawną cenę i ustawienie podatku: {len(wynik.do_przeniesienia)}")
+        wiersze += [f"    {identyfikator}" for identyfikator in wynik.do_przeniesienia]
+    wiersze.append(f"  już w dawnym stanie albo nieaktywne w Stripe: {len(wynik.juz_brutto)}")
+    wiersze.append(f"  do ręcznego sprawdzenia: {len(wynik.wymaga_reki)}")
+    wiersze += [f"    {identyfikator}: {powod}" for identyfikator, powod in wynik.wymaga_reki.items()]
+    wiersze.append(f"  błędy: {len(wynik.bledy)}")
+    wiersze += [f"    {identyfikator}: {powod}" for identyfikator, powod in wynik.bledy.items()]
+    return wiersze
+
+
+async def cofnij_na_ceny_netto(
+    database: Database,
+    ustawienia: UstawieniaPlatnosci,
+    wykonaj: bool,
+    wypisz: Wypisz,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> int:
+    """Polecenie powrotu: cofa przeniesienie z dziennika; kod 1, gdy coś wymaga uwagi administratora."""
+    if not ustawienia.skonfigurowane:
+        raise BladStripe("Brak klucza Stripe: ustaw NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK.", 503)
+    klient = KlientCenStripe(ustawienia, transport)
+    try:
+        tryb = "testowy" if ustawienia.tryb_probny else "prawdziwy"
+        wypisz(f"Konto Stripe: tryb {tryb}{'' if wykonaj else ' — tryb próbny, nic nie zmieniam'}")
+        wynik = await cofnij_przeniesienie(database, klient, wykonaj)
+    finally:
+        await klient.zamknij()
+    for wiersz in opis_cofniecia(wynik, wykonaj):
+        wypisz(wiersz)
+    if not wykonaj:
+        wypisz("Tryb próbny: żadnej zmiany nie wykonano. Ponów z --cofnij --wykonaj.")
+    return 1 if wynik.wymaga_reki or wynik.bledy else 0
 
 
 async def przenies_na_ceny_brutto(
