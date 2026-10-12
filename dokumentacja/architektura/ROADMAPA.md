@@ -340,7 +340,7 @@ z kontem, a wyzwalacz „tylko dopisywanie” dopuszcza to wyłącznie przez kon
 4. Sprawdzanie wersji minimalnej klienta dla Nexus Desktop i Androida — wzorzec istnieje
    dla rozszerzenia (`backend/nexus/config.py`,
    `backend/nexus/api/modules/rozszerzenie.py`).
-5. Automatyczna aktualizacja Nexus Desktop (dziś brak w kodzie).
+5. Automatyczna aktualizacja Nexus Desktop — w kodzie (`desktop/src/aktualizacje.js`, kanał `/aktualizacje/desktop`); działa po wydaniu podpisanego instalatora.
 
 **Kryteria odbioru.**
 
