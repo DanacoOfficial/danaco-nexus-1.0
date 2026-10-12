@@ -59,12 +59,21 @@ export function browserVault(factory: IDBFactory = indexedDB): KeyVault {
         const stored = await request<CryptoKey | undefined>(db.transaction(STORE).objectStore(STORE).get(KEY_NAME));
         if (stored) return stored;
         const made = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-        await request(db.transaction(STORE, 'readwrite').objectStore(STORE).put(made, KEY_NAME));
+        // Another tab may have made its key meanwhile: the one stored first wins, in one transaction, so that
+        // two tabs never seal with different keys.
+        const store = db.transaction(STORE, 'readwrite').objectStore(STORE);
+        const first = await request<CryptoKey | undefined>(store.get(KEY_NAME));
+        if (first) return first;
+        await request(store.put(made, KEY_NAME));
         return made;
       } finally {
         db.close();
       }
     })();
+    // A storage that failed once (private window, quota) must not keep the vault broken until the page reloads.
+    cached.catch(() => {
+      cached = null;
+    });
     return cached;
   };
   return {
@@ -98,6 +107,15 @@ export function setPassphraseHandler(handler: AskPassphrase | null): void {
   ask = handler;
 }
 
+/**
+ * `fetch` for key directories of other domains. The page may not connect to other hosts (`connect-src 'self'`), so the
+ * server of the webmail fetches the file for the signed-in person (`/api/key-directory`).
+ */
+const directoryFetch: typeof fetch = (input) => {
+  const address = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  return fetch(`/api/key-directory?url=${encodeURIComponent(address)}`, { credentials: 'same-origin' });
+};
+
 const services = new Map<string, CryptoService>();
 
 /** The encryption service of a mailbox of this browser; one for every screen. */
@@ -107,6 +125,7 @@ export function cryptoServiceFor(accountId: string): CryptoService {
     service = new CryptoService({
       ring: new KeyRing(localStorage, browserVault(), accountId),
       askPassphrase: (key) => (ask ? ask(key) : Promise.resolve(null)),
+      fetch: directoryFetch,
       // The session of the person is held by the server side of the web app (BFF); the browser holds no token.
       directory: new KeyDirectoryClient({
         url: '/api/control/openpgp-keys',
