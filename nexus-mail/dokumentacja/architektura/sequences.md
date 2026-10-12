@@ -159,7 +159,7 @@ sequenceDiagram
   U->>W: „Streść wątek”
   W->>A: POST /v1/assistant/summarize (token Home z zakresem nexus.assistant, treść jako dane)
   A->>A: limit żetonów, prompt z blokiem danych i losowym znacznikiem
-  A->>M: rozmowa incognito, treść w polu kontekstu strony, strumień zdarzeń
+  A->>M: rozmowa konta (zapisywana), treść w polu kontekstu strony, strumień zdarzeń
   M-->>A: fragmenty; rozmowa usuwana po odpowiedzi
   A-->>W: SSE start / text / actions / done
   W-->>U: odpowiedź, akcje tylko po potwierdzeniu

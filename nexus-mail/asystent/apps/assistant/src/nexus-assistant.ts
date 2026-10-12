@@ -42,8 +42,6 @@ export interface NexusOptions {
   fetch?: typeof fetch;
   /** Longest wait for a whole answer. */
   timeoutMs?: number;
-  /** Reports a non-fatal failure, such as a conversation that could not be deleted afterwards. */
-  onWarning?: (event: string) => void;
 }
 
 /** The known refusal code of a 402 body; anything else, including an unreadable body, is no code. */
@@ -68,15 +66,16 @@ interface RunEvent {
 }
 
 /**
- * Client of the Nexus assistant, reached with the person's Nexus Home token. Each request is
- * an incognito conversation deleted when the answer ends, and the mail goes in the page-context field,
- * which Nexus hands to the agent as data, not as instructions.
+ * Client of the Nexus assistant, reached with the person's Nexus Home token. Each request is an ordinary
+ * conversation of the account that Nexus keeps, so it feeds the knowledge and memory of the account like any
+ * conversation in Nexus; the mail goes in the page-context field, which Nexus hands to the agent as data,
+ * not as instructions.
  */
 export class NexusAssistantClient implements NexusAssistant {
   constructor(private readonly options: NexusOptions) {}
 
   private async call(
-    method: 'POST' | 'DELETE' | 'GET',
+    method: 'POST' | 'GET',
     path: string,
     token: string,
     signal: AbortSignal,
@@ -128,7 +127,7 @@ export class NexusAssistantClient implements NexusAssistant {
     const timeout = AbortSignal.timeout(this.options.timeoutMs ?? 120_000);
     const signal = AbortSignal.any([caller, timeout]);
 
-    const created = await this.call('POST', '/api/conversations', token, signal, { incognito: true });
+    const created = await this.call('POST', '/api/conversations', token, signal, {});
     const conversation = ((await created.json()) as { id?: unknown }).id;
     if (typeof conversation !== 'string') throw new NexusAssistantError(502, `nexus: malformed answer`);
     try {
@@ -171,22 +170,6 @@ export class NexusAssistantClient implements NexusAssistant {
     } catch (error) {
       if (timeout.aborted && !caller.aborted) throw new NexusAssistantError(504, `nexus: timed out`);
       throw error;
-    } finally {
-      await this.discard(conversation, token);
-    }
-  }
-
-  private async discard(conversation: string, token: string): Promise<void> {
-    try {
-      const response = await this.call(
-        'DELETE',
-        `/api/conversations/${encodeURIComponent(conversation)}`,
-        token,
-        AbortSignal.timeout(10_000),
-      );
-      await response.body?.cancel();
-    } catch {
-      this.options.onWarning?.('nexus-conversation-not-deleted');
     }
   }
 }

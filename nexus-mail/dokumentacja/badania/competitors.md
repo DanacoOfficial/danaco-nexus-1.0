@@ -84,7 +84,7 @@ Legenda: ● pełne · ◐ częściowe / płatne / przez dodatek · ○ brak.
 
 ## 4. Luki, które wypełnia Nexus Mail
 
-1. **Asystent AI z kontrolą danych** — asystent Nexusa tylko na jawne żądanie (rozmowa incognito),
+1. **Asystent AI z kontrolą danych** — asystent Nexusa tylko na jawne żądanie (rozmowa zapisuje się w wiedzy i pamięci konta jak w Nexusie),
    treść poczty jako dane z ochroną przed prompt injection, akcje wyłącznie po potwierdzeniu.
 2. **Otwarte standardy od serwera po klienta** — JMAP dla klientów Nexus, a IMAP/POP3/CalDAV/CardDAV/
    ManageSieve dla wszystkich innych, bez „mostów” i płatnych progów.

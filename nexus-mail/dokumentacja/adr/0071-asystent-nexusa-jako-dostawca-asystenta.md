@@ -1,5 +1,6 @@
 # ADR-0071: Asystent korzysta z asystenta Nexusa, brama modeli zostaje dla trybu lokalnego
 
+- Uwaga: rozmowy incognito i ich kasowanie zastąpił ADR-0112 (rozmowy poczty są zapisywane jak w Nexusie).
 - Status: zastąpiona przez ADR-0073 (11.10.2026): brama modeli i Ollama usunięte, asystent wyłącznie przez asystenta Nexusa
 - Data: 2026-10-11
 - Zmienia: ADR-0024 (punkt 1 i 6: dostawcy modeli oraz tryb lokalny); reszta ADR-0024 obowiązuje

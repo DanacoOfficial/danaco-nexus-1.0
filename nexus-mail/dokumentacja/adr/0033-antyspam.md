@@ -1,6 +1,6 @@
 # ADR-0033: Antyspam: ustawienia domyślne Stalwarta, greylisting wyłączony
 
-- Status: przyjęta
+- Status: przyjęta (wyłączenie greylistingu to decyzja właściciela z 12.10.2026)
 - Data: 2026-10-11
 - Dotyczy: `serwer/packages/stalwart-plan` (`SpamSettings`), `serwer/stalwart/environments/host-production.json`
 
@@ -36,8 +36,7 @@ dochodzić bez opóźnienia, a ochronę przed spamem dają uwierzytelnianie nada
   (model FTRL z haszowaniem cech), uczy się z książki adresowej, odpowiedzi i pułapek i trenuje co 12 godzin po zebraniu co najmniej 100 próbek każdego rodzaju (ADR-0111).
   Odpytywanie list DNSBL zależy od zestawu serwerów z reguł `spam-filter` v3.0.2 i jest do potwierdzenia na żywym serwerze (`dokumentacja/blokady.md`); repozytorium nie ma testu,
   który to sprawdza.
-- **Greylisting wyłączony** jest wariantem wykonawców uzasadnionym powyżej, a nie decyzją właściciela. Zlecenie (F4) wymienia greylisting; odstępstwo
-  wymaga potwierdzenia właściciela (ścieżka „analiza, tabela, wybór, ADR” z rozdz. 11 zlecenia). Przy zmianie decyzji wystarczy
+- **Greylisting wyłączony** to decyzja właściciela z 12.10.2026, uzasadniona powyżej, mimo że zlecenie (F4) go wymienia. Przy zmianie decyzji wystarczy
   `SPAM_GREYLIST_MINUTES` (pole `greylistFor` w `SP/plan.ts`).
 - **ARC**: plan włącza tylko weryfikację łańcucha (`SenderAuth.arcVerify`). Schemat Stalwarta 0.16.24 nie ma obiektu pieczętowania ARC, więc Nexus Mail nie pieczętuje
   wiadomości przekazywanych (listy, przekierowania Sieve); potwierdzono to na schemacie wydania (ADR-0111). Pieczętowanie wymagałoby nowszego wydania serwera.
