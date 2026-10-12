@@ -107,6 +107,7 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0108-rejestracja-konta-z-aplikacji-mail.md` | ADR-0108: Rejestracja konta z aplikacji Mail to rejestracja w Nexus Home | zespół (git) | tak |
 | `0109-poczta-bez-limitow-w-klientach.md` | ADR-0109: Poczta bez limitów w klientach | zespół (git) | tak |
 | `0120-parytet-telefonu-z-webmailem.md` | ADR-0120: Parytet telefonu z webmailem — okno wiadomości, źródło i druk, przesył fragmentami, pasek połączenia | zespół (git) | tak |
+| `0121-ustawienia-konta-w-klientach-natywnych.md` | ADR-0121: Ustawienia konta działają tak samo w desktopie i telefonie jak w webmailu | zespół (git) | tak |
 
 ## Sprzątanie
 

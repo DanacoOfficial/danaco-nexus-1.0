@@ -38,7 +38,7 @@ export interface ProtectedMessage {
 }
 
 export interface ComposeDependencies {
-  composer: Pick<Composer, 'saveDraft' | 'saveRawDraft' | 'send' | 'sendRaw' | 'undo' | 'discard'>;
+  composer: Pick<Composer, 'saveDraft' | 'saveRawDraft' | 'send' | 'sendRaw' | 'undo' | 'discard' | 'canUndo'>;
   identities: readonly Identity[];
   /** Uploads the bytes as a blob of the account and returns the attachment that refers to it. */
   upload: (bytes: Uint8Array, name: string, type: string) => Promise<AttachmentRef>;
@@ -121,6 +121,11 @@ export class ComposeSession {
   error: HumanError | null = null;
   /** The send that can still be cancelled. */
   undo: { submissionId: string; releaseAt: Date } | null = null;
+
+  /** False when the person switched the time to take a sent message back off: nothing waits, "Undo" is not offered. */
+  get canUndo(): boolean {
+    return this.deps.composer.canUndo;
+  }
   private cancelAutosave: (() => void) | null = null;
   private queue: Promise<unknown> = Promise.resolve();
   private readonly listeners = new Set<() => void>();

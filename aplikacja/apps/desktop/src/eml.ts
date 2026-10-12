@@ -70,6 +70,7 @@ export async function parseEml(raw: Uint8Array): Promise<OpenedEml> {
     view: {
       id: 'file',
       blobId: '',
+      size: 0,
       threadId: 'file',
       subject: parsed.subject ?? null,
       from,

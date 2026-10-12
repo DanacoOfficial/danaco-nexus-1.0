@@ -11,6 +11,7 @@ import {
   useToast,
 } from '@nexus-mail/design-system/native-ui';
 import {
+  calendarZone,
   type CalendarController,
   describeError,
   type EditedEvent,
@@ -64,26 +65,25 @@ function createStyles(theme: NativeTheme) {
 type Mode = 'day' | 'week' | 'month' | 'agenda';
 
 const DEVICE_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
-const WEEK_STARTS_ON = 1;
 const AGENDA_DAYS = 14;
 const localDay = (date: Date) => date.toLocaleDateString('sv-SE');
 
 /** Start and end of what a view shows, as instants; `date` is any day inside it. */
-function rangeOf(mode: Mode, date: Date): { from: Date; to: Date } {
+function rangeOf(mode: Mode, date: Date, weekStartsOn: number): { from: Date; to: Date } {
   const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   if (mode === 'day') return { from: day, to: new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1) };
   if (mode === 'agenda')
     return { from: day, to: new Date(day.getFullYear(), day.getMonth(), day.getDate() + AGENDA_DAYS) };
   if (mode === 'week') {
-    const back = (day.getDay() - WEEK_STARTS_ON + 7) % 7;
+    const back = (day.getDay() - weekStartsOn + 7) % 7;
     const from = new Date(day.getFullYear(), day.getMonth(), day.getDate() - back);
     return { from, to: new Date(from.getFullYear(), from.getMonth(), from.getDate() + 7) };
   }
   const first = new Date(day.getFullYear(), day.getMonth(), 1);
-  const back = (first.getDay() - WEEK_STARTS_ON + 7) % 7;
+  const back = (first.getDay() - weekStartsOn + 7) % 7;
   const from = new Date(first.getFullYear(), first.getMonth(), 1 - back);
   const last = new Date(day.getFullYear(), day.getMonth() + 1, 0);
-  const forward = (WEEK_STARTS_ON + 6 - last.getDay() + 7) % 7;
+  const forward = (weekStartsOn + 6 - last.getDay() + 7) % 7;
   return { from, to: new Date(last.getFullYear(), last.getMonth(), last.getDate() + forward + 1) };
 }
 
@@ -105,7 +105,10 @@ function Calendar({ planner }: { planner: CalendarController }) {
   const toast = useToast();
   const { translator } = useUi();
   const t = translator.t;
-  const { identities, collaboration } = useAccount();
+  const { identities, collaboration, userSettings } = useAccount();
+  // The zone, the first day of the week and the first reminder are the person's choices kept in the account.
+  const zone = calendarZone(userSettings, DEVICE_ZONE);
+  const weekStartsOn = userSettings.weekStartsOn;
   const ownAddress = identities[0]?.email ?? '';
   const state = useObservable(planner);
   const today = useMemo(() => new Date(), []);
@@ -115,7 +118,7 @@ function Calendar({ planner }: { planner: CalendarController }) {
   const [editing, setEditing] = useState<Editing | null>(null);
   const [managing, setManaging] = useState(false);
 
-  const range = useMemo(() => rangeOf(mode, date), [mode, date]);
+  const range = useMemo(() => rangeOf(mode, date, weekStartsOn), [mode, date, weekStartsOn]);
   const hidden = useMemo(
     () => new Set(state.calendars.filter((calendar) => calendar.isVisible === false).map((calendar) => calendar.id)),
     [state.calendars],
@@ -136,8 +139,8 @@ function Calendar({ planner }: { planner: CalendarController }) {
 
   // Series are expanded here, on the copy held on the phone, so the views work without a connection.
   const shown = useMemo(
-    () => expandEvents([...visibleObjects, ...feedEvents], range.from, range.to, DEVICE_ZONE),
-    [visibleObjects, feedEvents, range],
+    () => expandEvents([...visibleObjects, ...feedEvents], range.from, range.to, zone),
+    [visibleObjects, feedEvents, range, zone],
   );
   const gridEvents = shown.map((occurrence) => ({
     id: occurrence.key,
@@ -158,10 +161,10 @@ function Calendar({ planner }: { planner: CalendarController }) {
   const defaultCalendar = writable.find((entry) => entry.isDefault) ?? writable[0];
   const defaultsAt = (day: string): EventDraftDefaults => ({
     calendarId: defaultCalendar?.id ?? '',
-    timeZone: DEVICE_ZONE,
+    timeZone: zone,
     start: `${day}T09:00:00`,
     minutes: 60,
-    reminder: null,
+    reminder: userSettings.defaultReminderMinutes,
   });
 
   const open = (key: string) => {
@@ -197,7 +200,7 @@ function Calendar({ planner }: { planner: CalendarController }) {
       const [file] = await pickFiles();
       if (!file) return;
       const text = new TextDecoder().decode(await readFile(file.path));
-      const count = await planner.importIcs(text, defaultCalendar.id, DEVICE_ZONE);
+      const count = await planner.importIcs(text, defaultCalendar.id, zone);
       toast.show({ title: t('calendar.imported', { count }), tone: 'success' });
     } catch (error) {
       fail(error);
@@ -290,7 +293,7 @@ function Calendar({ planner }: { planner: CalendarController }) {
                 mode={mode}
                 events={gridEvents}
                 locale={translator.locale}
-                weekStartsOn={WEEK_STARTS_ON}
+                weekStartsOn={weekStartsOn}
                 labels={{
                   grid: translator.formatDate(date, 'monthYear'),
                   events: (count) => t('calendar.eventCount', { count }),
@@ -328,19 +331,19 @@ function Calendar({ planner }: { planner: CalendarController }) {
           occurrence={editing.occurrence}
           defaults={editing.defaults}
           objects={state.objects}
-          zone={DEVICE_ZONE}
+          zone={zone}
           readOnly={editing.readOnly}
           ownAddress={ownAddress}
           ownName={identities[0]?.name ?? ''}
           people={collaboration.people}
           principals={collaboration.principals}
           onSave={(input: EventInput, scope: SeriesScope | null, current: EditedEvent) =>
-            saveCalendarEvent(planner, input, scope, current, DEVICE_ZONE)
+            saveCalendarEvent(planner, input, scope, current, zone)
           }
           onDelete={async (scope) => {
             const event: CalendarEvent | null = editing.event;
             if (!event) return;
-            if (scope && editing.occurrence) await planner.removeOccurrence(event, editing.occurrence, scope, DEVICE_ZONE);
+            if (scope && editing.occurrence) await planner.removeOccurrence(event, editing.occurrence, scope, zone);
             else await planner.removeObject(event.id);
           }}
           onRespond={async (key, status, comment) => {

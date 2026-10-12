@@ -4,10 +4,12 @@ import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart';
 import { Button, Select, Tabs } from '@nexus-mail/design-system/web';
 import { AboutPanel } from '../about-panel/about-panel.js';
 import { CryptoPanel } from '../crypto-panel/crypto-panel.js';
+import { CalendarPreferences } from '../calendar-preferences/calendar-preferences.js';
 import { CategoriesEditor } from '../categories-editor/categories-editor.js';
 import { IdentitiesPanel } from '../identities-panel/identities-panel.js';
 import { ExternalAccountsPanel } from '../external-accounts-panel/external-accounts-panel.js';
 import { RulesEditor } from '../rules-editor/rules-editor.js';
+import { SendingPanel } from '../sending-panel/sending-panel.js';
 import { ShortcutsPanel } from '../shortcuts/shortcuts.js';
 import { SharingPanel } from '../sharing-panel/sharing-panel.js';
 import { TemplatesPanel } from '../templates-panel/templates-panel.js';
@@ -160,6 +162,8 @@ export function SettingsView({ updates }: SettingsViewProps) {
         onChange={setSection}
         tabs={[
           { id: 'general', label: t('settings.sectionGeneral'), panel: general },
+          { id: 'sending', label: t('preferences.sectionSending'), panel: <SendingPanel /> },
+          { id: 'calendar', label: t('preferences.sectionCalendar'), panel: <CalendarPreferences /> },
           { id: 'identities', label: t('settings.sectionIdentities'), panel: <IdentitiesPanel /> },
           { id: 'templates', label: t('settings.sectionTemplates'), panel: <TemplatesPanel /> },
           { id: 'shortcuts', label: t('shortcuts.title'), panel: <ShortcutsPanel /> },

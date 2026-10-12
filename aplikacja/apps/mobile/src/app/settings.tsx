@@ -134,6 +134,18 @@ export default function SettingsScreen() {
             {t('settings.sections')}
           </Text>
           <Button
+            title={t('preferences.sectionSending')}
+            onPress={() => {
+              router.push('/settings-sending');
+            }}
+          />
+          <Button
+            title={t('preferences.sectionCalendar')}
+            onPress={() => {
+              router.push('/settings-calendar');
+            }}
+          />
+          <Button
             title={t('settings.sectionRules')}
             onPress={() => {
               router.push('/settings-rules');

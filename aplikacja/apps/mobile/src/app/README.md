@@ -22,7 +22,7 @@ Programiści i agenci Nexus Mail.
 | `compose.tsx` | okno wiadomości: załączniki, szkice, cofnięcie wysyłki, wysyłka o wybranej godzinie, ochrona | zespół (git) | tak |
 | `assistant.tsx` | asystent Nexus (ADR-0085) | zespół (git) | tak |
 | `settings.tsx` | ustawienia: motyw, język, powiadomienia, blokada, dane offline | zespół (git) | tak |
-| `settings-rules.tsx`, `settings-vacation.tsx`, `settings-categories.tsx`, `settings-accounts.tsx`, `settings-sharing.tsx`, `settings-encryption.tsx` | podekrany ustawień: Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki, Szyfrowanie | zespół (git) | tak |
+| `settings-rules.tsx`, `settings-vacation.tsx`, `settings-categories.tsx`, `settings-accounts.tsx`, `settings-sharing.tsx`, `settings-encryption.tsx`, `settings-sending.tsx`, `settings-calendar.tsx` | podekrany ustawień: Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki, Szyfrowanie, Wysyłanie, Kalendarz | zespół (git) | tak |
 
 ## Sprzątanie
 

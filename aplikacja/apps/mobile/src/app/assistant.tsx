@@ -8,6 +8,7 @@ import {
   AssistantSession,
   type AssistantTone,
   assistantMail,
+  calendarZone,
   createAssistantHost,
   mailboxWithRole,
   type MessageView,
@@ -76,7 +77,9 @@ export default function AssistantScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { translator } = useUi();
   const t = translator.t;
-  const { repository, ownAccount, account, mailboxes, categories, streamingFetch, refresh } = useAccount();
+  const { repository, ownAccount, account, mailboxes, categories, streamingFetch, refresh, userSettings } =
+    useAccount();
+  const zone = calendarZone(userSettings, DEVICE_ZONE);
   const [view, setView] = useState<MessageView | null>(null);
   const [threadQuestion, setThreadQuestion] = useState('');
   const [mailboxQuestion, setMailboxQuestion] = useState('');
@@ -106,7 +109,7 @@ export default function AssistantScreen() {
       calendar: () => ownAccount.calendar(),
       inboxId: mailboxWithRole(mailboxes, 'inbox')?.id,
       categories,
-      timeZone: DEVICE_ZONE,
+      timeZone: zone,
       categorize: async (emailId, categoryId) => {
         await repository.change({
           update: { [emailId]: { [`keywords/${categoryKeyword(categoryId)}`]: true } },
@@ -125,7 +128,7 @@ export default function AssistantScreen() {
         ),
       host,
     );
-  }, [account, ownAccount, mailboxes, categories, repository, streamingFetch, refresh]);
+  }, [account, ownAccount, mailboxes, categories, repository, streamingFetch, refresh, zone]);
   const state = useObservable(session);
   const running = state.status === 'running';
   // The content of an encrypted message never leaves the device: it is left out of every task (ADR-0011).

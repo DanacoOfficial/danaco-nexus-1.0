@@ -75,6 +75,9 @@ Stan opisują ścieżki w kodzie; funkcje zależne od serwera, których nie spra
 - Okno wiadomości (`src/app/compose.tsx`): zwykły tekst z podpisem tożsamości, szablony, opcje (odpowiedzi na, ważność, potwierdzenie odczytu),
   załączniki przesyłane fragmentami z ponawianiem (`uploadFile`, `bytesSource`, `memoryLedger`; przesył wznawialny — niepotwierdzony uruchomieniem:
   `Blob/upload`, `packages/jmap-client/src/upload.ts`). Wiadomość w HTML powstaje w webmailu i na komputerze (ADR-0120).
+- Ustawienia konta jak w webmailu: Ustawienia → „Wysyłanie” (czas na cofnięcie, potwierdzenia odczytu, adres do zgłaszania phishingu) i „Kalendarz”
+  (strefa, pierwszy dzień tygodnia, przypomnienie nowego wydarzenia), `src/app/settings-sending.tsx`, `src/app/settings-calendar.tsx` (ADR-0121); „Zgłoś jako phishing”
+  w czytniku.
 - Pasek „Brak połączenia” jest na każdym ekranie modułu (`src/components/connection-notice.tsx`).
 - Obrazy zdalne po zgodzie i kalendarze z adresu idą przez pośrednika serwera (`client-core/src/server-proxy.ts`, ADR-0077,
   ADR-0086); bez wdrożonych tras kalendarz zostaje przy ostatniej pobranej kopii.

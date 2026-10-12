@@ -1,7 +1,13 @@
 import { type Category, type Identity, JmapNetworkError } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
 import type { MailAccount } from '../account.js';
-import { type KeyValueStorage, loadCategories, loadIdentities } from './account-data.js';
+import {
+  forgetRememberedData,
+  type KeyValueStorage,
+  loadCategories,
+  loadIdentities,
+  loadUserSettings,
+} from './account-data.js';
 
 function memory(): KeyValueStorage & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -26,7 +32,8 @@ function account(failure: unknown): MailAccount {
     },
     settings: () =>
       Promise.resolve({
-        load: () => (fail ? Promise.reject(failure) : Promise.resolve({ categories: [category] })),
+        load: () =>
+          fail ? Promise.reject(failure) : Promise.resolve({ categories: [category], undoSeconds: 30, receiptPolicy: 'always' }),
       }),
   } as unknown as MailAccount;
 }
@@ -48,5 +55,35 @@ describe('identities and categories that survive a lost connection', () => {
 
   it('does not hide other failures', async () => {
     await expect(loadIdentities(account(new Error('refused')), memory())).rejects.toThrow('refused');
+  });
+});
+
+describe('the settings of the person that survive a lost connection', () => {
+  it('remembers what the server answered and gives it back when the network fails', async () => {
+    const storage = memory();
+    expect(await loadUserSettings(account(null), storage)).toMatchObject({ undoSeconds: 30, receiptPolicy: 'always' });
+    const offline = await loadUserSettings(account(new JmapNetworkError(new Error('down'))), storage);
+    expect(offline).toMatchObject({ undoSeconds: 30, receiptPolicy: 'always', categories: [category] });
+  });
+
+  it('gives the defaults when nothing was remembered', async () => {
+    const offline = await loadUserSettings(account(new JmapNetworkError(new Error('down'))), memory());
+    expect(offline).toMatchObject({ undoSeconds: 10, receiptPolicy: 'ask', phishingReportAddress: '', weekStartsOn: 1 });
+  });
+
+  it('does not hide other failures', async () => {
+    await expect(loadUserSettings(account(new Error('refused')), memory())).rejects.toThrow('refused');
+  });
+});
+
+describe('forgetRememberedData', () => {
+  it('removes everything kept of the account and nothing of another one', async () => {
+    const storage = memory();
+    await loadIdentities(account(null), storage);
+    await loadCategories(account(null), storage);
+    await loadUserSettings(account(null), storage);
+    storage.setItem('nexus-mail.settings.other', '{}');
+    forgetRememberedData({ removeItem: (key) => void storage.data.delete(key) }, 'a1');
+    expect([...storage.data.keys()]).toEqual(['nexus-mail.settings.other']);
   });
 });

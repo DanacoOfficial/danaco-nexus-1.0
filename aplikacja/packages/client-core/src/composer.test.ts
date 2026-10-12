@@ -21,6 +21,7 @@ const t = createClientTranslator('pl', 'UTC');
 const original: MessageView = {
   id: 'e1',
   blobId: 'b-e1',
+  size: 1200,
   threadId: 't1',
   subject: 'Spotkanie',
   from: { name: 'Anna', email: 'anna@x.pl' },
@@ -205,7 +206,7 @@ describe('Composer', () => {
   it('holds a sent message for the undo window with all recipients in the envelope', async () => {
     const mail = api();
     const now = new Date('2026-10-11T10:00:00Z');
-    const composer = new Composer(mail as never, folders, () => now);
+    const composer = new Composer(mail as never, folders, {}, () => now);
     const result = await composer.send(draft, 'id1');
     expect(result.releaseAt.getTime()).toBe(now.getTime() + UNDO_SECONDS * 1000);
     expect(mail.submit).toHaveBeenCalledWith(
@@ -215,6 +216,23 @@ describe('Composer', () => {
       }),
     );
     expect(composer.savedDraft).toBeNull();
+  });
+
+  it('holds a sent message for the time the person chose, and not at all when the window is off', async () => {
+    const mail = api();
+    const now = new Date('2026-10-11T10:00:00Z');
+    const long = new Composer(mail as never, folders, { undoSeconds: 30 }, () => now);
+    expect(long.canUndo).toBe(true);
+    await long.send(draft, 'id1');
+    expect(mail.submit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ sendAt: expect.objectContaining({ holdForSeconds: 30 }) }),
+    );
+    const instant = new Composer(mail as never, folders, { undoSeconds: 0 }, () => now);
+    expect(instant.canUndo).toBe(false);
+    const result = await instant.send(draft, 'id1');
+    expect(result.releaseAt.getTime()).toBe(now.getTime());
+    const submitted = (mail.submit.mock.calls as unknown[][]).at(-1)?.[0];
+    expect(submitted).not.toHaveProperty('sendAt');
   });
 
   it('sends at a chosen time', async () => {

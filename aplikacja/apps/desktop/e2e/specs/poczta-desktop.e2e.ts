@@ -50,6 +50,18 @@ describe('Mail, settings and modules of the desktop on par with the webmail', fu
     await expect($('button=Dodaj tożsamość')).toBeDisplayed();
   });
 
+  it('shows the sending and the calendar preferences of the account in the settings', async () => {
+    await $(`${MODULES} button=Ustawienia`).click();
+    await $('[role="tab"]=Wysyłanie').click();
+    await expect($('label=Czas na cofnięcie wysłania')).toBeDisplayed();
+    await expect($('label=Prośby o potwierdzenie przeczytania')).toBeDisplayed();
+    await expect($('label=Adres do zgłaszania phishingu')).toBeDisplayed();
+    await $('[role="tab"]=Kalendarz').click();
+    await expect($('label=Strefa czasowa kalendarza')).toBeDisplayed();
+    await expect($('label=Pierwszy dzień tygodnia')).toBeDisplayed();
+    await expect($('label=Przypomnienie nowego wydarzenia')).toBeDisplayed();
+  });
+
   it('adds a contact with several addresses and opens the import, export and duplicates tools', async () => {
     await $(`${MODULES} button=Kontakty`).click();
     await expect($('button=Importuj (vCard lub CSV)')).toBeDisplayed();
