@@ -62,9 +62,9 @@ Wiersze listy (`lista-kontrolna.md`, rozdz. 6) i ich dzisiejszy wykonawca:
 | 26, 27 | `kontakt-zespol`, `kontakt-potwierdzenie` | Nexus | formularz kontaktowy witryny Nexusa; Home ma własną `wiadomosc-z-formularza` |
 | 25 | `strony-wycofanie` | Nexus | limity stron to sprawa aplikacji |
 | 24 | `pierwsze-zadanie` | Nexus (za przełącznikiem aktywacyjnym) | zdarzenie z aplikacji |
-| 4 | `nowe-logowanie` | nikt | do decyzji: Home nie odnotowuje logowań z nowych urządzeń |
+| 4 | `nowe-logowanie` | Home za przełącznikiem (domyślnie wyłączony) | przygotowane, do decyzji; logowanie z przeglądarki i sieci nieużywanych od 90 dni, pierwsze logowanie konta nie wysyła; włączone zapisuje skróty urządzeń (`poczta/nowe_logowanie.py`) |
 | 6, 7 | `okres-probny-*` | nikt | katalog planów Home nie ma okresów próbnych |
-| 13 | `plan-wznowiony` | nikt | Home wysyła tylko rezygnację; wznowienie bez wiadomości |
+| 13 | `plan-wznowiony` | Home za przełącznikiem (domyślnie wyłączony) | przygotowane, do decyzji; `customer.subscription.updated`, w którym `previous_attributes.cancel_at_period_end` było prawdą, a subskrypcja przestała kończyć się z końcem okresu |
 | 20–22 | `zaproszenie-do-grupy`, `grupa-*` | nikt | plan Grupa odpadł z umową planów 07.10.2026 (rodziny i organizacje: zaproszenia obsługuje Home przez panel, bez wiadomości) |
 
 Wiadomości Home spoza listy Nexusa: `zmiana-adresu-*` (3) i `wiadomosc-z-formularza`. Lista kontrolna jest w repozytorium Nexusa i tam wymaga

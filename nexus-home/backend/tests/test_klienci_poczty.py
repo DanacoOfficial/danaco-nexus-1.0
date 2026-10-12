@@ -253,3 +253,56 @@ def test_metadane_oglaszaja_zakres_i_odbiorce_poczty(klient_poczty: TestClient) 
     assert AUD_POCZTA in metadane["resource_indicators_supported"]
     wydane = _tokeny(klient_poczty)
     assert jwt.get_unverified_header(wydane["access_token"])["typ"] == "at+jwt"
+
+
+def test_klient_poczty_dostaje_token_asystenta_i_uslugi_planu(klient_poczty: TestClient) -> None:
+    """Asystent w Nexus Mail działa wyłącznie przez asystenta Nexusa: token ``nexus-api`` z zakresem ``nexus.assistant``."""
+    weryfikator, wyzwanie = _pkce()
+    odpowiedz = klient_poczty.get(
+        "/oauth/authorize",
+        params={
+            "response_type": "code",
+            "client_id": WEB,
+            "redirect_uri": POWROT_WEB,
+            "scope": "openid email nexus.assistant nexus.mail",
+            "state": "stan-asystenta",
+            "nonce": "jednorazowe-asystenta",
+            "code_challenge": wyzwanie,
+            "code_challenge_method": "S256",
+        },
+        follow_redirects=False,
+    )
+    assert odpowiedz.status_code == 302, odpowiedz.text
+    kod = parse_qs(urlsplit(odpowiedz.headers["location"]).query)["code"][0]
+    wymiana = klient_poczty.post(
+        "/oauth/token",
+        data={
+            "grant_type": "authorization_code",
+            "code": kod,
+            "redirect_uri": POWROT_WEB,
+            "client_id": WEB,
+            "code_verifier": weryfikator,
+            "resource": "nexus-api",
+        },
+    )
+    assert wymiana.status_code == 200, wymiana.text
+    wydane = wymiana.json()
+    dostep = _odczytaj(klient_poczty, wydane["access_token"], "nexus-api")
+    assert dostep["aud"] == "nexus-api" and dostep["client_id"] == WEB
+    zakresy = dostep["scope"].split()
+    assert "nexus.assistant" in zakresy and "nexus.mail" not in zakresy
+    tozsamosc = _odczytaj(klient_poczty, wydane["id_token"], WEB)
+    assert tozsamosc["nexus_uslugi"] == [] and tozsamosc["nexus_active"] is False
+    assert tozsamosc["nexus_apps"] == ["nexus", "nexus-one", "nexus-mail"]
+
+
+def test_wykaz_klientow_ma_telefon_nexus_one_i_cztery_klienty_poczty() -> None:
+    oczekiwani = {
+        "nexus-one-android",
+        "nexus-mail-web",
+        "nexus-mail-account-center",
+        "nexus-mail-admin",
+        "nexus-mail-mobile",
+    }
+    assert oczekiwani <= set(KLIENCI)
+    assert KLIENCI["nexus-one-android"].sciezka_powrotu == "/oauth/nexus-one/android"

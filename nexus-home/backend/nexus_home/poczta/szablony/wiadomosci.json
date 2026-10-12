@@ -16,6 +16,11 @@
       "zmienne": ["adres_ip", "czas", "email", "imie", "urzadzenie", "wylogowano"]
     },
     {
+      "kod": "zabezpieczenia-zmienione",
+      "temat": "Zmieniły się zabezpieczenia Twojego konta",
+      "zmienne": ["adres_ip", "czas", "email", "imie", "urzadzenie", "zdarzenie"]
+    },
+    {
       "kod": "konto-usuniete",
       "temat": "Konto w Danaco Nexus zostało usunięte",
       "zmienne": ["czas", "email", "imie"]
@@ -34,6 +39,16 @@
       "kod": "zmiana-adresu-wykonana",
       "temat": "Adres e-mail Twojego konta został zmieniony",
       "zmienne": ["czas", "email", "imie", "nowy_email"]
+    },
+    {
+      "kod": "konto-zablokowane",
+      "temat": "Konto w Danaco Nexus zostało zablokowane",
+      "zmienne": ["czas", "email", "imie"]
+    },
+    {
+      "kod": "konto-odblokowane",
+      "temat": "Konto w Danaco Nexus zostało odblokowane",
+      "zmienne": ["czas", "email", "imie"]
     },
     {
       "kod": "plan-aktywny",
@@ -59,6 +74,16 @@
       "kod": "rezygnacja-przyjeta",
       "temat": "Rezygnacja z planu {{ nazwa_planu }} przyjęta",
       "zmienne": ["do_kiedy", "email", "imie", "nazwa_planu"]
+    },
+    {
+      "kod": "plan-wznowiony",
+      "temat": "Plan {{ nazwa_planu }} został wznowiony",
+      "zmienne": ["do_kiedy", "email", "imie", "nazwa_planu"]
+    },
+    {
+      "kod": "nowe-logowanie",
+      "temat": "Nowe logowanie na Twoje konto",
+      "zmienne": ["adres_ip", "czas", "email", "imie", "urzadzenie"]
     },
     {
       "kod": "plan-zakonczony",

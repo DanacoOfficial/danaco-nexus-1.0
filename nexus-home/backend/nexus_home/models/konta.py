@@ -70,6 +70,9 @@ class PortalSession(Base):
     last_seen_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     ip_address: Mapped[str] = mapped_column(String(64), default="")
     user_agent: Mapped[str] = mapped_column(String(300), default="")
+    # Sposoby uwierzytelnienia tej sesji (``amr``, RFC 8176) rozdzielone spacją; kolumnę dopisuje
+    # ``models.logowanie_dwuetapowe.COLUMNS``.
+    amr: Mapped[str] = mapped_column(String(60), default="pwd")
 
 
 class PortalPasswordReset(Base):

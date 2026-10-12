@@ -1,0 +1,28 @@
+"""Odciski przeglądarek i sieci, z których konto się logowało (wiadomość „nowe logowanie”).
+
+Tabela jest zapisywana tylko przy włączonym ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE``. Odcisk to skrót SHA-256
+nazwy przeglądarki z systemem i sieci adresu IP (IPv6 do /64), więc nie przechowuje adresu ani nagłówka.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+
+from sqlalchemy import ForeignKey, String, UniqueConstraint, Uuid
+from sqlalchemy.orm import Mapped, mapped_column
+
+from nexus_home.db import Base, UtcDateTime, utcnow
+
+
+class ZnaneUrzadzenie(Base):
+    __tablename__ = "portal_znane_urzadzenia"
+    __table_args__ = (UniqueConstraint("user_id", "odcisk", name="uq_portal_znane_urzadzenia"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("portal_users.id", ondelete="CASCADE"), index=True
+    )
+    odcisk: Mapped[str] = mapped_column(String(64))
+    pierwsze_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
+    ostatnie_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)

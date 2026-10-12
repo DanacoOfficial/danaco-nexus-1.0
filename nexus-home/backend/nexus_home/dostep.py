@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from fastapi import Request
+from sqlalchemy import select
 
 from nexus_home.config import Settings
 from nexus_home.db import Database
@@ -44,6 +45,12 @@ def aplikacja_zadania(settings: Settings, request: Request) -> str | None:  # br
     naglowek = request.headers.get("authorization", "")
     klucz = naglowek[7:].strip() if naglowek.lower().startswith("bearer ") else ""
     return aplikacja_klucza(settings, klucz) if klucz.startswith(PREFIKS_KLUCZA) else None
+
+
+async def znajdz_po_adresie(database: Database, adres: str) -> PortalUser | None:
+    """Konto o podanym adresie (małe litery) albo ``None``; dla tras usługowych."""
+    async with database.session() as session:
+        return await session.scalar(select(PortalUser).where(PortalUser.email == adres))
 
 
 @dataclass(frozen=True)

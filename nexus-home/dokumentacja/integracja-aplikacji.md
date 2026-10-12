@@ -49,13 +49,20 @@ Odpowiedź: `sub`, `aplikacja`, `dostep` (bool), `powod` (`konto_nieznane`, `kon
 `nexus_krotnosc_agenta`, `aplikacje`, `email`, `email_verified`, `name`; `grupa` jest zawsze `null`. Odpowiedzi
 mają `Cache-Control: no-store`. Token z unieważnionej rodziny albo z konta zablokowanego daje `401`.
 
+Wyszukanie konta po adresie dla zaufanej usługi (np. zakładanie skrzynki w Nexus Mail):
+`GET /api/dostep/wyszukaj?email=<adres>` z kluczem aplikacji (`Authorization: Bearer nxa_…`). Odpowiedź 200:
+`{"sub": "<UUID>", "konto_aktywne": true|false}`; nieznany adres to 404, brak adresu 422, zły albo brak klucza 401.
+Trasa nie podaje żadnych innych danych konta i nie jest dostępna bez klucza aplikacji. Odnośnik z innych aplikacji do
+ustawień zabezpieczeń konta: `https://danaco-nexus.pl/konto#bezpieczenstwo`.
+
 Zalecenie: serwer aplikacji nie zakłada, że access token (15 minut) wystarcza do uznania konta za aktywne —
 pyta Home kluczem aplikacji (z krótką pamięcią podręczną) przy tworzeniu sesji i przy pracy, która kosztuje.
 
 Plan, usługi, limity i saldo: `GET /api/dostep/konta/{sub}/rozliczenie` (klucz aplikacji): `plan`, `nazwa_planu`,
 `status`, `uslugi`, `krotnosc_agenta`, `limity`, `kredyty` (`saldo`, `przydzielone`, `zuzyte`). Limity planu
-(m.in. `zadania_rownolegle`, `skrzynki`, `poczta_wysylka_dzien`, `wersjonowanie`, `synchronizacja`,
-`przestrzen_mb`) egzekwuje aplikacja. **`synchronizacja` to synchronizacja plików konta z komputerem w Nexusie**;
+(`zadania_rownolegle`, `automatyzacje`, `konta`, `skrzynki`, `wersjonowanie`, `synchronizacja`,
+`przestrzen_mb`; dzienny limit wysyłki poczty jest w katalogu planów, ale nie w tej mapie, do decyzji
+o limitach planu w Nexus Mail) egzekwuje aplikacja. **`synchronizacja` to synchronizacja plików konta z komputerem w Nexusie**;
 Sync Nexus One (zakładki, hasła) i skrzynka Nexus Mail działają w każdym planie niezależnie od tego limitu.
 
 ## 4. Rozliczenie pracy: kredyty

@@ -14,6 +14,12 @@
 <link rel="stylesheet" href="komponenty/panel-rodzina/panel-rodzina.css">
 <link rel="stylesheet" href="komponenty/panel-organizacja/panel-organizacja.css">
 <link rel="stylesheet" href="komponenty/panel-dane-sync/panel-dane-sync.css">
+<link rel="stylesheet" href="komponenty/panel-drugi-skladnik/panel-drugi-skladnik.css">
+<link rel="stylesheet" href="komponenty/panel-klucze-dostepu/panel-klucze-dostepu.css">
+<link rel="stylesheet" href="komponenty/panel-sesje/panel-sesje.css">
+<link rel="stylesheet" href="komponenty/panel-polaczenia/panel-polaczenia.css">
+<link rel="stylesheet" href="komponenty/panel-dziennik/panel-dziennik.css">
+<link rel="stylesheet" href="komponenty/panel-saml/panel-saml.css">
 <script type="module" src="js/panel.js"></script>
 </head>
 <body>
@@ -48,6 +54,11 @@
             <li><a href="#profil">Profil</a></li>
             <li><a href="#plan">Plan</a></li>
             <li><a href="#bezpieczenstwo">Bezpieczeństwo</a></li>
+            <li><a href="#drugi-skladnik">Drugi składnik</a></li>
+            <li><a href="#klucze-dostepu">Klucze dostępu</a></li>
+            <li><a href="#sesje">Zalogowane przeglądarki</a></li>
+            <li><a href="#polaczenia">Konta zewnętrzne</a></li>
+            <li><a href="#dziennik">Dziennik bezpieczeństwa</a></li>
             <li><a href="#aplikacje">Aplikacje</a></li>
             <li><a href="#rodzina">Rodzina</a></li>
             <li><a href="#organizacja">Organizacja</a></li>
@@ -196,6 +207,13 @@
             </form>
           </section>
 
+          <section class="karta" id="drugi-skladnik" data-komponent="panel-drugi-skladnik"></section>
+          <section class="karta" id="klucze-dostepu" data-komponent="panel-klucze-dostepu"></section>
+          <section class="karta" id="sesje" data-komponent="panel-sesje"></section>
+          <section class="karta" id="polaczenia" data-komponent="panel-polaczenia"></section>
+          <section class="karta" id="dziennik" data-komponent="panel-dziennik"></section>
+          <section class="karta" id="saml" data-komponent="panel-saml" hidden></section>
+
           <section class="karta" id="aplikacje" aria-labelledby="aplikacje-tytul">
             <h2 id="aplikacje-tytul">Aplikacje</h2>
             <p class="stan-listy" role="status" data-aplikacje-ladowanie>Wczytuję aplikacje…</p>
@@ -223,6 +241,5 @@
     </div>
   </div>
 </main>
-<script src="/_o.js" defer></script>
 </body>
 </html>

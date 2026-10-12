@@ -15,6 +15,7 @@ from typing import Any
 
 from sqlalchemy import select
 
+from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
 from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
@@ -193,6 +194,22 @@ async def rezygnacja(
         konto,
         f"rezygnacja:{subskrypcja}:{koniec}",
         wiadomosci.KOD_REZYGNACJA,
+        {"nazwa_planu": nazwa_planu(plan_kod), "do_kiedy": koniec},
+    )
+
+
+async def wznowienie(
+    database: Database, konto: uuid.UUID, subskrypcja: str, plan_kod: str, okres_do: datetime | None
+) -> None:
+    """Plan wznowiony po rezygnacji; wychodzi tylko przy włączonym ``poczta_wiadomosci_dodatkowe``."""
+    if not get_settings().poczta_wiadomosci_dodatkowe:
+        return
+    koniec = wiadomosci.data(okres_do) if okres_do else ""
+    await _wyslij(
+        database,
+        konto,
+        f"wznowienie:{subskrypcja}:{koniec}",
+        wiadomosci.KOD_PLAN_WZNOWIONY,
         {"nazwa_planu": nazwa_planu(plan_kod), "do_kiedy": koniec},
     )
 

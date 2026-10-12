@@ -1,0 +1,6 @@
+/* Panel konta: sekcja „Logowanie SAML”. Wszystkie klasy z przedrostkiem panel-saml-. */
+
+.panel-saml-komunikat:empty { display: none; }
+.panel-saml-zawartosc { display: grid; gap: 16px; margin-top: 16px; }
+.panel-saml-wartosc { overflow-wrap: anywhere; }
+.panel-saml-formularz { max-width: 560px; }

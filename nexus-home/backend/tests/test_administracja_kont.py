@@ -87,8 +87,13 @@ def test_blokada_konczy_sesje_i_zamyka_dostep(
     assert "Konto zablokowane" in opis
 
     assert client.get("/api/konto/ja").status_code in (401, 403)
+    # Zablokowane konto dostaje ten sam komunikat co błędne hasło (powód zostaje w dzienniku konta).
     logowanie = client.post("/api/konto/logowanie", json={"email": ADRES, "password": HASLO}, headers=HEADERS)
     assert logowanie.status_code == 401
+    zle = client.post(
+        "/api/konto/logowanie", json={"email": ADRES, "password": "inne-haslo-2026"}, headers=HEADERS
+    )
+    assert zle.status_code == 401
 
     async def sesje(database: Database) -> list[PortalSession]:
         async with database.session() as session:
@@ -195,7 +200,7 @@ def test_polecenie_konto_w_wierszu_polecen(
     assert uruchom(settings, konto_w_bazie).active is True
 
 
-def test_polecenie_kontrola_zbiera_trzy_kontrole(
+def test_polecenie_kontrola_zbiera_cztery_kontrole(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     wywolane: list[str] = []
@@ -210,7 +215,13 @@ def test_polecenie_kontrola_zbiera_trzy_kontrole(
     monkeypatch.setattr(cli, "_platnosci", kontrola("platnosci", 0))
     monkeypatch.setattr(cli, "_usuwanie_sync", kontrola("sync", 1))
     monkeypatch.setattr(cli, "_poczta", kontrola("poczta", 0))
+    monkeypatch.setattr(cli, "_wylogowania_zaplecza", kontrola("wylogowania", 0))
     assert cli.main(["kontrola"]) == 1
     wyjscie = capsys.readouterr().out
-    assert wywolane == ["platnosci:kontrola", "sync:kontrola", "poczta:kontrola"]
+    assert wywolane == [
+        "platnosci:kontrola",
+        "sync:kontrola",
+        "poczta:kontrola",
+        "wylogowania:kontrola",
+    ]
     assert "[usuwanie-sync] wymaga uwagi" in wyjscie and "[poczta] w porządku" in wyjscie

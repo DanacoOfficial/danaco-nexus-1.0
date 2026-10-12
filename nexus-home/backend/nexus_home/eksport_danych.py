@@ -1,7 +1,8 @@
 """Eksport danych konta w formacie JSON (RODO art. 20): to, co o koncie przechowuje Nexus Home.
 
 Eksport obejmuje profil, zgody z wersjami dokumentów, subskrypcję i faktury, aplikacje zalogowane kontem,
-sesje przeglądarki oraz księgę kredytów. Nie zawiera skrótu hasła ani tokenów. Dane, które prowadzą
+sesje przeglądarki, stan drugiego składnika (bez sekretów i kodów), połączenia z kontami zewnętrznymi,
+dziennik bezpieczeństwa oraz księgę kredytów. Nie zawiera skrótu hasła ani tokenów. Dane, które prowadzą
 same aplikacje (rozmowy i pliki Nexusa, dane synchronizacji Nexus One, skrzynki Nexus Mail), eksportuje
 aplikacja, w której powstały.
 """
@@ -13,14 +14,17 @@ from typing import Any
 
 from sqlalchemy import select
 
-from nexus_home import konta
+from nexus_home import dziennik_bezpieczenstwa, konta, sso
 from nexus_home.db import Database, utcnow
+from nexus_home.dwuetapowe import uslugi as dwuetapowe
 from nexus_home.models.konta import PortalSession, PortalUser
 from nexus_home.models.oidc import OidcUrzadzenie
 from nexus_home.models.zgody import PortalZgoda
 from nexus_home.platnosci import kredyty
 from nexus_home.platnosci.model import Faktura, Subskrypcja
 
+#: Ile ostatnich wpisów dziennika bezpieczeństwa trafia do eksportu.
+WPISOW_DZIENNIKA = 1000
 UWAGA_O_APLIKACJACH = (
     "Dane prowadzone przez aplikacje Nexus, Nexus One i Nexus Mail pobierzesz w tych aplikacjach."
 )
@@ -59,7 +63,12 @@ async def zbierz(database: Database, user: PortalUser) -> dict[str, Any]:
                 .order_by(PortalSession.created_at)
             )
         ).all()
+        drugi_skladnik = await dwuetapowe.stan(session, user.id)
+        klucze_dostepu = await dwuetapowe.klucze_dostepu(session, user.id)
     saldo = await kredyty.stan(database, user.id)
+    dziennik = await dziennik_bezpieczenstwa.ostatnie(database, user.id, WPISOW_DZIENNIKA)
+    async with database.session() as session:
+        polaczenia = await sso.powiazania_konta(session, user.id)
     return {
         "wygenerowano": utcnow().isoformat(),
         "uwaga": UWAGA_O_APLIKACJACH,
@@ -117,6 +126,29 @@ async def zbierz(database: Database, user: PortalUser) -> dict[str, Any]:
             }
             for sesja in sesje
         ],
+        "drugi_skladnik": {
+            "aplikacja_uwierzytelniajaca": drugi_skladnik["totp_wlaczone"],
+            "kodow_zapasowych_pozostalo": drugi_skladnik["kodow_zapasowych"],
+            "klucze_dostepu": [
+                {
+                    "nazwa": klucz.nazwa,
+                    "synchronizowany": klucz.synchronizowany,
+                    "dodany": klucz.created_at.isoformat(),
+                    "ostatnio_uzyty": _czas(klucz.ostatnio_at),
+                }
+                for klucz in klucze_dostepu
+            ],
+        },
+        "polaczenia_zewnetrzne": [
+            {
+                "dostawca": polaczenie.dostawca,
+                "adres_dostawcy": polaczenie.email,
+                "polaczono": polaczenie.utworzone_at.isoformat(),
+                "ostatnie_logowanie": _czas(polaczenie.ostatnie_logowanie_at),
+            }
+            for polaczenie in polaczenia
+        ],
+        "dziennik_bezpieczenstwa": [dziennik_bezpieczenstwa.opis_wpisu(wpis) for wpis in dziennik],
         "kredyty": {
             **saldo.mapa(),
             "ksiega": await kredyty.historia(database, user.id, None),

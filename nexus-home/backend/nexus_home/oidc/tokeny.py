@@ -24,10 +24,22 @@ from nexus_home.oidc.klienci import AUD_API, ZASOBY
 from nexus_home.oidc.klucze import ALGORYTM, magazyn
 from nexus_home.oidc.serwis import konto_aktywne
 
+#: Poziomy uwierzytelnienia (``acr``) w wartościach profili REFEDS: jeden składnik i wiele składników.
+ACR_JEDEN_SKLADNIK = "https://refeds.org/profile/sfa"
+ACR_WIELE_SKLADNIKOW = "https://refeds.org/profile/mfa"
+
+
+def acr_z_amr(amr: str) -> str:
+    """Poziom uwierzytelnienia wynikający ze sposobów w ``amr``: ``mfa`` oznacza co najmniej dwa składniki."""
+    return ACR_WIELE_SKLADNIKOW if "mfa" in amr.split() else ACR_JEDEN_SKLADNIK
+
+
 TTL_DOSTEPU = timedelta(minutes=15)
 TTL_ID = timedelta(minutes=15)
 TYP_DOSTEPU = "at+jwt"
 TYP_ID = "JWT"
+TYP_WYLOGOWANIA = "logout+jwt"
+ZDARZENIE_WYLOGOWANIA = "http://schemas.openid.net/event/backchannel-logout"
 
 
 class BladTokenu(Exception):
@@ -81,6 +93,7 @@ def id_token(
     rodzina: uuid.UUID,
     auth_time: datetime,
     nonce: str = "",
+    amr: str = "pwd",
 ) -> str:
     teraz = utcnow()
     dane = {
@@ -90,12 +103,42 @@ def id_token(
         "azp": klient,
         "sid": str(rodzina),
         "auth_time": _czas(auth_time),
+        "amr": amr.split(),
+        "acr": acr_z_amr(amr),
         "iat": _czas(teraz),
         "exp": _czas(teraz + TTL_ID),
     }
     if nonce:
         dane["nonce"] = nonce
     return _podpisz(settings, dane, TYP_ID)
+
+
+def token_wylogowania(
+    settings: Settings,
+    *,
+    klient: str,
+    konto: uuid.UUID,
+    sesja: uuid.UUID | None,
+    wydano: datetime,
+    jti: str,
+    wazny_do: datetime,
+) -> str:
+    """Token wylogowania zaplecza (OpenID Connect Back-Channel Logout 1.0 §2.4) dla jednego klienta.
+
+    Bez ``nonce``. Z ``sesja`` kończy jedną sesję (``sid``), bez niej — wszystkie sesje konta u klienta.
+    """
+    dane: dict[str, Any] = {
+        "iss": wystawca(settings),
+        "sub": str(konto),
+        "aud": klient,
+        "iat": _czas(wydano),
+        "exp": _czas(wazny_do),
+        "jti": jti,
+        "events": {ZDARZENIE_WYLOGOWANIA: {}},
+    }
+    if sesja is not None:
+        dane["sid"] = str(sesja)
+    return _podpisz(settings, dane, TYP_WYLOGOWANIA)
 
 
 def zweryfikuj(
