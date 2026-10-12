@@ -1,45 +1,36 @@
 # ADR-0089: Znak Nexus Mail — wybór kierunku (następca ADR-0013)
 
-- Status: **proponowana**; wybór należy do właściciela, żaden kierunek nie jest przyjęty
-- Data: 2026-10-11
-- Dotyczy: `aplikacja/packages/brand`, `dokumentacja/system-projektowy/znak-kierunki.md`, `znak-zasady-uzycia.md`
-- Zastąpi: ADR-0013 po decyzji właściciela
+- Status: **przyjęta** — znak Nexus Mail: „Wysyłka” w palecie „Głębia” (decyzja właściciela z 12.10.2026)
+- Data: 2026-10-11 (przyjęta 2026-10-12)
+- Dotyczy: `aplikacja/packages/brand`, `aplikacja/packages/design-system`, `dokumentacja/system-projektowy/ksiega-znaku.md`, `dokumentacja/system-projektowy/znak-kierunki.md`
+- Zastępuje: ADR-0013
 
 ## Kontekst
 
 Właściciel stwierdził, że Nexus Mail nie ma logotypu. Gradient Aurora jest zatwierdzony wyłącznie dla znaku Danaco Nexus (koncepcja C3), więc znak z ADR-0013
-(dwa łuki jako m na Aurorze) nie obowiązuje. Zlecenie (F3) wymaga wyboru według kryteriów: czytelność 16 px, ikona mobilna, jeden kolor, spójność z Nexusem,
-odrębność. Do czasu decyzji w aplikacjach jest w użyciu kierunek tymczasowy `neutralny` (litery NM na jednolitym szarym kaflu, bez gradientu i symbolu), który nie jest kandydatem.
+(dwa łuki jako m na Aurorze) nie obowiązywał. Zlecenie (F3) wymagało wyboru według kryteriów: czytelność 16 px, ikona mobilna, jeden kolor, spójność z Nexusem,
+odrębność. Do czasu decyzji w aplikacjach był w użyciu kierunek tymczasowy `neutralny` (litery NM na jednolitym szarym kaflu, bez gradientu i symbolu), który nie jest kandydatem.
 
-## Kandydaci
+## Przebieg wyboru
 
-Pięć kierunków w `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/` (plansze, SVG, test 16, 32 i 64 px, makiety) i definicje w `aplikacja/packages/brand/directions/`.
-
-| Kryterium | 1 Adres | 2 Odebrane | 3 Gołąb powrotny | 4 Znaczek | 5 Dwa kafle |
-|---|---|---|---|---|---|
-| Czytelność 16 px | z ubytkami | z ubytkami | czytelny | z ubytkami | czytelny |
-| Ikona mobilna | dobra | dobra | dobra | dobra | dobra |
-| Jeden kolor | dobra | dobra | dobra | średnia | dobra |
-| Spójność z Nexusem | wysoka | wysoka | niska (celowo) | niska | średnia |
-| Odrębność | średnia (Nexus One) | średnia (łuk rodzica) | wysoka | wysoka | niska (ikona kopiowania) |
-| Wobec gradientu Aurora | własny gradient, wymaga zgody | własny gradient, wymaga zgody | niezależny | niezależny | niezależny |
-
-Źródło ocen: `dokumentacja/system-projektowy/znak-kierunki.md` (pomiary na arkuszu podglądu) i plansze kierunków. Rekomendacja robocza z `kierunki-2026-10/README.md` nie jest decyzją.
+| Runda | Zestaw | Wynik |
+|---|---|---|
+| pięć kierunków | `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/` | odrzucone: właściciel zażądał znaku w postaci litery m |
+| cztery warianty litery m | `kierunki-2026-10-m/` | odrzucone (kształt litery, kolory gradientów) |
+| cztery konstrukcje litery m | `kierunki-2026-10-m2/` | odrzucone: odejście od tożsamości rodziny Nexus; spójne mają być kształt linii, jej grubość i pole ochronne, a różnić się gradient i forma pomysłu |
+| cztery pomysły w gramatyce rodziny | `kierunki-2026-10-m3/` | wybrany pomysł 4 „Wysyłka” w palecie „Głębia” |
 
 ## Decyzja
 
-**Brak.** Pole wyboru: ______ (wypełnia właściciel). Pytania do rozstrzygnięcia: który kierunek lub kolejna runda; czy Nexus Mail zostaje w rodzinie formalnej (kafel, linia, punkt);
-zgoda na własny gradient kierunków 1 i 2; zatwierdzenie księgi znaku.
+**Przyjęty znak: „Wysyłka” w palecie „Głębia”.** Małe m z dwóch łuków o osi R 10 na trzech nogach; prawa noga kończy się wcześniej, a punkt r 6,5 stoi na miejscu jej stopy.
+Linia 12 j., zakończenia półkoliste r 6, kafel superelipsa n = 4,6, gradient liniowy 135° Głębia (`#0F8F8A`, `#0C7A7E`, `#0A6070`, `#08475C`), pole ochronne 1/4 boku kafla.
+Definicja: `aplikacja/packages/brand/directions/wysylka-glebia.json` (status „zatwierdzony”, aktywny w `aktywny.txt`). Zasady użycia: [Księga znaku](../system-projektowy/ksiega-znaku.md).
 
-## Po decyzji (kolejność)
-
-1. W `aplikacja/packages/brand/directions/` ustawić status wybranego kierunku `zatwierdzony` i wpisać jego identyfikator w `aktywny.txt`.
-2. Zbudować zasoby (`pnpm --filter @nexus-mail/brand build`) i ponownie zbudować aplikacje (web: `pnpm sync-brand`; desktop i mobile: własne skrypty).
-3. Zatwierdzić księgę znaku (`znak-zasady-uzycia.md`), potwierdzić wartości liczbowe na wybranym znaku.
-4. Zmienić status tego ADR na „przyjęta”, ADR-0013 na „zastąpiona”, zaktualizować `DECYZJE.md`.
-5. Stare artefakty z niezatwierdzonym znakiem (instalatory, paczki) usunąć przy następnej budowie.
+Akcent interfejsu wynika z gradientu (skala `teal` w tokenach `design-system`); paleta tymczasowa (fiolet) została zastąpiona, a kontrast ról tekstu w czterech motywach policzono według WCAG 2.2 AA.
 
 ## Konsekwencje
 
-- Do decyzji kod i dokumenty nie wskazują żadnego z pięciu kierunków jako docelowego.
-- Wybór nie wymaga zmian w komponentach: `Logo` przyjmuje znak jako parametr.
+- Kierunki odrzucone i zestawy z wcześniejszych rund zostają jako historia wyboru (status „odrzucony przez właściciela”); generator ich nie buduje do aplikacji.
+- Aplikacje pobierają zasoby aktywnego kierunku własnymi skryptami; komponent `Logo` przyjmuje znak jako parametr, więc nie wymaga zmian.
+- Komplet zasobów jest w `aplikacja/packages/brand/zasoby/wysylka-glebia`; wdrożenie w webmailu, aplikacji desktopowej i mobilnej należy do prac nad tymi aplikacjami, a publikacja BIMI i grafik sklepów wymaga certyfikatu VMC i kont sklepów.
+- Znak z ADR-0013 jest zastąpiony; `neutralny` zostaje jako zapasowy kierunek tymczasowy.

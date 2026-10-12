@@ -1,17 +1,75 @@
-# Account Center (`@nexus-mail/account-center`)
+# Nexus Mail — Account Center (`@nexus-mail/account-center`)
 
-## Cel
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta elektroniczna w ekosystemie Danaco Nexus |
+| **Opis** | Nexus Mail jest systemem poczty elektronicznej z kalendarzem, kontaktami i notatkami, obsługiwanym przez klienta web, aplikację desktopową i mobilną oraz panele konta i administratora, zintegrowanym z kontem Nexus Home i asystentem Nexus. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | v0.1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-Samoobsługa poczty osoby z kontem Nexus Home: widok jej skrzynki (adres, zajęte miejsce, przejście do poczty), aliasy, grupy i domeny własne z kreatorem DNS. Aplikacja **nie zakłada skrzynki**:
-konto Nexus zakłada się w Nexus Home, a przy rejestracji powstaje konto z adresem `@nexus.mail.pl`, które jest jednocześnie skrzynką (decyzje 33 i 34, ADR-0105). Osoba bez skrzynki dostaje odnośnik
-do rejestracji w Home (`<host konta Home>/zaloz-konto`). Rozmiar skrzynki wynika z planu konta, więc nie ma tu limitu miejsca (ADR-0107). Hasło, drugi składnik i urządzenia są w Nexus Home;
-aplikacja tylko odsyła do jego ustawień konta (ADR-0031). Aplikacja Next.js z warstwą BFF, działa pod ścieżką `/ustawienia` hosta poczty (`src/base-path.ts`), port deweloperski 13101.
+**Informacje szczegółowe dokumentu:**
 
-## Kto korzysta
+| | |
+|---|---|
+| **Tytuł** | Account Center (`@nexus-mail/account-center`) |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | deweloper aplikacji Account Center, osoba utrzymująca wdrożenie aplikacji, bramka wydań Nexus Mail |
+| **Przeznaczenie** | Opisuje przeznaczenie, konfigurację, trasy, zabezpieczenia i polecenia aplikacji Account Center, aby deweloper mógł ją uruchomić i rozwijać. |
+| **Zakres** | przeznaczenie aplikacji, konfiguracja, trasy, zabezpieczenia, polecenia, wykaz plików, sprzątanie |
+| **Poza zakresem** | zakładanie konta i hasło (Nexus Home), skrzynki i limity poczty (płaszczyzna sterowania poczty), portal administratora ([Panel administratora](../admin/README.md)) |
+| **Dokument nadrzędny** | [Aplikacje klienckie](../README.md) |
+| **Dokumenty powiązane** | [Panel administratora](../admin/README.md) · [Pakiet design-system](../../packages/design-system/README.md) · [Pakiet i18n](../../packages/i18n/README.md) · [Pakiet brand](../../packages/brand/README.md) |
+| **Źródła normatywne** | `aplikacja/apps/account-center/src/server/config.ts` · `aplikacja/apps/account-center/src/proxy.ts` · [Account Center bez zakładania skrzynki](../../../dokumentacja/adr/0105-account-center-bez-zakladania-skrzynki.md) |
+| **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod aplikacji różnią się, rozstrzyga kod aplikacji. |
 
-Osoby z aktywnym kontem Nexus Home (logowanie OIDC, klient `nexus-mail-account-center`). Utrzymanie: zespół Nexus Mail.
+## Spis treści
 
-## Konfiguracja (zmienne środowiska, walidowane przy starcie: `src/server/config.ts`)
+1. [Cel](#1-cel)
+2. [Kto korzysta](#2-kto-korzysta)
+3. [Konfiguracja](#3-konfiguracja)
+4. [Trasy](#4-trasy)
+5. [Bezpieczeństwo](#5-bezpieczeństwo)
+6. [Polecenia](#6-polecenia)
+7. [Wykaz](#7-wykaz)
+8. [Sprzątanie](#8-sprzątanie)
+9. [Kryteria odbioru](#9-kryteria-odbioru)
+
+---
+
+## 1. Cel
+
+Samoobsługa poczty osoby z kontem Nexus Home: widok jej skrzynki (adres, zajęte miejsce, przejście
+do poczty), aliasy, grupy i domeny własne z kreatorem DNS.
+
+Aplikacja **nie zakłada skrzynki**: konto Nexus zakłada się w Nexus Home, a przy rejestracji
+powstaje konto z adresem `@nexus.mail.pl`, które jest jednocześnie skrzynką
+([decyzja: Account Center bez zakładania skrzynki](../../../dokumentacja/adr/0105-account-center-bez-zakladania-skrzynki.md)).
+Osoba bez skrzynki dostaje odnośnik do rejestracji w Home (`<host konta Home>/zaloz-konto`).
+
+Rozmiar skrzynki wynika z planu konta, więc nie ma tu limitu miejsca
+([decyzja: panele bez limitów wysyłki, odbioru i przydziału](../../../dokumentacja/adr/0107-panele-bez-limitow-wysylki-odbioru-i-przydzialu.md)).
+Hasło, drugi składnik i urządzenia są w Nexus Home; aplikacja tylko odsyła do jego ustawień konta
+([decyzja: konta Nexus Home](../../../dokumentacja/adr/0031-konta-nexus-home.md)).
+
+Aplikacja Next.js z warstwą BFF działa pod ścieżką `/ustawienia` hosta poczty
+(`src/base-path.ts`), port deweloperski 13101.
+
+---
+
+## 2. Kto korzysta
+
+Osoby z aktywnym kontem Nexus Home (logowanie OIDC, klient `nexus-mail-account-center`).
+Utrzymanie: zespół Nexus Mail.
+
+---
+
+## 3. Konfiguracja
+
+Zmienne środowiska są walidowane przy starcie w `src/server/config.ts`.
 
 | Zmienna | Znaczenie |
 |---|---|
@@ -25,7 +83,9 @@ Osoby z aktywnym kontem Nexus Home (logowanie OIDC, klient `nexus-mail-account-c
 
 Wartości z plików (`*_FILE`) czyta `withFileSecrets`; sekretów nie wpisuje się do repozytorium.
 
-## Trasy
+---
+
+## 4. Trasy
 
 | Trasa | Rola |
 |---|---|
@@ -38,24 +98,36 @@ Wartości z plików (`*_FILE`) czyta `withFileSecrets`; sekretów nie wpisuje si
 | `/api/domains`, `/api/domains/{nazwa}`, `/api/domains/{nazwa}/verify` | domeny własne, kreator DNS, weryfikacja |
 | `/api/me` | tożsamość zalogowanej osoby |
 
-## Bezpieczeństwo
+---
 
-Żądania zmieniające dane odrzuca kontrola żądań z obcej witryny (`crossSiteRejected`); nonce i ścisła polityka CSP z `src/proxy.ts` (strona nie ładuje nic z innych źródeł).
-Dodawanie i weryfikacja domen mają limit prób na sesję (odpowiedź 429 z `Retry-After`; to ochrona platformy, nie limit korzystania z poczty). Aplikacja nie zakłada skrzynek, więc nie ma w niej
-CAPTCHA, sprawdzania dostępności adresu ani ciasteczka urządzenia (ADR-0105; CAPTCHA jest przy rejestracji w Nexus Home). Operacje nieodwracalne wymagają potwierdzenia w oknie (ADR-0090).
+## 5. Bezpieczeństwo
 
-## Polecenia
+| Zabezpieczenie | Zachowanie |
+|---|---|
+| Żądania z obcej witryny | żądania zmieniające dane odrzuca kontrola `crossSiteRejected` |
+| Polityka treści | nonce i ścisła polityka CSP z `src/proxy.ts`; strona nie ładuje nic z innych źródeł |
+| Limit prób | dodawanie i weryfikacja domen mają limit prób na sesję (odpowiedź 429 z `Retry-After`); to ochrona platformy, nie limit korzystania z poczty |
+| Brak zakładania skrzynek | w aplikacji nie ma CAPTCHA, sprawdzania dostępności adresu ani ciasteczka urządzenia ([decyzja: Account Center bez zakładania skrzynki](../../../dokumentacja/adr/0105-account-center-bez-zakladania-skrzynki.md)); CAPTCHA jest przy rejestracji w Nexus Home |
+| Operacje nieodwracalne | wymagają potwierdzenia w oknie ([decyzja: potwierdzenia operacji nieodwracalnych](../../../dokumentacja/adr/0090-potwierdzenia-operacji-nieodwracalnych.md)) |
+
+---
+
+## 6. Polecenia
 
 ```bash
 pnpm --filter @nexus-mail/account-center dev        # synchronizuje zasoby znaku, potem next dev
-pnpm --filter @nexus-mail/account-center build      # jw., potem next build
-pnpm --filter @nexus-mail/account-center sync-brand # sam znak i ikony karty (ADR-0091)
+pnpm --filter @nexus-mail/account-center build      # synchronizuje zasoby znaku, potem next build
+pnpm --filter @nexus-mail/account-center sync-brand # sam znak i ikony karty
 pnpm --filter @nexus-mail/account-center typecheck
 ```
 
+Zasoby znaku w aplikacjach web opisuje
+[decyzja: zasoby znaku w aplikacjach web](../../../dokumentacja/adr/0091-zasoby-znaku-w-aplikacjach-web.md).
 Testy: `pnpm test` z korzenia monorepo.
 
-## Wykaz
+---
+
+## 7. Wykaz
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
@@ -64,6 +136,30 @@ Testy: `pnpm test` z korzenia monorepo.
 | `public/icons/`, `public/brand/` | ikony karty i znak aktywnego kierunku | `pnpm sync-brand` | nie (poza git) |
 | `public/robots.txt` | zakaz indeksowania | zespół (git) | tak |
 
-## Sprzątanie
+---
 
-Zmiany wyłącznie commitem; `public/icons/` i `public/brand/` są generowane i nie wchodzą do repozytorium. Plików roboczych i kopii tu się nie zostawia.
+## 8. Sprzątanie
+
+Zmiany wyłącznie commitem; `public/icons/` i `public/brand/` są generowane i nie wchodzą do
+repozytorium. Plików roboczych i kopii tu się nie zostawia.
+
+---
+
+## 9. Kryteria odbioru
+
+| Warunek | Sposób sprawdzenia |
+|---|---|
+| Konfiguracja z rozdz. 3 odpowiada walidacji w kodzie | porównanie tabeli z `src/server/config.ts` |
+| Trasy z rozdz. 4 istnieją | porównanie tabeli z katalogiem `src/app` |
+| Aplikacja się buduje | `pnpm --filter @nexus-mail/account-center build` |
+| Typy są poprawne | `pnpm --filter @nexus-mail/account-center typecheck` |
+| Testy przechodzą | `pnpm test` w korzeniu `aplikacja` |
+
+---
+
+*Koniec dokumentu. Account Center — Stan wdrożenia, wersja 0.1.0, 2026-10-12.*
+
+---
+*Nexus Mail — Poczta elektroniczna w ekosystemie Danaco Nexus · v0.1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

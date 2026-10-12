@@ -78,7 +78,7 @@ Nexus One jednocześnie. Nexus Mail nie ma własnej rejestracji ani własnego za
 | Asystent | streszczenia, szkice odpowiedzi, ton, tłumaczenie, szybkie odpowiedzi, klasyfikacja, wydarzenia i zadania z poczty, pytania do skrzynki, pomoc w redaktorze; wyłącznie przez asystenta Nexusa, akcje po potwierdzeniu | [ADR-0073](adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md) |
 | Administracja | cztery role, domeny, użytkownicy, audyt, ślad wiadomości | [ADR-0025](adr/0025-panel-administratora-rbac.md) |
 | Aplikacje | komputer: Windows, macOS, Linux (Tauri); telefon: Android i iOS (Expo) | `aplikacja/apps/desktop`, `aplikacja/apps/mobile` |
-| Marka i wygląd | cztery motywy (Light, Dark, AMOLED, Midnight), WCAG 2.2 AA; znak Nexus Mail czeka na wybór właściciela | [system projektowy](system-projektowy/README.md), [ADR-0089](adr/0089-znak-nexus-mail-wybor.md) |
+| Marka i wygląd | cztery motywy (Light, Dark, AMOLED, Midnight), WCAG 2.2 AA; znak Nexus Mail „Wysyłka” w palecie „Głębia” zatwierdzony przez właściciela (12.10.2026), zasady w [księdze znaku](system-projektowy/ksiega-znaku.md) | [system projektowy](system-projektowy/README.md), [ADR-0089](adr/0089-znak-nexus-mail-wybor.md) |
 
 ---
 

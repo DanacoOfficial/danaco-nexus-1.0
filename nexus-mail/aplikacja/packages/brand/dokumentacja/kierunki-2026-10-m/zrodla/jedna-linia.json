@@ -1,0 +1,63 @@
+{
+  "id": "jedna-linia",
+  "name": "Jedna linia",
+  "idea": "Litera m napisana jednym pociągnięciem: linia wchodzi łukiem z lewej, tworzy dwa garby i kończy się w punkcie. Wiadomość idzie jednym ruchem i dociera do Ciebie.",
+  "brandColor": "#A5208C",
+  "rodzina": "W rodzinie: jedna linia 12, koniec w punkcie, własny gradient Jagoda",
+  "uzasadnienie": "Budżet rodziny to jedna linia i jeden punkt; ten znak wykorzystuje go dosłownie: linia nie ma przerw i nie ma nóg osadzonych na bazie, a jej koniec jest punktem. Wejściowy łuk po lewej zastępuje pierwszą nogę litery, więc m nie składa się z dwóch n, tylko z trzech zakrętów jednej ręki (jak ciągła linia znaku Airbnb w galerii wzorców). Punkt jest końcem drogi wiadomości, a nie ozdobą.",
+  "gradient": {
+    "name": "Jagoda",
+    "opis": "malina, śliwka i fiolet w jednej, ciemnej rodzinie barw: bez brzoskwini i błękitu Aurory, ciemniejszy i spokojniejszy; kończy się w fiolecie jak Nexus One."
+  },
+  "zalety": [
+    "najbardziej własna sylwetka z czterech: nie ma w niej łuku Nexusa ani dwóch nóg",
+    "jedna linia daje znak łatwy do narysowania ręką i do animacji (linia rysuje się do punktu)",
+    "dobra czytelność jako litera m w każdym rozmiarze"
+  ],
+  "ryzyka": [
+    "punkt przy końcu linii różni się od zakończenia linii tylko o 0,5 j. (r 6,5 wobec r 6): wyróżnia go położenie, nie wielkość",
+    "pochylone wejście łuku wymaga osobnego dopracowania w 16 px"
+  ],
+  "ocena": {
+    "Czytelność 16 px": "z ubytkami (arkusz: SSIM 0,66; 32 px: 0,83)",
+    "Ikona mobilna": "dobra",
+    "Jeden kolor": "dobra",
+    "Spójność z Nexusem": "średnia do wysokiej (linia, punkt; bez łuku-drzwi)",
+    "Odrębność": "bardzo wysoka",
+    "Znak bez nazwy": "czyta się jako m pisane ręką"
+  },
+  "tile": {
+    "shape": "squircle",
+    "fill": {
+      "type": "gradient",
+      "stops": [
+        [0, "#D3216B"],
+        [0.38, "#A5208C"],
+        [0.72, "#7122A6"],
+        [1, "#4B2A9E"]
+      ]
+    },
+    "glow": true
+  },
+  "palette": {
+    "ink": { "light": "#FFFFFF", "dark": "#FFFFFF" },
+    "accent": { "light": "#FFFFFF", "dark": "#FFFFFF" }
+  },
+  "glyph": [
+    "<g transform=\"translate(-1.25 -3)\"><path d=\"M19 45C19 37 25 29.5 33 29.5C41 29.5 45 36 45 43V60M45 43C45 36 51 29.5 58 29.5C65 29.5 67 37 67 43V57\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"67\" cy=\"60\" r=\"6.5\" fill=\"{ink}\"/></g>"
+  ],
+  "appIcon": {
+    "background": {
+      "type": "gradient",
+      "stops": [
+        [0, "#D3216B"],
+        [0.38, "#A5208C"],
+        [0.72, "#7122A6"],
+        [1, "#4B2A9E"]
+      ]
+    },
+    "glow": true,
+    "ink": "#FFFFFF",
+    "accent": "#FFFFFF"
+  }
+}

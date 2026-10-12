@@ -1,6 +1,7 @@
 {
   "id": "golab",
   "name": "Gołąb powrotny",
+  "status": "odrzucony przez właściciela (historia wyboru; zatwierdzono wysylka-glebia)",
   "idea": "Gołąb pocztowy zawsze wraca do domu: poczta, która wraca na Twój własny serwer. Skrzydło jest klapką koperty.",
   "brandColor": "#F2528F",
   "bimiGlyph": [
