@@ -129,7 +129,7 @@ function describeCrypto(error: CryptoError): HumanError {
     case 'invalid-key':
       return plain('errors.cryptoInvalidKey');
     case 'unsupported':
-      return plain('errors.cryptoUnsupported');
+      return plain(error.detail.includes('p12-legacy') ? 'errors.cryptoP12Legacy' : 'errors.cryptoUnsupported');
     case 'directory':
       return plain('errors.cryptoDirectory', true);
     case 'damaged':

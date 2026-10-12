@@ -9,7 +9,7 @@ import {
   type MimeEntity,
   multipartEntity,
 } from './mime.js';
-import { pgpEncrypt, pgpSignDetached, type SecretKeyInput } from './pgp.js';
+import { pgpEncrypt, pgpMicalg, pgpSignDetached, type SecretKeyInput } from './pgp.js';
 import { smimeEncrypt, smimeSignDetached } from './smime.js';
 import { CryptoError, type Protection } from './types.js';
 
@@ -105,7 +105,10 @@ export async function protectWithPgp(
     ],
     body: bytesOf(signature.replace(/\r?\n/g, '\r\n')),
   };
-  return messageBytes(message.headers, signedEntity(inner, part, 'application/pgp-signature', 'pgp-sha256'));
+  return messageBytes(
+    message.headers,
+    signedEntity(inner, part, 'application/pgp-signature', await pgpMicalg(signature)),
+  );
 }
 
 function pkcs7Part(data: Uint8Array, type: 'signed-data' | 'enveloped-data'): MimeEntity {
