@@ -106,6 +106,10 @@ export async function openWithPassphrase(sealed: string, passphrase: string): Pr
   } catch {
     throw new CryptoError('damaged');
   }
+  // A sealed text that asks for fewer iterations than we write would let a changed copy weaken the key derivation.
+  if (typeof parsed.i !== 'number' || !Number.isFinite(parsed.i) || parsed.i < PBKDF2_ITERATIONS) {
+    throw new CryptoError('damaged');
+  }
   try {
     return await decrypt(await derive(passphrase, fromBase64(parsed.salt), parsed.i), parsed);
   } catch {
