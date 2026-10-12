@@ -6,6 +6,7 @@ import {
   nextOpening,
   type NexusAccessBlockedApp,
 } from '../src/pages/access-blocked/access-blocked-app.js';
+import { setLanguage } from '../src/i18n.js';
 import { install, textOf, until } from './support.js';
 
 defineAccessBlockedApp();
@@ -34,9 +35,13 @@ describe('next opening from the address of the page', () => {
   });
 
   it('formats the day and the time in the language of the page', () => {
+    setLanguage('en-GB');
     const text = formatOpening(new Date(2026, 9, 12, 15, 0));
-    expect(text).toContain('15');
+    expect(text).toContain('15:00');
     expect(text.toLowerCase()).toContain('monday');
+    setLanguage('pl');
+    expect(formatOpening(new Date(2026, 9, 12, 15, 0)).toLowerCase()).toContain('poniedziałek');
+    setLanguage('en');
   });
 });
 
