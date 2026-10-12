@@ -23,7 +23,7 @@
 | **Poza zakresem** | tokeny i komponenty wizualne ([design-system](../aplikacja/packages/design-system/)), decyzje o znaku ([ADR-0089](adr/0089-znak-nexus-mail-wybor.md)), ekrany Account Center i portalu administratora poza ścieżkami z rozdziału 3 |
 | **Dokument nadrzędny** | [Wymagania produktu](prd.md) |
 | **Dokumenty powiązane** | [Testy end-to-end](testy-e2e.md) · [Rejestr decyzji architektonicznych](adr/README.md) |
-| **Źródła normatywne** | kod w `aplikacja/apps/web`, `aplikacja/apps/desktop`, `aplikacja/apps/mobile` i `aplikacja/packages/client-core`; decyzje właściciela 18, 19, 33, 34, 37, 49 i 54 |
+| **Źródła normatywne** | kod w `aplikacja/apps/web`, `aplikacja/apps/desktop`, `aplikacja/apps/mobile` i `aplikacja/packages/client-core`; decyzje właściciela o asystencie Nexus, planach w Nexus Home, koncie zaczynającym się w Home, rejestracji z aplikacji, poczcie bez limitów, znaku Nexus Mail i szyfrowaniu na życzenie |
 | **Zasada nadrzędna** | Gdy opis i kod się różnią, rozstrzyga kod; opis poprawia się w tym samym commicie. |
 
 ## Spis treści
@@ -45,17 +45,17 @@
 ## 1. Zasady
 
 1. **Szybkość odczuwalna** — lista wirtualizowana, kopia lokalna w przeglądarce (IndexedDB), która pozwala otworzyć skrzynkę bez czekania na sieć, oraz zmiany pokazywane od razu, z kolejką bez połączenia i komunikatem o konflikcie.
-2. **Bezpieczeństwo bez utrudnień** — obrazy zdalne dopiero na żądanie (przez pośrednika serwera), ostrzeżenia przy podszywaniu się (DMARC), akcje asystenta zawsze do potwierdzenia. Drugi składnik logowania i klucze dostępu należą do Nexus Home (konto jest tam jedno), nie do aplikacji pocztowych. Szyfrowanie wiadomości działa na życzenie osoby (decyzja 54, ADR-0082).
-3. **Jeden wygląd, cztery motywy** — jasny, ciemny, AMOLED i północ, z tokenów W3C. Kontrast WCAG 2.2 AA jest sprawdzany automatycznie. Ruch używa tylko właściwości `transform` i `opacity` i respektuje `prefers-reduced-motion`. Znak Nexus Mail nie jest zatwierdzony (decyzja 49), więc aplikacje używają kierunku roboczego.
+2. **Bezpieczeństwo bez utrudnień** — obrazy zdalne dopiero na żądanie (przez pośrednika serwera), ostrzeżenia przy podszywaniu się (DMARC), akcje asystenta zawsze do potwierdzenia. Drugi składnik logowania i klucze dostępu należą do Nexus Home (konto jest tam jedno), nie do aplikacji pocztowych. Szyfrowanie wiadomości działa na życzenie osoby (ADR-0082).
+3. **Jeden wygląd, cztery motywy** — jasny, ciemny, AMOLED i północ, z tokenów W3C. Kontrast WCAG 2.2 AA jest sprawdzany automatycznie. Ruch używa tylko właściwości `transform` i `opacity` i respektuje `prefers-reduced-motion`. Znak Nexus Mail nie jest zatwierdzony, więc aplikacje używają kierunku roboczego.
 4. **Klawiatura na równi z myszą** — skróty w stylu Gmaila i Outlooka, pomoc pod „?”, widoczny fokus.
 5. **Język polski jako pierwszy** — teksty krótkie, w formie działań („Wyślij”, „Cofnij”); drugi język to angielski.
-6. **Asystent to Nexus** — w Nexus Mail jedynym asystentem jest Nexus, wyłącznie przez usługę asystenta Nexusa (decyzja 18, ADR-0073).
+6. **Asystent to Nexus** — w Nexus Mail jedynym asystentem jest Nexus, wyłącznie przez usługę asystenta Nexusa (ADR-0073).
 
 ---
 
 ## 2. Konto, rejestracja i skrzynka
 
-Konto zaczyna się w Nexus Home. Przy rejestracji powstaje konto Nexus z adresem `…@nexus.mail.pl`, który jest jednocześnie kontem użytkownika, skrzynką e-mail i kontem przeglądarki Nexus One (decyzja 33). Plan i płatności należą wyłącznie do Nexus Home (decyzja 19).
+Konto zaczyna się w Nexus Home. Przy rejestracji powstaje konto Nexus z adresem `…@nexus.mail.pl`, który jest jednocześnie kontem użytkownika, skrzynką e-mail i kontem przeglądarki Nexus One. Plan i płatności należą wyłącznie do Nexus Home.
 
 ### 2.1 Rejestracja z aplikacji
 
@@ -65,14 +65,14 @@ Konto zaczyna się w Nexus Home. Przy rejestracji powstaje konto Nexus z adresem
 | desktop | ekran logowania: „Utwórz konto Nexus” | przeglądarka systemowa otwiera stronę rejestracji Home, po rejestracji powrót na schemat `pl.danaco-core.nexus-mail://callback`, logowanie na nowe konto |
 | mobile | ekran logowania: „Utwórz konto Nexus” | jak w desktopie, powrót na schemat `pl.danaco-core.nexus-mail` |
 
-- Rejestracja z aplikacji to ta sama rejestracja konta Nexus Home; skrzynki nie zakłada się osobno, ani w Account Center, ani w aplikacji (decyzja 34, ADR-0108).
+- Rejestracja z aplikacji to ta sama rejestracja konta Nexus Home; skrzynki nie zakłada się osobno, ani w Account Center, ani w aplikacji (ADR-0108).
 - Konto, zabezpieczenie przed automatami, weryfikacja adresu i wybór planu należą do Home.
 - Gdy skrzynka konta jeszcze powstaje, aplikacja pokazuje „Przygotowujemy Twoją skrzynkę” z przyciskiem „Odśwież” (web) albo komunikatem o przygotowywaniu skrzynki (desktop, mobile).
 - Gdy ścieżka żądania logowania z parametrami (wartość `next`) przekracza 500 znaków (granica Home), przycisk prowadzi na samą stronę rejestracji, a osoba loguje się zwykłym przyciskiem.
 
 ### 2.2 Brak limitów poczty
 
-Poczta nie ma limitów wysyłania ani odbioru listów ani limitów korzystania ze skrzynki, także w planie bezpłatnym (decyzja 37, ADR-0101, ADR-0109). Aplikacje nie pokazują komunikatów, liczników ani blokad przydziału, wysyłki i odbioru zależnych od planu. Zostają: ograniczenie tempa żądań serwera aplikacji (ADR-0081), największy rozmiar przesyłanego pliku i limity asystenta Nexus wynikające z planu konta.
+Poczta nie ma limitów wysyłania ani odbioru listów ani limitów korzystania ze skrzynki, także w planie bezpłatnym (ADR-0101, ADR-0109). Aplikacje nie pokazują komunikatów, liczników ani blokad przydziału, wysyłki i odbioru zależnych od planu. Zostają: ograniczenie tempa żądań serwera aplikacji (ADR-0081), największy rozmiar przesyłanego pliku i limity asystenta Nexus wynikające z planu konta.
 
 ---
 
@@ -80,30 +80,30 @@ Poczta nie ma limitów wysyłania ani odbioru listów ani limitów korzystania z
 
 | Ścieżka | Kroki | Test |
 |---|---|---|
-| Rejestracja → pierwsza wiadomość | web, desktop i mobile: „Utwórz konto Nexus” na ekranie startowym → rejestracja w Nexus Home (konto, zabezpieczenie przed automatami, weryfikacja adresu i wybór planu należą do Home; konto ma adres `…@nexus.mail.pl`, który jest też skrzynką) → powrót do aplikacji i zalogowanie na nowe konto bez drugiego logowania → wysyłka (rozdz. 2.1, ADR-0108) | E2E F6 (web), WebdriverIO `rejestracja.e2e.ts` (desktop), Maestro `rejestracja.yaml` (mobile) |
+| Rejestracja → pierwsza wiadomość | web, desktop i mobile: „Utwórz konto Nexus” na ekranie startowym → rejestracja w Nexus Home (konto, zabezpieczenie przed automatami, weryfikacja adresu i wybór planu należą do Home; konto ma adres `…@nexus.mail.pl`, który jest też skrzynką) → powrót do aplikacji i zalogowanie na nowe konto bez drugiego logowania → wysyłka (rozdz. 2.1, ADR-0108) | scenariusz rejestracji z webmaila (`rejestracja-home.spec.ts`), WebdriverIO `rejestracja.e2e.ts` (desktop), Maestro `rejestracja.yaml` (mobile) |
 | Skrzynka w Account Center | adres skrzynki, zajęte miejsce (bez limitu — rozmiar wynika z planu konta, ADR-0107) i „Przejdź do poczty” → aliasy → grupy → domeny własne z kreatorem DNS → odnośnik do ustawień konta Home | testy komponentów |
-| Codzienna praca z pocztą | lista wątków → czytnik → odpowiedź z cofnięciem (`HOLDUNTIL`) → archiwizacja; wyszukiwanie z operatorami (`from:`, `has:attachment`, `newer_than:`) | E2E F7 (7 scenariuszy) |
+| Codzienna praca z pocztą | lista wątków → czytnik → odpowiedź z cofnięciem (`HOLDUNTIL`) → archiwizacja; wyszukiwanie z operatorami (`from:`, `has:attachment`, `newer_than:`) | E2E webmail klasy Outlook (7 scenariuszy) |
 | Reguły | Ustawienia lub panel „Reguły”: warunki (wszystkie albo dowolny), wyjątki, akcje, kolejność, okno dat, próba na przykładowej wiadomości → skrypt Sieve na serwerze (ADR-0053) | E2E Sieve |
 | Porządkowanie poczty | foldery użytkownika (zakładanie, zmiana nazwy, przenoszenie, subskrypcja), kategorie z kolorem, przypięcie, flaga z terminem, odłożenie, przeciągnięcie wiadomości na folder; zaznaczanie wielu wiadomości i pasek akcji zbiorczych (ADR-0051) | testy komponentów |
 | Pisanie | edytor HTML (ADR-0050), wybór tożsamości i podpisu, szablony, załączniki z paskiem postępu i wznawianiem, obrazy w treści, autozapis szkicu, wysyłka z cofnięciem lub o wybranej godzinie | testy komponentów |
 | Praca bez sieci | start z powłoki aplikacji, lista i wiadomości z kopii lokalnej, pisanie i wysyłka trafiają do kolejki i są dostarczane po powrocie sieci (ADR-0052) | testy jednostkowe synchronizacji |
 | Delegacja | Ustawienia → „Delegowanie dostępu”: dodanie osoby po adresie, poziom „odczyt” lub „odczyt i wysyłanie”, odebranie dostępu (ADR-0054) | testy komponentów |
-| Kalendarz i zaproszenia | widok dnia, tygodnia, miesiąca lub agendy (`#/calendar/<widok>/<data>`) → wydarzenie z uczestnikami, powtarzaniem, strefą i przypomnieniami → asystent planowania pokazuje wolne okna → gość w czytniku: „Przyjmuję”, „Może”, „Odrzucam” z komentarzem albo propozycją innego terminu → odpowiedź u organizatora (ADR-0062, ADR-0063) | E2E F8 |
+| Kalendarz i zaproszenia | widok dnia, tygodnia, miesiąca lub agendy (`#/calendar/<widok>/<data>`) → wydarzenie z uczestnikami, powtarzaniem, strefą i przypomnieniami → asystent planowania pokazuje wolne okna → gość w czytniku: „Przyjmuję”, „Może”, „Odrzucam” z komentarzem albo propozycją innego terminu → odpowiedź u organizatora (ADR-0062, ADR-0063) | E2E kalendarz |
 | Zadania | `#/tasks/<widok>`: lista z podzadaniami, terminami i powtarzaniem; ukończenie jednym kliknięciem | testy komponentów |
 | Kontakty | `#/contacts`: wyszukiwanie, grupy, katalog organizacji, edycja karty ze zdjęciem, import i eksport vCard lub CSV, scalanie duplikatów | testy komponentów |
 | Notatki | `#/notes/<id>`: foldery, etykiety, przypięcie, edytor HTML, powiązania z wiadomością lub wydarzeniem (ADR-0060) | testy komponentów |
 | Strona rezerwacji | Ustawienia → „Strony rezerwacji”: adres, długość, godziny i dni; gość wybiera termin pod `/book/<adres>` (ADR-0061) | testy komponentów |
 | Inny program pocztowy lub kalendarz | Ustawienia → „Podłącz inny program”: adresy IMAP, SMTP, CalDAV i CardDAV z kopiowaniem i przejście do haseł aplikacji | testy komponentów |
 | Hasła aplikacji | webmail → „Hasła aplikacji” → hasło pokazane raz → IMAP i SMTP w innym programie | E2E `app-passwords.spec.ts` |
-| Asystent | „Nexus” w czytniku → streszczenie, szkic albo wydarzenie → akcja po potwierdzeniu | E2E F12 (z próbą prompt injection) |
-| Administracja | portal → organizacja → domeny, użytkownicy (wyszukiwanie kont i zarządzanie ich skrzynkami; konta osobiste powstają w Nexus Home, ADR-0106), skrzynki współdzielone, role, audyt; odmowy widoczne w audycie; bez limitów wysyłki i miejsca (ADR-0107) | E2E F13 |
+| Asystent | „Nexus” w czytniku → streszczenie, szkic albo wydarzenie → akcja po potwierdzeniu | E2E asystent (z próbą prompt injection) |
+| Administracja | portal → organizacja → domeny, użytkownicy (wyszukiwanie kont i zarządzanie ich skrzynkami; konta osobiste powstają w Nexus Home, ADR-0106), skrzynki współdzielone, role, audyt; odmowy widoczne w audycie; bez limitów wysyłki i miejsca (ADR-0107) | E2E panel administratora |
 | Mobile | logowanie PKCE przez Nexus Home → blokada biometryczna lub kodem urządzenia → skrzynka (foldery z zarządzaniem, przypięte na górze, wyszukiwanie z `label:`) → czytnik (ostrzeżenie o podszywaniu, karta zaproszenia, zapis `.eml`, obrazy zdalne przez pośrednika serwera) → wysyłka teraz lub o wybranej godzinie; moduły Kalendarz, Zadania, Kontakty, Notatki i asystent Nexus | Maestro na emulatorze |
 | Aplikacje natywne: porządkowanie i automatyzacja | desktop: Ustawienia → Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki; mobile: Ustawienia → te same podekrany; w czytniku i przy zaznaczeniu pasek: przypnij, odłóż, termin, kategorie; moduł „Wszystkie skrzynki” z kontami zewnętrznymi | WebdriverIO (`e2e/specs/nowe-funkcje.e2e.ts`), Maestro (`.maestro/nowe-funkcje.yaml`) |
 | Aplikacje natywne: pisanie i poczta (desktop) | okno wiadomości z edytorem HTML (przełącznik trybu tekstowego), podpis tożsamości, szablony, załączniki z paskiem postępu i przeciąganiem plików, obrazy w treści, „odpowiedzi na”, ważność i potwierdzenie odczytu, pomoc asystenta; skróty klawiszowe (pomoc pod „?”, własne przypisania w Ustawieniach → Skróty), przeciągnięcie wiadomości na folder lub kategorię | WebdriverIO (`e2e/specs/poczta-desktop.e2e.ts`) |
 | Aplikacje natywne: moduły | desktop i mobile: kalendarz (dzień, tydzień, miesiąc, agenda, wiele kalendarzy, powtarzanie z zakresem serii, goście i sale, wolne terminy), zadania (podzadania, priorytet, widoki Dziś i Nadchodzące), kontakty (karta, grupy, katalog, import i eksport, duplikaty), notatki (foldery, etykiety, przypięcie, powiązania; na telefonie formatowanie znacznikami) | WebdriverIO, Maestro (`.maestro/moduly.yaml`) |
 | Aplikacje natywne: praca bez połączenia | pasek „Brak połączenia”, lista i wiadomości z kopii na urządzeniu, wiadomość napisana bez serwera czeka w kolejce wychodzącej (licznik w pasku), odrzucona przez serwer wraca z powodem i przyciskami „Wyślij ponownie” i „Odrzuć”; zmiany kalendarza, kontaktów i notatek wychodzą po połączeniu | testy jednostkowe `client-core`, Maestro `offline.yaml` |
 | Szyfrowanie wiadomości (web, desktop, mobile) | Ustawienia → „Szyfrowanie”: utworzenie klucza OpenPGP albo import klucza lub tożsamości S/MIME (`.p12`), kopia klucza z potwierdzeniem (bez niej klucz nie jest używany), publikacja w katalogu kluczy, klucze rozmówców; w oknie wiadomości „Szyfruj” i „Podpisz” ze stanem kluczy adresatów; w czytniku pasek informacji i „Odszyfruj na tym urządzeniu” z raportem podpisu; hasło klucza pytane przy pierwszym użyciu (ADR-0096 do 0099) | E2E `encryption.spec.ts` (web), testy `client-core` |
-| Bezpieczeństwo konta | Account Center odsyła do panelu konta Nexus Home (drugi składnik, kody zapasowe, urządzenia i sesje należą do Home; Account Center nie ma własnych ekranów drugiego składnika ani zabezpieczenia przed automatami) | E2E F16 (`final.spec.ts`) |
+| Bezpieczeństwo konta | Account Center odsyła do panelu konta Nexus Home (drugi składnik, kody zapasowe, urządzenia i sesje należą do Home; Account Center nie ma własnych ekranów drugiego składnika ani zabezpieczenia przed automatami) | E2E scenariusz końcowy (`final.spec.ts`) |
 
 ---
 
