@@ -90,18 +90,28 @@ def test_zdarzenia_konta_maja_nazwy_i_pola_z_decyzji_35_i_36(specyfikacja: dict[
     assert specyfikacja["components"]["securitySchemes"]["sekretUslugi"]["name"] == "X-Nexus-Sekret"
     opis = webhook["description"]
     assert "natychmiast" in opis and "dziennik" in opis and "30 dniach" in opis
-    assert "/api/wewnetrzne/zdarzenia-konta" in opis and "wykonano: false" in opis and "422" in opis
-    assert {"200", "401", "422"} <= set(webhook["responses"])
+    assert "/api/wewnetrzne/zdarzenia-konta" in opis and "/wewnetrzne/zdarzenia-konta" in opis
+    assert "wykonano: false" in opis and "422" in opis and "200, 202 albo 204" in opis
+    assert {"200", "202", "204", "401", "422"} <= set(webhook["responses"])
 
 
 def test_rejestracja_wymaga_adresu_w_domenie_poczty_i_wyboru_planu(specyfikacja: dict[str, Any]) -> None:
     rejestracja = specyfikacja["components"]["schemas"]["RejestracjaKonta"]
-    assert {"adres", "plan", "zgoda", "password", "name"} <= set(rejestracja["required"])
+    # Kod Home: wymagane hasło i zgoda; adres jako `adres`, `nazwa` albo dawne `email`; `name` i `plan` opcjonalne.
+    assert set(rejestracja["required"]) == {"password", "zgoda"}
+    assert {"adres", "nazwa", "email", "name", "plan", "okres", "captchaToken", "captcha", "email_kontaktowy", "next"} <= set(
+        rejestracja["properties"]
+    )
+    assert {tuple(wariant["required"]) for wariant in rejestracja["anyOf"]} == {("adres",), ("nazwa",), ("email",)}
     assert rejestracja["properties"]["adres"]["pattern"] == "@nexus\\.mail\\.pl$"
-    assert "bez_limitu" not in rejestracja["properties"]["plan"]["enum"]
-    assert "free" in rejestracja["properties"]["plan"]["enum"]
+    assert "enum" not in rejestracja["properties"]["plan"]
     operacja = specyfikacja["paths"]["/api/konto/rejestracja"]["post"]
-    assert {"201", "409", "422", "503"} <= set(operacja["responses"])
+    assert {"201", "403", "409", "422", "503"} <= set(operacja["responses"])
+    odpowiedz = operacja["responses"]["201"]["content"]["application/json"]["schema"]
+    assert {"dalej", "plan_do_zakupu", "platnosc_url"} <= set(odpowiedz["properties"])
+    assert "nie sesją Stripe" in operacja["description"]
+    dostepnosc = specyfikacja["paths"]["/api/konto/adres/dostepnosc"]["get"]
+    assert {"200", "404", "422", "429"} <= set(dostepnosc["responses"])
 
 
 def test_limity_planu_nie_zawieraja_limitow_poczty(specyfikacja: dict[str, Any]) -> None:

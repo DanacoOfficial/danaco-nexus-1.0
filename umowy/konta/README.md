@@ -62,7 +62,9 @@ testy zgodności kierują na drzewo tej gałęzi zmienną `NEXUS_HOME_KOD` (`wor
 
 ## Rejestracja, usunięcie konta i dane ponad plan (decyzje 33–37)
 Operacje `zalozKonto` (`POST /api/konto/rejestracja`), `sprawdzDostepnoscAdresu` i webhook `zdarzeniaKonta` (zdarzenia `konto_usuniete` i
-`dane_ponad_plan_do_usuniecia`) mają `x-stan: zaproponowane`: nazwy i treść zdarzeń zaproponował W7, bo `realizacja-2-home` nie miał ich jeszcze w kodzie.
-Zdarzenia przychodzą na wewnętrzny adres aplikacji z nagłówkiem `X-Nexus-Sekret` i są ponawiane do skutku. Test `test_specyfikacja.py` przypomni o zmianie
-stanu na `zaimplementowane`, gdy kod Home zdefiniuje zdarzenia (zmienna `NEXUS_HOME_KOD` kieruje go na drzewo gałęzi). Poczta nie ma limitów
+`dane_ponad_plan_do_usuniecia`) mają `x-stan: zaimplementowane`: umowa jest wyrównana do kodu Home z gałęzi `realizacja-2-home` (commity `9b922dac`
+i `b6522430`). Rejestracja przyjmuje `adres`, `nazwa` albo dawne `email` (`name` i `plan` opcjonalne), a odpowiedź 201 niesie `dalej`, `plan_do_zakupu`
+i `platnosc_url` (strona planów, nie sesja Stripe). Zdarzenia przychodzą z nagłówkiem `X-Nexus-Sekret` na adres każdej aplikacji (Nexus
+`/api/wewnetrzne/zdarzenia-konta`, Sync i Mail `/wewnetrzne/zdarzenia-konta`; Home uznaje 200, 202 i 204) i są ponawiane do skutku. Test
+`test_specyfikacja.py` pilnuje zgodności `x-stan` z obecnością nazw zdarzeń w kodzie Home (zmienna `NEXUS_HOME_KOD` kieruje go na drzewo gałęzi). Poczta nie ma limitów
 wysyłania i odbierania, więc `LimityPlanu` nie zawiera limitów poczty.

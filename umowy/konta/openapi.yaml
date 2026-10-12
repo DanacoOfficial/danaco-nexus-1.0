@@ -43,11 +43,11 @@ info:
     | zmiana adresu e-mail | rodziny tokenów konta unieważnione | wypychane z samym `sub`; reszta jak wyżej |
     | usunięcie konta | dane OIDC konta usunięte | jak wyżej; `/api/dostep/konta/{id}` daje `konto_nieznane` |
 
-    ## Konto zaczyna się w Home: rejestracja, usunięcie konta, dane ponad plan (decyzje 33–37; ZAPROPONOWANE)
-    Ta sekcja i operacje z `x-stan: zaproponowane` opisują stan docelowy z decyzji właściciela z 12.10.2026. Nazwy i treść zdarzeń
-    zaproponował W7, bo Home (`realizacja-2-home`) nie miał ich jeszcze w kodzie; Home, Nexus, konto Nexus One, Sync i Nexus Mail
-    dostosowują się do tej umowy albo zgłaszają zmianę (test w `testy/test_specyfikacja.py` przypomni o zmianie `x-stan`, gdy kod
-    Home zdefiniuje zdarzenia).
+    ## Konto zaczyna się w Home: rejestracja, usunięcie konta, dane ponad plan (decyzje 33–37; ZAIMPLEMENTOWANE w Home `realizacja-2-home`)
+    Ta sekcja opisuje decyzje właściciela z 12.10.2026 w brzmieniu zgodnym z kodem Home (gałąź `realizacja-2-home`, commity `9b922dac`
+    i `b6522430`): rejestracja, sprawdzenie dostępności adresu i wysyłanie zdarzeń mają `x-stan: zaimplementowane` po stronie Home.
+    Odbiorniki zdarzeń w aplikacjach (Nexus, Sync, Mail) dostosowują się do tej umowy według swoich gałęzi. Test w
+    `testy/test_specyfikacja.py` pilnuje zgodności `x-stan` z obecnością nazw zdarzeń w kodzie Home.
 
     | Sprawa | Zasada |
     |---|---|
@@ -588,13 +588,15 @@ paths:
       operationId: zalozKonto
       summary: Rejestracja konta Nexus z adresem @nexus.mail.pl i wyborem planu
       description: |
-        ZAPROPONOWANE (decyzje 33, 34). Jedno konto jest kontem użytkownika, skrzynką e-mail `adres` i kontem przeglądarki Nexus One. Home zakłada
+        Decyzje 33, 34 (kod Home). Jedno konto jest kontem użytkownika, skrzynką e-mail `adres` i kontem przeglądarki Nexus One. Home zakłada
         skrzynkę w Nexus Mail (umowa `skrzynki/`, trasa usługowa) i dopiero wtedy tworzy konto; błąd poczty to 503 bez konta. Plan płatny oznacza
         przejście do płatności (`platnosc_url`), a konto działa na planie `free`, dopóki opłata nie wejdzie. Wymaga nagłówka `X-Nexus-Request`.
-        Dotychczasowe pola (`email`, `password`, `name`, `zgoda`) zastępuje `adres` w domenie `nexus.mail.pl`; reguły nazwy skrzynki (długość, znaki,
-        nazwy zastrzeżone) należą do Nexus Mail (umowa `skrzynki/`). Adres kontaktowy do odzyskania hasła, gdy skrzynka jest niedostępna, jest polem
-        opcjonalnym do rozstrzygnięcia przez Home.
-      x-stan: zaproponowane
+        Home przyjmuje `adres` (pełny, w domenie `nexus.mail.pl`) albo samą `nazwa` (część przed `@`) i dla zgodności ze starym formularzem `email`
+        (w domenie kont też pełny adres), `captcha` obok `captchaToken`; `name` i `plan` są opcjonalne (pusty plan to `free`), `okres` (`miesiac`, `rok`)
+        dotyczy planu płatnego, a `next` to adres powrotu po rejestracji. Reguły nazwy skrzynki (długość, znaki, nazwy zastrzeżone) należą do Nexus Mail
+        (umowa `skrzynki/`). Adres kontaktowy (`email_kontaktowy`, spoza domeny kont) służy do odzyskania hasła, gdy skrzynka jest niedostępna.
+        Plan płatny kupuje się na stronie planów: `platnosc_url` jest jej adresem, nie sesją Stripe, a konto do czasu opłaty działa na `free`.
+      x-stan: zaimplementowane
       tags: [rejestracja]
       requestBody:
         required: true
@@ -603,18 +605,27 @@ paths:
             schema: { $ref: "#/components/schemas/RejestracjaKonta" }
       responses:
         "201":
-          description: Konto i skrzynka założone.
+          description: "Konto i skrzynka założone, sesja ustawiona ciasteczkiem. Treść to profil konta (pola jak w `GET /api/konto/ja`: `id`, `email`, `name`, `company`, `plan`, `nazwa_planu` i dalsze) oraz pola rejestracji."
           content:
             application/json:
               schema:
                 type: object
-                additionalProperties: false
-                required: [id, adres, plan]
+                required: [id, adres, plan, dalej, platnosc_url]
                 properties:
                   id: { type: string, format: uuid }
                   adres: { type: string, format: email }
                   plan: { $ref: "#/components/schemas/KodPlanu" }
-                  platnosc_url: { type: [string, "null"], format: uri, description: Adres płatności dla planu płatnego; dla `free` brak. }
+                  dalej: { type: string, description: "Adres powrotu: `next`, gdy zaplecze go dopuszcza (np. `/oauth/authorize`, aplikacja), a przy planie płatnym bez `next` strona planów; w pozostałych przypadkach pusty." }
+                  plan_do_zakupu:
+                    type: object
+                    description: Tylko przy planie płatnym; konto działa na `free`, dopóki opłata nie wejdzie.
+                    required: [plan, okres]
+                    properties:
+                      plan: { type: string }
+                      okres: { type: string, enum: [miesiac, rok] }
+                  platnosc_url: { type: [string, "null"], format: uri, description: "Adres strony planów (`/konto/plany?plan=…&okres=…`) dla planu płatnego, nie sesja Stripe; dla `free` null." }
+        "403":
+          description: Rejestracja wyłączona.
         "409":
           description: Adres zajęty albo zastrzeżony.
         "422":
@@ -625,8 +636,8 @@ paths:
     get:
       operationId: sprawdzDostepnoscAdresu
       summary: Czy adres w domenie nexus.mail.pl jest wolny (formularz rejestracji)
-      description: ZAPROPONOWANE (decyzja 33). Home pyta Nexus Mail (zasady nazw i rejestr adresów są w Nexus Mail) i zwraca wynik bez ujawniania, kto zajął adres.
-      x-stan: zaproponowane
+      description: "Decyzja 33 (kod Home). Home sprawdza zasady nazw i rejestr adresów (kont Home oraz, przy skonfigurowanym Nexus Mail, jego rejestr) i zwraca wynik bez ujawniania, kto zajął adres. Publiczne, ograniczone tempem (60 zapytań na 15 minut z adresu IP): 429. 404, gdy etap nie ma domeny kont."
+      x-stan: zaimplementowane
       tags: [rejestracja]
       parameters:
         - { name: nazwa, in: query, required: true, description: Część przed `@`., schema: { type: string, minLength: 1, maxLength: 64 } }
@@ -642,8 +653,12 @@ paths:
                 properties:
                   dostepny: { type: boolean }
                   powod: { type: [string, "null"], enum: [zajety, zastrzezony, zla_nazwa, null] }
+        "404":
+          description: Etap bez domeny kont.
         "422":
           $ref: "#/components/responses/BladWalidacji"
+        "429":
+          description: Za wiele zapytań z jednego adresu.
   /api/konto/sesje:
     get:
       operationId: listaSesjiKonta
@@ -930,16 +945,17 @@ webhooks:
       operationId: przyjmijZdarzenieKonta
       summary: Zdarzenie konta Home dla aplikacji (usunięcie konta, dane ponad plan)
       description: |
-        ZAPROPONOWANE (decyzje 35, 36). Home wywołuje wewnętrzny adres aplikacji (pętla zwrotna, `/wewnetrzne/zdarzenia-konta`) z nagłówkiem `X-Nexus-Sekret`.
+        Decyzje 35, 36 (kod Home). Home wywołuje wewnętrzny adres aplikacji z nagłówkiem `X-Nexus-Sekret`.
         `konto_usuniete`: aplikacja natychmiast usuwa wszystkie dane konta, także własny dziennik audytowy. `dane_ponad_plan_do_usuniecia`: konto zostało
         przeniesione na plan `free` po 30 dniach braku opłaty; aplikacja usuwa dane ponad `limity` tego planu, nie usuwa konta ani skrzynki.
-        Adres odbiorcy Home konfiguruje osobno dla każdej aplikacji: Nexus przyjmuje `POST /api/wewnetrzne/zdarzenia-konta` na adresie wewnętrznym (brama blokuje
-        `/api/wewnetrzne/*` od zewnątrz); adresy Nexus Mail i Nexus One Sync wyznaczają ich własne gałęzie. Zdarzenie `dane_ponad_plan_do_usuniecia` niesie `limity` planu
+        Adres odbiorcy Home konfiguruje osobno dla każdej aplikacji (`NEXUS_HOME_NEXUS_URL`, `NEXUS_HOME_SYNC_URL`, `NEXUS_HOME_MAIL_URL`): Nexus przyjmuje
+        `POST /api/wewnetrzne/zdarzenia-konta` na adresie wewnętrznym (brama blokuje `/api/wewnetrzne/*` od zewnątrz), Sync i Mail `POST /wewnetrzne/zdarzenia-konta`.
+        Home uznaje za dostarczenie odpowiedź 200, 202 albo 204. Zdarzenie `dane_ponad_plan_do_usuniecia` niesie `limity` planu
         bezpłatnego, w tym wymagane `przestrzen_mb` i `zadania_rownolegle`; bez nich odbiorca odpowiada 422.
-        Idempotencja może wynikać z konstrukcji odbiorcy (np. usunięcie nieistniejących danych nic nie zmienia), nie musi opierać się na zapisie `id`. Odpowiedź 200 oznacza
+        Idempotencja może wynikać z konstrukcji odbiorcy (np. usunięcie nieistniejących danych nic nie zmienia), nie musi opierać się na zapisie `id`. Odpowiedź 200 (albo 202/204) oznacza
         dostarczenie; w treści `wykonano: false` oznacza, że odbiorca nie miał nic do zrobienia (też dostarczone, bez ponowienia). Home ponawia po 1, 10 i 60 minutach,
         a potem co godzinę do skutku przy każdej innej odpowiedzi.
-      x-stan: zaproponowane
+      x-stan: zaimplementowane
       tags: [zdarzenia-konta]
       security:
         - sekretUslugi: []
@@ -957,6 +973,10 @@ webhooks:
                 type: object
                 properties:
                   wykonano: { type: boolean, description: "false — odbiorca nie miał nic do zrobienia; zdarzenie i tak jest dostarczone." }
+        "202":
+          description: Zdarzenie przyjęte (Home uznaje za dostarczone).
+        "204":
+          description: Zdarzenie wykonane bez treści (Home uznaje za dostarczone).
         "401":
           description: Zły sekret.
         "422":
@@ -1269,23 +1289,31 @@ components:
         wersjonowanie: { type: integer, enum: [0, 1] }
         synchronizacja: { type: integer, enum: [0, 1] }
     RejestracjaKonta:
-      description: ZAPROPONOWANE — treść rejestracji konta (decyzje 33, 34).
+      description: Treść rejestracji konta (decyzje 33, 34; kod Home). Wymagane są hasło i zgoda oraz adres (`adres`, `nazwa` albo `email`).
       type: object
-      additionalProperties: false
-      required: [adres, password, name, zgoda, plan]
+      required: [password, zgoda]
+      anyOf:
+        - required: [adres]
+        - required: [nazwa]
+        - required: [email]
       properties:
         adres: { type: string, format: email, pattern: "@nexus\\.mail\\.pl$", description: "Pełny adres `nazwa@nexus.mail.pl`: login, skrzynka i konto Nexus One." }
+        nazwa: { type: string, maxLength: 80, description: "Część przed `@` (formularz Home); zastępuje `adres`." }
+        email: { type: string, maxLength: 320, description: "Dawne pole adresu, przyjmowane obok `adres`; z domeną kont musi być adresem w tej domenie." }
         password: { type: string, minLength: 1 }
-        name: { type: string, minLength: 1, maxLength: 200 }
-        zgoda: { const: true, description: Zgoda na regulamin i politykę prywatności. }
+        name: { type: string, maxLength: 120, description: Opcjonalne imię i nazwisko albo nazwa. }
+        company: { type: string, maxLength: 200 }
+        zgoda: { const: true, description: Zgoda na regulamin i politykę prywatności; bez niej konto nie powstaje (422). }
         plan:
           type: string
-          enum: [free, standard, premium, professional, ultra]
-          description: Wybrany plan; określa dostęp, chmurę, asystenta i aplikacje (cennik `GET /api/konto/platnosci/cennik`).
-        email_kontaktowy: { type: string, format: email, description: Opcjonalny adres do odzyskania hasła, gdy skrzynka jest niedostępna. }
+          description: "Opcjonalny kod planu z cennika (`free`, `standard`, `premium`, `professional`, `ultra`); pusty to `free`. Plan płatny oznacza przejście do strony planów po rejestracji (`plan_do_zakupu`)."
+        okres: { type: string, enum: [miesiac, rok], description: Okres rozliczeniowy planu płatnego; domyślnie `miesiac`. }
+        email_kontaktowy: { type: string, format: email, description: Opcjonalny adres spoza domeny kont do odzyskania hasła, gdy skrzynka jest niedostępna. }
         captchaToken: { type: string, maxLength: 4096, description: Token widżetu captcha, gdy Home ma klucz witryny. }
+        captcha: { type: string, maxLength: 4096, description: "Dawna nazwa pola `captchaToken`, przyjmowana obok niego." }
+        next: { type: string, maxLength: 500, description: "Adres powrotu po rejestracji: ścieżka witryny albo adres aplikacji z listy dozwolonych." }
     ZdarzenieKonta:
-      description: ZAPROPONOWANE — treść zdarzenia konta wysyłanego do aplikacji (decyzje 35, 36).
+      description: Treść zdarzenia konta wysyłanego do aplikacji (decyzje 35, 36; kod Home).
       type: object
       additionalProperties: false
       required: [id, zdarzenie, sub, czas]
