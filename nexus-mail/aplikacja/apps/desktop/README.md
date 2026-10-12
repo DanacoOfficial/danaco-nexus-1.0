@@ -1,11 +1,45 @@
 # Nexus Mail — aplikacja desktopowa
 
+## Cel
+
+Aplikacja Nexus Mail na komputery (Windows, Linux, macOS): poczta, kalendarz, zadania, kontakty, notatki i asystent Nexus na kopii skrzynki zapisanej na komputerze.
+
 Tauri 2 z własnym interfejsem React (`src/`, budowany Vite do `dist/`), nie z oknem webmaila. Powłoka Rust (`src-tauri/`)
 dodaje to, czego strona sama nie zrobi: tokeny w pęku kluczy systemu, ikonę w zasobniku z licznikiem nieprzeczytanych,
 obsługę `mailto:` oraz plików `.eml` i `.ics`, okna wiadomości, zdalne obrazy bez ujawniania adresu czytającego,
 aktualizacje i jedną instancję programu. Poczta, kalendarz, zadania, kontakty i notatki działają na kopii skrzynki
 zapisanej na komputerze (IndexedDB widoku WebView, `@nexus-mail/sync`), którą interfejs uzgadnia z serwerem poczty osoby
 (JMAP) przez `@nexus-mail/client-core` i `@nexus-mail/jmap-client`, tak jak aplikacja mobilna.
+
+## Kto korzysta
+
+- osoby używające Nexus Mail na komputerze;
+- programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail (pakiety `deb`, `appimage`, `msi`, `dmg`).
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html` | zależności, polecenia, ustawienia typów i budowy interfejsu | zespół (git) | tak |
+| `src/` | interfejs React; opis w [src/README.md](src/README.md) | zespół (git) | tak |
+| `src-tauri/` | powłoka Rust (Tauri 2); opis w [src-tauri/README.md](src-tauri/README.md) | zespół (git) | tak |
+| `e2e/` | testy end-to-end WebdriverIO; opis w [e2e/README.md](e2e/README.md) | zespół (git) | tak |
+| `scripts/` | skrypty ikon i podpisu; opis w [scripts/README.md](scripts/README.md) | zespół (git) | tak |
+| `dist/` | wynik budowy interfejsu (Vite) | `vite build` | nie, nie wchodzi do gita |
+
+## Logowanie i rejestracja
+
+Aplikacja jest publicznym klientem OIDC Nexus Home `nexus-mail-desktop`: logowanie kontem Nexus w przeglądarce systemowej
+z PKCE, powrót na schemat `pl.danaco-core.nexus-mail://callback` (RFC 8252; adres musi być wpisany w
+`NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu Home), tokeny Home w pęku kluczy (Secret Service, Keychain, Menedżer
+poświadczeń; `src-tauri/src/secrets.rs`; dozwolone wpisy: `tokens`, `key-wrap` (klucz urządzenia pieczętujący klucze prywatne szyfrowania) i `local-key` (klucz kopii lokalnej), ADR-0097 i ADR-0099). Klucze rozmówców z katalogów WKD pobiera powłoka (`src-tauri/src/directory.rs`, tylko publiczne `https`). Token serwera poczty wymienia aplikacja za token Home w płaszczyźnie sterowania
+(`POST /v1/me/mail-token`, ADR-0031) i trzyma tylko w pamięci. Odnawianie tokenów działa w jednym oknie naraz.
+
+Adresy produkcyjne są domyślne; stos deweloperski podaje `VITE_NEXUS_URL`, `VITE_NEXUS_ISSUER`,
+`VITE_NEXUS_MAIL_TOKEN_URL`, `VITE_NEXUS_ASSISTANT_URL` (poza HTTPS tylko loopback).
+
+Ekran logowania ma dwa przyciski: „Zaloguj się kontem Nexus” i „Utwórz konto Nexus”. Drugi otwiera w przeglądarce systemowej stronę rejestracji konta Nexus Home (`NativeAuth.begin({ register: true })`, adres z `registrationUrl`, ADR-0108). Po rejestracji Home wraca do żądania logowania, więc aplikacja loguje się na nowe konto bez drugiego logowania. Adres konta `…@nexus.mail.pl` jest jednocześnie skrzynką, którą zakłada Home (decyzje 33 i 34); aplikacja nie ma własnej ścieżki zakładania skrzynki, a konto, którego skrzynka jeszcze powstaje, widzi komunikat, że skrzynka jest przygotowywana. Poczta nie ma limitów wysyłania ani odbioru widocznych w aplikacji (decyzja 37, ADR-0109).
 
 ## Praca bez połączenia
 
@@ -30,17 +64,6 @@ Odebranych, nieprzeczytana, bez słów kluczowych odkładania). Moduł „Wszyst
 dostępnych w sesji i z kont zewnętrznych w jednej liście. Przełącznik skrzynek (po lewej) otwiera skrzynkę udostępnioną
 przez kolegę; kalendarz i kontakty zostają własne.
 
-## Logowanie
-
-Aplikacja jest publicznym klientem OIDC Nexus Home `nexus-mail-desktop`: logowanie kontem Nexus w przeglądarce systemowej
-z PKCE, powrót na schemat `pl.danaco-core.nexus-mail://callback` (RFC 8252; adres musi być wpisany w
-`NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu Home), tokeny Home w pęku kluczy (Secret Service, Keychain, Menedżer
-poświadczeń; `src-tauri/src/secrets.rs`; dozwolone wpisy: `tokens`, `key-wrap` (klucz urządzenia pieczętujący klucze prywatne szyfrowania) i `local-key` (klucz kopii lokalnej), ADR-0097 i ADR-0099). Klucze rozmówców z katalogów WKD pobiera powłoka (`src-tauri/src/directory.rs`, tylko publiczne `https`). Token serwera poczty wymienia aplikacja za token Home w płaszczyźnie sterowania
-(`POST /v1/me/mail-token`, ADR-0031) i trzyma tylko w pamięci. Odnawianie tokenów działa w jednym oknie naraz.
-
-Adresy produkcyjne są domyślne; stos deweloperski podaje `VITE_NEXUS_URL`, `VITE_NEXUS_ISSUER`,
-`VITE_NEXUS_MAIL_TOKEN_URL`, `VITE_NEXUS_ASSISTANT_URL` (poza HTTPS tylko loopback).
-
 ## Zakres
 
 | Obszar                                                                                            | Gdzie                                                                           |
@@ -57,7 +80,7 @@ Adresy produkcyjne są domyślne; stos deweloperski podaje `VITE_NEXUS_URL`, `VI
 
 ## Polecenia
 
-Magazyn crate'ów w `/danaco-nexus/danaco-programs/kod/rust` jest tylko do odczytu, więc `CARGO_HOME` wskazuje
+Magazyn pakietów Rust (crate) w `/danaco-nexus/danaco-programs/kod/rust` jest tylko do odczytu, więc `CARGO_HOME` wskazuje
 pamięć podręczną konta:
 
 ```bash
@@ -72,7 +95,7 @@ pnpm run build:linux              # pakiety deb i AppImage w src-tauri/target/re
 Ikony pakietów powstają z generatora `packages/brand` (aktywny kierunek; znak Nexus Mail nie jest zatwierdzony) przez
 `pnpm run icons` i nie wchodzą do gita.
 
-## Zakres funkcji
+## Stan funkcji
 
 Stan opisują ścieżki w kodzie; to, co zależy od serwera i nie było sprawdzone na działającym serwerze, jest oznaczone jako
 „niepotwierdzone uruchomieniem”.
@@ -93,7 +116,7 @@ Stan opisują ścieżki w kodzie; to, co zależy od serwera i nie było sprawdzo
 ## Pakiety
 
 `tauri.conf.json` ma cele `deb`, `appimage`, `msi`, `dmg`; każdy buduje się na swoim systemie. Pakiety buduje bramka lokalna
-wydań (ADR-0038, decyzja właściciela 47: bez GitHub Actions); plik workflowu `klienci-natywne.yaml` usunięto.
+wydań (ADR-0038, decyzja właściciela 47: bez GitHub Actions); plik przepływu `klienci-natywne.yaml` usunięto.
 `createUpdaterArtifacts` wymaga klucza wydania aktualizacji: `TAURI_SIGNING_PRIVATE_KEY` (plik) i
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; klucz publiczny jest w konfiguracji, a aktualizacje czytają
 `https://poczta.danaco-nexus.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}` (`src-tauri/tauri.conf.json:83-85`,
@@ -101,7 +124,7 @@ trasa po stronie serwera: ADR-0079). Dopóki trasa nie jest wdrożona na produkc
 (wpis w `dokumentacja/blokady.md`), `UpdateService`
 wyłącza sprawdzanie po pierwszej odpowiedzi 404 albo błędzie klucza i ustawienia pokazują, że aktualizacje nie są włączone;
 nową wersję pobiera się ze strony produktu. Stare pakiety `deb` w `src-tauri/target/` zawierają niezatwierdzony znak i
-przy następnej budowie należy je usunąć (`rm` przenosi do kosza).
+przy następnej budowie należy je usunąć (polecenie `rm` przenosi je do kosza).
 
 Podpisy kodu są przygotowane, ale bez certyfikatów pakiety zostają niepodpisane:
 
@@ -119,3 +142,7 @@ instancję przy `mailto:`; `mailbox.e2e.ts`, `nowe-funkcje.e2e.ts` i `poczta-des
 szablony, kontakty, notatki, widoki kalendarza i zadań, zadania asystenta) wymagają stosu deweloperskiego i tokenów w
 `NEXUS_E2E_TOKENS` (wpisują je do pęku kluczy przed startem). Uruchomienie: `pnpm run test:e2e` po `pnpm run build:e2e` (budowa z uprawnieniami stosu deweloperskiego z `src-tauri/tauri.dev.conf.json`; wydanie ich nie ma), na maszynie z
 `WebKitWebDriver` i `tauri-driver`, bez ekranu pod `xvfb-run`.
+
+## Sprzątanie
+
+Zmiany wyłącznie commitem w tym repozytorium. Zbędny plik usuwa się poleceniem `git rm` razem z wpisem w wykazie. Katalogów `dist/` i `src-tauri/target/` (stare pakiety zawierają niezatwierdzony znak) nie zatwierdza się; ikony pakietów powstają z `pnpm run icons`.
