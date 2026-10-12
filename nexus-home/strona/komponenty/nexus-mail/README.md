@@ -1,7 +1,7 @@
 # nexus-mail
 
 ## Cel
-Strona produktu Nexus Mail (`/nexus-mail`, `nexus-mail.html`): czym jest poczta z adresem `@nexus.mail.pl` i domenami własnymi, kalendarz, zadania, kontakty, notatki, asystent Nexus w poczcie, konta zewnętrzne (Gmail, Microsoft 365, IMAP), aplikacje, limity planów i pytania. Treści opisują stan kodu Nexus Mail (gałąź `integracja`); strona niczego o planach nie dopisuje. Znak produktu nie jest zatwierdzony, więc strona używa samej nazwy i palety Home.
+Strona produktu Nexus Mail (`/nexus-mail`, `nexus-mail.html`): czym jest poczta z adresem `@nexus.mail.pl` i domenami własnymi, kalendarz, zadania, kontakty, notatki, asystent Nexus w poczcie, konta zewnętrzne (Gmail, Microsoft 365, IMAP), aplikacje, limity planów i pytania. Treści opisują stan kodu Nexus Mail (gałąź `integracja`); strona niczego o planach nie dopisuje. Znak produktu to „Wysyłka” w palecie „Głębia” (decyzja 61; zasoby w `zasoby/nexus-mail/`, księga znaku w repozytorium nexus-mail): strona pokazuje logo poziome, ma ikony karty i obraz udostępniania Nexus Mail, a w obrębie `main` akcent turkusu Głębi (`#0B7378`, po najechaniu `#095B69`).
 
 ## Kto korzysta
 Odwiedzający danaco-nexus.pl (z karty `#nexus-mail` strony głównej, ze stopki i z panelu konta) oraz wydanie strony (koordynator). Adres `poczta.` ma po uruchomieniu produkcji wskazywać webmail, a nie tę stronę.
