@@ -226,7 +226,11 @@ async def device_session(request: Request) -> UserSession | None:
         "id": str(record.id),
         "name": record.name,
         "kind": record.kind,
-        "scope": zakresy.zapisz(tuple(sorted(zakresy.odczytaj(record.scope, record.kind)))),
+        # Klucz w trybie ostrzegawczym nie ogranicza narzędzi agenta (jak nie ogranicza API): inaczej działający klient
+        # straciłby pocztę, kalendarz albo chmurę w rozmowie jeszcze przed egzekwowaniem zakresów.
+        "scope": ""
+        if ostrzegaj
+        else zakresy.zapisz(tuple(sorted(zakresy.odczytaj(record.scope, record.kind)))),
     }
     request.state.podmiot = ("urzadzenie", str(record.id))
     ustaw_kontekst(device_id=record.id)

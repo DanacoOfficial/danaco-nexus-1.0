@@ -47,14 +47,15 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   `0007` — kolumna `runs.zakresy_klucza`.
 - **Tryb ostrzegawczy kluczy istniejących:** klucze sprzed terminu i zakresu (flaga ustawiona migracją `0006`) przy
   `NEXUS_KLUCZE_OSTRZEGAJ=1` (domyślnie) nie dostają 401 ani 403, tylko wpis `klucz_ostrzezenie` w audycie (najwyżej
-  raz na godzinę dla klucza i przedmiotu); nowe klucze podlegają regułom od razu. `NEXUS_KLUCZE_OSTRZEGAJ=0` włącza
-  egzekwowanie.
+  raz na godzinę dla klucza i przedmiotu), a narzędzia agenta tych kluczy nie są ograniczane; nowe klucze podlegają
+  regułom od razu. `NEXUS_KLUCZE_OSTRZEGAJ=0` włącza egzekwowanie.
 - **Licznik prób w Valkey:** formularz kontaktowy liczy nieudane próby w Valkey (`nexus/licznik_prob.py`), a bez Valkey
   — w pamięci procesu (rezerwa).
 - **Narzędzia agenta w zakresie klucza:** przebieg zlecony kluczem urządzenia dostaje tylko narzędzia z zakresów tego
   klucza (`runs.zakresy_klucza`, `NEXUS_ZAKRESY_KLUCZA` serwera MCP, `api/zakresy.narzedzie_dozwolone`).
 - **Wylogowanie jednokrotne z Home:** odbiorca back-channel logout `POST /api/auth/home/wylogowanie-zaplecza`
-  (`home/wylogowanie.py`): podpis, `jti` jednorazowe, koniec sesji po `sid` albo `sub`.
+  (`home/wylogowanie.py`): podpis, wymagane `exp`, `iat` w oknie dwóch godzin, `jti` jednorazowe, koniec sesji po `sid`
+  albo `sub`.
 - **Dziennik audytowy:** retencja i anonimizacja przy usunięciu konta to decyzja otwarta; wyzwalacz bez zmian.
 - **Dzienniki aplikacji:** ogon błędu CLI skrócony do 500 znaków, wiersze spoza JSON bez treści.
 
@@ -237,7 +238,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Programy agenta:** sumy SHA-256 w rejestrze i kontrola „sumy programów” (Z80, część w repozytorium).
 - **Porządki:** test pilnujący braku układu starego serwera (Z79); dokumentacja na układ ns341156 (Z78).
 
-### Realizacja audytu A1, część funkcjonalna (11.10.2026)
+### Realizacja audytu A2, część funkcjonalna (11.10.2026)
 
 - **Scalenia:** `rodzina-firma` (rewizja `0004`), `zgodnosc-umow` i `poczta-hosta`.
 - **Kopie zapasowe (decyzja z 11.10.2026):** kontrola „kopia zapasowa” tylko informuje (bez oceny świeżości i składników);
