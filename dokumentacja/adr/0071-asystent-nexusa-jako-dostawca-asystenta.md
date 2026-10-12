@@ -59,4 +59,4 @@ Wariant B.
   osłonięte potwierdzaniem akcji w Nexus Mail.
 - Limity: do 55 000 znaków materiału na żądanie (API Nexusa przyjmuje 60 000 w kontekście strony), 20 żądań na minutę
   na osobę.
-- Blokada wysyłania treści szyfrowanych E2E do zewnętrznych dostawców (MK-146) czeka na S/MIME i OpenPGP.
+- Blokada wysyłania treści szyfrowanych E2E do zewnętrznych dostawców czeka na S/MIME i OpenPGP.

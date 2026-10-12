@@ -32,7 +32,7 @@ od nowa przy każdym logowaniu, więc ta sama przeglądarka, logując się kolej
 ## Konsekwencje
 
 - Wyczyszczenie ciasteczek daje nową przeglądarkę. Przed nadużyciem chronią wtedy limity adresowy i „niższy limit nowych kont” (ADR-0022); limit na
-  przeglądarkę ogranicza zwykłe, niezłośliwe obchodzenie limitu sesji, nie zdeterminowanego napastnika. CAPTCHA (MK-124) należy do ostatniej fali.
+  przeglądarkę ogranicza zwykłe, niezłośliwe obchodzenie limitu sesji, nie zdeterminowanego napastnika. CAPTCHA należy do ostatniej fali (później wycofana, ADR-0104).
 - Użytkownicy za wspólnym adresem sieciowym (sieć firmowa) dzielą limit adresowy; limit na przeglądarkę ich nie dotyka.
 - Ciasteczko jest niezbędne do bezpieczeństwa usługi, więc nie wymaga zgody; opis zostaje w polityce prywatności (do uzupełnienia przez właściciela).
 

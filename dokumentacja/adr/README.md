@@ -106,6 +106,8 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0107-panele-bez-limitow-wysylki-odbioru-i-przydzialu.md` | ADR-0107: Panele bez limitów wysyłki, odbioru i przydziału zależnych od planu | zespół (git) | tak |
 | `0108-rejestracja-konta-z-aplikacji-mail.md` | ADR-0108: Rejestracja konta z aplikacji Mail to rejestracja w Nexus Home | zespół (git) | tak |
 | `0109-poczta-bez-limitow-w-klientach.md` | ADR-0109: Poczta bez limitów w klientach | zespół (git) | tak |
+| `0110-blokada-prawna-przy-usunieciu-konta.md` | ADR-0110: Blokada prawna przy usunięciu konta — zostaje tylko skrzynka pod blokadą | zespół (git) | tak |
+| `0111-plan-serwera-poczty-wobec-schematu-wydania.md` | ADR-0111: Plan serwera poczty i klient zarządzania sprawdzone ze schematem Stalwarta 0.16.24 | zespół (git) | tak |
 
 ## Sprzątanie
 

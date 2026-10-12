@@ -7,7 +7,7 @@
 
 ## Kontekst
 
-Decyzja 37: poczta e-mail jest bez limitów wysyłania i odbierania listów i bez limitów korzystania ze skrzynki, także w planie bezpłatnym. Dotąd płaszczyzna sterowania
+Decyzja właściciela z 12.10.2026: poczta e-mail jest bez limitów wysyłania i odbierania listów i bez limitów korzystania ze skrzynki, także w planie bezpłatnym. Dotąd płaszczyzna sterowania
 ograniczała skrzynkę na trzy sposoby: limity wysyłki na organizację i skrzynkę (`sending_limits`, zasady `MtaInboundThrottle` w Stalwarcie), obniżony próg nowych kont
 (lista `new-accounts`, `PROBATION_DAYS`) oraz domyślny przydział miejsca (`DEFAULT_QUOTA_BYTES`, 15 GB). Plan konta Home nie wpływał na nic z tego, ale decyzja zakazuje
 także limitów niezależnych od planu, które ograniczają zwykłe korzystanie ze skrzynki.

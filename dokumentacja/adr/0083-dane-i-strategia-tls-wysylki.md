@@ -23,9 +23,9 @@ sprawdzał polityk odbiorcy przy wysyłce. DANE działa tylko w strefie podpisan
    przy przekaźniku stosów testowych strategii nie ma.
 2. Rekord TLSA `_25._tcp.<host>` (3 1 1, skrót klucza publicznego) powstaje dla domen systemowych, gdy ustawiono `DANE_CERTIFICATE_PATH`. Zmienna jest domyślnie pusta: pinowanie klucza
    przy odnawianiu certyfikatu, które zmienia klucz, zatrzymałoby doręczanie.
-3. Dla „TLS 1.2 lub nowszy” wersje protokołu zostają domyślnym ustawieniem Stalwarta; wpis w rejestrze blokad czeka na potwierdzenie na serwerze.
+3. Dla „TLS 1.2 lub nowszy” plan nie ustawia wersji: schemat wydania zna tylko `tls12` i `tls13` (`NetworkListener.tlsDisableProtocols`), a serwer korzysta z biblioteki rustls bez obsługi starszych wersji (ADR-0111).
 
 ## Konsekwencje
 
 - Publikacja TLSA wymaga DNSSEC strefy `danaco-nexus.pl` (zasób zewnętrzny, `dokumentacja/blokady.md`) i stałego klucza certyfikatu hosta.
-- Nazwy pól strategii nie zostały potwierdzone na serwerze.
+- Nazwy i typy pól strategii (`startTls`, `dane`, `mtaSts`, `allowInvalidCerts`) potwierdzono na schemacie wydania 0.16.24 (ADR-0111); zachowanie przy wysyłce do odbiorców z DANE wymaga DNSSEC i żywej wymiany poczty.
