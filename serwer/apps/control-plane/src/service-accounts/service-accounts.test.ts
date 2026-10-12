@@ -230,3 +230,27 @@ describe('account events of Nexus Home (decisions 35, 36)', () => {
     expect(h.stalwart.accounts.size).toBe(1);
   });
 });
+
+describe('name check and removal of an unsaved account for Home', () => {
+  const check = (nazwa: string) =>
+    api()
+      .get(`/v1/service/addresses/${encodeURIComponent(nazwa)}`)
+      .set(home);
+
+  it('answers { dostepny, powod } from the rules of the address policy', async () => {
+    expect((await check('Ewa.Nowak').expect(200)).body).toEqual({ dostepny: true, powod: null });
+    expect((await check('ab').expect(200)).body).toEqual({ dostepny: false, powod: 'too-short' });
+    expect((await check('postmaster').expect(200)).body).toEqual({ dostepny: false, powod: 'reserved' });
+    await createFor(SUB, { nazwa: 'ewa.nowak' }).expect(201);
+    expect((await check('ewa.nowak').expect(200)).body).toEqual({ dostepny: false, powod: 'taken' });
+    await api().get('/v1/service/addresses/ewa.nowak').set(h.auth).expect(401);
+  });
+
+  it('removes a freshly created mailbox when Home does not save the account', async () => {
+    await createFor(SUB, { nazwa: 'ewa.nowak' }).expect(201);
+    await api().delete(`/v1/service/accounts/${SUB}`).set(home).expect(204);
+    await api().delete(`/v1/service/accounts/${SUB}`).set(home).expect(204);
+    expect(h.stalwart.accounts.size).toBe(0);
+    await api().delete(`/v1/service/accounts/${SUB}`).set(h.auth).expect(401);
+  });
+});

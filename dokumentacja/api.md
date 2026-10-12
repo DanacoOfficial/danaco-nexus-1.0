@@ -31,7 +31,7 @@ wiadomości, akcje, wysyłka, wspólna skrzynka `unified`; ADR-0070), zgodę na 
 - Trasy usługowe dla Nexus Home (ADR-0100, ADR-0102, ADR-0103; poza bramą, tylko pętla zwrotna): `POST /v1/service/accounts/{sub}/mailbox` (token `HOME_SERVICE_TOKENS`; ciało
   `{ nazwa, nazwa_wyswietlana? }`; `201`/`200` `{ id, adres, sub }`, `409 konto_ma_skrzynke`, `409 adres_zajety`, `422 nazwa_niezgodna`, `401`, `429`) i `POST /wewnetrzne/zdarzenia-konta`
   (nagłówek `X-Nexus-Sekret` z `HOME_EVENT_SECRETS`; ciało `{ id, zdarzenie: konto_usuniete | dane_ponad_plan_do_usuniecia, sub, czas, plan_docelowy?, limity? }`; `200 { id, wykonano }`,
-  `401`, `409 legal-hold`, `422`). Osoba nie zakłada skrzynki osobistej: `POST /v1/me/mailboxes`, `GET /v1/me/mailboxes/availability` i `GET /v1/me/captcha` usunięto (ADR-0104, ADR-0094 zastąpiona).
+  `401`, `409 legal-hold`, `422`), `GET /v1/service/addresses/{nazwa}` (`{ dostepny, powod }`, powód = kod reguły: `too-short`, `too-long`, `invalid-characters`, `invalid-dots`, `numeric-only`, `reserved`, `confusable`, `taken`) i `DELETE /v1/service/accounts/{sub}` (204, idempotentne; usuwa skrzynkę świeżo założonego konta, gdy Home go nie zapisze; ten sam kod co `konto_usuniete`, 409 `legal-hold`). Osoba nie zakłada skrzynki osobistej: `POST /v1/me/mailboxes`, `GET /v1/me/mailboxes/availability` i `GET /v1/me/captcha` usunięto (ADR-0104, ADR-0094 zastąpiona).
 - Odpowiedzi skrzynek nie mają `probationUntil`; `quotaBytes` 0 oznacza brak przydziału (ADR-0101). Limitów wysyłki i tras `…/limits` nie ma.
 - Dziennik bezpieczeństwa (ADR-0093): `GET /v1/security-events` (token usługi), w portalu `GET /v1/platform/security-events`.
 - Webhooki Stalwarta do płaszczyzny sterowania: podpis HMAC (`WEBHOOK_SECRET`), limit ciała 8 MB.

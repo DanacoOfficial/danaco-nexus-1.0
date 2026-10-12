@@ -1,8 +1,21 @@
-import { Body, Controller, HttpCode, Logger, Param, Post, Res, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Logger,
+  Param,
+  Post,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiSecurity, ApiTags } from '@nestjs/swagger';
 import { StalwartError } from '@nexus-mail/stalwart-client';
 import type { Response } from 'express';
 import { z } from 'zod';
+import { APP_CONFIG, type AppConfig } from '../config.js';
 import { ControlPlaneStore } from '../database/store.js';
 import { Actor, BodySchema, parse } from '../http.js';
 import { AccountPurgeService } from '../mailboxes/account-purge.service.js';
@@ -39,7 +52,21 @@ function requireSubject(subject: string): string {
 @UseGuards(HomeServiceGuard)
 @Controller('v1/service/accounts')
 export class ServiceAccountsController {
-  constructor(private readonly mailboxes: MailboxesService) {}
+  constructor(
+    private readonly mailboxes: MailboxesService,
+    private readonly purge: AccountPurgeService,
+  ) {}
+
+  /**
+   * Removes the mailbox and every other trace of an account Home did not save after all (the same code as the
+   * event `konto_usuniete`, ADR-0102). 204 also for an account without data; 409 `legal-hold` under a hold.
+   */
+  @Delete(':sub')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Removes the data of an account Home did not save (idempotent)' })
+  async removeAccountData(@Param('sub') sub: string, @Actor() actor: string): Promise<void> {
+    await this.purge.purge(requireSubject(sub), actor);
+  }
 
   /**
    * Creates `<nazwa>@nexus.mail.pl` for the account: 201 with the mailbox, or 200 with the existing one when the
@@ -162,5 +189,36 @@ export class AccountEventsController {
       this.logger.log({ event: 'account-event', id: event.id, kind: event.zdarzenie, removed: 0 });
     }
     return { id: event.id, wykonano: true };
+  }
+}
+
+/**
+ * The single source of the name rules for Nexus Home (contract umowy/skrzynki): Home asks here whether
+ * `<nazwa>@PERSONAL_MAIL_DOMAIN` can go to a new account instead of keeping its own copy of the rules.
+ */
+@ApiTags('service')
+@ApiBearerAuth()
+@UseGuards(HomeServiceGuard)
+@Controller('v1/service/addresses')
+export class ServiceAddressesController {
+  constructor(
+    private readonly mailboxes: MailboxesService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+  ) {}
+
+  /**
+   * `powod` is null when the name is free, otherwise the code of the refusal: too-short, too-long,
+   * invalid-characters, invalid-dots, numeric-only, reserved, confusable or taken.
+   */
+  @Get(':nazwa')
+  @ApiOperation({ summary: 'Whether a name is free for a new account (contract umowy/skrzynki)' })
+  @ApiResponse({ status: 200, description: '{ dostepny, powod }.' })
+  @ApiResponse({ status: 401, description: 'Wrong service token.' })
+  async check(@Param('nazwa') nazwa: string): Promise<{ dostepny: boolean; powod: string | null }> {
+    if (nazwa.length < 1 || nazwa.length > 64) {
+      throw new DomainProblem(400, 'invalid-name', 'The name is malformed');
+    }
+    const result = await this.mailboxes.availability(nazwa, this.config.PERSONAL_MAIL_DOMAIN);
+    return { dostepny: result.available, powod: result.reasonCode };
   }
 }
