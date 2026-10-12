@@ -87,8 +87,7 @@ def _ustawienia(zasady: ZasadyDziecka) -> dict[str, Any]:
 
 
 def _minuty(godzina: Any) -> int | None:
-    """Godzina ``HH:MM`` jako minuty od północy (``24:00`` to koniec doby) albo ``None``, gdy zapis jest
-    błędny."""
+    """Godzina ``HH:MM`` jako minuty od północy (``24:00`` to koniec doby) albo ``None``, gdy zapis błędny."""
     dopasowanie = _GODZINA.match(godzina) if isinstance(godzina, str) else None
     if dopasowanie is None:
         return None
@@ -100,10 +99,9 @@ def sprawdz_godziny_dostepu(wartosc: Any) -> list[dict[str, Any]] | None:
     """Okna godzin dostępu dziecka w postaci z ADR-0060 albo ``None`` (bez limitu).
 
     ``None`` i pusta lista oznaczają brak limitu. Okno ma niepusty zbiór dni ISO (1 poniedziałek … 7
-    niedziela,
-    liczby całkowite bez powtórzeń), godzinę ``od`` wcześniejszą niż ``do`` w formacie ``HH:MM`` (``do`` może
-    być ``24:00``); okien jest najwyżej ``NAJWIECEJ_OKIEN_DOSTEPU``. Przeglądarka stosuje je w czasie
-    lokalnym.
+    niedziela, liczby całkowite bez powtórzeń), godzinę ``od`` wcześniejszą niż ``do`` w formacie ``HH:MM``
+    (``do`` może być ``24:00``); okien jest najwyżej ``NAJWIECEJ_OKIEN_DOSTEPU``. Przeglądarka stosuje je
+    w czasie lokalnym.
     """
     if wartosc is None or wartosc == []:
         return None
