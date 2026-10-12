@@ -11,8 +11,8 @@ import { useUi } from '../runtime/ui-context';
  * `assets/brand/logo-horizontal-*` that `pnpm run brand` copies (React Native picks the 1x, 2x or 3x file).
  */
 /* eslint-disable @typescript-eslint/no-require-imports */
-const LOGO_LIGHT: ImageSourcePropType = require('../../assets/brand/logo-horizontal-light.png');
-const LOGO_DARK: ImageSourcePropType = require('../../assets/brand/logo-horizontal-dark.png');
+const LOGO_LIGHT: ImageSourcePropType = require('../../assets/brand/logo-horizontal-light.png') as ImageSourcePropType;
+const LOGO_DARK: ImageSourcePropType = require('../../assets/brand/logo-horizontal-dark.png') as ImageSourcePropType;
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 function createStyles(theme: NativeTheme) {

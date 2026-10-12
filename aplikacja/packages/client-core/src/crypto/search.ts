@@ -37,7 +37,10 @@ export class ProtectedIndex {
     if (words.length === 0) return [];
     const all = await this.store.all('ProtectedText');
     return all
-      .filter((entry) => words.every((word) => String(entry['text'] ?? '').includes(word)))
+      .filter((entry) => {
+        const text = entry['text'];
+        return typeof text === 'string' && words.every((word) => text.includes(word));
+      })
       .map((entry) => entry.id);
   }
 

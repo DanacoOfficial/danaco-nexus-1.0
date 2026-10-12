@@ -166,7 +166,9 @@ export function CalendarsDialog({
                 setAccess(event.target.value as CalendarAccess);
               }}
             />
-            <Button variant="primary" disabled={address.trim() === ''} onClick={() => run(share)}>
+            <Button variant="primary" disabled={address.trim() === ''} onClick={() => {
+                run(share);
+              }}>
               {t('calendar.share')}
             </Button>
           </>

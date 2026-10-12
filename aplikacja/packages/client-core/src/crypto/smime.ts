@@ -80,9 +80,8 @@ export function parseCertificates(source: string | Uint8Array): pkijs.Certificat
 }
 
 function subjectText(name: pkijs.RelativeDistinguishedNames, oid: string): string {
-  return (
-    name.typesAndValues.find((entry) => entry.type === oid)?.value.valueBlock.value?.toString() ?? ''
-  );
+  const value: unknown = name.typesAndValues.find((entry) => entry.type === oid)?.value.valueBlock.value;
+  return typeof value === 'string' ? value : '';
 }
 
 /** Addresses a certificate is issued for: subject alternative names and the e-mail attribute of the subject. */
@@ -144,7 +143,7 @@ export interface Pkcs12Contents {
 export async function readPkcs12(file: Uint8Array, password: string): Promise<Pkcs12Contents> {
   const parsed = asn1js.fromBER(toBuffer(file));
   if (parsed.offset === -1) throw new CryptoError('invalid-key');
-  const passwordBuffer = new TextEncoder().encode(password).buffer as ArrayBuffer;
+  const passwordBuffer = new TextEncoder().encode(password).buffer;
   const certificates: pkijs.Certificate[] = [];
   const privateKeys: ArrayBuffer[] = [];
   try {
@@ -155,7 +154,9 @@ export async function readPkcs12(file: Uint8Array, password: string): Promise<Pk
     await authenticated.parseInternalValues({
       safeContents: authenticated.safeContents.map(() => ({ password: passwordBuffer })),
     });
-    for (const contents of authenticated.parsedValue?.safeContents ?? []) {
+    const opened = authenticated.parsedValue as { safeContents?: { value: pkijs.SafeContents }[] } | undefined;
+    const parsedContents = opened?.safeContents ?? [];
+    for (const contents of parsedContents) {
       for (const bag of contents.value.safeBags) {
         if (bag.bagId === OID.certBag) {
           const certBag = bag.bagValue as pkijs.CertBag;
@@ -179,7 +180,7 @@ export async function readPkcs12(file: Uint8Array, password: string): Promise<Pk
   }
   if (privateKeys.length === 0 || certificates.length === 0) throw new CryptoError('invalid-key');
   // The person's certificate is the one whose public key belongs to the private key; the rest is chain.
-  const ordered = await orderBySubject(certificates);
+  const ordered = orderBySubject(certificates);
   for (const privateKey of privateKeys) {
     const own = await firstMatching(ordered, pem('PRIVATE KEY', privateKey));
     if (own) {
@@ -237,7 +238,7 @@ async function firstMatching(certificates: pkijs.Certificate[], pkcs8Pem: string
 }
 
 /** Leaf first: the certificate that no other certificate of the set is issued by. */
-async function orderBySubject(certificates: pkijs.Certificate[]): Promise<pkijs.Certificate[]> {
+function orderBySubject(certificates: pkijs.Certificate[]): pkijs.Certificate[] {
   const issuers = new Set(certificates.map((certificate) => hexOf(certificate.issuer.toSchema().toBER(false))));
   const leaves = certificates.filter(
     (certificate) => !issuers.has(hexOf(certificate.subject.toSchema().toBER(false))) || certificates.length === 1,
@@ -355,7 +356,7 @@ export async function smimeVerify(signature: Uint8Array, data?: Uint8Array): Pro
       signerCertificateVerified: null,
       timestampSerial: null,
       certificatePath: [],
-    } as pkijs.SignedDataVerifyResult;
+    };
   }
   const certificate = outcome.signerCertificate ?? signedData.certificates?.find(
     (candidate): candidate is pkijs.Certificate => candidate instanceof pkijs.Certificate,

@@ -40,7 +40,7 @@ function addressesOf(userIds: readonly string[]): string[] {
 function algorithmName(key: OpenPgp.Key): string {
   const info = key.getAlgorithmInfo();
   const bits = info.bits ? ` ${String(info.bits)}` : '';
-  return `${String(info.algorithm)}${info.curve ? ` ${String(info.curve)}` : bits}`;
+  return `${info.algorithm}${info.curve ? ` ${info.curve}` : bits}`;
 }
 
 /** What a key is: addresses, owner, validity, strength. Throws `invalid-key` when the text is not a key. */
@@ -152,12 +152,13 @@ export async function pgpEncrypt(input: {
   const encryptionKeys = await Promise.all(input.recipients.map((armoredKey) => readPublic(armoredKey)));
   const signingKeys = input.sign ? await unlock(input.sign) : undefined;
   const message = await openpgp.createMessage({ binary: input.data });
-  return openpgp.encrypt({
+  // With `format: 'armored'` the library returns the text of the message.
+  return (await openpgp.encrypt({
     message,
     encryptionKeys,
     ...(signingKeys ? { signingKeys } : {}),
     format: 'armored',
-  });
+  })) as string;
 }
 
 async function readPublic(armoredKey: string): Promise<OpenPgp.PublicKey> {
@@ -229,7 +230,7 @@ export async function pgpDecrypt(input: {
       verificationKeys,
       format: 'binary',
     });
-    return { data: decrypted.data, signatures: await collect(decrypted.signatures) };
+    return { data: decrypted.data as Uint8Array, signatures: await collect(decrypted.signatures) };
   } catch {
     throw new CryptoError('damaged');
   }
@@ -240,7 +241,7 @@ export async function pgpSignDetached(data: Uint8Array, secret: SecretKeyInput):
   const openpgp = await loadOpenPgp();
   const signingKeys = await unlock(secret);
   const message = await openpgp.createMessage({ binary: data });
-  return openpgp.sign({ message, signingKeys, detached: true, format: 'armored' });
+  return (await openpgp.sign({ message, signingKeys, detached: true, format: 'armored' })) as string;
 }
 
 /**
@@ -253,6 +254,8 @@ export async function pgpMicalg(armoredSignature: string): Promise<string> {
     const signature = await openpgp.readSignature({ armoredSignature });
     const packet = signature.packets[0] as unknown as { hashAlgorithm?: number } | undefined;
     if (packet?.hashAlgorithm === undefined) return 'pgp-sha256';
+    // The packet gives the hash as a number; the library names it from its own table.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment
     return `pgp-${openpgp.enums.read(openpgp.enums.hash, packet.hashAlgorithm)}`;
   } catch {
     return 'pgp-sha256';
@@ -350,9 +353,9 @@ export function setupPassphrase(random: (size: number) => Uint8Array = (size) =>
 export async function pgpSetupMessage(secret: SecretKeyInput, setup: string): Promise<string> {
   const openpgp = await loadOpenPgp();
   const key = await openpgp.readPrivateKey({ armoredKey: secret.armored });
-  const inner = `${key.armor()}`;
+  const inner = key.armor();
   const message = await openpgp.createMessage({ text: inner });
-  const armored = await openpgp.encrypt({ message, passwords: [setup], format: 'armored' });
+  const armored = (await openpgp.encrypt({ message, passwords: [setup], format: 'armored' })) as string;
   return armored.replace(
     '-----BEGIN PGP MESSAGE-----',
     `-----BEGIN PGP MESSAGE-----\nPassphrase-Format: numeric9x4\nPassphrase-Begin: ${setup.slice(0, 2)}`,

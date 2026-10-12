@@ -282,7 +282,7 @@ export class ComposeSession {
     this.cancelAutosave = null;
     return this.serial(async () => {
       let draft;
-      let sealed: ProtectedMessage | null = null;
+      let sealed: ProtectedMessage | null;
       try {
         await this.prepareFields();
         draft = toDraftInput(this.fields, this.deps.identities);
