@@ -21,6 +21,8 @@ describe('settings page', () => {
     expect(textOf(element)).toContain('Personal');
     expect(textOf(element)).not.toContain('managed');
     expect(element.querySelector('nexus-appearance-section')).not.toBeNull();
+    expect(element.querySelector('nexus-backup-section')).not.toBeNull();
+    expect(element.querySelector('a[href="#settings-backup"]')).not.toBeNull();
     expect(textOf(element)).toContain('Signed in as ala@nexus.test');
     click(button(element, 'Manage account'));
     expect(bridge.opened).toEqual(['https://nexus.test/portal/konto']);

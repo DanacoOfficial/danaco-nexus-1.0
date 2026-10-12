@@ -76,7 +76,8 @@ sposób budowy do ustalenia. Chromium nie ma oficjalnej budowy macOS z Linuksa: 
 
 ## 4. Rekomendacja
 
-Wariant A, a do czasu zakupu wariant C dla pierwszego wydania. Podział pracy: budowa, podpis i notaryzacja na Macu
+Wariant A, a do czasu zakupu wariant C. Od decyzji z 12.10.2026 macOS nie należy do pierwszego wydania (Windows x64 i Android,
+[Platformy i formaty pierwszego wydania](0057-first-release-platforms.md)), więc wariant C dotyczy wydania macOS, nie pierwszego. Podział pracy: budowa, podpis i notaryzacja na Macu
 (`build.sh mac-arm64 chrome chrome/installer/mac`, potem `package-macos.sh mac-arm64`); pliki `.dmg` i sumy trafiają na serwer,
 gdzie powstaje wpis w katalogu wydań. Dwie architektury (`mac-arm64`, `mac-x64`) budowane są osobno, obraz uniwersalny nie jest
 potrzebny, bo serwer aktualizacji rozróżnia `arm64` i `x64`.

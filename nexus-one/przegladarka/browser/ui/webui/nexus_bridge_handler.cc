@@ -108,6 +108,7 @@ void NexusBridgeHandler::RegisterMessages() {
   add("deleteHistoryUrl", &NexusBridgeHandler::HandleDeleteHistoryUrl);
   add("listWorkspaces", &NexusBridgeHandler::HandleListWorkspaces);
   add("saveWorkspace", &NexusBridgeHandler::HandleSaveWorkspace);
+  add("importWorkspace", &NexusBridgeHandler::HandleImportWorkspace);
   add("openWorkspace", &NexusBridgeHandler::HandleOpenWorkspace);
   add("renameWorkspace", &NexusBridgeHandler::HandleRenameWorkspace);
   add("deleteWorkspace", &NexusBridgeHandler::HandleDeleteWorkspace);
@@ -685,6 +686,37 @@ void NexusBridgeHandler::HandleSaveWorkspace(const base::ListValue& args) {
     return;
   }
   Resolve(args[0], base::Value(std::move(*saved)));
+}
+
+// Restores a workspace from a profile backup: `[name, [{url, title, pinned}]]`.
+// The store keeps only web pages, so the same validation as for a saved
+// workspace applies; a workspace of that name is replaced.
+void NexusBridgeHandler::HandleImportWorkspace(const base::ListValue& args) {
+  const std::string* name = StringArg(args, 1);
+  const base::ListValue* tab_list =
+      args.size() > 2 && args[2].is_list() ? &args[2].GetList() : nullptr;
+  std::optional<base::DictValue> imported;
+  if (name && tab_list &&
+      tab_list->size() <= WorkspacesStore::kMaxTabsPerWorkspace) {
+    std::vector<WorkspacesStore::Tab> tabs;
+    for (const base::Value& entry : *tab_list) {
+      const base::DictValue* dict = entry.GetIfDict();
+      const std::string* spec = dict ? dict->FindString("url") : nullptr;
+      if (!spec || spec->size() > WorkspacesStore::kMaxUrlLength) {
+        continue;
+      }
+      const std::string* title = dict->FindString("title");
+      tabs.push_back({GURL(*spec), title ? *title : std::string(),
+                      dict->FindBool("pinned").value_or(false)});
+    }
+    imported = delegate_->Workspaces().Save(*name, tabs);
+  }
+  if (!imported) {
+    Reject(args[0], "invalid_request",
+           "Imported workspace needs a name and at least one web page");
+    return;
+  }
+  Resolve(args[0], base::Value(std::move(*imported)));
 }
 
 void NexusBridgeHandler::HandleOpenWorkspace(const base::ListValue& args) {

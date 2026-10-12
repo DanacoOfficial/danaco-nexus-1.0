@@ -17,15 +17,15 @@
 |---|---|
 | **Tytuł** | Platformy i formaty pierwszego wydania: Windows ARM64 i Linux arm64 |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Status decyzji** | Proponowana; wybór wariantu należy do właściciela |
+| **Status decyzji** | Przyjęta (decyzja właściciela z 12.10.2026): pierwsze wydanie to Windows x64 i Android; Linux, architektury ARM64 i macOS później |
 | **Odbiorcy** | właściciel produktu · wydawca przeglądarki |
-| **Przeznaczenie** | Opisuje stan przygotowania architektur ARM i trzy warianty zakresu pierwszego wydania z rekomendacją. |
-| **Zakres** | stan repozytorium dla Windows ARM64 i Linux arm64, warianty, rekomendacja, pytanie do właściciela |
+| **Przeznaczenie** | Ustala zakres pierwszego wydania (Windows x64 i Android) i opisuje stan przygotowania pozostałych platform, w tym architektur ARM, oraz stan już opublikowanych pakietów Linux. |
+| **Zakres** | zakres pierwszego wydania, stan repozytorium dla Windows ARM64 i Linux arm64, warianty rozważone, decyzja, skutki dla skryptów wydań i katalogu pobierania |
 | **Poza zakresem** | AppImage — [Brak formatu AppImage](0052-no-appimage.md); macOS — [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
 | **Dokumenty powiązane** | [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) · [Brak formatu AppImage](0052-no-appimage.md) · [Budowa Windows na serwerze Linux i maszyna testowa Windows](0039-windows-cross-build-and-test-machine.md) · [Blokady](../../BLOCKERS.md) |
 | **Źródła normatywne** | `przegladarka/build/args/win-arm64.gn` · `przegladarka/build/args/linux-arm64.gn` · `przegladarka/scripts/package-windows.sh` · `przegladarka/scripts/package.sh` · `infrastruktura/deploy/publish-windows.sh` · `infrastruktura/deploy/publish-packages.sh` |
-| **Zasada nadrzędna** | Do decyzji właściciela pierwsze wydanie obejmuje architektury x64 i arm64 na macOS oraz x64 na Windows i Linuksie. |
+| **Zasada nadrzędna** | Pierwsze wydanie obejmuje Windows x64 i Android; kod i pakiety pozostałych platform zostają w repozytorium, ale nie są częścią pierwszego wydania. |
 
 ---
 
@@ -34,10 +34,8 @@
 1. [Kontekst](#1-kontekst)
 2. [Stan repozytorium](#2-stan-repozytorium)
 3. [Warianty](#3-warianty)
-4. [Rekomendacja](#4-rekomendacja)
-5. [Do właściciela](#5-do-właściciela)
-
----
+4. [Decyzja właściciela](#4-decyzja-właściciela)
+5. [Skutki dla wydań i stan opublikowanych pakietów](#5-skutki-dla-wydań-i-stan-opublikowanych-pakietów)
 
 ## 1. Kontekst
 
@@ -70,16 +68,21 @@ Linuksem arm64 (strefa `windows` to x64 w KVM).
 
 ---
 
-## 4. Rekomendacja
+## 4. Decyzja właściciela
 
-Wariant 1 dla pierwszego wydania; Windows ARM64 jako pierwszy kolejny krok (kod pakowania jest gotowy), Linux arm64 po zgłoszeniu
-potrzeby.
+Pierwsze wydanie obejmuje Windows x64 i Android (12.10.2026). Linux (x64 i arm64), Windows ARM64 i macOS (x64 i arm64) wchodzą w późniejszych wydaniach; warianty ARM zostają do czasu zdobycia sprzętu do prób
+([Blokady](../../BLOCKERS.md)). Z wariantów powyżej wybrano rozwiązanie węższe niż wariant 1: do pierwszego wydania nie należy też Linux ani macOS.
 
 ---
 
-## 5. Do właściciela
+## 5. Skutki dla wydań i stan opublikowanych pakietów
 
-Wybór wariantu. Dla wariantów 2 i 3: dostęp do sprzętu ARM do prób ([Blokady](../../BLOCKERS.md)).
+- Skrypty `publish-packages.sh` (Linux), `package-macos.sh` i opis ARM zostają w kodzie bez zmian; nie są częścią pierwszego wydania i nie uruchamia się ich przy jego publikacji.
+- Wykaz pobrań dla strony produktu (`wydania.json`, `katalog-wydan.py strona`) obejmuje pliki Windows; wpisy Linux i macOS pojawią się dopiero z ich wydaniami, więc strona produktu na początku pokazuje pobieranie tylko dla Windows i Androida.
+- Android jest dystrybuowany przez Google Play (ścieżka wewnętrzna) i jako APK z serwera ([Android — plan](../android-plan.md)); opublikowanie wymaga zasobów z [Blokady](../../BLOCKERS.md). Do wysyłki do Google Play jest `publish-play.sh`; skryptu publikującego APK na serwer aktualizacji ani wpisu Androida w wykazie pobrań (`katalog-wydan.py`) nie ma i trzeba je dopisać przed pierwszym wydaniem.
+- Stan na 12.10.2026: repozytorium apt i dnf Nexus One **jest już opublikowane** w katalogu `releases/nexus-one/repo` i serwowane przez serwer aktualizacji pod `https://api.danaco-nexus.pl/nexus-one2/update/repo/` (odpowiedź 200 dla `nexus-one.repo`).
+  Zawiera pakiety `.deb` 154.0.8037.57, 154.0.8037.1002 i 154.0.8037.1003 oraz `.rpm` 154.0.8037.1002 i 154.0.8037.1003, podpisane kluczem OpenPGP pakietów. Wydania 1004 i nowszego tam nie ma, a katalog wydań Omaha obu etapów jest pusty. Czy repozytorium zostaje
+  dostępne publicznie do czasu wydania Linuksa, decyduje właściciel; w tej decyzji nic nie zostało usunięte ani wyłączone.
 
 ---
 

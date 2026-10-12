@@ -147,6 +147,16 @@ export class PreviewBridge implements BrowserBridge {
     this.data.workspaces.push(workspace);
     return structuredClone(workspace);
   }
+  async importWorkspace(name: string, tabs: Workspace['tabs']): Promise<Workspace> {
+    const workspace: Workspace = {
+      id: `w${++this.ids}`,
+      name,
+      updatedAt: new Date().toISOString(),
+      tabs: structuredClone(tabs),
+    };
+    this.data.workspaces.push(workspace);
+    return structuredClone(workspace);
+  }
   async openWorkspace(id: string) {
     console.log('openWorkspace', id);
   }
