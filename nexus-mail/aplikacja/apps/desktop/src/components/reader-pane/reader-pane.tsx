@@ -11,9 +11,13 @@ import {
 } from '@nexus-mail/design-system/web';
 import {
   type AttachmentView,
+  calendarZone,
+  createEventFromMessage,
+  createTaskFromMessage,
   displayName,
   describeError,
   phishingReport,
+  plannerCalendar,
   receiptAction,
   safeFileName,
   sourceText,
@@ -75,7 +79,9 @@ function Conversation({
   onProblem,
   tools,
 }: ReaderPaneProps & { selected: Pick<Email, 'id' | 'threadId'> }) {
-  const { account, ownAccount, replica, translator, mailRevision, identities, userSettings, openCompose } = useApp();
+  const { account, ownAccount, replica, translator, mailRevision, identities, userSettings, openCompose, collaboration } =
+    useApp();
+  const planner = collaboration.planner;
   const t = translator.t;
   const [source, setSource] = useState<string | null>(null);
   const [receiptDone, setReceiptDone] = useState<ReadonlySet<string>>(new Set());
@@ -221,6 +227,24 @@ function Conversation({
       onProblem(t('mail.phishingReported'));
     },
     [onAction, onProblem, openCompose, t, userSettings.phishingReportAddress],
+  );
+
+  /** A task or an hour-long event named after the message, in the default calendar (works from the copy without a connection). */
+  const createFromMessage = useCallback(
+    async (kind: 'task' | 'event', from: MessageView) => {
+      if (!planner) return;
+      try {
+        const calendar = plannerCalendar(planner);
+        const subject = from.subject ?? t('mail.noSubject');
+        const zone = calendarZone(userSettings, Intl.DateTimeFormat().resolvedOptions().timeZone);
+        if (kind === 'task') await createTaskFromMessage(calendar, subject, zone);
+        else await createEventFromMessage(calendar, subject, new Date(), zone);
+        onProblem(t(kind === 'task' ? 'mail.taskCreated' : 'mail.eventCreated'));
+      } catch {
+        onProblem(t('mail.itemFailed'));
+      }
+    },
+    [planner, userSettings, onProblem, t],
   );
 
   const wanted = view ? receiptAction(userSettings.receiptPolicy, view) : 'none';
@@ -401,6 +425,24 @@ function Conversation({
             >
               {t('mail.reportPhishing')}
             </ToolbarButton>
+            {planner ? (
+              <>
+                <ToolbarButton
+                  onClick={() => {
+                    void createFromMessage('task', view);
+                  }}
+                >
+                  {t('mail.createTask')}
+                </ToolbarButton>
+                <ToolbarButton
+                  onClick={() => {
+                    void createFromMessage('event', view);
+                  }}
+                >
+                  {t('mail.createEvent')}
+                </ToolbarButton>
+              </>
+            ) : null}
             {onNote ? (
               <ToolbarButton
                 onClick={() => {

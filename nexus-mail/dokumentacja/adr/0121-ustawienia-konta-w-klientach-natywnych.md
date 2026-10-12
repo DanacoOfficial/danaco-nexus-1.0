@@ -26,9 +26,10 @@ ostrzeżenia), kalendarz używał strefy urządzenia i poniedziałku, a nowe wyd
 5. Kalendarz: strefa (`calendarZone`), pierwszy dzień tygodnia i przypomnienie nowego wydarzenia z konta w widokach kalendarza,
    zadań, karcie zaproszenia i asystencie.
 6. Nadawca, od którego zaczyna się nowa wiadomość (`defaultIdentityId`), obowiązuje także na telefonie (desktop miał go wcześniej).
-7. Ustawienia: desktop ma działy „Wysyłanie” i „Kalendarz”, telefon podekrany o tych samych nazwach. Wygląd, układ okna i widok
+7. Zadanie i wydarzenie z wiadomości (`createTaskFromMessage`, `createEventFromMessage`, wcześniej tylko w webmailu) są w czytniku desktopu i telefonu; kod przeniesiono do `client-core`.
+8. Ustawienia: desktop ma działy „Wysyłanie” i „Kalendarz”, telefon podekrany o tych samych nazwach. Wygląd, układ okna i widok
    rozmów oraz skróty klawiszowe desktopu pozostają ustawieniami urządzenia: desktop i telefon mają własny układ.
-8. Wylogowanie zapomina także te dane w pamięci aplikacji (`forgetRememberedData`); wcześniej desktop zostawiał tożsamości i
+9. Wylogowanie zapomina także te dane w pamięci aplikacji (`forgetRememberedData`); wcześniej desktop zostawiał tożsamości i
    kategorie.
 
 ## Skutki
