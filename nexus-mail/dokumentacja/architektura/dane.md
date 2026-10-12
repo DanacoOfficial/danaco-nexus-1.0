@@ -92,7 +92,7 @@ Po usunięciu konta w Home Nexus Mail usuwa dane osoby od razu. Robi to zdarzeni
 | Urządzenia powiadomień, unieważnienia, wiersz konta | `push_devices`, `session_revocations`, `mail_accounts` | usunięte |
 | Wpisy audytu, śladu i dziennika bezpieczeństwa o koncie | `audit_log`, `message_trace`, `security_events` | usunięte; zostaje jeden wpis `account.purge` bez danych osoby |
 
-Blokada prawna skrzynki wstrzymuje całe usunięcie (odpowiedź 409), a Home ponawia zdarzenie. Poza zakresem usunięcia zostają: sesje BFF w Valkey (wygasają same), dzienniki procesów
+Skrzynka pod blokadą prawną zostaje z pocztą, aliasami i wpisami swoich adresów (odpowiedź 409, a Home ponawia zdarzenie), reszta konta jest usunięta od razu ([ADR-0110](../adr/0110-blokada-prawna-przy-usunieciu-konta.md)). Poza zakresem usunięcia zostają: sesje BFF w Valkey (wygasają same), dzienniki procesów
 oraz członkostwo adresu na cudzych listach dystrybucyjnych.
 
 ---

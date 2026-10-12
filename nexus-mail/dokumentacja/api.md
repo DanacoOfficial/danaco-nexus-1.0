@@ -81,8 +81,8 @@ Trasy służą Nexus Home i są osiągalne tylko po pętli zwrotnej hosta; brama
 |---|---|---|---|
 | `POST /v1/service/accounts/{sub}/mailbox` | token z `HOME_SERVICE_TOKENS` | `{ nazwa, nazwa_wyswietlana? }` | 201 albo 200 `{ id, adres, sub }`; 409 `konto_ma_skrzynke`; 409 `adres_zajety`; 422 `nazwa_niezgodna`; 503 `serwer_poczty_niedostepny`; 401; 429 |
 | `GET /v1/service/addresses/{nazwa}` | token z `HOME_SERVICE_TOKENS` | — | 200 `{ dostepny, powod }`; powód to kod reguły: `too-short`, `too-long`, `invalid-characters`, `invalid-dots`, `numeric-only`, `reserved`, `confusable`, `taken` |
-| `DELETE /v1/service/accounts/{sub}` | token z `HOME_SERVICE_TOKENS` | — | 204 (powtórzenie też 204); 409 `legal-hold`; usuwa skrzynkę i dane konta, gdy Home nie zapisał konta; ten sam kod co zdarzenie `konto_usuniete` |
-| `POST /wewnetrzne/zdarzenia-konta` | nagłówek `X-Nexus-Sekret` z `HOME_EVENT_SECRETS` | `{ id, zdarzenie, sub, czas, plan_docelowy?, limity? }`; `zdarzenie` to `konto_usuniete` albo `dane_ponad_plan_do_usuniecia` | 200 `{ id, wykonano }`; 401; 409 `legal-hold` (Home ponawia); 422 |
+| `DELETE /v1/service/accounts/{sub}` | token z `HOME_SERVICE_TOKENS` | — | 204 (powtórzenie też 204); 409 `legal-hold` (skrzynka pod blokadą zostaje, reszta konta jest usunięta); usuwa skrzynkę i dane konta, gdy Home nie zapisał konta; ten sam kod co zdarzenie `konto_usuniete` |
+| `POST /wewnetrzne/zdarzenia-konta` | nagłówek `X-Nexus-Sekret` z `HOME_EVENT_SECRETS` | `{ id, zdarzenie, sub, czas, plan_docelowy?, limity? }`; `zdarzenie` to `konto_usuniete` albo `dane_ponad_plan_do_usuniecia` | 200 `{ id, wykonano }`; 401; 409 `legal-hold` (skrzynka pod blokadą zostaje, reszta konta jest usunięta, Home ponawia; ADR-0110); 422 |
 
 Osoba nie zakłada skrzynki osobistej w Nexus Mail: trasy `POST /v1/me/mailboxes`, `GET /v1/me/mailboxes/availability` i `GET /v1/me/captcha` nie istnieją
 ([ADR-0104](adr/0104-wycofanie-captchy-i-samoobslugi-skrzynek.md)).

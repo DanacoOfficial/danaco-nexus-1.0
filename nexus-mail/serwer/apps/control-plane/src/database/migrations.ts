@@ -330,7 +330,7 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
     `,
   },
   {
-    // Decision 37 of the owner: no plan-dependent limits on sending, receiving or using a mailbox (ADR-0101).
+    // No plan-dependent limits on sending, receiving or using a mailbox (ADR-0101).
     // The per-sender limits and the new-account probation period are gone with their data.
     id: '0016_remove_plan_limits',
     sql: `
