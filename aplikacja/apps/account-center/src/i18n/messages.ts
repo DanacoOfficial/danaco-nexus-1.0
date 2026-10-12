@@ -24,7 +24,8 @@ const pl = {
     'Skrzynka pocztowa powstaje razem z kontem Nexus: przy rejestracji w Nexus Home konto dostaje adres kończący się na @nexus.mail.pl, który jest też Twoim loginem do poczty.',
   noMailboxHint:
     'Jeśli konto zostało założone przed chwilą, odśwież stronę za moment. Aliasy, grupy i własne domeny dodasz, gdy skrzynka będzie gotowa.',
-  registerAccount: 'Załóż konto Nexus',
+  registerAccount: 'Załóż konto w Nexus Home',
+  opensHome: 'otwiera stronę Nexus Home',
   signedOutRegister: 'Nie masz konta Nexus? Załóż je — razem z kontem dostaniesz skrzynkę @nexus.mail.pl.',
   aliases: 'Aliasy',
   newAlias: 'Nowy alias',
@@ -143,7 +144,8 @@ const en: Record<MessageKey, string> = {
     'A mailbox is created together with the Nexus account: at registration in Nexus Home the account gets an address ending in @nexus.mail.pl, which is also your mail sign-in.',
   noMailboxHint:
     'If the account was created a moment ago, refresh in a little while. You can add aliases, groups and custom domains once the mailbox is ready.',
-  registerAccount: 'Create a Nexus account',
+  registerAccount: 'Create an account in Nexus Home',
+  opensHome: 'opens the Nexus Home page',
   signedOutRegister: 'No Nexus account yet? Create one — the account comes with an @nexus.mail.pl mailbox.',
   aliases: 'Aliases',
   newAlias: 'New alias',
