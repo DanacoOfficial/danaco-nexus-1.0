@@ -19,6 +19,7 @@ Koordynator wdrożenia i administrator (konto `admin`, kroki administracyjne prz
 | `wydania/` | haki wydań wspólnych skryptów | zespół (git) | tak |
 | `konta-startowe.json.wzor` | wzór listy kont startowych (adres i plan, bez haseł) | zespół (git) | tak |
 | `nexus-home-cli.sh` | `nexus-home-cli` wersji z konfiguracją etapu, na koncie usług | zespół (git) | tak |
+| `wykaz-nexus-one.py` | sprawdza i kopiuje wykaz pobrań Nexus One (`wydania.json`) do `strona/pobieranie/nexus-one.json` | zespół (git) | tak |
 | `stripe-zaloz-produkty.py` | produkty i ceny brutto planów w Stripe, funkcją wspólną z poleceniem `subskrypcje-brutto` ([Plany i płatności](../dokumentacja/platnosci/plany-i-platnosci.md)) | zespół (git) | tak |
 | `zainstaluj-etap.sh` | instalacja etapu: katalogi, `nexus-home.env`, `sekrety.env`, rola i baza PostgreSQL, schemat | zespół (git) | tak |
 

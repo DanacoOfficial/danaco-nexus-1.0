@@ -196,7 +196,7 @@ ma te same bajty, co ma odbiorca, i jest inny niż sekrety pozostałych tras.
 |---|---|
 | 200, 202, 204 | dostarczone |
 | 401, 403, inne kody, błąd połączenia | ponowienie po 1, 10 i 60 minutach, potem co godzinę |
-| 409 (na przykład `legal-hold` skrzynki w Mail) | wstrzymanie: ponowienie raz na dobę, bez alarmu |
+| 409 (na przykład `legal-hold` skrzynki w Mail: reszta konta usunięta, zostaje skrzynka) | wstrzymanie: ponowienie raz na dobę do zdjęcia blokady, bez alarmu; po zdjęciu Mail usuwa skrzynkę i potwierdza |
 | 400, 404, 410, 422 | odmowa trwała: wpis „odrzucone”, kontrola zwraca kod 1; po poprawie odbiorcy `ponow` próbuje jeszcze raz |
 
 ### 6.2 Zachowanie danych po braku opłaty
@@ -280,6 +280,8 @@ tekstem statycznym) oraz teksty „w przygotowaniu” w `platnosci/plany.py` (pl
 `/nexus-mail` pokazuje wejście do poczty sama, z tego samego wpisu `NEXUS_HOME_APLIKACJE_WEJSCIA` co
 panel; ręcznie zostają w niej tylko stany aplikacji na komputer i telefon
 (`strona/nexus-mail.html`, sekcja `#aplikacje`).
+
+Wykaz pobrań Nexus One (Windows x64 i Android: pliki `metainstalator`, `instalator`, `apk` oraz wpis `sklep` z adresem `https` Google Play) trafia na stronę po publikacji skryptami Nexus One (`katalog-wydan.py strona`): `deploy/wykaz-nexus-one.py ŚCIEŻKA/wydania.json` sprawdza wpisy (adres `https`, suma SHA-256 i rozmiar plików) i zapisuje `strona/pobieranie/nexus-one.json`; zmianę zatwierdza się w repozytorium i wydaje razem z kolejną wersją Home (strona działa z niezmiennej wersji). Instalatory Windows nie są podpisane, strona mówi o tym wprost. Powrót logowania Androida (`/oauth/nexus-one/android`, klient `nexus-one-android`) wymaga na domenie głównej pliku `/.well-known/assetlinks.json` z odciskami podpisu aplikacji; plik podaje API Nexusa po uzupełnieniu odcisków przez właściciela, a brama musi kierować tę ścieżkę do niego.
 
 ---
 
