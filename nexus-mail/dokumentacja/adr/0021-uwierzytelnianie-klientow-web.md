@@ -26,7 +26,7 @@ i `WebSocket` nie wysyłają nagłówka `Authorization`.
 
 ## Decyzja
 
-**Backend-for-frontend.** Każda aplikacja web ma trasy serwerowe Next.js:
+**Warstwa serwerowa klienta (BFF).** Każda aplikacja web ma trasy serwerowe Next.js:
 
 - `/auth/login` — PKCE (S256), `state`, `nonce` w podpisanym ciasteczku krótkotrwałym; przekierowanie do
   Nexus Accounts z zasobami `urn:nexus:mail` i `urn:nexus:accounts`.

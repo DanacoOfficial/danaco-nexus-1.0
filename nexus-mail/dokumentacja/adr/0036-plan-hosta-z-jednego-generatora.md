@@ -30,4 +30,4 @@ Klucz API konta `administrator` powstaje w trybie recovery (`zarzadzanie.py kluc
 
 - Zmiana planu hosta to zmiana środowiska, `render-host-plan.sh` i commit obu repozytoriów.
 - Nazwy pól `SieveUserInterpreter` i zachowanie `MtaOutboundThrottle` bez klucza wymagają potwierdzenia na żywym serwerze (`plan.py sprawdz --schemat`).
-- Przełączenie katalogu na hoście wymaga wcześniejszego rozstrzygnięcia, kto zakłada skrzynki `@nexus.mail.pl` (PL-020): po przełączeniu Stalwart odmawia ustawiania poświadczeń.
+- Przełączenie katalogu na hoście wymaga wcześniejszego rozstrzygnięcia, kto zakłada skrzynki `@nexus.mail.pl` (rozstrzygnięte w [ADR-0100](0100-skrzynka-osobista-zaklada-home.md): zakłada Nexus Home): po przełączeniu Stalwart odmawia ustawiania poświadczeń.

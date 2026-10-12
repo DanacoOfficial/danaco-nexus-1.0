@@ -7,7 +7,7 @@ Wpisy generuje release-please z commitów Conventional Commits.
 
 ### Removed
 
-- Trasy `GET/PUT /v1/organizations/{org}/limits` i `GET/PUT /v1/mailboxes/{id}/limits` oraz typ `SendingLimits`: poczta bez limitów wysyłania zależnych od planu (decyzja 37, ADR-0101).
+- Trasy `GET/PUT /v1/organizations/{org}/limits` i `GET/PUT /v1/mailboxes/{id}/limits` oraz typ `SendingLimits`: poczta bez limitów wysyłania zależnych od planu (decyzja właściciela o poczcie bez limitów, ADR-0101).
 
 ## [Unreleased]
 

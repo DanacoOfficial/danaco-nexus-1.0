@@ -3,7 +3,7 @@
 - Status: zastąpiona przez ADR-0073 (11.10.2026): brama modeli i Ollama usunięte, asystent wyłącznie przez asystenta Nexusa
 - Data: 2026-10-11
 - Zmienia: ADR-0024 (punkt 1 i 6: dostawcy modeli oraz tryb lokalny); reszta ADR-0024 obowiązuje
-- Spełnia: wymóg ADR-0043 repozytorium Nexus One („ten sam asystent we wszystkich aplikacjach”), PL-021
+- Spełnia: wymóg ADR-0043 repozytorium Nexus One („ten sam asystent we wszystkich aplikacjach”)
 - Dotyczy: `asystent/`, `aplikacja/apps/web`, `infrastruktura/compose`
 
 ## Kontekst
@@ -45,7 +45,7 @@ Wariant B.
   `DATA-<losowy>`…`END-<losowy>`, znaczniki w treści są usuwane; model proponuje akcje w bloku ```nexus-actions```,
   walidowanym schematem — nieznane rodzaje, odwołania do wydarzeń i kategorii spoza żądania są odrzucane, a każda
   propozycja ma `requiresConfirmation: true`; klient niczego nie zmienia bez potwierdzenia osoby.
-- Usunięcie `ONE/asystent` i `ONE/chmura` (PL-021, wycofane usługi NestJS) należy do repozytorium Nexus One i nie jest
+- Usunięcie `ONE/asystent` i `ONE/chmura` (wycofane usługi NestJS) należy do repozytorium Nexus One i nie jest
   częścią tej zmiany.
 
 ## Konsekwencje

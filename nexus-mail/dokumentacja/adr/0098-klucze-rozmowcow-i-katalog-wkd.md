@@ -7,7 +7,7 @@
 
 ## Kontekst
 
-Aby zaszyfrować wiadomość, trzeba znać klucz publiczny adresata. Serwer (W1) wystawia katalog WKD pod
+Aby zaszyfrować wiadomość, trzeba znać klucz publiczny adresata. Serwer wystawia katalog WKD pod
 `openpgpkey.<domena>` i trasę `/v1/me/openpgp-keys/{adres}` (GET/PUT/DELETE) do publikacji kluczy własnych adresów.
 
 ## Decyzja
