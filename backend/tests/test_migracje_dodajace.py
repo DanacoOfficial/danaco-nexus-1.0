@@ -21,6 +21,10 @@ POCZATKOWA = "0001"
 ZABRONIONE = frozenset(
     {"drop_column", "drop_table", "drop_index", "drop_constraint", "alter_column", "rename_table"}
 )
+#: Zakaz `execute` został zawężony do poleceń niszczących, bo rewizje `0005` (audyt: `UPDATE` terminów kluczy, wyzwalacz
+#: `CREATE TRIGGER`) i `0006` (flaga trybu ostrzegawczego: `UPDATE` istniejących kluczy) muszą wykonać dane SQL. Reguła
+#: „tylko dodaje” dotyczy utraty danych i zgodności wstecznej: dodanie flagi albo terminu nie usuwa niczego, a starsza
+#: wersja kodu ignoruje nowe kolumny. `DROP`, `ALTER`, `DELETE`, `TRUNCATE` i `RENAME` nadal są zabronione.
 #: Polecenia SQL (`execute`) niszczące albo zmieniające istniejące obiekty; `UPDATE` nowych kolumn, `INSERT` i `CREATE` są dozwolone.
 ZABRONIONE_SLOWA_SQL = frozenset({"DROP", "ALTER", "DELETE", "TRUNCATE", "RENAME"})
 

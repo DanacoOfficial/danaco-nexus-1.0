@@ -26,6 +26,7 @@ def _token(home: Any, *, typ: str = "logout+jwt", aud: str = KLIENT, **pola: Any
         "iss": ADRES,
         "aud": aud,
         "iat": int(time.time()),
+        "exp": int(time.time()) + 300,
         "jti": secrets.token_urlsafe(8),
         "events": {EVENT_WYLOGOWANIA: {}},
         **pola,
@@ -96,4 +97,8 @@ def test_odrzucone_tokeny_wylogowania(client: TestClient, home: Any, settings: A
     assert _wyslij(client, _token(home, sub=sub, nonce="x")) == 400, "nonce jest zabronione"
     assert _wyslij(client, _token(home, sub=sub, events={})) == 400, "brak zdarzenia wylogowania"
     assert _wyslij(client, _token(home)) == 400, "brak sub i sid"
+    teraz = int(time.time())
+    assert _wyslij(client, _token(home, sub=sub, iat=teraz - 3 * 3600, exp=teraz + 300)) == 400, "iat starszy niż 2 h"
+    assert _wyslij(client, _token(home, sub=sub, iat=teraz + 3600, exp=teraz + 7200)) == 400, "iat z przyszłości"
+    assert _wyslij(client, _token(home, sub=sub, exp=teraz - 10)) == 400, "token wygasły"
     assert _liczba_sesji(settings) == 1

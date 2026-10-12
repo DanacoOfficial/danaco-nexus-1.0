@@ -491,7 +491,8 @@ ani nie zakłada kont próbnych.
 - Odbiorca wylogowania jednokrotnego z Home (back-channel logout, umowa kont `umowy/konta/openapi.yaml`, webhook
   `wylogowanieZaplecza`): `POST /api/auth/home/wylogowanie-zaplecza`, pole formularza `logout_token`, bez sesji i bez
   nagłówka `X-Nexus-Request`. Nexus sprawdza podpis (JWKS Home, ES256), `typ=logout+jwt`, `iss`, `aud` (klient
-  `nexus-web`), zdarzenie wylogowania i brak `nonce`, przyjmuje każde `jti` tylko raz (Valkey, doba) i odpowiada 200;
+  `nexus-web`), zdarzenie wylogowania, obecność `exp` i brak `nonce`, odrzuca token z `iat` starszym niż dwie godziny (okno zgodne z
+  ponowieniami Home) albo z przyszłości (zapas zegara 5 minut), przyjmuje każde `jti` tylko raz (Valkey, doba) i odpowiada 200;
   odrzucony token dostaje 400 (Home nie ponawia). Przy `sid` kończy tę sesję (sesje przeglądarki, których `id_token`
   niesie ten `sid`, pamiętaną decyzję o rodzinie tokenu i hasła aplikacji chmury jej urządzenia), przy samym `sub` —
   wszystkie sesje i pamiętane decyzje konta oraz hasła chmury jego urządzeń. Adres trzeba zarejestrować w wykazie

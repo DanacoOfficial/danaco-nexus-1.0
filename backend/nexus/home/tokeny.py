@@ -75,6 +75,10 @@ async def zweryfikuj_id_token(settings: Settings, token: str, nonce: str) -> dic
     return dane
 
 
+#: Okno zgodne z nadawcą (Home ponawia wysyłkę po 1, 10 i 60 minutach i porzuca ją; odbiorcy nie przyjmują tokenu
+#: starszego niż dwie godziny — ``nexus_home/wylogowanie_zaplecza.py``). Zapas zegara dla ``iat`` z przyszłości.
+NAJSTARSZY_TOKEN_WYLOGOWANIA_S = 2 * 3600
+ZAPAS_ZEGARA_S = 300
 TYP_WYLOGOWANIA = "logout+jwt"
 EVENT_WYLOGOWANIA = "http://schemas.openid.net/event/backchannel-logout"
 
@@ -99,10 +103,13 @@ async def zweryfikuj_wylogowanie(settings: Settings, token: str) -> dict[str, An
             algorithms=[ALGORYTM],
             issuer=settings.home_wystawca_tokenow,
             audience=settings.home_klient,
-            options={"require": ["iss", "aud", "iat", "jti"]},
+            options={"require": ["iss", "aud", "iat", "exp", "jti"]},
         )
     except jwt.PyJWTError as blad:
         raise BladTokenu(str(blad)) from blad
+    wiek_s = time.time() - float(dane["iat"])
+    if wiek_s > NAJSTARSZY_TOKEN_WYLOGOWANIA_S or wiek_s < -ZAPAS_ZEGARA_S:
+        raise BladTokenu("Token wylogowania spoza dozwolonego okna czasu (iat).")
     zdarzenia = dane.get("events")
     if not isinstance(zdarzenia, dict) or EVENT_WYLOGOWANIA not in zdarzenia:
         raise BladTokenu("Token nie niesie zdarzenia wylogowania.")
