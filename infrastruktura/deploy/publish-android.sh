@@ -127,8 +127,9 @@ keystore="${NEXUS_ONE_ANDROID_APK_KEYSTORE:-${secrets}/android-apk.p12}"
 password="${NEXUS_ONE_ANDROID_APK_PASSWORD_FILE:-${secrets}/android-apk-haslo}"
 release_certificate=
 if [[ -r "${keystore}" && -r "${password}" ]]; then
-  release_certificate="$(keytool -list -keystore "${keystore}" -storepass:file "${password}" -alias "${alias}" |
-    sed -n 's/^Certificate fingerprint (SHA-256): //p' | tr -d ':' | tr 'A-F' 'a-f')"
+  # A keytool error (wrong alias or password) leaves the fingerprint empty, which the checks below treat as unreadable.
+  release_certificate="$(keytool -list -keystore "${keystore}" -storepass:file "${password}" -alias "${alias}" 2>/dev/null |
+    sed -n 's/^Certificate fingerprint (SHA-256): //p' | tr -d ':' | tr 'A-F' 'a-f' || true)"
 fi
 if [[ -z "${release_certificate}" ]]; then
   [[ "${stage}" == przedsionek ]] || {
@@ -146,7 +147,9 @@ fi
 
 stage_dir="${repo}/android/${stage}"
 mkdir -p "${stage_dir}"
-cp -f "${apk}" "${sums}" "${stage_dir}/"
+cp -f "${apk}" "${stage_dir}/"
+# The sums of the stage list only the file the stage serves (the packaging sums also name the AAB, which stays out).
+(cd "${stage_dir}" && sha256sum "${apk##*/}" >"SHA256SUMS-${variant}")
 
 if [[ "${stage}" == produkcja && "${variant}" == android-arm64 ]]; then
   notes=()
