@@ -96,6 +96,16 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0097-ochrona-kluczy-prywatnych-w-klientach.md` | ADR-0097: Ochrona kluczy prywatnych w klientach — hasło, klucz urządzenia, wymuszona kopia | zespół (git) | tak |
 | `0098-klucze-rozmowcow-i-katalog-wkd.md` | ADR-0098: Klucze rozmówców — Autocrypt, WKD i publikacja własnego klucza | zespół (git) | tak |
 | `0099-ochrona-danych-lokalnych-w-klientach.md` | ADR-0099: Ochrona danych lokalnych — kopia zapieczętowana at rest, CSP i uprawnienia desktopu | zespół (git) | tak |
+| `0100-skrzynka-osobista-zaklada-home.md` | ADR-0100: Skrzynkę osobistą zakłada Nexus Home (trasa usługowa), bez samoobsługi | zespół (git) | tak |
+| `0101-poczta-bez-limitow-planu.md` | ADR-0101: Poczta bez limitów zależnych od planu — granica zabezpieczeń | zespół (git) | tak |
+| `0102-usuniecie-konta-home.md` | ADR-0102: Usunięcie konta Home — natychmiastowe usunięcie danych Nexus Mail | zespół (git) | tak |
+| `0103-dane-ponad-plan-bezplatny.md` | ADR-0103: Dane ponad plan bezpłatny — poczta zostaje | zespół (git) | tak |
+| `0104-wycofanie-captchy-i-samoobslugi-skrzynek.md` | ADR-0104: Wycofanie captchy i samoobsługowego zakładania skrzynek (zastępuje ADR-0094) | zespół (git) | tak |
+| `0105-account-center-bez-zakladania-skrzynki.md` | ADR-0105: Account Center nie zakłada skrzynki — konto Nexus Home jest skrzynką (decyzje 33, 34) | zespół (git) | tak |
+| `0106-panel-administratora-konta-osobiste-tylko-zarzadzanie.md` | ADR-0106: Panel administratora — konta osobiste tylko wyszukiwane i zarządzane (decyzje 33, 34) | zespół (git) | tak |
+| `0107-panele-bez-limitow-wysylki-odbioru-i-przydzialu.md` | ADR-0107: Panele bez limitów wysyłki, odbioru i przydziału zależnych od planu (decyzje 37, 42) | zespół (git) | tak |
+| `0108-rejestracja-konta-z-aplikacji-mail.md` | ADR-0108: Rejestracja konta z aplikacji Mail to rejestracja w Nexus Home | zespół (git) | tak |
+| `0109-poczta-bez-limitow-w-klientach.md` | ADR-0109: Poczta bez limitów w klientach | zespół (git) | tak |
 
 ## Sprzątanie
 

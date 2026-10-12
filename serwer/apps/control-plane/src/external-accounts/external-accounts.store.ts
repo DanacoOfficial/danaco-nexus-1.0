@@ -161,6 +161,7 @@ export class ExternalAccountsStore {
 
   async removeAllOf(subject: string): Promise<number> {
     const result = await this.db.query('DELETE FROM external_accounts WHERE owner_subject = $1', [subject]);
+    await this.db.query('DELETE FROM external_oauth_requests WHERE owner_subject = $1', [subject]);
     return Number(result.rowCount);
   }
 

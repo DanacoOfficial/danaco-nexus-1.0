@@ -7,8 +7,6 @@ import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import pg from 'pg';
 import { AuditController } from './audit.controller.js';
 import { BookingTokenController, MyBookingGrantController } from './booking/booking-grants.controller.js';
-import { MyCaptchaController } from './captcha/captcha.controller.js';
-import { CaptchaService } from './captcha/captcha.service.js';
 import { DesktopReleasesController } from './desktop-releases/desktop-releases.controller.js';
 import { DesktopReleasesService } from './desktop-releases/desktop-releases.service.js';
 import { MyProxyController } from './proxy/proxy.controller.js';
@@ -32,10 +30,14 @@ import { DiscoveryService } from './discovery/discovery.service.js';
 import { DomainsController, MyDomainsController } from './domains/domains.controller.js';
 import { DomainsService } from './domains/domains.service.js';
 import { HealthController } from './health.controller.js';
-import { LimitsController } from './limits/limits.controller.js';
-import { LimitsService } from './limits/limits.service.js';
 import { homeAccounts, homeLogoutVerifier, homeTokenVerifier } from './home.js';
+import { AccountPurgeService } from './mailboxes/account-purge.service.js';
 import { AccountSyncService } from './mailboxes/account-sync.service.js';
+import {
+  AccountEventsController,
+  ServiceAccountsController,
+  ServiceAddressesController,
+} from './service-accounts/service-accounts.controller.js';
 import { SnoozeService } from './mailboxes/snooze.service.js';
 import { MailTokenIssuerController, MyMailTokenController } from './mail-tokens/mail-tokens.controller.js';
 import { MailTokensService } from './mail-tokens/mail-tokens.service.js';
@@ -136,12 +138,13 @@ export class AppModule {
         ReportsController,
         MonitoringController,
         OrganizationsController,
-        LimitsController,
         MyExternalAccountsController,
         MyBookingGrantController,
         BookingTokenController,
+        ServiceAccountsController,
+        ServiceAddressesController,
+        AccountEventsController,
         MyProxyController,
-        MyCaptchaController,
         MyOpenPgpKeysController,
         WebKeyDirectoryController,
         DesktopReleasesController,
@@ -171,6 +174,7 @@ export class AppModule {
         DiscoveryService,
         MailboxesService,
         MailboxExportService,
+        AccountPurgeService,
         AccountSyncService,
         SnoozeService,
         RevocationsService,
@@ -183,14 +187,12 @@ export class AppModule {
         RetentionService,
         QuarantineService,
         SharedMailboxesService,
-        LimitsService,
         ExternalAccountsStore,
         ExternalAccountsService,
         PushStore,
         PushService,
         { provide: ProxyService, useFactory: () => new ProxyService() },
         WkdService,
-        CaptchaService,
         DesktopReleasesService,
       ],
     };

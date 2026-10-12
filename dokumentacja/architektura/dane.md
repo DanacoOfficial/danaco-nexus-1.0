@@ -26,7 +26,7 @@ przy starcie usług: `serwer/apps/control-plane/src/database/migrations.ts` (tab
 | `tls_reports` | 0006 | raporty TLS-RPT: sesje udane i nieudane, niepowodzenia | `id`; (`reporter`, `report_id`, `domain`) unikalne | — |
 | `job_runs` | 0006 | czas ostatniego zakończenia zadania okresowego (widok monitoringu) | `job` | — |
 | `session_revocations`, `logout_tokens` | 0007 | unieważnienia kont z back-channel logout i przetworzone tokeny wylogowania (`jti`) | `subject`; `jti` | — |
-| `sending_limits` | 0008 | limity wysyłki organizacji lub skrzynki (`NULL` = domyślny) | (`scope`, `scope_id`) | — |
+| `sending_limits` | 0008, usunięta w 0016 | limity wysyłki organizacji lub skrzynki; tabelę i kolumnę `mailboxes.probation_until` usuwa migracja `0016_remove_plan_limits` (decyzja 37, ADR-0101) | — | — |
 | `external_accounts` | 0009 | konta u innych dostawców: rodzaj, adres, ustawienia, poświadczenia zaszyfrowane kopertowo, stan | `id` (uuid) | unikalne (właściciel, rodzaj, adres) |
 | `external_oauth_requests` | 0009 | trwające logowania OAuth: stan, zaszyfrowany weryfikator PKCE, czas wygaśnięcia | `state` | — |
 | `push_devices` | 0010, 0012 | urządzenia bramy push: platforma, token urządzenia, skrót sekretu, zaległe powiadomienia | `id` (uuid) | unikalne (właściciel, `device_client_id`) |

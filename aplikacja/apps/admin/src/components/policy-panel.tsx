@@ -2,7 +2,6 @@
 
 import { Button, homeSecurityUrl, Input } from '@nexus-mail/design-system/web';
 import { useEffect, useState } from 'react';
-import { LimitsForm } from './limits-form';
 import { cardClass, type SavingPanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
@@ -56,25 +55,14 @@ function Retention({ client, organization, t, onError, onSaved }: SavingPanelPro
 }
 
 /**
- * Policies of the organization: mail retention, sending limits and a pointer to Nexus Home, which owns
- * the sign-in rules of accounts (ADR-0031).
+ * Policies of the organization: mail retention (independent of the plan) and a pointer to Nexus Home, which owns
+ * the sign-in rules of accounts (ADR-0031). Sending and receiving limits do not exist (decision 37).
  */
 export function PolicyPanel(props: SavingPanelProps & { homeAccountUrl: string }) {
-  const { client, organization, t, onError, onSaved, homeAccountUrl } = props;
+  const { t, homeAccountUrl } = props;
   return (
     <div className="flex flex-col gap-4">
       <Retention {...props} />
-      <section aria-label={t.limitsTitle} className={cardClass}>
-        <LimitsForm
-          t={t}
-          label={t.limitsTitle}
-          inputs={[client, organization]}
-          load={() => client.limits(organization)}
-          save={(limits) => client.setLimits(organization, limits)}
-          onError={onError}
-          onSaved={onSaved}
-        />
-      </section>
       <section aria-label={t.policySignIn} className={cardClass}>
         <h2 className="text-lg font-semibold">{t.policySignIn}</h2>
         <p>{t.policySignInNote}</p>

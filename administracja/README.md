@@ -9,8 +9,8 @@ Decyzje: ADR-0025 w repozytorium koordynacji (role portalu, RBAC przed wykonanie
 
 ## Operacje i trasy
 
-Macierz ma 23 operacje: `users.read`, `users.lock`, `domains.read`, `domains.write`, `mailboxes.read`, `mailboxes.write`, `aliases.write`,
-`groups.write`, `shared.write`, `quotas.write`, `quarantine.read`, `quarantine.release`, `quarantine.write`, `policies.read`, `policies.write`,
+Macierz ma 22 operacje: `users.read`, `users.lock`, `domains.read`, `domains.write`, `mailboxes.read`, `mailboxes.write`, `aliases.write`,
+`groups.write`, `shared.write`, `quarantine.read`, `quarantine.release`, `quarantine.write`, `policies.read`, `policies.write`,
 `legal-hold.write`, `trace.read`, `audit.read`, `monitoring.read`, `admins.manage`, `queue.read`, `queue.write`, `reports.read`
 (dokładna lista i role: `packages/rbac/src/rbac.ts`). Operacje `users.write` i `users.reset-mfa` usunięto: konta i MFA należą do Nexus Home.
 

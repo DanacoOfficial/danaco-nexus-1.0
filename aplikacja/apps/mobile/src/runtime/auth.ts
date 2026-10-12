@@ -59,11 +59,19 @@ export const serverProxy = new ServerProxy({
   fetch: (input, init) => fetch(input, init),
 });
 
-export function signIn(): Promise<void> {
-  return signInThroughBrowser(auth, async (url) => {
-    const result = await WebBrowser.openAuthSessionAsync(url, endpoints.redirectUri);
-    return result.type === 'success' ? { type: 'success', url: result.url } : { type: 'cancel' };
-  });
+/**
+ * Signs in; with `register` the browser first shows the registration of Nexus Home (decision 34), which continues to
+ * this same sign-in once the account exists, so the app opens on the new account.
+ */
+export function signIn(options: { register?: boolean } = {}): Promise<void> {
+  return signInThroughBrowser(
+    auth,
+    async (url) => {
+      const result = await WebBrowser.openAuthSessionAsync(url, endpoints.redirectUri);
+      return result.type === 'success' ? { type: 'success', url: result.url } : { type: 'cancel' };
+    },
+    options,
+  );
 }
 
 export function signOut(): Promise<void> {

@@ -6,7 +6,6 @@ import type { MessageKey } from '../i18n/messages';
 const REASONS: Record<string, MessageKey> = {
   notFound: 'rejectNotFound',
   forbidden: 'rejectForbidden',
-  overQuota: 'rejectOverQuota',
   tooLarge: 'rejectTooLarge',
 };
 

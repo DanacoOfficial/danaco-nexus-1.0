@@ -2,6 +2,7 @@ import { readLogoMark } from '@nexus-mail/design-system/brand-server';
 import { Logo } from '@nexus-mail/design-system/web';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { MailboxPending, Welcome } from './welcome';
 import { MailApp } from '../components/mail-app';
 import { localeFromLanguage } from '../i18n/messages';
 import { NoMailboxError, SessionExpiredError, SESSION_COOKIE } from '@nexus-mail/bff';
@@ -13,16 +14,17 @@ export default async function Home() {
   const { auth, mailTokens, assistantUrl, accountCenterUrl, mailPublicHost } = runtime();
   const sessionId = (await cookies()).get(SESSION_COOKIE)?.value;
   const session = await auth.sessions.get(sessionId);
-  if (!session || !sessionId) redirect('/auth/login');
   const locale = localeFromLanguage((await headers()).get('accept-language'));
+  // Not signed in: sign in with the Nexus account, or create one (registration at Nexus Home).
+  if (!session || !sessionId) return <Welcome locale={locale} />;
   let mailbox: string;
   try {
     ({ mailbox } = await auth.sessions.mailToken(sessionId, auth.oidc, mailTokens));
   } catch (error) {
     if (error instanceof SessionExpiredError) redirect('/auth/login');
     if (!(error instanceof NoMailboxError)) throw error;
-    // First visit of a Nexus Home account: it picks its address in the settings, like a new mail account.
-    redirect(accountCenterUrl);
+    // The mailbox is made together with the account (decisions 33 and 34); nothing is created here, the person waits.
+    return <MailboxPending locale={locale} />;
   }
   const mark = readLogoMark();
   return (

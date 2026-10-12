@@ -148,7 +148,7 @@ describe('proxyAdmin', () => {
     expect(await reach('GET', `organizations/${ORG}/assistant-policy`)).toBe(404);
   });
 
-  it('allows the DNS wizard, reports, limits, mailbox management and platform paths, and nothing around them', async () => {
+  it('allows the DNS wizard, reports, mailbox management and platform paths, and nothing around them', async () => {
     const reach = async (method: string, path: string) =>
       (
         await proxyAdmin(
@@ -169,14 +169,17 @@ describe('proxyAdmin', () => {
     expect(await reach('PUT', `${org}/domains/a.example/verify`)).toBe(404);
     expect(await reach('DELETE', `${org}/domains/.../dns`)).toBe(404);
     expect(await reach('GET', `${org}/domains/.a.example/dns`)).toBe(404);
-    expect(await reach('GET', `${org}/limits`)).toBe(204);
-    expect(await reach('PUT', `${org}/limits`)).toBe(204);
-    expect(await reach('DELETE', `${org}/limits`)).toBe(404);
-    expect(await reach('GET', 'mailboxes/m1/limits')).toBe(204);
-    expect(await reach('PUT', 'mailboxes/m1/limits')).toBe(204);
+    // Sending limits, the quota, creating a personal mailbox and the account lookup no longer exist (decisions 33, 34, 37).
+    expect(await reach('GET', `${org}/limits`)).toBe(404);
+    expect(await reach('PUT', `${org}/limits`)).toBe(404);
+    expect(await reach('GET', 'mailboxes/m1/limits')).toBe(404);
+    expect(await reach('PUT', 'mailboxes/m1/limits')).toBe(404);
+    expect(await reach('PUT', 'mailboxes/m1/quota')).toBe(404);
+    expect(await reach('GET', `${org}/accounts/lookup`)).toBe(404);
     expect(await reach('DELETE', 'mailboxes/m1')).toBe(204);
     expect(await reach('DELETE', 'mailboxes/../x')).toBe(404);
-    expect(await reach('POST', `${org}/users/${user}/mailboxes`)).toBe(204);
+    expect(await reach('POST', `${org}/users/${user}/mailboxes`)).toBe(404);
+    expect(await reach('PUT', 'mailboxes/m1/suspended')).toBe(204);
     expect(await reach('GET', 'platform/monitoring')).toBe(204);
     expect(await reach('GET', 'platform/audit')).toBe(204);
     expect(await reach('GET', 'platform/queue')).toBe(204);

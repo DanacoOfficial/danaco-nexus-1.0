@@ -3,40 +3,10 @@ import { count, format, languageOf, type MessageKey } from '../i18n/messages';
 
 type Texts = Record<MessageKey, string>;
 
-/** Why an address cannot be claimed; the codes of the control plane (`reasonCode`). */
-export type AddressReason =
-  | 'too-short'
-  | 'too-long'
-  | 'invalid-characters'
-  | 'invalid-dots'
-  | 'reserved'
-  | 'confusable'
-  | 'numeric-only'
-  | 'taken';
-
-const REASONS: Record<AddressReason, MessageKey> = {
-  'too-short': 'reasonTooShort',
-  'too-long': 'reasonTooLong',
-  'invalid-characters': 'reasonInvalidCharacters',
-  'invalid-dots': 'reasonInvalidDots',
-  reserved: 'reasonReserved',
-  confusable: 'reasonConfusable',
-  'numeric-only': 'reasonNumericOnly',
-  taken: 'reasonTaken',
-};
-
-/** The sentence telling a person why an address was refused; an unknown code gets the generic refusal. */
-export function reasonText(t: Texts, code: string | null | undefined): string {
-  const key = code ? REASONS[code as AddressReason] : undefined;
-  return key ? t[key] : t.problemAddressUnavailable;
-}
-
 const PROBLEMS: Record<string, MessageKey> = {
   'sign-in-required': 'problemSignIn',
-  'rate-limited': 'problemRateLimited',
   'invalid-request': 'problemInvalidRequest',
   'cross-site': 'problemCrossSite',
-  'mailbox-limit': 'problemMailboxLimit',
   'alias-limit': 'problemAliasLimit',
   'list-limit': 'problemListLimit',
   'invalid-recipient': 'problemInvalidRecipient',
@@ -48,16 +18,12 @@ const PROBLEMS: Record<string, MessageKey> = {
   'domain-not-self-service': 'problemDomainNotSelfService',
   'legal-hold': 'problemLegalHold',
   'mail-server-unavailable': 'problemMailServer',
-  'captcha-required': 'problemCaptcha',
-  'captcha-failed': 'problemCaptcha',
-  'captcha-unavailable': 'problemCaptchaUnavailable',
 };
 
 interface Problem {
   type?: unknown;
   title?: unknown;
   limit?: unknown;
-  reasonCode?: unknown;
   retryAfterSeconds?: unknown;
 }
 
@@ -87,9 +53,6 @@ export async function readProblem(
     };
   }
   const message = ((): string => {
-    if (code === 'address-unavailable') {
-      return reasonText(t, typeof body.reasonCode === 'string' ? body.reasonCode : null);
-    }
     if (code === 'member-limit' && typeof body.limit === 'number')
       return count(t, 'problemMemberLimit', body.limit);
     const key = PROBLEMS[code];

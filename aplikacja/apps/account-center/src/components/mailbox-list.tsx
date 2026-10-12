@@ -6,25 +6,34 @@ export interface Mailbox {
   id: string;
   address: string;
   usedBytes: number;
-  quotaBytes: number;
   aliases?: string[];
 }
 
-/** The person's mailboxes with their usage and aliases. */
+/**
+ * The person's mailbox and its aliases, with the space used and a link to mail. The size of the mailbox follows
+ * from the plan of the Nexus account (decisions 33 and 37), so no quota is shown here.
+ */
 export function MailboxList({
   t,
   mailboxes,
+  webmailUrl,
   onAliases,
 }: {
   t: Record<MessageKey, string>;
   mailboxes: readonly Mailbox[];
+  webmailUrl: string;
   onAliases: (mailboxId: string, aliases: string[]) => void;
 }) {
   return (
     <section aria-labelledby="nm-mailboxes" className="flex flex-col gap-2">
-      <h2 id="nm-mailboxes" className="text-lg font-semibold">
-        {t.mailboxes}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="nm-mailboxes" className="text-lg font-semibold">
+          {t.mailboxes}
+        </h2>
+        <a className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent" href={webmailUrl}>
+          {t.openMail}
+        </a>
+      </div>
       {mailboxes.length === 0 ? <p className="text-muted">{t.none}</p> : null}
       <ul className="flex flex-col gap-2">
         {mailboxes.map((mailbox) => (
@@ -32,8 +41,7 @@ export function MailboxList({
             <div className="flex flex-wrap justify-between gap-x-4">
               <span className="break-all">{mailbox.address}</span>
               <span className="text-muted">
-                {formatSize(languageOf(t), mailbox.usedBytes)} / {formatSize(languageOf(t), mailbox.quotaBytes)}{' '}
-                {t.used}
+                {formatSize(languageOf(t), mailbox.usedBytes)} {t.used}
               </span>
             </div>
             <AliasEditor

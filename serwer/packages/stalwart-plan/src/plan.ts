@@ -22,7 +22,6 @@ export interface StalwartExpression {
 /** Resolves the value of a secret by the name of the environment variable declared in the plan environment. */
 export type SecretResolver = (variableName: string) => string;
 
-const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;
 
 /**
@@ -363,35 +362,13 @@ function stagesOperations(env: PlanEnvironment): PlanOperation[] {
   ];
 }
 
-function throttleOperation(env: PlanEnvironment): PlanOperation {
-  const throttle = env.limits.outbound;
-  const counted = '!is_empty(authenticated_as) && !is_empty(rcpt)';
-  const base = { enable: true, key: set(['authenticatedAs']) };
-  return {
-    '@type': 'upsert',
-    object: 'MtaInboundThrottle',
-    matchOn: ['description'],
-    value: {
-      'throttle-account-hour': {
-        ...base,
-        description: `Nexus Mail: recipients per account, ${throttle.perHour} per hour`,
-        match: { else: counted },
-        rate: { count: throttle.perHour, period: HOUR_MS },
-      },
-      'throttle-account-day': {
-        ...base,
-        description: `Nexus Mail: recipients per account, ${throttle.perDay} per day`,
-        match: { else: counted },
-        rate: { count: throttle.perDay, period: DAY_MS },
-      },
-      'throttle-new-account-day': {
-        ...base,
-        description: `Nexus Mail: new accounts, ${throttle.newAccountPerDay} recipients per day`,
-        match: { else: `${counted} && key_exists('${throttle.newAccountList}', authenticated_as)` },
-        rate: { count: throttle.newAccountPerDay, period: DAY_MS },
-      },
-    },
-  };
+/**
+ * No limit on sending or receiving per account (decision 37 of the owner, ADR-0101). Earlier plans set per-account
+ * recipient throttles; the plan owns every inbound throttle, so reconciling with none removes those left on a
+ * server that was provisioned before.
+ */
+function noInboundThrottlesOperation(): PlanOperation {
+  return { '@type': 'reconcile', object: 'MtaInboundThrottle', matchOn: ['description'], value: {} };
 }
 
 function warmupOperation(env: PlanEnvironment): PlanOperation | null {
@@ -580,7 +557,7 @@ export function buildPlan(env: PlanEnvironment, secret: SecretResolver): PlanOpe
     httpOperation(env),
     emailOperation(env),
     ...stagesOperations(env),
-    throttleOperation(env),
+    noInboundThrottlesOperation(),
     warmupOperation(env),
     sieveOperation(env),
     milterOperation(env),

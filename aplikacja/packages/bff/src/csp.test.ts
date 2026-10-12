@@ -9,11 +9,10 @@ describe('contentSecurityPolicy', () => {
     expect(policy).toContain("connect-src 'self'");
   });
 
-  it('opens script, frame and connection to the Turnstile widget only on request', () => {
-    const policy = contentSecurityPolicy('abc', false, true, { turnstile: true });
-    expect(policy).toContain("script-src 'self' 'nonce-abc' 'strict-dynamic' https://challenges.cloudflare.com");
-    expect(policy).toContain("frame-src 'self' https://challenges.cloudflare.com");
-    expect(policy).toContain("connect-src 'self' https://challenges.cloudflare.com");
+  it('opens nothing to other origins (the captcha belongs to Nexus Home, ADR-0094 is superseded)', () => {
+    const policy = contentSecurityPolicy('abc', false, true);
+    expect(policy).toContain("script-src 'self' 'nonce-abc' 'strict-dynamic'");
+    expect(policy).not.toContain('https://');
     expect(policy).toContain("object-src 'none'");
     expect(policy).toContain("frame-ancestors 'none'");
   });

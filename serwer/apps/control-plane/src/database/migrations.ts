@@ -329,4 +329,13 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
       CREATE INDEX security_events_ip ON security_events (remote_ip);
     `,
   },
+  {
+    // Decision 37 of the owner: no plan-dependent limits on sending, receiving or using a mailbox (ADR-0101).
+    // The per-sender limits and the new-account probation period are gone with their data.
+    id: '0016_remove_plan_limits',
+    sql: `
+      DROP TABLE IF EXISTS sending_limits;
+      ALTER TABLE mailboxes DROP COLUMN IF EXISTS probation_until;
+    `,
+  },
 ];

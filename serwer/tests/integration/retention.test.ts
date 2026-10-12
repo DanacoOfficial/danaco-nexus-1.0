@@ -120,7 +120,7 @@ describe('mail retention with Stalwart', () => {
     held = await createMailbox(admin, 'ret-held', 'example.com');
     for (const mailbox of [regular, held]) {
       await pool.query(
-        "INSERT INTO mailboxes (id, address, domain, kind, owner_subject, legal_hold, probation_until) VALUES ($1, $2, 'example.com', 'user', 'sub-retention', false, NULL)",
+        "INSERT INTO mailboxes (id, address, domain, kind, owner_subject, legal_hold) VALUES ($1, $2, 'example.com', 'user', 'sub-retention', false)",
         [mailbox.id, mailbox.address],
       );
       await seed(mailbox);
