@@ -26,11 +26,11 @@ wewnętrzny i usuwa dane Home. Właściciela platformy rejestruje skrypt przed s
 
 | Plik | Co sprawdza |
 |---|---|
-| `account-center.spec.ts` | bramka F6: konto Nexus Home → skrzynka w Account Center (dostępność na żywo, nazwa zastrzeżona odrzucona) → SSO do webmaila → wysyłka i odbiór |
+| `rejestracja-home.spec.ts` | bramka F6 (decyzje 33–34): „Utwórz konto Nexus” w webmailu → rejestracja w Nexus Home (nazwa adresu, zastrzeżona odrzucona; adres jest kontem i skrzynką, którą Home zakłada trasą usługową Mail) → webmail loguje na nowe konto bez drugiego logowania (ekran „Przygotowujemy Twoją skrzynkę”, jeśli skrzynka jeszcze powstaje) → wysyłka i odbiór. Wymaga w formularzu Home pola „Nazwa adresu” i zmiennej `E2E_HOME_URL`; domena adresów z `E2E_ACCOUNT_DOMAIN` (domyślnie `example.edu`) |
 | `rules.spec.ts` | reguła zapisana w webmailu staje się skryptem Sieve konta; Stalwart odkłada pasującą pocztę do wskazanego folderu przy doręczeniu |
 | `webmail.spec.ts` | logowanie OIDC w Nexus Home, wysyłka do siebie i odczyt w czytniku (iframe), wyszukiwanie z operatorami, cofnięcie wysyłki do szkiców, wylogowanie kończące sesję webmaila i Home |
 | `app-passwords.spec.ts` | hasło aplikacji utworzone w webmailu loguje przez IMAPS (katalog OIDC domyślny), złe hasło i hasło odwołane są odrzucane |
-| `final.spec.ts` | scenariusz końcowy F16: konto Home → skrzynka w Account Center → nowa sesja przeglądarki i logowanie w Home → reguła Sieve i poczta do siebie (jedna wiadomość odłożona regułą) → Nexus (atrapa API asystenta Nexusa) → zaproszenie od współpracownika przyjęte w kalendarzu (odpowiedź iTIP u organizatora) → właściciel platformy zakłada organizację i domenę w portalu |
+| `final.spec.ts` | scenariusz końcowy F16: konto Home (adres jest skrzynką) → nowa sesja przeglądarki i logowanie w Home → reguła Sieve i poczta do siebie (jedna wiadomość odłożona regułą) → Nexus (atrapa API asystenta Nexusa) → zaproszenie od współpracownika przyjęte w kalendarzu (odpowiedź iTIP u organizatora) → właściciel platformy zakłada organizację i domenę w portalu |
 
 Drugi czynnik, zasady haseł i captcha należą do Nexus Home i są sprawdzane w jego testach, nie tutaj.
 
@@ -38,8 +38,10 @@ Pomiary wydajności na tym samym stosie: `pnpm test:perf` (`tests/perf`, konfigu
 `playwright.perf.config.ts`) — skrzynka 10 000 wiadomości dostarczonych przez SMTP, 10 powtórzeń listy,
 listy wątków i wyszukiwania pełnotekstowego przez BFF webmaila; wynik w `.run/perf/mailbox.jsonl`.
 
-Użytkownicy powstają przez publiczne API rejestracji Nexus Home (`POST /api/konto/rejestracja`), a skrzynkę zakłada płaszczyzna sterowania
-(`POST /v1/mailboxes` z `ownerSubject` = `sub` konta), tak jak robi to Account Center; logowanie w testach to formularz Home (`signInAtHome`).
+Użytkownicy powstają przez publiczne API rejestracji Nexus Home (`POST /api/konto/rejestracja` z polem `nazwa`): adres `<nazwa>@$E2E_ACCOUNT_DOMAIN`
+jest loginem i skrzynką, którą Home zakłada trasą usługową Mail (`POST /v1/service/accounts/<sub>/mailbox`, tokenem `HOME_SERVICE_TOKENS`); każde konto
+ma więc skrzynkę, a opcja `withMailbox` w `createUser` nic już nie zmienia. Konto właściciela platformy rejestruje `stack.sh` po przełączeniu katalogu
+Stalwarta (wcześniej płaszczyzna sterowania nie ma klucza Stalwarta). Logowanie w testach to formularz Home (`signInAtHome`).
 Wyszukiwanie obejmuje wszystkie foldery, więc wiadomość wysłana do siebie ma w wynikach dwie kopie
 (Wysłane i Odebrane).
 
