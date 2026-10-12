@@ -18,7 +18,8 @@ Wszystkie strony z `strona/` (nagłówek, stopka, metadane Open Graph, ikony).
 | `logo-horizontal-on-dark.svg`, `logo-horizontal-on-light.svg` | logotyp poziomy na ciemne i jasne tło | kopia z repozytorium marki | tak |
 | `luk.svg` | element graficzny strony głównej | zespół (git) | tak |
 | `og-1200x630.png` | obraz udostępniania (Open Graph) | kopia z repozytorium marki | tak |
-| `znaki.svg` | znaki produktów (`nexus`, `nexus-one`); jedyne miejsce zmiany znaków produktów | zespół (git) | tak |
+| `znaki.svg` | znaki produktów (`nexus`, `nexus-one`, `nexus-mail`); jedyne miejsce zmiany znaków produktów w kafelkach | zespół (git) | tak |
+| `nexus-mail/` | logo, ikony karty i obraz udostępniania strony Nexus Mail (zestaw „Wysyłka”, paleta „Głębia”) z wpisem pochodzenia | kopia z repozytorium nexus-mail | tak |
 
 ## Sprzątanie
 
