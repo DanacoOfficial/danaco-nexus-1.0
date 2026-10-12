@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminError } from '../client/admin-client';
-import { messages } from '../i18n/messages';
+import { count, messages } from '../i18n/messages';
 import { fakeClient, ORG, type Overrides } from '../test-support/fake-client';
 import type { ComponentType } from 'react';
 import { AuditPanel } from './audit-panel';
@@ -11,6 +11,19 @@ import { TracePanel } from './trace-panel';
 
 const t = messages('pl');
 const downloads: { filename: string; text: string }[] = [];
+
+function readText(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      resolve(String(reader.result));
+    };
+    reader.onerror = () => {
+      reject(new Error('The file could not be read'));
+    };
+    reader.readAsText(blob);
+  });
+}
 
 beforeEach(() => {
   downloads.length = 0;
@@ -26,7 +39,8 @@ beforeEach(() => {
   });
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
     const blob = blobs.get(this.href);
-    if (blob) void blob.text().then((text) => downloads.push({ filename: this.download, text }));
+    // jsdom's Blob has no `text()`; a FileReader reads it the way a browser would.
+    if (blob) void readText(blob).then((text) => downloads.push({ filename: this.download, text }));
   });
 });
 
@@ -49,14 +63,16 @@ describe('audit', () => {
     expect(await screen.findByText('domains.write (x.example)')).toBeTruthy();
     expect(api.audit).toHaveBeenCalledWith(ORG, 500);
     expect(screen.getByText(`${t.denied} — operation`)).toBeTruthy();
-    expect(screen.getByText(t.allowed)).toBeTruthy();
+    // The word is also an option of the outcome filter; the table cell is the one that shows the outcome.
+    expect(screen.getAllByText(t.allowed).some((element) => element.tagName === 'TD')).toBe(true);
     expect(screen.getByText(fillCount(2, 2))).toBeTruthy();
   });
 
   it('filters by outcome, who, operation and dates and clears the filters', async () => {
     panel(AuditPanel);
     await screen.findByText('domains.write (x.example)');
-    const filters = screen.getByRole('form', { name: t.auditFilters });
+    // The first filter form belongs to the organization's audit; the audit of services has its own below it.
+    const filters = screen.getAllByRole('form', { name: t.auditFilters })[0]!;
     fireEvent.change(within(filters).getByLabelText(t.auditOutcome), { target: { value: 'denied' } });
     expect(screen.queryByText('domains.read')).toBeNull();
     expect(screen.getByText(fillCount(1, 2))).toBeTruthy();
@@ -135,7 +151,7 @@ describe('audit', () => {
 });
 
 function fillCount(shown: number, total: number): string {
-  return t.auditCount.replace('{n}', String(shown)).replace('{total}', String(total));
+  return count(t, 'auditCount', total, { n: shown });
 }
 
 describe('message trace', () => {

@@ -9,6 +9,11 @@ WORKDIR /app
 
 FROM base AS build
 ARG APP
+# The build of the web applications copies the icons and the mark of the active brand direction into `public/`
+# (`sync-brand`): the generator needs python3 and rsvg-convert, which only this stage has.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends python3 librsvg2-bin \
+  && rm -rf /var/lib/apt/lists/*
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm fetch
 COPY . .

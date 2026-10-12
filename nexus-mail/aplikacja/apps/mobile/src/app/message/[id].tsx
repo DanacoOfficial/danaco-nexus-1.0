@@ -8,20 +8,29 @@ import {
   bulkChange,
   describeError,
   displayName,
+  embedRemoteImages,
   ensureSnoozedFolder,
   type HumanError,
   inlineImageSources,
   type MessageView,
+  type OpenedContent,
+  safeFileName,
   snoozeChange,
   toMessageView,
+  viewOfOpened,
 } from '@nexus-mail/client-core';
+import { noteFromMessage } from '@nexus-mail/domain';
 import type { Email } from '@nexus-mail/jmap-client';
+import { InvitationCard } from '../../components/invitation-card';
 import { MessageTools } from '../../components/message-tools';
+import { ProtectedBanner } from '../../components/protected-banner';
+import { cryptoService } from '../../runtime/crypto';
 import { FailureState, LoadingState, OfflineBanner } from '../../components/states';
 import { Screen } from '../../components/screen';
 import { MessageBody } from '../../reader/message-body';
 import { useSanitizer } from '../../reader/sanitizer-host';
 import { useAccount } from '../../runtime/account-provider';
+import { serverProxy } from '../../runtime/auth';
 import { useUi } from '../../runtime/ui-context';
 import { saveToCache } from '../../share/files';
 
@@ -51,6 +60,22 @@ function createStyles(theme: NativeTheme) {
       padding: space[3],
       backgroundColor: color.warningSubtle,
     },
+    warning: {
+      gap: space[2],
+      alignItems: 'flex-start',
+      margin: space[3],
+      padding: space[3],
+      borderWidth: 1,
+      borderColor: color.textDanger,
+      borderRadius: theme.radius.md,
+    },
+    warningTitle: {
+      color: color.textDanger,
+      fontFamily: theme.fontFamily,
+      fontSize: fontSize.md,
+      fontWeight: fontWeight.bold,
+    },
+    warningText: { color: color.textDanger, fontFamily: theme.fontFamily, fontSize: fontSize.sm },
     noticeText: { flex: 1, color: color.textWarning, fontFamily: theme.fontFamily, fontSize: fontSize.sm },
     body: { flex: 1 },
     attachments: { gap: space[2], padding: space[3], borderTopWidth: 1, borderTopColor: color.border },
@@ -76,7 +101,8 @@ export default function MessageScreen() {
   const sanitize = useSanitizer();
   const { translator, themeName } = useUi();
   const t = translator.t;
-  const { repository, account, mailboxes, online, refresh } = useAccount();
+  const { repository, account, ownAccount, mailboxes, online, refresh, identities, collaboration } = useAccount();
+  const [receiptDone, setReceiptDone] = useState<ReadonlySet<string>>(new Set());
   const { id, threadId } = useLocalSearchParams<{ id: string; threadId?: string }>();
   const [views, setViews] = useState<MessageView[] | null>(null);
   const [error, setError] = useState<HumanError | null>(null);
@@ -114,10 +140,29 @@ export default function MessageScreen() {
     };
   }, [repository, id, threadId, attempt]);
 
-  const view = views?.find((entry) => entry.id === openId) ?? views?.at(-1);
+  const stored = views?.find((entry) => entry.id === openId) ?? views?.at(-1);
+  // Content opened on this phone (decrypted, signature checked) lives only on this screen, per message.
+  const [openedContent, setOpenedContent] = useState<ReadonlyMap<string, OpenedContent>>(new Map());
+  const storedOpened = stored ? openedContent.get(stored.id) : undefined;
+  const shown = useMemo(
+    () => (stored && storedOpened ? viewOfOpened(stored, storedOpened) : null),
+    [stored, storedOpened],
+  );
+  const view = shown?.view ?? stored;
+
+  // A key the sender offers in the Autocrypt header is kept for answering encrypted (ADR-0096).
+  useEffect(() => {
+    if (stored?.autocrypt) {
+      void cryptoService(ownAccount)
+        .noteAutocrypt(stored.autocrypt, stored.from?.email ?? null)
+        .catch(() => undefined);
+    }
+  }, [ownAccount, stored]);
 
   const download = useCallback(
     async (attachment: AttachmentView) => {
+      const inMemory = shown?.bytesOf(attachment.blobId);
+      if (inMemory) return inMemory;
       const response = await account.client.download(
         account.mail.accountId,
         attachment.blobId,
@@ -126,7 +171,7 @@ export default function MessageScreen() {
       );
       return new Uint8Array(await response.arrayBuffer());
     },
-    [account],
+    [account, shown],
   );
 
   useEffect(() => {
@@ -143,7 +188,7 @@ export default function MessageScreen() {
     void (async () => {
       const html = view.html;
       const inline =
-        html && online
+        html && (online || shown)
           ? await inlineImageSources(view, html, download).catch(() => new Map<string, string>())
           : new Map<string, string>();
       const result = await sanitize({
@@ -163,13 +208,18 @@ export default function MessageScreen() {
         }).catch(() => null);
         setFrame({ id: view.id, remote, document: plain?.document ?? '', blocked: 0 });
       } else {
-        setFrame({ id: view.id, remote, document: result.document, blocked: result.blockedRemote });
+        // The images the person allowed are fetched by the server and embedded: no request reaches the sender.
+        const embedded = remote
+          ? await embedRemoteImages(result.document, (address) => serverProxy.image(address))
+          : { document: result.document, dropped: 0 };
+        if (!isCurrent()) return;
+        setFrame({ id: view.id, remote, document: embedded.document, blocked: result.blockedRemote });
       }
     })();
     return () => {
       current = false;
     };
-  }, [view, allowed, themeName, sanitize, online, download, repository, refresh]);
+  }, [view, shown, allowed, themeName, sanitize, online, download, repository, refresh]);
 
   const people = useMemo(
     () => (view ? [...view.to, ...view.cc].map((address) => displayName(address)).join(', ') : ''),
@@ -215,6 +265,60 @@ export default function MessageScreen() {
     try {
       const uri = saveToCache(attachment.name, await download(attachment));
       await Sharing.shareAsync(uri, { mimeType: attachment.type, dialogTitle: attachment.name });
+    } catch {
+      toast.show({ title: t('errors.attachmentFailed'), tone: 'danger' });
+    }
+  };
+
+  const sendReceipt = async () => {
+    if (!view) return;
+    try {
+      const mine = new Set([...view.to, ...view.cc].map((address) => address.email.toLowerCase()));
+      const identity = identities.find((entry) => mine.has(entry.email.toLowerCase())) ?? identities[0];
+      if (!identity) return;
+      await account.mail.sendReadReceipt(
+        view.id,
+        identity.id,
+        t('mail.receiptSubject'),
+        t('mail.receiptText'),
+      );
+      await repository.change({ update: { [view.id]: { 'keywords/$mdnsent': true } }, destroy: [] });
+      setReceiptDone((current) => new Set(current).add(view.id));
+      toast.show({ title: t('mail.receiptSent'), tone: 'success' });
+    } catch (failure) {
+      const human = describeError(failure);
+      toast.show({ title: t(human.key, human.params), tone: 'danger' });
+    }
+  };
+
+  const saveAsNote = () => {
+    if (!view) return;
+    const made = noteFromMessage(
+      { subject: view.subject, messageId: view.messageId, from: view.from ? [view.from] : null },
+      view.text,
+    );
+    collaboration.notes.create({ title: made.title, html: made.html, tags: [] }, null, made.links).then(
+      () => {
+        toast.show({ title: t('notes.created'), tone: 'success' });
+      },
+      () => {
+        toast.show({ title: t('notes.saveFailed'), tone: 'danger' });
+      },
+    );
+  };
+
+  const shareEml = async () => {
+    if (!view || view.blobId === '') return;
+    try {
+      const response = await account.client.download(
+        account.mail.accountId,
+        view.blobId,
+        'message.eml',
+        'message/rfc822',
+      );
+      const name = `${safeFileName(view.subject ?? t('mail.noSubject'))}.eml`;
+      const uri = saveToCache(name, new Uint8Array(await response.arrayBuffer()));
+      await Sharing.shareAsync(uri, { mimeType: 'message/rfc822', dialogTitle: name });
     } catch {
       toast.show({ title: t('errors.attachmentFailed'), tone: 'danger' });
     }
@@ -271,6 +375,53 @@ export default function MessageScreen() {
           ))}
         </ScrollView>
       ) : null}
+      {view.senderWarnings.length > 0 ? (
+        <View style={styles.warning} accessibilityRole="alert">
+          <Text style={styles.warningTitle}>{t('mail.warn.title')}</Text>
+          {view.senderWarnings.map((warning) => (
+            <Text key={warning} style={styles.warningText}>{`• ${t(`mail.warn.${warning}`)}`}</Text>
+          ))}
+          <Button
+            title={t('mail.reportPhishing')}
+            size="sm"
+            onPress={() => {
+              void act('spam');
+            }}
+          />
+        </View>
+      ) : null}
+      {stored ? (
+        <ProtectedBanner
+          view={stored}
+          service={cryptoService(ownAccount)}
+          mail={account.mail}
+          index={repository.protectedIndex}
+          translator={translator}
+          opened={storedOpened ?? null}
+          onOpened={(content) => {
+            setOpenedContent((current) => new Map(current).set(stored.id, content));
+          }}
+        />
+      ) : null}
+      <InvitationCard view={view} download={download} />
+      {view.importance !== null ? (
+        <Text style={styles.meta}>
+          {view.importance === 'high' ? t('mail.importanceHigh') : t('mail.importanceLow')}
+        </Text>
+      ) : null}
+      {view.receiptRequested && !receiptDone.has(view.id) ? (
+        <View style={styles.notice}>
+          <Text style={styles.noticeText}>{t('mail.receiptAsk')}</Text>
+          <Button title={t('mail.receiptSend')} size="sm" onPress={() => void sendReceipt()} />
+          <Button
+            title={t('mail.receiptSkip')}
+            size="sm"
+            onPress={() => {
+              setReceiptDone((current) => new Set(current).add(view.id));
+            }}
+          />
+        </View>
+      ) : null}
       <ScrollView horizontal style={{ flexGrow: 0 }} contentContainerStyle={styles.actions}>
         <Button
           title={t('actions.reply')}
@@ -302,6 +453,8 @@ export default function MessageScreen() {
           onPress={() => void act(starred ? 'unstar' : 'star')}
         />
         <Button title={t('mail.markUnread')} size="sm" onPress={() => void act('unread')} />
+        <Button title={t('mail.saveEml')} size="sm" onPress={() => void shareEml()} />
+        <Button title={t('notes.fromMessage')} size="sm" onPress={saveAsNote} />
         <Button
           title={t('assistant.ask')}
           size="sm"
@@ -380,7 +533,7 @@ export default function MessageScreen() {
               key={attachment.blobId}
               accessibilityRole="button"
               accessibilityLabel={`${attachment.name}, ${translator.formatBytes(attachment.size)}, ${t('mail.attachmentShare')}`}
-              disabled={!online}
+              disabled={!online && !attachment.blobId.startsWith('opened:')}
               onPress={() => void open(attachment)}
               style={styles.attachment}
             >

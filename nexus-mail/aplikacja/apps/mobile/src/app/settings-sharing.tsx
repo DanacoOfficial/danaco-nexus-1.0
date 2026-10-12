@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Button, Input, type NativeTheme, Select, useStyles } from '@nexus-mail/design-system/native-ui';
+import {
+  Button,
+  ConfirmAction,
+  Input,
+  type NativeTheme,
+  Select,
+  useStyles,
+} from '@nexus-mail/design-system/native-ui';
 import { describeError } from '@nexus-mail/client-core';
 import { useLoad } from '@nexus-mail/client-core/react';
 import type { DelegateAccess } from '@nexus-mail/jmap-client';
@@ -88,17 +95,26 @@ export default function SharingScreen() {
             <Text style={styles.status}>
               {delegate.name} ({delegate.email})
             </Text>
-            <Text style={styles.hint}>{delegate.access === 'read' ? t('shared.read') : t('shared.readSend')}</Text>
-            <Button
-              title={t('shared.revoke')}
+            <Text style={styles.hint}>
+              {delegate.access === 'read' ? t('shared.read') : t('shared.readSend')}
+            </Text>
+            <ConfirmAction
+              label={t('shared.revoke')}
+              accessibilityLabel={`${t('shared.revoke')} ${delegate.email}`}
+              title={t('confirm.revokeTitle')}
+              description={t('confirm.irreversible')}
+              target={delegate.email}
+              confirmLabel={t('shared.revoke')}
+              cancelLabel={t('actions.cancel')}
+              closeLabel={t('actions.close')}
               size="sm"
               variant="danger"
-              onPress={() => {
-                void sharing.share(delegate.id, null).then(() => {
+              onConfirm={() =>
+                sharing.share(delegate.id, null).then(() => {
                   setStatus(t('shared.revoked'));
                   delegates.reload();
-                }, fail);
-              }}
+                }, fail)
+              }
             />
           </View>
         ))}

@@ -3,7 +3,8 @@
 //! without cookies and without a referrer and serves it to the message frame under the `nmimg:` scheme.
 //! Only public https hosts are fetched, images only, at most `MAX_IMAGE_BYTES`.
 
-use std::net::{Ipv4Addr, Ipv6Addr};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, ToSocketAddrs};
+use std::sync::Arc;
 use std::time::Duration;
 
 use percent_encoding::percent_decode_str;
@@ -76,8 +77,50 @@ fn failure(status: StatusCode) -> Response<Vec<u8>> {
         .unwrap_or_default()
 }
 
-async fn fetch(target: Url) -> Result<(String, Vec<u8>), StatusCode> {
-    let client = reqwest::Client::builder()
+/// The addresses of a name that are public; a name that resolves to the local network (a name set up to
+/// point inside, or one that changes its answer between the check and the request) gets none.
+fn public_only(found: Vec<SocketAddr>) -> Vec<SocketAddr> {
+    found
+        .into_iter()
+        .filter(|address| match address.ip() {
+            IpAddr::V4(v4) => !private_v4(v4),
+            IpAddr::V6(v6) => !private_v6(v6),
+        })
+        .collect()
+}
+
+/// Resolver of the client: the connection goes only to the addresses `public_only` left, so the check of the
+/// address cannot be bypassed by a name.
+struct PublicResolver;
+
+impl reqwest::dns::Resolve for PublicResolver {
+    fn resolve(&self, name: reqwest::dns::Name) -> reqwest::dns::Resolving {
+        let host = name.as_str().to_string();
+        Box::pin(async move {
+            let found = tauri::async_runtime::spawn_blocking(move || {
+                (host.as_str(), 0u16)
+                    .to_socket_addrs()
+                    .map(Iterator::collect::<Vec<_>>)
+            })
+            .await
+            .map_err(|error| Box::<dyn std::error::Error + Send + Sync>::from(error.to_string()))?
+            .map_err(|error| Box::<dyn std::error::Error + Send + Sync>::from(error.to_string()))?;
+            let public = public_only(found);
+            if public.is_empty() {
+                return Err(Box::<dyn std::error::Error + Send + Sync>::from(
+                    "the name resolves only to non-public addresses",
+                ));
+            }
+            Ok(Box::new(public.into_iter()) as reqwest::dns::Addrs)
+        })
+    }
+}
+
+/// A client that connects only to public addresses and follows only redirects to public https hosts; used for
+/// everything the shell fetches on behalf of content that is not ours (remote images, key directories).
+pub fn public_client() -> Result<reqwest::Client, reqwest::Error> {
+    reqwest::Client::builder()
+        .dns_resolver(Arc::new(PublicResolver))
         .timeout(Duration::from_secs(15))
         .redirect(reqwest::redirect::Policy::custom(|attempt| {
             if is_blocked(attempt.url()) || attempt.previous().len() >= MAX_REDIRECTS {
@@ -87,7 +130,10 @@ async fn fetch(target: Url) -> Result<(String, Vec<u8>), StatusCode> {
             }
         }))
         .build()
-        .map_err(|_| StatusCode::BAD_GATEWAY)?;
+}
+
+async fn fetch(target: Url) -> Result<(String, Vec<u8>), StatusCode> {
+    let client = public_client().map_err(|_| StatusCode::BAD_GATEWAY)?;
     let mut response = client
         .get(target)
         .header(reqwest::header::ACCEPT, "image/*")
@@ -182,6 +228,21 @@ mod tests {
         assert!(blocked("https://[fd00::1]/a.png"));
         assert!(blocked("https://[fe80::1]/a.png"));
         assert!(blocked("https://[::ffff:10.0.0.1]/a.png"));
+    }
+
+    #[test]
+    fn keeps_only_public_addresses_of_a_name() {
+        let found: Vec<SocketAddr> = vec![
+            "10.0.0.5:0".parse().unwrap(),
+            "93.184.216.34:0".parse().unwrap(),
+            "[fd00::1]:0".parse().unwrap(),
+        ];
+        let public = public_only(found);
+        assert_eq!(
+            public,
+            vec!["93.184.216.34:0".parse::<SocketAddr>().unwrap()]
+        );
+        assert!(public_only(vec!["127.0.0.1:0".parse().unwrap()]).is_empty());
     }
 
     #[test]

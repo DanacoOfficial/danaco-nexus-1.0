@@ -1,11 +1,12 @@
 'use client';
 
+import { Button, Input } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { TraceEvent } from '../client/admin-client';
-import { fill } from '../i18n/messages';
+import { format } from '../i18n/messages';
 import { messageTimelines, traceRows } from '../lib/trace-timeline';
 import { CsvExportButton } from './csv-export-button';
-import { inputClass, primaryButtonClass, type PanelProps } from './panel';
+import type { PanelProps } from './panel';
 
 const at = (value: string) => value.replace('T', ' ').slice(0, 19);
 
@@ -31,23 +32,33 @@ export function TracePanel({ client, organization, t, onError }: PanelProps) {
             });
         }}
       >
-        <input
-          aria-label={t.traceSearch}
+        <Input
+          className="min-w-64 flex-1"
+          label={t.traceSearch}
+          labelHidden
           placeholder={t.traceSearch}
-          className={`${inputClass} min-w-64 flex-1`}
           value={search}
           onChange={(event) => {
             setSearch(event.target.value);
           }}
         />
-        <button type="submit" disabled={busy} className={primaryButtonClass}>
+        <Button type="submit" variant="primary" loading={busy}>
           {busy ? t.loading : t.search}
-        </button>
+        </Button>
         {events ? (
           <CsvExportButton
             label={t.exportCsv}
-            filename="slad-wiadomosci.csv"
-            header={[t.when, t.event, t.sender, t.recipient, t.status, 'Message-ID', 'Queue-ID', 'Host']}
+            filename={t.traceCsvFile}
+            header={[
+              t.when,
+              t.event,
+              t.sender,
+              t.recipient,
+              t.status,
+              t.traceMessageId,
+              t.traceQueueId,
+              t.traceHost,
+            ]}
             rows={traceRows(events)}
           />
         ) : null}
@@ -67,7 +78,7 @@ export function TracePanel({ client, organization, t, onError }: PanelProps) {
                   <strong>{step.event}</strong>
                   <span className="text-muted">
                     {at(step.at)}
-                    {index > 0 ? ` (${fill(t.traceAfter, { n: step.offsetSeconds })})` : ''}
+                    {index > 0 ? ` (${format(t, 'traceAfter', { n: step.offsetSeconds })})` : ''}
                   </span>
                   {step.status ? <span>{step.status}</span> : null}
                 </span>

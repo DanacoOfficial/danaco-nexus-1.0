@@ -41,3 +41,28 @@
   border-radius: var(--nm-radius-md);
   background: var(--nm-theme-bg-raised);
 }
+
+.compose-window-options {
+  display: grid;
+  gap: var(--nm-space-2);
+  padding: var(--nm-space-2) var(--nm-space-3);
+  border: 1px solid var(--nm-theme-border-default);
+  border-radius: var(--nm-radius-md);
+}
+
+.compose-window-options summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--nm-size-control-md);
+  cursor: pointer;
+}
+
+.compose-window-surface {
+  display: grid;
+  gap: var(--nm-space-2);
+}
+
+.compose-window-problem {
+  margin: var(--nm-space-2) 0 0;
+  color: var(--nm-theme-text-danger);
+}

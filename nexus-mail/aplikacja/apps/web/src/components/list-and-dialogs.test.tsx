@@ -488,6 +488,11 @@ describe('notices, help and search syntax', () => {
   });
 });
 
+// A folder name is written in the row, in the hidden names of its buttons and in the menu of parents; the row is found by
+// the visible name.
+const FOLDER_NAME = { selector: 'li span.truncate' };
+const folderRow = (name: string) => screen.getByText(name, FOLDER_NAME).closest('li')!;
+
 describe('folder manager', () => {
   const tree = [
     mailbox('i', 'inbox', 'Odebrane'),
@@ -536,8 +541,8 @@ describe('folder manager', () => {
 
   it('renames, moves and hides a folder, and leaves system folders fixed', async () => {
     const fake = open();
-    const projects = screen.getByText('Projekty').closest('li')!;
-    expect(within(screen.getByText('Odebrane').closest('li')!).queryByRole('button')).toBeNull();
+    const projects = folderRow('Projekty');
+    expect(within(folderRow('Odebrane')).queryByRole('button')).toBeNull();
     fireEvent.click(within(projects).getByRole('button', { name: new RegExp(t.rename) }));
     const name = screen.getByLabelText(t.folderName, { selector: 'li input' });
     fireEvent.change(name, { target: { value: ' ' } });
@@ -545,20 +550,20 @@ describe('folder manager', () => {
     expect(screen.getByRole('alert').textContent).toBe(t.folderNameEmpty);
     fireEvent.change(name, { target: { value: 'Prace' } });
     fireEvent.click(screen.getByRole('button', { name: t.save }));
-    await screen.findByText('Projekty');
+    await screen.findByText('Projekty', FOLDER_NAME);
     expect(fake.rename).toHaveBeenCalledWith('p', 'Prace');
     fireEvent.click(within(projects).getByRole('button', { name: new RegExp(t.rename) }));
     fireEvent.click(screen.getByRole('button', { name: t.cancel }));
     fireEvent.click(within(projects).getByRole('checkbox'));
     expect(fake.subscribe).toHaveBeenCalledWith('p', false);
     fireEvent.change(
-      within(screen.getByText('Klienci').closest('li')!).getByLabelText(`${t.folderMove}: Klienci`),
+      within(folderRow('Klienci')).getByLabelText(`${t.folderMove}: Klienci`),
       {
         target: { value: '' },
       },
     );
     expect(fake.move).toHaveBeenCalledWith('k', null);
-    const locked = screen.getByText('Zablokowany').closest('li')!;
+    const locked = folderRow('Zablokowany');
     expect(
       within(locked)
         .getByRole('button', { name: new RegExp(t.delete) })
@@ -569,7 +574,7 @@ describe('folder manager', () => {
 
   it('asks before deleting, and for a folder with messages needs them to be included', async () => {
     const fake = open();
-    const projects = screen.getByText('Projekty').closest('li')!;
+    const projects = folderRow('Projekty');
     fireEvent.click(within(projects).getByRole('button', { name: new RegExp(t.delete) }));
     const confirm = screen.getByRole('alertdialog', { name: t.deleteFolder });
     const go = within(confirm).getByRole('button', { name: t.deleteFolder });
@@ -580,7 +585,7 @@ describe('folder manager', () => {
     await waitForRemoval();
     expect(fake.remove).toHaveBeenCalledWith('p', true);
     fireEvent.click(
-      within(screen.getByText('Klienci').closest('li')!).getByRole('button', { name: new RegExp(t.delete) }),
+      within(folderRow('Klienci')).getByRole('button', { name: new RegExp(t.delete) }),
     );
     expect(screen.getByRole('alertdialog').querySelector('input[type="checkbox"]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: t.cancel }));
@@ -590,7 +595,7 @@ describe('folder manager', () => {
   it('says what the server refused', async () => {
     open({ remove: vi.fn(() => Promise.reject(new MailboxError('mailboxHasChild', null))) });
     fireEvent.click(
-      within(screen.getByText('Klienci').closest('li')!).getByRole('button', { name: new RegExp(t.delete) }),
+      within(folderRow('Klienci')).getByRole('button', { name: new RegExp(t.delete) }),
     );
     fireEvent.click(screen.getByRole('button', { name: t.deleteFolder }));
     expect((await screen.findByText(t.folderHasChildren)).getAttribute('role')).toBe('alert');
@@ -609,6 +614,6 @@ describe('folder manager', () => {
 });
 
 async function waitForRemoval() {
-  await screen.findByText('Projekty');
+  await screen.findByText('Projekty', FOLDER_NAME);
   await new Promise((resolve) => setTimeout(resolve, 0));
 }

@@ -9,7 +9,6 @@
   color: var(--nm-theme-text-primary);
   font: inherit;
   font-size: var(--nm-font-size-md);
-  transition: border-color var(--nm-motion-duration-fast) var(--nm-motion-easing-standard);
 }
 
 .nm-input::placeholder {

@@ -133,9 +133,9 @@ export interface RuleFailure {
 }
 
 /** The first rule that would be useless or dangerous, or null when all can be saved. */
-export function firstRuleFailure(rules: readonly Rule[]): RuleFailure | null {
+export function firstRuleFailure(rules: readonly Rule[], ownAddresses: readonly string[] = []): RuleFailure | null {
   for (const [index, rule] of rules.entries()) {
-    const problem = checkRule(rule)[0];
+    const problem = checkRule(rule, ownAddresses)[0];
     if (problem) return { index, problem };
   }
   return null;
@@ -146,8 +146,12 @@ export function ruleProblemKey(problem: RuleProblem): ClientMessageKey {
 }
 
 /** Saves the whole list as the account's script; a rule that does not pass the check is reported instead. */
-export async function saveRules(api: RulesApi, rules: readonly Rule[]): Promise<RuleFailure | null> {
-  const failure = firstRuleFailure(rules);
+export async function saveRules(
+  api: RulesApi,
+  rules: readonly Rule[],
+  ownAddresses: readonly string[] = [],
+): Promise<RuleFailure | null> {
+  const failure = firstRuleFailure(rules, ownAddresses);
   if (failure) return failure;
   await api.saveSieveScript(RULES_SCRIPT, encodeRules(rules));
   return null;

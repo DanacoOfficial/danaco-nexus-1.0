@@ -5,7 +5,8 @@
 1. **Szybkość odczuwalna** — lista wirtualizowana, replika IndexedDB (otwarcie skrzynki bez czekania na
    sieć), optymistyczne akcje z kolejką offline i komunikatem o konflikcie.
 2. **Bezpieczeństwo bez tarcia** — obrazy zdalne dopiero na żądanie (przez proxy), ostrzeżenia przy
-   podszywaniu się (DMARC), passkeys jako pierwsza metoda MFA, akcje asystenta zawsze do potwierdzenia.
+   podszywaniu się (DMARC), akcje asystenta zawsze do potwierdzenia; drugi składnik logowania i passkeys
+   należą do Nexus Home (konto jest tam jedno), nie do aplikacji pocztowych.
 3. **Jedna marka, cztery motywy** — Light, Dark, AMOLED, Midnight z tokenów W3C; kontrast WCAG 2.2 AA
    sprawdzany automatycznie; ruch tylko `transform`/`opacity`, z `prefers-reduced-motion`.
 4. **Klawiatura na równi z myszą** — skróty w stylu Gmaila/Outlooka, pomoc pod „?”, widoczny fokus.
@@ -15,7 +16,7 @@
 
 | Ścieżka | Kroki | Test |
 |---|---|---|
-| Rejestracja → pierwsza wiadomość | Account Center: dane, CAPTCHA, weryfikacja e-mail → wybór adresu (dostępność na żywo) → SSO do webmaila → wysyłka | E2E F6 |
+| Rejestracja → pierwsza wiadomość | Nexus Home: konto, CAPTCHA i weryfikacja e-mail (należą do Home) → Account Center: wybór adresu (dostępność na żywo) → SSO do webmaila → wysyłka | E2E F6 |
 | Codzienna praca z pocztą | lista wątków → czytnik → odpowiedź z cofnięciem (HOLDUNTIL) → archiwizacja; wyszukiwanie z operatorami (`from:`, `has:attachment`, `newer_than:`) | E2E F7 (7 scenariuszy) |
 | Reguły | Ustawienia lub panel „Reguły”: warunki (wszystkie/dowolny), wyjątki, akcje, kolejność, okno dat, próba na przykładowej wiadomości → skrypt Sieve na serwerze (ADR-0053) | E2E Sieve |
 | Porządkowanie poczty | foldery użytkownika (zakładanie, zmiana nazwy, przenoszenie, subskrypcja), kategorie z kolorem, przypięcie, flaga z terminem, odłożenie, przeciągnięcie wiadomości na folder; zaznaczanie wielu wiadomości i pasek akcji zbiorczych (ADR-0051) | testy komponentów |
@@ -30,10 +31,13 @@
 | Inny program pocztowy lub kalendarz | Ustawienia → „Podłącz inny program”: adresy IMAP, SMTP, CalDAV, CardDAV z kopiowaniem i przejście do haseł aplikacji | testy komponentów |
 | Asystent | „Nexus” w czytniku → streszczenie / szkic / wydarzenie → akcja po potwierdzeniu | E2E F12 (z próbą prompt injection) |
 | Administracja | portal → organizacja → domeny, użytkownicy, role, audyt; odmowy widoczne w audycie | E2E F13 |
-| Mobile | logowanie PKCE → skrzynka → czytnik → wysyłka | Maestro na emulatorze |
+| Mobile | logowanie PKCE przez Nexus Home → blokada biometryczna lub kodem urządzenia → skrzynka (foldery z zarządzaniem, przypięte na górze, wyszukiwanie z `label:`) → czytnik (ostrzeżenie o podszywaniu, karta zaproszenia, zapis `.eml`, obrazy zdalne przez pośrednika serwera) → wysyłka teraz lub o wybranej godzinie; moduły Kalendarz, Zadania, Kontakty, Notatki i asystent Nexus | Maestro na emulatorze |
 | Aplikacje natywne: porządkowanie i automatyzacja | desktop: Ustawienia → Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki; mobile: Ustawienia → te same podekrany; w czytniku i przy zaznaczeniu pasek: przypnij, odłóż, termin, kategorie; moduł „Wszystkie skrzynki” z kontami zewnętrznymi | WebdriverIO (`e2e/specs/nowe-funkcje.e2e.ts`), Maestro (`.maestro/nowe-funkcje.yaml`) |
+| Aplikacje natywne: pisanie i poczta (desktop) | okno wiadomości z edytorem HTML (przełącznik trybu tekstowego), podpis tożsamości, szablony, załączniki z paskiem postępu i przeciąganiem plików, obrazy w treści, „odpowiedzi na”, ważność i potwierdzenie odczytu, pomoc asystenta; skróty klawiszowe (pomoc pod „?”, własne przypisania w Ustawieniach → Skróty), przeciągnięcie wiadomości na folder lub kategorię | WebdriverIO (`e2e/specs/poczta-desktop.e2e.ts`) |
+| Aplikacje natywne: moduły | desktop i mobile: kalendarz (dzień, tydzień, miesiąc, agenda, wiele kalendarzy, powtarzanie z zakresem serii, goście i sale, wolne terminy), zadania (podzadania, priorytet, widoki Dziś i Nadchodzące), kontakty (karta, grupy, katalog, import i eksport, duplikaty), notatki (foldery, etykiety, przypięcie, powiązania; na telefonie formatowanie znacznikami) | WebdriverIO, Maestro (`.maestro/moduly.yaml`) |
 | Aplikacje natywne: praca bez połączenia | pasek „Brak połączenia”, lista i wiadomości z kopii na urządzeniu, wiadomość napisana bez serwera czeka w kolejce wychodzącej (licznik w pasku), odrzucona przez serwer wraca z powodem i przyciskami „Wyślij ponownie” i „Odrzuć”; zmiany kalendarza, kontaktów i notatek wychodzą po połączeniu | testy jednostkowe `client-core`, Maestro `offline.yaml` |
-| Bezpieczeństwo konta | Account Center → „Bezpieczeństwo”: aplikacja uwierzytelniająca, kody zapasowe, wylogowanie urządzeń | E2E F16 (`final.spec.ts`) |
+| Szyfrowanie wiadomości (web, desktop, mobile) | Ustawienia → „Szyfrowanie”: utworzenie klucza OpenPGP albo import klucza lub tożsamości S/MIME (`.p12`), kopia klucza z potwierdzeniem (bez niej klucz nie jest używany), publikacja w katalogu kluczy, klucze rozmówców; w oknie wiadomości „Szyfruj” i „Podpisz” ze stanem kluczy adresatów; w czytniku baner i „Odszyfruj na tym urządzeniu” z raportem podpisu; hasło klucza pytane przy pierwszym użyciu (ADR-0096 do 0099) | E2E `encryption.spec.ts` (web), testy `client-core` |
+| Bezpieczeństwo konta | Account Center odsyła do panelu konta Nexus Home (drugi składnik, kody zapasowe, urządzenia i sesje należą do Home; Account Center nie ma własnych ekranów MFA ani captcha) | E2E F16 (`final.spec.ts`) |
 | Inny program pocztowy | webmail → „Hasła aplikacji” → hasło pokazane raz → IMAP/SMTP w programie | E2E `app-passwords.spec.ts` |
 
 ## Układ webmaila

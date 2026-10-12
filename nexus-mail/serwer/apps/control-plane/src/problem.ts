@@ -152,6 +152,8 @@ export class ProblemDetailsFilter implements ExceptionFilter {
         error: errorName(error),
       });
     }
+    const retryAfter = problem.status === 429 ? problem['retryAfterSeconds'] : undefined;
+    if (typeof retryAfter === 'number') response.setHeader('retry-after', String(retryAfter));
     response.status(problem.status).type('application/problem+json').json(problem);
   }
 }

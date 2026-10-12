@@ -62,6 +62,8 @@ vi.mock('@nexus-mail/sync', () => ({
     open: () => Promise.resolve({ close: () => undefined }),
     databaseName: (accountId: string) => `nexus-mail:${accountId}`,
   },
+  // The in-memory index of opened encrypted messages sits on a store of this kind (nothing is read from it here).
+  MemoryStore: class {},
   SyncEngine: class {
     cacheBody = () => Promise.resolve();
     cachedBody = () => Promise.resolve(undefined);

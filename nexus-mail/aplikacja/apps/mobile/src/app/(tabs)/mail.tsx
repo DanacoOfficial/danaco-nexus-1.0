@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshControl, Text, View } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
-import { useRouter } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Button,
-  Dialog,
   EmptyState,
   Input,
+  MessageList,
   type NativeTheme,
   Sheet,
   useStyles,
@@ -17,21 +16,25 @@ import {
   bulkNotice,
   type BulkAction,
   describeError,
+  displayName,
   ensureSnoozedFolder,
   folderEntries,
   folderLabelKey,
   mailboxWithRole,
   moveTargets,
   moveTo,
+  SEARCH_HELP,
   snoozeChange,
+  uiLabels,
 } from '@nexus-mail/client-core';
 import { useMessageList } from '@nexus-mail/client-core/react';
+import { labelKeyword } from '@nexus-mail/domain';
 import type { Email } from '@nexus-mail/jmap-client';
-import { MessageRow } from '../../components/message-row';
+import { FolderManager } from '../../components/folder-manager';
 import { MessageTools } from '../../components/message-tools';
 import { Screen } from '../../components/screen';
+import { selectionLabels } from '../../components/selection-labels';
 import { FailureState, LoadingState, OfflineBanner } from '../../components/states';
-import { SwipeRow } from '../../components/swipe-row';
 import { useAccount } from '../../runtime/account-provider';
 import { useUi } from '../../runtime/ui-context';
 
@@ -66,6 +69,7 @@ function createStyles(theme: NativeTheme) {
       minHeight: theme.control.lg,
       paddingVertical: space[2],
     },
+    example: { minHeight: theme.control.lg, justifyContent: 'center' },
     folderName: { color: color.text, fontFamily: theme.fontFamily, fontSize: fontSize.lg },
     folderCount: { color: color.textSecondary, fontFamily: theme.fontFamily, fontSize: fontSize.md },
   } as const;
@@ -90,19 +94,28 @@ export default function MailScreen() {
     shownId,
     switchMailbox,
     waiting,
+    categories,
   } = useAccount();
   const entries = useMemo(() => folderEntries(mailboxes), [mailboxes]);
   const inbox = mailboxWithRole(mailboxes, 'inbox');
   const [folderId, setFolderId] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [typed, setTyped] = useState('');
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [picker, setPicker] = useState<Picker>(null);
-  const [creating, setCreating] = useState(false);
-  const [newName, setNewName] = useState('');
+  const [managing, setManaging] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  // A link from a note opens this screen with the title of the message in the search.
+  const { q: requested } = useLocalSearchParams<{ q?: string }>();
+  useEffect(() => {
+    if (requested) {
+      setTyped(requested);
+      setSearching(true);
+    }
+  }, [requested]);
   const selecting = selected.size > 0;
 
   const activeId = folderId ?? inbox?.id ?? null;
@@ -118,7 +131,8 @@ export default function MailScreen() {
     }),
     [repository],
   );
-  const list = useMessageList(backend, mailboxes, query, revision);
+  const categoryByName = useCallback((name: string) => labelKeyword(name, categories), [categories]);
+  const list = useMessageList(backend, mailboxes, query, revision, categoryByName);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -154,10 +168,6 @@ export default function MailScreen() {
   );
 
   const chosen = () => list.state.items.filter((email) => selected.has(email.id));
-  const bulk = (action: BulkAction) => () => {
-    void run(action, chosen());
-    setSelected(new Set());
-  };
 
   const toggle = useCallback((id: string) => {
     setSelected((current) => {
@@ -186,6 +196,20 @@ export default function MailScreen() {
           : active.name
         : t('modules.mail');
   const items = list.state.items;
+  const rows = useMemo(
+    () =>
+      items.map((email) => ({
+        id: email.id,
+        sender: displayName(email.from?.[0] ?? null),
+        subject: email.subject,
+        preview: email.preview,
+        dateLabel: translator.formatRelativeTime(email.receivedAt),
+        unread: email.keywords['$seen'] !== true,
+        flagged: email.keywords['$flagged'] === true,
+        hasAttachment: email.hasAttachment,
+      })),
+    [items, translator],
+  );
 
   return (
     <Screen edges={['top']}>
@@ -246,6 +270,29 @@ export default function MailScreen() {
             autoCapitalize="none"
           />
           <Button
+            title={t('search.syntax')}
+            variant="ghost"
+            size="sm"
+            onPress={() => {
+              setHelpOpen((open) => !open);
+            }}
+          />
+          {helpOpen
+            ? SEARCH_HELP.map(([example, meaning]) => (
+                <Pressable
+                  key={example}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${example}: ${t(meaning)}`}
+                  onPress={() => {
+                    setTyped(example);
+                  }}
+                  style={styles.example}
+                >
+                  <Text style={styles.folderCount}>{`${example} — ${t(meaning)}`}</Text>
+                </Pressable>
+              ))
+            : null}
+          <Button
             title={t('mail.unreadOnly')}
             variant={unreadOnly ? 'primary' : 'secondary'}
             size="sm"
@@ -257,32 +304,6 @@ export default function MailScreen() {
       ) : null}
       {selecting ? (
         <View style={styles.bulk}>
-          <Text accessibilityLiveRegion="polite" style={styles.folderName}>
-            {t('mail.selectedCount', { count: selected.size })}
-          </Text>
-          <View style={styles.bulkRow}>
-            <Button title={t('mail.markRead')} size="sm" onPress={bulk('read')} />
-            <Button title={t('mail.markUnread')} size="sm" onPress={bulk('unread')} />
-            <Button title={t('mail.star')} size="sm" onPress={bulk('star')} />
-            <Button title={t('actions.archive')} size="sm" onPress={bulk('archive')} />
-            <Button
-              title={t('mail.moveTo')}
-              size="sm"
-              onPress={() => {
-                setPicker('move');
-              }}
-            />
-            <Button title={t('mail.reportSpam')} size="sm" onPress={bulk('spam')} />
-            <Button title={t('actions.delete')} size="sm" variant="danger" onPress={bulk('delete')} />
-            <Button
-              title={t('mail.clearSelection')}
-              size="sm"
-              variant="ghost"
-              onPress={() => {
-                setSelected(new Set());
-              }}
-            />
-          </View>
           <MessageTools
             targets={chosen()}
             onChange={(change) => {
@@ -323,53 +344,55 @@ export default function MailScreen() {
             {...(search || unreadOnly ? {} : { description: t('mail.emptyDescription') })}
           />
         ) : (
-          <FlashList
-            data={items}
-            keyExtractor={(email) => email.id}
+          <MessageList
+            messages={rows}
+            labels={uiLabels(translator).messageList}
+            onOpen={(id) => {
+              const email = items.find((candidate) => candidate.id === id);
+              if (email) open(email);
+            }}
             onEndReached={list.loadMore}
-            onEndReachedThreshold={0.6}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={() => {
-                  setRefreshing(true);
-                  void refresh().finally(() => {
-                    setRefreshing(false);
-                  });
-                }}
-              />
-            }
-            renderItem={({ item }) => (
-              <SwipeRow
-                start={{
-                  label: t('actions.archive'),
-                  tone: 'accent',
-                  onTrigger: () => {
-                    void run('archive', [item]);
-                  },
-                }}
-                end={{
-                  label: t('actions.delete'),
-                  tone: 'danger',
-                  onTrigger: () => {
-                    void run('delete', [item]);
-                  },
-                }}
-              >
-                <MessageRow
-                  email={item}
-                  selected={selected.has(item.id)}
-                  selecting={selecting}
-                  onPress={() => {
-                    if (selecting) toggle(item.id);
-                    else open(item);
-                  }}
-                  onLongPress={() => {
-                    toggle(item.id);
-                  }}
-                />
-              </SwipeRow>
-            )}
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true);
+              void refresh().finally(() => {
+                setRefreshing(false);
+              });
+            }}
+            rowActions={{
+              start: { id: 'archive', label: t('actions.archive'), tone: 'accent' },
+              end: { id: 'delete', label: t('actions.delete'), tone: 'danger' },
+              onAction: (actionId, id) => {
+                const email = items.find((candidate) => candidate.id === id);
+                if (email) void run(actionId as BulkAction, [email]);
+              },
+            }}
+            selection={{
+              selectedIds: selected,
+              onToggle: toggle,
+              onClear: () => {
+                setSelected(new Set());
+              },
+              actions: [
+                { id: 'read', label: t('mail.markRead') },
+                { id: 'unread', label: t('mail.markUnread') },
+                { id: 'star', label: t('mail.star') },
+                { id: 'archive', label: t('actions.archive') },
+                { id: 'move', label: t('mail.moveTo') },
+                { id: 'spam', label: t('mail.reportSpam') },
+                { id: 'delete', label: t('actions.delete'), tone: 'danger' },
+              ],
+              onAction: (actionId, ids) => {
+                if (actionId === 'move') {
+                  setPicker('move');
+                  return;
+                }
+                const targets = items.filter((email) => ids.includes(email.id));
+                setSelected(new Set());
+                void run(actionId as BulkAction, targets);
+              },
+              labels: selectionLabels(translator),
+            }}
           />
         )}
       </View>
@@ -389,39 +412,45 @@ export default function MailScreen() {
           setPicker(null);
         }}
         title={
-          picker === 'move' ? t('mail.moveTo') : picker === 'mailboxes' ? t('shared.mailbox') : t('folders.title')
+          picker === 'move'
+            ? t('mail.moveTo')
+            : picker === 'mailboxes'
+              ? t('shared.mailbox')
+              : t('folders.title')
         }
         closeLabel={t('actions.close')}
       >
-        {(picker === 'mailboxes' ? [] : picker === 'move' ? moveTargets(entries, []) : entries).map((entry) => (
-          <View key={entry.id} style={[styles.folder, { paddingLeft: entry.depth * 16 }]}>
-            <Button
-              title={
-                folderLabelKey(entry.role) ? t(folderLabelKey(entry.role) ?? 'folders.inbox') : entry.name
-              }
-              variant="ghost"
-              onPress={() => {
-                if (picker === 'move') {
-                  const targets = chosen();
-                  setSelected(new Set());
-                  void list.apply(moveTo(targets, entry.id)).then(() => {
-                    toast.show({ title: t('mail.moved'), tone: 'success' });
-                    void refresh();
-                  }, problem);
-                } else {
-                  setFolderId(entry.id);
-                  setSearch('');
-                  setTyped('');
-                  setSelected(new Set());
+        {(picker === 'mailboxes' ? [] : picker === 'move' ? moveTargets(entries, []) : entries).map(
+          (entry) => (
+            <View key={entry.id} style={[styles.folder, { paddingLeft: entry.depth * 16 }]}>
+              <Button
+                title={
+                  folderLabelKey(entry.role) ? t(folderLabelKey(entry.role) ?? 'folders.inbox') : entry.name
                 }
-                setPicker(null);
-              }}
-            />
-            {picker === 'folders' && entry.unread > 0 ? (
-              <Text style={styles.folderCount}>{entry.unread}</Text>
-            ) : null}
-          </View>
-        ))}
+                variant="ghost"
+                onPress={() => {
+                  if (picker === 'move') {
+                    const targets = chosen();
+                    setSelected(new Set());
+                    void list.apply(moveTo(targets, entry.id)).then(() => {
+                      toast.show({ title: t('mail.moved'), tone: 'success' });
+                      void refresh();
+                    }, problem);
+                  } else {
+                    setFolderId(entry.id);
+                    setSearch('');
+                    setTyped('');
+                    setSelected(new Set());
+                  }
+                  setPicker(null);
+                }}
+              />
+              {picker === 'folders' && entry.unread > 0 ? (
+                <Text style={styles.folderCount}>{entry.unread}</Text>
+              ) : null}
+            </View>
+          ),
+        )}
         {picker === 'mailboxes'
           ? mailboxChoices.map((choice) => (
               <Button
@@ -439,41 +468,26 @@ export default function MailScreen() {
           : null}
         {picker === 'folders' ? (
           <Button
-            title={t('folders.new')}
+            title={t('folders.manage')}
             variant="secondary"
             onPress={() => {
               setPicker(null);
-              setCreating(true);
+              setManaging(true);
             }}
           />
         ) : null}
       </Sheet>
-      <Dialog
-        visible={creating}
+      <FolderManager
+        visible={managing}
         onClose={() => {
-          setCreating(false);
-          setNewName('');
+          setManaging(false);
         }}
-        title={t('folders.new')}
-        closeLabel={t('actions.close')}
-        footer={
-          <Button
-            title={t('actions.save')}
-            variant="primary"
-            disabled={newName.trim() === ''}
-            onPress={() => {
-              const name = newName.trim();
-              setCreating(false);
-              setNewName('');
-              void account.mail
-                .setMailboxes({ create: { folder: { name, parentId: null } } })
-                .then(() => refresh(), problem);
-            }}
-          />
-        }
-      >
-        <Input label={t('folders.name')} value={newName} onChangeText={setNewName} />
-      </Dialog>
+        entries={entries}
+        api={account.mail}
+        translator={translator}
+        onChanged={() => void refresh()}
+        onProblem={problem}
+      />
     </Screen>
   );
 }

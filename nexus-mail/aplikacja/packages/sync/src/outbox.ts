@@ -90,12 +90,31 @@ export class Outbox<Payload> {
     if (found) await this.store.enqueue(this.operation(id, { ...found, failure: null }, found.createdAt, 0));
   }
 
-  async flush(deliver: (entry: OutboxEntry<Payload>) => Promise<void>): Promise<OutboxResult> {
+  /**
+   * Delivers the waiting messages in order. `deliver` gets a second argument, `remember`, that writes a change of the
+   * payload back to the entry at once: a delivery that gets halfway (the draft is on the server, the sending failed)
+   * notes what it already did, so the next attempt continues instead of making a second copy.
+   */
+  async flush(
+    deliver: (entry: OutboxEntry<Payload>, remember: (change: Partial<Payload>) => Promise<void>) => Promise<void>,
+  ): Promise<OutboxResult> {
     const result: OutboxResult = { delivered: [], failed: [], offline: false };
-    for (const entry of await this.list()) {
+    for (const listed of await this.list()) {
+      let entry = listed;
       if (entry.failure !== null) continue;
+      const remember = async (change: Partial<Payload>): Promise<void> => {
+        entry = { ...entry, payload: { ...entry.payload, ...change } };
+        await this.store.enqueue(
+          this.operation(
+            entry.id,
+            { kind: entry.kind, payload: entry.payload, failure: null },
+            entry.createdAt,
+            entry.attempts,
+          ),
+        );
+      };
       try {
-        await deliver(entry);
+        await deliver(entry, remember);
         await this.remove(entry.id);
         result.delivered.push(entry.id);
       } catch (error) {

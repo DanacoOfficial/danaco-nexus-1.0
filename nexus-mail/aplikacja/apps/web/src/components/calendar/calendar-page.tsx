@@ -31,8 +31,8 @@ import {
   viewRange,
 } from '@nexus-mail/domain';
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import type { CalendarController, SeriesScope } from '../../client/calendar-controller';
-import type { ContactsController } from '../../client/contacts-controller';
+import type { CalendarController, SeriesScope } from '@nexus-mail/client-core';
+import type { ContactsController } from '@nexus-mail/client-core';
 import type { Route } from '../../client/route';
 import type { MessageKey } from '../../i18n/messages';
 import { ModuleError, ModuleSkeleton, OfflineNotice } from '../module-states';

@@ -10,10 +10,13 @@ import { DEVICE_COOKIE, deviceCookieHeader, deviceId, deviceKey } from './server
 export function proxy(request: NextRequest): NextResponse {
   if (!needsPagePolicy(request.nextUrl.pathname)) return NextResponse.next();
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  // The widget needs Cloudflare's origin on every page: whether a captcha is required is known to the platform
+  // at run time (`GET /v1/me/captcha`, ADR-0094), not to this proxy.
   const policy = contentSecurityPolicy(
     nonce,
     process.env.NODE_ENV === 'development',
     (process.env['PUBLIC_URL'] ?? '').startsWith('https://'),
+    { turnstile: true },
   );
   const headers = new Headers(request.headers);
   headers.set('x-nonce', nonce);

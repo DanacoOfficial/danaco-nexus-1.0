@@ -11,7 +11,7 @@ import {
 } from '@nexus-mail/domain';
 import type { CalendarEvent, Email } from '@nexus-mail/jmap-client';
 import { useEffect, useState } from 'react';
-import type { CalendarController } from '../client/calendar-controller';
+import type { CalendarController } from '@nexus-mail/client-core';
 import { calendarPart, readCalendarPart } from '../client/invitations';
 import type { MessageKey } from '../i18n/messages';
 import { clockLabel, dayLabel } from './calendar/format';

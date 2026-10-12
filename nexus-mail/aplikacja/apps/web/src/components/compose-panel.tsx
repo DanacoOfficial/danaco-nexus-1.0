@@ -12,6 +12,14 @@ import {
   wrapOutgoingHtml,
   type DomWindow,
 } from '@nexus-mail/domain';
+import {
+  createClientTranslator,
+  type CryptoService,
+  describeError,
+  type LocalBlobs,
+  type ProtectedMessage,
+  toBase64,
+} from '@nexus-mail/client-core';
 import { fileSize } from '@nexus-mail/design-system/web';
 import {
   type DraftAttachment,
@@ -31,6 +39,7 @@ import { useNarrow } from '../client/use-narrow';
 import type { UploadQueue } from '../client/uploads';
 import type { MessageKey } from '../i18n/messages';
 import { ComposeAssistant } from './compose-assistant';
+import { ComposeProtection } from './compose-protection';
 import { useFocusTrap } from './dialog';
 import { MenuButton } from './menu-button';
 import { RichEditor, setSignature } from './rich-editor';
@@ -61,6 +70,15 @@ export interface ComposePanelProps {
   onSent: (undo: (() => void) | null) => void;
   onQueued: (kind: 'send' | 'draft') => void;
   onUndone: () => void;
+  /** End-to-end encryption: the keys of the person and the step that turns the form into a protected message. */
+  crypto?: {
+    service: CryptoService;
+    protect: (fields: ComposeFields, mode: 'draft' | 'send') => Promise<ProtectedMessage | null>;
+    /** Files of a message to be encrypted, kept on this computer instead of the server (ADR-0096). */
+    local: LocalBlobs;
+    /** The `Autocrypt` header for an ordinary message of the identity (when the person agreed), else null. */
+    autocrypt: (identityId: string) => Promise<string | null>;
+  };
   /** The deployment has an assistant: offers "Help me write", "Correct" and "Shorten". */
   assistant?: boolean;
   /** The conversation this message answers, for the assistant. */
@@ -105,6 +123,10 @@ export function ComposePanel(props: ComposePanelProps) {
   const [later, setLater] = useState('');
   const [advanced, setAdvanced] = useState(Boolean(seeded.fields.replyTo));
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const translator = useMemo(
+    () => createClientTranslator(props.locale.toLowerCase().startsWith('en') ? 'en' : 'pl', Intl.DateTimeFormat().resolvedOptions().timeZone),
+    [props.locale],
+  );
   const [templateList, setTemplateList] = useState<MailTemplate[] | null>(null);
   const dirty = useRef(false);
   const pictures = useRef(new Map<string, DraftInlineImage>());
@@ -142,6 +164,14 @@ export function ComposePanel(props: ComposePanelProps) {
     };
   }, []);
 
+  // The files kept on this computer belong to this window only.
+  useEffect(
+    () => () => {
+      props.crypto?.local.clear();
+    },
+    [],
+  );
+
   useEffect(() => {
     props.templates?.().then(setTemplateList, () => {
       setTemplateList([]);
@@ -156,6 +186,27 @@ export function ComposePanel(props: ComposePanelProps) {
 
   /** The message as it will be stored: pictures uploaded, HTML cleaned, plain-text alternative made. */
   async function build(): Promise<ComposeFields> {
+    const built = await buildContent();
+    if (!props.crypto) return built;
+    const chosen = built.protection;
+    let result = built;
+    if (!chosen?.encrypt) {
+      // Encryption is off: files kept only on this computer go to the server the ordinary way now.
+      const released = await props.crypto.local.release(
+        { attachments: built.attachments ?? [], inlineImages: built.inlineImages },
+        (bytes, name, type) => props.uploadBlob(new Blob([bytes as BlobPart], { type }), name),
+      );
+      if (released) result = { ...result, ...released };
+    }
+    if (!(chosen && (chosen.encrypt || chosen.sign))) {
+      // With the agreement of the person, an ordinary message carries the public key (Autocrypt).
+      const header = await props.crypto.autocrypt(built.identityId).catch(() => null);
+      result = { ...result, autocrypt: header ?? undefined };
+    }
+    return result;
+  }
+
+  async function buildContent(): Promise<ComposeFields> {
     const editor = editorRef.current;
     if (plain || !editor) return fields;
     let html = editor.getHTML();
@@ -170,11 +221,23 @@ export function ComposePanel(props: ComposePanelProps) {
       const key = pictureKey(dataUrls[index] ?? '');
       let stored = pictures.current.get(key);
       if (!stored) {
-        const blob = await props.uploadBlob(
-          new Blob([image.bytes as BlobPart], { type: image.type }),
-          image.name,
-        );
-        stored = { ...blob, cid: image.cid };
+        if (fields.protection?.encrypt && props.crypto) {
+          // To be encrypted: the picture stays here and travels only inside the encrypted message.
+          stored = {
+            blobId: props.crypto.local.add(image.bytes),
+            type: image.type,
+            name: image.name,
+            size: image.bytes.length,
+            cid: image.cid,
+          };
+        } else {
+          const blob = await props.uploadBlob(
+            new Blob([image.bytes as BlobPart], { type: image.type }),
+            image.name,
+          );
+          stored = { ...blob, cid: image.cid };
+          props.crypto?.local.remember(blob.blobId, image.bytes);
+        }
         pictures.current.set(key, stored);
       }
       withCids = withCids.split(`cid:${image.cid}`).join(`cid:${stored.cid}`);
@@ -201,17 +264,44 @@ export function ComposePanel(props: ComposePanelProps) {
     };
   }, [fields]);
 
+  /** The protected form of the message when the person chose encryption or a signature; null for an ordinary one. */
+  async function protectedForm(built: ComposeFields, mode: 'draft' | 'send'): Promise<ProtectedMessage | null> {
+    return props.crypto ? props.crypto.protect(built, mode) : null;
+  }
+
+  /** What the outbox may keep of a protected message: the envelope, not the text. */
+  function withoutContent(built: ComposeFields): ComposeFields {
+    const { html: _html, attachments: _attachments, inlineImages: _inline, ...rest } = built;
+    return { ...rest, text: '' };
+  }
+
+  function sealedOf(sealed: ProtectedMessage): NonNullable<QueuedMessage['sealed']> {
+    return { message: toBase64(sealed.message), from: sealed.from, recipients: sealed.recipients };
+  }
+
   async function autosave(): Promise<void> {
     try {
-      const check = checkCompose(await build(), list ?? []);
+      const built = await build();
+      const check = checkCompose(built, list ?? []);
       if (!check.draft) return;
-      await composer.saveDraft(check.draft);
+      // An encrypted draft is stored as bytes, encrypted for the sender alone; a failure to protect it stores nothing.
+      const sealed = await protectedForm(built, 'draft');
+      if (sealed) await composer.saveRawDraft(sealed.message);
+      else await composer.saveDraft(check.draft);
       setStatus('saved');
     } catch (error) {
       if (!(error instanceof JmapNetworkError)) return;
       const built = await build();
       const draftId = composer.savedDraft;
-      await props.queue({ kind: 'draft', fields: built, identityId: fields.identityId, ...(draftId ? { draftId } : {}) });
+      const sealed = await protectedForm(built, 'draft').catch(() => null);
+      if (props.crypto && built.protection?.encrypt && !sealed) return;
+      await props.queue({
+        kind: 'draft',
+        fields: sealed ? withoutContent(built) : built,
+        identityId: fields.identityId,
+        ...(draftId ? { draftId } : {}),
+        ...(sealed ? { sealed: sealedOf(sealed) } : {}),
+      });
       setStatus('queued');
     }
   }
@@ -235,9 +325,24 @@ export function ComposePanel(props: ComposePanelProps) {
         setProblem(t.waitForUploads);
         return;
       }
+      let sealed: ProtectedMessage | null = null;
+      try {
+        sealed = await protectedForm(built, 'send');
+      } catch (error) {
+        const human = describeError(error);
+        setProblem(translator.t(human.key, human.params));
+        return;
+      }
       try {
         if (!props.online) throw new JmapNetworkError(new Error('offline'));
-        const { submissionId } = await composer.send(check.draft, fields.identityId, sendAt);
+        const { submissionId } = sealed
+          ? await composer.sendRaw(sealed.message, {
+              identityId: fields.identityId,
+              from: sealed.from,
+              recipients: sealed.recipients,
+              ...(sendAt ? { sendAt } : {}),
+            })
+          : await composer.send(check.draft, fields.identityId, sendAt);
         dirty.current = false;
         props.onClose();
         props.onSent(
@@ -253,10 +358,11 @@ export function ComposePanel(props: ComposePanelProps) {
         if (!(error instanceof JmapNetworkError)) throw error;
         await props.queue({
           kind: 'send',
-          fields: built,
+          fields: sealed ? withoutContent(built) : built,
           identityId: fields.identityId,
           ...(composer.savedDraft ? { draftId: composer.savedDraft } : {}),
           ...(sendAt ? { sendAt: sendAt.toISOString() } : {}),
+          ...(sealed ? { sealed: sealedOf(sealed) } : {}),
         });
         dirty.current = false;
         props.onClose();
@@ -486,7 +592,19 @@ export function ComposePanel(props: ComposePanelProps) {
               </label>
             </div>
           ) : null}
-          {props.assistant ? (
+          {props.crypto ? (
+            <ComposeProtection
+              translator={translator}
+              service={props.crypto.service}
+              protection={fields.protection}
+              recipients={[fields.to, fields.cc, fields.bcc].join(',')}
+              onChange={(protection) => {
+                touch({ protection });
+              }}
+            />
+          ) : null}
+          {/* The text of a message that is to be encrypted is not given to the assistant (ADR-0073, ADR-0096). */}
+          {props.assistant && !fields.protection?.encrypt ? (
             <ComposeAssistant
               t={t}
               context={props.assistantContext ?? []}
@@ -527,21 +645,28 @@ export function ComposePanel(props: ComposePanelProps) {
                   const files = [...(event.target.files ?? [])];
                   event.target.value = '';
                   for (const file of files)
-                    props.uploads.add(file, (uploaded) => {
-                      dirty.current = true;
-                      setFields((current) => ({
-                        ...current,
-                        attachments: [
-                          ...(current.attachments ?? []),
-                          {
-                            blobId: uploaded.blobId,
-                            type: uploaded.type,
-                            name: uploaded.name,
-                            size: uploaded.size,
-                          },
-                        ],
-                      }));
-                    });
+                    props.uploads.add(
+                      file,
+                      (uploaded) => {
+                        dirty.current = true;
+                        setFields((current) => ({
+                          ...current,
+                          attachments: [
+                            ...(current.attachments ?? []),
+                            {
+                              blobId: uploaded.blobId,
+                              type: uploaded.type,
+                              name: uploaded.name,
+                              size: uploaded.size,
+                            },
+                          ],
+                        }));
+                      },
+                      // To be encrypted: the file is not uploaded, it waits here for the encrypted message.
+                      props.crypto
+                        ? { blobs: props.crypto.local, only: fields.protection?.encrypt === true }
+                        : undefined,
+                    );
                 }}
               />
             </label>

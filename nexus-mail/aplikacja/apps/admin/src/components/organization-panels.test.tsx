@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminError } from '../client/admin-client';
 import { messages } from '../i18n/messages';
+import { confirmIn } from '../test-support/confirm';
 import { fakeClient, ORG, type Overrides } from '../test-support/fake-client';
 import { AdminsPanel } from './admins-panel';
 import { OverviewPanel } from './overview-panel';
@@ -13,6 +14,9 @@ import { SharedMailboxesPanel } from './shared-mailboxes-panel';
 
 const t = messages('pl');
 const HOME = 'https://home.example.com/konto';
+
+/** A required field's label ends with a mark, so such fields are found by the start of their label. */
+const startsWith = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
 
 afterEach(cleanup);
 
@@ -161,7 +165,7 @@ describe('policy', () => {
       />,
     );
     const link = await screen.findByRole('link', { name: t.policySignInLink });
-    expect(link.getAttribute('href')).toBe(HOME);
+    expect(link.getAttribute('href')).toBe(`${HOME}#bezpieczenstwo`);
     expect(screen.getByText(t.policySignInNote)).toBeTruthy();
     expect(screen.queryByLabelText(/MFA|hasł/i)).toBeNull();
   });
@@ -188,7 +192,9 @@ describe('administrators', () => {
       expect(onError).toHaveBeenCalled();
     });
     expect((screen.getByLabelText(t.subject) as HTMLInputElement).value).toBe('other');
-    fireEvent.click(screen.getByRole('button', { name: `${t.revoke} helper` }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${t.revoke} helper`) }));
+    expect(api.revoke).not.toHaveBeenCalled();
+    confirmIn(t.confirmRoleAction);
     await waitFor(() => {
       expect(api.revoke).toHaveBeenCalledWith(ORG, 'helper');
     });
@@ -211,7 +217,8 @@ describe('platform roles', () => {
     await waitFor(() => {
       expect(api.grantPlatform).toHaveBeenCalledWith('helper', 'auditor');
     });
-    fireEvent.click(screen.getByRole('button', { name: `${t.revoke} ops` }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${t.revoke} ops`) }));
+    confirmIn(t.confirmRoleAction);
     await waitFor(() => {
       expect(api.revokePlatform).toHaveBeenCalledWith('ops');
     });
@@ -251,12 +258,14 @@ describe('quarantine', () => {
     const { api, onError, onSaved } = setup();
     render(<QuarantinePanel client={api} organization={ORG} t={t} onError={onError} onSaved={onSaved} />);
     expect(await screen.findByText('Win')).toBeTruthy();
-    expect(screen.getByText(t.quarantinePartial.replace('{n}', '1'))).toBeTruthy();
+    expect(screen.getByText('Serwer poczty nie odpowiedział dla 1 skrzynki; lista może być niepełna.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.quarantineRelease }));
     await waitFor(() => {
       expect(api.releaseQuarantined).toHaveBeenCalledWith(ORG, 'm1', 'e1');
     });
-    fireEvent.click(screen.getByRole('button', { name: t.quarantineDelete }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${t.quarantineDelete}`) }));
+    expect(api.deleteQuarantined).not.toHaveBeenCalled();
+    confirmIn(t.confirmQuarantineAction);
     await waitFor(() => {
       expect(api.deleteQuarantined).toHaveBeenCalledWith(ORG, 'm1', 'e1');
     });
@@ -286,7 +295,8 @@ describe('quarantine', () => {
         onSaved={held.onSaved}
       />,
     );
-    fireEvent.click(await screen.findByRole('button', { name: t.quarantineDelete }));
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${t.quarantineDelete}`) }));
+    confirmIn(t.confirmQuarantineAction);
     await waitFor(() => {
       expect(held.onError).toHaveBeenCalled();
     });
@@ -299,9 +309,11 @@ describe('shared mailboxes', () => {
     render(
       <SharedMailboxesPanel client={api} organization={ORG} t={t} onError={onError} onSaved={onSaved} />,
     );
-    const card = await screen.findByRole('region', { name: 'biuro@a.example' });
-    fireEvent.change(screen.getByLabelText(t.sharedLocalPart), { target: { value: ' Faktury ' } });
-    fireEvent.change(screen.getByLabelText(t.sharedDomain), { target: { value: 'A.example' } });
+    // Every save reloads the list, which replaces the cards, so the card is looked up again after each one.
+    const card = () => screen.findByRole('region', { name: 'biuro@a.example' });
+    await card();
+    fireEvent.change(screen.getByLabelText(startsWith(t.sharedLocalPart)), { target: { value: ' Faktury ' } });
+    fireEvent.change(screen.getByLabelText(startsWith(t.sharedDomain)), { target: { value: 'A.example' } });
     fireEvent.click(screen.getAllByRole('button', { name: t.sharedCreate })[0]!);
     await waitFor(() => {
       expect(api.createSharedMailbox).toHaveBeenCalledWith(ORG, {
@@ -309,17 +321,22 @@ describe('shared mailboxes', () => {
         domain: 'a.example',
       });
     });
-    fireEvent.change(within(card).getByLabelText(t.sharedMember), { target: { value: 'Ann@a.example' } });
-    fireEvent.change(within(card).getByLabelText(t.sharedRights), { target: { value: 'read-send' } });
-    fireEvent.click(within(card).getByRole('button', { name: t.sharedGrant }));
+    fireEvent.change(within(await card()).getByLabelText(startsWith(t.sharedMember)), {
+      target: { value: 'Ann@a.example' },
+    });
+    fireEvent.change(within(await card()).getByLabelText(t.sharedRights), { target: { value: 'read-send' } });
+    fireEvent.click(within(await card()).getByRole('button', { name: t.sharedGrant }));
     await waitFor(() => {
       expect(api.grantSharedMailbox).toHaveBeenCalledWith(ORG, 's1', 'ann@a.example', 'read-send');
     });
-    fireEvent.click(within(card).getByRole('button', { name: `${t.sharedRevoke} a@a.example` }));
+    fireEvent.click(within(await card()).getByRole('button', { name: `${t.sharedRevoke} a@a.example` }));
+    expect(api.revokeSharedMailbox).not.toHaveBeenCalled();
+    confirmIn(t.sharedRevoke);
     await waitFor(() => {
       expect(api.revokeSharedMailbox).toHaveBeenCalledWith(ORG, 's1', 'm1');
     });
-    fireEvent.click(within(card).getByRole('button', { name: t.sharedDelete }));
+    fireEvent.click(within(await card()).getByRole('button', { name: `${t.sharedDelete} biuro@a.example` }));
+    confirmIn(t.confirmSharedAction);
     await waitFor(() => {
       expect(api.deleteSharedMailbox).toHaveBeenCalledWith(ORG, 's1');
     });
@@ -345,8 +362,8 @@ describe('shared mailboxes', () => {
       />,
     );
     expect(await screen.findByText(t.sharedNoMembers)).toBeTruthy();
-    fireEvent.change(screen.getByLabelText(t.sharedLocalPart), { target: { value: 'x' } });
-    fireEvent.change(screen.getByLabelText(t.sharedDomain), { target: { value: 'a.example' } });
+    fireEvent.change(screen.getByLabelText(startsWith(t.sharedLocalPart)), { target: { value: 'x' } });
+    fireEvent.change(screen.getByLabelText(startsWith(t.sharedDomain)), { target: { value: 'a.example' } });
     fireEvent.click(screen.getAllByRole('button', { name: t.sharedCreate })[0]!);
     await waitFor(() => {
       expect(empty.onError).toHaveBeenCalled();

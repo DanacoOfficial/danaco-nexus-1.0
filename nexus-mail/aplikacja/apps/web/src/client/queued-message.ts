@@ -7,6 +7,13 @@ export interface QueuedMessage {
   identityId: string;
   /** Server draft this window already saved: delivery replaces it instead of adding a second copy. */
   draftId?: string;
+  /**
+   * The draft the delivery itself stored on the server, noted by the outbox as soon as it exists: a retry continues
+   * with it instead of making a second copy, and does not send a message that already left.
+   */
+  deliveryDraftId?: string;
   /** Moment to release a scheduled message (ISO 8601). */
   sendAt?: string;
+  /** An encrypted or signed message: its bytes (base64) and envelope. The plain text is not kept next to it. */
+  sealed?: { message: string; from: string; recipients: string[] };
 }

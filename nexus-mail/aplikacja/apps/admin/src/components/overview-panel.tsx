@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import type { Overview, ServiceState } from '../client/admin-client';
-import { fill } from '../i18n/messages';
+import { count } from '../i18n/messages';
 import { type PanelProps, cardClass } from './panel';
 import { ResourceView, useResource } from './resource';
 
@@ -49,7 +49,7 @@ export function OverviewPanel({ client, organization, t, onError }: PanelProps) 
                 {retention
                   ? retention.retentionDays === null
                     ? t.overviewNoRetention
-                    : fill(t.overviewRetention, { n: retention.retentionDays })
+                    : count(t, 'overviewRetention', retention.retentionDays)
                   : t.unavailable}
               </p>
             </Tile>

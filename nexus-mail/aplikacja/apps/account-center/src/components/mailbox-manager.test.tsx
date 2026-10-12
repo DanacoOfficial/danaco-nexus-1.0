@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fill, localeFromLanguage, messages } from '../i18n/messages';
+import { localeFromAcceptLanguage } from '@nexus-mail/i18n';
+import { format, messages } from '../i18n/messages';
 import { MailboxManager } from './mailbox-manager';
 import { REDIRECT_DELAY_MS } from './redirect-notice';
 
@@ -82,11 +83,15 @@ describe('first start', () => {
     await screen.findByText(`${t.available}: ewa@example.com`);
     fireEvent.click(screen.getByRole('button', { name: t.create }));
 
-    expect(await screen.findByText(fill(t.createdRedirect, { address: 'ewa@example.com' }))).toBeTruthy();
+    expect(await screen.findByText(format(t, 'createdRedirect', { address: 'ewa@example.com' }))).toBeTruthy();
     expect(screen.getByRole('link', { name: t.openNow }).getAttribute('href')).toBe(
       'https://mail.example.com',
     );
     expect(assign).not.toHaveBeenCalled();
+    // The notice mounted outside `act`: let its effect (the redirect timer) run before moving the clock.
+    await act(async () => {
+      await Promise.resolve();
+    });
     act(() => {
       vi.advanceTimersByTime(REDIRECT_DELAY_MS);
     });
@@ -115,14 +120,14 @@ describe('mailbox manager', () => {
     const { assign } = stubServer({ mailboxes: [EXISTING], availability: { available: true } });
     render(<MailboxManager name="Ewa" locale="pl" />);
     expect(await screen.findByText('old@example.com')).toBeTruthy();
-    expect(screen.getByText(/2\.0 GB \/ 16\.0 GB/)).toBeTruthy();
+    expect(screen.getByText(/2,0 GB \/ 16 GB/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText(t.name), { target: { value: 'ewa' } });
     await screen.findByText(`${t.available}: ewa@example.com`);
     fireEvent.click(screen.getByRole('button', { name: t.create }));
     expect(await screen.findByRole('link', { name: t.openMail })).toBeTruthy();
     expect(screen.getByText(`${t.created} ewa@example.com`)).toBeTruthy();
     expect(assign).not.toHaveBeenCalled();
-    fireEvent.change(screen.getAllByPlaceholderText(t.newAlias)[0]!, { target: { value: 'biuro' } });
+    fireEvent.change(screen.getAllByLabelText(t.newAlias)[0]!, { target: { value: 'biuro' } });
     fireEvent.click(screen.getAllByRole('button', { name: t.addAlias })[0]!);
     expect(await screen.findByText('biuro')).toBeTruthy();
   });
@@ -219,8 +224,15 @@ describe('mailbox manager', () => {
     expect(screen.queryByRole('img')).toBeNull();
   });
 
+  it('shows the logo it is given next to the title', async () => {
+    stubServer({ mailboxes: [EXISTING] });
+    render(<MailboxManager name="Ewa" locale="pl" logo={<span data-testid="logo" />} />);
+    await screen.findByText('old@example.com');
+    expect(screen.getByTestId('logo')).toBeTruthy();
+  });
+
   it('picks the language from Accept-Language', () => {
-    expect(localeFromLanguage('en-US')).toBe('en');
-    expect(localeFromLanguage(undefined)).toBe('pl');
+    expect(localeFromAcceptLanguage('en-US')).toBe('en');
+    expect(localeFromAcceptLanguage(undefined)).toBe('pl');
   });
 });

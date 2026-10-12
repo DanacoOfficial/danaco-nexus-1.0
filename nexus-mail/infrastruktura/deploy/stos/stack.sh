@@ -46,6 +46,7 @@ if [ -s "$secrets_dir/connector_kek" ]; then compose+=(-f "$compose_dir/compose.
 if [ -f "$secrets_dir/fcm_service_account" ] && [ -f "$secrets_dir/apns_key" ]; then
   compose+=(-f "$compose_dir/compose.push.yaml")
 fi
+if [ -s "$secrets_dir/turnstile_secret_key" ]; then compose+=(-f "$compose_dir/compose.captcha.yaml"); fi
 if grep -q '^NEXUS_API_URL=.' "$here/$stage.env"; then compose+=(-f "$compose_dir/compose.host-assistant.yaml"); fi
 compose+=("${env_files[@]}")
 

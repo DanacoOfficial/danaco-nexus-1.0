@@ -92,7 +92,9 @@ export async function subscribe(client: JmapClient, options: PushOptions): Promi
   if (!response.ok || !response.body) {
     throw new Error(`Event source refused: HTTP ${response.status}`);
   }
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  // `TextDecoder` with `stream` instead of `TextDecoderStream`: the phone's JavaScript engine has no stream decoder.
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
   const parser = new EventStreamParser();
   void (async () => {
     let failure: unknown = null;
@@ -100,7 +102,7 @@ export async function subscribe(client: JmapClient, options: PushOptions): Promi
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        for (const event of parser.feed(value)) {
+        for (const event of parser.feed(decoder.decode(value, { stream: true }))) {
           if (event.event !== 'state') continue;
           // Anything else on the state channel (future object types) is ignored, not trusted.
           const change = JSON.parse(event.data) as { '@type'?: unknown };

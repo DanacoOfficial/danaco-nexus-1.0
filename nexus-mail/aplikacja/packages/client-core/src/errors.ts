@@ -1,5 +1,6 @@
-import { JmapMethodError, JmapNetworkError, JmapRequestError } from '@nexus-mail/jmap-client';
+import { JmapMethodError, JmapNetworkError, JmapRequestError, MailboxError } from '@nexus-mail/jmap-client';
 import type { ClientMessageKey } from './messages.js';
+import { CryptoError } from './crypto/types.js';
 import { NoMailboxError } from './mail-token.js';
 import { OidcError } from './oidc.js';
 
@@ -38,10 +39,23 @@ export class AssistantError extends Error {
       | 'plan-required'
       | 'credits-exhausted'
       | 'busy'
+      | 'too-large'
       | 'failed',
   ) {
     super(`assistant: ${reason}`);
     this.name = 'AssistantError';
+  }
+}
+
+/**
+ * The assistant is not given the content of an encrypted message, also after the person decrypted it on this
+ * device: the message was protected so that only the people it is addressed to read it, and the assistant is a
+ * service outside the device.
+ */
+export class EncryptedMessageError extends Error {
+  constructor() {
+    super('the assistant does not read encrypted messages');
+    this.name = 'EncryptedMessageError';
   }
 }
 
@@ -100,13 +114,45 @@ const METHOD_ERRORS: Record<string, HumanError> = {
   serverUnavailable: plain('errors.server', true),
 };
 
+function describeCrypto(error: CryptoError): HumanError {
+  switch (error.reason) {
+    case 'locked':
+      return plain(error.detail.includes('backup') ? 'errors.cryptoBackup' : 'errors.cryptoLocked');
+    case 'wrong-passphrase':
+      return plain(error.detail.includes('short') ? 'errors.cryptoPassphraseShort' : 'errors.cryptoPassphrase');
+    case 'no-key':
+      return plain('errors.cryptoNoKey');
+    case 'no-recipient-key':
+      return { ...plain('errors.cryptoNoRecipientKey'), params: { addresses: error.detail.join(', ') } };
+    case 'not-for-me':
+      return plain('errors.cryptoNotForMe');
+    case 'invalid-key':
+      return plain('errors.cryptoInvalidKey');
+    case 'unsupported':
+      return plain(error.detail.includes('p12-legacy') ? 'errors.cryptoP12Legacy' : 'errors.cryptoUnsupported');
+    case 'directory':
+      return plain('errors.cryptoDirectory', true);
+    case 'damaged':
+      return plain('errors.cryptoDamaged');
+  }
+}
+
 /** Turns any failure of the clients into a message a person can act on; technical text never reaches the screen. */
 export function describeError(error: unknown): HumanError {
   if (error instanceof SignedOutError) return { key: 'errors.signedOut', retry: false, signIn: true };
   if (error instanceof NoMailboxError) return plain('errors.noMailbox');
   if (error instanceof KeychainError) return plain('errors.keychain');
   if (error instanceof NeedsConnectionError) return plain('errors.needsConnection', true);
+  if (error instanceof EncryptedMessageError) return plain('errors.assistantEncrypted');
+  if (error instanceof CryptoError) return describeCrypto(error);
   if (error instanceof JmapNetworkError) return plain('errors.network', true);
+  if (error instanceof MailboxError) {
+    if (error.type === 'mailboxHasEmail' || error.type === 'mailboxHasChild')
+      return plain('errors.folderNotEmpty');
+    if (error.type === 'invalidProperties' || error.type === 'invalidArguments')
+      return plain('errors.folderName');
+    return plain('errors.folderRefused');
+  }
   if (error instanceof JmapRequestError) {
     if (error.status === 401) return { key: 'errors.signedOut', retry: false, signIn: true };
     if (error.status === 403) return plain('errors.forbidden');
@@ -160,6 +206,8 @@ export function describeError(error: unknown): HumanError {
         return plain('errors.assistantCreditsExhausted');
       case 'busy':
         return plain('errors.assistantBusy', true);
+      case 'too-large':
+        return plain('errors.assistantTooLarge');
       case 'unavailable':
         return plain('errors.assistantUnavailable');
       case 'interrupted':

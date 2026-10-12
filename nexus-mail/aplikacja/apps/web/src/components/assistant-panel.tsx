@@ -1,5 +1,6 @@
 'use client';
 
+import { isEncrypted } from '@nexus-mail/domain';
 import type { Email } from '@nexus-mail/jmap-client';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -12,10 +13,10 @@ import {
   type ProposedAction,
   runAssistant,
 } from '../client/assistant';
-import { toAssistantMail } from '../client/assistant-actions';
+import { toAssistantMail } from '@nexus-mail/client-core';
 import type { MessageKey } from '../i18n/messages';
 
-export { toAssistantMail } from '../client/assistant-actions';
+export { toAssistantMail } from '@nexus-mail/client-core';
 
 /** What the panel needs from the app to gather material and to carry out what the person confirmed. */
 export interface AssistantHost {
@@ -80,7 +81,9 @@ export function AssistantPanel({
   const [problem, setProblem] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const last = conversation[conversation.length - 1];
-  const material = conversation.map(toAssistantMail);
+  // The content of an encrypted message never leaves the browser: it is left out of every request.
+  const encrypted = conversation.some(isEncrypted);
+  const material = conversation.filter((email) => !isEncrypted(email)).map(toAssistantMail);
   const running = status === 'running';
   const toneLabels: Record<AssistantTone, string> = {
     formal: t.assistantToneFormal,
@@ -273,7 +276,13 @@ export function AssistantPanel({
       </h2>
       <p className="text-sm text-muted">{t.assistantPrivacy}</p>
 
-      {last ? (
+      {encrypted ? (
+        <p role="status" className="rounded-lg border border-line p-3 text-sm">
+          {t.assistantEncrypted}
+        </p>
+      ) : null}
+
+      {last && !encrypted ? (
         <fieldset className="flex flex-col gap-2">
           <legend className="font-medium">{t.assistantGroupMessage}</legend>
           <div className="flex flex-wrap gap-2">
@@ -485,7 +494,7 @@ export function AssistantPanel({
         </fieldset>
       ) : null}
 
-      {last ? (
+      {last && !encrypted ? (
         <fieldset className="flex flex-wrap items-end gap-2">
           <legend className="font-medium">{t.assistantGroupRewrite}</legend>
           <label className="flex flex-col gap-1">

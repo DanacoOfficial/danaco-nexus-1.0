@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ExternalDetail } from '../client/external-accounts';
-import { START, type UnifiedEntry, type UnifiedPage } from '../client/unified-inbox';
+import { UNIFIED_START, type UnifiedEntry, type UnifiedPage } from '@nexus-mail/client-core';
 import { messages } from '../i18n/messages';
 import { UnifiedPanel, type UnifiedPanelProps } from './unified-panel';
 
@@ -137,17 +137,23 @@ describe('UnifiedPanel', () => {
     await screen.findByText('Plan');
     fireEvent.change(screen.getByLabelText(t.unifiedFilterAccount), { target: { value: 'a1' } });
     await waitFor(() => {
-      expect(load).toHaveBeenLastCalledWith({ accountIds: ['a1'], unreadOnly: false, search: '' }, START);
+      expect(load).toHaveBeenLastCalledWith(
+        { accountIds: ['a1'], unreadOnly: false, search: '' },
+        UNIFIED_START,
+      );
     });
     fireEvent.click(screen.getByLabelText(t.unifiedUnreadOnly));
     await waitFor(() => {
-      expect(load).toHaveBeenLastCalledWith({ accountIds: ['a1'], unreadOnly: true, search: '' }, START);
+      expect(load).toHaveBeenLastCalledWith(
+        { accountIds: ['a1'], unreadOnly: true, search: '' },
+        UNIFIED_START,
+      );
     });
     fireEvent.change(screen.getByLabelText(t.unifiedSearch), { target: { value: ' faktura ' } });
     await waitFor(() => {
       expect(load).toHaveBeenLastCalledWith(
         { accountIds: ['a1'], unreadOnly: true, search: 'faktura' },
-        START,
+        UNIFIED_START,
       );
     });
   });

@@ -1,18 +1,21 @@
 // Runs inside the hidden sanitizer WebView of the reader: the same sanitising as the webmail
 // (`@nexus-mail/domain`, DOMPurify) on a real DOM, which React Native itself does not have.
-import { frameDocument, sanitizeEmailHtml } from '@nexus-mail/domain';
+import { frameDocument, imageMarker, sanitizeEmailHtml } from '@nexus-mail/domain';
 
 window.__sanitize = (job) => {
   let answer;
   try {
     const result = sanitizeEmailHtml(job.html, window, {
       allowRemote: job.allowRemote,
-      proxy: (url) => url,
+      // A remote image the person allowed is not loaded from its sender: it gets a marker address, and the app
+      // replaces the marker with the image fetched through the server (ADR-0077).
+      proxy: imageMarker,
       inline: (contentId) => job.inline[contentId],
     });
     answer = {
       id: job.id,
-      document: frameDocument(result.html, job.allowRemote ? 'https:' : '', job.scheme),
+      // No origin for images: the reading WebView shows only `data:` images, so it contacts nobody.
+      document: frameDocument(result.html, '', job.scheme),
       blockedRemote: result.blockedRemote,
     };
   } catch {

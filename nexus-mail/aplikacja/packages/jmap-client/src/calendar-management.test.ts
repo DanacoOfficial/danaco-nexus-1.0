@@ -38,11 +38,14 @@ describe('calendar management', () => {
 
   it('reports refused calendar changes', async () => {
     const { api } = calendars({
-      'Calendar/set': () => ({
-        notCreated: { calendar: { type: 'invalidProperties' } },
-        notUpdated: { c1: { type: 'forbidden', description: 'brak praw' } },
-        notDestroyed: { c1: { type: 'calendarHasEvent' } },
-      }),
+      // A server refuses what the request asked for: one answer per kind of change (a request never both changes and
+      // destroys the same calendar).
+      'Calendar/set': (args) =>
+        args['create']
+          ? { notCreated: { calendar: { type: 'invalidProperties' } } }
+          : args['update']
+            ? { notUpdated: { c1: { type: 'forbidden', description: 'brak praw' } } }
+            : { notDestroyed: { c1: { type: 'calendarHasEvent' } } },
     });
     await expect(api.createCalendar({ name: 'x' })).rejects.toThrow('invalidProperties');
     await expect(api.updateCalendar('c1', {})).rejects.toThrow('brak praw');

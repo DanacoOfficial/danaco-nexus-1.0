@@ -17,6 +17,10 @@
       "types": "./dist/web/index.d.ts",
       "default": "./dist/web/index.js"
     },
+    "./brand-server": {
+      "types": "./dist/web/brand-server.d.ts",
+      "default": "./dist/web/brand-server.js"
+    },
     "./native-ui": {
       "types": "./dist/rn/native/index.d.ts",
       "default": "./dist/rn/native/index.js"

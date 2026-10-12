@@ -3,6 +3,7 @@
 import {
   effectiveShortcuts,
   eventLink,
+  isEncrypted,
   keyToken,
   messageLink,
   messageText,
@@ -18,11 +19,27 @@ import {
   JmapNetworkError,
   type NoteLink,
 } from '@nexus-mail/jmap-client';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import {
+  type ComposeFields as ClientComposeFields,
+  createClientTranslator,
+  LocalBlobs,
+  sessionProtector,
+} from '@nexus-mail/client-core';
+import { PassphraseDialog } from './passphrase-dialog';
+import { cryptoServiceFor, lockAll, personalAccountId } from '../client/crypto';
 import { desktopNotifier } from '../client/desktop-notifications';
-import { Composer } from '../client/composer';
+import { type ComposeFields, Composer } from '../client/composer';
 import { AccountSessions } from '../client/account-sessions';
-import { ExternalAccountsApi } from '../client/external-accounts';
+import { bffExternalAccounts } from '../client/external-accounts';
 import { outboxDelivery, type Ready, suggestAddresses } from '../client/connection';
 import { INITIAL_STATE, mailboxByRole } from '../client/mail-state';
 import {
@@ -50,7 +67,7 @@ import {
   saveTask,
   toAssistantMail,
   unreadMaterial,
-} from '../client/assistant-actions';
+} from '@nexus-mail/client-core';
 import { type AssistantHost, AssistantPanel } from './assistant-panel';
 import { BulkBar } from './bulk-bar';
 import { ComposePanel, type ComposeSeed } from './compose-panel';
@@ -80,6 +97,8 @@ export interface MailAppProps {
   settingsUrl?: string;
   /** Host that programs outside Nexus connect to (IMAP, SMTP, CalDAV, CardDAV). */
   connectHost?: string;
+  /** The mark of the active brand direction; without it the header shows the name of the product. */
+  logo?: ReactNode;
 }
 
 const noop = () => () => undefined;
@@ -93,6 +112,7 @@ export function MailApp({
   assistant = false,
   settingsUrl,
   connectHost: configuredHost,
+  logo,
 }: MailAppProps) {
   const connectHost = configuredHost ?? `mail.${email.slice(email.lastIndexOf('@') + 1)}`;
   const [ready, setReady] = useState<Ready | null>(null);
@@ -110,7 +130,7 @@ export function MailApp({
   const [notifications, setNotifications] = useState<NotificationsResult | 'off'>('off');
   const [route, navigate] = useRoute();
   const sessions = useMemo(() => new AccountSessions(), []);
-  const external = useMemo(() => new ExternalAccountsApi(), []);
+  const external = useMemo(() => bffExternalAccounts(), []);
   const narrow = useNarrow();
   const pushBrowser = useMemo(() => browserPush(), []);
   const composeWindow = useRef('');
@@ -196,7 +216,10 @@ export function MailApp({
   const sentId = controller?.mailbox('sent')?.id;
   const undoSeconds = settings.undoSeconds;
   // One outbox key per compose window, unique across reloads; a draft reopened from the outbox keeps its own.
-  const composeKey = useMemo(() => (composeWindow.current = compose ? (compose.queueKey ?? `compose-${crypto.randomUUID()}`) : ''), [compose]);
+  const composeKey = useMemo(
+    () => (composeWindow.current = compose ? (compose.queueKey ?? `compose-${crypto.randomUUID()}`) : ''),
+    [compose],
+  );
   const composer = useMemo(
     () =>
       ready && draftsId && sentId
@@ -224,8 +247,50 @@ export function MailApp({
       if (!(error instanceof JmapNetworkError) || list.length === 0) throw error;
     }
     const wanted = settings.defaultIdentityId;
-    return [...list].sort((a, b) => Number(b.id === wanted) - Number(a.id === wanted));
+    const sorted = [...list].sort((a, b) => Number(b.id === wanted) - Number(a.id === wanted));
+    identityList.current = sorted;
+    return sorted;
   }, [controller, settings.defaultIdentityId]);
+
+  // End-to-end encryption (ADR-0096): the keys of this browser and the step that protects a message before it is stored.
+  const identityList = useRef<Identity[]>([]);
+  const cryptoTranslator = useMemo(
+    () =>
+      createClientTranslator(
+        dateLocale.toLowerCase().startsWith('en') ? 'en' : 'pl',
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+      ),
+    [dateLocale],
+  );
+  const encryption = useMemo(() => {
+    if (!ready) return null;
+    const service = cryptoServiceFor(personalAccountId(ready));
+    // Files of a message to be encrypted stay in this tab and go to the server only inside the encrypted message.
+    const local = new LocalBlobs();
+    const protect = sessionProtector({
+      service,
+      identities: () => identityList.current,
+      loadBlob: local.loader(async (blobId) => {
+        const response = await ready.client.download(
+          ready.api.accountId,
+          blobId,
+          'attachment',
+          'application/octet-stream',
+        );
+        return new Uint8Array(await response.arrayBuffer());
+      }),
+    });
+    return {
+      service,
+      local,
+      protect: (fields: ComposeFields, mode: 'draft' | 'send') =>
+        protect({ ...fields, attachments: fields.attachments ?? [] } as unknown as ClientComposeFields, mode),
+      autocrypt: (identityId: string) => {
+        const email = identityList.current.find((entry) => entry.id === identityId)?.email;
+        return email ? service.autocryptForPlain(email) : Promise.resolve(null);
+      },
+    };
+  }, [ready]);
 
   const assistantHost = useMemo<AssistantHost | null>(() => {
     if (!ready) return null;
@@ -526,9 +591,7 @@ export function MailApp({
   if (failure) {
     return (
       <main className="grid h-full place-items-center p-8 text-center">
-        <p role="alert">
-          {t.connectFailed}
-        </p>
+        <p role="alert">{t.connectFailed}</p>
       </main>
     );
   }
@@ -705,6 +768,7 @@ export function MailApp({
           external,
           online: state.online,
           connectHost,
+          keyAccountId: personalAccountId(ready),
           zone,
           calendars: collab?.planner?.snapshot().calendars ?? [],
           ...(settingsUrl ? { accountSettingsUrl: settingsUrl } : {}),
@@ -868,6 +932,16 @@ export function MailApp({
                   online={state.online}
                   receiptPolicy={settings.receiptPolicy}
                   actions={readerActions}
+                  {...(encryption
+                    ? {
+                        protection: {
+                          service: encryption.service,
+                          mail: ready.api,
+                          index: ready.protectedIndex,
+                          translator: cryptoTranslator,
+                        },
+                      }
+                    : {})}
                   {...(collab?.planner && draftsId && sentId
                     ? {
                         invitations: {
@@ -1016,7 +1090,7 @@ export function MailApp({
             {t.menu}
           </button>
         ) : null}
-        <span className="font-semibold">{t.appName}</span>
+        {logo ?? <span className="font-semibold">{t.appName}</span>}
         <span className="flex-1" />
         {ready && ready.mailAccounts.length > 1 ? (
           <label className="flex items-center gap-2">
@@ -1072,6 +1146,7 @@ export function MailApp({
               sessions.forgetAll(),
               clearServiceWorkerCache(),
             ]).then(([body]) => {
+              lockAll();
               forgetSession(localStorage);
               window.location.assign(body.location);
             });
@@ -1151,6 +1226,7 @@ export function MailApp({
           locale={dateLocale}
           seed={compose}
           composer={composer}
+          {...(encryption ? { crypto: encryption } : {})}
           identities={loadIdentities}
           templates={() => ready.templates.list()}
           uploads={ready.uploads}
@@ -1160,7 +1236,9 @@ export function MailApp({
           }
           online={state.online}
           assistant={assistant}
-          assistantContext={compose.replyTo ? [toAssistantMail(compose.replyTo)] : []}
+          assistantContext={
+            compose.replyTo && !isEncrypted(compose.replyTo) ? [toAssistantMail(compose.replyTo)] : []
+          }
           queue={async (message: QueuedMessage) => {
             await ready.outbox.put(composeKey, message.kind, message);
             controller.setOutbox((await ready.outbox.list()).length);
@@ -1192,6 +1270,7 @@ export function MailApp({
           }}
         />
       ) : null}
+      <PassphraseDialog translator={cryptoTranslator} cancel={t.cancel} />
       {helpOpen ? (
         <ShortcutsHelp
           t={t}

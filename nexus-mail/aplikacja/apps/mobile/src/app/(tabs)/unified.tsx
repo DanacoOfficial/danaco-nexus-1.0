@@ -7,6 +7,7 @@ import {
   Dialog,
   EmptyState,
   Input,
+  MessageList,
   type NativeTheme,
   useStyles,
   useToast,
@@ -14,6 +15,7 @@ import {
 import {
   describeError,
   type ExternalDetail,
+  uiLabels,
   UNIFIED_START,
   UnifiedInbox,
   type UnifiedAction,
@@ -23,6 +25,7 @@ import {
 } from '@nexus-mail/client-core';
 import { useLoad } from '@nexus-mail/client-core/react';
 import { Screen } from '../../components/screen';
+import { selectionLabels } from '../../components/selection-labels';
 import { LoadingState } from '../../components/states';
 import { useAccount } from '../../runtime/account-provider';
 import { useUi } from '../../runtime/ui-context';
@@ -63,9 +66,11 @@ export default function UnifiedScreen() {
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [search, setSearch] = useState('');
   const [typed, setTyped] = useState('');
-  const [page, setPage] = useState<{ entries: UnifiedEntry[]; failed: UnifiedPage['failed']; hasMore: boolean } | null>(
-    null,
-  );
+  const [page, setPage] = useState<{
+    entries: UnifiedEntry[];
+    failed: UnifiedPage['failed'];
+    hasMore: boolean;
+  } | null>(null);
   const cursor = useRef<UnifiedCursor>(UNIFIED_START);
   const [loading, setLoading] = useState(false);
   const [opened, setOpened] = useState<{ entry: UnifiedEntry; detail: ExternalDetail } | null>(null);
@@ -129,10 +134,19 @@ export default function UnifiedScreen() {
     void load(false);
   }, [load, revision]);
 
-  const act = async (entry: UnifiedEntry, action: UnifiedAction) => {
-    if (!inbox) return;
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const toggleSelected = (key: string) => {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  };
+
+  const actOn = async (entries: readonly UnifiedEntry[], action: UnifiedAction) => {
+    if (!inbox || entries.length === 0) return;
     try {
-      await inbox.act([entry], action);
+      await inbox.act([...entries], action);
       toast.show({ title: t('tools.done'), tone: 'success' });
       void load(false);
     } catch (error) {
@@ -152,7 +166,11 @@ export default function UnifiedScreen() {
       } else {
         const detail = await externalAccounts.message(entry.accountId, entry.folderId, entry.id);
         setOpened({ entry, detail });
-        if (entry.unread) void inbox?.act([entry], 'mark-read').then(() => load(false), () => undefined);
+        if (entry.unread)
+          void inbox?.act([entry], 'mark-read').then(
+            () => load(false),
+            () => undefined,
+          );
       }
     } catch (error) {
       fail(error);
@@ -180,8 +198,20 @@ export default function UnifiedScreen() {
       <View style={styles.bar}>
         <Input label={t('mail.search')} value={typed} onChangeText={setTyped} autoCapitalize="none" />
         <View style={styles.chips}>
-          <Chip title={t('unified.unreadOnly')} selected={unreadOnly} onPress={() => { setUnreadOnly(!unreadOnly); }} />
-          <Chip title={t('unified.all')} selected={chosen === null} onPress={() => { setChosen(null); }} />
+          <Chip
+            title={t('unified.unreadOnly')}
+            selected={unreadOnly}
+            onPress={() => {
+              setUnreadOnly(!unreadOnly);
+            }}
+          />
+          <Chip
+            title={t('unified.all')}
+            selected={chosen === null}
+            onPress={() => {
+              setChosen(null);
+            }}
+          />
           {accounts.map((account) => (
             <Chip
               key={account.id}
@@ -204,9 +234,19 @@ export default function UnifiedScreen() {
       {!page ? (
         <LoadingState />
       ) : (
-        <FlatList
-          data={page.entries}
-          keyExtractor={(entry) => entry.key}
+        <MessageList
+          messages={page.entries.map((entry) => ({
+            id: entry.key,
+            sender: entry.from,
+            subject: entry.subject,
+            // The account the message belongs to leads the preview, so the combined list stays readable.
+            preview: `${entry.account} · ${entry.snippet}`,
+            dateLabel: translator.formatDate(entry.receivedAt, 'dateTime'),
+            unread: entry.unread,
+            flagged: entry.flagged,
+            hasAttachment: entry.hasAttachments,
+          }))}
+          labels={uiLabels(translator).messageList}
           refreshing={loading}
           onRefresh={() => {
             void load(false);
@@ -214,43 +254,29 @@ export default function UnifiedScreen() {
           onEndReached={() => {
             if (page.hasMore && !loading) void load(true);
           }}
-          ListEmptyComponent={<EmptyState title={t('unified.empty')} />}
-          ListFooterComponent={
-            page.hasMore ? <Button title={t('unified.loadMore')} onPress={() => void load(true)} /> : null
-          }
-          renderItem={({ item }) => (
-            <View style={styles.entry}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  void open(item);
-                }}
-              >
-                <Text style={styles.account}>
-                  {item.account} · {translator.formatDate(item.receivedAt, 'dateTime')}
-                </Text>
-                <Text style={styles.from} numberOfLines={1}>
-                  {item.from}
-                </Text>
-                <Text style={[styles.subject, item.unread && styles.unread]} numberOfLines={1}>
-                  {item.subject || t('mail.noSubject')}
-                </Text>
-                <Text style={styles.snippet} numberOfLines={1}>
-                  {item.snippet}
-                </Text>
-              </Pressable>
-              <View style={styles.actions}>
-                <Button
-                  title={item.unread ? t('mail.markRead') : t('mail.markUnread')}
-                  size="sm"
-                  variant="ghost"
-                  onPress={() => void act(item, item.unread ? 'mark-read' : 'mark-unread')}
-                />
-                <Button title={t('actions.archive')} size="sm" variant="ghost" onPress={() => void act(item, 'archive')} />
-                <Button title={t('actions.delete')} size="sm" variant="ghost" onPress={() => void act(item, 'trash')} />
-              </View>
-            </View>
-          )}
+          onOpen={(key) => {
+            const entry = page.entries.find((candidate) => candidate.key === key);
+            if (entry) void open(entry);
+          }}
+          selection={{
+            selectedIds: selected,
+            onToggle: toggleSelected,
+            onClear: () => {
+              setSelected(new Set());
+            },
+            actions: [
+              { id: 'mark-read', label: t('mail.markRead') },
+              { id: 'mark-unread', label: t('mail.markUnread') },
+              { id: 'archive', label: t('actions.archive') },
+              { id: 'trash', label: t('actions.delete'), tone: 'danger' },
+            ],
+            onAction: (actionId, keys) => {
+              const entries = page.entries.filter((candidate) => keys.includes(candidate.key));
+              setSelected(new Set());
+              void actOn(entries, actionId as UnifiedAction);
+            },
+            labels: selectionLabels(translator),
+          }}
         />
       )}
       <Dialog

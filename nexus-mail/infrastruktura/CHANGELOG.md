@@ -13,3 +13,24 @@ Wpisy generuje release-please z commitów Conventional Commits.
 - Płaszczyzna sterowania: domeny z weryfikacją DNS, klucze DKIM (RSA-2048 + Ed25519) z rotacją,
   skrzynki, aliasy, listy dystrybucyjne, okres próbny nowych kont, karencja usuniętych adresów,
   legal hold, message trace z podpisanych webhooków, dziennik audytu, OpenAPI 3.1.
+
+## Realizacja (A2, część funkcjonalna, 11.10.2026)
+
+### Added
+
+- Sekret `booking_service_token`, katalog `data/desktop-releases` i trasy bramy dla pośrednika, kluczy WKD i aktualizacji desktopu.
+
+### Removed
+
+- Narzędzie zrzutu i odtworzenia (`backup/`) oraz krok odtworzenia w teście dymnym: produkcja nie ma kopii zapasowych (ADR-0034, decyzja 10).
+
+## Realizacja (A2, część bezpieczeństwa, 11.10.2026)
+
+### Added
+
+- Hasło Valkey z pliku sekretu i adresy `*_valkey_url` (ADR-0092), nakładka `compose.captcha.yaml`, `TRUSTED_PROXY_HOPS` i `TRUST_FORWARDED_HEADERS` w stosie.
+- Skany gitleaks, osv-scanner i trivy w bramce wydań za przełącznikiem `NEXUS_MAIL_BEZ_SKANOW` (ADR-0095).
+
+### Security
+
+- Obrazy w `Dockerfile` i plikach Compose przypięte do skrótu (ADR-0092).

@@ -1,4 +1,5 @@
-import type { MessageKey } from '../i18n/messages';
+import { formatSize } from '@nexus-mail/i18n';
+import { languageOf, type MessageKey } from '../i18n/messages';
 import { AliasEditor } from './alias-editor';
 
 export interface Mailbox {
@@ -7,10 +8,6 @@ export interface Mailbox {
   usedBytes: number;
   quotaBytes: number;
   aliases?: string[];
-}
-
-function gigabytes(bytes: number): string {
-  return `${(bytes / 1024 ** 3).toFixed(bytes < 1024 ** 3 ? 2 : 1)} GB`;
 }
 
 /** The person's mailboxes with their usage and aliases. */
@@ -35,7 +32,8 @@ export function MailboxList({
             <div className="flex flex-wrap justify-between gap-x-4">
               <span className="break-all">{mailbox.address}</span>
               <span className="text-muted">
-                {gigabytes(mailbox.usedBytes)} / {gigabytes(mailbox.quotaBytes)} {t.used}
+                {formatSize(languageOf(t), mailbox.usedBytes)} / {formatSize(languageOf(t), mailbox.quotaBytes)}{' '}
+                {t.used}
               </span>
             </div>
             <AliasEditor

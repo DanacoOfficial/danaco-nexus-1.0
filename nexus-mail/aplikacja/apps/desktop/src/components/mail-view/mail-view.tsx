@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '@nexus-mail/design-system/web';
 import {
   type BulkAction,
@@ -12,8 +12,16 @@ import {
   type MessageChange,
   type MessageView,
   moveTo,
+  togglePinned,
 } from '@nexus-mail/client-core';
 import { useMessageList } from '@nexus-mail/client-core/react';
+import {
+  categoryKeyword,
+  labelKeyword,
+  noteFromMessage,
+  type ShortcutAction,
+  snoozeChoices,
+} from '@nexus-mail/domain';
 import type { Email } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
 import { FolderList } from '../folder-list/folder-list.js';
@@ -35,9 +43,15 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
   const entries = useMemo(() => folderEntries(mailboxes), [mailboxes]);
   const inbox = mailboxWithRole(mailboxes, 'inbox');
   const [folderId, setFolderId] = useState<string | null>(null);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => {
+    // A link from a note opens the mail screen with the title of the message in the search.
+    const requested = app.pendingMailSearch.current;
+    app.pendingMailSearch.current = null;
+    return requested ?? '';
+  });
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [selected, setSelected] = useState<Pick<Email, 'id' | 'threadId'> | null>(null);
+  const [selection, setSelection] = useState<Set<string>>(new Set());
 
   const activeFolder = folderId ?? inbox?.id ?? null;
   // A search spans every folder; without one the list shows the chosen folder.
@@ -53,7 +67,8 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
     }),
     [replica],
   );
-  const list = useMessageList(backend, mailboxes, query, mailRevision);
+  const categoryByName = useCallback((name: string) => labelKeyword(name, app.categories), [app.categories]);
+  const list = useMessageList(backend, mailboxes, query, mailRevision, categoryByName);
 
   const problem = useCallback(
     (error: unknown) => {
@@ -97,6 +112,18 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
     }, problem);
   };
 
+  const onNote = (view: MessageView) => {
+    const made = noteFromMessage(
+      { subject: view.subject, messageId: view.messageId, from: view.from ? [view.from] : null },
+      view.text,
+    );
+    app.collaboration.notes
+      .create({ title: made.title, html: made.html, tags: [] }, null, made.links)
+      .then(() => {
+        toast.show({ title: t('notes.created'), tone: 'success' });
+      }, problem);
+  };
+
   const onReaderAction = (action: ReaderAction, view: MessageView) => {
     void run(action, [{ id: view.id, mailboxIds: view.mailboxIds }]);
   };
@@ -135,6 +162,147 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
 
   const selectedEmail = selected ? list.state.items.find((email) => email.id === selected.id) : undefined;
 
+  const openEmail = (email: Email) => {
+    if (email.mailboxIds[mailboxWithRole(mailboxes, 'drafts')?.id ?? ''] === true)
+      openCompose({ kind: 'draft', emailId: email.id });
+    else setSelected({ id: email.id, threadId: email.threadId });
+  };
+
+  const showFolder = (id: string) => {
+    setFolderId(id);
+    setSearch('');
+    setSelected(null);
+    setSelection(new Set());
+  };
+
+  /** Keyboard shortcuts that act on the open message or on the selected rows. */
+  const shortcut = (action: ShortcutAction) => {
+    const items = list.state.items;
+    const index = selected ? items.findIndex((email) => email.id === selected.id) : -1;
+    const current = index >= 0 ? items[index] : undefined;
+    const chosen =
+      selection.size > 0 ? items.filter((email) => selection.has(email.id)) : current ? [current] : [];
+    const role = (name: 'inbox' | 'drafts' | 'sent' | 'archive' | 'trash') => {
+      const target = mailboxWithRole(mailboxes, name);
+      if (target) showFolder(target.id);
+    };
+    switch (action) {
+      case 'search':
+        document.querySelector<HTMLInputElement>('.message-list-pane input[type="search"]')?.focus();
+        break;
+      case 'next':
+      case 'previous': {
+        const step = action === 'next' ? 1 : -1;
+        const target = items[index < 0 ? (step > 0 ? 0 : items.length - 1) : index + step];
+        if (target) {
+          setSelection(new Set([target.id]));
+          openEmail(target);
+        }
+        break;
+      }
+      case 'open':
+        if (current) openEmail(current);
+        break;
+      case 'archive':
+      case 'delete':
+      case 'spam':
+        void run(action, chosen);
+        break;
+      case 'flag':
+        void run(chosen.every((email) => email.keywords['$flagged']) ? 'unstar' : 'star', chosen);
+        break;
+      case 'markRead':
+        void run('read', chosen);
+        break;
+      case 'markUnread':
+        void run('unread', chosen);
+        break;
+      case 'pin':
+        if (chosen.length > 0) onToolsChange(togglePinned(chosen));
+        break;
+      case 'snooze': {
+        const choice = snoozeChoices(new Date())[0];
+        if (choice && chosen.length > 0)
+          onSnooze(
+            chosen.map((email) => email.id),
+            choice.at,
+          );
+        break;
+      }
+      case 'reply':
+      case 'replyAll':
+        if (current) openCompose({ kind: 'reply', emailId: current.id, all: action === 'replyAll' });
+        break;
+      case 'forward':
+        if (current) openCompose({ kind: 'forward', emailId: current.id });
+        break;
+      case 'selectAll':
+        setSelection(new Set(items.map((email) => email.id)));
+        break;
+      case 'toggleSelect':
+        if (current)
+          setSelection((existing) => {
+            const next = new Set(existing);
+            if (!next.delete(current.id)) next.add(current.id);
+            return next;
+          });
+        break;
+      case 'goInbox':
+        role('inbox');
+        break;
+      case 'goDrafts':
+        role('drafts');
+        break;
+      case 'goSent':
+        role('sent');
+        break;
+      case 'goArchive':
+        role('archive');
+        break;
+      case 'goTrash':
+        role('trash');
+        break;
+      default:
+        break;
+    }
+  };
+  const latestShortcut = useRef(shortcut);
+  latestShortcut.current = shortcut;
+  useEffect(() => {
+    app.mailShortcuts.current = (action) => {
+      latestShortcut.current(action);
+    };
+    return () => {
+      app.mailShortcuts.current = null;
+    };
+  }, [app.mailShortcuts]);
+
+  // Unread messages per category, for the numbers beside the categories in the navigation.
+  const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
+  useEffect(() => {
+    let current = true;
+    void Promise.all(
+      app.categories.map(async (category) => {
+        const page = await backend.source.page({
+          filter: {
+            operator: 'AND',
+            conditions: [{ hasKeyword: categoryKeyword(category.id) }, { notKeyword: '$seen' }],
+          },
+          limit: 1,
+        });
+        return [category.id, page.query.total ?? 0] as const;
+      }),
+    ).then(
+      (entries) => {
+        if (current) setCategoryCounts(Object.fromEntries(entries));
+      },
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [app.categories, backend, mailRevision]);
+
   const folderChange = async (work: () => Promise<unknown>) => {
     try {
       await work();
@@ -149,19 +317,31 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
       <FolderList
         entries={entries}
         activeId={activeFolder}
-        onSelect={(id) => {
-          setFolderId(id);
-          setSearch('');
+        onSelect={showFolder}
+        onDropMessages={onMove}
+        categories={app.categories}
+        categoryCounts={categoryCounts}
+        onCategory={(name) => {
+          setSearch(`label:"${name}"`);
           setSelected(null);
+        }}
+        onDropCategory={(categoryId, ids) => {
+          const targets = list.state.items.filter((email) => ids.includes(email.id));
+          onToolsChange({
+            update: Object.fromEntries(
+              targets.map((email) => [email.id, { [`keywords/${categoryKeyword(categoryId)}`]: true }]),
+            ),
+            destroy: [],
+          });
         }}
         onCompose={() => {
           openCompose({ kind: 'new' });
         }}
-        onCreate={(name, parentId) =>
-          folderChange(() => account.mail.setMailboxes({ create: { folder: { name, parentId } } }))
-        }
-        onRename={(id, name) => folderChange(() => account.mail.setMailboxes({ update: { [id]: { name } } }))}
-        onDelete={(id) => folderChange(() => account.mail.setMailboxes({ destroy: [id] }))}
+        onCreate={(name, parentId) => folderChange(() => account.mail.createMailbox(name, parentId))}
+        onRename={(id, name) => folderChange(() => account.mail.renameMailbox(id, name))}
+        onMove={(id, parentId) => folderChange(() => account.mail.moveMailbox(id, parentId))}
+        onSubscribe={(id, subscribed) => folderChange(() => account.mail.setSubscribed(id, subscribed))}
+        onDelete={(id, withMessages) => folderChange(() => account.mail.destroyMailbox(id, withMessages))}
       />
       <MessageListPane
         state={list.state}
@@ -169,13 +349,11 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
         search={search}
         unreadOnly={unreadOnly}
         activeId={selected?.id ?? null}
+        selection={selection}
+        onSelection={setSelection}
         onSearch={setSearch}
         onUnreadOnly={setUnreadOnly}
-        onOpen={(email) => {
-          if (email.mailboxIds[mailboxWithRole(mailboxes, 'drafts')?.id ?? ''] === true)
-            openCompose({ kind: 'draft', emailId: email.id });
-          else setSelected({ id: email.id, threadId: email.threadId });
-        }}
+        onOpen={openEmail}
         onLoadMore={list.loadMore}
         onRetry={list.reload}
         onBulk={onBulk}
@@ -191,6 +369,7 @@ export function MailView({ dark, onAssistant }: MailViewProps) {
         )}
       />
       <ReaderPane
+        onNote={onNote}
         tools={
           selectedEmail ? (
             <MessageTools

@@ -2,7 +2,7 @@
 import type { Participant } from '@nexus-mail/jmap-client';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Suggestion } from '../../client/contacts-controller';
+import type { Suggestion } from '@nexus-mail/client-core';
 import { messages } from '../../i18n/messages';
 import { ParticipantsField } from './participants-field';
 import { RecurrenceEditor } from './recurrence-editor';

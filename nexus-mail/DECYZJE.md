@@ -17,7 +17,7 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 | [0010](dokumentacja/adr/0010-wielokontowosc.md) | Konta zewnętrzne obsługuje serwerowa usługa `connector` (IMAP, Gmail API, Graph, EWS tylko on-premises) bez utrwalania treści. |
 | [0011](dokumentacja/adr/0011-szyfrowanie.md) | Szyfrowanie at rest na wszystkich magazynach, E2E OpenPGP i S/MIME po stronie klienta, wyszukiwanie dla E2E lokalnie, treść E2E nie trafia do asystenta. |
 | [0012](dokumentacja/adr/0012-nazwa-asystenta.md) | W kodzie asystent nazywa się `assistant`; w interfejsie „Nexus” (nazwa „Copilot” zastąpiona przez ADR-0073). |
-| [0013](dokumentacja/adr/0013-logo.md) | Logo Nexus Mail: superelipsa i gradient Danaco Nexus z glifem „m” z dwóch łuków Nexusa. |
+| [0013](dokumentacja/adr/0013-logo.md) | Znak Nexus Mail jest niezatwierdzony przez właściciela; w użyciu kierunek neutralny, gradient Aurora tylko dla znaku Nexusa. ADR nieobowiązujący (zapis propozycji agenta). |
 | [0014](dokumentacja/adr/0014-tokeny.md) | Tokeny W3C DTCG budowane Style Dictionary do CSS, TS i RN; kontrast WCAG AA testowany dla 4 motywów. |
 | [0015](dokumentacja/adr/0015-notatki.md) | Notatki to pliki HTML w drzewie JMAP FileNode pod katalogiem `Notes`. |
 | [0016](dokumentacja/adr/0016-kontenery-docker.md) | Docker Engine na hoście z danymi na `/danaco` i publikacją portów tylko na 127.0.0.1. |
@@ -40,6 +40,8 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 | [0039](dokumentacja/adr/0039-raporty-dmarc-i-tls-rpt.md) | Raporty DMARC i TLS-RPT zbiera i parsuje płaszczyzna sterowania. |
 | [0040](dokumentacja/adr/0040-wylogowanie-z-nexus-home.md) | Back-channel logout z Nexus Home unieważnia tokeny poczty. |
 | [0041](dokumentacja/adr/0041-eksport-skrzynki.md) | Eksport skrzynki w formacie mboxrd. |
+| [0042](dokumentacja/adr/0042-limit-skrzynek-na-przegladarke.md) | Limit zakładania skrzynek na przeglądarkę (ciasteczko z podpisanym identyfikatorem) obok limitów na adres sieciowy i sesję. |
+| [0043](dokumentacja/adr/0043-limity-wysylki-organizacji-i-skrzynek.md) | Limity wysyłki organizacji i skrzynek ustawiane w płaszczyźnie sterowania i nakładane na serwer poczty. |
 | [0050](dokumentacja/adr/0050-edytor-html-tiptap.md) | Edytor HTML wiadomości to TipTap 3 z własnym paskiem narzędzi, węzłem podpisu i obrazami zamienianymi na części `cid:` przy wysyłce. |
 | [0051](dokumentacja/adr/0051-dane-uzytkownika-w-skrzynce.md) | Kategorie, przypięcia, terminy i odłożenie to słowa kluczowe JMAP; ustawienia i szablony to wiadomości w ukrytych folderach skrzynki. |
 | [0052](dokumentacja/adr/0052-praca-offline.md) | Offline: replika IndexedDB, kolejka wychodząca z dostarczeniem po powrocie sieci i service worker z powłoką aplikacji. |
@@ -55,6 +57,23 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 | [0072](dokumentacja/adr/0072-tryb-lokalny-asystenta-i-zadania-asystenta.md) | Tryb lokalny zastąpiony przez ADR-0073; zadania kalendarza i produktywności z potwierdzeniem i korpus prompt injection obowiązują dalej. |
 | [0073](dokumentacja/adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md) | Asystent wyłącznie przez asystenta Nexusa (decyzja właściciela 11.10.2026): bez bramy modeli, Ollamy i trybu lokalnego, usługa `assistant` jako cienki pośrednik; w interfejsie „Nexus”, bez nazwy „Copilot”. |
 | [0074](dokumentacja/adr/0074-brama-powiadomien-push.md) | Brama powiadomień push w płaszczyźnie sterowania: JMAP push z adresem bramy, FCM i APNs, powiadomienie bez treści; nową pocztą jest tylko `EmailDelivery`, zaległe powiadomienia wysyła zadanie co minutę. |
+| [0075](dokumentacja/adr/0075-katalogi-tekstow-aplikacji.md) | Zastąpiona przez ADR-0088. Katalogi tekstów: własne w web i panelach, wspólny pakiet `@nexus-mail/i18n` w aplikacjach natywnych. |
+| [0076](dokumentacja/adr/0076-poswiadczenie-stron-rezerwacji.md) | Zgoda osoby i token usługowy webmaila pozwalają stronie rezerwacji działać bez sesji właściciela; zmienia ADR-0061. |
+| [0077](dokumentacja/adr/0077-posrednik-obrazow-i-kalendarzy.md) | Pośrednik obrazów zdalnych i kalendarzy publikowanych w płaszczyźnie sterowania dla klientów natywnych. |
+| [0078](dokumentacja/adr/0078-katalog-kluczy-openpgp.md) | Web Key Directory (metoda zaawansowana) obsługuje płaszczyzna sterowania; klucze publikuje osoba. |
+| [0079](dokumentacja/adr/0079-trasa-aktualizacji-desktopu.md) | Trasa `/desktop-releases/` w płaszczyźnie sterowania czyta manifest wydania i odpowiada w formacie aktualizatora Tauri. |
+| [0080](dokumentacja/adr/0080-odstepstwa-od-struktury-zlecenia.md) | Zapis odstępstw: jedno repozytorium z pięcioma składnikami zamiast sześciu, brama Caddy zamiast Nginx. |
+| [0081](dokumentacja/adr/0081-limity-tempa-zadan-i-adres-klienta.md) | Limity tempa żądań (429 z `Retry-After`) w płaszczyźnie sterowania, `admin-api` i BFF oraz prawdziwy adres klienta za bramą (`TRUSTED_PROXY_HOPS`, `Http.useXForwarded`). |
+| [0082](dokumentacja/adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md) | `Email.encryptAtRest` Stalwarta jako opcja osoby; szyfrowanie dysków pozostaje decyzją otwartą właściciela. |
+| [0083](dokumentacja/adr/0083-dane-i-strategia-tls-wysylki.md) | Rekord DANE hosta (po ustawieniu certyfikatu i DNSSEC) oraz strategia TLS wysyłki: STARTTLS, DANE i MTA-STS „opcjonalne”. |
+| [0088](dokumentacja/adr/0088-wspolna-logika-tekstow-paneli.md) | Wspólna logika tekstów w Account Center i panelu administratora (gałąź `realizacja-mail-panele`). |
+| [0089](dokumentacja/adr/0089-znak-nexus-mail-wybor.md) | Znak Nexus Mail — wybór kierunku, następca ADR-0013; proponowana, wybór należy do właściciela. |
+| [0090](dokumentacja/adr/0090-potwierdzenia-operacji-nieodwracalnych.md) | Potwierdzenia operacji nieodwracalnych w oknie systemu projektowego. |
+| [0091](dokumentacja/adr/0091-zasoby-znaku-w-aplikacjach-web.md) | Zasoby znaku w Account Center i panelu administratora. |
+| [0092](dokumentacja/adr/0092-haslo-valkey-i-obrazy-po-skrocie.md) | Hasło Valkey z pliku sekretu (nie w argumentach procesu) i obrazy przypięte do skrótu. |
+| [0093](dokumentacja/adr/0093-dziennik-bezpieczenstwa-serwera-poczty.md) | Dziennik zdarzeń `auth.*` i `security.*` serwera poczty w osobnej tabeli; zmienia ADR-0019. |
+| [0094](dokumentacja/adr/0094-captcha-przy-zakladaniu-skrzynek.md) | Turnstile weryfikowany w płaszczyźnie sterowania przy zakładaniu skrzynki, wyłączony bez klucza. |
+| [0095](dokumentacja/adr/0095-skany-w-bramce-wydan.md) | Skany gitleaks, osv-scanner i trivy w bramce wydań za przełącznikiem `NEXUS_MAIL_BEZ_SKANOW`, nieuruchamiane w etapach realizacji. |
 
 
 - 2026-09-30 — ADR-0023: konta innych dostawców (IMAP/SMTP) tylko w klientach natywnych; webmail obsługuje konta Nexus i skrzynki udostępnione przez JMAP, serwer nie przechowuje poświadczeń cudzych kont.

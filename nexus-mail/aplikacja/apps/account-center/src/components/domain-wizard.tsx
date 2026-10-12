@@ -3,9 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Locale, MessageKey } from '../i18n/messages';
 import { withBasePath } from '../base-path';
-import type { ZoneRecord } from '@nexus-mail/design-system/web';
+import { Button, ConfirmAction, DnsRecordsView, Input, type ZoneRecord } from '@nexus-mail/design-system/web';
 import { problemMessage } from '../lib/problems';
-import { DnsRecordsView } from './dns-records-view';
 import { RegistrarHints } from './registrar-hints';
 
 interface Domain {
@@ -59,12 +58,15 @@ export function DomainWizard({
   const [verification, setVerification] = useState<Verification | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [removing, setRemoving] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const response = await fetch(withBasePath('/api/domains'), { headers: HEADERS });
-    const body: unknown = response.ok ? await response.json() : [];
-    setList(Array.isArray(body) ? (body as Domain[]) : []);
+    try {
+      const response = await fetch(withBasePath('/api/domains'), { headers: HEADERS });
+      const body: unknown = response.ok ? await response.json() : [];
+      setList(Array.isArray(body) ? (body as Domain[]) : []);
+    } catch {
+      setList([]);
+    }
   }, []);
 
   useEffect(() => {
@@ -73,16 +75,22 @@ export function DomainWizard({
 
   async function request(url: string, method = 'GET', body?: unknown): Promise<unknown> {
     setFailure(null);
-    const response = await fetch(url, {
-      method,
-      headers: HEADERS,
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    if (!response.ok) {
-      setFailure(await problemMessage(response, t));
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: HEADERS,
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      if (!response.ok) {
+        setFailure(await problemMessage(response, t));
+        return null;
+      }
+      return await response.json();
+    } catch {
+      // No network: say so, instead of leaving a button busy for ever.
+      setFailure(t.genericError);
       return null;
     }
-    return response.json();
   }
 
   async function showDns(domain: string) {
@@ -110,7 +118,6 @@ export function DomainWizard({
   }
 
   async function remove(domain: string) {
-    setRemoving(null);
     const done = await request(withBasePath(`/api/domains/${encodeURIComponent(domain)}`), 'DELETE');
     if (!done) return;
     if (wizard?.domain === domain) setWizard(null);
@@ -137,59 +144,37 @@ export function DomainWizard({
             <span className={domain.verified ? 'text-accent' : 'text-muted'}>
               {domain.verified ? t.verified : t.notVerified}
             </span>
-            <button
-              type="button"
-              className="text-accent"
+            <Button
+              size="sm"
               onClick={() => {
                 void showDns(domain.name);
               }}
             >
               {t.dnsRecords}
-            </button>
+            </Button>
             {domain.verified ? null : (
-              <button
-                type="button"
-                className="text-accent disabled:opacity-50"
-                disabled={busy === domain.name}
+              <Button
+                size="sm"
+                variant="primary"
+                loading={busy === domain.name}
                 onClick={() => {
                   void verify(domain.name);
                 }}
               >
                 {busy === domain.name ? t.verifying : t.verify}
-              </button>
+              </Button>
             )}
-            {removing === domain.name ? (
-              <span className="flex items-center gap-3">
-                <button
-                  type="button"
-                  className="font-semibold text-danger"
-                  onClick={() => {
-                    void remove(domain.name);
-                  }}
-                >
-                  {t.deleteDomain}
-                </button>
-                <button
-                  type="button"
-                  className="text-muted"
-                  onClick={() => {
-                    setRemoving(null);
-                  }}
-                >
-                  {t.cancel}
-                </button>
-              </span>
-            ) : (
-              <button
-                type="button"
-                className="text-danger"
-                onClick={() => {
-                  setRemoving(domain.name);
-                }}
-              >
-                {t.deleteDomain}
-              </button>
-            )}
+            <ConfirmAction
+              label={t.deleteDomain}
+              accessibleName={`${t.deleteDomain} ${domain.name}`}
+              title={t.confirmDomainTitle}
+              description={t.confirmIrreversible}
+              target={domain.name}
+              confirmLabel={t.deleteDomain}
+              cancelLabel={t.cancel}
+              closeLabel={t.close}
+              onConfirm={() => remove(domain.name)}
+            />
           </li>
         ))}
       </ul>
@@ -237,24 +222,18 @@ export function DomainWizard({
           });
         }}
       >
-        <label className="flex min-w-48 flex-1 flex-col gap-1">
-          <span>{t.domainName}</span>
-          <input
-            className="rounded-lg border border-line bg-canvas px-3 py-2"
-            value={name}
-            placeholder="firma.pl"
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-          />
-        </label>
-        <button
-          type="submit"
-          disabled={!name.trim()}
-          className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent disabled:opacity-50"
-        >
+        <Input
+          className="min-w-48 flex-1"
+          label={t.domainName}
+          value={name}
+          placeholder="firma.pl"
+          onChange={(event) => {
+            setName(event.target.value);
+          }}
+        />
+        <Button type="submit" variant="primary" disabled={!name.trim()}>
           {t.addDomain}
-        </button>
+        </Button>
       </form>
     </section>
   );

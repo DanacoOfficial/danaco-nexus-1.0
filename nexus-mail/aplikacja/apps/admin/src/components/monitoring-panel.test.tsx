@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminError } from '../client/admin-client';
 import { messages } from '../i18n/messages';
+import { confirmIn } from '../test-support/confirm';
 import { fakeClient, ORG, type Overrides } from '../test-support/fake-client';
 import { MonitoringPanel } from './monitoring-panel';
 
@@ -31,7 +32,8 @@ describe('platform health', () => {
     );
     const queue = within(health).getByRole('region', { name: t.monitoringQueue });
     expect(queue.textContent).toContain('5');
-    expect(queue.textContent).toContain('2 h');
+    // `formatDuration` of the language: two hours are "2 godz." in Polish.
+    expect(queue.textContent).toContain('2 godz.');
     const certificates = within(health).getByRole('region', { name: t.monitoringCertificates });
     expect(certificates.textContent).toContain('60');
     expect(within(certificates).getByText(t.certError)).toBeTruthy();
@@ -71,7 +73,9 @@ describe('queue', () => {
     const queue = await screen.findByRole('region', { name: t.queueTitle });
     expect(await within(queue).findByText('x@other.example')).toBeTruthy();
     expect(within(queue).getByText('20 KB')).toBeTruthy();
-    fireEvent.click(within(queue).getByRole('button', { name: `${t.queueCancel} q1` }));
+    fireEvent.click(within(queue).getByRole('button', { name: new RegExp(`^${t.queueCancel}`) }));
+    expect(api.cancelQueued).not.toHaveBeenCalled();
+    confirmIn(t.confirmQueueAction);
     await waitFor(() => {
       expect(api.cancelQueued).toHaveBeenCalledWith('q1');
     });
@@ -86,7 +90,8 @@ describe('queue', () => {
     expect(await screen.findByText(t.queueEmpty)).toBeTruthy();
     cleanup();
     const { onError } = open({ cancelQueued: vi.fn().mockRejectedValue(new AdminError(502)) });
-    fireEvent.click(await screen.findByRole('button', { name: `${t.queueCancel} q1` }));
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${t.queueCancel}`) }));
+    confirmIn(t.confirmQueueAction);
     await waitFor(() => {
       expect(onError).toHaveBeenCalled();
     });
@@ -109,7 +114,8 @@ describe('reports', () => {
     expect(within(dmarc).getAllByText(t.dmarcPass).length).toBeGreaterThan(1);
     expect(within(dmarc).getByText('192.0.2.1')).toBeTruthy();
     expect(within(dmarc).getByText(`${t.chartData}: ${t.dmarcByDay}`)).toBeTruthy();
-    expect(within(dmarc).getByText('2026-09-29')).toBeTruthy();
+    // The date is also an axis label of the chart; the data table repeats it in a cell.
+    expect(within(dmarc).getAllByText('2026-09-29').some((element) => element.closest('table') !== null)).toBe(true);
     const bars = within(dmarc).getByRole('img').querySelectorAll('rect');
     expect(bars.length).toBe(4);
   });
@@ -150,7 +156,22 @@ describe('reports', () => {
     open({ dmarcReport: dmarc });
     expect(await screen.findByText(t.forbidden)).toBeTruthy();
     cleanup();
-    const failing = vi.fn().mockRejectedValueOnce(new AdminError(502));
+    const failing = vi
+      .fn()
+      .mockRejectedValueOnce(new AdminError(502))
+      .mockResolvedValue({
+        domain: 'a.example',
+        from: '2026-09-01T00:00:00Z',
+        to: '2026-09-30T00:00:00Z',
+        reports: 0,
+        messages: 0,
+        dmarcPass: 0,
+        dmarcFail: 0,
+        quarantined: 0,
+        rejected: 0,
+        bySource: [],
+        byDay: [],
+      });
     const { onError } = open({ dmarcReport: failing });
     fireEvent.click(await screen.findByRole('button', { name: t.retry }));
     await waitFor(() => {

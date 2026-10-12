@@ -1,3 +1,4 @@
+import { NoMailboxError, SessionExpiredError } from '@nexus-mail/bff';
 import { describe, expect, it } from 'vitest';
 import { ownerBooking, publicBook, publicSlots } from './booking';
 import { bookingFixture } from './test-support/owner-calendar';
@@ -79,7 +80,6 @@ describe('the owner of a booking page', () => {
     expect((await ownerBooking(own('PATCH'), fixture.context())).status).toBe(405);
     await fixture.store.publish({
       subject: 'ktos-inny',
-      sessionId: 's',
       address: 'a@b.pl',
       name: 'A',
       page: { ...page } as never,
@@ -87,24 +87,42 @@ describe('the owner of a booking page', () => {
     expect((await ownerBooking(own('PUT', page), fixture.context())).status).toBe(409);
   });
 
-  it('keeps the session of the owner with the page and refuses the owner once it has ended', async () => {
+  it('records the consent in the control plane, keeps no session with the page and withdraws the consent with it', async () => {
     const fixture = await published();
-    fixture.state.ended = false;
+    expect(fixture.grantCalls.granted).toBe(1);
     const record = await fixture.store.forOwner('sub-1');
-    expect(record?.sessionId).toBe('session-1');
+    expect(record).toMatchObject({ subject: 'sub-1', address: 'jan@example.com' });
+    expect(JSON.stringify(record)).not.toContain('session-1');
     fixture.state.ended = true;
     expect((await ownerBooking(own('GET'), fixture.context())).status).toBe(401);
+    fixture.state.ended = false;
+    expect((await ownerBooking(own('DELETE'), fixture.context())).status).toBe(204);
+    expect(fixture.grantCalls.revoked).toBe(1);
   });
 
-  it('answers when the session cannot give a mail token', async () => {
+  it('answers 409 when the account has no mailbox, 401 when the sign-in is over and 503 without a service token', async () => {
     const fixture = bookingFixture();
-    const sessions = {
-      get: () => Promise.resolve({ subject: 'sub-1', email: 'jan@example.com', name: 'Jan' }),
-      mailToken: () => Promise.reject(Object.assign(new Error('no mailbox'), { name: 'NoMailboxError' })),
-    };
-    await expect(
-      ownerBooking(own('PUT', page), fixture.context({ sessions: sessions as never })),
-    ).rejects.toThrow('no mailbox');
+    const grants = (grant: () => Promise<{ address: string }>) => ({
+      ...fixture.context().grants,
+      grant,
+    });
+    expect(
+      (
+        await ownerBooking(
+          own('PUT', page),
+          fixture.context({ grants: grants(() => Promise.reject(new NoMailboxError())) as never }),
+        )
+      ).status,
+    ).toBe(409);
+    expect(
+      (
+        await ownerBooking(
+          own('PUT', page),
+          fixture.context({ grants: grants(() => Promise.reject(new SessionExpiredError())) as never }),
+        )
+      ).status,
+    ).toBe(401);
+    expect((await ownerBooking(own('PUT', page), fixture.context({ grants: null }))).status).toBe(503);
   });
 });
 
@@ -141,9 +159,13 @@ describe('a visitor of a booking page', () => {
   it('is refused for a bad date, a switched-off page, an ended session, unknown availability and too many looks', async () => {
     const fixture = await published();
     expect((await publicSlots('jan-30', 'jutro', fixture.context())).status).toBe(400);
+    // The owner is signed out: the page still answers, because it lives on the consent, not on the session.
     fixture.state.ended = true;
-    expect((await publicSlots('jan-30', '2026-10-12', fixture.context())).status).toBe(503);
+    expect((await publicSlots('jan-30', '2026-10-12', fixture.context({ sessionId: undefined }))).status).toBe(200);
     fixture.state.ended = false;
+    fixture.state.withdrawn = true;
+    expect((await publicSlots('jan-30', '2026-10-12', fixture.context())).status).toBe(503);
+    fixture.state.withdrawn = false;
     const unknown = await published({ known: false });
     expect((await publicSlots('jan-30', '2026-10-12', unknown.context())).status).toBe(502);
     const off = bookingFixture();
@@ -229,11 +251,11 @@ describe('a visitor of a booking page', () => {
     expect((await publicBook(visit(guest), 'jan-30', fixture.context())).status).toBe(429);
   });
 
-  it('answers 404 for an unknown page and 503 when the owner session has ended', async () => {
+  it('answers 404 for an unknown page and 503 when the owner withdrew the consent', async () => {
     const fixture = await published();
     const guest = { name: 'Ola', email: 'ola@example.com', note: '', slot: '2026-10-12T09:00:00.000Z' };
     expect((await publicBook(visit(guest), 'nie-ma', fixture.context())).status).toBe(404);
-    fixture.state.ended = true;
+    fixture.state.withdrawn = true;
     expect((await publicBook(visit(guest), 'jan-30', fixture.context())).status).toBe(503);
   });
 });

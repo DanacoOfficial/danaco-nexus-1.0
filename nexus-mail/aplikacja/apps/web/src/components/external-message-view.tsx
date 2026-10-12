@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { ExternalDetail } from '../client/external-accounts';
-import type { UnifiedEntry } from '../client/unified-inbox';
+import type { UnifiedEntry } from '@nexus-mail/client-core';
 import type { MessageKey } from '../i18n/messages';
 
 export interface ExternalMessageViewProps {

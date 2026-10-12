@@ -5,7 +5,7 @@ import type { Options } from '@wdio/types';
 
 /**
  * End-to-end tests of the desktop app through WebDriver: `tauri-driver` starts the release binary
- * (`pnpm build:linux` or `tauri build --no-bundle`) and talks to WebKitWebDriver. On a machine without a
+ * (`pnpm build:e2e`: a build that also allows the loopback addresses of the development stack) and talks to WebKitWebDriver. On a machine without a
  * display run them under `xvfb-run`. Specs that need the Nexus servers read `NEXUS_E2E_*` (see `specs/mailbox.e2e.ts`).
  */
 const application = resolve(import.meta.dirname, '../src-tauri/target/release/nexus-mail-desktop');

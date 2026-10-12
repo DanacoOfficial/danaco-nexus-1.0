@@ -1,88 +1,13 @@
-/** A message handed to the assistant: only what the user opened or searched for, and asked about. */
-export interface AssistantMail {
-  from: string;
-  to: string[];
-  subject: string;
-  date: string;
-  text: string;
-  /** Text of attachments the browser could read (plain text, CSV, calendar invitations). */
-  attachments?: { name: string; contentType: string; text: string }[];
-}
+import type { AssistantRequest, ProposedAction } from '@nexus-mail/client-core';
 
-export type AssistantTask =
-  | 'summarize'
-  | 'reply'
-  | 'event'
-  | 'ask'
-  | 'ask_mailbox'
-  | 'tone'
-  | 'translate'
-  | 'quick_replies'
-  | 'classify'
-  | 'create_task'
-  | 'set_reminder'
-  | 'digest'
-  | 'agenda'
-  | 'find_slot'
-  | 'reschedule'
-  | 'compose_help'
-  | 'improve'
-  | 'shorten';
-
-export type AssistantTone = 'formal' | 'friendly' | 'concise' | 'confident';
-
-export interface AssistantCalendarItem {
-  id: string;
-  title: string;
-  start: string;
-  end: string;
-  location?: string;
-}
-
-/** What one assistant request carries; each task needs only some of it (`openapi.json` of the service). */
-export interface AssistantRequest {
-  task: AssistantTask;
-  messages?: AssistantMail[];
-  question?: string;
-  text?: string;
-  tone?: AssistantTone;
-  language?: string;
-  calendar?: AssistantCalendarItem[];
-  tasks?: { id: string; title: string; due?: string; done: boolean }[];
-  categories?: { id: string; name: string }[];
-  eventId?: string;
-  durationMinutes?: number;
-  now?: string;
-  timeZone?: string;
-}
-
-export type ProposedAction =
-  | {
-      type: 'draft_reply';
-      to: string[];
-      subject: string;
-      body: string;
-      requiresConfirmation: true;
-      unknownRecipients?: string[];
-    }
-  | {
-      type: 'create_event';
-      title: string;
-      start: string;
-      durationMinutes: number;
-      requiresConfirmation: true;
-    }
-  | { type: 'quick_reply'; text: string; requiresConfirmation: true }
-  | { type: 'classify'; category: string; priority?: 'high' | 'normal' | 'low'; requiresConfirmation: true }
-  | { type: 'create_task'; title: string; due?: string; notes?: string; requiresConfirmation: true }
-  | { type: 'set_reminder'; title: string; at: string; requiresConfirmation: true }
-  | {
-      type: 'reschedule_event';
-      eventId: string;
-      start: string;
-      durationMinutes: number;
-      requiresConfirmation: true;
-    };
+export type {
+  AssistantCalendarItem,
+  AssistantMail,
+  AssistantRequest,
+  AssistantTask,
+  AssistantTone,
+  ProposedAction,
+} from '@nexus-mail/client-core';
 
 export type AssistantFailure =
   | 'interrupted'

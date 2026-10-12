@@ -8,7 +8,10 @@ import {
   type MessageKey,
   type Translator,
 } from '@nexus-mail/i18n';
+import { cryptoEn, cryptoPl } from './messages-crypto.js';
 import { featuresEn, featuresPl } from './messages-features.js';
+import { modulesEn, modulesPl } from './messages-modules.js';
+import { parityEn, parityPl } from './messages-parity.js';
 
 /** Texts of the native clients (desktop and mobile) beyond the shared catalog of `@nexus-mail/i18n`. */
 export const clientPl = {
@@ -36,6 +39,8 @@ export const clientPl = {
   'errors.noIdentity': 'Konto nie ma tożsamości nadawcy.',
   'errors.noMailbox.drafts': 'Brakuje folderów Szkice i Wysłane.',
   'errors.assistantUnavailable': 'Nexus jest teraz niedostępny.',
+  'errors.assistantEncrypted':
+    'Nexus nie czyta zaszyfrowanych wiadomości. Ich treść zostaje na tym urządzeniu.',
   'errors.assistantRateLimited': 'Osiągnięto limit pytań do Nexusa. Spróbuj później.',
   'errors.assistantPlanRequired': 'Plan Nexus tego konta nie obejmuje asystenta.',
   'errors.assistantCreditsExhausted':
@@ -75,6 +80,7 @@ export const clientPl = {
   },
   'mail.select': 'Zaznacz',
   'mail.clearSelection': 'Odznacz wszystko',
+  'mail.deselect': 'Odznacz',
   'mail.moveTo': 'Przenieś do…',
   'mail.moved': 'Przeniesiono.',
   'mail.deleted': 'Przeniesiono do kosza.',
@@ -217,6 +223,9 @@ export const clientPl = {
   'lock.unlock': 'Odblokuj',
   'lock.reason': 'Odblokuj Nexus Mail',
   'lock.failed': 'Nie udało się odblokować. Spróbuj ponownie.',
+  'lock.noScreenLock':
+    'To urządzenie nie ma blokady ekranu ani biometrii, więc nie można potwierdzić, kto go używa. Ustaw blokadę ekranu w systemie albo wyloguj się.',
+  'lock.signOut': 'Wyloguj',
   'push.enable': 'Włącz powiadomienia',
   'push.denied': 'Powiadomienia są wyłączone w ustawieniach systemu.',
   'push.channel': 'Nowa poczta',
@@ -246,6 +255,9 @@ export const clientPl = {
   'app.offlineBanner': 'Brak połączenia. Pokazujemy dane zapisane na urządzeniu.',
   'app.navigation': 'Moduły',
   ...featuresPl,
+  ...cryptoPl,
+  ...parityPl,
+  ...modulesPl,
 } as const satisfies Record<string, Message>;
 
 export type ClientMessageKey = MessageKey | keyof typeof clientPl;
@@ -275,6 +287,8 @@ export const clientEn: Record<keyof typeof clientPl, Message> = {
   'errors.noIdentity': 'The account has no sender identity.',
   'errors.noMailbox.drafts': 'The Drafts and Sent folders are missing.',
   'errors.assistantUnavailable': 'Nexus is unavailable right now.',
+  'errors.assistantEncrypted':
+    'Nexus does not read encrypted messages. Their content stays on this device.',
   'errors.assistantRateLimited': 'The Nexus question limit has been reached. Try later.',
   'errors.assistantPlanRequired': 'The Nexus plan of this account does not include the assistant.',
   'errors.assistantCreditsExhausted':
@@ -312,6 +326,7 @@ export const clientEn: Record<keyof typeof clientPl, Message> = {
   },
   'mail.select': 'Select',
   'mail.clearSelection': 'Clear selection',
+  'mail.deselect': 'Deselect',
   'mail.moveTo': 'Move to…',
   'mail.moved': 'Moved.',
   'mail.deleted': 'Moved to trash.',
@@ -450,6 +465,9 @@ export const clientEn: Record<keyof typeof clientPl, Message> = {
   'lock.unlock': 'Unlock',
   'lock.reason': 'Unlock Nexus Mail',
   'lock.failed': 'Could not unlock. Try again.',
+  'lock.noScreenLock':
+    'This device has no screen lock or biometrics, so it cannot confirm who is using it. Set a screen lock in the system or sign out.',
+  'lock.signOut': 'Sign out',
   'push.enable': 'Turn on notifications',
   'push.denied': 'Notifications are turned off in the system settings.',
   'push.channel': 'New mail',
@@ -477,6 +495,9 @@ export const clientEn: Record<keyof typeof clientPl, Message> = {
   'app.offlineBanner': 'No connection. Showing data saved on this device.',
   'app.navigation': 'Modules',
   ...featuresEn,
+  ...cryptoEn,
+  ...parityEn,
+  ...modulesEn,
 };
 
 export const clientCatalogs: Readonly<Record<Locale, Catalog<ClientMessageKey>>> = {

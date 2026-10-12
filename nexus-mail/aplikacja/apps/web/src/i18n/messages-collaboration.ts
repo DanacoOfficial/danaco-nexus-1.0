@@ -178,9 +178,9 @@ export const plCollaboration = {
   bookingPublish: 'Opublikuj stronę',
   bookingRemove: 'Usuń stronę',
   bookingActive: 'Strona działa pod adresem:',
-  bookingInactive: 'Strona jest nieaktywna, bo sesja jest zakończona. Zapisz stronę ponownie po zalogowaniu:',
+  bookingInactive: 'Strona jest nieaktywna, bo ten serwer nie ma ustawionych stron rezerwacji. Adres strony:',
   bookingSessionNote:
-    'Strona odczytuje Twój kalendarz w imieniu zalogowanej sesji. Po jej zakończeniu gość zobaczy komunikat, że strona jest niedostępna, dopóki nie zapiszesz jej ponownie.',
+    'Strona działa także wtedy, gdy nie jesteś zalogowany: zapisując ją, zgadzasz się, żeby odczytywała Twój kalendarz. Zgodę wycofasz, usuwając stronę.',
   bookingMissing: 'Nie ma takiej strony rezerwacji.',
   bookingUnavailable: 'Ta strona jest teraz niedostępna.',
   bookingUnavailableNow: 'Nie udało się sprawdzić wolnych terminów. Spróbuj za chwilę.',
@@ -513,9 +513,9 @@ export const enCollaboration: Record<keyof typeof plCollaboration, string> = {
   bookingRemove: 'Delete page',
   bookingActive: 'The page is live at:',
   bookingInactive:
-    'The page is inactive because the session has ended. Save the page again after signing in:',
+    'The page is inactive because this server has no booking pages set up. The address of the page:',
   bookingSessionNote:
-    'The page reads your calendar on behalf of the signed-in session. After it ends, guests see that the page is unavailable until you save it again.',
+    'The page also works while you are signed out: by saving it you allow it to read your calendar. You withdraw the consent by deleting the page.',
   bookingMissing: 'There is no such booking page.',
   bookingUnavailable: 'This page is not available now.',
   bookingUnavailableNow: 'The free times could not be checked. Try again in a moment.',

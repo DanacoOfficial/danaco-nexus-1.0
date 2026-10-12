@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import {
   Button,
   Chip,
@@ -10,18 +10,23 @@ import {
   useStyles,
   useToast,
 } from '@nexus-mail/design-system/native-ui';
-import {
-  type CalendarController,
-  describeError,
-  newTask,
-  taskRow,
-  toLocalString,
-  uiLabels,
-} from '@nexus-mail/client-core';
+import { type CalendarController, describeError, newTask, uiLabels } from '@nexus-mail/client-core';
 import { useObservable } from '@nexus-mail/client-core/react';
-import { DateTimeField } from '../../components/date-time-field';
+import {
+  dueDay,
+  isDone,
+  isTask,
+  isTaskOverdue,
+  taskPriority,
+  type TaskNode,
+  taskTree,
+  tasksForView,
+  type TaskView,
+} from '@nexus-mail/domain';
+import type { CalendarEvent, EventInput } from '@nexus-mail/jmap-client';
 import { Screen } from '../../components/screen';
 import { LoadingState } from '../../components/states';
+import { TaskEditor } from '../../components/task-editor';
 import { useAccount } from '../../runtime/account-provider';
 import { useUi } from '../../runtime/ui-context';
 
@@ -34,11 +39,13 @@ function createStyles(theme: NativeTheme) {
       borderBottomColor: theme.color.border,
     },
     row: { flexDirection: 'row', gap: theme.space[2], flexWrap: 'wrap' },
+    views: { flexDirection: 'row', gap: theme.space[2], padding: theme.space[3] },
     list: { flex: 1, padding: theme.space[3] },
   } as const;
 }
 
 const DEVICE_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const VIEWS: readonly TaskView[] = ['today', 'upcoming', 'all', 'done'];
 
 export default function TasksScreen() {
   const { collaboration } = useAccount();
@@ -49,6 +56,11 @@ export default function TasksScreen() {
   return <Tasks planner={planner} />;
 }
 
+/** The tasks with their subtasks below them, as rows in the order of the tree. */
+function flatten(nodes: readonly TaskNode[], depth = 0): { task: CalendarEvent; depth: number }[] {
+  return nodes.flatMap((node) => [{ task: node.task, depth }, ...flatten(node.children, depth + 1)]);
+}
+
 function Tasks({ planner }: { planner: CalendarController }) {
   const styles = useStyles(createStyles);
   const toast = useToast();
@@ -56,25 +68,38 @@ function Tasks({ planner }: { planner: CalendarController }) {
   const t = translator.t;
   const state = useObservable(planner);
   const [title, setTitle] = useState('');
-  const [due, setDue] = useState<Date | null>(null);
-  const [showDone, setShowDone] = useState(false);
-  const tasks = useMemo(() => state.objects.filter((object) => object['@type'] === 'Task'), [state.objects]);
+  const [view, setView] = useState<TaskView>('today');
+  const [editing, setEditing] = useState<{ task: CalendarEvent | null } | null>(null);
+  const tasks = useMemo(() => state.objects.filter(isTask), [state.objects]);
   const labels = useMemo(() => uiLabels(translator).tasks, [translator]);
-
-  const items = useMemo(() => {
-    const now = new Date();
-    return tasks
-      .map((task) => taskRow(task, now))
-      .filter((row) => showDone || !row.done)
-      .map((row) => ({
-        id: row.id,
-        title: row.title,
-        done: row.done,
-        overdue: row.overdue,
-        ...(row.due ? { dueLabel: translator.formatDate(row.due, 'dateTime') } : {}),
-        ...(row.note ? { note: row.note } : {}),
-      }));
-  }, [tasks, showDone, translator]);
+  // The day of the device as `YYYY-MM-DD`: "today" and "overdue" are decided on it.
+  const today = new Date().toLocaleDateString('sv-SE');
+  const rows = useMemo(
+    () => flatten(taskTree(tasksForView(tasks, view, today, DEVICE_ZONE))),
+    [tasks, view, today],
+  );
+  const items = rows.map(({ task, depth }) => {
+    const day = dueDay(task, DEVICE_ZONE);
+    const priority = taskPriority(task);
+    return {
+      id: task.id,
+      title: `${'– '.repeat(depth)}${task.title}`,
+      done: isDone(task),
+      overdue: isTaskOverdue(task, today, DEVICE_ZONE),
+      priority: (priority === 'high' ? 'high' : priority === 'low' ? 'low' : 'normal') as 'high' | 'normal' | 'low',
+      ...(day
+        ? {
+            dueLabel: translator.formatDate(
+              `${day}T${task.due?.slice(11, 16) ?? '00:00'}`,
+              task.showWithoutTime ? 'date' : 'dateTime',
+            ),
+          }
+        : {}),
+      ...(task.description ? { note: task.description } : {}),
+    };
+  });
+  const lists = state.calendars;
+  const defaultList = lists.find((entry) => entry.isDefault) ?? lists[0];
 
   const fail = (error: unknown) => {
     const human = describeError(error);
@@ -82,12 +107,10 @@ function Tasks({ planner }: { planner: CalendarController }) {
   };
 
   const add = async () => {
-    const calendar = state.calendars.find((entry) => entry.isDefault) ?? state.calendars[0];
-    if (!calendar || title.trim() === '') return;
+    if (!defaultList || title.trim() === '') return;
     try {
-      await planner.saveEvent(newTask(title, due ? toLocalString(due).slice(0, 16) : null, calendar.id, DEVICE_ZONE));
+      await planner.saveEvent(newTask(title, null, defaultList.id, DEVICE_ZONE));
       setTitle('');
-      setDue(null);
     } catch (error) {
       fail(error);
     }
@@ -103,54 +126,80 @@ function Tasks({ planner }: { planner: CalendarController }) {
     }
   };
 
+  const save = async (input: EventInput, existing: CalendarEvent | null) => {
+    await planner.saveEvent(input, existing ?? undefined);
+  };
+
+  const viewTitle: Record<TaskView, string> = {
+    today: t('tasks.viewToday'),
+    upcoming: t('tasks.viewUpcoming'),
+    all: t('tasks.viewAll'),
+    done: t('tasks.viewDone'),
+  };
+
   return (
     <Screen>
       <View style={styles.add}>
         <Input label={t('tasks.taskTitle')} value={title} onChangeText={setTitle} />
         <View style={styles.row}>
-          {due ? (
-            <DateTimeField label={t('tasks.due')} value={due} onChange={setDue} />
-          ) : (
-            <Button
-              title={t('tasks.due')}
-              size="sm"
-              onPress={() => {
-                setDue(new Date());
-              }}
-            />
-          )}
-          {due ? (
-            <Button
-              title={t('actions.cancel')}
-              size="sm"
-              variant="ghost"
-              onPress={() => {
-                setDue(null);
-              }}
-            />
-          ) : null}
+          <Button
+            title={t('tasks.new')}
+            variant="primary"
+            disabled={title.trim() === ''}
+            onPress={() => void add()}
+          />
+          <Button
+            title={t('tasks.newDetailed')}
+            disabled={!defaultList}
+            onPress={() => {
+              setEditing({ task: null });
+            }}
+          />
         </View>
-        <Button
-          title={t('tasks.new')}
-          variant="primary"
-          disabled={title.trim() === ''}
-          onPress={() => void add()}
-        />
-        <Chip
-          title={t('tasks.showDone')}
-          selected={showDone}
-          onPress={() => {
-            setShowDone((value) => !value);
-          }}
-        />
       </View>
+      <ScrollView horizontal style={{ flexGrow: 0 }} contentContainerStyle={styles.views}>
+        {VIEWS.map((entry) => (
+          <Chip
+            key={entry}
+            title={viewTitle[entry]}
+            selected={view === entry}
+            onPress={() => {
+              setView(entry);
+            }}
+          />
+        ))}
+      </ScrollView>
       <View style={styles.list}>
-        {state.loaded ? (
-          <TaskList tasks={items} labels={labels} onToggle={(id) => void toggle(id)} />
-        ) : (
+        {!state.loaded ? (
           <LoadingState />
+        ) : items.length === 0 ? (
+          <EmptyState title={t('tasks.emptyView')} />
+        ) : (
+          <TaskList
+            tasks={items}
+            labels={labels}
+            onToggle={(id) => void toggle(id)}
+            onOpen={(id) => {
+              const task = tasks.find((entry) => entry.id === id);
+              if (task) setEditing({ task });
+            }}
+          />
         )}
       </View>
+      {editing && defaultList ? (
+        <TaskEditor
+          task={editing.task}
+          lists={lists}
+          defaultListId={defaultList.id}
+          parents={tasks}
+          zone={DEVICE_ZONE}
+          onSave={save}
+          onDelete={(task) => planner.removeObject(task.id)}
+          onClose={() => {
+            setEditing(null);
+          }}
+        />
+      ) : null}
     </Screen>
   );
 }

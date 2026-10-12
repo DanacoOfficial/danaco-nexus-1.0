@@ -12,7 +12,31 @@
   "app": {
     "windows": [],
     "security": {
-      "csp": null
+      "capabilities": ["interface"],
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self'",
+        "style-src-elem": "'self' 'unsafe-inline'",
+        "style-src-attr": "'unsafe-inline'",
+        "img-src": "'self' data: nmimg: http://nmimg.localhost",
+        "font-src": "'self' data:",
+        "connect-src": "ipc: http://ipc.localhost",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'",
+        "frame-ancestors": "'none'"
+      },
+      "devCsp": {
+        "default-src": "'self'",
+        "script-src": "'self' 'unsafe-inline'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: nmimg: http://nmimg.localhost",
+        "connect-src": "ipc: http://ipc.localhost ws://127.0.0.1:13107 http://127.0.0.1:13107",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'"
+      }
     }
   },
   "bundle": {
@@ -81,7 +105,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEI5NkM2MEUwRUMxMzFDMEEKUldRS0hCUHM0R0JzdVlmL1RlN0U4VmFQNkU4dHFEdkRRcHRML2xZL25kZVA4L0xrUjFDZ24xRWwK",
       "endpoints": [
-        "https://mail.danaco-nexus.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}"
+        "https://poczta.danaco-nexus.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}"
       ]
     }
   }

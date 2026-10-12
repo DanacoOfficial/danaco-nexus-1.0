@@ -27,6 +27,30 @@ motywy (jasny, ciemny, AMOLED, północ) w `@nexus-mail/design-system/native`.
 | kategorie, przypinanie, termin do załatwienia i odkładanie wiadomości (pasek narzędzi w czytniku i przy zaznaczeniu)                                           | `src/components/message-tools.tsx`                                            |
 | zakładka „Wszystkie skrzynki” (skrzynki z sesji i konta zewnętrzne w jednej liście)                                                                             | `src/app/(tabs)/unified.tsx`                                                  |
 | ustawienia: motyw, język, powiadomienia, blokada, dane offline; podekrany Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki       | `src/app/settings.tsx`, `src/app/settings-*.tsx`                              |
+| szyfrowanie wiadomości (OpenPGP, S/MIME): klucze, hasło klucza, wybór ochrony w oknie wiadomości, odszyfrowanie w czytniku; klucz urządzenia i klucz kopii lokalnej w `expo-secure-store`, WebCrypto z `react-native-quick-crypto` (ADR-0096 do 0099) | `src/app/settings-encryption.tsx`, `src/runtime/{crypto,secure-values}.ts`, `src/components/{compose-protection,protected-banner,passphrase-prompt}.tsx` |
+
+### Stan funkcji
+
+Stan opisują ścieżki w kodzie; funkcje zależne od serwera, których nie sprawdzono na działającym serwerze, są oznaczone jako
+„niepotwierdzone uruchomieniem”.
+
+- Zmiany z drugiego klienta: w pierwszym planie aplikacja trzyma strumień zmian JMAP (`EventSource` przez `expo/fetch`,
+  `packages/jmap-client/src/push.ts`, `src/runtime/account-provider.tsx`), po zdarzeniu uruchamia rundę synchronizacji,
+  a odpytywanie co 30 s zostaje jako rezerwa. Pomiar „widoczne w mniej niż 2 s” robi `tests/e2e/latency.spec.ts` (web);
+  pomiar na telefonie — niepotwierdzony uruchomieniem.
+- Foldery: zakładanie, podfoldery, przeniesienie, subskrypcja, usunięcie z potwierdzeniem (`src/components/folder-manager.tsx`).
+- Poczta: przypięte wiadomości na górze (`client-core/src/pager.ts`), pomoc składni wyszukiwania z `label:`, wysyłka o wybranej
+  godzinie, ostrzeżenie o podszywaniu, potwierdzenie odczytu (niepotwierdzone uruchomieniem: `MDN/send`,
+  `packages/jmap-client/src/mail.ts:207`), zapis `.eml` (`src/app/message/[id].tsx`).
+- Obrazy zdalne po zgodzie i kalendarze z adresu idą przez pośrednika serwera (`client-core/src/server-proxy.ts`, ADR-0077,
+  ADR-0086); bez wdrożonych tras kalendarz zostaje przy ostatniej pobranej kopii.
+- Kalendarz (widoki dnia, tygodnia, miesiąca i agendy, wiele kalendarzy, powtarzanie z zakresem serii, goście, sale, wolne
+  terminy, udostępnianie, ICS), zadania, kontakty (karta, grupy, katalog, vCard i CSV, duplikaty) i notatki (foldery, etykiety,
+  przypięcie, powiązania, formatowanie znacznikami — ADR-0087); wolne terminy i udostępnianie — niepotwierdzone uruchomieniem
+  (`Principal/getAvailability`, `packages/jmap-client/src/principals.ts:89`; `shareWith`, `packages/jmap-client/src/calendars.ts:247`).
+- Asystent Nexus ze wszystkimi zadaniami i pomocą w redaktorze (`src/app/assistant.tsx`, ADR-0085).
+- Blokada biometryczna używa też kodu urządzenia; urządzenie bez żadnej blokady dostaje komunikat zamiast cichego odblokowania
+  (`src/security/biometric.ts`, `src/security/lock-gate.tsx`).
 
 Kalendarz, zadania, kontakty i notatki czytają i zapisują replikę SQLite (`CollectionReplica` z `@nexus-mail/sync`) i
 wysyłają zmiany po połączeniu; zmiany kalendarzy i książek oraz odpowiedzi na zaproszenia wymagają serwera. Wiadomość

@@ -9,7 +9,7 @@ import {
   type ExternalDetail,
 } from '../client/external-accounts';
 import type { Ready } from '../client/connection';
-import { type UnifiedEntry, UnifiedInbox } from '../client/unified-inbox';
+import { type UnifiedEntry, UnifiedInbox } from '@nexus-mail/client-core';
 import type { MessageKey } from '../i18n/messages';
 import { ExternalAccountWizard } from './external-account-wizard';
 import { UnifiedPanel } from './unified-panel';

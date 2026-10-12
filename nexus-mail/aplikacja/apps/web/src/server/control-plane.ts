@@ -23,6 +23,10 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: 'POST', pattern: new RegExp(`^${ACCOUNT}/(actions|send)$`) },
   { method: 'PUT', pattern: new RegExp(`^${ACCOUNT}/(password|name)$`) },
   { method: 'DELETE', pattern: new RegExp(`^${ACCOUNT}$`) },
+  // Key directory of the person (WKD, ADR-0078): the key of one of their own addresses, publishing and withdrawing.
+  { method: 'GET', pattern: /^openpgp-keys\/[^/]{3,254}$/ },
+  { method: 'PUT', pattern: /^openpgp-keys\/[^/]{3,254}$/ },
+  { method: 'DELETE', pattern: /^openpgp-keys\/[^/]{3,254}$/ },
 ];
 
 function problem(status: number, title: string, type = 'about:blank'): Response {

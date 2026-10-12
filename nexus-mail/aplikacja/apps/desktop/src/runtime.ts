@@ -5,6 +5,7 @@ import {
   MailTokens,
   NativeAuth,
   OidcClient,
+  ServerProxy,
   Session,
 } from '@nexus-mail/client-core';
 
@@ -50,6 +51,13 @@ export const externalAccounts = new ExternalAccountsApi(
   () => auth.accessToken(false),
   http,
 );
+
+/** Calendars published on the web are read by the server (ADR-0077); the shell may reach only the Nexus hosts. */
+export const serverProxy = new ServerProxy({
+  url: endpoints.proxyUrl,
+  token: () => auth.accessToken(false),
+  fetch: http,
+});
 
 export function openAccount(): Promise<MailAccount> {
   return MailAccount.open(endpoints.sessionUrl, (force) => mailTokens.token(force), http);

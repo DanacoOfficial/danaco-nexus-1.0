@@ -26,6 +26,8 @@ export const configSchema = z.object({
   HOME_APP_KEY: z.string().regex(/^nxa_[A-Za-z0-9_-]{20,}$/, 'must be a Nexus Home application key (nxa_…)'),
   /** Nexus Home accounts (`sub`) that become platform owners at their first sign-in (ADR-0025). */
   PLATFORM_OWNERS: list.default([]),
+  /** Reverse proxies in front of the API (the gateway is one): the client address is counted from the end of `X-Forwarded-For`. */
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   CONTROL_PLANE_URL: z.url(),
   /** One of the control plane's `SERVICE_TOKENS`. */
   CONTROL_PLANE_TOKEN: z.string().min(32),

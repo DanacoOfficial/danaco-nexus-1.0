@@ -10,7 +10,7 @@ import { useAccount, forgetAccount } from '../runtime/account-provider';
 import { signOut } from '../runtime/auth';
 import { disablePush, enablePush, releasePush } from '../runtime/push-service';
 import { useUi } from '../runtime/ui-context';
-import { biometricAvailable } from '../security/biometric';
+import { deviceCanAuthenticate } from '../security/biometric';
 
 function createStyles(theme: NativeTheme) {
   const { color, space, fontSize, fontWeight } = theme;
@@ -45,7 +45,7 @@ export default function SettingsScreen() {
   const [pending, setPending] = useState(0);
 
   useEffect(() => {
-    void biometricAvailable().then(setBiometrics, () => {
+    void deviceCanAuthenticate().then(setBiometrics, () => {
       setBiometrics(false);
     });
     void repository.pendingChanges().then(setPending);
@@ -143,6 +143,12 @@ export default function SettingsScreen() {
             title={t('settings.sectionVacation')}
             onPress={() => {
               router.push('/settings-vacation');
+            }}
+          />
+          <Button
+            title={t('crypto.title')}
+            onPress={() => {
+              router.push('/settings-encryption');
             }}
           />
           <Button

@@ -1,6 +1,10 @@
-import { dkimPublicKeyValue, type ZoneRecord } from '@nexus-mail/dns-zone';
+import { dkimPublicKeyValue, tlsaSpkiSha256, type ZoneRecord } from '@nexus-mail/dns-zone';
 import { StalwartError } from '@nexus-mail/stalwart-client';
+import { execFileSync } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createHarness, type Harness } from '../test-support/harness.js';
@@ -157,11 +161,76 @@ describe('MTA-STS settings of the domain records', () => {
     expect(txt(enforce.body.records)).toEqual(['v=STSv1; id=enforcev1']);
   });
 
-  it('are not generated for the openpgpkey host any more', async () => {
+  it('include the openpgpkey host served by the control plane', async () => {
     await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
     const { body } = await api().get('/v1/domains/example.com/dns').set(h.auth).expect(200);
-    expect((body.records as ZoneRecord[]).some((entry) => entry.record.name.startsWith('openpgpkey.'))).toBe(
-      false,
+    expect((body.records as ZoneRecord[]).some((entry) => entry.record.name === 'openpgpkey.example.com.')).toBe(
+      true,
     );
+  });
+});
+
+describe('DANE record of the mail host', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'dane-'));
+  const certificatePath = join(directory, 'cert.pem');
+  execFileSync(
+    'openssl',
+    [
+      'req',
+      '-x509',
+      '-newkey',
+      'ec',
+      '-pkeyopt',
+      'ec_paramgen_curve:P-256',
+      '-nodes',
+      '-days',
+      '1',
+      '-subj',
+      '/CN=mail.example.com',
+      '-keyout',
+      join(directory, 'key.pem'),
+      '-out',
+      certificatePath,
+    ],
+    { stdio: 'ignore' },
+  );
+  const tlsa = (records: ZoneRecord[]) => records.filter((entry) => entry.record.type === 'TLSA');
+
+  it('is not published unless a certificate is configured', async () => {
+    await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+    const { body } = await api().get('/v1/domains/example.com/dns').set(h.auth).expect(200);
+    expect(tlsa(body.records)).toEqual([]);
+  });
+
+  it('pins the key of the configured certificate for the platform domains', async () => {
+    await h.app.close();
+    h = await createHarness({ DANE_CERTIFICATE_PATH: certificatePath });
+    await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+    const { body } = await api().get('/v1/domains/example.com/dns').set(h.auth).expect(200);
+    expect(tlsa(body.records).map((entry) => entry.record)).toEqual([
+      expect.objectContaining({
+        name: '_25._tcp.mail.example.com.',
+        usage: 3,
+        selector: 1,
+        matchingType: 1,
+        certificateHex: tlsaSpkiSha256(readFileSync(certificatePath, 'utf8')),
+      }),
+    ]);
+  });
+
+  it('is left out of the zone of a customer domain, which cannot publish into the platform zone', async () => {
+    await h.app.close();
+    h = await createHarness({ DANE_CERTIFICATE_PATH: certificatePath });
+    await api().post('/v1/domains').set(h.auth).send({ name: 'klient.example' }).expect(201);
+    const { body } = await api().get('/v1/domains/klient.example/dns').set(h.auth).expect(200);
+    expect(tlsa(body.records)).toEqual([]);
+  });
+
+  it('is left out, with a warning only, when the certificate file cannot be read', async () => {
+    await h.app.close();
+    h = await createHarness({ DANE_CERTIFICATE_PATH: join(directory, 'missing.pem') });
+    await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+    const { body } = await api().get('/v1/domains/example.com/dns').set(h.auth).expect(200);
+    expect(tlsa(body.records)).toEqual([]);
   });
 });

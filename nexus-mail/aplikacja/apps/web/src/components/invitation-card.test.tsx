@@ -2,7 +2,7 @@
 import type { CalendarEvent, Email } from '@nexus-mail/jmap-client';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CalendarController } from '../client/calendar-controller';
+import type { CalendarController } from '@nexus-mail/client-core';
 import { messages } from '../i18n/messages';
 import { InvitationCard } from './invitation-card';
 

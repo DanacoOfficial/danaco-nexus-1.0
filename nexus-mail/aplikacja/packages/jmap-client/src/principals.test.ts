@@ -9,15 +9,17 @@ const people = [
 ];
 
 function server() {
+  // The stub does not resolve back-references; a query and the get that follows it travel in one request, so the get
+  // reads the ids the query just answered.
+  let queried: string[] = ['p1', 'p2'];
   return scriptedServer({
     'Principal/query': (args) => {
       const filter = args['filter'] as Record<string, string>;
-      return {
-        ids: filter['type'] === 'location' ? ['r1'] : filter['type'] === 'resource' ? ['r2'] : ['p1', 'p2'],
-      };
+      queried = filter['type'] === 'location' ? ['r1'] : filter['type'] === 'resource' ? ['r2'] : ['p1', 'p2'];
+      return { ids: queried };
     },
     'Principal/get': (args) => {
-      const ids = (args['ids'] as string[] | undefined) ?? ['p1', 'p2'];
+      const ids = (args['ids'] as string[] | undefined) ?? (args['#ids'] ? queried : ['p1', 'p2']);
       const all = [
         ...people,
         { id: 'r1', type: 'location', name: 'Sala Gdańsk', email: 'gdansk@example.com' },

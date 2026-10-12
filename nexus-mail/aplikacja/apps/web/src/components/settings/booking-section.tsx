@@ -130,17 +130,23 @@ export function BookingSection({ t, locale, calendars, zone }: SettingsContext) 
       }}
     >
       <p className="text-muted">{t.bookingIntro}</p>
-      <label className="flex flex-col gap-1">
-        <span className="text-muted">{t.bookingSlug}</span>
-        <input
-          className={field}
-          value={draft.slug}
-          onChange={(event) => {
-            patch({ slug: event.target.value.toLowerCase() });
-          }}
-        />
-        <span className="text-xs text-muted">{t.bookingSlugHint}</span>
-      </label>
+      <div className="flex flex-col gap-1">
+        <label className="flex flex-col gap-1">
+          <span className="text-muted">{t.bookingSlug}</span>
+          <input
+            className={field}
+            value={draft.slug}
+            aria-describedby="nm-booking-slug-hint"
+            onChange={(event) => {
+              patch({ slug: event.target.value.toLowerCase() });
+            }}
+          />
+        </label>
+        {/* The rule is a description of the field, not part of its name. */}
+        <span id="nm-booking-slug-hint" className="text-xs text-muted">
+          {t.bookingSlugHint}
+        </span>
+      </div>
       <label className="flex flex-col gap-1">
         <span className="text-muted">{t.bookingTitle}</span>
         <input

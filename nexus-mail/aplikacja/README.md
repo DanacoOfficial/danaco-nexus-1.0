@@ -18,6 +18,11 @@ Monorepo klientów Nexus Mail (pnpm workspaces, TypeScript strict).
 | `apps/mobile`             | aplikacja mobilna (Expo)                                                                                                                                          |
 | `tests/e2e`, `tests/perf` | Playwright: E2E na żywym stosie, pomiary wydajności                                                                                                               |
 
+Funkcje, których działanie zależy od serwera i nie było sprawdzone na działającym serwerze (przesył fragmentami `Blob/upload`,
+potwierdzenie odczytu `MDN/send`, `Principal/*`, `CalendarEvent/changes`, folder `Notes`, `PushSubscription`), są w
+README klientów oznaczone jako „niepotwierdzone uruchomieniem”; zestawienie z miejscami w kodzie jest w
+`packages/client-core/README.md`.
+
 ## Polecenia
 
 ```bash
@@ -33,7 +38,7 @@ python3 packages/brand/scripts/build-assets.py  # komplet zasobów do packages/b
 E2E i pomiary (stos serwera uruchomiony: `../serwer/scripts/dev-stack.sh up`):
 
 ```bash
-tests/e2e/stack.sh up          # Accounts, płaszczyzna sterowania, asystent, admin-api, aplikacje
+tests/e2e/stack.sh up          # Nexus Home, płaszczyzna sterowania, asystent, admin-api, aplikacje (dowód: tests/e2e/stack.sh:1-6)
 pnpm test:e2e                  # scenariusze w tests/e2e, w tym scenariusz końcowy final.spec.ts
 pnpm test:perf                 # skrzynka 10 000 wiadomości (tests/perf)
 tests/e2e/stack.sh down

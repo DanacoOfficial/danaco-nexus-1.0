@@ -9,6 +9,8 @@ function setup(overrides: { size?: number; sendFails?: boolean } = {}) {
   const scheduled: { work: () => void; ms: number; cancelled: boolean }[] = [];
   const composer = {
     saveDraft: vi.fn(() => Promise.resolve('d1')),
+    saveRawDraft: vi.fn(() => Promise.resolve('d2')),
+    sendRaw: vi.fn(() => Promise.resolve({ submissionId: 's2', releaseAt: new Date(10_000) })),
     send: vi.fn(() =>
       overrides.sendFails
         ? Promise.reject(new Error('boom'))
@@ -41,6 +43,19 @@ function setup(overrides: { size?: number; sendFails?: boolean } = {}) {
 }
 
 describe('ComposeSession', () => {
+  it('lets the editor render its HTML into the fields before the draft is stored', async () => {
+    const prepare = vi.fn(() => Promise.resolve({ html: '<p>Cześć</p>', text: 'Cześć' }));
+    const { session, composer, deps } = setup();
+    const withEditor = new ComposeSession({ ...deps, prepare }, { ...emptyFields('id1'), to: 'a@x.pl' });
+    withEditor.update({ subject: 'T' });
+    await withEditor.saveNow();
+    expect(prepare).toHaveBeenCalled();
+    expect(composer.saveDraft).toHaveBeenCalledWith(
+      expect.objectContaining({ htmlBody: '<p>Cześć</p>', textBody: 'Cześć' }),
+    );
+    expect(session.status).toBe('editing');
+  });
+
   it('autosaves after a pause and restarts the pause on each edit', async () => {
     const { session, composer, scheduled } = setup();
     session.update({ subject: 'T' });

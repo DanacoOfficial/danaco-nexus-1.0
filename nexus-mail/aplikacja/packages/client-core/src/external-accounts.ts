@@ -98,23 +98,28 @@ function query(values: Record<string, string | number | boolean | undefined>): s
 /**
  * Accounts at other providers through the routes of the control plane (`/v1/me/external-accounts`), called
  * with the Nexus Home token of the person; the credentials of those accounts stay on the server.
+ *
+ * The webmail has no token in the page: it passes `null` for `token` and calls the BFF, which holds the session
+ * and adds the token (`headers` then carries the marker that the BFF requires).
  */
 export class ExternalAccountsApi {
   constructor(
     private readonly baseUrl: string,
-    /** Nexus Home access token; null when the person has to sign in again. */
-    private readonly token: () => Promise<string | null>,
+    /** Nexus Home access token; null from the callback means the person has to sign in again. */
+    private readonly token: (() => Promise<string | null>) | null,
     private readonly fetchImpl: typeof fetch = (input, init) => fetch(input, init),
+    private readonly extraHeaders: Readonly<Record<string, string>> = {},
   ) {}
 
   private async call<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const token = await this.token();
-    if (!token) throw new SignedOutError();
+    const token = this.token ? await this.token() : undefined;
+    if (token === null) throw new SignedOutError();
     const response = await this.fetchImpl(`${this.baseUrl.replace(/\/+$/, '')}${path}`, {
       method,
       headers: {
         accept: 'application/json',
-        authorization: `Bearer ${token}`,
+        ...this.extraHeaders,
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
         ...(body === undefined ? {} : { 'content-type': 'application/json' }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),

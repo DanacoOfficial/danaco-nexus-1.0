@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Button, Chip, Input, type NativeTheme, Select, useStyles } from '@nexus-mail/design-system/native-ui';
+import {
+  Button,
+  Chip,
+  ConfirmAction,
+  Input,
+  type NativeTheme,
+  Select,
+  useStyles,
+} from '@nexus-mail/design-system/native-ui';
 import {
   blankAction,
   blankCondition,
@@ -21,7 +29,13 @@ import {
   withDay,
   withField,
 } from '@nexus-mail/client-core';
-import { categoryKeyword, type Condition, type ConditionField, type Rule, type RuleAction } from '@nexus-mail/domain';
+import {
+  categoryKeyword,
+  type Condition,
+  type ConditionField,
+  type Rule,
+  type RuleAction,
+} from '@nexus-mail/domain';
 import type { Mailbox } from '@nexus-mail/jmap-client';
 import { Screen } from '../components/screen';
 import { LoadingState } from '../components/states';
@@ -145,7 +159,12 @@ function Conditions(props: {
   );
 }
 
-function Actions(props: { t: Translate; list: RuleAction[]; folders: string[]; onChange: (list: RuleAction[]) => void }) {
+function Actions(props: {
+  t: Translate;
+  list: RuleAction[];
+  folders: string[];
+  onChange: (list: RuleAction[]) => void;
+}) {
   const styles = useStyles(createStyles);
   const { categories } = useAccount();
   const { t, list, folders, onChange } = props;
@@ -260,7 +279,8 @@ function Actions(props: { t: Translate; list: RuleAction[]; folders: string[]; o
 /** Message rules of the account: the same Sieve script the webmail edits, run by the server on arriving mail. */
 export default function RulesScreen() {
   const styles = useStyles(createStyles);
-  const { ownAccount, ownRepository } = useAccount();
+  const { ownAccount, ownRepository, identities } = useAccount();
+  const ownAddresses = identities.map((identity) => identity.email);
   const { translator } = useUi();
   const t = translator.t as Translate;
   const [rules, setRules] = useState<Rule[] | null>(null);
@@ -278,11 +298,7 @@ export default function RulesScreen() {
   }, [ownAccount, ownRepository, t]);
 
   if (!rules)
-    return (
-      <Screen>
-        {status ? <Text style={styles.status}>{status}</Text> : <LoadingState />}
-      </Screen>
-    );
+    return <Screen>{status ? <Text style={styles.status}>{status}</Text> : <LoadingState />}</Screen>;
 
   const visible = editableRules(rules);
   const change = (index: number, next: Rule) => {
@@ -292,7 +308,7 @@ export default function RulesScreen() {
 
   const save = async () => {
     try {
-      const failure = await saveRules(ownAccount.mail, rules);
+      const failure = await saveRules(ownAccount.mail, rules, ownAddresses);
       setStatus(
         failure
           ? t('rules.invalid', { number: failure.index + 1, problem: t(ruleProblemKey(failure.problem)) })
@@ -350,11 +366,18 @@ export default function RulesScreen() {
                   if (after) setRules(moveRule(rules, index, after.index));
                 }}
               />
-              <Button
-                title={t('rules.remove')}
+              <ConfirmAction
+                label={t('rules.remove')}
+                accessibilityLabel={`${t('rules.remove')} ${rule.name}`}
+                title={t('confirm.removeRuleTitle')}
+                description={t('confirm.irreversible')}
+                target={rule.name}
+                confirmLabel={t('rules.remove')}
+                cancelLabel={t('actions.cancel')}
+                closeLabel={t('actions.close')}
                 size="sm"
                 variant="danger"
-                onPress={() => {
+                onConfirm={() => {
                   setRules(rules.filter((_, at) => at !== index));
                 }}
               />
@@ -459,7 +482,9 @@ export default function RulesScreen() {
           <Text style={styles.status} accessibilityLiveRegion="polite">
             {matching.length === 0
               ? t('rules.testNone')
-              : t('rules.testMatches', { names: matching.map((rule) => rule.name || t('rules.name')).join(', ') })}
+              : t('rules.testMatches', {
+                  names: matching.map((rule) => rule.name || t('rules.name')).join(', '),
+                })}
           </Text>
         </View>
         <Text style={styles.status} accessibilityLiveRegion="polite">

@@ -23,6 +23,7 @@ sprawdz_parametry_aplikacji() {
   local potrzebne=(docker git)
   if [ "$BEZ_BRAMKI" != --bez-bramki ]; then
     potrzebne+=(pnpm node shellcheck shfmt)
+    if [ -z "${NEXUS_MAIL_BEZ_SKANOW:-}" ]; then potrzebne+=(gitleaks osv-scanner trivy); fi
   fi
   for program in "${potrzebne[@]}"; do
     command -v "$program" >/dev/null 2>&1 || brak+=("$program")
@@ -60,6 +61,8 @@ zbuduj_aplikacji() {
     } >>"$DZIENNIK" 2>&1
   done
 
+  if [ -z "${NEXUS_MAIL_BEZ_SKANOW:-}" ]; then skan_zrodel_aplikacji; fi
+
   powiedz "--- skrypty wdrożenia (shellcheck, shfmt) ---"
   find infrastruktura/deploy -name '*.sh' -print0 | xargs -0 -r shellcheck -x >>"$DZIENNIK" 2>&1
   find infrastruktura/deploy -name '*.sh' -print0 | xargs -0 -r shfmt -i 2 -ci -d >>"$DZIENNIK" 2>&1
@@ -83,6 +86,39 @@ zbuduj_aplikacji() {
   RODZAJ_BRAMKI=pelna
 }
 
+# Security scans of the sources (ADR-0095): secrets in the tree and its history, known vulnerabilities of the
+# locked dependencies and of the deployment files. Findings that were judged and accepted are written down
+# with a reason: .gitleaksignore (fingerprints), osv-scanner.toml (identifier, expiry date) and
+# .trivyignore, all in infrastruktura/deploy/wydania. Any other finding stops the release.
+# The scans are prepared code: NEXUS_MAIL_BEZ_SKANOW=1 skips them (also the image scan below), and no stage of the
+# realisation plan runs them; the decision to run them belongs to the closing stage of the release.
+skan_zrodel_aplikacji() {
+  local skladnik ustawienia=infrastruktura/deploy/wydania
+  powiedz "--- sekrety w drzewie i historii (gitleaks) ---"
+  gitleaks git . --no-banner --redact --exit-code 1 --gitleaks-ignore-path "$ustawienia/.gitleaksignore" \
+    >>"$DZIENNIK" 2>&1
+  powiedz "--- znane podatności zależności (osv-scanner) ---"
+  for skladnik in "${NEXUS_MAIL_SKLADNIKI[@]}"; do
+    osv-scanner scan source --config "$ustawienia/osv-scanner.toml" -L "$skladnik/pnpm-lock.yaml" \
+      >>"$DZIENNIK" 2>&1
+  done
+  powiedz "--- konfiguracja wdrożenia i zależności (trivy fs) ---"
+  trivy fs -q --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+    --ignorefile "$ustawienia/.trivyignore" --skip-dirs '**/node_modules' --skip-dirs aplikacja/apps/desktop/src-tauri \
+    . >>"$DZIENNIK" 2>&1
+}
+
+# The images of the release: no fixable HIGH or CRITICAL vulnerability of their packages (an unfixed one has
+# no remedy to wait for; the full list stays in the log of the build).
+skan_obrazow_aplikacji() {
+  local obraz
+  for obraz in "${NEXUS_MAIL_OBRAZY[@]}"; do
+    powiedz "--- trivy: obraz nexus-mail/$obraz:$ZNACZNIK ---"
+    trivy image -q --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+      --ignorefile infrastruktura/deploy/wydania/.trivyignore "nexus-mail/$obraz:$ZNACZNIK" >>"$DZIENNIK" 2>&1
+  done
+}
+
 # Compose of each stage with placeholder secrets and image references must resolve: a missing variable
 # or a broken file stops the build, not the promotion.
 sprawdz_stos_compose() {
@@ -92,7 +128,8 @@ sprawdz_stos_compose() {
   mkdir -p "$robocze/sekrety"
   for nazwa in postgres_password home_app_key mail_token_signing_key control_plane_database_url \
     control_plane_service_token stalwart_admin_password stalwart_system_password webhook_secret \
-    admin_database_url web_session_key center_session_key admin_session_key; do
+    admin_database_url web_session_key center_session_key admin_session_key booking_service_token valkey_password \
+    web_valkey_url center_valkey_url admin_valkey_url; do
     printf 'x' >"$robocze/sekrety/$nazwa"
   done
   for nazwa in "${NEXUS_MAIL_OBRAZY[@]}"; do
@@ -145,9 +182,10 @@ artefakt_aplikacji() {
       "$(docker image inspect --format '{{.Id}}' "nexus-mail/$obraz:$ZNACZNIK")"
   done >"$wersja/$NEXUS_MAIL_STOS/obrazy.id"
   powiedz "obrazy wersji: $(cut -d' ' -f1 "$wersja/$NEXUS_MAIL_STOS/obrazy.id" | paste -sd' ' -)"
+  if [ "$BEZ_BRAMKI" != --bez-bramki ] && [ -z "${NEXUS_MAIL_BEZ_SKANOW:-}" ]; then skan_obrazow_aplikacji; fi
 
-  # The images of this release run once as an isolated Compose project (no published ports) and the
-  # databases survive a dump and restore; NEXUS_MAIL_BEZ_DYMU_COMPOSE skips the step.
+  # The images of this release run once as an isolated Compose project (no published ports) until every
+  # service is healthy; NEXUS_MAIL_BEZ_DYMU_COMPOSE skips the step.
   if [ "$BEZ_BRAMKI" != --bez-bramki ] && [ -z "${NEXUS_MAIL_BEZ_DYMU_COMPOSE:-}" ]; then
     powiedz "--- test dymny Compose na obrazach wersji (scripts/smoke.sh) ---"
     (cd infrastruktura && REGISTRY=nexus-mail TAG="$ZNACZNIK" scripts/smoke.sh) >>"$DZIENNIK" 2>&1
@@ -173,7 +211,7 @@ kontrole_etapu_aplikacji() {
   sekrety="$(sed -n 's/^SECRETS_DIR=//p' "$wersja/$NEXUS_MAIL_STOS/$ETAP.env")"
   for nazwa in postgres_password home_app_key mail_token_signing_key control_plane_database_url \
     control_plane_service_token webhook_secret admin_database_url web_session_key center_session_key \
-    admin_session_key; do
+    admin_session_key booking_service_token valkey_password web_valkey_url center_valkey_url admin_valkey_url; do
     if [ ! -s "$sekrety/$nazwa" ]; then
       mow "ODMOWA: brak sekretu $sekrety/$nazwa (instalacja etapu: $wersja/$NEXUS_MAIL_STOS/README.md)"
       exit 1

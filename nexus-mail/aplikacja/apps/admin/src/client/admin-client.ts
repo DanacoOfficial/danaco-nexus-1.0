@@ -29,6 +29,12 @@ export interface UserProfile {
   mailboxes: { id: string; address: string }[];
 }
 
+/** A Nexus Home account found by its e-mail address; the id is what a new mailbox is created for. */
+export interface AccountLookup {
+  id: string;
+  status: 'active' | 'disabled';
+}
+
 export interface AuditRecord {
   id: string;
   at: string;
@@ -200,6 +206,8 @@ export interface AdminApi {
   ) => Promise<Group>;
   setGroupMembers: (organization: string, domain: string, id: string, recipients: string[]) => Promise<Group>;
   deleteGroup: (organization: string, domain: string, id: string) => Promise<void>;
+  /** Finds a Nexus Home account by e-mail address; refused with 404 when there is none, 400 for a malformed address. */
+  lookupAccount: (organization: string, email: string) => Promise<AccountLookup>;
   mailboxes: (organization: string, userId: string) => Promise<Mailbox[]>;
   createMailbox: (
     organization: string,
@@ -488,6 +496,10 @@ export class AdminClient implements AdminApi {
 
   deleteGroup(organization: string, domain: string, id: string): Promise<void> {
     return this.call(`${this.listsPath(organization, domain)}/${enc(id)}`, 'DELETE');
+  }
+
+  lookupAccount(organization: string, email: string): Promise<AccountLookup> {
+    return this.call(`organizations/${organization}/accounts/lookup?email=${enc(email)}`);
   }
 
   mailboxes(organization: string, userId: string): Promise<Mailbox[]> {

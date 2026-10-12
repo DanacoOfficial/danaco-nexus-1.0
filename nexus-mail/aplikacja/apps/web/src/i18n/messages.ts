@@ -109,6 +109,7 @@ const pl = {
   assistant: 'Nexus',
   assistantPrivacy:
     'Nexus widzi tylko materiał potrzebny do wybranego zadania i tylko po jego wybraniu. Niczego nie wysyła ani nie zmienia bez Twojego potwierdzenia.',
+  assistantEncrypted: 'Nexus nie czyta zaszyfrowanych wiadomości. Ich treść zostaje w tej przeglądarce.',
   assistantSummarize: 'Streść',
   assistantReply: 'Szkic odpowiedzi',
   assistantEvent: 'Wydarzenie z wiadomości',
@@ -263,6 +264,7 @@ const en: Record<MessageKey, string> = {
   assistant: 'Nexus',
   assistantPrivacy:
     'Nexus sees only the material the chosen task needs, and only after you choose it. It never sends or changes anything without your confirmation.',
+  assistantEncrypted: 'Nexus does not read encrypted messages. Their content stays in this browser.',
   assistantSummarize: 'Summarize',
   assistantReply: 'Draft a reply',
   assistantEvent: 'Event from message',

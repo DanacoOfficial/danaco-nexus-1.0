@@ -14,7 +14,8 @@ import {
   TemplatesApi,
   WebPushApi,
 } from '@nexus-mail/jmap-client';
-import { IndexedDbStore, Outbox, type OutboxEntry, SyncEngine } from '@nexus-mail/sync';
+import { ProtectedIndex } from '@nexus-mail/client-core';
+import { IndexedDbStore, MemoryStore, Outbox, type OutboxEntry, SyncEngine } from '@nexus-mail/sync';
 import { checkCompose, Composer, type Folders } from './composer';
 import { mailChanged } from './desktop-notifications';
 import { type LastSession, recallSession, rememberSession } from './last-session';
@@ -30,6 +31,8 @@ export { addProposedEvent } from './message-items';
 export interface Ready {
   client: JmapClient;
   controller: MailController;
+  /** Text of encrypted messages opened in this tab, for the local search. */
+  protectedIndex: ProtectedIndex;
   settings: SettingsController;
   api: MailApi;
   reader: MessageReader;
@@ -144,13 +147,37 @@ async function sessionOf(
 
 /** Sends or saves a message that waited in the outbox, once the server can be reached. */
 export function outboxDelivery(api: MailApi, folders: () => Folders | null) {
-  return async (entry: OutboxEntry<QueuedMessage>): Promise<void> => {
+  return async (
+    entry: OutboxEntry<QueuedMessage>,
+    remember: (change: Partial<QueuedMessage>) => Promise<void> = () => Promise.resolve(),
+  ): Promise<void> => {
     const place = folders();
     if (!place) throw new Error('mailbox folders not loaded');
-    const { fields, identityId, sendAt, draftId } = entry.payload;
+    const { fields, identityId, sendAt, draftId, sealed, deliveryDraftId } = entry.payload;
+    let adopted = draftId;
+    if (deliveryDraftId) {
+      // An earlier attempt stored the draft. Still in Drafts: continue with it. Gone from Drafts: the message was sent
+      // (or the person deleted it), so it is not sent a second time.
+      const found = (await api.emails([deliveryDraftId], ['mailboxIds'])).list[0];
+      if (found && place.drafts in found.mailboxIds) adopted = deliveryDraftId;
+      else if (entry.kind === 'send') return;
+    }
+    const composer = new Composer(api, place, { undoSeconds: 0, ...(adopted ? { draftId: adopted } : {}) });
+    composer.onSaved = (id) => remember({ deliveryDraftId: id });
+    if (sealed) {
+      const bytes = Uint8Array.from(atob(sealed.message), (char) => char.charCodeAt(0));
+      if (entry.kind === 'draft') await composer.saveRawDraft(bytes);
+      else
+        await composer.sendRaw(bytes, {
+          identityId,
+          from: sealed.from,
+          recipients: sealed.recipients,
+          ...(sendAt ? { sendAt: new Date(sendAt) } : {}),
+        });
+      return;
+    }
     const check = checkCompose(fields, (await api.identities()).list);
     if (!check.draft) throw new Error(check.problem ?? 'invalid message');
-    const composer = new Composer(api, place, { undoSeconds: 0, ...(draftId ? { draftId } : {}) });
     if (entry.kind === 'draft') await composer.saveDraft(check.draft);
     else await composer.send(check.draft, identityId, sendAt ? new Date(sendAt) : undefined);
   };
@@ -177,6 +204,8 @@ export async function connect(
     personal ? await SettingsApi.open(client).catch(() => null) : null,
     localStorage,
   );
+  // The text of encrypted messages opened in this tab is kept in memory only: the browser copy is not sealed at rest.
+  const protectedIndex = new ProtectedIndex(new MemoryStore());
   const controller = new MailController(
     api,
     sync,
@@ -185,6 +214,7 @@ export async function connect(
       categories: settings.snapshot().settings.categories,
       conversations: settings.snapshot().settings.conversations,
     }),
+    protectedIndex,
   );
   const contacts = await ContactsApi.open(client).catch(() => null);
   const calendar = await CalendarApi.open(client).catch(() => null);
@@ -218,6 +248,7 @@ export async function connect(
   return {
     client,
     controller,
+    protectedIndex,
     settings,
     api,
     reader: new MessageReader(api, sync),
