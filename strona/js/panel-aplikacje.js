@@ -17,7 +17,7 @@ function bezpiecznyAdres(adres) {
 }
 
 // Znaki aplikacji w kaflu (zasoby/znaki.svg); aplikacja bez znaku w wykazie nie dostaje kafla.
-const ZNAKI_APLIKACJI = { "nexus-mail": "nexus-mail" };
+const ZNAKI_APLIKACJI = { nexus: "nexus", "nexus-one": "nexus-one", "nexus-mail": "nexus-mail" };
 const PRZESTRZEN_SVG = "http://www.w3.org/2000/svg";
 
 function kafelZnaku(kod) {
