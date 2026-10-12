@@ -6,7 +6,7 @@
 
 ## Kontekst
 
-Web (Next.js, Tailwind), desktop (Tauri, ten sam frontend) i mobile (React Native) muszą korzystać
+Web (Next.js, Tailwind), desktop (Tauri, ten sam kod interfejsu) i mobile (React Native) muszą korzystać
 z jednego źródła kolorów, typografii, odstępów i ruchu w czterech motywach: Light, Dark, AMOLED,
 Midnight. Kontrast WCAG 2.2 AA ma być sprawdzany automatycznie.
 
