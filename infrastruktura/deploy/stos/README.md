@@ -123,8 +123,9 @@ adresy trafiają tam z kopią i sama strona nie ma adresów do zmiany; plików H
 Adresy publiczne (produkcja): `https://api.danaco-nexus.pl/nexus-one2/update/repo/…`. Prefiks `/nexus-one2` zostaje: jest wkompilowany w wydane przeglądarki, a nazwa pliku instalatora go nie dotyczy, więc plik nie ma już członu „2”.
 
 Kolejność wydania (każdy krok wykonuje właściciel, żaden nie jest wykonywany w ramach prac nad kodem):
-1. Budowa wersji `linux-x64` i `win-x64`, pakowanie: `przegladarka/scripts/package.sh linux-x64 ../dist`, `przegladarka/scripts/package-windows.sh [--require-signature] ../dist` (podpis Authenticode, gdy jest certyfikat).
-2. Linux: `../publish-packages.sh ../../dist` (apt, dnf, archiwum, wpis w `wydania.json`).
+Pierwsze wydanie to Windows x64 i Android ([Platformy i formaty pierwszego wydania](../../../docs/adr/0057-first-release-platforms.md)); kroki Linuksa (2 i pakowanie `package.sh`) zostają w skryptach i wykonuje się je dopiero z wydaniem Linuksa.
+1. Budowa wersji `win-x64`, pakowanie: `przegladarka/scripts/package-windows.sh [--require-signature] ../dist` (podpis Authenticode, gdy jest certyfikat); Android: [Pakowanie przeglądarki](../../../przegladarka/docs/packaging.md). Dla Linuksa (później): `przegladarka/scripts/package.sh linux-x64 ../dist`.
+2. Linux (poza pierwszym wydaniem): `../publish-packages.sh ../../dist` (apt, dnf, archiwum, wpis w `wydania.json`). Repozytorium apt i dnf z wydaniami 1002 i 1003 jest już opublikowane w `repo/` i dostępne publicznie; ten krok go nie usuwa, tylko dopisuje nowe wydanie.
 3. Windows na przedsionek: `../publish-windows.sh przedsionek ../../dist/windows`; sprawdzenie na maszynie Windows (instalacja `NexusOneSetup.exe`, potem aktualizacja poprzedniej wersji do nowej przez `updater --wake`, CUP).
 4. Windows na produkcję: `../publish-windows.sh produkcja ../../dist/windows` (zapisuje też `wydania.json`).
 5. Strona produktu: skopiowanie `repo/wydania.json` do `strona/pobieranie/nexus-one.json` w repozytorium Nexus Home (ścieżka spoza `/nexus-one/*`, bo brama przedsionka odpowiada tam 404) i wydanie Home.

@@ -23,7 +23,8 @@ Dewelopersi stron WebUI i bramka wydań (`pnpm -C webui test`).
 | `README.md` | ten wykaz | człowiek | tak |
 | `support.ts` | wspólne wsparcie testów (most zastępczy, montaż stron) | człowiek | tak |
 | `access-blocked.test.ts`, `assistant.test.ts`, `cloud.test.ts`, `collections.test.ts`, `history.test.ts`, `newtab.test.ts`, `protection-warning.test.ts`, `welcome.test.ts` | testy poszczególnych stron | człowiek | tak |
-| `settings.test.ts`, `settings-sections.test.ts` | testy strony ustawień i jej sekcji | człowiek | tak |
+| `settings.test.ts`, `settings-sections.test.ts`, `backup-section.test.ts` | testy strony ustawień i jej sekcji, w tym kopii zapasowej profilu | człowiek | tak |
+| `profile-backup.test.ts` | testy szyfrowania, odczytu i przywracania kopii profilu | człowiek | tak |
 | `appearance.test.ts`, `workspaces.test.ts`, `layout.test.ts`, `theme.test.ts` | testy wyglądu, przestrzeni roboczych, układu i motywu | człowiek | tak |
 | `document-attachments.test.ts`, `entitlements.test.ts`, `nexus-links.test.ts`, `units.test.ts` | testy modułów wspólnych | człowiek | tak |
 

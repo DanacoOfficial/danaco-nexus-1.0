@@ -98,7 +98,7 @@ sudo dnf install nexus-one
 |---|---|
 | macOS | kod i skrypty są; brak Maca i konta Apple ([Budowa, podpis i notaryzacja na macOS](adr/0056-macos-build-and-signing.md), [Blokady](../BLOCKERS.md)) |
 | Android | kod i skrypty są; nie zbudowano ([Android — plan](android-plan.md)) |
-| Windows ARM64 i Linux arm64 | decyzja o zakresie pierwszego wydania ([Platformy i formaty pierwszego wydania](adr/0057-first-release-platforms.md)) |
+| Windows ARM64 i Linux arm64 | poza pierwszym wydaniem (Windows x64 i Android); zostają w kodzie ([Platformy i formaty pierwszego wydania](adr/0057-first-release-platforms.md)) |
 | Podpis instalatora Windows | wymaga certyfikatu ([Blokady](../BLOCKERS.md)) |
 | Google Safe Browsing | wymaga klucza Google w konfiguracji budowy |
 | Aktualizacje automatyczne Windows | kod i skrypty są ([Automatyczne aktualizacje Nexus One na Windows](adr/0050-windows-auto-update.md)), nie zostały zbudowane ani sprawdzone w maszynie Windows; do tego czasu nowszą wersję instaluje się ręcznie pełnym instalatorem |

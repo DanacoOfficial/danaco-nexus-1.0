@@ -5,9 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
 ## [Unreleased]
 
 ### Dodane
+- Kopia zapasowa profilu szyfrowana hasłem użytkownika (PBKDF2-HMAC-SHA256 i AES-256-GCM) z importem i przywracaniem ustawień, karta w ustawieniach Nexus i punkt mostka `importWorkspace`
+  ([Kopia profilu: stan i warianty](../docs/adr/0055-profile-backup-options.md)). Testy napisane i nieuruchomione.
 - Godziny dostępu dziecka ([Kontrola czasu u dziecka](../docs/adr/0060-child-screen-time-control.md)): pole `access_windows` zasad profilu, filtr nawigacji poza oknem, strona `chrome://access-blocked`.
 
 ### Zmienione
+- Panel plików nie zapisuje już jawnej kopii profilu (przycisk „Kopia zapasowa profilu” przeniesiony do ustawień jako kopia szyfrowana); pliki kopii w wersji 1 nie są odczytywane.
+- Pierwsze wydanie to Windows x64 i Android; Linux, Windows ARM64 i macOS później ([Platformy i formaty pierwszego wydania](../docs/adr/0057-first-release-platforms.md)).
 - Chromium 154.0.8037.57 -> 156.0.8078.25 ([Przejście na Chromium 156.0.8078.25](../docs/adr/0073-chromium-156.md)): przypięcie, łatki `010-build-hooks`, `040-side-panel`, `045-pages`, `050-color-mixers`, `070-sync-prefs`, `140-module-rail` przeniesione na kontekst
   156, poprawki dryfu API (`SidePanelUI::From`, `WriteBehavior`, enum omnibox). Niepotwierdzone budową.
 - `update-chromium.py bump` zapisuje `source` z kontroli wszystkich czterech platform.

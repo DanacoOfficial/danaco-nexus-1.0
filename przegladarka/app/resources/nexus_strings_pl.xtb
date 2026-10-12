@@ -50,7 +50,20 @@
 <translation id="5233638681132016545">Nowa karta</translation>
 <translation id="1629390138158333592">Szukaj w internecie</translation>
 <translation id="1383876407941801731">Szukaj</translation>
-<translation id="7098702675975602111">Kopia zapasowa profilu</translation>
+<translation id="4334943046721733483">Kopia zapasowa profilu</translation>
+<translation id="8947554894777684063">Kolekcje z notatkami, przestrzenie robocze, motyw i rodzaj profilu w pliku zaszyfrowanym Twoim hasłem. Zakładki, hasła i historię przenosi synchronizacja.</translation>
+<translation id="7783974937157985523">Hasło kopii</translation>
+<translation id="4699400133660146400">Powtórz hasło</translation>
+<translation id="5423433243471814084">Co najmniej 12 znaków. Nexus nie odzyska zgubionego hasła, a bez niego pliku nie da się otworzyć.</translation>
+<translation id="5118405164652518803">Zapisz kopię</translation>
+<translation id="6270856650692525639">Przywróć z pliku</translation>
+<translation id="8660565506987486858">Hasło musi mieć co najmniej 12 znaków.</translation>
+<translation id="8421037272547400928">Hasła się różnią.</translation>
+<translation id="7131868751328131711">Błędne hasło lub uszkodzony plik.</translation>
+<translation id="5871164627730533427">To nie jest kopia Nexus One.</translation>
+<translation id="6092011128979756918">Kopia zapisana.</translation>
+<translation id="1347055361074015134">Przywrócono: kolekcje <ph name="VALUE_1"/>, przestrzenie robocze <ph name="VALUE_2"/>.</translation>
+<translation id="2260552020078513701">Rodzaj profilu pozostał bez zmian.</translation>
 <translation id="1975500003782052650">Ostatnio pobrane</translation>
 <translation id="5764040120800354786">Zapisz w Cloud</translation>
 <translation id="4310655576263205690">Ustawienia Nexus</translation>

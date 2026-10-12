@@ -59,6 +59,8 @@ Nexus z adresem `@nexus.mail.pl`, które zakłada się w Nexus Home.
 
 ## 3. Linux (Debian, Ubuntu)
 
+Linux nie należy do pierwszego wydania (Windows x64 i Android, [Platformy i formaty pierwszego wydania](adr/0057-first-release-platforms.md)); opublikowane repozytorium działa, ale zawiera starsze wydania, a strona produktu Linuksa nie oferuje.
+
 ```bash
 curl -fsSL https://api.danaco-nexus.pl/nexus-one2/update/repo/nexus-one.asc | sudo gpg --dearmor -o /usr/share/keyrings/nexus-one.gpg
 echo "deb [signed-by=/usr/share/keyrings/nexus-one.gpg] https://api.danaco-nexus.pl/nexus-one2/update/repo stable main" | sudo tee /etc/apt/sources.list.d/nexus-one.list

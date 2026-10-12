@@ -7,6 +7,7 @@ import { icon, type IconName } from '../../ui/icons.js';
 import { ambientBackground, pageHead } from '../../ui/page-head.js';
 import { pill, surfaceHead } from '../../ui/surface.js';
 import { defineAssistantSection } from './assistant-section.js';
+import { defineBackupSection } from './backup-section.js';
 import { defineDefaultBrowserSection } from './default-browser-section.js';
 import { defineLanguageSection } from './language-section.js';
 import { defineLayoutSection } from './layout-section.js';
@@ -31,6 +32,7 @@ const SECTIONS: { id: string; icon: IconName; label: StringKey }[] = [
   { id: 'settings-layout', icon: 'layout', label: 'settingsLayout' },
   { id: 'settings-appearance', icon: 'appearance', label: 'appearanceTitle' },
   { id: 'settings-protection', icon: 'protection', label: 'protectionTitle' },
+  { id: 'settings-backup', icon: 'backup', label: 'backupTitle' },
   { id: 'settings-browser', icon: 'browser', label: 'defaultBrowserTitle' },
   { id: 'settings-language', icon: 'language', label: 'settingsLanguage' },
   { id: 'settings-version', icon: 'version', label: 'settingsVersion' },
@@ -175,6 +177,7 @@ export class NexusSettingsApp extends LitElement {
           <nexus-layout-section></nexus-layout-section>
           <nexus-appearance-section></nexus-appearance-section>
           <nexus-protection-section></nexus-protection-section>
+          <nexus-backup-section></nexus-backup-section>
           <nexus-default-browser-section></nexus-default-browser-section>
           <nexus-language-section></nexus-language-section>
           <nexus-version-section></nexus-version-section>
@@ -191,6 +194,7 @@ export class NexusSettingsApp extends LitElement {
 export function defineSettingsApp(): void {
   defineAppearanceSection();
   defineAssistantSection();
+  defineBackupSection();
   defineLanguageSection();
   defineLayoutSection();
   definePlanSection();
