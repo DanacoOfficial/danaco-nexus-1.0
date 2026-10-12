@@ -31,6 +31,8 @@ secrets:
   control_plane_database_url: { file: '${SECRETS_DIR:?}/control_plane_database_url' }
   control_plane_service_token: { file: '${SECRETS_DIR:?}/control_plane_service_token' }
   booking_service_token: { file: '${SECRETS_DIR:?}/booking_service_token' }
+  home_service_token: { file: '${SECRETS_DIR:?}/home_service_token' }
+  home_event_secret: { file: '${SECRETS_DIR:?}/home_event_secret' }
   valkey_password: { file: '${SECRETS_DIR:?}/valkey_password' }
   web_valkey_url: { file: '${SECRETS_DIR:?}/web_valkey_url' }
   center_valkey_url: { file: '${SECRETS_DIR:?}/center_valkey_url' }
