@@ -12,7 +12,7 @@ Usunięcie konta i koniec zachowania danych po braku opłaty muszą dojść do N
 
 | Nr | Decyzja | Uzasadnienie |
 |---|---|---|
-| 1 | Home wysyła `POST <adres wewnętrzny aplikacji>/wewnetrzne/zdarzenia-konta` (Nexus: `/api/wewnetrzne/zdarzenia-konta`; adresy: `NEXUS_HOME_NEXUS_URL`, `…_SYNC_URL`, `…_MAIL_URL` — pętla zwrotna, bo brama publiczna tych tras nie wystawia) z nagłówkiem `X-Nexus-Sekret` (osobny sekret aplikacji: `NEXUS_HOME_NEXUS_SEKRET_PLIK`, `NEXUS_HOME_SYNC_SEKRET_PLIK`, `NEXUS_HOME_MAIL_SEKRET_PLIK`) i treścią `{id, zdarzenie, sub, czas, plan_docelowy?, limity?}` | umowa `konta` |
+| 1 | Home wysyła `POST <adres wewnętrzny aplikacji>/wewnetrzne/zdarzenia-konta` (Nexus: `/api/wewnetrzne/zdarzenia-konta`; adresy: `NEXUS_HOME_NEXUS_URL`, `…_SYNC_URL`, `…_MAIL_URL` — pętla zwrotna, bo brama publiczna tych tras nie wystawia) z nagłówkiem `X-Nexus-Sekret` (osobny sekret aplikacji, pliki `NEXUS_HOME_ZDARZENIA_{NEXUS,SYNC,MAIL}_SEKRET_PLIK`) i treścią `{id, zdarzenie, sub, czas, plan_docelowy?, limity?}` | umowa `konta` |
 | 2 | Zdarzenia: `konto_usuniete` (Nexus, Mail) i `dane_ponad_plan_do_usuniecia` (Nexus, Sync, Mail); dla Sync wykonaniem `konto_usuniete` zostaje `POST /wewnetrzne/konta/{sub}/usun` (`sync_usuwanie`, ADR-poprzednie) | umowa `sync` |
 | 3 | Wpis zdarzenia powstaje w tej samej transakcji co zdarzenie konta (tabela `zdarzenia_aplikacji`, bez klucza obcego do konta); `id` wpisu jest `id` zdarzenia i nie zmienia się przy ponowieniach | idempotencja po stronie aplikacji |
 | 4 | Odpowiedź 200/202/204 kończy wpis; każda inna i błąd połączenia to ponowienie po 1, 10 i 60 minutach, potem co godzinę do skutku; po 20 próbach dziennik dostaje błąd, a `nexus-home-cli zdarzenia-aplikacji kontrola` (kod 1) i `nexus-home-cli kontrola` zgłaszają zaległość (ponad 48 godzin) | usunięcie danych jest obowiązkiem |
@@ -20,8 +20,10 @@ Usunięcie konta i koniec zachowania danych po braku opłaty muszą dojść do N
 
 ## Sekrety i odpowiedzi
 
-- Nagłówek `X-Nexus-Sekret` niesie ten sam sekret aplikacji, który Home już zna z innych tras (Nexus: `X-Nexus-Home-Sekret`, Sync: `X-Nexus-One-Sekret`, Mail: klucz usługi Bearer); odbiorca porównuje go z tym samym plikiem. Osobny sekret na zdarzenia wymaga osobnego pliku — nie jest zrobiony.
+- Każda aplikacja ma **osobny sekret odbioru zdarzeń** (nagłówek `X-Nexus-Sekret`), inny niż sekrety pozostałych tras: pliki `NEXUS_HOME_ZDARZENIA_NEXUS_SEKRET_PLIK`, `…_SYNC_SEKRET_PLIK`, `…_MAIL_SEKRET_PLIK` (domyślnie `sekrety/zdarzenia-nexus`, `zdarzenia-sync`, `zdarzenia-mail`, 0600). Odbiorca porównuje nagłówek z własnym plikiem o tej samej treści.
 - Odpowiedź 200 z `wykonano: false` (konto właściciela instalacji w Nexusie) jest dostarczeniem; Home przyjmuje także 202 i 204.
+- **Odmowa trwała** (400, 404, 410, 422) kończy ponawianie: wpis dostaje `odrzucone`, błąd trafia do dziennika aplikacji, a `nexus-home-cli zdarzenia-aplikacji kontrola` (i `kontrola`) zwraca kod 1. `zdarzenia-aplikacji ponow` próbuje także odrzucone (np. po wdrożeniu odbiorcy).
+- **Blokada prawna (decyzja 43):** Mail odpowiada na `konto_usuniete` 409 `legal-hold`, dopóki skrzynka jest pod blokadą. Home usuwa konto u siebie od razu, a 409 traktuje jako **ponawialne** (nie ma go na liście odmów trwałych) aż do dostarczenia po zdjęciu blokady.
 - Zdarzenie `dane_ponad_plan_do_usuniecia` niesie pełną mapę `limity` planu `free` (`przestrzen_mb`, `zadania_rownolegle` i pozostałe pola `LimityPlanu`).
 
 ## Konsekwencje

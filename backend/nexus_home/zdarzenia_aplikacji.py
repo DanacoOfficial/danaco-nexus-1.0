@@ -57,8 +57,16 @@ PACZKA = 100
 PRZERWY_MIN = (1, 10, 60)
 
 
+#: Odpowiedzi aplikacji, po których ponawianie nie ma sensu: zdarzenie jest błędne albo nieznane.
+ODMOWY_TRWALE = frozenset({400, 404, 410, 422})
+
+
 class BladZdarzenia(RuntimeError):
     """Aplikacja nie potwierdziła zdarzenia (ponowienie)."""
+
+
+class OdmowaTrwala(BladZdarzenia):
+    """Aplikacja odmówiła na stałe: wpis kończy ponawianie, a kontrola go zgłasza."""
 
 
 def przerwa(proby: int) -> timedelta:
@@ -79,10 +87,11 @@ def _adres_bazowy(settings: Settings, cel: str) -> str:
 
 
 def _plik_sekretu(settings: Settings, cel: str) -> Path:
+    """Osobny sekret odbioru zdarzeń konta aplikacji (nie sekret pozostałych tras)."""
     return {
-        CEL_NEXUS: settings.nexus_sekret_plik,
-        CEL_SYNC: settings.sync_sekret_plik,
-        CEL_MAIL: settings.mail_sekret_plik,
+        CEL_NEXUS: settings.zdarzenia_nexus_sekret_plik,
+        CEL_SYNC: settings.zdarzenia_sync_sekret_plik,
+        CEL_MAIL: settings.zdarzenia_mail_sekret_plik,
     }[cel]
 
 
@@ -165,8 +174,10 @@ async def wyslij(
         raise BladZdarzenia(f"brak połączenia z aplikacją {wpis.cel} ({type(blad).__name__})") from blad
     if odpowiedz.status_code in POTWIERDZENIA:
         return odpowiedz.status_code
-    if odpowiedz.status_code == 404:
-        raise BladZdarzenia(f"aplikacja {wpis.cel} nie ma punktu odbioru zdarzeń konta (404)")
+    if odpowiedz.status_code in ODMOWY_TRWALE:
+        raise OdmowaTrwala(
+            f"aplikacja {wpis.cel} odmówiła zdarzenia ({odpowiedz.status_code}), ponawianie nic nie zmieni"
+        )
     if odpowiedz.status_code in (401, 403):
         raise BladZdarzenia(f"aplikacja {wpis.cel} odrzuciła sekret ({odpowiedz.status_code})")
     raise BladZdarzenia(f"aplikacja {wpis.cel} odpowiedziała {odpowiedz.status_code}")
@@ -183,7 +194,9 @@ async def _przejmij(database: Database, identyfikator: uuid.UUID, teraz: datetim
     return wynik.rowcount == 1
 
 
-async def _zakoncz(database: Database, identyfikator: uuid.UUID, blad: str | None) -> None:
+async def _zakoncz(
+    database: Database, identyfikator: uuid.UUID, blad: str | None, *, trwale: bool = False
+) -> None:
     async with database.session() as session:
         wpis = await session.get(ZdarzenieAplikacji, identyfikator)
         if wpis is None:
@@ -192,6 +205,16 @@ async def _zakoncz(database: Database, identyfikator: uuid.UUID, blad: str | Non
         if blad is None:
             wpis.wykonane_at = teraz
             wpis.ostatni_blad = ""
+            wpis.odrzucone = False
+            return
+        if trwale:
+            # Odmowa trwała: koniec ponawiania; wpis zostaje w tabeli i w kontroli (kod 1) do ręcznej decyzji.
+            wpis.odrzucone = True
+            wpis.proby += 1
+            wpis.ostatni_blad = blad[:300]
+            logger.error(
+                "Zdarzenie %s konta %s do %s odrzucone na stałe: %s", wpis.typ, wpis.konto_id, wpis.cel, blad
+            )
             return
         wpis.proby += 1
         wpis.ostatni_blad = blad[:300]
@@ -213,8 +236,12 @@ async def ponow_oczekujace(
     *,
     wszystkie: bool = False,
 ) -> dict[str, int]:
-    """Wysyła terminowe zdarzenia aplikacjom z adresem i sekretem; zwraca liczby według wyniku."""
-    wynik = {"wykonane": 0, "bledy": 0}
+    """Wysyła terminowe zdarzenia aplikacjom z adresem i sekretem; zwraca liczby według wyniku.
+
+    Wpisy odrzucone na stałe pomija; ``wszystkie`` (polecenie ``ponow``) próbuje także je, np. po wdrożeniu
+    odbiorcy w aplikacji.
+    """
+    wynik = {"wykonane": 0, "bledy": 0, "odrzucone": 0}
     dostepne = [cel for cel, wlaczony in cele_dostepne(settings).items() if wlaczony]
     if not dostepne:
         return wynik
@@ -223,7 +250,9 @@ async def ponow_oczekujace(
         ZdarzenieAplikacji.wykonane_at.is_(None), ZdarzenieAplikacji.cel.in_(dostepne)
     )
     if not wszystkie:
-        zapytanie = zapytanie.where(ZdarzenieAplikacji.nastepna_at <= teraz)
+        zapytanie = zapytanie.where(
+            ZdarzenieAplikacji.nastepna_at <= teraz, ZdarzenieAplikacji.odrzucone.is_(False)
+        )
     async with database.session() as session:
         kandydaci = list(
             (await session.scalars(zapytanie.order_by(ZdarzenieAplikacji.utworzone_at).limit(PACZKA))).all()
@@ -237,6 +266,10 @@ async def ponow_oczekujace(
             continue
         try:
             await wyslij(settings, wpis, transport)
+        except OdmowaTrwala as blad:
+            await _zakoncz(database, identyfikator, str(blad), trwale=True)
+            wynik["odrzucone"] += 1
+            continue
         except BladZdarzenia as blad:
             logger.warning(
                 "Zdarzenie %s konta %s do %s nie dotarło: %s", wpis.typ, wpis.konto_id, wpis.cel, blad
@@ -254,9 +287,9 @@ async def ponow_oczekujace(
 
 
 async def stan_kolejki(database: Database, teraz: datetime | None = None) -> dict[str, int]:
-    """Liczby wpisów: oczekujące, zaległe (dłużej niż ``ALARM_PO``), po ``MAKS_PROB`` próbach, wykonane."""
+    """Liczby wpisów: oczekujące, zaległe, po ``MAKS_PROB`` próbach, odrzucone na stałe, wykonane."""
     teraz = teraz or utcnow()
-    oczekujace = ZdarzenieAplikacji.wykonane_at.is_(None)
+    oczekujace = ZdarzenieAplikacji.wykonane_at.is_(None) & ZdarzenieAplikacji.odrzucone.is_(False)
     async with database.session() as session:
 
         async def policz(*warunki: object) -> int:
@@ -267,6 +300,7 @@ async def stan_kolejki(database: Database, teraz: datetime | None = None) -> dic
             "oczekujace": await policz(oczekujace),
             "zalegle": await policz(oczekujace, ZdarzenieAplikacji.utworzone_at < teraz - ALARM_PO),
             "po_limicie": await policz(oczekujace, ZdarzenieAplikacji.proby >= MAKS_PROB),
+            "odrzucone": await policz(ZdarzenieAplikacji.odrzucone.is_(True)),
             "wykonane": await policz(ZdarzenieAplikacji.wykonane_at.is_not(None)),
         }
 

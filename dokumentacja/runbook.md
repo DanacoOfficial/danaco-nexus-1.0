@@ -88,9 +88,11 @@ Potwierdzenie ustawień po stronie Stripe (adres webhooka, zdarzenia, klucz, cen
   `dane_ponad_plan_do_usuniecia` (Nexus, Sync, Mail); wysyłka z `X-Nexus-Sekret` (ADR-0011) na adres
   **wewnętrzny** każdej aplikacji (pętla zwrotna; brama publiczna zwraca 404 dla tras wewnętrznych), ustawiany
   osobno: `NEXUS_HOME_NEXUS_URL` (`POST …/api/wewnetrzne/zdarzenia-konta`, np. `http://127.0.0.1:8930`),
-  `NEXUS_HOME_SYNC_URL` i `NEXUS_HOME_MAIL_URL` (`POST …/wewnetrzne/zdarzenia-konta`), sekrety w plikach
-  `…_NEXUS_SEKRET_PLIK`, `…_SYNC_SEKRET_PLIK`, `…_MAIL_SEKRET_PLIK`. Aplikacja zwracająca 404 albo 401/403
-  trzyma zdarzenia w kolejce do skutku.
+  `NEXUS_HOME_SYNC_URL` i `NEXUS_HOME_MAIL_URL` (`POST …/wewnetrzne/zdarzenia-konta`), osobne sekrety odbioru
+  w plikach `NEXUS_HOME_ZDARZENIA_NEXUS_SEKRET_PLIK`, `…_ZDARZENIA_SYNC_SEKRET_PLIK`, `…_ZDARZENIA_MAIL_SEKRET_PLIK`
+  (te same bajty, co ma odbiorca). 401/403 i 409 (np. `legal-hold` skrzynki w Mail, decyzja 43) trzymają
+  zdarzenie w kolejce do skutku; odmowa trwała (400/404/410/422) kończy ponawianie, wpis dostaje stan
+  „odrzucone” i `kontrola` zwraca kod 1 — po poprawie odbiorcy `CLI zdarzenia-aplikacji ponow` próbuje je jeszcze raz.
 - `CLI zachowanie-danych kontrola|wykonaj`: konta po utracie planu płatnego, okres zachowania
   (`NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`, 30), konta po terminie bez zgłoszenia (ADR-0013).
 - Rejestracja z adresem `@nexus.mail.pl` wymaga `NEXUS_HOME_POCZTA_DOMENA_KONT`, `NEXUS_HOME_MAIL_URL` i pliku

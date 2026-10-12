@@ -15,6 +15,11 @@ const data = (iso) => (iso ? formatDaty.format(new Date(iso)) : "");
 
 const stan = { subskrypcja: null, cennik: null, kupon: "", kontroler: null };
 
+// Wybór z rejestracji czytamy raz, przed ewentualnym czyszczeniem adresu po powrocie ze Stripe.
+const parametryAdresu = new URLSearchParams(window.location.search);
+const WYBOR_PLANU = /^[a-z_]{1,30}$/.test(parametryAdresu.get("plan") || "") ? parametryAdresu.get("plan") : "";
+const WYBOR_OKRESU = parametryAdresu.get("okres") === "rok" ? "rok" : "miesiac";
+
 // Zgody przy zakupie zaznacza się raz na stronie; serwer odrzuca zakup bez obu, a wpis zapisuje po swojej stronie.
 function zgodyZakupu(miejsceBledu) {
   const regulamin = szukaj("[data-zgoda-regulamin]");
@@ -199,11 +204,21 @@ function pokazPlany() {
     stan.kontroler.ustaw(stan.cennik);
     return;
   }
-  stan.kontroler = zamontujCennik(szukaj("[data-cennik]"), {
+  const korzen = szukaj("[data-cennik]");
+  if (WYBOR_PLANU) {
+    // Plan i okres wybrane przy rejestracji (`/konto/plany?plan=…&okres=…`): okres od razu zaznaczony.
+    const okres = korzen.querySelector(`input[name=okres][value=${WYBOR_OKRESU}]`);
+    if (okres) okres.checked = true;
+  }
+  stan.kontroler = zamontujCennik(korzen, {
     cennik: stan.cennik,
     akcja: przyciskPlanu,
     obecny: planObecny,
+    wybrany: (plan) => WYBOR_PLANU !== "" && plan.kod === WYBOR_PLANU,
   });
+  // Podświetlony plan wybrany przy rejestracji jest od razu w polu widzenia.
+  const wybrany = korzen.querySelector("[data-wybrany]");
+  if (wybrany) wybrany.scrollIntoView({ block: "center" });
 }
 
 async function wybierzPlan(plan, okres, przycisk) {

@@ -138,6 +138,11 @@ class Settings(BaseSettings):
     # Domena adresów kont. Niepusta — rejestracja zakłada konto ``<nazwa>@<domena>`` ze skrzynką w Nexus Mail
     # (decyzje 33 i 34); pusta — rejestracja przyjmuje dowolny adres e-mail (etap bez Nexus Mail, testy).
     poczta_domena_kont: str = ""
+    # Osobne sekrety odbioru zdarzeń konta w aplikacjach (nagłówek ``X-Nexus-Sekret``, umowa ``konta``):
+    # każda aplikacja ma własny plik, inny niż sekrety pozostałych tras (``zdarzenia_aplikacji``).
+    zdarzenia_nexus_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/zdarzenia-nexus"))
+    zdarzenia_sync_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/zdarzenia-sync"))
+    zdarzenia_mail_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/zdarzenia-mail"))
     # Ile dni po utracie płatnego planu (brak opłaty) Home zachowuje dane konta, zanim aplikacje usuną dane
     # ponad plan bezpłatny (decyzja 36).
     zachowanie_danych_dni: int = Field(default=30, ge=1)

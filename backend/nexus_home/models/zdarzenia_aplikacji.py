@@ -12,7 +12,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Integer, String, Uuid
+from sqlalchemy import Boolean, Integer, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from nexus_home.db import Base, JsonType, UtcDateTime, utcnow
@@ -47,3 +47,11 @@ class ZdarzenieAplikacji(Base):
     proby: Mapped[int] = mapped_column(Integer, default=0)
     ostatni_blad: Mapped[str] = mapped_column(String(300), default="")
     wykonane_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True, index=True)
+    # Odmowa trwała aplikacji (400/404/410/422): wpis nie wraca do kolejki, a kontrola go zgłasza.
+    odrzucone: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+#: Kolumna dopisana do tabeli utworzonej przed wprowadzeniem odmów trwałych.
+COLUMNS: list[tuple[str, str, str, str]] = [
+    ("zdarzenia_aplikacji", "odrzucone", "BOOLEAN NOT NULL DEFAULT FALSE", "BOOLEAN NOT NULL DEFAULT 0"),
+]
