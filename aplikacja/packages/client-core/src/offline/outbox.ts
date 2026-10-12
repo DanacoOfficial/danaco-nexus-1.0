@@ -12,11 +12,16 @@ export interface QueuedMessage {
   sendAt?: string;
   /** An encrypted or signed message: its bytes (base64) and envelope. The plain text is not kept next to it. */
   sealed?: { message: string; from: string; recipients: string[] };
+  /**
+   * The draft the delivery already stored on the server (noted by the outbox as soon as it exists). A retry continues
+   * with that draft instead of storing a second copy, and does not send a message that already left.
+   */
+  deliveryDraftId?: string;
 }
 
 type DeliveryApi = Pick<
   MailApi,
-  'identities' | 'saveDraft' | 'submit' | 'cancelSubmission' | 'updateEmails' | 'destroyEmails'
+  'identities' | 'saveDraft' | 'submit' | 'cancelSubmission' | 'updateEmails' | 'destroyEmails' | 'emails'
 > &
   Partial<Pick<MailApi, 'importDraft'>>;
 
@@ -25,12 +30,23 @@ type DeliveryApi = Pick<
  * (an address that is not valid any more, a folder that is gone) throws, so the outbox keeps it with the reason.
  */
 export function outboxDelivery(api: DeliveryApi, folders: () => Folders | null) {
-  return async (entry: OutboxEntry<QueuedMessage>): Promise<void> => {
+  return async (
+    entry: OutboxEntry<QueuedMessage>,
+    remember: (change: Partial<QueuedMessage>) => Promise<void> = () => Promise.resolve(),
+  ): Promise<void> => {
     const place = folders();
     if (!place) throw new Error('mailbox folders not loaded');
-    const { fields, identityId, sendAt, sealed } = entry.payload;
+    const { fields, identityId, sendAt, sealed, deliveryDraftId: draftId } = entry.payload;
     const identities = (await api.identities()).list;
     const composer = new Composer(api, place);
+    if (draftId) {
+      // An earlier attempt got as far as storing the draft. If it is still in Drafts it is continued; if it is gone from
+      // there, the message was sent or the person deleted it, and sending it again would be wrong.
+      const found = (await api.emails([draftId], ['mailboxIds'])).list[0];
+      if (found && place.drafts in found.mailboxIds) composer.adopt(draftId);
+      else if (entry.kind === 'send') return;
+    }
+    composer.onSaved = (id) => remember({ deliveryDraftId: id });
     if (sealed) {
       const bytes = fromBase64(sealed.message);
       if (entry.kind === 'draft') await composer.saveRawDraft(bytes);

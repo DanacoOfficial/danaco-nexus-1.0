@@ -21,6 +21,7 @@ function server(failure?: Error) {
     cancelSubmission: vi.fn(),
     updateEmails: vi.fn(),
     destroyEmails: vi.fn(),
+    emails: vi.fn().mockResolvedValue({ list: [{ id: 'email1', mailboxIds: { d: true } }] }),
   };
 }
 
@@ -56,6 +57,31 @@ describe('MessageOutbox', () => {
     await outbox.flush(api, () => folders);
     expect(api.saveDraft).toHaveBeenCalledOnce();
     expect(api.submit).not.toHaveBeenCalled();
+  });
+
+  it('continues with the draft it already stored instead of making a second copy', async () => {
+    const outbox = new MessageOutbox(new MemoryStore());
+    await outbox.keep('w1', message('send'));
+    const api = server();
+    api.submit.mockRejectedValueOnce(new JmapNetworkError(new Error('offline')));
+    expect((await outbox.flush(api, () => folders)).offline).toBe(true);
+    expect((await outbox.list())[0]?.payload.deliveryDraftId).toBe('email1');
+    const result = await outbox.flush(api, () => folders);
+    expect(result.delivered).toEqual(['w1']);
+    // The second attempt replaced the stored draft (the same id was passed), it did not add another one.
+    expect(api.saveDraft).toHaveBeenLastCalledWith(expect.anything(), 'd', 'email1');
+  });
+
+  it('does not send again a message whose draft has already left Drafts', async () => {
+    const outbox = new MessageOutbox(new MemoryStore());
+    await outbox.keep('w1', message('send'));
+    const api = server();
+    api.submit.mockRejectedValueOnce(new JmapNetworkError(new Error('offline')));
+    await outbox.flush(api, () => folders);
+    api.emails.mockResolvedValue({ list: [{ id: 'email1', mailboxIds: { s: true } }] });
+    const result = await outbox.flush(api, () => folders);
+    expect(result.delivered).toEqual(['w1']);
+    expect(api.submit).toHaveBeenCalledOnce();
   });
 
   it('stays in the queue while there is no connection', async () => {

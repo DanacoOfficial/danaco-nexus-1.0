@@ -110,8 +110,12 @@ export class Composer {
     return this.undoSeconds > 0;
   }
 
+  /** Called with the id of the draft as soon as the server has it; the outbox notes it for a retry. */
+  onSaved: ((draftId: string) => Promise<void>) | null = null;
+
   async saveDraft(draft: DraftInput): Promise<string> {
     this.draftId = await this.api.saveDraft(draft, this.folders.drafts, this.draftId ?? undefined);
+    await this.onSaved?.(this.draftId);
     return this.draftId;
   }
 
@@ -119,6 +123,7 @@ export class Composer {
   async saveRawDraft(raw: Uint8Array): Promise<string> {
     if (!this.api.importDraft) throw new Error('this connection cannot store a message built as bytes');
     this.draftId = await this.api.importDraft(raw, this.folders.drafts, this.draftId ?? undefined);
+    await this.onSaved?.(this.draftId);
     return this.draftId;
   }
 
