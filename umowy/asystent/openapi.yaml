@@ -95,11 +95,11 @@ paths:
       summary: Utworzenie rozmowy konta
       description: |
         Usługa Nexus Mail wysyła pusty obiekt (rozmowa zwykła, zapisywana na koncie). Odpowiedź niesie `id` rozmowy, `incognito: false` i `zrodlo`.
-        Stan `zaproponowane` do czasu zmiany usługi asystenta Nexus Mail (kod w `main` Nexus Mail nadal wysyła `{"incognito": true}` i kasuje rozmowę po odpowiedzi).
+        Usługa asystenta Nexus Mail w `main` wysyła pusty obiekt i nie kasuje rozmowy po odpowiedzi (`asystent/apps/assistant/src/nexus-assistant.ts`).
         Źródło rozmowy (`zrodlo`) zależy od klienta tokenu: `nexus-mail` dla klientów `nexus-mail-*` (Nexus Mail), `nexus-one` dla pozostałych (Nexus One); odwzorowanie `zrodlo_klienta`
         jest w `backend/nexus/home/usluga.py`, a zapis w `api/conversations.py` (`meta.zrodlo`, klient w `meta.klient`). Pole `zrodlo` jest w odpowiedzi; służy tylko do rozróżnienia
         w historii, rozmowa należy do przestrzeni konta Home niezależnie od klienta (sekcja „Jeden asystent na użytkownika”). Rozmowa pojawia się na liście rozmów konta.
-      x-stan: zaproponowane
+      x-stan: zaimplementowane
       x-klient: poczta
       tags: [rozmowa]
       security:
