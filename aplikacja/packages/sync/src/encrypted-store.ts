@@ -22,6 +22,7 @@ const ALL_TYPES: readonly DataType[] = [
   'CalendarFeed',
   'EmailBody',
   'Outbox',
+  'ProtectedText',
 ];
 
 interface Sealed {

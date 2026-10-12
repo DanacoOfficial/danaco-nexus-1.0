@@ -14,7 +14,8 @@ import {
   TemplatesApi,
   WebPushApi,
 } from '@nexus-mail/jmap-client';
-import { IndexedDbStore, Outbox, type OutboxEntry, SyncEngine } from '@nexus-mail/sync';
+import { ProtectedIndex } from '@nexus-mail/client-core';
+import { IndexedDbStore, MemoryStore, Outbox, type OutboxEntry, SyncEngine } from '@nexus-mail/sync';
 import { checkCompose, Composer, type Folders } from './composer';
 import { mailChanged } from './desktop-notifications';
 import { type LastSession, recallSession, rememberSession } from './last-session';
@@ -30,6 +31,8 @@ export { addProposedEvent } from './message-items';
 export interface Ready {
   client: JmapClient;
   controller: MailController;
+  /** Text of encrypted messages opened in this tab, for the local search. */
+  protectedIndex: ProtectedIndex;
   settings: SettingsController;
   api: MailApi;
   reader: MessageReader;
@@ -190,6 +193,8 @@ export async function connect(
     personal ? await SettingsApi.open(client).catch(() => null) : null,
     localStorage,
   );
+  // The text of encrypted messages opened in this tab is kept in memory only: the browser copy is not sealed at rest.
+  const protectedIndex = new ProtectedIndex(new MemoryStore());
   const controller = new MailController(
     api,
     sync,
@@ -198,6 +203,7 @@ export async function connect(
       categories: settings.snapshot().settings.categories,
       conversations: settings.snapshot().settings.conversations,
     }),
+    protectedIndex,
   );
   const contacts = await ContactsApi.open(client).catch(() => null);
   const calendar = await CalendarApi.open(client).catch(() => null);
@@ -231,6 +237,7 @@ export async function connect(
   return {
     client,
     controller,
+    protectedIndex,
     settings,
     api,
     reader: new MessageReader(api, sync),

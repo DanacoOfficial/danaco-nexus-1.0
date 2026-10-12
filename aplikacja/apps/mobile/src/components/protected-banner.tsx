@@ -8,6 +8,7 @@ import {
   type MessageView,
   openMessageContent,
   type OpenedContent,
+  type ProtectedIndex,
   signatureKey,
 } from '@nexus-mail/client-core';
 import type { MailApi } from '@nexus-mail/jmap-client';
@@ -29,6 +30,8 @@ export function ProtectedBanner(props: {
   view: MessageView;
   service: CryptoService;
   mail: Pick<MailApi, 'rawMessage'>;
+  /** Where the text of an opened encrypted message is remembered for the local search. */
+  index: ProtectedIndex;
   translator: ClientTranslator;
   opened: OpenedContent | null;
   onOpened: (content: OpenedContent) => void;
@@ -48,7 +51,7 @@ export function ProtectedBanner(props: {
   const open = () => {
     setBusy(true);
     setProblem(null);
-    openMessageContent({ service: props.service, mail: props.mail, view })
+    openMessageContent({ service: props.service, mail: props.mail, view, index: props.index })
       .then((content) => {
         if (content) props.onOpened(content);
       })

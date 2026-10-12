@@ -23,6 +23,7 @@ import {
   type StateChange,
 } from '@nexus-mail/jmap-client';
 import { readReplica, type SyncEngine } from '@nexus-mail/sync';
+import { freeTextOf, matchesFilter, type ProtectedIndex, withoutFreeText } from '@nexus-mail/client-core';
 import {
   INITIAL_STATE,
   keywordPatch,
@@ -71,7 +72,22 @@ export class MailController {
     private readonly sync: SyncEngine,
     private readonly now: () => Date = () => new Date(),
     private readonly settings: () => ControllerSettings = () => DEFAULT_SETTINGS,
+    /** Text of encrypted messages opened in this tab, for the search the server cannot do (ADR-0096). */
+    private readonly protectedIndex: ProtectedIndex | null = null,
   ) {}
+
+  /** Encrypted messages opened in this tab whose text matches the search and that the server did not list. */
+  private async protectedHits(
+    search: Filter<EmailFilterCondition>,
+    listed: ReadonlySet<string>,
+  ): Promise<Email[]> {
+    const text = freeTextOf(search);
+    if (!text || !this.protectedIndex) return [];
+    const ids = (await this.protectedIndex.match(text)).filter((id) => !listed.has(id));
+    if (ids.length === 0) return [];
+    const rest = withoutFreeText(search);
+    return (await this.api.emails(ids, LIST_PROPERTIES)).list.filter((email) => matchesFilter(email, rest));
+  }
 
   readonly subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -178,14 +194,16 @@ export class MailController {
         }),
       ]);
       if (token !== this.queryToken) return;
+      const extra = search && !append ? await this.protectedHits(search, new Set(page.query.ids)).catch(() => []) : [];
+      if (token !== this.queryToken) return;
       const emails = { ...this.state.emails };
-      for (const email of [...(pinnedPage?.emails ?? []), ...page.emails]) emails[email.id] = email;
+      for (const email of [...(pinnedPage?.emails ?? []), ...page.emails, ...extra]) emails[email.id] = email;
       const lead = append ? ids.slice(0, pinned) : (pinnedPage?.query.ids ?? []);
-      const body = page.query.ids.filter((id) => !lead.includes(id));
+      const body = [...page.query.ids, ...extra.map((email) => email.id)].filter((id) => !lead.includes(id));
       this.update({
         ids: append ? [...ids, ...body] : [...lead, ...body],
         pinned: lead.length,
-        total: lead.length + (page.query.total ?? page.query.ids.length),
+        total: lead.length + (page.query.total ?? page.query.ids.length) + extra.length,
         emails,
         loading: false,
         online: true,

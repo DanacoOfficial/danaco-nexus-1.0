@@ -395,6 +395,7 @@ export default function MessageScreen() {
           view={stored}
           service={cryptoService(ownAccount)}
           mail={account.mail}
+          index={repository.protectedIndex}
           translator={translator}
           opened={storedOpened ?? null}
           onOpened={(content) => {
