@@ -354,7 +354,7 @@ describe('buildPlan', () => {
     });
   });
 
-  it('sets no sending or receiving limit per account and removes the ones of earlier plans (decision 37)', () => {
+  it('sets no sending or receiving limit per account and removes the ones of earlier plans', () => {
     expect(find('MtaInboundThrottle')).toMatchObject({ '@type': 'reconcile', value: {} });
     expect(JSON.stringify(find('MtaInboundThrottle'))).not.toContain('rate');
   });

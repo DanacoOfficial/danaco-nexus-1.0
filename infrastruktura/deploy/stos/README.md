@@ -32,6 +32,7 @@
 
 1. [Przeznaczenie](#1-przeznaczenie)
 2. [Kto korzysta](#2-kto-korzysta)
+   - [2.1 Trasy bramy etapu](#21-trasy-bramy-etapu)
 3. [Wersja](#3-wersja)
 4. [Instalacja etapu](#4-instalacja-etapu)
    - [4.1 Sekrety etapu produkcyjnego (`…/nexus-mail/production/`)](#41-sekrety-etapu-produkcyjnego-nexus-mailproduction)
@@ -62,6 +63,25 @@ Administrator hosta (konto `admin`, root) i skrypty wydań.
 
 Obie nakładki idą z `compose.host.yaml` (sekrety z `SECRETS_DIR`, dane w `DATA_DIR`, obrazy wersji). Porty
 na 127.0.0.1: produkcja 8910–8917, przedsionek 8900–8908 (`<etap>.env`); porty 8917 i 8908 należą do asystenta (`PORT_ASSISTANT`).
+
+Usługa asystenta dochodzi do etapu, gdy `<etap>.env` ma `NEXUS_API_URL` (`stack.sh` dołącza wtedy `compose.host-assistant.yaml`, a test dymny sprawdza jej `/health`):
+produkcja `https://danaco-nexus.pl`, przedsionek `https://test.danaco-nexus.pl`. Obie bramy przekazują `/api/conversations` i `/api/runs` z tokenem Bearer do aplikacji Nexus.
+
+### 2.1 Trasy bramy etapu
+
+Brama (`repozytorium/platforma/caddy`, fragment `(danaco-nexus-mail)`) musi kierować publiczne ścieżki hosta poczty do tych usług; wzorem jest `compose/caddy/Caddyfile`.
+Ścieżki spoza tabeli trafiają do webmaila.
+
+| Ścieżka | Usługa | Port produkcji | Port przedsionka |
+|---|---|---|---|
+| `/jmap*`, `/.well-known/jmap`, `/dav/*`, `/.well-known/caldav`, `/.well-known/carddav` | serwer poczty (Stalwart) | 8080 (host) | 8907 |
+| `/v1/me/mail-token`, `/v1/auth/backchannel-logout`, `/v1/me/push-devices*`, `/v1/push/receive/*`, `/v1/me/proxy/*`, `/v1/me/openpgp-keys*`, `/desktop-releases/*` | płaszczyzna sterowania | 8913 | 8903 |
+| `/v1/assistant/*` | asystent | 8917 | 8908 |
+| `/ustawienia*` | ustawienia (Account Center) | 8911 | 8901 |
+| `/admin*` | portal administratora | 8912 | 8902 |
+| pozostałe | webmail | 8910 | 8900 |
+
+Przedsionek chroni hasło, ale ruch z tokenem Bearer na `/v1/*` i `/jmap*` ma przechodzić bez niego (decyzja właściciela z 12.10.2026; klienci natywni nie mogą wysłać dwóch nagłówków `Authorization`). Sprawdzenie: `curl -sI -H 'Authorization: Bearer x' https://test-poczta.danaco-nexus.pl/jmap/session` nie może zwracać `www-authenticate: Basic`.
 
 ---
 
@@ -177,7 +197,7 @@ Wszystko poniżej wykonuje administrator; nic z tego nie jest uruchamiane przez 
 element zewnętrzny poza pozycjami z [rejestru blokad](../../../dokumentacja/blokady.md).
 
 1. **Decyzje przed pracą**: POP3S, ManageSieve i IMAP 143 są częścią Definicji Ukończenia (włączone w planie hosta); antywirus
-   wymaga zatwierdzenia pakietu `clamav-milter` przez właściciela; zakres kont Home (MFA, captcha) to zadania bezpieczeństwa.
+   wymaga zatwierdzenia pakietu `clamav-milter` przez właściciela; drugi składnik logowania, klucze dostępu i captcha należą do Nexus Home.
 2. **Nexus Home produkcyjny**: klucz aplikacji i wpisy klientów z tabel wyżej, restart `danaco-nexus-home.service`; kontrola:
    `GET https://danaco-nexus.pl/oauth/authorize?client_id=nexus-mail-web…` nie może dawać 400 (sprawdza to `scenariusz_poczty.py`).
 3. **Sekrety i dane**: `sudo zaloz-etap.sh produkcja --wlasciciele <sub>,…`.
