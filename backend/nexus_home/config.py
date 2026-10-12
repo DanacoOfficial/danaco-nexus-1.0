@@ -188,8 +188,16 @@ class Settings(BaseSettings):
     turnstile_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/turnstile-sekret"))
     # Odbiorca cotygodniowego raportu marży (``nexus-home-cli marza --wyslij``, decyzja 56).
     raport_marzy_do: str = "support@danaco-nexus.pl"
+    # Konta administratorów platformy (adresy e-mail oddzielone przecinkami): tylko one widzą panel
+    # administracji ``/administracja`` z zestawieniem lejka. Pusta lista wyłącza panel.
+    administratorzy: str = ""
     # Ważność odsyłacza odzyskiwania hasła (minuty).
     odzyskiwanie_minuty: int = Field(default=60, ge=5, le=24 * 60)
+
+    @property
+    def adresy_administratorow(self) -> frozenset[str]:
+        """Adresy kont administratorów małymi literami."""
+        return frozenset(adres.strip().lower() for adres in self.administratorzy.split(",") if adres.strip())
 
     @field_validator("poczta_adres_witryny", "poczta_adres_dokumentow")
     @classmethod

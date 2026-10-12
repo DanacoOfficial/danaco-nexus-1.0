@@ -23,6 +23,7 @@ from nexus_home import (
     dziennik_bezpieczenstwa,
     eksport_danych,
     konta,
+    lejek,
     skrzynki_kont,
     zgody,
 )
@@ -226,6 +227,12 @@ async def _adres_rejestracji(
     return f"{nazwa}@{domena}", nazwa, kontaktowy
 
 
+def _plan_wybrany(payload: Rejestracja) -> str:
+    """Plan wybrany przy rejestracji do zestawienia lejka; pusty, gdy go nie wybrano albo jest nieznany."""
+    pozycja = pozycja_katalogu(payload.plan.strip().lower())
+    return pozycja.kod if pozycja is not None and not pozycja.wewnetrzny else ""
+
+
 def _plan_rejestracji(payload: Rejestracja) -> dict[str, str] | None:
     """Plan płatny wybrany przy rejestracji (kod i okres) albo ``None`` dla planu bezpłatnego."""
     kod = payload.plan.strip().lower()
@@ -320,6 +327,7 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
 
     async def po_utworzeniu(session: AsyncSession, nowe: PortalUser) -> None:
         await zgody.zapisz_zgody_rejestracji(session, nowe.id)
+        lejek.zapisz(session, lejek.REJESTRACJA, plan_do=_plan_wybrany(payload))
         dziennik_bezpieczenstwa.zapisz(
             session, nowe.id, dziennik_bezpieczenstwa.KONTO_ZALOZONE, request=request
         )

@@ -22,6 +22,7 @@ Strony z `strona/` (`/zaloguj`, `/zaloz-konto`, `/konto`, `/nexus-mail`), moduł
 | `panel-drugi-skladnik/` | aplikacja uwierzytelniająca i kody zapasowe w panelu | zespół (git) | tak |
 | `panel-dziennik/` | dziennik bezpieczeństwa konta w panelu | zespół (git) | tak |
 | `panel-klucze-dostepu/` | klucze dostępu w panelu | zespół (git) | tak |
+| `panel-lejek/` | panel „Lejek” administracji Home (strona `administracja.html`) | zespół (git) | tak |
 | `panel-organizacja/` | sekcja „Organizacja” panelu konta | zespół (git) | tak |
 | `panel-polaczenia/` | konta zewnętrzne (Google, Microsoft) w panelu | zespół (git) | tak |
 | `panel-rodzina/` | sekcja „Rodzina” panelu konta | zespół (git) | tak |

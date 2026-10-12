@@ -30,6 +30,7 @@ Zespół Nexus Home (programiści i agenci) oraz bramka wydań Nexus Home.
 | `test_sso.py` | Logowanie Google i Microsoft: przebieg, powiązania, konta nowe i istniejące | zespół (git) | tak |
 | `test_saml.py` | SAML organizacji: konfiguracja, metadane, wyłączony odbiór odpowiedzi | zespół (git) | tak |
 | `test_wylogowanie_zaplecza.py` | Wylogowanie jednokrotne: tokeny, kolejka, ponowienia, polecenie kontroli | zespół (git) | tak |
+| `test_lejek.py` | Lejek: zdarzenia rejestracji, aktywacji, zakupu, zmiany planu, rezygnacji i końca planu bez danych osoby, zestawienie w okresach, trasa administracji z listą administratorów, polecenie `lejek` | zespół (git) | tak |
 | `test_marza.py` | Raport marży planów: parametry kosztu, zestawienie tygodniowe, polecenie `marza` | zespół (git) | tak |
 | `test_podpis.py` | Podpis webhooka Stripe: okno czasu, wiele podpisów, treść surowa | zespół (git) | tak |
 | `test_oidc.py` | Dostawca OIDC Nexus Home: authorize z PKCE, token z rotacją, userinfo, revoke, end-session | zespół (git) | tak |
