@@ -135,3 +135,48 @@ def test_kody_odmow_planu_istnieja_w_nexusie(specyfikacja: dict[str, Any]) -> No
     for kod in schematy["OdmowaUslugi"]["properties"]["kod"]["enum"]:
         assert f'"{kod}"' in uslugi, kod
     assert 'KOD_WYMAGANY_PLAN = "wymagany_plan_z_asystentem"' in _zrodlo(NEXUS / "home/asystent.py")
+
+
+def test_umowa_stwierdza_jednego_asystenta_na_uzytkownika(specyfikacja: dict[str, Any]) -> None:
+    opis = specyfikacja["info"]["description"]
+    assert "## Jeden asystent na użytkownika" in opis
+    for fragment in (
+        "konta.przestrzen(settings, sub)",
+        "`sub`",
+        "`zrodlo`",
+        "`nexus-mail`",
+        "`nexus-one`",
+        "404",
+        "owner_id",
+        "Osobnej pamięci modelu per klient nie ma",
+        "Rozmowy asystenta z Nexus Mail są incognito: nie zapisują niczego do bazy wiedzy konta",
+    ):
+        assert fragment in opis, fragment
+    utworzenie = specyfikacja["paths"]["/api/conversations"]["post"]["responses"]["201"]
+    odpowiedz = utworzenie["content"]["application/json"]["schema"]
+    assert "zrodlo" in odpowiedz["required"]
+    assert odpowiedz["properties"]["zrodlo"]["const"] == "nexus-mail"
+
+
+def test_nexus_wyznacza_przestrzen_z_sub_dla_sesji_i_tokenu() -> None:
+    """Jedna funkcja ``konta.przestrzen`` wyznacza właściciela danych dla sesji aplikacji i tokenu Bearer."""
+    konta = _zrodlo(NEXUS / "home/konta.py")
+    assert "def przestrzen(settings: Settings, sub: uuid.UUID) -> uuid.UUID:" in konta
+    assert "owner_id=konta.przestrzen(settings, sub)," in _zrodlo(NEXUS / "home/zasob.py")
+    assert "konta.przestrzen(settings, wynik.sub)," in _zrodlo(NEXUS / "api/auth.py")
+
+
+def test_klient_zmienia_tylko_zrodlo_rozmowy_nie_wlasciciela() -> None:
+    usluga = _zrodlo(NEXUS / "home/usluga.py")
+    assert 'ZRODLO_NEXUS_ONE = "nexus-one"' in usluga and 'ZRODLO_NEXUS_MAIL = "nexus-mail"' in usluga
+    assert 'klient.startswith("nexus-mail")' in usluga
+    rozmowy = _zrodlo(NEXUS / "api/conversations.py")
+    assert 'meta={"zrodlo": zrodlo_klienta(token.klient), "klient": token.klient}' in rozmowy
+    assert '"zrodlo": (rozmowa.meta or {}).get("zrodlo", "")' in rozmowy
+    assert "owner_id=owner," in rozmowy
+
+
+def test_cudza_rozmowa_daje_404_z_filtrem_po_wlascicielu() -> None:
+    rozmowy = _zrodlo(NEXUS / "api/conversations.py")
+    assert "conversation.owner_id != owner" in rozmowy
+    assert 'status.HTTP_404_NOT_FOUND, "Nie znaleziono rozmowy."' in rozmowy
