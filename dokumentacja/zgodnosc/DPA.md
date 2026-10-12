@@ -9,14 +9,13 @@
 
 ## 1. Model akceptacji
 
-1. Dostawcy z rozdz. 2 — Anthropic, Google, Stripe i OVH — świadczą usługi na standardowych warunkach, w tym na
-   standardowej umowie powierzenia przetwarzania danych (art. 28 RODO). Danaco nie negocjuje z żadnym z nich
-   odrębnej umowy.
+1. Podstawą są standardowe umowy powierzenia przetwarzania danych (art. 28 RODO) dostawców z rozdz. 2 —
+   Anthropic, Google, Stripe i OVH.
 2. Użytkownik przyjmuje te standardowe umowy polem wyboru przy zakładaniu konta w Nexus Home, w ramach akceptacji
    warunków świadczenia usługi. Rejestracja z aplikacji Nexus Mail jest tą samą rejestracją konta Home, więc pole
    jest jedno dla całej platformy; Nexus konta nie zakłada.
-3. Akceptację zapisuje Nexus Home przy koncie. Nexus nie przechowuje jej i nie sprawdza, bo dostęp do usług daje
-   mu Home (decyzja Home o koncie).
+3. Akceptację ma zapisywać Nexus Home przy koncie (wersja warunków i data); dziś tego zapisu nie ma (rozdz. 4).
+   Nexus nie przechowuje akceptacji i jej nie sprawdza — dostęp do usług daje mu decyzja Home o koncie.
 4. Wykaz dostawców opisują: polityka prywatności i regulamin w Nexus Home (rozdział o podmiotach przetwarzających),
    rejestr czynności i ten dokument. Tekst pola i dokumenty prawne prowadzi Nexus Home.
 5. Wykaz dostawców zmienia się razem z rejestrem czynności; nowy dostawca zewnętrzny to nowy wiersz w rozdz. 2,
