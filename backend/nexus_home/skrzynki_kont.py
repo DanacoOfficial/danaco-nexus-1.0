@@ -20,6 +20,7 @@ import logging
 import re
 import unicodedata
 import uuid
+from collections.abc import Awaitable, Callable
 from datetime import timedelta
 from typing import Any
 from urllib.parse import quote
@@ -27,8 +28,9 @@ from urllib.parse import quote
 import httpx
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import zdarzenia_aplikacji
+from nexus_home import konta, zdarzenia_aplikacji
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.konta import BladKonta
@@ -278,3 +280,53 @@ async def usun_skrzynke(
         return True
     logger.warning("Nexus Mail nie usunął osieroconej skrzynki konta %s (%s)", konto, odpowiedz.status_code)
     return False
+
+
+async def zaloz_konto_ze_skrzynka(
+    database: Database,
+    settings: Settings,
+    *,
+    adres: str,
+    nazwa: str,
+    haslo: str,
+    imie: str = "",
+    firma: str = "",
+    kontaktowy: str = "",
+    transport: httpx.AsyncBaseTransport | None = None,
+    po_utworzeniu: Callable[[AsyncSession, PortalUser], Awaitable[None]] | None = None,
+) -> PortalUser:
+    """Jedyna ścieżka założenia konta: rejestracja (``api/konto``) i ``nexus-home-cli konta-startowe``.
+
+    Z domeną kont: rezerwacja nazwy (krótka transakcja), skrzynka w Nexus Mail, zapis konta (krótka transakcja).
+    Błąd w dowolnym kroku zwalnia rezerwację i usuwa założoną skrzynkę, więc nie zostaje ani konto bez
+    skrzynki, ani skrzynka bez konta. Bez domeny kont (etap bez Nexus Mail) zapisuje samo konto.
+    ``po_utworzeniu`` dopisuje do tej samej transakcji dalsze zapisy (zgody, dziennik, sesję).
+    """
+    domena = bool(settings.poczta_domena_kont)
+    sub = uuid.uuid4()
+    zarezerwowana = skrzynka_zalozona = konto_zapisane = False
+    try:
+        if domena:
+            await zarezerwuj(database, nazwa, sub)
+            zarezerwowana = True
+            # Flaga przed wywołaniem: po przekroczeniu czasu albo błędzie 5xx Mail mógł już założyć skrzynkę,
+            # więc kompensacja (DELETE po świeżym ``sub``, idempotentne) obejmuje także nieudane wywołanie.
+            skrzynka_zalozona = True
+            await zaloz_skrzynke(settings, sub, nazwa, imie, transport)
+        async with database.session() as session:
+            konto = await konta.utworz_konto(session, adres, haslo, imie, firma, sub)
+            konto.adres_kontaktowy = kontaktowy
+            if domena:
+                # Adres jest skrzynką, więc nie ma czego potwierdzać odsyłaczem na ten sam adres.
+                konto.email_confirmed_at = utcnow()
+            if po_utworzeniu is not None:
+                await po_utworzeniu(session, konto)
+        konto_zapisane = True
+        return konto
+    finally:
+        # Po niepowodzeniu: osierocona skrzynka znika od razu (drugą linią jest uzgodnienie Mail),
+        # a rezerwacja zawsze się zwalnia — po sukcesie nazwę trzyma już konto.
+        if skrzynka_zalozona and not konto_zapisane:
+            await usun_skrzynke(settings, sub, transport)
+        if zarezerwowana:
+            await zwolnij(database, nazwa, sub)

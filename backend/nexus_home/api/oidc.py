@@ -255,6 +255,10 @@ async def authorize(request: Request) -> Response:
     maks_wiek = p.get("max_age", "")
     if maks_wiek and not (maks_wiek.isascii() and maks_wiek.isdigit() and len(maks_wiek) <= 10):
         return odmowa("invalid_request", "Parametr max_age musi być liczbą sekund.")
+    zalogowanie = await konta.zalogowanie_sesji(request)
+    if zalogowanie is not None and zalogowanie[0].haslo_do_zmiany:
+        # Konto startowe z hasłem początkowym nie loguje aplikacji, dopóki nie ustawi własnego hasła.
+        return RedirectResponse("/konto#bezpieczenstwo", status_code=302, headers=BEZ_PAMIECI)
     konto = await _zalogowane_konto(request)
     if konto is None or await _wymaga_ponownego_logowania(request, settings, konto):
         if "none" in prompty:

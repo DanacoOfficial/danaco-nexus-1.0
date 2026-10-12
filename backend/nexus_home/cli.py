@@ -20,6 +20,8 @@ from pathlib import Path
 
 from nexus_home import (
     administracja_kont,
+    konta_startowe,
+    plany_reczne,
     sync_usuwanie,
     wylogowanie_zaplecza,
     zachowanie_danych,
@@ -264,7 +266,8 @@ async def _zachowanie_danych(dzialanie: str) -> tuple[str, int]:
         await database.create_schema()
         if dzialanie == "wykonaj":
             wynik = await zachowanie_danych.przejrzyj(settings, database)
-            return f"Zachowanie danych: {wynik}.", 0
+            odnowione = await plany_reczne.odnow_przydzialy(database)
+            return f"Zachowanie danych: {wynik}; przydziały planów ręcznych sprawdzone dla kont: {odnowione}.", 0
         stan = await zachowanie_danych.stan(database, settings)
     finally:
         await database.close()
@@ -274,6 +277,23 @@ async def _zachowanie_danych(dzialanie: str) -> tuple[str, int]:
         f"usunięcie zgłoszone {stan['zgloszone']}."
     )
     return wiersz, 1 if stan["zalegle"] else 0
+
+
+async def _konta_startowe(plik: str) -> tuple[str, int]:
+    """Zakłada konta z listy etapu (adres i plan); hasła początkowe trafiają wyłącznie do plików 0600."""
+    settings = get_settings()
+    sciezka = Path(plik) if plik else settings.konta_startowe_plik
+    try:
+        pozycje = konta_startowe.wczytaj(sciezka, settings)
+    except konta_startowe.BladPlikuKont as blad:
+        return str(blad), 1
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        wiersze, bledy = await konta_startowe.zaloz_wszystkie(database, settings, pozycje)
+    finally:
+        await database.close()
+    return "\n".join(wiersze), 1 if bledy else 0
 
 
 async def _zmiana_dokumentow(zapowiedz: zmiana_dokumentow.Zapowiedz, wyslij: bool) -> str:
@@ -304,7 +324,7 @@ async def _zmiana_dokumentow(zapowiedz: zmiana_dokumentow.Zapowiedz, wyslij: boo
     )
 
 
-async def _konto(dzialanie: str, email: str, powod: str, cofnij: bool) -> str:
+async def _konto(dzialanie: str, email: str, powod: str, cofnij: bool, plan: str = "bez_limitu") -> str:
     """Czynności administratora na koncie klienta (``administracja_kont``)."""
     database = Database(get_settings().database_url)
     try:
@@ -317,7 +337,7 @@ async def _konto(dzialanie: str, email: str, powod: str, cofnij: bool) -> str:
             return await administracja_kont.odblokuj(database, email, powod)
         if dzialanie == "mfa-wylacz":
             return await administracja_kont.wylacz_drugi_skladnik(database, email, powod)
-        return await administracja_kont.nadaj_plan(database, email, cofnij=cofnij)
+        return await administracja_kont.nadaj_plan(database, email, cofnij=cofnij, plan=plan)
     finally:
         await database.close()
 
@@ -360,7 +380,7 @@ async def _marza(tygodnie: int, ustaw: list[str], usun: list[str], wyslij: bool)
     if not wyslij:
         return wynik.tekst, 0
     if not settings.raport_marzy_do:
-        return "Raport marży: brak adresu odbiorcy (NEXUS_HOME_RAPORT_MARZY_DO).", 1
+        return "Raport marży: odbiorca wyłączony (pusta NEXUS_HOME_RAPORT_MARZY_DO).", 1
     try:
         konto = smtp.wczytaj_konto(settings.poczta_plik)
         tresc = wiadomosci.Wiadomosc("raport-marzy", wynik.temat, wynik.tekst, wynik.html)
@@ -445,16 +465,25 @@ def main(argv: list[str] | None = None) -> int:
     dokumenty.add_argument("--zmiana", action="append", required=True, help="Zdanie o zmianie (1-5 razy)")
     dokumenty.add_argument("--odsylacz", default="", help="Adres dokumentu (domyślnie strona pierwszego)")
     dokumenty.add_argument("--wyslij", action="store_true", help="Zakolejkuj (bez tego: podgląd)")
+    startowe = polecenia.add_parser(
+        "konta-startowe",
+        help="Zakłada konta z listy etapu (adres, plan) przez ścieżkę rejestracji; idempotentne. "
+        "Hasła początkowe zapisuje wyłącznie do plików 0600 w katalogu sekretów",
+    )
+    startowe.add_argument("--plik", default="", help="Lista kont (domyślnie plik konfiguracji etapu)")
     konto = polecenia.add_parser(
         "konto",
         help="Konto klienta: pokaz (stan), blokuj i odblokuj (kończą sesje i logowania aplikacji), "
-        "plan (nadaje plan bez_limitu; --cofnij przywraca bezpłatny), "
+        "plan (nadaje plan ręczny: --plan bez_limitu albo pro_goscinny; --cofnij przywraca bezpłatny), "
         "mfa-wylacz (zdejmuje drugi składnik klientowi, który stracił telefon i kody zapasowe)",
     )
     konto.add_argument("dzialanie", choices=("pokaz", "blokuj", "odblokuj", "plan", "mfa-wylacz"))
     konto.add_argument("email", help="Adres e-mail konta")
     konto.add_argument("--powod", default="", help="Powód blokady albo odblokowania (zapisany w dzienniku)")
     konto.add_argument("--cofnij", action="store_true", help="Dla plan: przywróć plan bezpłatny")
+    konto.add_argument(
+        "--plan", default="bez_limitu", help="Dla plan: bez_limitu (domyślnie) albo pro_goscinny (decyzja 57)"
+    )
     mfa_klucz = polecenia.add_parser(
         "mfa-klucz",
         help="Klucz szyfrujący sekrety aplikacji uwierzytelniających: utworz (plik 0600; istniejącego nie "
@@ -509,6 +538,10 @@ def main(argv: list[str] | None = None) -> int:
         opis, kod = asyncio.run(_zachowanie_danych(argumenty.dzialanie))
         print(opis)
         return kod
+    elif argumenty.command == "konta-startowe":
+        opis, kod = asyncio.run(_konta_startowe(argumenty.plik))
+        print(opis)
+        return kod
     elif argumenty.command == "kontrola":
         return asyncio.run(_kontrola())
     elif argumenty.command == "mfa-klucz":
@@ -520,7 +553,9 @@ def main(argv: list[str] | None = None) -> int:
     elif argumenty.command == "konto":
         try:
             print(
-                asyncio.run(_konto(argumenty.dzialanie, argumenty.email, argumenty.powod, argumenty.cofnij))
+                asyncio.run(
+                    _konto(argumenty.dzialanie, argumenty.email, argumenty.powod, argumenty.cofnij, argumenty.plan)
+                )
             )
         except administracja_kont.BladAdministracji as blad:
             print(str(blad), file=sys.stderr)
