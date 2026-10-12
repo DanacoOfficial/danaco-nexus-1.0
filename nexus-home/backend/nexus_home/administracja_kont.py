@@ -131,6 +131,12 @@ async def wylacz_drugi_skladnik(database: Database, email: str, powod: str) -> s
             CZYNNOSC_DRUGI_SKLADNIK,
             {"powod": powod, "klucze_dostepu": stan["kluczy_dostepu"], "totp": stan["totp_wlaczone"]},
         )
+        dziennik_bezpieczenstwa.zapisz(
+            session,
+            konto.id,
+            dziennik_bezpieczenstwa.MFA_WYLACZONE,
+            szczegoly={"przez": "administrator"},
+        )
     return (
         "Drugi składnik wyłączony. Zakończone sesje przeglądarki: "
         f"{sesje}, logowania aplikacji: {rodziny}. Klient zaloguje się hasłem i włączy go od nowa."

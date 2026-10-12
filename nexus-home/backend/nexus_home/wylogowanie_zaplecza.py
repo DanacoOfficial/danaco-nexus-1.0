@@ -49,7 +49,7 @@ from nexus_home.oidc.klucze import BrakKlucza
 logger = logging.getLogger(__name__)
 
 #: Powody unieważnienia obejmujące całe konto: token z samym ``sub``, jeden na klienta.
-POWODY_KONTA = frozenset({"haslo", "blokada", "zmiana_adresu", "usuniecie"})
+POWODY_KONTA = frozenset({"haslo", "blokada", "zmiana_adresu", "usuniecie", "drugi_skladnik"})
 #: Ponowne zalogowanie tego samego urządzenia zastępuje rodzinę, a nie wylogowuje — bez wywołania.
 POWODY_BEZ_WYWOLANIA = frozenset({"nowe_logowanie"})
 CZAS_ZADANIA_S = 10.0

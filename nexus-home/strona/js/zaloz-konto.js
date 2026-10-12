@@ -22,11 +22,14 @@ const captcha = zamontujCaptcha(document.querySelector('[data-komponent="captcha
   klucz: stan.ok ? stan.dane.captcha_klucz || "" : "",
 });
 formularzRejestracji(formularz, next, captcha);
-zamontujLogowanieZewnetrzne(document.querySelector('[data-komponent="logowanie-zewnetrzne"]'), {
-  cel: "rejestracja",
-  next,
-  zgoda: () => formularz.elements.zgoda.checked,
-});
+// Przy wstrzymanym zakładaniu kont przycisków kont zewnętrznych nie pokazujemy (formularz też jest ukryty).
+if (!(stan.ok && stan.dane.registration_open === false)) {
+  zamontujLogowanieZewnetrzne(document.querySelector('[data-komponent="logowanie-zewnetrzne"]'), {
+    cel: "rejestracja",
+    next,
+    zgoda: () => formularz.elements.zgoda.checked,
+  });
+}
 
 if (sesja.ok && sesja.dane.konto) {
   przejdzZatwierdzony(sesja.dane.dalej);

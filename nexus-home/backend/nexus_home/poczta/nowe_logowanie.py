@@ -11,6 +11,7 @@ from datetime import timedelta
 
 from fastapi import Request
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_home.api.auth import client_ip, grupa_adresu
@@ -42,7 +43,12 @@ async def odnotuj(session: AsyncSession, settings: Settings, user: PortalUser, r
         if swieze:
             return
     else:
-        session.add(ZnaneUrzadzenie(user_id=user.id, odcisk=znak, pierwsze_at=teraz, ostatnie_at=teraz))
+        try:
+            # Punkt zapisu: dwa równoległe logowania z tego samego urządzenia nie mogą przerwać logowania.
+            async with session.begin_nested():
+                session.add(ZnaneUrzadzenie(user_id=user.id, odcisk=znak, pierwsze_at=teraz, ostatnie_at=teraz))
+        except IntegrityError:
+            return
         if not znane:
             return
     kolejka.zakolejkuj(
