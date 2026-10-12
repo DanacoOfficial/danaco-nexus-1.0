@@ -126,7 +126,7 @@ Adresy publiczne (produkcja): `https://api.danaco-nexus.pl/nexus-one2/update/rep
 
 Kolejność wydania (każdy krok wykonuje właściciel, żaden nie jest wykonywany w ramach prac nad kodem):
 Pierwsze wydanie to Windows x64 i Android ([Platformy i formaty pierwszego wydania](../../../docs/adr/0057-first-release-platforms.md)); kroki Linuksa (2 i pakowanie `package.sh`) zostają w skryptach i wykonuje się je dopiero z wydaniem Linuksa.
-1. Budowa i pakowanie: Windows `win-x64`: `przegladarka/scripts/package-windows.sh --require-signature ../dist` (podpis Authenticode; bez certyfikatu `NexusOneSetup.exe` nie powstaje i produkcja Windows jest zablokowana); Android: `przegladarka/scripts/package-android.sh --require-signature android-arm64 ../dist` ([Pakowanie przeglądarki](../../../przegladarka/docs/packaging.md)). Dla Linuksa (później): `przegladarka/scripts/package.sh linux-x64 ../dist`.
+1. Budowa i pakowanie: Windows `win-x64`: `przegladarka/scripts/package-windows.sh ../dist` (podpis Authenticode dodaje się sam, gdy certyfikat jest w katalogu sekretów; bez niego powstaje niepodpisany instalator i `NexusOneSetup.exe` z podpisem nośnikowym oznaczenia, [Windows bez podpisu Authenticode do czasu certyfikatu](../../../docs/adr/0080-windows-unsigned-release.md); `--require-signature` wymusza certyfikat); Android: `przegladarka/scripts/package-android.sh --require-signature android-arm64 ../dist` ([Pakowanie przeglądarki](../../../przegladarka/docs/packaging.md)). Dla Linuksa (później): `przegladarka/scripts/package.sh linux-x64 ../dist`.
 2. Linux (poza pierwszym wydaniem): `../publish-packages.sh ../../dist` (apt, dnf, archiwum, wpis w `wydania.json`). Repozytorium apt i dnf z wydaniami 1002 i 1003 leży w `repo/`, ale do wydania Linuksa nie jest dostępne publicznie (brama odpowiada na nie 404); ten krok dopisuje nowe wydanie, a wydanie Linuksa wymaga zdjęcia reguły bramy.
 3. Windows na przedsionek: `../publish-windows.sh przedsionek ../../dist/windows`; sprawdzenie na maszynie Windows (instalacja `NexusOneSetup.exe`, potem aktualizacja poprzedniej wersji do nowej przez `updater --wake`, CUP).
 4. Android na przedsionek: `../publish-android.sh przedsionek ../../dist/android`; instalacja pliku APK z `https://test.danaco-nexus.pl/nexus-one2/update/repo/android/przedsionek/…` na telefonie i logowanie. Plik AAB: `przegladarka/scripts/publish-play.sh` (ścieżka wewnętrzna, wersja robocza).
@@ -140,7 +140,7 @@ Wycofanie wydania Windows: w katalogu etapu ustaw `"pulled": true` we wpisie (po
 
 Jednorazowo klucz wydań CRX ([Automatyczne aktualizacje w Windows](../../../docs/adr/0050-windows-auto-update.md)):
 `openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der` (`root:admin 0640`). Podpis Authenticode: certyfikat PKCS#12
-`authenticode.pfx` i plik hasła `authenticode-haslo` w tym samym katalogu sekretów (`root:admin 0640`), gdy właściciel dostarczy certyfikat (wiersz „certyfikat Authenticode” w [Blokady](../../../BLOCKERS.md)).
+`authenticode.pfx` i plik hasła `authenticode-haslo` w tym samym katalogu sekretów (`root:admin 0640`), opcjonalnie, gdy właściciel dostarczy certyfikat (wiersz „certyfikat Authenticode” w [Blokady](../../../BLOCKERS.md)).
 
 ## 6. Konta w Nexus Home
 

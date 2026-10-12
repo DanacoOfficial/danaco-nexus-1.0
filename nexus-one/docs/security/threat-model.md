@@ -95,7 +95,7 @@ Dokument opisuje stan z 2026-09-30, uzupełniony 2026-10-01 o integrację z Dana
 
 | Ryzyko | Stan |
 |---|---|
-| Podpis kodu instalatora Windows | wymaga certyfikatu Authenticode ([Blokady](../../BLOCKERS.md)) |
+| Podpis kodu instalatora Windows | opcjonalny do czasu certyfikatu Authenticode; do tego czasu SmartScreen ostrzega, a użytkownik sprawdza sumę SHA-256 ([Windows bez podpisu Authenticode do czasu certyfikatu](../adr/0080-windows-unsigned-release.md)) |
 | Filtr rodzinny działa na hostach, nie na kategoriach treści | cecha wersji 1.0 ([Rodzaje profili](../adr/0028-profile-kinds-and-family-filter.md)) |
 | Zasady organizacji i rodzica z Nexusa działają w przeglądarce, ale Nexus wydaje je dopiero po scaleniu etapu rodzin i organizacji | do tego czasu profile służbowe zarządza się zasadami platformy |
 | Logowanie do konta Nexus przerywa service worker aplikacji Nexus (`/oauth/` poza listą wykluczeń) | poprawka po stronie Nexusa ([Service worker aplikacji Nexus](../integration/nexus-service-worker-oauth.md)) |

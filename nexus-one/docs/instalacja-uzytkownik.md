@@ -50,7 +50,7 @@ Nexus z adresem `@nexus.mail.pl`, które zakłada się w Nexus Home.
 
 1. Pobierz instalator ze strony produktu i sprawdź jego sumę SHA-256 z wykazu na stronie.
 2. Uruchom instalator. Instalacja jest dla bieżącego użytkownika i nie wymaga uprawnień administratora; skrót „Nexus One” pojawi się w menu Start.
-3. Jeśli Windows SmartScreen pokaże ostrzeżenie (nowy wydawca nie ma jeszcze reputacji), wybierz „Więcej informacji”, a potem „Uruchom mimo to”, gdy suma SHA-256 pliku zgadza się z wykazem.
+3. Instalator nie jest jeszcze podpisany certyfikatem wydawcy, więc Windows SmartScreen pokaże ostrzeżenie „system Windows ochronił ten komputer”. Sprawdź, czy suma SHA-256 pliku zgadza się z wykazem na stronie, wybierz „Więcej informacji”, a potem „Uruchom mimo to” ([Windows bez podpisu Authenticode do czasu certyfikatu](adr/0080-windows-unsigned-release.md)).
 4. Po instalacji przeglądarka aktualizuje się sama.
 
 ---

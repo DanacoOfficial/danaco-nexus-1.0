@@ -81,7 +81,7 @@ Wynik w `../dist/windows`:
 - `SHA256SUMS-win-x64`.
 
 Podpis Authenticode wykonuje `scripts/sign-windows.sh` (`osslsigncode`, certyfikat PKCS#12 i plik hasła ze ścieżek `NEXUS_ONE_AUTHENTICODE_PFX` i `NEXUS_ONE_AUTHENTICODE_PASSWORD_FILE`, domyślnie w
-`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/`). Bez certyfikatu pakiet powstaje niepodpisany z ostrzeżeniem; `--require-signature` wymusza podpis. Oznaczenie metainstalatora jest zapisywane po podpisie. Pliki wewnątrz
+`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/`). Certyfikat jest opcjonalny ([Windows bez podpisu Authenticode do czasu certyfikatu](../../docs/adr/0080-windows-unsigned-release.md)): bez niego pakiet powstaje niepodpisany z ostrzeżeniem, a metainstalator dostaje podpis nośnikowy tylko na oznaczenie (certyfikat jednorazowy, niezaufany); `--require-signature` wymusza prawdziwy podpis. Oznaczenie metainstalatora jest zapisywane po podpisie. Pliki wewnątrz
 archiwum metainstalatora (aktualizator) ten skrypt nie podpisuje; to ograniczenie opisuje wiersz „certyfikat Authenticode” w [Blokady](../../BLOCKERS.md).
 
 ---
