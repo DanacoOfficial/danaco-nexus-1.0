@@ -28,7 +28,7 @@ z Linuksem arm64 (strefa `windows` to x64 w KVM).
 
 ## Rekomendacja
 Wariant 1 dla pierwszego wydania; Windows ARM64 jako pierwszy kolejny krok (kod pakowania jest gotowy), Linux arm64 po zgłoszeniu
-potrzeby. AppImage zgodnie z ADR-0052 nie jest wytwarzany; PRD §4 do poprawienia po decyzji.
+potrzeby. AppImage zgodnie z ADR-0052 (przyjęta 12.10.2026) nie jest wytwarzany; PRD §4 poprawiony.
 
 ## Do właściciela
 Wybór wariantu. Dla 2 i 3: dostęp do sprzętu ARM do prób (`BLOCKERS.md` B-17).

@@ -26,8 +26,8 @@
 >   (CL-05, CL-09) czeka na pytanie P-K3 (ADR-0055).
 > - Asystent (§3.5): rozmowy Nexusa (ADR-0043); AI-01, AI-02, AI-06 wykonuje Nexus, a tryb lokalny z AI-05 zastąpiły
 >   rozmowy incognito; pytanie P-K2 (§7.2, ADR-0054).
-> - Platformy (§4): Android należy do pierwszego wydania (ADR-0040 pkt 5), mimo §5; AppImage i ARM czekają na decyzję
->   (ADR-0052, ADR-0057); wersja Chromium czeka na decyzję 155/156 (ADR-0058).
+> - Platformy (§4): Android należy do pierwszego wydania (ADR-0040 pkt 5), mimo §5; AppImage wykreślony (ADR-0052,
+>   decyzja właściciela 12.10.2026), ARM czeka na decyzję (ADR-0057); przejście na Chromium 156 w ADR-0073.
 > - Persona Rodzic: filtr z zasad Chromium od Nexusa (ADR-0059); kontrola czasu czeka na decyzję (ADR-0060).
 
 ## 1. Cel produktu
@@ -130,7 +130,7 @@ pusty/ładowanie/błąd, lokalizacja pl i en.
 | Dostępność usług | SLO 99,9% miesięcznie dla Account i Sync | Prometheus, alerty (runbook) |
 | Skalowalność | bezstanowe usługi, HPA, multi-region jako parametr | ADR-0006 |
 | Lokalizacja | pl, en (GRIT w przeglądarce; ICU MessageFormat w portalach) | testy UI |
-| Platformy | Windows x64/ARM64, macOS x64/arm64, Linux x64 (deb, rpm, AppImage) | F8, F12 |
+| Platformy | Windows x64/ARM64, macOS x64/arm64, Linux x64 (deb, rpm z repozytoriów z aktualizacjami; bez AppImage, decyzja właściciela 12.10.2026, ADR-0052) | F8, F12 |
 
 ## 5. Poza zakresem wersji 1.0
 
