@@ -22,6 +22,7 @@ import {
 import type { Email } from '@nexus-mail/jmap-client';
 import { useApp } from '../../app-context.js';
 import { useLoad } from '@nexus-mail/client-core/react';
+import { cryptoService } from '../../crypto.js';
 import { tauriShell } from '../../shell.js';
 import { ProtectedBanner } from './protected-banner.js';
 import { InvitationCard } from '../invitation-card/invitation-card.js';
@@ -96,6 +97,15 @@ function Conversation({
     [stored, storedOpened],
   );
   const view = shown?.view ?? stored;
+
+  // A key the sender offers in the Autocrypt header is kept for answering encrypted (ADR-0096).
+  useEffect(() => {
+    if (stored?.autocrypt) {
+      void cryptoService(account)
+        .noteAutocrypt(stored.autocrypt, stored.from?.email ?? null)
+        .catch(() => undefined);
+    }
+  }, [account, stored]);
 
   useEffect(() => {
     if (view && !view.keywords['$seen']) onSeen(view.id);

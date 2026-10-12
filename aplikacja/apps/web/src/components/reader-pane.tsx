@@ -91,6 +91,14 @@ function MessageView(props: MessageViewProps) {
   const [blocked, setBlocked] = useState(0);
   const [receipt, setReceipt] = useState<'idle' | 'sent' | 'failed' | 'declined'>('idle');
   const [opened, setOpened] = useState<OpenedContent | null>(null);
+  const protection = props.protection;
+
+  // A key the sender offers in the Autocrypt header is kept for answering encrypted (ADR-0096).
+  useEffect(() => {
+    const header = message['header:Autocrypt:asText'];
+    if (!protection || !header) return;
+    protection.service.noteAutocrypt(header, message.from?.[0]?.email ?? null).catch(() => undefined);
+  }, [protection, message]);
   const onBlocked = useCallback((count: number) => {
     setBlocked(count);
   }, []);

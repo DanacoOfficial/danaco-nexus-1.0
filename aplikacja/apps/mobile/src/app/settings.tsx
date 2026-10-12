@@ -146,6 +146,12 @@ export default function SettingsScreen() {
             }}
           />
           <Button
+            title={t('crypto.title')}
+            onPress={() => {
+              router.push('/settings-encryption');
+            }}
+          />
+          <Button
             title={t('settings.sectionCategories')}
             onPress={() => {
               router.push('/settings-categories');
