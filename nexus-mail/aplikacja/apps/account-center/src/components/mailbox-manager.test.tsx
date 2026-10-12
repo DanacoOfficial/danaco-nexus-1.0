@@ -88,6 +88,10 @@ describe('first start', () => {
       'https://mail.example.com',
     );
     expect(assign).not.toHaveBeenCalled();
+    // The notice mounted outside `act`: let its effect (the redirect timer) run before moving the clock.
+    await act(async () => {
+      await Promise.resolve();
+    });
     act(() => {
       vi.advanceTimersByTime(REDIRECT_DELAY_MS);
     });
@@ -123,7 +127,7 @@ describe('mailbox manager', () => {
     expect(await screen.findByRole('link', { name: t.openMail })).toBeTruthy();
     expect(screen.getByText(`${t.created} ewa@example.com`)).toBeTruthy();
     expect(assign).not.toHaveBeenCalled();
-    fireEvent.change(screen.getAllByPlaceholderText(t.newAlias)[0]!, { target: { value: 'biuro' } });
+    fireEvent.change(screen.getAllByLabelText(t.newAlias)[0]!, { target: { value: 'biuro' } });
     fireEvent.click(screen.getAllByRole('button', { name: t.addAlias })[0]!);
     expect(await screen.findByText('biuro')).toBeTruthy();
   });

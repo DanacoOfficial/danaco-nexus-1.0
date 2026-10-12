@@ -309,7 +309,9 @@ describe('shared mailboxes', () => {
     render(
       <SharedMailboxesPanel client={api} organization={ORG} t={t} onError={onError} onSaved={onSaved} />,
     );
-    const card = await screen.findByRole('region', { name: 'biuro@a.example' });
+    // Every save reloads the list, which replaces the cards, so the card is looked up again after each one.
+    const card = () => screen.findByRole('region', { name: 'biuro@a.example' });
+    await card();
     fireEvent.change(screen.getByLabelText(startsWith(t.sharedLocalPart)), { target: { value: ' Faktury ' } });
     fireEvent.change(screen.getByLabelText(startsWith(t.sharedDomain)), { target: { value: 'A.example' } });
     fireEvent.click(screen.getAllByRole('button', { name: t.sharedCreate })[0]!);
@@ -319,21 +321,21 @@ describe('shared mailboxes', () => {
         domain: 'a.example',
       });
     });
-    fireEvent.change(within(card).getByLabelText(startsWith(t.sharedMember)), {
+    fireEvent.change(within(await card()).getByLabelText(startsWith(t.sharedMember)), {
       target: { value: 'Ann@a.example' },
     });
-    fireEvent.change(within(card).getByLabelText(t.sharedRights), { target: { value: 'read-send' } });
-    fireEvent.click(within(card).getByRole('button', { name: t.sharedGrant }));
+    fireEvent.change(within(await card()).getByLabelText(t.sharedRights), { target: { value: 'read-send' } });
+    fireEvent.click(within(await card()).getByRole('button', { name: t.sharedGrant }));
     await waitFor(() => {
       expect(api.grantSharedMailbox).toHaveBeenCalledWith(ORG, 's1', 'ann@a.example', 'read-send');
     });
-    fireEvent.click(within(card).getByRole('button', { name: `${t.sharedRevoke} a@a.example` }));
+    fireEvent.click(within(await card()).getByRole('button', { name: `${t.sharedRevoke} a@a.example` }));
     expect(api.revokeSharedMailbox).not.toHaveBeenCalled();
     confirmIn(t.sharedRevoke);
     await waitFor(() => {
       expect(api.revokeSharedMailbox).toHaveBeenCalledWith(ORG, 's1', 'm1');
     });
-    fireEvent.click(within(card).getByRole('button', { name: `${t.sharedDelete} biuro@a.example` }));
+    fireEvent.click(within(await card()).getByRole('button', { name: `${t.sharedDelete} biuro@a.example` }));
     confirmIn(t.confirmSharedAction);
     await waitFor(() => {
       expect(api.deleteSharedMailbox).toHaveBeenCalledWith(ORG, 's1');
