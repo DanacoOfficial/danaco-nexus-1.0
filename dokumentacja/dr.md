@@ -1,36 +1,84 @@
-# Odtwarzanie po awarii
+# Nexus Mail — Powrót wersji i skutki braku kopii
 
-## Stan
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
+| **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Dariusz Naharnowicz |
+| **Wersja** | Nexus 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-Produkcja Nexus Mail nie ma kopii zapasowych (decyzja właściciela z 11.10.2026, ADR-0034). Nie ma więc
-celu RPO ani RTO z kopii: po utracie danych produkcji odtworzenie z kopii nie jest możliwe. Powrót do poprzedniej wersji
-*aplikacji* zapewnia punkt przywracania wydań (`cofnij.sh nexus-mail 1`), a nie dane.
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Powrót wersji i skutki braku kopii |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | Operator |
+| **Przeznaczenie** | Opisuje, co chroni powrót do poprzedniej wersji aplikacji, czego nie chroni brak kopii zapasowych i jak postąpić w typowych awariach. |
+| **Zakres** | zabezpieczenia produkcji, scenariusze awarii, zmiana decyzji o kopiach, test stosu |
+| **Poza zakresem** | codzienna obsługa — [Runbook operacyjny](operations.md); wdrożenie — [Wdrożenie](deployment.md) |
+| **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
+| **Dokumenty powiązane** | [Runbook operacyjny](operations.md) · [Wdrożenie](deployment.md) · [Rejestr blokad](blokady.md) |
+| **Źródła normatywne** | [ADR-0034](adr/0034-bez-helm-terraform-i-kopii.md) · `infrastruktura/deploy/wydania` · `infrastruktura/scripts/smoke.sh` |
+| **Zasada nadrzędna** | Produkcja nie ma kopii zapasowych, a powrót wersji nie przywraca danych. |
+
+---
+
+## Spis treści
+
+1. [Stan](#1-stan)
+2. [Scenariusze](#2-scenariusze)
+3. [Zmiana decyzji o kopiach](#3-zmiana-decyzji-o-kopiach)
+4. [Test stosu](#4-test-stosu)
+
+---
+
+## 1. Stan
+
+Produkcja Nexus Mail nie ma kopii zapasowych ([ADR-0034](adr/0034-bez-helm-terraform-i-kopii.md)). Nie ma więc celu punktu odtworzenia ani celu czasu odtworzenia z kopii: po utracie
+danych produkcji odtworzenie z kopii nie jest możliwe. Powrót do poprzedniej wersji aplikacji zapewnia punkt przywracania wydań (`cofnij.sh nexus-mail 1`), a nie dane.
+Dysk serwera nie jest szyfrowany ([ADR-0082](adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)).
 
 | Co | Zabezpieczenie | Czego nie chroni |
 |---|---|---|
 | Wersja aplikacji | poprzednia wersja produkcji zostaje do następnej zmiany; powrót jednym poleceniem | danych baz i poczty |
 | Poczta przychodząca w czasie awarii | nadawcy ponawiają doręczenie do 5 dni (RFC 5321), MX wskazuje ten sam host | poczty już doręczonej i skrzynek |
 | Konfiguracja serwera poczty | plan generowany z repozytorium (`serwer/stalwart/environments/host-production.json`), nakładany idempotentnie | wiadomości i kont zapisanych w serwerze |
-| Domeny i klucze DKIM | klucze w `/etc/danaco/secrets`, rekordy w repozytorium DNS | |
+| Domeny i klucze DKIM | klucze w `/etc/danaco/secrets`, rekordy w repozytorium DNS | — |
 
-## Scenariusze
+---
 
-**Uszkodzenie wersji aplikacji** — `cofnij.sh nexus-mail 1`; kontrola `scenariusz_poczty.py --dym`.
+## 2. Scenariusze
 
-**Utrata hosta lub danych serwera poczty** — dane poczty i baz `control`, `admin` nie dają się odtworzyć. Odbudowa: host z repozytorium,
-`nexus/deploy/poczta/zastosuj.sh --recovery`, `zaloz-etap.sh`, wydanie, ponowne założenie domen (`POST /v1/domains`) i skrzynek;
-użytkownicy synchronizują klientów od zera, a wiadomości z okna awarii dostarczą ponownie nadawcy. Gdy adres IP jest nowy: A/AAAA i PTR
-oraz rozgrzewanie od początku (`dokumentacja/deployment.md`, rozdział 3).
+| Zdarzenie | Postępowanie |
+|---|---|
+| Uszkodzenie wersji aplikacji | `cofnij.sh nexus-mail 1`; kontrola `scenariusz_poczty.py --dym` |
+| Utrata hosta lub danych serwera poczty | dane poczty i baz `control` i `admin` nie dają się odtworzyć; odbudowa: host z repozytorium, `nexus/deploy/poczta/zastosuj.sh --recovery`, `zaloz-etap.sh`, wydanie, ponowne założenie domen (`POST /v1/domains`) i skrzynek; użytkownicy synchronizują klientów od zera, a wiadomości z okna awarii dostarczą ponownie nadawcy; przy nowym adresie IP: rekordy A, AAAA i PTR oraz rozgrzewanie od początku ([wdrożenie](deployment.md), rozdział „Rozgrzewanie adresu IP”) |
+| Wyciek sekretu | rotacja według [runbooku](operations.md); wyciek `mail_token_signing_key` wymaga nowego klucza bez `MAIL_TOKEN_PREVIOUS_KEY` (stare tokeny poczty przestają działać od razu) |
 
-**Wyciek sekretu** — rotacja według `dokumentacja/operations.md`; wyciek `mail_token_signing_key` wymaga nowego klucza bez
-`MAIL_TOKEN_PREVIOUS_KEY` (stare tokeny poczty przestają działać od razu).
+---
 
-## Decyzja do przeglądu
+## 3. Zmiana decyzji o kopiach
 
-Brak kopii oznacza akceptację ryzyka utraty poczty użytkowników po awarii dysku. Jeśli właściciel zmieni decyzję, wymaga to zatwierdzonej
-automatyzacji kopii (osobna decyzja i ADR); repozytorium nie zawiera dziś żadnego narzędzia kopii ani testu odtworzenia.
+Brak kopii oznacza przyjęcie ryzyka utraty poczty użytkowników po awarii dysku. Zmiana tej decyzji wymaga zatwierdzonej przez właściciela automatyzacji kopii
+(osobna decyzja i zapis w rejestrze decyzji); repozytorium nie zawiera dziś żadnego narzędzia kopii ani testu odtworzenia.
 
-## Test stosu
+---
+
+## 4. Test stosu
 
 `infrastruktura/scripts/smoke.sh` sprawdza na izolowanym projekcie Compose wyłącznie start stosu do zdrowia; nie dotyczy produkcji.
-Wynik z 30.09.2026: `dokumentacja/wydajnosc/start-stosu.md`.
+Wynik z 30.09.2026: [start stosu](wydajnosc/start-stosu.md).
+
+---
+
+*Koniec dokumentu. Powrót wersji i skutki braku kopii — Stan wdrożenia, wersja Nexus 1.0, 2026-10-12.*
+
+---
+*Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-group.pl*

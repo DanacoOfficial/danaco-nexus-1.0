@@ -1,10 +1,58 @@
-# Zlecenie Nexus Mail — treść źródłowa
+# Nexus Mail — Zlecenie — treść źródłowa
+
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
+| **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Dariusz Naharnowicz |
+| **Wersja** | Nexus 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Zlecenie — treść źródłowa |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Odbiorcy** | deweloper · projektant · Operator |
+| **Przeznaczenie** | Przechowuje zlecenie właściciela z 29.09.2026 jako źródło wymagań Nexus Mail; późniejsze decyzje właściciela są w notach przy odpowiednich punktach. |
+| **Zakres** | rola i cel, tryb pracy, uczciwość wykonania, decyzje bazowe, struktura, fazy i bramki, standardy, definicja ukończenia, raport końcowy |
+| **Poza zakresem** | aktualny stan wdrożenia — [Wymagania produktowe](prd.md), [Architektura](architektura/README.md) i [Rejestr blokad](blokady.md); rozstrzygnięcia — [Rejestr decyzji](adr/README.md) |
+| **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
+| **Dokumenty powiązane** | [Wymagania produktowe](prd.md) · [Rejestr blokad](blokady.md) · [Rejestr decyzji](adr/README.md) · [Decyzje](../DECYZJE.md) |
+| **Źródła normatywne** | zlecenie właściciela z 29.09.2026 · decyzje właściciela z 11.10.2026 i 12.10.2026 zapisane w notach i w [rejestrze decyzji](adr/README.md) |
+| **Zasada nadrzędna** | Treść zlecenia zostaje bez zmian; późniejsze decyzje właściciela są w notach i mają pierwszeństwo przed treścią, której dotyczą. |
+
+---
+
+## Spis treści
+
+- [Przeznaczenie](#przeznaczenie)
+0. [Rola i cel](#0-rola-i-cel)
+1. [Tryb pracy](#1-tryb-pracy)
+2. [Uczciwość wykonania i blokady zewnętrzne](#2-uczciwość-wykonania-i-blokady-zewnętrzne)
+3. [Faza 0 — weryfikacja środowiska](#3-faza-0--weryfikacja-środowiska)
+4. [Decyzje bazowe (każda jako ADR z tabelą alternatyw)](#4-decyzje-bazowe-każda-jako-adr-z-tabelą-alternatyw)
+5. [Struktura](#5-struktura)
+6. [Fazy i bramki](#6-fazy-i-bramki)
+7–11. [Standardy, testy, błędy, wydajność pracy, niejasności](#711-standardy-testy-błędy-wydajność-pracy-niejasności)
+12. [Definicja Ukończenia](#12-definicja-ukończenia)
+13. [Raport końcowy](#13-raport-końcowy)
+
+---
+
+## Przeznaczenie
 
 Dokument przechowuje zlecenie właściciela (29.09.2026) jako źródło wymagań. Rozstrzygnięcia: `DECYZJE.md`,
 stan: `PROGRESS.md`, blokady: `BLOCKERS.md`.
 
 Nota (11.10.2026): `PROGRESS.md` i `BLOCKERS.md` usunięto; rejestr blokad zewnętrznych to `dokumentacja/blokady.md`, a stan prac wynika z
 audytu `docs/audyt-2026-10-11/` projektu. Wskazania na te pliki poniżej czyta się jako wskazania na te dokumenty.
+
+---
 
 ## 0. Rola i cel
 
@@ -26,6 +74,8 @@ Proton, Fastmail, Zoho — centralny system komunikacji ekosystemu Nexus. Obszar
 Nie MVP, demo, prototyp ani makieta — każdy moduł zaprojektowany, zaimplementowany, przetestowany,
 udokumentowany, zintegrowany.
 
+---
+
 ## 1. Tryb pracy
 
 - Praca ciągła do spełnienia Definicji Ukończenia (rozdz. 12); bez pytań i próśb o akceptację; brak informacji →
@@ -34,6 +84,8 @@ udokumentowany, zintegrowany.
 - Długie operacje w tle z logiem (`nohup … > logs/<nazwa>.log 2>&1 &`), sprawdzane odczytem logu.
 - Pamięć robocza w katalogu głównym: `CLAUDE.md`, `PROGRESS.md`, `BLOCKERS.md`, `DECYZJE.md`; po każdej bramce
   aktualizacja `PROGRESS.md` i commit (Conventional Commits); po wznowieniu najpierw `CLAUDE.md` i `PROGRESS.md`.
+
+---
 
 ## 2. Uczciwość wykonania i blokady zewnętrzne
 
@@ -58,11 +110,15 @@ przygotowany do chwili, gdy brakuje wyłącznie zasobu zewnętrznego; brak → `
 Test doubles dozwolone i wymagane w testach; zakazane w kodzie produkcyjnym (puste endpointy, stałe odpowiedzi,
 martwe widoki, `TODO`, `FIXME`).
 
+---
+
 ## 3. Faza 0 — weryfikacja środowiska
 
 Host (system, CPU, RAM, dysk, git, docker, node, pnpm, rust, Android SDK, Xcode), repozytoria ekosystemu
 (`nexus-account`, `nexus-design-system`, strona `danaco-nexus.pl`), możliwość uruchomienia pełnego stosu
 (porty 25, 465, 587, 143, 993, 110, 995, 443), wynik w `dokumentacja/badania/environment.md`.
+
+---
 
 ## 4. Decyzje bazowe (każda jako ADR z tabelą alternatyw)
 
@@ -87,6 +143,8 @@ Host (system, CPU, RAM, dysk, git, docker, node, pnpm, rust, Android SDK, Xcode)
 12. „Copilot” to znak Microsoft — analiza w ADR; w kodzie identyfikator `assistant`. Nota (11.10.2026, ADR-0073): nazwa „Copilot” wykreślona, asystent nazywa się Nexus.
     Nota (11.10.2026, ADR-0073): nie ma Ollamy ani trybu lokalnego; przetwarzanie treści E2E po stronie klienta albo wcale.
 
+---
+
 ## 5. Struktura
 
 ```
@@ -107,6 +165,8 @@ Nota (11.10.2026, ADR-0080): repozytorium jest jedno (`nexus-mail`) z katalogami
 
 Każde repozytorium: git, README, CHANGELOG, LICENSE, CODEOWNERS, `.github/workflows/`, `dokumentacja/`, linter,
 formater, testy. OpenAPI 3.1 generowane z NestJS; klienci TS generowani z kontraktu.
+
+---
 
 ## 6. Fazy i bramki
 
@@ -142,7 +202,7 @@ Każda faza kończy się bramką (polecenia potwierdzające); bez przechodzenia 
   przekierowanie do Nexus Mail z sesją OIDC; skrzynki, aliasy, grupy, domeny własne (TXT, kreator DNS);
   walidacja RFC 5321, nazwy zarezerwowane, homoglify, karencja; captcha, limity per IP i urządzenie, niższy limit
   nowych kont; domeny systemowe konfiguracją. Bramka E2E: rejestracja → skrzynka → wysyłka i odbiór w webmailu.
-  Nota (decyzje właściciela 33, 34, 37 z 12.10.2026, ADR-0100, ADR-0101, ADR-0104): skrzynkę osobistą zakłada Nexus Home przy rejestracji, Account Center jej nie zakłada;
+  Nota (decyzje właściciela z 12.10.2026 o koncie zaczynającym się w Nexus Home i o poczcie bez limitów, ADR-0100, ADR-0101, ADR-0104): skrzynkę osobistą zakłada Nexus Home przy rejestracji, Account Center jej nie zakłada;
   captcha, limity zakładania, limity wysyłki i niższy limit nowych kont wykreślone.
 - **F7** Webmail klasy Outlook: foldery, etykiety, kategorie, flagi, przypięcia, drag & drop, wątki, zaznaczanie,
   skróty; edytor HTML/tekst, szablony, podpisy, tożsamości, wznawialny upload, obrazy, autozapis, opóźnienie,
@@ -173,19 +233,22 @@ Każda faza kończy się bramką (polecenia potwierdzające); bez przechodzenia 
 - **F14** Bezpieczeństwo: STRIDE, wdrożenia (DKIM…, szyfrowanie at rest, E2E, CSP nonce, CSRF, nagłówki, audyt),
   skany (CodeQL, Semgrep, osv-scanner, Trivy, gitleaks, ZAP, open relay, testssl.sh), dokumenty (Security
   Architecture, ASVS 5.0 L2, raport). Bramka: zero High/Critical, brak open relay.
+  Nota (decyzja właściciela z 12.10.2026, ADR-0082): bez szyfrowania dysku serwera; zostaje szyfrowanie poczty na życzenie osoby jej kluczem.
 - **F15** Infra (Compose jednym poleceniem, Helm, Terraform, Nginx, wolumeny, Prometheus/Grafana/alerty, Loki,
   OpenTelemetry, backup z testem odtwarzania, DR z RPO/RTO), CI/CD (GitHub Actions per repo, branch protection
   jako kod, CODEOWNERS, szablony, SemVer, release-please, podpis i publikacja), wydajność (SMTP/s, doręczenie,
   skrzynka 10 000, wyszukiwanie, push, RAM desktop, zimny start mobile; k6, generator SMTP, ≥10 powtórzeń,
   mediana, p95). Bramka: actionlint, compose zdrowy, test odtworzenia, raport z pomiarami.
-  Nota (decyzja właściciela 11.10.2026, ADR-0034): kopie zapasowe, test odtworzenia i RPO/RTO są wykreślone; Helm, Terraform i GitHub Actions to decyzje
-  otwarte (ADR-0034, ADR-0038); pomiary wydajności nie są powtarzane poza jednym przebiegiem końcowym.
-  Nota (decyzja właściciela 12.10.2026, nr 47, ADR-0038): bez GitHub Actions i bez CI zdalnego; wydania i kontrole (testy z pokryciem, `make check`, dym Compose, skany)
+  Nota (decyzja właściciela 11.10.2026, ADR-0034): kopie zapasowe, test odtworzenia i RPO/RTO są wykreślone; Helm, Terraform i GitHub Actions są wykreślone decyzjami właściciela z 12.10.2026
+  (ADR-0034, ADR-0038); pomiary wydajności nie są powtarzane poza jednym przebiegiem końcowym.
+  Nota (decyzja właściciela z 12.10.2026 o wydaniach bez GitHub Actions, ADR-0038): bez GitHub Actions i bez CI zdalnego; wydania i kontrole (testy z pokryciem, `make check`, dym Compose, skany)
   wykonuje lokalna bramka skryptów wydań (`infrastruktura/deploy/wydania/aplikacja.sh`); pliki `.github/workflows` usunięte, CODEOWNERS zostaje.
 - **F16** Dokumentacja (PRD, Architecture, Security, API z OpenAPI, UX, Deployment z DNS/rDNS/warm-up,
   Operations runbook, DR) i walidacja końcowa: rejestracja → skrzynka → MFA → wysyłka z DKIM → Sieve →
   zaproszenie z RSVP → sync desktop i mobile → Copilot → panel admina; sprzątanie. Bramka: instrukcje od zera
   działają; scenariusz końcowy zaliczony.
+
+---
 
 ## 7–11. Standardy, testy, błędy, wydajność pracy, niejasności
 
@@ -196,6 +259,8 @@ pokrycie ≥ 95% linii i gałęzi kodu własnego egzekwowane w CI; nie wyłącza
 diagnoza → przyczyna → poprawka → weryfikacja; nierozwiązywalne → BLOCKERS. F4 i F5 najwcześniej; buildy
 w tle; pakiety wspólne przed klientami. Niejasności: analiza → tabela → wybór → ADR → implementacja, bez pytań.
 
+---
+
 ## 12. Definicja Ukończenia
 
 6 repozytoriów z historią; serwer (SMTP, IMAP, POP3, JMAP, CalDAV, CardDAV, DKIM, SPF, DMARC, antyspam,
@@ -205,10 +270,21 @@ i design system z 4 motywami; buildy (obrazy, desktop Win/mac/Linux, Android AAB
 i BLOCKERS); pokrycie ≥ 95% w CI; CI/CD z wydaniami; dokumentacja F16 z Deployment i DR Guide; raport
 bezpieczeństwa bez High/Critical; raport wydajności z pomiarami; brak TODO/FIXME i atrap
 (`rg -n "TODO|FIXME" --glob '!**/test/**'` pusty); usunięte pliki tymczasowe.
-Nota (decyzja właściciela 47, ADR-0038): w tej definicji „CI” i „CI/CD z wydaniami” znaczą lokalną bramkę skryptów wydań; nie ma GitHub Actions ani zdalnego repozytorium.
+Nota (decyzja właściciela z 12.10.2026 o wydaniach bez GitHub Actions, ADR-0038): w tej definicji „CI” i „CI/CD z wydaniami” znaczą lokalną bramkę skryptów wydań; nie ma GitHub Actions ani zdalnego repozytorium.
+
+---
 
 ## 13. Raport końcowy
 
 Krótki raport: co wykonano per repozytorium; wyniki weryfikacji (testy, pokrycie, skany, pomiary); artefakty
 i lokalizacja; zawartość BLOCKERS z jedynym brakującym krokiem; polecenia uruchomienia i lista rekordów DNS
 dla `danaco-nexus.pl`.
+
+---
+
+*Koniec dokumentu. Zlecenie — treść źródłowa — Specyfikacja docelowa, wersja Nexus 1.0, 2026-10-12.*
+
+---
+*Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-group.pl*

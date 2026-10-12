@@ -1,32 +1,89 @@
-# OWASP ASVS 5.0 — poziom 2: macierz zgodności
+# Nexus Mail — OWASP ASVS 5.0 poziom 2 — macierz zgodności
 
-Stan: ocena z 2026-09-30, poprawiona 2026-10-11 o zmiany architektury: konta, MFA i passkeys są w Nexus Home (ADR-0031), Nexus Mail ich nie realizuje; nie ma CI
-(ADR-0038). Ocena na poziomie rozdziałów; szczegółowe wymagania z brakami wypisane pod tabelą.
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
+| **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Dariusz Naharnowicz |
+| **Wersja** | Nexus 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | OWASP ASVS 5.0 poziom 2 — macierz zgodności |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | deweloper · Operator |
+| **Przeznaczenie** | Ocenia zgodność Nexus Mail z rozdziałami OWASP ASVS 5.0 poziomu 2 i wskazuje braki do zamknięcia. |
+| **Zakres** | ocena rozdziałów V1 do V17 z dowodem w kodzie i testach, braki do zamknięcia |
+| **Poza zakresem** | model zagrożeń — [STRIDE](stride.md); wyniki skanów — [Bezpieczeństwo](README.md); konta i drugi składnik — Nexus Home |
+| **Dokument nadrzędny** | [Bezpieczeństwo](README.md) |
+| **Dokumenty powiązane** | [Bezpieczeństwo](README.md) · [STRIDE](stride.md) · [Rejestr blokad](../blokady.md) |
+| **Źródła normatywne** | kod w `serwer/`, `asystent/`, `administracja/`, `aplikacja/` · [Rejestr decyzji](../adr/README.md) |
+| **Zasada nadrzędna** | Rozdział bez dowodu w kodzie albo testach nie jest oceniony jako spełniony. |
+
+---
+
+## Spis treści
+
+1. [Zasady oceny](#1-zasady-oceny)
+2. [Macierz zgodności](#2-macierz-zgodności)
+3. [Braki do zamknięcia](#3-braki-do-zamknięcia)
+
+---
+
+## 1. Zasady oceny
+
+Ocena z 2026-09-30, poprawiona 2026-10-12 o zmiany architektury: konta, drugi składnik logowania, passkeys i captcha są w Nexus Home
+([ADR-0031](../adr/0031-konta-nexus-home.md)), Nexus Mail ich nie realizuje; nie ma CI ([ADR-0038](../adr/0038-bramka-lokalna-zamiast-ci.md)).
+Ocena jest na poziomie rozdziałów ASVS; szczegółowe wymagania z brakami wypisano pod tabelą.
+
 Oznaczenia: **spełnione** (dowód w kodzie i testach), **częściowo**, **nie dotyczy**.
+
+---
+
+## 2. Macierz zgodności
 
 | Rozdział | Stan | Dowód |
 |---|---|---|
-| V1 Encoding and Sanitization | spełnione | HTML poczty: DOMPurify + sandbox + CSP (ADR-0020); React bez `dangerouslySetInnerHTML` poza skryptem motywu z nonce; zapytania SQL parametryzowane (pg, Kysely) |
-| V2 Validation and Business Logic | spełnione | walidacja zod na wejściu każdej usługi i konfiguracji; limity (rejestracje, skrzynki, asystent) |
+| V1 Encoding and Sanitization | spełnione | HTML poczty: DOMPurify, piaskownica ramki i CSP ([ADR-0020](../adr/0020-renderowanie-html.md)); React bez `dangerouslySetInnerHTML` poza skryptem motywu z nonce; zapytania SQL parametryzowane |
+| V2 Validation and Business Logic | spełnione | walidacja zod na wejściu każdej usługi i konfiguracji; limity zasobów samoobsługi i asystenta |
 | V3 Web Frontend Security | spełnione | CSP z nonce i `strict-dynamic`, `frame-ancestors 'none'`, HSTS, COOP, `nosniff`, `Referrer-Policy: no-referrer`; ciasteczka `__Host-` |
-| V4 API and Web Service | spełnione | RFC 9457 bez ujawniania szczegółów; CSRF (`x-requested-with` + `Origin`); listy dozwolonych ścieżek w pośrednikach BFF |
-| V5 File Handling | częściowo | załączniki przez upload JMAP (Stalwart) z limitem; skan antywirusowy clamd w stosie — do spięcia z przepływem załączników (F15) |
-| V6 Authentication | częściowo | logowanie kontem Nexus Home (OIDC, PKCE); hasła, MFA i passkeys należą do Home; po stronie Nexus Mail: limity tempa i blokada tokenów (ADR-0081), dziennik niepowodzeń (ADR-0093), captcha przy zakładaniu skrzynki po dostarczeniu kluczy (ADR-0094) |
+| V4 API and Web Service | spełnione | RFC 9457 bez ujawniania szczegółów; ochrona przed CSRF (`x-requested-with` i `Origin`); listy dozwolonych ścieżek w pośrednikach BFF |
+| V5 File Handling | częściowo | załączniki przez upload JMAP (Stalwart) z limitem; skan antywirusowy clamd w stosie — do spięcia z przepływem załączników |
+| V6 Authentication | częściowo | logowanie kontem Nexus Home (OIDC, PKCE); hasła, drugi składnik, passkeys i captcha należą do Home; po stronie Nexus Mail: limity tempa i blokada tokenów ([ADR-0081](../adr/0081-limity-tempa-zadan-i-adres-klienta.md)), dziennik niepowodzeń ([ADR-0093](../adr/0093-dziennik-bezpieczenstwa-serwera-poczty.md)) |
 | V7 Session Management | spełnione | sesje po stronie serwera, szyfrowane (AES-256-GCM, pełny znacznik), rotacja refresh tokenów, krótkie sesje administratorów (1 dzień) |
-| V8 Authorization | spełnione | zakresy per zasób (RFC 8707), RBAC portalu z testem wszystkich par i granicą organizacji, E2E odmowy |
+| V8 Authorization | spełnione | zakresy per zasób (RFC 8707), RBAC portalu z testem wszystkich par i granicą organizacji, test end-to-end odmowy |
 | V9 Self-contained Tokens | spełnione | JWT `at+jwt` ES256, weryfikacja wystawcy, odbiorcy, typu i czasu (`jose`) we wszystkich serwerach zasobów |
-| V10 OAuth and OIDC | spełnione | PKCE S256 dla wszystkich klientów, `state` + `nonce`, dokładne adresy przekierowań, klienci natywni wg RFC 8252 |
-| V11 Cryptography | spełnione | AES-256-GCM z losowym nonce i pełnym znacznikiem (poprawione w F14), ES256, Ed25519/RSA DKIM, losowość z `crypto.randomBytes` |
-| V12 Secure Communication | częściowo | TLS na listenerach Stalwarta (testssl.sh), MTA-STS; TLS na brzegu (Caddy) w F15 |
-| V13 Configuration | spełnione | konfiguracja przez zmienne środowiskowe walidowane zod przy starcie; sekrety wskazywane nazwą zmiennej; polityki łańcucha dostaw pnpm; obrazy przypięte do skrótu (ADR-0092); nie ma CI, a skany są w bramce wydań za przełącznikiem (ADR-0095) |
-| V14 Data Protection | częściowo | logi bez treści i danych osobowych (sprawdzone testami); opcja szyfrowania poczty kluczem osoby (ADR-0082); szyfrowanie dysków to decyzja otwarta; kopii zapasowych nie ma (ADR-0034) |
-| V15 Secure Coding and Architecture | spełnione | STRIDE (`stride.md`), ADR dla decyzji bezpieczeństwa, skany gitleaks/osv/Semgrep/CodeQL |
+| V10 OAuth and OIDC | spełnione | PKCE S256 dla wszystkich klientów, `state` i `nonce`, dokładne adresy przekierowań, klienci natywni wg RFC 8252 |
+| V11 Cryptography | spełnione | AES-256-GCM z losowym nonce i pełnym znacznikiem, ES256, DKIM Ed25519 i RSA, losowość z `crypto.randomBytes` |
+| V12 Secure Communication | częściowo | TLS na listenerach Stalwarta (testssl.sh), MTA-STS; TLS i nagłówki na brzegu (Caddy) należą do platformy |
+| V13 Configuration | spełnione | konfiguracja przez zmienne środowiskowe walidowane zod przy starcie; sekrety wskazywane nazwą zmiennej; polityki łańcucha dostaw pnpm; obrazy przypięte do skrótu ([ADR-0092](../adr/0092-haslo-valkey-i-obrazy-po-skrocie.md)); nie ma CI, a skany są w bramce wydań za przełącznikiem ([ADR-0095](../adr/0095-skany-w-bramce-wydan.md)) |
+| V14 Data Protection | częściowo | logi bez treści i danych osobowych (sprawdzone testami); szyfrowanie poczty kluczem osoby na jej życzenie ([ADR-0082](../adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)); dysk serwera nie jest szyfrowany (decyzja właściciela); kopii zapasowych nie ma ([ADR-0034](../adr/0034-bez-helm-terraform-i-kopii.md)); dane konta usuwane od razu ([ADR-0102](../adr/0102-usuniecie-konta-home.md)) |
+| V15 Secure Coding and Architecture | spełnione | [STRIDE](stride.md), ADR dla decyzji bezpieczeństwa, skany gitleaks, osv-scanner, Semgrep i CodeQL |
 | V16 Security Logging and Error Handling | spełnione | logi JSON, audyt administratora z odmowami, błędy bez komunikatów wyjątków |
 | V17 WebRTC | nie dotyczy | produkt nie używa WebRTC |
 
-## Braki do zamknięcia
+---
 
-1. V5 — skan antywirusowy załączników (clamd) w ścieżce uploadu i odbioru.
-2. V12 — TLS i nagłówki na brzegu (Caddy/Nginx w `nexus-mail-infra`).
-3. V14 — szyfrowanie dysków (decyzja otwarta właściciela), rotacja kluczy.
-4. V6 — MFA, passkeys i captcha po stronie Home oraz klucze Turnstile (zakres Home i właściciela).
+## 3. Braki do zamknięcia
+
+| Rozdział | Brak |
+|---|---|
+| V5 | skan antywirusowy załączników (clamd) w ścieżce uploadu i odbioru |
+| V12 | TLS i nagłówki na brzegu — po stronie bramy platformy |
+| V14 | rotacja kluczy |
+| V6 | drugi składnik, passkeys i captcha — zakres Nexus Home |
+
+---
+
+*Koniec dokumentu. OWASP ASVS 5.0 poziom 2 — macierz zgodności — Stan wdrożenia, wersja Nexus 1.0, 2026-10-12.*
+
+---
+*Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

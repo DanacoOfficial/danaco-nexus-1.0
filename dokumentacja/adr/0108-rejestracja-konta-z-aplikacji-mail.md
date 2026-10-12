@@ -3,12 +3,12 @@
 - Status: przyjęta
 - Data: 2026-10-12
 - Dotyczy: `aplikacja/apps/web` (`/auth/register`, strona startowa), `aplikacja/apps/desktop`, `aplikacja/apps/mobile`, `aplikacja/packages/client-core/src/native-auth.ts`, `aplikacja/packages/domain/src/registration.ts`
-- Powiązane: decyzje właściciela 33 i 34 (12.10.2026), ADR-0021 (BFF), ADR-0031 (token poczty)
+- Powiązane: decyzje właściciela z 12.10.2026 o koncie zaczynającym się w Nexus Home, ADR-0021 (BFF), ADR-0031 (token poczty)
 
 ## Kontekst
 
 Konto zaczyna się w Nexus Home: przy rejestracji powstaje konto z adresem `*@nexus.mail.pl`, które jest jednocześnie kontem
-użytkownika i skrzynką (decyzja 33). Dotąd osoba bez skrzynki trafiała z webmaila do Account Center, żeby wybrać adres.
+użytkownika i skrzynką (decyzja o koncie w Nexus Home). Dotąd osoba bez skrzynki trafiała z webmaila do Account Center, żeby wybrać adres.
 
 ## Decyzja
 

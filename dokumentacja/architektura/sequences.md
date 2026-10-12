@@ -1,6 +1,45 @@
-# Diagramy sekwencji
+# Nexus Mail — Sekwencje
 
-## Konto Home i utworzenie skrzynki
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
+| **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Dariusz Naharnowicz |
+| **Wersja** | Nexus 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Sekwencje |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | deweloper · Operator |
+| **Przeznaczenie** | Pokazuje diagramami sekwencji przebiegi rejestracji, logowania, powiadomień, zaproszeń kalendarza i kont zewnętrznych. |
+| **Zakres** | tworzenie skrzynki przy rejestracji, logowanie i token poczty, JMAP push, zaproszenie iTIP, konto Gmail |
+| **Poza zakresem** | opis składników — [Architektura](README.md); trasy — [API](../api.md) |
+| **Dokument nadrzędny** | [Architektura](README.md) |
+| **Dokumenty powiązane** | [Architektura](README.md) · [Diagramy kontekstu i kontenerów](c4.md) · [Model danych](dane.md) |
+| **Źródła normatywne** | kod w `serwer/apps/control-plane` i `aplikacja/packages/bff` · [Rejestr decyzji](../adr/README.md) |
+| **Zasada nadrzędna** | Gdy diagram i kod różnią się, rozstrzyga kod. |
+
+---
+
+## Spis treści
+
+1. [Konto Home i utworzenie skrzynki](#1-konto-home-i-utworzenie-skrzynki)
+2. [Logowanie do webmaila i token poczty](#2-logowanie-do-webmaila-i-token-poczty)
+3. [JMAP push](#3-jmap-push)
+4. [Zaproszenie iTIP z RSVP](#4-zaproszenie-itip-z-rsvp)
+5. [Konto Gmail w webmailu lub kliencie natywnym (ADR-0070)](#5-konto-gmail-w-webmailu-lub-kliencie-natywnym-adr-0070)
+6. [Zapytanie do asystenta](#6-zapytanie-do-asystenta)
+
+---
+
+## 1. Konto Home i utworzenie skrzynki
 
 ```mermaid
 sequenceDiagram
@@ -23,7 +62,9 @@ sequenceDiagram
 
 Usunięcie konta w Home kończy się zdarzeniem `konto_usuniete` na `/wewnetrzne/zdarzenia-konta` i natychmiastowym usunięciem danych Mail (ADR-0102).
 
-## Logowanie do webmaila i token poczty
+---
+
+## 2. Logowanie do webmaila i token poczty
 
 ```mermaid
 sequenceDiagram
@@ -46,7 +87,9 @@ sequenceDiagram
   W-->>U: ciasteczko __Host-, bez tokenów w przeglądarce
 ```
 
-## JMAP push
+---
+
+## 3. JMAP push
 
 ```mermaid
 sequenceDiagram
@@ -63,7 +106,9 @@ sequenceDiagram
   S-->>B: zmiany → replika IndexedDB → lista
 ```
 
-## Zaproszenie iTIP z RSVP
+---
+
+## 4. Zaproszenie iTIP z RSVP
 
 ```mermaid
 sequenceDiagram
@@ -76,7 +121,9 @@ sequenceDiagram
   S-->>O: iMIP REPLY, aktualizacja statusu uczestnika
 ```
 
-## Konto Gmail w webmailu lub kliencie natywnym (ADR-0070)
+---
+
+## 5. Konto Gmail w webmailu lub kliencie natywnym (ADR-0070)
 
 ```mermaid
 sequenceDiagram
@@ -99,7 +146,9 @@ sequenceDiagram
   C-->>K: odpowiedź bez poświadczeń
 ```
 
-## Zapytanie do asystenta
+---
+
+## 6. Zapytanie do asystenta
 
 ```mermaid
 sequenceDiagram
@@ -115,3 +164,12 @@ sequenceDiagram
   A-->>W: SSE start / text / actions / done
   W-->>U: odpowiedź, akcje tylko po potwierdzeniu
 ```
+
+---
+
+*Koniec dokumentu. Sekwencje — Stan wdrożenia, wersja Nexus 1.0, 2026-10-12.*
+
+---
+*Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

@@ -7,7 +7,7 @@
 
 ## Kontekst
 
-Zlecenie (F14) wymaga skanów (sekrety, zależności, obrazy). Plan realizacji zabrania uruchamiania skanów w etapach A2, B1 i B2 (rozdz. 5.3, decyzje 8 i 9).
+Zlecenie (F14) wymaga skanów (sekrety, zależności, obrazy). Plan realizacji zabrania uruchamiania skanów w etapach A2, B1 i B2 (zasada jednego uruchomienia testów i bezpieczeństwa na ostatnim miejscu).
 
 ## Rozważone warianty
 
