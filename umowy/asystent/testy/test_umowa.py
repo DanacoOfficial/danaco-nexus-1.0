@@ -151,14 +151,16 @@ def test_umowa_stwierdza_jednego_asystenta_na_uzytkownika(specyfikacja: dict[str
         "Osobnej pamięci modelu per klient nie ma",
     ):
         assert fragment in opis, fragment
-    odpowiedz = specyfikacja["paths"]["/api/conversations"]["post"]["responses"]["201"]["content"]["application/json"]["schema"]
+    utworzenie = specyfikacja["paths"]["/api/conversations"]["post"]["responses"]["201"]
+    odpowiedz = utworzenie["content"]["application/json"]["schema"]
     assert "zrodlo" in odpowiedz["required"]
     assert odpowiedz["properties"]["zrodlo"]["const"] == "nexus-mail"
 
 
 def test_nexus_wyznacza_przestrzen_z_sub_dla_sesji_i_tokenu() -> None:
     """Jedna funkcja ``konta.przestrzen`` wyznacza właściciela danych dla sesji aplikacji i tokenu Bearer."""
-    assert "def przestrzen(settings: Settings, sub: uuid.UUID) -> uuid.UUID:" in _zrodlo(NEXUS / "home/konta.py")
+    konta = _zrodlo(NEXUS / "home/konta.py")
+    assert "def przestrzen(settings: Settings, sub: uuid.UUID) -> uuid.UUID:" in konta
     assert "owner_id=konta.przestrzen(settings, sub)," in _zrodlo(NEXUS / "home/zasob.py")
     assert "konta.przestrzen(settings, wynik.sub)," in _zrodlo(NEXUS / "api/auth.py")
 
