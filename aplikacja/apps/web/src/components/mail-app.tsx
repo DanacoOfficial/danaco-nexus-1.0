@@ -99,6 +99,8 @@ export interface MailAppProps {
   connectHost?: string;
   /** The mark of the active brand direction; without it the header shows the name of the product. */
   logo?: ReactNode;
+  /** The signet alone, shown instead of `logo` on a narrow screen (the book of the mark: 32 px). */
+  compactLogo?: ReactNode;
 }
 
 const noop = () => () => undefined;
@@ -113,6 +115,7 @@ export function MailApp({
   settingsUrl,
   connectHost: configuredHost,
   logo,
+  compactLogo,
 }: MailAppProps) {
   const connectHost = configuredHost ?? `mail.${email.slice(email.lastIndexOf('@') + 1)}`;
   const [ready, setReady] = useState<Ready | null>(null);
@@ -1090,7 +1093,7 @@ export function MailApp({
             {t.menu}
           </button>
         ) : null}
-        {logo ?? <span className="font-semibold">{t.appName}</span>}
+        {(narrow ? (compactLogo ?? logo) : logo) ?? <span className="font-semibold">{t.appName}</span>}
         <span className="flex-1" />
         {ready && ready.mailAccounts.length > 1 ? (
           <label className="flex items-center gap-2">

@@ -2,7 +2,7 @@
 
 ## Cel
 
-Monorepo klientów Nexus Mail (pnpm workspaces, TypeScript w trybie ścisłym): webmail, aplikacja desktopowa, aplikacja mobilna, Account Center, portal administratora oraz pakiety wspólne. Konto użytkownika powstaje w Nexus Home; adres konta `…@nexus.mail.pl` jest jednocześnie skrzynką (decyzje 33 i 34). Z aplikacji prowadzi do rejestracji w Home przycisk „Utwórz konto Nexus”; aplikacje nie zakładają skrzynek i nie pokazują limitów wysyłania, odbioru ani miejsca (decyzja 37, ADR-0108 i ADR-0109).
+Monorepo klientów Nexus Mail (pnpm workspaces, TypeScript w trybie ścisłym): webmail, aplikacja desktopowa, aplikacja mobilna, Account Center, portal administratora oraz pakiety wspólne. Konto użytkownika powstaje w Nexus Home; adres konta `…@nexus.mail.pl` jest jednocześnie skrzynką. Z aplikacji prowadzi do rejestracji w Home przycisk „Utwórz konto Nexus”; aplikacje nie zakładają skrzynek i nie pokazują limitów wysyłania, odbioru ani miejsca (ADR-0108 i ADR-0109). Znak Nexus Mail („Wysyłka” w palecie „Głębia”) pochodzi z zatwierdzonego zestawu `packages/brand/zasoby/wysylka-glebia/`.
 
 ## Kto korzysta
 
@@ -71,7 +71,7 @@ E2E logowania kontem Nexus Home bez serwera poczty (lokalny Home z checkoutu `ne
 NEXUS_HOME_KOD=<katalog nexus-home> tests/e2e/logowanie-home/uruchom.sh
 ```
 
-Obrazy kontenerów aplikacji web: `docker build --build-arg APP=web|account-center|admin .` (opis wdrożenia: `dokumentacja/deployment.md` w repozytorium koordynacji). Wydania przechodzą przez lokalną bramkę skryptów wydań (ADR-0038, decyzja 47); nie ma GitHub Actions.
+Obrazy kontenerów aplikacji web: `docker build --build-arg APP=web|account-center|admin .` (opis wdrożenia: `dokumentacja/deployment.md` w repozytorium koordynacji). Wydania przechodzą przez lokalną bramkę skryptów wydań (ADR-0038); nie ma GitHub Actions.
 
 ## Sprzątanie
 

@@ -1,5 +1,6 @@
-import { Button } from '@nexus-mail/design-system/web';
+import { Button, Logo } from '@nexus-mail/design-system/web';
 import { describeError, type ClientTranslator } from '@nexus-mail/client-core';
+import { brandMark } from '../../brand-mark.js';
 import './sign-in-screen.css';
 
 export interface SignInScreenProps {
@@ -18,6 +19,7 @@ export function SignInScreen({ translator, waiting, failure, onSignIn, onRegiste
   return (
     <main className="sign-in-screen">
       <section className="sign-in-screen-panel" aria-labelledby="sign-in-title">
+        {brandMark ? <Logo mark={brandMark} variant="horizontal" height={48} label="" /> : null}
         <h1 id="sign-in-title" className="sign-in-screen-title">
           {t('signin.title')}
         </h1>

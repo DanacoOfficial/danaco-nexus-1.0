@@ -91,8 +91,10 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 pnpm run build:linux              # pakiety deb i AppImage w src-tauri/target/release/bundle/
 ```
 
-Ikony pakietów powstają z generatora `packages/brand` (aktywny kierunek; znak Nexus Mail nie jest zatwierdzony) przez
-`pnpm run icons` i nie wchodzą do gita.
+Ikony pakietów (ICO, ICNS, PNG i kafle Windows) i znak do interfejsu pochodzą z zatwierdzonego zestawu `wysylka-glebia`
+(`packages/brand/zasoby/`): `pnpm run icons` kopiuje je do `src-tauri/icons` i `src/brand`, a kopie nie wchodzą do gita.
+Znak widać na ekranie startowym (`components/splash`), na ekranie logowania i w ustawieniach, w dziale „O aplikacji”
+(`components/about-panel`: logo poziome 32 px, wersja, producent, prawa).
 
 ## Stan funkcji
 
@@ -122,7 +124,7 @@ wydań (ADR-0038, decyzja właściciela 47: bez GitHub Actions); plik przepływu
 trasa po stronie serwera: ADR-0079). Dopóki trasa nie jest wdrożona na produkcji (404), a klucz podpisu nie jest przygotowany
 (wpis w `dokumentacja/blokady.md`), `UpdateService`
 wyłącza sprawdzanie po pierwszej odpowiedzi 404 albo błędzie klucza i ustawienia pokazują, że aktualizacje nie są włączone;
-nową wersję pobiera się ze strony produktu. Stare pakiety `deb` w `src-tauri/target/` zawierają niezatwierdzony znak i
+nową wersję pobiera się ze strony produktu. Stare pakiety `deb` w `src-tauri/target/` zawierają poprzedni znak i
 przy następnej budowie należy je usunąć (polecenie `rm` przenosi je do kosza).
 
 Podpisy kodu są przygotowane, ale bez certyfikatów pakiety zostają niepodpisane:
@@ -144,4 +146,4 @@ szablony, kontakty, notatki, widoki kalendarza i zadań, zadania asystenta) wyma
 
 ## Sprzątanie
 
-Zmiany wyłącznie commitem w tym repozytorium. Zbędny plik usuwa się poleceniem `git rm` razem z wpisem w wykazie. Katalogów `dist/` i `src-tauri/target/` (stare pakiety zawierają niezatwierdzony znak) nie zatwierdza się; ikony pakietów powstają z `pnpm run icons`.
+Zmiany wyłącznie commitem w tym repozytorium. Zbędny plik usuwa się poleceniem `git rm` razem z wpisem w wykazie. Katalogów `dist/` i `src-tauri/target/` (stare pakiety zawierają poprzedni znak) nie zatwierdza się; ikony pakietów powstają z `pnpm run icons`.

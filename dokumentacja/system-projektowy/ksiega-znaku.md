@@ -240,11 +240,12 @@ Account Center i panel administratora pobierają znak i ikony karty poleceniem `
 
 | Aplikacja | Pliki z kompletu | Kto wdraża |
 |---|---|---|
+| webmail (`apps/web`) | `web/` (ikony, manifest, obraz OG), `svg/logo-mark.json`, `email/` przez `pnpm sync-brand`; akcent z tokenów | zespół klientów Nexus Mail; wdrożone: logo 32 px w nagłówku (znak na wąskim ekranie), 48 px na ekranach powitalnym i logowania, karta przeglądarki, ikona przypięta w Safari, obraz podglądu odnośnika, strona bez połączenia |
+| desktop (`apps/desktop`) | `desktop/` (ICO, ICNS, PNG, kafle Windows), `svg/logo-mark.json` przez `pnpm run icons` | zespół klientów Nexus Mail; wdrożone: ikony pakietów, ekran startowy ze znakiem, logo na ekranie logowania, dział „O aplikacji” w ustawieniach |
+| mobile (`apps/mobile`) | `expo/`, `ios/AppIcon.appiconset` (trzy warianty), `android/` (warstwy ikony), `store/` przez `pnpm run brand`; stała `ACCENT` w `app.config.ts` ma wartość `#0B7378` | zespół klientów Nexus Mail; wdrożone: ikona, ikona adaptacyjna z osobnymi warstwami, ikona iOS jasna, ciemna i jednobarwna, ekran startowy, logo 48 px na ekranie logowania, ikona powiadomień |
+| stopka wiadomości | `email/signature-mark@*.png` | zespół klientów Nexus Mail; wdrożone: przycisk „Wstaw stopkę Nexus Mail” w podpisie tożsamości i w szablonie webmaila |
+| BIMI, sklepy | `bimi/`, `store/` | właściciel: publikacja BIMI i grafik sklepów wymaga certyfikatu VMC oraz kont sklepów; grafiki sklepów kopiuje `pnpm run brand` do metadanych fastlane |
 | Account Center, panel administratora | `web/favicon*`, `web/apple-touch-icon.png`, `svg/logo-mark.json` przez `pnpm sync-brand`; akcent z tokenów | praca nad panelami; pliki pobiera `pnpm sync-brand` |
-| webmail (`apps/web`) | `web/` (ikony, manifest, `head.html`), `svg/logo-mark.json`, tokeny akcentu | praca nad webmailem |
-| desktop (`apps/desktop`) | `desktop/` (ICO, ICNS, PNG), `splash/` | praca nad aplikacją desktopową |
-| mobile (`apps/mobile`) | `expo/`, `ios/`, `android/`, `splash/`; stała `ACCENT` w `app.config.ts` ma mieć wartość `#0B7378` | praca nad aplikacją mobilną |
-| BIMI, sklepy, stopka e-mail | `bimi/`, `store/`, `email/` | właściciel: publikacja BIMI i grafik sklepów wymaga certyfikatu VMC oraz kont sklepów |
 
 ---
 

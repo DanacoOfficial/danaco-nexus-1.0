@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import type { MetadataRoute } from 'next';
 
 /**
- * Icon files the brand assets provide in `public/icons`: the manifest lists the ones that exist, so
- * the app becomes installable as soon as the owner-approved mark is built into them.
+ * Icon files the brand assets provide in `public/icons` (mark "Wysyłka", palette "Głębia"): the manifest lists the
+ * ones that exist. The colour of the frame is the first stop of the gradient of the mark.
  */
 const ICONS = [
   { file: 'icon-192.png', sizes: '192x192', purpose: 'any' },
@@ -22,7 +22,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     background_color: '#F9FAFE',
-    theme_color: '#F9FAFE',
+    theme_color: '#0C7A7E',
     icons: available.map((icon) => ({
       src: `/icons/${icon.file}`,
       sizes: icon.sizes,

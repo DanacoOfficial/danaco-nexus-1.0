@@ -1,0 +1,18 @@
+.about-panel {
+  display: grid;
+  max-width: 36rem;
+  gap: var(--nm-space-3);
+  padding: var(--nm-space-4);
+  border: 1px solid var(--nm-theme-border-default);
+  border-radius: var(--nm-radius-md);
+}
+
+.about-panel-name {
+  margin: 0;
+  font-size: var(--nm-font-size-xl);
+}
+
+.about-panel-text {
+  margin: 0;
+  color: var(--nm-theme-text-secondary);
+}

@@ -25,4 +25,4 @@ Programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail (pakiety `deb`, `
 
 ## Sprzątanie
 
-Zmiany wyłącznie commitem w tym repozytorium. Zbędny plik usuwa się poleceniem `git rm` razem z wpisem w wykazie. Katalogi `icons/` i `target/` odtwarza się budową; stare pakiety w `target/` zawierają niezatwierdzony znak i przy kolejnej budowie trafiają do kosza.
+Zmiany wyłącznie commitem w tym repozytorium. Zbędny plik usuwa się poleceniem `git rm` razem z wpisem w wykazie. Katalogi `icons/` i `target/` odtwarza się budową; stare pakiety w `target/` zawierają poprzedni znak i przy kolejnej budowie trafiają do kosza.
