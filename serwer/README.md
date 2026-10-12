@@ -157,7 +157,7 @@ Harmonogram jest w `infrastruktura` (`scripts/maintenance.sh`).
 |---|---|---|---|
 | `flush-push` | `POST /v1/push/maintenance/flush` | co minutę | wysyła powiadomienia wstrzymane przez odstęp `PUSH_MIN_INTERVAL_SECONDS` |
 | `wake-snoozed` | `POST /v1/mailboxes/maintenance/wake-snoozed` | co minutę | przenosi z folderu `Snoozed` do Odebranych nieprzeczytane wiadomości, których termin zapisany w słowie kluczowym `$snooze-RRRRMMDDTGGMMZ` minął ([ADR-0051](../dokumentacja/adr/0051-dane-uzytkownika-w-skrzynce.md)) |
-| `sync-accounts` | `POST /v1/mailboxes/maintenance/sync-accounts` | co godzinę | usuwa dane kont, których Nexus Home już nie zna (`konto_nieznane`), tym samym kodem co zdarzenie `konto_usuniete`; skrzynki pod blokadą prawną zostają ([ADR-0102](../dokumentacja/adr/0102-usuniecie-konta-home.md)) |
+| `sync-accounts` | `POST /v1/mailboxes/maintenance/sync-accounts` | co godzinę | usuwa dane kont, których Nexus Home już nie zna (`konto_nieznane`), tym samym kodem co zdarzenie `konto_usuniete`; zostają tylko skrzynki pod blokadą prawną, a po jej zdjęciu znikają w kolejnym przebiegu ([ADR-0110](../dokumentacja/adr/0110-blokada-prawna-przy-usunieciu-konta.md)); zwalnia też rezerwacje adresów po karencji |
 | `collect-reports` | `POST /v1/reports/maintenance/collect` | co godzinę | zbiera raporty DMARC i TLS-RPT |
 | `reseal-credentials` | `POST /v1/external-accounts/maintenance/reseal` | codziennie | zapisuje ponownie poświadczenia kont zewnętrznych zaszyfrowane starszym kluczem głównym |
 | `advance-dkim` | `POST /v1/domains/maintenance/advance-dkim` | codziennie, dla wszystkich domen | kolejny krok rotacji kluczy DKIM |

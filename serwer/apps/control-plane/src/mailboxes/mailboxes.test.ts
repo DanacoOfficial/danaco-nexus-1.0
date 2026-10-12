@@ -87,7 +87,7 @@ describe('mailboxes', () => {
     await api().get('/v1/mailboxes/availability').query({ domain: 'example.com' }).set(h.auth).expect(400);
   });
 
-  it('creates a mailbox on the mail server without a quota or a throttle list (decision 37) and with audit', async () => {
+  it('creates a mailbox on the mail server without a quota or a throttle list and with audit', async () => {
     const mailbox = await createMailbox();
     expect(mailbox).toMatchObject({
       address: 'jan.kowalski@example.com',
@@ -253,7 +253,7 @@ describe('account sync with Nexus Home', () => {
     expect(left.body).toEqual([]);
     const locked = await api().get('/v1/mailboxes').query({ owner: 'subject-4' }).set(h.auth).expect(200);
     expect(locked.body).toHaveLength(1);
-    // Decision 35: the entries naming the deleted mailboxes go too; only the neutral record of the removal stays.
+    // The entries naming the deleted mailboxes go too; only the neutral record of the removal stays.
     const audit = await h.pool.query<{ actor: string; action: string; target: string }>(
       "SELECT actor, action, target FROM audit_log WHERE action IN ('mailbox.delete', 'account.purge')",
     );
@@ -334,14 +334,14 @@ describe('account sync with Nexus Home', () => {
     expect(new Set(h.home.asked.slice(0, 3))).toEqual(new Set(['subject-a', 'subject-b', 'subject-c']));
   });
 
-  it('keeps every mailbox while one of them is under legal hold and counts Home failures', async () => {
+  it('removes the mailboxes of a deleted account but the one under legal hold, and counts Home failures', async () => {
     const held = await createMailbox('jan.kowalski', 'subject-3');
     await createMailbox('jan.nowak', 'subject-3');
     await api().put(`/v1/mailboxes/${held.id}/legal-hold`).set(h.auth).send({ enabled: true }).expect(200);
     h.home.deleted.add('subject-3');
-    expect(await sync()).toEqual({ checked: 0, removed: 0, held: 1, failed: 0 });
+    expect(await sync()).toEqual({ checked: 0, removed: 1, held: 1, failed: 0 });
     const left = await api().get('/v1/mailboxes').query({ owner: 'subject-3' }).set(h.auth).expect(200);
-    expect(left.body).toHaveLength(2);
+    expect(left.body.map((mailbox: { id: string }) => mailbox.id)).toEqual([held.id]);
 
     await createMailbox('anna.nowak', 'subject-5');
     h.home.failing = true;
@@ -361,7 +361,7 @@ describe('mailboxes of a person (Account Center)', () => {
     authorization: `Bearer ${userToken(subject, scope)}`,
   });
 
-  it('lists only the mailboxes of the person and gives them no way to create one (decisions 33, 34)', async () => {
+  it('lists only the mailboxes of the person and gives them no way to create one', async () => {
     await selfHarness();
     await createMailbox('ewa', 'u-ewa');
     const mine = await api().get('/v1/me/mailboxes').set(as('u-ewa')).expect(200);
