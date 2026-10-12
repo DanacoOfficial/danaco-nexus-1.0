@@ -24,10 +24,10 @@
 | **Źródła normatywne** | `backend/nexus/models/**` · `backend/nexus/db.py` · `backend/nexus/home/**` · `backend/nexus/platnosci/kredyty.py` |
 | **Zasada nadrzędna** | Rejestr wymienia wyłącznie czynności prowadzone przez kod, który istnieje w repozytorium. Czynność planowana trafia do rejestru dopiero razem ze swoim kodem. |
 
-**Stan po przeniesieniu kont do Nexus Home (11.10.2026).** Czynności CZ-1 do CZ-4, CZ-7 i CZ-10 (konto klienta, sesje portalu,
+**Stan po przeniesieniu kont do Nexus Home (11.10.2026).** Czynności „prowadzenie konta”, „utrzymanie sesji”, „odzyskiwanie hasła”, „formularz kontaktu”, „sprzedaż planów” i „konto próbne” (konto klienta, sesje portalu,
 odzyskiwanie hasła, płatności, konto próbne i pokaz) wykonuje Nexus Home; zachowane tu opisy dotyczą stanu sprzed przeniesienia
-i wymagają przeglądu razem z rejestrem Home. W Nexusie pozostają: praca agenta (CZ-5), model (CZ-6), powiadomienia (CZ-8),
-klucze urządzeń (CZ-9), głos (CZ-11), poczta i chmura (CZ-12), kredyty (CZ-13) i dalsze.
+i wymagają przeglądu razem z rejestrem Home. W Nexusie pozostają: praca agenta, model, powiadomienia,
+klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 
 ## Spis treści
 
@@ -51,7 +51,7 @@ klucze urządzeń (CZ-9), głos (CZ-11), poczta i chmura (CZ-12), kredyty (CZ-13
 
 ## 2. Czynności przetwarzania
 
-### CZ-1. Prowadzenie konta klienta portalu
+### Prowadzenie konta klienta portalu
 
 | Pozycja | Treść |
 |---|---|
@@ -64,7 +64,7 @@ klucze urządzeń (CZ-9), głos (CZ-11), poczta i chmura (CZ-12), kredyty (CZ-13
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | do usunięcia konta przez klienta (`konta.usun_konto`); razem z kontem kasowane są dane aplikacji konta (`usuwanie_konta.usun_dane_konta`: rozmowy, pliki, baza wiedzy, strony, projekty, poczta, kalendarze, chmura, sesje aplikacji); zostają dokumenty rozliczeniowe |
 
-### CZ-2. Utrzymanie sesji i ochrona logowania
+### Utrzymanie sesji i ochrona logowania
 
 | Pozycja | Treść |
 |---|---|
@@ -77,7 +77,7 @@ klucze urządzeń (CZ-9), głos (CZ-11), poczta i chmura (CZ-12), kredyty (CZ-13
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | wygaśnięcie ciasteczka (portal 14 dni, aplikacja 30 dni) albo 7 dni bezczynności; kasowanie przy kolejnym logowaniu (`konta.usun_wygasle`) |
 
-### CZ-3. Odzyskiwanie hasła i potwierdzenie adresu poczty
+### Odzyskiwanie hasła i potwierdzenie adresu poczty
 
 | Pozycja | Treść |
 |---|---|
@@ -90,7 +90,7 @@ klucze urządzeń (CZ-9), głos (CZ-11), poczta i chmura (CZ-12), kredyty (CZ-13
 | Przekazanie poza EOG | zależne od wybranego serwera poczty |
 | Termin usunięcia | do użycia tokenu albo do wygaśnięcia: odzyskiwanie hasła domyślnie 30 minut, potwierdzenie adresu 24 godziny (`konta.POTWIERDZENIE_WAZNE`) |
 
-### CZ-4. Obsługa formularza kontaktu
+### Obsługa formularza kontaktu
 
 | Pozycja | Treść |
 |---|---|
@@ -103,21 +103,21 @@ klucze urządzeń (CZ-9), głos (CZ-11), poczta i chmura (CZ-12), kredyty (CZ-13
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | do załatwienia sprawy, następnie przez okres przedawnienia roszczeń |
 
-### CZ-5. Praca agenta na materiałach użytkownika
+### Praca agenta na materiałach użytkownika
 
 | Pozycja | Treść |
 |---|---|
-| Cel | Wykonanie zadania zleconego agentowi: rozmowa, praca na plikach, rozpoznawanie tekstu, konwersje, transkrypcja wgranych nagrań, wyszukiwanie po znaczeniu. Rozmowę głosową opisuje CZ-11, a pracę z pocztą, kalendarzem i chmurą osobistą — CZ-12 |
+| Cel | Wykonanie zadania zleconego agentowi: rozmowa, praca na plikach, rozpoznawanie tekstu, konwersje, transkrypcja wgranych nagrań, wyszukiwanie po znaczeniu. Rozmowę głosową opisuje „rozmowa głosowa”, a pracę z pocztą, kalendarzem i chmurą osobistą — „poczta, kalendarz i chmura” |
 | Podstawa prawna | art. 6 ust. 1 lit. b RODO; wobec danych osób trzecich zawartych w materiałach administratorem pozostaje użytkownik |
 | Kategorie osób | użytkownik oraz osoby, których dane znajdują się w przekazanych materiałach |
 | Kategorie danych | rozmowy i wiadomości, pliki wraz z treścią, metadane plików (nazwa, typ, rozmiar, SHA-256), wywołania narzędzi z danymi wejściowymi, przebiegi zadań i zużycie tokenów, fragmenty dokumentów i ich osadzenia w bazie wektorowej, materiały modułu badawczego |
 | Rozdzielenie kont | rozmowy, pliki, sesje, klucze urządzeń, subskrypcje push, działania oczekujące i kolekcje modułu badawczego mają kolumnę `owner_id` (`db.py:45-52`, `models/research.py:28`); zapytania ograniczają się do konta z sesji (`auth.wlasciciel`). Przestrzeń jednego konta wyznacza jego plan: 100 MB w okresie próbnym, 1 GB w planie Osobistym, 2 GB w Pro, 2 GB w Grupie (limity z Nexus Home: `platnosci/uprawnienia.py:limity_uzytkownika`, sprawdzenie `api/files.py`). Wyjątki opisuje rozdz. 5 |
 | Miejsce w kodzie | tabele `conversations`, `messages`, `files`, `runs`, `run_events`, `tool_calls` — `backend/nexus/db.py`; `research_*` — `backend/nexus/models/research.py`; kolekcja `nexus_documents` w bazie wektorowej |
-| Odbiorcy | Anthropic — w zakresie treści bieżącego zadania (CZ-6) |
-| Przekazanie poza EOG | tak, w zakresie CZ-6 |
+| Odbiorcy | Anthropic — w zakresie treści bieżącego zadania |
+| Przekazanie poza EOG | tak, w zakresie „przekazanie treści do modelu” |
 | Termin usunięcia | do usunięcia przez użytkownika |
 
-### CZ-6. Przekazanie treści zadania do modelu Claude
+### Przekazanie treści zadania do modelu Claude
 
 | Pozycja | Treść |
 |---|---|
@@ -131,7 +131,7 @@ klucze urządzeń (CZ-9), głos (CZ-11), poczta i chmura (CZ-12), kredyty (CZ-13
 | Przekazanie poza EOG | tak — instrument z umowy powierzenia dostawcy; do wpisania po jej akceptacji ([DPA.md](DPA.md), czeka na decyzję właściciela o umowach powierzenia) |
 | Termin usunięcia | po stronie Anthropic według warunków konta, na które zalogowany jest Claude Code CLI |
 
-### CZ-7. Sprzedaż planów i rozliczenia
+### Sprzedaż planów i rozliczenia
 
 | Pozycja | Treść |
 |---|---|
@@ -147,7 +147,7 @@ klucze urządzeń (CZ-9), głos (CZ-11), poczta i chmura (CZ-12), kredyty (CZ-13
 Numery kart płatniczych nie są przyjmowane ani przechowywane przez Nexusa; dane karty
 klient podaje bezpośrednio w kasie Stripe.
 
-### CZ-8. Powiadomienia w przeglądarce
+### Powiadomienia w przeglądarce
 
 | Pozycja | Treść |
 |---|---|
@@ -160,7 +160,7 @@ klient podaje bezpośrednio w kasie Stripe.
 | Przekazanie poza EOG | tak, zależnie od przeglądarki |
 | Termin usunięcia | do wycofania zgody albo do trwałego błędu doręczenia |
 
-### CZ-9. Klucze urządzeń
+### Klucze urządzeń
 
 | Pozycja | Treść |
 |---|---|
@@ -173,12 +173,12 @@ klient podaje bezpośrednio w kasie Stripe.
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | do odwołania klucza |
 
-### CZ-10. Konto próbne (wejście bez rejestracji)
+### Konto próbne (wejście bez rejestracji)
 
 Pod adresem `/wyprobuj` serwer zakłada zwykłe konto klienta z technicznym adresem
 (`probny-<losowe>@goscie.danaco-nexus.local`) i wydaje na nie sesję. Gość pracuje w pełnej
 aplikacji, na własnej przestrzeni — czynności przetwarzania są więc te same co dla konta
-założonego w portalu (CZ-1 … CZ-9, CZ-11, CZ-12), tyle że konto ma termin ważności.
+założonego w portalu (prowadzenie konta, sesje, odzyskiwanie hasła, formularz kontaktu, praca agenta, model, sprzedaż planów, powiadomienia, klucze urządzeń, rozmowa głosowa, poczta i chmura), tyle że konto ma termin ważności.
 
 | Pozycja | Treść |
 |---|---|
@@ -187,11 +187,11 @@ założonego w portalu (CZ-1 … CZ-9, CZ-11, CZ-12), tyle że konto ma termin w
 | Kategorie osób | odwiedzający, który wszedł pod `/wyprobuj` |
 | Kategorie danych | token sesji, adres IP i nagłówek przeglądarki (limit kont z jednego adresu), techniczny adres konta, saldo kredytów; dalej jak dla konta klienta — rozmowy, pliki, przebiegi |
 | Miejsce w kodzie | `backend/nexus/api/auth.py` (`gosc`, `_konto_goscia`, `LimitKontGoscia`) |
-| Odbiorcy | Anthropic — w zakresie CZ-6 |
-| Przekazanie poza EOG | tak, w zakresie CZ-6 |
+| Odbiorcy | Anthropic — w zakresie „przekazanie treści do modelu” |
+| Przekazanie poza EOG | tak, w zakresie „przekazanie treści do modelu” |
 | Termin usunięcia | 2 dni od założenia, bez ważnej sesji — konto i jego dane usuwa proces roboczy co godzinę (`usuwanie_konta.usun_wygasle_konta_probne`, od 24.09.2026; wcześniej nic ich nie usuwało) |
 
-### CZ-11. Rozmowa głosowa i przekazanie nagrania do Google
+### Rozmowa głosowa i przekazanie nagrania do Google
 
 | Pozycja | Treść |
 |---|---|
@@ -203,9 +203,9 @@ założonego w portalu (CZ-1 … CZ-9, CZ-11, CZ-12), tyle że konto ma termin w
 | Odbiorcy | Google — Cloud Speech-to-Text (`https://speech.googleapis.com/v1/speech:recognize`) i Cloud Text-to-Speech (`https://texttospeech.googleapis.com/v1`) |
 | Warunek przekazania | obecność klucza API w pliku `voice_google_key_file` (`GoogleSpeech.available()`, `voice_google.py:61-62`). Klucz na tym serwerze istnieje — `dane/app/google-api-key`, 40 B, prawa 600; `.env.example` ustawia go domyślnie. Przy kluczu Google rozpoznaje mowę **jako pierwszy** (`voice.py:97-99`), a model lokalny Whisper jest zapasem; synteza idzie do Google dla głosów z przedrostkiem `google:` (`voice.py:179-181`) |
 | Przekazanie poza EOG | tak — instrument z umowy powierzenia dostawcy; do wpisania po jej akceptacji ([DPA.md](DPA.md), czeka na decyzję właściciela o umowach powierzenia) |
-| Termin usunięcia | nagranie w katalogu roboczym kasowane zaraz po rozpoznaniu (`NamedTemporaryFile`, `api/voice.py:59-73`); rozpoznany tekst — jak CZ-5, gdy użytkownik wyśle go jako wiadomość; po stronie Google według warunków usługi |
+| Termin usunięcia | nagranie w katalogu roboczym kasowane zaraz po rozpoznaniu (`NamedTemporaryFile`, `api/voice.py:59-73`); rozpoznany tekst — jak „praca agenta na materiałach”, gdy użytkownik wyśle go jako wiadomość; po stronie Google według warunków usługi |
 
-### CZ-12. Poczta, kalendarz i chmura osobista
+### Poczta, kalendarz i chmura osobista
 
 | Pozycja | Treść |
 |---|---|
@@ -218,7 +218,7 @@ założonego w portalu (CZ-1 … CZ-9, CZ-11, CZ-12), tyle że konto ma termin w
 | Przekazanie poza EOG | zależne od wybranego serwera poczty; chmura i kalendarz — nie, przy adresie domyślnym |
 | Termin usunięcia | wiadomości i wydarzenia — po stronie odpowiednio serwera poczty i chmury, do usunięcia przez użytkownika; działanie oczekujące — do zatwierdzenia albo odrzucenia, potem 30 dni historii (`usuwanie_konta.sprzataj_przeterminowane`) |
 
-### CZ-13. Kredyty konta i księga ich zmian
+### Kredyty konta i księga ich zmian
 
 | Pozycja | Treść |
 |---|---|
@@ -227,7 +227,7 @@ założonego w portalu (CZ-1 … CZ-9, CZ-11, CZ-12), tyle że konto ma termin w
 | Kategorie osób | klienci korzystający z agenta |
 | Kategorie danych | identyfikator konta, saldo, suma przydzielonych i zużytych kredytów; w księdze — zmiana salda, saldo po operacji, powód, opis, identyfikator przebiegu i data |
 | Miejsce w kodzie | tabele `platnosci_kredyty` i `platnosci_kredyty_ruchy` — `backend/nexus/platnosci/kredyty.py` (także kwoty przedłużenia dostępu, `KWOTY_DOLADOWANIA_GR`); punkt końcowy `GET /api/platnosci/kredyty` |
-| Odbiorcy | Stripe — wyłącznie w zakresie zapłaty za plan albo przedłużenie dostępu (CZ-7); sama księga kredytów nie wychodzi na zewnątrz |
+| Odbiorcy | Stripe — wyłącznie w zakresie zapłaty za plan albo przedłużenie dostępu; sama księga kredytów nie wychodzi na zewnątrz |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | przez czas prowadzenia konta, a następnie przez okres rozliczenia subskrypcji i przedawnienia roszczeń — księga jest dowodem naliczenia |
 
@@ -241,8 +241,8 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 |---|---|---|
 | Konto klienta, sesje, rozliczenia, kredyty i ich księga, formularz kontaktu | administrator | dane zbierane przez usługodawcę na własne potrzeby |
 | Materiały wgrane przez użytkownika do pracy agenta | podmiot przetwarzający wobec danych osób trzecich zawartych w tych materiałach | administratorem pozostaje użytkownik — zapisano to w rozdz. 12 regulaminu |
-| Rozmowa głosowa, poczta, kalendarz i chmura osobista | jak wyżej: administrator wobec danych konta, podmiot przetwarzający wobec danych osób trzecich w wypowiedziach, korespondencji i wydarzeniach | CZ-11 i CZ-12 |
-| Strona opublikowana przez użytkownika pod `/s/<adres>/` | podmiot przetwarzający (hosting) wobec odwiedzających | administratorem jest użytkownik: to on decyduje o treści strony i o tym, czy zostawia na niej odwołania do cudzych serwerów (CZ-15) |
+| Rozmowa głosowa, poczta, kalendarz i chmura osobista | jak wyżej: administrator wobec danych konta, podmiot przetwarzający wobec danych osób trzecich w wypowiedziach, korespondencji i wydarzeniach | „rozmowa głosowa” i „poczta, kalendarz i chmura” |
+| Strona opublikowana przez użytkownika pod `/s/<adres>/` | podmiot przetwarzający (hosting) wobec odwiedzających | administratorem jest użytkownik: to on decyduje o treści strony i o tym, czy zostawia na niej odwołania do cudzych serwerów |
 | Anthropic, Google (usługa mowy), Stripe | podmioty przetwarzające wobec Danaco | wymagana umowa powierzenia (art. 28 RODO) |
 | Dostawca serwera poczty | odbiorca techniczny — przenosi wiadomość do adresata, nie przetwarza jej na zlecenie Danaco w innym celu | ta sama kwalifikacja co w rozdz. 6 polityki prywatności. Konto poczty w module Poczta należy do użytkownika i to on wybiera dostawcę; przy wiadomościach portalu (`NadawcaSmtp`) rozstrzygnięcie, czy potrzebna jest umowa z art. 28 RODO, jest w rozdz. 5 |
 
@@ -255,14 +255,14 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 | W bazie skrót tokenu, nigdy sam token — sesje, odzyskiwanie hasła, klucze urządzeń, punkty odbioru powiadomień | `backend/nexus/db.py`, `models/push.py` |
 | Ciasteczka `HttpOnly`, `SameSite=Lax`, `Secure` | `backend/nexus/api/auth.py` (`set_cookie` dla sesji i początku logowania w Home) |
 | Nagłówek żądania aplikacji jako ochrona przed CSRF | `konta.sprawdz_naglowek`, `auth.require_session` |
-| Rozdzielenie kont: rozmowy, pliki, sesje, klucze urządzeń i kolekcje modułu badawczego mają `owner_id`, a skrzynka pocztowa własny plik konfiguracji | `db.py:45-52`, `models/research.py:28`, `auth.wlasciciel`, `mail.config_path`. Zakres rozdzielenia i jego luki — CZ-5 oraz rozdz. 5 |
+| Rozdzielenie kont: rozmowy, pliki, sesje, klucze urządzeń i kolekcje modułu badawczego mają `owner_id`, a skrzynka pocztowa własny plik konfiguracji | `db.py:45-52`, `models/research.py:28`, `auth.wlasciciel`, `mail.config_path`. Zakres rozdzielenia i jego luki — „praca agenta na materiałach” oraz rozdz. 5 |
 | Przestrzeń jednego konta na pliki według planu (100 MB / 1 GB / 2 GB / 2 GB), sprawdzana przed przyjęciem pliku | `platnosci/uprawnienia.py` (`limity_uzytkownika`), `api/files.py`; test `backend/tests/test_izolacja_kont.py::test_limit_przestrzeni_konta` |
 | Kredyty jako zawór na zużycie: przebieg zawsze kosztuje, saldo nie schodzi poniżej zera, puste konto nie przyjmuje zlecenia | `platnosci/kredyty.py`, test `backend/tests/test_kredyty.py` |
 | Ograniczenie tempa prób logowania, odzyskiwania, kontaktu i usunięcia konta | `backend/nexus/api/modules/portal.py` |
 | Brak wskazówki, czy adres jest zarejestrowany; wyrównany czas odpowiedzi | `konta.HASLO_ZASTEPCZE` |
 | Wygaszanie sesji bezczynnej niezależnie od ważności ciasteczka | `konta.BEZCZYNNOSC` |
-| Narzędzia agenta — rozpoznawanie tekstu, obróbka obrazu, konwersje, transkrypcja wgranych nagrań (Whisper) i osadzenia (fastembed) — liczą się na serwerze, bez usług zewnętrznych; wyjątkiem są narzędzia sieciowe (CZ-6) oraz poczta, kalendarz i chmura (CZ-12) | `backend/nexus/tools/**`, `backend/nexus/knowledge.py` |
-| Rozmowa głosowa **nie** działa wyłącznie lokalnie: przy kluczu Google Cloud nagranie i tekst idą do Google, a model lokalny jest zapasem — patrz CZ-11 | `backend/nexus/voice.py`, `backend/nexus/voice_google.py` |
+| Narzędzia agenta — rozpoznawanie tekstu, obróbka obrazu, konwersje, transkrypcja wgranych nagrań (Whisper) i osadzenia (fastembed) — liczą się na serwerze, bez usług zewnętrznych; wyjątkiem są narzędzia sieciowe oraz poczta, kalendarz i chmura | `backend/nexus/tools/**`, `backend/nexus/knowledge.py` |
+| Rozmowa głosowa **nie** działa wyłącznie lokalnie: przy kluczu Google Cloud nagranie i tekst idą do Google, a model lokalny jest zapasem — patrz „rozmowa głosowa” | `backend/nexus/voice.py`, `backend/nexus/voice_google.py` |
 | Działanie na komputerze użytkownika dopiero po potwierdzeniu | `backend/nexus/models/biuro.py`, `desktop/src/agent/powershellPolicy.js` |
 | Środowisko procesu modelu budowane od zera — adres bazy, ścieżki do plików z kluczami i adresy usług wewnętrznych nie wchodzą do piaskownicy | `backend/nexus/agent/piaskownica.py` (`--clearenv`, `ZMIENNE_DOZWOLONE`, `srodowisko`); test `test_srodowisko_serwera_nie_wchodzi_do_piaskownicy` |
 | Proces modelu w zamkniętej przestrzeni montowań: widzi katalog projektu użytkownika, profil sesji, katalog zadania i łańcuch narzędzi serwera do odczytu — nie widzi kodu produktu, pozostałych projektów na dysku, katalogu producenta ani kluczy | `backend/nexus/agent/piaskownica.py` (`bwrap`), wpięcie w `agent/runner.py`; test `backend/tests/test_piaskownica.py` |
@@ -271,7 +271,7 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 | Adresy podawane narzędziom sieciowym i przeglądarce sprawdzane przed połączeniem: sieć wewnętrzna serwera i adresy prywatne odrzucane | `backend/nexus/research/web.py` (`check_url`); test `backend/tests/test_przegladarka_agenta.py` |
 | Idempotencja zdarzeń rozliczeniowych i weryfikacja podpisu webhooka | `backend/nexus/platnosci/**` |
 
-### CZ-14. Wizerunek na zdjęciach i nagraniach użytkownika
+### Wizerunek na zdjęciach i nagraniach użytkownika
 
 | Pozycja | Treść |
 |---|---|
@@ -283,10 +283,10 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 | Miejsce w kodzie | `backend/nexus/programy_serwera.py` (dziedziny i wykazy programów agenta), programy `danaco-twarze`, `python-twarze`, `python-awatar-facefusion`, `python-awatar-fasterlp`, `python-awatar-latentsync`, `python-awatar-musetalk` w `/danaco-nexus/danaco-programs/bin` |
 | Odbiorcy | brak — model liczy na tym serwerze, nic nie wychodzi na zewnątrz |
 | Przekazanie poza EOG | nie |
-| Termin usunięcia | wynik jest plikiem rozmowy i trwa tak jak ona (CZ-5) |
+| Termin usunięcia | wynik jest plikiem rozmowy i trwa tak jak ona |
 | Zastrzeżenie licencyjne | część modeli używanych przez programy twarzy ma licencje wyłącznie niekomercyjne, a sprzedaż jest włączona od 21.09.2026. Blokada techniczna wykreślona z planu napraw 28.09.2026 — decyzja o dostępności wizerunku dla klientów rozstrzyga także tę sprawę |
 
-### CZ-15. Strona użytkownika opublikowana pod `/s/<adres>/`
+### Strona użytkownika opublikowana pod `/s/<adres>/`
 
 | Pozycja | Treść |
 |---|---|
@@ -300,7 +300,7 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 | Ograniczenie ryzyka | `site_from_template` i `site_from_kit` wypisują w wyniku, z jakich serwerów strona korzysta. Kroje przenosi na serwer Danaco `site_fonts_local` (repozytorium 2050 rodzin, podzbiór z polskimi znakami), resztę — skrypty, arkusze, zdjęcia — ściąga `site_vendor_assets`. Sprawdzone na szablonie `accessible-astro-dashboard`: 38 odwołań do cudzych serwerów przed, 8 po (zostają same adresy kanoniczne autora, które niczego nie pobierają); żądań do Google po operacji: 0 |
 | Termin usunięcia | do czasu wycofania publikacji przez użytkownika (`site_unpublish`) albo usunięcia strony |
 
-### CZ-16. Szkice odpowiedzi na SMS-y (aplikacja Android)
+### Szkice odpowiedzi na SMS-y (aplikacja Android)
 
 Dopisane 21.09.2026 po przeglądzie uprawnień klienta Android. Czynności **nie było
 w rejestrze**, choć funkcja jest w kodzie i w ustawieniach aplikacji.
@@ -313,15 +313,15 @@ w rejestrze**, choć funkcja jest w kodzie i w ustawieniach aplikacji.
 | Kategorie danych | numer nadawcy, treść wiadomości, data, kierunek (przychodząca/wychodząca); odczyt obejmuje do 300 ostatnich wiadomości, na ekran trafia 50 wątków |
 | Miejsce w kodzie | `android/.../sms/SmsReader.kt` (odczyt przez `Telephony.Sms`), `android/.../sms/SmsActivity.kt:142-143` (założenie rozmowy i przekazanie wątku do serwera), przełącznik „Szkice odpowiedzi na SMS” w `settings/SettingsActivity.kt` |
 | Uprawnienie systemowe | `android.permission.READ_SMS`, nadawane osobno i tylko po włączeniu funkcji |
-| Odbiorcy | serwer Danaco (rozmowa zakładana przez `api.createConversation`), a dalej **model Claude przez Claude Code CLI** — tak jak każda treść rozmowy (CZ-6) |
+| Odbiorcy | serwer Danaco (rozmowa zakładana przez `api.createConversation`), a dalej **model Claude przez Claude Code CLI** — tak jak każda treść rozmowy |
 | Przekazanie poza EOG | tak, na tych samych zasadach co pozostałe rozmowy |
-| Termin usunięcia | treść wątku staje się zwykłą rozmową i podlega CZ-5 (usuwana razem z rozmową) |
+| Termin usunięcia | treść wątku staje się zwykłą rozmową i podlega „praca agenta na materiałach” (usuwana razem z rozmową) |
 | Zastrzeżenie | odczyt sam w sobie niczego nie wysyła i nic nie zapisuje na telefonie — ale **funkcja jako całość wysyła**. Komentarz w `SmsReader.kt` mówił wcześniej „nic nie jest zapisywane ani wysyłane”, co było prawdą o tym pliku i nieprawdą o funkcji; poprawiony 21.09.2026 |
 | Uwaga dystrybucyjna | `READ_SMS` jest w Google Play uprawnieniem zastrzeżonym (wymaga bycia domyślną aplikacją SMS albo zatwierdzonego wyjątku). Dziś APK jest rozprowadzany poza sklepem, więc zasada nie ma zastosowania — ale ma ją, gdyby aplikacja miała trafić do Play |
 
-### CZ-17. Zawartość ekranu telefonu przekazana do panelu (aplikacja Android)
+### Zawartość ekranu telefonu przekazana do panelu (aplikacja Android)
 
-Dopisane 21.09.2026, razem z CZ-16, po przeglądzie uprawnień klienta Android.
+Dopisane 21.09.2026, razem z „szkice SMS”, po przeglądzie uprawnień klienta Android.
 
 | Pozycja | Treść |
 |---|---|
@@ -331,12 +331,12 @@ Dopisane 21.09.2026, razem z CZ-16, po przeglądzie uprawnień klienta Android.
 | Kategorie danych | zrzut ekranu jako obraz (`ScreenContent.dataUrl`) oraz/albo tekst odczytany z widoku przez usługę dostępności; tytuł okna |
 | Miejsce w kodzie | `android/.../overlay/EdgeTabService.kt` (`sendScreen`, `MediaProjection`), `android/.../access/NexusAccessibilityService.kt` (odczyt tekstu), `android/.../assist/ScreenContent.kt` |
 | Warunki uruchomienia | nakładka wymaga `SYSTEM_ALERT_WINDOW`; zrzut — **zgody systemowej za każdym razem**; odczyt tekstu — usługi dostępności włączanej ręcznie w ustawieniach systemu. Nic nie dzieje się w tle ani bez naciśnięcia przycisku w panelu |
-| Odbiorcy | serwer Danaco, a dalej model Claude przez Claude Code CLI — jak każda treść rozmowy (CZ-6) |
+| Odbiorcy | serwer Danaco, a dalej model Claude przez Claude Code CLI — jak każda treść rozmowy |
 | Przekazanie poza EOG | tak, na tych samych zasadach co pozostałe rozmowy |
-| Termin usunięcia | zrzut i tekst stają się treścią rozmowy i podlegają CZ-5 |
+| Termin usunięcia | zrzut i tekst stają się treścią rozmowy i podlegają „praca agenta na materiałach” |
 | Uwaga | to jest najszersza kategoria danych w całym produkcie: na ekranie może być **wszystko**, łącznie z danymi szczególnej kategorii. Warto rozważyć ostrzeżenie w aplikacji przy pierwszym użyciu — dziś zgoda systemowa mówi tylko o „przechwytywaniu zawartości ekranu”, nie o tym, dokąd ona trafia |
 
-### CZ-18. Rodziny i organizacje: zasady profilu przeglądarki Nexus One
+### Rodziny i organizacje: zasady profilu przeglądarki Nexus One
 
 Dopisane 11.10.2026 razem z modułem `rodziny_organizacje` (rewizja Alembic `0004`). Konta prowadzi Nexus Home;
 Nexus trzyma wyłącznie przynależność konta (`sub`) do rodziny albo organizacji i ustawienia zasad.
@@ -351,9 +351,9 @@ Nexus trzyma wyłącznie przynależność konta (`sub`) do rodziny albo organiza
 | Odbiorcy | Nexus Home (panel konta woła punkty wewnętrzne z sekretem współdzielonym), przeglądarka Nexus One (zasady profilu); model Claude nie dostaje tych danych |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | usunięcie konta w Home usuwa członkostwa i wpisy dziennika (`backend/nexus/usuwanie_konta.py`); po odejściu ostatniego rodzica znika rodzina, a organizacja bez członków znika razem z zasadami; kody zaproszeń wygasają po 15 minutach (rodzina) i 7 dniach (organizacja) |
-| Uwaga | kontrola czasu u dziecka (okno godzin dostępu w filtrze nawigacji) jest przechowywana w ustawieniach dziecka (`godziny_dostepu`, rewizja `0010`) i podawana przeglądarce Nexus One jako `access_windows` (decyzja właściciela 50); dziennik zmian ustawień nie jest dziennikiem audytowym Nexusa — wpisy `audit_log` znikają z usunięciem konta (CZ-19, decyzja 35) |
+| Uwaga | kontrola czasu u dziecka (okno godzin dostępu w filtrze nawigacji) jest przechowywana w ustawieniach dziecka (`godziny_dostepu`, rewizja `0010`) i podawana przeglądarce Nexus One jako `access_windows` (decyzja właściciela 50); dziennik zmian ustawień nie jest dziennikiem audytowym Nexusa — wpisy `audit_log` znikają z usunięciem konta („dziennik audytowy”, decyzja 35) |
 
-### CZ-19. Dziennik audytowy działań zmieniających stan (`audit_log`)
+### Dziennik audytowy działań zmieniających stan (`audit_log`)
 
 Dopisane 11.10.2026 razem z rewizją Alembic `0005`.
 
@@ -375,16 +375,16 @@ Dopisane 11.10.2026 razem z rewizją Alembic `0005`.
 | Brak | Skutek |
 |---|---|
 | Sąd rejestrowy administratora | część identyfikacyjna (art. 30 ust. 1 lit. a RODO) ma firmę, adres, KRS, NIP i REGON; oznaczenie sądu rejestrowego dochodzi z odpisu KRS |
-| Podstawa przetwarzania wizerunku i licencje modeli twarzy | CZ-14 — czeka na decyzję właściciela: dostępność dla klientów, podstawa z art. 9, licencje modeli |
+| Podstawa przetwarzania wizerunku i licencje modeli twarzy | „wizerunek” — czeka na decyzję właściciela: dostępność dla klientów, podstawa z art. 9, licencje modeli |
 | Rozdzielenie kont w chmurze i kalendarzu opiera się na nazwie, nie na osobnym koncie | `CloudService` i `CalendarClient` nadal logują się jednym kontem Nextcloud (`settings.chmura_user`, `chmura_token_file`), ale każde konto pracuje w swoim zakresie: pliki w `/Konta/<owner>` (`cloud_service.katalog_konta`), kalendarze z przedrostkiem `konto-<owner>-` (`calendar.przedrostek_konta`), a żądania poza ten zakres są odrzucane. Rozdział trzyma się więc kodu Nexusa — administrator Nextcloud widzi wszystko |
-| Umowy powierzenia z Anthropic, Google, Stripe i dostawcą serwera | CZ-6, CZ-7 i CZ-11 nie mają udokumentowanej podstawy powierzenia — stan w [DPA.md](DPA.md), czeka na decyzję właściciela (umowy powierzenia) |
+| Umowy powierzenia z Anthropic, Google, Stripe i dostawcą serwera | „przekazanie treści do modelu”, „sprzedaż planów” i „rozmowa głosowa” nie mają udokumentowanej podstawy powierzenia — stan w [DPA.md](DPA.md), czeka na decyzję właściciela (umowy powierzenia) |
 | Kwalifikacja dostawcy serwera poczty portalu | rozdz. 3 tego rejestru i rozdz. 6 polityki opisują go jako odbiorcę technicznego. Jeżeli właściciel produktu uzna, że dostawca przechowuje wiadomości portalu na zlecenie Danaco, potrzebna będzie umowa z art. 28 RODO i zmiana obu dokumentów |
-| Wskazanie instrumentu przekazania poza EOG | CZ-6, CZ-7, CZ-8 i CZ-11 opisują przekazanie ogólnie (art. 30 ust. 1 lit. e RODO); instrument dochodzi z umów powierzenia ([DPA.md](DPA.md)) |
+| Wskazanie instrumentu przekazania poza EOG | „przekazanie treści do modelu”, „sprzedaż planów”, „powiadomienia” i „rozmowa głosowa” opisują przekazanie ogólnie (art. 30 ust. 1 lit. e RODO); instrument dochodzi z umów powierzenia ([DPA.md](DPA.md)) |
 | Rozstrzygnięcie, czy rozmowa głosowa ma iść przez Google | dziś decyduje o tym obecność pliku z kluczem, a nie osobne ustawienie; wyłączenie wymaga usunięcia klucza albo zmiany `NEXUS_VOICE_GOOGLE_KEY_FILE`. Bez świadomej decyzji właściciela produktu nagranie głosu trafia do Google przy każdej wypowiedzi |
 | Warunki usługi Google Cloud w zakresie wykorzystania przekazanych nagrań | rejestr nie rozstrzyga, co Google robi z nagraniem po rozpoznaniu; potrzebne potwierdzenie umową, tak jak przy Anthropic |
-| Zasoby z cudzych serwerów na stronach użytkowników | CZ-15: narzędzia (`site_fonts_local`, `site_vendor_assets`) zdejmują je na życzenie, a `site_publish` wymienia to, co zostało, zanim użytkownik potwierdzi publikację. Czego nadal nie ma: twardej blokady — użytkownik może opublikować stronę mimo ostrzeżenia. To świadomy wybór (strona jest jego), ale przed sprzedażą warto rozstrzygnąć, czy wystarczy |
+| Zasoby z cudzych serwerów na stronach użytkowników | „strona użytkownika”: narzędzia (`site_fonts_local`, `site_vendor_assets`) zdejmują je na życzenie, a `site_publish` wymienia to, co zostało, zanim użytkownik potwierdzi publikację. Czego nadal nie ma: twardej blokady — użytkownik może opublikować stronę mimo ostrzeżenia. To świadomy wybór (strona jest jego), ale przed sprzedażą warto rozstrzygnąć, czy wystarczy |
 | Inspektor ochrony danych | czeka na decyzję właściciela (umowy powierzenia) |
-| Ocena skutków dla ochrony danych | czeka na decyzję właściciela (umowy powierzenia): do rozważenia dla CZ-5, CZ-6, CZ-14 i CZ-17 ze względu na zakres materiałów przekazywanych agentowi |
+| Ocena skutków dla ochrony danych | czeka na decyzję właściciela (umowy powierzenia): do rozważenia dla „praca agenta na materiałach”, „przekazanie treści do modelu”, „wizerunek” i „zawartość ekranu telefonu” ze względu na zakres materiałów przekazywanych agentowi |
 
 ---
 

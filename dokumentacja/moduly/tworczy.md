@@ -103,7 +103,7 @@ i arkusze z CDN-ów, zdjęcia ze stocków — do katalogu `zewnetrzne/<serwer>/`
 odwołania. Rozróżniamy zasób od odsyłacza: `href` na `<link rel="stylesheet">` to arkusz
 do pobrania, `href` na `<a>` to cudza strona i zostaje. `rel="canonical"` też zostaje, ale
 jest zgłaszany osobno — wskazuje witrynę autora szablonu jako „prawdziwy adres” podstrony
-(24 z 81 szablonów kolekcji). Po co to wszystko: [rejestr czynności, CZ-15](../zgodnosc/REJESTR-CZYNNOSCI.md).
+(24 z 81 szablonów kolekcji). Po co to wszystko: [rejestr czynności, „strona użytkownika”](../zgodnosc/REJESTR-CZYNNOSCI.md).
 
 ## Obrazy
 

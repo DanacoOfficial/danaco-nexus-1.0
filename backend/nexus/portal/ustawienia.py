@@ -59,7 +59,7 @@ class PortalSettings:
     # czas odpowiedzi w potwierdzeniu dla nadawcy (pusty = bez obietnicy terminu).
     kontakt_zespol_adres: str = ""
     kontakt_czas_odpowiedzi: str = ""
-    # Po ilu dniach od odpowiedzi obsłużone zgłoszenie znika z bazy (okres CZ-4, decyzja D41);
+    # Po ilu dniach od odpowiedzi obsłużone zgłoszenie znika z bazy (okres przechowywania z rejestru czynności „formularz kontaktu”);
     # 0 = zgłoszenia zostają (bez decyzji niczego nie kasujemy).
     kontakt_przechowanie_dni: int = 0
 

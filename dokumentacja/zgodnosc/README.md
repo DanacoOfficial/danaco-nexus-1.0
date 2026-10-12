@@ -123,8 +123,8 @@ która dotyka ich treści, wymaga zmiany tam; Nexus nie ma własnej kopii tych t
 | Nowa tabela z `owner_id` albo zmiana zakresu rozdzielenia kont | [IZOLACJA-KONT.md](IZOLACJA-KONT.md), rejestr |
 | Nowy dostawca zewnętrzny (analityka, wysyłka, magazyn) | rejestr czynności, [DPA.md](DPA.md); polityka w Nexus Home |
 | Zmiana zakresu danych przekazywanych do Claude | rejestr czynności; polityka w Nexus Home |
-| Dodanie albo usunięcie klucza Google Cloud dla mowy (`voice_google_key_file`) | rejestr czynności (CZ-11), mapa danych |
-| Zmiana `NEXUS_CHMURA_URL` na adres poza serwerem Danaco | rejestr czynności (CZ-12), mapa danych |
+| Dodanie albo usunięcie klucza Google Cloud dla mowy (`voice_google_key_file`) | rejestr czynności, mapa danych |
+| Zmiana `NEXUS_CHMURA_URL` na adres poza serwerem Danaco | rejestr czynności, mapa danych |
 
 ## 5. Sprawy otwarte
 
@@ -138,7 +138,7 @@ które wymagają decyzji właściciela i opinii radcy prawnego, zanim Home je op
 | Umowy powierzenia przetwarzania | art. 28 RODO: z Anthropic, Google, Stripe i dostawcą serwera; stan i co zaakceptować opisuje [DPA.md](DPA.md) |
 | Inspektor ochrony danych | czy wyznaczony; polityka Home nie twierdzi ani że jest, ani że go nie ma |
 | Rodzaj konta Anthropic, na które zalogowany jest Claude Code CLI | od tego zależy, czy przekazane treści mogą posłużyć do rozwoju modeli |
-| Rozmowa głosowa przez Google Cloud | dziś rozstrzyga o tym obecność klucza Google serwera, a nie osobne ustawienie produktu (rejestr czynności, CZ-11) |
+| Rozmowa głosowa przez Google Cloud | dziś rozstrzyga o tym obecność klucza Google serwera, a nie osobne ustawienie produktu (rejestr czynności, „rozmowa głosowa”) |
 | Przegląd prawniczy całości | przytoczone przepisy i terminy wymagają potwierdzenia przez radcę prawnego przed publikacją |
 
 ---

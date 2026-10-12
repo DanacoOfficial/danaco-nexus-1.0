@@ -878,7 +878,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   `kroje/kroje.css` i podmienia odsyłacze — razem z `preconnect` do Google i `@import`
   w arkuszach. Rodzina spoza repozytorium (krój firmowy, płatny) zostaje bez zmian i wraca
   w wyniku. Rejestr narzędzi: 98 → 99. Rejestr czynności przetwarzania dostał pozycję
-  **CZ-15** (strona opublikowana pod `/s/<adres>/`): kto jest administratorem wobec
+  **„strona użytkownika”** (strona opublikowana pod `/s/<adres>/`): kto jest administratorem wobec
   odwiedzających, jakie dane wychodzą przy odwołaniach do cudzych serwerów i czym to
   ograniczamy.
 - **Szablony aplikacji przestały być niewidoczne (`app_templates`, `app_from_template`).**
@@ -1285,7 +1285,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   Testy: `extension/testy/przybornik.test.ts`, `backend/tests/test_przybornik.py`.
 - **Rozpoznawanie twarzy** (`find_faces`): wykrywanie twarzy i grupowanie zdjęć tej samej
   osoby — do porządkowania archiwum rodzinnego. Czynność jest opisana w rejestrze RODO
-  (CZ-14) wraz z dwiema sprawami do zamknięcia przed wejściem do sklepów z aplikacjami:
+  wraz z dwiema sprawami do zamknięcia przed wejściem do sklepów z aplikacjami:
   licencją modeli InsightFace i podstawą przetwarzania danych biometrycznych.
 - **Trzy sposoby mówienia do Nexusa.** Obok pisania i rozmowy głosowej doszło dyktowanie:
   mikrofon w polu wiadomości nagrywa wypowiedź, a rozpoznany tekst dopisuje się do tego, co
@@ -1801,7 +1801,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   i cudzy adres kanoniczny były zgłaszane przy wstawianiu szablonu — czyli kilkanaście kroków
   przed publikacją, gdy jeszcze nikogo nie dotyczyły. `site_publish` sprawdza to teraz
   ponownie i oddaje w polu `do_sprzatniecia`, z poleceniem wymienienia tego użytkownikowi,
-  zanim kliknie potwierdzenie. Rejestr czynności (CZ-15) mówił, że takiej kontroli brakuje;
+  zanim kliknie potwierdzenie. Rejestr czynności mówił, że takiej kontroli brakuje;
   ten brak jest zamknięty.
 - **Cudzy adres kanoniczny w szablonie jest zgłaszany.** 24 z 81 zbudowanych szablonów
   kolekcji ma w podstronach `<link rel="canonical">` albo `og:url` wskazujący witrynę
@@ -1928,7 +1928,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   wnoszą do Nexusa dane osób, które nie zawarły z Danaco umowy: rozpoznawanie twarzy,
   czytanie stron przez dodatek, szkice odpowiedzi na SMS i zawartość ekranu telefonu.
   Decyzja właściciela: **administratorem jest użytkownik**, Danaco jest podmiotem
-  przetwarzającym. Zapisane w rejestrze (CZ-14, CZ-16, CZ-17) i w dokumencie zgodności
+  przetwarzającym. Zapisane w rejestrze („wizerunek”, „szkice SMS”, „zawartość ekranu telefonu”) i w dokumencie zgodności
   (§6.3c) razem ze skutkami: umowa powierzenia dla klientów biznesowych, wyłączenie
   „na użytek własny” dla konsumentów i obowiązki z art. 28 oraz art. 30 ust. 2.
 
@@ -1975,7 +1975,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   otwierający panel Nexusa nad dowolną inną aplikacją; przycisk „ekran” wysyła do asystenta
   zrzut ekranu (zgoda systemowa za każdym razem) i/lub tekst odczytany przez opcjonalną
   usługę dostępności. Ani polityka, ani rejestr o tym nie mówiły. To najszersza kategoria
-  danych w produkcie — na ekranie może być dosłownie wszystko. Dopisany **CZ-17**
+  danych w produkcie — na ekranie może być dosłownie wszystko. Dopisany **„zawartość ekranu telefonu”**
   i §6.3b z gotowym brzmieniem akapitu polityki. Przegląd całego manifestu przy okazji:
   czternaście uprawnień, wszystkie faktycznie używane — problemem nie był nadmiar
   uprawnień, tylko brak opisu trzech z nich w dokumentach.
@@ -1987,7 +1987,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   ale **nie było jej ani w polityce prywatności, ani w rejestrze czynności** — słowo „SMS”
   nie padało w `docs/zgodnosc/` ani razu. Treść wiadomości to dane osobowe nadawcy, który
   z Danaco umowy nie zawierał, a bywa, że dane szczególnej kategorii. Dopisany wpis
-  **CZ-16** do rejestru i §6.3a do dokumentu zgodności, z gotowym brzmieniem akapitu
+  **„szkice SMS”** do rejestru i §6.3a do dokumentu zgodności, z gotowym brzmieniem akapitu
   polityki do zatwierdzenia. Poprawiony też mylący komentarz w `SmsReader.kt` („nic nie
   jest zapisywane ani wysyłane” — prawda o tym pliku, nieprawda o funkcji).
 

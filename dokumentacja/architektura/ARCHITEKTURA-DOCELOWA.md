@@ -479,7 +479,7 @@ i to, czy była zgoda. Zapis nie przerywa opisywanego działania; wyjątek: cofn
 w tej samej transakcji. Wpisów nie zmienia się (wyzwalacz PostgreSQL odrzuca każdy `UPDATE`) i nie usuwa, z jednym
 wyjątkiem: **usunięcie konta (decyzja właściciela 35) usuwa natychmiast także wpisy dziennika tego konta**. Retencji
 czasowej dziennika nie ma; decyzja otwarta o retencji i losie wpisów po usunięciu konta jest zamknięta tą decyzją
-(rejestr czynności CZ-19).
+(rejestr czynności „dziennik audytowy”).
 
 Wyjątek jest wąski i kontrolowany (rewizja `0008`, `audyt.usun_wpisy_konta`): funkcja wyzwalacza dopuszcza `DELETE`
 wiersza tylko wtedy, gdy zmienna transakcji `nexus.usuwanie_konta` jest równa `owner_id` tego wiersza. Zmienną ustawia
