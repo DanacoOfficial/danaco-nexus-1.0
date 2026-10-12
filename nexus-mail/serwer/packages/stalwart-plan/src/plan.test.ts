@@ -65,7 +65,6 @@ function baseEnvironment(): PlanEnvironmentInput {
       maxMessageSizeBytes: 52_428_800,
       maxRecipients: 100,
       futureReleaseMaxDays: 30,
-      outbound: { perHour: 100, perDay: 400, newAccountPerDay: 30, newAccountList: 'new-accounts' },
     },
     spam: { greylistMinutes: 0, scoreSpam: 5, scoreReject: 15, rulesUrl: null },
     systemAccounts: [
@@ -355,17 +354,9 @@ describe('buildPlan', () => {
     });
   });
 
-  it('throttles recipients per account and stricter for new accounts', () => {
-    const throttle = find('MtaInboundThrottle') as { value: Record<string, Record<string, unknown>> };
-    expect(throttle.value['throttle-account-hour']).toMatchObject({
-      rate: { count: 100, period: 3_600_000 },
-    });
-    expect(throttle.value['throttle-new-account-day']).toMatchObject({
-      rate: { count: 30, period: 86_400_000 },
-      match: {
-        else: "!is_empty(authenticated_as) && !is_empty(rcpt) && key_exists('new-accounts', authenticated_as)",
-      },
-    });
+  it('sets no sending or receiving limit per account and removes the ones of earlier plans (decision 37)', () => {
+    expect(find('MtaInboundThrottle')).toMatchObject({ '@type': 'reconcile', value: {} });
+    expect(JSON.stringify(find('MtaInboundThrottle'))).not.toContain('rate');
   });
 
   it('wires the antivirus milter at the DATA stage and fails closed', () => {

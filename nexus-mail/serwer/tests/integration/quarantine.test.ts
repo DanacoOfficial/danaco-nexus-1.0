@@ -161,7 +161,7 @@ describe('quarantine with Stalwart', () => {
     held = await createMailbox(admin, 'qua-held', 'example.com');
     for (const mailbox of [regular, held]) {
       await pool.query(
-        "INSERT INTO mailboxes (id, address, domain, kind, owner_subject, legal_hold, probation_until) VALUES ($1, $2, 'example.com', 'user', 'sub-quarantine', false, NULL)",
+        "INSERT INTO mailboxes (id, address, domain, kind, owner_subject, legal_hold) VALUES ($1, $2, 'example.com', 'user', 'sub-quarantine', false)",
         [mailbox.id, mailbox.address],
       );
     }

@@ -39,7 +39,6 @@ export interface MailboxRow {
   kind: MailboxKind;
   ownerSubject: string | null;
   legalHold: boolean;
-  probationUntil: Date | null;
 }
 
 export type SharedRights = 'read' | 'read-send';
@@ -57,31 +56,6 @@ export interface RetentionMailboxRow {
   legalHold: boolean;
   organizationId: string;
   retentionDays: number;
-}
-
-export type LimitScope = 'organization' | 'mailbox';
-
-/** Sending limits; `null` keeps the platform default of that limit. */
-export interface SendingLimits {
-  dailyRecipients: number | null;
-  maxMessageBytes: number | null;
-  maxRecipients: number | null;
-}
-
-export const NO_LIMITS: SendingLimits = { dailyRecipients: null, maxMessageBytes: null, maxRecipients: null };
-
-interface LimitColumns {
-  daily_recipients: number | null;
-  max_message_bytes: number | null;
-  max_recipients: number | null;
-}
-
-/** A stored limit with the sender addresses (mailbox) or domains (organization) it applies to. */
-export interface SendingLimitTarget {
-  scope: LimitScope;
-  id: string;
-  senders: string[];
-  limits: SendingLimits;
 }
 
 /** A sign-in failure, ban or abuse event reported by the mail server (ADR-0093). */
@@ -235,6 +209,35 @@ export class ControlPlaneStore {
     );
   }
 
+  async deleteAuditOfActor(actor: string): Promise<void> {
+    await this.db.query('DELETE FROM audit_log WHERE actor = $1', [actor]);
+  }
+
+  /**
+   * Removes what the control plane still holds about a deleted Nexus Home account once its mailboxes, keys,
+   * groups and domains are gone (decision 35, ADR-0102): device registrations for push, the logout mark, the
+   * account row, the entries of the audit log and the message trace that name the person or one of the
+   * addresses, and the security log lines about them. The reservation of the freed addresses stays (see
+   * `releaseAddress`): it names no person and keeps their old mail from reaching a new owner.
+   */
+  async deleteAccountRecords(subject: string, addresses: readonly string[]): Promise<void> {
+    await this.db.query('DELETE FROM push_devices WHERE owner_subject = $1', [subject]);
+    await this.db.query('DELETE FROM session_revocations WHERE subject = $1', [subject]);
+    await this.db.query('DELETE FROM mail_accounts WHERE subject = $1', [subject]);
+    await this.db.query('DELETE FROM audit_log WHERE actor = $1 OR target = $1', [subject]);
+    for (const address of addresses.map((entry) => entry.toLowerCase())) {
+      const localPart = address.slice(0, address.lastIndexOf('@'));
+      await this.db.query('DELETE FROM audit_log WHERE lower(actor) = $1 OR lower(target) = $1', [address]);
+      await this.db.query('DELETE FROM message_trace WHERE lower(sender) = $1 OR lower(recipient) = $1', [
+        address,
+      ]);
+      await this.db.query('DELETE FROM security_events WHERE lower(account) = $1 OR lower(account) = $2', [
+        address,
+        localPart,
+      ]);
+    }
+  }
+
   // Organizations
 
   async organizations(): Promise<{ id: string; name: string }[]> {
@@ -260,79 +263,6 @@ export class ControlPlaneStore {
       retentionDays,
     ]);
     return Number(result.rowCount) > 0;
-  }
-
-  // Sending limits
-
-  async sendingLimits(scope: LimitScope, scopeId: string): Promise<SendingLimits> {
-    const { rows } = await this.db.query<LimitColumns>(
-      `SELECT daily_recipients, max_message_bytes, max_recipients
-       FROM sending_limits WHERE scope = $1 AND scope_id = $2`,
-      [scope, scopeId],
-    );
-    return rows[0] ? ControlPlaneStore.limits(rows[0]) : { ...NO_LIMITS };
-  }
-
-  /** Stores the limits; a row without any limit would only repeat the defaults, so it is removed. */
-  async setSendingLimits(scope: LimitScope, scopeId: string, limits: SendingLimits): Promise<void> {
-    if (Object.values(limits).every((value) => value === null)) {
-      await this.db.query('DELETE FROM sending_limits WHERE scope = $1 AND scope_id = $2', [scope, scopeId]);
-      return;
-    }
-    await this.db.query(
-      `INSERT INTO sending_limits (scope, scope_id, daily_recipients, max_message_bytes, max_recipients, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       ON CONFLICT (scope, scope_id) DO UPDATE SET daily_recipients = EXCLUDED.daily_recipients,
-         max_message_bytes = EXCLUDED.max_message_bytes, max_recipients = EXCLUDED.max_recipients,
-         updated_at = EXCLUDED.updated_at`,
-      [scope, scopeId, limits.dailyRecipients, limits.maxMessageBytes, limits.maxRecipients, this.clock()],
-    );
-  }
-
-  /** Every stored limit with the sender addresses or domains it covers, mailbox limits first. */
-  async sendingLimitTargets(): Promise<SendingLimitTarget[]> {
-    const mailboxes = await this.db.query<LimitColumns & { address: string }>(
-      `SELECT m.address, l.daily_recipients, l.max_message_bytes, l.max_recipients
-       FROM sending_limits l JOIN mailboxes m ON m.id = l.scope_id
-       WHERE l.scope = 'mailbox' ORDER BY m.address`,
-      [],
-    );
-    const organizations = await this.db.query<LimitColumns & { organization_id: string; domain: string }>(
-      `SELECT l.scope_id AS organization_id, d.name AS domain, l.daily_recipients, l.max_message_bytes,
-         l.max_recipients
-       FROM sending_limits l JOIN domains d ON d.organization_id::text = l.scope_id
-       WHERE l.scope = 'organization' ORDER BY l.scope_id, d.name`,
-      [],
-    );
-    const grouped = new Map<string, SendingLimitTarget>();
-    for (const row of organizations.rows) {
-      const found = grouped.get(row.organization_id);
-      if (found) found.senders.push(row.domain);
-      else
-        grouped.set(row.organization_id, {
-          scope: 'organization',
-          id: row.organization_id,
-          senders: [row.domain],
-          limits: ControlPlaneStore.limits(row),
-        });
-    }
-    return [
-      ...mailboxes.rows.map((row): SendingLimitTarget => ({
-        scope: 'mailbox',
-        id: row.address,
-        senders: [row.address],
-        limits: ControlPlaneStore.limits(row),
-      })),
-      ...grouped.values(),
-    ];
-  }
-
-  private static limits(row: LimitColumns): SendingLimits {
-    return {
-      dailyRecipients: row.daily_recipients,
-      maxMessageBytes: row.max_message_bytes,
-      maxRecipients: row.max_recipients,
-    };
   }
 
   /** Whether any mailbox is under legal hold. */
@@ -579,17 +509,9 @@ export class ControlPlaneStore {
 
   async insertMailbox(mailbox: MailboxRow): Promise<void> {
     await this.db.query(
-      `INSERT INTO mailboxes (id, address, domain, kind, owner_subject, legal_hold, probation_until)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [
-        mailbox.id,
-        mailbox.address,
-        mailbox.domain,
-        mailbox.kind,
-        mailbox.ownerSubject,
-        mailbox.legalHold,
-        mailbox.probationUntil,
-      ],
+      `INSERT INTO mailboxes (id, address, domain, kind, owner_subject, legal_hold)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [mailbox.id, mailbox.address, mailbox.domain, mailbox.kind, mailbox.ownerSubject, mailbox.legalHold],
     );
   }
 
@@ -600,7 +522,6 @@ export class ControlPlaneStore {
     kind: MailboxKind;
     owner_subject: string | null;
     legal_hold: boolean;
-    probation_until: Date | null;
   }): MailboxRow {
     return {
       id: row.id,
@@ -609,13 +530,12 @@ export class ControlPlaneStore {
       kind: row.kind,
       ownerSubject: row.owner_subject,
       legalHold: row.legal_hold,
-      probationUntil: row.probation_until === null ? null : asDate(row.probation_until),
     };
   }
 
   async mailbox(id: string): Promise<MailboxRow | null> {
     const { rows } = await this.db.query<Parameters<typeof ControlPlaneStore.mailboxRow>[0]>(
-      'SELECT id, address, domain, kind, owner_subject, legal_hold, probation_until FROM mailboxes WHERE id = $1',
+      'SELECT id, address, domain, kind, owner_subject, legal_hold FROM mailboxes WHERE id = $1',
       [id],
     );
     return rows[0] ? ControlPlaneStore.mailboxRow(rows[0]) : null;
@@ -624,7 +544,7 @@ export class ControlPlaneStore {
   /** Mailboxes in the domains of an organization, ordered by address. */
   async organizationMailboxes(organizationId: string): Promise<MailboxRow[]> {
     const { rows } = await this.db.query<Parameters<typeof ControlPlaneStore.mailboxRow>[0]>(
-      `SELECT m.id, m.address, m.domain, m.kind, m.owner_subject, m.legal_hold, m.probation_until
+      `SELECT m.id, m.address, m.domain, m.kind, m.owner_subject, m.legal_hold
        FROM mailboxes m JOIN domains d ON d.name = m.domain
        WHERE d.organization_id = $1 ORDER BY m.address`,
       [organizationId],
@@ -634,7 +554,7 @@ export class ControlPlaneStore {
 
   async mailboxesOf(ownerSubject: string): Promise<MailboxRow[]> {
     const { rows } = await this.db.query<Parameters<typeof ControlPlaneStore.mailboxRow>[0]>(
-      `SELECT id, address, domain, kind, owner_subject, legal_hold, probation_until
+      `SELECT id, address, domain, kind, owner_subject, legal_hold
        FROM mailboxes WHERE owner_subject = $1 ORDER BY address`,
       [ownerSubject],
     );
@@ -662,22 +582,7 @@ export class ControlPlaneStore {
     await this.db.query('UPDATE mailboxes SET legal_hold = $2 WHERE id = $1', [id, legalHold]);
   }
 
-  /** Mailboxes whose probation ended; the caller removes them from the throttle list. */
-  async endedProbations(now: Date): Promise<MailboxRow[]> {
-    const { rows } = await this.db.query<Parameters<typeof ControlPlaneStore.mailboxRow>[0]>(
-      `SELECT id, address, domain, kind, owner_subject, legal_hold, probation_until
-       FROM mailboxes WHERE probation_until IS NOT NULL AND probation_until <= $1`,
-      [now],
-    );
-    return rows.map((row) => ControlPlaneStore.mailboxRow(row));
-  }
-
-  async clearProbation(id: string): Promise<void> {
-    await this.db.query('UPDATE mailboxes SET probation_until = NULL WHERE id = $1', [id]);
-  }
-
   async deleteMailbox(id: string): Promise<void> {
-    await this.db.query('DELETE FROM sending_limits WHERE scope = $1 AND scope_id = $2', ['mailbox', id]);
     await this.db.query('DELETE FROM mailboxes WHERE id = $1', [id]);
   }
 
@@ -817,7 +722,12 @@ export class ControlPlaneStore {
     }
   }
 
-  async securityEvents(query: { from: Date; to: Date; limit: number; remoteIp?: string }): Promise<SecurityEvent[]> {
+  async securityEvents(query: {
+    from: Date;
+    to: Date;
+    limit: number;
+    remoteIp?: string;
+  }): Promise<SecurityEvent[]> {
     const { rows } = await this.db.query<{
       at: Date;
       event: string;

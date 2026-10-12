@@ -118,8 +118,9 @@ describe('control plane with Stalwart', () => {
     expect(aliases.body['aliases']).toEqual([`${aliasPart}@example.com`]);
     expect((await admin.account(id))?.aliases.map((alias) => alias.name)).toEqual([aliasPart]);
 
+    // Decision 37: no throttle list for new mailboxes.
     const keys = await admin.lookupKeys('new-accounts');
-    expect(keys.map((key) => key.key)).toContain(`${localPart}@example.com`);
+    expect(keys.map((key) => key.key)).not.toContain(`${localPart}@example.com`);
   });
 
   it('records signed delivery events from the Stalwart webhook as message trace', async () => {

@@ -1,9 +1,4 @@
-import {
-  type JunkEmailSummary,
-  type MailboxAccount,
-  type SendingLimitRule,
-  StalwartError,
-} from '@nexus-mail/stalwart-client';
+import { type JunkEmailSummary, type MailboxAccount, StalwartError } from '@nexus-mail/stalwart-client';
 
 interface FakeAccount {
   id: string;
@@ -268,14 +263,6 @@ export class FakeStalwart {
   async removeLookupKey(namespace: string, key: string): Promise<void> {
     this.check();
     this.lookup.get(namespace)?.delete(key);
-  }
-
-  /** The rules last pushed to the server, in order. */
-  sendingLimitRules: SendingLimitRule[] = [];
-
-  async applySendingLimits(rules: readonly SendingLimitRule[]): Promise<void> {
-    this.check();
-    this.sendingLimitRules = [...rules];
   }
 
   async reloadLookupStores(): Promise<void> {

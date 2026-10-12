@@ -1,0 +1,146 @@
+import { Body, Controller, HttpCode, Logger, Param, Post, Res, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiSecurity, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { z } from 'zod';
+import { ControlPlaneStore } from '../database/store.js';
+import { Actor, BodySchema, parse } from '../http.js';
+import { AccountPurgeService } from '../mailboxes/account-purge.service.js';
+import { MailboxesService } from '../mailboxes/mailboxes.service.js';
+import { DomainProblem } from '../problem.js';
+import { HomeEventGuard, HomeServiceGuard } from '../service-auth.js';
+
+const SUBJECT = /^[A-Za-z0-9_.:@-]{1,200}$/;
+
+/** Body of the contract `umowy/skrzynki` (Nexus Home): the part of the address before `@`. */
+const CreateMailboxSchema = z.strictObject({
+  nazwa: z.string().min(3).max(40),
+  nazwa_wyswietlana: z.string().min(1).max(200).optional(),
+});
+
+export interface AccountMailbox {
+  id: string;
+  adres: string;
+  sub: string;
+}
+
+function requireSubject(subject: string): string {
+  if (!SUBJECT.test(subject)) throw new DomainProblem(400, 'invalid-subject', 'The subject is malformed');
+  return subject;
+}
+
+/**
+ * Creation of the personal mailbox for Nexus Home (ADR-0100, decisions 33 and 34). Home owns the account and
+ * calls this once at registration; the bearer token is `HOME_SERVICE_TOKENS`. The gateway does not publish the
+ * route (loopback only).
+ */
+@ApiTags('service')
+@ApiBearerAuth()
+@UseGuards(HomeServiceGuard)
+@Controller('v1/service/accounts')
+export class ServiceAccountsController {
+  constructor(private readonly mailboxes: MailboxesService) {}
+
+  /**
+   * Creates `<nazwa>@nexus.mail.pl` for the account: 201 with the mailbox, or 200 with the existing one when the
+   * account already has a mailbox of that name. 409 `konto_ma_skrzynke` when it has one of another name,
+   * 409 `adres_zajety` when the address belongs to someone else or is reserved, 422 `nazwa_niezgodna` when the
+   * name breaks the address rules. No quota depends on the plan and no sending limit is set (decision 37).
+   */
+  @Post(':sub/mailbox')
+  @ApiOperation({
+    summary: 'Personal mailbox of a Nexus Home account (contract umowy/skrzynki, zalozSkrzynkeKonta)',
+    description:
+      'Creates <nazwa>@nexus.mail.pl for the account, idempotent per account. Bearer token HOME_SERVICE_TOKENS; ' +
+      'loopback only, the gateway does not publish the route.',
+  })
+  @ApiResponse({ status: 200, description: 'The account already had this mailbox.' })
+  @ApiResponse({ status: 201, description: 'Mailbox created.' })
+  @ApiResponse({ status: 400, description: 'Body or sub malformed.' })
+  @ApiResponse({ status: 401, description: 'Wrong service token.' })
+  @ApiResponse({
+    status: 409,
+    description: 'adres_zajety (taken, reserved, kept after a deletion) or konto_ma_skrzynke (another name).',
+  })
+  @ApiResponse({ status: 422, description: 'nazwa_niezgodna: the name breaks the address rules.' })
+  @ApiResponse({ status: 429, description: 'Request limit spent (Retry-After).' })
+  @BodySchema(CreateMailboxSchema)
+  async createMailbox(
+    @Param('sub') sub: string,
+    @Body() body: unknown,
+    @Actor() actor: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<AccountMailbox> {
+    const subject = requireSubject(sub);
+    const input = parse(CreateMailboxSchema, body);
+    const result = await this.mailboxes.createForAccount(
+      subject,
+      input.nazwa,
+      actor,
+      input.nazwa_wyswietlana,
+    );
+    response.status(result.created ? 201 : 200).setHeader('cache-control', 'no-store');
+    return { id: result.mailbox.id, adres: result.mailbox.address, sub: subject };
+  }
+}
+
+const AccountEventSchema = z.object({
+  id: z.uuid(),
+  zdarzenie: z.enum(['konto_usuniete', 'dane_ponad_plan_do_usuniecia']),
+  sub: z.string().regex(SUBJECT),
+  czas: z.string().min(1).max(64).optional(),
+  plan_docelowy: z.string().max(64).optional(),
+  limity: z.record(z.string(), z.unknown()).optional(),
+});
+
+/**
+ * Account events of Nexus Home (contract `umowy/konta`, webhook `zdarzeniaKonta`; ADR-0102, ADR-0103). Home
+ * posts to this loopback address with `X-Nexus-Sekret` and repeats until it gets 200, so the handling is
+ * idempotent: a repeated event finds nothing left to remove.
+ */
+@ApiTags('service')
+@ApiSecurity('home-event-secret')
+@UseGuards(HomeEventGuard)
+@Controller('wewnetrzne/zdarzenia-konta')
+export class AccountEventsController {
+  private readonly logger = new Logger(AccountEventsController.name);
+
+  constructor(
+    private readonly purge: AccountPurgeService,
+    private readonly store: ControlPlaneStore,
+  ) {}
+
+  @Post()
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Account event of Nexus Home (contract umowy/konta, zdarzeniaKonta)',
+    description:
+      'konto_usuniete: everything of the account is removed at once, the audit log included. ' +
+      'dane_ponad_plan_do_usuniecia: nothing is removed, the free plan includes mail. Loopback only.',
+  })
+  @ApiResponse({ status: 200, description: 'Executed (or already executed).' })
+  @ApiResponse({ status: 401, description: 'Wrong secret.' })
+  @ApiResponse({
+    status: 409,
+    description: 'legal-hold: a mailbox is under legal hold; Home repeats the event.',
+  })
+  @ApiResponse({ status: 422, description: 'Unknown event or missing field.' })
+  @BodySchema(AccountEventSchema)
+  async receive(@Body() body: unknown, @Actor() actor: string): Promise<{ id: string; wykonano: true }> {
+    const parsed = AccountEventSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new DomainProblem(422, 'zdarzenie_niepoprawne', 'The event is unknown or incomplete');
+    }
+    const event = parsed.data;
+    if (event.zdarzenie === 'konto_usuniete') {
+      // Everything of the account goes at once, the audit log included (decision 35). A legal hold answers 409
+      // and Home tries again, because the removal is an obligation.
+      const removed = await this.purge.purge(event.sub, actor);
+      this.logger.log({ event: 'account-event', id: event.id, kind: event.zdarzenie, ...removed });
+    } else {
+      // The free plan includes the mailbox and its mail and Nexus Mail holds no paid data: nothing is removed.
+      await this.store.audit({ actor, action: 'account.over-plan-data', target: 'account' });
+      this.logger.log({ event: 'account-event', id: event.id, kind: event.zdarzenie, removed: 0 });
+    }
+    return { id: event.id, wykonano: true };
+  }
+}

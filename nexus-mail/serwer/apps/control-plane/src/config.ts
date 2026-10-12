@@ -53,6 +53,41 @@ const fields = z.object({
     )
     .pipe(z.array(secret)),
   /**
+   * Bearer tokens of Nexus Home for the routes `/v1/service/accounts/{sub}/…` (ADR-0100): creating the personal
+   * mailbox of a new account and deleting the data of a removed one. They open those routes only; empty means
+   * Home cannot create mailboxes.
+   */
+  HOME_SERVICE_TOKENS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((token) => token.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(secret)),
+  /**
+   * Secrets of Nexus Home for its account events at `/wewnetrzne/zdarzenia-konta`, sent in the header
+   * `X-Nexus-Sekret` (ADR-0102): account deleted, data above the free plan. Empty means the route answers 401.
+   */
+  HOME_EVENT_SECRETS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((token) => token.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(secret)),
+  /** Domain of the personal addresses of Nexus Home accounts: `<login>@<domain>` (decision 33 of the owner). */
+  PERSONAL_MAIL_DOMAIN: z
+    .string()
+    .min(3)
+    .default('nexus.mail.pl')
+    .transform((value) => value.trim().toLowerCase()),
+  /**
    * Directory with `latest.json`, the manifest of the desktop release (ADR-0079). Without it the update route
    * answers 404 and the app switches update checks off.
    */
@@ -117,12 +152,6 @@ const fields = z.object({
    * or the certificate key changes at every renewal: a pinned key that no longer matches stops delivery.
    */
   DANE_CERTIFICATE_PATH: blankAsMissing(z.string().min(1).optional()),
-  /**
-   * Cloudflare Turnstile (ADR-0094): the secret key verifies the token of the widget when a mailbox is created.
-   * Without it the check is off. `TURNSTILE_SITE_KEY` is the public key the widget in Account Center uses.
-   */
-  TURNSTILE_SECRET_KEY: blankAsMissing(z.string().min(16).optional()),
-  TURNSTILE_SITE_KEY: blankAsMissing(z.string().min(1).max(200).optional()),
   MAIL_HOST: z.string().min(3).default('mail.danaco-nexus.pl'),
   WEB_HOST: z.string().min(3).default('mail.danaco-nexus.pl'),
   MAIL_HOST_IPV4: list(z.ipv4()),
@@ -141,18 +170,12 @@ const fields = z.object({
       }
       return { host: match[1], port: Number(match[2]) };
     }),
-  /** Server lookup list that applies the stricter new-account sending limit (see the Stalwart plan). */
-  NEW_ACCOUNT_LIST: z
-    .string()
-    .regex(/^[a-z][a-z0-9-]*$/)
-    .default('new-accounts'),
-  PROBATION_DAYS: z.coerce.number().int().min(0).default(14),
   ADDRESS_GRACE_DAYS: z.coerce.number().int().min(0).default(365),
-  DEFAULT_QUOTA_BYTES: z.coerce
-    .number()
-    .int()
-    .positive()
-    .default(15 * 1024 ** 3),
+  /**
+   * Storage quota of a new mailbox in bytes. 0 (the default) means no quota: the plan of the account does not
+   * limit the mailbox (decision 37 of the owner, ADR-0101); the disk of the host is the only bound.
+   */
+  DEFAULT_QUOTA_BYTES: z.coerce.number().int().min(0).default(0),
   TRACE_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
   /** Messages destroyed per request by the organization mail retention job. */
   RETENTION_BATCH_SIZE: z.coerce.number().int().min(1).max(5000).default(500),
@@ -172,14 +195,6 @@ const fields = z.object({
         .map((entry) => entry.trim().toLowerCase())
         .filter(Boolean),
     ),
-  /** Mailboxes one person may create themselves. */
-  SELF_SERVICE_MAX_MAILBOXES: z.coerce.number().int().min(0).max(100).default(3),
-  /**
-   * Lower limit for people who first used Nexus Mail less than NEW_ACCOUNT_DAYS ago, which spam
-   * campaigns do in bulk with fresh accounts.
-   */
-  NEW_ACCOUNT_MAX_MAILBOXES: z.coerce.number().int().min(0).max(100).default(1),
-  NEW_ACCOUNT_DAYS: z.coerce.number().int().min(0).max(365).default(7),
   /** Groups (distribution lists) one person may create, and members of each. */
   SELF_SERVICE_MAX_LISTS: z.coerce.number().int().min(0).max(100).default(5),
   SELF_SERVICE_MAX_LIST_MEMBERS: z.coerce.number().int().min(1).max(5000).default(100),

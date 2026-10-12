@@ -29,7 +29,6 @@ export interface MailboxView {
   kind: MailboxRow['kind'];
   ownerSubject: string | null;
   legalHold: boolean;
-  probationUntil: string | null;
   usedBytes: number;
   quotaBytes: number;
   suspended: boolean;
@@ -121,7 +120,6 @@ export class MailboxesService {
       kind: row.kind,
       ownerSubject: row.ownerSubject,
       legalHold: row.legalHold,
-      probationUntil: row.probationUntil?.toISOString() ?? null,
       usedBytes: account?.usedBytes ?? 0,
       quotaBytes: account?.quotaBytes ?? 0,
       suspended: account?.suspended ?? false,
@@ -146,9 +144,8 @@ export class MailboxesService {
   }
 
   /**
-   * Creates the mailbox on the mail server before the first login (ADR-0008) and puts it on the
-   * new-account throttle list for the probation period, which protects the IP reputation from
-   * freshly registered spam accounts.
+   * Creates a personal mailbox on the mail server before the first login (ADR-0008). Only the service route
+   * of Nexus Home reaches it (ADR-0100); there is no new-account throttling or probation (decision 37).
    */
   async create(input: CreateMailboxInput, actor: string): Promise<MailboxView> {
     const address = await this.requireAvailable(input.localPart, input.domain);
@@ -159,10 +156,6 @@ export class MailboxesService {
       quotaBytes: input.quotaBytes ?? this.config.DEFAULT_QUOTA_BYTES,
       ...(input.displayName ? { description: input.displayName } : {}),
     });
-    const probationUntil =
-      this.config.PROBATION_DAYS > 0
-        ? new Date(this.clock().getTime() + this.config.PROBATION_DAYS * DAY_MS)
-        : null;
     await this.recordCreated(id, {
       id,
       address,
@@ -170,23 +163,95 @@ export class MailboxesService {
       kind: 'user',
       ownerSubject: input.ownerSubject,
       legalHold: false,
-      probationUntil,
     });
     // The first mailbox of an account becomes the address it signs in to mail with (ADR-0022).
     if ((await this.store.primaryMailboxId(input.ownerSubject)) === null)
       await this.store.setPrimaryMailbox(input.ownerSubject, id);
-    if (probationUntil) {
-      await this.stalwart.addLookupKey(this.config.NEW_ACCOUNT_LIST, address);
-      await this.stalwart.reloadLookupStores();
-    }
     await this.store.audit({ actor, action: 'mailbox.create', target: address, details: { id } });
     return this.get(id);
+  }
+
+  private readonly accountCreations = new Map<string, Promise<{ mailbox: MailboxView; created: boolean }>>();
+
+  /**
+   * The personal mailbox of a Nexus Home account (ADR-0100, decisions 33 and 34): `<login>@PERSONAL_MAIL_DOMAIN`.
+   * Idempotent per account: when the account already has a personal mailbox it is returned (`created` false)
+   * and nothing changes, so Home may repeat the call after any failure. Calls for one account run one after
+   * another, so a retry that overlaps the first request cannot create a second mailbox.
+   */
+  createForAccount(
+    ownerSubject: string,
+    login: string,
+    actor: string,
+    displayName?: string,
+  ): Promise<{ mailbox: MailboxView; created: boolean }> {
+    const running = this.accountCreations.get(ownerSubject);
+    const next: Promise<{ mailbox: MailboxView; created: boolean }> = (running ?? Promise.resolve())
+      .catch(() => undefined)
+      .then(async () => {
+        const localPart = normalizeLocalPart(login);
+        const address = `${localPart}@${this.config.PERSONAL_MAIL_DOMAIN}`;
+        const existing = (await this.store.mailboxesOf(ownerSubject)).find((row) => row.kind === 'user');
+        if (existing) {
+          if (existing.address !== address) {
+            throw new DomainProblem(
+              409,
+              'konto_ma_skrzynke',
+              'The account already has a mailbox',
+              undefined,
+              {
+                address: existing.address,
+              },
+            );
+          }
+          return { mailbox: await this.get(existing.id), created: false };
+        }
+        const rejection = checkLocalPart(localPart);
+        if (rejection) {
+          // A name that is taken by role or looks like one is a clash (409); a malformed one breaks the rules (422).
+          const clash = rejection === 'reserved' || rejection === 'confusable';
+          throw new DomainProblem(
+            clash ? 409 : 422,
+            clash ? 'adres_zajety' : 'nazwa_niezgodna',
+            clash ? 'Address not available' : 'The name does not follow the address rules',
+            REJECTION_MESSAGES[rejection],
+            { address, reasonCode: rejection },
+          );
+        }
+        if (await this.store.isAddressTaken(address, this.clock())) {
+          throw new DomainProblem(
+            409,
+            'adres_zajety',
+            'Address not available',
+            'This address is not available.',
+            {
+              address,
+              reasonCode: 'taken',
+            },
+          );
+        }
+        const mailbox = await this.create(
+          {
+            localPart: login,
+            domain: this.config.PERSONAL_MAIL_DOMAIN,
+            ownerSubject,
+            ...(displayName ? { displayName } : {}),
+          },
+          actor,
+        );
+        return { mailbox, created: true };
+      })
+      .finally(() => {
+        if (this.accountCreations.get(ownerSubject) === next) this.accountCreations.delete(ownerSubject);
+      });
+    this.accountCreations.set(ownerSubject, next);
+    return next;
   }
 
   /**
    * Creates a shared mailbox: a group account on the mail server without an owner or a password,
    * used by members through folder sharing (ADR-0030). An administrator creates it in a verified
-   * domain, so it skips the new-account probation. Role names (`biuro`, `kontakt`, `abuse`...) are
+   * domain. Role names (`biuro`, `kontakt`, `abuse`...) are
    * what shared mailboxes are for, so in a customer's own domain they are allowed; the syntax rules
    * and the post-deletion reservation still apply.
    */
@@ -228,7 +293,6 @@ export class MailboxesService {
       kind: 'shared',
       ownerSubject: null,
       legalHold: false,
-      probationUntil: null,
     });
     await this.store.audit({
       actor,
@@ -242,33 +306,6 @@ export class MailboxesService {
   /** Domains a person may use themselves: the platform's self-service domains and their own. */
   private async selfServiceDomains(subject: string): Promise<string[]> {
     return [...this.config.SELF_SERVICE_DOMAINS, ...(await this.store.domainsOwnedBy(subject))];
-  }
-
-  /**
-   * A person creating a mailbox for themselves: only in the self-service system domains and up to
-   * the per-person limit; the default quota applies. Nexus Home does not tell when an account was
-   * made, so the new-account limit counts from the person's first use of Nexus Mail.
-   */
-  async createForSelf(input: Omit<CreateMailboxInput, 'quotaBytes'>, actor: string): Promise<MailboxView> {
-    const firstSeen = await this.store.firstSeen(input.ownerSubject);
-    const domain = input.domain.trim().toLowerCase();
-    if (!(await this.selfServiceDomains(input.ownerSubject)).includes(domain)) {
-      throw new DomainProblem(
-        403,
-        'domain-not-self-service',
-        'Mailboxes in this domain are created by an administrator',
-      );
-    }
-    const owned = await this.store.mailboxesOf(input.ownerSubject);
-    const young = this.clock().getTime() - firstSeen.getTime() < this.config.NEW_ACCOUNT_DAYS * DAY_MS;
-    const limit = young ? this.config.NEW_ACCOUNT_MAX_MAILBOXES : this.config.SELF_SERVICE_MAX_MAILBOXES;
-    if (owned.length >= limit) {
-      throw new DomainProblem(409, 'mailbox-limit', 'Mailbox limit reached', undefined, {
-        limit,
-        newAccount: young,
-      });
-    }
-    return this.create({ ...input, domain }, actor);
   }
 
   async setQuota(id: string, quotaBytes: number, actor: string): Promise<MailboxView> {
@@ -382,10 +419,6 @@ export class MailboxesService {
     for (const address of [row.address, ...view.aliases]) {
       await this.store.releaseAddress(address, reusableAfter);
     }
-    if (row.probationUntil) {
-      await this.stalwart.removeLookupKey(this.config.NEW_ACCOUNT_LIST, row.address);
-      await this.stalwart.reloadLookupStores();
-    }
     await this.store.deleteMailbox(row.id);
     // The public key of a deleted address must not stay in the key directory (ADR-0078).
     await this.store.deleteWkdKeyOfAddress(row.address);
@@ -403,16 +436,5 @@ export class MailboxesService {
     }
     for (const row of rows) await this.remove(row.id, actor);
     return rows.length;
-  }
-
-  /** Lifts the new-account limit from mailboxes whose probation ended; returns their addresses. */
-  async endProbations(): Promise<string[]> {
-    const ended = await this.store.endedProbations(this.clock());
-    for (const row of ended) {
-      await this.stalwart.removeLookupKey(this.config.NEW_ACCOUNT_LIST, row.address);
-      await this.store.clearProbation(row.id);
-    }
-    if (ended.length > 0) await this.stalwart.reloadLookupStores();
-    return ended.map((row) => row.address);
   }
 }
