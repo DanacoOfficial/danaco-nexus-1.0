@@ -38,8 +38,8 @@ def test_kazda_operacja_ma_stan_wdrozenia_i_unikalny_identyfikator(specyfikacja:
     assert len(identyfikatory) == len(set(identyfikatory))
     for sciezka, metoda, opis in operacje:
         assert opis["x-stan"] in ("zaimplementowane", "zaproponowane"), (sciezka, metoda)
-        if sciezka.startswith("webhook:"):
-            assert opis["x-stan"] == "zaproponowane", "webhook jest dopiero propozycją"
+        if sciezka == "/saml/{organizacja}/acs":
+            assert opis["x-stan"] == "zaproponowane", "odbiór SAML czeka na zatwierdzoną bibliotekę podpisu XML"
 
 
 def test_stale_home_zgadzaja_sie_z_umowa(specyfikacja: dict[str, Any]) -> None:

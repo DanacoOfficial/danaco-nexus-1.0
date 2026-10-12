@@ -1,7 +1,7 @@
 # Umowa kont Nexus Home
 
 ## Cel
-Opis (OpenAPI 3.1) tego, czego aplikacje Nexus, Nexus One i Nexus Mail używają od Nexus Home: logowanie OIDC (odkrywanie, authorize z PKCE, token, userinfo, revoke, end-session, JWKS), roszczenia tokenów, punkty „kto to jest i czy ma dostęp", rozliczenie pracy w aplikacji (plan i limity, kredyty, konta próbne) oraz sposób powiadamiania o unieważnieniu dostępu. Pole `x-stan` przy operacjach i schematach oddziela to, co działa w Home (`zaimplementowane`), od propozycji (`zaproponowane`: back-channel logout). Witryna Nexusa (`nexus-web`) ma adresy powrotu od adresu aplikacji etapu (`NEXUS_HOME_ADRESY_APLIKACJI`), klienci Nexus Mail — z konfiguracji etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`); zakres `nexus.mail` daje token dla odbiorcy `nexus-mail`.
+Opis (OpenAPI 3.1) tego, czego aplikacje Nexus, Nexus One i Nexus Mail używają od Nexus Home: logowanie OIDC (odkrywanie, authorize z PKCE, token, userinfo, revoke, end-session, JWKS), roszczenia tokenów, punkty „kto to jest i czy ma dostęp", rozliczenie pracy w aplikacji (plan i limity, kredyty; kont próbnych i gościa nie ma), wyszukiwanie konta po adresie dla zaufanych usług, wysyłanie back-channel logout do aplikacji oraz trasy panelu konta Home (sesje, dziennik bezpieczeństwa, logowanie zewnętrzne Google i Microsoft, SAML organizacji), które wołają strony Home, a nie aplikacje. Pole `x-stan` przy operacjach i schematach oddziela to, co działa w Home (`zaimplementowane`), od propozycji (`zaproponowane`: odbiór odpowiedzi SAML `/saml/{organizacja}/acs`, który odpowiada 503 do czasu zatwierdzenia biblioteki podpisu XML). Witryna Nexusa (`nexus-web`) ma adresy powrotu od adresu aplikacji etapu (`NEXUS_HOME_ADRESY_APLIKACJI`), klienci Nexus Mail — z konfiguracji etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`); zakres `nexus.mail` daje token dla odbiorcy `nexus-mail`.
 
 ## Kto korzysta
 Zespoły aplikacji przy przejściu na logowanie kontem Home (etap 4) oraz zaplecze Nexus Home, które musi pozostać zgodne z tym opisem.
@@ -53,3 +53,9 @@ oasdiff breaking <stara> openapi.yaml --fail-on ERR   # przed zmianą wydaną ap
 
 ## Odpowiedź dostępu po scaleniu `dostep-plan-limity`
 Schemat `Dostep` (odpowiedzi `/api/dostep/*`) opisuje stan Home `main`: `plan` zawsze podany dla konta aktywnego i wymagane pole `limity`; oba pola mają `x-stan: zaimplementowane`. Testy zgodności `test_zgodnosc.py` na `main` Home nie wymagają już wskazywania gałęzi.
+
+## Zgodność z gałęzią `realizacja-nexus-home`
+Umowa opisuje kod Home z gałęzi `realizacja-nexus-home` (drugi składnik, `acr`/`amr`, `prompt=login`, `max_age`, `acr_values`,
+back-channel logout, trasy sesji, dziennika, logowania zewnętrznego i SAML, wyszukiwanie konta). Do jej scalenia z `main` Home
+testy zgodności kierują na drzewo tej gałęzi zmienną `NEXUS_HOME_KOD` (`worktrees/nexus-home/realizacja-nexus-home`); na samym
+`main` Home część testów (odkrywanie z polami `backchannel_logout_*`, `acr_values_supported`) wskazałaby różnicę.
