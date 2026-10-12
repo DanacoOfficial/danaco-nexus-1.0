@@ -19,10 +19,11 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from nexus_home.db import Base, UtcDateTime, utcnow
 
-#: Rodzaje zgód. „rejestracja” to akceptacja regulaminu przy zakładaniu konta;
+#: Rodzaje zgód. „rejestracja” to akceptacja warunków świadczenia usługi przy zakładaniu konta,
+#: a „powierzenie” — akceptacja umów powierzenia przetwarzania danych podmiotów przetwarzających;
 #: „kasa” i „natychmiastowe-wykonanie” zapisuje zakup planu (akceptacja regulaminu przed kasą
 #: i żądanie rozpoczęcia świadczenia przed upływem terminu odstąpienia).
-RODZAJE_ZGOD = ("rejestracja", "kasa", "natychmiastowe-wykonanie")
+RODZAJE_ZGOD = ("rejestracja", "powierzenie", "kasa", "natychmiastowe-wykonanie", "kwota-brutto")
 
 
 class PortalZgoda(Base):

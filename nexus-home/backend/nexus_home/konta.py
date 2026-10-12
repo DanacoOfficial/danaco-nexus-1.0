@@ -44,11 +44,11 @@ from nexus_home.models.konta import (
 from nexus_home.models.poczta import STAN_CZEKA, WiadomoscPoczty
 from nexus_home.models.zdarzenia_aplikacji import CEL_MAIL, CEL_NEXUS, TYP_KONTO_USUNIETE
 from nexus_home.models.zgody import PortalZgoda
+from nexus_home.models.znane_urzadzenia import ZnaneUrzadzenie
 from nexus_home.oidc.serwis import sprzataj as sprzataj_oidc
 from nexus_home.oidc.serwis import uniewaznij_konto, uniewaznij_sesje
 from nexus_home.oidc.serwis import usun_konto as usun_dane_oidc
 from nexus_home.platnosci.kredyty import RuchKredytow, SaldoKredytow
-from nexus_home.models.znane_urzadzenia import ZnaneUrzadzenie
 from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus_home.poczta import nowe_logowanie
 

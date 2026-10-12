@@ -228,7 +228,7 @@ def test_rejestracja_przez_google_zaklada_potwierdzone_konto_z_zgoda_i_loguje(
     dziennik = client.get("/api/konto/dziennik").json()
     assert {"sso_logowanie", "konto_zalozone"} <= {wpis["zdarzenie"] for wpis in dziennik}
     zgody_konta = client.get("/api/konto/eksport").json()["zgody"]
-    assert [zgoda["rodzaj"] for zgoda in zgody_konta] == ["rejestracja"]
+    assert sorted(zgoda["rodzaj"] for zgoda in zgody_konta) == ["powierzenie", "rejestracja"]
 
 
 def test_kolejne_logowanie_przez_powiazanie_nie_wymaga_zgody(
