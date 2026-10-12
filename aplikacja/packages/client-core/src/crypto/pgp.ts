@@ -228,6 +228,21 @@ export async function pgpSignDetached(data: Uint8Array, secret: SecretKeyInput):
   return openpgp.sign({ message, signingKeys, detached: true, format: 'armored' });
 }
 
+/**
+ * The `micalg` parameter of a PGP/MIME message (RFC 3156): `pgp-` and the name of the hash the signature really used,
+ * read from the signature itself, because the library takes the hash from the preferences of the key.
+ */
+export async function pgpMicalg(armoredSignature: string): Promise<string> {
+  try {
+    const signature = await openpgp.readSignature({ armoredSignature });
+    const packet = signature.packets[0] as unknown as { hashAlgorithm?: number } | undefined;
+    if (packet?.hashAlgorithm === undefined) return 'pgp-sha256';
+    return `pgp-${openpgp.enums.read(openpgp.enums.hash, packet.hashAlgorithm)}`;
+  } catch {
+    return 'pgp-sha256';
+  }
+}
+
 /** Checks a detached signature over bytes against the public keys that were given. */
 export async function pgpVerifyDetached(input: {
   data: Uint8Array;

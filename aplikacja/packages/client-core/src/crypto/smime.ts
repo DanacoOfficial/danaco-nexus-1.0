@@ -146,7 +146,7 @@ export async function readPkcs12(file: Uint8Array, password: string): Promise<Pk
   if (parsed.offset === -1) throw new CryptoError('invalid-key');
   const passwordBuffer = new TextEncoder().encode(password).buffer as ArrayBuffer;
   const certificates: pkijs.Certificate[] = [];
-  let privateKey: ArrayBuffer | null = null;
+  const privateKeys: ArrayBuffer[] = [];
   try {
     const pfx = new pkijs.PFX({ schema: parsed.result });
     await pfx.parseInternalValues({ password: passwordBuffer, checkIntegrity: true });
@@ -167,24 +167,73 @@ export async function readPkcs12(file: Uint8Array, password: string): Promise<Pk
             shrouded as unknown as { parseInternalValues: (parameters: { password: ArrayBuffer }) => Promise<void> }
           ).parseInternalValues({ password: passwordBuffer });
           const info = shrouded.parsedValue;
-          if (info) privateKey = info.toSchema().toBER(false);
+          if (info) privateKeys.push(info.toSchema().toBER(false));
         } else if (bag.bagId === OID.keyBag) {
-          privateKey = (bag.bagValue as pkijs.PrivateKeyInfo).toSchema().toBER(false);
+          privateKeys.push((bag.bagValue as pkijs.PrivateKeyInfo).toSchema().toBER(false));
         }
       }
     }
   } catch (error) {
     if (error instanceof CryptoError) throw error;
-    // A wrong password breaks the integrity check; so does a damaged file. The person is told to check the password.
-    throw new CryptoError('wrong-passphrase');
+    throw pkcs12Failure(error);
   }
-  if (!privateKey || certificates.length === 0) throw new CryptoError('invalid-key');
-  // The person's certificate is the one whose key matches the private key; the rest is chain.
+  if (privateKeys.length === 0 || certificates.length === 0) throw new CryptoError('invalid-key');
+  // The person's certificate is the one whose public key belongs to the private key; the rest is chain.
   const ordered = await orderBySubject(certificates);
+  for (const privateKey of privateKeys) {
+    const own = await firstMatching(ordered, pem('PRIVATE KEY', privateKey));
+    if (own) {
+      return {
+        certificates: [own, ...ordered.filter((certificate) => certificate !== own)]
+          .map((certificate) => pem('CERTIFICATE', certificate.toSchema(true).toBER(false)))
+          .join(''),
+        privateKey: pem('PRIVATE KEY', privateKey),
+      };
+    }
+  }
+  // No certificate could be matched (a curve the clients do not sign with): the first candidate and the first key.
   return {
     certificates: ordered.map((certificate) => pem('CERTIFICATE', certificate.toSchema(true).toBER(false))).join(''),
-    privateKey: pem('PRIVATE KEY', privateKey),
+    privateKey: pem('PRIVATE KEY', privateKeys[0] ?? new ArrayBuffer(0)),
   };
+}
+
+/**
+ * What a failed read of a `.p12` means. The library takes the password as the specification asks (UTF-8 for PBES2, the
+ * BMPString form for the integrity check) and reads only the modern encryption (PBES2); a file written with the old
+ * RC2 or 3DES ciphers of PKCS#12 (the default of OpenSSL 1.x and of some Windows exports) is named as such, so the
+ * person converts it instead of looking for a typo in the password.
+ */
+function pkcs12Failure(error: unknown): CryptoError {
+  const text = error instanceof Error ? error.message : String(error);
+  if (/integrity.*broken/i.test(text)) return new CryptoError('wrong-passphrase');
+  if (/unknown .*algorithm|unsupported|macdata|absent/i.test(text)) return new CryptoError('unsupported', ['p12-legacy']);
+  return new CryptoError('invalid-key');
+}
+
+/** Whether the private key (PKCS#8 PEM) is the one of the certificate: a signature made with it checks with the certificate. */
+async function belongsTo(certificate: pkijs.Certificate, pkcs8Pem: string): Promise<boolean> {
+  try {
+    const key = await importPrivateKey(pkcs8Pem, certificate, 'sign');
+    const rsa = certificate.subjectPublicKeyInfo.algorithm.algorithmId === '1.2.840.113549.1.1.1';
+    const publicKey = await engine().importKey(
+      'spki',
+      certificate.subjectPublicKeyInfo.toSchema().toBER(false),
+      rsa ? { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' } : { name: 'ECDSA', namedCurve: 'P-256' },
+      false,
+      ['verify'],
+    );
+    const algorithm = rsa ? { name: 'RSASSA-PKCS1-v1_5' } : { name: 'ECDSA', hash: 'SHA-256' };
+    const probe = new Uint8Array([1, 2, 3, 4]);
+    return await engine().verify(algorithm, publicKey, await engine().sign(algorithm, key, probe), probe);
+  } catch {
+    return false;
+  }
+}
+
+async function firstMatching(certificates: pkijs.Certificate[], pkcs8Pem: string): Promise<pkijs.Certificate | null> {
+  for (const certificate of certificates) if (await belongsTo(certificate, pkcs8Pem)) return certificate;
+  return null;
 }
 
 /** Leaf first: the certificate that no other certificate of the set is issued by. */

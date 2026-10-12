@@ -78,6 +78,8 @@ export const cryptoPl = {
   'errors.cryptoBackup': 'Najpierw zapisz kopię klucza i potwierdź to w ustawieniach szyfrowania.',
   'errors.cryptoPassphrase': 'Hasło klucza jest błędne.',
   'errors.cryptoPassphraseShort': 'Hasło klucza jest za krótkie: użyj co najmniej 8 znaków.',
+  'errors.cryptoP12Legacy':
+    'Ten plik .p12 używa starego szyfrowania (RC2 lub 3DES), którego aplikacja nie czyta. Zapisz go ponownie nowszym programem, na przykład: openssl pkcs12 -legacy -in stary.p12 -nodes | openssl pkcs12 -export -out nowy.p12.',
   'errors.cryptoNoKey': 'Nie masz klucza dla tego adresu.',
   'errors.cryptoNoRecipientKey': 'Brak klucza dla: {addresses}. Dodaj klucz rozmówcy albo wyślij bez szyfrowania.',
   'errors.cryptoNotForMe': 'Ta wiadomość nie jest zaszyfrowana dla żadnego z Twoich kluczy.',
@@ -165,6 +167,8 @@ export const cryptoEn: Record<keyof typeof cryptoPl, string> = {
   'errors.cryptoBackup': 'First save a copy of the key and confirm it in the encryption settings.',
   'errors.cryptoPassphrase': 'The passphrase of the key is wrong.',
   'errors.cryptoPassphraseShort': 'The passphrase of the key is too short: use at least 8 characters.',
+  'errors.cryptoP12Legacy':
+    'This .p12 file uses the old encryption (RC2 or 3DES), which the app does not read. Save it again with a newer program, for example: openssl pkcs12 -legacy -in old.p12 -nodes | openssl pkcs12 -export -out new.p12.',
   'errors.cryptoNoKey': 'You have no key for this address.',
   'errors.cryptoNoRecipientKey': 'No key for: {addresses}. Add the key of the correspondent or send without encryption.',
   'errors.cryptoNotForMe': 'This message is not encrypted for any of your keys.',
