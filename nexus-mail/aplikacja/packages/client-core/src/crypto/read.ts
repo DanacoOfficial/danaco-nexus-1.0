@@ -1,5 +1,6 @@
 import type { MailApi } from '@nexus-mail/jmap-client';
 import type { MessageView } from '../message-view.js';
+import type { ProtectedIndex } from './search.js';
 import type { CryptoService } from './service.js';
 import type { OpenedContent } from './types.js';
 
@@ -12,8 +13,21 @@ export async function openMessageContent(input: {
   service: CryptoService;
   mail: Pick<MailApi, 'rawMessage'>;
   view: MessageView;
+  /** Remembers the text of an encrypted message for the local search; absent where nothing may be kept. */
+  index?: Pick<ProtectedIndex, 'note'> | undefined;
 }): Promise<OpenedContent | null> {
   const { service, mail, view } = input;
+  const opened = await openContent(service, mail, view);
+  // Only an encrypted message needs the local index: the server finds the others by their text itself.
+  if (opened?.encrypted && input.index) await input.index.note(view.id, opened.text).catch(() => undefined);
+  return opened;
+}
+
+async function openContent(
+  service: CryptoService,
+  mail: Pick<MailApi, 'rawMessage'>,
+  view: MessageView,
+): Promise<OpenedContent | null> {
   const sender = view.from?.email ?? null;
   await service.noteAutocrypt(view.autocrypt, sender);
   if (view.encryption === 'pgp-inline' || (view.encryption === 'none' && view.signature === 'pgp' && view.blobId === '')) {

@@ -6,6 +6,7 @@ import {
   type CryptoService,
   openMessageContent,
   type OpenedContent,
+  type ProtectedIndex,
   signatureKey,
   toBase64,
   toMessageView,
@@ -18,6 +19,8 @@ import { currentTheme } from './message-frame';
 export interface ProtectionServices {
   service: CryptoService;
   mail: Pick<MailApi, 'rawMessage'>;
+  /** Where the text of an opened encrypted message is remembered for the search of this tab. */
+  index: ProtectedIndex;
   translator: ClientTranslator;
 }
 
@@ -68,7 +71,7 @@ export function ProtectedBanner(props: {
   function open() {
     setBusy(true);
     setProblem(null);
-    openMessageContent({ service: services.service, mail: services.mail, view })
+    openMessageContent({ service: services.service, mail: services.mail, view, index: services.index })
       .then((content) => {
         if (content) props.onOpened(content);
       })

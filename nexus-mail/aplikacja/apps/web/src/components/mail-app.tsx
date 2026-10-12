@@ -924,7 +924,14 @@ export function MailApp({
                   receiptPolicy={settings.receiptPolicy}
                   actions={readerActions}
                   {...(encryption
-                    ? { protection: { service: encryption.service, mail: ready.api, translator: cryptoTranslator } }
+                    ? {
+                        protection: {
+                          service: encryption.service,
+                          mail: ready.api,
+                          index: ready.protectedIndex,
+                          translator: cryptoTranslator,
+                        },
+                      }
                     : {})}
                   {...(collab?.planner && draftsId && sentId
                     ? {

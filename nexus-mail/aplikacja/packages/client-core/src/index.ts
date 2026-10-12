@@ -18,6 +18,7 @@ export * from './crypto/directory.js';
 export * from './crypto/compose.js';
 export * from './crypto/keyring.js';
 export * from './crypto/read.js';
+export * from './crypto/search.js';
 export type { OutgoingMessage } from './crypto/protect.js';
 export { useWebCrypto } from './crypto/smime.js';
 export * from './crypto/service.js';

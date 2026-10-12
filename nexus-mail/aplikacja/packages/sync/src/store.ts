@@ -21,7 +21,9 @@ export type DataType =
   /** A message opened in full (bodies and attachment list), kept for reading offline. */
   | 'EmailBody'
   /** A message waiting to be sent or saved as a draft (see `Outbox`). */
-  | 'Outbox';
+  | 'Outbox'
+  /** The text of an encrypted message the person opened on this device, for the local search (ADR-0096). */
+  | 'ProtectedText';
 
 export interface StoredObject {
   id: string;

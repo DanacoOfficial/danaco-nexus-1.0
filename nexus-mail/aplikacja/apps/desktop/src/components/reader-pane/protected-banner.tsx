@@ -20,7 +20,7 @@ export function ProtectedBanner(props: {
   onOpened: (content: OpenedContent) => void;
 }) {
   const { view, opened } = props;
-  const { account, translator } = useApp();
+  const { account, replica, translator } = useApp();
   const t = translator.t;
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -32,7 +32,12 @@ export function ProtectedBanner(props: {
   const open = () => {
     setBusy(true);
     setProblem(null);
-    openMessageContent({ service: cryptoService(account), mail: account.mail, view })
+    openMessageContent({
+      service: cryptoService(account),
+      mail: account.mail,
+      view,
+      index: replica.repository.protectedIndex,
+    })
       .then((content) => {
         if (content) props.onOpened(content);
       })
