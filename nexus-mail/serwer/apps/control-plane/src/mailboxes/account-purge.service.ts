@@ -41,14 +41,26 @@ export class AccountPurgeService {
    * the records of the control plane, and the audit and trace entries last because the steps before write some.
    * A legal hold on any mailbox refuses the whole request before anything is deleted (409 `legal-hold`).
    */
-  async purge(subject: string, actor: string): Promise<AccountPurge> {
+  async purge(subject: string, actor: string, options: { releaseUnused?: boolean } = {}): Promise<AccountPurge> {
     const views = await this.mailboxes.listByOwner(subject);
     if (views.some((view) => view.legalHold)) {
       throw new DomainProblem(409, 'legal-hold', 'A mailbox of the account is under legal hold');
     }
     const addresses = views.flatMap((view) => [view.address, ...view.aliases]);
     const queued = await this.cancelQueued(addresses);
-    const mailboxes = await this.mailboxes.removeAllOf(subject, STEPS_ACTOR);
+    let mailboxes = 0;
+    for (const view of views) {
+      try {
+        // A mailbox that never held mail and is removed on the request of the unsaved registration is not reserved.
+        await this.mailboxes.remove(view.id, STEPS_ACTOR, !(options.releaseUnused === true && view.usedBytes === 0));
+        mailboxes += 1;
+      } catch (error) {
+        // Removed meanwhile by the other path (event and sync job): nothing is left of it.
+        if (!(error instanceof DomainProblem && error.type === 'mailbox-not-found')) throw error;
+      }
+      // Right away, so a failure on a later mailbox does not leave the trace entries of this one behind.
+      await this.store.deleteAccountRecords(subject, [view.address, ...view.aliases]);
+    }
     await this.externalAccounts.removeAllOf(subject);
     await this.store.deleteBookingGrant(subject);
     await this.store.deleteWkdKeysOf(subject);

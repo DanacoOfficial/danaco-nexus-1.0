@@ -65,7 +65,7 @@ export class ServiceAccountsController {
   @HttpCode(204)
   @ApiOperation({ summary: 'Removes the data of an account Home did not save (idempotent)' })
   async removeAccountData(@Param('sub') sub: string, @Actor() actor: string): Promise<void> {
-    await this.purge.purge(requireSubject(sub), actor);
+    await this.purge.purge(requireSubject(sub), actor, { releaseUnused: true });
   }
 
   /**

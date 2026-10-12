@@ -397,34 +397,26 @@ export class MailboxesService {
     return this.setAliases(id, aliases, subject);
   }
 
-  /** Deletion keeps every address reserved for the grace period so nobody receives the old mail. */
-  async remove(id: string, actor: string): Promise<void> {
+  /**
+   * Deletion keeps every address reserved for the grace period so nobody receives the old mail. `reserve` false is
+   * for a mailbox that never held mail and is removed again at once (Home did not save the account, ADR-0102).
+   */
+  async remove(id: string, actor: string, reserve = true): Promise<void> {
     const row = await this.requireRow(id);
     if (row.legalHold) {
       throw new DomainProblem(409, 'legal-hold', 'Mailbox is under legal hold and cannot be deleted');
     }
     const view = await this.get(id);
     await this.stalwart.deleteAccount(row.id);
-    const reusableAfter = new Date(this.clock().getTime() + this.config.ADDRESS_GRACE_DAYS * DAY_MS);
-    for (const address of [row.address, ...view.aliases]) {
-      await this.store.releaseAddress(address, reusableAfter);
+    if (reserve) {
+      const reusableAfter = new Date(this.clock().getTime() + this.config.ADDRESS_GRACE_DAYS * DAY_MS);
+      for (const address of [row.address, ...view.aliases]) {
+        await this.store.releaseAddress(address, reusableAfter);
+      }
     }
     await this.store.deleteMailbox(row.id);
     // The public key of a deleted address must not stay in the key directory (ADR-0078).
     await this.store.deleteWkdKeyOfAddress(row.address);
     await this.store.audit({ actor, action: 'mailbox.delete', target: row.address });
-  }
-
-  /**
-   * Removes every mailbox of a deleted Nexus account. A legal hold on any of them refuses the whole
-   * request before anything is deleted, so the account sync tries again on its next run.
-   */
-  async removeAllOf(ownerSubject: string, actor: string): Promise<number> {
-    const rows = await this.store.mailboxesOf(ownerSubject);
-    if (rows.some((row) => row.legalHold)) {
-      throw new DomainProblem(409, 'legal-hold', 'A mailbox of the account is under legal hold');
-    }
-    for (const row of rows) await this.remove(row.id, actor);
-    return rows.length;
   }
 }
