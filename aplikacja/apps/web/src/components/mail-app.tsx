@@ -28,7 +28,12 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { type ComposeFields as ClientComposeFields, sessionProtector } from '@nexus-mail/client-core';
+import {
+  type ComposeFields as ClientComposeFields,
+  createClientTranslator,
+  sessionProtector,
+} from '@nexus-mail/client-core';
+import { PassphraseDialog } from './passphrase-dialog';
 import { cryptoServiceFor } from '../client/crypto';
 import { desktopNotifier } from '../client/desktop-notifications';
 import { type ComposeFields, Composer } from '../client/composer';
@@ -248,6 +253,14 @@ export function MailApp({
 
   // End-to-end encryption (ADR-0096): the keys of this browser and the step that protects a message before it is stored.
   const identityList = useRef<Identity[]>([]);
+  const cryptoTranslator = useMemo(
+    () =>
+      createClientTranslator(
+        dateLocale.toLowerCase().startsWith('en') ? 'en' : 'pl',
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+      ),
+    [dateLocale],
+  );
   const encryption = useMemo(() => {
     if (!ready) return null;
     const service = cryptoServiceFor(ready.api.accountId);
@@ -1237,6 +1250,7 @@ export function MailApp({
           }}
         />
       ) : null}
+      <PassphraseDialog translator={cryptoTranslator} cancel={t.cancel} />
       {helpOpen ? (
         <ShortcutsHelp
           t={t}
