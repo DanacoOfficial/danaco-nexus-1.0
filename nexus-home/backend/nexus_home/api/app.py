@@ -10,7 +10,18 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from nexus_home import sync_usuwanie, wylogowanie_zaplecza, zachowanie_danych, zdarzenia_aplikacji
-from nexus_home.api import dostep, dwuetapowe, konto, oidc, platnosci, rodzina_firma, saml, sesje, sso
+from nexus_home.api import (
+    administracja,
+    dostep,
+    dwuetapowe,
+    konto,
+    oidc,
+    platnosci,
+    rodzina_firma,
+    saml,
+    sesje,
+    sso,
+)
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database
 from nexus_home.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
@@ -76,6 +87,7 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
     app.include_router(dwuetapowe.router)
     app.include_router(rodzina_firma.router)
     app.include_router(sesje.router)
+    app.include_router(administracja.router)
     app.include_router(sso.router)
     app.include_router(saml.router)
     app.include_router(dostep.router)

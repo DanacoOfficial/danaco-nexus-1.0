@@ -158,6 +158,16 @@ kluczy cen planów; polecenie ostrzega, gdy zmienia. Zmiany w Stripe skutkują z
 `customer.subscription.updated`, które Home przyjmuje webhookiem; do sprawdzenia po przebiegu służy
 `CLI platnosci kontrola`.
 
+### 5.2 Lejek i panel administracji
+
+`CLI lejek [--okres dzien|tydzien|miesiac] [--liczba N]` wypisuje rejestracje, aktywacje (pierwsze zalogowanie do
+aplikacji), zakupy planów, zmiany planu, rezygnacje, cofnięte rezygnacje i końce planu w okresach (UTC), zakupy według
+planu, przejścia między planami i stan bieżący; te same dane pokazuje strona `/administracja` (panel „Lejek”,
+`GET /api/konto/administracja/lejek`). Dostęp do strony mają konta z adresami w `NEXUS_HOME_ADMINISTRATORZY`
+(po przecinku, w `nexus-home.env`); przy pustej wartości panel jest wyłączony. Zestawienie nie zawiera adresów ani
+innych danych kont (tabela `lejek_zdarzenia` nie ma identyfikatora konta). Zdarzenia są zapisywane od wdrożenia
+wersji z lejkiem; pole „zdarzenia zapisujemy od” podaje początek danych.
+
 ---
 
 ## 6. Usuwanie danych Sync i zdarzenia konta

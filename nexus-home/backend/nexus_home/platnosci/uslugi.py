@@ -16,6 +16,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from nexus_home import lejek
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
 from nexus_home.platnosci.klient import CZAS_ODPOWIEDZI, BladStripe, KlientStripe
@@ -127,9 +128,12 @@ async def _zmien_w_transakcji(
             # Wartości domyślne kolumn (np. pusty okres) obiekt dostaje przy zapisie wiersza,
             # a ``zmiana`` może z nich korzystać.
             await session.flush()
+        przed = lejek.stan_subskrypcji(rekord)
         zastosowano = zmiana(rekord)
         if zastosowano:
             rekord.updated_at = utcnow()
+            # Zakup, zmiana planu, rezygnacja i koniec planu do zestawienia lejka, w tej samej transakcji.
+            lejek.zapisz_zmiane_subskrypcji(session, przed, lejek.stan_subskrypcji(rekord))
     return rekord, zastosowano
 
 

@@ -27,6 +27,7 @@ Zespół Nexus Home (programiści i agenci).
 | `0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md` | wiadomości o blokadzie i odblokowaniu konta wychodzą domyślnie | zespół (git) | tak |
 | `0016-ceny-netto-i-kwota-brutto-do-stripe.md` | Stripe Tax wyłączony, VAT ze stawki z konfiguracji, ceny brutto w Stripe, ekran potwierdzenia kwoty brutto | zespół (git) | tak |
 | `0017-przeniesienie-subskrypcji-na-ceny-brutto.md` | polecenie `subskrypcje-brutto`: ceny brutto i przeniesienie subskrypcji ze Stripe Tax, kolejność z wdrożeniem | zespół (git) | tak |
+| `0019-lejek-w-administracji-home.md` | zdarzenia lejka bez danych osoby, panel `/administracja` i polecenie `lejek`, dostęp z listy administratorów | zespół (git) | tak |
 | `0018-umowy-powierzenia-przy-zakladaniu-konta.md` | jedno pole akceptacji warunków usługi z umowami powierzenia (Anthropic, Google, Stripe, OVH), dwa wpisy w rejestrze zgód | zespół (git) | tak |
 | `0015-konta-startowe-i-plan-pro-goscinny.md` | ukryty plan `pro_goscinny`, polecenie `konta-startowe`, hasło początkowe i wymuszona zmiana hasła | zespół (git) | tak |
 
