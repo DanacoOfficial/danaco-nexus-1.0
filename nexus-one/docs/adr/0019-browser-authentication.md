@@ -65,7 +65,7 @@ podstawowego (`ConsentLevel::kSync`). `IdentityManager` odświeża tokeny przez
 Wybrano wariant B.
 
 1. Fasada konta udostępnia punkty w formacie Gaia dla klienta publicznego przeglądarki (RFC 8252, PKCE):
-   `POST /oauth2/v4/token` (`authorization_code` i `refresh_token`, a po zmianie kont także wymiana tokenu Nexus Home),
+   `POST /oauth2/v4/token` (wymiana tokenu Nexus Home według RFC 8693 i `refresh_token`; dawny `authorization_code` usunięto razem z autoryzacją w portalu),
    `GET /oauth2/v1/userinfo`, `GET /oauth2/v2/tokeninfo`, `POST /oauth2/revoke` i `POST /v1/accountcapabilities::batchGet`.
 2. Zakresy trafiają do odbiorców tokenu: `https://www.googleapis.com/auth/chromesync` i `nexus.sync` dają `aud=sync`,
    `nexus.cloud` daje `aud=cloud`, `nexus.assistant` daje `aud=assistant`, `nexus.account` daje `aud=account`.
