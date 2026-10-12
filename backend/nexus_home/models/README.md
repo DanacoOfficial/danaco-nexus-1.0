@@ -27,6 +27,7 @@ Logika w `nexus_home/`, trasy w `api/`, polecenie `nexus-home-cli schemat` oraz 
 | `sync.py` | kolejka usunięć danych kont w serwerze Sync | zespół (git) | tak |
 | `wylogowanie_zaplecza.py` | kolejka wylogowania jednokrotnego klientów OIDC | zespół (git) | tak |
 | `zdarzenia_aplikacji.py` | kolejka zdarzeń konta do aplikacji | zespół (git) | tak |
+| `lejek.py` | zdarzenia lejka bez danych osoby | zespół (git) | tak |
 | `zgody.py` | rejestr zgód z wersjami dokumentów | zespół (git) | tak |
 | `znane_urzadzenia.py` | skróty przeglądarek i sieci, z których konto się logowało | zespół (git) | tak |
 
