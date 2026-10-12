@@ -16,11 +16,31 @@ function bezpiecznyAdres(adres) {
   }
 }
 
+// Znaki aplikacji w kaflu (zasoby/znaki.svg); aplikacja bez znaku w wykazie nie dostaje kafla.
+const ZNAKI_APLIKACJI = { nexus: "nexus", "nexus-one": "nexus-one", "nexus-mail": "nexus-mail" };
+const PRZESTRZEN_SVG = "http://www.w3.org/2000/svg";
+
+function kafelZnaku(kod) {
+  const symbol = ZNAKI_APLIKACJI[kod];
+  if (!symbol) return null;
+  const kafel = document.createElement("span");
+  kafel.className = `kafel kafel--${symbol}`;
+  kafel.setAttribute("aria-hidden", "true");
+  const svg = document.createElementNS(PRZESTRZEN_SVG, "svg");
+  const uzycie = document.createElementNS(PRZESTRZEN_SVG, "use");
+  uzycie.setAttribute("href", `/zasoby/znaki.svg#${symbol}`);
+  svg.append(uzycie);
+  kafel.append(svg);
+  return kafel;
+}
+
 function wierszAplikacji(aplikacja) {
   const wiersz = document.createElement("li");
   wiersz.className = "wiersz";
   const opis = document.createElement("div");
   opis.className = "wiersz__opis";
+  const znak = kafelZnaku(aplikacja.kod);
+  if (znak) opis.append(znak);
   const nazwa = document.createElement("strong");
   nazwa.textContent = aplikacja.nazwa;
   const stan = document.createElement("span");

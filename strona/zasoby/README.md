@@ -18,7 +18,8 @@ Wszystkie strony z `strona/` (nagłówek, stopka, metadane Open Graph, ikony).
 | `logo-horizontal-on-dark.svg`, `logo-horizontal-on-light.svg` | logotyp poziomy na ciemne i jasne tło | kopia z repozytorium marki | tak |
 | `luk.svg` | element graficzny strony głównej | zespół (git) | tak |
 | `og-1200x630.png` | obraz udostępniania (Open Graph) | kopia z repozytorium marki | tak |
-| `znaki.svg` | znaki produktów (`nexus`, `nexus-one`); jedyne miejsce zmiany znaków produktów | zespół (git) | tak |
+| `znaki.svg` | znaki produktów w kafelkach (strona główna, sekcja „Aplikacje” panelu, wszystkie 40 px w panelu); jedyne miejsce ich zmiany. Pochodzenie symboli: `nexus` — Aurora, `nexus/marka/logo/svg/symbol.svg` (repozytorium nexus, `main` `ec2366c8`); `nexus-one` — Satelita na gradiencie Laguna, `system-projektowy/packages/brand/assets/logo/symbol.svg` (repozytorium nexus-one, `main` `f69646e`); `nexus-mail` — „Wysyłka” na gradiencie Głębia, zestaw w `nexus-mail/` poniżej. Rysunki ścieżek są zgodne ze źródłami | zespół (git) | tak |
+| `nexus-mail/` | logo, ikony karty i obraz udostępniania strony Nexus Mail (zestaw „Wysyłka”, paleta „Głębia”) z wpisem pochodzenia | kopia z repozytorium nexus-mail | tak |
 
 ## Sprzątanie
 
