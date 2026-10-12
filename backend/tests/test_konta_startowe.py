@@ -1,4 +1,7 @@
-"""Konta startowe wydania i plan ``pro_goscinny`` (decyzja 57): lista kont, hasła początkowe, wymuszona zmiana hasła."""
+"""Konta startowe wydania i plan ``pro_goscinny`` (decyzja 57).
+
+Lista kont, hasła początkowe, wymuszona zmiana hasła.
+"""
 
 from __future__ import annotations
 
@@ -148,9 +151,8 @@ def test_plan_gosciny_nie_wchodzi_w_30_dni_po_braku_oplaty(settings: Settings) -
     uruchom(settings, anuluj)
     start = utcnow()
     for dzien in (0, 31, 60):
-        wynik = uruchom(
-            settings, lambda db: zachowanie_danych.przejrzyj(settings, db, start + timedelta(days=dzien))
-        )
+        moment = start + timedelta(days=dzien)
+        wynik = uruchom(settings, lambda db, moment=moment: zachowanie_danych.przejrzyj(settings, db, moment))
         assert wynik == {"rozpoczete": 0, "zgloszone": 0, "przywrocone": 0}
 
 
@@ -200,7 +202,10 @@ def test_wczytywanie_listy_kont_odrzuca_bledy(settings: Settings, tmp_path: Path
         ({"konta": [{"adres": "anna@example.com", "plan": "pro_goscinny"}]}, "@nexus.mail.pl"),
         ({"konta": [{"adres": f"anna.nowak@{DOMENA}", "plan": "premium"}]}, "plan musi być"),
         ({"konta": [{"adres": f"ab@{DOMENA}", "plan": "bez_limitu"}]}, "co najmniej 3"),
-        ({"konta": [{"adres": GOSC_1, "plan": "bez_limitu"}, {"adres": GOSC_1, "plan": "bez_limitu"}]}, "drugi raz"),
+        (
+            {"konta": [{"adres": GOSC_1, "plan": "bez_limitu"}, {"adres": GOSC_1, "plan": "bez_limitu"}]},
+            "drugi raz",
+        ),
         ({"konta": []}, "niepustą listę"),
     ]
     for tresc, fragment in zle:
@@ -252,12 +257,17 @@ def test_konta_startowe_sa_idempotentne_i_nie_zmieniaja_hasla(settings: Settings
     assert {a: haslo_z_pliku(settings, a) for a in przed} == przed
 
 
-def test_konto_startowe_musi_zmienic_haslo_przed_praca_w_aplikacji(client: TestClient, settings: Settings) -> None:
+def test_konto_startowe_musi_zmienic_haslo_przed_praca_w_aplikacji(
+    client: TestClient, settings: Settings
+) -> None:
     zaloz_wszystkie(settings)
     haslo = haslo_z_pliku(settings, GOSC_1)
-    logowanie = client.post("/api/konto/logowanie", json={"email": GOSC_1, "password": haslo}, headers=HEADERS)
+    logowanie = client.post(
+        "/api/konto/logowanie", json={"email": GOSC_1, "password": haslo}, headers=HEADERS
+    )
     assert logowanie.status_code == 200, logowanie.text
-    assert logowanie.json()["dalej"] == "/konto#bezpieczenstwo" and logowanie.json()["haslo_do_zmiany"] is True
+    assert logowanie.json()["dalej"] == "/konto#bezpieczenstwo"
+    assert logowanie.json()["haslo_do_zmiany"] is True
     assert client.get("/api/konto/ja").status_code == 200
     zablokowane = client.get("/api/konto/urzadzenia")
     assert zablokowane.status_code == 403 and "hasło początkowe" in zablokowane.json()["detail"]
@@ -270,7 +280,9 @@ def test_konto_startowe_musi_zmienic_haslo_przed_praca_w_aplikacji(client: TestC
     assert konto(settings, GOSC_1).haslo_do_zmiany is False
 
 
-def test_authorize_konta_z_haslem_poczatkowym_kieruje_do_zmiany_hasla(client: TestClient, settings: Settings) -> None:
+def test_authorize_konta_z_haslem_poczatkowym_kieruje_do_zmiany_hasla(
+    client: TestClient, settings: Settings
+) -> None:
     zaloz_wszystkie(settings)
     haslo = haslo_z_pliku(settings, GOSC_2)
     client.post("/api/konto/logowanie", json={"email": GOSC_2, "password": haslo}, headers=HEADERS)

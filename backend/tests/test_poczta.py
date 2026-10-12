@@ -446,7 +446,9 @@ def test_obrazy_wiadomosci_leza_w_stronie_home() -> None:
 def test_informacja_o_zmianie_dokumentow_bez_wyprzedzenia_raz_na_konto(settings: Settings) -> None:
     """Nowa wersja obowiązuje od publikacji: dzień obowiązywania może być dzisiejszy albo wcześniejszy."""
     dzis = dt.date(2026, 10, 12)
-    z_przyszlosci = zmiana_dokumentow.Zapowiedz(dt.date(2026, 10, 13), {"regulamin": "1.4"}, ["Nowy rozdział."])
+    z_przyszlosci = zmiana_dokumentow.Zapowiedz(
+        dt.date(2026, 10, 13), {"regulamin": "1.4"}, ["Nowy rozdział."]
+    )
     with pytest.raises(zmiana_dokumentow.BladZapowiedzi, match="nie może być późniejsza niż 2026-10-12"):
         zmiana_dokumentow.sprawdz(z_przyszlosci, dzis)
     zmiana_dokumentow.sprawdz(
@@ -479,14 +481,16 @@ def test_informacja_o_zmianie_dokumentow_bez_wyprzedzenia_raz_na_konto(settings:
 
     assert _uruchom(przebieg()) == ((1, 1), (1, 0))
     [rekord] = _uruchom(_wiadomosci(settings))
-    assert rekord.odbiorca == "anna@example.com" and rekord.wazna_do > dt.datetime.now(dt.UTC) + dt.timedelta(days=29)
+    assert rekord.odbiorca == "anna@example.com"
+    assert rekord.wazna_do > dt.datetime.now(dt.UTC) + dt.timedelta(days=29)
     gotowa = wiadomosci.zbuduj(rekord.kod, settings, rekord.zmienne)
     assert gotowa.temat == "Zmiany w dokumentach Nexusa od 12 października"
     assert "regulamin 1.4 i polityka prywatności 1.4" in gotowa.tekst
     assert "Zmiany w regulaminie i polityce prywatności" in gotowa.tekst
     assert "Dzień dobry, Anna." in gotowa.tekst
     assert "https://danaco-nexus.pl/regulamin" in gotowa.tekst and gotowa.tekst.count("  • ") == 1
-    assert "14" not in gotowa.tekst and "wyprzedzeniem" not in gotowa.tekst and "wyprzedzeniem" not in gotowa.html
+    assert "14" not in gotowa.tekst
+    assert "wyprzedzeniem" not in gotowa.tekst and "wyprzedzeniem" not in gotowa.html
 
 
 def test_polecenie_zmiana_dokumentow_najpierw_podglad_potem_kolejka(

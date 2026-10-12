@@ -319,7 +319,9 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
 
     async def po_utworzeniu(session: AsyncSession, nowe: PortalUser) -> None:
         await zgody.zapisz(session, nowe.id, "rejestracja", zgody.TRESC_REGULAMIN)
-        dziennik_bezpieczenstwa.zapisz(session, nowe.id, dziennik_bezpieczenstwa.KONTO_ZALOZONE, request=request)
+        dziennik_bezpieczenstwa.zapisz(
+            session, nowe.id, dziennik_bezpieczenstwa.KONTO_ZALOZONE, request=request
+        )
         sesja["token"], sesja["czas"] = await konta.zaloz_sesje(session, nowe, request, settings.session_days)
         if not domena_kont:
             await zdarzenia_kont.potwierdzenie_adresu(session, settings, nowe)
@@ -327,8 +329,9 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
     try:
         adres_konta, nazwa_skrzynki, kontaktowy = await _adres_rejestracji(request, settings, payload)
         plan_do_zakupu = _plan_rejestracji(payload)
-        # Wspólna ścieżka z ``nexus-home-cli konta-startowe``: rezerwacja nazwy, skrzynka w Nexus Mail, zapis konta
-        # (każda w krótkiej transakcji, bez bazy otwartej na czas wywołania HTTP) i kompensacja przy błędzie.
+        # Wspólna ścieżka z ``nexus-home-cli konta-startowe``: rezerwacja nazwy, skrzynka w Nexus Mail,
+        # zapis konta (każda w krótkiej transakcji, bez bazy otwartej na czas wywołania HTTP)
+        # i kompensacja przy błędzie.
         user = await skrzynki_kont.zaloz_konto_ze_skrzynka(
             _baza(request),
             settings,

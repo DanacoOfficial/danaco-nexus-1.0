@@ -16,7 +16,7 @@ from typing import Any
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import dziennik_bezpieczenstwa
+from nexus_home import dziennik_bezpieczenstwa, plany_reczne
 from nexus_home.db import Database, utcnow
 from nexus_home.dwuetapowe import uslugi as dwuetapowe
 from nexus_home.models.administracja import CzynnoscAdministratora
@@ -25,7 +25,6 @@ from nexus_home.models.oidc import OidcUrzadzenie
 from nexus_home.oidc.serwis import uniewaznij_konto, urzadzenia_konta
 from nexus_home.platnosci import kredyty
 from nexus_home.platnosci.model import STATUS_AKTYWNA, STATUS_BRAK, STATUSY_UPRAWNIAJACE, Subskrypcja
-from nexus_home import plany_reczne
 from nexus_home.platnosci.plany import PLAN_BEZ_LIMITU, PLAN_DOMYSLNY, PLANY_RECZNE
 from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 from nexus_home.poczta import kolejka, wiadomosci

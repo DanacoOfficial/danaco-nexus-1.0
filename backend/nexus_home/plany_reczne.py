@@ -2,8 +2,9 @@
 
 Plan ``bez_limitu`` (właściciel instalacji) dostaje jeden duży przydział przy nadaniu. Plan ``pro_goscinny``
 ma limity i uprawnienia planu Professional, ale nie ma subskrypcji, więc nie ma faktur, z których
-odnawiają się kredyty. Tę rolę przejmuje ``odnow_przydzialy``: co miesiąc kalendarzowy dopisuje kontom z planem
-gościnnym przydział planu Professional (jeden wpis na konto i miesiąc, drugi o tym samym kluczu nic nie zmienia).
+odnawiają się kredyty. Tę rolę przejmuje ``odnow_przydzialy``: co miesiąc kalendarzowy dopisuje kontom
+z planem gościnnym przydział planu Professional (jeden wpis na konto i miesiąc; drugi o tym samym
+kluczu nic nie zmienia).
 Pętla usługi woła ją razem z przeglądem zachowania danych (``zachowanie_danych.petla``), a ręcznie —
 ``nexus-home-cli konta-startowe`` i ``nexus-home-cli zachowanie-danych wykonaj``.
 """

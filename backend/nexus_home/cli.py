@@ -267,7 +267,10 @@ async def _zachowanie_danych(dzialanie: str) -> tuple[str, int]:
         if dzialanie == "wykonaj":
             wynik = await zachowanie_danych.przejrzyj(settings, database)
             odnowione = await plany_reczne.odnow_przydzialy(database)
-            return f"Zachowanie danych: {wynik}; przydziały planów ręcznych sprawdzone dla kont: {odnowione}.", 0
+            return (
+                f"Zachowanie danych: {wynik}; przydziały planów ręcznych sprawdzone dla kont: {odnowione}.",
+                0,
+            )
         stan = await zachowanie_danych.stan(database, settings)
     finally:
         await database.close()
@@ -458,7 +461,9 @@ def main(argv: list[str] | None = None) -> int:
         help="Poinformuj wszystkie konta o nowej wersji regulaminu albo polityki prywatności "
         "(wersja obowiązuje od publikacji; wiadomość jest informacyjna)",
     )
-    dokumenty.add_argument("--od", required=True, help="Dzień obowiązywania nowej wersji (nie późniejszy niż dziś), RRRR-MM-DD")
+    dokumenty.add_argument(
+        "--od", required=True, help="Dzień obowiązywania nowej wersji (nie późniejszy niż dziś), RRRR-MM-DD"
+    )
     dokumenty.add_argument(
         "--dokument", action="append", required=True, help="regulamin=WERSJA albo prywatnosc=WERSJA"
     )
@@ -554,7 +559,13 @@ def main(argv: list[str] | None = None) -> int:
         try:
             print(
                 asyncio.run(
-                    _konto(argumenty.dzialanie, argumenty.email, argumenty.powod, argumenty.cofnij, argumenty.plan)
+                    _konto(
+                        argumenty.dzialanie,
+                        argumenty.email,
+                        argumenty.powod,
+                        argumenty.cofnij,
+                        argumenty.plan,
+                    )
                 )
             )
         except administracja_kont.BladAdministracji as blad:

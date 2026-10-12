@@ -139,7 +139,8 @@ class Settings(BaseSettings):
     # (decyzje 33 i 34); pusta — rejestracja przyjmuje dowolny adres e-mail (etap bez Nexus Mail, testy).
     poczta_domena_kont: str = ""
     # Lista kont zakładanych poleceniem ``nexus-home-cli konta-startowe`` (adres i plan, bez haseł; wzór:
-    # ``deploy/konta-startowe.json.wzor``). Hasła początkowe trafiają wyłącznie do plików 0600 w katalogu sekretów.
+    # ``deploy/konta-startowe.json.wzor``). Hasła początkowe trafiają wyłącznie do plików 0600
+    # w katalogu sekretów.
     konta_startowe_plik: Path = Field(default_factory=_w_konfiguracji("konta-startowe.json"))
     # Osobne sekrety odbioru zdarzeń konta w aplikacjach (nagłówek ``X-Nexus-Sekret``, umowa ``konta``):
     # każda aplikacja ma własny plik, inny niż sekrety pozostałych tras (``zdarzenia_aplikacji``).
