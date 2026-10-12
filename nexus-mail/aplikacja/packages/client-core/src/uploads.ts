@@ -63,7 +63,8 @@ export function memoryLedger(): UploadLedger {
   return {
     get: (key) => Promise.resolve(entries.get(key) ?? null),
     set: (key, entry) => {
-      entries.set(key, structuredClone(entry));
+      // A copy made by hand: a phone engine may lack `structuredClone`.
+      entries.set(key, { chunkSize: entry.chunkSize, blobIds: [...entry.blobIds] });
       return Promise.resolve();
     },
     delete: (key) => {

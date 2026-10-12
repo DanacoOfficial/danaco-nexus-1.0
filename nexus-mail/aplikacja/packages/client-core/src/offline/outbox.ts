@@ -38,7 +38,8 @@ export function outboxDelivery(api: DeliveryApi, folders: () => Folders | null) 
     if (!place) throw new Error('mailbox folders not loaded');
     const { fields, identityId, sendAt, sealed, deliveryDraftId: draftId } = entry.payload;
     const identities = (await api.identities()).list;
-    const composer = new Composer(api, place);
+    // A message from the queue goes at once: there is nobody at the screen to press "Undo" (the webmail does the same).
+    const composer = new Composer(api, place, { undoSeconds: 0 });
     if (draftId) {
       // An earlier attempt got as far as storing the draft. If it is still in Drafts it is continued; if it is gone from
       // there, the message was sent or the person deleted it, and sending it again would be wrong.
