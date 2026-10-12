@@ -441,14 +441,17 @@ function ComposeForm({
             session.update({ text });
           }}
         />
-        <ComposeAssistant
-          currentText={fields.text}
-          apply={(text, mode) => {
-            session.update({
-              text: mode === 'replace' || !fields.text ? text : `${fields.text}\n\n${text}`,
-            });
-          }}
-        />
+        {/* The text of a message that is to be encrypted is not given to the assistant (ADR-0073, ADR-0096). */}
+        {fields.protection?.encrypt ? null : (
+          <ComposeAssistant
+            currentText={fields.text}
+            apply={(text, mode) => {
+              session.update({
+                text: mode === 'replace' || !fields.text ? text : `${fields.text}\n\n${text}`,
+              });
+            }}
+          />
+        )}
         {fields.attachments.length > 0 ? (
           <ScrollView contentContainerStyle={styles.attachments} accessibilityLabel={t('mail.attachments')}>
             {fields.attachments.map((attachment) => (

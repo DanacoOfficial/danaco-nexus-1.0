@@ -557,7 +557,8 @@ export function ComposePanel(props: ComposePanelProps) {
               }}
             />
           ) : null}
-          {props.assistant ? (
+          {/* The text of a message that is to be encrypted is not given to the assistant (ADR-0073, ADR-0096). */}
+          {props.assistant && !fields.protection?.encrypt ? (
             <ComposeAssistant
               t={t}
               context={props.assistantContext ?? []}
