@@ -5,6 +5,20 @@ numer wydania Nexus.
 
 ## [Unreleased]
 
+### Bezpieczeństwo
+- Logowanie OIDC: `id_token` po wymianie kodu musi zawierać `nonce` wysłany w żądaniu autoryzacji; bez zgodnego
+  `nonce` (lub bez `id_token`) nic nie jest zapisywane i Sync nie jest łączony (NO-021).
+- Strona ostrzeżenia ochrony ma okrojony most (tylko `getDarkVariant`) i `connect-src 'self'`; wyjście, przejście
+  mimo ostrzeżenia i zgłoszenie błędu obsługuje własny moduł obsługi strony.
+- Safe Browsing Google: klucz wchodzi do budowy tylko przez `NEXUS_GOOGLE_API_KEY_FILE` (plik poza repozytorium);
+  bez klucza stan „włączone” nie jest nigdy zgłaszany (NO-045, blokada B-03).
+- Sync: token odrzucony przez Nexus Home (401 przy odczycie planu) dostaje w Sync 401 `token_revoked`, a nie plan
+  „free”; w stosie kontenery konta i Sync mają kontrolę zdrowia.
+- Sync przyjmuje back-channel logout Nexus Home (`POST /oauth2/backchannel-logout`, ADR-0063): podpis JWKS Home, `iss`,
+  `aud`, `events`, brak `nonce`, jednorazowość po `jti`.
+- Polityki łańcucha dostaw pnpm (ADR-0036) także w `webui/`, `update-server/` i `e2e/`; host listy zagrożeń dłuższy niż
+  253 znaki odrzucany przed wyrażeniem regularnym.
+
 ### Dodane
 - Windows: rejestracja przeglądarki w Nexus One Updater (łatki 120 i 180, ADR-0050), skrypty `package-windows.sh`
   (instalator, `NexusOneSetup.exe` z oznaczeniem, sumy) i `sign-windows.sh` (Authenticode, po dostarczeniu
@@ -67,3 +81,9 @@ numer wydania Nexus.
 
 ### Dodane (cd.)
 - `nexus_unittests`, skrypty `export-patches.sh`, `rebrand-strings.py`, `generate-strings.py`.
+
+### Realizacja audytu 11.10.2026 (rejestr N-02, N-04…N-06, N-08, N-22)
+- Skróty `Alt+Shift+1…5` otwierają moduły sidebara na Windows i Linuksie (łatka 040, ADR-0038).
+- Własne identyfikatory COM i mutexy Nexus One Updater w łatce 080 (ADR-0050); schemat `nexus://` w MSI dla komputera.
+- Tytuł strony asystenta „Nexus” zamiast „Nexus Copilot”.
+- Test dwóch przeglądarek obejmuje kolekcję, przestrzeń roboczą i historię; raport `update-chromium.py conflicts` ma sekcję o `AccountManagerDelegate` Androida.

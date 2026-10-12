@@ -112,13 +112,14 @@ TEST(NexusOidcTest, ParsesTokensAndAccountClaims) {
 
   std::string payload;
   base::Base64UrlEncode(
-      R"({"sub":"u-1","email":"ania@example.com","name":"Ania"})",
+      R"({"sub":"u-1","email":"ania@example.com","name":"Ania","nonce":"n-1"})",
       base::Base64UrlEncodePolicy::OMIT_PADDING, &payload);
   const auto claims = ClaimsFromIdToken("h." + payload + ".sig");
   ASSERT_TRUE(claims);
   EXPECT_EQ(claims->sub, "u-1");
   EXPECT_EQ(claims->email, "ania@example.com");
   EXPECT_EQ(claims->name, "Ania");
+  EXPECT_EQ(claims->nonce, "n-1");
   EXPECT_FALSE(ClaimsFromIdToken("not-a-jwt"));
   std::string no_sub;
   base::Base64UrlEncode(R"({"email":"x"})",

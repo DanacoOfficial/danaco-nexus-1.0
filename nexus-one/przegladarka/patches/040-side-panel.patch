@@ -20,13 +20,24 @@ diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelera
 index 532ec4748b88583654ef9a79771de9b6ebebdbe5..8c9d5fbe60c33a5d281588083a2bbd4041b6aaab 100644
 --- a/chrome/browser/ui/accelerator_table.cc
 +++ b/chrome/browser/ui/accelerator_table.cc
-@@ -69,6 +69,9 @@ const AcceleratorMapping kAcceleratorMap[] = {
+@@ -69,6 +69,20 @@ const AcceleratorMapping kAcceleratorMap[] = {
      {ui::VKEY_G, ui::EF_SHIFT_DOWN | ui::EF_PLATFORM_ACCELERATOR,
       IDC_FIND_PREVIOUS},
      {ui::VKEY_L, ui::EF_PLATFORM_ACCELERATOR, IDC_FOCUS_LOCATION},
 +    // Nexus One: Ctrl+Shift+. shows or hides the sidebar (PRD BR-03).
 +    {ui::VKEY_OEM_PERIOD, ui::EF_SHIFT_DOWN | ui::EF_PLATFORM_ACCELERATOR,
 +     IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL},
++    // Alt+Shift+1..5 open the sidebar modules (ADR-0038); macOS has its own table.
++    {ui::VKEY_1, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN,
++     IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL},
++    {ui::VKEY_2, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN,
++     IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL},
++    {ui::VKEY_3, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN,
++     IDC_SHOW_NEXUS_COLLECTIONS_SIDE_PANEL},
++    {ui::VKEY_4, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN,
++     IDC_SHOW_NEXUS_NOTES_SIDE_PANEL},
++    {ui::VKEY_5, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN,
++     IDC_SHOW_NEXUS_HISTORY_SIDE_PANEL},
      {ui::VKEY_O, ui::EF_PLATFORM_ACCELERATOR, IDC_OPEN_FILE},
      {ui::VKEY_P, ui::EF_PLATFORM_ACCELERATOR, IDC_PRINT},
      {ui::VKEY_R, ui::EF_PLATFORM_ACCELERATOR, IDC_RELOAD},

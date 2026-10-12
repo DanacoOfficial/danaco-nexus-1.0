@@ -1,6 +1,6 @@
 # ADR-0059: Rodziny i organizacje w Nexusie, zasady jako zasady Chromium
 
-- Status: zaakceptowana (wykonana w kodzie; sprawdzenie na żywo po wydaniu)
+- Status: zaakceptowana wyłącznie w części „dane starych rodzin w Sync zostają” (decyzja właściciela, pozycja 31); reszta proponowana (wykonana w kodzie; sprawdzenie na żywo po wydaniu, warunek: scalenie etapu E5 w Nexusie)
 - Data: 2026-10-11
 - Powiązane: ADR-0028, ADR-0033 (częściowo zastąpiona), ADR-0048, ADR-0051; repozytorium Nexusa: etap E5
 

@@ -1,5 +1,9 @@
 # Diagramy sekwencji
 
+> **Stan od 11.10.2026 (ADR-0041, ADR-0043, ADR-0051):** sekwencje logowania hasłem, MFA, płatności, chmury i bramy
+> modeli opisują pierwotny projekt (opis historyczny). Obecne logowanie: przeglądarka → Nexus Home (OIDC, PKCE) →
+> wymiana tokenu w fasadzie Gaia → Sync (`technical-architecture.md`, rozdz. 0; ADR-0045, ADR-0051).
+
 ## 1. Logowanie hasłem
 
 ```mermaid

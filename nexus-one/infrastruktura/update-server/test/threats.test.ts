@@ -34,6 +34,14 @@ describe('threat list', () => {
     expect(parseEntry('under_score.example')).toBeUndefined();
   });
 
+  it('accepts a host of 253 characters and refuses one of 254 before the pattern runs', () => {
+    const labels = ['a'.repeat(63), 'a'.repeat(63), 'a'.repeat(63)].join('.');
+    const longest = `${labels}.${'b'.repeat(61)}`;
+    expect(longest).toHaveLength(253);
+    expect(parseEntry(longest)).toBe(longest);
+    expect(parseEntry(`${labels}.${'b'.repeat(62)}`)).toBeUndefined();
+  });
+
   it('never blocks a shared platform as a whole', () => {
     expect(coversSharedPlatform('github.io')).toBe(true);
     expect(coversSharedPlatform('google.com')).toBe(true);

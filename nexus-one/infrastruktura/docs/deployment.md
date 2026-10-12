@@ -19,9 +19,11 @@
 ## Monitoring
 `monitoring/otel-collector.yaml` (ślady i metryki OTLP z usług), `monitoring/alerts.yaml`
 (reguły Prometheus: `NexusServiceDown`, `NexusHighErrorRate`, `NexusSlowRequests`,
-`NexusAuthFailuresSpike`). Logi JSON (pino) na stdout.
+`NexusAuthFailuresSpike`). Reguły nie są wdrożone do żadnego etapu: wdrożenie, sondy adresów i alarmy
+prowadzi platforma (`danaco-sondy`, `danaco-powiadom`, adresat alarmów to decyzja otwarta); stos ma kontrolę zdrowia
+kontenerów w `postgres`, `valkey` i serwerze aktualizacji. SLO 99,9% z PRD §4 nie jest mierzone. Logi JSON (pino) na stdout.
 
 ## Aktualizacja wersji
 1. `repozytorium/wydania/zbuduj.sh nexus-one`, potem `wypchnij.sh nexus-one przedsionek` i po teście dymnym `produkcja`.
 2. Wycofanie: `cofnij.sh nexus-one [N]`; migracje schematu nie są cofane automatycznie, więc
-   przed wydaniem z migracją niszczącą potrzebna jest kopia bazy (`runbook.md`, „Kopie zapasowe”).
+   wydanie z migracją niszczącą wymaga osobnej decyzji właściciela, bo kopii zapasowych nie ma (`runbook.md`, „Brak kopii zapasowych”).

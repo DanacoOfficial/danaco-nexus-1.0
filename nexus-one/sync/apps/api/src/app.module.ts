@@ -16,6 +16,7 @@ import { HomeClient } from './home/home.client.js';
 import { JwksController } from './keys/jwks.controller.js';
 import { KEYRING, SigningKeysService } from './keys/signing-keys.service.js';
 import { OAuthController } from './oauth/oauth.controller.js';
+import { BackchannelLogoutService } from './oauth/backchannel-logout.service.js';
 import { OAuthService } from './oauth/oauth.service.js';
 import { SyncDataController } from './sync/sync-data.controller.js';
 import { FamilyController } from './family/family.controller.js';
@@ -90,6 +91,7 @@ export class AppModule {
         ...core.providers,
         AccountsService,
         OAuthService,
+        BackchannelLogoutService,
         HomeClient,
         HomeLinks,
         HomeIdentityService,

@@ -4,12 +4,15 @@ Decyzja: ADR-0026. Kod: `browser/ui/side_panel/`, `browser/ui/webui/`, `webui/sr
 
 | Moduł | Źródło | Strona / panel | Polecenie |
 |---|---|---|---|
-| Asystent | Nexus | `chrome://nexus-assistant.top-chrome` | `IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL` (`Ctrl+Shift+.`, przełącza sidebar) |
-| Cloud | Nexus | `chrome://nexus-cloud.top-chrome` | `IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL` |
-| Kolekcje (z Workspaces i wyborem motywu) | Nexus | `chrome://nexus-collections.top-chrome` | `IDC_SHOW_NEXUS_COLLECTIONS_SIDE_PANEL` |
-| Notatki | Nexus | `chrome://nexus-notes.top-chrome` | `IDC_SHOW_NEXUS_NOTES_SIDE_PANEL` |
-| Historia | Nexus | `chrome://nexus-history.top-chrome` | `IDC_SHOW_NEXUS_HISTORY_SIDE_PANEL` |
+| Asystent | Nexus | `chrome://nexus-assistant.top-chrome` | `IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL` (`Ctrl+Shift+.` przełącza sidebar, `Alt+Shift+1`) |
+| Cloud | Nexus | `chrome://nexus-cloud.top-chrome` | `IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL` (`Alt+Shift+2`) |
+| Kolekcje (z Workspaces i wyborem motywu) | Nexus | `chrome://nexus-collections.top-chrome` | `IDC_SHOW_NEXUS_COLLECTIONS_SIDE_PANEL` (`Alt+Shift+3`) |
+| Notatki | Nexus | `chrome://nexus-notes.top-chrome` | `IDC_SHOW_NEXUS_NOTES_SIDE_PANEL` (`Alt+Shift+4`) |
+| Historia | Nexus | `chrome://nexus-history.top-chrome` | `IDC_SHOW_NEXUS_HISTORY_SIDE_PANEL` (`Alt+Shift+5`) |
 | Zakładki | upstream | panel zakładek Chromium | `IDC_SHOW_BOOKMARK_SIDE_PANEL` |
+
+Skróty `Alt+Shift+1…5` (Windows i Linux) wynikają z ADR-0038; na macOS skróty `Cmd+Option+1…5` wymagają osobnej tabeli
+(`global_keyboard_shortcuts_mac.mm`) i budowy na Macu, więc czekają na B-09.
 
 W pasku adresu strony wewnętrzne wyświetlają się jako `nexus://` (ADR-0011).
 
@@ -47,5 +50,5 @@ przebudować `dist` (`pnpm -C webui build`, robi to `scripts/build.sh`) przed ni
 ## Testy
 
 `pnpm -C webui test` (Vitest w przeglądarce + axe), `nexus_unittests` (most), `browser_tests
---gtest_filter='Nexus*'` (otwieranie modułów, przełączanie, most, kolekcje, filtr rodzinny),
-`interactive_ui_tests --gtest_filter='Nexus*'` (skrót klawiszowy).
+--gtest_filter='Nexus*'` (otwieranie modułów, przełączanie, most, kolekcje),
+`interactive_ui_tests --gtest_filter='Nexus*'` (skróty klawiszowe `Ctrl+Shift+.` i `Alt+Shift+1…5`).

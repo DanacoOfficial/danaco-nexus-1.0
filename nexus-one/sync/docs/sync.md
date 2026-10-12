@@ -48,6 +48,13 @@ nie zależy od planu, więc żaden punkt Sync nie jest przez limity wyłączany.
 dawne `plus`, `pro`, `business` zamienione na `standard`, `professional`, `ultra`); nic jej nie
 zapisuje, plan żyje tylko w Home.
 
+## Unieważnienie tokenów Home
+
+Token Home, który Home odrzuca przy odczycie planu (401), dostaje w Sync 401 `token_revoked` w ciągu minuty. Wylogowanie
+zgłoszone przez Home (`POST /oauth2/backchannel-logout`, ADR-0063) działa od razu: `sid` odrzuca tokeny tej sesji Home,
+samo `sub` kończy sesje konta w Nexus One i odrzuca tokeny wydane do chwili wylogowania (zapisy w Valkey,
+`apps/api/src/home/home-logout.ts`). Home jeszcze nie wysyła tego zdarzenia.
+
 ## Testy
 
 `apps/api/test/integration/sync.test.ts` — dwa profile przeglądarki na poziomie protokołu przez

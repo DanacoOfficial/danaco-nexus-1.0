@@ -1,5 +1,10 @@
 # Model danych usług
 
+> **Stan od 11.10.2026 (ADR-0041, ADR-0043, ADR-0051, ADR-0062):** schematy `cloud` i `assistant` opisują usługi wycofane
+> (opis historyczny). W schemacie `account` żyją: powiązania z kontem Home, urządzenia i sesje Gaia, klucze, sesje
+> Sync (`sync`); tabele haseł, MFA, passkeys, organizacji, płatności i rodzin leżą nieużywane (nieodwracalne
+> usunięcie to decyzja właściciela, pozycja 31). Rodziny i organizacje prowadzi Nexus (ADR-0059).
+
 Jedna instancja PostgreSQL na region, osobny schemat na usługę (`account`, `sync`, `cloud`, `assistant`,
 `updates`), osobna rola bazodanowa per usługa z uprawnieniami wyłącznie do własnego schematu.
 Identyfikatory: UUIDv7 (sortowalne w czasie). Znaczniki czasu: `timestamptz`. Kolumny oznaczone `🔒` są

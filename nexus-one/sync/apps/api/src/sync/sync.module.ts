@@ -70,6 +70,7 @@ export class SyncModule {
               },
               home,
               links,
+              core.valkey,
             ),
         },
         {

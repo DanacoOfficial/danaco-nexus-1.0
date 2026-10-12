@@ -191,6 +191,9 @@ class NexusAccountCore {
   std::optional<std::string> unsaved_refresh_token_;
   std::optional<std::string> unsaved_session_token_;
   std::optional<PendingSignIn> pending_;
+  // Nonce of the sign-in whose code is being exchanged; the id_token of the
+  // answer must carry it (OIDC Core 3.1.3.7).
+  std::string expected_nonce_;
   std::map<std::string, std::pair<std::string, base::Time>> access_tokens_;
   base::RepeatingClosureList account_changed_;
   bool connect_sync_on_refresh_ = false;
