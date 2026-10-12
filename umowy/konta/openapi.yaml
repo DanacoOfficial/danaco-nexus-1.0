@@ -43,6 +43,34 @@ info:
     | zmiana adresu e-mail | rodziny tokenów konta unieważnione | wypychane z samym `sub`; reszta jak wyżej |
     | usunięcie konta | dane OIDC konta usunięte | jak wyżej; `/api/dostep/konta/{id}` daje `konto_nieznane` |
 
+    ## Konto zaczyna się w Home: rejestracja, usunięcie konta, dane ponad plan (decyzje 33–37; ZAPROPONOWANE)
+    Ta sekcja i operacje z `x-stan: zaproponowane` opisują stan docelowy z decyzji właściciela z 12.10.2026. Nazwy i treść zdarzeń
+    zaproponował W7, bo Home (`realizacja-2-home`) nie miał ich jeszcze w kodzie; Home, Nexus, konto Nexus One, Sync i Nexus Mail
+    dostosowują się do tej umowy albo zgłaszają zmianę (test w `testy/test_specyfikacja.py` przypomni o zmianie `x-stan`, gdy kod
+    Home zdefiniuje zdarzenia).
+
+    | Sprawa | Zasada |
+    |---|---|
+    | rejestracja (33) | `POST /api/konto/rejestracja`: wybiera się adres `nazwa@nexus.mail.pl` i plan (także bezpłatny); powstaje jedno konto, które jest jednocześnie kontem użytkownika, skrzynką e-mail i kontem przeglądarki Nexus One. Home zakłada skrzynkę w Nexus Mail przez trasę usługową (umowa `skrzynki/`); gdy poczta nie odpowiada, konto nie powstaje (503 `poczta_niedostepna`) |
+    | rejestracja z aplikacji (34) | aplikacje Nexus Mail (web, desktop, mobile) kierują do tej samej strony rejestracji Home (`/zaloz-konto?next=…`); nie zakładają skrzynek, ani Account Center, ani aplikacja Nexus |
+    | usunięcie konta (35) | po usunięciu przez użytkownika Home natychmiast usuwa konto i swoje dane razem z wpisami dziennika bezpieczeństwa oraz wysyła zdarzenie `konto_usuniete` do każdej aplikacji; aplikacja natychmiast usuwa wszystkie dane konta, także wpisy własnego dziennika audytowego (zniesione dotychczasowe uzgadnianie dobowe i retencja audytu po usunięciu konta) |
+    | brak opłaty (36) | po nieudanej opłacie subskrypcji dane konta zostają 30 dni; do 30. dnia opłacenie zaległości przedłuża plan i kasuje zadanie usunięcia; po 30 dniach Home przenosi konto na plan `free` (konto zostaje) i wysyła zdarzenie `dane_ponad_plan_do_usuniecia` z limitami planu `free`: aplikacja usuwa dane ponad te limity (np. pliki chmury ponad `przestrzen_mb` planu `free`, historię rozmów asystenta, dane Sync ponad plan), nie usuwając konta ani skrzynki |
+    | poczta (37) | bez limitów wysyłania i odbierania listów i korzystania ze skrzynki, także w planie `free`; `poczta_wysylka_dzien` nie jest limitem planu, a `skrzynki` w `LimityPlanu` nie liczy już skrzynek (konto ma dokładnie jedną skrzynkę osobistą) |
+
+    ### Zdarzenia konta (webhook `zdarzeniaKonta`)
+    | Pole | Znaczenie |
+    |---|---|
+    | `id` | identyfikator zdarzenia (UUID), ten sam przy każdej próbie; aplikacja przetwarza go idempotentnie |
+    | `zdarzenie` | `konto_usuniete` albo `dane_ponad_plan_do_usuniecia` |
+    | `sub` | identyfikator konta |
+    | `czas` | chwila zdarzenia (UTC) |
+    | `plan_docelowy`, `limity` | tylko przy `dane_ponad_plan_do_usuniecia`: plan `free` i jego `LimityPlanu`, według których aplikacja zostawia dane |
+
+    Home wysyła `POST` na wewnętrzny adres aplikacji (pętla zwrotna, trasa `/wewnetrzne/zdarzenia-konta`, której brama nie wystawia na zewnątrz) z nagłówkiem
+    `X-Nexus-Sekret` (osobny sekret na aplikację, jak sekret Sync). Aplikacja odpowiada 200 po wykonaniu; inna odpowiedź to ponowienie po 1, 10 i 60 minutach,
+    a potem co godzinę do skutku, bo usunięcie danych jest obowiązkiem, a nie powiadomieniem (inaczej niż back-channel logout). Dla Nexus One Sync
+    wykonaniem `konto_usuniete` jest istniejąca trasa z umowy `sync/` (`/wewnetrzne/konta/{owner}/usun`).
+
     ## Plany i usługi (umowa planów z 07.10.2026)
     Plany konta: `free`, `standard`, `premium`, `professional`, `ultra` (cennik:
     `GET /api/konto/platnosci/cennik`) oraz wewnętrzny `bez_limitu`. Każde aktywne konto ma dostęp do
@@ -61,7 +89,7 @@ info:
     | Nexus | `plan`, `nexus_active`, usługi, krotność agenta, limity (zadania naraz, miejsce, skrzynki), saldo kredytów | usługa `agent` (402 `wymagany_plan_z_asystentem` dla sesji, `wymagana_usluga_nexus` dla tokenu Nexus One), kredyty (402 `brak_kredytow`), limity zadań i miejsca chmury, liczba skrzynek | zaimplementowane |
     | Nexus One (przeglądarka) | przez Nexusa: `GET /api/nexus-one/uprawnienia` | funkcje asystenta, chmury i kalendarza przez Nexusa (umowa `nexus-one/`); zasady profilu bez planu | zaimplementowane |
     | Nexus One Sync | `plan` i mapa `limity` z `/api/dostep/ja` (token Home) przy weryfikacji tokenu; wpis planu żyje minutę na `sub`, przeterminowany wraca od razu i odświeża się w tle (jedno zapytanie na `sub`, krótki limit czasu); enum planów Sync zgodny z planami Home (migracja `0005`, zmienia wartości enum) | plan i limity trafiają do zasady (`Principal.plan`, `Principal.limits`); Sync nie ma jeszcze limitów zależnych od planu, a gdy Home nie odpowiada, konto ma `free` przez dziesięć sekund i Sync nie staje | zaimplementowane |
-    | Nexus Mail | tylko `dostep` (boolean) | brak limitów zależnych od planu; Account Center ma własny limit skrzynek na osobę, niezależny od planu | zaimplementowane w tej postaci; decyzja o limitach planu czeka (PL-019, PL-020) |
+    | Nexus Mail | tylko `dostep` (boolean) | brak limitów poczty zależnych od planu: bez limitów wysyłania, odbierania i korzystania ze skrzynki także w planie `free` (decyzja 37); skrzynkę osobistą zakłada Home, Account Center jej nie zakłada (decyzje 33, 34) | zaproponowane (decyzje 33–37); do czasu wydania Home i Nexus Mail obowiązuje dawny stan z limitem skrzynek na osobę |
 
     Token dostępu żyje 15 minut i jest podpisany (ES256), więc sam JWKS wystarcza do jego sprawdzenia, ale
     nie widzi unieważnienia. Aplikacja, która musi reagować od razu, pyta `/api/dostep/ja` albo
@@ -93,6 +121,10 @@ tags:
     description: Trasy panelu konta Home (sesje, dziennik bezpieczeństwa, logowanie zewnętrzne); wołają je strony Home z sesją przeglądarki, nie aplikacje.
   - name: saml
     description: Logowanie jednokrotne SAML organizacji (metadane usługodawcy, odbiór asercji).
+  - name: rejestracja
+    description: Zakładanie konta Nexus z adresem w domenie nexus.mail.pl i wyborem planu (strona Home; aplikacje tylko do niej kierują).
+  - name: zdarzenia-konta
+    description: Zdarzenia Home dla aplikacji o końcu konta i danych ponad plan.
 paths:
   /.well-known/openid-configuration:
     get:
@@ -551,6 +583,67 @@ paths:
           description: Nie ma takiego konta.
         "422":
           $ref: "#/components/responses/BladZadania"
+  /api/konto/rejestracja:
+    post:
+      operationId: zalozKonto
+      summary: Rejestracja konta Nexus z adresem @nexus.mail.pl i wyborem planu
+      description: |
+        ZAPROPONOWANE (decyzje 33, 34). Jedno konto jest kontem użytkownika, skrzynką e-mail `adres` i kontem przeglądarki Nexus One. Home zakłada
+        skrzynkę w Nexus Mail (umowa `skrzynki/`, trasa usługowa) i dopiero wtedy tworzy konto; błąd poczty to 503 bez konta. Plan płatny oznacza
+        przejście do płatności (`platnosc_url`), a konto działa na planie `free`, dopóki opłata nie wejdzie. Wymaga nagłówka `X-Nexus-Request`.
+        Dotychczasowe pola (`email`, `password`, `name`, `zgoda`) zastępuje `adres` w domenie `nexus.mail.pl`; reguły nazwy skrzynki (długość, znaki,
+        nazwy zastrzeżone) należą do Nexus Mail (umowa `skrzynki/`). Adres kontaktowy do odzyskania hasła, gdy skrzynka jest niedostępna, jest polem
+        opcjonalnym do rozstrzygnięcia przez Home.
+      x-stan: zaproponowane
+      tags: [rejestracja]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RejestracjaKonta" }
+      responses:
+        "201":
+          description: Konto i skrzynka założone.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [id, adres, plan]
+                properties:
+                  id: { type: string, format: uuid }
+                  adres: { type: string, format: email }
+                  plan: { $ref: "#/components/schemas/KodPlanu" }
+                  platnosc_url: { type: [string, "null"], format: uri, description: Adres płatności dla planu płatnego; dla `free` brak. }
+        "409":
+          description: Adres zajęty albo zastrzeżony.
+        "422":
+          $ref: "#/components/responses/BladWalidacji"
+        "503":
+          description: Nexus Mail nie odpowiada; konto nie powstało (`poczta_niedostepna`).
+  /api/konto/adres/dostepnosc:
+    get:
+      operationId: sprawdzDostepnoscAdresu
+      summary: Czy adres w domenie nexus.mail.pl jest wolny (formularz rejestracji)
+      description: ZAPROPONOWANE (decyzja 33). Home pyta Nexus Mail (zasady nazw i rejestr adresów są w Nexus Mail) i zwraca wynik bez ujawniania, kto zajął adres.
+      x-stan: zaproponowane
+      tags: [rejestracja]
+      parameters:
+        - { name: nazwa, in: query, required: true, description: Część przed `@`., schema: { type: string, minLength: 1, maxLength: 64 } }
+      responses:
+        "200":
+          description: Wynik sprawdzenia.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [dostepny]
+                properties:
+                  dostepny: { type: boolean }
+                  powod: { type: [string, "null"], enum: [zajety, zastrzezony, zla_nazwa, null] }
+        "422":
+          $ref: "#/components/responses/BladWalidacji"
   /api/konto/sesje:
     get:
       operationId: listaSesjiKonta
@@ -832,6 +925,31 @@ webhooks:
           description: Wylogowanie przyjęte.
         "400":
           description: Token odrzucony (Home nie ponawia przy 400).
+  zdarzeniaKonta:
+    post:
+      operationId: przyjmijZdarzenieKonta
+      summary: Zdarzenie konta Home dla aplikacji (usunięcie konta, dane ponad plan)
+      description: |
+        ZAPROPONOWANE (decyzje 35, 36). Home wywołuje wewnętrzny adres aplikacji (pętla zwrotna, `/wewnetrzne/zdarzenia-konta`) z nagłówkiem `X-Nexus-Sekret`.
+        `konto_usuniete`: aplikacja natychmiast usuwa wszystkie dane konta, także własny dziennik audytowy. `dane_ponad_plan_do_usuniecia`: konto zostało
+        przeniesione na plan `free` po 30 dniach braku opłaty; aplikacja usuwa dane ponad `limity` tego planu, nie usuwa konta ani skrzynki.
+        Przetwarzanie jest idempotentne po `id`; odpowiedź 200 oznacza wykonanie. Home ponawia po 1, 10 i 60 minutach, a potem co godzinę do skutku.
+      x-stan: zaproponowane
+      tags: [zdarzenia-konta]
+      security:
+        - sekretUslugi: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ZdarzenieKonta" }
+      responses:
+        "200":
+          description: Zdarzenie wykonane (albo już wykonane).
+        "401":
+          description: Zły sekret.
+        "422":
+          description: Nieznane zdarzenie albo brak pola.
 components:
   securitySchemes:
     tokenDostepu:
@@ -844,6 +962,11 @@ components:
       scheme: bearer
       bearerFormat: nxa_
       description: Klucz serwera aplikacji (`nxa_` i 43 znaki), przechowywany wyłącznie po stronie serwera aplikacji.
+    sekretUslugi:
+      type: apiKey
+      in: header
+      name: X-Nexus-Sekret
+      description: Sekret współdzielony Home i danej aplikacji (osobny na aplikację), w pliku o prawach 600 w `/etc/danaco/secrets/danaco-nexus-1.0/…`.
     sesjaPrzegladarki:
       type: apiKey
       in: cookie
@@ -1131,9 +1254,37 @@ components:
         automatyzacje: { type: integer }
         konta: { type: integer }
         przestrzen_mb: { type: integer, description: "Przestrzeń wspólna plików, chmury i skrzynek." }
-        skrzynki: { type: integer }
+        skrzynki: { type: integer, description: "Dawny limit liczby skrzynek; po decyzjach 33 i 37 konto ma jedną skrzynkę osobistą, a poczta nie ma limitów (pole zostaje do czasu zmiany Home)." }
         wersjonowanie: { type: integer, enum: [0, 1] }
         synchronizacja: { type: integer, enum: [0, 1] }
+    RejestracjaKonta:
+      description: ZAPROPONOWANE — treść rejestracji konta (decyzje 33, 34).
+      type: object
+      additionalProperties: false
+      required: [adres, password, name, zgoda, plan]
+      properties:
+        adres: { type: string, format: email, pattern: "@nexus\\.mail\\.pl$", description: "Pełny adres `nazwa@nexus.mail.pl`: login, skrzynka i konto Nexus One." }
+        password: { type: string, minLength: 1 }
+        name: { type: string, minLength: 1, maxLength: 200 }
+        zgoda: { const: true, description: Zgoda na regulamin i politykę prywatności. }
+        plan:
+          type: string
+          enum: [free, standard, premium, professional, ultra]
+          description: Wybrany plan; określa dostęp, chmurę, asystenta i aplikacje (cennik `GET /api/konto/platnosci/cennik`).
+        email_kontaktowy: { type: string, format: email, description: Opcjonalny adres do odzyskania hasła, gdy skrzynka jest niedostępna. }
+        captchaToken: { type: string, maxLength: 4096, description: Token widżetu captcha, gdy Home ma klucz witryny. }
+    ZdarzenieKonta:
+      description: ZAPROPONOWANE — treść zdarzenia konta wysyłanego do aplikacji (decyzje 35, 36).
+      type: object
+      additionalProperties: false
+      required: [id, zdarzenie, sub, czas]
+      properties:
+        id: { type: string, format: uuid }
+        zdarzenie: { type: string, enum: [konto_usuniete, dane_ponad_plan_do_usuniecia] }
+        sub: { type: string, format: uuid }
+        czas: { type: string, format: date-time }
+        plan_docelowy: { $ref: "#/components/schemas/KodPlanu", description: "Tylko przy `dane_ponad_plan_do_usuniecia`: `free`." }
+        limity: { $ref: "#/components/schemas/LimityPlanu" }
     KodPlanu:
       type: string
       enum: [free, standard, premium, professional, ultra, bez_limitu]

@@ -1,10 +1,12 @@
 # Umowa skrzynek Nexus i Nexus Mail na serwerze Stalwart
 
 ## Cel
-Opis (OpenAPI 3.1) stanu obecnego: skrzynki w domenie `nexus.mail.pl` zakładają dwie aplikacje, każda własnym klientem API zarządzania Stalwarta (JMAP z rozszerzeniem `urn:stalwart:jmap`, obiekty `x:...`, wyłącznie pętla zwrotna serwera poczty): Nexus jako część planu konta (moduł `skrzynki`), Nexus Mail przez Account Center niezależnie od planu. Specyfikacja zawiera sposób uwierzytelnienia, użyte obiekty i metody, porównanie reguł obu stron (kto może założyć skrzynkę, nazwy, limity miejsca, wstrzymanie, uzgodnienie, lista nowych adresów) oraz znane rozbieżności. To nie jest wybór docelowy: wybór jednego właściciela skrzynek (PL-020; kierunek z audytu - Nexus Mail, Nexus jako klient) czeka na scalenie Nexus Mail. Po decyzji umowa zostanie przepisana na operacje „Nexus prosi Nexus Mail o skrzynkę”.
+Stan docelowy (decyzje 33, 34, 37; operacja `zaproponowane`): skrzynkę osobistą zakłada Nexus Home przy rejestracji konta trasą usługową płaszczyzny sterowania Nexus Mail `POST /v1/service/accounts/{sub}/mailbox`; Nexus i Account Center skrzynek nie zakładają, a poczta nie ma limitów wysyłania, odbierania i korzystania ze skrzynki. Poniżej zachowany opis stanu obecnego na Stalwarcie, do wycofania w części Nexusa.
+
+Opis (OpenAPI 3.1) stanu obecnego: skrzynki w domenie `nexus.mail.pl` zakładają dwie aplikacje, każda własnym klientem API zarządzania Stalwarta (JMAP z rozszerzeniem `urn:stalwart:jmap`, obiekty `x:...`, wyłącznie pętla zwrotna serwera poczty): Nexus jako część planu konta (moduł `skrzynki`), Nexus Mail przez Account Center niezależnie od planu. Specyfikacja zawiera sposób uwierzytelnienia, użyte obiekty i metody, porównanie reguł obu stron (kto może założyć skrzynkę, nazwy, limity miejsca, wstrzymanie, uzgodnienie, lista nowych adresów) oraz znane rozbieżności. Wybór jednego właściciela skrzynek (PL-020) rozstrzygają decyzje 33 i 34: właścicielem jest Nexus Mail, a skrzynkę zakłada Home.
 
 ## Kto korzysta
-Nexus (`backend/nexus/skrzynki`) i Nexus Mail (`serwer/apps/control-plane`, pakiet `serwer/packages/stalwart-client`) jako klienci Stalwarta; operator serwera poczty (`danaco-poczta`). Plany i limity skrzynek: umowa `konta/`.
+Nexus Home (klient trasy usługowej Nexus Mail); Nexus Mail (`serwer/apps/control-plane`, pakiet `serwer/packages/stalwart-client`) jako klient Stalwarta, a do wycofania także Nexus (`backend/nexus/skrzynki`); operator serwera poczty (`danaco-poczta`). Plany i limity skrzynek: umowa `konta/`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

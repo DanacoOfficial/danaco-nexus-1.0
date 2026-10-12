@@ -8,7 +8,7 @@ dokumentów z odnośnikami: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/docs
 
 | Aplikacja | Co robi | Adres publiczny | Zaplecze na serwerze |
 |---|---|---|---|
-| Nexus Home | strona marki, prezentacja produktów, zakładanie konta, logowanie (dostawca OIDC) dla wszystkich aplikacji, plany, płatności, kredyty (grup, czyli planu „Grupa”, nie ma) | `danaco-nexus.pl` (`www.` → 301) | `danaco-nexus-home.service`, 127.0.0.1:8920 |
+| Nexus Home | strona marki (stronę `danaco-nexus.pl` obsługuje Home, nie osobna witryna; decyzja 41), prezentacja produktów, zakładanie konta (konto z adresem `@nexus.mail.pl` i wyborem planu, decyzja 33), logowanie (dostawca OIDC) dla wszystkich aplikacji, plany, płatności, kredyty (grup, czyli planu „Grupa”, nie ma) | `danaco-nexus.pl` (`www.` → 301) | `danaco-nexus-home.service`, 127.0.0.1:8920 |
 | Nexus | aplikacja z agentem AI: czat, moduły, pliki, poczta, Kod, chmura | `app.danaco-nexus.pl`, API `api.danaco-nexus.pl` | `danaco-nexus-api.service` 127.0.0.1:8930, `danaco-nexus-worker.service` |
 | Witryna Nexusa | strona produktu Nexus (część aplikacji Nexus, osobny produkt wobec aplikacji — witryna z 28.09.2026 jest wycofana) | `nexus.danaco-nexus.pl` | `danaco-nexus-api.service` 127.0.0.1:8930, wydawana razem z Nexusem |
 | Nexus One | przeglądarka (Chromium) z kontem, Sync i aktualizacjami | `one.danaco-nexus.pl` (302 na prezentację w Nexus Home); usługi pod `api.danaco-nexus.pl/nexus-one2/…` | stos Docker etapu (konto/Gaia, Sync, serwer aktualizacji) |

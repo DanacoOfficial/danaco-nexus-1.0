@@ -1,28 +1,29 @@
 openapi: 3.1.0
 info:
-  title: Umowa skrzynek Nexus i Nexus Mail na serwerze poczty Stalwart
-  version: 1.0.0
-  summary: Stan obecny - dwie aplikacje zakładają skrzynki @nexus.mail.pl na tym samym serwerze Stalwart przez jego API zarządzania.
+  title: Umowa skrzynek Nexus Home i Nexus Mail (z opisem stanu obecnego na Stalwarcie)
+  version: 1.1.0
+  summary: Skrzynkę osobistą zakłada Nexus Home przez trasę usługową Nexus Mail; stan obecny - dwie aplikacje zakładają skrzynki na Stalwarcie.
   description: |
-    OPIS STANU OBECNEGO, nie wybór docelowy. Skrzynki w domenie `nexus.mail.pl` zakładają dziś dwie aplikacje, każda z własną rejestracją,
+    ## Stan docelowy (decyzje 33, 34, 37; ZAPROPONOWANE)
+    Skrzynkę osobistą zakłada **Nexus Home** przy rejestracji konta (umowa `konta/`, `POST /api/konto/rejestracja`), wywołując trasę usługową płaszczyzny
+    sterowania Nexus Mail: `POST /v1/service/accounts/{sub}/mailbox` (operacja `zalozSkrzynkeKonta` niżej; trasę buduje W1, Home ją woła). Adres skrzynki to
+    jednocześnie login konta Nexus Home i konto przeglądarki Nexus One. **Nexus nie zakłada skrzynek** (moduł `backend/nexus/skrzynki` i trasy
+    `/api/poczta/skrzynki` są wycofywane), a **Account Center i aplikacje Nexus Mail ich nie zakładają** (rejestracja z aplikacji Nexus Mail to ta sama
+    rejestracja w Home). Poczta nie ma limitów wysyłania, odbierania ani korzystania ze skrzynki, także w planie bezpłatnym (decyzja 37): Nexus Mail nie
+    ustawia dla skrzynki osobistej limitu miejsca zależnego od planu, a lista `nowe-skrzynki` nie obniża limitów wysyłki. Usunięcie konta (decyzja 35) kończy
+    się natychmiastowym usunięciem skrzynki ze wszystkimi wiadomościami przez zdarzenie `konto_usuniete` (umowa `konta/`, webhook `zdarzeniaKonta`).
+
+    ## Stan obecny na Stalwarcie (do wycofania w części Nexusa)
+    Do czasu wydań zgodnych z decyzjami 33 i 34 skrzynki w domenie `nexus.mail.pl` zakładają dwie aplikacje, każda z własną rejestracją,
     własnymi regułami i własnym uzgodnieniem, na tym samym serwerze poczty Stalwart (host `danaco-poczta`, API zarządzania wyłącznie
     na `127.0.0.1:8080`):
 
-    1. **Nexus** (moduł `backend/nexus/skrzynki`, trasy `/api/poczta/skrzynki`) - skrzynka jako część planu konta Nexus Home.
-    2. **Nexus Mail** (płaszczyzna sterowania `serwer/apps/control-plane`, Account Center `nexus-mail-account-center`, `v1/me/mailboxes`) -
-       skrzynka w domenach samoobsługowych (`SELF_SERVICE_DOMAINS=nexus.mail.pl`), niezależnie od planu.
+    1. **Nexus** (moduł `backend/nexus/skrzynki`, trasy `/api/poczta/skrzynki`) - skrzynka jako część planu konta Nexus Home; wycofywany (decyzja 34).
+    2. **Nexus Mail** (płaszczyzna sterowania `serwer/apps/control-plane`, `v1/me/mailboxes`) - skrzynka w domenach samoobsługowych
+       (`SELF_SERVICE_DOMAINS=nexus.mail.pl`), niezależnie od planu; po decyzji 34 zakłada skrzynki wyłącznie na żądanie Home (trasa usługowa), a nie osoba w Account Center.
 
-    **Wybór jednego właściciela skrzynek (PL-020) czeka na scalenie Nexus Mail** (Nexus Mail nie działa na produkcji, PL-003). Kierunek z audytu:
-    właścicielem skrzynek ma być Nexus Mail, a Nexus ma zostać klientem; do tego czasu ta umowa opisuje to, co działa w kodzie, żeby zmiana nie złamała żadnej
-    ze stron. Po decyzji umowa zostanie przepisana na operacje „Nexus prosi Nexus Mail o skrzynkę”.
-
-    ## Wariant docelowy (ZAPROPONOWANE, bez operacji w specyfikacji)
-    Kierunek z audytu 11.10.2026: właścicielem skrzynek jest Nexus Mail, Nexus jest klientem. Operacje „Nexus prosi Nexus Mail
-    o skrzynkę” nie są jeszcze opisane w tej specyfikacji, bo Nexus Mail nie ma dla nich trasy (w `realizacja-mail-serwer`
-    jest tylko wyszukiwanie konta Home po adresie e-mail przy zakładaniu skrzynki). Zakres wariantu: założenie skrzynki dla `sub`
-    (z limitami planu czytanymi z Home, umowa `konta/`), odczyt listy skrzynek konta, wstrzymanie i usunięcie przy usunięciu konta
-    oraz uwierzytelnienie wywołań Nexus → Nexus Mail kluczem usługi. Każda operacja dostanie `x-stan: zaproponowane`, aż powstanie
-    po obu stronach. Projekt tras należy do Nexus Mail (serwer) i Nexusa (klient); ta umowa go dopiero opisze.
+    Operacje JMAP na Stalwarcie poniżej pozostają prawdziwe dla Nexus Mail jako jedynego klienta zarządzania po wycofaniu modułu Nexusa; kolumna
+    „Nexus” w tabelach opisuje stan do chwili wycofania.
 
     ## Stan wdrożenia
     Każda operacja ma pole `x-stan`: `zaimplementowane` (działa w kodzie i jest sprawdzane testami zgodności z tym plikiem) albo `zaproponowane`.
@@ -69,12 +70,53 @@ info:
 servers:
   - url: http://127.0.0.1:8080
     description: API zarządzania Stalwarta (wyłącznie pętla zwrotna serwera poczty hosta)
+  - url: http://127.0.0.1:8913
+    description: Płaszczyzna sterowania Nexus Mail produkcji (przedsionek 8903), trasy usługowe wołane przez Nexus Home po pętli zwrotnej
 tags:
+  - name: usluga
+    description: Trasa usługowa płaszczyzny sterowania Nexus Mail wołana przez Nexus Home.
   - name: sesja
     description: Odkrycie adresu API zarządzania.
   - name: zarzadzanie
     description: Wywołania JMAP z obiektami Stalwarta (`x:...`).
 paths:
+  /v1/service/accounts/{sub}/mailbox:
+    post:
+      operationId: zalozSkrzynkeKonta
+      summary: Skrzynka osobista konta Nexus Home (wołana przy rejestracji)
+      description: |
+        ZAPROPONOWANE (decyzje 33, 34, 37; trasę buduje W1, kontrakt uzgadnia Home). Nexus Home woła ją raz, przy rejestracji konta, zanim zapisze konto.
+        `sub` to identyfikator konta Home; płaszczyzna sterowania wiąże skrzynkę z `sub` i stosuje reguły nazw Nexus Mail (długość, znaki, nazwy zastrzeżone,
+        rejestr adresów). Wywołanie jest idempotentne po `sub`: powtórzenie z tą samą nazwą zwraca istniejącą skrzynkę (200), z inną nazwą daje 409
+        `konto_ma_skrzynke`. Skrzynka powstaje bez limitu miejsca zależnego od planu i bez obniżonych limitów wysyłki. Trasy nie wystawia brama (to wywołanie
+        po pętli zwrotnej); wymaga klucza usługi Home. Skrzynka znika wraz z kontem przez zdarzenie `konto_usuniete` (umowa `konta/`).
+      x-stan: zaproponowane
+      x-klienci: [nexus-home]
+      tags: [usluga]
+      security:
+        - kluczUslugiHome: []
+      parameters:
+        - { name: sub, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ZadanieSkrzynkiKonta" }
+      responses:
+        "200":
+          description: Konto miało już tę skrzynkę.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SkrzynkaKonta" }
+        "201":
+          description: Skrzynka założona.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SkrzynkaKonta" }
+        "401": { description: Zły klucz usługi. }
+        "409": { description: "Nazwa zajęta, zastrzeżona albo konto ma już inną skrzynkę (`adres_zajety`, `konto_ma_skrzynke`)." }
+        "422": { description: Nazwa niezgodna z regułami Nexus Mail. }
+        "503": { description: Serwer poczty nie odpowiada; Home nie zakłada konta. }
   /jmap/session:
     get:
       operationId: pobierzSesjeJmap
@@ -148,11 +190,30 @@ components:
       type: http
       scheme: bearer
       description: Klucz API konta `administrator` serwera poczty (plik o prawach 600; wartości nigdy w repozytorium ani w dziennikach).
+    kluczUslugiHome:
+      type: http
+      scheme: bearer
+      description: Klucz usługi Nexus Home dla płaszczyzny sterowania Nexus Mail (plik o prawach 600 w `/etc/danaco/secrets/danaco-nexus-1.0/…`; wartości nigdy w repozytorium ani w dziennikach).
     kontoSkrzynki:
       type: http
       scheme: basic
       description: Login i hasło skrzynki - tylko do zakładania i odwoływania haseł aplikacji (`x:AppPassword`).
   schemas:
+    ZadanieSkrzynkiKonta:
+      type: object
+      additionalProperties: false
+      required: [nazwa]
+      properties:
+        nazwa: { type: string, minLength: 3, maxLength: 40, description: "Część adresu przed `@` (reguły nazw Nexus Mail); domena to zawsze `nexus.mail.pl`." }
+        nazwa_wyswietlana: { type: string, minLength: 1, maxLength: 200 }
+    SkrzynkaKonta:
+      type: object
+      additionalProperties: false
+      required: [id, adres, sub]
+      properties:
+        id: { type: string }
+        adres: { type: string, format: email, pattern: "@nexus\\.mail\\.pl$" }
+        sub: { type: string, format: uuid }
     ZadanieJmap:
       type: object
       additionalProperties: false

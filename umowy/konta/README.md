@@ -59,3 +59,10 @@ Umowa opisuje kod Home z gałęzi `realizacja-nexus-home` (drugi składnik, `acr
 back-channel logout, trasy sesji, dziennika, logowania zewnętrznego i SAML, wyszukiwanie konta). Do jej scalenia z `main` Home
 testy zgodności kierują na drzewo tej gałęzi zmienną `NEXUS_HOME_KOD` (`worktrees/nexus-home/realizacja-nexus-home`); na samym
 `main` Home część testów (odkrywanie z polami `backchannel_logout_*`, `acr_values_supported`) wskazałaby różnicę.
+
+## Rejestracja, usunięcie konta i dane ponad plan (decyzje 33–37)
+Operacje `zalozKonto` (`POST /api/konto/rejestracja`), `sprawdzDostepnoscAdresu` i webhook `zdarzeniaKonta` (zdarzenia `konto_usuniete` i
+`dane_ponad_plan_do_usuniecia`) mają `x-stan: zaproponowane`: nazwy i treść zdarzeń zaproponował W7, bo `realizacja-2-home` nie miał ich jeszcze w kodzie.
+Zdarzenia przychodzą na wewnętrzny adres aplikacji z nagłówkiem `X-Nexus-Sekret` i są ponawiane do skutku. Test `test_specyfikacja.py` przypomni o zmianie
+stanu na `zaimplementowane`, gdy kod Home zdefiniuje zdarzenia (zmienna `NEXUS_HOME_KOD` kieruje go na drzewo gałęzi). Poczta nie ma limitów
+wysyłania i odbierania, więc `LimityPlanu` nie zawiera limitów poczty.
