@@ -5,7 +5,7 @@
 Wdrożenie Nexus Mail na jednym hoście: Docker Compose (`compose/`), stos etapów na danaco-nexus i haki wydań
 (`deploy/`), skrypty kontrolne i konserwacyjne (`scripts/`), pomiary (`perf/`). Pozostałe elementy dawnego planu F15 nie
 istnieją i nie są obiecywane: Helm i Terraform usunięto (ADR-0034), kopii zapasowych nie ma (decyzja właściciela z
-11.10.2026), a CI zastępuje bramka lokalna wydań (`deploy/wydania/aplikacja.sh`).
+11.10.2026), a CI zastępuje bramka lokalna wydań (`deploy/wydania/aplikacja.sh`; decyzja właściciela 47, ADR-0038).
 
 ## Kto korzysta
 
