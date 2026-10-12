@@ -22,6 +22,8 @@
 | 8 | Doładowania nie mają cen w Stripe (kwotę składa kasa przez `price_data`, już brutto), więc nie ma czego zakładać | stan kodu |
 | 9 | Kolejność: wdrożenie Home z `main`, tryb próbny, `--wykonaj` | wersja z `main` zna klucze `_brutto` i zapamiętuje identyfikatory cen; wersja produkcyjna `927a35f6` zna tylko klucze netto (szczegóły w runbooku, rozdz. 5.1) |
 
+| 10 | Powrót: `subskrypcje-brutto --cofnij` (próbny; zmiany z `--cofnij --wykonaj`) przywraca subskrypcje wyłącznie z dziennika na cenę netto i dawny `automatic_tax` (zapisywany w wpisie jako `podatek_przed`), `proration_behavior=none`, ten sam okres; idempotentny; cena zmieniona od przeniesienia, harmonogram, kilka pozycji albo nieaktywna dawna cena nie są cofane i dają kod 1; wpis `ceny_brutto_cofniete` | każdy krok listy wydania ma polecenie powrotu, a powrót nie dotyka subskrypcji spoza dziennika |
+
 ## Konsekwencje
 
 - Polecenie wymaga klucza Stripe w pliku (`NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`) i uruchomienia przez administratora z uprawnieniami do plików sekretów etapu; w tej wersji nie uruchomiono go na żadnym etapie.
