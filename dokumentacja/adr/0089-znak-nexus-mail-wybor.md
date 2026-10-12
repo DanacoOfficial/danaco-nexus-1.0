@@ -9,7 +9,7 @@
 
 Właściciel stwierdził, że Nexus Mail nie ma logotypu. Gradient Aurora jest zatwierdzony wyłącznie dla znaku Danaco Nexus (koncepcja C3), więc znak z ADR-0013
 (dwa łuki jako m na Aurorze) nie obowiązywał. Zlecenie (F3) wymagało wyboru według kryteriów: czytelność 16 px, ikona mobilna, jeden kolor, spójność z Nexusem,
-odrębność. Do czasu decyzji w aplikacjach był w użyciu kierunek tymczasowy `neutralny` (litery NM na jednolitym szarym kaflu, bez gradientu i symbolu), który nie jest kandydatem.
+odrębność. Do czasu decyzji w aplikacjach był w użyciu kierunek tymczasowy `neutralny` (litery NM na jednolitym szarym kaflu, bez gradientu i symbolu), który nie był kandydatem; po zatwierdzeniu znaku został usunięty ([W aplikacjach tylko zatwierdzony kierunek znaku](0130-tylko-zatwierdzony-kierunek-znaku.md)).
 
 ## Przebieg wyboru
 
@@ -33,4 +33,4 @@ Akcent interfejsu wynika z gradientu (skala `teal` w tokenach `design-system`); 
 - Kierunki odrzucone i zestawy z wcześniejszych rund zostają jako historia wyboru (status „odrzucony przez właściciela”); generator ich nie buduje do aplikacji.
 - Aplikacje pobierają zasoby aktywnego kierunku własnymi skryptami; komponent `Logo` przyjmuje znak jako parametr, więc nie wymaga zmian.
 - Komplet zasobów jest w `aplikacja/packages/brand/zasoby/wysylka-glebia`; wdrożenie w webmailu, aplikacji desktopowej i mobilnej należy do prac nad tymi aplikacjami, a publikacja BIMI i grafik sklepów wymaga certyfikatu VMC i kont sklepów.
-- Znak z ADR-0013 jest zastąpiony; `neutralny` zostaje jako zapasowy kierunek tymczasowy.
+- Znak z ADR-0013 jest zastąpiony; kierunek tymczasowy `neutralny` został usunięty.

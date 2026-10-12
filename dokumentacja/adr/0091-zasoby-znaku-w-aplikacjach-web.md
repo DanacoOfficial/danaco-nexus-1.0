@@ -7,8 +7,8 @@
 
 ## Kontekst
 
-Desktop i mobile pobierają zasoby aktywnego kierunku znaku własnymi skryptami i przyjmują tylko kierunek zatwierdzony albo tymczasowy. Account Center i panel
-administratora nie miały znaku, ikony karty ani logo w nagłówku, choć do chwili wyboru znaku w użyciu ma być kierunek tymczasowy `neutralny`.
+Desktop i mobile pobierają zasoby aktywnego kierunku znaku własnymi skryptami i przyjmują tylko kierunek zatwierdzony ([W aplikacjach tylko zatwierdzony kierunek znaku](0130-tylko-zatwierdzony-kierunek-znaku.md)). Account Center i panel
+administratora nie miały znaku, ikony karty ani logo w nagłówku, choć znak jest zatwierdzony i ma być w użyciu we wszystkich aplikacjach.
 
 ## Rozważone warianty
 

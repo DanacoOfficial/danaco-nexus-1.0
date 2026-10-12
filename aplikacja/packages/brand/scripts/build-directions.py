@@ -265,11 +265,11 @@ def overview(directions: list[dict]) -> str:
     height = 1210 if not any(d.get("gradientB") for d in directions) else 1330
     out = [f'<rect width="{WIDTH}" height="{height}" fill="{PAGE}"/>']
     out.append(text(MARGIN, 80, SET["title"], 40, 800))
-    out.append(text(MARGIN, 118, "Wybór należy do właściciela. Żaden kierunek nie jest wdrożony; obecny znak (ADR-0013) pokazano w ostatniej kolumnie dla porównania.", 20, 400, MUTED))
+    out.append(text(MARGIN, 118, "Plansza pierwszej rundy wyboru; kierunki odrzucone, wybrany jest „Wysyłka” w palecie „Głębia”. Poprzedni znak pokazano w ostatniej kolumnie dla porównania.", 20, 400, MUTED))
     shown = directions + [SET["current"] or mark.load("obecny")]
     for i, direction in enumerate(shown):
         x = MARGIN + i * 315
-        out.append(text(x, 190, f"{i + 1}. {direction['name']}" if i < len(directions) else "Obecny znak", 22, 700))
+        out.append(text(x, 190, f"{i + 1}. {direction['name']}" if i < len(directions) else "Poprzedni znak", 22, 700))
         for j, (variant, surface) in enumerate((("light", "#FFFFFF"), ("dark", DARK), ("mono-black", "#FFFFFF"))):
             y = 214 + j * 190
             out.append(card(x, y, 290, 170, surface, radius=14))
@@ -348,7 +348,7 @@ def main() -> None:
         SET["tag"] = args.tag
     work = out_dir / ".robocze"
     work.mkdir(parents=True, exist_ok=True)
-    ids = sorted((i for i in mark.list_directions() if i not in ("obecny", "neutralny")), key=lambda i: (ORDER.index(i) if i in ORDER else len(ORDER), i))
+    ids = sorted((i for i in mark.list_directions() if i != "obecny"), key=lambda i: (ORDER.index(i) if i in ORDER else len(ORDER), i))
     if args.only:
         ids = [i for i in ids if i in args.only]
     directions = [mark.load(i) for i in ids]
