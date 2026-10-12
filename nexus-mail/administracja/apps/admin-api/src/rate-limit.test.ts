@@ -9,7 +9,9 @@ describe('RequestLimiter', () => {
     const limiter = new RequestLimiter(() => now);
     limiter.take(rule, 'a');
     limiter.take(rule, 'a');
-    expect(() => limiter.take(rule, 'a')).toThrow(Throttled);
+    expect(() => {
+      limiter.take(rule, 'a');
+    }).toThrow(Throttled);
     now += 4_000;
     try {
       limiter.take(rule, 'a');
@@ -27,7 +29,9 @@ describe('RequestLimiter', () => {
       limiter.assertOpen(RATE_RULES.badToken, 'x');
       limiter.record(RATE_RULES.badToken, 'x');
     }
-    expect(() => limiter.assertOpen(RATE_RULES.badToken, 'x')).toThrow(Throttled);
+    expect(() => {
+      limiter.assertOpen(RATE_RULES.badToken, 'x');
+    }).toThrow(Throttled);
     limiter.assertOpen(RATE_RULES.badToken, 'y');
   });
 });
