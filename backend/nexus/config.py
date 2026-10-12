@@ -317,6 +317,9 @@ class Settings(BaseSettings):
     # Sekret, którym Home wywołuje wewnętrzne punkty rodzin i organizacji (``/api/wewnetrzne``); bez pliku
     # albo z pustym plikiem każde takie wywołanie dostaje 401 (``sekret_niezgodny``).
     home_sekret_wewnetrzny_file: Path = Field(default_factory=_w_konfiguracji("home-sekret-wewnetrzny"))
+    # Sekret zdarzeń konta z Home (``POST /api/wewnetrzne/zdarzenia-konta``, nagłówek ``X-Nexus-Sekret``): osobny na
+    # aplikację, nie wspólny z punktami rodzin i organizacji; bez pliku albo z pustym plikiem zdarzenie dostaje 401.
+    home_zdarzenia_sekret_file: Path = Field(default_factory=_w_konfiguracji("home-zdarzenia-sekret"))
     # Konto Home właściciela instalacji: loguje się do przestrzeni administratora (``ADMIN_OWNER``).
     admin_sub: str = ""
 

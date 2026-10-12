@@ -2,8 +2,9 @@
 
 Umowa: ``umowy/konta/openapi.yaml`` (webhook ``zdarzeniaKonta``, W7) i
 ``dokumentacja/integracje/nexus-home-zdarzenia-konta.md``. Home wysyła ``POST /api/wewnetrzne/zdarzenia-konta`` przez
-pętlę zwrotną z sekretem współdzielonym w nagłówku ``X-Nexus-Sekret``. Sekret leży w tym samym pliku co sekret
-punktów rodzin i organizacji (``home_sekret_wewnetrzny_file``); brama publiczna odpowiada 404 na ``/api/wewnetrzne``.
+pętlę zwrotną z sekretem w nagłówku ``X-Nexus-Sekret``. To osobny sekret na aplikację (ADR-0011 Home), z własnego
+pliku ``home_zdarzenia_sekret_file`` (``NEXUS_HOME_ZDARZENIA_SEKRET_FILE``), nie ze wspólnego sekretu punktów rodzin
+i organizacji; brama publiczna odpowiada 404 na ``/api/wewnetrzne``.
 Różnica wobec umowy: ścieżka ma przedrostek ``/api``, jak wszystkie wewnętrzne punkty Nexusa — adres odbiorcy w Home
 wskazuje ją w całości.
 
@@ -47,7 +48,7 @@ NAGLOWEK_SEKRETU = "X-Nexus-Sekret"
 
 def _sekret(request: Request) -> str:
     try:
-        return request.app.state.settings.home_sekret_wewnetrzny_file.read_text(encoding="utf-8").strip()
+        return request.app.state.settings.home_zdarzenia_sekret_file.read_text(encoding="utf-8").strip()
     except OSError:
         return ""
 

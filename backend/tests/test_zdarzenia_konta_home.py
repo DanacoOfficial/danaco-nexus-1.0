@@ -30,6 +30,7 @@ from nexus.models.research import KnowledgeCollection
 from nexus.storage import DiskFileStorage
 
 SEKRET = "sekret-wewnetrzny-testowy-0123456789"
+WSPOLNY_SEKRET = "inny-sekret-punktow-rodzin-0123456789"
 NAGLOWKI = {"X-Nexus-Sekret": SEKRET}
 ADRES = "/api/wewnetrzne/zdarzenia-konta"
 MB = 1024 * 1024
@@ -47,8 +48,10 @@ LIMITY_FREE = {
 
 @pytest.fixture
 def ustawienia(tmp_path: Path) -> Settings:
-    sekret = tmp_path / "home-sekret-wewnetrzny"
+    sekret = tmp_path / "home-zdarzenia-sekret"
     sekret.write_text(f"{SEKRET}\n", encoding="utf-8")
+    wspolny = tmp_path / "home-sekret-wewnetrzny"
+    wspolny.write_text(f"{WSPOLNY_SEKRET}\n", encoding="utf-8")
     return Settings(
         data_dir=tmp_path / "data",
         static_dir=tmp_path / "static",
@@ -63,7 +66,8 @@ def ustawienia(tmp_path: Path) -> Settings:
         qdrant_url="http://127.0.0.1:1",
         chmura_url="",
         agent_piaskownica=False,
-        home_sekret_wewnetrzny_file=sekret,
+        home_sekret_wewnetrzny_file=wspolny,
+        home_zdarzenia_sekret_file=sekret,
     )
 
 
@@ -149,10 +153,12 @@ def test_zdarzenia_wymagaja_sekretu_z_naglowka_x_nexus_sekret(client: TestClient
     assert client.post(ADRES, json=tresc, headers={"X-Nexus-Sekret": "zly"}).status_code == 401
     # Sekret punktów rodzin i organizacji to inny nagłówek — tu nie wystarcza.
     assert client.post(ADRES, json=tresc, headers={"X-Nexus-Home-Sekret": SEKRET}).status_code == 401
+    # Wspólny sekret punktów wewnętrznych (rodziny, organizacje) nie otwiera zdarzeń konta.
+    assert client.post(ADRES, json=tresc, headers={"X-Nexus-Sekret": WSPOLNY_SEKRET}).status_code == 401
 
 
 def test_bez_pliku_sekretu_zdarzenia_sa_odrzucane(client: TestClient, ustawienia: Settings) -> None:
-    ustawienia.home_sekret_wewnetrzny_file.write_text("", encoding="utf-8")
+    ustawienia.home_zdarzenia_sekret_file.write_text("", encoding="utf-8")
     tresc = zdarzenie(uuid.uuid4(), "konto_usuniete")
     assert client.post(ADRES, json=tresc, headers={"X-Nexus-Sekret": ""}).status_code == 401
 

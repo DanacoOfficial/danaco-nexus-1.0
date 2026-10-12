@@ -26,8 +26,9 @@ nie woła.
 
 ## 2. Kontrakt zdarzeń
 
-`POST /api/wewnetrzne/zdarzenia-konta`, pętla zwrotna, nagłówek `X-Nexus-Sekret` z sekretem z pliku
-`NEXUS_HOME_SEKRET_WEWNETRZNY_FILE` (ten sam sekret co punkty rodzin i organizacji `X-Nexus-Home-Sekret`; brama
+`POST /api/wewnetrzne/zdarzenia-konta`, pętla zwrotna, nagłówek `X-Nexus-Sekret` z osobnym sekretem
+zdarzeń konta z pliku `NEXUS_HOME_ZDARZENIA_SEKRET_FILE` (ADR-0011 Home: sekret na aplikację, plik Home
+`sekrety/zdarzenia-nexus`; inny niż `X-Nexus-Home-Sekret` punktów rodzin i organizacji, który tu nie wystarcza; brama
 publiczna odpowiada 404 na `/api/wewnetrzne`). Treść (`ZdarzenieKonta`): `id` (UUID, ten sam przy każdej próbie),
 `zdarzenie`, `sub`, `czas`, a przy `dane_ponad_plan_do_usuniecia` także `plan_docelowy` i `limity` (`przestrzen_mb`,
 `zadania_rownolegle`; resztę pól Nexus ignoruje).
@@ -104,4 +105,4 @@ Pola `limity` są wymagane: brak pola nie może oznaczać „plan bezpłatny”,
 Testy napisane, nie uruchomione (decyzja 8: jedno uruchomienie na końcu). Wyzwalacz PostgreSQL nie ma testu na
 prawdziwej bazie — sprawdza go tylko treść rewizji; do wykonania na przedsionku przed produkcją: usunięcie konta
 testowego z wpisami audytu, próba `DELETE` bez zmiennej (musi się nie udać) i `UPDATE` (musi się nie udać).
-Nadawca zdarzeń w Home i sekret `X-Nexus-Sekret` po jego stronie to zakres W6/W7.
+Nadawca zdarzeń w Home i plik sekretu `zdarzenia-nexus` po jego stronie to zakres W6; ten sam sekret trzeba położyć po stronie Nexusa w pliku z `NEXUS_HOME_ZDARZENIA_SEKRET_FILE` (prawa 600).
