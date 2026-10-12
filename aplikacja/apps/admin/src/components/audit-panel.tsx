@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input, Select } from '@nexus-mail/design-system/web';
+import { Button, DataTable, Input, Select } from '@nexus-mail/design-system/web';
 import { type ReactNode, useState } from 'react';
 import type { AuditRecord, ServiceAuditEntry } from '../client/admin-client';
 import { count } from '../i18n/messages';
@@ -15,6 +15,7 @@ import {
 import { CsvExportButton } from './csv-export-button';
 import type { PanelProps, Texts } from './panel';
 import { ResourceView, useResource } from './resource';
+import { SecurityEvents } from './security-events-panel';
 
 const at = (value: string) => value.replace('T', ' ').slice(0, 19);
 const MAX_ENTRIES = 500;
@@ -135,34 +136,25 @@ function OrganizationAudit({ client, organization, t, onError }: PanelProps) {
               </Summary>
               {shown.length === 0 ? <p className="text-muted">{t.empty}</p> : null}
               {shown.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left [&_td]:py-1.5 [&_td]:pr-4 [&_th]:pr-4">
-                    <thead>
-                      <tr>
-                        <th>{t.when}</th>
-                        <th>{t.actor}</th>
-                        <th>{t.operation}</th>
-                        <th>{t.outcome}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {shown.map((record) => (
-                        <tr key={record.id}>
-                          <td>{at(record.at)}</td>
-                          <td>{record.actor}</td>
-                          <td>
-                            {record.operation}
-                            {record.target ? ` (${record.target})` : ''}
-                          </td>
-                          <td>
-                            {t[record.outcome]}
-                            {record.reason ? ` — ${record.reason}` : ''}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <DataTable
+                  label={t.audit}
+                  rows={shown}
+                  rowKey={(record) => record.id}
+                  columns={[
+                    { id: 'at', header: t.when, cell: (record) => at(record.at) },
+                    { id: 'actor', header: t.actor, cell: (record) => record.actor },
+                    {
+                      id: 'operation',
+                      header: t.operation,
+                      cell: (record) => `${record.operation}${record.target ? ` (${record.target})` : ''}`,
+                    },
+                    {
+                      id: 'outcome',
+                      header: t.outcome,
+                      cell: (record) => `${t[record.outcome]}${record.reason ? ` — ${record.reason}` : ''}`,
+                    },
+                  ]}
+                />
               ) : null}
             </>
           );
@@ -196,28 +188,17 @@ function ServiceAudit({ client, t, onError }: Omit<PanelProps, 'organization'>) 
               </Summary>
               {shown.length === 0 ? <p className="text-muted">{t.empty}</p> : null}
               {shown.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left [&_td]:py-1.5 [&_td]:pr-4 [&_th]:pr-4">
-                    <thead>
-                      <tr>
-                        <th>{t.when}</th>
-                        <th>{t.actor}</th>
-                        <th>{t.action}</th>
-                        <th>{t.target}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {shown.map((entry) => (
-                        <tr key={entry.id}>
-                          <td>{at(entry.at)}</td>
-                          <td>{entry.actor}</td>
-                          <td>{entry.action}</td>
-                          <td>{entry.target}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <DataTable
+                  label={t.auditServices}
+                  rows={shown}
+                  rowKey={(entry) => String(entry.id)}
+                  columns={[
+                    { id: 'at', header: t.when, cell: (entry) => at(entry.at) },
+                    { id: 'actor', header: t.actor, cell: (entry) => entry.actor },
+                    { id: 'action', header: t.action, cell: (entry) => entry.action },
+                    { id: 'target', header: t.target, cell: (entry) => entry.target },
+                  ]}
+                />
               ) : null}
             </>
           );
@@ -232,6 +213,7 @@ export function AuditPanel(props: PanelProps) {
     <div className="flex flex-col gap-8">
       <OrganizationAudit {...props} />
       <ServiceAudit client={props.client} t={props.t} onError={props.onError} />
+      <SecurityEvents client={props.client} t={props.t} onError={props.onError} />
     </div>
   );
 }

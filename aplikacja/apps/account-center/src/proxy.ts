@@ -4,7 +4,7 @@ import { contentSecurityPolicy, needsPagePolicy } from '@nexus-mail/bff';
 /**
  * Per-request nonce and strict CSP for every page (the frame route sets its own, stricter policy). The page
  * loads nothing from other origins: the captcha widget and the device cookie belonged to creating a mailbox,
- * which happens in Nexus Home now (decisions 33, 34).
+ * which happens in Nexus Home now (ADR-0105).
  */
 export function proxy(request: NextRequest): NextResponse {
   if (!needsPagePolicy(request.nextUrl.pathname)) return NextResponse.next();

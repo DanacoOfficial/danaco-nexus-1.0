@@ -75,7 +75,7 @@ w palecie „Głębia”. Jego zasady opisuje [Księga znaku](ksiega-znaku.md), 
 | Prymitywy | `tokens/primitives.tokens.json` (W3C DTCG) | paleta, typografia, odstępy, promienie, rozmiary kontrolek, warstwy, ruch |
 | Role semantyczne | `tokens/themes/{light,dark,amoled,midnight}.tokens.json` | tła, tekst, akcent, obramowania, tła stanów i zasłona okien; ten sam zestaw w każdym motywie |
 | Wyjścia | `scripts/build-tokens.mjs` | `dist/css/tokens.css` (zmienne `--nm-*`), `dist/ts/tokens.js`, `dist/native/tokens.js` |
-| Komponenty web | `src/web` | 24 komponenty; każdy ma własny plik stylu i przedrostek klas `nm-<komponent>-` (`ThemeSwitcher` składa się z `Select`, a wspólne klasy `nm-sr-only` i `nm-enter` mają osobne pliki) |
+| Komponenty web | `src/web` | 30 modułów komponentów; każdy ma własny plik stylu i przedrostek klas `nm-<komponent>-` (`ThemeSwitcher` składa się z `Select`, a wspólne klasy `nm-sr-only` i `nm-enter` mają osobne pliki) |
 | Komponenty React Native | `src/native` | komponenty na tokenach `dist/native`, motyw przez `ThemeProvider` |
 | Katalog | `.storybook`, `src/**/*.stories.tsx` | stories każdego komponentu i widok „AllThemes” w czterech motywach |
 | Teksty | `packages/i18n` | klucze, liczebniki, formatowanie; etykiety komponentów (`componentLabels`) |

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ConfirmAction, Textarea } from '@nexus-mail/design-system/web';
+import { Button, Card, ConfirmAction, Textarea } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
 import { newExternalMembers, parseMembers, splitMembers } from '../lib/group-members';
@@ -45,7 +45,7 @@ export function GroupRow({
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-xl border border-line p-4">
+    <Card as="li">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <strong className="break-all">{group.address}</strong>
         <ConfirmAction
@@ -97,6 +97,6 @@ export function GroupRow({
           {t.saveMembers}
         </Button>
       )}
-    </li>
+    </Card>
   );
 }

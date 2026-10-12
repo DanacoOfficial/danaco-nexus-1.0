@@ -1,5 +1,8 @@
+'use client';
+
 import { type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref, useRef } from 'react';
-import { cx, useRovingFocus } from './internal.js';
+import { cx } from './internal.js';
+import { useRovingFocus } from './roving-focus.js';
 
 export interface ToolbarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onKeyDown' | 'onFocus' | 'role'> {
   /** Accessible name of the toolbar. */

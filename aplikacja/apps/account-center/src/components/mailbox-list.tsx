@@ -1,3 +1,4 @@
+import { LinkButton } from '@nexus-mail/design-system/web';
 import { formatSize } from '@nexus-mail/i18n';
 import { languageOf, type MessageKey } from '../i18n/messages';
 import { AliasEditor } from './alias-editor';
@@ -11,7 +12,7 @@ export interface Mailbox {
 
 /**
  * The person's mailbox and its aliases, with the space used and a link to mail. The size of the mailbox follows
- * from the plan of the Nexus account (decisions 33 and 37), so no quota is shown here.
+ * from the plan of the Nexus account (ADR-0107), so no quota is shown here.
  */
 export function MailboxList({
   t,
@@ -30,9 +31,9 @@ export function MailboxList({
         <h2 id="nm-mailboxes" className="text-lg font-semibold">
           {t.mailboxes}
         </h2>
-        <a className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent" href={webmailUrl}>
+        <LinkButton variant="primary" href={webmailUrl}>
           {t.openMail}
-        </a>
+        </LinkButton>
       </div>
       {mailboxes.length === 0 ? <p className="text-muted">{t.none}</p> : null}
       <ul className="flex flex-col gap-2">

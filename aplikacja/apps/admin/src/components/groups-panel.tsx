@@ -1,10 +1,10 @@
 'use client';
 
-import { Button, Input } from '@nexus-mail/design-system/web';
+import { Button, Card, Input } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { Group } from '../client/admin-client';
 import { ConfirmButton } from './confirm-button';
-import { cardClass, type PanelProps } from './panel';
+import type { PanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 const lines = (text: string) =>
@@ -30,7 +30,7 @@ export function GroupsPanel({ client, organization, domain, t, onError }: PanelP
     }, onError);
   };
   return (
-    <section aria-label={`${t.groups} ${domain}`} className={cardClass}>
+    <Card aria-label={`${t.groups} ${domain}`}>
       <h2 className="text-lg font-semibold">
         {t.groups} {domain}
       </h2>
@@ -111,6 +111,6 @@ export function GroupsPanel({ client, organization, domain, t, onError }: PanelP
         />
         <Button type="submit">{t.createGroup}</Button>
       </form>
-    </section>
+    </Card>
   );
 }

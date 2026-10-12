@@ -1,9 +1,9 @@
-import { Button } from '@nexus-mail/design-system/web';
+import { Button, LinkButton } from '@nexus-mail/design-system/web';
 import type { MessageKey } from '../i18n/messages';
 
 /**
  * A signed-in person with no mailbox. Account Center never creates one: the account and its `@nexus.mail.pl`
- * mailbox begin at registration in Nexus Home (decisions 33 and 34). A mailbox that is only now being prepared
+ * mailbox begin at registration in Nexus Home (ADR-0105). A mailbox that is only now being prepared
  * after registration appears on a refresh.
  */
 export function NoMailbox({
@@ -26,10 +26,10 @@ export function NoMailbox({
         <p className="max-w-prose text-muted">{t.noMailboxHint}</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <a className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent" href={registrationUrl}>
+        <LinkButton variant="primary" href={registrationUrl}>
           {t.registerAccount}
-          <span className="sr-only"> — {t.opensHome}</span>
-        </a>
+          <span className="nm-sr-only"> — {t.opensHome}</span>
+        </LinkButton>
         <Button variant="ghost" onClick={onRefresh}>
           {t.refresh}
         </Button>

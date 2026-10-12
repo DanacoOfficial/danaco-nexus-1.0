@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cx, focusableWithin, nextRovingIndex, useRovingFocus } from './internal.js';
+import { cx, focusableWithin, nextRovingIndex } from './internal.js';
+import { useRovingFocus } from './roving-focus.js';
 
 afterEach(cleanup);
 

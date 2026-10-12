@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input } from '@nexus-mail/design-system/web';
+import { Button, Card, Input } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { TraceEvent } from '../client/admin-client';
 import { format } from '../i18n/messages';
@@ -65,11 +65,7 @@ export function TracePanel({ client, organization, t, onError }: PanelProps) {
       </form>
       {events?.length === 0 ? <p className="text-muted">{t.empty}</p> : null}
       {timelines.map((timeline) => (
-        <section
-          key={timeline.key}
-          aria-label={timeline.messageId ?? t.traceUnknownMessage}
-          className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4"
-        >
+        <Card key={timeline.key} aria-label={timeline.messageId ?? t.traceUnknownMessage}>
           <h2 className="break-all font-semibold">{timeline.messageId ?? t.traceUnknownMessage}</h2>
           <ol aria-label={t.traceTimeline} className="flex flex-col gap-2 border-l-2 border-line pl-4">
             {timeline.steps.map((step, index) => (
@@ -88,7 +84,7 @@ export function TracePanel({ client, organization, t, onError }: PanelProps) {
               </li>
             ))}
           </ol>
-        </section>
+        </Card>
       ))}
     </div>
   );

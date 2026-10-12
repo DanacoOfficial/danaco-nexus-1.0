@@ -45,7 +45,6 @@ const pl = {
   domainRotateDkim: 'Rotuj klucz DKIM',
   domainRotated: 'Nowy klucz DKIM czeka na publikację — odśwież rekordy DNS.',
   domainDelete: 'Usuń domenę',
-  domainDeleted: 'Domena została usunięta.',
   domainInUse: 'Domena ma skrzynki. Najpierw usuń je w sekcji Użytkownicy.',
   checkOk: 'poprawny',
   checkMissing: 'nie znaleziono',
@@ -89,7 +88,6 @@ const pl = {
   usersHomeNote:
     'Konto osobiste i jego skrzynka powstają przy rejestracji w Nexus Home; tutaj konta wyszukujesz i zarządzasz ich skrzynkami. Skrzynki współdzielone i organizacji zakłada się w osobnej sekcji.',
   deleteMailbox: 'Usuń skrzynkę',
-  mailboxDeleted: 'Skrzynka została usunięta. Jej adres pozostaje zarezerwowany.',
   mailboxHeld: 'Skrzynka jest objęta blokadą prawną. Zdejmij ją przed usunięciem.',
   disabled: 'zablokowane w Nexus Home',
   deleted: 'usunięte z Nexus Home',
@@ -156,6 +154,25 @@ const pl = {
   auditServices: 'Audyt usług i zadań',
   auditServicesNote:
     'Operacje wykonane przez usługi i zadania okresowe płaszczyzny sterowania. Widoczne dla ról platformy.',
+  securityEvents: 'Dziennik bezpieczeństwa serwera poczty',
+  securityEventsNote:
+    'Nieudane logowania i blokady po zbyt wielu próbach. Dziennik obejmuje okres przechowywania śladu wiadomości. Widoczny dla ról platformy.',
+  securityPeriod: 'Okres',
+  securityPeriodDay: 'ostatnia doba',
+  securityPeriodWeek: 'ostatnie 7 dni',
+  securityPeriodMonth: 'ostatnie 30 dni',
+  securityAccountPart: 'Konto (fragment)',
+  securityEventPart: 'Zdarzenie (fragment)',
+  securityAccount: 'Konto',
+  securityAddress: 'Adres sieciowy',
+  securityProtocol: 'Protokół',
+  securityDetails: 'Szczegóły',
+  securityEventType: 'Typ zdarzenia',
+  securityEventFailed: 'Nieudane logowanie',
+  securityEventBlocked: 'Blokada po zbyt wielu próbach',
+  securityEventError: 'Błąd uwierzytelniania',
+  securityEventOther: 'Inne zdarzenie bezpieczeństwa',
+  columnActions: 'Działania',
   monitoring: 'Monitoring',
   monitoringHealth: 'Zdrowie platformy',
   monitoringDatabase: 'Baza danych',
@@ -224,8 +241,10 @@ const pl = {
   signInFailedTitle: 'Nie udało się zalogować',
   signInRetry: 'Zaloguj ponownie',
   signInExpired: 'Logowanie trwało zbyt długo. Zaloguj się jeszcze raz.',
-  signInDenied: 'Logowanie zostało odrzucone. Zaloguj się jeszcze raz albo sprawdź, czy konto ma dostęp do poczty.',
-  signInFailed: 'Nie udało się dokończyć logowania. Spróbuj ponownie, a jeśli to się powtórzy, zgłoś to administratorowi.',
+  signInDenied:
+    'Logowanie zostało odrzucone. Zaloguj się jeszcze raz albo sprawdź, czy konto ma dostęp do poczty.',
+  signInFailed:
+    'Nie udało się dokończyć logowania. Spróbuj ponownie, a jeśli to się powtórzy, zgłoś to administratorowi.',
   traceCsvFile: 'slad-wiadomosci.csv',
   traceMessageId: 'Identyfikator wiadomości',
   traceQueueId: 'Identyfikator w kolejce',
@@ -295,7 +314,6 @@ const en: Messages = {
   domainRotateDkim: 'Rotate the DKIM key',
   domainRotated: 'A new DKIM key is waiting to be published — refresh the DNS records.',
   domainDelete: 'Delete domain',
-  domainDeleted: 'The domain was deleted.',
   domainInUse: 'The domain has mailboxes. Delete them in the Users section first.',
   checkOk: 'correct',
   checkMissing: 'not found',
@@ -339,7 +357,6 @@ const en: Messages = {
   usersHomeNote:
     'A personal account and its mailbox are created at registration in Nexus Home; here you find accounts and manage their mailboxes. Shared and organization mailboxes are created in their own section.',
   deleteMailbox: 'Delete mailbox',
-  mailboxDeleted: 'The mailbox was deleted. Its address stays reserved.',
   mailboxHeld: 'The mailbox is under legal hold. Release it before deleting.',
   disabled: 'locked in Nexus Home',
   deleted: 'deleted from Nexus Home',
@@ -406,6 +423,25 @@ const en: Messages = {
   auditServices: 'Audit of services and jobs',
   auditServicesNote:
     'Operations performed by the services and periodic jobs of the control plane. Visible to platform roles.',
+  securityEvents: 'Security log of the mail server',
+  securityEventsNote:
+    'Failed sign-ins and bans after too many attempts. The log covers the retention period of the message trace. Visible to platform roles.',
+  securityPeriod: 'Period',
+  securityPeriodDay: 'last day',
+  securityPeriodWeek: 'last 7 days',
+  securityPeriodMonth: 'last 30 days',
+  securityAccountPart: 'Account (part)',
+  securityEventPart: 'Event (part)',
+  securityAccount: 'Account',
+  securityAddress: 'Network address',
+  securityProtocol: 'Protocol',
+  securityDetails: 'Details',
+  securityEventType: 'Event type',
+  securityEventFailed: 'Failed sign-in',
+  securityEventBlocked: 'Ban after too many attempts',
+  securityEventError: 'Authentication error',
+  securityEventOther: 'Other security event',
+  columnActions: 'Actions',
   monitoring: 'Monitoring',
   monitoringHealth: 'Platform health',
   monitoringDatabase: 'Database',
@@ -474,7 +510,8 @@ const en: Messages = {
   signInRetry: 'Sign in again',
   signInExpired: 'Signing in took too long. Please sign in again.',
   signInDenied: 'The sign-in was refused. Sign in again or check that the account has access to mail.',
-  signInFailed: 'The sign-in could not be completed. Try again, and tell the administrator if it keeps happening.',
+  signInFailed:
+    'The sign-in could not be completed. Try again, and tell the administrator if it keeps happening.',
   traceCsvFile: 'message-trace.csv',
   traceMessageId: 'Message ID',
   traceQueueId: 'Queue ID',
@@ -517,7 +554,13 @@ export function languageOf(t: Messages): Locale {
 
 /** The labels of the theme choice, as the design system's `AppHeader` wants them. */
 export function themeLabels(t: Messages) {
-  return { theme: t.theme, light: t.themeLight, dark: t.themeDark, amoled: t.themeAmoled, midnight: t.themeMidnight };
+  return {
+    theme: t.theme,
+    light: t.themeLight,
+    dark: t.themeDark,
+    amoled: t.themeAmoled,
+    midnight: t.themeMidnight,
+  };
 }
 
 /** A text of the catalog with its `{name}` placeholders filled; numbers are formatted for the language. */

@@ -14,7 +14,7 @@ type Listing =
 /**
  * Users of the organization (Nexus accounts with mailboxes in its domains), a page at a time: found and
  * managed here, never created. A personal account and its mailbox begin at registration in Nexus Home
- * (decisions 33 and 34); shared and organization mailboxes have their own section.
+ * (ADR-0106); shared and organization mailboxes have their own section.
  */
 export function UsersPanel(props: SavingPanelProps) {
   const { client, organization, t, onError } = props;

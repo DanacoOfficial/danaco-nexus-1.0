@@ -108,6 +108,9 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0109-poczta-bez-limitow-w-klientach.md` | ADR-0109: Poczta bez limitów w klientach | zespół (git) | tak |
 | `0110-blokada-prawna-przy-usunieciu-konta.md` | ADR-0110: Blokada prawna przy usunięciu konta — zostaje tylko skrzynka pod blokadą | zespół (git) | tak |
 | `0111-plan-serwera-poczty-wobec-schematu-wydania.md` | ADR-0111: Plan serwera poczty i klient zarządzania sprawdzone ze schematem Stalwarta 0.16.24 | zespół (git) | tak |
+| `0130-tylko-zatwierdzony-kierunek-znaku.md` | ADR-0130: W aplikacjach tylko zatwierdzony kierunek znaku — bez kierunku zapasowego | zespół (git) | tak |
+| `0131-dziennik-bezpieczenstwa-w-panelu-administratora.md` | ADR-0131: Dziennik bezpieczeństwa serwera poczty w panelu administratora | zespół (git) | tak |
+| `0132-strony-paneli-z-komponentow-systemu.md` | ADR-0132: Strony paneli składane z komponentów systemu projektowego | zespół (git) | tak |
 
 ## Sprzątanie
 
