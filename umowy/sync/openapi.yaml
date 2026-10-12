@@ -175,8 +175,10 @@ paths:
       operationId: przyjmijZdarzenieKontaSync
       summary: Zdarzenie konta Nexus Home (odbiornik Sync webhooka `zdarzeniaKonta` z umowy `konta`)
       description: |
-        Odbiornik Sync zdarzeń konta Home (decyzje 35, 36; ADR-0071 Nexus One). Home wysyła `POST` z nagłówkiem `X-Nexus-Sekret` (ten sam
-        sekret co `X-Nexus-One-Sekret`) i treścią `ZdarzenieKonta` z umowy `konta`; pole `zdarzenie` wybiera zachowanie. Sekret jest sprawdzany przed
+        Odbiornik Sync zdarzeń konta Home (decyzje 35, 36; ADR-0071 Nexus One). Home wysyła `POST` z nagłówkiem `X-Nexus-Sekret` (własny sekret zdarzeń
+        konta Sync, `ZDARZENIA_KONTA_SEKRET`, w pliku Home `sekrety/zdarzenia-sync`; inny niż `X-Nexus-One-Sekret`) i treścią `ZdarzenieKonta`
+        z umowy `konta`; pole `zdarzenie` wybiera zachowanie. Dziś Home wysyła do Sync tylko `dane_ponad_plan_do_usuniecia`: usunięcie konta woła
+        trasa `usunDaneKonta`, a obsługa `konto_usuniete` zostaje w Sync dla zgodności z umową `konta`. Sekret jest sprawdzany przed
         treścią, więc żądanie bez sekretu daje 401 niezależnie od kształtu treści (nic o niej nie zdradza).
 
         - `konto_usuniete`: Sync usuwa konto i wszystkie jego dane, także dziennik audytowy, natychmiast (jak `usunDaneKonta`). Odpowiedź 204,
@@ -263,7 +265,7 @@ components:
       type: apiKey
       in: header
       name: X-Nexus-Sekret
-      description: Ten sam sekret co `X-Nexus-One-Sekret`, pod nazwą nagłówka zdarzeń konta z umowy `konta` (webhook `zdarzeniaKonta`).
+      description: Osobny sekret zdarzeń konta Sync (nie ten sam co `X-Nexus-One-Sekret`), nagłówek z umowy `konta` (webhook `zdarzeniaKonta`); porównanie w stałym czasie.
   schemas:
     Problem:
       type: object

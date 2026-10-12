@@ -93,6 +93,8 @@ def test_zdarzenia_konta_maja_nazwy_i_pola_z_decyzji_35_i_36(specyfikacja: dict[
     assert "/api/wewnetrzne/zdarzenia-konta" in opis and "/wewnetrzne/zdarzenia-konta" in opis
     assert "wykonano: false" in opis and "422" in opis and "200, 202 albo 204" in opis
     assert {"200", "202", "204", "401", "409", "422"} <= set(webhook["responses"])
+    assert "odmowa trwała" in opis.lower() and "400, 404, 410 i 422" in opis
+    assert "zadania_trwaja" in webhook["responses"]["409"]["description"]
     assert "legal-hold" in webhook["responses"]["409"]["description"]
     assert "ponawialna" in webhook["responses"]["409"]["description"]
 

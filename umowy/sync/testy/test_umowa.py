@@ -94,7 +94,8 @@ def test_odbiornik_zdarzen_konta_zgodny_z_serwerem_i_klientem_home(specyfikacja:
     assert "@Headers('x-nexus-sekret')" in serwer
     assert "{ wykonano: false }" in serwer and "void reply.status(204)" in serwer
     # Sekret sprawdzany przed treścią: 401 wcześniej niż walidacja (422).
-    assert serwer.index("this.secretMatches(secret)") < serwer.index("accountEventSchema).transform(body)")
+    assert "ZDARZENIA_KONTA_SEKRET" in serwer, "zdarzenia konta mają własny sekret, inny niż X-Nexus-One-Sekret"
+    assert serwer.index("this.config.ZDARZENIA_KONTA_SEKRET") < serwer.index("accountEventSchema).transform(body)")
     klient = _zrodlo(HOME / "zdarzenia_aplikacji.py")
     assert 'NAGLOWEK_SEKRETU = "X-Nexus-Sekret"' in klient
     assert 'CEL_SYNC: "/wewnetrzne/zdarzenia-konta"' in klient

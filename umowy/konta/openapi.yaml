@@ -67,9 +67,11 @@ info:
     | `plan_docelowy`, `limity` | wymagane przy `dane_ponad_plan_do_usuniecia` (422 bez nich): plan `free` i jego limity, w tym `przestrzen_mb` i `zadania_rownolegle`, według których aplikacja zostawia dane |
 
     Home wysyła `POST` na wewnętrzny adres aplikacji, konfigurowany osobno dla każdej (Nexus: `/api/wewnetrzne/zdarzenia-konta`, którą brama blokuje od zewnątrz; Mail i Sync: według ich gałęzi) z nagłówkiem
-    `X-Nexus-Sekret` (osobny sekret na aplikację, jak sekret Sync). Aplikacja odpowiada 200 po dostarczeniu (`wykonano: false` = nic do zrobienia, też dostarczone); inna odpowiedź to ponowienie po 1, 10 i 60 minutach,
-    a potem co godzinę do skutku, bo usunięcie danych jest obowiązkiem, a nie powiadomieniem (inaczej niż back-channel logout). Dla Nexus One Sync
-    wykonaniem `konto_usuniete` jest istniejąca trasa z umowy `sync/` (`/wewnetrzne/konta/{owner}/usun`).
+    `X-Nexus-Sekret` (osobny sekret na aplikację, w osobnym pliku Home `sekrety/zdarzenia-nexus`, `zdarzenia-sync`, `zdarzenia-mail`, inny niż sekrety pozostałych tras, w tym `X-Nexus-One-Sekret` Sync).
+    Aplikacja odpowiada 200 po dostarczeniu (`wykonano: false` = nic do zrobienia, też dostarczone); odpowiedź 400, 404, 410 albo 422 to odmowa trwała (zdarzenie błędne albo
+    nieznane): Home nie ponawia, tylko zgłasza błąd w kontroli. Każda inna odpowiedź i błąd połączenia to ponowienie po 1, 10 i 60 minutach, a potem co godzinę do skutku,
+    bo usunięcie danych jest obowiązkiem, a nie powiadomieniem (inaczej niż back-channel logout). Dla Nexus One Sync wykonaniem `konto_usuniete` jest istniejąca trasa
+    z umowy `sync/` (`/wewnetrzne/konta/{owner}/usun`), więc Home wysyła do Sync tylko `dane_ponad_plan_do_usuniecia` (odbiornik Sync przyjmuje też `konto_usuniete`).
 
     ## Plany i usługi (umowa planów z 07.10.2026)
     Plany konta: `free`, `standard`, `premium`, `professional`, `ultra` (cennik:
@@ -951,10 +953,12 @@ webhooks:
         Adres odbiorcy Home konfiguruje osobno dla każdej aplikacji (`NEXUS_HOME_NEXUS_URL`, `NEXUS_HOME_SYNC_URL`, `NEXUS_HOME_MAIL_URL`): Nexus przyjmuje
         `POST /api/wewnetrzne/zdarzenia-konta` na adresie wewnętrznym (brama blokuje `/api/wewnetrzne/*` od zewnątrz), Sync i Mail `POST /wewnetrzne/zdarzenia-konta`.
         Home uznaje za dostarczenie odpowiedź 200, 202 albo 204. Zdarzenie `dane_ponad_plan_do_usuniecia` niesie `limity` planu
-        bezpłatnego, w tym wymagane `przestrzen_mb` i `zadania_rownolegle`; bez nich odbiorca odpowiada 422.
+        bezpłatnego, w tym wymagane `przestrzen_mb` i `zadania_rownolegle`; odbiorcy, które z nich korzystają (Nexus, Sync), bez nich odpowiadają 422 (Nexus Mail limitów
+        nie używa, bo nie usuwa nic ponad plan, i tego nie sprawdza).
         Idempotencja może wynikać z konstrukcji odbiorcy (np. usunięcie nieistniejących danych nic nie zmienia), nie musi opierać się na zapisie `id`. Odpowiedź 200 (albo 202/204) oznacza
-        dostarczenie; w treści `wykonano: false` oznacza, że odbiorca nie miał nic do zrobienia (też dostarczone, bez ponowienia). Home ponawia po 1, 10 i 60 minutach,
-        a potem co godzinę do skutku przy każdej innej odpowiedzi.
+        dostarczenie; w treści `wykonano: false` oznacza, że odbiorca nie miał nic do zrobienia (też dostarczone, bez ponowienia; Nexus dodaje `powod: konto_wlasciciela`
+        dla konta właściciela instalacji, którego danych nie usuwa). Odpowiedzi 400, 404, 410 i 422 to odmowa trwała (bez ponowień). Przy każdej innej odpowiedzi Home
+        ponawia po 1, 10 i 60 minutach, a potem co godzinę do skutku.
       x-stan: zaimplementowane
       tags: [zdarzenia-konta]
       security:
@@ -980,7 +984,7 @@ webhooks:
         "401":
           description: Zły sekret.
         "409":
-          description: "`legal-hold` (Nexus Mail): skrzynka konta jest pod blokadą prawną i nic nie usunięto (decyzja 43, blokada prawna wygrywa). Odpowiedź ponawialna: Home ponawia zdarzenie `konto_usuniete`, a skrzynka zostaje do zdjęcia blokady."
+          description: "Odpowiedź ponawialna. Nexus: `zadania_trwaja` (zadania konta jeszcze się zatrzymują, ponów za chwilę). `legal-hold` (Nexus Mail): skrzynka konta jest pod blokadą prawną i nic nie usunięto (decyzja 43, blokada prawna wygrywa). Odpowiedź ponawialna: Home ponawia zdarzenie `konto_usuniete`, a skrzynka zostaje do zdjęcia blokady."
         "422":
           description: "Nieznane zdarzenie, brak pola albo brak `limity` (`przestrzen_mb`, `zadania_rownolegle`) przy `dane_ponad_plan_do_usuniecia`."
 components:
