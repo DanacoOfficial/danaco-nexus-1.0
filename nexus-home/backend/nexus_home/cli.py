@@ -435,9 +435,10 @@ def main(argv: list[str] | None = None) -> int:
     zachowanie.add_argument("dzialanie", choices=("wykonaj", "kontrola"))
     dokumenty = polecenia.add_parser(
         "zmiana-dokumentow",
-        help="Zapowiedz wszystkim kontom zmianę regulaminu albo polityki prywatności (min. 14 dni wcześniej)",
+        help="Poinformuj wszystkie konta o nowej wersji regulaminu albo polityki prywatności "
+        "(wersja obowiązuje od publikacji; wiadomość jest informacyjna)",
     )
-    dokumenty.add_argument("--od", required=True, help="Data wejścia w życie, RRRR-MM-DD")
+    dokumenty.add_argument("--od", required=True, help="Dzień obowiązywania nowej wersji (nie późniejszy niż dziś), RRRR-MM-DD")
     dokumenty.add_argument(
         "--dokument", action="append", required=True, help="regulamin=WERSJA albo prywatnosc=WERSJA"
     )

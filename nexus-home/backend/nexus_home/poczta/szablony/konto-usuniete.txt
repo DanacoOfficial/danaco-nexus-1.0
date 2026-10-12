@@ -2,14 +2,14 @@ Konto zostało usunięte
 
 Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
 
-Konto {{ email }} usunięto {{ czas }}. Wszystkie sesje i logowania aplikacji przestały działać. Dane konta w aplikacjach Nexus i Nexus One — rozmowy, pliki i dane synchronizacji — znikają automatycznie w ciągu doby.
+Konto {{ email }} usunięto {{ czas }}. Wszystkie sesje i logowania aplikacji przestały działać. Dane konta w Nexusie, Nexus One i Nexus Mail — rozmowy, pliki, dane synchronizacji i skrzynka — usuwamy od razu; skrzynka pod blokadą prawną zostaje do jej zdjęcia.
 
 Co zostaje po usunięciu
 
   • Dokumenty rozliczeniowe, czyli faktury — tak długo, jak wymagają tego przepisy.
-  • Kopie zapasowe serwera — usunięte dane znikają z nich najpóźniej po 14 dniach.
+  • Sam adres konta i data usunięcia — przez 365 dni, bez danych osoby; potem adres wraca do puli.
 
-Adres jest wolny, więc nowe konto założysz w każdej chwili. To ostatnia wiadomość o tym koncie.
+Nowe konto założysz w każdej chwili, ale ten adres będzie wolny dopiero po 365 dniach. To ostatnia wiadomość o tym koncie.
 
 Napisz do pomocy od razu
 Jeśli nie usuwasz konta, napisz na {{ email_pomocy }}. Konto usunięto po podaniu hasła, więc ktoś mógł je znać.
