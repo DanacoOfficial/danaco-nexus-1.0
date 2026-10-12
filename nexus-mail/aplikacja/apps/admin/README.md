@@ -51,7 +51,7 @@ Administracja organizacji i platformy Nexus Mail:
 | Grupy i skrzynki współdzielone | zarządzanie |
 | Role | właściciel, administrator, helpdesk, audytor |
 | Poczta | kwarantanna, retencja, ślad wiadomości |
-| Audyt | z eksportem |
+| Audyt | audyt operacji organizacji, audyt usług i dziennik bezpieczeństwa serwera poczty (dwa ostatnie dla ról platformy), z filtrami i eksportem CSV ([decyzja: dziennik bezpieczeństwa w panelu](../../../dokumentacja/adr/0131-dziennik-bezpieczenstwa-w-panelu-administratora.md)) |
 | Monitoring | kondycja, kolejka, certyfikaty, raporty DMARC i TLS-RPT |
 
 Osobiste konto i jego skrzynka `@nexus.mail.pl` powstają przy rejestracji w Nexus Home, więc portal
@@ -156,6 +156,7 @@ repozytorium. Plików roboczych i kopii tu się nie zostawia.
 |---|---|
 | Konfiguracja z rozdz. 3 odpowiada walidacji w kodzie | porównanie tabeli z `src/server/config.ts` |
 | Pośrednik przepuszcza wyłącznie trasy z listy dozwolonych | porównanie rozdz. 4 z `src/server/admin-proxy.ts` |
+| Strony składają się z komponentów systemu projektowego ([decyzja: strony paneli z komponentów](../../../dokumentacja/adr/0132-strony-paneli-z-komponentow-systemu.md)) | przegląd `src`: brak `<button`, `<input`, `<select`, `<table` i klas ramek wpisanych wprost |
 | Aplikacja się buduje | `pnpm --filter @nexus-mail/admin build` |
 | Typy są poprawne | `pnpm --filter @nexus-mail/admin typecheck` |
 | Testy przechodzą | `pnpm test` w korzeniu `aplikacja` |

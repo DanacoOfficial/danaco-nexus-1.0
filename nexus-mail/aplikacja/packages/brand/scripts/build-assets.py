@@ -3,7 +3,7 @@
 
 Usage: build-assets.py [--direction ID] [--out DIR]
 
-A direction whose status is neither "zatwierdzony" nor "tymczasowy" is refused when it comes from `aktywny.txt`;
+A direction whose status is not "zatwierdzony" is refused when it comes from `aktywny.txt`;
 trying it needs both `--direction` and `--out`.
 
 The direction is a file in `directions/` (see `mark.py`); without `--direction` the id in `directions/aktywny.txt`
@@ -362,7 +362,7 @@ def main() -> None:
         if not explicit:
             raise SystemExit(
                 f"direction {direction['id']} has the status \"{status}\" and cannot be built into the applications; "
-                "set an approved or temporary direction (e.g. `neutralny`) in directions/aktywny.txt"
+                "set the approved direction in directions/aktywny.txt"
             )
         if args.out is None:
             raise SystemExit(

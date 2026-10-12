@@ -1,4 +1,4 @@
-# Nexus Mail — Znak Nexus Mail: kierunki do wyboru
+# Nexus Mail — Znak Nexus Mail: kierunki pierwszej rundy wyboru
 
 | | |
 |---|---|
@@ -15,16 +15,16 @@
 
 | | |
 |---|---|
-| **Tytuł** | Znak Nexus Mail: kierunki do wyboru |
+| **Tytuł** | Znak Nexus Mail: kierunki pierwszej rundy wyboru |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Odbiorcy** | właściciel produktu (wybór kierunku), projektant marki, deweloper zasobów znaku |
-| **Przeznaczenie** | Przedstawia pięć kierunków znaku, ich pomiary i oceny, aby właściciel mógł wybrać kierunek, na którego podstawie powstaje księga znaku i zasoby. |
+| **Odbiorcy** | właściciel produktu, projektant marki, deweloper zasobów znaku |
+| **Przeznaczenie** | Zachowuje pierwszą rundę wyboru znaku: pięć kierunków, ich pomiary i oceny, aby było wiadomo, na jakiej podstawie właściciel wybrał znak, z którego powstała księga znaku i zasoby. |
 | **Zakres** | rozstrzygnięcia dotychczasowe, metoda pracy, pięć kierunków, pomiary czytelności, test rodziny, ocena według kryteriów zlecenia, czynności po wyborze |
 | **Poza zakresem** | plansze i pliki SVG kierunków (`aplikacja/packages/brand/dokumentacja/kierunki-2026-10/`), reguły użycia wybranego znaku ([Księga znaku](ksiega-znaku.md)), warianty litery m z kolejnych rund (`aplikacja/packages/brand/dokumentacja/`) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
 | **Dokumenty powiązane** | [Księga znaku](ksiega-znaku.md) · [Ikonografia](ikonografia.md) · [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) · [Logotyp Nexus Mail](../adr/0013-logo.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/README.md` · `aplikacja/packages/brand/directions/` · `repositories/nexus/marka/logo/LOGO_CONCEPTS.md` · [Zlecenie Nexus Mail](../zlecenie.md) |
-| **Zasada nadrzędna** | Wybór kierunku należy do właściciela produktu; dokument go nie przesądza. |
+| **Zasada nadrzędna** | Wybór znaku należał do właściciela produktu; dokument jest historią wyboru i nie zmienia zatwierdzonego znaku. |
 
 ## Spis treści
 
@@ -134,19 +134,16 @@ z Nexusem, odrębność, test sygnetu bez nazwy). Kryteria wynikają ze zlecenia
 
 ---
 
-## 7. Co zostaje po wyborze
+## 7. Co powstało po wyborze
 
-Generator (`packages/brand`) buduje komplet zasobów dla dowolnego kierunku; po decyzji wystarczy
-ustawić `directions/aktywny.txt`.
+Generator (`packages/brand`) zbudował komplet zasobów zatwierdzonego kierunku `wysylka-glebia`; ustawia go `directions/aktywny.txt`.
 
-Do wykonania po wyborze:
+Po wyborze powstały:
 
-1. księga znaku: pole ochronne, rozmiary minimalne, zakazy użycia, rysunek 16 px osobny, jeśli
-   kierunek tego wymaga ([Księga znaku](ksiega-znaku.md));
-2. nowa decyzja zastępująca [decyzję o logotypie](../adr/0013-logo.md) (następczyni:
-   [wybór znaku](../adr/0089-znak-nexus-mail-wybor.md));
-3. wdrożenie plików do `apps/*` według `aplikacja/packages/brand/dokumentacja/zasoby.md`;
-4. komponent `Logo` z wybranym znakiem.
+1. księga znaku: pole ochronne, rozmiary minimalne, zakazy użycia ([Księga znaku](ksiega-znaku.md));
+2. decyzja zastępująca [decyzję o logotypie](../adr/0013-logo.md): [wybór znaku](../adr/0089-znak-nexus-mail-wybor.md);
+3. wdrożenie plików do `apps/*` według `aplikacja/packages/brand/dokumentacja/zasoby.md` (Account Center i panel administratora: `pnpm sync-brand`);
+4. komponent `Logo` z zatwierdzonym znakiem.
 
 ---
 
@@ -156,11 +153,11 @@ Do wykonania po wyborze:
 |---|---|
 | Każdy z pięciu kierunków ma planszę, pliki SVG i definicję | porównanie wykazu z rozdz. 3 z `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/` i `aplikacja/packages/brand/directions/` |
 | Pomiary z rozdz. 4 są odtwarzalne | ponowne uruchomienie arkusza podglądu studia na znakach jasnych kierunków |
-| Wybrany kierunek jest zapisany przez właściciela | zapis decyzji w rejestrze decyzji architektonicznych, następczyni decyzji o logotypie |
+| Wybrany kierunek jest zapisany | [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) ze statusem „przyjęta” |
 
 ---
 
-*Koniec dokumentu. Znak Nexus Mail: kierunki do wyboru — Specyfikacja docelowa, wersja 0.1.0, 2026-10-12.*
+*Koniec dokumentu. Znak Nexus Mail: kierunki pierwszej rundy wyboru — Specyfikacja docelowa, wersja 0.1.0, 2026-10-12.*
 
 ---
 *Nexus Mail — Poczta elektroniczna w ekosystemie Danaco Nexus · v0.1.0 · status Deweloperski*
