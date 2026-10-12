@@ -3,7 +3,7 @@
 export const cryptoPl = {
   'crypto.title': 'Szyfrowanie wiadomości',
   'crypto.intro':
-    'Szyfrowane wiadomości odczytasz tylko Ty i ich adresaci: klucz prywatny zostaje na tym urządzeniu, zabezpieczony hasłem. Serwer nie widzi treści, a asystent Nexus jej nie dostaje.',
+    'Szyfrowane wiadomości odczytasz tylko Ty i ich adresaci: klucz prywatny zostaje na tym urządzeniu, zabezpieczony hasłem. Serwer nie widzi treści zaszyfrowanej wiadomości, a asystent Nexus jej nie dostaje. Temat i adresy pozostają jawne, a załączniki trafiają na serwer jawnie, zanim zostaną dołączone do zaszyfrowanej części.',
   'crypto.sectionOwn': 'Twoje klucze',
   'crypto.sectionPeers': 'Klucze rozmówców',
   'crypto.empty': 'Nie masz jeszcze klucza. Utwórz go albo zaimportuj.',
@@ -90,7 +90,7 @@ export const cryptoPl = {
 export const cryptoEn: Record<keyof typeof cryptoPl, string> = {
   'crypto.title': 'Message encryption',
   'crypto.intro':
-    'Only you and the recipients can read encrypted messages: the private key stays on this device, protected by a passphrase. The server does not see the content and the Nexus assistant does not receive it.',
+    'Only you and the recipients can read encrypted messages: the private key stays on this device, protected by a passphrase. The server does not see the content of an encrypted message and the Nexus assistant does not receive it. The subject and the addresses stay readable, and attachments reach the server unencrypted before they are put into the encrypted part.',
   'crypto.sectionOwn': 'Your keys',
   'crypto.sectionPeers': 'Keys of your correspondents',
   'crypto.empty': 'You have no key yet. Create one or import one.',

@@ -27,6 +27,7 @@ motywy (jasny, ciemny, AMOLED, północ) w `@nexus-mail/design-system/native`.
 | kategorie, przypinanie, termin do załatwienia i odkładanie wiadomości (pasek narzędzi w czytniku i przy zaznaczeniu)                                           | `src/components/message-tools.tsx`                                            |
 | zakładka „Wszystkie skrzynki” (skrzynki z sesji i konta zewnętrzne w jednej liście)                                                                             | `src/app/(tabs)/unified.tsx`                                                  |
 | ustawienia: motyw, język, powiadomienia, blokada, dane offline; podekrany Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki       | `src/app/settings.tsx`, `src/app/settings-*.tsx`                              |
+| szyfrowanie wiadomości (OpenPGP, S/MIME): klucze, hasło klucza, wybór ochrony w oknie wiadomości, odszyfrowanie w czytniku; klucz urządzenia i klucz kopii lokalnej w `expo-secure-store`, WebCrypto z `react-native-quick-crypto` (ADR-0096 do 0099) | `src/app/settings-encryption.tsx`, `src/runtime/{crypto,secure-values}.ts`, `src/components/{compose-protection,protected-banner,passphrase-prompt}.tsx` |
 
 ### Stan funkcji
 

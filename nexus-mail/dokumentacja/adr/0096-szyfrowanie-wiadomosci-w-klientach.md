@@ -44,6 +44,10 @@ implementacji: wiadomość zaszyfrowana była dla nich nieczytelnym blokiem, a a
 - Temat (`Subject`) pozostaje jawny: brak „protected headers”, bo serwer i listy wiadomości potrzebują tematu.
 - S/MIME szyfruje tylko kluczem RSA (klucze krzywych eliptycznych służą do podpisu); łańcuch certyfikatów nie jest
   sprawdzany względem zaufanych urzędów, bo klienci nie niosą listy korzeni, o czym raport podpisu mówi wprost.
+- **Załączniki i obrazy w treści trafiają na serwer jawnie** (są wysyłane jako bloby, zanim klient włoży je do zaszyfrowanej
+  części) i znikają po wygaśnięciu niewykorzystanych blobów. Serwer widzi je więc przejściowo. Pełna ochrona wymaga
+  trzymania bajtów załączników u klienta do chwili szyfrowania (zmiana modelu załączników we wszystkich trzech
+  klientach); to otwarta decyzja, zgłoszona w `debugowanie-W2.md` i opisana w tekście ustawień szyfrowania.
 - Klucz bez potwierdzonej kopii nie jest używany (ADR-0097).
 - Setup Message (Autocrypt) jest tekstem z hasłem przeniesienia, bez wysyłki wiadomością.
 - Mobile: Hermes nie ma WebCrypto, dlatego telefon używa `react-native-quick-crypto` (ADR-0097); działanie nie było

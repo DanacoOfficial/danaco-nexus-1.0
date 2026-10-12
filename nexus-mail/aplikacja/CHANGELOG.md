@@ -19,5 +19,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
   odmiana liczebników i rozmiary z `@nexus-mail/i18n`, `Tabs` pionowe, natywna lista wiadomości, skrypt motywu i `ConfirmAction` w systemie projektowym.
 - Panele (W3, uzupełnienie): przyciski, pola i listy wyboru z systemu projektowego, wspólny `AppHeader`, `DnsRecordsView`, strona serwerowa
   zasobów znaku i tekst ekranu błędu logowania w pakietach; „Nowa skrzynka” w panelu znajduje konto po adresie e-mail; testy proxy paneli w pokryciu.
+- Klienci (W2, bezpieczeństwo): szyfrowanie wiadomości OpenPGP (PGP/MIME, Autocrypt, WKD) i S/MIME w web, desktopie i telefonie przez
+  `client-core` (szyfrowanie, podpis, weryfikacja, klucze z wymuszoną kopią, publikacja w katalogu kluczy, import `.p12`, wyszukiwanie w
+  otwartych wiadomościach); kopia lokalna desktopu i telefonu zapieczętowana kluczem z pęku kluczy lub SecureStore; tokeny telefonu tylko na
+  tym urządzeniu; CSP i uprawnienia produkcyjne desktopu bez adresów deweloperskich; limity BFF w webmailu (ADR-0096 do 0099).
 - Account Center (W3, bezpieczeństwo): limity prób sprawdzania dostępności adresu i weryfikacji domen (429 z `Retry-After`), widżet CAPTCHA Turnstile
   przy zakładaniu skrzynki (klucz witryny z `GET /v1/me/captcha`, ADR-0094; token tylko przy zakładaniu, komunikat dla `captcha-unavailable`); panel: odnośnik do ustawień bezpieczeństwa konta w Nexus Home.
