@@ -1,8 +1,9 @@
 """Ścieżki instalacji w ustawieniach: domyślnie układ serwera ns341156, nadpisywane zmiennymi.
 
 Konfiguracja etapu nie musi podawać każdej ścieżki: skrypt occ bierze się z wersji stojącej na
-produkcji, a pliki kluczy z ``konfiguracja/`` etapu, obok jego katalogu danych — produkcja
-i przedsionek dostają każdy swoje bez osobnych wpisów.
+produkcji, a pliki kluczy z katalogu sekretów etapu (``/etc/danaco/secrets/danaco-nexus-1.0/nexus/<etap>``,
+w poprzednim układzie ``konfiguracja/`` obok danych) — produkcja i przedsionek dostają każdy swoje bez
+osobnych wpisów.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ ZMIENNE = (
     "NEXUS_DATA_DIR",
     "NEXUS_LOGI_DIR",
     "NEXUS_CHMURA_OCC",
+    "NEXUS_SEKRETY_DIR",
     "NEXUS_VOICE_GOOGLE_KEY_FILE",
     "NEXUS_RESEARCH_SEMANTIC_SCHOLAR_KEY_FILE",
 )
@@ -49,26 +51,32 @@ def test_bez_zmiennych_sciezki_ukladu_serwera(srodowisko: pytest.MonkeyPatch) ->
     assert ustawienia.research_semantic_scholar_key_file == Path("dane/konfiguracja/semantic-scholar-key")
 
 
+SEKRETY_NEXUSA = Path("/etc/danaco/secrets/danaco-nexus-1.0/nexus")
+PROJEKT_NEXUSA = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0")
+
+
 @pytest.mark.parametrize(
-    ("katalog", "dane", "konfiguracja"),
+    ("katalog", "dane", "sekrety"),
     [
-        ("environments/production/nexus", "data", "config"),
-        ("environments/staging/nexus", "data", "config"),
-        ("nexus/produkcja", "dane", "konfiguracja"),
-        ("nexus/przedsionek", "dane", "konfiguracja"),
+        # Układ projektu: klucze w katalogu sekretów etapu, nie w config/.
+        ("environments/production/nexus", "data", SEKRETY_NEXUSA / "production"),
+        ("environments/staging/nexus", "data", SEKRETY_NEXUSA / "staging"),
+        # Poprzedni układ: klucze nadal w konfiguracja/ obok dane/.
+        ("nexus/produkcja", "dane", PROJEKT_NEXUSA / "nexus/produkcja/konfiguracja"),
+        ("nexus/przedsionek", "dane", PROJEKT_NEXUSA / "nexus/przedsionek/konfiguracja"),
     ],
 )
-def test_klucze_etapu_w_jego_konfiguracji(
-    srodowisko: pytest.MonkeyPatch, katalog: str, dane: str, konfiguracja: str
+def test_klucze_etapu_w_jego_sekretach(
+    srodowisko: pytest.MonkeyPatch, katalog: str, dane: str, sekrety: Path
 ) -> None:
-    """Klucze etapu w jego katalogu konfiguracji: config/ obok data/ (poprzedni układ: konfiguracja/)."""
-    etap = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0") / katalog
+    """Klucze etapu w katalogu sekretów etapu (poprzedni układ: konfiguracja/ obok dane/)."""
+    etap = PROJEKT_NEXUSA / katalog
     srodowisko.setenv("NEXUS_DATA_DIR", str(etap / dane))
 
     ustawienia = Settings()
 
-    assert ustawienia.voice_google_key_file == etap / konfiguracja / "google-api-key"
-    assert ustawienia.research_semantic_scholar_key_file == etap / konfiguracja / "semantic-scholar-key"
+    assert ustawienia.voice_google_key_file == sekrety / "google-api-key"
+    assert ustawienia.research_semantic_scholar_key_file == sekrety / "semantic-scholar-key"
     # Chmura jest jedna — occ zawsze z wersji produkcji.
     assert ustawienia.chmura_occ == OCC_PRODUKCJI
 

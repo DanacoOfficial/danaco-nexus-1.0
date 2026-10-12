@@ -28,9 +28,9 @@ Administrator serwera i skrypty wydań.
 | `instalacja.sh` | Instalacja i aktualizacja Danaco Nexus na serwerze ns341156 (bez Dockera) | zespół (git) | tak |
 | `wdrozenie-kroczace.sh` | Wdrożenie kroczące: restart replik API i procesów po kolei z czekaniem na gotowość (`--sprawdz` tylko planuje) | zespół (git) | tak |
 | `nexus-cli.sh` | Polecenia administracyjne Danaco Nexus z uprawnieniami usługi i konfiguracją etapu (`doctor`, `schemat`, `kolejka`, `porzadki` i inne) | zespół (git) | tak |
-| `zapisz-klucz-google.sh` | Zapisuje klucz API Google Cloud dla rozmowy głosowej (konfiguracja/google-api-key produkcji) | zespół (git) | tak |
-| `zapisz-klucz-qdrant.sh` | Zakłada klucz API Qdranta: losowy klucz w dwóch plikach konfiguracji produkcji (Qdrant i Nexus) | zespół (git) | tak |
-| `zapisz-klucz-semantic-scholar.sh` | Zapisuje klucz API Semantic Scholar dla modułu Research (konfiguracja/semantic-scholar-key produkcji) | zespół (git) | tak |
+| `zapisz-klucz-google.sh` | Zapisuje klucz API Google Cloud dla rozmowy głosowej (google-api-key w katalogu sekretów etapu produkcji) | zespół (git) | tak |
+| `zapisz-klucz-qdrant.sh` | Zakłada klucz API Qdranta: losowy klucz w dwóch plikach katalogu sekretów produkcji (Qdrant i Nexus) | zespół (git) | tak |
+| `zapisz-klucz-semantic-scholar.sh` | Zapisuje klucz API Semantic Scholar dla modułu Research (semantic-scholar-key w katalogu sekretów etapu produkcji) | zespół (git) | tak |
 | `zapisz-poczte.sh` | Dodaje (albo zastępuje) konto pocztowe modułu Poczta w dane/poczta.json; pozostałe konta zostają | zespół (git) | tak |
 | `studio-projektowe-dostep.sh` | Nadaje kontu usługi stref (`danaco-srodowiska`) przejście do katalogu projektów etapu i odczyt jego drzewa (ACL), żeby studio projektowe mogło zamontować projekt klienta tylko do odczytu; uruchamiane przez sudo dla każdego etapu | zespół (git) | tak |
 | `zapisz-token-qdrant-przedsionka.sh` | Token Qdranta przedsionka ograniczony do jego kolekcji: JWT HS256 podpisany kluczem API | zespół (git) | tak |

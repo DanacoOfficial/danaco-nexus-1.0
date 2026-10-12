@@ -9,15 +9,22 @@ PostgreSQL (5433), poza tym rozdzielone: kod, dane, konfiguracja, baza, sekrety 
 | FrankenPHP | `127.0.0.1:8940` | `127.0.0.1:8945` (`PRZEDSIONEK_CHMURA_PORT`) |
 | kod Nextcloud | `produkcja/dane/nextcloud/nextcloud` | `przedsionek/dane/nextcloud/nextcloud` |
 | pliki kont | `produkcja/uzytkownicy/chmura` | `przedsionek/dane/nextcloud/dane` |
-| konfiguracja usługi | `produkcja/konfiguracja/chmura/` | `przedsionek/konfiguracja/chmura/` |
-| hasło aplikacji Nexusa | `produkcja/konfiguracja/chmura-token` | `przedsionek/konfiguracja/chmura-token` |
-| sekret SSO (kopia usługi / Caddy) | `chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret` | `chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek` |
+| konfiguracja usługi (bez sekretów) | `produkcja/config/chmura/` | `przedsionek/config/chmura/` |
+| hasło aplikacji Nexusa | `<sekrety produkcji>/chmura-token` | `<sekrety przedsionka>/chmura-token` |
+| sekret SSO (kopia usługi / Caddy) | `<sekrety produkcji>/chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret` | `<sekrety przedsionka>/chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek` |
 | rola i baza PostgreSQL | `nextcloud` | `nextcloud_test` |
 | Valkey | baza 1 (blokady, pamięć rozproszona) | brak — APCu i blokady w bazie |
 | jednostki | `danaco-nexus-chmura.service`, `danaco-nexus-chmura-cron.timer` (5 min) | `danaco-nexus-chmura-przedsionek.service`, `danaco-nexus-chmura-cron-przedsionek.timer` (15 min) |
 | zakłada | `deploy/instalacja.sh` | `deploy/chmura/przedsionek.sh` |
 
-Ścieżki względne liczą się od `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus`. Obie instancje działają na koncie usług przedsionka
+Ścieżki względne liczą się od `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production|staging>/nexus`
+(`produkcja/` = `production/nexus/`, `przedsionek/` = `staging/nexus/`; `dane` = `data`, `konfiguracja` = `config`).
+`<sekrety produkcji>` i `<sekrety przedsionka>` to katalogi sekretów etapów,
+`/etc/danaco/secrets/danaco-nexus-1.0/nexus/production` i `.../staging` (te same, w których leżą pliki `*.env`):
+hasło aplikacji (`chmura-token`) i kopia sekretu SSO (`chmura-sso-sekret`) nie leżą w `config/`, bo `config/` zawiera
+wyłącznie pliki bez sekretów (`chmura/`, `postgres/`, `qdrant/`, `valkey/`). `Caddyfile.szablon` importuje sekret SSO
+z katalogu sekretów etapu (symbol `{{CHMURA_SEKRETY}}`, podawany przez `instalacja.sh` i `przedsionek.sh`), a
+`sso-sekret.caddy` (konfiguracja bez sekretu) zostaje w `config/chmura/`. Obie instancje działają na koncie usług przedsionka
 i produkcji (`PRZEDSIONEK_UZYTKOWNIK`, dziś `danaco-nexus`); po oddzieleniu przedsionka
 (`repozytorium/platforma/kontrole/ODDZIELENIE-PRZEDSIONKA.md`) chmura testowa przechodzi na jego konto razem z resztą.
 
@@ -34,7 +41,7 @@ Administrator serwera i zespół Nexusa; skrypty wołają instalacja produkcji i
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `Caddyfile.szablon` | serwer FrankenPHP; symbole `{{CHMURA_DANE}}` (katalog danych etapu z `nextcloud/`, obok `../konfiguracja`) i `{{CHMURA_PORT}}` | zespół (git) | tak |
+| `Caddyfile.szablon` | serwer FrankenPHP; symbole `{{CHMURA_DANE}}` (katalog danych etapu z `nextcloud/`, obok `../config`), `{{CHMURA_SEKRETY}}` (katalog sekretów etapu, skąd import SSO czyta `chmura-sso-sekret`) i `{{CHMURA_PORT}}` | zespół (git) | tak |
 | `php.szablon/nextcloud.ini.szablon` | ustawienia PHP; pliki tymczasowe w `{{CHMURA_DANE}}/tmp` | zespół (git) | tak |
 | `sso-sekret.caddy` | `X-Nexus-User` dociera do PHP tylko z sekretem Caddy hosta | zespół (git) | tak |
 | `konfiguracja.sh` | baza, instalacja i konfiguracja systemowa Nextcloud, `user_saml`, hasło aplikacji dla Nexusa; idempotentny | zespół (git) | tak |
@@ -89,14 +96,14 @@ i `/chmura/login/v2/*`.
 
 ## Zmienne Nexusa przedsionka
 
-`przedsionek.sh` ustawia w `przedsionek/konfiguracja/przedsionek.env` (pozostałych wierszy nie zmienia ani nie
+`przedsionek.sh` ustawia w `<sekrety przedsionka>/przedsionek.env` (pozostałych wierszy nie zmienia ani nie
 wypisuje) i restartuje przedsionek z workerem:
 
 | Zmienna | Wartość |
 |---|---|
 | `NEXUS_CHMURA_URL` | `http://127.0.0.1:8945` |
 | `NEXUS_CHMURA_PUBLIC_URL` | `https://test.danaco-nexus.pl/chmura` |
-| `NEXUS_CHMURA_TOKEN_FILE` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config/chmura-token` |
+| `NEXUS_CHMURA_TOKEN_FILE` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/chmura-token` |
 | `NEXUS_CHMURA_OCC` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/app/deploy/chmura/occ.sh` |
 | `NEXUS_CHMURA_KONTO`, `_KATALOG`, `_PHP_INI`, `_TMP` | konto, `przedsionek/dane/nextcloud`, `przedsionek/konfiguracja/chmura/php`, `przedsionek/dane/tmp` |
 
@@ -126,14 +133,15 @@ Sprawdzenie:
   → 200, a konto `nexus-<id>` istnieje tylko w chmurze testowej (`occ.sh user:list` obu instancji);
 - `PROPFIND` wprost na `:8945` daje `href` bez `/chmura`, przez Caddy hosta — z `/chmura`;
 - `deploy/chmura/sprawdz-sso-sekret.sh --adres http://127.0.0.1:8945 --sciezka /index.php/apps/user_saml/saml/login
-  --konto nexus-<id> --z-sekretem /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config/chmura-sso-sekret`
+  --konto nexus-<id> --z-sekretem /etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/chmura-sso-sekret`
   (jako konto usług) → `DOBRZE`;
 - rola `nextcloud_test` wchodzi tylko do bazy `nextcloud_test` (`no pg_hba.conf entry` dla `nextcloud`, `nexus`).
 
 Usunięcie chmury testowej: `systemctl disable --now danaco-nexus-chmura-przedsionek.service
 danaco-nexus-chmura-cron-przedsionek.timer`, puste `NEXUS_CHMURA_URL` w `przedsionek.env` i restart przedsionka,
 `DROP DATABASE nextcloud_test; DROP ROLE nextcloud_test;`, usunięcie `przedsionek/dane/nextcloud`,
-`przedsionek/konfiguracja/chmura*` i `/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek`; blok `/chmura`
+`przedsionek/config/chmura/`, `<sekrety przedsionka>/chmura-token`, `<sekrety przedsionka>/chmura-sso-sekret` i
+`/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek`; blok `/chmura`
 w Caddy hosta zostaje nieszkodliwy (502) do kolejnej zmiany pliku witryny.
 
 ## Sprzątanie

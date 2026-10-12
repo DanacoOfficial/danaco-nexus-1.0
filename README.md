@@ -427,7 +427,7 @@ zdaniu, zanim cała zostanie wygenerowana. Potem słucha dalej. Odpowiedź możn
 przerwać głosem albo dotknięciem kuli; mikrofon można wyciszyć, a głos zmienić.
 W trakcie rozmowy ekran się nie wygasza.
 
-Mowa idzie dwutorowo. Gdy zapisany jest klucz Google (`konfiguracja/google-api-key` etapu),
+Mowa idzie dwutorowo. Gdy zapisany jest klucz Google (`google-api-key` w katalogu sekretów etapu),
 pierwszeństwo ma usługa Google: rozpoznawanie Cloud Speech i 30 polskich głosów
 Chirp3-HD — domyślnie `pl-PL-Chirp3-HD-Achernar`. Modele na serwerze są zapasem
 i przejmują pracę, gdy klucza nie ma albo usługa odpowie błędem; dzięki temu
@@ -436,9 +436,9 @@ z `/api/voice/config`, a wybór zapamiętuje się w ustawieniach.
 
 | Element | Technologia | Położenie |
 |---|---|---|
-| Rozpoznawanie mowy — pierwsze | Google Cloud Speech | klucz `konfiguracja/google-api-key` |
+| Rozpoznawanie mowy — pierwsze | Google Cloud Speech | klucz `google-api-key` (katalog sekretów etapu) |
 | Rozpoznawanie mowy — zapas | Whisper large-v3-turbo (faster-whisper, CTranslate2, int8, CPU) | `programy/modele/whisper-large-v3-turbo` |
-| Synteza mowy — pierwsza | Google Chirp3-HD, 30 głosów polskich | klucz `konfiguracja/google-api-key` |
+| Synteza mowy — pierwsza | Google Chirp3-HD, 30 głosów polskich | klucz `google-api-key` (katalog sekretów etapu) |
 | Synteza mowy — zapas | Piper, polskie głosy gosia, mc_speech, darkman (Gosia, Magda, Marek) | `programy/modele/piper` |
 | API | `/api/voice/config`, `/api/voice/transcribe`, `/api/voice/speak` | proces `mowa` (`backend/nexus/proces_mowy.py`, gniazdo `NEXUS_MOWA_GNIAZDO`; bez ustawionego gniazda modele ładuje proces API) — [SKALOWANIE.md](dokumentacja/eksploatacja/SKALOWANIE.md) |
 
@@ -479,10 +479,10 @@ we własnym klastrze PostgreSQL projektu. Zadania w tle wykonuje co 5 minut
 | `/danaco-nexus/danaco-services/frankenphp/` | serwer PHP (FrankenPHP) |
 | `produkcja/dane/nextcloud/nextcloud/` | kod Nextcloud i jego `config/config.php` |
 | `produkcja/uzytkownicy/chmura/` | pliki użytkowników w chmurze |
-| `produkcja/konfiguracja/chmura/` | konfiguracja serwera (`Caddyfile`) i PHP z szablonów `deploy/chmura/*.szablon` |
+| `environments/production/nexus/config/chmura/` | konfiguracja serwera (`Caddyfile`) i PHP z szablonów `deploy/chmura/*.szablon` |
 | `deploy/chmura/` | szablony, skrypt instalacji (`konfiguracja.sh`) i `occ.sh` |
 
-Asystent korzysta z chmury przez WebDAV (hasło aplikacji w `produkcja/konfiguracja/chmura-token`):
+Asystent korzysta z chmury przez WebDAV (hasło aplikacji w `chmura-token` w katalogu sekretów etapu, `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production`):
 
 | Narzędzie | Działanie |
 |---|---|
