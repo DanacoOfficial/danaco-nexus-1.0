@@ -20,11 +20,11 @@
 | **Odbiorcy** | deweloper zasobów znaku, projektant marki, deweloper aplikacji pobierających zasoby znaku |
 | **Przeznaczenie** | Opisuje zawartość pakietu znaku i generatora zasobów oraz polecenia, aby deweloper zbudował zasoby wskazanego kierunku i dodał nowy kierunek. |
 | **Zakres** | stan wyboru znaku, wykaz plików pakietu, polecenia generatora, pobieranie zasobów przez aplikacje, dodanie lub zmiana kierunku, sprzątanie |
-| **Poza zakresem** | reguły użycia znaku ([Zasady użycia znaku](../../../dokumentacja/system-projektowy/znak-zasady-uzycia.md)), ocena kierunków ([Kierunki znaku](../../../dokumentacja/system-projektowy/znak-kierunki.md)), komponent `Logo` ([Pakiet design-system](../design-system/README.md)) |
+| **Poza zakresem** | reguły użycia znaku ([Księga znaku](../../../dokumentacja/system-projektowy/ksiega-znaku.md)), ocena kierunków ([Kierunki znaku](../../../dokumentacja/system-projektowy/znak-kierunki.md)), komponent `Logo` ([Pakiet design-system](../design-system/README.md)) |
 | **Dokument nadrzędny** | [Pakiety klienckie](../README.md) |
-| **Dokumenty powiązane** | [Wykaz zasobów marki](dokumentacja/zasoby.md) · [Pięć kierunków do wyboru](dokumentacja/kierunki-2026-10/README.md) · [Cztery warianty litery m](dokumentacja/kierunki-2026-10-m/README.md) · [Cztery konstrukcje litery m](dokumentacja/kierunki-2026-10-m2/README.md) · [Cztery pomysły w gramatyce rodziny](dokumentacja/kierunki-2026-10-m3/README.md) · [Kierunki znaku](../../../dokumentacja/system-projektowy/znak-kierunki.md) · [Zasady użycia znaku](../../../dokumentacja/system-projektowy/znak-zasady-uzycia.md) · [Pakiet design-system](../design-system/README.md) |
+| **Dokumenty powiązane** | [Wykaz zasobów marki](dokumentacja/zasoby.md) · [Pięć kierunków do wyboru](dokumentacja/kierunki-2026-10/README.md) · [Cztery warianty litery m](dokumentacja/kierunki-2026-10-m/README.md) · [Cztery konstrukcje litery m](dokumentacja/kierunki-2026-10-m2/README.md) · [Cztery pomysły w gramatyce rodziny](dokumentacja/kierunki-2026-10-m3/README.md) · [Kierunki znaku](../../../dokumentacja/system-projektowy/znak-kierunki.md) · [Księga znaku](../../../dokumentacja/system-projektowy/ksiega-znaku.md) · [Pakiet design-system](../design-system/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/directions/` · `aplikacja/packages/brand/scripts/` · [Logotyp Nexus Mail](../../../dokumentacja/adr/0013-logo.md) · [Wybór znaku Nexus Mail](../../../dokumentacja/adr/0089-znak-nexus-mail-wybor.md) |
-| **Zasada nadrzędna** | Wybór kierunku znaku należy do właściciela; do jego decyzji w użyciu jest kierunek `neutralny`. |
+| **Zasada nadrzędna** | Znak wybrał właściciel (12.10.2026); w użyciu jest wyłącznie kierunek `wysylka-glebia`, a zmiana znaku wymaga nowej decyzji właściciela. |
 
 ## Spis treści
 
@@ -40,19 +40,22 @@
 
 ## 1. Cel i stan wyboru znaku
 
-Znak Nexus Mail i generator zasobów. Znak nie jest wybrany ([DO DECYZJI OPERATORA]). Obecny znak
-(dwa łuki jako m na gradiencie Aurora,
+Znak Nexus Mail i generator zasobów. **Znak jest zatwierdzony**: właściciel wybrał 12.10.2026 kierunek
+„Wysyłka” w palecie „Głębia” (`directions/wysylka-glebia.json`, status „zatwierdzony”, aktywny w
+`directions/aktywny.txt`; decyzja: [Wybór znaku Nexus Mail](../../../dokumentacja/adr/0089-znak-nexus-mail-wybor.md)).
+Poprzedni znak (dwa łuki jako m na gradiencie Aurora,
 [decyzja o logotypie](../../../dokumentacja/adr/0013-logo.md)) powstał decyzją agenta bez zgody
-właściciela; właściciel stwierdził, że Nexus Mail nie ma logotypu. Pięć nowych kierunków czeka na
-wybór w `dokumentacja/kierunki-2026-10/`.
+właściciela i jest zastąpiony. Zasady użycia: [Księga znaku](../../../dokumentacja/system-projektowy/ksiega-znaku.md);
+plansze księgi i portfolio: `dokumentacja/marka/` w korzeniu repozytorium.
 
-Kolejne zestawy znaku w postaci litery m:
+Kierunki z wcześniejszych rund zostają jako historia wyboru (status „odrzucony przez właściciela”):
+`directions/{adres,odebrane,golab,znaczek,dwa-kafle,obecny}.json`, `dokumentacja/kierunki-2026-10/` i zestawy litery m:
 
 | Zestaw | Treść | Stan |
 |---|---|---|
 | `dokumentacja/kierunki-2026-10-m/` | cztery warianty litery m z własnymi gradientami (decyzja właściciela o literze m) | odrzucony przez właściciela (kształt litery i kolory gradientów) |
 | `dokumentacja/kierunki-2026-10-m2/` | cztery konstrukcje litery m (Wstęga, Pióro, Cięcie, Matryca), po dwie palety każda | odrzucony przez właściciela (odejście od tożsamości rodziny Nexus) |
-| `dokumentacja/kierunki-2026-10-m3/` | cztery pomysły (Koperta, Pierścień, Łuk i oś, Wysyłka) w gramatyce rodziny Nexus, po dwie palety każdy; rozdz. 2 opisu zapisuje gramatykę jako reguły twarde | czeka na wybór właściciela |
+| `dokumentacja/kierunki-2026-10-m3/` | cztery pomysły (Koperta, Pierścień, Łuk i oś, Wysyłka) w gramatyce rodziny Nexus, po dwie palety każdy; rozdz. 2 opisu zapisuje gramatykę jako reguły twarde | wybrano pomysł 4 „Wysyłka” w palecie „Głębia” (decyzja 61); pozostałe odrzucone |
 
 ---
 
@@ -69,7 +72,7 @@ web, desktop i mobile.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `directions/<id>.json` | definicja jednego znaku w polu 84 × 84: kafel, glify, paleta, tło ikony aplikacji, uzasadnienie i ocena | zespół (git) | tak |
-| `directions/aktywny.txt` | identyfikator kierunku, z którego generator korzysta bez `--direction`; do decyzji właściciela zostaje `neutralny` | zespół (git) | tak |
+| `directions/aktywny.txt` | identyfikator kierunku, z którego generator korzysta bez `--direction`; ustawiony na `wysylka-glebia` | zespół (git) | tak |
 | `reference/` | znaki rodziny (Danaco Nexus, Nexus One) do testu rodziny na planszach | zespół (git) | tak |
 | `source/` | znak nadrzędny Danaco Nexus i obrys słowa „mail” (Figtree 500) | zespół (git) | tak |
 | `scripts/mark.py` | biblioteka renderująca znak z definicji (kolor, jasny i ciemny, jeden kolor, logo poziome i pionowe, ikona aplikacji) | zespół (git) | tak |
@@ -83,6 +86,8 @@ web, desktop i mobile.
 | `dokumentacja/kierunki-2026-10-m3/` | cztery pomysły w gramatyce rodziny: `przeglad.png`, `rodzina.png`, plansze, SVG, generator w `zrodla/` i opis z regułami gramatyki ([opis](dokumentacja/kierunki-2026-10-m3/README.md)) | `zrodla/generuj.py` | tak |
 | `dokumentacja/zasoby.md` | wykaz zasobów i docelowe ścieżki w aplikacjach ([opis](dokumentacja/zasoby.md)) | zespół (git) | tak |
 | `dist/<id>/` | zbudowane zasoby kierunku | `pnpm build` | nie (poza git) |
+| `zasoby/wysylka-glebia/` | komplet zasobów zatwierdzonego znaku (svg, web, desktop, ios, android, expo, splash, store, email, bimi, `index.json`) do kopiowania przez zespoły aplikacji | `scripts/build-assets.py` | tak |
+| `scripts/build-ksiega.py`, `scripts/build-portfolio.py` | plansze księgi znaku (PNG i PDF) i portfolio (`dokumentacja/marka/`) | zespół (git) | tak |
 
 ---
 
@@ -106,12 +111,15 @@ skryptem:
 | Account Center i panel administratora | `pnpm sync-brand`, który uruchamia `scripts/sync-web.mjs` przed `dev` i `build` |
 
 Wszystkie skrypty przyjmują tylko kierunek o statusie `zatwierdzony` albo `tymczasowy`, a pobrane
-pliki nie są w git. Dopóki właściciel nie wybierze znaku, w użyciu jest kierunek `neutralny`.
+pliki nie są w git. W użyciu jest kierunek `wysylka-glebia`; `neutralny` (litery NM na szarym kaflu)
+zostaje jako zapasowy kierunek tymczasowy.
 
-Po decyzji właściciela: ustawić kierunek w `directions/aktywny.txt`, zbudować zasoby, zaktualizować
-księgę znaku i zapisać nową decyzję, zbudować aplikacje ponownie. Dotychczasowy znak (kierunek
-`obecny`, gradient Aurora zatwierdzony tylko dla znaku Danaco Nexus) jest odrzucany przez generator;
-próbę buduje się wyłącznie poleceniem z `--direction obecny --out <katalog poza dist/>`.
+Komplet zasobów zatwierdzonego kierunku leży w git w `zasoby/wysylka-glebia/` (kopia wyjścia
+`build-assets.py`, żeby zespoły aplikacji kopiowały pliki bez python3 i rsvg-convert); po zmianie znaku
+odtwarza się go poleceniem `pnpm --filter @nexus-mail/brand build` i kopiuje z `dist/<id>/`.
+Księgę znaku i portfolio budują `scripts/build-ksiega.py` i `scripts/build-portfolio.py`.
+Kierunki odrzucone (w tym `obecny`, gradient Aurora zatwierdzony tylko dla znaku Danaco Nexus) są
+odrzucane przez generator; próbę buduje się wyłącznie poleceniem z `--direction <id> --out <katalog poza dist/>`.
 
 ---
 

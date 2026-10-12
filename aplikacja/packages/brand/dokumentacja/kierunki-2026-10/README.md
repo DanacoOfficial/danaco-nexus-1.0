@@ -20,7 +20,7 @@
 | **Odbiorcy** | właściciel produktu (wybór kierunku), projektant marki |
 | **Przeznaczenie** | Przedstawia pięć kierunków znaku z kartą strategii i rekomendacją roboczą, aby właściciel mógł wybrać kierunek lub zlecić kolejną rundę. |
 | **Zakres** | powód zestawu, karta strategii, pięć kierunków i ich plansze, rekomendacja robocza, decyzje potrzebne od właściciela, odtworzenie planszy |
-| **Poza zakresem** | pomiary czytelności i test rodziny ([Kierunki znaku](../../../../../dokumentacja/system-projektowy/znak-kierunki.md)), reguły użycia znaku ([Zasady użycia znaku](../../../../../dokumentacja/system-projektowy/znak-zasady-uzycia.md)), polecenia generatora ([Pakiet brand](../../README.md)) |
+| **Poza zakresem** | pomiary czytelności i test rodziny ([Kierunki znaku](../../../../../dokumentacja/system-projektowy/znak-kierunki.md)), reguły użycia znaku ([Księga znaku](../../../../../dokumentacja/system-projektowy/ksiega-znaku.md)), polecenia generatora ([Pakiet brand](../../README.md)) |
 | **Dokument nadrzędny** | [Pakiet brand](../../README.md) |
 | **Dokumenty powiązane** | [Pakiet brand](../../README.md) · [Wykaz zasobów marki](../zasoby.md) · [Kierunki znaku](../../../../../dokumentacja/system-projektowy/znak-kierunki.md) · [Wybór znaku Nexus Mail](../../../../../dokumentacja/adr/0089-znak-nexus-mail-wybor.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/directions/` · `aplikacja/packages/brand/scripts/build-directions.py` · [Zlecenie Nexus Mail](../../../../../dokumentacja/zlecenie.md) |
