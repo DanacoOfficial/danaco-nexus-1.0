@@ -26,6 +26,7 @@ Strony WebUI i testy.
 | `assets/` | zasoby statyczne | człowiek | tak |
 | `browser-bridge.ts` | most do przeglądarki (`chrome.send`) | człowiek | tak |
 | `services.ts` | adresy i klient usług Nexus | człowiek | tak |
+| `profile-backup.ts` | szyfrowanie i odczyt kopii profilu (PBKDF2 i AES-GCM), zbieranie i przywracanie danych profilu | człowiek | tak |
 | `nexus-chat.ts`, `sse.ts`, `assistant-errors.ts`, `document-attachments.ts`, `markdown.ts` | rozmowy z asystentem: strumień zdarzeń, błędy, załączniki, treść | człowiek | tak |
 | `nexus-cloud.ts`, `nexus-calendar.ts`, `nexus-links.ts`, `entitlements.ts` | pliki, kalendarz, odnośniki i uprawnienia z planu | człowiek | tak |
 | `theme.ts`, `brand-mark.ts`, `brand.css`, `page.css`, `page.ts` | motyw, znak i styl wspólny stron | człowiek | tak |

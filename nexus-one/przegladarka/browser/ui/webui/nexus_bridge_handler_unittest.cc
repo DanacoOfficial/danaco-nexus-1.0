@@ -352,6 +352,42 @@ TEST_F(NexusBridgeHandlerTest, QueriesAndDeletesHistory) {
   EXPECT_EQ(ErrorCode(Send("deleteHistoryUrl")), "invalid_request");
 }
 
+TEST_F(NexusBridgeHandlerTest, ImportsWorkspaceFromBackup) {
+  base::ListValue tabs;
+  base::DictValue web;
+  web.Set("url", "https://a.example/");
+  web.Set("title", "A");
+  web.Set("pinned", true);
+  tabs.Append(std::move(web));
+  base::DictValue internal;
+  internal.Set("url", "chrome://settings");
+  tabs.Append(std::move(internal));
+
+  base::ListValue args;
+  args.Append("Backup");
+  args.Append(tabs.Clone());
+  const auto& imported = Send("importWorkspace", args.Clone());
+  ASSERT_TRUE(Succeeded(imported));
+  EXPECT_EQ(*imported.arg3()->GetDict().FindString("name"), "Backup");
+  // Only the web page is kept.
+  EXPECT_EQ(imported.arg3()->GetDict().FindList("tabs")->size(), 1u);
+
+  // The same name replaces the workspace instead of adding one.
+  ASSERT_TRUE(Succeeded(Send("importWorkspace", args.Clone())));
+  EXPECT_EQ(Send("listWorkspaces").arg3()->GetList().size(), 1u);
+
+  base::ListValue only_internal;
+  only_internal.Append("Empty");
+  base::ListValue internal_tabs;
+  base::DictValue chrome_page;
+  chrome_page.Set("url", "chrome://settings");
+  internal_tabs.Append(std::move(chrome_page));
+  only_internal.Append(std::move(internal_tabs));
+  EXPECT_EQ(ErrorCode(Send("importWorkspace", std::move(only_internal))),
+            "invalid_request");
+  EXPECT_EQ(ErrorCode(Send("importWorkspace")), "invalid_request");
+}
+
 TEST_F(NexusBridgeHandlerTest, SavesOpensRenamesAndDeletesWorkspaces) {
   base::ListValue name;
   name.Append("Work");
