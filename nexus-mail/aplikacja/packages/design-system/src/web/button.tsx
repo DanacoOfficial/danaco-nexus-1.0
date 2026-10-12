@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
 import { cx } from './internal.js';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -93,5 +93,27 @@ export function IconButton({
         {children}
       </span>
     </button>
+  );
+}
+
+export interface LinkButtonProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'> {
+  href: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  children: ReactNode;
+}
+
+/** A link that looks like a button: for going to another page, where a button would act on this one. */
+export function LinkButton({
+  variant = 'secondary',
+  size = 'md',
+  className,
+  children,
+  ...rest
+}: LinkButtonProps) {
+  return (
+    <a {...rest} className={cx('nm-button', `nm-button-${variant}`, `nm-button-${size}`, className)}>
+      <span className="nm-button-label">{children}</span>
+    </a>
   );
 }

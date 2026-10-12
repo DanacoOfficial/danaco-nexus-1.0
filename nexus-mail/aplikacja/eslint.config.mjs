@@ -48,7 +48,7 @@ export default tseslint.config(
   },
   // Build scripts report to the terminal; the sanitizer entry runs inside the WebView of the app.
   {
-    files: ['apps/*/scripts/**/*.mjs'],
+    files: ['apps/*/scripts/**/*.mjs', 'packages/brand/scripts/**/*.mjs'],
     rules: { 'no-console': 'off' },
   },
   {

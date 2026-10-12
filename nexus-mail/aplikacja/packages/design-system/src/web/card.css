@@ -1,0 +1,17 @@
+.nm-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--nm-space-3);
+  padding: var(--nm-space-4);
+  border: 1px solid var(--nm-theme-border-default);
+  border-radius: var(--nm-radius-lg);
+}
+
+.nm-card-surface {
+  background: var(--nm-theme-bg-surface);
+}
+
+.nm-card-subtle {
+  background: var(--nm-theme-bg-subtle);
+}

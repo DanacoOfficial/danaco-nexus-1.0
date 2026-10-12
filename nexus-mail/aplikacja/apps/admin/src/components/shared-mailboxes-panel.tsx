@@ -1,10 +1,10 @@
 'use client';
 
-import { Button, Input, Select } from '@nexus-mail/design-system/web';
+import { Button, Card, Input, Select } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { SharedMailbox, SharedRights } from '../client/admin-client';
 import { ConfirmButton } from './confirm-button';
-import { cardClass, type SavingPanelProps } from './panel';
+import type { SavingPanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 const RIGHTS_LABELS = { read: 'sharedRead', 'read-send': 'sharedReadSend' } as const;
@@ -77,7 +77,7 @@ export function SharedMailboxesPanel({ client, organization, t, onError, onSaved
           <>
             {mailboxes.length === 0 ? <p className="text-muted">{t.empty}</p> : null}
             {mailboxes.map((mailbox) => (
-              <section key={mailbox.id} aria-label={mailbox.address} className={cardClass}>
+              <Card key={mailbox.id} aria-label={mailbox.address}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="break-all font-semibold">{mailbox.address}</h2>
                   <ConfirmButton
@@ -157,7 +157,7 @@ export function SharedMailboxesPanel({ client, organization, t, onError, onSaved
                   />
                   <Button type="submit">{t.sharedGrant}</Button>
                 </form>
-              </section>
+              </Card>
             ))}
           </>
         )}

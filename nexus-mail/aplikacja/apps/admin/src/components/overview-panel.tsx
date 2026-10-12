@@ -1,17 +1,18 @@
 'use client';
 
+import { Card } from '@nexus-mail/design-system/web';
 import type { ReactNode } from 'react';
 import type { Overview, ServiceState } from '../client/admin-client';
 import { count } from '../i18n/messages';
-import { type PanelProps, cardClass } from './panel';
+import type { PanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 function Tile({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className={cardClass}>
+    <Card aria-label={title}>
       <h2 className="text-sm text-muted">{title}</h2>
       {children}
-    </section>
+    </Card>
   );
 }
 

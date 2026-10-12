@@ -1,11 +1,11 @@
 'use client';
 
-import { Button, DnsRecordsView } from '@nexus-mail/design-system/web';
+import { Button, Card, DnsRecordsView } from '@nexus-mail/design-system/web';
 import { useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
 import { AdminError, type DomainDns, type DomainVerification } from '../client/admin-client';
 import { ConfirmButton } from './confirm-button';
-import { type SavingPanelProps, cardClass } from './panel';
+import type { SavingPanelProps } from './panel';
 import { ResourceView, useResource } from './resource';
 
 const CHECK_LABELS: Record<string, MessageKey> = {
@@ -78,7 +78,7 @@ export function DomainWizard({
   }
 
   return (
-    <section aria-label={`${t.dnsRecords} ${domain}`} className={cardClass}>
+    <Card aria-label={`${t.dnsRecords} ${domain}`}>
       <h2 className="text-lg font-semibold">
         {t.dnsIntro} {domain}
       </h2>
@@ -125,6 +125,6 @@ export function DomainWizard({
           </ul>
         </div>
       ) : null}
-    </section>
+    </Card>
   );
 }

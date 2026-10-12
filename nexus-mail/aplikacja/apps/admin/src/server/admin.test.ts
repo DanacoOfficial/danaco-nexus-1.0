@@ -182,6 +182,8 @@ describe('proxyAdmin', () => {
     expect(await reach('PUT', 'mailboxes/m1/suspended')).toBe(204);
     expect(await reach('GET', 'platform/monitoring')).toBe(204);
     expect(await reach('GET', 'platform/audit')).toBe(204);
+    expect(await reach('GET', 'platform/security-events')).toBe(204);
+    expect(await reach('POST', 'platform/security-events')).toBe(404);
     expect(await reach('GET', 'platform/queue')).toBe(204);
     expect(await reach('DELETE', 'platform/queue/q1')).toBe(204);
     expect(await reach('GET', 'platform/admins')).toBe(204);

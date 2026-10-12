@@ -12,6 +12,7 @@
   font-size: var(--nm-font-size-md);
   font-weight: var(--nm-font-weight-semibold);
   line-height: 1.2;
+  text-decoration: none;
   cursor: pointer;
   user-select: none;
 }

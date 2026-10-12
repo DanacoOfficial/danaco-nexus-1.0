@@ -1,6 +1,6 @@
 'use client';
 
-import { AppHeader, Button } from '@nexus-mail/design-system/web';
+import { AppHeader, Button, SkipLink } from '@nexus-mail/design-system/web';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { type Locale, messages, themeLabels } from '../i18n/messages';
 import { withBasePath } from '../base-path';
@@ -104,7 +104,7 @@ export function MailboxManager({
           <p className="text-muted">{t.securityNote}</p>
           <a href={current.homeSecurityUrl} className="self-start font-semibold text-accent underline">
             {t.accountSettings}
-            <span className="sr-only"> — {t.externalLink}</span>
+            <span className="nm-sr-only"> — {t.externalLink}</span>
           </a>
         </section>
       </>
@@ -113,12 +113,7 @@ export function MailboxManager({
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 p-4 sm:p-8">
-      <a
-        href="#nm-content"
-        className="sr-only focus:not-sr-only focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2"
-      >
-        {t.skipToContent}
-      </a>
+      <SkipLink href="#nm-content">{t.skipToContent}</SkipLink>
       <AppHeader title={t.title} user={name} logo={logo} themeLabels={themeLabels(t)} />
       <div id="nm-content" className="flex flex-col gap-6">
         {failure ? (
