@@ -33,11 +33,11 @@ Umowa `umowy/konta` (webhook `zdarzeniaKonta`) każe Home wysłać zdarzenie `ko
 4. Sesje: sesje BFF są w Valkey pod losowym identyfikatorem i wygasają same; po usunięciu skrzynki mail token nie zostanie wydany, a odświeżenie tokenu Home dla usuniętego konta kończy sesję
    (`invalid_grant`). Mail nie ma indeksu sesji po `sub`, więc nie kasuje ich z Valkey; bezpośrednie ścięcie sesji wymaga, by Home odrzucał odświeżenie (ADR-0021).
 5. Zadanie `sync-accounts` wywołuje ten sam kod (wykonawca `account-sync`) dla kont, o których Home mówi `konto_nieznane`; po usunięciu nie zapisuje już wiersza `mail_accounts`.
-6. Zachowane: rezerwacja adresu po usunięciu (`released_addresses`, `ADDRESS_GRACE_DAYS`, 365 dni) — wpis zawiera sam adres i datę, bez `sub`; chroni przed przejęciem poczty zagubionej przez nadawców.
+6. Zachowane: rezerwacja adresu po usunięciu (`released_addresses`, `ADDRESS_GRACE_DAYS`, 365 dni) — wpis zawiera sam adres i datę, bez `sub`; chroni przed przejęciem poczty zagubionej przez nadawców. Wyjątek: `DELETE /v1/service/accounts/{sub}` (Home nie zapisał konta) nie rezerwuje adresu skrzynki, która nigdy nie przechowywała poczty (0 bajtów), więc ponowiona rejestracja może użyć tej samej nazwy; po zdarzeniu `konto_usuniete` rezerwacja zawsze obowiązuje.
    Jest to jedyny ślad po koncie. Legal hold wstrzymuje usunięcie (`409`): obowiązek prawny wyższy od żądania użytkownika; Home powtarza zdarzenie, aż hold zdejmie administrator.
 
 ## Konsekwencje
 
 - Wpisy audytu i śladu dotyczące usuniętych adresów znikają także dla innych uczestników rozmów (ślad `message_trace` ma dwie strony); to zamierzona konsekwencja „wszystkich danych”.
-- Usunięcie jest nieodwracalne i bez kopii (ADR-0034).
+- Usunięcie jest nieodwracalne i bez kopii (ADR-0034). Adres usuniętego konta zostaje jako odbiorca na listach dystrybucyjnych innych osób (członkowie list żyją w Stalwarcie bez indeksu po koncie); poczta na niego nie jest doręczana.
 - Do sprawdzenia na etapie (nie uruchamiano): anulowanie wiadomości w kolejce (`x:QueuedMessage`) na Stalwarcie 0.16.24 oraz dzienniki procesów (poza bazą), które mogą zawierać adresy do czasu rotacji logów.

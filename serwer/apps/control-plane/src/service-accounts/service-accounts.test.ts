@@ -251,6 +251,8 @@ describe('name check and removal of an unsaved account for Home', () => {
     await api().delete(`/v1/service/accounts/${SUB}`).set(home).expect(204);
     await api().delete(`/v1/service/accounts/${SUB}`).set(home).expect(204);
     expect(h.stalwart.accounts.size).toBe(0);
+    // A mailbox that never held mail is not reserved: the same name is free again for the retried registration.
+    await createFor(randomUUID(), { nazwa: 'ewa.nowak' }).expect(201);
     await api().delete(`/v1/service/accounts/${SUB}`).set(h.auth).expect(401);
   });
 });
