@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { contentSecurityPolicy, needsPagePolicy, readCookie } from '@nexus-mail/bff';
+import { withTurnstilePolicy } from './server/captcha';
 import { centerConfig } from './server/config';
 import { DEVICE_COOKIE, deviceCookieHeader, deviceId, deviceKey } from './server/device';
 
@@ -10,10 +11,12 @@ import { DEVICE_COOKIE, deviceCookieHeader, deviceId, deviceKey } from './server
 export function proxy(request: NextRequest): NextResponse {
   if (!needsPagePolicy(request.nextUrl.pathname)) return NextResponse.next();
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
-  const policy = contentSecurityPolicy(
-    nonce,
-    process.env.NODE_ENV === 'development',
-    (process.env['PUBLIC_URL'] ?? '').startsWith('https://'),
+  const policy = withTurnstilePolicy(
+    contentSecurityPolicy(
+      nonce,
+      process.env.NODE_ENV === 'development',
+      (process.env['PUBLIC_URL'] ?? '').startsWith('https://'),
+    ),
   );
   const headers = new Headers(request.headers);
   headers.set('x-nonce', nonce);

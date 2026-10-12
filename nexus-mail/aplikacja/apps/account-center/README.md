@@ -40,7 +40,9 @@ Wartości z plików (`*_FILE`) czyta `withFileSecrets`; sekretów nie wpisuje si
 ## Bezpieczeństwo
 
 Żądania zmieniające dane odrzuca kontrola żądań z obcej witryny (`crossSiteRejected`); nonce i polityka CSP z `src/proxy.ts`; ciasteczko urządzenia (podpisane, HttpOnly)
-służy dziennemu limitowi zakładania skrzynek na przeglądarkę (ADR-0042) obok limitów na adres sieciowy i sesję. Operacje nieodwracalne wymagają potwierdzenia w oknie (ADR-0090).
+służy dziennemu limitowi zakładania skrzynek na przeglądarkę (ADR-0042) obok limitów na adres sieciowy i sesję. Sprawdzanie dostępności adresu
+oraz dodawanie i weryfikacja domen mają własne limity prób (odpowiedź 429 z `Retry-After`), a gdy płaszczyzna sterowania żąda CAPTCHA (`GET /v1/me/captcha`, klucz witryny stamtąd, ADR-0094), zakładanie skrzynki
+niesie token `captchaToken` do weryfikacji przez nią; sprawdzanie adresu tokenu nie niesie. Operacje nieodwracalne wymagają potwierdzenia w oknie (ADR-0090).
 
 ## Polecenia
 

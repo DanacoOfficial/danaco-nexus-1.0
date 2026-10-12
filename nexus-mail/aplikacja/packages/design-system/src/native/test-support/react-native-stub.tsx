@@ -74,16 +74,71 @@ export function Image({
 
 interface PressableProps extends HostProps {
   onPress?: () => void;
+  onLongPress?: () => void;
   disabled?: boolean;
+  accessibilityActions?: readonly { name: string; label?: string }[];
+  onAccessibilityAction?: (event: { nativeEvent: { actionName: string } }) => void;
 }
 
-export function Pressable({ children, onPress, disabled, ...props }: PressableProps) {
+/** Long press and accessibility actions of a rendered `Pressable`, to be triggered by tests (`longPress`, `accessibilityAction`). */
+const longPresses = new WeakMap<Element, () => void>();
+const accessibilityHandlers = new WeakMap<Element, (name: string) => void>();
+
+export function longPress(element: Element) {
+  longPresses.get(element)?.();
+}
+
+export function accessibilityAction(element: Element, name: string) {
+  accessibilityHandlers.get(element)?.(name);
+}
+
+export function Pressable({
+  children,
+  onPress,
+  onLongPress,
+  disabled,
+  accessibilityActions,
+  onAccessibilityAction,
+  ...props
+}: PressableProps) {
   return (
-    <button type="button" {...attributes(props)} disabled={disabled} onClick={onPress}>
+    <button
+      type="button"
+      {...attributes(props)}
+      data-actions={accessibilityActions?.map((action) => action.name).join(' ')}
+      ref={(element) => {
+        if (!element) return;
+        if (onLongPress) longPresses.set(element, onLongPress);
+        if (onAccessibilityAction)
+          accessibilityHandlers.set(element, (name) => {
+            onAccessibilityAction({ nativeEvent: { actionName: name } });
+          });
+      }}
+      disabled={disabled}
+      onClick={onPress}
+    >
       {children}
     </button>
   );
 }
+
+/** Swipe stand-ins: the gesture itself is not testable in jsdom, so the components are tested through their actions. */
+class AnimatedValue {
+  constructor(public value: number) {}
+  setValue(value: number) {
+    this.value = value;
+  }
+}
+
+export const Animated = {
+  Value: AnimatedValue,
+  View: ({ children }: HostProps) => <div>{children}</div>,
+  spring: () => ({ start: () => undefined }),
+};
+
+export const PanResponder = {
+  create: () => ({ panHandlers: {} }),
+};
 
 interface TextInputProps extends HostProps {
   value?: string;
@@ -139,6 +194,7 @@ interface FlatListProps<T> extends HostProps {
   renderItem: (info: { item: T; index: number }) => ReactElement;
   keyExtractor: (item: T) => string;
   ListEmptyComponent?: ReactElement;
+  extraData?: unknown;
 }
 
 export function FlatList<T>({
@@ -146,6 +202,7 @@ export function FlatList<T>({
   renderItem,
   keyExtractor,
   ListEmptyComponent,
+  extraData: _extraData,
   ...props
 }: FlatListProps<T>) {
   return (

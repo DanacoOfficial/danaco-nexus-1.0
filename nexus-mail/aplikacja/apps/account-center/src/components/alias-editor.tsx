@@ -25,11 +25,17 @@ export function AliasEditor({
 
   async function save(next: string[]) {
     setFailure(null);
-    const response = await fetch(withBasePath(`/api/mailboxes/${encodeURIComponent(mailboxId)}/aliases`), {
-      method: 'PUT',
-      headers: HEADERS,
-      body: JSON.stringify({ aliases: next }),
-    });
+    let response: Response;
+    try {
+      response = await fetch(withBasePath(`/api/mailboxes/${encodeURIComponent(mailboxId)}/aliases`), {
+        method: 'PUT',
+        headers: HEADERS,
+        body: JSON.stringify({ aliases: next }),
+      });
+    } catch {
+      setFailure(t.genericError);
+      return;
+    }
     if (!response.ok) {
       setFailure(await problemMessage(response, t));
       return;
