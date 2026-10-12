@@ -14,6 +14,18 @@ Wpisy generuje release-please z commitów Conventional Commits.
   skrzynki, aliasy, listy dystrybucyjne, okres próbny nowych kont, karencja usuniętych adresów,
   legal hold, message trace z podpisanych webhooków, dziennik audytu, OpenAPI 3.1.
 
+## Realizacja (runda 6, 12.10.2026)
+
+### Changed
+
+- Usunięcie konta Home przy blokadzie prawnej: zostaje tylko skrzynka pod blokadą (odpowiedź 409, Home powtarza zdarzenie), reszta konta jest usunięta od razu; `sync-accounts` usuwa ją po zdjęciu blokady (ADR-0110).
+- `@swc/core` 1.16.18 w `serwer`, `asystent` i `administracja` oraz `SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK` w `env.sh`: testy jednostkowe mogą się uruchomić w środowisku konta.
+
+### Added
+
+- `sync-accounts` zwalnia rezerwacje adresów po upływie karencji.
+- ADR-0111: plan serwera poczty i klient zarządzania sprawdzone ze schematem Stalwarta 0.16.24.
+
 ## Realizacja (runda 2, 12.10.2026)
 
 ### Added
