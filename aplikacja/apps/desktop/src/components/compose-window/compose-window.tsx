@@ -658,13 +658,16 @@ function ComposeForm({
           </>
         }
       >
-        <ComposeAssistant
-          currentText={() =>
-            plain ? session.fields.text : htmlToText(editorRef.current?.getHTML() ?? '', dom)
-          }
-          apply={applyAssistantText}
-          context={thread}
-        />
+        {/* The text of a message that is to be encrypted is not given to the assistant (ADR-0073, ADR-0096). */}
+        {fields.protection?.encrypt ? null : (
+          <ComposeAssistant
+            currentText={() =>
+              plain ? session.fields.text : htmlToText(editorRef.current?.getHTML() ?? '', dom)
+            }
+            apply={applyAssistantText}
+            context={thread}
+          />
+        )}
         <div
           className="compose-window-surface"
           onDragOver={(event) => {
