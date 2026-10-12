@@ -32,3 +32,15 @@ Plan konta podaje Nexus Home (umowa `konta/`, sekcja „Kto egzekwuje plan”); 
 | `.venv/` | środowisko testów (nie w repozytorium) |
 
 Zmianę łamiącą sprawdza `oasdiff breaking <stara> openapi.yaml --fail-on ERR`. Sekrety wspólne aplikacji leżą w `/etc/danaco/secrets/danaco-nexus-1.0/...` (ścieżki w opisach umów); wartości nigdy nie trafiają do repozytorium.
+
+## Uruchomienie testów umów
+Zależności każdej umowy są zadeklarowane w jej `pyproject.toml` (m.in. `pyjwt[crypto]` w `konta/`, `jsonschema` w `konta/` i `rodzina-firma/`,
+`openapi-spec-validator` w pozostałych) i instalują się do jej własnego `.venv` (polecenia w README każdej umowy). Jedno uruchomienie
+wszystkich umów z korzenia repozytorium w środowisku bez tych pakietów kończy się błędami wczytania testów (`No module named 'jwt'`,
+`'jsonschema'`, `'openapi_spec_validator'`), więc takie środowisko dostaje je wspólnie, z sumy deklaracji:
+
+```bash
+uv run --with 'pytest>=9' --with 'pyyaml>=6' --with 'jsonschema>=4.26' --with 'openapi-spec-validator>=0.7' \
+  --with 'schemathesis>=4.28,<5' --with 'httpx>=0.28,<1' --with 'pyjwt[crypto]>=2.10,<3' \
+  pytest umowy/konta umowy/sync umowy/asystent umowy/nexus-one umowy/rodzina-firma umowy/skrzynki
+```
