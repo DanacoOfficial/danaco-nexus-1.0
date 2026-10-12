@@ -3607,6 +3607,35 @@
         ]
       }
     },
+    "/v1/service/accounts/{sub}": {
+      "delete": {
+        "operationId": "ServiceAccountsController_removeAccountData",
+        "parameters": [
+          {
+            "name": "sub",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Removes the data of an account Home did not save (idempotent)",
+        "tags": [
+          "service"
+        ]
+      }
+    },
     "/v1/service/accounts/{sub}/mailbox": {
       "post": {
         "description": "Creates <nazwa>@nexus.mail.pl for the account, idempotent per account. Bearer token HOME_SERVICE_TOKENS; loopback only, the gateway does not publish the route.",
@@ -3680,6 +3709,38 @@
           }
         ],
         "summary": "Personal mailbox of a Nexus Home account (contract umowy/skrzynki, zalozSkrzynkeKonta)",
+        "tags": [
+          "service"
+        ]
+      }
+    },
+    "/v1/service/addresses/{nazwa}": {
+      "get": {
+        "operationId": "ServiceAddressesController_check",
+        "parameters": [
+          {
+            "name": "nazwa",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ dostepny, powod }."
+          },
+          "401": {
+            "description": "Wrong service token."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Whether a name is free for a new account (contract umowy/skrzynki)",
         "tags": [
           "service"
         ]

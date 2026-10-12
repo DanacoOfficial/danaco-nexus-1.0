@@ -36,6 +36,7 @@ import { AccountSyncService } from './mailboxes/account-sync.service.js';
 import {
   AccountEventsController,
   ServiceAccountsController,
+  ServiceAddressesController,
 } from './service-accounts/service-accounts.controller.js';
 import { SnoozeService } from './mailboxes/snooze.service.js';
 import { MailTokenIssuerController, MyMailTokenController } from './mail-tokens/mail-tokens.controller.js';
@@ -141,6 +142,7 @@ export class AppModule {
         MyBookingGrantController,
         BookingTokenController,
         ServiceAccountsController,
+        ServiceAddressesController,
         AccountEventsController,
         MyProxyController,
         MyOpenPgpKeysController,
