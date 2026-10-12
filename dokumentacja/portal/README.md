@@ -268,7 +268,7 @@ Zmienne środowiskowe (sekcja „moduł portal” w `.env.example`):
 
 | Zmienna | Domyślnie | Opis |
 |---|---|---|
-| `NEXUS_PORTAL_PUBLIC_URL` | `https://nexus.danaco-nexus.pl` | Adres bazowy w mapie witryny, kanale Atom i wiadomościach |
+| `NEXUS_PORTAL_PUBLIC_URL` | `https://nexus.danaco-nexus.pl` | Adres bazowy w mapie witryny i kanale Atom; odsyłacze do modułów i panelu w wiadomościach portalu idą na adres aplikacji z `NEXUS_PUBLIC_URL` (domyślnie `https://app.danaco-nexus.pl`) |
 | `NEXUS_PORTAL_MAIL_NADAWCA` | `dziennik` | `dziennik` albo `smtp` |
 | `NEXUS_PORTAL_MAIL_FROM` | pusty | Adres nadawcy; pusty = adres konta, którym idzie wysyłka |
 | `NEXUS_PORTAL_MAIL_KONTO` | pusty | Konto systemowe (np. `noreply@danaco-nexus.pl`); pusty = domyślna skrzynka administratora |

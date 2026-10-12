@@ -64,7 +64,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Punkty wewnętrzne dla panelu Nexus Home** `/api/wewnetrzne/konta/{sub}/…` z sekretem
   `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`; opis w `umowy/rodzina-firma`.
 
-### Zabezpieczenia i audyt, etap 6 (11.10.2026)
+### Zabezpieczenia i audyt (11.10.2026)
 
 - **Klucze urządzeń**: rewizja `0005` dodaje `device_tokens.expires_at` i `scope`. Klucz ma termin (domyślnie 180 dni,
   `NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI`; istniejące klucze dostały 180 dni od migracji) i zakresy rodzaju urządzenia
@@ -86,7 +86,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - Zmiany nie były sprawdzone uruchomieniem testów (zakaz właściciela) — tylko `ruff`, `mypy` na zmienionych plikach
   i `tsc --noEmit`.
 
-### Realizacja audytu A2, część bezpieczeństwa (11.10.2026)
+### Realizacja audytu, część bezpieczeństwa (11.10.2026)
 
 - **Rewizje:** audyt przenumerowany na `0005` (po rodzinach `0004`); `0006` — kolumna `device_tokens.tryb_ostrzegawczy`;
   `0007` — kolumna `runs.zakresy_klucza`.
@@ -202,7 +202,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ### Konfiguracja Claude Code CLI agenta (plan naprawczy, część G; 02.10.2026)
 
-- **Polecenia „/” (G0)**: lista dozwolonych w runnerze (`agent/polecenia.py`) zamiast przepuszczania
+- **Polecenia „/”**: lista dozwolonych w runnerze (`agent/polecenia.py`) zamiast przepuszczania
   wszystkiego — `/config`, `/model`, `/effort`, `/mcp`, `/heapdump` i inne zmieniające konfigurację
   albo konto silnika nie trafiają do CLI; skille pracy (`/simplify`, `/code-review`, `/security-review`,
   `/verify`, `/run`, `/init` w sesji Kod, `/compact`, `/goal`, `/recap`) działają; `/context`, `/usage`,
@@ -233,7 +233,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 - **Klucze darmowych API** (`/etc/danaco/klucze`: pixabay, freesound, smithsonian) widoczne w piaskownicy tylko
   do odczytu — `pixabay`, `freesound` i `muzea-cc0` działają w `run_program`; reszta `/etc/danaco` niewidoczna.
-- **Zapis programów w piaskownicy** (audyt zapisu programów, N1–N4): zmienne `/etc/environment` wskazujące katalogi
+- **Zapis programów w piaskownicy** (audyt zapisu programów): zmienne `/etc/environment` wskazujące katalogi
   zapisu dostają katalog uruchomienia (`piaskownica.srodowisko_programow`), także w terminalu i poleceniach modułu
   Kod; pnpm, npm, Gradle i Maven piszą do **trwałej pamięci budów konta** (`<cache_dir>/budowy-kont/<konto>`,
   limit 6 GB, znika z kontem); Flutter dostaje zapisywalne kopie blokady i wtyczki Gradle
@@ -271,7 +271,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   zapis nowej wersji przez publiczny WebDAV, wybór „Tylko podgląd / Może edytować” w module Chmura.
   Kontrakt: `docs/integracje/nexus-one.md`, rozdz. 3.
 
-### Serwer, dane i brama (naprawy po audycie, tor serwerowy, etap 2)
+### Serwer, dane i brama (naprawy po audycie, tor serwerowy)
 
 - **Certyfikat poczty:** kopia z dowolnego katalogu wystawcy (zapasowy ZeroSSL), timer dobowy i kontrola
   portów 25/465/587/993 po każdej kopii (`deploy/poczta/PROBA-PRZEKAZNIKA.md`).
@@ -284,7 +284,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Programy agenta:** sumy SHA-256 w rejestrze i kontrola „sumy programów” (część w repozytorium).
 - **Porządki:** test pilnujący braku układu starego serwera; dokumentacja na układ ns341156.
 
-### Realizacja audytu A2, część funkcjonalna (11.10.2026)
+### Realizacja audytu, część funkcjonalna (11.10.2026)
 
 - **Scalenia:** `rodzina-firma` (rewizja `0004`), `zgodnosc-umow` i `poczta-hosta`.
 - **Kopie zapasowe (decyzja z 11.10.2026):** kontrola „kopia zapasowa” tylko informuje (bez oceny świeżości i składników);
@@ -301,7 +301,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   na domenie głównej), rejestr czynności i mapa danych (rodziny, organizacje), cennik kredytów z 04.10, ROADMAPA,
   BACKLOG i architektura (wyzwalacz bramek wykreślony decyzją o testach, limit zadań w tle, cykl życia danych).
 
-## [2026-09-29] — wydanie 20260929-010654-ab8663d (naprawy po audycie, runda 1)
+## [2026-09-29] — wydanie 20260929-010654-ab8663d (naprawy po audycie)
 
 Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych niż serwerowy dopisują ich wykonawcy.
 
@@ -1095,7 +1095,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   a nie limit z katalogu planów, rozstrzyga, ile osób zmieści się w grupie.
   Testy: `backend/tests/test_grupy.py`, `frontend/src/platnosci/grupa.test.tsx`.
 - **Terminal modułu Kod: nazwa programu, limit tempa, wykaz właścicieli pod blokadą.**
-  Trzy usterki zgłoszone przez parę P10. (1) Wykaz dozwolonych programów sprawdzał samą
+  Trzy usterki zgłoszone przez parę wykonawców. (1) Wykaz dozwolonych programów sprawdzał samą
   nazwę pliku, więc `./git` z własnego projektu przechodził jako „git” — program podaje się
   teraz nazwą, a ścieżkę rozwiązuje PATH piaskownicy. (2) Wykonywanie poleceń nie miało
   ograniczenia tempa, a każde polecenie to proces, który potrafi zająć rdzeń na minuty;
@@ -1113,7 +1113,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   Żadnej zmiennej `NEXUS_*`. Wykaz jest dodający, nie odejmujący — nowa zmienna
   konfiguracji nie przecieka sama z siebie. Testy: `backend/tests/test_piaskownica.py`
   (podstawiona zmienna z sekretem nie dociera do wnętrza).
-  Usterkę zgłosiła para P10 z fali „dostępność, wydajność, bezpieczeństwo”.
+  Usterkę zgłosiła para wykonawców z fali „dostępność, wydajność, bezpieczeństwo”.
 - **Agent nie widzi już plików serwera.** Instrukcja trybu Kod mówiła „nie wychodź poza
   katalog projektu”, ale niczego to nie egzekwowało: `Read` i `Bash` przyjmują ścieżki
   bezwzględne, więc sesja programistyczna mogła przeczytać kod samego Nexusa, cudze projekty
