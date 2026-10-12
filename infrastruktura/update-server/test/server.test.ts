@@ -7,7 +7,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CupSigner } from '../src/cup.js';
 import { IntakeFullError } from '../src/intake.js';
 import type { Release } from '../src/omaha.js';
-import { createUpdateServer, type IntakeSink, MAX_BODY_BYTES } from '../src/server.js';
+import {
+  createUpdateServer,
+  type IntakeSink,
+  MAX_BODY_BYTES,
+  parseByteRange,
+} from '../src/server.js';
 
 const APPID = '{app}';
 const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
@@ -184,8 +189,10 @@ describe('package repository', () => {
   const root = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'repo-'));
   mkdirSync(join(root, 'repo', 'dists', 'stable'), { recursive: true });
   mkdirSync(join(root, 'repo', 'pool'), { recursive: true });
+  mkdirSync(join(root, 'repo', 'android', 'przedsionek'), { recursive: true });
   writeFileSync(join(root, 'repo', 'dists', 'stable', 'InRelease'), 'signed index');
   writeFileSync(join(root, 'repo', 'pool', 'nexus-one_1.0_amd64.deb'), 'deb');
+  writeFileSync(join(root, 'repo', 'android', 'przedsionek', 'NexusOne.apk'), '0123456789');
   writeFileSync(join(root, 'secret'), 'outside');
   const repoServer = createUpdateServer({
     releases: () => [],
@@ -218,5 +225,69 @@ describe('package repository', () => {
     // A malformed percent-encoding names no file: 404, not a server error.
     expect((await fetch(`${repo}/repo/pool/%E0%A4%A`)).status).toBe(404);
     expect((await fetch(`${repo}/repo/dists`)).status).toBe(404);
+  });
+
+  it('serves an APK with its type and answers byte ranges so a phone can resume a download', async () => {
+    const url = `${repo}/repo/android/przedsionek/NexusOne.apk`;
+    const whole = await fetch(url);
+    expect(whole.status).toBe(200);
+    expect(whole.headers.get('content-type')).toBe('application/vnd.android.package-archive');
+    expect(whole.headers.get('accept-ranges')).toBe('bytes');
+    expect(await whole.text()).toBe('0123456789');
+
+    const ranged = async (range: string, extra: Record<string, string> = {}) =>
+      fetch(url, { headers: { range, ...extra } });
+    const middle = await ranged('bytes=2-5');
+    expect(middle.status).toBe(206);
+    expect(middle.headers.get('content-range')).toBe('bytes 2-5/10');
+    expect(middle.headers.get('content-length')).toBe('4');
+    expect(await middle.text()).toBe('2345');
+    expect(await (await ranged('bytes=7-')).text()).toBe('789');
+    expect(await (await ranged('bytes=-3')).text()).toBe('789');
+    const clipped = await ranged('bytes=8-100');
+    expect(clipped.headers.get('content-range')).toBe('bytes 8-9/10');
+    expect(await clipped.text()).toBe('89');
+
+    const beyond = await ranged('bytes=20-30');
+    expect(beyond.status).toBe(416);
+    expect(beyond.headers.get('content-range')).toBe('bytes */10');
+    // Not a usable range: the whole file, as the standard asks.
+    for (const range of ['bytes=5-2', 'bytes=0-1,3-4', 'items=0-1', 'bytes=-']) {
+      const answer = await ranged(range);
+      expect(answer.status, range).toBe(200);
+      expect(await answer.text()).toBe('0123456789');
+    }
+    // The file has no validator, so a conditional range gets the whole file.
+    const conditional = await ranged('bytes=2-5', { 'if-range': '"x"' });
+    expect(conditional.status).toBe(200);
+    expect(await conditional.text()).toBe('0123456789');
+  });
+
+  it('answers HEAD for release files with their size and no body', async () => {
+    const head = await fetch(`${repo}/repo/android/przedsionek/NexusOne.apk`, { method: 'HEAD' });
+    expect(head.status).toBe(200);
+    expect(head.headers.get('content-length')).toBe('10');
+    expect(await head.text()).toBe('');
+    expect((await fetch(`${repo}/repo/missing`, { method: 'HEAD' })).status).toBe(404);
+    expect(
+      (await fetch(`${repo}/repo/pool/nexus-one_1.0_amd64.deb`, { method: 'PUT' })).status,
+    ).toBe(405);
+  });
+});
+
+describe('byte ranges', () => {
+  it('reads one range of a file of known size', () => {
+    expect(parseByteRange(undefined, 10)).toBeUndefined();
+    expect(parseByteRange('bytes=0-0', 10)).toEqual({ start: 0, end: 0 });
+    expect(parseByteRange('bytes=0-', 10)).toEqual({ start: 0, end: 9 });
+    expect(parseByteRange('bytes=-4', 10)).toEqual({ start: 6, end: 9 });
+    expect(parseByteRange('bytes=-40', 10)).toEqual({ start: 0, end: 9 });
+    expect(parseByteRange('bytes=9-9', 10)).toEqual({ start: 9, end: 9 });
+    expect(parseByteRange(' bytes=1-2 ', 10)).toEqual({ start: 1, end: 2 });
+    expect(parseByteRange('bytes=10-', 10)).toBe('unsatisfiable');
+    expect(parseByteRange('bytes=-0', 10)).toBe('unsatisfiable');
+    expect(parseByteRange('bytes=0-', 0)).toBe('unsatisfiable');
+    expect(parseByteRange('bytes=3-1', 10)).toBeUndefined();
+    expect(parseByteRange('bytes=a-b', 10)).toBeUndefined();
   });
 });

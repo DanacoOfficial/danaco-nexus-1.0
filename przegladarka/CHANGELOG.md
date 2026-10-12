@@ -10,6 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
 - Godziny dostępu dziecka ([Kontrola czasu u dziecka](../docs/adr/0060-child-screen-time-control.md)): pole `access_windows` zasad profilu, filtr nawigacji poza oknem, strona `chrome://access-blocked`.
 
 ### Zmienione
+
+- Instalator Windows rejestruje schemat `nexus://` (łatka `120-windows-install-identity.patch`: `direct_launch_url_scheme = "nexus"`), więc odnośnik „Otwórz w Nexus One” działa także po instalacji z `NexusOneSetup.exe` ([Schemat nexus rejestrowany przez instalator Windows](../docs/adr/0079-nexus-scheme-in-the-windows-installer.md)). Niepotwierdzone budową.
 - Panel plików nie zapisuje już jawnej kopii profilu (przycisk „Kopia zapasowa profilu” przeniesiony do ustawień jako kopia szyfrowana); pliki kopii w wersji 1 nie są odczytywane.
 - Pierwsze wydanie to Windows x64 i Android; Linux, Windows ARM64 i macOS później ([Platformy i formaty pierwszego wydania](../docs/adr/0057-first-release-platforms.md)).
 - Chromium 154.0.8037.57 -> 156.0.8078.25 ([Przejście na Chromium 156.0.8078.25](../docs/adr/0073-chromium-156.md)): przypięcie, łatki `010-build-hooks`, `040-side-panel`, `045-pages`, `050-color-mixers`, `070-sync-prefs`, `140-module-rail` przeniesione na kontekst

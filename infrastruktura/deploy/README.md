@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Definicja stosu etapu oraz skrypty, którymi wydanie przeglądarki trafia do repozytoriów pakietów, na katalog Omaha i do wykazu pobrań strony produktu.
+Definicja stosu etapu oraz skrypty, którymi wydanie przeglądarki (Windows, Android, Linux) trafia do katalogu wydań serwera aktualizacji, do katalogu Omaha i do wykazu pobrań strony produktu.
 
 ## Kto korzysta
 Właściciel przy wydaniu i wspólne skrypty `repozytorium/wydania` (haki z `wydania/`). Kolejność wydania: [Stos etapu i wydania](stos/README.md).
@@ -25,7 +25,8 @@ Właściciel przy wydaniu i wspólne skrypty `repozytorium/wydania` (haki z `wyd
 | `wydania/` | haki wspólnych skryptów wydań (`aplikacja.sh`) | człowiek | tak |
 | `publish-packages.sh` | publikacja pakietów Linux: repozytoria apt i dnf, archiwum, wpis w wykazie | człowiek | tak |
 | `publish-windows.sh` | publikacja wydania Windows na przedsionek albo produkcję (instalator, CRX3, katalog Omaha) | człowiek | tak |
-| `katalog-wydan.py` | zapis katalogu Omaha etapu i wykazu pobrań `wydania.json` | człowiek | tak |
+| `publish-android.sh` | publikacja pliku APK Androida na przedsionek albo produkcję (plik w podkatalogu etapu, brama podpisu kluczem wydania, wpisy `apk` i `sklep` w wykazie pobrań na produkcji) | człowiek | tak |
+| `katalog-wydan.py` | zapis katalogu Omaha etapu i wykazu pobrań `wydania.json` (pliki z sumą: `--file`, strona sklepu bez pliku: `--link`) | człowiek | tak |
 | `katalog-wydan-test.py` | testy `katalog-wydan.py` (`unittest`) | człowiek | tak |
 
 ## Sprzątanie

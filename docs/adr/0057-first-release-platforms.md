@@ -78,11 +78,12 @@ Pierwsze wydanie obejmuje Windows x64 i Android (12.10.2026). Linux (x64 i arm64
 ## 5. Skutki dla wydań i stan opublikowanych pakietów
 
 - Skrypty `publish-packages.sh` (Linux), `package-macos.sh` i opis ARM zostają w kodzie bez zmian; nie są częścią pierwszego wydania i nie uruchamia się ich przy jego publikacji.
-- Wykaz pobrań dla strony produktu (`wydania.json`, `katalog-wydan.py strona`) obejmuje pliki Windows; wpisy Linux i macOS pojawią się dopiero z ich wydaniami, więc strona produktu na początku pokazuje pobieranie tylko dla Windows i Androida.
-- Android jest dystrybuowany przez Google Play (ścieżka wewnętrzna) i jako APK z serwera ([Android — plan](../android-plan.md)); opublikowanie wymaga zasobów z [Blokady](../../BLOCKERS.md). Do wysyłki do Google Play jest `publish-play.sh`; skryptu publikującego APK na serwer aktualizacji ani wpisu Androida w wykazie pobrań (`katalog-wydan.py`) nie ma i trzeba je dopisać przed pierwszym wydaniem.
-- Stan na 12.10.2026: repozytorium apt i dnf Nexus One **jest już opublikowane** w katalogu `releases/nexus-one/repo` i serwowane przez serwer aktualizacji pod `https://api.danaco-nexus.pl/nexus-one2/update/repo/` (odpowiedź 200 dla `nexus-one.repo`).
-  Zawiera pakiety `.deb` 154.0.8037.57, 154.0.8037.1002 i 154.0.8037.1003 oraz `.rpm` 154.0.8037.1002 i 154.0.8037.1003, podpisane kluczem OpenPGP pakietów. Wydania 1004 i nowszego tam nie ma, a katalog wydań Omaha obu etapów jest pusty. Czy repozytorium zostaje
-  dostępne publicznie do czasu wydania Linuksa, decyduje właściciel; w tej decyzji nic nie zostało usunięte ani wyłączone.
+- Wykaz pobrań dla strony produktu (`wydania.json`, `katalog-wydan.py strona`) obejmuje pliki Windows (`publish-windows.sh`) i Androida (`publish-android.sh`, [Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](0077-android-apk-publication.md)); wpisy Linux i macOS pojawią się dopiero z ich wydaniami, więc strona produktu na początku pokazuje pobieranie tylko dla Windows i Androida.
+- Android jest dystrybuowany przez Google Play (ścieżka wewnętrzna) i jako APK z serwera ([Android — plan](../android-plan.md)); opublikowanie wymaga zasobów z [Blokady](../../BLOCKERS.md). Do wysyłki do Google Play jest `publish-play.sh`, a plik APK na serwer publikuje `publish-android.sh` (przedsionek i produkcja, wpis w wykazie pobrań przez `katalog-wydan.py strona`; napisane 2026-10-12, nieuruchomione).
+- Stan na 12.10.2026: repozytorium apt i dnf Nexus One leży w katalogu `releases/nexus-one/repo` i do tego dnia było serwowane przez serwer aktualizacji pod `https://api.danaco-nexus.pl/nexus-one2/update/repo/` (odpowiedź 200 dla `nexus-one.repo`).
+  Zawiera pakiety `.deb` 154.0.8037.57, 154.0.8037.1002 i 154.0.8037.1003 oraz `.rpm` 154.0.8037.1002 i 154.0.8037.1003, podpisane kluczem OpenPGP pakietów. Wydania 1004 i nowszego tam nie ma, a katalog wydań Omaha obu etapów jest pusty.
+  Właściciel rozstrzygnął (pozycja 71, 12.10.2026), że repozytorium jest niedostępne publicznie do wydania Linuksa, a pakiety zostają na serwerze: brama platformy odpowiada 404 na ścieżki Linuksa pod tym adresem, a `windows/`, `android/` i `wydania.json` zostają
+  ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](0078-package-repository-not-public.md)); żaden plik nie został usunięty.
 
 ---
 
