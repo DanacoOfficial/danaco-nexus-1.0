@@ -41,7 +41,13 @@ function setup(payload: Record<string, unknown> | Error, openSessions: string[] 
   return { service, records, revokeSession, record };
 }
 
-const valid = { iss: 'https://home', aud: 'nexus-one-desktop', iat: 1_000, jti: 'j-1', events: { [EVENT]: {} } };
+const valid = {
+  iss: 'https://home',
+  aud: 'nexus-one-desktop',
+  iat: 1_000,
+  jti: 'j-1',
+  events: { [EVENT]: {} },
+};
 
 describe('back-channel logout of Nexus Home in Sync', () => {
   it('ends the access tokens of one Home session named by sid', async () => {
@@ -58,7 +64,9 @@ describe('back-channel logout of Nexus Home in Sync', () => {
     expect(revokeSession).toHaveBeenCalledTimes(2);
     expect(await endedAtHome(records, { sub: SUB, sid: 'any', iat: 999 })).toBe(true);
     expect(await endedAtHome(records, { sub: SUB, sid: 'any', iat: 1_001 })).toBe(false);
-    expect(record).toHaveBeenCalledWith('home_backchannel_logout', 'account-1', undefined, { scope: 'account' });
+    expect(record).toHaveBeenCalledWith('home_backchannel_logout', 'account-1', undefined, {
+      scope: 'account',
+    });
   });
 
   it('accepts a token once per jti and lets Home retry after a failed attempt', async () => {
@@ -73,9 +81,15 @@ describe('back-channel logout of Nexus Home in Sync', () => {
   });
 
   it('refuses a token that does not verify, has no event, carries a nonce or names no session', async () => {
-    await expect(setup(new Error('bad signature')).service.receive('t')).rejects.toMatchObject({ status: 400 });
-    await expect(setup({ ...valid, events: {}, sid: 's' }).service.receive('t')).rejects.toMatchObject({ status: 400 });
-    await expect(setup({ ...valid, nonce: 'n', sid: 's' }).service.receive('t')).rejects.toMatchObject({ status: 400 });
+    await expect(setup(new Error('bad signature')).service.receive('t')).rejects.toMatchObject({
+      status: 400,
+    });
+    await expect(
+      setup({ ...valid, events: {}, sid: 's' }).service.receive('t'),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      setup({ ...valid, nonce: 'n', sid: 's' }).service.receive('t'),
+    ).rejects.toMatchObject({ status: 400 });
     await expect(setup({ ...valid }).service.receive('t')).rejects.toMatchObject({ status: 400 });
   });
 });
