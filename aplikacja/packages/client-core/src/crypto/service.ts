@@ -232,6 +232,12 @@ export class CryptoService extends Observable<KeysState> {
   async recipientKeys(addresses: readonly string[], protocol: Protocol): Promise<RecipientKey[]> {
     const result: RecipientKey[] = [];
     for (const email of unique(addresses)) {
+      // An address the person has a key for (writing to oneself, or a copy to oneself) needs no lookup.
+      const mine = this.deps.ring.ownFor(email, protocol);
+      if (mine) {
+        result.push({ email, key: mine.publicKey, source: null, verified: true });
+        continue;
+      }
       const known = this.deps.ring.peerFor(email, protocol);
       if (known && (protocol === 'smime' || (await pgpCanEncrypt(known.publicKey)))) {
         result.push({ email, key: known.publicKey, source: known.source, verified: known.verified });

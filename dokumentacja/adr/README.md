@@ -80,6 +80,10 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0089-znak-nexus-mail-wybor.md` | ADR-0089: Znak Nexus Mail — wybór kierunku (proponowana, następca ADR-0013) | zespół (git) | tak |
 | `0090-potwierdzenia-operacji-nieodwracalnych.md` | ADR-0090: Potwierdzenia operacji nieodwracalnych w oknie systemu projektowego | zespół (git) | tak |
 | `0091-zasoby-znaku-w-aplikacjach-web.md` | ADR-0091: Zasoby znaku w Account Center i panelu administratora | zespół (git) | tak |
+| `0096-szyfrowanie-wiadomosci-w-klientach.md` | ADR-0096: Szyfrowanie wiadomości w klientach (OpenPGP i S/MIME) przez client-core; licencja openpgp | zespół (git) | tak |
+| `0097-ochrona-kluczy-prywatnych-w-klientach.md` | ADR-0097: Ochrona kluczy prywatnych w klientach — hasło, klucz urządzenia, wymuszona kopia | zespół (git) | tak |
+| `0098-klucze-rozmowcow-i-katalog-wkd.md` | ADR-0098: Klucze rozmówców — Autocrypt, WKD i publikacja własnego klucza | zespół (git) | tak |
+| `0099-ochrona-danych-lokalnych-w-klientach.md` | ADR-0099: Ochrona danych lokalnych — kopia zapieczętowana at rest, CSP i uprawnienia desktopu | zespół (git) | tak |
 
 ## Sprzątanie
 
