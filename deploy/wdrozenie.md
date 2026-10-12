@@ -174,6 +174,7 @@ Kod: `backend/nexus_home/poczta/`; szablony wspólnego układu: `szablony/_uklad
 | `NEXUS_HOME_MAIL_URL`, `NEXUS_HOME_MAIL_SEKRET_PLIK` | adres płaszczyzny sterowania Nexus Mail na pętli zwrotnej: `http://127.0.0.1:8913` (produkcja) i `http://127.0.0.1:8903` (przedsionek); instalator dopisuje go domyślnie, a opcja `--mail` pozwala go nadpisać. Trasy `/v1/service/*` i `/wewnetrzne/*` nie są publikowane w bramie. Płaszczyzna sterowania Nexus Mail (pętla zwrotna) i plik klucza usługi Home (`sekrety/nexus-mail-sekret-usluga`, 0600): zakładanie skrzynki, dostępność adresu; bez nich rejestracja z domeną kont odpowiada 503 |
 | `NEXUS_HOME_ZDARZENIA_NEXUS_SEKRET_PLIK`, `…_ZDARZENIA_SYNC_SEKRET_PLIK`, `…_ZDARZENIA_MAIL_SEKRET_PLIK` | osobne sekrety odbioru zdarzeń konta w aplikacjach (nagłówek `X-Nexus-Sekret`); domyślnie `sekrety/zdarzenia-{nexus,sync,mail}`, 0600 |
 | `NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`, `NEXUS_HOME_ZDARZENIA_ODSTEP_S` | dni zachowania danych po braku opłaty (30) i odstęp wysyłki zdarzeń konta do aplikacji w sekundach (60) |
+| `NEXUS_HOME_ADMINISTRATORZY` | adresy kont administratorów platformy po przecinku (na przykład adres konta właściciela); tylko te konta widzą stronę `/administracja` z lejkiem (rozdz. 5.2 [Runbooka](../dokumentacja/runbook.md)); pusta — panel wyłączony |
 | `NEXUS_HOME_RAPORT_MARZY_DO` | odbiorca raportu marży, domyślnie `support@danaco-nexus.pl`; pusta — wysyłka wyłączona |
 
 Plik konta ma format `poczta-systemowa.json` Nexusa: `{"login": "noreply@danaco-nexus.pl", "password":
