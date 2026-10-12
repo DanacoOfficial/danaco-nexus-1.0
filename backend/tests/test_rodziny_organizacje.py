@@ -660,3 +660,115 @@ def test_zgadywanie_kodu_zostaje_ograniczone(client: TestClient) -> None:
 def test_katalog_zasad_jest_publiczny(client: TestClient) -> None:
     odpowiedz = client.get("/api/nexus-one/katalog-zasad")
     assert odpowiedz.status_code == 200 and odpowiedz.json() == katalog_json()
+
+
+# --- godziny dostępu dziecka (decyzja właściciela 50, ADR-0060 Nexus One) ---
+
+OKNA = [
+    {"days": [5, 1, 3], "from": "15:00", "to": "18:30"},
+    {"days": [6, 7], "from": "09:00", "to": "24:00"},
+]
+
+
+async def test_godziny_dostepu_trafiaja_do_zasad_profilu_jako_access_windows(baza: Database) -> None:
+    rodzic, dziecko = await rodzina_z_dzieckiem(baza)
+    wynik = await rodziny.ustaw_zasady_dziecka(
+        baza, rodzic.konto, dziecko.konto, {**USTAWIENIA_DOMYSLNE, "godziny_dostepu": OKNA}
+    )
+    # Dni są posortowane, godziny zostają w zapisie z ADR-0060.
+    oczekiwane = [
+        {"days": [1, 3, 5], "from": "15:00", "to": "18:30"},
+        {"days": [6, 7], "from": "09:00", "to": "24:00"},
+    ]
+    assert wynik["godziny_dostepu"] == oczekiwane
+    odpowiedz = await zasady_profilu(baza, dziecko.konto)
+    assert odpowiedz["kind"] == "family" and odpowiedz["access_windows"] == oczekiwane
+    # Godziny nie są zasadą Chromium.
+    assert "access_windows" not in odpowiedz["policies"]
+
+
+async def test_bez_godzin_dostepu_odpowiedz_nie_ma_pola(baza: Database) -> None:
+    rodzic, dziecko = await rodzina_z_dzieckiem(baza)
+    await rodziny.ustaw_zasady_dziecka(baza, rodzic.konto, dziecko.konto, USTAWIENIA_DOMYSLNE)
+    assert "access_windows" not in await zasady_profilu(baza, dziecko.konto)
+
+
+async def test_zmiana_filtra_bez_pola_zostawia_godziny_a_null_zdejmuje_limit(baza: Database) -> None:
+    rodzic, dziecko = await rodzina_z_dzieckiem(baza)
+    await rodziny.ustaw_zasady_dziecka(
+        baza, rodzic.konto, dziecko.konto, {**USTAWIENIA_DOMYSLNE, "godziny_dostepu": OKNA}
+    )
+    # Starszy panel nie zna pola: godziny zostają.
+    await rodziny.ustaw_zasady_dziecka(baza, rodzic.konto, dziecko.konto, USTAWIENIA_DOMYSLNE)
+    assert len((await zasady_profilu(baza, dziecko.konto))["access_windows"]) == 2
+    for zdjecie in (None, []):
+        await rodziny.ustaw_zasady_dziecka(
+            baza, rodzic.konto, dziecko.konto, {**USTAWIENIA_DOMYSLNE, "godziny_dostepu": OKNA}
+        )
+        wynik = await rodziny.ustaw_zasady_dziecka(
+            baza, rodzic.konto, dziecko.konto, {**USTAWIENIA_DOMYSLNE, "godziny_dostepu": zdjecie}
+        )
+        assert wynik["godziny_dostepu"] is None
+        assert "access_windows" not in await zasady_profilu(baza, dziecko.konto)
+
+
+@pytest.mark.parametrize(
+    "okna",
+    [
+        "poniedzialek",
+        [{"days": [], "from": "15:00", "to": "18:00"}],
+        [{"days": [0], "from": "15:00", "to": "18:00"}],
+        [{"days": [8], "from": "15:00", "to": "18:00"}],
+        [{"days": [1, 1], "from": "15:00", "to": "18:00"}],
+        [{"days": [1.5], "from": "15:00", "to": "18:00"}],
+        [{"days": ["1"], "from": "15:00", "to": "18:00"}],
+        [{"days": [True], "from": "15:00", "to": "18:00"}],
+        [{"days": [1], "from": "18:00", "to": "15:00"}],
+        [{"days": [1], "from": "15:00", "to": "15:00"}],
+        [{"days": [1], "from": "24:00", "to": "24:00"}],
+        [{"days": [1], "from": "15:00", "to": "24:01"}],
+        [{"days": [1], "from": "9:00", "to": "18:00"}],
+        [{"days": [1], "from": "15:60", "to": "18:00"}],
+        [{"days": [1], "to": "18:00"}],
+        [{"days": [1], "from": "15:00", "to": "18:00"}] * 29,
+        ["nie-okno"],
+    ],
+)
+async def test_bledne_godziny_dostepu_sa_odrzucane_i_nie_zmieniaja_zasad(baza: Database, okna: object) -> None:
+    rodzic, dziecko = await rodzina_z_dzieckiem(baza)
+    with pytest.raises(BladNadzoru) as blad:
+        await rodziny.ustaw_zasady_dziecka(
+            baza, rodzic.konto, dziecko.konto, {**USTAWIENIA_DOMYSLNE, "godziny_dostepu": okna}
+        )
+    assert blad.value.status == 422 and "godziny_dostepu" in blad.value.pola
+    assert "access_windows" not in await zasady_profilu(baza, dziecko.konto)
+
+
+def test_dwadziescia_osiem_okien_to_granica() -> None:
+    okno = {"days": [1, 2, 3, 4, 5, 6, 7], "from": "00:00", "to": "24:00"}
+    assert len(rodziny.sprawdz_godziny_dostepu([okno] * 28) or []) == 28
+    with pytest.raises(BladNadzoru):
+        rodziny.sprawdz_godziny_dostepu([okno] * 29)
+
+
+def test_godziny_dostepu_przez_punkt_dla_panelu_home(client: TestClient) -> None:
+    rodzic, dziecko = uuid.uuid4(), uuid.uuid4()
+    client.post(adres(rodzic, "rodzina"), json={"rodzina": "Kowalscy"}, headers=NAGLOWKI)
+    kod = client.post(adres(rodzic, "rodzina/zaproszenia"), json={"rola": "dziecko"}, headers=NAGLOWKI).json()["kod"]
+    client.post(adres(dziecko, "rodzina/dolacz"), json={"kod": kod}, headers=NAGLOWKI)
+
+    zapisane = client.put(
+        adres(rodzic, f"rodzina/dzieci/{dziecko}/zasady"),
+        json={**USTAWIENIA_DOMYSLNE, "godziny_dostepu": OKNA},
+        headers=NAGLOWKI,
+    )
+    assert zapisane.status_code == 200 and zapisane.json()["godziny_dostepu"][0]["days"] == [1, 3, 5]
+    stan = client.get(adres(rodzic, "rodzina"), headers=NAGLOWKI).json()["rodzina"]
+    assert stan["ustawienia_dzieci"][str(dziecko)]["godziny_dostepu"][1]["to"] == "24:00"
+
+    bledne = client.put(
+        adres(rodzic, f"rodzina/dzieci/{dziecko}/zasady"),
+        json={**USTAWIENIA_DOMYSLNE, "godziny_dostepu": [{"days": [9], "from": "15:00", "to": "18:00"}]},
+        headers=NAGLOWKI,
+    )
+    assert bledne.status_code == 422 and "godziny_dostepu" in bledne.json()["pola"]

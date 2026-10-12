@@ -351,7 +351,7 @@ Nexus trzyma wyłącznie przynależność konta (`sub`) do rodziny albo organiza
 | Odbiorcy | Nexus Home (panel konta woła punkty wewnętrzne z sekretem współdzielonym), przeglądarka Nexus One (zasady profilu); model Claude nie dostaje tych danych |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | usunięcie konta w Home usuwa członkostwa i wpisy dziennika (`backend/nexus/usuwanie_konta.py`); po odejściu ostatniego rodzica znika rodzina, a organizacja bez członków znika razem z zasadami; kody zaproszeń wygasają po 15 minutach (rodzina) i 7 dniach (organizacja) |
-| Uwaga | kontrola czasu u dziecka (okno godzin dostępu w filtrze nawigacji) należy do Nexus One (decyzja właściciela 50); zasady profilu w Nexusie ich dziś nie zawierają; dziennik zmian ustawień nie jest dziennikiem audytowym Nexusa — wpisy `audit_log` znikają z usunięciem konta (CZ-19, decyzja 35) |
+| Uwaga | kontrola czasu u dziecka (okno godzin dostępu w filtrze nawigacji) jest przechowywana w ustawieniach dziecka (`godziny_dostepu`, rewizja `0010`) i podawana przeglądarce Nexus One jako `access_windows` (decyzja właściciela 50); dziennik zmian ustawień nie jest dziennikiem audytowym Nexusa — wpisy `audit_log` znikają z usunięciem konta (CZ-19, decyzja 35) |
 
 ### CZ-19. Dziennik audytowy działań zmieniających stan (`audit_log`)
 

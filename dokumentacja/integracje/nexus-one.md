@@ -138,6 +138,11 @@ curl -s -u "$LOGIN:$HASLO_APLIKACJI" -X PROPFIND -H 'Depth: 1' "$WEBDAV_URL"    
   i `chrome://nexus-welcome`; wpis „example.com” obejmuje też subdomeny), `ForceGoogleSafeSearch` i
   `ForceYouTubeRestrict: 2` przy włączonym bezpiecznym wyszukiwaniu, `IncognitoModeAvailability: 1` przy włączonej
   blokadzie trybu incognito oraz zawsze `DeveloperToolsAvailability: 2`.
+- Godziny dostępu dziecka (decyzja właściciela 50, ADR-0060 Nexus One): gdy rodzic ustawił okna, odpowiedź dla
+  `kind: "family"` ma dodatkowe pole `access_windows` — lista `{"days": [1..7], "from": "HH:MM", "to": "HH:MM"}`
+  (dni ISO: 1 poniedziałek … 7 niedziela, godziny w czasie lokalnym przeglądarki, `to` do `24:00`, najwyżej 28 okien).
+  To osobne pole odpowiedzi, a nie zasada Chromium; poza oknem przeglądarka kończy nawigację stroną blokady. Brak
+  pola oznacza brak limitu.
 - Punkt nie odpowiada 402: ograniczenia organizacji i rodziny nie mogą zależeć od płatności, a odpowiedź inna
   niż 200 zostawia w przeglądarce poprzednie zasady.
 - Konto, w którym nikt nie ustawił zasad, ale które należy do organizacji bez zasad albo jest dzieckiem bez
@@ -180,6 +185,14 @@ co po stronie Home). Brama publiczna zwraca 404 na `/api/wewnetrzne`. Opis punkt
   dzieckiem (organizacja ma pierwszeństwo, więc byłaby ucieczką spod nadzoru).
 - Usunięcie konta w Home (`usun_dane_konta`) usuwa członkostwa; po odejściu ostatniego rodzica rodzina i nadzór nad
   dziećmi znikają, a organizacja bez członków znika razem z zasadami.
+- Godziny dostępu dziecka: panel rodziny jest w Nexus Home, więc Nexus ich nie edytuje — przechowuje je
+  (`rodziny_zasady_dzieci.godziny_dostepu`, rewizja `0010`) i podaje w `access_windows`. Kontrakt dla panelu Home:
+  `PUT /api/wewnetrzne/konta/{sub}/rodzina/dzieci/{dziecko}/zasady` przyjmuje dodatkowe pole `godziny_dostepu`
+  w tej samej postaci co `access_windows` (`[{"days": [1, 3, 5], "from": "15:00", "to": "18:30"}]`). Brak pola
+  zostawia godziny bez zmian; `null` albo `[]` zdejmuje limit; błędne okno daje 422 z polem `godziny_dostepu`
+  w `pola` (dni 1–7 bez powtórzeń, `HH:MM`, `from` < `to`, `to` ≤ `24:00`, najwyżej 28 okien — te same reguły co parser
+  przeglądarki). Odpowiedź `GET …/rodzina` zwraca `godziny_dostepu` (lista albo `null`) w `ustawienia_dzieci`
+  (widok rodzica) i w `ustawienia` (widok dziecka).
 
 ### Następne wydarzenia (E6)
 

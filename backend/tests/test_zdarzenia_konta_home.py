@@ -350,5 +350,5 @@ def test_wyzwalacz_dopuszcza_usuniecie_tylko_dla_konta_z_transakcji() -> None:
     assert audyt.ZMIENNA_USUWANIA_KONTA == "nexus.usuwanie_konta"
 
 
-def test_lancuch_rewizji_konczy_sie_na_0009() -> None:
-    assert migracje.rewizja_docelowa() == "0009"
+def test_lancuch_rewizji_konczy_sie_na_0010() -> None:
+    assert migracje.rewizja_docelowa() == "0010"

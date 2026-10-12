@@ -13,6 +13,10 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   programów do sprawdzenia: `dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md`.
 - **Bez szyfrowania dysku (decyzja 54):** usunięta kontrola `szyfrowanie dysku` i ustawienie
   `NEXUS_SZYFROWANIE_DYSKU_WYMAGANE`; architektura, roadmapa i backlog zapisują decyzję.
+- **Godziny dostępu dziecka (decyzja 50):** `rodziny_zasady_dzieci.godziny_dostepu` (rewizja `0010`), pole
+  `godziny_dostepu` w ustawieniach dziecka (punkt dla panelu Home) i `access_windows` w `zasady-profilu` dla `kind:
+  "family"` (kształt z ADR-0060 Nexus One). Panel rodziny jest w Nexus Home; kontrakt dla niego w
+  `dokumentacja/integracje/nexus-one.md`.
 - **Dokumentacja (decyzja 53):** README katalogów według standardu (Cel, Kto korzysta, Wykaz, Sprzątanie), usunięte
   dokumenty nieaktualne (projekt dokumentów prawnych 1.4, rozdział witryny, otwarta decyzja o nazwach skrzynek,
   szkice stron zaufania), pulpit lejka i raport marży oznaczone jako historyczne (raport marży prowadzi Nexus Home,
