@@ -78,5 +78,5 @@ W interfejsie (webmail, panel asystenta, Account Center, portal administratora) 
   samego Nexusa.
 - Bez zakresu `nexus.assistant` w sesji asystent jest niedostępny; sesje sprzed zmiany wymagają ponownego logowania.
 - E2E stosu (`aplikacja/tests/e2e/stack.sh`) uruchamia atrapę API asystenta Nexusa zamiast Ollamy.
-- Blokada wysyłania treści szyfrowanych E2E poza urządzenie (MK-146) pozostaje.
+- Blokada wysyłania treści szyfrowanych E2E poza urządzenie pozostaje.
 - Repozytoria i gałęzie, które odwołują się do usuniętych elementów, poprawia się przy scaleniu (lista w raporcie zadania).

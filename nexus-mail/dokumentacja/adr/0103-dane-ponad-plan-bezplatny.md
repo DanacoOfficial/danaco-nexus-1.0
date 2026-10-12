@@ -6,7 +6,7 @@
 
 ## Kontekst
 
-Decyzja 36: po nieudanej opłacie subskrypcji dane konta zostają 30 dni; po 30 dniach są usuwane, a konto zostaje i przechodzi na plan bezpłatny. Umowa `umowy/konta` każe Home wysłać
+Decyzja właściciela z 12.10.2026: po nieudanej opłacie subskrypcji dane konta zostają 30 dni; po 30 dniach są usuwane, a konto zostaje i przechodzi na plan bezpłatny. Umowa `umowy/konta` każe Home wysłać
 w tym momencie zdarzenie `dane_ponad_plan_do_usuniecia` (z `plan_docelowy` i `limity` planu `free`), a aplikacja usuwa dane ponad te limity, nie usuwając konta ani skrzynki.
 Decyzja właściciela: poczta nie ma limitów także w planie bezpłatnym. Cennik Home (`dokumentacja/platnosci`): Free 0, Standard 100 MB, Premium 1 GB, Professional i Ultra 2 GB przestrzeni
 chmury; asystent AI od Premium (kredyty). Aplikacje niczego nie sprzedają, a plan dają przez Home.
