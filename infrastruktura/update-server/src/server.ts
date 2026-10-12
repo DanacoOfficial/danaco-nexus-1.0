@@ -11,7 +11,7 @@ import { isOnList, parseEntry, parseHostList, type ThreatListFile } from './thre
 /**
  * HTTP front of the update server: POST /service/update2/json (Omaha 4, CUP-signed),
  * POST /cr/report and /log/ (intake), GET /protection/hosts.txt, POST /protection/report
- * {"host"} (a listed host is wrongly blocked), GET /repo/ (apt), GET /healthz.
+ * {"host"} (a listed host is wrongly blocked), GET /repo/ (release files), GET /healthz.
  * Errors are RFC 9457 problem documents.
  */
 
@@ -21,8 +21,15 @@ const REPO_TYPES: Record<string, string> = {
   '.asc': 'application/pgp-keys',
   '.gz': 'application/gzip',
   '.xz': 'application/x-xz',
+  '.apk': 'application/vnd.android.package-archive',
   '': 'text/plain; charset=utf-8',
 };
+
+/**
+ * What of the repository directory is public until the Linux release (owner decision 71): the release
+ * files of Windows and Android. The apt and dnf repositories stay on disk but are not served.
+ */
+export const DEFAULT_REPO_PUBLIC: readonly string[] = ['windows', 'android'];
 
 export const MAX_BODY_BYTES = 256 * 1024;
 export const MAX_REPORT_BYTES = 8 * 1024 * 1024;
@@ -41,8 +48,13 @@ export interface ServerOptions {
   serverName: string;
   /** Current threat list; undefined until the first build. */
   threatList?: () => ThreatListFile | undefined;
-  /** Signed package repositories (apt) published by `publish-packages.sh`, served under /repo/. */
+  /** Release files and package repositories published by `deploy/publish-*.sh`, served under /repo/. */
   repoDir?: string;
+  /**
+   * Names (directories or files directly in `repoDir`) that /repo/ serves; everything else in the
+   * directory answers 404. Default: `DEFAULT_REPO_PUBLIC`.
+   */
+  repoPublic?: readonly string[];
   now?: () => Date;
   log?: (entry: Record<string, unknown>) => void;
 }
@@ -184,7 +196,9 @@ export function createHandler(options: ServerOptions) {
     res.end();
   }
 
-  /** A file of the package repository; paths never leave `repoDir`. */
+  const repoPublic = options.repoPublic ?? DEFAULT_REPO_PUBLIC;
+
+  /** A public file of the repository directory; paths never leave `repoDir`. */
   async function repoFile(res: ServerResponse, relative: string) {
     if (!options.repoDir) throw new HttpError(404, 'Not Found');
     const root = resolve(options.repoDir);
@@ -197,6 +211,9 @@ export function createHandler(options: ServerOptions) {
     }
     const file = resolve(root, decoded);
     if (!file.startsWith(`${root}${sep}`)) throw new HttpError(404, 'Not Found');
+    // The name is taken from the resolved path, so "windows/../dists/x" is judged as "dists".
+    const name = file.slice(root.length + 1).split(sep)[0]!;
+    if (!repoPublic.includes(name)) throw new HttpError(404, 'Not Found');
     let info;
     try {
       info = await stat(file);

@@ -116,8 +116,11 @@ services:
       THREAT_LIST_FILE: /data/threats/hosts.txt
       # Hosts confirmed as wrongly listed (one per line); the daily update leaves them out.
       THREAT_EXCEPTIONS_FILE: /data/threats/wyjatki.txt
-      # Signed apt repository (../publish-packages.sh), served at /repo/.
+      # Release directory (../publish-windows.sh, ../publish-android.sh, ../publish-packages.sh), served at /repo/.
+      # Only the names of REPO_PUBLIC are public: until the Linux release the apt and dnf repositories stay
+      # on disk but answer 404 (owner decision 71).
       REPO_DIR: /repo
+      REPO_PUBLIC: ${REPO_PUBLIC:-windows,android}
     volumes:
       - /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/cup-2.pem:/keys/cup-2.pem:ro
       - ${DATA_DIR:?}/update:/data
