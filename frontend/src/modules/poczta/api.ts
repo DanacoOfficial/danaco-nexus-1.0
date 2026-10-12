@@ -146,7 +146,6 @@ export interface SkrzynkaNexusa {
   stan: StanSkrzynki;
   utworzona_at: string | null;
   wstrzymana_at: string | null;
-  usuniecie_at: string | null;
   uzyte_bajty: number;
   limit_bajtow: number;
   pomiar_at: string | null;

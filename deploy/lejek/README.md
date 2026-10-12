@@ -10,8 +10,10 @@ czytały tabele kont, faktur, subskrypcji i księgi kredytów, które leżą w b
 [Parametry kampanii i pomiar lejka](../../dokumentacja/lejek/utm.md).
 
 Raport marży planów (cotygodniowy e-mail) prowadzi Nexus Home (decyzja właściciela 56): Nexus nie ma widoku
-`lejek_marza_tygodniowa`, parametrów marży ani timera `danaco-nexus-raport-marzy`, a polecenie raportu należy do
-kodu wydania Nexus Home.
+`lejek_marza_tygodniowa` ani parametrów marży. Timer `danaco-nexus-raport-marzy.timer` (szablon w repozytorium
+platformy) wywołuje w poniedziałek o 07:00 czasu polskiego polecenie z kodu wydania Nexus Home
+(`nexus-home-cli produkcja marza --wyslij`) i jest włączany na serwerze produkcji: nie ma zakazu jego włączenia,
+bo nie woła kodu Nexusa.
 
 ## Kto korzysta
 

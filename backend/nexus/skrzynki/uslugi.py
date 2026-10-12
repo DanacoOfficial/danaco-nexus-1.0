@@ -1,13 +1,18 @@
-"""Logika skrzynek po stronie Nexusa: stan konta, hasła aplikacji, usuwanie i uzgodnienie istniejących skrzynek.
+"""Logika skrzynek po stronie Nexusa: stan konta, hasła aplikacji, usuwanie i uzgodnienie istniejących
+skrzynek.
 
 Moduł nie zna HTTP — wołają go trasy (``nexus.api.modules.skrzynki``), dobowe uzgodnienie
 w procesie roboczym i usuwanie konta. Odmowę dla użytkownika zgłasza ``BladSkrzynki`` z kodem
 HTTP i komunikatem po polsku.
 
 Nexus nie zakłada skrzynek (decyzje właściciela 33 i 34): konto powstaje w Nexus Home razem z adresem
-``*@nexus.mail.pl``, który jest jednocześnie skrzynką e-mail i kontem przeglądarki Nexus One, a Nexus odsyła do
-niej (``stan_konta``: ``skrzynka_konta``). Zostają skrzynki założone wcześniej przez Nexusa: ich hasła aplikacji,
-usunięcie, wstrzymanie po utracie planu i uzgodnienie z serwerem poczty.
+``*@nexus.mail.pl``, który jest jednocześnie skrzynką e-mail i kontem przeglądarki Nexus One, a Nexus odsyła
+do
+niej (``stan_konta``: ``skrzynka_konta``). Zostają skrzynki założone wcześniej przez Nexusa: ich hasła
+aplikacji,
+usunięcie i uzgodnienie z serwerem poczty. Poczta nie ma limitów zależnych od planu ani od stażu konta
+(decyzja
+właściciela 37), więc moduł niczego nie wstrzymuje, nie ogranicza miejsca i nie obniża progu nowych skrzynek.
 """
 
 from __future__ import annotations
@@ -16,7 +21,6 @@ import asyncio
 import hashlib
 import logging
 import uuid
-from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import delete, select
@@ -26,7 +30,6 @@ from nexus.db import ADMIN_OWNER, Database, utcnow
 from nexus.logging_setup import bez_adresow, maskuj_adres
 from nexus.mail import MailConfig, MailError, load_accounts, save_accounts
 from nexus.models.konta_home import KontoHome
-from nexus.platnosci.uprawnienia import Limity
 from nexus.skrzynki.klient import BladSerweraPoczty, KlientSerweraPoczty, KontoSerwera
 from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
 from nexus.skrzynki.model import (
@@ -40,7 +43,6 @@ from nexus.skrzynki.model import (
 
 logger = logging.getLogger(__name__)
 
-MB = 1024 * 1024
 KOMUNIKAT_NIEDOSTEPNE = "Skrzynki w domenie Nexusa nie są jeszcze dostępne na tym serwerze."
 
 
@@ -112,18 +114,12 @@ def opis(
     skrzynka: Skrzynka, ustawienia: UstawieniaSkrzynek, hasla: list[HasloAplikacji] | None = None
 ) -> dict[str, Any]:
     """Skrzynka w postaci dla interfejsu — pełny adres zawsze razem z domeną."""
-    usuniecie = (
-        skrzynka.wstrzymana_at + timedelta(days=ustawienia.karencja_dni)
-        if skrzynka.stan == STAN_WSTRZYMANA and skrzynka.wstrzymana_at is not None
-        else None
-    )
     return {
         "id": str(skrzynka.id),
         "adres": skrzynka.adres,
         "stan": skrzynka.stan,
         "utworzona_at": _czas(skrzynka.utworzona_at),
         "wstrzymana_at": _czas(skrzynka.wstrzymana_at),
-        "usuniecie_at": _czas(usuniecie),
         "uzyte_bajty": int(skrzynka.uzyte_bajty or 0),
         "limit_bajtow": int(skrzynka.limit_bajtow or 0),
         "pomiar_at": _czas(skrzynka.pomiar_at),
@@ -139,7 +135,8 @@ async def stan_konta(
 ) -> dict[str, Any]:
     """Skrzynki konta założone wcześniej przez Nexusa i odesłanie do skrzynki konta w Nexus Home.
 
-    ``skrzynka_konta`` to adres konta Home (jednocześnie skrzynka, gdy kończy się na domenie Nexusa) i adres panelu
+    ``skrzynka_konta`` to adres konta Home (jednocześnie skrzynka, gdy kończy się na domenie Nexusa) i adres
+    panelu
     konta, w którym użytkownik nią zarządza; Nexus nie zakłada skrzynek (decyzje 33 i 34).
     """
     skrzynki = await skrzynki_konta(database, owner)
@@ -163,54 +160,32 @@ async def stan_konta(
     }
 
 
-# --- lista nowych skrzynek ---
+# --- dawna lista nowych skrzynek ---
 
 
-async def wyrownaj_liste_nowych(
-    ustawienia: UstawieniaSkrzynek,
-    database: Database,
-    klient: KlientSerweraPoczty,
-    skrzynka: Skrzynka,
-    teraz: datetime,
+async def zdejmij_z_listy_nowych(
+    ustawienia: UstawieniaSkrzynek, database: Database, klient: KlientSerweraPoczty, skrzynka: Skrzynka
 ) -> bool:
-    """Wpis na liście ``nowe-skrzynki`` przez pierwsze ``nowe_godzin`` od założenia.
+    """Zdejmuje adres z dawnej listy ``nowe-skrzynki`` (niższy próg wysyłki nowych kont, dziś zniesiony).
 
-    Stalwart stosuje do adresów z tej listy niższy próg wysyłki (30 wiadomości na dobę,
-    Załącznik C planu przeprowadzki): przejęte albo założone pod spam konto najwięcej szkody
-    robi w pierwszych godzinach. Kluczem jest pełny adres (``authenticated_as`` w wyrażeniu
-    limitu). Zwraca ``True``, gdy lista się zmieniła — wtedy trzeba wywołać ``przeladuj_listy``
-    (raz po wszystkich zmianach); bez tego Stalwart zmiany nie stosuje.
+    Poczta nie ma progów zależnych od stażu konta (decyzja właściciela 37, ADR-0101 Nexus Mail), a dawne
+    uzgodnienie
+    dopisywało skrzynki do tej listy na 72 godziny od założenia. Zwraca ``True``, gdy lista się zmieniła —
+    wtedy trzeba
+    wywołać ``przeladuj_listy`` (raz po wszystkich zmianach); bez tego serwer poczty zmiany nie stosuje.
     """
-    nowa = (
-        skrzynka.stan == STAN_CZYNNA
-        and skrzynka.aktywna_od is not None
-        and teraz < skrzynka.aktywna_od + timedelta(hours=ustawienia.nowe_godzin)
-    )
-    if nowa == skrzynka.na_liscie_nowych:
+    if not skrzynka.na_liscie_nowych:
         return False
-    if nowa:
-        await klient.dodaj_do_listy(ustawienia.lista_nowych, skrzynka.adres)
-    else:
-        await klient.usun_z_listy(ustawienia.lista_nowych, skrzynka.adres)
+    await klient.usun_z_listy(ustawienia.lista_nowych, skrzynka.adres)
     async with database.session() as session:
         rekord = await session.get(Skrzynka, skrzynka.id)
         if rekord is not None:
-            rekord.na_liscie_nowych = nowa
-    skrzynka.na_liscie_nowych = nowa
+            rekord.na_liscie_nowych = False
+    skrzynka.na_liscie_nowych = False
     return True
 
 
-# --- limit miejsca ---
-
-
-def limit_planu(limity: Limity) -> int:
-    """Limit miejsca skrzynki w bajtach: cała przestrzeń planu, nie „przestrzeń minus pliki”.
-
-    Obie strony nie mogą być twarde naraz. Blokowane są wysyłki plików (``zajete_miejsce``
-    dolicza skrzynki), a poczta przychodząca dochodzi do pełnej przestrzeni planu — odrzucona
-    wiadomość jest niewidoczna dla użytkownika i wygląda jak awaria (PLAN-USLUGI-POCZTY 4.5).
-    """
-    return max(0, limity.przestrzen_mb) * MB
+# --- pomiar zajętości ---
 
 
 async def zapisz_pomiar(database: Database, identyfikator: uuid.UUID, konto: KontoSerwera) -> None:

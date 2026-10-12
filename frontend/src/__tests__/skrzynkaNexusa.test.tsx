@@ -15,9 +15,8 @@ const SKRZYNKA: Skrzynka = {
   stan: "czynna",
   utworzona_at: "2026-09-28T10:00:00+00:00",
   wstrzymana_at: null,
-  usuniecie_at: null,
   uzyte_bajty: 300 * 1024 * 1024,
-  limit_bajtow: 2048 * 1024 * 1024,
+  limit_bajtow: 0,
   pomiar_at: "2026-09-28T10:00:00+00:00",
   eksport_zlecony_at: null,
   eksport_at: null,
@@ -100,19 +99,22 @@ describe("Skrzynka w Nexusie", () => {
     expect(screen.getByRole("button", { name: "Eksportuj pocztę do Plików" })).toBeTruthy();
   });
 
-  it("wstrzymana skrzynka mówi, do kiedy można odzyskać pocztę", async () => {
-    const wstrzymana: Skrzynka = {
-      ...SKRZYNKA,
-      stan: "wstrzymana",
-      wstrzymana_at: "2026-09-01T10:00:00+00:00",
-      usuniecie_at: "2026-10-01T10:00:00+00:00",
-    };
+  it("skrzynka wstrzymana dawnym uzgodnieniem mówi, że wróci, i nie podaje terminu usunięcia", async () => {
+    const wstrzymana: Skrzynka = { ...SKRZYNKA, stan: "wstrzymana", wstrzymana_at: "2026-09-01T10:00:00+00:00" };
     vi.stubGlobal("fetch", vi.fn(async () => json(stan({ dostepne: true, skrzynki: [wstrzymana] }))));
     render(<SkrzynkaNexusa onZmiana={() => undefined} />);
 
-    await waitFor(() => expect(screen.getByText(/Wstrzymana: plan nie obejmuje skrzynki/)).toBeTruthy());
-    expect(screen.getByText(/1 października 2026/)).toBeTruthy();
+    await waitFor(() => expect(screen.getByText(/Wstrzymana wcześniej/)).toBeTruthy());
+    expect(screen.queryByText(/zostanie usunięta/)).toBeNull();
     expect(screen.getByRole("button", { name: "Eksportuj pocztę do Plików" })).toBeTruthy();
+  });
+
+  it("zajętość poczty nie jest pokazywana jako część przestrzeni na pliki", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json(stan({ dostepne: true, skrzynki: [SKRZYNKA] }))));
+    render(<SkrzynkaNexusa onZmiana={() => undefined} />);
+
+    await waitFor(() => expect(screen.getByText(/nie wlicza się do przestrzeni na pliki/)).toBeTruthy());
+    expect(screen.queryByText(/przestrzeni konta\./)).toBeNull();
   });
 
   it("skrzynki Nexusa nie da się odłączyć jak zwykłego konta", async () => {

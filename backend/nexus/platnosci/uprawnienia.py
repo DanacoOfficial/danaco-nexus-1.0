@@ -63,7 +63,7 @@ class Limity:
     plik_mb: int
     automatyzacje: int
     konta: int
-    # Przestrzeń konta w MB — wspólna dla plików, chmury i skrzynek pocztowych.
+    # Przestrzeń konta w MB — wspólna dla plików i chmury; poczta nie ma przydziału (decyzja właściciela 37).
     przestrzen_mb: int = 0
     skrzynki: int = 0
     wersjonowanie: bool = False

@@ -22,7 +22,6 @@ from nexus.config import Settings
 from nexus.db import Database, UserSession, utcnow
 from nexus.home import konta, rozliczenie
 from nexus.mail import ZRODLO_NEXUS, MailConfig, save_accounts
-from nexus.platnosci.uprawnienia import limity_uzytkownika
 from nexus.skrzynki import uslugi
 from nexus.skrzynki.klient import KlientStalwart
 from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
@@ -105,7 +104,9 @@ def podepnij_w_poczcie(
     settings: Settings, ustawienia: UstawieniaSkrzynek, owner: uuid.UUID, adres: str, haslo: str, nazwa: str
 ) -> MailConfig:
     """Wpis skrzynki w pliku kont modułu Poczta (źródło ``nexus``), jak zapisywał go Nexus przy zakładaniu."""
-    konta = [konto for konto in _konta_poczty(settings, owner) if adres not in (konto.id, konto.address.lower())]
+    konta = [
+        konto for konto in _konta_poczty(settings, owner) if adres not in (konto.id, konto.address.lower())
+    ]
     nowe = MailConfig(
         login=adres,
         password=haslo,
@@ -135,20 +136,21 @@ async def zaloz_skrzynke(
 ) -> Skrzynka:
     """Skrzynka w stanie, w jakim zostawił ją Nexus, zanim przestał zakładać skrzynki (decyzje 33 i 34).
 
-    Produkcyjnego kodu zakładania już nie ma — skrzynkę zakłada Nexus Home. Testy usuwania, haseł aplikacji,
-    wstrzymania i uzgodnienia potrzebują jednak skrzynki, która istnieje na serwerze poczty, w bazie i w module Poczta.
+    Produkcyjnego kodu zakładania już nie ma — skrzynkę zakłada Nexus Home. Testy usuwania, haseł aplikacji
+    i uzgodnienia potrzebują jednak skrzynki, która istnieje na serwerze poczty, w bazie i w module Poczta.
+    Skrzynka
+    nie ma limitu miejsca ani wpisu na dawnej liście nowych skrzynek (poczta bez limitów, decyzja 37).
     """
     lokalna = nazwa.strip().lower().partition("@")[0]
     adres = f"{lokalna}@{ustawienia.domena}"
     _, nazwa_konta = await uslugi.dane_konta(database, owner)
-    limity = await limity_uzytkownika(settings, owner)
-    skrzynka = Skrzynka(
-        owner_id=owner, adres=adres, stan=STAN_ZAKLADANA, limit_bajtow=uslugi.limit_planu(limity)
-    )
+    skrzynka = Skrzynka(owner_id=owner, adres=adres, stan=STAN_ZAKLADANA, limit_bajtow=0)
     async with database.session() as session:
         session.add(skrzynka)
     haslo = nowe_haslo()
-    stalwart_id = await klient.zaloz_konto(lokalna, ustawienia.domena, haslo, skrzynka.limit_bajtow, nazwa_konta)
+    stalwart_id = await klient.zaloz_konto(
+        lokalna, ustawienia.domena, haslo, skrzynka.limit_bajtow, nazwa_konta
+    )
     podepnij_w_poczcie(settings, ustawienia, owner, adres, haslo, nazwa_konta)
     teraz = utcnow()
     async with database.session() as session:
@@ -160,8 +162,6 @@ async def zaloz_skrzynke(
             teraz,
             teraz,
         )
-    if await uslugi.wyrownaj_liste_nowych(ustawienia, database, klient, rekord, teraz):
-        await klient.przeladuj_listy()
     return rekord
 
 
