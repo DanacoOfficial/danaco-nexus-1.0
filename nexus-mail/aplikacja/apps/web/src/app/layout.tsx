@@ -1,10 +1,10 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { iconLinks } from '@nexus-mail/design-system/brand-server';
-import { THEME_BOOT_SCRIPT } from '@nexus-mail/design-system/web';
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
+import { ThemeBootScript } from '../components/theme-boot-script';
 import { localeFromLanguage } from '../i18n/messages';
 import './globals.css';
 
@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={lang} suppressHydrationWarning>
       <head>
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <ThemeBootScript nonce={nonce} />
       </head>
       <body>{children}</body>
     </html>
