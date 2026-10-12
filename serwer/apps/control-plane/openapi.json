@@ -3669,6 +3669,9 @@
           },
           "429": {
             "description": "Request limit spent (Retry-After)."
+          },
+          "503": {
+            "description": "serwer_poczty_niedostepny: the mail server does not answer; Home does not create the account."
           }
         },
         "security": [

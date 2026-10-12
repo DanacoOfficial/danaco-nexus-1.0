@@ -28,7 +28,7 @@ Umowa `umowy/konta` (webhook `zdarzeniaKonta`) każe Home wysłać zdarzenie `ko
    `id` trafia tylko do dziennika działania.
 3. `AccountPurgeService.purge(sub)` usuwa, w tej kolejności: (a) wiadomości w kolejce wychodzącej Stalwarta nadane z adresów konta, także aliasów; (b) konta skrzynek na Stalwarcie razem z pocztą,
    aliasami i regułami (`removeAllOf`, adres trafia do rezerwacji z pkt 6); (c) konta zewnętrzne i niedokończone autoryzacje OAuth; (d) zgodę na token rezerwacji; (e) klucze publiczne WKD;
-   (f) grupy i własne domeny konta (domena z cudzą skrzynką zostaje, wpis w logu); (g) rejestracje urządzeń push, znacznik wylogowania, wiersz konta (`mail_accounts`), wpisy `audit_log` (wykonawca = `sub`, cel = `sub` lub adres konta),
+   (f) grupy i własne domeny konta (domena z cudzą skrzynką zostaje, ale bez właściciela, jak domena założona przez administratora; wpis w logu); (g) rejestracje urządzeń push, znacznik wylogowania, wiersz konta (`mail_accounts`), wpisy `audit_log` (wykonawca = `sub`, cel = `sub` lub adres konta),
    `message_trace` (nadawca lub odbiorca = adres konta), `security_events` (konto = adres lub nazwa); (h) wpisy audytu samych kroków usuwania. Zostaje jeden neutralny wpis `account.purge` (cel `account`, liczba skrzynek).
 4. Sesje: sesje BFF są w Valkey pod losowym identyfikatorem i wygasają same; po usunięciu skrzynki mail token nie zostanie wydany, a odświeżenie tokenu Home dla usuniętego konta kończy sesję
    (`invalid_grant`). Mail nie ma indeksu sesji po `sub`, więc nie kasuje ich z Valkey; bezpośrednie ścięcie sesji wymaga, by Home odrzucał odświeżenie (ADR-0021).

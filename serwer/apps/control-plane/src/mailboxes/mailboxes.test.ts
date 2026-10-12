@@ -265,10 +265,11 @@ describe('account sync with Nexus Home', () => {
     const audit = await h.pool.query<{ actor: string; action: string; target: string }>(
       "SELECT actor, action, target FROM audit_log WHERE action IN ('mailbox.delete', 'account.purge')",
     );
-    expect(audit.rows).toEqual([
-      { actor: 'account-sync', action: 'account.purge', target: 'account' },
-      { actor: 'account-sync', action: 'account.purge', target: 'account' },
-    ]);
+    expect(audit.rows).toEqual([{ actor: 'account-sync', action: 'account.purge', target: 'account' }]);
+    const details = await h.pool.query<{ details: { mailboxes: number } }>(
+      "SELECT details FROM audit_log WHERE action = 'account.purge'",
+    );
+    expect(details.rows[0]?.details.mailboxes).toBe(2);
   });
 
   it('removes the groups and self-service domains of a deleted account', async () => {
@@ -297,7 +298,9 @@ describe('account sync with Nexus Home', () => {
     ]);
     expect((await api().get('/v1/domains/example.com/lists').set(h.auth).expect(200)).body).toEqual([]);
     const owners = await h.pool.query("SELECT domain FROM domain_owners WHERE owner_subject = 'subject-9'");
-    expect(owners.rows).toEqual([{ domain: 'example.com' }]);
+    // example.com stays for the other mailbox but has no owner any more, so the sync does not find the account again.
+    expect(owners.rows).toEqual([]);
+    expect(await sync()).toMatchObject({ checked: 0, failed: 0 });
     expect((await h.pool.query('SELECT * FROM list_owners')).rows).toEqual([]);
   });
 
