@@ -12,6 +12,7 @@ import {
 import { ApiExcludeController } from '@nestjs/swagger';
 import { ForbiddenError, Public } from '@nexus/service-kit';
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { AccountErasureService } from '../accounts/account-erasure.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { ACCOUNT_CONFIG, type AccountConfig } from '../config.js';
 import { HomeLinks } from '../home/home-links.js';
@@ -21,7 +22,7 @@ const digest = (value: string) => createHash('sha256').update(value).digest();
 
 /**
  * Calls from Nexus Home over the loopback interface (the gateway answers 404 for `/wewnetrzne/*`):
- * deleting a Home account deletes its Sync data, and the account panel reads and clears the Sync
+ * deleting a Home account erases its Nexus One account with all data at once, and the account panel reads and clears the Sync
  * data of the signed-in person. An unknown subject gets the answer of an account without data.
  */
 @ApiExcludeController()
@@ -33,6 +34,7 @@ export class InternalController {
     private readonly links: HomeLinks,
     private readonly sync: SyncService,
     private readonly audit: AuditService,
+    private readonly erasure: AccountErasureService,
   ) {}
 
   private requireSecret(secret: string | undefined): void {
@@ -50,13 +52,8 @@ export class InternalController {
     @Headers('x-nexus-one-sekret') secret: string | undefined,
   ): Promise<void> {
     this.requireSecret(secret);
-    const accountId = await this.links.accountOf(sub);
-    if (!accountId) return;
-    if (await this.sync.deleteAccountData(accountId)) {
-      await this.audit.record('sync_data_cleared', accountId, undefined, {
-        reason: 'home_account_deleted',
-      });
-    }
+    // The account and everything that belongs to it, the audit log included; no grace period.
+    await this.erasure.erase(sub);
   }
 
   /** Item counts per data type and the browsers registered with Sync, for the Home account panel. */

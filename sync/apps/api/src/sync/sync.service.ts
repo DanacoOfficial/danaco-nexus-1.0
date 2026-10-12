@@ -486,24 +486,6 @@ export class SyncService {
     });
   }
 
-  /**
-   * Deletes the account's Sync store (its entities cascade) and the devices registered by Sync.
-   * The account itself stays. Returns whether anything was deleted.
-   */
-  async deleteAccountData(accountId: string): Promise<boolean> {
-    return this.db.transaction(async (tx) => {
-      const stores = await tx
-        .delete(syncStores)
-        .where(eq(syncStores.accountId, accountId))
-        .returning({ accountId: syncStores.accountId });
-      const syncDevices = await tx
-        .delete(devices)
-        .where(and(eq(devices.accountId, accountId), isNotNull(devices.syncCacheGuid)))
-        .returning({ id: devices.id });
-      return stores.length > 0 || syncDevices.length > 0;
-    });
-  }
-
   /** Removes all data and starts a new epoch: clients see NOT_MY_BIRTHDAY and start over. */
   private async clear(tx: Tx, accountId: string): Promise<string> {
     await tx.delete(syncEntities).where(eq(syncEntities.accountId, accountId));

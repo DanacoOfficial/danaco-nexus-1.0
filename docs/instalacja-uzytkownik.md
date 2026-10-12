@@ -30,7 +30,9 @@ Aktualizacje przychodzą z `dnf upgrade`.
 Pobierz archiwum `.tar.xz` ze strony produktu i rozpakuj je do `/opt`. Aktualizacje wymagają ponownego pobrania archiwum.
 
 ## Pierwsze uruchomienie
-1. Na stronie powitalnej wybierz „Zaloguj się” i zaloguj się kontem Danaco Nexus.
+1. Konto zakłada się w Nexus Home, nie w przeglądarce: przy rejestracji powstaje konto z adresem `@nexus.mail.pl`, które
+   jest jednocześnie Twoim kontem, skrzynką e-mail i kontem przeglądarki, i wybierasz plan. Na stronie powitalnej wybierz
+   „Załóż konto” (otwiera rejestrację w Nexus Home) albo, jeśli już masz konto, „Zaloguj się”.
 2. Wybierz rodzaj profilu (osobisty, służbowy, rodzinny). Zmiana rodzaju jest możliwa tylko z profilu osobistego.
 3. Asystent, pliki, kalendarz i synchronizacja zakładek, haseł i historii działają po zalogowaniu. Asystent i pliki
    wymagają aktywnego planu płatnego; konto bez planu zobaczy w ustawieniach Nexus napis „Bez planu” i przycisk wyboru

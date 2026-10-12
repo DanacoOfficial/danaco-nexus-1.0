@@ -43,6 +43,15 @@ describe('settings page', () => {
     await until(() => bridge.signIns === 1);
   });
 
+  it('sends registration to Nexus Home instead of registering in the browser', async () => {
+    bridge.config.signedIn = false;
+    const element = mount<NexusSettingsApp>('nexus-settings-app');
+    await until(() => textOf(element).includes('@nexus.mail.pl'));
+    click(button(element, 'Create account'));
+    await until(() => bridge.opened.length === 1);
+    expect(bridge.opened).toEqual(['https://nexus.test/zaloz-konto']);
+  });
+
   it('names the organisation whose policies apply', async () => {
     bridge.config.organization = 'Danaco';
     bridge.profileKind = 'business';

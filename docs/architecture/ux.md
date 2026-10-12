@@ -16,7 +16,8 @@ Opis doświadczenia użytkownika w stanie zaimplementowanym. Źródła: PRD (`pr
 - Każdy widok danych ma stany: ładowanie, pusty, błąd (z ponowieniem) i treść.
 
 ## Przebieg pierwszego uruchomienia
-1. `chrome://nexus-welcome`: logowanie kontem Nexus (PKCE) albo pominięcie; wybór rodzaju profilu
+1. `chrome://nexus-welcome`: logowanie kontem Nexus (PKCE) albo pominięcie, „Załóż konto” otwiera rejestrację w Nexus Home
+   (konto z adresem `@nexus.mail.pl` to konto, skrzynka i konto przeglądarki, ADR-0072); wybór rodzaju profilu
    (osobisty, służbowy, rodzinny — ADR-0028). Zmiana rodzaju możliwa tylko z profilu osobistego.
 2. Po zalogowaniu Sync (zakładki, hasła, passkeys, kolekcje, Workspaces) i panele Cloud/asystenta
    działają bez dodatkowej konfiguracji.

@@ -1,4 +1,4 @@
-import { html, LitElement } from 'lit';
+import { html, LitElement, nothing } from 'lit';
 import { BridgeError, type BrowserBridge, type ProfileKind } from '../../browser-bridge.js';
 import { brandMark } from '../../brand-mark.js';
 import { t } from '../../i18n.js';
@@ -22,12 +22,14 @@ const KINDS: { kind: ProfileKind; label: () => string }[] = [
 export class NexusWelcomeApp extends LitElement {
   static override properties = {
     signedIn: { state: true },
+    issuer: { state: true },
     kind: { state: true },
     locked: { state: true },
     failed: { state: true },
   };
 
   declare signedIn: boolean | undefined;
+  declare issuer: string | undefined;
   declare kind: ProfileKind | undefined;
   declare locked: boolean;
   declare failed: boolean;
@@ -58,6 +60,7 @@ export class NexusWelcomeApp extends LitElement {
       this.bridge.getProfileKind(),
     ]);
     this.signedIn = config.status === 'fulfilled' && config.value.signedIn;
+    this.issuer = config.status === 'fulfilled' ? config.value.issuer : undefined;
     this.kind = kind.status === 'fulfilled' ? kind.value : 'personal';
     this.locked = this.kind !== 'personal';
   }
@@ -74,6 +77,11 @@ export class NexusWelcomeApp extends LitElement {
 
   start() {
     this.navigate('chrome://newtab/');
+  }
+
+  /** The browser has no registration of its own: the account is created on the page of Nexus Home. */
+  async createAccount() {
+    if (this.issuer) await this.bridge.openUrl(`${this.issuer}/zaloz-konto`);
   }
 
   protected override render() {
@@ -98,6 +106,16 @@ export class NexusWelcomeApp extends LitElement {
                     >`
             }
           </div>
+          ${
+            this.signedIn || this.issuer === undefined
+              ? nothing
+              : html`<div class="surface__row">
+                  <p class="surface__label">${t('welcomeAccountNote')}</p>
+                  <nx-button variant="ghost" @click=${() => void this.createAccount()}
+                    >${t('welcomeCreateAccount')}</nx-button
+                  >
+                </div>`
+          }
         </section>
         <fieldset class="surface" ?disabled=${this.locked || this.kind === undefined}>
           <legend class="visually-hidden">${t('welcomeProfile')}</legend>

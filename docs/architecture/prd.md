@@ -18,6 +18,10 @@
 > **Nota z 11.10.2026 (treść wymagań bez zmian; zmiana PRD wymaga właściciela):**
 > - Konta (§3.2, AC-01…AC-10) prowadzi Nexus Home, plany i płatności tylko Home (ADR-0051, pozycje rejestru 19, 20).
 >   Nexus One zachowuje fasadę Gaia, wymianę tokenu i Sync.
+> - Rejestracja (AC-01) jest zawsze w Nexus Home i tworzy konto z adresem `@nexus.mail.pl` (konto, skrzynka e-mail i konto
+>   przeglądarki; ADR-0072). Usunięcie konta (AC-09) kasuje konto i wszystkie dane natychmiast, także dziennik audytowy,
+>   bez karencji 14 dni z tabeli poniżej (decyzja właściciela z 12.10.2026, ADR-0070). Brak opłaty: dane 30 dni, potem
+>   usunięte, a konto zostaje na planie bezpłatnym (ADR-0071).
 > - Pliki (§3.4, CL-01…CL-08) to API plików Nexusa (ADR-0041); usługa `nexus-cloud` jest wycofana. Kopia profilu
 >   (CL-05, CL-09) czeka na pytanie P-K3 (ADR-0055).
 > - Asystent (§3.5): rozmowy Nexusa (ADR-0043); AI-01, AI-02, AI-06 wykonuje Nexus, a tryb lokalny z AI-05 zastąpiły

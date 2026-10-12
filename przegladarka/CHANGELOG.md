@@ -87,3 +87,10 @@ numer wydania Nexus.
 - Własne identyfikatory COM i mutexy Nexus One Updater w łatce 080 (ADR-0050); schemat `nexus://` w MSI dla komputera.
 - Tytuł strony asystenta „Nexus” zamiast „Nexus Copilot”.
 - Test dwóch przeglądarek obejmuje kolekcję, przestrzeń roboczą i historię; raport `update-chromium.py conflicts` ma sekcję o `AccountManagerDelegate` Androida.
+
+### Runda 2 — decyzje właściciela 33–42 (12.10.2026)
+- Strona powitalna i ustawienia: przycisk „Załóż konto” otwiera rejestrację w Nexus Home, tekst o koncie z adresem
+  `@nexus.mail.pl` (ADR-0072); przeglądarka nie ma własnej rejestracji.
+- Sync: usunięcie konta w Home kasuje od razu konto Nexus One ze wszystkimi danymi i dziennikiem audytowym, bez wpisu
+  o usunięciu (ADR-0070). Brak opłaty nie usuwa danych Sync, bo plan bezpłatny je obejmuje (ADR-0071).
+- ADR-0040: bez Helm i Terraform, wdrożenie przez Docker Compose i skrypty wydań.
