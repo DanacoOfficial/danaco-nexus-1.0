@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
 from typing import Any
 
 import pytest
 from nexus_home.oidc.klienci import APLIKACJE, KLIENCI, ZAKRESY, ZASOBY
 from openapi_spec_validator import validate
 
+KORZEN = Path(os.environ.get("NEXUS_PROJEKT", "/danaco-nexus/danaco-projects/danaco-nexus-1.0")) / "repositories"
 METODY = ("get", "post", "put", "patch", "delete")
 
 
@@ -67,3 +70,66 @@ def test_plany_i_uslugi_zgadzaja_sie_z_katalogiem_home(specyfikacja: dict[str, A
 )
 def test_schematy_tokenow_istnieja(specyfikacja: dict[str, Any], nazwa: str) -> None:
     assert nazwa in specyfikacja["components"]["schemas"]
+
+
+ZDARZENIA_KONTA = ("konto_usuniete", "dane_ponad_plan_do_usuniecia")
+
+
+def test_zdarzenia_konta_maja_nazwy_i_pola_z_decyzji_35_i_36(specyfikacja: dict[str, Any]) -> None:
+    zdarzenie = specyfikacja["components"]["schemas"]["ZdarzenieKonta"]
+    assert tuple(zdarzenie["properties"]["zdarzenie"]["enum"]) == ZDARZENIA_KONTA
+    assert set(zdarzenie["required"]) == {"id", "zdarzenie", "sub", "czas"}
+    # Dane ponad plan niosą plan bezpłatny i jego limity; usunięcie konta nie niesie niczego poza tożsamością.
+    assert zdarzenie["properties"]["plan_docelowy"]["$ref"].endswith("/KodPlanu")
+    limity = zdarzenie["properties"]["limity"]
+    assert set(limity["required"]) == {"przestrzen_mb", "zadania_rownolegle"}
+    assert zdarzenie["then"]["required"] == ["plan_docelowy", "limity"]
+    assert zdarzenie["if"]["properties"]["zdarzenie"]["const"] == "dane_ponad_plan_do_usuniecia"
+    webhook = specyfikacja["webhooks"]["zdarzeniaKonta"]["post"]
+    assert webhook["security"] == [{"sekretUslugi": []}]
+    assert specyfikacja["components"]["securitySchemes"]["sekretUslugi"]["name"] == "X-Nexus-Sekret"
+    opis = webhook["description"]
+    assert "natychmiast" in opis and "dziennik" in opis and "30 dniach" in opis
+    assert "/api/wewnetrzne/zdarzenia-konta" in opis and "/wewnetrzne/zdarzenia-konta" in opis
+    assert "wykonano: false" in opis and "422" in opis and "200, 202 albo 204" in opis
+    assert {"200", "202", "204", "401", "409", "422"} <= set(webhook["responses"])
+    assert "odmowa trwała" in opis.lower() and "400, 404, 410 i 422" in opis
+    assert "zadania_trwaja" in webhook["responses"]["409"]["description"]
+    assert "legal-hold" in webhook["responses"]["409"]["description"]
+    assert "ponawialna" in webhook["responses"]["409"]["description"]
+
+
+def test_rejestracja_wymaga_adresu_w_domenie_poczty_i_wyboru_planu(specyfikacja: dict[str, Any]) -> None:
+    rejestracja = specyfikacja["components"]["schemas"]["RejestracjaKonta"]
+    # Kod Home: wymagane hasło i zgoda; adres jako `adres`, `nazwa` albo dawne `email`; `name` i `plan` opcjonalne.
+    assert set(rejestracja["required"]) == {"password", "zgoda"}
+    assert {"adres", "nazwa", "email", "name", "plan", "okres", "captchaToken", "captcha", "email_kontaktowy", "next"} <= set(
+        rejestracja["properties"]
+    )
+    assert {tuple(wariant["required"]) for wariant in rejestracja["anyOf"]} == {("adres",), ("nazwa",), ("email",)}
+    assert rejestracja["properties"]["adres"]["pattern"] == "@nexus\\.mail\\.pl$"
+    assert "enum" not in rejestracja["properties"]["plan"]
+    operacja = specyfikacja["paths"]["/api/konto/rejestracja"]["post"]
+    assert {"201", "403", "409", "422", "503"} <= set(operacja["responses"])
+    odpowiedz = operacja["responses"]["201"]["content"]["application/json"]["schema"]
+    assert {"dalej", "plan_do_zakupu", "platnosc_url"} <= set(odpowiedz["properties"])
+    assert "nie sesją Stripe" in operacja["description"]
+    dostepnosc = specyfikacja["paths"]["/api/konto/adres/dostepnosc"]["get"]
+    assert {"200", "404", "422", "429"} <= set(dostepnosc["responses"])
+
+
+def test_limity_planu_nie_zawieraja_limitow_poczty(specyfikacja: dict[str, Any]) -> None:
+    """Decyzja 37: poczta bez limitów wysyłania, odbierania i korzystania ze skrzynki."""
+    wlasciwosci = set(specyfikacja["components"]["schemas"]["LimityPlanu"]["properties"])
+    assert not {nazwa for nazwa in wlasciwosci if "wysylka" in nazwa or "poczta" in nazwa or "odbior" in nazwa}
+
+
+def test_propozycje_rejestracji_i_zdarzen_zmienia_sie_w_zaimplementowane_razem_z_kodem_home(
+    specyfikacja: dict[str, Any],
+) -> None:
+    """Gdy kod Home zdefiniuje zdarzenia konta, ten test przypomni o zmianie `x-stan` w umowie."""
+    kod = Path(os.environ.get("NEXUS_HOME_KOD", KORZEN / "nexus-home")) / "backend/nexus_home"
+    zrodla = "\n".join(plik.read_text(encoding="utf-8") for plik in kod.rglob("*.py"))
+    w_kodzie = all(f'"{nazwa}"' in zrodla for nazwa in ZDARZENIA_KONTA)
+    stan = specyfikacja["webhooks"]["zdarzeniaKonta"]["post"]["x-stan"]
+    assert stan == ("zaimplementowane" if w_kodzie else "zaproponowane")
