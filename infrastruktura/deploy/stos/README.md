@@ -81,6 +81,12 @@ Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-one/{budow
   (`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-sekret`, w przedsionku `sync-sekret-test`; `root:nexus-one-sync` 0640, grupa
   `SYNC_SEKRET_GID` dołączana do kontenera). Sekret jest czytany przy starcie: po
   `deploy/nexus-one/sekret-sync.sh rotuj` w repozytorium Nexusa `sudo systemctl restart nexus-one@<etap>`.
+- Zdarzenia konta Home (`POST 127.0.0.1:<port Sync>/wewnetrzne/zdarzenia-konta`, nagłówek `X-Nexus-Sekret`; usunięcie
+  konta, dane ponad plan bezpłatny, ADR-0070 i ADR-0071) mają osobny sekret: kontener Sync montuje kopię pliku Home
+  `sekrety/zdarzenia-sync` spod `ZDARZENIA_KONTA_SEKRET_PLIK` (`…/nexus-one/zdarzenia-konta-sekret`, w przedsionku
+  `zdarzenia-konta-sekret-test`; ta sama grupa `SYNC_SEKRET_GID`, prawa 0640) i czyta go przy starcie jako
+  `ZDARZENIA_KONTA_SEKRET_FILE`. Plik trzeba założyć przed pierwszym uruchomieniem stosu (`docker compose` nie ruszy bez
+  niego), wartość ta sama co w Home; po rotacji `sudo systemctl restart nexus-one@<etap>`.
 ## Wydanie przeglądarki: katalogi i skrypty
 
 Jedna ścieżka dla każdego pliku. Artefakty obu etapów leżą w jednym katalogu
