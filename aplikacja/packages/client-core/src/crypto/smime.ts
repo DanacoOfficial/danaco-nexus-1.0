@@ -80,8 +80,9 @@ export function parseCertificates(source: string | Uint8Array): pkijs.Certificat
 }
 
 function subjectText(name: pkijs.RelativeDistinguishedNames, oid: string): string {
+  // The text of a name attribute is a string (a number is written out); nothing else is a name.
   const value: unknown = name.typesAndValues.find((entry) => entry.type === oid)?.value.valueBlock.value;
-  return typeof value === 'string' ? value : '';
+  return typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '';
 }
 
 /** Addresses a certificate is issued for: subject alternative names and the e-mail attribute of the subject. */
