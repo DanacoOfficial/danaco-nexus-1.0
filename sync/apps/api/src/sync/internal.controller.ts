@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
@@ -8,14 +9,17 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Res,
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
-import { ForbiddenError, Public } from '@nexus/service-kit';
+import { ForbiddenError, Public, UnauthorizedError, ZodValidationPipe } from '@nexus/service-kit';
+import type { FastifyReply } from 'fastify';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { AccountErasureService } from '../accounts/account-erasure.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { ACCOUNT_CONFIG, type AccountConfig } from '../config.js';
 import { HomeLinks } from '../home/home-links.js';
+import { accountEventSchema, type AccountEvent } from './account-events.js';
 import { SyncService } from './sync.service.js';
 
 const digest = (value: string) => createHash('sha256').update(value).digest();
@@ -37,12 +41,42 @@ export class InternalController {
     private readonly erasure: AccountErasureService,
   ) {}
 
-  private requireSecret(secret: string | undefined): void {
+  private secretMatches(secret: string | undefined): boolean {
     const expected = this.config.NEXUS_ONE_SYNC_SEKRET;
     // Comparing digests keeps the comparison constant-time regardless of the header length.
-    if (!expected || !secret || !timingSafeEqual(digest(secret), digest(expected))) {
+    return !!expected && !!secret && timingSafeEqual(digest(secret), digest(expected));
+  }
+
+  private requireSecret(secret: string | undefined): void {
+    if (!this.secretMatches(secret)) {
       throw new ForbiddenError('forbidden', 'Invalid internal call secret');
     }
+  }
+
+  /**
+   * Account events of Nexus Home (accounts contract, `przyjmijZdarzenieKonta`; header `X-Nexus-Sekret`,
+   * the same secret as the other internal calls). `konto_usuniete` erases the account at once (204,
+   * also when repeated); `dane_ponad_plan_do_usuniecia` is delivered and does nothing: no Sync data needs
+   * a paid plan (ADR-0071). Home retries every answer other than 200, 202 and 204.
+   */
+  @Post('zdarzenia-konta')
+  @HttpCode(200)
+  async accountEvent(
+    @Headers('x-nexus-sekret') secret: string | undefined,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<{ wykonano: boolean } | undefined> {
+    if (!this.secretMatches(secret)) {
+      throw new UnauthorizedError('unauthorized', 'Invalid internal call secret');
+    }
+    // Validated after the secret, so an unauthenticated caller learns nothing about the shape.
+    const event: AccountEvent = new ZodValidationPipe(accountEventSchema).transform(body);
+    if (event.zdarzenie === 'konto_usuniete') {
+      await this.erasure.erase(event.sub);
+      void reply.status(204);
+      return undefined;
+    }
+    return { wykonano: false };
   }
 
   @Post('konta/:sub/usun')

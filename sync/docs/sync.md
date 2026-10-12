@@ -54,6 +54,9 @@ zapisuje, plan żyje tylko w Home.
 wszystkimi danymi: magazyn Sync, urządzenia, sesje, powiązanie z Home i dziennik audytowy (ADR-0070). Nic nie zostaje, także
 wpis o samym usunięciu. Brak opłaty nie usuwa danych Sync, bo plan bezpłatny je obejmuje (ADR-0071).
 
+Zdarzenia konta Home (`POST /wewnetrzne/zdarzenia-konta`, nagłówek `X-Nexus-Sekret`): `konto_usuniete` robi to samo
+(204), `dane_ponad_plan_do_usuniecia` odpowiada 200 `{ "wykonano": false }` (ADR-0071). Trasa jest wewnętrzna (brama: 404).
+
 ## Unieważnienie tokenów Home
 
 Token Home, który Home odrzuca przy odczycie planu (401), dostaje w Sync 401 `token_revoked` w ciągu minuty. Wylogowanie

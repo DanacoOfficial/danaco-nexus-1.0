@@ -293,3 +293,75 @@ describe('Sync data view for the Nexus Home account panel', () => {
     expect((await clearData(randomUUID(), SECRET)).statusCode).toBe(204);
   });
 });
+
+function accountEvent(body: unknown, secret?: string, app = sync) {
+  return app.inject({
+    method: 'POST',
+    url: '/wewnetrzne/zdarzenia-konta',
+    headers: secret === undefined ? {} : { 'x-nexus-sekret': secret },
+    payload: body as object,
+  });
+}
+
+const eventBase = () => ({ id: randomUUID(), czas: '2026-10-12T10:00:00Z' });
+const freePlan = { plan_docelowy: 'free', limity: { przestrzen_mb: 0, zadania_rownolegle: 0 } };
+
+describe('Account events of Nexus Home (accounts contract, ADR-0070, ADR-0071)', () => {
+  it('rejects a missing, wrong or unconfigured secret with 401 and changes nothing', async () => {
+    const { accountId, sub } = await nexusAccount(true);
+    const event = { ...eventBase(), zdarzenie: 'konto_usuniete', sub };
+    for (const res of [
+      await accountEvent(event),
+      await accountEvent(event, 'wrong'),
+      await accountEvent(event, SECRET, unconfigured),
+    ]) {
+      expect(res.statusCode).toBe(401);
+    }
+    // The secret is checked before the body, so a malformed event without it is 401, not 422.
+    expect((await accountEvent({ zdarzenie: 'inne' })).statusCode).toBe(401);
+    expect(await accountRows(accountId)).toBe(1);
+    expect(await counts(accountId)).toEqual({ stores: 1, entities: 2, syncDevices: 1, devices: 2 });
+  });
+
+  it('answers 422 to an unknown event, a bad subject and a data event without limits', async () => {
+    const sub = randomUUID();
+    for (const body of [
+      { ...eventBase(), zdarzenie: 'inne', sub },
+      { ...eventBase(), zdarzenie: 'konto_usuniete', sub: 'not-a-uuid' },
+      { ...eventBase(), zdarzenie: 'konto_usuniete' },
+      { ...eventBase(), zdarzenie: 'dane_ponad_plan_do_usuniecia', sub },
+      { ...eventBase(), zdarzenie: 'dane_ponad_plan_do_usuniecia', sub, plan_docelowy: 'free' },
+    ]) {
+      expect((await accountEvent(body, SECRET)).statusCode).toBe(422);
+    }
+  });
+
+  it('erases the account on konto_usuniete at once, also when the event is repeated', async () => {
+    const target = await nexusAccount(true);
+    const other = await nexusAccount(true);
+    const event = { ...eventBase(), zdarzenie: 'konto_usuniete', sub: target.sub.toUpperCase() };
+
+    const first = await accountEvent(event, SECRET);
+    expect(first.statusCode).toBe(204);
+    expect(first.body).toBe('');
+    expect(await accountRows(target.accountId)).toBe(0);
+    expect(await counts(target.accountId)).toEqual({ stores: 0, entities: 0, syncDevices: 0, devices: 0 });
+    expect(await db.select().from(auditEvents).where(eq(auditEvents.accountId, target.accountId))).toEqual([]);
+    expect(await accountRows(other.accountId)).toBe(1);
+
+    expect((await accountEvent(event, SECRET)).statusCode).toBe(204);
+    expect((await accountEvent({ ...event, sub: randomUUID() }, SECRET)).statusCode).toBe(204);
+  });
+
+  it('delivers dane_ponad_plan_do_usuniecia with wykonano:false and keeps the account and its data', async () => {
+    const { accountId, sub } = await nexusAccount(true);
+    const res = await accountEvent(
+      { ...eventBase(), zdarzenie: 'dane_ponad_plan_do_usuniecia', sub, ...freePlan },
+      SECRET,
+    );
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ wykonano: false });
+    expect(await accountRows(accountId)).toBe(1);
+    expect(await counts(accountId)).toEqual({ stores: 1, entities: 2, syncDevices: 1, devices: 2 });
+  });
+});
