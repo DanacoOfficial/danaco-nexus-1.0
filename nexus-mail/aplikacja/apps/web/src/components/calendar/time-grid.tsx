@@ -53,7 +53,9 @@ export function TimeGrid(props: TimeGridProps) {
   const suppressClick = useRef(false);
 
   useEffect(() => {
-    scroller.current?.scrollTo({ top: 7 * HOUR_HEIGHT });
+    // The grid opens at the start of the working day. Setting the offset (not `scrollTo`) also works where scrolling
+    // by method is not implemented.
+    if (scroller.current) scroller.current.scrollTop = 7 * HOUR_HEIGHT;
   }, []);
 
   function columnAt(clientX: number): number {

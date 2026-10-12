@@ -50,7 +50,8 @@ describe('PushRegistrar', () => {
         push: {
           deviceClientId: 'device-1',
           url: 'https://gw.example/v1/push/g1',
-          types: ['Email', 'CalendarEvent'],
+          // New mail is the type `EmailDelivery` (ADR-0074); `Email` also changes when a message is only read or moved.
+          types: ['EmailDelivery', 'CalendarEvent'],
         },
       },
     });

@@ -14,7 +14,8 @@ export interface MessageProtection {
   signature: SignatureKind;
 }
 
-type ProtectionFields = Pick<Email, 'textBody' | 'htmlBody' | 'attachments' | 'bodyValues' | 'preview'> & {
+/** The parts of a message the check reads; a copy kept from a list has none of them, so each may be missing. */
+type ProtectionFields = Partial<Pick<Email, 'textBody' | 'htmlBody' | 'attachments' | 'bodyValues' | 'preview'>> & {
   bodyStructure?: EmailBodyStructure | null;
   'header:Content-Type:asText'?: string | null;
 };
@@ -40,8 +41,8 @@ export function contentTypeParameter(header: string | null | undefined, name: st
 
 function bodyText(email: Pick<ProtectionFields, 'textBody' | 'htmlBody' | 'bodyValues'>): string {
   // Armor can sit in the plain text or in the HTML of a message that has no plain-text alternative.
-  return [...email.textBody, ...email.htmlBody]
-    .map((part) => (part.partId ? (email.bodyValues[part.partId]?.value ?? '') : ''))
+  return [...(email.textBody ?? []), ...(email.htmlBody ?? [])]
+    .map((part) => (part.partId ? (email.bodyValues?.[part.partId]?.value ?? '') : ''))
     .join('\n');
 }
 
@@ -59,7 +60,8 @@ export function messageProtection(email: ProtectionFields): MessageProtection {
     types.push(part.type.toLowerCase());
   });
   if (types.length === 0) {
-    for (const part of [...email.attachments, ...email.textBody, ...email.htmlBody]) {
+    // A copy kept from a list has none of the parts (only the fields of a list entry): then there is nothing to read.
+    for (const part of [...(email.attachments ?? []), ...(email.textBody ?? []), ...(email.htmlBody ?? [])]) {
       types.push(part.type.toLowerCase());
     }
   }
@@ -92,7 +94,7 @@ export function messageProtection(email: ProtectionFields): MessageProtection {
 
   if (encryption === 'none') {
     const text = bodyText(email);
-    if (PGP_ARMOR.test(text) || PGP_ARMOR.test(email.preview)) encryption = 'pgp-inline';
+    if (PGP_ARMOR.test(text) || PGP_ARMOR.test(email.preview ?? '')) encryption = 'pgp-inline';
     else if (PGP_SIGNED.test(text)) signature = 'pgp';
   }
   return { encryption, signature };

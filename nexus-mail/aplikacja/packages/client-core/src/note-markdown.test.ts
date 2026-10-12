@@ -4,7 +4,8 @@ import { noteHtmlFromMarks } from './note-markdown.js';
 describe('noteHtmlFromMarks', () => {
   it('turns paragraphs and line breaks into HTML and escapes what is typed', () => {
     expect(noteHtmlFromMarks('Pierwsza\ndruga\n\nTrzecia <b>')).toBe(
-      '<p>Pierwsza<br>druga</p><p>Trzecia &lt;b&gt;</p>',
+      // `escapeHtml` of the domain writes numeric references (`&#60;`), which every HTML reader takes as `<`.
+      '<p>Pierwsza<br>druga</p><p>Trzecia &#60;b&#62;</p>',
     );
   });
 
@@ -17,7 +18,7 @@ describe('noteHtmlFromMarks', () => {
 
   it('reads bold, italic and links, and leaves unsafe addresses as typed', () => {
     expect(noteHtmlFromMarks('**mocne** i *kursywa* oraz [strona](https://x.pl/a?b=1&c=2)')).toBe(
-      '<p><strong>mocne</strong> i <em>kursywa</em> oraz <a href="https://x.pl/a?b=1&amp;c=2">strona</a></p>',
+      '<p><strong>mocne</strong> i <em>kursywa</em> oraz <a href="https://x.pl/a?b=1&#38;c=2">strona</a></p>',
     );
     expect(noteHtmlFromMarks('[x](javascript:alert(1))')).not.toContain('<a ');
   });

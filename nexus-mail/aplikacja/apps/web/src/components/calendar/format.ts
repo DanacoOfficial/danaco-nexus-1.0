@@ -60,6 +60,8 @@ export function rangeTitle(
 ): string {
   const first = days[0] ?? '';
   const last = days[days.length - 1] ?? first;
+  // A view without days (the agenda before anything is loaded) has no range to name.
+  if (first === '') return '';
   if (view === 'day') return dayLabel(first, locale, 'long');
   if (view === 'month') return monthLabel(days[Math.floor(days.length / 2)] ?? first, locale);
   const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });

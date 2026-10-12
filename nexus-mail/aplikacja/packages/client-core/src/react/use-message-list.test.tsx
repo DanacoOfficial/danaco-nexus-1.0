@@ -48,7 +48,15 @@ describe('useMessageList', () => {
       expect(result.current.state.items.map((item) => item.id)).toEqual(['1', '2']);
     });
     expect(result.current.state.loading).toBe(false);
-    expect(mail.requests[0]).toMatchObject({ filter: { inMailbox: 'inbox' }, position: 0 });
+    // A folder list asks twice: for the pinned block that stays on top, then for everything else.
+    expect(mail.requests[0]).toMatchObject({
+      filter: { operator: 'AND', conditions: [{ inMailbox: 'inbox' }, { hasKeyword: '$pinned' }] },
+      position: 0,
+    });
+    expect(mail.requests[1]).toMatchObject({
+      filter: { operator: 'AND', conditions: [{ inMailbox: 'inbox' }, { notKeyword: '$pinned' }] },
+      position: 0,
+    });
   });
 
   it('starts over when the query or the revision changes', async () => {
@@ -57,16 +65,17 @@ describe('useMessageList', () => {
       ({ revision, search }) => useMessageList(mail, folders, { ...query, search }, revision),
       { initialProps: { revision: 0, search: '' } },
     );
-    await waitFor(() => {
-      expect(mail.requests).toHaveLength(1);
-    });
-    rerender({ revision: 1, search: '' });
+    // Each start of a folder list is two requests (the pinned block and the rest); a search has no pinned block.
     await waitFor(() => {
       expect(mail.requests).toHaveLength(2);
     });
+    rerender({ revision: 1, search: '' });
+    await waitFor(() => {
+      expect(mail.requests).toHaveLength(4);
+    });
     rerender({ revision: 1, search: 'from:anna' });
     await waitFor(() => {
-      expect(mail.requests).toHaveLength(3);
+      expect(mail.requests).toHaveLength(5);
     });
   });
 
@@ -103,8 +112,9 @@ describe('useMessageList', () => {
         result.current.apply({ update: { '1': { 'keywords/$seen': true } }, destroy: [] }),
       ).rejects.toThrow('refused');
     });
+    // The first load was two requests (pinned block and the rest), the reload after the refusal two more.
     await waitFor(() => {
-      expect(mail.requests).toHaveLength(2);
+      expect(mail.requests).toHaveLength(4);
     });
   });
 
@@ -128,7 +138,8 @@ describe('useMessageList', () => {
     act(() => {
       second.result.current.loadMore();
     });
-    expect(mail.requests).toHaveLength(1);
+    // Nothing more was asked for: only the pinned block and the first page.
+    expect(mail.requests).toHaveLength(2);
   });
 
   it('can be reloaded by hand and ignores a change before the first page', async () => {

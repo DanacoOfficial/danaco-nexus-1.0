@@ -32,6 +32,8 @@ describe('loadSettings', () => {
       locale: 'en',
       closeToTray: false,
       notifications: false,
+      // The custom shortcuts were added to the settings later; a stored record without them has none.
+      shortcuts: {},
     });
     expect(
       loadSettings(store('{"theme":"neon","locale":"de","closeToTray":"tak","notifications":1}')),

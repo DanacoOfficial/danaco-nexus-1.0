@@ -7,6 +7,7 @@ import {
   PINNED_NOTE_KEYWORD,
   serializeNote,
   tagFromKeyword,
+  tagSlug,
 } from './note-format.js';
 import {
   CAPABILITIES,
@@ -86,7 +87,8 @@ function toNote(email: Email, folderId: Id): Note {
   const tags = [...content.tags];
   for (const keyword of Object.keys(email.keywords)) {
     const slug = tagFromKeyword(keyword);
-    if (slug && !tags.some((tag) => tag.toLowerCase() === slug)) tags.push(slug);
+    // A tag of the document ("Łódź") and the keyword of the message ("lodz") are the same tag: compare the slugs.
+    if (slug && !tags.some((tag) => tagSlug(tag) === slug)) tags.push(slug);
   }
   return {
     id: content.uid,

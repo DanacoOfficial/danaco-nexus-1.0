@@ -74,7 +74,11 @@ describe('OidcClient.start', () => {
     expect(parsed.searchParams.get('redirect_uri')).toBe(settings.redirectUri);
     expect(parsed.searchParams.get('scope')).toBe('openid nexus.mail');
     expect(parsed.searchParams.get('code_challenge_method')).toBe('S256');
-    expect(parsed.searchParams.get('code_challenge')).toBe(base64Url(Uint8Array.from([55, 55, 55, 55])));
+    // The stub hash is the first four bytes of the text of the verifier, which is the base64url of 48 bytes of 7.
+    const verifier = base64Url(new Uint8Array(48).fill(7));
+    expect(parsed.searchParams.get('code_challenge')).toBe(
+      base64Url(new TextEncoder().encode(verifier).slice(0, 4)),
+    );
     expect(parsed.searchParams.get('state')).toBe(pending.state);
     expect(parsed.searchParams.get('nonce')).toBeTruthy();
     expect(parsed.searchParams.get('device_name')).toBe('Laptop Anny');

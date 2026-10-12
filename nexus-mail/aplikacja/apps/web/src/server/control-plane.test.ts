@@ -29,7 +29,8 @@ const request = (method: string, path: string, headers: Record<string, string> =
   new Request(`${ORIGIN}/api/control/${path}`, {
     method,
     headers: { 'content-type': 'application/json', ...headers },
-    ...(body === undefined ? {} : { body }),
+    // A GET or HEAD request cannot carry a body (the runtime refuses to build it); the tables below pass one for all.
+    ...(body === undefined || method === 'GET' || method === 'HEAD' ? {} : { body }),
   });
 
 describe('proxyControlPlane', () => {
