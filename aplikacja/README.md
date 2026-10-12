@@ -50,6 +50,7 @@ Funkcje, których działania nie potwierdzono na działającym serwerze (przesy�
 . ../env.sh
 pnpm install
 pnpm build                     # pakiety i aplikacje
+pnpm -r --filter './packages/*' run build   # typecheck aplikacji czyta typy z dist pakietów: na świeżym drzewie najpierw ta budowa
 pnpm lint && pnpm typecheck && pnpm format:check
 pnpm test:cov                  # próg 95% linii i gałęzi
 python3 packages/brand/scripts/build-logos.py   # SVG logo aktywnego kierunku (--direction ID dla innego)
