@@ -181,6 +181,7 @@ export function AppShellBody(props: AppShellBodyProps) {
     if (!reminderPlanner) return undefined;
     const scheduler = new ReminderScheduler({
       events: () => reminderPlanner.snapshot().objects,
+      ready: () => reminderPlanner.snapshot().loaded,
       zone: () => reminderZone,
       storage: localStorage,
       notify: (reminder) => {
