@@ -4,6 +4,9 @@ Zapis nie przerywa działania, które opisuje: błąd bazy trafia do dziennika s
 ``ERROR`` i działanie toczy się dalej (odwrotnie niż przy braku zapisu, który blokowałby użytkownika).
 Wyjątkiem jest wydanie i cofnięcie klucza — tam wywołujący zapisuje wpis w tej samej transakcji
 (``wpis``).
+
+Wpisów się nie zmienia ani nie usuwa; jedyny wyjątek to usunięcie konta (decyzja właściciela 35): wpisy usuwanego
+konta znikają razem z jego danymi przez ``usun_wpisy_konta`` (wyzwalacz z rewizji ``0008``).
 """
 
 from __future__ import annotations
@@ -11,6 +14,9 @@ from __future__ import annotations
 import logging
 import uuid
 from typing import Any
+
+from sqlalchemy import delete, text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus.db import Database
 from nexus.models.audyt import WpisAudytu
@@ -22,6 +28,12 @@ WYNIKI = frozenset({"ok", "odmowa", "blad"})
 # Ostrzeżenie trybu ostrzegawczego: klucz istniejący przed terminem i zakresem przekroczył jedno z nich, ale nie został
 # odrzucony (przedmiot: ``termin`` albo ``zakres:<zakres>``). Poza listą dziewięciu działań z rozdziału 10.3.
 KLUCZ_OSTRZEZENIE = "klucz_ostrzezenie"
+
+# Zdarzenia Home o koncie (decyzje 35 i 36), poza listą dziewięciu działań z rozdziału 10.3. ``konto_usuniete``
+# zapisuje wpis systemowy bez konta i bez danych osobowych (same liczby); ``dane_platne_usuniete`` zostaje w dzienniku
+# konta, które nadal istnieje (przedmiot: ``asystent`` i/albo ``pliki``).
+KONTO_USUNIETE = "konto_usuniete"
+DANE_PLATNE_USUNIETE = "dane_platne_usuniete"
 
 # Działania z rozdziału 10.3 architektury docelowej.
 KLUCZ_WYDANY = "klucz_wydany"
@@ -71,3 +83,27 @@ async def zapisz(database: Database, **pola: Any) -> None:
             session.add(nowy)
     except Exception:  # noqa: BLE001 - audyt nie może zatrzymać opisywanego działania
         logger.exception("Nie zapisano wpisu audytu %s", pola.get("dzialanie", "?"))
+
+
+#: Zmienna transakcji PostgreSQL, którą wyzwalacz ``audit_log_bez_zmian`` czyta jako zgodę na usunięcie wpisów konta.
+ZMIENNA_USUWANIA_KONTA = "nexus.usuwanie_konta"
+
+
+async def usun_wpisy_konta(session: AsyncSession, owner: uuid.UUID) -> int:
+    """Usuwa wszystkie wpisy dziennika audytowego konta; zwraca ich liczbę.
+
+    Jedyna ścieżka usunięcia wpisów: wołana wyłącznie z usuwania danych konta (``nexus.usuwanie_konta``) w tej samej
+    transakcji co reszta danych. Na PostgreSQL ustawia na czas transakcji zmienną ``nexus.usuwanie_konta`` na
+    identyfikator konta — wyzwalacz dopuszcza wtedy ``DELETE`` wierszy tego konta i żadnych innych; zmienna znika
+    po usunięciu (i tak ważna tylko do końca transakcji). Zwykły kod aplikacji nie ma innej drogi do usunięcia wpisu.
+    """
+    postgres = (await session.connection()).dialect.name == "postgresql"
+    if postgres:
+        await session.execute(
+            text("SELECT set_config(:nazwa, :konto, true)"),
+            {"nazwa": ZMIENNA_USUWANIA_KONTA, "konto": str(owner)},
+        )
+    wynik = await session.execute(delete(WpisAudytu).where(WpisAudytu.owner_id == owner))
+    if postgres:
+        await session.execute(text("SELECT set_config(:nazwa, '', true)"), {"nazwa": ZMIENNA_USUWANIA_KONTA})
+    return int(wynik.rowcount or 0)

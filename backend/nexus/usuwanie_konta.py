@@ -4,6 +4,11 @@ Konto istnieje w Nexus Home; Nexus trzyma dane pracy przypięte do ``sub``. Regu
 prywatności mówią o przechowywaniu „do czasu usunięcia konta”, więc proces roboczy produkcji raz na dobę
 pyta Home o każde znane konto (``uzgodnij_konta_z_home``) i usuwa dane konta, którego Home już nie zna.
 Ręcznie to samo robi ``nexus-cli usun-dane-konta <sub>``. Konto właściciela instalacji nie da się tędy usunąć.
+
+Zdarzenie Home „konto usunięte” (``api/modules/konta_wewnetrzne.py``) uruchamia to samo usunięcie od razu, bez
+czekania na dobowe uzgodnienie (decyzja właściciela 35); razem z danymi znikają wpisy dziennika audytowego konta
+(``audyt.usun_wpisy_konta``). Zdarzenie „dane ponad plan do usunięcia” (decyzja 36) zostawia konto i usuwa tylko
+dane funkcji płatnych (``usun_dane_ponad_plan``).
 """
 
 from __future__ import annotations
@@ -13,13 +18,15 @@ import logging
 import shutil
 import time
 import uuid
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
 import httpx
 from sqlalchemy import delete, func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus import migawki_sesji
+from nexus import audyt, migawki_sesji
 from nexus.config import Settings
 from nexus.db import (
     ADMIN_OWNER,
@@ -106,6 +113,55 @@ async def zatrzymaj_przebiegi_konta(database: Database, owner: uuid.UUID) -> boo
         await asyncio.sleep(ZATRZYMANIE_CO_S)
 
 
+async def _usun_rozmowy_konta(session: AsyncSession, owner: uuid.UUID) -> int:
+    """Rozmowy konta z zadaniami, wywołaniami narzędzi, zdarzeniami, wiadomościami i raportami; zwraca ich liczbę.
+
+    Pliki rozmów zostają (ich los rozstrzyga wołający), ale tracą powiązanie z rozmową.
+    """
+    rozmowy = list((await session.scalars(select(Conversation.id).where(Conversation.owner_id == owner))).all())
+    if not rozmowy:
+        return 0
+    przebiegi = list((await session.scalars(select(Run.id).where(Run.conversation_id.in_(rozmowy)))).all())
+    if przebiegi:
+        await session.execute(delete(ToolCall).where(ToolCall.run_id.in_(przebiegi)))
+        await session.execute(delete(RunEvent).where(RunEvent.run_id.in_(przebiegi)))
+        await session.execute(delete(Run).where(Run.id.in_(przebiegi)))
+    await session.execute(
+        update(StoredFile).where(StoredFile.conversation_id.in_(rozmowy)).values(conversation_id=None)
+    )
+    await session.execute(delete(Message).where(Message.conversation_id.in_(rozmowy)))
+    await session.execute(delete(ResearchReport).where(ResearchReport.conversation_id.in_(rozmowy)))
+    await session.execute(delete(Conversation).where(Conversation.id.in_(rozmowy)))
+    return len(rozmowy)
+
+
+async def _usun_wiedze_konta(session: AsyncSession, owner: uuid.UUID) -> int:
+    """Kolekcje bazy wiedzy konta z notatkami i źródłami; zwraca liczbę kolekcji."""
+    kolekcje = list(
+        (await session.scalars(select(KnowledgeCollection.id).where(KnowledgeCollection.owner_id == owner))).all()
+    )
+    if kolekcje:
+        await session.execute(delete(KnowledgeNote).where(KnowledgeNote.collection_id.in_(kolekcje)))
+        await session.execute(delete(KnowledgeSource).where(KnowledgeSource.collection_id.in_(kolekcje)))
+        await session.execute(delete(KnowledgeCollection).where(KnowledgeCollection.id.in_(kolekcje)))
+    return len(kolekcje)
+
+
+async def _usun_agentow_i_dzialania(session: AsyncSession, owner: uuid.UUID) -> None:
+    """Agenci użytkownika i działania czekające na zatwierdzenie (część asystenta)."""
+    await session.execute(delete(AgentUzytkownika).where(AgentUzytkownika.owner_id == owner))
+    await session.execute(delete(PendingAction).where(PendingAction.owner_id == owner))
+
+
+async def _usun_dane_asystenta_poza_baza(settings: Settings, magazyn: Any, owner: uuid.UUID) -> None:
+    """Migawki sesji, indeks wektorowy, strony, projekty i pamięć budów konta (każdy krok osobno)."""
+    await _krok("migawki sesji", asyncio.to_thread(migawki_sesji.usun_migawki_konta, magazyn, owner))
+    await _krok("indeks wektorowy", _usun_z_indeksu(settings, owner))
+    await _krok("strony", asyncio.to_thread(_usun_strony, settings, owner))
+    await _krok("projekty", asyncio.to_thread(_usun_projekty, settings, owner))
+    await _krok("pamięć budów", asyncio.to_thread(_usun_pamiec_budow, settings, owner))
+
+
 async def usun_dane_konta(
     settings: Settings,
     database: Database,
@@ -126,46 +182,18 @@ async def usun_dane_konta(
     wynik: dict[str, int] = {}
     pliki_na_dysku: list[StoredFile] = []
     async with database.session() as session:
-        rozmowy = list(
-            (await session.scalars(select(Conversation.id).where(Conversation.owner_id == owner))).all()
-        )
-        przebiegi = (
-            list((await session.scalars(select(Run.id).where(Run.conversation_id.in_(rozmowy)))).all())
-            if rozmowy
-            else []
-        )
-        if przebiegi:
-            await session.execute(delete(ToolCall).where(ToolCall.run_id.in_(przebiegi)))
-            await session.execute(delete(RunEvent).where(RunEvent.run_id.in_(przebiegi)))
-            await session.execute(delete(Run).where(Run.id.in_(przebiegi)))
         pliki_na_dysku = list(
             (await session.scalars(select(StoredFile).where(StoredFile.owner_id == owner))).all()
         )
         await session.execute(delete(StoredFile).where(StoredFile.owner_id == owner))
-        if rozmowy:
-            await session.execute(delete(Message).where(Message.conversation_id.in_(rozmowy)))
-            await session.execute(delete(ResearchReport).where(ResearchReport.conversation_id.in_(rozmowy)))
-            await session.execute(delete(Conversation).where(Conversation.id.in_(rozmowy)))
+        rozmowy = await _usun_rozmowy_konta(session, owner)
         await session.execute(delete(KatalogPlikow).where(KatalogPlikow.owner_id == owner))
-
-        kolekcje = list(
-            (
-                await session.scalars(
-                    select(KnowledgeCollection.id).where(KnowledgeCollection.owner_id == owner)
-                )
-            ).all()
-        )
-        if kolekcje:
-            await session.execute(delete(KnowledgeNote).where(KnowledgeNote.collection_id.in_(kolekcje)))
-            await session.execute(delete(KnowledgeSource).where(KnowledgeSource.collection_id.in_(kolekcje)))
-            await session.execute(delete(KnowledgeCollection).where(KnowledgeCollection.id.in_(kolekcje)))
-
-        await session.execute(delete(AgentUzytkownika).where(AgentUzytkownika.owner_id == owner))
+        kolekcje = await _usun_wiedze_konta(session, owner)
+        await _usun_agentow_i_dzialania(session, owner)
         await session.execute(delete(UstawieniaKonta).where(UstawieniaKonta.owner_id == owner))
         await session.execute(delete(UserSession).where(UserSession.owner_id == owner))
         await session.execute(delete(DeviceToken).where(DeviceToken.owner_id == owner))
         await session.execute(delete(PushSubscription).where(PushSubscription.owner_id == owner))
-        await session.execute(delete(PendingAction).where(PendingAction.owner_id == owner))
         await session.execute(delete(WiadomoscWKolejce).where(WiadomoscWKolejce.konto == owner))
         await session.execute(delete(KontoHome).where(KontoHome.sub == owner))
         await session.execute(delete(ZrodloWejscia).where(ZrodloWejscia.konto_id == owner))
@@ -173,7 +201,19 @@ async def usun_dane_konta(
         await oidc_chmura.oznacz_konto(session, owner)
         await rodziny.opusc_konto(session, owner)
         await organizacje.opusc_konto(session, owner)
-        wynik.update(rozmowy=len(rozmowy), pliki=len(pliki_na_dysku), kolekcje=len(kolekcje))
+        # Decyzja 35: razem z kontem znikają wpisy jego dziennika audytowego (jedyna ścieżka usunięcia wpisów).
+        wpisy_audytu = await audyt.usun_wpisy_konta(session, owner)
+        # Wpis bez konta i bez danych osobowych — tylko liczby, żeby operator widział, że usunięcie zaszło.
+        # Powtórzone zdarzenie (nic już nie ma do usunięcia) nie dopisuje kolejnego wpisu.
+        if rozmowy or pliki_na_dysku or kolekcje or wpisy_audytu:
+            session.add(
+                audyt.wpis(
+                    dzialanie=audyt.KONTO_USUNIETE,
+                    podmiot_rodzaj="system",
+                    szczegoly={"rozmowy": rozmowy, "pliki": len(pliki_na_dysku), "wpisy_audytu": wpisy_audytu},
+                )
+            )
+        wynik.update(rozmowy=rozmowy, pliki=len(pliki_na_dysku), kolekcje=kolekcje, wpisy_audytu=wpisy_audytu)
 
     magazyn = create_storage(settings)
     for rekord in pliki_na_dysku:
@@ -181,12 +221,7 @@ async def usun_dane_konta(
             await asyncio.to_thread(magazyn.delete, rekord)
         except OSError as blad:
             logger.warning("Plik %s konta %s został na dysku: %s", rekord.id, owner, blad)
-    await _krok("migawki sesji", asyncio.to_thread(migawki_sesji.usun_migawki_konta, magazyn, owner))
-
-    await _krok("indeks wektorowy", _usun_z_indeksu(settings, owner))
-    await _krok("strony", asyncio.to_thread(_usun_strony, settings, owner))
-    await _krok("projekty", asyncio.to_thread(_usun_projekty, settings, owner))
-    await _krok("pamięć budów", asyncio.to_thread(_usun_pamiec_budow, settings, owner))
+    await _usun_dane_asystenta_poza_baza(settings, magazyn, owner)
     await _krok("skrzynki", _usun_skrzynki(settings, database, owner))
     await _krok("poczta", asyncio.to_thread(_usun_poczte, settings, owner))
     await _krok("kalendarz", asyncio.to_thread(_usun_kalendarze, settings, owner))
@@ -202,6 +237,99 @@ async def _krok(nazwa: str, zadanie: Any) -> None:
         await zadanie
     except Exception as blad:  # noqa: BLE001 - jeden nieudany krok nie może zostawić reszty danych
         logger.warning("Usuwanie danych konta — krok „%s” nie powiódł się: %s", nazwa, blad)
+
+
+@dataclass(frozen=True)
+class PlanDocelowy:
+    """Plan, na którym konto zostaje po 30 dniach bez opłaty: przydział przestrzeni i to, czy ma asystenta.
+
+    Zdarzenie Home podaje limity planu ``free`` (``przestrzen_mb`` i ``zadania_rownolegle``); zero zadań naraz
+    oznacza plan bez asystenta (umowa kont).
+    """
+
+    przestrzen_mb: int
+    asystent: bool
+
+
+async def usun_dane_ponad_plan(
+    settings: Settings, database: Database, owner: uuid.UUID, plan: PlanDocelowy
+) -> dict[str, int]:
+    """Usuwa dane funkcji płatnych ponad ``plan`` (zwykle bezpłatny); konto, ustawienia i klucze zostają.
+
+    Płatne w Nexusie są: asystent (usługa ``agent``: rozmowy, zadania, wiadomości, raporty, baza wiedzy z indeksem,
+    agenci użytkownika, działania do zatwierdzenia, projekty, strony, migawki sesji) oraz przestrzeń plików ponad
+    przydział planu. Gdy plan docelowy ma asystenta, zostaje. Pliki zostają od najstarszego do
+    wysokości przydziału, reszta (nowsza) znika razem z miniaturami i fragmentami indeksu. Operacja jest
+    idempotentna: powtórzenie niczego nie usuwa ponad to, co plan już pominął. Zdarzenie zostaje w dzienniku
+    audytowym konta i w ``konta_home.dane_platne_usuniete_at``.
+    """
+    if owner == ADMIN_OWNER:
+        raise UsuniecieNiedozwolone("Danych właściciela instalacji nie usuwa się z poziomu konta.")
+    bez_asystenta = not plan.asystent
+    if bez_asystenta and not await zatrzymaj_przebiegi_konta(database, owner):
+        raise PrzebiegiTrwaja("Zadania konta jeszcze się zatrzymują – usuń dane ponownie za chwilę.")
+    przydzial = max(0, plan.przestrzen_mb) * 1024 * 1024
+    wynik = {"rozmowy": 0, "kolekcje": 0, "pliki": 0}
+    do_usuniecia: list[StoredFile] = []
+    async with database.session() as session:
+        if bez_asystenta:
+            wynik["rozmowy"] = await _usun_rozmowy_konta(session, owner)
+            wynik["kolekcje"] = await _usun_wiedze_konta(session, owner)
+            await _usun_agentow_i_dzialania(session, owner)
+            # Indeks wektorowy konta znika w całości, więc pliki przestają być oznaczone jako zindeksowane.
+            await session.execute(update(StoredFile).where(StoredFile.owner_id == owner).values(indexed=False))
+        pliki = (
+            await session.scalars(
+                select(StoredFile)
+                .where(StoredFile.owner_id == owner)
+                .order_by(StoredFile.created_at, StoredFile.id)
+            )
+        ).all()
+        zajete = 0
+        for rekord in pliki:
+            if do_usuniecia or zajete + int(rekord.size or 0) > przydzial:
+                do_usuniecia.append(rekord)
+            else:
+                zajete += int(rekord.size or 0)
+        if do_usuniecia:
+            await session.execute(delete(StoredFile).where(StoredFile.id.in_([r.id for r in do_usuniecia])))
+        wynik["pliki"] = len(do_usuniecia)
+        if any(wynik.values()):
+            # Powtórzone zdarzenie niczego już nie usuwa, więc nie dopisuje też wpisu ani nie zmienia daty.
+            await session.execute(
+                update(KontoHome).where(KontoHome.sub == owner).values(dane_platne_usuniete_at=utcnow())
+            )
+            zakres = [nazwa for nazwa, jest in (("asystent", bez_asystenta), ("pliki", bool(do_usuniecia))) if jest]
+            session.add(
+                audyt.wpis(
+                    dzialanie=audyt.DANE_PLATNE_USUNIETE,
+                    podmiot_rodzaj="system",
+                    owner_id=owner,
+                    przedmiot=",".join(zakres),
+                    szczegoly={**wynik, "przestrzen_mb": plan.przestrzen_mb, "asystent": plan.asystent},
+                )
+            )
+
+    magazyn = create_storage(settings)
+    for rekord in do_usuniecia:
+        try:
+            await asyncio.to_thread(magazyn.delete, rekord)
+        except OSError as blad:
+            logger.warning("Plik %s konta %s został na dysku: %s", rekord.id, owner, blad)
+    if bez_asystenta:
+        await _usun_dane_asystenta_poza_baza(settings, magazyn, owner)
+    else:
+        for rekord in do_usuniecia:
+            if rekord.indexed:
+                await _krok("indeks pliku", _usun_plik_z_indeksu(settings, rekord.id))
+    logger.info("Usunięto dane ponad plan konta %s: %s", owner, wynik)
+    return wynik
+
+
+async def _usun_plik_z_indeksu(settings: Settings, plik: uuid.UUID) -> None:
+    from nexus.knowledge import baza_wiedzy
+
+    await asyncio.to_thread(baza_wiedzy(settings).delete, plik)
 
 
 async def _usun_z_indeksu(settings: Settings, owner: uuid.UUID) -> None:

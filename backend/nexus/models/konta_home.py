@@ -32,6 +32,8 @@ class KontoHome(Base):
     krotnosc_agenta: Mapped[int | None] = mapped_column(Integer, nullable=True)
     utworzone_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow, index=True)
     sprawdzono_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
+    # Kiedy Nexus usunął dane funkcji płatnych tego konta (zdarzenie Home po 30 dniach bez opłaty); konto zostaje.
+    dane_platne_usuniete_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
 
 
 class LogowanieHome(Base):
