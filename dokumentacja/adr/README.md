@@ -72,6 +72,10 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0073-asystent-wylacznie-przez-asystenta-nexusa.md` | ADR-0073: Asystent wyłącznie przez asystenta Nexusa, bez nazwy „Copilot” (decyzja właściciela 11.10.2026) | zespół (git) | tak |
 | `0074-brama-powiadomien-push.md` | ADR-0074: Brama powiadomień push w płaszczyźnie sterowania (JMAP push, FCM, APNs, bez treści) | zespół (git) | tak |
 | `0075-katalogi-tekstow-aplikacji.md` | ADR-0075: Katalogi tekstów — własne w web i panelach, wspólny pakiet `@nexus-mail/i18n` w aplikacjach natywnych | zespół (git) | tak |
+| `0088-wspolna-logika-tekstow-paneli.md` | ADR-0088: Wspólna logika tekstów w Account Center i panelu administratora (`@nexus-mail/i18n`) | zespół (git) | tak |
+| `0089-znak-nexus-mail-wybor.md` | ADR-0089: Znak Nexus Mail — wybór kierunku (proponowana; wybór należy do właściciela) | zespół (git) | tak |
+| `0090-potwierdzenia-operacji-nieodwracalnych.md` | ADR-0090: Potwierdzenia operacji nieodwracalnych w oknie systemu projektowego | zespół (git) | tak |
+| `0091-zasoby-znaku-w-aplikacjach-web.md` | ADR-0091: Zasoby znaku w Account Center i panelu administratora | zespół (git) | tak |
 
 ## Sprzątanie
 

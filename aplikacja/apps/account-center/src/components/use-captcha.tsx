@@ -38,26 +38,32 @@ export function useCaptcha(siteKey: string | null | undefined, t: Record<Message
     loadTurnstile().then(
       (turnstile) => {
         if (cancelled) return;
-        const id = turnstile.render(host, {
-          sitekey: siteKey,
-          appearance: 'interaction-only',
-          callback: (answer) => {
-            tokenRef.current = answer;
-            setToken(answer);
-            setStatus('ready');
-          },
-          'expired-callback': () => {
-            tokenRef.current = null;
-            setToken(null);
-            turnstile.reset(id);
-          },
-          'error-callback': () => {
-            tokenRef.current = null;
-            setToken(null);
-            setStatus('failed');
-          },
-        });
-        api.current = { turnstile, id };
+        try {
+          const id: string = turnstile.render(host, {
+            sitekey: siteKey,
+            appearance: 'interaction-only',
+            callback: (answer) => {
+              tokenRef.current = answer;
+              setToken(answer);
+              setStatus('ready');
+            },
+            'expired-callback': () => {
+              tokenRef.current = null;
+              setToken(null);
+              setStatus('loading');
+              turnstile.reset(id);
+            },
+            'error-callback': () => {
+              tokenRef.current = null;
+              setToken(null);
+              setStatus('failed');
+            },
+          });
+          api.current = { turnstile, id };
+        } catch {
+          // A key the widget refuses must not leave the form waiting for ever.
+          setStatus('failed');
+        }
       },
       () => {
         if (!cancelled) setStatus('failed');
@@ -76,6 +82,7 @@ export function useCaptcha(siteKey: string | null | undefined, t: Record<Message
     const taken = tokenRef.current;
     tokenRef.current = null;
     setToken(null);
+    if (taken) setStatus('loading');
     if (api.current) api.current.turnstile.reset(api.current.id);
     return taken;
   }, []);

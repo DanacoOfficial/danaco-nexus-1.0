@@ -35,6 +35,7 @@ export function NewMailboxForm({
   const [localPart, setLocalPart] = useState('');
   const [domain, setDomain] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [creating, setCreating] = useState(false);
   const asked = useRef('');
   const chosen = domain || verified[0]?.name || '';
 
@@ -61,18 +62,28 @@ export function NewMailboxForm({
   }
 
   function create(owner: string) {
+    if (creating) return;
+    setCreating(true);
     client
       .createMailbox(organization, owner, {
         localPart: localPart.trim().toLowerCase(),
         domain: chosen,
         ...(displayName.trim() ? { displayName: displayName.trim() } : {}),
       })
-      .then(() => {
-        setLocalPart('');
-        setDisplayName('');
-        onSaved();
-        onCreated(owner);
-      }, onError);
+      .then(
+        () => {
+          setLocalPart('');
+          setDisplayName('');
+          onSaved();
+          onCreated(owner);
+        },
+        (error: unknown) => {
+          onError(error);
+        },
+      )
+      .finally(() => {
+        setCreating(false);
+      });
   }
 
   const message: { text: string; tone: 'info' | 'bad' } | null = (
@@ -149,7 +160,12 @@ export function NewMailboxForm({
             setDisplayName(event.target.value);
           }}
         />
-        <Button type="submit" variant="primary" disabled={!chosen || account.status !== 'found'}>
+        <Button
+          type="submit"
+          variant="primary"
+          loading={creating}
+          disabled={!chosen || account.status !== 'found'}
+        >
           {t.createMailbox}
         </Button>
       </div>
