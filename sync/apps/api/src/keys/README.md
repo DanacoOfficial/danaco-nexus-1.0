@@ -1,0 +1,38 @@
+# sync/apps/api/src/keys — Klucze podpisu tokenów
+
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+## Cel
+Klucze Ed25519 podpisujące tokeny fasady, z zaplanowaną rotacją (klucz podpisuje 30 dni, następca jest publikowany dzień wcześniej, wycofane klucze zostają w JWKS do wygaśnięcia ich tokenów), i punkt JWKS
+([Tokeny uwierzytelniające](../../../../../docs/adr/0015-auth-tokens.md)).
+
+## Kto korzysta
+Moduł `tokens` i weryfikatory tokenów.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten wykaz | człowiek | tak |
+| `signing-keys.service.ts` | generowanie, szyfrowanie i rotacja kluczy (tabela `signing_keys`) | człowiek | tak |
+| `jwks.controller.ts` | `GET /.well-known/jwks.json` | człowiek | tak |
+
+## Sprzątanie
+Katalog nie zawiera plików tymczasowych.
+
+---
+
+*Koniec dokumentu. sync/apps/api/src/keys — Klucze podpisu tokenów — Nawigacja, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../../../../LICENSE). Kontakt: support@danaco-group.pl*

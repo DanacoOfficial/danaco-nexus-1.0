@@ -106,7 +106,7 @@ void NexusModuleRail::Run(int command_id) {
 }
 
 void NexusModuleRail::UpdateActiveModule() {
-  SidePanelUI* side_panel = browser_->GetFeatures().side_panel_ui();
+  SidePanelUI* side_panel = SidePanelUI::From(browser_.get());
   std::optional<SidePanelEntryId> current;
   if (side_panel && side_panel->IsSidePanelShowing()) {
     current = side_panel->GetCurrentEntryId();

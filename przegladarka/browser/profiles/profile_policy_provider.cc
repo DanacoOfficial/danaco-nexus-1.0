@@ -52,6 +52,9 @@ base::DictValue ToStored(const ProfilePolicy& policy) {
     stored.Set("organization", std::move(organization));
   }
   stored.Set("policies", policy.policies.Clone());
+  if (policy.access_windows) {
+    stored.Set("access_windows", policy.access_windows->ToValue());
+  }
   return stored;
 }
 
@@ -64,7 +67,7 @@ ProfilePolicy::~ProfilePolicy() = default;
 
 bool ProfilePolicy::IsManaged() const {
   return kind != ProfileKind::kPersonal || !organization.empty() ||
-         !policies.empty();
+         !policies.empty() || access_windows.has_value();
 }
 
 std::optional<ProfilePolicy> ParseProfilePolicy(const base::Value& answer) {
@@ -94,6 +97,16 @@ std::optional<ProfilePolicy> ParseProfilePolicy(const base::Value& answer) {
     return std::nullopt;
   }
   policy.policies = policies->Clone();
+  // The hours of access: absent or null is no limit. A field that is not a
+  // well-formed list rejects the answer, so that a restriction is never
+  // dropped by a damaged one and the previous hours stay in force.
+  const base::Value* access_windows = dict->Find("access_windows");
+  if (access_windows && !access_windows->is_none()) {
+    policy.access_windows = AccessWindows::Parse(*access_windows);
+    if (!policy.access_windows) {
+      return std::nullopt;
+    }
+  }
   return policy;
 }
 
@@ -165,8 +178,10 @@ void ProfilePolicyProvider::OnLoaded(std::optional<std::string> contents) {
   std::optional<ProfilePolicy> policy =
       stored ? ParseProfilePolicy(*stored) : std::nullopt;
   if (policy) {
+    access_windows_ = policy->access_windows;
     Publish(policy->policies);
   } else {
+    access_windows_.reset();
     Publish(base::DictValue());
   }
 }
@@ -176,6 +191,7 @@ void ProfilePolicyProvider::Apply(const ProfilePolicy& policy) {
   // An answer arriving before the stored one replaces it.
   weak_factory_.InvalidateWeakPtrs();
   loaded_ = true;
+  access_windows_ = policy.access_windows;
   Publish(policy.policies);
   std::optional<std::string> json = base::WriteJson(ToStored(policy));
   if (!json) {

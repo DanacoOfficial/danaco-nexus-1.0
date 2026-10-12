@@ -1,37 +1,66 @@
-# Nexus One (wersja nexus-one2) — instalacja i sprawdzenie
+# Nexus One — Instalacja i sprawdzenie (dla właściciela i administratora)
 
-Dokument dla właściciela i administratora. Instrukcja dla użytkowników: `instalacja-uzytkownik.md`.
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Windows
-1. Uruchom `dist/windows/NexusOneSetup.exe` (wynik `przegladarka/scripts/package-windows.sh`; instalacja dla
-   bieżącego użytkownika, bez uprawnień administratora; instaluje aktualizator i pobiera przeglądarkę z serwera
-   aktualizacji, więc wymaga opublikowanego wydania) albo pełny instalator `NexusOne-<wersja>-win-x64.exe`.
-   Bez certyfikatu Authenticode (BLOCKERS B-05) pakowanie nie tworzy `NexusOneSetup.exe` (oznaczenia aplikacji nie da się
-   dopisać do niepodpisanego pliku) — wtedy instaluje się pełny instalator (czy sam instaluje aktualizator — nie sprawdzono).
-   Instalator nie jest jeszcze podpisany — Windows SmartScreen pokaże ostrzeżenie:
-   „Więcej informacji” → „Uruchom mimo to”. Stare pliki wydań 1001–1004 nazywają się `NexusOne2-…`.
-2. Przeglądarka instaluje się w `%LOCALAPPDATA%\Danaco\Nexus One`; skrót „Nexus One” w menu Start
-   i na pulpicie. Nowsza wersja instaluje się na starszą (dane profilu zostają).
-3. Pierwsze uruchomienie: strona powitalna → „Zaloguj się” → logowanie kontem Danaco Nexus
-   (to samo konto co w aplikacji Nexus) → „Zalogowano”. Od tej chwili:
-   - asystent (nowa karta, panel „Asystent Nexus”) to asystent Nexusa z tą samą historią,
-   - panel „Nexus Cloud” to Twoje pliki Nexusa (przeglądanie, wysyłanie, edycja plików
-     tekstowych, udostępnianie linkiem — także z prawem edycji, hasłem i datą wygaśnięcia;
-     od 1003: nowy folder, zmiana nazwy, przenoszenie, kosz, wersje, ulubione),
-   - panel asystenta ma „Historię” — te same rozmowy co w aplikacji Nexus, z kontynuacją (od 1003);
-     spinacz przy polu rozmowy na nowej karcie dołącza pliki z Cloud albo z komputera,
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Instalacja i sprawdzenie (dla właściciela i administratora) |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | właściciel produktu · administrator IT · wydawca przeglądarki |
+| **Przeznaczenie** | Opisuje instalację wydania nexus-one2 na Windows i Linuksie, sprawdzenie funkcji po zalogowaniu, znane problemy i brakujące platformy. |
+| **Zakres** | instalacja na Windows i Linuksie, funkcje do sprawdzenia po zalogowaniu, znane problemy, czego jeszcze nie ma |
+| **Poza zakresem** | instrukcja użytkownika — [Instalacja i pierwsze uruchomienie](instalacja-uzytkownik.md); instalator MSI dla organizacji — [Wdrożenie firmowe](../przegladarka/docs/wdrozenie-firmowe.md) |
+| **Dokument nadrzędny** | [Dokumentacja Nexus One](README.md) |
+| **Dokumenty powiązane** | [Instalacja i pierwsze uruchomienie](instalacja-uzytkownik.md) · [Wdrożenie firmowe](../przegladarka/docs/wdrozenie-firmowe.md) · [Stan weryfikacji](validation/gates.md) · [Blokady](../BLOCKERS.md) |
+| **Źródła normatywne** | `przegladarka/scripts/package-windows.sh` · `infrastruktura/update-server/README.md` · `infrastruktura/deploy/publish-packages.sh` |
+| **Zasada nadrzędna** | Instalacja na Windows jest niepodpisana do czasu dostarczenia certyfikatu Authenticode; SmartScreen pokazuje wtedy ostrzeżenie. |
+
+---
+
+## Spis treści
+
+1. [Windows](#1-windows)
+2. [Linux (Debian, Ubuntu)](#2-linux-debian-ubuntu)
+3. [Linux (Fedora, RHEL, openSUSE)](#3-linux-fedora-rhel-opensuse)
+4. [Znane problemy](#4-znane-problemy)
+5. [Czego jeszcze nie ma](#5-czego-jeszcze-nie-ma)
+
+---
+
+## 1. Windows
+
+1. Uruchom `dist/windows/NexusOneSetup.exe` (wynik `przegladarka/scripts/package-windows.sh`; instalacja dla bieżącego użytkownika, bez uprawnień administratora; instaluje aktualizator i pobiera przeglądarkę
+   z serwera aktualizacji, więc wymaga opublikowanego wydania) albo pełny instalator `NexusOne-<wersja>-win-x64.exe`. Bez certyfikatu Authenticode ([Blokady](../BLOCKERS.md)) pakowanie nie tworzy
+   `NexusOneSetup.exe`, bo oznaczenia aplikacji nie da się dopisać do niepodpisanego pliku; wtedy instaluje się pełny instalator (czy sam instaluje aktualizator, nie sprawdzono). Instalator nie jest jeszcze podpisany,
+   więc SmartScreen pokaże ostrzeżenie: „Więcej informacji”, potem „Uruchom mimo to”. Stare pliki wydań 1001–1004 nazywają się `NexusOne2-…`.
+2. Przeglądarka instaluje się w `%LOCALAPPDATA%\Danaco\Nexus One`; skrót „Nexus One” pojawia się w menu Start i na pulpicie. Nowsza wersja instaluje się na starszą, a dane profilu zostają.
+3. Pierwsze uruchomienie: strona powitalna, „Zaloguj się”, logowanie kontem Nexus Home (konto z adresem `@nexus.mail.pl`, to samo co w aplikacji Nexus), „Zalogowano”. Od tej chwili działają:
+   - asystent (nowa karta, panel „Asystent Nexus”): asystent Nexusa z tą samą historią,
+   - panel „Nexus Cloud”: pliki Nexusa (przeglądanie, wysyłanie, edycja plików tekstowych, udostępnianie linkiem, także z prawem edycji, hasłem i datą wygaśnięcia; od wydania 1003: nowy folder, zmiana nazwy,
+     przenoszenie, kosz, wersje, ulubione),
+   - „Historia” w panelu asystenta: te same rozmowy co w aplikacji Nexus, z kontynuacją (od wydania 1003); spinacz przy polu rozmowy na nowej karcie dołącza pliki z plików Nexusa albo z komputera,
    - zakładki, hasła i historia synchronizują się między przeglądarkami zalogowanymi tym kontem,
-   - „Incognito” przy polu rozmowy: rozmowa nie zapisuje się w historii Nexusa (w oknie
-     incognito przeglądarki zawsze),
-   - nowa karta pokazuje „Dziś w kalendarzu” (kalendarz konta Nexus) i „Ostatnie w Cloud”,
-     a tryb „Szukaj w plikach” przeszukuje Twoje pliki; u góry stan synchronizacji i miejsca
-     w Cloud,
-   - w pasku adresu `@nexus` + spacja + pytanie zadaje je asystentowi Nexusa (od wersji 1003).
-4. Ustawienia Nexus (ikona koła zębatego na pasku modułów): strona lewa/prawa paska modułów
-   i panelu, ukrywanie paska, zwijanie rozmowy na nowej karcie, ochrona przed niebezpiecznymi
-   stronami, przeglądarka domyślna, motyw ciemny, konto i wylogowanie.
+   - „Incognito” przy polu rozmowy: rozmowa nie zapisuje się w historii Nexusa (w oknie incognito przeglądarki zawsze),
+   - nowa karta pokazuje „Dziś w kalendarzu” (kalendarz konta Nexus) i „Ostatnie w Cloud”, a tryb „Szukaj w plikach” przeszukuje pliki; u góry stan synchronizacji i miejsca w plikach,
+   - w pasku adresu `@nexus`, spacja i pytanie zadają je asystentowi Nexusa (od wydania 1003).
+4. Ustawienia Nexus (ikona koła zębatego na pasku modułów): strona lewa albo prawa paska modułów i panelu, ukrywanie paska, zwijanie rozmowy na nowej karcie, ochrona przed niebezpiecznymi stronami,
+   przeglądarka domyślna, motyw ciemny, konto i wylogowanie.
 
-## Linux (Debian, Ubuntu)
+---
+
+## 2. Linux (Debian, Ubuntu)
+
 Repozytorium apt podpisane kluczem pakietów Nexus One:
 
 ```bash
@@ -42,25 +71,45 @@ sudo apt update && sudo apt install nexus-one
 
 Odcisk klucza: `EE73 FA3A 7192 C7F1 E313  E439 267B 5DB6 40D4 B44E`.
 
-## Linux (Fedora, RHEL, openSUSE)
-Repozytorium dnf/yum, pakiety i indeks podpisane tym samym kluczem:
+---
+
+## 3. Linux (Fedora, RHEL, openSUSE)
+
+Repozytorium dnf, pakiety i indeks podpisane tym samym kluczem:
 
 ```bash
 sudo curl -fsSL -o /etc/yum.repos.d/nexus-one.repo https://api.danaco-nexus.pl/nexus-one2/update/repo/nexus-one.repo
 sudo dnf install nexus-one
 ```
 
-## Znane problemy
-- Jeśli logowanie kończy się stroną Nexusa „Błąd 404 — Tu nic nie ma” na adresie `/oauth/authorize`,
-  to service worker aplikacji Nexus przejmuje przekierowanie logowania (BLOCKERS B-13). Poprawka jest
-  w aplikacji Nexus (`/oauth/` w `denylist` service workera); przeglądarka nic tu nie zmieni. Od ADR-0051
-  wystawcą logowania jest Nexus Home (`danaco-nexus.pl/oauth/authorize`); czy problem nadal występuje na tym
-  adresie, nie sprawdzono.
+---
 
-## Czego jeszcze nie ma
-macOS (kod i skrypty są, brak Maca i konta Apple: BLOCKERS B-09, ADR-0056), Android (kod i skrypty są, nie zbudowano: B-10,
-`docs/android-plan.md`), Windows ARM64 i Linux arm64 (B-17, ADR-0057), podpis instalatora Windows (B-05), Google Safe Browsing
-wymaga klucza Google w konfiguracji budowy. Na Windows aktualizacje automatyczne (ADR-0050) mają kod i skrypty,
-ale nie zostały zbudowane ani sprawdzone w maszynie Windows; do tego czasu nowszą wersję instaluje się ręcznie
-pełnym instalatorem. Na Linuksie aktualizuje `apt upgrade` / `dnf upgrade`. Publiczna instrukcja dla użytkowników
-to strona produktu `danaco-nexus.pl/nexus-one`.
+## 4. Znane problemy
+
+- Jeśli logowanie kończy się stroną Nexusa „Błąd 404 — Tu nic nie ma” na adresie `/oauth/authorize`, to service worker aplikacji Nexus przejmuje przekierowanie logowania. Poprawka jest w aplikacji Nexus
+  (`/oauth/` na liście wykluczeń service workera) i opisana w [Service worker aplikacji Nexus](integration/nexus-service-worker-oauth.md); przeglądarka nic tu nie zmieni. Wystawcą logowania jest Nexus Home
+  (`danaco-nexus.pl/oauth/authorize`); czy problem nadal występuje na tym adresie, nie sprawdzono.
+
+---
+
+## 5. Czego jeszcze nie ma
+
+| Platforma lub funkcja | Stan |
+|---|---|
+| macOS | kod i skrypty są; brak Maca i konta Apple ([Budowa, podpis i notaryzacja na macOS](adr/0056-macos-build-and-signing.md), [Blokady](../BLOCKERS.md)) |
+| Android | kod i skrypty są; nie zbudowano ([Android — plan](android-plan.md)) |
+| Windows ARM64 i Linux arm64 | decyzja o zakresie pierwszego wydania ([Platformy i formaty pierwszego wydania](adr/0057-first-release-platforms.md)) |
+| Podpis instalatora Windows | wymaga certyfikatu ([Blokady](../BLOCKERS.md)) |
+| Google Safe Browsing | wymaga klucza Google w konfiguracji budowy |
+| Aktualizacje automatyczne Windows | kod i skrypty są ([Automatyczne aktualizacje Nexus One na Windows](adr/0050-windows-auto-update.md)), nie zostały zbudowane ani sprawdzone w maszynie Windows; do tego czasu nowszą wersję instaluje się ręcznie pełnym instalatorem |
+| Aktualizacje Linuksa | `apt upgrade` i `dnf upgrade` |
+| Instrukcja dla użytkowników | strona produktu `danaco-nexus.pl/nexus-one` oraz [Instalacja i pierwsze uruchomienie](instalacja-uzytkownik.md) |
+
+---
+
+*Koniec dokumentu. Instalacja i sprawdzenie (dla właściciela i administratora) — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-group.pl*

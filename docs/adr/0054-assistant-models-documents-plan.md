@@ -1,36 +1,78 @@
-# ADR-0054: Asystent w przeglądarce: modele wybiera Nexus, dokumenty jako pliki, plan z uprawnień
+# Nexus One — Asystent w przeglądarce: modele wybiera Nexus, dokumenty jako pliki, plan z uprawnień
 
-- Status: proponowana (akceptuje właściciel; zmiany w kodzie 11.10.2026, gałąź `wyglad-funkcje`); do potwierdzenia przez właściciela: pytanie P-K2 w PRD §7.2
-- Data: 2026-10-11
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Kontekst
-- `ux.md` obiecywał „wybór modelu”, a ADR-0043 mówi „te same modele z Nexusa” (NO-029). Sprawdzono API Nexusa:
-  `POST /api/conversations/{id}/messages` przyjmuje `text`, `file_ids`, `voice` i `kontekst_strony`
-  (`backend/nexus/api/conversations.py`, `SendMessage`); wyboru modelu, dostawcy ani klucza nie ma.
-- Wbudowany podgląd PDF Chromium nie oddaje tekstu stronie, a przeglądarka czytała tylko `document.body.innerText`
-  (NO-028, AI-04).
-- Konto bez planu płatnego dowiadywało się o tym z odpowiedzi 402 przy rozmowie (NO-027, NO-044).
+**Informacje szczegółowe dokumentu:**
 
-## Decyzja
-1. **Wyboru modelu w przeglądarce nie ma.** Dopóki Nexus nie wystawi wyboru w API, `ux.md` mówi to wprost; PRD
-   zostaje bez zmian do decyzji właściciela (PRD §7.2).
-2. **Dokumenty idą do Nexusa jako pliki, tekst z nich czyta Nexus.**
-   - Otwarty PDF: most `getActivePageFile` pobiera dokument ponownie z jego adresu http(s) w procesie przeglądarki
-     (z ciasteczkami profilu, limit 64 MB, wyłącznie na prośbę użytkownika w panelu asystenta); asystent wysyła go do
-     Cloud (`/Nexus One/<nazwa>.pdf`) i do rozmowy (`POST /api/cloud/do-rozmowy`).
-   - Pliki z komputera (PDF, dokumenty biurowe, tekst, CSV): spinacz w polu wiadomości; trafiają do Cloud i
-     dołączają do następnej wiadomości, tak jak na nowej karcie.
-   - Dla stron HTML zostaje tekst strony w `kontekst_strony`.
-   - Pliki lokalne (`file://`) i PDF-y wymagające logowania, którego ciasteczka nie obejmują, nie są obsługiwane:
-     most odpowiada „brak pliku”, asystent pokazuje błąd.
-3. **Plan konta:** `GET /api/nexus-one/uprawnienia` czytany przy otwarciu strony ustawień i co 15 minut
-   (`entitlements.ts`). Konto bez planu widzi „Bez planu”, wyjaśnienie i przycisk „Wybierz plan” prowadzący na
-   `zakup_url` z odpowiedzi. Asystent i nowa karta reagują nadal dopiero na odpowiedź 402 (z przyciskiem planów);
-   odczyt przy starcie w procesie przeglądarki (poza otwartą stroną) nie jest zrobiony.
+| | |
+|---|---|
+| **Tytuł** | Asystent w przeglądarce: modele wybiera Nexus, dokumenty jako pliki, plan z uprawnień |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Proponowana (akceptuje właściciel; zmiany w kodzie z 2026-10-11); do potwierdzenia: pytanie o brak wyboru modelu w przeglądarce (rozdz. 4 [Wymagań produktu](../architecture/prd.md)) |
+| **Odbiorcy** | deweloper · właściciel produktu |
+| **Przeznaczenie** | Ustala, że przeglądarka nie wybiera modelu asystenta, że dokumenty trafiają do Nexusa jako pliki i że plan konta jest odczytywany z uprawnień. |
+| **Zakres** | brak wyboru modelu, przekazywanie dokumentów jako plików, odczyt planu konta |
+| **Poza zakresem** | pozostałe cechy asystenta — [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) · [Wymagania produktu](../architecture/prd.md) · [Doświadczenie użytkownika](../architecture/ux.md) |
+| **Źródła normatywne** | `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` · `przegladarka/webui/src/entitlements.ts` · `przegladarka/webui/src/pages/assistant/` · API rozmów w repozytorium Nexus (`backend/nexus/api/conversations.py`) |
+| **Zasada nadrzędna** | Modele wybiera Nexus; przeglądarka przekazuje tekst, pliki i kontekst strony, a plan konta czyta z uprawnień. |
 
-## Konsekwencje
-- Nowy punkt mostu `getActivePageFile`, test jednostkowy w `nexus_bridge_handler_unittest.cc` napisany, nieuruchomiony.
-- Wymaga, żeby Nexus czytał pliki z rozmowy (tak robi agent: manifest `[Załączone pliki]` w wiadomości); brak
-  obsługi danego typu po stronie Nexusa objawi się odpowiedzią asystenta, nie błędem przeglądarki.
+---
+
+## Spis treści
+
+1. [Kontekst](#1-kontekst)
+2. [Decyzja](#2-decyzja)
+3. [Konsekwencje](#3-konsekwencje)
+
+---
+
+## 1. Kontekst
+
+- Opis doświadczenia użytkownika obiecywał „wybór modelu”, a decyzja [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md)
+  mówi „te same modele z Nexusa”. Sprawdzono API Nexusa: `POST /api/conversations/{id}/messages` przyjmuje `text`, `file_ids`, `voice`
+  i `kontekst_strony` (`backend/nexus/api/conversations.py`, `SendMessage`); wyboru modelu, dostawcy ani klucza nie ma.
+- Wbudowany podgląd PDF Chromium nie oddaje tekstu stronie, a przeglądarka czytała tylko `document.body.innerText`.
+- Konto bez planu płatnego dowiadywało się o tym z odpowiedzi 402 przy rozmowie.
+
+---
+
+## 2. Decyzja
+
+| Obszar | Rozstrzygnięcie |
+|---|---|
+| Model | wyboru modelu w przeglądarce nie ma; dopóki Nexus nie wystawi wyboru w API, [Doświadczenie użytkownika](../architecture/ux.md) mówi to wprost, a wymagania produktu zostają bez zmian do decyzji właściciela |
+| Otwarty PDF | mostek `getActivePageFile` pobiera dokument ponownie z jego adresu http(s) w procesie przeglądarki (z ciasteczkami profilu, limit 64 MB, wyłącznie na prośbę użytkownika w panelu asystenta); asystent wysyła go do plików Nexusa (`/Nexus One/<nazwa>.pdf`) i do rozmowy (`POST /api/cloud/do-rozmowy`) |
+| Pliki z komputera | PDF, dokumenty biurowe, tekst i CSV: spinacz w polu wiadomości; pliki trafiają do plików Nexusa i dołączają do następnej wiadomości, tak jak na nowej karcie |
+| Strony HTML | tekst strony w `kontekst_strony` |
+| Ograniczenia | pliki lokalne (`file://`) i PDF-y wymagające logowania, którego ciasteczka nie obejmują, nie są obsługiwane: mostek odpowiada „brak pliku”, a asystent pokazuje błąd |
+| Plan konta | `GET /api/nexus-one/uprawnienia` czytany przy otwarciu strony ustawień i co 15 minut (`entitlements.ts`); konto bez planu widzi „Bez planu”, wyjaśnienie i przycisk „Wybierz plan” prowadzący na `zakup_url` z odpowiedzi; asystent i nowa karta reagują nadal dopiero na odpowiedź 402 (z przyciskiem planów); odczyt przy starcie w procesie przeglądarki, poza otwartą stroną, nie jest zrobiony |
+
+---
+
+## 3. Konsekwencje
+
+- Nowy punkt mostka `getActivePageFile` ma test jednostkowy w `nexus_bridge_handler_unittest.cc`, napisany i nieuruchomiony.
+- Nexus musi czytać pliki z rozmowy (agent robi to przez manifest `[Załączone pliki]` w wiadomości); brak obsługi danego typu po stronie
+  Nexusa objawi się odpowiedzią asystenta, a nie błędem przeglądarki.
 - Odczyt planu na stronie ustawień wymagał dopisania `nexus-settings` do listy stron z dostępem do sieci
-  (ADR-0053, pkt 6).
+  ([Dostęp paneli WebUI Nexus do sieci](0035-webui-network-access.md)).
+
+---
+
+*Koniec dokumentu. Asystent w przeglądarce: modele wybiera Nexus, dokumenty jako pliki, plan z uprawnień — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

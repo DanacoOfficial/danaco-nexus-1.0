@@ -19,9 +19,9 @@ index 32b047fd1ff48a6cf7a3a82c902b21e69ff3aa06..2714126ab21990b8df4a431b1d2fcaf7
  
    // Tabstrip comes basically last because it should be before toolbar in the
    // focus order but also needs to paint on top of everything.
-@@ -1139,6 +1142,7 @@ BrowserView::~BrowserView() {
+@@ -1156,6 +1159,7 @@ BrowserView::~BrowserView() {
    vertical_tab_strip_bottom_corner_ = nullptr;
-   organizer_panel_container_ = nullptr;
+   organizer_tray_ = nullptr;
    side_panel_ = nullptr;
 +  nexus_module_rail_ = nullptr;
  

@@ -1,32 +1,81 @@
+# Nexus One — Serwer Sync jako moduł konta w osobnym procesie
+
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Serwer Sync jako moduł konta w osobnym procesie |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Przyjęta (2026-09-29) |
+| **Odbiorcy** | deweloper · administrator usług |
+| **Przeznaczenie** | Ustala miejsce serwera Sync w kodzie: moduł wspólnego projektu z fasadą konta, uruchamiany jako osobny proces. |
+| **Zakres** | porównanie wariantów umiejscowienia, punkty wejścia, wspólna baza |
+| **Poza zakresem** | protokół Sync — [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md); wdrożenie kontenerów — [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md) · [Nexus Sync](../../sync/docs/sync.md) · [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) |
+| **Źródła normatywne** | `sync/apps/api/src/main.ts` · `sync/apps/api/src/sync-main.ts` · `sync/apps/api/src/sync/` · `infrastruktura/deploy/stos/compose.yaml` |
+| **Zasada nadrzędna** | Sync i fasada konta dzielą kod, bazę i klucze, a działają w osobnych procesach. |
+
 ---
-status: accepted
-date: 2026-09-29
-decision-makers: Nexus One Engineering
+
+## Spis treści
+
+1. [Kontekst i problem](#1-kontekst-i-problem)
+2. [Rozważane warianty](#2-rozważane-warianty)
+3. [Decyzja](#3-decyzja)
+4. [Konsekwencje](#4-konsekwencje)
+
 ---
 
-# ADR-0012. Serwer Sync jako moduł `nexus-account`, wdrażany jako osobny proces
+## 1. Kontekst i problem
 
-## Kontekst i problem
+Serwer Sync ([Serwer protokołu Chromium Sync](0005-sync-protocol-server.md)) potrzebuje tożsamości konta i urządzeń
+oraz ma inny profil obciążenia niż fasada konta: częste, małe żądania protobuf i długie odpytywanie `GET_UPDATES`.
 
-Serwer Sync (ADR-0005) potrzebuje tożsamości konta i urządzeń (Account) oraz ma inny profil obciążenia
-(częste, małe żądania protobuf; długie odpytywanie `GET_UPDATES`).
+---
 
-## Rozważane warianty
+## 2. Rozważane warianty
 
-| Kryterium | Moduł w `nexus-account`, jeden proces | Moduł w `nexus-account`, osobny punkt wejścia | Osobne repozytorium/usługa |
+| Kryterium | Moduł fasady konta, jeden proces | Moduł fasady konta, osobny punkt wejścia | Osobne repozytorium i usługa |
 |---|---|---|---|
-| Dostęp do kont/urządzeń | bezpośredni | bezpośredni (wspólny kod, osobny proces) | przez API |
+| Dostęp do kont i urządzeń | bezpośredni | bezpośredni (wspólny kod, osobny proces) | przez interfejs sieciowy |
 | Niezależne skalowanie | nie | tak | tak |
-| Transakcja „usuń konto + dane sync” | jedna | jedna (ta sama baza, schemat `sync`) | rozproszona |
-| Liczba repozytoriów | 6 | 6 | 7 (niezgodne ze strukturą zlecenia) |
+| Transakcja „usuń konto i dane Sync” | jedna | jedna (ta sama baza, schemat `sync`) | rozproszona |
+| Liczba repozytoriów | bez zmian | bez zmian | o jedno więcej |
 
-## Decyzja
+---
 
-Wariant środkowy: kod w `sync/src/sync/` (schemat bazy `sync`), dwa punkty wejścia:
-`main.ts` (API kont) i `sync-main.ts` (endpoint `/chrome-sync/command`), osobne Deploymenty w Helm
-i osobne HPA (Helm usunięty decyzją właściciela z 12.10.2026, ADR-0040; dwa procesy działają dziś w osobnych kontenerach Compose). Tokeny dostępu weryfikowane lokalnie przez JWKS, bez wywołań sieciowych.
+## 3. Decyzja
 
-## Konsekwencje
+Wybrano wariant środkowy: kod w `sync/apps/api/src/sync/` (schemat bazy `sync`) i dwa punkty wejścia:
+`main.ts` (fasada konta Gaia, port `PORT`) oraz `sync-main.ts` (punkt `/chrome-sync/command`, port `SYNC_PORT`).
+Oba procesy działają w osobnych kontenerach stosu Docker Compose (`account-api` i `account-sync`).
+Tokeny dostępu są weryfikowane lokalnie przez JWKS, bez wywołań sieciowych.
 
-- Dobre: skalowanie Sync niezależne od logowania; usunięcie konta (RODO) usuwa dane sync w jednej transakcji.
-- Złe: wspólna baza — obciążenie Sync wpływa na Account; łagodzone osobną pulą połączeń i repliką odczytu.
+---
+
+## 4. Konsekwencje
+
+- Skalowanie Sync jest niezależne od fasady konta, a usunięcie konta kasuje dane Sync w jednej transakcji
+  ([Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md)).
+- Wspólna baza oznacza, że obciążenie Sync wpływa na fasadę konta; łagodzi to osobna pula połączeń.
+
+---
+
+*Koniec dokumentu. Serwer Sync jako moduł konta w osobnym procesie — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

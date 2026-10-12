@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Buduje instalator MSI Nexus One dla organizacji z instalatora przeglądarki (mini_installer.exe).
+Buduje instalator MSI Nexus One dla organizacji z instalatora przeglądarki (mini_installer.exe) i instalatora aktualizatora (UpdaterSetup.exe).
 
 .DESCRIPTION
 Uruchamiany na runnerze Windows z WiX Toolset 4 (wix.exe) i, do podpisu, signtool.exe. Wersja MSI to
@@ -10,6 +10,7 @@ Podpis (Authenticode) wymaga certyfikatu w magazynie runnera; bez parametru -Odc
 niepodpisany.
 
 .PARAMETER InstalatorPrzegladarki  Ścieżka mini_installer.exe z budowy win-x64.
+.PARAMETER InstalatorAktualizatora Ścieżka UpdaterSetup.exe z budowy win-x64 (bez oznaczenia; osadzany w MSI, ADR-0076).
 .PARAMETER PlikWersji              Ścieżka overrides/chrome/VERSION.
 .PARAMETER Wyjscie                 Katalog wynikowy (domyślnie bieżący).
 .PARAMETER OdciskCertyfikatu       Odcisk SHA-1 certyfikatu podpisu kodu; pusty — bez podpisu.
@@ -18,6 +19,7 @@ niepodpisany.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$InstalatorPrzegladarki,
+    [Parameter(Mandatory)][string]$InstalatorAktualizatora,
     [Parameter(Mandatory)][string]$PlikWersji,
     [string]$Wyjscie = (Get-Location).Path,
     [string]$OdciskCertyfikatu = '',
@@ -34,6 +36,9 @@ function Read-VersionField([string[]]$Lines, [string]$Name) {
 
 if (-not (Test-Path -LiteralPath $InstalatorPrzegladarki -PathType Leaf)) {
     throw "Nie znaleziono instalatora przeglądarki: $InstalatorPrzegladarki"
+}
+if (-not (Test-Path -LiteralPath $InstalatorAktualizatora -PathType Leaf)) {
+    throw "Nie znaleziono instalatora aktualizatora: $InstalatorAktualizatora"
 }
 $lines = Get-Content -LiteralPath $PlikWersji
 $major = Read-VersionField $lines 'MAJOR'
@@ -52,6 +57,7 @@ $sciezkaMsi = Join-Path $Wyjscie "nexus-one-$wersjaPrzegladarki-x64.msi"
     -d "ProductVersion=$wersjaMsi" `
     -d "WersjaPrzegladarki=$wersjaPrzegladarki" `
     -d "InstalatorPrzegladarki=$InstalatorPrzegladarki" `
+    -d "InstalatorAktualizatora=$InstalatorAktualizatora" `
     -o $sciezkaMsi (Join-Path $PSScriptRoot 'nexus-one.wxs')
 if ($LASTEXITCODE -ne 0) { throw "wix build zakończył się kodem $LASTEXITCODE." }
 

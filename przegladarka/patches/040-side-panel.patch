@@ -3,9 +3,9 @@ index 0e9128249b48cffcceb0dbf358b1804977986a51..f12a675b64e0be471d23278bbfaf5c09
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
 @@ -293,6 +293,13 @@
- #define IDC_SHOW_READING_MODE_KEYBOARD 40303
  #define IDC_SHOW_TABS_FROM_OTHER_DEVICES_SIDE_PANEL 40304
  #define IDC_CHROME_ENTERPRISE_RELEASE_NOTES 40305
+ #define IDC_SHOW_TTC_MENU 40306
 +// Nexus One sidebar (ADR-0026).
 +#define IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL 49902
 +#define IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL 49903
@@ -67,10 +67,10 @@ diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_ac
 index 73053a0a02b258ea1e21abdc2c4ee30469b54589..023c71007b7856737df77b5690ff53c36ca77092 100644
 --- a/chrome/browser/ui/browser_actions.cc
 +++ b/chrome/browser/ui/browser_actions.cc
-@@ -55,8 +55,11 @@
- #include "components/saved_tab_groups/public/tab_group_sync_service.h"
+@@ -59,8 +59,11 @@
  #include "components/search_engines/ai_mode_button_config.h"
  #include "components/search_engines/ai_mode_button_service.h"
+ #include "components/tab_groups/tab_group_id.h"
 +#include "components/vector_icons/vector_icons.h"
  #include "content/public/browser/web_contents.h"
  #include "content/public/common/page_zoom.h"
@@ -78,7 +78,7 @@ index 73053a0a02b258ea1e21abdc2c4ee30469b54589..023c71007b7856737df77b5690ff53c3
 +#include "nexus/app/vector_icons/vector_icons.h"
  #include "ui/base/interaction/element_identifier.h"
  #include "ui/base/interaction/element_tracker.h"
- #if BUILDFLAG(IS_MAC)
+ #include "ui/base/window_open_disposition.h"
 @@ -402,6 +405,67 @@ void BrowserActions::InitializeSidePanelActions() {
                                                          : kReadingListOldIcon,
                        kActionSidePanelShowReadingList, bwi, true)
@@ -159,9 +159,9 @@ index e366925102783c4ec00f5ef2366b694b30b9eee9..199a15cbdc09d3d2e1749d909a3c682d
  #include "chrome/browser/ui/singleton_tabs.h"
  #include "chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt_manager.h"
  #include "chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt_prefs.h"
-@@ -1242,6 +1243,32 @@ void BrowserCommandController::HandleCommandWithDisposition(
-       browser_->GetFeatures().side_panel_ui()->Show(
-           SidePanelEntryId::kBookmarks, SidePanelOpenTrigger::kAppMenu);
+@@ -1260,6 +1261,32 @@ void BrowserCommandController::HandleCommandWithDisposition(
+       SidePanelUI::From(browser_)->Show(SidePanelEntryId::kBookmarks,
+                                         SidePanelOpenTrigger::kAppMenu);
        break;
 +    // Nexus One sidebar (ADR-0026).
 +    // Ctrl+Shift+. and the assistant entry toggle the sidebar.
@@ -169,20 +169,20 @@ index e366925102783c4ec00f5ef2366b694b30b9eee9..199a15cbdc09d3d2e1749d909a3c682d
 +      nexus::ToggleNexusSidebar(browser_);
 +      break;
 +    case IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL:
-+      browser_->GetFeatures().side_panel_ui()->Show(
-+          SidePanelEntryId::kNexusCloud, SidePanelOpenTrigger::kAppMenu);
++      SidePanelUI::From(browser_)->Show(SidePanelEntryId::kNexusCloud,
++                                        SidePanelOpenTrigger::kAppMenu);
 +      break;
 +    case IDC_SHOW_NEXUS_COLLECTIONS_SIDE_PANEL:
-+      browser_->GetFeatures().side_panel_ui()->Show(
-+          SidePanelEntryId::kNexusCollections, SidePanelOpenTrigger::kAppMenu);
++      SidePanelUI::From(browser_)->Show(SidePanelEntryId::kNexusCollections,
++                                        SidePanelOpenTrigger::kAppMenu);
 +      break;
 +    case IDC_SHOW_NEXUS_NOTES_SIDE_PANEL:
-+      browser_->GetFeatures().side_panel_ui()->Show(
-+          SidePanelEntryId::kNexusNotes, SidePanelOpenTrigger::kAppMenu);
++      SidePanelUI::From(browser_)->Show(SidePanelEntryId::kNexusNotes,
++                                        SidePanelOpenTrigger::kAppMenu);
 +      break;
 +    case IDC_SHOW_NEXUS_HISTORY_SIDE_PANEL:
-+      browser_->GetFeatures().side_panel_ui()->Show(
-+          SidePanelEntryId::kNexusHistory, SidePanelOpenTrigger::kAppMenu);
++      SidePanelUI::From(browser_)->Show(SidePanelEntryId::kNexusHistory,
++                                        SidePanelOpenTrigger::kAppMenu);
 +      break;
 +    case IDC_SHOW_NEXUS_SETTINGS:
 +      ShowSingletonTab(webui::GetBrowserForOpeningWebUi(browser_),
@@ -279,8 +279,8 @@ index f949b9ea7c142ac6c823333776d7ae0909d2a04f..b5a9e23593c6a5edb54753ebe024cc3e
  #include "extensions/buildflags/buildflags.h"
  #include "printing/buildflags/buildflags.h"
  #include "ui/webui/buildflags.h"
-@@ -249,6 +250,9 @@ void RegisterChromeWebUIConfigs() {
-   ash::RegisterAshChromeWebUIConfigs();
+@@ -262,6 +263,9 @@ void RegisterChromeWebUIConfigs() {
+   }
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
 +  // Nexus One sidebar pages (ADR-0026).
