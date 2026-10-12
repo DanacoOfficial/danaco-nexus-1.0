@@ -12,6 +12,10 @@ Wpisy prowadzi się ręcznie na podstawie historii commitów w konwencji Convent
 - Natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home ([Natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home](../docs/adr/0070-immediate-account-erasure.md)) oraz odbiór wylogowania kanałem zwrotnym
   ([Odbiorca wylogowania jednokrotnego (back-channel logout) w Sync](../docs/adr/0063-backchannel-logout-receiver-in-sync.md)).
 
+### Zmienione
+
+- Kopia definicji protokołu Chromium Sync i wygenerowane klasy odświeżone do Chromium 156.0.8078.25 (nowe pola opcjonalne i nowy plik specyfikacji; `autofill_offer` i `web_apk` oznaczone jako wycofane przez Chromium) ([Przejście na Chromium 156.0.8078.25](../docs/adr/0073-chromium-156.md)).
+
 ### Usunięto
 
 - Rejestracja, logowanie hasłem, MFA, tożsamości zewnętrzne, subskrypcje i portal webowy: konta prowadzi wyłącznie Nexus Home ([Konta wyłącznie w Nexus Home](../docs/adr/0051-accounts-only-in-nexus-home.md)).

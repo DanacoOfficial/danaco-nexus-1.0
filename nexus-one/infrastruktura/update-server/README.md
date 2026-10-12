@@ -24,7 +24,7 @@ Autor wydań (wpisy w `releases.json`), administrator usług (klucze, lista zagr
 |---|---|---|---|
 | `README.md` | ten wykaz i opis serwera | człowiek | tak |
 | `src/` | kod serwera: `main.ts`, `server.ts`, `config.ts`, `cup.ts`, `omaha.ts`, `intake.ts`, `threats.ts`, `update-threats.ts` | człowiek | tak |
-| `test/` | testy Vitest: `config`, `cup`, `omaha`, `server`, `threats` | człowiek | tak |
+| `test/` | testy Vitest: `config`, `cup`, `omaha`, `server` (w tym pliki wydań, zakresy bajtów i `HEAD`), `threats` | człowiek | tak |
 | `Dockerfile` | obraz `nexus-update-server` | człowiek | tak |
 | `nexus-one-pakiety.asc` | publiczny klucz OpenPGP repozytoriów apt i dnf | skrypt wydań | tak |
 | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | zależności i polityki łańcucha dostaw pnpm ([Polityki łańcucha dostaw pnpm](../../docs/adr/0036-pnpm-supply-chain-policies.md)) | pnpm | tak |
@@ -41,7 +41,7 @@ Autor wydań (wpisy w `releases.json`), administrator usług (klucze, lista zagr
 | `GET /healthz` | stan |
 | `GET /protection/hosts.txt` | lista zagrożeń dla ochrony przeglądarki; bez listy odpowiedź 503 |
 | `POST /protection/report` | zgłoszenie błędnie zablokowanego hosta |
-| `GET /repo/*` | repozytoria apt i dnf oraz pliki wydań (katalog tylko do odczytu) |
+| `GET /repo/*`, `HEAD /repo/*` | pliki katalogu wydań (tylko do odczytu): repozytoria apt i dnf, instalatory Windows, plik APK; obsługa pojedynczego zakresu bajtów (`Range`, odpowiedź 206 albo 416), by telefon mógł wznowić pobieranie. Do wydania Linuksa brama odpowiada 404 na ścieżki Linuksa ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../docs/adr/0078-package-repository-not-public.md)) |
 
 ## 2. Konfiguracja
 
@@ -55,6 +55,7 @@ Zmienne środowiskowe walidowane przy starcie.
 | `PORT`, `HOST`, `SERVER_NAME` | nasłuch i nazwa w odpowiedziach |
 | `THREAT_LIST_FILE` | lista zagrożeń wystawiana pod `GET /protection/hosts.txt`; bez niej punkt odpowiada 503 |
 | `THREAT_EXCEPTIONS_FILE` | opcjonalnie: hosty potwierdzone jako błędnie wpisane na listę (jeden w wierszu), pomijane przez `update-threats` |
+| `REPO_DIR` | katalog wydań podawany pod `/repo/` (w stosie `/repo`, tylko do odczytu); bez zmiennej `/repo/` odpowiada 404 |
 
 Wybór wydania: ta sama platforma i architektura, kanał nie bardziej eksperymentalny niż kanał klienta (`stable` ⊂ `beta` ⊂ `dev`), zgodność z `targetversionprefix`, wersja nowsza od zainstalowanej; wycofanie tylko przy
 `rollback_allowed` z prefiksem. Wydania oznaczone `pulled` nie są oferowane.

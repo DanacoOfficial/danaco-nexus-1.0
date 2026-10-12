@@ -72,8 +72,10 @@
     </StandardDirectory>
 
     <!-- Schemat nexus: odnośnik nexus://nexus-newtab/?open=<adres> z aplikacji Nexus otwiera przeglądarkę
-         (docs/integration/przenikanie-aplikacji.md). Ścieżka wynika z kCompanyPathName i kProductPathName łatki 120
-         dla instalacji na komputer; do sprawdzenia na pierwszej zbudowanej instalacji. -->
+         (docs/integration/przenikanie-aplikacji.md). Ten sam klucz zapisuje instalator Chromium (łatka 120:
+         direct_launch_url_scheme = "nexus"); składnik MSI zapewnia go także wtedy, gdy rejestracja instalatora
+         nie ruszy. Ścieżka wynika z kCompanyPathName i kProductPathName łatki 120 dla instalacji na komputer;
+         do sprawdzenia na pierwszej zbudowanej instalacji. -->
     <Component Id="SchematNexus" Directory="KatalogFirmy" Guid="*" Bitness="always64">
       <RegistryKey Root="HKLM" Key="Software\Classes\nexus">
         <RegistryValue Type="string" Value="URL:Nexus One" KeyPath="yes" />

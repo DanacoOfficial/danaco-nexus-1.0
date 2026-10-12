@@ -18,13 +18,13 @@
 | **Tytuł** | Instalacja i pierwsze uruchomienie |
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | użytkownik |
-| **Przeznaczenie** | Instruuje użytkownika, jak zainstalować Nexus One na Windows i Linuksie, jak się zalogować i co zrobić, gdy logowanie się nie udaje. |
-| **Zakres** | instalacja na Windows, w Debianie i Ubuntu, w Fedorze, RHEL i openSUSE, na pozostałych dystrybucjach, pierwsze uruchomienie, problem z logowaniem |
+| **Przeznaczenie** | Instruuje użytkownika, jak zainstalować Nexus One na Windows i Androidzie (pierwsze wydanie), jak się zalogować i co zrobić, gdy logowanie się nie udaje. |
+| **Zakres** | instalacja na Windows i Androidzie, stan Linuksa i macOS, pierwsze uruchomienie, problem z logowaniem |
 | **Poza zakresem** | instalacja dla właściciela i administratora — [Instalacja i sprawdzenie](instalacja-wlasciciel.md); wdrożenie firmowe — [Wdrożenie firmowe](../przegladarka/docs/wdrozenie-firmowe.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](README.md) |
-| **Dokumenty powiązane** | [Instalacja i sprawdzenie](instalacja-wlasciciel.md) · [Konto przeglądarki to konto Nexus Home](adr/0072-browser-account-is-the-home-account.md) · [Brak formatu AppImage](adr/0052-no-appimage.md) |
-| **Źródła normatywne** | `infrastruktura/update-server/README.md` · `przegladarka/build/linux/` · `przegladarka/scripts/package-windows.sh` |
-| **Zasada nadrzędna** | Pakiety pojawiają się na stronie produktu w Nexus Home po opublikowaniu wydania; do tego czasu adresy w instrukcji nie wskazują gotowych plików. |
+| **Dokumenty powiązane** | [Instalacja i sprawdzenie](instalacja-wlasciciel.md) · [Konto przeglądarki to konto Nexus Home](adr/0072-browser-account-is-the-home-account.md) · [Platformy i formaty pierwszego wydania](adr/0057-first-release-platforms.md) · [Android: plan i stan](android-plan.md) |
+| **Źródła normatywne** | `infrastruktura/update-server/README.md` · `przegladarka/scripts/package-windows.sh` · `infrastruktura/deploy/publish-android.sh` |
+| **Zasada nadrzędna** | Pliki instalacyjne pojawiają się na stronie produktu w Nexus Home po opublikowaniu wydania; instrukcja nie podaje adresów plików ani repozytoriów, których strona jeszcze nie oferuje. |
 
 ---
 
@@ -32,18 +32,16 @@
 
 1. [Przed instalacją](#1-przed-instalacją)
 2. [Windows](#2-windows)
-3. [Linux (Debian, Ubuntu)](#3-linux-debian-ubuntu)
-4. [Linux (Fedora, RHEL, openSUSE)](#4-linux-fedora-rhel-opensuse)
-5. [Inne dystrybucje Linuksa](#5-inne-dystrybucje-linuksa)
-6. [Pierwsze uruchomienie](#6-pierwsze-uruchomienie)
-7. [Gdy logowanie się nie udaje](#7-gdy-logowanie-się-nie-udaje)
-8. [macOS i Android](#8-macos-i-android)
+3. [Android](#3-android)
+4. [Linux i macOS](#4-linux-i-macos)
+5. [Pierwsze uruchomienie](#5-pierwsze-uruchomienie)
+6. [Gdy logowanie się nie udaje](#6-gdy-logowanie-się-nie-udaje)
 
 ---
 
 ## 1. Przed instalacją
 
-Pakiety pojawią się na stronie produktu w Nexus Home po opublikowaniu wydania; do tego czasu adresy poniżej nie wskazują jeszcze gotowych plików. Do logowania potrzebne jest konto
+Pliki instalacyjne pojawią się na stronie produktu w Nexus Home po opublikowaniu wydania; do tego czasu strona pokazuje pobieranie jako niedostępne. Do logowania potrzebne jest konto
 Nexus z adresem `@nexus.mail.pl`, które zakłada się w Nexus Home.
 
 ---
@@ -52,43 +50,29 @@ Nexus z adresem `@nexus.mail.pl`, które zakłada się w Nexus Home.
 
 1. Pobierz instalator ze strony produktu i sprawdź jego sumę SHA-256 z wykazu na stronie.
 2. Uruchom instalator. Instalacja jest dla bieżącego użytkownika i nie wymaga uprawnień administratora; skrót „Nexus One” pojawi się w menu Start.
-3. Dopóki instalator nie jest podpisany certyfikatem wydawcy, Windows SmartScreen pokaże ostrzeżenie. Wybierz „Więcej informacji”, a potem „Uruchom mimo to”, jeśli suma SHA-256 pliku zgadza się z wykazem.
+3. Jeśli Windows SmartScreen pokaże ostrzeżenie (nowy wydawca nie ma jeszcze reputacji), wybierz „Więcej informacji”, a potem „Uruchom mimo to”, gdy suma SHA-256 pliku zgadza się z wykazem.
 4. Po instalacji przeglądarka aktualizuje się sama.
 
 ---
 
-## 3. Linux (Debian, Ubuntu)
+## 3. Android
 
-Linux nie należy do pierwszego wydania (Windows x64 i Android, [Platformy i formaty pierwszego wydania](adr/0057-first-release-platforms.md)); opublikowane repozytorium działa, ale zawiera starsze wydania, a strona produktu Linuksa nie oferuje.
-
-```bash
-curl -fsSL https://api.danaco-nexus.pl/nexus-one2/update/repo/nexus-one.asc | sudo gpg --dearmor -o /usr/share/keyrings/nexus-one.gpg
-echo "deb [signed-by=/usr/share/keyrings/nexus-one.gpg] https://api.danaco-nexus.pl/nexus-one2/update/repo stable main" | sudo tee /etc/apt/sources.list.d/nexus-one.list
-sudo apt update && sudo apt install nexus-one
-```
-
-Odcisk klucza pakietów: `EE73 FA3A 7192 C7F1 E313  E439 267B 5DB6 40D4 B44E`. Aktualizacje przychodzą z `apt upgrade`.
+1. Na stronie produktu w Nexus Home wybierz kartę „Android”. Gdy aplikacja jest w Google Play, otwórz ją tam przyciskiem „Otwórz w Google Play”; plik APK ze strony służy do instalacji ręcznej.
+2. Plik APK: pobierz go i sprawdź jego sumę SHA-256 z wykazu na stronie. Telefon poprosi o zgodę na instalację aplikacji z przeglądarki, z której pobrano plik; zgodę można cofnąć po instalacji.
+3. Aplikacja z Google Play i plik APK ze strony są podpisane różnymi kluczami, więc jedno nie aktualizuje drugiego: zostań przy jednym źródle albo odinstaluj aplikację przed zmianą.
+4. Aplikację z Google Play aktualizuje Google Play. Plik APK zainstalowany ręcznie wymienia się ręcznie, przez pobranie nowego pliku ze strony.
 
 ---
 
-## 4. Linux (Fedora, RHEL, openSUSE)
+## 4. Linux i macOS
 
-```bash
-sudo curl -fsSL -o /etc/yum.repos.d/nexus-one.repo https://api.danaco-nexus.pl/nexus-one2/update/repo/nexus-one.repo
-sudo dnf install nexus-one
-```
-
-Aktualizacje przychodzą z `dnf upgrade`.
+Linux i macOS nie należą do pierwszego wydania (Windows x64 i Android, [Platformy i formaty pierwszego wydania](adr/0057-first-release-platforms.md)); pakiety Linuksa (`.deb`, `.rpm`, archiwum `.tar.xz`) pojawią się
+na stronie produktu z jego wydaniem, razem z poleceniem dodającym repozytorium. Repozytorium apt i dnf nie jest dostępne publicznie do tego czasu ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](adr/0078-package-repository-not-public.md)).
+Format AppImage nie jest dostarczany ([Brak formatu AppImage](adr/0052-no-appimage.md)).
 
 ---
 
-## 5. Inne dystrybucje Linuksa
-
-Pobierz archiwum `.tar.xz` ze strony produktu i rozpakuj je do `/opt`. Aktualizacje wymagają ponownego pobrania archiwum. Format AppImage nie jest dostarczany ([Brak formatu AppImage](adr/0052-no-appimage.md)).
-
----
-
-## 6. Pierwsze uruchomienie
+## 5. Pierwsze uruchomienie
 
 1. Konto zakłada się w Nexus Home, nie w przeglądarce: przy rejestracji powstaje konto z adresem `@nexus.mail.pl`, które jest jednocześnie kontem, skrzynką e-mail i kontem przeglądarki, a przy rejestracji
    wybierasz plan. Na stronie powitalnej wybierz „Załóż konto” (otwiera rejestrację w Nexus Home) albo, jeśli masz już konto, „Zaloguj się”.
@@ -98,15 +82,9 @@ Pobierz archiwum `.tar.xz` ze strony produktu i rozpakuj je do `/opt`. Aktualiza
 
 ---
 
-## 7. Gdy logowanie się nie udaje
+## 6. Gdy logowanie się nie udaje
 
 Jeśli po wyborze „Zaloguj się” widzisz stronę „Błąd 404” na adresie `/oauth/authorize`, napisz do wsparcia z podaniem wersji przeglądarki (`nexus://version`).
-
----
-
-## 8. macOS i Android
-
-Wersje na macOS i Androida są w przygotowaniu.
 
 ---
 

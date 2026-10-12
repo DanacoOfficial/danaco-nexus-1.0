@@ -46,7 +46,7 @@
 ## 1. Kontekst systemu
 
 Nexus One należy do pakietu Danaco Nexus: konto, asystent, pliki i kalendarz to usługi Nexusa i Nexus Home, a Nexus One wdraża tylko usługi wynikające z protokołów Chromium: fasadę konta Gaia z wymianą
-tokenu Nexus Home na sesję Sync, serwer Sync i serwer aktualizacji (Omaha 4 z CUP, lista zagrożeń, repozytoria apt i dnf) na serwerze `danaco-nexus` przez systemd i Docker Compose
+tokenu Nexus Home na sesję Sync, serwer Sync i serwer aktualizacji (Omaha 4 z CUP, lista zagrożeń, pliki wydań: instalatory Windows, plik APK, repozytoria apt i dnf niepubliczne do wydania Linuksa) na serwerze `danaco-nexus` przez systemd i Docker Compose
 ([Usługi na przedsionku i produkcji Danaco Nexus oraz jedno logowanie](../adr/0046-nexus-one2-staging-services.md)).
 
 ```mermaid

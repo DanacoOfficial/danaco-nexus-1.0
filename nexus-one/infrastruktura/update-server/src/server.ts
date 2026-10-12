@@ -11,7 +11,8 @@ import { isOnList, parseEntry, parseHostList, type ThreatListFile } from './thre
 /**
  * HTTP front of the update server: POST /service/update2/json (Omaha 4, CUP-signed),
  * POST /cr/report and /log/ (intake), GET /protection/hosts.txt, POST /protection/report
- * {"host"} (a listed host is wrongly blocked), GET /repo/ (apt), GET /healthz.
+ * {"host"} (a listed host is wrongly blocked), GET and HEAD /repo/ (release files, byte ranges),
+ * GET /healthz.
  * Errors are RFC 9457 problem documents.
  */
 
@@ -21,8 +22,34 @@ const REPO_TYPES: Record<string, string> = {
   '.asc': 'application/pgp-keys',
   '.gz': 'application/gzip',
   '.xz': 'application/x-xz',
+  '.apk': 'application/vnd.android.package-archive',
   '': 'text/plain; charset=utf-8',
 };
+
+/**
+ * The byte range a `Range` header asks of a file of `size` bytes (RFC 9110, one range only):
+ * `undefined` when the whole file is to be sent (no header, a unit other than bytes, several ranges
+ * or a malformed one), `'unsatisfiable'` when the range lies beyond the end. A phone resumes an
+ * interrupted download of the APK this way instead of starting over.
+ */
+export function parseByteRange(
+  header: string | undefined,
+  size: number,
+): { start: number; end: number } | 'unsatisfiable' | undefined {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header?.trim() ?? '');
+  if (!match || (match[1] === '' && match[2] === '')) return undefined;
+  if (match[1] === '') {
+    // A suffix: the last N bytes.
+    const length = Number(match[2]);
+    if (length === 0 || size === 0) return 'unsatisfiable';
+    return { start: Math.max(size - length, 0), end: size - 1 };
+  }
+  const start = Number(match[1]);
+  const end = match[2] === '' ? size - 1 : Math.min(Number(match[2]), size - 1);
+  if (match[2] !== '' && Number(match[2]) < start) return undefined;
+  if (start >= size) return 'unsatisfiable';
+  return { start, end };
+}
 
 export const MAX_BODY_BYTES = 256 * 1024;
 export const MAX_REPORT_BYTES = 8 * 1024 * 1024;
@@ -41,7 +68,7 @@ export interface ServerOptions {
   serverName: string;
   /** Current threat list; undefined until the first build. */
   threatList?: () => ThreatListFile | undefined;
-  /** Signed package repositories (apt) published by `publish-packages.sh`, served under /repo/. */
+  /** Release files and package repositories published by `deploy/publish-*.sh`, served under /repo/. */
   repoDir?: string;
   now?: () => Date;
   log?: (entry: Record<string, unknown>) => void;
@@ -184,8 +211,8 @@ export function createHandler(options: ServerOptions) {
     res.end();
   }
 
-  /** A file of the package repository; paths never leave `repoDir`. */
-  async function repoFile(res: ServerResponse, relative: string) {
+  /** A file of the release directory; paths never leave `repoDir`. */
+  async function repoFile(req: IncomingMessage, res: ServerResponse, relative: string) {
     if (!options.repoDir) throw new HttpError(404, 'Not Found');
     const root = resolve(options.repoDir);
     let decoded;
@@ -204,14 +231,36 @@ export function createHandler(options: ServerOptions) {
       throw new HttpError(404, 'Not Found');
     }
     if (!info.isFile()) throw new HttpError(404, 'Not Found');
-    res.writeHead(200, {
+    const headers = {
       'content-type': REPO_TYPES[extname(file)] ?? 'application/octet-stream',
-      'content-length': String(info.size),
+      'accept-ranges': 'bytes',
       // Package files never change; indexes change with each release.
       'cache-control':
         extname(file) === '.deb' ? 'public, max-age=31536000, immutable' : 'no-cache',
-    });
-    await pipeline(createReadStream(file), res);
+    };
+    // A file has no validator here, so a conditional range (If-Range) is answered with the whole file.
+    const range = req.headers['if-range']
+      ? undefined
+      : parseByteRange(req.headers.range, info.size);
+    if (range === 'unsatisfiable') {
+      res.writeHead(416, { 'content-range': `bytes */${info.size}`, 'content-length': '0' });
+      res.end();
+      return;
+    }
+    if (range) {
+      res.writeHead(206, {
+        ...headers,
+        'content-range': `bytes ${range.start}-${range.end}/${info.size}`,
+        'content-length': String(range.end - range.start + 1),
+      });
+    } else {
+      res.writeHead(200, { ...headers, 'content-length': String(info.size) });
+    }
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
+    await pipeline(createReadStream(file, range ?? {}), res);
   }
 
   return async (req: IncomingMessage, res: ServerResponse) => {
@@ -238,8 +287,8 @@ export function createHandler(options: ServerOptions) {
         res.end(list.body);
         return;
       }
-      if (req.method === 'GET' && url.pathname.startsWith('/repo/')) {
-        return await repoFile(res, url.pathname.slice('/repo/'.length));
+      if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname.startsWith('/repo/')) {
+        return await repoFile(req, res, url.pathname.slice('/repo/'.length));
       }
       if (req.method !== 'POST') throw new HttpError(405, 'Method Not Allowed');
       if (url.pathname === '/service/update2/json') return await updateCheck(req, res, url);

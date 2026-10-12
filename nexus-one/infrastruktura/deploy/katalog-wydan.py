@@ -5,9 +5,13 @@ omaha   adds a Windows build to the catalog read by the update server (releases.
         RELEASES_FILE in stos/compose.yaml); the shape is `Release` in update-server/src/omaha.ts.
         Publishing a version again replaces its entry but keeps `pulled`.
 strona  adds files of a version to the download manifest (wydania.json) that the product page
-        reads; it lists Windows and Linux files with sums, addresses and the user-facing changes.
+        reads; it lists Windows, Android and Linux files with sums, addresses and the user-facing
+        changes. A file (--file) has a local path, so its sum and size are written; a link
+        (--link) is a store page without a file (kind "sklep", Google Play) and has an address only.
 
 Linux is not in the Omaha catalog: apt and dnf update it from the signed repositories.
+Android is not in it either: the browser is updated by Google Play, an APK installed by hand is
+replaced by hand (docs/android-plan.md).
 """
 
 import argparse
@@ -85,6 +89,15 @@ def user_changes(notes: pathlib.Path) -> list[str]:
     return changes
 
 
+def replace_entry(version_entry: dict, file: dict) -> None:
+    """One entry per system, architecture and kind: publishing it again replaces the earlier one."""
+    key = (file["system"], file["architektura"], file["rodzaj"])
+    version_entry["pliki"] = [
+        f for f in version_entry["pliki"] if (f["system"], f["architektura"], f["rodzaj"]) != key
+    ]
+    version_entry["pliki"].append(file)
+
+
 def strona(args: argparse.Namespace) -> None:
     manifest = pathlib.Path(args.manifest)
     versions = read_list(manifest, "wersje")
@@ -98,12 +111,8 @@ def strona(args: argparse.Namespace) -> None:
     for spec in args.file:
         system, arch, kind, path, url = spec.split(",", 4)
         file = pathlib.Path(path)
-        entry["pliki"] = [
-            f
-            for f in entry["pliki"]
-            if (f["system"], f["architektura"], f["rodzaj"]) != (system, arch, kind)
-        ]
-        entry["pliki"].append(
+        replace_entry(
+            entry,
             {
                 "system": system,
                 "architektura": arch,
@@ -112,7 +121,15 @@ def strona(args: argparse.Namespace) -> None:
                 "adres": url,
                 "sha256": sha256_of(file),
                 "rozmiar": file.stat().st_size,
-            }
+            },
+        )
+    for spec in args.link:
+        system, arch, kind, url = spec.split(",", 3)
+        if not url.startswith("https://"):
+            sys.exit(f"the address of a link must be https: {url}")
+        replace_entry(
+            entry,
+            {"system": system, "architektura": arch, "rodzaj": kind, "adres": url},
         )
     versions.sort(key=lambda v: version_key(v["wersja"]), reverse=True)
     write_atomically(manifest, json.dumps({"wersje": versions}, indent=2, ensure_ascii=False) + "\n")
@@ -141,6 +158,12 @@ def main() -> None:
         action="append",
         default=[],
         help="system,architecture,kind,local path,public address",
+    )
+    page_parser.add_argument(
+        "--link",
+        action="append",
+        default=[],
+        help="system,architecture,kind,https address (a store page, no local file: kind sklep)",
     )
     page_parser.set_defaults(run=strona)
 

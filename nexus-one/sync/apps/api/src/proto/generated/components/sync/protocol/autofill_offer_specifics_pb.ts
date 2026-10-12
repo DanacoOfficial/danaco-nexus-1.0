@@ -23,6 +23,10 @@ export const file_components_sync_protocol_autofill_offer_specifics: GenFile =
   );
 
 /**
+ * Deprecated on the client: the AUTOFILL_WALLET_OFFER data type was removed and
+ * the corresponding EntitySpecifics field is now EmptySpecifics. This message
+ * is only kept because the specifics may still be used on the server.
+ * TODO(crbug.com/546252995): Remove once the server no longer needs it.
  * Next tag: 11
  *
  * @generated from message sync_pb.AutofillOfferSpecifics
