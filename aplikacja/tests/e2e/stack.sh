@@ -157,11 +157,12 @@ build() {
 register_owner() {
   # The platform owner of the portal must be known before the administration API starts (PLATFORM_OWNERS).
   [[ -s $RUN/secrets/owner.env ]] && return
-  local password email response id
+  local password name email response id
   password="Nx-$(openssl rand -hex 12)"
-  email="wlasciciel-$(openssl rand -hex 4)@example.org"
+  name="wlasciciel-$(openssl rand -hex 4)"
+  email="$name@$ACCOUNT_DOMAIN"
   response=$(curl -fsS -X POST "$HOME_URL/api/konto/rejestracja" -H 'content-type: application/json' \
-    -H 'x-nexus-request: 1' -d "{\"email\":\"$email\",\"password\":\"$password\",\"name\":\"Właściciel Platformy\"}")
+    -H 'x-nexus-request: 1' -d "{\"nazwa\":\"$name\",\"password\":\"$password\",\"name\":\"Właściciel Platformy\",\"zgoda\":true}")
   id=$(printf %s "$response" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).id))')
   (umask 077 && printf 'E2E_OWNER_EMAIL=%s\nE2E_PASSWORD=%s\nE2E_PLATFORM_OWNER=%s\n' "$email" "$password" "$id" \
     >"$RUN/secrets/owner.env")
@@ -186,22 +187,20 @@ up() {
 
   log 'Nexus Home'
   write_caddyfile
-  # Home asks Mail for the mailbox of a new account through the service route (POST <MAIL_URL>/v1/service/accounts/<sub>/mailbox)
-  # with the service token of the control plane, read from this file. Names: NEXUS_HOME_MAIL_URL, NEXUS_HOME_MAIL_SEKRET_PLIK,
-  # NEXUS_HOME_POCZTA_DOMENA_KONT (config.py of Home, branch realizacja-2-home, W6 not committed yet: coordinator to confirm).
-  secret control-service 48 >/dev/null
+  # Home asks Mail for the mailbox of a new account (POST <MAIL_URL>/v1/service/accounts/<sub>/mailbox, ADR-0100) with its own
+  # token (HOME_SERVICE_TOKENS of the control plane, opens only that route, not SERVICE_TOKENS) and sends account events with its
+  # own secret (HOME_EVENT_SECRETS, header X-Nexus-Sekret, ADR-0102). Variable names are those of config.py of Home (eab49b5d).
+  secret home-service 48 >/dev/null
+  secret home-event 48 >/dev/null
   start home env NEXUS_HOME_DATABASE_URL="sqlite+aiosqlite:///$RUN/home/home.db" NEXUS_HOME_DATA_DIR="$RUN/home/app" \
     NEXUS_HOME_COOKIE_SECURE=false NEXUS_HOME_PUBLIC_URL="$HOME_URL" \
     NEXUS_HOME_POCZTA_DOMENA_KONT="$ACCOUNT_DOMAIN" NEXUS_HOME_MAIL_URL="$CONTROL_PLANE_URL" \
-    NEXUS_HOME_MAIL_SEKRET_PLIK="$RUN/secrets/control-service" \
+    NEXUS_HOME_MAIL_SEKRET_PLIK="$RUN/secrets/home-service" NEXUS_HOME_ZDARZENIA_MAIL_SEKRET_PLIK="$RUN/secrets/home-event" \
     NEXUS_HOME_KLUCZE_APLIKACJI="{\"nexus-mail\":\"$app_key_hash\"}" NEXUS_HOME_OIDC_ADRESY_KLIENTOW="$(write_home_clients)" \
     bash -c "cd '$HOME_KOD/backend' && exec ../.venv/bin/uvicorn --factory nexus_home.api.app:create_app --host 127.0.0.1 --port $PORT_HOME_API"
   start caddy env XDG_DATA_HOME="$RUN/caddy" XDG_CONFIG_HOME="$RUN/caddy" caddy run --config "$RUN/Caddyfile" --adapter caddyfile
   wait_http "$HOME_URL/.well-known/openid-configuration" home
   wait_http "$HOME_URL/zaloguj" caddy
-  register_owner
-  # shellcheck disable=SC1091
-  . "$RUN/secrets/owner.env"
 
   # The control plane signs the mail tokens that Stalwart's OIDC directory discovers at its issuer address
   # (dev-environment.mjs), so it answers before the plan is applied again. The API key of Stalwart is
@@ -211,6 +210,7 @@ up() {
     DATABASE_URL="$(database_url nexus_e2e_control)" STALWART_URL="$STALWART_HTTP_URL" \
     STALWART_API_KEY_PATH="$SERVER/.run/secrets/e2e-api-key" \
     SERVICE_TOKENS="$(secret control-service 48)" WEBHOOK_SECRET="$(secret control-webhook 48)" \
+    HOME_SERVICE_TOKENS="$(secret home-service 48)" HOME_EVENT_SECRETS="$(secret home-event 48)" PERSONAL_MAIL_DOMAIN="$ACCOUNT_DOMAIN" \
     HOME_ISSUER="$HOME_URL" HOME_APP_KEY="$app_key" \
     MAIL_TOKEN_ISSUER="$CONTROL_PLANE_URL/mail-tokens" MAIL_TOKEN_SIGNING_KEY="$(cat "$RUN/secrets/mail-token.key")" \
     SYSTEM_DOMAINS=example.edu SELF_SERVICE_DOMAINS=example.edu \
@@ -229,6 +229,13 @@ up() {
   # example.edu already exists on the mail server; the control plane adopts it as a system domain.
   psql_project nexus_e2e_control -qc \
     "INSERT INTO domains (name, organization_id, kind, ownership_token, verified_at) VALUES ('example.edu', NULL, 'system', 'e2e', now()) ON CONFLICT DO NOTHING" >/dev/null
+
+  # The account of the platform owner is made like any other: Home reserves the address and asks Mail for the mailbox, which the
+  # control plane can do only now (the key of Stalwart exists after the switch, the domain is adopted). The administration API
+  # needs its subject before it starts (PLATFORM_OWNERS).
+  register_owner
+  # shellcheck disable=SC1091
+  . "$RUN/secrets/owner.env"
 
   # Double of the Nexus assistant API (the real one runs in production only) and the assistant service on it.
   start nexus-api env E2E_PORT_NEXUS_API=$PORT_NEXUS_API node "$ROOT/tests/e2e/nexus-assistant-double.mjs"
