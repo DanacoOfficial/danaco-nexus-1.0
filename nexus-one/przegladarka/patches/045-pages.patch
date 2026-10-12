@@ -2,18 +2,18 @@ diff --git a/chrome/browser/search/search.cc b/chrome/browser/search/search.cc
 index 621d90a7410a4be975d3a8ff936f495b310670cf..11da46115696f5e387ffba40be0ec017c25afec7 100644
 --- a/chrome/browser/search/search.cc
 +++ b/chrome/browser/search/search.cc
-@@ -175,6 +175,11 @@ struct NewTabURLDetails {
- #if BUILDFLAG(IS_ANDROID)
-     const GURL local_url;
+@@ -191,6 +191,11 @@ struct NewTabURLDetails {
+       }
+     }
  #else
 +    // Nexus One: regular profiles open the Nexus new tab page (ADR-0030).
 +    if (profile) {
 +      return NewTabURLDetails(GURL("chrome://nexus-newtab/"),
 +                              NEW_TAB_URL_VALID);
 +    }
-     const bool default_is_google = DefaultSearchProviderIsGoogle(profile);
      const GURL local_url(default_is_google
                               ? chrome::ChromeUINewTabPageURLAsGURL()
+                              : GURL(chrome::kChromeUINewTabPageThirdPartyURL));
 diff --git a/chrome/browser/ui/startup/startup_tab_provider.cc b/chrome/browser/ui/startup/startup_tab_provider.cc
 index 0ce9c1210619b1cc1a6fca001c978ebf50519435..47acfa59aa237e3a77c8b81ee374877518f5f6aa 100644
 --- a/chrome/browser/ui/startup/startup_tab_provider.cc

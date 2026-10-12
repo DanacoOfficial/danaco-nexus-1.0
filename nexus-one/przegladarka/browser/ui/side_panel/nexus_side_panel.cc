@@ -112,7 +112,7 @@ void RegisterNexusSidePanelEntries(BrowserWindowInterface* browser,
 }
 
 void ToggleNexusSidebar(BrowserWindowInterface* browser) {
-  SidePanelUI* side_panel = browser->GetFeatures().side_panel_ui();
+  SidePanelUI* side_panel = SidePanelUI::From(browser);
   if (!side_panel) {
     return;
   }

@@ -5,6 +5,11 @@ numer wydania Nexus.
 
 ## [Unreleased]
 
+### Zmienione
+- Chromium 154.0.8037.57 -> 156.0.8078.25 (ADR-0073): przypięcie, łatki 010, 040, 045, 050, 070, 140 przeniesione na kontekst
+  156, poprawki dryfu API (`SidePanelUI::From`, `WriteBehavior`, enum omnibox). Niepotwierdzone budową.
+- `update-chromium.py bump` zapisuje `source` z kontroli wszystkich czterech platform.
+
 ### Bezpieczeństwo
 - Logowanie OIDC: `id_token` po wymianie kodu musi zawierać `nonce` wysłany w żądaniu autoryzacji; bez zgodnego
   `nonce` (lub bez `id_token`) nic nie jest zapisywane i Sync nie jest łączony (NO-021).

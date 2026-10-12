@@ -17,7 +17,7 @@ oraz tryb lokalny asystenta są wycofane; rozdziały 1–2 opisują pierwotny pr
 
 ```mermaid
 flowchart LR
-  user([Użytkownik]) --> browser[Nexus One<br/>Chromium 154 + nakładka]
+  user([Użytkownik]) --> browser[Nexus One<br/>Chromium 156 + nakładka]
   browser -- "OIDC PKCE, tokeny per zasób" --> oidc[Danaco Nexus<br/>OIDC]
   browser -- "Bearer: rozmowy, SSE, pliki,<br/>kalendarz, zasady profilu" --> api[Danaco Nexus<br/>API]
   browser -- "RFC 8693: token Nexusa → sesja Sync" --> facade[Nexus One Account<br/>fasada Gaia]
@@ -62,7 +62,7 @@ C4Container
   title Nexus One — kontenery
   Person(user, "Użytkownik")
   System_Boundary(client, "Urządzenie użytkownika") {
-    Container(browser, "Nexus One Browser", "Chromium 154 + nakładka C++/TS", "Rama Views, WebUI Lit, silnik Sync, updater")
+    Container(browser, "Nexus One Browser", "Chromium 156 + nakładka C++/TS", "Rama Views, WebUI Lit, silnik Sync, updater")
     Container(ollama, "Ollama (opcjonalnie)", "Lokalny serwer modeli", "Tryb lokalny asystenta")
   }
   System_Boundary(cloud, "Nexus Cloud Platform (Kubernetes)") {

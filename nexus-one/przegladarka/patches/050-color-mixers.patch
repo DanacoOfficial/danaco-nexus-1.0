@@ -9,7 +9,7 @@ index f3f7ea8c06809a546c7c59a268bd68a75d9ad6a2..22b16d1c2c714479ba92eef07ecce428
 +    "//nexus/browser",
      "//chrome/app/theme:theme_resources",
      "//chrome/browser/task_manager/common",
-     "//chrome/browser/ui:ui_features",
+     "//chrome/browser/themes",
 diff --git a/chrome/browser/ui/color/DEPS b/chrome/browser/ui/color/DEPS
 new file mode 100644
 index 0000000000000000000000000000000000000000..edc7524f79e054c647af016a4e6afdde27217718
