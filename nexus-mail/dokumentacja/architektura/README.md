@@ -1,12 +1,53 @@
-# Architektura Nexus Mail
+# Nexus Mail — Architektura
 
-## Składniki
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
+| **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | Nexus 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Architektura |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | deweloper · Operator |
+| **Przeznaczenie** | Opisuje składniki Nexus Mail, ich połączenia, uwierzytelnianie, przepływy danych i granice rozwiązania w bieżącym wydaniu. |
+| **Zakres** | składniki i porty, uwierzytelnianie, przepływy, magazyny danych, granice rozwiązania |
+| **Poza zakresem** | schematy tabel — [Model danych](dane.md); diagramy sekwencji — [Sekwencje](sequences.md); diagramy kontekstu — [C4](c4.md) |
+| **Dokument nadrzędny** | [Spis dokumentacji](../README.md) |
+| **Dokumenty powiązane** | [Model danych](dane.md) · [Sekwencje](sequences.md) · [C4](c4.md) · [Wymagania produktowe](../prd.md) · [API](../api.md) |
+| **Źródła normatywne** | kod w `serwer/`, `asystent/`, `administracja/`, `aplikacja/`, `infrastruktura/` · [Rejestr decyzji](../adr/README.md) |
+| **Zasada nadrzędna** | Gdy opis i kod różnią się, rozstrzyga kod, a opis poprawia się razem z nim. |
+
+---
+
+## Spis treści
+
+1. [Składniki](#1-składniki)
+   - [1.1 Wykaz składników](#11-wykaz-składników)
+2. [Uwierzytelnianie i autoryzacja](#2-uwierzytelnianie-i-autoryzacja)
+3. [Przepływy](#3-przepływy)
+4. [Dane](#4-dane)
+5. [Granice rozwiązania](#5-granice-rozwiązania)
+
+---
+
+## 1. Składniki
+
+Diagram pokazuje składniki Nexus Mail, ich połączenia i porty.
 
 ```
              Internet (SMTP 25/465/587, IMAP 993, POP3 995, ManageSieve 4190, HTTPS 443)
                  │                                         │
           ┌──────┴───────┐                       ┌─────────┴──────────┐
-          │   Stalwart   │◄──── JMAP / DAV ──────│  Caddy (brzeg TLS) │
+          │   Stalwart   │◄──── JMAP / DAV ──────│  Caddy (brama TLS) │
           │   0.16.24    │                       └─┬───┬───┬───┬──────┘
           │ SMTP IMAP    │   milter    ┌───────┐   │   │   │   │
           │ POP3 JMAP    │────────────►│ clamd │   │   │   │   │
@@ -22,54 +63,85 @@
 │ (konta, OIDC, │                    └─────────────┘  │   │   │
 │ MFA, plany)   │◄──────────── BFF: webmail (13100), Account Center (13101), portal (13102)
 └───────────────┘                                    │
-       │                     assistant (13003) ◄─────┘  pośrednik do asystenta Nexusa (ADR-0073)
+       │                     assistant (13003) ◄─────┘  pośrednik do asystenta Nexusa
   PostgreSQL · Valkey
 ```
 
-| Składnik | Repozytorium | Rola | ADR |
+Legenda: strzałka wskazuje kierunek wywołania; `BFF` to warstwa serwerowa aplikacji web, która trzyma tokeny
+i sesje; liczby w nawiasach to porty usług w sieci Compose.
+
+### 1.1 Wykaz składników
+
+| Składnik | Katalog w repozytorium | Rola | Decyzje |
 |---|---|---|---|
-| Stalwart 0.16.24 | konfiguracja w `nexus-mail-server` | wszystkie protokoły poczty, kalendarza i kontaktów; antyspam, DKIM/SPF/DMARC/ARC | 0001, 0002, 0003 |
-| `stalwart-plan`, `stalwart-init` | `nexus-mail-server` | konfiguracja serwera jako kod, nakładana w trybie recovery | 0016, 0026 |
-| control-plane | `nexus-mail-server` | domeny i kreator DNS, skrzynki, samoobsługa, ślad wiadomości, organizacje, tokeny serwera poczty (`/mail-tokens`) | 0019, 0022, 0031 |
-| Nexus Home (poza Nexus Mail) | `nexus-home` | konta, logowanie OIDC, MFA, urządzenia, plany; umowa `repozytorium/umowy/konta` | 0031 |
-| assistant (Nexus) | `nexus-mail-assistant` | pośrednik do asystenta Nexusa: weryfikacja tokenu Home, limity, treść poczty jako dane, filtr akcji | 0012, 0024, 0073 |
-| admin-api + portal | `nexus-mail-admin`, `aplikacja/apps/admin` | RBAC 4 role × 22 operacje, audyt | 0025 |
-| webmail, Account Center | `aplikacja/apps/web`, `apps/account-center` | Next.js z BFF: tokeny tylko na serwerze, sesje szyfrowane w Valkey | 0007, 0020, 0021 |
-| desktop, mobile | `aplikacja/apps/desktop`, `apps/mobile` | Tauri 2 (okno webmaila, powiadomienia), Expo (PKCE, Keystore/Keychain) | 0005, 0006 |
-| wspólne pakiety | `aplikacja/packages/*` | klient JMAP, domena, synchronizacja, design system (4 motywy), i18n, marka | 0009, 0013, 0017 |
-| wdrożenie | `infrastruktura` | Compose, stos etapów na danaco-nexus, monitoring, bramka lokalna wydań (bez Helm, Terraform i kopii) | 0026, 0032, 0034, 0038 |
+| Stalwart 0.16.24 | `serwer/stalwart` (plan jako kod) | wszystkie protokoły poczty, kalendarza i kontaktów; antyspam; DKIM, SPF, DMARC, ARC | [ADR-0001](../adr/0001-serwer-pocztowy-stalwart.md), [ADR-0002](../adr/0002-protokoly-klientow-jmap.md), [ADR-0003](../adr/0003-reguly-sieve.md) |
+| generator planu, `stalwart-init` | `serwer/packages/stalwart-plan`, `serwer/docker` | konfiguracja serwera jako kod, nakładana w trybie recovery | [ADR-0026](../adr/0026-wdrozenie-compose.md), [ADR-0036](../adr/0036-plan-hosta-z-jednego-generatora.md) |
+| control-plane | `serwer/apps/control-plane` | domeny i kreator DNS, skrzynki, aliasy, ślad wiadomości, organizacje, tokeny serwera poczty (`/mail-tokens`), trasy dla Nexus Home (skrzynka przy rejestracji, zdarzenia konta) | [ADR-0019](../adr/0019-slad-wiadomosci-i-organizacje.md), [ADR-0031](../adr/0031-konta-nexus-home.md), [ADR-0100](../adr/0100-skrzynka-osobista-zaklada-home.md), [ADR-0102](../adr/0102-usuniecie-konta-home.md) |
+| Nexus Home (poza Nexus Mail) | repozytorium Nexus Home | konta, logowanie OIDC, drugi składnik, urządzenia, plany, rejestracja | [ADR-0031](../adr/0031-konta-nexus-home.md) |
+| assistant | `asystent/apps` | pośrednik do asystenta Nexusa: weryfikacja tokenu Home, limity żądań, treść poczty jako dane, filtr akcji | [ADR-0012](../adr/0012-nazwa-asystenta.md), [ADR-0073](../adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md) |
+| admin-api i portal | `administracja/apps/admin-api`, `aplikacja/apps/admin` | cztery role, 22 operacje, audyt | [ADR-0025](../adr/0025-panel-administratora-rbac.md) |
+| webmail i Account Center | `aplikacja/apps/web`, `aplikacja/apps/account-center` | Next.js z BFF: tokeny tylko na serwerze, sesje szyfrowane w Valkey | [ADR-0007](../adr/0007-monorepo-web.md), [ADR-0020](../adr/0020-renderowanie-html.md), [ADR-0021](../adr/0021-uwierzytelnianie-klientow-web.md) |
+| komputer i telefon | `aplikacja/apps/desktop`, `aplikacja/apps/mobile` | Tauri 2 (okno webmaila, powiadomienia), Expo (PKCE, magazyn kluczy systemu) | [ADR-0005](../adr/0005-desktop-tauri.md), [ADR-0006](../adr/0006-mobile-react-native.md) |
+| wspólne pakiety | `aplikacja/packages` | klient JMAP, domena, synchronizacja, system projektowy (4 motywy), teksty, znak | [ADR-0009](../adr/0009-design-system.md), [ADR-0017](../adr/0017-kontrakty-api.md) |
+| wdrożenie | `infrastruktura` | Docker Compose, stos etapów na danaco-nexus, monitoring, lokalna bramka wydań; bez Helm, Terraform i kopii zapasowych | [ADR-0026](../adr/0026-wdrozenie-compose.md), [ADR-0032](../adr/0032-jeden-adres-i-serwer-poczty-hosta.md), [ADR-0034](../adr/0034-bez-helm-terraform-i-kopii.md), [ADR-0038](../adr/0038-bramka-lokalna-zamiast-ci.md) |
 
-## Uwierzytelnianie i autoryzacja
+---
 
-- Jeden dostawca tożsamości: Nexus Home (OIDC, PKCE; ADR-0031). Klienci Nexus Mail dostają token dla odbiorcy
-  `nexus-mail` (zakres `nexus.mail`), który przyjmują płaszczyzna sterowania (`/v1/me`), asystent i `admin-api`.
-  Do Stalwarta idzie krótki token serwera poczty wydany przez płaszczyznę sterowania za token Home
-  (`POST /v1/me/mail-token`; `email` = skrzynka logowania); katalog OIDC Stalwarta wskazuje `/mail-tokens`.
-- Aplikacje web nie trzymają tokenów w przeglądarce (BFF, ciasteczko sesji `__Host-`, sesja AES-256-GCM
-  w Valkey). Natywne: PKCE i bezpieczny magazyn systemu.
-- Usługi między sobą: tokeny usług płaszczyzny sterowania; Nexus Home — klucz aplikacji `nexus-mail`
-  (`/api/dostep/konta/{sub}`); Stalwart — klucz API tworzony przez `stalwart-init`.
-- Portal: rola sprawdzana w `admin-api` wobec organizacji celu wziętej z danych celu, nie z żądania.
+## 2. Uwierzytelnianie i autoryzacja
 
-## Przepływy
+| Zagadnienie | Rozwiązanie |
+|---|---|
+| Dostawca tożsamości | jeden: Nexus Home (OIDC, PKCE); klienci Nexus Mail dostają token dla odbiorcy `nexus-mail` (zakres `nexus.mail`), który przyjmują control-plane (`/v1/me`), asystent i admin-api |
+| Dostęp do Stalwarta | krótki token serwera poczty wydany przez control-plane za token Home (`POST /v1/me/mail-token`; `email` to skrzynka logowania); katalog OIDC Stalwarta wskazuje `/mail-tokens` |
+| Aplikacje web | tokeny nie trafiają do przeglądarki: BFF, ciasteczko sesji `__Host-`, sesja AES-256-GCM w Valkey |
+| Aplikacje natywne | PKCE i bezpieczny magazyn systemu |
+| Usługi między sobą | tokeny usługowe control-plane; Nexus Home — klucz aplikacji `nexus-mail` (`/api/dostep/konta/{sub}`); Stalwart — klucz API tworzony przez `stalwart-init` |
+| Nexus Home wobec control-plane | token usługowy trasy skrzynki (`HOME_SERVICE_TOKENS`) i osobny sekret zdarzeń konta (`HOME_EVENT_SECRETS`); trasy tylko po pętli zwrotnej |
+| Portal administratora | rola sprawdzana w admin-api wobec organizacji celu, wziętej z danych celu, nie z żądania |
 
-- **Przyjęcie poczty**: MX → Stalwart (SPF/DKIM/DMARC, reguły antyspamowe, milter ClamAV) → Sieve
-  użytkownika → skrzynka; webhook do płaszczyzny sterowania zapisuje ślad (bez treści).
-- **Wysyłka**: klient (JMAP `EmailSubmission` lub SMTP 587/465) → limity (godzinowe, dobowe, nowe konta)
-  → podpis DKIM (RSA i Ed25519) → doręczenie MX (wobec STARTTLS, MTA-STS i DANE odbiorcy działa domyślne zachowanie Stalwarta).
-- **Rejestracja**: konto w Nexus Home → Account Center (logowanie kontem Home) → control-plane tworzy
-  skrzynkę w domenie samoobsługowej (pierwsza = adres logowania) → webmail.
-- **Czas rzeczywisty**: JMAP push (EventSource) do webmaila i desktopu.
+---
 
-## Dane
+## 3. Przepływy
 
-Schematy tabel: `dane.md`.
+| Przepływ | Przebieg |
+|---|---|
+| Przyjęcie poczty | MX → Stalwart (SPF, DKIM, DMARC, reguły antyspamowe, milter ClamAV) → Sieve użytkownika → skrzynka; webhook do control-plane zapisuje ślad (bez treści) |
+| Wysyłka | klient (JMAP `EmailSubmission` albo SMTP 587/465) → podpis DKIM (RSA i Ed25519) → doręczenie do MX odbiorcy; wobec STARTTLS, MTA-STS i DANE odbiorcy działa domyślne zachowanie Stalwarta; bez limitów ilości poczty zależnych od planu |
+| Rejestracja | konto w Nexus Home (także z aplikacji Nexus Mail) → Home woła control-plane → skrzynka `<login>@nexus.mail.pl` → logowanie kontem Home do webmaila |
+| Usunięcie konta | Home wysyła zdarzenie `konto_usuniete` → control-plane usuwa skrzynkę i dane konta od razu; gdy skrzynka jest pod blokadą prawną, usunięcie czeka (odpowiedź 409), a Home ponawia zdarzenie, aż administrator zdejmie blokadę |
+| Czas rzeczywisty | JMAP push (EventSource) do webmaila i desktopu |
+
+Diagramy sekwencji: [sekwencje](sequences.md).
+
+---
+
+## 4. Dane
+
+Schematy tabel: [model danych](dane.md).
 
 | Magazyn | Zawartość |
 |---|---|
 | RocksDB Stalwarta | poczta, kalendarze, kontakty, zadania, notatki, ustawienia serwera |
-| PostgreSQL `control` | domeny, organizacje, skrzynki z właścicielem (`sub` Home), konta poczty, ślad wiadomości (retencja 30 dni), raporty DMARC i TLS-RPT, limity, konta zewnętrzne, urządzenia push, zgody rezerwacji, klucze WKD |
+| PostgreSQL `control` | domeny, organizacje, skrzynki z właścicielem (`sub` Home), konta poczty, ślad wiadomości (retencja 30 dni), raporty DMARC i TLS-RPT, konta zewnętrzne, urządzenia push, zgody rezerwacji, klucze WKD, dziennik bezpieczeństwa serwera poczty |
 | PostgreSQL `admin` | role portalu, audyt |
-| Valkey | sesje BFF (szyfrowane), limity, pamięć podręczna |
+| Valkey | sesje BFF (szyfrowane), pamięć podręczna |
 
-Kopii zapasowych nie ma (ADR-0034, decyzja właściciela z 11.10.2026).
+---
+
+## 5. Granice rozwiązania
+
+| Granica | Zapis |
+|---|---|
+| Kopie zapasowe | produkcja ich nie ma ([ADR-0034](../adr/0034-bez-helm-terraform-i-kopii.md)); usunięcie skrzynki lub konta jest nieodwracalne |
+| Szyfrowanie dysku | dysk serwera nie jest szyfrowany; poczta jest szyfrowana na życzenie osoby jej kluczem ([ADR-0082](../adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)) |
+| Limity poczty | brak limitów wysyłania, odbierania i korzystania ze skrzynki zależnych od planu; zostają zabezpieczenia API i limity protokołu ([ADR-0101](../adr/0101-poczta-bez-limitow-planu.md)) |
+| Wdrożenie | Docker Compose i skrypty wydań; bez Helm, Terraform i GitHub Actions |
+
+---
+
+*Koniec dokumentu. Architektura — Stan wdrożenia, wersja Nexus 1.0, 2026-10-12.*
+
+---
+*Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

@@ -1,13 +1,13 @@
-# Testy end-to-end Nexus Mail
+# Nexus Mail — Testy end-to-end
 
 | | |
 |---|---|
 | **Produkt** | Nexus Mail |
-| **Rodzaj** | Poczta, kalendarz, zadania, kontakty i notatki ekosystemu Nexus |
-| **Opis** | Nexus Mail to poczta e-mail z kalendarzem, zadaniami, kontaktami i notatkami na koncie Nexus, dostępna w przeglądarce oraz w aplikacjach na komputery i telefony. |
+| **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
+| **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 0.1.0 |
+| **Wersja** | Nexus 1.0 |
 | **Status** | Deweloperski |
 | **Data** | 2026-10-12 |
 
@@ -16,15 +16,15 @@
 | | |
 |---|---|
 | **Tytuł** | Testy end-to-end Nexus Mail (Playwright, WebdriverIO, Maestro) |
-| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | deweloper · osoba prowadząca bramkę wydań |
 | **Przeznaczenie** | Opisuje stos testowy, konta testowe i scenariusze end-to-end oraz sposób ich uruchomienia; na tej podstawie bramka wydań uruchamia i ocenia testy. |
 | **Zakres** | stos na żywych usługach, tworzenie kont, scenariusze webmaila, portalu i asystenta, testy klientów natywnych, pomiary wydajności |
 | **Poza zakresem** | testy jednostkowe i komponentów (opis w README pakietów), testy serwera poczty ([serwer/tests](../serwer/tests/README.md)), drugi składnik, zasady haseł i captcha (testy Nexus Home) |
-| **Dokument nadrzędny** | [Wymagania produktu](prd.md) |
+| **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [UX Nexus Mail](ux.md) · [Wdrożenie](deployment.md) · [Blokady](blokady.md) · [Scenariusze w repozytorium](../aplikacja/tests/e2e/README.md) |
 | **Źródła normatywne** | `aplikacja/tests/e2e` (`stack.sh`, `accounts.ts`, scenariusze), `aplikacja/playwright.config.ts`, `serwer/scripts/e2e-stalwart.mjs`, `aplikacja/apps/desktop/e2e`, `aplikacja/apps/mobile/.maestro` |
-| **Zasada nadrzędna** | Gdy opis i kod się różnią, rozstrzyga kod; opis poprawia się w tym samym commicie. |
+| **Zasada nadrzędna** | Scenariusz napisany, ale nieuruchomiony, jest w dokumencie oznaczony jako nieuruchomiony. Gdy opis i kod się różnią, rozstrzyga kod. |
 
 ## Spis treści
 
@@ -45,7 +45,7 @@
 
 Zestaw składa się ze scenariuszy w `aplikacja/tests/e2e`, konfiguracji `aplikacja/playwright.config.ts`, skryptu stosu `aplikacja/tests/e2e/stack.sh` i przełączników Stalwarta `serwer/scripts/e2e-stalwart.mjs`.
 
-Testy end-to-end uruchamia lokalna bramka wydań (`infrastruktura/deploy/wydania/aplikacja.sh`, ADR-0038, decyzja właściciela 47); nie ma CI ani GitHub Actions.
+Testy end-to-end uruchamia lokalna bramka wydań (`infrastruktura/deploy/wydania/aplikacja.sh`, ADR-0038); nie ma CI ani GitHub Actions.
 
 ```bash
 cd serwer && scripts/dev-stack.sh up
@@ -88,7 +88,7 @@ Po przełączeniu katalogu Basic administratora nie działa: plan i testy integr
 Konta powstają przez publiczne API rejestracji Nexus Home (`POST /api/konto/rejestracja` z polem `nazwa`, funkcja `createUser` w `accounts.ts`):
 
 - adres `<nazwa>@$E2E_ACCOUNT_DOMAIN` jest loginem i skrzynką;
-- skrzynkę zakłada Home trasą usługową Mail (`POST /v1/service/accounts/<sub>/mailbox`, token `HOME_SERVICE_TOKENS`), więc każde konto ma skrzynkę, a opcja `withMailbox` w `createUser` nic już nie zmienia (decyzje 33 i 34);
+- skrzynkę zakłada Home trasą usługową Mail (`POST /v1/service/accounts/<sub>/mailbox`, token `HOME_SERVICE_TOKENS`), więc każde konto ma skrzynkę, a opcja `withMailbox` w `createUser` nic już nie zmienia ;
 - konto właściciela platformy rejestruje `stack.sh` po przełączeniu katalogu Stalwarta, bo wcześniej płaszczyzna sterowania nie ma klucza Stalwarta;
 - logowanie w testach to formularz Home (`signInAtHome`).
 
@@ -102,7 +102,7 @@ Wyszukiwanie obejmuje wszystkie foldery, więc wiadomość wysłana do siebie ma
 
 | Plik | Co sprawdza |
 |---|---|
-| `rejestracja-home.spec.ts` | bramka F6 (decyzje 33 i 34): „Utwórz konto Nexus” w webmailu → rejestracja w Nexus Home (nazwa adresu, nazwa zastrzeżona odrzucona; adres jest kontem i skrzynką, którą Home zakłada trasą usługową Mail) → webmail loguje na nowe konto bez drugiego logowania (ekran „Przygotowujemy Twoją skrzynkę”, jeśli skrzynka jeszcze powstaje) → wysyłka i odbiór. Wymaga w formularzu Home pola „Nazwa adresu” i zmiennych `E2E_HOME_URL` i `E2E_ACCOUNT_DOMAIN` |
+| `rejestracja-home.spec.ts` | scenariusz rejestracji z aplikacji (konto zakłada Nexus Home): „Utwórz konto Nexus” w webmailu → rejestracja w Nexus Home (nazwa adresu, nazwa zastrzeżona odrzucona; adres jest kontem i skrzynką, którą Home zakłada trasą usługową Mail) → webmail loguje na nowe konto bez drugiego logowania (ekran „Przygotowujemy Twoją skrzynkę”, jeśli skrzynka jeszcze powstaje) → wysyłka i odbiór. Wymaga w formularzu Home pola „Nazwa adresu” i zmiennych `E2E_HOME_URL` i `E2E_ACCOUNT_DOMAIN` |
 | `webmail.spec.ts` | logowanie OIDC w Nexus Home, wysyłka do siebie i odczyt w czytniku (iframe), wyszukiwanie z operatorami, cofnięcie wysyłki do szkiców, wylogowanie kończące sesję webmaila i Home |
 | `rules.spec.ts` | reguła zapisana w webmailu staje się skryptem Sieve konta; Stalwart odkłada pasującą pocztę do wskazanego folderu przy doręczeniu |
 | `app-passwords.spec.ts` | hasło aplikacji utworzone w webmailu loguje przez IMAPS (katalog OIDC domyślny), złe hasło i hasło odwołane są odrzucane |
@@ -117,7 +117,7 @@ Wyszukiwanie obejmuje wszystkie foldery, więc wiadomość wysłana do siebie ma
 | `assistant.spec.ts` | asystent Nexus z próbą wstrzyknięcia instrukcji w wiadomości |
 | `encryption.spec.ts` | szyfrowanie wiadomości OpenPGP |
 | `admin.spec.ts` | portal administratora: role, odmowy i audyt |
-| `final.spec.ts` | scenariusz końcowy F16: konto Home (adres jest skrzynką) → nowa sesja przeglądarki i logowanie w Home → reguła Sieve i poczta do siebie (jedna wiadomość odłożona regułą) → Nexus (atrapa API asystenta Nexusa) → zaproszenie od współpracownika przyjęte w kalendarzu (odpowiedź iTIP u organizatora) → właściciel platformy zakłada organizację i domenę w portalu |
+| `final.spec.ts` | scenariusz końcowy: konto Home (adres jest skrzynką) → nowa sesja przeglądarki i logowanie w Home → reguła Sieve i poczta do siebie (jedna wiadomość odłożona regułą) → Nexus (atrapa API asystenta Nexusa) → zaproszenie od współpracownika przyjęte w kalendarzu (odpowiedź iTIP u organizatora) → właściciel platformy zakłada organizację i domenę w portalu |
 
 Drugi składnik, zasady haseł i captcha należą do Nexus Home i są sprawdzane w jego testach, nie tutaj.
 
@@ -190,9 +190,9 @@ Pomiar „zmiana widoczna w drugim kliencie w mniej niż 2 s” robi `latency.sp
 
 ---
 
-*Koniec dokumentu. Testy end-to-end Nexus Mail — specyfikacja docelowa, wersja 0.1.0, 2026-10-12.*
+*Koniec dokumentu. Testy end-to-end Nexus Mail — Stan wdrożenia, wersja Nexus 1.0, 2026-10-12.*
 
 ---
-*Nexus Mail · v0.1.0 · status Deweloperski*
+*Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
-*Warunki korzystania: [Licencja](../aplikacja/LICENSE). Kontakt: support@danaco-nexus.pl*
+*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-group.pl*

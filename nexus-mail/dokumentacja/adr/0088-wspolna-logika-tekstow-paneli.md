@@ -7,7 +7,7 @@
 
 ## Kontekst
 
-Zlecenie (F3, decyzja 7 o strukturze monorepo) wymienia pakiet `i18n` wśród pakietów wspólnych klientów. ADR-0075 zostawił Account Center
+Zlecenie (F3, struktura monorepo) wymienia pakiet `i18n` wśród pakietów wspólnych klientów. ADR-0075 zostawił Account Center
 i panel administratora przy własnych katalogach tekstów razem z własnymi kopiami logiki: wyboru języka z `Accept-Language`, wstawiania parametrów
 i formatowania liczb. Skutki: dwie identyczne funkcje `fill` i `localeFromLanguage`, wybór języka po pierwszej literze nagłówka (odrzucał
 `de, en;q=0.8`), brak odmiany polskich liczebników („wygasa za 1 dni”) i jednostki wpisane w komponentach („KB”, „GB”, „min”).
@@ -37,6 +37,6 @@ Wariant C.
 
 ## Konsekwencje
 
-- Zależność `@nexus-mail/i18n` w `package.json` obu aplikacji wymaga uzupełnienia `aplikacja/pnpm-lock.yaml` (wykonuje W2).
-- Webmail zostaje przy własnym katalogu (zakres W2); jego przejście na tę samą logikę jest możliwe bez zmiany kluczy.
+- Zależność `@nexus-mail/i18n` w `package.json` obu aplikacji wymaga uzupełnienia `aplikacja/pnpm-lock.yaml` (wykonuje zespół klientów).
+- Webmail zostaje przy własnym katalogu (zakres klientów); jego przejście na tę samą logikę jest możliwe bez zmiany kluczy.
 - Nowy tekst z liczbą w panelu: formy pl i en w `counts` danej aplikacji i test odmiany dla 1, 2, 5 i 22.

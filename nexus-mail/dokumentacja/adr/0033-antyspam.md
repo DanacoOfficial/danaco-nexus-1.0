@@ -7,7 +7,7 @@
 ## Kontekst
 
 Serwer poczty ma odrzucać spam i nie gubić poczty prawdziwej. Stalwart 0.16.24 ma filtr oparty na regułach, klasyfikatorze Bayesa i listach
-DNSBL oraz opcjonalny greylisting. Zlecenie wymaga udokumentowanej decyzji o tych mechanizmach (MS-021).
+DNSBL oraz opcjonalny greylisting. Zlecenie wymaga udokumentowanej decyzji o tych mechanizmach (zlecenie, F14).
 
 ## Rozważone warianty
 

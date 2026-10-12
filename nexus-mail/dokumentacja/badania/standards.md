@@ -1,9 +1,53 @@
-# Standardy i protokoły
+# Nexus Mail — Standardy i protokoły
+
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
+| **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | Nexus 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Standardy i protokoły |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | deweloper · Operator |
+| **Przeznaczenie** | Wylicza standardy, które realizuje Nexus Mail, wraz z miejscem realizacji. |
+| **Zakres** | transport i dostęp do poczty, kalendarz i kontakty, uwierzytelnianie poczty, reguły, tożsamość i API, konfiguracja klientów |
+| **Poza zakresem** | treść standardów — dokumenty RFC i specyfikacje |
+| **Dokument nadrzędny** | [Badania](README.md) |
+| **Dokumenty powiązane** | [Wymagania produktowe](../prd.md) · [Architektura](../architektura/README.md) · [Badania](README.md) |
+| **Źródła normatywne** | RFC i specyfikacje wymienione w tabelach; kod w serwer/ i aplikacja/packages/jmap-client |
+| **Zasada nadrzędna** | Standard bez wpisu w kolumnie realizacji nie jest realizowany. |
+
+---
+
+## Spis treści
+
+1. [Przeznaczenie](#1-przeznaczenie)
+2. [Transport i dostęp do poczty](#2-transport-i-dostęp-do-poczty)
+3. [Kalendarz i kontakty](#3-kalendarz-i-kontakty)
+4. [Uwierzytelnianie poczty i transport TLS](#4-uwierzytelnianie-poczty-i-transport-tls)
+5. [Reguły i filtrowanie](#5-reguły-i-filtrowanie)
+6. [Tożsamość i API](#6-tożsamość-i-api)
+7. [Konfiguracja klientów zewnętrznych](#7-konfiguracja-klientów-zewnętrznych)
+
+---
+
+## 1. Przeznaczenie
 
 Lista standardów, które Nexus Mail realizuje, z miejscem realizacji. Serwer: Stalwart 0.16.24 z planem
 Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-client`.
 
-## Transport i dostęp do poczty
+---
+
+## 2. Transport i dostęp do poczty
 
 | Standard | Temat | Realizacja |
 |---|---|---|
@@ -21,7 +65,9 @@ Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-clie
 | RFC 9661 | JMAP Sieve Scripts | edytor reguł webmaila |
 | RFC 8030, RFC 8292 | Web Push, VAPID | `WebPushApi`, service worker |
 
-## Kalendarz i kontakty
+---
+
+## 3. Kalendarz i kontakty
 
 | Standard | Temat | Realizacja |
 |---|---|---|
@@ -31,7 +77,9 @@ Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-clie
 | RFC 6350, RFC 6352 | vCard 4, CardDAV | Stalwart |
 | RFC 6764 | odkrywanie CalDAV/CardDAV (`.well-known`) | Caddy → Stalwart |
 
-## Uwierzytelnianie poczty i transport TLS
+---
+
+## 4. Uwierzytelnianie poczty i transport TLS
 
 | Standard | Temat | Realizacja |
 |---|---|---|
@@ -43,9 +91,11 @@ Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-clie
 | RFC 8460 | SMTP TLS Reporting | `tlsrpt@` |
 | RFC 7672, RFC 6698 | DANE dla SMTP | przy resolverze z DNSSEC (Stalwart wyłącza DANE bez DNSSEC) |
 | BIMI (draft), SVG Tiny PS | logo w skrzynkach odbiorców | `packages/brand` generuje SVG Tiny PS |
-| Wymagania Google i Yahoo (2024) dla nadawców | SPF+DKIM+DMARC, one-click unsubscribe (RFC 8058), spam < 0,3% | plan i limity wysyłki, warm-up (`dokumentacja/deployment.md`) |
+| Wymagania Google i Yahoo (2024) dla nadawców | SPF+DKIM+DMARC, one-click unsubscribe (RFC 8058), spam < 0,3% | plan serwera i rozgrzewanie adresu IP ([wdrożenie](../deployment.md)) |
 
-## Reguły i filtrowanie
+---
+
+## 5. Reguły i filtrowanie
 
 | Standard | Temat | Realizacja |
 |---|---|---|
@@ -53,7 +103,9 @@ Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-clie
 | RFC 5230, RFC 5232, RFC 5229 | vacation, imap4flags, variables | odpowiedź automatyczna, flagi |
 | RFC 5804 | ManageSieve | Stalwart, 4190 |
 
-## Tożsamość i API
+---
+
+## 6. Tożsamość i API
 
 | Standard | Temat | Realizacja |
 |---|---|---|
@@ -63,9 +115,11 @@ Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-clie
 | OpenID Connect Back-Channel Logout 1.0 | unieważnianie sesji | odbiornik wylogowania z Home (ADR-0040) |
 | WebAuthn Level 3, FIDO2, RFC 6238 (TOTP) | passkeys i MFA | zakres Nexus Home; Nexus Mail ich nie realizuje (ADR-0031) |
 | RFC 9457 | Problem Details | błędy wszystkich API |
-| OpenAPI 3.1 | kontrakty API | `dokumentacja/api.md` |
+| OpenAPI 3.1 | kontrakty API | [API](../api.md) |
 
-## Konfiguracja klientów zewnętrznych
+---
+
+## 7. Konfiguracja klientów zewnętrznych
 
 | Standard | Temat | Realizacja |
 |---|---|---|
@@ -73,3 +127,12 @@ Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-clie
 | Autoconfig (Thunderbird), Autodiscover | automatyczna konfiguracja klientów | ADR-0035 (domeny klientów), ADR-0070 (konta zewnętrzne) |
 | draft-koch-openpgp-webkey-service | Web Key Directory (metoda zaawansowana) | płaszczyzna sterowania, ADR-0078 |
 | RFC 8058 | one-click unsubscribe | nagłówki list dystrybucyjnych |
+
+---
+
+*Koniec dokumentu. Standardy i protokoły — Stan wdrożenia, wersja Nexus 1.0, 2026-10-12.*
+
+---
+*Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

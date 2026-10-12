@@ -1,13 +1,13 @@
 # ADR-0104: Wycofanie captchy i samoobsługowego zakładania skrzynek z płaszczyzny sterowania
 
-- Status: przyjęta (decyzje właściciela 33 i 34, 12.10.2026)
+- Status: przyjęta (decyzje właściciela z 12.10.2026: konto zaczyna się w Nexus Home, skrzynki nie zakłada się osobno)
 - Data: 2026-10-12
 - Dotyczy: `serwer/apps/control-plane` (usunięty moduł `captcha/`, `POST /v1/me/mailboxes`, `GET /v1/me/mailboxes/availability`, `GET /v1/me/captcha`), `aplikacja/packages/bff/src/csp.ts`, `infrastruktura/compose/compose.captcha.yaml`
 - Zastępuje: ADR-0094; zastępuje w części zakładania ADR-0022; ADR-0042 (limit zakładania skrzynek na urządzenie) traci przedmiot
 
 ## Kontekst
 
-Skrzynkę osobistą zakłada teraz Nexus Home przy rejestracji konta (ADR-0100), a captcha przy rejestracji jest w Home. Account Center (W3, ADR-0105 do 0107) nie ma formularza zakładania skrzynki,
+Skrzynkę osobistą zakłada teraz Nexus Home przy rejestracji konta (ADR-0100), a captcha przy rejestracji jest w Home. Account Center ([ADR-0105](0105-account-center-bez-zakladania-skrzynki.md) do [ADR-0107](0107-panele-bez-limitow-wysylki-odbioru-i-przydzialu.md)) nie ma formularza zakładania skrzynki,
 sprawdzania dostępności ani widżetu Turnstile.
 
 ## Rozważone warianty
@@ -15,7 +15,7 @@ sprawdzania dostępności ani widżetu Turnstile.
 | Kryterium | Usunąć kod i trasy (wybrany) | Zostawić trasy wyłączone przełącznikiem | Zostawić captchę dla innych tras |
 |---|---|---|---|
 | Powierzchnia ataku | najmniejsza | trasy z tokenem Home dalej odpowiadają | sekret Turnstile bez przeznaczenia |
-| Zgodność z decyzjami 33 i 34 | tak | tak, ale martwy kod | częściowo |
+| Zgodność z decyzjami o koncie w Nexus Home | tak | tak, ale martwy kod | częściowo |
 | Koszt zmiany | umiarkowany | mały | mały |
 
 ## Decyzja
@@ -25,7 +25,7 @@ sprawdzania dostępności ani widżetu Turnstile.
 2. Zostają: `GET /v1/me/mailboxes` (lista skrzynek osoby; z niej korzystają panele), `PUT /v1/me/mailboxes/{id}/aliases`, eksport skrzynki. Dla administratorów (token usługowy) zostają `GET /v1/mailboxes/availability`,
    `POST /v1/mailboxes` (skrzynki w domenach klientów) i skrzynki współdzielone.
 3. Odpowiedzi skrzynek nie mają już pola `probationUntil` (ADR-0101).
-4. Kolejność scalenia: gałąź W3 `realizacja-2-mail-panele` przed tą gałęzią lub razem z nią — Account Center z `main` jeszcze przekazuje `{ turnstile: true }` do `contentSecurityPolicy`.
+4. Kolejność scalenia: zmiany Account Center (gałąź `realizacja-2-mail-panele`) przed zmianami serwera lub razem z nimi — Account Center z `main` jeszcze przekazuje `{ turnstile: true }` do `contentSecurityPolicy`.
 
 ## Konsekwencje
 

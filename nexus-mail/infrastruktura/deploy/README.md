@@ -14,7 +14,7 @@ Skrypty wydań i administrator.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `stos/` | Nexus Mail na danaco-nexus: stos etapu i wydania | zespół (git) | tak |
-| `wydania/` | haki wydań: `aplikacja.sh` (bramka lokalna, budowa obrazów, ADR-0038) i `scenariusz_poczty.py` (dym produkcji: porty, przekaźnik, klienci Home, obieg z kontem próbnym) | zespół (git) | tak |
+| `wydania/` | haki wydań: `aplikacja.sh` (lokalna bramka wydań, budowa obrazów, [ADR-0038](../../dokumentacja/adr/0038-bramka-lokalna-zamiast-ci.md)) i `scenariusz_poczty.py` (dym produkcji: porty, przekaźnik, klienci Home, obieg z kontem próbnym) | zespół (git) | tak |
 
 ## Sprzątanie
 

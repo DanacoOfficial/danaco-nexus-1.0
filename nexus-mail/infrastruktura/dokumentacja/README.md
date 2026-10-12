@@ -1,12 +1,30 @@
-# Dokumentacja nexus-mail-infra
+# Dokumentacja infrastruktury
+
+## Cel
+
+Wskazuje dokumenty o wdrożeniu i eksploatacji Nexus Mail, które leżą w katalogu `dokumentacja` repozytorium. Polecenia infrastruktury opisuje [README infrastruktury](../README.md).
+
+## Kto korzysta
+
+Zespół Nexus Mail (programiści i agenci), administrator hosta oraz bramka wydań Nexus Mail.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis i odesłania do dokumentów | zespół (git) | tak |
+
+Odesłania:
 
 | Temat | Dokument |
 |---|---|
-| Wdrożenie od zera, DNS, rDNS, rozgrzewanie IP | `dokumentacja/deployment.md` (repozytorium koordynacji) |
-| Runbook operacyjny | `dokumentacja/operations.md` |
-| Odtwarzanie po awarii (bez kopii zapasowych) | `dokumentacja/dr.md` |
-| Decyzja o wdrożeniu | ADR-0026 |
-| Test „compose zdrowy” | `dokumentacja/wydajnosc/start-stosu.md`, `scripts/smoke.sh` |
-| Pomiary wydajności | `dokumentacja/wydajnosc/`, `perf/` |
+| Wdrożenie od zera, DNS, rDNS, rozgrzewanie adresu IP | [Wdrożenie](../../dokumentacja/deployment.md) |
+| Runbook operacyjny | [Runbook operacyjny](../../dokumentacja/operations.md) |
+| Powrót wersji i skutki braku kopii | [Powrót wersji i skutki braku kopii](../../dokumentacja/dr.md) |
+| Decyzja o wdrożeniu | [ADR-0026](../../dokumentacja/adr/0026-wdrozenie-compose.md) |
+| Start stosu do zdrowia | [Start stosu](../../dokumentacja/wydajnosc/start-stosu.md), `scripts/smoke.sh` |
+| Pomiary wydajności | [Raport wydajności](../../dokumentacja/wydajnosc/README.md), `perf/` |
 
-Polecenia: `README.md` tego repozytorium.
+## Sprzątanie
+
+Dokument nieaktualny poprawia się albo usuwa (`git rm`) razem z wpisem w wykazie; szkiców i notatek roboczych tu się nie zostawia.
