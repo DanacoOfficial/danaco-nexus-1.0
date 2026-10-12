@@ -184,7 +184,7 @@ samych aplikacjach (rozmowy i pliki Nexusa, dane synchronizacji Nexus One, skrzy
 eksportuje aplikacja.
 
 Usunięcie konta (`DELETE /api/konto`) wymaga hasła i słowa `USUWAM` i jest natychmiastowe, bez okresu
-karencji (decyzja 35, [ADR-0012](adr/0012-natychmiastowe-usuniecie-konta.md)).
+karencji ([ADR-0012](adr/0012-natychmiastowe-usuniecie-konta.md)).
 
 | Krok | Skutek |
 |---|---|
@@ -195,15 +195,15 @@ karencji (decyzja 35, [ADR-0012](adr/0012-natychmiastowe-usuniecie-konta.md)).
 
 Subskrypcja ze Stripe i faktury zostają w rozliczeniach (obowiązek przechowywania dokumentów księgowych).
 Skrzynka objęta blokadą prawną zostaje do jej zdjęcia, a zdarzenie dla Mail jest ponawiane
-(decyzja 43, [Integracja aplikacji](integracja-aplikacji.md)). Adres usuniętego konta jest zarezerwowany
-przez 365 dni w rejestrze Nexus Mail (decyzja 44).
+([Integracja aplikacji](integracja-aplikacji.md)). Adres usuniętego konta jest zarezerwowany
+przez 365 dni w rejestrze Nexus Mail.
 
 ---
 
 ## 9. Rejestracja z adresem w domenie kont
 
 Przy ustawionym `NEXUS_HOME_POCZTA_DOMENA_KONT` rejestracja zakłada konto `<nazwa>@nexus.mail.pl`
-(decyzja 33, [ADR-0010](adr/0010-adres-konta-jest-skrzynka-nexus-mail.md)). Bez tej zmiennej
+([ADR-0010](adr/0010-adres-konta-jest-skrzynka-nexus-mail.md)). Bez tej zmiennej
 rejestracja przyjmuje dowolny adres e-mail (etapy bez Nexus Mail).
 
 ```
@@ -237,7 +237,7 @@ nie traci konta.
 
 ## 10. Brak opłaty i zachowanie danych
 
-Opisuje [ADR-0013](adr/0013-brak-oplaty-30-dni-zachowania-danych.md) (decyzja 36).
+Opisuje [ADR-0013](adr/0013-brak-oplaty-30-dni-zachowania-danych.md).
 
 | Chwila | Zdarzenie |
 |---|---|
@@ -253,7 +253,7 @@ wchodzą w to odliczanie.
 
 ## 11. Konta startowe i hasło początkowe
 
-Opisuje [ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md) (decyzja 57).
+Opisuje [ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md).
 
 `nexus-home-cli konta-startowe` czyta listę etapu (adres i plan, bez haseł; wzór
 `deploy/konta-startowe.json.wzor`) i zakłada konta tą samą funkcją co rejestracja. Jest idempotentne.
@@ -291,8 +291,7 @@ Każda czynność ma wpis w `administracja_czynnosci`.
   konfiguracji jest wyłączony ([ADR-0005](adr/0005-logowanie-kontem-zewnetrznym.md)).
 - **SAML.** Administrator organizacji zapisuje dostawcę tożsamości i domeny; odbiór odpowiedzi jest wyłączony
   [BRAK] ([ADR-0006](adr/0006-saml-organizacji-konfiguracja-bez-odbioru.md)).
-- **Wiadomości.** Wiadomości o blokadzie wychodzą zawsze; „plan wznowiony” i „nowe logowanie” wychodzą domyślnie
-  (decyzja 62), a przełącznik `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza wyłącznie te dwie.
+- **Wiadomości.** Wiadomości o blokadzie wychodzą zawsze; „plan wznowiony” i „nowe logowanie” wychodzą domyślnie, a przełącznik `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza wyłącznie te dwie.
 
 ---
 

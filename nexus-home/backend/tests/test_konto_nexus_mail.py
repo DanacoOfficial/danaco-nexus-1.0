@@ -1,4 +1,4 @@
-"""Konto zaczyna się w Home (decyzje 33–36): adres ``@nexus.mail.pl`` ze skrzynką, rejestracja z aplikacji,
+"""Konto zaczyna się w Home: adres ``@nexus.mail.pl`` ze skrzynką, rejestracja z aplikacji,
 natychmiastowe usunięcie konta ze zdarzeniami do aplikacji i zachowanie danych po braku opłaty."""
 
 from __future__ import annotations
@@ -454,7 +454,7 @@ def test_kody_odmowy_trwalej(kod: int) -> None:
 def test_blokada_prawna_w_mail_to_ponowienie_a_nie_odmowa_trwala(
     client: TestClient, settings: Settings
 ) -> None:
-    """Decyzja 43: Mail odpowiada na ``konto_usuniete`` 409 ``legal-hold`` do zdjęcia blokady."""
+    """Blokada prawna: Mail odpowiada na ``konto_usuniete`` 409 ``legal-hold`` do zdjęcia blokady."""
     rejestruj(client)
     usun(client)
     blokada = httpx.MockTransport(lambda zapytanie: httpx.Response(409, json={"kod": "legal-hold"}))

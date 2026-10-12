@@ -1,7 +1,7 @@
 import { podlaczMenu, pokazStanKonta } from "./menu-sesja.js";
 import { wczytajWykaz } from "./nexus-one-wykaz.js";
 
-// Pierwsze wydanie: Windows x64 i Android (decyzja 69); pozostałe systemy są „wkrótce” bez odnośników.
+// Pierwsze wydanie: Windows x64 i Android; pozostałe systemy są „wkrótce” bez odnośników.
 const NAZWY_SYSTEMOW = { windows: "Windows", android: "Android" };
 const FORMAT_DATY = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "long", year: "numeric" });
 

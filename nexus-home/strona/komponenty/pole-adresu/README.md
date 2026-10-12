@@ -4,7 +4,7 @@
 Pole „Nazwa adresu” w formularzu zakładania konta: część przed `@<domena kont>` (domyślnie `@nexus.mail.pl`), podgląd
 pełnego adresu i sprawdzanie dostępności w tle (`GET /api/konto/adres/dostepnosc?nazwa=…`, odpowiedź `dostepny`
 i `powod`: `zajety`, `zastrzezony`, `zla_nazwa`). Adres konta jest jednocześnie loginem, skrzynką w Nexus Mail
-i kontem przeglądarki Nexus One (decyzja 33). Odpowiedź dostępności jest podpowiedzią; o zajęciu rozstrzyga zaplecze
+i kontem przeglądarki Nexus One. Odpowiedź dostępności jest podpowiedzią; o zajęciu rozstrzyga zaplecze
 przy rejestracji (409).
 
 ## Kto korzysta

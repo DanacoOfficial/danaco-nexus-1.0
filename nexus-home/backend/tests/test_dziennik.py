@@ -299,7 +299,7 @@ def test_zakonczenie_sesji_wymaga_naglowka_aplikacji(client: TestClient) -> None
 def test_blokada_i_odblokowanie_wysylaja_wiadomosci_bez_powodu_bez_przelacznika(
     client: TestClient, settings: Settings
 ) -> None:
-    """Decyzja 39: wiadomości o blokadzie i odblokowaniu wychodzą domyślnie, bez przełącznika dodatkowych."""
+    """Wiadomości o blokadzie i odblokowaniu wychodzą domyślnie, bez przełącznika dodatkowych."""
     assert settings.poczta_wiadomosci_dodatkowe is False
     zarejestruj(client)
     uruchom(settings, lambda db: administracja_kont.blokuj(db, ADRES, "tajny-powod-wewnetrzny"))

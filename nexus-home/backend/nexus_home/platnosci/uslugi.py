@@ -51,7 +51,7 @@ logger = logging.getLogger(__name__)
 TRYB_CHECKOUT = "checkout"
 TRYB_PORTAL = "portal"
 
-# Decyzja 63: Stripe Tax jest wyłączony (bez ``automatic_tax``), więc kasa nie zależy od rejestracji VAT
+# Stripe Tax jest wyłączony (bez ``automatic_tax``), więc kasa nie zależy od rejestracji VAT
 # w Stripe. VAT doliczają Nexus Home (cennik netto, stawka z konfiguracji), a do Stripe idzie kwota brutto
 # (ceny planów brutto, doładowanie ``price_data`` brutto). Adres i NIP firmy nadal trafiają na fakturę.
 DANE_NABYWCY_W_KASIE: dict[str, Any] = {
@@ -378,7 +378,7 @@ async def _cena_planu(
 ) -> str:
     """Identyfikator ceny Stripe planu, wyszukany po kluczu z konfiguracji i zapamiętany w bazie.
 
-    Cena w Stripe jest brutto (decyzja 63) i musi zgadzać się z kwotą netto z katalogu powiększoną
+    Cena w Stripe jest brutto i musi zgadzać się z kwotą netto z katalogu powiększoną
     o VAT ze stawki z konfiguracji — inaczej kasa pobrałaby inną kwotę niż ta, którą użytkownik zatwierdził.
     """
     klucz = ustawienia.klucz_ceny(plan, okres)
@@ -413,7 +413,7 @@ async def rozpocznij_zakup(
 ) -> Zakup:
     """Prowadzi do zakupu planu: nowa sesja Checkout albo zmiana planu w portalu.
 
-    ``zatwierdzona_brutto_gr`` to kwota brutto z ekranu potwierdzenia (decyzja 63). Gdy jest podana,
+    ``zatwierdzona_brutto_gr`` to kwota brutto z ekranu potwierdzenia. Gdy jest podana,
     musi równać się kwocie z katalogu i stawki VAT z konfiguracji — inaczej zakup się nie zaczyna, bo
     użytkownik zatwierdził inną kwotę niż ta, którą pobrałaby kasa.
     """
@@ -498,8 +498,8 @@ async def rozpocznij_doladowanie(
 ) -> Zakup:
     """Jednorazowe doładowanie dostępu kwotą wpisaną przez użytkownika.
 
-    Kwota z cennika doładowań jest netto; do Stripe idzie kwota brutto (VAT ze stawki z konfiguracji,
-    decyzja 63), a ``zatwierdzona_brutto_gr`` z ekranu potwierdzenia, gdy podana, musi jej odpowiadać.
+    Kwota z cennika doładowań jest netto; do Stripe idzie kwota brutto (VAT ze stawki z konfiguracji),
+    a ``zatwierdzona_brutto_gr`` z ekranu potwierdzenia, gdy podana, musi jej odpowiadać.
 
     Nie ma tu gotowej ceny w Stripe: kwotę wybiera użytkownik z cennika (``KWOTY_DOLADOWANIA_GR``),
     więc pozycję składamy w locie (``price_data``). Kredyty dopisuje webhook po

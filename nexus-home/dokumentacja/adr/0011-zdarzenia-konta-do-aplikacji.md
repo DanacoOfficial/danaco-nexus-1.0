@@ -1,6 +1,6 @@
 # ADR-0011: Zdarzenia konta do aplikacji (webhook `zdarzeniaKonta`) z trwałą kolejką
 
-- Status: przyjęta w kodzie 12.10.2026 (decyzje 35 i 36); do zatwierdzenia przez właściciela
+- Status: przyjęta w kodzie 12.10.2026; do zatwierdzenia przez właściciela
 - Data: 2026-10-12
 - Dotyczy: `backend/nexus_home/zdarzenia_aplikacji.py`, `models/zdarzenia_aplikacji.py`; umowa `umowy/konta` (`zdarzeniaKonta`)
 
@@ -23,7 +23,7 @@ Usunięcie konta i koniec zachowania danych po braku opłaty muszą dojść do N
 - Każda aplikacja ma **osobny sekret odbioru zdarzeń** (nagłówek `X-Nexus-Sekret`), inny niż sekrety pozostałych tras: pliki `NEXUS_HOME_ZDARZENIA_NEXUS_SEKRET_PLIK`, `…_SYNC_SEKRET_PLIK`, `…_MAIL_SEKRET_PLIK` (domyślnie `sekrety/zdarzenia-nexus`, `zdarzenia-sync`, `zdarzenia-mail`, 0600). Odbiorca porównuje nagłówek z własnym plikiem o tej samej treści.
 - Odpowiedź 200 z `wykonano: false` (konto właściciela instalacji w Nexusie) jest dostarczeniem; Home przyjmuje także 202 i 204.
 - **Odmowa trwała** (400, 404, 410, 422) kończy ponawianie: wpis dostaje `odrzucone`, błąd trafia do dziennika aplikacji, a `nexus-home-cli zdarzenia-aplikacji kontrola` (i `kontrola`) zwraca kod 1. `zdarzenia-aplikacji ponow` próbuje także odrzucone (np. po wdrożeniu odbiorcy).
-- **Blokada prawna (decyzja 43):** Mail odpowiada na `konto_usuniete` 409 `legal-hold`, dopóki skrzynka jest pod blokadą. Home usuwa konto u siebie od razu, a 409 traktuje jako **ponawialne** (nie ma go na liście odmów trwałych) aż do dostarczenia po zdjęciu blokady.
+- **Blokada prawna:** Mail odpowiada na `konto_usuniete` 409 `legal-hold`, dopóki skrzynka jest pod blokadą. Home usuwa konto u siebie od razu, a 409 traktuje jako **ponawialne** (nie ma go na liście odmów trwałych) aż do dostarczenia po zdjęciu blokady.
 - Zdarzenie `dane_ponad_plan_do_usuniecia` niesie pełną mapę `limity` planu `free` (`przestrzen_mb`, `zadania_rownolegle` i pozostałe pola `LimityPlanu`).
 
 ## Konsekwencje

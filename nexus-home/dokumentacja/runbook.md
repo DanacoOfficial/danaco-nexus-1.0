@@ -196,7 +196,7 @@ ma te same bajty, co ma odbiorca, i jest inny niż sekrety pozostałych tras.
 |---|---|
 | 200, 202, 204 | dostarczone |
 | 401, 403, inne kody, błąd połączenia | ponowienie po 1, 10 i 60 minutach, potem co godzinę |
-| 409 (na przykład `legal-hold` skrzynki w Mail, decyzja 43) | wstrzymanie: ponowienie raz na dobę, bez alarmu |
+| 409 (na przykład `legal-hold` skrzynki w Mail) | wstrzymanie: ponowienie raz na dobę, bez alarmu |
 | 400, 404, 410, 422 | odmowa trwała: wpis „odrzucone”, kontrola zwraca kod 1; po poprawie odbiorcy `ponow` próbuje jeszcze raz |
 
 ### 6.2 Zachowanie danych po braku opłaty
@@ -241,7 +241,7 @@ decyzji właściciela — Home nie ma polecenia zmiany adresu za użytkownika.
 
 ## 8. Konta startowe wydania
 
-Dotyczy decyzji 57 ([ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md)). **Krok wykonuje się
+Dotyczy kont startowych i planu Pro-gościnnego ([ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md)). **Krok wykonuje się
 przy budowie wydania, w sesji z prawami roota.**
 
 1. Skopiuj `deploy/konta-startowe.json.wzor` do pliku konfiguracji etapu (`Settings.konta_startowe_plik`,
@@ -285,7 +285,7 @@ panel; ręcznie zostają w niej tylko stany aplikacji na komputer i telefon
 
 ## 11. Raport marży
 
-Decyzja 56: cotygodniowy raport marży planów wysyła Home. `CLI marza --wyslij` składa zestawienie z
+Cotygodniowy raport marży planów wysyła Home. `CLI marza --wyslij` składa zestawienie z
 faktur i księgi kredytów i wysyła je kontem SMTP Home na adres `NEXUS_HOME_RAPORT_MARZY_DO` (domyślnie
 `support@danaco-nexus.pl`; pusta zmienna wyłącza wysyłkę). Poniedziałek o 7:00 (czas polski) uruchamia
 go `danaco-nexus-raport-marzy.timer` z jednostką `danaco-nexus-raport-marzy.service`, które instaluje
@@ -323,8 +323,8 @@ listy `COLUMNS` modeli.
 | Captcha Turnstile | `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY` i plik `sekrety/turnstile-sekret`; brama dopuszcza `challenges.cloudflare.com` w CSP. Pusty klucz wyłącza kontrolę |
 | Klucze dostępu | `NEXUS_HOME_WEBAUTHN_RP_ID` i `NEXUS_HOME_WEBAUTHN_ORIGINS` (domyślnie z `PUBLIC_URL`); etap pod adresem IP ich nie oferuje |
 | SAML | konfiguracja i metadane działają, odbiór odpowiedzi jest wyłączony [BRAK] do zatwierdzenia biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organizacji-konfiguracja-bez-odbioru.md)) |
-| Wiadomości o blokadzie i odblokowaniu | włączone zawsze (decyzja 39, [ADR-0014](adr/0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md)) |
-| Nowe logowanie i wznowienie planu | wychodzą domyślnie (decyzja 62); `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza je na etapie testowym ([ADR-0002](adr/0002-wiadomosci-dodatkowe-za-przelacznikiem.md)) |
+| Wiadomości o blokadzie i odblokowaniu | włączone zawsze ([ADR-0014](adr/0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md)) |
+| Nowe logowanie i wznowienie planu | wychodzą domyślnie; `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza je na etapie testowym ([ADR-0002](adr/0002-wiadomosci-dodatkowe-za-przelacznikiem.md)) |
 
 ---
 

@@ -144,7 +144,7 @@ def sesja_doladowania(
         "mode": "payment",
         "payment_status": "paid",
         "customer": KLIENT_STRIPE,
-        # Stripe pobiera brutto: netto z cennika doładowań i VAT 23% (decyzja 63).
+        # Stripe pobiera brutto: netto z cennika doładowań i VAT 23%.
         "amount_total": kwota_gr * 123 // 100,
         "metadata": {
             "uzytkownik": konto,
@@ -458,7 +458,7 @@ def test_zakup_uzywa_ceny_z_konfiguracji(
     sesja = atrapa.sesje_checkout[-1]
     assert sesja["line_items"] == [{"price": CENA_ROK, "quantity": 1}]
     assert sesja["mode"] == "subscription" and sesja["client_reference_id"] == KONTO_TESTOWE
-    # Decyzja 63: Stripe Tax wyłączony; ceny planów w Stripe są brutto (VAT dolicza Nexus Home).
+    # Stripe Tax wyłączony; ceny planów w Stripe są brutto (VAT dolicza Nexus Home).
     assert "automatic_tax" not in sesja
     assert sesja["billing_address_collection"] == "required"
     assert sesja["customer_update"] == {"address": "auto", "name": "auto"}
@@ -1339,7 +1339,7 @@ def test_cennik_pomija_klucz_wycofanego_pakietu_z_ostrzezeniem(caplog: pytest.Lo
 
 
 def test_klucze_cen_jak_w_nexus_2() -> None:
-    """Klucze wyszukiwania cen Stripe planów płatnych: ceny brutto z przyrostkiem ``_brutto`` (decyzja 63)."""
+    """Klucze wyszukiwania cen Stripe planów płatnych: ceny brutto z przyrostkiem ``_brutto``."""
     ustawienia = UstawieniaPlatnosci()
     for plan in ("standard", "premium", "professional", "ultra"):
         assert ustawienia.klucz_ceny(plan, "miesiac") == f"nexus_{plan}_month_brutto"
@@ -2181,7 +2181,7 @@ def test_dahlia_doladowanie_i_jego_faktura(
     assert odpowiedz.status_code == 200, odpowiedz.text
     kasa = atrapa.sesje_checkout[-1]
     assert kasa["mode"] == "payment"
-    # Kwota z cennika doładowań jest netto; do Stripe idzie brutto (23%), bez Stripe Tax (decyzja 63).
+    # Kwota z cennika doładowań jest netto; do Stripe idzie brutto (23%), bez Stripe Tax.
     assert kasa["line_items"][0]["price_data"]["unit_amount"] == 6_150
     assert "tax_behavior" not in kasa["line_items"][0]["price_data"]
     assert "automatic_tax" not in kasa

@@ -70,7 +70,7 @@ class OdmowaTrwala(BladZdarzenia):
 
 
 class Wstrzymanie(BladZdarzenia):
-    """Aplikacja wstrzymała zdarzenie (409, np. ``legal-hold``: blokada prawna skrzynki, decyzja 43).
+    """Aplikacja wstrzymała zdarzenie (409, np. ``legal-hold``: blokada prawna skrzynki).
 
     Wpis wraca raz na dobę do skutku i nie wywołuje alarmu kontroli — blokada bywa długa i zdejmuje ją
     prawnik, a nie operator.

@@ -1,6 +1,6 @@
 # ADR-0016: Ceny netto, VAT z konfiguracji i kwota brutto do Stripe
 
-- Status: przyjęta w kodzie 12.10.2026 (decyzja właściciela 63); do zatwierdzenia przez właściciela
+- Status: przyjęta w kodzie 12.10.2026; do zatwierdzenia przez właściciela
 - Data: 2026-10-12
 - Dotyczy: `backend/nexus_home/platnosci/{uslugi,plany,konfiguracja,kredyty,zdarzenia}.py`, `api/platnosci.py`, `zgody.py`, `deploy/stripe-zaloz-produkty.py`, `strona/js/{plany,cennik}.js`, `deploy/dokumenty/tresc.json` (regulamin 1.5)
 
@@ -18,7 +18,7 @@ Do tej pory VAT liczył Stripe Tax z adresu klienta (`automatic_tax`), co wymaga
 | 4 | Ceny brutto mają osobne klucze wyszukiwania `nexus_<plan>_month_brutto` i `nexus_<plan>_year_brutto`; `stripe-zaloz-produkty.py` zakłada je z kwotą brutto (bez `tax_behavior`) | wspólne konto Stripe ma ceny netto Nexus 2.0 pod kluczami bez przyrostka; skrypt ich nie rusza i nie przenosi |
 | 5 | `_cena_planu` odmawia kasy (409), gdy cena Stripe różni się od netto z katalogu powiększonego o VAT | kasa nie pobierze kwoty innej niż zatwierdzona |
 | 6 | Doładowanie: kwoty z cennika (20, 50, 100, 150, 200 zł) są netto; `price_data.unit_amount` to brutto; kredyty liczone od kwoty netto (30 za złotówkę netto). Webhook zamienia wpłatę brutto na kwotę netto z cennika (`kredyty.kwota_netto_z_brutto`), a wpłata spoza cennika nie daje kredytów | jedna zasada „cena netto + VAT” dla planów i doładowań |
-| 7 | Ekran potwierdzenia przed przekazaniem do Stripe (okno `dialog` w `plany.js`): cena netto, VAT (stawka z cennika) i kwota brutto; przycisk „Zatwierdzam kwotę brutto …” oraz „Wróć” | wymóg decyzji 63 |
+| 7 | Ekran potwierdzenia przed przekazaniem do Stripe (okno `dialog` w `plany.js`): cena netto, VAT (stawka z cennika) i kwota brutto; przycisk „Zatwierdzam kwotę brutto …” oraz „Wróć” | kwotę brutto zatwierdza użytkownik przed kasą |
 | 8 | Serwer wymaga trzeciego potwierdzenia `zgoda_kwota_brutto` (422 bez niego); gdy żądanie niesie `kwota_brutto_gr`, musi równać się kwocie liczonej przez serwer (409 przy różnicy). Zatwierdzenie jest zapisane w rejestrze zgód (`kwota-brutto`) z brzmieniem kwoty | dowód, jaką kwotę użytkownik zatwierdził |
 | 9 | Regulamin w wersji 1.5 (rozdz. 5): ceny netto, VAT ze stawki obowiązującej w dniu zakupu, zatwierdzenie kwoty brutto, rabat liczony od brutto, faktury z netto, VAT i brutto | zgodność dokumentu z działaniem |
 

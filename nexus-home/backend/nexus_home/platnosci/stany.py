@@ -48,7 +48,7 @@ KOMUNIKATY_KUPONU = {
 
 
 def _zachowanie_danych(subskrypcja: Subskrypcja) -> str:
-    """Zdanie o terminie zachowania danych po braku opłaty (decyzja 36); puste, gdy odliczanie nie trwa.
+    """Zdanie o terminie zachowania danych po braku opłaty; puste, gdy odliczanie nie trwa.
 
     Liczba dni to ``Settings.zachowanie_danych_dni`` — ta sama, według której działa przegląd końca okresu.
     """

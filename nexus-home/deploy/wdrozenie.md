@@ -135,7 +135,7 @@ Polecenia idą przez `deploy/nexus-home-cli.sh <etap> …` (konto usług, `sudo`
 | `kontrola` | sześć kontroli po kolei (płatności, usuwanie Sync, poczta, wylogowanie zaplecza, zdarzenia do aplikacji, zachowanie danych); kod 1, gdy którakolwiek zgłasza problem |
 
 Każda czynność na koncie zostawia wpis w tabeli `administracja_czynnosci` (konto systemowe z `SUDO_USER`,
-powód, szczegóły); wpis znika razem z kontem (decyzja 35). Szablony usługi i timera
+powód, szczegóły); wpis znika razem z kontem. Szablony usługi i timera
 `nexus-home-cli kontrola` (co godzinę, `OnFailure=danaco-powiadom@`) leżą w repozytorium głównym, w
 `platforma/jednostki/szablony/`; instalacja (`renderuj.py`, `instaluj.sh`) i włączenie timera należą do
 platformy.
@@ -169,8 +169,8 @@ Kod: `backend/nexus_home/poczta/`; szablony wspólnego układu: `szablony/_uklad
 | `NEXUS_HOME_POCZTA_FIRMA_NAZWA`, `…_FIRMA_ADRES`, `…_FIRMA_REJESTR` | stopka; domyślnie `Danaco Holding Group Sp. z o.o.`, adres i rejestr puste |
 | `NEXUS_HOME_POCZTA_ODSTEP_S`, `NEXUS_HOME_POCZTA_CZAS_POLACZENIA_S` | co ile sekund proces sprawdza kolejkę (15) i limit czasu SMTP (20) |
 | `NEXUS_HOME_ODZYSKIWANIE_MINUTY` | ważność odsyłacza odzyskiwania hasła, 5–1440 (60) |
-| `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` | wiadomości „plan wznowiony” i „nowe logowanie” wychodzą domyślnie (`true`, decyzja 62); `false` wyłącza je na etapie testowym. Włączone zapisuje skróty urządzeń kont (`portal_znane_urzadzenia`). Wiadomości o blokadzie i odblokowaniu wychodzą zawsze |
-| `NEXUS_HOME_POCZTA_DOMENA_KONT` | `nexus.mail.pl` na produkcji i przedsionku (decyzja 33); `zainstaluj-etap.sh` dopisuje ją do `nexus-home.env` obu etapów, a opcja `--domena-kont` pozwala podać domenę testową. Przedsionek zakłada skrzynki w swoim Nexus Mail (`--mail`), nie w produkcyjnym. Rejestracja zakłada konto `<nazwa>@nexus.mail.pl` ze skrzynką w Nexus Mail; pusta — rejestracja dowolnym adresem e-mail |
+| `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` | wiadomości „plan wznowiony” i „nowe logowanie” wychodzą domyślnie (`true`); `false` wyłącza je na etapie testowym. Włączone zapisuje skróty urządzeń kont (`portal_znane_urzadzenia`). Wiadomości o blokadzie i odblokowaniu wychodzą zawsze |
+| `NEXUS_HOME_POCZTA_DOMENA_KONT` | `nexus.mail.pl` na produkcji i przedsionku; `zainstaluj-etap.sh` dopisuje ją do `nexus-home.env` obu etapów, a opcja `--domena-kont` pozwala podać domenę testową. Przedsionek zakłada skrzynki w swoim Nexus Mail (`--mail`), nie w produkcyjnym. Rejestracja zakłada konto `<nazwa>@nexus.mail.pl` ze skrzynką w Nexus Mail; pusta — rejestracja dowolnym adresem e-mail |
 | `NEXUS_HOME_MAIL_URL`, `NEXUS_HOME_MAIL_SEKRET_PLIK` | adres płaszczyzny sterowania Nexus Mail na pętli zwrotnej: `http://127.0.0.1:8913` (produkcja) i `http://127.0.0.1:8903` (przedsionek); instalator dopisuje go domyślnie, a opcja `--mail` pozwala go nadpisać. Trasy `/v1/service/*` i `/wewnetrzne/*` nie są publikowane w bramie. Płaszczyzna sterowania Nexus Mail (pętla zwrotna) i plik klucza usługi Home (`sekrety/nexus-mail-sekret-usluga`, 0600): zakładanie skrzynki, dostępność adresu; bez nich rejestracja z domeną kont odpowiada 503 |
 | `NEXUS_HOME_ZDARZENIA_NEXUS_SEKRET_PLIK`, `…_ZDARZENIA_SYNC_SEKRET_PLIK`, `…_ZDARZENIA_MAIL_SEKRET_PLIK` | osobne sekrety odbioru zdarzeń konta w aplikacjach (nagłówek `X-Nexus-Sekret`); domyślnie `sekrety/zdarzenia-{nexus,sync,mail}`, 0600 |
 | `NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`, `NEXUS_HOME_ZDARZENIA_ODSTEP_S` | dni zachowania danych po braku opłaty (30) i odstęp wysyłki zdarzeń konta do aplikacji w sekundach (60) |
@@ -282,8 +282,7 @@ nexus_home_przedsionek  {{NEXUS_UZYTKOWNIK}}  nexus_home_test_app
 ```
 
 Bez nich `zainstaluj-etap.sh` kończy się kodem 3 i wypisuje te wiersze. Limit połączeń ról: 30
-(produkcja) i 15 (przedsionek) przy `max_connections=80` klastra. Home nie tworzy kopii zapasowych bazy
-(decyzja 10).
+(produkcja) i 15 (przedsionek) przy `max_connections=80` klastra. Home nie tworzy kopii zapasowych bazy.
 
 ---
 

@@ -31,7 +31,7 @@ MIESIECY_PRZYDZIALU_ROK = 12
 #: Usługa asystenta Nexus (rozmowy, zlecenia). Bez niej aplikacja Nexus odmawia pracy agenta.
 USLUGA_AGENT = "agent"
 #: Kredyty okresu planu z krotnością ×1. Podstawą jest zakres dawnego planu „Osobisty”
-#: (decyzja właściciela 07.10.2026), więc dotychczasowi testerzy nie tracą zakresu pracy.
+#: (decyzja właściciela z 07.10.2026), więc dotychczasowi testerzy nie tracą zakresu pracy.
 KREDYTY_PODSTAWY = 4_000
 
 
@@ -212,7 +212,7 @@ PLAN_BEZ_LIMITU = PlanKatalogu(
     wewnetrzny=True,
     kredyty_wprost=1_000_000,
 )
-#: Plan gościnny z uprawnieniami i limitami planu Professional (decyzja 57): nadawany tylko przez
+#: Plan gościnny z uprawnieniami i limitami planu Professional: nadawany tylko przez
 #: administratora (``nexus-home-cli konto plan`` i ``konta-startowe``), bez subskrypcji i płatności,
 #: poza cennikiem i stroną planów. Przydziały kredytów odnawia co miesiąc ``plany_reczne``;
 #: plan nie wygasa, a brak opłaty go nie dotyczy.
