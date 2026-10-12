@@ -314,22 +314,29 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
         await licznik.porazka(adres_ip)
         raise _blad(error) from error
     domena_kont = bool(settings.poczta_domena_kont)
+    sub = uuid.uuid4()
+    nazwa_skrzynki = ""
+    zarezerwowana = skrzynka_zalozona = konto_zapisane = False
     try:
         adres_konta, nazwa_skrzynki, kontaktowy = await _adres_rejestracji(request, settings, payload)
         plan_do_zakupu = _plan_rejestracji(payload)
-        sub = uuid.uuid4()
+        if domena_kont:
+            # Bez otwartej transakcji podczas wywołania HTTP: nazwa jest zarezerwowana krótką transakcją,
+            # skrzynkę zakłada Nexus Mail (umowa ``konta``: najpierw skrzynka, potem konto), a konto zapisuje
+            # druga krótka transakcja. Błąd w dowolnym kroku zwalnia rezerwację i usuwa założoną skrzynkę.
+            await skrzynki_kont.zarezerwuj(_baza(request), nazwa_skrzynki, sub)
+            zarezerwowana = True
+            await skrzynki_kont.zaloz_skrzynke(
+                settings, sub, nazwa_skrzynki, payload.name, _transport_poczty(request)
+            )
+            skrzynka_zalozona = True
         async with _baza(request).session() as session:
             user = await konta.utworz_konto(
                 session, adres_konta, payload.password, payload.name, payload.company, sub
             )
             user.adres_kontaktowy = kontaktowy
             if domena_kont:
-                # Skrzynka najpierw, konto dopiero potem (umowa ``konta``): gdy Nexus Mail nie odpowie,
-                # wyjątek wycofuje transakcję i konto nie powstaje. Adres jest skrzynką, więc nie ma czego
-                # potwierdzać odsyłaczem wysłanym na ten sam adres.
-                await skrzynki_kont.zaloz_skrzynke(
-                    settings, sub, nazwa_skrzynki, payload.name, _transport_poczty(request)
-                )
+                # Adres jest skrzynką, więc nie ma czego potwierdzać odsyłaczem na ten sam adres.
                 user.email_confirmed_at = utcnow()
             await zgody.zapisz(session, user.id, "rejestracja", zgody.TRESC_REGULAMIN)
             dziennik_bezpieczenstwa.zapisz(
@@ -338,6 +345,7 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
             token, czas = await konta.zaloz_sesje(session, user, request, settings.session_days)
             if not domena_kont:
                 await zdarzenia_kont.potwierdzenie_adresu(session, settings, user)
+        konto_zapisane = True
     except skrzynki_kont.PocztaNiedostepna as error:
         logger.warning("Rejestracja bez konta: Nexus Mail niedostępny: %s", error)
         return JSONResponse(
@@ -357,6 +365,13 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
         if konflikt:
             raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
         raise _blad(error) from error
+    finally:
+        # Po niepowodzeniu: osierocona skrzynka znika od razu (drugą linią jest uzgodnienie Mail),
+        # a rezerwacja zawsze się zwalnia — po sukcesie nazwę trzyma już konto.
+        if skrzynka_zalozona and not konto_zapisane:
+            await skrzynki_kont.usun_skrzynke(settings, sub, _transport_poczty(request))
+        if zarezerwowana:
+            await skrzynki_kont.zwolnij(_baza(request), nazwa_skrzynki, sub)
     dane = await _profil(request, user)
     _obudz_poczte(request)
     konta.ustaw_ciasteczko(response, token, czas, settings)

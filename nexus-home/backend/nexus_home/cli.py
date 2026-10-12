@@ -236,7 +236,7 @@ async def _zdarzenia_aplikacji(dzialanie: str) -> tuple[str, int]:
         await database.create_schema()
         if dzialanie == "ponow":
             wynik = await zdarzenia_aplikacji.ponow_oczekujace(settings, database, wszystkie=True)
-            return f"Zdarzenia do aplikacji: {wynik}.", 1 if wynik["bledy"] else 0
+            return f"Zdarzenia do aplikacji: {wynik}.", 1 if wynik["bledy"] or wynik["odrzucone"] else 0
         stan = await zdarzenia_aplikacji.stan_kolejki(database)
     finally:
         await database.close()
@@ -245,11 +245,13 @@ async def _zdarzenia_aplikacji(dzialanie: str) -> tuple[str, int]:
     wiersz = (
         f"Zdarzenia do aplikacji: oczekujące {stan['oczekujace']}, zaległe (ponad "
         f"{int(zdarzenia_aplikacji.ALARM_PO.total_seconds() // 3600)} h) {stan['zalegle']}, "
-        f"po {zdarzenia_aplikacji.MAKS_PROB} próbach {stan['po_limicie']}, wykonane {stan['wykonane']}."
+        f"po {zdarzenia_aplikacji.MAKS_PROB} próbach {stan['po_limicie']}, "
+        f"odrzucone na stałe {stan['odrzucone']}, wykonane {stan['wykonane']}."
     )
     if brak:
         wiersz += f" Bez adresu lub sekretu: {', '.join(brak)}."
-    return wiersz, 1 if stan["zalegle"] or stan["po_limicie"] else 0
+    zle = stan["zalegle"] or stan["po_limicie"] or stan["odrzucone"]
+    return wiersz, 1 if zle else 0
 
 
 async def _zachowanie_danych(dzialanie: str) -> tuple[str, int]:

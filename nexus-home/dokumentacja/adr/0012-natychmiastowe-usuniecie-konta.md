@@ -13,6 +13,7 @@
 | 3 | Odnawiany plan nie wstrzymuje już usunięcia: Home kończy subskrypcję w Stripe natychmiast (`DELETE /v1/subscriptions/{id}`, bez ostatniej faktury i zwrotu) przed usunięciem konta; gdy Stripe nie odpowie, konto zostaje (502) | Stripe nie pobierze opłaty za nieistniejące konto |
 | 4 | Subskrypcja i faktury ze Stripe zostają w bazie rozliczeń (obowiązek przechowywania dokumentów księgowych; zdarzenia Stripe wymagają wiersza), bez powiązania z kontem użytkownika | przepisy podatkowe |
 | 5 | Wiadomość o usunięciu wychodzi na adres kontaktowy konta; konto w domenie kont bez adresu kontaktowego traci skrzynkę razem z kontem, więc wiadomości nie kolejkujemy | skrzynka znika |
+| 6 | Skrzynka pod blokadą prawną zostaje do zdjęcia blokady (decyzja 43): Mail odpowiada na `konto_usuniete` 409 `legal-hold`, a Home i tak usuwa konto u siebie od razu i ponawia zdarzenie (409 nie jest odmową trwałą), aż Mail je przyjmie | decyzja 43 |
 
 ## Konsekwencje
 

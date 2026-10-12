@@ -1,5 +1,9 @@
 const ADRES_CENNIKA = "/api/konto/platnosci/cennik";
 const PLAN_DOMYSLNY = "free";
+const OKRESY = [
+  { kod: "miesiac", etykieta: "Miesięcznie" },
+  { kod: "rok", etykieta: "Rocznie" },
+];
 
 const element = (znacznik, klasa, tekst) => {
   const wezel = document.createElement(znacznik);
@@ -17,9 +21,10 @@ const ukryte = (nazwa, wartosc) => {
 };
 
 /**
- * Wybór planu przy rejestracji. Plany pochodzą z cennika serwera (`GET /api/konto/platnosci/cennik`); wybór trafia
- * do ukrytych pól `plan` i `okres` formularza. Plan płatny nie obciąża karty przy rejestracji: konto działa na
- * planie bezpłatnym, a płatność zaczyna się na stronie planów po założeniu konta.
+ * Wybór planu i okresu rozliczeniowego przy rejestracji. Plany pochodzą z cennika serwera
+ * (`GET /api/konto/platnosci/cennik`); wybór trafia do ukrytych pól `plan` i `okres` formularza. Plan płatny nie
+ * obciąża karty przy rejestracji: konto działa na planie bezpłatnym, a płatność zaczyna się na stronie planów po
+ * założeniu konta, gdzie wybrany plan i okres są podświetlone.
  * Bez odpowiedzi cennika komponent się nie pokazuje, a rejestracja zakłada konto na planie bezpłatnym.
  */
 export async function zamontuj(korzen, kontekst) {
@@ -35,43 +40,74 @@ export async function zamontuj(korzen, kontekst) {
     style: "currency",
     currency: (wynik.dane.waluta || "pln").toUpperCase(),
   });
-  const opis = element("legend", "wybor-planu-tytul", "Plan");
   const pole = element("fieldset", "wybor-planu-pole");
-  pole.append(opis);
+  pole.append(element("legend", "wybor-planu-tytul", "Plan"));
   const lista = element("div", "wybor-planu-lista");
   lista.setAttribute("role", "radiogroup");
   lista.setAttribute("aria-label", "Plan");
+  const okresy = element("div", "wybor-planu-okresy");
+  okresy.setAttribute("role", "radiogroup");
+  okresy.setAttribute("aria-label", "Okres rozliczeniowy");
+  okresy.hidden = true;
   const podpowiedz = element("p", "podpowiedz wybor-planu-podpowiedz");
   podpowiedz.setAttribute("role", "status");
 
-  const przyciski = new Map();
-  const wybierz = (kod, platny) => {
-    plan.value = kod;
-    przyciski.forEach((przycisk, klucz) => przycisk.setAttribute("aria-checked", String(klucz === kod)));
+  const plany = wynik.dane.plany.filter((p) => dostepnyWRejestracji(p));
+  const przyciskiPlanow = new Map();
+  const przyciskiOkresow = new Map();
+  const wybrany = () => plany.find((p) => p.kod === plan.value);
+  const cena = (p, kodOkresu) => {
+    if (p.bezplatny) return "Bez opłat";
+    const grosze = kodOkresu === "rok" ? p.cena_rok_gr : p.cena_miesiac_gr;
+    return `${format.format(grosze / 100)} netto ${kodOkresu === "rok" ? "rocznie" : "miesięcznie"}`;
+  };
+
+  const odswiez = () => {
+    const p = wybrany();
+    const platny = Boolean(p) && !p.bezplatny;
+    przyciskiPlanow.forEach((przycisk, kod) => {
+      przycisk.setAttribute("aria-checked", String(kod === plan.value));
+      przycisk.querySelector(".wybor-planu-cena").textContent = cena(
+        plany.find((q) => q.kod === kod),
+        okres.value,
+      );
+    });
+    przyciskiOkresow.forEach((przycisk, kod) => przycisk.setAttribute("aria-checked", String(kod === okres.value)));
+    okresy.hidden = !platny;
     podpowiedz.textContent = platny
       ? "Konto zacznie na planie bezpłatnym. Płatność ustawisz zaraz po założeniu konta, a plan włączy się po opłaceniu."
       : "Plan możesz zmienić w każdej chwili w panelu konta.";
   };
 
-  wynik.dane.plany
-    .filter((p) => dostepnyWRejestracji(p))
-    .forEach((p) => {
-      const platny = !p.bezplatny;
-      const przycisk = element("button", "wybor-planu-opcja");
-      przycisk.type = "button";
-      przycisk.setAttribute("role", "radio");
-      const cena = platny ? `${format.format(p.cena_miesiac_gr / 100)} netto miesięcznie` : "Bez opłat";
-      przycisk.append(element("span", "wybor-planu-nazwa", p.nazwa), element("span", "wybor-planu-cena", cena));
-      przycisk.addEventListener("click", () => wybierz(p.kod, platny));
-      przyciski.set(p.kod, przycisk);
-      lista.append(przycisk);
+  plany.forEach((p) => {
+    const przycisk = element("button", "wybor-planu-opcja");
+    przycisk.type = "button";
+    przycisk.setAttribute("role", "radio");
+    przycisk.append(element("span", "wybor-planu-nazwa", p.nazwa), element("span", "wybor-planu-cena"));
+    przycisk.addEventListener("click", () => {
+      plan.value = p.kod;
+      odswiez();
     });
-  pole.append(lista, podpowiedz);
+    przyciskiPlanow.set(p.kod, przycisk);
+    lista.append(przycisk);
+  });
+  OKRESY.forEach(({ kod, etykieta }) => {
+    const przycisk = element("button", "wybor-planu-okres", etykieta);
+    przycisk.type = "button";
+    przycisk.setAttribute("role", "radio");
+    przycisk.addEventListener("click", () => {
+      okres.value = kod;
+      odswiez();
+    });
+    przyciskiOkresow.set(kod, przycisk);
+    okresy.append(przycisk);
+  });
+  pole.append(lista, okresy, podpowiedz);
   korzen.append(pole);
-  wybierz(PLAN_DOMYSLNY, false);
+  odswiez();
   korzen.hidden = false;
 }
 
 function dostepnyWRejestracji(plan) {
-  return plan.bezplatny || Boolean(plan.do_kupienia && plan.do_kupienia.miesiac);
+  return plan.bezplatny || Boolean(plan.do_kupienia && (plan.do_kupienia.miesiac || plan.do_kupienia.rok));
 }

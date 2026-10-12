@@ -43,6 +43,10 @@ HEADERS = {"X-Nexus-Request": "1"}
 SEKRET_MAIL = "sekret-uslugi-mail"
 SEKRET_NEXUS = "sekret-nexus"
 SEKRET_SYNC = "sekret-sync"
+# Osobne sekrety odbioru zdarzeń konta (nagłówek ``X-Nexus-Sekret``), inne niż sekrety pozostałych tras.
+ZDARZENIA_NEXUS = "zdarzenia-nexus-sekret"
+ZDARZENIA_SYNC = "zdarzenia-sync-sekret"
+ZDARZENIA_MAIL = "zdarzenia-mail-sekret"
 
 
 class AtrapaMail:
@@ -52,13 +56,22 @@ class AtrapaMail:
         self.zapytania: list[httpx.Request] = []
         self.zalozenie = 201
         self.zajete: set[str] = set()
+        # Reguły nazw ma Nexus Mail (jedno źródło): zastrzeżone i łudząco podobne zgłasza jego ``powod``.
+        self.zastrzezone = {"postmaster": "reserved", "p0stmaster": "confusable"}
+        self.usuniecie = 204
 
     def obsluz(self, zapytanie: httpx.Request) -> httpx.Response:
         self.zapytania.append(zapytanie)
         sciezka = zapytanie.url.path
-        if sciezka == "/v1/mailboxes/availability":
-            adres = f"{zapytanie.url.params['localPart']}@{zapytanie.url.params['domain']}"
-            return httpx.Response(200, json={"address": adres, "available": adres not in self.zajete})
+        if sciezka.startswith("/v1/service/addresses/"):
+            nazwa = sciezka.rsplit("/", 1)[1]
+            if nazwa in self.zastrzezone:
+                return httpx.Response(200, json={"dostepny": False, "powod": self.zastrzezone[nazwa]})
+            if f"{nazwa}@{DOMENA}" in self.zajete:
+                return httpx.Response(200, json={"dostepny": False, "powod": "taken"})
+            return httpx.Response(200, json={"dostepny": True, "powod": None})
+        if zapytanie.method == "DELETE" and sciezka.startswith("/v1/service/accounts/"):
+            return httpx.Response(self.usuniecie)
         if sciezka.endswith("/mailbox"):
             tresc = json.loads(zapytanie.content)
             if self.zalozenie in (200, 201):
@@ -70,7 +83,10 @@ class AtrapaMail:
         return httpx.Response(404)
 
     def zalozenia(self) -> list[httpx.Request]:
-        return [z for z in self.zapytania if z.url.path.endswith("/mailbox")]
+        return [z for z in self.zapytania if z.url.path.endswith("/mailbox") and z.method == "POST"]
+
+    def usuniecia(self) -> list[httpx.Request]:
+        return [z for z in self.zapytania if z.method == "DELETE"]
 
 
 @pytest.fixture
@@ -80,7 +96,14 @@ def mail() -> AtrapaMail:
 
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
-    for nazwa, wartosc in (("mail", SEKRET_MAIL), ("nexus", SEKRET_NEXUS), ("sync", SEKRET_SYNC)):
+    for nazwa, wartosc in (
+        ("mail", SEKRET_MAIL),
+        ("nexus", SEKRET_NEXUS),
+        ("sync", SEKRET_SYNC),
+        ("zdarzenia-mail", ZDARZENIA_MAIL),
+        ("zdarzenia-nexus", ZDARZENIA_NEXUS),
+        ("zdarzenia-sync", ZDARZENIA_SYNC),
+    ):
         (tmp_path / f"sekret-{nazwa}").write_text(wartosc, encoding="utf-8")
     return Settings(
         data_dir=tmp_path / "data",
@@ -95,6 +118,9 @@ def settings(tmp_path: Path) -> Settings:
         nexus_sekret_plik=tmp_path / "sekret-nexus",
         sync_url="http://sync.test",
         sync_sekret_plik=tmp_path / "sekret-sync",
+        zdarzenia_mail_sekret_plik=tmp_path / "sekret-zdarzenia-mail",
+        zdarzenia_nexus_sekret_plik=tmp_path / "sekret-zdarzenia-nexus",
+        zdarzenia_sync_sekret_plik=tmp_path / "sekret-zdarzenia-sync",
     )
 
 
@@ -320,13 +346,132 @@ def test_rejestracja_bez_domeny_kont_zostaje_przy_adresie_email(tmp_path: Path) 
     assert odpowiedz.status_code == 201 and odpowiedz.json()["email"] == "klient@example.com"
 
 
-def test_polityka_nazw_jak_w_nexus_mail() -> None:
-    assert skrzynki_kont.powod_odrzucenia("anna.nowak") is None
-    assert skrzynki_kont.powod_odrzucenia("a" * 41) == "za-dluga"
-    assert skrzynki_kont.powod_odrzucenia("rn") == "za-krotka"
-    assert skrzynki_kont.powod_odrzucenia("admin") == "zastrzezona"
-    assert skrzynki_kont.powod_odrzucenia("adrnin") == "podobna"
-    assert skrzynki_kont.powod_odrzucenia("-anna") == "separatory"
+def test_lokalnie_tylko_format_nazwy_reszte_ocenia_nexus_mail() -> None:
+    assert skrzynki_kont.powod_formatu("anna.nowak") is None
+    assert skrzynki_kont.powod_formatu("a" * 41) == "za-dluga"
+    assert skrzynki_kont.powod_formatu("rn") == "za-krotka"
+    assert skrzynki_kont.powod_formatu("-anna") == "separatory"
+    # Nazwy zastrzeżone i łudząco podobne Home zna wyłącznie z odpowiedzi Mail (jedno źródło reguł).
+    assert skrzynki_kont.powod_formatu("admin") is None
+    assert skrzynki_kont.powod_formatu("adrnin") is None
+
+
+def test_dostepnosc_pyta_trase_uslugowa_mail_o_adres(client: TestClient, mail: AtrapaMail) -> None:
+    client.get("/api/konto/adres/dostepnosc", params={"nazwa": "Anna.Nowak"})
+    [zapytanie] = [z for z in mail.zapytania if z.url.path.startswith("/v1/service/addresses/")]
+    assert zapytanie.url.path == "/v1/service/addresses/anna.nowak"
+    assert zapytanie.headers["authorization"] == f"Bearer {SEKRET_MAIL}"
+
+
+def test_komunikat_zajetego_adresu_mowi_o_rezerwacji_konta(client: TestClient, mail: AtrapaMail) -> None:
+    mail.zajete.add(f"dawna.osoba@{DOMENA}")
+    odpowiedz = rejestruj(client, "dawna.osoba")
+    assert odpowiedz.status_code == 409 and "365 dni" in odpowiedz.json()["detail"]
+
+
+# --- rezerwacja nazwy, kompensacja i odmowy trwałe -----------------------------------------------------
+
+
+def test_rezerwacja_blokuje_nazwe_innej_rejestracji_a_po_rejestracji_zostaje_pusta(
+    client: TestClient, settings: Settings
+) -> None:
+    from nexus_home.models.rezerwacje_nazw import RezerwacjaNazwy
+
+    inna = uuid.uuid4()
+
+    async def rezerwuj(database: Database) -> None:
+        await skrzynki_kont.zarezerwuj(database, "anna.nowak", inna)
+
+    uruchom(settings, rezerwuj)
+    assert rejestruj(client).status_code == 409
+    uruchom(settings, lambda db: skrzynki_kont.zwolnij(db, "anna.nowak", inna))
+    assert rejestruj(client).status_code == 201
+    assert wiersze(settings, RezerwacjaNazwy) == []
+
+
+def test_przerwana_rezerwacja_wygasa_i_nie_blokuje_nazwy(settings: Settings) -> None:
+    from nexus_home.models.rezerwacje_nazw import RezerwacjaNazwy
+
+    async def praca(database: Database) -> list[Any]:
+        async with database.session() as session:
+            session.add(
+                RezerwacjaNazwy(nazwa="stara", sub=uuid.uuid4(), wygasa_at=utcnow() - timedelta(minutes=1))
+            )
+        await skrzynki_kont.zarezerwuj(database, "stara", uuid.uuid4())
+        async with database.session() as session:
+            return list((await session.scalars(select(RezerwacjaNazwy))).all())
+
+    assert len(uruchom(settings, praca)) == 1
+
+
+def test_blad_zapisu_konta_po_zalozeniu_skrzynki_usuwa_skrzynke_i_zwalnia_rezerwacje(
+    client: TestClient, settings: Settings, mail: AtrapaMail, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from nexus_home import konta as modul_konta
+    from nexus_home.models.rezerwacje_nazw import RezerwacjaNazwy
+
+    async def awaria(*argumenty: Any, **opcje: Any) -> Any:
+        raise RuntimeError("awaria bazy po założeniu skrzynki")
+
+    monkeypatch.setattr(modul_konta, "zaloz_sesje", awaria)
+    with pytest.raises(RuntimeError):
+        rejestruj(client)
+    [zalozenie] = mail.zalozenia()
+    [usuniecie] = mail.usuniecia()
+    sub = zalozenie.url.path.split("/")[4]
+    assert usuniecie.url.path == f"/v1/service/accounts/{sub}"
+    assert wiersze(settings, PortalUser) == [] and wiersze(settings, RezerwacjaNazwy) == []
+
+
+def test_odmowa_trwala_aplikacji_konczy_ponawianie_i_trafia_do_kontroli(
+    client: TestClient, settings: Settings
+) -> None:
+    rejestruj(client)
+    usun(client)
+    odmowa = httpx.MockTransport(lambda zapytanie: httpx.Response(422))
+    wynik = uruchom(settings, lambda db: zdarzenia_aplikacji.ponow_oczekujace(settings, db, odmowa))
+    assert wynik == {"wykonane": 0, "bledy": 0, "odrzucone": 2}
+    wpisy = wiersze(settings, ZdarzenieAplikacji)
+    assert all(w.odrzucone and w.wykonane_at is None and "422" in w.ostatni_blad for w in wpisy)
+    stan = uruchom(settings, lambda db: zdarzenia_aplikacji.stan_kolejki(db))
+    assert stan["odrzucone"] == 2 and stan["oczekujace"] == 0
+    # Zwykła wysyłka ich nie ponawia; polecenie ``ponow`` (wszystkie) tak, np. po wdrożeniu odbiorcy.
+    ponowna = uruchom(settings, lambda db: zdarzenia_aplikacji.ponow_oczekujace(settings, db, odmowa))
+    assert ponowna == {"wykonane": 0, "bledy": 0, "odrzucone": 0}
+    dobry = httpx.MockTransport(lambda zapytanie: httpx.Response(200, json={"wykonano": False}))
+    po_wdrozeniu = uruchom(
+        settings, lambda db: zdarzenia_aplikacji.ponow_oczekujace(settings, db, dobry, wszystkie=True)
+    )
+    assert po_wdrozeniu["wykonane"] == 2
+    assert not any(w.odrzucone for w in wiersze(settings, ZdarzenieAplikacji))
+
+
+@pytest.mark.parametrize("kod", [400, 404, 410, 422])
+def test_kody_odmowy_trwalej(kod: int) -> None:
+    assert kod in zdarzenia_aplikacji.ODMOWY_TRWALE
+
+
+def test_blokada_prawna_w_mail_to_ponowienie_a_nie_odmowa_trwala(
+    client: TestClient, settings: Settings
+) -> None:
+    """Decyzja 43: Mail odpowiada na ``konto_usuniete`` 409 ``legal-hold`` do zdjęcia blokady."""
+    rejestruj(client)
+    usun(client)
+    blokada = httpx.MockTransport(lambda zapytanie: httpx.Response(409, json={"kod": "legal-hold"}))
+    wynik = uruchom(settings, lambda db: zdarzenia_aplikacji.ponow_oczekujace(settings, db, blokada))
+    assert wynik == {"wykonane": 0, "bledy": 2, "odrzucone": 0}
+    assert not any(w.odrzucone for w in wiersze(settings, ZdarzenieAplikacji))
+    assert 409 not in zdarzenia_aplikacji.ODMOWY_TRWALE
+
+
+def test_osobne_sekrety_zdarzen_nie_sa_sekretami_innych_tras(settings: Settings) -> None:
+    pliki = {
+        settings.zdarzenia_nexus_sekret_plik,
+        settings.zdarzenia_sync_sekret_plik,
+        settings.zdarzenia_mail_sekret_plik,
+    }
+    assert len(pliki) == 3
+    assert not pliki & {settings.nexus_sekret_plik, settings.sync_sekret_plik, settings.mail_sekret_plik}
 
 
 def test_sso_nie_zaklada_nowych_kont_bez_wyboru_adresu() -> None:
@@ -516,12 +661,12 @@ def test_zdarzenia_ida_na_wewnetrzny_adres_z_sekretem_i_tym_samym_id(
         settings,
         lambda db: zdarzenia_aplikacji.ponow_oczekujace(settings, db, httpx.MockTransport(odpowiedz)),
     )
-    assert wynik == {"wykonane": 2, "bledy": 0}
+    assert wynik == {"wykonane": 2, "bledy": 0, "odrzucone": 0}
     adresy = {z.url.host: z for z in odebrane}
     assert set(adresy) == {"nexus.test", "mail.test"}
     for host, sekret, sciezka in (
-        ("nexus.test", SEKRET_NEXUS, "/api/wewnetrzne/zdarzenia-konta"),
-        ("mail.test", SEKRET_MAIL, "/wewnetrzne/zdarzenia-konta"),
+        ("nexus.test", ZDARZENIA_NEXUS, "/api/wewnetrzne/zdarzenia-konta"),
+        ("mail.test", ZDARZENIA_MAIL, "/wewnetrzne/zdarzenia-konta"),
     ):
         zapytanie = adresy[host]
         assert zapytanie.url.path == sciezka
@@ -547,12 +692,12 @@ def test_nieudane_zdarzenie_wraca_po_1_10_i_60_minutach_a_potem_co_godzine(
     ]
     transport = httpx.MockTransport(lambda zapytanie: httpx.Response(500))
     wynik = uruchom(settings, lambda db: zdarzenia_aplikacji.ponow_oczekujace(settings, db, transport))
-    assert wynik == {"wykonane": 0, "bledy": 2}
+    assert wynik == {"wykonane": 0, "bledy": 2, "odrzucone": 0}
     wpisy = wiersze(settings, ZdarzenieAplikacji)
     assert all(w.proby == 1 and w.wykonane_at is None and "500" in w.ostatni_blad for w in wpisy)
     # Zdarzenie w przerwie nie jest wysyłane ponownie, dopóki nie minie jej termin.
     wynik = uruchom(settings, lambda db: zdarzenia_aplikacji.ponow_oczekujace(settings, db, transport))
-    assert wynik == {"wykonane": 0, "bledy": 0}
+    assert wynik == {"wykonane": 0, "bledy": 0, "odrzucone": 0}
     stan = uruchom(settings, lambda db: zdarzenia_aplikacji.stan_kolejki(db))
     assert stan["oczekujace"] == 2 and stan["zalegle"] == 0
 

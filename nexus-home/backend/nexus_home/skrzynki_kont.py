@@ -1,52 +1,49 @@
-"""Adres konta jest skrzynką Nexus Mail: nazwa, dostępność i założenie skrzynki przy rejestracji (ADR-0010).
+"""Adres konta jest skrzynką Nexus Mail: nazwa, dostępność, rezerwacja i założenie skrzynki (ADR-0010).
 
 Przy rejestracji użytkownik wybiera nazwę, a konto dostaje adres ``<nazwa>@<poczta_domena_kont>`` — to jego
-login i skrzynka. Zasady nazwy są te same co w płaszczyźnie sterowania Nexus Mail
-(``serwer/apps/control-plane/src/mailboxes/address-policy.ts``): 3–40 znaków, małe litery, cyfry, ``.``,
-``-`` i ``_``, bez separatorów na brzegach i obok siebie, z co najmniej jedną literą, poza nazwami
-zastrzeżonymi i łudząco podobnymi do nich. Dostępność sprawdza Home (konta) i — gdy etap ma adres Nexus
-Mail — płaszczyzna sterowania (``GET /v1/mailboxes/availability``).
+login i skrzynka. **Reguły nazw ma jedno źródło: Nexus Mail.** Home sprawdza lokalnie tylko format (długość,
+znaki, separatory, litera) i pyta płaszczyznę sterowania Mail o resztę — nazwy zastrzeżone, łudząco podobne
+i zajęte (``GET /v1/service/addresses/<nazwa>``); komunikaty po polsku są w Home.
 
-Skrzynkę zakłada Mail na żądanie Home (umowa ``umowy/skrzynki``):
-``POST <MAIL_URL>/v1/service/accounts/<sub>/mailbox`` z ``Authorization: Bearer <klucz usługi Home>``
-i treścią ``{"nazwa", "nazwa_wyswietlana"}``. Home woła ją raz, przy rejestracji, zanim zapisze konto: gdy
-poczta nie odpowiada, konto nie powstaje (``PocztaNiedostepna``).
+Rejestracja nie trzyma otwartej transakcji podczas wywołań HTTP: ``zarezerwuj`` zapisuje nazwę w krótkiej
+transakcji (klucz główny rozstrzyga równoległe zgłoszenia), potem Home woła Mail
+(``POST <MAIL_URL>/v1/service/accounts/<sub>/mailbox`` z ``Authorization: Bearer <klucz usługi Home>``
+i treścią ``{"nazwa", "nazwa_wyswietlana"}``), a konto zapisuje drugą krótką transakcją, która zwalnia
+rezerwację. Gdy zapis konta się nie powiedzie po założeniu skrzynki, Home natychmiast woła
+``DELETE <MAIL_URL>/v1/service/accounts/<sub>`` (``usun_skrzynke``); uzgodnienie Mail (``konto_nieznane``)
+zostaje drugą linią.
 """
 
 from __future__ import annotations
 
+import logging
 import re
 import unicodedata
 import uuid
+from datetime import timedelta
 from typing import Any
+from urllib.parse import quote
 
 import httpx
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
+from sqlalchemy.exc import IntegrityError
 
 from nexus_home import zdarzenia_aplikacji
 from nexus_home.config import Settings
-from nexus_home.db import Database
+from nexus_home.db import Database, utcnow
 from nexus_home.konta import BladKonta
 from nexus_home.models.konta import PortalUser
-from nexus_home.models.zdarzenia_aplikacji import CEL_MAIL
+from nexus_home.models.rezerwacje_nazw import RezerwacjaNazwy
+
+logger = logging.getLogger(__name__)
 
 MIN_NAZWA = 3
 MAKS_NAZWA = 40
 CZAS_ZAPYTANIA_S = 5.0
 CZAS_ZALOZENIA_S = 15.0
+#: Jak długo rezerwacja nazwy blokuje ją innym, jeśli proces rejestracji przerwie się bez zwolnienia.
+WAZNOSC_REZERWACJI = timedelta(minutes=2)
 DOZWOLONE = re.compile(r"^[a-z0-9._-]+$")
-#: Nazwy ról, bezpieczeństwa i marki; lista jak ``RESERVED_LOCAL_PARTS`` w płaszczyźnie sterowania Mail.
-ZASTRZEZONE = frozenset(
-    (
-        "abuse admin administrator hostmaster postmaster webmaster security noc root sysadmin support "
-        "help info noreply no-reply donotreply do-not-reply mailer-daemon daemon bounce bounces dmarc "
-        "tlsrpt mta-sts autoconfig autodiscover billing payments legal privacy gdpr rodo compliance "
-        "sales marketing press jobs careers contact kontakt biuro office team staff system service "
-        "services account accounts verify verification login signin password reset recovery "
-        "notifications alerts status www mail email smtp imap pop pop3 jmap caldav carddav ftp api "
-        "test owner nexus nexusmail nexus-mail danaco danaco-nexus danaconexus copilot assistant"
-    ).split()
-)
 
 KOMUNIKATY = {
     "za-krotka": f"Nazwa musi mieć co najmniej {MIN_NAZWA} znaki.",
@@ -56,7 +53,7 @@ KOMUNIKATY = {
     "tylko-cyfry": "Nazwa musi zawierać literę.",
     "zastrzezona": "Ta nazwa jest zastrzeżona.",
     "podobna": "Ta nazwa jest zbyt podobna do nazwy zastrzeżonej.",
-    "zajeta": "Ten adres jest niedostępny.",
+    "zajeta": "Ten adres jest niedostępny. Adres usuniętego konta pozostaje zarezerwowany przez 365 dni.",
     "odrzucona": "Nexus Mail nie przyjął tej nazwy. Wybierz inną.",
 }
 #: Powód w odpowiedzi dostępności (umowa ``konta``): ``zajety``, ``zastrzezony``, ``zla_nazwa``.
@@ -73,6 +70,17 @@ POWOD_UMOWY = {
 }
 #: Odrzucenia, które rejestracja zgłasza jako 409 (adres zajęty albo zastrzeżony), a nie błąd formularza.
 KODY_KONFLIKTU = frozenset({"zastrzezona", "podobna", "zajeta"})
+#: ``reasonCode`` płaszczyzny sterowania Mail → kod Home.
+KODY_MAIL = {
+    "too-short": "za-krotka",
+    "too-long": "za-dluga",
+    "invalid-characters": "znaki",
+    "invalid-dots": "separatory",
+    "numeric-only": "tylko-cyfry",
+    "reserved": "zastrzezona",
+    "confusable": "podobna",
+    "taken": "zajeta",
+}
 
 
 class BladNazwy(BladKonta):
@@ -92,19 +100,8 @@ def normalizuj(nazwa: str) -> str:
     return unicodedata.normalize("NFKC", nazwa).strip().lower()
 
 
-def _szkielet(nazwa: str) -> str:
-    """Znaki wyglądające podobnie zwija do jednego (``rn``/``m``, ``0``/``o``, ``1``/``l``/``i``)."""
-    wynik = nazwa.lower().replace("rn", "m").replace("vv", "w").replace("cl", "d")
-    wynik = wynik.replace("0", "o").replace("5", "s")
-    wynik = re.sub(r"[1il|]", "l", wynik)
-    return re.sub(r"[._-]", "", wynik)
-
-
-_SZKIELETY_ZASTRZEZONYCH = frozenset(_szkielet(nazwa) for nazwa in ZASTRZEZONE)
-
-
-def powod_odrzucenia(nazwa: str) -> str | None:
-    """Kod powodu, dla którego nazwy nie wolno zająć, albo ``None``."""
+def powod_formatu(nazwa: str) -> str | None:
+    """Kod błędu formatu nazwy (jedyna kontrola lokalna) albo ``None``; resztę ocenia Nexus Mail."""
     n = normalizuj(nazwa)
     if len(n) < MIN_NAZWA:
         return "za-krotka"
@@ -116,19 +113,7 @@ def powod_odrzucenia(nazwa: str) -> str | None:
         return "separatory"
     if re.fullmatch(r"[0-9._-]+", n):
         return "tylko-cyfry"
-    if n in ZASTRZEZONE:
-        return "zastrzezona"
-    if _szkielet(n) in _SZKIELETY_ZASTRZEZONYCH:
-        return "podobna"
     return None
-
-
-def sprawdz_nazwe(nazwa: str) -> str:
-    """Nazwa po normalizacji albo ``BladNazwy``."""
-    powod = powod_odrzucenia(nazwa)
-    if powod is not None:
-        raise BladNazwy(powod)
-    return normalizuj(nazwa)
 
 
 def w_domenie_kont(email: str, settings: Settings) -> bool:
@@ -137,34 +122,53 @@ def w_domenie_kont(email: str, settings: Settings) -> bool:
     return bool(domena) and email.strip().lower().endswith(f"@{domena}")
 
 
-async def _zajety_w_home(database: Database, adres_konta: str) -> bool:
+def mail_skonfigurowany(settings: Settings) -> bool:
+    """Czy etap ma adres Nexus Mail i klucz usługi Home (zakładanie skrzynek, dostępność)."""
+    return bool(settings.mail_url) and bool(zdarzenia_aplikacji.sekret(settings.mail_sekret_plik))
+
+
+def _naglowki_mail(settings: Settings) -> dict[str, str]:
+    token = zdarzenia_aplikacji.sekret(settings.mail_sekret_plik)
+    return {"Authorization": f"Bearer {token}", "X-Nexus-Actor": "nexus-home"}
+
+
+async def _zajety_w_home(database: Database, adres_konta: str, nazwa: str, sub: uuid.UUID | None) -> bool:
+    """Czy adres ma konto Home albo cudzą, ważną rezerwację (rejestracja w toku)."""
     async with database.session() as session:
-        wynik = await session.scalar(
+        konta = await session.scalar(
             select(func.count()).select_from(PortalUser).where(PortalUser.email == adres_konta)
         )
-    return bool(wynik)
+        rezerwacja = await session.get(RezerwacjaNazwy, nazwa)
+    if konta:
+        return True
+    return rezerwacja is not None and rezerwacja.wygasa_at > utcnow() and rezerwacja.sub != sub
 
 
-async def _zajety_w_mail(
+async def _powod_mail(
     settings: Settings, nazwa: str, transport: httpx.AsyncBaseTransport | None
-) -> bool | None:
-    """Odpowiedź płaszczyzny sterowania Mail: ``True`` zajęty, ``False`` wolny, ``None`` — brak odpowiedzi."""
-    if not zdarzenia_aplikacji.cele_dostepne(settings)[CEL_MAIL]:
+) -> str | None:
+    """Kod Home z odpowiedzi Mail albo ``None``, gdy nazwa jest wolna lub Mail nie odpowiada.
+
+    Wywołuje ``GET <MAIL_URL>/v1/service/addresses/<nazwa>`` (klucz usługi Home): odpowiedź
+    ``{"dostepny", "powod"}`` z kodami ``too-short``, ``too-long``, ``invalid-characters``, ``invalid-dots``,
+    ``numeric-only``, ``reserved``, ``confusable``, ``taken``. Adres usuniętego konta jest zarezerwowany
+    365 dni (decyzja 44) i Mail zgłasza go jako ``taken`` albo ``reserved``. Brak odpowiedzi nie blokuje
+    podpowiedzi dostępności; rejestracja i tak zależy od Mail (503).
+    """
+    if not mail_skonfigurowany(settings):
         return None
-    token = zdarzenia_aplikacji.sekret(settings.mail_sekret_plik)
     try:
         async with httpx.AsyncClient(timeout=CZAS_ZAPYTANIA_S, transport=transport) as http:
             odpowiedz = await http.get(
-                f"{settings.mail_url}/v1/mailboxes/availability",
-                params={"localPart": nazwa, "domain": settings.poczta_domena_kont},
-                headers={"Authorization": f"Bearer {token}", "X-Nexus-Actor": "nexus-home"},
+                f"{settings.mail_url}/v1/service/addresses/{quote(nazwa, safe='')}",
+                headers=_naglowki_mail(settings),
             )
         dane: Any = odpowiedz.json() if odpowiedz.status_code == 200 else None
     except (httpx.HTTPError, ValueError):
         return None
-    if not isinstance(dane, dict) or "available" not in dane:
+    if not isinstance(dane, dict) or "dostepny" not in dane or dane["dostepny"]:
         return None
-    return not bool(dane["available"])
+    return KODY_MAIL.get(str(dane.get("powod")), "zajeta")
 
 
 async def dostepnosc(
@@ -172,20 +176,43 @@ async def dostepnosc(
     database: Database,
     nazwa: str,
     transport: httpx.AsyncBaseTransport | None = None,
+    sub: uuid.UUID | None = None,
 ) -> str | None:
-    """Kod odrzucenia nazwy (zasady, konta Home, przy skonfigurowanym Mail także jego rejestr) albo ``None``.
+    """Kod odrzucenia nazwy (format, konta i rezerwacje Home, reguły i rejestr Mail) albo ``None``.
 
+    ``sub`` to konto, które właśnie rezerwuje nazwę: jego rezerwacja nie blokuje samej siebie.
     „Zajęta” nie zdradza, czy blokuje konto, karencja skrzynki czy rejestr Mail.
     """
     n = normalizuj(nazwa)
-    powod = powod_odrzucenia(n)
+    powod = powod_formatu(n)
     if powod is not None:
         return powod
-    if await _zajety_w_home(database, f"{n}@{settings.poczta_domena_kont}"):
+    if await _zajety_w_home(database, f"{n}@{settings.poczta_domena_kont}", n, sub):
         return "zajeta"
-    if await _zajety_w_mail(settings, n, transport):
-        return "zajeta"
-    return None
+    return await _powod_mail(settings, n, transport)
+
+
+async def zarezerwuj(database: Database, nazwa: str, sub: uuid.UUID) -> None:
+    """Rezerwuje nazwę krótką transakcją; zajęta (cudza rezerwacja) daje ``BladNazwy("zajeta")``."""
+    teraz = utcnow()
+    try:
+        async with database.session() as session:
+            await session.execute(delete(RezerwacjaNazwy).where(RezerwacjaNazwy.wygasa_at < teraz))
+            session.add(
+                RezerwacjaNazwy(
+                    nazwa=nazwa, sub=sub, utworzona_at=teraz, wygasa_at=teraz + WAZNOSC_REZERWACJI
+                )
+            )
+    except IntegrityError as blad:
+        raise BladNazwy("zajeta") from blad
+
+
+async def zwolnij(database: Database, nazwa: str, sub: uuid.UUID) -> None:
+    """Zwalnia rezerwację tego konta (idempotentnie)."""
+    async with database.session() as session:
+        await session.execute(
+            delete(RezerwacjaNazwy).where(RezerwacjaNazwy.nazwa == nazwa, RezerwacjaNazwy.sub == sub)
+        )
 
 
 async def zaloz_skrzynke(
@@ -198,10 +225,9 @@ async def zaloz_skrzynke(
     """Prosi Nexus Mail o skrzynkę konta; zwraca adres skrzynki albo rzuca wyjątek.
 
     ``BladNazwy`` (409 ``adres_zajety`` i ``konto_ma_skrzynke``, 422 — reguły nazw Mail),
-    ``PocztaNiedostepna``
-    (brak adresu lub klucza usługi, błąd połączenia, 401, 5xx).
+    ``PocztaNiedostepna`` (brak adresu lub klucza usługi, błąd połączenia, 401, 5xx).
     """
-    if not zdarzenia_aplikacji.cele_dostepne(settings)[CEL_MAIL]:
+    if not mail_skonfigurowany(settings):
         raise PocztaNiedostepna("Nexus Mail nie jest skonfigurowany (adres i klucz usługi)")
     tresc: dict[str, str] = {"nazwa": nazwa}
     if nazwa_wyswietlana.strip():
@@ -210,10 +236,7 @@ async def zaloz_skrzynke(
         async with httpx.AsyncClient(timeout=CZAS_ZALOZENIA_S, transport=transport) as http:
             odpowiedz = await http.post(
                 f"{settings.mail_url}/v1/service/accounts/{konto}/mailbox",
-                headers={
-                    "Authorization": f"Bearer {zdarzenia_aplikacji.sekret(settings.mail_sekret_plik)}",
-                    "X-Nexus-Actor": "nexus-home",
-                },
+                headers=_naglowki_mail(settings),
                 json=tresc,
             )
     except httpx.HTTPError as blad:
@@ -231,3 +254,27 @@ async def zaloz_skrzynke(
     if odpowiedz.status_code == 422:
         raise BladNazwy("odrzucona")
     raise PocztaNiedostepna(f"Nexus Mail odpowiedział {odpowiedz.status_code}")
+
+
+async def usun_skrzynke(
+    settings: Settings, konto: uuid.UUID, transport: httpx.AsyncBaseTransport | None = None
+) -> bool:
+    """Natychmiast usuwa skrzynkę założoną dla konta, które nie powstało; ``True``, gdy skrzynki już nie ma.
+
+    Wywołuje ``DELETE <MAIL_URL>/v1/service/accounts/<sub>`` (204, idempotentne; 200 i 404 = już nie ma).
+    Błąd nie przerywa obsługi rejestracji: skrzynkę usunie wtedy uzgodnienie Mail (``konto_nieznane``).
+    """
+    if not mail_skonfigurowany(settings):
+        return False
+    try:
+        async with httpx.AsyncClient(timeout=CZAS_ZALOZENIA_S, transport=transport) as http:
+            odpowiedz = await http.delete(
+                f"{settings.mail_url}/v1/service/accounts/{konto}", headers=_naglowki_mail(settings)
+            )
+    except httpx.HTTPError as blad:
+        logger.warning("Nie usunięto osieroconej skrzynki konta %s: %s", konto, type(blad).__name__)
+        return False
+    if odpowiedz.status_code in (200, 202, 204, 404):
+        return True
+    logger.warning("Nexus Mail nie usunął osieroconej skrzynki konta %s (%s)", konto, odpowiedz.status_code)
+    return False

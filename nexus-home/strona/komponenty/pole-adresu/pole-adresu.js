@@ -2,7 +2,7 @@ const ADRES_DOSTEPNOSCI = "/api/konto/adres/dostepnosc";
 const ZWLOKA_MS = 400;
 
 const KOMUNIKATY_POWODOW = {
-  zajety: "Ten adres jest niedostępny.",
+  zajety: "Ten adres jest niedostępny. Adres usuniętego konta pozostaje zarezerwowany przez 365 dni.",
   zastrzezony: "Ta nazwa jest zastrzeżona. Wybierz inną.",
   zla_nazwa: "Użyj 3–40 małych liter bez polskich znaków, cyfr oraz znaków . - _ (bez separatora na początku, na końcu i obok siebie; z co najmniej jedną literą).",
 };

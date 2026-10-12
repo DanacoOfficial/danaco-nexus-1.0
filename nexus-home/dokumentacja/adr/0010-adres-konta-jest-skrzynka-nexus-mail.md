@@ -1,29 +1,30 @@
 # ADR-0010: Adres konta jest skrzynką Nexus Mail (rejestracja z wyborem nazwy i planu)
 
-- Status: przyjęta w kodzie 12.10.2026 (decyzje właściciela 33 i 34); do zatwierdzenia przez właściciela
+- Status: przyjęta w kodzie 12.10.2026 (decyzje właściciela 33, 34, 44); do zatwierdzenia przez właściciela
 - Data: 2026-10-12
 - Dotyczy: `backend/nexus_home/skrzynki_kont.py`, `api/konto.py` (`/rejestracja`, `/adres/dostepnosc`), `api/oidc.py` (`prompt=create`), `strona/komponenty/{pole-adresu,wybor-planu}`; umowa `umowy/konta` i `umowy/skrzynki`
 
 ## Kontekst
 
-Decyzja 33: konto zaczyna się w Nexus Home; adres `<nazwa>@nexus.mail.pl` jest jednocześnie loginem, skrzynką e-mail i kontem przeglądarki Nexus One. Decyzja 34: rejestracja z aplikacji Nexus Mail to ta sama rejestracja Home; skrzynek nie zakłada ani Account Center, ani Nexus.
+Decyzja 33: konto zaczyna się w Nexus Home; adres `<nazwa>@nexus.mail.pl` jest jednocześnie loginem, skrzynką e-mail i kontem przeglądarki Nexus One. Decyzja 34: rejestracja z aplikacji Nexus Mail to ta sama rejestracja Home; skrzynek nie zakłada ani Account Center, ani Nexus. Decyzja 44: adres usuniętego konta jest zarezerwowany 365 dni (rejestr Mail).
 
 ## Decyzja
 
 | Nr | Decyzja | Uzasadnienie |
 |---|---|---|
 | 1 | Zmienna `NEXUS_HOME_POCZTA_DOMENA_KONT` (`nexus.mail.pl` na produkcji) włącza rejestrację z adresem w domenie kont; pusta zostawia dotychczasową rejestrację dowolnym adresem e-mail (etapy bez Nexus Mail) | etapy bez Nexus Mail i dotychczasowe testy działają bez zmian |
-| 2 | Formularz ma pole „Nazwa adresu” z podglądem pełnego adresu i sprawdzaniem dostępności (`GET /api/konto/adres/dostepnosc`); zasady nazwy (3–40 znaków, `a-z0-9._-`, bez separatorów na brzegach i obok siebie, z literą, bez nazw zastrzeżonych i łudząco podobnych) Home powtarza za Nexus Mail (`address-policy.ts`), a rejestr adresów pyta w Nexus Mail (`GET /v1/mailboxes/availability`) | użytkownik widzi odmowę przed wysłaniem; rozstrzyga Nexus Mail |
-| 3 | `POST /api/konto/rejestracja` przyjmuje `adres` (albo `nazwa`, albo dawne `email`), `email_kontaktowy`, `plan` (+ `okres`), `captchaToken` (albo dawne `captcha`); Home woła `POST /v1/service/accounts/{sub}/mailbox` (klucz usługi `NEXUS_HOME_MAIL_SEKRET_PLIK`, adres `NEXUS_HOME_MAIL_URL`) **w tej samej transakcji, przed zapisem konta**: 409 — adres zajęty lub zastrzeżony, 503 `poczta_niedostepna` — konto nie powstaje | umowa `konta`: bez skrzynki nie ma konta |
-| 4 | Plan płatny przy rejestracji nie obciąża karty: konto działa na planie `free`, odpowiedź niesie `platnosc_url` (`<public_url>/konto/plany?plan=…&okres=…`); zgody zakupu i płatność Stripe zostają na stronie planów. Bez `next` pole `dalej` wskazuje stronę planów; z `next` (np. `/oauth/authorize` z aplikacji) `dalej` zostaje tym adresem, żeby logowanie aplikacji nie zginęło po drodze, a płatność użytkownik rozpoczyna później (`platnosc_url`, strona planów) | zakup wymaga osobnych zgód (zgoda na natychmiastowe wykonanie); logowanie aplikacji ważniejsze niż natychmiastowa płatność |
-| 5 | Adres w domenie kont jest uznany za potwierdzony (`email_confirmed_at`), więc odsyłacz potwierdzenia nie idzie na ten sam adres; opcjonalny adres kontaktowy (`portal_users.adres_kontaktowy`) odbiera wiadomości systemowe wysyłane na login (odzyskiwanie hasła, powiadomienia), nie służy do logowania i nie ma być w domenie kont | skrzynka jest dostępna dopiero po zalogowaniu, więc odzyskiwanie hasła potrzebuje drugiego adresu |
-| 6 | Rejestracja z aplikacji: `prompt=create` w `/oauth/authorize` bez sesji kieruje na `/zaloz-konto?next=<authorize bez prompt=create>`, a po założeniu konta sesja kończy logowanie aplikacji bez drugiego logowania; `next` do 500 znaków | decyzja 34 |
-| 8 | Adres konta w domenie kont nie zmienia się (`POST /zmiana-adresu` → 409); zmienić można adres kontaktowy (`PATCH /profil`, `adres_kontaktowy`, spoza domeny kont) | adres = login = skrzynka |
-| 7 | Przy ustawionej domenie kont konto zewnętrzne (Google, Microsoft) nie zakłada nowego konta (`adres_wybor`) — konto zaczyna się od wyboru nazwy; połączenie z założonym kontem zostaje w panelu | konto zewnętrzne nie wybiera nazwy skrzynki |
+| 2 | Formularz ma pole „Nazwa adresu” z podglądem pełnego adresu i sprawdzaniem dostępności (`GET /api/konto/adres/dostepnosc` → `{dostepny, powod}`). **Reguły nazw ma jedno źródło — Nexus Mail**: Home sprawdza lokalnie tylko format (3–40 znaków, `a-z0-9._-`, separatory, litera), a nazwy zastrzeżone, łudząco podobne i zajęte ocenia `GET <MAIL_URL>/v1/service/addresses/{nazwa}` (kody `too-short`, `too-long`, `invalid-characters`, `invalid-dots`, `numeric-only`, `reserved`, `confusable`, `taken`); komunikaty po polsku są w Home. Komunikat zajętego adresu mówi o 365 dniach rezerwacji (decyzja 44) | brak kopii reguł, które rozjeżdżają się z Mail |
+| 3 | `POST /api/konto/rejestracja` przyjmuje `adres` (albo `nazwa`, albo dawne `email`), `email_kontaktowy`, `plan` (+ `okres`), `captchaToken` (albo dawne `captcha`). Rejestracja **nie trzyma otwartej transakcji podczas wywołań HTTP**: (a) krótka transakcja rezerwuje nazwę (`rezerwacje_nazw`, klucz główny rozstrzyga równoległe zgłoszenia, ważność 2 min); (b) Home woła `POST /v1/service/accounts/{sub}/mailbox` (klucz usługi `NEXUS_HOME_MAIL_SEKRET_PLIK`, adres `NEXUS_HOME_MAIL_URL`); (c) druga krótka transakcja zapisuje konto. Mail: 409 (`adres_zajety`, `konto_ma_skrzynke`) → 409, 422 (`nazwa_niezgodna`) → 422, inaczej 503 `poczta_niedostepna`; konta nie ma. Błąd w dowolnym kroku zwalnia rezerwację | umowa `konta`: bez skrzynki nie ma konta; brak blokad bazy na czas wywołania sieciowego |
+| 4 | Gdy zapis konta nie powiedzie się po założeniu skrzynki, Home natychmiast woła `DELETE /v1/service/accounts/{sub}` w Mail (204, idempotentne); uzgodnienie Mail (`sync-accounts`, `konto_nieznane`) zostaje drugą linią, gdyby i to wywołanie zawiodło | brak osieroconych skrzynek |
+| 5 | Plan płatny przy rejestracji nie obciąża karty: konto działa na planie `free`, odpowiedź niesie `platnosc_url` (`<public_url>/konto/plany?plan=…&okres=…`). Formularz pozwala wybrać okres miesiąc/rok; strona planów podświetla wybrany plan i zaznacza okres. Bez `next` pole `dalej` wskazuje stronę planów; z `next` (np. `/oauth/authorize` z aplikacji) `dalej` zostaje tym adresem, a płatność użytkownik rozpoczyna później | zakup wymaga osobnych zgód; logowanie aplikacji ważniejsze niż natychmiastowa płatność |
+| 6 | Adres w domenie kont jest uznany za potwierdzony (`email_confirmed_at`); opcjonalny adres kontaktowy (`portal_users.adres_kontaktowy`) odbiera wiadomości systemowe wysyłane na login (odzyskiwanie hasła, powiadomienia), nie służy do logowania i nie ma być w domenie kont | skrzynka jest dostępna dopiero po zalogowaniu |
+| 7 | Rejestracja z aplikacji: `prompt=create` w `/oauth/authorize` bez sesji kieruje na `/zaloz-konto?next=<authorize bez prompt=create>`, a po założeniu konta sesja kończy logowanie aplikacji bez drugiego logowania; `next` do 500 znaków | decyzja 34 |
+| 8 | Przy ustawionej domenie kont konto zewnętrzne (Google, Microsoft) nie zakłada nowego konta (`adres_wybor`); połączenie z założonym kontem zostaje w panelu | konto zewnętrzne nie wybiera nazwy skrzynki |
+| 9 | Adres konta w domenie kont nie zmienia się (`POST /zmiana-adresu` → 409); zmienić można adres kontaktowy (`PATCH /profil`, `adres_kontaktowy`, spoza domeny kont) | adres = login = skrzynka |
 
 ## Istniejące konta z adresem spoza `@nexus.mail.pl`
 
-Konta zostają bez zmian (adres jest loginem, nic nie jest usuwane ani zmieniane). Adres pozostaje adresem kontaktowym i loginem. Skrzynkę `@nexus.mail.pl` taka osoba dostaje przy pierwszym logowaniu do Nexus Mail w jego dotychczasowym przebiegu (`v1/me/mailboxes` na żądanie użytkownika) — Home nie zakłada skrzynek wstecz, bo wymagałoby to wyboru nazwy przez użytkownika. Zakładanie skrzynki z panelu konta Home nie jest częścią tego ADR (do decyzji).
+Konta zostają bez zmian (adres jest loginem, nic nie jest usuwane ani zmieniane). Adres pozostaje adresem kontaktowym i loginem. Skrzynkę `@nexus.mail.pl` taka osoba dostaje przy pierwszym logowaniu do Nexus Mail w jego dotychczasowym przebiegu — Home nie zakłada skrzynek wstecz, bo wymagałoby to wyboru nazwy przez użytkownika. Zakładanie skrzynki z panelu konta Home nie jest częścią tego ADR (do decyzji).
 
 ## Odstępstwa od projektu umowy `konta` (do uzgodnienia z W7)
 
@@ -33,7 +34,5 @@ Konta zostają bez zmian (adres jest loginem, nic nie jest usuwane ani zmieniane
 
 ## Konsekwencje
 
-- Wywołania Nexus Mail (do 15 s) i Stripe (usunięcie konta) idą przy otwartej transakcji bazy: równoległe rejestracje tej samej nazwy mogą na siebie czekać; unikalność adresu rozstrzyga baza (`IntegrityError` → 409).
-
-- Skrzynka może powstać w Nexus Mail, a zapis konta w Home się nie powieść (awaria bazy po wywołaniu): osierocona skrzynka nie ma właściciela, a uzgodnienie Mail (`sync-accounts`, `konto_nieznane`) ją usuwa.
-- Zasady nazw są w dwóch miejscach (Mail i Home); zmianę w Mail trzeba powtórzyć w `skrzynki_kont.ZASTRZEZONE` i `powod_odrzucenia`. Rejestr adresów rozstrzyga Mail.
+- Wywołania Nexus Mail nie blokują bazy; rezerwacja wygasa po 2 minutach, więc przerwany proces nie blokuje nazwy.
+- Zmiana reguł nazw dotyczy tylko Nexus Mail; Home kontroluje format, więc zmiana długości lub dozwolonych znaków wymaga poprawki także w `skrzynki_kont.powod_formatu` (fałszywe odrzucenie lokalne zamiast pytania Mail).
