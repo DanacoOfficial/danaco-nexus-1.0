@@ -150,6 +150,15 @@ export default function MessageScreen() {
   );
   const view = shown?.view ?? stored;
 
+  // A key the sender offers in the Autocrypt header is kept for answering encrypted (ADR-0096).
+  useEffect(() => {
+    if (stored?.autocrypt) {
+      void cryptoService(ownAccount)
+        .noteAutocrypt(stored.autocrypt, stored.from?.email ?? null)
+        .catch(() => undefined);
+    }
+  }, [ownAccount, stored]);
+
   const download = useCallback(
     async (attachment: AttachmentView) => {
       const inMemory = shown?.bytesOf(attachment.blobId);
