@@ -923,6 +923,9 @@ export function MailApp({
                   online={state.online}
                   receiptPolicy={settings.receiptPolicy}
                   actions={readerActions}
+                  {...(encryption
+                    ? { protection: { service: encryption.service, mail: ready.api, translator: cryptoTranslator } }
+                    : {})}
                   {...(collab?.planner && draftsId && sentId
                     ? {
                         invitations: {
