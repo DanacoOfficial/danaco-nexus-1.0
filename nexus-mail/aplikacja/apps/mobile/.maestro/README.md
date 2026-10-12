@@ -22,6 +22,7 @@ Programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail. Opis całości t
 | `foldery-i-wysylka.yaml` | zarządzanie folderami, pomoc składni wyszukiwania, wysyłka o wybranej godzinie | zespół (git) | tak |
 | `ustawienia.yaml` | ustawienia i motywy | zespół (git) | tak |
 | `offline.yaml` | praca bez połączenia | zespół (git) | tak |
+| `ustawienia-konta.yaml` | ustawienia konta Wysyłanie i Kalendarz, zgłoszenie phishingu z czytnika | zespół (git) | tak |
 | `poczta-telefon.yaml` | okno wiadomości z opcjami, źródło wiadomości w czytniku, pasek braku połączenia w modułach | zespół (git) | tak |
 | `moduly.yaml`, `kalendarz-i-zadania.yaml`, `kontakty-i-notatki.yaml` | zakładki i pełne moduły: widoki kalendarza i zadań, karta kontaktu, grupy, import i eksport, notatki z folderami, etykietami i przypięciem | zespół (git) | tak |
 | `asystent.yaml`, `asystent-zadania.yaml` | asystent Nexus: zadania wiadomości, skrzynki, kalendarza i zmiany tekstu; propozycje wymagają stuknięcia | zespół (git) | tak |

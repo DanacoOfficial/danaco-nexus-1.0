@@ -4,6 +4,7 @@ import { Button, Input, type NativeTheme, useStyles } from '@nexus-mail/design-s
 import {
   answerInvitation,
   type AttachmentView,
+  calendarZone,
   type FoundInvitation,
   type InvitationAnswer,
   mailboxWithRole,
@@ -46,7 +47,8 @@ function createStyles(theme: NativeTheme) {
 /** An invitation found in a message: when and where, the answers with a comment, and a proposal of another time. */
 export function InvitationCard({ view, download }: InvitationCardProps) {
   const styles = useStyles(createStyles);
-  const { collaboration, identities, account, mailboxes, online } = useAccount();
+  const { collaboration, identities, account, mailboxes, online, userSettings } = useAccount();
+  const zone = calendarZone(userSettings, DEVICE_ZONE);
   const { translator } = useUi();
   const t = translator.t;
   const planner = collaboration.planner;
@@ -64,7 +66,7 @@ export function InvitationCard({ view, download }: InvitationCardProps) {
     let cancelled = false;
     setFound(null);
     setDone(null);
-    void readInvitation(view, download, planner, addresses, DEVICE_ZONE).then(
+    void readInvitation(view, download, planner, addresses, zone).then(
       (result) => {
         if (!cancelled) setFound(result);
       },
@@ -81,7 +83,7 @@ export function InvitationCard({ view, download }: InvitationCardProps) {
   const event = invitation.event;
   const start =
     event.start && event.timeZone
-      ? instantToLocal(zonedToInstant(event.start, event.timeZone, DEVICE_ZONE), DEVICE_ZONE)
+      ? instantToLocal(zonedToInstant(event.start, event.timeZone, zone), zone)
       : (event.start ?? '');
   const cancelled = invitation.method === 'CANCEL' || event.status === 'cancelled';
   const actionable = (invitation.method === 'REQUEST' || invitation.method === 'PUBLISH') && invitation.me !== null && !cancelled;
@@ -127,7 +129,7 @@ export function InvitationCard({ view, download }: InvitationCardProps) {
         { api: account.mail, folders: { drafts: drafts.id, sent: sent.id }, identity },
         invitation,
         toLocalString(proposal).slice(0, 16),
-        DEVICE_ZONE,
+        zone,
         { subject: t('invitation.proposalSubject'), body: t('invitation.proposalBody') },
         comment,
       );
@@ -142,7 +144,7 @@ export function InvitationCard({ view, download }: InvitationCardProps) {
       <Text style={styles.title}>{event.title || t('mail.noSubject')}</Text>
       <Text style={styles.text}>
         {`${start ? translator.formatDate(start, event.showWithoutTime ? 'dateLong' : 'dateTime') : ''}${
-          event.timeZone && event.timeZone !== DEVICE_ZONE && !event.showWithoutTime ? ` (${event.timeZone})` : ''
+          event.timeZone && event.timeZone !== zone && !event.showWithoutTime ? ` (${event.timeZone})` : ''
         }`}
       </Text>
       {place ? <Text style={styles.text}>{place}</Text> : null}

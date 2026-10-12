@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Print from 'expo-print';
@@ -15,6 +15,8 @@ import {
   inlineImageSources,
   type MessageView,
   type OpenedContent,
+  phishingReport,
+  receiptAction,
   safeFileName,
   snoozeChange,
   sourceText,
@@ -35,6 +37,7 @@ import { useAccount } from '../../runtime/account-provider';
 import { serverProxy } from '../../runtime/auth';
 import { useUi } from '../../runtime/ui-context';
 import { saveToCache } from '../../share/files';
+import { hand } from '../../share/pending-compose';
 
 function createStyles(theme: NativeTheme) {
   const { color, space, fontSize, fontWeight } = theme;
@@ -105,8 +108,12 @@ export default function MessageScreen() {
   const sanitize = useSanitizer();
   const { translator, themeName } = useUi();
   const t = translator.t;
-  const { repository, account, ownAccount, mailboxes, online, refresh, identities, collaboration } = useAccount();
+  const { repository, account, ownAccount, mailboxes, online, refresh, identities, collaboration, userSettings } =
+    useAccount();
   const [receiptDone, setReceiptDone] = useState<ReadonlySet<string>>(new Set());
+  // Messages whose receipt the app already tried to send on its own (the policy "always"), and those where that failed.
+  const autoSent = useRef(new Set<string>());
+  const [autoFailed, setAutoFailed] = useState<ReadonlySet<string>>(new Set());
   const { id, threadId } = useLocalSearchParams<{ id: string; threadId?: string }>();
   const [views, setViews] = useState<MessageView[] | null>(null);
   const [error, setError] = useState<HumanError | null>(null);
@@ -275,12 +282,12 @@ export default function MessageScreen() {
     }
   };
 
-  const sendReceipt = async () => {
-    if (!view) return;
+  const sendReceipt = async (): Promise<boolean> => {
+    if (!view) return false;
     try {
       const mine = new Set([...view.to, ...view.cc].map((address) => address.email.toLowerCase()));
       const identity = identities.find((entry) => mine.has(entry.email.toLowerCase())) ?? identities[0];
-      if (!identity) return;
+      if (!identity) return false;
       await account.mail.sendReadReceipt(
         view.id,
         identity.id,
@@ -290,10 +297,35 @@ export default function MessageScreen() {
       await repository.change({ update: { [view.id]: { 'keywords/$mdnsent': true } }, destroy: [] });
       setReceiptDone((current) => new Set(current).add(view.id));
       toast.show({ title: t('mail.receiptSent'), tone: 'success' });
+      return true;
     } catch (failure) {
       const human = describeError(failure);
       toast.show({ title: t(human.key, human.params), tone: 'danger' });
+      return false;
     }
+  };
+
+  const wanted = view ? receiptAction(userSettings.receiptPolicy, view) : 'none';
+  const receiptStep = view && wanted === 'send' && autoFailed.has(view.id) ? 'ask' : wanted;
+  useEffect(() => {
+    if (!view || receiptStep !== 'send' || receiptDone.has(view.id) || autoSent.current.has(view.id)) return;
+    autoSent.current.add(view.id);
+    const messageId = view.id;
+    void sendReceipt().then((sent) => {
+      if (!sent) setAutoFailed((current) => new Set(current).add(messageId));
+    });
+    // `sendReceipt` is rebuilt on every render; the guard above makes the call happen once per message.
+  }, [view, receiptStep, receiptDone]);
+
+  /** The message goes to spam and, when the person gave an address, a report with the message attached is written. */
+  const reportPhishing = () => {
+    if (!view) return;
+    void act('spam');
+    const report = phishingReport(view, userSettings.phishingReportAddress, t('mail.phishingReportSubject'));
+    if (report?.kind === 'fields') {
+      hand(report.fields);
+      router.push('/compose');
+    } else toast.show({ title: t('mail.phishingReported'), tone: 'success' });
   };
 
   const saveAsNote = () => {
@@ -412,13 +444,7 @@ export default function MessageScreen() {
           {view.senderWarnings.map((warning) => (
             <Text key={warning} style={styles.warningText}>{`• ${t(`mail.warn.${warning}`)}`}</Text>
           ))}
-          <Button
-            title={t('mail.reportPhishing')}
-            size="sm"
-            onPress={() => {
-              void act('spam');
-            }}
-          />
+          <Button title={t('mail.reportPhishing')} size="sm" onPress={reportPhishing} />
         </View>
       ) : null}
       {stored ? (
@@ -440,7 +466,7 @@ export default function MessageScreen() {
           {view.importance === 'high' ? t('mail.importanceHigh') : t('mail.importanceLow')}
         </Text>
       ) : null}
-      {view.receiptRequested && !receiptDone.has(view.id) ? (
+      {receiptStep === 'ask' && !receiptDone.has(view.id) ? (
         <View style={styles.notice}>
           <Text style={styles.noticeText}>{t('mail.receiptAsk')}</Text>
           <Button title={t('mail.receiptSend')} size="sm" onPress={() => void sendReceipt()} />
@@ -478,6 +504,7 @@ export default function MessageScreen() {
         <Button title={t('actions.archive')} size="sm" onPress={() => void act('archive')} />
         <Button title={t('actions.delete')} size="sm" variant="danger" onPress={() => void act('delete')} />
         <Button title={t('mail.reportSpam')} size="sm" onPress={() => void act('spam')} />
+        <Button title={t('mail.reportPhishing')} size="sm" onPress={reportPhishing} />
         <Button
           title={starred ? t('mail.unstar') : t('mail.star')}
           size="sm"

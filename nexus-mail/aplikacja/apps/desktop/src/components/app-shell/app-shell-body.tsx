@@ -4,9 +4,10 @@ import { Button, CountBadge, EmptyState, Select, useToast } from '@nexus-mail/de
 import { type ComposeSeed, mailboxWithRole, type MailAccount, parseIcs } from '@nexus-mail/client-core';
 import type { MessageView } from '@nexus-mail/client-core';
 import { useLoad } from '@nexus-mail/client-core/react';
+import { DEFAULT_SETTINGS } from '@nexus-mail/jmap-client';
 import type { ShortcutAction } from '@nexus-mail/domain';
 import { AppServicesProvider, type AppServices } from '../../app-context.js';
-import { loadCategories, loadIdentities } from '../../data/account-data.js';
+import { loadCategories, loadIdentities, loadUserSettings } from '../../data/account-data.js';
 import type { Replica } from '../../data/replica.js';
 import { useBackgroundSync } from '../../data/use-background-sync.js';
 import { parseEml } from '../../eml.js';
@@ -65,6 +66,7 @@ export function AppShellBody(props: AppShellBodyProps) {
   const [module, setModule] = useState<ModuleId>('mail');
   const [mailboxVersion, setMailboxVersion] = useState(0);
   const [categoryVersion, setCategoryVersion] = useState(0);
+  const [settingsVersion, setSettingsVersion] = useState(0);
   const [mailRevision, setMailRevision] = useState(0);
   const [syncOnline, setSyncOnline] = useState(!account.offline);
   const [waiting, setWaiting] = useState(0);
@@ -80,10 +82,15 @@ export function AppShellBody(props: AppShellBodyProps) {
   const mailboxLoad = useLoad(() => replica.repository.mailboxes(), [replica, mailboxVersion]);
   const identityLoad = useLoad(() => loadIdentities(shownAccount, localStorage), [shownAccount]);
   const categoryLoad = useLoad(() => loadCategories(account, localStorage), [account, categoryVersion]);
+  const settingsLoad = useLoad(() => loadUserSettings(account, localStorage), [account, settingsVersion]);
   const choicesLoad = useLoad(() => account.accessibleMailboxes().catch(() => []), [account]);
   const mailboxes = mailboxLoad.status === 'ready' ? mailboxLoad.data : [];
   const identities = identityLoad.status === 'ready' ? identityLoad.data : [];
   const categories = categoryLoad.status === 'ready' ? categoryLoad.data : [];
+  // While the settings are read again after a change, the last ones stay in force.
+  const lastSettings = useRef(DEFAULT_SETTINGS);
+  if (settingsLoad.status === 'ready') lastSettings.current = settingsLoad.data;
+  const userSettings = lastSettings.current;
   const mailboxChoices = choicesLoad.status === 'ready' ? choicesLoad.data : [];
   const ownAddress = identities[0]?.email ?? '';
 
@@ -254,6 +261,10 @@ export function AppShellBody(props: AppShellBodyProps) {
     categories,
     reloadCategories: () => {
       setCategoryVersion((value) => value + 1);
+    },
+    userSettings,
+    reloadUserSettings: () => {
+      setSettingsVersion((value) => value + 1);
     },
     mailboxChoices,
     switchMailbox: (id) => {

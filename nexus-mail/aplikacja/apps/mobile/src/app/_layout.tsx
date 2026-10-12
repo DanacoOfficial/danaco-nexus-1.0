@@ -61,6 +61,14 @@ function Root() {
           options={{ headerShown: true, title: translator.t('settings.title') }}
         />
         <Stack.Screen
+          name="settings-sending"
+          options={{ headerShown: true, title: translator.t('preferences.sectionSending') }}
+        />
+        <Stack.Screen
+          name="settings-calendar"
+          options={{ headerShown: true, title: translator.t('preferences.sectionCalendar') }}
+        />
+        <Stack.Screen
           name="settings-rules"
           options={{ headerShown: true, title: translator.t('rules.title') }}
         />

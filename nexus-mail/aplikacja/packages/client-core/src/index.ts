@@ -28,6 +28,7 @@ export * from './message-source.js';
 export * from './note-markdown.js';
 export * from './local-blobs.js';
 export * from './uploads.js';
+export * from './user-preferences.js';
 export * from './config.js';
 export * from './eml-import.js';
 export * from './event-editor.js';

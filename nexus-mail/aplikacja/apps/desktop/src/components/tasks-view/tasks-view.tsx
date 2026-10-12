@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button, EmptyState, Input, TaskList, Tabs, useToast } from '@nexus-mail/design-system/web';
-import { describeError, newTask, uiLabels } from '@nexus-mail/client-core';
+import { calendarZone, describeError, newTask, uiLabels } from '@nexus-mail/client-core';
 import { useObservable } from '@nexus-mail/client-core/react';
 import {
   dueDay,
@@ -41,9 +41,10 @@ function Tasks({
   planner: NonNullable<ReturnType<typeof useApp>['collaboration']['planner']>;
   signedOut: () => void;
 }) {
-  const { translator } = useApp();
+  const { translator, userSettings } = useApp();
   const t = translator.t;
   const toast = useToast();
+  const zone = calendarZone(userSettings, DEVICE_ZONE);
   const state = useObservable(planner);
   const [title, setTitle] = useState('');
   const [due, setDue] = useState('');
@@ -61,18 +62,18 @@ function Tasks({
   // The day of the device as `YYYY-MM-DD`: "today" and "overdue" are decided on it.
   const today = new Date().toLocaleDateString('sv-SE');
   const rows = useMemo(
-    () => flatten(taskTree(tasksForView(tasks, view, today, DEVICE_ZONE))),
+    () => flatten(taskTree(tasksForView(tasks, view, today, zone))),
     [tasks, view, today],
   );
   const items = rows.map(({ task, depth }) => {
-    const day = dueDay(task, DEVICE_ZONE);
+    const day = dueDay(task, zone);
     const priority = taskPriority(task);
     const level: 'high' | 'normal' | 'low' = priority === 'high' ? 'high' : priority === 'low' ? 'low' : 'normal';
     return {
       id: task.id,
       title: `${'– '.repeat(depth)}${task.title}`,
       done: isDone(task),
-      overdue: isTaskOverdue(task, today, DEVICE_ZONE),
+      overdue: isTaskOverdue(task, today, zone),
       priority: level,
       ...(day
         ? {
@@ -92,7 +93,7 @@ function Tasks({
   const add = async () => {
     if (!defaultList || title.trim() === '') return;
     try {
-      await planner.saveEvent(newTask(title, due || null, defaultList.id, DEVICE_ZONE));
+      await planner.saveEvent(newTask(title, due || null, defaultList.id, zone));
       setTitle('');
       setDue('');
     } catch (error) {
@@ -104,7 +105,7 @@ function Tasks({
     const task = tasks.find((entry) => entry.id === id);
     if (!task) return;
     try {
-      await planner.toggleTask(task, DEVICE_ZONE);
+      await planner.toggleTask(task, zone);
     } catch (error) {
       fail(error);
     }
@@ -194,7 +195,7 @@ function Tasks({
           lists={lists}
           defaultListId={defaultList.id}
           parents={tasks}
-          zone={DEVICE_ZONE}
+          zone={zone}
           onSave={save}
           onDelete={(task) => planner.removeObject(task.id)}
           onClose={() => {

@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -87,8 +87,11 @@ export default function ComposeScreen() {
     draft?: string;
     shared?: string;
   }>();
-  const { account, ownAccount, outbox, repository, identities } = useAccount();
+  const { account, ownAccount, outbox, repository, identities, userSettings } = useAccount();
   const { translator } = useUi();
+  // Read when the window opens: a change of the setting while writing does not rebuild the form.
+  const undoSeconds = useRef(userSettings.undoSeconds);
+  undoSeconds.current = userSettings.undoSeconds;
   const [session, setSession] = useState<ComposeSession | null>(null);
   const [failure, setFailure] = useState<HumanError | null>(null);
   const [templates, setTemplates] = useState<readonly MailTemplate[]>([]);
@@ -129,7 +132,11 @@ export default function ComposeScreen() {
           return { accountId: account.mail.accountId, state: '', list: email ? [email] : [], notFound: [] };
         },
       });
-      const composer = new Composer(account.mail, { drafts: drafts.id, sent: sent.id });
+      const composer = new Composer(
+        account.mail,
+        { drafts: drafts.id, sent: sent.id },
+        { undoSeconds: undoSeconds.current },
+      );
       if (draftId) composer.adopt(draftId);
       const core = await account.client.connect().catch(() => null);
       const queued = crypto.randomUUID();
@@ -314,6 +321,11 @@ function ComposeForm({
     router.back();
     if (session.status === 'queued') {
       toast.show({ title: t('offline.queued'), tone: 'info' });
+      return;
+    }
+    // The person switched the time to take a message back off: it is gone, nothing to undo.
+    if (!session.canUndo) {
+      toast.show({ title: t('mail.sentNow'), tone: 'success' });
       return;
     }
     toast.show({

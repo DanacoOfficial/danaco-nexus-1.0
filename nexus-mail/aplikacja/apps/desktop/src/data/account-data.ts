@@ -1,1 +1,1 @@
-export { loadCategories, loadIdentities } from '@nexus-mail/client-core';
+export { loadCategories, loadIdentities, loadUserSettings } from '@nexus-mail/client-core';

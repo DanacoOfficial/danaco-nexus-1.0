@@ -37,7 +37,8 @@ Okna `../windows`; programiści i agenci Nexus Mail.
 | `tasks-view/`, `task-dialog/` | zadania i okno zadania | zespół (git) | tak |
 | `contacts-view/` | kontakty: karta, grupy, katalog, import i eksport, duplikaty | zespół (git) | tak |
 | `notes-view/` | notatki: foldery, etykiety, przypięcie, wyszukiwanie | zespół (git) | tak |
-| `settings-view/` | ustawienia: działy Ogólne, Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki, Szyfrowanie, Skróty, O aplikacji | zespół (git) | tak |
+| `sending-panel/`, `calendar-preferences/` | działy ustawień „Wysyłanie” i „Kalendarz”: preferencje zapisane na koncie, takie same jak w webmailu (ADR-0121) | zespół (git) | tak |
+| `settings-view/` | ustawienia: działy Ogólne, Wysyłanie, Kalendarz, Reguły, Odpowiedź automatyczna, Kategorie, Konta zewnętrzne, Dostęp do skrzynki, Szyfrowanie, Skróty, O aplikacji | zespół (git) | tak |
 | `rules-editor/`, `vacation-editor/`, `categories-editor/` | edytory reguł (Sieve), odpowiedzi automatycznej i kategorii | zespół (git) | tak |
 | `external-accounts-panel/` | konta u innych dostawców | zespół (git) | tak |
 | `sharing-panel/` | dostęp do skrzynki dla innych osób (delegowanie) | zespół (git) | tak |

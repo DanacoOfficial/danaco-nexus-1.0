@@ -6,6 +6,7 @@ import { ToastProvider } from '@nexus-mail/design-system/web';
 import {
   type AuthState,
   createClientTranslator,
+  forgetRememberedData,
   uiLabels,
 } from '@nexus-mail/client-core';
 import { AppShell } from '../components/app-shell/app-shell.js';
@@ -117,6 +118,7 @@ export function MainWindow() {
     // The copy of the mailbox does not stay on the computer of a person who signed out.
     const remembered = rememberedAccount(localStorage);
     forgetRememberedAccount(localStorage);
+    if (remembered) forgetRememberedData(localStorage, remembered);
     void (remembered ? deleteReplica(remembered) : Promise.resolve())
       .then(forgetLocalKey)
       .then(() => auth.signOut().catch(setFailure));

@@ -6,6 +6,7 @@ import { renderMessageFrame } from './message-frame.js';
 const base: MessageView = {
   id: 'e',
   blobId: 'b-e',
+  size: 100,
   threadId: 't',
   subject: 'x',
   from: null,

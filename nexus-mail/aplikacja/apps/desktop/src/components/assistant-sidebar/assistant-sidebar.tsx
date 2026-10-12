@@ -10,6 +10,7 @@ import {
   mailboxWithRole,
   type MessageView,
   runAssistantRequest,
+  calendarZone,
 } from '@nexus-mail/client-core';
 import { useObservable } from '@nexus-mail/client-core/react';
 import { categoryKeyword } from '@nexus-mail/domain';
@@ -42,8 +43,10 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
     categories,
     replica,
     refreshMailboxes,
+    userSettings,
   } = useApp();
   const t = translator.t;
+  const zone = calendarZone(userSettings, DEVICE_ZONE);
   const [threadQuestion, setThreadQuestion] = useState('');
   const [mailboxQuestion, setMailboxQuestion] = useState('');
   const [tone, setTone] = useState<AssistantTone>('formal');
@@ -60,7 +63,7 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
       calendar: () => ownAccount.calendar(),
       inboxId: mailboxWithRole(mailboxes, 'inbox')?.id,
       categories,
-      timeZone: DEVICE_ZONE,
+      timeZone: zone,
       categorize: async (emailId, categoryId) => {
         await replica.repository.change({
           update: { [emailId]: { [`keywords/${categoryKeyword(categoryId)}`]: true } },
@@ -79,7 +82,7 @@ export function AssistantSidebar({ message, onClose }: AssistantSidebarProps) {
         ),
       host,
     );
-  }, [account, ownAccount, mailboxes, categories, replica, refreshMailboxes]);
+  }, [account, ownAccount, mailboxes, categories, replica, refreshMailboxes, zone]);
   const state = useObservable(session);
   const running = state.status === 'running';
   // The content of an encrypted message never leaves the device: it is left out of every task (ADR-0011).

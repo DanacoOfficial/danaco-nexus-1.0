@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
   Chip,
@@ -13,6 +13,8 @@ import {
   type AttachmentView,
   displayName,
   describeError,
+  phishingReport,
+  receiptAction,
   safeFileName,
   sourceText,
   toMessageView,
@@ -73,10 +75,13 @@ function Conversation({
   onProblem,
   tools,
 }: ReaderPaneProps & { selected: Pick<Email, 'id' | 'threadId'> }) {
-  const { account, ownAccount, replica, translator, mailRevision, identities } = useApp();
+  const { account, ownAccount, replica, translator, mailRevision, identities, userSettings, openCompose } = useApp();
   const t = translator.t;
   const [source, setSource] = useState<string | null>(null);
   const [receiptDone, setReceiptDone] = useState<ReadonlySet<string>>(new Set());
+  // Messages whose receipt the app already tried to send on its own (the policy "always"), and those where that failed.
+  const autoSent = useRef(new Set<string>());
+  const [autoFailed, setAutoFailed] = useState<ReadonlySet<string>>(new Set());
   const loaded = useLoad(
     () => replica.repository.conversation(selected.threadId),
     [replica, selected.threadId, mailRevision],
@@ -184,12 +189,12 @@ function Conversation({
     }
   }, [rawMessage, view, onProblem, t]);
 
-  const sendReceipt = useCallback(async () => {
-    if (!view) return;
+  const sendReceipt = useCallback(async (): Promise<boolean> => {
+    if (!view) return false;
     try {
       const mine = new Set([...view.to, ...view.cc].map((address) => address.email.toLowerCase()));
       const identity = identities.find((entry) => mine.has(entry.email.toLowerCase())) ?? identities[0];
-      if (!identity) return;
+      if (!identity) return false;
       await account.mail.sendReadReceipt(
         view.id,
         identity.id,
@@ -199,11 +204,35 @@ function Conversation({
       await replica.repository.change({ update: { [view.id]: { 'keywords/$mdnsent': true } }, destroy: [] });
       setReceiptDone((current) => new Set(current).add(view.id));
       onProblem(t('mail.receiptSent'));
+      return true;
     } catch (error) {
       const problem = describeError(error);
       onProblem(t(problem.key, problem.params));
+      return false;
     }
   }, [account, identities, replica, view, onProblem, t]);
+
+  const reportPhishing = useCallback(
+    (reported: MessageView) => {
+      onAction('spam', reported);
+      // The message goes to spam and, when the person gave an address, is sent there as an attachment.
+      const report = phishingReport(reported, userSettings.phishingReportAddress, t('mail.phishingReportSubject'));
+      if (report) openCompose(report);
+      onProblem(t('mail.phishingReported'));
+    },
+    [onAction, onProblem, openCompose, t, userSettings.phishingReportAddress],
+  );
+
+  const wanted = view ? receiptAction(userSettings.receiptPolicy, view) : 'none';
+  const receiptStep = view && wanted === 'send' && autoFailed.has(view.id) ? 'ask' : wanted;
+  useEffect(() => {
+    if (!view || receiptStep !== 'send' || receiptDone.has(view.id) || autoSent.current.has(view.id)) return;
+    autoSent.current.add(view.id);
+    const id = view.id;
+    void sendReceipt().then((sent) => {
+      if (!sent) setAutoFailed((current) => new Set(current).add(id));
+    });
+  }, [view, receiptStep, receiptDone, sendReceipt]);
 
   if (loaded.status === 'loading')
     return (
@@ -271,8 +300,7 @@ function Conversation({
           <Button
             size="sm"
             onClick={() => {
-              onAction('spam', view);
-              onProblem(t('mail.phishingReported'));
+              reportPhishing(view);
             }}
           >
             {t('mail.reportPhishing')}
@@ -290,7 +318,7 @@ function Conversation({
           {view.importance === 'high' ? t('mail.importanceHigh') : t('mail.importanceLow')}
         </p>
       ) : null}
-      {view.receiptRequested && !receiptDone.has(view.id) ? (
+      {receiptStep === 'ask' && !receiptDone.has(view.id) ? (
         <p className="reader-pane-receipt" role="status">
           {t('mail.receiptAsk')}{' '}
           <Button size="sm" onClick={() => void sendReceipt()}>
@@ -365,6 +393,13 @@ function Conversation({
               }}
             >
               {t('mail.reportSpam')}
+            </ToolbarButton>
+            <ToolbarButton
+              onClick={() => {
+                reportPhishing(view);
+              }}
+            >
+              {t('mail.reportPhishing')}
             </ToolbarButton>
             {onNote ? (
               <ToolbarButton

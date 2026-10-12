@@ -45,6 +45,7 @@ import {
   uiLabels,
 } from '@nexus-mail/client-core';
 import {
+  DEFAULT_SETTINGS,
   type DraftInlineImage,
   type Identity,
   type Importance,
@@ -59,7 +60,7 @@ import { ComposeProtection } from './compose-protection.js';
 import { ComposeAssistant } from '../compose-assistant/compose-assistant.js';
 import { RichToolbar, setSignature, useRichEditor } from '../rich-editor/rich-editor.js';
 
-import { loadIdentities } from '../../data/account-data.js';
+import { loadIdentities, loadUserSettings } from '../../data/account-data.js';
 import { openReplica, type Replica } from '../../data/replica.js';
 import { tauriShell } from '../../shell.js';
 import './compose-window.css';
@@ -105,12 +106,9 @@ async function prepare(
       .then((api) => api.list())
       .catch(() => [] as MailTemplate[]),
   ]);
-  const defaultId = await account
-    .settings()
-    .then((api) => api.load())
-    .then((settings) => settings.defaultIdentityId)
-    .catch(() => null);
-  const identity = identities.find((entry) => entry.id === defaultId) ?? identities[0];
+  // The person's choices kept in the account: the sender used first and the time to take a sent message back.
+  const preferences = await loadUserSettings(account, localStorage).catch(() => DEFAULT_SETTINGS);
+  const identity = identities.find((entry) => entry.id === preferences.defaultIdentityId) ?? identities[0];
   const drafts = mailboxWithRole(mailboxes, 'drafts');
   const sent = mailboxWithRole(mailboxes, 'sent');
   if (!identity) throw new Error('no-identity');
@@ -128,7 +126,11 @@ async function prepare(
       };
     },
   });
-  const composer = new Composer(account.mail, { drafts: drafts.id, sent: sent.id });
+  const composer = new Composer(
+    account.mail,
+    { drafts: drafts.id, sent: sent.id },
+    { undoSeconds: preferences.undoSeconds },
+  );
   if (draftId) composer.adopt(draftId);
   const queued = crypto.randomUUID();
   const hooks: FormHooks = { build: () => Promise.resolve({}) };
@@ -460,6 +462,11 @@ function ComposeForm({
 
   useEffect(() => {
     if (status !== 'sent' || !session.undo) return;
+    // The person switched the time to take a message back off: nothing to wait for.
+    if (!session.canUndo) {
+      close();
+      return;
+    }
     const releaseAt = session.undo.releaseAt.getTime();
     const tick = () => {
       const left = Math.max(0, Math.ceil((releaseAt - Date.now()) / 1000));
@@ -519,7 +526,7 @@ function ComposeForm({
     );
   }
 
-  if (status === 'sent' && session.undo) {
+  if (status === 'sent' && session.undo && session.canUndo) {
     return (
       <main className="compose-window-state" role="status">
         <p>

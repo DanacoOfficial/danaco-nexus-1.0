@@ -9,6 +9,7 @@ import {
   type MessageView,
   proposeAnotherTime,
   readInvitation,
+  calendarZone,
 } from '@nexus-mail/client-core';
 import { instantToLocal, zonedToInstant } from '@nexus-mail/domain';
 import { useApp } from '../../app-context.js';
@@ -22,8 +23,9 @@ export interface InvitationCardProps {
 
 /** An invitation found in a message: when and where, the answers with a comment, and a proposal of another time. */
 export function InvitationCard({ view, download }: InvitationCardProps) {
-  const { collaboration, identities, ownAddress, translator, account, mailboxes, online } = useApp();
+  const { collaboration, identities, ownAddress, translator, account, mailboxes, online, userSettings } = useApp();
   const t = translator.t;
+  const zone = calendarZone(userSettings, DEVICE_ZONE);
   const planner = collaboration.planner;
   const addresses = [ownAddress, ...identities.map((identity) => identity.email)];
   const [found, setFound] = useState<FoundInvitation | null>(null);
@@ -39,7 +41,7 @@ export function InvitationCard({ view, download }: InvitationCardProps) {
     let cancelled = false;
     setFound(null);
     setDone(null);
-    void readInvitation(view, download, planner, addresses, DEVICE_ZONE).then(
+    void readInvitation(view, download, planner, addresses, zone).then(
       (result) => {
         if (!cancelled) setFound(result);
       },
@@ -56,7 +58,7 @@ export function InvitationCard({ view, download }: InvitationCardProps) {
   const event = invitation.event;
   const start =
     event.start && event.timeZone
-      ? instantToLocal(zonedToInstant(event.start, event.timeZone, DEVICE_ZONE), DEVICE_ZONE)
+      ? instantToLocal(zonedToInstant(event.start, event.timeZone, zone), zone)
       : (event.start ?? '');
   const cancelled = invitation.method === 'CANCEL' || event.status === 'cancelled';
   const actionable =
@@ -107,7 +109,7 @@ export function InvitationCard({ view, download }: InvitationCardProps) {
         { api: account.mail, folders: { drafts: drafts.id, sent: sent.id }, identity },
         invitation,
         proposal,
-        DEVICE_ZONE,
+        zone,
         { subject: t('invitation.proposalSubject'), body: t('invitation.proposalBody') },
         comment,
       );
@@ -126,7 +128,7 @@ export function InvitationCard({ view, download }: InvitationCardProps) {
       <h3>{event.title || t('mail.noSubject')}</h3>
       <p>
         {start ? translator.formatDate(start, event.showWithoutTime ? 'dateLong' : 'dateTime') : ''}
-        {event.timeZone && event.timeZone !== DEVICE_ZONE && !event.showWithoutTime
+        {event.timeZone && event.timeZone !== zone && !event.showWithoutTime
           ? ` (${event.timeZone})`
           : ''}
       </p>
