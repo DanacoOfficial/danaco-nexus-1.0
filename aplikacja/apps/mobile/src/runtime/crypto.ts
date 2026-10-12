@@ -19,7 +19,8 @@ import { deviceKeySource } from './secure-values';
  */
 let installed = false;
 
-function prepare(): void {
+/** Gives Hermes a WebCrypto; called before anything that seals or opens a key or the local copy. */
+export function installWebCrypto(): void {
   if (installed) return;
   install();
   useWebCrypto(globalThis.crypto);
@@ -42,7 +43,7 @@ export function cryptoService(account: MailAccount): CryptoService {
   const id = account.mail.accountId;
   let service = services.get(id);
   if (!service) {
-    prepare();
+    installWebCrypto();
     service = new CryptoService({
       ring: new KeyRing(kv, deviceVault(deviceKeySource), id),
       askPassphrase: (key) => (ask ? ask(key) : Promise.resolve(null)),

@@ -9,6 +9,7 @@ import {
   type Collaboration,
   createCollaboration,
   describeError,
+  deviceVault,
   type ExternalAccountsApi,
   type HumanError,
   loadCategories,
@@ -22,17 +23,43 @@ import {
   wakeDue,
 } from '@nexus-mail/client-core';
 import { type Category, type Identity, JmapNetworkError, type Mailbox } from '@nexus-mail/jmap-client';
-import { SyncEngine } from '@nexus-mail/sync';
+import { EncryptedStore, SyncEngine } from '@nexus-mail/sync';
 import { BodyCache } from '../data/body-cache';
-import { migrate, SqliteStore } from '../data/sqlite-store';
+import { migrate, type SqlDatabase, SqliteStore } from '../data/sqlite-store';
 import { publishWidget } from '../widgets/publish-widget';
 import { endpoints, externalAccounts, mailTokens, serverProxy, signOut } from './auth';
+import { installWebCrypto } from './crypto';
 import { kv } from './kv';
+import { deleteLocalKey, localKeySource } from './secure-values';
 import { useUi } from './ui-context';
 
 const POLL_MS = 30_000;
 const ACCOUNT_KEY = 'account.id';
 const SHARED_KEY = 'account.shared';
+const SEALED_KEY = 'account.sealed';
+
+/**
+ * The local copy is sealed at rest (ADR-0099) with a key from Keychain / Keystore, made on first use and deleted at
+ * sign-out. Each window of the key in memory is renewed with it, so a new sign-in never uses the old key.
+ */
+let sealing = deviceVault(localKeySource);
+const sealer = {
+  seal: (plain: string) => sealing.seal(plain),
+  open: (sealed: string) => sealing.open(sealed),
+};
+
+/** The sealed store over a database of the phone; copies written before sealing are sealed once. */
+async function openSealed(database: SqlDatabase, flag: string): Promise<EncryptedStore<SqliteStore>> {
+  installWebCrypto();
+  const store = new EncryptedStore(new SqliteStore(database), sealer);
+  if (kv.getItem(flag) === null) {
+    // Messages kept whole are a cache the server can fill again; the rest of the old copy is sealed in place.
+    await database.execAsync('DELETE FROM bodies;');
+    await store.sealExisting();
+    kv.setItem(flag, '1');
+  }
+  return store;
+}
 
 export interface AccountServices {
   /** The mailbox shown: the person's own, or one delegated to them. Offline at start, it answers from the replica. */
@@ -41,7 +68,7 @@ export interface AccountServices {
   /** The person's own account and replica, whichever mailbox is shown. */
   ownAccount: MailAccount;
   ownRepository: MailRepository;
-  store: SqliteStore;
+  store: EncryptedStore<SqliteStore>;
   /** Messages written without a connection, kept until the server takes them. */
   outbox: MessageOutbox;
   /** Calendar, tasks, contacts and notes of the own mailbox, read from and written to the replica first. */
@@ -79,7 +106,7 @@ export function useAccount(): AccountServices {
 interface Opened {
   account: MailAccount;
   repository: MailRepository;
-  store: SqliteStore;
+  store: EncryptedStore<SqliteStore>;
   outbox: MessageOutbox;
   collaboration: Collaboration;
   identities: Identity[];
@@ -91,8 +118,8 @@ const feeds = { storage: kv, readFeed: (url: string) => serverProxy.calendarFeed
 async function open(): Promise<Opened> {
   const database = await SQLite.openDatabaseAsync('nexus-mail.db');
   await migrate(database);
-  const store = new SqliteStore(database);
-  const bodies = new BodyCache(database);
+  const store = await openSealed(database, SEALED_KEY);
+  const bodies = new BodyCache(database, Date.now, undefined, sealer);
   const outbox = new MessageOutbox(store);
   try {
     const account = await MailAccount.open(endpoints.sessionUrl, (force) => mailTokens.token(force));
@@ -143,9 +170,14 @@ async function openShared(own: MailAccount, accountId: string) {
   kv.setItem(SHARED_KEY, JSON.stringify([...names]));
   const database = await SQLite.openDatabaseAsync(name);
   await migrate(database);
-  const store = new SqliteStore(database);
+  const store = await openSealed(database, `${SEALED_KEY}.${name}`);
   const account = own.forMailbox(accountId);
-  const repository = new MailRepository(account.mail, new SyncEngine(account.mail, store), store, new BodyCache(database));
+  const repository = new MailRepository(
+    account.mail,
+    new SyncEngine(account.mail, store),
+    store,
+    new BodyCache(database, Date.now, undefined, sealer),
+  );
   repository.online = !account.offline;
   return { account, repository, store };
 }
@@ -437,14 +469,21 @@ export function AccountProvider({
 }
 
 /** What the person does after sign-out: nothing of the account stays on the phone. */
-export async function forgetAccount(store: SqliteStore): Promise<void> {
-  await store.wipe();
+export async function forgetAccount(store: EncryptedStore<SqliteStore>): Promise<void> {
+  await store.inner.wipe();
+  // The key goes with the copy; a new sign-in makes a new one, and the key held in memory is renewed with it.
+  await deleteLocalKey();
+  sealing = deviceVault(localKeySource);
+  kv.removeItem(SEALED_KEY);
   const id = kv.getItem(ACCOUNT_KEY);
   if (id !== null) {
     kv.removeItem(`nexus-mail.identities.${id}`);
     kv.removeItem(`nexus-mail.categories.${id}`);
   }
   kv.removeItem(ACCOUNT_KEY);
-  for (const name of knownShared()) await SQLite.deleteDatabaseAsync(name).catch(() => undefined);
+  for (const name of knownShared()) {
+    await SQLite.deleteDatabaseAsync(name).catch(() => undefined);
+    kv.removeItem(`${SEALED_KEY}.${name}`);
+  }
   kv.removeItem(SHARED_KEY);
 }
