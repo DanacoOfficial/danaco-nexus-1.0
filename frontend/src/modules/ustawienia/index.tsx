@@ -22,6 +22,7 @@ import { preferencje, przySmianiePreferencji, wczytajPreferencje, zapiszPreferen
 import { PrzelacznikSilnika } from "../../components/podglad/PrzelacznikSilnika";
 import { useSilnikKodu } from "../../components/podglad/silnikKodu";
 import { Button, Select, Switch } from "../../ui";
+import { OknoZgodyWizerunku, useZgodaWizerunku } from "../wizerunek/ZgodaWizerunek";
 
 /** Klucz głosu — ten sam, którego używa okno rozmowy głosowej. */
 const KLUCZ_GLOSU = "nexus-voice";
@@ -380,6 +381,70 @@ function Powiadomienia() {
   );
 }
 
+/** Zgoda na przetwarzanie wizerunku (art. 9 ust. 2 lit. a RODO): stan, udzielenie i wycofanie. */
+function Wizerunek() {
+  const { stan, blad, zajety, wycofaj, wczytaj } = useZgodaWizerunku();
+  const [okno, setOkno] = useState(false);
+  const [potwierdzenie, setPotwierdzenie] = useState(false);
+  const [wynik, setWynik] = useState("");
+
+  const wycofajZgode = async () => {
+    const odpowiedz = await wycofaj();
+    setPotwierdzenie(false);
+    if (odpowiedz) setWynik(`Zgoda wycofana. Usunięte pliki z danymi twarzy: ${odpowiedz.usuniete_pliki ?? 0}.`);
+  };
+
+  return (
+    <Sekcja
+      tytul="Wizerunek i programy do twarzy"
+      opis="Poprawa, wycinanie, podmiana i animacja twarzy wymagają Twojej wyraźnej zgody (art. 9 ust. 2 lit. a RODO)."
+    >
+      <Wiersz
+        tytul={stan?.udzielona ? "Zgoda udzielona" : "Brak zgody"}
+        opis={
+          stan?.udzielona
+            ? `Od ${czas(stan.udzielona_at ?? "")}. Wycofanie blokuje programy do twarzy i usuwa z konta pliki z ich wynikami (w tym wycięte twarze i wzorce).`
+            : stan?.wycofana_at
+              ? `Wycofana ${czas(stan.wycofana_at)}. Programy do twarzy są zablokowane.`
+              : "Programy do twarzy są zablokowane, dopóki nie wyrazisz zgody."
+        }
+      >
+        {stan?.udzielona ? (
+          potwierdzenie ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="destructive" onClick={() => void wycofajZgode()} disabled={zajety}>
+                Wycofaj i usuń dane
+              </Button>
+              <Button variant="secondary" onClick={() => setPotwierdzenie(false)}>
+                Anuluj
+              </Button>
+            </div>
+          ) : (
+            <Button variant="secondary" onClick={() => setPotwierdzenie(true)}>
+              Wycofaj zgodę
+            </Button>
+          )
+        ) : (
+          <Button variant="secondary" onClick={() => setOkno(true)} disabled={!stan}>
+            Wyraź zgodę
+          </Button>
+        )}
+      </Wiersz>
+      <p role="status" className="mt-3 text-sm text-muted">
+        {blad || wynik}
+      </p>
+      {okno && (
+        <OknoZgodyWizerunku
+          onClose={() => {
+            setOkno(false);
+            wczytaj();
+          }}
+        />
+      )}
+    </Sekcja>
+  );
+}
+
 function Bezpieczenstwo() {
   const [sesje, setSesje] = useState<Sesja[] | null>(null);
   const [stan, setStan] = useState("");
@@ -565,6 +630,7 @@ function UstawieniaPage({ openModule }: ModulePageProps) {
           <EdytorKodu />
           <Glos dane={dane} ustaw={ustaw} />
           <Powiadomienia />
+          <Wizerunek />
           <Bezpieczenstwo />
           <CoNowego />
           <Skroty openModule={openModule} />

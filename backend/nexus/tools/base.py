@@ -72,6 +72,8 @@ class OutputFile:
     path: Path
     name: str
     description: str = ""
+    # Dodatkowe metadane rekordu pliku (np. ``wizerunek`` dla wyników programów twarzy).
+    meta: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -110,6 +112,7 @@ class ToolContext:
         sprawdz_publikacje: Callable[[str], None] | None = None,
         audyt: Callable[[str, str, str, dict[str, Any]], None] | None = None,
         opis_przed_uzyciem: bool = False,
+        zgoda_wizerunku: Callable[[], bool] | None = None,
     ) -> None:
         self.settings = settings
         # Agent w rozmowie uruchamia program dopiero po pobraniu jego opisu w tym zadaniu
@@ -131,6 +134,9 @@ class ToolContext:
         # Zapis do dziennika audytowego (``nexus.audyt``) podaje serwer MCP, który ma bazę danych;
         # moduły okna i testy go nie mają, więc zapis jest wtedy pominięty.
         self._audyt = audyt
+        # Czy konto ma zgodę na programy twarzy (``nexus.wizerunek``); podaje ją serwer MCP, który ma bazę.
+        # Bez niej (moduły okna, testy) programy twarzy nie są wołane przez agenta, więc kontroli nie ma.
+        self._zgoda_wizerunku = zgoda_wizerunku
         settings.work_dir.mkdir(parents=True, exist_ok=True)
         self.work_dir = Path(tempfile.mkdtemp(prefix=f"run_{run_id.hex[:8]}_", dir=settings.work_dir))
 
@@ -162,6 +168,12 @@ class ToolContext:
         """Czy plan konta pozwala opublikować stronę; ponad limit — ``LimitPrzekroczony``."""
         if self._sprawdz_publikacje is not None:
             self._sprawdz_publikacje(adres)
+
+    def zgoda_na_wizerunek(self) -> bool:
+        """Czy konto ma aktualną zgodę na programy przetwarzające twarze (rejestr zgód)."""
+        if self._zgoda_wizerunku is None:
+            return not self.opis_przed_uzyciem
+        return self._zgoda_wizerunku()
 
     def zapisz_audyt(
         self, dzialanie: str, przedmiot: str = "", wynik: str = "ok", szczegoly: dict[str, Any] | None = None

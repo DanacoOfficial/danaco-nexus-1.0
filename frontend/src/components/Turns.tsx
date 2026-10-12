@@ -1,7 +1,7 @@
 // Wyświetlanie tur rozmowy: wiadomości użytkownika, odpowiedzi, przemyślenia, działania narzędzi
 // i podagentów (zwijane bloki z własnym tekstem i narzędziami).
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type AssistantTurn, type FileInfo, type TurnItem, type UserTurn } from "../api";
 import { agentInfo, agentStats, toolDetail, toolLabel, type AgentInfo } from "../runState";
 import { KartaZaznaczenia } from "./KartaZaznaczenia";
@@ -13,6 +13,8 @@ import { AlertIcon, CheckIcon, ChevronIcon, Logo, MicIcon, ToolIcon } from "./ic
 import { useNexusOne } from "../nexusOne";
 import { Markdown } from "./Markdown";
 import { ogloszenie } from "../ui/ObszarOgloszen";
+import { Button } from "../ui";
+import { jestOdmowaWizerunku, OknoZgodyWizerunku } from "../modules/wizerunek/ZgodaWizerunek";
 
 /**
  * Zgłasza oczekiwanie na pierwsze słowo odpowiedzi do stałego obszaru „status” powłoki.
@@ -230,6 +232,18 @@ function ToolItem({ item, onPreview }: { item: ToolItemData; onPreview: Preview 
   const running = item.status === "running";
   const failed = item.status === "error" || item.status === "cancelled";
   const detail = toolDetail(item);
+  // Odmowa agenta z powodu braku zgody na wizerunek: okno zgody otwiera się samo, gdy krok kończy się
+  // na naszych oczach, a przycisk pozwala wrócić do niego później (art. 9 ust. 2 lit. a RODO).
+  const brakZgody = failed && jestOdmowaWizerunku(item.summary);
+  const [oknoZgody, setOknoZgody] = useState(false);
+  const bylWToku = useRef(running);
+  useEffect(() => {
+    if (running) bylWToku.current = true;
+    else if (bylWToku.current && brakZgody) {
+      bylWToku.current = false;
+      setOknoZgody(true);
+    }
+  }, [running, brakZgody]);
   return (
     <div
       // Obrys w Aurorze i poświata tylko wtedy, gdy narzędzie pracuje (DESIGN_SYSTEM, rozdz. 4.2).
@@ -257,6 +271,14 @@ function ToolItem({ item, onPreview }: { item: ToolItemData; onPreview: Preview 
           {running ? item.progress : item.summary}
         </div>
       )}
+      {brakZgody && (
+        <div className="mt-2 pl-7">
+          <Button variant="secondary" onClick={() => setOknoZgody(true)}>
+            Zobacz zgodę na wizerunek
+          </Button>
+        </div>
+      )}
+      {oknoZgody && <OknoZgodyWizerunku onClose={() => setOknoZgody(false)} />}
       {running && item.name === "ask_user_selection" && item.zaznaczenie && (
         <KartaZaznaczenia prosba={item.zaznaczenie} />
       )}

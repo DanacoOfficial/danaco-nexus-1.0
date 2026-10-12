@@ -143,7 +143,7 @@ class FileService:
                     size=size,
                     sha256=digest,
                     storage_path=relative,
-                    meta={"description": output.description},
+                    meta={"description": output.description, **output.meta},
                 )
                 try:
                     async with self._db.session() as session:
