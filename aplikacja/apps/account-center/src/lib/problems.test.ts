@@ -89,6 +89,7 @@ describe('problemMessage', () => {
   it('turns a refused captcha into one sentence whatever the control plane calls it', async () => {
     expect(await problemMessage(problem('captcha-required', {}, 400), t)).toBe(t.problemCaptcha);
     expect(await problemMessage(problem('captcha-failed', {}, 400), t)).toBe(t.problemCaptcha);
+    expect(await problemMessage(problem('captcha-unavailable', {}, 503), t)).toBe(t.problemCaptchaUnavailable);
   });
 
   it('shows the offending address of an invalid group member', async () => {

@@ -50,6 +50,7 @@ const PROBLEMS: Record<string, MessageKey> = {
   'mail-server-unavailable': 'problemMailServer',
   'captcha-required': 'problemCaptcha',
   'captcha-failed': 'problemCaptcha',
+  'captcha-unavailable': 'problemCaptchaUnavailable',
 };
 
 interface Problem {

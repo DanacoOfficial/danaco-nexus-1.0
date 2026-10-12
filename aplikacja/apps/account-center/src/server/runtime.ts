@@ -19,8 +19,6 @@ export interface CenterRuntime {
   deviceKey: Buffer;
   domains: string[];
   counters: Counters;
-  /** Site key of the captcha widget; null or absent while the captcha is off. */
-  captchaSiteKey?: string | null;
 }
 
 let current: CenterRuntime | null = null;
@@ -44,7 +42,6 @@ export function runtime(): CenterRuntime {
     deviceKey: deviceKey(key),
     domains: config.MAIL_DOMAINS,
     counters: valkey,
-    captchaSiteKey: config.CAPTCHA_SITE_KEY ?? null,
   };
   return current;
 }

@@ -116,6 +116,8 @@ const pl = {
   problemMailServer: 'Serwer poczty chwilowo nie odpowiada. Spróbuj ponownie za chwilę.',
   problemTooManyAttempts: 'Zbyt wiele prób. Spróbuj ponownie za {wait}.',
   problemCaptcha: 'Nie udało się potwierdzić, że jesteś człowiekiem. Spróbuj jeszcze raz.',
+  problemCaptchaUnavailable:
+    'Zabezpieczenie przed nadużyciami chwilowo nie działa, więc skrzynki nie da się teraz założyć. Spróbuj ponownie za chwilę.',
   captchaWaiting: 'Sprawdzanie zabezpieczenia…',
   captchaUnavailable: 'Nie udało się wczytać zabezpieczenia przed nadużyciami. Odśwież stronę i spróbuj ponownie.',
   captchaRetry: 'Wczytaj ponownie',
@@ -257,6 +259,8 @@ const en: Record<MessageKey, string> = {
   problemMailServer: 'The mail server is not answering for a moment. Please try again shortly.',
   problemTooManyAttempts: 'Too many attempts. Try again in {wait}.',
   problemCaptcha: 'We could not confirm that you are a person. Please try again.',
+  problemCaptchaUnavailable:
+    'The protection against abuse is not working for a moment, so a mailbox cannot be created now. Please try again shortly.',
   captchaWaiting: 'Checking the protection against abuse…',
   captchaUnavailable: 'The protection against abuse could not be loaded. Refresh the page and try again.',
   captchaRetry: 'Load again',

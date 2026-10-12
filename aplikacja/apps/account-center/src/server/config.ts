@@ -24,11 +24,6 @@ export const CenterConfigSchema = z.object({
         .map((entry) => entry.trim().toLowerCase())
         .filter(Boolean),
     ),
-  /**
-   * Public site key of the captcha widget (Cloudflare Turnstile). Without it the widget is off and the
-   * pages send no captcha token; the secret key belongs to the control plane, which verifies the token.
-   */
-  CAPTCHA_SITE_KEY: z.string().min(1).optional(),
   VALKEY_URL: z.url(),
   /** 32-byte key (base64) encrypting sessions at rest in Valkey. */
   SESSION_KEY: z

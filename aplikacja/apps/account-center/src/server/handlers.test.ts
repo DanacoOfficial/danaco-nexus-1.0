@@ -27,7 +27,7 @@ const DEVICE_KEY = Buffer.alloc(32, 5);
 
 async function install(
   respond: (url: string, init?: RequestInit) => Response,
-  options: { device?: string; captchaSiteKey?: string } = {},
+  options: { device?: string } = {},
 ) {
   const key = Buffer.alloc(32, 3);
   const sessions = new SessionStore(new MemoryKv(), key, 3600);
@@ -57,7 +57,6 @@ async function install(
     deviceKey: DEVICE_KEY,
     domains: ['example.com'],
     counters,
-    ...(options.captchaSiteKey ? { captchaSiteKey: options.captchaSiteKey } : {}),
   });
   const session = `${COOKIES.session}=${sessionId}`;
   return {
@@ -455,17 +454,23 @@ describe('attempt limits of the checks', () => {
 });
 
 describe('captcha', () => {
-  it('offers the site key to the page and leaves it out of the overview while the captcha is off', async () => {
-    const on = await install(() => Response.json([]), { captchaSiteKey: '0x4AAAA-site' });
-    const overview = await mailboxes(new Request(`${PUBLIC}/api/mailboxes`, { headers: { cookie: on.cookie } }));
-    expect(await overview.json()).toMatchObject({ captchaSiteKey: '0x4AAAA-site' });
-    useRuntime(null);
-    const off = await install(() => Response.json([]));
-    const plain = await mailboxes(new Request(`${PUBLIC}/api/mailboxes`, { headers: { cookie: off.cookie } }));
-    expect(await plain.json()).toMatchObject({ captchaSiteKey: null });
+  it('takes the site key from the platform and leaves it out while the captcha is off or unknown', async () => {
+    const answer = (settings: unknown, status = 200) => (url: string) =>
+      url.endsWith('/v1/me/captcha') ? Response.json(settings, { status }) : Response.json([]);
+    const keyFor = async (respond: (url: string) => Response) => {
+      useRuntime(null);
+      const { cookie } = await install(respond);
+      const overview = await mailboxes(new Request(`${PUBLIC}/api/mailboxes`, { headers: { cookie } }));
+      return ((await overview.json()) as { captchaSiteKey: string | null }).captchaSiteKey;
+    };
+    expect(await keyFor(answer({ required: true, provider: 'turnstile', siteKey: '0x4AAAA-site' }))).toBe(
+      '0x4AAAA-site',
+    );
+    expect(await keyFor(answer({ required: false, provider: null, siteKey: null }))).toBeNull();
+    expect(await keyFor(answer({ title: 'unknown' }, 404))).toBeNull();
   });
 
-  it('passes the token of a mailbox request and of a check on to the control plane', async () => {
+  it('passes the token of a mailbox request on to the control plane and sends none with a check', async () => {
     const bodies: string[] = [];
     const urls: string[] = [];
     const { cookie } = await install((url, init) => {
@@ -480,12 +485,13 @@ describe('captcha', () => {
     expect(JSON.parse(bodies[0] ?? '{}')).toMatchObject({ captchaToken: 'token-1' });
     await create(post({ localPart: 'b', domain: 'example.com' }, cookie));
     expect(JSON.parse(bodies[1] ?? '{}')).not.toHaveProperty('captchaToken');
+    // A token sent with a check is not passed on: the platform does not verify it there and the token is single-use.
     await availability(
       new Request(`${PUBLIC}/api/availability?localPart=a&domain=example.com&captchaToken=token-2`, {
         headers: { cookie },
       }),
     );
-    expect(urls.at(-1)).toContain('captchaToken=token-2');
+    expect(urls.at(-1)).not.toContain('captchaToken');
     await availability(
       new Request(`${PUBLIC}/api/availability?localPart=a&domain=example.com`, { headers: { cookie } }),
     );
@@ -501,12 +507,13 @@ describe('captcha', () => {
     ).toBe(400);
   });
 
-  it('opens the frame of the widget in the page policy only when a site key is set', async () => {
-    const { withCaptchaPolicy } = await import('./captcha');
-    const policy = "default-src 'self'; frame-src 'self'; object-src 'none'";
-    expect(withCaptchaPolicy(policy, undefined)).toBe(policy);
-    expect(withCaptchaPolicy(policy, '0x4AAAA-site')).toBe(
-      "default-src 'self'; frame-src 'self' https://challenges.cloudflare.com; object-src 'none'",
+  it('opens script, connection and frame of the widget in the page policy and nothing else', async () => {
+    const { withTurnstilePolicy } = await import('./captcha');
+    const policy = "default-src 'self'; script-src 'nonce-x' 'strict-dynamic'; connect-src 'self'; frame-src 'self'; object-src 'none'";
+    const widened = withTurnstilePolicy(policy);
+    expect(widened).toBe(
+      "default-src 'self'; script-src 'nonce-x' 'strict-dynamic' https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; object-src 'none'",
     );
+    expect(withTurnstilePolicy(widened)).toBe(widened);
   });
 });

@@ -126,7 +126,7 @@ describe('captcha off', () => {
 });
 
 describe('captcha on', () => {
-  it('waits for the widget, then sends one token with each check and with the creation', async () => {
+  it('checks the address without a token and spends the token only on creating the mailbox', async () => {
     const widget = installTurnstile();
     const calls = stubFetch((url) =>
       url.includes('/api/availability') ? Response.json(AVAILABLE) : Response.json({ id: 'm', address: 'ewa@example.com' }),
@@ -137,25 +137,15 @@ describe('captcha on', () => {
     });
     expect(widget.render.mock.calls[0]?.[1]).toMatchObject({ sitekey: '0x4AAAA-site', appearance: 'interaction-only' });
     type('ewa');
-    expect(await screen.findByText(t.captchaWaiting)).toBeTruthy();
-    expect(screen.getByText(t.checking)).toBeTruthy();
-    await new Promise((resolve) => setTimeout(resolve, 450));
-    expect(availabilityCalls(calls)).toHaveLength(0);
-
-    act(() => {
-      widget.options?.callback('token-check');
-    });
+    // The check does not wait for the widget and carries no token.
     expect(await screen.findByText(`${t.available}: ewa@example.com`)).toBeTruthy();
     expect(availabilityCalls(calls)).toHaveLength(1);
-    expect(availabilityCalls(calls)[0]?.url).toContain('captchaToken=token-check');
-    expect(widget.reset).toHaveBeenCalledTimes(1);
-    // The token is used up: creating waits for the next one, and the same address is not checked again with it.
+    expect(availabilityCalls(calls)[0]?.url).not.toContain('captchaToken');
+    expect(widget.reset).not.toHaveBeenCalled();
     expect((screen.getByRole('button', { name: t.create }) as HTMLButtonElement).disabled).toBe(true);
     act(() => {
       widget.options?.callback('token-create');
     });
-    await new Promise((resolve) => setTimeout(resolve, 450));
-    expect(availabilityCalls(calls)).toHaveLength(1);
     await waitFor(() => {
       expect((screen.getByRole('button', { name: t.create }) as HTMLButtonElement).disabled).toBe(false);
     });
@@ -165,7 +155,8 @@ describe('captcha on', () => {
     });
     const body = JSON.parse(String(calls.at(-1)?.init?.body)) as Record<string, unknown>;
     expect(body).toMatchObject({ localPart: 'ewa', domain: 'example.com', captchaToken: 'token-create' });
-    expect(widget.reset).toHaveBeenCalledTimes(2);
+    expect(widget.reset).toHaveBeenCalledTimes(1);
+    expect(availabilityCalls(calls)).toHaveLength(1);
   });
 
   it('drops an expired token and asks the widget for a new one', async () => {
@@ -183,8 +174,9 @@ describe('captcha on', () => {
     });
     expect(widget.reset).toHaveBeenCalledWith('widget-1');
     type('ewa');
-    await new Promise((resolve) => setTimeout(resolve, 450));
-    expect(screen.getByText(t.checking)).toBeTruthy();
+    await screen.findByText(`${t.available}: ewa@example.com`);
+    // The expired token is gone, so creating waits for a new one.
+    expect((screen.getByRole('button', { name: t.create }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('says so when the widget fails and loads it again on request', async () => {
