@@ -1,6 +1,6 @@
 # ADR-0058: Procedura przejścia na nową wersję Chromium
 
-- Status: proponowana (kontrola i raport konfliktów uruchomione 11.10.2026; przeniesienie łatek i budowy nie wykonano); akceptuje właściciel
+- Status: proponowana (kontrola i raport konfliktów uruchomione 11.10.2026); pierwsze przeniesienie łatek (na 156.0.8078.25, bez budowy) wykonano 12.10.2026 według ADR-0073; akceptuje właściciel
 - Data: 2026-10-11
 
 ## Kontekst

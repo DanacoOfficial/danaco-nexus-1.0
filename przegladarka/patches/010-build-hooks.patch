@@ -79,14 +79,14 @@ index 0ab25c63c9f39dc0e96f154eedd3b03ad14fa638..91f29c729d5e908d97a1d2f8decafbec
  import("//pdf/features.gni")
  import("//printing/buildflags/buildflags.gni")
  import("//rlz/buildflags/buildflags.gni")
-@@ -179,6 +180,7 @@ if (!is_android) {
+@@ -263,6 +264,7 @@ if (!is_android) {
      public_deps = [ "//base" ]
      deps = [
        ":browser_actions",
 +      "//nexus/app/vector_icons",
+       ":browser_command_controller",
+       ":browser_commands",
        ":browser_select_file_dialog_controller",
-       ":bubble_anchor_util",
-       ":chrome_pages",
 @@ -2641,6 +2643,10 @@ static_library("ui") {
  
      sources += get_target_outputs(":webui_name_variants")
@@ -164,7 +164,7 @@ index abc2dc97418a44f58f380fe423714eb2388f69ec..1001aa35f0149f597e75523401f71cbe
  import("//ui/views/features.gni")
  import("//ui/webui/webui_features.gni")
  import("//v8/gni/v8.gni")
-@@ -1884,7 +1885,10 @@ if (!is_android) {
+@@ -1618,7 +1619,10 @@ if (!is_android) {
      configs += [ ":disable_thinlto_cache_flags" ]
      defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
  
@@ -173,8 +173,8 @@ index abc2dc97418a44f58f380fe423714eb2388f69ec..1001aa35f0149f597e75523401f71cbe
 +    sources = nexus_browser_tests_sources
 +    deps = nexus_browser_tests_deps
 +    deps += [
-       ":browser_tests_runner",
        ":platform_browser_tests",
+       ":test_interfaces",
        ":test_support",
 @@ -2994,7 +2998,7 @@ if (!is_android) {
        "$root_gen_dir/third_party/perfetto/protos/perfetto/config/chrome/scenario_config.descriptor",
@@ -185,7 +185,7 @@ index abc2dc97418a44f58f380fe423714eb2388f69ec..1001aa35f0149f597e75523401f71cbe
        "../../components/live_caption/views/caption_bubble_browsertest.cc",
        "../../components/record_replay/content/renderer/record_replay_agent_browsertest.cc",
        "../app/chrome_main_delegate_browsertest.cc",
-@@ -8504,7 +8508,9 @@ if (!is_android && !is_chromeos_device) {
+@@ -8096,7 +8100,9 @@ if (!is_android && !is_chromeos_device) {
    test("interactive_ui_tests") {
      use_xvfb = use_xvfb_in_this_config
  
@@ -193,9 +193,9 @@ index abc2dc97418a44f58f380fe423714eb2388f69ec..1001aa35f0149f597e75523401f71cbe
 +    # Nexus One (--gtest_filter='Nexus*').
 +    sources = nexus_interactive_ui_tests_sources
 +    sources += [
-       "../browser/about_flags_browsertest.cc",
-       "../browser/browser_keyevents_interactive_uitest.cc",
-       "../browser/chrome_render_widget_host_interactive_uitest.cc",
+       "../browser/ui/views/autofill/payments/bnpl_tos_view_desktop_interactive_uitest.cc",
+       "../browser/ui/views/autofill/payments/iban_bubble_view_interactive_uitest.cc",
+       "../browser/ui/views/autofill/payments/select_bnpl_issuer_dialog_interactive_uitest.cc",
 @@ -8574,7 +8580,8 @@ if (!is_android && !is_chromeos_device) {
        "//chrome/browser/ui/views/bookmarks:interactive_ui_tests",
      ]

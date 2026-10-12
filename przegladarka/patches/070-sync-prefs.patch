@@ -2,28 +2,30 @@ diff --git a/chrome/browser/sync/prefs/chrome_syncable_prefs_database.cc b/chrom
 index f30e15c8d54f6eeff510e4a8ac5ee64a5f8c6b4d..a60bb87844b774f582029bd770c77777b9c2e488 100644
 --- a/chrome/browser/sync/prefs/chrome_syncable_prefs_database.cc
 +++ b/chrome/browser/sync/prefs/chrome_syncable_prefs_database.cc
-@@ -449,6 +449,9 @@ enum {
-   kProfileDefaultContentSettingValuesInlineCueMenu = 100384,
+@@ -451,6 +451,9 @@ enum {
    kExtensionsPinnedByDefault = 100385,
    kAudioFocusEnforcementEnabled = 100386,
+   kTtcAutoPinnedMigration = 100387,
 +  // Nexus One prefs start at 190000 to stay clear of upstream additions.
 +  kNexusCollections = 190000,
 +  kNexusWorkspaces = 190001,
    // See components/sync_preferences/README.md about adding new entries here.
    // vvvvv IMPORTANT! vvvvv
    // Note to the reviewer: IT IS YOUR RESPONSIBILITY to ensure that new syncable
-@@ -463,6 +466,14 @@ enum {
+@@ -465,6 +468,16 @@ enum {
  constexpr auto kChromeSyncablePrefsAllowlist = base::MakeFixedFlatMap<
      std::string_view,
      sync_preferences::SyncablePrefMetadata>({
 +    {"nexus.collections",
 +     {syncable_prefs_ids::kNexusCollections, syncer::PREFERENCES,
 +      sync_preferences::PrefSensitivity::kSensitiveRequiresHistory,
-+      sync_preferences::MergeBehavior::kNone}},
++      sync_preferences::MergeBehavior::kNone,
++      sync_preferences::WriteBehavior::kWriteToBoth}},
 +    {"nexus.workspaces",
 +     {syncable_prefs_ids::kNexusWorkspaces, syncer::PREFERENCES,
 +      sync_preferences::PrefSensitivity::kSensitiveRequiresHistory,
-+      sync_preferences::MergeBehavior::kNone}},
++      sync_preferences::MergeBehavior::kNone,
++      sync_preferences::WriteBehavior::kWriteToBoth}},
  #if BUILDFLAG(IS_ANDROID)
      {language::prefs::kAppLanguagePromptShown,
       {syncable_prefs_ids::kAppLanguagePromptShown, syncer::PREFERENCES,

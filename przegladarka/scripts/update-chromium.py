@@ -313,9 +313,15 @@ def bump(args: argparse.Namespace) -> int:
     version = args.version
     if not VERSION_PATTERN.match(version):
         sys.exit(f"bad version {version}")
-    release = next((r for r in stable_releases("Linux", 20) if r["version"] == version), None)
+    # A major version reaches the stable channel on one platform before the others (156 was stable on
+    # Windows, Mac and Android while Linux still had 155), so every platform is searched.
+    release, platform = None, "Linux"
+    for platform in ("Linux", "Windows", "Mac", "Android"):
+        release = next((r for r in stable_releases(platform, 20) if r["version"] == version), None)
+        if release is not None:
+            break
     if release is None:
-        sys.exit(f"{version} is not among the last 20 stable releases of Linux")
+        sys.exit(f"{version} is not among the last 20 stable releases of Linux, Windows, Mac or Android")
     old = (ROOT / "CHROMIUM_VERSION").read_text().strip()
     major, minor, build, _ = version.split(".")
     (ROOT / "CHROMIUM_VERSION").write_text(f"{version}\n", encoding="utf-8")
@@ -325,7 +331,7 @@ def bump(args: argparse.Namespace) -> int:
             f"commit={release['hashes']['chromium']}",
             f"branch_position={release['chromium_main_branch_position']}",
             "channel=Stable",
-            f"source={RELEASES_URL}?channel=Stable&platform=Linux",
+            f"source={RELEASES_URL}?channel=Stable&platform={platform}",
             f"retrieved={datetime.date.today()}",
             "",
         ]),

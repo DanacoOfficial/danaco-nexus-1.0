@@ -1,6 +1,6 @@
-version=154.0.8037.57
-commit=73c14f6228d7cd537c855007e8f88678969cc0eb
-branch_position=1689415
+version=156.0.8078.25
+commit=1228231501697ff7a4a0150ea8ae6df37bb99331
+branch_position=1706539
 channel=Stable
-source=https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Linux
-retrieved=2026-09-29
+source=https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Android
+retrieved=2026-10-12

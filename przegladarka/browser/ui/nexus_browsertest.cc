@@ -122,7 +122,7 @@ class NexusBrowserTest : public InProcessBrowserTest {
     side_panel()->SetNoDelaysForTesting(true);
   }
 
-  SidePanelUI* side_panel() { return browser()->GetFeatures().side_panel_ui(); }
+  SidePanelUI* side_panel() { return SidePanelUI::From(browser()); }
 
   // Opens a sidebar module and waits until its page has rendered.
   content::WebContents* OpenPanel(SidePanelEntryId id, const char* element) {
