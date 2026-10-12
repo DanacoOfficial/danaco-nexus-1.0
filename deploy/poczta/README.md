@@ -1,29 +1,40 @@
-# Serwer poczty Stalwart (ns341156)
+# Serwer poczty Stalwart na hoście Nexusa
 
-Pliki fali W2c pkt 1 planu przeprowadzki (W3a, Załączniki B i C). Kroki wykonuje koordynator
-na ns341156, jako root, z katalogu repozytorium.
+Pliki instalacji serwera poczty z planu przeprowadzki poczty (Załączniki B i C planu). Kroki wykonuje
+administrator na hoście Nexusa, jako root, z katalogu repozytorium.
 
-| Plik | Rola |
-|---|---|
-| `instaluj.sh` | Stalwart i `stalwart-cli` w przypiętych wersjach w `/danaco-nexus/danaco-mail/server/app` (usługi Nexusa poza katalogiem programów agenta — bez wpisu w jego rejestrze i indeksie), katalogi `/danaco-nexus/danaco-mail/server`, `config.json`, jednostki, pliki statyczne; z `--caddy` witryny Caddy |
-| `zastosuj.sh` | plan przez `stalwart-cli apply`: `--start` plan pierwszego etapu, bez opcji plan końcowy (tylko z `--recovery`); `--klucz-api` klucz API konta `administrator` |
-| `konfiguracja-start.ndjson`, `konfiguracja.ndjson` | plany konfiguracji (operacje `upsert`, `reconcile`, `update`) — bez sekretów, **generowane** z `nexus-mail/serwer/stalwart/environments/host-production.json` przez `nexus-mail/serwer/scripts/render-host-plan.sh` (ten sam generator `stalwart-plan` co stosy kontenerowe); nie edytować ręcznie |
-| `plan.py` | kontrola planu (także wobec schematu serwera), lista plików, rendering haseł |
-| `zarzadzanie.py` | wywołania API zarządzania bez `stalwart-cli`: akcje przeładowania i odczyt kolejki kluczem API, tworzenie klucza API w trybie recovery (instalowany jako `/usr/local/sbin/danaco-poczta-zarzadzanie`) |
-| `danaco-poczta-sondy.service`, `.timer`, `danaco-poczta-listy.service`, `.timer`, `danaco-poczta-sondy` | co 15 minut: TLS portów 25/587/465/993 (po zastosowaniu planu także 143/995/4190), API zarządzania, kolejka wysyłki (próg 200 wiadomości albo 120 minut), wolne miejsce na `/danaco-nexus` (próg 10%); raz na dobę adres wychodzący na listach DNSBL; odstępstwo → powiadomienie (`OnFailure=`) |
-| `config.json` | jedyny plik konfiguracji Stalwarta: magazyn RocksDB w `/danaco-nexus/danaco-mail/server/data/` |
-| `danaco-poczta.service` | jednostka Stalwarta według Załącznika C |
-| `danaco-poczta-cert.path`, `.service`, `.timer`, `danaco-poczta-cert` | kopia certyfikatu `mail.danaco-nexus.pl` z magazynu Caddy (katalog Let's Encrypt albo zapasowego ZeroSSL — para z najpóźniejszym terminem) i przeładowanie w Stalwarcie (kluczem API albo hasłem administratora), potem kontrola: porty 25/465/587/993 (i 143/995/4190, gdy słuchają) podają ten certyfikat, do końca ważności ≥ 21 dni; `.path` przy podmianie, `.timer` raz na dobę; błąd → powiadomienie (`OnFailure=`). Próba odnowienia i test przekaźnika: `PROBA-PRZEKAZNIKA.md` |
-| `danaco-poczta-logi.service`, `.timer` | raz na dobę usuwa z `/danaco-nexus/danaco-mail/server/logs` dzienniki starsze niż 30 dni (Stalwart dzieli je codziennie, starych nie kasuje) |
-| `www/` | `mta-sts/`, `autoconfig/`, `nexus-mail-pl/` → `/var/www/<katalog>/` dla `repozytorium/platforma/caddy/poczta.caddy` |
+## Cel
 
-## Kolejność (W3a)
+Instalacja, konfiguracja i obsługa serwera poczty Stalwart na hoście Nexusa: pliki instalacji, plan konfiguracji w dwóch etapach, jednostki sond, certyfikatu, list i dzienników oraz wyniki sprawdzeń na działającym serwerze.
+
+## Kto korzysta
+
+Administrator serwera i koordynator wdrożenia poczty; skrypty uruchamia się jako root z katalogu repozytorium.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `instaluj.sh` | Stalwart i `stalwart-cli` w przypiętych wersjach w `/danaco-nexus/danaco-mail/server/app` (usługi Nexusa poza katalogiem programów agenta — bez wpisu w jego rejestrze i indeksie), katalogi `/danaco-nexus/danaco-mail/server`, `config.json`, jednostki, pliki statyczne; z `--caddy` witryny Caddy | zespół (git) | tak |
+| `zastosuj.sh` | plan przez `stalwart-cli apply`: `--start` plan pierwszego etapu, bez opcji plan końcowy (tylko z `--recovery`); `--klucz-api` klucz API konta `administrator` | zespół (git) | tak |
+| `konfiguracja-start.ndjson`, `konfiguracja.ndjson` | plany konfiguracji (operacje `upsert`, `reconcile`, `update`) — bez sekretów, **generowane** z `nexus-mail/serwer/stalwart/environments/host-production.json` przez `nexus-mail/serwer/scripts/render-host-plan.sh` (ten sam generator `stalwart-plan` co stosy kontenerowe); nie edytować ręcznie | zespół (git) | tak |
+| `plan.py` | kontrola planu (także wobec schematu serwera), lista plików, rendering haseł | zespół (git) | tak |
+| `zarzadzanie.py` | wywołania API zarządzania bez `stalwart-cli`: akcje przeładowania i odczyt kolejki kluczem API, tworzenie klucza API w trybie recovery (instalowany jako `/usr/local/sbin/danaco-poczta-zarzadzanie`) | zespół (git) | tak |
+| `danaco-poczta-sondy.service`, `.timer`, `danaco-poczta-listy.service`, `.timer`, `danaco-poczta-sondy` | co 15 minut: TLS portów 25/587/465/993 (po zastosowaniu planu także 143/995/4190), API zarządzania, kolejka wysyłki (próg 200 wiadomości albo 120 minut), wolne miejsce na `/danaco-nexus` (próg 10%); raz na dobę adres wychodzący na listach DNSBL; odstępstwo → powiadomienie (`OnFailure=`) | zespół (git) | tak |
+| `config.json` | jedyny plik konfiguracji Stalwarta: magazyn RocksDB w `/danaco-nexus/danaco-mail/server/data/` | zespół (git) | tak |
+| `danaco-poczta.service` | jednostka Stalwarta według Załącznika C | zespół (git) | tak |
+| `danaco-poczta-cert.path`, `.service`, `.timer`, `danaco-poczta-cert` | kopia certyfikatu `mail.danaco-nexus.pl` z magazynu Caddy (katalog Let's Encrypt albo zapasowego ZeroSSL — para z najpóźniejszym terminem) i przeładowanie w Stalwarcie (kluczem API albo hasłem administratora), potem kontrola: porty 25/465/587/993 (i 143/995/4190, gdy słuchają) podają ten certyfikat, do końca ważności ≥ 21 dni; `.path` przy podmianie, `.timer` raz na dobę; błąd → powiadomienie (`OnFailure=`). Próba odnowienia i test przekaźnika: `PROBA-PRZEKAZNIKA.md` | zespół (git) | tak |
+| `danaco-poczta-logi.service`, `.timer` | raz na dobę usuwa z `/danaco-nexus/danaco-mail/server/logs` dzienniki starsze niż 30 dni (Stalwart dzieli je codziennie, starych nie kasuje) | zespół (git) | tak |
+| `www/` | `mta-sts/`, `autoconfig/`, `nexus-mail-pl/` → `/var/www/<katalog>/` dla `repozytorium/platforma/caddy/poczta.caddy` | zespół (git) | tak |
+
+## Kolejność instalacji
 
 ```
 sudo deploy/poczta/instaluj.sh --sprawdz && sudo deploy/poczta/instaluj.sh
 sudo deploy/poczta/zastosuj.sh --sprawdz
 sudo deploy/poczta/zastosuj.sh --recovery    # tylko pierwszy raz; na końcu snapshot obiektów domyślnych
-sudo deploy/poczta/instaluj.sh --caddy       # witryny poczty; mta-sts./autoconfig. dostaną certyfikat w W5
+sudo deploy/poczta/instaluj.sh --caddy       # witryny poczty; mta-sts./autoconfig. dostaną certyfikat przy włączeniu witryn poczty
 ```
 
 Każdy następny raz: `sudo deploy/poczta/zastosuj.sh` (po zmianie nasłuchów z `--restart`).
@@ -41,9 +52,9 @@ renderowań (`nexus-mail/serwer/scripts/render-host-plan.sh <ten katalog>`; `--c
 
 Po etapie 2 plan stosuje się wyłącznie przez `--recovery`, a przeładowania (certyfikat, lista `nowe-skrzynki`)
 wykonuje klucz API. Zapora: `ufw allow 143/tcp`, `995/tcp`, `4190/tcp` dopiero po etapie 1 (do tej chwili
-nasłuchy nie istnieją). Przed etapem 2 skrzynki `@nexus.mail.pl` zakłada wyłącznie płaszczyzna sterowania
-Nexus Mail (Nexus nie ustawia już haseł skrzynek bezpośrednio — PL-020), bo po przełączeniu katalogu Stalwart
-odmawia ustawiania poświadczeń.
+nasłuchy nie istnieją). Skrzynki `@nexus.mail.pl` zakłada wyłącznie Nexus Home przez płaszczyznę sterowania
+Nexus Mail (decyzje właściciela 33 i 34; Nexus nie zakłada skrzynek ani nie ustawia ich haseł), bo po przełączeniu
+katalogu Stalwart odmawia ustawiania poświadczeń.
 
 Stalwart i `stalwart-cli` nie mają wpisu w katalogu programów agenta (`/danaco-nexus/danaco-programs/katalog`):
 usługi z `/danaco-nexus/danaco-services` do niego nie należą (decyzja właściciela z 28.09.2026). `instaluj.sh`
@@ -77,12 +88,12 @@ https://stalw.art/docs/configuration/recovery-mode.
 | 0 | `upsert Directory` (`description`), `update Authentication` | tylko plan końcowy: katalog `Oidc` z wystawcą `http://127.0.0.1:8913/mail-tokens` (odbiorca `nexus-mail`, zakres `mail`, login z oświadczenia `email`) jako domyślny; domena `nexus.mail.pl` wskazuje go wprost | https://stalw.art/docs/ref/object/directory |
 | 1 | `upsert Domain` (`name`) | `danaco-nexus.pl`, `nexus.mail.pl` (adres raportów `dmarc@<domena>`); DNS, DKIM i certyfikat zarządzane ręcznie (`Manual`) — strefą rządzi `ustaw-dns.py`, certyfikatem Caddy | https://stalw.art/docs/ref/object/domain, https://stalw.art/docs/domains/dkim-rotation |
 | 2 | `upsert Certificate` (`certificate`) | certyfikat typu `File`: `/etc/danaco/secrets/danaco-mail/tls/mail.danaco-nexus.pl.{crt,key}` | https://stalw.art/docs/ref/object/certificate, https://stalw.art/docs/server/tls/certificates, https://stalw.art/docs/server/reverse-proxy/caddy |
-| 3 | `reconcile NetworkListener` (`name`) | dokładnie: `smtp` [::]:25, `submission` [::]:587 (STARTTLS), `submissions` [::]:465 (TLS od razu), `imap` [::]:143 (STARTTLS), `imaps` [::]:993 i `pop3s` [::]:995 (TLS od razu), `managesieve` [::]:4190 (STARTTLS), `http` 127.0.0.1:8080 (zarządzanie i JMAP za bramą); pozostałe, w tym domyślne 443 i 110, usuwa. Nazwy zmieniono względem planu z W3a (`imaptls` → `imaps`, `management` → `http`): `reconcile` usuwa stare i tworzy nowe, a nasłuchy zmienia dopiero `--restart` | https://stalw.art/docs/ref/object/network-listener, https://stalw.art/docs/server/listener |
+| 3 | `reconcile NetworkListener` (`name`) | dokładnie: `smtp` [::]:25, `submission` [::]:587 (STARTTLS), `submissions` [::]:465 (TLS od razu), `imap` [::]:143 (STARTTLS), `imaps` [::]:993 i `pop3s` [::]:995 (TLS od razu), `managesieve` [::]:4190 (STARTTLS), `http` 127.0.0.1:8080 (zarządzanie i JMAP za bramą); pozostałe, w tym domyślne 443 i 110, usuwa. Nazwy zmieniono względem pierwszej wersji planu (`imaptls` → `imaps`, `management` → `http`): `reconcile` usuwa stare i tworzy nowe, a nasłuchy zmienia dopiero `--restart` | https://stalw.art/docs/ref/object/network-listener, https://stalw.art/docs/server/listener |
 | 4 | `upsert Account` (`name`, `domainId`) | `postmaster@`, `abuse@`, `dmarc@`, `tlsrpt@` w obu domenach, `noreply@danaco-nexus.pl`, `support@danaco-nexus.pl` (obsługa klientów) i `administrator@danaco-nexus.pl` (rola Admin, logowanie tylko z 127.0.0.1 i ::1); w planie pierwszego etapu hasła `{"@plik": …}` z `/etc/danaco/secrets/danaco-mail/hasla/<adres>`, w planie końcowym bez poświadczeń (ADR-0032 pkt 4) | https://stalw.art/docs/ref/object/account, https://stalw.art/docs/auth/principals/individual, https://stalw.art/docs/management/cli/create |
-| 5 | (brak `DkimSignature`) | klucze RSA-SHA256 `r202609` i Ed25519 `e202609` założone w W3a zostają w Stalwarcie (plan ich nie usuwa), a od uruchomienia Nexus Mail prowadzi je płaszczyzna sterowania: `POST /v1/domains` przejmuje je przy rejestracji domeny systemowej, rotacja `POST /v1/domains/{domena}/dkim/rotate` i zadanie `advance-dkim` (`nexus-mail/serwer/README.md`, „Rotacja kluczy DKIM domen systemowych”) | https://stalw.art/docs/ref/object/dkim-signature, https://stalw.art/docs/mta/authentication/dkim/sign |
+| 5 | (brak `DkimSignature`) | klucze RSA-SHA256 `r202609` i Ed25519 `e202609` założone przy pierwszej instalacji zostają w Stalwarcie (plan ich nie usuwa), a od uruchomienia Nexus Mail prowadzi je płaszczyzna sterowania: `POST /v1/domains` przejmuje je przy rejestracji domeny systemowej, rotacja `POST /v1/domains/{domena}/dkim/rotate` i zadanie `advance-dkim` (`nexus-mail/serwer/README.md`, „Rotacja kluczy DKIM domen systemowych”) | https://stalw.art/docs/ref/object/dkim-signature, https://stalw.art/docs/mta/authentication/dkim/sign |
 | 6 | `upsert MtaRoute` (`name`) | trasa `mx` z `ipLookupStrategy: v4Only` (do czasu PTR IPv6) i trasa `local` | https://stalw.art/docs/ref/object/mta-route, https://stalw.art/docs/mta/outbound/routing |
 | 7 | `upsert MtaInboundThrottle` (`description`) | klucz `authenticatedAs`: 100 adresatów / 1 h, 400 / 1 d; nowe skrzynki (lista `nowe-skrzynki`, 72 h): 30 / 1 d; tylko sesje zalogowane (`!is_empty(authenticated_as)`) — bez tego anonimowe sesje dzieliłyby jeden limit; `!is_empty(rcpt)` przenosi liczenie na etap RCPT (bez zmiennej adresata Stalwart liczy transakcje przy MAIL FROM); przekroczenie → `452 4.4.5` przy RCPT (sprawdzone na Stalwarcie 0.16.24) | https://stalw.art/docs/ref/object/mta-inbound-throttle, https://stalw.art/docs/mta/outbound/rate-limit, https://stalw.art/docs/ref/expression/variable/mta-rcpt-to-variable, https://stalw.art/docs/configuration/expressions/functions |
-| 8 | `upsert MtaOutboundThrottle` (`description`) | tylko w rozgrzewaniu IP (`limits.warmupMessagesPerDay` w środowisku hosta): limit dzienny wiadomości dla całego serwera, bez klucza (jeden kubełek); nadwyżka czeka w kolejce do następnej doby. Dawny wyłączony wariant z kluczem `sender` (W3a) zostaje w bazie nieużywany. Działanie bez klucza do potwierdzenia na serwerze (niżej, pkt 12) | https://stalw.art/docs/ref/object/mta-outbound-throttle, https://stalw.art/docs/ref/expression/variable/mta-queue-host-variable |
+| 8 | `upsert MtaOutboundThrottle` (`description`) | tylko w rozgrzewaniu IP (`limits.warmupMessagesPerDay` w środowisku hosta): limit dzienny wiadomości dla całego serwera, bez klucza (jeden kubełek); nadwyżka czeka w kolejce do następnej doby. Dawny wyłączony wariant z kluczem `sender` (pierwsza wersja planu) zostaje w bazie nieużywany. Działanie bez klucza do potwierdzenia na serwerze (niżej, pkt 12) | https://stalw.art/docs/ref/object/mta-outbound-throttle, https://stalw.art/docs/ref/expression/variable/mta-queue-host-variable |
 | 9 | `update MtaStageRcpt` | `maxRecipients` 100 | https://stalw.art/docs/ref/object/mta-stage-rcpt |
 | 10 | `update MtaStageData` | `maxMessageSize` 50 MiB (52 428 800 B) | https://stalw.art/docs/ref/object/mta-stage-data |
 | 11 | `update SystemSettings` | `defaultHostname` `mail.danaco-nexus.pl` (nie nazwa systemu), domyślna domena i certyfikat, MX do generowanych rekordów | https://stalw.art/docs/ref/object/system-settings |
@@ -104,7 +115,7 @@ z `nexus-mail/serwer/scripts/render-host-plan.sh` (gałąź `realizacja-mail-ser
 pośrednik 127.0.0.1, `forwardedHeaders`), `Email.encryptAtRest` (`encryptionAtRest`) oraz strategia `MtaTlsStrategy`
 „nexus” (STARTTLS, DANE i MTA-STS odbiorcy, jeśli je publikuje) podpięta w `MtaOutboundStrategy.tls`. Nazwy obiektów
 `Http`, `Email` i `MtaTlsStrategy` **czekają na potwierdzenie na schemacie Stalwarta** (`plan.py sprawdz --schemat`,
-próba na serwerze) — blokada po stronie W1; do tego czasu planu nie nakłada się na serwer. Zgodność plików z generatorem
+próba na serwerze) — czeka na zakres serwera poczty; do tego czasu planu nie nakłada się na serwer. Zgodność plików z generatorem
 sprawdza `render-host-plan.sh --check deploy/poczta`.
 
 Sprawdzone bez serwera: `plan.py sprawdz --schemat` wobec schematu wydania 0.16.24
@@ -136,7 +147,7 @@ na atrapie API (sesja JMAP, `*/get`, `*/set`).
 7. Zmienna `sender` w `match` limitu wychodzącego (lista zmiennych `MtaQueueHostVariable` ją ma).
 8. Czy po zmianie nasłuchów na działającym serwerze wystarcza `Action/ReloadSettings` (dokumentacja:
    tak dla nasłuchów), czy potrzebny restart (`zastosuj.sh --restart`; skrypt ostrzega o brakach).
-9. Adres nasłuchu trybu recovery (8080) — może nie być ograniczony do pętli zwrotnej; zapora z W1
+9. Adres nasłuchu trybu recovery (8080) — może nie być ograniczony do pętli zwrotnej; zapora serwera poczty
    przepuszcza tylko 22, 80, 443, 25, 465, 587, 993.
 10. Klucz Ed25519 w PKCS#8 z `openssl genpkey` (tak tworzy je `w3/dkim-klucze.sh`) — dokumentacja
     podaje to samo polecenie.
@@ -161,7 +172,7 @@ na atrapie API (sesja JMAP, `*/get`, `*/set`).
 16. Zastosowanie planu końcowego przez `--recovery` dwukrotnie z rzędu (idempotencja) oraz to, że
     domena `nexus.mail.pl` loguje tokenami poczty, a `danaco-nexus.pl` hasłami aplikacji.
 
-### Wyniki na działającym serwerze (W3a, 28.09.2026, Stalwart 0.16.24, stalwart-cli 1.0.12)
+### Wyniki na działającym serwerze (28.09.2026, Stalwart 0.16.24, stalwart-cli 1.0.12)
 
 1. **Tak.** Start z samym `config.json` tworzy `MtaDeliverySchedule` (`remote`, `local`, `dsn`, `report`),
    `MtaTlsStrategy` (`default`, `invalid-tls`), `MtaConnectionStrategy` (`default`) i cztery
@@ -206,17 +217,21 @@ na atrapie API (sesja JMAP, `*/get`, `*/set`).
 - Limity z wiersza 7 obejmują też `noreply@` (poczta systemowa Nexusa): 100 adresatów na godzinę
   i 400 na dobę.
 - Hasło `noreply@danaco-nexus.pl` (`/etc/danaco/secrets/danaco-mail/hasla/noreply@danaco-nexus.pl`)
-  trafia do konfiguracji Nexusa w W3c pkt 1 (przepisuje koordynator).
+  trafia do konfiguracji Nexusa (przepisuje administrator).
 - `support@danaco-nexus.pl` to skrzynka obsługi klientów czytana przez człowieka (decyzja
   właściciela z 28.09.2026), zwykłe konto bez roli Admin. Zakłada ją plan, nie Nexus, więc nie
   trafia na listę `nowe-skrzynki` i nie obejmuje jej limit nowych skrzynek — tylko zwykłe limity
   z wiersza 7 (100 adresatów na godzinę, 400 na dobę). Hasło:
   `/etc/danaco/secrets/danaco-mail/hasla/support@danaco-nexus.pl` (tworzy `zastosuj.sh`, jak pozostałe).
-  Nazwa `support` jest zastrzeżona po stronie Nexusa (`backend/nexus/skrzynki/adresy.py`).
+  Nazwę `support` rezerwuje Nexus Home przy rejestracji kont.
 - API zarządzania (127.0.0.1:8080) jest dostępne dla każdego procesu hosta; ograniczenie do kont
-  (zapora według uid, P-01) i dostęp Nexusa (W3c) są poza tym katalogiem.
+  (zapora według uid) i dostęp Nexusa są poza tym katalogiem.
 - Rotacja DKIM raz w roku prowadzi płaszczyzna sterowania Nexus Mail (wiersz 5): `POST /v1/domains/{domena}/dkim/rotate`
   publikuje nową parę jako oczekującą, rekordy podaje `GET /v1/domains/{domena}/dns` (do strefy przez `ustaw-dns.py`),
   a dobowe zadanie `advance-dkim` uruchamia je po zobaczeniu w DNS i wycofuje stare po 7 dniach.
 - Sondy (`danaco-poczta-sondy`) wymagają, by `zarzadzanie.env` zawierało `POCZTA_PORTY_ROZSZERZONE=1` (zapisuje je
   `zastosuj.sh` po planie z portami 143, 995 i 4190); wcześniej sprawdzają tylko 25/587/465/993.
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.
