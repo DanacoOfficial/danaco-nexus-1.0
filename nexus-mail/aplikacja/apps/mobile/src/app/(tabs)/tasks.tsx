@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import {
   Button,
   Chip,
+  Dialog,
   EmptyState,
   Input,
   type NativeTheme,
@@ -10,7 +11,15 @@ import {
   useStyles,
   useToast,
 } from '@nexus-mail/design-system/native-ui';
-import { calendarZone, type CalendarController, describeError, newTask, uiLabels } from '@nexus-mail/client-core';
+import {
+  calendarZone,
+  type CalendarController,
+  createTaskList,
+  describeError,
+  newTask,
+  taskListCalendars,
+  uiLabels,
+} from '@nexus-mail/client-core';
 import { useObservable } from '@nexus-mail/client-core/react';
 import {
   dueDay,
@@ -66,20 +75,26 @@ function Tasks({ planner }: { planner: CalendarController }) {
   const styles = useStyles(createStyles);
   const toast = useToast();
   const { translator } = useUi();
-  const { userSettings } = useAccount();
+  const { userSettings, ownAccount, reloadUserSettings } = useAccount();
   const zone = calendarZone(userSettings, DEVICE_ZONE);
   const t = translator.t;
   const state = useObservable(planner);
   const [title, setTitle] = useState('');
   const [view, setView] = useState<TaskView>('today');
   const [editing, setEditing] = useState<{ task: CalendarEvent | null } | null>(null);
+  const [listFilter, setListFilter] = useState('');
+  const [newList, setNewList] = useState<string | null>(null);
   const tasks = useMemo(() => state.objects.filter(isTask), [state.objects]);
   const labels = useMemo(() => uiLabels(translator).tasks, [translator]);
   // The day of the device as `YYYY-MM-DD`: "today" and "overdue" are decided on it.
   const today = new Date().toLocaleDateString('sv-SE');
+  const shownTasks = useMemo(
+    () => (listFilter === '' ? tasks : tasks.filter((task) => task.calendarIds[listFilter])),
+    [tasks, listFilter],
+  );
   const rows = useMemo(
-    () => flatten(taskTree(tasksForView(tasks, view, today, zone))),
-    [tasks, view, today],
+    () => flatten(taskTree(tasksForView(shownTasks, view, today, zone))),
+    [shownTasks, view, today, zone],
   );
   const items = rows.map(({ task, depth }) => {
     const day = dueDay(task, zone);
@@ -102,8 +117,9 @@ function Tasks({ planner }: { planner: CalendarController }) {
       ...(task.description ? { note: task.description } : {}),
     };
   });
-  const lists = state.calendars;
-  const defaultList = lists.find((entry) => entry.isDefault) ?? lists[0];
+  // The lists are the calendars the person marked as lists of tasks in the account (as in the webmail).
+  const lists = taskListCalendars(state.calendars, userSettings.taskLists);
+  const defaultList = lists[0];
 
   const fail = (error: unknown) => {
     const human = describeError(error);
@@ -115,6 +131,17 @@ function Tasks({ planner }: { planner: CalendarController }) {
     try {
       await planner.saveEvent(newTask(title, null, defaultList.id, zone));
       setTitle('');
+    } catch (error) {
+      fail(error);
+    }
+  };
+
+  const makeList = async () => {
+    if (newList === null || newList.trim() === '') return;
+    try {
+      await createTaskList(planner, await ownAccount.settings(), userSettings.taskLists, newList);
+      reloadUserSettings();
+      setNewList(null);
     } catch (error) {
       fail(error);
     }
@@ -162,6 +189,32 @@ function Tasks({ planner }: { planner: CalendarController }) {
           />
         </View>
       </View>
+      <ScrollView horizontal style={{ flexGrow: 0 }} contentContainerStyle={styles.views} accessibilityLabel={t('tasks.list')}>
+        <Chip
+          title={t('tasks.allLists')}
+          selected={listFilter === ''}
+          onPress={() => {
+            setListFilter('');
+          }}
+        />
+        {lists.map((list) => (
+          <Chip
+            key={list.id}
+            title={list.name}
+            selected={listFilter === list.id}
+            onPress={() => {
+              setListFilter(list.id);
+            }}
+          />
+        ))}
+        <Button
+          title={t('tasks.newList')}
+          size="sm"
+          onPress={() => {
+            setNewList('');
+          }}
+        />
+      </ScrollView>
       <ScrollView horizontal style={{ flexGrow: 0 }} contentContainerStyle={styles.views}>
         {VIEWS.map((entry) => (
           <Chip
@@ -191,6 +244,32 @@ function Tasks({ planner }: { planner: CalendarController }) {
           />
         )}
       </View>
+      <Dialog
+        visible={newList !== null}
+        onClose={() => {
+          setNewList(null);
+        }}
+        title={t('tasks.newList')}
+        closeLabel={t('actions.close')}
+        footer={
+          <View style={styles.row}>
+            <Button
+              title={t('actions.cancel')}
+              onPress={() => {
+                setNewList(null);
+              }}
+            />
+            <Button
+              title={t('actions.save')}
+              variant="primary"
+              disabled={newList === null || newList.trim() === ''}
+              onPress={() => void makeList()}
+            />
+          </View>
+        }
+      >
+        <Input label={t('tasks.listName')} value={newList ?? ''} onChangeText={setNewList} />
+      </Dialog>
       {editing && defaultList ? (
         <TaskEditor
           task={editing.task}

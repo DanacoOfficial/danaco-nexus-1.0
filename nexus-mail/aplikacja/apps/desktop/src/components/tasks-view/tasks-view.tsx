@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Button, EmptyState, Input, TaskList, Tabs, useToast } from '@nexus-mail/design-system/web';
-import { calendarZone, describeError, newTask, uiLabels } from '@nexus-mail/client-core';
+import { Button, Dialog, EmptyState, Input, Select, TaskList, Tabs, useToast } from '@nexus-mail/design-system/web';
+import {
+  calendarZone,
+  createTaskList,
+  describeError,
+  newTask,
+  taskListCalendars,
+  uiLabels,
+} from '@nexus-mail/client-core';
 import { useObservable } from '@nexus-mail/client-core/react';
 import {
   dueDay,
@@ -41,7 +48,7 @@ function Tasks({
   planner: NonNullable<ReturnType<typeof useApp>['collaboration']['planner']>;
   signedOut: () => void;
 }) {
-  const { translator, userSettings } = useApp();
+  const { translator, userSettings, ownAccount, reloadUserSettings } = useApp();
   const t = translator.t;
   const toast = useToast();
   const zone = calendarZone(userSettings, DEVICE_ZONE);
@@ -50,6 +57,8 @@ function Tasks({
   const [due, setDue] = useState('');
   const [view, setView] = useState<TaskView>('today');
   const [editing, setEditing] = useState<{ task: CalendarEvent | null } | null>(null);
+  const [listFilter, setListFilter] = useState('');
+  const [newList, setNewList] = useState<string | null>(null);
   const labels = useMemo(() => uiLabels(translator).tasks, [translator]);
 
   const fail = (error: unknown) => {
@@ -61,9 +70,13 @@ function Tasks({
   const tasks = useMemo(() => state.objects.filter(isTask), [state.objects]);
   // The day of the device as `YYYY-MM-DD`: "today" and "overdue" are decided on it.
   const today = new Date().toLocaleDateString('sv-SE');
+  const shownTasks = useMemo(
+    () => (listFilter === '' ? tasks : tasks.filter((task) => task.calendarIds[listFilter])),
+    [tasks, listFilter],
+  );
   const rows = useMemo(
-    () => flatten(taskTree(tasksForView(tasks, view, today, zone))),
-    [tasks, view, today],
+    () => flatten(taskTree(tasksForView(shownTasks, view, today, zone))),
+    [shownTasks, view, today, zone],
   );
   const items = rows.map(({ task, depth }) => {
     const day = dueDay(task, zone);
@@ -87,8 +100,20 @@ function Tasks({
     };
   });
 
-  const lists = state.calendars;
-  const defaultList = lists.find((entry) => entry.isDefault) ?? lists[0];
+  // The lists are the calendars the person marked as lists of tasks in the account (as in the webmail).
+  const lists = taskListCalendars(state.calendars, userSettings.taskLists);
+  const defaultList = lists[0];
+
+  const makeList = async () => {
+    if (newList === null || newList.trim() === '') return;
+    try {
+      await createTaskList(planner, await ownAccount.settings(), userSettings.taskLists, newList);
+      reloadUserSettings();
+      setNewList(null);
+    } catch (error) {
+      fail(error);
+    }
+  };
 
   const add = async () => {
     if (!defaultList || title.trim() === '') return;
@@ -151,6 +176,26 @@ function Tasks({
           {t('tasks.newDetailed')}
         </Button>
       </form>
+      <div className="tasks-view-lists">
+        <Select
+          label={t('tasks.list')}
+          value={listFilter}
+          options={[
+            { value: '', label: t('tasks.allLists') },
+            ...lists.map((list) => ({ value: list.id, label: list.name })),
+          ]}
+          onChange={(event) => {
+            setListFilter(event.target.value);
+          }}
+        />
+        <Button
+          onClick={() => {
+            setNewList('');
+          }}
+        >
+          {t('tasks.newList')}
+        </Button>
+      </div>
       <Tabs
         label={t('modules.tasks')}
         value={view}
@@ -189,6 +234,42 @@ function Tasks({
           />
         )}
       </div>
+      <Dialog
+        open={newList !== null}
+        onClose={() => {
+          setNewList(null);
+        }}
+        title={t('tasks.newList')}
+        closeLabel={t('actions.close')}
+        footer={
+          <>
+            <Button
+              onClick={() => {
+                setNewList(null);
+              }}
+            >
+              {t('actions.cancel')}
+            </Button>
+            <Button
+              variant="primary"
+              disabled={newList === null || newList.trim() === ''}
+              onClick={() => {
+                void makeList();
+              }}
+            >
+              {t('actions.save')}
+            </Button>
+          </>
+        }
+      >
+        <Input
+          label={t('tasks.listName')}
+          value={newList ?? ''}
+          onChange={(event) => {
+            setNewList(event.target.value);
+          }}
+        />
+      </Dialog>
       {editing && defaultList ? (
         <TaskDialog
           task={editing.task}

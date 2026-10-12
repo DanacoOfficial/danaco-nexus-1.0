@@ -94,6 +94,10 @@ export const parityPl = {
   'calendar.feedUrl': 'Adres kalendarza (iCal)',
   'calendar.subscribeHint': 'Kalendarz z internetu jest tylko do odczytu; odczytuje go serwer poczty, nie to urządzenie.',
   'calendar.subscribeFailed': 'Nie udało się odczytać kalendarza z tego adresu.',
+  'tasks.list': 'Lista',
+  'tasks.allLists': 'Wszystkie listy',
+  'tasks.newList': 'Nowa lista',
+  'tasks.listName': 'Nazwa listy',
 } as const;
 
 export const parityEn: Record<keyof typeof parityPl, string> = {
@@ -188,4 +192,8 @@ export const parityEn: Record<keyof typeof parityPl, string> = {
   'calendar.feedUrl': 'Address of the calendar (iCal)',
   'calendar.subscribeHint': 'A calendar from the web is read only; the mail server reads it, not this device.',
   'calendar.subscribeFailed': 'The calendar could not be read from this address.',
+  'tasks.list': 'List',
+  'tasks.allLists': 'All lists',
+  'tasks.newList': 'New list',
+  'tasks.listName': 'Name of the list',
 };

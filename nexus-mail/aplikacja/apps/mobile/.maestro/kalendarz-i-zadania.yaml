@@ -22,6 +22,8 @@ tags: [konto]
 - tapOn: 'Zadania'
 - assertVisible: 'Dziś'
 - assertVisible: 'Nadchodzące'
+- assertVisible: 'Wszystkie listy'
+- assertVisible: 'Nowa lista'
 - tapOn: 'Nowe zadanie'
 - assertVisible: 'Priorytet'
 - assertVisible: 'Powtarzanie'
