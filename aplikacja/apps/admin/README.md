@@ -1,20 +1,87 @@
-# Panel administratora (`@nexus-mail/admin`)
+# Nexus Mail — Panel administratora (`@nexus-mail/admin`)
 
-## Cel
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta elektroniczna w ekosystemie Danaco Nexus |
+| **Opis** | Nexus Mail jest systemem poczty elektronicznej z kalendarzem, kontaktami i notatkami, obsługiwanym przez klienta web, aplikację desktopową i mobilną oraz panele konta i administratora, zintegrowanym z kontem Nexus Home i asystentem Nexus. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | v0.1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-Administracja organizacji i platformy Nexus Mail: domeny z kreatorem DNS, użytkownicy (wyszukiwanie kont i zarządzanie ich istniejącymi skrzynkami: wstrzymanie wysyłki, aliasy,
-legal hold, usunięcie), grupy, skrzynki współdzielone, role (właściciel, administrator, helpdesk, audytor), kwarantanna, retencja, ślad wiadomości, audyt z eksportem,
-monitoring (kondycja, kolejka, certyfikaty, raporty DMARC i TLS-RPT). Osobiste konto i jego skrzynka `@nexus.mail.pl` powstają przy rejestracji w Nexus Home, więc portal ich nie zakłada
-(ADR-0106); poczta nie ma limitów wysyłania, odbierania ani miejsca ustawianych w portalu, bo rozmiar wynika z planu konta (ADR-0107). Niezależne od planu ustawienie organizacji,
-które zostaje, to retencja poczty.
-Role rozstrzyga `admin-api` (ADR-0025); portal pokazuje wszystkie sekcje i wyjaśnia odmowę. Hasła, drugi składnik i zasady logowania należą do Nexus Home. Aplikacja Next.js
-z warstwą BFF, działa pod ścieżką `/admin` hosta poczty (`src/base-path.ts`), port deweloperski 13102.
+**Informacje szczegółowe dokumentu:**
 
-## Kto korzysta
+| | |
+|---|---|
+| **Tytuł** | Panel administratora (`@nexus-mail/admin`) |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | deweloper portalu administratora, osoba utrzymująca wdrożenie aplikacji, bramka wydań Nexus Mail |
+| **Przeznaczenie** | Opisuje przeznaczenie, konfigurację, trasy, zabezpieczenia i polecenia portalu administratora, aby deweloper mógł go uruchomić i rozwijać. |
+| **Zakres** | przeznaczenie portalu, konfiguracja, trasy, zabezpieczenia, polecenia, wykaz plików, sprzątanie |
+| **Poza zakresem** | role i operacje po stronie `admin-api`, hasła i zasady logowania (Nexus Home), konta osobiste ([Account Center](../account-center/README.md)) |
+| **Dokument nadrzędny** | [Aplikacje klienckie](../README.md) |
+| **Dokumenty powiązane** | [Account Center](../account-center/README.md) · [Pakiet design-system](../../packages/design-system/README.md) · [Pakiet i18n](../../packages/i18n/README.md) · [Pakiet brand](../../packages/brand/README.md) |
+| **Źródła normatywne** | `aplikacja/apps/admin/src/server/config.ts` · `aplikacja/apps/admin/src/server/admin-proxy.ts` · `aplikacja/apps/admin/src/proxy.ts` · [Role portalu administratora](../../../dokumentacja/adr/0025-panel-administratora-rbac.md) |
+| **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod portalu różnią się, rozstrzyga kod portalu. |
 
-Administratorzy organizacji i platformy (logowanie OIDC, klient `nexus-mail-admin`). Utrzymanie: zespół Nexus Mail.
+## Spis treści
 
-## Konfiguracja (zmienne środowiska, walidowane przy starcie: `src/server/config.ts`)
+1. [Cel](#1-cel)
+2. [Kto korzysta](#2-kto-korzysta)
+3. [Konfiguracja](#3-konfiguracja)
+4. [Trasy](#4-trasy)
+5. [Bezpieczeństwo](#5-bezpieczeństwo)
+6. [Polecenia](#6-polecenia)
+7. [Wykaz](#7-wykaz)
+8. [Sprzątanie](#8-sprzątanie)
+9. [Kryteria odbioru](#9-kryteria-odbioru)
+
+---
+
+## 1. Cel
+
+Administracja organizacji i platformy Nexus Mail:
+
+| Obszar | Zakres |
+|---|---|
+| Domeny | kreator DNS |
+| Użytkownicy | wyszukiwanie kont i zarządzanie ich istniejącymi skrzynkami: wstrzymanie wysyłki, aliasy, legal hold, usunięcie |
+| Grupy i skrzynki współdzielone | zarządzanie |
+| Role | właściciel, administrator, helpdesk, audytor |
+| Poczta | kwarantanna, retencja, ślad wiadomości |
+| Audyt | z eksportem |
+| Monitoring | kondycja, kolejka, certyfikaty, raporty DMARC i TLS-RPT |
+
+Osobiste konto i jego skrzynka `@nexus.mail.pl` powstają przy rejestracji w Nexus Home, więc portal
+ich nie zakłada
+([decyzja: konta osobiste w panelu administratora](../../../dokumentacja/adr/0106-panel-administratora-konta-osobiste-tylko-zarzadzanie.md)).
+Poczta nie ma limitów wysyłania, odbierania ani miejsca ustawianych w portalu, bo rozmiar wynika
+z planu konta
+([decyzja: panele bez limitów wysyłki, odbioru i przydziału](../../../dokumentacja/adr/0107-panele-bez-limitow-wysylki-odbioru-i-przydzialu.md)).
+Niezależne od planu ustawienie organizacji, które zostaje, to retencja poczty.
+
+Role rozstrzyga `admin-api`
+([decyzja: role portalu administratora](../../../dokumentacja/adr/0025-panel-administratora-rbac.md));
+portal pokazuje wszystkie sekcje i wyjaśnia odmowę. Hasła, drugi składnik i zasady logowania należą
+do Nexus Home.
+
+Aplikacja Next.js z warstwą BFF działa pod ścieżką `/admin` hosta poczty (`src/base-path.ts`), port
+deweloperski 13102.
+
+---
+
+## 2. Kto korzysta
+
+Administratorzy organizacji i platformy (logowanie OIDC, klient `nexus-mail-admin`). Utrzymanie:
+zespół Nexus Mail.
+
+---
+
+## 3. Konfiguracja
+
+Zmienne środowiska są walidowane przy starcie w `src/server/config.ts`.
 
 | Zmienna | Znaczenie |
 |---|---|
@@ -25,7 +92,9 @@ Administratorzy organizacji i platformy (logowanie OIDC, klient `nexus-mail-admi
 
 Wartości z plików czyta `withFileSecrets`; sekretów nie wpisuje się do repozytorium.
 
-## Trasy
+---
+
+## 4. Trasy
 
 | Trasa | Rola |
 |---|---|
@@ -35,23 +104,35 @@ Wartości z plików czyta `withFileSecrets`; sekretów nie wpisuje się do repoz
 | `/api/admin/{ścieżka}` | pośrednik do `admin-api`, tylko trasy z listy dozwolonych (`src/server/admin-proxy.ts`) |
 | `/api/me` | tożsamość zalogowanej osoby |
 
-## Bezpieczeństwo
+---
 
-Pośrednik przepuszcza wyłącznie wymienione metody i ścieżki, odrzuca żądania zmieniające dane z obcej witryny i dokłada token sesji; nie podejmuje decyzji o rolach.
-Nonce i polityka CSP z `src/proxy.ts`. Eksport CSV neutralizuje komórki zaczynające się od znaku formuły. Operacje nieodwracalne wymagają potwierdzenia w oknie (ADR-0090).
+## 5. Bezpieczeństwo
 
-## Polecenia
+| Zabezpieczenie | Zachowanie |
+|---|---|
+| Pośrednik | przepuszcza wyłącznie wymienione metody i ścieżki, odrzuca żądania zmieniające dane z obcej witryny i dokłada token sesji; nie podejmuje decyzji o rolach |
+| Polityka treści | nonce i polityka CSP z `src/proxy.ts` |
+| Eksport CSV | neutralizuje komórki zaczynające się od znaku formuły |
+| Operacje nieodwracalne | wymagają potwierdzenia w oknie ([decyzja: potwierdzenia operacji nieodwracalnych](../../../dokumentacja/adr/0090-potwierdzenia-operacji-nieodwracalnych.md)) |
+
+---
+
+## 6. Polecenia
 
 ```bash
 pnpm --filter @nexus-mail/admin dev        # synchronizuje zasoby znaku, potem next dev
-pnpm --filter @nexus-mail/admin build      # jw., potem next build
-pnpm --filter @nexus-mail/admin sync-brand # sam znak i ikony karty (ADR-0091)
+pnpm --filter @nexus-mail/admin build      # synchronizuje zasoby znaku, potem next build
+pnpm --filter @nexus-mail/admin sync-brand # sam znak i ikony karty
 pnpm --filter @nexus-mail/admin typecheck
 ```
 
+Zasoby znaku w aplikacjach web opisuje
+[decyzja: zasoby znaku w aplikacjach web](../../../dokumentacja/adr/0091-zasoby-znaku-w-aplikacjach-web.md).
 Testy: `pnpm test` z korzenia monorepo.
 
-## Wykaz
+---
+
+## 7. Wykaz
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
@@ -60,6 +141,30 @@ Testy: `pnpm test` z korzenia monorepo.
 | `public/icons/`, `public/brand/` | ikony karty i znak aktywnego kierunku | `pnpm sync-brand` | nie (poza git) |
 | `public/robots.txt` | zakaz indeksowania | zespół (git) | tak |
 
-## Sprzątanie
+---
 
-Zmiany wyłącznie commitem; `public/icons/` i `public/brand/` są generowane i nie wchodzą do repozytorium. Plików roboczych i kopii tu się nie zostawia.
+## 8. Sprzątanie
+
+Zmiany wyłącznie commitem; `public/icons/` i `public/brand/` są generowane i nie wchodzą do
+repozytorium. Plików roboczych i kopii tu się nie zostawia.
+
+---
+
+## 9. Kryteria odbioru
+
+| Warunek | Sposób sprawdzenia |
+|---|---|
+| Konfiguracja z rozdz. 3 odpowiada walidacji w kodzie | porównanie tabeli z `src/server/config.ts` |
+| Pośrednik przepuszcza wyłącznie trasy z listy dozwolonych | porównanie rozdz. 4 z `src/server/admin-proxy.ts` |
+| Aplikacja się buduje | `pnpm --filter @nexus-mail/admin build` |
+| Typy są poprawne | `pnpm --filter @nexus-mail/admin typecheck` |
+| Testy przechodzą | `pnpm test` w korzeniu `aplikacja` |
+
+---
+
+*Koniec dokumentu. Panel administratora — Stan wdrożenia, wersja 0.1.0, 2026-10-12.*
+
+---
+*Nexus Mail — Poczta elektroniczna w ekosystemie Danaco Nexus · v0.1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
