@@ -10,7 +10,7 @@ Odwiedzający danaco-nexus.pl (z karty `#nexus-mail` strony głównej, ze stopki
 Wejście do poczty, zakładanie skrzynki i stan przeglądarki pochodzą z `GET /api/konto/aplikacje` (`NEXUS_HOME_APLIKACJE_WEJSCIA`, kod `nexus-mail`), tak jak w sekcji „Aplikacje” panelu. Bez adresu https strona pokazuje „W przygotowaniu” i nie ma żadnego odsyłacza do webmaila. Z adresem pokazuje „Otwórz Nexus Mail” (adres wejścia) i „Załóż skrzynkę” (`/ustawienia` na tym samym hoście, ADR-0032 Nexus Mail). Aplikacje na komputer i telefon są „W przygotowaniu”, dopóki kod strony nie dostanie ich adresów.
 
 ## Dane planów
-Tabela „Co daje plan” bierze nazwy, ceny netto, limity `skrzynki` i `poczta_wysylka_dzien` oraz informację o asystencie z `GET /api/konto/platnosci/cennik`.
+Tabela „Co daje plan” bierze nazwy, ceny netto, limit `skrzynki` oraz informację o asystencie z `GET /api/konto/platnosci/cennik`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

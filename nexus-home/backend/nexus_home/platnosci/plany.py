@@ -92,15 +92,14 @@ class PlanKatalogu:
 
 
 def _limity(
-    zadania: int, automatyzacje: int, wysylka: int, *, wersje: bool = False, synchronizacja: bool = False
+    zadania: int, automatyzacje: int, *, wersje: bool = False, synchronizacja: bool = False
 ) -> dict[str, int]:
-    # Jedna skrzynka i limit wysyłki dziennej jak w FAKTY.md Nexus 2.0 (poczta w każdym planie).
+    # Jedna skrzynka w każdym planie; poczta nie ma limitów wysyłania ani odbierania.
     return {
         "zadania_rownolegle": zadania,
         "automatyzacje": automatyzacje,
         "konta": 1,
         "skrzynki": 1,
-        "poczta_wysylka_dzien": wysylka,
         "wersjonowanie": int(wersje),
         "synchronizacja": int(synchronizacja),
     }
@@ -114,7 +113,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         cena_miesiac_gr=0,
         krotnosc_agenta=0,
         przestrzen_mb=0,
-        limity=_limity(0, 0, 100),
+        limity=_limity(0, 0),
         zawartosc=(
             "Konto Nexus Home",
             "Przeglądarka Nexus One z synchronizacją zakładek i haseł – w przygotowaniu",
@@ -129,7 +128,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         cena_miesiac_gr=850,
         krotnosc_agenta=0,
         przestrzen_mb=100,
-        limity=_limity(0, 0, 300),
+        limity=_limity(0, 0),
         zawartosc=(
             "Wszystko z planu Nexus Free",
             "100 MB na pliki w aplikacjach Nexus",
@@ -143,7 +142,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         cena_miesiac_gr=8_900,
         krotnosc_agenta=1,
         przestrzen_mb=1_024,
-        limity=_limity(4, 20, 500),
+        limity=_limity(4, 20),
         zawartosc=(
             "Asystent Nexus: rozmowa, także głosowa, i zlecenia",
             "Dokumenty, zdjęcia i nagrania – wynikiem jest plik",
@@ -162,7 +161,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         cena_miesiac_gr=24_900,
         krotnosc_agenta=5,
         przestrzen_mb=2_048,
-        limity=_limity(8, 100, 1_000, wersje=True, synchronizacja=True),
+        limity=_limity(8, 100, wersje=True, synchronizacja=True),
         zawartosc=(
             "Wszystko z planu Personal Premium",
             "Pięć razy większy zakres pracy asystenta niż w Personal Premium",
@@ -179,7 +178,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         cena_miesiac_gr=88_900,
         krotnosc_agenta=20,
         przestrzen_mb=2_048,
-        limity=_limity(8, 100, 1_000, wersje=True, synchronizacja=True),
+        limity=_limity(8, 100, wersje=True, synchronizacja=True),
         zawartosc=(
             "Wszystko z planu Professional",
             "Dwadzieścia razy większy zakres pracy asystenta niż w Personal Premium",
@@ -203,7 +202,6 @@ PLAN_BEZ_LIMITU = PlanKatalogu(
         "automatyzacje": 100_000,
         "konta": 1_000,
         "skrzynki": 1_000,
-        "poczta_wysylka_dzien": 100_000,
         "wersjonowanie": 1,
         "synchronizacja": 1,
     },
@@ -245,6 +243,8 @@ KATALOG_WG_KODU: dict[str, PlanKatalogu] = {
 def kod_dla_aplikacji(kod: str) -> str:
     """Kod planu w odpowiedziach dla aplikacji: plan gościnny występuje jako ``professional``."""
     return KOD_DLA_APLIKACJI.get(kod, kod)
+
+
 #: Plany sprzed 07.10.2026 i ich odpowiedniki (umowa planów: przeniesienie kont testowych).
 DAWNE_PLANY: dict[str, str] = {"osobisty": "premium", "pro": "professional", "zespol": "professional"}
 

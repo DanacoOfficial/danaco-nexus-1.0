@@ -506,9 +506,7 @@ async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
     )
     await session.execute(delete(CzynnoscAdministratora).where(CzynnoscAdministratora.konto_id == user.id))
     await session.execute(
-        delete(WiadomoscPoczty).where(
-            WiadomoscPoczty.konto_id == user.id, WiadomoscPoczty.stan == STAN_CZEKA
-        )
+        delete(WiadomoscPoczty).where(WiadomoscPoczty.konto_id == user.id, WiadomoscPoczty.stan == STAN_CZEKA)
     )
     await usun_dane_oidc(session, user.id)
     await session.execute(delete(PortalSession).where(PortalSession.user_id == user.id))

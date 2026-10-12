@@ -480,9 +480,13 @@ def test_osobne_sekrety_zdarzen_nie_sa_sekretami_innych_tras(settings: Settings)
 
 def test_sso_nie_zaklada_nowych_kont_bez_wyboru_adresu() -> None:
     # Kod "adres_wybor" zwraca przebieg SSO przy ustawionej domenie kont (api/sso.py); komunikat ma strona.
-    tresc = Path(__file__).resolve().parents[2].joinpath(
-        "strona/komponenty/logowanie-zewnetrzne/logowanie-zewnetrzne.js"
-    ).read_text(encoding="utf-8")
+    tresc = (
+        Path(__file__)
+        .resolve()
+        .parents[2]
+        .joinpath("strona/komponenty/logowanie-zewnetrzne/logowanie-zewnetrzne.js")
+        .read_text(encoding="utf-8")
+    )
     assert "adres_wybor" in tresc
 
 

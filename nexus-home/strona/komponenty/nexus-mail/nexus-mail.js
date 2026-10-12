@@ -73,9 +73,8 @@ function wierszPlanu(plan, format) {
   const nazwa = element("th", plan.nazwa);
   nazwa.scope = "row";
   const skrzynki = plan.limity && Number.isFinite(plan.limity.skrzynki) ? liczba.format(plan.limity.skrzynki) : "—";
-  const wysylka = plan.limity && Number.isFinite(plan.limity.poczta_wysylka_dzien) ? liczba.format(plan.limity.poczta_wysylka_dzien) : "—";
   const asystent = (plan.uslugi || []).includes("agent") ? "W planie" : "Brak";
-  wiersz.append(nazwa, element("td", cenaPlanu(plan, format)), element("td", skrzynki), element("td", wysylka), element("td", asystent));
+  wiersz.append(nazwa, element("td", cenaPlanu(plan, format)), element("td", skrzynki), element("td", asystent));
   return wiersz;
 }
 
