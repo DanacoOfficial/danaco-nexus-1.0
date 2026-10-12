@@ -24,7 +24,7 @@ RODZAJ_WYCOFANYCH_PAKIETOW = "pakiet"
 API_URL = "https://api.stripe.com/v1"
 #: Ekran planów konta na stronie Nexus Home: powrót z kasy i portalu Stripe.
 EKRAN_PLANOW = "/konto/plany"
-#: Klucze wyszukiwania cen Stripe planów płatnych. Ceny są brutto (decyzja 63: Stripe Tax wyłączony,
+#: Klucze wyszukiwania cen Stripe planów płatnych. Ceny są brutto (Stripe Tax wyłączony,
 #: do Stripe idzie kwota z VAT), więc mają własny przyrostek ``_brutto`` i nie kolidują z cenami netto
 #: Nexus 2.0 na wspólnym koncie Stripe (``nexus_<plan>_month``, ``nexus_<plan>_year``).
 KLUCZE_CEN: dict[str, str] = {
@@ -82,7 +82,7 @@ class UstawieniaPlatnosci(BaseSettings):
     webhook_sekret_plik: Path | None = None
     ceny: str = ""
     waluta: str = "pln"
-    # Stawka VAT w procentach doliczana do cen netto z katalogu (decyzja 63); Stripe niczego nie nalicza.
+    # Stawka VAT w procentach doliczana do cen netto z katalogu; Stripe niczego nie nalicza.
     stawka_vat: int = Field(default=23, ge=0, le=100)
     api_url: str = API_URL
     wersja_api: str = ""

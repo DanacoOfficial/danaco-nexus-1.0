@@ -530,7 +530,7 @@ def main(argv: list[str] | None = None) -> int:
     konto.add_argument("--powod", default="", help="Powód blokady albo odblokowania (zapisany w dzienniku)")
     konto.add_argument("--cofnij", action="store_true", help="Dla plan: przywróć plan bezpłatny")
     konto.add_argument(
-        "--plan", default="bez_limitu", help="Dla plan: bez_limitu (domyślnie) albo pro_goscinny (decyzja 57)"
+        "--plan", default="bez_limitu", help="Dla plan: bez_limitu (domyślnie) albo pro_goscinny"
     )
     mfa_klucz = polecenia.add_parser(
         "mfa-klucz",

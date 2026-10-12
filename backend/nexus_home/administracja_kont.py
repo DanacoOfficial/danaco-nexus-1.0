@@ -63,8 +63,8 @@ def _wpis(session: AsyncSession, konto: uuid.UUID, czynnosc: str, szczegoly: dic
 def _powiadom(session: AsyncSession, konto: PortalUser, kod: str) -> None:
     """Wiadomość do właściciela konta o blokadzie albo odblokowaniu; powodu czynności w niej nie ma.
 
-    Wychodzi zawsze (decyzja właściciela 39); przełącznik ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE``
-    dotyczy już tylko wiadomości „plan wznowiony” i „nowe logowanie” (domyślnie włączone, decyzja 62).
+    Wychodzi zawsze, bez przełącznika; ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE`` dotyczy tylko wiadomości
+    „plan wznowiony” i „nowe logowanie” (domyślnie włączone).
     """
     kolejka.zakolejkuj(
         session,
@@ -143,7 +143,7 @@ async def wylacz_drugi_skladnik(database: Database, email: str, powod: str) -> s
 async def nadaj_plan(database: Database, email: str, *, cofnij: bool, plan: str = PLAN_BEZ_LIMITU.kod) -> str:
     """Nadaje plan ręczny (``bez_limitu`` albo ``pro_goscinny``) albo (``cofnij``) przywraca plan bezpłatny.
 
-    Plany ręczne nie mają subskrypcji Stripe ani płatności i nie wygasają (decyzje 36 i 57).
+    Plany ręczne nie mają subskrypcji Stripe ani płatności i nie wygasają.
     """
     pozycja = PLANY_RECZNE.get(plan)
     if pozycja is None:

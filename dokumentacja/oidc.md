@@ -206,7 +206,7 @@ tylko przy niepustej konfiguracji. Kontrola: `nexus-home-cli wylogowania-zaplecz
 
 | Parametr | Zachowanie |
 |---|---|
-| `prompt=create` | rejestracja z aplikacji (decyzja 34): bez sesji kieruje na `/zaloz-konto?next=<ten sam adres bez prompt=create>`; po założeniu konta użytkownik wraca do `/oauth/authorize` już zalogowany, więc nie loguje się drugi raz; z sesją parametr jest ignorowany |
+| `prompt=create` | rejestracja z aplikacji: bez sesji kieruje na `/zaloz-konto?next=<ten sam adres bez prompt=create>`; po założeniu konta użytkownik wraca do `/oauth/authorize` już zalogowany, więc nie loguje się drugi raz; z sesją parametr jest ignorowany |
 | `prompt=login`, `max_age` | ponowne logowanie ze znacznikiem `wymus_od` podpisanym kluczem wystawcy |
 | `prompt=none` | brak sesji albo wymagane nowe logowanie daje `login_required`; w połączeniu z inną wartością `invalid_request` |
 | `acr_values=https://refeds.org/profile/mfa` | wymusza logowanie tylko dla konta z drugim składnikiem (życzenie klienta, OpenID Connect Core §3.1.2.1); konto bez niego dostaje token z faktycznym `acr` |

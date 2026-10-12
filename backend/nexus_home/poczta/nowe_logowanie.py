@@ -1,6 +1,6 @@
 """Wiadomość „nowe logowanie”: logowanie z przeglądarki i sieci, których konto nie używało od 90 dni.
 
-Działa domyślnie (decyzja 62); wyłącza ją ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false``. Pierwsze
+Działa domyślnie; wyłącza ją ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false``. Pierwsze
 logowanie konta (brak znanych urządzeń) niczego nie wysyła, tylko zapisuje odcisk. Wywołuje je
 ``konta.zaloz_sesje`` w transakcji logowania.
 """

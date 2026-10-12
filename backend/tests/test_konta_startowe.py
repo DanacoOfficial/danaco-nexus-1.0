@@ -1,4 +1,4 @@
-"""Konta startowe wydania i plan ``pro_goscinny`` (decyzja 57).
+"""Konta startowe wydania i plan ``pro_goscinny``.
 
 Lista kont, hasła początkowe, wymuszona zmiana hasła.
 """

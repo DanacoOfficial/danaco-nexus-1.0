@@ -55,7 +55,7 @@ def wymagaj_zgody_przy_rejestracji(zgoda: bool) -> None:
 
 
 def wymagaj_zgod_przy_zakupie(regulamin: bool, natychmiastowe: bool, kwota_brutto: bool) -> None:
-    """Zakup wymaga potwierdzeń: regulaminu, rozpoczęcia usługi i kwoty brutto (decyzja 63)."""
+    """Zakup wymaga potwierdzeń: regulaminu, rozpoczęcia usługi i kwoty brutto."""
     if not (regulamin and natychmiastowe and kwota_brutto):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, BRAK_ZGODY_KASA)
 

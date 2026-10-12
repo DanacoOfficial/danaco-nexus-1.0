@@ -755,7 +755,7 @@ async def popros_o_zmiane_adresu(
             await licznik.porazka(adres_ip)
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie.")
         if skrzynki_kont.w_domenie_kont(record.email, _ustawienia(request)):
-            # Adres konta jest skrzynką i loginem (decyzja 33): zmienia się tylko adres kontaktowy.
+            # Adres konta jest skrzynką i loginem: zmienia się tylko adres kontaktowy.
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
                 "Adres tego konta jest jego skrzynką i nie można go zmienić. "

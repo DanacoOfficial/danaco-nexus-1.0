@@ -36,7 +36,7 @@ function zgodyZakupu(miejsceBledu) {
 }
 
 /**
- * Ekran potwierdzenia kwoty tuż przed przekazaniem do Stripe (decyzja 63): cena netto, VAT i kwota brutto.
+ * Ekran potwierdzenia kwoty tuż przed przekazaniem do Stripe: cena netto, VAT i kwota brutto.
  * Zwraca `true`, gdy użytkownik zatwierdził kwotę brutto, i `false`, gdy wrócił. Okno modalne (`dialog`)
  * przejmuje fokus, zamyka się klawiszem Esc, a po zamknięciu oddaje fokus przyciskowi, który je otworzył.
  */

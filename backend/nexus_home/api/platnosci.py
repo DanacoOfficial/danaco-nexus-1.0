@@ -67,7 +67,7 @@ class ZakupBody(BaseModel):
     okres: str = Field(max_length=10)
     kupon: str = Field("", max_length=64)
     # Zgody przed kasą: regulamin z polityką prywatności oraz żądanie rozpoczęcia usługi przed upływem
-    # terminu na odstąpienie. Trzecie potwierdzenie to kwota brutto z ekranu przed kasą (decyzja 63):
+    # terminu na odstąpienie. Trzecie potwierdzenie to kwota brutto z ekranu przed kasą:
     # ``kwota_brutto_gr`` (jeśli podana) musi równać się kwocie liczonej przez serwer. Bez wszystkich trzech
     # zakup się nie zaczyna.
     zgoda_regulamin: bool = False
@@ -189,7 +189,7 @@ def _cennik_json() -> dict[str, Any]:
 
     Jedna definicja obsługuje ekran planów konta i publiczny cennik stron, więc obie
     powierzchnie pokazują te same nazwy, zakresy i kwoty. Kwoty ``cena_*_gr`` i ``doladowania_gr`` są netto;
-    kwoty ``*_brutto_gr`` (VAT ze stawki z konfiguracji) pobiera kasa (decyzja 63).
+    kwoty ``*_brutto_gr`` (VAT ze stawki z konfiguracji) pobiera kasa.
     """
     ustawienia = ustawienia_platnosci()
     lista = []

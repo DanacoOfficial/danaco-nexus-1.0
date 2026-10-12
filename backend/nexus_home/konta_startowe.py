@@ -1,4 +1,4 @@
-"""Konta startowe wydania: ``nexus-home-cli konta-startowe`` (decyzja 57, ADR-0015).
+"""Konta startowe wydania: ``nexus-home-cli konta-startowe`` (ADR-0015).
 
 Do wydania powstają trzy konta z adresem ``@nexus.mail.pl``: właściciela (plan ``bez_limitu``) i dwa gościnne
 (plan ``pro_goscinny``). Lista leży w pliku konfiguracji etapu (``Settings.konta_startowe_plik``, wzór

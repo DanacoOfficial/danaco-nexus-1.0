@@ -47,7 +47,7 @@
 
 ## 1. Zasada: plan dla całego konta, wyłącznie w Nexus Home
 
-Plany i płatności są wyłącznie w Nexus Home, a plan wybiera się dla całego konta (decyzja 19). Aplikacje
+Plany i płatności są wyłącznie w Nexus Home, a plan wybiera się dla całego konta. Aplikacje
 (Nexus, Nexus One, Nexus Mail) niczego nie sprzedają: plan konta dostają w oświadczeniach tokenu OIDC, a
 limity planu z API Nexus Home (rozdz. 10). Subskrypcja i kredyty są kluczowane identyfikatorem konta
 (`portal_users.id`). Moduł płatności pochodzi z modułu Płatności Nexusa (`nexus/kod` 7f45506d),
@@ -131,7 +131,7 @@ okres, kwota spoza cennika, nieważny kupon, zły podpis webhooka.
 Cennik jest jeden: katalog `KATALOG` z `plany.py`; publiczny cennik i ekran planów konta biorą z niego
 nazwy, zakresy i kwoty. Kwoty w katalogu i w cenniku są netto (małym drukiem „+ VAT”); brutto liczy się ze
 stawki VAT z konfiguracji (`NEXUS_HOME_PLATNOSCI_STAWKA_VAT`, domyślnie 23 %), a rok to 11 × cena
-miesięczna. Stripe Tax jest wyłączony (decyzja 63, [ADR-0016](../adr/0016-ceny-netto-i-kwota-brutto-do-stripe.md)):
+miesięczna. Stripe Tax jest wyłączony ([ADR-0016](../adr/0016-ceny-netto-i-kwota-brutto-do-stripe.md)):
 kasa nie zależy od rejestracji VAT w Stripe, a do Stripe idzie kwota brutto. Ekran planów konta to `/konto/plany` (`konfiguracja.EKRAN_PLANOW`): tam wraca kasa Stripe
 (`?zakup=udany&sesja=…`, `?zakup=anulowany`) i portal rozliczeniowy (`?powrot=rozliczenia`); ten sam
 ekran przyjmuje `?plan=…&okres=…` z rejestracji i podświetla wybrany plan.
@@ -227,7 +227,7 @@ uwagi. Cyklicznie uruchamia ją, razem z pozostałymi kontrolami, `nexus-home-cl
 
 ## 7. Brak opłaty i usunięcie konta
 
-Decyzje 35–37 ([ADR-0012](../adr/0012-natychmiastowe-usuniecie-konta.md),
+Zasady usunięcia konta, zachowania danych po braku opłaty i poczty bez limitów ([ADR-0012](../adr/0012-natychmiastowe-usuniecie-konta.md),
 [ADR-0013](../adr/0013-brak-oplaty-30-dni-zachowania-danych.md)).
 
 | Sytuacja | Skutek |
@@ -361,7 +361,7 @@ bazy; pomiar wyścigu bez wstrzymania włącza `NEXUS_HOME_TEST_WYSCIG_PRZEBIEGI
 | Brak | Gdzie dziś | Kiedy |
 |---|---|---|
 | Doręczenie wiadomości o planie i płatnościach niezweryfikowane próbą na serwerze poczty (SPF, DKIM, DMARC) [DO DECYZJI OPERATORA] | — | próba doręczenia na przedsionku (`nexus-home-cli poczta kontrola`, potem zakup próbny) |
-| Które wiadomości kont i płatności wysyła Home, a które poczta Stripe (zapowiedź odnowienia i ostrzeżenie o 85 % dostępu są w kodzie; „plan wznowiony” i „nowe logowanie” wychodzą domyślnie, decyzja 62; „pierwsze zadanie” wysyła Nexus) | [Poczta systemowa](../poczta-systemowa.md) | rozstrzygnięte |
+| Które wiadomości kont i płatności wysyła Home, a które poczta Stripe (zapowiedź odnowienia i ostrzeżenie o 85 % dostępu są w kodzie; „plan wznowiony” i „nowe logowanie” wychodzą domyślnie; „pierwsze zadanie” wysyła Nexus) | [Poczta systemowa](../poczta-systemowa.md) | rozstrzygnięte |
 | Cennik pracy agenta (żetony, narzędzia, maszyny) i limit zadań naraz | Nexus | zostaje w aplikacji; Nexus Home prowadzi księgę |
 | Limity stron, pułapy przebiegu, limit chmury Nextcloud | Nexus | zostają w aplikacji |
 | Potwierdzenie w panelu Stripe: adres webhooka Nexus Home i zdarzenia (między innymi `checkout.session.async_payment_succeeded`), klucz i ceny na etapie, zakup próbny | — | właściciel (dostęp do Stripe) |

@@ -136,7 +136,8 @@ class Settings(BaseSettings):
     mail_url: str = ""
     mail_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-mail-sekret-usluga"))
     # Domena adresów kont. Niepusta — rejestracja zakłada konto ``<nazwa>@<domena>`` ze skrzynką w Nexus Mail
-    # (decyzje 33 i 34); pusta — rejestracja przyjmuje dowolny adres e-mail (etap bez Nexus Mail, testy).
+    # (konto Home jest skrzynką Nexus Mail); pusta — rejestracja przyjmuje dowolny adres e-mail
+    # (etap bez Nexus Mail, testy).
     poczta_domena_kont: str = ""
     # Lista kont zakładanych poleceniem ``nexus-home-cli konta-startowe`` (adres i plan, bez haseł; wzór:
     # ``deploy/konta-startowe.json.wzor``). Hasła początkowe trafiają wyłącznie do plików 0600
@@ -148,7 +149,7 @@ class Settings(BaseSettings):
     zdarzenia_sync_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/zdarzenia-sync"))
     zdarzenia_mail_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/zdarzenia-mail"))
     # Ile dni po utracie płatnego planu (brak opłaty) Home zachowuje dane konta, zanim aplikacje usuną dane
-    # ponad plan bezpłatny (decyzja 36).
+    # ponad plan bezpłatny.
     zachowanie_danych_dni: int = Field(default=30, ge=1)
     zdarzenia_odstep_s: float = Field(default=60.0, gt=0)
 
@@ -171,7 +172,7 @@ class Settings(BaseSettings):
     poczta_firma_rejestr: str = ""
     poczta_odstep_s: float = Field(default=15.0, gt=0)
     poczta_czas_polaczenia_s: float = Field(default=20.0, gt=0)
-    # Wiadomości „plan wznowiony” i „nowe logowanie” wychodzą domyślnie (decyzja właściciela 62); przełącznik
+    # Wiadomości „plan wznowiony” i „nowe logowanie” wychodzą domyślnie; przełącznik
     # zostaje dla etapów testowych. Włączony zapisuje też odciski urządzeń kont (``poczta.nowe_logowanie``).
     poczta_wiadomosci_dodatkowe: bool = True
     # Drugi składnik logowania (``nexus_home.dwuetapowe``). Klucz szyfrujący sekrety TOTP (32 bajty,
@@ -186,7 +187,7 @@ class Settings(BaseSettings):
     # Captcha Cloudflare Turnstile przy zakładaniu konta. Pusty klucz witryny wyłącza kontrolę.
     turnstile_klucz_witryny: str = ""
     turnstile_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/turnstile-sekret"))
-    # Odbiorca cotygodniowego raportu marży (``nexus-home-cli marza --wyslij``, decyzja 56).
+    # Odbiorca cotygodniowego raportu marży (``nexus-home-cli marza --wyslij``).
     raport_marzy_do: str = "support@danaco-nexus.pl"
     # Konta administratorów platformy (adresy e-mail oddzielone przecinkami): tylko one widzą panel
     # administracji ``/administracja`` z zestawieniem lejka. Pusta lista wyłącza panel.
