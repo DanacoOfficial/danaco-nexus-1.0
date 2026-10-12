@@ -58,11 +58,11 @@ klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 | Cel | Rejestracja, logowanie, prowadzenie profilu, wgląd w plan i faktury |
 | Podstawa prawna | art. 6 ust. 1 lit. b RODO |
 | Kategorie osób | klienci i osoby rejestrujące konto |
-| Kategorie danych | adres poczty, skrót hasła (Argon2), imię lub nazwa, nazwa firmy, kod planu, daty założenia, zmiany i ostatniego logowania; akceptacja regulaminu — rodzaj zgody, wersje regulaminu i polityki prywatności, brzmienie zaznaczonego pola, data (po włączeniu wymogu `NEXUS_PORTAL_ZGODA_REGULAMINU`) |
+| Kategorie danych | adres poczty, skrót hasła (Argon2), imię lub nazwa, nazwa firmy, kod planu, daty założenia, zmiany i ostatniego logowania |
 | Miejsce w kodzie | konto prowadzi Nexus Home; w Nexusie pamięć odpowiedzi Home o koncie — tabela `konta_home` (`backend/nexus/models/konta_home.py`) |
 | Odbiorcy | brak |
 | Przekazanie poza EOG | nie |
-| Termin usunięcia | do usunięcia konta przez klienta (`konta.usun_konto`); razem z kontem kasowane są dane aplikacji konta (`usuwanie_konta.usun_dane_konta`: rozmowy, pliki, baza wiedzy, strony, projekty, poczta, kalendarze, chmura, sesje aplikacji); zostają dokumenty rozliczeniowe |
+| Termin usunięcia | natychmiast po usunięciu konta w Nexus Home (decyzja właściciela 35): zdarzenie Home uruchamia `usuwanie_konta.usun_dane_konta` (rozmowy, pliki, baza wiedzy, strony, projekty, poczta, kalendarze, chmura, sesje aplikacji, wpisy audytu); dokumenty rozliczeniowe zostają w Nexus Home |
 
 ### Utrzymanie sesji i ochrona logowania
 
@@ -75,7 +75,7 @@ klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 | Miejsce w kodzie | tabela `sessions` — `backend/nexus/db.py`; sesje portalu prowadzi Nexus Home |
 | Odbiorcy | brak |
 | Przekazanie poza EOG | nie |
-| Termin usunięcia | wygaśnięcie ciasteczka (portal 14 dni, aplikacja 30 dni) albo 7 dni bezczynności; kasowanie przy kolejnym logowaniu (`konta.usun_wygasle`) |
+| Termin usunięcia | do wygaśnięcia sesji aplikacji (30 dni); wygasłe sesje kasuje `usuwanie_konta.sprzataj_przeterminowane`; sesje portalu i ich wygaszanie prowadzi Nexus Home |
 
 ### Odzyskiwanie hasła i potwierdzenie adresu poczty
 
@@ -111,7 +111,7 @@ klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 | Podstawa prawna | art. 6 ust. 1 lit. b RODO; wobec danych osób trzecich zawartych w materiałach administratorem pozostaje użytkownik |
 | Kategorie osób | użytkownik oraz osoby, których dane znajdują się w przekazanych materiałach |
 | Kategorie danych | rozmowy i wiadomości, pliki wraz z treścią, metadane plików (nazwa, typ, rozmiar, SHA-256), wywołania narzędzi z danymi wejściowymi, przebiegi zadań i zużycie tokenów, fragmenty dokumentów i ich osadzenia w bazie wektorowej, materiały modułu badawczego |
-| Rozdzielenie kont | rozmowy, pliki, sesje, klucze urządzeń, subskrypcje push, działania oczekujące i kolekcje modułu badawczego mają kolumnę `owner_id` (`db.py:45-52`, `models/research.py:28`); zapytania ograniczają się do konta z sesji (`auth.wlasciciel`). Przestrzeń jednego konta wyznacza jego plan: 100 MB w okresie próbnym, 1 GB w planie Osobistym, 2 GB w Pro, 2 GB w Grupie (limity z Nexus Home: `platnosci/uprawnienia.py:limity_uzytkownika`, sprawdzenie `api/files.py`). Wyjątki opisuje rozdz. 5 |
+| Rozdzielenie kont | rozmowy, pliki, sesje, klucze urządzeń, subskrypcje push, działania oczekujące i kolekcje modułu badawczego mają kolumnę `owner_id` (`db.py:45-52`, `models/research.py:28`); zapytania ograniczają się do konta z sesji (`auth.wlasciciel`). Przestrzeń jednego konta wyznacza jego plan z Nexus Home: 0 MB w planie bezpłatnym, 100 MB, 1 GB albo 2 GB w planach płatnych (decyzje właściciela 25 i 42; limity z Nexus Home: `platnosci/uprawnienia.py:limity_uzytkownika`, sprawdzenie `api/files.py`). Wyjątki opisuje rozdz. 5 |
 | Miejsce w kodzie | tabele `conversations`, `messages`, `files`, `runs`, `run_events`, `tool_calls` — `backend/nexus/db.py`; `research_*` — `backend/nexus/models/research.py`; kolekcja `nexus_documents` w bazie wektorowej |
 | Odbiorcy | Anthropic — w zakresie treści bieżącego zadania |
 | Przekazanie poza EOG | tak, w zakresie „przekazanie treści do modelu” |
@@ -175,21 +175,20 @@ klient podaje bezpośrednio w kasie Stripe.
 
 ### Konto próbne (wejście bez rejestracji)
 
-Pod adresem `/wyprobuj` serwer zakłada zwykłe konto klienta z technicznym adresem
-(`probny-<losowe>@goscie.danaco-nexus.local`) i wydaje na nie sesję. Gość pracuje w pełnej
-aplikacji, na własnej przestrzeni — czynności przetwarzania są więc te same co dla konta
-założonego w portalu (prowadzenie konta, sesje, odzyskiwanie hasła, formularz kontaktu, praca agenta, model, sprzedaż planów, powiadomienia, klucze urządzeń, rozmowa głosowa, poczta i chmura), tyle że konto ma termin ważności.
+Wejście pod `/wyprobuj` prowadzi do założenia konta próbnego w Nexus Home (technicznego, z terminem ważności); Nexus
+nie zakłada już takich kont sam. Gość pracuje w pełnej aplikacji, na własnej przestrzeni — czynności przetwarzania
+w Nexusie są więc te same co dla zwykłego konta (prowadzenie konta, sesje, odzyskiwanie hasła, formularz kontaktu, praca agenta, model, sprzedaż planów, powiadomienia, klucze urządzeń, rozmowa głosowa, poczta i chmura), tyle że konto ma termin ważności.
 
 | Pozycja | Treść |
 |---|---|
 | Cel | Udostępnienie produktu do wypróbowania bez rejestracji, przy zachowaniu limitów chroniących serwer |
 | Podstawa prawna | art. 6 ust. 1 lit. f RODO — prezentacja produktu i ochrona zasobów |
 | Kategorie osób | odwiedzający, który wszedł pod `/wyprobuj` |
-| Kategorie danych | token sesji, adres IP i nagłówek przeglądarki (limit kont z jednego adresu), techniczny adres konta, saldo kredytów; dalej jak dla konta klienta — rozmowy, pliki, przebiegi |
-| Miejsce w kodzie | `backend/nexus/api/auth.py` (`gosc`, `_konto_goscia`, `LimitKontGoscia`) |
+| Kategorie danych | w Nexusie: sesja aplikacji, techniczny adres konta (z Home); dalej jak dla konta klienta — rozmowy, pliki, przebiegi. Adres IP i limit kont z jednego adresu obsługuje Nexus Home |
+| Miejsce w kodzie | konto próbne zakłada i wygasza Nexus Home; w Nexusie `backend/nexus/home/konta.py` (pamięć odpowiedzi Home o koncie) i `backend/nexus/usuwanie_konta.py` |
 | Odbiorcy | Anthropic — w zakresie „przekazanie treści do modelu” |
 | Przekazanie poza EOG | tak, w zakresie „przekazanie treści do modelu” |
-| Termin usunięcia | 2 dni od założenia, bez ważnej sesji — konto i jego dane usuwa proces roboczy co godzinę (`usuwanie_konta.usun_wygasle_konta_probne`, od 24.09.2026; wcześniej nic ich nie usuwało) |
+| Termin usunięcia | konto próbne wygasa po stronie Nexus Home; dane w Nexusie znikają natychmiast po zdarzeniu Home o usuniętym koncie (decyzja właściciela 35) |
 
 ### Rozmowa głosowa i przekazanie nagrania do Google
 
@@ -212,7 +211,7 @@ założonego w portalu (prowadzenie konta, sesje, odzyskiwanie hasła, formularz
 | Cel | Czytanie i wysyłanie wiadomości, odczyt i zmiana wydarzeń kalendarza, praca na plikach chmury osobistej na polecenie użytkownika |
 | Podstawa prawna | art. 6 ust. 1 lit. b RODO; wobec danych osób trzecich w korespondencji i wydarzeniach administratorem pozostaje użytkownik |
 | Kategorie osób | użytkownik, jego korespondenci, uczestnicy wydarzeń oraz osoby, których dane są w plikach chmury |
-| Kategorie danych | dane konta poczty (adres, serwery, login, hasło) w pliku konfiguracji; nagłówki, treść i załączniki wiadomości; wydarzenia wraz z terminem, opisem, miejscem i uczestnikami; nazwy, ścieżki i treść plików chmury; działanie przygotowane do zatwierdzenia wraz z jego treścią |
+| Kategorie danych | dane konta poczty (adres, serwery, login, hasło) w pliku konfiguracji; nagłówki, treść i załączniki wiadomości; wydarzenia wraz z terminem, opisem, miejscem i uczestnikami; nazwy, ścieżki i treść plików chmury; działanie przygotowane do zatwierdzenia wraz z jego treścią; dla skrzynek `@nexus.mail.pl` założonych wcześniej przez Nexusa — adres, stan, zajętość i identyfikatory haseł aplikacji (tabele `poczta_skrzynki*`; nowych skrzynek Nexus nie zakłada, decyzje 33 i 34, a poczta nie ma limitów, decyzja 37) |
 | Miejsce w kodzie | `backend/nexus/mail.py` (imaplib, smtplib; `mail.config_path` — plik `poczta/<konto>.json` osobny dla każdego konta użytkownika, konto administratora zostaje przy pliku sprzed podziału), `backend/nexus/calendar.py` (CalDAV), `backend/nexus/cloud_service.py` (WebDAV), tabela `biuro_oczekujace` — `backend/nexus/models/biuro.py` |
 | Odbiorcy | serwer poczty wskazany w konfiguracji konta (IMAP i SMTP). Chmura i kalendarz to Nextcloud pod `settings.chmura_url`, domyślnie `http://127.0.0.1:8940`, czyli ten sam serwer — bez odbiorcy zewnętrznego, dopóki adres nie zostanie zmieniony |
 | Przekazanie poza EOG | zależne od wybranego serwera poczty; chmura i kalendarz — nie, przy adresie domyślnym |
@@ -226,7 +225,7 @@ założonego w portalu (prowadzenie konta, sesje, odzyskiwanie hasła, formularz
 | Podstawa prawna | art. 6 ust. 1 lit. b RODO — rozliczenie usługi zamówionej przez klienta |
 | Kategorie osób | klienci korzystający z agenta |
 | Kategorie danych | identyfikator konta, saldo, suma przydzielonych i zużytych kredytów; w księdze — zmiana salda, saldo po operacji, powód, opis, identyfikator przebiegu i data |
-| Miejsce w kodzie | tabele `platnosci_kredyty` i `platnosci_kredyty_ruchy` — `backend/nexus/platnosci/kredyty.py` (także kwoty przedłużenia dostępu, `KWOTY_DOLADOWANIA_GR`); punkt końcowy `GET /api/platnosci/kredyty` |
+| Miejsce w kodzie | księgę kredytów prowadzi Nexus Home; w Nexusie tabela `obciazenia_home` (`backend/nexus/models/konta_home.py`) z obciążeniami czekającymi na zaksięgowanie, `backend/nexus/platnosci/kredyty.py`, `backend/nexus/home/rozliczenie.py`; punkt końcowy `GET /api/platnosci/kredyty` (dane z Home) |
 | Odbiorcy | Stripe — wyłącznie w zakresie zapłaty za plan albo przedłużenie dostępu; sama księga kredytów nie wychodzi na zewnątrz |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | przez czas prowadzenia konta, a następnie przez okres rozliczenia subskrypcji i przedawnienia roszczeń — księga jest dowodem naliczenia |
@@ -254,13 +253,11 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 | Hasła do usług podłączanych przez użytkownika **nie są** skrótem — muszą dać się odczytać, bo serwer loguje się nimi w jego imieniu | skrzynka pocztowa: plik `poczta/<konto>.json`, prawa 600, zapis atomowy — `mail.save_accounts`; chmura i kalendarz: `settings.chmura_token_file`. Polityka mówi o tym w rozdz. 10 |
 | W bazie skrót tokenu, nigdy sam token — sesje, odzyskiwanie hasła, klucze urządzeń, punkty odbioru powiadomień | `backend/nexus/db.py`, `models/push.py` |
 | Ciasteczka `HttpOnly`, `SameSite=Lax`, `Secure` | `backend/nexus/api/auth.py` (`set_cookie` dla sesji i początku logowania w Home) |
-| Nagłówek żądania aplikacji jako ochrona przed CSRF | `konta.sprawdz_naglowek`, `auth.require_session` |
+| Nagłówek żądania aplikacji jako ochrona przed CSRF | `auth.require_session` |
 | Rozdzielenie kont: rozmowy, pliki, sesje, klucze urządzeń i kolekcje modułu badawczego mają `owner_id`, a skrzynka pocztowa własny plik konfiguracji | `db.py:45-52`, `models/research.py:28`, `auth.wlasciciel`, `mail.config_path`. Zakres rozdzielenia i jego luki — „praca agenta na materiałach” oraz rozdz. 5 |
-| Przestrzeń jednego konta na pliki według planu (100 MB / 1 GB / 2 GB / 2 GB), sprawdzana przed przyjęciem pliku | `platnosci/uprawnienia.py` (`limity_uzytkownika`), `api/files.py`; test `backend/tests/test_izolacja_kont.py::test_limit_przestrzeni_konta` |
+| Przestrzeń jednego konta na pliki według planu z Nexus Home (0 MB / 100 MB / 1 GB / 2 GB), sprawdzana przed przyjęciem pliku | `platnosci/uprawnienia.py` (`limity_uzytkownika`), `api/files.py`; test `backend/tests/test_izolacja_kont.py::test_limit_przestrzeni_konta` |
 | Kredyty jako zawór na zużycie: przebieg zawsze kosztuje, saldo nie schodzi poniżej zera, puste konto nie przyjmuje zlecenia | `platnosci/kredyty.py`, test `backend/tests/test_kredyty.py` |
-| Ograniczenie tempa prób logowania, odzyskiwania, kontaktu i usunięcia konta | `backend/nexus/api/modules/portal.py` |
-| Brak wskazówki, czy adres jest zarejestrowany; wyrównany czas odpowiedzi | `konta.HASLO_ZASTEPCZE` |
-| Wygaszanie sesji bezczynnej niezależnie od ważności ciasteczka | `konta.BEZCZYNNOSC` |
+| Ograniczenie tempa prób w formularzu kontaktowym (licznik w Valkey); logowanie i odzyskiwanie hasła — Nexus Home | `backend/nexus/licznik_prob.py` |
 | Narzędzia agenta — rozpoznawanie tekstu, obróbka obrazu, konwersje, transkrypcja wgranych nagrań (Whisper) i osadzenia (fastembed) — liczą się na serwerze, bez usług zewnętrznych; wyjątkiem są narzędzia sieciowe oraz poczta, kalendarz i chmura | `backend/nexus/tools/**`, `backend/nexus/knowledge.py` |
 | Rozmowa głosowa **nie** działa wyłącznie lokalnie: przy kluczu Google Cloud nagranie i tekst idą do Google, a model lokalny jest zapasem — patrz „rozmowa głosowa” | `backend/nexus/voice.py`, `backend/nexus/voice_google.py` |
 | Działanie na komputerze użytkownika dopiero po potwierdzeniu | `backend/nexus/models/biuro.py`, `desktop/src/agent/powershellPolicy.js` |

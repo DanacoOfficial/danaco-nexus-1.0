@@ -92,11 +92,9 @@ zmian w logice poczty.
 |---|---|
 | `backend/nexus/skrzynki/model.py` | tabela skrzynek |
 | `backend/nexus/skrzynki/klient.py` | kanał do serwera poczty (rozdz. 4.3); protokół z implementacją HTTP i atrapą w testach |
-| `backend/nexus/skrzynki/uslugi.py` | stan konta, założenie, wstrzymanie, wznowienie, usunięcie |
-| `backend/nexus/skrzynki/uzgodnienie.py` | dobowe uzgodnienie ze stanem subskrypcji, w procesie roboczym |
-| `backend/nexus/skrzynki/adresy.py` | walidacja nazw i nazwy zastrzeżone |
+| `backend/nexus/skrzynki/uslugi.py` | stan konta, hasła aplikacji, wznowienie, usunięcie (zakładanie usunięte, decyzje 33 i 34) |
+| `backend/nexus/skrzynki/uzgodnienie.py` | dobowe uzgodnienie ze stanem serwera poczty, w procesie roboczym (decyzja 37: bez wstrzymywania) |
 | `backend/nexus/skrzynki/eksport.py` | archiwum korespondencji do plików konta |
-| `backend/nexus/skrzynki/powitanie.py` | wiadomość powitalna w nowej skrzynce |
 | `backend/nexus/skrzynki/konfiguracja.py` | ustawienia `NEXUS_SKRZYNKI_*` |
 | `backend/nexus/api/modules/skrzynki.py` | trasy API skrzynek |
 | `backend/tests/test_skrzynki.py` | testy z atrapą serwera poczty (`backend/tests/stalwart_atrapa.py`) |
@@ -110,7 +108,7 @@ plik o prawach 600). Hasła aplikacji zakłada samo konto skrzynki (Basic), bo a
 przeglądać i odwoływać, ale nie zakładać. Bez adresu API i klucza moduł jest wyłączony, a uzgodnienie nic nie
 robi. Operacje są idempotentne, bo uzgodnienie wywołuje je wielokrotnie.
 
-### 4.4. Zakładanie skrzynki i konfiguracja bez hasła
+### 4.4. Zakładanie skrzynki i konfiguracja bez hasła (model sprzed decyzji 33 i 34 — Nexus już skrzynek nie zakłada)
 
 1. Użytkownik w module Poczta wybiera „Załóż skrzynkę w Nexusie” i podaje część adresu przed `@`.
 2. Nexus sprawdza uprawnienie (rozdz. 4.6) i nazwę:
@@ -275,11 +273,11 @@ usunięciu konta. Operator odpowiada też za podprzetwarzających (dostawca serw
 | 1 | instalacja Stalwarta i konfiguracja (`deploy/poczta/instaluj.sh`, `zastosuj.sh`) | porty 25/465/587/993 podają certyfikat `mail.danaco-nexus.pl` |
 | 2 | DNS, DKIM, PTR | `dig -x` zwraca nazwę HELO; testy SPF/DKIM/DMARC zdane |
 | 3 | sprawdzenie dostarczalności (rozdz. 5.2, tygodnie 1–2) | wszystkie cele: Odebrane, nie Spam |
-| 4 | włączenie modułu w Nexusie (`NEXUS_SKRZYNKI_*`, klucz API w pliku 0600) dla kont testowych | skrzynka testowa założona i wstrzymana przez uzgodnienie |
+| 4 | włączenie modułu w Nexusie (`NEXUS_SKRZYNKI_*`, klucz API w pliku 0600) dla kont testowych | skrzynka testowa obsługiwana przez uzgodnienie |
 | 5 | monitoring (listy blokujące, raporty DMARC, alarmy) | alarm testowy dochodzi do właściciela |
 | 6 | pilotaż 5–10 kont | rozdz. 5.2, tygodnie 3–4 |
 | 7 | zaostrzenie polityk | DMARC `quarantine`, potem `reject`, MTA-STS `enforce` |
-| 8 | otwarcie dla kont z opłaconym planem (`NEXUS_SKRZYNKI_KONTA=*`) | rozdz. 5.2, tygodnie 6–8 |
+| 8 | otwarcie dla kont z opłaconym planem (ustawienie `NEXUS_SKRZYNKI_KONTA` usunięte decyzjami 33 i 34: skrzynki zakłada Nexus Home) | rozdz. 5.2, tygodnie 6–8 |
 
 ## 8. Ryzyka
 
@@ -304,7 +302,7 @@ a nie prowadzi jego korespondencji.**
 | nie przechowuje dzienników dłużej niż 30 dni | jednostka `danaco-poczta-logi` czyści dzienniki starsze niż 30 dni |
 
 Co serwer robi: przyjmuje i wysyła pocztę, filtruje spam przychodzący w locie (bez zapisu treści), liczy zajętość
-skrzynki w bajtach i stosuje progi antyspamowe liczone po wiadomościach i adresatach, nie po treści.
+skrzynki w bajtach i stosuje zabezpieczenia protokołu (adresaci jednej wiadomości, rozmiar), nie po treści.
 
 Konsekwencje dla dokumentów w Nexus Home: regulamin wskazuje Użytkownika jako administratora treści korespondencji,
 a Danaco jako podmiot przetwarzający (powierzenie z art. 28 RODO), oraz zawiera zdanie o braku dostępu do treści w
@@ -312,4 +310,4 @@ celach innych niż dostarczenie usługi — to musi być prawdą wobec tabeli wy
 treść korespondencji (powierzoną) i dane o transmisji z dzienników (nasze, retencja 30 dni).
 
 Gwarancje wynikające ze stanowiska właściciela są wymaganiem projektowym: ochrona przed dostępem osób trzecich,
-30 dni po zakończeniu usługi (stan wstrzymanej, rozdz. 4.6) i natychmiastowe skasowanie przy usunięciu konta.
+30 dni po zakończeniu usługi (brak opłaty, decyzja 36; model wstrzymania z rozdz. 4.6 jest historyczny) i natychmiastowe skasowanie przy usunięciu konta.

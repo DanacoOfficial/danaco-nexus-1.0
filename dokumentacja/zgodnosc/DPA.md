@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Tabela stanu — **żadna umowa nie jest dziś udokumentowana**. Akceptacja czeka na decyzję właściciela (rozdz. 3) |
-| **Data** | 2026-09-28 |
+| **Data** | 2026-10-12 |
 | **Dokument nadrzędny** | [Rejestr czynności](REJESTR-CZYNNOSCI.md) — „przekazanie treści do modelu”, „sprzedaż planów”, „powiadomienia”, „rozmowa głosowa” |
 | **Zasada** | Tu zapisujemy wersję i datę zaakceptowanej umowy oraz instrument przekazania poza EOG, bez poufnych treści umów |
 
@@ -17,7 +17,7 @@ a w rejestrze czynności i w polityce prywatności (rozdz. 7) wpisuje się instr
 |---|---|---|---|---|---|---|
 | Anthropic PBC | podmiot przetwarzający | treść bieżącego zadania, wyniki narzędzi, historia rozmowy; treść SMS i ekranu, jeśli użytkownik je wyśle („szkice SMS”, „zawartość ekranu telefonu”) | umowę powierzenia właściwą dla rodzaju konta, na którym działa silnik — patrz rozdz. 2 | — | do wpisania z umowy | **czeka na decyzję (rozdz. 3)** |
 | Google (Cloud Speech-to-Text i Text-to-Speech) | podmiot przetwarzający | nagranie wypowiedzi i tekst czytany na głos, gdy na serwerze jest klucz Google Cloud | umowę powierzenia usług Google Cloud dla projektu, z którego pochodzi klucz (`dane/app/google-api-key`) | — | do wpisania z umowy (standardowe klauzule umowne albo decyzja o odpowiednim stopniu ochrony) | **czeka na decyzję (rozdz. 3)** |
-| Stripe | podmiot przetwarzający przy obsłudze płatności | dane zakupu i rozliczenia planu | umowę powierzenia Stripe w ramach umowy o świadczenie usług płatniczych na koncie wspólnym z danaco-lex.pl i e-kancelaria.app | — | do wpisania z umowy | **czeka na decyzję (rozdz. 3)** |
+| Stripe | podmiot przetwarzający przy obsłudze płatności | dane zakupu i rozliczenia planu (płatności prowadzi Nexus Home; Nexus nie rozmawia ze Stripe — umowa dotyczy platformy) | umowę powierzenia Stripe w ramach umowy o świadczenie usług płatniczych na koncie wspólnym z danaco-lex.pl i e-kancelaria.app | — | do wpisania z umowy | **czeka na decyzję (rozdz. 3)** |
 | Dostawca serwera (ns341156) | podmiot przetwarzający (hosting) | wszystkie dane zapisane na serwerze | umowę powierzenia w warunkach dostawcy serwera | — | nie dotyczy — serwer stoi we Francji ([LOKALIZACJA-SERWERA.md](LOKALIZACJA-SERWERA.md), trasa pakietów z 29.09.2026; nazwę centrum danych potwierdza właściciel) | **czeka na decyzję (rozdz. 3)** — dostawcy serwera nie wymieniają dziś ani rejestr, ani polityka |
 | Usługi powiadomień przeglądarek (np. Google, Mozilla, Apple, Microsoft) | odbiorca techniczny | adres punktu odbioru i zaszyfrowana treść powiadomienia | nie dotyczy — usługę wybiera przeglądarka użytkownika | — | zależnie od przeglądarki | opis w rejestrze wystarcza (do potwierdzenia przez radcę) |
 

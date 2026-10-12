@@ -28,7 +28,7 @@ dostępności i obowiązek informowania, jak usługa je spełnia. Do oceny radcy
 
 Wymagania dostępności obowiązują w wariancie B niezależnie od tekstu w regulaminie — tekst tylko o nich informuje.
 Część pracy już jest w kodzie (niżej), ale pełnej oceny interfejsu nie było: plan przewiduje ją w audycie powtórnym
-obszaru 02.
+interfejsu.
 
 **Co wiemy dziś (29.09.2026, pomiary na odizolowanej instancji, bez oceny zgodności):** odsyłacze w tekście strony
 produktu i portalu mają stałe podkreślenie — axe `link-in-text-block` 0 naruszeń w obu motywach i szerokościach 390
