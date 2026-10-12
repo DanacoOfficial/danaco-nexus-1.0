@@ -79,6 +79,28 @@ describe('useMessageList', () => {
     });
   });
 
+  it('lists a folder as conversations unless the person switched that off, and a search as messages', async () => {
+    const mail = backend(['1']);
+    const { rerender } = renderHook(
+      ({ conversations, search }) => useMessageList(mail, folders, { ...query, search, conversations }, 0),
+      { initialProps: { conversations: true, search: '' } },
+    );
+    await waitFor(() => {
+      expect(mail.requests).toHaveLength(2);
+    });
+    expect(mail.requests[1]).toMatchObject({ collapseThreads: true });
+    rerender({ conversations: false, search: '' });
+    await waitFor(() => {
+      expect(mail.requests).toHaveLength(4);
+    });
+    expect(mail.requests[3]).toMatchObject({ collapseThreads: false });
+    rerender({ conversations: true, search: 'from:anna' });
+    await waitFor(() => {
+      expect(mail.requests).toHaveLength(5);
+    });
+    expect(mail.requests[4]).toMatchObject({ collapseThreads: false });
+  });
+
   it('shows a change at once, removes what leaves the folder and sends it', async () => {
     const mail = backend(['1', '2']);
     const { result } = renderHook(() => useMessageList(mail, folders, query, 0));

@@ -14,6 +14,8 @@ export interface ListQuery {
   mailboxId: string | null;
   search: string;
   unreadOnly: boolean;
+  /** Show a folder as conversations (one row per thread); a search always lists the messages themselves. Default: on. */
+  conversations?: boolean;
 }
 
 export const PAGE_SIZE = 50;
@@ -99,6 +101,7 @@ export class MessagePager {
     private readonly filter: Filter<EmailFilterCondition> | null,
     private readonly pageSize = PAGE_SIZE,
     private readonly pinnedFilter: Filter<EmailFilterCondition> | null = null,
+    private readonly collapseThreads = true,
   ) {}
 
   get items(): readonly Email[] {
@@ -130,7 +133,7 @@ export class MessagePager {
       ...(this.filter ? { filter: this.filter } : {}),
       position: this.position,
       limit: this.pageSize,
-      collapseThreads: true,
+      collapseThreads: this.collapseThreads,
     });
     this.total = query.total ?? this.total;
     this.position += query.ids.length;

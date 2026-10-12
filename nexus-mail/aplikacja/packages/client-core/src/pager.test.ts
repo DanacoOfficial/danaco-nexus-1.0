@@ -42,6 +42,12 @@ describe('MessagePager', () => {
     expect(api.requests[0]).toMatchObject({ filter: { inMailbox: 'inbox' }, collapseThreads: true });
   });
 
+  it('asks for single messages when the list is not shown as conversations', async () => {
+    const api = source(['1']);
+    await new MessagePager(api, null, 10, null, false).loadMore();
+    expect(api.requests[0]).toMatchObject({ collapseThreads: false });
+  });
+
   it('sends no filter for an unfiltered list and skips messages seen already', async () => {
     const api = source(['1', '2']);
     const pager = new MessagePager(api, null, 10);
