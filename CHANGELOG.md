@@ -5,6 +5,18 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Rozmowy Nexus Mail w pamięci konta, instalator bez podpisu, odciski Androida (12.10.2026)
+
+- **Rozmowy z Nexus Mail:** Nexus nie wymusza incognito dla żadnego źródła (`incognito` ustawia klient w
+  `POST /api/conversations`, domyślnie `false`); dokumentacja opisuje zapis rozmów Mail do wiedzy i pamięci konta.
+- **Umowa silnika:** `DPA.md` i rejestr czynności nie powołują się na standardową umowę powierzenia Anthropic;
+  rodzaj umowy dla silnika do oceny radcy prawnego. Pole wyboru w Home dotyczy Google, Stripe i OVH.
+- **Instalator Nexus Desktop:** `desktop/buduj.sh` bez certyfikatu buduje instalator bez podpisu (ostrzeżenie zamiast
+  odmowy), z certyfikatem podpisuje; bramka wydań dołącza niepodpisany instalator do wydania, a `/pobierz` serwuje go
+  także bez znacznika `podpisany` (APK nadal wymaga podpisu).
+- **Odciski Androida:** `deploy/android/dopisz-assetlinks.sh` dopisuje odciski certyfikatów pakietu (np.
+  `pl.danaco.nexusone`) do `assetlinks.json` etapu.
+
 ### Sekrety etapu poza projektem, umowy powierzenia, porządek w komentarzach (12.10.2026)
 
 - **Sekrety etapu:** klucze, tokeny i pliki `*.env` etapów leżą w katalogu sekretów

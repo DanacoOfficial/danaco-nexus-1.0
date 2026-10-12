@@ -509,8 +509,9 @@ funkcja, `konta.przestrzen(settings, sub)`, wołana zarówno przy sesji aplikacj
 pliki, wiedza (Qdrant) i katalog sesji CLI (pamięć rozmów) są wspólne per `sub` konta Home. Klient wpływa wyłącznie
 na `meta.zrodlo` rozmowy (rozróżnienie źródła w historii), nigdy na przestrzeń. Izolacja: każde zapytanie filtruje po
 `owner_id`, a rozmowa innego użytkownika zwraca 404. Trasa `/v1/assistant/{task}` należy do usługi asystenta Nexus Mail, która woła API Nexusa tokenem Home osoby; jej
-rozmowy są incognito (umowa asystenta): asystent czyta rozmowy, pliki i wiedzę konta, ale niczego do wiedzy nie
-zapisuje, a rozmowa znika po zadaniu. Osobnej pamięci modelu per klient nie ma (automatyczna pamięć CLI
+rozmowy zapisują się do wiedzy i pamięci konta jak rozmowy aplikacji Nexus (decyzja właściciela z 12.10.2026:
+bez incognito dla poczty). Nexus nie wymusza incognito dla żadnego źródła: `incognito` ustawia tylko klient w
+`POST /api/conversations` (domyślnie `false`), a `zrodlo` służy wyłącznie do oznaczenia rozmowy. Osobnej pamięci modelu per klient nie ma (automatyczna pamięć CLI
 jest wyłączona celowo); ewentualna trwała pamięć asystenta byłaby dodana per `owner_id`, nie per klient. Testy:
 `backend/tests/test_wspolna_przestrzen_asystenta.py`. Umowę `/v1/assistant/*` (Nexus Mail, Nexus One) opisuje
 [`nexus-one.md`](../integracje/nexus-one.md).

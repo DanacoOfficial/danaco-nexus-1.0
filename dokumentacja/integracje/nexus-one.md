@@ -363,7 +363,8 @@ link z hasłem bez Basic Auth 401, edycja Markdown na stronie linku w przegląda
 ### Jeden asystent na użytkownika
 
 Nexus One, Nexus Mail (usługa asystenta woła API Nexusa tokenem Home, zakres `nexus.assistant`; rozmowy Nexus Mail
-są incognito: asystent czyta konto, ale niczego nie zapisuje do wiedzy) i aplikacja Nexus rozmawiają z tym samym
+zapisują się do wiedzy i pamięci konta; Nexus nie wymusza incognito dla żadnego źródła, tryb wybiera klient polem
+`incognito`) i aplikacja Nexus rozmawiają z tym samym
 asystentem konta. Przestrzeń wyznacza `sub` tokenu (albo konto sesji) przez jedną funkcję `konta.przestrzen`, więc
 rozmowy, pliki, wiedza i katalog sesji CLI (pamięć rozmów) są wspólne dla wszystkich klientów tej osoby. Klient przekazuje
 tylko źródło rozmowy (`zrodlo`, np. przeglądarka albo poczta), które służy do rozróżnienia w historii, a nie do
@@ -547,5 +548,9 @@ ani nie zakłada kont próbnych.
   głównej `danaco-nexus.pl`, więc Android sprawdza plik właśnie tam: brama musi kierować
   `/.well-known/assetlinks.json` domeny głównej do API Nexusa (127.0.0.1:8930), tak jak
   `/.well-known/openid-configuration` — zadanie dla platformy; inne domeny aplikacji wymagają tej samej trasy.
-  Wpis `pl.danaco.nexusone` dopisuje właściciel po dostarczeniu odcisków (certyfikat podpisu z Google Play i klucz
-  APK); Nexus łączy go z odciskiem `pl.danaco.nexus` w jednej odpowiedzi, a przy rotacji klucza lista ma kilka odcisków.
+  Wpis `pl.danaco.nexusone` dopisuje krok sesji z rootem po wygenerowaniu klucza wydania APK (odcisk klucza wydania i
+  certyfikatu Play App Signing): `sudo -u danaco-nexus deploy/android/dopisz-assetlinks.sh pl.danaco.nexusone <odcisk>
+  [<odcisk>…]`. Odcisk klucza wydania daje `keytool -list -v -keystore <magazyn>.jks -alias <alias>` (wiersz `SHA256`),
+  odcisk Play App Signing — Google Play Console, sekcja podpisywania aplikacji. Skrypt waliduje 64 cyfry szesnastkowe,
+  zachowuje wpisane wcześniej odciski i zapisuje plik atomowo; wartości nie są wymyślane ani zapisane w repozytorium.
+  Nexus łączy wpis z odciskiem `pl.danaco.nexus` w jednej odpowiedzi, a przy rotacji klucza lista ma kilka odcisków.

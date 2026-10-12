@@ -126,7 +126,7 @@ cd desktop
 npm install
 npm test                     # node:test – klasyfikacja PowerShell, ścieżki, narzędzia
 npm run smoke                # test uruchomienia (raport JSON + zrzuty w %TEMP%\nexus-desktop-test\raport)
-npx electron-builder --win nsis    # bez certyfikatu odmawia (NEXUS_PODPIS_PFX); do prób: NEXUS_PODPIS_POMIN=1
+npx electron-builder --win nsis    # bez certyfikatu (NEXUS_PODPIS_PFX) buduje bez podpisu; NEXUS_PODPIS_POMIN=1 wymusza to także z certyfikatem
 # wynik: desktop\dist\Nexus-Desktop-Setup-<wersja>.exe (~110 MB)
 ```
 
@@ -168,18 +168,19 @@ Certyfikat to plik sekretu, nie wartość w zmiennej: `NEXUS_PODPIS_PFX` (PKCS#1
 `NEXUS_PODPIS_TSA` (domyślnie DigiCert, wystawca certyfikatu podaje własny). Po każdym podpisie
 `osslsigncode verify` i kontrola, że katalog zabezpieczeń nagłówka PE nie jest pusty.
 
-Bez certyfikatu `buduj.sh` odmawia z komunikatem „Brak certyfikatu podpisu (NEXUS_PODPIS_PFX)”,
-a bramka wydań pomija pulpit: w `pobieranie/MANIFEST.json` stoi wpis `pominiete` z powodem i `/pobierz` pokazuje
-instalator jako niedostępny. Instalator bez podpisu tylko jawnie: `desktop/buduj.sh --bez-podpisu`
-(hak pomija wtedy pliki; zmienna `NEXUS_PODPIS_POMIN=1` ustawia sam skrypt). Bezpośrednie
-`npx electron-builder --win nsis` bez certyfikatu kończy się tym samym komunikatem.
+Bez certyfikatu `buduj.sh` ostrzega („Brak certyfikatu podpisu (NEXUS_PODPIS_PFX)”) i buduje instalator bez
+podpisu (dozwolone, decyzja właściciela z 12.10.2026); bramka wydań dołącza go do wydania bez znacznika `podpisany`,
+a `/pobierz` go serwuje. Z certyfikatem instalator i pliki PE z budowy są podpisane. `desktop/buduj.sh --bez-podpisu`
+wymusza budowę bez podpisu mimo certyfikatu (hak pomija wtedy pliki; zmienną `NEXUS_PODPIS_POMIN=1` ustawia sam
+skrypt). Hak pomija pliki także wtedy, gdy `NEXUS_PODPIS_PFX` jest puste. Bez `NEXUS_PODPIS_WYDAWCA` aplikacja nie
+włącza automatycznych aktualizacji (sprawdzają podpis wydawcy).
 
 Zmiana z 11.10.2026: deinstalator i `elevate.exe`, które dotąd zostawały bez podpisu, przechodzą przez hak
 razem z resztą. Sprawdzone 29.09.2026 pełną budową z certyfikatem **próbnym** (samopodpisanym, bez znacznika
 czasu) dla poprzedniego, dwuetapowego skryptu; budowa z hakiem — do pierwszego uruchomienia z prawdziwym
 certyfikatem, bo jej nie uruchamiano.
 
-Do zakupu certyfikatu (decyzja właściciela: OV czy EV, wystawca) instalator jest **niepodpisany**. Przy pierwszym
+Do chwili, gdy certyfikat jest dostępny (OV czy EV, wystawca — poza kodem), instalator jest **niepodpisany**. Przy pierwszym
 uruchomieniu Windows SmartScreen pokaże „System Windows ochronił ten komputer” – trzeba kliknąć
 „Więcej informacji” → „Uruchom mimo to”. Certyfikat OV nie usuwa ostrzeżenia od razu (reputacja
 wydawcy rośnie z liczbą instalacji); EV usuwa je od pierwszego wydania. Instalacja jest
