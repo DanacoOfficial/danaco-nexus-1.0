@@ -31,6 +31,7 @@ import {
 import {
   type ComposeFields as ClientComposeFields,
   createClientTranslator,
+  LocalBlobs,
   sessionProtector,
 } from '@nexus-mail/client-core';
 import { PassphraseDialog } from './passphrase-dialog';
@@ -264,10 +265,12 @@ export function MailApp({
   const encryption = useMemo(() => {
     if (!ready) return null;
     const service = cryptoServiceFor(personalAccountId(ready));
+    // Files of a message to be encrypted stay in this tab and go to the server only inside the encrypted message.
+    const local = new LocalBlobs();
     const protect = sessionProtector({
       service,
       identities: () => identityList.current,
-      loadBlob: async (blobId) => {
+      loadBlob: local.loader(async (blobId) => {
         const response = await ready.client.download(
           ready.api.accountId,
           blobId,
@@ -275,12 +278,17 @@ export function MailApp({
           'application/octet-stream',
         );
         return new Uint8Array(await response.arrayBuffer());
-      },
+      }),
     });
     return {
       service,
+      local,
       protect: (fields: ComposeFields, mode: 'draft' | 'send') =>
         protect({ ...fields, attachments: fields.attachments ?? [] } as unknown as ClientComposeFields, mode),
+      autocrypt: (identityId: string) => {
+        const email = identityList.current.find((entry) => entry.id === identityId)?.email;
+        return email ? service.autocryptForPlain(email) : Promise.resolve(null);
+      },
     };
   }, [ready]);
 

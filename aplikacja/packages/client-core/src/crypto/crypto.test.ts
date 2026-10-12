@@ -15,7 +15,7 @@ import {
   textEntity,
   textOf,
 } from './mime.js';
-import { pgpDecrypt, pgpEncrypt, pgpGenerate, pgpSignDetached, pgpSummary, pgpVerifyDetached } from './pgp.js';
+import { pgpDecrypt, pgpEncrypt, pgpGenerate, pgpMicalg, pgpSignDetached, pgpSummary, pgpVerifyDetached } from './pgp.js';
 import { CryptoService } from './service.js';
 import { CryptoError } from './types.js';
 import { openVault, openWithPassphrase, sealWithPassphrase } from './vault.js';
@@ -156,6 +156,24 @@ describe('poprawki z debugowania', () => {
       'send',
     );
     expect(textOf(sealed?.message ?? new Uint8Array(0))).toContain('From: =?UTF-8?B?');
+  });
+
+  it('nagłówek Autocrypt w zwykłej wiadomości tylko za zgodą osoby', async () => {
+    const ring = new KeyRing(memory(), openVault, 'a1');
+    const crypto = new CryptoService({ ring, askPassphrase: () => Promise.resolve('dobre-haslo-1') });
+    await crypto.generate({ name: 'Anna', email: 'anna@x.pl', passphrase: 'dobre-haslo-1' });
+    expect(await crypto.autocryptForPlain('anna@x.pl')).toBeNull();
+    crypto.setAutocrypt(true);
+    const header = await crypto.autocryptForPlain('anna@x.pl');
+    expect(header).toContain('addr=anna@x.pl');
+    expect(header).not.toContain('\r\n');
+    expect(await crypto.autocryptForPlain('inny@x.pl')).toBeNull();
+  });
+
+  it('micalg podpisu PGP/MIME to skrót użyty w podpisie', async () => {
+    const pair = await pgpGenerate({ name: 'Anna', email: 'anna@x.pl', passphrase: 'dobre-haslo-1' });
+    const signature = await pgpSignDetached(bytesOf('x'), { armored: pair.privateKey, passphrase: 'dobre-haslo-1' });
+    expect(await pgpMicalg(signature)).toMatch(/^pgp-sha(256|384|512)$/);
   });
 
   it('adres, dla którego osoba ma klucz, nie wymaga wyszukiwania', async () => {

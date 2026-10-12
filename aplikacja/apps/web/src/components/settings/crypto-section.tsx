@@ -498,6 +498,17 @@ export function CryptoSection({ locale, mail, email, keyAccountId }: SettingsCon
         </ul>
       )}
       <KeyMaker translator={translator} accountId={accountId} email={email} onProblem={setProblem} />
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={state.autocrypt}
+          onChange={(event) => {
+            service.setAutocrypt(event.target.checked);
+          }}
+        />
+        {t('crypto.autocrypt')}
+      </label>
+      <p className="text-muted">{t('crypto.autocryptHint')}</p>
       <p role="status" className="text-muted">
         {state.unlocked.length > 0 ? t('crypto.unlocked', { count: state.unlocked.length }) : t('crypto.locked')}
       </p>

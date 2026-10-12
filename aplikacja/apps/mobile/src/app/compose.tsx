@@ -20,6 +20,7 @@ import {
   ComposeSession,
   describeError,
   type HumanError,
+  LocalBlobs,
   mailboxWithRole,
   seedToFields,
   sessionProtector,
@@ -122,6 +123,7 @@ export default function ComposeScreen() {
       if (draftId) composer.adopt(draftId);
       const core = await account.client.connect().catch(() => null);
       const queued = crypto.randomUUID();
+      const local = new LocalBlobs();
       const created = new ComposeSession(
         {
           composer,
@@ -152,7 +154,8 @@ export default function ComposeScreen() {
           protect: sessionProtector({
             service: cryptoService(ownAccount),
             identities: () => identities,
-            loadBlob: async (blobId) => {
+            // Files of an encrypted message stay on the phone; only a blob never seen here is downloaded.
+            loadBlob: local.loader(async (blobId) => {
               const response = await account.client.download(
                 account.mail.accountId,
                 blobId,
@@ -160,8 +163,14 @@ export default function ComposeScreen() {
                 'application/octet-stream',
               );
               return new Uint8Array(await response.arrayBuffer());
-            },
+            }),
           }),
+          local,
+          // With the agreement of the person, an ordinary message carries the public key (Autocrypt).
+          autocrypt: (identityId) => {
+            const email = identities.find((entry) => entry.id === identityId)?.email;
+            return email ? cryptoService(ownAccount).autocryptForPlain(email) : Promise.resolve(null);
+          },
           maxUploadBytes: core?.capabilities['urn:ietf:params:jmap:core'].maxSizeUpload ?? 25 * 1024 * 1024,
         },
         fields,
