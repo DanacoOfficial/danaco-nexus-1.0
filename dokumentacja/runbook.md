@@ -196,7 +196,7 @@ ma te same bajty, co ma odbiorca, i jest inny niż sekrety pozostałych tras.
 |---|---|
 | 200, 202, 204 | dostarczone |
 | 401, 403, inne kody, błąd połączenia | ponowienie po 1, 10 i 60 minutach, potem co godzinę |
-| 409 (na przykład `legal-hold` skrzynki w Mail) | wstrzymanie: ponowienie raz na dobę, bez alarmu |
+| 409 (na przykład `legal-hold` skrzynki w Mail: reszta konta usunięta, zostaje skrzynka) | wstrzymanie: ponowienie raz na dobę do zdjęcia blokady, bez alarmu; po zdjęciu Mail usuwa skrzynkę i potwierdza |
 | 400, 404, 410, 422 | odmowa trwała: wpis „odrzucone”, kontrola zwraca kod 1; po poprawie odbiorcy `ponow` próbuje jeszcze raz |
 
 ### 6.2 Zachowanie danych po braku opłaty

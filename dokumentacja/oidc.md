@@ -85,7 +85,7 @@ Wykaz klientów jest w kodzie (`oidc/klienci.py`), nie w bazie.
 | `nexus-one-desktop` | Nexus One (komputer) | `<wystawca>/oauth/nexus-one/callback` |
 | `nexus-one-android` | Nexus One (Android) | `<wystawca>/oauth/nexus-one/android` |
 | `nexus-web` | Nexus (witryna) | `<adres aplikacji>/api/auth/home/powrot` z `NEXUS_HOME_ADRESY_APLIKACJI`; wylogowanie także na `/` |
-| `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`, `nexus-mail-mobile` | Nexus Mail | z `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` (JSON `{"<client_id>": {"powrot": […], "wylogowanie": […]}}`) |
+| `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`, `nexus-mail-desktop`, `nexus-mail-mobile` | Nexus Mail (przeglądarka, skrzynki, administracja, komputer, telefon) | z `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` (JSON `{"<client_id>": {"powrot": […], "wylogowanie": […]}}`) |
 
 Adresy `redirect_uri` i `post_logout_redirect_uri` porównuje się dokładnie z wykazem etapu. Klient bez
 adresów (na przykład Nexus Mail bez wpisu w konfiguracji etapu) dostaje błąd żądania logowania.

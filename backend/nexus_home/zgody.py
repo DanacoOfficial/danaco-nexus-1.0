@@ -21,16 +21,16 @@ from nexus_home.models.zgody import PortalZgoda
 TRESC_REGULAMIN = "Akceptuję regulamin i politykę prywatności."
 #: Brzmienie pola wyboru przy zakładaniu konta (każda ścieżka rejestracji, także z aplikacji Nexus Mail
 #: i Nexus One, które odsyłają do Nexus Home). Obejmuje warunki świadczenia usługi z umowami powierzenia
-#: przetwarzania danych Anthropic, Google, Stripe i OVH. Klienci biorą brzmienie z ``GET /api/konto/stan``.
+#: przetwarzania danych Google, Stripe i OVH. Klienci biorą brzmienie z ``GET /api/konto/stan``.
 TRESC_REJESTRACJA = (
     "Akceptuję regulamin, politykę prywatności i warunki świadczenia usługi, w tym umowy powierzenia "
-    "przetwarzania danych z podmiotami przetwarzającymi: Anthropic, Google, Stripe i OVH."
+    "przetwarzania danych z podmiotami przetwarzającymi: Google, Stripe i OVH."
 )
 #: Osobny wpis w rejestrze zgód: co dokładnie dotyczy powierzenia (wykaz i zakres jest w regulaminie,
 #: rozdział 14, i w polityce prywatności, rozdział 6).
 TRESC_POWIERZENIE = (
     "Akceptuję standardowe umowy powierzenia przetwarzania danych osobowych podmiotów przetwarzających: "
-    "Anthropic (silnik asystenta), Google (usługa mowy), Stripe (płatności) i OVH (serwer), "
+    "Google (usługa mowy), Stripe (płatności) i OVH (serwer), "
     "wskazane w regulaminie."
 )
 TRESC_NATYCHMIASTOWE = (
