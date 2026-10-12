@@ -77,7 +77,9 @@ Dwa sposoby dają tę samą decyzję (`dostep.ocen_dostep`).
 
 Odpowiedź niesie `sub`, `aplikacja`, `dostep` (bool), `powod` (`konto_nieznane`, `konto_nieaktywne` albo
 `null`), `konto_aktywne`, `plan`, `nexus_active`, `nexus_uslugi`, `nexus_krotnosc_agenta`, `aplikacje`,
-`email`, `email_verified`, `name`; `grupa` jest zawsze `null`. Odpowiedzi mają `Cache-Control: no-store`.
+`email`, `email_verified`, `name`, `powierzenie`; `grupa` jest zawsze `null`. Pole `powierzenie` to akceptacja umów powierzenia
+przetwarzania danych z rejestru zgód — `{wersja_regulaminu, wersja_polityki, at}` (czas ISO 8601) — albo `null`, gdy konto jej
+nie ma (konto startowe, przeniesione z Nexusa, założone przed wprowadzeniem pola) albo jest nieznane. Odpowiedzi mają `Cache-Control: no-store`.
 Token z unieważnionej rodziny albo z konta zablokowanego daje 401.
 
 Pole `plan` to kod planu z asystentem albo `null`. Plan nadawany ręcznie `pro_goscinny` występuje w nim
