@@ -56,7 +56,7 @@ function Retention({ client, organization, t, onError, onSaved }: SavingPanelPro
 
 /**
  * Policies of the organization: mail retention (independent of the plan) and a pointer to Nexus Home, which owns
- * the sign-in rules of accounts (ADR-0031). Sending and receiving limits do not exist (decision 37).
+ * the sign-in rules of accounts (ADR-0031). Sending and receiving limits do not exist (ADR-0107).
  */
 export function PolicyPanel(props: SavingPanelProps & { homeAccountUrl: string }) {
   const { t, homeAccountUrl } = props;

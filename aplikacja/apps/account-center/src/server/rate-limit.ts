@@ -13,7 +13,7 @@ export interface Limit {
 
 /**
  * Limits of the checks that make the platform look up a person's DNS: adding a domain and verifying it. They
- * protect the platform from abuse; they are no limit of using mail (decision 37).
+ * protect the platform from abuse; they are no limit of using mail (ADR-0107).
  */
 export const ATTEMPT_LIMITS = {
   domain: { name: 'domain:session', points: 30, windowSeconds: 3_600 },

@@ -61,7 +61,7 @@ const session = (request: Request) => readCookie(request.headers.get('cookie'), 
 
 /**
  * `GET /api/mailboxes` — the signed-in person's mailboxes and the domains offered to them. Mailboxes are not
- * created here: the account and its `@nexus.mail.pl` mailbox begin at registration in Nexus Home (decisions 33, 34).
+ * created here: the account and its `@nexus.mail.pl` mailbox begin at registration in Nexus Home (ADR-0105).
  */
 export function mailboxes(request: Request): Promise<Response> {
   const {

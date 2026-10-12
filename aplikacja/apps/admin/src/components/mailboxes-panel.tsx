@@ -17,7 +17,7 @@ const lines = (text: string) =>
 
 /**
  * One existing mailbox: space used, sending on or off, legal hold, aliases and deletion. Limits and the quota
- * follow from the plan of the account (decision 37) and are neither shown nor edited here.
+ * follow from the plan of the account (ADR-0107) and are neither shown nor edited here.
  */
 function MailboxCard({
   mailbox,
