@@ -22,10 +22,18 @@ afterEach(async () => {
   await h.app.close();
 });
 
+const sync = async () =>
+  (await api().post('/v1/mailboxes/maintenance/sync-accounts').set(h.auth).expect(200)).body as {
+    checked: number;
+    removed: number;
+    held: number;
+    failed: number;
+  };
+
 const createFor = (sub: string, body: Record<string, unknown>) =>
   api().post(`/v1/service/accounts/${sub}/mailbox`).set(home).send(body);
 
-describe('personal mailbox for a Nexus Home account (decisions 33, 34, 37)', () => {
+describe('personal mailbox for a Nexus Home account', () => {
   it('creates <nazwa>@domain without a quota, a throttle list or a probation period', async () => {
     const created = await createFor(SUB, { nazwa: 'Ewa.Nowak', nazwa_wyswietlana: 'Ewa Nowak' }).expect(201);
     expect(created.body).toEqual({ id: expect.any(String), adres: 'ewa.nowak@example.com', sub: SUB });
@@ -89,7 +97,7 @@ describe('personal mailbox for a Nexus Home account (decisions 33, 34, 37)', () 
   });
 });
 
-describe('account events of Nexus Home (decisions 35, 36)', () => {
+describe('account events of Nexus Home', () => {
   const send = (body: Record<string, unknown>, headers: Record<string, string> = events) =>
     api().post('/wewnetrzne/zdarzenia-konta').set(headers).send(body);
   const deleted = (sub = SUB) => ({
@@ -182,24 +190,69 @@ describe('account events of Nexus Home (decisions 35, 36)', () => {
     await send(deleted(randomUUID())).expect(200);
   });
 
-  it('keeps the address reserved after the deletion and answers 409 under a legal hold', async () => {
+  it('keeps the address reserved after the deletion', async () => {
+    const created = await createFor(SUB, { nazwa: 'ewa.nowak' }).expect(201);
+    await send(deleted()).expect(200);
+    expect(h.stalwart.accounts.has(created.body.id)).toBe(false);
+    const again = await createFor(randomUUID(), { nazwa: 'ewa.nowak' }).expect(409);
+    expect(again.body.type).toContain('adres_zajety');
+  });
+
+  it('removes all but the mailbox under legal hold, answers 409 until the hold is lifted, then removes it', async () => {
     const created = await createFor(SUB, { nazwa: 'ewa.nowak' }).expect(201);
     await api()
       .put(`/v1/mailboxes/${created.body.id}/legal-hold`)
       .set(h.auth)
       .send({ enabled: true })
       .expect(200);
-    const refused = await send(deleted()).expect(409);
-    expect(refused.body.type).toContain('legal-hold');
-    expect(h.stalwart.accounts.size).toBe(1);
+    await h.pool.query(
+      `INSERT INTO push_devices (id, owner_subject, platform, token, device_client_id, secret_hash)
+       VALUES ($1, $2, 'android', 'tok', 'dev-1', 'hash')`,
+      [randomUUID(), SUB],
+    );
+    await h.pool.query(
+      "INSERT INTO wkd_keys (address, domain, hash, owner_subject, public_key) VALUES ('ewa.nowak@example.com', 'example.com', 'hash', $1, 'k')",
+      [SUB],
+    );
+    await h.pool.query('INSERT INTO booking_grants (owner_subject) VALUES ($1)', [SUB]);
+
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const refused = await send(deleted()).expect(409);
+      expect(refused.body.type).toContain('legal-hold');
+    }
+
+    // The mailbox stays with its mail; what belongs to the other functions of the account is gone.
+    expect(h.stalwart.accounts.has(created.body.id)).toBe(true);
+    for (const table of ['push_devices', 'wkd_keys', 'booking_grants']) {
+      expect((await h.pool.query(`SELECT * FROM ${table} WHERE owner_subject = $1`, [SUB])).rows).toEqual([]);
+    }
+    expect(
+      (await api().get('/v1/mailboxes').query({ owner: SUB }).set(h.auth).expect(200)).body,
+    ).toHaveLength(1);
+    // Nothing was removed, so the repeats left no record.
+    expect((await h.pool.query("SELECT * FROM audit_log WHERE action = 'account.purge'")).rows).toEqual([]);
+
     await api()
       .put(`/v1/mailboxes/${created.body.id}/legal-hold`)
       .set(h.auth)
       .send({ enabled: false })
       .expect(200);
     await send(deleted()).expect(200);
+    expect(h.stalwart.accounts.size).toBe(0);
     const again = await createFor(randomUUID(), { nazwa: 'ewa.nowak' }).expect(409);
     expect(again.body.type).toContain('adres_zajety');
+  });
+
+  it('gives the address back to the pool when its reservation ends', async () => {
+    await createFor(SUB, { nazwa: 'ewa.nowak' }).expect(201);
+    await send(deleted()).expect(200);
+    expect((await h.pool.query('SELECT address FROM released_addresses')).rows).toHaveLength(1);
+    await sync();
+    expect((await h.pool.query('SELECT address FROM released_addresses')).rows).toHaveLength(1);
+    h.now.value = new Date(h.now.value.getTime() + 366 * 24 * 60 * 60 * 1000);
+    await sync();
+    expect((await h.pool.query('SELECT address FROM released_addresses')).rows).toEqual([]);
+    await createFor(randomUUID(), { nazwa: 'ewa.nowak' }).expect(201);
   });
 
   it('leaves the mailbox and its mail when data above the free plan is to be removed', async () => {

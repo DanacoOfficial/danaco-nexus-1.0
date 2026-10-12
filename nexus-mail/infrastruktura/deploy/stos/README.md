@@ -32,6 +32,7 @@
 
 1. [Przeznaczenie](#1-przeznaczenie)
 2. [Kto korzysta](#2-kto-korzysta)
+   - [2.1 Trasy bramy etapu](#21-trasy-bramy-etapu)
 3. [Wersja](#3-wersja)
 4. [Instalacja etapu](#4-instalacja-etapu)
    - [4.1 Sekrety etapu produkcyjnego (`…/nexus-mail/production/`)](#41-sekrety-etapu-produkcyjnego-nexus-mailproduction)
@@ -62,6 +63,25 @@ Administrator hosta (konto `admin`, root) i skrypty wydań.
 
 Obie nakładki idą z `compose.host.yaml` (sekrety z `SECRETS_DIR`, dane w `DATA_DIR`, obrazy wersji). Porty
 na 127.0.0.1: produkcja 8910–8917, przedsionek 8900–8908 (`<etap>.env`); porty 8917 i 8908 należą do asystenta (`PORT_ASSISTANT`).
+
+Usługa asystenta dochodzi do etapu, gdy `<etap>.env` ma `NEXUS_API_URL` (`stack.sh` dołącza wtedy `compose.host-assistant.yaml`, a test dymny sprawdza jej `/health`):
+produkcja `https://danaco-nexus.pl`, przedsionek `https://test.danaco-nexus.pl`. Obie bramy przekazują `/api/conversations` i `/api/runs` z tokenem Bearer do aplikacji Nexus.
+
+### 2.1 Trasy bramy etapu
+
+Brama (`repozytorium/platforma/caddy`, fragment `(danaco-nexus-mail)`) musi kierować publiczne ścieżki hosta poczty do tych usług; wzorem jest `compose/caddy/Caddyfile`.
+Ścieżki spoza tabeli trafiają do webmaila.
+
+| Ścieżka | Usługa | Port produkcji | Port przedsionka |
+|---|---|---|---|
+| `/jmap*`, `/.well-known/jmap`, `/dav/*`, `/.well-known/caldav`, `/.well-known/carddav` | serwer poczty (Stalwart) | 8080 (host) | 8907 |
+| `/v1/me/mail-token`, `/v1/auth/backchannel-logout`, `/v1/me/push-devices*`, `/v1/push/receive/*`, `/v1/me/proxy/*`, `/v1/me/openpgp-keys*`, `/desktop-releases/*` | płaszczyzna sterowania | 8913 | 8903 |
+| `/v1/assistant/*` | asystent | 8917 | 8908 |
+| `/ustawienia*` | ustawienia (Account Center) | 8911 | 8901 |
+| `/admin*` | portal administratora | 8912 | 8902 |
+| pozostałe | webmail | 8910 | 8900 |
+
+Przedsionek chroni hasło, ale ruch z tokenem Bearer na `/v1/*` i `/jmap*` ma przechodzić bez niego (decyzja właściciela z 12.10.2026; klienci natywni nie mogą wysłać dwóch nagłówków `Authorization`). Sprawdzenie: `curl -sI -H 'Authorization: Bearer x' https://test-poczta.danaco-nexus.pl/jmap/session` nie może zwracać `www-authenticate: Basic`.
 
 ---
 
@@ -177,7 +197,7 @@ Wszystko poniżej wykonuje administrator; nic z tego nie jest uruchamiane przez 
 element zewnętrzny poza pozycjami z [rejestru blokad](../../../dokumentacja/blokady.md).
 
 1. **Decyzje przed pracą**: POP3S, ManageSieve i IMAP 143 są częścią Definicji Ukończenia (włączone w planie hosta); antywirus
-   wymaga zatwierdzenia pakietu `clamav-milter` przez właściciela; zakres kont Home (MFA, captcha) to zadania bezpieczeństwa.
+   wymaga zatwierdzenia pakietu `clamav-milter` przez właściciela; drugi składnik logowania, klucze dostępu i captcha należą do Nexus Home.
 2. **Nexus Home produkcyjny**: klucz aplikacji i wpisy klientów z tabel wyżej, restart `danaco-nexus-home.service`; kontrola:
    `GET https://danaco-nexus.pl/oauth/authorize?client_id=nexus-mail-web…` nie może dawać 400 (sprawdza to `scenariusz_poczty.py`).
 3. **Sekrety i dane**: `sudo zaloz-etap.sh produkcja --wlasciciele <sub>,…`.
@@ -188,7 +208,8 @@ element zewnętrzny poza pozycjami z [rejestru blokad](../../../dokumentacja/blo
 5. **Hasła aplikacji kont systemowych**: dla `noreply@danaco-nexus.pl` (poczta systemowa Nexusa, `poczta-systemowa.json`) i
    pozostałych używanych kont — zanim katalog tokenów stanie się domyślny, hasła przestają działać.
 6. **Wydanie**: `zbuduj.sh nexus-mail`, `wypchnij.sh nexus-mail przedsionek`, `wypchnij.sh nexus-mail produkcja`, potem
-   `systemctl enable --now danaco-nexus-mail@produkcja` (instancji jeszcze nie ma; szablon jest zainstalowany).
+   `systemctl enable --now danaco-nexus-mail@produkcja` (instancji jeszcze nie ma; szablon jest zainstalowany). Instancja `danaco-nexus-mail@przedsionek` działa,
+   ale nie jest włączona (`systemctl is-enabled` → `disabled`), więc po restarcie serwera przedsionek nie wstanie: `systemctl enable danaco-nexus-mail@przedsionek`.
 7. **Domeny w płaszczyźnie sterowania**: `POST /v1/domains` dla `danaco-nexus.pl` i `nexus.mail.pl` (przejęcie domen razem z kluczami
    DKIM `r202609` i `e202609`), `PLATFORM_OWNERS`, pierwsza organizacja z portalu.
 8. **Serwer poczty hosta, etap końcowy**: `zastosuj.sh --recovery` — katalog tokenów poczty jako domyślny, konta bez poświadczeń.
@@ -208,7 +229,7 @@ element zewnętrzny poza pozycjami z [rejestru blokad](../../../dokumentacja/blo
 ## 6. Sondy i alarmy
 
 Host poczty: `danaco-poczta-sondy.timer` (porty, TLS, kolejka, dysk, co 15 minut) i `danaco-poczta-listy.timer` (DNSBL, raz na
-dobę), z powiadomieniem przez `OnFailure=` (`nexus/deploy/poczta`). Stos: widok monitoringu w portalu administratora
+dobę), z powiadomieniem przez `OnFailure=` (`nexus/deploy/poczta`). Na hoście są dziś tylko jednostki certyfikatu i dzienników (`systemctl list-unit-files 'danaco-poczta*'`); jednostki sond i list dodaje `sudo deploy/poczta/instaluj.sh` w repozytorium Nexusa, alarmy idą na `support@danaco-nexus.pl`. Stos: widok monitoringu w portalu administratora
 (`GET /v1/platform/monitoring`), a w pełnym Compose reguły `compose/observability/alerts.yml`.
 
 Serwer poczty hosta (produkcja): katalog tokenów poczty jako domyślny katalog `danaco-poczta`, konta systemowe

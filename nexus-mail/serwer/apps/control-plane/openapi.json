@@ -3755,7 +3755,7 @@
             "description": "Wrong secret."
           },
           "409": {
-            "description": "legal-hold: a mailbox is under legal hold; Home repeats the event."
+            "description": "legal-hold: a mailbox is under legal hold and stays, the rest of the account is removed; Home repeats the event."
           },
           "422": {
             "description": "Unknown event or missing field."

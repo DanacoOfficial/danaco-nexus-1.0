@@ -115,7 +115,7 @@ export class MailboxesController {
 
 /**
  * Mailboxes of the signed-in person (Account Center, ADR-0022). The owner is the token's subject. A person does
- * not create the personal mailbox here: Nexus Home does it with the account (ADR-0100, decisions 33 and 34).
+ * not create the personal mailbox here: Nexus Home does it with the account (ADR-0100).
  */
 @ApiTags('me')
 @ApiBearerAuth()

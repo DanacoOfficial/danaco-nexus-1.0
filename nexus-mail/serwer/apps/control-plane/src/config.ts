@@ -81,7 +81,7 @@ const fields = z.object({
         .filter(Boolean),
     )
     .pipe(z.array(secret)),
-  /** Domain of the personal addresses of Nexus Home accounts: `<login>@<domain>` (decision 33 of the owner). */
+  /** Domain of the personal addresses of Nexus Home accounts: `<login>@<domain>` (ADR-0100). */
   PERSONAL_MAIL_DOMAIN: z
     .string()
     .min(3)

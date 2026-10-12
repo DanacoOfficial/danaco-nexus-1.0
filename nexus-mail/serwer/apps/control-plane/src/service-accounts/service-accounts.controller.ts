@@ -18,7 +18,7 @@ import { z } from 'zod';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { ControlPlaneStore } from '../database/store.js';
 import { Actor, BodySchema, parse } from '../http.js';
-import { AccountPurgeService } from '../mailboxes/account-purge.service.js';
+import { AccountPurgeService, legalHoldKept } from '../mailboxes/account-purge.service.js';
 import { MailboxesService } from '../mailboxes/mailboxes.service.js';
 import { DomainProblem } from '../problem.js';
 import { HomeEventGuard, HomeServiceGuard } from '../service-auth.js';
@@ -43,7 +43,7 @@ function requireSubject(subject: string): string {
 }
 
 /**
- * Creation of the personal mailbox for Nexus Home (ADR-0100, decisions 33 and 34). Home owns the account and
+ * Creation of the personal mailbox for Nexus Home (ADR-0100). Home owns the account and
  * calls this once at registration; the bearer token is `HOME_SERVICE_TOKENS`. The gateway does not publish the
  * route (loopback only).
  */
@@ -59,20 +59,22 @@ export class ServiceAccountsController {
 
   /**
    * Removes the mailbox and every other trace of an account Home did not save after all (the same code as the
-   * event `konto_usuniete`, ADR-0102). 204 also for an account without data; 409 `legal-hold` under a hold.
+   * event `konto_usuniete`, ADR-0102). 204 also for an account without data; 409 `legal-hold` when a mailbox
+   * under hold stays (the rest is removed, ADR-0110).
    */
   @Delete(':sub')
   @HttpCode(204)
   @ApiOperation({ summary: 'Removes the data of an account Home did not save (idempotent)' })
   async removeAccountData(@Param('sub') sub: string, @Actor() actor: string): Promise<void> {
-    await this.purge.purge(requireSubject(sub), actor, { releaseUnused: true });
+    const removed = await this.purge.purge(requireSubject(sub), actor, { releaseUnused: true });
+    if (removed.held > 0) throw legalHoldKept();
   }
 
   /**
    * Creates `<nazwa>@nexus.mail.pl` for the account: 201 with the mailbox, or 200 with the existing one when the
    * account already has a mailbox of that name. 409 `konto_ma_skrzynke` when it has one of another name,
    * 409 `adres_zajety` when the address belongs to someone else or is reserved, 422 `nazwa_niezgodna` when the
-   * name breaks the address rules. No quota depends on the plan and no sending limit is set (decision 37).
+   * name breaks the address rules. No quota depends on the plan and no sending limit is set (ADR-0101).
    */
   @Post(':sub/mailbox')
   @ApiOperation({
@@ -168,7 +170,8 @@ export class AccountEventsController {
   @ApiResponse({ status: 401, description: 'Wrong secret.' })
   @ApiResponse({
     status: 409,
-    description: 'legal-hold: a mailbox is under legal hold; Home repeats the event.',
+    description:
+      'legal-hold: a mailbox is under legal hold and stays, the rest of the account is removed; Home repeats the event.',
   })
   @ApiResponse({ status: 422, description: 'Unknown event or missing field.' })
   @BodySchema(AccountEventSchema)
@@ -179,10 +182,11 @@ export class AccountEventsController {
     }
     const event = parsed.data;
     if (event.zdarzenie === 'konto_usuniete') {
-      // Everything of the account goes at once, the audit log included (decision 35). A legal hold answers 409
-      // and Home tries again, because the removal is an obligation.
+      // Everything of the account goes at once, the audit log included. A mailbox under legal hold stays and
+      // the answer is 409: Home tries again, because the removal is an obligation (ADR-0110).
       const removed = await this.purge.purge(event.sub, actor);
       this.logger.log({ event: 'account-event', id: event.id, kind: event.zdarzenie, ...removed });
+      if (removed.held > 0) throw legalHoldKept();
     } else {
       // The free plan includes the mailbox and its mail and Nexus Mail holds no paid data: nothing is removed.
       await this.store.audit({ actor, action: 'account.over-plan-data', target: 'account' });

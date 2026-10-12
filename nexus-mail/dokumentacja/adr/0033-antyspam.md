@@ -32,11 +32,12 @@ dochodzić bez opóźnienia, a ochronę przed spamem dają uwierzytelnianie nada
 
 ## Dopisek z 11.10.2026 (A2): stan Bayesa i DNSBL, greylisting, ARC
 
-- **Bayes i DNSBL** działają na ustawieniach domyślnych Stalwarta. Plan nie ustawia ich jawnie, a repozytorium nie ma testu, który potwierdzałby
-  uczenie klasyfikatora ani odpytywanie list; potwierdzenie na żywym serwerze jest wpisem w `dokumentacja/blokady.md`.
+- **Klasyfikator spamu i DNSBL** działają na ustawieniach domyślnych Stalwarta. Plan nie ustawia ich jawnie. Schemat wydania 0.16.24 potwierdza, że klasyfikator jest włączony
+  (model FTRL z haszowaniem cech), uczy się z książki adresowej, odpowiedzi i pułapek i trenuje co 12 godzin po zebraniu co najmniej 100 próbek każdego rodzaju (ADR-0111).
+  Odpytywanie list DNSBL zależy od zestawu serwerów z reguł `spam-filter` v3.0.2 i jest do potwierdzenia na żywym serwerze (`dokumentacja/blokady.md`); repozytorium nie ma testu,
+  który to sprawdza.
 - **Greylisting wyłączony** jest wariantem wykonawców uzasadnionym powyżej, a nie decyzją właściciela. Zlecenie (F4) wymienia greylisting; odstępstwo
   wymaga potwierdzenia właściciela (ścieżka „analiza, tabela, wybór, ADR” z rozdz. 11 zlecenia). Przy zmianie decyzji wystarczy
   `SPAM_GREYLIST_MINUTES` (pole `greylistFor` w `SP/plan.ts`).
-- **ARC**: plan włącza tylko weryfikację łańcucha (`SenderAuth.arcVerify`). Pieczętowania ARC wiadomości przekazywanych (listy, przekierowania Sieve) nie
-  skonfigurowano: nazwy obiektów pieczętowania w schemacie Stalwarta 0.16.24 nie zostały potwierdzone na serwerze (wpis w `dokumentacja/blokady.md`),
-  a wpisanie niepotwierdzonego obiektu mogłoby odrzucić cały plan przy nakładaniu. Do czasu potwierdzenia Nexus Mail nie pieczętuje ARC.
+- **ARC**: plan włącza tylko weryfikację łańcucha (`SenderAuth.arcVerify`). Schemat Stalwarta 0.16.24 nie ma obiektu pieczętowania ARC, więc Nexus Mail nie pieczętuje
+  wiadomości przekazywanych (listy, przekierowania Sieve); potwierdzono to na schemacie wydania (ADR-0111). Pieczętowanie wymagałoby nowszego wydania serwera.

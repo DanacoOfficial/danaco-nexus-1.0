@@ -9,8 +9,8 @@
 ## Kontekst
 
 Do tej pory osoba z kontem Nexus Home wchodziła do Account Center, wybierała nazwę i domenę, sprawdzała dostępność adresu na żywo i zakładała skrzynkę
-(z CAPTCHA, limitami na adres sieciowy, sesję i przeglądarkę). Decyzja 33 zmienia model: konto zaczyna się w Nexus Home, a przy rejestracji powstaje konto z adresem
-`*@nexus.mail.pl`, które jest jednocześnie kontem użytkownika, skrzynką e-mail i kontem przeglądarki Nexus One. Decyzja 34: rejestracja z aplikacji Nexus Mail (web, desktop,
+(z CAPTCHA, limitami na adres sieciowy, sesję i przeglądarkę). Decyzja właściciela z 12.10.2026 zmienia model: konto zaczyna się w Nexus Home, a przy rejestracji powstaje konto z adresem
+`*@nexus.mail.pl`, które jest jednocześnie kontem użytkownika, skrzynką e-mail i kontem przeglądarki Nexus One. Rejestracja z aplikacji Nexus Mail (web, desktop,
 mobile) jest tą samą rejestracją konta Nexus Home; skrzynki nie zakłada się osobno ani w Account Center, ani w aplikacji Nexus. CAPTCHA jest w Home.
 
 ## Rozważone warianty

@@ -108,7 +108,7 @@ i sesje; liczby w nawiasach to porty usług w sieci Compose.
 | Przyjęcie poczty | MX → Stalwart (SPF, DKIM, DMARC, reguły antyspamowe, milter ClamAV) → Sieve użytkownika → skrzynka; webhook do control-plane zapisuje ślad (bez treści) |
 | Wysyłka | klient (JMAP `EmailSubmission` albo SMTP 587/465) → podpis DKIM (RSA i Ed25519) → doręczenie do MX odbiorcy; wobec STARTTLS, MTA-STS i DANE odbiorcy działa domyślne zachowanie Stalwarta; bez limitów ilości poczty zależnych od planu |
 | Rejestracja | konto w Nexus Home (także z aplikacji Nexus Mail) → Home woła control-plane → skrzynka `<login>@nexus.mail.pl` → logowanie kontem Home do webmaila |
-| Usunięcie konta | Home wysyła zdarzenie `konto_usuniete` → control-plane usuwa skrzynkę i dane konta od razu; gdy skrzynka jest pod blokadą prawną, usunięcie czeka (odpowiedź 409), a Home ponawia zdarzenie, aż administrator zdejmie blokadę |
+| Usunięcie konta | Home wysyła zdarzenie `konto_usuniete` → control-plane usuwa skrzynkę i dane konta od razu; skrzynka pod blokadą prawną zostaje (odpowiedź 409, [ADR-0110](../adr/0110-blokada-prawna-przy-usunieciu-konta.md)), reszta konta znika od razu, a Home ponawia zdarzenie, aż administrator zdejmie blokadę i skrzynka zniknie |
 | Czas rzeczywisty | JMAP push (EventSource) do webmaila i desktopu |
 
 Diagramy sekwencji: [sekwencje](sequences.md).

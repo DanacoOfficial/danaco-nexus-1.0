@@ -114,7 +114,7 @@ Ręczne zmiany w WebUI zostaną nadpisane przy następnym starcie — to zamierz
 | Nowy administrator portalu | Role, nadanie roli w organizacji (owner, admin, helpdesk, auditor) | każda zmiana w audycie; właściciele platformy: `PLATFORM_OWNERS` ([wdrożenie](deployment.md), rozdział „Instalacja Compose”) |
 | Konto przejęte albo spam z konta | Użytkownicy, Skrzynki, „Wstrzymaj wysyłkę” (helpdesk lub wyżej) | zapis w audycie; właściciel zmienia hasło i wylogowuje obce urządzenia w panelu konta Nexus Home (drugi składnik logowania to zakres Home); zakładka „Ślad wiadomości” pokazuje, co wyszło |
 | Grupa (lista dystrybucyjna) w domenie organizacji | Domeny, „Grupy” przy domenie (admin lub owner) | tylko domeny zweryfikowane (rekordy DNS na miejscu) |
-| Blokada prawna (legal hold) | Użytkownicy, Skrzynki, „Zabezpiecz (legal hold)” (admin lub owner, `policies.write`) | skrzynki i jej poczty nie da się usunąć, także przy usunięciu konta, do zdjęcia blokady |
+| Blokada prawna (legal hold) | Użytkownicy, Skrzynki, „Zabezpiecz (legal hold)” (admin lub owner, `policies.write`) | skrzynki i jej poczty nie da się usunąć, także przy usunięciu konta (reszta konta jest wtedy usunięta, a skrzynka znika po zdjęciu blokady), do zdjęcia blokady |
 | Retencja poczty | Zasady, „Retencja poczty (dni, puste = bez limitu)” | dobowe zadanie `apply-retention` usuwa wiadomości starsze niż N dni ze skrzynek domen organizacji; skrzynki pod blokadą pomija ([ADR-0028](adr/0028-retencja-poczty.md)); usunięcie jest nieodwracalne |
 | Aliasy skrzynki | Użytkownicy, Skrzynki, „Aliasy” (adresy po przecinku) | płaszczyzna sterowania odrzuca adres zajęty albo w domenie niezweryfikowanej |
 | Zasady logowania | Nexus Home | portal ich nie zmienia ([ADR-0031](adr/0031-konta-nexus-home.md)) |
@@ -185,8 +185,8 @@ Po usunięciu konta Home wysyła do Nexus Mail zdarzenie `konto_usuniete`, a Nex
 |---|---|
 | Zakres usunięcia | skrzynki z pocztą, kolejka wychodząca, konta zewnętrzne, grupy i domeny własne, zgoda rezerwacji, klucze WKD, urządzenia powiadomień, wpisy audytu, śladu i dziennika bezpieczeństwa o koncie |
 | Rezerwacja adresu | adres usuniętego konta jest zarezerwowany przez 365 dni (sam adres i data), potem wraca do puli |
-| Blokada prawna | usunięcie czeka (odpowiedź 409), a Home ponawia zdarzenie, aż administrator zdejmie blokadę |
-| Zabezpieczenie | zadanie `sync-accounts` (co godzinę) usuwa dane kont, których Home już nie zna; wynik zawiera liczbę kont wstrzymanych (`held`) |
+| Blokada prawna | zostaje tylko skrzynka pod blokadą (odpowiedź 409), reszta konta jest usunięta; Home ponawia zdarzenie, aż administrator zdejmie blokadę, wtedy skrzynka znika ([ADR-0110](adr/0110-blokada-prawna-przy-usunieciu-konta.md)) |
+| Zabezpieczenie | zadanie `sync-accounts` (co godzinę) usuwa dane kont, których Home już nie zna; wynik zawiera liczbę usuniętych skrzynek (`removed`) i kont, których skrzynka pod blokadą zostaje (`held`); zadanie zwalnia też rezerwacje adresów po upływie karencji |
 | Poza usunięciem | sesje BFF w Valkey wygasają same; dzienniki procesów i członkostwo adresu na cudzych listach dystrybucyjnych zostają |
 
 ---

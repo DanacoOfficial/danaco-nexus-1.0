@@ -363,7 +363,7 @@ function stagesOperations(env: PlanEnvironment): PlanOperation[] {
 }
 
 /**
- * No limit on sending or receiving per account (decision 37 of the owner, ADR-0101). Earlier plans set per-account
+ * No limit on sending or receiving per account (ADR-0101). Earlier plans set per-account
  * recipient throttles; the plan owns every inbound throttle, so reconciling with none removes those left on a
  * server that was provisioned before.
  */

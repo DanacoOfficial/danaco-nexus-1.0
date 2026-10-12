@@ -8,7 +8,7 @@
 
 ## Kontekst
 
-Decyzja 37: poczta e-mail jest bez limitów wysyłania i odbierania listów i bez limitów korzystania ze skrzynki — także w planie bezpłatnym. Przestrzeń wynika z planu konta
+Decyzja właściciela z 12.10.2026: poczta e-mail jest bez limitów wysyłania i odbierania listów i bez limitów korzystania ze skrzynki — także w planie bezpłatnym. Przestrzeń wynika z planu konta
 (cennik przestrzeni: Free 0, 100 MB, 1 GB, 2 GB), a plan wybiera się w Nexus Home. Panel administratora pokazywał i pozwalał edytować limity wysyłki organizacji i skrzynki oraz limit miejsca skrzynki;
 Account Center pokazywał zajęte miejsce względem limitu.
 
