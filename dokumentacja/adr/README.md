@@ -28,7 +28,8 @@ Zespół Nexus Home (programiści i agenci).
 | `0016-ceny-netto-i-kwota-brutto-do-stripe.md` | Stripe Tax wyłączony, VAT ze stawki z konfiguracji, ceny brutto w Stripe, ekran potwierdzenia kwoty brutto | zespół (git) | tak |
 | `0017-przeniesienie-subskrypcji-na-ceny-brutto.md` | polecenie `subskrypcje-brutto`: ceny brutto i przeniesienie subskrypcji ze Stripe Tax, kolejność z wdrożeniem | zespół (git) | tak |
 | `0019-lejek-w-administracji-home.md` | zdarzenia lejka bez danych osoby, panel `/administracja` i polecenie `lejek`, dostęp z listy administratorów | zespół (git) | tak |
-| `0018-umowy-powierzenia-przy-zakladaniu-konta.md` | jedno pole akceptacji warunków usługi z umowami powierzenia (Anthropic, Google, Stripe, OVH), dwa wpisy w rejestrze zgód | zespół (git) | tak |
+| `0020-anthropic-jako-dostawca-modelu-bez-odwolania-do-umowy.md` | Anthropic opisany jako dostawca modelu, pole zgody bez jego umowy | zespół (git) | tak |
+| `0018-umowy-powierzenia-przy-zakladaniu-konta.md` | jedno pole akceptacji warunków usługi z umowami powierzenia (Google, Stripe, OVH; Anthropic jako dostawca modelu — ADR-0020), dwa wpisy w rejestrze zgód | zespół (git) | tak |
 | `0015-konta-startowe-i-plan-pro-goscinny.md` | ukryty plan `pro_goscinny`, polecenie `konta-startowe`, hasło początkowe i wymuszona zmiana hasła | zespół (git) | tak |
 
 ## Sprzątanie

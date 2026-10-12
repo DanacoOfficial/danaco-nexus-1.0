@@ -75,7 +75,8 @@ const ustawPanele = (wersje) => {
   document.querySelectorAll("[data-panel]").forEach((panel) => {
     const android = panel.dataset.panel === "android";
     // Android: plik APK i/albo odnośnik do sklepu Google Play (wpis `sklep` w wykazie niesie adres https).
-    const sklep = android ? znajdzPlik(wersje, "sklep") : null;
+    const sklepWykazu = android ? znajdzPlik(wersje, "sklep") : null;
+    const sklep = sklepWykazu && /^https:\/\//.test(sklepWykazu.plik.adres) ? sklepWykazu : null;
     const znaleziony = znajdzPlik(wersje, panel.dataset.wymaga) || sklep;
     if (!znaleziony) return;
     dostepne[panel.dataset.panel] = znaleziony;
@@ -86,7 +87,7 @@ const ustawPanele = (wersje) => {
       panel.querySelector("[data-apk]").hidden = bezApk;
       panel.querySelector(".nexus-one-dane").hidden = bezApk;
       const miejsceSklepu = panel.querySelector("[data-sklep]");
-      if (sklep && /^https:\/\//.test(sklep.plik.adres)) {
+      if (sklep) {
         miejsceSklepu.hidden = false;
         miejsceSklepu.querySelector("a").href = sklep.plik.adres;
       }
@@ -102,6 +103,8 @@ const ustawPrzyciskGlowny = (dostepne, system) => {
   if (!Object.keys(dostepne).length) return;
   if (klucz) {
     przycisk.hidden = false;
+    // Plik albo (Android bez APK) sklep Google Play; adres z wykazu, nie kotwica zastępcza.
+    przycisk.href = dostepne[klucz].plik.adres;
     przycisk.querySelector("[data-pobierz-glowny-tekst]").textContent = `Pobierz dla systemu ${NAZWY_SYSTEMOW[klucz]}`;
     stan.textContent = `Wersja ${dostepne[klucz].wersja.wersja}. Instrukcja instalacji jest poniżej.`;
   } else {

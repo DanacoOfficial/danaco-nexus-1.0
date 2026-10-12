@@ -157,7 +157,7 @@ regulaminu i polityki prywatności z chwili zgody, brzmienie zgody i czas. Wersj
 `deploy/dokumenty/generuj.py`; test pilnuje zgodności stron z danymi. Wpisów się nie zmienia, a powtórzenie
 identycznej zgody w ciągu godziny nie dodaje wiersza. Rejestracja bez `zgoda: true` kończy się kodem 422.
 Jedno pole akceptacji przy zakładaniu konta oznacza akceptację warunków świadczenia usługi: regulaminu,
-polityki prywatności i standardowych umów powierzenia przetwarzania danych Anthropic, Google, Stripe i OVH
+polityki prywatności i standardowych umów powierzenia przetwarzania danych Google, Stripe i OVH
 (regulamin, rozdział 14). Każda ścieżka zakładania konta — formularz Home, w tym przejście z aplikacji Nexus Mail
 i Nexus One, oraz rejestracja kontem zewnętrznym — zapisuje dwa wpisy (`zgody.zapisz_zgody_rejestracji`):
 `rejestracja` z brzmieniem `zgody.TRESC_REJESTRACJA` i `powierzenie` z brzmieniem `zgody.TRESC_POWIERZENIE`.

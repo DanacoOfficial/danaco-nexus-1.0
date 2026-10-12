@@ -70,10 +70,12 @@ class OdmowaTrwala(BladZdarzenia):
 
 
 class Wstrzymanie(BladZdarzenia):
-    """Aplikacja wstrzymała zdarzenie (409, np. ``legal-hold``: blokada prawna skrzynki).
+    """Aplikacja częściowo wykonała zdarzenie i wstrzymała resztę (409, ``legal-hold``).
 
-    Wpis wraca raz na dobę do skutku i nie wywołuje alarmu kontroli — blokada bywa długa i zdejmuje ją
-    prawnik, a nie operator.
+    Nexus Mail przy ``konto_usuniete`` usuwa już całe konto poza skrzynką pod blokadą prawną, a 409 mówi,
+    że skrzynka została. To nie jest „nic nie zrobiono” ani awaria: Home ponawia zdarzenie raz na dobę
+    wyłącznie do zdjęcia blokady (wtedy Mail usuwa skrzynkę i odpowiada 200), nie zwiększa licznika prób
+    i nie wywołuje alarmu kontroli — blokadę zdejmuje prawnik, a nie operator.
     """
 
 
@@ -193,7 +195,8 @@ async def wyslij(
         )
     if odpowiedz.status_code == 409:
         raise Wstrzymanie(
-            f"{ZNACZNIK_WSTRZYMANIA} aplikacja {wpis.cel} wstrzymała zdarzenie (409, np. blokada prawna)"
+            f"{ZNACZNIK_WSTRZYMANIA} aplikacja {wpis.cel} wstrzymała zdarzenie (409): "
+            "reszta konta usunięta, zostaje skrzynka pod blokadą prawną"
         )
     if odpowiedz.status_code in (401, 403):
         raise BladZdarzenia(f"aplikacja {wpis.cel} odrzuciła sekret ({odpowiedz.status_code})")
