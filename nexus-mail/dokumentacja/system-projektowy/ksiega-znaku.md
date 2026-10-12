@@ -22,7 +22,7 @@
 | **Zakres** | idea i rodzina Nexus, konstrukcja, pole ochronne, rozmiary minimalne, wersje i pliki, barwy i typografia, zakazy, zastosowania w produkcie, zakres wdrożenia w aplikacjach |
 | **Poza zakresem** | historia wyboru kierunków ([Kierunki znaku](znak-kierunki.md)), wykaz plików zasobów i ich ścieżki (`aplikacja/packages/brand/dokumentacja/zasoby.md`), ikony interfejsu ([Ikonografia](ikonografia.md)), wartości tokenów interfejsu ([Kolor, typografia i układ](kolor-typografia-uklad.md)) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
-| **Dokumenty powiązane** | [Kierunki znaku](znak-kierunki.md) · [Ikonografia](ikonografia.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Dostępność](dostepnosc.md) · [Pakiet brand](../../aplikacja/packages/brand/README.md) · [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) |
+| **Dokumenty powiązane** | [Plansze księgi znaku i portfolio](../marka/README.md) · [Kierunki znaku](znak-kierunki.md) · [Ikonografia](ikonografia.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Dostępność](dostepnosc.md) · [Pakiet brand](../../aplikacja/packages/brand/README.md) · [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/directions/wysylka-glebia.json` · `aplikacja/packages/brand/scripts/` · `repositories/nexus/marka/logo/LOGO_CONCEPTS.md` · `aplikacja/packages/design-system/tokens/` |
 | **Zasada nadrzędna** | Gdy opis w tej księdze i definicja `wysylka-glebia.json` różnią się, rozstrzyga definicja, a księga podlega poprawce. |
 
@@ -238,13 +238,13 @@ Account Center i panel administratora pobierają znak i ikony karty poleceniem `
 
 ## 11. Zakres wdrożenia w aplikacjach
 
-| Aplikacja | Pliki z kompletu | Stan |
+| Aplikacja | Pliki z kompletu | Kto wdraża |
 |---|---|---|
-| Account Center, panel administratora | `web/favicon*`, `web/apple-touch-icon.png`, `svg/logo-mark.json` przez `pnpm sync-brand`; akcent z tokenów | [DZIAŁA] |
-| webmail (`apps/web`) | `web/` (ikony, manifest, `head.html`), `svg/logo-mark.json`, tokeny akcentu | [BRAK] — należy do pracy nad webmailem |
-| desktop (`apps/desktop`) | `desktop/` (ICO, ICNS, PNG), `splash/` | [BRAK] — należy do pracy nad aplikacją desktopową |
-| mobile (`apps/mobile`) | `expo/`, `ios/`, `android/`, `splash/`; stała `ACCENT` w `app.config.ts` ma mieć wartość `#0B7378` | [BRAK] — należy do pracy nad aplikacją mobilną |
-| BIMI, sklepy, stopka e-mail | `bimi/`, `store/`, `email/` | [BRAK] — wymaga publikacji i certyfikatu VMC |
+| Account Center, panel administratora | `web/favicon*`, `web/apple-touch-icon.png`, `svg/logo-mark.json` przez `pnpm sync-brand`; akcent z tokenów | praca nad panelami; pliki pobiera `pnpm sync-brand` |
+| webmail (`apps/web`) | `web/` (ikony, manifest, `head.html`), `svg/logo-mark.json`, tokeny akcentu | praca nad webmailem |
+| desktop (`apps/desktop`) | `desktop/` (ICO, ICNS, PNG), `splash/` | praca nad aplikacją desktopową |
+| mobile (`apps/mobile`) | `expo/`, `ios/`, `android/`, `splash/`; stała `ACCENT` w `app.config.ts` ma mieć wartość `#0B7378` | praca nad aplikacją mobilną |
+| BIMI, sklepy, stopka e-mail | `bimi/`, `store/`, `email/` | właściciel: publikacja BIMI i grafik sklepów wymaga certyfikatu VMC oraz kont sklepów |
 
 ---
 
