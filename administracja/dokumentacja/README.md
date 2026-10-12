@@ -7,7 +7,7 @@
 ## Model uprawnień (`packages/rbac`)
 
 Cztery role w organizacji — `owner`, `admin`, `helpdesk`, `auditor` — i rola platformy (organizacja
-`null`). Macierz 4 × 21 operacji jest w `packages/rbac/src/rbac.ts`; testy sprawdzają każdą parę.
+`null`). Macierz 4 × 23 operacje jest w `packages/rbac/src/rbac.ts`; testy sprawdzają każdą parę.
 Zasady, których pilnuje `admin-api`:
 
 1. Organizację celu bierze się z danych celu (domena, domena skrzynki), nigdy z parametru żądania.

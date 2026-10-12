@@ -3,6 +3,9 @@
 Dokument przechowuje zlecenie właściciela (29.09.2026) jako źródło wymagań. Rozstrzygnięcia: `DECYZJE.md`,
 stan: `PROGRESS.md`, blokady: `BLOCKERS.md`.
 
+Nota (11.10.2026): `PROGRESS.md` i `BLOCKERS.md` usunięto; rejestr blokad zewnętrznych to `dokumentacja/blokady.md`, a stan prac wynika z
+audytu `docs/audyt-2026-10-11/` projektu. Wskazania na te pliki poniżej czyta się jako wskazania na te dokumenty.
+
 ## 0. Rola i cel
 
 Jeden wykonawca (architekt, inżynier poczty, chmury, UX/UI, DevOps, bezpieczeństwa, produkt), bez subagentów
@@ -99,6 +102,8 @@ nexus-mail/  (obszar roboczy: CLAUDE.md, PROGRESS.md, BLOCKERS.md, DECYZJE.md)
 
 Nota (11.10.2026, ADR-0073): układ powyżej to zlecenie z 29.09.2026. Katalog `nexus-mail-copilot/` jest teraz katalogiem `asystent`
 (bez bramy modeli, asystentem jest Nexus).
+Nota (11.10.2026, ADR-0080): repozytorium jest jedno (`nexus-mail`) z katalogami `aplikacja/`, `serwer/`, `asystent/`, `administracja/`,
+`infrastruktura/`; konta są w Nexus Home (ADR-0031); brama to Caddy zamiast Nginx.
 
 Każde repozytorium: git, README, CHANGELOG, LICENSE, CODEOWNERS, `.github/workflows/`, `dokumentacja/`, linter,
 formater, testy. OpenAPI 3.1 generowane z NestJS; klienci TS generowani z kontraktu.
@@ -171,6 +176,8 @@ Każda faza kończy się bramką (polecenia potwierdzające); bez przechodzenia 
   jako kod, CODEOWNERS, szablony, SemVer, release-please, podpis i publikacja), wydajność (SMTP/s, doręczenie,
   skrzynka 10 000, wyszukiwanie, push, RAM desktop, zimny start mobile; k6, generator SMTP, ≥10 powtórzeń,
   mediana, p95). Bramka: actionlint, compose zdrowy, test odtworzenia, raport z pomiarami.
+  Nota (decyzja właściciela 11.10.2026, ADR-0034): kopie zapasowe, test odtworzenia i RPO/RTO są wykreślone; Helm, Terraform i GitHub Actions to decyzje
+  otwarte (ADR-0034, ADR-0038); pomiary wydajności nie są powtarzane poza jednym przebiegiem końcowym.
 - **F16** Dokumentacja (PRD, Architecture, Security, API z OpenAPI, UX, Deployment z DNS/rDNS/warm-up,
   Operations runbook, DR) i walidacja końcowa: rejestracja → skrzynka → MFA → wysyłka z DKIM → Sieve →
   zaproszenie z RSVP → sync desktop i mobile → Copilot → panel admina; sprzątanie. Bramka: instrukcje od zera

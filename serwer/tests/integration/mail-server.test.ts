@@ -258,6 +258,18 @@ describe('mail server gate', () => {
     expect(await pop3Count(stack, bob)).toBe(imapIds.length);
   });
 
+  it('rejects mail for a missing local mailbox in the SMTP transaction, so no bounce is ever generated', async () => {
+    const id = messageId();
+    const attempt = inboundTransport(stack, 'sender.test').sendMail({
+      envelope: { from: 'someone@sender.test', to: ['no-such-mailbox@example.com'] },
+      raw: rawMessage('someone@sender.test', 'no-such-mailbox@example.com', id, 'ghost', 'nobody lives here'),
+    });
+    const error = (await attempt.catch((reason: unknown) => reason)) as { responseCode: number; command: string };
+    // A refusal at RCPT TO is reported to the sending server in the session; nothing is accepted and bounced later.
+    expect(error.responseCode).toBeGreaterThanOrEqual(500);
+    expect(error.command).toBe('RCPT TO');
+  });
+
   it('refuses to relay for unauthenticated clients', async () => {
     const attempt = inboundTransport(stack, 'relay-probe.test').sendMail({
       envelope: { from: 'probe@relay-probe.test', to: ['victim@elsewhere.test'] },

@@ -119,5 +119,7 @@
   "accountCredentials": false,
   "logDirectory": "/danaco-nexus/danaco-mail/server/logs",
   "logLevel": "info",
-  "proxyTrustedNetworks": []
+  "proxyTrustedNetworks": [],
+  "forwardedHeaders": true,
+  "encryptionAtRest": true
 }

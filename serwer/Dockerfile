@@ -1,6 +1,6 @@
 # Control plane: the workspace is built as a whole, then `pnpm deploy` copies the app with its
 # workspace packages and production dependencies only; it runs as `node`.
-FROM node:24-bookworm-slim AS base
+FROM node:24-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20 AS base
 ENV PNPM_HOME=/pnpm CI=true
 RUN corepack enable && corepack prepare pnpm@12.4.2 --activate
 WORKDIR /app
@@ -14,7 +14,7 @@ RUN \
   && pnpm --filter "@nexus-mail/control-plane..." run build \
   && pnpm --filter @nexus-mail/control-plane deploy --prod --legacy /out
 
-FROM node:24-bookworm-slim
+FROM node:24-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
 # The runtime needs only node: npm and corepack (with their bundled tar, undici, ip-address) are removed.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=13002

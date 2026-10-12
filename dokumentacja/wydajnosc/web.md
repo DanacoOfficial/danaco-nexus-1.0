@@ -6,7 +6,7 @@ surowe wyniki: `logs/perf/web-k6-clean.jsonl`.
 ## Warunki
 
 - Stos E2E na danaco-nexus (host współdzielony z usługami produkcyjnymi): webmail, Account Center
-  i portal w trybie produkcyjnym Next.js, Nexus Accounts z PostgreSQL i Valkey.
+  i portal w trybie produkcyjnym Next.js, usługa kont (wówczas Nexus Accounts, usunięta w ADR-0031) z PostgreSQL i Valkey.
 - 20 wirtualnych użytkowników bez przerw przez 20 s; w każdej iteracji równolegle 5 żądań: strony
   wylogowania trzech aplikacji (render serwerowy) oraz dokument discovery i JWKS OIDC.
 - 10 przebiegów; niżej mediana z przebiegów, w nawiasie zakres.

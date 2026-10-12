@@ -1,0 +1,33 @@
+# ADR-0094: Captcha (Turnstile) przy zakładaniu skrzynek
+
+- Status: przyjęta
+- Data: 2026-10-11
+- Dotyczy: `serwer/apps/control-plane/src/captcha/`, `POST /v1/me/mailboxes`, `GET /v1/me/captcha`, `aplikacja/packages/bff/src/csp.ts`
+
+## Kontekst
+
+Zlecenie (F5, F6) wymaga captcha przy zakładaniu konta i skrzynki; konta są w Nexus Home (ADR-0031), skrzynki zakłada płaszczyzna sterowania. Dostawcą jest Cloudflare Turnstile (zlecenie, rozdz. 2);
+klucze należą do właściciela i nie ma ich w repozytorium.
+
+## Rozważone warianty
+
+| Kryterium | Weryfikacja w BFF Account Center | Weryfikacja w płaszczyźnie sterowania |
+|---|---|---|
+| Nie do ominięcia wywołaniem API z tokenem Home | nie | tak |
+| Jedno miejsce sekretu | aplikacja web | płaszczyzna sterowania |
+| Zmiana dostawcy | w aplikacji | w usłudze |
+
+## Decyzja
+
+1. Weryfikacja w płaszczyźnie sterowania. Sekret w pliku (`TURNSTILE_SECRET_KEY_FILE`), klucz publiczny widżetu w `TURNSTILE_SITE_KEY`; bez sekretu captcha jest wyłączona (nakładka `compose.captcha.yaml`
+   dołącza się, gdy istnieje niepusty `turnstile_secret_key`).
+2. `GET /v1/me/captcha` zwraca `{ required, provider, siteKey }` dla widżetu.
+3. `POST /v1/me/mailboxes` przyjmuje `captchaToken`. Brak tokenu przy włączonej captcha to 400 `captcha-required`, odrzucenie przez Turnstile to 400 `captcha-failed`, brak odpowiedzi usługi
+   weryfikującej to 503 `captcha-unavailable` (odmowa, nie przepuszczenie).
+4. `GET /v1/me/mailboxes/availability` przyjmuje `captchaToken` i go nie weryfikuje: token Turnstile starcza na jedną weryfikację, a ten sam token ma jeszcze posłużyć przy założeniu skrzynki.
+5. Polityka CSP aplikacji (`contentSecurityPolicy(..., { turnstile: true })`) dopuszcza skrypt, ramkę i połączenia do `https://challenges.cloudflare.com`.
+
+## Konsekwencje
+
+- Do włączenia brakuje wyłącznie kluczy Turnstile (`dokumentacja/blokady.md`).
+- Widżet w Account Center należy do zakresu paneli; kontrakt pola: `captchaToken`.

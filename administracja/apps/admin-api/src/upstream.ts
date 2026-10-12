@@ -46,6 +46,15 @@ async function probe(fetchImpl: typeof fetch, url: string, timeoutMs: number): P
   }
 }
 
+export interface SecurityEvent {
+  at: string;
+  event: string;
+  remoteIp: string | null;
+  account: string | null;
+  protocol: string | null;
+  details: Record<string, unknown>;
+}
+
 export interface QuarantinedMessage {
   id: string;
   mailboxId: string;
@@ -370,6 +379,21 @@ export class ControlPlaneClient {
     return call('control-plane', this.fetchImpl, this.url(`/v1/audit?${parameters.toString()}`), this.token);
   }
 
+  /** Sign-in failures and bans reported by the mail server (security log, ADR-0093). */
+  securityEvents(
+    range: { from: string; to: string; limit: number },
+    actor: string,
+  ): Promise<SecurityEvent[]> {
+    const parameters = new URLSearchParams({ from: range.from, to: range.to, limit: String(range.limit) });
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/security-events?${parameters.toString()}`),
+      this.token,
+      { actor },
+    );
+  }
+
   queue(limit: number): Promise<QueueEntry[]> {
     return call('control-plane', this.fetchImpl, this.url(`/v1/queue?limit=${limit}`), this.token);
   }
@@ -678,6 +702,20 @@ export class HomeClient {
           ? 'disabled'
           : 'active';
     return { id: access.sub, email: access.email, displayName: access.name, status };
+  }
+
+  /**
+   * The account of an e-mail address (`/api/dostep/wyszukaj?email=`, the same application key; address compared
+   * without regard to case). An address Home does not know is a 404 `UpstreamError`.
+   */
+  async findByEmail(email: string): Promise<{ id: string; status: 'active' | 'disabled' }> {
+    const found = await call<{ sub: string; konto_aktywne: boolean }>(
+      'home',
+      this.fetchImpl,
+      this.url(`/api/dostep/wyszukaj?email=${encodeURIComponent(email)}`),
+      this.options.appKey,
+    );
+    return { id: found.sub, status: found.konto_aktywne ? 'active' : 'disabled' };
   }
 
   live(timeoutMs: number = PROBE_TIMEOUT_MS): Promise<ServiceState> {

@@ -1,0 +1,34 @@
+# Trafienia gitleaks ocenione 11.10.2026 (S3): żaden nie jest żywym sekretem; wartości nie są tu zapisywane.
+# - DECYZJE.md:3 i serwer/.../config.ts:70: długi tekst i napis schematu zod ("-----BEGIN PRIVATE KEY-----" jako warunek formatu).
+# - serwer/packages/dns-zone/src/dns-zone.test.ts: wartość próbna testu.
+# - konta/test/…: dane próbne usuniętego składnika (ADR-0031), tylko w historii.
+# - aplikacja/apps/*/.next/…: klucze budowy Next.js (identyfikatory akcji serwera i podglądu), tylko w historii; katalog jest w .gitignore.
+# Format: odcisk z raportu gitleaks (commit:plik:reguła:wiersz albo plik:reguła:wiersz).
+cb4463ed3dc8c3d5ac1aea697a998bad045e8654:DECYZJE.md:generic-api-key:3
+6fe6db5f3b4e2f47822b2c80448854335ac78f5e:serwer/apps/control-plane/src/config.ts:private-key:64
+6c19859e265a4a56be6cb8efc44deb188f994090:aplikacja/apps/web/.next/server/server-reference-manifest.js:generic-api-key:2
+10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/account-center/.next/cache/.rscinfo:generic-api-key:1
+10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/account-center/.next/cache/.previewinfo:generic-api-key:1
+10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/account-center/.next/prerender-manifest.json:generic-api-key:37
+10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/account-center/.next/prerender-manifest.json:generic-api-key:38
+10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/account-center/.next/server/server-reference-manifest.js:generic-api-key:2
+10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/account-center/.next/server/server-reference-manifest.json:generic-api-key:4
+10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/web/.next/server/server-reference-manifest.js:generic-api-key:2
+c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/web/.next/cache/.rscinfo:generic-api-key:1
+c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/web/.next/cache/.previewinfo:generic-api-key:1
+c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/web/.next/prerender-manifest.json:generic-api-key:37
+c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/web/.next/prerender-manifest.json:generic-api-key:38
+c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/web/.next/server/server-reference-manifest.json:generic-api-key:4
+7d50de278f06124c61ee83483c2687f987d834b4:konta/test/support/flows.ts:generic-api-key:5
+7d50de278f06124c61ee83483c2687f987d834b4:konta/test/integration/account-api.test.ts:generic-api-key:108
+7d50de278f06124c61ee83483c2687f987d834b4:konta/test/integration/account-api.test.ts:generic-api-key:112
+7d50de278f06124c61ee83483c2687f987d834b4:konta/test/integration/services.test.ts:generic-api-key:49
+7d50de278f06124c61ee83483c2687f987d834b4:konta/test/integration/services.test.ts:generic-api-key:105
+7d50de278f06124c61ee83483c2687f987d834b4:konta/test/integration/services.test.ts:generic-api-key:115
+7d50de278f06124c61ee83483c2687f987d834b4:konta/test/integration/services.test.ts:generic-api-key:159
+ed6d8ef808b3c2380fc31c2bafc804094e756720:konta/test/integration/oidc-flow.test.ts:generic-api-key:17
+3a635585da05b699d9df33b6ef6233e3d2714ca4:serwer/packages/dns-zone/src/dns-zone.test.ts:generic-api-key:76
+DECYZJE.md:generic-api-key:3
+serwer/packages/dns-zone/src/dns-zone.test.ts:generic-api-key:78
+serwer/apps/control-plane/src/config.ts:private-key:89
+serwer/apps/control-plane/src/config.ts:private-key:91
