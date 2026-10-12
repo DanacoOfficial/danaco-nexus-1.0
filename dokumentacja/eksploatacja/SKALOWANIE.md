@@ -155,13 +155,15 @@ Narzędzia agenta dostają pliki przez `FileStorage.fetch` (kopia w katalogu rob
 ## Pule sesji i migawki sesji CLI
 
 `NEXUS_PULA_ROBOCZA` (nazwa puli procesu roboczego; pusta = obsługuje każdą rozmowę), `NEXUS_PULA_PRZEJECIE_S` (po ilu
-sekundach oczekiwania zadanie przejmuje inna pula) i `NEXUS_MIGAWKI_SESJI=1` (zapis migawki po każdym przebiegu i
-odtwarzanie, gdy zapisu brak na dysku procesu). Migawki wymagają magazynu S3 wspólnego dla maszyn; przy magazynie
+sekundach oczekiwania zadanie przejmuje inna pula) i `NEXUS_MIGAWKI_SESJI` (zapis migawki po każdym przebiegu i
+odtwarzanie, gdy zapisu brak na dysku procesu; od decyzji 65 domyślnie włączone przy `NEXUS_STORAGE_BACKEND=s3`, przy dysku
+wyłączone, `0` wyłącza także przy S3). Migawki wymagają magazynu S3 wspólnego dla maszyn; przy magazynie
 dyskowym działają tylko w obrębie jednej maszyny. Metryka `nexus_migawki_sesji_cli_total{wynik}` pokazuje zapisy,
 odtworzenia i błędy, a `nexus_utrata_sesji_cli_total` — przebiegi, które mimo to zeszły do streszczenia.
 
 Rozmowy incognito nie mają migawek. Migawka znika razem z rozmową (usunięcie rozmowy, kasowanie bezczynnej rozmowy
-incognito) i z danymi konta (`nexus-cli usun-dane-konta` oraz zdarzenie Home o usuniętym koncie). Sprzątanie migawek bez rozmowy
+incognito) i z danymi konta (`nexus-cli usun-dane-konta`, zdarzenie Home o usuniętym koncie oraz usunięcie danych ponad plan z rundy 2:
+wszystkie wołają `migawki_sesji.usun_migawki_konta`). Sprzątanie migawek bez rozmowy
 najpierw spisuje klucze, potem rozmowy, i pomija migawki młodsze niż godzina.
 
 ## Procesy mowy i indeksowania
@@ -179,7 +181,7 @@ reszty API.
 usuwa: zdarzenia zakończonych przebiegów starsze niż `NEXUS_PORZADKI_ZDARZENIA_DNI` (zostają `run.started` i zdarzenia
 końcowe), tymczasowe katalogi robocze narzędzi (przedrostki `run_`, `cli-`, `pobrane_`, `chmura_`; nigdy `terminal-*`,
 `tworczy-maski` ani `tlumacz`) starsze niż najdłuższe zadanie plus godzina, obiekty magazynu bez rekordu w bazie
-starsze niż `NEXUS_PORZADKI_OSIEROCONE_H` oraz (przy `NEXUS_MIGAWKI_SESJI=1`) migawki sesji bez rozmowy i lokalne zapisy
+starsze niż `NEXUS_PORZADKI_OSIEROCONE_H` oraz (przy włączonych migawkach) migawki sesji bez rozmowy i lokalne zapisy
 sesji starsze niż `NEXUS_MIGAWKI_LOKALNE_DNI`, jeśli mają migawkę. Ponadto **oznacza** (bez usuwania) pliki bez rozmowy
 i bez katalogu starsze niż `NEXUS_PORZADKI_PLIKI_BEZ_ROZMOWY_DNI` (domyślnie 90; klucz `porzadki_bez_rozmowy_at` w
 metadanych pliku — pliku nie kasuje się nigdy bez potwierdzenia właściciela konta, a takiego mechanizmu nie ma) i
@@ -239,7 +241,7 @@ wersji; w repozytorium skrypt jest gotowy, ale nie był uruchamiany na serwerze.
 | Zmienna | Znaczenie | Domyślnie |
 |---|---|---|
 | `NEXUS_STORAGE_BACKEND`, `NEXUS_S3_*` | magazyn plików | `disk` |
-| `NEXUS_PULA_ROBOCZA`, `NEXUS_PULA_PRZEJECIE_S`, `NEXUS_MIGAWKI_SESJI`, `NEXUS_MIGAWKI_LOKALNE_DNI` | pule i migawki sesji | pusta, 180, 0, 30 |
+| `NEXUS_PULA_ROBOCZA`, `NEXUS_PULA_PRZEJECIE_S`, `NEXUS_MIGAWKI_SESJI`, `NEXUS_MIGAWKI_LOKALNE_DNI` | pule i migawki sesji | pusta, 180, włączone przy S3 (poza S3 0), 30 |
 | `NEXUS_KOLEJKA_PRIORYTETY`, `NEXUS_KOLEJKA_WAGA_PRIORYTETU_S` | priorytety kolejki | patrz wyżej |
 | `NEXUS_PONOWIENIA_MAX`, `NEXUS_PONOWIENIE_OPOZNIENIE_S`, `NEXUS_PONOWIENIE_OPOZNIENIE_MAX_S` | ponowienia | 3, 30, 900 |
 | `NEXUS_STRUMIENIE_NA_KONTO`, `NEXUS_STRUMIENIE_DZIERZAWA_S` | limit strumieni SSE na konto (0 = bez limitu) | 16, 45 |

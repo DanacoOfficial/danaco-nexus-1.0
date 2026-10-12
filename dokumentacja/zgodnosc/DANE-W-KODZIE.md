@@ -51,6 +51,7 @@ obejmuje, mówi rozdz. 5 rejestru czynności.
 | `konta_home` | `backend/nexus/models/konta_home.py` | **tak — adres e-mail, nazwa, plan i rola konta** (pamięć odpowiedzi Home o koncie) | „prowadzenie konta” |
 | `logowania_home` | `backend/nexus/models/konta_home.py` | nie — stan logowania w toku (skrót stanu, weryfikator PKCE, nonce), wygasa po kilku minutach | „utrzymanie sesji” |
 | `obciazenia_home` | `backend/nexus/models/konta_home.py` | tak — obciążenia kredytów konta czekające na zaksięgowanie w Home | „kredyty konta” |
+| `zgody` | `backend/nexus/models/zgody.py` | tak — rejestr zgód konta (rodzaj, wersja treści, czas udzielenia i wycofania); usuwana z kontem | „Wizerunek na zdjęciach i nagraniach użytkownika” |
 | `oidc_hasla_chmury` | `backend/nexus/models/nexus_one.py` | tak — hasła WebDAV urządzeń konta | „poczta, kalendarz i chmura” |
 | `lejek_zrodla_wejscia` | `backend/nexus/models/lejek.py` | tak — źródło wejścia konta (UTM, strona wejścia, domena odsyłająca) | „prowadzenie konta” |
 | `lejek_zdarzenia` | `backend/nexus/models/lejek.py` | tak — zdarzenia lejka powiązane z kontem | „prowadzenie konta” |
