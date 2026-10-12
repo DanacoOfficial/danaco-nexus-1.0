@@ -141,8 +141,8 @@ def test_pobieranie_z_wydania_za_przelacznikiem(
     """Klienci z <wersja>/pobieranie (MANIFEST.json) — tylko przy NEXUS_POBIERANIE_Z_WYDANIA=1.
 
     Włączony przełącznik: tylko plik z wersji (katalog danych nie jest czytany), lista z wersją
-    i commitem, sha256 z listy = sha256 z manifestu bez liczenia przy żądaniu; instalator i APK
-    tylko ze znacznikiem „podpisany”; plik wersji o innym rozmiarze niż w manifeście nie jest
+    i commitem, sha256 z listy = sha256 z manifestu bez liczenia przy żądaniu; APK tylko ze znacznikiem
+    „podpisany”, instalator Windows także bez podpisu; plik wersji o innym rozmiarze niż w manifeście nie jest
     serwowany wcale (także zastępczo).
     """
     from nexus.api.modules import pobieranie
@@ -198,12 +198,7 @@ def test_pobieranie_z_wydania_za_przelacznikiem(
     assert apk["available"] is False and "sha256" not in apk
     assert client.get("/pobierz/nexus-android.apk").status_code == 404
 
-    # Instalator w manifeście bez znacznika podpisu nie jest serwowany; ze znacznikiem tak.
-    assert pozycja("nexus-desktop-setup.exe")["available"] is False
-    assert client.get("/pobierz/nexus-desktop-setup.exe").status_code == 404
-    manifest["pliki"][1]["podpisany"] = True
-    manifest_plik.write_text(json.dumps(manifest), encoding="utf-8")
-    os.utime(manifest_plik, (1, 1_900_000_000))
+    # Instalator Windows jest serwowany także bez znacznika podpisu (Authenticode dopiero z certyfikatem).
     pulpit = pozycja("nexus-desktop-setup.exe")
     assert pulpit["available"] is True and pulpit["sha256"] == manifest["pliki"][1]["sha256"]
     assert client.get("/pobierz/nexus-desktop-setup.exe").content == instalator.read_bytes()

@@ -24,7 +24,7 @@ ADRES="${NEXUS_PODPIS_ADRES:-https://danaco-nexus.pl}"
 
 [ $# -gt 0 ] || { echo "Podaj pliki do podpisu." >&2; exit 2; }
 if [ -z "$PFX" ] || [ ! -f "$PFX" ]; then
-  echo "Brak certyfikatu podpisu (NEXUS_PODPIS_PFX) — czeka na decyzję właściciela i zakup certyfikatu." >&2
+  echo "Brak certyfikatu podpisu (NEXUS_PODPIS_PFX) — podpis wymaga certyfikatu." >&2
   exit 1
 fi
 if [ -z "$HASLO" ] || [ ! -f "$HASLO" ]; then
