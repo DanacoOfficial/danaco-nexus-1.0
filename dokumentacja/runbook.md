@@ -158,6 +158,16 @@ kluczy cen planów; polecenie ostrzega, gdy zmienia. Zmiany w Stripe skutkują z
 `customer.subscription.updated`, które Home przyjmuje webhookiem; do sprawdzenia po przebiegu służy
 `CLI platnosci kontrola`.
 
+**Powrót.** `CLI subskrypcje-brutto --cofnij` (tryb próbny) i `CLI subskrypcje-brutto --cofnij --wykonaj` przywracają
+subskrypcje przeniesione tym poleceniem na cenę netto i ustawienie `automatic_tax` sprzed zmiany (`proration_behavior=none`,
+ten sam okres, sprawdzany po zmianie). Dane bierze wyłącznie z dziennika (`administracja_czynnosci`, czynność `ceny_brutto`:
+identyfikatory subskrypcji i cen oraz dawny podatek; najstarszy wpis subskrypcji to stan sprzed pierwszej zmiany), więc
+subskrypcje spoza dziennika nie są ruszane. Polecenie jest idempotentne: subskrypcja w dawnym stanie jest pomijana. Do ręcznego
+sprawdzenia (kod 1) trafia subskrypcja z ceną zmienioną od przeniesienia, z harmonogramem albo kilkoma pozycjami; błąd
+zgłasza dawna cena nieaktywna w Stripe (przywróć ją w panelu Stripe i ponów). Cofnięcie zostawia wpis `ceny_brutto_cofniete`.
+Cofnięcie przywraca też płatności z Stripe Tax, więc ma sens tylko do czasu, gdy Home z `main` jest wdrożony: jeśli kasa
+Home wróciła do wersji sprzed cen brutto, to jest jedyny krok powrotu subskrypcji.
+
 ### 5.2 Lejek i panel administracji
 
 `CLI lejek [--okres dzien|tydzien|miesiac] [--liczba N]` wypisuje rejestracje, aktywacje (pierwsze zalogowanie do

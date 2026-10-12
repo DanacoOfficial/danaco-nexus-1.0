@@ -20,7 +20,12 @@ from nexus_home import cli
 from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.models.administracja import CzynnoscAdministratora
-from nexus_home.platnosci.ceny_stripe import CZYNNOSC_CENY_BRUTTO, przenies_na_ceny_brutto
+from nexus_home.platnosci.ceny_stripe import (
+    CZYNNOSC_CENY_BRUTTO,
+    CZYNNOSC_CENY_NETTO_PRZYWROCONE,
+    cofnij_na_ceny_netto,
+    przenies_na_ceny_brutto,
+)
 from nexus_home.platnosci.konfiguracja import KLUCZE_CEN, UstawieniaPlatnosci
 from nexus_home.platnosci.model import STATUS_AKTYWNA, STATUS_ANULOWANA, Subskrypcja
 from nexus_home.platnosci.plany import brutto, pozycja_katalogu
@@ -70,6 +75,11 @@ class AtrapaStripe:
             klucz = zadanie.url.params["lookup_keys[0]"]
             pasujace = [c for c in self.ceny.values() if c.get("lookup_key") == klucz and c["active"]]
             return httpx.Response(200, json={"data": pasujace[:1], "has_more": False})
+        if zadanie.method == "GET" and sciezka.startswith("/prices/"):
+            cena = self.ceny.get(sciezka.removeprefix("/prices/"))
+            if cena is None:
+                return httpx.Response(404, json={"error": {"message": "No such price"}})
+            return httpx.Response(200, json=cena)
         if zadanie.method == "POST" and sciezka == "/prices":
             for inna in self.ceny.values():
                 if inna.get("lookup_key") == dane["lookup_key"]:
@@ -292,3 +302,117 @@ def test_ladunek_zmiany_nie_zawiera_danych_osobowych(adres: str) -> None:
     [(_, dane, _)] = atrapa.zmiany
     assert set(dane) == {"items[0][id]", "items[0][price]", "proration_behavior", "automatic_tax[enabled]"}
     assert "@" not in json.dumps(dane)
+
+
+def _cofnij(adres: str, atrapa: AtrapaStripe, wykonaj: bool) -> tuple[int, str]:
+    wiersze: list[str] = []
+
+    async def przebieg() -> int:
+        baza = Database(adres)
+        try:
+            return await cofnij_na_ceny_netto(
+                baza,
+                UstawieniaPlatnosci(stripe_klucz="sk_test_123"),
+                wykonaj,
+                wiersze.append,
+                transport=httpx.MockTransport(atrapa.obsluga),
+            )
+        finally:
+            await baza.close()
+
+    return asyncio.run(przebieg()), "\n".join(wiersze)
+
+
+def _przeniesiona(adres: str, atrapa: AtrapaStripe) -> dict[str, Any]:
+    """Subskrypcja po przeniesieniu poleceniem (cena netto z podatkiem → brutto bez podatku)."""
+    stara = _cena_netto(atrapa)
+    atrapa.dodaj_subskrypcje("sub_1", stara)
+    asyncio.run(_przygotuj_baze(adres, {"sub_1": ("premium", STATUS_AKTYWNA)}))
+    assert _uruchom(adres, atrapa, wykonaj=True)[0] == 0
+    return stara
+
+
+def test_cofniecie_w_trybie_probnym_niczego_nie_zmienia(adres: str) -> None:
+    atrapa = AtrapaStripe()
+    _przeniesiona(adres, atrapa)
+    zmiany = len(atrapa.zmiany)
+
+    kod, wynik = _cofnij(adres, atrapa, wykonaj=False)
+
+    assert kod == 0 and len(atrapa.zmiany) == zmiany
+    assert "do przywrócenia na dawną cenę i ustawienie podatku: 1" in wynik and "sub_1" in wynik
+    assert "--cofnij --wykonaj" in wynik
+
+
+def test_cofniecie_przywraca_cene_netto_podatek_i_ten_sam_okres(adres: str) -> None:
+    atrapa = AtrapaStripe()
+    stara = _przeniesiona(adres, atrapa)
+
+    kod, wynik = _cofnij(adres, atrapa, wykonaj=True)
+
+    assert kod == 0, wynik
+    subskrypcja = atrapa.subskrypcje["sub_1"]
+    assert subskrypcja["items"]["data"][0]["price"]["id"] == stara["id"]
+    assert subskrypcja["automatic_tax"] == {"enabled": True}
+    assert subskrypcja["current_period_end"] == KONIEC_OKRESU
+    identyfikator, dane, klucz = atrapa.zmiany[-1]
+    assert identyfikator == "sub_1" and dane["proration_behavior"] == "none"
+    assert dane["items[0][price]"] == stara["id"] and dane["automatic_tax[enabled]"] == "true"
+    assert klucz == f"nexus-home-brutto-cofnij-sub_1-{stara['id']}"
+
+    async def dziennik() -> list[CzynnoscAdministratora]:
+        baza = Database(adres)
+        try:
+            async with baza.session() as session:
+                wpisy = select(CzynnoscAdministratora).where(
+                    CzynnoscAdministratora.czynnosc == CZYNNOSC_CENY_NETTO_PRZYWROCONE
+                )
+                return list((await session.scalars(wpisy)).all())
+        finally:
+            await baza.close()
+
+    [wpis] = asyncio.run(dziennik())
+    assert wpis.szczegoly["cena_na"] == stara["id"] and wpis.szczegoly["podatek"] is True
+
+
+def test_ponowne_cofniecie_niczego_nie_zmienia(adres: str) -> None:
+    atrapa = AtrapaStripe()
+    _przeniesiona(adres, atrapa)
+    _cofnij(adres, atrapa, wykonaj=True)
+    zmiany = len(atrapa.zmiany)
+
+    kod, wynik = _cofnij(adres, atrapa, wykonaj=True)
+
+    assert kod == 0 and len(atrapa.zmiany) == zmiany
+    assert "już w dawnym stanie albo nieaktywne w Stripe: 1" in wynik
+
+
+def test_cofniecie_dotyczy_tylko_subskrypcji_z_dziennika(adres: str) -> None:
+    atrapa = AtrapaStripe()
+    _przeniesiona(adres, atrapa)
+    docelowa = next(c for c in atrapa.ceny.values() if c.get("lookup_key") == KLUCZE_CEN["premium:miesiac"])
+    atrapa.dodaj_subskrypcje("sub_reczna", docelowa, automatic_tax={"enabled": False})
+    asyncio.run(_przygotuj_baze(adres, {"sub_reczna": ("premium", STATUS_AKTYWNA)}))
+
+    kod, wynik = _cofnij(adres, atrapa, wykonaj=True)
+
+    assert kod == 0 and "sub_reczna" not in wynik
+    assert atrapa.subskrypcje["sub_reczna"]["items"]["data"][0]["price"]["id"] == docelowa["id"]
+
+
+def test_cena_zmieniona_po_przeniesieniu_i_nieaktywna_dawna_cena_nie_sa_cofane(adres: str) -> None:
+    atrapa = AtrapaStripe()
+    stara = _przeniesiona(adres, atrapa)
+    atrapa.subskrypcje["sub_1"]["items"]["data"][0]["price"] = atrapa.dodaj_cene(
+        unit_amount=1234, recurring={"interval": "month", "interval_count": 1}
+    )
+    kod, wynik = _cofnij(adres, atrapa, wykonaj=True)
+    assert kod == 1 and "sub_1: cena zmieniona od przeniesienia, nie cofam" in wynik
+
+    atrapa.subskrypcje["sub_1"]["items"]["data"][0]["price"] = next(
+        c for c in atrapa.ceny.values() if c.get("lookup_key") == KLUCZE_CEN["premium:miesiac"]
+    )
+    stara["active"] = False
+    zmiany = len(atrapa.zmiany)
+    kod, wynik = _cofnij(adres, atrapa, wykonaj=True)
+    assert kod == 1 and "jest nieaktywna w Stripe" in wynik and len(atrapa.zmiany) == zmiany
