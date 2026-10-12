@@ -90,13 +90,19 @@ def losowe_haslo() -> str:
     return secrets.token_urlsafe(24)
 
 
-def zapisz_haslo(sciezka: Path, haslo: str) -> None:
-    """Zapisuje hasło do pliku 0600 (tworzonego z tymi prawami od razu, bez okna z szerszymi)."""
+def zapisz_haslo_tymczasowo(sciezka: Path, haslo: str) -> Path:
+    """Zapisuje hasło do nowego pliku tymczasowego 0600 obok docelowego i zwraca jego ścieżkę.
+
+    Plik docelowy powstaje dopiero po założeniu konta (``os.replace``), więc nieudane założenie ani drugi,
+    równoległy przebieg nie nadpisuje hasła konta, które już istnieje. Tymczasowy plik tworzony jest
+    z prawami 0600 od razu (``O_EXCL``), bez okna z szerszymi.
+    """
     sciezka.parent.mkdir(parents=True, exist_ok=True)
-    deskryptor = os.open(sciezka, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    tymczasowa = sciezka.with_name(f".{sciezka.name}.{secrets.token_hex(4)}.tmp")
+    deskryptor = os.open(tymczasowa, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(deskryptor, "w", encoding="utf-8") as plik:
         plik.write(haslo + "\n")
-    sciezka.chmod(0o600)
+    return tymczasowa
 
 
 async def _plan_konta(database: Database, konto: PortalUser) -> str:
@@ -122,8 +128,9 @@ async def zaloz(
 
     haslo = losowe_haslo()
     sciezka = plik_hasla(settings, pozycja)
-    # Hasło ląduje w pliku przed założeniem konta: po błędzie zapisu nie zostaje konto bez znanego hasła.
-    zapisz_haslo(sciezka, haslo)
+    # Hasło najpierw trafia do pliku tymczasowego (błąd zapisu przerywa przed założeniem konta), a do pliku
+    # docelowego dopiero po założeniu konta: nieudane założenie usuwa plik tymczasowy i niczego nie nadpisuje.
+    tymczasowa = zapisz_haslo_tymczasowo(sciezka, haslo)
 
     async def po_utworzeniu(session: AsyncSession, nowe: PortalUser) -> None:
         nowe.haslo_do_zmiany = True
@@ -131,16 +138,21 @@ async def zaloz(
             session, nowe.id, dziennik_bezpieczenstwa.KONTO_ZALOZONE, szczegoly={"zrodlo": ZRODLO}
         )
 
-    await skrzynki_kont.zaloz_konto_ze_skrzynka(
-        database,
-        settings,
-        adres=pozycja.adres,
-        nazwa=pozycja.nazwa,
-        haslo=haslo,
-        imie=pozycja.imie,
-        transport=transport,
-        po_utworzeniu=po_utworzeniu,
-    )
+    try:
+        await skrzynki_kont.zaloz_konto_ze_skrzynka(
+            database,
+            settings,
+            adres=pozycja.adres,
+            nazwa=pozycja.nazwa,
+            haslo=haslo,
+            imie=pozycja.imie,
+            transport=transport,
+            po_utworzeniu=po_utworzeniu,
+        )
+    except BaseException:
+        tymczasowa.unlink(missing_ok=True)
+        raise
+    os.replace(tymczasowa, sciezka)
     opis = await administracja_kont.nadaj_plan(database, pozycja.adres, cofnij=False, plan=pozycja.plan)
     return (
         f"{pozycja.adres}: konto i skrzynka założone, {opis} "

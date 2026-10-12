@@ -27,6 +27,7 @@ from nexus_home.api import auth
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
 from nexus_home.dwuetapowe import uslugi as dwuetapowe
+from nexus_home.models.administracja import CzynnoscAdministratora
 from nexus_home.models.konta import (
     PortalEmailConfirmation,
     PortalPasswordReset,
@@ -34,7 +35,6 @@ from nexus_home.models.konta import (
     PortalUser,
     PortalZmianaAdresu,
 )
-from nexus_home.models.administracja import CzynnoscAdministratora
 from nexus_home.models.poczta import STAN_CZEKA, WiadomoscPoczty
 from nexus_home.models.zdarzenia_aplikacji import CEL_MAIL, CEL_NEXUS, TYP_KONTO_USUNIETE
 from nexus_home.models.zgody import PortalZgoda

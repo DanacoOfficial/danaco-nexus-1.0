@@ -337,3 +337,22 @@ async def _zaloz_skrzynke_atrapa(settings: Settings, konto: uuid.UUID, nazwa: st
 
 async def _wolna_nazwa(*_: Any, **__: Any) -> None:
     return None
+
+
+def test_nieudane_zalozenie_konta_nie_nadpisuje_pliku_hasla_i_nie_zostawia_sladu(settings: Settings) -> None:
+    pozycje = konta_startowe.wczytaj(settings.konta_startowe_plik, settings)
+    sciezka = konta_startowe.plik_hasla(settings, pozycje[0])
+    sciezka.parent.mkdir(parents=True, exist_ok=True)
+    sciezka.write_text("haslo-juz-istniejacego-konta\n", encoding="utf-8")
+
+    def awaria(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(503, json={"detail": "niedostępny"})
+
+    wiersze, bledy = uruchom(
+        settings,
+        lambda db: konta_startowe.zaloz_wszystkie(db, settings, pozycje[:1], httpx.MockTransport(awaria)),
+    )
+
+    assert bledy == 1 and "BŁĄD" in wiersze[0]
+    assert sciezka.read_text(encoding="utf-8") == "haslo-juz-istniejacego-konta\n"
+    assert sorted(p.name for p in sciezka.parent.glob("*.tmp")) == []

@@ -231,7 +231,10 @@ async def utworz_wyzwanie(
     next: str = "",
     zrodlo: str = "",
 ) -> str:
-    """Zapisuje wyzwanie i zwraca token (w bazie leży jego skrót); ``zrodlo`` — pierwszy składnik (``sso``)."""
+    """Zapisuje wyzwanie i zwraca token (w bazie leży jego skrót).
+
+    ``zrodlo`` — pierwszy składnik (``sso``).
+    """
     token = secrets.token_urlsafe(32)
     session.add(
         PortalWyzwanieLogowania(
@@ -315,4 +318,6 @@ async def usun_wygasle(session: AsyncSession) -> None:
         delete(PortalWyzwanieLogowania).where(PortalWyzwanieLogowania.expires_at < utcnow())
     )
     # Próby starsze niż okno liczenia nie wpływają na blokadę; sprzątanie nie czeka na kolejną porażkę.
-    await session.execute(delete(PortalProbaLogowania).where(PortalProbaLogowania.czas < utcnow() - OKNO_PROB))
+    await session.execute(
+        delete(PortalProbaLogowania).where(PortalProbaLogowania.czas < utcnow() - OKNO_PROB)
+    )

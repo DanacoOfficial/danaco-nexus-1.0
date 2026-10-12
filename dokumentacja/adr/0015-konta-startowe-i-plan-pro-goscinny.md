@@ -23,5 +23,5 @@ Do wydania mają powstać trzy konta: `dnaharnowicz@nexus.mail.pl` (dostęp bez 
 
 ## Konsekwencje
 
-- Plik z hasłem początkowym zostaje po nieudanym założeniu konta; kolejne uruchomienie nadpisuje go nowym hasłem (konta jeszcze nie ma). Administrator przekazuje hasło właścicielowi konta bezpiecznym kanałem i nie kopiuje pliku do repozytorium.
+- Hasło trafia najpierw do pliku tymczasowego 0600 obok docelowego i dopiero po założeniu konta zastępuje plik docelowy (`os.replace`); nieudane założenie usuwa plik tymczasowy, więc istniejące hasło nigdy nie jest nadpisane. Administrator przekazuje hasło właścicielowi konta bezpiecznym kanałem i nie kopiuje pliku do repozytorium.
 - Panel konta nie odróżnia planu gościnnego od Professional poza nazwą; płatności i faktur takie konto nie ma.

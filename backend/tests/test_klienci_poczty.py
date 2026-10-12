@@ -256,7 +256,10 @@ def test_metadane_oglaszaja_zakres_i_odbiorce_poczty(klient_poczty: TestClient) 
 
 
 def test_klient_poczty_dostaje_token_asystenta_i_uslugi_planu(klient_poczty: TestClient) -> None:
-    """Asystent w Nexus Mail działa wyłącznie przez asystenta Nexusa: token ``nexus-api`` z zakresem ``nexus.assistant``."""
+    """Asystent w Nexus Mail działa wyłącznie przez asystenta Nexusa.
+
+    Token ``nexus-api`` ma zakres ``nexus.assistant``.
+    """
     weryfikator, wyzwanie = _pkce()
     odpowiedz = klient_poczty.get(
         "/oauth/authorize",

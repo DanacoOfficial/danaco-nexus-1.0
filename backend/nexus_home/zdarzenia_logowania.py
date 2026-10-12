@@ -37,7 +37,10 @@ def zapisz(
     request: Request | None = None,
     szczegoly: dict[str, Any] | None = None,
 ) -> None:
-    """Dopisuje zdarzenie do dziennika konta w transakcji ``session``; bez konta — tylko dziennik aplikacji."""
+    """Dopisuje zdarzenie do dziennika konta w transakcji ``session``.
+
+    Bez konta zdarzenie trafia tylko do dziennika aplikacji.
+    """
     if konto_id is None:
         logger.info(
             "zdarzenie_bezpieczenstwa zdarzenie=%s konto=- ip=%s",

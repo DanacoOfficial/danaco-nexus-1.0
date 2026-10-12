@@ -262,7 +262,8 @@ def test_wyszukiwanie_konta_po_adresie_kluczem_aplikacji(klient_dostepu) -> None
         "sub": str(konto),
         "konto_aktywne": False,
     }
-    assert klient.get("/api/dostep/wyszukaj", params={"email": "brak@example.com"}, headers=naglowek).status_code == 404
+    brak = klient.get("/api/dostep/wyszukaj", params={"email": "brak@example.com"}, headers=naglowek)
+    assert brak.status_code == 404
     assert klient.get("/api/dostep/wyszukaj", params={"email": ""}, headers=naglowek).status_code == 422
 
 

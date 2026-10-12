@@ -13,6 +13,7 @@ Zespół Nexus Home, administrator platformy (wdrożenie i runbook), wykonawcy i
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
+| `LICENSE` | warunki korzystania: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone | zespół (git) | tak |
 | `backend/` | API kont, planów i płatności (Stripe), kredytów, poczta systemowa i dostawca OIDC (Python, FastAPI) | zespół (git) | tak |
 | `strona/` | strona główna `danaco-nexus.pl`, logowanie, zakładanie konta, panel konta i dokumenty platformy | zespół (git) | tak |
 | `e2e/` | testy przeglądarkowe stron konta (Playwright, Caddy, tymczasowa baza SQLite); uruchomienie `e2e/uruchom.sh` | zespół (git) | tak |
