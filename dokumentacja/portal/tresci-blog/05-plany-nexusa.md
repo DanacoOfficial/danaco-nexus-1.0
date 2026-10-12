@@ -28,7 +28,10 @@ Professional daje pięć razy, a Ultra AI dwadzieścia razy więcej pracy w ka
 pliki dołączone do rozmowy z chmury. Wiadomości z podłączonych skrzynek zostają u dostawcy i nie zajmują
 miejsca. Archiwum skanów zapełnia ją szybciej niż dokumenty tekstowe.
 
-**Poczta.** Własne skrzynki (IMAP i SMTP) podłączasz w każdym planie z asystentem, bez limitu ich liczby.
+**Poczta.** Każde konto Nexus Home ma od rejestracji adres `@nexus.mail.pl`, który jest jednocześnie skrzynką
+e-mail, a poczta nie ma limitów wysyłania i odbierania — także w planie bezpłatnym. Nexus nie zakłada skrzynek,
+tylko odsyła do tej z konta. Własne skrzynki (IMAP i SMTP) podłączasz w każdym planie z asystentem, bez limitu
+ich liczby.
 
 **Zadania naraz.** Cztery w planie Personal Premium, osiem w Professional i Ultra AI. Ma to znaczenie
 przy pracy, która idzie w tle – transkrypcji nagrań, odczycie dużych stosów, przeliczaniu arkuszy.
@@ -56,7 +59,9 @@ przepisanie stosu skanów to jedno zdanie i wiele godzin pracy maszyny.
 
 Plan zmieniasz na koncie Nexus Home, w części **Plany**. Płatność
 obsługuje Stripe. Nexus widzi nowy plan od razu, a przejście na wyższy plan zwiększa miejsce na pliki
-bez przenoszenia danych.
+bez przenoszenia danych. Gdy opłata nie przejdzie, dane zostają przez 30 dni; do tego dnia możesz opłacić
+zaległość i przedłużyć plan. Po 30 dniach konto przechodzi na plan bezpłatny, a Nexus usuwa dane funkcji
+płatnych: rozmowy asystenta, zadania, bazę wiedzy i pliki ponad przydział tego planu.
 
 ## Od czego zacząć
 

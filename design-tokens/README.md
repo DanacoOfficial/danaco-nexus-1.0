@@ -41,6 +41,31 @@
 8. [Dodawanie i zmiana tokenu](#8-dodawanie-i-zmiana-tokenu)
 9. [Kryteria odbioru](#9-kryteria-odbioru)
 
+Opis katalogu: [Cel](#cel) · [Kto korzysta](#kto-korzysta) · [Wykaz](#wykaz) · [Sprzątanie](#sprzątanie)
+
+---
+
+## Cel
+
+Źródła tokenów projektowych Danaco Nexus (kolory, krój, odstępy, promienie, cienie, ruch, ikony) i generator, który buduje z nich arkusz tokens.css używany przez interfejs.
+
+## Kto korzysta
+
+Projektanci i deweloperzy warstwy klienckiej; generator uruchamia też budowa interfejsu (npm run zasoby).
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `build.py` | generator: pliki `*.json` do `dist/tokens.css` | zespół (git) | tak |
+| `colors.json`, `typography.json`, `spacing.json`, `radius.json`, `shadows.json`, `effects.json`, `layout.json`, `animation.json`, `icons.json` | źródła tokenów (format W3C Design Tokens) | zespół (git) | tak |
+| `dist/tokens.css` | wynik generatora; nie edytuje się go ręcznie | `build.py` | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.
+
 ---
 
 ## 1. Czym są tokeny Danaco Nexus

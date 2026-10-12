@@ -8,6 +8,14 @@ Te pliki są **materiałami źródłowymi**: treść mieszka w bazie (`portal_co
 z niej portal buduje adresy, zajawki, indeks wyszukiwania i mapę witryny, a pliki są jej
 wersją do przejrzenia w historii zmian.
 
+## Cel
+
+Materiały dokumentacji portalu: opis ekranów i modułów Nexusa („gdzie to jest i co robi”).
+
+## Kto korzysta
+
+Zespół Nexusa; pliki wczytuje polecenie materialy-portalu.
+
 ## Jak opublikować
 
 Poleceniem – wczytuje cały katalog za jednym razem:
@@ -58,3 +66,22 @@ występuje dokładnie raz.
 Akapity są w jednym wierszu bez zawijania – portal renderuje treść przez `marked`
 z opcją `breaks: true`, więc pojedyncze złamanie wiersza stałoby się `<br>` w środku
 zdania. Przy pisaniu kolejnych materiałów warto o tym pamiętać.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `01-pierwsze-uruchomienie.md` | Pierwsze uruchomienie | zespół (git) | tak |
+| `02-jak-zlecac-zadania.md` | Jak zlecać zadania | zespół (git) | tak |
+| `03-ustawienia-okna.md` | Ustawienia okna | zespół (git) | tak |
+| `04-pliki-i-chmura.md` | Pliki i chmura osobista | zespół (git) | tak |
+| `05-mapa-modulow.md` | Co gdzie znajdziesz | zespół (git) | tak |
+| `06-poczta-i-kalendarz.md` | Moduły Poczta i Kalendarz: opis ekranów | zespół (git) | tak |
+| `07-strony-www.md` | Moduł Strony: strona WWW pod adresem Nexusa | zespół (git) | tak |
+| `08-praca-glosem.md` | Praca głosem | zespół (git) | tak |
+| `09-urzadzenia-i-zgody.md` | Urządzenia i zgody | zespół (git) | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.
