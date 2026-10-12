@@ -1118,6 +1118,11 @@ components:
         przydzielone: { type: integer, minimum: 0 }
         zuzyte: { type: integer, minimum: 0 }
     LimityPlanu:
+      description: |
+        Mapa `limity` w odpowiedziach `/api/dostep/*` i w rozliczeniu (Home: `Limity.mapa()` w `platnosci/uprawnienia.py`), czytana
+        przez Sync, Nexus i Nexus Mail. To nie jest mapa `limity` z cennika (`GET /api/konto/platnosci/cennik`, katalog planów
+        `platnosci/plany.py`): cennik ma osobne pole `przestrzen_mb` i w mapie `limity` niesie dodatkowo `poczta_wysylka_dzien`,
+        którego Home nie przekazuje aplikacjom (decyzja o limitach planu w Nexus Mail czeka, PL-019, PL-020).
       type: object
       additionalProperties: false
       required: [zadania_rownolegle, automatyzacje, konta, przestrzen_mb, skrzynki, wersjonowanie, synchronizacja]
