@@ -147,6 +147,15 @@ export const PlanEnvironmentSchema = z.object({
   logLevel: z.enum(['error', 'warn', 'info', 'debug', 'trace']),
   /** Networks allowed to send PROXY protocol headers (reverse proxy in front of the listeners). */
   proxyTrustedNetworks: z.array(z.string()).default([]),
+  /**
+   * The web listeners are reached only through a gateway that writes the client address into `X-Forwarded-For`
+   * (`Http.useXForwarded`). Without it the mail server sees every web client as the gateway, so blocks after
+   * failed sign-ins and the allowed addresses of an account apply to the gateway. Never set it when the
+   * listener can be reached directly from outside.
+   */
+  forwardedHeaders: z.boolean().default(false),
+  /** Users may store a public key and have their mail encrypted at rest with it (`Email.encryptAtRest`, ADR-0082). */
+  encryptionAtRest: z.boolean().default(false),
 });
 
 export type PlanEnvironment = z.infer<typeof PlanEnvironmentSchema>;

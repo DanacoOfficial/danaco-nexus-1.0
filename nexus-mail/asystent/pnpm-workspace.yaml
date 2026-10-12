@@ -40,3 +40,8 @@ trustPolicy: no-downgrade
 # why-is-node-running (vitest, dev only) 3.2.2 lost publish provenance; version pinned by integrity in the lockfile.
 trustPolicyExclude:
   - why-is-node-running@3.2.2
+
+# Known vulnerability of a transitive dependency (osv-scanner, 11.10.2026): the build chain of vitest and Vite,
+# dev only, GHSA-68fv-2mgg-jv7q; first version with the fix.
+overrides:
+  source-map-js: '>=1.2.2'

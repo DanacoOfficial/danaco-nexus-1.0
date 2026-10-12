@@ -126,6 +126,9 @@ export function containerEnvironment(variables: Record<string, string | undefine
     logDirectory: '/var/lib/stalwart/logs',
     logLevel: (variables['LOG_LEVEL'] ?? 'info') as PlanEnvironmentInput['logLevel'],
     proxyTrustedNetworks: list(variables['PROXY_TRUSTED_NETWORKS']),
+    // On only where the web listener is reachable solely through the gateway (Compose: not published).
+    forwardedHeaders: variables['TRUST_FORWARDED_HEADERS'] === 'true',
+    encryptionAtRest: variables['ENCRYPTION_AT_REST'] !== 'false',
   };
   return parsePlanEnvironment(input);
 }

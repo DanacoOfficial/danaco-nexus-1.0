@@ -84,6 +84,25 @@ export interface SendingLimitTarget {
   limits: SendingLimits;
 }
 
+/** A sign-in failure, ban or abuse event reported by the mail server (ADR-0093). */
+export interface SecurityEvent {
+  at: Date;
+  event: string;
+  remoteIp: string | null;
+  account: string | null;
+  protocol: string | null;
+  details: Record<string, unknown>;
+}
+
+/** An OpenPGP public key published for one address (ADR-0078). */
+export interface WkdKeyRow {
+  address: string;
+  domain: string;
+  hash: string;
+  ownerSubject: string;
+  publicKey: Buffer;
+}
+
 export interface AuditEntry {
   actor: string;
   action: string;
@@ -191,6 +210,8 @@ export class ControlPlaneStore {
          UNION SELECT owner_subject FROM domain_owners
          UNION SELECT owner_subject FROM list_owners
          UNION SELECT owner_subject FROM external_accounts
+         UNION SELECT owner_subject FROM booking_grants
+         UNION SELECT owner_subject FROM wkd_keys
        ) o
        LEFT JOIN mail_accounts a ON a.subject = o.owner_subject
        WHERE a.checked_at IS NULL OR a.checked_at < $1`,
@@ -459,6 +480,70 @@ export class ControlPlaneStore {
     await this.db.query('DELETE FROM domain_owners WHERE domain = $1', [domain]);
   }
 
+  // Consent to answer for a booking page (ADR-0076)
+
+  async insertBookingGrant(ownerSubject: string): Promise<void> {
+    await this.db.query(
+      'INSERT INTO booking_grants (owner_subject, granted_at) VALUES ($1, $2) ON CONFLICT (owner_subject) DO NOTHING',
+      [ownerSubject, this.clock()],
+    );
+  }
+
+  async hasBookingGrant(ownerSubject: string): Promise<boolean> {
+    const { rows } = await this.db.query('SELECT 1 FROM booking_grants WHERE owner_subject = $1', [
+      ownerSubject,
+    ]);
+    return rows.length > 0;
+  }
+
+  async deleteBookingGrant(ownerSubject: string): Promise<void> {
+    await this.db.query('DELETE FROM booking_grants WHERE owner_subject = $1', [ownerSubject]);
+  }
+
+  // OpenPGP public keys for Web Key Directory (ADR-0078)
+
+  async upsertWkdKey(key: WkdKeyRow): Promise<void> {
+    await this.db.query(
+      `INSERT INTO wkd_keys (address, domain, hash, owner_subject, public_key, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (address) DO UPDATE SET public_key = EXCLUDED.public_key, updated_at = EXCLUDED.updated_at`,
+      [key.address, key.domain, key.hash, key.ownerSubject, key.publicKey, this.clock()],
+    );
+  }
+
+  async deleteWkdKey(address: string, ownerSubject: string): Promise<boolean> {
+    const result = await this.db.query(
+      'DELETE FROM wkd_keys WHERE address = $1 AND owner_subject = $2 RETURNING address',
+      [address, ownerSubject],
+    );
+    return result.rows.length > 0;
+  }
+
+  async deleteWkdKeyOfAddress(address: string): Promise<void> {
+    await this.db.query('DELETE FROM wkd_keys WHERE address = $1', [address]);
+  }
+
+  async deleteWkdKeysOf(ownerSubject: string): Promise<void> {
+    await this.db.query('DELETE FROM wkd_keys WHERE owner_subject = $1', [ownerSubject]);
+  }
+
+  async wkdKeysOf(ownerSubject: string): Promise<{ address: string; updatedAt: Date }[]> {
+    const { rows } = await this.db.query<{ address: string; updated_at: unknown }>(
+      'SELECT address, updated_at FROM wkd_keys WHERE owner_subject = $1 ORDER BY address',
+      [ownerSubject],
+    );
+    return rows.map((row) => ({ address: row.address, updatedAt: asDate(row.updated_at) }));
+  }
+
+  /** The key published under `hash` in the directory of a domain, or null. */
+  async wkdKey(domain: string, hash: string): Promise<Buffer | null> {
+    const { rows } = await this.db.query<{ public_key: Buffer }>(
+      'SELECT public_key FROM wkd_keys WHERE domain = $1 AND hash = $2',
+      [domain, hash],
+    );
+    return rows[0]?.public_key ?? null;
+  }
+
   // Groups owned by people (self-service lists)
 
   async insertListOwner(owner: ListOwnerRow): Promise<void> {
@@ -716,6 +801,43 @@ export class ControlPlaneStore {
 
   async purgeTrace(olderThan: Date): Promise<number> {
     const result = await this.db.query('DELETE FROM message_trace WHERE at < $1', [olderThan]);
-    return Number(result.rowCount);
+    const events = await this.db.query('DELETE FROM security_events WHERE at < $1', [olderThan]);
+    return Number(result.rowCount) + Number(events.rowCount);
+  }
+
+  // Security log (ADR-0093)
+
+  async insertSecurityEvents(events: readonly SecurityEvent[]): Promise<void> {
+    for (const event of events) {
+      await this.db.query(
+        `INSERT INTO security_events (at, event, remote_ip, account, protocol, details)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [event.at, event.event, event.remoteIp, event.account, event.protocol, JSON.stringify(event.details)],
+      );
+    }
+  }
+
+  async securityEvents(query: { from: Date; to: Date; limit: number; remoteIp?: string }): Promise<SecurityEvent[]> {
+    const { rows } = await this.db.query<{
+      at: Date;
+      event: string;
+      remote_ip: string | null;
+      account: string | null;
+      protocol: string | null;
+      details: Record<string, unknown>;
+    }>(
+      `SELECT at, event, remote_ip, account, protocol, details FROM security_events
+       WHERE at >= $1 AND at < $2 AND ($3::text IS NULL OR remote_ip = $3)
+       ORDER BY at DESC, id DESC LIMIT $4`,
+      [query.from, query.to, query.remoteIp ?? null, query.limit],
+    );
+    return rows.map((row) => ({
+      at: asDate(row.at),
+      event: row.event,
+      remoteIp: row.remote_ip,
+      account: row.account,
+      protocol: row.protocol,
+      details: row.details,
+    }));
   }
 }

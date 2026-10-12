@@ -56,16 +56,20 @@
 - **Przyjęcie poczty**: MX → Stalwart (SPF/DKIM/DMARC, reguły antyspamowe, milter ClamAV) → Sieve
   użytkownika → skrzynka; webhook do płaszczyzny sterowania zapisuje ślad (bez treści).
 - **Wysyłka**: klient (JMAP `EmailSubmission` lub SMTP 587/465) → limity (godzinowe, dobowe, nowe konta)
-  → podpis DKIM (RSA i Ed25519) → doręczenie MX z MTA-STS/DANE.
+  → podpis DKIM (RSA i Ed25519) → doręczenie MX (wobec STARTTLS, MTA-STS i DANE odbiorcy działa domyślne zachowanie Stalwarta).
 - **Rejestracja**: konto w Nexus Home → Account Center (logowanie kontem Home) → control-plane tworzy
   skrzynkę w domenie samoobsługowej (pierwsza = adres logowania) → webmail.
 - **Czas rzeczywisty**: JMAP push (EventSource) do webmaila i desktopu.
 
 ## Dane
 
-| Magazyn | Zawartość | Kopia |
-|---|---|---|
-| RocksDB Stalwarta | poczta, kalendarze, kontakty, zadania, notatki, ustawienia serwera | archiwum wolumenu |
-| PostgreSQL `control` | domeny, organizacje, skrzynki z właścicielem (`sub` Home), konta poczty, ślad wiadomości (retencja 30 dni) | `pg_dump` |
-| PostgreSQL `admin` | role portalu, audyt | `pg_dump` |
-| Valkey | sesje BFF (szyfrowane), limity, pamięć podręczna | nie (ulotne) |
+Schematy tabel: `dane.md`.
+
+| Magazyn | Zawartość |
+|---|---|
+| RocksDB Stalwarta | poczta, kalendarze, kontakty, zadania, notatki, ustawienia serwera |
+| PostgreSQL `control` | domeny, organizacje, skrzynki z właścicielem (`sub` Home), konta poczty, ślad wiadomości (retencja 30 dni), raporty DMARC i TLS-RPT, limity, konta zewnętrzne, urządzenia push, zgody rezerwacji, klucze WKD |
+| PostgreSQL `admin` | role portalu, audyt |
+| Valkey | sesje BFF (szyfrowane), limity, pamięć podręczna |
+
+Kopii zapasowych nie ma (ADR-0034, decyzja właściciela z 11.10.2026).

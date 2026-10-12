@@ -74,19 +74,27 @@ sequenceDiagram
   S-->>O: iMIP REPLY, aktualizacja statusu uczestnika
 ```
 
-## Konto Gmail w kliencie natywnym (ADR-0023)
+## Konto Gmail w webmailu lub kliencie natywnym (ADR-0070)
 
 ```mermaid
 sequenceDiagram
   actor U as Użytkownik
-  participant D as Klient natywny
+  participant K as Klient (webmail, desktop, mobile)
+  participant C as Płaszczyzna sterowania
   participant G as Google OAuth
-  participant I as imap.gmail.com
-  U->>D: dodaj konto Gmail
-  D->>G: autoryzacja (PKCE, zakres https://mail.google.com/)
-  G-->>D: tokeny (bezpieczny magazyn systemu)
-  D->>I: IMAP AUTHENTICATE XOAUTH2
-  I-->>D: skrzynka, IDLE
+  participant A as Gmail API
+  U->>K: dodaj konto Gmail
+  K->>C: POST /v1/me/external-accounts/oauth/start (token Home)
+  C-->>K: adres autoryzacji Google i stan
+  K->>G: autoryzacja użytkownika (zakres gmail.modify)
+  G-->>K: kod autoryzacji
+  K->>C: oauth/complete (kod i stan)
+  C->>G: wymiana kodu na tokeny
+  G-->>C: tokeny (zapisane szyfrowane kopertowo)
+  K->>C: foldery, wiadomości, akcje, wysyłka
+  C->>A: wywołania z tokenem dostępu (odświeżanie przy 401)
+  A-->>C: dane skrzynki
+  C-->>K: odpowiedź bez poświadczeń
 ```
 
 ## Zapytanie do asystenta

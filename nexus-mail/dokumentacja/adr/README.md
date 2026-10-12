@@ -25,7 +25,7 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0010-wielokontowosc.md` | ADR-0010. Konta zewnętrzne: usługa serwerowa `connector`, Graph dla Exchange Online | zespół (git) | tak |
 | `0011-szyfrowanie.md` | ADR-0011. Szyfrowanie at rest i end-to-end | zespół (git) | tak |
 | `0012-nazwa-asystenta.md` | ADR-0012. Nazwa asystenta — identyfikator techniczny `assistant` (nazwa „Copilot” zastąpiona przez ADR-0073) | zespół (git) | tak |
-| `0013-logo.md` | ADR-0013: Logotyp Nexus Mail (decyzja agenta, niezatwierdzona przez właściciela) | zespół (git) | tak |
+| `0013-logo.md` | ADR-0013: Logotyp Nexus Mail (nieobowiązujący: znak niezatwierdzony, w użyciu kierunek neutralny) | zespół (git) | tak |
 | `0014-tokeny.md` | ADR-0014: Budowa tokenów design systemu | zespół (git) | tak |
 | `0015-notatki.md` | ADR-0015. Notatki: JMAP FileNode w katalogu „Notes” (zastąpiony przez ADR-0060) | zespół (git) | tak |
 | `0016-kontenery-docker.md` | ADR-0016. Kontenery: Docker Engine na hoście z danymi na `/danaco`; porty tylko na 127.0.0.1 | zespół (git) | tak |
@@ -71,15 +71,27 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0072-tryb-lokalny-asystenta-i-zadania-asystenta.md` | ADR-0072 (tryb lokalny zastąpiony przez ADR-0073): zadania kalendarza i produktywności | zespół (git) | tak |
 | `0073-asystent-wylacznie-przez-asystenta-nexusa.md` | ADR-0073: Asystent wyłącznie przez asystenta Nexusa, bez nazwy „Copilot” (decyzja właściciela 11.10.2026) | zespół (git) | tak |
 | `0074-brama-powiadomien-push.md` | ADR-0074: Brama powiadomień push w płaszczyźnie sterowania (JMAP push, FCM, APNs, bez treści) | zespół (git) | tak |
-| `0075-katalogi-tekstow-aplikacji.md` | ADR-0075: Katalogi tekstów — własne w web i panelach, wspólny pakiet `@nexus-mail/i18n` w aplikacjach natywnych | zespół (git) | tak |
+| `0075-katalogi-tekstow-aplikacji.md` | ADR-0075 (zastąpiona przez ADR-0088): Katalogi tekstów — własne w web i panelach, wspólny pakiet `@nexus-mail/i18n` w aplikacjach natywnych | zespół (git) | tak |
+| `0076-poswiadczenie-stron-rezerwacji.md` | ADR-0076: Poświadczenie stron rezerwacji niezależne od sesji właściciela (zmienia ADR-0061) | zespół (git) | tak |
+| `0077-posrednik-obrazow-i-kalendarzy.md` | ADR-0077: Pośrednik obrazów zdalnych i kalendarzy publikowanych dla klientów natywnych | zespół (git) | tak |
+| `0078-katalog-kluczy-openpgp.md` | ADR-0078: Katalog kluczy OpenPGP (Web Key Directory) w płaszczyźnie sterowania | zespół (git) | tak |
+| `0079-trasa-aktualizacji-desktopu.md` | ADR-0079: Trasa aktualizacji aplikacji desktop | zespół (git) | tak |
+| `0080-odstepstwa-od-struktury-zlecenia.md` | ADR-0080: Odstępstwa od struktury zlecenia: jedno repozytorium i brama Caddy | zespół (git) | tak |
+| `0081-limity-tempa-zadan-i-adres-klienta.md` | ADR-0081: Limity tempa żądań i prawdziwy adres klienta za bramą | zespół (git) | tak |
+| `0082-szyfrowanie-poczty-na-zyczenie-osoby.md` | ADR-0082: Szyfrowanie poczty w spoczynku kluczem osoby (opcja Stalwarta) | zespół (git) | tak |
+| `0083-dane-i-strategia-tls-wysylki.md` | ADR-0083: Rekord DANE hosta poczty i strategia TLS przy wysyłce | zespół (git) | tak |
 | `0084-edytor-html-i-kolejka-wysylania-w-desktopie.md` | ADR-0084: Edytor HTML i kolejka wysyłania w oknie wiadomości desktopu | zespół (git) | tak |
 | `0085-asystent-w-klientach-natywnych.md` | ADR-0085: Asystent w klientach natywnych — wspólna sesja, wspólny gospodarz zadań | zespół (git) | tak |
 | `0086-posrednik-serwera-w-klientach-natywnych.md` | ADR-0086: Klienci natywni czytają obrazy zdalne i kalendarze z adresu przez pośrednika serwera | zespół (git) | tak |
 | `0087-wspolna-logika-modulow-w-client-core.md` | ADR-0087: Wspólna logika modułów w client-core; webmail zależy od client-core | zespół (git) | tak |
-| `0088-wspolna-logika-tekstow-paneli.md` | ADR-0088: Wspólna logika tekstów w Account Center i panelu administratora (`@nexus-mail/i18n`) | zespół (git) | tak |
-| `0089-znak-nexus-mail-wybor.md` | ADR-0089: Znak Nexus Mail — wybór kierunku (proponowana; wybór należy do właściciela) | zespół (git) | tak |
+| `0088-wspolna-logika-tekstow-paneli.md` | ADR-0088: Wspólna logika tekstów w Account Center i panelu administratora | zespół (git) | tak |
+| `0089-znak-nexus-mail-wybor.md` | ADR-0089: Znak Nexus Mail — wybór kierunku (proponowana, następca ADR-0013) | zespół (git) | tak |
 | `0090-potwierdzenia-operacji-nieodwracalnych.md` | ADR-0090: Potwierdzenia operacji nieodwracalnych w oknie systemu projektowego | zespół (git) | tak |
 | `0091-zasoby-znaku-w-aplikacjach-web.md` | ADR-0091: Zasoby znaku w Account Center i panelu administratora | zespół (git) | tak |
+| `0092-haslo-valkey-i-obrazy-po-skrocie.md` | ADR-0092: Hasło Valkey z pliku sekretu i obrazy przypięte do skrótu | zespół (git) | tak |
+| `0093-dziennik-bezpieczenstwa-serwera-poczty.md` | ADR-0093: Dziennik bezpieczeństwa serwera poczty (zmienia ADR-0019) | zespół (git) | tak |
+| `0094-captcha-przy-zakladaniu-skrzynek.md` | ADR-0094: Captcha (Turnstile) przy zakładaniu skrzynek | zespół (git) | tak |
+| `0095-skany-w-bramce-wydan.md` | ADR-0095: Skany bezpieczeństwa w bramce wydań za przełącznikiem | zespół (git) | tak |
 | `0096-szyfrowanie-wiadomosci-w-klientach.md` | ADR-0096: Szyfrowanie wiadomości w klientach (OpenPGP i S/MIME) przez client-core; licencja openpgp | zespół (git) | tak |
 | `0097-ochrona-kluczy-prywatnych-w-klientach.md` | ADR-0097: Ochrona kluczy prywatnych w klientach — hasło, klucz urządzenia, wymuszona kopia | zespół (git) | tak |
 | `0098-klucze-rozmowcow-i-katalog-wkd.md` | ADR-0098: Klucze rozmówców — Autocrypt, WKD i publikacja własnego klucza | zespół (git) | tak |

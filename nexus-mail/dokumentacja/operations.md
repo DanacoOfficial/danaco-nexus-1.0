@@ -47,8 +47,8 @@ Zmiana `home_app_key` — nowy klucz w Home (`nexus-home-cli klucz-aplikacji nex
 następnym starcie — to zamierzone (plan jest jedynym źródłem konfiguracji).
 
 **Konto przejęte / spam z konta** — portal: Użytkownicy → Skrzynki → „Wstrzymaj wysyłkę” (rola
-helpdesk lub wyżej, zapis w audycie); właściciel zmienia hasło, włącza drugi składnik i wylogowuje obce
-urządzenia w panelu konta Nexus Home; zakładka „Ślad wiadomości” pokazuje, co wyszło.
+helpdesk lub wyżej, zapis w audycie); właściciel zmienia hasło i wylogowuje obce
+urządzenia w panelu konta Nexus Home (drugi składnik logowania to zakres Home); zakładka „Ślad wiadomości” pokazuje, co wyszło.
 
 **Grupa (lista dystrybucyjna) w domenie organizacji** — portal: Domeny → „Grupy” przy domenie → nazwa
 i członkowie; zmiana członków i usunięcie w tym samym miejscu (rola admin lub owner). Dostępne dla
@@ -137,9 +137,17 @@ trwa jeden eksport danej skrzynki (409 `export-in-progress`); każdy eksport tra
 **Wylogowanie z Nexus Home** — odbiorca back-channel logout (`POST /v1/auth/backchannel-logout`, ADR-0040) zapisuje unieważnienie sesji;
 `userinfo` odrzuca tokeny poczty wystawione przed nim. Pętla `sync-accounts` pozostaje zabezpieczeniem, dopóki Home nie wysyła powiadomień.
 
+**Eksport i usunięcie danych osoby (RODO; administratorem danych jest użytkownik, Danaco jest podmiotem przetwarzającym)** — poczta: eksport
+mboxrd skrzynki (`GET /v1/me/mailboxes/{id}/export`); kalendarze, zadania i kontakty: standardowe protokoły CalDAV i CardDAV albo eksport ICS i vCard
+w kliencie; klucze publiczne WKD: `GET /v1/me/openpgp-keys`. Usunięcie: konto Home usunięte w Home znika z Nexus Mail przy najbliższym zadaniu
+`sync-accounts` (skrzynki, grupy, domeny, konta zewnętrzne, zgoda rezerwacji i klucze WKD; legal hold wstrzymuje usunięcie skrzynki).
+
+**Aktualizacje aplikacji desktop** — manifest `latest.json` (`version`, `notes`, `pub_date`, `platforms.<platforma>.url` i `.signature`) w katalogu
+`data/desktop-releases` etapu; bez niego trasa `/desktop-releases/` odpowiada 404 (ADR-0079). Podpis pakietów składa krok wydania desktopu kluczem właściciela.
+
 ## Kopie zapasowe
 
-Produkcja nie ma kopii zapasowych (decyzja właściciela z 11.10.2026): `infrastruktura/backup/README.md`, `dokumentacja/dr.md`. Nieodwracalne są
+Produkcja nie ma kopii zapasowych (decyzja właściciela z 11.10.2026): `dokumentacja/dr.md`. Nieodwracalne są
 zwłaszcza retencja poczty, usunięcie skrzynki i usunięcie konta.
 
 ## Aktualizacje

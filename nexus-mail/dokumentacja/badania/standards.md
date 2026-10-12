@@ -38,7 +38,7 @@ Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-clie
 | RFC 6376, RFC 8463 | DKIM (RSA-SHA256, Ed25519-SHA256) | dwa selektory na domenę, rotacja w płaszczyźnie sterowania |
 | RFC 7208 | SPF | weryfikacja przy przyjęciu; rekord `v=spf1 mx -all` |
 | RFC 7489 | DMARC z raportami zbiorczymi | weryfikacja, raporty do `dmarc@` |
-| RFC 8617 | ARC | podpis i weryfikacja łańcucha |
+| RFC 8617 | ARC | weryfikacja łańcucha (`SenderAuth.arcVerify`); pieczętowania nie ma (ADR-0033, dopisek o ARC) |
 | RFC 8461 | MTA-STS | polityka pod `mta-sts.<domena>` |
 | RFC 8460 | SMTP TLS Reporting | `tlsrpt@` |
 | RFC 7672, RFC 6698 | DANE dla SMTP | przy resolverze z DNSSEC (Stalwart wyłącza DANE bez DNSSEC) |
@@ -57,11 +57,11 @@ Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-clie
 
 | Standard | Temat | Realizacja |
 |---|---|---|
-| OpenID Connect Core 1.0, RFC 6749, RFC 7636 | OIDC, OAuth 2.0, PKCE | Nexus Accounts |
-| RFC 8707 | wskaźniki zasobów (odbiorca tokenu) | `urn:nexus:mail`, `accounts`, `control-plane`, `assistant`, `admin` |
-| RFC 9068, RFC 7519 | tokeny dostępu JWT | weryfikacja przez JWKS w usługach |
-| WebAuthn Level 3, FIDO2 | passkeys | Nexus Accounts |
-| RFC 6238 | TOTP | MFA |
+| OpenID Connect Core 1.0, RFC 6749, RFC 7636 | OIDC, OAuth 2.0, PKCE | Nexus Home (ADR-0031) |
+| RFC 8707 | wskaźniki zasobów (odbiorca tokenu) | odbiorca `nexus-mail` (token Home) i `nexus-mail` (token poczty płaszczyzny sterowania) |
+| RFC 9068, RFC 7519 | tokeny dostępu JWT | weryfikacja przez JWKS Home w usługach; token poczty ES256 z JWKS płaszczyzny sterowania |
+| OpenID Connect Back-Channel Logout 1.0 | unieważnianie sesji | odbiornik wylogowania z Home (ADR-0040) |
+| WebAuthn Level 3, FIDO2, RFC 6238 (TOTP) | passkeys i MFA | zakres Nexus Home; Nexus Mail ich nie realizuje (ADR-0031) |
 | RFC 9457 | Problem Details | błędy wszystkich API |
 | OpenAPI 3.1 | kontrakty API | `dokumentacja/api.md` |
 
@@ -69,6 +69,7 @@ Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-clie
 
 | Standard | Temat | Realizacja |
 |---|---|---|
-| RFC 6186 | rekordy SRV dla IMAP/POP3/submission | `terraform/dns.tf`, kreator DNS |
-| Autoconfig (Thunderbird), Autodiscover | automatyczna konfiguracja klientów | ADR-0010 / ADR-0023 |
+| RFC 6186 | rekordy SRV dla IMAP/POP3/submission | generator rekordów (`serwer/packages/dns-zone`), kreator DNS |
+| Autoconfig (Thunderbird), Autodiscover | automatyczna konfiguracja klientów | ADR-0035 (domeny klientów), ADR-0070 (konta zewnętrzne) |
+| draft-koch-openpgp-webkey-service | Web Key Directory (metoda zaawansowana) | płaszczyzna sterowania, ADR-0078 |
 | RFC 8058 | one-click unsubscribe | nagłówki list dystrybucyjnych |

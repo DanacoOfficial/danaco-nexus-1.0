@@ -2,7 +2,7 @@ import { Controller, Get, Headers, HttpCode, Post, Query, Req, UseGuards } from 
 import { ApiBearerAuth, ApiExcludeEndpoint, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { z } from 'zod';
-import type { TraceEvent } from '../database/store.js';
+import type { SecurityEvent, TraceEvent } from '../database/store.js';
 import { Actor, parse, QuerySchema } from '../http.js';
 import { DomainProblem } from '../problem.js';
 import { ServiceTokenGuard } from '../service-auth.js';
@@ -19,6 +19,13 @@ const TraceQuerySchema = z
   .refine((query) => query.messageId !== undefined || query.address !== undefined, {
     message: 'messageId or address is required',
   });
+
+const SecurityEventsQuerySchema = z.object({
+  from: z.iso.datetime({ offset: true }),
+  to: z.iso.datetime({ offset: true }),
+  remoteIp: z.string().min(2).max(64).optional(),
+  limit: z.coerce.number().int().min(1).max(1000).default(200),
+});
 
 @ApiTags('trace')
 @Controller()
@@ -44,6 +51,24 @@ export class TraceController {
   @UseGuards(ServiceTokenGuard)
   async purge(): Promise<{ deleted: number }> {
     return { deleted: await this.trace.purge() };
+  }
+
+  /** Sign-in failures and bans reported by the mail server (ADR-0093). */
+  @Get('v1/security-events')
+  @ApiBearerAuth()
+  @UseGuards(ServiceTokenGuard)
+  @QuerySchema(SecurityEventsQuerySchema)
+  async securityEvents(@Query() query: unknown, @Actor() actor: string): Promise<SecurityEvent[]> {
+    const input = parse(SecurityEventsQuerySchema, query);
+    return this.trace.securityEvents(
+      {
+        from: new Date(input.from),
+        to: new Date(input.to),
+        limit: input.limit,
+        ...(input.remoteIp ? { remoteIp: input.remoteIp } : {}),
+      },
+      actor,
+    );
   }
 
   @Get('v1/trace')

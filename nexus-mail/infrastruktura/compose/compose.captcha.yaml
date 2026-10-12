@@ -1,0 +1,12 @@
+# Captcha of mailbox creation (ADR-0094): the secret key of Cloudflare Turnstile and the public key of the widget.
+# Optional: without this file (stack.sh adds it when `turnstile_secret_key` exists and is not empty) the control
+# plane does not ask for a captcha token. `TURNSTILE_SITE_KEY` is not a secret and comes from the stage settings.
+services:
+  control-plane:
+    environment:
+      TURNSTILE_SECRET_KEY_FILE: /run/secrets/turnstile_secret_key
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+    secrets: [turnstile_secret_key]
+
+secrets:
+  turnstile_secret_key: { file: '${SECRETS_DIR:-./secrets}/turnstile_secret_key' }

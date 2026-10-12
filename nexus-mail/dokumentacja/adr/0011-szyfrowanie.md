@@ -15,11 +15,10 @@
 
 ## Decyzja
 
-- **At rest**: wolumeny magazynu poczty i baz na szyfrowanych dyskach (LUKS/dostawca), kopie
-  zapasowe szyfrowane `restic` (AES-256), blob store S3 z SSE; dodatkowo opcjonalne
-  `encryptionAtRest` Stalwarta per konto (OpenPGP/S/MIME kluczem publicznym użytkownika).
+- **At rest**: opcjonalne `encryptionAtRest` Stalwarta per konto (OpenPGP/S/MIME kluczem publicznym użytkownika; plan serwera włącza opcję, ADR-0082). Szyfrowanie wolumenów magazynu poczty i baz (LUKS/dostawca) jest decyzją otwartą właściciela i nie jest
+  wdrożone. Kopii zapasowych nie ma (decyzja właściciela z 11.10.2026, ADR-0034), więc nie ma też szyfrowania kopii.
 - **E2E**: OpenPGP (openpgp.js) z Autocrypt (nagłówki, Setup Message) i WKD (publikacja przez
-  płaszczyznę sterowania pod `openpgpkey.<domena>`), S/MIME (pkijs) — per skrzynka lub per wiadomość.
+  płaszczyznę sterowania pod `openpgpkey.<domena>`, ADR-0078), S/MIME (pkijs) — per skrzynka lub per wiadomość.
   Klucze prywatne szyfrowane hasłem, w keychainie urządzenia.
 - **Konflikt z wyszukiwaniem i asystentem**: dla wiadomości E2E wyszukiwanie pełnotekstowe
   działa na indeksie lokalnym klienta (`packages/sync` — IndexedDB/SQLite, odwrócony indeks),

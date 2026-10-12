@@ -12,19 +12,21 @@ i przetestowane, **P** — planowane (faza), **R** — ryzyko przyjęte z uzasad
 | T | CSRF zmieniający dane | `x-requested-with: nexus` + zgodny `Origin` dla każdej zmiany stanu (W, `crossSiteRejected`) |
 | R | zaprzeczenie działań administratora | audyt w płaszczyźnie sterowania i `admin-api`, także odmów (W, ADR-0025) |
 | I | wyciek tokenów do JavaScriptu, XSS z treści poczty | tokeny tylko na serwerze (W); HTML poczty: DOMPurify, iframe sandbox z CSP, pośrednik obrazów (W, ADR-0020); CSP z nonce i `strict-dynamic` (W) |
-| D | zalew żądań | limity w Account Center (W), limity asystenta (W); limity na brzegu w Caddy (P, F15) |
+| D | zalew żądań | limity płaszczyzny sterowania, `admin-api`, BFF i asystenta (W, ADR-0081); limity na brzegu w Caddy (P, F15) |
 | E | eskalacja w portalu | macierz RBAC z testem wszystkich par, organizacja celu z danych celu, E2E odmowy (W, ADR-0025) |
 
-## Nexus Accounts (OIDC)
+## Konta i tokeny (Nexus Home, OIDC)
+
+Konta, hasła, MFA i passkeys należą do Nexus Home (ADR-0031); Nexus Mail jest klientem OIDC i wystawia krótki token serwera poczty.
 
 | | Zagrożenie | Kontrola |
 |---|---|---|
-| S | przejęcie konta | Argon2id, MFA (TOTP, passkeys z pełną ceremonią WebAuthn), wymuszanie MFA przez organizację (W, F5) |
-| T | podmiana sekretów w bazie | sekrety (TOTP, klucze) w AES-256-GCM z danymi powiązanymi i pełnym znacznikiem (W) |
-| R | brak śladu logowań | dziennik zdarzeń bezpieczeństwa per użytkownik (W) |
-| I | tokeny o zbyt szerokim zasięgu | wskaźniki zasobów RFC 8707: osobny odbiorca i zakres dla poczty, kont, płaszczyzny sterowania, asystenta, portalu (W) |
-| D | zgadywanie haseł | limity i blokady, captcha przy rejestracji (W) |
-| E | zakresy administracyjne dla zwykłych kont | `accounts:admin`/`mail:admin` tylko z rolą `admin` (W, `grantableScopes`) |
+| S | przejęcie konta | logowanie przez Home (zakres Home: hasło i drugi składnik); token Home sprawdzany (wystawca, odbiorca, zakres, klient) przy każdym żądaniu (W) |
+| T | podmiana tokenu | token poczty ES256 z JWKS, krótki czas życia 5 minut, unieważnienie przez back-channel logout (W, ADR-0040) |
+| R | brak śladu logowań | dziennik niepowodzeń i blokad serwera poczty (W, ADR-0093); ślad logowań kont w Home |
+| I | tokeny o zbyt szerokim zasięgu | odbiorca `nexus-mail` i zakres `nexus.mail`; token usługowy webmaila dla stron rezerwacji otwiera tylko jedną trasę (W, ADR-0076) |
+| D | zgadywanie i zalew żądań | limity 429 po osobie i po adresie klienta (W, ADR-0081); captcha przy zakładaniu skrzynki po dostarczeniu kluczy (W, ADR-0094) |
+| E | zakresy administracyjne dla zwykłych kont | trasy administracyjne tylko z tokenem usługi; portal z macierzą RBAC (W, ADR-0025) |
 
 ## Płaszczyzna sterowania i Stalwart
 
@@ -51,11 +53,11 @@ i przetestowane, **P** — planowane (faza), **R** — ryzyko przyjęte z uzasad
 | | Zagrożenie | Kontrola |
 |---|---|---|
 | T | przejęty pakiet npm | `minimumReleaseAge` 1 dzień, `blockExoticSubdeps`, `trustPolicy: no-downgrade` z przeglądanymi wyjątkami, lockfile z sumami (W) |
-| T | przejęta akcja CI | akcje przypięte do SHA (W) |
+| T | podmieniony obraz kontenera | obrazy przypięte do skrótu `@sha256` (W, ADR-0092); skany obrazów w bramce wydań za przełącznikiem (W, ADR-0095); nie ma CI (ADR-0038) |
 | I | sekrety w historii | gitleaks w historii, `.gitleaksignore` z przeglądem (W); czyszczenie `.next/` z historii przed publikacją (P) |
 
 ## Ryzyka otwarte
 
-- Szyfrowanie at rest poczty i kopii (ADR-0011) — P (F14/F15).
+- Szyfrowanie dysków (decyzja otwarta właściciela); opcja szyfrowania poczty kluczem osoby jest włączona w planie (ADR-0082). Kopii zapasowych nie ma (ADR-0034).
 - E2E OpenPGP/S/MIME w klientach — P.
 - Limity na brzegu (Caddy) i WAF — P (F15).
