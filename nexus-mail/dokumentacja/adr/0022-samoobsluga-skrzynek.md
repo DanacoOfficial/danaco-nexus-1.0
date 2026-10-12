@@ -1,6 +1,6 @@
 # ADR-0022: Samoobsługowe zakładanie skrzynek (Account Center)
 
-- Status: przyjęta; adres logowania i tokeny zmienione przez ADR-0031 (pierwsza skrzynka konta Home w płaszczyźnie sterowania)
+- Status: przyjęta; adres logowania i tokeny zmienione przez ADR-0031 (pierwsza skrzynka konta Home w płaszczyźnie sterowania); w części zakładania skrzynki osobistej przez osobę zastąpiona przez ADR-0100 i ADR-0104 (12.10.2026): skrzynkę zakłada Nexus Home, osoba ma tylko listę swoich skrzynek, aliasy i eksport
 - Data: 2026-09-30
 
 ## Kontekst

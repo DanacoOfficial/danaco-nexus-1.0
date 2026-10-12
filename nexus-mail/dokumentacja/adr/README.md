@@ -96,6 +96,11 @@ Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
 | `0097-ochrona-kluczy-prywatnych-w-klientach.md` | ADR-0097: Ochrona kluczy prywatnych w klientach — hasło, klucz urządzenia, wymuszona kopia | zespół (git) | tak |
 | `0098-klucze-rozmowcow-i-katalog-wkd.md` | ADR-0098: Klucze rozmówców — Autocrypt, WKD i publikacja własnego klucza | zespół (git) | tak |
 | `0099-ochrona-danych-lokalnych-w-klientach.md` | ADR-0099: Ochrona danych lokalnych — kopia zapieczętowana at rest, CSP i uprawnienia desktopu | zespół (git) | tak |
+| `0100-skrzynka-osobista-zaklada-home.md` | ADR-0100: Skrzynkę osobistą zakłada Nexus Home (trasa usługowa), bez samoobsługi | zespół (git) | tak |
+| `0101-poczta-bez-limitow-planu.md` | ADR-0101: Poczta bez limitów zależnych od planu — granica zabezpieczeń | zespół (git) | tak |
+| `0102-usuniecie-konta-home.md` | ADR-0102: Usunięcie konta Home — natychmiastowe usunięcie danych Nexus Mail | zespół (git) | tak |
+| `0103-dane-ponad-plan-bezplatny.md` | ADR-0103: Dane ponad plan bezpłatny — poczta zostaje | zespół (git) | tak |
+| `0104-wycofanie-captchy-i-samoobslugi-skrzynek.md` | ADR-0104: Wycofanie captchy i samoobsługowego zakładania skrzynek (zastępuje ADR-0094) | zespół (git) | tak |
 
 ## Sprzątanie
 
