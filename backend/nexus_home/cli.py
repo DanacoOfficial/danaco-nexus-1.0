@@ -18,7 +18,13 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from nexus_home import administracja_kont, sync_usuwanie, wylogowanie_zaplecza
+from nexus_home import (
+    administracja_kont,
+    sync_usuwanie,
+    wylogowanie_zaplecza,
+    zachowanie_danych,
+    zdarzenia_aplikacji,
+)
 from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
@@ -198,7 +204,7 @@ async def _poczta(dzialanie: str) -> tuple[str, int]:
 
 async def _wylogowania_zaplecza(dzialanie: str) -> tuple[str, int]:
     """``ponow`` wysyła od razu wszystkie oczekujące wywołania wylogowania zaplecza (także te w przerwie);
-    ``kontrola`` zgłasza kodem 1 wpisy zaległe ponad ważność tokenu oraz porzucone i odrzucone z ostatniej doby."""
+    ``kontrola`` zgłasza kodem 1 wpisy zaległe ponad ważność tokenu oraz porzucone i odrzucone z doby."""
     settings = get_settings()
     database = Database(settings.database_url)
     try:
@@ -219,6 +225,55 @@ async def _wylogowania_zaplecza(dzialanie: str) -> tuple[str, int]:
     if not settings.oidc_wylogowanie_zaplecza:
         wiersz += " Adresy klientów (NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA) nie są ustawione."
     return wiersz, 1 if stan["zalegle"] or stan["porzucone"] or stan["odrzucone"] else 0
+
+
+async def _zdarzenia_aplikacji(dzialanie: str) -> tuple[str, int]:
+    """``ponow`` wysyła od razu wszystkie oczekujące zdarzenia konta do aplikacji (także te w przerwie);
+    ``kontrola`` zgłasza kodem 1 zdarzenia zaległe ponad dwie doby i te po limicie prób."""
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        if dzialanie == "ponow":
+            wynik = await zdarzenia_aplikacji.ponow_oczekujace(settings, database, wszystkie=True)
+            return f"Zdarzenia do aplikacji: {wynik}.", 1 if wynik["bledy"] or wynik["odrzucone"] else 0
+        stan = await zdarzenia_aplikacji.stan_kolejki(database)
+    finally:
+        await database.close()
+    dostepne = zdarzenia_aplikacji.cele_dostepne(settings)
+    brak = [cel for cel, wlaczony in dostepne.items() if not wlaczony]
+    wiersz = (
+        f"Zdarzenia do aplikacji: oczekujące {stan['oczekujace']}, zaległe (ponad "
+        f"{int(zdarzenia_aplikacji.ALARM_PO.total_seconds() // 3600)} h) {stan['zalegle']}, "
+        f"po {zdarzenia_aplikacji.MAKS_PROB} próbach {stan['po_limicie']}, "
+        f"wstrzymane przez aplikację (np. blokada prawna) {stan['wstrzymane']}, "
+        f"odrzucone na stałe {stan['odrzucone']}, wykonane {stan['wykonane']}."
+    )
+    if brak:
+        wiersz += f" Bez adresu lub sekretu: {', '.join(brak)}."
+    zle = stan["zalegle"] or stan["po_limicie"] or stan["odrzucone"]
+    return wiersz, 1 if zle else 0
+
+
+async def _zachowanie_danych(dzialanie: str) -> tuple[str, int]:
+    """``wykonaj`` robi przegląd końca zachowania danych teraz (jak pętla usługi);
+    ``kontrola`` zgłasza kodem 1 konta po terminie, którym nie zgłoszono usunięcia danych."""
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        if dzialanie == "wykonaj":
+            wynik = await zachowanie_danych.przejrzyj(settings, database)
+            return f"Zachowanie danych: {wynik}.", 0
+        stan = await zachowanie_danych.stan(database, settings)
+    finally:
+        await database.close()
+    wiersz = (
+        f"Zachowanie danych ({settings.zachowanie_danych_dni} dni po braku opłaty): "
+        f"w okresie {stan['zachowane']}, po terminie bez zgłoszenia {stan['zalegle']}, "
+        f"usunięcie zgłoszone {stan['zgloszone']}."
+    )
+    return wiersz, 1 if stan["zalegle"] else 0
 
 
 async def _zmiana_dokumentow(zapowiedz: zmiana_dokumentow.Zapowiedz, wyslij: bool) -> str:
@@ -275,6 +330,8 @@ async def _kontrola() -> int:
         ("usuwanie-sync", _usuwanie_sync),
         ("poczta", _poczta),
         ("wylogowania-zaplecza", _wylogowania_zaplecza),
+        ("zdarzenia-aplikacji", _zdarzenia_aplikacji),
+        ("zachowanie-danych", _zachowanie_danych),
     ):
         opis, kod = await kontrola("kontrola")
         print(f"[{nazwa}] {'wymaga uwagi' if kod else 'w porządku'}\n{opis}\n")
@@ -364,6 +421,18 @@ def main(argv: list[str] | None = None) -> int:
         "kontrola (kolejka; kod 1 przy zaległych albo porzuconych)",
     )
     wylogowania.add_argument("dzialanie", choices=("ponow", "kontrola"))
+    zdarzenia = polecenia.add_parser(
+        "zdarzenia-aplikacji",
+        help="Zdarzenia konta do Nexusa, Sync i Mail (usunięcie konta, dane ponad plan): ponow (wszystkie "
+        "oczekujące teraz), kontrola (kolejka; kod 1 przy zaległych)",
+    )
+    zdarzenia.add_argument("dzialanie", choices=("ponow", "kontrola"))
+    zachowanie = polecenia.add_parser(
+        "zachowanie-danych",
+        help="Brak opłaty: wykonaj (przegląd końca okresu zachowania danych teraz), "
+        "kontrola (kod 1 przy kontach po terminie bez zgłoszenia)",
+    )
+    zachowanie.add_argument("dzialanie", choices=("wykonaj", "kontrola"))
     dokumenty = polecenia.add_parser(
         "zmiana-dokumentow",
         help="Zapowiedz wszystkim kontom zmianę regulaminu albo polityki prywatności (min. 14 dni wcześniej)",
@@ -393,7 +462,8 @@ def main(argv: list[str] | None = None) -> int:
     mfa_klucz.add_argument("dzialanie", choices=("utworz", "pokaz"))
     polecenia.add_parser(
         "kontrola",
-        help="Kontrole cykliczne: platnosci, usuwanie-sync i poczta po kolei; kod 1 przy problemie",
+        help="Kontrole cykliczne: platnosci, usuwanie-sync, poczta, wylogowania-zaplecza, "
+        "zdarzenia-aplikacji i zachowanie-danych po kolei; kod 1 przy problemie",
     )
     raport_marzy = polecenia.add_parser(
         "marza", help="Tygodniowy raport marży planów: tabela na ekran albo e-mailem (--wyslij)"
@@ -428,6 +498,14 @@ def main(argv: list[str] | None = None) -> int:
         return kod
     elif argumenty.command == "wylogowania-zaplecza":
         opis, kod = asyncio.run(_wylogowania_zaplecza(argumenty.dzialanie))
+        print(opis)
+        return kod
+    elif argumenty.command == "zdarzenia-aplikacji":
+        opis, kod = asyncio.run(_zdarzenia_aplikacji(argumenty.dzialanie))
+        print(opis)
+        return kod
+    elif argumenty.command == "zachowanie-danych":
+        opis, kod = asyncio.run(_zachowanie_danych(argumenty.dzialanie))
         print(opis)
         return kod
     elif argumenty.command == "kontrola":

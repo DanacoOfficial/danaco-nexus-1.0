@@ -7,6 +7,8 @@ export const BLAD_DANYCH = "Sprawdź wpisane dane i spróbuj ponownie.";
 // Zaplecze zwraca po polsku komunikaty o błędach użytkownika (4xx jako tekst);
 // reszta (błędy walidacji w postaci listy, awarie) dostaje komunikat ogólny.
 const komunikatBledu = (status, dane) => {
+  // 503 z kodem `poczta_niedostepna`: konto nie powstało, bo Nexus Mail nie odpowiada; treść jest dla użytkownika.
+  if (status === 503 && dane && dane.kod === "poczta_niedostepna" && typeof dane.detail === "string") return dane.detail;
   if (status < 500 && dane && typeof dane.detail === "string") return dane.detail;
   if (status === 422) return BLAD_DANYCH;
   return BLAD_OGOLNY;

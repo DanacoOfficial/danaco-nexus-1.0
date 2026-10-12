@@ -10,6 +10,7 @@ const BLEDY = {
   konto_istnieje: "Konto z tym adresem już istnieje. Zaloguj się hasłem, a w panelu konta połącz konto zewnętrzne.",
   brak_konta: "Nie ma jeszcze konta połączonego z tym kontem zewnętrznym. Załóż konto, zaznaczając akceptację regulaminu.",
   rejestracja_zamknieta: "Zakładanie kont jest wstrzymane.",
+  adres_wybor: "Konto zaczyna się od wyboru nazwy adresu. Załóż je formularzem, a konto zewnętrzne połącz potem w panelu konta.",
   zablokowane: "Nie możesz teraz zalogować się tym kontem. Napisz do nas przez formularz kontaktowy.",
 };
 

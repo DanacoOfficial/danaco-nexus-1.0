@@ -32,7 +32,8 @@ a `OnFailure=` wysyła powiadomienie e-mail. Timer nie działa, dopóki platform
 w repozytorium głównym (`platforma/jednostki/szablony/danaco-nexus-home-kontrola.*.szablon`), instalacja to
 `platforma/jednostki/instaluj.sh`, a włączenie `sudo systemctl enable --now danaco-nexus-home-kontrola.timer`.
 Do tego czasu kontrolę uruchamia się ręcznie. Pojedynczo: `CLI platnosci kontrola`,
-`CLI usuwanie-sync kontrola`, `CLI poczta kontrola`. Zdrowie zaplecza: `GET /api/konto/stan` (test dymny wydania).
+`CLI usuwanie-sync kontrola`, `CLI poczta kontrola`, `CLI zdarzenia-aplikacji kontrola`,
+`CLI zachowanie-danych kontrola` (te dwie wchodzą też do `CLI kontrola`). Zdrowie zaplecza: `GET /api/konto/stan` (test dymny wydania).
 
 ## 2. Klucze podpisu OIDC
 
@@ -79,6 +80,25 @@ Potwierdzenie ustawień po stronie Stripe (adres webhooka, zdarzenia, klucz, cen
 `CLI usuwanie-sync kontrola` (kod 1: wpis zaległy ponad 48 godzin albo po 20 próbach, stan serwera Sync) i
 `CLI usuwanie-sync ponow` (wszystkie oczekujące od razu). Szczegóły i konfiguracja: `deploy/README.md`,
 „Usuwanie danych Sync Nexus One”.
+
+### 6a. Zdarzenia konta do aplikacji, adresy w domenie kont i zachowanie danych
+
+- `CLI zdarzenia-aplikacji kontrola` (kod 1: zdarzenie zaległe ponad 48 godzin albo po 20 próbach; wypisuje aplikacje
+  bez adresu lub sekretu) i `CLI zdarzenia-aplikacji ponow`. Zdarzenia: `konto_usuniete` (Nexus, Mail) i
+  `dane_ponad_plan_do_usuniecia` (Nexus, Sync, Mail); wysyłka z `X-Nexus-Sekret` (ADR-0011) na adres
+  **wewnętrzny** każdej aplikacji (pętla zwrotna; brama publiczna zwraca 404 dla tras wewnętrznych), ustawiany
+  osobno: `NEXUS_HOME_NEXUS_URL` (`POST …/api/wewnetrzne/zdarzenia-konta`, np. `http://127.0.0.1:8930`),
+  `NEXUS_HOME_SYNC_URL` i `NEXUS_HOME_MAIL_URL` (`POST …/wewnetrzne/zdarzenia-konta`), osobne sekrety odbioru
+  w plikach `NEXUS_HOME_ZDARZENIA_NEXUS_SEKRET_PLIK`, `…_ZDARZENIA_SYNC_SEKRET_PLIK`, `…_ZDARZENIA_MAIL_SEKRET_PLIK`
+  (te same bajty, co ma odbiorca). 401/403 i 409 (np. `legal-hold` skrzynki w Mail, decyzja 43) trzymają
+  zdarzenie w kolejce do skutku; odmowa trwała (400/404/410/422) kończy ponawianie, wpis dostaje stan
+  „odrzucone” i `kontrola` zwraca kod 1 — po poprawie odbiorcy `CLI zdarzenia-aplikacji ponow` próbuje je jeszcze raz.
+- `CLI zachowanie-danych kontrola|wykonaj`: konta po utracie planu płatnego, okres zachowania
+  (`NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`, 30), konta po terminie bez zgłoszenia (ADR-0013).
+- Rejestracja z adresem `@nexus.mail.pl` wymaga `NEXUS_HOME_POCZTA_DOMENA_KONT`, `NEXUS_HOME_MAIL_URL` i pliku
+  `NEXUS_HOME_MAIL_SEKRET_PLIK` (klucz usługi Home dla płaszczyzny sterowania Nexus Mail). Bez Mail rejestracja
+  odpowiada 503 `poczta_niedostepna` i nie zakłada konta (ADR-0010). Osierocona skrzynka (konto nie powstało po
+  założeniu skrzynki) znika w uzgodnieniu Mail (`konto_nieznane`).
 
 ## 7. Konto klienta: blokada, plan, podgląd
 
@@ -137,4 +157,5 @@ opisuje je polityka prywatności (14 dni). Awarie bramy, bazy i wydań: dokument
 | Captcha Turnstile | `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY` i plik `sekrety/turnstile-sekret`; brama dopuszcza `challenges.cloudflare.com` w CSP. Pusty klucz wyłącza kontrolę |
 | Klucze dostępu | `NEXUS_HOME_WEBAUTHN_RP_ID` i `NEXUS_HOME_WEBAUTHN_ORIGINS` (domyślnie z `PUBLIC_URL`); etap pod adresem IP ich nie oferuje |
 | SAML | konfiguracja i metadane działają, odbiór odpowiedzi jest wyłączony do zatwierdzenia biblioteki podpisu XML (ADR-0006) |
-| Wiadomości o blokadzie, nowym logowaniu i wznowieniu planu | `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=true` po decyzji właściciela (ADR-0002) |
+| Wiadomości o blokadzie i odblokowaniu | włączone zawsze (decyzja 39, ADR-0014) |
+| Nowe logowanie i wznowienie planu | `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=true` po decyzji właściciela (ADR-0002) |

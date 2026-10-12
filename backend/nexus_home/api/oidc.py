@@ -122,7 +122,7 @@ async def konfiguracja(request: Request) -> Response:
             "revocation_endpoint_auth_methods_supported": ["none"],
             "code_challenge_methods_supported": ["S256"],
             "acr_values_supported": [ACR_WIELE_SKLADNIKOW, ACR_JEDEN_SKLADNIK],
-            "prompt_values_supported": ["none", "login"],
+            "prompt_values_supported": ["none", "login", "create"],
             "authorization_response_iss_parameter_supported": True,
             "backchannel_logout_supported": bool(_ustawienia(request).oidc_wylogowanie_zaplecza),
             "backchannel_logout_session_supported": bool(_ustawienia(request).oidc_wylogowanie_zaplecza),
@@ -180,7 +180,7 @@ def _wznowienie_po_logowaniu(request: Request, settings: Settings) -> str:
         if nazwa == ponowne_logowanie.PARAMETR:
             continue
         if nazwa == "prompt":
-            wartosc = " ".join(czesc for czesc in wartosc.split() if czesc != "login")
+            wartosc = " ".join(czesc for czesc in wartosc.split() if czesc not in ("login", "create"))
             if not wartosc:
                 continue
         pozostale.append((nazwa, wartosc))
@@ -260,6 +260,11 @@ async def authorize(request: Request) -> Response:
         if "none" in prompty:
             return odmowa("login_required", "Wymagane logowanie.")
         cel = _wznowienie_po_logowaniu(request, settings)
+        if "create" in prompty and konto is None:
+            # Rejestracja z aplikacji (decyzja 34) to ten sam formularz Home; po założeniu konta wraca tu bez
+            # ``prompt=create`` i kończy logowanie aplikacji.
+            adres_rejestracji = f"/zaloz-konto?next={quote(cel, safe='')}"
+            return RedirectResponse(adres_rejestracji, status_code=302, headers=BEZ_PAMIECI)
         return RedirectResponse(f"/zaloguj?next={quote(cel, safe='')}", status_code=302, headers=BEZ_PAMIECI)
     kod = await serwis.wydaj_kod(
         _baza(request),

@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from nexus_home import sync_usuwanie, wylogowanie_zaplecza
+from nexus_home import sync_usuwanie, wylogowanie_zaplecza, zachowanie_danych, zdarzenia_aplikacji
 from nexus_home.api import dostep, dwuetapowe, konto, oidc, platnosci, rodzina_firma, saml, sesje, sso
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database
@@ -47,8 +47,18 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
             if settings.oidc_wylogowanie_zaplecza
             else None
         )
+        # Zdarzenia konta do aplikacji (usunięcie konta, dane ponad plan) i przegląd końca zachowania danych.
+        zdarzenia_aplikacji_zadanie = asyncio.create_task(zdarzenia_aplikacji.petla(settings, database))
+        zachowanie = asyncio.create_task(zachowanie_danych.petla(settings, database))
         yield
-        for zadanie in (wysylka, poczta, ponowienia, wylogowania):
+        for zadanie in (
+            wysylka,
+            poczta,
+            ponowienia,
+            wylogowania,
+            zdarzenia_aplikacji_zadanie,
+            zachowanie,
+        ):
             if zadanie is not None:
                 zadanie.cancel()
                 with contextlib.suppress(asyncio.CancelledError):

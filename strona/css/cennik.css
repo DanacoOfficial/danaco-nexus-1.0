@@ -12,6 +12,7 @@
 .cennik-plan { border: 1px solid var(--linia); background: var(--karta); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
 .cennik-plan[data-polecany] { border-color: var(--tekst); }
 .cennik-plan[data-obecny] { border-color: var(--akcent); box-shadow: inset 0 0 0 1px var(--akcent); }
+.cennik-plan[data-wybrany] { border-color: var(--akcent-wypelnienie); box-shadow: 0 0 0 3px var(--akcent-wypelnienie); }
 .cennik-znacznik { justify-self: start; font: 600 12px/1 var(--krój-tekst); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--akcent); color: var(--akcent); }
 .cennik-nazwa { font: 600 22px/1.2 var(--krój-naglowki); letter-spacing: -0.02em; }
 .cennik-opis { color: var(--tekst-2); font-size: 15px; }

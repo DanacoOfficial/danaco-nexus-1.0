@@ -37,6 +37,7 @@ function wierszPlanu(plan, okres, format, opcje) {
   const wiersz = element("li", "cennik-plan");
   if (plan.znacznik) wiersz.dataset.polecany = "";
   if (opcje.obecny && opcje.obecny(plan, okres)) wiersz.dataset.obecny = "";
+  if (opcje.wybrany && opcje.wybrany(plan, okres)) wiersz.dataset.wybrany = "";
   if (plan.znacznik) wiersz.append(element("span", "cennik-znacznik", plan.znacznik));
   wiersz.append(element("h3", "cennik-nazwa", plan.nazwa), element("p", "cennik-opis", plan.opis));
 
