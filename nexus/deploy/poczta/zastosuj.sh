@@ -10,7 +10,7 @@
 # Pierwszy raz baza Stalwarta jest pusta i nie ma w niej żadnego konta, więc plan idzie przez tryb
 # recovery (configuration/recovery-mode): usługa startuje z STALWART_RECOVERY_MODE=1 i
 # jednorazowym kontem STALWART_RECOVERY_ADMIN o losowym haśle. Obie zmienne leżą wyłącznie
-# w /run (plik 0600 root i dodatek jednostki w /run/systemd/system/danaco-poczta.service.d/),
+# w /run (plik 0600 root i dodatek jednostki w /run/systemd/system/danaco-mail-server.service.d/),
 # nigdy w stalwart.env, i znikają przy każdym zakończeniu skryptu, także błędem — po czym
 # usługa startuje zwykle. Plan zakłada stałe konto administratora (hasło z pliku, logowanie tylko
 # z 127.0.0.1 i ::1); nim działają kolejne uruchomienia i przeładowanie certyfikatu.
@@ -32,7 +32,7 @@ PLAN=$TU/konfiguracja.ndjson
 POCZTA=/danaco-nexus/danaco-mail/server
 SEKRETY=/etc/danaco/secrets/danaco-mail
 KONTO=danaco-poczta
-USLUGA=danaco-poczta.service
+USLUGA=danaco-mail-server.service
 CLI=/danaco-nexus/danaco-mail/server/app/stalwart-cli
 API=http://127.0.0.1:8080
 LOGIN=administrator@danaco-nexus.pl

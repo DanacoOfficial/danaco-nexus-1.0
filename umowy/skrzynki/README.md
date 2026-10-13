@@ -70,7 +70,7 @@ właściciela skrzynek wyznaczyły decyzje właściciela: właścicielem jest Ne
 | Nexus Home | klient trasy usługowej Nexus Mail |
 | Nexus Mail (`serwer/apps/control-plane`, pakiet `serwer/packages/stalwart-client`) | klient Stalwarta |
 | Nexus (`backend/nexus/skrzynki`) | do wycofania |
-| Operator serwera poczty (`danaco-poczta`) | serwer poczty |
+| Operator serwera poczty (`danaco-mail-server`) | serwer poczty |
 
 Plany i limity skrzynek: [Umowa kont Nexus Home](../konta/README.md).
 

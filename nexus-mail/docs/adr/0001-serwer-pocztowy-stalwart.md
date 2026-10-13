@@ -12,7 +12,7 @@ Nexus Mail wymaga SMTP (25/587/465), IMAP4rev2, POP3, JMAP (RFC 8620, 8621, 8887
 Sieve, DKIM/SPF/DMARC/ARC, MTA-STS, TLS-RPT, DANE, antyspamu, antywirusa, kolejek z FUTURERELEASE,
 limitów, quota i ACL (RFC 4314). Pisanie protokołów od zera jest wykluczone (ryzyko bezpieczeństwa
 i zgodności). Na hoście `danaco-nexus` działa już produkcyjnie Stalwart 0.16.24 (jednostka
-`danaco-poczta`) z deklaratywnym planem konfiguracji — zespół zna jego API zarządzania.
+`danaco-mail-server`) z deklaratywnym planem konfiguracji — zespół zna jego API zarządzania.
 
 ## Rozważone warianty
 

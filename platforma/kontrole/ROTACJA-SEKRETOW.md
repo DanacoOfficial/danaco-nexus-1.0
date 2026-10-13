@@ -68,5 +68,5 @@ Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do N
 | Hasło początkowe administratora Nextcloud | `produkcja/dane/nextcloud/admin-haslo-poczatkowe` | właściciel zmienia hasło w Nextcloud; plik usunąć | — |
 | Basic auth przedsionka (Caddy) | `/etc/danaco/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo` (wpis `użytkownik skrót-bcrypt`) | `caddy hash-password`, zapis, `caddy validate --config /etc/caddy/Caddyfile`, przeładowanie | danaco-caddy |
 | Sekret SSO chmury (źródło) | `/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret` | patrz `chmura-sso-sekret` wyżej | danaco-caddy, danaco-nexus-chmura |
-| Klucze DKIM poczty | `/etc/danaco/secrets/danaco-mail/dkim/<domena>/<selektor>.key` | raz w roku: nowe selektory i rekordy DNS (deploy/poczta/README.md) | danaco-poczta |
+| Klucze DKIM poczty | `/etc/danaco/secrets/danaco-mail/dkim/<domena>/<selektor>.key` | raz w roku: nowe selektory i rekordy DNS (deploy/poczta/README.md) | danaco-mail-server |
 | Klucz podpisu Androida | `/danaco-nexus/danaco-user/admin/klucze/android/` | nie rotować (jak wyżej) | — |

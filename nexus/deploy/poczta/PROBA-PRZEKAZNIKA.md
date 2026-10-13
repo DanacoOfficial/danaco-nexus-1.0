@@ -65,7 +65,7 @@ EOF
 
 Oczekiwane: na obu portach `RCPT` (albo już `MAIL` na 587) → kod 5xx (odmowa przekazania / wymagane
 uwierzytelnienie). Kod 2xx przy `RCPT` na obcą domenę bez uwierzytelnienia = otwarty przekaźnik: natychmiast
-zatrzymać przyjmowanie (`systemctl stop danaco-poczta`) i zgłosić incydent (`dokumentacja/eksploatacja/INCYDENTY.md`).
+zatrzymać przyjmowanie (`systemctl stop danaco-mail-server`) i zgłosić incydent (`dokumentacja/eksploatacja/INCYDENTY.md`).
 
 ## Protokół
 

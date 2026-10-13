@@ -10,7 +10,7 @@ na ns341156, jako root, z katalogu repozytorium.
 | `konfiguracja.ndjson` | plan konfiguracji (operacje `upsert`, `reconcile`, `update`) — bez sekretów |
 | `plan.py` | kontrola planu (także wobec schematu serwera), lista plików, rendering haseł |
 | `config.json` | jedyny plik konfiguracji Stalwarta: magazyn RocksDB w `/danaco-nexus/danaco-mail/server/data/` |
-| `danaco-poczta.service` | jednostka Stalwarta według Załącznika C |
+| `danaco-mail-server.service` | jednostka Stalwarta według Załącznika C |
 | `danaco-poczta-cert.path`, `.service`, `.timer`, `danaco-poczta-cert` | kopia certyfikatu `mail.danaco-nexus.pl` z magazynu Caddy (katalog Let's Encrypt albo zapasowego ZeroSSL — para z najpóźniejszym terminem) i przeładowanie w Stalwarcie, potem kontrola: porty 25/465/587/993 podają ten certyfikat, do końca ważności ≥ 21 dni; `.path` przy podmianie, `.timer` raz na dobę; błąd → powiadomienie (`OnFailure=`). Próba odnowienia i test przekaźnika: `PROBA-PRZEKAZNIKA.md` |
 | `danaco-poczta-logi.service`, `.timer` | raz na dobę usuwa z `/danaco-nexus/danaco-mail/server/logs` dzienniki starsze niż 30 dni (Stalwart dzieli je codziennie, starych nie kasuje) |
 | `www/` | `mta-sts/`, `autoconfig/`, `nexus-mail-pl/` → `/var/www/<katalog>/` dla `repozytorium/platforma/caddy/poczta.caddy` |

@@ -26,7 +26,7 @@ CHMURA=${NEXUS_PO_STARCIE_CHMURA:-http://127.0.0.1:8940/status.php}
 CHMURA_PRZEDSIONKA=${NEXUS_PO_STARCIE_CHMURA_PRZEDSIONKA:-http://127.0.0.1:8945/status.php}
 BRAMA=${NEXUS_PO_STARCIE_BRAMA:-https://app.danaco-nexus.pl/api/health}
 CEL=danaco-nexus.target
-DODATKOWE="danaco-caddy.service danaco-poczta.service danaco-poczta-cert.path"
+DODATKOWE="danaco-caddy.service danaco-mail-server.service danaco-poczta-cert.path"
 
 bledy=()
 blad() { bledy+=("$*"); }

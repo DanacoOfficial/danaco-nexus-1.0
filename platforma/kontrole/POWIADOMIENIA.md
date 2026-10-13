@@ -7,7 +7,7 @@ SMART (smartd) kończą się wiadomością e-mail do właściciela. Wszystko idz
 | Element | Plik | Rola |
 |---|---|---|
 | `danaco-powiadom@.service` | szablon `platforma/jednostki/szablony/`, program `/usr/local/sbin/danaco-powiadom` (z `platforma/kontrole/danaco-powiadom`) | cel `OnFailure=` każdej usługi Nexusa; stan jednostki i 20 wierszy dziennika; najwyżej jedna wiadomość na jednostkę na godzinę |
-| `OnFailure=danaco-powiadom@%n.service` | wszystkie szablony `danaco-nexus-*.service` i `deploy/poczta/danaco-poczta.service` | usługa z `Restart=` przechodzi przez stan „failed” przy każdym upadku (`RestartMode=normal`, systemd 259) — powiadomienie przychodzi, a samoczynny restart zostaje |
+| `OnFailure=danaco-powiadom@%n.service` | wszystkie szablony `danaco-nexus-*.service` i `deploy/poczta/danaco-mail-server.service` | usługa z `Restart=` przechodzi przez stan „failed” przy każdym upadku (`RestartMode=normal`, systemd 259) — powiadomienie przychodzi, a samoczynny restart zostaje |
 | `danaco-nexus-kontrola.service` + `.timer` | szablony | `nexus-cli doctor --cykliczny` dwa razy dziennie, 06:00 i 18:00 Europe/Warsaw (lekkie kontrole offline, bez zapytań do kont silnika; pełna diagnostyka offline trwa ok. 6 s); czerwona kontrola → kod 1 → `OnFailure=` |
 | `/etc/msmtprc`, `/etc/danaco/msmtp-haslo`, `/etc/aliases` | konfiguracja hosta (root, 600 dla hasła) | konto wysyłki i adresat |
 
@@ -44,7 +44,7 @@ cykliczna świeciłaby na czerwono przy każdym przebiegu (brak kopii) albo nie 
 5. `sudo install -m 755 -o root -g root platforma/kontrole/danaco-powiadom /usr/local/sbin/danaco-powiadom`
 6. Jednostki: render (`platforma/jednostki/renderuj.py --wartosci platforma/kontrole/wartosci-ns341156.env --do /tmp/jednostki`),
    `sudo install -m 644` do `/etc/systemd/system/` (wszystkie `danaco-nexus-*.service`, `danaco-powiadom@.service`,
-   `danaco-nexus-kontrola.timer`), `deploy/poczta/danaco-poczta.service` — przez `deploy/poczta/instaluj.sh`
+   `danaco-nexus-kontrola.timer`), `deploy/poczta/danaco-mail-server.service` — przez `deploy/poczta/instaluj.sh`
    albo `install` tak samo, `sudo systemctl daemon-reload`. Restart usług nie jest potrzebny: `OnFailure=`
    działa od przeładowania.
 7. `sudo systemctl enable --now danaco-nexus-kontrola.timer`
@@ -54,7 +54,7 @@ cykliczna świeciłaby na czerwono przy każdym przebiegu (brak kopii) albo nie 
 - `echo test | sudo sendmail -v root` — wiadomość dochodzi do właściciela.
 - Jednostka próbna: `sudo systemd-run --unit=proba-powiadomien -p OnFailure=danaco-powiadom@proba-powiadomien.service.service /bin/false`
   → wiadomość „[danaco-nexus] awaria: proba-powiadomien.service”; potem `sudo systemctl reset-failed proba-powiadomien.service`.
-- `grep -l OnFailure /etc/systemd/system/danaco-nexus-*.service /etc/systemd/system/danaco-poczta.service` —
+- `grep -l OnFailure /etc/systemd/system/danaco-nexus-*.service /etc/systemd/system/danaco-mail-server.service` —
   wszystkie usługi (poza `danaco-nexus-seo-agregaty.service` spoza szablonów tego katalogu).
 - `systemctl list-timers danaco-nexus-kontrola.timer`; `journalctl -u danaco-nexus-kontrola -n 20` — bez
   zapytań online (brak wierszy „claude online”), czas przebiegu < 30 s.

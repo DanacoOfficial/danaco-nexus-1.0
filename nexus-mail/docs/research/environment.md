@@ -53,7 +53,7 @@
 
 | Port | Proces | Rola |
 |---|---|---|
-| 25, 465, 587, 993 | `stalwart` (jednostka `danaco-poczta`) | produkcyjna poczta `danaco-nexus.pl`, `nexus.mail.pl` |
+| 25, 465, 587, 993 | `stalwart` (jednostka `danaco-mail-server`) | produkcyjna poczta `danaco-nexus.pl`, `nexus.mail.pl` |
 | 127.0.0.1:8080 | `stalwart` | API zarządzania produkcji |
 | 80, 443 | `caddy` | brama HTTPS (także `danaco-nexus.pl`) |
 | 127.0.0.1:5433 | PostgreSQL Nexusa | |

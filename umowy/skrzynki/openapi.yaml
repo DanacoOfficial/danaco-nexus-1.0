@@ -19,7 +19,7 @@ info:
 
     ## Stan obecny na Stalwarcie (do wycofania w części Nexusa)
     Do czasu wydań zgodnych z decyzjami 33 i 34 skrzynki w domenie `nexus.mail.pl` zakładają dwie aplikacje, każda z własną rejestracją,
-    własnymi regułami i własnym uzgodnieniem, na tym samym serwerze poczty Stalwart (host `danaco-poczta`, API zarządzania wyłącznie
+    własnymi regułami i własnym uzgodnieniem, na tym samym serwerze poczty Stalwart (jednostka `danaco-mail-server`, API zarządzania wyłącznie
     na `127.0.0.1:8080`):
 
     1. **Nexus** (moduł `backend/nexus/skrzynki`, trasy `/api/poczta/skrzynki`) - skrzynka jako część planu konta Nexus Home; wycofywany (decyzja 34).

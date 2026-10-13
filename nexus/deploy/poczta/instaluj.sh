@@ -20,7 +20,7 @@
 #  2. Konto danaco-poczta musi istnieć (zakłada W1). Katalogi /danaco-nexus/danaco-mail/server/{data,logs}
 #     (danaco-poczta, 0700), katalogi sekretów /etc/danaco/secrets/danaco-mail/{,tls,hasla}
 #     (root, 0711) i app/config.json z magazynem (root, 0644).
-#  3. Jednostki danaco-poczta.service, danaco-poczta-cert.path/.service/.timer i danaco-poczta-logi.
+#  3. Jednostki danaco-mail-server.service, danaco-poczta-cert.path/.service/.timer i danaco-poczta-logi.
 #     service/.timer do /etc/systemd/system/, skrypt /usr/local/sbin/danaco-poczta-cert;
 #     danaco-poczta-cert.path, danaco-poczta-cert.timer (raz na dobę kopia i kontrola certyfikatu
 #     — zapas dla .path) i danaco-poczta-logi.timer włączone (ten raz na dobę usuwa dzienniki
@@ -33,7 +33,7 @@
 #     po rekordach A z W5 — do tego czasu Caddy ponawia próby.
 #
 # Aktualizacja Stalwarta tylko świadomą decyzją, po lekturze informacji o wydaniu: nowa wersja
-# = nowe WERSJA i SHA_SERWERA niżej, ExecStart w danaco-poczta.service i ponowne uruchomienie.
+# = nowe WERSJA i SHA_SERWERA niżej, ExecStart w danaco-mail-server.service i ponowne uruchomienie.
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -67,7 +67,7 @@ WITRYNY=/etc/caddy/witryny
 USLUGA_CADDY=danaco-caddy
 CADDY_BIN=/danaco-nexus/danaco-services/caddy/caddy
 # Jednostki systemd poczty z tego katalogu (krok 3).
-JEDNOSTKI_POCZTY="danaco-poczta.service danaco-poczta-cert.path danaco-poczta-cert.service"
+JEDNOSTKI_POCZTY="danaco-mail-server.service danaco-poczta-cert.path danaco-poczta-cert.service"
 JEDNOSTKI_POCZTY+=" danaco-poczta-cert.timer"
 JEDNOSTKI_POCZTY+=" danaco-poczta-logi.service danaco-poczta-logi.timer"
 PAKIET_SERWERA=
@@ -182,8 +182,8 @@ for plik in $JEDNOSTKI_POCZTY danaco-poczta-cert config.json; do
 done
 # Jednostka ma ścieżki na stałe (Załącznik C); wersja w ExecStart musi być ta sama co tutaj.
 grep -qx "ExecStart=/danaco-nexus/danaco-mail/server/app/$WERSJA/stalwart --config=/danaco-nexus/danaco-mail/server/app/config.json" \
-	"$TU/danaco-poczta.service" ||
-	blad "ExecStart w deploy/poczta/danaco-poczta.service nie wskazuje wersji $WERSJA"
+	"$TU/danaco-mail-server.service" ||
+	blad "ExecStart w deploy/poczta/danaco-mail-server.service nie wskazuje wersji $WERSJA"
 
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/poczta-instaluj.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
