@@ -13,7 +13,7 @@ Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.
 | stan stosów | `systemctl status nexus-one@produkcja nexus-one@przedsionek` |
 | logi usługi | `docker logs nexus-one-<etap>-<usługa>-1` (`account-api`, `account-sync`, `update-server`) |
 | zdrowie z zewnątrz | `curl https://api.danaco-nexus.pl/nexus-one2/update/healthz` (200) |
-| lista zagrożeń | `systemctl list-timers 'nexus-one-zagrozenia@*'` (03:20 codziennie), ręcznie `sudo systemctl start nexus-one-zagrozenia@<etap>` |
+| lista zagrożeń | `systemctl list-timers 'nexus-one-threats@*'` (03:20 codziennie), ręcznie `sudo systemctl start nexus-one-threats@<etap>` |
 | pakiety Linux | `deploy/publish-packages.sh` (apt + dnf w `dist/repo`) |
 | przeładowanie katalogu wydań | `docker kill -s HUP nexus-one-<etap>-update-server-1` |
 | test na żywo | `python3 e2e/nexus-staging-smoke.py` (przedsionek; test dymny wersji robi to sam) |

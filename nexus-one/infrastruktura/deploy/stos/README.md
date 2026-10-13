@@ -62,7 +62,7 @@ Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-one/{budow
 
 | Co | Gdzie |
 |---|---|
-| jednostki | `nexus-one@.service`, `nexus-one-zagrozenia@.service`, `nexus-one-zagrozenia@.timer` z tego katalogu w `/etc/systemd/system` (`sudo install -m 0644`), włączone `nexus-one@<etap>` i `nexus-one-zagrozenia@<etap>.timer` (lista zagrożeń codziennie o 03:20) |
+| jednostki | `nexus-one@.service`, `nexus-one-threats@.service`, `nexus-one-threats@.timer` z tego katalogu w `/etc/systemd/system` (`sudo install -m 0644`), włączone `nexus-one@<etap>` i `nexus-one-threats@<etap>.timer` (lista zagrożeń codziennie o 03:20) |
 | sekrety etapu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env` (`root:admin 0640`): `POSTGRES_PASSWORD`, `NEXUS_KEK`, `NEXUS_HOME_APP_KEY` |
 | klucze | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/cup-2.pem` (CUP; publiczny w `nexus_cup_public_key` przeglądarki), `gpg/` i `gpg-odcisk` (OpenPGP repozytoriów pakietów, publiczny `../../update-server/nexus-one-pakiety.asc`), `crx-wydania.der` (ADR-0050); `root:admin 0640` |
 | dane etapu | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production|staging>/nexus-one/data/{postgres,update}` |
