@@ -14,12 +14,12 @@ PostgreSQL (5433), poza tym rozdzielone: kod, dane, konfiguracja, baza, sekrety 
 | sekret SSO (kopia usługi / Caddy) | `chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret` | `chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek` |
 | rola i baza PostgreSQL | `nextcloud` | `nextcloud_test` |
 | Valkey | baza 1 (blokady, pamięć rozproszona) | brak — APCu i blokady w bazie |
-| jednostki | `danaco-nexus-chmura.service`, `danaco-nexus-chmura-cron.timer` (5 min) | `danaco-nexus-chmura-przedsionek.service`, `danaco-nexus-chmura-cron-przedsionek.timer` (15 min) |
-| zakłada | `deploy/instalacja.sh` | `deploy/chmura/przedsionek.sh` |
+| jednostki | `danaco-nexus-cloud.service`, `danaco-nexus-cloud-cron.timer` (5 min) | `danaco-nexus-cloud-staging.service`, `danaco-nexus-cloud-cron-staging.timer` (15 min) |
+| zakłada | `deploy/instalacja.sh` | `deploy/chmura/staging.sh` |
 
 Ścieżki względne liczą się od `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus`. Obie instancje działają na koncie usług przedsionka
 i produkcji (`PRZEDSIONEK_UZYTKOWNIK`, dziś `danaco-nexus`); po oddzieleniu przedsionka
-(`repozytorium/platforma/kontrole/ODDZIELENIE-PRZEDSIONKA.md`) chmura testowa przechodzi na jego konto razem z resztą.
+(`repozytorium/platforma/kontrole/STAGING-SEPARATION.md`) chmura testowa przechodzi na jego konto razem z resztą.
 
 ## Pliki
 
@@ -30,11 +30,11 @@ i produkcji (`PRZEDSIONEK_UZYTKOWNIK`, dziś `danaco-nexus`); po oddzieleniu prz
 | `sso-sekret.caddy` | `X-Nexus-User` dociera do PHP tylko z sekretem Caddy hosta |
 | `konfiguracja.sh` | baza, instalacja i konfiguracja systemowa Nextcloud, `user_saml`, hasło aplikacji dla Nexusa; idempotentny |
 | `occ.sh` | `occ` z uprawnieniami usługi; Nexus zakłada nim konta klientów (`nexus-<id>`) |
-| `przedsionek.sh` | zakłada i utrzymuje chmurę testową przedsionka |
+| `staging.sh` | zakłada i utrzymuje chmurę testową przedsionka |
 | `sprawdz-sso-sekret.sh` | test: bez poprawnego sekretu `X-Nexus-User` nikogo nie loguje |
 
 Wartości produkcji (`CHMURA_DANE`, `CHMURA_PORT=8940`) leżą w `repozytorium/platforma/kontrole/wartosci-ns341156.env` i dają pliki
-identyczne co do bajtu z dotychczasowymi. `przedsionek.sh` renderuje te same szablony z podmienionymi
+identyczne co do bajtu z dotychczasowymi. `staging.sh` renderuje te same szablony z podmienionymi
 `CHMURA_DANE=$PRZEDSIONEK_DANE` i `CHMURA_PORT=$PRZEDSIONEK_CHMURA_PORT` (drugi plik `-w` renderera).
 
 ### Parametry `konfiguracja.sh`
@@ -80,7 +80,7 @@ i `/chmura/login/v2/*`.
 
 ## Zmienne Nexusa przedsionka
 
-`przedsionek.sh` ustawia w `przedsionek/konfiguracja/przedsionek.env` (pozostałych wierszy nie zmienia ani nie
+`staging.sh` ustawia w `przedsionek/konfiguracja/przedsionek.env` (pozostałych wierszy nie zmienia ani nie
 wypisuje) i restartuje przedsionek z workerem:
 
 | Zmienna | Wartość |
@@ -98,8 +98,8 @@ traktuje ich brak przy ustawionym `NEXUS_CHMURA_URL` jako błąd.
 ## Obsługa
 
 ```bash
-deploy/chmura/przedsionek.sh --sprawdz     # stan (kod 1, gdy czegoś brakuje); nic nie zmienia
-deploy/chmura/przedsionek.sh               # zakłada brakujące, ustawia konfigurację; idempotentny
+deploy/chmura/staging.sh --sprawdz     # stan (kod 1, gdy czegoś brakuje); nic nie zmienia
+deploy/chmura/staging.sh               # zakłada brakujące, ustawia konfigurację; idempotentny
 NEXUS_CHMURA_KATALOG=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/nextcloud \
 NEXUS_CHMURA_PHP_INI=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config/chmura/php \
 NEXUS_CHMURA_TMP=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/tmp deploy/chmura/occ.sh status
@@ -121,8 +121,8 @@ Sprawdzenie:
   (jako konto usług) → `DOBRZE`;
 - rola `nextcloud_test` wchodzi tylko do bazy `nextcloud_test` (`no pg_hba.conf entry` dla `nextcloud`, `nexus`).
 
-Usunięcie chmury testowej: `systemctl disable --now danaco-nexus-chmura-przedsionek.service
-danaco-nexus-chmura-cron-przedsionek.timer`, puste `NEXUS_CHMURA_URL` w `przedsionek.env` i restart przedsionka,
+Usunięcie chmury testowej: `systemctl disable --now danaco-nexus-cloud-staging.service
+danaco-nexus-cloud-cron-staging.timer`, puste `NEXUS_CHMURA_URL` w `przedsionek.env` i restart przedsionka,
 `DROP DATABASE nextcloud_test; DROP ROLE nextcloud_test;`, usunięcie `przedsionek/dane/nextcloud`,
 `przedsionek/konfiguracja/chmura*` i `/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek`; blok `/chmura`
 w Caddy hosta zostaje nieszkodliwy (502) do kolejnej zmiany pliku witryny.

@@ -98,7 +98,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_pliki_baza_wiedzy.py` | Usunięcie zaindeksowanego pliku w module Pliki usuwa też jego fragmenty z bazy wiedzy | zespół (git) | tak |
 | `test_pochodzenie.py` | Wyniki programów generatywnych oznaczone jako treść AI (IPTC ``DigitalSourceType``, etap 1 Z41) | zespół (git) | tak |
 | `test_poczta_certyfikat.py` | Kopia i kontrola certyfikatu poczty (``deploy/poczta/danaco-poczta-cert``, Z77) | zespół (git) | tak |
-| `test_poczta_stalwart.py` | Serwer poczty Stalwart w repozytorium (deploy/poczta, platforma/caddy/poczta.caddy repozytorium głównego) | zespół (git) | tak |
+| `test_poczta_stalwart.py` | Serwer poczty Stalwart w repozytorium (deploy/poczta, platforma/caddy/mail.caddy repozytorium głównego) | zespół (git) | tak |
 | `test_podglad_plikow.py` | Nagłówki ramek dla podglądu plików w czacie (plan naprawy 4.3, audyt 8.7) | zespół (git) | tak |
 | `test_podglad_www.py` | Testy trybu podglądu stron z narzędziami inspekcji (karta 10.1) | zespół (git) | tak |
 | `test_podpis_pulpitu.py` | Podpis Authenticode Nexus Desktop (desktop/podpisz.sh, Z48) na certyfikacie próbnym | zespół (git) | tak |

@@ -32,13 +32,13 @@ decyzja w raporcie toru R1 (pytanie do właściciela). Bez zapasu: usunąć reko
 
 ## nexus.mail.pl (Z59, decyzja D30)
 
-Brama podaje dziś nazwy `mta-sts.nexus.mail.pl` i `autoconfig.nexus.mail.pl` (`platforma/caddy/poczta.caddy`), których
+Brama podaje dziś nazwy `mta-sts.nexus.mail.pl` i `autoconfig.nexus.mail.pl` (`platforma/caddy/mail.caddy`), których
 nie ma w DNS — Caddy od 28.09 próbuje zdobyć dla nich certyfikat (w `caddy.log` 609 wpisów o nexus.mail.pl, 220 błędów
 ACME „NXDOMAIN”).
 
 - **Wariant A — skrzynki @nexus.mail.pl teraz:** `ustaw-dns.py --strefa nexus.mail.pl --etap w3b --dkim nexus.mail.pl=<plik> --sprawdz`,
   potem bez `--sprawdz` (MX na mail.danaco-nexus.pl — koniec poczty OVH w tej domenie), test odbioru i wysyłki; kryterium:
   `dig MX nexus.mail.pl` → `mail.danaco-nexus.pl`, `curl https://mta-sts.nexus.mail.pl/.well-known/mta-sts.txt` → polityka.
-- **Wariant B — odłożyć:** z `platforma/caddy/poczta.caddy` (plik bramy — koordynator) usunąć `mta-sts.nexus.mail.pl` i
+- **Wariant B — odłożyć:** z `platforma/caddy/mail.caddy` (plik bramy — koordynator) usunąć `mta-sts.nexus.mail.pl` i
   `autoconfig.nexus.mail.pl` z nagłówków bloków (zostają nazwy danaco-nexus.pl), wdrożyć kopię i przeładować Caddy;
   cennik bez skrzynek @nexus.mail.pl (orkiestracja lejka). Kryterium: 24 h bez nowych błędów ACME dla nexus.mail.pl.

@@ -1,5 +1,5 @@
 [Unit]
-Description=Danaco Nexus — chmura testowa przedsionka Nextcloud (FrankenPHP, 127.0.0.1:@PRZEDSIONEK_CHMURA_PORT@)
+Description=Danaco Nexus — chmura staging Nextcloud (FrankenPHP, 127.0.0.1:@PRZEDSIONEK_CHMURA_PORT@)
 Documentation=file://@NEXUS_KOD@/deploy/chmura/README.md
 OnFailure=danaco-powiadom@%n.service
 After=network.target danaco-nexus-postgres.service
@@ -7,7 +7,7 @@ Requires=danaco-nexus-postgres.service
 RequiresMountsFor=@NEXUS_MONTOWANIE@
 PartOf=danaco-nexus.target
 
-# Osobna instancja (deploy/chmura/przedsionek.sh): kod, dane i konfiguracja przedsionka, baza
+# Osobna instancja (deploy/chmura/staging.sh): kod, dane i konfiguracja stagingu, baza
 # nextcloud_test, bez Valkey. Z produkcji tylko programy i klaster PostgreSQL.
 [Service]
 Type=simple

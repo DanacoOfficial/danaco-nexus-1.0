@@ -2,8 +2,8 @@
 # Osobna chmura testowa przedsionka: druga instancja Nextcloud na FrankenPHP, odizolowana od
 # chmury produkcji (opis: deploy/chmura/README.md).
 #
-#   deploy/chmura/przedsionek.sh --sprawdz   — stan instancji (kod 1, gdy czegoś brakuje); nic nie zmienia
-#   deploy/chmura/przedsionek.sh             — zakłada brakujące i ustawia konfigurację; idempotentny
+#   deploy/chmura/staging.sh --sprawdz   — stan instancji (kod 1, gdy czegoś brakuje); nic nie zmienia
+#   deploy/chmura/staging.sh             — zakłada brakujące i ustawia konfigurację; idempotentny
 #
 # Uruchamia administrator z sudo, z repozytorium (jak deploy/instalacja.sh). Wartości bierze z pliku
 # serwera platforma/kontrole/wartosci-<serwer>.env (NEXUS_SERWER, domyślnie ns341156): konto, dane
@@ -16,7 +16,7 @@
 #                            /etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek (caddy:caddy 600) dla Caddy hosta
 #   baza                     rola i baza nextcloud_test (wpis w deploy/postgres/pg_hba.conf.szablon)
 #   Valkey                   brak (APCu, blokady w bazie) — baza 1 Valkey należy do chmury produkcji
-#   jednostki                danaco-nexus-chmura-przedsionek.service, -cron-przedsionek.{service,timer}
+#   jednostki                danaco-nexus-cloud-staging.service, danaco-nexus-cloud-cron-staging.{service,timer}
 # i ustawia w przedsionek.env zmienne chmury (NEXUS_CHMURA_*), łącznie z occ.sh wydania przedsionka
 # i jego parametrami — bez nich Nexus przedsionka zakładałby konta w chmurze produkcji.
 set -euo pipefail
@@ -65,8 +65,8 @@ SEKRET_USLUGI="$KONFIGURACJA/chmura-sso-sekret"
 # tylko ten ruch dostaje od Nextcloud adresy z prefiksem ścieżki.
 PROXY=127.0.0.2
 # Target zawiera je we Wants= przedsionka, więc wchodzi tu razem z nimi.
-JEDNOSTKI=(danaco-nexus-chmura-przedsionek.service danaco-nexus-chmura-cron-przedsionek.service
-    danaco-nexus-chmura-cron-przedsionek.timer danaco-nexus.target)
+JEDNOSTKI=(danaco-nexus-cloud-staging.service danaco-nexus-cloud-cron-staging.service
+    danaco-nexus-cloud-cron-staging.timer danaco-nexus.target)
 # Zmienne Nexusa przedsionka: adresy chmury, hasło aplikacji i occ.sh wydania przedsionka z parametrami
 # tej instancji (Nexus woła occ.sh ze swoim środowiskiem — chmura_konta.occ_uslugi).
 ZMIENNE=(
@@ -162,13 +162,13 @@ if [ "$SPRAWDZ" = 0 ]; then
         NEXUS_CHMURA_DOMENA="$DOMENA" NEXUS_CHMURA_SCIEZKA="$SCIEZKA" NEXUS_CHMURA_BAZA=nextcloud_test \
         NEXUS_CHMURA_VALKEY= NEXUS_CHMURA_PROXY="$PROXY" \
         "$PROJEKT/deploy/chmura/konfiguracja.sh"
-    sudo systemctl enable danaco-nexus-chmura-przedsionek.service danaco-nexus-chmura-cron-przedsionek.timer
+    sudo systemctl enable danaco-nexus-cloud-staging.service danaco-nexus-cloud-cron-staging.timer
     if [ ${#BRAKI[@]} -gt 0 ]; then
-        sudo systemctl restart danaco-nexus-chmura-przedsionek.service
+        sudo systemctl restart danaco-nexus-cloud-staging.service
     else
-        sudo systemctl start danaco-nexus-chmura-przedsionek.service
+        sudo systemctl start danaco-nexus-cloud-staging.service
     fi
-    sudo systemctl start danaco-nexus-chmura-cron-przedsionek.timer
+    sudo systemctl start danaco-nexus-cloud-cron-staging.timer
 fi
 
 echo "== Zmienne Nexusa przedsionka ($ENV_ETAPU)"
@@ -202,14 +202,14 @@ PY
 if [ -n "$roznice" ]; then
     brak "przedsionek.env: $roznice"
     if [ "$SPRAWDZ" = 0 ]; then
-        for usluga in danaco-nexus-przedsionek.service danaco-nexus-worker-przedsionek.service; do
+        for usluga in danaco-nexus-staging.service danaco-nexus-worker-staging.service; do
             ! systemctl is-active --quiet "$usluga" || sudo systemctl restart "$usluga"
         done
     fi
 fi
 
 if [ "$SPRAWDZ" = 1 ]; then
-    systemctl is-active --quiet danaco-nexus-chmura-przedsionek.service || brak "danaco-nexus-chmura-przedsionek nie działa"
+    systemctl is-active --quiet danaco-nexus-cloud-staging.service || brak "danaco-nexus-cloud-staging nie działa"
     if [ ${#BRAKI[@]} -gt 0 ]; then
         printf 'do zrobienia: %s\n' "${BRAKI[@]}"
         exit 1

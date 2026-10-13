@@ -1,5 +1,5 @@
 [Unit]
-Description=Danaco Nexus Home — przedsionek (127.0.0.1:@NEXUS_HOME_PRZEDSIONEK_PORT@)
+Description=Danaco Nexus Home — staging (127.0.0.1:@NEXUS_HOME_PRZEDSIONEK_PORT@)
 Documentation=file://@NEXUS_HOME_PRZEDSIONEK_KOD@/deploy/README.md
 OnFailure=danaco-powiadom@%n.service
 After=network.target danaco-nexus-postgres.service

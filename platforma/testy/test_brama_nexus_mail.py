@@ -29,7 +29,7 @@ def test_etapy_poczty_na_swoich_portach() -> None:
     )
     assert "redir" not in produkcja
     przedsionek = _blok(produkty, "test-poczta.danaco-nexus.pl {")
-    assert "\timport danaco-nexus-przedsionek\n" in przedsionek and "basic_auth @z_zewnatrz" in przedsionek
+    assert "\timport danaco-nexus-staging\n" in przedsionek and "basic_auth @z_zewnatrz" in przedsionek
     assert (
         "import danaco-nexus-mail 127.0.0.1:8900 127.0.0.1:8901 127.0.0.1:8902 127.0.0.1:8903 127.0.0.1:8907"
         in przedsionek

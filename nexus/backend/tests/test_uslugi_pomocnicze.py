@@ -98,7 +98,7 @@ def test_pg_hba_ns341156_wpuszcza_przez_peer_role_danaco_nexus() -> None:
 
     assert wpisy == [
         ["local", "nextcloud", "nextcloud", "scram-sha-256"],
-        # Chmura testowa przedsionka: osobna rola i baza (deploy/chmura/przedsionek.sh).
+        # Chmura testowa przedsionka: osobna rola i baza (deploy/chmura/staging.sh).
         ["local", "nextcloud_test", "nextcloud_test", "scram-sha-256"],
         # Serwer Sync Nexus One: własna rola z hasłem, tylko jego baza.
         ["local", "nexus_one_sync", "nexus_one_sync", "scram-sha-256"],
@@ -554,11 +554,11 @@ def test_skrypty_chmury_bez_parametrow_biora_uklad_produkcji() -> None:
 
 
 PRZEDSIONEK = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus"
-CHMURA_PRZEDSIONKA = DEPLOY / "chmura" / "przedsionek.sh"
+CHMURA_PRZEDSIONKA = DEPLOY / "chmura" / "staging.sh"
 
 
 def _wynik_przedsionka(szablon: str) -> str:
-    """Szablon chmury z wartościami przedsionka — tak renderuje go deploy/chmura/przedsionek.sh."""
+    """Szablon chmury z wartościami przedsionka — tak renderuje go deploy/chmura/staging.sh."""
     wartosci = renderer.wczytaj_wartosci(WARTOSCI / "wartosci-ns341156.env")
     wartosci |= {
         "CHMURA_DANE": wartosci["PRZEDSIONEK_DANE"],

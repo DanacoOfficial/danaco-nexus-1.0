@@ -26,7 +26,7 @@ Koordynator wdrożenia (konto `admin`, kroki administracyjne przez `sudo`), wsp�
 
 | Co | Produkcja | Przedsionek |
 |---|---|---|
-| jednostka systemd | `danaco-nexus-home.service` | `danaco-nexus-home-przedsionek.service` |
+| jednostka systemd | `danaco-nexus-home.service` | `danaco-nexus-home-staging.service` |
 | zaplecze | `127.0.0.1:8920`, 2 procesy uvicorn | `127.0.0.1:8921`, 2 procesy uvicorn |
 | kod, `.venv`, strona | `nexus-home/produkcja/biezaca` → `wersje/<znacznik>` | `nexus-home/przedsionek/wersja` → `wersje/<znacznik>` |
 | konfiguracja (0700) | `nexus-home/produkcja/konfiguracja/` | `nexus-home/przedsionek/konfiguracja/` |
@@ -258,9 +258,9 @@ W=$N/repozytorium/wydania
    J=$(mktemp -d)
    python3 $N/repozytorium/platforma/jednostki/renderuj.py \
      --wartosci $N/repozytorium/platforma/kontrole/wartosci-ns341156.env --do "$J"
-   sudo install -m 0644 -o root -g root "$J"/danaco-nexus-home.service "$J"/danaco-nexus-home-przedsionek.service /etc/systemd/system/
+   sudo install -m 0644 -o root -g root "$J"/danaco-nexus-home.service "$J"/danaco-nexus-home-staging.service /etc/systemd/system/
    sudo systemctl daemon-reload
-   sudo systemctl enable danaco-nexus-home.service danaco-nexus-home-przedsionek.service
+   sudo systemctl enable danaco-nexus-home.service danaco-nexus-home-staging.service
    rm -r "$J"
    ```
    Jednostki startują przy pierwszym wypchnięciu (przeładowanie etapu).

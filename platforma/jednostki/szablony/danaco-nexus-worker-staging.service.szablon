@@ -1,5 +1,5 @@
 [Unit]
-Description=Danaco Nexus — proces roboczy przedsionka (test.danaco-nexus.pl)
+Description=Danaco Nexus — proces roboczy staging (test.danaco-nexus.pl)
 Documentation=file://@NEXUS_KOD@/deploy/wydania/README.md
 OnFailure=danaco-powiadom@%n.service
 After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service @PRZEDSIONEK_VALKEY@
@@ -13,14 +13,14 @@ Type=simple
 User=@PRZEDSIONEK_UZYTKOWNIK@
 Group=@PRZEDSIONEK_GRUPA@
 UMask=0007
-# Kod z wydania stojącego w przedsionku — tak samo jak usługa API przedsionka.
+# Kod z wydania stojącego w stagingu — tak samo jak usługa API stagingu.
 WorkingDirectory=@PRZEDSIONEK_KOD@/backend
 EnvironmentFile=@PRZEDSIONEK_ENV_WSPOLNE@
 EnvironmentFile=@PRZEDSIONEK_ENV_ETAPU@
 Environment=HOME=@PRZEDSIONEK_DANE@
 Environment=PYTHONUNBUFFERED=1
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
-# Przedsionek sprawdza wydanie, nie dźwiga ruchu — jedno zadanie naraz wystarczy.
+# Staging sprawdza wydanie, nie dźwiga ruchu — jedno zadanie naraz wystarczy.
 Environment=NEXUS_WORKER_CONCURRENCY=1
 ExecStart=@PRZEDSIONEK_VENV@/bin/python -m nexus.worker
 KillMode=mixed
@@ -32,7 +32,7 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 # Utwardzenie jak w danaco-nexus-worker (Z51; opis wyłączeń tam). Zasoby mniejsze: jedno zadanie
-# naraz, a przedsionek nie może odebrać pamięci produkcji (125 GB → ok. 15/20 GB).
+# naraz, a staging nie może odebrać pamięci produkcji (125 GB → ok. 15/20 GB).
 CapabilityBoundingSet=
 PrivateDevices=true
 ProtectClock=true

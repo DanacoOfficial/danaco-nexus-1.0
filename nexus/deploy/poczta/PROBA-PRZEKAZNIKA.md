@@ -2,7 +2,7 @@
 
 ## 1. Odnowienie certyfikatu `mail.danaco-nexus.pl`
 
-Caddy odnawia certyfikat witryny `mail.danaco-nexus.pl` (`repozytorium/platforma/caddy/poczta.caddy`) i zapisuje go w magazynie
+Caddy odnawia certyfikat witryny `mail.danaco-nexus.pl` (`repozytorium/platforma/caddy/mail.caddy`) i zapisuje go w magazynie
 `/var/lib/caddy/certificates/<wystawca>/mail.danaco-nexus.pl/` (certmagic: `.key`, potem `.crt`, potem `.json`,
 każdy plik atomowo — plik tymczasowy i `rename`). Stalwart czyta własną kopię w `/etc/danaco/secrets/danaco-mail/tls/`;
 przenosi ją `danaco-poczta-cert.service`, uruchamiana przez `danaco-poczta-cert.path` (podmiana w magazynie) i

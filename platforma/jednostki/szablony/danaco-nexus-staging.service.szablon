@@ -1,5 +1,5 @@
 [Unit]
-Description=Danaco Nexus — przedsionek (test.danaco-nexus.pl, 127.0.0.1:8950)
+Description=Danaco Nexus — staging (test.danaco-nexus.pl, 127.0.0.1:8950)
 Documentation=file://@NEXUS_KOD@/deploy/wydania/README.md
 OnFailure=danaco-powiadom@%n.service
 After=network.target danaco-nexus-postgres.service @PRZEDSIONEK_VALKEY@
@@ -50,7 +50,7 @@ TasksMax=2048
 OOMPolicy=continue
 ReadWritePaths=@PRZEDSIONEK_DANE@
 @?PRZEDSIONEK_LOGI@ReadWritePaths=@PRZEDSIONEK_LOGI@
-# Katalog gniazd bazy: run/ produkcji albo, od oddzielenia przedsionka (Z30), wspólny katalog gniazd
+# Katalog gniazd bazy: run/ produkcji albo, od oddzielenia stagingu (Z30), wspólny katalog gniazd
 # dostępny tylko dla grupy gniazd. Samo połączenie z gniazdem działa i bez zapisu (proces roboczy).
 ReadWritePaths=@PRZEDSIONEK_GNIAZDA@
 

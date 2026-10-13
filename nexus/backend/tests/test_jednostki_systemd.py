@@ -66,8 +66,8 @@ def test_aplikacja_startuje_po_valkey(tmp_path: Path) -> None:
     for nazwa in (
         "danaco-nexus-api.service",
         "danaco-nexus-worker.service",
-        "danaco-nexus-przedsionek.service",
-        "danaco-nexus-worker-przedsionek.service",
+        "danaco-nexus-staging.service",
+        "danaco-nexus-worker-staging.service",
     ):
         zaleznosci = _zaleznosci((tmp_path / nazwa).read_text(encoding="utf-8"))
         assert "danaco-nexus-valkey.service" in zaleznosci["Wants"] & zaleznosci["After"], nazwa
@@ -78,8 +78,8 @@ def test_aplikacja_startuje_po_valkey(tmp_path: Path) -> None:
 APLIKACJA = (
     "danaco-nexus-api.service",
     "danaco-nexus-worker.service",
-    "danaco-nexus-przedsionek.service",
-    "danaco-nexus-worker-przedsionek.service",
+    "danaco-nexus-staging.service",
+    "danaco-nexus-worker-staging.service",
 )
 #: Przełączniki, które psują piaskownicę bwrap (agent, terminal modułu Kod): zakrywają części /proc albo
 #: blokują przestrzenie nazw — bwrap nie zamontuje własnego /proc (próba Z51).
@@ -108,7 +108,7 @@ def test_utwardzenie_i_limity_aplikacji(tmp_path: Path) -> None:
         assert "OOMPolicy=continue" in wiersze, nazwa
         # To samo konto co PostgreSQL: RemoveIPC= skasowałby jego pamięć dzieloną przy zatrzymaniu usług.
         assert not [w for w in wiersze if w.startswith("RemoveIPC=")], nazwa
-    for nazwa in ("danaco-nexus-worker.service", "danaco-nexus-worker-przedsionek.service"):
+    for nazwa in ("danaco-nexus-worker.service", "danaco-nexus-worker-staging.service"):
         assert {"OOMPolicy=continue", "MemorySwapMax=0"} <= set(jednostki[nazwa]), nazwa
     for nazwa in ("postgres", "valkey", "qdrant"):
         assert "CPUWeight=200" in jednostki[f"danaco-nexus-{nazwa}.service"], nazwa
@@ -141,7 +141,7 @@ def test_terminal_ma_katalog_sesji_konta_z_uid_uzytkownika_jednostki(tmp_path: P
     wartosci = _renderer().wczytaj_wartosci(WARTOSCI_NS341156)
     for nazwa, uzytkownik, uid in (
         ("danaco-nexus-api.service", "NEXUS_UZYTKOWNIK", "NEXUS_UID"),
-        ("danaco-nexus-przedsionek.service", "PRZEDSIONEK_UZYTKOWNIK", "PRZEDSIONEK_UID"),
+        ("danaco-nexus-staging.service", "PRZEDSIONEK_UZYTKOWNIK", "PRZEDSIONEK_UID"),
     ):
         wiersze = (tmp_path / nazwa).read_text(encoding="utf-8").splitlines()
         katalog = f"/run/user/{wartosci[uid]}"
@@ -245,10 +245,10 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         ("danaco-nexus-valkey.service", "valkey"),
         ("danaco-nexus-qdrant.service", "qdrant"),
         ("danaco-nexus-languagetool.service", "languagetool"),
-        ("danaco-nexus-chmura.service", "frankenphp"),
-        ("danaco-nexus-chmura-cron.service", "frankenphp"),
-        ("danaco-nexus-chmura-przedsionek.service", "frankenphp"),
-        ("danaco-nexus-chmura-cron-przedsionek.service", "frankenphp"),
+        ("danaco-nexus-cloud.service", "frankenphp"),
+        ("danaco-nexus-cloud-cron.service", "frankenphp"),
+        ("danaco-nexus-cloud-staging.service", "frankenphp"),
+        ("danaco-nexus-cloud-cron-staging.service", "frankenphp"),
     ):
         start = [w for w in uslugi[nazwa].splitlines() if w.startswith("ExecStart=")]
         assert len(start) == 1 and f"/danaco-nexus/danaco-services/{usluga}/" in start[0], f"{nazwa}: {start}"
@@ -260,11 +260,11 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
 
     wartosci = _renderer().wczytaj_wartosci(WARTOSCI_NS341156)
     konta_przedsionka = {
-        "danaco-nexus-przedsionek.service",
-        "danaco-nexus-worker-przedsionek.service",
-        "danaco-nexus-valkey-przedsionek.service",
-        "danaco-nexus-chmura-przedsionek.service",
-        "danaco-nexus-chmura-cron-przedsionek.service",
+        "danaco-nexus-staging.service",
+        "danaco-nexus-worker-staging.service",
+        "danaco-nexus-valkey-staging.service",
+        "danaco-nexus-cloud-staging.service",
+        "danaco-nexus-cloud-cron-staging.service",
     }
     for nazwa, tekst in uslugi.items():
         wiersze = tekst.splitlines()
@@ -285,7 +285,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         assert f"EnvironmentFile={SEKRETY}/production/produkcja.env" in wiersze, nazwa
         assert _zapis(uslugi[nazwa]) == {f"{PRODUKCJA}/data", f"{PRODUKCJA}/data/uzytkownicy"}
 
-    for nazwa in ("danaco-nexus-przedsionek.service", "danaco-nexus-worker-przedsionek.service"):
+    for nazwa in ("danaco-nexus-staging.service", "danaco-nexus-worker-staging.service"):
         wiersze = uslugi[nazwa].splitlines()
         assert f"WorkingDirectory={PRZEDSIONEK}/app/backend" in wiersze, nazwa
         assert any(w.startswith(f"ExecStart={PRZEDSIONEK}/app/.venv/bin/python -m ") for w in wiersze)
@@ -302,14 +302,14 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert f"ident_file={konfiguracja}/postgres/pg_ident.conf" in uslugi["danaco-nexus-postgres.service"]
     assert f"valkey-server {konfiguracja}/valkey/valkey.conf" in uslugi["danaco-nexus-valkey.service"]
     assert f"--config-path {konfiguracja}/qdrant/config.yaml" in uslugi["danaco-nexus-qdrant.service"]
-    assert f"--config {konfiguracja}/chmura/Caddyfile" in uslugi["danaco-nexus-chmura.service"]
-    for nazwa in ("danaco-nexus-chmura.service", "danaco-nexus-chmura-cron.service"):
+    assert f"--config {konfiguracja}/chmura/Caddyfile" in uslugi["danaco-nexus-cloud.service"]
+    for nazwa in ("danaco-nexus-cloud.service", "danaco-nexus-cloud-cron.service"):
         assert f"{PRODUKCJA}/data/uzytkownicy/chmura" in _zapis(uslugi[nazwa]), nazwa
     # Chmura testowa przedsionka: osobny Nextcloud na danych i konfiguracji przedsionka — nic z produkcji.
     assert (
-        f"--config {PRZEDSIONEK}/config/chmura/Caddyfile" in uslugi["danaco-nexus-chmura-przedsionek.service"]
+        f"--config {PRZEDSIONEK}/config/chmura/Caddyfile" in uslugi["danaco-nexus-cloud-staging.service"]
     )
-    for nazwa in ("danaco-nexus-chmura-przedsionek.service", "danaco-nexus-chmura-cron-przedsionek.service"):
+    for nazwa in ("danaco-nexus-cloud-staging.service", "danaco-nexus-cloud-cron-staging.service"):
         wiersze = uslugi[nazwa].splitlines()
         assert _zapis(uslugi[nazwa]) == {f"{PRZEDSIONEK}/data/nextcloud", f"{PRZEDSIONEK}/data/tmp"}, nazwa
         assert f"Environment=PHP_INI_SCAN_DIR={PRZEDSIONEK}/config/chmura/php" in wiersze, nazwa
@@ -338,11 +338,11 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     chciane = {j for w in target.splitlines() if w.startswith("Wants=") for j in w.split("=", 1)[1].split()}
     do_targetu = {n for n, t in uslugi.items() if "WantedBy=danaco-nexus.target" in t.splitlines()}
     assert {
-        "danaco-nexus-przedsionek.service",
-        "danaco-nexus-worker-przedsionek.service",
-        "danaco-nexus-chmura-przedsionek.service",
+        "danaco-nexus-staging.service",
+        "danaco-nexus-worker-staging.service",
+        "danaco-nexus-cloud-staging.service",
     } <= do_targetu
-    assert "danaco-nexus-chmura-cron-przedsionek.timer" in chciane
+    assert "danaco-nexus-cloud-cron-staging.timer" in chciane
     assert do_targetu <= chciane
 
 
@@ -376,7 +376,7 @@ def test_plik_wartosci_czytaja_tak_samo_renderer_i_powloka(tmp_path: Path) -> No
     kontrole = KORZEN / "backend" / "nexus" / "kontrole"
     poza_szablonami = {
         "LIMIT_CZASU_ZADANIA_MIN": kontrole / "limit_czasu.py",
-        "PRZEDSIONEK_CHMURA_ADRES": KORZEN / "deploy" / "chmura" / "przedsionek.sh",
+        "PRZEDSIONEK_CHMURA_ADRES": KORZEN / "deploy" / "chmura" / "staging.sh",
     }
     symbole = {
         s for p in _szablony() for s in re.findall(r"@\??([A-Z][A-Z0-9_]*)@", p.read_text(encoding="utf-8"))
@@ -535,7 +535,7 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
         ("PRZEDSIONEK_GRUPA", "danaco-nexus-test"),
         ("PRZEDSIONEK_GNIAZDA", "/run/danaco-nexus-gniazda"),
         ("GNIAZDA_WSPOLNE", "/run/danaco-nexus-gniazda"),
-        ("PRZEDSIONEK_VALKEY", "danaco-nexus-valkey-przedsionek.service"),
+        ("PRZEDSIONEK_VALKEY", "danaco-nexus-valkey-staging.service"),
     ):
         tekst = re.sub(rf"^{nazwa}=.*$", f"{nazwa}={wartosc}", tekst, flags=re.MULTILINE)
     wartosci = tmp_path / "wartosci.env"
@@ -545,19 +545,19 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
     jednostki = {p.name: p.read_text(encoding="utf-8") for p in (tmp_path / "jednostki").iterdir()}
 
     for nazwa in (
-        "danaco-nexus-przedsionek.service",
-        "danaco-nexus-worker-przedsionek.service",
-        "danaco-nexus-valkey-przedsionek.service",
+        "danaco-nexus-staging.service",
+        "danaco-nexus-worker-staging.service",
+        "danaco-nexus-valkey-staging.service",
     ):
         wiersze = jednostki[nazwa].splitlines()
         assert "User=danaco-nexus-test" in wiersze and "Group=danaco-nexus-test" in wiersze, nazwa
         # Poza wpisem dokumentacji żaden wiersz nie wskazuje katalogów produkcji.
         assert not [w for w in wiersze if PRODUKCJA in w and not w.startswith("Documentation=")], nazwa
-    for nazwa in ("danaco-nexus-przedsionek.service", "danaco-nexus-worker-przedsionek.service"):
+    for nazwa in ("danaco-nexus-staging.service", "danaco-nexus-worker-staging.service"):
         zaleznosci = _zaleznosci(jednostki[nazwa])
-        assert "danaco-nexus-valkey-przedsionek.service" in zaleznosci["Wants"] & zaleznosci["After"], nazwa
+        assert "danaco-nexus-valkey-staging.service" in zaleznosci["Wants"] & zaleznosci["After"], nazwa
         assert "danaco-nexus-valkey.service" not in zaleznosci["Wants"] | zaleznosci["After"], nazwa
-    assert _zapis(jednostki["danaco-nexus-przedsionek.service"]) == {
+    assert _zapis(jednostki["danaco-nexus-staging.service"]) == {
         f"{PRZEDSIONEK}/data",
         "/run/danaco-nexus-gniazda",
     }
@@ -565,9 +565,9 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
     assert f"unix_socket_directories={PRODUKCJA}/data/run,/run/danaco-nexus-gniazda" in postgres
     # Z „-”: brak katalogu gniazd przedsionka nie może zatrzymać bazy produkcji.
     assert "-/run/danaco-nexus-gniazda" in _zapis(postgres)
-    valkey = jednostki["danaco-nexus-valkey-przedsionek.service"]
+    valkey = jednostki["danaco-nexus-valkey-staging.service"]
     assert f"--unixsocket {PRZEDSIONEK}/data/run/valkey.sock" in valkey
-    assert "WantedBy=danaco-nexus-przedsionek.service" in valkey.splitlines()
+    assert "WantedBy=danaco-nexus-staging.service" in valkey.splitlines()
 
 
 def test_postgres_ma_katalog_gniazd_wspolnych_dla_sync() -> None:
@@ -592,20 +592,20 @@ def test_postgres_ma_katalog_gniazd_wspolnych_dla_sync() -> None:
 #: serwer pozostałym — domyślnie systemd daje ``MemoryMax=infinity`` i TasksMax z całego systemu.
 LIMITY_USLUG = {
     "danaco-nexus-api.service": ("8G", "4096"),
-    "danaco-nexus-przedsionek.service": ("4G", "2048"),
+    "danaco-nexus-staging.service": ("4G", "2048"),
     "danaco-nexus-worker.service": ("40%", "4096"),
-    "danaco-nexus-worker-przedsionek.service": ("16%", "2048"),
-    "danaco-nexus-chmura.service": ("4G", "1024"),
-    "danaco-nexus-chmura-cron.service": ("2G", "256"),
-    "danaco-nexus-chmura-przedsionek.service": ("2G", "512"),
-    "danaco-nexus-chmura-cron-przedsionek.service": ("1G", "128"),
+    "danaco-nexus-worker-staging.service": ("16%", "2048"),
+    "danaco-nexus-cloud.service": ("4G", "1024"),
+    "danaco-nexus-cloud-cron.service": ("2G", "256"),
+    "danaco-nexus-cloud-staging.service": ("2G", "512"),
+    "danaco-nexus-cloud-cron-staging.service": ("1G", "128"),
     "danaco-nexus-qdrant.service": ("4G", "1024"),
     "danaco-nexus-postgres.service": ("8G", "512"),
     "danaco-nexus-valkey.service": ("1536M", "128"),
-    "danaco-nexus-valkey-przedsionek.service": ("512M", "64"),
+    "danaco-nexus-valkey-staging.service": ("512M", "64"),
     "danaco-nexus-languagetool.service": ("3G", "256"),
     "danaco-nexus-home.service": ("2G", "512"),
-    "danaco-nexus-home-przedsionek.service": ("1G", "256"),
+    "danaco-nexus-home-staging.service": ("1G", "256"),
 }
 
 

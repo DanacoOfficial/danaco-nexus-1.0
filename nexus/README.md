@@ -240,14 +240,14 @@ wydanie przez bramkę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus-languagetool` | sprawdzanie tekstu (127.0.0.1:8010) |
 | `danaco-nexus-api` | API i interfejs (127.0.0.1:8930) |
 | `danaco-nexus-worker` | proces roboczy agenta (kod z `produkcja/biezaca`) |
-| `danaco-nexus-przedsionek` | API wydania wystawionego do sprawdzenia (127.0.0.1:8950) |
-| `danaco-nexus-worker-przedsionek` | proces roboczy przedsionka (własna baza, własne dane) |
-| `danaco-nexus-chmura` | chmura osobista Nextcloud (127.0.0.1:8940) |
-| `danaco-nexus-chmura-cron.timer` | zadania w tle Nextcloud co 5 minut |
+| `danaco-nexus-staging` | API wydania wystawionego do sprawdzenia (127.0.0.1:8950) |
+| `danaco-nexus-worker-staging` | proces roboczy przedsionka (własna baza, własne dane) |
+| `danaco-nexus-cloud` | chmura osobista Nextcloud (127.0.0.1:8940) |
+| `danaco-nexus-cloud-cron.timer` | zadania w tle Nextcloud co 5 minut |
 | `danaco-nexus-kontrola.timer` | `doctor --cykliczny` dwa razy dziennie, 06:00 i 18:00 czasu polskiego |
 | `danaco-powiadom@` | e-mail o upadku każdej usługi Nexusa (`OnFailure=`, `repozytorium/platforma/kontrole/POWIADOMIENIA.md`) |
 | `danaco-nexus-valkey` | Redis (Valkey): zdarzenia zadań Nexusa, pamięć podręczna i blokady chmury |
-| `danaco-nexus-valkey-przedsionek` | osobny Valkey przedsionka — po oddzieleniu przedsionka (`repozytorium/platforma/kontrole/ODDZIELENIE-PRZEDSIONKA.md`) |
+| `danaco-nexus-valkey-staging` | osobny Valkey przedsionka — po oddzieleniu przedsionka (`repozytorium/platforma/kontrole/STAGING-SEPARATION.md`) |
 | `danaco-nexus.target` | usługi Nexusa razem (lista kontrolna po starcie: `repozytorium/platforma/kontrole/ZIMNY-START.md`) |
 
 Usługi działają jako `danaco-nexus` z zabezpieczeniami systemd (`ProtectSystem=strict`,
@@ -410,9 +410,9 @@ Częścią Nexusa jest chmura osobista **Nextcloud** pod adresem `cloud.danaco-n
 przechowywanie plików, synchronizacja z komputerem i telefonem (aplikacje Nextcloud
 na Windows, Android i iOS), udostępnianie, podgląd i wyszukiwanie. Nextcloud działa
 w danych produkcji na **FrankenPHP** (pojedynczy program PHP, bez instalowania PHP
-w systemie) jako usługa `danaco-nexus-chmura` na `127.0.0.1:8940`, z bazą `nextcloud`
+w systemie) jako usługa `danaco-nexus-cloud` na `127.0.0.1:8940`, z bazą `nextcloud`
 we własnym klastrze PostgreSQL projektu. Zadania w tle wykonuje co 5 minut
-`danaco-nexus-chmura-cron.timer`.
+`danaco-nexus-cloud-cron.timer`.
 
 | Ścieżka | Zawartość |
 |---|---|

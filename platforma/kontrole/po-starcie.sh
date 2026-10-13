@@ -49,11 +49,11 @@ przebieg() {
 	nieudane=$(systemctl --failed --no-legend --plain 2>/dev/null | grep -o '^danaco[^ ]*' | tr '\n' ' ')
 	[[ -z $nieudane ]] || blad "jednostki w stanie failed: $nieudane"
 	http_ok "API" "$API"
-	if systemctl is-enabled --quiet danaco-nexus-przedsionek.service 2>/dev/null; then
+	if systemctl is-enabled --quiet danaco-nexus-staging.service 2>/dev/null; then
 		http_ok "przedsionek" "$PRZEDSIONEK"
 	fi
 	curl -fsS -m 10 "$CHMURA" 2>/dev/null | grep -q '"installed":true' || blad "chmura: $CHMURA bez \"installed\":true"
-	if systemctl is-enabled --quiet danaco-nexus-chmura-przedsionek.service 2>/dev/null; then
+	if systemctl is-enabled --quiet danaco-nexus-cloud-staging.service 2>/dev/null; then
 		curl -fsS -m 10 "$CHMURA_PRZEDSIONKA" 2>/dev/null | grep -q '"installed":true' ||
 			blad "chmura przedsionka: $CHMURA_PRZEDSIONKA bez \"installed\":true"
 	fi

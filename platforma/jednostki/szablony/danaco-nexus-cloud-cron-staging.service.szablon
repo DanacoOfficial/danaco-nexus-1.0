@@ -1,7 +1,7 @@
 [Unit]
-Description=Danaco Nexus — zadania w tle chmury testowej przedsionka (cron.php)
+Description=Danaco Nexus — zadania w tle chmury staging (cron.php)
 OnFailure=danaco-powiadom@%n.service
-After=danaco-nexus-chmura-przedsionek.service
+After=danaco-nexus-cloud-staging.service
 Requires=danaco-nexus-postgres.service
 
 [Service]

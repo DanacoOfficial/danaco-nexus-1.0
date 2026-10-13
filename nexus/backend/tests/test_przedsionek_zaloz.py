@@ -258,7 +258,7 @@ def test_zasob_produkcji_zatrzymuje_bieg_bez_zmian(stanowisko: Stanowisko, przyp
 
 
 def _chmura_przedsionka(stanowisko: Stanowisko) -> None:
-    """Zmienne, które deploy/chmura/przedsionek.sh ustawia w konfiguracji przedsionka."""
+    """Zmienne, które deploy/chmura/staging.sh ustawia w konfiguracji przedsionka."""
     for wiersz in (
         "NEXUS_CHMURA_URL=http://127.0.0.1:8945",
         f"NEXUS_CHMURA_TOKEN_FILE={stanowisko.katalog}/przedsionek/konfiguracja/chmura-token",
@@ -280,7 +280,7 @@ def test_chmura_wylaczona_albo_dziedziczona(stanowisko: Stanowisko, wiersz: str 
 
 
 def test_osobna_chmura_przedsionka_przechodzi(stanowisko: Stanowisko) -> None:
-    """Układ po deploy/chmura/przedsionek.sh: własny Nextcloud, hasło aplikacji, occ.sh przedsionka."""
+    """Układ po deploy/chmura/staging.sh: własny Nextcloud, hasło aplikacji, occ.sh przedsionka."""
     _chmura_przedsionka(stanowisko)
     przed = stanowisko.przedsionek.read_text(encoding="utf-8")
 

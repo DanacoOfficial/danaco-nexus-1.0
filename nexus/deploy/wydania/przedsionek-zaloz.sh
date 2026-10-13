@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stawia przedsionek na zasobach osobnych od produkcji: baza PostgreSQL, katalog danych,
 # kolekcja Qdrant, baza Valkey i profil Claude. Chmurę testową (osobny Nextcloud) zakłada
-# deploy/chmura/przedsionek.sh; ten skrypt tylko sprawdza, że przedsionek nie wskazuje chmury produkcji.
+# deploy/chmura/staging.sh; ten skrypt tylko sprawdza, że przedsionek nie wskazuje chmury produkcji.
 #
 #   deploy/wydania/przedsionek-zaloz.sh --sprawdz   — co trzeba zrobić (kod 1); nic nie zmienia
 #   deploy/wydania/przedsionek-zaloz.sh             — zakłada brakujące, dopisuje brakujące zmienne
@@ -330,13 +330,13 @@ sprawdz_valkey() {
   stan "baza Valkey" "$numer$([ "$NOWA" = 0 ] || printf ' — do wpisania') (produkcja: $produkcja, Nextcloud: $VALKEY_BAZA_CHMURY)"
 }
 
-# Chmura: wyłączona (pusty adres) albo osobna instancja z deploy/chmura/przedsionek.sh. Adres, katalog
+# Chmura: wyłączona (pusty adres) albo osobna instancja z deploy/chmura/staging.sh. Adres, katalog
 # Nextcloud (occ.sh) albo hasło aplikacji chmury produkcji to błąd: przedsionek zakładałby konta klientów
-# w chmurze produkcji. Zmiennych chmury skrypt nie dopisuje — robi to deploy/chmura/przedsionek.sh.
+# w chmurze produkcji. Zmiennych chmury skrypt nie dopisuje — robi to deploy/chmura/staging.sh.
 sprawdz_chmure() {
   local nazwa
   if ! OBECNA="$(wartosc "$TRESC_PRZEDSIONKA" NEXUS_CHMURA_URL)"; then
-    UWAGI+=("chmura: brak NEXUS_CHMURA_URL w $KONFIGURACJA — przedsionek bierze adres z nexus.env przedsionka; osobną chmurę zakłada deploy/chmura/przedsionek.sh")
+    UWAGI+=("chmura: brak NEXUS_CHMURA_URL w $KONFIGURACJA — przedsionek bierze adres z nexus.env przedsionka; osobną chmurę zakłada deploy/chmura/staging.sh")
     stan "chmura" "z nexus.env przedsionka"
     return 0
   fi
@@ -347,12 +347,12 @@ sprawdz_chmure() {
   for nazwa in NEXUS_CHMURA_URL NEXUS_CHMURA_KATALOG NEXUS_CHMURA_TOKEN_FILE NEXUS_CHMURA_OCC; do
     ustal "$nazwa" ""
     if [ "$NOWA" = 1 ] || [ -z "$OBECNA" ]; then
-      blad "chmura: brak $nazwa w konfiguracji przedsionka — bez niego przedsionek sięga chmury produkcji (deploy/chmura/przedsionek.sh)"
+      blad "chmura: brak $nazwa w konfiguracji przedsionka — bez niego przedsionek sięga chmury produkcji (deploy/chmura/staging.sh)"
     elif [ "$OBECNA" = "$PRODUKCYJNA" ]; then
       blad "chmura: $nazwa przedsionka to wartość produkcji ($OBECNA)"
     fi
   done
-  stan "chmura" "osobna instancja $(wartosc "$TRESC_PRZEDSIONKA" NEXUS_CHMURA_URL) (deploy/chmura/przedsionek.sh)"
+  stan "chmura" "osobna instancja $(wartosc "$TRESC_PRZEDSIONKA" NEXUS_CHMURA_URL) (deploy/chmura/staging.sh)"
 }
 
 sprawdz_profil() {
@@ -452,7 +452,7 @@ if [ ${#DOPISKI[@]} -gt 0 ]; then
   } | dopisz_do_pliku "$KONFIGURACJA"
   echo "dopisano do $KONFIGURACJA: ${DOPISKI[*]%%=*}"
   echo "Działają od restartu obu jednostek przedsionka (API i procesu roboczego razem):"
-  echo "  systemctl restart danaco-nexus-przedsionek.service danaco-nexus-worker-przedsionek.service"
+  echo "  systemctl restart danaco-nexus-staging.service danaco-nexus-worker-staging.service"
 fi
 if [ "$ZALOZ_BAZE" = 0 ] && [ ${#KATALOGI[@]} -eq 0 ] && [ ${#DOPISKI[@]} -eq 0 ]; then
   echo "Nic do zmiany."

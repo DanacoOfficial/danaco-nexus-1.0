@@ -26,7 +26,7 @@ app.danaco-nexus.pl {
 # tokeny) oraz rozmów i chmury z tokenem Bearer (aplikacja przysyła token w nagłówku Authorization,
 # którego Basic Auth też używa).
 test-app.danaco-nexus.pl {
-	import danaco-nexus-przedsionek
+	import danaco-nexus-staging
 	@z_zewnatrz {
 		not remote_ip 127.0.0.1/32 ::1
 		not path /api/nexus-one/*

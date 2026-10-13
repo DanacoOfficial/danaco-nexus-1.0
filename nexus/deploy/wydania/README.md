@@ -420,9 +420,9 @@ menedżera sesji konta usług. Warunki, które serwer spełnia przed wydaniem z 
 
 1. Linger konta usług jest włączony: `loginctl show-user danaco-nexus -p Linger` zwraca `Linger=yes`,
    a katalog `/run/user/<uid>` istnieje (włączenie: `sudo loginctl enable-linger danaco-nexus`).
-2. Zainstalowane jednostki `danaco-nexus-api.service` i `danaco-nexus-przedsionek.service` pochodzą
+2. Zainstalowane jednostki `danaco-nexus-api.service` i `danaco-nexus-staging.service` pochodzą
    z bieżących szablonów: `systemctl show -p Environment danaco-nexus-api.service
-   danaco-nexus-przedsionek.service` zawiera `XDG_RUNTIME_DIR=/run/user/<uid>`, a `systemctl show
+   danaco-nexus-staging.service` zawiera `XDG_RUNTIME_DIR=/run/user/<uid>`, a `systemctl show
    -p ProtectHome -p BindReadOnlyPaths` daje `tmpfs` i `-/run/user/<uid>`. UID konta pochodzi z pliku
    wartości serwera (`NEXUS_UID`, `PRZEDSIONEK_UID`), bo w jednostce systemowej `%U` to UID menedżera
    (0), nie konta z `User=`.
@@ -585,20 +585,20 @@ Przedsionek ma dwie jednostki, nie jedną:
 
 | Jednostka | Rola |
 |---|---|
-| `danaco-nexus-przedsionek.service` | API i pliki wydania (127.0.0.1:8950) |
-| `danaco-nexus-worker-przedsionek.service` | proces roboczy: wykonuje zlecenia agenta |
-| `danaco-nexus-chmura-przedsionek.service` | chmura testowa — osobny Nextcloud (127.0.0.1:8945, `deploy/chmura/README.md`) |
+| `danaco-nexus-staging.service` | API i pliki wydania (127.0.0.1:8950) |
+| `danaco-nexus-worker-staging.service` | proces roboczy: wykonuje zlecenia agenta |
+| `danaco-nexus-cloud-staging.service` | chmura testowa — osobny Nextcloud (127.0.0.1:8945, `deploy/chmura/README.md`) |
 
 Kolejką zadań jest tabela `runs` w bazie, a przedsionek ma własną bazę — bez własnego
 procesu roboczego przyjmuje zlecenie kodem 202 i nigdy go nie wykonuje, bez śladu na
 ekranie. Obie jednostki należą do `danaco-nexus.target`; stan sprawdza
-`systemctl is-active danaco-nexus-worker-przedsionek`.
+`systemctl is-active danaco-nexus-worker-staging`.
 
 ## Przedsionek i produkcja: co osobne, co wspólne
 
 Po biegu `deploy/wydania/przedsionek-zaloz.sh` przedsionek ma własną bazę, dane, kolekcję,
 bazę Valkey i profil Claude — w tych samych usługach co produkcja. Chmurę testową — osobną instancję
-Nextcloud — zakłada `deploy/chmura/przedsionek.sh`:
+Nextcloud — zakłada `deploy/chmura/staging.sh`:
 
 | Zasób | Produkcja | Przedsionek |
 |---|---|---|
@@ -635,7 +635,7 @@ własnej bazie, więc cudze powiadomienie najwyżej budzi zbędne odpytanie.
 (`deploy/chmura/README.md`): kod, pliki kont, baza `nextcloud_test`, hasło aplikacji i sekret logowania
 jednokrotnego należą do przedsionka, a konta `nexus-<id>` zakłada `occ.sh` wydania przedsionka
 z parametrami tej instancji (`NEXUS_CHMURA_OCC`, `NEXUS_CHMURA_KONTO`, `_KATALOG`, `_PHP_INI`, `_TMP`
-w `przedsionek.env`). Wszystkie te zmienne ustawia `deploy/chmura/przedsionek.sh`; `przedsionek-zaloz.sh`
+w `przedsionek.env`). Wszystkie te zmienne ustawia `deploy/chmura/staging.sh`; `przedsionek-zaloz.sh`
 zgłasza błąd, gdy przy ustawionym `NEXUS_CHMURA_URL` którejś brakuje albo wskazuje produkcję — wtedy
 przedsionek zakładałby konta w chmurze produkcji. Pusty `NEXUS_CHMURA_URL` wyłącza chmurę w przedsionku.
 Chmura testowa nie ma Valkey (baza 1 należy do chmury produkcji) i nie trafia do kopii zapasowej — to dane

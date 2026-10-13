@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Autokonfiguracja programów pocztowych (Thunderbird i zgodne) dla obu domen Nexusa.
-     Serwuje ją Caddy pod https://autoconfig.<domena>/mail/config-v1.1.xml (repozytorium/platforma/caddy/poczta.caddy). -->
+     Serwuje ją Caddy pod https://autoconfig.<domena>/mail/config-v1.1.xml (repozytorium/platforma/caddy/mail.caddy). -->
 <clientConfig version="1.1">
   <emailProvider id="mail.danaco-nexus.pl">
     <domain>danaco-nexus.pl</domain>

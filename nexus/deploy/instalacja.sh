@@ -265,7 +265,7 @@ zainstaluj_sso_chmury() {
         || ! sudo cmp -s "$sekret_hosta" "$sekret_uslug"; then
         sudo cat "$sekret_hosta" | sudo -u "$USLUGA_UZYTKOWNIK" sh -c "umask 077; cat > '$sekret_uslug'"
         echo "zapisano $sekret_uslug"
-        ZMIENIONE_USLUGI+=("danaco-nexus-chmura.service")
+        ZMIENIONE_USLUGI+=("danaco-nexus-cloud.service")
     fi
 }
 
@@ -443,9 +443,9 @@ sudo -u "$USLUGA_UZYTKOWNIK" env "${PARAMETRY_CHMURY[@]}" NEXUS_CHMURA_TOKEN_FIL
     "$PROJEKT/deploy/chmura/konfiguracja.sh" || KOD_CHMURY=$?
 case "$KOD_CHMURY" in
     0)
-        sudo systemctl enable danaco-nexus-chmura.service danaco-nexus-chmura-cron.timer
-        sudo systemctl restart danaco-nexus-chmura.service
-        sudo systemctl start danaco-nexus-chmura-cron.timer
+        sudo systemctl enable danaco-nexus-cloud.service danaco-nexus-cloud-cron.timer
+        sudo systemctl restart danaco-nexus-cloud.service
+        sudo systemctl start danaco-nexus-cloud-cron.timer
         ;;
     3)
         # config.php wskazuje inne katalogi danych albo bazy niż ta instalacja (np. instancja

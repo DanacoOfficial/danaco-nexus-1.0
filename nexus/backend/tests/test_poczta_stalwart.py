@@ -1,4 +1,4 @@
-"""Serwer poczty Stalwart w repozytorium (deploy/poczta, platforma/caddy/poczta.caddy repozytorium głównego).
+"""Serwer poczty Stalwart w repozytorium (deploy/poczta, platforma/caddy/mail.caddy repozytorium głównego).
 
 Plan konfiguracji stosuje ``stalwart-cli apply`` na ns341156, a błąd w planie wychodzi dopiero
 tam — w połowie stosowania. Testy pilnują tego, co da się sprawdzić bez serwera: budowy planu,
@@ -304,7 +304,7 @@ def test_mta_sts_autoconfig_i_witryny_caddy() -> None:
     xml = ET.parse(POCZTA / "www/autoconfig/mail/config-v1.1.xml").getroot()
     assert {d.text for d in xml.iter("domain")} == {"danaco-nexus.pl", "nexus.mail.pl"}
     assert {s.findtext("port") for s in xml.iter("incomingServer")} == {"993"}
-    caddy = (KATALOG_PLATFORMY / "caddy" / "poczta.caddy").read_text(encoding="utf-8")
+    caddy = (KATALOG_PLATFORMY / "caddy" / "mail.caddy").read_text(encoding="utf-8")
     for naglowek in (
         "mail.danaco-nexus.pl {",
         "mta-sts.danaco-nexus.pl, mta-sts.nexus.mail.pl {",

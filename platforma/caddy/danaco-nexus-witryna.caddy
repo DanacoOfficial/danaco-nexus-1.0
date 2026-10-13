@@ -37,7 +37,7 @@ nexus.danaco-nexus.pl {
 }
 
 test-nexus.danaco-nexus.pl {
-	import danaco-nexus-przedsionek
+	import danaco-nexus-staging
 	@z_zewnatrz not remote_ip 127.0.0.1/32 ::1
 	basic_auth @z_zewnatrz {
 		import /etc/danaco/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo

@@ -19,8 +19,8 @@ repozytorium to źródło plików witryn. Układ domen z kroku 5.1 planu Nexus 1
 | `poczta.` | Nexus Mail: webmail `127.0.0.1:8910`, `/ustawienia` 8911, `/admin` 8912, wymiana tokenu poczty 8913, JMAP i DAV do serwera poczty `127.0.0.1:8080` | `danaco-nexus-produkty.caddy` |
 | `test-one.` | hasło, potem 302 na `https://test.danaco-nexus.pl/#nexus-one` | `danaco-nexus-produkty.caddy` |
 | `test-poczta.` | hasło; przedsionek Nexus Mail 8900–8903, JMAP do serwera poczty przedsionka 8907 | `danaco-nexus-produkty.caddy` |
-| `cloud.` | Nextcloud `127.0.0.1:8940` (bez zmian) | `danaco-nexus-chmura.caddy` |
-| `mail.`, `mta-sts.`, `autoconfig.`, `nexus.mail.pl` | poczta (bez zmian) | `poczta.caddy` |
+| `cloud.` | Nextcloud `127.0.0.1:8940` (bez zmian) | `danaco-nexus-cloud.caddy` |
+| `mail.`, `mta-sts.`, `autoconfig.`, `nexus.mail.pl` | poczta (bez zmian) | `mail.caddy` |
 | fragmenty wspólne | nagłówki, dziennik, Nexus One, zaplecze i strona Nexus Home, proxy aplikacji, wspólne cechy przedsionków | `00-nexus-wspolne.caddy` |
 
 Na serwerze jest też `00-domyslna.caddy` (nieznane hosty → 404, wyzwania ACME), `diagnostyka.caddy` i
@@ -63,7 +63,7 @@ sudo test -f /etc/danaco/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo && sud
 K=$N/nexus/kopie-caddy-$(date +%Y%m%d-%H%M)
 sudo mkdir -p "$K" && sudo cp -a /etc/caddy/. "$K"/
 diff -u /etc/caddy/witryny/danaco-nexus.caddy <(git -C $N/repozytorium show main:platforma/caddy/danaco-nexus.caddy)
-diff -u /etc/caddy/witryny/poczta.caddy $R/poczta.caddy
+diff -u /etc/caddy/witryny/mail.caddy $R/mail.caddy
 ```
 
 Różnica w pierwszym `diff` ogranicza się do jednego wiersza komentarza (ścieżka procedury); inna różnica to ręczna
@@ -88,7 +88,7 @@ pliki należące do roota. Sekrety w kopii zostają pod `/etc/danaco/secrets/dan
 ### 3. Instalacja i przeładowanie
 
 ```bash
-for f in 00-nexus-wspolne danaco-nexus-aplikacja danaco-nexus-chmura danaco-nexus-home danaco-nexus-produkty danaco-nexus-witryna; do
+for f in 00-nexus-wspolne danaco-nexus-aplikacja danaco-nexus-cloud danaco-nexus-home danaco-nexus-produkty danaco-nexus-witryna; do
   sudo install -m 0644 -o root -g root $R/$f.caddy /etc/caddy/witryny/$f.caddy
 done
 sudo mv /etc/caddy/witryny/danaco-nexus.caddy /etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy "$K"/
@@ -154,7 +154,7 @@ a nie w odpowiedziach.
 ### 5. Powrót do poprzedniej konfiguracji
 
 ```bash
-for f in 00-nexus-wspolne danaco-nexus-aplikacja danaco-nexus-chmura danaco-nexus-home danaco-nexus-produkty danaco-nexus-witryna; do
+for f in 00-nexus-wspolne danaco-nexus-aplikacja danaco-nexus-cloud danaco-nexus-home danaco-nexus-produkty danaco-nexus-witryna; do
   sudo mv /etc/caddy/witryny/$f.caddy "$K"/
 done
 sudo cp -a "$K"/danaco-nexus.caddy "$K"/danaco-nexus.rozdzial-app.caddy /etc/caddy/witryny/

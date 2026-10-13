@@ -23,7 +23,7 @@
 #                            (APCu i blokady w bazie) [<gniazda>/valkey.sock],
 #   NEXUS_CHMURA_PROXY       adres, z którego łączy się Caddy hosta (overwritecondaddr,
 #                            trusted_proxies) [127.0.0.1].
-# Druga instancja (chmura przedsionka) dostaje komplet parametrów z deploy/chmura/przedsionek.sh.
+# Druga instancja (chmura przedsionka) dostaje komplet parametrów z deploy/chmura/staging.sh.
 # Kod 3: config.php wskazuje inne katalogi danych albo bazy niż te parametry (niczego nie
 # zmieniono).
 set -euo pipefail

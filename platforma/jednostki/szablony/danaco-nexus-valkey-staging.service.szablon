@@ -1,6 +1,6 @@
 [Unit]
-Description=Danaco Nexus — Valkey przedsionka (osobna instancja na koncie przedsionka, gniazdo przedsionek/dane/run)
-Documentation=file://@PLATFORMA@/kontrole/ODDZIELENIE-PRZEDSIONKA.md
+Description=Danaco Nexus — Valkey staging (osobna instancja na koncie stagingu, gniazdo staging/data/run)
+Documentation=file://@PLATFORMA@/kontrole/STAGING-SEPARATION.md
 OnFailure=danaco-powiadom@%n.service
 After=network.target
 RequiresMountsFor=@NEXUS_MONTOWANIE@
@@ -13,7 +13,7 @@ Group=@PRZEDSIONEK_GRUPA@
 UMask=0077
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 # Osobna instancja zamiast użytkownika ACL we wspólnym Valkey. ACL Valkey 9 ogranicza bazy (`db=`;
-# sprawdzone na 9.1.2: inna baza i FLUSHALL → NOPERM), ale wspólne gniazdo wpuściłoby przedsionek do
+# sprawdzone na 9.1.2: inna baza i FLUSHALL → NOPERM), ale wspólne gniazdo wpuściłoby staging do
 # domyślnego użytkownika produkcji, który nie ma hasła — ACL wymagałby hasła produkcji w jej adresie
 # Valkey i zmiany jej konfiguracji. Osobna instancja nie rusza produkcji i ma własny limit pamięci.
 # Dane (zdarzenia zadań, pamięć podręczna) są odtwarzalne — bez zapisu na dysk.
@@ -31,5 +31,5 @@ ProtectHome=true
 ReadWritePaths=@PRZEDSIONEK_DANE@/valkey @PRZEDSIONEK_DANE@/run
 
 [Install]
-# Włączana przy oddzielaniu przedsionka (Z30) — wtedy startuje razem z przedsionkiem.
-WantedBy=danaco-nexus-przedsionek.service
+# Włączana przy oddzielaniu stagingu (Z30) — wtedy startuje razem z stagingiem.
+WantedBy=danaco-nexus-staging.service

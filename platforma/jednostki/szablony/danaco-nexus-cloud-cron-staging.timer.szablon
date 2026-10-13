@@ -1,5 +1,5 @@
 [Unit]
-Description=Danaco Nexus — zadania w tle chmury testowej przedsionka co 15 minut
+Description=Danaco Nexus — zadania w tle chmury staging co 15 minut
 
 [Timer]
 OnBootSec=3min

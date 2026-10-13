@@ -75,4 +75,4 @@ else
 fi
 mv -f "$CEL.nowy" "$CEL"
 echo "Zapisano token przedsionka ($CEL, właściciel $wlasciciel): rw do ${KOLEKCJE[*]}."
-echo "Obowiązuje od razu; przedsionek czyta go przy starcie — restart danaco-nexus-przedsionek i worker-przedsionek."
+echo "Obowiązuje od razu; przedsionek czyta go przy starcie — restart danaco-nexus-staging i worker-przedsionek."

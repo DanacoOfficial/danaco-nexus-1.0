@@ -4,7 +4,7 @@
 # TYPE  DATABASE     USER           METHOD
 # Nextcloud (chmura osobista) łączy się własną rolą z hasłem zapisanym w jego config.php.
 local   nextcloud    nextcloud      scram-sha-256
-# Chmura testowa przedsionka (deploy/chmura/przedsionek.sh): własna rola z hasłem, tylko baza nextcloud_test.
+# Chmura testowa przedsionka (deploy/chmura/staging.sh): własna rola z hasłem, tylko baza nextcloud_test.
 local   nextcloud_test  nextcloud_test  scram-sha-256
 # Serwer Sync Nexus One: własna rola z hasłem (deploy/postgres/rola-nexus-one-sync.sql), tylko baza nexus_one_sync.
 local   nexus_one_sync  nexus_one_sync  scram-sha-256

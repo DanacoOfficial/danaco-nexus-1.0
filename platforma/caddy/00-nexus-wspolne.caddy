@@ -139,7 +139,7 @@
 # Wspólne cechy przedsionków: poza indeksem, własny robots.txt i nagłówki także w odpowiedzi 401
 # basic_auth (i każdym innym błędzie), które Caddy wysyła z pominięciem odroczonych nagłówków witryny —
 # bez trasy błędów pierwsza wizyta nie dostawała HSTS, a nagłówek Server zostawał.
-(danaco-nexus-przedsionek) {
+(danaco-nexus-staging) {
 	import danaco-nexus-naglowki
 	header X-Robots-Tag "noindex, nofollow, noarchive"
 	handle_errors {

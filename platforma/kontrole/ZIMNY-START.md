@@ -29,7 +29,7 @@ jednym poleceniem; wzór protokołu próbnego restartu jest na końcu.
 | aplikacja | `http://127.0.0.1:8930/api/health` → 2xx; przez bramę `https://app.danaco-nexus.pl/api/health` → 2xx |
 | przedsionek | `http://127.0.0.1:8950/api/health` → 2xx (gdy włączony) |
 | chmura | `http://127.0.0.1:8940/status.php` → `"installed":true` |
-| chmura testowa przedsionka | `http://127.0.0.1:8945/status.php` → `"installed":true` (gdy `danaco-nexus-chmura-przedsionek` włączona) |
+| chmura testowa przedsionka | `http://127.0.0.1:8945/status.php` → `"installed":true` (gdy `danaco-nexus-cloud-staging` włączona) |
 | certyfikat poczty | `danaco-poczta-cert --kontrola`: porty 25/465/587/993 podają certyfikat z magazynu Caddy, ≥ 21 dni ważności |
 | kolejka i baza (po liście) | `deploy/nexus-cli.sh doctor --cykliczny` jako administrator |
 

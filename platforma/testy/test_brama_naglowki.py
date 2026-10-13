@@ -27,7 +27,7 @@ def _blok(tekst: str, poczatek: str) -> str:
 
 
 def test_strony_poczty_maja_csp_i_zakaz_ramek() -> None:
-    naglowki = _blok((CADDY / "poczta.caddy").read_text(encoding="utf-8"), "(danaco-poczta-naglowki) {")
+    naglowki = _blok((CADDY / "mail.caddy").read_text(encoding="utf-8"), "(danaco-poczta-naglowki) {")
     assert "Content-Security-Policy" in naglowki and "frame-ancestors 'none'" in naglowki
     assert "default-src 'none'" in naglowki
     assert "X-Frame-Options DENY" in naglowki and "Referrer-Policy" in naglowki
@@ -36,7 +36,7 @@ def test_strony_poczty_maja_csp_i_zakaz_ramek() -> None:
 def test_bledy_przedsionka_dostaja_naglowki_witryny() -> None:
     """Odpowiedź 401 basic_auth omija odroczone nagłówki; handle_errors nakłada je na każdy błąd."""
     wspolne = (CADDY / "00-nexus-wspolne.caddy").read_text(encoding="utf-8")
-    bledy = _blok(_blok(wspolne, "(danaco-nexus-przedsionek) {"), "\thandle_errors {")
+    bledy = _blok(_blok(wspolne, "(danaco-nexus-staging) {"), "\thandle_errors {")
     assert "import danaco-nexus-naglowki" in bledy
     for plik, host in (
         ("danaco-nexus-home.caddy", "test.danaco-nexus.pl {"),
@@ -46,7 +46,7 @@ def test_bledy_przedsionka_dostaja_naglowki_witryny() -> None:
         ("danaco-nexus-produkty.caddy", "test-poczta.danaco-nexus.pl {"),
     ):
         blok = _blok((CADDY / plik).read_text(encoding="utf-8"), host)
-        assert "\timport danaco-nexus-przedsionek\n" in blok, host
+        assert "\timport danaco-nexus-staging\n" in blok, host
 
 
 @pytest.mark.skipif(shutil.which("caddy") is None, reason="brak programu caddy")
@@ -54,7 +54,7 @@ def test_csp_strony_nexus_mail_pl_po_adaptacji(tmp_path: Path) -> None:
     """Sam Caddy czyta plik tak jak test: nagłówki fragmentu trafiają do trasy nexus.mail.pl."""
     env = {**os.environ, "XDG_DATA_HOME": str(tmp_path), "XDG_CONFIG_HOME": str(tmp_path)}
     wynik = subprocess.run(
-        ["caddy", "adapt", "--config", str(CADDY / "poczta.caddy"), "--adapter", "caddyfile"],
+        ["caddy", "adapt", "--config", str(CADDY / "mail.caddy"), "--adapter", "caddyfile"],
         capture_output=True,
         text=True,
         env=env,

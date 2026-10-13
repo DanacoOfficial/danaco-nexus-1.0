@@ -12,8 +12,8 @@
 #   bez parametru  zakłada klucz, gdy go nie ma; istniejący zostawia (kod 0, bez zmian),
 #   --nowy         wymiana klucza (rotacja): nowy klucz we wszystkich plikach naraz.
 # Po zapisie klucz obowiązuje dopiero po restarcie w jednym oknie (pod blokadą promocji):
-#   danaco-nexus-qdrant, danaco-nexus-api, danaco-nexus-worker, danaco-nexus-przedsionek,
-#   danaco-nexus-worker-przedsionek — restart samego Qdranta odcina aplikację (401).
+#   danaco-nexus-qdrant, danaco-nexus-api, danaco-nexus-worker, danaco-nexus-staging,
+#   danaco-nexus-worker-staging — restart samego Qdranta odcina aplikację (401).
 # Wartość klucza nie jest nigdzie wypisywana. Pliki mają prawa 600 (tylko konto usług).
 # Parametry (opcjonalne; domyślnie ns341156): NEXUS_USLUGA_UZYTKOWNIK, NEXUS_KONFIGURACJA —
 # konfiguracja produkcji, NEXUS_PRZEDSIONEK_KONFIGURACJA — konfiguracja przedsionka (pusty =

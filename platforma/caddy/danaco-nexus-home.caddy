@@ -85,7 +85,7 @@ http://www.danaco-nexus.pl {
 # Zgodność wsteczna: do przejścia na test-app. pod tym adresem zostają też usługi Nexus One, API przedsionka
 # aplikacji i chmura testowa (kompilacje klientów mają adres test.danaco-nexus.pl wpisany w opcjach).
 test.danaco-nexus.pl {
-	import danaco-nexus-przedsionek
+	import danaco-nexus-staging
 	@z_zewnatrz {
 		not remote_ip 127.0.0.1/32 ::1
 		not path /.well-known/openid-configuration /.well-known/jwks.json /oauth/* /api/dostep/* /api/nexus-one/* /nexus-one/* /nexus-one2/*
