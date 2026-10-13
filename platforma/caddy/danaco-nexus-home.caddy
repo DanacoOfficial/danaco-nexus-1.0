@@ -96,7 +96,7 @@ test.danaco-nexus.pl {
 		}
 	}
 	basic_auth @z_zewnatrz {
-		import /etc/danaco/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo
+		import /etc/danaco/secrets/danaco-nexus-1.0/caddy/staging-password
 	}
 	@kompresja not path /nexus-one/* /nexus-one2/*
 	encode @kompresja zstd gzip
@@ -136,7 +136,7 @@ test.danaco-nexus.pl {
 				copy_headers X-Nexus-User
 			}
 			reverse_proxy 127.0.0.1:8945 {
-				header_up X-Nexus-Sekret {file./etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek}
+				header_up X-Nexus-Sekret {file./etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging}
 				# Ciasteczko sesji przedsionka nie trafia do PHP chmury (jak Z19 w bloku cloud).
 				header_up Cookie "(^|;)\s*nexus_session(_test)?=[^;]*" "$1"
 				header_up Cookie ";\s*;" ";"

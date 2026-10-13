@@ -31,9 +31,9 @@ importuje, kończy się błędem `File to import not found`.
 
 ## Sekrety
 
-Caddy czyta je wprost z `/etc/danaco/secrets/danaco-nexus-1.0/caddy/` (`caddy:caddy`, `0600`; katalogi root 0711): `przedsionek-haslo` (`import` w
+Caddy czyta je wprost z `/etc/danaco/secrets/danaco-nexus-1.0/caddy/` (`caddy:caddy`, `0600`; katalogi root 0711): `staging-password` (`import` w
 `basic_auth` każdego przedsionka), `chmura-sso-sekret` (`{file.…}` w bloku `cloud.`) i
-`chmura-sso-sekret-przedsionek` (`{file.…}` w trasie `/chmura/*` bloku `test.`; brak pliku daje pusty
+`cloud-sso-secret-staging` (`{file.…}` w trasie `/chmura/*` bloku `test.`; brak pliku daje pusty
 nagłówek, czyli brak logowania jednokrotnego, a nie błąd wczytania). Treści sekretów nie ma w repozytorium.
 Brak pliku z `import` to błąd wczytania całej konfiguracji, więc plik musi istnieć przed wdrożeniem.
 Rotacja: `platforma/kontrole/ROTACJA-SEKRETOW.md`.
@@ -59,7 +59,7 @@ R=$N/repositories/danaco-nexus-1.0/platforma/caddy        # ten katalog po scale
 ### 1. Kontrola wstępna i punkt powrotu
 
 ```bash
-sudo test -f /etc/danaco/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo && sudo test -f /etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret && echo sekrety-ok
+sudo test -f /etc/danaco/secrets/danaco-nexus-1.0/caddy/staging-password && sudo test -f /etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret && echo sekrety-ok
 K=$N/nexus/kopie-caddy-$(date +%Y%m%d-%H%M)
 sudo mkdir -p "$K" && sudo cp -a /etc/caddy/. "$K"/
 diff -u /etc/caddy/witryny/danaco-nexus.caddy <(git -C $N/repozytorium show main:platforma/caddy/danaco-nexus.caddy)
@@ -103,7 +103,7 @@ Stare pliki muszą zniknąć z `/etc/caddy/witryny/` (przeniesienie do `$K`), in
 ### 4. Lista kontrolna po przełączeniu (tylko `GET`/`HEAD`)
 
 `c()` wypisuje kod i adres przekierowania. Hasło przedsionków podaje koordynator ze zmiennej, bez wpisywania go w polecenie:
-`read -rs HASLO` i `-u "przedsionek:$HASLO"` (nazwa użytkownika jak w pliku `przedsionek-haslo`).
+`read -rs HASLO` i `-u "przedsionek:$HASLO"` (nazwa użytkownika jak w pliku `staging-password`).
 
 ```bash
 c() { curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" "$@"; }

@@ -13,7 +13,7 @@
 #   kod i dane Nextcloud     <dane przedsionka>/nextcloud/{nextcloud,dane}
 #   konfiguracja usługi      <konfiguracja przedsionka>/chmura/{Caddyfile,php/,sso-sekret.caddy}
 #   sekrety                  <konfiguracja przedsionka>/chmura-token, chmura-sso-sekret (600);
-#                            /etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek (caddy:caddy 600) dla Caddy hosta
+#                            /etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging (caddy:caddy 600) dla Caddy hosta
 #   baza                     rola i baza nextcloud_test (wpis w deploy/postgres/pg_hba.conf.szablon)
 #   Valkey                   brak (APCu, blokady w bazie) — baza 1 Valkey należy do chmury produkcji
 #   jednostki                danaco-nexus-cloud-staging.service, danaco-nexus-cloud-cron-staging.{service,timer}
@@ -59,7 +59,7 @@ SCIEZKA="/${DOMENA#*/}"
 DOMENA="${DOMENA%%/*}"
 NEXTCLOUD_WERSJA="$(sed -n 's/^NEXTCLOUD_WERSJA=//p' "$PROJEKT/deploy/instalacja.sh")"
 NC_KATALOG="$DANE/nextcloud"
-SEKRET_HOSTA=/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek
+SEKRET_HOSTA=/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging
 SEKRET_USLUGI="$KONFIGURACJA/chmura-sso-sekret"
 # Caddy hosta łączy się z chmurą przedsionka z tego adresu (local_address w platforma/caddy/danaco-nexus.caddy):
 # tylko ten ruch dostaje od Nextcloud adresy z prefiksem ścieżki.

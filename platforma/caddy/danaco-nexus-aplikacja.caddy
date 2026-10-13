@@ -36,7 +36,7 @@ test-app.danaco-nexus.pl {
 		}
 	}
 	basic_auth @z_zewnatrz {
-		import /etc/danaco/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo
+		import /etc/danaco/secrets/danaco-nexus-1.0/caddy/staging-password
 	}
 	encode zstd gzip
 	request_body {

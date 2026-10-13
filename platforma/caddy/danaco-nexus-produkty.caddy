@@ -29,7 +29,7 @@ test-one.danaco-nexus.pl {
 	import danaco-nexus-staging
 	@z_zewnatrz not remote_ip 127.0.0.1/32 ::1
 	basic_auth @z_zewnatrz {
-		import /etc/danaco/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo
+		import /etc/danaco/secrets/danaco-nexus-1.0/caddy/staging-password
 	}
 	# W handle, bo samo redir wykonuje się przed basic_auth i ominęłoby hasło.
 	handle {
@@ -41,7 +41,7 @@ test-poczta.danaco-nexus.pl {
 	import danaco-nexus-staging
 	@z_zewnatrz not remote_ip 127.0.0.1/32 ::1
 	basic_auth @z_zewnatrz {
-		import /etc/danaco/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo
+		import /etc/danaco/secrets/danaco-nexus-1.0/caddy/staging-password
 	}
 	log {
 		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-mail/staging/caddy/test-poczta.access.log {
