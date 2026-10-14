@@ -1463,7 +1463,9 @@ def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Pat
     pulpit = repo / "desktop"
     for czesc in ("src", "test"):
         shutil.copytree(KORZEN / "desktop" / czesc, pulpit / czesc)
-    shutil.copy2(KORZEN / "desktop" / "package.json", pulpit / "package.json")
+    # Testy latest-yml i podpis-hak ładują pliki z korzenia pulpitu.
+    for plik in ("package.json", "latest-yml.js", "podpis-hak.js", "podpisz.sh"):
+        shutil.copy2(KORZEN / "desktop" / plik, pulpit / plik)
     # Testy pulpitu to czysty Node: node_modules wystarczy pusta ukryta blokada zgodna z blokadą
     # (bez npm ci i bez sieci). Prawdziwe npm i node, bez atrap.
     blokada = {"lockfileVersion": 3, "packages": {"": {"name": "nexus-desktop"}}}

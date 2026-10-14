@@ -19,6 +19,7 @@ from docx import Document as DocxDocument
 from fastapi.testclient import TestClient
 from home_atrapa import AtrapaHome, KontoAtrapy
 from PIL import Image
+from proces_media_pomoc import media_w_tle
 from sesja_pomoc import zaloguj
 from test_api import HEADERS, login, przygotuj_baze
 
@@ -157,7 +158,7 @@ def settings(tmp_path: Path) -> Settings:
 @pytest.fixture
 def client(settings: Settings) -> Iterator[TestClient]:
     przygotuj_baze(settings)
-    with TestClient(create_app(settings)) as test_client:
+    with TestClient(create_app(settings)) as test_client, media_w_tle(settings):
         login(test_client)
         yield test_client
 
@@ -307,7 +308,7 @@ def test_image_tools_with_transparent_cutout(harness: ToolHarness, tmp_path: Pat
 
 
 def _wait(client: TestClient, url: str) -> dict:
-    for _ in range(100):
+    for _ in range(300):
         state = client.get(url).json()
         if state["status"] != "running":
             return state

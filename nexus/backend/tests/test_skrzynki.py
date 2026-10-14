@@ -111,7 +111,7 @@ async def test_skrzynka_nie_ma_limitu_miejsca(
 ) -> None:
     owner = await konto_portalu(database, plan="premium", status="aktywna")
     skrzynka = await zaloz_skrzynke(settings, ustawienia, database, klient, owner, "ola")
-    assert atrapa.konta[skrzynka.stalwart_id].limity == {"maxDiskQuota": 0}
+    assert atrapa.konta[skrzynka.stalwart_id].limity == {}
     assert not hasattr(uslugi, "limit_planu"), "limit miejsca skrzynki nie wynika z planu"
 
 

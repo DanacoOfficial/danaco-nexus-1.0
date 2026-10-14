@@ -106,10 +106,19 @@ async def test_baza_sprzed_migracji_dochodzi_do_rewizji_bez_utraty_danych(baza: 
     """Baza założona dawnym ``create_all`` (bez tabeli rewizji) dostaje tylko to, czego jej brakuje."""
     from nexus.db import Setting
 
-    await baza.create_schema()
+    # Stan sprzed migracji: schemat rewizji 0001 (jak po dawnym ``create_all``) bez tabeli rewizji.
+    konf = migracje.konfiguracja()
+
+    def do_bazowej(polaczenie: Any) -> None:
+        konf.attributes["connection"] = polaczenie
+        command.upgrade(konf, "0001")
+
     async with baza.engine.begin() as polaczenie:
-        await polaczenie.execute(text("DROP TABLE module_jobs"))
-        await polaczenie.execute(text("ALTER TABLE runs DROP COLUMN utrata_sesji"))
+        await polaczenie.run_sync(do_bazowej)
+        await polaczenie.execute(text("DROP TABLE alembic_version"))
+    async with baza.engine.connect() as polaczenie:
+        assert "module_jobs" not in await polaczenie.run_sync(_tabele)
+        assert "utrata_sesji" not in await polaczenie.run_sync(_kolumny, "runs")
     async with baza.session() as sesja:
         sesja.add(Setting(key="przetrwa", value="tak"))
 
