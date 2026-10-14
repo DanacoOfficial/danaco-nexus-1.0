@@ -43,6 +43,10 @@ vi.mock('@nexus-mail/jmap-client', async (original) => ({
               receivedAt: '2026-09-30T08:00:00Z',
               subject: `Poczta ${this.accountId}`,
               from: null,
+              // The fields of a list entry the inboxes of all accounts read (keywords are always there in JMAP).
+              keywords: {},
+              preview: '',
+              hasAttachment: false,
             },
           ],
         },
@@ -159,7 +163,20 @@ class FakeController {
   setOutbox = this.record('setOutbox');
   onStateChange = this.record('onStateChange');
   createFolder = this.record('createFolder');
-  identities = () => Promise.resolve([{ id: 'i1', name: 'Jan', email: 'jan@example.com' }]);
+  // A whole JMAP identity: the server always gives the signatures, empty when there is none.
+  identities = () =>
+    Promise.resolve([
+      {
+        id: 'i1',
+        name: 'Jan',
+        email: 'jan@example.com',
+        replyTo: null,
+        bcc: null,
+        textSignature: '',
+        htmlSignature: '',
+        mayDelete: false,
+      },
+    ]);
   mailbox = (role: string) => this.state.mailboxes.find((entry) => entry.role === role);
   dismissRejected = () => {
     this.set({ rejected: 0, rejections: [] });

@@ -20,7 +20,7 @@ const email = (id: string, text: string): Email =>
     subject: `Temat ${id}`,
     receivedAt: '2026-09-30T08:00:00Z',
     preview: 'p',
-    textBody: [{ partId: '1' }],
+    textBody: [{ partId: '1', type: 'text/plain' }],
     bodyValues: { '1': { value: text } },
   }) as unknown as Email;
 

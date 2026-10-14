@@ -16,7 +16,7 @@ const mail = {
   subject: 'Spotkanie',
   receivedAt: '2026-09-30T08:00:00Z',
   preview: 'Jutro',
-  textBody: [{ partId: '1' }],
+  textBody: [{ partId: '1', type: 'text/plain' }],
   bodyValues: { '1': { value: 'Jutro o 10.' } },
 } as unknown as Email;
 
@@ -269,6 +269,10 @@ describe('AssistantPanel', () => {
       subject: 'Re: Spotkanie',
       text: 'Pasuje.',
     });
+    // A used proposal turns into "done" once its work has finished; then the next one is first.
+    await waitFor(() => {
+      expect(screen.getAllByText(t.assistantDone)).toHaveLength(1);
+    });
     fireEvent.click(screen.getAllByText(t.assistantUseDraft)[0]!);
     expect(props.onDraft).toHaveBeenLastCalledWith({
       to: ['anna@example.com'],
@@ -332,7 +336,8 @@ describe('AssistantPanel', () => {
   it('fails cleanly when the material cannot be gathered or the call breaks', async () => {
     panel(runner(), {}, makeHost({ searchMailbox: vi.fn(() => Promise.reject(new Error('offline'))) }));
     fireEvent.change(screen.getByLabelText(t.assistantQuestionMailbox), { target: { value: 'Co?' } });
-    fireEvent.click(screen.getAllByText(t.assistantAsk)[0]!);
+    // With an open conversation the question about it comes first; this is the one about the mailbox.
+    fireEvent.submit(screen.getByLabelText(t.assistantQuestionMailbox).closest('form')!);
     expect((await screen.findByRole('alert')).textContent).toBe(t.assistantFailed);
     cleanup();
     panel(runner(new Error('broken')));

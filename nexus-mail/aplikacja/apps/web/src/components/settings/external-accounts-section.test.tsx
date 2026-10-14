@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ExternalAccount, ExternalCapabilities } from '../../client/external-accounts';
 import { messages } from '../../i18n/messages';
@@ -86,7 +86,8 @@ describe('ExternalAccountsSection', () => {
     expect(api.remove).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText(t.cancel));
     fireEvent.click(screen.getByText(t.accountRemove));
-    fireEvent.click(screen.getAllByText(t.accountRemove)[1]!);
+    // The question replaces the button; its own button removes the account.
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByText(t.accountRemove));
     await waitFor(() => {
       expect(api.remove).toHaveBeenCalledWith('x1');
     });

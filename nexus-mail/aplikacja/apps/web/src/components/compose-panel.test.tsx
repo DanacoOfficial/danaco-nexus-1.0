@@ -500,7 +500,8 @@ describe('attachments', () => {
     const picker = screen.getByLabelText(t.attach);
     const file = new File(['a'], 'a.txt');
     fireEvent.change(picker, { target: { files: [file] } });
-    expect(props.uploads.add).toHaveBeenCalledWith(file, expect.any(Function));
+    // Without encryption on the account there is no local store for files waiting to be encrypted.
+    expect(props.uploads.add).toHaveBeenCalledWith(file, expect.any(Function), undefined);
     const done = props.uploads.add.mock.calls[0]![1] as (uploaded: unknown) => void;
     done({ blobId: 'b-a', type: 'text/plain', name: 'a.txt', size: 1 });
     expect(await screen.findByText('a.txt')).toBeTruthy();

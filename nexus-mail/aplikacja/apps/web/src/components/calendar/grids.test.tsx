@@ -61,7 +61,8 @@ describe('TimeGrid', () => {
     mount();
     expect(screen.getAllByRole('columnheader')).toHaveLength(3);
     expect(screen.getByRole('button', { name: /Spotkanie, 09:00/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Urlop' })).toBeTruthy();
+    // A two-day all-day event shows on each of its days (allDayItems).
+    expect(screen.getAllByRole('button', { name: 'Urlop' })).toHaveLength(2);
     expect(document.querySelectorAll('.border-danger')).toHaveLength(1);
     expect(screen.getByText(t.allDay)).toBeTruthy();
   });
@@ -70,7 +71,7 @@ describe('TimeGrid', () => {
     const { onOpen, onCreate } = mount();
     fireEvent.click(screen.getByRole('button', { name: /Spotkanie/ }));
     expect(onOpen).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole('button', { name: 'Urlop' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Urlop' })[0]!);
     expect(onOpen).toHaveBeenCalledTimes(2);
     const cell = screen
       .getAllByRole('gridcell')

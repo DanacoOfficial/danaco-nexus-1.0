@@ -113,7 +113,8 @@ describe('reports', () => {
     expect(within(dmarc).getByRole('img').getAttribute('aria-label')).toContain('100');
     expect(within(dmarc).getAllByText(t.dmarcPass).length).toBeGreaterThan(1);
     expect(within(dmarc).getByText('192.0.2.1')).toBeTruthy();
-    expect(within(dmarc).getByText(`${t.chartData}: ${t.dmarcByDay}`)).toBeTruthy();
+    // The disclosure of the chart data; the data table repeats the text as its caption for screen readers.
+    expect(within(dmarc).getByText(`${t.chartData}: ${t.dmarcByDay}`, { selector: 'summary' })).toBeTruthy();
     // The date is also an axis label of the chart; the data table repeats it in a cell.
     expect(within(dmarc).getAllByText('2026-09-29').some((element) => element.closest('table') !== null)).toBe(true);
     const bars = within(dmarc).getByRole('img').querySelectorAll('rect');
