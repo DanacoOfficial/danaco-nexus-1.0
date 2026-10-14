@@ -144,3 +144,18 @@ frontend/public/podglad/axe.min.js
 
 # Pakiet serwerowy prerenderu (vite build --ssr)
 frontend/dist-ssr/
+
+# Zasoby przeniesione 14.10.2026 (F9a) ze starego klonu repositories/nexus do tego drzewa — poza gitem.
+# Wpisy bez ukośnika na końcu: pasują także wtedy, gdy katalogu jeszcze nie ma (git check-ignore ścieżki
+# nieistniejącej nie wie, że to katalog). marka/landing i marka/motion obejmuje /marka/* z wyjątkami wyżej;
+# wpis całego katalogu wyłączyłby śledzone w nich pliki *.js i *.css, dlatego go tu nie ma.
+/.claude
+/marka/promocja
+/marka/branding
+/marka/prezentacja
+/marka/product
+/frontend/public/film
+/frontend/public/kampania
+/frontend/public/ruch
+/frontend/public/tla
+/frontend/public/znak
