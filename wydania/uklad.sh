@@ -8,8 +8,8 @@
 #   <KATALOG_PROJEKTU>/releases/<ELEMENT>/<znacznik>           niezmienne wersje, nazwa RRRR-MM-DD_GGMM_nr-N
 #   <KATALOG_PROJEKTU>/releases/<ELEMENT>/rollback/1…20        → wersje sprzed bieżącej, 1 = ostatnia
 #   <KATALOG_PROJEKTU>/releases/<ELEMENT>/rollback/bazowa      → wersja wybrana przez właściciela, poza listą
-#   <KATALOG_PROJEKTU>/environments/staging/<ELEMENT>/app      → wersja przedsionka (czytają jednostki systemd)
-#   <KATALOG_PROJEKTU>/environments/production/<ELEMENT>/app   → wersja produkcji (czytają jednostki systemd)
+#   <KATALOG_PROJEKTU>/environments/staging/<ELEMENT>/current      → wersja przedsionka (czytają jednostki systemd)
+#   <KATALOG_PROJEKTU>/environments/production/<ELEMENT>/current   → wersja produkcji (czytają jednostki systemd)
 #   etapy mają obok app katalogi config/ i data/; pliki *.env etapu leżą w KATALOG_SEKRETOW/<ELEMENT>/<etap>.
 # Dopóki projekt nie ma releases/<ELEMENT>, obowiązuje poprzedni układ <KATALOG_PROJEKTU>/<ELEMENT>/{kod,wersje,
 # przedsionek/wersja,produkcja/biezaca,przywracanie} z konfiguracja/ i dane/ etapów.
@@ -101,10 +101,10 @@ katalog_etapu() {
   fi
 }
 
-# Dowiązanie etapu $1 na wersję: app w układzie projektu, biezaca albo wersja w poprzednim.
+# Dowiązanie etapu $1 na wersję: current w układzie projektu, biezaca albo wersja w poprzednim.
 nazwa_dowiazania() {
   if [ "$UKLAD_PROJEKTU" = 1 ]; then
-    echo app
+    echo current
   elif [ "$1" = produkcja ]; then
     echo biezaca
   else

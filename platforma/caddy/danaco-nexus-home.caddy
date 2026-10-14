@@ -62,7 +62,7 @@ danaco-nexus.pl {
 	# Regulamin, polityka prywatności, cookies i kontakt są dokumentami platformy i podaje je Nexus Home.
 	@adresy_witryny path /nexus /nexus/* /cennik /cennik/* /zastosowania /zastosowania/* /start /start/* /portal /portal/*
 	redir @adresy_witryny https://nexus.danaco-nexus.pl{uri} 301
-	import danaco-nexus-home-strona /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus-home/app/strona
+	import danaco-nexus-home-strona /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus-home/current/strona
 }
 
 www.danaco-nexus.pl {
@@ -155,5 +155,5 @@ test.danaco-nexus.pl {
 	handle /api/* {
 		import danaco-nexus-aplikacja-proxy 127.0.0.1:8950
 	}
-	import danaco-nexus-home-strona /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus-home/app/strona
+	import danaco-nexus-home-strona /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus-home/current/strona
 }

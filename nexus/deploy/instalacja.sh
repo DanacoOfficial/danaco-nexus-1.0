@@ -56,7 +56,7 @@ WYDANIA="$REPOZYTORIUM_GLOWNE/wydania"
 PLATFORMA="$REPOZYTORIUM_GLOWNE/platforma"
 USLUGA_UZYTKOWNIK="${NEXUS_KONTO:-danaco-nexus}"
 DANE="${NEXUS_DANE:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data}"
-WYDANIE_PRODUKCJI="${NEXUS_WYDANIE_PRODUKCJI:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/app}"
+WYDANIE_PRODUKCJI="${NEXUS_WYDANIE_PRODUKCJI:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current}"
 SERWER="${NEXUS_SERWER:-ns341156}"
 WARTOSCI_JEDNOSTEK="$PLATFORMA/kontrole/wartosci-$SERWER.env"
 # Jednostki biorą konto i ścieżki z pliku wartości serwera, a nie z NEXUS_* — rozjazd
@@ -97,13 +97,13 @@ for sciezka in "$KONFIGURACJA_USLUG" "$ENV_WSPOLNE" "$ENV_ETAPU"; do
     esac
 done
 # Układ wydań (repositories/danaco-nexus-1.0/wydania, konfiguracja nexus.conf): produkcja stoi na
-# environments/production/nexus/app, wersje leżą w releases/nexus.
-WERSJE="${NEXUS_WERSJE_DIR:-${WYDANIE_PRODUKCJI%/environments/production/nexus/app}/releases/nexus}"
+# environments/production/nexus/current, wersje leżą w releases/nexus.
+WERSJE="${NEXUS_WERSJE_DIR:-${WYDANIE_PRODUKCJI%/environments/production/nexus/current}/releases/nexus}"
 WERSJE="${WERSJE%/}"
 case "$WYDANIE_PRODUKCJI" in
-    */environments/production/nexus/app) ;;
+    */environments/production/nexus/current) ;;
     *)
-        echo "Wydanie produkcji $WYDANIE_PRODUKCJI to nie <projekt>/environments/production/nexus/app." >&2
+        echo "Wydanie produkcji $WYDANIE_PRODUKCJI to nie <projekt>/environments/production/nexus/current." >&2
         exit 2
         ;;
 esac
@@ -481,7 +481,7 @@ case "$KOD_CHMURY" in
 esac
 
 krok "Pierwsze wydanie"
-# Usługi produkcji biorą kod i interfejs z environments/production/nexus/app, więc bez wydania nie mają
+# Usługi produkcji biorą kod i interfejs z environments/production/nexus/current, więc bez wydania nie mają
 # z czego wstać. Na świeżej maszynie robi je bramka — ta sama, którą przechodzi każda
 # późniejsza zmiana; istniejącej instalacji ten krok nie rusza.
 if [ ! -e "$WYDANIE_PRODUKCJI" ]; then

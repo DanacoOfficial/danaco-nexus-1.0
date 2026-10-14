@@ -37,7 +37,7 @@ jednym poleceniem; wzór protokołu próbnego restartu jest na końcu.
 
 ```
 sudo /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/kontrole/po-starcie.sh --czekaj 900
-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/app/deploy/nexus-cli.sh doctor --cykliczny
+/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current/deploy/nexus-cli.sh doctor --cykliczny
 ```
 
 Kod 0 i wiersz „wszystko działa — N s od rozruchu jądra” to czas powrotu usługi. Przy kodzie 1 skrypt wypisuje

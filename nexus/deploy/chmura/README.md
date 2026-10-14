@@ -104,7 +104,7 @@ wypisuje) i restartuje przedsionek z workerem:
 | `NEXUS_CHMURA_URL` | `http://127.0.0.1:8945` |
 | `NEXUS_CHMURA_PUBLIC_URL` | `https://test.danaco-nexus.pl/chmura` |
 | `NEXUS_CHMURA_TOKEN_FILE` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/chmura-token` |
-| `NEXUS_CHMURA_OCC` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/app/deploy/chmura/occ.sh` |
+| `NEXUS_CHMURA_OCC` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/current/deploy/chmura/occ.sh` |
 | `NEXUS_CHMURA_KONTO`, `_KATALOG`, `_PHP_INI`, `_TMP` | konto, `przedsionek/dane/nextcloud`, `przedsionek/konfiguracja/chmura/php`, `przedsionek/dane/tmp` |
 
 `NEXUS_CHMURA_OCC` i cztery parametry `occ.sh` są obowiązkowe: bez nich Nexus przedsionka zakładałby konta

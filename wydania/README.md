@@ -9,8 +9,8 @@ a jej ustawienia leżą w `<aplikacja>.conf`.
 ## Kto korzysta
 
 Operator wydań (konto `admin`, promocje przez `sudo`) i sesje Claude prowadzące wydania.
-Jednostki systemd aplikacji czytają dowiązania `environments/production/<aplikacja>/app`
-i `environments/staging/<aplikacja>/app`.
+Jednostki systemd aplikacji czytają dowiązania `environments/production/<aplikacja>/current`
+i `environments/staging/<aplikacja>/current`.
 
 ## Wykaz
 
@@ -63,8 +63,8 @@ i z zielonymi testami E2E w przedsionku; `--pilne` omija te warunki z wpisem w d
 |---|---|
 | `repositories/<aplikacja>` | repozytorium aplikacji |
 | `releases/<aplikacja>/<znacznik>` | niezmienne wersje, nazwa `RRRR-MM-DD_GGMM_nr-N` (czas Europe/Warsaw) |
-| `environments/staging/<aplikacja>/app` | dowiązanie do wersji w przedsionku; obok `config/` i `data/` etapu |
-| `environments/production/<aplikacja>/app` | dowiązanie do wersji na produkcji; obok `config/` i `data/` etapu |
+| `environments/staging/<aplikacja>/current` | dowiązanie do wersji w przedsionku; obok `config/` i `data/` etapu |
+| `environments/production/<aplikacja>/current` | dowiązanie do wersji na produkcji; obok `config/` i `data/` etapu |
 | `releases/<aplikacja>/rollback/1…20` | wersje sprzed bieżącej, 1 = ostatnia |
 | `releases/<aplikacja>/rollback/bazowa` | wersja wybrana przez właściciela, poza listą; wystawia ją `wypchnij.sh <aplikacja> produkcja <znacznik>` |
 | `releases/<aplikacja>/rollback/.blokada` | blokada zmian etapów (flock) |

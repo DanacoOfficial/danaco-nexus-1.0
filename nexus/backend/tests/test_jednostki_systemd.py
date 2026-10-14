@@ -328,7 +328,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
 
     # Raport marży planów: z kodu wydania Nexus Home (faktury i księga kredytów), w poniedziałek rano.
     raport = uslugi["danaco-nexus-raport-marzy.service"].splitlines()
-    home = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus-home/app"
+    home = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus-home/current"
     assert f"ExecStart={home}/deploy/nexus-home-cli.sh produkcja marza --wyslij" in raport
     zegar = jednostki["danaco-nexus-raport-marzy.timer"].splitlines()
     assert "OnCalendar=Mon *-*-* 07:00:00 Europe/Warsaw" in zegar and "WantedBy=timers.target" in zegar

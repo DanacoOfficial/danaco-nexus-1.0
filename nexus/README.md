@@ -138,7 +138,7 @@ pojawiają się nigdzie w interfejsie ani w komunikatach dla użytkownika.
 ## Wydania: strefa robocza → przedsionek → produkcja
 
 Repozytorium nie jest produkcją. Kod, który widzą użytkownicy, bierze się z niezmiennego
-wydania wskazanego dowiązaniem `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/app` — dotyczy to **obu** procesów: API
+wydania wskazanego dowiązaniem `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current` — dotyczy to **obu** procesów: API
 i procesu roboczego, czyli samego agenta. Podgląd przed wypuszczeniem stoi pod
 `https://test.danaco-nexus.pl` (hasło, `noindex`, własna baza, własne dane i **własny
 proces roboczy** — bez niego przedsionek przyjmowałby zlecenia, których nikt nie wykonuje).
@@ -234,7 +234,7 @@ natywnie (systemd), jako konto usług `danaco-nexus`:
 |---|---|
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus` | repozytorium (strefa robocza, stąd instalacja i bramka wydań) |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/<znacznik>` | niezmienne wersje z bramki: kod, interfejs, własne `.venv` |
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/app` | dowiązanie do wersji produkcji |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current` | dowiązanie do wersji produkcji |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/rollback/` | punkty przywracania `1…20` i `bazowa` (cofnięcie: `wydania/cofnij.sh nexus N`) |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/` | klucze (prawa 600) i pliki usług pomocniczych (`postgres/`, `valkey/`, `qdrant/`, `chmura/`) |
 | `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/` | pliki zmiennych `nexus.env` i `produkcja.env` (prawa 0600, konto usług); jednostki czytają je stąd wprost (etap próbny: `.../staging/`, `nexus.env` i `przedsionek.env`) |
@@ -528,7 +528,7 @@ zostają w katalogu danych:
 | `NEXUS_CACHE_DIR` | Pamięć podręczna | `<NEXUS_DATA_DIR>/cache` |
 | `NEXUS_POBIERANIE_DIR` | Instalatory udostępniane pod `/pobierz/<plik>` | `<NEXUS_DATA_DIR>/pobieranie` |
 | `NEXUS_WERSJE_DIR` | Magazyn wersji (`doctor` liczy w nim wersje; skrypty wydań wyznaczają go z `wydania/nexus.conf`) | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus` |
-| `NEXUS_CHMURA_OCC` | Skrypt `occ` do zakładania kont chmury klientów | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/app/deploy/chmura/occ.sh` |
+| `NEXUS_CHMURA_OCC` | Skrypt `occ` do zakładania kont chmury klientów | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current/deploy/chmura/occ.sh` |
 
 Moduły dołożone później mają własne rodziny zmiennych — opisy i wartości domyślne
 są w `.env.example` oraz w dokumentacji modułu: `NEXUS_PORTAL_*`

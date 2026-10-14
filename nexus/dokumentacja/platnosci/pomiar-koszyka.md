@@ -69,7 +69,7 @@ model). Czas: kilka godzin, głównie transkrypcje.
 2. Pliki wejściowe (katalog roboczy poza repozytorium):
 
    ```bash
-   PY=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/app/.venv/bin/python
+   PY=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/current/.venv/bin/python
    $PY narzedzia/pomiar/koszyk.py przygotuj --katalog "$TMPDIR/pomiar-koszyka"
    ```
 

@@ -13,7 +13,7 @@ Trzy kroki, każdy osobnym poleceniem:
               wpisana w dokumentacja/platnosci/pomiar-koszyka.md.
 
 Interpreter: środowisko wersji aplikacji (sqlalchemy, httpx, pymupdf, opencv, python-docx),
-np. /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/app/.venv/bin/python. Kolejność kroków, konto
+np. /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/current/.venv/bin/python. Kolejność kroków, konto
 testowe i okno czasu opisuje dokumentacja/platnosci/pomiar-koszyka.md.
 """
 
@@ -747,7 +747,7 @@ async def zbierz(
 
 
 def _wydanie_przedsionka() -> str:
-    wersja = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/app")
+    wersja = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/current")
     return wersja.resolve().name if wersja.is_symlink() else ""
 
 

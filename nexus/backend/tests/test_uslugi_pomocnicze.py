@@ -471,7 +471,7 @@ def test_instalacja_przekazuje_skryptom_chmury_i_cli_komplet_parametrow(uzytkown
     dane = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data"
     tablice = _parametry_instalacji(
         USLUGA_UZYTKOWNIK="danaco-nexus",
-        WYDANIE_PRODUKCJI="/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/app",
+        WYDANIE_PRODUKCJI="/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current",
         ENV_WSPOLNE="/k/nexus.env",
         ENV_ETAPU="/k/produkcja.env",
         DANE=dane,
@@ -481,7 +481,7 @@ def test_instalacja_przekazuje_skryptom_chmury_i_cli_komplet_parametrow(uzytkown
     assert tablice["CLI"] == {
         "NEXUS_USLUGA_UZYTKOWNIK": "danaco-nexus",
         "NEXUS_PRODUKCJA_WERSJA": (
-            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/app"
+            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current"
         ),
         "NEXUS_PRODUKCJA_KONFIGURACJA": "/k/nexus.env:/k/produkcja.env",
         "NEXUS_PRODUKCJA_DOM": dane,

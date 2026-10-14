@@ -16,14 +16,14 @@ from nexus import uklad
             "p/environments/production/nexus/data",
             "produkcja",
             "p/environments/production/nexus/config",
-            "p/environments/production/nexus/app",
+            "p/environments/production/nexus/current",
             "p/environments/staging/nexus",
         ),
         (
             "p/environments/staging/nexus/data",
             "przedsionek",
             "p/environments/staging/nexus/config",
-            "p/environments/staging/nexus/app",
+            "p/environments/staging/nexus/current",
             "p/environments/production/nexus",
         ),
         (
