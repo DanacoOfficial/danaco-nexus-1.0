@@ -1,0 +1,19 @@
+# Nexus sources compiled into //chrome/browser/android (they include //chrome
+# headers, so they cannot be a separate target that //chrome depends on).
+# Added by patches/200-android-account.patch.
+nexus_chrome_browser_android_sources = [
+  "//nexus/browser/android/keystore_token_sealer.cc",
+  "//nexus/browser/android/keystore_token_sealer.h",
+  "//nexus/browser/android/nexus_account_bridge.cc",
+  "//nexus/browser/android/nexus_account_bridge.h",
+  "//nexus/browser/android/nexus_account_service_android.cc",
+  "//nexus/browser/android/nexus_account_service_android.h",
+  "//nexus/browser/android/nexus_signin_throttle.cc",
+  "//nexus/browser/android/nexus_signin_throttle.h",
+]
+
+nexus_chrome_browser_android_deps = [
+  "//nexus/browser",
+  "//nexus/browser/android:jni_headers",
+  "//nexus/services",
+]

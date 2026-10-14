@@ -74,6 +74,12 @@ export class ConflictError extends DomainError {
   }
 }
 
+export class GoneError extends DomainError {
+  constructor(code: string, detail?: string) {
+    super(code, 410, 'Resource no longer available', detail);
+  }
+}
+
 export class RateLimitedError extends DomainError {
   constructor(readonly retryAfterSeconds: number) {
     super('rate_limited', 429, 'Too many requests', `Retry after ${retryAfterSeconds} seconds`);

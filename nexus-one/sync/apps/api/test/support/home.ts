@@ -22,6 +22,16 @@ export const HOME_KEY_ID = 'home-1';
 export const HOME_APP_KEY = `nxa_${'k'.repeat(43)}`;
 /** Audiences of Home access tokens (`resource`); any other audience is a client of an ID token. */
 const HOME_RESOURCES = ['nexus-api', 'nexus-one-sync', 'nexus-mail'];
+/** `LimityPlanu` of the plan `free` in the accounts contract: no assistant, no synchronisation of files. */
+const FREE_PLAN_LIMITS = {
+  zadania_rownolegle: 0,
+  automatyzacje: 0,
+  konta: 1,
+  przestrzen_mb: 0,
+  skrzynki: 1,
+  wersjonowanie: 0,
+  synchronizacja: 0,
+};
 
 /**
  * Nexus Home as Nexus One sees it through the accounts contract: ES256 key set, access decisions
@@ -139,8 +149,10 @@ export class FakeHome {
       dostep: active && account.access,
       powod: !known ? 'konto_nieznane' : !active ? 'konto_nieaktywne' : null,
       konto_aktywne: active,
-      // Plan `free`: no assistant, so no `agent` service (accounts contract, plans of 07.10.2026).
-      plan: null,
+      // An active account always has a plan, `free` without a paid one: no assistant, so no `agent`
+      // service; `plan` and `limity` are null only for a blocked or unknown account (accounts contract).
+      plan: active ? 'free' : null,
+      limity: active ? FREE_PLAN_LIMITS : null,
       nexus_active: false,
       nexus_uslugi: [],
       nexus_krotnosc_agenta: 0,

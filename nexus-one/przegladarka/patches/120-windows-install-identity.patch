@@ -16,10 +16,12 @@ index a6d969df56d13d94eaa968934f909d6fd23b5f2f..5f2affc1052021cd065ddaf0df95046f
  
  // The brand-specific safe browsing client name.
  inline constexpr char kSafeBrowsingName[] = "chromium";
-@@ -54,23 +54,23 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
+@@ -54,23 +54,24 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
          .logo_suffix = L"",  // No logo suffix for the primary install mode.
          .app_guid =
-             L"",  // Empty app_guid since no integration with Google Update.
+-            L"",  // Empty app_guid since no integration with Google Update.
++            L"{8A4E2B91-5C3D-4F76-A1E8-6B9D0C2F4E37}",  // Registered with the
++                                                         // Nexus One Updater.
 -        .base_app_name = L"Chromium",              // A distinct base_app_name.
 -        .base_app_id = L"Chromium",                // A distinct base_app_id.
 -        .browser_prog_id_prefix = L"ChromiumHTM",  // Browser ProgID prefix.
@@ -31,7 +33,7 @@ index a6d969df56d13d94eaa968934f909d6fd23b5f2f..5f2affc1052021cd065ddaf0df95046f
 -        .direct_launch_url_scheme = "chromium",
 -        .pdf_prog_id_prefix = L"ChromiumPDF",  // PDF ProgID prefix.
 +            L"Nexus One HTML Document",  // Browser ProgID description.
-+        .direct_launch_url_scheme = "nexus-one",
++        .direct_launch_url_scheme = "nexus",
 +        .pdf_prog_id_prefix = L"NexusOnePDF",  // PDF ProgID prefix.
          .pdf_prog_id_description =
 -            L"Chromium PDF Document",  // PDF ProgID description.

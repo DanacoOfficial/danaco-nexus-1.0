@@ -624,8 +624,7 @@ export type PasswordSpecifics = Message<'sync_pb.PasswordSpecifics'> & {
 
   /**
    * Password related metadata, which is sent to the server side. The field
-   * should never be set for full encryption users. If encryption is enabled,
-   * this field must be cleared.
+   * must never be set for explicit-passphrase (aka custom passphrase) users.
    *
    * @generated from field: optional sync_pb.PasswordSpecificsMetadata unencrypted_metadata = 3;
    */

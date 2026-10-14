@@ -19,7 +19,8 @@ TEST(NexusOidcTest, BuildsTheAuthorizationRequestWithPkce) {
   const PendingSignIn pending = NewPendingSignIn();
   EXPECT_GE(pending.verifier.size(), 43u);
   EXPECT_NE(pending.state, NewPendingSignIn().state);
-  const GURL url = AuthorizeUrl(kIssuer, pending, "device-1", "Laptop Ani");
+  const GURL url =
+      AuthorizeUrl(kIssuer, kDesktopClient, pending, "device-1", "Laptop Ani");
   EXPECT_EQ(url.GetWithoutRef().spec().substr(0, 45),
             "https://test.danaco-nexus.pl/oauth/authorize?");
   std::string value;
@@ -37,34 +38,63 @@ TEST(NexusOidcTest, AcceptsOnlyTheIssuerCallbackWithItsState) {
   const GURL ok(
       "https://test.danaco-nexus.pl/oauth/nexus-one/callback?code=abc&state=s1"
       "&iss=https%3A%2F%2Ftest.danaco-nexus.pl");
-  EXPECT_EQ(CodeFromCallback(ok, kIssuer, "s1"), "abc");
-  EXPECT_FALSE(CodeFromCallback(ok, kIssuer, "other"));
+  EXPECT_EQ(CodeFromCallback(ok, kIssuer, kDesktopClient, "s1"), "abc");
+  EXPECT_FALSE(CodeFromCallback(ok, kIssuer, kDesktopClient, "other"));
   EXPECT_FALSE(CodeFromCallback(
       GURL("https://evil.example/oauth/nexus-one/callback?code=abc&state=s1"),
-      kIssuer, "s1"));
+      kIssuer, kDesktopClient, "s1"));
   EXPECT_FALSE(CodeFromCallback(
       GURL("https://test.danaco-nexus.pl/oauth/nexus-one/callback?error=x&"
            "state=s1"),
-      kIssuer, "s1"));
+      kIssuer, kDesktopClient, "s1"));
+  // The callback of one client is not the callback of the other.
+  EXPECT_FALSE(CodeFromCallback(ok, kIssuer, kAndroidClient, "s1"));
+}
+
+TEST(NexusOidcTest, TheAndroidAppIsAClientOfItsOwn) {
+  const PendingSignIn pending = NewPendingSignIn();
+  const GURL url =
+      AuthorizeUrl(kIssuer, kAndroidClient, pending, "device-2", "Telefon Ani");
+  std::string value;
+  ASSERT_TRUE(net::GetValueForKeyInQuery(url, "client_id", &value));
+  EXPECT_EQ(value, "nexus-one-android");
+  ASSERT_TRUE(net::GetValueForKeyInQuery(url, "redirect_uri", &value));
+  EXPECT_EQ(value, "https://test.danaco-nexus.pl/oauth/nexus-one/android");
+  const GURL callback(
+      "https://test.danaco-nexus.pl/oauth/nexus-one/android?code=xyz&state=s2");
+  EXPECT_EQ(CodeFromCallback(callback, kIssuer, kAndroidClient, "s2"), "xyz");
+  EXPECT_FALSE(CodeFromCallback(callback, kIssuer, kDesktopClient, "s2"));
+  EXPECT_EQ(CodeExchangeBody(kIssuer, kAndroidClient, "c", "v"),
+            "grant_type=authorization_code&code=c&redirect_uri=https%3A%2F%2F"
+            "test.danaco-nexus.pl%2Foauth%2Fnexus-one%2Fandroid&client_id="
+            "nexus-one-android&code_verifier=v");
 }
 
 TEST(NexusOidcTest, FormsTokenRequests) {
-  EXPECT_EQ(CodeExchangeBody(kIssuer, "c d", "v"),
+  EXPECT_EQ(CodeExchangeBody(kIssuer, kDesktopClient, "c d", "v"),
             "grant_type=authorization_code&code=c+d&redirect_uri=https%3A%2F%"
             "2Ftest.danaco-nexus.pl%2Foauth%2Fnexus-one%2Fcallback&client_id="
             "nexus-one-desktop&code_verifier=v");
-  EXPECT_EQ(RefreshBody("r/1", kNexusSyncResource),
+  EXPECT_EQ(RefreshBody(kDesktopClient, "r/1", kNexusSyncResource),
             "grant_type=refresh_token&refresh_token=r%2F1&client_id=nexus-one-"
             "desktop&resource=nexus-one-sync");
 }
 
 TEST(NexusOidcTest, FormsTheSyncTokenExchange) {
-  EXPECT_EQ(SyncExchangeBody("nexus-browser", "a.b.c", "i.d.t", "Nexus One (pc)"),
-            "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-"
-            "exchange&client_id=nexus-browser&subject_token=a.b.c&subject_"
-            "token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aaccess_"
-            "token&actor_token=i.d.t&actor_token_type=urn%3Aietf%3Aparams%3A"
-            "oauth%3Atoken-type%3Aid_token&device_name=Nexus+One+%28pc%29");
+  EXPECT_EQ(
+      SyncExchangeBody("nexus-browser", "a.b.c", "i.d.t", "Nexus One (pc)"),
+      "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-"
+      "exchange&client_id=nexus-browser&subject_token=a.b.c&subject_"
+      "token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aaccess_"
+      "token&actor_token=i.d.t&actor_token_type=urn%3Aietf%3Aparams%3A"
+      "oauth%3Atoken-type%3Aid_token&device_name=Nexus+One+%28pc%29");
+}
+
+TEST(NexusOidcTest, FormsTheRefreshOfTheBrowserSession) {
+  EXPECT_EQ(
+      BrowserRefreshBody("nexus-browser", "r/1", "https://scope.example/sync"),
+      "grant_type=refresh_token&refresh_token=r%2F1&client_id=nexus-"
+      "browser&scope=https%3A%2F%2Fscope.example%2Fsync");
 }
 
 TEST(NexusOidcTest, ParsesTokensAndAccountClaims) {
@@ -82,13 +112,14 @@ TEST(NexusOidcTest, ParsesTokensAndAccountClaims) {
 
   std::string payload;
   base::Base64UrlEncode(
-      R"({"sub":"u-1","email":"ania@example.com","name":"Ania"})",
+      R"({"sub":"u-1","email":"ania@example.com","name":"Ania","nonce":"n-1"})",
       base::Base64UrlEncodePolicy::OMIT_PADDING, &payload);
   const auto claims = ClaimsFromIdToken("h." + payload + ".sig");
   ASSERT_TRUE(claims);
   EXPECT_EQ(claims->sub, "u-1");
   EXPECT_EQ(claims->email, "ania@example.com");
   EXPECT_EQ(claims->name, "Ania");
+  EXPECT_EQ(claims->nonce, "n-1");
   EXPECT_FALSE(ClaimsFromIdToken("not-a-jwt"));
   std::string no_sub;
   base::Base64UrlEncode(R"({"email":"x"})",

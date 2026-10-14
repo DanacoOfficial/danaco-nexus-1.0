@@ -13,6 +13,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/time/time.h"
+#include "base/types/expected.h"
 #include "base/values.h"
 #include "content/public/browser/web_ui_message_handler.h"
 #include "nexus/browser/workspaces/workspaces_store.h"
@@ -41,6 +42,23 @@ struct PageContent {
   std::string title;
   GURL url;
   std::string text;
+  // Type of the page's contents ("text/html", "application/pdf"); empty when
+  // unknown.
+  std::string mime_type;
+};
+
+// A document shown in a tab (a PDF), as the page cannot read it as text.
+struct ActiveFile {
+  std::string name;
+  std::string mime_type;
+  std::string data;
+};
+
+// Why the document of the active tab was not handed over.
+enum class ActiveFileError {
+  kNotPdf,
+  kTooLarge,
+  kUnreadable,
 };
 
 // What the bridge needs from the browser; the Chrome implementation lives in
@@ -50,6 +68,8 @@ class NexusBridgeDelegate {
   using TokenCallback = base::OnceCallback<void(std::optional<std::string>)>;
   using PageCallback = base::OnceCallback<void(std::optional<PageContent>)>;
   using PagesCallback = base::OnceCallback<void(std::vector<PageContent>)>;
+  using FileCallback =
+      base::OnceCallback<void(base::expected<ActiveFile, ActiveFileError>)>;
   using HistoryCallback =
       base::OnceCallback<void(std::vector<HistoryEntry> entries)>;
   using DefaultBrowserCallback =
@@ -76,6 +96,10 @@ class NexusBridgeDelegate {
   // Content of the active tab of the window hosting the page; nullopt for
   // pages without web content (new tab, internal pages).
   virtual void GetActivePageContent(PageCallback callback) = 0;
+  // The PDF document shown in the active tab, at most `max_bytes`, fetched
+  // again from its address; an error for other tabs, failures and larger
+  // files.
+  virtual void ReadActivePageFile(int64_t max_bytes, FileCallback callback) = 0;
   // Content of the web pages open in the window hosting the page, in tab
   // strip order, without the page itself. Tabs that are not loaded (for
   // example discarded ones) come with an empty text.
@@ -134,6 +158,15 @@ class NexusBridgeDelegate {
   virtual void SetGoogleSafeBrowsing(bool on) = 0;
 };
 
+// Which messages of the bridge a page may send. A page that only shows a
+// notice (the protection warning) gets the reduced scope, so a flaw in it
+// cannot reach tokens, Cloud, history or settings.
+enum class NexusBridgeScope {
+  kFull,
+  // Only "getDarkVariant": the page paints itself in the user's theme.
+  kThemeOnly,
+};
+
 // Messages of the Nexus WebUI pages (ADR-0026). Every request carries a
 // callback id and is answered through ResolveJavascriptCallback or
 // RejectJavascriptCallback with {code, message}.
@@ -154,9 +187,13 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   // Downloads are handed to the page in one message; larger files are
   // uploaded from the Cloud panel's file picker (ADR-0032).
   static constexpr int64_t kMaxDownloadBytes = 64 * 1024 * 1024;
+  // The PDF of the active tab travels as Base64 in one message and then to the
+  // Cloud, so it gets a lower limit than a download.
+  static constexpr int64_t kMaxPdfBytes = 20 * 1024 * 1024;
 
   NexusBridgeHandler(std::unique_ptr<NexusBridgeDelegate> delegate,
-                     base::DictValue service_config);
+                     base::DictValue service_config,
+                     NexusBridgeScope scope = NexusBridgeScope::kFull);
   NexusBridgeHandler(const NexusBridgeHandler&) = delete;
   NexusBridgeHandler& operator=(const NexusBridgeHandler&) = delete;
   ~NexusBridgeHandler() override;
@@ -214,6 +251,7 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
                       std::optional<std::string> contents);
   void HandleListWorkspaces(const base::ListValue& args);
   void HandleSaveWorkspace(const base::ListValue& args);
+  void HandleImportWorkspace(const base::ListValue& args);
   void HandleOpenWorkspace(const base::ListValue& args);
   void HandleRenameWorkspace(const base::ListValue& args);
   void HandleDeleteWorkspace(const base::ListValue& args);
@@ -221,6 +259,9 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   void OnAccessToken(base::Value callback_id, std::optional<std::string> token);
   void OnPageContent(base::Value callback_id,
                      std::optional<PageContent> content);
+  void HandleGetActivePageFile(const base::ListValue& args);
+  void OnActivePageFile(base::Value callback_id,
+                        base::expected<ActiveFile, ActiveFileError> file);
   void Resolve(const base::Value& callback_id, base::Value result);
   void Reject(const base::Value& callback_id,
               std::string_view code,
@@ -234,6 +275,7 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
 
   std::unique_ptr<NexusBridgeDelegate> delegate_;
   base::DictValue service_config_;
+  NexusBridgeScope scope_;
   base::CallbackListSubscription account_subscription_;
   base::WeakPtrFactory<NexusBridgeHandler> weak_factory_{this};
 };

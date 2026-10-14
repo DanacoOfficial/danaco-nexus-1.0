@@ -42,6 +42,7 @@ class ChromeNexusBridgeDelegate : public NexusBridgeDelegate {
                       const std::string& rejected_token,
                       TokenCallback callback) override;
   void GetActivePageContent(PageCallback callback) override;
+  void ReadActivePageFile(int64_t max_bytes, FileCallback callback) override;
   void GetOpenTabsContent(PagesCallback callback) override;
   void OpenUrl(const GURL& url) override;
   void StartSignIn() override;

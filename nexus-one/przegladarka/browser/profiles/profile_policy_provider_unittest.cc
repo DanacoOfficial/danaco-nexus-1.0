@@ -3,6 +3,9 @@
 
 #include "nexus/browser/profiles/profile_policy_provider.h"
 
+#include <string>
+#include <vector>
+
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
 #include "base/json/json_reader.h"
@@ -162,6 +165,130 @@ TEST_F(ProfilePolicyProviderTest, AnswerBeforeStoredLoadWins) {
   EXPECT_FALSE(provider.policies().Get(Chrome()).Get("URLBlocklist"));
   EXPECT_TRUE(provider.policies().Get(Chrome()).Get("URLAllowlist"));
   provider.Shutdown();
+}
+
+// The answer Nexus gives for a child whose parent allows only some sites
+// (docs: Nexus integration, "Rodziny i organizacje").
+TEST_F(ProfilePolicyProviderTest, AppliesFamilyPoliciesOfAChildAccount) {
+  std::optional<ProfilePolicy> policy = ParseProfilePolicy(Json(
+      R"({"kind": "family", "organization": null, "policies": {
+            "DeveloperToolsAvailability": 2,
+            "URLBlocklist": ["*"],
+            "URLAllowlist": ["wikipedia.org", "szkola.example"],
+            "ForceGoogleSafeSearch": true,
+            "ForceYouTubeRestrict": 2,
+            "IncognitoModeAvailability": 1}})"));
+  ASSERT_TRUE(policy);
+  EXPECT_EQ(policy->kind, ProfileKind::kFamily);
+  EXPECT_TRUE(policy->organization.empty());
+  EXPECT_TRUE(policy->IsManaged());
+
+  ProfilePolicyProvider provider(dir_.GetPath(), /*load_now=*/true);
+  provider.Init(&registry_);
+  provider.Apply(*policy);
+  const policy::PolicyMap& map = provider.policies().Get(Chrome());
+  EXPECT_EQ(map.size(), 6u);
+  const base::Value* blocklist =
+      map.GetValue("URLBlocklist", base::Value::Type::LIST);
+  ASSERT_TRUE(blocklist);
+  EXPECT_EQ(blocklist->GetList().size(), 1u);
+  const base::Value* allowlist =
+      map.GetValue("URLAllowlist", base::Value::Type::LIST);
+  ASSERT_TRUE(allowlist);
+  EXPECT_EQ(allowlist->GetList().size(), 2u);
+  EXPECT_EQ(*map.GetValue("ForceYouTubeRestrict", base::Value::Type::INTEGER),
+            base::Value(2));
+  EXPECT_EQ(*map.GetValue("ForceGoogleSafeSearch", base::Value::Type::BOOLEAN),
+            base::Value(true));
+  provider.Shutdown();
+  task_environment_.RunUntilIdle();
+}
+
+// A child with no site restrictions yet still gets a managed, supervised
+// profile: Nexus answers "family" with the profile-level policies only.
+TEST(ParseProfilePolicyTest, TellsAChildWithoutSiteRestrictionsIsManaged) {
+  std::optional<ProfilePolicy> policy = ParseProfilePolicy(Json(
+      R"({"kind": "family", "organization": null,
+          "policies": {"DeveloperToolsAvailability": 2}})"));
+  ASSERT_TRUE(policy);
+  EXPECT_TRUE(policy->IsManaged());
+  EXPECT_FALSE(policy->policies.FindList("URLBlocklist"));
+}
+
+// The hours of access of a child (ADR-0060) are a field of the answer beside
+// the Chromium policies.
+TEST(ParseProfilePolicyTest, ReadsTheHoursOfAccess) {
+  std::optional<ProfilePolicy> policy = ParseProfilePolicy(Json(
+      R"({"kind": "family", "organization": null, "policies": {},
+          "access_windows": [
+            {"days": [1, 2, 3, 4, 5], "from": "15:00", "to": "20:00"}]})"));
+  ASSERT_TRUE(policy);
+  ASSERT_TRUE(policy->access_windows);
+  EXPECT_EQ(policy->access_windows->windows().size(), 1u);
+  EXPECT_TRUE(policy->IsManaged());
+
+  // Absent and null are no limit.
+  EXPECT_FALSE(ParseProfilePolicy(Json(R"({"kind": "family", "policies": {}})"))
+                   ->access_windows);
+  EXPECT_FALSE(ParseProfilePolicy(Json(R"({"kind": "family", "policies": {},
+      "access_windows": null})"))
+                   ->access_windows);
+}
+
+// A damaged field never reads as "no limit": the whole answer is refused and
+// the previous hours stay in force.
+TEST(ParseProfilePolicyTest, RejectsDamagedHoursOfAccess) {
+  for (const char* windows : {
+           R"([])", R"({})", R"("15:00-20:00")",
+           R"([{"days": [9], "from": "15:00", "to": "20:00"}])",
+           R"([{"days": [1], "from": "20:00", "to": "15:00"}])"}) {
+    std::string text =
+        R"({"kind": "family", "policies": {}, "access_windows": )" +
+        std::string(windows) + "}";
+    EXPECT_FALSE(ParseProfilePolicy(Json(text))) << windows;
+  }
+}
+
+TEST_F(ProfilePolicyProviderTest, ServesAndStoresTheHoursOfAccess) {
+  const char kFamily[] =
+      R"({"kind": "family", "policies": {"DeveloperToolsAvailability": 2},
+          "access_windows": [
+            {"days": [6, 7], "from": "09:00", "to": "12:00"}]})";
+  {
+    ProfilePolicyProvider provider(dir_.GetPath(), /*load_now=*/true);
+    provider.Init(&registry_);
+    EXPECT_FALSE(provider.access_windows());
+    provider.Apply(*ParseProfilePolicy(Json(kFamily)));
+    ASSERT_TRUE(provider.access_windows());
+    EXPECT_EQ(provider.access_windows()->windows()[0].days,
+              (std::vector<int>{6, 7}));
+    provider.Shutdown();
+    task_environment_.RunUntilIdle();
+  }
+
+  // The next start serves them before any answer from Nexus, offline too.
+  ProfilePolicyProvider provider(dir_.GetPath(), /*load_now=*/true);
+  provider.Init(&registry_);
+  ASSERT_TRUE(provider.access_windows());
+  EXPECT_EQ(provider.access_windows()->windows()[0].to_minute, 12 * 60);
+
+  // The parent removes the hours: the next answer has none.
+  provider.Apply(*ParseProfilePolicy(Json(R"({"kind": "family",
+      "policies": {"DeveloperToolsAvailability": 2}})")));
+  EXPECT_FALSE(provider.access_windows());
+  provider.Shutdown();
+  task_environment_.RunUntilIdle();
+}
+
+// An organisation without policies is still a managed profile of that
+// organisation ("Zarządzany przez…").
+TEST(ParseProfilePolicyTest, TellsAnOrganisationWithoutPoliciesIsManaged) {
+  std::optional<ProfilePolicy> policy = ParseProfilePolicy(Json(
+      R"({"kind": "business", "organization": {"id": "7d1c", "name": "Firma"},
+          "policies": {}})"));
+  ASSERT_TRUE(policy);
+  EXPECT_TRUE(policy->IsManaged());
+  EXPECT_EQ(policy->organization, "Firma");
 }
 
 }  // namespace

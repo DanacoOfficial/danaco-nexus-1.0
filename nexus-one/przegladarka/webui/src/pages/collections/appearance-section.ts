@@ -2,6 +2,9 @@ import { html, LitElement } from 'lit';
 import type { BrowserBridge, DarkVariant } from '../../browser-bridge.js';
 import { t, type StringKey } from '../../i18n.js';
 import { defineElement, pageBridge } from '../../page.js';
+import { setThemeVariant } from '../../theme.js';
+import { surfaceHead } from '../../ui/surface.js';
+import './appearance.css';
 
 const VARIANTS: { value: DarkVariant; label: StringKey }[] = [
   { value: 'dark', label: 'appearanceDark' },
@@ -47,6 +50,7 @@ export class NexusAppearanceSection extends LitElement {
   async choose(variant: DarkVariant) {
     try {
       this.variant = await this.bridge.setDarkVariant(variant);
+      setThemeVariant(this.variant);
       this.failed = false;
     } catch {
       this.failed = true;
@@ -54,20 +58,30 @@ export class NexusAppearanceSection extends LitElement {
   }
 
   protected override render() {
-    return html`<section class="panel" aria-labelledby="appearance-title">
-      <h2 class="panel__title" id="appearance-title">${t('appearanceTitle')}</h2>
-      <div role="radiogroup" aria-labelledby="appearance-title" class="panel__actions">
+    return html`<section
+      class="surface"
+      id="settings-appearance"
+      aria-labelledby="appearance-title"
+    >
+      ${surfaceHead('appearance', 'appearance-title', t('appearanceTitle'), t('appearanceLead'))}
+      <div role="radiogroup" aria-labelledby="appearance-title" class="appearance-options">
         ${VARIANTS.map(
           ({ value, label }) =>
-            html`<label
+            html`<label class="appearance-option"
               ><input
+                class="appearance-option__input"
                 type="radio"
                 name="dark-variant"
                 .checked=${this.variant === value}
                 ?disabled=${this.variant === undefined}
                 @change=${() => void this.choose(value)}
               />
-              ${t(label)}</label
+              <span class="appearance-option__swatch" data-nx-theme=${value} aria-hidden="true">
+                <span class="appearance-option__bar"></span>
+                <span class="appearance-option__card"></span>
+                <span class="appearance-option__dot"></span>
+              </span>
+              <span class="appearance-option__name">${t(label)}</span></label
             >`,
         )}
       </div>

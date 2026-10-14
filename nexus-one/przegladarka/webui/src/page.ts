@@ -1,6 +1,7 @@
 import { defineComponents } from '@nexus/lit';
 import { ChromeBridge, type BrowserBridge } from './browser-bridge.js';
 import { loadBrowserStrings, t, type StringKey } from './i18n.js';
+import { applyTheme } from './theme.js';
 
 let bridge: BrowserBridge | undefined;
 
@@ -23,6 +24,7 @@ export function setPageBridge(value: BrowserBridge): void {
 export async function startPage(define: () => void, title?: StringKey): Promise<void> {
   await loadBrowserStrings().catch(() => undefined);
   if (title) document.title = t(title);
+  await applyTheme(pageBridge());
   defineComponents();
   define();
   // Side panels stay hidden until the page reports it has rendered. Lit renders in a microtask;

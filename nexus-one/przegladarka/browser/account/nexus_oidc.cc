@@ -59,19 +59,20 @@ std::string CodeChallenge(std::string_view verifier) {
   return encoded;
 }
 
-GURL CallbackUrl(std::string_view issuer) {
-  return GURL(base::StrCat({issuer, "/oauth/nexus-one/callback"}));
+GURL CallbackUrl(std::string_view issuer, const OidcClient& client) {
+  return GURL(base::StrCat({issuer, client.callback_path}));
 }
 
 GURL AuthorizeUrl(std::string_view issuer,
+                  const OidcClient& client,
                   const PendingSignIn& pending,
                   std::string_view device_id,
                   std::string_view device_name) {
   GURL url(base::StrCat({issuer, "/oauth/authorize"}));
   const std::pair<const char*, std::string> params[] = {
       {"response_type", "code"},
-      {"client_id", kNexusClientId},
-      {"redirect_uri", CallbackUrl(issuer).spec()},
+      {"client_id", std::string(client.client_id)},
+      {"redirect_uri", CallbackUrl(issuer, client).spec()},
       {"scope", kNexusScopes},
       {"state", pending.state},
       {"nonce", pending.nonce},
@@ -88,11 +89,12 @@ GURL AuthorizeUrl(std::string_view issuer,
 
 std::optional<std::string> CodeFromCallback(const GURL& url,
                                             std::string_view issuer,
+                                            const OidcClient& client,
                                             std::string_view state) {
   GURL::Replacements without_query;
   without_query.ClearQuery();
   if (!url.is_valid() || url.GetWithoutRef().ReplaceComponents(without_query) !=
-                             CallbackUrl(issuer)) {
+                             CallbackUrl(issuer, client)) {
     return std::nullopt;
   }
   std::string code;
@@ -106,19 +108,30 @@ std::optional<std::string> CodeFromCallback(const GURL& url,
 }
 
 std::string CodeExchangeBody(std::string_view issuer,
+                             const OidcClient& client,
                              std::string_view code,
                              std::string_view verifier) {
-  return base::StrCat({"grant_type=authorization_code&code=", FormValue(code),
-                       "&redirect_uri=", FormValue(CallbackUrl(issuer).spec()),
-                       "&client_id=", kNexusClientId,
-                       "&code_verifier=", FormValue(verifier)});
+  return base::StrCat(
+      {"grant_type=authorization_code&code=", FormValue(code),
+       "&redirect_uri=", FormValue(CallbackUrl(issuer, client).spec()),
+       "&client_id=", client.client_id,
+       "&code_verifier=", FormValue(verifier)});
 }
 
-std::string RefreshBody(std::string_view refresh_token,
+std::string RefreshBody(const OidcClient& client,
+                        std::string_view refresh_token,
                         std::string_view resource) {
   return base::StrCat(
       {"grant_type=refresh_token&refresh_token=", FormValue(refresh_token),
-       "&client_id=", kNexusClientId, "&resource=", FormValue(resource)});
+       "&client_id=", client.client_id, "&resource=", FormValue(resource)});
+}
+
+std::string BrowserRefreshBody(std::string_view client_id,
+                               std::string_view refresh_token,
+                               std::string_view scope) {
+  return base::StrCat(
+      {"grant_type=refresh_token&refresh_token=", FormValue(refresh_token),
+       "&client_id=", FormValue(client_id), "&scope=", FormValue(scope)});
 }
 
 std::string SyncExchangeBody(std::string_view client_id,
@@ -176,9 +189,11 @@ std::optional<AccountClaims> ClaimsFromIdToken(std::string_view id_token) {
   }
   const std::string* email = claims->FindString("email");
   const std::string* name = claims->FindString("name");
+  const std::string* nonce = claims->FindString("nonce");
   return AccountClaims{.sub = *sub,
                        .email = email ? *email : std::string(),
-                       .name = name ? *name : std::string()};
+                       .name = name ? *name : std::string(),
+                       .nonce = nonce ? *nonce : std::string()};
 }
 
 }  // namespace nexus

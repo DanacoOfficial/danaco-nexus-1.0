@@ -10,6 +10,7 @@
 
 #include "base/base64url.h"
 #include "base/command_line.h"
+#include "base/json/json_reader.h"
 #include "base/run_loop.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
@@ -17,6 +18,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
+#include "base/time/time_override.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.h"
 #include "chrome/browser/browser_process.h"
@@ -60,7 +62,9 @@
 #include "components/signin/public/identity_manager/identity_manager.h"
 #include "components/sync/base/sync_util.h"
 #include "components/version_info/channel.h"
+#include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
+#include "content/public/common/referrer.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
@@ -79,17 +83,20 @@
 #include "nexus/browser/account/nexus_oidc.h"
 #include "nexus/browser/collections/collections_store.h"
 #include "nexus/browser/profiles/profile_kind.h"
+#include "nexus/browser/profiles/profile_policy_provider.h"
 #include "nexus/browser/protection/protection_prefs.h"
 #include "nexus/browser/ui/account/nexus_account_service.h"
 #include "nexus/browser/ui/account/nexus_signin_navigation.h"
 #include "nexus/browser/ui/layout/nexus_layout_prefs.h"
 #include "nexus/browser/ui/protection/nexus_protection.h"
 #include "nexus/browser/ui/views/nexus_module_rail.h"
+#include "nexus/browser/ui/webui/nexus_panel_ui.h"
 #include "nexus/services/buildflags.h"
 #include "nexus/services/service_endpoints.h"
 #include "third_party/metrics_proto/omnibox_event.pb.h"
 #include "ui/actions/actions.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/page_transition_types.h"
 #include "ui/events/event.h"
 #include "ui/events/event_utils.h"
 #include "ui/views/test/button_test_api.h"
@@ -118,7 +125,7 @@ class NexusBrowserTest : public InProcessBrowserTest {
     side_panel()->SetNoDelaysForTesting(true);
   }
 
-  SidePanelUI* side_panel() { return browser()->GetFeatures().side_panel_ui(); }
+  SidePanelUI* side_panel() { return SidePanelUI::From(browser()); }
 
   // Opens a sidebar module and waits until its page has rendered.
   content::WebContents* OpenPanel(SidePanelEntryId id, const char* element) {
@@ -366,8 +373,9 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OnlyServicePagesMayUseTheNetwork) {
   auto origin = [](std::string_view host) {
     return url::Origin::Create(GURL(base::StrCat({"chrome://", host, "/"})));
   };
-  for (const char* host : {"nexus-cloud.top-chrome",
-                           "nexus-assistant.top-chrome", "nexus-newtab"}) {
+  for (const char* host :
+       {"nexus-cloud.top-chrome", "nexus-assistant.top-chrome", "nexus-newtab",
+        "nexus-settings"}) {
     EXPECT_TRUE(
         ChromeWebUIControllerFactory::IsWebUIAllowedToMakeNetworkRequests(
             origin(host)))
@@ -375,7 +383,8 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OnlyServicePagesMayUseTheNetwork) {
   }
   for (const char* host :
        {"nexus-collections.top-chrome", "nexus-notes.top-chrome",
-        "nexus-history.top-chrome", "nexus-welcome", "nexus-settings"}) {
+        "nexus-history.top-chrome", "nexus-welcome", "protection-warning",
+        "access-blocked"}) {
     EXPECT_FALSE(
         ChromeWebUIControllerFactory::IsWebUIAllowedToMakeNetworkRequests(
             origin(host)))
@@ -634,7 +643,7 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, CollectionsPersistInProfile) {
       *Send(panel, "openUrl", std::move(url)).GetDict().FindBool("ok"));
 }
 
-// The sidebar also carries the upstream Bookmarks module (PRD: Copilot,
+// The sidebar also carries the upstream Bookmarks module (PRD: assistant,
 // Bookmarks, History, Collections, Notes, Cloud).
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, SidebarOffersBookmarks) {
   side_panel()->Show(SidePanelEntryId::kBookmarks);
@@ -644,54 +653,102 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, SidebarOffersBookmarks) {
   }));
 }
 
-IN_PROC_BROWSER_TEST_F(NexusBrowserTest, FamilyProfileBlocksFilteredHosts) {
-  ASSERT_TRUE(embedded_test_server()->Start());
-  PrefService* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetString(kProfileKindPref, "family");
-  prefs->SetList(kFamilyBlockedHostsPref,
-                 base::ListValue().Append("blocked.example"));
-  content::WebContents* tab =
-      browser()->tab_strip_model()->GetActiveWebContents();
+class NexusProtectionBrowserTest : public NexusBrowserTest {
+ protected:
+  content::WebContents* tab() {
+    return browser()->tab_strip_model()->GetActiveWebContents();
+  }
 
-  const GURL blocked =
-      embedded_test_server()->GetURL("blocked.example", "/title2.html");
-  EXPECT_FALSE(content::NavigateToURL(tab, blocked));
-  EXPECT_TRUE(tab->GetController().GetLastCommittedEntry()->GetPageType() ==
-              content::PAGE_TYPE_ERROR);
+  // Starts a navigation and waits until the tab shows the warning page.
+  void NavigateToWarning(const GURL& blocked) {
+    tab()->GetController().LoadURL(blocked, content::Referrer(),
+                                   ui::PAGE_TRANSITION_TYPED, std::string());
+    ASSERT_TRUE(base::test::RunUntil([&] {
+      return tab()->GetLastCommittedURL().host() ==
+                 kNexusProtectionWarningHost &&
+             !tab()->IsLoading();
+    }));
+    // The page renders after its strings load; its card is the sign.
+    ASSERT_TRUE(base::test::RunUntil([&] {
+      return content::EvalJs(tab(),
+                             "!!document.querySelector("
+                             "'nexus-protection-warning-app h1')")
+          .ExtractBool();
+    }));
+  }
 
-  const GURL allowed =
-      embedded_test_server()->GetURL("school.example", "/title2.html");
-  EXPECT_TRUE(content::NavigateToURL(tab, allowed));
+  void CallWarning(const std::string& method) {
+    ASSERT_TRUE(content::ExecJs(
+        tab(), base::StrCat({"document.querySelector("
+                             "'nexus-protection-warning-app').",
+                             method, "()"})));
+  }
+};
 
-  // A personal profile is not filtered.
-  prefs->SetString(kProfileKindPref, "personal");
-  EXPECT_TRUE(content::NavigateToURL(tab, blocked));
-}
-
-// Hosts on the open threat lists are blocked with the Nexus warning page
-// until the user turns protection off (ADR-0044).
-IN_PROC_BROWSER_TEST_F(NexusBrowserTest, ProtectionBlocksListedHosts) {
+// Hosts on the open threat lists are replaced with the Nexus warning page
+// (a WebUI page) until the user turns protection off (ADR-0044).
+IN_PROC_BROWSER_TEST_F(NexusProtectionBrowserTest, WarningReplacesListedHosts) {
   ASSERT_TRUE(embedded_test_server()->Start());
   NexusProtectionService::Get().SetListForTesting("# test\nphish.example\n");
-  content::WebContents* tab =
-      browser()->tab_strip_model()->GetActiveWebContents();
 
   const GURL blocked =
       embedded_test_server()->GetURL("login.phish.example", "/title2.html");
-  EXPECT_FALSE(content::NavigateToURL(tab, blocked));
-  EXPECT_EQ(tab->GetController().GetLastCommittedEntry()->GetPageType(),
-            content::PAGE_TYPE_ERROR);
+  NavigateToWarning(blocked);
+  std::string shown;
+  ASSERT_TRUE(
+      net::GetValueForKeyInQuery(tab()->GetLastCommittedURL(), "url", &shown));
+  EXPECT_EQ(shown, blocked.spec());
   EXPECT_EQ(
-      content::EvalJs(tab, "document.querySelector('main h1').textContent")
+      content::EvalJs(tab(),
+                      "document.querySelector("
+                      "'nexus-protection-warning-app h1').textContent")
           .ExtractString(),
       l10n_util::GetStringUTF8(IDS_NEXUS_PROTECTION_BLOCKED_TITLE));
 
   EXPECT_TRUE(content::NavigateToURL(
-      tab, embedded_test_server()->GetURL("bank.example", "/title2.html")));
+      tab(), embedded_test_server()->GetURL("bank.example", "/title2.html")));
 
   browser()->GetProfile()->GetPrefs()->SetBoolean(kProtectionEnabledPref,
                                                   false);
-  EXPECT_TRUE(content::NavigateToURL(tab, blocked));
+  EXPECT_TRUE(content::NavigateToURL(tab(), blocked));
+  NexusProtectionService::Get().SetListForTesting("");
+}
+
+// "Go back" returns to the page the user came from.
+IN_PROC_BROWSER_TEST_F(NexusProtectionBrowserTest, WarningGoesBack) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  NexusProtectionService::Get().SetListForTesting("phish.example\n");
+  const GURL safe = embedded_test_server()->GetURL("bank.example", "/title2.html");
+  ASSERT_TRUE(content::NavigateToURL(tab(), safe));
+
+  NavigateToWarning(
+      embedded_test_server()->GetURL("phish.example", "/title2.html"));
+  CallWarning("leave");
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return tab()->GetLastCommittedURL() == safe; }));
+  NexusProtectionService::Get().SetListForTesting("");
+}
+
+// "Continue anyway" opens the site and keeps the exception for its host until
+// the browser closes.
+IN_PROC_BROWSER_TEST_F(NexusProtectionBrowserTest, WarningProceedsOnRequest) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  NexusProtectionService::Get().SetListForTesting("phish.example\n");
+  const GURL blocked =
+      embedded_test_server()->GetURL("phish.example", "/title2.html");
+
+  NavigateToWarning(blocked);
+  CallWarning("proceed");
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return tab()->GetLastCommittedURL() == blocked; }));
+  EXPECT_TRUE(NexusProtectionService::Get().IsAllowed(browser()->profile(),
+                                                      "phish.example"));
+  // The exception belongs to the profile that chose it, not to the browser.
+  EXPECT_FALSE(NexusProtectionService::Get().IsAllowed(
+      browser()->profile()->GetPrimaryOTRProfile(/*create_if_needed=*/true),
+      "phish.example"));
+
+  EXPECT_TRUE(content::NavigateToURL(tab(), blocked));
   NexusProtectionService::Get().SetListForTesting("");
 }
 
@@ -743,7 +800,8 @@ class NexusAccountBrowserTest : public NexusBrowserTest {
       const std::string n = base::NumberToString(token_bodies_.size());
       std::string claims;
       base::Base64UrlEncode(
-          R"({"sub":"u-1","email":"ala@example.com","name":"Ala"})",
+          base::StrCat({R"({"sub":"u-1","email":"ala@example.com",)",
+                        R"("name":"Ala","nonce":")", nonce_, "\"}"}),
           base::Base64UrlEncodePolicy::OMIT_PADDING, &claims);
       response->set_content(base::StrCat(
           {R"({"access_token":"at-)", n,
@@ -800,6 +858,9 @@ class NexusAccountBrowserTest : public NexusBrowserTest {
   bool refuse_facade_ = false;
   bool fail_refresh_ = false;
   bool refuse_refresh_ = false;
+  // Nonce of the last authorize request; the id_token of the token endpoint
+  // echoes it, as the real provider does. Set before the callback is opened.
+  std::string nonce_;
   std::string api_auth_;
   std::string policy_auth_;
   std::string policy_answer_ =
@@ -820,6 +881,7 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, SignsInWithTheNexusAccount) {
   EXPECT_EQ(authorize.path(), "/oauth/authorize");
   std::string state;
   ASSERT_TRUE(net::GetValueForKeyInQuery(authorize, "state", &state));
+  ASSERT_TRUE(net::GetValueForKeyInQuery(authorize, "nonce", &nonce_));
   std::string client;
   ASSERT_TRUE(net::GetValueForKeyInQuery(authorize, "client_id", &client));
   EXPECT_EQ(client, kNexusClientId);
@@ -896,6 +958,8 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, AppliesProfilePolicies) {
   std::string state;
   ASSERT_TRUE(
       net::GetValueForKeyInQuery(tab->GetLastCommittedURL(), "state", &state));
+  ASSERT_TRUE(
+      net::GetValueForKeyInQuery(tab->GetLastCommittedURL(), "nonce", &nonce_));
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(),
       GURL(base::StrCat(
@@ -945,6 +1009,8 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest,
   std::string state;
   ASSERT_TRUE(
       net::GetValueForKeyInQuery(tab->GetLastCommittedURL(), "state", &state));
+  ASSERT_TRUE(
+      net::GetValueForKeyInQuery(tab->GetLastCommittedURL(), "nonce", &nonce_));
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(),
       GURL(base::StrCat(
@@ -1004,6 +1070,116 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest,
                          Issuer())),
             true);
   EXPECT_EQ(api_auth_, "Bearer t");
+}
+
+// The clock the hours of access are read from: Monday 12 October 2026 in the
+// time zone of the machine.
+base::Time g_access_now;
+base::Time AccessNow() {
+  return g_access_now;
+}
+
+// ADR-0060: a child's profile opens pages only in the hours the parent set.
+class NexusAccessWindowBrowserTest : public NexusBrowserTest {
+ protected:
+  content::WebContents* tab() {
+    return browser()->tab_strip_model()->GetActiveWebContents();
+  }
+
+  void SetClock(int hour, int minute) {
+    base::Time::Exploded exploded = {};
+    exploded.year = 2026;
+    exploded.month = 10;
+    exploded.day_of_month = 12;
+    exploded.day_of_week = 1;
+    exploded.hour = hour;
+    exploded.minute = minute;
+    ASSERT_TRUE(base::Time::FromLocalExploded(exploded, &g_access_now));
+  }
+
+  void ApplyAnswer(const char* answer) {
+    ProfilePolicyProvider* provider =
+        ProfilePolicyProvider::ForProfile(browser()->GetProfile()->GetPath());
+    ASSERT_TRUE(provider);
+    std::optional<ProfilePolicy> policy =
+        ParseProfilePolicy(*base::JSONReader::Read(answer));
+    ASSERT_TRUE(policy);
+    provider->Apply(*policy);
+  }
+
+  // The next opening that the page of the blocked hours carries.
+  base::Time NextOpening() {
+    std::string next;
+    int64_t milliseconds = 0;
+    EXPECT_TRUE(net::GetValueForKeyInQuery(tab()->GetLastCommittedURL(),
+                                           "next", &next));
+    EXPECT_TRUE(base::StringToInt64(next, &milliseconds));
+    return base::Time::FromMillisecondsSinceUnixEpoch(milliseconds);
+  }
+
+  // Starts a navigation to `url` and waits until the tab shows the page of
+  // the blocked hours.
+  void NavigateToBlockedPage(const GURL& url) {
+    tab()->GetController().LoadURL(url, content::Referrer(),
+                                   ui::PAGE_TRANSITION_TYPED, std::string());
+    ASSERT_TRUE(base::test::RunUntil([&] {
+      return tab()->GetLastCommittedURL().host() == kNexusAccessBlockedHost &&
+             !tab()->IsLoading();
+    }));
+  }
+};
+
+constexpr char kWeekdayAfternoons[] =
+    R"({"kind":"family","organization":null,"policies":{},
+        "access_windows":[
+          {"days":[1,2,3,4,5],"from":"15:00","to":"20:00"}]})";
+
+IN_PROC_BROWSER_TEST_F(NexusAccessWindowBrowserTest,
+                       BlocksNavigationsOutOfHours) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  base::subtle::ScopedTimeClockOverrides clock(&AccessNow, nullptr, nullptr);
+  const GURL page =
+      embedded_test_server()->GetURL("school.example", "/title2.html");
+
+  // Monday 16:00 is inside the hours.
+  ASSERT_NO_FATAL_FAILURE(SetClock(16, 0));
+  ASSERT_NO_FATAL_FAILURE(ApplyAnswer(kWeekdayAfternoons));
+  EXPECT_TRUE(content::NavigateToURL(tab(), page));
+
+  // Monday 10:00 is not: the tab shows the page of the blocked hours, which
+  // carries the next opening (Monday 15:00).
+  ASSERT_NO_FATAL_FAILURE(SetClock(10, 0));
+  ASSERT_NO_FATAL_FAILURE(NavigateToBlockedPage(page));
+  base::Time::Exploded opening = {};
+  NextOpening().LocalExplode(&opening);
+  EXPECT_EQ(opening.day_of_month, 12);
+  EXPECT_EQ(opening.hour, 15);
+  EXPECT_EQ(opening.minute, 0);
+
+  // The Nexus pages stay reachable.
+  EXPECT_TRUE(content::NavigateToURL(tab(), GURL("chrome://nexus-newtab/")));
+
+  // The parent removes the hours: the next answer has none.
+  ASSERT_NO_FATAL_FAILURE(ApplyAnswer(
+      R"({"kind":"family","organization":null,"policies":{}})"));
+  EXPECT_TRUE(content::NavigateToURL(tab(), page));
+}
+
+// A redirect is checked too: the address the page redirects to is blocked
+// out of hours as well, and after the last window of the day the next opening
+// is the next day's.
+IN_PROC_BROWSER_TEST_F(NexusAccessWindowBrowserTest,
+                       BlocksARedirectAfterTheLastWindowOfTheDay) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  base::subtle::ScopedTimeClockOverrides clock(&AccessNow, nullptr, nullptr);
+  ASSERT_NO_FATAL_FAILURE(SetClock(21, 0));
+  ASSERT_NO_FATAL_FAILURE(ApplyAnswer(kWeekdayAfternoons));
+  ASSERT_NO_FATAL_FAILURE(NavigateToBlockedPage(embedded_test_server()->GetURL(
+      "school.example", "/server-redirect?/title2.html")));
+  base::Time::Exploded opening = {};
+  NextOpening().LocalExplode(&opening);
+  EXPECT_EQ(opening.day_of_month, 13);
+  EXPECT_EQ(opening.hour, 15);
 }
 
 }  // namespace

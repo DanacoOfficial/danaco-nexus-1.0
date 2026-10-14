@@ -85,7 +85,7 @@ index 9d178b03b2be3a2253f1eb87a943e8bdb64edefc..239700b1adf5fd40555fdf7e57f400a2
 +    return;
 +  }
 +  AutocompleteMatch match(this, kNexusAskRelevance, false,
-+                          AutocompleteMatchType::SEARCH_OTHER_ENGINE);
++                          omnibox::AutocompleteMatchType::kSearchOtherEngine);
 +  match.destination_url = destination;
 +  match.fill_into_edit = input.text();
 +  match.contents = text;

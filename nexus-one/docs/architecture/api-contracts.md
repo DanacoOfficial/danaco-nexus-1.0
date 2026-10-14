@@ -1,127 +1,147 @@
-# Kontrakty API
+# Nexus One — Kontrakty API
 
-> **Stan od 1.10.2026 (ADR-0041, ADR-0043, ADR-0045):** asystent, pliki i kalendarz przeglądarka bierze
-> z API Danaco Nexus — kontrakt `docs/integracje/nexus-one.md` w repozytorium Nexusa (OIDC
-> `nexus-one-desktop`, `/api/conversations`, `/api/runs/{id}/events`, `/api/cloud/*`,
-> `/api/nexus-one/*`), sprawdzany na żywo przez `infrastruktura/e2e/nexus-staging-smoke.py`. Usługi
-> `nexus-cloud` i `nexus-copilot` są wycofane; ich specyfikacje poniżej mają znaczenie historyczne.
-> Nexus One Account zostaje: fasada OAuth/Gaia dla Chromium, wymiana tokenu Nexusa (RFC 8693), Sync.
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-Źródłem prawdy są specyfikacje OpenAPI 3.1 generowane z kodu NestJS i trzymane w repozytoriach:
-`sync/apps/api/openapi.json`, `chmura/apps/api/openapi.json`,
-`asystent/apps/api/openapi.json` (strumień SSE jako `text/event-stream`). Test kontraktu w każdej
-usłudze porównuje plik z kodem, a CI sprawdza, że nie ma niezatwierdzonej różnicy (Account publikuje też
-plik jako artefakt `openapi`). Serwer aktualizacji mówi protokołem Omaha 4 (`infrastruktura/update-server`, ADR-0029).
-Ten dokument opisuje zasady i przegląd zasobów; szczegóły pól — w tych specyfikacjach.
+**Informacje szczegółowe dokumentu:**
 
-## Zasady wspólne
+| | |
+|---|---|
+| **Tytuł** | Kontrakty API |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Odbiorcy** | deweloper · tester · zespół Nexusa · zespół Nexus Home |
+| **Przeznaczenie** | Zbiera zasady wspólne i przegląd punktów API usług Nexus One oraz punktów usług Nexusa i Nexus Home, z których korzysta przeglądarka. |
+| **Zakres** | zasady wspólne, fasada konta Gaia, Sync, punkty wewnętrzne, serwer aktualizacji, punkty Nexusa i Nexus Home używane przez Nexus One, mostek WebUI |
+| **Poza zakresem** | pola żądań i odpowiedzi — specyfikacja OpenAPI `sync/apps/api/openapi.json` i kontrakty repozytoriów Nexusa oraz Nexus Home |
+| **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
+| **Dokumenty powiązane** | [Architektura techniczna](technical-architecture.md) · [Diagramy sekwencji](sequences.md) · [Konta wyłącznie w Nexus Home](../adr/0051-accounts-only-in-nexus-home.md) · [Usługi Danaco Nexus dla Nexus One](../integration/nexus-przedsionek.md) |
+| **Źródła normatywne** | `sync/apps/api/openapi.json` · `sync/apps/api/src/oauth/oauth.controller.ts` · `sync/apps/api/src/sync/internal.controller.ts` · `infrastruktura/update-server/src/server.ts` · umowa kont (`umowy/konta/openapi.yaml`) |
+| **Zasada nadrzędna** | Źródłem prawdy są specyfikacje OpenAPI 3.1 generowane z kodu i umowy kont; ten dokument opisuje zasady i przegląd, a nie pola. |
+
+---
+
+## Spis treści
+
+1. [Zasady wspólne](#1-zasady-wspólne)
+2. [Fasada konta (`account-api`, port `PORT`)](#2-fasada-konta-account-api-port-port)
+3. [Sync (`account-sync`, port `SYNC_PORT`)](#3-sync-account-sync-port-sync_port)
+4. [Punkty wewnętrzne (`/wewnetrzne/*`, wołane przez Nexus Home)](#4-punkty-wewnętrzne-wewnetrzne-wołane-przez-nexus-home)
+5. [Serwer aktualizacji (`update-server`)](#5-serwer-aktualizacji-update-server)
+6. [Punkty usług zewnętrznych używane przez przeglądarkę](#6-punkty-usług-zewnętrznych-używane-przez-przeglądarkę)
+7. [Mostek WebUI i przeglądarki (wiadomości `chrome.send`)](#7-mostek-webui-i-przeglądarki-wiadomości-chromesend)
+
+---
+
+## 1. Zasady wspólne
 
 | Zasada | Reguła |
 |---|---|
-| Wersjonowanie | prefiks `/v1`; zmiana łamiąca = nowa wersja; pola dodawane nie łamią kontraktu |
-| Uwierzytelnianie | `Authorization: Bearer <JWT EdDSA>`; `aud` = `account`, `sync`, `cloud`, `assistant` |
-| Błędy | `application/problem+json` (RFC 9457): `type`, `title`, `status`, `detail`, `instance`, `code`, `traceId`; błędy walidacji w `errors[]` (`pointer`, `detail`) |
-| Paginacja | kursorowa: `?cursor=&limit=` (max 100), odpowiedź `{items, nextCursor}` |
-| Idempotencja | `Idempotency-Key` dla POST tworzących zasoby płatne i uploadów |
-| Limity | nagłówki `RateLimit-Policy`, `RateLimit` (draft IETF), `Retry-After` przy 429 |
-| CSRF | portale: ciasteczko refresh `SameSite=Strict` + nagłówek `X-CSRF-Token` (double submit, HMAC z sesją) dla `/v1/auth/refresh` i `/v1/auth/logout` |
+| Specyfikacja | OpenAPI 3.1 generowane z kodu NestJS (`pnpm openapi`) do `sync/apps/api/openapi.json`; `contract.test.ts` sprawdza zgodność odpowiedzi ze schematami; serwer aktualizacji mówi protokołem Omaha 4 ([Serwer aktualizacji](../adr/0029-update-server.md)) |
+| Uwierzytelnianie | `Authorization: Bearer <JWT>`; fasada akceptuje `OAuth <token>` w `userinfo` (nagłówek Gaia); tokeny Home (ES256, `aud` `nexus-one-sync`, zakres `nexus.sync`) w Sync |
+| Błędy | `application/problem+json` (RFC 9457): `type`, `title`, `status`, `detail`, `instance`, `code`, `traceId`; punkty OAuth odpowiadają błędami RFC 6749 (`error`, `error_description`) |
+| Limity | limity żądań na punkt (Valkey), nagłówek `Retry-After` przy 429 |
 | Czas | ISO 8601 UTC |
-| Klienci | generowani z OpenAPI (`openapi-typescript`), nigdy pisani ręcznie |
+| Trasy wewnętrzne | `/wewnetrzne/*` dostępne tylko z pętli zwrotnej; brama zwraca 404 z zewnątrz |
 
-## Account API (`https://account.<domena>`)
+---
 
-> Od ADR-0051 konta, hasła, MFA, passkeys, SSO, plany, poczta i portal są w Nexus Home (umowa kont:
-> repozytorium główne, `umowy/konta`). W Account API zostają: `/oauth2/*` i `/v1/accountcapabilities:batchGet`
-> (fasada Gaia z wymianą tokenu Home), `/.well-known/jwks.json`, `/v1/me/sync`, `/v1/me/family/*`,
-> `/health/*` oraz Sync na osobnym porcie. Pozostałe wiersze poniżej opisują stan sprzed ADR-0051.
+## 2. Fasada konta (`account-api`, port `PORT`)
 
 | Metoda i ścieżka | Opis |
 |---|---|
-| `POST /v1/auth/register` | rejestracja e-mail + hasło, wysyła link weryfikacyjny |
-| `POST /v1/auth/verify-email` | potwierdzenie tokenem |
-| `POST /v1/auth/login` | hasło → tokeny albo wyzwanie MFA |
-| `POST /v1/auth/mfa/totp` | weryfikacja TOTP lub kodu zapasowego |
-| `POST /v1/auth/mfa/webauthn/options`, `/verify` | passkey jako drugi składnik |
-| `POST /v1/auth/passkeys/login/options`, `/verify` | logowanie bez hasła |
-| `POST /v1/auth/refresh` | rotacja refresh tokenu |
-| `POST /v1/auth/logout` | unieważnienie sesji |
-| `POST /v1/auth/password/forgot`, `/reset` | reset hasła |
-| `GET /v1/auth/oidc/{provider}/authorize`, `GET /v1/auth/oidc/{provider}/callback` | Google, Microsoft, Apple, GitHub, OIDC organizacji |
-| `GET /v1/auth/saml/{orgId}/login`, `POST /v1/auth/saml/{orgId}/acs`, `GET /v1/auth/saml/{orgId}/metadata` | SAML 2.0 |
-| `GET /v1/auth/sso/discover?email=` | wykrycie SSO po domenie |
-| `GET /.well-known/jwks.json` | klucze publiczne |
-| `GET /oauth2/authorize` | autoryzacja klienta przeglądarki (PKCE, ADR-0019) |
-| `POST /oauth2/v4/token` | `authorization_code` / `refresh_token`, odpowiedź w formacie Gaia |
-| `GET /oauth2/v1/userinfo`, `GET /oauth2/v2/tokeninfo`, `POST /oauth2/revoke` | dane konta i token dla `IdentityManager` |
-| `GET/PATCH /v1/me` | profil |
-| `PUT/DELETE /v1/me/avatar` | avatar (multipart) |
-| `POST /v1/me/password` | zmiana hasła |
-| `POST /v1/me/mfa/totp/setup`, `/confirm`, `DELETE /v1/me/mfa/totp` | TOTP |
-| `POST /v1/me/mfa/backup-codes` | nowe kody zapasowe |
-| `POST /v1/me/passkeys/options`, `POST /v1/me/passkeys`, `GET /v1/me/passkeys`, `PATCH/DELETE /v1/me/passkeys/{id}` | passkeys |
-| `GET /v1/me/sessions`, `DELETE /v1/me/sessions/{id}`, `DELETE /v1/me/sessions` | sesje |
-| `GET /v1/me/devices`, `DELETE /v1/me/devices/{id}` | urządzenia |
-| `GET /v1/me/subscription`, `POST /v1/me/subscription/checkout`, `POST /v1/me/subscription/portal` | subskrypcja |
-| `POST /v1/billing/webhooks/{provider}` | webhook dostawcy płatności (podpis HMAC) |
-| `GET /v1/plans` | plany i limity |
-| `GET /v1/me/audit` | historia zdarzeń bezpieczeństwa |
-| `POST /v1/me/export`, `GET /v1/me/export/{id}` | eksport RODO |
-| `POST /v1/me/deletion`, `DELETE /v1/me/deletion` | usunięcie konta z karencją / anulowanie |
-| `GET /v1/internal/accounts/{id}/entitlements` | limity planu dla usług (token usługowy) |
-| `GET /health/live`, `/health/ready`, `/metrics` | operacyjne |
+| `GET /.well-known/jwks.json` | klucze publiczne fasady |
+| `POST /oauth2/v4/token` | wymiana tokenu Home (RFC 8693: `subject_token`, `actor_token` z `id_token`) i `refresh_token`; odpowiedź w formacie Gaia |
+| `GET /oauth2/v1/userinfo` | dane konta dla `IdentityManager` (Bearer i `OAuth`) |
+| `GET /oauth2/v2/tokeninfo` | informacje o tokenie dostępu |
+| `POST /oauth2/revoke` | unieważnienie tokenu odświeżania |
+| `POST /v1/accountcapabilities::batchGet` | możliwości konta dla Chromium (wyłączony z OpenAPI) |
+| `POST /oauth2/backchannel-logout` | wylogowanie jednokrotne zgłoszone przez Home ([Odbiorca wylogowania jednokrotnego w Sync](../adr/0063-backchannel-logout-receiver-in-sync.md)) |
+| `GET /v1/me/sync`, `DELETE /v1/me/sync` | widok i czyszczenie danych Sync konta (zakres `nexus.account`) |
+| `POST /v1/me/family/invites`, `POST /v1/me/family/accept`, `PUT /v1/me/family/children/{childId}/filter`, `DELETE /v1/me/family/children/{childId}` | dawny panel rodzica: odpowiedź 410 `family_moved` |
+| `GET /v1/me/family/children`, `GET /v1/me/family/parents` | pusty stan |
+| `GET /health/live`, `GET /health/ready` | kontrola zdrowia |
 
-## Sync API (`https://sync.<domena>`)
+---
+
+## 3. Sync (`account-sync`, port `SYNC_PORT`)
 
 | Metoda i ścieżka | Opis |
 |---|---|
-| `POST /chrome-sync/command/?client=…&client_id=…` | `ClientToServerMessage` → `ClientToServerResponse` (protobuf, `application/octet-stream`); ścieżkę `/command/` dokleja `components/sync/engine/sync_manager_impl.cc` do `sync_url` |
-| `GET /v1/sync/status` | statystyki danych konta (liczba elementów per typ) — dla portalu |
-| `DELETE /v1/sync/data` | wyczyszczenie danych z portalu |
+| `POST /chrome-sync/command/?client=…&client_id=…` | `ClientToServerMessage` i `ClientToServerResponse` (protobuf, `application/octet-stream`); ścieżkę `/command/` dokleja silnik Sync do `sync_url` |
+| `GET /health/ready` | kontrola zdrowia (baza i Valkey) |
 
-## Cloud API (`https://cloud.<domena>`)
+---
 
-| Metoda i ścieżka | Opis |
-|---|---|
-| `POST /v1/uploads`, `HEAD/PATCH/DELETE /v1/uploads/{id}` | tus 1.0 (Core, Creation, Termination, Expiration) |
-| `GET /v1/nodes/{id}/children`, `GET /v1/nodes/root` | przeglądanie |
-| `POST /v1/folders` | nowy folder |
-| `PATCH /v1/nodes/{id}` | zmiana nazwy, przeniesienie |
-| `GET /v1/files/{id}/content` | pobranie (Range) |
-| `GET /v1/files/{id}/versions`, `POST /v1/files/{id}/versions/{versionId}/restore` | wersje |
-| `DELETE /v1/nodes/{id}` | do kosza |
-| `GET /v1/trash`, `POST /v1/trash/{id}/restore`, `DELETE /v1/trash/{id}`, `DELETE /v1/trash` | kosz |
-| `POST /v1/nodes/{id}/shares`, `GET /v1/nodes/{id}/shares`, `DELETE /v1/shares/{id}` | udostępnianie |
-| `GET /v1/public/shares/{token}`, `POST /v1/public/shares/{token}/unlock`, `GET /v1/public/shares/{token}/items`, `GET /v1/public/shares/{token}/files/{fileId}/content`, `PUT …/files/{fileId}/content` (link `edit`, ADR-0037) | dostęp przez link |
-| `GET /v1/usage` | zajętość i limit |
-| `POST /v1/backups`, `GET /v1/backups`, `GET /v1/backups/{id}/content`, `DELETE /v1/backups/{id}` | kopie profilu |
-| `POST /v1/internal/avatars` | upload avatara przez Account (token usługowy) |
+## 4. Punkty wewnętrzne (`/wewnetrzne/*`, wołane przez Nexus Home)
 
-## Assistant API (`https://assistant.<domena>`)
-
-| Metoda i ścieżka | Opis |
-|---|---|
-| `GET /v1/assistant/models` | dostępne modele (serwerowe + z kluczy użytkownika) |
-| `POST /v1/assistant/chat` | czat, odpowiedź `text/event-stream`: `meta`, `delta`, `error`, `done` |
-| `POST /v1/assistant/tasks/{summarize|translate|explain}` | zadania na przekazanej treści (strumień) |
-| `POST /v1/assistant/documents` | analiza dokumentu (PDF, DOCX, TXT, MD) |
-| `GET/POST /v1/assistant/conversations`, `GET/PATCH/DELETE /v1/assistant/conversations/{id}` | historia |
-| `GET/POST /v1/assistant/provider-keys`, `DELETE /v1/assistant/provider-keys/{id}` | własne klucze |
-| `GET /v1/assistant/usage` | zużycie w okresie |
-
-## Update Server (`https://update.<domena>`)
-
-| Metoda i ścieżka | Opis |
-|---|---|
-| `POST /service/update2/json` | Omaha 4: `updatecheck`, `event`, `ping`; odpowiedź z podpisem CUP (`X-Cup-Server-Proof`) |
-| `GET /v1/releases`, `POST /v1/releases`, `PATCH /v1/releases/{id}` | zarządzanie wydaniami (token CI) |
-| `GET /linux/apt/…`, `GET /linux/rpm/…` | repozytoria pakietów (statyczne, podpis GPG) |
-
-## Interfejsy Mojo przeglądarki (WebUI ↔ proces przeglądarki)
-
-| Interfejs | Plik | Metody (skrót) |
+| Metoda i ścieżka | Nagłówek sekretu | Opis |
 |---|---|---|
-| `nexus.mojom.AccountPageHandler` | `nexus/browser/ui/webui/account/account.mojom` | `GetAccountState`, `StartSignIn`, `SignOut`, `OpenAccountPortal` |
-| `nexus.mojom.AssistantPageHandler` | `nexus/browser/ui/webui/assistant/assistant.mojom` | `ExtractActivePageContent`, `GetSettings`, `SetSettings`, `SaveNoteToCollection` |
-| `nexus.mojom.WorkspacesPageHandler` | `nexus/browser/ui/webui/workspaces/workspaces.mojom` | `ListWorkspaces`, `SaveCurrentWindow`, `OpenWorkspace`, `DeleteWorkspace`, `RenameWorkspace` |
-| `nexus.mojom.CollectionsPageHandler` | `nexus/browser/ui/webui/collections/collections.mojom` | `ListCollections`, `CreateCollection`, `AddActiveTab`, `AddNote`, `RemoveItem` |
-| `nexus.mojom.CloudPageHandler` | `nexus/browser/ui/webui/cloud/cloud.mojom` | `GetAccessToken`, `UploadDownload`, `CreateProfileBackup` |
+| `POST /wewnetrzne/zdarzenia-konta` | `X-Nexus-Sekret` | zdarzenia konta Home: `konto_usuniete` (204) i `dane_ponad_plan_do_usuniecia` (200 `{ "wykonano": false }`) ([Brak opłaty subskrypcji a dane Sync](../adr/0071-lapse-of-payment-and-sync-data.md)) |
+| `POST /wewnetrzne/konta/{sub}/usun` | `X-Nexus-One-Sekret` | natychmiastowe usunięcie konta Nexus One ze wszystkimi danymi (204) ([Natychmiastowe usunięcie konta Nexus One](../adr/0070-immediate-account-erasure.md)) |
+| `GET /wewnetrzne/konta/{sub}/sync` | `X-Nexus-One-Sekret` | liczby elementów według typu i przeglądarki zarejestrowane w Sync (dla panelu konta Home) |
+| `DELETE /wewnetrzne/konta/{sub}/sync` | `X-Nexus-One-Sekret` | czyszczenie danych Sync na prośbę osoby (204) |
+
+---
+
+## 5. Serwer aktualizacji (`update-server`)
+
+| Metoda i ścieżka | Opis |
+|---|---|
+| `POST /service/update2/json` | Omaha 4: `updatecheck`, `event`, `ping`; odpowiedź z podpisem CUP (`X-Cup-Server-Proof`, `ETag`) |
+| `POST /cr/report` | raporty awarii aktualizatora |
+| `POST /log/` | dzienniki zdarzeń aktualizatora |
+| `GET /healthz` | stan |
+| `GET /protection/hosts.txt` | lista zagrożeń (ETag; 503 bez listy) |
+| `POST /protection/report` | zgłoszenie błędnie wpisanego hosta (tylko host zablokowany według bieżącej listy; inny host dostaje 422) |
+| `GET /repo/*`, `HEAD /repo/*` | pliki katalogu wydań: repozytoria pakietów apt i dnf, archiwa, instalatory Windows, plik APK Androida, katalog pobrań `wydania.json` (tylko pliki z katalogu repozytorium; pojedynczy zakres bajtów `Range`); do wydania Linuksa brama odpowiada 404 na ścieżki Linuksa ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../adr/0078-package-repository-not-public.md)) |
+
+---
+
+## 6. Punkty usług zewnętrznych używane przez przeglądarkę
+
+| Usługa | Punkt | Użycie |
+|---|---|---|
+| Nexus Home | `/.well-known/openid-configuration`, `/oauth/authorize`, `/oauth/token`, `/oauth/userinfo`, `/oauth/revoke`, `/oauth/end-session` | logowanie OIDC (klient `nexus-one-desktop`, PKCE S256) |
+| Nexus Home | `GET /api/dostep/ja`, `GET /api/dostep/konta/{sub}` | dostęp i plan konta (fasada i Sync) |
+| Nexus | `GET /api/nexus-one/uprawnienia` | plan i uprawnienia konta |
+| Nexus | `GET /api/nexus-one/zasady-profilu` | rodzaj profilu, zasady Chromium i `access_windows` ([Zasady profilu z konta Nexus jako zasady Chromium](../adr/0048-nexus-profile-policies.md), [Kontrola czasu u dziecka](../adr/0060-child-screen-time-control.md)) |
+| Nexus | `GET /api/nexus-one/katalog-zasad` | katalog zasad organizacji (generator szablonów) |
+| Nexus | `GET /api/nexus-one/kalendarz/nastepne` | następne wydarzenia (karta „Dziś w kalendarzu”) |
+| Nexus | `/api/conversations*`, `/api/runs/{id}/events` (SSE) | rozmowy asystenta |
+| Nexus | `/api/cloud/*` | pliki: lista, wyszukiwanie, pobieranie, wysyłanie, wersje, kosz, udostępnienia, edycja plików tekstowych |
+
+---
+
+## 7. Mostek WebUI i przeglądarki (wiadomości `chrome.send`)
+
+Strony WebUI wołają proces przeglądarki wiadomościami JSON obsługiwanymi przez `NexusBridgeHandler` (`przegladarka/browser/ui/webui/nexus_bridge_handler.cc`, typy po stronie TypeScript w
+`przegladarka/webui/src/browser-bridge.ts`); zakres `kThemeOnly` dostaje tylko motyw i język.
+
+| Wiadomość | Rola |
+|---|---|
+| `getServiceConfig`, `getAccessToken` | konfiguracja usług i tokeny dostępu na zasób |
+| `getActivePageContent`, `getActivePageFile`, `getOpenTabsContent` | treść i plik aktywnej karty, treść otwartych kart (tylko na żądanie użytkownika) |
+| `listDownloads`, `readDownload` | pobrania do zapisu w plikach Nexusa |
+| `getProfileKind`, `setProfileKind` | rodzaj profilu (tylko z profilu osobistego) |
+| `startSignIn`, `signOut`, `getSyncStatus` | logowanie, wylogowanie i stan synchronizacji |
+| `getDarkVariant`, `setDarkVariant`, `getLayout`, `setLayout`, `getProtection`, `setProtection`, `setGoogleSafeBrowsing`, `getDefaultBrowser`, `makeDefaultBrowser` | ustawienia wyglądu, układu, ochrony i przeglądarki domyślnej |
+| `listCollections`, `createCollection`, `addToCollection`, `removeFromCollection`, `deleteCollection`, `listWorkspaces`, `saveWorkspace`, `openWorkspace`, `renameWorkspace`, `deleteWorkspace` | kolekcje i przestrzenie robocze |
+| `topSites`, `search`, `queryHistory`, `deleteHistoryUrl`, `listShortcuts`, `addShortcut`, `removeShortcut`, `openUrl`, `openPanel` | nowa karta, historia, skróty, otwieranie adresów i paneli |
+| `showUI` | zgłoszenie gotowości strony panelu bocznego |
+
+---
+
+*Koniec dokumentu. Kontrakty API — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

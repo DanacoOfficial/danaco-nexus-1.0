@@ -3,12 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "End-to-end tests of the whole compose stack through the portal origin (F14)",
+  "description": "End-to-end tests of Nexus One against a Danaco Nexus stage: Home sign-in (PKCE), Sync, assistant and files through the Nexus API (F14)",
   "scripts": {
     "test": "xvfb-run -a -s '-screen 0 1400x900x24' playwright test"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "1.63.0"
   }
 }

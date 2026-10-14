@@ -43,9 +43,11 @@ const std::string* StringArg(const base::ListValue& args, size_t index) {
 
 NexusBridgeHandler::NexusBridgeHandler(
     std::unique_ptr<NexusBridgeDelegate> delegate,
-    base::DictValue service_config)
+    base::DictValue service_config,
+    NexusBridgeScope scope)
     : delegate_(std::move(delegate)),
-      service_config_(std::move(service_config)) {}
+      service_config_(std::move(service_config)),
+      scope_(scope) {}
 
 NexusBridgeHandler::~NexusBridgeHandler() = default;
 
@@ -64,9 +66,14 @@ void NexusBridgeHandler::RegisterMessages() {
         name, base::BindRepeating(&NexusBridgeHandler::Dispatch,
                                   base::Unretained(this), method));
   };
+  if (scope_ == NexusBridgeScope::kThemeOnly) {
+    add("getDarkVariant", &NexusBridgeHandler::HandleGetDarkVariant);
+    return;
+  }
   add("getServiceConfig", &NexusBridgeHandler::HandleGetServiceConfig);
   add("getAccessToken", &NexusBridgeHandler::HandleGetAccessToken);
   add("getActivePageContent", &NexusBridgeHandler::HandleGetActivePageContent);
+  add("getActivePageFile", &NexusBridgeHandler::HandleGetActivePageFile);
   add("getOpenTabsContent", &NexusBridgeHandler::HandleGetOpenTabsContent);
   add("openUrl", &NexusBridgeHandler::HandleOpenUrl);
   add("startSignIn", &NexusBridgeHandler::HandleStartSignIn);
@@ -101,6 +108,7 @@ void NexusBridgeHandler::RegisterMessages() {
   add("deleteHistoryUrl", &NexusBridgeHandler::HandleDeleteHistoryUrl);
   add("listWorkspaces", &NexusBridgeHandler::HandleListWorkspaces);
   add("saveWorkspace", &NexusBridgeHandler::HandleSaveWorkspace);
+  add("importWorkspace", &NexusBridgeHandler::HandleImportWorkspace);
   add("openWorkspace", &NexusBridgeHandler::HandleOpenWorkspace);
   add("renameWorkspace", &NexusBridgeHandler::HandleRenameWorkspace);
   add("deleteWorkspace", &NexusBridgeHandler::HandleDeleteWorkspace);
@@ -201,6 +209,38 @@ void NexusBridgeHandler::OnPageContent(base::Value callback_id,
   result.Set("title", std::move(content->title));
   result.Set("url", content->url.spec());
   result.Set("text", std::move(text));
+  result.Set("mimeType", std::move(content->mime_type));
+  Resolve(callback_id, base::Value(std::move(result)));
+}
+
+void NexusBridgeHandler::HandleGetActivePageFile(const base::ListValue& args) {
+  delegate_->ReadActivePageFile(
+      kMaxPdfBytes, base::BindOnce(&NexusBridgeHandler::OnActivePageFile,
+                                   weak_factory_.GetWeakPtr(), args[0].Clone()));
+}
+
+void NexusBridgeHandler::OnActivePageFile(
+    base::Value callback_id,
+    base::expected<ActiveFile, ActiveFileError> file) {
+  if (!file.has_value()) {
+    switch (file.error()) {
+      case ActiveFileError::kTooLarge:
+        Reject(callback_id, "file_too_large",
+               "The PDF is larger than the 20 MiB limit");
+        break;
+      case ActiveFileError::kNotPdf:
+        Reject(callback_id, "no_file", "The active tab shows no PDF");
+        break;
+      case ActiveFileError::kUnreadable:
+        Reject(callback_id, "no_file", "The PDF could not be read");
+        break;
+    }
+    return;
+  }
+  base::DictValue result;
+  result.Set("name", std::move(file->name));
+  result.Set("mimeType", std::move(file->mime_type));
+  result.Set("data", base::Base64Encode(file->data));
   Resolve(callback_id, base::Value(std::move(result)));
 }
 
@@ -646,6 +686,37 @@ void NexusBridgeHandler::HandleSaveWorkspace(const base::ListValue& args) {
     return;
   }
   Resolve(args[0], base::Value(std::move(*saved)));
+}
+
+// Restores a workspace from a profile backup: `[name, [{url, title, pinned}]]`.
+// The store keeps only web pages, so the same validation as for a saved
+// workspace applies; a workspace of that name is replaced.
+void NexusBridgeHandler::HandleImportWorkspace(const base::ListValue& args) {
+  const std::string* name = StringArg(args, 1);
+  const base::ListValue* tab_list =
+      args.size() > 2 && args[2].is_list() ? &args[2].GetList() : nullptr;
+  std::optional<base::DictValue> imported;
+  if (name && tab_list &&
+      tab_list->size() <= WorkspacesStore::kMaxTabsPerWorkspace) {
+    std::vector<WorkspacesStore::Tab> tabs;
+    for (const base::Value& entry : *tab_list) {
+      const base::DictValue* dict = entry.GetIfDict();
+      const std::string* spec = dict ? dict->FindString("url") : nullptr;
+      if (!spec || spec->size() > WorkspacesStore::kMaxUrlLength) {
+        continue;
+      }
+      const std::string* title = dict->FindString("title");
+      tabs.push_back({GURL(*spec), title ? *title : std::string(),
+                      dict->FindBool("pinned").value_or(false)});
+    }
+    imported = delegate_->Workspaces().Save(*name, tabs);
+  }
+  if (!imported) {
+    Reject(args[0], "invalid_request",
+           "Imported workspace needs a name and at least one web page");
+    return;
+  }
+  Resolve(args[0], base::Value(std::move(*imported)));
 }
 
 void NexusBridgeHandler::HandleOpenWorkspace(const base::ListValue& args) {

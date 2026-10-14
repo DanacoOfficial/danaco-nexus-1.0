@@ -1,242 +1,198 @@
-# Technical Architecture Document — Nexus One
+# Nexus One — Architektura techniczna
 
-| Pole | Wartość |
+| | |
 |---|---|
-| Wersja | 1.0 |
-| Data | 2026-09-29 |
-| Powiązane | `prd.md`, `data-model.md`, `api-contracts.md`, `sequences.md`, `../adr/` |
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## 0. Stan od 2026-10-01: Nexus One w pakiecie Danaco Nexus
+**Informacje szczegółowe dokumentu:**
 
-Decyzje właściciela (ADR-0041, ADR-0043) zmieniły podział usług: konto, asystent, pliki i
-kalendarz to usługi **Danaco Nexus** (jedno konto we wszystkich produktach), a nexus-one2 wdraża
-tylko usługi samej przeglądarki: fasadę konta Chromium (Gaia) z wymianą tokenu Nexusa na sesję
-Sync, serwer Sync i serwer aktualizacji (Omaha 4 + CUP, lista zagrożeń, repozytoria apt/dnf) —
-na `danaco-nexus` przez systemd + compose (ADR-0046). Usługi `nexus-cloud` i `nexus-copilot`
-oraz tryb lokalny asystenta są wycofane; rozdziały 1–2 opisują pierwotny projekt.
+| | |
+|---|---|
+| **Tytuł** | Architektura techniczna |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Odbiorcy** | deweloper · architekt · administrator usług |
+| **Przeznaczenie** | Opisuje architekturę Nexus One: kontekst systemu, kontenery, komponenty fasady konta, serwera Sync i przeglądarki, przekroje bezpieczeństwa, obserwowalności i wdrożenia. |
+| **Zakres** | kontekst systemu, kontenery, komponenty usług i przeglądarki, przekroje (bezpieczeństwo, obserwowalność, wdrożenie, wersjonowanie API) |
+| **Poza zakresem** | model danych — [Model danych usług](data-model.md); kontrakty API — [Kontrakty API](api-contracts.md); przebiegi — [Diagramy sekwencji](sequences.md) |
+| **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
+| **Dokumenty powiązane** | [Wymagania produktu](prd.md) · [Model danych usług](data-model.md) · [Kontrakty API](api-contracts.md) · [Diagramy sekwencji](sequences.md) · [Nexus One jako część pakietu połączonych aplikacji Nexus](../adr/0043-connected-nexus-suite.md) |
+| **Źródła normatywne** | `sync/apps/api/src/` · `infrastruktura/deploy/stos/compose.yaml` · `infrastruktura/update-server/src/` · `przegladarka/browser/` · `przegladarka/services/` |
+| **Zasada nadrzędna** | Nexus One jest klientem usług Nexusa i Nexus Home; własne usługi obejmują tylko Sync, punkty OAuth dla Chromium i serwer aktualizacji. |
+
+---
+
+## Spis treści
+
+1. [Kontekst systemu](#1-kontekst-systemu)
+2. [Kontenery](#2-kontenery)
+3. [Komponenty fasady konta i Sync (`sync/apps/api/src/`)](#3-komponenty-fasady-konta-i-sync-syncappsapisrc)
+4. [Komponenty serwera aktualizacji (`infrastruktura/update-server/src/`)](#4-komponenty-serwera-aktualizacji-infrastrukturaupdate-serversrc)
+5. [Komponenty przeglądarki (`przegladarka/`)](#5-komponenty-przeglądarki-przegladarka)
+6. [Przekroje](#6-przekroje)
+   - [6.1 Bezpieczeństwo](#61-bezpieczeństwo)
+   - [6.2 Obserwowalność](#62-obserwowalność)
+   - [6.3 Wdrożenie](#63-wdrożenie)
+   - [6.4 Wersjonowanie API](#64-wersjonowanie-api)
+
+---
+
+## 1. Kontekst systemu
+
+Nexus One należy do pakietu Danaco Nexus: konto, asystent, pliki i kalendarz to usługi Nexusa i Nexus Home, a Nexus One wdraża tylko usługi wynikające z protokołów Chromium: fasadę konta Gaia z wymianą
+tokenu Nexus Home na sesję Sync, serwer Sync i serwer aktualizacji (Omaha 4 z CUP, lista zagrożeń, pliki wydań: instalatory Windows, plik APK, repozytoria apt i dnf niepubliczne do wydania Linuksa) na serwerze `danaco-nexus` przez systemd i Docker Compose
+([Usługi na przedsionku i produkcji Danaco Nexus oraz jedno logowanie](../adr/0046-nexus-one2-staging-services.md)).
 
 ```mermaid
 flowchart LR
-  user([Użytkownik]) --> browser[Nexus One<br/>Chromium 154 + nakładka]
-  browser -- "OIDC PKCE, tokeny per zasób" --> oidc[Danaco Nexus<br/>OIDC]
-  browser -- "Bearer: rozmowy, SSE, pliki,<br/>kalendarz, zasady profilu" --> api[Danaco Nexus<br/>API]
-  browser -- "RFC 8693: token Nexusa → sesja Sync" --> facade[Nexus One Account<br/>fasada Gaia]
-  facade -- "JWKS" --> oidc
+  user([Użytkownik]) --> browser[Nexus One<br/>Chromium 156 + nakładka]
+  admin([Administrator IT]) -- "zasady GPO, plist, JSON; MSI" --> browser
+  browser -- "OIDC PKCE, tokeny na zasób" --> home[Nexus Home<br/>OIDC, dostęp, plany]
+  browser -- "Bearer: rozmowy, SSE, pliki,<br/>kalendarz, zasady profilu" --> api[Nexus<br/>API]
+  browser -- "RFC 8693: token Home → sesja Sync" --> facade[Nexus One<br/>fasada Gaia]
+  facade -- "JWKS, GET /api/dostep" --> home
   browser -- "protokół Chromium Sync" --> sync[Nexus One Sync]
   browser -- "Omaha 4 + CUP, lista zagrożeń" --> update[Serwer aktualizacji]
-  update --> repo[(Repozytoria apt / dnf<br/>podpis OpenPGP)]
-  api --> cloud[(Nextcloud konta)]
+  update --> repo[(Repozytoria apt i dnf<br/>podpis OpenPGP)]
+  home -- "usunięcie konta, zdarzenia konta,<br/>back-channel logout" --> sync
+  facade --> pg[(PostgreSQL 18)]
+  sync --> pg
+  facade --> vk[(Valkey)]
+  sync --> vk
+  api --> cloud[(Pliki konta)]
 ```
 
-Szczegóły kontraktu: `docs/integration/nexus-przedsionek.md` i kontrakt w repozytorium Nexusa
-(`docs/integracje/nexus-one.md`); przepływy przeglądarki: ADR-0045 (logowanie, dostęp stron
-WebUI do API), ADR-0046 (jedno logowanie z Sync), ADR-0047 (edycja plików, kalendarz),
-ADR-0048 (zasady profilu), ADR-0049 (`@nexus` w pasku adresu).
+Legenda: ramki to usługi, nawiasy okrągłe to magazyny, strzałki opisują protokoły. Szczegóły kontraktów: [Kontrakty API](api-contracts.md) oraz kontrakt `dokumentacja/integracje/nexus-one.md` w repozytorium Nexusa;
+przepływy przeglądarki: [Logowanie przeglądarki kontem Nexus (OIDC)](../adr/0045-nexus-oidc-in-the-browser.md), [Zasady profilu z konta Nexus jako zasady Chromium](../adr/0048-nexus-profile-policies.md),
+[„@nexus” w pasku adresu zamiast „@gemini”](../adr/0049-nexus-keyword-in-address-bar.md).
 
-## 1. Kontekst systemu (C4 poziom 1)
+---
 
-```mermaid
-C4Context
-  title Nexus One — kontekst systemu
-  Person(user, "Użytkownik", "Przegląda sieć, synchronizuje dane, korzysta z asystenta AI")
-  Person(admin, "Administrator IT", "Wdraża przeglądarkę i polityki w firmie")
-  System(nexus, "Nexus One", "Przeglądarka + usługi Account, Sync, Cloud, asystent AI")
-  System_Ext(idp, "Dostawcy tożsamości", "Google, Microsoft, Apple, GitHub, firmowe OIDC/SAML")
-  System_Ext(llm, "Dostawcy modeli AI", "OpenAI, Anthropic, Google Gemini, OpenRouter")
-  System_Ext(cws, "Chrome Web Store", "Rozszerzenia MV3")
-  System_Ext(pay, "Dostawca płatności", "Subskrypcje")
-  System_Ext(mail, "Serwer SMTP", "Wiadomości weryfikacyjne")
-  Rel(user, nexus, "Używa")
-  Rel(admin, nexus, "Konfiguruje polityki")
-  Rel(nexus, idp, "OIDC / SAML 2.0")
-  Rel(nexus, llm, "HTTPS, streaming")
-  Rel(nexus, cws, "Instalacja i aktualizacja rozszerzeń")
-  Rel(nexus, pay, "Webhooki, sesje płatności")
-  Rel(nexus, mail, "SMTP + STARTTLS")
-```
+## 2. Kontenery
 
-## 2. Kontenery (C4 poziom 2)
+Stos Docker Compose etapu (`infrastruktura/deploy/stos/compose.yaml`, projekt `nexus-one-<etap>`):
 
-```mermaid
-C4Container
-  title Nexus One — kontenery
-  Person(user, "Użytkownik")
-  System_Boundary(client, "Urządzenie użytkownika") {
-    Container(browser, "Nexus One Browser", "Chromium 154 + nakładka C++/TS", "Rama Views, WebUI Lit, silnik Sync, updater")
-    Container(ollama, "Ollama (opcjonalnie)", "Lokalny serwer modeli", "Tryb lokalny asystenta")
-  }
-  System_Boundary(cloud, "Nexus Cloud Platform (Kubernetes)") {
-    Container(edge, "Nginx Ingress", "Nginx", "TLS 1.3, CSP, limity, routing")
-    Container(portal, "Portale", "React + Tailwind (statyczne)", "Account, Cloud, asystent")
-    Container(account, "Account API", "NestJS", "Konta, auth, MFA, passkeys, SSO, sesje, subskrypcje")
-    Container(sync, "Sync API", "NestJS (nexus-account, osobny proces)", "Protokół Chromium Sync")
-    Container(files, "Cloud API", "NestJS", "Pliki, wersje, kosz, udostępnianie, backup")
-    Container(assistant, "Assistant API", "NestJS", "Brama modeli, SSE, historia rozmów")
-    Container(updates, "Update Server", "NestJS", "Omaha 4, CUP, kanały")
-    ContainerDb(pg, "PostgreSQL 18", "Baza", "Schematy: account, sync, cloud, assistant, updates")
-    ContainerDb(valkey, "Valkey 9", "Cache", "Limity, wyzwania WebAuthn, kolejki")
-    ContainerDb(s3, "Magazyn S3", "MinIO / S3", "Obiekty Cloud, avatary, paczki aktualizacji")
-    Container(clam, "ClamAV", "clamd", "Skanowanie uploadów")
-    Container(otel, "OpenTelemetry Collector", "OTLP", "Traces, metrics → Prometheus/Tempo")
-  }
-  Rel(user, browser, "Używa")
-  Rel(browser, edge, "HTTPS")
-  Rel(browser, ollama, "HTTP localhost")
-  Rel(edge, portal, "HTTP")
-  Rel(edge, account, "HTTP")
-  Rel(edge, sync, "HTTP (protobuf)")
-  Rel(edge, files, "HTTP")
-  Rel(edge, assistant, "HTTP (SSE)")
-  Rel(edge, updates, "HTTP")
-  Rel(account, pg, "SQL")
-  Rel(sync, pg, "SQL")
-  Rel(files, pg, "SQL")
-  Rel(assistant, pg, "SQL")
-  Rel(updates, pg, "SQL")
-  Rel(account, valkey, "RESP")
-  Rel(files, valkey, "RESP")
-  Rel(assistant, valkey, "RESP")
-  Rel(files, s3, "S3 API")
-  Rel(account, files, "Upload avatara (token usługowy)")
-  Rel(files, clam, "INSTREAM")
-```
+| Kontener | Obraz | Rola | Port etapu produkcji |
+|---|---|---|---|
+| `postgres` | `postgres:18-alpine` | baza schematów `account` i `sync` | wewnętrzny |
+| `valkey` | `valkey/valkey:8-alpine` | limity żądań, listy odrzuceń sesji, jednorazowość `jti` | wewnętrzny |
+| `account-api` | `nexus-account-api:<znacznik>` | fasada Gaia, punkty OAuth, JWKS | 8990 |
+| `account-sync` | `nexus-account-api:<znacznik>` | serwer Sync (osobny punkt wejścia `sync-main.ts`) | 8991 |
+| `update-server` | `nexus-update-server:<znacznik>` | Omaha 4 z CUP, lista zagrożeń, repozytoria pakietów | 8992 |
 
-## 3. Komponenty (C4 poziom 3)
+Brama Caddy platformy zdejmuje prefiks `/nexus-one2` i zwraca 404 na trasy `/wewnetrzne/*`; kontenery `account-api`, `account-sync`, `postgres`, `valkey` i `update-server` mają kontrolę zdrowia.
 
-### 3.1. Account API
+---
+
+## 3. Komponenty fasady konta i Sync (`sync/apps/api/src/`)
 
 ```mermaid
 flowchart LR
-  subgraph account["nexus-account (proces Account API)"]
-    auth["AuthModule<br/>hasło, OIDC, SAML, sesje"]
-    mfa["MfaModule<br/>TOTP, kody zapasowe"]
-    passkeys["PasskeysModule<br/>WebAuthn L3"]
-    tokens["TokensModule<br/>JWT EdDSA, JWKS, refresh"]
-    users["UsersModule<br/>profil, avatar, RODO"]
-    devices["DevicesModule<br/>urządzenia, sesje"]
-    billing["SubscriptionsModule<br/>plany, limity, dostawca płatności"]
-    audit["AuditModule<br/>zdarzenia bezpieczeństwa"]
-    rl["RateLimitModule<br/>Valkey, blokady"]
-    mail["MailModule<br/>SMTP"]
+  subgraph facade["account-api (main.ts)"]
+    oauth["oauth/<br/>token, userinfo, tokeninfo, revoke,<br/>accountcapabilities, back-channel logout"]
+    tokens["tokens/<br/>sesje, tokeny dostępu i odświeżania"]
+    keys["keys/<br/>klucze podpisu, JWKS"]
+    homec["home/<br/>klient Home, tożsamość, powiązania"]
+    syncdata["sync/sync-data.controller<br/>widok i czyszczenie danych"]
+    family["family/<br/>zaślepka: 410 i pusty stan"]
+    accounts["accounts/<br/>usunięcie konta"]
+    audit["audit/<br/>dziennik audytowy"]
   end
-  auth --> tokens
-  auth --> mfa
-  auth --> passkeys
-  auth --> audit
-  auth --> rl
-  users --> mail
-  users --> audit
-  devices --> tokens
-  billing --> users
+  subgraph syncp["account-sync (sync-main.ts)"]
+    ctrl["sync/sync.controller<br/>POST /chrome-sync/command"]
+    verifier["sync/home-token.verifier<br/>tokeny Home, plan"]
+    service["sync/sync.service<br/>COMMIT, GET_UPDATES, CLEAR_SERVER_DATA"]
+    internal["sync/internal.controller<br/>/wewnetrzne/*"]
+  end
+  oauth --> tokens
+  oauth --> homec
+  tokens --> keys
+  ctrl --> verifier
+  ctrl --> service
+  internal --> accounts
+  accounts --> audit
 ```
 
-### 3.2. Sync API
+Wspólny pakiet `sync/packages/service-kit` dostarcza konfigurację, błędy RFC 9457, logi `pino`, telemetrię, weryfikację JWT, limity, kontrolę zdrowia, OpenAPI i plany
+([Wspólny pakiet usług](../adr/0022-shared-service-kit.md)).
 
-```mermaid
-flowchart LR
-  req["POST /chrome-sync/command<br/>ClientToServerMessage"] --> guard["JwtGuard<br/>(JWKS lokalnie)"]
-  guard --> dispatcher["CommandDispatcher"]
-  dispatcher --> commit["CommitHandler<br/>wersje, konflikty"]
-  dispatcher --> updates["GetUpdatesHandler<br/>progress markers"]
-  dispatcher --> clear["ClearServerDataHandler"]
-  commit --> policy["EncryptionPolicy<br/>odrzuca jawne hasła"]
-  commit --> store["SyncEntityRepository<br/>PostgreSQL schemat sync"]
-  updates --> store
-  clear --> store
-```
+---
 
-### 3.3. Cloud API
+## 4. Komponenty serwera aktualizacji (`infrastruktura/update-server/src/`)
 
-```mermaid
-flowchart LR
-  upload["UploadsModule<br/>tus 1.0, multipart"] --> scan["ScanModule<br/>clamd INSTREAM"]
-  upload --> quota["QuotaModule<br/>limity planów"]
-  upload --> storage["StorageModule<br/>S3, SSE-C klucz konta"]
-  files["FilesModule<br/>drzewo, wersje, kosz"] --> storage
-  shares["SharesModule<br/>linki, uprawnienia, wygaśnięcie"] --> files
-  backups["BackupsModule<br/>kopie profilu"] --> storage
-  keys["KeysModule<br/>koperta KEK/DEK"] --> storage
-```
+| Plik | Rola |
+|---|---|
+| `server.ts`, `main.ts` | trasy: `POST /service/update2/json`, `POST /cr/report`, `POST /log/`, `GET /healthz`, `GET /protection/hosts.txt`, `POST /protection/report`, `GET /repo/*` |
+| `omaha.ts` | wybór wydania i odpowiedź Omaha 4 |
+| `cup.ts` | podpis CUP (`X-Cup-Server-Proof`, `ETag`) |
+| `threats.ts`, `update-threats.ts` | lista zagrożeń z otwartych źródeł i wyjątki |
+| `intake.ts` | przyjmowanie raportów awarii, dzienników i zgłoszeń listy zagrożeń |
+| `config.ts` | konfiguracja walidowana przy starcie |
 
-### 3.4. Assistant API
+---
 
-```mermaid
-flowchart LR
-  chat["ChatController<br/>SSE"] --> orchestrator["ChatOrchestrator<br/>kolejka, fallback, timeout"]
-  orchestrator --> registry["ProviderRegistry"]
-  registry --> openai["OpenAiProvider"]
-  registry --> anthropic["AnthropicProvider"]
-  registry --> gemini["GeminiProvider"]
-  registry --> ollama["OllamaProvider"]
-  registry --> openrouter["OpenRouterProvider"]
-  orchestrator --> keys["ProviderKeysService<br/>klucze użytkownika AES-GCM"]
-  orchestrator --> conv["ConversationsService<br/>historia"]
-  docs["DocumentsController<br/>PDF, DOCX, TXT"] --> extract["DocumentExtractor"]
-  extract --> orchestrator
-```
-
-### 3.5. Przeglądarka — komponenty Nexus w drzewie Chromium
+## 5. Komponenty przeglądarki (`przegladarka/`)
 
 ```mermaid
 flowchart TB
   subgraph browser_process["Proces przeglądarki"]
-    branding["//nexus/branding<br/>BRANDING, ikony, strings"]
-    account_svc["//nexus/browser/account<br/>NexusAccountService (KeyedService)"]
-    sync_cfg["//nexus/browser/sync<br/>przekierowanie Sync, logowanie"]
-    sidebar["//nexus/browser/ui/views/sidebar<br/>panele boczne"]
-    workspaces["//nexus/browser/workspaces<br/>WorkspaceService"]
-    assistant_b["//nexus/browser/assistant<br/>ekstrakcja treści, Mojo"]
-    cloud_b["//nexus/browser/cloud<br/>pobrania do Cloud, backup"]
-    color["//nexus/browser/ui/color<br/>mikser kolorów z tokenów"]
-    profiles["//nexus/browser/profiles<br/>typy profili"]
-    webui["//nexus/browser/ui/webui<br/>kontrolery WebUI"]
+    account["browser/account<br/>NexusAccountCore, klient OIDC, pieczętowanie tokenów"]
+    profiles["browser/profiles<br/>rodzaj profilu, ProfilePolicyProvider, godziny dostępu"]
+    protection["browser/protection<br/>lista zagrożeń, preferencje ochrony"]
+    collections["browser/collections i workspaces<br/>kolekcje i przestrzenie robocze (preferencje)"]
+    ui["browser/ui<br/>account, access, color, layout, protection,<br/>side_panel, signin, views, webui"]
+    services["services<br/>adresy usług, konfiguracja Gaia"]
   end
   subgraph renderer["Proces renderera (WebUI)"]
-    pages["//nexus/webui/*<br/>Lit + TypeScript"]
+    pages["webui/src/pages<br/>Lit i TypeScript"]
   end
-  pages -- Mojo --> webui
-  webui --> account_svc
-  webui --> workspaces
-  webui --> assistant_b
-  webui --> cloud_b
-  sync_cfg --> account_svc
-  sidebar --> webui
+  pages -- "chrome.send (mostek)" --> ui
+  ui --> account
+  ui --> profiles
+  ui --> protection
+  ui --> collections
+  account --> services
+  profiles --> account
 ```
 
-## 4. Przekroje
+Legenda: `browser/android` zawiera rdzeń konta, aktywności i skróty Androida ([Android — plan](../android-plan.md)); `app/` zawiera teksty i ikony wektorowe; `overrides/` i `patches/` zmieniają drzewo Chromium
+([Model nakładki na Chromium](../adr/0001-chromium-overlay-model.md)).
 
-### 4.1. Bezpieczeństwo
+---
 
-TLS 1.3 na Ingress, mTLS między usługami w klastrze (siatka usług opcjonalna — Linkerd), JWT EdDSA
-(ADR-0015), CSP (4.3a), szyfrowanie at rest: PostgreSQL (szyfrowanie wolumenów + kolumny wrażliwe
-AES-256-GCM kluczem z KEK), S3 SSE. Szczegóły: `docs/security/` (F10).
+## 6. Przekroje
 
-### 4.2. Obserwowalność
+### 6.1 Bezpieczeństwo
 
-OpenTelemetry SDK w każdej usłudze: traces (HTTP, SQL, Valkey, S3, dostawcy AI), metryki RED (rate, errors,
-duration) i biznesowe (logowania, commity sync, bajty uploadu, tokeny AI). Logi `pino` JSON z `trace_id`.
-Prometheus + Grafana + Tempo + Loki; alerty w `infrastruktura/monitoring/alerts.yaml`, kolektor
-`infrastruktura/monitoring/otel-collector.yaml`.
+TLS 1.3 na bramie, JWT ES256 Nexus Home weryfikowane przez JWKS, JWT EdDSA fasady ([Tokeny dostępu i sesje fasady konta](../adr/0015-auth-tokens.md)), CSP stron WebUI z Trusted Types, szyfrowanie sekretów w bazie
+kluczem `NEXUS_KEK`, szyfrowanie end-to-end danych wrażliwych Sync ([Szyfrowanie end-to-end w Sync](../adr/0021-sync-end-to-end-passphrase.md)). Szczegóły: [Model zagrożeń](../security/threat-model.md).
 
-### 4.3. Wdrożenie
+### 6.2 Obserwowalność
 
-Kubernetes (Helm chart `infrastruktura/helm/nexus`, instalowany przez Terraform), jeden Deployment na
-proces, HPA na CPU, PodDisruptionBudget, NetworkPolicy „deny all” z wyjątkami (ingress
-controller, DNS, porty zależności), migracje bazy jako Job przed wdrożeniem, przestrzeń nazw z
-Pod Security `restricted`.
-Lokalnie: Docker Compose albo stos natywny (ADR-0016). Przewodnik: `infrastruktura/docs/deployment.md`.
+OpenTelemetry w każdej usłudze: ślady (HTTP, SQL, Valkey), metryki RED (liczba, błędy, czas) i biznesowe (logowania, zatwierdzenia Sync). Logi `pino` w formacie JSON z `trace_id`. Alarmy o niedziałających
+adresach wysyła platforma (`danaco-sondy`); alarmy awarii trafiają na adres `support@danaco-nexus.pl`.
 
-Stan wobec projektu (30.09.2026): HPA skaluje tylko po CPU (bez opóźnienia p95 — wymaga adaptera
-metryk), chart nie serwuje portali. Walidacja: `helm lint` + `kubeconform -strict` (30/30).
+### 6.3 Wdrożenie
 
-### 4.3a. Nagłówki portali
+Systemd i Docker Compose na `danaco-nexus`, po jednym stosie na etap, za bramą Caddy platformy; wersje i promocje przez wspólne skrypty wydań ([Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md),
+[Wydania Nexus One przez lokalną bramkę skryptów wydań](../adr/0074-releases-through-the-local-gate.md)). Dawny wariant Kubernetes z Helm i Terraform oraz brama nginx usunięto 2026-10-11; historia zostaje w git.
 
-Portale to statyczne paczki (Vite) bez renderowania po stronie serwera, więc CSP jest stała:
-`script-src 'self'` bez nonce, `style-src 'self' 'unsafe-inline'` (style komponentów), `frame-ancestors
-'none'` (`infrastruktura/compose/portal-headers.conf`). API mają własną restrykcyjną CSP. Nonce dotyczy
-stron renderowanych przez serwer, których obecnie nie ma.
+### 6.4 Wersjonowanie API
 
-### 4.4. Wersjonowanie API
+Punkty konta mają prefiks `/v1` tam, gdzie wymaga tego protokół; punkty OAuth zachowują ścieżki Gaia (`/oauth2/...`). OpenAPI 3.1 generuje `pnpm openapi` do `sync/apps/api/openapi.json`, a test kontraktu pilnuje zgodności
+([Kontrakty API](api-contracts.md)).
 
-Ścieżka `/v1/…`; zmiany łamiące → `/v2`. OpenAPI 3.1 generowane z kodu (`pnpm openapi`), publikowane jako
-artefakt CI; klienci TypeScript generowani (`openapi-typescript` + `openapi-fetch`).
+---
+
+*Koniec dokumentu. Architektura techniczna — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

@@ -17,6 +17,7 @@ export const envSchema = z.object({
   INTAKE_DIR: z.string().min(1),
   /** Threat list served at /protection/hosts.txt, rebuilt daily by update-threats (ADR-0044). */
   THREAT_LIST_FILE: z.string().min(1).optional(),
+  THREAT_EXCEPTIONS_FILE: z.string().min(1).optional(),
   /** Signed apt repository served at /repo/ (infrastruktura/deploy/publish-packages.sh). */
   REPO_DIR: z.string().min(1).optional(),
 });

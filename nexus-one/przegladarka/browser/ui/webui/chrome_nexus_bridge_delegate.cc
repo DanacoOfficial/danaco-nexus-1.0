@@ -48,10 +48,18 @@
 #include "content/public/common/isolated_world_ids.h"
 #include "google_apis/google_api_keys.h"
 #include "mojo/public/cpp/bindings/callback_helpers.h"
+#include "net/base/net_errors.h"
+#include "net/cookies/site_for_cookies.h"
+#include "net/traffic_annotation/network_traffic_annotation.h"
 #include "nexus/browser/account/nexus_oidc.h"
 #include "nexus/browser/ui/account/nexus_account_service.h"
 #include "nexus/browser/ui/account/nexus_signin_navigation.h"
 #include "nexus/browser/ui/protection/nexus_protection.h"
+#include "net/http/http_response_headers.h"
+#include "services/network/public/cpp/resource_request.h"
+#include "services/network/public/cpp/simple_url_loader.h"
+#include "services/network/public/mojom/url_response_head.mojom.h"
+#include "url/origin.h"
 
 namespace nexus {
 
@@ -62,6 +70,27 @@ namespace {
 constexpr char16_t kExtractPageScript[] =
     u"({title: document.title, url: location.href,"
     u" text: document.body ? document.body.innerText : ''})";
+
+constexpr char kPdfMimeType[] = "application/pdf";
+
+constexpr net::NetworkTrafficAnnotationTag kActiveFileTrafficAnnotation =
+    net::DefineNetworkTrafficAnnotation("nexus_active_page_file", R"(
+      semantics {
+        sender: "Nexus One assistant"
+        description:
+          "Fetches again the PDF document shown in the active tab, so that it "
+          "can be given to the Nexus assistant: the PDF viewer does not "
+          "expose the document's text to the page."
+        trigger: "The user asks the assistant to work with the open PDF."
+        data: "None; the request is the one that opened the document."
+        destination: WEBSITE
+      }
+      policy {
+        cookies_allowed: YES
+        cookies_store: "user"
+        setting: "Only on the user's request in the assistant panel."
+        policy_exception_justification: "Not implemented."
+      })");
 
 std::optional<PageContent> ToPageContent(const base::Value& result) {
   const base::DictValue* dict = result.GetIfDict();
@@ -170,11 +199,66 @@ void ChromeNexusBridgeDelegate::GetActivePageContent(PageCallback callback) {
     std::move(callback).Run(std::nullopt);
     return;
   }
-  ExtractPage(*contents, base::BindOnce(
-                             [](PageCallback callback, base::Value result) {
-                               std::move(callback).Run(ToPageContent(result));
-                             },
-                             std::move(callback)));
+  ExtractPage(*contents,
+              base::BindOnce(
+                  [](PageCallback callback, std::string mime_type,
+                     base::Value result) {
+                    std::optional<PageContent> page = ToPageContent(result);
+                    if (page) {
+                      page->mime_type = std::move(mime_type);
+                    }
+                    std::move(callback).Run(std::move(page));
+                  },
+                  std::move(callback), contents->GetContentsMimeType()));
+}
+
+void ChromeNexusBridgeDelegate::ReadActivePageFile(int64_t max_bytes,
+                                                   FileCallback callback) {
+  BrowserWindowInterface* browser =
+      webui::GetBrowserWindowInterface(web_ui_->GetWebContents());
+  tabs::TabInterface* tab =
+      browser ? browser->GetActiveTabInterface() : nullptr;
+  content::WebContents* contents = tab ? tab->GetContents() : nullptr;
+  if (!contents || !contents->GetLastCommittedURL().SchemeIsHTTPOrHTTPS() ||
+      contents->GetContentsMimeType() != kPdfMimeType) {
+    std::move(callback).Run(base::unexpected(ActiveFileError::kNotPdf));
+    return;
+  }
+  const GURL url = contents->GetLastCommittedURL();
+  auto request = std::make_unique<network::ResourceRequest>();
+  request->url = url;
+  request->request_initiator = url::Origin::Create(url);
+  request->site_for_cookies = net::SiteForCookies::FromUrl(url);
+  request->credentials_mode = network::mojom::CredentialsMode::kInclude;
+  std::unique_ptr<network::SimpleURLLoader> loader =
+      network::SimpleURLLoader::Create(std::move(request),
+                                       kActiveFileTrafficAnnotation);
+  network::SimpleURLLoader* raw_loader = loader.get();
+  raw_loader->DownloadToString(
+      profile_->GetURLLoaderFactory().get(),
+      base::BindOnce(
+          [](std::unique_ptr<network::SimpleURLLoader> loader, GURL url,
+             FileCallback callback, std::optional<std::string> body) {
+            const network::mojom::URLResponseHead* head =
+                loader->ResponseInfo();
+            if (!body && loader->NetError() == net::ERR_INSUFFICIENT_RESOURCES) {
+              // The loader gives up on a body over the size limit.
+              std::move(callback).Run(
+                  base::unexpected(ActiveFileError::kTooLarge));
+              return;
+            }
+            if (!body || !head || !head->headers ||
+                head->headers->response_code() != 200) {
+              std::move(callback).Run(
+                  base::unexpected(ActiveFileError::kUnreadable));
+              return;
+            }
+            std::move(callback).Run(
+                ActiveFile{url.ExtractFileName(), kPdfMimeType,
+                           std::move(*body)});
+          },
+          std::move(loader), url, std::move(callback)),
+      static_cast<size_t>(max_bytes));
 }
 
 void ChromeNexusBridgeDelegate::GetOpenTabsContent(PagesCallback callback) {
@@ -479,7 +563,10 @@ bool ChromeNexusBridgeDelegate::CanUseGoogleSafeBrowsing() {
 }
 
 bool ChromeNexusBridgeDelegate::IsGoogleSafeBrowsingOn() {
-  return profile_->GetPrefs()->GetBoolean(prefs::kSafeBrowsingEnabled);
+  // Without a key Safe Browsing cannot work, so it is reported off even when a
+  // policy or an old profile has the preference set.
+  return CanUseGoogleSafeBrowsing() &&
+         profile_->GetPrefs()->GetBoolean(prefs::kSafeBrowsingEnabled);
 }
 
 void ChromeNexusBridgeDelegate::SetGoogleSafeBrowsing(bool on) {

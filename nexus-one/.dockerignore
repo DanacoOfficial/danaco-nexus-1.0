@@ -7,17 +7,6 @@
 !sync/pnpm-lock.yaml
 !sync/pnpm-workspace.yaml
 !sync/tsconfig.base.json
-!chmura/apps
-!chmura/package.json
-!chmura/pnpm-lock.yaml
-!chmura/pnpm-workspace.yaml
-!chmura/tsconfig.base.json
-!asystent/apps
-!asystent/packages
-!asystent/package.json
-!asystent/pnpm-lock.yaml
-!asystent/pnpm-workspace.yaml
-!asystent/tsconfig.base.json
 **/node_modules
 **/dist
 **/coverage

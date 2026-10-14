@@ -2,18 +2,18 @@ diff --git a/chrome/browser/search/search.cc b/chrome/browser/search/search.cc
 index 621d90a7410a4be975d3a8ff936f495b310670cf..11da46115696f5e387ffba40be0ec017c25afec7 100644
 --- a/chrome/browser/search/search.cc
 +++ b/chrome/browser/search/search.cc
-@@ -175,6 +175,11 @@ struct NewTabURLDetails {
- #if BUILDFLAG(IS_ANDROID)
-     const GURL local_url;
+@@ -191,6 +191,11 @@ struct NewTabURLDetails {
+       }
+     }
  #else
 +    // Nexus One: regular profiles open the Nexus new tab page (ADR-0030).
 +    if (profile) {
 +      return NewTabURLDetails(GURL("chrome://nexus-newtab/"),
 +                              NEW_TAB_URL_VALID);
 +    }
-     const bool default_is_google = DefaultSearchProviderIsGoogle(profile);
      const GURL local_url(default_is_google
                               ? chrome::ChromeUINewTabPageURLAsGURL()
+                              : GURL(chrome::kChromeUINewTabPageThirdPartyURL));
 diff --git a/chrome/browser/ui/startup/startup_tab_provider.cc b/chrome/browser/ui/startup/startup_tab_provider.cc
 index 0ce9c1210619b1cc1a6fca001c978ebf50519435..47acfa59aa237e3a77c8b81ee374877518f5f6aa 100644
 --- a/chrome/browser/ui/startup/startup_tab_provider.cc
@@ -30,3 +30,91 @@ index 0ce9c1210619b1cc1a6fca001c978ebf50519435..47acfa59aa237e3a77c8b81ee3748775
    return tabs;
  }
  
+diff --git a/chrome/browser/ui/startup/url_util.cc b/chrome/browser/ui/startup/url_util.cc
+index 2dd42fefa3899a4d32d50693a0536d834a61cee2..a0ad233011f47c4856964487f46b876458b7ee23 100644
+--- a/chrome/browser/ui/startup/url_util.cc
++++ b/chrome/browser/ui/startup/url_util.cc
+@@ -10,6 +10,7 @@
+ #include "chrome/common/webui_url_constants.h"
+ #include "content/public/browser/child_process_security_policy.h"
+ #include "content/public/common/url_constants.h"
++#include "net/base/url_util.h"
+ #include "url/gurl.h"
+ #include "url/url_constants.h"
+ 
+@@ -27,6 +28,25 @@ bool IsNestedOrInvalid(const GURL& url) {
+   return !url.is_valid() || url.SchemeIsFileSystem() || url.SchemeIsBlob();
+ }
+ 
++// Nexus One: the link "Open in Nexus One" of the Nexus app arrives as
++// nexus://nexus-newtab/?open=<address>, and patch 020 maps nexus:// to
++// chrome://. That page with that single parameter, holding an http(s) address,
++// is a valid launch URL; every other chrome:// page stays refused.
++bool IsNexusOpenLink(const GURL& url) {
++  if (!url.SchemeIs(content::kChromeUIScheme) || url.host() != "nexus-newtab" ||
++      url.path() != "/" || url.has_ref() || url.has_username() ||
++      url.has_password() || url.has_port()) {
++    return false;
++  }
++  net::QueryIterator query(url);
++  if (query.IsAtEnd() || query.GetKey() != "open") {
++    return false;
++  }
++  const GURL address(query.GetUnescapedValue());
++  query.Advance();
++  return query.IsAtEnd() && address.is_valid() && address.SchemeIsHTTPOrHTTPS();
++}
++
+ }  // namespace
+ 
+ bool ValidateLaunchUrlWebSafe(const GURL& url) {
+@@ -83,7 +103,7 @@ bool ValidateLaunchUrlWebUnsafe(const GURL& url) {
+   return policy->IsWebSafeScheme(url.GetScheme()) ||
+          url.SchemeIs(url::kFileScheme) || url_scheme_is_chrome ||
+          url_scheme_is_content || url_points_to_an_approved_settings_page ||
+-         url.spec() == url::kAboutBlankURL;
++         IsNexusOpenLink(url) || url.spec() == url::kAboutBlankURL;
+ }
+ 
+ }  // namespace startup
+diff --git a/chrome/browser/ui/startup/url_util_unittest.cc b/chrome/browser/ui/startup/url_util_unittest.cc
+index a403d4207a6dd0c41ba4f4d13915fd663858d600..e15eae2189c923bed6877d19b0c559df6a1597d9 100644
+--- a/chrome/browser/ui/startup/url_util_unittest.cc
++++ b/chrome/browser/ui/startup/url_util_unittest.cc
+@@ -52,6 +52,36 @@ TEST(UrlUtilTest, ValidateLaunchUrlWebUnsafe) {
+ #endif
+ }
+ 
++TEST(UrlUtilTest, ValidateLaunchUrlWebUnsafeAllowsOnlyTheNexusOpenLink) {
++  EXPECT_TRUE(ValidateLaunchUrlWebUnsafe(
++      GURL("chrome://nexus-newtab/?open=https%3A%2F%2Fexample.com%2Fa%3Fb")));
++  EXPECT_TRUE(ValidateLaunchUrlWebUnsafe(
++      GURL("chrome://nexus-newtab/?open=http%3A%2F%2Fexample.com")));
++
++  // Only the new tab page, only the "open" parameter, only web addresses.
++  EXPECT_FALSE(ValidateLaunchUrlWebUnsafe(GURL("chrome://nexus-newtab/")));
++  EXPECT_FALSE(ValidateLaunchUrlWebUnsafe(
++      GURL("chrome://nexus-settings/?open=https%3A%2F%2Fexample.com")));
++  EXPECT_FALSE(ValidateLaunchUrlWebUnsafe(
++      GURL("chrome://nexus-newtab/other?open=https%3A%2F%2Fexample.com")));
++  EXPECT_FALSE(ValidateLaunchUrlWebUnsafe(
++      GURL("chrome://nexus-newtab/?ask=https%3A%2F%2Fexample.com")));
++  EXPECT_FALSE(ValidateLaunchUrlWebUnsafe(
++      GURL("chrome://nexus-newtab/?open=https%3A%2F%2Fexample.com&ask=x")));
++  EXPECT_FALSE(ValidateLaunchUrlWebUnsafe(
++      GURL("chrome://nexus-newtab/?open=javascript%3Aalert(1)")));
++  EXPECT_FALSE(ValidateLaunchUrlWebUnsafe(
++      GURL("chrome://nexus-newtab/?open=chrome%3A%2F%2Fsettings")));
++  EXPECT_FALSE(ValidateLaunchUrlWebUnsafe(
++      GURL("chrome://nexus-newtab/?open=file%3A%2F%2F%2Ftmp%2Ftest")));
++  EXPECT_FALSE(ValidateLaunchUrlWebUnsafe(
++      GURL("chrome://nexus-newtab/?open=https%3A%2F%2Fexample.com#fragment")));
++
++  // A web page may not start it.
++  EXPECT_FALSE(ValidateLaunchUrlWebSafe(
++      GURL("chrome://nexus-newtab/?open=https%3A%2F%2Fexample.com")));
++}
++
+ TEST(UrlUtilTest, ValidateLaunchUrlWebSafe) {
+   // Standard WebSafe urls should be accepted.
+   EXPECT_TRUE(ValidateLaunchUrlWebSafe(GURL("http://google.com")));

@@ -1,5 +1,0 @@
-*                           @nexus-one/cloud
-/apps/api/src/crypto/       @nexus-one/cloud @nexus-one/security
-/apps/api/src/shares/       @nexus-one/cloud @nexus-one/security
-/apps/portal/               @nexus-one/cloud @nexus-one/web
-/.github/                   @nexus-one/devops

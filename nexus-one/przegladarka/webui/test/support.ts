@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import {
   BridgeError,
+  type ActiveFile,
   type BrowserBridge,
   type Collection,
   type DarkVariant,
@@ -27,6 +28,8 @@ export const CONFIG: ServiceConfig = {
   accountEmail: 'ala@nexus.test',
   organization: '',
   incognito: false,
+  version: '154.0.8037.1004',
+  updates: 'packages',
 };
 
 export const PAGE: PageContent = {
@@ -55,6 +58,11 @@ export class FakeBridge implements BrowserBridge {
     return `${audience}-token-${this.issued[audience]}`;
   });
   getActivePageContent = vi.fn(async () => this.page);
+  activeFile: ActiveFile | undefined;
+  getActivePageFile = vi.fn(async () => {
+    if (!this.activeFile) throw new BridgeError('no_file', 'No PDF');
+    return this.activeFile;
+  });
   openTabs: PageContent[] = [];
   getOpenTabsContent = vi.fn(async () => this.openTabs);
   openUrl = vi.fn(async (url: string) => {
@@ -133,6 +141,16 @@ export class FakeBridge implements BrowserBridge {
     workspace.updatedAt = '2026-09-30T10:00:00.000Z';
     return structuredClone(workspace);
   });
+  importWorkspace = vi.fn(async (name: string, tabs: Workspace['tabs']) => {
+    let workspace = this.workspaces.find((w) => w.name === name);
+    if (!workspace) {
+      workspace = { id: `w${++this.ids}`, name, updatedAt: '', tabs: [] };
+      this.workspaces.push(workspace);
+    }
+    workspace.tabs = structuredClone(tabs);
+    workspace.updatedAt = '2026-09-30T10:00:00.000Z';
+    return structuredClone(workspace);
+  });
   openWorkspace = vi.fn(async (id: string) => {
     this.openedWorkspaces.push(id);
   });
@@ -207,6 +225,13 @@ export class FakeBridge implements BrowserBridge {
     this.shortcuts = this.shortcuts.filter((s) => s.url !== url);
     return structuredClone(this.shortcuts);
   });
+  leaveWarning = vi.fn(async () => undefined);
+  proceeded: string[] = [];
+  proceedAnyway = vi.fn(async (url: string) => {
+    this.proceeded.push(url);
+  });
+  reportAccepted = true;
+  reportMistake = vi.fn(async () => this.reportAccepted);
 }
 
 export function install(bridge = new FakeBridge()): FakeBridge {

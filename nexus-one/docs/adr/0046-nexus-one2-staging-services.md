@@ -1,50 +1,83 @@
-# ADR-0046: Usługi obszaru nexus-one2 na przedsionku Danaco Nexus i jedno logowanie
+# Nexus One — Usługi na przedsionku i produkcji Danaco Nexus oraz jedno logowanie
 
-- Status: zaakceptowana
-- Data: 2026-10-01
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Kontekst
-Właściciel (1.10): „domknij braki i luki”. Po ADR-0045 brakowało: serwera Sync dla jednego
-logowania, serwera listy zagrożeń i aktualizacji, kluczy CUP/OpenPGP (ADR-0040), a kompilacja
-dla właściciela wskazywała nieistniejące `*.nexus-one.app`. Porty usług Nexus One uzgodnione
-z Nexusem (8960/8961, 8970/8971) należą do obszaru nexus-one1, który buduje równolegle.
+**Informacje szczegółowe dokumentu:**
 
-## Decyzja
-- **Usługi:** `infrastruktura/deploy/przedsionek` — Nexus One Account (fasada OAuth/Gaia
-  i wymiana tokenu Nexusa, 127.0.0.1:8980), Chromium Sync (8981), serwer aktualizacji z listą
-  zagrożeń (8982). Docker Compose uruchamiany przez `nexus-one2-przedsionek.service`
-  (ADR-0040 mówi „systemd jak Nexus”; usługi są obrazami z testów i E2E, a instalacja natywna
-  Node/PostgreSQL obok klastra Nexusa wymagałaby jego bazy — compose daje izolację).
-  Lista zagrożeń odświeżana `nexus-one2-zagrozenia.timer` (codziennie 03:20).
-- **Adresy:** Danaco Nexus udostępnił trasy `test.danaco-nexus.pl/nexus-one2/{konto,sync,update}/*`
-  (prefiks zdejmowany, bez Basic Auth). Konfiguracja Gaia kończy bazowe adresy „/”, bo Chromium
-  rozwiązuje względem nich ścieżki względne; adres listy zagrożeń zdejmuje
-  `/service/update2/json` z adresu sprawdzania aktualizacji.
-- **Klucze** (ADR-0040): CUP P-256 wersja 2 i OpenPGP Ed25519 repozytoriów pakietów wygenerowane
-  na danaco-nexus, prywatne w `/etc/danaco/nexus-one2/` (`root:admin 0640`), publiczne:
-  `nexus_cup_public_key` w `build/args/staging.gni`, `infrastruktura/update-server/nexus-one-pakiety.asc`.
-- **Jedno logowanie:** po wymianie kodu Nexusa przeglądarka od razu wymienia token (ten sam
-  token dostępu ma `aud` nexus-one-sync, `id_token` tylko przy wymianie kodu) i ustawia konto
-  główne Chromium z Sync (`SignInNexusAccount`). Wylogowanie z Nexusa usuwa konto Chromium.
-  Wejścia Chromium do logowania (menu awatara, „Włącz synchronizację”) prowadzą do logowania
-  Nexusa. Stary przepływ logowania przez portal `nexus-account` usunięty.
-- **Wersja:** PATCH Nexus = 1000 + numer wydania (`overrides/chrome/VERSION`): instalator Windows
-  tej samej wersji nie podmienia plików.
+| | |
+|---|---|
+| **Tytuł** | Usługi na przedsionku i produkcji Danaco Nexus oraz jedno logowanie |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Przyjęta (2026-10-01), uzupełniona o produkcję; nazwy jednostek i katalogów zaktualizowane do bieżącego stosu |
+| **Odbiorcy** | administrator usług · wydawca przeglądarki |
+| **Przeznaczenie** | Ustala usługi Nexus One na serwerze Danaco Nexus (fasada konta, Sync, serwer aktualizacji z listą zagrożeń), adresy, klucze i jedno logowanie. |
+| **Zakres** | usługi stosu, adresy publiczne, klucze CUP i OpenPGP, jedno logowanie, wersja przeglądarki, produkcja |
+| **Poza zakresem** | obsługa wydań — [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md); bramka wydań — [Wydania Nexus One przez lokalną bramkę skryptów wydań](0074-releases-through-the-local-gate.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) · [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) · [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) · [Wydania Nexus One przez lokalną bramkę skryptów wydań](0074-releases-through-the-local-gate.md) |
+| **Źródła normatywne** | `infrastruktura/deploy/stos/` · `przegladarka/build/config/nexus_services.gni` · `przegladarka/build/args/staging.gni` · `przegladarka/overrides/chrome/VERSION` |
+| **Zasada nadrzędna** | Prefiks `/nexus-one2` w adresach publicznych usług zostaje, bo jest wkompilowany w wydane przeglądarki. |
 
-## Konsekwencje
-- Produkcja: te same jednostki z adresami produkcyjnymi, gdy Nexus wdroży OIDC Nexus One na
-  `danaco-nexus.pl` i przydzieli trasy.
-- Usunięcie konta w Nexusie powiadamia serwer Sync obszaru nexus-one1 (kontrakt Nexusa);
-  dla nexus-one2 użytkownik czyści dane Sync z ustawień synchronizacji Chromium (żądanie
-  `ClearServerData` protokołu); powiadomienie od Nexusa — po wyborze przeglądarki przez właściciela.
+---
 
-## Uzupełnienie 2026-10-01 (popołudnie) — produkcja
-Nexus wdrożył OIDC Nexus One na produkcji (`https://danaco-nexus.pl`), rozmowy incognito i linki
-z edycją (`allow_edit`, odpowiedź `edycja`) — wydanie 20261001-093713-b2dbf7e6 — oraz trasy
-`https://api.danaco-nexus.pl/nexus-one2/{konto,sync,update}/*` → 127.0.0.1:8990–8992.
-- Jedna definicja stosu (`infrastruktura/deploy/stos`), etapy `przedsionek` i `produkcja`
-  (`nexus-one2@<etap>.service`, lista zagrożeń `nexus-one2-zagrozenia@<etap>.timer`).
-- Kompilacje dla właściciela (`win-x64`, `linux-x64`) łączą się z produkcją — logowanie własnym
-  kontem Nexus; `staging.gni` tylko dla budów testowych. Wydania mają klucz CUP 2 (`release.gni`).
-- Rozmowy incognito: przełącznik na nowej karcie i w panelu asystenta, zawsze włączony w oknie
-  incognito; rozmowa kasowana (`DELETE`) przy nowej rozmowie i zamknięciu strony.
+## Spis treści
+
+1. [Kontekst](#1-kontekst)
+2. [Decyzja](#2-decyzja)
+3. [Produkcja (uzupełnienie z 2026-10-01)](#3-produkcja-uzupełnienie-z-2026-10-01)
+4. [Konsekwencje](#4-konsekwencje)
+
+---
+
+## 1. Kontekst
+
+Po [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) brakowało: serwera Sync dla jednego logowania,
+serwera listy zagrożeń i aktualizacji, kluczy CUP i OpenPGP ([Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md)),
+a kompilacja dla właściciela wskazywała nieistniejące adresy pierwotnej domeny.
+
+---
+
+## 2. Decyzja
+
+| Obszar | Rozstrzygnięcie |
+|---|---|
+| Usługi | fasada konta Nexus One (OAuth i Gaia, wymiana tokenu wystawcy), Chromium Sync i serwer aktualizacji z listą zagrożeń; pierwotnie na przedsionku `127.0.0.1:8980–8982`, obecnie jedna definicja stosu `infrastruktura/deploy/stos` dla etapów `przedsionek` i `produkcja` (jednostka `nexus-one@<etap>.service`, lista zagrożeń `nexus-one-zagrozenia@<etap>.timer` codziennie o 03:20) |
+| Sposób uruchomienia | Docker Compose uruchamiany przez jednostkę systemd; usługi są obrazami z testów, a instalacja natywna Node i PostgreSQL obok klastra Nexusa wymagałaby jego bazy, więc Compose daje izolację |
+| Adresy | `test.danaco-nexus.pl/nexus-one2/{konto,sync,update}/*` (przedsionek) i `https://api.danaco-nexus.pl/nexus-one2/{konto,sync,update}/*` (produkcja); prefiks zdejmuje brama; konfiguracja Gaia kończy bazowe adresy ukośnikiem, bo Chromium rozwiązuje względem nich ścieżki względne |
+| Klucze | klucz CUP P-256 (wersja 2) i klucz OpenPGP Ed25519 repozytoriów pakietów wygenerowane na serwerze, prywatne w katalogu sekretów serwera; publiczne: `nexus_cup_public_key` w `build/args/staging.gni` i `infrastruktura/update-server/nexus-one-pakiety.asc` |
+| Jedno logowanie | po wymianie kodu wystawcy przeglądarka od razu wymienia token (ten sam token dostępu ma `aud` `nexus-one-sync`, `id_token` pojawia się tylko przy wymianie kodu) i ustawia konto główne Chromium z Sync (`SignInNexusAccount`); wylogowanie usuwa konto Chromium; wejścia Chromium do logowania (menu awatara, „Włącz synchronizację”) prowadzą do logowania Nexusa; dawny przepływ przez portal usunięty |
+| Wersja | PATCH wersji przeglądarki to 1000 plus numer wydania Nexus One (`overrides/chrome/VERSION`), więc instalator Windows tej samej wersji nie podmienia plików |
+
+---
+
+## 3. Produkcja (uzupełnienie z 2026-10-01)
+
+Nexus wdrożył OIDC dla Nexus One na produkcji (`https://danaco-nexus.pl`), rozmowy incognito i linki z edycją.
+Trasy produkcyjne prowadzą na porty `127.0.0.1:8990–8992`. Kompilacje dla właściciela (`win-x64`, `linux-x64`) łączą się z produkcją;
+`staging.gni` służy tylko budowom testowym; wydania mają klucz CUP 2 (`release.gni`). Rozmowy incognito: przełącznik na nowej karcie
+i w panelu asystenta, zawsze włączony w oknie incognito; rozmowa jest kasowana (`DELETE`) przy nowej rozmowie i zamknięciu strony.
+
+---
+
+## 4. Konsekwencje
+
+- Usunięcie konta w Nexus Home powiadamia Sync zdarzeniem konta ([Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md)).
+- Wydania obsługują wspólne skrypty wydań ([Wydania Nexus One przez lokalną bramkę skryptów wydań](0074-releases-through-the-local-gate.md)).
+
+---
+
+*Koniec dokumentu. Usługi na przedsionku i produkcji Danaco Nexus oraz jedno logowanie — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

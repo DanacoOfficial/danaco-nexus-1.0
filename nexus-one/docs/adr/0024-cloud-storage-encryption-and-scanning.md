@@ -1,63 +1,82 @@
+# Nexus One — Szyfrowanie i skanowanie plików w usłudze Cloud (zastąpione)
+
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Szyfrowanie i skanowanie plików w usłudze Cloud (zastąpione) |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Zastąpiona przez [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md) (2026-10-01): usługa plików Nexus One wycofana |
+| **Odbiorcy** | deweloper · architekt |
+| **Przeznaczenie** | Zachowuje pierwotne decyzje projektowe usługi plików Nexus One: szyfrowanie segmentowe, wznawialne wysyłanie, skanowanie antywirusowe. |
+| **Zakres** | pierwotne decyzje o szyfrowaniu, wysyłaniu i skanowaniu plików |
+| **Poza zakresem** | obecna obsługa plików — [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md) i [Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md) · [Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md) |
+| **Źródła normatywne** | historia gałęzi repozytorium (usługa `chmura/` usunięta 2026-10-11) |
+| **Zasada nadrzędna** | Pliki użytkownika przechowuje i skanuje usługa plików Nexusa; Nexus One nie ma własnego magazynu plików. |
+
 ---
-status: accepted
-date: 2026-09-30
-decision-makers: Nexus One Engineering
+
+## Spis treści
+
+1. [Kontekst i problem](#1-kontekst-i-problem)
+2. [Pierwotne decyzje](#2-pierwotne-decyzje)
+3. [Pierwotne uzasadnienie szyfrowania](#3-pierwotne-uzasadnienie-szyfrowania)
+4. [Co zastąpiło decyzje](#4-co-zastąpiło-decyzje)
+
 ---
 
-# ADR-0024. Nexus Cloud: szyfrowanie segmentowe obiektów, tus na S3 multipart, skanowanie ClamAV
+## 1. Kontekst i problem
 
-## Kontekst i problem
+Pierwotny projekt przewidywał usługę plików Nexus One w magazynie zgodnym z S3. Wymagania: wysyłanie wieloczęściowe
+i wznawialne, pobieranie zakresów, szyfrowanie niezależne od dostawcy magazynu, skanowanie antywirusowe i limity planu.
 
-Nexus Cloud przechowuje pliki użytkowników w magazynie zgodnym z S3. Wymagania: upload
-wieloczęściowy i wznawialny, pobieranie zakresów (wideo, wznawianie pobrań), szyfrowanie at rest
-niezależne od dostawcy magazynu, skanowanie antywirusowe, limity planu.
+---
 
-## Decyzje
+## 2. Pierwotne decyzje
 
-### Szyfrowanie: segmenty 64 KiB, AES-256-GCM, klucz konta
+| Obszar | Wybór |
+|---|---|
+| Szyfrowanie | segmenty 64 KiB w AES-256-GCM z kluczem konta; losowy 8-bajtowy prefiks nonce, nonce segmentu `prefiks`, numer segmentu; dane dodatkowe z kluczem obiektu, numerem i znacznikiem ostatniego segmentu (konstrukcja STREAM wykrywa zamianę kolejności, przeniesienie i obcięcie); klucz danych konta zawinięty kluczem KEK |
+| Wysyłanie | tus 1.0 na wieloczęściowym wysyłaniu S3: części od 5 MiB, reszta między żądaniami w bazie; długość rezerwowana w limicie planu przy tworzeniu wysyłania |
+| Skanowanie | ClamAV (`INSTREAM`) po zakończeniu wysyłania; stany wersji `pending`, `clean`, `infected`, `unscanned`; pobranie `pending` kończy się kodem 409, a `infected` kodem 403 |
+| Magazyn lokalny | MinIO z archiwalnego obrazu Bitnami (obrazy `minio/minio` przestały być publikowane); produkcja miała używać MinIO budowanego ze źródeł, Ceph RGW albo S3 dostawcy |
 
-| Kryterium | SSE-S3/SSE-KMS dostawcy | SSE-C | Szyfrowanie całego obiektu po stronie usługi | **Segmenty AES-GCM po stronie usługi** |
-|---|---|---|---|---|
-| Niezależne od dostawcy S3 i od MinIO/RustFS | nie | częściowo (MinIO wymaga TLS) | tak | tak |
-| Odczyt zakresu bez pobierania całości | tak | tak | nie | tak (tylko dotknięte segmenty) |
-| Upload przyrostowy (tus) | tak | tak | nie | tak |
-| Wyciek bucketa ujawnia treść | zależy od KMS | nie | nie | nie |
-| Usunięcie konta = crypto-shredding | nie | nie | tak | tak |
+---
 
-Każdy obiekt: losowy 8-bajtowy prefiks nonce; segment `i` szyfrowany AES-256-GCM z nonce
-`prefiks || i` i danymi dodatkowymi `klucz_obiektu | i | czy_ostatni` (konstrukcja STREAM —
-zamiana kolejności, przeniesienie między obiektami i obcięcie są wykrywane). Klucz danych (DEK)
-jest osobny dla konta i przechowywany wyłącznie zawinięty KEK (`cloud.account_keys`, ADR-0015).
-Bucket dodatkowo używa szyfrowania dostawcy (Terraform/Helm).
+## 3. Pierwotne uzasadnienie szyfrowania
 
-### Upload: tus 1.0 na S3 multipart
+| Kryterium | Szyfrowanie dostawcy S3 | Szyfrowanie całego obiektu w usłudze | Segmenty AES-GCM w usłudze |
+|---|---|---|---|
+| Niezależność od dostawcy magazynu | nie | tak | tak |
+| Odczyt zakresu bez pobierania całości | tak | nie | tak |
+| Wysyłanie przyrostowe | tak | nie | tak |
+| Usunięcie konta jako niszczenie klucza | nie | tak | tak |
 
-tus (Core, Creation, Termination, Expiration) daje wznawianie w każdym kliencie
-(`tus-js-client`, przeglądarka). Bajty są pieczętowane pełnymi segmentami i wysyłane jako część
-multipart, gdy uzbiera się ≥ 5 MiB (minimum S3); reszta między żądaniami leży w bazie,
-zaszyfrowana kluczem konta. Długość z `Upload-Length` jest rezerwowana w limicie planu przy
-tworzeniu uploadu, więc równoległe uploady nie przekroczą limitu.
+---
 
-### Skanowanie: ClamAV INSTREAM po zakończeniu uploadu
+## 4. Co zastąpiło decyzje
 
-Wersja pliku ma stan `pending` → `clean` / `infected` / `unscanned` (plik większy niż przyjmuje
-skaner). Pobranie `pending` → 409, `infected` → 403; `unscanned` jest dostępny (z oznaczeniem
-w interfejsie). Skan uruchamia się po uploadzie; wersje pozostawione w `pending` po restarcie
-repliki zbiera okresowe przeszukanie. Przy skanie liczony jest SHA-256 treści.
+Pliki użytkownika przechowuje usługa plików Nexusa. Przeglądarka używa jej przez API aplikacji Nexus
+(panel plików, zapis pobrań), a szyfrowanie i skanowanie należą do Nexusa. Usługa plików Nexus One i jej magazyn zostały usunięte.
 
-### Magazyn lokalny: MinIO z archiwalnego obrazu
+---
 
-Obrazy `minio/minio` nie są już publikowane (Docker Hub: „repository does not exist”, quay.io:
-401 — weryfikacja 30.09.2026). Lokalnie i w testach działa MinIO z ostatniego archiwalnego obrazu
-Bitnami `bitnamilegacy/minio:2025.7.23`. Obraz nie dostaje poprawek, dlatego produkcja używa
-MinIO budowanego z kodu źródłowego w pipeline `nexus-infra`, Ceph RGW albo S3 dostawcy chmury —
-kod korzysta wyłącznie z AWS SDK v3 i standardowego API S3, więc zmiana nie wymaga zmian w usłudze.
+*Koniec dokumentu. Szyfrowanie i skanowanie plików w usłudze Cloud (zastąpione) — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
 
-## Konsekwencje
-
-- Dobre: treść jest nieczytelna bez KEK i klucza konta; zakresy i wznawianie działają.
-- Dobre: usunięcie konta kasuje obiekty i zawinięty klucz — kopie zapasowe bucketa stają się
-  nieczytelne.
-- Złe: deduplikacja między kontami jest niemożliwa (inne klucze); narzut 16 B na każde 64 KiB.
-- Złe: skan wymaga odszyfrowania w usłudze (ClamAV nie widzi szyfrogramu) — odbywa się w pamięci
-  procesu, bez zapisu jawnej treści na dysk.
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

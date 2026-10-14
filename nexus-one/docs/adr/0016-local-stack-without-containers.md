@@ -1,35 +1,75 @@
+# Nexus One — Testy integracyjne na Testcontainers
+
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Testy integracyjne na Testcontainers |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Przyjęta (2026-09-29, uzupełniona tego samego dnia): zaplecze natywne wycofane |
+| **Odbiorcy** | deweloper |
+| **Przeznaczenie** | Ustala, że testy integracyjne usług uruchamiają PostgreSQL i Valkey wyłącznie przez Testcontainers. |
+| **Zakres** | sposób uruchamiania infrastruktury testowej, obrazy testowe |
+| **Poza zakresem** | bramka wydań — [Bramka wydań](../../infrastruktura/docs/bramka-wydan.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Bramka wydań](../../infrastruktura/docs/bramka-wydan.md) · [Nexus Sync](../../sync/docs/sync.md) |
+| **Źródła normatywne** | `sync/packages/service-kit/src/testing/index.ts` |
+| **Zasada nadrzędna** | Testy integracyjne używają prawdziwych usług w kontenerach, lokalnie i w bramce wydań identycznie. |
+
 ---
-status: superseded
-date: 2026-09-29
-decision-makers: Nexus One Engineering
+
+## Spis treści
+
+1. [Kontekst i problem](#1-kontekst-i-problem)
+2. [Decyzja](#2-decyzja)
+3. [Konsekwencje](#3-konsekwencje)
+
 ---
 
-# ADR-0016. Testy integracyjne: Testcontainers (zaplecze natywne wycofane)
+## 1. Kontekst i problem
 
-## Aktualizacja 2026-09-29 12:30
+Zlecenie wymagało testów integracyjnych na Testcontainers z prawdziwymi usługami, a nie atrapami. Pierwotnie host
+wykonawczy nie miał silnika kontenerów, więc projekt przewidywał zaplecze natywne (PostgreSQL i Valkey uruchamiane
+bez kontenerów) obok Testcontainers.
 
-Na hoście zainstalowano Docker (BLOCKERS B-01 rozwiązane). Natywne zaplecze zastępcze nie jest
-implementowane: testy integracyjne używają wyłącznie Testcontainers — lokalnie i w CI identycznie,
-z obrazami przypiętymi wersją (`postgres:18-alpine`, `valkey/valkey:9-alpine`, MinIO). Jedna ścieżka
-uruchamiania infrastruktury eliminuje ryzyko rozjazdu opisane niżej.
+---
 
-## Kontekst i problem (pierwotny)
+## 2. Decyzja
 
-Zlecenie wymaga testów integracyjnych na Testcontainers (PostgreSQL, Redis, MinIO). Host wykonawczy nie ma
-silnika kontenerów (BLOCKERS B-01), a jego instalacja wymaga decyzji właściciela serwera. Testy muszą działać
-na prawdziwych usługach, nie na atrapach.
+Docker zainstalowano na hoście 2026-09-29, więc zaplecze natywne nie jest implementowane. Testy integracyjne używają
+wyłącznie Testcontainers z obrazami przypiętymi wersją, zdefiniowanymi w `sync/packages/service-kit/src/testing/index.ts`:
 
-## Decyzja
+| Usługa | Obraz testowy |
+|---|---|
+| PostgreSQL | `postgres:18-alpine` |
+| Valkey | `valkey/valkey:9-alpine` |
 
-Pakiet testowy `test/support/environment.ts` w każdej usłudze udostępnia jeden interfejs
-`startInfrastructure({ postgres, redis, s3 })`:
-- gdy dostępny jest silnik kontenerów (`DOCKER_HOST` lub gniazdo `/var/run/docker.sock`) — Testcontainers
-  (`@testcontainers/postgresql`, `@testcontainers/redis`, `@testcontainers/minio`) z obrazami przypiętymi skrótem,
-- w przeciwnym razie — te same wersje usług uruchamiane natywnie (`initdb`/`pg_ctl` na losowym porcie
-  w katalogu tymczasowym, `valkey-server --port 0`, binarium S3), sprzątane po testach.
-Wybór zaplecza jest logowany w wyniku testów. CI (GitHub Actions, runnery z Dockerem) zawsze używa Testcontainers.
+Jedna ścieżka uruchamiania infrastruktury eliminuje ryzyko rozjazdu między lokalnym uruchomieniem a bramką wydań.
+Obraz Valkey stosu produkcyjnego opisuje [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md).
 
-## Konsekwencje
+---
 
-- Dobre: testy integracyjne działają lokalnie na prawdziwych bazach niezależnie od dostępności Dockera.
-- Złe: dwie ścieżki uruchamiania infrastruktury — wspólny interfejs i test samego modułu środowiska ograniczają ryzyko rozjazdu.
+## 3. Konsekwencje
+
+- Testy integracyjne działają na prawdziwych bazach i wymagają dostępu konta budującego do Dockera.
+- Pakiet testów usług, które wymagały magazynu S3 (MinIO), nie istnieje, bo usługa plików została wycofana.
+
+---
+
+*Koniec dokumentu. Testy integracyjne na Testcontainers — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

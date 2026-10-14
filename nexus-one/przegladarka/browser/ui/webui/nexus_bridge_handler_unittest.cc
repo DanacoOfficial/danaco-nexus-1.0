@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "base/base64.h"
 #include "base/memory/raw_ptr.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
@@ -52,6 +53,13 @@ class FakeDelegate : public NexusBridgeDelegate {
     std::move(callback).Run(signed_in
                                 ? std::optional<std::string>("token-" + scope)
                                 : std::nullopt);
+  }
+  void ReadActivePageFile(int64_t max_bytes, FileCallback callback) override {
+    file_limits.push_back(max_bytes);
+    std::move(callback).Run(active_file
+                                ? base::expected<ActiveFile, ActiveFileError>(
+                                      *active_file)
+                                : base::unexpected(active_file_error));
   }
   void GetActivePageContent(PageCallback callback) override {
     std::move(callback).Run(page);
@@ -149,6 +157,9 @@ class FakeDelegate : public NexusBridgeDelegate {
 
   bool signed_in = true;
   std::optional<PageContent> page;
+  std::optional<ActiveFile> active_file;
+  ActiveFileError active_file_error = ActiveFileError::kNotPdf;
+  std::vector<int64_t> file_limits;
   std::vector<PageContent> open_tabs;
   std::vector<std::string> scopes;
   std::vector<GURL> opened;
@@ -341,6 +352,42 @@ TEST_F(NexusBridgeHandlerTest, QueriesAndDeletesHistory) {
   EXPECT_EQ(ErrorCode(Send("deleteHistoryUrl")), "invalid_request");
 }
 
+TEST_F(NexusBridgeHandlerTest, ImportsWorkspaceFromBackup) {
+  base::ListValue tabs;
+  base::DictValue web;
+  web.Set("url", "https://a.example/");
+  web.Set("title", "A");
+  web.Set("pinned", true);
+  tabs.Append(std::move(web));
+  base::DictValue internal;
+  internal.Set("url", "chrome://settings");
+  tabs.Append(std::move(internal));
+
+  base::ListValue args;
+  args.Append("Backup");
+  args.Append(tabs.Clone());
+  const auto& imported = Send("importWorkspace", args.Clone());
+  ASSERT_TRUE(Succeeded(imported));
+  EXPECT_EQ(*imported.arg3()->GetDict().FindString("name"), "Backup");
+  // Only the web page is kept.
+  EXPECT_EQ(imported.arg3()->GetDict().FindList("tabs")->size(), 1u);
+
+  // The same name replaces the workspace instead of adding one.
+  ASSERT_TRUE(Succeeded(Send("importWorkspace", args.Clone())));
+  EXPECT_EQ(Send("listWorkspaces").arg3()->GetList().size(), 1u);
+
+  base::ListValue only_internal;
+  only_internal.Append("Empty");
+  base::ListValue internal_tabs;
+  base::DictValue chrome_page;
+  chrome_page.Set("url", "chrome://settings");
+  internal_tabs.Append(std::move(chrome_page));
+  only_internal.Append(std::move(internal_tabs));
+  EXPECT_EQ(ErrorCode(Send("importWorkspace", std::move(only_internal))),
+            "invalid_request");
+  EXPECT_EQ(ErrorCode(Send("importWorkspace")), "invalid_request");
+}
+
 TEST_F(NexusBridgeHandlerTest, SavesOpensRenamesAndDeletesWorkspaces) {
   base::ListValue name;
   name.Append("Work");
@@ -427,6 +474,42 @@ TEST_F(NexusBridgeHandlerTest, ChoosesProfileKindOnlyWhilePersonal) {
   EXPECT_EQ(ErrorCode(Send("setProfileKind", std::move(personal))),
             "profile_locked");
   EXPECT_EQ(prefs_.GetString(kProfileKindPref), "family");
+}
+
+// The protection warning page gets the theme and nothing else: tokens, Cloud,
+// history and settings stay out of reach of a page that only shows a notice.
+TEST(NexusBridgeHandlerScopeTest, ThemeOnlyScopeAnswersOnlyTheTheme) {
+  content::BrowserTaskEnvironment task_environment;
+  TestingPrefServiceSimple prefs;
+  CollectionsStore::RegisterProfilePrefs(prefs.registry());
+  RegisterThemeProfilePrefs(prefs.registry());
+  RegisterProfileKindPrefs(prefs.registry());
+  WorkspacesStore::RegisterProfilePrefs(prefs.registry());
+  RegisterLayoutProfilePrefs(prefs.registry());
+  RegisterProtectionProfilePrefs(prefs.registry());
+  base::SimpleTestClock clock;
+  CollectionsStore store(prefs, clock);
+  WorkspacesStore workspaces(prefs, clock);
+  content::TestWebUI web_ui;
+  web_ui.AddMessageHandler(std::make_unique<NexusBridgeHandler>(
+      std::make_unique<FakeDelegate>(store, workspaces, prefs),
+      base::DictValue(), NexusBridgeScope::kThemeOnly));
+
+  base::ListValue theme;
+  theme.Append("cb1");
+  web_ui.HandleReceivedMessage("getDarkVariant", theme);
+  ASSERT_EQ(web_ui.call_data().size(), 1u);
+  EXPECT_EQ(web_ui.call_data().back()->arg3()->GetString(), "dark");
+
+  // Messages outside the scope are not registered, so none is answered.
+  for (const char* message :
+       {"getAccessToken", "getServiceConfig", "queryHistory", "setProtection",
+        "readDownload", "setDarkVariant"}) {
+    base::ListValue args;
+    args.Append("cb2");
+    web_ui.HandleReceivedMessage(message, args);
+  }
+  EXPECT_EQ(web_ui.call_data().size(), 1u);
 }
 
 TEST_F(NexusBridgeHandlerTest, ReadsAndWritesDarkVariant) {
@@ -567,6 +650,41 @@ TEST_F(NexusBridgeHandlerTest, SharesOnlyWebPageContentAndBoundsIt) {
   EXPECT_EQ(*content.FindString("url"), "https://example.com/");
   EXPECT_EQ(content.FindString("text")->size(),
             NexusBridgeHandler::kMaxPageTextLength - 1);
+}
+
+TEST_F(NexusBridgeHandlerTest, TellsThePageWhatTypeTheContentHas) {
+  delegate_->page = PageContent{"Report", GURL("https://example.com/r.pdf"), "",
+                                "application/pdf"};
+  const auto& page = Send("getActivePageContent");
+  ASSERT_TRUE(Succeeded(page));
+  EXPECT_EQ(*page.arg3()->GetDict().FindString("mimeType"), "application/pdf");
+}
+
+TEST_F(NexusBridgeHandlerTest, HandsOverTheOpenPdfAsBase64WithinTheLimit) {
+  EXPECT_EQ(ErrorCode(Send("getActivePageFile")), "no_file");
+  delegate_->active_file =
+      ActiveFile{"report.pdf", "application/pdf", std::string("%PDF-1.7\n\0x", 11)};
+  const auto& file = Send("getActivePageFile");
+  ASSERT_TRUE(Succeeded(file));
+  const base::DictValue& answer = file.arg3()->GetDict();
+  EXPECT_EQ(*answer.FindString("name"), "report.pdf");
+  EXPECT_EQ(*answer.FindString("mimeType"), "application/pdf");
+  EXPECT_EQ(*answer.FindString("data"),
+            base::Base64Encode(std::string("%PDF-1.7\n\0x", 11)));
+  EXPECT_EQ(delegate_->file_limits,
+            (std::vector<int64_t>{NexusBridgeHandler::kMaxPdfBytes,
+                                  NexusBridgeHandler::kMaxPdfBytes}));
+  EXPECT_LT(NexusBridgeHandler::kMaxPdfBytes,
+            NexusBridgeHandler::kMaxDownloadBytes);
+}
+
+TEST_F(NexusBridgeHandlerTest, NamesTheReasonAPdfWasNotHandedOver) {
+  delegate_->active_file_error = ActiveFileError::kTooLarge;
+  EXPECT_EQ(ErrorCode(Send("getActivePageFile")), "file_too_large");
+  delegate_->active_file_error = ActiveFileError::kUnreadable;
+  EXPECT_EQ(ErrorCode(Send("getActivePageFile")), "no_file");
+  delegate_->active_file_error = ActiveFileError::kNotPdf;
+  EXPECT_EQ(ErrorCode(Send("getActivePageFile")), "no_file");
 }
 
 TEST_F(NexusBridgeHandlerTest, SharesOpenWebTabsWithinOneBudget) {

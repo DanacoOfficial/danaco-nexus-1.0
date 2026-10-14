@@ -1,53 +1,94 @@
+# Nexus One — Serwer protokołu Chromium Sync z szyfrowaniem end-to-end
+
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Serwer protokołu Chromium Sync z szyfrowaniem end-to-end |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Przyjęta (2026-09-29) |
+| **Odbiorcy** | deweloper · administrator usług |
+| **Przeznaczenie** | Ustala, że synchronizację przeglądarki obsługuje serwer protokołu Chromium Sync, a dane wrażliwe są szyfrowane po stronie klienta. |
+| **Zakres** | wybór protokołu, obsługiwane komendy, zasady szyfrowania, ryzyko zależności od protokołu upstreamu |
+| **Poza zakresem** | umiejscowienie serwera w kodzie — [Serwer Sync jako moduł konta](0012-sync-module-placement.md); szyfrowanie hasłem synchronizacji — [Szyfrowanie end-to-end w Nexus Sync](0021-sync-end-to-end-passphrase.md); kolekcje i przestrzenie robocze — [Synchronizacja kolekcji przez preferencje](0027-collections-sync-via-preferences.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Serwer Sync jako moduł konta](0012-sync-module-placement.md) · [Szyfrowanie end-to-end w Nexus Sync](0021-sync-end-to-end-passphrase.md) · [Uwierzytelnianie przeglądarki](0019-browser-authentication.md) · [Synchronizacja kolekcji przez preferencje](0027-collections-sync-via-preferences.md) · [Nexus Sync](../../sync/docs/sync.md) |
+| **Źródła normatywne** | `sync/apps/api/src/sync/` · `sync/apps/api/proto/chromium/` · `sync/docs/sync.md` |
+| **Zasada nadrzędna** | Serwer nie zna kluczy szyfrowania danych wrażliwych i odrzuca ich zapis w postaci jawnej. |
+
 ---
-status: accepted
-date: 2026-09-29
-decision-makers: Nexus One Engineering
+
+## Spis treści
+
+1. [Kontekst i problem](#1-kontekst-i-problem)
+2. [Rozważane warianty](#2-rozważane-warianty)
+3. [Decyzja](#3-decyzja)
+4. [Konsekwencje](#4-konsekwencje)
+
 ---
 
-# ADR-0005. Synchronizacja: serwer protokołu Chromium Sync z szyfrowaniem E2E danych wrażliwych
+## 1. Kontekst i problem
 
-## Kontekst i problem
-
-Przeglądarka ma synchronizować zakładki, hasła, historię, ustawienia, kolekcje, workspace'y, otwarte karty,
-rozszerzenia i profile. Chromium ma dojrzały silnik synchronizacji (`components/sync`) mówiący protokołem
-`ClientToServerMessage`/`ClientToServerResponse` (protobuf, `components/sync/protocol/sync.proto`) do serwera
+Przeglądarka ma synchronizować zakładki, hasła, historię, ustawienia, kolekcje, przestrzenie robocze, otwarte
+karty, rozszerzenia i profile. Chromium ma dojrzały silnik synchronizacji (`components/sync`) mówiący protokołem
+`ClientToServerMessage` i `ClientToServerResponse` (protobuf, `components/sync/protocol/sync.proto`) z serwerem
 Google. Trzeba wybrać, czy implementować serwer tego protokołu, czy własny mechanizm.
 
-## Rozważane warianty
+---
 
-1. **Serwer protokołu Chromium Sync** (komendy `COMMIT`, `GET_UPDATES`, `CLEAR_SERVER_DATA`) + przekierowanie
-   klienta przez wbudowaną konfigurację Gaia (`sync_url`, ADR-0019).
-2. **Własny protokół REST + własny silnik po stronie przeglądarki.**
-3. **Rozszerzenie przeglądarki synchronizujące przez API `chrome.bookmarks` itp.**
+## 2. Rozważane warianty
 
-## Decyzja
+| Wariant | Nakład po stronie przeglądarki | Obsługa haseł | Konflikty i tryb offline | Ryzyko zmian upstreamu |
+|---|---|---|---|---|
+| Serwer protokołu Chromium Sync (`COMMIT`, `GET_UPDATES`, `CLEAR_SERVER_DATA`) z przekierowaniem klienta przez wbudowaną konfigurację Gaia | mały (przekierowanie adresu, logowanie) | natywna, szyfrowanie end-to-end | natywne | średnie, kontrolowane testem kontraktowym |
+| Własny protokół REST i własny silnik w przeglądarce | bardzo duży | do napisania | do napisania | brak |
+| Rozszerzenie synchronizujące przez interfejsy `chrome.*` | średni | brak dostępu do haseł | ograniczone | niskie |
 
-Wariant 1. Serwer (moduł `sync` w `nexus-account`, ADR-0012) implementuje:
-- `GET_UPDATES` z `progress_marker` per typ danych (wersjonowanie monotoniczne per konto),
-- `COMMIT` z optymistyczną kontrolą wersji (`version` elementu) — konflikt → `CONFLICT` w `EntryResponse`,
-  klient rozwiązuje go natywnymi regułami `ClientTagBasedDataTypeProcessor` (`components/sync/model/client_tag_based_data_type_processor.h`),
-- `CLEAR_SERVER_DATA`, `birthday` konta (reset po wyczyszczeniu),
-- typy własne Nexus (kolekcje, workspace'y) przenoszone jako `EntitySpecifics` z polem rozszerzenia w łatce
-  proto (numery pól z zakresu zarezerwowanego dla forków nie kolidują z upstreamem — ADR-0013).
+---
 
-Szyfrowanie: Chromium obsługuje „custom passphrase” — klucz wyprowadzany po stronie klienta
-(scrypt, `components/sync/model/crypto/nigori.cc`), dane `encrypted` w `EntitySpecifics`. Nexus wymusza typy
-szyfrowane `PASSWORDS`, `WIFI_CONFIGURATIONS`, `AUTOFILL_WALLET`, a dla kont z ustawionym hasłem synchronizacji —
-wszystkie typy. Serwer przechowuje wyłącznie `EntitySpecifics` z polem `encrypted` dla tych typów i odrzuca
-commit haseł w postaci jawnej (test bramki F5).
+## 3. Decyzja
 
-## Konsekwencje
+Wybrano serwer protokołu Chromium Sync. Serwer ([Serwer Sync jako moduł konta](0012-sync-module-placement.md))
+implementuje:
 
-- Dobre: przeglądarka używa przetestowanego silnika Chromium (konflikty, kolejki, ponawianie, offline).
-- Dobre: serwer nie zna kluczy — naruszenie bazy nie ujawnia haseł.
-- Złe: zależność od wewnętrznego protokołu Google; przy każdej wersji Chromium test kontraktowy porównuje
-  `sync.proto` z kopią w `nexus-account` (`proto/chromium/`), zmiany wymagają przeglądu.
+- `GET_UPDATES` ze znacznikiem postępu na typ danych (wersje monotoniczne na konto),
+- `COMMIT` z optymistyczną kontrolą wersji elementu: konflikt kończy się odpowiedzią `CONFLICT`, a klient rozwiązuje go
+  regułami `ClientTagBasedDataTypeProcessor`,
+- `CLEAR_SERVER_DATA` i `birthday` konta (zmiana po wyczyszczeniu),
+- dane własne Nexus (kolekcje i przestrzenie robocze) jako preferencje Chromium
+  ([Synchronizacja kolekcji przez preferencje](0027-collections-sync-via-preferences.md)); pierwotnie przewidziane
+  własne typy opisano w [Własne typy synchronizacji](0013-custom-sync-types.md) i zastąpiono.
 
-## Porównanie
+Szyfrowanie: Chromium obsługuje hasło synchronizacji (klucz wyprowadzany po stronie klienta, `nigori`), a dane
+szyfrowane trafiają do pola `encrypted` w `EntitySpecifics`. Serwer przyjmuje typy wrażliwe (hasła, sieci Wi-Fi,
+portfel, dane kontaktowe) wyłącznie jako szyfrogram przy ustawionym haśle synchronizacji i odrzuca ich zapis
+w postaci jawnej; test integracyjny Sync sprawdza w bazie, że jawna treść haseł nie występuje.
 
-| Kryterium | Protokół Chromium | Własny REST | Rozszerzenie |
-|---|---|---|---|
-| Nakład po stronie przeglądarki | mały (przekierowanie URL, logowanie) | bardzo duży | średni |
-| Obsługa haseł | natywna, E2E | do napisania | brak dostępu do haseł |
-| Konflikty/offline | natywne | do napisania | ograniczone |
-| Ryzyko zmian upstreamu | średnie (kontrola testem kontraktowym) | brak | niskie |
+---
+
+## 4. Konsekwencje
+
+- Przeglądarka używa przetestowanego silnika Chromium (konflikty, kolejki, ponawianie, tryb offline).
+- Serwer nie zna kluczy, więc naruszenie bazy nie ujawnia haseł.
+- Zależność od wewnętrznego protokołu Google: przy każdej wersji Chromium przegląd porównuje `sync.proto`
+  z kopią w `sync/apps/api/proto/chromium/` (plik `REVISION` wskazuje wersję kopii).
+
+---
+
+*Koniec dokumentu. Serwer protokołu Chromium Sync z szyfrowaniem end-to-end — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

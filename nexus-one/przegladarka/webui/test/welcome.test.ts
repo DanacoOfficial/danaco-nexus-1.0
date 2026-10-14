@@ -40,6 +40,25 @@ describe('welcome page', () => {
     expect(visited).toEqual(['chrome://newtab/']);
   });
 
+  it('sends registration to Nexus Home and says the account is the @nexus.mail.pl address', async () => {
+    bridge.config.signedIn = false;
+    const element = mount<NexusWelcomeApp>('nexus-welcome-app');
+    await until(() => element.issuer !== undefined);
+    await element.updateComplete;
+    expect(textOf(element)).toContain('@nexus.mail.pl');
+    click(button(element, 'Create account'));
+    await until(() => bridge.opened.length === 1);
+    expect(bridge.opened).toEqual(['https://nexus.test/zaloz-konto']);
+  });
+
+  it('offers no registration to a signed-in account', async () => {
+    bridge.config.signedIn = true;
+    const element = mount<NexusWelcomeApp>('nexus-welcome-app');
+    await until(() => element.signedIn === true);
+    await element.updateComplete;
+    expect(textOf(element)).not.toContain('Create account');
+  });
+
   it('shows a managed profile without letting the page change it', async () => {
     bridge.profileKind = 'business';
     const element = mount<NexusWelcomeApp>('nexus-welcome-app');

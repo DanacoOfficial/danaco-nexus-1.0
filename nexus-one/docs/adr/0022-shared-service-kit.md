@@ -1,47 +1,80 @@
+# Nexus One — Wspólny pakiet usług (zastąpiony)
+
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Wspólny pakiet usług (zastąpiony) |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Zastąpiona (2026-10-11): usługi w osobnych repozytoriach nie istnieją; pakiet `@nexus/service-kit` jest pakietem roboczym `sync/` |
+| **Odbiorcy** | deweloper |
+| **Przeznaczenie** | Zachowuje pierwotną decyzję o współdzieleniu podstawy usług między repozytoriami i opisuje obecne użycie pakietu. |
+| **Zakres** | warianty współdzielenia pakietu, pierwotna decyzja, stan obecny |
+| **Poza zakresem** | warstwa serwerowa — [Warstwa serwerowa: NestJS, PostgreSQL, Valkey](0006-backend-nestjs-postgres-redis.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Warstwa serwerowa: NestJS, PostgreSQL, Valkey](0006-backend-nestjs-postgres-redis.md) · [Nexus Sync](../../sync/README.md) |
+| **Źródła normatywne** | `sync/packages/service-kit/` · `sync/apps/api/package.json` |
+| **Zasada nadrzędna** | Jedna implementacja weryfikacji tokenów, błędów i konfiguracji żyje w pakiecie `sync/packages/service-kit`. |
+
 ---
-status: accepted
-date: 2026-09-30
-decision-makers: Nexus One Engineering
+
+## Spis treści
+
+1. [Kontekst i problem](#1-kontekst-i-problem)
+2. [Pierwotna decyzja](#2-pierwotna-decyzja)
+3. [Stan obecny](#3-stan-obecny)
+
 ---
 
-# ADR-0022. Wspólny `@nexus/service-kit` dla usług w osobnych repozytoriach
+## 1. Kontekst i problem
 
-## Kontekst i problem
+Pierwotny projekt zakładał trzy usługi w osobnych repozytoriach (konto, pliki, asystent). Wszystkie potrzebowały tej
+samej podstawy: walidacji konfiguracji, błędów RFC 9457, logów `pino`, OpenTelemetry, weryfikacji tokenów JWT,
+szyfrowania kopertowego, limitów, kontroli zdrowia i OpenAPI. Pakiet `@nexus/service-kit` powstał w
+`sync/packages/service-kit`.
 
-Nexus Account, Nexus Cloud i Nexus Copilot to osobne repozytoria (rozdz. 5 zlecenia), a wszystkie
-potrzebują tej samej podstawy: walidacji konfiguracji, błędów RFC 9457, logów pino, OpenTelemetry,
-weryfikacji tokenów JWT (JWKS Account), szyfrowania kopertowego, limitów, health i OpenAPI.
-Pakiet `@nexus/service-kit` powstał w `sync/packages/service-kit`.
+---
 
-## Rozważane warianty
+## 2. Pierwotna decyzja
 
-| Kryterium | A. Kopia w każdym repozytorium | B. Publikacja w rejestrze npm (GitHub Packages) | C. Zależność od źródła repozytorium obok (`link:`) + publikacja w wydaniach |
+| Kryterium | Kopia w każdym repozytorium | Publikacja w rejestrze npm | Zależność od źródła repozytorium obok i publikacja w wydaniach |
 |---|---|---|---|
-| Jedna implementacja bezpieczeństwa (JWT, szyfrowanie) | nie — rozjazd kopii | tak | tak |
-| Zmiana przekrojowa w jednym PR | nie | nie — wydanie, potem aktualizacja | tak w obszarze roboczym; w CI checkout obu repozytoriów |
-| Powtarzalność buildów wydań | tak | tak (wersja z semver) | tak — wydanie usługi przypina wersję pakietu z rejestru |
-| Zależność od sieci/rejestru w pracy lokalnej | brak | tak | brak |
+| Jedna implementacja bezpieczeństwa | nie, kopie się rozjeżdżają | tak | tak |
+| Zmiana przekrojowa w jednym pull requeście | nie | nie | tak w obszarze roboczym |
+| Powtarzalność budów wydań | tak | tak | tak |
+| Zależność od sieci przy pracy lokalnej | brak | tak | brak |
 
-## Decyzja
+Wybrano trzeci wariant: zależność od źródła z `dependenciesMeta.injected` i warunkiem eksportu `nexus-source`,
+a framework (`@nestjs/*`, `fastify`, `zod`, `reflect-metadata`, `rxjs`) jako zależność typu peer, żeby w procesie była
+jedna kopia NestJS (dwie kopie łamią wstrzykiwanie zależności).
 
-Wariant C, ten sam wzorzec co dla Nexus Design System (`link:../system-projektowy/...`).
+---
 
-- W obszarze roboczym i CI pull requestów usługi zależą od
-  `file:../../../sync/packages/service-kit` z `dependenciesMeta.injected: true`
-  (warunek eksportu `nexus-source` — kod źródłowy, bez kroku budowania); CI wykonuje checkout
-  `nexus-account` obok repozytorium usługi. Framework (`@nestjs/*`, `fastify`, `zod`,
-  `reflect-metadata`, `rxjs`) jest zależnością typu peer: wstrzyknięta kopia rozwiązuje go
-  z `node_modules` usługi, więc w procesie istnieje jedna kopia NestJS — dwie kopie łamią
-  wstrzykiwanie zależności (np. `Reflector`) i kończą start aplikacji. Zależność `link:` nie
-  spełnia tego warunku, bo rozwiązuje moduły z katalogu `nexus-account`.
-- Pipeline wydań `nexus-account` publikuje `@nexus/service-kit` do GitHub Packages (semver,
-  release-please); pipeline wydań Cloud i Copilot podmienia zależność na tę wersję (`pnpm pkg set`),
-  więc obraz kontenera powstaje z opublikowanego pakietu, nie z gałęzi.
-- Infrastruktura testowa (`@nexus/service-kit/testing`) dostarcza PostgreSQL i Valkey; kontenery
-  specyficzne dla usługi (MinIO, ClamAV, Ollama) definiuje repozytorium usługi.
+## 3. Stan obecny
 
-## Konsekwencje
+- Usługi plików i asystenta zostały wycofane, więc pakiet ma jednego odbiorcę: aplikację `sync/apps/api`, która zależy od
+  niego jako od pakietu obszaru roboczego (`workspace:*`).
+- Pakiet nie jest publikowany w rejestrze: wydania przechodzą przez lokalną bramkę
+  ([Wydania Nexus One przez lokalną bramkę skryptów wydań](0074-releases-through-the-local-gate.md)).
+- Infrastrukturę testową pakietu (`@nexus/service-kit/testing`) opisuje [Testy integracyjne na Testcontainers](0016-local-stack-without-containers.md).
+- Zawartość: konfiguracja, błędy, logi, telemetria, weryfikacja JWT, szyfrowanie, limity, kontrola zdrowia, OpenAPI, plany.
 
-- Dobre: jedna implementacja weryfikacji tokenów, szyfrowania i formatu błędów we wszystkich usługach.
-- Dobre: zmiana przekrojowa (np. nowy claim tokenu) jest testowana na wszystkich usługach przed wydaniem.
-- Złe: CI usług zależy od dostępności repozytorium `nexus-account` (checkout z tokenem o prawie odczytu).
+---
+
+*Koniec dokumentu. Wspólny pakiet usług (zastąpiony) — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

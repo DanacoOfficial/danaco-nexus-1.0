@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Usage: build.sh <variant> [targets...]
-#   variant: linux-x64, linux-x64-testing, linux-arm64, win-x64, win-arm64, mac-x64, mac-arm64
-#   targets default to "chrome".
+#   variant: linux-x64, linux-x64-testing, linux-arm64, win-x64, win-arm64, mac-x64, mac-arm64,
+#            android-arm64, android-x64
+#   targets default to "chrome"; Android: chrome_public_apk chrome_public_bundle;
+#   macOS: chrome chrome/installer/mac (the packaging directory of sign_chrome.py).
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 
@@ -23,6 +25,20 @@ out="out/${variant}"
 cd "${CHROMIUM_SRC}"
 mkdir -p "${out}"
 printf 'import("//nexus/build/args/%s.gn")\n' "${variant}" > "${out}/args.gn"
+# Google Safe Browsing is opt-in (ADR-0047, blocker B-03): a build gets the Google API key only when
+# the owner points NEXUS_GOOGLE_API_KEY_FILE at a key file. Without it the key stays empty and the
+# switch in the protection settings is inactive. The key goes only into the (untracked) args.gn of
+# the output directory, which is made private; it is never printed.
+if [[ -n "${NEXUS_GOOGLE_API_KEY_FILE:-}" ]]; then
+  [[ -r "${NEXUS_GOOGLE_API_KEY_FILE}" ]] || { echo "unreadable NEXUS_GOOGLE_API_KEY_FILE" >&2; exit 2; }
+  google_api_key="$(tr -d '[:space:]' < "${NEXUS_GOOGLE_API_KEY_FILE}")"
+  [[ "${google_api_key}" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "NEXUS_GOOGLE_API_KEY_FILE does not hold a key" >&2; exit 2; }
+  chmod 600 "${out}/args.gn"
+  printf 'google_api_key = "%s"\n' "${google_api_key}" >> "${out}/args.gn"
+  unset google_api_key
+fi
 gn gen "${out}"
-# Low priority: the host also serves other workloads.
-nice -n 10 ionice -c3 autoninja -C "${out}" "${targets[@]}"
+# Low priority: the host also serves other workloads (ionice exists on Linux only).
+low_priority=(nice -n 10)
+command -v ionice > /dev/null && low_priority+=(ionice -c3)
+"${low_priority[@]}" autoninja -C "${out}" "${targets[@]}"

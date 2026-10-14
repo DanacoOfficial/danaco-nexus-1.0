@@ -1,34 +1,38 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 033f22b4146513c92f89eaa26bffc0366d7c9f19..07dfb114dae9bbf69feef07468a1024dfe921044 100644
+index 033f22b4146513c92f89eaa26bffc0366d7c9f19..999c2ab76aa634663b393464fd078b97990a9fe3 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -413,6 +413,11 @@
+@@ -413,6 +413,13 @@
  #include "net/ssl/client_cert_store.h"
  #include "net/ssl/ssl_cert_request_info.h"
  #include "net/ssl/ssl_private_key.h"
-+#include "nexus/browser/profiles/family_navigation_throttle.h"
-+#if !BUILDFLAG(IS_ANDROID)
++#if BUILDFLAG(IS_ANDROID)
++#include "nexus/browser/android/nexus_signin_throttle.h"
++#else
++#include "nexus/browser/ui/access/nexus_access_window.h"
 +#include "nexus/browser/ui/account/nexus_signin_navigation.h"
 +#include "nexus/browser/ui/protection/nexus_protection.h"
 +#endif
  #include "pdf/buildflags.h"
  #include "printing/buildflags/buildflags.h"
  #include "sandbox/policy/features.h"
-@@ -5512,6 +5517,17 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
+@@ -5667,6 +5674,19 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
  void ChromeContentBrowserClient::CreateThrottlesForNavigation(
      content::NavigationThrottleRegistry& registry) {
    CreateAndAddChromeThrottlesForNavigation(registry);
-+  const PrefService& nexus_prefs =
-+      *Profile::FromBrowserContext(
-+           registry.GetNavigationHandle().GetWebContents()->GetBrowserContext())
-+           ->GetPrefs();
-+  nexus::FamilyNavigationThrottle::MaybeAdd(registry, nexus_prefs);
 +#if !BUILDFLAG(IS_ANDROID)
++  Profile* nexus_profile = Profile::FromBrowserContext(
++      registry.GetNavigationHandle().GetWebContents()->GetBrowserContext());
 +  // Open threat lists instead of Google Safe Browsing (ADR-0044).
-+  nexus::NexusProtectionThrottle::MaybeAdd(registry, nexus_prefs);
-+  // Hands the Nexus sign-in code to the account service (ADR-0043).
-+  nexus::NexusSignInThrottle::MaybeAdd(registry);
++  nexus::NexusProtectionThrottle::MaybeAdd(registry,
++                                           *nexus_profile->GetPrefs());
++  // Hours of access of a child profile (ADR-0060).
++  nexus::NexusAccessWindowThrottle::MaybeAdd(registry,
++                                             nexus_profile->GetPath());
 +#endif
++  // Hands the Nexus sign-in code to the account service (ADR-0043); the
++  // desktop and Android services are different classes of the same name.
++  nexus::NexusSignInThrottle::MaybeAdd(registry);
  }
  
  void ChromeContentBrowserClient::CreateThrottlesForCommitWithoutUrlLoader(
@@ -60,3 +64,18 @@ index 7c15eeaa4f875c87b09783065020a55e4f438de3..438e758aa8d72b46a4bc0c0398488340
  #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
  #endif  // BUILDFLAG(IS_POSIX) && !BUILDFLAG(IS_MAC)
  
+diff --git a/components/policy/tools/generate_policy_source.py b/components/policy/tools/generate_policy_source.py
+index 040c3e2a6d5c723f5d4e214a8a77c5906ceeb2f8..b743e7b4b2b27b92a1ae7f9fb7a28b9c0f2f5021 100755
+--- a/components/policy/tools/generate_policy_source.py
++++ b/components/policy/tools/generate_policy_source.py
+@@ -28,7 +28,9 @@ from xml.sax.saxutils import escape as xml_escape
+ 
+ CHROME_POLICY_KEY = 'SOFTWARE\\\\Policies\\\\Google\\\\Chrome'
+ CHROME_FOR_TESTING_POLICY_KEY = CHROME_POLICY_KEY + ' for Testing'
+-CHROMIUM_POLICY_KEY = 'SOFTWARE\\\\Policies\\\\Chromium'
++# Nexus One: machine policies are read from the product's own key, not from the
++# key shared with every other Chromium build (ADR-0075).
++CHROMIUM_POLICY_KEY = 'SOFTWARE\\\\Policies\\\\Danaco\\\\NexusOne'
+ PLATFORM_STRINGS = {
+     'chrome_frame': ['win'],
+     'chrome_os': ['chrome_os'],

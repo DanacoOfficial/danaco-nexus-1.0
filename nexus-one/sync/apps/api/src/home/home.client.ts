@@ -12,6 +12,8 @@ export const HOME_ACCESS_TOKEN_TYPE = 'at+jwt';
 export const HOME_ID_TOKEN_TYPE = 'JWT';
 
 const REQUEST_TIMEOUT_MS = 5_000;
+/** Plan lookup during token verification: shorter, because the answer is not worth a wait. */
+export const PLAN_REQUEST_TIMEOUT_MS = 1_500;
 
 /** Home's answer to "who is this and may they use the application" (`Dostep` in the contract). */
 const accessSchema = z.object({
@@ -20,6 +22,10 @@ const accessSchema = z.object({
   dostep: z.boolean(),
   powod: z.enum(['konto_nieznane', 'konto_nieaktywne']).nullable(),
   konto_aktywne: z.boolean(),
+  /** Plan code of the account; `null` for plans below the paid agent plans and for unknown accounts. */
+  plan: z.string().nullable().optional(),
+  /** Limits of the plan as 0/1 and counts (`synchronizacja`, `wersjonowanie`, …); Home may omit them. */
+  limity: z.record(z.string(), z.number()).nullable().optional(),
   email: z.string().nullable(),
   email_verified: z.boolean(),
   name: z.string().nullable(),
@@ -92,13 +98,34 @@ export class HomeClient {
   }
 
   /**
+   * Verifies the `logout_token` of a back-channel logout: JWKS signature (ES256), `typ=logout+jwt`,
+   * issuer and an audience that is one of the clients of Nexus One. The claims (`events`, no `nonce`,
+   * `jti`) are checked by the receiver.
+   */
+  async verifyLogoutToken(token: string): Promise<JWTPayload> {
+    this.keys ??= createRemoteJWKSet(
+      new URL(this.config.NEXUS_HOME_JWKS_URL ?? `${this.issuer}/.well-known/jwks.json`),
+      { cacheMaxAge: 300_000 },
+    );
+    const { payload } = await jwtVerify(token, this.keys, {
+      issuer: this.issuer,
+      audience: this.clientIds,
+      typ: 'logout+jwt',
+      algorithms: ['ES256'],
+      clockTolerance: 5,
+      requiredClaims: ['iat', 'jti'],
+    });
+    return payload;
+  }
+
+  /**
    * Access decision for the owner of an access token (`GET /api/dostep/ja`). A signed-out or
    * revoked token gets 401 here: revocation shows although the token still verifies.
    */
-  accessOfToken(accessToken: string): Promise<HomeAccess> {
+  accessOfToken(accessToken: string, timeoutMs = REQUEST_TIMEOUT_MS): Promise<HomeAccess> {
     const url = this.apiUrl('api/dostep/ja');
     url.searchParams.set('aplikacja', HOME_APPLICATION);
-    return this.access(url, accessToken);
+    return this.access(url, accessToken, timeoutMs);
   }
 
   /** Access decision for an account known by `sub`; the application key names the application. */
@@ -108,12 +135,16 @@ export class HomeClient {
     return this.access(this.apiUrl(`api/dostep/konta/${encodeURIComponent(sub)}`), key);
   }
 
-  private async access(url: URL, bearer: string): Promise<HomeAccess> {
+  private async access(
+    url: URL,
+    bearer: string,
+    timeoutMs = REQUEST_TIMEOUT_MS,
+  ): Promise<HomeAccess> {
     let response: Response;
     try {
       response = await fetch(url, {
         headers: { authorization: `Bearer ${bearer}`, accept: 'application/json' },
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch {
       throw new HomeUnavailableError('Nexus Home did not answer');

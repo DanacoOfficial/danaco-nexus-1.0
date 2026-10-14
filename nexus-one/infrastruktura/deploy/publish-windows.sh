@@ -1,63 +1,108 @@
 #!/usr/bin/env bash
-# Publishes a Windows build of Nexus One for the Nexus One Updater (ADR-0050): the browser
-# installer packed as a CRX3 archive in <repository>/windows/ and its entry in
-# <repository>/releases.json, which the update servers read (RELEASES_FILE) and reload on SIGHUP.
+# Publishes a Windows build of Nexus One (ADR-0050) from the output of przegladarka/scripts/package-windows.sh.
 #
-# Usage: publish-windows.sh <mini_installer.exe> <version> [repository dir]
-#   default repository: <workspace>/dist/repo (served at <update URL>/repo/)
-# Needs: the CRX3 tool of the Chromium tree (out/linux-x64/crx3_build_action) and the release
-# key /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der (group admin).
+# Usage: publish-windows.sh <przedsionek|produkcja> <windows dir> [repository dir]
+# Release order: przedsionek first (the update check of a test machine), then produkcja.
+#
+# One layout, read by the update servers of both stages (stos/compose.yaml). Both stages serve the same
+# repository directory, so each stage has its own subdirectory and a build tested on przedsionek never
+# replaces what produkcja serves:
+#   <repository>/windows/<stage>/           the CRX3 package of the installer (what the updater downloads),
+#                                           the full installer, NexusOneSetup.exe and SHA256SUMS-win-x64
+#                                           of the stage, at <update URL>/repo/windows/<stage>/
+#   <repository>/windows/                   NexusOneSetup.exe and SHA256SUMS-win-x64, the stable download
+#                                           address: a copy written on produkcja only
+#   <stage data>/update/releases.json       Omaha catalog of the stage (RELEASES_FILE), reloaded on SIGHUP
+#   <repository>/wydania.json               download manifest for the product page, written on produkcja
+#                                           only; copy it to nexus-home strona/pobieranie/nexus-one.json
+# Linux is not in the Omaha catalog: publish-packages.sh covers apt, dnf and the archive.
+#
+# Needs (osslsigncode is optional: it only checks the signatures for the warning): the CRX3 tool of the Chromium tree (NEXUS_CRX_TOOL, default out/linux-x64/crx3_build_action),
+# the release key /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der (group admin), zip, python3.
 set -euo pipefail
 
 workspace="$(cd "$(dirname "$0")/../.." && pwd)"
-installer="$(realpath "${1:?installer}")"
-version="${2:?version}"
-repo="$(realpath -m "${3:-${workspace}/dist/repo}")"
-crx_tool="${workspace}/chromium/src/out/linux-x64/crx3_build_action"
+project=/danaco-nexus/danaco-projects/danaco-nexus-1.0
+stage="${1:?stage: przedsionek or produkcja}"
+windows_dir="$(realpath "${2:?directory with the output of package-windows.sh}")"
+repo="$(realpath -m "${3:-${NEXUS_ONE_REPO_DIR:-${project}/releases/nexus-one/repo}}")"
+crx_tool="${NEXUS_CRX_TOOL:-${project}/build/nexus-one/chromium/src/out/linux-x64/crx3_build_action}"
 key=/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der
 appid='{8a4e2b91-5c3d-4f76-a1e8-6b9d0c2f4e37}'
-base_url='https://api.danaco-nexus.pl/nexus-one2/update/repo'
-name="nexus-one-${version}-win-x64.crx3"
+public_base='https://api.danaco-nexus.pl/nexus-one2/update/repo'
 
-[[ "${version}" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || {
-  echo "bad version ${version}" >&2
+case "${stage}" in
+  przedsionek)
+    data_dir="${project}/environments/staging/nexus-one/data"
+    stage_base='https://test.danaco-nexus.pl/nexus-one2/update/repo'
+    ;;
+  produkcja)
+    data_dir="${project}/environments/production/nexus-one/data"
+    stage_base="${public_base}"
+    ;;
+  *)
+    echo "unknown stage ${stage}" >&2
+    exit 2
+    ;;
+esac
+
+shopt -s nullglob
+installers=("${windows_dir}"/NexusOne-*-win-x64.exe)
+[[ ${#installers[@]} -eq 1 ]] || {
+  echo "expected one NexusOne-<version>-win-x64.exe in ${windows_dir}" >&2
   exit 2
 }
+installer="${installers[0]}"
+setup="${windows_dir}/NexusOneSetup.exe"
+# package-windows.sh always writes the metainstaller (owner decision 79); a directory without it comes
+# from an older packaging run.
+[[ -f "${setup}" ]] || {
+  echo "missing ${setup}; run package-windows.sh again" >&2
+  exit 2
+}
+# Publishing without an Authenticode signature is allowed on both stages (decision 79), with a warning in
+# the log: Windows SmartScreen then shows "unknown publisher". The metainstaller of an unsigned run carries
+# only a throwaway signature for its tag, which no CA vouches for, so the check fails for it too.
+if command -v osslsigncode >/dev/null 2>&1; then
+  for file in "${installer}" "${setup}"; do
+    osslsigncode verify -in "${file}" >/dev/null 2>&1 ||
+      echo "warning: ${file##*/} has no Authenticode signature trusted by a public CA; publishing it unsigned" >&2
+  done
+else
+  echo "warning: osslsigncode is missing; the Authenticode signatures are not checked" >&2
+fi
+version="$(basename "${installer}" | sed -E 's/^NexusOne-([0-9.]+)-win-x64\.exe$/\1/')"
+[[ "${version}" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || {
+  echo "bad version in the installer name: ${version}" >&2
+  exit 2
+}
+crx_name="nexus-one-${version}-win-x64.crx3"
+
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 cp "${installer}" "${work}/mini_installer.exe"
 (cd "${work}" && zip -q -X payload.zip mini_installer.exe)
-mkdir -p "${repo}/windows"
-"${crx_tool}" "${repo}/windows/${name}" "${work}/payload.zip" "${key}"
 
-python3 - "${repo}/releases.json" "${repo}/windows/${name}" "${version}" "${appid}" \
-  "${base_url}/windows/${name}" <<'PY'
-import hashlib, json, pathlib, sys
+stage_dir="${repo}/windows/${stage}"
+mkdir -p "${stage_dir}"
+"${crx_tool}" "${stage_dir}/${crx_name}" "${work}/payload.zip" "${key}"
+cp -f "${installer}" "${windows_dir}/SHA256SUMS-win-x64" "${stage_dir}/"
+cp -f "${setup}" "${stage_dir}/"
 
-catalog, crx, version, appid, url = sys.argv[1:]
-data = pathlib.Path(crx).read_bytes()
-path = pathlib.Path(catalog)
-releases = json.loads(path.read_text()) if path.exists() else []
-# One entry per version and platform; a re-published version replaces its entry.
-releases = [r for r in releases
-            if not (r['appid'] == appid and r['version'] == version and r['platform'] == 'win')]
-releases.append({
-    'appid': appid,
-    'version': version,
-    'channel': 'stable',
-    'platform': 'win',
-    'arch': 'x64',
-    'full': {'url': url, 'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data)},
-    # Per-user install without starting the browser; the updater runs it in the background.
-    'installer': {'path': 'mini_installer.exe', 'arguments': '--do-not-launch-chrome'},
-})
-path.write_text(json.dumps(releases, indent=2) + '\n')
-print(f'{len(releases)} release(s) in {path}')
-PY
+python3 "${workspace}/infrastruktura/deploy/katalog-wydan.py" omaha \
+  --catalog "${data_dir}/update/releases.json" --version "${version}" --appid "${appid}" \
+  --crx "${stage_dir}/${crx_name}" --url "${stage_base}/windows/${stage}/${crx_name}"
 
-# The update servers of both stages read the same catalog.
-for stage in przedsionek produkcja; do
-  /usr/bin/sg docker -c "docker kill -s HUP nexus-one-${stage}-update-server-1" >/dev/null 2>&1 ||
-    true
-done
-echo "published ${name}"
+if [[ "${stage}" == produkcja ]]; then
+  cp -f "${setup}" "${windows_dir}/SHA256SUMS-win-x64" "${repo}/windows/"
+  notes=()
+  [[ -f "${workspace}/docs/wydania/${version}.md" ]] && notes=(--notes "${workspace}/docs/wydania/${version}.md")
+  python3 "${workspace}/infrastruktura/deploy/katalog-wydan.py" strona \
+    --manifest "${repo}/wydania.json" --version "${version}" --date "$(date -u +%F)" "${notes[@]}" \
+    --file "windows,x64,metainstalator,${repo}/windows/NexusOneSetup.exe,${public_base}/windows/NexusOneSetup.exe" \
+    --file "windows,x64,instalator,${stage_dir}/$(basename "${installer}"),${public_base}/windows/${stage}/$(basename "${installer}")"
+fi
+
+/usr/bin/sg docker -c "docker kill -s HUP nexus-one-${stage}-update-server-1" >/dev/null 2>&1 ||
+  echo "warning: the update server of ${stage} was not signalled; restart nexus-one@${stage} to load the catalog" >&2
+echo "published ${crx_name} to ${stage}"
