@@ -1,8 +1,10 @@
 """Polecenia Nexus Home: ``schemat``, ``oidc-klucze``, ``klucz-aplikacji``, ``przenies-konta``,
-``plany-platformy``, ``platnosci``, ``usuwanie-sync``, ``poczta``, ``zmiana-dokumentow``.
+``plany-platformy``, ``subskrypcje-brutto``, ``lejek``, ``platnosci``, ``usuwanie-sync``, ``poczta``,
+``zmiana-dokumentow``, ``konto``, ``mfa-klucz``, ``kontrola``.
 
 Wyjście podaje identyfikatory kluczy (``kid``), identyfikatory obiektów Stripe i liczby wierszy — nigdy
-treści kluczy OIDC ani danych kont. Wyjątek: ``klucz-aplikacji`` drukuje nowy klucz aplikacji jeden raz.
+treści kluczy OIDC ani danych kont. Wyjątki: ``klucz-aplikacji`` drukuje nowy klucz aplikacji jeden raz,
+a ``konto pokaz`` podaje dane wskazanego konta administratorowi.
 """
 
 from __future__ import annotations
@@ -16,14 +18,27 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from nexus_home import sync_usuwanie
+from nexus_home import (
+    administracja_kont,
+    konta_startowe,
+    lejek,
+    plany_reczne,
+    sync_usuwanie,
+    wylogowanie_zaplecza,
+    zachowanie_danych,
+    zdarzenia_aplikacji,
+)
 from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
+from nexus_home.dwuetapowe import sekret
 from nexus_home.oidc.klienci import APLIKACJE
-from nexus_home.oidc.klucze import magazyn
+from nexus_home.oidc.klucze import RETENCJA, magazyn
 from nexus_home.platnosci import marza
 from nexus_home.platnosci.alarm_przydzialu import platnosci_bez_przydzialu
+from nexus_home.platnosci.ceny_stripe import cofnij_na_ceny_netto, przenies_na_ceny_brutto
+from nexus_home.platnosci.klient import BladStripe
+from nexus_home.platnosci.konfiguracja import ustawienia_platnosci
 from nexus_home.platnosci.zdarzenia import ponow_zdarzenia, stan_dziennika
 from nexus_home.poczta import kolejka as kolejka_poczty
 from nexus_home.poczta import smtp, wiadomosci, zmiana_dokumentow
@@ -46,7 +61,7 @@ def _klucze_oidc(dzialanie: str, zrodlo: Path | None) -> str:
         aktywny = klucze.aktywny().kid
         return f"Przeniesione klucze: {', '.join(przyjete) or 'brak nowych'}.\nAktywny: {aktywny}"
     if dzialanie == "rotuj":
-        return f"Nowy aktywny klucz: {klucze.rotuj()}. Poprzednie zostają w JWKS przez dobę."
+        return f"Nowy aktywny klucz: {klucze.rotuj()}. Poprzednie zostają w JWKS przez {RETENCJA.days} dni."
     if dzialanie == "sprzataj":
         usuniete = klucze.sprzataj()
         return f"Usunięte klucze: {', '.join(usuniete)}." if usuniete else "Nie ma kluczy do usunięcia."
@@ -61,6 +76,21 @@ def _klucz_aplikacji(aplikacja: str) -> str:
         f"Klucz aplikacji (dla jej serwera, nie zostanie pokazany ponownie):\n{klucz}\n"
         f'Wpis w NEXUS_HOME_KLUCZE_APLIKACJI:\n"{aplikacja}": "{skrot_klucza(klucz)}"'
     )
+
+
+def _mfa_klucz(dzialanie: str) -> str:
+    plik = get_settings().mfa_klucz_plik
+    if dzialanie == "utworz":
+        try:
+            sekret.utworz_klucz(plik)
+        except FileExistsError:
+            return f"Klucz już istnieje: {plik} (nie nadpisano — zmiana klucza unieważniłaby sekrety kont)."
+        return f"Utworzono klucz: {plik} (prawa 0600)."
+    try:
+        sekret.wczytaj_klucz(plik)
+    except sekret.BrakKluczaMfa as blad:
+        return f"Brak poprawnego klucza: {blad}"
+    return f"Klucz jest poprawny: {plik}"
 
 
 async def _schemat() -> str:
@@ -86,6 +116,31 @@ async def _plany_platformy(wykonaj: bool) -> str:
     try:
         await database.create_schema()
         return opis_planow(await przenies_plany(database, wykonaj), wykonaj)
+    finally:
+        await database.close()
+
+
+async def _lejek(okres: str, liczba: int | None) -> str:
+    """Zestawienie lejka (rejestracje, aktywacje, zakupy, rezygnacje) jako tekst; te same dane co panel."""
+    database = Database(get_settings().database_url)
+    try:
+        await database.create_schema()
+        return "\n".join(lejek.opis_tekstowy(await lejek.zestawienie(database, okres, liczba)))
+    finally:
+        await database.close()
+
+
+async def _subskrypcje_brutto(wykonaj: bool, cofnij: bool = False) -> int:
+    """Ceny brutto planów w Stripe i przeniesienie subskrypcji z cen netto z ``automatic_tax``; ``cofnij``
+    przywraca subskrypcje z dziennika na dawną cenę i ustawienie podatku."""
+    database = Database(get_settings().database_url)
+    try:
+        if cofnij:
+            return await cofnij_na_ceny_netto(database, ustawienia_platnosci(), wykonaj, print)
+        return await przenies_na_ceny_brutto(database, ustawienia_platnosci(), wykonaj, print)
+    except BladStripe as blad:
+        print(f"subskrypcje-brutto: {blad}", file=sys.stderr)
+        return 1
     finally:
         await database.close()
 
@@ -178,6 +233,101 @@ async def _poczta(dzialanie: str) -> tuple[str, int]:
     return "\n".join(wiersze), kod
 
 
+async def _wylogowania_zaplecza(dzialanie: str) -> tuple[str, int]:
+    """``ponow`` wysyła od razu wszystkie oczekujące wywołania wylogowania zaplecza (także te w przerwie);
+    ``kontrola`` zgłasza kodem 1 wpisy zaległe ponad ważność tokenu oraz porzucone i odrzucone z doby."""
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        if dzialanie == "ponow":
+            if not settings.oidc_wylogowanie_zaplecza:
+                return "Wysyłka wyłączona: brak NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA.", 1
+            wynik = await wylogowanie_zaplecza.wyslij_oczekujace(settings, database, wszystkie=True)
+            opis = ", ".join(f"{nazwa} {liczba}" for nazwa, liczba in wynik.items() if liczba)
+            return f"Wylogowania zaplecza: {opis or 'brak oczekujących'}.", 1 if wynik.get("porzucone") else 0
+        stan = await wylogowanie_zaplecza.stan_kolejki(database)
+    finally:
+        await database.close()
+    wiersz = (
+        f"Wylogowania zaplecza: oczekujące {stan['oczekujace']}, zaległe {stan['zalegle']}; "
+        f"z ostatniej doby: porzucone {stan['porzucone']}, odrzucone {stan['odrzucone']}."
+    )
+    if not settings.oidc_wylogowanie_zaplecza:
+        wiersz += " Adresy klientów (NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA) nie są ustawione."
+    return wiersz, 1 if stan["zalegle"] or stan["porzucone"] or stan["odrzucone"] else 0
+
+
+async def _zdarzenia_aplikacji(dzialanie: str) -> tuple[str, int]:
+    """``ponow`` wysyła od razu wszystkie oczekujące zdarzenia konta do aplikacji (także te w przerwie);
+    ``kontrola`` zgłasza kodem 1 zdarzenia zaległe ponad dwie doby i te po limicie prób."""
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        if dzialanie == "ponow":
+            wynik = await zdarzenia_aplikacji.ponow_oczekujace(settings, database, wszystkie=True)
+            return f"Zdarzenia do aplikacji: {wynik}.", 1 if wynik["bledy"] or wynik["odrzucone"] else 0
+        stan = await zdarzenia_aplikacji.stan_kolejki(database)
+    finally:
+        await database.close()
+    dostepne = zdarzenia_aplikacji.cele_dostepne(settings)
+    brak = [cel for cel, wlaczony in dostepne.items() if not wlaczony]
+    wiersz = (
+        f"Zdarzenia do aplikacji: oczekujące {stan['oczekujace']}, zaległe (ponad "
+        f"{int(zdarzenia_aplikacji.ALARM_PO.total_seconds() // 3600)} h) {stan['zalegle']}, "
+        f"po {zdarzenia_aplikacji.MAKS_PROB} próbach {stan['po_limicie']}, "
+        f"wstrzymane do zdjęcia blokady prawnej skrzynki {stan['wstrzymane']}, "
+        f"odrzucone na stałe {stan['odrzucone']}, wykonane {stan['wykonane']}."
+    )
+    if brak:
+        wiersz += f" Bez adresu lub sekretu: {', '.join(brak)}."
+    zle = stan["zalegle"] or stan["po_limicie"] or stan["odrzucone"]
+    return wiersz, 1 if zle else 0
+
+
+async def _zachowanie_danych(dzialanie: str) -> tuple[str, int]:
+    """``wykonaj`` robi przegląd końca zachowania danych teraz (jak pętla usługi);
+    ``kontrola`` zgłasza kodem 1 konta po terminie, którym nie zgłoszono usunięcia danych."""
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        if dzialanie == "wykonaj":
+            wynik = await zachowanie_danych.przejrzyj(settings, database)
+            odnowione = await plany_reczne.odnow_przydzialy(database)
+            return (
+                f"Zachowanie danych: {wynik}; przydziały planów ręcznych sprawdzone dla kont: {odnowione}.",
+                0,
+            )
+        stan = await zachowanie_danych.stan(database, settings)
+    finally:
+        await database.close()
+    wiersz = (
+        f"Zachowanie danych ({settings.zachowanie_danych_dni} dni po braku opłaty): "
+        f"w okresie {stan['zachowane']}, po terminie bez zgłoszenia {stan['zalegle']}, "
+        f"usunięcie zgłoszone {stan['zgloszone']}."
+    )
+    return wiersz, 1 if stan["zalegle"] else 0
+
+
+async def _konta_startowe(plik: str) -> tuple[str, int]:
+    """Zakłada konta z listy etapu (adres i plan); hasła początkowe trafiają wyłącznie do plików 0600."""
+    settings = get_settings()
+    sciezka = Path(plik) if plik else settings.konta_startowe_plik
+    try:
+        pozycje = konta_startowe.wczytaj(sciezka, settings)
+    except konta_startowe.BladPlikuKont as blad:
+        return str(blad), 1
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        wiersze, bledy = await konta_startowe.zaloz_wszystkie(database, settings, pozycje)
+    finally:
+        await database.close()
+    return "\n".join(wiersze), 1 if bledy else 0
+
+
 async def _zmiana_dokumentow(zapowiedz: zmiana_dokumentow.Zapowiedz, wyslij: bool) -> str:
     """Bez ``wyslij`` tylko temat i liczba odbiorców; z ``wyslij`` zapowiedź trafia do kolejki poczty."""
     zmiana_dokumentow.sprawdz(zapowiedz, zmiana_dokumentow.dzis())
@@ -206,6 +356,41 @@ async def _zmiana_dokumentow(zapowiedz: zmiana_dokumentow.Zapowiedz, wyslij: boo
     )
 
 
+async def _konto(dzialanie: str, email: str, powod: str, cofnij: bool, plan: str = "bez_limitu") -> str:
+    """Czynności administratora na koncie klienta (``administracja_kont``)."""
+    database = Database(get_settings().database_url)
+    try:
+        await database.create_schema()
+        if dzialanie == "pokaz":
+            return await administracja_kont.pokaz(database, email)
+        if dzialanie == "blokuj":
+            return await administracja_kont.blokuj(database, email, powod)
+        if dzialanie == "odblokuj":
+            return await administracja_kont.odblokuj(database, email, powod)
+        if dzialanie == "mfa-wylacz":
+            return await administracja_kont.wylacz_drugi_skladnik(database, email, powod)
+        return await administracja_kont.nadaj_plan(database, email, cofnij=cofnij, plan=plan)
+    finally:
+        await database.close()
+
+
+async def _kontrola() -> int:
+    """Trzy kontrole cykliczne Home po kolei; kod 1, gdy którakolwiek zgłasza problem."""
+    wyniki: list[int] = []
+    for nazwa, kontrola in (
+        ("platnosci", _platnosci),
+        ("usuwanie-sync", _usuwanie_sync),
+        ("poczta", _poczta),
+        ("wylogowania-zaplecza", _wylogowania_zaplecza),
+        ("zdarzenia-aplikacji", _zdarzenia_aplikacji),
+        ("zachowanie-danych", _zachowanie_danych),
+    ):
+        opis, kod = await kontrola("kontrola")
+        print(f"[{nazwa}] {'wymaga uwagi' if kod else 'w porządku'}\n{opis}\n")
+        wyniki.append(kod)
+    return 1 if any(wyniki) else 0
+
+
 async def _marza(tygodnie: int, ustaw: list[str], usun: list[str], wyslij: bool) -> tuple[str, int]:
     """Raport marży planów; ``ustaw``/``usun`` zmieniają parametry, ``wyslij`` wysyła go właścicielowi."""
     zmiany: dict[str, Decimal | None] = {nazwa: None for nazwa in usun}
@@ -227,7 +412,7 @@ async def _marza(tygodnie: int, ustaw: list[str], usun: list[str], wyslij: bool)
     if not wyslij:
         return wynik.tekst, 0
     if not settings.raport_marzy_do:
-        return "Raport marży: brak adresu odbiorcy (NEXUS_HOME_RAPORT_MARZY_DO).", 1
+        return "Raport marży: odbiorca wyłączony (pusta NEXUS_HOME_RAPORT_MARZY_DO).", 1
     try:
         konto = smtp.wczytaj_konto(settings.poczta_plik)
         tresc = wiadomosci.Wiadomosc("raport-marzy", wynik.temat, wynik.tekst, wynik.html)
@@ -265,6 +450,29 @@ def main(argv: list[str] | None = None) -> int:
         "bez --wykonaj tylko pokazuje zmiany",
     )
     plany.add_argument("--wykonaj", action="store_true", help="Zapisz zmiany (bez tego: tryb próbny)")
+    lejek_polecenie = polecenia.add_parser(
+        "lejek",
+        help="Zestawienie lejka: rejestracje, aktywacje, zakupy planów, rezygnacje i przejścia między "
+        "planami w okresach (te same dane co panel /administracja)",
+    )
+    lejek_polecenie.add_argument(
+        "--okres", choices=tuple(lejek.OKRESY_ZESTAWIENIA), default="tydzien", help="Długość okresu"
+    )
+    lejek_polecenie.add_argument("--liczba", type=int, default=None, help="Ile ostatnich okresów")
+    brutto = polecenia.add_parser(
+        "subskrypcje-brutto",
+        help="Zakłada brakujące ceny brutto planów w Stripe i przenosi subskrypcje z cen netto z Stripe Tax "
+        "na ceny brutto bez Stripe Tax (ten sam okres, bez proporcji); bez --wykonaj tylko pokazuje zmiany",
+    )
+    brutto.add_argument(
+        "--wykonaj", action="store_true", help="Wykonaj zmiany w Stripe (bez tego: tryb próbny)"
+    )
+    brutto.add_argument(
+        "--cofnij",
+        action="store_true",
+        help="Powrót: przywróć subskrypcje z dziennika na dawną cenę i ustawienie podatku "
+        "(zmiany z --cofnij --wykonaj)",
+    )
     platnosci = polecenia.add_parser(
         "platnosci",
         help="Zdarzenia Stripe: ponow (z błędem i osierocone), kontrola (kod 1, gdy coś wymaga uwagi)",
@@ -282,17 +490,68 @@ def main(argv: list[str] | None = None) -> int:
         "kontrola (konto SMTP i kolejka; kod 1, gdy coś wymaga uwagi)",
     )
     poczta.add_argument("dzialanie", choices=("ponow", "kontrola"))
+    wylogowania = polecenia.add_parser(
+        "wylogowania-zaplecza",
+        help="Wylogowanie jednokrotne klientów OIDC: ponow (wszystkie oczekujące teraz), "
+        "kontrola (kolejka; kod 1 przy zaległych albo porzuconych)",
+    )
+    wylogowania.add_argument("dzialanie", choices=("ponow", "kontrola"))
+    zdarzenia = polecenia.add_parser(
+        "zdarzenia-aplikacji",
+        help="Zdarzenia konta do Nexusa, Sync i Mail (usunięcie konta, dane ponad plan): ponow (wszystkie "
+        "oczekujące teraz), kontrola (kolejka; kod 1 przy zaległych)",
+    )
+    zdarzenia.add_argument("dzialanie", choices=("ponow", "kontrola"))
+    zachowanie = polecenia.add_parser(
+        "zachowanie-danych",
+        help="Brak opłaty: wykonaj (przegląd końca okresu zachowania danych teraz), "
+        "kontrola (kod 1 przy kontach po terminie bez zgłoszenia)",
+    )
+    zachowanie.add_argument("dzialanie", choices=("wykonaj", "kontrola"))
     dokumenty = polecenia.add_parser(
         "zmiana-dokumentow",
-        help="Zapowiedz wszystkim kontom zmianę regulaminu albo polityki prywatności (min. 14 dni wcześniej)",
+        help="Poinformuj wszystkie konta o nowej wersji regulaminu albo polityki prywatności "
+        "(wersja obowiązuje od publikacji; wiadomość jest informacyjna)",
     )
-    dokumenty.add_argument("--od", required=True, help="Data wejścia w życie, RRRR-MM-DD")
+    dokumenty.add_argument(
+        "--od", required=True, help="Dzień obowiązywania nowej wersji (nie późniejszy niż dziś), RRRR-MM-DD"
+    )
     dokumenty.add_argument(
         "--dokument", action="append", required=True, help="regulamin=WERSJA albo prywatnosc=WERSJA"
     )
     dokumenty.add_argument("--zmiana", action="append", required=True, help="Zdanie o zmianie (1-5 razy)")
     dokumenty.add_argument("--odsylacz", default="", help="Adres dokumentu (domyślnie strona pierwszego)")
     dokumenty.add_argument("--wyslij", action="store_true", help="Zakolejkuj (bez tego: podgląd)")
+    startowe = polecenia.add_parser(
+        "konta-startowe",
+        help="Zakłada konta z listy etapu (adres, plan) przez ścieżkę rejestracji; idempotentne. "
+        "Hasła początkowe zapisuje wyłącznie do plików 0600 w katalogu sekretów",
+    )
+    startowe.add_argument("--plik", default="", help="Lista kont (domyślnie plik konfiguracji etapu)")
+    konto = polecenia.add_parser(
+        "konto",
+        help="Konto klienta: pokaz (stan), blokuj i odblokuj (kończą sesje i logowania aplikacji), "
+        "plan (nadaje plan ręczny: --plan bez_limitu albo pro_goscinny; --cofnij przywraca bezpłatny), "
+        "mfa-wylacz (zdejmuje drugi składnik klientowi, który stracił telefon i kody zapasowe)",
+    )
+    konto.add_argument("dzialanie", choices=("pokaz", "blokuj", "odblokuj", "plan", "mfa-wylacz"))
+    konto.add_argument("email", help="Adres e-mail konta")
+    konto.add_argument("--powod", default="", help="Powód blokady albo odblokowania (zapisany w dzienniku)")
+    konto.add_argument("--cofnij", action="store_true", help="Dla plan: przywróć plan bezpłatny")
+    konto.add_argument(
+        "--plan", default="bez_limitu", help="Dla plan: bez_limitu (domyślnie) albo pro_goscinny"
+    )
+    mfa_klucz = polecenia.add_parser(
+        "mfa-klucz",
+        help="Klucz szyfrujący sekrety aplikacji uwierzytelniających: utworz (plik 0600; istniejącego nie "
+        "nadpisuje) albo pokaz (czy plik istnieje, bez treści)",
+    )
+    mfa_klucz.add_argument("dzialanie", choices=("utworz", "pokaz"))
+    polecenia.add_parser(
+        "kontrola",
+        help="Kontrole cykliczne: platnosci, usuwanie-sync, poczta, wylogowania-zaplecza, "
+        "zdarzenia-aplikacji i zachowanie-danych po kolei; kod 1 przy problemie",
+    )
     raport_marzy = polecenia.add_parser(
         "marza", help="Tygodniowy raport marży planów: tabela na ekran albo e-mailem (--wyslij)"
     )
@@ -312,6 +571,14 @@ def main(argv: list[str] | None = None) -> int:
         print(_klucze_oidc(argumenty.dzialanie, argumenty.zrodlo))
     elif argumenty.command == "plany-platformy":
         print(asyncio.run(_plany_platformy(argumenty.wykonaj)))
+    elif argumenty.command == "lejek":
+        try:
+            print(asyncio.run(_lejek(argumenty.okres, argumenty.liczba)))
+        except lejek.BladZestawienia as blad:
+            print(str(blad), file=sys.stderr)
+            return 1
+    elif argumenty.command == "subskrypcje-brutto":
+        return asyncio.run(_subskrypcje_brutto(argumenty.wykonaj, argumenty.cofnij))
     elif argumenty.command == "platnosci":
         opis, kod = asyncio.run(_platnosci(argumenty.dzialanie))
         print(opis)
@@ -324,6 +591,46 @@ def main(argv: list[str] | None = None) -> int:
         opis, kod = asyncio.run(_poczta(argumenty.dzialanie))
         print(opis)
         return kod
+    elif argumenty.command == "wylogowania-zaplecza":
+        opis, kod = asyncio.run(_wylogowania_zaplecza(argumenty.dzialanie))
+        print(opis)
+        return kod
+    elif argumenty.command == "zdarzenia-aplikacji":
+        opis, kod = asyncio.run(_zdarzenia_aplikacji(argumenty.dzialanie))
+        print(opis)
+        return kod
+    elif argumenty.command == "zachowanie-danych":
+        opis, kod = asyncio.run(_zachowanie_danych(argumenty.dzialanie))
+        print(opis)
+        return kod
+    elif argumenty.command == "konta-startowe":
+        opis, kod = asyncio.run(_konta_startowe(argumenty.plik))
+        print(opis)
+        return kod
+    elif argumenty.command == "kontrola":
+        return asyncio.run(_kontrola())
+    elif argumenty.command == "mfa-klucz":
+        try:
+            print(_mfa_klucz(argumenty.dzialanie))
+        except OSError as blad:
+            print(f"mfa-klucz: {blad.strerror or blad}", file=sys.stderr)
+            return 1
+    elif argumenty.command == "konto":
+        try:
+            print(
+                asyncio.run(
+                    _konto(
+                        argumenty.dzialanie,
+                        argumenty.email,
+                        argumenty.powod,
+                        argumenty.cofnij,
+                        argumenty.plan,
+                    )
+                )
+            )
+        except administracja_kont.BladAdministracji as blad:
+            print(str(blad), file=sys.stderr)
+            return 1
     elif argumenty.command == "marza":
         try:
             opis, kod = asyncio.run(

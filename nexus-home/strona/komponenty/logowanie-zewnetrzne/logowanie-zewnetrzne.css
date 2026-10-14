@@ -1,0 +1,6 @@
+/* Strony logowania i zakładania konta: przyciski kont zewnętrznych. Klasy z przedrostkiem logowanie-zewnetrzne-. */
+
+.logowanie-zewnetrzne { display: grid; gap: 12px; margin-top: 20px; }
+.logowanie-zewnetrzne-podzial { margin: 0; text-align: center; color: var(--tekst-2); }
+.logowanie-zewnetrzne-przyciski { display: grid; gap: 10px; }
+.logowanie-zewnetrzne-przycisk { width: 100%; }

@@ -24,7 +24,10 @@ from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
+from nexus_home.models.zgody import PortalZgoda
 from nexus_home.oidc.roszczenia import roszczenia_konta
+from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE
+from nexus_home.platnosci.uprawnienia import limity_planu
 
 KLUCZ_NEXUS = "nxa_klucz-serwera-nexus"
 KLUCZ_MAIL = "nxa_klucz-serwera-poczty"
@@ -97,8 +100,42 @@ def test_dostep_tokenem_wedlug_planu(klient_dostepu, plan, status, asystent) -> 
         assert dane["aplikacje"] == dostepne and dane["aplikacja"] == aplikacja
         assert (dane["email"], dane["email_verified"], dane["name"]) == (email, True, "Klient")
         assert dane["konto_aktywne"] is True and dane["grupa"] is None
+        assert dane["powierzenie"] is None  # konto z bazy testu nie zaznaczało pola przy rejestracji
         assert dane["nexus_active"] is asystent
         assert dane["nexus_uslugi"] == (["agent"] if asystent else [])
+        # Plan i limity są podawane zawsze; konto bez opłaconego planu pracuje na planie bezpłatnym.
+        oczekiwany_plan = plan if status in STATUSY_UPRAWNIAJACE and plan else "free"
+        assert dane["plan"] == oczekiwany_plan
+        assert dane["limity"] == limity_planu(oczekiwany_plan, status).mapa()
+
+
+def test_dostep_podaje_akceptacje_umow_powierzenia_z_rejestru_zgod(klient_dostepu) -> None:
+    """Aplikacja widzi, od kiedy i na jakich wersjach dokumentów konto przyjęło umowy powierzenia."""
+    klient, ustawienia = klient_dostepu
+    email = _konto(ustawienia, "premium", "aktywna", email_confirmed_at=utcnow())
+    konto = _zmien_konto(ustawienia, email)
+
+    async def zgoda() -> None:
+        baza = Database(ustawienia.database_url)
+        async with baza.session() as session:
+            session.add(
+                PortalZgoda(
+                    user_id=konto,
+                    rodzaj="powierzenie",
+                    regulamin_wersja="1.6",
+                    polityka_wersja="1.5",
+                    tresc="Akceptuję umowy powierzenia.",
+                )
+            )
+        await baza.close()
+
+    asyncio.run(zgoda())
+    _zaloguj(klient, email)
+    token = _tokeny(klient)["access_token"]
+    powierzenie = _pytaj_tokenem(klient, token, "nexus").json()["powierzenie"]
+    assert (powierzenie["wersja_regulaminu"], powierzenie["wersja_polityki"]) == ("1.6", "1.5")
+    assert powierzenie["at"]
+    assert _pytaj_kluczem(klient, konto).json()["powierzenie"] == powierzenie
 
 
 def test_dostep_tokenem_wymaga_znanej_aplikacji_i_tokenu(klient_dostepu) -> None:
@@ -146,11 +183,13 @@ def test_dostep_kluczem_aplikacji(klient_dostepu) -> None:
     bez = _pytaj_kluczem(klient, bez_planu, KLUCZ_MAIL).json()
     assert (bez["dostep"], bez["powod"], bez["aplikacje"]) == (True, None, WSZYSTKIE)
     assert (bez["plan"], bez["nexus_active"], bez["nexus_uslugi"], bez["nexus_krotnosc_agenta"]) == (
-        None,
+        "free",
         False,
         [],
         0,
     )
+    assert bez["limity"] == limity_planu("free", "brak").mapa()
+    assert dane["limity"] == limity_planu("professional", "aktywna").mapa()
 
 
 def test_dostep_kluczem_dla_konta_zablokowanego_i_usunietego_bez_danych_osobowych(klient_dostepu) -> None:
@@ -160,6 +199,7 @@ def test_dostep_kluczem_dla_konta_zablokowanego_i_usunietego_bez_danych_osobowyc
     dane = _pytaj_kluczem(klient, konto).json()
     assert (dane["dostep"], dane["powod"], dane["konto_aktywne"]) == (False, "konto_nieaktywne", False)
     assert (dane["email"], dane["name"], dane["plan"], dane["aplikacje"]) == (None, None, None, [])
+    assert dane["limity"] is None
     assert (dane["nexus_active"], dane["email_verified"]) == (False, False)
     assert (dane["nexus_uslugi"], dane["nexus_krotnosc_agenta"], dane["grupa"]) == ([], 0, None)
     nieznane = _pytaj_kluczem(klient, uuid.uuid4())
@@ -238,3 +278,29 @@ def test_roszczenia_konta_zablokowanego_i_nieznanego_bez_aplikacji(klient_dostep
 
     assert asyncio.run(oswiadczenia(konto))["nexus_apps"] == []
     assert asyncio.run(oswiadczenia(uuid.uuid4()))["nexus_apps"] == []
+
+
+def test_wyszukiwanie_konta_po_adresie_kluczem_aplikacji(klient_dostepu) -> None:
+    klient, ustawienia = klient_dostepu
+    email = _konto(ustawienia, "free", email_confirmed_at=utcnow())
+    konto = _zmien_konto(ustawienia, email)
+    naglowek = {"Authorization": f"Bearer {KLUCZ_MAIL}"}
+    odpowiedz = klient.get("/api/dostep/wyszukaj", params={"email": email.upper()}, headers=naglowek)
+    assert odpowiedz.status_code == 200
+    assert odpowiedz.json() == {"sub": str(konto), "konto_aktywne": True}
+    _zmien_konto(ustawienia, email, active=False)
+    assert klient.get("/api/dostep/wyszukaj", params={"email": email}, headers=naglowek).json() == {
+        "sub": str(konto),
+        "konto_aktywne": False,
+    }
+    brak = klient.get("/api/dostep/wyszukaj", params={"email": "brak@example.com"}, headers=naglowek)
+    assert brak.status_code == 404
+    assert klient.get("/api/dostep/wyszukaj", params={"email": ""}, headers=naglowek).status_code == 422
+
+
+def test_wyszukiwanie_konta_wymaga_klucza_aplikacji(klient_dostepu) -> None:
+    klient, ustawienia = klient_dostepu
+    email = _konto(ustawienia, "free")
+    assert klient.get("/api/dostep/wyszukaj", params={"email": email}).status_code == 401
+    zly = {"Authorization": "Bearer nxa_zly-klucz"}
+    assert klient.get("/api/dostep/wyszukaj", params={"email": email}, headers=zly).status_code == 401

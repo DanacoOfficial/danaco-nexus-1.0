@@ -2,7 +2,8 @@
 
 Wpis mówi, kto, kiedy i na jakie brzmienie się zgodził, z wersjami regulaminu i polityki
 prywatności z chwili zgody. Dokumenty platformy są pod adresami ``/regulamin`` i ``/prywatnosc``
-w Nexus Home, a ich wersje wynikają z ``deploy/dokumenty/tresc.json``. Wpisów się nie zmienia: nowa
+w Nexus Home, a ich wersje wynikają z ``deploy/dokumenty/tresc.json`` (``nexus_home.dokumenty``). Wpisy
+zapisuje ``nexus_home.zgody`` przy rejestracji i przed kasą. Wpisów się nie zmienia: nowa
 wersja dokumentów to nowy wpis, a nie nadpisanie starego — tak zostaje ślad, na jakich warunkach
 zawarto umowę. Wpisy znikają razem z kontem (``konta.usun_konto``, a w PostgreSQL także
 ``ON DELETE CASCADE``).
@@ -18,10 +19,11 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from nexus_home.db import Base, UtcDateTime, utcnow
 
-#: Rodzaje zgód. „rejestracja” to akceptacja regulaminu przy zakładaniu konta;
+#: Rodzaje zgód. „rejestracja” to akceptacja warunków świadczenia usługi przy zakładaniu konta,
+#: a „powierzenie” — akceptacja umów powierzenia przetwarzania danych podmiotów przetwarzających;
 #: „kasa” i „natychmiastowe-wykonanie” zapisuje zakup planu (akceptacja regulaminu przed kasą
 #: i żądanie rozpoczęcia świadczenia przed upływem terminu odstąpienia).
-RODZAJE_ZGOD = ("rejestracja", "kasa", "natychmiastowe-wykonanie")
+RODZAJE_ZGOD = ("rejestracja", "powierzenie", "kasa", "natychmiastowe-wykonanie", "kwota-brutto")
 
 
 class PortalZgoda(Base):

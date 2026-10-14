@@ -67,3 +67,40 @@ def test_nazwy_planow_zgodne_z_katalogiem(nazwa: str) -> None:
     for plan in KATALOG:
         assert plan.nazwa in tresc, (nazwa, plan.nazwa)
     assert "grup" not in tresc.lower(), nazwa
+
+
+def test_wersje_dokumentow_w_pakiecie_zgodne_z_danymi(generator) -> None:
+    plik = KORZEN / "backend" / "nexus_home" / "dokumenty_wersje.json"
+    assert plik.read_text(encoding="utf-8") == generator.wersje_dokumentow()
+
+
+def test_kontakt_ma_formularz_zgodny_z_zapleczem() -> None:
+    tresc = (STRONA / "kontakt.html").read_text(encoding="utf-8")
+    assert 'id="kontakt-formularz"' in tresc and 'src="js/kontakt.js"' in tresc
+    for pole in ("imie", "email", "temat", "tresc"):
+        assert f'name="{pole}"' in tresc, pole
+
+
+def _tekst(plik: Path) -> str:
+    bez_znacznikow = re.sub(r"<[^>]+>", "", plik.read_text(encoding="utf-8"))
+    return " ".join(bez_znacznikow.split())
+
+
+@pytest.mark.parametrize("plik", ["zaloz-konto.html", "konto/plany.html"])
+def test_zgody_na_stronach_maja_brzmienie_zapisywane_w_rejestrze(plik: str) -> None:
+    from nexus_home import zgody
+
+    tresc = _tekst(STRONA / plik)
+    if plik == "zaloz-konto.html":
+        assert zgody.TRESC_REJESTRACJA in tresc
+    else:
+        assert zgody.TRESC_REGULAMIN in tresc
+        assert zgody.TRESC_NATYCHMIASTOWE in tresc
+    glowna = _tekst(STRONA / "index.html")
+    assert zgody.TRESC_REJESTRACJA in glowna
+
+
+def test_strona_glowna_nie_ma_dawnego_cennika_ani_kont_probnych() -> None:
+    tresc = _tekst(STRONA / "index.html").lower()
+    for dawne in ("osobisty", "grupa", "7 dni próbnych", "wypróbuj bez konta", "wyprobuj"):
+        assert dawne not in tresc, dawne

@@ -31,13 +31,13 @@ MIESIECY_PRZYDZIALU_ROK = 12
 #: Usługa asystenta Nexus (rozmowy, zlecenia). Bez niej aplikacja Nexus odmawia pracy agenta.
 USLUGA_AGENT = "agent"
 #: Kredyty okresu planu z krotnością ×1. Podstawą jest zakres dawnego planu „Osobisty”
-#: (decyzja właściciela 07.10.2026), więc dotychczasowi testerzy nie tracą zakresu pracy.
+#: (decyzja właściciela z 07.10.2026), więc dotychczasowi testerzy nie tracą zakresu pracy.
 KREDYTY_PODSTAWY = 4_000
 
 
-def brutto(netto_gr: int) -> int:
-    """Kwota brutto w groszach, zaokrąglona handlowo (jak w cenniku Nexus 2.0)."""
-    wynik = Decimal(netto_gr) * (100 + STAWKA_VAT) / 100
+def brutto(netto_gr: int, stawka_vat: int = STAWKA_VAT) -> int:
+    """Kwota brutto w groszach, zaokrąglona handlowo; stawka z konfiguracji płatności (domyślnie 23%)."""
+    wynik = Decimal(netto_gr) * (100 + stawka_vat) / 100
     return int(wynik.quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
@@ -53,7 +53,7 @@ class PlanKatalogu:
     krotnosc_agenta: int
     # Przestrzeń konta w MB na pliki w aplikacjach (0 = bez przestrzeni plików).
     przestrzen_mb: int
-    # Limity egzekwowane przez aplikacje; wersjonowanie i synchronizacja jako 0/1.
+    # Limity egzekwowane przez aplikacje; wersjonowanie i synchronizacja plików Nexusa jako 0/1.
     limity: dict[str, int]
     zawartosc: tuple[str, ...]
     kolejnosc: int
@@ -92,15 +92,14 @@ class PlanKatalogu:
 
 
 def _limity(
-    zadania: int, automatyzacje: int, wysylka: int, *, wersje: bool = False, synchronizacja: bool = False
+    zadania: int, automatyzacje: int, *, wersje: bool = False, synchronizacja: bool = False
 ) -> dict[str, int]:
-    # Jedna skrzynka i limit wysyłki dziennej jak w FAKTY.md Nexus 2.0 (poczta w każdym planie).
+    # Jedna skrzynka w każdym planie; poczta nie ma limitów wysyłania ani odbierania.
     return {
         "zadania_rownolegle": zadania,
         "automatyzacje": automatyzacje,
         "konta": 1,
         "skrzynki": 1,
-        "poczta_wysylka_dzien": wysylka,
         "wersjonowanie": int(wersje),
         "synchronizacja": int(synchronizacja),
     }
@@ -114,10 +113,10 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         cena_miesiac_gr=0,
         krotnosc_agenta=0,
         przestrzen_mb=0,
-        limity=_limity(0, 0, 100),
+        limity=_limity(0, 0),
         zawartosc=(
             "Konto Nexus Home",
-            "Przeglądarka Nexus One z synchronizacją",
+            "Przeglądarka Nexus One z synchronizacją zakładek i haseł – w przygotowaniu",
             "Adres e-mail @nexus.mail.pl – w przygotowaniu",
         ),
         kolejnosc=10,
@@ -129,7 +128,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         cena_miesiac_gr=850,
         krotnosc_agenta=0,
         przestrzen_mb=100,
-        limity=_limity(0, 0, 300),
+        limity=_limity(0, 0),
         zawartosc=(
             "Wszystko z planu Nexus Free",
             "100 MB na pliki w aplikacjach Nexus",
@@ -143,7 +142,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         cena_miesiac_gr=8_900,
         krotnosc_agenta=1,
         przestrzen_mb=1_024,
-        limity=_limity(4, 20, 500),
+        limity=_limity(4, 20),
         zawartosc=(
             "Asystent Nexus: rozmowa, także głosowa, i zlecenia",
             "Dokumenty, zdjęcia i nagrania – wynikiem jest plik",
@@ -162,7 +161,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         cena_miesiac_gr=24_900,
         krotnosc_agenta=5,
         przestrzen_mb=2_048,
-        limity=_limity(8, 100, 1_000, wersje=True, synchronizacja=True),
+        limity=_limity(8, 100, wersje=True, synchronizacja=True),
         zawartosc=(
             "Wszystko z planu Personal Premium",
             "Pięć razy większy zakres pracy asystenta niż w Personal Premium",
@@ -179,7 +178,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         cena_miesiac_gr=88_900,
         krotnosc_agenta=20,
         przestrzen_mb=2_048,
-        limity=_limity(8, 100, 1_000, wersje=True, synchronizacja=True),
+        limity=_limity(8, 100, wersje=True, synchronizacja=True),
         zawartosc=(
             "Wszystko z planu Professional",
             "Dwadzieścia razy większy zakres pracy asystenta niż w Personal Premium",
@@ -203,7 +202,6 @@ PLAN_BEZ_LIMITU = PlanKatalogu(
         "automatyzacje": 100_000,
         "konta": 1_000,
         "skrzynki": 1_000,
-        "poczta_wysylka_dzien": 100_000,
         "wersjonowanie": 1,
         "synchronizacja": 1,
     },
@@ -212,7 +210,41 @@ PLAN_BEZ_LIMITU = PlanKatalogu(
     wewnetrzny=True,
     kredyty_wprost=1_000_000,
 )
-KATALOG_WG_KODU: dict[str, PlanKatalogu] = {pozycja.kod: pozycja for pozycja in (*KATALOG, PLAN_BEZ_LIMITU)}
+#: Plan gościnny z uprawnieniami i limitami planu Professional: nadawany tylko przez
+#: administratora (``nexus-home-cli konto plan`` i ``konta-startowe``), bez subskrypcji i płatności,
+#: poza cennikiem i stroną planów. Przydziały kredytów odnawia co miesiąc ``plany_reczne``;
+#: plan nie wygasa, a brak opłaty go nie dotyczy.
+_PROFESSIONAL = next(pozycja for pozycja in KATALOG if pozycja.kod == "professional")
+PLAN_PRO_GOSCINNY = PlanKatalogu(
+    kod="pro_goscinny",
+    nazwa="Pro-gościnny",
+    opis="Konto gościnne z uprawnieniami i limitami planu Professional, bez płatności.",
+    cena_miesiac_gr=0,
+    krotnosc_agenta=_PROFESSIONAL.krotnosc_agenta,
+    przestrzen_mb=_PROFESSIONAL.przestrzen_mb,
+    limity=dict(_PROFESSIONAL.limity),
+    zawartosc=("Uprawnienia i limity planu Professional", "Bez płatności i bez daty końca"),
+    kolejnosc=998,
+    wewnetrzny=True,
+)
+#: Plany nadawane ręcznie przez administratora: nie ma ich w cenniku i nie kupuje się ich.
+PLANY_RECZNE: dict[str, PlanKatalogu] = {
+    PLAN_BEZ_LIMITU.kod: PLAN_BEZ_LIMITU,
+    PLAN_PRO_GOSCINNY.kod: PLAN_PRO_GOSCINNY,
+}
+#: Kod planu widziany przez aplikacje (``Dostep``, oświadczenia OIDC): plan gościnny jest dla nich planem
+#: Professional, bo umowa ``konta`` (``KodPlanu``) nie zna osobnego kodu.
+KOD_DLA_APLIKACJI: dict[str, str] = {PLAN_PRO_GOSCINNY.kod: _PROFESSIONAL.kod}
+KATALOG_WG_KODU: dict[str, PlanKatalogu] = {
+    pozycja.kod: pozycja for pozycja in (*KATALOG, *PLANY_RECZNE.values())
+}
+
+
+def kod_dla_aplikacji(kod: str) -> str:
+    """Kod planu w odpowiedziach dla aplikacji: plan gościnny występuje jako ``professional``."""
+    return KOD_DLA_APLIKACJI.get(kod, kod)
+
+
 #: Plany sprzed 07.10.2026 i ich odpowiedniki (umowa planów: przeniesienie kont testowych).
 DAWNE_PLANY: dict[str, str] = {"osobisty": "premium", "pro": "professional", "zespol": "professional"}
 

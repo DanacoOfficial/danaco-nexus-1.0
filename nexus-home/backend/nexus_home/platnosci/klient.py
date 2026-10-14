@@ -67,8 +67,10 @@ def koduj_formularz(dane: Mapping[str, Any], przedrostek: str = "") -> list[tupl
 class KlientStripe(Protocol):
     """Operacje Stripe używane przez moduł sprzedaży."""
 
-    async def utworz_klienta(self, email: str, nazwa: str, metadane: Mapping[str, str]) -> dict[str, Any]:
-        """Tworzy klienta (``customer``) i zwraca jego reprezentację."""
+    async def utworz_klienta(
+        self, email: str, nazwa: str, metadane: Mapping[str, str], adres: Mapping[str, str] | None = None
+    ) -> dict[str, Any]:
+        """Tworzy klienta (``customer``) i zwraca jego reprezentację; ``adres`` w polach Stripe."""
         ...
 
     async def pobierz_klienta(self, identyfikator: str) -> dict[str, Any]:
@@ -76,9 +78,25 @@ class KlientStripe(Protocol):
         ...
 
     async def aktualizuj_klienta(
-        self, identyfikator: str, email: str = "", nazwa: str = ""
+        self,
+        identyfikator: str,
+        email: str = "",
+        nazwa: str = "",
+        adres: Mapping[str, str] | None = None,
     ) -> dict[str, Any]:
-        """Ustawia klientowi adres e-mail i nazwę; pusta wartość zostawia pole bez zmian."""
+        """Ustawia klientowi e-mail, nazwę i adres; pusta wartość zostawia pole bez zmian."""
+        ...
+
+    async def lista_nip(self, identyfikator: str) -> list[dict[str, Any]]:
+        """Numery podatkowe klienta (``tax_ids``)."""
+        ...
+
+    async def dodaj_nip(self, identyfikator: str, nip: str) -> dict[str, Any]:
+        """Dodaje klientowi polski NIP jako numer VAT UE (``eu_vat``, ``PL`` i cyfry)."""
+        ...
+
+    async def usun_nip(self, identyfikator: str, identyfikator_nip: str) -> dict[str, Any]:
+        """Usuwa numer podatkowy klienta (``tax_id``) o podanym identyfikatorze."""
         ...
 
     async def utworz_sesje_checkout(self, dane: Mapping[str, Any]) -> dict[str, Any]:
@@ -97,6 +115,10 @@ class KlientStripe(Protocol):
 
     async def pobierz_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
         """Pobiera subskrypcję po identyfikatorze."""
+        ...
+
+    async def anuluj_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
+        """Kończy subskrypcję natychmiast, bez ostatniej faktury i bez zwrotu (usunięcie konta)."""
         ...
 
     async def znajdz_cene(self, klucz: str) -> dict[str, Any] | None:
@@ -181,22 +203,47 @@ class KlientHttpStripe:
                 pass
         return wynik
 
-    async def utworz_klienta(self, email: str, nazwa: str, metadane: Mapping[str, str]) -> dict[str, Any]:
+    async def utworz_klienta(
+        self, email: str, nazwa: str, metadane: Mapping[str, str], adres: Mapping[str, str] | None = None
+    ) -> dict[str, Any]:
         dane: dict[str, Any] = {"metadata": dict(metadane)}
         if email:
             dane["email"] = email
         if nazwa:
             dane["name"] = nazwa
+        if adres:
+            dane["address"] = dict(adres)
         return await self._zadanie("POST", "/customers", dane)
 
     async def pobierz_klienta(self, identyfikator: str) -> dict[str, Any]:
         return await self._zadanie("GET", f"/customers/{quote(identyfikator, safe='')}")
 
     async def aktualizuj_klienta(
-        self, identyfikator: str, email: str = "", nazwa: str = ""
+        self,
+        identyfikator: str,
+        email: str = "",
+        nazwa: str = "",
+        adres: Mapping[str, str] | None = None,
     ) -> dict[str, Any]:
-        dane = {pole: wartosc for pole, wartosc in (("email", email), ("name", nazwa)) if wartosc}
+        dane: dict[str, Any] = {
+            pole: wartosc for pole, wartosc in (("email", email), ("name", nazwa)) if wartosc
+        }
+        if adres:
+            dane["address"] = dict(adres)
         return await self._zadanie("POST", f"/customers/{quote(identyfikator, safe='')}", dane)
+
+    async def lista_nip(self, identyfikator: str) -> list[dict[str, Any]]:
+        sciezka = f"/customers/{quote(identyfikator, safe='')}/tax_ids"
+        wynik = await self._zadanie("GET", sciezka, {"limit": 20})
+        return [dict(pozycja) for pozycja in wynik.get("data", [])]
+
+    async def dodaj_nip(self, identyfikator: str, nip: str) -> dict[str, Any]:
+        sciezka = f"/customers/{quote(identyfikator, safe='')}/tax_ids"
+        return await self._zadanie("POST", sciezka, {"type": "eu_vat", "value": f"PL{nip}"})
+
+    async def usun_nip(self, identyfikator: str, identyfikator_nip: str) -> dict[str, Any]:
+        sciezka = f"/customers/{quote(identyfikator, safe='')}/tax_ids/{quote(identyfikator_nip, safe='')}"
+        return await self._zadanie("DELETE", sciezka)
 
     async def utworz_sesje_checkout(self, dane: Mapping[str, Any]) -> dict[str, Any]:
         return await self._zadanie("POST", "/checkout/sessions", dane)
@@ -214,6 +261,9 @@ class KlientHttpStripe:
 
     async def pobierz_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
         return await self._zadanie("GET", f"/subscriptions/{identyfikator}", z_czasem=True)
+
+    async def anuluj_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
+        return await self._zadanie("DELETE", f"/subscriptions/{identyfikator}")
 
     async def znajdz_cene(self, klucz: str) -> dict[str, Any] | None:
         wynik = await self._zadanie("GET", "/prices", {"lookup_keys": [klucz], "active": True, "limit": 1})

@@ -18,6 +18,7 @@
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="css/strona.css">
 <link rel="stylesheet" href="css/dokumenty.css">
+<script type="module" src="js/kontakt.js"></script>
 </head>
 <body>
 <a class="pomin" href="#tresc">Przejdź do treści</a>
@@ -48,6 +49,35 @@
         <address><strong>Danaco Holding Group Sp. z o.o.</strong><br>Siedziba: ul. Gen. J. Hallera 81, 43-400 Cieszyn. Spółka wpisana do rejestru przedsiębiorców Krajowego Rejestru Sądowego prowadzonego przez Sąd Rejonowy w Bielsku-Białej, VIII Wydział Gospodarczy KRS, pod numerem KRS 0000882447; NIP 5482734802, REGON 388115432, kapitał zakładowy 555 000,00 zł.</address>
       </section>
     </div>
+    <section class="rozdzial" aria-labelledby="kontakt-formularz-tytul">
+      <h2 id="kontakt-formularz-tytul">Napisz przez formularz</h2>
+      <p>Odpowiedź przyjdzie na podany adres e-mail.</p>
+      <form class="formularz kontakt__formularz" id="kontakt-formularz" method="post" novalidate aria-labelledby="kontakt-formularz-tytul">
+        <div class="pole">
+          <label for="k-imie">Imię lub nazwa <span class="opcjonalne">(opcjonalnie)</span></label>
+          <input id="k-imie" name="imie" type="text" autocomplete="name" maxlength="120">
+        </div>
+        <div class="pole">
+          <label for="k-email">Adres e-mail</label>
+          <input id="k-email" name="email" type="email" autocomplete="email" required aria-describedby="k-email-blad">
+          <p class="blad" id="k-email-blad"></p>
+        </div>
+        <div class="pole">
+          <label for="k-temat">Temat</label>
+          <input id="k-temat" name="temat" type="text" maxlength="150" required aria-describedby="k-temat-blad">
+          <p class="blad" id="k-temat-blad"></p>
+        </div>
+        <div class="pole">
+          <label for="k-tresc">Wiadomość</label>
+          <textarea id="k-tresc" name="tresc" rows="7" maxlength="5000" required aria-describedby="k-tresc-blad"></textarea>
+          <p class="blad" id="k-tresc-blad"></p>
+        </div>
+        <noscript><p class="komunikat">Formularz wymaga włączonego JavaScriptu. Napisz wprost na support@danaco-nexus.pl.</p></noscript>
+        <p class="komunikat" role="alert" data-blad-formularza></p>
+        <p class="komunikat komunikat--sukces" role="status" data-sukces-formularza></p>
+        <button class="przycisk przycisk--glowny" type="submit" data-zajety="Wysyłam…">Wyślij wiadomość</button>
+      </form>
+    </section>
     <section class="rozdzial" aria-labelledby="zanim-tytul">
       <h2 id="zanim-tytul">Zanim napiszesz</h2>
       <p>Najczęstsze sprawy załatwisz od ręki – bez czekania na odpowiedź.</p>

@@ -55,6 +55,8 @@ class Plan(Base):
 COLUMNS: list[tuple[str, str, str, str]] = [
     ("platnosci_plany", "stripe_cena_miesiac", "VARCHAR(64)", "VARCHAR(64)"),
     ("platnosci_plany", "stripe_cena_rok", "VARCHAR(64)", "VARCHAR(64)"),
+    ("platnosci_subskrypcje", "wygasla_at", "TIMESTAMP WITH TIME ZONE", "DATETIME"),
+    ("platnosci_subskrypcje", "dane_usuniete_at", "TIMESTAMP WITH TIME ZONE", "DATETIME"),
 ]
 
 
@@ -78,6 +80,11 @@ class Subskrypcja(Base):
     # Czas utworzenia (w Stripe) ostatniego zastosowanego zdarzenia ``customer.subscription.*``.
     # Zdarzenie starsze — ponowione po błędzie albo doręczone z opóźnieniem — nie cofa stanu.
     zdarzenie_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+    # Brak opłaty: chwila, w której Home zauważył utratę płatnego planu — od niej liczy się
+    # okres zachowania danych (``zachowanie_danych``); puste, gdy plan jest opłacony albo go nie było.
+    wygasla_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+    # Chwila zgłoszenia aplikacjom usunięcia danych ponad plan bezpłatny; puste, dopóki nie zgłoszono.
+    dane_usuniete_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
 

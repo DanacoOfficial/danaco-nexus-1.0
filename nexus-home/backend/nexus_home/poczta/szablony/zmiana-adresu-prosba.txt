@@ -1,0 +1,17 @@
+{% from "_makra.txt" import stopka with context %}Prośba o zmianę adresu e-mail
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Dla konta {{ email }} złożono prośbę o zmianę adresu e-mail na {{ nowy_email }}. Adres zmieni się dopiero wtedy, gdy ktoś potwierdzi go odsyłaczem wysłanym na nowy adres. Do tego czasu nic się nie zmienia.
+
+Szczegóły prośby
+  Kiedy:       {{ czas }}
+  Urządzenie:  {{ urzadzenie }}
+  Adres IP:    {{ adres_ip }}
+
+Jeśli to Ty — nic więcej nie musisz robić.
+
+To nie Ty?
+Ktoś może znać Twoje dane logowania. Zmień hasło: {{ link_odzyskiwania }}. Potem napisz na {{ email_pomocy }}.
+
+{{ stopka("Ta wiadomość trafiła na adres " ~ email ~ ", bo ktoś poprosił o zmianę adresu konta w Danaco Nexus przypisanego do tego adresu. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.") }}

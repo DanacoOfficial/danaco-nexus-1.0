@@ -42,3 +42,17 @@ class WiadomoscPoczty(Base):
     nastepna_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow, index=True)
     wazna_do: Mapped[datetime] = mapped_column(UtcDateTime())
     zakonczona_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True, index=True)
+    # Klucz zdarzenia (np. faktura Stripe); wiadomości bez zdarzenia go nie mają.
+    klucz: Mapped[str | None] = mapped_column(String(160), nullable=True)
+
+
+#: Kolumna doszła po wdrożeniu tabeli — ``create_all`` jej nie dopisze (``Database.create_schema``).
+COLUMNS: list[tuple[str, str, str, str]] = [
+    ("poczta_kolejka", "klucz", "VARCHAR(160)", "VARCHAR(160)"),
+]
+
+#: Indeks częściowy, tworzony po kolumnach (także w tabeli sprzed kolumny).
+INDEXES: list[str] = [
+    "CREATE UNIQUE INDEX IF NOT EXISTS ux_poczta_kolejka_klucz "
+    "ON poczta_kolejka (klucz) WHERE klucz IS NOT NULL",
+]

@@ -1,0 +1,12 @@
+/* Panel konta: sekcja „Drugi składnik logowania”. Wszystkie klasy z przedrostkiem panel-drugi-skladnik-. */
+
+.panel-drugi-skladnik-komunikat:empty { display: none; }
+.panel-drugi-skladnik-zawartosc { display: grid; gap: 20px; margin-top: 16px; }
+.panel-drugi-skladnik-blok { display: grid; gap: 12px; justify-items: start; }
+.panel-drugi-skladnik-miejsce { width: 100%; display: grid; gap: 12px; }
+.panel-drugi-skladnik-miejsce:empty { display: none; }
+.panel-drugi-skladnik-formularz { padding-top: 20px; border-top: 1px solid var(--linia); max-width: 440px; }
+.panel-drugi-skladnik-klucz { padding: 10px 16px; border-radius: 12px; border: 1px solid var(--linia); background: var(--tlo-2); font: 600 20px/1.3 var(--krój-naglowki); letter-spacing: .06em; user-select: all; overflow-wrap: anywhere; }
+.panel-drugi-skladnik-kody { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; width: 100%; }
+.panel-drugi-skladnik-kody li { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--linia); background: var(--tlo-2); font: 600 17px/1.3 var(--krój-naglowki); letter-spacing: .05em; user-select: all; }
+.panel-drugi-skladnik-akcje { display: flex; flex-wrap: wrap; gap: 8px; }

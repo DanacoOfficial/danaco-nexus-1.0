@@ -16,7 +16,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select, update
 
-from nexus_home import konta
+from nexus_home import konta, zgody
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
@@ -47,7 +47,7 @@ def client(settings: Settings) -> Iterator[TestClient]:
 def zarejestruj(client: TestClient, email: str = "klient@example.com", **pola: str) -> dict[str, Any]:
     odpowiedz = client.post(
         "/api/konto/rejestracja",
-        json={"email": email, "password": HASLO_KLIENTA, "name": "Jan Kowalski", **pola},
+        json={"email": email, "password": HASLO_KLIENTA, "name": "Jan Kowalski", "zgoda": True, **pola},
         headers=HEADERS,
     )
     assert odpowiedz.status_code == 201, odpowiedz.text
@@ -93,6 +93,20 @@ def test_rejestracja_logowanie_i_profil(client: TestClient) -> None:
     )
     assert zalogowanie.status_code == 200
     assert zalogowanie.json()["last_login_at"] is not None
+
+
+def test_stan_podaje_brzmienie_zgody_rejestracji(client: TestClient) -> None:
+    assert client.get("/api/konto/stan").json()["zgoda_rejestracji"] == zgody.TRESC_REJESTRACJA
+
+
+def test_rejestracja_bez_zgody_jest_odrzucona(client: TestClient) -> None:
+    odpowiedz = client.post(
+        "/api/konto/rejestracja",
+        json={"email": "bez.zgody@example.com", "password": HASLO_KLIENTA, "zgoda": False},
+        headers=HEADERS,
+    )
+    assert odpowiedz.status_code == 422
+    assert odpowiedz.json()["detail"] == zgody.BRAK_ZGODY_REJESTRACJA
 
 
 ADRESY_ODRZUCONE = ["//obcy.example/x", "https://obcy.example", "/a\\b", "plany", "/\t/obcy.example", "/a\nb"]
@@ -202,7 +216,10 @@ def test_rejestracja_odrzuca_zajety_adres_zly_adres_i_krotkie_haslo(client: Test
         {"email": "inny@example.com", "password": "krotkie"},
         {"email": "bez-malpy.example.com", "password": HASLO_KLIENTA},
     ):
-        assert client.post("/api/konto/rejestracja", json=dane, headers=HEADERS).status_code == 422, dane
+        assert (
+            client.post("/api/konto/rejestracja", json={**dane, "zgoda": True}, headers=HEADERS).status_code
+            == 422
+        ), dane
 
 
 def test_rejestracje_mozna_wylaczyc(settings: Settings) -> None:
@@ -210,11 +227,11 @@ def test_rejestracje_mozna_wylaczyc(settings: Settings) -> None:
     with TestClient(create_app(ustawienia, dzienniki=False)) as wylaczona:
         odpowiedz = wylaczona.post(
             "/api/konto/rejestracja",
-            json={"email": "klient@example.com", "password": HASLO_KLIENTA},
+            json={"email": "klient@example.com", "password": HASLO_KLIENTA, "zgoda": True},
             headers=HEADERS,
         )
         assert odpowiedz.status_code == 403
-        assert wylaczona.get("/api/konto/stan").json() == {"registration_open": False}
+        assert wylaczona.get("/api/konto/stan").json()["registration_open"] is False
 
 
 def test_logowanie_ma_ograniczone_tempo(client: TestClient) -> None:
@@ -390,7 +407,7 @@ def test_nowe_haslo_musi_sie_roznic_od_obecnego(client: TestClient) -> None:
 def test_haslo_nie_moze_powtarzac_adresu(client: TestClient) -> None:
     odpowiedz = client.post(
         "/api/konto/rejestracja",
-        json={"email": "dlugi.adres@example.com", "password": "dlugi.adres@example.com"},
+        json={"email": "dlugi.adres@example.com", "password": "dlugi.adres@example.com", "zgoda": True},
         headers=HEADERS,
     )
     assert odpowiedz.status_code == 422
@@ -401,12 +418,14 @@ def test_komunikaty_bledow_mowia_co_zrobic(client: TestClient) -> None:
     zarejestruj(client)
     zajety = client.post(
         "/api/konto/rejestracja",
-        json={"email": "klient@example.com", "password": HASLO_KLIENTA},
+        json={"email": "klient@example.com", "password": HASLO_KLIENTA, "zgoda": True},
         headers=HEADERS,
     )
     assert "Zaloguj się albo odzyskaj hasło" in zajety.json()["detail"]
     krotkie = client.post(
-        "/api/konto/rejestracja", json={"email": "inny@example.com", "password": "krotkie"}, headers=HEADERS
+        "/api/konto/rejestracja",
+        json={"email": "inny@example.com", "password": "krotkie", "zgoda": True},
+        headers=HEADERS,
     )
     assert "co najmniej 12" in krotkie.json()["detail"]
     client.post("/api/konto/wylogowanie", headers=HEADERS)
@@ -585,7 +604,7 @@ def test_najdluzszy_dopuszczalny_adres(client: TestClient) -> None:
     domena = "d" * (320 - len(lokalna) - 1 - 3) + ".pl"
     assert len(f"{lokalna}@{domena}") == 320
     assert zarejestruj(client, email=f"{lokalna}@{domena}")["email"] == f"{lokalna}@{domena}"
-    za_dlugi = {"email": f"{lokalna}@d{domena}", "password": HASLO_KLIENTA}
+    za_dlugi = {"email": f"{lokalna}@d{domena}", "password": HASLO_KLIENTA, "zgoda": True}
     assert client.post("/api/konto/rejestracja", json=za_dlugi, headers=HEADERS).status_code == 422
     with pytest.raises(konta.BladKonta, match="poprawny adres"):
         konta.sprawdz_adres_poczty(f"{lokalna}@d{domena}")

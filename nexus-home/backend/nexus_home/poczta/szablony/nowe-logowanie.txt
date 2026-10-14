@@ -1,0 +1,17 @@
+{% from "_makra.txt" import stopka with context %}Nowe logowanie
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Na konto {{ email }} zalogowano się z przeglądarki albo sieci, z której dawno tu nie logowano.
+
+Szczegóły logowania
+  Kiedy:       {{ czas }}
+  Urządzenie:  {{ urzadzenie }}
+  Adres IP:    {{ adres_ip }}
+
+Jeśli to Ty — nic więcej nie musisz robić.
+
+To nie Ty?
+Ktoś może znać Twoje dane logowania. Zmień hasło: {{ link_odzyskiwania }}. Potem napisz na {{ email_pomocy }}.
+
+{{ stopka("Ta wiadomość trafiła na adres " ~ email ~ ", bo na konto w Danaco Nexus przypisane do tego adresu zalogowano się z nowego urządzenia. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.") }}

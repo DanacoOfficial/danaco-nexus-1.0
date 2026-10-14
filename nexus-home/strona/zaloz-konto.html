@@ -10,6 +10,10 @@
 <link rel="apple-touch-icon" href="zasoby/apple-touch-icon.png">
 <link rel="stylesheet" href="css/strona.css">
 <link rel="stylesheet" href="css/konto.css">
+<link rel="stylesheet" href="komponenty/captcha-turnstile/captcha-turnstile.css">
+<link rel="stylesheet" href="komponenty/pole-adresu/pole-adresu.css">
+<link rel="stylesheet" href="komponenty/wybor-planu/wybor-planu.css">
+<link rel="stylesheet" href="komponenty/logowanie-zewnetrzne/logowanie-zewnetrzne.css">
 <script type="module" src="js/zaloz-konto.js"></script>
 </head>
 <body>
@@ -39,7 +43,8 @@
         <label for="r-imie">Imię i nazwisko <span class="opcjonalne">(opcjonalnie)</span></label>
         <input id="r-imie" name="name" type="text" autocomplete="name" maxlength="120">
       </div>
-      <div class="pole">
+      <div data-komponent="pole-adresu" hidden></div>
+      <div class="pole" data-pole-email>
         <label for="r-email">Adres e-mail</label>
         <input id="r-email" name="email" type="email" autocomplete="email" required aria-describedby="r-email-blad">
         <p class="blad" id="r-email-blad"></p>
@@ -53,16 +58,24 @@
         <p class="podpowiedz" id="r-haslo-podp">Co najmniej 12 znaków.</p>
         <p class="blad" id="r-haslo-blad"></p>
       </div>
+      <div class="pole" data-pole-kontaktowy hidden>
+        <label for="r-kontaktowy">Adres kontaktowy <span class="opcjonalne">(opcjonalnie)</span></label>
+        <input id="r-kontaktowy" name="email_kontaktowy" type="email" autocomplete="email" aria-describedby="r-kontaktowy-podp r-kontaktowy-blad">
+        <p class="podpowiedz" id="r-kontaktowy-podp">Na ten adres wyślemy odsyłacz do odzyskania hasła i powiadomienia o koncie, gdy nie będziesz mieć dostępu do skrzynki.</p>
+        <p class="blad" id="r-kontaktowy-blad"></p>
+      </div>
+      <div data-komponent="wybor-planu" hidden></div>
       <div class="pole">
-        <label class="zgoda"><input type="checkbox" name="zgoda" required aria-describedby="r-zgoda-blad"><span>Akceptuję <a href="regulamin" target="_blank" rel="noopener">regulamin</a> i <a href="prywatnosc" target="_blank" rel="noopener">politykę prywatności</a>.</span></label>
+        <label class="zgoda"><input type="checkbox" name="zgoda" required aria-describedby="r-zgoda-blad"><span>Akceptuję <a href="regulamin" target="_blank" rel="noopener">regulamin</a>, <a href="prywatnosc" target="_blank" rel="noopener">politykę prywatności</a> i warunki świadczenia usługi, w tym <a href="regulamin#powierzenie" target="_blank" rel="noopener">umowy powierzenia przetwarzania danych</a> z podmiotami przetwarzającymi: Google, Stripe i OVH.</span></label>
         <p class="blad" id="r-zgoda-blad"></p>
       </div>
+      <div data-komponent="captcha-turnstile" hidden></div>
       <p class="komunikat" role="alert" data-blad-formularza></p>
       <button class="przycisk przycisk--glowny" type="submit" data-zajety="Zakładam konto…">Załóż konto</button>
       <p class="link-wiersz link-wiersz--srodek">Masz już konto? <a href="zaloguj" data-link-next>Zaloguj się</a></p>
     </form>
+    <div data-komponent="logowanie-zewnetrzne" hidden></div>
   </div>
 </main>
-<script src="/_o.js" defer></script>
 </body>
 </html>

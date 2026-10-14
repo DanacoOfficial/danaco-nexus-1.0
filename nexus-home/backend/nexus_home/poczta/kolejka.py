@@ -22,11 +22,13 @@ from email.message import EmailMessage
 from typing import Any
 
 from sqlalchemy import delete, func, select, update
+from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.logging_setup import bez_adresow, maskuj_adres
+from nexus_home.models.konta import PortalUser
 from nexus_home.models.poczta import (
     STAN_BLAD,
     STAN_CZEKA,
@@ -63,6 +65,7 @@ def zakolejkuj(
     *,
     konto_id: uuid.UUID | None = None,
     wazna_do: datetime | None = None,
+    klucz: str | None = None,
 ) -> None:
     """Dodaje wiadomość do kolejki w transakcji ``session``; zmienne sprawdza od razu (błąd = wyjątek)."""
     wiadomosci.sprawdz_zmienne(kod, zmienne)
@@ -76,8 +79,50 @@ def zakolejkuj(
             utworzona_at=teraz,
             nastepna_at=teraz,
             wazna_do=wazna_do or teraz + WAZNOSC_POWIADOMIENIA,
+            klucz=klucz,
         )
     )
+
+
+async def zakolejkuj_raz(
+    database: Database,
+    klucz: str,
+    kod: str,
+    odbiorca: str,
+    zmienne: dict[str, Any],
+    *,
+    konto_id: uuid.UUID | None = None,
+) -> bool:
+    """Kolejkuje wiadomość zdarzenia tylko raz: ponowione zdarzenie o tym samym ``klucz`` nic nie dodaje.
+
+    Zwraca ``True``, gdy wiadomość dodano. Jedyność pilnuje częściowy indeks unikalny na ``klucz``, więc
+    równoległe zdarzenia nie zdublują wiadomości; klucz pamięta wiersz do sprzątnięcia
+    (``ZACHOWAJ_ZAKONCZONE``).
+    """
+    wiadomosci.sprawdz_zmienne(kod, zmienne)
+    teraz = utcnow()
+    wstaw = postgresql.insert if database.engine.dialect.name == "postgresql" else sqlite.insert
+    zapytanie = (
+        wstaw(WiadomoscPoczty)
+        .values(
+            id=uuid.uuid4(),
+            kod=kod,
+            odbiorca=odbiorca,
+            konto_id=konto_id,
+            zmienne=zmienne,
+            stan=STAN_CZEKA,
+            proby=0,
+            ostatni_blad="",
+            utworzona_at=teraz,
+            nastepna_at=teraz,
+            wazna_do=teraz + WAZNOSC_POWIADOMIENIA,
+            klucz=klucz,
+        )
+        .on_conflict_do_nothing()
+    )
+    async with database.session() as session:
+        wynik = await session.execute(zapytanie)
+    return wynik.rowcount == 1
 
 
 def obudz(budzik: asyncio.Event | None) -> None:
@@ -127,10 +172,29 @@ async def _odloz(database: Database, identyfikator: uuid.UUID, proby: int, blad:
             rekord.nastepna_at = utcnow() + przerwa(proby)
 
 
-def _zbuduj(settings: Settings, konto: smtp.KontoSmtp, rekord: WiadomoscPoczty) -> EmailMessage:
-    tresc = wiadomosci.zbuduj(rekord.kod, settings, dict(rekord.zmienne or {}))
+async def _adres_dostawy(database: Database, rekord: WiadomoscPoczty) -> str:
+    """Adres, na który wiadomość wychodzi: kontaktowy konta, gdy wiadomość szła na adres konta (login).
+
+    Wiadomość na inny adres (np. potwierdzenie zmiany adresu na nowy) zostaje, jak była.
+    """
+    if rekord.konto_id is None:
+        return rekord.odbiorca
+    async with database.session() as session:
+        konto = await session.get(PortalUser, rekord.konto_id)
+    if konto is None or not konto.adres_kontaktowy or konto.email != rekord.odbiorca:
+        return rekord.odbiorca
+    return konto.adres_kontaktowy
+
+
+def _zbuduj(
+    settings: Settings, konto: smtp.KontoSmtp, rekord: WiadomoscPoczty, adres: str = ""
+) -> EmailMessage:
+    zmienne = dict(rekord.zmienne or {})
+    tresc = wiadomosci.zbuduj(rekord.kod, settings, zmienne)
+    autor = wiadomosci.ODPOWIEDZ_DO_ZMIENNEJ.get(rekord.kod)
+    odpowiedz_do = str(zmienne[autor]) if autor else settings.poczta_odpowiedz_do
     return wiadomosci.wiadomosc_email(
-        tresc, rekord.odbiorca, wiadomosci.nadawca(settings, konto.adres), settings.poczta_odpowiedz_do
+        tresc, adres or rekord.odbiorca, wiadomosci.nadawca(settings, konto.adres), odpowiedz_do
     )
 
 
@@ -172,7 +236,7 @@ async def wyslij_oczekujace(
         if rekord is None:
             continue
         try:
-            gotowa = _zbuduj(settings, konto, rekord)
+            gotowa = _zbuduj(settings, konto, rekord, await _adres_dostawy(database, rekord))
         except Exception as blad:  # noqa: BLE001 - zły szablon albo zmienne nie naprawią się same
             logger.error(
                 "Wiadomość %s (%s) nie daje się złożyć: %s", rekord.kod, rekord.id, bez_adresow(blad)

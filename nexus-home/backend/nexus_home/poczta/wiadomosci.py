@@ -22,7 +22,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from nexus_home.config import Settings
 
 KATALOG = Path(__file__).with_name("szablony")
-#: Obrazy i kroje wiadomości: katalog wersjonowany na witrynie, wspólny z wiadomościami Nexusa.
+#: Obrazy i kroje wiadomości: katalog wersjonowany, serwowany przez stronę Home (``strona/marka/e-mail/v1``).
 ZASOBY = "/marka/e-mail/v1"
 NAZWA_NADAWCY = "Danaco Nexus"
 STREFA = ZoneInfo("Europe/Warsaw")
@@ -45,7 +45,26 @@ MIESIACE = (
 KOD_POTWIERDZENIE = "potwierdzenie-adresu"
 KOD_ODZYSKIWANIE = "reset-hasla"
 KOD_HASLO_ZMIENIONE = "haslo-zmienione"
+KOD_ZABEZPIECZENIA_ZMIENIONE = "zabezpieczenia-zmienione"
 KOD_KONTO_USUNIETE = "konto-usuniete"
+KOD_KONTO_ZABLOKOWANE = "konto-zablokowane"
+KOD_KONTO_ODBLOKOWANE = "konto-odblokowane"
+KOD_ZMIANA_ADRESU_POTWIERDZ = "zmiana-adresu-potwierdz"
+KOD_ZMIANA_ADRESU_PROSBA = "zmiana-adresu-prosba"
+KOD_ZMIANA_ADRESU_WYKONANA = "zmiana-adresu-wykonana"
+KOD_PLAN_AKTYWNY = "plan-aktywny"
+KOD_ODNOWIENIE_ZAPOWIEDZ = "odnowienie-zapowiedz"
+KOD_PLATNOSC_PRZYJETA = "platnosc-przyjeta"
+KOD_PLATNOSC_NIEUDANA = "platnosc-nieudana"
+KOD_REZYGNACJA = "rezygnacja-przyjeta"
+KOD_PLAN_WZNOWIONY = "plan-wznowiony"
+KOD_NOWE_LOGOWANIE = "nowe-logowanie"
+KOD_PLAN_ZAKONCZONY = "plan-zakonczony"
+KOD_DOSTEP_KONCZY_SIE = "dostep-konczy-sie"
+KOD_DOSTEP_WYCZERPANY = "dostep-wyczerpany"
+KOD_FORMULARZ = "wiadomosc-z-formularza"
+#: Wiadomości, na które odpowiedź ma iść do autora, a nie na adres pomocy: kod → zmienna z jego adresem.
+ODPOWIEDZ_DO_ZMIENNEJ = {KOD_FORMULARZ: "email_nadawcy"}
 
 
 class BladSzablonu(ValueError):
@@ -99,6 +118,7 @@ def wspolne(settings: Settings) -> dict[str, str]:
         "link_regulaminu": f"{settings.poczta_adres_dokumentow}/regulamin",
         "link_prywatnosci": f"{settings.poczta_adres_dokumentow}/prywatnosc",
         "link_odzyskiwania": f"{adres_etapu(settings)}/odzyskaj-haslo",
+        "link_planow": f"{adres_etapu(settings)}/konto/plany",
         "email_pomocy": email_pomocy(settings),
         "firma_nazwa": settings.poczta_firma_nazwa,
         "firma_adres": settings.poczta_firma_adres,
@@ -158,6 +178,20 @@ def data_czas(chwila: datetime) -> str:
     """„28 września 2026, 14:05” w czasie polskim."""
     lokalnie = chwila.astimezone(STREFA)
     return f"{lokalnie.day}{NBSP}{MIESIACE[lokalnie.month - 1]} {lokalnie.year}, {lokalnie:%H:%M}"
+
+
+def data(chwila: datetime) -> str:
+    """„28 września 2026” w czasie polskim."""
+    lokalnie = chwila.astimezone(STREFA)
+    return f"{lokalnie.day}{NBSP}{MIESIACE[lokalnie.month - 1]} {lokalnie.year}"
+
+
+def kwota(grosze: int, waluta: str = "pln") -> str:
+    """„1 234,50 zł” — kwota w groszach z tysiącami oddzielonymi twardą spacją."""
+    zlote, reszta = divmod(abs(int(grosze)), 100)
+    znak = "-" if grosze < 0 else ""
+    jednostka = "zł" if waluta.lower() == "pln" else waluta.upper()
+    return f"{znak}{zlote:,}".replace(",", NBSP) + f",{reszta:02d}{NBSP}{jednostka}"
 
 
 def _liczebnik(liczba: int, jeden: str, kilka: str, wiele: str) -> str:

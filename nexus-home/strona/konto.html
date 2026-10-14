@@ -10,6 +10,16 @@
 <link rel="apple-touch-icon" href="zasoby/apple-touch-icon.png">
 <link rel="stylesheet" href="css/strona.css">
 <link rel="stylesheet" href="css/konto.css">
+<link rel="stylesheet" href="css/panel-konto.css">
+<link rel="stylesheet" href="komponenty/panel-rodzina/panel-rodzina.css">
+<link rel="stylesheet" href="komponenty/panel-organizacja/panel-organizacja.css">
+<link rel="stylesheet" href="komponenty/panel-dane-sync/panel-dane-sync.css">
+<link rel="stylesheet" href="komponenty/panel-drugi-skladnik/panel-drugi-skladnik.css">
+<link rel="stylesheet" href="komponenty/panel-klucze-dostepu/panel-klucze-dostepu.css">
+<link rel="stylesheet" href="komponenty/panel-sesje/panel-sesje.css">
+<link rel="stylesheet" href="komponenty/panel-polaczenia/panel-polaczenia.css">
+<link rel="stylesheet" href="komponenty/panel-dziennik/panel-dziennik.css">
+<link rel="stylesheet" href="komponenty/panel-saml/panel-saml.css">
 <script type="module" src="js/panel.js"></script>
 </head>
 <body>
@@ -44,7 +54,16 @@
             <li><a href="#profil">Profil</a></li>
             <li><a href="#plan">Plan</a></li>
             <li><a href="#bezpieczenstwo">Bezpieczeństwo</a></li>
+            <li><a href="#drugi-skladnik">Drugi składnik</a></li>
+            <li><a href="#klucze-dostepu">Klucze dostępu</a></li>
+            <li><a href="#sesje">Zalogowane przeglądarki</a></li>
+            <li><a href="#polaczenia">Konta zewnętrzne</a></li>
+            <li><a href="#dziennik">Dziennik bezpieczeństwa</a></li>
             <li><a href="#aplikacje">Aplikacje</a></li>
+            <li><a href="#rodzina">Rodzina</a></li>
+            <li><a href="#organizacja">Organizacja</a></li>
+            <li><a href="#synchronizacja">Synchronizacja</a></li>
+            <li><a href="#dane">Twoje dane</a></li>
           </ul>
         </nav>
 
@@ -64,9 +83,31 @@
                 <input id="p-imie" name="name" type="text" autocomplete="name" maxlength="120">
               </div>
               <div class="pole">
-                <label for="p-firma">Firma</label>
+                <label for="p-firma">Firma <span class="opcjonalne">(opcjonalnie)</span></label>
                 <input id="p-firma" name="company" type="text" autocomplete="organization" maxlength="200">
               </div>
+              <fieldset class="dane-nabywcy">
+                <legend>Dane do faktury</legend>
+                <p class="tekst-pomocniczy">Trafią na fakturę i do rozliczeń. Możesz je zostawić puste.</p>
+                <div class="pole">
+                  <label for="p-nip">NIP <span class="opcjonalne">(opcjonalnie)</span></label>
+                  <input id="p-nip" name="nip" type="text" inputmode="numeric" autocomplete="off" maxlength="30" aria-describedby="p-nip-podp">
+                  <p class="podpowiedz" id="p-nip-podp">Dziesięć cyfr, na przykład 5482734802.</p>
+                </div>
+                <div class="pole">
+                  <label for="p-adres">Ulica i numer</label>
+                  <input id="p-adres" name="adres_linia" type="text" autocomplete="address-line1" maxlength="200">
+                </div>
+                <div class="pole">
+                  <label for="p-kod">Kod pocztowy</label>
+                  <input id="p-kod" name="adres_kod_pocztowy" type="text" autocomplete="postal-code" maxlength="10" aria-describedby="p-kod-podp">
+                  <p class="podpowiedz" id="p-kod-podp">W postaci 00-000.</p>
+                </div>
+                <div class="pole">
+                  <label for="p-miasto">Miejscowość</label>
+                  <input id="p-miasto" name="adres_miasto" type="text" autocomplete="address-level2" maxlength="100">
+                </div>
+              </fieldset>
               <p class="komunikat" role="alert" data-blad-formularza></p>
               <p class="komunikat komunikat--sukces" role="status" data-sukces-formularza></p>
               <button class="przycisk przycisk--glowny" type="submit" data-zajety="Zapisuję…">Zapisz zmiany</button>
@@ -88,6 +129,7 @@
 
           <section class="karta" id="bezpieczenstwo" aria-labelledby="bezpieczenstwo-tytul">
             <h2 id="bezpieczenstwo-tytul">Bezpieczeństwo</h2>
+            <p class="komunikat" role="alert" data-haslo-poczatkowe hidden>To konto ma hasło początkowe. Ustaw własne hasło poniżej, żeby korzystać z pozostałych funkcji konta i z aplikacji.</p>
 
             <h3>Zmiana hasła</h3>
             <form class="formularz formularz--w-karcie" id="haslo-formularz" method="post" novalidate>
@@ -109,6 +151,24 @@
               <p class="komunikat" role="alert" data-blad-formularza></p>
               <p class="komunikat komunikat--sukces" role="status" data-sukces-formularza></p>
               <button class="przycisk przycisk--glowny" type="submit" data-zajety="Zmieniam hasło…">Zmień hasło</button>
+            </form>
+
+            <h3>Zmiana adresu e-mail</h3>
+            <form class="formularz formularz--w-karcie" id="adres-formularz" method="post" novalidate>
+              <p class="tekst-pomocniczy">Wyślemy odsyłacz na nowy adres, a na obecny — powiadomienie. Adres zmieni się po potwierdzeniu, a wszystkie sesje i aplikacje trzeba będzie zalogować od nowa.</p>
+              <div class="pole">
+                <label for="a-nowy">Nowy adres e-mail</label>
+                <input id="a-nowy" name="nowy_email" type="email" autocomplete="email" required aria-describedby="a-nowy-blad">
+                <p class="blad" id="a-nowy-blad"></p>
+              </div>
+              <div class="pole">
+                <label for="a-haslo">Hasło</label>
+                <input id="a-haslo" name="haslo" type="password" autocomplete="current-password" required aria-describedby="a-haslo-blad">
+                <p class="blad" id="a-haslo-blad"></p>
+              </div>
+              <p class="komunikat" role="alert" data-blad-formularza></p>
+              <p class="komunikat komunikat--sukces" role="status" data-sukces-formularza></p>
+              <button class="przycisk przycisk--glowny" type="submit" data-zajety="Wysyłam…">Zmień adres</button>
             </form>
 
             <h3 id="urzadzenia-tytul" tabindex="-1">Zalogowane aplikacje</h3>
@@ -148,26 +208,39 @@
             </form>
           </section>
 
+          <section class="karta" id="drugi-skladnik" data-komponent="panel-drugi-skladnik"></section>
+          <section class="karta" id="klucze-dostepu" data-komponent="panel-klucze-dostepu"></section>
+          <section class="karta" id="sesje" data-komponent="panel-sesje"></section>
+          <section class="karta" id="polaczenia" data-komponent="panel-polaczenia"></section>
+          <section class="karta" id="dziennik" data-komponent="panel-dziennik"></section>
+          <section class="karta" id="saml" data-komponent="panel-saml" hidden></section>
+
           <section class="karta" id="aplikacje" aria-labelledby="aplikacje-tytul">
             <h2 id="aplikacje-tytul">Aplikacje</h2>
-            <ul class="wiersze">
-              <li class="wiersz">
-                <div class="wiersz__opis"><strong>Nexus</strong><span class="stan stan--dostepny">Dostępny</span></div>
-                <a class="przycisk przycisk--glowny przycisk--maly" href="https://app.danaco-nexus.pl">Otwórz Nexusa</a>
-              </li>
-              <li class="wiersz">
-                <div class="wiersz__opis"><strong>Nexus One</strong><span class="stan stan--przygotowanie">W przygotowaniu</span></div>
-              </li>
-              <li class="wiersz">
-                <div class="wiersz__opis"><strong>Nexus Mail</strong><span class="stan stan--przygotowanie">W przygotowaniu</span></div>
-              </li>
-            </ul>
+            <p class="stan-listy" role="status" data-aplikacje-ladowanie>Wczytuję aplikacje…</p>
+            <div data-aplikacje-blad hidden>
+              <p class="komunikat" role="alert" data-aplikacje-komunikat></p>
+              <button class="przycisk przycisk--drugi przycisk--maly" type="button" data-aplikacje-ponow>Spróbuj ponownie</button>
+            </div>
+            <ul class="wiersze" data-aplikacje-lista hidden></ul>
+          </section>
+
+          <section class="karta" id="rodzina" data-komponent="panel-rodzina"></section>
+          <section class="karta" id="organizacja" data-komponent="panel-organizacja"></section>
+          <section class="karta" id="synchronizacja" data-komponent="panel-dane-sync"></section>
+
+          <section class="karta" id="dane" aria-labelledby="dane-tytul">
+            <h2 id="dane-tytul">Twoje dane</h2>
+            <p class="tekst-pomocniczy">Pobierz plik JSON z danymi konta, które przechowuje Nexus Home: profil, zgody z wersjami dokumentów, plan, faktury, zalogowane aplikacje i sesje. Dane prowadzone w samych aplikacjach pobierzesz w tych aplikacjach.</p>
+            <div class="wiersz-akcji">
+              <button class="przycisk przycisk--drugi" type="button" data-eksport>Pobierz dane konta</button>
+            </div>
+            <p class="tekst-pomocniczy">Zasady przetwarzania opisuje <a href="/prywatnosc">polityka prywatności</a>. Pytania o dane możesz wysłać przez <a href="/kontakt">formularz kontaktowy</a>.</p>
           </section>
         </div>
       </div>
     </div>
   </div>
 </main>
-<script src="/_o.js" defer></script>
 </body>
 </html>
