@@ -560,6 +560,12 @@
    "fragment": "zapytanie",
    "kontekst": "zapytanie wyszukiwania i adres strony",
    "powod": "Komórka tabeli odbiorców w polityce prywatności zaczyna się małą literą; przy podziale długiej strony na części trafia na początek części."
+  },
+  {
+   "regula": "MORFOLOGIK_RULE_PL_PL",
+   "fragment": "app",
+   "kontekst": "app.danaco-nexus.pl",
+   "powod": "Subdomena adresu aplikacji „app.danaco-nexus.pl” (instalacja PWA, okno instalacji) — adres pisany dosłownie, nie słowo."
   }
  ],
  "zawsze_bledy_kontekst": []
