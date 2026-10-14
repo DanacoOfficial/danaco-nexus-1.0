@@ -64,8 +64,8 @@ describe('entitlements watcher', () => {
   it('reads at start and every 15 minutes until stopped', async () => {
     const { watcher, states, calls } = watch(new FakeBridge(), () => json(ACTIVE));
     watcher.start();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(states).toEqual([{ kind: 'ready', value: ACTIVE }]);
+    // Reading the body of the answer takes a task of the browser, not only microtasks.
+    await vi.waitFor(() => expect(states).toEqual([{ kind: 'ready', value: ACTIVE }]));
     await vi.advanceTimersByTimeAsync(ENTITLEMENTS_INTERVAL_MS);
     await vi.advanceTimersByTimeAsync(ENTITLEMENTS_INTERVAL_MS);
     expect(calls).toHaveLength(3);
@@ -91,8 +91,7 @@ describe('entitlements watcher', () => {
     expect(calls).toEqual([]);
     bridge.config = { ...bridge.config, signedIn: true };
     bridge.accountChanged();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(states.at(-1)).toEqual({ kind: 'ready', value: ACTIVE });
+    await vi.waitFor(() => expect(states.at(-1)).toEqual({ kind: 'ready', value: ACTIVE }));
     watcher.stop();
   });
 
