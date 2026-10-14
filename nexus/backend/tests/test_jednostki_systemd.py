@@ -347,11 +347,11 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     # z targetem; repliki, mowa i indeksowanie są opcjonalne — włączone (enable) dołączają same.
     assert {
         "danaco-nexus-media.service",
-        "danaco-nexus-powiadomienia.service",
-        "danaco-nexus-porzadki.service",
+        "danaco-nexus-notify.service",
+        "danaco-nexus-cleanup.service",
         "danaco-nexus-alarmy.timer",
         "danaco-nexus-media-staging.service",
-        "danaco-nexus-powiadomienia-staging.service",
+        "danaco-nexus-notify-staging.service",
     } <= chciane
     assert do_targetu - PROCESY_OPCJONALNE <= chciane
 
@@ -620,9 +620,9 @@ LIMITY_USLUG = {
     "danaco-nexus-home-staging.service": ("1G", "256"),
     "danaco-nexus-media.service": ("28%", "2048"),
     "danaco-nexus-media-staging.service": ("12%", "1024"),
-    "danaco-nexus-powiadomienia.service": ("1G", "256"),
-    "danaco-nexus-powiadomienia-staging.service": ("1G", "256"),
-    "danaco-nexus-porzadki.service": ("1G", "256"),
+    "danaco-nexus-notify.service": ("1G", "256"),
+    "danaco-nexus-notify-staging.service": ("1G", "256"),
+    "danaco-nexus-cleanup.service": ("1G", "256"),
     "danaco-nexus-mowa.service": ("6G", "512"),
     "danaco-nexus-indexer.service": ("3G", "256"),
     "danaco-nexus-api-replika.service": ("8G", "4096"),

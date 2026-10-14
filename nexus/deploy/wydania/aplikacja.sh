@@ -755,11 +755,11 @@ migruj_schemat() {
 sprawdz_jednostki_procesow() {
   local jednostka brakujace=()
   local wymagane=(
-    danaco-nexus-media.service danaco-nexus-powiadomienia.service danaco-nexus-porzadki.service
+    danaco-nexus-media.service danaco-nexus-notify.service danaco-nexus-cleanup.service
     danaco-nexus-alarmy.timer
   )
   if [ "$ETAP" = przedsionek ]; then
-    wymagane=(danaco-nexus-media-staging.service danaco-nexus-powiadomienia-staging.service)
+    wymagane=(danaco-nexus-media-staging.service danaco-nexus-notify-staging.service)
   fi
   for jednostka in "${wymagane[@]}"; do
     systemctl cat "$jednostka" >/dev/null 2>&1 || brakujace+=("$jednostka")

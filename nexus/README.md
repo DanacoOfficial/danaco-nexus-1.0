@@ -272,7 +272,7 @@ wydanie przez bramkę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus-staging` | API wydania wystawionego do sprawdzenia (127.0.0.1:8950) |
 | `danaco-nexus-worker-staging` | proces roboczy przedsionka (własna baza, własne dane) |
 | `danaco-nexus-media`, `danaco-nexus-media-staging` | zadania modułów twórczych poza API (szablony w `platforma/jednostki/szablony`, instalacja jednostek wraz z platformą) |
-| `danaco-nexus-powiadomienia`, `danaco-nexus-powiadomienia-staging` | Web Push o zakończonych zadaniach poza API (szablony w `platforma/jednostki/szablony`) |
+| `danaco-nexus-notify`, `danaco-nexus-notify-staging` | Web Push o zakończonych zadaniach poza API (szablony w `platforma/jednostki/szablony`) |
 | `danaco-nexus-alarmy.timer` | `nexus-cli alarmy` co dwie minuty; alarm kończy usługę kodem 1, a `OnFailure=` wysyła e-mail (szablony w `platforma/jednostki/szablony`, [alarmy](dokumentacja/eksploatacja/ALARMY.md)) |
 | `danaco-nexus-cloud` | chmura osobista Nextcloud (127.0.0.1:8940) |
 | `danaco-nexus-cloud-cron.timer` | zadania w tle Nextcloud co 5 minut |

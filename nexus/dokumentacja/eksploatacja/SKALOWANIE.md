@@ -28,8 +28,8 @@ Porty metryk są ustawione w szablonach platformy (`Environment=NEXUS_METRYKI_PO
 | proces roboczy | `danaco-nexus-worker` | `nexus.worker` | 8961 |
 | druga instancja procesu roboczego | `danaco-nexus-worker-2` | `nexus.worker` | 8968 |
 | media | `danaco-nexus-media` | `nexus.proces_media` | 8962 |
-| powiadomienia | `danaco-nexus-powiadomienia` | `nexus.proces_powiadomien` | 8963 |
-| porządki | `danaco-nexus-porzadki` | `nexus.proces_porzadkow` | 8964 |
+| powiadomienia | `danaco-nexus-notify` | `nexus.proces_powiadomien` | 8963 |
+| porządki | `danaco-nexus-cleanup` | `nexus.proces_porzadkow` | 8964 |
 | mowa | `danaco-nexus-mowa` | `nexus.proces_mowy` | 8965 |
 | indeksowanie | `danaco-nexus-indexer` | `nexus.proces_indeksujacy` | 8966 |
 
@@ -177,7 +177,7 @@ reszty API.
 
 ## Proces porządków
 
-`danaco-nexus-porzadki` (jedna instancja czynna naraz — dzierżawa przez blokadę doradczą) co `NEXUS_PORZADKI_CO_S`
+`danaco-nexus-cleanup` (jedna instancja czynna naraz — dzierżawa przez blokadę doradczą) co `NEXUS_PORZADKI_CO_S`
 usuwa: zdarzenia zakończonych przebiegów starsze niż `NEXUS_PORZADKI_ZDARZENIA_DNI` (zostają `run.started` i zdarzenia
 końcowe), tymczasowe katalogi robocze narzędzi (przedrostki `run_`, `cli-`, `pobrane_`, `chmura_`; nigdy `terminal-*`,
 `tworczy-maski` ani `tlumacz`) starsze niż najdłuższe zadanie plus godzina, obiekty magazynu bez rekordu w bazie

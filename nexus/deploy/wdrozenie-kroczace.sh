@@ -21,7 +21,7 @@
 #   NEXUS_PROCESY_ROBOCZE    pary jednostka:port metryk procesów roboczych
 #                            [danaco-nexus-worker:8961 danaco-nexus-worker-2:8968]
 #   NEXUS_PROCESY_POMOCNICZE pary jednostka:port metryk procesów pomocniczych
-#                            [danaco-nexus-media:8962 danaco-nexus-powiadomienia:8963 danaco-nexus-porzadki:8964]
+#                            [danaco-nexus-media:8962 danaco-nexus-notify:8963 danaco-nexus-cleanup:8964]
 #   NEXUS_GOTOWOSC_LIMIT_S   ile sekund czekać na gotowość jednej jednostki [180]
 #   NEXUS_GOTOWOSC_PROBY     ile kolejnych poprawnych odpowiedzi uznaje replikę za gotową [3]
 #   NEXUS_SYSTEMCTL          polecenie restartu jednostek [sudo -n systemctl]
@@ -29,7 +29,7 @@ set -euo pipefail
 
 REPLIKI_API="${NEXUS_REPLIKI_API:-danaco-nexus-api:8930 danaco-nexus-api-replika:8931}"
 PROCESY_ROBOCZE="${NEXUS_PROCESY_ROBOCZE:-danaco-nexus-worker:8961 danaco-nexus-worker-2:8968}"
-PROCESY_POMOCNICZE="${NEXUS_PROCESY_POMOCNICZE:-danaco-nexus-media:8962 danaco-nexus-powiadomienia:8963 danaco-nexus-porzadki:8964}"
+PROCESY_POMOCNICZE="${NEXUS_PROCESY_POMOCNICZE:-danaco-nexus-media:8962 danaco-nexus-notify:8963 danaco-nexus-cleanup:8964}"
 LIMIT_S="${NEXUS_GOTOWOSC_LIMIT_S:-180}"
 PROBY="${NEXUS_GOTOWOSC_PROBY:-3}"
 read -ra SYSTEMCTL <<<"${NEXUS_SYSTEMCTL:-sudo -n systemctl}"

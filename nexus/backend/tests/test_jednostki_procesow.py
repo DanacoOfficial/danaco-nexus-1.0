@@ -60,15 +60,15 @@ def test_szablony_istnieja_i_renderuja_sie_wartosciami_serwera() -> None:
     assert {
         "danaco-nexus-media.service.szablon",
         "danaco-nexus-media-staging.service.szablon",
-        "danaco-nexus-powiadomienia.service.szablon",
-        "danaco-nexus-powiadomienia-staging.service.szablon",
+        "danaco-nexus-notify.service.szablon",
+        "danaco-nexus-notify-staging.service.szablon",
         "danaco-nexus-alarmy.service.szablon",
         "danaco-nexus-alarmy.timer.szablon",
         "danaco-nexus-api-replika.service.szablon",
         "danaco-nexus-worker-2.service.szablon",
         "danaco-nexus-mowa.service.szablon",
         "danaco-nexus-indexer.service.szablon",
-        "danaco-nexus-porzadki.service.szablon",
+        "danaco-nexus-cleanup.service.szablon",
     } <= nazwy
     for nazwa, tresc in _wyrenderowane().items():
         assert not re.search(r"@\??[A-Z_]+@", tresc), nazwa
