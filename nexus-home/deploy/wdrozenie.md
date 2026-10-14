@@ -51,7 +51,7 @@ głównego (`repozytorium/wydania`, konfiguracja `wydania/nexus-home.conf`).
 
 | Co | Produkcja | Przedsionek |
 |---|---|---|
-| jednostka systemd | `danaco-nexus-home.service` | `danaco-nexus-home-przedsionek.service` |
+| jednostka systemd | `danaco-nexus-home.service` | `danaco-nexus-home-staging.service` |
 | zaplecze | `127.0.0.1:8920`, 2 procesy uvicorn | `127.0.0.1:8921`, 2 procesy uvicorn |
 | wersja (kod, `.venv`, strona) | `environments/production/nexus-home/app` → `releases/nexus-home/<znacznik>` | `environments/staging/nexus-home/app` → `releases/nexus-home/<znacznik>` |
 | konfiguracja i sekrety (0700) | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/production/` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/staging/` |
