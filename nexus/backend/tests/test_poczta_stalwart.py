@@ -306,7 +306,9 @@ def test_sprzatanie_dziennikow_poczty_po_30_dniach() -> None:
     assert {"OnCalendar=daily", "Persistent=true", "WantedBy=timers.target"} <= set(zegar)
     instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
     assert re.search(
-        r'^JEDNOSTKI_POCZTY\+=" danaco-mail-logs-cleanup\.service danaco-mail-logs-cleanup\.timer"$', instalacja, re.M
+        r'^JEDNOSTKI_POCZTY\+=" danaco-mail-logs-cleanup\.service danaco-mail-logs-cleanup\.timer"$',
+        instalacja,
+        re.M,
     )
     assert "danaco-mail-cert.path danaco-mail-cert.timer danaco-mail-logs-cleanup.timer" in instalacja
     assert "danaco-poczta-sondy.timer danaco-poczta-listy.timer; do" in instalacja
