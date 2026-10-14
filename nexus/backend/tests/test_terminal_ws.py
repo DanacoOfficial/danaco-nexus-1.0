@@ -305,7 +305,7 @@ def test_sciezka_programow_zawiera_lancuch_narzedzi_bez_katalogow_serwera(
     monkeypatch.setattr(terminal, "TOOLCHAIN", str(lancuch))
     monkeypatch.setenv(
         "PATH",
-        f"/danaco-nexus/danaco-programs/bin:/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus/.venv/bin:{cargo}:/usr/bin:/nie/ma/tego",
+        f"/danaco-nexus/danaco-programs/bin:/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus/.venv/bin:{cargo}:/usr/bin:/nie/ma/tego",
     )
     sciezka = terminal.sciezka_programow().split(":")
     assert sciezka[:4] == ["/danaco-nexus/danaco-programs/kod/node/bin", "/usr/local/bin", "/usr/bin", "/bin"]

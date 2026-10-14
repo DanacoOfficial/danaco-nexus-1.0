@@ -232,7 +232,7 @@ natywnie (systemd), jako konto usług `danaco-nexus`:
 
 | Katalog | Zawartość |
 |---|---|
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus` | repozytorium (strefa robocza, stąd instalacja i bramka wydań) |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus` | repozytorium (strefa robocza, stąd instalacja i bramka wydań) |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/<znacznik>` | niezmienne wersje z bramki: kod, interfejs, własne `.venv` |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current` | dowiązanie do wersji produkcji |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/rollback/` | punkty przywracania `1…20` i `bazowa` (cofnięcie: `wydania/cofnij.sh nexus N`) |
@@ -251,7 +251,7 @@ Node.js i Claude Code CLI (`/danaco-nexus/danaco-programs/kod/node/bin/claude`).
 ## Wdrożenie na serwerze
 
 ```bash
-cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus
+cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus
 git pull
 deploy/instalacja.sh
 ```

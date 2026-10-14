@@ -34,7 +34,7 @@
 	}
 }
 
-# Usługi Nexus One za /nexus-one2/…: fasada konta, Sync i aktualizacje (stos nexus-one@<etap>). Prefiks
+# Usługi Nexus One za /nexus-one2/…: fasada konta, Sync i aktualizacje (stos danaco-nexus-one@<etap>). Prefiks
 # /nexus-one2 jest wkompilowany w wydane przeglądarki, więc zostaje mimo nazw usług bez „2”. Prefiks jest
 # zdejmowany, a ścieżki wewnętrzne (/wewnetrzne/…, wołane tylko z localhost) nie wychodzą na zewnątrz.
 # Sekret współdzielony Sync nadaje wyłącznie Nexus, więc nagłówek od klienta jest usuwany. Bez buforowania

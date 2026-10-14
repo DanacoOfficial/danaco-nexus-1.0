@@ -23,7 +23,7 @@
 | **Poza zakresem** | plansze i pliki SVG kierunków (`aplikacja/packages/brand/dokumentacja/kierunki-2026-10/`), reguły użycia wybranego znaku ([Księga znaku](ksiega-znaku.md)), warianty litery m z kolejnych rund (`aplikacja/packages/brand/dokumentacja/`) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
 | **Dokumenty powiązane** | [Księga znaku](ksiega-znaku.md) · [Ikonografia](ikonografia.md) · [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) · [Logotyp Nexus Mail](../adr/0013-logo.md) |
-| **Źródła normatywne** | `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/README.md` · `aplikacja/packages/brand/directions/` · `repositories/nexus/marka/logo/LOGO_CONCEPTS.md` · [Zlecenie Nexus Mail](../zlecenie.md) |
+| **Źródła normatywne** | `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/README.md` · `aplikacja/packages/brand/directions/` · `repositories/danaco-nexus-1.0/nexus/marka/logo/LOGO_CONCEPTS.md` · [Zlecenie Nexus Mail](../zlecenie.md) |
 | **Zasada nadrzędna** | Wybór znaku należał do właściciela produktu; dokument jest historią wyboru i nie zmienia zatwierdzonego znaku. |
 
 ## Spis treści
@@ -50,7 +50,7 @@ Plansze, SVG i makiety: `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/
 
 | Fakt | Źródło |
 |---|---|
-| Gradient Aurora zatwierdził właściciel tylko dla znaku Danaco Nexus (koncepcja C3) | `repositories/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdz. 2 |
+| Gradient Aurora zatwierdził właściciel tylko dla znaku Danaco Nexus (koncepcja C3) | `repositories/danaco-nexus-1.0/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdz. 2 |
 | Paleta Nexus One (Satelita na Lagunie) jest decyzją właściciela z 1.10.2026 | decyzja o palecie Nexus One w repozytorium Nexus One |
 | Znak Nexus Mail (dwa łuki jako m na Aurorze) wybrał agent 29.09.2026, bez zapisu zgody | [Logotyp Nexus Mail](../adr/0013-logo.md) |
 | Właściciel: Nexus Mail nie ma logotypu | audyt 2026-10-11, ustalenie przekrojowe o braku logotypu Nexus Mail |

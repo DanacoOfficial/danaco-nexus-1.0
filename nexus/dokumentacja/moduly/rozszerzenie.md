@@ -180,7 +180,7 @@ Test end-to-end na serwerze (Chromium z Playwright, rozpakowane rozszerzenie, se
 Nexusa na SQLite pod `127.0.0.1:18913`):
 
 ```bash
-extension/e2e/uruchom.sh /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus/.tmp/rozszerzenie 18913
+extension/e2e/uruchom.sh /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus/.tmp/rozszerzenie 18913
 ```
 
 Strony `admin.booking.com` i `app.danaco-nexus.pl` są podstawiane przez `context.route` (bez sieci):

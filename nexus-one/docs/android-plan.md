@@ -61,7 +61,7 @@ Gotowe w repozytorium: `build/args/android.gni` (kanał `stable`, pakiet `pl.dan
 Budowa jest zadaniem administratora (pobranie około 40 GB i godziny budowy; nie była uruchomiana):
 
 ```bash
-cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus-one/przegladarka
+cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus-one/przegladarka
 NEXUS_TARGET_OS=linux,win,android scripts/sync.sh      # gclient sync z zależnościami Androida (SDK, NDK, AFDO)
 scripts/apply-patches.sh                                # w tym łatka 200 (cele GN, manifest) i 090
 scripts/build.sh android-arm64 chrome_public_apk chrome_public_bundle

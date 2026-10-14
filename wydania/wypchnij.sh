@@ -22,11 +22,9 @@
 #     powiadomienie i kończy się kodem 1;
 #   - w przedsionku po teście dymnym testy E2E platformy (e2e.sh przedsionek, inne polecenie: WYDANIA_E2E);
 #     zielone zapisują znacznik wersji w $DZIENNIKI/przedsionek/e2e-zielone, czerwone kończą się kodem 1;
-#   - po udanej produkcji: tag <PREFIKS_TAGU><znacznik> (domyślnie wydanie-<znacznik>) w repozytorium
-#     aplikacji (i push do jego zdalnego), potem w repozytorium głównym
-#     `git subtree pull --prefix=<aplikacja> <kod> <commit>` i push (SCAL_DO_REPOZYTORIUM=0
-#     w konfiguracji albo WYDANIA_REPOZYTORIUM=0 pomija; niepowodzenie to ostrzeżenie z poleceniem
-#     do powtórki).
+#   - po udanej produkcji: tag <PREFIKS_TAGU><znacznik> (domyślnie wydanie-<aplikacja>-<znacznik>)
+#     na commicie wersji w repozytorium (monorepo; push tagu, gdy gałąź źródłowa jest zdalna). Kod
+#     wersji już jest w repozytorium — wersja powstaje z jego commita, więc nic się nie scala.
 # Dziennik: $DZIENNIKI/<etap>/promocje.log.
 
 # shellcheck source-path=SCRIPTDIR
@@ -220,7 +218,7 @@ przeladuj() {
   systemctl daemon-reload 2>/dev/null || sudo systemctl daemon-reload
   local plik bledy=0
   for jednostka in "$@"; do
-    # Instancja szablonu (np. nexus-one@przedsionek.service) ma plik szablonu nexus-one@.service:
+    # Instancja szablonu (np. danaco-nexus-one@staging.service) ma plik szablonu danaco-nexus-one@.service:
     # list-unit-files nie wypisuje instancji.
     plik="$jednostka"
     case "$jednostka" in *@?*.*) plik="${jednostka%%@*}@.${jednostka##*.}" ;; esac
@@ -292,43 +290,6 @@ oznacz_wydanie() {
     mow "tag $nazwa wypchnięty do $zdalne"
   else
     mow "UWAGA: tag $nazwa bez wypchnięcia — git -C $KOD push $zdalne $nazwa"
-  fi
-}
-
-# Repozytorium główne dostaje kod wersji, która stoi na produkcji: subtree pull commita wersji
-# z repozytorium aplikacji i push na GitHub. Tylko z czystego drzewa na gałęzi main — inaczej
-# scalenie wymieszałoby się z cudzą pracą.
-scal_do_repozytorium() {
-  local commit="$1" repo="$REPOZYTORIUM_GLOWNE" powtorka galaz
-  [ "${WYDANIA_REPOZYTORIUM:-$SCAL_DO_REPOZYTORIUM}" = 1 ] || {
-    mow "repozytorium główne: pominięte (SCAL_DO_REPOZYTORIUM=0 w konfiguracji albo WYDANIA_REPOZYTORIUM=0)"
-    return 0
-  }
-  powtorka="git -C $repo subtree pull --prefix=$PREFIKS_REPOZYTORIUM $KOD $commit && git -C $repo -c credential.helper='!/danaco-nexus/danaco-programs/bin/gh auth git-credential' push origin main"
-  if [ -z "$commit" ]; then
-    mow "UWAGA: repozytorium główne bez zmian — commit wersji nieznany"
-    return 0
-  fi
-  if [ ! -d "$repo/$PREFIKS_REPOZYTORIUM" ] || ! git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then
-    mow "UWAGA: repozytorium główne $repo nie ma katalogu $PREFIKS_REPOZYTORIUM — subtree pominięte"
-    return 0
-  fi
-  galaz="$(git_jako_wlasciciel "$repo" symbolic-ref --short -q HEAD || true)"
-  if [ "$galaz" != main ] || [ -n "$(git_jako_wlasciciel "$repo" status --porcelain 2>/dev/null)" ]; then
-    mow "UWAGA: repozytorium główne nie stoi na czystym main (${galaz:-odłączony HEAD}) — subtree pominięte; po porządkach: $powtorka"
-    return 0
-  fi
-  if ! git_jako_wlasciciel "$repo" subtree pull --prefix="$PREFIKS_REPOZYTORIUM" "$KOD" "$commit" \
-    -m "Wydanie $APLIKACJA $ZNACZNIK na produkcji (${commit:0:12})" >>"$DZIENNIK_PROMOCJI" 2>&1; then
-    git_jako_wlasciciel "$repo" merge --abort >/dev/null 2>&1 || true
-    mow "UWAGA: subtree pull do repozytorium głównego nie powiódł się (dziennik: $DZIENNIK_PROMOCJI); powtórka: $powtorka"
-    return 0
-  fi
-  mow "repozytorium główne: $PREFIKS_REPOZYTORIUM/ = ${commit:0:12} ($(git_jako_wlasciciel "$repo" rev-parse --short HEAD))"
-  if git_jako_wlasciciel "$repo" -c credential.helper='!/danaco-nexus/danaco-programs/bin/gh auth git-credential' push --quiet origin main >>"$DZIENNIK_PROMOCJI" 2>&1; then
-    mow "repozytorium główne wypchnięte (origin main)"
-  else
-    mow "UWAGA: push repozytorium głównego nie powiódł się — git -C $repo -c credential.helper='!/danaco-nexus/danaco-programs/bin/gh auth git-credential' push origin main"
   fi
 }
 
@@ -427,7 +388,6 @@ case "$ETAP" in
       exit 1
     fi
     oznacz_wydanie "$COMMIT" "$ZNACZNIK"
-    scal_do_repozytorium "$COMMIT"
     mow "produkcja: $ZNACZNIK${ADRES_PRODUKCJI:+ → $ADRES_PRODUKCJI} (przywracanie/1: ${COFNIECIE:-brak})"
     ;;
 esac

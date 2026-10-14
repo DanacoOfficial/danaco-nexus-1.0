@@ -2,7 +2,7 @@
 # Instalacja i aktualizacja Danaco Nexus na serwerze ns341156 (bez Dockera).
 #
 # Układ serwera:
-#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus   repozytorium (stąd uruchamia się instalację)
+#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus   repozytorium (stąd uruchamia się instalację)
 #   /danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/      niezmienne wersje z bramki (kod, interfejs,
 #                                        .venv) i punkty cofnięcia rollback/
 #   /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/

@@ -225,7 +225,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         wiersze = tekst.splitlines()
         obce_sciezki = (
             "/danaco/projekty",
-            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus",
+            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus",
             "danaco-serwis",
         )
         for obce in (*obce_sciezki, "danaco-projekty"):

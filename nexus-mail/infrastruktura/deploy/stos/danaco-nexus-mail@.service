@@ -1,6 +1,6 @@
 [Unit]
 Description=Nexus Mail — usługi etapu %i: webmail, ustawienia, panel administratora, płaszczyzna sterowania
-Documentation=file:///danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus-mail/infrastruktura/deploy/stos/README.md
+Documentation=file:///danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus-mail/infrastruktura/deploy/stos/README.md
 After=docker.service network-online.target danaco-mail-server.service
 Wants=network-online.target
 Requires=docker.service

@@ -42,7 +42,7 @@
 
 ## 1. Obszar roboczy i źródła wymagań
 
-Obszar: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus-one`. Źródła wymagań: [Wymagania produktu](docs/architecture/prd.md), dokumenty decyzji ([Dokumenty decyzji](docs/adr/README.md)),
+Obszar: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus-one`. Źródła wymagań: [Wymagania produktu](docs/architecture/prd.md), dokumenty decyzji ([Dokumenty decyzji](docs/adr/README.md)),
 [Stan weryfikacji](docs/validation/gates.md), [Android: plan i stan](docs/android-plan.md), [Integracje Nexus One z innymi aplikacjami](docs/integration/README.md). Wykaz decyzji: [Rejestr decyzji](DECISIONS.md).
 
 ---

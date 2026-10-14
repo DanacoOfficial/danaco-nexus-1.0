@@ -1,7 +1,7 @@
 """Brama (pliki platforma/caddy/*.caddy) kieruje ruch Nexus One tylko do działających usług.
 
 Pierwszy tor Nexus One nie ma serwera produkcji, a jego serwer Sync przedsionka (8970, aktualizacje 8971)
-zastąpił stos nexus-one@przedsionek (8980–8982). Import bramy na porty bez usługi wystawiałby w internecie
+zastąpił stos danaco-nexus-one@staging (8980–8982). Import bramy na porty bez usługi wystawiałby w internecie
 dowolną usługę, która zajęła wolny port pętli zwrotnej (03.10.2026: diagnostykę serwera na 8960).
 """
 
@@ -18,7 +18,7 @@ BRAMA_API = CADDY / "danaco-nexus-aplikacja.caddy"
 BRAMA_HOME = CADDY / "danaco-nexus-home.caddy"
 #: Porty pierwszego toru Nexus One (Sync i aktualizacje produkcji oraz przedsionka) — bez usług.
 PORTY_WYCOFANE = frozenset({"8960", "8961", "8970", "8971"})
-#: Usługi stosów nexus-one@<etap> pod prefiksem /nexus-one2, wkompilowanym w wydane przeglądarki.
+#: Usługi stosów danaco-nexus-one@<etap> pod prefiksem /nexus-one2, wkompilowanym w wydane przeglądarki.
 PORTY_STOSOW = {
     "api.danaco-nexus.pl": ("8990", "8991", "8992"),
     "test.danaco-nexus.pl": ("8980", "8981", "8982"),

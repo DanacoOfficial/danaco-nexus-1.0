@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
-# Zakłada czystą kopię repozytorium aplikacji do budowy wersji — i usuwa ją po budowie.
+# Zakłada czystą kopię repozytorium (monorepo) do budowy wersji aplikacji — i usuwa ją po budowie.
 #
 #   wydania/kopia-budowy.sh <aplikacja> [--ref REF] [--katalog KATALOG] [--bez-pobrania]
 #   wydania/kopia-budowy.sh <aplikacja> --usun KATALOG
 #
-# W drzewie głównym repozytorium aplikacji pracuje kilka sesji naraz, bywa na innej gałęzi i ma
-# niezatwierdzone zmiany, więc wersje powstają w kopii: git worktree z odłączonym HEAD na
-# wskazanym commicie (domyślnie GALAZ_ZRODLOWA z konfiguracji, przed tym pobranie jej zdalnego
-# repozytorium). Kopia dostaje dowiązania do tego, czego git nie przechowuje, a bez czego bramka
-# nie ruszy (KOPIA_PODPIETE z konfiguracji, np. .venv), a hak przygotuj_kopie_aplikacji resztę
-# (np. npm ci). zbuduj.sh bez --kod zakłada ją i usuwa sam.
+# W drzewie głównym repozytorium pracuje kilka sesji naraz, bywa na innej gałęzi i ma
+# niezatwierdzone zmiany, więc wersje powstają w kopii: git worktree całego repozytorium (KOD)
+# z odłączonym HEAD na wskazanym commicie (domyślnie GALAZ_ZRODLOWA z konfiguracji, przed tym
+# pobranie jej zdalnego repozytorium), zakładany w <KOD>/<PREFIKS_REPOZYTORIUM>/.tmp. Drzewo budowy
+# aplikacji to podkatalog kopii <kopia>/<PREFIKS_REPOZYTORIUM>; dostaje dowiązania do tego, czego git
+# nie przechowuje, a bez czego bramka nie ruszy (KOPIA_PODPIETE z konfiguracji, np. .venv — ścieżki
+# względem katalogu aplikacji), a hak przygotuj_kopie_aplikacji resztę (np. npm ci). zbuduj.sh bez
+# --kod zakłada ją i usuwa sam.
 #
-# Ostatni wiersz wyjścia to katalog kopii.
+# Ostatni wiersz wyjścia to katalog kopii (korzeń worktree).
 
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
@@ -88,7 +90,7 @@ if [ -n "$USUN" ]; then
   fi
   # Najpierw same dowiązania (bez podążania za nimi), potem kopia z plikami budowy.
   for sciezka in "${KOPIA_PODPIETE[@]}"; do
-    if [ -L "$USUN/$sciezka" ]; then unlink "$USUN/$sciezka"; fi
+    if [ -L "$USUN/$PREFIKS_REPOZYTORIUM/$sciezka" ]; then unlink "$USUN/$PREFIKS_REPOZYTORIUM/$sciezka"; fi
   done
   git -C "$KOD" worktree remove --force "$USUN"
   echo "usunięta kopia: $USUN"
@@ -103,8 +105,12 @@ COMMIT="$(git -C "$KOD" rev-parse --verify --quiet "$REF^{commit}")" || {
   echo "Nie ma commita $REF." >&2
   exit 1
 }
+git -C "$KOD" cat-file -e "$COMMIT:$PREFIKS_REPOZYTORIUM" 2>/dev/null || {
+  echo "Commit $COMMIT ($REF) nie ma katalogu aplikacji $PREFIKS_REPOZYTORIUM/." >&2
+  exit 1
+}
 if [ -z "$KATALOG" ]; then
-  KATALOG="$KOD/.tmp/budowa-${COMMIT:0:12}"
+  KATALOG="$KOD/$PREFIKS_REPOZYTORIUM/.tmp/budowa-${COMMIT:0:12}"
 fi
 [ ! -e "$KATALOG" ] || {
   echo "Kopia $KATALOG już istnieje — usuń ją: $0 $APLIKACJA --usun $KATALOG" >&2
@@ -114,24 +120,25 @@ mkdir -p "$(dirname "$KATALOG")"
 
 git -C "$KOD" worktree add --quiet --detach "$KATALOG" "$COMMIT"
 KATALOG="$(cd "$KATALOG" && pwd -P)"
+APLIKACJA_W_KOPII="$KATALOG/$PREFIKS_REPOZYTORIUM"
 
 for sciezka in "${KOPIA_PODPIETE[@]}"; do
-  if [ -e "$KOD/$sciezka" ]; then
-    mkdir -p "$(dirname "$KATALOG/$sciezka")"
-    ln -s "$KOD/$sciezka" "$KATALOG/$sciezka"
+  if [ -e "$KOD/$PREFIKS_REPOZYTORIUM/$sciezka" ]; then
+    mkdir -p "$(dirname "$APLIKACJA_W_KOPII/$sciezka")"
+    ln -s "$KOD/$PREFIKS_REPOZYTORIUM/$sciezka" "$APLIKACJA_W_KOPII/$sciezka"
   else
-    echo "UWAGA: w drzewie głównym nie ma $sciezka — bramka w kopii go nie znajdzie." >&2
+    echo "UWAGA: w drzewie głównym nie ma $PREFIKS_REPOZYTORIUM/$sciezka — bramka w kopii go nie znajdzie." >&2
   fi
 done
 
-if wczytaj_haki "$KATALOG"; then
-  (cd "$KATALOG" && przygotuj_kopie_aplikacji "$KATALOG") >&2
+if wczytaj_haki "$APLIKACJA_W_KOPII"; then
+  (cd "$APLIKACJA_W_KOPII" && przygotuj_kopie_aplikacji "$APLIKACJA_W_KOPII") >&2
 fi
 
 cat >&2 <<OPIS
-kopia do budowy: $KATALOG
+kopia do budowy: $KATALOG (aplikacja: $APLIKACJA_W_KOPII)
 commit: $COMMIT ($REF)
-budowa:      $SKRYPTY/zbuduj.sh $APLIKACJA --kod $KATALOG
+budowa:      $SKRYPTY/zbuduj.sh $APLIKACJA --kod $APLIKACJA_W_KOPII
 po budowie:  $0 $APLIKACJA --usun $KATALOG
 OPIS
 printf '%s\n' "$KATALOG"
