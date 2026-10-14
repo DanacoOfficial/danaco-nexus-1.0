@@ -2,7 +2,7 @@
 
 Pełne zlecenie właściciela: `dokumentacja/zlecenie.md` (źródło wymagań i Definicji Ukończenia).
 
-Obszar roboczy: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus-mail` (repozytorium git koordynacji) z pięcioma
+Obszar roboczy: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/internal-repositories/nexus-mail` (repozytorium wewnętrzne; katalog `nexus-mail/` monorepo to jego eksport) z pięcioma
 składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw czytaj ten plik.
 
 ## Składniki
@@ -18,8 +18,8 @@ składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw 
 Konta są wyłącznie w Nexus Home (ADR-0031, umowa `repozytorium/umowy/konta`): aplikacje logują klientami OIDC
 Home, tożsamością jest `sub` konta Home, token serwera poczty wydaje płaszczyzna sterowania.
 
-Repozytorium główne `repositories/danaco-nexus-1.0` trzyma kopię tego kodu w podkatalogu `nexus-mail` (subtree). Aktualizuje ją wyłącznie
-`wypchnij.sh` po produkcji (`git subtree pull`); nie edytuje się jej ręcznie i nie robi tam commitów. Wydania: `repozytorium/wydania`
+Repozytorium główne `repositories/danaco-nexus-1.0` trzyma kopię drzewa `main` w podkatalogu `nexus-mail`. Aktualizuje ją wyłącznie
+`tools/sync-wewnetrzne/sync-wewnetrzne eksportuj nexus-mail` (jednokierunkowo); nie edytuje się jej ręcznie i nie robi tam commitów. Wydania: `repozytorium/wydania`
 z konfiguracją `nexus-mail.conf` i hakami `infrastruktura/deploy/wydania/aplikacja.sh`.
 
 Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECYZJE.md`,
