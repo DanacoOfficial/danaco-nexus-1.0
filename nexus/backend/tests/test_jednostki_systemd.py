@@ -282,14 +282,14 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         assert f"WorkingDirectory={PRODUKCJA}/current/backend" in wiersze, nazwa
         assert any(w.startswith(f"ExecStart={PRODUKCJA}/current/.venv/bin/python -m ") for w in wiersze)
         assert f"EnvironmentFile={SEKRETY}/production/nexus.env" in wiersze, nazwa
-        assert f"EnvironmentFile={SEKRETY}/production/produkcja.env" in wiersze, nazwa
+        assert f"EnvironmentFile={SEKRETY}/production/production.env" in wiersze, nazwa
         assert _zapis(uslugi[nazwa]) == {f"{PRODUKCJA}/data", f"{PRODUKCJA}/data/uzytkownicy"}
 
     for nazwa in ("danaco-nexus-staging.service", "danaco-nexus-worker-staging.service"):
         wiersze = uslugi[nazwa].splitlines()
         assert f"WorkingDirectory={PRZEDSIONEK}/current/backend" in wiersze, nazwa
         assert any(w.startswith(f"ExecStart={PRZEDSIONEK}/current/.venv/bin/python -m ") for w in wiersze)
-        assert f"EnvironmentFile={SEKRETY}/staging/przedsionek.env" in wiersze, nazwa
+        assert f"EnvironmentFile={SEKRETY}/staging/staging.env" in wiersze, nazwa
         assert f"Environment=HOME={PRZEDSIONEK}/data" in wiersze, nazwa
         # Przedsionek pisze tylko u siebie; z produkcji dostaje wyłącznie gniazda bazy i Valkey.
         zapis = _zapis(uslugi[nazwa])

@@ -329,9 +329,9 @@ def test_wartosci_domyslne_to_uklad_serwera() -> None:
     sekrety = "/etc/danaco/secrets/danaco-nexus-1.0/nexus"
     oczekiwane = {
         "--konto": "[danaco-nexus]",
-        "--konfiguracja": f"[{sekrety}/staging/przedsionek.env]",
+        "--konfiguracja": f"[{sekrety}/staging/staging.env]",
         "--produkcja": f"[{sekrety}/production/nexus.env "
-        f"{sekrety}/production/produkcja.env]",
+        f"{sekrety}/production/production.env]",
         "--dane KATALOG": f"[{projekt}/staging/nexus/data]",
         "--pg-gniazdo": f"[{projekt}/production/nexus/data/run]",
         "--pg-bin": "[/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin]",

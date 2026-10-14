@@ -12,7 +12,7 @@
 # Od produkcji różni się wszystkim poza programami (FrankenPHP, klaster PostgreSQL 5433):
 #   kod i dane Nextcloud     <dane przedsionka>/nextcloud/{nextcloud,dane}
 #   konfiguracja usługi      <konfiguracja przedsionka>/chmura/{Caddyfile,php/,sso-sekret.caddy}
-#   sekrety                  <sekrety etapu przedsionka>/chmura-token, chmura-sso-sekret (600; katalog
+#   sekrety                  <sekrety etapu przedsionka>/cloud-token, cloud-sso-secret (600; katalog
 #                            /etc/danaco/secrets/danaco-nexus-1.0/nexus/staging, ten z przedsionek.env);
 #                            /etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging (caddy:caddy 600) dla Caddy hosta
 #   baza                     rola i baza nextcloud_test (wpis w deploy/postgres/pg_hba.conf.szablon)
@@ -63,7 +63,7 @@ DOMENA="${DOMENA%%/*}"
 NEXTCLOUD_WERSJA="$(sed -n 's/^NEXTCLOUD_WERSJA=//p' "$PROJEKT/deploy/instalacja.sh")"
 NC_KATALOG="$DANE/nextcloud"
 SEKRET_HOSTA=/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging
-SEKRET_USLUGI="$SEKRETY/chmura-sso-sekret"
+SEKRET_USLUGI="$SEKRETY/cloud-sso-secret"
 # Caddy hosta łączy się z chmurą przedsionka z tego adresu (local_address w platforma/caddy/danaco-nexus-home.caddy):
 # tylko ten ruch dostaje od Nextcloud adresy z prefiksem ścieżki.
 PROXY=127.0.0.2
@@ -75,7 +75,7 @@ JEDNOSTKI=(danaco-nexus-cloud-staging.service danaco-nexus-cloud-cron-staging.se
 ZMIENNE=(
     "NEXUS_CHMURA_URL=http://127.0.0.1:$PORT"
     "NEXUS_CHMURA_PUBLIC_URL=$ADRES"
-    "NEXUS_CHMURA_TOKEN_FILE=$SEKRETY/chmura-token"
+    "NEXUS_CHMURA_TOKEN_FILE=$SEKRETY/cloud-token"
     "NEXUS_CHMURA_OCC=$KOD/deploy/chmura/occ.sh"
     "NEXUS_CHMURA_KONTO=$KONTO"
     "NEXUS_CHMURA_KATALOG=$NC_KATALOG"
@@ -138,7 +138,7 @@ if ! sudo test -s "$SEKRET_HOSTA"; then
     [ "$SPRAWDZ" = 1 ] || openssl rand -hex 32 | tr -d '\n' | sudo install -o caddy -g caddy -m 0600 /dev/stdin "$SEKRET_HOSTA"
 fi
 if ! jako test -s "$SEKRET_USLUGI" || ! sudo cmp -s "$SEKRET_HOSTA" "$SEKRET_USLUGI"; then
-    brak "chmura-sso-sekret"
+    brak "cloud-sso-secret"
     [ "$SPRAWDZ" = 1 ] || sudo cat "$SEKRET_HOSTA" \
         | sudo install -m 0600 -o "$KONTO" -g "$(id -gn "$KONTO")" /dev/stdin "$SEKRET_USLUGI"
 fi
@@ -162,13 +162,13 @@ done
 if [ "$SPRAWDZ" = 0 ]; then
     # Katalog sekretów etapu bywa własnością roota: pusty plik konta usług pozwala konfiguracja.sh zapisać
     # hasło aplikacji w miejscu (pusty plik liczy się jak brak hasła).
-    if ! sudo test -e "$SEKRETY/chmura-token"; then
-        sudo install -m 0600 -o "$KONTO" -g "$(id -gn "$KONTO")" /dev/null "$SEKRETY/chmura-token"
+    if ! sudo test -e "$SEKRETY/cloud-token"; then
+        sudo install -m 0600 -o "$KONTO" -g "$(id -gn "$KONTO")" /dev/null "$SEKRETY/cloud-token"
     fi
     echo "== Instalacja i konfiguracja Nextcloud (deploy/chmura/konfiguracja.sh)"
     jako env NEXUS_CHMURA_KONTO="$KONTO" NEXUS_CHMURA_KATALOG="$NC_KATALOG" \
         NEXUS_CHMURA_DANE="$NC_KATALOG/dane" NEXUS_CHMURA_GNIAZDA="$GNIAZDA" NEXUS_CHMURA_TMP="$DANE/tmp" \
-        NEXUS_CHMURA_PHP_INI="$KONFIGURACJA/chmura/php" NEXUS_CHMURA_TOKEN_FILE="$SEKRETY/chmura-token" \
+        NEXUS_CHMURA_PHP_INI="$KONFIGURACJA/chmura/php" NEXUS_CHMURA_TOKEN_FILE="$SEKRETY/cloud-token" \
         NEXUS_CHMURA_DOMENA="$DOMENA" NEXUS_CHMURA_SCIEZKA="$SCIEZKA" NEXUS_CHMURA_BAZA=nextcloud_test \
         NEXUS_CHMURA_VALKEY= NEXUS_CHMURA_PROXY="$PROXY" \
         "$PROJEKT/deploy/chmura/konfiguracja.sh"

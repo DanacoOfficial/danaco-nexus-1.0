@@ -556,7 +556,7 @@ def test_skrypty_chmury_bez_parametrow_biora_uklad_produkcji() -> None:
         "SCIEZKA_CHMURY": "",
     }
     tekst = KONFIGURACJA_CHMURY.read_text(encoding="utf-8")
-    assert 'TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$(nexus_sekrety_etapu produkcja)/chmura-token}"' in tekst
+    assert 'TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$(nexus_sekrety_etapu produkcja)/cloud-token}"' in tekst
 
 
 PRZEDSIONEK = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus"
