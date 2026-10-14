@@ -267,6 +267,19 @@ describe("Poczta – odpowiedzi i adresy", () => {
         if (url.includes("/wiadomosci")) {
           return new Response(JSON.stringify({ folder: "INBOX", total: 0, messages: [], more: false }));
         }
+        // Sekcja „Skrzynka w Nexusie” w ustawieniach czyta stan skrzynek (z odesłaniem do skrzynki konta Home).
+        if (url.includes("/api/poczta/skrzynki")) {
+          return new Response(
+            JSON.stringify({
+              wlaczone: false,
+              dostepne: false,
+              domena: "",
+              skrzynka_konta: { adres: "", w_domenie_nexusa: false, panel_url: "" },
+              serwer: {},
+              skrzynki: [],
+            }),
+          );
+        }
         return new Response("[]");
       }),
     );
