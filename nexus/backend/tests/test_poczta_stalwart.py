@@ -272,7 +272,7 @@ def test_jednostka_poczty_zgodna_z_instalacja() -> None:
         "@type": "RocksDb",
         "path": "/danaco-nexus/danaco-mail/server/data/",
     }
-    sciezka = (POCZTA / "danaco-poczta-cert.path").read_text(encoding="utf-8")
+    sciezka = (POCZTA / "danaco-mail-cert.path").read_text(encoding="utf-8")
     assert (
         "PathModified=/var/lib/caddy/certificates/acme-v02.api.letsencrypt.org-directory/mail.danaco-nexus.pl/mail.danaco-nexus.pl.crt"
         in sciezka
@@ -293,7 +293,7 @@ def test_bez_wpisu_w_katalogu_programow_agenta() -> None:
 
 
 def test_sprzatanie_dziennikow_poczty_po_30_dniach() -> None:
-    usluga = (POCZTA / "danaco-poczta-logi.service").read_text(encoding="utf-8").splitlines()
+    usluga = (POCZTA / "danaco-mail-logs-cleanup.service").read_text(encoding="utf-8").splitlines()
     for wpis in (
         "Type=oneshot",
         "User=danaco-mail",
@@ -302,13 +302,13 @@ def test_sprzatanie_dziennikow_poczty_po_30_dniach() -> None:
         " -mtime +29 -print -delete",
     ):
         assert wpis in usluga, wpis
-    zegar = (POCZTA / "danaco-poczta-logi.timer").read_text(encoding="utf-8").splitlines()
+    zegar = (POCZTA / "danaco-mail-logs-cleanup.timer").read_text(encoding="utf-8").splitlines()
     assert {"OnCalendar=daily", "Persistent=true", "WantedBy=timers.target"} <= set(zegar)
     instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
     assert re.search(
-        r'^JEDNOSTKI_POCZTY\+=" danaco-poczta-logi\.service danaco-poczta-logi\.timer"$', instalacja, re.M
+        r'^JEDNOSTKI_POCZTY\+=" danaco-mail-logs-cleanup\.service danaco-mail-logs-cleanup\.timer"$', instalacja, re.M
     )
-    assert "danaco-poczta-cert.path danaco-poczta-cert.timer danaco-poczta-logi.timer" in instalacja
+    assert "danaco-mail-cert.path danaco-mail-cert.timer danaco-mail-logs-cleanup.timer" in instalacja
     assert "danaco-poczta-sondy.timer danaco-poczta-listy.timer; do" in instalacja
 
 
@@ -339,8 +339,8 @@ def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
     for plik in (
         "danaco-mail-server.service",
         "zastosuj.sh",
-        "danaco-poczta-cert",
-        "danaco-poczta-logi.service",
+        "danaco-mail-cert",
+        "danaco-mail-logs-cleanup.service",
     ):
         tekst = (POCZTA / plik).read_text(encoding="utf-8")
         assert "/danaco-nexus/danaco-programs/" not in tekst, plik

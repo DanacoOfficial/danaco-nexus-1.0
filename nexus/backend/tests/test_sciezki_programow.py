@@ -129,7 +129,7 @@ def test_skrypty_bez_sciezek_starego_ukladu_programow() -> None:
     """Skrypty wskazują programy w katalogach dziedzin, nie w dawnym płaskim
     /danaco-nexus/danaco-programs/<program>."""
     skrypty = _skrypty()
-    assert len(skrypty) > 10 and REPO / "deploy/poczta/danaco-poczta-cert" in skrypty
+    assert len(skrypty) > 10 and REPO / "deploy/poczta/danaco-mail-cert" in skrypty
     obce = {
         f"{skrypt.relative_to(REPO)}: /danaco-nexus/danaco-programs/{katalog}"
         for skrypt in skrypty

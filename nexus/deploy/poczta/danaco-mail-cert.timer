@@ -8,7 +8,7 @@ Description=Dobowa kopia i kontrola certyfikatu mail.danaco-nexus.pl
 OnCalendar=*-*-* 05:40:00
 RandomizedDelaySec=20min
 Persistent=true
-Unit=danaco-poczta-cert.service
+Unit=danaco-mail-cert.service
 
 [Install]
 WantedBy=timers.target

@@ -5,13 +5,13 @@
 Caddy odnawia certyfikat witryny `mail.danaco-nexus.pl` (`repozytorium/platforma/caddy/mail.caddy`) i zapisuje go w magazynie
 `/var/lib/caddy/certificates/<wystawca>/mail.danaco-nexus.pl/` (certmagic: `.key`, potem `.crt`, potem `.json`,
 każdy plik atomowo — plik tymczasowy i `rename`). Stalwart czyta własną kopię w `/etc/danaco/secrets/danaco-mail/tls/`;
-przenosi ją `danaco-poczta-cert.service`, uruchamiana przez `danaco-poczta-cert.path` (podmiana w magazynie) i
-`danaco-poczta-cert.timer` (raz na dobę). Po kopii ta sama usługa sprawdza porty 25/465/587/993 i termin ważności.
+przenosi ją `danaco-mail-cert.service`, uruchamiana przez `danaco-mail-cert.path` (podmiana w magazynie) i
+`danaco-mail-cert.timer` (raz na dobę). Po kopii ta sama usługa sprawdza porty 25/465/587/993 i termin ważności.
 
 ### Próba na atrapie (29.09.2026, przed pierwszym odnowieniem)
 
 Menedżer użytkownika systemd, jednostka `.path` z repozytorium z podmienionym katalogiem magazynu, skrypt
-`danaco-poczta-cert` z repozytorium na parach testowych (`openssl req -x509`, EC P-256). Skrypt próby:
+`danaco-mail-cert` z repozytorium na parach testowych (`openssl req -x509`, EC P-256). Skrypt próby:
 skrypt `proba-odnowienia.sh` w drzewie roboczym toru serwerowego (poza gitem).
 
 | Scenariusz | Jednostki sprzed poprawki | Po poprawce |
@@ -22,7 +22,7 @@ skrypt `proba-odnowienia.sh` w drzewie roboczym toru serwerowego (poza gitem).
 | `.crt` 4 s przed `.key` | wychwycone — skrypt czeka na zgodną parę | wychwycone |
 | certyfikat od zapasowego wystawcy (ZeroSSL, inny katalog) | **nie wychwycone — także przy ręcznym starcie usługi** (stały katalog Let's Encrypt): Stalwart podawałby stary certyfikat do jego wygaśnięcia | wychwycone przez `.path` (druga ścieżka) i przez start usługi (wybór pary z najpóźniejszym terminem) |
 
-Kontrola `danaco-poczta-cert --kontrola` na serwerze (29.09.2026, jako root, tylko odczyt): „porty 465 993 587 25
+Kontrola `danaco-mail-cert --check` na serwerze (29.09.2026, jako root, tylko odczyt): „porty 465 993 587 25
 podają certyfikat z /var/lib/caddy/certificates/acme-v02.api.letsencrypt.org-directory/mail.danaco-nexus.pl, ważny
 jeszcze 89 dni” — kod 0.
 
@@ -31,7 +31,7 @@ jeszcze 89 dni” — kod 0.
 Certyfikat z 28.09.2026 jest ważny do 27.12.2026; Caddy odnawia go na ok. 30 dni przed końcem. Po odnowieniu:
 
 ```
-journalctl -u danaco-poczta-cert.service --since '-2 days' --no-pager
+journalctl -u danaco-mail-cert.service --since '-2 days' --no-pager
 #   „certyfikat skopiowany: notAfter=… 2027 GMT”, „Stalwart przeładował certyfikaty…”,
 #   „kontrola: porty 465 993 587 25 podają certyfikat z …, ważny jeszcze 8x dni”
 sudo sh -c 'for c in /var/lib/caddy/certificates/*/mail.danaco-nexus.pl/mail.danaco-nexus.pl.crt; do echo "$c"; openssl x509 -noout -enddate -in "$c"; done'
@@ -72,6 +72,6 @@ zatrzymać przyjmowanie (`systemctl stop danaco-mail-server`) i zgłosić incyde
 | Data (UTC) | Co | Skąd | Wynik | Kto |
 |---|---|---|---|---|
 | 2026-09-29 | próba odnowienia na atrapie (sekcja 1) | ns341156, menedżer użytkownika | podmiany wychwycone: 3 z 4 na jednostkach sprzed poprawki (bez ZeroSSL), 4 z 4 po poprawce; po każdej dokładnie jedna kopia | wykonawca toru serwerowego |
-| 2026-09-29 | `danaco-poczta-cert --kontrola` | ns341156 (root, odczyt) | 465/993/587/25 — certyfikat z magazynu, 89 dni | wykonawca toru serwerowego |
+| 2026-09-29 | `danaco-mail-cert --check` | ns341156 (root, odczyt) | 465/993/587/25 — certyfikat z magazynu, 89 dni | wykonawca toru serwerowego |
 | — | pierwsze odnowienie w działaniu | ns341156 | (listopad 2026) | Operator |
 | — | test przekaźnika | host zewnętrzny | (po zgodzie właściciela) | Operator |

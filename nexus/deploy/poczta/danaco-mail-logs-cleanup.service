@@ -1,7 +1,7 @@
 # Sprzątanie dzienników Stalwarta: usuwa z /danaco-nexus/danaco-mail/server/logs pliki niezmieniane od ponad 30 dni (find: pełne doby wieku > 29).
 # Stalwart dzieli dzienniki codziennie, ale starych nie kasuje. Decyduje czas modyfikacji, nie
 # nazwa pliku — bieżący dziennik jest zapisywany na bieżąco, więc zostaje. Wyzwala
-# danaco-poczta-logi.timer; instaluje deploy/poczta/instaluj.sh.
+# danaco-mail-logs-cleanup.timer; instaluje deploy/poczta/instaluj.sh.
 [Unit]
 Description=Sprzątanie dzienników poczty starszych niż 30 dni (/danaco-nexus/danaco-mail/server/logs)
 RequiresMountsFor=/danaco-nexus

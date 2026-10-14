@@ -1,7 +1,7 @@
-"""Kontrola dobowej kopii i kontroli certyfikatu poczty (timer ``danaco-poczta-cert``).
+"""Kontrola dobowej kopii i kontroli certyfikatu poczty (timer ``danaco-mail-cert``).
 
-Certyfikat ``mail.danaco-nexus.pl`` odnawia Caddy, a do Stalwarta kopiuje go ``danaco-poczta-cert``:
-po zdarzeniu ``.path`` oraz raz na dobę z timera, który sprawdza też porty poczty (``--kontrola``).
+Certyfikat ``mail.danaco-nexus.pl`` odnawia Caddy, a do Stalwarta kopiuje go ``danaco-mail-cert``:
+po zdarzeniu ``.path`` oraz raz na dobę z timera, który sprawdza też porty poczty (``--check``).
 Bez timera przeoczone zdarzenie albo odnowienie u zapasowego wystawcy zostawia Stalwarta ze starym
 certyfikatem aż do jego wygaśnięcia, bez żadnego sygnału.
 """
@@ -17,7 +17,7 @@ from nexus.kontrole import LEKKA, Check, kontrola
 
 #: Dane serwera poczty; bez tego katalogu serwera poczty na tym komputerze nie ma.
 KATALOG_POCZTY = Path("/danaco-nexus/danaco-mail/server")
-TIMER = "danaco-poczta-cert.timer"
+TIMER = "danaco-mail-cert.timer"
 NAZWA = "certyfikat poczty"
 
 

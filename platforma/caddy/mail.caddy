@@ -1,6 +1,6 @@
 # Poczta Nexusa — nazwy obsługiwane przez Caddy na ns341156 (plan przeprowadzki: W3a, Załączniki B i C).
 #   mail.danaco-nexus.pl              → 404; witryna istnieje po to, żeby Caddy zdobywał i odnawiał
-#                                       certyfikat, który danaco-poczta-cert kopiuje dla Stalwarta
+#                                       certyfikat, który danaco-mail-cert kopiuje dla Stalwarta
 #   mta-sts.<domena>                  → polityka MTA-STS /.well-known/mta-sts.txt
 #   autoconfig.<domena>               → autokonfiguracja programów pocztowych /mail/config-v1.1.xml
 #   nexus.mail.pl (+ www)             → strona wyjaśniająca domenę skrzynek użytkowników

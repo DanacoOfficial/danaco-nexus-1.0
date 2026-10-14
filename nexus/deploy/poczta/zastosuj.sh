@@ -240,7 +240,7 @@ for wpis in "${WYMAGANE[@]}"; do
 		brakuje=1
 	fi
 done
-((brakuje == 0)) || blad "brakuje plików wskazanych w planie (certyfikat: danaco-poczta-cert.service, DKIM: klucze z W3b)"
+((brakuje == 0)) || blad "brakuje plików wskazanych w planie (certyfikat: danaco-mail-cert.service, DKIM: klucze z W3b)"
 # Plan końcowy nie ma poświadczeń kont: hasło administratora jest potrzebne tylko planowi z hasłami.
 PLAN_Z_HASLAMI=0
 for wpis in "${WYMAGANE[@]}"; do [[ ${wpis%% *} == haslo ]] && PLAN_Z_HASLAMI=1; done
@@ -326,7 +326,7 @@ fi
 
 # Logowanie stałego administratora hasłem potrzebne jest tylko planowi z hasłami (etap pierwszy) i tylko
 # do chwili, gdy nie ma klucza API. Login: pełny adres albo sama nazwa konta (sposób logowania Stalwarta 0.16
-# do potwierdzenia na serwerze) — wybieramy ten, który działa, i zapisujemy dla danaco-poczta-cert.
+# do potwierdzenia na serwerze) — wybieramy ten, który działa, i zapisujemy dla danaco-mail-cert.
 zalogowany=$LOGIN
 if ((PLAN_Z_HASLAMI)); then
 	zalogowany=
@@ -354,10 +354,10 @@ fi
 (
 	umask 077
 	if [[ -s $KLUCZ_API ]]; then
-		printf '# Zapisuje deploy/poczta/zastosuj.sh; czytają danaco-poczta-cert i danaco-poczta-sondy. Bez sekretów w treści.\nSTALWART_KLUCZ_API_PLIK=%s\nPOCZTA_PORTY_ROZSZERZONE=1\n' \
+		printf '# Zapisuje deploy/poczta/zastosuj.sh; czytają danaco-mail-cert i danaco-poczta-sondy. Bez sekretów w treści.\nSTALWART_KLUCZ_API_PLIK=%s\nPOCZTA_PORTY_ROZSZERZONE=1\n' \
 			"$KLUCZ_API" >"$TMP/zarzadzanie.env"
 	else
-		printf '# Zapisuje deploy/poczta/zastosuj.sh; czytają danaco-poczta-cert i danaco-poczta-sondy. Bez hasła.\nSTALWART_USER=%s\nSTALWART_HASLO_PLIK=%s\nPOCZTA_PORTY_ROZSZERZONE=1\n' \
+		printf '# Zapisuje deploy/poczta/zastosuj.sh; czytają danaco-mail-cert i danaco-poczta-sondy. Bez hasła.\nSTALWART_USER=%s\nSTALWART_HASLO_PLIK=%s\nPOCZTA_PORTY_ROZSZERZONE=1\n' \
 			"$zalogowany" "$HASLO_ADMINA" >"$TMP/zarzadzanie.env"
 	fi
 )

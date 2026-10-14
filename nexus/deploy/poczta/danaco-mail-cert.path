@@ -4,14 +4,14 @@
 #
 # Druga ścieżka: katalog zapasowego wystawcy (ZeroSSL), do którego certmagic zapisuje certyfikat,
 # gdy Let's Encrypt zawiedzie. Katalogu zwykle nie ma — systemd obserwuje najbliższy istniejący
-# katalog nadrzędny. Zapas dla obu: danaco-poczta-cert.timer (raz na dobę).
+# katalog nadrzędny. Zapas dla obu: danaco-mail-cert.timer (raz na dobę).
 [Unit]
 Description=Obserwacja certyfikatu mail.danaco-nexus.pl w magazynie Caddy
 
 [Path]
 PathModified=/var/lib/caddy/certificates/acme-v02.api.letsencrypt.org-directory/mail.danaco-nexus.pl/mail.danaco-nexus.pl.crt
 PathModified=/var/lib/caddy/certificates/acme.zerossl.com-v2-dv90/mail.danaco-nexus.pl/mail.danaco-nexus.pl.crt
-Unit=danaco-poczta-cert.service
+Unit=danaco-mail-cert.service
 
 [Install]
 WantedBy=multi-user.target

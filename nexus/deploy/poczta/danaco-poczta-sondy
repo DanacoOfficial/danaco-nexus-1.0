@@ -6,7 +6,7 @@
 #   danaco-poczta-sondy --stan    nasłuchy i TLS portów poczty, API zarządzania, kolejka, miejsce na dysku
 #   danaco-poczta-sondy --listy   adres wychodzący serwera na listach DNSBL
 #
-# Certyfikat i porty TLS sprawdza osobno danaco-poczta-cert --kontrola (termin ważności, zgodność z Caddy).
+# Certyfikat i porty TLS sprawdza osobno danaco-mail-cert --check (termin ważności, zgodność z Caddy).
 # Zmienne środowiska nadpisują progi i adresy (próby na atrapie).
 set -euo pipefail
 

@@ -20,10 +20,10 @@
 #  2. Konto danaco-mail musi istnieć (zakłada W1). Katalogi /danaco-nexus/danaco-mail/server/{data,logs}
 #     (danaco-poczta, 0700), katalogi sekretów /etc/danaco/secrets/danaco-mail/{,tls,hasla}
 #     (root, 0711) i app/config.json z magazynem (root, 0644).
-#  3. Jednostki danaco-mail-server.service, danaco-poczta-cert.path/.service/.timer i danaco-poczta-logi.
-#     service/.timer do /etc/systemd/system/, skrypt /usr/local/sbin/danaco-poczta-cert;
-#     danaco-poczta-cert.path, danaco-poczta-cert.timer (raz na dobę kopia i kontrola certyfikatu
-#     — zapas dla .path) i danaco-poczta-logi.timer włączone (ten raz na dobę usuwa dzienniki
+#  3. Jednostki danaco-mail-server.service, danaco-mail-cert.path/.service/.timer i danaco-mail-logs-cleanup.
+#     service/.timer do /etc/systemd/system/, skrypt /usr/local/sbin/danaco-mail-cert;
+#     danaco-mail-cert.path, danaco-mail-cert.timer (raz na dobę kopia i kontrola certyfikatu
+#     — zapas dla .path) i danaco-mail-logs-cleanup.timer włączone (ten raz na dobę usuwa dzienniki
 #     z /danaco-nexus/danaco-mail/server/logs starsze niż 30 dni — Stalwart dzieli je codziennie, ale starych nie
 #     kasuje). Samej poczty skrypt nie uruchamia — robi to deploy/poczta/zastosuj.sh
 #     po wczytaniu konfiguracji.
@@ -67,9 +67,9 @@ WITRYNY=/etc/caddy/witryny
 USLUGA_CADDY=danaco-caddy
 CADDY_BIN=/danaco-nexus/danaco-services/caddy/caddy
 # Jednostki systemd poczty z tego katalogu (krok 3).
-JEDNOSTKI_POCZTY="danaco-mail-server.service danaco-poczta-cert.path danaco-poczta-cert.service"
-JEDNOSTKI_POCZTY+=" danaco-poczta-cert.timer"
-JEDNOSTKI_POCZTY+=" danaco-poczta-logi.service danaco-poczta-logi.timer"
+JEDNOSTKI_POCZTY="danaco-mail-server.service danaco-mail-cert.path danaco-mail-cert.service"
+JEDNOSTKI_POCZTY+=" danaco-mail-cert.timer"
+JEDNOSTKI_POCZTY+=" danaco-mail-logs-cleanup.service danaco-mail-logs-cleanup.timer"
 JEDNOSTKI_POCZTY+=" danaco-poczta-sondy.service danaco-poczta-sondy.timer"
 JEDNOSTKI_POCZTY+=" danaco-poczta-listy.service danaco-poczta-listy.timer"
 PAKIET_SERWERA=
@@ -179,7 +179,7 @@ echo "dziennik: $DZIENNIK"
 if ((! SPRAWDZ && ! ATRAPA)) && [[ $(id -u) -ne 0 ]]; then
 	blad "instalacja wymaga root (sudo); plan bez zmian: --sprawdz"
 fi
-for plik in $JEDNOSTKI_POCZTY danaco-poczta-cert danaco-poczta-sondy zarzadzanie.py config.json; do
+for plik in $JEDNOSTKI_POCZTY danaco-mail-cert danaco-poczta-sondy zarzadzanie.py config.json; do
 	[[ -f $TU/$plik ]] || blad "brak $TU/$plik — uruchom skrypt z repozytorium Nexusa"
 done
 # Jednostka ma ścieżki na stałe (Załącznik C); wersja w ExecStart musi być ta sama co tutaj.
@@ -291,17 +291,17 @@ for plik in $JEDNOSTKI_POCZTY; do
 		zmiany_jednostek=1
 	fi
 done
-if cmp -s "$TU/danaco-poczta-cert" "$SBIN/danaco-poczta-cert"; then
-	info "danaco-poczta-cert aktualny"
+if cmp -s "$TU/danaco-mail-cert" "$SBIN/danaco-mail-cert"; then
+	info "danaco-mail-cert aktualny"
 else
-	zrob "danaco-poczta-cert → $SBIN/ (0755 root)" install -D -m 0755 "$TU/danaco-poczta-cert" "$SBIN/danaco-poczta-cert"
+	zrob "danaco-mail-cert → $SBIN/ (0755 root)" install -D -m 0755 "$TU/danaco-mail-cert" "$SBIN/danaco-mail-cert"
 fi
 if cmp -s "$TU/danaco-poczta-sondy" "$SBIN/danaco-poczta-sondy"; then
 	info "danaco-poczta-sondy aktualny"
 else
 	zrob "danaco-poczta-sondy → $SBIN/ (0755 root)" install -D -m 0755 "$TU/danaco-poczta-sondy" "$SBIN/danaco-poczta-sondy"
 fi
-# Przeładowanie certyfikatu kluczem API (danaco-poczta-cert), gdy hasło administratora już nie działa.
+# Przeładowanie certyfikatu kluczem API (danaco-mail-cert), gdy hasło administratora już nie działa.
 if cmp -s "$TU/zarzadzanie.py" "$SBIN/danaco-poczta-zarzadzanie"; then
 	info "danaco-poczta-zarzadzanie aktualny"
 else
@@ -311,7 +311,7 @@ fi
 if ((zmiany_jednostek)); then
 	zrob "systemctl daemon-reload" systemd daemon-reload
 fi
-for jednostka in danaco-poczta-cert.path danaco-poczta-cert.timer danaco-poczta-logi.timer \
+for jednostka in danaco-mail-cert.path danaco-mail-cert.timer danaco-mail-logs-cleanup.timer \
 	danaco-poczta-sondy.timer danaco-poczta-listy.timer; do
 	if ((! ATRAPA)) && systemctl is-enabled --quiet "$jednostka" 2>/dev/null &&
 		systemctl is-active --quiet "$jednostka"; then
@@ -320,7 +320,7 @@ for jednostka in danaco-poczta-cert.path danaco-poczta-cert.timer danaco-poczta-
 		zrob "włączenie $jednostka" systemd enable --now "$jednostka"
 	fi
 done
-zrob "kopia certyfikatu teraz (danaco-poczta-cert.service)" systemd start danaco-poczta-cert.service
+zrob "kopia certyfikatu teraz (danaco-mail-cert.service)" systemd start danaco-mail-cert.service
 
 # --- 4. Pliki statyczne witryn poczty ---------------------------------------------------------
 krok "4. Pliki statyczne deploy/poczta/www → $WWW"

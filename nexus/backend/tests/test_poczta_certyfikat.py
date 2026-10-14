@@ -1,8 +1,8 @@
-"""Kopia i kontrola certyfikatu poczty (``deploy/poczta/danaco-poczta-cert``).
+"""Kopia i kontrola certyfikatu poczty (``deploy/poczta/danaco-mail-cert``).
 
 Skrypt działa na serwerze jako root, ale ścieżki, konto i adres kontroli nadpisują zmienne
 środowiska — testy uruchamiają go na atrapie magazynu Caddy i na ``openssl s_server`` w roli portu
-poczty. Kopii (``install -o``) testy nie robią: wybór źródła widać w ``--sprawdz``.
+poczty. Kopii (``install -o``) testy nie robią: wybór źródła widać w ``--dry-run``.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-SKRYPT = Path(__file__).resolve().parents[2] / "deploy/poczta/danaco-poczta-cert"
+SKRYPT = Path(__file__).resolve().parents[2] / "deploy/poczta/danaco-mail-cert"
 NAZWA = "mail.test"
 LE = "acme-v02.api.letsencrypt.org-directory"
 ZEROSSL = "acme.zerossl.com-v2-dv90"
@@ -125,33 +125,33 @@ def test_zrodlo_to_para_wystawiona_najpozniej_niezaleznie_od_wystawcy(tmp_path: 
     """Gdy Let's Encrypt zawiedzie, certmagic zapisuje certyfikat ZeroSSL w innym katalogu wystawcy."""
     _para(tmp_path / "caddy" / LE / NAZWA, 30, wystawiony_dni_temu=60)
     _para(tmp_path / "caddy" / ZEROSSL / NAZWA, 89, wystawiony_dni_temu=1)
-    wynik = _uruchom(tmp_path, "--sprawdz")
+    wynik = _uruchom(tmp_path, "--dry-run")
     assert wynik.returncode == 0, wynik.stderr
     assert f"{ZEROSSL}/{NAZWA}/{NAZWA}.crt" in wynik.stdout
 
     # Następne odnowienie znów u Let's Encrypt — nowszy, choć krótszy (np. certyfikaty 45-dniowe).
     _para(tmp_path / "caddy" / LE / NAZWA, 45, wystawiony_dni_temu=0)
-    wynik = _uruchom(tmp_path, "--sprawdz")
+    wynik = _uruchom(tmp_path, "--dry-run")
     assert f"{LE}/{NAZWA}/{NAZWA}.crt" in wynik.stdout
 
 
 def test_wskazane_zrodlo_ma_pierwszenstwo(tmp_path: Path) -> None:
     le = _para(tmp_path / "caddy" / LE / NAZWA, 30)
     _para(tmp_path / "caddy" / ZEROSSL / NAZWA, 90)
-    wynik = _uruchom(tmp_path, "--sprawdz", POCZTA_CERT_ZRODLO=str(le))
+    wynik = _uruchom(tmp_path, "--dry-run", POCZTA_CERT_ZRODLO=str(le))
     assert f"{LE}/{NAZWA}/{NAZWA}.crt" in wynik.stdout
 
 
 def test_brak_certyfikatu_to_blad(tmp_path: Path) -> None:
     (tmp_path / "caddy" / LE).mkdir(parents=True)
-    wynik = _uruchom(tmp_path, "--sprawdz")
+    wynik = _uruchom(tmp_path, "--dry-run")
     assert wynik.returncode == 1 and "brak certyfikatu" in wynik.stderr
 
 
 def test_kontrola_zgodny_certyfikat_na_porcie(tmp_path: Path, port_tls: PortTls) -> None:
     para = _para(tmp_path / "caddy" / LE / NAZWA, 90)
     port = port_tls(para)
-    wynik = _uruchom(tmp_path, "--kontrola", POCZTA_CERT_PORTY=str(port))
+    wynik = _uruchom(tmp_path, "--check", POCZTA_CERT_PORTY=str(port))
     assert wynik.returncode == 0, wynik.stderr
     assert f"porty {port} podają certyfikat" in wynik.stdout
     # Ta sama sekunda co wystawienie daje 90, następna — 89 (dzielenie całkowite).
@@ -163,7 +163,7 @@ def test_kontrola_inny_certyfikat_na_porcie_to_blad(tmp_path: Path, port_tls: Po
     _para(tmp_path / "caddy" / LE / NAZWA, 90)
     stary = _para(tmp_path / "stary", 90)
     port = port_tls(stary)
-    wynik = _uruchom(tmp_path, "--kontrola", POCZTA_CERT_PORTY=str(port))
+    wynik = _uruchom(tmp_path, "--check", POCZTA_CERT_PORTY=str(port))
     assert wynik.returncode == 1 and f"{port} (inny certyfikat)" in wynik.stderr
 
 
@@ -171,7 +171,7 @@ def test_kontrola_bliski_termin_to_blad(tmp_path: Path, port_tls: PortTls) -> No
     """Caddy nie odnowił certyfikatu: 21 dni przed końcem ważności kontrola alarmuje."""
     para = _para(tmp_path / "caddy" / LE / NAZWA, 10)
     port = port_tls(para)
-    wynik = _uruchom(tmp_path, "--kontrola", POCZTA_CERT_PORTY=str(port))
+    wynik = _uruchom(tmp_path, "--check", POCZTA_CERT_PORTY=str(port))
     assert wynik.returncode == 1, wynik.stderr
     assert re.search(r"wygasa za (9|10) dni \(próg 21\)", wynik.stderr), wynik.stderr
 
@@ -181,20 +181,20 @@ def test_kontrola_port_bez_tls_to_blad(tmp_path: Path) -> None:
     with socket.socket() as gniazdo:
         gniazdo.bind(("127.0.0.1", 0))
         wolny = gniazdo.getsockname()[1]
-    wynik = _uruchom(tmp_path, "--kontrola", POCZTA_CERT_PORTY=str(wolny))
+    wynik = _uruchom(tmp_path, "--check", POCZTA_CERT_PORTY=str(wolny))
     assert wynik.returncode == 1 and f"{wolny} (brak odpowiedzi TLS)" in wynik.stderr
 
 
 def test_jednostki_certyfikatu_poczty() -> None:
     """Kontrola po każdej kopii, zapasowy timer dobowy i powiadomienie o błędzie."""
     katalog = SKRYPT.parent
-    usluga = (katalog / "danaco-poczta-cert.service").read_text(encoding="utf-8").splitlines()
-    assert usluga.index("ExecStart=/usr/local/sbin/danaco-poczta-cert") < usluga.index(
-        "ExecStart=/usr/local/sbin/danaco-poczta-cert --kontrola"
+    usluga = (katalog / "danaco-mail-cert.service").read_text(encoding="utf-8").splitlines()
+    assert usluga.index("ExecStart=/usr/local/sbin/danaco-mail-cert") < usluga.index(
+        "ExecStart=/usr/local/sbin/danaco-mail-cert --check"
     )
-    assert "OnFailure=danaco-powiadom@%n.service" in usluga
-    sciezki = [w for w in (katalog / "danaco-poczta-cert.path").read_text(encoding="utf-8").splitlines()
+    assert "OnFailure=danaco-notify@%n.service" in usluga
+    sciezki = [w for w in (katalog / "danaco-mail-cert.path").read_text(encoding="utf-8").splitlines()
                if w.startswith("PathModified=")]
     assert [s.split("/")[5] for s in sciezki] == [LE, ZEROSSL]
-    zegar = (katalog / "danaco-poczta-cert.timer").read_text(encoding="utf-8").splitlines()
-    assert {"Persistent=true", "Unit=danaco-poczta-cert.service", "WantedBy=timers.target"} <= set(zegar)
+    zegar = (katalog / "danaco-mail-cert.timer").read_text(encoding="utf-8").splitlines()
+    assert {"Persistent=true", "Unit=danaco-mail-cert.service", "WantedBy=timers.target"} <= set(zegar)

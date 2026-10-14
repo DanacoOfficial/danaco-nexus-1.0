@@ -165,7 +165,7 @@ zbuduj_aplikacji() {
     SHELLCHECK="$(command -v shellcheck || echo /danaco-nexus/danaco-programs/kod/narzedzia/shellcheck/shellcheck)"
     if [ -x "$SHELLCHECK" ] && git rev-parse --git-dir >/dev/null 2>&1; then
       git ls-files -z '*.sh' | xargs -0 -r -P 8 -n 40 "$SHELLCHECK" -x >>"$DZIENNIK" 2>&1
-      "$SHELLCHECK" -x deploy/poczta/danaco-poczta-cert deploy/poczta/danaco-poczta-sondy >>"$DZIENNIK" 2>&1
+      "$SHELLCHECK" -x deploy/poczta/danaco-mail-cert deploy/poczta/danaco-poczta-sondy >>"$DZIENNIK" 2>&1
     else
       powiedz "--- shellcheck: pominięte (brak shellcheck albo drzewo poza gitem) ---"
     fi

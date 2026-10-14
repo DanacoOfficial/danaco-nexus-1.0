@@ -13,8 +13,8 @@ from pathlib import Path
 SKRYPT = Path(__file__).resolve().parents[1] / "kontrole" / "po-starcie.sh"
 OBOWIAZKOWE = (
     "danaco-nexus-kontrola.timer",
-    "danaco-poczta-cert.timer",
-    "danaco-poczta-logi.timer",
+    "danaco-mail-cert.timer",
+    "danaco-mail-logs-cleanup.timer",
 )
 
 

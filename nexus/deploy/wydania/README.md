@@ -168,7 +168,7 @@ czy krok biegnie przy budowie awaryjnej bez testów.
 | `blokada zależności Pythona` | `uv lock --check`, `osv-scanner` na `backend/uv.lock`; różnica `.venv` bramki i blokady — tylko ostrzeżenie | przerywa | pominięty |
 | `ruff` | `ruff check backend` | przerywa | pominięty |
 | `schemat zdarzeń SSE` | `narzedzia/zdarzenia-sse/generuj.py --sprawdz`: typy zdarzeń serwera, interfejsu WWW i Androida pochodzą z jednego schematu | przerywa przy rozjeździe | pominięty |
-| `shellcheck` | `shellcheck -x` wszystkich śledzonych `*.sh` i skryptów serwera bez rozszerzenia `deploy/poczta/danaco-poczta-cert` i `deploy/poczta/danaco-poczta-sondy` | przerywa; bez `shellcheck` albo poza gitem — pominięty z komunikatem | pominięty |
+| `shellcheck` | `shellcheck -x` wszystkich śledzonych `*.sh` i skryptów serwera bez rozszerzenia `deploy/poczta/danaco-mail-cert` i `deploy/poczta/danaco-poczta-sondy` | przerywa; bez `shellcheck` albo poza gitem — pominięty z komunikatem | pominięty |
 | `martwy kod (vulture)` | `vulture nexus vulture_wyjatki.py --min-confidence 80` w `backend/` (lista wyjątków frameworka) | przerywa; bez `vulture` — pominięty z komunikatem | pominięty |
 | `testy interfejsu i klientów w tle` | start w tle: `tsc --noEmit` i `npm test`, potem testy pulpitu i rozszerzenia – równolegle z krokiem pytest; wyniki odbierają trzy kroki niżej | – | pominięty |
 | `pytest` | testy warstwy serwerowej bez zawężeń ze środowiska, równolegle (pytest-xdist, procesów: rdzenie − 8), kontrola liczby testów („Krok pytest” niżej), limit `LIMIT_PYTEST_S` | przerywa | pominięty |

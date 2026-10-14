@@ -52,7 +52,7 @@
 Stalwart działa jako jednostka `danaco-mail-server` (`deploy/poczta/danaco-mail-server.service`), z danymi w
 `/danaco-nexus/danaco-mail/server` (magazyn RocksDB). Nasłuchuje na portach 25 (SMTP), 465 i 587 (wysyłka),
 993 (IMAP przez TLS); API zarządzania tylko na `127.0.0.1:8080`. Certyfikat `mail.danaco-nexus.pl` pochodzi z
-magazynu Caddy i jest kopiowany do Stalwarta jednostką `danaco-poczta-cert` (kontrola terminu: co najmniej 21 dni).
+magazynu Caddy i jest kopiowany do Stalwarta jednostką `danaco-mail-cert` (kontrola terminu: co najmniej 21 dni).
 
 Warunki, które muszą być prawdziwe przed uruchomieniem ruchu:
 
@@ -299,7 +299,7 @@ a nie prowadzi jego korespondencji.**
 | nie indeksuje treści do wyszukiwania po stronie serwera | brak kolekcji bazy wektorowej zasilanej pocztą |
 | nie analizuje treści do celów własnych (statystyki, uczenie, profilowanie) | brak zadań wsadowych czytających skrzynki |
 | nie czyta wiadomości w tle, bez polecenia | `mail_*` wywoływane tylko z przebiegu w sesji użytkownika |
-| nie przechowuje dzienników dłużej niż 30 dni | jednostka `danaco-poczta-logi` czyści dzienniki starsze niż 30 dni |
+| nie przechowuje dzienników dłużej niż 30 dni | jednostka `danaco-mail-logs-cleanup` czyści dzienniki starsze niż 30 dni |
 
 Co serwer robi: przyjmuje i wysyła pocztę, filtruje spam przychodzący w locie (bez zapisu treści), liczy zajętość
 skrzynki w bajtach i stosuje zabezpieczenia protokołu (adresaci jednej wiadomości, rozmiar), nie po treści.

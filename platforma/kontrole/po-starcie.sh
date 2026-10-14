@@ -26,7 +26,7 @@ CHMURA=${NEXUS_PO_STARCIE_CHMURA:-http://127.0.0.1:8940/status.php}
 CHMURA_PRZEDSIONKA=${NEXUS_PO_STARCIE_CHMURA_PRZEDSIONKA:-http://127.0.0.1:8945/status.php}
 BRAMA=${NEXUS_PO_STARCIE_BRAMA:-https://app.danaco-nexus.pl/api/health}
 CEL=danaco-nexus.target
-DODATKOWE="danaco-caddy.service danaco-mail-server.service danaco-poczta-cert.path"
+DODATKOWE="danaco-caddy.service danaco-mail-server.service danaco-mail-cert.path"
 
 bledy=()
 blad() { bledy+=("$*"); }
@@ -42,7 +42,7 @@ przebieg() {
 	done
 	# Timery kontroli cyklicznej i poczty są obowiązkowe: brak jednostki to brak alarmów o awariach
 	# (doctor --cykliczny), odnowienia certyfikatu poczty i sprzątania jej dzienników, a nie stan dopuszczalny.
-	for timer in danaco-nexus-kontrola.timer danaco-poczta-cert.timer danaco-poczta-logi.timer; do
+	for timer in danaco-nexus-kontrola.timer danaco-mail-cert.timer danaco-mail-logs-cleanup.timer; do
 		aktywna "$timer"
 	done
 	local nieudane
@@ -58,13 +58,13 @@ przebieg() {
 			blad "chmura przedsionka: $CHMURA_PRZEDSIONKA bez \"installed\":true"
 	fi
 	http_ok "brama (Caddy)" "$BRAMA"
-	if [[ -x /usr/local/sbin/danaco-poczta-cert ]]; then
+	if [[ -x /usr/local/sbin/danaco-mail-cert ]]; then
 		local kod=0
-		/usr/local/sbin/danaco-poczta-cert --kontrola >/dev/null 2>&1 || kod=$?
+		/usr/local/sbin/danaco-mail-cert --check >/dev/null 2>&1 || kod=$?
 		case $kod in
 			0) ;;
-			2) blad "poczta: zainstalowany danaco-poczta-cert nie zna --kontrola (deploy/poczta/instaluj.sh, Z77)" ;;
-			*) blad "poczta: danaco-poczta-cert --kontrola (porty 25/465/587/993 albo termin certyfikatu)" ;;
+			2) blad "poczta: zainstalowany danaco-mail-cert nie zna --check (deploy/poczta/instaluj.sh, Z77)" ;;
+			*) blad "poczta: danaco-mail-cert --check (porty 25/465/587/993 albo termin certyfikatu)" ;;
 		esac
 	fi
 }

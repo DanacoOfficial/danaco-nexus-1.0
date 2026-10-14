@@ -82,7 +82,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_kontrole.py` | Rejestr kontroli diagnostyki w modułach ``nexus.kontrole``, tryb cykliczny i pętle produkcyjne | zespół (git) | tak |
 | `test_kontrole_konfiguracja.py` | Kontrola „pliki konfiguracji”: ręczne kopie „*.przed-*” w katalogu konfiguracji dają ostrzeżenie | zespół (git) | tak |
 | `test_kontrole_limit_czasu.py` | Kontrola „limit czasu zadania”: różnica wobec wartości domyślnej musi mieć zapisaną decyzję | zespół (git) | tak |
-| `test_kontrole_poczta_certyfikat.py` | Kontrola „certyfikat poczty”: timer danaco-poczta-cert musi działać tam, gdzie jest serwer poczty | zespół (git) | tak |
+| `test_kontrole_poczta_certyfikat.py` | Kontrola „certyfikat poczty”: timer danaco-mail-cert musi działać tam, gdzie jest serwer poczty | zespół (git) | tak |
 | `test_kontrole_przedsionek.py` | Kontrola „ścieżki etapu”: przedsionek widzi produkcję wyłącznie przez gniazda bazy i Valkey | zespół (git) | tak |
 | `test_kontrole_ptrace.py` | Kontrola „ptrace”: ``kernel.yama.ptrace_scope`` co najmniej 1 | zespół (git) | tak |
 | `test_kontrole_rola_bazy.py` | Kontrola „rola bazy”: ostrzeżenie, gdy aplikacja łączy się z PostgreSQL superużytkownikiem | zespół (git) | tak |
@@ -117,7 +117,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_pliki.py` | Przestrzeń plików konta: katalogi użytkownika, filtrowanie, wyszukiwanie, porządkowanie | zespół (git) | tak |
 | `test_pliki_baza_wiedzy.py` | Usunięcie zaindeksowanego pliku w module Pliki usuwa też jego fragmenty z bazy wiedzy | zespół (git) | tak |
 | `test_pochodzenie.py` | Wyniki programów generatywnych oznaczone jako treść AI (IPTC ``DigitalSourceType``, pierwszy etap) | zespół (git) | tak |
-| `test_poczta_certyfikat.py` | Kopia i kontrola certyfikatu poczty (``deploy/poczta/danaco-poczta-cert``) | zespół (git) | tak |
+| `test_poczta_certyfikat.py` | Kopia i kontrola certyfikatu poczty (``deploy/poczta/danaco-mail-cert``) | zespół (git) | tak |
 | `test_poczta_stalwart.py` | Serwer poczty Stalwart w repozytorium (deploy/poczta, platforma/caddy/mail.caddy repozytorium głównego) | zespół (git) | tak |
 | `test_podglad_plikow.py` | Nagłówki ramek dla podglądu plików w czacie | zespół (git) | tak |
 | `test_podglad_www.py` | Testy trybu podglądu stron z narzędziami inspekcji | zespół (git) | tak |

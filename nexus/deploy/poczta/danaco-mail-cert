@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Kopiuje certyfikat mail.danaco-nexus.pl z magazynu Caddy dla Stalwarta i każe go przeładować
-# (plan przeprowadzki: Załącznik C). Instalowany jako /usr/local/sbin/danaco-poczta-cert;
-# uruchamia go danaco-poczta-cert.service (root), wyzwalana przez danaco-poczta-cert.path.
+# (plan przeprowadzki: Załącznik C). Instalowany jako /usr/local/sbin/danaco-mail-cert;
+# uruchamia go danaco-mail-cert.service (root), wyzwalana przez danaco-mail-cert.path.
 #
-#   danaco-poczta-cert             kopia (gdy certyfikat się zmienił) i przeładowanie w Stalwarcie
-#   danaco-poczta-cert --sprawdz   co by zrobił, bez zmian
-#   danaco-poczta-cert --kontrola  czy porty poczty podają certyfikat z magazynu Caddy i czy do jego
+#   danaco-mail-cert             kopia (gdy certyfikat się zmienił) i przeładowanie w Stalwarcie
+#   danaco-mail-cert --dry-run   co by zrobił, bez zmian
+#   danaco-mail-cert --check  czy porty poczty podają certyfikat z magazynu Caddy i czy do jego
 #                                  wygaśnięcia zostało co najmniej POCZTA_CERT_PROG_DNI dni (kod 1, gdy nie)
 #
 # Przeładowanie: stalwart-cli create action/ReloadTlsCertificates kontem administratora poczty
@@ -45,16 +45,16 @@ KONTROLA=0
 
 case "${1:-}" in
 	"") ;;
-	--sprawdz) SPRAWDZ=1 ;;
-	--kontrola) KONTROLA=1 ;;
+	--dry-run) SPRAWDZ=1 ;;
+	--check) KONTROLA=1 ;;
 	*)
-		echo "Użycie: danaco-poczta-cert [--sprawdz|--kontrola]" >&2
+		echo "Użycie: danaco-mail-cert [--dry-run|--check]" >&2
 		exit 2
 		;;
 esac
 
 blad() {
-	echo "danaco-poczta-cert: $*" >&2
+	echo "danaco-mail-cert: $*" >&2
 	exit 1
 }
 klucz_publiczny() { openssl pkey -pubin -in /dev/stdin -outform DER 2>/dev/null | sha256sum; }
@@ -133,7 +133,7 @@ if ((KONTROLA)); then
 	koniec=$(data_certyfikatu enddate "$crt")
 	dni=$(((${koniec:-0} - $(date +%s)) / 86400))
 	if ((${#inne[@]})); then
-		blad "porty poczty nie podają certyfikatu z $crt: ${inne[*]} — sprawdź dziennik danaco-poczta-cert.service"
+		blad "porty poczty nie podają certyfikatu z $crt: ${inne[*]} — sprawdź dziennik danaco-mail-cert.service"
 	fi
 	if ((dni < PROG_DNI)); then
 		blad "certyfikat $NAZWA wygasa za $dni dni (próg $PROG_DNI) — Caddy go nie odnowił; sprawdź dziennik Caddy"
@@ -147,7 +147,7 @@ if cmp -s "$crt" "$CEL/$NAZWA.crt" && cmp -s "$key" "$CEL/$NAZWA.key"; then
 	exit 0
 fi
 if ((SPRAWDZ)); then
-	echo "--sprawdz: skopiowałbym $crt i $NAZWA.key do $CEL (0600 $KONTO) i przeładował certyfikaty"
+	echo "--dry-run: skopiowałbym $crt i $NAZWA.key do $CEL (0600 $KONTO) i przeładował certyfikaty"
 	exit 0
 fi
 

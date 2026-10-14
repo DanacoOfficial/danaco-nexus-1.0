@@ -1,4 +1,4 @@
-"""Kontrola sprzątania dzienników serwera poczty (timer ``danaco-poczta-logi``)."""
+"""Kontrola sprzątania dzienników serwera poczty (timer ``danaco-mail-logs-cleanup``)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from nexus.kontrole import LEKKA, Check, kontrola
 
 #: Dzienniki Stalwarta; bez tego katalogu serwera poczty na tym komputerze nie ma.
 KATALOG_LOGOW = Path("/danaco-nexus/danaco-mail/server/logs")
-TIMER = "danaco-poczta-logi.timer"
+TIMER = "danaco-mail-logs-cleanup.timer"
 NAZWA = "sprzątanie dzienników poczty"
 
 

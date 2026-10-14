@@ -1,4 +1,4 @@
-"""Kontrola „certyfikat poczty”: timer danaco-poczta-cert musi działać tam, gdzie jest serwer poczty."""
+"""Kontrola „certyfikat poczty”: timer danaco-mail-cert musi działać tam, gdzie jest serwer poczty."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def test_brak_timera_przy_serwerze_poczty_to_blad(tmp_path: Path, monkeypatch: p
     """Stan z 03.10.2026: timera nie zainstalowano, kopia certyfikatu tylko z .path."""
     wywolania = _systemctl(monkeypatch, "inactive")
     wynik = poczta_certyfikat.check_poczta_certyfikat(Settings(), katalog=tmp_path)
-    assert wywolania == [["/usr/bin/systemctl", "is-active", "danaco-poczta-cert.timer"]]
+    assert wywolania == [["/usr/bin/systemctl", "is-active", "danaco-mail-cert.timer"]]
     assert not wynik.ok and "deploy/poczta/instaluj.sh" in wynik.detail
 
 
