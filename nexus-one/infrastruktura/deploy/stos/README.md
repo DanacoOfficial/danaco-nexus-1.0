@@ -26,7 +26,7 @@ Właściciel i administrator usług na serwerze `danaco-nexus` (wydanie, cofnię
 | `stack.sh` | uruchomienie stosu: `stack.sh <etap> up\|stop\|down\|threats\|ps\|config` | człowiek | tak |
 | `produkcja.env`, `przedsionek.env` | ustawienia publiczne etapu (porty, wystawca, katalog danych) | człowiek | tak |
 | `nexus-one@.service` | jednostka systemd stosu etapu (`Type=oneshot`) | człowiek | tak |
-| `nexus-one-zagrozenia@.service`, `nexus-one-zagrozenia@.timer` | dobowa aktualizacja listy zagrożeń (03:20) | człowiek | tak |
+| `nexus-one-threats@.service`, `nexus-one-threats@.timer` | dobowa aktualizacja listy zagrożeń (03:20) | człowiek | tak |
 | `obrazy.env`, `obrazy.id` | obrazy wersji i ich identyfikatory; powstają w wersji wydania, nie w repozytorium | skrypty wydań | nie |
 
 ## 1. Etapy i adresy
@@ -84,7 +84,7 @@ Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-one/{budow
 
 | Co | Gdzie |
 |---|---|
-| jednostki | `nexus-one@.service`, `nexus-one-zagrozenia@.service`, `nexus-one-zagrozenia@.timer` z tego katalogu w `/etc/systemd/system` (`sudo install -m 0644`), włączone `nexus-one@<etap>` i `nexus-one-zagrozenia@<etap>.timer` (lista zagrożeń codziennie o 03:20) |
+| jednostki | `nexus-one@.service`, `nexus-one-threats@.service`, `nexus-one-threats@.timer` z tego katalogu w `/etc/systemd/system` (`sudo install -m 0644`), włączone `nexus-one@<etap>` i `nexus-one-threats@<etap>.timer` (lista zagrożeń codziennie o 03:20) |
 | kontrola Chromium (nie jest etapem) | jednostki `nexus-one-chromium.service` i `nexus-one-chromium.timer` należą do platformy: szablony w `platforma/jednostki/szablony/` repozytorium `danaco-nexus-1.0` (konto bez uprawnień administratora, `OnFailure=` z alarmem, skrypt z ustalonej ścieżki repozytorium przeglądarki), instalacja `platforma/jednostki/instaluj.sh`, potem włączony tylko timer. Dwa razy na dobę (06:10 i 18:10) uruchamia `przegladarka/scripts/update-chromium.py check`. Wyjście 10 (są nowsze wydania, żaden termin nie minął) to wpis w dzienniku, wyjście 11 (termin minął: 7 dni dla nowej wersji głównej, 48 godzin dla łatek bezpieczeństwa) kończy jednostkę błędem i uruchamia alarm. Szablony czekają w gałęzi `brama-niezawodnosc` tego repozytorium na scalenie i nie są zainstalowane ([Procedura aktualizacji Chromium](../../../docs/adr/0058-chromium-update-procedure.md)) |
 | sekrety etapu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env` (`root:admin 0640`): `POSTGRES_PASSWORD`, `NEXUS_KEK`, `NEXUS_HOME_APP_KEY` |
 | klucze | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/cup-2.pem` (CUP; publiczny w `nexus_cup_public_key` przeglądarki), `gpg/` i `gpg-odcisk` (OpenPGP repozytoriów pakietów, publiczny `../../update-server/nexus-one-pakiety.asc`), `crx-wydania.der` ([Automatyczne aktualizacje w Windows](../../../docs/adr/0050-windows-auto-update.md)); `root:admin 0640` |

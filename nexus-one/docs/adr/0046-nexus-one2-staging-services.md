@@ -50,7 +50,7 @@ a kompilacja dla właściciela wskazywała nieistniejące adresy pierwotnej dome
 
 | Obszar | Rozstrzygnięcie |
 |---|---|
-| Usługi | fasada konta Nexus One (OAuth i Gaia, wymiana tokenu wystawcy), Chromium Sync i serwer aktualizacji z listą zagrożeń; pierwotnie na przedsionku `127.0.0.1:8980–8982`, obecnie jedna definicja stosu `infrastruktura/deploy/stos` dla etapów `przedsionek` i `produkcja` (jednostka `nexus-one@<etap>.service`, lista zagrożeń `nexus-one-zagrozenia@<etap>.timer` codziennie o 03:20) |
+| Usługi | fasada konta Nexus One (OAuth i Gaia, wymiana tokenu wystawcy), Chromium Sync i serwer aktualizacji z listą zagrożeń; pierwotnie na przedsionku `127.0.0.1:8980–8982`, obecnie jedna definicja stosu `infrastruktura/deploy/stos` dla etapów `przedsionek` i `produkcja` (jednostka `nexus-one@<etap>.service`, lista zagrożeń `nexus-one-threats@<etap>.timer` codziennie o 03:20) |
 | Sposób uruchomienia | Docker Compose uruchamiany przez jednostkę systemd; usługi są obrazami z testów, a instalacja natywna Node i PostgreSQL obok klastra Nexusa wymagałaby jego bazy, więc Compose daje izolację |
 | Adresy | `test.danaco-nexus.pl/nexus-one2/{konto,sync,update}/*` (przedsionek) i `https://api.danaco-nexus.pl/nexus-one2/{konto,sync,update}/*` (produkcja); prefiks zdejmuje brama; konfiguracja Gaia kończy bazowe adresy ukośnikiem, bo Chromium rozwiązuje względem nich ścieżki względne |
 | Klucze | klucz CUP P-256 (wersja 2) i klucz OpenPGP Ed25519 repozytoriów pakietów wygenerowane na serwerze, prywatne w katalogu sekretów serwera; publiczne: `nexus_cup_public_key` w `build/args/staging.gni` i `infrastruktura/update-server/nexus-one-pakiety.asc` |
