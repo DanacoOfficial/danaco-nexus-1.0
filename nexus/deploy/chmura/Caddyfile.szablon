@@ -33,7 +33,7 @@ http://:{{CHMURA_PORT}} {
 	root * {{CHMURA_DANE}}/nextcloud/nextcloud
 	# Logowanie jednokrotne (W2b pkt 4): gdy w katalogu konfiguracji chmury leży sso-sekret.caddy,
 	# X-Nexus-User dociera do PHP tylko z sekretem Caddy hosta. Wzorzec bez dopasowania = bez zmian.
-	# Sekret (chmura-sso-sekret) leży w katalogu sekretów etapu ({{CHMURA_SEKRETY}}), a nie w config/.
+	# Sekret (chmura-sso-sekret) leży w katalogu sekretów etapu, a nie w config/.
 	import {{CHMURA_KONFIGURACJA}}/chmura/sso-sekret*.caddy {{CHMURA_SEKRETY}}/chmura-sso-sekret
 	encode zstd gzip
 

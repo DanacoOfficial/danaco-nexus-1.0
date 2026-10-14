@@ -29,7 +29,7 @@ pliki dołączone do rozmowy z chmury. Wiadomości z podłączonych skrzynek z
 miejsca. Archiwum skanów zapełnia ją szybciej niż dokumenty tekstowe.
 
 **Poczta.** Każde konto Nexus Home ma od rejestracji adres `@nexus.mail.pl`, który jest jednocześnie skrzynką
-e-mail, a poczta nie ma limitów wysyłania i odbierania — także w planie bezpłatnym. Nexus nie zakłada skrzynek,
+e-mail, a poczta nie ma limitów wysyłania i odbierania, także w planie bezpłatnym. Nexus nie zakłada skrzynek,
 tylko odsyła do tej z konta. Własne skrzynki (IMAP i SMTP) podłączasz w każdym planie z asystentem, bez limitu
 ich liczby.
 
