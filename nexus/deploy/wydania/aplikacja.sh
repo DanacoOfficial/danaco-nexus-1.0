@@ -108,7 +108,17 @@ zbuduj_aplikacji() {
     # prawdziwy klucz w pliku testu nadal zapala czerwone światło.
     if command -v gitleaks >/dev/null 2>&1; then
       # `gitleaks git` skanuje historię repozytorium; `detect` jest w gitleaks 8.30 ukryte i przestarzałe.
-      gitleaks git --no-banner --redact >>"$DZIENNIK" 2>&1
+      # W monorepo historia obejmuje też scalone repozytoria pozostałych programów, a ich ocenione
+      # fałszywe trafienia stoją w plikach `.gitleaksignore` w korzeniu i w katalogach programów.
+      # gitleaks czyta sam tylko `.gitleaksignore` skanowanego katalogu, więc bramka składa
+      # wszystkie śledzone listy w jedną (same odciski, bez wartości sekretów).
+      WYJATKI_SEKRETOW="$(mktemp)"
+      TYMCZASOWE+=("$WYJATKI_SEKRETOW")
+      if KORZEN_REPOZYTORIUM="$(git rev-parse --show-toplevel 2>/dev/null)"; then
+        (cd "$KORZEN_REPOZYTORIUM" && git ls-files -z -- '.gitleaksignore' '*/.gitleaksignore' |
+          xargs -0 -r cat) >"$WYJATKI_SEKRETOW"
+      fi
+      gitleaks git --no-banner --redact --gitleaks-ignore-path "$WYJATKI_SEKRETOW" >>"$DZIENNIK" 2>&1
     else
       powiedz "--- sekrety: pominięte (brak gitleaks) ---"
     fi
