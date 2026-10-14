@@ -1,0 +1,8 @@
+# P11.15 (S-12 A): trafienia gitleaks w historii siblingów scalonych do monorepo, ocenione 14.10.2026 jako fałszywe:
+# hasła fikcyjne w testach (2), e2e (1), tekst interfejsu z nagłówkiem PGP bez treści klucza (1), ścieżka katalogu w DECYZJE.md (1);
+# 0 dopasowań do plików /etc/danaco/secrets (grep -F, bez wypisywania wartości).
+62399dabc5175d91998d3f5f2b152957a6cf5441:backend/tests/test_administracja_kont.py:generic-api-key:94
+28c5362acfa035459a7e66afa08eab96d1f0d95b:aplikacja/packages/client-core/src/messages-crypto.ts:private-key:17
+62399dabc5175d91998d3f5f2b152957a6cf5441:backend/tests/test_dziennik.py:generic-api-key:106
+6b848dfdbd57a3cda193a1f15050b1b687419bfb:e2e/tests/rodzina-firma.spec.mjs:generic-api-key:162
+cb4463ed3dc8c3d5ac1aea697a998bad045e8654:DECYZJE.md:generic-api-key:3
