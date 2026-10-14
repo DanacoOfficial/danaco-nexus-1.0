@@ -611,7 +611,7 @@ z wersją kasuje jej dziennik budowy — po katalogu, którego nie ma, dziennik 
 
 ## Hasło do przedsionka
 
-Caddy czyta je z `/etc/danaco/secrets/danaco-nexus-1.0/caddy/przedsionek-haslo` (wiersz `<login> <hasz bcrypt>`;
+Caddy czyta je z `/etc/danaco/secrets/danaco-nexus-1.0/caddy/staging-password` (wiersz `<login> <hasz bcrypt>`;
 hasz robi `caddy hash-password`), wstawiając plik dyrektywą `import` w witrynie
 `test.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus-home.caddy`). Brak tego pliku nie wyłącza
 samego przedsionka, tylko **całą konfigurację Caddy**: `import` nieistniejącego pliku to

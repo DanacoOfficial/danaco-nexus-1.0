@@ -567,7 +567,7 @@ def _wynik_przedsionka(szablon: str) -> str:
     wartosci |= {
         "CHMURA_DANE": wartosci["PRZEDSIONEK_DANE"],
         "CHMURA_KONFIGURACJA": wartosci["PRZEDSIONEK_KONFIGURACJA"],
-        # Katalog sekretów przedsionka = katalog jego pliku środowiska (deploy/chmura/przedsionek.sh).
+        # Katalog sekretów przedsionka = katalog jego pliku środowiska (deploy/chmura/staging.sh).
         "CHMURA_SEKRETY": str(Path(wartosci["PRZEDSIONEK_ENV_ETAPU"]).parent),
         "CHMURA_PORT": wartosci["PRZEDSIONEK_CHMURA_PORT"],
     }

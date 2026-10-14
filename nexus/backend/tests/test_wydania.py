@@ -705,10 +705,10 @@ def test_promocja_odmawia_etapowi_bez_jednostek_procesow(repo: Path, tmp_path: P
     przedsionek = aplikacja / "przedsionek" / "wersja"
     wersja = Z[0]
 
-    bez_media = {**env, "ATRAPA_BRAK_JEDNOSTEK": "danaco-nexus-media-przedsionek.service"}
+    bez_media = {**env, "ATRAPA_BRAK_JEDNOSTEK": "danaco-nexus-media-staging.service"}
     wynik = _uruchom(repo, bez_media, "wypchnij.sh", "przedsionek", wersja, kod=1)
     assert "ODMOWA: w systemie nie ma jednostek procesów" in wynik.stderr
-    assert "danaco-nexus-media-przedsionek.service" in wynik.stderr and not przedsionek.exists()
+    assert "danaco-nexus-media-staging.service" in wynik.stderr and not przedsionek.exists()
 
     _uruchom(repo, env, "wypchnij.sh", "przedsionek", wersja)
     assert _cel(przedsionek) == wersja

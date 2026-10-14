@@ -373,7 +373,7 @@ def test_mta_sts_autoconfig_i_witryny_caddy() -> None:
     xml = ET.parse(POCZTA / "www/autoconfig/mail/config-v1.1.xml").getroot()
     assert {d.text for d in xml.iter("domain")} == {"danaco-nexus.pl", "nexus.mail.pl"}
     assert {s.findtext("port") for s in xml.iter("incomingServer")} == {"993", "995"}
-    caddy = (KATALOG_PLATFORMY / "caddy" / "poczta.caddy").read_text(encoding="utf-8")
+    caddy = (KATALOG_PLATFORMY / "caddy" / "mail.caddy").read_text(encoding="utf-8")
     for naglowek in (
         "mail.danaco-nexus.pl {",
         "mta-sts.danaco-nexus.pl, mta-sts.nexus.mail.pl {",

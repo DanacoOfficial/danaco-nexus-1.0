@@ -11,7 +11,7 @@ PostgreSQL (5433), poza tym rozdzielone: kod, dane, konfiguracja, baza, sekrety 
 | pliki kont | `produkcja/uzytkownicy/chmura` | `przedsionek/dane/nextcloud/dane` |
 | konfiguracja usługi (bez sekretów) | `produkcja/config/chmura/` | `przedsionek/config/chmura/` |
 | hasło aplikacji Nexusa | `<sekrety produkcji>/chmura-token` | `<sekrety przedsionka>/chmura-token` |
-| sekret SSO (kopia usługi / Caddy) | `<sekrety produkcji>/chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret` | `<sekrety przedsionka>/chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek` |
+| sekret SSO (kopia usługi / Caddy) | `<sekrety produkcji>/chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret` | `<sekrety przedsionka>/chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging` |
 | rola i baza PostgreSQL | `nextcloud` | `nextcloud_test` |
 | Valkey | baza 1 (blokady, pamięć rozproszona) | brak — APCu i blokady w bazie |
 | jednostki | `danaco-nexus-cloud.service`, `danaco-nexus-cloud-cron.timer` (5 min) | `danaco-nexus-cloud-staging.service`, `danaco-nexus-cloud-cron-staging.timer` (15 min) |
@@ -23,7 +23,7 @@ PostgreSQL (5433), poza tym rozdzielone: kod, dane, konfiguracja, baza, sekrety 
 `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production` i `.../staging` (te same, w których leżą pliki `*.env`):
 hasło aplikacji (`chmura-token`) i kopia sekretu SSO (`chmura-sso-sekret`) nie leżą w `config/`, bo `config/` zawiera
 wyłącznie pliki bez sekretów (`chmura/`, `postgres/`, `qdrant/`, `valkey/`). `Caddyfile.szablon` importuje sekret SSO
-z katalogu sekretów etapu (symbol `{{CHMURA_SEKRETY}}`, podawany przez `instalacja.sh` i `przedsionek.sh`), a
+z katalogu sekretów etapu (symbol `{{CHMURA_SEKRETY}}`, podawany przez `instalacja.sh` i `staging.sh`), a
 `sso-sekret.caddy` (konfiguracja bez sekretu) zostaje w `config/chmura/`. Obie instancje działają na koncie usług przedsionka
 i produkcji (`PRZEDSIONEK_UZYTKOWNIK`, dziś `danaco-nexus`); po oddzieleniu przedsionka
 (`repozytorium/platforma/kontrole/STAGING-SEPARATION.md`) chmura testowa przechodzi na jego konto razem z resztą.
@@ -46,7 +46,7 @@ Administrator serwera i zespół Nexusa; skrypty wołają instalacja produkcji i
 | `sso-sekret.caddy` | `X-Nexus-User` dociera do PHP tylko z sekretem Caddy hosta | zespół (git) | tak |
 | `konfiguracja.sh` | baza, instalacja i konfiguracja systemowa Nextcloud, `user_saml`, hasło aplikacji dla Nexusa; idempotentny | zespół (git) | tak |
 | `occ.sh` | `occ` z uprawnieniami usługi; Nexus zakłada nim konta klientów (`nexus-<id>`) | zespół (git) | tak |
-| `przedsionek.sh` | zakłada i utrzymuje chmurę testową przedsionka | zespół (git) | tak |
+| `staging.sh` | zakłada i utrzymuje chmurę testową przedsionka | zespół (git) | tak |
 | `sprawdz-sso-sekret.sh` | test: bez poprawnego sekretu `X-Nexus-User` nikogo nie loguje | zespół (git) | tak |
 
 Wartości produkcji (`CHMURA_DANE`, `CHMURA_PORT=8940`) leżą w `repozytorium/platforma/kontrole/wartosci-ns341156.env` i dają pliki
@@ -96,7 +96,7 @@ i `/chmura/login/v2/*`.
 
 ## Zmienne Nexusa przedsionka
 
-`przedsionek.sh` ustawia w `<sekrety przedsionka>/przedsionek.env` (pozostałych wierszy nie zmienia ani nie
+`staging.sh` ustawia w `<sekrety przedsionka>/przedsionek.env` (pozostałych wierszy nie zmienia ani nie
 wypisuje) i restartuje przedsionek z workerem:
 
 | Zmienna | Wartość |
@@ -141,7 +141,7 @@ Usunięcie chmury testowej: `systemctl disable --now danaco-nexus-cloud-staging.
 danaco-nexus-cloud-cron-staging.timer`, puste `NEXUS_CHMURA_URL` w `przedsionek.env` i restart przedsionka,
 `DROP DATABASE nextcloud_test; DROP ROLE nextcloud_test;`, usunięcie `przedsionek/dane/nextcloud`,
 `przedsionek/config/chmura/`, `<sekrety przedsionka>/chmura-token`, `<sekrety przedsionka>/chmura-sso-sekret` i
-`/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret-przedsionek`; blok `/chmura`
+`/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging`; blok `/chmura`
 w Caddy hosta zostaje nieszkodliwy (502) do kolejnej zmiany pliku witryny.
 
 ## Sprzątanie

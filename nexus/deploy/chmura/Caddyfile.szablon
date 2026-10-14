@@ -1,6 +1,6 @@
 # Nextcloud (chmura osobista Danaco Nexus) na FrankenPHP.
 # Nasłuch tylko na pętli zwrotnej; HTTPS i domenę zapewnia Caddy hosta
-# (repozytorium/platforma/caddy/danaco-nexus-chmura.caddy → 127.0.0.1:{{CHMURA_PORT}}).
+# (repozytorium/platforma/caddy/danaco-nexus-cloud.caddy → 127.0.0.1:{{CHMURA_PORT}}).
 {
 	admin off
 	auto_https off

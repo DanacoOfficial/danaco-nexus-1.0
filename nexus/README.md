@@ -269,17 +269,17 @@ wydanie przez bramkę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus-languagetool` | sprawdzanie tekstu (127.0.0.1:8010) |
 | `danaco-nexus-api` | API i interfejs (127.0.0.1:8930) |
 | `danaco-nexus-worker` | proces roboczy agenta (kod z `produkcja/biezaca`) |
-| `danaco-nexus-przedsionek` | API wydania wystawionego do sprawdzenia (127.0.0.1:8950) |
-| `danaco-nexus-worker-przedsionek` | proces roboczy przedsionka (własna baza, własne dane) |
-| `danaco-nexus-media`, `danaco-nexus-media-przedsionek` | zadania modułów twórczych poza API (szablony w `platforma/jednostki/szablony`, instalacja jednostek wraz z platformą) |
-| `danaco-nexus-powiadomienia`, `danaco-nexus-powiadomienia-przedsionek` | Web Push o zakończonych zadaniach poza API (szablony w `platforma/jednostki/szablony`) |
+| `danaco-nexus-staging` | API wydania wystawionego do sprawdzenia (127.0.0.1:8950) |
+| `danaco-nexus-worker-staging` | proces roboczy przedsionka (własna baza, własne dane) |
+| `danaco-nexus-media`, `danaco-nexus-media-staging` | zadania modułów twórczych poza API (szablony w `platforma/jednostki/szablony`, instalacja jednostek wraz z platformą) |
+| `danaco-nexus-powiadomienia`, `danaco-nexus-powiadomienia-staging` | Web Push o zakończonych zadaniach poza API (szablony w `platforma/jednostki/szablony`) |
 | `danaco-nexus-alarmy.timer` | `nexus-cli alarmy` co dwie minuty; alarm kończy usługę kodem 1, a `OnFailure=` wysyła e-mail (szablony w `platforma/jednostki/szablony`, [alarmy](dokumentacja/eksploatacja/ALARMY.md)) |
-| `danaco-nexus-chmura` | chmura osobista Nextcloud (127.0.0.1:8940) |
-| `danaco-nexus-chmura-cron.timer` | zadania w tle Nextcloud co 5 minut |
+| `danaco-nexus-cloud` | chmura osobista Nextcloud (127.0.0.1:8940) |
+| `danaco-nexus-cloud-cron.timer` | zadania w tle Nextcloud co 5 minut |
 | `danaco-nexus-kontrola.timer` | `doctor --cykliczny` dwa razy dziennie, 06:00 i 18:00 czasu polskiego |
 | `danaco-powiadom@` | e-mail o upadku każdej usługi Nexusa (`OnFailure=`, `platforma/kontrole/POWIADOMIENIA.md`) |
 | `danaco-nexus-valkey` | Redis (Valkey): zdarzenia zadań Nexusa, pamięć podręczna i blokady chmury |
-| `danaco-nexus-valkey-przedsionek` | osobny Valkey przedsionka — po oddzieleniu przedsionka (`platforma/kontrole/ODDZIELENIE-PRZEDSIONKA.md`) |
+| `danaco-nexus-valkey-staging` | osobny Valkey przedsionka — po oddzieleniu przedsionka (`platforma/kontrole/STAGING-SEPARATION.md`) |
 | `danaco-nexus.target` | usługi Nexusa razem (lista kontrolna po starcie: `platforma/kontrole/ZIMNY-START.md`) |
 
 Usługi działają jako `danaco-nexus` z zabezpieczeniami systemd (`ProtectSystem=strict`,

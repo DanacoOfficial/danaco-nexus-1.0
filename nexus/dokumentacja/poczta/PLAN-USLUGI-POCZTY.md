@@ -49,7 +49,7 @@
 
 ## 2. Serwer
 
-Stalwart działa jako jednostka `danaco-poczta` (`deploy/poczta/danaco-poczta.service`), z danymi w
+Stalwart działa jako jednostka `danaco-poczta` (`deploy/poczta/danaco-mail-server.service`), z danymi w
 `/danaco-nexus/danaco-mail/server` (magazyn RocksDB). Nasłuchuje na portach 25 (SMTP), 465 i 587 (wysyłka),
 993 (IMAP przez TLS); API zarządzania tylko na `127.0.0.1:8080`. Certyfikat `mail.danaco-nexus.pl` pochodzi z
 magazynu Caddy i jest kopiowany do Stalwarta jednostką `danaco-poczta-cert` (kontrola terminu: co najmniej 21 dni).

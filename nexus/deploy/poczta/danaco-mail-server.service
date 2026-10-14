@@ -33,4 +33,4 @@ WorkingDirectory=/danaco-nexus/danaco-mail/server
 [Install]
 WantedBy=multi-user.target
 # Przejściowy alias dawnej nazwy do czasu przestawienia zadań pomocniczych poczty (usunąć w E13).
-Alias=danaco-poczta.service
+Alias=danaco-mail-server.service

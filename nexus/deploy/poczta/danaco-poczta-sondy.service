@@ -3,7 +3,7 @@
 # (danaco-powiadom@, repozytorium/platforma/kontrole/POWIADOMIENIA.md).
 [Unit]
 Description=Sondy serwera poczty Stalwart (porty, kolejka, dysk)
-After=danaco-poczta.service
+After=danaco-mail-server.service
 OnFailure=danaco-powiadom@%n.service
 
 [Service]

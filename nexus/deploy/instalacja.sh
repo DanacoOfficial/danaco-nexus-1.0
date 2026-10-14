@@ -256,7 +256,7 @@ ustaw_sekret_caddy() {
 # Logowanie jednokrotne do chmury (W2b pkt 4): Caddyfile chmury importuje
 # config/chmura/sso-sekret.caddy z sekretem w katalogu sekretów etapu (chmura-sso-sekret), a Caddy hosta
 # dokłada ten sam sekret z /etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret. Sekret powstaje raz; nigdy nie jest
-# wypisywany. Hasz przedsionka (przedsionek-haslo) wstawia Caddy dyrektywą import w bloku test.
+# wypisywany. Hasz przedsionka (staging-password) wstawia Caddy dyrektywą import w bloku test.
 zainstaluj_sso_chmury() {
     local sekret_hosta=/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret sekret_uslug="$SEKRETY_PRODUKCJI/chmura-sso-sekret"
     sudo -u "$USLUGA_UZYTKOWNIK" install -m 0640 "$PROJEKT/deploy/chmura/sso-sekret.caddy" \

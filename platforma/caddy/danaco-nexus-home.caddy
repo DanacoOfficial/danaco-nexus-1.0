@@ -104,7 +104,7 @@ test.danaco-nexus.pl {
 		max_size 2GB
 	}
 	log {
-		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/staging/caddy/danaco-nexus-przedsionek.access.log {
+		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/staging/caddy/danaco-nexus-staging.access.log {
 			roll_size 20MiB
 			roll_keep 60
 			roll_keep_for 720h

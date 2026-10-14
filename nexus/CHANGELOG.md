@@ -290,7 +290,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   (zakres `nexus.calendar`). Konto bez aktywnego planu płatnego dostaje 402 `wymagana_usluga_nexus`.
   Kontrakt: `docs/integracje/nexus-one.md`.
 - **Chmura testowa przedsionka**: osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura`
-  (`deploy/chmura/przedsionek.sh`); Caddy w repozytorium zgodny z bramą.
+  (`deploy/chmura/staging.sh`); Caddy w repozytorium zgodny z bramą.
 - **Zaległości**: `nexus-cli konto-testowe --plan` zakłada aktywną subskrypcję planu; przycisk „Zobacz plany”
   przy kroku `browser_*` odrzuconym dla konta próbnego; serwery agenta jako osobne kopie w `/danaco-nexus/danaco-programs`;
   `wgraj.sh` nie zostawia kopii zapasowych po udanym wgraniu.
@@ -820,7 +820,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   strony i data zawarcia pod tytułem, rozdziały numerowane paragrafami — bo tak się je
   cytuje — i miejsce na podpisy obu stron na końcu.
 
-- **Proces roboczy przedsionka (`danaco-nexus-worker-przedsionek.service`).** Przedsionek
+- **Proces roboczy przedsionka (`danaco-nexus-worker-staging.service`).** Przedsionek
   miał API bez wykonawcy: kolejką zadań jest tabela `runs` w bazie, a przedsionek pracuje na
   własnej bazie, więc jedyny proces roboczy — ten produkcyjny — nigdy nie widział jego zleceń.
   Skutek: wysłana tam wiadomość dostawała kod 202 i nie działo się nic, bez słowa na ekranie;
