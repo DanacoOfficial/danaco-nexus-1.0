@@ -5,6 +5,8 @@ interface FakeAccount {
   name: string;
   domainId: string;
   quotaBytes: number;
+  /** Space the mail takes; a new account holds none (a test sets it to give a mailbox mail). */
+  usedBytes: number;
   suspended: boolean;
   deletionBlocked: boolean;
   aliases: { name: string; domainId: string; enabled: boolean }[];
@@ -150,6 +152,7 @@ export class FakeStalwart {
       name: input.name,
       domainId,
       quotaBytes: 0,
+      usedBytes: 0,
       suspended: false,
       deletionBlocked: false,
       aliases: [],
@@ -195,7 +198,7 @@ export class FakeStalwart {
       name: account.name,
       domainId: account.domainId,
       emailAddress: `${account.name}@${domain}`,
-      usedBytes: 1024,
+      usedBytes: account.usedBytes,
       quotaBytes: account.quotaBytes,
       suspended: account.suspended,
       deletionBlocked: account.deletionBlocked,

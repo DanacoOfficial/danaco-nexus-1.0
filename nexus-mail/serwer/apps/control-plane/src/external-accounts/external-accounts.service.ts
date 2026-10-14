@@ -162,7 +162,13 @@ export class ExternalAccountsService {
     const now = this.clock().getTime();
     const recent = (this.discoveryCalls.get(subject) ?? []).filter((at) => now - at < DISCOVERY_WINDOW_MS);
     if (recent.length >= DISCOVERY_LIMIT) {
-      throw new DomainProblem(429, 'rate-limited', 'Too many lookups', 'Try again in a minute.');
+      // One title per problem type (RFC 9457), the same as the request limiter's; the detail says what to do.
+      throw new DomainProblem(
+        429,
+        'rate-limited',
+        'Too Many Requests',
+        'Too many lookups. Try again in a minute.',
+      );
     }
     this.discoveryCalls.set(subject, [...recent, now]);
     return { setups: await this.runtime.discover(email) };

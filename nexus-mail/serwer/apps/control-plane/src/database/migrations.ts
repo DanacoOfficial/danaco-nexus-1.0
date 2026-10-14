@@ -280,7 +280,14 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
     // Kind of the notification held back by the interval between pushes, so that the scheduled flush says "mail"
     // for held-back mail and not a generic change.
     id: '0012_push_pending_kind',
-    sql: `ALTER TABLE push_devices ADD COLUMN pending_kind text CHECK (pending_kind IN ('mail', 'calendar', 'change'));`,
+    // The column and its check in two statements, with NULL allowed in so many words: the same rule in PostgreSQL
+    // (the constraint keeps the name PostgreSQL gives a column check), while pg-mem of the unit tests can neither
+    // read a check on a column added by ALTER TABLE nor let NULL through `IN`.
+    sql: `
+      ALTER TABLE push_devices ADD COLUMN pending_kind text;
+      ALTER TABLE push_devices ADD CONSTRAINT push_devices_pending_kind_check
+        CHECK (pending_kind IS NULL OR pending_kind IN ('mail', 'calendar', 'change'));
+    `,
   },
   {
     // Consent of a person that the webmail answers for their booking page with a mail token issued to the service

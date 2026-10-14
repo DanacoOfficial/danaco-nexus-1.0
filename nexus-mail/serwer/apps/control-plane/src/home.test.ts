@@ -31,6 +31,8 @@ describe('Nexus Home access tokens', () => {
       subject: 'konto-1',
       clientId: 'nexus-mail-web',
       scopes: ['openid', 'nexus.mail'],
+      // The session of Home (`sid`) the token belongs to, for the back-channel logout; this token names none.
+      sessionId: null,
     });
     expect(await verify(await sign({ client_id: 'nexus-mail-mobile' }))).toMatchObject({
       clientId: 'nexus-mail-mobile',
