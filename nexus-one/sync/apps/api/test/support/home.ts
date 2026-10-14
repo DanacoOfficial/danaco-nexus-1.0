@@ -161,6 +161,9 @@ export class FakeHome {
       email: active ? account.email : null,
       email_verified: active ? account.emailVerified : false,
       name: active ? account.name : null,
+      // Acceptance of the data processing agreements at sign-up; `null` for an account without one
+      // (start and moved accounts) and for an unknown account (accounts contract, `powierzenie`).
+      powierzenie: null,
     };
   }
 

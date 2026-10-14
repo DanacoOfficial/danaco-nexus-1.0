@@ -49,6 +49,29 @@ describe('configuration', () => {
       loadAccountConfig({ ...baseEnv, NEXUS_ONE_SYNC_SEKRET_FILE: join(dir, 'missing') }),
     ).toThrow('ENOENT');
   });
+
+  it('reads the secret of the Home account events from its own mounted file unless the variable is set', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'nexus-config-'));
+    const file = join(dir, 'zdarzenia-sync');
+    writeFileSync(file, 'events-secret-0123456789abcdef\n');
+    const fromFile = loadAccountConfig({ ...baseEnv, ZDARZENIA_KONTA_SEKRET_FILE: file });
+    expect(fromFile.ZDARZENIA_KONTA_SEKRET).toBe('events-secret-0123456789abcdef');
+    // A separate secret: the file of the events does not set the one of the other internal calls.
+    expect(fromFile.NEXUS_ONE_SYNC_SEKRET).toBeUndefined();
+    expect(
+      loadAccountConfig({
+        ...baseEnv,
+        ZDARZENIA_KONTA_SEKRET: 'from-env',
+        ZDARZENIA_KONTA_SEKRET_FILE: file,
+      }).ZDARZENIA_KONTA_SEKRET,
+    ).toBe('from-env');
+    expect(loadAccountConfig(baseEnv).ZDARZENIA_KONTA_SEKRET).toBeUndefined();
+    const empty = join(dir, 'empty');
+    writeFileSync(empty, '\n');
+    expect(() => loadAccountConfig({ ...baseEnv, ZDARZENIA_KONTA_SEKRET_FILE: empty })).toThrow(
+      'ZDARZENIA_KONTA_SEKRET_FILE points to an empty file',
+    );
+  });
 });
 
 describe('small utilities', () => {
