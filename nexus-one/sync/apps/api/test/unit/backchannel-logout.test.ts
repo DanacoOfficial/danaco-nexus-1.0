@@ -64,6 +64,9 @@ describe('back-channel logout of Nexus Home in Sync', () => {
     expect(revokeSession).toHaveBeenCalledTimes(2);
     expect(await endedAtHome(records, { sub: SUB, sid: 'any', iat: 999 })).toBe(true);
     expect(await endedAtHome(records, { sub: SUB, sid: 'any', iat: 1_001 })).toBe(false);
+    // Without the subject or the time of issue the logout of the account says nothing about the token.
+    expect(await endedAtHome(records, { sid: 'any', iat: 999 })).toBe(false);
+    expect(await endedAtHome(records, { sub: SUB, sid: 'any' })).toBe(false);
     expect(record).toHaveBeenCalledWith('home_backchannel_logout', 'account-1', undefined, {
       scope: 'account',
     });
