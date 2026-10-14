@@ -765,7 +765,7 @@ sprawdz_jednostki_procesow() {
     systemctl cat "$jednostka" >/dev/null 2>&1 || brakujace+=("$jednostka")
   done
   if [ "${#brakujace[@]}" -gt 0 ]; then
-    mow "ODMOWA: w systemie nie ma jednostek procesów, których ta wersja wymaga: ${brakujace[*]}. Zainstaluj je z platformy (sudo platforma/jednostki/instaluj.sh w repozytorium głównym, potem systemctl daemon-reload) i ponów promocję."
+    mow "ODMOWA: w systemie nie ma jednostek procesów, których ta wersja wymaga: ${brakujace[*]}. Wyrenderuj je z szablonów platformy (platforma/jednostki/renderuj.py --wartosci platforma/kontrole/wartosci-ns341156.env), dodaj do danaco-config (danaco-serwer-config/systemd/nexus), wdróż danaco-config-deploy --wdroz --obszar systemd, potem systemctl daemon-reload, enable --now, i ponów promocję."
     exit 1
   fi
   mow "jednostki procesów Nexusa są w systemie: ${wymagane[*]}"

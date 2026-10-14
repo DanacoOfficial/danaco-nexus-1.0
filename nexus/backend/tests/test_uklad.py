@@ -90,6 +90,8 @@ def test_uklad_projektu_ma_pierwszenstwo_przed_poprzednim(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setattr(uklad, "PROJEKT_DIR", tmp_path)
+    # Platforma drzewa kodu (monorepo) ma pierwszeństwo; tu sprawdzamy wybór między układami projektu.
+    monkeypatch.setattr(uklad, "PLATFORMA_DRZEWA", tmp_path / "brak")
     for zmienna in ("NEXUS_PRODUKCJA_DIR", "NEXUS_PLATFORMA_DIR", "NEXUS_WERSJE_DIR"):
         monkeypatch.delenv(zmienna, raising=False)
     (tmp_path / "nexus" / "produkcja").mkdir(parents=True)

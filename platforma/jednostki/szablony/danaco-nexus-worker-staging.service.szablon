@@ -19,6 +19,7 @@ EnvironmentFile=@PRZEDSIONEK_ENV_WSPOLNE@
 EnvironmentFile=@PRZEDSIONEK_ENV_ETAPU@
 Environment=HOME=@PRZEDSIONEK_DANE@
 Environment=PYTHONUNBUFFERED=1
+Environment=NEXUS_METRYKI_PORT=8971
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 # Staging sprawdza wydanie, nie dźwiga ruchu — jedno zadanie naraz wystarczy.
 Environment=NEXUS_WORKER_CONCURRENCY=1

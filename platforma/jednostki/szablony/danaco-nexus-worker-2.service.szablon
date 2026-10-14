@@ -1,0 +1,61 @@
+[Unit]
+Description=Danaco Nexus — druga instancja procesu roboczego (agent Claude Code CLI + narzędzia MCP)
+Documentation=file://@NEXUS_KOD@/dokumentacja/eksploatacja/SKALOWANIE.md
+OnFailure=danaco-powiadom@%n.service
+After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service danaco-nexus-valkey.service
+Wants=network-online.target danaco-nexus-qdrant.service danaco-nexus-languagetool.service danaco-nexus-valkey.service
+Requires=danaco-nexus-postgres.service
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+User=@NEXUS_UZYTKOWNIK@
+Group=@NEXUS_GRUPA@
+UMask=0007
+WorkingDirectory=@PRODUKCJA_KOD@/backend
+EnvironmentFile=@PRODUKCJA_ENV_WSPOLNE@
+EnvironmentFile=@PRODUKCJA_ENV_ETAPU@
+Environment=HOME=@PRODUKCJA_DANE@
+Environment=PYTHONUNBUFFERED=1
+Environment=NEXUS_METRYKI_PORT=8968
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+# Kolejka jest wspólna: SELECT … FOR UPDATE SKIP LOCKED i blokada doradcza pobierania nie dopuszczają
+# drugiego przebiegu tej samej rozmowy. Obie instancje stoją na tej samej maszynie i tej samej puli
+# (NEXUS_PULA_ROBOCZA), więc zapis sesji CLI jest dla nich wspólny. Równoległość każdej instancji
+# (NEXUS_WORKER_CONCURRENCY) i NEXUS_BAZA_PROCESY_ROBOCZE=2 ustawia plik wartości etapu.
+ExecStart=@PRODUKCJA_VENV@/bin/python -m nexus.worker
+KillMode=mixed
+TimeoutStopSec=120
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectClock=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectProc=invisible
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# Limity pamięci obu instancji sumują się do limitu jednej z szablonu danaco-nexus-worker (32%/40%),
+# więc druga instancja dostaje połowę; pierwszą należy zmniejszyć tak samo (drop-in).
+MemoryHigh=16%
+MemoryMax=20%
+MemorySwapMax=0
+OOMPolicy=continue
+TasksMax=4096
+CPUWeight=50
+ReadWritePaths=@PRODUKCJA_DANE@
+@?PRODUKCJA_LOGI@ReadWritePaths=@PRODUKCJA_LOGI@
+@?PRODUKCJA_UZYTKOWNICY@ReadWritePaths=@PRODUKCJA_UZYTKOWNICY@
+
+[Install]
+WantedBy=danaco-nexus.target

@@ -210,7 +210,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert wynik.returncode == 0, wynik.stderr
     jednostki = {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir()}
     uslugi = {nazwa: tekst for nazwa, tekst in jednostki.items() if nazwa.endswith(".service")}
-    assert len(jednostki) == len(_szablony()) and len(uslugi) == 18
+    assert len(jednostki) == len(_szablony()) and len(uslugi) == 28
     # Powiadomienie o awarii działa jako root (hasło poczty w pliku roota, stan każdej jednostki) —
     # jedyna usługa poza kontem usług; reszta testu dotyczy usług Nexusa.
     powiadom = uslugi.pop("danaco-powiadom@.service").splitlines()
@@ -343,7 +343,17 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         "danaco-nexus-cloud-staging.service",
     } <= do_targetu
     assert "danaco-nexus-cloud-cron-staging.timer" in chciane
-    assert do_targetu <= chciane
+    # Procesy wymagane przez wydanie (deploy/wydania/aplikacja.sh, sprawdz_jednostki_procesow) startują
+    # z targetem; repliki, mowa i indeksowanie są opcjonalne — włączone (enable) dołączają same.
+    assert {
+        "danaco-nexus-media.service",
+        "danaco-nexus-powiadomienia.service",
+        "danaco-nexus-porzadki.service",
+        "danaco-nexus-alarmy.timer",
+        "danaco-nexus-media-staging.service",
+        "danaco-nexus-powiadomienia-staging.service",
+    } <= chciane
+    assert do_targetu - PROCESY_OPCJONALNE <= chciane
 
 
 def test_renderer_odrzuca_to_co_daloby_zla_jednostke() -> None:
@@ -608,6 +618,22 @@ LIMITY_USLUG = {
     "danaco-nexus-languagetool.service": ("3G", "256"),
     "danaco-nexus-home.service": ("2G", "512"),
     "danaco-nexus-home-staging.service": ("1G", "256"),
+    "danaco-nexus-media.service": ("28%", "2048"),
+    "danaco-nexus-media-staging.service": ("12%", "1024"),
+    "danaco-nexus-powiadomienia.service": ("1G", "256"),
+    "danaco-nexus-powiadomienia-staging.service": ("1G", "256"),
+    "danaco-nexus-porzadki.service": ("1G", "256"),
+    "danaco-nexus-mowa.service": ("6G", "512"),
+    "danaco-nexus-indexer.service": ("3G", "256"),
+    "danaco-nexus-api-replika.service": ("8G", "4096"),
+    "danaco-nexus-worker-2.service": ("20%", "4096"),
+}
+#: Procesy włączane osobno (skalowanie, dokumentacja/eksploatacja/SKALOWANIE.md): nie w Wants= targetu.
+PROCESY_OPCJONALNE = {
+    "danaco-nexus-api-replika.service",
+    "danaco-nexus-worker-2.service",
+    "danaco-nexus-mowa.service",
+    "danaco-nexus-indexer.service",
 }
 
 
@@ -618,6 +644,7 @@ def test_kazda_usluga_ma_limit_pamieci_i_zadan(tmp_path: Path) -> None:
     krotkie = {
         "danaco-nexus-kontrola.service",
         "danaco-nexus-raport-marzy.service",
+        "danaco-nexus-alarmy.service",
         "danaco-powiadom@.service",
     }
     uslugi = {p.name for p in tmp_path.glob("*.service") if p.name not in krotkie}

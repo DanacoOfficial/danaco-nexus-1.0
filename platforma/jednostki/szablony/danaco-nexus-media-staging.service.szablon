@@ -1,0 +1,58 @@
+[Unit]
+Description=Danaco Nexus — proces media przedsionka (test.danaco-nexus.pl)
+Documentation=file://@NEXUS_KOD@/dokumentacja/eksploatacja/SKALOWANIE.md
+OnFailure=danaco-powiadom@%n.service
+After=network-online.target danaco-nexus-postgres.service @PRZEDSIONEK_VALKEY@
+Wants=network-online.target @PRZEDSIONEK_VALKEY@
+Requires=danaco-nexus-postgres.service
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+User=@PRZEDSIONEK_UZYTKOWNIK@
+Group=@PRZEDSIONEK_GRUPA@
+UMask=0007
+# Kod z wydania stojącego w przedsionku — tak samo jak usługa API przedsionka.
+WorkingDirectory=@PRZEDSIONEK_KOD@/backend
+EnvironmentFile=@PRZEDSIONEK_ENV_WSPOLNE@
+EnvironmentFile=@PRZEDSIONEK_ENV_ETAPU@
+Environment=HOME=@PRZEDSIONEK_DANE@
+Environment=PYTHONUNBUFFERED=1
+Environment=NEXUS_METRYKI_PORT=8972
+# Przedsionek sprawdza wydanie, nie dźwiga ruchu — dwa zadania naraz wystarczą.
+Environment=NEXUS_MEDIA_WSPOLBIEZNOSC=2
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+ExecStart=@PRZEDSIONEK_VENV@/bin/python -m nexus.proces_media
+KillMode=mixed
+TimeoutStopSec=120
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectClock=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectProc=invisible
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# Zasoby jak w danaco-nexus-worker-staging: przedsionek nie może odebrać pamięci produkcji.
+MemoryHigh=8%
+MemoryMax=12%
+MemorySwapMax=0
+TasksMax=1024
+OOMPolicy=continue
+CPUWeight=25
+ReadWritePaths=@PRZEDSIONEK_DANE@
+@?PRZEDSIONEK_LOGI@ReadWritePaths=@PRZEDSIONEK_LOGI@
+
+[Install]
+WantedBy=danaco-nexus.target
