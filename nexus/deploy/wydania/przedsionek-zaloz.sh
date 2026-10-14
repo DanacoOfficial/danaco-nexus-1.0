@@ -20,8 +20,8 @@ SPRAWDZ=0
 # shellcheck source=deploy/uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../uklad.sh"
 KONTO=danaco-nexus
-KONFIGURACJA="$(nexus_sekrety_etapu przedsionek)/staging.env"
-PRODUKCJA=("$(nexus_sekrety_etapu produkcja)/nexus.env" "$(nexus_sekrety_etapu produkcja)/production.env")
+KONFIGURACJA="$(nexus_env_etapu przedsionek)"
+PRODUKCJA=("$(nexus_sekrety_etapu produkcja)/nexus.env" "$(nexus_env_etapu produkcja)")
 DANE="$(nexus_dane_etapu przedsionek)"
 DANE_APLIKACJI=""
 PROFIL=""
