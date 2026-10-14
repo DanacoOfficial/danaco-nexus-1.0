@@ -7,10 +7,10 @@ Valkey produkcji (baza 2) i klucza Qdranta produkcji. Po oddzieleniu:
 | Zasób | Przed | Po |
 |---|---|---|
 | konto systemowe usług przedsionka | `danaco-nexus` | `danaco-nexus-test` (bez grupy `danaco-nexus` — katalogi produkcji 770 dawałyby pełny dostęp) |
-| baza | `nexus_przedsionek` rolą `danaco-nexus` (SUPERUSER) przez gniazdo w `produkcja/dane/run` | rola `nexus_test_app` (właściciel bazy, bez SUPERUSER, `pg_hba` tylko `nexus_przedsionek`, mapa pg_ident `przedsionek`) przez `/run/danaco-nexus-gniazda` (0750, grupa `danaco-nexus-gniazda`) |
+| baza | `nexus_przedsionek` rolą `danaco-nexus` (SUPERUSER) przez gniazdo w `produkcja/dane/run` | rola `nexus_test_app` (właściciel bazy, bez SUPERUSER, `pg_hba` tylko `nexus_przedsionek`, mapa pg_ident `przedsionek`) przez `/run/danaco-nexus-sockets/nexus-1.0` (0750, grupa `danaco-nexus-sockets`) |
 | Valkey | Valkey produkcji, baza 2 | osobna instancja `danaco-nexus-valkey-staging` na koncie przedsionka, gniazdo `przedsionek/dane/run/valkey.sock` (700), jedna baza, bez zapisu na dysk. Wariant planu — użytkownik ACL z `db=2` we wspólnym Valkey — działa w Valkey 9.1.2 (inna baza i `FLUSHALL` → `NOPERM`), ale wymaga hasła dla domyślnego użytkownika produkcji (dziś dostęp do gniazda = pełny dostęp) i sekretu w `NEXUS_REDIS_URL` produkcji |
 | Qdrant | klucz administratora produkcji | token JWT z `rw` wyłącznie do `nexus_przedsionek` i `nexus_przedsionek_demo` (kolekcja produkcji → 403); `jwt_rbac: true` |
-| chmura (Nextcloud) | osobna instancja od 1.10.2026 (`deploy/chmura/README.md`): FrankenPHP 127.0.0.1:8945 i cron na koncie usług, baza `nextcloud_test` rolą z hasłem, kod i dane w `przedsionek/dane/nextcloud`, konfiguracja w `przedsionek/konfiguracja/chmura*` | to samo na koncie `danaco-nexus-test` — jednostki biorą `PRZEDSIONEK_UZYTKOWNIK`, pliki przechodzą z `chown` w kroku 5, baza łączy się hasłem, więc `pg_hba` bez zmian; `dbhost` w jej `config.php` przestawić na nowy katalog gniazd (`occ.sh config:system:set dbhost --value=/run/danaco-nexus-gniazda:5433` z parametrami przedsionka) |
+| chmura (Nextcloud) | osobna instancja od 1.10.2026 (`deploy/chmura/README.md`): FrankenPHP 127.0.0.1:8945 i cron na koncie usług, baza `nextcloud_test` rolą z hasłem, kod i dane w `przedsionek/dane/nextcloud`, konfiguracja w `przedsionek/konfiguracja/chmura*` | to samo na koncie `danaco-nexus-test` — jednostki biorą `PRZEDSIONEK_UZYTKOWNIK`, pliki przechodzą z `chown` w kroku 5, baza łączy się hasłem, więc `pg_hba` bez zmian; `dbhost` w jej `config.php` przestawić na nowy katalog gniazd (`occ.sh config:system:set dbhost --value=/run/danaco-nexus-sockets/nexus-1.0:5433` z parametrami przedsionka) |
 | konto silnika (Claude) | kopia tokenu produkcji | według decyzji D16: osobne konto albo świadomie wspólne (zapis decyzji) |
 
 Szablony są gotowe; do przełączenia wartości serwera dają jednostki takie jak dotąd. Przełącza je ta
@@ -23,22 +23,22 @@ Restart dotyka produkcji tylko w krokach 3 (PostgreSQL — gdy nie było go w ok
 
 1. **Konto i grupy.**
    ```
-   sudo groupadd --system danaco-nexus-gniazda
+   sudo groupadd --system danaco-nexus-sockets
    sudo useradd --system --user-group --home-dir /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data --shell /usr/sbin/nologin danaco-nexus-test
    sudo usermod -aG danaco-nexus-sockets,ekran danaco-nexus-test      # ekran: Xvfb :99 jak w produkcji
    id danaco-nexus-test                                               # bez danaco-nexus i programy-zapis
    sudo install -d -o danaco-nexus-test -g danaco-nexus-test -m 700 /danaco-nexus/danaco-cache/konta/danaco-nexus-test \
      /danaco-nexus/danaco-cache/konta/danaco-nexus-test/tmp /danaco-nexus/danaco-cache/konta/danaco-nexus-test/xdg
-   printf 'd /run/danaco-nexus-gniazda 0750 danaco-nexus danaco-nexus-gniazda -\n' | sudo tee /etc/tmpfiles.d/danaco-nexus-gniazda.conf
-   sudo systemd-tmpfiles --create /etc/tmpfiles.d/danaco-nexus-gniazda.conf
+   printf 'd /run/danaco-nexus-sockets/nexus-1.0 0750 danaco-nexus danaco-nexus-sockets -\n' | sudo tee /etc/tmpfiles.d/danaco-nexus-1.0-sockets.conf
+   sudo systemd-tmpfiles --create /etc/tmpfiles.d/danaco-nexus-1.0-sockets.conf
    ```
 2. **Wartości serwera** (commit w repozytorium): `platforma/kontrole/wartosci-ns341156.env` —
    `PRZEDSIONEK_UZYTKOWNIK=danaco-nexus-test`, `PRZEDSIONEK_GRUPA=danaco-nexus-test`,
-   `PRZEDSIONEK_GNIAZDA=/run/danaco-nexus-gniazda`, `GNIAZDA_WSPOLNE=/run/danaco-nexus-gniazda`,
+   `PRZEDSIONEK_GNIAZDA=/run/danaco-nexus-sockets/nexus-1.0`, `GNIAZDA_WSPOLNE=/run/danaco-nexus-sockets/nexus-1.0`,
    `PRZEDSIONEK_VALKEY=danaco-nexus-valkey-staging.service`, `QDRANT_JWT_RBAC=true`.
 3. **PostgreSQL:** render `pg_hba.conf` i `pg_ident.conf` (jak w Z29), jednostka `danaco-nexus-postgres`
    (drugi katalog gniazd), `daemon-reload`, `systemctl restart danaco-nexus-postgres`
-   (sprawdzenie: `ls -l /run/danaco-nexus-gniazda/.s.PGSQL.5433`), potem jako `danaco-nexus`:
+   (sprawdzenie: `ls -l /run/danaco-nexus-sockets/nexus-1.0/.s.PGSQL.5433`), potem jako `danaco-nexus`:
    `psql -h …/produkcja/dane/run -p 5433 -d nexus_przedsionek -v ON_ERROR_STOP=1 -f deploy/postgres/rola-nexus-test-app.sql`.
 4. **Qdrant:** render `qdrant/config.yaml` (`jwt_rbac: true`), `systemctl restart danaco-nexus-qdrant`
    (klucz administratora działa jak dotąd — produkcja bez zmian).
@@ -51,7 +51,7 @@ Restart dotyka produkcji tylko w krokach 3 (PostgreSQL — gdy nie było go w ok
    sudo deploy/zapisz-token-qdrant-przedsionka.sh        # zakłada kolekcje przedsionka, zapisuje JWT (600)
    ```
 6. **Zmienne przedsionka** (`nexus.env` i `przedsionek.env` przedsionka, jako `danaco-nexus-test`):
-   `NEXUS_DATABASE_URL=postgresql+asyncpg://nexus_test_app@/nexus_przedsionek?host=/run/danaco-nexus-gniazda&port=5433`,
+   `NEXUS_DATABASE_URL=postgresql+asyncpg://nexus_test_app@/nexus_przedsionek?host=/run/danaco-nexus-sockets/nexus-1.0&port=5433`,
    `NEXUS_REDIS_URL=unix:///danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/run/valkey.sock?db=0`,
    `NEXUS_QDRANT_API_KEY_FILE=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config/qdrant-api-key`.
 7. **Konto silnika (D16):** osobne konto — `sudo -u danaco-nexus-test env NEXUS_USLUGA_UZYTKOWNIK=danaco-nexus-test NEXUS_CLAUDE_PROFILE_DIR=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/claude-profil deploy/zapisz-token.sh`;
@@ -73,7 +73,7 @@ na modelach już pobranych.
 
 - `systemctl show danaco-nexus-staging -p User` → `User=danaco-nexus-test`.
 - `sudo -u danaco-nexus-test cat /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/stripe-key` → Permission denied.
-- `sudo -u danaco-nexus-test env LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu /danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin/psql -h /run/danaco-nexus-gniazda -p 5433 -U nexus_test_app -d nexus -c 'SELECT 1'`
+- `sudo -u danaco-nexus-test env LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu /danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin/psql -h /run/danaco-nexus-sockets/nexus-1.0 -p 5433 -U nexus_test_app -d nexus -c 'SELECT 1'`
   → odmowa (`no pg_hba.conf entry`); ten sam z `-d nexus_przedsionek` → `1`.
 - Token przedsionka na kolekcji produkcji → 403:
   `sudo -u danaco-nexus-test sh -c 'printf "api-key: %s\n" "$(cat /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config/qdrant-api-key)" > "$TMPDIR/h"; curl -s -o /dev/null -w "%{http_code}\n" -H @"$TMPDIR/h" http://127.0.0.1:6335/collections/nexus_documents; rm -f "$TMPDIR/h"'`.

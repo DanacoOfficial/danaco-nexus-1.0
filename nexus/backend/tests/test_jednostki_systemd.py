@@ -545,8 +545,8 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
     for nazwa, wartosc in (
         ("PRZEDSIONEK_UZYTKOWNIK", "danaco-nexus-test"),
         ("PRZEDSIONEK_GRUPA", "danaco-nexus-test"),
-        ("PRZEDSIONEK_GNIAZDA", "/run/danaco-nexus-gniazda"),
-        ("GNIAZDA_WSPOLNE", "/run/danaco-nexus-gniazda"),
+        ("PRZEDSIONEK_GNIAZDA", "/run/danaco-nexus-sockets/nexus-1.0"),
+        ("GNIAZDA_WSPOLNE", "/run/danaco-nexus-sockets/nexus-1.0"),
         ("PRZEDSIONEK_VALKEY", "danaco-nexus-valkey-staging.service"),
     ):
         tekst = re.sub(rf"^{nazwa}=.*$", f"{nazwa}={wartosc}", tekst, flags=re.MULTILINE)
@@ -571,12 +571,12 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
         assert "danaco-nexus-valkey.service" not in zaleznosci["Wants"] | zaleznosci["After"], nazwa
     assert _zapis(jednostki["danaco-nexus-staging.service"]) == {
         f"{PRZEDSIONEK}/data",
-        "/run/danaco-nexus-gniazda",
+        "/run/danaco-nexus-sockets/nexus-1.0",
     }
     postgres = jednostki["danaco-nexus-postgres.service"]
-    assert f"unix_socket_directories={PRODUKCJA}/data/run,/run/danaco-nexus-gniazda" in postgres
+    assert f"unix_socket_directories={PRODUKCJA}/data/run,/run/danaco-nexus-sockets/nexus-1.0" in postgres
     # Z „-”: brak katalogu gniazd przedsionka nie może zatrzymać bazy produkcji.
-    assert "-/run/danaco-nexus-gniazda" in _zapis(postgres)
+    assert "-/run/danaco-nexus-sockets/nexus-1.0" in _zapis(postgres)
     valkey = jednostki["danaco-nexus-valkey-staging.service"]
     assert f"--unixsocket {PRZEDSIONEK}/data/run/valkey.sock" in valkey
     assert "WantedBy=danaco-nexus-staging.service" in valkey.splitlines()
@@ -589,14 +589,14 @@ def test_postgres_ma_katalog_gniazd_wspolnych_dla_sync() -> None:
     """
     renderuj = _renderer()
     wartosci = renderuj.wczytaj_wartosci(WARTOSCI_NS341156)
-    assert wartosci["GNIAZDA_WSPOLNE"] == "/run/danaco-nexus-gniazda"
+    assert wartosci["GNIAZDA_WSPOLNE"] == "/run/danaco-nexus-sockets/nexus-1.0"
     assert wartosci["PRZEDSIONEK_GNIAZDA"] == (
         "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/run"
     )
     szablon = (SYSTEMD / "szablony" / "danaco-nexus-postgres.service.szablon").read_text(encoding="utf-8")
     jednostka = renderuj.renderuj(szablon, wartosci)
-    assert f"unix_socket_directories={PRODUKCJA}/data/run,/run/danaco-nexus-gniazda" in jednostka
-    assert "ReadWritePaths=-/run/danaco-nexus-gniazda" in jednostka
+    assert f"unix_socket_directories={PRODUKCJA}/data/run,/run/danaco-nexus-sockets/nexus-1.0" in jednostka
+    assert "ReadWritePaths=-/run/danaco-nexus-sockets/nexus-1.0" in jednostka
 
 
 #: Górne granice pamięci i liczby zadań każdej długo działającej usługi Nexusa (MemoryMax, TasksMax).
