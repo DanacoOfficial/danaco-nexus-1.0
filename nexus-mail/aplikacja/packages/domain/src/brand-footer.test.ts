@@ -12,6 +12,6 @@ describe('brandFooterHtml', () => {
   it('escapes the text and the address of the image', () => {
     const html = brandFooterHtml('x"><script>', '<b>&');
     expect(html).not.toContain('<script>');
-    expect(html).toContain('&lt;b&gt;&amp;');
+    expect(html).toContain('&#60;b&#62;&#38;');
   });
 });

@@ -82,7 +82,8 @@ describe('mailbox manager', () => {
     expect(screen.getByText(/^2,0 GB zajęte$/)).toBeTruthy();
     expect(screen.queryByText(/\/ 16/)).toBeNull();
     expect(screen.getByRole('link', { name: t.openMail }).getAttribute('href')).toBe('https://mail.example.com');
-    expect(screen.queryByRole('textbox', { name: /^(Nazwa|Name)/ })).toBeNull();
+    // The name field of the removed new-mailbox form (ADR-0105); the group and domain forms have names of their own.
+    expect(screen.queryByRole('textbox', { name: /^(Nazwa|Name)$/ })).toBeNull();
     fireEvent.change(screen.getAllByLabelText(t.newAlias)[0]!, { target: { value: 'biuro' } });
     fireEvent.click(screen.getAllByRole('button', { name: t.addAlias })[0]!);
     expect(await screen.findByText('biuro')).toBeTruthy();

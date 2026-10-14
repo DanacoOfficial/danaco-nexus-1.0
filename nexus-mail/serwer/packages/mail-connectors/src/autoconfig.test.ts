@@ -46,7 +46,8 @@ describe('parseAutoconfig', () => {
   });
 
   it('refuses cleartext servers, missing IMAP and broken documents', () => {
-    expect(parseAutoconfig(CONFIG.replace('SSL', 'plain'), 'autoconfig')).toBeNull();
+    // Every server in clear text, the IMAP one included (the first `SSL` is the one of POP3).
+    expect(parseAutoconfig(CONFIG.replaceAll('SSL', 'plain'), 'autoconfig')).toBeNull();
     expect(parseAutoconfig('<clientConfig/>', 'autoconfig')).toBeNull();
     expect(parseAutoconfig('<clientConfig>', 'autoconfig')).toBeNull();
     expect(parseAutoconfig('<!DOCTYPE x [<!ENTITY a "b">]><x/>', 'autoconfig')).toBeNull();

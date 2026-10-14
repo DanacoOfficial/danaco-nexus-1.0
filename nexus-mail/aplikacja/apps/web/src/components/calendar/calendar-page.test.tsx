@@ -276,12 +276,10 @@ describe('CalendarPage: the lists of calendars', () => {
 
   it('imports a file and reports how many items came in', async () => {
     const { onToast } = await setup();
-    const file = new File(
-      [
-        'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:i1\r\nDTSTART:20261030T080000Z\r\nSUMMARY:Z pliku\r\nEND:VEVENT\r\nEND:VCALENDAR',
-      ],
-      'a.ics',
-    );
+    const content =
+      'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:i1\r\nDTSTART:20261030T080000Z\r\nSUMMARY:Z pliku\r\nEND:VEVENT\r\nEND:VCALENDAR';
+    // jsdom's File has no `text()`, which every browser has; the file gets it here.
+    const file = Object.assign(new File([content], 'a.ics'), { text: () => Promise.resolve(content) });
     fireEvent.change(screen.getByLabelText(t.calendarImport, { selector: 'input' }), {
       target: { files: [file] },
     });

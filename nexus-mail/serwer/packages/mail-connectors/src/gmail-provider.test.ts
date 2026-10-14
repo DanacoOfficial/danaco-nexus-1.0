@@ -195,7 +195,13 @@ describe('GmailProvider', () => {
     });
     const raw = Buffer.from((calls[0]!.body as { raw: string }).raw, 'base64url').toString('utf8');
     expect(raw).toContain('To: jan@example.com');
-    expect(raw).toContain('Treść');
+    // Text outside ASCII goes quoted-printable; decoded, the body is the text that was written.
+    expect(raw).toContain('Content-Transfer-Encoding: quoted-printable');
+    const body = raw.slice(raw.indexOf('\r\n\r\n') + 4).replace(/=\r?\n/g, '');
+    const bytes = body.replace(/=([0-9A-F]{2})/g, (_, hex: string) =>
+      String.fromCharCode(Number.parseInt(hex, 16)),
+    );
+    expect(Buffer.from(bytes, 'latin1').toString('utf8')).toContain('Treść');
   });
 
   it('maps provider failures to connector errors', async () => {
@@ -225,19 +231,25 @@ describe('GmailProvider', () => {
 
   it('refreshes the access token once after a 401 and repeats the call', async () => {
     const tokens: (boolean | undefined)[] = [];
-    let answers = 0;
+    let refused = 0;
     const fetchImpl = (async (_input: string | URL | Request, init?: RequestInit) => {
       const authorization = (init?.headers as Record<string, string>)['authorization'];
-      answers += 1;
-      return authorization === 'Bearer fresh' ? json({ labels: [] }) : new Response('', { status: 401 });
+      if (authorization === 'Bearer fresh') return json({ labels: [] });
+      refused += 1;
+      return new Response('', { status: 401 });
     }) as typeof fetch;
+    // Like the credential store: the token stays the one last obtained until a refresh is asked for.
+    let current = 'stale';
     const provider = new GmailProvider((refresh) => {
       tokens.push(refresh);
-      return Promise.resolve(refresh ? 'fresh' : 'stale');
+      if (refresh) current = 'fresh';
+      return Promise.resolve(current);
     }, fetchImpl);
+    // The folders are the list of labels and then each system label: one refusal, one refresh, the rest fresh.
     await provider.folders();
-    expect(tokens).toEqual([undefined, true]);
-    expect(answers).toBe(2);
+    expect(refused).toBe(1);
+    expect(tokens.filter((refresh) => refresh === true)).toHaveLength(1);
+    expect(tokens.slice(0, 2)).toEqual([undefined, true]);
     const rejected = new GmailProvider(
       () => Promise.resolve('stale'),
       () => Promise.resolve(new Response('', { status: 401 })),

@@ -131,9 +131,14 @@ describe('requests by task', () => {
     const { server } = await start(assistant('x'));
     const big = 'x'.repeat(5001);
     expect((await post(server, 'improve', { text: big })).status).toBe(413);
-    expect(
-      (await post(server, 'agenda', { calendar: [{ id: 'e', title: big, start: 'a', end: 'b' }] })).status,
-    ).toBe(413);
+    // A title has at most 500 characters, so the calendar goes over the limit with many of them.
+    const calendar = Array.from({ length: 11 }, (_, index) => ({
+      id: `e${String(index)}`,
+      title: 'x'.repeat(500),
+      start: 'a',
+      end: 'b',
+    }));
+    expect((await post(server, 'agenda', { calendar })).status).toBe(413);
     expect(
       (
         await post(server, 'summarize', {
@@ -175,14 +180,16 @@ describe('requests by task', () => {
       now: '2026-10-11T08:00:00+02:00',
       timeZone: 'Europe/Warsaw',
     });
-    expect(moved.text).toContain('"eventId":"ev-1"');
-    expect(moved.text).not.toContain('ev-9');
+    // The proposals the client acts on are the `actions` event; the text events carry the answer as it streams.
+    const actionsOf = (text: string) => /event: actions\ndata: (.*)\n/.exec(text)?.[1] ?? '';
+    expect(actionsOf(moved.text)).toContain('"eventId":"ev-1"');
+    expect(actionsOf(moved.text)).not.toContain('ev-9');
     const classified = await post(server, 'classify', {
       messages: [MAIL],
       categories: [{ id: 'work', name: 'Praca' }],
     });
-    expect(classified.text).toContain('"category":"work"');
-    expect(classified.text).not.toContain('secret');
+    expect(actionsOf(classified.text)).toContain('"category":"work"');
+    expect(actionsOf(classified.text)).not.toContain('secret');
   });
 });
 

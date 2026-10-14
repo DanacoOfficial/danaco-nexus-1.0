@@ -113,10 +113,10 @@ describe('cloud panel', () => {
     expect(textOf(element)).toContain('2 KB');
     expect(textOf(element)).toContain('1 KB of 5 GB used');
     expect(element.querySelector('h1')!.textContent).toBe('Nexus Cloud');
-    click(button(element, '📄 report.pdf'));
+    click(button(element, 'report.pdf'));
     await until(() => saved.length === 1);
     expect(saved[0]).toEqual(['report.pdf', 'pdf-bytes']);
-    click(button(element, '📁 Projects'));
+    click(button(element, 'Projects'));
     await until(() => textOf(element).includes('No files here yet'));
     expect(element.querySelector('h1')!.textContent).toBe('Projects');
     click(button(element, 'Up one folder'));

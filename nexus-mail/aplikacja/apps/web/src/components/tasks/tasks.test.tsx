@@ -128,7 +128,8 @@ describe('TaskDialog', () => {
       alerts: { a: { trigger: { offset: '-PT1H' } } },
     });
     const { onDelete, onClose } = mount({ task: existing, parents: [existing, task('inne')] });
-    expect((screen.getByLabelText(t.taskTitle) as HTMLInputElement).value).toBe('t1');
+    // The window of an existing task is titled like the field ("Zadanie"), so the field is found by its role.
+    expect((screen.getByRole('textbox', { name: t.taskTitle }) as HTMLInputElement).value).toBe('t1');
     expect((screen.getByLabelText(t.taskDueTime) as HTMLInputElement).value).toBe('09:00');
     expect((screen.getByLabelText(t.taskPriority) as HTMLSelectElement).value).toBe('medium');
     expect(within(screen.getByLabelText(t.taskParent)).queryByRole('option', { name: 't1' })).toBeNull();

@@ -33,6 +33,11 @@ export class RevocationsService {
       new Date(now.getTime() - REMEMBER_MS),
     ]);
     await inTransaction(this.db, async (client) => {
+      // A token already seen is answered without effect. The look-up comes first because pg-mem of the unit tests
+      // returns the row of `ON CONFLICT DO NOTHING RETURNING` also on a conflict; in PostgreSQL the insert below
+      // still decides between two deliveries of the same token at once.
+      const seen = await client.query('SELECT jti FROM logout_tokens WHERE jti = $1', [claims.jti]);
+      if (seen.rows.length > 0) return;
       const first = await client.query(
         'INSERT INTO logout_tokens (jti, seen_at) VALUES ($1, $2) ON CONFLICT (jti) DO NOTHING RETURNING jti',
         [claims.jti, now],

@@ -392,7 +392,7 @@ describe('Account events of Nexus Home (accounts contract, ADR-0070, ADR-0071)',
     const { accountId, sub } = await nexusAccount(true);
     const res = await accountEvent(
       { ...eventBase(), zdarzenie: 'dane_ponad_plan_do_usuniecia', sub, ...freePlan },
-      SECRET,
+      EVENTS_SECRET,
     );
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ wykonano: false });

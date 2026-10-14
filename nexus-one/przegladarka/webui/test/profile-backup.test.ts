@@ -172,6 +172,11 @@ describe('backup content', () => {
           { name: 'c', items: [{ kind: 'page', title: 1, url: '', text: '' }] },
         ]),
       (d) => (d['workspaces'] = [{ name: 'w', tabs: [{ url: 5, title: '' }] }]),
+      // Entries that are not objects at all, at every level of the content.
+      (d) => (d['collections'] = [5]),
+      (d) => (d['collections'] = [{ name: 'c', items: [null] }]),
+      (d) => (d['workspaces'] = ['w']),
+      (d) => (d['workspaces'] = [{ name: 'w', tabs: [true] }]),
       (d) =>
         (d['workspaces'] = [
           {
@@ -186,6 +191,14 @@ describe('backup content', () => {
       expect(() => parseBackupData(data)).toThrow(BackupError);
     }
     expect(() => parseBackupData(null)).toThrow(BackupError);
+  });
+
+  it('takes an item without the time it was added as one added at an unknown time', () => {
+    const data = valid();
+    data['collections'] = [
+      { name: 'c', items: [{ kind: 'note', title: 'Note', url: '', text: 'Pack light' }] },
+    ];
+    expect(parseBackupData(data).collections[0]?.items[0]?.createdAt).toBe('');
   });
 });
 

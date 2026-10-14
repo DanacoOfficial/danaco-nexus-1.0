@@ -163,4 +163,43 @@ describe('backup section', () => {
     click(button(element, 'Save backup'));
     await until(() => saved.length === 2);
   });
+
+  it('takes the password from the fields and opens the file chooser from the restore button', async () => {
+    const element = section();
+    await settle(element);
+    const [password, repeat] = element.querySelectorAll('nx-text-field');
+    password!.dispatchEvent(
+      new CustomEvent('nx-input', { detail: { value: PASSWORD }, bubbles: true }),
+    );
+    repeat!.dispatchEvent(new CustomEvent('nx-input', { detail: { value: 'typed again' } }));
+    expect(element.password).toBe(PASSWORD);
+    expect(element.repeat).toBe('typed again');
+    await settle(element);
+    const input = element.querySelector<HTMLInputElement>('.backup-file')!;
+    let chooser = 0;
+    input.click = () => void (chooser += 1);
+    click(button(element, 'Restore from file'));
+    expect(chooser).toBe(1);
+    // Closing the chooser without a file restores nothing.
+    input.dispatchEvent(new Event('change'));
+    await settle(element);
+    expect(element.outcome).toBeUndefined();
+    expect(bridge.createCollection).not.toHaveBeenCalled();
+  });
+
+  it('hands the saved file to the browser as a download by default', async () => {
+    const element = mount<NexusBackupSection>('nexus-backup-section');
+    const clicked: string[] = [];
+    const original = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function (this: HTMLAnchorElement) {
+      clicked.push(this.download);
+    };
+    try {
+      element.download('nexus-one-backup.json', new Blob(['{}']));
+    } finally {
+      HTMLAnchorElement.prototype.click = original;
+    }
+    expect(clicked).toEqual(['nexus-one-backup.json']);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
 });

@@ -343,14 +343,17 @@ describe('adapters', () => {
       { status: 200, body: '{}' },
       { status: 200, body: '{}' },
     ]);
-    const adapter = new FcmAdapter(account, post, () => new Date('2026-10-11T10:00:00Z'));
+    const now = new Date('2026-10-11T10:00:00Z');
+    const adapter = new FcmAdapter(account, post, () => now);
     expect(await adapter.send('device-token', NOTICE)).toBe('sent');
     expect(await adapter.send('device-token', NOTICE)).toBe('sent');
 
     expect(calls).toHaveLength(3);
     const assertion = new URLSearchParams(calls[0]?.body).get('assertion') ?? '';
+    // Checked at the time of the adapter's clock: the assertion lives an hour from then, whatever the day of the run.
     const verified = await jwtVerify(assertion, await importSPKI(publicKey, 'RS256'), {
       audience: 'https://oauth2.googleapis.com/token',
+      currentDate: now,
     });
     expect(verified.payload).toMatchObject({
       iss: 'push@nexus-mail.iam.example',

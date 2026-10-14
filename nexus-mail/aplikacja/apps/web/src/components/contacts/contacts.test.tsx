@@ -421,7 +421,9 @@ describe('ContactsPage', () => {
 
   it('imports a file into the default book, reporting the result, and exports', async () => {
     const { onToast } = await setup();
-    const file = new File(['BEGIN:VCARD\r\nFN:Z pliku\r\nEND:VCARD\r\n'], 'kontakty.vcf');
+    const content = 'BEGIN:VCARD\r\nFN:Z pliku\r\nEND:VCARD\r\n';
+    // jsdom's File has no `text()`, which every browser has; the file gets it here.
+    const file = Object.assign(new File([content], 'kontakty.vcf'), { text: () => Promise.resolve(content) });
     fireEvent.change(screen.getByLabelText(t.contactImport, { selector: 'input' }), {
       target: { files: [file] },
     });
