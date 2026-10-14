@@ -62,7 +62,7 @@ class Settings(BaseSettings):
     # wersja produkcji). Usługi Nexusa ustawiają pełną ścieżkę ``bin/claude-<etap>`` magazynu Code CLI.
     claude_bin: str = "claude"
     # Polecenie Code CLI serwera, z którego pomocnicze funkcje modelu (szybkie pytanie, tłumacz, kontrola
-    # kont) biorą program, argumenty i zmienne silnika: ``danaco-code-cli polecenie <miejsce>``.
+    # kont) biorą program, argumenty i zmienne silnika: ``danaco-code-cli command <miejsce>``.
     code_cli: str = "/usr/local/sbin/danaco-code-cli"
     code_cli_miejsce_szybkie_pytanie: str = "nexus/szybkie-pytanie"
     code_cli_miejsce_tlumacz: str = "nexus/tlumacz"

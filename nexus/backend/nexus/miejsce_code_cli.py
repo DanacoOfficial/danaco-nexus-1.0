@@ -1,4 +1,4 @@
-"""Wiersz polecenia programu Claude z miejsca Code CLI (``danaco-code-cli polecenie <projekt>/<miejsce>``).
+"""Wiersz polecenia programu Claude z miejsca Code CLI (``danaco-code-cli command <projekt>/<miejsce>``).
 
 Program, argumenty, zmienne środowiska i limit czasu pomocniczych funkcji modelu (szybkie pytanie
 z rozszerzenia, tłumacz, kontrola kont) pochodzą z konfiguracji złożonej miejsca w ``danaco-config``:
@@ -86,7 +86,7 @@ def _blad_danych(miejsce: str, opis: str) -> BladMiejsca:
 
 
 def z_danych(dane: Any, miejsce: str) -> PolecenieMiejsca:
-    """Sprawdza wynik ``danaco-code-cli polecenie`` i zwraca go jako ``PolecenieMiejsca``."""
+    """Sprawdza wynik ``danaco-code-cli command`` i zwraca go jako ``PolecenieMiejsca``."""
     if not isinstance(dane, dict):
         raise _blad_danych(miejsce, "wynik nie jest obiektem JSON")
     program, argumenty, zmienne, jednostka = (
@@ -134,7 +134,7 @@ def wczytaj(code_cli: str, miejsce: str, uruchom: Uruchomienie = subprocess.run)
         raise _blad_danych(miejsce, "nazwa miejsca nie ma postaci projekt/miejsce")
     try:
         wynik = uruchom(
-            [code_cli, "polecenie", miejsce],
+            [code_cli, "command", miejsce],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             stdin=subprocess.DEVNULL,

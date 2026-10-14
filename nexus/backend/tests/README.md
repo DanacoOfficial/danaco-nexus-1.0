@@ -14,7 +14,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `biuro_pomoc.py` | Wspólne atrapy testów modułu biuro: zalogowany klient API, serwer IMAP/SMTP, serwer CalDAV | zespół (git) | tak |
-| `code_cli_atrapa.py` | Atrapa polecenia ``danaco-code-cli polecenie`` dla miejsc funkcji pomocniczych modelu | zespół (git) | tak |
+| `code_cli_atrapa.py` | Atrapa polecenia ``danaco-code-cli command`` dla miejsc funkcji pomocniczych modelu | zespół (git) | tak |
 | `conftest.py` | Wspólne dane testów: syntetyczne skany, kontekst narzędzi, ustawienia | zespół (git) | tak |
 | `fake_claude.py` | Atrapa Claude Code CLI dla testów (``claude -p --output-format stream-json``) | zespół (git) | tak |
 | `home_atrapa.py` | Atrapa Nexus Home dla testów Nexusa: punkty z umowy kont (``repozytorium/umowy/konta/openapi.yaml``) | zespół (git) | tak |

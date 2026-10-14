@@ -39,11 +39,11 @@ SKRYPT = """#!{interpreter}
 import json, sys
 
 dane = json.loads({dane!r})
-if len(sys.argv) == 3 and sys.argv[1] == "polecenie" and sys.argv[2] in dane:
+if len(sys.argv) == 3 and sys.argv[1] == "command" and sys.argv[2] in dane:
     print(json.dumps(dane[sys.argv[2]]))
     sys.exit(0)
 miejsce = sys.argv[2] if len(sys.argv) > 2 else ""
-komunikat = "danaco-code-cli: {{0}}: brak konfiguracji złożonej (danaco-code-cli zloz {{0}})\\n"
+komunikat = "danaco-code-cli: {{0}}: brak konfiguracji złożonej (danaco-code-cli render {{0}})\\n"
 sys.stderr.write(komunikat.format(miejsce))
 sys.exit(1)
 """

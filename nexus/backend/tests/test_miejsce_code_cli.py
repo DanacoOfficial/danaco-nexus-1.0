@@ -1,6 +1,6 @@
 """Pomocnicze funkcje modelu (szybkie pytanie, tłumacz, kontrola kont) biorą program Claude z miejsc Code CLI.
 
-Testy pilnują, że wiersz polecenia, model i instrukcja pochodzą z ``danaco-code-cli polecenie``, że brak
+Testy pilnują, że wiersz polecenia, model i instrukcja pochodzą z ``danaco-code-cli command``, że brak
 konfiguracji miejsca zatrzymuje funkcję z komunikatem bez szczegółów systemowych i że do procesu nie
 trafia klucz API.
 """
