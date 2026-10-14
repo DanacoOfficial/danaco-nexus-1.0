@@ -342,7 +342,12 @@ def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
     Katalog programów (/danaco-nexus/danaco-programs, w nim bin/) widzi piaskownica agenta — polecenie
     Stalwarta tam byłoby obejściem ukrycia.
     """
-    for plik in ("danaco-mail-server.service", "zastosuj.sh", "danaco-poczta-cert", "danaco-poczta-logi.service"):
+    for plik in (
+        "danaco-mail-server.service",
+        "zastosuj.sh",
+        "danaco-poczta-cert",
+        "danaco-poczta-logi.service",
+    ):
         tekst = (POCZTA / plik).read_text(encoding="utf-8")
         assert "/danaco-nexus/danaco-programs/" not in tekst, plik
     instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
