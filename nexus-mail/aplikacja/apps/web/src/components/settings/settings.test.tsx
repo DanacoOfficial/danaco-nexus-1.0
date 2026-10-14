@@ -148,6 +148,8 @@ describe('sending', () => {
   });
 });
 
+// The buttons of a row say what they act on in text for screen readers only (` <span class="nm-sr-only"> …`);
+// the accessible name computed in jsdom drops the space before it, browsers keep it.
 describe('identities', () => {
   it('lists the sender addresses, picks the default and removes one that may be removed', async () => {
     const removable = { ...identity, id: 'i2', email: 'drugi@example.com', mayDelete: true };
@@ -160,8 +162,8 @@ describe('identities', () => {
     expect(screen.getAllByRole('radio')[0]).toHaveProperty('checked', true);
     fireEvent.click(screen.getAllByRole('radio')[1]!);
     expect(ctx.updateSettings).toHaveBeenCalledWith({ defaultIdentityId: 'i2' });
-    expect(screen.queryByRole('button', { name: /Usuń jan@/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Usuń drugi@/ }));
+    expect(screen.queryByRole('button', { name: /Usuń\s*jan@/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Usuń\s*drugi@/ }));
     await waitFor(() => {
       expect(doubles(ctx).mail.deleteIdentity).toHaveBeenCalledWith('i2');
     });
@@ -173,7 +175,7 @@ describe('identities', () => {
   it('edits the name, reply-to, Bcc and signature of an identity', async () => {
     const ctx = context();
     render(<IdentitiesSection {...ctx} />);
-    fireEvent.click(await screen.findByRole('button', { name: /Edytuj jan@/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Edytuj\s*jan@/ }));
     fireEvent.change(screen.getByLabelText(t.identityName), { target: { value: 'Jan Kowalski' } });
     fireEvent.change(screen.getByLabelText(t.replyTo), { target: { value: 'zły' } });
     fireEvent.click(screen.getByRole('button', { name: t.save }));
@@ -258,7 +260,7 @@ describe('categories', () => {
     expect(ctx.updateSettings).toHaveBeenLastCalledWith({
       categories: [{ id: 'pilne', name: 'Pilne', color: 'blue' }],
     });
-    fireEvent.click(screen.getByRole('button', { name: /Usuń Pilne/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Usuń\s*Pilne/ }));
     expect(ctx.updateSettings).toHaveBeenLastCalledWith({ categories: [] });
   });
 
@@ -276,6 +278,8 @@ describe('templates', () => {
     render(<TemplatesSection {...ctx} />);
     expect(await screen.findByText(t.noTemplates)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.addTemplate }));
+    // The form lists the variables a template may use; a saved template closes the form.
+    expect(screen.getByText(`${t.templateVariables}:`, { exact: false })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.save }));
     expect((await screen.findByRole('alert')).textContent).toBe(t.templateNameEmpty);
     fireEvent.change(screen.getByLabelText(t.templateName), { target: { value: 'Podziękowanie' } });
@@ -287,7 +291,6 @@ describe('templates', () => {
         undefined,
       );
     });
-    expect(screen.getByText(`${t.templateVariables}:`, { exact: false })).toBeTruthy();
   });
 
   it('edits and deletes a template, and reports a failed save', async () => {
@@ -299,7 +302,7 @@ describe('templates', () => {
       } as never,
     });
     render(<TemplatesSection {...ctx} />);
-    fireEvent.click(await screen.findByRole('button', { name: /Edytuj Powitanie/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Edytuj\s*Powitanie/ }));
     expect((screen.getByLabelText(t.templateName) as HTMLInputElement).value).toBe('Powitanie');
     fireEvent.click(screen.getByRole('button', { name: t.save }));
     expect(await screen.findByText(t.saveFailed)).toBeTruthy();
@@ -307,7 +310,7 @@ describe('templates', () => {
       expect.objectContaining({ name: 'Powitanie' }),
       'm1',
     );
-    fireEvent.click(screen.getByRole('button', { name: /Usuń Powitanie/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Usuń\s*Powitanie/ }));
     await waitFor(() => {
       expect(doubles(ctx).templates.remove).toHaveBeenCalledWith('m1');
     });
@@ -376,18 +379,18 @@ describe('delegation', () => {
   it('lists who has access, grants it to a person found by address, refreshes and withdraws it', async () => {
     const fake = sharing();
     render(<DelegationSection {...context({ sharing: fake as never })} />);
-    expect(await screen.findByRole('button', { name: /Odśwież anna@/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Odśwież\s*anna@/ })).toBeTruthy();
     fireEvent.change(screen.getByLabelText(t.delegateAddress), { target: { value: 'ola@example.com' } });
     fireEvent.change(screen.getByLabelText(t.delegateAccess), { target: { value: 'read-send' } });
     fireEvent.click(screen.getByRole('button', { name: t.delegateAdd }));
     await waitFor(() => {
       expect(fake.share).toHaveBeenCalledWith('p2', 'read-send');
     });
-    fireEvent.click(await screen.findByRole('button', { name: /Odśwież anna@/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Odśwież\s*anna@/ }));
     await waitFor(() => {
       expect(fake.share).toHaveBeenCalledWith('p1', 'read');
     });
-    fireEvent.click(screen.getByRole('button', { name: /Odbierz dostęp anna@/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Odbierz dostęp\s*anna@/ }));
     await waitFor(() => {
       expect(fake.share).toHaveBeenCalledWith('p1', null);
     });

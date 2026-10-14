@@ -254,7 +254,8 @@ describe('attempt limits of domain checks', () => {
       seen.push(`${init?.method ?? 'GET'} ${url}`);
       return Response.json({ ready: true, checks: [] });
     });
-    const sessionId = cookie.slice(cookie.indexOf('=') + 1, cookie.indexOf(';'));
+    // The cookie of `install` is `name=value` without attributes.
+    const sessionId = cookie.slice(cookie.indexOf('=') + 1).split(';')[0];
     const request = (method: string) =>
       new Request(`${PUBLIC}/api/domains/firma.example/verify`, {
         method,

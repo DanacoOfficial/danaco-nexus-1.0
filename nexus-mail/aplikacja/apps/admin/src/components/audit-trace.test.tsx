@@ -57,6 +57,9 @@ function panel(Component: ComponentType<PanelProps>, overrides: Overrides = {}) 
   return { api, onError };
 }
 
+/** The organization's audit; the audit of services below it shows a count of its own. */
+const organizationAudit = () => within(screen.getByRole('region', { name: t.audit }));
+
 describe('audit', () => {
   it('shows the audit with refusals and their reasons', async () => {
     const { api } = panel(AuditPanel);
@@ -65,7 +68,7 @@ describe('audit', () => {
     expect(screen.getByText(`${t.denied} — operation`)).toBeTruthy();
     // The word is also an option of the outcome filter; the table cell is the one that shows the outcome.
     expect(screen.getAllByText(t.allowed).some((element) => element.tagName === 'TD')).toBe(true);
-    expect(screen.getByText(fillCount(2, 2))).toBeTruthy();
+    expect(organizationAudit().getByText(fillCount(2, 2))).toBeTruthy();
   });
 
   it('filters by outcome, who, operation and dates and clears the filters', async () => {
@@ -75,7 +78,7 @@ describe('audit', () => {
     const filters = screen.getAllByRole('form', { name: t.auditFilters })[0]!;
     fireEvent.change(within(filters).getByLabelText(t.auditOutcome), { target: { value: 'denied' } });
     expect(screen.queryByText('domains.read')).toBeNull();
-    expect(screen.getByText(fillCount(1, 2))).toBeTruthy();
+    expect(organizationAudit().getByText(fillCount(1, 2))).toBeTruthy();
     fireEvent.change(within(filters).getByLabelText(t.auditOutcome), { target: { value: '' } });
     fireEvent.change(within(filters).getByLabelText(t.auditActor), { target: { value: 'ME' } });
     expect(screen.queryByText('domains.write (x.example)')).toBeNull();
@@ -90,7 +93,7 @@ describe('audit', () => {
     fireEvent.change(within(filters).getByLabelText(t.auditTo), { target: { value: '2026-09-29' } });
     expect(screen.queryByText('domains.write (x.example)')).toBeNull();
     fireEvent.click(within(filters).getByRole('button', { name: t.clearFilters }));
-    expect(screen.getByText(fillCount(2, 2))).toBeTruthy();
+    expect(organizationAudit().getByText(fillCount(2, 2))).toBeTruthy();
   });
 
   it('says so when no entry matches', async () => {

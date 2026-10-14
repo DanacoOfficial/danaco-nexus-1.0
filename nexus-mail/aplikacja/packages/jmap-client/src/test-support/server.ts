@@ -69,7 +69,8 @@ export function scriptedServer(
         Response.json({
           blobId: `blob-${String(uploads.length)}`,
           type: 'application/octet-stream',
-          size: (init.body as Blob).size,
+          // A file read in the browser goes as a Blob; the phone app sends bytes from memory.
+          size: init.body instanceof Uint8Array ? init.body.byteLength : (init.body as Blob).size,
         }),
       );
     }

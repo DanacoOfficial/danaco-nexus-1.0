@@ -136,7 +136,8 @@ describe('proxyAdmin', () => {
     expect(await reach('POST', 'organizations')).toBe(204);
     expect(await reach('DELETE', 'organizations')).toBe(404);
     expect(await reach('GET', `organizations/${ORG}/users/${user}/mailboxes`)).toBe(204);
-    expect(await reach('GET', `organizations/${ORG}/accounts/lookup`)).toBe(204);
+    // The account lookup for a personal mailbox is gone from the portal (ADR-0106).
+    expect(await reach('GET', `organizations/${ORG}/accounts/lookup`)).toBe(404);
     expect(await reach('POST', `organizations/${ORG}/accounts/lookup`)).toBe(404);
     expect(await reach('GET', `organizations/${ORG}/accounts`)).toBe(404);
     expect(await reach('GET', `users/${user}/mailboxes`)).toBe(404);

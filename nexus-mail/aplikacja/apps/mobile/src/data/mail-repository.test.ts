@@ -232,7 +232,11 @@ describe('MailRepository synchronisation', () => {
     expect(await store.state('Email')).toBe('e1');
     goOffline();
     await expect(repository.sync()).resolves.toBeUndefined();
-    await expect(repository.onPush({ '@type': 'StateChange', changed: {} })).resolves.toBeUndefined();
+    // A push that reports a change makes the repository ask the server, which is out of reach; a push without
+    // changes asks nothing and so says nothing about the connection.
+    await expect(
+      repository.onPush({ '@type': 'StateChange', changed: { a1: { Email: 'e2' } } }),
+    ).resolves.toBeUndefined();
     expect(repository.online).toBe(false);
   });
 
