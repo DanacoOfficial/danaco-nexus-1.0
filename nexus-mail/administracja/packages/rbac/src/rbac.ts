@@ -8,9 +8,7 @@ export type Role = (typeof ROLES)[number];
 
 export const OPERATIONS = [
   'users.read',
-  'users.write',
   'users.lock',
-  'users.reset-mfa',
   'domains.read',
   'domains.write',
   'mailboxes.read',
@@ -18,7 +16,6 @@ export const OPERATIONS = [
   'aliases.write',
   'groups.write',
   'shared.write',
-  'quotas.write',
   'quarantine.read',
   'quarantine.release',
   /** Deleting quarantined messages; releasing them is `quarantine.release`. */
@@ -30,6 +27,11 @@ export const OPERATIONS = [
   'audit.read',
   'monitoring.read',
   'admins.manage',
+  /** The outgoing queue of the whole mail server; only platform roles pass the organization check. */
+  'queue.read',
+  'queue.write',
+  /** DMARC and TLS-RPT summaries of a domain. */
+  'reports.read',
 ] as const;
 export type Operation = (typeof OPERATIONS)[number];
 
@@ -42,13 +44,14 @@ export const MATRIX: Record<Role, ReadonlySet<Operation>> = {
   helpdesk: new Set<Operation>([
     'users.read',
     'users.lock',
-    'users.reset-mfa',
     'mailboxes.read',
     'domains.read',
     'quarantine.read',
     'quarantine.release',
     'trace.read',
     'monitoring.read',
+    'queue.read',
+    'reports.read',
   ]),
   auditor: new Set(READ),
 };

@@ -1,0 +1,24 @@
+appId: pl.danacocore.nexusmail
+name: Ustawienia zmieniają motyw, a stan przełączników jest podany tekstem
+tags: [konto]
+---
+- runFlow:
+    file: podflowy/logowanie.yaml
+- tapOn: 'Ustawienia'
+- assertVisible: 'Wygląd'
+- tapOn: 'Motyw'
+- tapOn: 'Ciemny'
+- takeScreenshot: motyw-ciemny
+- tapOn: 'Motyw'
+- tapOn: 'AMOLED'
+- takeScreenshot: motyw-amoled
+- tapOn: 'Motyw'
+- tapOn: 'Północ'
+- takeScreenshot: motyw-polnoc
+- tapOn: 'Motyw'
+- tapOn: 'Jasny'
+- scrollUntilVisible:
+    element: 'Blokada biometryczna'
+- assertVisible: 'Wyłączone'
+- tapOn: 'Wyloguj'
+- assertVisible: 'Zaloguj się kontem Nexus'

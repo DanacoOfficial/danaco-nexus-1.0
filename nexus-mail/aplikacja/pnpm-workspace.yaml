@@ -30,6 +30,9 @@ minimumReleaseAgeExclude:
 # esbuild (Vite of Storybook, dev only) installs its platform binary in a build script.
 allowBuilds:
   esbuild: true
+  # Desktop E2E drives the app through tauri-driver; the browser driver downloads are not wanted.
+  edgedriver: false
+  geckodriver: false
 
 # Supply chain (F14): new releases wait a day, no git/tarball sub-dependencies, no trust downgrades.
 minimumReleaseAge: 1440
@@ -40,3 +43,23 @@ trustPolicyExclude:
   - why-is-node-running@3.2.2
   # semver 6.3.1 (Babel via Expo, build time only) predates publish provenance.
   - semver@6.3.1
+  # chokidar 4.0.3 (file watcher of the WebdriverIO runner for desktop E2E, dev only) predates publish provenance.
+  - chokidar@4.0.3
+  - undici-types@6.21.0 # types of an older Node pulled by the same runner
+  # Expo modules of apps/mobile (navigation, links, constants, notifications, SQLite, assets) and their build-time
+  # helpers were published without provenance; versions are pinned by integrity in the lockfile.
+  - expo-router@57.0.25
+  - expo-linking@57.0.12
+  - expo-constants@57.0.21
+  - expo-notifications@57.0.22
+  - expo-sqlite@57.0.4
+  - expo-asset@57.0.19
+  - '@expo/ui@57.0.22'
+  - '@expo/image-utils@0.11.6'
+  - 'ua-parser-js@0.7.41'
+  - '@expo/require-utils@57.0.6'
+
+# Known vulnerability of a transitive dependency (osv-scanner, 11.10.2026): the build chain of Vite and PostCSS,
+# dev only, GHSA-68fv-2mgg-jv7q; first version with the fix.
+overrides:
+  source-map-js: '>=1.2.2'

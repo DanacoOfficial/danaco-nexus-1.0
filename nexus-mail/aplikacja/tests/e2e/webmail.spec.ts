@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { createUser, type TestUser } from './accounts';
+import { createUser, signInAtHome, type TestUser } from './accounts';
 
 let user: TestUser;
 
@@ -9,12 +9,9 @@ test.beforeAll(async () => {
 
 async function signIn(page: Page): Promise<void> {
   await page.goto('/');
-  // Not signed in: the BFF sends the browser to Nexus Accounts (authorization code + PKCE).
-  await expect(page).toHaveURL(/127\.0\.0\.1:13001\/interaction\//);
-  await page.getByLabel('Adres e-mail').fill(user.email);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Dalej' }).click();
-  await expect(page).toHaveURL(/127\.0\.0\.1:13100\/$/);
+  // Not signed in: the BFF sends the browser to Nexus Home (authorization code + PKCE).
+  await signInAtHome(page, user);
+  await expect(page).toHaveURL(`${process.env['WEBMAIL_URL']}/`);
   await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
 }
 
@@ -29,7 +26,7 @@ async function compose(page: Page, subject: string, body: string): Promise<void>
   await expect(page.getByRole('status').filter({ hasText: 'Wiadomość wysłana.' })).toBeVisible();
 }
 
-test('signs in through Nexus Accounts, sends to itself and reads the message', async ({ page }) => {
+test('signs in through Nexus Home, sends to itself and reads the message', async ({ page }) => {
   await signIn(page);
   const subject = `Plan kwartalny ${Date.now()}`;
   await compose(page, subject, 'Cześć,\nto jest treść testowa.');
@@ -76,11 +73,8 @@ test('undo returns a sent message to drafts before the server releases it', asyn
 test('signs out and ends the session', async ({ page }) => {
   await signIn(page);
   await page.getByRole('button', { name: 'Wyloguj' }).click();
-  // Nexus Accounts confirms ending its session; the browser then returns to the webmail, which
-  // asks to sign in again.
-  await expect(page.getByRole('heading', { name: 'Wylogowanie' })).toBeVisible();
-  await page.getByRole('button', { name: 'Wyloguj się' }).click();
-  await expect(page).toHaveURL(/127\.0\.0\.1:13001\/interaction\//);
+  // The webmail ends its session and Nexus Home's; signing in again needs the password.
+  await expect(page).toHaveURL(/\/zaloguj/);
   const me = await page.request.get('/api/me');
   expect(me.status()).toBe(401);
 });

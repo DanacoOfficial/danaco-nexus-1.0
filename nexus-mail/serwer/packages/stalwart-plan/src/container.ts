@@ -24,6 +24,10 @@ function list(value: string | undefined): string[] {
     .filter(Boolean);
 }
 
+function optionalNumber(value: string | undefined): number | null {
+  return value ? Number(value) : null;
+}
+
 function hostPort(name: string, value: string): { host: string; port: number } {
   const match = /^(.+):(\d{1,5})$/.exec(value);
   if (!match?.[1] || !match[2]) throw new Error(`${name} must be host:port`);
@@ -31,14 +35,7 @@ function hostPort(name: string, value: string): { host: string; port: number } {
 }
 
 /**
- * The plan environment of a containerised Stalwart (Compose, Helm), from variables:
- *
- * - `MAIL_HOSTNAME`, `MAIL_DOMAINS` (first is primary), `OIDC_DOMAINS` (subset signing in with mail tokens),
- * - `MAIL_TOKEN_ISSUER` (control plane, required with `OIDC_DOMAINS`), `CONTROL_PLANE_URL` (message trace webhook),
- * - `CLAMAV_MILTER` and `OUTBOUND_RELAY` as `host:port` (direct MX delivery without a relay),
- * - `TLS_DIR` and `DKIM_DIR` (`<domain>/rsa.key`, `<domain>/ed25519.key`), `DKIM_SELECTOR_SUFFIX`,
- * - `SPAM_REJECT_SCORE`, `LOG_LEVEL`, `PROXY_TRUSTED_NETWORKS`.
- *
+ * The plan environment of a containerised Stalwart (Compose), from variables listed in serwer/README.md.
  * Secrets are named, never included: `NEXUS_ADMIN_PASSWORD`, `NEXUS_SYSTEM_PASSWORD`, `NEXUS_WEBHOOK_KEY`.
  */
 export function containerEnvironment(variables: Record<string, string | undefined>): PlanEnvironment {
@@ -99,10 +96,14 @@ export function containerEnvironment(variables: Record<string, string | undefine
       maxMessageSizeBytes: 52_428_800,
       maxRecipients: 100,
       futureReleaseMaxDays: 30,
-      outbound: { perHour: 100, perDay: 400, newAccountPerDay: 30, newAccountList: 'new-accounts' },
+      warmupMessagesPerDay: optionalNumber(variables['WARMUP_DAILY_LIMIT']),
+    },
+    sieve: {
+      maxRedirects: Number(variables['SIEVE_MAX_REDIRECTS'] ?? 3),
+      maxOutMessages: Number(variables['SIEVE_MAX_OUT_MESSAGES'] ?? 3),
     },
     spam: {
-      greylistMinutes: 0,
+      greylistMinutes: Number(variables['SPAM_GREYLIST_MINUTES'] ?? 0),
       scoreSpam: 5,
       scoreReject: Number(variables['SPAM_REJECT_SCORE'] ?? 15),
       rulesUrl: SPAM_RULES,
@@ -120,9 +121,13 @@ export function containerEnvironment(variables: Record<string, string | undefine
         })),
       ),
     ],
+    accountCredentials: variables['ACCOUNT_CREDENTIALS'] !== 'false',
     logDirectory: '/var/lib/stalwart/logs',
     logLevel: (variables['LOG_LEVEL'] ?? 'info') as PlanEnvironmentInput['logLevel'],
     proxyTrustedNetworks: list(variables['PROXY_TRUSTED_NETWORKS']),
+    // On only where the web listener is reachable solely through the gateway (Compose: not published).
+    forwardedHeaders: variables['TRUST_FORWARDED_HEADERS'] === 'true',
+    encryptionAtRest: variables['ENCRYPTION_AT_REST'] !== 'false',
   };
   return parsePlanEnvironment(input);
 }

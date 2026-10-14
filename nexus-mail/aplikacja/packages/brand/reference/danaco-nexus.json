@@ -1,0 +1,39 @@
+{
+  "id": "danaco-nexus",
+  "name": "Danaco Nexus (znak macierzysty)",
+  "idea": "Łuk Nexusa jako małe n, punkt w środku okręgu łuku (Twoja AI), kafel na gradiencie Aurora. Znak zatwierdzony przez właściciela (koncepcja C3).",
+  "tile": {
+    "shape": "squircle",
+    "fill": {
+      "type": "gradient",
+      "stops": [
+        [0, "#FF8A5B"],
+        [0.38, "#F2528F"],
+        [0.72, "#7B5CFF"],
+        [1, "#3BA7FF"]
+      ]
+    },
+    "glow": true
+  },
+  "palette": {
+    "ink": { "light": "#FFFFFF", "dark": "#FFFFFF" },
+    "accent": { "light": "#FFFFFF", "dark": "#FFFFFF" }
+  },
+  "glyph": [
+    "<path fill=\"{ink}\" fill-rule=\"evenodd\" d=\"M17 63V41A25 25 0 0 1 67 41V63A6 6 0 0 1 55 63V41A13 13 0 0 0 29 41V63A6 6 0 0 1 17 63ZM35.5 41A6.5 6.5 0 1 0 48.5 41A6.5 6.5 0 1 0 35.5 41Z\"/>"
+  ],
+  "appIcon": {
+    "background": {
+      "type": "gradient",
+      "stops": [
+        [0, "#FF8A5B"],
+        [0.38, "#F2528F"],
+        [0.72, "#7B5CFF"],
+        [1, "#3BA7FF"]
+      ]
+    },
+    "glow": true,
+    "ink": "#FFFFFF",
+    "accent": "#FFFFFF"
+  }
+}

@@ -4,15 +4,25 @@ import type { DnsQuery } from '@nexus-mail/dns-zone';
 import type { DnsRecord } from '@nexus-mail/dns-zone';
 import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import { generateKeyPairSync } from 'node:crypto';
-import { newDb } from 'pg-mem';
+import { DataType, newDb } from 'pg-mem';
 import { createApp } from '../bootstrap.js';
 import { type AppConfig, loadConfig } from '../config.js';
 import { migrate, type SqlPool } from '../database/database.js';
-import type { AccessTokenCaller, HomeAccess, HomeAccounts } from '../tokens.js';
+import { type ExternalMailRuntime, externalMailRuntime } from '../external-accounts/runtime.js';
+import type { PushRuntime } from '../push/adapter.js';
+import type {
+  AccessTokenCaller,
+  CertificateProbe,
+  HomeAccess,
+  HomeAccounts,
+  LogoutClaims,
+} from '../tokens.js';
 import { FakeStalwart } from './fake-stalwart.js';
 
 export const SERVICE_TOKEN = 's'.repeat(40);
 export const WEBHOOK_SECRET = 'w'.repeat(40);
+export const HOME_SERVICE_TOKEN = 'h'.repeat(40);
+export const HOME_EVENT_SECRET = 'e'.repeat(40);
 export const HOME_ISSUER = 'https://home.example.com';
 export const MAIL_TOKEN_ISSUER = 'http://control-plane.example.com/mail-tokens';
 
@@ -76,8 +86,31 @@ export class FakeDns {
   };
 }
 
+/** A back-channel logout token double: `logout.<subject or ->.<jti>.<issued-at seconds>.<sid or ->`. */
+export function logoutToken(
+  subject: string | null,
+  jti: string,
+  issuedAt: Date,
+  sessionId: string | null = null,
+): string {
+  return `logout.${subject ?? '-'}.${jti}.${Math.floor(issuedAt.getTime() / 1000)}.${sessionId ?? '-'}.${'x'.repeat(24)}`;
+}
+
+function logoutTokenDouble(token: string): Promise<LogoutClaims | null> {
+  const [kind, subject, jti, issuedAt, sessionId] = token.split('.');
+  if (kind !== 'logout' || !subject || !jti || !issuedAt || !sessionId) return Promise.resolve(null);
+  return Promise.resolve({
+    jti,
+    subject: subject === '-' ? null : subject,
+    sessionId: sessionId === '-' ? null : sessionId,
+    issuedAt: new Date(Number(issuedAt) * 1000),
+  });
+}
+
 export interface Harness {
   app: INestApplication;
+  /** Expiry (or failure) the certificate probe reports per `host:port` target. */
+  certificates: Map<string, Date | Error>;
   pool: SqlPool;
   stalwart: FakeStalwart;
   dns: FakeDns;
@@ -95,6 +128,9 @@ export function testConfig(overrides: Record<string, string> = {}): AppConfig {
     STALWART_API_KEY: 'api_test',
     SERVICE_TOKENS: `${SERVICE_TOKEN},${'t'.repeat(40)}`,
     WEBHOOK_SECRET,
+    HOME_SERVICE_TOKENS: HOME_SERVICE_TOKEN,
+    HOME_EVENT_SECRETS: HOME_EVENT_SECRET,
+    PERSONAL_MAIL_DOMAIN: 'example.com',
     SYSTEM_DOMAINS: 'example.com',
     REPORT_DOMAIN: 'example.com',
     MAIL_HOST: 'mail.example.com',
@@ -108,24 +144,47 @@ export function testConfig(overrides: Record<string, string> = {}): AppConfig {
   });
 }
 
-/** A person's Nexus Home token double: `user.<subject>.<scope>` (JWT-shaped, verified by this table only). */
-export function userToken(subject: string, scope = 'nexus.mail'): string {
-  return `user.${subject}.${scope.replaceAll('.', '_')}`;
+/** A person's Nexus Home token double: `user.<subject>.<scope>[-sid-<sid>]` (JWT-shaped, verified by this table only). */
+export function userToken(subject: string, scope = 'nexus.mail', sessionId?: string): string {
+  return `user.${subject}.${scope.replaceAll('.', '_')}${sessionId ? `-sid-${sessionId}` : ''}`;
 }
 
 function accessTokenDouble(token: string): AccessTokenCaller | null {
-  const [kind, subject, scope] = token.split('.');
-  if (kind !== 'user' || !subject || !scope) return null;
-  return { subject, clientId: 'nexus-mail-account-center', scopes: [scope.replaceAll('_', '.')] };
+  const [kind, subject, rest] = token.split('.');
+  if (kind !== 'user' || !subject || !rest) return null;
+  const [scope = '', sessionId] = rest.split('-sid-');
+  return {
+    subject,
+    clientId: 'nexus-mail-account-center',
+    scopes: [scope.replaceAll('_', '.')],
+    sessionId: sessionId ?? null,
+  };
 }
 
 export function memoryPool(): SqlPool {
   const db = newDb();
+  // pg-mem has no advisory locks; one in-memory database has no second instance to wait for.
+  db.public.registerFunction({
+    name: 'pg_advisory_lock',
+    args: [DataType.bigint],
+    returns: DataType.integer,
+    implementation: () => 1,
+  });
+  db.public.registerFunction({
+    name: 'pg_advisory_unlock',
+    args: [DataType.bigint],
+    returns: DataType.bool,
+    implementation: () => true,
+  });
   const { Pool } = db.adapters.createPg() as { Pool: new () => SqlPool };
   return new Pool();
 }
 
-export async function createHarness(overrides: Record<string, string> = {}): Promise<Harness> {
+export async function createHarness(
+  overrides: Record<string, string> = {},
+  externalMail: Partial<ExternalMailRuntime> = {},
+  push: PushRuntime = { adapters: {}, disabled: [] },
+): Promise<Harness> {
   const config = testConfig(overrides);
   const pool = memoryPool();
   await migrate(pool);
@@ -133,6 +192,12 @@ export async function createHarness(overrides: Record<string, string> = {}): Pro
   const dns = new FakeDns();
   const home = new FakeHome();
   const now = { value: new Date('2026-09-15T10:00:00Z') };
+  const certificates = new Map<string, Date | Error>();
+  const probeCertificate: CertificateProbe = ({ host, port }) => {
+    const found = certificates.get(`${host}:${port}`);
+    if (found instanceof Date) return Promise.resolve(found);
+    return Promise.reject(found ?? new Error('no certificate configured'));
+  };
   const app = await createApp(
     config,
     {
@@ -141,10 +206,24 @@ export async function createHarness(overrides: Record<string, string> = {}): Pro
       dns: dns.query,
       clock: () => now.value,
       verifyAccessToken: (token) => Promise.resolve(accessTokenDouble(token)),
+      verifyLogoutToken: logoutTokenDouble,
+      probeCertificate,
       home,
+      externalMail: { ...externalMailRuntime(config), ...externalMail },
+      push,
     },
     false,
   );
   await app.init();
-  return { app, pool, stalwart, dns, home, config, now, auth: { authorization: `Bearer ${SERVICE_TOKEN}` } };
+  return {
+    app,
+    certificates,
+    pool,
+    stalwart,
+    dns,
+    home,
+    config,
+    now,
+    auth: { authorization: `Bearer ${SERVICE_TOKEN}` },
+  };
 }

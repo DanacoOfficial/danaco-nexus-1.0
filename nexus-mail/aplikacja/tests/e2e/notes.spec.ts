@@ -5,9 +5,9 @@ import { createUser } from './accounts';
 test('writes, edits and removes a note from the notes panel', async ({ page }) => {
   const user = await createUser();
   await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.email);
+  await page.getByLabel('Adres e-mail').fill(user.login);
   await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Zaloguj się' }).click();
   await page.getByRole('button', { name: 'Notatki' }).click();
   const panel = page.getByRole('dialog', { name: 'Notatki' });
   await expect(panel.getByText('Brak notatek.')).toBeVisible();

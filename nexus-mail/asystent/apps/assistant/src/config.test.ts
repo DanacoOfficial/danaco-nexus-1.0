@@ -4,64 +4,54 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadConfig, withFileSecrets } from './config.js';
 
+const base = {
+  HOME_ISSUER: 'https://home.example.com',
+  NEXUS_API_URL: 'https://danaco-nexus.pl',
+};
+
 describe('withFileSecrets', () => {
   it('reads NAME from NAME_FILE unless NAME is set', () => {
-    const read = (path: string) => (path === '/run/secrets/key' ? 'sk-test\n' : 'other');
+    const read = (path: string) => (path === '/run/secrets/key' ? 'value\n' : 'other');
     expect(
       withFileSecrets(
         {
-          OPENAI_API_KEY_FILE: '/run/secrets/key',
-          GEMINI_API_KEY: 'set',
-          GEMINI_API_KEY_FILE: '/x',
+          NEXUS_API_URL_FILE: '/run/secrets/key',
+          HOME_ISSUER: 'set',
+          HOME_ISSUER_FILE: '/x',
           EMPTY_FILE: '',
         },
         read,
       ),
-    ).toMatchObject({ OPENAI_API_KEY: 'sk-test', GEMINI_API_KEY: 'set' });
+    ).toMatchObject({ NEXUS_API_URL: 'value', HOME_ISSUER: 'set' });
   });
 
   it('reads real files by default', () => {
     const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
     writeFileSync(join(directory, 'issuer'), 'https://home.example.com');
-    expect(loadConfig({ HOME_ISSUER_FILE: join(directory, 'issuer') }).HOME_ISSUER).toBe(
-      'https://home.example.com',
-    );
+    expect(
+      loadConfig({ ...base, HOME_ISSUER_FILE: join(directory, 'issuer'), HOME_ISSUER: undefined })
+        .HOME_ISSUER,
+    ).toBe('https://home.example.com');
   });
 });
 
 describe('loadConfig', () => {
-  it('defaults to a local Ollama on the development port', () => {
-    const config = loadConfig({ HOME_ISSUER: 'https://home.example.com' });
-    expect(config).toMatchObject({
+  it('defaults to the Nexus assistant as the only source of answers', () => {
+    expect(loadConfig(base)).toMatchObject({
       HOST: '127.0.0.1',
       PORT: 13003,
-      ASSISTANT_PROVIDERS: ['ollama'],
-      ASSISTANT_LOCAL_ONLY: false,
-      OLLAMA_MODEL: 'qwen2.5:0.5b',
+      NEXUS_API_URL: 'https://danaco-nexus.pl',
       HOME_AUDIENCE: 'nexus-mail',
-      HOME_CLIENTS: ['nexus-mail-web', 'nexus-mail-mobile'],
+      HOME_CLIENTS: ['nexus-mail-web', 'nexus-mail-mobile', 'nexus-mail-desktop'],
+      MAX_INPUT_CHARS: 55_000,
+      NEXUS_ASSISTANT_TIMEOUT_MS: 120_000,
     });
   });
 
-  it('reads a fallback chain and local mode', () => {
-    const config = loadConfig({
-      HOME_ISSUER: 'https://home.example.com',
-      ASSISTANT_PROVIDERS: 'anthropic, ollama',
-      ASSISTANT_LOCAL_ONLY: 'true',
-    });
-    expect(config.ASSISTANT_PROVIDERS).toEqual(['anthropic', 'ollama']);
-    expect(config.ASSISTANT_LOCAL_ONLY).toBe(true);
-  });
-
-  it('rejects unknown providers, local mode without Ollama and a missing issuer', () => {
-    expect(() => loadConfig({ HOME_ISSUER: 'https://a.example', ASSISTANT_PROVIDERS: 'skynet' })).toThrow();
-    expect(() =>
-      loadConfig({
-        HOME_ISSUER: 'https://a.example',
-        ASSISTANT_PROVIDERS: 'openai',
-        ASSISTANT_LOCAL_ONLY: 'true',
-      }),
-    ).toThrow('ASSISTANT_LOCAL_ONLY');
+  it('rejects a missing Nexus address and missing settings', () => {
+    expect(() => loadConfig({ HOME_ISSUER: base.HOME_ISSUER })).toThrow('NEXUS_API_URL');
+    expect(() => loadConfig({ NEXUS_API_URL: base.NEXUS_API_URL })).toThrow();
     expect(() => loadConfig({})).toThrow();
+    expect(() => loadConfig({ ...base, MAX_INPUT_CHARS: '60000' })).toThrow();
   });
 });

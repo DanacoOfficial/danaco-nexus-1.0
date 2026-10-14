@@ -1,15 +1,20 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import {
   type DnsQuery,
+  formatZoneFile,
   generateMailZone,
+  publicKeyPemFromDkim,
   type RecordCheck,
+  reportAuthorizationRecord,
   verifyZone,
   type ZoneRecord,
 } from '@nexus-mail/dns-zone';
-import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
+import { type StalwartAdminClient, StalwartError } from '@nexus-mail/stalwart-client';
 import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { ControlPlaneStore, type DkimKeyRow, type DomainRow } from '../database/store.js';
+import { mtaStsSettings } from '../discovery/discovery.service.js';
 import { DomainProblem } from '../problem.js';
 import { CLOCK, type Clock, DNS_QUERY, STALWART } from '../tokens.js';
 import { generateDkimPair, nextSequence, RETIRING_PERIOD_MS } from './dkim.js';
@@ -59,6 +64,8 @@ function summarize(check: RecordCheck): VerificationResult['checks'][number] {
 
 @Injectable()
 export class DomainsService {
+  private readonly logger = new Logger(DomainsService.name);
+
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     @Inject(STALWART) private readonly stalwart: StalwartAdminClient,
@@ -129,9 +136,43 @@ export class DomainsService {
   }
 
   /**
-   * System domains are trusted and sign at once. Customer domains get pending keys that start
-   * signing only after ownership and the DKIM records are verified, so no mail leaves signed by a
-   * key that recipients cannot look up.
+   * Takes over the DKIM keys a system domain already signs with (created by the server plan), so rotation,
+   * the DNS wizard and the retirement of old keys treat them like keys of the control plane. Keys whose
+   * public part cannot be read are left with the server; with no active key left, a new pair is created.
+   */
+  private async adoptKeys(domain: string): Promise<void> {
+    for (const key of await this.stalwart.listDkimKeys(domain)) {
+      if (!['pending', 'active', 'retiring'].includes(key.stage)) continue;
+      const algorithm = key.algorithm as DkimKeyRow['algorithm'];
+      let publicKeyPem: string;
+      try {
+        publicKeyPem = publicKeyPemFromDkim(key.dnsPublicKey, algorithm);
+      } catch {
+        this.logger.warn({ event: 'dkim-adopt-skipped', domain, selector: key.selector });
+        continue;
+      }
+      await this.store.insertDkimKey({
+        id: key.id,
+        domain,
+        selector: key.selector,
+        algorithm,
+        stage: key.stage as DkimKeyRow['stage'],
+        publicKeyPem,
+      });
+    }
+    if (!(await this.store.dkimKeys(domain)).some((key) => key.stage === 'active')) {
+      await this.addKeys(domain, 'active');
+    }
+  }
+
+  private async serve(name: string): Promise<void> {
+    await this.stalwart.createDomain(name, { reportAddress: `dmarc@${this.config.REPORT_DOMAIN}` });
+  }
+
+  /**
+   * System domains are served and sign at once. A customer domain reaches the mail server only after
+   * its ownership is verified: a served domain is local, so an unverified `gmail.com` would divert
+   * the platform's mail for it. Its keys start pending and sign once their records are visible.
    */
   async create(rawName: string, organizationId: string | null, actor: string): Promise<DomainView> {
     const name = normalizeDomain(rawName);
@@ -139,7 +180,19 @@ export class DomainsService {
       throw new DomainProblem(409, 'domain-exists', 'Domain already exists');
     }
     const system = this.config.SYSTEM_DOMAINS.includes(name);
-    await this.stalwart.createDomain(name, { reportAddress: `dmarc@${this.config.REPORT_DOMAIN}` });
+    // A system domain the mail server already serves (its plan creates it) is adopted: recorded here with
+    // the DKIM keys it already signs with, so there is no second domain and no second pair of keys.
+    let adopted = false;
+    if (system) {
+      try {
+        await this.serve(name);
+      } catch (error) {
+        if (!(error instanceof StalwartError && error.type === 'primaryKeyViolation')) throw error;
+        adopted = true;
+      }
+    } else if ((await this.stalwart.listDomains()).some((served) => served.name === name)) {
+      throw new DomainProblem(409, 'domain-exists', 'Domain already exists');
+    }
     const now = this.clock();
     await this.store.insertDomain({
       name,
@@ -148,8 +201,14 @@ export class DomainsService {
       ownershipToken: randomBytes(24).toString('base64url'),
       verifiedAt: system ? now : null,
     });
-    await this.addKeys(name, system ? 'active' : 'pending');
-    await this.store.audit({ actor, action: 'domain.create', target: name, details: { organizationId } });
+    if (system && adopted) await this.adoptKeys(name);
+    else if (system) await this.addKeys(name, 'active');
+    await this.store.audit({
+      actor,
+      action: 'domain.create',
+      target: name,
+      details: adopted ? { organizationId, adopted } : { organizationId },
+    });
     return this.get(name);
   }
 
@@ -190,6 +249,19 @@ export class DomainsService {
     await this.store.deleteDomainOwner(name);
   }
 
+  /** PEM of the mail host's certificate for the DANE record, only in the zones of the platform's own domains. */
+  private daneCertificate(kind: DomainRow['kind']): string | null {
+    const path = this.config.DANE_CERTIFICATE_PATH;
+    if (!path || kind !== 'system') return null;
+    try {
+      return readFileSync(path, 'utf8');
+    } catch {
+      // A missing file must not take the DNS view down; the record is simply not offered.
+      this.logger.warn({ event: 'dane-certificate-unreadable' });
+      return null;
+    }
+  }
+
   async records(name: string): Promise<ZoneRecord[]> {
     const domain = await this.require(name);
     const keys = (await this.store.dkimKeys(domain.name)).filter((key) => key.stage !== 'retired');
@@ -209,26 +281,45 @@ export class DomainsService {
         percentage: 100,
         strictAlignment: false,
       },
-      mtaSts: { mode: 'enforce', policyId: 'v1', maxAgeSeconds: 604_800 },
+      mtaSts: mtaStsSettings(this.config),
       tlsReportAddress: `tlsrpt@${this.config.REPORT_DOMAIN}`,
       webHost: this.config.WEB_HOST,
       bimiLogoUrl: null,
-      daneCertificatePem: null,
+      daneCertificatePem: this.daneCertificate(domain.kind),
       ownershipToken: domain.kind === 'customer' ? domain.ownershipToken : null,
     });
   }
 
-  /** Checks the published records; the first successful check marks ownership and enables signing. */
+  /**
+   * Authorizations the platform zone needs so that other mail systems send aggregate reports of customer
+   * domains to the report mailboxes (RFC 7489 §7.1): one TXT record per verified customer domain.
+   */
+  async reportAuthorizations(): Promise<{ records: ZoneRecord[]; zoneFile: string }> {
+    const records = (await this.store.domains())
+      .filter((domain) => domain.kind === 'customer' && domain.verifiedAt !== null)
+      .map((domain) => reportAuthorizationRecord(domain.name, this.config.REPORT_DOMAIN));
+    return { records, zoneFile: formatZoneFile(this.config.REPORT_DOMAIN, records) };
+  }
+
+  /**
+   * Checks the published records. The first successful check marks ownership, serves the domain and
+   * creates its pending keys; later checks let the keys sign once their records are visible.
+   */
   async verify(name: string, actor: string): Promise<VerificationResult> {
     const domain = await this.require(name);
     const { ready, checks } = await verifyZone(await this.records(domain.name), this.dns);
     if (ready && domain.verifiedAt === null) {
-      await this.store.markDomainVerified(domain.name, this.clock());
-      // A customer domain's first key pair was created pending and can sign from now on.
-      for (const key of await this.store.dkimKeys(domain.name)) {
-        if (key.stage === 'pending') await this.setStage(key, 'active');
+      try {
+        await this.serve(domain.name);
+      } catch (error) {
+        // Served by an earlier attempt that stopped before the domain was marked verified.
+        if (!(error instanceof StalwartError && error.type === 'primaryKeyViolation')) throw error;
       }
+      if ((await this.store.dkimKeys(domain.name)).length === 0) await this.addKeys(domain.name, 'pending');
+      await this.store.markDomainVerified(domain.name, this.clock());
       await this.store.audit({ actor, action: 'domain.verify', target: domain.name });
+    } else if (ready && (await this.store.dkimKeys(domain.name)).every((key) => key.stage !== 'active')) {
+      await this.advanceDkim(domain.name);
     }
     return { domain: domain.name, ready, checks: checks.map(summarize) };
   }
@@ -280,13 +371,31 @@ export class DomainsService {
     return this.get(domain.name);
   }
 
+  /** Periodic job (maintenance.sh): moves every verified domain's DKIM rotation forward. */
+  async advanceAllDkim(): Promise<{ domains: number; failed: number }> {
+    let domains = 0;
+    let failed = 0;
+    for (const domain of await this.store.domains()) {
+      if (domain.verifiedAt === null) continue;
+      domains += 1;
+      try {
+        await this.advanceDkim(domain.name);
+      } catch (error) {
+        failed += 1;
+        this.logger.warn(`DKIM rotation step failed for ${domain.name}: ${String(error)}`);
+      }
+    }
+    return { domains, failed };
+  }
+
   async remove(name: string, actor: string): Promise<void> {
     const domain = await this.require(name);
     if ((await this.store.countMailboxes(domain.name)) > 0) {
       throw new DomainProblem(409, 'domain-in-use', 'Delete the mailboxes of the domain first');
     }
     for (const key of await this.store.dkimKeys(domain.name)) await this.stalwart.deleteDkimKey(key.id);
-    await this.stalwart.deleteDomain(domain.name);
+    // An unverified customer domain never reached the mail server.
+    if (domain.verifiedAt !== null) await this.stalwart.deleteDomain(domain.name);
     await this.store.deleteDomain(domain.name);
     await this.store.audit({ actor, action: 'domain.delete', target: domain.name });
   }

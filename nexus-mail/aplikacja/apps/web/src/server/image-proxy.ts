@@ -45,7 +45,7 @@ export function isPrivateAddress(address: string): boolean {
 
 export type Resolver = (hostname: string) => Promise<{ address: string }[]>;
 
-const systemResolver: Resolver = (hostname) => lookup(hostname, { all: true, verbatim: true });
+export const systemResolver: Resolver = (hostname) => lookup(hostname, { all: true, verbatim: true });
 
 type LookupCallback = (error: Error | null, address: string | LookupAddress[], family?: number) => void;
 
@@ -80,10 +80,41 @@ const pinnedAgent = new Agent({
   connect: { lookup: guardedLookup(systemResolver) as unknown as LookupFunction },
 });
 
-const pinnedFetch = ((input: URL, init: RequestInit) =>
+export const pinnedFetch = ((input: URL, init: RequestInit) =>
   undiciFetch(input, { ...(init as object), dispatcher: pinnedAgent })) as unknown as typeof fetch;
 
-function problem(status: number, title: string): Response {
+/**
+ * The body read up to `limit` bytes, or null past it. Without Content-Length (chunked) the size is
+ * known only while reading, so the stream is cancelled at the limit instead of buffered whole.
+ */
+export async function readLimited(
+  response: Response,
+  limit: number,
+): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (!response.body) return new Uint8Array(await response.arrayBuffer());
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return body;
+}
+
+export function problem(status: number, title: string): Response {
   return Response.json(
     { type: 'about:blank', title, status },
     { status, headers: { 'content-type': 'application/problem+json' } },
@@ -131,8 +162,9 @@ export async function proxyImage(
     if (!response.ok || !ALLOWED_TYPES.test(type)) return problem(502, 'Image unavailable');
     const length = Number(response.headers.get('content-length') ?? '0');
     if (length > MAX_IMAGE_BYTES) return problem(413, 'Image too large');
-    const body = new Uint8Array(await response.arrayBuffer());
-    if (body.byteLength > MAX_IMAGE_BYTES) return problem(413, 'Image too large');
+    const body = await readLimited(response, MAX_IMAGE_BYTES).catch(() => undefined);
+    if (body === undefined) return problem(502, 'Image unavailable');
+    if (body === null) return problem(413, 'Image too large');
     return new Response(body, {
       status: 200,
       headers: {

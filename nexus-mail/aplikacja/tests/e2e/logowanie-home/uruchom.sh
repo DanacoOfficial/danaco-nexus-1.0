@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Sign-in E2E of Nexus Mail with a Nexus Home account, without the mail server: Nexus Home (backend on
 # SQLite and its pages behind Caddy), the control plane and admin-api on in-memory databases
-# (uslugi.mjs), a JMAP double and the three Next.js applications under *.localhost names (separate
-# session cookies). Data, keys and logs live in a temporary directory under $TMPDIR, removed at the end;
+# (uslugi.mjs), a JMAP double and the three Next.js applications on one host as in production
+# (poczta.localhost behind Caddy: webmail at the root, settings under /ustawienia, admin portal under
+# /admin, each with its own session cookies). Data, keys and logs live in a temporary directory under $TMPDIR, removed at the end;
 # the sessions in the Valkey databases E2E_VALKEY_DB..+2 of the project Valkey are flushed.
 #
 #   NEXUS_HOME_KOD=<nexus-home checkout with .venv> tests/e2e/logowanie-home/uruchom.sh [playwright args]
@@ -12,13 +13,22 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 APP=$(cd "$HERE/../../.." && pwd)
 WORKSPACE=$(cd "$APP/.." && pwd)
 HOME_KOD=${NEXUS_HOME_KOD:?NEXUS_HOME_KOD: katalog repozytorium nexus-home (z .venv zaplecza)}
-VALKEY=${E2E_VALKEY_URL:-redis://127.0.0.1:16379}
+# The project Valkey asks for a password (ADR-0092): E2E_VALKEY_URL wins, otherwise the URL is built from the password file.
+VALKEY_PASSWORD_FILE=${E2E_VALKEY_PASSWORD_FILE:-$WORKSPACE/infrastruktura/compose/secrets/valkey_password}
+if [[ -n ${E2E_VALKEY_URL:-} ]]; then
+  VALKEY=$E2E_VALKEY_URL
+elif [[ -r $VALKEY_PASSWORD_FILE ]]; then
+  VALKEY="redis://:$(tr -d '\r\n' <"$VALKEY_PASSWORD_FILE")@127.0.0.1:16379"
+else
+  VALKEY=redis://127.0.0.1:16379
+fi
 VALKEY_DB=${E2E_VALKEY_DB:-12}
 
 export E2E_PORT_HOME=${E2E_PORT_HOME:-19300} E2E_PORT_HOME_API=${E2E_PORT_HOME_API:-19301}
 export E2E_PORT_CONTROL_PLANE=${E2E_PORT_CONTROL_PLANE:-19302} E2E_PORT_ADMIN_API=${E2E_PORT_ADMIN_API:-19304}
 export E2E_PORT_JMAP=${E2E_PORT_JMAP:-19305} E2E_PORT_WEB=${E2E_PORT_WEB:-19310}
 export E2E_PORT_CENTER=${E2E_PORT_CENTER:-19311} E2E_PORT_ADMIN=${E2E_PORT_ADMIN:-19312}
+export E2E_PORT_POCZTA=${E2E_PORT_POCZTA:-19313}
 
 DANE=$(mktemp -d "${TMPDIR:-/tmp}/nexus-mail-logowanie.XXXXXX")
 PIDS=()
@@ -45,7 +55,7 @@ cleanup() {
 trap cleanup EXIT
 
 for port in "$E2E_PORT_HOME" "$E2E_PORT_HOME_API" "$E2E_PORT_CONTROL_PLANE" "$E2E_PORT_ADMIN_API" \
-  "$E2E_PORT_JMAP" "$E2E_PORT_WEB" "$E2E_PORT_CENTER" "$E2E_PORT_ADMIN"; do
+  "$E2E_PORT_JMAP" "$E2E_PORT_WEB" "$E2E_PORT_CENTER" "$E2E_PORT_ADMIN" "$E2E_PORT_POCZTA"; do
   ss -ltn "sport = :$port" | grep -q LISTEN && fail "port $port jest zajęty (zmienne E2E_PORT_*)"
 done
 
@@ -68,9 +78,9 @@ wait_http() {
 secret() { openssl rand -base64 32 | tr -d '\n'; }
 
 HOME_URL=http://127.0.0.1:$E2E_PORT_HOME
-WEB_URL=http://poczta.localhost:$E2E_PORT_WEB
-CENTER_URL=http://skrzynki.localhost:$E2E_PORT_CENTER
-ADMIN_URL=http://admin.localhost:$E2E_PORT_ADMIN
+WEB_URL=http://poczta.localhost:$E2E_PORT_POCZTA
+CENTER_URL=$WEB_URL/ustawienia
+ADMIN_URL=$WEB_URL/admin
 APP_KEY="nxa_$(openssl rand -hex 24)"
 APP_KEY_HASH=$(printf %s "$APP_KEY" | sha256sum | cut -d' ' -f1)
 openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$DANE/mail-token.key" 2>/dev/null
@@ -102,6 +112,19 @@ cat >"$DANE/Caddyfile" <<CADDY
 		file_server
 	}
 }
+
+:$E2E_PORT_POCZTA {
+	bind 127.0.0.1
+	handle /ustawienia* {
+		reverse_proxy 127.0.0.1:$E2E_PORT_CENTER
+	}
+	handle /admin* {
+		reverse_proxy 127.0.0.1:$E2E_PORT_ADMIN
+	}
+	handle {
+		reverse_proxy 127.0.0.1:$E2E_PORT_WEB
+	}
+}
 CADDY
 CLIENTS=$(printf '{"nexus-mail-web":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]},"nexus-mail-account-center":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]},"nexus-mail-admin":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]}}' \
   "$WEB_URL" "$WEB_URL" "$CENTER_URL" "$CENTER_URL" "$ADMIN_URL" "$ADMIN_URL")
@@ -118,7 +141,7 @@ E2E_PASSWORD="Nx-$(openssl rand -hex 12)"
 E2E_OWNER_EMAIL="wlasciciel-$(openssl rand -hex 4)@example.org"
 export E2E_PASSWORD E2E_OWNER_EMAIL
 owner=$(curl -fsS -X POST "$HOME_URL/api/konto/rejestracja" -H 'content-type: application/json' -H 'x-nexus-request: 1' \
-  -d "{\"email\":\"$E2E_OWNER_EMAIL\",\"password\":\"$E2E_PASSWORD\",\"name\":\"Właściciel Platformy\"}")
+  -d "{\"email\":\"$E2E_OWNER_EMAIL\",\"password\":\"$E2E_PASSWORD\",\"name\":\"Właściciel Platformy\",\"zgoda\":true}")
 E2E_PLATFORM_OWNER=$(printf %s "$owner" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).id))')
 export E2E_PLATFORM_OWNER
 
@@ -142,13 +165,14 @@ start admin env NODE_ENV=production PUBLIC_URL="$ADMIN_URL" HOME_ISSUER="$HOME_U
   ADMIN_API_URL="http://127.0.0.1:$E2E_PORT_ADMIN_API" VALKEY_URL="$VALKEY/$((VALKEY_DB + 2))" SESSION_KEY="$(secret)" \
   bash -c "cd '$APP/apps/admin' && exec npx next start -H 127.0.0.1 -p $E2E_PORT_ADMIN"
 wait_http "http://127.0.0.1:$E2E_PORT_WEB/signed-out" web
-wait_http "http://127.0.0.1:$E2E_PORT_CENTER/signed-out" center
-wait_http "http://127.0.0.1:$E2E_PORT_ADMIN/signed-out" admin
+wait_http "http://127.0.0.1:$E2E_PORT_CENTER/ustawienia/signed-out" center
+wait_http "http://127.0.0.1:$E2E_PORT_ADMIN/admin/signed-out" admin
+wait_http "$WEB_URL/ustawienia/signed-out" caddy
 
 log 'testy'
 export E2E_HOME_URL=$HOME_URL E2E_WEB_URL=$WEB_URL E2E_CENTER_URL=$CENTER_URL E2E_ADMIN_URL=$ADMIN_URL
 export E2E_JMAP_URL=http://127.0.0.1:$E2E_PORT_JMAP E2E_DANE=$DANE
-export PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright
+export PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright
 status=0
 (cd "$APP" && node_modules/.bin/playwright test -c tests/e2e/logowanie-home/playwright.config.ts "$@") || status=$?
 [[ $status -eq 0 ]] || for name in home uslugi web center admin; do

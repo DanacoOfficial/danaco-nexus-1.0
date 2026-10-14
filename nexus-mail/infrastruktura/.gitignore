@@ -3,6 +3,4 @@ compose/.env.smoke
 compose/secrets/
 compose/tls/
 compose/dkim/
-terraform/.terraform/
-terraform/.terraform.lock.hcl
-terraform/*.tfstate*
+compose/desktop-releases/

@@ -14,6 +14,10 @@ export const CAPABILITIES = {
   quota: 'urn:ietf:params:jmap:quota',
   calendars: 'urn:ietf:params:jmap:calendars',
   contacts: 'urn:ietf:params:jmap:contacts',
+  mdn: 'urn:ietf:params:jmap:mdn',
+  principals: 'urn:ietf:params:jmap:principals',
+  principalsAvailability: 'urn:ietf:params:jmap:principals:availability',
+  share: 'urn:ietf:params:jmap:mail:share',
 } as const;
 
 export type Capability = (typeof CAPABILITIES)[keyof typeof CAPABILITIES];
@@ -93,6 +97,11 @@ export interface EmailBodyPart {
   cid: string | null;
 }
 
+/** The tree of MIME parts of a message (RFC 8621): the parts with their nesting, as `bodyStructure`. */
+export interface EmailBodyStructure extends EmailBodyPart {
+  subParts?: EmailBodyStructure[] | null;
+}
+
 export interface EmailBodyValue {
   value: string;
   isEncodingProblem: boolean;
@@ -124,6 +133,21 @@ export interface Email {
   textBody: EmailBodyPart[];
   htmlBody: EmailBodyPart[];
   attachments: EmailBodyPart[];
+  /** Absent in copies kept before the reader asked for it; protection is then judged from the other parts. */
+  bodyStructure?: EmailBodyStructure | null;
+  /** Content-Type of the whole message with its parameters (`protocol`, `smime-type`). */
+  'header:Content-Type:asText'?: string | null;
+  /** Autocrypt header (RFC-less, Autocrypt Level 1): the key the sender offers for answering encrypted. */
+  'header:Autocrypt:asText'?: string | null;
+  /**
+   * Authentication-Results headers, topmost first. The topmost is the one the receiving server wrote;
+   * the others may come from the sender and are not trusted.
+   */
+  'header:Authentication-Results:asText:all'?: string[] | null;
+  /** Address that asked for a read receipt (RFC 8098). */
+  'header:Disposition-Notification-To:asText'?: string | null;
+  'header:Importance:asText'?: string | null;
+  'header:X-Priority:asText'?: string | null;
 }
 
 export interface Thread {

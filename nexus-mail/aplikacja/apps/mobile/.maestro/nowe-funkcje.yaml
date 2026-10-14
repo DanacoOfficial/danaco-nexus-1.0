@@ -1,0 +1,34 @@
+appId: pl.danacocore.nexusmail
+name: Reguły, odpowiedź automatyczna, kategorie, odkładanie i wspólna skrzynka są dostępne
+tags: [konto]
+---
+- runFlow:
+    file: podflowy/logowanie.yaml
+- tapOn: 'Ustawienia'
+- assertVisible: 'Reguły'
+- tapOn: 'Reguły'
+- tapOn: 'Dodaj regułę'
+- assertVisible: 'Warunki'
+- assertVisible: 'Działania'
+- back
+- tapOn: 'Odpowiedź automatyczna'
+- assertVisible: 'Odpowiadaj automatycznie'
+- back
+- tapOn: 'Kategorie'
+- tapOn: 'Nazwa kategorii'
+- inputText: 'Do sprawdzenia'
+- tapOn: 'Dodaj kategorię'
+- assertVisible: 'Kategorie zapisane.'
+- back
+- tapOn: 'Konta zewnętrzne'
+- assertVisible: 'Dodaj konto'
+- back
+- back
+- tapOn: 'Wszystkie skrzynki'
+- assertVisible: 'Tylko nieprzeczytane'
+- tapOn: 'Poczta'
+- tapOn:
+    index: 0
+    text: '.*'
+- assertVisible: 'Przypnij'
+- assertVisible: 'Odłóż: Jutro rano'

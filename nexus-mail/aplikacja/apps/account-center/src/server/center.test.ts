@@ -1,13 +1,7 @@
 import { type KeyValue, OidcClient, SessionStore } from '@nexus-mail/bff';
 import { describe, expect, it } from 'vitest';
 import { centerConfig, CenterConfigSchema } from './config';
-import {
-  CenterError,
-  checkAvailability,
-  createMailbox,
-  listMailboxes,
-  type MailboxContext,
-} from './mailboxes';
+import { CenterError, listMailboxes, type MailboxContext } from './mailboxes';
 
 const KEY = Buffer.alloc(32, 7);
 
@@ -64,39 +58,20 @@ async function setup(respond: (call: Call) => Response) {
   return { context, sessionId, calls, sessions };
 }
 
-const mailbox = { id: 'm1', address: 'ewa@example.com', domain: 'example.com', usedBytes: 0, quotaBytes: 10 };
+const mailbox = { id: 'm1', address: 'ewa@example.com', domain: 'example.com', usedBytes: 0 };
 
 describe('Account Center mailboxes', () => {
-  it('lists mailboxes and checks availability with the person token', async () => {
-    const { context, sessionId, calls } = await setup((call) =>
-      call.url.includes('availability')
-        ? Response.json({ address: 'ewa@example.com', available: true, reason: null })
-        : Response.json([mailbox]),
-    );
+  it('lists mailboxes with the person token', async () => {
+    const { context, sessionId, calls } = await setup(() => Response.json([mailbox]));
     expect(await listMailboxes(context, sessionId)).toEqual([mailbox]);
-    expect(await checkAvailability(context, sessionId, 'Ewa', 'example.com')).toMatchObject({
-      available: true,
-    });
-    expect(calls.map((call) => call.url)).toEqual([
-      'http://127.0.0.1:13002/v1/me/mailboxes',
-      'http://127.0.0.1:13002/v1/me/mailboxes/availability?localPart=Ewa&domain=example.com',
-    ]);
+    expect(calls.map((call) => call.url)).toEqual(['http://127.0.0.1:13002/v1/me/mailboxes']);
     expect(calls.every((call) => call.authorization === 'Bearer user-token')).toBe(true);
   });
 
-  it('creates a mailbox with the person token only, without any other account service', async () => {
-    const { context, sessionId, calls } = await setup(() => Response.json(mailbox, { status: 201 }));
-    expect(await createMailbox(context, sessionId, { localPart: 'ewa', domain: 'example.com' })).toEqual(
-      mailbox,
-    );
-    expect(calls).toEqual([
-      {
-        url: 'http://127.0.0.1:13002/v1/me/mailboxes',
-        method: 'POST',
-        authorization: 'Bearer user-token',
-        body: { localPart: 'ewa', domain: 'example.com' },
-      },
-    ]);
+  it('has no way to create a mailbox or to check an address: the account is the mailbox', async () => {
+    const module = await import('./mailboxes');
+    expect('createMailbox' in module).toBe(false);
+    expect('checkAvailability' in module).toBe(false);
   });
 
   it('turns problems of the control plane into errors and requires a session', async () => {
@@ -111,17 +86,13 @@ describe('Account Center mailboxes', () => {
         { status: 409 },
       ),
     );
-    const failure = await createMailbox(context, sessionId, { localPart: 'x', domain: 'example.com' }).catch(
-      (error: unknown) => error,
-    );
+    const failure = await listMailboxes(context, sessionId).catch((error: unknown) => error);
     expect(failure).toBeInstanceOf(CenterError);
     expect(failure).toMatchObject({ status: 409, code: 'mailbox-limit', details: { limit: 3 } });
     await expect(listMailboxes(context, undefined)).rejects.toMatchObject({ status: 401 });
     await sessions.destroy(sessionId);
     await expect(listMailboxes(context, sessionId)).rejects.toMatchObject({ status: 401 });
-    await expect(createMailbox(context, 'nope', { localPart: 'x', domain: 'y.pl' })).rejects.toMatchObject({
-      status: 401,
-    });
+    await expect(listMailboxes(context, 'nope')).rejects.toMatchObject({ status: 401 });
   });
 
   it('reports responses without problem details and unexpected failures', async () => {

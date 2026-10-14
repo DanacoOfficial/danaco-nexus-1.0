@@ -85,6 +85,10 @@ describe('composer', () => {
           calls.push({ name: 'updateEmails', args });
           return Promise.resolve({} as never);
         },
+        destroyEmails: (...args: unknown[]) => {
+          calls.push({ name: 'destroyEmails', args });
+          return Promise.resolve({} as never);
+        },
       },
     };
   }
@@ -94,7 +98,7 @@ describe('composer', () => {
 
   it('replaces the previous draft on every save', async () => {
     const fake = api();
-    const composer = new Composer(fake.api, { drafts: 'drafts', sent: 'sent' }, () => now);
+    const composer = new Composer(fake.api, { drafts: 'drafts', sent: 'sent' }, {}, () => now);
     await composer.saveDraft(draft);
     await composer.saveDraft(draft);
     expect(fake.calls[1]?.args[2]).toBe('d1');
@@ -103,12 +107,16 @@ describe('composer', () => {
 
   it('holds the message for the undo window, cancels it and returns it to drafts', async () => {
     const fake = api();
-    const composer = new Composer(fake.api, { drafts: 'drafts', sent: 'sent' }, () => now);
+    const composer = new Composer(fake.api, { drafts: 'drafts', sent: 'sent' }, {}, () => now);
     const { submissionId, releaseAt } = await composer.send(draft, 'i1');
     expect(releaseAt.getTime() - now.getTime()).toBe(UNDO_SECONDS * 1000);
     expect(fake.calls.find((call) => call.name === 'submit')?.args[0]).toMatchObject({
       emailId: 'd1',
-      sendAt: { from: 'jan@example.com', recipients: ['anna@example.com', 'ukryty@example.com'] },
+      sendAt: {
+        holdForSeconds: UNDO_SECONDS,
+        from: 'jan@example.com',
+        recipients: ['anna@example.com', 'ukryty@example.com'],
+      },
     });
     expect(composer.savedDraft).toBeNull();
     expect(await composer.undo(submissionId)).toBe(true);
@@ -130,7 +138,65 @@ describe('composer', () => {
       later,
     );
     expect(releaseAt).toBe(later);
+    expect(fake.calls.find((call) => call.name === 'submit')?.args[0]).toMatchObject({
+      sendAt: { at: later },
+    });
     fake.refuseCancel();
     expect(await composer.undo('s1')).toBe(false);
+  });
+
+  it('uses the configured undo window and sends at once when it is zero', async () => {
+    const fake = api();
+    const long = new Composer(fake.api, { drafts: 'drafts', sent: 'sent' }, { undoSeconds: 30 }, () => now);
+    const { releaseAt } = await long.send(draft, 'i1');
+    expect(releaseAt.getTime() - now.getTime()).toBe(30_000);
+    expect(long.canUndo).toBe(true);
+
+    const instant = new Composer(fake.api, { drafts: 'drafts', sent: 'sent' }, { undoSeconds: 0 }, () => now);
+    await instant.send(draft, 'i1');
+    const submits = fake.calls.filter((call) => call.name === 'submit');
+    expect(submits[1]?.args[0]).not.toHaveProperty('sendAt');
+    expect(instant.canUndo).toBe(false);
+  });
+
+  it('continues an opened draft and deletes it on discard', async () => {
+    const fake = api();
+    const composer = new Composer(fake.api, { drafts: 'drafts', sent: 'sent' }, { draftId: 'old' });
+    expect(composer.savedDraft).toBe('old');
+    await composer.saveDraft(draft);
+    expect(fake.calls[0]?.args[2]).toBe('old');
+    await composer.discard();
+    expect(fake.calls.at(-1)).toMatchObject({ name: 'destroyEmails', args: [['d1']] });
+    expect(composer.savedDraft).toBeNull();
+    await composer.discard();
+    expect(fake.calls.filter((call) => call.name === 'destroyEmails')).toHaveLength(1);
+  });
+});
+
+describe('compose options', () => {
+  it('passes reply-to, importance, read receipt and inline pictures to the draft', () => {
+    const check = checkCompose(
+      {
+        ...fields,
+        replyTo: 'Biuro <biuro@example.com>',
+        importance: 'high',
+        readReceipt: true,
+        inlineImages: [{ blobId: 'b2', type: 'image/png', name: 'a.png', size: 3, cid: 'c1@x' }],
+      },
+      identities,
+    );
+    expect(check.draft).toMatchObject({
+      replyTo: [{ name: 'Biuro', email: 'biuro@example.com' }],
+      importance: 'high',
+      readReceipt: true,
+      inlineImages: [{ cid: 'c1@x' }],
+    });
+  });
+
+  it('refuses an invalid reply-to address', () => {
+    expect(checkCompose({ ...fields, replyTo: 'nie-adres' }, identities)).toMatchObject({
+      problem: 'invalid-recipients',
+      invalid: ['nie-adres'],
+    });
   });
 });

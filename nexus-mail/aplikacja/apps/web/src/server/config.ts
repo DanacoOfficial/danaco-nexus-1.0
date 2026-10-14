@@ -10,7 +10,7 @@ export const WebConfigSchema = z.object({
   OIDC_CLIENT_ID: z.string().min(1).default('nexus-mail-web'),
   /** Control plane exchanging the Home token for a token of the mail server (ADR-0031). */
   CONTROL_PLANE_URL: z.url(),
-  /** Account Center, where a person without a mailbox creates one. */
+  /** Account Center: the settings of the mailbox (addresses, aliases, groups). It no longer creates mailboxes (decision 34). */
   ACCOUNT_CENTER_URL: z.url(),
   /** Base URL of Stalwart's HTTP listener reachable from the server (JMAP). */
   JMAP_URL: z.url(),
@@ -22,6 +22,13 @@ export const WebConfigSchema = z.object({
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
   /** Base URL of the assistant service (ADR-0024); without it the webmail offers no assistant. */
   ASSISTANT_URL: z.url().optional(),
+  /** Public host of the mail server for programs outside Nexus (IMAP, SMTP, CalDAV, CardDAV); default `mail.` plus the mailbox domain. */
+  MAIL_PUBLIC_HOST: z.string().min(3).optional(),
+  /**
+   * Service token of the webmail for the booking routes of the control plane (`BOOKING_SERVICE_TOKEN` or
+   * `BOOKING_SERVICE_TOKEN_FILE`, ADR-0076); without it booking pages are not offered.
+   */
+  BOOKING_SERVICE_TOKEN: z.string().min(16).optional(),
 });
 
 export type WebConfig = z.output<typeof WebConfigSchema>;

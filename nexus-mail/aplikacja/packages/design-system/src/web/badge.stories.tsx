@@ -1,0 +1,42 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { ThemeGrid } from '../test-support/theme-grid.js';
+import { Badge, CountBadge } from './badge.js';
+
+const meta = {
+  title: 'Web/Badge',
+  component: Badge,
+  args: { children: 'Nowe', tone: 'accent' },
+  argTypes: {
+    tone: { control: 'inline-radio', options: ['neutral', 'accent', 'success', 'warning', 'danger'] },
+  },
+} satisfies Meta<typeof Badge>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+function Tones() {
+  return (
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+      <Badge>Szkic</Badge>
+      <Badge tone="accent">Nowe</Badge>
+      <Badge tone="success">Dostarczono</Badge>
+      <Badge tone="warning">Opóźnione</Badge>
+      <Badge tone="danger">Odrzucono</Badge>
+      <CountBadge count={3} label="nieprzeczytane wiadomości" />
+      <CountBadge count={240} label="nieprzeczytanych wiadomości" />
+      <CountBadge count={0} label="nieprzeczytanych wiadomości" />
+    </div>
+  );
+}
+
+export const Tone: Story = { render: () => <Tones /> };
+
+export const AllThemes: Story = {
+  render: () => (
+    <ThemeGrid>
+      <Tones />
+    </ThemeGrid>
+  ),
+};

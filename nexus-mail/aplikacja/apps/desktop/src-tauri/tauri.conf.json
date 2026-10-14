@@ -4,16 +4,109 @@
   "version": "0.1.0",
   "identifier": "pl.danaco-core.nexus-mail",
   "build": {
-    "frontendDist": "placeholder"
+    "frontendDist": "../dist",
+    "devUrl": "http://127.0.0.1:13107",
+    "beforeDevCommand": "pnpm run ui:dev",
+    "beforeBuildCommand": "pnpm run ui:build"
   },
   "app": {
     "windows": [],
     "security": {
-      "csp": null
+      "capabilities": ["interface"],
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self'",
+        "style-src-elem": "'self' 'unsafe-inline'",
+        "style-src-attr": "'unsafe-inline'",
+        "img-src": "'self' data: nmimg: http://nmimg.localhost",
+        "font-src": "'self' data:",
+        "connect-src": "ipc: http://ipc.localhost",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'",
+        "frame-ancestors": "'none'"
+      },
+      "devCsp": {
+        "default-src": "'self'",
+        "script-src": "'self' 'unsafe-inline'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: nmimg: http://nmimg.localhost",
+        "connect-src": "ipc: http://ipc.localhost ws://127.0.0.1:13107 http://127.0.0.1:13107",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'"
+      }
     }
   },
   "bundle": {
-    "active": false,
-    "icon": ["icons/icon.png"]
+    "active": true,
+    "targets": ["deb", "appimage", "msi", "dmg"],
+    "createUpdaterArtifacts": true,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "publisher": "Danaco Holding Group Sp. z o.o.",
+    "copyright": "© 2025–2026 Danaco Holding Group Sp. z o.o.",
+    "category": "Productivity",
+    "shortDescription": "Poczta, kalendarz, zadania, kontakty i notatki Nexus Mail",
+    "longDescription": "Nexus Mail na komputer: poczta, kalendarz, zadania, kontakty i notatki konta Nexus, z powiadomieniami w zasobniku systemowym i obsługą linków mailto: oraz plików .eml i .ics.",
+    "fileAssociations": [
+      {
+        "ext": ["eml"],
+        "name": "Wiadomość e-mail",
+        "description": "Wiadomość e-mail",
+        "mimeType": "message/rfc822",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["ics"],
+        "name": "Zaproszenie do kalendarza",
+        "description": "Zaproszenie lub wydarzenie kalendarza",
+        "mimeType": "text/calendar",
+        "role": "Viewer"
+      }
+    ],
+    "linux": {
+      "deb": {
+        "section": "mail",
+        "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0", "libayatana-appindicator3-1"],
+        "desktopTemplate": "nexus-mail.desktop"
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    },
+    "windows": {
+      "wix": {
+        "language": "pl-PL"
+      },
+      "signCommand": {
+        "cmd": "node",
+        "args": ["scripts/sign-windows.mjs", "%1"]
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "hardenedRuntime": true
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["mailto", "pl.danaco-core.nexus-mail"]
+      }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEI5NkM2MEUwRUMxMzFDMEEKUldRS0hCUHM0R0JzdVlmL1RlN0U4VmFQNkU4dHFEdkRRcHRML2xZL25kZVA4L0xrUjFDZ24xRWwK",
+      "endpoints": [
+        "https://poczta.danaco-nexus.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}"
+      ]
+    }
   }
 }

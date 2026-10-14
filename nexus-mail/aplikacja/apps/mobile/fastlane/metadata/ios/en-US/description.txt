@@ -1,0 +1,30 @@
+Nexus Mail is the mail of your Nexus account on your phone. You sign in with your Nexus account, and your messages, events, tasks, contacts and notes are the same as in the browser and on the desktop.
+
+Mail
+• folders, threads, search and selecting several messages at once
+• swiping a message right archives it, swiping left deletes it
+• the reader shows content cleaned by the server; remote images load only after you allow them
+• a full composer with attachments, drafts and undo send
+• sharing from other apps starts a new message
+
+Calendar, tasks, contacts and notes
+• a month calendar with the events of the chosen day, repeating events and replies to invitations
+• tasks with due dates and priorities
+• contacts with address suggestions while you write
+• notes saved on your account
+
+Nexus, the mail assistant
+• "Ask Nexus" summarises a thread, suggests a reply and finds dates
+• Nexus sees only the message you ask about and never sends anything for you
+
+Privacy and security
+• notifications only say that mail arrived; they never show the sender or subject
+• fingerprint or face lock when you return to the app
+• signing out removes the account data from the phone
+
+Working offline
+• recent messages are available without a connection
+
+A home screen widget shows the number of unread messages. The app follows the light and dark theme of the system, large fonts and screen readers.
+
+Requires a Nexus account with a Nexus Mail mailbox.

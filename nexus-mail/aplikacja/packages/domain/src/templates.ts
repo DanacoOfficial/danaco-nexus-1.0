@@ -1,0 +1,30 @@
+import { escapeHtml } from './bodies.js';
+
+/** Values a template can refer to as `{{name}}`; unknown names stay as typed. */
+export interface TemplateValues {
+  name?: string;
+  email?: string;
+  recipient?: string;
+  date?: string;
+  subject?: string;
+}
+
+export const TEMPLATE_VARIABLES = ['name', 'email', 'recipient', 'date', 'subject'] as const;
+
+const VARIABLE = /\{\{\s*([a-z]+)\s*\}\}/g;
+
+function fill(source: string, values: TemplateValues, escape: (value: string) => string): string {
+  return source.replace(VARIABLE, (match, key: string) => {
+    const value = (values as Record<string, string | undefined>)[key];
+    return value === undefined ? match : escape(value);
+  });
+}
+
+export function applyTemplateText(text: string, values: TemplateValues): string {
+  return fill(text, values, (value) => value);
+}
+
+/** Values are escaped, so a name with `<` cannot add markup to a message. */
+export function applyTemplateHtml(html: string, values: TemplateValues): string {
+  return fill(html, values, escapeHtml);
+}

@@ -123,6 +123,34 @@ export function dkimRecordText(publicKeyPem: string, algorithm: 'rsa-sha256' | '
   return `v=DKIM1; k=${keyType}; h=sha256; p=${dkimPublicKeyValue(publicKeyPem, algorithm)}`;
 }
 
+/** Fixed SubjectPublicKeyInfo header of an Ed25519 key (RFC 8410), followed by the 32-byte key. */
+const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
+
+/**
+ * Inverse of {@link dkimPublicKeyValue}: the PEM public key of a DKIM key the mail server reports,
+ * either as the bare `p=` value or as the whole TXT text.
+ */
+export function publicKeyPemFromDkim(value: string, algorithm: 'rsa-sha256' | 'ed25519-sha256'): string {
+  const encoded = /(?:^|;)\s*p=([A-Za-z0-9+/=]+)/.exec(value)?.[1] ?? value.trim();
+  const bytes = Buffer.from(encoded, 'base64');
+  const der = algorithm === 'rsa-sha256' ? bytes : Buffer.concat([ED25519_SPKI_PREFIX, bytes]);
+  return createPublicKey({ key: der, format: 'der', type: 'spki' })
+    .export({ type: 'spki', format: 'pem' })
+    .toString();
+}
+
+/**
+ * RFC 7489 §7.1: a domain whose reports go to a mailbox in another domain must be authorized there by a
+ * TXT record at `<domain>._report._dmarc.<reportDomain>`; receivers skip the report without it.
+ */
+export function reportAuthorizationRecord(domain: string, reportDomain: string, ttl = 3600): ZoneRecord {
+  return {
+    record: { type: 'TXT', name: fqdn(`${domain}._report._dmarc.${reportDomain}`), ttl, text: 'v=DMARC1' },
+    purpose: 'dmarc',
+    required: false,
+  };
+}
+
 /** SHA-256 of the certificate's SubjectPublicKeyInfo — TLSA 3 1 1 (DANE-EE, SPKI, SHA-256). */
 export function tlsaSpkiSha256(certificatePem: string): string {
   const certificate = new X509Certificate(certificatePem);
@@ -265,6 +293,7 @@ export function generateMailZone(input: MailZoneInput): ZoneRecord[] {
     'client-discovery',
     false,
   );
+  // Web Key Directory, advanced method: the control plane serves the key files at this host (ADR-0078).
   add({ type: 'CNAME', name: at('openpgpkey'), ttl, target: fqdn(zone.webHost) }, 'client-discovery', false);
 
   if (zone.bimiLogoUrl !== null) {

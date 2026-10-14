@@ -5,14 +5,7 @@ export interface MailboxView {
   address: string;
   domain: string;
   usedBytes: number;
-  quotaBytes: number;
   aliases: string[];
-}
-
-export interface Availability {
-  address: string;
-  available: boolean;
-  reason: string | null;
 }
 
 export interface MailboxContext {
@@ -79,21 +72,6 @@ export async function listMailboxes(
 ): Promise<MailboxView[]> {
   const token = await userToken(context, sessionId);
   return call(context, `${base(context.controlPlaneUrl)}/v1/me/mailboxes`, token);
-}
-
-export async function checkAvailability(
-  context: MailboxContext,
-  sessionId: string | undefined,
-  localPart: string,
-  domain: string,
-): Promise<Availability> {
-  const token = await userToken(context, sessionId);
-  const query = new URLSearchParams({ localPart, domain });
-  return call(
-    context,
-    `${base(context.controlPlaneUrl)}/v1/me/mailboxes/availability?${query.toString()}`,
-    token,
-  );
 }
 
 export interface GroupView {
@@ -186,20 +164,4 @@ export async function setAliases(
     token,
     { method: 'PUT', body: JSON.stringify({ aliases }) },
   );
-}
-
-/**
- * Creates a mailbox for the signed-in person; the control plane makes the first one the address
- * they sign in to mail with (ADR-0022).
- */
-export async function createMailbox(
-  context: MailboxContext,
-  sessionId: string | undefined,
-  input: { localPart: string; domain: string; displayName?: string | undefined },
-): Promise<MailboxView> {
-  const token = await userToken(context, sessionId);
-  return call(context, `${base(context.controlPlaneUrl)}/v1/me/mailboxes`, token, {
-    method: 'POST',
-    body: JSON.stringify(input),
-  });
 }

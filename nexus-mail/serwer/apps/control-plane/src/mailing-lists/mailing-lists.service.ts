@@ -16,6 +16,7 @@ export interface MailingListView {
 }
 
 const recipientSchema = z.email();
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Distribution lists expand on the mail server; their address shares the namespace of
@@ -83,6 +84,7 @@ export class MailingListsService {
         'address-unavailable',
         'Address not available',
         REJECTION_MESSAGES[rejection],
+        { address, reasonCode: rejection },
       );
     }
     if (await this.store.isAddressTaken(address, this.clock())) {
@@ -91,6 +93,7 @@ export class MailingListsService {
         'address-unavailable',
         'Address not available',
         'This address is not available.',
+        { address, reasonCode: 'taken' },
       );
     }
     const recipients = MailingListsService.recipients(input.recipients);
@@ -202,6 +205,9 @@ export class MailingListsService {
     const list = (await this.list(rawDomain)).find((entry) => entry.id === id);
     if (!list) throw new DomainProblem(404, 'list-not-found', 'Mailing list not found');
     await this.stalwart.deleteMailingList(id);
+    // Like a deleted mailbox: the group address stays reserved, so nobody receives mail meant for it.
+    const reusableAfter = new Date(this.clock().getTime() + this.config.ADDRESS_GRACE_DAYS * DAY_MS);
+    await this.store.releaseAddress(list.address, reusableAfter);
     await this.store.audit({ actor, action: 'list.delete', target: list.address });
   }
 }

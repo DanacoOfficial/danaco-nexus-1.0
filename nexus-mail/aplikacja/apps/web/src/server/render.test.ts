@@ -4,8 +4,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { SESSION_COOKIE } from '@nexus-mail/bff';
 import { imageProxy, render } from './handlers';
 import { type MailTokenExchange, NoMailboxError, type OidcClient } from '@nexus-mail/bff';
-import { renderEmail, textToHtml } from './render';
+import { MAX_IMAGE_BYTES } from './image-proxy';
+import { PRINT_LABELS, renderEmail, textToHtml } from './render';
 import { useRuntime } from './runtime';
+import { IMAGE_LINK_SECONDS, signedImageLink, validImageLink } from './signed-image';
 import { type KeyValue, SessionStore } from '@nexus-mail/bff';
 
 const PUBLIC = 'https://mail.example.com';
@@ -25,7 +27,13 @@ class MemoryKv implements KeyValue {
   }
 }
 
-async function setup(email: Record<string, unknown> | null, status = 200) {
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+
+async function setup(
+  email: Record<string, unknown> | null,
+  status = 200,
+  download: Blob | null = new Blob([PNG]),
+) {
   const key = randomBytes(32);
   const sessions = new SessionStore(new MemoryKv(), key, 3600);
   const sessionId = await sessions.create({
@@ -42,9 +50,11 @@ async function setup(email: Record<string, unknown> | null, status = 200) {
   const fetchImpl = ((input: RequestInfo | URL, init?: RequestInit) => {
     requests.push({
       url: String(input),
-      body: JSON.parse(String(init?.body)) as unknown,
+      body: init?.body ? (JSON.parse(String(init.body)) as unknown) : null,
       authorization: new Headers(init?.headers).get('authorization'),
     });
+    if (String(input).includes('/jmap/download/'))
+      return Promise.resolve(download ? new Response(download) : new Response(null, { status: 404 }));
     return Promise.resolve(
       status === 200
         ? Response.json({
@@ -98,7 +108,12 @@ describe('message rendering', () => {
     expect(document.querySelector('p')?.hasAttribute('onclick')).toBe(false);
     const images = document.querySelectorAll('img');
     expect(images[0]?.getAttribute('data-nexus-blocked')).toBe('true');
-    expect(images[1]?.getAttribute('src')).toBe('/jmap/download/a1/b-logo/logo.png?accept=image%2Fpng');
+    // The sandboxed frame sends no session cookie, so inline images arrive embedded.
+    expect(images[1]?.getAttribute('src')).toBe(`data:image/png;base64,${PNG.toString('base64')}`);
+    expect(requests[1]).toMatchObject({
+      url: 'http://127.0.0.1:12080/jmap/download/a1/b-logo/logo.png?accept=image%2Fpng',
+      authorization: 'Bearer at',
+    });
     expect(document.querySelector('meta[name="color-scheme"]')?.getAttribute('content')).toBe('dark');
   });
 
@@ -107,6 +122,36 @@ describe('message rendering', () => {
     const response = await renderEmail('a1', 'e1', true, 'light', context);
     expect(await response.text()).toContain('/api/image-proxy?url=https%3A%2F%2Fcdn.example.com%2Fa.png');
     expect(response.headers.get('x-nexus-blocked-remote')).toBe('0');
+  });
+
+  it('signs proxied image links when it has the link key', async () => {
+    const { context, key } = await setup(htmlEmail);
+    const text = await (await renderEmail('a1', 'e1', true, 'light', { ...context, linkKey: key })).text();
+    const src = new JSDOM(text).window.document.querySelector('img')?.getAttribute('src') ?? '';
+    const query = new URL(src, PUBLIC).searchParams;
+    expect(query.get('url')).toBe('https://cdn.example.com/a.png');
+    expect(validImageLink(key, query)).toBe(true);
+  });
+
+  it('keeps the download link for inline images it cannot or may not embed', async () => {
+    const failed = await setup(htmlEmail, 200, null);
+    const html = await (await renderEmail('a1', 'e1', false, 'light', failed.context)).text();
+    expect(html).toContain('/bff/jmap/download/a1/b-logo/logo.png?accept=image%2Fpng');
+    const huge = await setup(htmlEmail, 200, new Blob([new Uint8Array(MAX_IMAGE_BYTES + 1)]));
+    expect(await (await renderEmail('a1', 'e1', false, 'light', huge.context)).text()).not.toContain(
+      'data:image/png',
+    );
+    // Parts that are not images, or that the HTML never references, are not downloaded.
+    const unreferenced = await setup({
+      ...htmlEmail,
+      attachments: [
+        { partId: '4', blobId: 'b-doc', type: 'application/pdf', cid: '<logo>', name: 'a.pdf' },
+        { partId: '5', blobId: 'b-x', type: 'image/png', cid: '<other>', name: 'x.png' },
+        { partId: '6', blobId: 'b-y', type: 'image/png', cid: null, name: 'y.png' },
+      ],
+    });
+    await renderEmail('a1', 'e1', false, 'light', unreferenced.context);
+    expect(unreferenced.requests.filter((request) => request.url.includes('/jmap/download/'))).toEqual([]);
   });
 
   it('renders plain-text messages with links and escapes markup', async () => {
@@ -140,7 +185,10 @@ describe('message rendering', () => {
       attachments: [{ partId: '3', blobId: 'b-logo', type: 'image/png', cid: '<logo>', name: null }],
     });
     const html = await (await renderEmail('a1', 'e1', false, 'light', unnamed.context)).text();
-    expect(html).toContain('/jmap/download/a1/b-logo/inline?accept=image%2Fpng');
+    expect(html).toContain('data:image/png;base64,');
+    expect(unnamed.requests.map((request) => request.url)).toContain(
+      'http://127.0.0.1:12080/jmap/download/a1/b-logo/inline?accept=image%2Fpng',
+    );
 
     const noValue = await setup({
       bodyValues: {},
@@ -194,6 +242,39 @@ describe('message rendering', () => {
     await expect(renderEmail('a1', 'e1', false, 'light', broken)).rejects.toThrow('valkey');
   });
 
+  it('adds a header and a print script allowed by hash, without the sandbox, for printing', async () => {
+    const { context, requests } = await setup({
+      ...htmlEmail,
+      subject: 'Plan <tygodnia>',
+      from: [{ name: 'Anna', email: 'anna@example.com' }],
+      to: [{ name: null, email: 'jan@example.com' }],
+      cc: [{ name: 'Ewa', email: 'ewa@example.com' }],
+      receivedAt: '2026-10-11T08:00:00Z',
+    });
+    const response = await renderEmail('a1', 'e1', false, 'light', context, PRINT_LABELS.pl);
+    expect(response.status).toBe(200);
+    const sent = requests[0]?.body as { methodCalls: [string, { properties: string[] }, string][] };
+    expect(sent.methodCalls[0]?.[1].properties).toEqual(
+      expect.arrayContaining(['from', 'to', 'cc', 'subject', 'receivedAt']),
+    );
+    const csp = response.headers.get('content-security-policy') ?? '';
+    expect(csp).toMatch(/script-src 'sha256-[A-Za-z0-9+/=]+'/);
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).not.toContain('sandbox');
+    const html = await response.text();
+    expect(html).toContain('window.print()');
+    const document = new JSDOM(html).window.document;
+    expect(document.querySelectorAll('script')).toHaveLength(1);
+    expect(document.querySelector('h1')?.textContent).toBe('Plan <tygodnia>');
+    const header = document.body.textContent;
+    expect(header).toContain('Od: Anna <anna@example.com>');
+    expect(header).toContain('Do: jan@example.com');
+    expect(header).toContain('DW: Ewa <ewa@example.com>');
+    expect(header).toContain('Data: 2026-10-11T08:00:00Z');
+    const english = await renderEmail('a1', 'e1', false, 'light', context, PRINT_LABELS.en);
+    expect(await english.text()).toContain('From:');
+  });
+
   it('is reachable through the route handlers', async () => {
     const { context, key, sessions, sessionId } = await setup(htmlEmail);
     useRuntime({
@@ -207,6 +288,7 @@ describe('message rendering', () => {
       jmapUrl: context.jmapUrl,
       publicOrigin: PUBLIC,
       accountCenterUrl: `${PUBLIC}/skrzynki`,
+      controlPlaneUrl: 'http://127.0.0.1:13002',
       assistantUrl: null,
       fetch: context.fetch,
     });
@@ -215,6 +297,12 @@ describe('message rendering', () => {
       new Request(`${PUBLIC}/api/render?account=a1&email=e1&remote=1&theme=dark`, { headers: { cookie } }),
     );
     expect(rendered.status).toBe(200);
+    const printed = await render(
+      new Request(`${PUBLIC}/api/render?account=a1&email=e1&print=1&lang=en`, { headers: { cookie } }),
+    );
+    expect(printed.status).toBe(200);
+    expect(printed.headers.get('content-security-policy')).toContain('script-src');
+    expect(await printed.text()).toContain('From:');
     const plain = await render(new Request(`${PUBLIC}/api/render`, { headers: { cookie } }));
     expect(plain.status).toBe(200);
     expect((await imageProxy(new Request(`${PUBLIC}/api/image-proxy?url=http://127.0.0.1/x`))).status).toBe(
@@ -227,6 +315,13 @@ describe('message rendering', () => {
         )
       ).status,
     ).toBe(403);
+    // The sandboxed frame has no cookie: a signed link is enough, an expired or altered one is not.
+    const signed = signedImageLink(key, 'http://127.0.0.1/x');
+    expect((await imageProxy(new Request(`${PUBLIC}${signed}`))).status).toBe(403);
+    const expired = signedImageLink(key, 'http://127.0.0.1/x', Date.now() - 2 * IMAGE_LINK_SECONDS * 1000);
+    expect((await imageProxy(new Request(`${PUBLIC}${expired}`))).status).toBe(401);
+    const altered = signed.replace('127.0.0.1', '127.0.0.2');
+    expect((await imageProxy(new Request(`${PUBLIC}${altered}`))).status).toBe(401);
     useRuntime({
       auth: {
         oidc: context.oidc,
@@ -238,8 +333,27 @@ describe('message rendering', () => {
       jmapUrl: context.jmapUrl,
       publicOrigin: PUBLIC,
       accountCenterUrl: `${PUBLIC}/skrzynki`,
+      controlPlaneUrl: 'http://127.0.0.1:13002',
       assistantUrl: null,
     });
     expect(typeof render).toBe('function');
+  });
+});
+
+describe('signed image links', () => {
+  it('accept only complete, unexpired signatures of the same URL', () => {
+    const key = randomBytes(32);
+    const query = new URL(signedImageLink(key, 'https://cdn.example.com/a.png'), PUBLIC).searchParams;
+    expect(validImageLink(key, query)).toBe(true);
+    expect(validImageLink(randomBytes(32), query)).toBe(false);
+    for (const missing of ['url', 'sig', 'exp']) {
+      const partial = new URLSearchParams(query);
+      partial.delete(missing);
+      expect(validImageLink(key, partial)).toBe(false);
+    }
+    const short = new URLSearchParams(query);
+    short.set('sig', 'x');
+    expect(validImageLink(key, short)).toBe(false);
+    expect(validImageLink(key, query, Date.now() + 2 * IMAGE_LINK_SECONDS * 1000)).toBe(false);
   });
 });

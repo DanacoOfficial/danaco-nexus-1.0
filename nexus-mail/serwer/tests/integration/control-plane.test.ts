@@ -60,6 +60,8 @@ describe('control plane with Stalwart', () => {
         dns: () => Promise.resolve([]),
         clock: () => new Date(),
         verifyAccessToken: () => Promise.resolve(null),
+        verifyLogoutToken: () => Promise.resolve(null),
+        probeCertificate: () => Promise.reject(new Error('no TLS endpoint in this test')),
         home: new FakeHome(),
       },
       false,
@@ -115,9 +117,6 @@ describe('control plane with Stalwart', () => {
     const aliases = await call('PUT', `/v1/mailboxes/${id}/aliases`, { aliases: [aliasPart] });
     expect(aliases.body['aliases']).toEqual([`${aliasPart}@example.com`]);
     expect((await admin.account(id))?.aliases.map((alias) => alias.name)).toEqual([aliasPart]);
-
-    const keys = await admin.lookupKeys('new-accounts');
-    expect(keys.map((key) => key.key)).toContain(`${localPart}@example.com`);
   });
 
   it('records signed delivery events from the Stalwart webhook as message trace', async () => {

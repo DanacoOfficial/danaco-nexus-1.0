@@ -1,7 +1,9 @@
 // Creates the API key of the control plane on the server in recovery mode and writes its secret to the
-// credentials volume, which the control plane mounts read-only as STALWART_API_KEY_FILE (mode 0644: only
-// the initialiser and the control plane mount that volume, and they run as different users).
-// A fresh key every run: applying the plan may remove keys the plan does not know.
+// credentials volume, which the control plane mounts read-only as STALWART_API_KEY_FILE (mode 0644 by default:
+// only the initialiser and the control plane mount that volume, and they run as different users; the host
+// stages set API_KEY_FILE_MODE=640 and give the control plane read access through an ACL).
+// init.sh calls it on the first run, before the mail-token directory becomes the default, and again only
+// when the file is gone; later plans leave the accounts' credentials, so the key survives them.
 // Recovery mode admits only the recovery administrator, which has no account of its own, so the key is
 // created in the account of the plan's `administrator` (the `accountId` of the call).
 import { writeFileSync } from 'node:fs';
@@ -28,5 +30,11 @@ const secret = result.created?.new?.secret;
 if (typeof secret !== 'string') {
   throw new Error(`Stalwart did not create the API key: ${JSON.stringify(result.notCreated ?? {})}`);
 }
-writeFileSync(target, secret, { mode: 0o644 });
+// API_KEY_FILE_MODE (octal, default 644 for a named volume read by another uid) lets a host stage write 0640
+// and grant the reader through an ACL of the directory.
+const mode = Number.parseInt(process.env.API_KEY_FILE_MODE ?? '644', 8);
+if (!Number.isInteger(mode) || mode < 0 || mode > 0o777) {
+  throw new Error('API_KEY_FILE_MODE must be an octal file mode');
+}
+writeFileSync(target, secret, { mode });
 process.stdout.write('stalwart-init: control plane API key written\n');

@@ -1,0 +1,130 @@
+# Nexus Mail — Model zagrożeń STRIDE
+
+| | |
+|---|---|
+| **Produkt** | Nexus Mail |
+| **Rodzaj** | Poczta e-mail platformy Nexus 1.0 |
+| **Opis** | Nexus Mail jest pocztą e-mail platformy Nexus 1.0 z kalendarzem, kontaktami, zadaniami i notatkami: serwerem poczty, aplikacjami web, desktop i mobile oraz asystentem Nexusa. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | Nexus 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Model zagrożeń STRIDE |
+| **Klasa dokumentu** | Stan wdrożenia |
+| **Odbiorcy** | deweloper · Operator |
+| **Przeznaczenie** | Zestawia zagrożenia dla granic zaufania Nexus Mail według modelu STRIDE wraz z kontrolami i ryzykami otwartymi. |
+| **Zakres** | webmail, Account Center i portal, konta i tokeny, płaszczyzna sterowania i Stalwart, asystent, łańcuch dostaw, ryzyka otwarte |
+| **Poza zakresem** | wyniki skanów — [Bezpieczeństwo](README.md); macierz wymagań — [ASVS](asvs-5.0-l2.md) |
+| **Dokument nadrzędny** | [Bezpieczeństwo](README.md) |
+| **Dokumenty powiązane** | [Bezpieczeństwo](README.md) · [ASVS](asvs-5.0-l2.md) · [Architektura](../architektura/README.md) |
+| **Źródła normatywne** | kod w `serwer/`, `asystent/`, `administracja/`, `aplikacja/` · [Rejestr decyzji](../adr/README.md) |
+| **Zasada nadrzędna** | Kontrola oznaczona jako wdrożona musi mieć dowód w kodzie albo teście. |
+
+---
+
+## Spis treści
+
+1. [Granice zaufania](#1-granice-zaufania)
+2. [Webmail, Account Center, portal administratora (BFF Next.js)](#2-webmail-account-center-portal-administratora-bff-nextjs)
+3. [Konta i tokeny (Nexus Home, OIDC)](#3-konta-i-tokeny-nexus-home-oidc)
+4. [Płaszczyzna sterowania i Stalwart](#4-płaszczyzna-sterowania-i-stalwart)
+5. [Asystent](#5-asystent)
+6. [Łańcuch dostaw i repozytoria](#6-łańcuch-dostaw-i-repozytoria)
+7. [Ryzyka otwarte](#7-ryzyka-otwarte)
+
+---
+
+## 1. Granice zaufania
+
+Stan: 2026-10-12 (pierwsza wersja 2026-09-30). Granice zaufania: Internet ↔ Caddy (TLS) ↔ usługi na 127.0.0.1 i w sieci wewnętrznej; przeglądarka ↔ BFF; asystent ↔ asystent Nexusa;
+Stalwart ↔ inne serwery SMTP; Nexus Home ↔ control-plane (pętla zwrotna).
+Oznaczenia: **W** — wdrożone i przetestowane, **P** — planowane, **R** — ryzyko przyjęte z uzasadnieniem.
+
+---
+
+## 2. Webmail, Account Center, portal administratora (BFF Next.js)
+
+| | Zagrożenie | Kontrola |
+|---|---|---|
+| S | kradzież sesji, podszycie się pod stronę | ciasteczko `__Host-`, HttpOnly, Secure, SameSite=Lax; sesja po stronie serwera, szyfrowana AES-256-GCM z pełnym znacznikiem (W, [ADR-0021](../adr/0021-uwierzytelnianie-klientow-web.md)); PKCE, `state` i `nonce` (W) |
+| T | CSRF zmieniający dane | `x-requested-with: nexus` i zgodny `Origin` dla każdej zmiany stanu (W, `crossSiteRejected`) |
+| R | zaprzeczenie działań administratora | audyt w płaszczyźnie sterowania i admin-api, także odmów (W, [ADR-0025](../adr/0025-panel-administratora-rbac.md)) |
+| I | wyciek tokenów do JavaScriptu, XSS z treści poczty | tokeny tylko na serwerze (W); HTML poczty: DOMPurify, ramka w piaskownicy z CSP, pośrednik obrazów (W, [ADR-0020](../adr/0020-renderowanie-html.md)); CSP z nonce i `strict-dynamic` (W) |
+| D | zalew żądań | limity płaszczyzny sterowania, admin-api, BFF i asystenta (W, [ADR-0081](../adr/0081-limity-tempa-zadan-i-adres-klienta.md)); limity na brzegu w Caddy (P) |
+| E | eskalacja w portalu | macierz RBAC z testem wszystkich par, organizacja celu z danych celu, test end-to-end odmowy (W, [ADR-0025](../adr/0025-panel-administratora-rbac.md)) |
+
+---
+
+## 3. Konta i tokeny (Nexus Home, OIDC)
+
+Konta, hasła, drugi składnik i passkeys należą do Nexus Home ([ADR-0031](../adr/0031-konta-nexus-home.md)); Nexus Mail jest klientem OIDC i wystawia krótki token serwera poczty.
+
+| | Zagrożenie | Kontrola |
+|---|---|---|
+| S | przejęcie konta | logowanie przez Home (zakres Home: hasło i drugi składnik); token Home sprawdzany (wystawca, odbiorca, zakres, klient) przy każdym żądaniu (W) |
+| T | podmiana tokenu | token poczty ES256 z JWKS, krótki czas życia 5 minut, unieważnienie przez wylogowanie zwrotne (W, [ADR-0040](../adr/0040-wylogowanie-z-nexus-home.md)) |
+| R | brak śladu logowań | dziennik niepowodzeń i blokad serwera poczty (W, [ADR-0093](../adr/0093-dziennik-bezpieczenstwa-serwera-poczty.md)); ślad logowań kont w Home |
+| I | tokeny o zbyt szerokim zasięgu | odbiorca `nexus-mail` i zakres `nexus.mail`; token usługowy webmaila dla stron rezerwacji otwiera tylko jedną trasę (W, [ADR-0076](../adr/0076-poswiadczenie-stron-rezerwacji.md)) |
+| D | zgadywanie i zalew żądań | limity 429 po osobie i po adresie klienta (W, [ADR-0081](../adr/0081-limity-tempa-zadan-i-adres-klienta.md)); captcha przy rejestracji jest w Nexus Home, a Mail nie ma samoobsługowego zakładania skrzynek ([ADR-0104](../adr/0104-wycofanie-captchy-i-samoobslugi-skrzynek.md)); poczta bez limitów planu, zostają zabezpieczenia API i protokołu ([ADR-0101](../adr/0101-poczta-bez-limitow-planu.md)) |
+| E | zakresy administracyjne dla zwykłych kont | trasy administracyjne tylko z tokenem usługi; portal z macierzą RBAC (W, [ADR-0025](../adr/0025-panel-administratora-rbac.md)) |
+| E | podszycie się pod Nexus Home na trasach usługowych | token i sekret w plikach (`HOME_SERVICE_TOKENS`, `HOME_EVENT_SECRETS`), porównanie odporne na czas, trasy tylko po pętli zwrotnej, osobny licznik błędnych prób (W, [ADR-0100](../adr/0100-skrzynka-osobista-zaklada-home.md)) |
+
+---
+
+## 4. Płaszczyzna sterowania i Stalwart
+
+| | Zagrożenie | Kontrola |
+|---|---|---|
+| S | podszycie się pod nadawcę domeny | DKIM RSA i Ed25519 z rotacją, SPF, DMARC, MTA-STS, TLS-RPT (W) |
+| S | fałszywe webhooki | podpis HMAC webhooków Stalwarta (W) |
+| T | otwarty przekaźnik (open relay) | przekazanie tylko po uwierzytelnieniu (test — [open-relay](skany/open-relay.md)) |
+| I | przechwycenie poczty w transporcie | TLS 1.2 i 1.3 na wszystkich listenerach (test — [testssl](skany/testssl.md)), MTA-STS (W) |
+| D | zalew webhooków | limit ciała 8 MB, błędy parsera jako 4xx (W) |
+| E | usługa z nadmiernymi uprawnieniami | tokeny usług (`SERVICE_TOKENS`) i zakres `mail:admin`; klucz API Stalwarta tylko w płaszczyźnie sterowania (W) |
+
+---
+
+## 5. Asystent
+
+| | Zagrożenie | Kontrola |
+|---|---|---|
+| T | prompt injection w poczcie | treść jako dane w ogranicznikach z losowym znacznikiem, zamknięty schemat akcji, akcje po potwierdzeniu, korpus prób w testach, test end-to-end (W, [ADR-0073](../adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md)) |
+| I | wyciek poczty do asystenta | tylko na jawne żądanie, rozmowa bez zapisu w asystencie Nexusa, treść jako dane (W) |
+| I | treść w logach | logi zawierają tylko rozmiary i wynik (W, sprawdzone w teście end-to-end) |
+| D | przeciążenie | limit na użytkownika, limit wejścia i wyjścia (W) |
+
+---
+
+## 6. Łańcuch dostaw i repozytoria
+
+| | Zagrożenie | Kontrola |
+|---|---|---|
+| T | przejęty pakiet npm | `minimumReleaseAge` 1 dzień, `blockExoticSubdeps`, `trustPolicy: no-downgrade` z przeglądanymi wyjątkami, lockfile z sumami (W) |
+| T | podmieniony obraz kontenera | obrazy przypięte do skrótu `@sha256` (W, [ADR-0092](../adr/0092-haslo-valkey-i-obrazy-po-skrocie.md)); skany obrazów w bramce wydań za przełącznikiem (W, [ADR-0095](../adr/0095-skany-w-bramce-wydan.md)); nie ma CI ([ADR-0038](../adr/0038-bramka-lokalna-zamiast-ci.md)) |
+| I | sekrety w historii | gitleaks w historii, `.gitleaksignore` z przeglądem (W); czyszczenie `.next/` z historii przed publikacją (P) |
+
+---
+
+## 7. Ryzyka otwarte
+
+| Ryzyko | Stan |
+|---|---|
+| Dysk serwera nie jest szyfrowany | R: decyzja właściciela; poczta jest szyfrowana kluczem osoby na jej życzenie ([ADR-0082](../adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)) |
+| Brak kopii zapasowych | R: decyzja właściciela ([ADR-0034](../adr/0034-bez-helm-terraform-i-kopii.md)) |
+| Szyfrowanie wiadomości OpenPGP i S/MIME w klientach | P |
+| Limity na brzegu (Caddy) i zapora aplikacyjna | P |
+
+---
+
+*Koniec dokumentu. Model zagrożeń STRIDE — Stan wdrożenia, wersja Nexus 1.0, 2026-10-12.*
+
+---
+*Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

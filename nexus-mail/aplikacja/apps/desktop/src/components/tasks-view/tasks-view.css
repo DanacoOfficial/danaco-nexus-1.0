@@ -1,0 +1,36 @@
+.tasks-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--nm-theme-bg-surface);
+}
+
+.tasks-view-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--nm-space-3);
+  padding: var(--nm-space-4) var(--nm-space-5);
+  border-bottom: 1px solid var(--nm-theme-border-default);
+}
+
+.tasks-view-lists {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--nm-space-3);
+  padding: var(--nm-space-3) var(--nm-space-5);
+  border-bottom: 1px solid var(--nm-theme-border-default);
+}
+
+.tasks-view-filter {
+  padding: var(--nm-space-3) var(--nm-space-5);
+}
+
+.tasks-view-list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--nm-space-5) var(--nm-space-5);
+  overflow-y: auto;
+}

@@ -44,20 +44,18 @@ const dkimKeySchema = z.object({
   privateKeyPath: absolutePath,
 });
 
-const systemAccountSchema = z.object({
-  name: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,63}$/),
-  domain: hostname,
-  role: z.enum(['user', 'admin']),
-  passwordVariable: secretVariable,
-});
-
-const throttleSchema = z.object({
-  perHour: z.number().int().positive(),
-  perDay: z.number().int().positive(),
-  newAccountPerDay: z.number().int().positive(),
-  /** Memory lookup list holding addresses of mailboxes created within the probation period. */
-  newAccountList: z.string().regex(/^[a-z][a-z0-9-]*$/),
-});
+const systemAccountSchema = z
+  .object({
+    name: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,63}$/),
+    domain: hostname,
+    role: z.enum(['user', 'admin']),
+    passwordVariable: secretVariable.optional(),
+    /** Host: the plan keeps `{"@plik": path}`, resolved by `deploy/poczta/plan.py`. */
+    passwordFile: absolutePath.optional(),
+  })
+  .refine((account) => (account.passwordVariable === undefined) !== (account.passwordFile === undefined), {
+    message: 'set exactly one of passwordVariable and passwordFile',
+  });
 
 export const PlanEnvironmentSchema = z.object({
   hostname,
@@ -100,10 +98,7 @@ export const PlanEnvironmentSchema = z.object({
       audience: z.string().min(1),
       scopes: z.array(z.string().min(1)).min(1),
       usernameClaim: z.string().min(1),
-      /**
-       * Makes the mail-token directory the default: Stalwart verifies bearer tokens only there. The
-       * administrator's password then stops working; the plan is applied with an API key instead.
-       */
+      /** Default directory: bearer tokens are verified only there; the administrator's password then stops working. */
       defaultDirectory: z.boolean().default(false),
     })
     .nullable(),
@@ -111,8 +106,17 @@ export const PlanEnvironmentSchema = z.object({
     maxMessageSizeBytes: z.number().int().positive(),
     maxRecipients: z.number().int().positive(),
     futureReleaseMaxDays: z.number().int().min(1).max(365),
-    outbound: throttleSchema,
+    /** Whole-server daily cap during IP warm-up. */
+    warmupMessagesPerDay: z.number().int().positive().nullable().default(null),
   }),
+  /** Sieve limits per delivered message (forwarding loops). */
+  sieve: z
+    .object({
+      maxRedirects: z.number().int().min(1).max(20),
+      maxOutMessages: z.number().int().min(1).max(20),
+    })
+    .nullable()
+    .default(null),
   spam: z.object({
     greylistMinutes: z.number().int().min(0),
     scoreSpam: z.number(),
@@ -124,10 +128,25 @@ export const PlanEnvironmentSchema = z.object({
     rulesUrl: z.url().nullable(),
   }),
   systemAccounts: z.array(systemAccountSchema),
+  /**
+   * Whether the plan sets the passwords of the system accounts. Once a mail-token directory is the default,
+   * Stalwart treats every account as external and refuses their credentials, so later applies leave them
+   * (and the API keys and app passwords stored with them) untouched.
+   */
+  accountCredentials: z.boolean().default(true),
   logDirectory: absolutePath,
   logLevel: z.enum(['error', 'warn', 'info', 'debug', 'trace']),
   /** Networks allowed to send PROXY protocol headers (reverse proxy in front of the listeners). */
   proxyTrustedNetworks: z.array(z.string()).default([]),
+  /**
+   * The web listeners are reached only through a gateway that writes the client address into `X-Forwarded-For`
+   * (`Http.useXForwarded`). Without it the mail server sees every web client as the gateway, so blocks after
+   * failed sign-ins and the allowed addresses of an account apply to the gateway. Never set it when the
+   * listener can be reached directly from outside.
+   */
+  forwardedHeaders: z.boolean().default(false),
+  /** Users may store a public key and have their mail encrypted at rest with it (`Email.encryptAtRest`, ADR-0082). */
+  encryptionAtRest: z.boolean().default(false),
 });
 
 export type PlanEnvironment = z.infer<typeof PlanEnvironmentSchema>;
@@ -168,7 +187,8 @@ export function parsePlanEnvironment(input: unknown): PlanEnvironment {
   if (env.domains.some((domain) => domain.directory === 'oidc') && env.oidc === null) {
     issues.push('oidc: required when any domain uses the oidc directory');
   }
-  for (const required of ['smtp', 'submissions', 'imaps', 'https', 'http'] as const) {
+  // No `https`: behind a gateway, web TLS ends there.
+  for (const required of ['smtp', 'submissions', 'imaps', 'http'] as const) {
     if (!(required in env.listeners)) issues.push(`listeners: ${required} is required`);
   }
   if (issues.length > 0) throw new PlanEnvironmentError(issues);

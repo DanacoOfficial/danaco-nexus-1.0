@@ -6,27 +6,31 @@
       "surface": { "$value": "{color.midnight.900}" },
       "raised": { "$value": "{color.midnight.850}" },
       "subtle": { "$value": "{color.midnight.850}" },
-      "selected": { "$value": "{color.violet.900}" },
-      "hover": { "$value": "{color.midnight.800}" }
+      "selected": { "$value": "{color.teal.900}" },
+      "hover": { "$value": "{color.midnight.800}" },
+      "scrim": { "$value": "{color.scrim.dark}" },
+      "dangerSubtle": { "$value": "{color.red.900}" },
+      "successSubtle": { "$value": "{color.green.900}" },
+      "warningSubtle": { "$value": "{color.amber.900}" }
     },
     "text": {
       "primary": { "$value": "{color.midnight.50}" },
       "secondary": { "$value": "{color.midnight.200}" },
       "tertiary": { "$value": "{color.midnight.300}" },
-      "accent": { "$value": "{color.violet.200}" },
+      "accent": { "$value": "{color.teal.200}" },
       "danger": { "$value": "{color.red.300}" },
       "success": { "$value": "{color.green.300}" },
       "warning": { "$value": "{color.amber.300}" }
     },
     "accent": {
-      "fill": { "$value": "{color.violet.400}" },
-      "fillHover": { "$value": "{color.violet.300}" },
+      "fill": { "$value": "{color.teal.400}" },
+      "fillHover": { "$value": "{color.teal.300}" },
       "onFill": { "$value": "{color.midnight.950}" }
     },
     "border": {
       "default": { "$value": "{color.midnight.800}" },
       "strong": { "$value": "{color.midnight.300}" },
-      "focus": { "$value": "{color.violet.200}" }
+      "focus": { "$value": "{color.teal.200}" }
     }
   }
 }

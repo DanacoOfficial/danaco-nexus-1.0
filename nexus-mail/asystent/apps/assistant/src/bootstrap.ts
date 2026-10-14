@@ -1,11 +1,12 @@
 import type { INestApplication, LoggerService } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { ModelGateway, RateLimiter } from '@nexus-mail/model-gateway';
 import { AppModule, type AssistantDependencies } from './app.module.js';
 import { tokenVerifier } from './auth.js';
 import type { AppConfig } from './config.js';
-import { providerChain } from './providers.js';
+import { NexusAssistantClient } from './nexus-assistant.js';
+import { ProblemFilter } from './problem.js';
+import { RateLimiter } from './rate-limit.js';
 
 type Write = (line: string) => void;
 
@@ -45,14 +46,11 @@ export class JsonLogger implements LoggerService {
   }
 }
 
-export function productionDependencies(
-  config: AppConfig,
-  environment: Record<string, string | undefined>,
-  logger: JsonLogger,
-): AssistantDependencies {
+export function productionDependencies(config: AppConfig, logger: JsonLogger): AssistantDependencies {
   return {
-    gateway: new ModelGateway(providerChain(config, environment), (call) => {
-      logger.log({ event: 'assistant.provider', ...call });
+    assistant: new NexusAssistantClient({
+      baseUrl: config.NEXUS_API_URL,
+      timeoutMs: config.NEXUS_ASSISTANT_TIMEOUT_MS,
     }),
     limiter: new RateLimiter(config.RATE_LIMIT_BURST, config.RATE_LIMIT_PER_MINUTE),
     verify: tokenVerifier(config),
@@ -72,6 +70,7 @@ export async function createApp(
     bodyParser: false,
   });
   app.useBodyParser('json', { limit: '2mb' });
+  app.useGlobalFilters(new ProblemFilter());
   app.disable('x-powered-by');
   return app;
 }

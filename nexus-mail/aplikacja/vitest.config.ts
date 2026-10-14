@@ -11,6 +11,8 @@ export default defineConfig({
       '@nexus-mail/domain': source('domain'),
       '@nexus-mail/sync': source('sync'),
       '@nexus-mail/bff': source('bff'),
+      '@nexus-mail/i18n': source('i18n'),
+      '@nexus-mail/client-core': source('client-core'),
     },
   },
   test: {
@@ -21,6 +23,7 @@ export default defineConfig({
           name: 'unit',
           include: ['packages/*/src/**/*.test.{ts,tsx}', 'apps/*/src/**/*.test.{ts,tsx}'],
           environment: 'node',
+          setupFiles: ['./tests/setup/match-media.ts'],
         },
       },
       {
@@ -42,8 +45,17 @@ export default defineConfig({
         '**/*.stories.{ts,tsx}',
         '**/test-support/**',
         '**/index.ts',
-        'apps/*/src/app/**',
-        'apps/*/src/proxy.ts',
+        // Routes of the Next.js applications: thin wrappers over `src/server/**` and the BFF package, which are measured;
+        // the pages are exercised end to end by Playwright (`tests/e2e`, docs: dokumentacja/testy-e2e.md).
+        'apps/web/src/app/**',
+        'apps/account-center/src/app/**',
+        'apps/admin/src/app/**',
+        // Screens of the mobile app (expo-router) need a device runtime. Their logic is in `packages/client-core`
+        // (measured, ADR-0087) and the screens are covered by the Maestro flows in `apps/mobile/.maestro`, listed in
+        // dokumentacja/testy-e2e.md. The exclusion is kept deliberately, not forgotten.
+        'apps/mobile/src/app/**',
+        // The proxies of Account Center and the portal have tests; the webmail's has none yet.
+        'apps/web/src/proxy.ts',
       ],
       thresholds: { lines: 95, branches: 95, functions: 95, statements: 95 },
       reporter: ['text-summary', 'lcov', 'json-summary'],

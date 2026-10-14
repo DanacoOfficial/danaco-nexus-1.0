@@ -1,25 +1,38 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { containerEnvironment } from './container.js';
-import { parsePlanEnvironment } from './environment.js';
+import { type PlanEnvironment, parsePlanEnvironment } from './environment.js';
 import { environmentSecrets, renderPlan } from './plan.js';
 
-/**
- * `stalwart-plan <environment.json>` prints the NDJSON plan for `stalwart-cli apply --stdin`;
- * `stalwart-plan --container` takes the environment from variables instead (see `containerEnvironment`).
- * Secrets are read from the process environment at render time and never written to disk.
- */
+const USAGE = 'usage: stalwart-plan <environment.json> [--without-oidc] | stalwart-plan --container\n';
+
+/** First host stage: the issuer is not running yet. */
+function withoutOidc(environment: PlanEnvironment): PlanEnvironment {
+  return {
+    ...environment,
+    oidc: null,
+    accountCredentials: true,
+    domains: environment.domains.map((domain) => ({ ...domain, directory: 'internal' })),
+  };
+}
+
+/** Prints the NDJSON plan for `stalwart-cli apply --stdin`. */
 export function run(argv: readonly string[], env: NodeJS.ProcessEnv, write: (text: string) => void): number {
-  const [environmentPath] = argv;
-  if (environmentPath === undefined) {
-    write('usage: stalwart-plan <environment.json> | stalwart-plan --container\n');
+  const [environmentPath, ...options] = argv;
+  if (environmentPath === undefined || options.some((option) => option !== '--without-oidc')) {
+    write(USAGE);
+    return 2;
+  }
+  const dropOidc = options.includes('--without-oidc');
+  if (environmentPath === '--container' && dropOidc) {
+    write(USAGE);
     return 2;
   }
   const environment =
     environmentPath === '--container'
       ? containerEnvironment(env)
       : parsePlanEnvironment(JSON.parse(readFileSync(environmentPath, 'utf8')) as unknown);
-  write(renderPlan(environment, environmentSecrets(env)));
+  write(renderPlan(dropOidc ? withoutOidc(environment) : environment, environmentSecrets(env)));
   return 0;
 }
 

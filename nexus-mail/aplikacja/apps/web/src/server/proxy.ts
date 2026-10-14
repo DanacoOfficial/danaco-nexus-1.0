@@ -7,6 +7,11 @@ import {
   type SessionStore,
 } from '@nexus-mail/bff';
 
+/** Own prefix of the webmail intermediary: the gateway sends bare `/jmap` and `/.well-known/jmap` straight to the mail server (native clients). */
+export const BFF_PREFIX = '/bff';
+
+const DOWNLOAD = /^\/jmap\/download\//;
+
 /** Upstream paths the webmail may reach; everything else on the mail server stays private. */
 const ALLOWED = [
   /^\/\.well-known\/jmap$/,
@@ -50,7 +55,10 @@ function problem(status: number, type: string, title: string): Response {
  */
 export async function proxyJmap(request: Request, context: ProxyContext): Promise<Response> {
   const url = new URL(request.url);
-  if (!ALLOWED.some((pattern) => pattern.test(url.pathname))) return problem(404, 'about:blank', 'Not Found');
+  // The webmail asks under its own prefix; the mail server sees the bare path.
+  const upstreamPath = url.pathname.startsWith(`${BFF_PREFIX}/`) ? url.pathname.slice(BFF_PREFIX.length) : url.pathname;
+  if (url.pathname === upstreamPath || !ALLOWED.some((pattern) => pattern.test(upstreamPath)))
+    return problem(404, 'about:blank', 'Not Found');
   if (crossSiteRejected(request, context.publicOrigin))
     return problem(403, 'about:blank', 'Cross-site request refused');
   if (!context.sessionId) return problem(401, 'about:blank', 'Sign-in required');
@@ -69,7 +77,7 @@ export async function proxyJmap(request: Request, context: ProxyContext): Promis
   }
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
   const upstream = await (context.fetch ?? fetch)(
-    `${context.jmapUrl.replace(/\/+$/, '')}${url.pathname}${url.search}`,
+    `${context.jmapUrl.replace(/\/+$/, '')}${upstreamPath}${url.search}`,
     {
       method: request.method,
       headers,
@@ -88,12 +96,20 @@ export async function proxyJmap(request: Request, context: ProxyContext): Promis
     const value = upstream.headers.get(name);
     if (value !== null) responseHeaders.set(name, value);
   }
-  // Redirects of the mail server (`/.well-known/jmap` → `/jmap/session`) point at its own
+  // Redirects of the mail server (`/.well-known/jmap` → `/jmap/session`, answered under `/bff`) point at its own
   // origin and scheme; the browser must stay on the webmail.
+  if (DOWNLOAD.test(upstreamPath)) {
+    // Attachments are sender content with a type the client may choose (`accept`): never rendered as
+    // a page of the webmail origin, which carries the session.
+    const disposition = responseHeaders.get('content-disposition') ?? '';
+    const parameters = disposition.includes(';') ? disposition.slice(disposition.indexOf(';')) : '';
+    responseHeaders.set('content-disposition', `attachment${parameters}`);
+    responseHeaders.set('content-security-policy', "default-src 'none'; sandbox");
+  }
   const location = responseHeaders.get('location');
   if (location !== null) {
     const target = new URL(location, context.jmapUrl);
-    responseHeaders.set('location', `${context.publicOrigin}${target.pathname}${target.search}`);
+    responseHeaders.set('location', `${context.publicOrigin}${BFF_PREFIX}${target.pathname}${target.search}`);
   }
   return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
 }

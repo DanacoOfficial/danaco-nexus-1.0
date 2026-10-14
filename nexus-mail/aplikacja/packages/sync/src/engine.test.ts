@@ -352,11 +352,27 @@ describe('sync engine', () => {
     expect(await engine.flush()).toEqual({ sent: 0, dropped: 1, offline: false });
   });
 
-  it('rethrows non-network failures of a flush', async () => {
-    const { server, engine } = setup();
+  it('counts a method error as a rejection of its objects, so the queue does not stall', async () => {
+    const { server, store, engine } = setup();
+    server.addEmail('e1');
+    server.addEmail('e2');
+    await engine.loadPage({ limit: 50 });
+    const update = server.updateEmails.bind(server);
     server.updateEmails = () => Promise.reject(new JmapMethodError('Email/set', 'serverFail'));
+    await engine.updateEmail('e1', { 'keywords/$seen': true });
+    await engine.destroyEmail('e2');
+    expect(await engine.flush()).toEqual({ sent: 1, dropped: 0, offline: false });
+    expect(await engine.flush()).toEqual({ sent: 0, dropped: 0, offline: false });
+    expect(await engine.flush()).toEqual({ sent: 0, dropped: 1, offline: false });
+    expect(await store.pending()).toEqual([]);
+    server.updateEmails = update;
+  });
+
+  it('rethrows failures that are neither network nor method errors', async () => {
+    const { server, engine } = setup();
+    server.updateEmails = () => Promise.reject(new Error('boom'));
     await engine.updateEmail('e1', { a: 1 });
-    await expect(engine.flush()).rejects.toThrow('serverFail');
+    await expect(engine.flush()).rejects.toThrow('boom');
   });
 
   it('synchronises only the types a push notification reports as changed', async () => {

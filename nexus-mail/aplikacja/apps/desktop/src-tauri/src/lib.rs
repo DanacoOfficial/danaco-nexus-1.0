@@ -1,76 +1,118 @@
-//! Nexus Mail desktop: a native window around the webmail of the user's Nexus server. The webmail
-//! keeps its server-side session (BFF, ADR-0021) in the window's cookie store; the shell adds what a
-//! browser tab cannot do on its own: a dock/taskbar presence and opening links in the system browser.
+//! Nexus Mail desktop: the shell around the local interface (`ui/`, built to `dist/`). It adds what a
+//! web page cannot do on its own: tokens in the system key store, the tray icon with the unread counter,
+//! `mailto:` and file associations, message windows, remote images without leaking the reader's address,
+//! and updates. Mail itself is fetched by the interface straight from the person's mail server.
 
-use tauri::{WebviewUrl, WebviewWindowBuilder};
-use url::Url;
+mod badge;
+mod directory;
+mod files;
+mod incoming;
+mod remote_image;
+mod secrets;
+mod tray;
+mod windows;
 
-/// Address of the webmail the window opens; `NEXUS_MAIL_URL` overrides it (development stacks).
-pub fn webmail_url(configured: Option<&str>) -> Result<Url, url::ParseError> {
-    Url::parse(configured.unwrap_or("https://mail.nexus.danaco-core.pl/"))
-}
+use tauri::{Manager, RunEvent};
+use tauri_plugin_autostart::MacosLauncher;
+use tauri_plugin_deep_link::DeepLinkExt;
 
-/// Links that leave the webmail (message links, help pages) open in the system browser.
-pub fn stays_in_window(target: &Url, webmail: &Url) -> bool {
-    target.origin() == webmail.origin()
+fn start_hidden() -> bool {
+    std::env::args().any(|argument| argument == "--minimized")
 }
 
 pub fn run() {
-    let configured = std::env::var("NEXUS_MAIL_URL").ok();
-    let webmail = webmail_url(configured.as_deref()).expect("NEXUS_MAIL_URL is not a valid URL");
-    tauri::Builder::default()
-        // New-mail notifications: the webmail calls the plugin when JMAP push reports mail while
-        // the window is hidden (capability `remote-webmail`).
+    let app = tauri::Builder::default()
+        // Must come first: a second launch (a `mailto:` click, a double-clicked file) is forwarded
+        // to the running instance together with its arguments.
+        .plugin(tauri_plugin_single_instance::init(
+            |app, arguments, _directory| {
+                incoming::deliver_arguments(app, &arguments);
+            },
+        ))
+        .plugin(tauri_plugin_deep_link::init())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_filter(|label| label == windows::MAIN_LABEL)
+                .build(),
+        )
+        // New-mail notifications: the interface raises them when JMAP push reports mail while the
+        // window is hidden. They carry no sender and no subject.
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
-        .setup(move |app| {
-            let home = webmail.clone();
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::External(webmail.clone()))
-                .title("Nexus Mail")
-                .inner_size(1280.0, 820.0)
-                .min_inner_size(720.0, 480.0)
-                .on_navigation(move |target| {
-                    if stays_in_window(target, &home) {
-                        return true;
-                    }
-                    // Cancelling the navigation alone would leave a dead click: hand the link over.
-                    let _ = tauri_plugin_opener::open_url(target.as_str(), None::<&str>);
-                    false
-                })
-                .build()?;
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_http::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            Some(vec!["--minimized"]),
+        ))
+        .manage(incoming::IncomingQueue::default())
+        .manage(files::AllowedFiles::default())
+        .manage(windows::WindowSettings::default())
+        .manage(windows::ComposeSeeds::default())
+        .register_asynchronous_uri_scheme_protocol(
+            remote_image::SCHEME,
+            |_context, request, responder| {
+                let path = request.uri().path().to_string();
+                tauri::async_runtime::spawn(async move {
+                    responder.respond(remote_image::serve(path).await);
+                });
+            },
+        )
+        .invoke_handler(tauri::generate_handler![
+            incoming::ui_ready,
+            secrets::secret_get,
+            secrets::secret_set,
+            secrets::secret_delete,
+            directory::directory_key,
+            files::pick_files,
+            files::read_file,
+            files::save_file,
+            windows::open_compose,
+            windows::take_compose_seed,
+            windows::set_close_to_tray,
+            windows::quit,
+            tray::set_tray_labels,
+            tray::set_unread,
+        ])
+        .on_window_event(windows::on_window_event)
+        .setup(|app| {
+            // Windows and Linux register the schemes at run time (installers also do it); macOS reads them from the bundle.
+            #[cfg(any(windows, target_os = "linux"))]
+            app.deep_link().register_all()?;
+            let handle = app.handle().clone();
+            app.deep_link().on_open_url(move |event| {
+                let urls: Vec<String> = event.urls().iter().map(ToString::to_string).collect();
+                incoming::deliver_arguments(&handle, &urls);
+            });
+            windows::create_main(app.handle(), start_hidden())?;
+            tray::create(app.handle())?;
+            let arguments: Vec<String> = std::env::args().skip(1).collect();
+            incoming::deliver_arguments(app.handle(), &arguments);
+            if start_hidden() {
+                if let Some(window) = app.get_webview_window(windows::MAIN_LABEL) {
+                    let _ = window.hide();
+                }
+            }
             Ok(())
         })
-        .run(tauri::generate_context!())
+        .build(tauri::generate_context!())
         .expect("the Nexus Mail window could not start");
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn uses_the_configured_webmail_or_the_default() {
-        assert_eq!(
-            webmail_url(Some("http://127.0.0.1:13100/")).unwrap().port(),
-            Some(13100)
-        );
-        assert_eq!(
-            webmail_url(None).unwrap().host_str(),
-            Some("mail.nexus.danaco-core.pl")
-        );
-        assert!(webmail_url(Some("not a url")).is_err());
-    }
-
-    #[test]
-    fn keeps_same_origin_navigation_in_the_window() {
-        let webmail = Url::parse("https://mail.example.com/").unwrap();
-        assert!(stays_in_window(
-            &Url::parse("https://mail.example.com/auth/login").unwrap(),
-            &webmail
-        ));
-        assert!(!stays_in_window(
-            &Url::parse("https://example.org/").unwrap(),
-            &webmail
-        ));
-    }
+    app.run(|handle, event| {
+        #[cfg(target_os = "macos")]
+        if let RunEvent::Opened { urls } = &event {
+            let items: Vec<String> = urls.iter().map(ToString::to_string).collect();
+            incoming::deliver_arguments(handle, &items);
+        }
+        #[cfg(not(target_os = "macos"))]
+        let _ = (handle, &event);
+        if let RunEvent::ExitRequested { api, code, .. } = &event {
+            // Closing the last visible window must not end an app that lives in the tray.
+            let settings = handle.state::<windows::WindowSettings>();
+            if code.is_none() && settings.should_hide_on_close() {
+                api.prevent_exit();
+            }
+        }
+    });
 }

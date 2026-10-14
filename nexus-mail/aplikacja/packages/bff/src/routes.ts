@@ -2,13 +2,13 @@ import {
   type AuthContext,
   completeLogin,
   cookieHeader,
-  LOGIN_COOKIE,
+  cookieNames,
   logout,
   readCookie,
-  SESSION_COOKIE,
   startLogin,
 } from './auth.js';
 import { OidcError } from './oidc.js';
+import { limitRequest, ROUTE_LIMITS, type RequestLimits } from './rate-limit.js';
 
 /**
  * Cross-site request protection for state-changing calls: the custom header cannot be sent by a
@@ -39,46 +39,55 @@ export interface AuthRoutes {
 }
 
 /** Sign-in, callback, sign-out and identity routes shared by the web applications (ADR-0021). */
-export function authRoutes(context: () => { auth: AuthContext; publicOrigin: string }): AuthRoutes {
+export function authRoutes(
+  context: () => { auth: AuthContext; publicOrigin: string; limits?: RequestLimits },
+): AuthRoutes {
   return {
     async login(request) {
+      const refused = await limitRequest(context().limits, request, ROUTE_LIMITS.login);
+      if (refused) return refused;
       const started = await startLogin(context().auth, new URL(request.url).searchParams.get('returnTo'));
       return redirect(started.location, [cookieHeader(started.cookie)]);
     },
 
     async callback(request) {
-      const { auth } = context();
+      const { auth, limits } = context();
+      const refused = await limitRequest(limits, request, ROUTE_LIMITS.callback);
+      if (refused) return refused;
+      const names = auth.cookies ?? cookieNames();
       const home = auth.publicUrl.replace(/\/+$/, '');
       try {
         const { sessionId, returnTo } = await completeLogin(
           auth,
           new URL(request.url),
-          readCookie(request.headers.get('cookie'), LOGIN_COOKIE),
+          readCookie(request.headers.get('cookie'), names.login),
         );
         return redirect(`${home}${returnTo}`, [
-          cookieHeader({ name: SESSION_COOKIE, value: sessionId, maxAgeSeconds: auth.sessions.ttl }),
-          clear(LOGIN_COOKIE),
+          cookieHeader({ name: names.session, value: sessionId, maxAgeSeconds: auth.sessions.ttl }),
+          clear(names.login),
         ]);
       } catch (error) {
         if (!(error instanceof OidcError)) throw error;
-        return redirect(`${home}/signed-out?reason=${encodeURIComponent(error.code)}`, [clear(LOGIN_COOKIE)]);
+        return redirect(`${home}/signed-out?reason=${encodeURIComponent(error.code)}`, [clear(names.login)]);
       }
     },
 
     async signOut(request) {
       const { auth, publicOrigin } = context();
       if (crossSiteRejected(request, publicOrigin)) return new Response(null, { status: 403 });
-      const location = await logout(auth, readCookie(request.headers.get('cookie'), SESSION_COOKIE));
+      const session = (auth.cookies ?? cookieNames()).session;
+      const location = await logout(auth, readCookie(request.headers.get('cookie'), session));
       return Response.json(
         { location },
-        { headers: { 'set-cookie': clear(SESSION_COOKIE), 'cache-control': 'no-store' } },
+        { headers: { 'set-cookie': clear(session), 'cache-control': 'no-store' } },
       );
     },
 
     /** Identity of the signed-in user for the UI; never includes tokens. */
     async me(request) {
-      const session = await context().auth.sessions.get(
-        readCookie(request.headers.get('cookie'), SESSION_COOKIE),
+      const { auth } = context();
+      const session = await auth.sessions.get(
+        readCookie(request.headers.get('cookie'), (auth.cookies ?? cookieNames()).session),
       );
       if (!session)
         return Response.json({ signedIn: false }, { status: 401, headers: { 'cache-control': 'no-store' } });

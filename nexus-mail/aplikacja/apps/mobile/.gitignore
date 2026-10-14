@@ -39,3 +39,16 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+/src/reader/sanitizer-script.generated.ts
+
+# images generated from packages/brand by scripts/sync-brand.mjs
+/assets/brand
+/fastlane/metadata/android/pl-PL/images
+/fastlane/metadata/android/en-US/images
+/fastlane/metadata/ios/app-store-icon.png
+
+# fastlane: secrets of the build machine and run reports
+/fastlane/.env.*
+!/fastlane/.env.example
+/fastlane/report.xml
+/fastlane/README.md

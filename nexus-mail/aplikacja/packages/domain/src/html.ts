@@ -71,6 +71,15 @@ const REMOTE = /^https?:/i;
 const CSS_URL = /url\(\s*(['"]?)(.*?)\1\s*\)/gi;
 const BLOCKED_IMAGE = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
+/** Resolves CSS escapes of letters, digits, `-`, `(` (`\75 rl(` is `url(`); others stay escaped. */
+function unescapeCssNames(css: string): string {
+  return css.replace(/\\([0-9a-f]{1,6})[ \t\n\r\f]?|\\([g-z])/gi, (match, hex?: string, letter?: string) => {
+    const code = hex === undefined ? undefined : Number.parseInt(hex, 16);
+    const character = letter ?? (code !== undefined && code <= 0x10ffff ? String.fromCodePoint(code) : '');
+    return /^[a-z0-9(-]$/i.test(character) ? character : match;
+  });
+}
+
 function isTrackingPixel(element: Element): boolean {
   const width = element.getAttribute('width');
   const height = element.getAttribute('height');
@@ -93,8 +102,12 @@ export function sanitizeEmailHtml(html: string, window: WindowLike, options: San
   let removedTrackers = 0;
 
   const rewriteCss = (css: string): string =>
-    css
+    unescapeCssNames(css)
       .replace(/@import[^;]*;?/gi, '')
+      .replace(/(?:-webkit-)?image-set\s*\(/gi, () => {
+        if (!options.allowRemote) blockedRemote += 1;
+        return 'blocked(';
+      })
       .replace(/expression\s*\(/gi, 'blocked(')
       .replace(CSS_URL, (_match, _quote: string, url: string) => {
         if (/^data:image\//i.test(url)) return `url('${url}')`;
@@ -151,7 +164,7 @@ export function sanitizeEmailHtml(html: string, window: WindowLike, options: San
         }
       }
     }
-    if (element.tagName === 'A' && element.hasAttribute('href')) {
+    if ((element.tagName === 'A' || element.tagName === 'AREA') && element.hasAttribute('href')) {
       element.setAttribute('target', '_blank');
       element.setAttribute('rel', 'noopener noreferrer');
     }
@@ -177,9 +190,21 @@ export function sanitizeEmailHtml(html: string, window: WindowLike, options: San
  * The document placed in the sandboxed iframe's `srcdoc`: its own CSP forbids scripts and any
  * network access except images from the given origin (the image proxy).
  */
-export function frameDocument(body: string, imageOrigin: string, colorScheme: 'light' | 'dark'): string {
+export function frameDocument(
+  body: string,
+  imageOrigin: string,
+  colorScheme: 'light' | 'dark',
+  /** A fixed script (the print dialog) allowed by its SHA-256 hash; no other script can run. */
+  script?: { source: string; hash: string },
+  /**
+   * Nonce of the page that holds the frame as `srcdoc`: such a frame inherits the policy of the page, which allows
+   * styles only with the nonce, so the base style carries it. Not needed for a frame served as a document of its own.
+   */
+  nonce?: string,
+): string {
   const csp = [
     "default-src 'none'",
+    ...(script ? [`script-src 'sha256-${script.hash}'`] : []),
     `img-src data: blob: ${imageOrigin}`,
     "style-src 'unsafe-inline'",
     'font-src data:',
@@ -191,8 +216,8 @@ export function frameDocument(body: string, imageOrigin: string, colorScheme: 'l
     `<meta http-equiv="Content-Security-Policy" content="${csp}">` +
     `<meta name="color-scheme" content="${colorScheme}">` +
     `<meta name="referrer" content="no-referrer">` +
-    `<style>html,body{margin:0;padding:0;overflow-wrap:anywhere}body{padding:16px;font:15px/1.5 Figtree,system-ui,sans-serif}img{max-width:100%;height:auto}</style>` +
-    `</head><body>${body}</body></html>`
+    `<style${nonce && /^[A-Za-z0-9+/=_-]+$/.test(nonce) ? ` nonce="${nonce}"` : ''}>html,body{margin:0;padding:0;overflow-wrap:anywhere}body{padding:16px;font:15px/1.5 Figtree,system-ui,sans-serif}img{max-width:100%;height:auto}</style>` +
+    `</head><body>${body}${script ? `<script>${script.source}</script>` : ''}</body></html>`
   );
 }
 

@@ -1,9 +1,9 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { ControlPlaneStore } from '../database/store.js';
-import { DomainProblem, errorName } from '../problem.js';
+import { errorName } from '../problem.js';
 import { CLOCK, type Clock, HOME_ACCOUNTS, type HomeAccounts } from '../tokens.js';
-import { MailboxesService } from './mailboxes.service.js';
+import { AccountPurgeService } from './account-purge.service.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 const ACTOR = 'account-sync';
@@ -11,15 +11,15 @@ const ACTOR = 'account-sync';
 export interface AccountSyncRun {
   checked: number;
   removed: number;
-  /** Deleted accounts whose mailboxes stay because one of them is under legal hold. */
+  /** Deleted accounts of which a mailbox stays because it is under legal hold (the rest is removed). */
   held: number;
   failed: number;
 }
 
 /**
- * Nexus Home does not notify Nexus Mail when an account is deleted, so this job asks Home about
- * mailbox owners not confirmed recently and removes the mailboxes of unknown accounts. A locked
- * account keeps its mailboxes: Home refuses its tokens, so no mail token is issued.
+ * Safety net next to the event of Nexus Home (`DELETE /v1/service/accounts/{sub}`, ADR-0102): the job asks Home
+ * about mailbox owners not confirmed recently and removes everything of unknown accounts, in case the event was
+ * lost. A locked account keeps its mailboxes: Home refuses its tokens, so no mail token is issued.
  */
 @Injectable()
 export class AccountSyncService {
@@ -30,7 +30,7 @@ export class AccountSyncService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(HOME_ACCOUNTS) private readonly home: HomeAccounts,
     private readonly store: ControlPlaneStore,
-    private readonly mailboxes: MailboxesService,
+    private readonly purge: AccountPurgeService,
   ) {}
 
   async run(): Promise<AccountSyncRun> {
@@ -41,20 +41,25 @@ export class AccountSyncService {
       try {
         const account = await this.home.bySubject(subject);
         if (account.reason === 'konto_nieznane') {
-          run.removed += await this.mailboxes.removeAllOf(subject, ACTOR);
+          const removed = await this.purge.purge(subject, ACTOR);
+          run.removed += removed.mailboxes;
+          if (removed.held > 0) {
+            // The mailbox under hold stays; the next round removes it once the hold is lifted.
+            await this.store.markChecked(subject);
+            run.held += 1;
+            continue;
+          }
+        } else {
+          await this.store.markChecked(subject);
         }
-        await this.store.markChecked(subject);
         run.checked += 1;
       } catch (error) {
-        if (error instanceof DomainProblem && error.type === 'legal-hold') {
-          await this.store.markChecked(subject);
-          run.held += 1;
-        } else {
-          this.logger.warn({ event: 'account-sync-failed', error: errorName(error) });
-          run.failed += 1;
-        }
+        this.logger.warn({ event: 'account-sync-failed', error: errorName(error) });
+        run.failed += 1;
       }
     }
+    // The address of a deleted account returns to the pool when its reservation ends (ADR-0102).
+    await this.store.deleteExpiredReservations(this.clock());
     return run;
   }
 }

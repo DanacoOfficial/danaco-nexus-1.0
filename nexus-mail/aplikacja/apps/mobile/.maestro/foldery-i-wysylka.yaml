@@ -1,0 +1,18 @@
+appId: pl.danacocore.nexusmail
+name: Zarządzanie folderami, pomoc składni wyszukiwania i wysyłka o wybranej godzinie
+tags: [konto]
+---
+- runFlow:
+    file: podflowy/logowanie.yaml
+- tapOn: 'Zarządzaj folderami'
+- assertVisible: 'Nowy folder'
+- back
+- tapOn: 'Szukaj'
+- assertVisible: 'Składnia wyszukiwania'
+- assertVisible: 'label:'
+- back
+- tapOn: 'Napisz wiadomość'
+- assertVisible: 'Wyślij o godzinie'
+- assertVisible: 'Pomóż napisać'
+- assertVisible: 'Popraw'
+- assertVisible: 'Skróć'

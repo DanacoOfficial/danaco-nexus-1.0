@@ -1,9 +1,11 @@
 import type { JmapClient } from './client.js';
+import { type DraftInput, draftObject } from './draft.js';
 import {
   CAPABILITIES,
   type ChangesResponse,
   type Comparator,
   type Email,
+  type EmailAddress,
   type EmailFilterCondition,
   type EmailSubmission,
   type Filter,
@@ -48,9 +50,27 @@ export const READER_PROPERTIES = [
   'textBody',
   'htmlBody',
   'attachments',
+  'bodyStructure',
+  'header:Content-Type:asText',
+  'header:Autocrypt:asText',
+  'header:Authentication-Results:asText:all',
+  'header:Disposition-Notification-To:asText',
+  'header:Importance:asText',
+  'header:X-Priority:asText',
 ] as const;
 
 const SUBMIT = [CAPABILITIES.mail, CAPABILITIES.submission];
+
+/** The server refused a folder change; `type` is its reason, for example `mailboxHasEmail` or `invalidProperties`. */
+export class MailboxError extends Error {
+  constructor(
+    readonly type: string,
+    readonly description: string | null,
+  ) {
+    super(`Folder not changed: ${type}${description ? ` (${description})` : ''}`);
+    this.name = 'MailboxError';
+  }
+}
 
 export interface PageRequest {
   filter?: Filter<EmailFilterCondition>;
@@ -58,19 +78,6 @@ export interface PageRequest {
   position?: number;
   limit: number;
   collapseThreads?: boolean;
-}
-
-export interface DraftInput {
-  identity: Pick<Identity, 'name' | 'email'>;
-  to: { name?: string | null; email: string }[];
-  cc?: { name?: string | null; email: string }[];
-  bcc?: { name?: string | null; email: string }[];
-  subject: string;
-  textBody: string;
-  htmlBody?: string;
-  inReplyTo?: string[];
-  references?: string[];
-  attachments?: { blobId: Id; type: string; name: string; size: number }[];
 }
 
 /**
@@ -102,6 +109,39 @@ export class MailApi {
     onDestroyRemoveEmails?: boolean;
   }): Promise<SetResponse<Mailbox>> {
     return this.client.call('Mailbox/set', { accountId: this.accountId, ...changes });
+  }
+
+  private async changeMailboxes(
+    changes: Parameters<MailApi['setMailboxes']>[0],
+    key: string,
+  ): Promise<Partial<Mailbox> & { id: Id }> {
+    const result = await this.setMailboxes(changes);
+    const failure = result.notCreated?.[key] ?? result.notUpdated?.[key] ?? result.notDestroyed?.[key];
+    if (failure) throw new MailboxError(failure.type, failure.description ?? null);
+    return result.created?.[key] ?? { id: key };
+  }
+
+  /** Creates a folder under `parentId` (null for the top level) and returns its id. */
+  async createMailbox(name: string, parentId: Id | null): Promise<Id> {
+    const created = await this.changeMailboxes({ create: { folder: { name, parentId } } }, 'folder');
+    return created.id;
+  }
+
+  async renameMailbox(id: Id, name: string): Promise<void> {
+    await this.changeMailboxes({ update: { [id]: { name } } }, id);
+  }
+
+  async moveMailbox(id: Id, parentId: Id | null): Promise<void> {
+    await this.changeMailboxes({ update: { [id]: { parentId } } }, id);
+  }
+
+  async setSubscribed(id: Id, subscribed: boolean): Promise<void> {
+    await this.changeMailboxes({ update: { [id]: { isSubscribed: subscribed } } }, id);
+  }
+
+  /** Deletes a folder; its messages go along only when `withMessages` is set (otherwise the server refuses a non-empty one). */
+  async destroyMailbox(id: Id, withMessages: boolean): Promise<void> {
+    await this.changeMailboxes({ destroy: [id], onDestroyRemoveEmails: withMessages }, id);
   }
 
   /** A page of the message list with its metadata, in one request (query + get by reference). */
@@ -141,6 +181,50 @@ export class MailApi {
 
   async emailChanges(sinceState: string, maxChanges = 500): Promise<ChangesResponse> {
     return this.client.call('Email/changes', { accountId: this.accountId, sinceState, maxChanges });
+  }
+
+  /** Ids of the messages matching a filter (up to `limit`), for actions on a whole folder or search. */
+  async queryIds(filter: Filter<EmailFilterCondition> | undefined, limit: number): Promise<Id[]> {
+    const result = await this.client.call<QueryResponse>('Email/query', {
+      accountId: this.accountId,
+      filter: filter ?? null,
+      sort: [{ property: 'receivedAt', isAscending: false }],
+      limit,
+    });
+    return result.ids;
+  }
+
+  /** The message as received (RFC 5322 source), for "show source" and `.eml` download. */
+  async rawMessage(blobId: Id, name: string): Promise<Response> {
+    return this.client.download(this.accountId, blobId, name, 'message/rfc822');
+  }
+
+  /** Download URL of the message source; the browser saves it under `name`. */
+  async rawMessageUrl(blobId: Id, name: string): Promise<string> {
+    return this.client.downloadUrl(this.accountId, blobId, name, 'message/rfc822');
+  }
+
+  /** Sends a read receipt (MDN, RFC 9007) for a message whose sender asked for one. */
+  async sendReadReceipt(emailId: Id, identityId: Id, subject: string, text: string): Promise<void> {
+    const result = await this.client.call<{ notSent?: Record<string, { type: string }> | null }>(
+      'MDN/send',
+      {
+        accountId: this.accountId,
+        identityId,
+        send: {
+          receipt: {
+            forEmailId: emailId,
+            subject,
+            textBody: text,
+            reportingUA: 'Nexus Mail',
+            disposition: { actionMode: 'manual-action', sendingMode: 'mdn-sent-manually', type: 'displayed' },
+          },
+        },
+      },
+      [CAPABILITIES.mail, CAPABILITIES.mdn],
+    );
+    const failure = result.notSent?.['receipt'];
+    if (failure) throw new Error(`Read receipt not sent: ${failure.type}`);
   }
 
   async threads(ids: readonly Id[]): Promise<GetResponse<Thread>> {
@@ -184,64 +268,120 @@ export class MailApi {
     return this.client.call('Identity/get', { accountId: this.accountId, ids: null }, SUBMIT);
   }
 
-  static draftObject(input: DraftInput, draftsMailboxId: Id): Record<string, unknown> {
-    const address = (entry: { name?: string | null; email: string }) => ({
-      name: entry.name ?? null,
-      email: entry.email,
-    });
-    const bodyValues: Record<string, { value: string }> = { text: { value: input.textBody } };
-    if (input.htmlBody !== undefined) bodyValues['html'] = { value: input.htmlBody };
-    return {
-      mailboxIds: { [draftsMailboxId]: true },
-      keywords: { $draft: true, $seen: true },
-      from: [address(input.identity)],
-      to: input.to.map(address),
-      cc: (input.cc ?? []).map(address),
-      bcc: (input.bcc ?? []).map(address),
-      subject: input.subject,
-      ...(input.inReplyTo ? { inReplyTo: input.inReplyTo } : {}),
-      ...(input.references ? { references: input.references } : {}),
-      bodyValues,
-      textBody: [{ partId: 'text', type: 'text/plain' }],
-      ...(input.htmlBody !== undefined ? { htmlBody: [{ partId: 'html', type: 'text/html' }] } : {}),
-      attachments: (input.attachments ?? []).map((attachment) => ({
-        blobId: attachment.blobId,
-        type: attachment.type,
-        name: attachment.name,
-        size: attachment.size,
-        disposition: 'attachment',
-      })),
-    };
+  /** Creates (no `id`) or updates an identity: sender name and address, reply-to, Bcc and signatures. */
+  async saveIdentity(input: {
+    id?: Id;
+    name: string;
+    email?: string;
+    replyTo: EmailAddress[] | null;
+    bcc: EmailAddress[] | null;
+    textSignature: string;
+    htmlSignature: string;
+  }): Promise<Id> {
+    const { id, email, ...fields } = input;
+    const result = await this.client.call<SetResponse<Identity>>(
+      'Identity/set',
+      {
+        accountId: this.accountId,
+        ...(id ? { update: { [id]: fields } } : { create: { identity: { ...fields, email: email ?? '' } } }),
+      },
+      SUBMIT,
+    );
+    const failure = id ? result.notUpdated?.[id] : result.notCreated?.['identity'];
+    if (failure)
+      throw new Error(
+        `Identity not saved: ${failure.type}${failure.description ? ` (${failure.description})` : ''}`,
+      );
+    return id ?? result.created?.['identity']?.id ?? '';
   }
 
+  async deleteIdentity(id: Id): Promise<void> {
+    const result = await this.client.call<SetResponse<Identity>>(
+      'Identity/set',
+      { accountId: this.accountId, destroy: [id] },
+      SUBMIT,
+    );
+    const failure = result.notDestroyed?.[id];
+    if (failure) throw new Error(`Identity not deleted: ${failure.type}`);
+  }
+
+  static draftObject(input: DraftInput, draftsMailboxId: Id): Record<string, unknown> {
+    return draftObject(input, draftsMailboxId);
+  }
+
+  /**
+   * Saves a draft as a new message; the previous version goes only after the new one exists. In one
+   * `Email/set` the server destroys `replaces` even when the create fails, losing the draft.
+   */
   async saveDraft(input: DraftInput, draftsMailboxId: Id, replaces?: Id): Promise<Id> {
     const result = await this.client.call<SetResponse<Email>>('Email/set', {
       accountId: this.accountId,
       create: { draft: MailApi.draftObject(input, draftsMailboxId) },
-      ...(replaces ? { destroy: [replaces] } : {}),
     });
     const created = result.created?.['draft'];
     if (!created) throw new Error(`Draft not saved: ${result.notCreated?.['draft']?.type ?? 'unknown'}`);
+    if (replaces) {
+      await this.client.call<SetResponse<Email>>('Email/set', {
+        accountId: this.accountId,
+        destroy: [replaces],
+      });
+    }
     return created.id;
   }
 
   /**
-   * Submits a saved draft. With `sendAt` the envelope carries `HOLDUNTIL` (SMTP FUTURERELEASE,
-   * RFC 4865): the server keeps the message in its queue until then, which also backs "undo send"
-   * because the submission can be cancelled while it waits. On success the draft moves to Sent and
-   * loses its `$draft` keyword.
+   * Stores a message that was built as bytes (an encrypted or signed one, whose MIME structure the server must keep as
+   * it is) as a draft: the bytes are uploaded and imported (`Email/import`, RFC 8621 §4.8). The previous version of
+   * the draft goes only after the new one exists.
+   */
+  async importDraft(raw: Uint8Array, draftsMailboxId: Id, replaces?: Id): Promise<Id> {
+    const { blobId } = await this.client.upload(this.accountId, raw, 'message/rfc822');
+    const result = await this.client.call<{
+      created: Record<string, { id: Id }> | null;
+      notCreated: Record<string, { type: string }> | null;
+    }>('Email/import', {
+      accountId: this.accountId,
+      emails: { draft: { blobId, mailboxIds: { [draftsMailboxId]: true }, keywords: { $draft: true, $seen: true } } },
+    });
+    const created = result.created?.['draft'];
+    if (!created) throw new Error(`Draft not saved: ${result.notCreated?.['draft']?.type ?? 'unknown'}`);
+    if (replaces) {
+      await this.client.call<SetResponse<Email>>('Email/set', { accountId: this.accountId, destroy: [replaces] });
+    }
+    return created.id;
+  }
+
+  /**
+   * Submits a saved draft. `sendAt` holds it in the server queue (SMTP FUTURERELEASE, RFC 4865),
+   * which backs "undo send". A chosen time goes as `HOLDUNTIL`, the undo window as `HOLDFOR`
+   * seconds counted by the server clock. The draft then moves to Sent without `$draft`.
    */
   async submit(options: {
     emailId: Id;
     identityId: Id;
     draftsMailboxId: Id;
     sentMailboxId: Id;
-    sendAt?: { at: Date; from: string; recipients: readonly string[] };
+    sendAt?: { from: string; recipients: readonly string[] } & ({ at: Date } | { holdForSeconds: number });
+    /**
+     * The envelope of a send that is released at once: for a message built as bytes the headers do not name the
+     * people on Bcc, so without it they would not receive the message.
+     */
+    envelope?: { from: string; recipients: readonly string[] };
   }): Promise<Id> {
     const submission: Record<string, unknown> = { identityId: options.identityId, emailId: options.emailId };
-    if (options.sendAt) {
+    if (!options.sendAt && options.envelope) {
       submission['envelope'] = {
-        mailFrom: { email: options.sendAt.from, parameters: { HOLDUNTIL: options.sendAt.at.toISOString() } },
+        mailFrom: { email: options.envelope.from, parameters: null },
+        rcptTo: options.envelope.recipients.map((email) => ({ email, parameters: null })),
+      };
+    }
+    if (options.sendAt) {
+      const hold =
+        'at' in options.sendAt
+          ? { HOLDUNTIL: options.sendAt.at.toISOString() }
+          : { HOLDFOR: String(options.sendAt.holdForSeconds) };
+      submission['envelope'] = {
+        mailFrom: { email: options.sendAt.from, parameters: hold },
         rcptTo: options.sendAt.recipients.map((email) => ({ email, parameters: null })),
       };
     }

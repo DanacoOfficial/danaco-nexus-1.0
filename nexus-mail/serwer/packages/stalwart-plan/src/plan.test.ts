@@ -65,7 +65,6 @@ function baseEnvironment(): PlanEnvironmentInput {
       maxMessageSizeBytes: 52_428_800,
       maxRecipients: 100,
       futureReleaseMaxDays: 30,
-      outbound: { perHour: 100, perDay: 400, newAccountPerDay: 30, newAccountList: 'new-accounts' },
     },
     spam: { greylistMinutes: 0, scoreSpam: 5, scoreReject: 15, rulesUrl: null },
     systemAccounts: [
@@ -114,6 +113,29 @@ describe('parsePlanEnvironment', () => {
     expect(() => parsePlanEnvironment(input)).toThrow(/hostname/);
   });
 
+  it('does not require the https listener', () => {
+    const input = baseEnvironment();
+    delete input.listeners.https;
+    expect(() => parsePlanEnvironment(input)).not.toThrow();
+  });
+
+  it('requires exactly one password source per system account', () => {
+    const both = baseEnvironment();
+    both.systemAccounts = [
+      {
+        name: 'postmaster',
+        domain: 'nexus-mail.test',
+        role: 'user',
+        passwordVariable: 'POSTMASTER_PASSWORD',
+        passwordFile: '/run/hasla/postmaster',
+      },
+    ];
+    expect(() => parsePlanEnvironment(both)).toThrow(/exactly one of passwordVariable and passwordFile/);
+    const neither = baseEnvironment();
+    neither.systemAccounts = [{ name: 'postmaster', domain: 'nexus-mail.test', role: 'user' }];
+    expect(() => parsePlanEnvironment(neither)).toThrow(/exactly one of passwordVariable and passwordFile/);
+  });
+
   it('reports cross-field errors together', () => {
     const input = baseEnvironment();
     input.primaryDomain = 'other.test';
@@ -132,7 +154,7 @@ describe('parsePlanEnvironment', () => {
     });
     input.systemAccounts.push({ name: 'abuse', domain: 'ghost.test', role: 'user', passwordVariable: 'X' });
     input.oidc = null;
-    delete input.listeners.https;
+    delete input.listeners.http;
     try {
       parsePlanEnvironment(input);
       expect.unreachable();
@@ -147,7 +169,7 @@ describe('parsePlanEnvironment', () => {
           'dkim: duplicate selector within a domain',
           'systemAccounts: abuse refers to unknown domain ghost.test',
           'oidc: required when any domain uses the oidc directory',
-          'listeners: https is required',
+          'listeners: http is required',
         ]),
       );
     }
@@ -257,6 +279,46 @@ describe('buildPlan', () => {
     expect(find('DnsResolver', env)).toMatchObject({ value: { '@type': 'System' } });
   });
 
+  it('checks STARTTLS, DANE and MTA-STS of the recipient domain on direct delivery only', () => {
+    const input = baseEnvironment();
+    input.outbound = { mode: 'mx', ipLookup: 'v4Only' };
+    input.dnsResolver = { type: 'system' };
+    const env = parsePlanEnvironment(input);
+    expect(find('MtaTlsStrategy', env)).toMatchObject({
+      '@type': 'upsert',
+      matchOn: ['name'],
+      value: {
+        'tls-nexus': { name: 'nexus', startTls: 'optional', dane: 'optional', mtaSts: 'optional' },
+      },
+    });
+    expect(
+      (find('MtaTlsStrategy', env) as { value: Record<string, Record<string, unknown>> }).value['tls-nexus'],
+    ).toMatchObject({ allowInvalidCerts: false });
+    expect(find('MtaOutboundStrategy', env)).toMatchObject({ value: { tls: { else: "'nexus'" } } });
+
+    // A relay of a test stack is a sink with a throw-away certificate: no strategy, the server default stays.
+    const relay = buildPlan(parsePlanEnvironment(baseEnvironment()), secrets);
+    expect(relay.map((operation) => operation.object)).not.toContain('MtaTlsStrategy');
+    expect(find('MtaOutboundStrategy')).not.toHaveProperty('value.tls');
+  });
+
+  it('trusts the gateway headers and allows encryption at rest only when asked', () => {
+    const objects = (env = parsePlanEnvironment(baseEnvironment())) =>
+      buildPlan(env, secrets).map((operation) => operation.object);
+    expect(objects()).not.toContain('Http');
+    expect(objects()).not.toContain('Email');
+    const input = baseEnvironment();
+    input.forwardedHeaders = true;
+    input.encryptionAtRest = true;
+    const env = parsePlanEnvironment(input);
+    expect(find('Http', env)).toEqual({ '@type': 'update', object: 'Http', value: { useXForwarded: true } });
+    expect(find('Email', env)).toEqual({
+      '@type': 'update',
+      object: 'Email',
+      value: { encryptAtRest: true },
+    });
+  });
+
   it('uses the custom resolver list in test stacks', () => {
     expect(find('DnsResolver')).toMatchObject({
       value: { '@type': 'Custom', servers: { '0': { address: '127.0.0.1', port: 15353, protocol: 'udp' } } },
@@ -292,17 +354,9 @@ describe('buildPlan', () => {
     });
   });
 
-  it('throttles recipients per account and stricter for new accounts', () => {
-    const throttle = find('MtaInboundThrottle') as { value: Record<string, Record<string, unknown>> };
-    expect(throttle.value['throttle-account-hour']).toMatchObject({
-      rate: { count: 100, period: 3_600_000 },
-    });
-    expect(throttle.value['throttle-new-account-day']).toMatchObject({
-      rate: { count: 30, period: 86_400_000 },
-      match: {
-        else: "!is_empty(authenticated_as) && !is_empty(rcpt) && key_exists('new-accounts', authenticated_as)",
-      },
-    });
+  it('sets no sending or receiving limit per account and removes the ones of earlier plans', () => {
+    expect(find('MtaInboundThrottle')).toMatchObject({ '@type': 'reconcile', value: {} });
+    expect(JSON.stringify(find('MtaInboundThrottle'))).not.toContain('rate');
   });
 
   it('wires the antivirus milter at the DATA stage and fails closed', () => {
@@ -354,6 +408,66 @@ describe('buildPlan', () => {
     expect(
       (postmaster?.['credentials'] as Record<string, Record<string, unknown>>)['0']?.['allowedIps'],
     ).toBeUndefined();
+  });
+
+  it('references a password file instead of embedding the password', () => {
+    const input = baseEnvironment();
+    input.systemAccounts = [
+      {
+        name: 'postmaster',
+        domain: 'nexus-mail.test',
+        role: 'user',
+        passwordFile: '/run/hasla/postmaster@nexus-mail.test',
+      },
+    ];
+    const plan = buildPlan(parsePlanEnvironment(input), (name) => {
+      throw new Error(`secret ${name} resolved`);
+    });
+    const accounts = plan.find((op) => op.object === 'Account') as {
+      value: Record<string, Record<string, unknown>>;
+    };
+    expect(accounts.value['account-postmaster-dom-nexus-mail-test']).toMatchObject({
+      credentials: {
+        '0': { '@type': 'Password', secret: { '@plik': '/run/hasla/postmaster@nexus-mail.test' } },
+      },
+    });
+  });
+
+  it('caps the whole server per day during warm-up and only then', () => {
+    expect(() => find('MtaOutboundThrottle')).toThrow('no MtaOutboundThrottle operation');
+    const input = baseEnvironment();
+    input.limits.warmupMessagesPerDay = 200;
+    expect(find('MtaOutboundThrottle', parsePlanEnvironment(input))).toMatchObject({
+      '@type': 'upsert',
+      matchOn: ['description'],
+      value: {
+        'throttle-warmup-day': { enable: true, key: {}, rate: { count: 200, period: 86_400_000 } },
+      },
+    });
+  });
+
+  it('limits the Sieve interpreter only when configured', () => {
+    expect(() => find('SieveUserInterpreter')).toThrow('no SieveUserInterpreter operation');
+    const input = baseEnvironment();
+    input.sieve = { maxRedirects: 3, maxOutMessages: 4 };
+    expect(find('SieveUserInterpreter', parsePlanEnvironment(input))).toEqual({
+      '@type': 'update',
+      object: 'SieveUserInterpreter',
+      value: { maxRedirects: 3, maxOutMessages: 4 },
+    });
+  });
+
+  it('leaves the credentials of the system accounts when asked, without resolving their secrets', () => {
+    const input = { ...baseEnvironment(), accountCredentials: false };
+    const plan = buildPlan(parsePlanEnvironment(input), (name) => {
+      throw new Error(`secret ${name} resolved`);
+    });
+    const accounts = plan.find((op) => op.object === 'Account') as {
+      value: Record<string, Record<string, unknown>>;
+    };
+    const admin = accounts.value['account-administrator-dom-nexus-mail-test'];
+    expect(admin).toMatchObject({ name: 'administrator', roles: { '@type': 'Admin' } });
+    expect(admin).not.toHaveProperty('credentials');
   });
 
   it('omits optional objects that are switched off', () => {
@@ -414,6 +528,12 @@ describe('cli', () => {
       0,
     );
     expect(output.split('\n')[0]).toContain('"object":"Directory"');
+  });
+
+  it('does not combine the container environment with the host-only option', () => {
+    let output = '';
+    expect(run(['--container', '--without-oidc'], {}, (text) => (output += text))).toBe(2);
+    expect(output).toMatch(/usage/);
   });
 
   it('renders a plan for a container from variables', () => {

@@ -1,0 +1,15 @@
+/* Entrance of a floating panel: fades in and rises a few pixels; reduced motion zeroes the duration through the tokens. */
+.nm-enter {
+  animation: nm-enter var(--nm-motion-duration-normal) var(--nm-motion-easing-emphasized) both;
+}
+
+@keyframes nm-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

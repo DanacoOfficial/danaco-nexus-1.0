@@ -1,0 +1,116 @@
+.unified-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nm-space-3);
+  height: 100%;
+  padding: var(--nm-space-4);
+  background: var(--nm-theme-bg-surface);
+  overflow-y: auto;
+}
+
+.unified-view-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--nm-space-3);
+}
+
+.unified-view-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--nm-font-size-xl);
+}
+
+.unified-view-accounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nm-space-2);
+}
+
+.unified-view-problem {
+  margin: 0;
+  color: var(--nm-theme-text-danger);
+}
+
+.unified-view-entries {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unified-view-entry {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--nm-theme-border-default);
+}
+
+.unified-view-entry[data-unread='true'] .unified-view-subject {
+  font-weight: var(--nm-font-weight-semibold);
+}
+
+.unified-view-open {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 9rem 12rem minmax(0, 1fr) 10rem;
+  grid-template-areas:
+    'account from subject date'
+    'account from snippet date';
+  gap: 0 var(--nm-space-3);
+  min-width: 0;
+  padding: var(--nm-space-2) var(--nm-space-2);
+  border: 0;
+  background: transparent;
+  color: var(--nm-theme-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.unified-view-open:hover {
+  background: var(--nm-theme-bg-hover);
+}
+
+.unified-view-account {
+  grid-area: account;
+  color: var(--nm-theme-text-secondary);
+  font-size: var(--nm-font-size-sm);
+}
+
+.unified-view-from {
+  grid-area: from;
+}
+
+.unified-view-subject {
+  grid-area: subject;
+}
+
+.unified-view-snippet {
+  grid-area: snippet;
+  overflow: hidden;
+  color: var(--nm-theme-text-secondary);
+  font-size: var(--nm-font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unified-view-date {
+  grid-area: date;
+  color: var(--nm-theme-text-secondary);
+  font-size: var(--nm-font-size-sm);
+}
+
+.unified-view-actions {
+  display: flex;
+  gap: var(--nm-space-1);
+}
+
+.unified-view-body {
+  height: 60vh;
+}
+
+.unified-view-text {
+  max-height: 60vh;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+}

@@ -14,6 +14,8 @@ import {
   formatZoneFile,
   generateMailZone,
   mtaStsPolicy,
+  publicKeyPemFromDkim,
+  reportAuthorizationRecord,
   splitTxt,
   tlsaSpkiSha256,
   type DnsRecord,
@@ -77,8 +79,49 @@ function zoneInput(): MailZoneInput {
   };
 }
 
+describe('DKIM keys reported by the mail server', () => {
+  it('rebuilds the PEM key from the bare p= value and from the whole TXT text', () => {
+    for (const [pem, algorithm] of [
+      [rsaPem, 'rsa-sha256'],
+      [edPem, 'ed25519-sha256'],
+    ] as const) {
+      const value = dkimPublicKeyValue(pem, algorithm);
+      expect(publicKeyPemFromDkim(value, algorithm)).toBe(pem);
+      expect(publicKeyPemFromDkim(dkimRecordText(pem, algorithm), algorithm)).toBe(pem);
+    }
+  });
+});
+
+describe('report authorization record', () => {
+  it('authorizes the external report address of a customer domain (RFC 7489 §7.1)', () => {
+    expect(reportAuthorizationRecord('klient.example', 'danaco-nexus.pl')).toEqual({
+      record: {
+        type: 'TXT',
+        name: 'klient.example._report._dmarc.danaco-nexus.pl.',
+        ttl: 3600,
+        text: 'v=DMARC1',
+      },
+      purpose: 'dmarc',
+      required: false,
+    });
+  });
+
+  it('is not part of the customer zone, which does not host the report domain', () => {
+    expect(
+      generateMailZone(zoneInput()).some((entry) => entry.record.name.includes('._report._dmarc.')),
+    ).toBe(false);
+  });
+});
+
 describe('generateMailZone', () => {
   const records = generateMailZone(zoneInput());
+
+  it('points openpgpkey at the web host, where the control plane serves the key directory', () => {
+    expect(
+      records.filter((entry) => entry.record.name === 'openpgpkey.nexus-mail.test.' && entry.record.type === 'CNAME'),
+    ).toHaveLength(1);
+  });
+
   const byName = (name: string, type: string) =>
     records.filter((entry) => entry.record.name === name && entry.record.type === type);
 
@@ -269,14 +312,31 @@ describe('wire conversion', () => {
   });
 });
 
+/**
+ * Listens on a random port pair (UDP and TCP share the number, so port 0 cannot be used); a port another
+ * process holds is skipped instead of failing the test.
+ */
+async function listenOnFreePort(server: DevDnsServer, low: number): Promise<number> {
+  for (let attempt = 1; ; attempt += 1) {
+    const port = low + Math.floor(Math.random() * 20_000);
+    try {
+      await server.listen('127.0.0.1', port);
+      return port;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EADDRINUSE' || attempt === 10) throw error;
+      // The UDP socket may have bound before TCP failed.
+      await server.close();
+    }
+  }
+}
+
 describe('DevDnsServer and verification', () => {
   const server = new DevDnsServer();
   const address = { host: '127.0.0.1', port: 0 };
   const zone = generateMailZone(zoneInput());
 
   beforeAll(async () => {
-    address.port = 20_000 + Math.floor(Math.random() * 20_000);
-    await server.listen(address.host, address.port);
+    address.port = await listenOnFreePort(server, 20_000);
   });
   afterAll(async () => {
     await server.close();
@@ -427,8 +487,7 @@ describe('error paths of the wire client and server', () => {
 
   it('drops a TCP client that sends a malformed message', async () => {
     const server = new DevDnsServer();
-    const port = 40_000 + Math.floor(Math.random() * 20_000);
-    await server.listen('127.0.0.1', port);
+    const port = await listenOnFreePort(server, 40_000);
     const net = await import('node:net');
     const closed = await new Promise<boolean>((resolve) => {
       const socket = net.connect(port, '127.0.0.1', () => socket.write(Buffer.from([0, 3, 1, 2, 3])));
@@ -556,8 +615,7 @@ describe('command line', () => {
     let output = '';
     expect(await run(['verify', inputPath], (text) => (output += text))).toBe(2);
     const server = new DevDnsServer(generateMailZone(zoneInput()).map((entry) => entry.record));
-    const port = 40_000 + Math.floor(Math.random() * 20_000);
-    await server.listen('127.0.0.1', port);
+    const port = await listenOnFreePort(server, 40_000);
     output = '';
     expect(await run(['verify', inputPath, `127.0.0.1:${port}`], (text) => (output += text))).toBe(0);
     expect(output).toContain('READY');

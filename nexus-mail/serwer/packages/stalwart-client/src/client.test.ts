@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isSnoozeKeyword,
+  LEGAL_HOLD_PERMISSIONS,
   SHARE_RIGHTS,
+  snoozeWakeTime,
   spamScore,
   StalwartAdminClient,
   SUSPENDED_PERMISSIONS,
@@ -345,7 +348,7 @@ describe('domains and accounts', () => {
     expect(fake.store['x:Domain']![id]).toBeUndefined();
   });
 
-  it('creates users with password, quota and description, and without them', async () => {
+  it('creates users with password and description, and without them', async () => {
     const fake = new FakeStalwart();
     fake.seed('x:Domain', 'd1', { name: 'example.com' });
     const admin = client(fake);
@@ -353,7 +356,6 @@ describe('domains and accounts', () => {
       name: 'jan',
       domain: 'example.com',
       password: 'secret',
-      quotaBytes: 100,
       description: 'x'.repeat(300),
       admin: true,
     });
@@ -361,7 +363,7 @@ describe('domains and accounts', () => {
       '@type': 'User',
       domainId: 'd1',
       credentials: { '0': { '@type': 'Password', secret: 'secret' } },
-      quotas: { maxDiskQuota: 100 },
+      quotas: {},
       roles: { '@type': 'Admin' },
       locale: 'pl-PL',
       timeZone: 'Europe/Warsaw',
@@ -406,6 +408,7 @@ describe('domains and accounts', () => {
       usedBytes: 10,
       quotaBytes: 100,
       suspended: true,
+      deletionBlocked: false,
       aliases: [{ name: 'j', domainId: 'd1', enabled: false }],
     });
     expect(await admin.account('missing')).toBeNull();
@@ -428,19 +431,26 @@ describe('domains and accounts', () => {
       usedBytes: 0,
       quotaBytes: 0,
       suspended: false,
+      deletionBlocked: false,
       aliases: [{ name: '', domainId: '', enabled: true }],
     });
   });
 
-  it('changes quota, password, aliases, suspension and deletes accounts', async () => {
+  it('reports blocked deletion only when every destroy permission is withdrawn', () => {
+    const withdrawn = Object.fromEntries(LEGAL_HOLD_PERMISSIONS.map((permission) => [permission, true]));
+    const held = toMailboxAccount({ permissions: { '@type': 'Merge', disabledPermissions: withdrawn } });
+    expect(held).toMatchObject({ deletionBlocked: true, suspended: false });
+    const partial = toMailboxAccount({
+      permissions: { '@type': 'Merge', disabledPermissions: { jmapEmailDestroy: true } },
+    });
+    expect(partial.deletionBlocked).toBe(false);
+  });
+
+  it('changes password, aliases, suspension and deletes accounts', async () => {
     const fake = new FakeStalwart();
     fake.seed('x:Domain', 'd1', { name: 'example.com' });
     fake.seed('x:Account', 'a1', { name: 'jan', domainId: 'd1' });
     const admin = client(fake);
-    await admin.setQuota('a1', 0);
-    expect(lastCall(fake)[1]).toEqual({ update: { a1: { quotas: {} } } });
-    await admin.setQuota('a1', 5);
-    expect(fake.store['x:Account']!['a1']!['quotas']).toEqual({ maxDiskQuota: 5 });
     await admin.setPassword('a1', 'new');
     expect(fake.store['x:Account']!['a1']!['credentials']).toEqual({
       '0': { '@type': 'Password', secret: 'new' },
@@ -464,6 +474,25 @@ describe('domains and accounts', () => {
     expect(fake.store['x:Account']!['a1']).toBeUndefined();
   });
 
+  it('withdraws exactly the permissions that suspension and legal hold need together', async () => {
+    const fake = new FakeStalwart();
+    fake.seed('x:Account', 'a1', { name: 'jan', domainId: 'd1' });
+    const admin = client(fake);
+    const withdrawn = () =>
+      Object.keys(
+        (fake.store['x:Account']!['a1']!['permissions'] as { disabledPermissions: Record<string, true> })
+          .disabledPermissions,
+      );
+    await admin.setRestrictions('a1', { suspended: false, legalHold: true });
+    expect(withdrawn()).toEqual([...LEGAL_HOLD_PERMISSIONS]);
+    await admin.setRestrictions('a1', { suspended: true, legalHold: true });
+    expect(new Set(withdrawn())).toEqual(new Set([...SUSPENDED_PERMISSIONS, ...LEGAL_HOLD_PERMISSIONS]));
+    await admin.setRestrictions('a1', { suspended: true, legalHold: false });
+    expect(withdrawn()).toEqual([...SUSPENDED_PERMISSIONS]);
+    await admin.setRestrictions('a1', { suspended: false, legalHold: false });
+    expect(fake.store['x:Account']!['a1']!['permissions']).toEqual({ '@type': 'Inherit' });
+  });
+
   it('creates shared-mailbox groups and assigns members', async () => {
     const fake = new FakeStalwart();
     fake.seed('x:Domain', 'd1', { name: 'example.com' });
@@ -472,12 +501,11 @@ describe('domains and accounts', () => {
       name: 'biuro',
       domain: 'example.com',
       description: 'Biuro',
-      quotaBytes: 10,
     });
     expect(fake.store['x:Account']![group]).toMatchObject({
       '@type': 'Group',
       roles: { '@type': 'Default' },
-      quotas: { maxDiskQuota: 10 },
+      quotas: {},
       description: 'Biuro',
     });
     const bare = await admin.createGroup({ name: 'zespol', domain: 'example.com' });
@@ -714,6 +742,70 @@ describe('credentials, lookups, actions, DKIM and queue', () => {
     await expect(admin.destroyEmailsBefore('a1', new Date(), 10)).rejects.toMatchObject({ type: 'protocol' });
     refuse = null;
     expect(await admin.destroyEmailsBefore('a1', new Date(), 10)).toBe(0);
+  });
+
+  it('reads the wake-up time of a snoozed message whatever the case of its keyword', () => {
+    expect(snoozeWakeTime(['$seen', '$snoozed', '$snooze-20261012T0800Z'])).toEqual(
+      new Date('2026-10-12T08:00:00Z'),
+    );
+    expect(snoozeWakeTime(['$SNOOZE-20261012t0800z', '$snooze-20261011T2230Z'])).toEqual(
+      new Date('2026-10-11T22:30:00Z'),
+    );
+    expect(snoozeWakeTime(['$snoozed', '$snooze-soon'])).toBeNull();
+    expect(isSnoozeKeyword('$Snoozed')).toBe(true);
+    expect(isSnoozeKeyword('$pinned')).toBe(false);
+  });
+
+  it('moves due snoozed messages to the Inbox as unread and leaves the others', async () => {
+    const updates: Record<string, Record<string, unknown>>[] = [];
+    const fetchDouble: typeof fetch = (input, init) => {
+      if (String(input).endsWith('/jmap/session')) return Promise.resolve(new Response('{}'));
+      const calls = (JSON.parse(String(init?.body)) as { methodCalls: [string, Record<string, unknown>][] })
+        .methodCalls;
+      const answer = (method: string, args: Record<string, unknown>): Record<string, unknown> => {
+        if (method === 'Mailbox/get')
+          return {
+            list: [
+              { id: 'S', name: 'snoozed', parentId: null },
+              { id: 'I', name: 'Inbox', parentId: null },
+            ],
+          };
+        if (method === 'Mailbox/query') return { ids: ['I'] };
+        if (method === 'Email/query') return { ids: ['m1', 'm2', 'm3'] };
+        if (method === 'Email/get')
+          return {
+            list: [
+              { id: 'm1', keywords: { $seen: true, $snoozed: true, '$snooze-20261011T0800Z': true } },
+              { id: 'm2', keywords: { $snoozed: true, '$snooze-20261012T0800Z': true } },
+              { id: 'm3', keywords: { $seen: true } },
+            ],
+          };
+        updates.push(args['update'] as Record<string, Record<string, unknown>>);
+        return {};
+      };
+      return Promise.resolve(
+        Response.json({
+          methodResponses: calls.map(([method, args], index) => [method, answer(method, args), `c${index}`]),
+        }),
+      );
+    };
+    const admin = new StalwartAdminClient({
+      baseUrl: 'http://h',
+      auth: { type: 'bearer', token: 't' },
+      fetch: fetchDouble,
+    });
+    expect(await admin.wakeSnoozedEmails('a1', new Date('2026-10-11T12:00:00Z'), 50)).toBe(1);
+    expect(updates).toEqual([
+      {
+        m1: {
+          'mailboxIds/S': null,
+          'mailboxIds/I': true,
+          'keywords/$seen': null,
+          'keywords/$snoozed': null,
+          'keywords/$snooze-20261011T0800Z': null,
+        },
+      },
+    ]);
   });
 
   it('accepts an existing transport', () => {

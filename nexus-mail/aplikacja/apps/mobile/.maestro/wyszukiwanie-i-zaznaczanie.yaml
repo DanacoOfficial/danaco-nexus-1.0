@@ -1,0 +1,16 @@
+appId: pl.danacocore.nexusmail
+name: Wyszukiwanie zawęża listę, a długie przytrzymanie zaznacza wiadomość
+tags: [konto]
+---
+- runFlow:
+    file: podflowy/logowanie.yaml
+- tapOn: 'Szukaj w poczcie'
+- inputText: 'Maestro'
+- hideKeyboard
+- assertVisible: 'Szukaj w poczcie'
+- tapOn: 'Tylko nieprzeczytane'
+- longPressOn:
+    point: '50%,30%'
+- assertVisible: 'Zaznaczono 1 wiadomość'
+- tapOn: 'Odznacz wszystko'
+- assertNotVisible: 'Zaznaczono 1 wiadomość'

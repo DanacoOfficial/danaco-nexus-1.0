@@ -1,20 +1,18 @@
 COMPOSE := docker compose -f compose/compose.yaml --env-file compose/.env.example
 SECRETS := postgres_password control_plane_service_token stalwart_admin_password stalwart_system_password \
-	webhook_secret web_session_key center_session_key admin_session_key grafana_admin_password
+	webhook_secret web_session_key center_session_key admin_session_key grafana_admin_password booking_service_token home_service_token home_event_secret valkey_password
 
 
 .PHONY: check secrets images
 
-# Static checks of the deployment: Compose model, shell and Dockerfiles.
+# Static checks of the deployment: Compose models of every overlay, shell scripts and the monitoring rules.
 check:
 	$(COMPOSE) config --quiet
 	$(COMPOSE) -f compose/compose.assistant.yaml config --quiet
 	$(COMPOSE) -f compose/compose.dev.yaml config --quiet
 	$(COMPOSE) -f compose/compose.test.yaml config --quiet
 	$(COMPOSE) -f compose/compose.observability.yaml config --quiet
-	docker run --rm -v "$$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:stable backup/*.sh scripts/*.sh
-	diff scripts/maintenance.sh helm/nexus-mail/files/maintenance.sh
-	docker run --rm -v "$$PWD/helm/nexus-mail:/chart:ro" alpine/helm:3.19.0 lint /chart
+	docker run --rm -v "$$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:stable -x scripts/*.sh deploy/stos/*.sh deploy/wydania/*.sh
 	docker run --rm -v "$$PWD/compose/observability:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.7.3 check config /etc/prometheus/prometheus.yml
 
 # Random secrets for a fresh installation; existing files are kept. The directory (0700) guards them on
@@ -35,6 +33,12 @@ secrets:
 	  [ "$$db" = control ] && file=compose/secrets/control_plane_database_url; \
 	  [ -f $$file ] || (umask 022; printf 'postgres://nexus:%s@postgres:5432/%s' \
 	    "$$(printf %s "$$password" | jq -sRr @uri)" $$db >$$file); \
+	done
+	@password=$$(cat compose/secrets/valkey_password); \
+	for pair in web:2 center:3 admin:4; do \
+	  file=compose/secrets/$${pair%%:*}_valkey_url; \
+	  [ -f $$file ] || (umask 022; printf 'redis://:%s@valkey:6379/%s' \
+	    "$$(printf %s "$$password" | jq -sRr @uri)" "$${pair##*:}" >$$file); \
 	done
 	@chmod 644 compose/secrets/*
 

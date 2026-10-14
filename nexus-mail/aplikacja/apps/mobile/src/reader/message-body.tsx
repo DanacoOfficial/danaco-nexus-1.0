@@ -1,0 +1,50 @@
+import { Alert } from 'react-native';
+import { Linking } from 'react-native';
+import { WebView } from 'react-native-webview';
+
+export interface MessageBodyProps {
+  /** The sanitised, isolated document of the message. */
+  document: string;
+  title: string;
+  /** Wording of the confirmation before a link opens in the browser. */
+  confirm: { title: (address: string) => string; open: string; cancel: string };
+}
+
+const SAFE_SCHEMES = /^(https?:|mailto:|tel:)/i;
+
+/**
+ * The body of a message in a WebView without JavaScript, without storage and without file access. Nothing
+ * inside it can run code or reach the network except images that were allowed; a link is opened in the
+ * system browser only after the person confirmed the address.
+ */
+export function MessageBody({ document, title, confirm }: MessageBodyProps) {
+  return (
+    <WebView
+      accessibilityLabel={title}
+      source={{ html: document, baseUrl: 'about:blank' }}
+      originWhitelist={['about:*', 'data:*', 'https:*']}
+      javaScriptEnabled={false}
+      domStorageEnabled={false}
+      allowFileAccess={false}
+      allowsLinkPreview={false}
+      cacheEnabled={false}
+      incognito
+      setSupportMultipleWindows={false}
+      onShouldStartLoadWithRequest={(request) => {
+        if (
+          request.url === 'about:blank' ||
+          request.url.startsWith('data:') ||
+          request.url.startsWith('about:')
+        )
+          return true;
+        if (SAFE_SCHEMES.test(request.url) && request.navigationType !== 'other') {
+          Alert.alert(confirm.title(request.url), undefined, [
+            { text: confirm.cancel, style: 'cancel' },
+            { text: confirm.open, onPress: () => void Linking.openURL(request.url) },
+          ]);
+        }
+        return false;
+      }}
+    />
+  );
+}

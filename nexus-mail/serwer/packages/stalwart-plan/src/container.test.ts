@@ -93,6 +93,41 @@ describe('containerEnvironment', () => {
     });
   });
 
+  it("sets the system accounts' credentials unless told to leave them", () => {
+    expect(containerEnvironment(BASE).accountCredentials).toBe(true);
+    expect(containerEnvironment({ ...BASE, ACCOUNT_CREDENTIALS: 'false' }).accountCredentials).toBe(false);
+  });
+
+  it('limits Sieve by default and takes spam, greylisting and warm-up settings from variables', () => {
+    const defaults = containerEnvironment(BASE);
+    expect(defaults.sieve).toEqual({ maxRedirects: 3, maxOutMessages: 3 });
+    expect(defaults.spam.greylistMinutes).toBe(0);
+    expect(defaults.limits.warmupMessagesPerDay).toBeNull();
+    const tuned = containerEnvironment({
+      ...BASE,
+      SIEVE_MAX_REDIRECTS: '2',
+      SIEVE_MAX_OUT_MESSAGES: '5',
+      SPAM_GREYLIST_MINUTES: '4',
+      WARMUP_DAILY_LIMIT: '150',
+    });
+    expect(tuned.sieve).toEqual({ maxRedirects: 2, maxOutMessages: 5 });
+    expect(tuned.spam.greylistMinutes).toBe(4);
+    expect(tuned.limits.warmupMessagesPerDay).toBe(150);
+  });
+
+  it('trusts the gateway headers only on request and offers encryption at rest unless told otherwise', () => {
+    const defaults = containerEnvironment(BASE);
+    expect(defaults.forwardedHeaders).toBe(false);
+    expect(defaults.encryptionAtRest).toBe(true);
+    const tuned = containerEnvironment({
+      ...BASE,
+      TRUST_FORWARDED_HEADERS: 'true',
+      ENCRYPTION_AT_REST: 'false',
+    });
+    expect(tuned.forwardedHeaders).toBe(true);
+    expect(tuned.encryptionAtRest).toBe(false);
+  });
+
   it('keeps the internal directory as default on request', () => {
     expect(containerEnvironment({ ...BASE, OIDC_DEFAULT_DIRECTORY: 'false' }).oidc?.defaultDirectory).toBe(
       false,

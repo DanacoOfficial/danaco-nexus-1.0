@@ -3,15 +3,25 @@ import { type Actor, authorize, authorizeGrant, type Operation, type Role } from
 import { type AuditRecord, type AuditStore, type RoleAssignment, type RoleStore } from './stores.js';
 import type {
   ControlPlaneClient,
+  DmarcSummary,
   Domain,
+  DomainDns,
+  DomainVerification,
   HomeClient,
   Mailbox,
   MailingList,
+  Member,
+  Monitoring,
   Organization,
   QuarantineListing,
+  QueueEntry,
+  ReportRange,
+  SecurityEvent,
+  ServiceAuditEntry,
   ServiceState,
   SharedMailbox,
   SharedRights,
+  TlsSummary,
   TraceEvent,
   TraceQuery,
   UserProfile,
@@ -27,6 +37,16 @@ export class PortalDenied extends Error {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+export const DEFAULT_PAGE = 100;
+const HOME_CONCURRENCY = 10;
+
+/** The target of the request conflicts with the state of the account or domain it names (HTTP 409). */
+export class PortalConflict extends Error {
+  constructor(readonly reason: string) {
+    super(`conflict: ${reason}`);
+    this.name = 'PortalConflict';
+  }
+}
 
 export interface OrganizationOverview {
   domains: { total: number; verified: number } | null;
@@ -160,7 +180,7 @@ export class PortalService {
 
   private async changeRole(
     subject: string,
-    organizationId: string,
+    organizationId: string | null,
     target: string,
     role: Role,
     apply: () => Promise<void>,
@@ -199,25 +219,45 @@ export class PortalService {
   }
 
   /** Users of the organization matching `query` in their name, e-mail or mailbox addresses. */
-  async users(subject: string, organizationId: string, query: string): Promise<OrganizationUser[]> {
+  async users(
+    subject: string,
+    organizationId: string,
+    query: string,
+    page: { limit: number; offset: number } = { limit: DEFAULT_PAGE, offset: 0 },
+  ): Promise<OrganizationUser[]> {
     await this.guard(subject, 'users.read', organizationId, null);
-    const users = await this.organizationUsers(organizationId);
     const needle = query.trim().toLowerCase();
-    return users.filter((user) =>
-      [user.email, user.displayName, ...user.mailboxes.map((mailbox) => mailbox.address)].some((value) =>
-        value?.toLowerCase().includes(needle),
-      ),
-    );
+    const members = await this.controlPlane.members(organizationId);
+    // Without a search the page is cut first, so Home is asked only about the people shown.
+    if (needle === '') return this.profiles(members.slice(page.offset, page.offset + page.limit));
+    const users = await this.profiles(members);
+    return users
+      .filter((user) =>
+        [user.email, user.displayName, ...user.mailboxes.map((mailbox) => mailbox.address)].some((value) =>
+          value?.toLowerCase().includes(needle),
+        ),
+      )
+      .slice(page.offset, page.offset + page.limit);
   }
 
   private async organizationUsers(organizationId: string): Promise<OrganizationUser[]> {
-    const members = await this.controlPlane.members(organizationId);
-    return Promise.all(
-      members.map(async (member) => ({
-        ...(await this.home.user(member.subject)),
-        mailboxes: member.mailboxes,
-      })),
-    );
+    return this.profiles(await this.controlPlane.members(organizationId));
+  }
+
+  /** Home profiles of the members, asked a few at a time so a large organization does not flood Home. */
+  private async profiles(members: Member[]): Promise<OrganizationUser[]> {
+    const users: OrganizationUser[] = [];
+    for (let start = 0; start < members.length; start += HOME_CONCURRENCY) {
+      users.push(
+        ...(await Promise.all(
+          members.slice(start, start + HOME_CONCURRENCY).map(async (member) => ({
+            ...(await this.home.user(member.subject)),
+            mailboxes: member.mailboxes,
+          })),
+        )),
+      );
+    }
+    return users;
   }
 
   /**
@@ -288,8 +328,21 @@ export class PortalService {
     target: string = domain,
   ): Promise<void> {
     const found = await this.controlPlane.domain(domain);
-    // A domain of another organization is reported as missing, like one that does not exist.
-    if (found.organizationId !== organizationId) throw new PortalNotFound();
+    // A domain of another organization is reported as missing, like one that does not exist, but the
+    // attempt is audited like every other refusal.
+    if (found.organizationId !== organizationId) {
+      const actor = await this.roles.actorFor(subject, organizationId);
+      await this.audit.record({
+        actor: subject,
+        role: actor?.role ?? null,
+        operation,
+        organizationId,
+        target,
+        outcome: 'denied',
+        reason: 'organization',
+      });
+      throw new PortalNotFound();
+    }
     await this.guard(subject, operation, organizationId, target);
   }
 
@@ -448,12 +501,6 @@ export class PortalService {
     return (await this.controlPlane.mailboxesOf(userId)).filter((mailbox) => owned.has(mailbox.domain));
   }
 
-  /** Quota of a mailbox; the organization comes from the mailbox's owner. */
-  async setQuota(subject: string, mailboxId: string, quotaBytes: number): Promise<Mailbox> {
-    const mailbox = await this.ownedMailbox(subject, mailboxId, 'quotas.write');
-    return this.controlPlane.setQuota(mailbox.id, quotaBytes);
-  }
-
   /** Replaces the aliases of a mailbox; the control plane checks each address is free and in a usable domain. */
   async setAliases(subject: string, mailboxId: string, aliases: string[]): Promise<Mailbox> {
     const mailbox = await this.ownedMailbox(subject, mailboxId, 'aliases.write');
@@ -462,8 +509,144 @@ export class PortalService {
 
   /** Legal hold: the mailbox and its mail cannot be deleted (also by the account's own deletion). */
   async setLegalHold(subject: string, mailboxId: string, enabled: boolean): Promise<Mailbox> {
-    const mailbox = await this.ownedMailbox(subject, mailboxId, 'policies.write');
+    const mailbox = await this.ownedMailbox(subject, mailboxId, 'legal-hold.write');
     return this.controlPlane.setLegalHold(mailbox.id, enabled);
+  }
+
+  /** DNS wizard of one of the organization's domains: what to publish and how it is grouped. */
+  async domainDns(subject: string, organizationId: string, domain: string): Promise<DomainDns> {
+    await this.ownedDomain(subject, organizationId, domain, 'domains.read');
+    return this.controlPlane.domainDns(domain);
+  }
+
+  /** Checks the published records; success verifies the domain, so mailboxes can be created in it. */
+  async verifyDomain(subject: string, organizationId: string, domain: string): Promise<DomainVerification> {
+    await this.ownedDomain(subject, organizationId, domain, 'domains.write');
+    return this.controlPlane.verifyDomain(domain);
+  }
+
+  /** Removes a domain without mailboxes (the control plane refuses otherwise with 409). */
+  async removeDomain(subject: string, organizationId: string, domain: string): Promise<void> {
+    await this.ownedDomain(subject, organizationId, domain, 'domains.write');
+    await this.controlPlane.deleteDomain(domain);
+  }
+
+  /** Starts a DKIM key rotation: a new pair is published as pending while the current one keeps signing. */
+  async rotateDkim(subject: string, organizationId: string, domain: string): Promise<Domain> {
+    await this.ownedDomain(subject, organizationId, domain, 'domains.write', `${domain}:dkim`);
+    return this.controlPlane.rotateDkim(domain);
+  }
+
+  async dmarcReport(
+    subject: string,
+    organizationId: string,
+    domain: string,
+    range: ReportRange,
+  ): Promise<DmarcSummary> {
+    await this.ownedDomain(subject, organizationId, domain, 'reports.read');
+    return this.controlPlane.dmarcReport(domain, range);
+  }
+
+  async tlsReport(
+    subject: string,
+    organizationId: string,
+    domain: string,
+    range: ReportRange,
+  ): Promise<TlsSummary> {
+    await this.ownedDomain(subject, organizationId, domain, 'reports.read');
+    return this.controlPlane.tlsReport(domain, range);
+  }
+
+  /**
+   * A mailbox for a Nexus Home account in one of the organization's domains. The account must exist and be
+   * active at Home; the control plane checks that the domain is verified and the address is free.
+   */
+  async createMailbox(
+    subject: string,
+    organizationId: string,
+    userId: string,
+    input: { localPart: string; domain: string; displayName?: string },
+  ): Promise<Mailbox> {
+    await this.ownedDomain(
+      subject,
+      organizationId,
+      input.domain,
+      'mailboxes.write',
+      `${input.localPart}@${input.domain}`,
+    );
+    const owner = await this.home.user(userId);
+    if (owner.status !== 'active') throw new PortalConflict('account-not-active');
+    return this.controlPlane.createMailbox({ ...input, ownerSubject: userId }, subject);
+  }
+
+  /**
+   * The Nexus Home account behind an e-mail address, for creating a mailbox without knowing the account's UUID.
+   * Needs the right to create mailboxes in the organization; the address is not written to the audit log.
+   */
+  async findAccount(
+    subject: string,
+    organizationId: string,
+    email: string,
+  ): Promise<{ id: string; status: 'active' | 'disabled' }> {
+    await this.guard(subject, 'mailboxes.write', organizationId, null);
+    return this.home.findByEmail(email.trim().toLowerCase());
+  }
+
+  /** Deletes a mailbox; the control plane refuses under legal hold (409) and reserves the address. */
+  async deleteMailbox(subject: string, mailboxId: string): Promise<void> {
+    const mailbox = await this.ownedMailbox(subject, mailboxId, 'mailboxes.write');
+    await this.controlPlane.deleteMailbox(mailbox.id, subject);
+  }
+
+  /** Health of the whole installation; platform roles only. */
+  async platformMonitoring(subject: string): Promise<Monitoring> {
+    await this.guard(subject, 'monitoring.read', null, null);
+    return this.controlPlane.monitoring();
+  }
+
+  /** What services and jobs did in the control plane, which the portal's own audit does not show. */
+  async platformAudit(subject: string, limit: number, before?: number): Promise<ServiceAuditEntry[]> {
+    await this.guard(subject, 'audit.read', null, null);
+    return this.controlPlane.serviceAudit(limit, before);
+  }
+
+  /** Sign-in failures and bans of the mail server; platform roles only, like the audit of the services. */
+  async securityEvents(
+    subject: string,
+    range: { from: string; to: string; limit: number },
+  ): Promise<SecurityEvent[]> {
+    await this.guard(subject, 'audit.read', null, null);
+    return this.controlPlane.securityEvents(range, subject);
+  }
+
+  async queue(subject: string, limit: number): Promise<QueueEntry[]> {
+    await this.guard(subject, 'queue.read', null, null);
+    return this.controlPlane.queue(limit);
+  }
+
+  async cancelQueued(subject: string, id: string): Promise<void> {
+    await this.guard(subject, 'queue.write', null, id);
+    await this.controlPlane.cancelQueued(id, subject);
+  }
+
+  async platformAdmins(subject: string): Promise<RoleAssignment[]> {
+    await this.guard(subject, 'users.read', null, null);
+    return this.roles.members(null);
+  }
+
+  /** Platform roles are given and withdrawn like organization roles, limited by the grantor's own role. */
+  async grantPlatform(subject: string, target: string, role: Role): Promise<void> {
+    await this.changeRole(subject, null, target, role, () =>
+      this.roles.grant({ subject: target, organizationId: null, role }, subject),
+    );
+  }
+
+  async revokePlatform(subject: string, target: string): Promise<void> {
+    const current = (await this.roles.members(null)).find((entry) => entry.subject === target);
+    if (!current) throw new PortalNotFound();
+    await this.changeRole(subject, null, target, current.role, async () => {
+      await this.roles.revoke(target, null);
+    });
   }
 
   /** Stops (or allows again) sending from a mailbox, e.g. after an account takeover. */

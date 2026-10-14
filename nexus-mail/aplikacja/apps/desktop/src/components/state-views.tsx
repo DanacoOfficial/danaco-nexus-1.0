@@ -1,0 +1,22 @@
+import { Button, EmptyState, SkeletonList } from '@nexus-mail/design-system/web';
+import type { HumanError } from '@nexus-mail/client-core';
+import { useApp } from '../app-context.js';
+
+/** Error with what the person can do about it: try again or sign in again. */
+export function FailureView({ error, onRetry }: { error: HumanError; onRetry?: () => void }) {
+  const { translator, signOut } = useApp();
+  const t = translator.t;
+  const action = error.signIn ? (
+    <Button variant="primary" onClick={signOut}>
+      {t('signin.action')}
+    </Button>
+  ) : error.retry && onRetry ? (
+    <Button onClick={onRetry}>{t('actions.retry')}</Button>
+  ) : undefined;
+  return <EmptyState title={t(error.key, error.params)} {...(action ? { action } : {})} />;
+}
+
+export function LoadingView() {
+  const { translator } = useApp();
+  return <SkeletonList label={translator.t('states.loading')} />;
+}

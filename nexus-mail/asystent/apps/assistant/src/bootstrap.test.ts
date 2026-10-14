@@ -28,34 +28,48 @@ describe('JsonLogger', () => {
 });
 
 describe('productionDependencies', () => {
-  it('wires the gateway, limiter, verifier and a content-free log', async () => {
+  it('wires the Nexus assistant, limiter, verifier and a content-free log', async () => {
     const lines: string[] = [];
     const logger = new JsonLogger((line) => lines.push(line));
     const dependencies = productionDependencies(
-      loadConfig({ HOME_ISSUER: 'https://home.example.com' }),
-      {},
+      loadConfig({
+        HOME_ISSUER: 'https://home.example.com',
+        NEXUS_API_URL: 'https://nexus.example',
+      }),
       logger,
     );
     expect(dependencies.limiter.take('u')).toEqual({ allowed: true });
     dependencies.log({
       event: 'assistant.request',
       task: 'ask',
-      provider: null,
+      started: true,
       outcome: 'ok',
       inputChars: 1,
       outputChars: 2,
       durationMs: 3,
     });
     expect(JSON.parse(lines[0] ?? '{}')).toMatchObject({ event: 'assistant.request', task: 'ask' });
-    const failing = dependencies.gateway.stream({ messages: [{ role: 'user', content: 'x' }] });
     const fetchImpl = globalThis.fetch;
-    globalThis.fetch = () => Promise.reject(new TypeError('offline'));
+    globalThis.fetch = (input: string | URL | Request) => {
+      const path = new URL(String(input)).pathname;
+      if (path === '/api/conversations') return Promise.resolve(Response.json({ id: 'c1' }));
+      if (path.endsWith('/messages')) return Promise.resolve(Response.json({ run_id: 'r1' }));
+      return Promise.resolve(new Response('event: run.completed\ndata: {}\n\n'));
+    };
     try {
-      await expect(failing.next()).rejects.toMatchObject({ status: 0 });
+      const chunks = [];
+      for await (const chunk of dependencies.assistant.stream({
+        messages: [
+          { role: 'system', content: 'Zasady.' },
+          { role: 'user', content: 'x' },
+        ],
+        bearerToken: 'token',
+      }))
+        chunks.push(chunk);
+      expect(chunks).toEqual([{ type: 'done', reason: 'stop' }]);
     } finally {
       globalThis.fetch = fetchImpl;
     }
-    expect(lines.some((line) => line.includes('"event":"assistant.provider"'))).toBe(true);
     expect(await dependencies.verify('not-a-jwt')).toBeNull();
   });
 });
@@ -68,7 +82,12 @@ describe('bearerToken', () => {
   });
 
   it('builds a verifier that fetches the issuer JWKS', async () => {
-    const verify = tokenVerifier(loadConfig({ HOME_ISSUER: 'https://home.example.com/' }));
+    const verify = tokenVerifier(
+      loadConfig({
+        HOME_ISSUER: 'https://home.example.com/',
+        NEXUS_API_URL: 'https://nexus.example',
+      }),
+    );
     expect(await verify('x.y.z')).toBeNull();
   });
 });

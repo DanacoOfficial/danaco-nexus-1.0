@@ -1,0 +1,9 @@
+appId: pl.danacocore.nexusmail
+name: Logowanie kontem Nexus przez przeglądarkę kończy się skrzynką
+tags: [konto]
+---
+- runFlow:
+    file: podflowy/logowanie.yaml
+- assertVisible: 'Poczta'
+- assertVisible: 'Kalendarz'
+- takeScreenshot: skrzynka-po-logowaniu

@@ -1,0 +1,22 @@
+appId: pl.danacocore.nexusmail
+name: Ustawienia konta Wysyłanie i Kalendarz oraz zgłoszenie phishingu z czytnika
+tags: [konto]
+---
+- runFlow:
+    file: podflowy/logowanie.yaml
+- assertVisible: 'Odebrane'
+- tapOn: 'Ustawienia'
+- tapOn: 'Wysyłanie'
+- assertVisible: 'Czas na cofnięcie wysłania'
+- assertVisible: 'Prośby o potwierdzenie przeczytania'
+- assertVisible: 'Adres do zgłaszania phishingu'
+- back
+- tapOn: 'Kalendarz'
+- assertVisible: 'Strefa czasowa kalendarza'
+- assertVisible: 'Pierwszy dzień tygodnia'
+- assertVisible: 'Przypomnienie nowego wydarzenia'
+- back
+- back
+- tapOn:
+    point: '50%,30%'
+- assertVisible: 'Zgłoś jako phishing'

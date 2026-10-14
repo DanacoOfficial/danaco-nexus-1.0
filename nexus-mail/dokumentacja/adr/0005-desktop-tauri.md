@@ -1,0 +1,31 @@
+# ADR-0005. Aplikacja desktop: Tauri 2
+
+| | |
+|---|---|
+| **Status** | przyjęta |
+| **Data** | 2026-09-29 |
+
+## Rozważone warianty
+
+| Kryterium | Tauri 2.11 | Electron |
+|---|---|---|
+| RAM w spoczynku (typowo) | 80–150 MB (systemowy WebView) | 250–400 MB (Chromium + Node) |
+| Rozmiar instalatora | 5–15 MB | 90–150 MB |
+| Powiadomienia natywne | wtyczka `notification` | `Notification` |
+| `mailto:` i skojarzenia `.eml`/`.ics` | wtyczka `deep-link`, `fileAssociations` w bundlerze | `setAsDefaultProtocolClient` |
+| Tray | wbudowany `tray-icon` | `Tray` |
+| Auto-update z podpisem | wtyczka `updater` (podpis minisign obowiązkowy) | `electron-updater` |
+| Sekrety w keychainie | crate `keyring` (DPAPI/Keychain/libsecret) | `safeStorage` |
+| Spójność renderowania maili | WebView2 (Chromium) / WKWebView / WebKitGTK — różnice | jednolity Chromium |
+| Powierzchnia ataku | Rust + uprawnienia capabilities domyślnie odmawiające | Node w procesie głównym |
+| Na hoście budowy | `tauri` CLI 2.11.5, `tauri-driver`, `WebKitWebDriver` dostępne | — |
+
+## Decyzja
+
+Tauri 2. Ryzyko różnic renderowania HTML maili ogranicza to, że treść jest sanityzowana do
+podzbioru HTML/CSS (ADR-0020 w F7) i renderowana w sandboxowanym iframe z CSP — ten sam kod co web.
+Testy E2E desktop: WebDriver (`tauri-driver` + `WebKitWebDriver`) pod `Xvfb`.
+
+## Konsekwencje
+
+Budowy Windows/macOS na natywnych wykonawcach uruchamia bramka lokalna wydań (ADR-0038), nie CI (`dokumentacja/blokady.md`).

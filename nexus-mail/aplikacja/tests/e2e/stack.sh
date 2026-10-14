@@ -1,21 +1,54 @@
 #!/usr/bin/env bash
-# End-to-end stack of the webmail: Nexus Accounts (13001), the assistant (13003, on the local Ollama)
-# and the webmail BFF (13100) on top of the
-# server development stack (serwer/scripts/dev-stack.sh up: Stalwart, DNS, Mailpit).
-# Accounts of the example.edu domain authenticate in Stalwart through Nexus Accounts (OIDC directory).
+# End-to-end stack of the clients on a real mail server: Nexus Home (backend and pages behind Caddy), the
+# control plane (issuer of the mail-server tokens, ADR-0031), the administration API, the assistant and the
+# three Next.js applications on one host, as in production (poczta.localhost behind Caddy: webmail at the
+# root, settings under /ustawienia, portal under /admin). They sit on top of the server development stack
+# (serwer/scripts/dev-stack.sh up: Stalwart, DNS, Mailpit), whose OIDC directory validates the mail
+# tokens of the control plane.
 #
-#   tests/e2e/stack.sh up      build and start accounts and webmail
-#   tests/e2e/stack.sh down    stop them
+#   NEXUS_HOME_KOD=<nexus-home checkout with .venv> tests/e2e/stack.sh up     build and start the services
+#   tests/e2e/stack.sh down                                                   stop them and drop the Home data
+#
+# Addresses and test credentials of a running stack are written to .run/e2e/e2e.env (mode 0600).
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 WORKSPACE=$(cd "$ROOT/.." && pwd)
-ACCOUNTS=$WORKSPACE/konta
 SERVER=$WORKSPACE/serwer
-COPILOT=$WORKSPACE/asystent
+ASSISTANT=$WORKSPACE/asystent
 ADMIN=$WORKSPACE/administracja
+INFRASTRUCTURE=$WORKSPACE/infrastruktura
 RUN=${NEXUS_E2E_RUN:-$ROOT/.run/e2e}
 STACK_ENV=$SERVER/.run/stack.env
+# The project Valkey asks for a password (ADR-0092): E2E_VALKEY_URL wins, otherwise the URL is built from the password
+# file of the infrastructure (E2E_VALKEY_PASSWORD_FILE). The value is never printed.
+VALKEY_PASSWORD_FILE=${E2E_VALKEY_PASSWORD_FILE:-$INFRASTRUCTURE/compose/secrets/valkey_password}
+if [[ -n ${E2E_VALKEY_URL:-} ]]; then
+  VALKEY=$E2E_VALKEY_URL
+elif [[ -r $VALKEY_PASSWORD_FILE ]]; then
+  VALKEY="redis://:$(tr -d '\r\n' <"$VALKEY_PASSWORD_FILE")@127.0.0.1:16379"
+else
+  VALKEY=redis://127.0.0.1:16379
+fi
+
+PORT_HOME=${E2E_PORT_HOME:-13200}
+PORT_HOME_API=${E2E_PORT_HOME_API:-13201}
+PORT_CONTROL_PLANE=13002
+PORT_ASSISTANT=13003
+PORT_NEXUS_API=${E2E_PORT_NEXUS_API:-13005}
+PORT_ADMIN_API=13004
+PORT_WEB=13100
+PORT_CENTER=13101
+PORT_ADMIN=13102
+PORT_MAIL=${E2E_PORT_POCZTA:-13110}
+
+HOME_URL=http://127.0.0.1:$PORT_HOME
+WEB_URL=http://poczta.localhost:$PORT_MAIL
+CENTER_URL=$WEB_URL/ustawienia
+ADMIN_URL=$WEB_URL/admin
+CONTROL_PLANE_URL=http://127.0.0.1:$PORT_CONTROL_PLANE
+# Domain of the account addresses (decisions 33 and 34): an account is <name>@<domain> and that address is its mailbox.
+ACCOUNT_DOMAIN=${E2E_ACCOUNT_DOMAIN:-example.edu}
 
 log() { printf '%s %s\n' "$(date +%H:%M:%S)" "$*"; }
 fail() { printf 'e2e-stack: %s\n' "$*" >&2; exit 1; }
@@ -55,180 +88,223 @@ secret() {
   cat "$file"
 }
 
+psql_project() {
+  local database=$1
+  shift
+  sudo docker exec nexus-mail-postgres psql -U nexus -d "$database" "$@"
+}
+
 database_url() {
   # The project PostgreSQL (15432) serves dedicated databases for this stack.
-  local base name=${1:-nexus_e2e}
-  base=$(cat "$ACCOUNTS/.run/test-database-url")
-  sudo docker exec nexus-mail-postgres psql -U accounts -d accounts -tAc \
-    "SELECT 1 FROM pg_database WHERE datname = '$name'" | grep -q 1 ||
-    sudo docker exec nexus-mail-postgres psql -U accounts -d accounts -c "CREATE DATABASE $name" >/dev/null
-  echo "${base%/*}/$name"
+  local name=$1
+  psql_project nexus -tAc "SELECT 1 FROM pg_database WHERE datname = '$name'" | grep -q 1 ||
+    psql_project nexus -c "CREATE DATABASE $name" >/dev/null
+  echo "postgres://nexus:$(cat "$INFRASTRUCTURE/compose/secrets/postgres_password")@127.0.0.1:15432/$name"
+}
+
+write_home_clients() {
+  printf '{"nexus-mail-web":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]},"nexus-mail-account-center":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]},"nexus-mail-admin":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]}}' \
+    "$WEB_URL" "$WEB_URL" "$CENTER_URL" "$CENTER_URL" "$ADMIN_URL" "$ADMIN_URL"
+}
+
+write_caddyfile() {
+  cat >"$RUN/Caddyfile" <<CADDY
+{
+	admin off
+	auto_https off
+}
+
+:$PORT_HOME {
+	bind 127.0.0.1
+	@zaplecze path /api/* /oauth/* /.well-known/*
+	handle @zaplecze {
+		reverse_proxy 127.0.0.1:$PORT_HOME_API
+	}
+	handle {
+		root * $HOME_KOD/strona
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
+}
+
+:$PORT_MAIL {
+	bind 127.0.0.1
+	handle /ustawienia* {
+		reverse_proxy 127.0.0.1:$PORT_CENTER
+	}
+	handle /admin* {
+		reverse_proxy 127.0.0.1:$PORT_ADMIN
+	}
+	handle {
+		reverse_proxy 127.0.0.1:$PORT_WEB
+	}
+}
+CADDY
+}
+
+build() {
+  # Node services are always rebuilt (seconds with tsc): a stale build silently misses changes.
+  (cd "$SERVER" && pnpm -r --filter './packages/*' --filter @nexus-mail/control-plane run build >/dev/null)
+  (cd "$ADMIN" && pnpm build >/dev/null)
+  (cd "$ASSISTANT" && pnpm build >/dev/null)
+  (cd "$ROOT" && pnpm -r --filter './packages/*' run build >/dev/null)
+  local app
+  for app in web account-center admin; do
+    [[ -f $ROOT/apps/$app/.next/BUILD_ID ]] || (cd "$ROOT/apps/$app" && npx next build >/dev/null)
+  done
+}
+
+register_owner() {
+  # The platform owner of the portal must be known before the administration API starts (PLATFORM_OWNERS).
+  [[ -s $RUN/secrets/owner.env ]] && return
+  local password name email response id
+  password="Nx-$(openssl rand -hex 12)"
+  name="wlasciciel-$(openssl rand -hex 4)"
+  email="$name@$ACCOUNT_DOMAIN"
+  response=$(curl -fsS -X POST "$HOME_URL/api/konto/rejestracja" -H 'content-type: application/json' \
+    -H 'x-nexus-request: 1' -d "{\"nazwa\":\"$name\",\"password\":\"$password\",\"name\":\"Właściciel Platformy\",\"zgoda\":true}")
+  id=$(printf %s "$response" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).id))')
+  (umask 077 && printf 'E2E_OWNER_EMAIL=%s\nE2E_PASSWORD=%s\nE2E_PLATFORM_OWNER=%s\n' "$email" "$password" "$id" \
+    >"$RUN/secrets/owner.env")
 }
 
 up() {
   [[ -f $STACK_ENV ]] || fail "server stack is not running: $SERVER/scripts/dev-stack.sh up"
-  mkdir -p "$RUN/secrets"
+  HOME_KOD=${NEXUS_HOME_KOD:?NEXUS_HOME_KOD: the nexus-home checkout with the backend .venv}
+  mkdir -p "$RUN/secrets" "$RUN/caddy" "$RUN/home"
   chmod 700 "$RUN/secrets"
   # shellcheck disable=SC1090
   . "$STACK_ENV"
 
-  cat >"$RUN/clients.json" <<JSON
-[
-  {
-    "client_id": "nexus-webmail",
-    "client_name": "Nexus Mail",
-    "redirect_uris": ["http://127.0.0.1:13100/auth/callback"],
-    "post_logout_redirect_uris": ["http://127.0.0.1:13100/"],
-    "grant_types": ["authorization_code", "refresh_token"],
-    "token_endpoint_auth_method": "none"
-  },
-  {
-    "client_id": "nexus-account-center",
-    "client_name": "Konto Nexus",
-    "redirect_uris": ["http://127.0.0.1:13101/auth/callback"],
-    "post_logout_redirect_uris": ["http://127.0.0.1:13101/"],
-    "grant_types": ["authorization_code", "refresh_token"],
-    "token_endpoint_auth_method": "none"
-  },
-  {
-    "client_id": "nexus-mobile",
-    "client_name": "Nexus Mail (Android, iOS)",
-    "redirect_uris": ["pl.danaco-core.nexus-mail:/callback"],
-    "grant_types": ["authorization_code", "refresh_token"],
-    "token_endpoint_auth_method": "none"
-  },
-  {
-    "client_id": "nexus-account-center-service",
-    "client_name": "Konto Nexus (usługa)",
-    "grant_types": ["client_credentials"],
-    "token_endpoint_auth_method": "client_secret_basic",
-    "client_secret_env": "ACCOUNT_CENTER_SERVICE_SECRET",
-    "resource_scopes": ["accounts:admin"]
-  },
-  {
-    "client_id": "nexus-admin",
-    "client_name": "Nexus Mail — administracja",
-    "redirect_uris": ["http://127.0.0.1:13102/auth/callback"],
-    "post_logout_redirect_uris": ["http://127.0.0.1:13102/"],
-    "grant_types": ["authorization_code", "refresh_token"],
-    "token_endpoint_auth_method": "none"
-  },
-  {
-    "client_id": "nexus-admin-service",
-    "client_name": "Nexus Mail — administracja (usługa)",
-    "grant_types": ["client_credentials"],
-    "token_endpoint_auth_method": "client_secret_basic",
-    "client_secret_env": "ADMIN_SERVICE_SECRET",
-    "resource_scopes": ["accounts:admin"]
-  }
-]
-JSON
+  build
 
-  # Node services are always rebuilt (seconds with tsc): a stale build silently misses changes.
-  (cd "$ACCOUNTS" && pnpm build >/dev/null)
-  start accounts env NODE_ENV=development PORT=13001 HOST=127.0.0.1 \
-    PUBLIC_URL=http://127.0.0.1:13001 ACCOUNT_CENTER_URL=http://127.0.0.1:13101 \
-    DATABASE_URL="$(database_url)" VALKEY_URL=redis://127.0.0.1:16379/5 \
-    DATA_ENCRYPTION_KEY="$(secret data-key)" COOKIE_KEYS="$(secret cookie-key 48)" \
-    OIDC_CLIENTS_FILE="$RUN/clients.json" CONTROL_PLANE_URL=http://127.0.0.1:13002 \
-    SMTP_HOST=127.0.0.1 SMTP_PORT="$SINK_SMTP_PORT" SMTP_SECURE=false SMTP_CA_FILE="$TLS_CA" MAIL_FROM='Nexus <no-reply@example.edu>' \
-    CAPTCHA_PROVIDER=none WEBAUTHN_RP_ID=127.0.0.1 WEBAUTHN_ORIGINS=http://127.0.0.1:13001 \
-    PASSWORD_MIN_LENGTH=12 REGISTRATIONS_PER_IP_PER_DAY=1000 LOG_LEVEL=warn \
-    ACCOUNT_CENTER_SERVICE_SECRET="$(secret center-service 48)" ADMIN_SERVICE_SECRET="$(secret admin-service 48)" \
-    node "$ACCOUNTS/dist/main.js"
-  wait_http http://127.0.0.1:13001/oidc/.well-known/openid-configuration accounts
+  local app_key app_key_hash
+  [[ -s $RUN/secrets/home-app-key ]] || (umask 077 && printf 'nxa_%s' "$(openssl rand -hex 24)" >"$RUN/secrets/home-app-key")
+  app_key=$(cat "$RUN/secrets/home-app-key")
+  app_key_hash=$(printf %s "$app_key" | sha256sum | cut -d' ' -f1)
+  [[ -s $RUN/secrets/mail-token.key ]] ||
+    (umask 077 && openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$RUN/secrets/mail-token.key" 2>/dev/null)
 
-  # Assistant (ADR-0024) on the local Ollama of the development stack (container nexus-mail-ollama).
-  (cd "$COPILOT" && pnpm build >/dev/null)
-  start assistant env NODE_ENV=development PORT=13003 HOST=127.0.0.1 \
-    ACCOUNTS_ISSUER=http://127.0.0.1:13001/oidc ASSISTANT_PROVIDERS=ollama \
-    OLLAMA_URL="${OLLAMA_URL:-http://127.0.0.1:11434}" OLLAMA_MODEL="${OLLAMA_MODEL:-qwen2.5:0.5b}" \
-    RATE_LIMIT_BURST=100 MAX_OUTPUT_TOKENS=256 \
-    node "$COPILOT/apps/assistant/dist/main.js"
-  wait_http http://127.0.0.1:13003/health assistant
+  log 'Nexus Home'
+  write_caddyfile
+  # Home asks Mail for the mailbox of a new account (POST <MAIL_URL>/v1/service/accounts/<sub>/mailbox, ADR-0100) with its own
+  # token (HOME_SERVICE_TOKENS of the control plane, opens only that route, not SERVICE_TOKENS) and sends account events with its
+  # own secret (HOME_EVENT_SECRETS, header X-Nexus-Sekret, ADR-0102). Variable names are those of config.py of Home (eab49b5d).
+  secret home-service 48 >/dev/null
+  secret home-event 48 >/dev/null
+  start home env NEXUS_HOME_DATABASE_URL="sqlite+aiosqlite:///$RUN/home/home.db" NEXUS_HOME_DATA_DIR="$RUN/home/app" \
+    NEXUS_HOME_COOKIE_SECURE=false NEXUS_HOME_PUBLIC_URL="$HOME_URL" \
+    NEXUS_HOME_POCZTA_DOMENA_KONT="$ACCOUNT_DOMAIN" NEXUS_HOME_MAIL_URL="$CONTROL_PLANE_URL" \
+    NEXUS_HOME_MAIL_SEKRET_PLIK="$RUN/secrets/home-service" NEXUS_HOME_ZDARZENIA_MAIL_SEKRET_PLIK="$RUN/secrets/home-event" \
+    NEXUS_HOME_KLUCZE_APLIKACJI="{\"nexus-mail\":\"$app_key_hash\"}" NEXUS_HOME_OIDC_ADRESY_KLIENTOW="$(write_home_clients)" \
+    bash -c "cd '$HOME_KOD/backend' && exec ../.venv/bin/uvicorn --factory nexus_home.api.app:create_app --host 127.0.0.1 --port $PORT_HOME_API"
+  start caddy env XDG_DATA_HOME="$RUN/caddy" XDG_CONFIG_HOME="$RUN/caddy" caddy run --config "$RUN/Caddyfile" --adapter caddyfile
+  wait_http "$HOME_URL/.well-known/openid-configuration" home
+  wait_http "$HOME_URL/zaloguj" caddy
 
-  [[ -f $ROOT/apps/web/.next/BUILD_ID ]] || (cd "$ROOT/apps/web" && npx next build >/dev/null)
-  start web env NODE_ENV=production PUBLIC_URL=http://127.0.0.1:13100 \
-    ACCOUNTS_ISSUER=http://127.0.0.1:13001/oidc JMAP_URL="$STALWART_HTTP_URL" \
-    VALKEY_URL=redis://127.0.0.1:16379/6 SESSION_KEY="$(secret session-key)" \
-    ASSISTANT_URL=http://127.0.0.1:13003 \
-    bash -c "cd '$ROOT/apps/web' && exec npx next start -H 127.0.0.1 -p 13100"
-  wait_http http://127.0.0.1:13100/signed-out web
-
-  # Bearer tokens of Nexus Accounts are verified only by Stalwart's default directory. After this
-  # switch the development plan cannot be re-applied (`dev-stack.sh up`) until `stack.sh down`.
-  # The plan is re-applied now that Accounts answers: Stalwart checks the OIDC discovery on reload.
-  "$SERVER/scripts/dev-stack.sh" up >"$RUN/dev-stack.log" 2>&1 || fail "plan apply failed (see $RUN/dev-stack.log)"
-  node "$SERVER/scripts/e2e-stalwart.mjs" default-directory on
-  log "Stalwart default directory: Nexus Accounts"
-
-  # Control plane: self-service mailboxes in example.edu, managing Stalwart with the E2E API key.
-  (cd "$SERVER" && pnpm --filter @nexus-mail/control-plane build >/dev/null)
-  local control_db
-  control_db=$(database_url nexus_e2e_control)
-  start control-plane env NODE_ENV=development PORT=13002 HOST=127.0.0.1 \
-    DATABASE_URL="$control_db" STALWART_URL="$STALWART_HTTP_URL" \
-    STALWART_API_KEY="$(cat "$SERVER/.run/secrets/e2e-api-key")" \
+  # The control plane signs the mail tokens that Stalwart's OIDC directory discovers at its issuer address
+  # (dev-environment.mjs), so it answers before the plan is applied again. The API key of Stalwart is
+  # read from the file at the first call that needs it, i.e. after the switch below has created it.
+  log 'control plane'
+  start control-plane env NODE_ENV=development PORT=$PORT_CONTROL_PLANE HOST=127.0.0.1 \
+    DATABASE_URL="$(database_url nexus_e2e_control)" STALWART_URL="$STALWART_HTTP_URL" \
+    STALWART_API_KEY_PATH="$SERVER/.run/secrets/e2e-api-key" \
     SERVICE_TOKENS="$(secret control-service 48)" WEBHOOK_SECRET="$(secret control-webhook 48)" \
-    ACCOUNTS_ISSUER=http://127.0.0.1:13001/oidc SYSTEM_DOMAINS=example.edu SELF_SERVICE_DOMAINS=example.edu \
+    HOME_SERVICE_TOKENS="$(secret home-service 48)" HOME_EVENT_SECRETS="$(secret home-event 48)" PERSONAL_MAIL_DOMAIN="$ACCOUNT_DOMAIN" \
+    HOME_ISSUER="$HOME_URL" HOME_APP_KEY="$app_key" \
+    MAIL_TOKEN_ISSUER="$CONTROL_PLANE_URL/mail-tokens" MAIL_TOKEN_SIGNING_KEY="$(cat "$RUN/secrets/mail-token.key")" \
+    SYSTEM_DOMAINS=example.edu SELF_SERVICE_DOMAINS=example.edu \
     REPORT_DOMAIN=example.com MAIL_HOST=mail.example.com WEB_HOST=mail.example.com MAIL_HOST_IPV4=127.0.0.1 \
     DNS_RESOLVER="$DEV_DNS" PROBATION_DAYS=0 \
     node "$SERVER/apps/control-plane/dist/main.js"
-  wait_http http://127.0.0.1:13002/health/ready control-plane
+  wait_http "$CONTROL_PLANE_URL/mail-tokens/.well-known/openid-configuration" control-plane
+
+  # Bearer tokens are verified only by Stalwart's default directory. After this switch the development
+  # plan cannot be applied (`dev-stack.sh up`) until `stack.sh down`. The plan is applied again now that
+  # the issuer answers: Stalwart checks the OIDC discovery on reload.
+  "$SERVER/scripts/dev-stack.sh" up >"$RUN/dev-stack.log" 2>&1 || fail "plan apply failed (see $RUN/dev-stack.log)"
+  node "$SERVER/scripts/e2e-stalwart.mjs" default-directory on
+  log 'Stalwart default directory: mail tokens of the control plane'
+  wait_http "$CONTROL_PLANE_URL/health/ready" control-plane
   # example.edu already exists on the mail server; the control plane adopts it as a system domain.
-  sudo docker exec nexus-mail-postgres psql -U accounts -d nexus_e2e_control -qc \
+  psql_project nexus_e2e_control -qc \
     "INSERT INTO domains (name, organization_id, kind, ownership_token, verified_at) VALUES ('example.edu', NULL, 'system', 'e2e', now()) ON CONFLICT DO NOTHING" >/dev/null
 
-  [[ -f $ROOT/apps/account-center/.next/BUILD_ID ]] || (cd "$ROOT/apps/account-center" && npx next build >/dev/null)
-  start account-center env NODE_ENV=production PUBLIC_URL=http://127.0.0.1:13101 \
-    ACCOUNTS_ISSUER=http://127.0.0.1:13001/oidc ACCOUNTS_URL=http://127.0.0.1:13001 \
-    SERVICE_CLIENT_SECRET="$(secret center-service 48)" CONTROL_PLANE_URL=http://127.0.0.1:13002 \
-    WEBMAIL_URL=http://127.0.0.1:13100 MAIL_DOMAINS=example.edu \
-    VALKEY_URL=redis://127.0.0.1:16379/7 SESSION_KEY="$(secret center-session-key)" \
-    bash -c "cd '$ROOT/apps/account-center' && exec npx next start -H 127.0.0.1 -p 13101"
-  wait_http http://127.0.0.1:13101/signed-out account-center
+  # The account of the platform owner is made like any other: Home reserves the address and asks Mail for the mailbox, which the
+  # control plane can do only now (the key of Stalwart exists after the switch, the domain is adopted). The administration API
+  # needs its subject before it starts (PLATFORM_OWNERS).
+  register_owner
+  # shellcheck disable=SC1091
+  . "$RUN/secrets/owner.env"
 
-  # Administration portal (ADR-0025): admin-api with the control plane's service token, then the portal.
-  (cd "$ADMIN" && pnpm build >/dev/null)
-  start admin-api env NODE_ENV=development PORT=13004 HOST=127.0.0.1 \
-    DATABASE_URL="$(database_url nexus_e2e_admin)" \
-    ACCOUNTS_ISSUER=http://127.0.0.1:13001/oidc ACCOUNTS_URL=http://127.0.0.1:13001 \
-    CONTROL_PLANE_URL=http://127.0.0.1:13002 CONTROL_PLANE_TOKEN="$(secret control-service 48)" \
-    SERVICE_CLIENT_SECRET="$(secret admin-service 48)" \
+  # Double of the Nexus assistant API (the real one runs in production only) and the assistant service on it.
+  start nexus-api env E2E_PORT_NEXUS_API=$PORT_NEXUS_API node "$ROOT/tests/e2e/nexus-assistant-double.mjs"
+  wait_http "http://127.0.0.1:$PORT_NEXUS_API/health" nexus-api
+  start assistant env NODE_ENV=development PORT=$PORT_ASSISTANT HOST=127.0.0.1 \
+    HOME_ISSUER="$HOME_URL" NEXUS_API_URL="http://127.0.0.1:$PORT_NEXUS_API" RATE_LIMIT_BURST=100 \
+    node "$ASSISTANT/apps/assistant/dist/main.js"
+  wait_http "http://127.0.0.1:$PORT_ASSISTANT/health" assistant
+
+  # Administration portal (ADR-0025): the administration API with the control plane's service token.
+  start admin-api env NODE_ENV=development PORT=$PORT_ADMIN_API HOST=127.0.0.1 \
+    DATABASE_URL="$(database_url nexus_e2e_admin)" HOME_ISSUER="$HOME_URL" HOME_APP_KEY="$app_key" \
+    PLATFORM_OWNERS="$E2E_PLATFORM_OWNER" \
+    CONTROL_PLANE_URL="$CONTROL_PLANE_URL" CONTROL_PLANE_TOKEN="$(secret control-service 48)" \
     node "$ADMIN/apps/admin-api/dist/main.js"
-  wait_http http://127.0.0.1:13004/health admin-api
+  wait_http "http://127.0.0.1:$PORT_ADMIN_API/health" admin-api
 
-  [[ -f $ROOT/apps/admin/.next/BUILD_ID ]] || (cd "$ROOT/apps/admin" && npx next build >/dev/null)
-  start admin env NODE_ENV=production PUBLIC_URL=http://127.0.0.1:13102 \
-    ACCOUNTS_ISSUER=http://127.0.0.1:13001/oidc ADMIN_API_URL=http://127.0.0.1:13004 \
-    VALKEY_URL=redis://127.0.0.1:16379/8 SESSION_KEY="$(secret admin-session-key)" \
-    bash -c "cd '$ROOT/apps/admin' && exec npx next start -H 127.0.0.1 -p 13102"
-  wait_http http://127.0.0.1:13102/signed-out admin
+  start web env NODE_ENV=production PUBLIC_URL="$WEB_URL" HOME_ISSUER="$HOME_URL" \
+    CONTROL_PLANE_URL="$CONTROL_PLANE_URL" ACCOUNT_CENTER_URL="$CENTER_URL" \
+    JMAP_URL="$STALWART_HTTP_URL" VALKEY_URL="$VALKEY/6" SESSION_KEY="$(secret session-key)" \
+    ASSISTANT_URL="http://127.0.0.1:$PORT_ASSISTANT" \
+    bash -c "cd '$ROOT/apps/web' && exec npx next start -H 127.0.0.1 -p $PORT_WEB"
+  start account-center env NODE_ENV=production PUBLIC_URL="$CENTER_URL" HOME_ISSUER="$HOME_URL" \
+    HOME_ACCOUNT_URL="$HOME_URL/konto" CONTROL_PLANE_URL="$CONTROL_PLANE_URL" WEBMAIL_URL="$WEB_URL" \
+    MAIL_DOMAINS=example.edu VALKEY_URL="$VALKEY/7" SESSION_KEY="$(secret center-session-key)" \
+    bash -c "cd '$ROOT/apps/account-center' && exec npx next start -H 127.0.0.1 -p $PORT_CENTER"
+  start admin env NODE_ENV=production PUBLIC_URL="$ADMIN_URL" HOME_ISSUER="$HOME_URL" \
+    ADMIN_API_URL="http://127.0.0.1:$PORT_ADMIN_API" VALKEY_URL="$VALKEY/8" SESSION_KEY="$(secret admin-session-key)" \
+    bash -c "cd '$ROOT/apps/admin' && exec npx next start -H 127.0.0.1 -p $PORT_ADMIN"
+  wait_http "http://127.0.0.1:$PORT_WEB/signed-out" web
+  wait_http "http://127.0.0.1:$PORT_CENTER/ustawienia/signed-out" account-center
+  wait_http "http://127.0.0.1:$PORT_ADMIN/admin/signed-out" admin
+  wait_http "$WEB_URL/ustawienia/signed-out" caddy
 
-  cat >"$RUN/e2e.env" <<ENV
-ADMIN_URL=http://127.0.0.1:13102
-WEBMAIL_URL=http://127.0.0.1:13100
-ACCOUNTS_URL=http://127.0.0.1:13001
-ACCOUNT_CENTER_URL=http://127.0.0.1:13101
-MAILPIT_URL=$SINK_HTTP_URL
-STALWART_SMTP_PORT=$STALWART_SMTP_PORT
+  (
+    umask 077
+    cat >"$RUN/e2e.env" <<ENV
+E2E_HOME_URL=$HOME_URL
+E2E_ACCOUNT_DOMAIN=$ACCOUNT_DOMAIN
+WEBMAIL_URL=$WEB_URL
+ACCOUNT_CENTER_URL=$CENTER_URL
+ADMIN_URL=$ADMIN_URL
+E2E_CONTROL_PLANE_URL=$CONTROL_PLANE_URL
+E2E_CONTROL_PLANE_TOKEN=$(secret control-service 48)
+E2E_OWNER_EMAIL=$E2E_OWNER_EMAIL
+E2E_PASSWORD=$E2E_PASSWORD
+E2E_PLATFORM_OWNER=$E2E_PLATFORM_OWNER
 ENV
+  )
   log "e2e stack ready — settings in $RUN/e2e.env"
 }
 
 down() {
   node "$SERVER/scripts/e2e-stalwart.mjs" default-directory off || log "Stalwart directory not reset"
   stop admin
-  stop admin-api
   stop account-center
-  stop control-plane
   stop web
+  stop admin-api
   stop assistant
-  stop accounts
+  stop nexus-api
+  stop control-plane
+  stop caddy
+  stop home
+  # The Home account database goes with the stack: the platform owner is registered anew on the next start.
+  rm -rf "${RUN:?}/home" "${RUN:?}/secrets/owner.env" "${RUN:?}/e2e.env"
 }
 
 case ${1:-} in
   up) up ;;
   down) down ;;
-  *) sed -n '2,7p' "$0"; exit 2 ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
 esac
