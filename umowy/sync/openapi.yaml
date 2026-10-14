@@ -20,8 +20,8 @@ info:
     ## Adresy i sekret
     | Etap | Serwer Sync (pętla zwrotna) | Plik sekretu serwera Sync | Plik sekretu Home |
     |---|---|---|---|
-    | produkcja | `http://127.0.0.1:8991` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-sekret` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/production/sekrety/nexus-one-sync-sekret` |
-    | przedsionek | `http://127.0.0.1:8981` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-sekret-test` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/staging/sekrety/nexus-one-sync-sekret` |
+    | produkcja | `http://127.0.0.1:8991` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-secret` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/production/secrets/nexus-one-sync-secret` |
+    | przedsionek | `http://127.0.0.1:8981` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-secret-test` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/staging/secrets/nexus-one-sync-secret` |
 
     ## Wylogowanie jednokrotne
     Odbiorca back-channel logout Nexus Home po stronie Nexus One to konto (Account API, `POST /oauth2/backchannel-logout`,

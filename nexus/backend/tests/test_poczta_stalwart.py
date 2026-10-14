@@ -262,7 +262,7 @@ def test_jednostka_poczty_zgodna_z_instalacja() -> None:
     wersja = re.search(r"^WERSJA=(\S+)$", (POCZTA / "instaluj.sh").read_text(encoding="utf-8"), re.M)
     assert wersja
     for wpis in (
-        "User=danaco-poczta",
+        "User=danaco-mail",
         "AmbientCapabilities=CAP_NET_BIND_SERVICE",
         "LimitNOFILE=65536",
         "KillMode=process",
@@ -302,7 +302,7 @@ def test_sprzatanie_dziennikow_poczty_po_30_dniach() -> None:
     usluga = (POCZTA / "danaco-poczta-logi.service").read_text(encoding="utf-8").splitlines()
     for wpis in (
         "Type=oneshot",
-        "User=danaco-poczta",
+        "User=danaco-mail",
         "ReadWritePaths=/danaco-nexus/danaco-mail/server/logs",
         "ExecStart=/usr/bin/find /danaco-nexus/danaco-mail/server/logs -mindepth 1 -maxdepth 1 -type f"
         " -mtime +29 -print -delete",

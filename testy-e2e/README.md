@@ -52,7 +52,7 @@ wydania/e2e.sh przedsionek     # albo produkcja; opcje: --tylko scenariusze, --o
 ```
 
 Konto testowe: `nexus-home/<etap>/konfiguracja/dym-konto.env`, hasło bramy przedsionka:
-`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/przedsionek-konto-testowe.env`. Pliki czyta root, więc `e2e.sh` z konta bez roota
+`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/staging-test-account.env`. Pliki czyta root, więc `e2e.sh` z konta bez roota
 uruchamia testy przez `sudo -n`. Kod wyjścia: 0 — zielone (pominięte nie psują wyniku), 1 — błąd, 2 — złe
 użycie albo brak danych konta.
 

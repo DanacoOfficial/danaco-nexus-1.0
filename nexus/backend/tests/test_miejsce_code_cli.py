@@ -142,7 +142,7 @@ def test_srodowisko_ma_token_konta_katalog_nexusa_i_nie_ma_klucza_api(
     polecenie = miejsce_code_cli.z_danych(dane(), MIEJSCE)
     srodowisko = miejsce_code_cli.srodowisko(settings, polecenie, tmp_path / "praca")
     assert "ANTHROPIC_API_KEY" not in srodowisko and "CLAUDE_CODE_USE_BEDROCK" not in srodowisko
-    assert srodowisko["CLAUDE_CODE_OAUTH_TOKEN"] == TOKENY["konto-1"]
+    assert srodowisko["CLAUDE_CODE_OAUTH_TOKEN"] == TOKENY["account-1"]
     assert (
         srodowisko["DISABLE_AUTOUPDATER"] == "1"
         and srodowisko["CLAUDE_CODE_PROJECT_DIR_NAME"] == "nexus-miejsce"
@@ -154,12 +154,12 @@ def test_srodowisko_ma_token_konta_katalog_nexusa_i_nie_ma_klucza_api(
 
 def test_srodowisko_dla_wskazanego_konta(tmp_path: Path) -> None:
     zapisz_konta(tmp_path / "profil")
-    konto = konta.Konto("konto-3", TOKENY["konto-3"])
+    konto = konta.Konto("account-3", TOKENY["account-3"])
     polecenie = miejsce_code_cli.z_danych(dane(), MIEJSCE)
     srodowisko = miejsce_code_cli.srodowisko(
         ustawienia_bez_atrapy(tmp_path), polecenie, tmp_path / "praca", konto=konto
     )
-    assert srodowisko["CLAUDE_CODE_OAUTH_TOKEN"] == TOKENY["konto-3"]
+    assert srodowisko["CLAUDE_CODE_OAUTH_TOKEN"] == TOKENY["account-3"]
 
 
 # --- szybkie pytanie ------------------------------------------------------------------------
@@ -180,7 +180,7 @@ def test_szybkie_pytanie_bierze_wiersz_z_miejsca(tmp_path: Path) -> None:
     assert polecenie[-2:] == ["--", "--help"]
     assert polecenie[polecenie.index("--model") + 1] == "claude-sonnet-5-5"
     assert "--system-prompt" not in polecenie and "--system-prompt-file" in polecenie
-    assert srodowisko["DANACO_MIEJSCE"] == "nexus/szybkie-pytanie"
+    assert srodowisko["DANACO_PROFILE"] == "nexus/szybkie-pytanie"
 
 
 def test_szybkie_pytanie_bez_konfiguracji_miejsca_nie_uruchamia_modelu(tmp_path: Path) -> None:
@@ -223,7 +223,7 @@ def test_tlumacz_bierze_wiersz_z_miejsca_i_dokleja_schemat(tmp_path: Path) -> No
     [(polecenie, srodowisko)] = wywolania
     assert polecenie[0] == sys.executable and polecenie[-2] == "--json-schema"
     assert polecenie[polecenie.index("--model") + 1] == "claude-sonnet-5-5"
-    assert srodowisko["DANACO_MIEJSCE"] == "nexus/tlumacz"
+    assert srodowisko["DANACO_PROFILE"] == "nexus/tlumacz"
 
 
 def test_tlumacz_pobiera_polecenie_raz_na_dokument(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -281,7 +281,7 @@ def test_kontrola_kont_wywoluje_polecenie_miejsca_dla_kazdego_konta(
     wyniki = doctor.check_claude_online(settings)
     assert [w.ok for w in wyniki] == [True, True]
     assert wyniki[0].detail == "model claude-opus-5-5 odpowiada"
-    assert [w[2]["CLAUDE_CODE_OAUTH_TOKEN"] for w in wywolania] == [TOKENY["konto-1"], TOKENY["konto-2"]]
+    assert [w[2]["CLAUDE_CODE_OAUTH_TOKEN"] for w in wywolania] == [TOKENY["account-1"], TOKENY["account-2"]]
     for polecenie, limit, _ in wywolania:
         assert polecenie[0] == sys.executable and polecenie[-2:] == ["--", "Odpowiedz jednym słowem: OK"]
         assert "--allowed-tools" not in polecenie and limit == 180

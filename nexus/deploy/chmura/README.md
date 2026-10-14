@@ -11,7 +11,7 @@ PostgreSQL (5433), poza tym rozdzielone: kod, dane, konfiguracja, baza, sekrety 
 | pliki kont | `produkcja/uzytkownicy/chmura` | `przedsionek/dane/nextcloud/dane` |
 | konfiguracja usługi (bez sekretów) | `produkcja/config/chmura/` | `przedsionek/config/chmura/` |
 | hasło aplikacji Nexusa | `<sekrety produkcji>/chmura-token` | `<sekrety przedsionka>/chmura-token` |
-| sekret SSO (kopia usługi / Caddy) | `<sekrety produkcji>/chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret` | `<sekrety przedsionka>/chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging` |
+| sekret SSO (kopia usługi / Caddy) | `<sekrety produkcji>/chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret` | `<sekrety przedsionka>/chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging` |
 | rola i baza PostgreSQL | `nextcloud` | `nextcloud_test` |
 | Valkey | baza 1 (blokady, pamięć rozproszona) | brak — APCu i blokady w bazie |
 | jednostki | `danaco-nexus-cloud.service`, `danaco-nexus-cloud-cron.timer` (5 min) | `danaco-nexus-cloud-staging.service`, `danaco-nexus-cloud-cron-staging.timer` (15 min) |
@@ -103,7 +103,7 @@ wypisuje) i restartuje przedsionek z workerem:
 |---|---|
 | `NEXUS_CHMURA_URL` | `http://127.0.0.1:8945` |
 | `NEXUS_CHMURA_PUBLIC_URL` | `https://test.danaco-nexus.pl/chmura` |
-| `NEXUS_CHMURA_TOKEN_FILE` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/chmura-token` |
+| `NEXUS_CHMURA_TOKEN_FILE` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/cloud-token` |
 | `NEXUS_CHMURA_OCC` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/current/deploy/chmura/occ.sh` |
 | `NEXUS_CHMURA_KONTO`, `_KATALOG`, `_PHP_INI`, `_TMP` | konto, `przedsionek/dane/nextcloud`, `przedsionek/konfiguracja/chmura/php`, `przedsionek/dane/tmp` |
 
@@ -129,11 +129,11 @@ Sprawdzenie:
 
 - `curl -s http://127.0.0.1:8945/status.php` → `"installed":true`; `config:system:get instanceid` różny od
   produkcji;
-- `GET /api/cloud/lista` w przedsionku kontem testowym (`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/przedsionek-konto-testowe.env`)
+- `GET /api/cloud/lista` w przedsionku kontem testowym (`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/staging-test-account.env`)
   → 200, a konto `nexus-<id>` istnieje tylko w chmurze testowej (`occ.sh user:list` obu instancji);
 - `PROPFIND` wprost na `:8945` daje `href` bez `/chmura`, przez Caddy hosta — z `/chmura`;
 - `deploy/chmura/sprawdz-sso-sekret.sh --adres http://127.0.0.1:8945 --sciezka /index.php/apps/user_saml/saml/login
-  --konto nexus-<id> --z-sekretem /etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/chmura-sso-sekret`
+  --konto nexus-<id> --z-sekretem /etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/cloud-sso-secret`
   (jako konto usług) → `DOBRZE`;
 - rola `nextcloud_test` wchodzi tylko do bazy `nextcloud_test` (`no pg_hba.conf entry` dla `nextcloud`, `nexus`).
 

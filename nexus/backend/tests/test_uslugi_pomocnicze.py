@@ -596,7 +596,7 @@ def test_chmura_przedsionka_na_wlasnym_porcie_i_z_wlasnym_sekretem() -> None:
     assert wartosci["PRZEDSIONEK_CHMURA_PORT"] != wartosci["CHMURA_PORT"]
     assert f"http://:{wartosci['PRZEDSIONEK_CHMURA_PORT']} {{\n\tbind 127.0.0.1\n" in tekst
     # Sekret SSO z katalogu sekretów przedsionka, nie produkcji i nie z config/.
-    assert "/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/chmura-sso-sekret" in tekst
+    assert "/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/cloud-sso-secret" in tekst
     assert f"{PRZEDSIONEK}/config/chmura-sso-sekret" not in tekst
     assert wartosci["PRZEDSIONEK_KONFIGURACJA"] == f"{PRZEDSIONEK}/config"
 

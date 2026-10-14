@@ -59,7 +59,7 @@ R=$N/repositories/danaco-nexus-1.0/platforma/caddy        # ten katalog po scale
 ### 1. Kontrola wstępna i punkt powrotu
 
 ```bash
-sudo test -f /etc/danaco/secrets/danaco-nexus-1.0/caddy/staging-password && sudo test -f /etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret && echo sekrety-ok
+sudo test -f /etc/danaco/secrets/danaco-nexus-1.0/caddy/staging-password && sudo test -f /etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret && echo sekrety-ok
 K=$N/nexus/kopie-caddy-$(date +%Y%m%d-%H%M)
 sudo mkdir -p "$K" && sudo cp -a /etc/caddy/. "$K"/
 diff -u /etc/caddy/witryny/danaco-nexus.caddy <(git -C $N/repozytorium show main:platforma/caddy/danaco-nexus.caddy)

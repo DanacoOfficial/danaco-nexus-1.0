@@ -66,7 +66,7 @@ def test_przerwa_przesuwa_wybor_na_nastepne_konto(tmp_path: Path) -> None:
     assert konta.wybierz(tmp_path).nazwa == "konto-1"
     konta.odsun(tmp_path, "konto-1", konta.LIMIT)
     assert konta.wybierz(tmp_path).nazwa == "konto-2"
-    assert read_oauth_token(tmp_path) == TOKENY["konto-2"]
+    assert read_oauth_token(tmp_path) == TOKENY["account-2"]
     assert konta.wybierz(tmp_path, pomin={"konto-2"}).nazwa == "konto-3"
     assert konta.wybierz(tmp_path, pomin={"konto-1", "konto-2", "konto-3"}) is None
 
@@ -94,9 +94,9 @@ def test_srodowisko_cli_z_tokenem_wskazanego_konta(tmp_path: Path) -> None:
 
     zapisz_konta(tmp_path / "profil")
     settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
-    assert cli_environment(settings, tmp_path)["CLAUDE_CODE_OAUTH_TOKEN"] == TOKENY["konto-1"]
-    drugie = konta.Konto("konto-2", TOKENY["konto-2"])
-    assert cli_environment(settings, tmp_path, konto=drugie)["CLAUDE_CODE_OAUTH_TOKEN"] == TOKENY["konto-2"]
+    assert cli_environment(settings, tmp_path)["CLAUDE_CODE_OAUTH_TOKEN"] == TOKENY["account-1"]
+    drugie = konta.Konto("account-2", TOKENY["account-2"])
+    assert cli_environment(settings, tmp_path, konto=drugie)["CLAUDE_CODE_OAUTH_TOKEN"] == TOKENY["account-2"]
 
 
 # --- przebieg agenta ----------------------------------------------------------------------
@@ -107,7 +107,7 @@ async def test_przebieg_po_limicie_przechodzi_na_kolejne_konto(
 ) -> None:
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "limit")
     zapisz_konta(settings.claude_profile_dir)
-    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENY", TOKENY["konto-1"])
+    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENY", TOKENY["account-1"])
     await AgentRunner(settings, database).execute(run_id)
 
     async with database.session() as session:
@@ -119,7 +119,7 @@ async def test_przebieg_po_limicie_przechodzi_na_kolejne_konto(
         ).all()
     assert run is not None and run.status == "done", run.error if run else None
     wywolania = calls(log)
-    assert [w["token"] for w in wywolania] == [TOKENY["konto-1"], TOKENY["konto-2"]]
+    assert [w["token"] for w in wywolania] == [TOKENY["account-1"], TOKENY["account-2"]]
     # Druga próba wznawia sesję pierwszej i dostaje polecenie jeszcze raz.
     sesja = wywolania[0]["args"][wywolania[0]["args"].index("--session-id") + 1]
     assert wywolania[1]["args"][wywolania[1]["args"].index("--resume") + 1] == sesja
@@ -135,7 +135,7 @@ async def test_przebieg_po_limicie_przechodzi_na_kolejne_konto(
 
     drugi = await add_run(database, conversation_id, "Jeszcze raz")
     await AgentRunner(settings, database).execute(drugi)
-    assert calls(log)[-1]["token"] == TOKENY["konto-2"]
+    assert calls(log)[-1]["token"] == TOKENY["account-2"]
     assert len(calls(log)) == 3
 
 
@@ -144,13 +144,13 @@ async def test_blad_logowania_tez_zmienia_konto(tmp_path: Path, monkeypatch: pyt
         tmp_path, monkeypatch, "limit"
     )
     zapisz_konta(settings.claude_profile_dir)
-    monkeypatch.setenv("FAKE_CLAUDE_ZLE_TOKENY", TOKENY["konto-1"])
-    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENY", TOKENY["konto-2"])
+    monkeypatch.setenv("FAKE_CLAUDE_ZLE_TOKENY", TOKENY["account-1"])
+    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENY", TOKENY["account-2"])
     await AgentRunner(settings, database).execute(run_id)
     async with database.session() as session:
         run = await session.get(Run, run_id)
     assert run is not None and run.status == "done"
-    assert [w["token"] for w in calls(log)] == [TOKENY[n] for n in ("konto-1", "konto-2", "konto-3")]
+    assert [w["token"] for w in calls(log)] == [TOKENY[n] for n in ("account-1", "account-2", "account-3")]
 
 
 async def test_gdy_wszystkie_konta_wyczerpane_przebieg_konczy_sie_bledem(
@@ -189,14 +189,14 @@ def test_doctor_sprawdza_kazde_konto(tmp_path: Path, monkeypatch: pytest.MonkeyP
     from nexus.config import Settings
 
     zapisz_konta(tmp_path / "profil")
-    (tmp_path / "profil" / konta.KATALOG_KONT / "konto-4").write_text("zly-token", encoding="utf-8")
+    (tmp_path / "profil" / konta.KATALOG_KONT / "account-4").write_text("zly-token", encoding="utf-8")
     settings = Settings(
         data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil", claude_bin=sys.executable
     )
 
     def udawany_run(polecenie: list[str], timeout: float, env: dict[str, str] | None = None, **_: object):
         token = (env or {}).get("CLAUDE_CODE_OAUTH_TOKEN", "")
-        if token == TOKENY["konto-2"]:
+        if token == TOKENY["account-2"]:
             wyjscie = '{"is_error": true, "result": "You\'ve hit your session limit"}'
         elif token == "zly-token":
             wyjscie = '{"is_error": true, "result": "Failed to authenticate"}'
@@ -208,10 +208,10 @@ def test_doctor_sprawdza_kazde_konto(tmp_path: Path, monkeypatch: pytest.MonkeyP
     tokeny = {c.name: c.ok for c in doctor.check_claude_cli(settings)}
     assert tokeny == {
         "claude cli": True,
-        "token konto-1": True,
-        "token konto-2": True,
-        "token konto-3": True,
-        "token konto-4": False,
+        "token account-1": True,
+        "token account-2": True,
+        "token account-3": True,
+        "token account-4": False,
     }
     online = {c.name: c for c in doctor.check_claude_online(settings)}
     assert [n for n, c in online.items() if c.ok] == ["claude online konto-1", "claude online konto-3"]
@@ -235,16 +235,16 @@ def test_zapisz_token_do_konta(tmp_path: Path, konto: str) -> None:
     }
     wynik = subprocess.run(
         ["bash", str(ZAPISZ_TOKEN), *(["--konto", konto] if konto else [])],
-        input=TOKENY["konto-2"][:40] + "\n" + TOKENY["konto-2"][40:] + "\n\n",
+        input=TOKENY["account-2"][:40] + "\n" + TOKENY["account-2"][40:] + "\n\n",
         capture_output=True,
         text=True,
         env=env,
         check=True,
     )
     cel = profil / konta.KATALOG_KONT / konto if konto else profil / konta.PLIK_TOKENU
-    assert cel.read_text(encoding="utf-8").strip() == TOKENY["konto-2"]
+    assert cel.read_text(encoding="utf-8").strip() == TOKENY["account-2"]
     assert oct(cel.stat().st_mode & 0o777) == "0o600"
-    assert TOKENY["konto-2"] not in wynik.stdout + wynik.stderr
+    assert TOKENY["account-2"] not in wynik.stdout + wynik.stderr
     assert sorted(p.name for p in cel.parent.iterdir()) == [cel.name]
 
 
@@ -277,10 +277,10 @@ async def test_przebieg_rozpoznaje_limit_po_polu_bledu_cli(
     # Komunikat bez żadnej frazy z LIMIT_PATTERNS: o przejściu na inne konto decyduje pole ``error``.
     settings, database, _rozmowa, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "limit")
     zapisz_konta(settings.claude_profile_dir)
-    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENY", TOKENY["konto-1"])
+    monkeypatch.setenv("FAKE_CLAUDE_LIMIT_TOKENY", TOKENY["account-1"])
     monkeypatch.setenv("FAKE_CLAUDE_KOMUNIKAT_LIMITU", "Request rejected · try again later")
     await AgentRunner(settings, database).execute(run_id)
     async with database.session() as session:
         run = await session.get(Run, run_id)
     assert run is not None and run.status == "done", run.error if run else None
-    assert [w["token"] for w in calls(log)] == [TOKENY["konto-1"], TOKENY["konto-2"]]
+    assert [w["token"] for w in calls(log)] == [TOKENY["account-1"], TOKENY["account-2"]]

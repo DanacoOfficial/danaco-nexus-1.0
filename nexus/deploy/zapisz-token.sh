@@ -3,7 +3,7 @@
 #
 # Token tworzy właściciel konta poleceniem:  claude setup-token
 # Następnie:  sudo -u <konto usługi> deploy/zapisz-token.sh [--konto NAZWA]
-# Z --konto token trafia do <profil>/oauth-tokeny/NAZWA (np. konto-1): agent pracuje na kolejnych
+# Z --konto token trafia do <profil>/oauth-tokeny/NAZWA (np. account-1): agent pracuje na kolejnych
 # kontach z tego katalogu i przechodzi na następne po limicie (backend/nexus/agent/konta.py).
 # Bez --konto — do <profil>/oauth-token, używanego tylko wtedy, gdy katalogu kont nie ma.
 # Token można wkleić w całości, także zawinięty w kilka linii (tak wyświetla go

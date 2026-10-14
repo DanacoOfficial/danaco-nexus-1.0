@@ -16,7 +16,7 @@ const { chromium } = require('playwright-core');
 
 const chrome = process.argv[2];
 const env = Object.fromEntries(
-  readFileSync(process.argv[3] ?? '/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/przedsionek-konto-testowe.env', 'utf8')
+  readFileSync(process.argv[3] ?? '/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/staging-test-account.env', 'utf8')
     .split('\n')
     .filter((line) => line.includes('='))
     .map((line) => {

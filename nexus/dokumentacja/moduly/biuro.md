@@ -118,7 +118,7 @@ Zależności Pythona: `icalendar`, `segno`. Tabelę `biuro_oczekujace` zakłada 
 cd backend
 python -m pytest tests/test_biuro_cloud.py tests/test_biuro_poczta.py tests/test_biuro_kalendarz.py
 # z prawdziwym Nextcloud (na serwerze, jako danaco-nexus):
-NEXUS_TEST_CHMURA_TOKEN_FILE=/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/chmura-token python -m pytest tests/test_biuro_*.py
+NEXUS_TEST_CHMURA_TOKEN_FILE=/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/cloud-token python -m pytest tests/test_biuro_*.py
 cd ../frontend && npx vitest run src/__tests__/biuro.test.tsx
 ```
 

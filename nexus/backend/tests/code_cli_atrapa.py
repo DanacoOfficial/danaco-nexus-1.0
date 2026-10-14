@@ -91,7 +91,7 @@ def zapisz_atrape(
             "miejsce": miejsce,
             "program": program_claude,
             "argumenty": argumenty_krotkiej_odpowiedzi(model, f"/miejsca/{miejsce}/instrukcja.txt"),
-            "zmienne": {**ZMIENNE, "DANACO_MIEJSCE": miejsce},
+            "zmienne": {**ZMIENNE, "DANACO_PROFILE": miejsce},
             "jednostka": [*JEDNOSTKA, *(jednostka or [])],
         }
         for miejsce, model in MIEJSCA.items()
