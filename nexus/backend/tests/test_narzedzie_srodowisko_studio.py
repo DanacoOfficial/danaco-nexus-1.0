@@ -845,6 +845,9 @@ def test_pobierz_nie_rusza_cudzego_renderu_ani_niepoprawnego_identyfikatora(
         (_tar({"../ucieczka.txt": b"x"}), "niedozwoloną ścieżkę"),
         (b"to nie jest archiwum tar", "nieczytelne"),
     ],
+    # Jawne identyfikatory: domyślne powstają z bajtów archiwum gzip, a te niosą czas utworzenia —
+    # procesy pytest-xdist zbierały wtedy różne testy i cały przebieg równoległy kończył się błędem.
+    ids=["dowiazanie", "sciezka-poza-katalogiem", "nieczytelne"],
 )
 def test_pobierz_render_odrzuca_niebezpieczne_archiwum_i_nie_zostawia_katalogu(
     kontekst: ToolContext, usluga: AtrapaUslugi, archiwum: bytes, komunikat: str
