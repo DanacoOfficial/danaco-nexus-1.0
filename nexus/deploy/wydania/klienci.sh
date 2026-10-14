@@ -35,11 +35,17 @@ set -euo pipefail
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # Sekrety podpisu produkcji (certyfikat Authenticode, klucz Androida); hak wydań podaje je z układu wydań.
 SEKRETY_PRODUKCJI="${NEXUS_SEKRETY_PRODUKCJI:-/etc/danaco/secrets/danaco-nexus-1.0/nexus/production}"
-# Drzewo główne repozytorium: kopia do budowy (git worktree) dzieli z nim katalog .git.
+# Aplikacja to katalog pierwszego poziomu repozytorium projektu (monorepo, np. nexus/). Tylko wtedy
+# git daje commit i historię — atrapa w katalogu tymczasowym wewnątrz innego repozytorium leży głębiej.
+W_REPOZYTORIUM=0
+if [ "$(git -C "$KORZEN" rev-parse --show-prefix 2>/dev/null || true)" = "$(basename "$KORZEN")/" ]; then
+  W_REPOZYTORIUM=1
+fi
+# Katalog aplikacji drzewa głównego repozytorium: kopia do budowy (git worktree) dzieli z nim katalog .git.
 KORZEN_WSPOLNY="$KORZEN"
-if WSPOLNY_GIT="$(git -C "$KORZEN" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" \
-    && [ "$(git -C "$KORZEN" rev-parse --show-toplevel 2>/dev/null)" = "$(cd "$KORZEN" && pwd -P)" ]; then
-  case "$WSPOLNY_GIT" in */.git) KORZEN_WSPOLNY="$(dirname "$WSPOLNY_GIT")" ;; esac
+if [ "$W_REPOZYTORIUM" = 1 ] &&
+  WSPOLNY_GIT="$(git -C "$KORZEN" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
+  case "$WSPOLNY_GIT" in */.git) KORZEN_WSPOLNY="$(dirname "$WSPOLNY_GIT")/$(basename "$KORZEN")" ;; esac
 fi
 
 WYJSCIE="${1:?Podaj katalog wyjściowy}"
@@ -49,11 +55,12 @@ WYJSCIE="$(cd "$WYJSCIE" && pwd)"
 # a Gradle pobierałby wtedy przy każdym wydaniu wszystkie zależności od nowa.
 export NEXUS_PROJEKT="${NEXUS_PROJEKT:-$KORZEN_WSPOLNY}"
 
-# Commit i liczba commitów tylko z repozytorium, którego korzeniem jest $KORZEN — atrapa
-# w katalogu tymczasowym wewnątrz innego repozytorium nie może dostać jego historii.
+# Commit i liczba commitów repozytorium projektu (cała historia, z historią dawnych repozytoriów
+# aplikacji scalonych do monorepo, więc numer wersji klientów tylko rośnie) — tylko gdy $KORZEN jest
+# katalogiem aplikacji tego repozytorium.
 COMMIT=brak
 LICZBA=0
-if [ "$(git -C "$KORZEN" rev-parse --show-toplevel 2>/dev/null)" = "$(cd "$KORZEN" && pwd -P)" ]; then
+if [ "$W_REPOZYTORIUM" = 1 ]; then
   COMMIT="$(git -C "$KORZEN" rev-parse HEAD)"
   LICZBA="$(git -C "$KORZEN" rev-list --count HEAD)"
 fi

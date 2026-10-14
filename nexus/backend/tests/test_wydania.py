@@ -186,10 +186,9 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
     for zmienna in ("SUDO_USER", "DANACO_POWIADOM_DO"):
         env.pop(zmienna, None)
     # Test dymny: krótki limit, adres, pod którym nic nie słucha (odpowiada atrapa curl);
-    # bez porównania z platformą i bez scalania do repozytorium głównego.
+    # bez porównania z platformą.
     env["DYM_LIMIT_S"] = "2"
     env["NEXUS_DYM_ADRES"] = "http://127.0.0.1:1"
-    env["WYDANIA_REPOZYTORIUM"] = "0"
     # Testy E2E platformy po przedsionku (wypchnij.sh) mają własne testy w repozytorium głównym.
     env["WYDANIA_E2E"] = str(tmp_path / "bin" / "e2e")
     # Klienci natywni mają własny test; bramka na atrapach buduje ich tylko jawnie
@@ -204,7 +203,9 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
         konfiguracja.mkdir(exist_ok=True)
         (konfiguracja / "nexus.conf").write_text(
             f'. "{WYDANIA}/nexus.conf"\n'
-            f"KATALOG_PROJEKTU={aplikacja.parent}\nELEMENT={aplikacja.name}\nKOD={tmp_path / 'repo'}\n"
+            # Monorepo jak na serwerze: repozytorium w tmp_path, aplikacja w jego katalogu repo/.
+            f"KATALOG_PROJEKTU={aplikacja.parent}\nELEMENT={aplikacja.name}\nKOD={tmp_path}\n"
+            "PREFIKS_REPOZYTORIUM=repo\n"
             "SPRAWDZ_PLATFORME=0\n",
             encoding="utf-8",
         )
@@ -330,7 +331,7 @@ def test_zbuduj_nie_zabiera_plikow_env(repo: Path, tmp_path: Path) -> None:
 
     # Atrapa nie jest repozytorium git, więc wersja powstaje tylko jako podgląd.
     wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--kod", str(repo), kod=1)
-    assert "ODMOWA" in wynik.stderr and "nie jest korzeniem repozytorium git" in wynik.stderr
+    assert "ODMOWA" in wynik.stderr and "nie jest katalogiem aplikacji repo/" in wynik.stderr
     znacznik = _zbuduj(repo, env, "--bez-bramki", "--podglad", "--kod", str(repo))
     wersja = aplikacja / "wersje" / znacznik
     assert (wersja / "deploy" / "wydania" / "aplikacja.sh").is_file()
@@ -418,10 +419,11 @@ def _srodowisko_git(tmp_path: Path, aplikacja: Path | None) -> dict[str, str]:
 
 
 def _repozytorium_z_origin(repo: Path, tmp_path: Path, env: dict[str, str]) -> str:
-    """Zamienia atrapę w repozytorium git z „origin/main” (lokalny klon bez sieci).
+    """Zamienia atrapę w katalog aplikacji `repo/` repozytorium git (monorepo w tmp_path) z „origin/main”.
 
     Zwraca skrót origin/main. Drzewo główne stoi potem na gałęzi `praca` z commitem,
-    którego origin nie ma — tak jak drzewo wspólne na serwerze.
+    którego origin nie ma — tak jak drzewo wspólne na serwerze. Poza `repo/` w repozytorium
+    nie ma nic (pliki testu w tmp_path są ignorowane).
     """
     _szkielet(repo)
     # Jak w prawdziwym .gitignore: `.venv` i `node_modules` bez ukośnika, bo w kopii do budowy to
@@ -435,11 +437,12 @@ def _repozytorium_z_origin(repo: Path, tmp_path: Path, env: dict[str, str]) -> s
     # Nagranie ekranu ładowania — materiał pakietu marki, poza gitem.
     (repo / "marka" / "landing" / "ladowanie" / "ladowanie-1920x1080.mp4").write_bytes(b"nagranie")
     (repo / "frontend" / "node_modules").mkdir(exist_ok=True)
-    _git(repo, env, "init", "-q", "-b", "main")
-    _git(repo, env, "add", "-A")
-    _git(repo, env, "commit", "-q", "-m", "stan wyjściowy")
+    (tmp_path / ".gitignore").write_text("/*\n!/.gitignore\n!/repo/\n", encoding="utf-8")
+    _git(tmp_path, env, "init", "-q", "-b", "main")
+    _git(tmp_path, env, "add", "-A")
+    _git(tmp_path, env, "commit", "-q", "-m", "stan wyjściowy")
     origin = tmp_path / "origin.git"
-    subprocess.run(["git", "clone", "-q", "--bare", str(repo), str(origin)], env=env, check=True)
+    subprocess.run(["git", "clone", "-q", "--bare", str(tmp_path), str(origin)], env=env, check=True)
     _git(repo, env, "remote", "add", "origin", str(origin))
     _git(repo, env, "fetch", "-q", "origin")
     _git(repo, env, "switch", "-q", "-c", "praca")
@@ -476,22 +479,24 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
 
     # Kopia z origin/main: odłączony HEAD, podpięte .venv, node_modules z `npm ci`; kod ekranu
     # ładowania z gita, bez dowiązania do pakietów marki i bez ich materiałów.
+    # Kopia to worktree całego repozytorium w repo/.tmp; drzewo budowy aplikacji — jego katalog repo/.
     kopia = Path(_uruchom(repo, env, "kopia-budowy.sh").stdout.strip().splitlines()[-1])
     assert kopia.parent == (repo / ".tmp").resolve()
     assert _git(kopia, env, "rev-parse", "HEAD") == origin_main
-    assert (kopia / ".venv").is_symlink() and (kopia / ".venv").resolve() == (repo / ".venv").resolve()
-    assert not (kopia / "marka").is_symlink()
-    assert (kopia / "marka" / "landing" / "ladowanie" / "ladowanie.js").is_file()
-    assert not (kopia / "marka" / "landing" / "ladowanie" / "ladowanie-1920x1080.mp4").exists()
-    assert not (kopia / "frontend" / "node_modules").is_symlink()
-    assert (kopia / "frontend" / "node_modules" / ".package-lock.json").is_file()
+    drzewo = kopia / "repo"
+    assert (drzewo / ".venv").is_symlink() and (drzewo / ".venv").resolve() == (repo / ".venv").resolve()
+    assert not (drzewo / "marka").is_symlink()
+    assert (drzewo / "marka" / "landing" / "ladowanie" / "ladowanie.js").is_file()
+    assert not (drzewo / "marka" / "landing" / "ladowanie" / "ladowanie-1920x1080.mp4").exists()
+    assert not (drzewo / "frontend" / "node_modules").is_symlink()
+    assert (drzewo / "frontend" / "node_modules" / ".package-lock.json").is_file()
     assert "npm ci --prefer-offline --no-audit --no-fund" in (tmp_path / "atrapy.log").read_text(
         encoding="utf-8"
     )
     _uruchom(repo, env, "kopia-budowy.sh", "--bez-pobrania", kod=1)
 
     # Budowa z kopii: wersja z origin/main, dziennik w katalogu dzienników, blokada w drzewie głównym.
-    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--kod", str(kopia))
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--kod", str(drzewo))
     znacznik = wynik.stdout.strip().splitlines()[-1]
     assert _zrodlo(aplikacja / "wersje" / znacznik) == {
         "commit": origin_main,
@@ -510,7 +515,7 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     assert sorted(plik.name for plik in zrodla_marki.iterdir()) == ["ladowanie.css", "ladowanie.js"]
     assert (tmp_path / "dzienniki" / "nexus" / "budowa" / f"wydanie-{znacznik}.log").is_file()
     assert (repo / ".logs" / ".bramka.lock").exists()
-    assert not (kopia / ".logs").exists()
+    assert not (drzewo / ".logs").exists()
 
     # Usuwanie: nie drzewo główne i nie kopia z gałęzią; kopia do budowy znika, cele dowiązań zostają.
     _uruchom(repo, env, "kopia-budowy.sh", "--usun", str(repo), kod=1)
@@ -590,9 +595,10 @@ def test_promocja_origin_main_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path
     assert "dym: nexus przedsionek działa" in wynik.stderr
     wynik = _uruchom(repo, bez_tozsamosci, "wypchnij.sh", "produkcja")
     assert _cel(biezaca) == z_main and "dym: nexus produkcja działa" in wynik.stderr
-    assert f"wydanie-{z_main}" in _git(repo, env, "tag", "-l", "wydanie-*")
-    assert f"wydanie-{z_main}" in _git(tmp_path / "origin.git", env, "tag", "-l")
-    tagujacy = _git(repo, env, "for-each-ref", f"refs/tags/wydanie-{z_main}", "--format=%(taggername)")
+    # Tagi wszystkich aplikacji leżą w jednym repozytorium: nazwa aplikacji w tagu.
+    assert f"wydanie-nexus-{z_main}" in _git(repo, env, "tag", "-l", "wydanie-*")
+    assert f"wydanie-nexus-{z_main}" in _git(tmp_path / "origin.git", env, "tag", "-l")
+    tagujacy = _git(repo, env, "for-each-ref", f"refs/tags/wydanie-nexus-{z_main}", "--format=%(taggername)")
     assert tagujacy == "DanacoGroup"
 
     # Commit spoza origin/main: odmowa; w trybie pilnym przechodzi i zostaje w dzienniku.
@@ -633,7 +639,7 @@ def test_promocja_origin_main_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path
     assert _cel(biezaca) == swieza
     wywolania = atrapy.read_text(encoding="utf-8")
     assert "sendmail -t" in wywolania and f"wydanie {zepsuta} cofnięte do {swieza}" in wywolania
-    assert f"wydanie-{zepsuta}" not in _git(repo, env, "tag", "-l", "wydanie-*")
+    assert f"wydanie-nexus-{zepsuta}" not in _git(repo, env, "tag", "-l", "wydanie-*")
     assert "sudo" not in wywolania
 
 
