@@ -26,8 +26,8 @@ from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, UserSession, utcnow
 
 ORIGIN = {"origin": "http://testserver"}
-GRAFIKA = "studio-projektowe-grafika"
-FILM = "studio-projektowe-film"
+GRAFIKA = "design-studio-graphics"
+FILM = "design-studio-video"
 HASLO = "haslo123"
 
 
@@ -63,12 +63,12 @@ class AtrapaPosrednika:
         profile = {
             GRAFIKA: ["grafika", "strony"],
             FILM: ["wideo"],
-            "studio-projektowe-3d": ["3d", "animacja"],
+            "design-studio-3d": ["3d", "animacja"],
         }
         return {
             nazwa: {
                 "strefa": nazwa,
-                "rodzaj": nazwa.removeprefix("studio-projektowe-"),
+                "rodzaj": nazwa.removeprefix("design-studio-"),
                 "profile": p,
                 "sesje": self.sesje.get(nazwa, []),
             }
@@ -210,7 +210,7 @@ def _zadanie(konto: uuid.UUID, rozmowa: uuid.UUID) -> str:
 
 
 def _ws(
-    klient: TestClient, rozmowa: uuid.UUID, rodzaj: str = "grafika", naglowki: dict[str, str] | None = None
+    klient: TestClient, rozmowa: uuid.UUID, rodzaj: str = "graphics", naglowki: dict[str, str] | None = None
 ):
     return klient.websocket_connect(
         f"/api/studio/rozmowy/{rozmowa}/piaskownice/{rodzaj}/ws",
@@ -230,7 +230,7 @@ def test_lista_zawiera_tylko_piaskownice_konta_bez_tajemnic(
     odpowiedz = klient.get("/api/studio/piaskownice")
     assert odpowiedz.status_code == 200
     wynik = {(p["rozmowa"], p["rodzaj"], p["profil"]) for p in odpowiedz.json()["piaskownice"]}
-    assert wynik == {(str(pierwsza), "grafika", "strony"), (str(druga), "film", "wideo")}
+    assert wynik == {(str(pierwsza), "graphics", "strony"), (str(druga), "video", "wideo")}
     tekst = odpowiedz.text
     assert (
         HASLO not in tekst and "/tajny" not in tekst and "novnc" not in tekst and "danaco-nexus" not in tekst
@@ -254,9 +254,9 @@ def test_hasla_cudzej_piaskownicy_nie_da_sie_pobrac(
     inny, obce = _klient_innego_konta(klient, ustawienia)
     rozmowa_obca = uuid.uuid4()
     posrednik.dodaj_sesje(GRAFIKA, _zadanie(obce, rozmowa_obca))
-    assert klient.get(f"/api/studio/rozmowy/{rozmowa_obca}/piaskownice/grafika/dostep").status_code == 404
+    assert klient.get(f"/api/studio/rozmowy/{rozmowa_obca}/piaskownice/graphics/dostep").status_code == 404
     assert not [z for z in posrednik.zadania if z["op"] == "podglad"]
-    assert inny.get(f"/api/studio/rozmowy/{rozmowa_obca}/piaskownice/grafika/dostep").json() == {
+    assert inny.get(f"/api/studio/rozmowy/{rozmowa_obca}/piaskownice/graphics/dostep").json() == {
         "haslo": HASLO
     }
     assert [z["zadanie"] for z in posrednik.zadania if z["op"] == "podglad"] == [_zadanie(obce, rozmowa_obca)]
@@ -266,7 +266,7 @@ def test_bez_logowania_401(klient: TestClient) -> None:
     rozmowa = uuid.uuid4()
     anonim = TestClient(klient.app)
     assert anonim.get("/api/studio/piaskownice").status_code == 401
-    assert anonim.get(f"/api/studio/rozmowy/{rozmowa}/piaskownice/grafika/dostep").status_code == 401
+    assert anonim.get(f"/api/studio/rozmowy/{rozmowa}/piaskownice/graphics/dostep").status_code == 401
 
 
 def test_dostep_zwraca_haslo_wlascicielowi_piaskownicy(
@@ -274,13 +274,13 @@ def test_dostep_zwraca_haslo_wlascicielowi_piaskownicy(
 ) -> None:
     rozmowa = uuid.uuid4()
     posrednik.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
-    odpowiedz = klient.get(f"/api/studio/rozmowy/{rozmowa}/piaskownice/grafika/dostep")
+    odpowiedz = klient.get(f"/api/studio/rozmowy/{rozmowa}/piaskownice/graphics/dostep")
     assert odpowiedz.status_code == 200 and odpowiedz.json() == {"haslo": HASLO}
     podglad = next(z for z in posrednik.zadania if z["op"] == "podglad")
     assert podglad["strefa"] == GRAFIKA and podglad["zadanie"] == _zadanie(ADMIN_OWNER, rozmowa)
 
 
-@pytest.mark.parametrize("rodzaj", ["film", "3d", "../x", "GRAFIKA"])
+@pytest.mark.parametrize("rodzaj", ["video", "3d", "../x", "GRAPHICS"])
 def test_dostep_do_piaskownicy_bez_sesji_to_404(
     klient: TestClient, posrednik: AtrapaPosrednika, rodzaj: str
 ) -> None:
@@ -367,7 +367,7 @@ def test_ws_ogranicza_liczbe_podgladow_jednej_piaskownicy(
 ) -> None:
     rozmowa = uuid.uuid4()
     posrednik.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
-    klucz = (ADMIN_OWNER, rozmowa, "grafika")
+    klucz = (ADMIN_OWNER, rozmowa, "graphics")
     studio_podglad._widzowie[klucz] = studio_podglad.MAX_WIDZOW_PIASKOWNICY
     with _ws(klient, rozmowa) as ws, pytest.raises(WebSocketDisconnect) as blad:
         ws.receive_bytes()
@@ -382,7 +382,7 @@ def test_ws_zwalnia_miejsce_po_zamknieciu_podgladu(
     posrednik.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
     with _ws(klient, rozmowa) as ws:
         assert ws.receive_bytes() == b"RFB 003.008\n"
-        assert studio_podglad._widzowie == {(ADMIN_OWNER, rozmowa, "grafika"): 1}
+        assert studio_podglad._widzowie == {(ADMIN_OWNER, rozmowa, "graphics"): 1}
         _zamknij_i_poczekaj(ws)
     with _ws(klient, rozmowa) as ws:
         assert ws.receive_bytes() == b"RFB 003.008\n"

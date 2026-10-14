@@ -39,12 +39,12 @@ vi.mock("@novnc/novnc", () => ({
 
 const GRAFIKA: PiaskownicaStudia = {
   rozmowa: "11111111-2222-4333-8444-555555555555",
-  rodzaj: "grafika",
+  rodzaj: "graphics",
   opis: "grafika i strony",
   profil: "grafika",
   profile: ["grafika", "strony"],
 };
-const FILM: PiaskownicaStudia = { ...GRAFIKA, rodzaj: "film", opis: "film", profil: "wideo", profile: ["wideo"] };
+const FILM: PiaskownicaStudia = { ...GRAFIKA, rodzaj: "video", opis: "film", profil: "wideo", profile: ["wideo"] };
 
 beforeEach(() => {
   polaczenia.length = 0;
@@ -109,10 +109,10 @@ describe("PodgladStudia", () => {
     vi.spyOn(kanal, "pobierzPiaskownice").mockResolvedValue([GRAFIKA, FILM]);
     render(<PodgladStudia odswiezanieMs={60_000} />);
     await waitFor(() => expect(polaczenia).toHaveLength(1));
-    expect(polaczenia[0]!.adres).toContain("/piaskownice/grafika/ws");
+    expect(polaczenia[0]!.adres).toContain("/piaskownice/graphics/ws");
     fireEvent.click(screen.getByRole("button", { name: "wideo" }));
     await waitFor(() => expect(polaczenia).toHaveLength(2));
-    expect(polaczenia[1]!.adres).toContain("/piaskownice/film/ws");
+    expect(polaczenia[1]!.adres).toContain("/piaskownice/video/ws");
     expect(polaczenia[0]!.disconnect).toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "wideo" }).getAttribute("aria-pressed")).toBe("true");
   });

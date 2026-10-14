@@ -8,7 +8,7 @@ zapytaniem po zalogowaniu.
 
 ## Kto korzysta
 Panel „Studio” okna roboczego (`shell/panele/ZawartoscPaneluWidok.tsx`, zawartość `podglad-studia`) otwierany
-przyciskiem „Pokaż ekran studia” w kroku narzędzia `srodowisko` ze strefą `studio-projektowe` (`components/Turns.tsx`).
+przyciskiem „Pokaż ekran studia” w kroku narzędzia `srodowisko` ze strefą `design-studio` (`components/Turns.tsx`).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

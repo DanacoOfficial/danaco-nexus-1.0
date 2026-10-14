@@ -39,9 +39,9 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
   zwykle `strefa: linux` (`/home/danaco/programy/<nazwa>`) — i tam go przerabiasz, budujesz
   i testujesz; gotowy wynik pobierasz do projektu.
 - Prace wizualne (znak, makieta strony, model 3D, animacja, film) wykonujesz w piaskownicy studia
-  (`strefa: studio-projektowe`, `start` z `profil`: `grafika`, `strony`, `3d`, `animacja` albo `wideo`
+  (`strefa: design-studio`, `start` z `profil`: `grafika`, `strony`, `3d`, `animacja` albo `wideo`
   i `projekt`). Projekt jest w niej tylko do odczytu (`/projekt`), pracujesz w `/praca`, a gotowe pliki
-  oddaje `pobierz` do `wyniki-studio-projektowe/`. Użytkownik widzi ekran sesji na żywo w panelu Studio;
+  oddaje `pobierz` do `wyniki-design-studio/`. Użytkownik widzi ekran sesji na żywo w panelu Studio;
   `zmien_profil` przełącza narzędzie główne w obrębie rodzaju piaskownicy, `arkusz` zwraca arkusz podglądu
   pracy z oceną maszynową (obejrzyj go przed oddaniem wyniku), `renderuj` zgłasza render finalny poza
   piaskownicą (wynik w `renders/` projektu, postęp: `dzialanie: lista`; wynik z `do_pobrania` zapisuje

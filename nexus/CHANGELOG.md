@@ -5,6 +5,14 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Nazwy pul studia projektowego (14.10.2026)
+
+- **Narzędzie `srodowisko`:** strefa studia nazywa się `design-studio` (dawniej `studio-projektowe`); strefy
+  pośrednika `design-studio-graphics`, `design-studio-3d`, `design-studio-video`, skill maszyny `vm-design-studio`.
+  Bez nazw dawnych: pośrednik zna wyłącznie nowe. Wyniki studia trafiają do `wyniki-design-studio/` projektu
+  (reguła `wyniki-<strefa>/`; dawne katalogi `wyniki-studio-projektowe/` w projektach klientów zostają bez zmian).
+- **Podgląd studia:** rodzaj piaskownicy w adresie panelu to `graphics`, `3d` albo `video`.
+
 ### Rozmowy Nexus Mail w pamięci konta, instalator bez podpisu, odciski Androida (12.10.2026)
 
 - **Rozmowy z Nexus Mail:** Nexus nie wymusza incognito dla żadnego źródła (`incognito` ustawia klient w

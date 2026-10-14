@@ -35,7 +35,7 @@ afterEach(() => {
 describe("Pokaż ekran studia", () => {
   it("krok srodowisko ze strefą studia otwiera panel Studio obok rozmowy", async () => {
     const k = panele();
-    pokaz(tura("srodowisko", { operacja: "start", strefa: "studio-projektowe", profil: "grafika" }), k);
+    pokaz(tura("srodowisko", { operacja: "start", strefa: "design-studio", profil: "grafika" }), k);
     fireEvent.click(await screen.findByRole("button", { name: "Pokaż ekran studia" }));
     expect(k.otworzObok).toHaveBeenCalledWith({ rodzaj: "podglad-studia" });
   });

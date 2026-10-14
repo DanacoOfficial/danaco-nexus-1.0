@@ -7,12 +7,12 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("adres strumienia", () => {
   it("używa wss przy https i ws przy http, zawsze tej samej witryny", () => {
-    const p = { rozmowa: ROZMOWA, rodzaj: "grafika" };
+    const p = { rozmowa: ROZMOWA, rodzaj: "graphics" };
     expect(adresStrumienia(p, { protocol: "https:", host: "app.przyklad.pl" })).toBe(
-      `wss://app.przyklad.pl/api/studio/rozmowy/${ROZMOWA}/piaskownice/grafika/ws`,
+      `wss://app.przyklad.pl/api/studio/rozmowy/${ROZMOWA}/piaskownice/graphics/ws`,
     );
     expect(adresStrumienia(p, { protocol: "http:", host: "127.0.0.1:8930" })).toBe(
-      `ws://127.0.0.1:8930/api/studio/rozmowy/${ROZMOWA}/piaskownice/grafika/ws`,
+      `ws://127.0.0.1:8930/api/studio/rozmowy/${ROZMOWA}/piaskownice/graphics/ws`,
     );
   });
 
@@ -25,11 +25,11 @@ describe("adres strumienia", () => {
 
 describe("zapytania do API", () => {
   it("pobiera listę piaskownic konta", async () => {
-    const piaskownica = { rozmowa: ROZMOWA, rodzaj: "film", opis: "film", profil: "wideo", profile: ["wideo"] };
+    const piaskownica = { rozmowa: ROZMOWA, rodzaj: "video", opis: "film", profil: "wideo", profile: ["wideo"] };
     const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ piaskownice: [piaskownica] }));
     expect(await pobierzPiaskownice()).toEqual([piaskownica]);
     expect(String(fetch.mock.calls[0]?.[0])).toBe("/api/studio/piaskownice");
-    expect(kluczPiaskownicy(piaskownica)).toBe(`${ROZMOWA}/film`);
+    expect(kluczPiaskownicy(piaskownica)).toBe(`${ROZMOWA}/video`);
   });
 
   it("pobiera hasło właściwej piaskownicy", async () => {
@@ -40,6 +40,6 @@ describe("zapytania do API", () => {
 
   it("odmowa serwera kończy się błędem", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ detail: "Nie znaleziono piaskownicy." }, { status: 404 }));
-    await expect(pobierzHaslo({ rozmowa: ROZMOWA, rodzaj: "film" })).rejects.toThrow();
+    await expect(pobierzHaslo({ rozmowa: ROZMOWA, rodzaj: "video" })).rejects.toThrow();
   });
 });

@@ -43,7 +43,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/studio", tags=["studio"])
 
-PREFIKS_STREFY = "studio-projektowe-"
+PREFIKS_STREFY = "design-studio-"
 RODZAJ = re.compile(r"[a-z0-9]{1,20}")
 CZAS_POLACZENIA_S = 10.0
 CZAS_ODPOWIEDZI_S = 30.0

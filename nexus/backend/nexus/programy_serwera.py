@@ -410,8 +410,8 @@ def maszyny(plik: Path | None = None) -> dict[str, dict[str, Any]]:
     )
 
 
-#: Strefy pośrednika ``studio-projektowe-<rodzaj>`` to dla agenta jedna maszyna ``studio-projektowe``.
-STUDIO = "studio-projektowe"
+#: Strefy pośrednika ``design-studio-<rodzaj>`` to dla agenta jedna maszyna ``design-studio``.
+STUDIO = "design-studio"
 
 
 def _zwin_studio(wykaz: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:

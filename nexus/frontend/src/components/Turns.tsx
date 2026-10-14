@@ -209,7 +209,7 @@ function PokazNaZywo({ item }: { item: ToolItemData }) {
 
 /** Krok narzędzia srodowisko ze strefą studia projektowego: ekran piaskownicy ogląda się w panelu Studio. */
 function jestKrokiemStudia(item: ToolItemData): boolean {
-  return item.name === "srodowisko" && item.input?.strefa === "studio-projektowe";
+  return item.name === "srodowisko" && item.input?.strefa === "design-studio";
 }
 
 function PokazStudio() {

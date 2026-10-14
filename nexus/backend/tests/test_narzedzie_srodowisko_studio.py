@@ -1,4 +1,4 @@
-"""Narzędzie ``srodowisko``, strefa ``studio-projektowe``: wybór strefy, projekt klienta, izolacja kont."""
+"""Narzędzie ``srodowisko``, strefa ``design-studio``: wybór strefy, projekt klienta, izolacja kont."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from tests.conftest import ToolHarness
 from tests.test_narzedzie_srodowisko import AtrapaUslugi, _png, _tar
 
 ROZMOWA = "11111111-2222-3333-4444-555555555555"
-GRAFIKA, TROJWYMIAR, FILM = "studio-projektowe-grafika", "studio-projektowe-3d", "studio-projektowe-film"
+GRAFIKA, TROJWYMIAR, FILM = "design-studio-graphics", "design-studio-3d", "design-studio-video"
 
 
 def _sesja(zadanie: str, profil: str, **dodatkowe: Any) -> dict[str, Any]:
@@ -50,7 +50,7 @@ def _strefy(
     wynik: dict[str, Any] = {
         nazwa: {
             "strefa": nazwa,
-            "katalog": f"/danaco-nexus/danaco-vm-studio-projektowe/{nazwa}",
+            "katalog": f"/danaco-nexus/danaco-vm/design-studio/{nazwa}",
             "rodzaj": rodzaj,
             "profile": profile,
             "gniazda": 2,
@@ -81,7 +81,7 @@ def kontekst(
     monkeypatch.setenv(ZMIENNA_KATALOG_PROJEKTU, str(projekt))
     monkeypatch.setenv("NEXUS_CONVERSATION_ID", ROZMOWA)
     ctx = harness.context()
-    narzedzie_srodowisko.oznacz_poznana(ctx.run_id, "studio-projektowe")
+    narzedzie_srodowisko.oznacz_poznana(ctx.run_id, "design-studio")
     usluga.odpowiedzi["strefy"] = {"ok": True, "wynik": _strefy()}
     return ctx
 
@@ -92,7 +92,7 @@ def _zadanie(ctx: ToolContext) -> str:
 
 def _wywolaj(ctx: ToolContext, **argumenty: Any):
     narzedzie = registry.get("srodowisko")
-    return narzedzie.handler(ctx, narzedzie.parse({"strefa": "studio-projektowe", **argumenty}))
+    return narzedzie.handler(ctx, narzedzie.parse({"strefa": "design-studio", **argumenty}))
 
 
 def _operacje(usluga: AtrapaUslugi) -> list[str]:
@@ -236,7 +236,7 @@ def test_przy_kilku_piaskownicach_trzeba_podac_profil(kontekst: ToolContext, usl
     usluga.odpowiedzi["ekran"] = {"ok": True, "wynik": {"bajtow": 1}, "dane": _png()}
     wynik = _wywolaj(kontekst, operacja="ekran", profil="wideo")
     assert usluga.zadania[-1]["strefa"] == FILM
-    assert wynik.data["zrzut_w_projekcie"].startswith("wyniki-studio-projektowe/ekrany/")
+    assert wynik.data["zrzut_w_projekcie"].startswith("wyniki-design-studio/ekrany/")
 
 
 def test_pobierz_zapisuje_wyniki_w_katalogu_studia(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
@@ -247,8 +247,8 @@ def test_pobierz_zapisuje_wyniki_w_katalogu_studia(kontekst: ToolContext, usluga
     usluga.odpowiedzi["pobierz"] = {"ok": True, "wynik": {"plikow": 1}, "dane": _tar({"znak.svg": b"<svg/>"})}
     wynik = _wywolaj(kontekst, operacja="pobierz", sciezki=["znak.svg"])
     projekt = Path(os.environ[ZMIENNA_KATALOG_PROJEKTU])
-    assert (projekt / "wyniki-studio-projektowe" / "znak.svg").read_bytes() == b"<svg/>"
-    assert wynik.data["katalog_w_projekcie"] == "wyniki-studio-projektowe"
+    assert (projekt / "wyniki-design-studio" / "znak.svg").read_bytes() == b"<svg/>"
+    assert wynik.data["katalog_w_projekcie"] == "wyniki-design-studio"
 
 
 def test_koniec_bez_profilu_konczy_wszystkie_piaskownice_rozmowy(
@@ -265,7 +265,7 @@ def test_koniec_bez_profilu_konczy_wszystkie_piaskownice_rozmowy(
     }
     wynik = _wywolaj(kontekst, operacja="koniec")
     koncowe = [z["strefa"] for z in usluga.zadania if z["op"] == "koniec"]
-    assert sorted(koncowe) == [FILM, GRAFIKA] and wynik.data["zakonczono"] == 2
+    assert sorted(koncowe) == [GRAFIKA, FILM] and wynik.data["zakonczono"] == 2
 
 
 def test_koniec_bez_sesji_nie_pyta_o_koniec(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
@@ -300,7 +300,7 @@ def test_zmien_profil_i_podglad_tylko_w_studiu(kontekst: ToolContext) -> None:
     narzedzie_srodowisko.oznacz_poznana(kontekst.run_id, "linux")
     narzedzie = registry.get("srodowisko")
     for operacja in ("zmien_profil", "podglad"):
-        with pytest.raises(ToolError, match="studio-projektowe"):
+        with pytest.raises(ToolError, match="design-studio"):
             narzedzie.handler(
                 kontekst, narzedzie.parse({"operacja": operacja, "strefa": "linux", "profil": "grafika"})
             )
@@ -375,14 +375,14 @@ def test_start_studia_bez_instrukcji_odrzucony(
 ) -> None:
     harness.settings = harness.settings.model_copy(update={"srodowiska_gniazdo": usluga.sciezka})
     monkeypatch.setenv(ZMIENNA_KATALOG_PROJEKTU, str(tmp_path))
-    with pytest.raises(ToolError, match="strefa='studio-projektowe'"):
+    with pytest.raises(ToolError, match="strefa='design-studio'"):
         _wywolaj(harness.context(), operacja="start", profil="grafika")
     assert not usluga.zadania
 
 
 def test_opis_narzedzia_wymienia_studio() -> None:
     opis = registry.get("srodowisko").definition()["description"]
-    for haslo in ("studio-projektowe", "wyniki-studio-projektowe", "zmien_profil"):
+    for haslo in ("design-studio", "wyniki-design-studio", "zmien_profil"):
         assert haslo in opis
 
 
@@ -392,7 +392,7 @@ def test_rodzaje_piaskownic_studia_to_jedna_maszyna_z_instrukcja(
     wpis = {
         "system": "Piaskownica projektowa",
         "opis": "Ekran i narzędzia.",
-        "skill": "maszyna-studio-projektowe",
+        "skill": "vm-design-studio",
         "gniazda": 2,
     }
     plik = tmp_path / "maszyny.json"
@@ -403,25 +403,25 @@ def test_rodzaje_piaskownic_studia_to_jedna_maszyna_z_instrukcja(
                     "linux": {"skill": "maszyna-linux", "gniazda": 2},
                     GRAFIKA: wpis,
                     FILM: wpis,
-                    "studio-projektowe-3d": wpis,
+                    "design-studio-3d": wpis,
                 }
             }
         ),
         encoding="utf-8",
     )
-    skille = tmp_path / "skille" / "maszyna-studio-projektowe"
+    skille = tmp_path / "skille" / "vm-design-studio"
     skille.mkdir(parents=True)
-    (skille / "SKILL.md").write_text("---\nname: maszyna-studio-projektowe\n---\n# Studio: start, pobierz\n")
+    (skille / "SKILL.md").write_text("---\nname: vm-design-studio\n---\n# Studio: start, pobierz\n")
     monkeypatch.setattr(programy_serwera, "MASZYNY", plik)
     monkeypatch.setattr(programy_serwera, "SKILLE", tmp_path / "skille")
-    assert sorted(programy_serwera.maszyny()) == ["linux", "studio-projektowe"]
-    assert programy_serwera.maszyny()["studio-projektowe"]["gniazda"] == 6
+    assert sorted(programy_serwera.maszyny()) == ["design-studio", "linux"]
+    assert programy_serwera.maszyny()["design-studio"]["gniazda"] == 6
     harness.settings = harness.settings.model_copy(update={"srodowiska_gniazdo": usluga.sciezka})
     kontekst = harness.context()
     wynik = _wywolaj(kontekst, operacja="instrukcja")
-    assert wynik.data["instrukcja"] == "maszyna-studio-projektowe" and "start, pobierz" in wynik.data["tresc"]
-    assert _wywolaj(kontekst, operacja="wykaz").data["strefa"] == "studio-projektowe"
-    assert programy_serwera.strefa_instrukcji("maszyna-studio-projektowe") == "studio-projektowe"
+    assert wynik.data["instrukcja"] == "vm-design-studio" and "start, pobierz" in wynik.data["tresc"]
+    assert _wywolaj(kontekst, operacja="wykaz").data["strefa"] == "design-studio"
+    assert programy_serwera.strefa_instrukcji("vm-design-studio") == "design-studio"
 
 
 # --- arkusz podglądu ---------------------------------------------------------------------------------
@@ -466,7 +466,7 @@ def test_arkusz_zwraca_ocene_i_obraz_oraz_zapisuje_go_w_projekcie(
     assert naglowek["strefa"] == GRAFIKA and naglowek["tylko_stan"] is False and naglowek["czekaj_s"] == 30
     assert wynik.images and wynik.data["ocena"]["kontrast"] == "dobry"
     assert wynik.data["obraz"] == {"szerokosc": 1280, "wysokosc": 800}
-    zapis = f"wyniki-studio-projektowe/arkusze/studio-arkusz-{ID_ARKUSZA}.png"
+    zapis = f"wyniki-design-studio/arkusze/studio-arkusz-{ID_ARKUSZA}.png"
     assert wynik.data["arkusz_w_projekcie"] == zapis
     assert (Path(os.environ[ZMIENNA_KATALOG_PROJEKTU]) / zapis).read_bytes() == _png()
     assert "/danaco-nexus" not in json.dumps(wynik.data, ensure_ascii=False)
@@ -481,7 +481,7 @@ def test_arkusz_bez_obrazu_nie_czeka_i_nie_zapisuje_plikow(
     naglowek = usluga.zadania[-1]
     assert naglowek["tylko_stan"] is True and naglowek["czekaj_s"] == 0
     assert not wynik.images and wynik.data["arkusz_id"] == ID_ARKUSZA
-    assert not (Path(os.environ[ZMIENNA_KATALOG_PROJEKTU]) / "wyniki-studio-projektowe").exists()
+    assert not (Path(os.environ[ZMIENNA_KATALOG_PROJEKTU]) / "wyniki-design-studio").exists()
 
 
 def test_arkusz_odrzuca_niepoprawny_identyfikator_i_brak_obrazu(
@@ -494,7 +494,7 @@ def test_arkusz_odrzuca_niepoprawny_identyfikator_i_brak_obrazu(
     usluga.odpowiedzi["arkusz"] = {"ok": True, "wynik": _opis_arkusza()}
     with pytest.raises(ToolError, match="obrazu"):
         _wywolaj(kontekst, operacja="arkusz")
-    assert not (Path(os.environ[ZMIENNA_KATALOG_PROJEKTU]) / "wyniki-studio-projektowe").exists()
+    assert not (Path(os.environ[ZMIENNA_KATALOG_PROJEKTU]) / "wyniki-design-studio").exists()
 
 
 def test_arkusz_wymaga_wlasnej_piaskownicy(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
@@ -755,7 +755,7 @@ def _render_do_pobrania(**dodatkowe: Any) -> dict[str, Any]:
         wyniki=["kostka.mp4", "kostka/klatka_0001.png"],
         komunikat=(
             "zapis do projektu się nie udał (Permission denied); wyniki czekają na pobranie przez 72 h: "
-            f"danaco-srodowisko studio-projektowe renderuj --pobierz {ID_RENDERU} --do <katalog>"
+            f"danaco-srodowisko design-studio renderuj --pobierz {ID_RENDERU} --do <katalog>"
         ),
         **dodatkowe,
     )
@@ -911,7 +911,7 @@ def test_arkusz_i_renderuj_tylko_w_studiu(kontekst: ToolContext) -> None:
     narzedzie_srodowisko.oznacz_poznana(kontekst.run_id, "linux")
     narzedzie = registry.get("srodowisko")
     for operacja in ("arkusz", "renderuj"):
-        with pytest.raises(ToolError, match="studio-projektowe"):
+        with pytest.raises(ToolError, match="design-studio"):
             narzedzie.handler(kontekst, narzedzie.parse({"operacja": operacja, "strefa": "linux"}))
 
 

@@ -290,7 +290,7 @@ tablet), a pakiety i usługi Linuksa w maszynie Debian 13 (strefa linux, sudo). 
 z czystego systemu i znika po końcu. Programu z katalogu programów serwera nie zmieniasz na miejscu: \
 przeróbkę programu robisz wyłącznie w maszynie (operacja przeslij_program).
 Prace wizualne (znak, makieta, model 3D, animacja, film) robisz w piaskownicy studia projektowego \
-(srodowisko, strefa studio-projektowe, start z profilem); użytkownik widzi jej ekran na żywo.
+(srodowisko, strefa design-studio, start z profilem); użytkownik widzi jej ekran na żywo.
 - Kod projektu sprawdzasz, zanim pokażesz wynik użytkownikowi: run_program z parametrem \
 `projekt` widzi projekt z modułu Kod jako `projekt/` (tylko do odczytu), więc puszczasz na nim \
 `semgrep`, `gitleaks`, `osv-scanner`, `ruff`, `typos` albo `shellcheck`.

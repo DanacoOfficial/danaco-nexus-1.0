@@ -18,7 +18,7 @@ archiwum tar bez dowiązań; wyniki wracają do ``wyniki-<strefa>/`` w projekcie
 Studio projektowe nie przyjmuje projektu archiwum: pośrednik montuje katalog projektu klienta w piaskownicy
 tylko do odczytu (``/projekt``), a katalog wskazuje wyłącznie serwer (``katalog_projektu``) — model podaje
 nazwę projektu konta, nigdy ścieżkę. Pośrednik ma trzy strefy studia (rodzaje piaskownic,
-``studio-projektowe-<rodzaj>``); strefę wybiera profil albo trwająca sesja zadania. Podgląd ekranu sesji
+``design-studio-<rodzaj>``); strefę wybiera profil albo trwająca sesja zadania. Podgląd ekranu sesji
 widzi klient w interfejsie (``nexus.api.modules.studio_podglad``); model nie dostaje ścieżek gniazd ani
 hasła podglądu. Arkusz podglądu (``arkusz``) wraca do modelu jako obraz z oceną maszynową, a render finalny
 (``renderuj``) idzie przez kolejkę pośrednika poza gniazdem. Konto usługi Nexusa jest jedno dla wszystkich
@@ -310,17 +310,17 @@ KATALOG_PRACY = {
     "windows": "C:\\praca",
     "linux": "/home/danaco/praca",
     "android": "przesłane (wejscie/)",
-    "studio-projektowe": "/praca (projekt tylko do odczytu w /projekt)",
+    "design-studio": "/praca (projekt tylko do odczytu w /projekt)",
 }
 NAZWA_SYSTEMU = {
     "windows": "Windows",
     "android": "Android",
     "linux": "Linux",
-    "studio-projektowe": "Studio projektowe",
+    "design-studio": "Studio projektowe",
 }
 
-#: Nazwa strefy studia dla modelu; strefy pośrednika to ``studio-projektowe-<rodzaj>`` (rodzaj piaskownicy).
-STUDIO = "studio-projektowe"
+#: Nazwa strefy studia dla modelu; strefy pośrednika to ``design-studio-<rodzaj>`` (rodzaj piaskownicy).
+STUDIO = "design-studio"
 PREFIKS_STREF_STUDIA = STUDIO + "-"
 #: Ile piaskownic studia klient ma naraz we wszystkich rozmowach (jedna na rodzaj, trzy rodzaje).
 MAX_PIASKOWNIC_KLIENTA = 3
@@ -377,28 +377,28 @@ class SrodowiskoInput(ToolInput):
         "PowerShell (windows), bash (linux) albo powłoka urządzenia (android); pobierz — wyniki do "
         "wyniki-<strefa>/ w projekcie; ekran — zrzut ekranu (windows, android); sterowanie — dotyk, mysz, "
         "klawiatura; instaluj, uruchom, dziennik (logcat), ui (drzewo interfejsu) — android; "
-        "zmien_profil — studio-projektowe: inne narzędzie główne w tej samej piaskownicy; podglad — "
-        "studio-projektowe: potwierdza, że klient widzi ekran sesji w panelu Studio; arkusz — "
-        "studio-projektowe: bieżący arkusz podglądu pracy z oceną maszynową (obraz do obejrzenia); "
-        "renderuj — studio-projektowe: render finalny poza gniazdem (start, lista, anulowanie, pobranie; "
+        "zmien_profil — design-studio: inne narzędzie główne w tej samej piaskownicy; podglad — "
+        "design-studio: potwierdza, że klient widzi ekran sesji w panelu Studio; arkusz — "
+        "design-studio: bieżący arkusz podglądu pracy z oceną maszynową (obraz do obejrzenia); "
+        "renderuj — design-studio: render finalny poza gniazdem (start, lista, anulowanie, pobranie; "
         "wynik w renders/ projektu); koniec — "
         "maszyna i wszystko w niej znika (zawsze na końcu pracy)."
     )
-    strefa: Literal["windows", "android", "linux", "studio-projektowe"] = Field(
+    strefa: Literal["windows", "android", "linux", "design-studio"] = Field(
         "windows",
         description="System: windows (Windows 11), android (emulator Android 15, Google APIs, "
-        "bez Sklepu Play), linux (Debian 13, sudo, bez grafiki), studio-projektowe (piaskownica z ekranem "
+        "bez Sklepu Play), linux (Debian 13, sudo, bez grafiki), design-studio (piaskownica z ekranem "
         "do projektów wizualnych).",
     )
     profil: Literal["", "telefon", "tablet", "grafika", "strony", "3d", "animacja", "wideo"] = Field(
         "",
         description="android, start: telefon (1080×2400, domyślnie) albo tablet (1600×2560). "
-        "studio-projektowe: grafika, strony, 3d, animacja albo wideo — start, zmien_profil, a przy kilku "
+        "design-studio: grafika, strony, 3d, animacja albo wideo — start, zmien_profil, a przy kilku "
         "otwartych piaskownicach także polecenie, pobierz, ekran, sterowanie, arkusz, renderuj i koniec.",
     )
     projekt: str = Field(
         "",
-        description="Nazwa projektu z modułu Kod (przeslij, pobierz; studio-projektowe: start). "
+        description="Nazwa projektu z modułu Kod (przeslij, pobierz; design-studio: start). "
         "W sesji Kod pomiń — to bieżący projekt.",
     )
     polecenie: str = Field(
@@ -420,7 +420,7 @@ class SrodowiskoInput(ToolInput):
         '(np. ["bin/Release/net10.0/publish", "*.msi"]); android — w urządzeniu (np. '
         '["/sdcard/Download/raport.txt", "/sdcard/Pictures/*"]). przeslij: zamiast całego projektu tylko '
         'te ścieżki projektu (np. ["build/app/outputs/flutter-apk/app-release.apk"]). '
-        'studio-projektowe, pobierz: ścieżki względem /praca piaskownicy (np. ["znak.svg", "eksport/*"]).',
+        'design-studio, pobierz: ścieżki względem /praca piaskownicy (np. ["znak.svg", "eksport/*"]).',
     )
     zastap: bool = Field(
         False, description="przeslij: true = katalog pracy staje się dokładną kopią projektu (usuwa resztę)."
@@ -435,7 +435,7 @@ class SrodowiskoInput(ToolInput):
     plik: str = Field(
         "",
         description="android, instaluj: .apk albo .aab z przesłanych (ścieżka jak w projekcie). "
-        "studio-projektowe, renderuj start: plik albo katalog w /praca (.blend, .kdenlive, .mlt, katalog "
+        "design-studio, renderuj start: plik albo katalog w /praca (.blend, .kdenlive, .mlt, katalog "
         "kompozycji HyperFrames).",
     )
     pakiet: str = Field("", description="android: pakiet aplikacji (uruchom, dziennik), np. pl.firma.app.")
@@ -455,23 +455,23 @@ class SrodowiskoInput(ToolInput):
     )
     bez_obrazu: bool = Field(
         False,
-        description="studio-projektowe, arkusz: true = tylko opis i ocena arkusza, bez obrazu (nie czeka na "
+        description="design-studio, arkusz: true = tylko opis i ocena arkusza, bez obrazu (nie czeka na "
         "trwające generowanie).",
     )
     dzialanie: Literal["start", "lista", "anuluj", "pobierz"] = Field(
         "start",
-        description="studio-projektowe, renderuj: start (domyślnie; wymaga `plik`), lista (rendery projektu "
+        description="design-studio, renderuj: start (domyślnie; wymaga `plik`), lista (rendery projektu "
         "z postępem), anuluj (wymaga `render`) albo pobierz (wymaga `render`: gotowy render, którego "
         "wyniki czekają w strefie — lista pokazuje `do_pobrania`; zapisuje je w renders/render-<id>/ "
         "projektu).",
     )
     render: str = Field(
         "",
-        description="studio-projektowe, renderuj z dzialanie=anuluj albo pobierz: identyfikator renderu.",
+        description="design-studio, renderuj z dzialanie=anuluj albo pobierz: identyfikator renderu.",
     )
     ustawienia_renderu: dict[str, str | int] = Field(
         default_factory=dict,
-        description="studio-projektowe, renderuj start: .blend — probki (1–8192), rozdzielczosc "
+        description="design-studio, renderuj start: .blend — probki (1–8192), rozdzielczosc "
         '("1920x1080"), klatki ("1-120"); kompozycja HyperFrames — jakosc (draft, looks, delivery), '
         "format (mp4, webm, mov), fps; projekt .kdenlive/.mlt — crf.",
     )
@@ -487,12 +487,12 @@ ui (drzewo interfejsu z punktami do kliknięcia), dziennik (logcat), polecenie (
 np. am instrument). APK budujesz na serwerze (run_program: flutter build apk, gradle), przesyłasz
 operacją przeslij ze `sciezki`, potem instaluj.
 • linux — Debian 13 z narzędziami budowy, sudo bez hasła i internetem, bez grafiki.
-• studio-projektowe — piaskownica z ekranem do projektów wizualnych: profile grafika, strony, 3d, animacja,
+• design-studio — piaskownica z ekranem do projektów wizualnych: profile grafika, strony, 3d, animacja,
 wideo (start z `profil` i `projekt`). Projekt klienta jest w niej tylko do odczytu (/projekt), praca w /praca,
-wyniki wracają operacją pobierz do wyniki-studio-projektowe/. Klient widzi ekran sesji na żywo w panelu
+wyniki wracają operacją pobierz do wyniki-design-studio/. Klient widzi ekran sesji na żywo w panelu
 Studio; profil w obrębie rodzaju piaskownicy zmienia operacja zmien_profil. Operacja arkusz zwraca obraz
 arkusza podglądu pracy z oceną maszynową — obejrzyj go przed pobraniem wyniku (zapisuje się też w
-wyniki-studio-projektowe/arkusze/). Operacja renderuj zgłasza render finalny (.blend, kompozycja HyperFrames,
+wyniki-design-studio/arkusze/). Operacja renderuj zgłasza render finalny (.blend, kompozycja HyperFrames,
 .kdenlive, .mlt) do kolejki poza piaskownicą: sesję można zakończyć przed jego końcem, postęp pokazuje
 renderuj z dzialanie=lista, a gotowe pliki pojawiają się w renders/render-<id>/ projektu. Gdy lista pokazuje
 gotowy render z `do_pobrania`, wyniki czekają w strefie ograniczony czas: pobierz je działaniem
