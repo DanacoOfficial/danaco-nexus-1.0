@@ -16,7 +16,7 @@ Z tego wynikają trzy wymagania, według których oceniono każdy wariant: (1) l
 
 ## Gramatyka rodziny, z której wyszły warianty
 
-Wypisana ze znaków Danaco Nexus (`repositories/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdz. 4 do 8) i Nexus One (ADR-0042, ADR-0046; `reference/nexus-one.json`), przed pierwszym szkicem.
+Wypisana ze znaków Danaco Nexus (`repositories/danaco-nexus-1.0/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdz. 4 do 8) i Nexus One (ADR-0042, ADR-0046; `reference/nexus-one.json`), przed pierwszym szkicem.
 
 | Klasa | Cecha | Warianty |
 |---|---|---|

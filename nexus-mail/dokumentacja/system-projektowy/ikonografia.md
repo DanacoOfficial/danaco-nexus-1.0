@@ -23,7 +23,7 @@
 | **Poza zakresem** | wybór i rysunek znaku ([Kierunki znaku](znak-kierunki.md)), wykaz plików zasobów i ich ścieżki (`aplikacja/packages/brand/dokumentacja/zasoby.md`), reguły użycia znaku ([Księga znaku](ksiega-znaku.md)) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
 | **Dokumenty powiązane** | [Księga znaku](ksiega-znaku.md) · [Dostępność](dostepnosc.md) · [Katalog komponentów](komponenty.md) · [Kierunki znaku](znak-kierunki.md) |
-| **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-assets.py` · `design-tokens/icons.json` (system ikon Nexusa) · `repositories/nexus/marka/ui-kit/ikony` |
+| **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-assets.py` · `design-tokens/icons.json` (system ikon Nexusa) · `repositories/danaco-nexus-1.0/nexus/marka/ui-kit/ikony` |
 | **Zasada nadrzędna** | Ikona spoza zestawu ikon Nexusa powstaje według zasad z rozdz. 3. |
 
 ## Spis treści
@@ -70,7 +70,7 @@ ten sam rysunek.
 | Rysunek | siatka 24 px, obrys 2 px, zakończenia i łączenia zaokrąglone, kolor `currentColor`, więc ikona dziedziczy kolor roli tekstu |
 | Znaczenie | ikona sama nie niesie znaczenia: ma nazwę dostępną (`IconButton label`) albo stoi obok tekstu i jest ukryta dla technologii asystujących (`aria-hidden`) |
 | Stany | ikony stanów łączą kształt z kolorem roli (`text.danger`, `text.success`, `text.warning`), bo kolor sam nie wystarcza |
-| Źródło zestawu | zestaw ikon interfejsu Nexus (`repositories/nexus/marka/ui-kit/ikony`) jest wspólnym źródłem; ikona spoza niego wymaga rysunku według zasad z tej tabeli |
+| Źródło zestawu | zestaw ikon interfejsu Nexus (`repositories/danaco-nexus-1.0/nexus/marka/ui-kit/ikony`) jest wspólnym źródłem; ikona spoza niego wymaga rysunku według zasad z tej tabeli |
 | Cel dotyku | co najmniej 24 px w web i 44 px w React Native |
 
 Rozmiary według systemu ikon Nexusa (`design-tokens/icons.json`):

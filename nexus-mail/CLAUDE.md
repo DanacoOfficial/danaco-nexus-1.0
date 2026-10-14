@@ -2,7 +2,7 @@
 
 Pełne zlecenie właściciela: `dokumentacja/zlecenie.md` (źródło wymagań i Definicji Ukończenia).
 
-Obszar roboczy: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus-mail` (repozytorium git koordynacji) z pięcioma
+Obszar roboczy: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus-mail` (repozytorium git koordynacji) z pięcioma
 składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw czytaj ten plik.
 
 ## Składniki

@@ -103,9 +103,9 @@ z danymi w katalogu obszaru roboczego. Przydział portów — zmienne `PORT_*` w
 
 | Oczekiwane repozytorium | Stan | Skutek |
 |---|---|---|
-| `nexus-account` (Nexus One) | **nie istnieje** pod tą nazwą. System kont Nexusa to `backend/nexus/portal/konta.py`, `logowania.py` (FastAPI, Python) w `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus`; brak OIDC, JWKS, WebAuthn | ADR-0008: `nexus-mail-accounts` jako dostawca OIDC całego ekosystemu; Nexus federuje się do niego później |
+| `nexus-account` (Nexus One) | **nie istnieje** pod tą nazwą. System kont Nexusa to `backend/nexus/portal/konta.py`, `logowania.py` (FastAPI, Python) w `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus`; brak OIDC, JWKS, WebAuthn | ADR-0008: `nexus-mail-accounts` jako dostawca OIDC całego ekosystemu; Nexus federuje się do niego później |
 | `nexus-design-system` | istnieje jako `design-tokens/*.json` (W3C Design Tokens) i `marka/design-system/DESIGN_SYSTEM.md` w repozytorium Nexusa | ADR-0009: Nexus Mail Design System rozszerza tokeny Nexusa |
-| Repozytorium strony `danaco-nexus.pl` | witryna i aplikacja Nexusa (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/witryna`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus`) — produkcyjne, poza zakresem zmian | Account Center jako samodzielna aplikacja + fragment konfiguracji Caddy + instrukcja podpięcia (`dokumentacja/blokady.md`) |
+| Repozytorium strony `danaco-nexus.pl` | witryna i aplikacja Nexusa (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/witryna`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus`) — produkcyjne, poza zakresem zmian | Account Center jako samodzielna aplikacja + fragment konfiguracji Caddy + instrukcja podpięcia (`dokumentacja/blokady.md`) |
 | Poprzednie prace pocztowe | `dokumentacja/poczta/PLAN-USLUGI-POCZTY.md` i `deploy/poczta/` w repozytorium Nexusa: deklaratywny plan konfiguracji Stalwarta 0.16 (NDJSON, `stalwart-cli apply`), domeny `danaco-nexus.pl` i `nexus.mail.pl` | wiedza o formacie konfiguracji 0.16 użyta w `nexus-mail-server` |
 
 ---
