@@ -8,7 +8,9 @@ const api = () => request(h.app.getHttpServer());
 const as = (subject: string) => ({ authorization: `Bearer ${userToken(subject)}` });
 
 /** A binary public-key packet (tag 6, new format) with 40 octets of body. */
-const KEY = Buffer.concat([Buffer.from([0xc6, 40]), Buffer.alloc(40, 7)]);
+// A public-key packet (tag 6, new format) with a one-octet length of 128. Its bytes also read as UTF-8 (C6 80), because
+// pg-mem of the unit tests passes bytea through a string; PostgreSQL keeps any bytes.
+const KEY = Buffer.concat([Buffer.from([0xc6, 0x80]), Buffer.alloc(128, 7)]);
 const KEY_BASE64 = KEY.toString('base64');
 
 beforeEach(async () => {
@@ -26,7 +28,8 @@ afterEach(async () => {
 
 describe('Web Key Directory names', () => {
   it('encodes in z-base-32 and hashes the lower-case local part (example of the specification)', () => {
-    expect(zBase32(Buffer.from('a'))).toBe('bh');
+    // 0x61 = 01100 001(00): letters 12 and 4 of the z-base-32 alphabet.
+    expect(zBase32(Buffer.from('a'))).toBe('cr');
     expect(wkdHash('Joe.Doe')).toBe('iy9q119eutrkn8s1mk4r39qejnbu3n5q');
   });
 });

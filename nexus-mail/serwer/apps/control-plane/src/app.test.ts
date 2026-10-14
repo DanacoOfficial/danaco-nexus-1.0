@@ -107,6 +107,8 @@ describe('configuration', () => {
       'nexus-mail-account-center',
       'nexus-mail-admin',
       'nexus-mail-mobile',
+      // The desktop app is a client of Nexus Home of its own (nexus-home oidc/klienci.py).
+      'nexus-mail-desktop',
     ]);
   });
 
@@ -761,6 +763,10 @@ describe('database', () => {
       '0010_push_devices',
       '0011_revoked_sessions',
       '0012_push_pending_kind',
+      '0013_booking_grants',
+      '0014_wkd_keys',
+      '0015_security_events',
+      '0016_remove_plan_limits',
     ]);
     expect(await migrate(pool)).toEqual([]);
   });

@@ -48,7 +48,9 @@ describe('creating a mailbox when the record cannot be written', () => {
     await api()
       .post(`/v1/organizations/${organizationId}/shared-mailboxes`)
       .set(h.auth)
-      .send({ localPart: 'biuro', domain: 'example.com' })
+      // Not a role name: example.com is the platform domain of the tests, where role names stay reserved
+      // (they are allowed for shared mailboxes in a customer's own domain only).
+      .send({ localPart: 'sprzedaz', domain: 'example.com' })
       .expect(500);
     expect(h.stalwart.accounts.size).toBe(0);
   });

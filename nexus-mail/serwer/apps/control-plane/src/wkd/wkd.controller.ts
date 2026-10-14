@@ -1,4 +1,16 @@
-import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Put, Res, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  HttpCode,
+  Param,
+  Put,
+  Res,
+  StreamableFile,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiExcludeController, ApiProduces, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { z } from 'zod';
@@ -63,11 +75,12 @@ export class WebKeyDirectoryController {
     @Param('domain') domain: string,
     @Param('hash') hash: string,
     @Res({ passthrough: true }) response: Response,
-  ): Promise<Buffer> {
+  ): Promise<StreamableFile> {
     const key = await this.wkd.lookup(hostOf(host), domain, hash);
     response
       .type('application/octet-stream')
       .set({ 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=300' });
-    return key;
+    // The key goes out as the bytes of the file; a Buffer returned as is would be serialized to JSON.
+    return new StreamableFile(key, { type: 'application/octet-stream' });
   }
 }
