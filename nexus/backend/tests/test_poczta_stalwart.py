@@ -135,15 +135,9 @@ def test_nasluchy_wedlug_zalacznika_c_z_pop3_imap_i_managesieve(plan: Path) -> N
 
 
 def test_limity_trasa_i_nazwa_hosta() -> None:
-    limity = {t["description"]: t for t in _operacja("MtaInboundThrottle")["value"].values()}
-    wg_okresu = {(t["rate"]["count"], t["rate"]["period"]) for t in limity.values()}
-    assert wg_okresu == {(100, 3_600_000), (400, 86_400_000), (30, 86_400_000)}
-    for limit in limity.values():
-        # Bez warunku anonimowe sesje SMTP dzieliłyby jeden wspólny kubełek limitu.
-        assert limit["key"] == {"authenticatedAs": True}
-        assert "!is_empty(authenticated_as)" in limit["match"]["else"]
-        # Bez zmiennej adresata Stalwart liczy limit przy MAIL FROM (transakcje), nie przy RCPT.
-        assert "!is_empty(rcpt)" in limit["match"]["else"]
+    # Poczta bez limitów wysyłania i odbierania: plan uzgadnia pustą listę dławików, więc dawne znikają.
+    op = _operacja("MtaInboundThrottle")
+    assert op["@type"] == "reconcile" and op["value"] == {}
     (dziennik,) = _operacja("Tracer")["value"].values()
     assert _operacja("Tracer")["@type"] == "reconcile"
     # Domyślne /var/log/stalwart jest tylko do odczytu przy ProtectSystem=strict.
