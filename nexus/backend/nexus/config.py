@@ -333,7 +333,7 @@ class Settings(BaseSettings):
     home_url_wewnetrzny: str = ""
     home_wystawca: str = ""
     home_klient: str = "nexus-web"
-    home_klucz_file: Path = Field(default_factory=_w_sekretach("home-klucz-aplikacji"))
+    home_klucz_file: Path = Field(default_factory=_w_sekretach("home-app-key"))
     # Sekret, którym Home wywołuje wewnętrzne punkty rodzin i organizacji (``/api/wewnetrzne``); bez pliku
     # albo z pustym plikiem każde takie wywołanie dostaje 401 (``sekret_niezgodny``).
     home_sekret_wewnetrzny_file: Path = Field(default_factory=_w_sekretach("home-sekret-wewnetrzny"))

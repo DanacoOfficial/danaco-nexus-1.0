@@ -1,6 +1,6 @@
 """Kontrola „pliki konfiguracji”: w katalogu konfiguracji etapu tylko pliki z wykazu.
 
-Ręczne kopie przed zmianą (``nexus.env.przed-…``, ``home-klucz-aplikacji.przed-…``) zostają w katalogu
+Ręczne kopie przed zmianą (``nexus.env.przed-…``, ``home-app-key.przed-…``) zostają w katalogu
 na zawsze: część należy do roota, a stara wartość sekretu leży obok nowej. Wymiana sekretu nie
 zostawia kopii w katalogu konfiguracji — opisuje ją ``ROTACJA-SEKRETOW.md``.
 Wykaz odpowiada tabelom ``repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md`` — nowy plik
@@ -33,22 +33,22 @@ WYKAZ_POPRZEDNI: dict[str, frozenset[str]] = {
         {
             "assetlinks.json",
             "chmura",
-            "chmura-sso-sekret",
-            "chmura-token",
+            "cloud-sso-secret",
+            "cloud-token",
             "google-api-key",
-            "home-klucz-aplikacji",
+            "home-app-key",
             "nexus.env",
-            "poczta-systemowa.json",
+            "system-mail.json",
             "postgres",
             "produkcja.env",
             "qdrant",
             "qdrant-api-key",
             "qdrant.env",
             "semantic-scholar-key",
-            "test-poczta.env",
-            "test-produkcja-poczta.env",
-            "test-saldo-poczta.env",
-            "test-saldo.env",
+            "test-mail.env",
+            "test-production-mail.env",
+            "test-balance-mail.env",
+            "test-balance.env",
             "valkey",
             "vapid",
         }
@@ -57,12 +57,12 @@ WYKAZ_POPRZEDNI: dict[str, frozenset[str]] = {
         {
             "assetlinks.json",
             "chmura",
-            "chmura-sso-sekret",
-            "chmura-token",
+            "cloud-sso-secret",
+            "cloud-token",
             "google-api-key",
-            "home-klucz-aplikacji",
+            "home-app-key",
             "nexus.env",
-            "poczta-systemowa.json",
+            "system-mail.json",
             "przedsionek.env",
             "qdrant-api-key",
             "semantic-scholar-key",

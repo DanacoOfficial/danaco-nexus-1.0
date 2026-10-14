@@ -10,8 +10,8 @@ PostgreSQL (5433), poza tym rozdzielone: kod, dane, konfiguracja, baza, sekrety 
 | kod Nextcloud | `produkcja/dane/nextcloud/nextcloud` | `przedsionek/dane/nextcloud/nextcloud` |
 | pliki kont | `produkcja/uzytkownicy/chmura` | `przedsionek/dane/nextcloud/dane` |
 | konfiguracja usługi (bez sekretów) | `produkcja/config/chmura/` | `przedsionek/config/chmura/` |
-| hasło aplikacji Nexusa | `<sekrety produkcji>/chmura-token` | `<sekrety przedsionka>/chmura-token` |
-| sekret SSO (kopia usługi / Caddy) | `<sekrety produkcji>/chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret` | `<sekrety przedsionka>/chmura-sso-sekret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging` |
+| hasło aplikacji Nexusa | `<sekrety produkcji>/cloud-token` | `<sekrety przedsionka>/cloud-token` |
+| sekret SSO (kopia usługi / Caddy) | `<sekrety produkcji>/cloud-sso-secret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret` | `<sekrety przedsionka>/cloud-sso-secret` / `/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging` |
 | rola i baza PostgreSQL | `nextcloud` | `nextcloud_test` |
 | Valkey | baza 1 (blokady, pamięć rozproszona) | brak — APCu i blokady w bazie |
 | jednostki | `danaco-nexus-cloud.service`, `danaco-nexus-cloud-cron.timer` (5 min) | `danaco-nexus-cloud-staging.service`, `danaco-nexus-cloud-cron-staging.timer` (15 min) |
@@ -21,7 +21,7 @@ PostgreSQL (5433), poza tym rozdzielone: kod, dane, konfiguracja, baza, sekrety 
 (`produkcja/` = `production/nexus/`, `przedsionek/` = `staging/nexus/`; `dane` = `data`, `konfiguracja` = `config`).
 `<sekrety produkcji>` i `<sekrety przedsionka>` to katalogi sekretów etapów,
 `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production` i `.../staging` (te same, w których leżą pliki `*.env`):
-hasło aplikacji (`chmura-token`) i kopia sekretu SSO (`chmura-sso-sekret`) nie leżą w `config/`, bo `config/` zawiera
+hasło aplikacji (`cloud-token`) i kopia sekretu SSO (`cloud-sso-secret`) nie leżą w `config/`, bo `config/` zawiera
 wyłącznie pliki bez sekretów (`chmura/`, `postgres/`, `qdrant/`, `valkey/`). `Caddyfile.szablon` importuje sekret SSO
 z katalogu sekretów etapu (symbol `{{CHMURA_SEKRETY}}`, podawany przez `instalacja.sh` i `staging.sh`), a
 `sso-sekret.caddy` (konfiguracja bez sekretu) zostaje w `config/chmura/`. Obie instancje działają na koncie usług przedsionka
@@ -41,7 +41,7 @@ Administrator serwera i zespół Nexusa; skrypty wołają instalacja produkcji i
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `Caddyfile.szablon` | serwer FrankenPHP; symbole `{{CHMURA_DANE}}` (katalog danych etapu z `nextcloud/`, obok `../config`), `{{CHMURA_SEKRETY}}` (katalog sekretów etapu, skąd import SSO czyta `chmura-sso-sekret`) i `{{CHMURA_PORT}}` | zespół (git) | tak |
+| `Caddyfile.szablon` | serwer FrankenPHP; symbole `{{CHMURA_DANE}}` (katalog danych etapu z `nextcloud/`, obok `../config`), `{{CHMURA_SEKRETY}}` (katalog sekretów etapu, skąd import SSO czyta `cloud-sso-secret`) i `{{CHMURA_PORT}}` | zespół (git) | tak |
 | `php.szablon/nextcloud.ini.szablon` | ustawienia PHP; pliki tymczasowe w `{{CHMURA_DANE}}/tmp` | zespół (git) | tak |
 | `sso-sekret.caddy` | `X-Nexus-User` dociera do PHP tylko z sekretem Caddy hosta | zespół (git) | tak |
 | `konfiguracja.sh` | baza, instalacja i konfiguracja systemowa Nextcloud, `user_saml`, hasło aplikacji dla Nexusa; idempotentny | zespół (git) | tak |
@@ -140,7 +140,7 @@ Sprawdzenie:
 Usunięcie chmury testowej: `systemctl disable --now danaco-nexus-cloud-staging.service
 danaco-nexus-cloud-cron-staging.timer`, puste `NEXUS_CHMURA_URL` w `przedsionek.env` i restart przedsionka,
 `DROP DATABASE nextcloud_test; DROP ROLE nextcloud_test;`, usunięcie `przedsionek/dane/nextcloud`,
-`przedsionek/config/chmura/`, `<sekrety przedsionka>/chmura-token`, `<sekrety przedsionka>/chmura-sso-sekret` i
+`przedsionek/config/chmura/`, `<sekrety przedsionka>/cloud-token`, `<sekrety przedsionka>/cloud-sso-secret` i
 `/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging`; blok `/chmura`
 w Caddy hosta zostaje nieszkodliwy (502) do kolejnej zmiany pliku witryny.
 

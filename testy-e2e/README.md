@@ -33,12 +33,12 @@ zostaje zielony. Po wydaniu zmiany usuwa się powód z rejestru. Wymuszenie prze
 `wyprobuj-zamkniete` tylko czytają; pozostałe logują się i na końcu zamykają sesje).
 
 Konto bez asystenta (`konto-bez-asystenta`): hasło i login jak konto dymne, z pliku
-`nexus-home/<etap>/konfiguracja/dym-konto-bez-asystenta.env` (`NEXUS_DYM_LOGIN`, `NEXUS_DYM_HASLO`; inny plik:
+`/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/<production|staging>/smoke-account-without-assistant.env` (`NEXUS_DYM_LOGIN`, `NEXUS_DYM_HASLO`; inny plik:
 `E2E_PLIK_KONTA_BEZ_ASYSTENTA`) albo ze zmiennych `E2E_EMAIL_BEZ_ASYSTENTA`, `E2E_HASLO_BEZ_ASYSTENTA`.
 Konto musi leżeć na planie Nexus Free i nie może być kontem własnym ani kontem z planem `bez_limitu`.
 
 Płatność planu (`platnosc-plan`) nie używa kluczy Stripe: podpisuje zdarzenia sekretem webhooka przedsionka z pliku
-`nexus-home/przedsionek/konfiguracja/sekrety/stripe-webhook-sekret` (inny plik: `E2E_PLIK_SEKRETU_WEBHOOKA`; czyta go
+`/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/staging/secrets/stripe-webhook-secret` (inny plik: `E2E_PLIK_SEKRETU_WEBHOOKA`; czyta go
 root, więc przez `e2e.sh`). Konto testowe zakłada i usuwa sam scenariusz (adres `e2e-platnosc-…@test.invalid`);
 w bazie Home zostają wpisy dziennika zdarzeń i rekord subskrypcji z identyfikatorami `cus_e2e_…`/`sub_e2e_…`.
 
@@ -51,7 +51,7 @@ i operator wydań ręcznie:
 wydania/e2e.sh przedsionek     # albo produkcja; opcje: --tylko scenariusze, --oczekujace
 ```
 
-Konto testowe: `nexus-home/<etap>/konfiguracja/dym-konto.env`, hasło bramy przedsionka:
+Konto testowe: `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/<production|staging>/smoke-account.env`, hasło bramy przedsionka:
 `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/staging-test-account.env`. Pliki czyta root, więc `e2e.sh` z konta bez roota
 uruchamia testy przez `sudo -n`. Kod wyjścia: 0 — zielone (pominięte nie psują wyniku), 1 — błąd, 2 — złe
 użycie albo brak danych konta.

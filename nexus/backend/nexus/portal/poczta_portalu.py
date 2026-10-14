@@ -27,7 +27,7 @@ logger = logging.getLogger("nexus.portal.poczta")
 
 #: Plik konta systemowego, gdy ``NEXUS_PORTAL_MAIL_KONTO_PLIK`` jest pusty: obok pliku skrzynek
 #: administratora, ale osobno od nich — moduł Poczta go nie czyta i nie pokazuje.
-PLIK_KONTA_SYSTEMOWEGO = "poczta-systemowa.json"
+PLIK_KONTA_SYSTEMOWEGO = "system-mail.json"
 #: Nazwa w polu nadawcy, gdy ``NEXUS_PORTAL_MAIL_FROM`` podaje sam adres.
 NAZWA_NADAWCY = "Danaco Nexus"
 DOMENA_DOMYSLNA = "danaco-nexus.pl"

@@ -72,7 +72,7 @@ na modelach już pobranych.
 ## Sprawdzenie (kryteria Z30)
 
 - `systemctl show danaco-nexus-staging -p User` → `User=danaco-nexus-test`.
-- `sudo -u danaco-nexus-test cat /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/stripe-klucz` → Permission denied.
+- `sudo -u danaco-nexus-test cat /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/stripe-key` → Permission denied.
 - `sudo -u danaco-nexus-test env LD_LIBRARY_PATH=/danaco-nexus/danaco-services/postgresql/usr/lib/x86_64-linux-gnu /danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin/psql -h /run/danaco-nexus-gniazda -p 5433 -U nexus_test_app -d nexus -c 'SELECT 1'`
   → odmowa (`no pg_hba.conf entry`); ten sam z `-d nexus_przedsionek` → `1`.
 - Token przedsionka na kolekcji produkcji → 403:

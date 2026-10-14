@@ -104,7 +104,7 @@ GET (bez JavaScriptu, ciasteczek i przekierowań) i sprawdza: kod 200, jeden `<h
 100 słów treści, co najmniej 10 odnośników, JSON-LD strony oraz dokładnie jeden `<title>`, adres
 kanoniczny i węzeł `Organization`. Wypisuje tabelę i wynik `N/M`; kod wyjścia 0 – wszystkie
 przechodzą, 1 – któryś nie, 2 – mapa witryny niedostępna. Przedsionek: `--basic-auth-plik
-/etc/danaco/secrets/danaco-nexus-1.0/caddy/admin-przedsionek-basic-auth` (plik `login:hasło`, skrypt niczego z niego nie wypisuje).
+/etc/danaco/secrets/danaco-nexus-1.0/caddy/admin-staging-basic-auth` (plik `login:hasło`, skrypt niczego z niego nie wypisuje).
 Wysyła wyłącznie GET, więc może czytać produkcję. `render_kontrola.py` to osobna kontrola
 z przeglądarką (JavaScript, robots) – `surowy.py` jej nie zastępuje.
 

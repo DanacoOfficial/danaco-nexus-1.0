@@ -32,7 +32,7 @@ importuje, kończy się błędem `File to import not found`.
 ## Sekrety
 
 Caddy czyta je wprost z `/etc/danaco/secrets/danaco-nexus-1.0/caddy/` (`caddy:caddy`, `0600`; katalogi root 0711): `staging-password` (`import` w
-`basic_auth` każdego przedsionka), `chmura-sso-sekret` (`{file.…}` w bloku `cloud.`) i
+`basic_auth` każdego przedsionka), `cloud-sso-secret` (`{file.…}` w bloku `cloud.`) i
 `cloud-sso-secret-staging` (`{file.…}` w trasie `/chmura/*` bloku `test.`; brak pliku daje pusty
 nagłówek, czyli brak logowania jednokrotnego, a nie błąd wczytania). Treści sekretów nie ma w repozytorium.
 Brak pliku z `import` to błąd wczytania całej konfiguracji, więc plik musi istnieć przed wdrożeniem.

@@ -16,7 +16,7 @@ UMask=0007
 # plik zmieniony w repozytorium nie trafia tu bez nowej wersji i promocji.
 WorkingDirectory=@NEXUS_HOME_PRODUKCJA_KOD@
 EnvironmentFile=@NEXUS_HOME_PRODUKCJA_SEKRETY@/nexus-home.env
-EnvironmentFile=@NEXUS_HOME_PRODUKCJA_SEKRETY@/sekrety.env
+EnvironmentFile=@NEXUS_HOME_PRODUKCJA_SEKRETY@/secrets.env
 Environment=PYTHONUNBUFFERED=1
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 Environment=NEXUS_HOME_KORZEN_SEKRETOW=/etc/danaco/secrets/danaco-nexus-1.0

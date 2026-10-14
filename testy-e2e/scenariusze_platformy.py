@@ -31,9 +31,15 @@ KATALOG = Path(__file__).resolve().parent
 TEST_PRZEGLADARKI = KATALOG / "platforma_przegladarka.mjs"
 LIMIT_S = 60
 DOMENA = "danaco-nexus.pl"
-KONFIGURACJA_HOME = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home/{etap}/konfiguracja"
-PLIK_KONTA_BEZ_ASYSTENTA = KONFIGURACJA_HOME + "/dym-konto-bez-asystenta.env"
-PLIK_SEKRETU_WEBHOOKA = KONFIGURACJA_HOME + "/sekrety/stripe-webhook-sekret"
+SEKRETY_HOME = "/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/{srodowisko}"
+SRODOWISKA_HOME = {"produkcja": "production", "przedsionek": "staging"}
+
+
+def srodowisko_home(nazwa_etapu: str) -> str:
+    """Katalog sekretów Nexus Home etapu (production, staging); nieznana nazwa przechodzi bez zmian."""
+    return SRODOWISKA_HOME.get(nazwa_etapu, nazwa_etapu)
+PLIK_KONTA_BEZ_ASYSTENTA = SEKRETY_HOME + "/smoke-account-without-assistant.env"
+PLIK_SEKRETU_WEBHOOKA = SEKRETY_HOME + "/secrets/stripe-webhook-secret"
 KLIENT_HOME = "nexus-one-desktop"
 ZAKRESY_HOME = "openid email profile offline_access nexus.sync"
 # Klucz wyszukiwania ceny planu Personal Premium (miesiąc) z konfiguracji płatności Home.
@@ -524,7 +530,9 @@ def zdarzenie_subskrypcji(typ: str, konto: str, numer: str, status: str, czas: i
 
 def plik_sekretu_webhooka(srodowisko: Mapping[str, str], nazwa_etapu: str) -> str:
     """Ścieżka pliku z sekretem webhooka etapu (sam sekret czyta dopiero scenariusz)."""
-    return srodowisko.get("E2E_PLIK_SEKRETU_WEBHOOKA") or PLIK_SEKRETU_WEBHOOKA.format(etap=nazwa_etapu)
+    return srodowisko.get("E2E_PLIK_SEKRETU_WEBHOOKA") or PLIK_SEKRETU_WEBHOOKA.format(
+        srodowisko=srodowisko_home(nazwa_etapu)
+    )
 
 
 def roszczenia_tokenu(jwt: str) -> dict[str, Any]:
@@ -898,7 +906,7 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
         "konto bez planu z asystentem: w aplikacji 402 wymagany_plan_z_asystentem i odesłanie do planów Home",
         oczekuje=(
             "czeka na wydanie dostępu z usługą agent w Home i kodu 402 w aplikacji Nexus; "
-            "potrzebne konto testowe na planie Nexus Free (dym-konto-bez-asystenta.env)"
+            "potrzebne konto testowe na planie Nexus Free (smoke-account-without-assistant.env)"
         ),
     ),
     Scenariusz(
@@ -937,7 +945,9 @@ def konto_bez_asystenta(srodowisko: Mapping[str, str], nazwa_etapu: str) -> tupl
     haslo = srodowisko.get("E2E_HASLO_BEZ_ASYSTENTA", "")
     if email and haslo:
         return email, haslo
-    plik = srodowisko.get("E2E_PLIK_KONTA_BEZ_ASYSTENTA") or PLIK_KONTA_BEZ_ASYSTENTA.format(etap=nazwa_etapu)
+    plik = srodowisko.get("E2E_PLIK_KONTA_BEZ_ASYSTENTA") or PLIK_KONTA_BEZ_ASYSTENTA.format(
+        srodowisko=srodowisko_home(nazwa_etapu)
+    )
     try:
         tresc = Path(plik).read_text(encoding="utf-8")
     except OSError:

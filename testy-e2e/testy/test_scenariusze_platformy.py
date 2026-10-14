@@ -482,5 +482,5 @@ def test_scenariusz_platnosci_jest_w_rejestrze_i_czeka_na_wydanie() -> None:
     wpis = next(s for s in sc.SCENARIUSZE if s.nazwa == "platnosc-plan")
     assert wpis.oczekuje.startswith("czeka na wydanie")
     assert sc.plik_sekretu_webhooka({}, "przedsionek").endswith(
-        "nexus-home/przedsionek/konfiguracja/sekrety/stripe-webhook-sekret"
+        "danaco-nexus-1.0/nexus-home/staging/secrets/stripe-webhook-secret"
     )
