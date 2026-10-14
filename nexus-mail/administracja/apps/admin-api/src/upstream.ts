@@ -14,12 +14,14 @@ async function call<T>(
   fetchImpl: typeof fetch,
   url: string,
   token: string,
-  init: { method?: string; body?: unknown } = {},
+  init: { method?: string; body?: unknown; actor?: string } = {},
 ): Promise<T> {
   const response = await fetchImpl(url, {
     method: init.method ?? 'GET',
     headers: {
       authorization: `Bearer ${token}`,
+      // The person on whose behalf the portal acts, recorded in the audit log of the control plane.
+      ...(init.actor !== undefined ? { 'x-nexus-actor': init.actor } : {}),
       ...(init.body !== undefined ? { 'content-type': 'application/json' } : {}),
     },
     ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
@@ -42,6 +44,15 @@ async function probe(fetchImpl: typeof fetch, url: string, timeoutMs: number): P
   } catch {
     return 'down';
   }
+}
+
+export interface SecurityEvent {
+  at: string;
+  event: string;
+  remoteIp: string | null;
+  account: string | null;
+  protocol: string | null;
+  details: Record<string, unknown>;
 }
 
 export interface QuarantinedMessage {
@@ -248,6 +259,110 @@ export class ControlPlaneClient {
     });
   }
 
+  private domainUrl(name: string, suffix = ''): string {
+    return this.url(`/v1/domains/${encodeURIComponent(name)}${suffix}`);
+  }
+
+  /** DNS wizard of a domain: the records to publish, grouped by purpose, and a zone file fragment. */
+  domainDns(name: string): Promise<DomainDns> {
+    return call('control-plane', this.fetchImpl, this.domainUrl(name, '/dns'), this.token);
+  }
+
+  /** Checks the published records; the first success marks the domain verified. */
+  verifyDomain(name: string): Promise<DomainVerification> {
+    return call('control-plane', this.fetchImpl, this.domainUrl(name, '/verify'), this.token, {
+      method: 'POST',
+    });
+  }
+
+  async deleteDomain(name: string): Promise<void> {
+    await call('control-plane', this.fetchImpl, this.domainUrl(name), this.token, { method: 'DELETE' });
+  }
+
+  rotateDkim(name: string): Promise<Domain> {
+    return call('control-plane', this.fetchImpl, this.domainUrl(name, '/dkim/rotate'), this.token, {
+      method: 'POST',
+    });
+  }
+
+  private reportUrl(kind: 'dmarc' | 'tls', domain: string, range: ReportRange): string {
+    const parameters = new URLSearchParams({
+      domain,
+      ...(range.from ? { from: range.from } : {}),
+      ...(range.to ? { to: range.to } : {}),
+    });
+    return this.url(`/v1/reports/${kind}?${parameters.toString()}`);
+  }
+
+  dmarcReport(domain: string, range: ReportRange): Promise<DmarcSummary> {
+    return call('control-plane', this.fetchImpl, this.reportUrl('dmarc', domain, range), this.token);
+  }
+
+  tlsReport(domain: string, range: ReportRange): Promise<TlsSummary> {
+    return call('control-plane', this.fetchImpl, this.reportUrl('tls', domain, range), this.token);
+  }
+
+  createMailbox(
+    input: { localPart: string; domain: string; ownerSubject: string; displayName?: string },
+    actor: string,
+  ): Promise<Mailbox> {
+    return call('control-plane', this.fetchImpl, this.url('/v1/mailboxes'), this.token, {
+      method: 'POST',
+      body: input,
+      actor,
+    });
+  }
+
+  async deleteMailbox(id: string, actor: string): Promise<void> {
+    await call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/mailboxes/${encodeURIComponent(id)}`),
+      this.token,
+      { method: 'DELETE', actor },
+    );
+  }
+
+  /** Health of the mail installation: database, mail server, queue, certificates and report collection. */
+  monitoring(): Promise<Monitoring> {
+    return call('control-plane', this.fetchImpl, this.url('/v1/monitoring'), this.token);
+  }
+
+  /** Operations the services and jobs of the control plane performed, newest first. */
+  serviceAudit(limit: number, before?: number): Promise<ServiceAuditEntry[]> {
+    const parameters = new URLSearchParams({
+      limit: String(limit),
+      ...(before ? { before: String(before) } : {}),
+    });
+    return call('control-plane', this.fetchImpl, this.url(`/v1/audit?${parameters.toString()}`), this.token);
+  }
+
+  /** Sign-in failures and bans reported by the mail server (security log, ADR-0093). */
+  securityEvents(
+    range: { from: string; to: string; limit: number },
+    actor: string,
+  ): Promise<SecurityEvent[]> {
+    const parameters = new URLSearchParams({ from: range.from, to: range.to, limit: String(range.limit) });
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/security-events?${parameters.toString()}`),
+      this.token,
+      { actor },
+    );
+  }
+
+  queue(limit: number): Promise<QueueEntry[]> {
+    return call('control-plane', this.fetchImpl, this.url(`/v1/queue?limit=${limit}`), this.token);
+  }
+
+  async cancelQueued(id: string, actor: string): Promise<void> {
+    await call('control-plane', this.fetchImpl, this.url(`/v1/queue/${encodeURIComponent(id)}`), this.token, {
+      method: 'DELETE',
+      actor,
+    });
+  }
+
   lists(domain: string): Promise<MailingList[]> {
     return call(
       'control-plane',
@@ -305,16 +420,6 @@ export class ControlPlaneClient {
     );
   }
 
-  setQuota(id: string, quotaBytes: number): Promise<Mailbox> {
-    return call(
-      'control-plane',
-      this.fetchImpl,
-      this.url(`/v1/mailboxes/${encodeURIComponent(id)}/quota`),
-      this.token,
-      { method: 'PUT', body: { quotaBytes } },
-    );
-  }
-
   setAliases(id: string, aliases: string[]): Promise<Mailbox> {
     return call(
       'control-plane',
@@ -358,6 +463,80 @@ export class ControlPlaneClient {
   }
 }
 
+export interface DomainDns {
+  records: { record: { type: string; name: string; ttl: number }; purpose: string; required: boolean }[];
+  zoneFile: string;
+}
+
+export interface DomainVerification {
+  domain: string;
+  ready: boolean;
+  checks: {
+    name: string;
+    type: string;
+    purpose: string;
+    required: boolean;
+    status: string;
+    detail: string;
+  }[];
+}
+
+/** Time range of a report query; both ends are ISO instants, missing ones default in the control plane. */
+export interface ReportRange {
+  from?: string;
+  to?: string;
+}
+
+export interface DmarcSummary {
+  domain: string;
+  from: string;
+  to: string;
+  reports: number;
+  messages: number;
+  dmarcPass: number;
+  dmarcFail: number;
+  quarantined: number;
+  rejected: number;
+  bySource: { sourceIp: string; messages: number; dmarcPass: number; dmarcFail: number }[];
+  byDay: { date: string; messages: number; dmarcPass: number }[];
+}
+
+export interface TlsSummary {
+  domain: string;
+  from: string;
+  to: string;
+  reports: number;
+  successfulSessions: number;
+  failedSessions: number;
+  failures: { resultType: string; sessions: number }[];
+}
+
+export interface Monitoring {
+  checkedAt: string;
+  database: 'ok' | 'down';
+  mailServer: { ok: boolean; latencyMs: number | null };
+  queue: { total: number; deferred: number; oldestAgeSeconds: number | null } | null;
+  certificates: { target: string; notAfter: string | null; daysLeft: number | null; error: boolean }[];
+  reports: { lastCollectedAt: string | null; failedMailboxes: number | null };
+}
+
+export interface ServiceAuditEntry {
+  id: number;
+  at: string;
+  actor: string;
+  action: string;
+  target: string;
+}
+
+export interface QueueEntry {
+  id: string;
+  returnPath: string;
+  size: number;
+  createdAt: string;
+  nextRetry: string | null;
+  recipients: string[];
+}
+
 export interface MailingList {
   id: string;
   address: string;
@@ -374,6 +553,8 @@ export interface Mailbox {
   quotaBytes: number;
   suspended: boolean;
   legalHold: boolean;
+  /** The mail server withholds the permissions to delete messages and folders. */
+  deletionBlocked: boolean;
   aliases: string[];
 }
 
@@ -462,6 +643,20 @@ export class HomeClient {
           ? 'disabled'
           : 'active';
     return { id: access.sub, email: access.email, displayName: access.name, status };
+  }
+
+  /**
+   * The account of an e-mail address (`/api/dostep/wyszukaj?email=`, the same application key; address compared
+   * without regard to case). An address Home does not know is a 404 `UpstreamError`.
+   */
+  async findByEmail(email: string): Promise<{ id: string; status: 'active' | 'disabled' }> {
+    const found = await call<{ sub: string; konto_aktywne: boolean }>(
+      'home',
+      this.fetchImpl,
+      this.url(`/api/dostep/wyszukaj?email=${encodeURIComponent(email)}`),
+      this.options.appKey,
+    );
+    return { id: found.sub, status: found.konto_aktywne ? 'active' : 'disabled' };
   }
 
   live(timeoutMs: number = PROBE_TIMEOUT_MS): Promise<ServiceState> {

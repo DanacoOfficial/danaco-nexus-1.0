@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Czy zainstalowane node_modules odpowiadają blokadzie package-lock.json (Z43, dryf zależności).
+// Czy zainstalowane node_modules odpowiadają blokadzie package-lock.json (dryf zależności).
 //
 //   node narzedzia/kontrola/dryf-node-modules.mjs <katalog projektu npm> [...]
 //

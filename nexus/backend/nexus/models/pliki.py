@@ -42,12 +42,3 @@ class KatalogPlikow(Base):
     przypiety: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
-
-
-# Przypisanie pliku do katalogu i własna nazwa nadana przez użytkownika. Nazwa pliku
-# z dysku bywa nieczytelna („scan_0012.pdf”), a zmienianie jej na dysku psułoby odwołania
-# w rozmowach — dlatego tytuł jest osobnym polem.
-COLUMNS: list[tuple[str, str, str, str]] = [
-    ("files", "katalog_id", "UUID", "TEXT"),
-    ("files", "tytul", "VARCHAR(300) NOT NULL DEFAULT ''", "TEXT NOT NULL DEFAULT ''"),
-]

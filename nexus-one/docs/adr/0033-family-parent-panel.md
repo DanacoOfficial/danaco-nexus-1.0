@@ -1,39 +1,78 @@
-# ADR-0033: Panel rodzica i dostarczanie filtra rodzinnego
+# Nexus One — Panel rodzica i dostarczanie filtra rodzinnego (zastąpione)
 
-- Status: zaakceptowana
-- Data: 2026-09-30
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Kontekst
-Profil rodzinny (ADR-0028) filtruje nawigację według prefów `nexus.family.*`, synchronizowanych
-typem PREFERENCES. Rodzic musi ustawiać filtr z Nexus Account na kontach dziecka, a dziecko nie może
-go zdjąć — ani w przeglądarce, ani czyszcząc dane Sync.
+**Informacje szczegółowe dokumentu:**
 
-## Decyzja
-- Powiązanie: rodzic tworzy jednorazowy kod (10 znaków, 15 min, w bazie tylko SHA-256), dziecko wpisuje
-  go zalogowane na swoim koncie (`POST /v1/me/family/accept`). Konto nie może być dzieckiem samego
-  siebie ani rodzica, który jest jego dzieckiem. Wielu rodziców na dziecko, jeden filtr na dziecko.
-- Źródło prawdy: tabele `family_links` i `family_filters`. Serwer zapisuje z nich encje PREFERENCES
-  w magazynie Sync dziecka (`nexus.profile.kind = "family"`, tryb, listy hostów; wartości jako JSON
-  `base::Value`, hash tagu = `base64(SHA1(pusty PREFERENCES + nazwa))` jak `ClientTagHash`). Encje są
-  odtwarzane przy każdym utworzeniu magazynu, więc wyczyszczenie danych Sync (portal lub przeglądarka)
-  ich nie usuwa.
-- Commit z przeglądarki dziecka zmieniający lub usuwający zarządzany pref dostaje `CONFLICT`, a serwer
-  nadaje encji nową wersję — kolejne GetUpdates zwraca ją urządzeniu i przeglądarka przyjmuje wartość
-  serwera.
-- Samo powiązanie ustawia profil rodzinny z pustą listą blokowanych (nic nie jest blokowane, dopóki
-  rodzic nie zapisze filtra) — dziecko widzi nadzór od razu, treść filtruje dopiero zapisany filtr.
-- Hosty normalizowane jak `NormalizeFilterHost` w przeglądarce; lista dozwolonych nie może być pusta.
-- Konto dziecka z hasłem Sync (custom passphrase): serwer nie może zapisać czytelnych prefów, więc
-  `PUT …/filter` i przyjęcie zaproszenia zwracają 409 `sync_passphrase_set`; konta dzieci używają
-  szyfrowania keystore.
-- Odłączenie ostatniego rodzica nie zdejmuje filtra — profil zostaje rodzinny z ostatnim filtrem
-  (zdjęcie nadzoru nie może się stać po cichu na urządzeniach dziecka).
-- Każda zmiana w dzienniku audytu rodzica i dziecka.
+| | |
+|---|---|
+| **Tytuł** | Panel rodzica i dostarczanie filtra rodzinnego (zastąpione) |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Zastąpiona przez [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) i [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) |
+| **Odbiorcy** | deweloper · architekt |
+| **Przeznaczenie** | Zachowuje pierwotny projekt panelu rodzica i dostarczania filtra przez Sync oraz opisuje, co z niego zostało w kodzie. |
+| **Zakres** | pierwotne powiązanie rodzica z dzieckiem, dostarczanie filtra przez Sync, odporność na zdjęcie filtra, stan obecny |
+| **Poza zakresem** | obecne zarządzanie rodziną — [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Rodzaje profili](0028-profile-kinds-and-family-filter.md) · [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Kontrola czasu u dziecka](0060-child-screen-time-control.md) |
+| **Źródła normatywne** | `sync/apps/api/src/family/family.controller.ts` · `sync/apps/api/src/database/schema.ts` (tabele rodzin) |
+| **Zasada nadrzędna** | Rodziny i ich filtry prowadzi Nexus; Sync nie czyta danych dawnych rodzin, a dawne API odpowiada kodem 410 albo pustą listą. |
 
-## Konsekwencje
-- Po stronie przeglądarki: `sync_integration_tests` `FamilyPrefsSyncTest` wstrzykuje do FakeServer
-  prefy o dokładnie takich wartościach, jakie pisze serwer, i sprawdza rodzaj profilu i filtr w obu
-  trybach Sync (`kSyncTheFeature`, `kSyncTransportOnly`) bez dodatkowych flag — oba przechodzą.
-- Testy integracyjne: powiązanie, walidacja, dostarczenie przez GetUpdates, odrzucenie commitu dziecka,
-  odtworzenie po wyczyszczeniu, obce konta (404), kod wygasły, hasło Sync.
-- Widok w portalu Account: sekcja „Rodzina” (kod zaproszenia, lista dzieci, edycja filtra).
+---
+
+## Spis treści
+
+1. [Kontekst](#1-kontekst)
+2. [Pierwotna decyzja](#2-pierwotna-decyzja)
+3. [Stan obecny](#3-stan-obecny)
+
+---
+
+## 1. Kontekst
+
+Pierwotnie profil rodzinny filtrował nawigację według preferencji `nexus.family.*` synchronizowanych typem PREFERENCES.
+Rodzic miał ustawiać filtr w portalu konta na kontach dzieci, a dziecko nie mogło go zdjąć ani w przeglądarce, ani
+czyszcząc dane Sync.
+
+---
+
+## 2. Pierwotna decyzja
+
+| Obszar | Zasada |
+|---|---|
+| Powiązanie | rodzic tworzył jednorazowy kod (10 znaków, 15 minut, w bazie tylko SHA-256), dziecko wpisywało go na swoim koncie; wielu rodziców na dziecko, jeden filtr na dziecko |
+| Źródło prawdy | tabele `family_links` i `family_filters`; serwer odtwarzał z nich encje PREFERENCES w magazynie Sync dziecka (rodzaj profilu, tryb, listy hostów) przy każdym utworzeniu magazynu |
+| Odporność | commit dziecka zmieniający zarządzaną preferencję dostawał `CONFLICT`, a serwer nadawał encji nową wersję |
+| Hasło synchronizacji | konto dziecka z hasłem synchronizacji dostawało 409 `sync_passphrase_set`, bo serwer nie zapisze czytelnych preferencji |
+| Odłączenie rodzica | odłączenie ostatniego rodzica nie zdejmowało filtra |
+| Audyt | każda zmiana w dzienniku audytu rodzica i dziecka |
+
+---
+
+## 3. Stan obecny
+
+- Panel rodzica w portalu konta nie istnieje; rodzinę zakłada się w Nexus Home, a ustawienia dziecka przechowuje Nexus
+  ([Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md)).
+- Filtr trafia do przeglądarki jako zasady Chromium z odpowiedzi `zasady-profilu`, a nie jako preferencje Sync.
+- `sync/apps/api/src/family` zostało zaślepką: zapisy odpowiadają kodem 410 (`family_moved`), odczyty zwracają pustą listę.
+  Wiersze dawnych tabel rodzin pozostają w bazie, bo ich usunięcie wymaga decyzji właściciela; nic ich nie czyta
+  ([Dostęp do Sync a plan płatny; pozostałości kont w Sync](0062-access-plan-and-leftover-account-tables.md)).
+- Kontrolę czasu dziecka opisuje [Kontrola czasu u dziecka](0060-child-screen-time-control.md).
+
+---
+
+*Koniec dokumentu. Panel rodzica i dostarczanie filtra rodzinnego (zastąpione) — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

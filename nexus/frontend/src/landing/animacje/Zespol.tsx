@@ -1,4 +1,4 @@
-// „Zespół” (plan 5.3, A7): siedem ról z akapitu sekcji 05 krąży wokół znaku, kolejno zapala się
+// „Zespół”: siedem ról z akapitu sekcji 05 krąży wokół znaku, kolejno zapala się
 // i wpada w punkt, a na końcu wchodzi podtytuł sekcji. Pętla 8 s w kadrze; przy ograniczonym
 // ruchu nieruchomy pierścień ról.
 

@@ -28,7 +28,7 @@ test("rejestracja, panel, wylogowanie i ponowne logowanie", async ({ page }) => 
   await expect(page).toHaveURL(/\/konto$/);
   await expect(page.getByRole("heading", { name: "Twoje konto", level: 1 })).toBeVisible();
   await expect(page.getByLabel("Imię i nazwisko")).toHaveValue("Anna Nowak");
-  await expect(page.getByLabel("Adres e-mail")).toHaveValue(email);
+  await expect(page.getByLabel("Adres e-mail", { exact: true })).toHaveValue(email);
 
   await wyloguj(page);
   await expect(page).toHaveURL(/\/$/);
@@ -149,7 +149,7 @@ test("walidacja pól przed wysłaniem", async ({ page }) => {
   await page.getByRole("button", { name: "Załóż konto" }).click();
   await expect(page.getByText("Wpisz adres e-mail.")).toBeVisible();
   await expect(page.getByText("Wpisz hasło.")).toBeVisible();
-  await expect(page.getByText("Bez akceptacji regulaminu nie założysz konta.")).toBeVisible();
+  await expect(page.getByText("Bez akceptacji warunków świadczenia usługi nie założysz konta.")).toBeVisible();
   await page.getByLabel("Adres e-mail").fill("bez-malpy");
   await page.getByLabel("Hasło", { exact: true }).fill("krotkie");
   await page.getByRole("button", { name: "Załóż konto" }).click();
@@ -251,7 +251,7 @@ test("sekcja planu pokazuje plan z API", async ({ page }) => {
   await page.goto("/konto");
   const plan = page.locator("#plan");
   await expect(plan.getByText("Obecny plan")).toBeVisible();
-  await expect(plan.locator("[data-plan]")).not.toBeEmpty();
+  await expect(plan.locator("[data-plan]")).toHaveText("Nexus Free");
 });
 
 test("formularze strony głównej działają na prawdziwym API", async ({ page }) => {
@@ -279,4 +279,41 @@ test("formularze strony głównej działają na prawdziwym API", async ({ page }
   await okno.getByLabel("Hasło", { exact: true }).fill(HASLO);
   await okno.getByRole("button", { name: "Zaloguj się" }).click();
   await expect(page).toHaveURL(/\/konto$/);
+});
+
+test("sekcja aplikacji pokazuje stan z konfiguracji: Nexus One i Nexus Mail są w przygotowaniu", async ({ page }) => {
+  await zalozKontoPrzezApi(page.request);
+  await page.goto("/konto");
+  const aplikacje = page.locator("#aplikacje");
+  await expect(aplikacje.getByRole("listitem")).toHaveCount(3);
+  const mail = aplikacje.getByRole("listitem").filter({ hasText: "Nexus Mail" });
+  await expect(mail.getByText("W przygotowaniu")).toBeVisible();
+  await expect(mail.getByRole("link")).toHaveCount(0);
+});
+
+test("profil zapisuje NIP i adres do faktury, a błędny NIP daje komunikat zaplecza [bez kontroli konsoli]", async ({ page }) => {
+  await zalozKontoPrzezApi(page.request);
+  await page.goto("/konto");
+  await page.getByLabel("NIP").fill("5482734803");
+  await page.getByRole("button", { name: "Zapisz zmiany" }).click();
+  await expect(page.getByText("Ten NIP ma błędną sumę kontrolną.")).toBeVisible();
+  await page.getByLabel("NIP").fill("548-273-48-02");
+  await page.getByLabel("Ulica i numer").fill("Rynek 1");
+  await page.getByLabel("Kod pocztowy").fill("43-400");
+  await page.getByLabel("Miejscowość").fill("Cieszyn");
+  await page.getByRole("button", { name: "Zapisz zmiany" }).click();
+  await expect(page.getByText("Zapisano zmiany.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("NIP")).toHaveValue("5482734802");
+  await expect(page.getByLabel("Miejscowość")).toHaveValue("Cieszyn");
+});
+
+test("prośba o zmianę adresu e-mail wymaga hasła i zapowiada odsyłacz", async ({ page }) => {
+  const { haslo } = await zalozKontoPrzezApi(page.request);
+  await page.goto("/konto");
+  const formularz = page.locator("#adres-formularz");
+  await formularz.getByLabel("Nowy adres e-mail").fill(nowyAdres());
+  await formularz.getByLabel("Hasło", { exact: true }).fill(haslo);
+  await formularz.getByRole("button", { name: "Zmień adres" }).click();
+  await expect(formularz.getByText(/Wysłaliśmy odsyłacz na adres/)).toBeVisible();
 });

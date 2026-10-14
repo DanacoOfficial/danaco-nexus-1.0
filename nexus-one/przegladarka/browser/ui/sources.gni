@@ -2,6 +2,8 @@
 # headers, so they cannot be a separate target that //chrome depends on).
 # Added by patches/040-side-panel.patch.
 nexus_chrome_browser_ui_sources = [
+  "//nexus/browser/ui/access/nexus_access_window.cc",
+  "//nexus/browser/ui/access/nexus_access_window.h",
   "//nexus/browser/ui/account/nexus_account_service.cc",
   "//nexus/browser/ui/account/nexus_account_service.h",
   "//nexus/browser/ui/account/nexus_signin_navigation.cc",

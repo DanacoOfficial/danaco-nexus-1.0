@@ -1,0 +1,19 @@
+appId: pl.danacocore.nexusmail
+name: Wiadomość napisana do siebie jest wysłana i da się cofnąć wysyłanie
+tags: [konto]
+---
+- runFlow:
+    file: podflowy/logowanie.yaml
+- tapOn: 'Napisz wiadomość'
+- tapOn: 'Do'
+- inputText: ${NEXUS_E2E_EMAIL}
+- tapOn: 'Temat'
+- inputText: 'Próba Maestro'
+- tapOn: 'Treść'
+- inputText: 'Treść wiadomości z testu Maestro.'
+- hideKeyboard
+- tapOn: 'Wyślij'
+- assertVisible: 'Wiadomość zostanie wysłana za chwilę.'
+- tapOn: 'Cofnij'
+- assertVisible: 'Wysyłanie cofnięte. Wiadomość wróciła do szkiców.'
+- takeScreenshot: wysylka-cofnieta

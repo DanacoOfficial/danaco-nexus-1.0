@@ -1,0 +1,4 @@
+/* Logowanie: przycisk klucza dostępu. Wszystkie klasy z przedrostkiem logowanie-kluczem-. */
+
+.logowanie-kluczem { display: grid; gap: 12px; margin-top: 16px; }
+.logowanie-kluczem-przycisk { width: 100%; }

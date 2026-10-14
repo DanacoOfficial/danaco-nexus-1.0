@@ -184,7 +184,7 @@ def test_wycofanie_stron_odmienia_limit_jak_odmowa_publikacji(limit: int) -> Non
     wiadomosc = korespondencja.zbuduj("strony-wycofanie", portal(), **zmienne)
     assert f"Plan Osobisty pozwala opublikować naraz {_liczba_stron(limit)}, a na koncie" in wiadomosc.tekst
     assert f"naraz {_liczba_stron(limit).replace(' ', NBSP)}," in html.unescape(wiadomosc.html)
-    assert "Zmień plan:\nhttps://danaco-nexus.pl/m/platnosci\n" in wiadomosc.tekst
+    assert "Zmień plan:\nhttps://app.danaco-nexus.pl/m/platnosci\n" in wiadomosc.tekst
     assert "wycofasz publikację innej strony" in wiadomosc.tekst
     assert "Wybierz plan" not in wiadomosc.tekst
 
@@ -196,10 +196,10 @@ def test_wycofanie_stron_przy_limicie_zero_bez_nazwy_planu() -> None:
     for tresc in (wiadomosc.temat, wiadomosc.tekst, wiadomosc.html):
         assert "Osobisty" not in tresc
     assert "Obecny zakres konta nie obejmuje publikacji stron" in wiadomosc.tekst
-    assert "Wybierz plan:\nhttps://danaco-nexus.pl/m/platnosci\n" in wiadomosc.tekst
+    assert "Wybierz plan:\nhttps://app.danaco-nexus.pl/m/platnosci\n" in wiadomosc.tekst
     assert "Zmień plan" not in wiadomosc.tekst and "innej strony" not in wiadomosc.tekst
     assert "Strony do wycofania: /s/oferta-lato/, /s/zapisy-na-kurs/" in plasko(wiadomosc.tekst)
-    assert "Otwórz moduł Strony: https://danaco-nexus.pl/m/strony" in wiadomosc.tekst
+    assert "Otwórz moduł Strony: https://app.danaco-nexus.pl/m/strony" in wiadomosc.tekst
 
 
 def test_formaty_wartosci() -> None:
@@ -250,7 +250,7 @@ def test_wiadomosc_smtp_to_multipart_z_naglowkami_poczty_automatycznej() -> None
     assert gotowa["Date"]
     assert "List-Unsubscribe" not in gotowa
     tekst = gotowa.get_body(("plain",)).get_content()
-    assert "https://danaco-nexus.pl/m/strony" in tekst
+    assert "https://app.danaco-nexus.pl/m/strony" in tekst
     # Nazwa nadawcy podana w konfiguracji ma pierwszeństwo przed nazwą produktu.
     assert (
         poczta_portalu.naglowek_nadawcy("Nexus <noreply@danaco-nexus.pl>")

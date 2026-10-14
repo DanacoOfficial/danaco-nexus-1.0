@@ -1,4 +1,4 @@
-"""Terminal powłoki: ``bash`` w piaskownicy przez WebSocket (karta 9.1, decyzja właściciela 2.1).
+"""Terminal powłoki: ``bash`` w piaskownicy przez WebSocket.
 
 Punkt ``WS /api/terminal/projekty/{nazwa}`` daje przeglądarce prawdziwą powłokę interaktywną
 (``cd``, potoki, przekierowania, ``python3``, ``npm install`` z wyjściem na bieżąco, ``Ctrl+C``)
@@ -311,7 +311,7 @@ class Sesja:
         settings = self.settings
         await przygotuj_sekrety()
         # Położenia SDK z /etc/environment z zapisem w domu powłoki, a zależności budów w trwałej
-        # pamięci konta — ta sama, której używa run_program (audyt zapisu programów, N3 i N4).
+        # pamięci konta — ta sama, której używa run_program (audyt zapisu programów).
         pamiec = await asyncio.to_thread(pamiec_budow, settings.cache_dir, self.owner)
         dom = katalog / KATALOG_DOMOWY
         _przygotuj_dom(dom, ustawienia_bazela=bazelrc(pamiec))

@@ -5,8 +5,8 @@
 #   deploy/nexus-cli.sh --przedsionek materialy-portalu --katalog dokumentacja/portal/tresci-startowe
 #
 # Kod i środowisko Pythona pochodzą z wersji, na której stoi etap (bez --przedsionek:
-# produkcja), a nie z drzewa roboczego: polecenia wołają create_schema, więc kod spoza bramki
-# zmieniłby schemat bazy. Interpreter to .venv wersji (każda wersja z bramki ma własne).
+# produkcja), a nie z drzewa roboczego: `schemat --migruj` zmienia schemat bazy, więc kod spoza
+# bramki mógłby go zmienić po swojemu. Interpreter to .venv wersji (każda wersja z bramki ma własne).
 #
 # Parametry instalacji; nieustawione dają układ serwera ns341156 (deploy/uklad.sh: environments/<etap>/nexus,
 # pliki *.env w sekretach projektu; przed przejściem serwera — poprzedni układ nexus/<etap>):
@@ -23,7 +23,7 @@ PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=deploy/uklad.sh
 . "$PROJEKT/deploy/uklad.sh"
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
-# Przedsionek może działać na własnym koncie systemowym (Z30) — wtedy tylko ono czyta jego pliki
+# Przedsionek może działać na własnym koncie systemowym — wtedy tylko ono czyta jego pliki
 # zmiennych, a mapa pg_ident wpuszcza je do jego bazy. Domyślnie konto etapu to właściciel pliku
 # zmiennych przedsionka, więc polecenie działa tak samo przed przełączeniem i po nim.
 KONTO="$USLUGA_UZYTKOWNIK"

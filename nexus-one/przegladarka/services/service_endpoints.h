@@ -24,6 +24,8 @@ inline constexpr char kPortalOriginSwitch[] = "nexus-portal-origin";
 inline constexpr char kAssistantApiSwitch[] = "nexus-assistant-api";
 inline constexpr char kCloudApiSwitch[] = "nexus-cloud-api";
 inline constexpr char kProtectionListUrlSwitch[] = "nexus-protection-list-url";
+inline constexpr char kProtectionReportUrlSwitch[] =
+    "nexus-protection-report-url";
 
 // Endpoints of the Nexus services the browser talks to.
 struct NEXUS_SERVICES_EXPORT ServiceEndpoints {
@@ -38,6 +40,8 @@ struct NEXUS_SERVICES_EXPORT ServiceEndpoints {
   // Open threat list for the protection against dangerous sites (ADR-0044),
   // published by the update server.
   std::string protection_list_url;
+  // Where a user reports a host wrongly put on that list, at the same server.
+  std::string protection_report_url;
 };
 
 // Built-in endpoints (//nexus/build/config/nexus_services.gni) with the
@@ -59,6 +63,10 @@ NEXUS_SERVICES_EXPORT bool IsAcceptedEndpoint(std::string_view url);
 // `update_check_url`: "<base>/protection/hosts.txt", where <base> is the URL
 // without "/service/update2/json", or the origin of other URLs.
 NEXUS_SERVICES_EXPORT std::string ProtectionListUrlFor(
+    std::string_view update_check_url);
+
+// The same for reports of wrongly listed hosts: "<base>/protection/report".
+NEXUS_SERVICES_EXPORT std::string ProtectionReportUrlFor(
     std::string_view update_check_url);
 
 // CSP source expression that allows requests below `endpoint`. A source with a

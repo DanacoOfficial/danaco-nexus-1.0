@@ -1,4 +1,4 @@
-// Prerender stron witryny i portalu (karta 5.1 planu naprawy).
+// Prerender stron witryny i portalu.
 //
 //   npm run prerender -- --dist dist [--baza http://127.0.0.1:8930] [--sciezka /portal/blog/x ...]
 //                        [--wyjscie katalog]

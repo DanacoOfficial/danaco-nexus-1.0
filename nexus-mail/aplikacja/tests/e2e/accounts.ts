@@ -1,69 +1,55 @@
-import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { expect, type Page } from '@playwright/test';
 
 export interface TestUser {
+  /** Subject of the Nexus Home account (the `sub` of its tokens). */
+  id: string;
+  /** Sign-in name at Nexus Home. */
+  login: string;
+  /** Mailbox address when the user has one, else the sign-in name. */
   email: string;
   password: string;
   displayName: string;
 }
 
-interface MailpitSummary {
-  ID: string;
-}
-
-const accounts = () => process.env['ACCOUNTS_URL'] ?? 'http://127.0.0.1:13001';
-const mailpit = () => process.env['MAILPIT_URL'] ?? 'http://127.0.0.1:18025';
-
-async function verificationToken(email: string): Promise<string> {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    const search = await fetch(`${mailpit()}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`);
-    const { messages } = (await search.json()) as { messages: MailpitSummary[] };
-    const first = messages[0];
-    if (first) {
-      const message = (await (await fetch(`${mailpit()}/api/v1/message/${first.ID}`)).json()) as {
-        Text: string;
-      };
-      const token = /verify-email\?token=([A-Za-z0-9_-]+)/.exec(message.Text)?.[1];
-      if (token) return token;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 200));
-  }
-  throw new Error(`no verification message for ${email} in Mailpit`);
+function setting(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is set by tests/e2e/stack.sh (settings in .run/e2e/e2e.env)`);
+  return value;
 }
 
 /**
- * Creates an active Nexus Accounts user in the example.edu domain, whose mailbox Stalwart
- * authenticates through Nexus Accounts: sign-up through the public API, then the link from the
- * verification message caught by Mailpit.
+ * Creates a Nexus Home account through its public registration API (decisions 33 and 34). The address chosen
+ * (`<name>@E2E_ACCOUNT_DOMAIN`) is the sign-in name and the mailbox: Home asks Mail to create the mailbox, so no
+ * account is without one. The option `withMailbox` is kept for the specs that name the intent, but it has no
+ * effect any more.
  */
 export async function createUser(
-  options: { withMailbox: boolean } = { withMailbox: true },
+  _options: { withMailbox: boolean } = { withMailbox: true },
 ): Promise<TestUser> {
-  const user: TestUser = {
-    email: `e2e-${randomBytes(5).toString('hex')}@${options.withMailbox ? 'example.edu' : 'example.org'}`,
-    password: `Nx-${randomBytes(12).toString('base64url')}`,
-    displayName: 'Ewa Testowa',
-  };
-  const registered = await fetch(`${accounts()}/v1/registrations`, {
+  const name = `e2e-${randomBytes(5).toString('hex')}`;
+  const login = `${name}@${setting('E2E_ACCOUNT_DOMAIN')}`;
+  const password = `Nx-${randomBytes(12).toString('base64url')}`;
+  const displayName = 'Ewa Testowa';
+  const registered = await fetch(`${setting('E2E_HOME_URL')}/api/konto/rejestracja`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ...user, locale: 'pl-PL' }),
+    headers: { 'content-type': 'application/json', 'x-nexus-request': '1' },
+    body: JSON.stringify({ nazwa: name, password, name: displayName, zgoda: true }),
   });
-  if (registered.status !== 202)
+  if (registered.status !== 201)
     throw new Error(`registration failed: ${registered.status} ${await registered.text()}`);
-  const verified = await fetch(`${accounts()}/v1/registrations/verify`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ token: await verificationToken(user.email) }),
-  });
-  if (verified.status !== 200)
-    throw new Error(`verification failed: ${verified.status} ${await verified.text()}`);
-  if (!options.withMailbox) return user;
-  // The mailbox exists before the first sign-in, as Account Center creates it (F6).
-  execFileSync('node', [
-    new URL('../../../serwer/scripts/e2e-stalwart.mjs', import.meta.url).pathname,
-    'provision',
-    user.email,
-  ]);
-  return user;
+  const { id } = (await registered.json()) as { id: string };
+  return { id, login, email: login, password, displayName };
+}
+
+/** The Nexus Home sign-in form, which every application sends an unsigned browser to. */
+export async function signInAtHome(page: Page, user: TestUser): Promise<void> {
+  await expect(page).toHaveURL(new RegExp(`^${escape(setting('E2E_HOME_URL'))}/zaloguj`));
+  await page.getByLabel('Adres e-mail').fill(user.login);
+  await page.getByLabel('Hasło').fill(user.password);
+  await page.getByRole('button', { name: 'Zaloguj się' }).click();
+}
+
+function escape(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

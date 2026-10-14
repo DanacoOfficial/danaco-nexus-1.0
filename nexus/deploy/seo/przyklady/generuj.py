@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generator plików przykładowych witryny (karta 6.4): frontend/public/przyklady/.
+"""Generator plików przykładowych witryny: frontend/public/przyklady/.
 
 Wynik jest commitowany jako gotowe, małe pliki; generator nie należy do budowy (żaden hak
 `prebuild` go nie woła), więc drzewo po `npm run build` zostaje czyste. Uruchomienie ręczne:
@@ -38,7 +38,7 @@ LIMIT_BAJTOW = 300_000
 MARKA_DOMYSLNA = next(
     (
         k
-        for k in (REPO / "marka", Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus/marka"))
+        for k in (REPO / "marka", Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus/marka"))
         if (k / "landing" / "strona" / "zasoby").is_dir()
     ),
     REPO / "marka",

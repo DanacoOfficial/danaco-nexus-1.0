@@ -31,17 +31,15 @@ from nexus.db import Database
 from nexus.kontrole import CIEZKA, LEKKA, ONLINE, Check, Kontrola, odkryj
 
 # Kontrole przeniesione do modułów zostają dostępne pod dotychczasowymi nazwami.
-from nexus.kontrole.kopia import (  # noqa: F401 - dotychczasowe nazwy modułu doctor
-    KOPIA_ALARM_H,
-    KOPIA_MIN_BAJTOW,
-    SKLADNIKI_KOPII,
-    check_kopia_zapasowa,
-)
+from nexus.kontrole.kopia import check_kopia_zapasowa  # noqa: F401 - dotychczasowa nazwa w module doctor
+from nexus.miejsce_code_cli import BladMiejsca, polecenie_funkcji, srodowisko
 from nexus.ocr.pdf_processor import PdfProcessingError, find_text_layer_font
 from nexus.uklad import uklad_etapu
 
 REQUIRED_TESSERACT_LANGUAGES = ("pol", "eng", "osd")
 TOKEN_PATTERN = konta.WZOR_TOKENU
+#: Limit jednego sprawdzenia konta, gdy miejsce kontroli nie ustawia własnego.
+LIMIT_KONTROLI_KONTA_S = 180
 PROGRAMS = ("soffice", "ffmpeg", "ffprobe", "magick", "unpaper", "inkscape")
 #: Programy wywoływane przez narzędzia agenta przez ``_program()``. Lista jest pusta: nakładek na
 #: programy nie ma, agent uruchamia programy sam przez ``run_program``. Narzędzie widnieje
@@ -290,19 +288,22 @@ def check_qdrant(settings: Settings) -> Check:
 
 
 async def check_database(settings: Settings, tylko_polaczenie: bool = False) -> Check:
-    """Połączenie z bazą i schemat.
+    """Połączenie i rewizja schematu (odczyt); ``tylko_polaczenie`` (cykliczna): samo ``SELECT 1``."""
+    from nexus import migracje
 
-    ``tylko_polaczenie`` (kontrola cykliczna) pyta bazę o ``SELECT 1``: uzgadnianie schematu
-    to DDL pod blokadą doradczą, a nie coś, co ma się dziać na produkcji co kilkanaście minut.
-    """
     database = Database(settings.database_url)
+    opis = settings.database_url.split("@")[-1]
     try:
-        if tylko_polaczenie:
-            async with database.engine.connect() as connection:
-                await connection.execute(text("SELECT 1"))
-        else:
-            await database.create_schema()
-        return Check("baza danych", True, settings.database_url.split("@")[-1])
+        async with database.engine.connect() as connection:
+            await connection.execute(text("SELECT 1"))
+        if not tylko_polaczenie and database.engine.dialect.name == "postgresql":
+            docelowa = migracje.rewizja_docelowa()
+            biezaca = await migracje.rewizja_bazy(database)
+            if not migracje.kod_obsluzy_rewizje(biezaca, docelowa):
+                powod = f"schemat w rewizji {biezaca or 'brak'}, kod wymaga {docelowa}"
+                return Check("baza danych", False, f"{opis}: {powod} — {migracje.POLECENIE_MIGRACJI}")
+            opis = f"{opis}, rewizja schematu {biezaca}"
+        return Check("baza danych", True, opis)
     except Exception as error:  # noqa: BLE001 - wynik diagnostyki
         return Check("baza danych", False, f"{error.__class__.__name__}: {error}"[:300])
     finally:
@@ -592,34 +593,26 @@ def check_claude_online(settings: Settings) -> list[Check]:
 
 
 def _claude_online_konto(settings: Settings, konto: konta.Konto) -> Check:
-    from nexus.agent.runner import BEZ_USTAWIEN_Z_PLIKOW, cli_environment, friendly_error
+    from nexus.agent.runner import friendly_error
 
     nazwa = f"claude online {konto.nazwa}"
+    miejsce = settings.code_cli_miejsce_kontrola_kont
+    try:
+        polecenie = polecenie_funkcji(settings, miejsce)
+    except BladMiejsca as blad:
+        return Check(nazwa, False, f"konfiguracja Code CLI miejsca {miejsce} niedostępna: {blad}"[:300])
     with tempfile.TemporaryDirectory() as directory:
         completed = _run(
-            [
-                settings.claude_bin,
-                "-p",
-                "Odpowiedz jednym słowem: OK",
-                "--model",
-                settings.claude_model,
-                "--output-format",
-                "json",
-                "--no-session-persistence",
-                "--strict-mcp-config",
-                *BEZ_USTAWIEN_Z_PLIKOW,
-                "--allowed-tools",
-                "ToolSearch",
-            ],
-            timeout=180,
-            env=cli_environment(settings, Path(directory), konto=konto),
+            polecenie.wiersz("--", "Odpowiedz jednym słowem: OK"),
+            timeout=polecenie.limit_czasu_s or LIMIT_KONTROLI_KONTA_S,
+            env=srodowisko(settings, polecenie, Path(directory), konto=konto),
         )
     try:
         payload = json.loads(completed.stdout)
     except json.JSONDecodeError:
         payload = {}
     if completed.returncode == 0 and not payload.get("is_error"):
-        return Check(nazwa, True, f"model {settings.claude_model} odpowiada")
+        return Check(nazwa, True, f"model {polecenie.model} odpowiada")
     tekst = completed.stdout + completed.stderr
     # Diagnostyka jest dla operatora: rodzaj błędu konta mówi, co zrobić (czekać albo nowy token).
     rodzaj = konta.rodzaj_bledu(tekst)

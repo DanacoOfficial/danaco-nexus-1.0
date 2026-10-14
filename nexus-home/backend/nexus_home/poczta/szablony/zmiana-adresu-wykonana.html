@@ -1,0 +1,8 @@
+{% extends "_uklad.html" %}
+{% from "_makra.html" import powitanie, akapit, mocno, pola, ramka, pomoc, odsylacz %}
+{% block temat %}Adres e-mail Twojego konta został zmieniony{% endblock %}
+{% block podglad %}Nowy adres konta: {{ nowy_email }}. Jeśli to nie Ty, zabezpiecz konto od razu.{% endblock %}
+{% block kategoria %}BEZPIECZEŃSTWO KONTA{% endblock %}
+{% block tytul %}Adres konta został zmieniony{% endblock %}
+{% block tresc %}{{ powitanie(imie) }}{% call akapit() %}Adres e-mail konta zmieniono z {{ mocno(email) }} na {{ mocno(nowy_email) }}. Wszystkie sesje i logowania aplikacji zostały zakończone&nbsp;— zaloguj się nowym adresem. To ostatnia wiadomość na dotychczasowy adres.{% endcall %}{% call pola([("Kiedy", czas)]) %}Szczegóły zmiany{% endcall %}{% call ramka("To nie Ty?", true) %}Napisz od razu na {{ pomoc(email_pomocy) }}&nbsp;— pomoc Danaco Nexus sprawdzi zdarzenia na koncie i pomoże odzyskać dostęp.{% endcall %}{% endblock %}
+{% block powod %}Ta wiadomość trafiła na adres {{ email }}, bo do niedawna był to adres konta w Danaco Nexus. To wiadomość o koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.{% endblock %}

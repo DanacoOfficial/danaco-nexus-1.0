@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bramka LanguageTool dla tekstów witryny (karta 6.7 planu naprawy).
+"""Bramka LanguageTool dla tekstów witryny.
 
     python3 deploy/seo/languagetool_witryny.py --katalog frontend/dist/prerender \\
         --adres http://127.0.0.1:8010 --wyjatki deploy/seo/languagetool_wyjatki.json [--rownolegle N]

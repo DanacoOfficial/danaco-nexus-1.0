@@ -1,10 +1,10 @@
 """Powiadomienia Web Push o zakończonych zadaniach.
 
 Klucz VAPID (krzywa P-256, PEM) powstaje przy pierwszym starcie API w pliku
-``settings.vapid_file`` z prawami 600. API nasłuchuje kanału Redis
-``nexus:run-finished`` (publikuje go proces roboczy po zakończeniu zadania)
-i rozsyła powiadomienie do wszystkich zapisanych subskrypcji. Subskrypcje
-odrzucone przez usługę push (404/410) są usuwane.
+``settings.vapid_file`` z prawami 600. Kanału Redis ``nexus:run-finished`` (publikuje go proces
+roboczy po zakończeniu zadania) słucha proces powiadomień (``nexus.proces_powiadomien``) i
+rozsyła powiadomienie do zapisanych subskrypcji konta. Subskrypcje odrzucone przez usługę
+push (404/410) są usuwane.
 """
 
 from __future__ import annotations
@@ -26,6 +26,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from sqlalchemy import delete, select, update
 
+from nexus import metryki
 from nexus.config import Settings
 from nexus.db import Conversation, Database, utcnow
 from nexus.models.push import PushSubscription
@@ -93,7 +94,7 @@ def vapid_subject(settings: Settings) -> str:
     """Kontakt w oświadczeniu VAPID (``mailto:`` albo adres https serwisu)."""
     if settings.push_contact:
         return settings.push_contact
-    return settings.public_url.rstrip("/") or "https://danaco-nexus.pl"
+    return settings.public_url.rstrip("/") or "https://app.danaco-nexus.pl"
 
 
 def pywebpush_sender(settings: Settings) -> Sender:
@@ -231,6 +232,12 @@ async def listen_run_finished(settings: Settings, database: Database, sender: Se
                 owner = await _wlasciciel_rozmowy(database, message) if message is not None else None
                 if message is not None and owner is not None:
                     report = await send_to_owner(database, sender, message, owner)
+                    for wynik, liczba in (
+                        ("wyslane", report.sent),
+                        ("usuniete", report.removed),
+                        ("bledy", report.failed),
+                    ):
+                        metryki.POWIADOMIENIA_PUSH.labels(wynik=wynik).inc(liczba)
                     logger.info(
                         "Push o zadaniu %s: wysłane %s, usunięte %s, błędy %s",
                         message["run_id"],

@@ -1,9 +1,17 @@
 import { html, LitElement, nothing } from 'lit';
 import type { BrowserBridge, Collection } from '../../browser-bridge.js';
-import { t, type StringKey } from '../../i18n.js';
+import { brandMark } from '../../brand-mark.js';
+import { language, t, type StringKey } from '../../i18n.js';
 import { defineElement, pageBridge } from '../../page.js';
+import { icon } from '../../ui/icons.js';
+import { hostOf, tileColour } from '../../ui/site-tile.js';
+import '../../ui/pane.css';
 
 export const NOTES_COLLECTION = 'Notes';
+
+function noteDate(iso: string): string {
+  return iso ? new Date(iso).toLocaleDateString(language(), { day: 'numeric', month: 'long' }) : '';
+}
 
 /**
  * Collections side panel: saved pages and notes kept in the profile and synced with the account
@@ -117,27 +125,32 @@ export class NexusCollectionsApp extends LitElement {
     });
   }
 
-  private renderItems(collection: Collection, kinds: ('page' | 'note')[]) {
-    const items = collection.items.filter((item) => kinds.includes(item.kind));
-    if (!items.length) return nothing;
-    return html`<ul class="item-list">
-      ${items.map(
-        (item) =>
-          html`<li class="item">
-            <div class="item__main">
-              ${
-                item.kind === 'page'
-                  ? html`<button
-                        class="link-button item__title"
-                        @click=${() => void this.bridge.openUrl(item.url)}
-                      >
-                        ${item.title}
-                      </button>
-                      <span class="item__meta">${item.url}</span>`
-                  : html`<span class="item__title">${item.title}</span
-                      ><span class="item__meta" style="white-space: pre-wrap">${item.text}</span>`
-              }
-            </div>
+  private renderItems(collection: Collection) {
+    if (!collection.items.length) return nothing;
+    return html`<ul class="pane-list">
+      ${collection.items.map((item) => {
+        const host = item.kind === 'page' ? hostOf(item.url) : '';
+        return html`<li class="pane-item">
+          <span
+            class="pane-item__tile"
+            style="--pane-tile: ${tileColour(host || item.title)}"
+            aria-hidden="true"
+            >${item.kind === 'page' ? host.charAt(0).toUpperCase() : icon('note')}</span
+          >
+          <div class="pane-item__main">
+            ${
+              item.kind === 'page'
+                ? html`<button
+                      class="pane-link pane-item__title"
+                      @click=${() => void this.bridge.openUrl(item.url)}
+                    >
+                      ${item.title}
+                    </button>
+                    <span class="pane-item__meta">${host}</span>`
+                : html`<span class="pane-item__title">${item.title}</span>`
+            }
+          </div>
+          <div class="pane-item__actions">
             <nx-button
               size="sm"
               variant="ghost"
@@ -145,18 +158,26 @@ export class NexusCollectionsApp extends LitElement {
               @click=${() => void this.removeItem(collection, item.id)}
               >${t('delete')}</nx-button
             >
-          </li>`,
-      )}
+          </div>
+        </li>`;
+      })}
     </ul>`;
   }
 
   private renderNotes() {
-    const withNotes = (this.collections ?? []).filter((c) =>
-      c.items.some((item) => item.kind === 'note'),
-    );
-    return html`<section class="panel">
-      <h1 class="panel__title">${t('notesTitle')}</h1>
-      <form class="composer" @submit=${(e: Event) => void this.saveNote(e)}>
+    const notes = (this.collections ?? [])
+      .flatMap((collection) =>
+        collection.items
+          .filter((item) => item.kind === 'note')
+          .map((item) => ({ collection, item })),
+      )
+      .sort((a, b) => b.item.createdAt.localeCompare(a.item.createdAt));
+    return html`<section class="pane">
+      <header class="pane-head">
+        ${brandMark('notes-mark')}
+        <h1 class="pane-title">${t('notesTitle')}</h1>
+      </header>
+      <form class="pane-card pane-form" @submit=${(e: Event) => void this.saveNote(e)}>
         <nx-text-field
           multiline
           label=${t('notesNew')}
@@ -175,18 +196,39 @@ export class NexusCollectionsApp extends LitElement {
       ${
         this.collections === undefined
           ? html`<nx-spinner label=${t('loading')}></nx-spinner>`
-          : withNotes.length
-            ? withNotes.map((collection) => this.renderItems(collection, ['note']))
-            : html`<p class="panel__muted">${t('notesEmpty')}</p>`
+          : notes.length
+            ? notes.map(
+                ({ collection, item }) =>
+                  html`<article class="pane-card">
+                    <p class="pane-note">${item.text}</p>
+                    <div class="pane-card__foot">
+                      <span class="pane-card__meta">${noteDate(item.createdAt)}</span>
+                      <nx-button
+                        size="sm"
+                        variant="ghost"
+                        aria-label="${t('delete')}: ${item.title}"
+                        @click=${() => void this.removeItem(collection, item.id)}
+                        >${t('delete')}</nx-button
+                      >
+                    </div>
+                  </article>`,
+              )
+            : html`<div class="pane-empty">
+                <span class="pane-empty__icon">${icon('note')}</span>
+                <p>${t('notesEmpty')}</p>
+              </div>`
       }
     </section>`;
   }
 
   protected override render() {
     if (this.mode === 'notes') return this.renderNotes();
-    return html`<section class="panel">
-      <h1 class="panel__title">${t('collectionsTitle')}</h1>
-      <form class="composer" @submit=${(e: Event) => void this.create(e)}>
+    return html`<section class="pane">
+      <header class="pane-head">
+        ${brandMark('collections-mark')}
+        <h1 class="pane-title">${t('collectionsTitle')}</h1>
+      </header>
+      <form class="pane-card pane-form" @submit=${(e: Event) => void this.create(e)}>
         <nx-text-field
           label=${t('collectionsName')}
           .value=${this.newName}
@@ -199,7 +241,15 @@ export class NexusCollectionsApp extends LitElement {
           >${t('collectionsNew')}</nx-button
         >
       </form>
-      ${this.error ? html`<nx-alert tone="danger" heading=${t('errorTitle')}><nx-button size="sm" @click=${() => void this.load()}>${t('retry')}</nx-button></nx-alert>` : nothing}
+      ${
+        this.error
+          ? html`<nx-alert tone="danger" heading=${t('errorTitle')}
+              ><nx-button size="sm" @click=${() => void this.load()}
+                >${t('retry')}</nx-button
+              ></nx-alert
+            >`
+          : nothing
+      }
       ${
         this.collections === undefined
           ? this.error
@@ -208,9 +258,17 @@ export class NexusCollectionsApp extends LitElement {
           : this.collections.length
             ? this.collections.map(
                 (collection) =>
-                  html`<nx-card heading=${collection.name}>
-                    <p class="panel__muted">${t('collectionsItems', collection.items.length)}</p>
-                    <div class="panel__actions">
+                  html`<article class="pane-card">
+                    <div class="pane-card__head">
+                      <span class="pane-card__icon">${icon('collection')}</span>
+                      <div class="pane-card__heading">
+                        <h2 class="pane-card__title">${collection.name}</h2>
+                        <span class="pane-card__meta"
+                          >${t('collectionsItems', collection.items.length)}</span
+                        >
+                      </div>
+                    </div>
+                    <div class="pane-card__actions">
                       <nx-button size="sm" @click=${() => void this.addPage(collection)}
                         >${t('collectionsAddPage')}</nx-button
                       >
@@ -221,10 +279,13 @@ export class NexusCollectionsApp extends LitElement {
                         >${t('delete')}</nx-button
                       >
                     </div>
-                    ${this.renderItems(collection, ['page', 'note'])}
-                  </nx-card>`,
+                    ${this.renderItems(collection)}
+                  </article>`,
               )
-            : html`<p class="panel__muted">${t('collectionsEmpty')}</p>`
+            : html`<div class="pane-empty">
+                <span class="pane-empty__icon">${icon('collection')}</span>
+                <p>${t('collectionsEmpty')}</p>
+              </div>`
       }
     </section>`;
   }

@@ -115,7 +115,6 @@ async function start(
           : { id: 'm1', ownerSubject: ALICE, address: 'a@a.example', domain: 'a.example' },
       ),
     ),
-    setQuota: vi.fn((id: string, quotaBytes: number) => Promise.resolve({ id, quotaBytes })),
     setAliases: vi.fn((id: string, aliases: string[]) => Promise.resolve({ id, aliases })),
     setLegalHold: vi.fn((id: string, legalHold: boolean) => Promise.resolve({ id, legalHold })),
     setSuspended: vi.fn((id: string, suspended: boolean) => Promise.resolve({ id, suspended })),
@@ -435,6 +434,18 @@ describe('organization mail retention', () => {
   });
 });
 
+describe('sending limits', () => {
+  it('has no routes for limits of sending or receiving: the mail has none', async () => {
+    const { server } = await start();
+    const token = await auth('admin-a');
+    const body = { dailyRecipients: 500, maxMessageBytes: 10_485_760, maxRecipients: 50 };
+    for (const path of [`/v1/organizations/${ORG_A}/limits`, '/v1/mailboxes/m1/limits']) {
+      expect((await request(server).get(path).set('authorization', token)).status).toBe(404);
+      expect((await request(server).put(path).set('authorization', token).send(body)).status).toBe(404);
+    }
+  });
+});
+
 describe('quarantine', () => {
   it('lists, releases and deletes quarantined messages and validates the input', async () => {
     const { server, controlPlane } = await start();
@@ -575,7 +586,7 @@ describe('groups', () => {
 });
 
 describe('mailboxes', () => {
-  it('lists the mailboxes of a user and changes quota and sending', async () => {
+  it('lists the mailboxes of a user and changes sending', async () => {
     const { server, controlPlane } = await start();
     const token = await auth('admin-a');
     const listed = await request(server)
@@ -584,11 +595,6 @@ describe('mailboxes', () => {
     expect(listed.body).toEqual([
       { id: 'm1', ownerSubject: ALICE, address: 'a@a.example', domain: 'a.example' },
     ]);
-    const quota = await request(server)
-      .put('/v1/mailboxes/m1/quota')
-      .set('authorization', token)
-      .send({ quotaBytes: 1024 });
-    expect(quota.body).toEqual({ id: 'm1', quotaBytes: 1024 });
     const suspended = await request(server)
       .put('/v1/mailboxes/m1/suspended')
       .set('authorization', token)
@@ -612,14 +618,6 @@ describe('mailboxes', () => {
           .put('/v1/mailboxes/m1/aliases')
           .set('authorization', token)
           .send({ aliases: ['x'] })
-      ).status,
-    ).toBe(400);
-    expect(
-      (
-        await request(server)
-          .put('/v1/mailboxes/m1/quota')
-          .set('authorization', token)
-          .send({ quotaBytes: -1 })
       ).status,
     ).toBe(400);
     expect(

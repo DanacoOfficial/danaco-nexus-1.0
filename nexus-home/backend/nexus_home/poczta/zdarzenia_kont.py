@@ -11,7 +11,7 @@ from datetime import timedelta
 from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import konta
+from nexus_home import konta, skrzynki_kont
 from nexus_home.api.auth import client_ip
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
@@ -82,12 +82,103 @@ def haslo_zmienione(session: AsyncSession, user: PortalUser, request: Request, *
     )
 
 
-def konto_usuniete(session: AsyncSession, user: PortalUser) -> None:
-    """Wiadomość po usunięciu konta: adres i imię zapamiętane w kolejce, bo konta już nie będzie."""
+def zabezpieczenia_zmienione(
+    session: AsyncSession, user: PortalUser, request: Request, zdarzenie: str
+) -> None:
+    """Powiadomienie o zmianie drugiego zabezpieczenia konta (aplikacja uwierzytelniająca, klucz dostępu)."""
+    kolejka.zakolejkuj(
+        session,
+        wiadomosci.KOD_ZABEZPIECZENIA_ZMIENIONE,
+        user.email,
+        {
+            "email": user.email,
+            "imie": wiadomosci.imie(user.name),
+            "zdarzenie": zdarzenie,
+            **_zrodlo(request),
+        },
+        konto_id=user.id,
+    )
+
+
+def prosba_o_zmiane_adresu(
+    session: AsyncSession, settings: Settings, user: PortalUser, nowy_adres: str, token: str, request: Request
+) -> None:
+    """Odsyłacz potwierdzający na nowy adres i powiadomienie o prośbie na dotychczasowy."""
+    minuty = int(konta.ZMIANA_ADRESU_WAZNA.total_seconds() // 60)
+    kolejka.zakolejkuj(
+        session,
+        wiadomosci.KOD_ZMIANA_ADRESU_POTWIERDZ,
+        nowy_adres,
+        {
+            "email": nowy_adres,
+            "email_obecny": user.email,
+            "imie": wiadomosci.imie(user.name),
+            "link": f"{wiadomosci.adres_etapu(settings)}/potwierdz-zmiane-adresu#token={token}",
+            "waznosc": wiadomosci.czas_trwania(minuty),
+        },
+        konto_id=user.id,
+        wazna_do=utcnow() + konta.ZMIANA_ADRESU_WAZNA,
+    )
+    kolejka.zakolejkuj(
+        session,
+        wiadomosci.KOD_ZMIANA_ADRESU_PROSBA,
+        user.email,
+        {
+            "email": user.email,
+            "imie": wiadomosci.imie(user.name),
+            "nowy_email": nowy_adres,
+            **_zrodlo(request),
+        },
+        konto_id=user.id,
+    )
+
+
+def adres_zmieniony(session: AsyncSession, user: PortalUser, dawny_adres: str) -> None:
+    """Powiadomienie na dotychczasowy adres, że konto ma już nowy."""
+    kolejka.zakolejkuj(
+        session,
+        wiadomosci.KOD_ZMIANA_ADRESU_WYKONANA,
+        dawny_adres,
+        {
+            "email": dawny_adres,
+            "imie": wiadomosci.imie(user.name),
+            "nowy_email": user.email,
+            "czas": wiadomosci.data_czas(utcnow()),
+        },
+        konto_id=user.id,
+    )
+
+
+def wiadomosc_z_formularza(
+    session: AsyncSession, settings: Settings, imie: str, email: str, temat: str, tresc: str
+) -> None:
+    """Wiadomość z formularza kontaktowego do pomocy; odpowiedź idzie na adres nadawcy."""
+    kolejka.zakolejkuj(
+        session,
+        wiadomosci.KOD_FORMULARZ,
+        wiadomosci.email_pomocy(settings),
+        {
+            "czas": wiadomosci.data_czas(utcnow()),
+            "email_nadawcy": email,
+            "imie_nadawcy": imie,
+            "temat": temat,
+            "tresc": tresc,
+        },
+    )
+
+
+def konto_usuniete(session: AsyncSession, user: PortalUser, settings: Settings) -> None:
+    """Wiadomość po usunięciu konta: adres i imię zapamiętane w kolejce, bo konta już nie będzie.
+
+    Wychodzi na adres kontaktowy. Konto bez niego, z adresem w domenie kont, traci skrzynkę razem z kontem,
+    więc wiadomość nie ma dokąd wyjść i nie jest kolejkowana.
+    """
+    if not user.adres_kontaktowy and skrzynki_kont.w_domenie_kont(user.email, settings):
+        return
     kolejka.zakolejkuj(
         session,
         wiadomosci.KOD_KONTO_USUNIETE,
-        user.email,
+        user.adres_kontaktowy or user.email,
         {"email": user.email, "imie": wiadomosci.imie(user.name), "czas": wiadomosci.data_czas(utcnow())},
         konto_id=user.id,
     )

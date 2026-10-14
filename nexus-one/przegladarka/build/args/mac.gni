@@ -1,0 +1,9 @@
+# Arguments shared by the macOS builds (imported by mac-*.gn). Chromium cannot
+# be built for macOS on Linux: these builds run on a Mac or on a macOS runner,
+# which also signs, notarizes and packs them with scripts/package-macos.sh
+# (docs/adr/0056-macos-build-and-signing.md).
+
+# The browser registers with the Nexus Updater (ADR-0050): the Info.plist
+# carries KSProductID, the bundle id, which the update server knows as the
+# application id of the macOS builds (patches/210-mac-bundle.patch).
+enable_updater = true

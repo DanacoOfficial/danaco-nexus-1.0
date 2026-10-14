@@ -50,7 +50,7 @@ test("potwierdzenie adresu odsyłaczem z wiadomości po rejestracji [bez kontrol
   await page.goto(odsylacz);
   await expect(page.getByRole("heading", { name: "Nie udało się potwierdzić adresu" })).toBeVisible();
   await page.goto("/konto");
-  await expect(page.getByLabel("Adres e-mail")).toHaveValue(email);
+  await expect(page.getByLabel("Adres e-mail", { exact: true })).toHaveValue(email);
   await expect(page.getByText("Adres niepotwierdzony.")).toBeHidden();
 });
 

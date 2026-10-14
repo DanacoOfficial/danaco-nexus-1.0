@@ -109,6 +109,32 @@ describe('message HTML sanitisation (ADR-0020)', () => {
     expect(parse(second.html).querySelector('table')?.getAttribute('background')).toContain('image-proxy');
   });
 
+  it('sees through CSS escapes and blocks image-set, so remote content cannot hide in styles', () => {
+    const html =
+      '<style>@\\69mport "https://t.example/s.css"; p{content:"\\201C\\3c/style\\3e"}</style>' +
+      '<p style="background:\\75 rl(https://t.example/a.png)">a</p>' +
+      '<p style="background-image:image-set(\'https://t.example/b.png\' 1x)">b</p>';
+    const result = sanitizeEmailHtml(html, window, blocked);
+    expect(result.html).not.toContain('t.example/s.css');
+    expect(result.html).not.toContain('https://t.example/a.png');
+    expect(result.html).not.toMatch(/image-set/i);
+    expect(result.html).toContain('\\3c/style\\3e');
+    expect(result.blockedRemote).toBe(2);
+    assertInert(result.html);
+  });
+
+  it('opens image map links outside the reading frame', () => {
+    const document = parse(
+      sanitizeEmailHtml(
+        '<map name="m"><area href="https://example.com/" shape="rect"></map>',
+        window,
+        blocked,
+      ).html,
+    );
+    expect(document.querySelector('area')?.getAttribute('target')).toBe('_blank');
+    expect(document.querySelector('area')?.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
   it('always removes tracking pixels and hidden images', () => {
     const html =
       '<img src="https://t.example/o.gif" width="1" height="1">' +
@@ -158,5 +184,10 @@ describe('message HTML sanitisation (ADR-0020)', () => {
     expect(document).toContain('content="dark"');
     expect(document).not.toContain('script-src');
     expect(MESSAGE_FRAME_SANDBOX).not.toMatch(/allow-scripts|allow-same-origin|allow-forms/);
+  });
+
+  it('puts the nonce of the page on the base style, and ignores a nonce that is not plain base64', () => {
+    expect(frameDocument('<p>x</p>', '', 'light', undefined, 'abc123==')).toContain('<style nonce="abc123==">');
+    expect(frameDocument('<p>x</p>', '', 'light', undefined, '"><script>')).toContain('<style>');
   });
 });

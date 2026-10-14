@@ -15,6 +15,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
+from nexus_home import zgody
 from nexus_home.db import Database
 from nexus_home.konta import wymagaj_konta
 from nexus_home.models.konta import PortalUser
@@ -31,7 +32,6 @@ from nexus_home.platnosci.model import Faktura, Subskrypcja
 from nexus_home.platnosci.plany import (
     KATALOG,
     KATALOG_WG_KODU,
-    STAWKA_VAT,
     USLUGA_AGENT,
     brutto,
     do_kupienia,
@@ -66,6 +66,14 @@ class ZakupBody(BaseModel):
     plan: str = Field(min_length=1, max_length=30)
     okres: str = Field(max_length=10)
     kupon: str = Field("", max_length=64)
+    # Zgody przed kasą: regulamin z polityką prywatności oraz żądanie rozpoczęcia usługi przed upływem
+    # terminu na odstąpienie. Trzecie potwierdzenie to kwota brutto z ekranu przed kasą:
+    # ``kwota_brutto_gr`` (jeśli podana) musi równać się kwocie liczonej przez serwer. Bez wszystkich trzech
+    # zakup się nie zaczyna.
+    zgoda_regulamin: bool = False
+    zgoda_natychmiastowe: bool = False
+    zgoda_kwota_brutto: bool = False
+    kwota_brutto_gr: int | None = Field(default=None, ge=0, le=100_000_000)
 
 
 class KuponBody(BaseModel):
@@ -100,9 +108,31 @@ async def _wywolaj(request: Request, operacja: Any) -> Any:
             await klient.zamknij()
 
 
+async def zakoncz_subskrypcje(request: Request, identyfikator: str) -> None:
+    """Kończy subskrypcję w Stripe natychmiast (usunięcie konta); błąd Stripe to wyjątek HTTP 4xx/5xx.
+
+    Subskrypcja już zakończona w Stripe (stary status w bazie, webhook jeszcze nie doszedł) nie blokuje
+    usunięcia konta: nie ma czego kończyć.
+    """
+
+    async def zakoncz(klient: KlientStripe) -> None:
+        aktualna = await klient.pobierz_subskrypcje(identyfikator)
+        if aktualna.get("status") != "canceled":
+            await klient.anuluj_subskrypcje(identyfikator)
+
+    await _wywolaj(request, zakoncz)
+
+
 def klucz_konta(konto: PortalUser) -> str:
     """Klucz subskrypcji: identyfikator konta — ten sam, po którym rozdzielone są kredyty."""
     return str(konto.id)
+
+
+async def _zapisz_zgody_zakupu(
+    database: Database, konto: PortalUser, kwota_brutto_gr: int | None = None
+) -> None:
+    async with database.session() as session:
+        await zgody.zapisz_zgody_zakupu(session, konto.id, kwota_brutto_gr)
 
 
 def _wymagaj_sprzedazy(ustawienia: UstawieniaPlatnosci) -> None:
@@ -158,7 +188,8 @@ def _cennik_json() -> dict[str, Any]:
     """Cennik rozstrzygnięty przez serwer w kształcie z umowy planów (07.10.2026).
 
     Jedna definicja obsługuje ekran planów konta i publiczny cennik stron, więc obie
-    powierzchnie pokazują te same nazwy, zakresy i kwoty. Kwoty ``cena_*_gr`` są netto.
+    powierzchnie pokazują te same nazwy, zakresy i kwoty. Kwoty ``cena_*_gr`` i ``doladowania_gr`` są netto;
+    kwoty ``*_brutto_gr`` (VAT ze stawki z konfiguracji) pobiera kasa.
     """
     ustawienia = ustawienia_platnosci()
     lista = []
@@ -181,9 +212,9 @@ def _cennik_json() -> dict[str, Any]:
                 "limity": dict(pozycja.limity),
                 "cena_miesiac_gr": pozycja.cena_miesiac_gr,
                 "cena_rok_gr": pozycja.cena_rok_gr,
-                "cena_miesiac_brutto_gr": brutto(pozycja.cena_miesiac_gr),
-                "cena_rok_brutto_gr": brutto(pozycja.cena_rok_gr),
-                "stawka_vat": STAWKA_VAT,
+                "cena_miesiac_brutto_gr": brutto(pozycja.cena_miesiac_gr, ustawienia.stawka_vat),
+                "cena_rok_brutto_gr": brutto(pozycja.cena_rok_gr, ustawienia.stawka_vat),
+                "stawka_vat": ustawienia.stawka_vat,
                 "do_kupienia": {okres: do_kupienia(pozycja, okres, ustawienia) for okres in OKRESY},
             }
         )
@@ -193,6 +224,10 @@ def _cennik_json() -> dict[str, Any]:
         "plany": lista,
         # Przedłużenie dostępu idzie wyłącznie kwotami z cennika — strony podają je stąd.
         "doladowania_gr": list(kredyty.KWOTY_DOLADOWANIA_GR),
+        "doladowania_brutto_gr": [
+            brutto(kwota, ustawienia.stawka_vat) for kwota in kredyty.KWOTY_DOLADOWANIA_GR
+        ],
+        "stawka_vat": ustawienia.stawka_vat,
     }
 
 
@@ -242,6 +277,10 @@ class DoladowanieBody(BaseModel):
     """Kwota doładowania wpisana przez użytkownika (w groszach)."""
 
     kwota_gr: int = Field(ge=0, le=10_000_000)
+    zgoda_regulamin: bool = False
+    zgoda_natychmiastowe: bool = False
+    zgoda_kwota_brutto: bool = False
+    kwota_brutto_gr: int | None = Field(default=None, ge=0, le=100_000_000)
 
 
 @router.post("/doladowanie/checkout")
@@ -250,8 +289,12 @@ async def checkout_doladowania(
 ) -> dict[str, str]:
     """Rozpoczyna jednorazowe doładowanie dostępu kwotą podaną przez użytkownika."""
     _wymagaj_sprzedazy(ustawienia_platnosci())
+    zgody.wymagaj_zgod_przy_zakupie(
+        payload.zgoda_regulamin, payload.zgoda_natychmiastowe, payload.zgoda_kwota_brutto
+    )
     database: Database = request.app.state.database
     uzytkownik = klucz_konta(konto)
+    await _zapisz_zgody_zakupu(database, konto, payload.kwota_brutto_gr)
     wynik = await _wywolaj(
         request,
         lambda klient: rozpocznij_doladowanie(
@@ -261,6 +304,7 @@ async def checkout_doladowania(
             _adresy(request),
             uzytkownik,
             payload.kwota_gr,
+            payload.kwota_brutto_gr,
         ),
     )
     return {"url": wynik.adres, "tryb": wynik.tryb}
@@ -301,8 +345,12 @@ async def checkout(
     Plan dotyczy całego konta.
     """
     _wymagaj_sprzedazy(ustawienia_platnosci())
+    zgody.wymagaj_zgod_przy_zakupie(
+        payload.zgoda_regulamin, payload.zgoda_natychmiastowe, payload.zgoda_kwota_brutto
+    )
     database: Database = request.app.state.database
     uzytkownik = klucz_konta(konto)
+    await _zapisz_zgody_zakupu(database, konto, payload.kwota_brutto_gr)
     wynik = await _wywolaj(
         request,
         lambda klient: rozpocznij_zakup(
@@ -314,6 +362,7 @@ async def checkout(
             payload.plan.strip().lower(),
             payload.okres.strip().lower(),
             payload.kupon,
+            payload.kwota_brutto_gr,
         ),
     )
     return {"url": wynik.adres, "tryb": wynik.tryb, "plan": wynik.plan, "okres": wynik.okres}

@@ -42,6 +42,16 @@ dependencies = [
     "pyjwt[crypto]>=2.10,<3",
     # Klient WebSocket podglądu piaskownicy studia (nexus/api/modules/studio_podglad.py).
     "websockets>=17,<18",
+    # Migracje schematu bazy (nexus/migracje): krok wdrożenia, nie start procesów.
+    "alembic>=1.20,<2",
+    # Punkt /metrics na porcie wewnętrznym (nexus/metryki.py).
+    "prometheus-client>=0.26,<1",
+    # Ślady API → worker → MCP po run_id (nexus/slady.py); eksport OTLP/HTTP tylko po ustawieniu adresu.
+    "opentelemetry-api>=1.45,<2",
+    "opentelemetry-sdk>=1.45,<2",
+    "opentelemetry-exporter-otlp-proto-http>=1.45,<2",
+    # Magazyn plików w usłudze zgodnej z S3 (nexus/storage_s3.py); domyślny magazyn dyskowy go nie ładuje.
+    "boto3>=1.43,<2",
 ]
 
 [project.optional-dependencies]
@@ -80,6 +90,8 @@ markers = [
 # Stan przeglądu programów serwera (nexus/programy_serwera.py).
 "nexus" = ["programy_przejrzane.json"]
 "nexus.agent" = ["tryby/*.md"]
+# Szablon rewizji Alembic (nexus/migracje); same rewizje to pakiet nexus.migracje.wersje.
+"nexus.migracje" = ["script.py.mako"]
 # Szablony wiadomości e-mail — wynik generatora narzedzia/poczta/build.py.
 "nexus.portal" = ["szablony_poczty/*"]
 "nexus.demo" = ["przyklady/*", "przyklady/nagrania/*.json", "przyklady/nagrania/pliki/**/*"]

@@ -58,8 +58,8 @@ def _zaleznosci(jednostka: str) -> dict[str, set[str]]:
 
 
 def test_aplikacja_startuje_po_valkey(tmp_path: Path) -> None:
-    """Z55: API, worker i przedsionek potrzebują Valkey (kolejka, zdarzenia) — przy zimnym starcie
-    nie mogą wstać przed nim ani bez niego. Przed przełączeniem Z30 przedsionek korzysta z Valkey
+    """API, worker i przedsionek potrzebują Valkey (kolejka, zdarzenia) — przy zimnym starcie
+    nie mogą wstać przed nim ani bez niego. Przed oddzieleniem przedsionek korzysta z Valkey
     produkcji."""
     wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
     assert wynik.returncode == 0, wynik.stderr
@@ -82,12 +82,12 @@ APLIKACJA = (
     "danaco-nexus-worker-staging.service",
 )
 #: Przełączniki, które psują piaskownicę bwrap (agent, terminal modułu Kod): zakrywają części /proc albo
-#: blokują przestrzenie nazw — bwrap nie zamontuje własnego /proc (próba Z51).
+#: blokują przestrzenie nazw — bwrap nie zamontuje własnego /proc.
 PSUJA_BWRAP = ("ProtectKernelTunables=", "ProtectKernelLogs=", "ProtectHostname=", "RestrictNamespaces=")
 
 
 def test_utwardzenie_i_limity_aplikacji(tmp_path: Path) -> None:
-    """Z51: utwardzenie zgodne z bwrap, limity pamięci, pierwszeństwo baz przy rywalizacji o procesor."""
+    """Utwardzenie zgodne z bwrap, limity pamięci, pierwszeństwo baz przy rywalizacji o procesor."""
     wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
     assert wynik.returncode == 0, wynik.stderr
     jednostki = {p.name: p.read_text(encoding="utf-8").splitlines() for p in tmp_path.iterdir()}
@@ -160,7 +160,7 @@ def test_terminal_ma_katalog_sesji_konta_z_uid_uzytkownika_jednostki(tmp_path: P
 
 @pytest.mark.skipif(not Path("/usr/bin/systemd-analyze").exists(), reason="brak systemd-analyze")
 def test_ocena_bezpieczenstwa_aplikacji(tmp_path: Path) -> None:
-    """Kryterium Z51: systemd-analyze security — API ≤ 5,0, proces roboczy ≤ 6,5 (przed Z51: 8,3)."""
+    """Kryterium: systemd-analyze security — API ≤ 5,0, proces roboczy ≤ 6,5 (przed utwardzeniem: 8,3)."""
     wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
     assert wynik.returncode == 0, wynik.stderr
     for nazwa, prog in zip(APLIKACJA, (5.0, 6.5, 5.0, 6.5), strict=True):
@@ -176,7 +176,7 @@ def test_ocena_bezpieczenstwa_aplikacji(tmp_path: Path) -> None:
 
 
 def test_bez_ukladu_starego_serwera() -> None:
-    """Z79: gotowe jednostki starego serwera (danaco-server, konto danaco-serwis) nie wracają do repozytorium.
+    """Gotowe jednostki starego serwera (danaco-server, konto danaco-serwis) nie wracają do repozytorium.
 
     Leżały w ``deploy/systemd`` (dziś ``platforma/jednostki``) obok szablonów, a instalator miał tryb
     „stary” domyślnie — ktoś,
@@ -225,13 +225,13 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         wiersze = tekst.splitlines()
         obce_sciezki = (
             "/danaco/projekty",
-            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus",
+            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus",
             "danaco-serwis",
         )
         for obce in (*obce_sciezki, "danaco-projekty"):
             assert not [w for w in wiersze if obce in w], f"{nazwa}: {obce}"
         # Wpis bez wartości zeruje ustawienie, np. pusty ReadWritePaths= kasuje wcześniejsze.
-        # Wyjątek zamierzony: pusty CapabilityBoundingSet= to pusty zbiór uprawnień (Z51).
+        # Wyjątek zamierzony: pusty CapabilityBoundingSet= to pusty zbiór uprawnień.
         puste = re.findall(r"^([A-Za-z]+)=[ \t]*$", tekst, re.MULTILINE)
         assert not [klucz for klucz in puste if klucz != "CapabilityBoundingSet"], nazwa
         # Programy usług z katalogów sciezki_programow (usługi Nexusa w /danaco-nexus/danaco-services).
@@ -272,23 +272,23 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         grupa = wartosci["PRZEDSIONEK_GRUPA"] if nazwa in konta_przedsionka else "danaco-nexus"
         assert f"User={konto}" in wiersze and f"Group={grupa}" in wiersze, nazwa
         assert "Environment=LANG=C.UTF-8" in wiersze, nazwa
-        # Każda usługa Nexusa zgłasza upadek e-mailem (Z18) — także przy samoczynnym restarcie.
+        # Każda usługa Nexusa zgłasza upadek e-mailem — także przy samoczynnym restarcie.
         assert "OnFailure=danaco-powiadom@%n.service" in wiersze, nazwa
         montowania = [w for w in wiersze if w.startswith("RequiresMountsFor=")]
         assert montowania in ([], ["RequiresMountsFor=/danaco-nexus"]), nazwa
 
     for nazwa in ("danaco-nexus-api.service", "danaco-nexus-worker.service"):
         wiersze = uslugi[nazwa].splitlines()
-        assert f"WorkingDirectory={PRODUKCJA}/app/backend" in wiersze, nazwa
-        assert any(w.startswith(f"ExecStart={PRODUKCJA}/app/.venv/bin/python -m ") for w in wiersze)
+        assert f"WorkingDirectory={PRODUKCJA}/current/backend" in wiersze, nazwa
+        assert any(w.startswith(f"ExecStart={PRODUKCJA}/current/.venv/bin/python -m ") for w in wiersze)
         assert f"EnvironmentFile={SEKRETY}/production/nexus.env" in wiersze, nazwa
         assert f"EnvironmentFile={SEKRETY}/production/produkcja.env" in wiersze, nazwa
         assert _zapis(uslugi[nazwa]) == {f"{PRODUKCJA}/data", f"{PRODUKCJA}/data/uzytkownicy"}
 
     for nazwa in ("danaco-nexus-staging.service", "danaco-nexus-worker-staging.service"):
         wiersze = uslugi[nazwa].splitlines()
-        assert f"WorkingDirectory={PRZEDSIONEK}/app/backend" in wiersze, nazwa
-        assert any(w.startswith(f"ExecStart={PRZEDSIONEK}/app/.venv/bin/python -m ") for w in wiersze)
+        assert f"WorkingDirectory={PRZEDSIONEK}/current/backend" in wiersze, nazwa
+        assert any(w.startswith(f"ExecStart={PRZEDSIONEK}/current/.venv/bin/python -m ") for w in wiersze)
         assert f"EnvironmentFile={SEKRETY}/staging/przedsionek.env" in wiersze, nazwa
         assert f"Environment=HOME={PRZEDSIONEK}/data" in wiersze, nazwa
         # Przedsionek pisze tylko u siebie; z produkcji dostaje wyłącznie gniazda bazy i Valkey.
@@ -298,7 +298,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
 
     konfiguracja = f"{PRODUKCJA}/config"
     assert f"hba_file={konfiguracja}/postgres/pg_hba.conf" in uslugi["danaco-nexus-postgres.service"]
-    # Mapa pg_ident dla roli aplikacji bez superużytkownika (Z29).
+    # Mapa pg_ident dla roli aplikacji bez superużytkownika.
     assert f"ident_file={konfiguracja}/postgres/pg_ident.conf" in uslugi["danaco-nexus-postgres.service"]
     assert f"valkey-server {konfiguracja}/valkey/valkey.conf" in uslugi["danaco-nexus-valkey.service"]
     assert f"--config-path {konfiguracja}/qdrant/config.yaml" in uslugi["danaco-nexus-qdrant.service"]
@@ -315,20 +315,20 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         assert f"Environment=PHP_INI_SCAN_DIR={PRZEDSIONEK}/config/chmura/php" in wiersze, nazwa
         assert not [w for w in wiersze if PRODUKCJA in w and not w.startswith("Documentation=")], nazwa
 
-    # Klucz API Qdranta (Z05): Qdrant dostaje go z pliku środowiska (bez pliku nie wstaje).
+    # Klucz API Qdranta: Qdrant dostaje go z pliku środowiska (bez pliku nie wstaje).
     qdrant = uslugi["danaco-nexus-qdrant.service"].splitlines()
     assert f"EnvironmentFile={SEKRETY}/production/qdrant.env" in qdrant
 
     # Kontrola cykliczna: lekka diagnostyka co 5 minut z kodu wydania, bez zapytań online.
     kontrola = uslugi["danaco-nexus-kontrola.service"].splitlines()
-    assert f"ExecStart={PRODUKCJA}/app/deploy/nexus-cli.sh doctor --cykliczny" in kontrola
+    assert f"ExecStart={PRODUKCJA}/current/deploy/nexus-cli.sh doctor --cykliczny" in kontrola
     assert not [w for w in kontrola if "--online" in w]
     zegar = jednostki["danaco-nexus-kontrola.timer"].splitlines()
     assert "OnCalendar=*-*-* 06,18:00:00 Europe/Warsaw" in zegar and "WantedBy=timers.target" in zegar
 
-    # Raport marży planów (S36): z kodu wydania Nexus Home (faktury i księga kredytów), w poniedziałek rano.
+    # Raport marży planów: z kodu wydania Nexus Home (faktury i księga kredytów), w poniedziałek rano.
     raport = uslugi["danaco-nexus-raport-marzy.service"].splitlines()
-    home = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus-home/app"
+    home = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus-home/current"
     assert f"ExecStart={home}/deploy/nexus-home-cli.sh produkcja marza --wyslij" in raport
     zegar = jednostki["danaco-nexus-raport-marzy.timer"].splitlines()
     assert "OnCalendar=Mon *-*-* 07:00:00 Europe/Warsaw" in zegar and "WantedBy=timers.target" in zegar
@@ -528,7 +528,7 @@ def test_instalacja_odrzuca_rozjazd_z_plikiem_wartosci(srodowisko: dict[str, str
 
 
 def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) -> None:
-    """Wartości po przełączeniu Z30: konto przedsionka, gniazda przez katalog wspólny, własny Valkey."""
+    """Po oddzieleniu przedsionka: konto przedsionka, gniazda przez katalog wspólny, własny Valkey."""
     tekst = WARTOSCI_NS341156.read_text(encoding="utf-8")
     for nazwa, wartosc in (
         ("PRZEDSIONEK_UZYTKOWNIK", "danaco-nexus-test"),

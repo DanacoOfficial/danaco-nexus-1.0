@@ -1,7 +1,7 @@
-"""Sesje Kodu w jednym projekcie: wspólne drzewo z blokadą albo osobne drzewo robocze (karta 7.6).
+"""Sesje Kodu w jednym projekcie: wspólne drzewo z blokadą albo osobne drzewo robocze.
 
 Dwie sesje agenta w tym samym katalogu nadpisywałyby sobie pliki, więc użytkownik wybiera przy
-zakładaniu drugiej sesji jeden z dwóch trybów (decyzja 2.2):
+zakładaniu drugiej sesji jeden z dwóch trybów:
 
 * ``wspolne`` – „jedna sesja na jednej gałęzi”: wszystkie sesje pracują w katalogu projektu,
   a zapis jest zablokowany, dopóki trwa przebieg innej sesji (``blokujaca_sesja``);

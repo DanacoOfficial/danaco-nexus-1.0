@@ -1,0 +1,31 @@
+# ADR-0038: Bramka lokalna wydań zamiast CI
+
+- Status: przyjęta (decyzja właściciela z 12.10.2026: bez GitHub Actions, wydania przez lokalną bramkę skryptów wydań)
+- Data: 2026-10-11
+- Dotyczy: `infrastruktura/deploy/wydania/aplikacja.sh`, `infrastruktura/deploy/wydania/scenariusz_poczty.py`, `infrastruktura/Makefile`
+
+## Kontekst
+
+Repozytorium Nexus Mail nie ma zdalnego i nie ma uruchamianych workflowów GitHub; pliki workflowów usunięto. Dokumentacja nadal mówiła o CI, podpisach cosign
+i ochronie gałęzi, których nie ma. Wydania prowadzą skrypty `repozytorium/wydania` z hakami projektu.
+
+## Rozważone warianty
+
+| Kryterium | CI zdalne | Bramka lokalna w haku wydania | Brak bramki |
+|---|---|---|---|
+| Dostępne bez zdalnego repozytorium | nie | tak | tak |
+| Blokuje wydanie przy błędzie | tak | tak (`zbuduj.sh` przerywa) | nie |
+| Wymaga infrastruktury poza hostem | tak | nie | nie |
+
+## Decyzja
+
+`aplikacja.sh` jest bramką: `test:cov` w `aplikacja`, `serwer` i `administracja` (próg 95% linii i gałęzi), `make -C infrastruktura check`, testy integracyjne
+serwera na stosie lokalnym (pomija je `NEXUS_MAIL_BEZ_INTEGRACYJNYCH=1`), test dymny Compose na obrazach wersji (pomija go `NEXUS_MAIL_BEZ_DYMU_COMPOSE=1`)
+i, po wypchnięciu do etapu, dym produkcji `scenariusz_poczty.py --dym` (porty, przekaźnik, klienci Home, obieg z kontem próbnym). Dokumentacja nie opisuje CI,
+cosign ani ochrony gałęzi jako kodu.
+
+## Konsekwencje
+
+- Pominięcie testów integracyjnych lub dymu Compose jest świadomą decyzją operatora, widoczną w wywołaniu.
+- Skanowanie bezpieczeństwa (Semgrep, Trivy, osv-scanner) nie jest częścią bramki; wymaga osobnego uruchomienia (`dokumentacja/bezpieczenstwo/README.md`).
+- Zmiana na CI zdalne wymaga zdalnego repozytorium i osobnej decyzji.

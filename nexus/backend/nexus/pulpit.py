@@ -54,6 +54,27 @@ def response_channel(request_id: str) -> str:
     return f"nexus:pc:resp:{request_id}"
 
 
+def takeover_channel(device_id: str) -> str:
+    """Kanał ogłoszeń o nowym połączeniu komputera: stare połączenie, w którejkolwiek replice, się zamyka."""
+    return f"nexus:pc:{device_id}:takeover"
+
+
+def socket_key(device_id: str) -> str:
+    """Klucz dzierżawy gniazda komputera: wartość to identyfikator połączenia, które je trzyma."""
+    return f"nexus:pc:socket:{device_id}"
+
+
+#: Zwolnienie dzierżawy tylko przez jej posiadacza; zwraca 1, gdy klucz należał do ``ARGV[1]``.
+_RELEASE_SCRIPT = (
+    "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end"
+)
+#: Odnowienie dzierżawy tylko przez jej posiadacza; zwraca 1, gdy klucz wciąż należał do ``ARGV[1]``.
+_RENEW_SCRIPT = (
+    "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('pexpire', KEYS[1], ARGV[2]) "
+    "else return 0 end"
+)
+
+
 # --- pośrednik w pamięci (testy, tryb bez Redisa) ---
 
 
@@ -64,6 +85,7 @@ class MemoryBroker:
         self._lock = threading.Lock()
         self._subscribers: dict[str, list[Callable[[str], None]]] = {}
         self._online: dict[str, str] = {}
+        self._sockets: dict[str, str] = {}
 
     def _add(self, channel: str, deliver: Callable[[str], None]) -> None:
         with self._lock:
@@ -131,6 +153,22 @@ class MemoryBroker:
         with self._lock:
             self._online.pop(device_id, None)
 
+    async def claim_socket(self, device_id: str, connection_id: str, lease_s: float) -> None:
+        with self._lock:
+            self._sockets[device_id] = connection_id
+        self.publish_sync(takeover_channel(device_id), connection_id)
+
+    async def renew_socket(self, device_id: str, connection_id: str, lease_s: float) -> bool:
+        with self._lock:
+            return self._sockets.get(device_id) == connection_id
+
+    async def release_socket(self, device_id: str, connection_id: str) -> bool:
+        with self._lock:
+            if self._sockets.get(device_id) != connection_id:
+                return False
+            del self._sockets[device_id]
+            return True
+
     def online_sync(self) -> dict[str, str]:
         with self._lock:
             return dict(self._online)
@@ -182,6 +220,20 @@ class RedisAsyncBroker:
 
     async def set_offline(self, device_id: str) -> None:
         await self._client.hdel(ONLINE_KEY, device_id)
+
+    async def claim_socket(self, device_id: str, connection_id: str, lease_s: float) -> None:
+        """Przejmuje gniazdo komputera i ogłasza to, żeby poprzednie połączenie się zamknęło."""
+        await self._client.set(socket_key(device_id), connection_id, px=int(lease_s * 1000))
+        await self._client.publish(takeover_channel(device_id), connection_id)
+
+    async def renew_socket(self, device_id: str, connection_id: str, lease_s: float) -> bool:
+        argumenty = (_RENEW_SCRIPT, 1, socket_key(device_id), connection_id, int(lease_s * 1000))
+        wynik = await self._client.eval(*argumenty)
+        return bool(wynik)
+
+    async def release_socket(self, device_id: str, connection_id: str) -> bool:
+        wynik = await self._client.eval(_RELEASE_SCRIPT, 1, socket_key(device_id), connection_id)
+        return bool(wynik)
 
     async def close(self) -> None:
         with contextlib.suppress(Exception):

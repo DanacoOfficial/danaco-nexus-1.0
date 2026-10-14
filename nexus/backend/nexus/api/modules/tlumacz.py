@@ -14,7 +14,7 @@ from nexus.api.auth import require_session
 from nexus.platnosci import kredyty
 from nexus.tworczy import tlumaczenie
 from nexus.tworczy.tlumaczenie import LANGUAGES, STYLES, ClaudeTranslator, TranslationError
-from nexus.tworczy.zadania import job_registry, start_tool_job
+from nexus.tworczy.zadania import anuluj_zadanie, stan_zadania, start_tool_job
 
 router = APIRouter(prefix="/api/tlumacz", tags=["tlumacz"], dependencies=[Depends(require_session)])
 
@@ -102,17 +102,16 @@ async def translate_document(payload: DocumentRequest, request: Request) -> dict
         "style": payload.style,
         "glossary": payload.glossary,
     }
-    job = await start_tool_job(request, "translate_document", arguments, [payload.file_id])
-    return job.payload()
+    return await start_tool_job(request, "translate_document", arguments, [payload.file_id])
 
 
 @router.get("/zadania/{job_id}")
 async def job_status(job_id: str, request: Request) -> dict[str, Any]:
     """Stan zadania tłumaczenia dokumentu."""
-    return job_registry(request.app).get(job_id, (await require_session(request)).owner_id).payload()
+    return await stan_zadania(request, job_id)
 
 
 @router.delete("/zadania/{job_id}")
 async def cancel_job(job_id: str, request: Request) -> dict[str, Any]:
     """Anuluje tłumaczenie dokumentu."""
-    return job_registry(request.app).cancel(job_id, (await require_session(request)).owner_id).payload()
+    return await anuluj_zadanie(request, job_id)

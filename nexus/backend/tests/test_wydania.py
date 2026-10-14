@@ -49,6 +49,10 @@ ATRAPA_SYSTEMCTL = """\
 echo "systemctl $*" >> "$DZIENNIK_ATRAP"
 # Jednostka „istnieje”, więc wypchnij.sh jej nie pomija.
 if [ "${1:-}" = list-unit-files ]; then echo "${!#} enabled enabled"; fi
+# `systemctl cat` zna wszystkie jednostki poza wymienionymi w ATRAPA_BRAK_JEDNOSTEK.
+if [ "${1:-}" = cat ]; then
+  case " ${ATRAPA_BRAK_JEDNOSTEK:-} " in *" ${2:-} "*) exit 1 ;; esac
+fi
 """
 # `npm ci` zakłada node_modules z ukrytą blokadą jak prawdziwy npm; `npm test` w katalogu
 # z plikiem `.atrapa-testow` wypisuje go jako wynik testów (kod z `.atrapa-kod`); reszta udaje
@@ -182,13 +186,12 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
     for zmienna in ("SUDO_USER", "DANACO_POWIADOM_DO"):
         env.pop(zmienna, None)
     # Test dymny: krótki limit, adres, pod którym nic nie słucha (odpowiada atrapa curl);
-    # bez porównania z platformą i bez scalania do repozytorium głównego.
+    # bez porównania z platformą.
     env["DYM_LIMIT_S"] = "2"
     env["NEXUS_DYM_ADRES"] = "http://127.0.0.1:1"
-    env["WYDANIA_REPOZYTORIUM"] = "0"
     # Testy E2E platformy po przedsionku (wypchnij.sh) mają własne testy w repozytorium głównym.
     env["WYDANIA_E2E"] = str(tmp_path / "bin" / "e2e")
-    # Klienci natywni (Z53) mają własny test; bramka na atrapach buduje ich tylko jawnie
+    # Klienci natywni mają własny test; bramka na atrapach buduje ich tylko jawnie
     # (test_bramka_uruchamia_testy_klientow), a certyfikat i klucz ze środowiska nie przenikają.
     env["NEXUS_WYDANIE_KLIENCI"] = "0"
     for zmienna in ("NEXUS_PODPIS_PFX", "KLUCZE"):
@@ -200,7 +203,9 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
         konfiguracja.mkdir(exist_ok=True)
         (konfiguracja / "nexus.conf").write_text(
             f'. "{WYDANIA}/nexus.conf"\n'
-            f"KATALOG_PROJEKTU={aplikacja.parent}\nELEMENT={aplikacja.name}\nKOD={tmp_path / 'repo'}\n"
+            # Monorepo jak na serwerze: repozytorium w tmp_path, aplikacja w jego katalogu repo/.
+            f"KATALOG_PROJEKTU={aplikacja.parent}\nELEMENT={aplikacja.name}\nKOD={tmp_path}\n"
+            "PREFIKS_REPOZYTORIUM=repo\n"
             "SPRAWDZ_PLATFORME=0\n",
             encoding="utf-8",
         )
@@ -308,7 +313,7 @@ def _szkielet(repo: Path) -> None:
     # Pliki etapów leżą w prawdziwym repozytorium obok skryptów, poza gitem.
     for nazwa in ("deploy/wydania/produkcja.env", "deploy/wydania/przedsionek.env", "extension/.env"):
         (repo / nazwa).write_text("NEXUS_ATRAPA=1\n", encoding="utf-8")
-    # Blokada interfejsu i zainstalowane node_modules zgodne ze sobą (kontrola dryfu, Z43).
+    # Blokada interfejsu i zainstalowane node_modules zgodne ze sobą (kontrola dryfu).
     blokada = '{"lockfileVersion": 3, "packages": {"": {"name": "atrapa"}}}\n'
     (repo / "frontend" / "package-lock.json").write_text(blokada, encoding="utf-8")
     (repo / "frontend" / "node_modules").mkdir(parents=True, exist_ok=True)
@@ -324,9 +329,9 @@ def test_zbuduj_nie_zabiera_plikow_env(repo: Path, tmp_path: Path) -> None:
     aplikacja = _aplikacja(tmp_path, [])
     env = _srodowisko(tmp_path, aplikacja)
 
-    # Atrapa nie jest repozytorium git, więc wersja powstaje tylko jako podgląd (Z45).
+    # Atrapa nie jest repozytorium git, więc wersja powstaje tylko jako podgląd.
     wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--kod", str(repo), kod=1)
-    assert "ODMOWA" in wynik.stderr and "nie jest korzeniem repozytorium git" in wynik.stderr
+    assert "ODMOWA" in wynik.stderr and "nie jest katalogiem aplikacji repo/" in wynik.stderr
     znacznik = _zbuduj(repo, env, "--bez-bramki", "--podglad", "--kod", str(repo))
     wersja = aplikacja / "wersje" / znacznik
     assert (wersja / "deploy" / "wydania" / "aplikacja.sh").is_file()
@@ -345,7 +350,7 @@ def test_zbuduj_nie_zabiera_plikow_env(repo: Path, tmp_path: Path) -> None:
     assert (wersja / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
     wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
     assert f"uv venv --relocatable --python {repo}/.venv/bin/python {wersja}.tmp/.venv" in wywolania
-    # Z42: zależności z zatwierdzonej blokady z sumami skrótu, projekt osobno i bez zależności.
+    # Zależności z zatwierdzonej blokady z sumami skrótu, projekt osobno i bez zależności.
     instalacje = [wiersz for wiersz in wywolania.splitlines() if wiersz.startswith("uv pip install")]
     assert len(instalacje) == 2 and all(" -e " not in wiersz for wiersz in instalacje)
     assert "--require-hashes -r" in instalacje[0]
@@ -353,7 +358,7 @@ def test_zbuduj_nie_zabiera_plikow_env(repo: Path, tmp_path: Path) -> None:
     assert "uv lock --check" in wywolania
     assert "uv export --frozen --no-dev --no-emit-project --format requirements-txt" in wywolania
     assert "uv pip freeze --python" in wywolania and "--constraints" not in wywolania
-    # Z52: manifest sum zgodny z plikami (także WYDANIE-*), utwardzenie przez sudo przed przemianowaniem.
+    # Manifest sum zgodny z plikami (także WYDANIE-*), utwardzenie przez sudo przed przemianowaniem.
     manifest = (wersja / "MANIFEST.sha256").read_text(encoding="utf-8")
     assert "./WYDANIE-ZRODLO" in manifest and "./backend/pyproject.toml" in manifest
     _sprawdz_manifest(wersja)
@@ -367,7 +372,7 @@ def test_zbuduj_nie_zabiera_plikow_env(repo: Path, tmp_path: Path) -> None:
 
 
 def test_zbuduj_przerywa_przy_dryfie_node_modules(repo: Path, tmp_path: Path) -> None:
-    """Z43: node_modules rozjechane z package-lock.json zatrzymują budowę, zanim powstanie wersja."""
+    """node_modules rozjechane z package-lock.json zatrzymują budowę, zanim powstanie wersja."""
     _szkielet(repo)
     ukryta = repo / "frontend" / "node_modules" / ".package-lock.json"
     stan = json.loads(ukryta.read_text(encoding="utf-8"))
@@ -414,14 +419,15 @@ def _srodowisko_git(tmp_path: Path, aplikacja: Path | None) -> dict[str, str]:
 
 
 def _repozytorium_z_origin(repo: Path, tmp_path: Path, env: dict[str, str]) -> str:
-    """Zamienia atrapę w repozytorium git z „origin/main” (lokalny klon bez sieci).
+    """Zamienia atrapę w katalog aplikacji `repo/` repozytorium git (monorepo w tmp_path) z „origin/main”.
 
     Zwraca skrót origin/main. Drzewo główne stoi potem na gałęzi `praca` z commitem,
-    którego origin nie ma — tak jak drzewo wspólne na serwerze.
+    którego origin nie ma — tak jak drzewo wspólne na serwerze. Poza `repo/` w repozytorium
+    nie ma nic (pliki testu w tmp_path są ignorowane).
     """
     _szkielet(repo)
     # Jak w prawdziwym .gitignore: `.venv` i `node_modules` bez ukośnika, bo w kopii do budowy to
-    # dowiązania (Z45); z pakietu marki w gicie jest kod ekranu ładowania, reszta poza nim (Z61).
+    # dowiązania; z pakietu marki w gicie jest kod ekranu ładowania, reszta poza nim.
     (repo / ".gitignore").write_text(
         ".venv\nnode_modules\n/marka/*\n!/marka/landing/\n/marka/landing/*\n!/marka/landing/ladowanie/\n"
         "/marka/landing/ladowanie/*\n!/marka/landing/ladowanie/*.js\n!/marka/landing/ladowanie/*.css\n"
@@ -431,11 +437,12 @@ def _repozytorium_z_origin(repo: Path, tmp_path: Path, env: dict[str, str]) -> s
     # Nagranie ekranu ładowania — materiał pakietu marki, poza gitem.
     (repo / "marka" / "landing" / "ladowanie" / "ladowanie-1920x1080.mp4").write_bytes(b"nagranie")
     (repo / "frontend" / "node_modules").mkdir(exist_ok=True)
-    _git(repo, env, "init", "-q", "-b", "main")
-    _git(repo, env, "add", "-A")
-    _git(repo, env, "commit", "-q", "-m", "stan wyjściowy")
+    (tmp_path / ".gitignore").write_text("/*\n!/.gitignore\n!/repo/\n", encoding="utf-8")
+    _git(tmp_path, env, "init", "-q", "-b", "main")
+    _git(tmp_path, env, "add", "-A")
+    _git(tmp_path, env, "commit", "-q", "-m", "stan wyjściowy")
     origin = tmp_path / "origin.git"
-    subprocess.run(["git", "clone", "-q", "--bare", str(repo), str(origin)], env=env, check=True)
+    subprocess.run(["git", "clone", "-q", "--bare", str(tmp_path), str(origin)], env=env, check=True)
     _git(repo, env, "remote", "add", "origin", str(origin))
     _git(repo, env, "fetch", "-q", "origin")
     _git(repo, env, "switch", "-q", "-c", "praca")
@@ -450,12 +457,12 @@ def _zrodlo(wersja: Path) -> dict[str, str]:
 
 
 def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path) -> None:
-    """Z10: wersja z origin/main w czystej kopii; źródło każdej wersji zapisane w niej samej."""
+    """Wersja z origin/main w czystej kopii; źródło każdej wersji zapisane w niej samej."""
     aplikacja = _aplikacja(tmp_path, [])
     env = _srodowisko_git(tmp_path, aplikacja)
     origin_main = _repozytorium_z_origin(repo, tmp_path, env)
 
-    # Budowa w drzewie głównym z commita, którego nie ma na żadnej gałęzi zdalnej: odmowa (Z45).
+    # Budowa w drzewie głównym z commita, którego nie ma na żadnej gałęzi zdalnej: odmowa.
     wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--kod", str(repo), kod=1)
     assert "ODMOWA: commit" in wynik.stderr and "ani na żadnej gałęzi zdalnej" in wynik.stderr
     assert not list((aplikacja / "wersje").iterdir())
@@ -471,23 +478,25 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     assert "UWAGA: commit spoza origin/main" in wynik.stderr and "UWAGA: podgląd" in wynik.stderr
 
     # Kopia z origin/main: odłączony HEAD, podpięte .venv, node_modules z `npm ci`; kod ekranu
-    # ładowania z gita (Z61), bez dowiązania do pakietów marki i bez ich materiałów.
+    # ładowania z gita, bez dowiązania do pakietów marki i bez ich materiałów.
+    # Kopia to worktree całego repozytorium w repo/.tmp; drzewo budowy aplikacji — jego katalog repo/.
     kopia = Path(_uruchom(repo, env, "kopia-budowy.sh").stdout.strip().splitlines()[-1])
     assert kopia.parent == (repo / ".tmp").resolve()
     assert _git(kopia, env, "rev-parse", "HEAD") == origin_main
-    assert (kopia / ".venv").is_symlink() and (kopia / ".venv").resolve() == (repo / ".venv").resolve()
-    assert not (kopia / "marka").is_symlink()
-    assert (kopia / "marka" / "landing" / "ladowanie" / "ladowanie.js").is_file()
-    assert not (kopia / "marka" / "landing" / "ladowanie" / "ladowanie-1920x1080.mp4").exists()
-    assert not (kopia / "frontend" / "node_modules").is_symlink()
-    assert (kopia / "frontend" / "node_modules" / ".package-lock.json").is_file()
+    drzewo = kopia / "repo"
+    assert (drzewo / ".venv").is_symlink() and (drzewo / ".venv").resolve() == (repo / ".venv").resolve()
+    assert not (drzewo / "marka").is_symlink()
+    assert (drzewo / "marka" / "landing" / "ladowanie" / "ladowanie.js").is_file()
+    assert not (drzewo / "marka" / "landing" / "ladowanie" / "ladowanie-1920x1080.mp4").exists()
+    assert not (drzewo / "frontend" / "node_modules").is_symlink()
+    assert (drzewo / "frontend" / "node_modules" / ".package-lock.json").is_file()
     assert "npm ci --prefer-offline --no-audit --no-fund" in (tmp_path / "atrapy.log").read_text(
         encoding="utf-8"
     )
     _uruchom(repo, env, "kopia-budowy.sh", "--bez-pobrania", kod=1)
 
     # Budowa z kopii: wersja z origin/main, dziennik w katalogu dzienników, blokada w drzewie głównym.
-    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--kod", str(kopia))
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--kod", str(drzewo))
     znacznik = wynik.stdout.strip().splitlines()[-1]
     assert _zrodlo(aplikacja / "wersje" / znacznik) == {
         "commit": origin_main,
@@ -506,7 +515,7 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     assert sorted(plik.name for plik in zrodla_marki.iterdir()) == ["ladowanie.css", "ladowanie.js"]
     assert (tmp_path / "dzienniki" / "nexus" / "budowa" / f"wydanie-{znacznik}.log").is_file()
     assert (repo / ".logs" / ".bramka.lock").exists()
-    assert not (kopia / ".logs").exists()
+    assert not (drzewo / ".logs").exists()
 
     # Usuwanie: nie drzewo główne i nie kopia z gałęzią; kopia do budowy znika, cele dowiązań zostają.
     _uruchom(repo, env, "kopia-budowy.sh", "--usun", str(repo), kod=1)
@@ -527,7 +536,7 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
 
 
 def test_bramka_nie_moze_zmienic_pliku_sledzonego(repo: Path, tmp_path: Path) -> None:
-    """Z45: katalog narzędzi odtworzony inaczej niż zatwierdzony zatrzymuje budowę z poleceniem naprawy."""
+    """Katalog narzędzi odtworzony inaczej niż zatwierdzony zatrzymuje budowę z poleceniem naprawy."""
     aplikacja = _aplikacja(tmp_path, [])
     env = _srodowisko_git(tmp_path, aplikacja)
     _repozytorium_z_origin(repo, tmp_path, env)
@@ -542,7 +551,7 @@ def test_bramka_nie_moze_zmienic_pliku_sledzonego(repo: Path, tmp_path: Path) ->
 
 
 def test_promocja_origin_main_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path) -> None:
-    """Z47 z hakami Nexusa: test dymny przez API, indeksy kodem nowej wersji, tag, cofnięcie.
+    """Hak wydań Nexusa: test dymny przez API, indeksy kodem nowej wersji, tag, cofnięcie.
 
     Wersje bez pliku haków (zbudowane przed wspólnymi skryptami) dostają haki z origin/main.
     """
@@ -586,9 +595,10 @@ def test_promocja_origin_main_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path
     assert "dym: nexus przedsionek działa" in wynik.stderr
     wynik = _uruchom(repo, bez_tozsamosci, "wypchnij.sh", "produkcja")
     assert _cel(biezaca) == z_main and "dym: nexus produkcja działa" in wynik.stderr
-    assert f"wydanie-{z_main}" in _git(repo, env, "tag", "-l", "wydanie-*")
-    assert f"wydanie-{z_main}" in _git(tmp_path / "origin.git", env, "tag", "-l")
-    tagujacy = _git(repo, env, "for-each-ref", f"refs/tags/wydanie-{z_main}", "--format=%(taggername)")
+    # Tagi wszystkich aplikacji leżą w jednym repozytorium: nazwa aplikacji w tagu.
+    assert f"wydanie-nexus-{z_main}" in _git(repo, env, "tag", "-l", "wydanie-*")
+    assert f"wydanie-nexus-{z_main}" in _git(tmp_path / "origin.git", env, "tag", "-l")
+    tagujacy = _git(repo, env, "for-each-ref", f"refs/tags/wydanie-nexus-{z_main}", "--format=%(taggername)")
     assert tagujacy == "DanacoGroup"
 
     # Commit spoza origin/main: odmowa; w trybie pilnym przechodzi i zostaje w dzienniku.
@@ -601,16 +611,26 @@ def test_promocja_origin_main_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path
     assert "PILNE:" in dziennik and spoza in dziennik
 
     # Bez czasu oczekiwania w przedsionku: wersja po teście dymnym przedsionka idzie od razu na
-    # produkcję; przed przełączeniem indeksy schematu kodem nowej wersji.
+    # produkcję; przed przełączeniem migracja schematu (w przedsionku też, bo ma osobną bazę), a na produkcji
+    # potem indeksy schematu kodem nowej wersji.
     (nowa / "backend" / "nexus").mkdir(parents=True)
-    (nowa / "backend" / "nexus" / "cli.py").write_text("# schemat --indeksy\n", encoding="utf-8")
+    (nowa / "backend" / "nexus" / "cli.py").write_text("# schemat --migruj --indeksy\n", encoding="utf-8")
     (nowa / "deploy").mkdir()
-    cli = 'echo "nexus-cli $* wersja=$NEXUS_PRODUKCJA_WERSJA" >> "$DZIENNIK_ATRAP"\n'
+    cli = (
+        'echo "nexus-cli $* produkcja=$NEXUS_PRODUKCJA_WERSJA przedsionek=$NEXUS_PRZEDSIONEK_WERSJA"'
+        ' >> "$DZIENNIK_ATRAP"\n'
+    )
     _atrapa(nowa / "deploy", "nexus-cli.sh", cli)
     _uruchom(repo, env, "wypchnij.sh", "przedsionek", swieza)
+    migracja_przedsionka = f"nexus-cli --przedsionek schemat --migruj produkcja= przedsionek={nowa}"
+    assert migracja_przedsionka in atrapy.read_text(encoding="utf-8")
     _uruchom(repo, env, "wypchnij.sh", "produkcja")
     assert _cel(biezaca) == swieza
-    assert f"nexus-cli schemat --indeksy wersja={nowa}" in atrapy.read_text(encoding="utf-8")
+    wywolania_cli = atrapy.read_text(encoding="utf-8")
+    migracja = f"nexus-cli schemat --migruj produkcja={nowa} przedsionek="
+    indeksy = f"nexus-cli schemat --indeksy produkcja={nowa} przedsionek="
+    assert migracja in wywolania_cli and indeksy in wywolania_cli
+    assert wywolania_cli.index(migracja) < wywolania_cli.index(indeksy), "migracja przed indeksami"
 
     # Zepsute API po przełączeniu: test dymny nie przechodzi — cofnięcie, kod 1, powiadomienie, bez tagu.
     _uruchom(repo, env, "wypchnij.sh", "przedsionek", zepsuta)
@@ -619,7 +639,7 @@ def test_promocja_origin_main_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path
     assert _cel(biezaca) == swieza
     wywolania = atrapy.read_text(encoding="utf-8")
     assert "sendmail -t" in wywolania and f"wydanie {zepsuta} cofnięte do {swieza}" in wywolania
-    assert f"wydanie-{zepsuta}" not in _git(repo, env, "tag", "-l", "wydanie-*")
+    assert f"wydanie-nexus-{zepsuta}" not in _git(repo, env, "tag", "-l", "wydanie-*")
     assert "sudo" not in wywolania
 
 
@@ -683,8 +703,29 @@ def test_produkcja_odmawia_wersji_z_niesprawdzonym_jezykiem(repo: Path, tmp_path
     assert "NEXUS_WYPCHNIJ_BEZ_JEZYKA=1" in wynik.stderr and _cel(biezaca) == obejscie
 
 
+def test_promocja_odmawia_etapowi_bez_jednostek_procesow(repo: Path, tmp_path: Path) -> None:
+    """Wersja nie trafia na etap, w którym systemd nie zna jednostek procesów media, powiadomień i alarmów."""
+    aplikacja = _aplikacja(tmp_path, Z[:1])
+    env = _srodowisko(tmp_path, aplikacja)
+    biezaca = aplikacja / "produkcja" / "biezaca"
+    przedsionek = aplikacja / "przedsionek" / "wersja"
+    wersja = Z[0]
+
+    bez_media = {**env, "ATRAPA_BRAK_JEDNOSTEK": "danaco-nexus-media-staging.service"}
+    wynik = _uruchom(repo, bez_media, "wypchnij.sh", "przedsionek", wersja, kod=1)
+    assert "ODMOWA: w systemie nie ma jednostek procesów" in wynik.stderr
+    assert "danaco-nexus-media-staging.service" in wynik.stderr and not przedsionek.exists()
+
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", wersja)
+    assert _cel(przedsionek) == wersja
+
+    bez_alarmow = {**env, "ATRAPA_BRAK_JEDNOSTEK": "danaco-nexus-alarmy.timer"}
+    wynik = _uruchom(repo, bez_alarmow, "wypchnij.sh", "produkcja", "--pilne", kod=1)
+    assert "danaco-nexus-alarmy.timer" in wynik.stderr and not biezaca.exists()
+
+
 def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_path: Path) -> None:
-    """Z53: klienci z wersją 1.0.<liczba commitów>, MANIFEST.json z sumami i pominiętymi.
+    """Klienci z wersją 1.0.<liczba commitów>, MANIFEST.json z sumami i pominiętymi.
 
     Bez certyfikatu i klucza pulpit i Android są pomijane z powodem, a skrypt kończy się kodem 0;
     z nimi trafiają do wydania z tą samą wersją. Certyfikat albo klucz wskazany, ale nieczytelny,
@@ -721,28 +762,34 @@ def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_pa
             ["bash", str(repo / "deploy" / "wydania" / "klienci.sh"), str(katalog)],
             capture_output=True,
             text=True,
-            env={**env, **dodatkowe},
+            env={**env, "NEXUS_SEKRETY_PRODUKCJI": str(tmp_path / "sekrety"), **dodatkowe},
             timeout=120,
             check=False,
         )
         assert wynik.returncode == kod, (wynik.stdout, wynik.stderr)
         return wynik
 
-    # Bez certyfikatu i klucza: tylko rozszerzenie; pulpit i Android pominięte z powodem — na
-    # standardowym wyjściu (zbuduj.sh pokazuje je na ekranie) i w manifeście.
+    # Bez certyfikatu i klucza: rozszerzenie i niepodpisany instalator; Android pominięty z powodem — na
+    # standardowym wyjściu (zbuduj.sh pokazuje go na ekranie) i w manifeście.
     bez = tmp_path / "bez-podpisu"
     wynik = klienci(bez)
-    assert f"klienci 1.0.{liczba}+{commit[:12]}: nexus-rozszerzenie.zip" in wynik.stdout
-    assert "pominięty — pulpit: brak certyfikatu Authenticode (NEXUS_PODPIS_PFX, decyzja D23)" in wynik.stdout
-    assert "pominięty — Android: brak klucza podpisu APK" in wynik.stdout and "D24" in wynik.stdout
+    assert f"klienci 1.0.{liczba}+{commit[:12]}: nexus-desktop-setup.exe" in wynik.stdout
+    assert "pominięty — pulpit" not in wynik.stdout
+    assert "pominięty — Android: brak klucza podpisu APK" in wynik.stdout
     manifest = json.loads((bez / "MANIFEST.json").read_text(encoding="utf-8"))
     assert manifest["commit"] == commit and manifest["wersja"] == f"1.0.{liczba}"
     assert manifest["opis"] == f"1.0.{liczba}+{commit[:12]}"
-    assert [plik["nazwa"] for plik in manifest["pliki"]] == ["nexus-rozszerzenie.zip"]
+    nazwy = [plik["nazwa"] for plik in manifest["pliki"]]
+    assert nazwy == ["nexus-desktop-setup.exe", "nexus-rozszerzenie.zip"]
+    assert not any(plik.get("podpisany") for plik in manifest["pliki"])
     zip_ = bez / "nexus-rozszerzenie.zip"
-    assert manifest["pliki"][0]["sha256"] == hashlib.sha256(zip_.read_bytes()).hexdigest()
-    assert [wpis["klient"] for wpis in manifest["pominiete"]] == ["pulpit", "Android"]
-    assert sorted(wpis.name for wpis in bez.iterdir()) == ["MANIFEST.json", "nexus-rozszerzenie.zip"]
+    assert manifest["pliki"][1]["sha256"] == hashlib.sha256(zip_.read_bytes()).hexdigest()
+    assert [wpis["klient"] for wpis in manifest["pominiete"]] == ["Android"]
+    assert sorted(wpis.name for wpis in bez.iterdir()) == [
+        "MANIFEST.json",
+        "nexus-desktop-setup.exe",
+        "nexus-rozszerzenie.zip",
+    ]
     wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
     assert f"rozszerzenie 1.0.{liczba} 1.0.{liczba}+{commit[:12]}" in wywolania
 
@@ -763,11 +810,31 @@ def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_pa
         "nexus-rozszerzenie.zip",
     ]
     assert manifest["pominiete"] == []
+    # Znacznik „podpisany” dostają instalator z certyfikatem i APK; /pobierz nie serwuje APK bez niego.
+    assert {plik["nazwa"]: plik.get("podpisany", False) for plik in manifest["pliki"]} == {
+        "nexus-android.apk": True,
+        "nexus-desktop-setup.exe": True,
+        "nexus-rozszerzenie.zip": False,
+    }
     assert (z / "nexus-desktop-setup.exe").read_bytes() == b"MZ podpisany"
     wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
     assert f"pulpit 1.0.{liczba}" in wywolania
     assert f"android  KLUCZE={klucze} kod={liczba}" in wywolania
     assert not (z / ".android").exists() and not (z / ".rozszerzenie").exists()
+
+    # Bez zmiennych: certyfikat i klucz z katalogu sekretów produkcji (jedyne miejsce podpisu).
+    sekrety = tmp_path / "sekrety"
+    (sekrety / "android-keystore").mkdir(parents=True)
+    (sekrety / "podpis-authenticode.pfx").write_bytes(b"pfx")
+    for nazwa in ("keystore.properties", "nexus-release.jks"):
+        (sekrety / "android-keystore" / nazwa).write_text("atrapa\n", encoding="utf-8")
+    z_sekretow = tmp_path / "z-sekretow"
+    wynik = klienci(z_sekretow)
+    assert "pominięty" not in wynik.stdout
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert f"android  KLUCZE={sekrety / 'android-keystore'} kod={liczba}" in wywolania
+    manifest = json.loads((z_sekretow / "MANIFEST.json").read_text(encoding="utf-8"))
+    assert manifest["pominiete"] == []
 
     # Wskazany, ale nieczytelny certyfikat albo klucz: konfiguracja zepsuta — błąd, nie pominięcie.
     wynik = klienci(tmp_path / "zly-pfx", kod=1, NEXUS_PODPIS_PFX=str(tmp_path / "brak.pfx"))
@@ -780,7 +847,7 @@ def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_pa
 
 
 def test_katalog_narzedzi_odtwarza_sie_z_kodu_a_liczbe_programow_z_rejestru(tmp_path: Path) -> None:
-    """Z45: katalog narzędzi wynika z kodu, a liczba programów — z rejestru serwera, w dół do setek.
+    """Katalog narzędzi wynika z kodu, a liczba programów — z rejestru serwera, w dół do setek.
 
     Poza wierszem `LICZBA_PROGRAMOW` plik musi być taki jak zatwierdzony w repozytorium, a liczba
     to liczba programów rejestru zaokrąglona w dół do pełnych setek.
@@ -880,7 +947,7 @@ DRYF = KORZEN / "narzedzia" / "kontrola" / "dryf-node-modules.mjs"
 
 @pytest.mark.skipif(not Path(NODE).exists(), reason="brak node")
 def test_kontrola_dryfu_node_modules(tmp_path: Path) -> None:
-    """Z43: node_modules różne od package-lock.json zatrzymują bramkę; pakiety innych platform nie."""
+    """node_modules różne od package-lock.json zatrzymują bramkę; pakiety innych platform nie."""
     projekt = tmp_path / "projekt"
     (projekt / "node_modules").mkdir(parents=True)
     blokada = {
@@ -955,7 +1022,7 @@ def _klienci(repo: Path) -> None:
 
 
 def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
-    """Z44: testy pulpitu i rozszerzenia w bramce.
+    """testy pulpitu i rozszerzenia w bramce.
 
     Sekcje i liczby przypadków w dzienniku; czerwony test albo zero przypadków zatrzymuje wydanie.
     """
@@ -971,7 +1038,7 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
         'echo "vulture $* (w $(basename "$PWD"))" >> "$DZIENNIK_ATRAP"\nexit "${ATRAPA_VULTURE_KOD:-0}"\n',
     )
     _atrapa(repo / ".venv" / "bin", "ruff", 'echo "ruff $*" >> "$DZIENNIK_ATRAP"\n')
-    # Klienci natywni (Z53): prawdziwy klienci.sh, atrapa budowy rozszerzenia; bez certyfikatu
+    # Klienci natywni: prawdziwy klienci.sh, atrapa budowy rozszerzenia; bez certyfikatu
     # i klucza pulpit i Android są pomijane.
     _atrapa(
         repo / "extension",
@@ -988,7 +1055,7 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     vitest = "\n Test Files  6 passed (6)\n      Tests  73 passed (73)\n   Duration  725ms\n"
     (rozszerzenie / ".atrapa-testow").write_text(vitest, encoding="utf-8")
 
-    # Atrapa nie jest repozytorium git — budowa z bramką jako podgląd (Z45).
+    # Atrapa nie jest repozytorium git — budowa z bramką jako podgląd.
     wynik = _uruchom(repo, env, "zbuduj.sh", "--podglad", "--kod", str(repo))
     dziennik = _dziennik_budowy(tmp_path)
     pulpit_ok = "desktop: przypadków 115, zaliczonych 113, pominiętych 2, niezaliczonych 0"
@@ -1022,14 +1089,17 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
         tmp_path / "atrapy.log"
     ).read_text(encoding="utf-8")
     # Klienci: podsumowanie i pominięci na ekranie, paczki z manifestem w <wersja>/pobieranie,
-    # objęte manifestem sum wersji (Z52); katalog roboczy klientów przeniesiony, nie skopiowany.
-    assert "klienci 1.0.0+brak: nexus-rozszerzenie.zip" in wynik.stderr
-    assert "pominięty — pulpit: brak certyfikatu Authenticode" in wynik.stderr
+    # objęte manifestem sum wersji; katalog roboczy klientów przeniesiony, nie skopiowany.
+    assert "klienci 1.0.0+brak: nexus-desktop-setup.exe" in wynik.stderr
+    assert "pominięty — pulpit" not in wynik.stderr
     assert "pominięty — Android: brak klucza podpisu APK" in wynik.stderr
     (wersja_klientow,) = (aplikacja / "wersje").iterdir()
     pobieranie = wersja_klientow / "pobieranie"
     manifest_klientow = json.loads((pobieranie / "MANIFEST.json").read_text(encoding="utf-8"))
-    assert [plik["nazwa"] for plik in manifest_klientow["pliki"]] == ["nexus-rozszerzenie.zip"]
+    assert [plik["nazwa"] for plik in manifest_klientow["pliki"]] == [
+        "nexus-desktop-setup.exe",
+        "nexus-rozszerzenie.zip",
+    ]
     assert (pobieranie / "nexus-rozszerzenie.zip").read_bytes() == b"zip"
     sumy = (wersja_klientow / "MANIFEST.sha256").read_text(encoding="utf-8")
     assert "./pobieranie/MANIFEST.json" in sumy and "./pobieranie/nexus-rozszerzenie.zip" in sumy
@@ -1072,7 +1142,7 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     assert "extension: przypadków 73, zaliczonych 72, pominiętych 0, niezaliczonych 1" in wynik.stderr
     assert len(list(wersje.iterdir())) == 1
 
-    # Z87: komentarz z narracją i datą ponad próg zatrzymuje bramkę.
+    # Komentarz z narracją i datą ponad próg zatrzymuje bramkę.
     (rozszerzenie / ".atrapa-testow").write_text(
         "\n Test Files  6 passed (6)\n      Tests  73 passed (73)\n", encoding="utf-8"
     )
@@ -1342,7 +1412,7 @@ def test_zbuduj_zapisuje_wynik_jezyka_w_wersji_i_manifescie(repo: Path, tmp_path
 def test_zbuduj_ustawia_wynik_jezyka_dla_kazdego_kodu_languagetool() -> None:
     """Krok LanguageTool: kod 0 = sprawdzony, kod 2 = niedostępny, brak bramki/skryptu = pominięty."""
     skrypt = HAKI.read_text(encoding="utf-8")
-    assert "JEZYK_STAN=pominiety" in skrypt.split("# Prerender (karta 5.1)", 1)[0]
+    assert "JEZYK_STAN=pominiety" in skrypt.split("# Prerender:", 1)[0]
     poczatek = skrypt.split('powiedz "--- język witryny (LanguageTool) ---"', 1)[1]
     krok = poczatek.split("# Klienci natywni", 1)[0]
     assert re.search(r"0\)\s+JEZYK_STAN=sprawdzony", krok)
@@ -1386,9 +1456,9 @@ def test_readme_opisuje_kroki_budowy() -> None:
 
 @pytest.mark.skipif(not (Path(NODE).exists() and Path(NPM).exists()), reason="brak node albo npm")
 def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Path) -> None:
-    """Z44: prawdziwe testy pulpitu przez krok bramki.
+    """prawdziwe testy pulpitu przez krok bramki.
 
-    Błąd wstrzyknięty w powershellPolicy.test.js zatrzymuje krok (kryterium akceptacji Z44).
+    Błąd wstrzyknięty w powershellPolicy.test.js zatrzymuje krok.
     """
     pulpit = repo / "desktop"
     for czesc in ("src", "test"):
@@ -1426,7 +1496,7 @@ def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Pat
     )
     assert liczby, wynik.stderr
     przypadki, zaliczone, pominiete = map(int, liczby.groups())
-    # Kryterium Z44: co najmniej 12 przypadków, a pominięte to wyłącznie testy tylko dla Windows.
+    # Kryterium: co najmniej 12 przypadków, a pominięte to wyłącznie testy tylko dla Windows.
     assert przypadki >= 12 and przypadki == zaliczone + pominiete
     tylko_windows = re.findall(
         r"^﹣ .* # narzędzia plikowe działają na ścieżkach Windows$", wynik.stdout, re.M
@@ -1437,7 +1507,7 @@ def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Pat
     polityka = pulpit / "test" / "powershellPolicy.test.js"
     polityka.write_text(
         polityka.read_text(encoding="utf-8")
-        + "\ntest('wstrzyknięty błąd (Z44)', () => {\n"
+        + "\ntest('wstrzyknięty błąd', () => {\n"
         + "  assert.equal(classifyPowerShell('Get-Process').readOnly, false);\n});\n",
         encoding="utf-8",
     )
@@ -1447,7 +1517,7 @@ def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Pat
         f"przypadków {przypadki + 1}, zaliczonych {zaliczone}, pominiętych {pominiete}, niezaliczonych 1"
     )
     assert f"desktop: {czerwony}" in wynik.stderr
-    assert "wstrzyknięty błąd (Z44)" in wynik.stdout and "desktop: testy nie przeszły" in wynik.stderr
+    assert "wstrzyknięty błąd" in wynik.stdout and "desktop: testy nie przeszły" in wynik.stderr
 
     # Dryf node_modules: krok odmawia, zanim uruchomi testy.
     ukryta.write_text(json.dumps({"packages": {"node_modules/ws": {"version": "8.0.0"}}}), encoding="utf-8")
@@ -1457,7 +1527,7 @@ def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Pat
 
 
 def test_zgodnosc_srodowiska_z_blokada(tmp_path: Path) -> None:
-    """Z42: środowisko wersji = eksport blokady po ocenie znaczników platformy."""
+    """Środowisko wersji = eksport blokady po ocenie znaczników platformy."""
     eksport = tmp_path / "blokada"
     eksport.write_text(
         "# wygenerowane przez uv\n"

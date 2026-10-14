@@ -141,7 +141,7 @@ ZLY_DZIENNIK = """# Dziennik zmian
 ### Serwer
 
 - **Certyfikat poczty:** kopia z katalogu wystawcy w
-  /danaco-nexus/danaco-services (Z77, `deploy/poczta/PROBA.md`).
+  /danaco-nexus/danaco-services (`deploy/poczta/PROBA.md`).
 """
 
 

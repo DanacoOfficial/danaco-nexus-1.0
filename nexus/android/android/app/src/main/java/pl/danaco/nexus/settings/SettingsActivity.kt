@@ -34,6 +34,7 @@ import pl.danaco.nexus.access.NexusAccessibilityService
 import pl.danaco.nexus.api.Voice
 import pl.danaco.nexus.config.AppSettings
 import pl.danaco.nexus.config.DeviceKeyStore
+import pl.danaco.nexus.notify.PushSetup
 import pl.danaco.nexus.overlay.EdgeTabService
 import pl.danaco.nexus.sms.SmsActivity
 import pl.danaco.nexus.voice.VoiceStartActivity
@@ -180,6 +181,16 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
         body("Gdy zlecisz zadanie i wyjdziesz z aplikacji, Nexus powiadomi Cię o jego zakończeniu.")
+        switch("Powiadomienia push (UnifiedPush)", settings.push) { enabled -> togglePush(enabled) }
+        body(
+            "Bez usług Google i bez odpytywania serwera: serwer Nexusa wysyła zaszyfrowane powiadomienie przez " +
+                "aplikację-dystrybutora UnifiedPush zainstalowaną na telefonie (np. ntfy).",
+        )
+        when {
+            settings.pushStatus.isNotBlank() -> status(settings.pushStatus)
+            settings.push && settings.pushActive -> status("Powiadomienia push są aktywne.")
+            settings.push -> status("Rejestracja powiadomień push w toku.")
+        }
 
         section("O aplikacji")
         body("Nexus dla Androida ${BuildConfig.VERSION_NAME} · serwer ${BuildConfig.NEXUS_URL}")
@@ -207,6 +218,33 @@ class SettingsActivity : AppCompatActivity() {
         ) {
             pendingOverlay = true
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        }
+    }
+
+    private fun togglePush(enabled: Boolean) {
+        if (!enabled) {
+            PushSetup.disable(this)
+            render()
+            return
+        }
+        if (!notificationsAllowed()) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            render()
+            return
+        }
+        confirm(
+            "Powiadomienia push",
+            "Nexus zapisze na serwerze adres, pod który dystrybutor UnifiedPush dostarcza powiadomienia. Treść jest " +
+                "szyfrowana między serwerem Nexusa a tym telefonem; dystrybutor widzi tylko, że powiadomienie przyszło.",
+            onCancel = { render() },
+        ) {
+            PushSetup.enable(this) { available ->
+                if (!available) {
+                    settings.pushStatus =
+                        "Na tym telefonie nie ma aplikacji-dystrybutora UnifiedPush (np. ntfy). Zainstaluj ją i spróbuj ponownie."
+                }
+                render()
+            }
         }
     }
 

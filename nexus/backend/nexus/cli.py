@@ -1,6 +1,12 @@
 """Polecenia administracyjne: ``python -m nexus.cli doctor``, ``materialy-portalu``,
-``eksport-tresci-portalu``, ``schemat --indeksy``, ``poczta-testowa``, ``home-klucz``,
-``usun-dane-konta`` i ``tabele-kont`` (konta prowadzi Nexus Home)."""
+``eksport-tresci-portalu``, ``schemat`` (``--migruj``, ``--stan``, ``--sql``, ``--indeksy``),
+``pobieranie --sumy``, ``alarmy``, ``migracja-plikow``, ``porzadki``, ``kolejka``, ``baza-polaczenia``,
+``poczta-testowa``,
+``home-klucz``, ``usun-dane-konta``
+i ``tabele-kont`` (konta prowadzi Nexus Home).
+
+Żadne polecenie nie zmienia schematu bazy poza ``schemat --migruj`` — reszta wymaga, żeby
+baza była już na rewizji, której oczekuje kod (``Database.wymagaj_aktualnego_schematu``)."""
 
 from __future__ import annotations
 
@@ -24,7 +30,7 @@ async def _eksport_tresci_portalu() -> dict[str, Any]:
 
     database = Database(get_settings().database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         async with database.session() as session:
             return await repozytorium.eksport_dla_witryny(session)
     finally:
@@ -57,7 +63,7 @@ async def _materialy_portalu(
         raise ValueError(str(error)) from error
     database = Database(get_settings().database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         wynik = await zapisz(
             database, materialy, opublikuj=opublikuj, autor=autor, synchronizuj=synchronizuj
         )
@@ -83,18 +89,13 @@ async def _przeindeksuj_wiedze() -> str:
     """
     from sqlalchemy import select
 
-    from nexus.knowledge import KnowledgeBase
+    from nexus.knowledge import baza_wiedzy
     from nexus.models.research import KnowledgeNote, KnowledgeSource
     from nexus.research import store
 
     settings = get_settings()
     database = Database(settings.database_url)
-    baza = KnowledgeBase(
-        settings.qdrant_url,
-        settings.qdrant_collection,
-        settings.embedding_model,
-        settings.cache_dir / "fastembed",
-    )
+    baza = baza_wiedzy(settings)
     wynik = {"źródła": 0, "notatki": 0, "błędy": 0}
     try:
         for model, klucz in ((KnowledgeSource, "źródła"), (KnowledgeNote, "notatki")):
@@ -111,14 +112,14 @@ async def _przeindeksuj_wiedze() -> str:
 async def _schemat_indeksy(podglad: bool) -> tuple[str, bool]:
     """Brakujące indeksy schematu: podgląd albo założenie (poza startem usług).
 
-    Najpierw zwykłe uzgodnienie schematu (tabele i kolumny), bo indeks może dotyczyć kolumny,
-    którą dopisuje dopiero ``create_schema``. Zwraca raport i to, czy wszystko się udało.
+    Wymaga schematu na ostatniej rewizji, bo indeks może dotyczyć kolumny dodanej dopiero przez
+    migrację. Zwraca raport i to, czy wszystko się udało.
     """
     from nexus import indeksy
 
     database = Database(get_settings().database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         if podglad:
             braki = await indeksy.brakujace(database)
             niewazne = await indeksy.niewazne(database)
@@ -139,6 +140,136 @@ async def _schemat_indeksy(podglad: bool) -> tuple[str, bool]:
     wiersze += [f"  nieważny w bazie: {nazwa}" for nazwa in wynik.niewazne]
     naglowek = f"Uzgodnione indeksy: {len(wynik.wyniki)}" if wynik.wyniki else "Brakujących indeksów nie ma."
     return "\n".join([naglowek, *wiersze]), wynik.udane
+
+
+async def _schemat_migruj() -> str:
+    """Krok wdrożenia: doprowadza schemat bazy do ostatniej rewizji kodu tej wersji."""
+    from nexus import migracje
+
+    database = Database(get_settings().database_url)
+    try:
+        wynik = await migracje.migruj(database)
+    finally:
+        await database.close()
+    przed = wynik.przed or "brak schematu"
+    if not wynik.zmieniono:
+        return f"Schemat bazy jest już w rewizji {wynik.po}."
+    return f"Schemat bazy: {przed} → {wynik.po}."
+
+
+async def _schemat_stan() -> tuple[str, bool]:
+    """Rewizja bazy i rewizja kodu, bez zmian; ``False``, gdy kod nie może pracować na tej bazie."""
+    from nexus import migracje
+
+    database = Database(get_settings().database_url)
+    try:
+        biezaca = await migracje.rewizja_bazy(database)
+    finally:
+        await database.close()
+    docelowa = migracje.rewizja_docelowa()
+    zgodna = migracje.kod_obsluzy_rewizje(biezaca, docelowa)
+    opis = f"Rewizja bazy: {biezaca or 'brak schematu'}; rewizja kodu: {docelowa}."
+    return (opis if zgodna else f"{opis} Wykonaj: {migracje.POLECENIE_MIGRACJI}"), zgodna
+
+
+async def _alarmy() -> tuple[str, bool]:
+    """Ocena reguł alarmowych: tekst do dziennika jednostki i znacznik aktywnego alarmu."""
+    from nexus import alarmy
+
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.wymagaj_aktualnego_schematu()
+        wyniki = await alarmy.ocen(settings, database)
+    finally:
+        await database.close()
+    return alarmy.raport(wyniki)
+
+
+async def _migracja_plikow(wykonaj: bool) -> tuple[str, bool]:
+    """Pliki z dysku do kubełka S3 z weryfikacją SHA-256; bez ``wykonaj`` podgląd bez zapisu."""
+    from nexus.migracja_plikow import migruj_pliki
+
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.wymagaj_aktualnego_schematu()
+        wynik = await migruj_pliki(settings, database, wykonaj)
+    finally:
+        await database.close()
+    return wynik.raport(wykonaj), wynik.udana
+
+
+async def _porzadki() -> str:
+    """Jednorazowy przebieg porządków (to, co cyklicznie robi proces porządków)."""
+    from nexus.proces_porzadkow import wykonaj_porzadki
+    from nexus.storage import create_storage
+
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        await database.wymagaj_aktualnego_schematu()
+        wynik = await wykonaj_porzadki(settings, database, create_storage(settings))
+    finally:
+        await database.close()
+    return "Porządki: " + ", ".join(f"{nazwa}: {liczba}" for nazwa, liczba in wynik.items()) + "."
+
+
+async def _baza_polaczenia() -> tuple[str, bool]:
+    """Suma połączeń wszystkich procesów z ustawień a ``max_connections`` działającej bazy PostgreSQL."""
+    from sqlalchemy import text
+
+    from nexus import pula_polaczen
+
+    settings = get_settings()
+    database = Database(settings.database_url)
+    try:
+        async with database.engine.connect() as polaczenie:
+            limit = int(await polaczenie.scalar(text("SELECT current_setting('max_connections')::int")) or 0)
+            otwarte = int(await polaczenie.scalar(text("SELECT count(*) FROM pg_stat_activity")) or 0)
+    finally:
+        await database.close()
+    budzet = pula_polaczen.wylicz(settings, limit)
+    return f"{budzet.raport()}\nOtwarte teraz: {otwarte}.", budzet.miesci_sie
+
+
+async def _kolejka(ponow: uuid.UUID | None) -> tuple[str, bool]:
+    """Stan kolejki przebiegów i kolejka zadań martwych; ``--ponow`` zwraca zadanie martwe do kolejki."""
+    from nexus import kolejka_zadan
+
+    database = Database(get_settings().database_url)
+    try:
+        await database.wymagaj_aktualnego_schematu()
+        if ponow is not None:
+            if not await kolejka_zadan.ponow_martwe(database, ponow):
+                return f"Przebieg {ponow} nie jest w kolejce zadań martwych.", False
+            return f"Przebieg {ponow} wrócił do kolejki.", True
+        migawka = await kolejka_zadan.migawka_kolejki(database)
+        martwe = await kolejka_zadan.zadania_martwe(database)
+    finally:
+        await database.close()
+    wiersze = [
+        f"Gotowe do podjęcia: {migawka.glebokosc}, najstarsze czeka {migawka.najstarsze_s:.0f} s, "
+        f"czekające na ponowienie: {migawka.opoznione}.",
+        f"Według priorytetu: {migawka.wedlug_priorytetu or 'brak'}; "
+        f"według puli: {migawka.wedlug_puli or 'brak'}.",
+        f"Zadania martwe: {migawka.martwe} ({migawka.martwe_doba} z ostatniej doby).",
+    ]
+    wiersze += [
+        f"  {run.id}  rozmowa {run.conversation_id}  próby {run.proby}  {run.martwe_at:%Y-%m-%d %H:%M}"
+        for run in martwe
+    ]
+    return "\n".join(wiersze), True
+
+
+def _pobieranie_sumy() -> str:
+    """Publikacja instalatorów z katalogu danych: sumy SHA-256 do ``SUMY.json`` (nie liczy ich API)."""
+    from nexus.api.modules import pobieranie
+
+    katalog = get_settings().downloads_dir
+    sumy = pobieranie.zapisz_sumy(katalog)
+    wiersze = [f"  {nazwa}: {wpis['sha256']}" for nazwa, wpis in sumy.items()]
+    return "\n".join([f"Opublikowane instalatory w {katalog}: {len(sumy)}.", *wiersze])
 
 
 async def _poczta_testowa(adres: str) -> str:
@@ -192,6 +323,11 @@ def _home_klucz(dzialanie: str, wejscie: str = "") -> str:
     klucz = next((wiersz.strip() for wiersz in wejscie.splitlines() if wiersz.strip().startswith("nxa_")), "")
     if not klucz:
         raise ValueError("Na wejściu nie ma klucza aplikacji (wiersz zaczynający się od nxa_).")
+    if plik.is_file() and os.access(plik, os.W_OK) and not os.access(plik.parent, os.W_OK):
+        # Katalog sekretów etapu należy do roota, a plik do konta usług: zapis w miejscu.
+        with plik.open("w", encoding="utf-8") as zapis:
+            zapis.write(klucz + "\n")
+        return f"Zapisano klucz aplikacji Nexus Home: {plik} (prawa bez zmian)."
     plik.parent.mkdir(parents=True, exist_ok=True)
     tymczasowy = plik.with_name(plik.name + ".nowy")
     tymczasowy.unlink(missing_ok=True)
@@ -214,7 +350,7 @@ async def _usun_dane_konta(konto: uuid.UUID, wykonaj: bool) -> str:
         return f"Podgląd: konta {konto} nie ma w Home. Dodaj --wykonaj, żeby usunąć jego dane w Nexusie."
     database = Database(settings.database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         wynik = await usun_dane_konta(settings, database, konto)
     finally:
         await database.close()
@@ -296,15 +432,45 @@ def main(argv: list[str] | None = None) -> int:
         "przeindeksuj-wiedze", help="Zaindeksuj od nowa bazę wiedzy (źródła i notatki z właścicielem)"
     )
     schemat = commands.add_parser(
-        "schemat", help="Uzgodnij schemat bazy poza startem usług (indeksy zadeklarowane w modelach)"
+        "schemat",
+        help="Schemat bazy poza startem usług: migracje (Alembic) i indeksy zadeklarowane w modelach",
     )
-    schemat.add_argument(
+    tryb_schematu = schemat.add_mutually_exclusive_group(required=True)
+    tryb_schematu.add_argument(
+        "--migruj",
+        action="store_true",
+        help="Doprowadź schemat do ostatniej rewizji (krok wdrożenia, jedyne polecenie zmieniające schemat)",
+    )
+    tryb_schematu.add_argument(
+        "--stan", action="store_true", help="Pokaż rewizję bazy i kodu; kod 1, gdy kod nie obsłuży bazy"
+    )
+    tryb_schematu.add_argument(
+        "--sql", action="store_true", help="Wypisz SQL migracji od pustej bazy (bez łączenia się z bazą)"
+    )
+    tryb_schematu.add_argument(
         "--indeksy",
         action="store_true",
-        required=True,
         help="Załóż brakujące indeksy (PostgreSQL: CONCURRENTLY, bez blokady zapisu)",
     )
-    schemat.add_argument("--podglad", action="store_true", help="Tylko wypisz brakujące i nieważne indeksy")
+    schemat.add_argument("--podglad", action="store_true", help="Z --indeksy: tylko wypisz brakujące indeksy")
+    pobieranie_parser = commands.add_parser("pobieranie", help="Instalatory udostępniane pod /pobierz")
+    pobieranie_parser.add_argument(
+        "--sumy", action="store_true", required=True, help="Policz SHA-256 instalatorów i zapisz SUMY.json"
+    )
+    commands.add_parser(
+        "alarmy", help="Oceń reguły alarmowe (kolejka, błędy, usługi, limit konta); kod 1 przy alarmie"
+    )
+    commands.add_parser(
+        "baza-polaczenia", help="Policz połączenia wszystkich procesów i porównaj z max_connections bazy"
+    )
+    commands.add_parser("porzadki", help="Jednorazowy przebieg porządków: stare zdarzenia, katalogi, pliki")
+    kolejka = commands.add_parser("kolejka", help="Stan kolejki przebiegów i zadania martwe")
+    kolejka.add_argument("--ponow", type=uuid.UUID, help="Zwróć zadanie martwe (identyfikator) do kolejki")
+    migracja_plikow = commands.add_parser(
+        "migracja-plikow",
+        help="Przenieś pliki z dysku do magazynu S3 z weryfikacją SHA-256 (bez --wykonaj: podgląd)",
+    )
+    migracja_plikow.add_argument("--wykonaj", action="store_true", help="Skopiuj i zweryfikuj pliki")
     poczta_testowa = commands.add_parser(
         "poczta-testowa",
         help="Wyślij wiadomość testową pocztą systemową (sprawdzenie SPF, DKIM i DMARC u odbiorcy)",
@@ -363,7 +529,69 @@ def main(argv: list[str] | None = None) -> int:
         print(asyncio.run(_przeindeksuj_wiedze()))
 
     if arguments.command == "schemat":
-        raport, udane = asyncio.run(_schemat_indeksy(arguments.podglad))
+        try:
+            if arguments.migruj:
+                print(asyncio.run(_schemat_migruj()))
+                return 0
+            if arguments.sql:
+                from nexus import migracje
+
+                print(migracje.sql_migracji(get_settings().database_url))
+                return 0
+            raport, udane = (
+                asyncio.run(_schemat_stan())
+                if arguments.stan
+                else asyncio.run(_schemat_indeksy(arguments.podglad))
+            )
+        except Exception as error:  # noqa: BLE001 - komunikat dla operatora zamiast śladu stosu
+            print(str(error) or error.__class__.__name__, file=sys.stderr)
+            return 1
+        print(raport)
+        return 0 if udane else 1
+
+    if arguments.command == "pobieranie":
+        print(_pobieranie_sumy())
+
+    if arguments.command == "alarmy":
+        try:
+            raport, alarm = asyncio.run(_alarmy())
+        except Exception as error:  # noqa: BLE001 - niedostępna baza też jest alarmem (kod 1)
+            print(f"ALARM  nie udało się ocenić reguł: {str(error) or error.__class__.__name__}")
+            return 1
+        print(raport)
+        return 1 if alarm else 0
+
+    if arguments.command == "baza-polaczenia":
+        try:
+            raport, miesci_sie = asyncio.run(_baza_polaczenia())
+        except Exception as error:  # noqa: BLE001 - komunikat dla operatora zamiast śladu stosu
+            print(str(error) or error.__class__.__name__, file=sys.stderr)
+            return 1
+        print(raport)
+        return 0 if miesci_sie else 1
+
+    if arguments.command == "porzadki":
+        try:
+            print(asyncio.run(_porzadki()))
+        except Exception as error:  # noqa: BLE001 - komunikat dla operatora zamiast śladu stosu
+            print(str(error) or error.__class__.__name__, file=sys.stderr)
+            return 1
+
+    if arguments.command == "kolejka":
+        try:
+            raport, udane = asyncio.run(_kolejka(arguments.ponow))
+        except Exception as error:  # noqa: BLE001 - komunikat dla operatora zamiast śladu stosu
+            print(str(error) or error.__class__.__name__, file=sys.stderr)
+            return 1
+        print(raport)
+        return 0 if udane else 1
+
+    if arguments.command == "migracja-plikow":
+        try:
+            raport, udane = asyncio.run(_migracja_plikow(arguments.wykonaj))
+        except Exception as error:  # noqa: BLE001 - komunikat dla operatora zamiast śladu stosu
+            print(str(error) or error.__class__.__name__, file=sys.stderr)
+            return 1
         print(raport)
         return 0 if udane else 1
 

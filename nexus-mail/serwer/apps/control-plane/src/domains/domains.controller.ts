@@ -23,6 +23,18 @@ export class DomainsController {
     return this.domains.list();
   }
 
+  @Post('maintenance/advance-dkim')
+  @HttpCode(200)
+  advanceAll(): Promise<{ domains: number; failed: number }> {
+    return this.domains.advanceAllDkim();
+  }
+
+  /** TXT records for the report domain's zone that authorize reports of the verified customer domains. */
+  @Get('report-authorizations')
+  reportAuthorizations(): Promise<{ records: ZoneRecord[]; zoneFile: string }> {
+    return this.domains.reportAuthorizations();
+  }
+
   @Post()
   @BodySchema(CreateDomainSchema)
   create(@Body() body: unknown, @Actor() actor: string): Promise<DomainView> {

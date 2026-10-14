@@ -22,7 +22,6 @@ export interface StalwartExpression {
 /** Resolves the value of a secret by the name of the environment variable declared in the plan environment. */
 export type SecretResolver = (variableName: string) => string;
 
-const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;
 
 /**
@@ -237,13 +236,56 @@ function routesOperation(env: PlanEnvironment): PlanOperation {
   return { '@type': 'upsert', object: 'MtaRoute', matchOn: ['name'], value };
 }
 
+/** Name of the TLS strategy for delivery to other mail servers (direct delivery only). */
+const TLS_STRATEGY = 'nexus';
+
 function outboundStrategyOperation(env: PlanEnvironment): PlanOperation {
   const remoteRoute = env.outbound.mode === 'mx' ? "'mx'" : "'relay'";
   return {
     '@type': 'update',
     object: 'MtaOutboundStrategy',
-    value: { route: expression(remoteRoute, ['is_local_domain(rcpt_domain)', "'local'"]) },
+    value: {
+      route: expression(remoteRoute, ['is_local_domain(rcpt_domain)', "'local'"]),
+      // The relay of a test stack is a sink with a throw-away certificate; only direct delivery checks the peers.
+      ...(env.outbound.mode === 'mx' ? { tls: expression(`'${TLS_STRATEGY}'`) } : {}),
+    },
   };
+}
+
+/**
+ * Checks of the receiving server on direct delivery (ADR-0083): STARTTLS when offered, DANE when the recipient's
+ * domain publishes TLSA records for its mail host (the resolver must validate DNSSEC, otherwise none are
+ * seen), MTA-STS when the domain publishes a policy. Each check is optional, so a domain without it is still
+ * delivered to; "required" would refuse every domain that does not publish it.
+ */
+function tlsStrategyOperation(env: PlanEnvironment): PlanOperation | null {
+  if (env.outbound.mode !== 'mx') return null;
+  return {
+    '@type': 'upsert',
+    object: 'MtaTlsStrategy',
+    matchOn: ['name'],
+    value: {
+      [`tls-${TLS_STRATEGY}`]: {
+        name: TLS_STRATEGY,
+        description: 'Nexus Mail: STARTTLS, DANE and MTA-STS of the recipient domain when it publishes them',
+        startTls: 'optional',
+        dane: 'optional',
+        mtaSts: 'optional',
+        allowInvalidCerts: false,
+      },
+    },
+  };
+}
+
+/** Client address from the gateway's `X-Forwarded-For` for the web listeners (ADR-0081). */
+function httpOperation(env: PlanEnvironment): PlanOperation | null {
+  if (!env.forwardedHeaders) return null;
+  return { '@type': 'update', object: 'Http', value: { useXForwarded: true } };
+}
+
+function emailOperation(env: PlanEnvironment): PlanOperation | null {
+  if (!env.encryptionAtRest) return null;
+  return { '@type': 'update', object: 'Email', value: { encryptAtRest: true } };
 }
 
 function stagesOperations(env: PlanEnvironment): PlanOperation[] {
@@ -320,34 +362,41 @@ function stagesOperations(env: PlanEnvironment): PlanOperation[] {
   ];
 }
 
-function throttleOperation(env: PlanEnvironment): PlanOperation {
-  const throttle = env.limits.outbound;
-  const counted = '!is_empty(authenticated_as) && !is_empty(rcpt)';
-  const base = { enable: true, key: set(['authenticatedAs']) };
+/**
+ * No limit on sending or receiving per account (ADR-0101). Earlier plans set per-account
+ * recipient throttles; the plan owns every inbound throttle, so reconciling with none removes those left on a
+ * server that was provisioned before.
+ */
+function noInboundThrottlesOperation(): PlanOperation {
+  return { '@type': 'reconcile', object: 'MtaInboundThrottle', matchOn: ['description'], value: {} };
+}
+
+function warmupOperation(env: PlanEnvironment): PlanOperation | null {
+  const limit = env.limits.warmupMessagesPerDay;
+  if (limit === null) return null;
   return {
     '@type': 'upsert',
-    object: 'MtaInboundThrottle',
+    object: 'MtaOutboundThrottle',
     matchOn: ['description'],
     value: {
-      'throttle-account-hour': {
-        ...base,
-        description: `Nexus Mail: recipients per account, ${throttle.perHour} per hour`,
-        match: { else: counted },
-        rate: { count: throttle.perHour, period: HOUR_MS },
-      },
-      'throttle-account-day': {
-        ...base,
-        description: `Nexus Mail: recipients per account, ${throttle.perDay} per day`,
-        match: { else: counted },
-        rate: { count: throttle.perDay, period: DAY_MS },
-      },
-      'throttle-new-account-day': {
-        ...base,
-        description: `Nexus Mail: new accounts, ${throttle.newAccountPerDay} recipients per day`,
-        match: { else: `${counted} && key_exists('${throttle.newAccountList}', authenticated_as)` },
-        rate: { count: throttle.newAccountPerDay, period: DAY_MS },
+      'throttle-warmup-day': {
+        description: `Nexus Mail: warm-up, ${limit} messages per day for the whole server`,
+        enable: true,
+        // No key: one bucket shared by all outgoing messages.
+        key: {},
+        match: { else: 'true' },
+        rate: { count: limit, period: DAY_MS },
       },
     },
+  };
+}
+
+function sieveOperation(env: PlanEnvironment): PlanOperation | null {
+  if (env.sieve === null) return null;
+  return {
+    '@type': 'update',
+    object: 'SieveUserInterpreter',
+    value: { maxRedirects: env.sieve.maxRedirects, maxOutMessages: env.sieve.maxOutMessages },
   };
 }
 
@@ -424,22 +473,28 @@ function accountsOperation(env: PlanEnvironment, secret: SecretResolver): PlanOp
   if (env.systemAccounts.length === 0) return null;
   const value: Record<string, Record<string, unknown>> = {};
   for (const account of env.systemAccounts) {
-    const credential: Record<string, unknown> = {
-      '@type': 'Password',
-      secret: secret(account.passwordVariable),
-    };
-    if (account.role === 'admin') {
-      // The administrator logs in only from the host itself; remote administration goes through the control plane.
-      credential['allowedIps'] = set(['127.0.0.1/32', '::1/128']);
-    }
-    value[`account-${account.name}-${domainRef(account.domain)}`] = {
+    const entry: Record<string, unknown> = {
       '@type': 'User',
       name: account.name,
       domainId: `#${domainRef(account.domain)}`,
       locale: 'pl-PL',
-      credentials: objectList([credential]),
       roles: { '@type': account.role === 'admin' ? 'Admin' : 'User' },
     };
+    // Without credentials a later apply needs no account secrets and keeps the API keys and app passwords.
+    if (env.accountCredentials) {
+      const credential: Record<string, unknown> = {
+        '@type': 'Password',
+        secret: account.passwordFile
+          ? { '@plik': account.passwordFile }
+          : secret(String(account.passwordVariable)),
+      };
+      if (account.role === 'admin') {
+        // The administrator logs in only from the host itself; remote administration goes through the control plane.
+        credential['allowedIps'] = set(['127.0.0.1/32', '::1/128']);
+      }
+      entry['credentials'] = objectList([credential]);
+    }
+    value[`account-${account.name}-${domainRef(account.domain)}`] = entry;
   }
   return { '@type': 'upsert', object: 'Account', matchOn: ['name', 'domainId'], value };
 }
@@ -497,9 +552,14 @@ export function buildPlan(env: PlanEnvironment, secret: SecretResolver): PlanOpe
     dkimOperation(env),
     dnsResolverOperation(env),
     routesOperation(env),
+    tlsStrategyOperation(env),
     outboundStrategyOperation(env),
+    httpOperation(env),
+    emailOperation(env),
     ...stagesOperations(env),
-    throttleOperation(env),
+    noInboundThrottlesOperation(),
+    warmupOperation(env),
+    sieveOperation(env),
     milterOperation(env),
     webhookOperation(env),
     spamOperation(env),

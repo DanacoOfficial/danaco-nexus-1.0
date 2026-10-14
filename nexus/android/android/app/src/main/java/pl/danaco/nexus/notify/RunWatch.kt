@@ -19,7 +19,8 @@ import pl.danaco.nexus.config.AppSettings
 /**
  * Lokalne powiadomienia o zakończeniu zadań rozpoczętych w oknie aplikacji (WebView nie obsługuje
  * Web Push). Mostek zgłasza nowe zadania; po zejściu aplikacji w tło WorkManager sprawdza ich stan
- * co [CHECK_DELAY_S] s, najdłużej [MAX_WATCH_MS] od rozpoczęcia.
+ * co [CHECK_DELAY_S] s, najdłużej [MAX_WATCH_MS] od rozpoczęcia. Gdy włączono UnifiedPush (`PushSetup`),
+ * o końcu zadania powiadamia serwer i odpytywanie się nie uruchamia.
  */
 object RunWatch {
     private const val PREFS = "nexus_zadania"
@@ -33,6 +34,11 @@ object RunWatch {
     fun add(context: Context, runId: String, conversationId: String) {
         val entries = load(context).filterNot { it.runId == runId } + Entry(runId, conversationId, System.currentTimeMillis())
         save(context, entries.takeLast(20))
+    }
+
+    /** Zadanie zakończone i zgłoszone przez push przestaje być obserwowane. */
+    fun remove(context: Context, runId: String) {
+        save(context, load(context).filterNot { it.runId == runId })
     }
 
     fun load(context: Context): List<Entry> {
@@ -58,7 +64,9 @@ object RunWatch {
 
     /** Aplikacja zeszła w tło – zaczyna obserwację (jeśli są zadania i powiadomienia są włączone). */
     fun schedule(context: Context, delaySeconds: Long = CHECK_DELAY_S) {
-        if (!AppSettings(context).runNotifications || load(context).isEmpty()) return
+        val settings = AppSettings(context)
+        // Przy działającym UnifiedPush serwer sam powiadamia o końcu zadania, więc odpytywanie nie jest potrzebne.
+        if (!settings.runNotifications || settings.pushActive || load(context).isEmpty()) return
         val request = OneTimeWorkRequestBuilder<RunWatchWorker>()
             .setInitialDelay(delaySeconds, TimeUnit.SECONDS)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())

@@ -17,11 +17,13 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `src/` | kod aplikacji: proces główny, okna, agent | zespół (git) | tak |
 | `test/` | testy jednostkowe aplikacji | zespół (git) | tak |
 | `.gitignore` | pliki pomijane przez git | zespół (git) | tak |
-| `buduj.sh` | budowa instalatora | zespół (git) | tak |
+| `buduj.sh` | budowa instalatora i `latest.yml` kanału aktualizacji (nazwa wydawcy: `NEXUS_PODPIS_WYDAWCA`) | zespół (git) | tak |
+| `latest-yml.js` | `latest.yml` kanału aktualizacji z sumą SHA-512 podpisanego instalatora | zespół (git) | tak |
 | `osv-scanner.toml` | wyjątki skanera podatności zależności | zespół (git) | tak |
 | `package-lock.json` | zamrożone wersje zależności npm (generuje npm) | zespół (git) | tak |
 | `package.json` | manifest pakietu npm: zależności i skrypty | zespół (git) | tak |
-| `podpisz.sh` | podpis instalatora | zespół (git) | tak |
+| `podpis-hak.js` | hak electron-builder `win.signtoolOptions.sign`: podpis aplikacji, elevate.exe, deinstalatora i instalatora | zespół (git) | tak |
+| `podpisz.sh` | podpis pliku PE osslsigncode (Authenticode) | zespół (git) | tak |
 
 ## Sprzątanie
 

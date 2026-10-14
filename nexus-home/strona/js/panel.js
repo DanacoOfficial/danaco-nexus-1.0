@@ -1,5 +1,15 @@
 import { zadanie, przejdz, adresZNext } from "./api.js";
 import { podlaczFormularz, podlaczPokazywanieHasla } from "./formularz.js";
+import { wczytajAplikacje } from "./panel-aplikacje.js";
+import { zamontuj as zamontujRodzine } from "../komponenty/panel-rodzina/panel-rodzina.js";
+import { zamontuj as zamontujOrganizacje } from "../komponenty/panel-organizacja/panel-organizacja.js";
+import { zamontuj as zamontujDaneSync } from "../komponenty/panel-dane-sync/panel-dane-sync.js";
+import { zamontuj as zamontujDrugiSkladnik } from "../komponenty/panel-drugi-skladnik/panel-drugi-skladnik.js";
+import { zamontuj as zamontujKluczeDostepu } from "../komponenty/panel-klucze-dostepu/panel-klucze-dostepu.js";
+import { zamontuj as zamontujSesje } from "../komponenty/panel-sesje/panel-sesje.js";
+import { zamontuj as zamontujPolaczenia } from "../komponenty/panel-polaczenia/panel-polaczenia.js";
+import { zamontuj as zamontujDziennik } from "../komponenty/panel-dziennik/panel-dziennik.js";
+import { zamontuj as zamontujSaml } from "../komponenty/panel-saml/panel-saml.js";
 
 const szukaj = (selektor) => document.querySelector(selektor);
 const ladowanie = szukaj("[data-ladowanie]");
@@ -17,9 +27,14 @@ function pokazKonto(konto) {
   szukaj("[data-pole-email]").value = konto.email;
   szukaj("#p-imie").value = konto.name || "";
   szukaj("#p-firma").value = konto.company || "";
-  szukaj("[data-plan]").textContent = konto.plan.charAt(0).toUpperCase() + konto.plan.slice(1);
+  szukaj("#p-nip").value = konto.nip || "";
+  szukaj("#p-adres").value = konto.adres_linia || "";
+  szukaj("#p-kod").value = konto.adres_kod_pocztowy || "";
+  szukaj("#p-miasto").value = konto.adres_miasto || "";
+  szukaj("[data-plan]").textContent = konto.nazwa_planu;
   szukaj("[data-zalozone]").textContent = formatDaty.format(new Date(konto.created_at));
   szukaj("[data-adres-niepotwierdzony]").hidden = konto.email_confirmed;
+  szukaj("[data-haslo-poczatkowe]").hidden = !konto.haslo_do_zmiany;
 }
 
 // 401 oznacza wygasłą sesję albo błędne obecne hasło; o tym, które z nich, rozstrzyga stan sesji.
@@ -123,7 +138,14 @@ przyciskiWylogowania.forEach((przycisk) => przycisk.addEventListener("click", as
 podlaczPokazywanieHasla(panel);
 
 podlaczFormularz(szukaj("#profil-formularz"), async (dane) => {
-  const wynik = await zadanie("PATCH", "/api/konto/profil", { name: dane.name, company: dane.company });
+  const wynik = await zadanie("PATCH", "/api/konto/profil", {
+    name: dane.name,
+    company: dane.company,
+    nip: dane.nip,
+    adres_linia: dane.adres_linia,
+    adres_kod_pocztowy: dane.adres_kod_pocztowy,
+    adres_miasto: dane.adres_miasto,
+  });
   if (!wynik.ok) return { blad: await komunikatKonta(wynik) };
   pokazKonto(wynik.dane);
   return { sukces: "Zapisano zmiany." };
@@ -144,6 +166,25 @@ const poprawkaFormularzaHasla = podlaczFormularz(formularzHasla, async (dane) =>
   poprawkaFormularzaHasla.wyczysc();
   return { sukces: "Hasło zostało zmienione." };
 });
+
+// Zmiana adresu e-mail
+
+const formularzAdresu = szukaj("#adres-formularz");
+const poprawkaFormularzaAdresu = podlaczFormularz(formularzAdresu, async (dane) => {
+  const wynik = await zadanie("POST", "/api/konto/zmiana-adresu", {
+    nowy_email: dane.nowy_email,
+    password: dane.haslo,
+  });
+  if (!wynik.ok) return { blad: await komunikatKonta(wynik) };
+  poprawkaFormularzaAdresu.wyczysc();
+  return {
+    sukces: `Wysłaliśmy odsyłacz na adres ${wynik.dane.nowy_email}. Adres konta zmieni się po jego potwierdzeniu.`,
+  };
+});
+
+// Pobranie danych konta (RODO art. 20)
+
+szukaj("[data-eksport]").addEventListener("click", () => window.location.assign("/api/konto/eksport"));
 
 // Potwierdzenie adresu
 
@@ -177,6 +218,29 @@ podlaczFormularz(szukaj("#usuniecie-formularz"), async (dane) => {
   return { dalej: true };
 });
 
+// Komponenty sekcji Rodzina, Organizacja i Synchronizacja
+
+let komponentyZamontowane = false;
+
+function zamontujKomponenty(kontoId) {
+  if (komponentyZamontowane) return;
+  komponentyZamontowane = true;
+  const kontekst = { kontoId, wylogowano: przejdzDoLogowania };
+  for (const [nazwa, zamontuj] of Object.entries({
+    "panel-rodzina": zamontujRodzine,
+    "panel-organizacja": zamontujOrganizacje,
+    "panel-dane-sync": zamontujDaneSync,
+    "panel-drugi-skladnik": zamontujDrugiSkladnik,
+    "panel-klucze-dostepu": zamontujKluczeDostepu,
+    "panel-sesje": zamontujSesje,
+    "panel-polaczenia": zamontujPolaczenia,
+    "panel-dziennik": zamontujDziennik,
+    "panel-saml": zamontujSaml,
+  })) {
+    zamontuj(szukaj(`[data-komponent="${nazwa}"]`), kontekst).odswiez();
+  }
+}
+
 // Wczytanie panelu
 
 async function wczytajPanel() {
@@ -194,6 +258,8 @@ async function wczytajPanel() {
   pokazKonto(wynik.dane);
   panel.hidden = false;
   przyciskiWylogowania[0].hidden = false;
+  wczytajAplikacje();
+  zamontujKomponenty(wynik.dane.id);
   return wczytajUrzadzenia();
 }
 

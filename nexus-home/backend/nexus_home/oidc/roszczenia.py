@@ -19,7 +19,7 @@ from typing import Any
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
 from nexus_home.oidc.klienci import APLIKACJE
-from nexus_home.platnosci.uprawnienia import limity_uzytkownika
+from nexus_home.platnosci.uprawnienia import Limity, limity_uzytkownika
 
 PLANY_UPRAWNIAJACE = frozenset({"premium", "professional", "ultra", "bez_limitu"})
 
@@ -48,7 +48,11 @@ async def plan_i_aktywnosc(database: Database, owner: uuid.UUID) -> UslugaNexus:
         konto = await session.get(PortalUser, owner)
     if konto is None or not konto.active:
         return BRAK_USLUGI
-    limity = await limity_uzytkownika(database, str(owner))
+    return usluga_z_limitow(await limity_uzytkownika(database, str(owner)))
+
+
+def usluga_z_limitow(limity: Limity) -> UslugaNexus:
+    """Plan w oświadczeniach z już odczytanych limitów konta aktywnego (bez drugiego odczytu subskrypcji)."""
     uprawniony = limity.plan in PLANY_UPRAWNIAJACE
     return UslugaNexus(
         plan=limity.plan if uprawniony else None,

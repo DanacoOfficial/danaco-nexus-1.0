@@ -6,7 +6,38 @@ interface FakeAccount {
   domainId: string;
   quotaBytes: number;
   suspended: boolean;
+  deletionBlocked: boolean;
   aliases: { name: string; domainId: string; enabled: boolean }[];
+}
+
+export interface FakeDkimKey {
+  domain: string;
+  selector: string;
+  stage: string;
+  algorithm: string;
+  /** Public key as the server reports it (the `p=` value). */
+  dnsPublicKey?: string;
+}
+
+export interface FakeQueued {
+  id: string;
+  returnPath: string;
+  size: number;
+  createdAt: string;
+  nextRetry: string | null;
+  recipients: Record<string, unknown>;
+}
+
+export interface FakeMessage {
+  id: string;
+  blobId: string;
+  receivedAt: string;
+  subject: string;
+  mailboxIds: string[];
+  keywords: string[];
+  attachments: { blobId: string; name: string; type: string; size: number }[];
+  /** Raw RFC 5322 text served as the blob of the message. */
+  raw: string;
 }
 
 /** In-memory stand-in for the management operations the control plane uses. */
@@ -14,7 +45,13 @@ export class FakeStalwart {
   private sequence = 0;
   readonly domains = new Map<string, string>();
   readonly accounts = new Map<string, FakeAccount>();
-  readonly dkim = new Map<string, { domain: string; selector: string; stage: string; algorithm: string }>();
+  readonly dkim = new Map<string, FakeDkimKey>();
+  readonly queue: FakeQueued[] = [];
+  /** Messages by account id; report mailboxes and mailbox export read them. */
+  readonly messages = new Map<string, FakeMessage[]>();
+  readonly folders = new Map<string, Map<string, string>>();
+  /** Attachment payloads by blob id. */
+  readonly blobs = new Map<string, Buffer>();
   readonly lists = new Map<
     string,
     { name: string; domainId: string; recipients: string[]; description: string | null }
@@ -78,6 +115,21 @@ export class FakeStalwart {
     return id;
   }
 
+  async listDkimKeys(
+    domain: string,
+  ): Promise<{ id: string; selector: string; stage: string; algorithm: string; dnsPublicKey: string }[]> {
+    this.check();
+    return [...this.dkim]
+      .filter(([, key]) => key.domain === domain)
+      .map(([id, key]) => ({
+        id,
+        selector: key.selector,
+        stage: key.stage,
+        algorithm: key.algorithm,
+        dnsPublicKey: key.dnsPublicKey ?? '',
+      }));
+  }
+
   async setDkimStage(id: string, stage: string): Promise<void> {
     this.check();
     const key = this.dkim.get(id);
@@ -89,7 +141,7 @@ export class FakeStalwart {
     this.dkim.delete(id);
   }
 
-  async createUser(input: { name: string; domain: string; quotaBytes?: number }): Promise<string> {
+  async createUser(input: { name: string; domain: string }): Promise<string> {
     this.check();
     const domainId = await this.domainId(input.domain);
     const id = this.id('a');
@@ -97,11 +149,20 @@ export class FakeStalwart {
       id,
       name: input.name,
       domainId,
-      quotaBytes: input.quotaBytes ?? 0,
+      quotaBytes: 0,
       suspended: false,
+      deletionBlocked: false,
       aliases: [],
     });
     return id;
+  }
+
+  async findAccount(name: string, domain: string): Promise<MailboxAccount | null> {
+    const domainId = await this.domainId(domain);
+    const found = [...this.accounts.values()].find(
+      (account) => account.name === name && account.domainId === domainId,
+    );
+    return found ? this.account(found.id) : null;
   }
 
   /** Group accounts backing shared mailboxes. */
@@ -109,7 +170,7 @@ export class FakeStalwart {
   /** Rights given on the folders of each account, per principal. */
   readonly shares = new Map<string, Map<string, string>>();
 
-  async createGroup(input: { name: string; domain: string; quotaBytes?: number }): Promise<string> {
+  async createGroup(input: { name: string; domain: string }): Promise<string> {
     const id = await this.createUser(input);
     this.groups.add(id);
     return id;
@@ -137,6 +198,7 @@ export class FakeStalwart {
       usedBytes: 1024,
       quotaBytes: account.quotaBytes,
       suspended: account.suspended,
+      deletionBlocked: account.deletionBlocked,
       aliases: account.aliases,
     };
   }
@@ -147,19 +209,29 @@ export class FakeStalwart {
     return account;
   }
 
-  async setQuota(id: string, quotaBytes: number): Promise<void> {
+  async setRestrictions(id: string, restrictions: { suspended: boolean; legalHold: boolean }): Promise<void> {
     this.check();
-    this.requireAccount(id).quotaBytes = quotaBytes;
+    const account = this.requireAccount(id);
+    account.suspended = restrictions.suspended;
+    account.deletionBlocked = restrictions.suspended || restrictions.legalHold;
   }
 
-  async suspend(id: string): Promise<void> {
+  /** Accounts the snooze job asked to wake, with the messages the double reports as moved. */
+  readonly snoozeWakes: { accountId: string; now: Date }[] = [];
+  snoozeWoken = 0;
+
+  async wakeSnoozedEmails(accountId: string, now: Date): Promise<number> {
     this.check();
-    this.requireAccount(id).suspended = true;
+    this.snoozeWakes.push({ accountId, now });
+    return this.snoozeWoken;
   }
 
-  async resume(id: string): Promise<void> {
+  /** Last value of the global automatic emptying of Trash; `undefined` until the control plane sets it. */
+  trashExpungeAfter: number | null | undefined;
+
+  async setTrashExpungeAfter(milliseconds: number | null): Promise<void> {
     this.check();
-    this.requireAccount(id).suspended = false;
+    this.trashExpungeAfter = milliseconds;
   }
 
   async setAliases(id: string, aliases: readonly { name: string; domain: string }[]): Promise<void> {
@@ -275,5 +347,57 @@ export class FakeStalwart {
   async destroyJunkEmail(accountId: string, emailId: string): Promise<void> {
     this.check();
     this.takeJunk(accountId, emailId);
+  }
+
+  async queuedMessages(): Promise<FakeQueued[]> {
+    this.check();
+    return [...this.queue];
+  }
+
+  async cancelQueuedMessage(id: string): Promise<void> {
+    this.check();
+    const index = this.queue.findIndex((message) => message.id === id);
+    if (index >= 0) this.queue.splice(index, 1);
+  }
+
+  async attachedEmailsWithout(accountId: string, keyword: string, limit: number): Promise<FakeMessage[]> {
+    this.check();
+    return (this.messages.get(accountId) ?? [])
+      .filter((message) => message.attachments.length > 0 && !message.keywords.includes(keyword))
+      .slice(0, limit);
+  }
+
+  async addKeyword(accountId: string, emailIds: readonly string[], keyword: string): Promise<void> {
+    this.check();
+    for (const message of this.messages.get(accountId) ?? []) {
+      if (emailIds.includes(message.id) && !message.keywords.includes(keyword))
+        message.keywords.push(keyword);
+    }
+  }
+
+  async downloadBlob(_accountId: string, blob: { blobId: string }, maxBytes: number): Promise<Buffer> {
+    this.check();
+    const data = this.blobs.get(blob.blobId);
+    if (!data) throw new StalwartError('Blob not found', 'http', 502);
+    if (data.length > maxBytes) throw new StalwartError('Blob too large', 'tooLarge', 413);
+    return data;
+  }
+
+  async folderPaths(accountId: string): Promise<Map<string, string>> {
+    this.check();
+    return this.folders.get(accountId) ?? new Map<string, string>();
+  }
+
+  async emailPage(
+    accountId: string,
+    position: number,
+    limit: number,
+  ): Promise<{
+    emails: { id: string; blobId: string; receivedAt: string; mailboxIds: string[]; keywords: string[] }[];
+    total: number;
+  }> {
+    this.check();
+    const all = this.messages.get(accountId) ?? [];
+    return { emails: all.slice(position, position + limit), total: all.length };
   }
 }

@@ -76,7 +76,7 @@ Nexus Desktop (Windows) ─ PcTools: pc_info, pc_find_files, pc_read_file, pc_po
   (`.pdf`, obrazy, `.txt`, `.md`, `.csv`, dźwięk i wideo). Wszystko inne — w tym makra Office, `.html`, `.svg`,
   `.iso`, `.url`, pliki bez rozszerzenia i nazwy z kropką na końcu — aplikacja pokazuje w folderze Pobrane
   z powiadomieniem. `.docx/.xlsx/.pptx/.odt/.ods/.odp` otwierają się dopiero po włączeniu
-  `openOfficeDownloads` w `ustawienia.json` (decyzja D32, domyślnie wyłączone). Test Mark-of-the-Web
+  `openOfficeDownloads` w `ustawienia.json` (decyzja właściciela, domyślnie wyłączone). Test Mark-of-the-Web
   na Windows (czy pobrany plik dostaje `Zone.Identifier` i jak zachowuje się `shell.openPath`) — do wykonania
   na komputerze z Windows: pobrać `.docx` i `.pdf` z rozmowy, `Get-Content <plik> -Stream Zone.Identifier`
   (oczekiwane `ZoneId=3`), otworzyć `.docx` z włączonym przełącznikiem i sprawdzić Widok chroniony.
@@ -126,7 +126,7 @@ cd desktop
 npm install
 npm test                     # node:test – klasyfikacja PowerShell, ścieżki, narzędzia
 npm run smoke                # test uruchomienia (raport JSON + zrzuty w %TEMP%\nexus-desktop-test\raport)
-npx electron-builder --win nsis
+npx electron-builder --win nsis    # bez certyfikatu (NEXUS_PODPIS_PFX) buduje bez podpisu; NEXUS_PODPIS_POMIN=1 wymusza to także z certyfikatem
 # wynik: desktop\dist\Nexus-Desktop-Setup-<wersja>.exe (~110 MB)
 ```
 
@@ -151,31 +151,61 @@ Dwie rzeczy, o które łatwo się potknąć:
 
 ### Budowa z podpisem Authenticode na serwerze (Linux)
 
-`desktop/buduj.sh` (Z48) składa instalator na serwerze budującym i podpisuje go osslsigncode:
+`desktop/buduj.sh` składa instalator na serwerze budującym. Podpis wykonuje hak electron-builder
+`win.signtoolOptions.sign` (`desktop/podpis-hak.js`, wpisany w `package.json` na stałe), który woła
+`desktop/podpisz.sh` (osslsigncode) dla każdego pliku PE z budowy:
 
-1. `npm ci`, `electron-builder --win --dir` → `dist/win-unpacked`;
-2. podpis aplikacji `Nexus Desktop.exe` (`desktop/podpisz.sh`) — **zanim** trafi do instalatora;
-3. `electron-builder --win nsis --prepackaged dist/win-unpacked` → instalator z podpisaną aplikacją;
-4. podpis instalatora i suma `<instalator>.sha256`.
+1. `npm ci`, `electron-builder --win nsis --x64` — jedna budowa: aplikacja `Nexus Desktop.exe`,
+   `resources/elevate.exe`, deinstalator (`…__uninstaller.exe`) i instalator przechodzą przez hak;
+2. po budowie skrypt sprawdza w dzienniku, że hak podpisał wszystkie cztery pliki (inaczej kończy się błędem);
+3. suma `<instalator>.sha256`.
 
-Certyfikat: `NEXUS_PODPIS_PFX` (PKCS#12) i `NEXUS_PODPIS_HASLO_PLIK` (hasło, prawa 600, poza
-repozytorium — runbook sekretów Z15); znacznik czasu RFC 3161 `NEXUS_PODPIS_TSA` (domyślnie
-DigiCert, wystawca certyfikatu podaje własny). Po każdym podpisie `osslsigncode verify` i kontrola,
-że katalog zabezpieczeń nagłówka PE nie jest pusty. Bez certyfikatu skrypt odmawia; instalator
-bez podpisu tylko jawnie: `desktop/buduj.sh --bez-podpisu`.
+Certyfikat to plik sekretu, nie wartość w zmiennej: `NEXUS_PODPIS_PFX` (PKCS#12) i
+`NEXUS_PODPIS_HASLO_PLIK` (plik z hasłem, prawa 600, poza repozytorium). Bramka wydań
+(`deploy/wydania/klienci.sh`) szuka ich w katalogu sekretów produkcji
+`/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/`: `podpis-authenticode.pfx` i
+`podpis-authenticode.haslo`; zmienne wskazane wprost mają pierwszeństwo. Znacznik czasu RFC 3161:
+`NEXUS_PODPIS_TSA` (domyślnie DigiCert, wystawca certyfikatu podaje własny). Po każdym podpisie
+`osslsigncode verify` i kontrola, że katalog zabezpieczeń nagłówka PE nie jest pusty.
 
-Sprawdzone 29.09.2026 pełną budową z certyfikatem **próbnym** (samopodpisanym, bez znacznika
-czasu): 25 s, instalator ~112 MB z poprawnym podpisem, a aplikacja wypakowana z instalatora
-(`$PLUGINSDIR/app-64.7z`) — też podpisana. Deinstalator (`Uninstall Nexus Desktop.exe`, powstaje
-w NSIS przy budowie instalatora) i `resources/elevate.exe` zostają bez podpisu — do podpisu
-wymagają haka podpisu electron-builder (`win.signtoolOptions.sign`), do zrobienia razem
-z certyfikatem.
+Bez certyfikatu `buduj.sh` ostrzega („Brak certyfikatu podpisu (NEXUS_PODPIS_PFX)”) i buduje instalator bez
+podpisu (dozwolone, decyzja właściciela z 12.10.2026); bramka wydań dołącza go do wydania bez znacznika `podpisany`,
+a `/pobierz` go serwuje. Z certyfikatem instalator i pliki PE z budowy są podpisane. `desktop/buduj.sh --bez-podpisu`
+wymusza budowę bez podpisu mimo certyfikatu (hak pomija wtedy pliki; zmienną `NEXUS_PODPIS_POMIN=1` ustawia sam
+skrypt). Hak pomija pliki także wtedy, gdy `NEXUS_PODPIS_PFX` jest puste. Bez `NEXUS_PODPIS_WYDAWCA` aplikacja nie
+włącza automatycznych aktualizacji (sprawdzają podpis wydawcy).
 
-Do zakupu certyfikatu (D23: OV czy EV, wystawca) instalator jest **niepodpisany**. Przy pierwszym
+Zmiana z 11.10.2026: deinstalator i `elevate.exe`, które dotąd zostawały bez podpisu, przechodzą przez hak
+razem z resztą. Sprawdzone 29.09.2026 pełną budową z certyfikatem **próbnym** (samopodpisanym, bez znacznika
+czasu) dla poprzedniego, dwuetapowego skryptu; budowa z hakiem — do pierwszego uruchomienia z prawdziwym
+certyfikatem, bo jej nie uruchamiano.
+
+Do chwili, gdy certyfikat jest dostępny (OV czy EV, wystawca — poza kodem), instalator jest **niepodpisany**. Przy pierwszym
 uruchomieniu Windows SmartScreen pokaże „System Windows ochronił ten komputer” – trzeba kliknąć
 „Więcej informacji” → „Uruchom mimo to”. Certyfikat OV nie usuwa ostrzeżenia od razu (reputacja
 wydawcy rośnie z liczbą instalacji); EV usuwa je od pierwszego wydania. Instalacja jest
 per-użytkownik (bez uprawnień administratora), z wyborem katalogu i skrótami.
+
+### Lista kontrolna na komputerze z Windows
+
+Do wykonania ręcznie po pierwszym podpisanym wydaniu; niczego z niej nie wykonano. Wynik zapisz w tym
+dokumencie (data, wersja, system).
+
+| # | Sprawdzenie | Oczekiwany wynik |
+|---|---|---|
+| 1 | Pobierz instalator z `https://app.danaco-nexus.pl/pobierz/nexus-desktop-setup.exe`; porównaj `Get-FileHash -Algorithm SHA256` z `sha256` z `GET /pobierz` | sumy równe |
+| 2 | Właściwości pliku → Podpisy cyfrowe | podpis wydawcy z certyfikatu, znacznik czasu obecny, „Ten podpis cyfrowy jest prawidłowy” |
+| 3 | `Get-AuthenticodeSignature` dla instalatora po instalacji: `Nexus Desktop.exe`, `resources\elevate.exe`, `Uninstall Nexus Desktop.exe` | `Status: Valid` w każdym |
+| 4 | Pierwsze uruchomienie instalatora | OV: SmartScreen może ostrzec, wydawca jest nazwany; EV: bez ostrzeżenia. Brak monitu UAC (instalacja per-użytkownik) |
+| 5 | Instalacja z wyborem katalogu, skróty na pulpicie i w menu Start | skróty działają, aplikacja startuje |
+| 6 | Pobrany plik: `Get-Content <instalator> -Stream Zone.Identifier`; pobierz `.docx` i `.pdf` z rozmowy (test Mark-of-the-Web, „Pobrane pliki” wyżej) | `ZoneId=3`; `.docx` otwiera się dopiero po `openOfficeDownloads`, w Widoku chronionym |
+| 7 | „Połącz komputer” w ustawieniach, rozmowa z `pc_info`, `pc_find_files`, `pc_read_file`, `pc_screenshot` | klucz powstaje z sesji okna; wyniki wracają do rozmowy |
+| 8 | `pc_powershell`: polecenie tylko do odczytu, polecenie zmieniające system, `as_admin=true` | pierwsze bez zgody; drugie z oknem zgody (domyślnie „Odrzuć”); trzecie z oknem zgody i monitem UAC |
+| 9 | Panel: skrót `Ctrl+Spacja`, „Zobacz ekran”, „Wstaw” do Notatnika i do okna uruchomionego jako administrator | panel otwiera się, zrzut okna trafia do panelu, wklejenie działa; do okna administratora tylko schowek i powiadomienie |
+| 10 | Autostart (`--ukryty`) po wylogowaniu i zalogowaniu | tylko zasobnik, bez okna |
+| 11 | Cofnięcie klucza na stronie Urządzenia | komputer rozłącza się najpóźniej po ~85 s |
+| 12 | Aktualizacja: zainstaluj nowszą wersję na wierzch starej | ustawienia i klucz zostają; automatyczna aktualizacja desktopu jest osobnym zadaniem (poza tą listą) |
+| 13 | Odinstalowanie z „Aplikacje i funkcje” | deinstalator (podpisany) usuwa program; dane w `%APPDATA%\Nexus Desktop` zostają (`deleteAppDataOnUninstall: false`) |
 
 ## Konfiguracja serwera
 
@@ -195,7 +225,7 @@ pingiem co 25 s.
   kluczy (4401), cofnięcie klucza przy pingu, zastąpienie połączenia (4409), rejestr komputerów. Każdy test
   działa na pośredniku w pamięci i – z `NEXUS_TEST_REDIS_URL` – na prawdziwym Valkey.
 * `desktop/test/*.test.js` – klasyfikacja poleceń PowerShell (tylko odczyt / zgoda, ostrzeżenia, obejścia
-  odczytu treści plików z audytu 28.09.2026), ścieżki poufne i katalogi, wyszukiwanie, podgląd i przesyłanie
+  odczytu treści plików z audytu 28.09.2026), hak podpisu (`podpis-hak.test.js`), ścieżki poufne i katalogi, wyszukiwanie, podgląd i przesyłanie
   plików, dekodowanie tekstu, brak wykonania bez zgody, decyzja o pobranym pliku (`pobrane.test.js`).
 * `npm run smoke` (`electron . --smoke-test`) – tworzy okno główne, języczek, panel, ustawienia i okno zgody,
   sprawdza proces pomocniczy, `pc_info`, zrzut ekranu, wyszukiwanie, odczyt pliku, PowerShell tylko-odczyt,

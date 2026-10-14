@@ -20,7 +20,9 @@ grep -qxF '/nexus' .git/info/exclude || echo '/nexus' >> .git/info/exclude
 if [[ -d "${NEXUS_BROWSER_ROOT}/overrides" ]]; then
   (cd "${NEXUS_BROWSER_ROOT}/overrides" && find . -type f ! -name README.md -print0) |
     while IFS= read -r -d '' file; do
-      install -D -m 0644 "${NEXUS_BROWSER_ROOT}/overrides/${file}" "${CHROMIUM_SRC}/${file}"
+      # install -D is GNU only; macOS builds run this script too.
+      mkdir -p "$(dirname "${CHROMIUM_SRC}/${file}")"
+      install -m 0644 "${NEXUS_BROWSER_ROOT}/overrides/${file}" "${CHROMIUM_SRC}/${file}"
     done
 fi
 

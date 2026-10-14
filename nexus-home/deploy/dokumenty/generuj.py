@@ -1,6 +1,7 @@
 """Generator stron dokumentów platformy z jednego pliku danych `tresc.json`.
 
-Zapisuje `strona/regulamin.html`, `prywatnosc.html`, `cookies.html` i `kontakt.html`. Strony są statyczne
+Zapisuje `strona/regulamin.html`, `prywatnosc.html`, `cookies.html` i `kontakt.html` oraz wersje dokumentów
+w `backend/nexus_home/dokumenty_wersje.json` (czyta je zaplecze przy zapisie zgód). Strony są statyczne
 (CSP serwera to `default-src 'self'`), więc treść trafia do HTML już przy generowaniu, a nie skryptem
 w przeglądarce. Treść Markdown to podzbiór: akapity, listy, tabele, `kod`, **pogrubienie**, adresy.
 
@@ -19,6 +20,7 @@ from pathlib import Path
 KATALOG = Path(__file__).resolve().parent
 STRONA = KATALOG.parents[1] / "strona"
 DANE = KATALOG / "tresc.json"
+PLIK_WERSJI = KATALOG.parents[1] / "backend" / "nexus_home" / "dokumenty_wersje.json"
 
 ADRES_STRONY = "https://danaco-nexus.pl"
 KOLEJNOSC = ("regulamin", "prywatnosc", "cookies")
@@ -94,7 +96,8 @@ def markdown(tekst: str) -> str:
     return "\n".join(blok(b) for b in tekst.split("\n\n"))
 
 
-def naglowek_strony(tytul: str, opis: str, adres: str, robots: str = "index") -> str:
+def naglowek_strony(tytul: str, opis: str, adres: str, robots: str = "index", skrypt: str = "") -> str:
+    modul = f'\n<script type="module" src="{skrypt}"></script>' if skrypt else ""
     return f"""<!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -114,7 +117,7 @@ def naglowek_strony(tytul: str, opis: str, adres: str, robots: str = "index") ->
 <meta property="og:url" content="{ADRES_STRONY}{adres}">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="css/strona.css">
-<link rel="stylesheet" href="css/dokumenty.css">
+<link rel="stylesheet" href="css/dokumenty.css">{modul}
 </head>
 <body>
 <a class="pomin" href="#tresc">Przejdź do treści</a>
@@ -215,7 +218,7 @@ def strona_kontaktu(dane: dict) -> str:
         for k in kontakt["zanim_napiszesz"]
     )
     return (
-        naglowek_strony(kontakt["tytul"], kontakt["opis"], kontakt["adres"])
+        naglowek_strony(kontakt["tytul"], kontakt["opis"], kontakt["adres"], skrypt="js/kontakt.js")
         + f"""
 <main id="tresc" class="dokument">
   <div class="kontener">
@@ -233,6 +236,35 @@ def strona_kontaktu(dane: dict) -> str:
         <address><strong>{html.escape(adm["nazwa"])}</strong><br>{html.escape(adm["daneRejestrowe"])}</address>
       </section>
     </div>
+    <section class="rozdzial" aria-labelledby="kontakt-formularz-tytul">
+      <h2 id="kontakt-formularz-tytul">Napisz przez formularz</h2>
+      <p>Odpowiedź przyjdzie na podany adres e-mail.</p>
+      <form class="formularz kontakt__formularz" id="kontakt-formularz" method="post" novalidate aria-labelledby="kontakt-formularz-tytul">
+        <div class="pole">
+          <label for="k-imie">Imię lub nazwa <span class="opcjonalne">(opcjonalnie)</span></label>
+          <input id="k-imie" name="imie" type="text" autocomplete="name" maxlength="120">
+        </div>
+        <div class="pole">
+          <label for="k-email">Adres e-mail</label>
+          <input id="k-email" name="email" type="email" autocomplete="email" required aria-describedby="k-email-blad">
+          <p class="blad" id="k-email-blad"></p>
+        </div>
+        <div class="pole">
+          <label for="k-temat">Temat</label>
+          <input id="k-temat" name="temat" type="text" maxlength="150" required aria-describedby="k-temat-blad">
+          <p class="blad" id="k-temat-blad"></p>
+        </div>
+        <div class="pole">
+          <label for="k-tresc">Wiadomość</label>
+          <textarea id="k-tresc" name="tresc" rows="7" maxlength="5000" required aria-describedby="k-tresc-blad"></textarea>
+          <p class="blad" id="k-tresc-blad"></p>
+        </div>
+        <noscript><p class="komunikat">Formularz wymaga włączonego JavaScriptu. Napisz wprost na {adm["poczta"]}.</p></noscript>
+        <p class="komunikat" role="alert" data-blad-formularza></p>
+        <p class="komunikat komunikat--sukces" role="status" data-sukces-formularza></p>
+        <button class="przycisk przycisk--glowny" type="submit" data-zajety="Wysyłam…">Wyślij wiadomość</button>
+      </form>
+    </section>
     <section class="rozdzial" aria-labelledby="zanim-tytul">
       <h2 id="zanim-tytul">Zanim napiszesz</h2>
       <p>Najczęstsze sprawy załatwisz od ręki – bez czekania na odpowiedź.</p>
@@ -256,6 +288,13 @@ def wygeneruj() -> dict[str, str]:
     return strony
 
 
+def wersje_dokumentow() -> str:
+    """Wersje dokumentów dla pakietu zaplecza (``nexus_home.dokumenty``): zgody zapisują obowiązującą wersję."""
+    dane = wczytaj()
+    wersje = {klucz: dane["dokumenty"][klucz]["wersja"] for klucz in KOLEJNOSC}
+    return json.dumps(wersje, indent=2) + "\n"
+
+
 def main(argumenty: list[str]) -> int:
     strony = wygeneruj()
     if "--sprawdz" in argumenty:
@@ -265,9 +304,13 @@ def main(argumenty: list[str]) -> int:
                 f"strona/{nazwa} różni się od tresc.json; uruchom deploy/dokumenty/generuj.py",
                 file=sys.stderr,
             )
+        if PLIK_WERSJI.read_text(encoding="utf-8") != wersje_dokumentow():
+            print("dokumenty_wersje.json różni się od tresc.json; uruchom deploy/dokumenty/generuj.py", file=sys.stderr)
+            nieaktualne.append(PLIK_WERSJI.name)
         return 1 if nieaktualne else 0
     for nazwa, tresc in strony.items():
         (STRONA / nazwa).write_text(tresc, encoding="utf-8")
+    PLIK_WERSJI.write_text(wersje_dokumentow(), encoding="utf-8")
     return 0
 
 

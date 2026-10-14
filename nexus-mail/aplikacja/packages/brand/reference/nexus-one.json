@@ -1,0 +1,39 @@
+{
+  "id": "nexus-one",
+  "name": "Nexus One (satelita na gradiencie Laguna)",
+  "idea": "Pierścień o z przerwą i punktem rodziny w przerwie, kafel na gradiencie Laguna. Decyzja właściciela z 1.10.2026 (ADR-0046 w nexus-one).",
+  "tile": {
+    "shape": "squircle",
+    "fill": {
+      "type": "gradient",
+      "stops": [
+        [0, "#16DDAB"],
+        [0.4, "#12A4C9"],
+        [0.75, "#1761FF"],
+        [1, "#5932FF"]
+      ]
+    },
+    "glow": true
+  },
+  "palette": {
+    "ink": { "light": "#FFFFFF", "dark": "#FFFFFF" },
+    "accent": { "light": "#FFFFFF", "dark": "#FFFFFF" }
+  },
+  "glyph": [
+    "<path fill=\"{ink}\" fill-rule=\"evenodd\" d=\"M66.91 44.09A25 25 0 1 1 39.91 17.09A6 6 0 0 1 40.91 29.05A13 13 0 1 0 54.95 43.09A6 6 0 0 1 66.91 44.09ZM48.94 28.56A6.5 6.5 0 1 1 61.94 28.56A6.5 6.5 0 1 1 48.94 28.56Z\"/>"
+  ],
+  "appIcon": {
+    "background": {
+      "type": "gradient",
+      "stops": [
+        [0, "#16DDAB"],
+        [0.4, "#12A4C9"],
+        [0.75, "#1761FF"],
+        [1, "#5932FF"]
+      ]
+    },
+    "glow": true,
+    "ink": "#FFFFFF",
+    "accent": "#FFFFFF"
+  }
+}

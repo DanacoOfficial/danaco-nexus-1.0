@@ -1,7 +1,7 @@
 # Logowanie jednokrotne do chmury: X-Nexus-User tylko z sekretem zewnętrznego Caddy.
 # Wstawiany do bloku witryny serwera chmury (Caddyfile na ns341156) wierszem
 #   import sso-sekret.caddy <bezwzględna ścieżka pliku z sekretem>
-# Caddy hosta (repozytorium/platforma/caddy/danaco-nexus.caddy, blok cloud) dokłada nagłówek X-Nexus-Sekret
+# Caddy hosta (repozytorium/platforma/caddy/danaco-nexus-cloud.caddy, blok cloud) dokłada nagłówek X-Nexus-Sekret
 # z tą samą wartością. Nagłówek X-Nexus-User dociera do PHP (user_saml, HTTP_X_NEXUS_USER)
 # wyłącznie wtedy, gdy plik sekretu ma treść, a X-Nexus-Sekret jest jej równy; w każdym innym
 # przypadku, także przy braku albo pustym pliku, jest usuwany. Sam sekret nie dociera do PHP.

@@ -1,42 +1,89 @@
-# ADR-0042: Strona startowa z rozmową z Nexus i pasek narzędzi Nexus
+# Nexus One — Strona startowa z rozmową z Nexus i pasek narzędzi Nexus
 
-- Status: zaakceptowana (1.10.2026: układ, znak, pasek modułów)
-- Data: 2026-10-01
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
 
-## Kontekst
-Właściciel ocenił stronę nowej karty jako nieakceptowalną (brak animacji, brak centralnego
-miejsca z logo i rozmową z Nexusem, brak kafelków) i okno jako „gołe” (przyciski Nexus nie były
-przypięte). Makieta całego okna `docs/design/propozycje-2026-10-01/okno-przegladarki.html`
-(zrzuty `makieta-*.png`) — układ w trybie ciemnym z panelem asystenta właściciel uznał za
-„bliski wersji idealnej”.
+**Informacje szczegółowe dokumentu:**
 
-## Decyzja
-- **Nowa karta** (`chrome://nexus-newtab`, ADR-0030): animowane tło w kolorach gradientu
-  (wyłączane przy `prefers-reduced-motion`), znak z krążącym satelitą i napis „nexus one”,
-  powitanie zależne od pory dnia, jedno pole z trybami „Zapytaj Nexus” / „Szukaj w sieci”,
-  rozmowa z asystentem wyświetlana w tym polu (strumień SSE, ta sama usługa co panel), podpowiedzi,
-  kafelki najczęściej odwiedzanych stron, karty Kolekcji i Przestrzeni roboczych.
-- **Dostęp do sieci:** strona nowej karty dołącza do listy `IsWebUIAllowedToMakeNetworkRequests`
-  (uzupełnienie ADR-0035); `connect-src` bez zmian (API asystenta i Cloud), CORS API asystenta
-  przyjmuje `chrome://nexus-newtab`. Test `OnlyServicePagesMayUseTheNetwork` pilnuje listy.
-- **Pasek narzędzi:** Asystent, Cloud i Kolekcje przypięte domyślnie (łatka 100,
-  `prefs::kPinnedActions`); pasek „Google API keys are missing” usunięty (łatka 110, ADR-0010).
-- **Budowa WebUI:** komponenty Design Systemu rejestruje `startPage`; budowa przerywa się, gdy paczka
-  zawiera więcej niż jedną kopię Lit (dwie polityki Trusted Types `lit-html` = pusta strona).
+| | |
+|---|---|
+| **Tytuł** | Strona startowa z rozmową z Nexus i pasek narzędzi Nexus |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Status decyzji** | Przyjęta (2026-10-01): układ, znak, pasek modułów |
+| **Odbiorcy** | deweloper · projektant |
+| **Przeznaczenie** | Ustala układ nowej karty z rozmową z Nexus, pasek narzędzi i pasek modułów oraz znak Nexus One („Satelita” na gradiencie „Laguna”). |
+| **Zakres** | nowa karta, dostęp do sieci nowej karty, pasek narzędzi, budowa WebUI, decyzje właściciela o znaku, pasku modułów i ustawieniach |
+| **Poza zakresem** | wzorzec wizualny wszystkich stron — [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokumenty powiązane** | [Strona nowej karty](0030-new-tab-page.md) · [Dostęp paneli WebUI Nexus do sieci](0035-webui-network-access.md) · [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) · [Znak Nexus One w rodzinie Danaco Nexus](0020-logo-danaco-nexus-family.md) · [Wzorzec nowej karty](../design/wzorzec-nowa-karta.md) |
+| **Źródła normatywne** | `przegladarka/webui/src/pages/newtab/` · `przegladarka/patches/100-pinned-nexus-actions.patch` · `przegladarka/patches/110-no-api-keys-infobar.patch` · `przegladarka/patches/140-module-rail.patch` |
+| **Zasada nadrzędna** | Znak i paleta Nexus One („Satelita”, „Laguna”) są decyzją właściciela; gradient Aurora należy wyłącznie do znaku Nexusa. |
 
-## Decyzje właściciela z 1.10.2026
-Wybrana wersja makiety: tryb ciemny z otwartym panelem asystenta (`makieta-ciemna-panel.png`), razem
-z logo i paskiem modułów.
-- **Znak:** kierunek „Satelita” na gradiencie „Laguna” — zastępuje „Bramę” (ADR-0020); zasoby marki
-  (ikony aplikacji, favicony, ikony Chromium, sklepy) generuje się z geometrii w pakiecie brand.
-- **Pasek modułów** (Asystent, Cloud, Kolekcje, Notatki, Historia, ustawienia) przy krawędzi okna,
-  jak w makiecie — zmiana ramy przeglądarki (Views).
-- **Ustawienia użytkownika:** strona paska modułów i panelu asystenta — prawa albo lewa (ta sama
-  preferencja co strona panelu bocznego Chromium, `prefs::kSidePanelHorizontalAlignment`); zwijanie
-  rozmowy na nowej karcie i panelu asystenta; pasek modułów można ukryć.
-- Tryb „Szukaj w plikach” w polu nowej karty i karta „Ostatnie w Cloud” — po wyborze chmury
-  (ADR-0041 pkt 3).
+---
 
-## Konsekwencje
-- Bramka F9 wymaga odtąd sprawdzenia wyglądu na zbudowanych zasobach w prawdziwej przeglądarce
-  (zrzut ekranu), nie tylko testów DOM.
+## Spis treści
+
+1. [Kontekst](#1-kontekst)
+2. [Decyzja](#2-decyzja)
+3. [Decyzje właściciela z 2026-10-01](#3-decyzje-właściciela-z-2026-10-01)
+4. [Konsekwencje](#4-konsekwencje)
+
+---
+
+## 1. Kontekst
+
+Właściciel ocenił stronę nowej karty jako nieakceptowalną (brak animacji, brak centralnego miejsca z logo i rozmową z Nexusem,
+brak kafelków), a okno jako „gołe”, bo przyciski Nexus nie były przypięte. Makieta całego okna w trybie ciemnym z panelem
+asystenta została uznana przez właściciela za bliską wersji idealnej. Oryginałów makiet nie ma w repozytorium; obowiązującym
+wzorcem wizualnym jest zaimplementowana nowa karta ([Wzorzec nowej karty](../design/wzorzec-nowa-karta.md),
+[Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md)).
+
+---
+
+## 2. Decyzja
+
+| Element | Rozstrzygnięcie |
+|---|---|
+| Nowa karta | `chrome://nexus-newtab` ([Strona nowej karty](0030-new-tab-page.md)): animowane tło w kolorach gradientu (wyłączane przy `prefers-reduced-motion`), znak z krążącym satelitą i napis „nexus one”, powitanie zależne od pory dnia, jedno pole z trybami „Zapytaj Nexus” i „Szukaj w sieci”, rozmowa z asystentem wyświetlana w tym polu (strumień SSE, ta sama usługa co panel), podpowiedzi, kafelki najczęściej odwiedzanych stron, karty kolekcji i przestrzeni roboczych |
+| Dostęp do sieci | nowa karta jest na liście stron z dostępem do sieci ([Dostęp paneli WebUI Nexus do sieci](0035-webui-network-access.md)); `connect-src` bez zmian, a CORS API asystenta przyjmuje `chrome://nexus-newtab` |
+| Pasek narzędzi | Asystent, Cloud i Kolekcje przypięte domyślnie (łatka `100-pinned-nexus-actions.patch`, `prefs::kPinnedActions`); pasek „Google API keys are missing” usunięty (łatka `110-no-api-keys-infobar.patch`) |
+| Budowa WebUI | komponenty systemu projektowego rejestruje `startPage`; budowa przerywa się, gdy paczka zawiera więcej niż jedną kopię Lit (dwie polityki Trusted Types `lit-html` dają pustą stronę) |
+
+---
+
+## 3. Decyzje właściciela z 2026-10-01
+
+Wybrana wersja makiety: tryb ciemny z otwartym panelem asystenta, razem ze znakiem i paskiem modułów.
+
+- **Znak:** kierunek „Satelita” na gradiencie „Laguna” zastępuje „Bramę” ([Znak Nexus One w rodzinie Danaco Nexus](0020-logo-danaco-nexus-family.md));
+  zasoby marki (ikony aplikacji, favicony, ikony Chromium, sklepy) generuje się z geometrii w pakiecie `brand`.
+- **Pasek modułów** (Asystent, Cloud, Kolekcje, Notatki, Historia, ustawienia) przy krawędzi okna, jak w makiecie: zmiana ramy
+  przeglądarki w Views (łatka `140-module-rail.patch`).
+- **Ustawienia użytkownika:** strona paska modułów i panelu asystenta (prawa albo lewa, ta sama preferencja co strona panelu bocznego
+  Chromium `prefs::kSidePanelHorizontalAlignment`); zwijanie rozmowy na nowej karcie i w panelu asystenta; pasek modułów można ukryć.
+- Tryb „Szukaj w plikach” w polu nowej karty i karta „Ostatnie w Cloud” działają po wyborze chmury Nexusa
+  ([Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md)).
+
+---
+
+## 4. Konsekwencje
+
+- Bramka widoków WebUI wymaga sprawdzenia wyglądu na zbudowanych zasobach w prawdziwej przeglądarce (zrzut ekranu), a nie tylko
+  testów DOM ([Stan weryfikacji](../validation/gates.md)).
+
+---
+
+*Koniec dokumentu. Strona startowa z rozmową z Nexus i pasek narzędzi Nexus — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

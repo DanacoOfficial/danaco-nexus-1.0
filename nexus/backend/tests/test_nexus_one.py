@@ -156,6 +156,29 @@ def test_konto_bez_planu_bez_uslugi_nexus_one(client: TestClient, home: AtrapaHo
     assert uprawnienia["aktywny"] is False and uprawnienia["kredyty"] is None
 
 
+def test_odsylacz_zakupu_niesie_aplikacje_klienta(client: TestClient, home: AtrapaHome) -> None:
+    bez_planu = home.bez_planu().sub
+    for klient, zrodlo in (("nexus-mail-mobile", "nexus-mail"), ("nexus-one-desktop", "nexus-one")):
+        naglowek = _bearer(home.token_dostepu(bez_planu, klient=klient))
+        odpowiedz = client.get("/api/conversations", headers=naglowek)
+        assert odpowiedz.status_code == 402 and odpowiedz.json()["zakup_url"] == f"{ADRES}/konto?z={zrodlo}"
+
+
+def test_zrodlo_rozmowy_zalezy_od_klienta_tokenu(client: TestClient, home: AtrapaHome) -> None:
+    konto = _konto(home, saldo=50)
+    z_poczty = _bearer(home.token_dostepu(konto, klient="nexus-mail-web"))
+    z_poczty_rozmowa = client.post("/api/conversations", json={"title": "Z poczty"}, headers=z_poczty)
+    assert z_poczty_rozmowa.status_code == 201 and z_poczty_rozmowa.json()["zrodlo"] == "nexus-mail"
+    z_przegladarki = _bearer(home.token_dostepu(konto, klient="nexus-one-desktop"))
+    przegladarka = client.post("/api/conversations", json={"title": "Z przeglądarki"}, headers=z_przegladarki)
+    assert przegladarka.json()["zrodlo"] == "nexus-one"
+    lista = client.get("/api/conversations", headers=z_poczty).json()
+    assert {w["id"]: w["zrodlo"] for w in lista} == {
+        z_poczty_rozmowa.json()["id"]: "nexus-mail",
+        przegladarka.json()["id"]: "nexus-one",
+    }
+
+
 def test_sesja_przegladarki_bez_planu_dziala_po_staremu(client: TestClient, home: AtrapaHome) -> None:
     zaloguj(client, _konto(home, None))
     assert client.get("/api/conversations").status_code == 200

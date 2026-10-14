@@ -39,7 +39,6 @@ export interface MailboxRow {
   kind: MailboxKind;
   ownerSubject: string | null;
   legalHold: boolean;
-  probationUntil: Date | null;
 }
 
 export type SharedRights = 'read' | 'read-send';
@@ -57,6 +56,25 @@ export interface RetentionMailboxRow {
   legalHold: boolean;
   organizationId: string;
   retentionDays: number;
+}
+
+/** A sign-in failure, ban or abuse event reported by the mail server (ADR-0093). */
+export interface SecurityEvent {
+  at: Date;
+  event: string;
+  remoteIp: string | null;
+  account: string | null;
+  protocol: string | null;
+  details: Record<string, unknown>;
+}
+
+/** An OpenPGP public key published for one address (ADR-0078). */
+export interface WkdKeyRow {
+  address: string;
+  domain: string;
+  hash: string;
+  ownerSubject: string;
+  publicKey: Buffer;
 }
 
 export interface AuditEntry {
@@ -155,12 +173,22 @@ export class ControlPlaneStore {
     );
   }
 
-  /** Owners of mailboxes whose account Nexus Home has not confirmed since `before`, oldest check first. */
+  /**
+   * Owners of mailboxes, self-service domains or groups whose account Nexus Home has not confirmed
+   * since `before`, oldest check first.
+   */
   async accountsToCheck(before: Date, limit: number): Promise<string[]> {
     const { rows } = await this.db.query<{ owner_subject: string; checked_at: Date | null }>(
-      `SELECT DISTINCT m.owner_subject, a.checked_at FROM mailboxes m
-       LEFT JOIN mail_accounts a ON a.subject = m.owner_subject
-       WHERE m.owner_subject IS NOT NULL AND (a.checked_at IS NULL OR a.checked_at < $1)`,
+      `SELECT DISTINCT o.owner_subject, a.checked_at FROM (
+         SELECT owner_subject FROM mailboxes WHERE owner_subject IS NOT NULL
+         UNION SELECT owner_subject FROM domain_owners
+         UNION SELECT owner_subject FROM list_owners
+         UNION SELECT owner_subject FROM external_accounts
+         UNION SELECT owner_subject FROM booking_grants
+         UNION SELECT owner_subject FROM wkd_keys
+       ) o
+       LEFT JOIN mail_accounts a ON a.subject = o.owner_subject
+       WHERE a.checked_at IS NULL OR a.checked_at < $1`,
       [before],
     );
     return rows
@@ -179,6 +207,35 @@ export class ControlPlaneStore {
        ON CONFLICT (subject) DO UPDATE SET checked_at = EXCLUDED.checked_at`,
       [subject, this.clock()],
     );
+  }
+
+  async deleteAuditOfActor(actor: string): Promise<void> {
+    await this.db.query('DELETE FROM audit_log WHERE actor = $1', [actor]);
+  }
+
+  /**
+   * Removes what the control plane still holds about a deleted Nexus Home account once its mailboxes, keys,
+   * groups and domains are gone (ADR-0102): device registrations for push, the logout mark, the
+   * account row, the entries of the audit log and the message trace that name the person or one of the
+   * addresses, and the security log lines about them. The reservation of the freed addresses stays (see
+   * `releaseAddress`): it names no person and keeps their old mail from reaching a new owner.
+   */
+  async deleteAccountRecords(subject: string, addresses: readonly string[]): Promise<void> {
+    await this.db.query('DELETE FROM push_devices WHERE owner_subject = $1', [subject]);
+    await this.db.query('DELETE FROM session_revocations WHERE subject = $1', [subject]);
+    await this.db.query('DELETE FROM mail_accounts WHERE subject = $1', [subject]);
+    await this.db.query('DELETE FROM audit_log WHERE actor = $1 OR target = $1', [subject]);
+    for (const address of addresses.map((entry) => entry.toLowerCase())) {
+      const localPart = address.slice(0, address.lastIndexOf('@'));
+      await this.db.query('DELETE FROM audit_log WHERE lower(actor) = $1 OR lower(target) = $1', [address]);
+      await this.db.query('DELETE FROM message_trace WHERE lower(sender) = $1 OR lower(recipient) = $1', [
+        address,
+      ]);
+      await this.db.query('DELETE FROM security_events WHERE lower(account) = $1 OR lower(account) = $2', [
+        address,
+        localPart,
+      ]);
+    }
   }
 
   // Organizations
@@ -206,6 +263,15 @@ export class ControlPlaneStore {
       retentionDays,
     ]);
     return Number(result.rowCount) > 0;
+  }
+
+  /** Whether any mailbox is under legal hold. */
+  async hasLegalHold(): Promise<boolean> {
+    const { rows } = await this.db.query(
+      'SELECT 1 AS held FROM mailboxes WHERE legal_hold = true LIMIT 1',
+      [],
+    );
+    return rows.length > 0;
   }
 
   /** Mailboxes in the domains of organizations that have a retention period. */
@@ -344,6 +410,70 @@ export class ControlPlaneStore {
     await this.db.query('DELETE FROM domain_owners WHERE domain = $1', [domain]);
   }
 
+  // Consent to answer for a booking page (ADR-0076)
+
+  async insertBookingGrant(ownerSubject: string): Promise<void> {
+    await this.db.query(
+      'INSERT INTO booking_grants (owner_subject, granted_at) VALUES ($1, $2) ON CONFLICT (owner_subject) DO NOTHING',
+      [ownerSubject, this.clock()],
+    );
+  }
+
+  async hasBookingGrant(ownerSubject: string): Promise<boolean> {
+    const { rows } = await this.db.query('SELECT 1 FROM booking_grants WHERE owner_subject = $1', [
+      ownerSubject,
+    ]);
+    return rows.length > 0;
+  }
+
+  async deleteBookingGrant(ownerSubject: string): Promise<void> {
+    await this.db.query('DELETE FROM booking_grants WHERE owner_subject = $1', [ownerSubject]);
+  }
+
+  // OpenPGP public keys for Web Key Directory (ADR-0078)
+
+  async upsertWkdKey(key: WkdKeyRow): Promise<void> {
+    await this.db.query(
+      `INSERT INTO wkd_keys (address, domain, hash, owner_subject, public_key, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (address) DO UPDATE SET public_key = EXCLUDED.public_key, updated_at = EXCLUDED.updated_at`,
+      [key.address, key.domain, key.hash, key.ownerSubject, key.publicKey, this.clock()],
+    );
+  }
+
+  async deleteWkdKey(address: string, ownerSubject: string): Promise<boolean> {
+    const result = await this.db.query(
+      'DELETE FROM wkd_keys WHERE address = $1 AND owner_subject = $2 RETURNING address',
+      [address, ownerSubject],
+    );
+    return result.rows.length > 0;
+  }
+
+  async deleteWkdKeyOfAddress(address: string): Promise<void> {
+    await this.db.query('DELETE FROM wkd_keys WHERE address = $1', [address]);
+  }
+
+  async deleteWkdKeysOf(ownerSubject: string): Promise<void> {
+    await this.db.query('DELETE FROM wkd_keys WHERE owner_subject = $1', [ownerSubject]);
+  }
+
+  async wkdKeysOf(ownerSubject: string): Promise<{ address: string; updatedAt: Date }[]> {
+    const { rows } = await this.db.query<{ address: string; updated_at: unknown }>(
+      'SELECT address, updated_at FROM wkd_keys WHERE owner_subject = $1 ORDER BY address',
+      [ownerSubject],
+    );
+    return rows.map((row) => ({ address: row.address, updatedAt: asDate(row.updated_at) }));
+  }
+
+  /** The key published under `hash` in the directory of a domain, or null. */
+  async wkdKey(domain: string, hash: string): Promise<Buffer | null> {
+    const { rows } = await this.db.query<{ public_key: Buffer }>(
+      'SELECT public_key FROM wkd_keys WHERE domain = $1 AND hash = $2',
+      [domain, hash],
+    );
+    return rows[0]?.public_key ?? null;
+  }
+
   // Groups owned by people (self-service lists)
 
   async insertListOwner(owner: ListOwnerRow): Promise<void> {
@@ -379,17 +509,9 @@ export class ControlPlaneStore {
 
   async insertMailbox(mailbox: MailboxRow): Promise<void> {
     await this.db.query(
-      `INSERT INTO mailboxes (id, address, domain, kind, owner_subject, legal_hold, probation_until)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [
-        mailbox.id,
-        mailbox.address,
-        mailbox.domain,
-        mailbox.kind,
-        mailbox.ownerSubject,
-        mailbox.legalHold,
-        mailbox.probationUntil,
-      ],
+      `INSERT INTO mailboxes (id, address, domain, kind, owner_subject, legal_hold)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [mailbox.id, mailbox.address, mailbox.domain, mailbox.kind, mailbox.ownerSubject, mailbox.legalHold],
     );
   }
 
@@ -400,7 +522,6 @@ export class ControlPlaneStore {
     kind: MailboxKind;
     owner_subject: string | null;
     legal_hold: boolean;
-    probation_until: Date | null;
   }): MailboxRow {
     return {
       id: row.id,
@@ -409,13 +530,12 @@ export class ControlPlaneStore {
       kind: row.kind,
       ownerSubject: row.owner_subject,
       legalHold: row.legal_hold,
-      probationUntil: row.probation_until === null ? null : asDate(row.probation_until),
     };
   }
 
   async mailbox(id: string): Promise<MailboxRow | null> {
     const { rows } = await this.db.query<Parameters<typeof ControlPlaneStore.mailboxRow>[0]>(
-      'SELECT id, address, domain, kind, owner_subject, legal_hold, probation_until FROM mailboxes WHERE id = $1',
+      'SELECT id, address, domain, kind, owner_subject, legal_hold FROM mailboxes WHERE id = $1',
       [id],
     );
     return rows[0] ? ControlPlaneStore.mailboxRow(rows[0]) : null;
@@ -424,7 +544,7 @@ export class ControlPlaneStore {
   /** Mailboxes in the domains of an organization, ordered by address. */
   async organizationMailboxes(organizationId: string): Promise<MailboxRow[]> {
     const { rows } = await this.db.query<Parameters<typeof ControlPlaneStore.mailboxRow>[0]>(
-      `SELECT m.id, m.address, m.domain, m.kind, m.owner_subject, m.legal_hold, m.probation_until
+      `SELECT m.id, m.address, m.domain, m.kind, m.owner_subject, m.legal_hold
        FROM mailboxes m JOIN domains d ON d.name = m.domain
        WHERE d.organization_id = $1 ORDER BY m.address`,
       [organizationId],
@@ -434,11 +554,20 @@ export class ControlPlaneStore {
 
   async mailboxesOf(ownerSubject: string): Promise<MailboxRow[]> {
     const { rows } = await this.db.query<Parameters<typeof ControlPlaneStore.mailboxRow>[0]>(
-      `SELECT id, address, domain, kind, owner_subject, legal_hold, probation_until
+      `SELECT id, address, domain, kind, owner_subject, legal_hold
        FROM mailboxes WHERE owner_subject = $1 ORDER BY address`,
       [ownerSubject],
     );
     return rows.map((row) => ControlPlaneStore.mailboxRow(row));
+  }
+
+  /** Identifiers of every personal mailbox, for jobs that go through all of them. */
+  async userMailboxIds(): Promise<string[]> {
+    const { rows } = await this.db.query<{ id: string }>(
+      "SELECT id FROM mailboxes WHERE kind = 'user' ORDER BY id",
+      [],
+    );
+    return rows.map((row) => row.id);
   }
 
   async countMailboxes(domain: string): Promise<number> {
@@ -451,20 +580,6 @@ export class ControlPlaneStore {
 
   async setLegalHold(id: string, legalHold: boolean): Promise<void> {
     await this.db.query('UPDATE mailboxes SET legal_hold = $2 WHERE id = $1', [id, legalHold]);
-  }
-
-  /** Mailboxes whose probation ended; the caller removes them from the throttle list. */
-  async endedProbations(now: Date): Promise<MailboxRow[]> {
-    const { rows } = await this.db.query<Parameters<typeof ControlPlaneStore.mailboxRow>[0]>(
-      `SELECT id, address, domain, kind, owner_subject, legal_hold, probation_until
-       FROM mailboxes WHERE probation_until IS NOT NULL AND probation_until <= $1`,
-      [now],
-    );
-    return rows.map((row) => ControlPlaneStore.mailboxRow(row));
-  }
-
-  async clearProbation(id: string): Promise<void> {
-    await this.db.query('UPDATE mailboxes SET probation_until = NULL WHERE id = $1', [id]);
   }
 
   async deleteMailbox(id: string): Promise<void> {
@@ -522,6 +637,11 @@ export class ControlPlaneStore {
        ON CONFLICT (address) DO UPDATE SET reusable_after = EXCLUDED.reusable_after`,
       [address, reusableAfter],
     );
+  }
+
+  /** Drops the reservations that have ended: the address is free again and the table keeps no trace of it. */
+  async deleteExpiredReservations(now: Date): Promise<void> {
+    await this.db.query('DELETE FROM released_addresses WHERE reusable_after <= $1', [now]);
   }
 
   /** True when the address belongs to a mailbox or is still inside its post-deletion grace period. */
@@ -591,6 +711,48 @@ export class ControlPlaneStore {
 
   async purgeTrace(olderThan: Date): Promise<number> {
     const result = await this.db.query('DELETE FROM message_trace WHERE at < $1', [olderThan]);
-    return Number(result.rowCount);
+    const events = await this.db.query('DELETE FROM security_events WHERE at < $1', [olderThan]);
+    return Number(result.rowCount) + Number(events.rowCount);
+  }
+
+  // Security log (ADR-0093)
+
+  async insertSecurityEvents(events: readonly SecurityEvent[]): Promise<void> {
+    for (const event of events) {
+      await this.db.query(
+        `INSERT INTO security_events (at, event, remote_ip, account, protocol, details)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [event.at, event.event, event.remoteIp, event.account, event.protocol, JSON.stringify(event.details)],
+      );
+    }
+  }
+
+  async securityEvents(query: {
+    from: Date;
+    to: Date;
+    limit: number;
+    remoteIp?: string;
+  }): Promise<SecurityEvent[]> {
+    const { rows } = await this.db.query<{
+      at: Date;
+      event: string;
+      remote_ip: string | null;
+      account: string | null;
+      protocol: string | null;
+      details: Record<string, unknown>;
+    }>(
+      `SELECT at, event, remote_ip, account, protocol, details FROM security_events
+       WHERE at >= $1 AND at < $2 AND ($3::text IS NULL OR remote_ip = $3)
+       ORDER BY at DESC, id DESC LIMIT $4`,
+      [query.from, query.to, query.remoteIp ?? null, query.limit],
+    );
+    return rows.map((row) => ({
+      at: asDate(row.at),
+      event: row.event,
+      remoteIp: row.remote_ip,
+      account: row.account,
+      protocol: row.protocol,
+      details: row.details,
+    }));
   }
 }

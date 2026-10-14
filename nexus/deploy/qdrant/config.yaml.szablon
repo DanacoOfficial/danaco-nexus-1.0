@@ -11,7 +11,7 @@ service:
   http_port: 6335
   grpc_port: 6336
   enable_cors: false
-  # Tokeny JWT podpisane kluczem API z dostępem do wybranych kolekcji (przedsionek, Z30).
+  # Tokeny JWT podpisane kluczem API z dostępem do wybranych kolekcji (przedsionek).
   jwt_rbac: {{QDRANT_JWT_RBAC}}
 
 telemetry_disabled: true

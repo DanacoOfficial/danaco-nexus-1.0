@@ -31,6 +31,8 @@ export interface JmapClientOptions {
    * a loopback listener in development or a local proxy of the desktop app.
    */
   sameOrigin?: boolean;
+  /** Path prefix put before every rebased session URL (the webmail intermediary lives under `/bff`). */
+  sameOriginPrefix?: string;
 }
 
 export type Invocation = [name: string, args: Record<string, unknown>, callId: string];
@@ -177,7 +179,7 @@ export class JmapClient {
   private rebase(url: string): string {
     if (!this.options.sameOrigin) return url;
     const origin = new URL(this.options.sessionUrl).origin;
-    return url.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]+/i, origin);
+    return url.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]+/i, `${origin}${this.options.sameOriginPrefix ?? ''}`);
   }
 
   async connect(force = false): Promise<Session> {
@@ -251,12 +253,14 @@ export class JmapClient {
     accountId: Id,
     data: Blob | Uint8Array,
     type: string,
+    signal?: AbortSignal,
   ): Promise<{ blobId: Id; type: string; size: number }> {
     const session = await this.connect();
     const response = await this.authorizedFetch(expandTemplate(session.uploadUrl, { accountId }), {
       method: 'POST',
       headers: { 'content-type': type },
       body: data as BodyInit,
+      ...(signal ? { signal } : {}),
     });
     if (!response.ok) throw await JmapClient.failure(response);
     return (await response.json()) as { blobId: Id; type: string; size: number };

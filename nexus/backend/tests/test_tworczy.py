@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pymupdf
 import pytest
+from code_cli_atrapa import ustaw_program_claude
 from conftest import FONT_FILE, ToolHarness
 from docx import Document as DocxDocument
 from fastapi.testclient import TestClient
@@ -446,7 +447,7 @@ def test_parse_cli_output_variants() -> None:
     assert tlumaczenie.parse_cli_output(fenced, 2) == (["A", "B"], "")
     with pytest.raises(tlumaczenie.TranslationError, match="zamiast"):
         tlumaczenie.parse_cli_output(fenced, 3)
-    # Treść błędu silnika idzie do dziennika; klient dostaje komunikat ogólny (karta 11.3).
+    # Treść błędu silnika idzie do dziennika; klient dostaje komunikat ogólny.
     with pytest.raises(tlumaczenie.TranslationError, match="chwilowo nie może wykonać zlecenia") as blad:
         tlumaczenie.parse_cli_output(json.dumps({"is_error": True, "result": "limit"}), 1)
     assert "limit" not in str(blad.value)
@@ -532,9 +533,10 @@ def test_claude_translator_command_and_batches(settings: Settings) -> None:
     assert len(commands) == 2 and translator.detected == "pl"
     command = commands[0]
     assert command[command.index("--tools") + 1] == ""
-    assert (
-        "--no-session-persistence" in command and command[command.index("--model") + 1] == "claude-sonnet-5"
-    )
+    assert "--no-session-persistence" in command
+    assert command[command.index("--model") + 1] == "claude-sonnet-5-5"
+    assert "--system-prompt" not in command and "--system-prompt-file" in command
+    assert json.loads(command[command.index("--json-schema") + 1]) == tlumaczenie.RESPONSE_SCHEMA
     with pytest.raises(tlumaczenie.TranslationError, match="Nieobsługiwany"):
         tlumaczenie.ClaudeTranslator(settings, "klingoński")
 
@@ -679,7 +681,7 @@ def test_translate_document_tool_runs_cli_with_text_on_stdin(harness: ToolHarnes
         encoding="utf-8",
     )
     cli.chmod(0o755)
-    harness.settings.claude_bin = str(cli)
+    ustaw_program_claude(harness.settings, cli)
     akapit = "Zażółć gęślą jaźń. " * 8000
     source = tmp_path / "dlugi.docx"
     document = DocxDocument()
@@ -704,7 +706,7 @@ def test_translate_document_tool_hides_raw_cli_error(harness: ToolHarness, tmp_p
         encoding="utf-8",
     )
     cli.chmod(0o755)
-    harness.settings.claude_bin = str(cli)
+    ustaw_program_claude(harness.settings, cli)
     source = tmp_path / "krotki.docx"
     document = DocxDocument()
     document.add_paragraph("Dzień dobry.")
@@ -721,7 +723,7 @@ def test_translate_document_tool_hides_cli_timeout(harness: ToolHarness, tmp_pat
         f"#!{sys.executable}\nimport sys, time\nsys.stdin.read()\ntime.sleep(10)\n", encoding="utf-8"
     )
     cli.chmod(0o755)
-    harness.settings.claude_bin = str(cli)
+    ustaw_program_claude(harness.settings, cli)
     harness.settings.tworczy_translate_timeout_s = 1
     source = tmp_path / "krotki.docx"
     document = DocxDocument()

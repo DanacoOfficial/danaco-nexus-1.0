@@ -12,3 +12,22 @@ renderowane tak, jak robi to robot przestrzegający `robots.txt`.
 
 Kolejny pomiar: po zgłoszeniu mapy witryny w Search Console (test adresu na żywo) i po 6 tygodniach
 tymi samymi poleceniami — plan wdrożenia SEO, rozdział 7.
+
+## Cel
+
+Wyniki pomiarów SEO z 28.09.2026 (przed i po wydaniu zmian): strony renderowane tak, jak robi to robot przestrzegający robots.txt.
+
+## Kto korzysta
+
+Zespół Nexusa; pomiar powtarza się poleceniem render_kontrola.py.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `RRRR-MM-DD-render-*.json` | wyniki kontroli renderowania z produkcji; leżą tylko na serwerze, poza gitem | `deploy/seo/render_kontrola.py` | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.

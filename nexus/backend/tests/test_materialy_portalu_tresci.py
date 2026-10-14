@@ -1,4 +1,4 @@
-"""Treści portalu w ``dokumentacja/portal`` (karta 6.9): tytuły SEO 30–60 znaków, kontrakt adresów stron."""
+"""Treści portalu w ``dokumentacja/portal``: tytuły SEO 30–60 znaków, kontrakt adresów stron."""
 
 from __future__ import annotations
 

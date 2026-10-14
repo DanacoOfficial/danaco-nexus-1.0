@@ -31,12 +31,13 @@ from sqlalchemy.exc import IntegrityError
 
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
-from nexus_home.platnosci import kredyty
+from nexus_home.platnosci import kredyty, powiadomienia
 from nexus_home.platnosci.konfiguracja import UstawieniaPlatnosci
-from nexus_home.platnosci.model import Subskrypcja, ZdarzenieStripe
+from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja, ZdarzenieStripe
 from nexus_home.platnosci.plany import PLAN_DOMYSLNY, obecny_kod, plan_dla_ceny, pozycja_katalogu
 from nexus_home.platnosci.uslugi import (
     _identyfikator,
+    _plan_subskrypcji,
     _starsze_niz_zastosowane,
     subskrypcja_uzytkownika,
     zapisz_fakture,
@@ -45,6 +46,11 @@ from nexus_home.platnosci.uslugi import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+class PlanNieustalony(RuntimeError):
+    """Opłacona faktura subskrypcji nie wskazuje planu, a rekord ma jeszcze plan domyślny."""
+
 
 #: Stany dziennika zdarzeń.
 STAN_PRZYJETE = "przyjete"
@@ -64,6 +70,8 @@ PONAWIANIE_CO_S = 300.0
 PRZERWY_MIN = (1, 5, 15, 60, 180, 360, 720)
 #: Ile zdarzeń ponawia jedno uruchomienie ``ponow_zdarzenia``.
 PACZKA = 20
+
+ZDARZENIA_NIEUDANEJ_PLATNOSCI = ("invoice.payment_failed", "invoice.payment_action_required")
 
 OBSLUGIWANE = (
     "checkout.session.completed",
@@ -109,9 +117,9 @@ async def _uzytkownik(database: Database, obiekt: dict[str, Any]) -> str:
         konto = await _wlasciciel_konta(database, nazwa)
         if konto is None:
             continue
-        # Adres e-mail w metadanych może wpisać każdy produkt na wspólnym koncie Stripe:
-        # wskazuje konto tylko razem z klientem Stripe, którego kasa Nexusa przypisała temu kontu.
-        if "@" in nazwa and not await _klient_konta(database, str(konto), klient_id):
+        # Metadane na wspólnym koncie Stripe może wpisać każdy produkt, także cudzy UUID konta:
+        # oznaczenie wskazuje konto tylko razem z klientem Stripe, którego kasa Nexusa przypisała temu kontu.
+        if not await _klient_konta(database, str(konto), klient_id):
             continue
         return str(konto)
     if not klient_id:
@@ -124,16 +132,27 @@ async def _uzytkownik(database: Database, obiekt: dict[str, Any]) -> str:
 
 
 async def _klient_konta(database: Database, konto: str, klient_id: str) -> bool:
-    """Czy klient Stripe jest zapisany przy subskrypcji tego konta."""
+    """Czy zdarzenie klienta ``klient_id`` może dotyczyć tego konta.
+
+    Konto z zapisanym klientem Stripe przyjmuje wyłącznie jego zdarzenia. Konto bez zapisanego klienta
+    (zdarzenie bywa doręczone, zanim odpowiedź kasy albo powrót z kasy zapisze klienta, a faktura przed
+    subskrypcją) przyjmuje klienta ze zdarzenia tylko wtedy, gdy ten klient nie jest zapisany przy innym
+    koncie Nexus Home; zdarzenie bez klienta nie przyjmuje żadne konto. Obcy produkt na wspólnym koncie
+    Stripe z UUID konta w metadanych i klientem już przypisanym do innego konta nigdy nie zmienia tego konta.
+    """
     if not klient_id:
         return False
     async with database.session() as session:
-        rekord = await session.scalar(
-            select(Subskrypcja).where(
-                Subskrypcja.uzytkownik == konto, Subskrypcja.stripe_customer_id == klient_id
+        rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == konto))
+        zapisany = rekord.stripe_customer_id if rekord is not None else ""
+        if zapisany:
+            return zapisany == klient_id
+        inny = await session.scalar(
+            select(Subskrypcja.id).where(
+                Subskrypcja.stripe_customer_id == klient_id, Subskrypcja.uzytkownik != konto
             )
         )
-    return rekord is not None
+    return inny is None
 
 
 def _uuid_konta(nazwa: str) -> uuid.UUID | None:
@@ -152,23 +171,16 @@ def _uuid_konta(nazwa: str) -> uuid.UUID | None:
 async def _wlasciciel_konta(database: Database, uzytkownik: str) -> uuid.UUID | None:
     """Konto Nexus Home, do którego należą kredyty; ``None``, gdy oznaczenie go nie wskazuje.
 
-    Uznawane oznaczenia: identyfikator konta i adres e-mail konta.
+    Uznawane jest wyłącznie oznaczenie UUID konta; adres e-mail ani inny identyfikator nie wskazuje konta.
     """
-    nazwa = (uzytkownik or "").strip().lower()
-    if not nazwa:
+    konto = _uuid_konta((uzytkownik or "").strip().lower())
+    if konto is None:
         return None
-    konto = _uuid_konta(nazwa)
-    if konto is not None:
-        # Sama postać identyfikatora nie wystarcza: inne produkty na wspólnym koncie Stripe
-        # też zapisują w ``client_reference_id`` identyfikatory UUID. Konto musi istnieć.
-        async with database.session() as session:
-            istnieje = await session.get(PortalUser, konto)
-        return konto if istnieje is not None else None
-    if "@" in nazwa:
-        async with database.session() as session:
-            user = await session.scalar(select(PortalUser).where(PortalUser.email == nazwa))
-        return user.id if user is not None else None
-    return None
+    # Sama postać identyfikatora nie wystarcza: inne produkty na wspólnym koncie Stripe
+    # też zapisują w ``client_reference_id`` identyfikatory UUID. Konto musi istnieć.
+    async with database.session() as session:
+        istnieje = await session.get(PortalUser, konto)
+    return konto if istnieje is not None else None
 
 
 def _ceny_obiektu(obiekt: dict[str, Any]) -> list[Any]:
@@ -211,7 +223,11 @@ async def _powod_pominiecia(
 
 
 async def _dopisz_doladowanie(
-    database: Database, uzytkownik: str, obiekt: dict[str, Any], metadane: dict[str, Any]
+    database: Database,
+    ustawienia: UstawieniaPlatnosci,
+    uzytkownik: str,
+    obiekt: dict[str, Any],
+    metadane: dict[str, Any],
 ) -> None:
     """Dopisuje kredyty z opłaconego doładowania kwotą (przedłużenie dostępu).
 
@@ -227,17 +243,22 @@ async def _dopisz_doladowanie(
     if konto is None:
         logger.warning("Nie rozpoznano konta %r przy doładowaniu — kredyty nie dopisane.", uzytkownik)
         return
-    # Kwota pozycji przed podatkiem: ``amount_total`` z naliczonym VAT nie pasuje do cennika doładowań.
-    kwota = obiekt.get("amount_subtotal") or obiekt.get("amount_total") or metadane.get("kwota_gr")
-    kwota_gr = int(str(kwota or "0") or 0)
+    # Stripe pobiera kwotę brutto (netto z cennika doładowań i VAT ze stawki z konfiguracji);
+    # kredyty liczy się od kwoty netto, której ta wpłata odpowiada. Wpłata spoza cennika nie daje kredytów.
+    kwota = obiekt.get("amount_total") or obiekt.get("amount_subtotal") or metadane.get("kwota_brutto_gr")
+    kwota_brutto_gr = int(str(kwota or "0") or 0)
+    kwota_gr = kredyty.kwota_netto_z_brutto(kwota_brutto_gr, ustawienia.stawka_vat)
     ile = kredyty.kredyty_za_kwote(kwota_gr)
     if ile <= 0:
-        logger.warning("Doładowanie na %s gr nie daje kredytów — nic nie dopisuję.", kwota_gr)
+        logger.warning(
+            "Wpłata %s gr brutto nie odpowiada cennikowi doładowań — nic nie dopisuję.", kwota_brutto_gr
+        )
         return
     # Klucz sesji zakupu: ponowione zdarzenie nie dopisze kredytów drugi raz.
     klucz = _identyfikator(obiekt) or None
     saldo = await kredyty.przydziel(database, konto, ile, "zakup", "Przedłużenie dostępu", klucz)
     logger.info("Doładowanie %s gr → %s kredytów na koncie %s; saldo: %s", kwota_gr, ile, konto, saldo)
+    await powiadomienia.doladowanie(database, konto, obiekt)
 
 
 async def _plan_z_faktury(
@@ -319,7 +340,7 @@ async def _checkout_zakonczony(
     # Doładowanie kwotą to jednorazowy zakup: nie zakłada ani nie zmienia subskrypcji,
     # dopisuje kredyty i na tym kończy.
     if metadane.get("doladowanie"):
-        await _dopisz_doladowanie(database, uzytkownik, obiekt, metadane)
+        await _dopisz_doladowanie(database, ustawienia, uzytkownik, obiekt, metadane)
         return
     # Pakietów kredytów nie ma w sprzedaży i żadnego nie sprzedano. Sesja z pakietem niczego
     # nie dopisuje ani nie rusza subskrypcji; ostrzeżenie niesie to, czego trzeba do wyjaśnienia.
@@ -363,7 +384,7 @@ async def _subskrypcja_zmieniona(
     ``False``, gdy zdarzenie jest starsze od ostatnio zastosowanego — stan zostaje. O tym
     rozstrzyga odczyt pod blokadą wiersza, w tej samej transakcji co zapis.
     """
-    _, zastosowano = await zastosuj_subskrypcje(
+    rekord, zastosowano = await zastosuj_subskrypcje(
         database, ustawienia, uzytkownik, obiekt, _czas_zdarzenia(zdarzenie), tylko_nowsze=True
     )
     if not zastosowano:
@@ -372,7 +393,23 @@ async def _subskrypcja_zmieniona(
             zdarzenie.get("id"),
             zdarzenie.get("type"),
         )
-    return zastosowano
+        return False
+    konto = await _wlasciciel_konta(database, uzytkownik)
+    if konto is not None and rekord.anuluj_na_koniec and rekord.status in STATUSY_UPRAWNIAJACE:
+        await powiadomienia.rezygnacja(
+            database, konto, rekord.stripe_subscription_id, rekord.plan_kod, rekord.okres_do
+        )
+    elif (
+        konto is not None
+        and not rekord.anuluj_na_koniec
+        and rekord.status in STATUSY_UPRAWNIAJACE
+        and ((zdarzenie.get("data") or {}).get("previous_attributes") or {}).get("cancel_at_period_end")
+        is True
+    ):
+        await powiadomienia.wznowienie(
+            database, konto, rekord.stripe_subscription_id, rekord.plan_kod, rekord.okres_do
+        )
+    return True
 
 
 async def _subskrypcja_usunieta(
@@ -387,9 +424,22 @@ async def _subskrypcja_usunieta(
     Stan „anulowana”, plan bezpłatny i pusty okres zapisuje ``zastosuj_subskrypcje`` w tej samej
     transakcji pod blokadą wiersza, w której sprawdza kolejność zdarzeń — nic go potem nie cofa.
     """
-    await _subskrypcja_zmieniona(
+    rozpoznany = await _plan_subskrypcji(database, ustawienia, obiekt)
+    plan_kod = (
+        rozpoznany[0] if rozpoznany else obecny_kod(str((obiekt.get("metadata") or {}).get("plan") or ""))
+    )
+    zastosowano = await _subskrypcja_zmieniona(
         database, ustawienia, uzytkownik, {**obiekt, "status": "canceled"}, zdarzenie
     )
+    konto = await _wlasciciel_konta(database, uzytkownik)
+    # Subskrypcja, która nigdy nie została opłacona (incomplete_expired), nie kończy żadnego planu.
+    if (
+        zastosowano
+        and konto is not None
+        and plan_kod
+        and str(obiekt.get("status") or "canceled") == "canceled"
+    ):
+        await powiadomienia.koniec_planu(database, konto, _identyfikator(obiekt), plan_kod)
 
 
 async def _faktura(
@@ -406,12 +456,22 @@ async def _faktura(
     """
     await zapisz_fakture(database, uzytkownik, obiekt)
     subskrypcja = _subskrypcja_faktury(obiekt)
+    if subskrypcja and zdarzenie.get("type") in ZDARZENIA_NIEUDANEJ_PLATNOSCI:
+        await _powiadom_o_nieudanej_platnosci(database, ustawienia, uzytkownik, obiekt, zdarzenie)
+        return
     if str(obiekt.get("status") or "") != "paid" or not subskrypcja:
         return
     rekord = await subskrypcja_uzytkownika(database, uzytkownik)
     # Rekord w bazie jest tylko rezerwą: faktura bywa doręczona przed zdarzeniem subskrypcji,
-    # a do tego czasu rekord ma plan domyślny, więc zakup dałby przydział planu bezpłatnego.
-    plan_kod = await _plan_z_faktury(database, ustawienia, obiekt, rekord) or rekord.plan_kod or PLAN_DOMYSLNY
+    # a do tego czasu rekord ma plan domyślny. Zamiast przydziału planu bezpłatnego za opłaconą fakturę
+    # zdarzenie kończy się błędem i wraca przy ponowieniu, gdy zdarzenie subskrypcji ustawi plan.
+    plan_kod = await _plan_z_faktury(database, ustawienia, obiekt, rekord)
+    if not plan_kod and rekord.plan_kod != PLAN_DOMYSLNY:
+        plan_kod = rekord.plan_kod
+    if not plan_kod:
+        raise PlanNieustalony(
+            f"Faktura {_identyfikator(obiekt)}: plan nieustalony, przydział po zdarzeniu subskrypcji."
+        )
     pozycja = pozycja_katalogu(plan_kod)
     konto = await _wlasciciel_konta(database, uzytkownik)
     klucz = _identyfikator(obiekt)
@@ -420,7 +480,8 @@ async def _faktura(
             "Faktura %s: nie rozpoznano planu %r albo konta %r — bez przydziału.", klucz, plan_kod, uzytkownik
         )
         return
-    pelny = pozycja.kredyty_za_okres(await _okres_faktury(database, ustawienia, obiekt, rekord))
+    okres_faktury = await _okres_faktury(database, ustawienia, obiekt, rekord)
+    pelny = pozycja.kredyty_za_okres(okres_faktury)
     okres_rozliczenia = _okres_rozliczenia(obiekt, subskrypcja)
     powod = str(obiekt.get("billing_reason") or "")
     if powod == "subscription_update":
@@ -439,6 +500,36 @@ async def _faktura(
     # nie dopisują kredytów drugi raz.
     saldo = await kredyty.przydziel_okres_planu(database, konto, pozycja.nazwa, ile, klucz, okres_rozliczenia)
     logger.info("Faktura %s planu %s: przydział %s kredytów, saldo %s", klucz, plan_kod, max(ile, 0), saldo)
+    if powod in ("", "subscription_create", "subscription_update"):
+        await powiadomienia.zakup_planu(database, konto, obiekt, plan_kod, okres_faktury)
+    elif powod == "subscription_cycle":
+        await powiadomienia.odnowienie_planu(database, konto, obiekt, plan_kod)
+
+
+async def _powiadom_o_nieudanej_platnosci(
+    database: Database,
+    ustawienia: UstawieniaPlatnosci,
+    uzytkownik: str,
+    obiekt: dict[str, Any],
+    zdarzenie: dict[str, Any],
+) -> None:
+    """Wiadomość o fakturze subskrypcji, której Stripe nie pobrał albo która czeka na potwierdzenie banku."""
+    konto = await _wlasciciel_konta(database, uzytkownik)
+    rekord = await subskrypcja_uzytkownika(database, uzytkownik)
+    plan_kod = await _plan_z_faktury(database, ustawienia, obiekt, rekord) or rekord.plan_kod
+    if konto is None or pozycja_katalogu(plan_kod) is None:
+        logger.warning(
+            "Nieudana płatność %s: nie rozpoznano konta albo planu — bez wiadomości.", obiekt.get("id")
+        )
+        return
+    await powiadomienia.platnosc_nieudana(
+        database,
+        konto,
+        obiekt,
+        plan_kod,
+        rekord.okres_do,
+        wymaga_potwierdzenia=zdarzenie.get("type") == "invoice.payment_action_required",
+    )
 
 
 def _okres_rozliczenia(obiekt: dict[str, Any], subskrypcja: str) -> str:
@@ -481,11 +572,23 @@ async def _zapowiedz(
     obiekt: dict[str, Any],
     zdarzenie: dict[str, Any],
 ) -> None:
-    """Zapowiedź nadchodzącego odnowienia — bez zmiany stanu.
+    """Zapowiedź nadchodzącego odnowienia: wiadomość z kwotą i dniem pobrania opłaty, bez zmiany stanu.
 
     Faktura z ``invoice.upcoming`` nie ma identyfikatora: to podgląd, nie faktura, więc nie
-    trafia do ``platnosci_faktury``. Zdarzenie zostaje w dzienniku jako przetworzone.
+    trafia do ``platnosci_faktury``. Wiadomość idzie tylko przy rozpoznanej subskrypcji planu
+    i koncie Nexus Home; jej klucz (subskrypcja i termin) chroni przed powtórzeniem zdarzenia.
     """
+    subskrypcja = _subskrypcja_faktury(obiekt)
+    konto = await _wlasciciel_konta(database, uzytkownik)
+    if not subskrypcja or konto is None:
+        return
+    rekord = await subskrypcja_uzytkownika(database, uzytkownik)
+    plan_kod = await _plan_z_faktury(database, ustawienia, obiekt, rekord)
+    if pozycja_katalogu(plan_kod) is None:
+        logger.warning("Zapowiedź odnowienia %s: nie rozpoznano planu — bez wiadomości.", subskrypcja)
+        return
+    okres = await _okres_faktury(database, ustawienia, obiekt, rekord)
+    await powiadomienia.zapowiedz_odnowienia(database, konto, obiekt, subskrypcja, plan_kod, okres)
 
 
 OBSLUGA = {

@@ -53,6 +53,19 @@ class EventBus:
         logger.warning("Redis niedostępny (%s) – strumienie wracają do odpytywania bazy.", error)
         self._disabled_until = time.monotonic() + RETRY_AFTER_ERROR_SECONDS
 
+    async def ping(self) -> bool | None:
+        """Czy Valkey odpowiada; ``None`` — nie jest skonfigurowany."""
+        if not self._url:
+            return None
+        try:
+            if self._client is None:
+                import redis.asyncio as redis
+
+                self._client = redis.from_url(self._url, socket_timeout=5, socket_connect_timeout=2)
+            return bool(await asyncio.wait_for(self._client.ping(), 2))
+        except Exception:  # noqa: BLE001 - niedostępność jest wynikiem sondy
+            return False
+
     async def notify(self, run_id: uuid.UUID) -> None:
         """Budzi strumienie czekające na zdarzenia zadania (błędy są pomijane)."""
         client = self._redis()

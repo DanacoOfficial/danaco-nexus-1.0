@@ -145,12 +145,19 @@ def test_zla_wartosc_parametru(nazwa: str, wartosc: str) -> None:
         marza.wartosc_parametru(nazwa, wartosc)
 
 
+def test_domyslny_odbiorca_raportu_marzy_to_pomoc_nexusa() -> None:
+    from nexus_home.config import Settings
+
+    assert Settings().raport_marzy_do == "support@danaco-nexus.pl"
+
+
 def test_cli_bez_adresu_odbiorcy_konczy_sie_kodem_1(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setenv("NEXUS_HOME_DATA_DIR", str(tmp_path / "etap" / "dane"))
     monkeypatch.setenv("NEXUS_HOME_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'home.db').as_posix()}")
-    monkeypatch.delenv("NEXUS_HOME_RAPORT_MARZY_DO", raising=False)
+    # Domyślny odbiorca to support@danaco-nexus.pl; pusta zmienna jawnie wyłącza wysyłkę.
+    monkeypatch.setenv("NEXUS_HOME_RAPORT_MARZY_DO", "")
     cli.get_settings.cache_clear()
     try:
         assert cli.main(["marza", "--ustaw", "kurs_usd_pln=4"]) == 0

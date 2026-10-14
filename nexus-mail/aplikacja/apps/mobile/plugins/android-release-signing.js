@@ -1,0 +1,28 @@
+// Signs the Android release build with the upload key supplied by the build machine (Gradle properties, never
+// files of the repository). Without the properties the release build stays signed with the debug key, so
+// local builds keep working; stores accept only builds signed with the upload key.
+const { withAppBuildGradle } = require('expo/config-plugins');
+
+const RELEASE_SIGNING = `        release {
+            if (project.hasProperty('NEXUS_MAIL_UPLOAD_STORE_FILE')) {
+                storeFile file(NEXUS_MAIL_UPLOAD_STORE_FILE)
+                storePassword NEXUS_MAIL_UPLOAD_STORE_PASSWORD
+                keyAlias NEXUS_MAIL_UPLOAD_KEY_ALIAS
+                keyPassword NEXUS_MAIL_UPLOAD_KEY_PASSWORD
+            }
+        }
+`;
+
+module.exports = function withReleaseSigning(config) {
+  return withAppBuildGradle(config, (mod) => {
+    let gradle = mod.modResults.contents;
+    if (gradle.includes('NEXUS_MAIL_UPLOAD_STORE_FILE')) return mod;
+    gradle = gradle.replace(/signingConfigs \{\n/, `signingConfigs {\n${RELEASE_SIGNING}`);
+    gradle = gradle.replace(
+      /(buildTypes \{[\s\S]*?release \{[\s\S]*?)signingConfig signingConfigs\.debug/,
+      "$1signingConfig project.hasProperty('NEXUS_MAIL_UPLOAD_STORE_FILE') ? signingConfigs.release : signingConfigs.debug",
+    );
+    mod.modResults.contents = gradle;
+    return mod;
+  });
+};

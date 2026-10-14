@@ -14,15 +14,31 @@
 namespace nexus {
 
 // The browser as a public OIDC client of Danaco Nexus (ADR-0043, Nexus
-// contract docs/integracje/nexus-one.md): authorization code with PKCE S256,
-// client "nexus-one-desktop", redirect to "<issuer>/oauth/nexus-one/callback".
+// contract docs/integracje/nexus-one.md): authorization code with PKCE S256.
+// Each platform is a client of its own: the desktop browser is
+// "nexus-one-desktop" and returns to "<issuer>/oauth/nexus-one/callback", the
+// Android app is "nexus-one-android" and returns to
+// "<issuer>/oauth/nexus-one/android" (docs/android-plan.md).
 inline constexpr char kNexusClientId[] = "nexus-one-desktop";
+inline constexpr char kNexusAndroidClientId[] = "nexus-one-android";
 inline constexpr char kNexusScopes[] =
     "openid email profile offline_access nexus.assistant nexus.cloud "
     "nexus.sync nexus.calendar nexus.browser_policy";
 // Token audiences (RFC 8707 resource).
 inline constexpr char kNexusApiResource[] = "nexus-api";
 inline constexpr char kNexusSyncResource[] = "nexus-one-sync";
+
+// A public client registered in Nexus Home.
+struct OidcClient {
+  std::string_view client_id;
+  // Path below the issuer the authorization server returns to.
+  std::string_view callback_path;
+};
+
+inline constexpr OidcClient kDesktopClient = {kNexusClientId,
+                                              "/oauth/nexus-one/callback"};
+inline constexpr OidcClient kAndroidClient = {kNexusAndroidClientId,
+                                              "/oauth/nexus-one/android"};
 
 // A pending sign-in: the PKCE verifier and the state echoed by the callback.
 struct PendingSignIn {
@@ -36,9 +52,10 @@ PendingSignIn NewPendingSignIn();
 // S256 code challenge of `verifier` (RFC 7636).
 std::string CodeChallenge(std::string_view verifier);
 
-GURL CallbackUrl(std::string_view issuer);
+GURL CallbackUrl(std::string_view issuer, const OidcClient& client);
 
 GURL AuthorizeUrl(std::string_view issuer,
+                  const OidcClient& client,
                   const PendingSignIn& pending,
                   std::string_view device_id,
                   std::string_view device_name);
@@ -47,13 +64,16 @@ GURL AuthorizeUrl(std::string_view issuer,
 // `state`; nullopt otherwise (another URL, a foreign state or an error).
 std::optional<std::string> CodeFromCallback(const GURL& url,
                                             std::string_view issuer,
+                                            const OidcClient& client,
                                             std::string_view state);
 
 // Form bodies of the token endpoint.
 std::string CodeExchangeBody(std::string_view issuer,
+                             const OidcClient& client,
                              std::string_view code,
                              std::string_view verifier);
-std::string RefreshBody(std::string_view refresh_token,
+std::string RefreshBody(const OidcClient& client,
+                        std::string_view refresh_token,
                         std::string_view resource);
 
 // Form body that trades the Nexus sign-in for a session of Nexus One Account,
@@ -63,6 +83,12 @@ std::string SyncExchangeBody(std::string_view client_id,
                              std::string_view access_token,
                              std::string_view id_token,
                              std::string_view device_name);
+
+// Form body that renews the access token of the browser session of Nexus One
+// Account for `scope` (Chromium's own refresh grant, RFC 6749 section 6).
+std::string BrowserRefreshBody(std::string_view client_id,
+                               std::string_view refresh_token,
+                               std::string_view scope);
 
 struct TokenResponse {
   std::string access_token;
@@ -76,11 +102,14 @@ struct TokenResponse {
 std::optional<TokenResponse> ParseTokenResponse(std::string_view json);
 
 // Account claims of an id_token (the signature is not checked: the token came
-// over TLS from the issuer and only labels the account in the UI).
+// over TLS from the issuer, but its `nonce` must equal the one sent to the
+// authorize page, which binds the token to this sign-in).
 struct AccountClaims {
   std::string sub;
   std::string email;
   std::string name;
+  // The `nonce` claim; empty when the token carries none.
+  std::string nonce;
 };
 
 std::optional<AccountClaims> ClaimsFromIdToken(std::string_view id_token);

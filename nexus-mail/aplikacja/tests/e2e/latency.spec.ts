@@ -5,9 +5,9 @@ import { createUser } from './accounts';
 test('delivers a new message to the open inbox within the latency budget', async ({ page }, info) => {
   const user = await createUser();
   await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.email);
+  await page.getByLabel('Adres e-mail').fill(user.login);
   await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Zaloguj się' }).click();
   await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
 
   const subject = `Pomiar ${Date.now()}`;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the Nexus One stack of a stage from the release this file belongs to (unit nexus-one@<etap>).
+# Runs the Nexus One stack of a stage from the release this file belongs to (unit danaco-nexus-one@<etap>).
 #
 #   stack.sh przedsionek|produkcja up|stop|down|threats|ps|config
 #

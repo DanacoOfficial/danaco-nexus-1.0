@@ -1,0 +1,28 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+/** How long an image link signed in a rendered message stays valid. */
+export const IMAGE_LINK_SECONDS = 15 * 60;
+
+function signature(key: Buffer, url: string, expires: number): string {
+  const linkKey = createHmac('sha256', key).update('nexus-mail image link').digest();
+  return createHmac('sha256', linkKey)
+    .update(`${String(expires)}\n${url}`)
+    .digest('base64url');
+}
+
+/** Stands in for the session cookie, which the sandboxed reader frame does not send. */
+export function signedImageLink(key: Buffer, url: string, now = Date.now()): string {
+  const expires = Math.floor(now / 1000) + IMAGE_LINK_SECONDS;
+  return `/api/image-proxy?url=${encodeURIComponent(url)}&exp=${String(expires)}&sig=${signature(key, url, expires)}`;
+}
+
+/** Whether the query carries an unexpired signature of its `url`. */
+export function validImageLink(key: Buffer, query: URLSearchParams, now = Date.now()): boolean {
+  const url = query.get('url');
+  const given = query.get('sig');
+  const expires = Number(query.get('exp'));
+  if (!url || !given || !Number.isInteger(expires) || expires * 1000 < now) return false;
+  const expected = Buffer.from(signature(key, url, expires));
+  const actual = Buffer.from(given);
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}

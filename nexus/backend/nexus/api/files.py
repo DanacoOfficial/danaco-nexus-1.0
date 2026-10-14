@@ -19,6 +19,7 @@ from urllib.parse import quote
 import pymupdf
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import FileResponse, JSONResponse, Response
+from starlette.background import BackgroundTask
 
 from nexus.api.auth import require_session, wlasciciel
 from nexus.api.conversations import file_payload
@@ -27,7 +28,7 @@ from nexus.file_service import blokada_przestrzeni as _blokada_przestrzeni
 from nexus.file_service import zajete_miejsce
 from nexus.lejek.zdarzenia import zapisz_zdarzenie
 from nexus.platnosci.uprawnienia import komunikat_braku_miejsca, limity_uzytkownika, opis_przestrzeni
-from nexus.storage import FileStorage, guess_mime, katalog_miniatur, safe_filename
+from nexus.storage import FileStorage, guess_mime, safe_filename
 from nexus.tools.common import open_image
 
 router = APIRouter(prefix="/api/files", tags=["files"], dependencies=[Depends(require_session)])
@@ -148,7 +149,7 @@ async def upload(
                 session.add(record)
     except BaseException:
         # Plik bez rekordu w bazie nie może zostać na dysku: nikt go już nie zobaczy ani nie usunie.
-        storage.delete(record)
+        await asyncio.to_thread(storage.delete, record)
         raise
     return file_payload(record)
 
@@ -177,15 +178,12 @@ async def download(
     """Pobiera plik (``inline=1`` – wyświetlenie w przeglądarce, gdy to bezpieczne)."""
     record = await _record(request, file_id, owner)
     storage: FileStorage = request.app.state.storage
-    path = storage.path_of(record)
-    if not path.is_file():
-        raise HTTPException(status.HTTP_410_GONE, "Plik nie jest już dostępny.")
     # Rodzaj pliku rozstrzyga sam typ nośnika: z parametrem (``; charset=utf-8``) porównanie
     # z pełną wartością przepuszczało dokument SVG do wyświetlenia w domenie aplikacji.
     typ = typ_nosnika(record.mime)
     show_inline = inline and typ.startswith(INLINE_MIME_PREFIXES) and typ not in INLINE_ZABRONIONE
     if not inline and record.origin == "result" and owner != ADMIN_OWNER:
-        # Pobrany wynik pracy to krok aktywacji w lejku (plan lejka S17). Zapis jest jednorazowy
+        # Pobrany wynik pracy to krok aktywacji w lejku. Zapis jest jednorazowy
         # na konto i nie może zatrzymać pobrania — błąd trafia tylko do dziennika.
         await zapisz_zdarzenie(request.app.state.database, owner, "plik_wynikowy_pobrany")
     znacznik = f'"{record.sha256}"'
@@ -201,10 +199,21 @@ async def download(
         # ``inline`` zostaje globalny zakaz osadzania (DENY).
         headers["X-Frame-Options"] = "SAMEORIGIN"
         headers["Content-Security-Policy"] = "frame-ancestors 'self'"
+    return await _odpowiedz_plikiem(
+        storage, record, typ if show_inline else "application/octet-stream", headers
+    )
+
+
+async def _odpowiedz_plikiem(
+    storage: FileStorage, record: StoredFile, media_type: str, headers: dict[str, str]
+) -> FileResponse:
+    """Odpowiedź z plikiem z magazynu; kopia pobrana z magazynu obiektowego znika po wysłaniu."""
+    try:
+        lokalny = await asyncio.to_thread(storage.fetch, record)
+    except FileNotFoundError as blad:
+        raise HTTPException(status.HTTP_410_GONE, "Plik nie jest już dostępny.") from blad
     return FileResponse(
-        path,
-        media_type=typ if show_inline else "application/octet-stream",
-        headers=headers,
+        lokalny.path, media_type=media_type, headers=headers, background=BackgroundTask(lokalny.release)
     )
 
 
@@ -255,21 +264,19 @@ def znacznik_if_match(wartosc: str | None) -> str | None:
     return tekst.strip('"').lower()
 
 
-def _wersja_serwera(path: Path, mime: str, name: str) -> str | None:
+def _wersja_serwera(storage: FileStorage, record: StoredFile) -> str | None:
     """Treść pliku tekstowego (≤ 5 MB) do widoku różnic przy konflikcie; inaczej ``None``."""
-    if not plik_tekstowy(mime, name):
+    if not plik_tekstowy(record.mime, record.name) or record.size > LIMIT_TEKSTU_B:
         return None
     try:
-        if path.stat().st_size > LIMIT_TEKSTU_B:
-            return None
-        return path.read_bytes().decode("utf-8", errors="replace")
+        return storage.read_bytes(record).decode("utf-8", errors="replace")
     except OSError:
         return None
 
 
-def _konflikt(record: StoredFile, path: Path) -> JSONResponse:
+def _konflikt(storage: FileStorage, record: StoredFile) -> JSONResponse:
     return JSONResponse(
-        {"wersja_serwera": _wersja_serwera(path, record.mime, record.name), "sha256": record.sha256},
+        {"wersja_serwera": _wersja_serwera(storage, record), "sha256": record.sha256},
         status_code=status.HTTP_412_PRECONDITION_FAILED,
         headers={"ETag": f'"{record.sha256}"', "Cache-Control": "no-store"},
     )
@@ -281,13 +288,11 @@ async def tresc(
 ) -> FileResponse:
     """Surowe bajty pliku do edycji, z ``ETag: "<sha256>"`` (znacznik dla ``If-Match``)."""
     record = await _record(request, file_id, owner)
-    path = request.app.state.storage.path_of(record)
-    if not path.is_file():
-        raise HTTPException(status.HTTP_410_GONE, "Plik nie jest już dostępny.")
-    return FileResponse(
-        path,
-        media_type="application/octet-stream",
-        headers={
+    return await _odpowiedz_plikiem(
+        request.app.state.storage,
+        record,
+        "application/octet-stream",
+        {
             "Content-Disposition": _content_disposition(record.name, False),
             "X-Content-Type-Options": "nosniff",
             "Cache-Control": "no-store",
@@ -326,7 +331,7 @@ async def _kawalki_zapisu(
 async def zapisz_tresc(
     file_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> Response:
-    """Nadpisuje treść pliku (decyzja 2.3: bez nowej wersji), pod kontrolą ``If-Match``.
+    """Nadpisuje treść pliku (bez nowej wersji), pod kontrolą ``If-Match``.
 
     Zapis jest atomowy (plik tymczasowy i ``os.replace``) i przebiega pod blokadą przestrzeni
     konta – tą samą, co wysyłka pliku – więc dwa zapisy nie zmieszczą się razem ponad limit.
@@ -346,11 +351,10 @@ async def zapisz_tresc(
         raise HTTPException(
             status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Tego rodzaju pliku nie można edytować w oknie."
         )
-    sciezka = storage.path_of(record)
-    if not sciezka.is_file():
+    if not await asyncio.to_thread(storage.exists, record):
         raise HTTPException(status.HTTP_410_GONE, "Plik nie jest już dostępny.")
     if record.sha256.lower() != oczekiwany:
-        return _konflikt(record, sciezka)
+        return _konflikt(storage, record)
 
     limit_pliku = LIMIT_TEKSTU_B if tekstowy else settings.upload_limit_mb * 1024 * 1024
     tresc_limit_txt = "5 MB" if tekstowy else opis_przestrzeni(settings.upload_limit_mb)
@@ -369,7 +373,7 @@ async def zapisz_tresc(
     limit_wejscia = limit_pliku * 6 + 1024 if json_tresc else limit_pliku
     if deklarowana and deklarowana.isdigit() and int(deklarowana) > limit_wejscia:
         raise za_duzy
-    tymczasowa = sciezka.with_name(f".{sciezka.name}.{uuid.uuid4().hex}.tmp")
+    tymczasowa = storage.temporary_path(record)
     skrot = hashlib.sha256()
     rozmiar = 0
     poczatek = b""
@@ -410,7 +414,7 @@ async def zapisz_tresc(
                     raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku.")
                 if aktualny.sha256.lower() != oczekiwany:
                     tymczasowa.unlink(missing_ok=True)
-                    return _konflikt(aktualny, sciezka)
+                    return _konflikt(storage, aktualny)
                 if limit > 0:
                     zajete = await zajete_miejsce(database, owner) - aktualny.size
                     if zajete + rozmiar > limit:
@@ -426,7 +430,7 @@ async def zapisz_tresc(
             # Treść na dysku zmienia się dopiero po zatwierdzeniu rekordu: nieudany zapis w bazie nie
             # zostawia nowej treści pod starym znacznikiem (ETag, rozmiar w przestrzeni konta).
             try:
-                os.replace(tymczasowa, sciezka)
+                await asyncio.to_thread(storage.replace_content, record, tymczasowa)
             except OSError:
                 async with database.session() as sesja:
                     zapisany = await sesja.get(StoredFile, file_id)
@@ -435,7 +439,7 @@ async def zapisz_tresc(
                 raise
     finally:
         tymczasowa.unlink(missing_ok=True)
-    (katalog_miniatur(settings.cache_dir) / f"{file_id.hex}.jpg").unlink(missing_ok=True)
+    await asyncio.to_thread(storage.delete_thumbnail, file_id)
     return JSONResponse(
         {"sha256": nowy_sha, "rozmiar": rozmiar},
         headers={"ETag": f'"{nowy_sha}"', "Cache-Control": "no-store"},
@@ -466,7 +470,7 @@ def _klatka_filmu(path: Path) -> Path | None:
     return klatka
 
 
-def _thumbnail(path: Path, mime: str, target: Path) -> bytes | None:
+def _thumbnail(path: Path, mime: str) -> bytes | None:
     tymczasowa: Path | None = None
     try:
         if mime.startswith("video/"):
@@ -493,8 +497,6 @@ def _thumbnail(path: Path, mime: str, target: Path) -> bytes | None:
         buffer = io.BytesIO()
         image.save(buffer, format="JPEG", quality=80)
         data = buffer.getvalue()
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
         return data
     except Exception:  # noqa: BLE001 - brak miniatury nie jest błędem
         return None
@@ -512,14 +514,20 @@ async def thumbnail(
     znacznik = f'"{record.sha256}-miniatura"'
     if _bez_zmian(request, znacznik):
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=_naglowki_wersji(znacznik))
-    settings = request.app.state.settings
     storage: FileStorage = request.app.state.storage
-    cached = katalog_miniatur(settings.cache_dir) / f"{record.id.hex}.jpg"
-    data = (
-        cached.read_bytes()
-        if cached.is_file()
-        else await asyncio.to_thread(_thumbnail, storage.path_of(record), record.mime, cached)
-    )
+    data = await asyncio.to_thread(storage.read_thumbnail, record.id)
+    if data is None:
+        try:
+            lokalny = await asyncio.to_thread(storage.fetch, record)
+        except FileNotFoundError:
+            data = None
+        else:
+            try:
+                data = await asyncio.to_thread(_thumbnail, lokalny.path, record.mime)
+            finally:
+                await asyncio.to_thread(lokalny.release)
+            if data is not None:
+                await asyncio.to_thread(storage.write_thumbnail, record.id, data)
     if data is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Brak miniatury dla tego pliku.")
     return Response(data, media_type="image/jpeg", headers=_naglowki_wersji(znacznik))

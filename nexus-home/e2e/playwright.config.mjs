@@ -37,6 +37,7 @@ export default defineConfig({
         NEXUS_HOME_POWROT_DOZWOLONE: JSON.stringify([ADRES_APLIKACJI]),
         NEXUS_HOME_POCZTA_PLIK: `${DANE}/poczta-systemowa.json`,
         NEXUS_HOME_POCZTA_ODSTEP_S: "1",
+        NEXUS_HOME_MFA_KLUCZ_PLIK: `${DANE}/mfa-klucz`,
         SSL_CERT_FILE: `${DANE}/smtp.pem`,
       },
     },

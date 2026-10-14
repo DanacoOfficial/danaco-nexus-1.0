@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '@nexus/lit';
 import {
   changedLabel,
+  collectionSummary,
   defineNewTabApp,
   fileBadge,
   greetingKey,
@@ -115,7 +116,7 @@ describe('new tab page', () => {
     expect(textOf(element)).toContain('kids.example');
     expect(element.querySelector('.shortcut__icon')?.textContent?.trim()).toBe('E');
     expect(textOf(element)).toContain('Travel');
-    expect(textOf(element)).toContain('Tabs: 1');
+    expect(textOf(element)).toContain('Tabs: 1 · synced');
     expect(textOf(element)).not.toContain('Empty');
     click(element.querySelector<HTMLElement>('.shortcut')!);
     expect(bridge.opened).toEqual(['https://www.example.com/']);
@@ -433,6 +434,24 @@ describe('new tab page', () => {
     expect(element.querySelector('.cards')).toBeNull();
   });
 
+  it('describes collections by what they hold', () => {
+    const item = (kind: 'page' | 'note') => ({
+      id: kind,
+      kind,
+      title: '',
+      url: '',
+      text: '',
+      createdAt: '',
+    });
+    const collection = (items: ReturnType<typeof item>[]) =>
+      ({ id: 'c', name: 'C', items }) as never;
+    expect(collectionSummary(collection([item('page'), item('note'), item('page')]))).toBe(
+      'pages, notes',
+    );
+    expect(collectionSummary(collection([item('note')]))).toBe('notes');
+    expect(collectionSummary(collection([]))).toBe('Items: 0');
+  });
+
   it('labels recent files by type and time of change', () => {
     expect(fileBadge('Budżet Q4.xlsx')).toEqual({ label: 'XLS', colour: '#13855F' });
     expect(fileBadge('Umowa.docx').label).toBe('DOC');
@@ -703,5 +722,37 @@ describe('new tab attachments', () => {
     await element.attachFromComputer([new File(['x'], 'a.txt')]);
     expect(element.error).toBeDefined();
     expect(element.uploading).toBe(false);
+  });
+});
+
+describe('new tab address handed over by a Nexus link', () => {
+  it('opens a web address passed as ?open= once and ignores anything else', async () => {
+    const element = page();
+    element.query = () => '?open=https%3A%2F%2Fexample.com%2Fartykul';
+    let cleared = 0;
+    element.clearQuery = () => void (cleared += 1);
+    await until(() => bridge.opened.length === 1);
+    expect(bridge.opened).toEqual(['https://example.com/artykul']);
+    expect(cleared).toBe(1);
+
+    document.body.replaceChildren();
+    bridge.opened.length = 0;
+    const refused = page();
+    refused.query = () => '?open=javascript%3Aalert(1)';
+    refused.clearQuery = () => void (cleared += 1);
+    await until(() => refused.config !== undefined);
+    await settle(refused);
+    expect(bridge.opened).toEqual([]);
+    expect(cleared).toBe(1);
+  });
+
+  it('keeps going when the browser refuses to open the address', async () => {
+    bridge.openUrl.mockRejectedValueOnce(new Error('refused'));
+    const element = page();
+    element.query = () => '?open=https%3A%2F%2Fexample.com%2F';
+    element.clearQuery = () => undefined;
+    await until(() => element.config !== undefined);
+    await settle(element);
+    expect(textOf(element)).toContain('Nexus');
   });
 });

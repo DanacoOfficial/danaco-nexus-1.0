@@ -1,0 +1,24 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "interface",
+  "description": "The local interface of the main window and the message windows: requests to the Nexus servers, notifications, updates and the sign-in browser. Only the production addresses; the development stack has its own file (interface-dev.json).",
+  "windows": ["main", "compose-*"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-close",
+    "notification:default",
+    "updater:default",
+    "process:allow-restart",
+    "autostart:allow-enable",
+    "autostart:allow-disable",
+    "autostart:allow-is-enabled",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://danaco-nexus.pl/*" }]
+    },
+    {
+      "identifier": "http:default",
+      "allow": [{ "url": "https://mail.danaco-nexus.pl/*" }, { "url": "https://danaco-nexus.pl/*" }]
+    }
+  ]
+}

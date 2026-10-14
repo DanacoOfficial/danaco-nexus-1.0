@@ -31,7 +31,7 @@ nexus_katalog_etapu() {
 # Dowiązanie etapu $1 na wersję.
 nexus_wersja_etapu() {
     if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then
-        echo "$(nexus_katalog_etapu "$1")/app"
+        echo "$(nexus_katalog_etapu "$1")/current"
     elif [ "$1" = produkcja ]; then
         echo "$(nexus_katalog_etapu "$1")/biezaca"
     else
@@ -47,7 +47,9 @@ nexus_konfiguracja_etapu() {
     if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then echo "$(nexus_katalog_etapu "$1")/config"; else echo "$(nexus_katalog_etapu "$1")/konfiguracja"; fi
 }
 
-# Katalog plików *.env etapu $1.
+# Katalog sekretów etapu $1: pliki *.env oraz pojedyncze sekrety (chmura-token, chmura-sso-sekret,
+# google-api-key, home-klucz-aplikacji, poczta-systemowa.json, qdrant-api-key, qdrant.env, vapid,
+# semantic-scholar-key). W config/ zostają tylko pliki bez sekretów (chmura/, postgres/, qdrant/, valkey/).
 nexus_sekrety_etapu() {
     if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then
         case "$1" in
@@ -58,6 +60,39 @@ nexus_sekrety_etapu() {
     else
         nexus_konfiguracja_etapu "$1"
     fi
+}
+
+# Zapisuje standardowe wejście do pliku sekretu $1 atomowo (plik tymczasowy w tym samym katalogu,
+# potem mv), z prawami 0600 i właścicielem $2 (konto usługi). Katalog sekretów etapu bywa własnością
+# roota (0711) — wtedy zapis wymaga roota (install -o); gdy katalog jest zapisywalny dla bieżącego
+# konta, zapis idzie bez sudo (konto usługi). Wartość nie trafia do argumentów procesów.
+nexus_zapisz_sekret() {
+    local cel="$1" konto="$2" katalog tymczasowy
+    katalog="$(dirname -- "$cel")"
+    tymczasowy="$katalog/.$(basename -- "$cel").nowy"
+    if [ ! -w "$katalog" ] && [ -f "$cel" ] && [ -w "$cel" ]; then
+        # Katalog należy do roota, a plik do konta usługi: zapis w miejscu (bez nowego pliku w katalogu).
+        # Wejście czytane w całości przed otwarciem pliku: potok może jeszcze czytać ten sam plik (nexus.env).
+        local tresc
+        tresc="$(cat; printf x)"
+        printf '%s' "${tresc%x}" > "$cel"
+        return
+    fi
+    if [ -w "$katalog" ]; then
+        (umask 077; cat > "$tymczasowy")
+        if [ "$(id -u)" -eq 0 ]; then chown "$konto:$(id -gn "$konto")" "$tymczasowy"; fi
+    elif [ "$(id -u)" -eq 0 ]; then
+        install -m 0600 -o "$konto" -g "$(id -gn "$konto")" /dev/stdin "$tymczasowy"
+    else
+        echo "Brak prawa zapisu w $katalog — uruchom jako root (sudo) albo jako właściciel katalogu." >&2
+        return 1
+    fi
+    mv -f -- "$tymczasowy" "$cel"
+}
+
+# Czy bieżące konto to konto usługi $1 albo root (zapis sekretu przez nexus_zapisz_sekret).
+nexus_konto_zapisu() {
+    [ "$(id -un)" = "$1" ] || [ "$(id -u)" -eq 0 ]
 }
 
 # Platforma serwera w repozytorium głównym (NEXUS_PLATFORMA_DIR zmienia): repositories/danaco-nexus-1.0

@@ -117,21 +117,32 @@ describe("klucze urządzeń", () => {
     await waitFor(() => expect(revokeDevice).toHaveBeenCalledWith("2"));
   });
 
-  it("typ bez gotowej aplikacji jest oznaczony „wkrótce” i nieaktywny", async () => {
+  it("typ bez gotowej aplikacji jest oznaczony „brak aplikacji” i nieaktywny", async () => {
     devices.mockResolvedValue([]);
     render(<DevicesPage />);
 
     const inne = await screen.findByRole("button", { name: /Inne urządzenie/ });
     expect((inne as HTMLButtonElement).disabled).toBe(true);
-    expect(inne.textContent).toContain("wkrótce");
+    expect(inne.textContent).toContain("brak aplikacji");
     const rozszerzenie = screen.getByRole("button", { name: /Rozszerzenie przeglądarki/ });
     expect((rozszerzenie as HTMLButtonElement).disabled).toBe(false);
-    expect(rozszerzenie.textContent).not.toContain("wkrótce");
+    expect(rozszerzenie.textContent).not.toContain("brak aplikacji");
   });
 
   it("podpowiedź dla innego urządzenia jest zdaniem dla człowieka, bez opisu nagłówka HTTP", () => {
     expect(KIND_HINTS.inne).not.toMatch(/Authorization|Bearer|nagłówk/);
     expect(KIND_HINTS.inne).toContain("gotowa aplikacja");
+  });
+
+  it("pokazuje termin ważności klucza, a wygasły oznacza jako do wymiany", async () => {
+    devices.mockResolvedValue([
+      { ...klucz("1", "Telefon", false), expires_at: "2027-03-01T10:00:00Z", expired: false },
+      { ...klucz("2", "Stary laptop", false), expires_at: "2026-09-01T10:00:00Z", expired: true },
+    ]);
+    render(<DevicesPage />);
+
+    expect((await screen.findByText(/ważny do/)).textContent).toContain("2027");
+    expect((await screen.findByText(/klucz wygasł — wydaj nowy/)).textContent).toContain("ostatnio");
   });
 
   it("moduł ma jedną nazwę: pozycja w pasku, nagłówek i pozycja w Ustawieniach", async () => {

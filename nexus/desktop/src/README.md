@@ -16,6 +16,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `agent/` | agent: połączenie z Nexusem, ścieżki, zasady PowerShell, narzędzia | zespół (git) | tak |
 | `preload/` | skrypty preload okien | zespół (git) | tak |
 | `ui/` | okna aplikacji (HTML i skrypty) | zespół (git) | tak |
+| `aktualizacje.js` | automatyczna aktualizacja z kanału serwera (electron-updater) | zespół (git) | tak |
 | `config.js` | ustawienia aplikacji | zespół (git) | tak |
 | `confirm.js` | okno potwierdzenia operacji | zespół (git) | tak |
 | `logger.js` | dziennik aplikacji | zespół (git) | tak |
@@ -25,6 +26,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `pobrane.js` | obsługa pobranych plików | zespół (git) | tak |
 | `powershell.js` | uruchamianie poleceń PowerShell | zespół (git) | tak |
 | `smoke.js` | test dymny uruchomienia aplikacji | zespół (git) | tak |
+| `wersja.js` | sprawdzenie wersji minimalnej na serwerze | zespół (git) | tak |
 
 ## Sprzątanie
 

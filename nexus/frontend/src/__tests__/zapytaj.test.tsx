@@ -1,4 +1,4 @@
-// Okno z polem tekstowym zamiast window.prompt (karta 11.5): obietnica z walidacją i anulowaniem.
+// Okno z polem tekstowym zamiast window.prompt: obietnica z walidacją i anulowaniem.
 
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";

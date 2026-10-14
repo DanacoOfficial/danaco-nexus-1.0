@@ -37,14 +37,20 @@ sprawdz_parametry_aplikacji() {
   fi
 }
 
-# Gate: lint, type check and tests (unit and integration, with coverage thresholds; integration tests
-# start PostgreSQL and Valkey containers) of sync/ and infrastruktura/update-server, the deployment
-# scripts and the compose stack. Dependencies come from the committed lockfiles of the build tree.
+# Gate (the only one: there are no GitHub Actions workflows, owner decision of 12.10.2026): lint, type
+# check and tests (unit and integration, with coverage thresholds; integration tests start PostgreSQL and
+# Valkey containers) of sync/, infrastruktura/update-server and the WebUI of the browser
+# (przegladarka/webui), the deployment scripts and the compose stack. Chromium itself is built and tested
+# on the build hosts, not in this gate. Dependencies come from the committed lockfiles of the build tree.
 zbuduj_aplikacji() {
   if [ "$BEZ_BRAMKI" = --bez-bramki ]; then return 0; fi
   local skladnik
 
-  for skladnik in sync infrastruktura/update-server; do
+  # The WebUI of the browser links the Design System by path, so its packages come first.
+  powiedz "--- system-projektowy: zależności (pnpm install --frozen-lockfile) ---"
+  pnpm -C system-projektowy install --frozen-lockfile >>"$DZIENNIK" 2>&1
+
+  for skladnik in sync infrastruktura/update-server przegladarka/webui; do
     powiedz "--- $skladnik: zależności (pnpm install --frozen-lockfile) ---"
     pnpm -C "$skladnik" install --frozen-lockfile >>"$DZIENNIK" 2>&1
     powiedz "--- $skladnik: lint, typy, testy z pokryciem ---"
@@ -125,8 +131,8 @@ kontrole_etapu_aplikacji() {
     mow "ODMOWA: $sekrety ma prawa $prawa — inni nie mogą go czytać (0640 albo 0600)"
     exit 1
   fi
-  if [ -z "$(systemctl list-unit-files --no-legend "nexus-one@.service" 2>/dev/null)" ]; then
-    mow "ODMOWA: nie ma jednostki nexus-one@.service (instalacja etapu: $wersja/$NEXUS_ONE_STOS/README.md)"
+  if [ -z "$(systemctl list-unit-files --no-legend "danaco-nexus-one@.service" 2>/dev/null)" ]; then
+    mow "ODMOWA: nie ma jednostki danaco-nexus-one@.service (instalacja etapu: $wersja/$NEXUS_ONE_STOS/README.md)"
     exit 1
   fi
   if [ ! -f "$wersja/$NEXUS_ONE_STOS/obrazy.id" ] || [ ! -f "$wersja/$NEXUS_ONE_STOS/obrazy.env" ]; then

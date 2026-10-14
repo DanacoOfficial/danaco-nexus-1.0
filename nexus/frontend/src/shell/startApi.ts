@@ -29,6 +29,12 @@ export interface Device {
   kind: ConnectedKind;
   created_at: string;
   last_used_at: string | null;
+  /** Termin ważności klucza; brak, gdy instalacja wydaje klucze bez terminu. */
+  expires_at?: string | null;
+  /** Termin klucza minął — serwer odrzuca go kodem 401, trzeba wydać nowy. */
+  expired?: boolean;
+  /** Zakresy klucza (np. „czat”, „rozszerzenie”). */
+  scope?: string[];
   revoked: boolean;
   /** Cofnięcie wyloguje też okno aplikacji, które założyło klucz (telefon, Nexus Desktop). */
   wylogowuje_okno?: boolean;
@@ -59,6 +65,7 @@ export const startApi = {
   // więc jego cofnięcie nie wyloguje przeglądarki, która go wydała.
   createDevice: (name: string, kind: DeviceKind) =>
     apiRequest<Device & { kind: DeviceKind; token: string }>("POST", "/api/urzadzenia", { name, kind, dla_innego_urzadzenia: true }),
+  nexusOne: () => apiRequest<{ polaczony: boolean }>("GET", "/api/urzadzenia/nexus-one"),
   revokeDevice: (id: string) => apiRequest<{ ok: boolean }>("DELETE", `/api/urzadzenia/${id}`),
 };
 

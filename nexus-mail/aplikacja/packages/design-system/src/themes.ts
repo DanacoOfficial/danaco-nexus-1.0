@@ -24,12 +24,22 @@ export interface ContrastRequirement {
 const TEXT_ROLES = ['primary', 'secondary', 'tertiary', 'accent', 'danger', 'success', 'warning'] as const;
 const BACKGROUNDS = ['canvas', 'surface', 'raised', 'subtle', 'selected', 'hover'] as const;
 
+/** Status roles also have a subtle background (`bg.<role>Subtle`) for badges and toasts. */
+const STATUS_ROLES = ['danger', 'success', 'warning'] as const;
+
 /** Every text role must be readable on every background a component can place it on. */
 export const CONTRAST_REQUIREMENTS: readonly ContrastRequirement[] = [
   ...TEXT_ROLES.flatMap((role) =>
     BACKGROUNDS.map((background) => ({
       foreground: `theme.text.${role}`,
       background: `theme.bg.${background}`,
+      minimum: WCAG_AA_TEXT,
+    })),
+  ),
+  ...STATUS_ROLES.flatMap((role) =>
+    ['primary', role].map((text) => ({
+      foreground: `theme.text.${text}`,
+      background: `theme.bg.${role}Subtle`,
       minimum: WCAG_AA_TEXT,
     })),
   ),

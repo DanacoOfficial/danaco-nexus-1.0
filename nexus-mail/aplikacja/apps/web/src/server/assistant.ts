@@ -1,6 +1,25 @@
 import { crossSiteRejected, type OidcClient, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
 
-const TASKS = new Set(['summarize', 'reply', 'event', 'ask']);
+const TASKS = new Set([
+  'summarize',
+  'reply',
+  'event',
+  'ask',
+  'ask_mailbox',
+  'tone',
+  'translate',
+  'quick_replies',
+  'classify',
+  'create_task',
+  'set_reminder',
+  'digest',
+  'agenda',
+  'find_slot',
+  'reschedule',
+  'compose_help',
+  'improve',
+  'shorten',
+]);
 
 export interface AssistantProxyContext {
   sessions: SessionStore;

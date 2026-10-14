@@ -1,100 +1,58 @@
 /**
- * Subscription plans and their limits. Shared by every service: Account sells them, Cloud and
- * the assistant enforce them from the `plan` claim of the access token (no extra round trip).
+ * Plans of Nexus Home and what they mean for Sync. Plans are defined and sold only by Nexus Home
+ * (`KATALOG` of Home, accounts contract); Sync reads the plan code from `GET /api/dostep/ja` and the
+ * limits it enforces (`synchronizacja`, `wersjonowanie`) from the same answer. The table below is the
+ * fallback for an answer without `limity`; it repeats the catalog of Home and changes with it.
  */
-export type PlanId = 'free' | 'plus' | 'pro' | 'business';
+export type PlanId = 'free' | 'standard' | 'premium' | 'professional' | 'ultra' | 'bez_limitu';
 
 export interface PlanLimits {
-  /** Nexus Cloud storage quota in bytes. */
-  cloudQuotaBytes: number;
-  /** Largest single upload in bytes. */
-  maxUploadBytes: number;
-  /** File versions kept per file. */
-  fileVersions: number;
-  /** Days a deleted file stays in the trash. */
-  trashRetentionDays: number;
-  /** Assistant tokens per calendar month on Nexus-hosted models. */
-  assistantMonthlyTokens: number;
-  /** Assistant requests per minute. */
-  assistantRequestsPerMinute: number;
-  /** Signed-in browsers/devices. */
-  devices: number;
-  /** Organisation single sign-on. */
-  sso: boolean;
+  /** File synchronisation with the computer (Nexus Cloud); browser Sync does not depend on it. */
+  synchronizacja: boolean;
+  /** File versions kept by the cloud of Nexus. */
+  wersjonowanie: boolean;
 }
 
-export interface Plan {
-  id: PlanId;
-  name: string;
-  monthlyPriceEurCents: number;
-  limits: PlanLimits;
-}
+export const PLAN_IDS: readonly PlanId[] = [
+  'free',
+  'standard',
+  'premium',
+  'professional',
+  'ultra',
+  'bez_limitu',
+];
 
-const GB = 1024 ** 3;
+const NONE: PlanLimits = { synchronizacja: false, wersjonowanie: false };
+const FULL: PlanLimits = { synchronizacja: true, wersjonowanie: true };
 
-export const PLANS: Record<PlanId, Plan> = {
-  free: {
-    id: 'free',
-    name: 'Free',
-    monthlyPriceEurCents: 0,
-    limits: {
-      cloudQuotaBytes: 5 * GB,
-      maxUploadBytes: 2 * GB,
-      fileVersions: 10,
-      trashRetentionDays: 30,
-      assistantMonthlyTokens: 100_000,
-      assistantRequestsPerMinute: 10,
-      devices: 5,
-      sso: false,
-    },
-  },
-  plus: {
-    id: 'plus',
-    name: 'Plus',
-    monthlyPriceEurCents: 399,
-    limits: {
-      cloudQuotaBytes: 100 * GB,
-      maxUploadBytes: 20 * GB,
-      fileVersions: 50,
-      trashRetentionDays: 30,
-      assistantMonthlyTokens: 2_000_000,
-      assistantRequestsPerMinute: 30,
-      devices: 10,
-      sso: false,
-    },
-  },
-  pro: {
-    id: 'pro',
-    name: 'Pro',
-    monthlyPriceEurCents: 999,
-    limits: {
-      cloudQuotaBytes: 1024 * GB,
-      maxUploadBytes: 50 * GB,
-      fileVersions: 100,
-      trashRetentionDays: 60,
-      assistantMonthlyTokens: 10_000_000,
-      assistantRequestsPerMinute: 60,
-      devices: 25,
-      sso: false,
-    },
-  },
-  business: {
-    id: 'business',
-    name: 'Business',
-    monthlyPriceEurCents: 1499,
-    limits: {
-      cloudQuotaBytes: 1024 * GB,
-      maxUploadBytes: 50 * GB,
-      fileVersions: 100,
-      trashRetentionDays: 90,
-      assistantMonthlyTokens: 10_000_000,
-      assistantRequestsPerMinute: 60,
-      devices: 50,
-      sso: true,
-    },
-  },
+export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
+  free: NONE,
+  standard: NONE,
+  premium: NONE,
+  professional: FULL,
+  ultra: FULL,
+  bez_limitu: FULL,
 };
 
-export function planLimits(plan: string): PlanLimits {
-  return (PLANS[plan as PlanId] ?? PLANS.free).limits;
+/** Plan code of Home; an absent or unknown plan (Home sends `null` below the paid agent plans) is `free`. */
+export function planId(plan: string | null | undefined): PlanId {
+  return PLAN_IDS.find((id) => id === plan) ?? 'free';
+}
+
+/**
+ * Limits of a plan: the `limity` map of Home's answer when it has the two keys, otherwise the
+ * catalog table. Home sends the limits as 0 and 1.
+ */
+export function planLimits(
+  plan: string | null | undefined,
+  fromHome?: Record<string, number> | null,
+): PlanLimits {
+  const known = PLAN_LIMITS[planId(plan)];
+  if (!fromHome) return known;
+  return {
+    synchronizacja:
+      fromHome.synchronizacja === undefined ? known.synchronizacja : fromHome.synchronizacja > 0,
+    wersjonowanie:
+      fromHome.wersjonowanie === undefined ? known.wersjonowanie : fromHome.wersjonowanie > 0,
+  };
 }

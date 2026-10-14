@@ -1,0 +1,44 @@
+# sync/apps/api/src/oauth — OAuth fasady Gaia
+
+|               |                                                                                                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Produkt**   | Nexus One                                                                                                                                                                                          |
+| **Rodzaj**    | Przeglądarka internetowa z asystentem Nexus                                                                                                                                                        |
+| **Opis**      | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o.                                                                                                                                                                    |
+| **Twórca**    | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz)                                                                                                                                              |
+| **Wersja**    | 1.0                                                                                                                                                                                                |
+| **Status**    | Deweloperski                                                                                                                                                                                       |
+| **Data**      | 2026-10-12                                                                                                                                                                                         |
+
+## Cel
+
+Punkty końcowe, których oczekuje Chromium od Gaia. Token endpoint przyjmuje wyłącznie wymianę tokenu (`token-exchange`, RFC 8693) i odnowienie (`refresh_token`); przeglądarka wymienia token Nexus Home na sesję Sync
+([Konta wyłącznie w Nexus Home](../../../../../docs/adr/0051-accounts-only-in-nexus-home.md), [Logowanie OIDC Nexus w przeglądarce](../../../../../docs/adr/0045-nexus-oidc-in-the-browser.md)).
+
+## Kto korzysta
+
+Przeglądarka Nexus One (przez bramę) i dewelopersi usług konta.
+
+## Wykaz
+
+| Plik/katalog                    | Rola                                                  | Kto tworzy | Trwały |
+| ------------------------------- | ----------------------------------------------------- | ---------- | ------ |
+| `README.md`                     | ten wykaz                                             | człowiek   | tak    |
+| `oauth.controller.ts`           | trasy OAuth i Gaia                                    | człowiek   | tak    |
+| `oauth.service.ts`              | wymiana tokenu, zakresy sesji i możliwości konta Gaia | człowiek   | tak    |
+| `backchannel-logout.service.ts` | przyjęcie wylogowania zgłoszonego przez Home          | człowiek   | tak    |
+
+## Sprzątanie
+
+Katalog nie zawiera plików tymczasowych.
+
+---
+
+_Koniec dokumentu. sync/apps/api/src/oauth — OAuth fasady Gaia — Nawigacja, wersja 1.0, 2026-10-12._
+
+---
+
+_Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski_
+_© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz._
+_Warunki korzystania: [Licencja produktu](../../../../../LICENSE). Kontakt: support@danaco-group.pl_

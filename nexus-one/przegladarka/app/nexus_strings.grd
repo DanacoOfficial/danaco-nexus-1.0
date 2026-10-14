@@ -138,6 +138,9 @@
       <message name="IDS_NEXUS_WEBUI_SIGNED_OUT" desc="Message shown when the feature needs a signed-in Nexus account.">
         Sign in to your Nexus account to use this feature.
       </message>
+      <message name="IDS_NEXUS_WEBUI_PDF_TOO_LARGE" desc="Message shown when the open PDF is too large to hand to Nexus.">
+        This PDF is larger than 20 MB. Download it and add it from the Cloud panel instead.
+      </message>
       <message name="IDS_NEXUS_WEBUI_SIGN_IN" desc="Button that starts signing in to a Nexus account.">
         Sign in
       </message>
@@ -255,8 +258,47 @@
       <message name="IDS_NEXUS_NEWTAB_SEARCH_BUTTON" desc="Button that runs the search on the new tab page.">
         Search
       </message>
-      <message name="IDS_NEXUS_CLOUD_BACKUP" desc="Button that saves a backup of the profile&#x27;s Nexus data to the open Cloud folder.">
-        Back up profile
+      <message name="IDS_NEXUS_BACKUP_TITLE" desc="Heading of the profile backup card on the settings page.">
+        Profile backup
+      </message>
+      <message name="IDS_NEXUS_BACKUP_HINT" desc="Explains what the profile backup contains and that it is encrypted.">
+        Collections with notes, workspaces, theme and profile kind in a file encrypted with your password. Bookmarks, passwords and history stay in Sync.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_PASSWORD" desc="Label of the field with the backup password.">
+        Backup password
+      </message>
+      <message name="IDS_NEXUS_BACKUP_PASSWORD_REPEAT" desc="Label of the field that repeats the backup password when saving.">
+        Repeat password
+      </message>
+      <message name="IDS_NEXUS_BACKUP_PASSWORD_HINT" desc="Warns that a lost backup password cannot be recovered.">
+        At least 12 characters. Nexus cannot recover a lost password, and without it the file cannot be opened.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_EXPORT" desc="Button that saves an encrypted backup file.">
+        Save backup
+      </message>
+      <message name="IDS_NEXUS_BACKUP_IMPORT" desc="Button that restores the profile from a backup file.">
+        Restore from file
+      </message>
+      <message name="IDS_NEXUS_BACKUP_PASSWORD_SHORT" desc="Error shown when the backup password is too short.">
+        The password needs at least 12 characters.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_PASSWORD_MISMATCH" desc="Error shown when the two backup passwords differ.">
+        The passwords differ.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_WRONG_PASSWORD" desc="Error shown when a backup cannot be decrypted.">
+        Wrong password or damaged file.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_INVALID" desc="Error shown when the chosen file is not a Nexus One backup.">
+        This is not a Nexus One backup.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_SAVED" desc="Confirmation after a backup file was saved.">
+        Backup saved.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_RESTORED" desc="Confirmation after a restore; $1 is the number of collections, $2 the number of workspaces.">
+        Restored: <ph name="VALUE_1">$1<ex>example</ex></ph> collections, <ph name="VALUE_2">$2<ex>example</ex></ph> workspaces.
+      </message>
+      <message name="IDS_NEXUS_BACKUP_PROFILE_KEPT" desc="Note shown after a restore when the profile kind could not be changed.">
+        The profile kind was left as it is.
       </message>
       <message name="IDS_NEXUS_CLOUD_DOWNLOADS" desc="Heading of the recent downloads list in the Cloud panel.">
         Recent downloads
@@ -267,7 +309,7 @@
       <message name="IDS_NEXUS_SETTINGS_TITLE" desc="Heading of the Nexus settings page.">
         Nexus settings
       </message>
-      <message name="IDS_NEXUS_SETTINGS_MANAGE_ACCOUNT" desc="Opens the Nexus Account portal.">
+      <message name="IDS_NEXUS_SETTINGS_MANAGE_ACCOUNT" desc="Opens the account panel of Nexus Home.">
         Manage account
       </message>
       <message name="IDS_NEXUS_SETTINGS_PROFILE" desc="Heading of the profile kind on the settings page.">
@@ -283,7 +325,13 @@
         Nexus account
       </message>
       <message name="IDS_NEXUS_WELCOME_ACCOUNT_HINT" desc="Explains what signing in gives on the first-run page.">
-        Sign in to sync bookmarks, passwords and collections and to use Cloud and the assistant.
+        Sign in with your Nexus account (the @nexus.mail.pl address) to sync bookmarks, passwords and collections and to use Cloud and the assistant.
+      </message>
+      <message name="IDS_NEXUS_WELCOME_ACCOUNT_NOTE" desc="Tells where the account is created: the browser has no registration of its own, Nexus Home does it.">
+        No account yet? You create it in Nexus Home: the @nexus.mail.pl address is your account, your mailbox and your browser account.
+      </message>
+      <message name="IDS_NEXUS_WELCOME_CREATE_ACCOUNT" desc="Button that opens the registration page of Nexus Home.">
+        Create account
       </message>
       <message name="IDS_NEXUS_WELCOME_SIGNED_IN" desc="Shown on the first-run page when an account is signed in.">
         You are signed in.
@@ -301,7 +349,7 @@
         Family — for a child, filtered by a parent
       </message>
       <message name="IDS_NEXUS_WELCOME_PROFILE_LOCKED" desc="Shown when the profile kind is managed and cannot be changed here.">
-        This profile is managed; its kind is changed in Nexus Account.
+        This profile is managed; its kind is changed in Nexus Home.
       </message>
       <message name="IDS_NEXUS_WELCOME_START" desc="Button that finishes the first-run page.">
         Start browsing
@@ -347,6 +395,15 @@
       </message>
       <message name="IDS_NEXUS_NEWTAB_NO_OPEN_TABS" desc="Message on the new tab page when the user asks about open tabs but none shows a web page.">
         No tab in this window shows a web page. Open the pages you want to ask about first.
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_COLLECTION_PAGES" desc="Kind of items in a collection on the new tab card, as on the mock-up (&quot;pages, notes&quot;).">
+        pages
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_COLLECTION_NOTES" desc="Kind of items in a collection on the new tab card, as on the mock-up (&quot;pages, notes&quot;).">
+        notes
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_WORKSPACE_SYNCED" desc="Added to the tab count of a workspace on the new tab card when Sync is up to date (workspaces travel with Sync), as on the mock-up.">
+        synced
       </message>
       <message name="IDS_NEXUS_NEWTAB_CONVERSATION" desc="Accessible name of the conversation with the assistant on the new tab page.">
         Conversation with Nexus
@@ -400,7 +457,7 @@
         This site may be dangerous
       </message>
       <message name="IDS_NEXUS_PROTECTION_BLOCKED_BODY" desc="Text of the page shown instead of a dangerous site; $1 is its host name.">
-        Nexus One blocked <ph name="VALUE_1">$1<ex>example</ex></ph>: it is on open lists of sites that spread malware or steal passwords and payment details. Go back or close this tab.
+        Nexus One blocked <ph name="VALUE_1">$1<ex>example</ex></ph>: it is on open lists of sites that spread malware or steal passwords and payment details.
       </message>
       <message name="IDS_NEXUS_PROTECTION_TITLE" desc="Heading of the protection setting.">
         Protection against dangerous sites
@@ -758,6 +815,192 @@
       </message>
       <message name="IDS_NEXUS_PROTECTION_GOOGLE_UNAVAILABLE" desc="Shown when the build has no Google API key, so Google Safe Browsing cannot be turned on.">
         Not available in this version: it needs a Google API key.
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_LEAD" desc="Line under the title of the Nexus settings page.">
+        Account, plan, sync and the look of Nexus One in one place.
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_SECTIONS" desc="Accessible name of the list of sections on the Nexus settings page.">
+        Settings sections
+      </message>
+      <message name="IDS_NEXUS_PLAN_TITLE" desc="Settings section with the plan of the Nexus account and the credit balance.">
+        Plan and credits
+      </message>
+      <message name="IDS_NEXUS_PLAN_LEAD" desc="Line under the heading of the plan section.">
+        The assistant and Nexus Cloud work on the plan of your Nexus account.
+      </message>
+      <message name="IDS_NEXUS_PLAN_NAME" desc="Label of the name of the plan in settings.">
+        Plan
+      </message>
+      <message name="IDS_NEXUS_PLAN_ACTIVE" desc="Status of an active paid plan.">
+        Active
+      </message>
+      <message name="IDS_NEXUS_PLAN_NONE" desc="Status of an account without an active paid plan.">
+        No plan
+      </message>
+      <message name="IDS_NEXUS_PLAN_NONE_HINT" desc="Explains what an account without a plan cannot use.">
+        The assistant and Nexus Cloud need an active plan. You can keep browsing without one.
+      </message>
+      <message name="IDS_NEXUS_PLAN_BUY" desc="Button that opens the page where a plan is bought.">
+        Choose a plan
+      </message>
+      <message name="IDS_NEXUS_PLAN_MANAGE" desc="Button that opens the plan settings of the account in Nexus.">
+        Manage plan
+      </message>
+      <message name="IDS_NEXUS_PLAN_CREDITS" desc="Label of the credit balance of the plan.">
+        Credits left
+      </message>
+      <message name="IDS_NEXUS_PLAN_INCLUDED" desc="A service is part of the plan.">
+        Included
+      </message>
+      <message name="IDS_NEXUS_PLAN_NOT_INCLUDED" desc="A service is not part of the plan.">
+        Not included
+      </message>
+      <message name="IDS_NEXUS_PLAN_UNAVAILABLE" desc="Shown when the plan of the account could not be read.">
+        Cannot read the plan right now. Check your connection and try again.
+      </message>
+      <message name="IDS_NEXUS_SYNC_TITLE" desc="Settings section with the state of Chromium Sync.">
+        Sync
+      </message>
+      <message name="IDS_NEXUS_SYNC_LEAD" desc="Line under the heading of the sync section.">
+        Bookmarks, passwords, open tabs and settings follow your Nexus account to every device.
+      </message>
+      <message name="IDS_NEXUS_SYNC_STATE" desc="Label of the sync state in settings.">
+        State
+      </message>
+      <message name="IDS_NEXUS_SYNC_OFF" desc="Sync state: turned off.">
+        Off
+      </message>
+      <message name="IDS_NEXUS_SYNC_STARTING" desc="Sync state: starting.">
+        Starting
+      </message>
+      <message name="IDS_NEXUS_SYNC_ACTIVE" desc="Sync state: everything is up to date.">
+        Up to date
+      </message>
+      <message name="IDS_NEXUS_SYNC_PAUSED" desc="Sync state: paused.">
+        Paused
+      </message>
+      <message name="IDS_NEXUS_SYNC_ERROR" desc="Sync state: an error needs the user&#x27;s attention.">
+        Needs attention
+      </message>
+      <message name="IDS_NEXUS_SYNC_MANAGE" desc="Button that opens the browser&#x27;s sync settings.">
+        Choose what to sync
+      </message>
+      <message name="IDS_NEXUS_SYNC_SIGNED_OUT" desc="Shown in the sync section without a signed-in account.">
+        Sign in to your Nexus account to turn on sync.
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_ASSISTANT" desc="Settings section about the assistant.">
+        Assistant
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_ASSISTANT_LEAD" desc="Line under the heading of the assistant section.">
+        The same assistant as in the Nexus app: one history, one set of files, one knowledge of your account.
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_MODELS" desc="Label of the row that says who chooses the language model.">
+        Models
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_MODELS_NOTE" desc="Explains that the model is chosen by Nexus, not in the browser.">
+        Nexus chooses the model for each task; there is nothing to set in the browser.
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_CONVERSATIONS" desc="Label of the row about where conversations are kept.">
+        Conversation history
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_CONVERSATIONS_NOTE" desc="Explains where conversations are kept and what incognito does.">
+        Kept in Nexus and visible in the app. Incognito conversations are deleted when you close them.
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_OPEN_NEXUS" desc="Button that opens the Nexus web app.">
+        Open Nexus
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_LANGUAGE" desc="Settings section about the interface language.">
+        Language
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_LANGUAGE_LEAD" desc="Explains that Nexus One follows the language of the browser.">
+        Nexus One uses the language of the browser. Change it in the browser's language settings.
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_LANGUAGE_CURRENT" desc="Label of the current interface language.">
+        Interface language
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_LANGUAGE_CHANGE" desc="Button that opens the browser&#x27;s language settings.">
+        Language settings
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_VERSION" desc="Settings section with the version of the browser and its updates.">
+        Version and updates
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_VERSION_NUMBER" desc="Label of the version number of the browser.">
+        Version
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_UPDATES_PACKAGES" desc="How Nexus One is updated on Linux.">
+        Updates arrive with the other updates of your system, from the Nexus One package repository.
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_UPDATES_AUTOMATIC" desc="How Nexus One is updated on Windows.">
+        Nexus One updates itself in the background. A new version starts the next time you open the browser.
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_UPDATES_CHECK" desc="Button that opens the browser&#x27;s About page, which checks for updates.">
+        Check for updates
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_ABOUT" desc="Button that opens the browser&#x27;s About page.">
+        About Nexus One
+      </message>
+      <message name="IDS_NEXUS_APPEARANCE_LEAD" desc="Explains how the theme is chosen.">
+        Light or dark follows your system. Here you choose which dark theme to use.
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_WARNING_BACK" desc="Button of the warning page that leaves the dangerous site.">
+        Go back
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_WARNING_PROCEED" desc="Button of the warning page that opens the site anyway.">
+        Continue anyway
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_WARNING_PROCEED_HINT" desc="Explains the exception made by Continue anyway; $1 is the site&#x27;s host.">
+        Only if you trust the site. The exception for <ph name="VALUE_1">$1<ex>example</ex></ph> lasts until you close the browser.
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_WARNING_REPORT" desc="Link of the warning page for reporting a site wrongly put on the list.">
+        Report a mistake
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_WARNING_LIST" desc="Name of the list a blocked site was found on, shown as a detail of the warning.">
+        Open threat list
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_WARNING_REPORTED" desc="Shown after a report of a wrongly listed site was sent.">
+        Thank you. We will check whether the site is on the list by mistake.
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_WARNING_REPORT_FAILED" desc="Shown when the report of a wrongly listed site could not be sent.">
+        The report could not be sent. Try again later.
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_WARNING_NO_SITE" desc="Shown when the warning page is opened without a blocked site.">
+        This page opens when Nexus One blocks a dangerous site.
+      </message>
+      <message name="IDS_NEXUS_ACCESS_BLOCKED_TITLE" desc="Title of the page shown instead of an address when the hours of access set by a parent are closed.">
+        Browsing is closed for now
+      </message>
+      <message name="IDS_NEXUS_ACCESS_BLOCKED_BODY" desc="Explains why pages do not open: the parent set the hours of access.">
+        A parent set the hours in which you can open pages in Nexus One. Come back when they start.
+      </message>
+      <message name="IDS_NEXUS_ACCESS_BLOCKED_NEXT" desc="Time when pages open again, shown on the page of the closed hours; $1 is a day of the week and a time.">
+        Opens again: <ph name="VALUE_1">$1<ex>example</ex></ph>
+      </message>
+      <message name="IDS_NEXUS_ACCESS_BLOCKED_NO_TIME" desc="Shown when the page of the closed hours has no time of the next opening.">
+        This page opens when the hours of access set by a parent are closed.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_UPLOADING" desc="Shown while a file or an open PDF is being put in Nexus Cloud for the assistant.">
+        Handing the document to Nexus
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_REMEMBER" desc="Button that sends the open page to Nexus to be kept in the user&#x27;s knowledge base.">
+        Remember in Nexus
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_REMEMBER_PROMPT" desc="Request sent to Nexus together with the open page.">
+        Save this page to my knowledge base and confirm briefly.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SAVE_TO_FILES" desc="Button that saves the open page as a file in Nexus Cloud.">
+        Save page in Files
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_ADD_TO_CALENDAR" desc="Button that opens the Nexus calendar with a new event about the open page.">
+        Add to calendar
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_OPEN_IN_NEXUS" desc="Button that opens the current conversation in the Nexus app.">
+        Open in Nexus
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_PAGE_TASKS" desc="Heading of the assistant&#x27;s buttons that work on the open page.">
+        On this page
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SEND_TO_NEXUS" desc="Heading of the assistant&#x27;s buttons that hand the open page to other Nexus apps.">
+        Hand over to Nexus
       </message>
     </messages>
   </release>

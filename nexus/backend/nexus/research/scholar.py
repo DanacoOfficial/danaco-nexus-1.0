@@ -405,7 +405,8 @@ def _arxiv_text(client: httpx.Client, params: dict[str, Any]) -> str:
         f"{ARXIV}?{urlencode(params, safe=':[]')}", headers={"User-Agent": USER_AGENT}
     )
     try:
-        with urllib.request.urlopen(request, timeout=25) as response:
+        # Adres to stała ``ARXIV`` (https); schemat file: ani własny nie wchodzi z danych użytkownika.
+        with urllib.request.urlopen(request, timeout=25) as response:  # nosec B310
             # Czytamy z zapasem jednego bajta ponad limit: gdy odpowiedź jest dłuższa,
             # wiadomo to od razu i nie wciągamy jej dalej do pamięci. Bez limitu obca
             # brama mogła oddać dowolnie duży dokument (odpowiedź arXiv dla setki prac

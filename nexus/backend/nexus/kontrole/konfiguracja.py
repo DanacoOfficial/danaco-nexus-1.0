@@ -1,10 +1,11 @@
 """Kontrola „pliki konfiguracji”: w katalogu konfiguracji etapu tylko pliki z wykazu.
 
 Ręczne kopie przed zmianą (``nexus.env.przed-…``, ``home-klucz-aplikacji.przed-…``) zostają w katalogu
-na zawsze: nie obejmuje ich kopia zapasowa (część należy do roota), a stara wartość sekretu leży
-obok nowej. Kopią konfiguracji jest kopia zapasowa (``sekrety.tar.zst``), a nie przyrostek nazwy.
+na zawsze: część należy do roota, a stara wartość sekretu leży obok nowej. Wymiana sekretu nie
+zostawia kopii w katalogu konfiguracji — opisuje ją ``ROTACJA-SEKRETOW.md``.
 Wykaz odpowiada tabelom ``repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md`` — nowy plik
-konfiguracji dopisuje się do obu miejsc.
+konfiguracji dopisuje się do obu miejsc. W układzie projektu sekrety (klucze, tokeny, ``*.env``) są w katalogu
+sekretów etapu, więc wykaz config/ obejmuje tylko pliki bez sekretów.
 """
 
 from __future__ import annotations
@@ -19,10 +20,18 @@ if TYPE_CHECKING:
     from nexus.config import Settings
 
 NAZWA = "pliki konfiguracji"
+#: Układ projektu (``environments/<production|staging>/nexus/config``): w config/ zostają tylko pliki bez
+#: sekretów (konfiguracja usług z szablonów, publiczny assetlinks.json). Pliki ``*.env`` i pojedyncze sekrety
+#: leżą w katalogu sekretów etapu (``nexus.uklad.katalog_sekretow``) i nie należą do tego wykazu.
 WYKAZ: dict[str, frozenset[str]] = {
+    "produkcja": frozenset({"assetlinks.json", "chmura", "postgres", "qdrant", "valkey"}),
+    "przedsionek": frozenset({"assetlinks.json", "chmura"}),
+}
+#: Poprzedni układ (``nexus/<etap>/konfiguracja``): klucze i pliki środowiska leżą jeszcze w konfiguracji.
+WYKAZ_POPRZEDNI: dict[str, frozenset[str]] = {
     "produkcja": frozenset(
         {
-            "android-keystore",
+            "assetlinks.json",
             "chmura",
             "chmura-sso-sekret",
             "chmura-token",
@@ -46,6 +55,7 @@ WYKAZ: dict[str, frozenset[str]] = {
     ),
     "przedsionek": frozenset(
         {
+            "assetlinks.json",
             "chmura",
             "chmura-sso-sekret",
             "chmura-token",
@@ -68,18 +78,19 @@ def sprawdz(settings: Settings, katalog: Path | None = None) -> Check:
     if uklad is None or uklad.etap not in WYKAZ:
         return Check(NAZWA, True, "układ bez etapów produkcja/przedsionek — nie dotyczy")
     etap = uklad.etap
+    wykaz = WYKAZ if uklad.nowy else WYKAZ_POPRZEDNI
     katalog = uklad.konfiguracja if katalog is None else katalog
     try:
         nazwy = sorted(p.name for p in katalog.iterdir())
     except OSError as blad:
         return Check(NAZWA, False, f"{katalog}: {blad.__class__.__name__}")
-    obce = [nazwa for nazwa in nazwy if nazwa not in WYKAZ[etap]]
+    obce = [nazwa for nazwa in nazwy if nazwa not in wykaz[etap]]
     if obce:
         return Check(
             NAZWA,
             True,
-            f"{katalog}: spoza wykazu — {', '.join(obce)} (kopia konfiguracji to kopia zapasowa, "
-            "nie przyrostek nazwy; repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md)",
+            f"{katalog}: spoza wykazu — {', '.join(obce)} (przyrostek nazwy nie jest "
+            "sposobem na kopię; repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md)",
             ostrzezenie=True,
         )
     return Check(NAZWA, True, f"{katalog}: {len(nazwy)} pozycji, wszystkie z wykazu")

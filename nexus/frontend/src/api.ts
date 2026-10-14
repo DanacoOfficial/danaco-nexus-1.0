@@ -4,6 +4,7 @@ import { adresLogowania } from "./kontoHome";
 import { BRAK_POLACZENIA, czyBladSieci, komunikatHttp, zglosSiec } from "./bledy";
 import { odpowiedzBrakuSrodkow, oznaczBrakSrodkow } from "./platnosci/brakSrodkow";
 import { fetchEventStream } from "./shell/sse";
+import { EVENT_TYPES, FINAL_EVENTS } from "./zdarzeniaSse";
 
 export interface FileInfo {
   id: string;
@@ -99,14 +100,40 @@ export interface WyslanaWiadomosc {
   dolaczona?: boolean;
 }
 
+/**
+ * Stan stronicowania historii: `najstarszy` to numer najstarszej wiadomości w odpowiedzi (kursor
+ * do prośby o poprzednią stronę), `ma_wiecej` — czy przed nią są jeszcze starsze.
+ */
+export interface HistoriaRozmowy {
+  ma_wiecej: boolean;
+  najstarszy: number | null;
+}
+
 export interface ConversationDetail {
   id: string;
   title: string;
   turns: Turn[];
   files: FileInfo[];
   active_run: { id: string; status: string } | null;
+  /** Brak u serwera sprzed stronicowania: wtedy tury są kompletne. */
+  historia?: HistoriaRozmowy;
   incognito?: boolean;
   incognito_bezczynnosc_min?: number;
+}
+
+/** Wielkość strony listy rozmów; odświeżenie listy prosi o tyle, ile użytkownik już wczytał. */
+export const STRONA_LISTY_ROZMOW = 100;
+
+/** Kursor listy rozmów: czas ostatniej zmiany i identyfikator ostatniej wczytanej pozycji. */
+export interface KursorListy {
+  przedCzas: string;
+  przedId: string;
+}
+
+/** Parametry prośby o historię: `przed` – poprzednia strona, `od` – wszystko od wskazanej wiadomości. */
+export interface OpcjeHistorii {
+  przed?: number;
+  od?: number;
 }
 
 export class ApiError extends Error {
@@ -247,10 +274,27 @@ export const api = {
   me: () => request<{ username: string; cloud_url?: string }>("GET", "/api/auth/me"),
   /** `wyloguj` to adres wylogowania w Nexus Home (pusty dla administratora bez Home). */
   logout: () => request<{ ok: boolean; wyloguj: string }>("POST", "/api/auth/logout"),
-  conversations: () => request<ConversationSummary[]>("GET", "/api/conversations"),
+  /** Strona listy rozmów od najnowszej; kolejną daje kursor z ostatniej pozycji poprzedniej. */
+  conversations: (limit = STRONA_LISTY_ROZMOW, kursor?: KursorListy) => {
+    // Pierwsza strona w domyślnym rozmiarze to zwykły adres listy, bez zapytania.
+    const parametry = new URLSearchParams();
+    if (limit !== STRONA_LISTY_ROZMOW) parametry.set("limit", String(limit));
+    if (kursor) {
+      parametry.set("przed_czas", kursor.przedCzas);
+      parametry.set("przed_id", kursor.przedId);
+    }
+    const zapytanie = parametry.toString();
+    return request<ConversationSummary[]>("GET", `/api/conversations${zapytanie ? `?${zapytanie}` : ""}`);
+  },
   createConversation: (opcje: { incognito?: boolean } = {}) =>
     request<ConversationSummary>("POST", "/api/conversations", opcje.incognito ? { incognito: true } : {}),
-  conversation: (id: string) => request<ConversationDetail>("GET", `/api/conversations/${id}`),
+  conversation: (id: string, opcje: OpcjeHistorii = {}) => {
+    const parametry = new URLSearchParams();
+    if (opcje.przed !== undefined) parametry.set("przed", String(opcje.przed));
+    if (opcje.od !== undefined) parametry.set("od", String(opcje.od));
+    const zapytanie = parametry.toString();
+    return request<ConversationDetail>("GET", `/api/conversations/${id}${zapytanie ? `?${zapytanie}` : ""}`);
+  },
   renameConversation: (id: string, title: string) =>
     request<{ id: string; title: string }>("PATCH", `/api/conversations/${id}`, { title }),
   deleteConversation: (id: string) => request<{ ok: boolean }>("DELETE", `/api/conversations/${id}`),
@@ -312,26 +356,9 @@ export interface RunEvent {
   data: Record<string, unknown>;
 }
 
-export const EVENT_TYPES = [
-  "run.started",
-  "text.block",
-  "text.delta",
-  "thinking.delta",
-  "tool.pending",
-  "tool.started",
-  "tool.progress",
-  "tool.finished",
-  "notice",
-  // Wiadomość dopisana w trakcie pracy i chwila, w której agent ją odebrał (nexus.dopiski).
-  "dopisek",
-  "dopisek.odebrany",
-  // Prośba agenta o zaznaczenie obiektu myszką (ask_user_selection).
-  "zaznaczenie",
-  "run.completed",
-  "run.failed",
-  "run.cancelled",
-];
-export const FINAL_EVENTS = new Set(["run.completed", "run.failed", "run.cancelled"]);
+// Typy zdarzeń pochodzą ze schematu narzedzia/zdarzenia-sse (jedno źródło dla serwera i klientów).
+export { EVENT_TYPES, FINAL_EVENTS } from "./zdarzeniaSse";
+export type { EventData, EventType } from "./zdarzeniaSse";
 
 /**
  * Komunikat śledzących zadanie, gdy strumień zdarzeń padł na dobre (`onFatal` inny niż 401).
@@ -359,7 +386,7 @@ export function subscribeRun(
   onEvent: (event: RunEvent) => void,
   options: SubscribeOptions = {},
 ): () => void {
-  const types = new Set(EVENT_TYPES);
+  const types = new Set<string>(EVENT_TYPES);
   const stop = fetchEventStream(`/api/runs/${runId}/events`, {
     headers: authHeaders(),
     credentials: deviceToken ? "omit" : "same-origin",

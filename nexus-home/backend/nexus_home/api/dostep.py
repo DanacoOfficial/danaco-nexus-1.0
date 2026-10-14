@@ -62,6 +62,22 @@ async def dostep_tokenu(request: Request, response: Response, aplikacja: str = "
     return ocena.jako_slownik()
 
 
+@router.get("/wyszukaj")
+async def wyszukaj_konto(request: Request, response: Response, email: str = "") -> dict[str, Any]:
+    """Konto o adresie ``email`` dla zaufanej usługi (klucz aplikacji): wyłącznie ``sub`` i stan konta.
+
+    Brak konta daje 404 bez rozróżnienia; trasa nie jest publiczna, więc nie ujawnia kont poza usługami.
+    """
+    _aplikacja(request, response)
+    adres = email.strip().lower()
+    if not adres or len(adres) > 320:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Podaj adres e-mail konta.")
+    konto = await dostep.znajdz_po_adresie(request.app.state.database, adres)
+    if konto is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie ma takiego konta.")
+    return {"sub": str(konto.id), "konto_aktywne": konto.active}
+
+
 @router.get("/konta/{konto_id}")
 async def dostep_konta(konto_id: str, request: Request, response: Response) -> dict[str, Any]:
     """Decyzja dla konta o identyfikatorze ``konto_id``; aplikacja wynika z klucza, którym pyta serwer."""

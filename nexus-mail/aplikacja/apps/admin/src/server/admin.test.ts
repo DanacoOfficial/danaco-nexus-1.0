@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto';
-import { type OidcClient, SESSION_COOKIE, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
+import { type OidcClient, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
+import { COOKIES } from './cookies';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { localeFromLanguage } from '../i18n/messages';
+import { localeFromAcceptLanguage } from '@nexus-mail/i18n';
 import { type AdminProxyContext, proxyAdmin } from './admin-proxy';
 import { AdminConfigSchema } from './config';
 import { admin } from './handlers';
@@ -67,6 +68,16 @@ describe('proxyAdmin', () => {
       empty.value,
     );
     expect(removed.status).toBe(204);
+    for (const dots of ['.', '..']) {
+      const escaped = context({}, new Response(null, { status: 204 }));
+      const response = await proxyAdmin(
+        new Request(`${ORIGIN}/api/admin/x`, { method: 'DELETE', headers: csrf }),
+        `organizations/${ORG}/admins/${dots}`,
+        escaped.value,
+      );
+      expect(response.status).toBe(404);
+      expect(escaped.fetchImpl).not.toHaveBeenCalled();
+    }
     const post = context({}, Response.json({ name: 'a.example' }, { status: 201 }));
     await proxyAdmin(
       new Request(`${ORIGIN}/api/admin/x`, { method: 'POST', headers: csrf, body: '{"name":"a.example"}' }),
@@ -125,11 +136,62 @@ describe('proxyAdmin', () => {
     expect(await reach('POST', 'organizations')).toBe(204);
     expect(await reach('DELETE', 'organizations')).toBe(404);
     expect(await reach('GET', `organizations/${ORG}/users/${user}/mailboxes`)).toBe(204);
+    expect(await reach('GET', `organizations/${ORG}/accounts/lookup`)).toBe(204);
+    expect(await reach('POST', `organizations/${ORG}/accounts/lookup`)).toBe(404);
+    expect(await reach('GET', `organizations/${ORG}/accounts`)).toBe(404);
     expect(await reach('GET', `users/${user}/mailboxes`)).toBe(404);
     expect(await reach('POST', `users/${user}/disable`)).toBe(404);
     expect(await reach('GET', `organizations/${ORG}/policy`)).toBe(404);
     expect(await reach('PUT', `organizations/${ORG}/policy`)).toBe(404);
     expect(await reach('PUT', `organizations/${ORG}/retention`)).toBe(204);
+    expect(await reach('PUT', `organizations/${ORG}/assistant-policy`)).toBe(404);
+    expect(await reach('GET', `organizations/${ORG}/assistant-policy`)).toBe(404);
+  });
+
+  it('allows the DNS wizard, reports, mailbox management and platform paths, and nothing around them', async () => {
+    const reach = async (method: string, path: string) =>
+      (
+        await proxyAdmin(
+          new Request(`${ORIGIN}/api/admin/x`, { method, headers: csrf }),
+          path,
+          context({}, new Response(null, { status: 204 })).value,
+        )
+      ).status;
+    const org = `organizations/${ORG}`;
+    const user = '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f';
+    expect(await reach('GET', `${org}/domains/a.example/dns`)).toBe(204);
+    expect(await reach('POST', `${org}/domains/a.example/verify`)).toBe(204);
+    expect(await reach('POST', `${org}/domains/a.example/dkim/rotate`)).toBe(204);
+    expect(await reach('DELETE', `${org}/domains/a.example`)).toBe(204);
+    expect(await reach('GET', `${org}/domains/a.example/reports/dmarc`)).toBe(204);
+    expect(await reach('GET', `${org}/domains/a.example/reports/tls`)).toBe(204);
+    expect(await reach('GET', `${org}/domains/a.example/reports/other`)).toBe(404);
+    expect(await reach('PUT', `${org}/domains/a.example/verify`)).toBe(404);
+    expect(await reach('DELETE', `${org}/domains/.../dns`)).toBe(404);
+    expect(await reach('GET', `${org}/domains/.a.example/dns`)).toBe(404);
+    // Sending limits, the quota, creating a personal mailbox and the account lookup no longer exist (ADR-0106, ADR-0107).
+    expect(await reach('GET', `${org}/limits`)).toBe(404);
+    expect(await reach('PUT', `${org}/limits`)).toBe(404);
+    expect(await reach('GET', 'mailboxes/m1/limits')).toBe(404);
+    expect(await reach('PUT', 'mailboxes/m1/limits')).toBe(404);
+    expect(await reach('PUT', 'mailboxes/m1/quota')).toBe(404);
+    expect(await reach('GET', `${org}/accounts/lookup`)).toBe(404);
+    expect(await reach('DELETE', 'mailboxes/m1')).toBe(204);
+    expect(await reach('DELETE', 'mailboxes/../x')).toBe(404);
+    expect(await reach('POST', `${org}/users/${user}/mailboxes`)).toBe(404);
+    expect(await reach('PUT', 'mailboxes/m1/suspended')).toBe(204);
+    expect(await reach('GET', 'platform/monitoring')).toBe(204);
+    expect(await reach('GET', 'platform/audit')).toBe(204);
+    expect(await reach('GET', 'platform/security-events')).toBe(204);
+    expect(await reach('POST', 'platform/security-events')).toBe(404);
+    expect(await reach('GET', 'platform/queue')).toBe(204);
+    expect(await reach('DELETE', 'platform/queue/q1')).toBe(204);
+    expect(await reach('GET', 'platform/admins')).toBe(204);
+    expect(await reach('PUT', 'platform/admins/ops')).toBe(204);
+    expect(await reach('DELETE', 'platform/admins/ops')).toBe(204);
+    expect(await reach('PUT', 'platform/admins/..')).toBe(404);
+    expect(await reach('POST', 'platform/queue')).toBe(404);
+    expect(await reach('GET', 'platform/secrets')).toBe(404);
   });
 
   it('refuses unknown paths, cross-site writes and missing sessions', async () => {
@@ -209,11 +271,12 @@ describe('runtime and handlers', () => {
         publicUrl: ORIGIN,
       },
       adminApiUrl: 'http://127.0.0.1:13004',
+      homeAccountUrl: 'https://home.example.com/konto',
       publicOrigin: ORIGIN,
       fetch: fetchImpl as typeof fetch,
     });
     const response = await admin(
-      new Request(`${ORIGIN}/api/admin/me`, { headers: { cookie: `${SESSION_COOKIE}=s9` } }),
+      new Request(`${ORIGIN}/api/admin/me`, { headers: { cookie: `${COOKIES.session}=s9` } }),
       'me',
     );
     expect(response.status).toBe(200);
@@ -238,6 +301,7 @@ describe('runtime and handlers', () => {
       expect(runtime()).toBe(first);
       expect(first.auth.scope).toBeUndefined();
       expect(first.publicOrigin).toBe(ORIGIN);
+      expect(first.homeAccountUrl).toBe('https://home.example.com/konto');
       (first.auth.sessions as unknown as { kv: { disconnect: () => void } }).kv.disconnect();
     } finally {
       process.env = environment;
@@ -245,9 +309,9 @@ describe('runtime and handlers', () => {
   });
 
   it('picks the interface language from the browser', () => {
-    expect(localeFromLanguage('en-GB,en;q=0.8')).toBe('en');
-    expect(localeFromLanguage('pl-PL')).toBe('pl');
-    expect(localeFromLanguage(null)).toBe('pl');
+    expect(localeFromAcceptLanguage('en-GB,en;q=0.8')).toBe('en');
+    expect(localeFromAcceptLanguage('pl-PL')).toBe('pl');
+    expect(localeFromAcceptLanguage(null)).toBe('pl');
   });
 
   it('keeps administrator sessions short', () => {

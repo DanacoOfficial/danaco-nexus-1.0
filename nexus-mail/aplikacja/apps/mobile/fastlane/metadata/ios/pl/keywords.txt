@@ -1,0 +1,1 @@
+poczta,e-mail,kalendarz,zadania,kontakty,notatki,Nexus,skrzynka,asystent

@@ -1,9 +1,13 @@
-import { html, LitElement } from 'lit';
+import { html, LitElement, nothing } from 'lit';
 import { BridgeError, type BrowserBridge, type ProfileKind } from '../../browser-bridge.js';
 import { brandMark } from '../../brand-mark.js';
 import { t } from '../../i18n.js';
 import { defineElement, pageBridge } from '../../page.js';
+import { ambientBackground } from '../../ui/page-head.js';
+import { icon } from '../../ui/icons.js';
+import { surfaceHead } from '../../ui/surface.js';
 import { defineDefaultBrowserSection } from '../settings/default-browser-section.js';
+import './welcome.css';
 
 const KINDS: { kind: ProfileKind; label: () => string }[] = [
   { kind: 'personal', label: () => t('welcomePersonal') },
@@ -18,12 +22,14 @@ const KINDS: { kind: ProfileKind; label: () => string }[] = [
 export class NexusWelcomeApp extends LitElement {
   static override properties = {
     signedIn: { state: true },
+    issuer: { state: true },
     kind: { state: true },
     locked: { state: true },
     failed: { state: true },
   };
 
   declare signedIn: boolean | undefined;
+  declare issuer: string | undefined;
   declare kind: ProfileKind | undefined;
   declare locked: boolean;
   declare failed: boolean;
@@ -54,6 +60,7 @@ export class NexusWelcomeApp extends LitElement {
       this.bridge.getProfileKind(),
     ]);
     this.signedIn = config.status === 'fulfilled' && config.value.signedIn;
+    this.issuer = config.status === 'fulfilled' ? config.value.issuer : undefined;
     this.kind = kind.status === 'fulfilled' ? kind.value : 'personal';
     this.locked = this.kind !== 'personal';
   }
@@ -72,49 +79,75 @@ export class NexusWelcomeApp extends LitElement {
     this.navigate('chrome://newtab/');
   }
 
+  /** The browser has no registration of its own: the account is created on the page of Nexus Home. */
+  async createAccount() {
+    if (this.issuer) await this.bridge.openUrl(`${this.issuer}/zaloz-konto`);
+  }
+
   protected override render() {
-    return html`<div class="ambient" aria-hidden="true">
-        <span class="ambient__blob ambient__blob--1"></span>
-        <span class="ambient__blob ambient__blob--2"></span>
-        <span class="ambient__blob ambient__blob--3"></span>
-      </div>
+    return html`${ambientBackground()}
       <main class="welcome">
-        <div class="welcome__hero">
+        <header class="welcome-hero">
           ${brandMark('welcome', true)}
-          <h1>${t('welcomeTitle')}</h1>
-          <p class="welcome__intro">${t('welcomeIntro')}</p>
-        </div>
-        <section class="panel" aria-labelledby="welcome-account">
-          <h2 class="panel__title" id="welcome-account">${t('welcomeAccount')}</h2>
+          <p class="welcome-hero__wordmark"><span>nexus</span> <strong>one</strong></p>
+          <h1 class="welcome-hero__title">${t('welcomeTitle')}</h1>
+          <p class="welcome-hero__intro">${t('welcomeIntro')}</p>
+        </header>
+        <section class="surface" aria-labelledby="welcome-account">
+          ${surfaceHead('account', 'welcome-account', t('welcomeAccount'))}
+          <div class="surface__row">
+            ${
+              this.signedIn
+                ? html`<p class="surface__label">${t('welcomeSignedIn')}</p>
+                    <span class="surface__tick">${icon('check')}</span>`
+                : html`<p class="surface__label">${t('welcomeAccountHint')}</p>
+                    <nx-button variant="primary" @click=${() => void this.bridge.startSignIn()}
+                      >${t('signIn')}</nx-button
+                    >`
+            }
+          </div>
           ${
-            this.signedIn
-              ? html`<p>${t('welcomeSignedIn')}</p>`
-              : html`<p class="panel__muted">${t('welcomeAccountHint')}</p>
-                  <nx-button variant="primary" @click=${() => void this.bridge.startSignIn()}
-                    >${t('signIn')}</nx-button
-                  >`
+            this.signedIn || this.issuer === undefined
+              ? nothing
+              : html`<div class="surface__row">
+                  <p class="surface__label">${t('welcomeAccountNote')}</p>
+                  <nx-button variant="ghost" @click=${() => void this.createAccount()}
+                    >${t('welcomeCreateAccount')}</nx-button
+                  >
+                </div>`
           }
         </section>
-        <fieldset class="panel" ?disabled=${this.locked || this.kind === undefined}>
-          <legend class="panel__title">${t('welcomeProfile')}</legend>
-          ${KINDS.map(
-            ({ kind, label }) =>
-              html`<label class="choice">
-                <input
-                  type="radio"
-                  name="kind"
-                  value=${kind}
-                  .checked=${this.kind === kind}
-                  @change=${() => void this.choose(kind)}
-                />
-                ${label()}
-              </label>`,
-          )}
-          ${this.locked ? html`<p class="panel__muted">${t('welcomeProfileLocked')}</p>` : ''}
+        <fieldset class="surface" ?disabled=${this.locked || this.kind === undefined}>
+          <legend class="visually-hidden">${t('welcomeProfile')}</legend>
+          <div class="surface__head" aria-hidden="true">
+            <span class="surface__icon">${icon('workspace')}</span>
+            <span class="surface__title">${t('welcomeProfile')}</span>
+          </div>
+          <div class="welcome-kinds">
+            ${KINDS.map(
+              ({ kind, label }) =>
+                html`<label class="welcome-kind">
+                  <input
+                    class="welcome-kind__input"
+                    type="radio"
+                    name="kind"
+                    value=${kind}
+                    .checked=${this.kind === kind}
+                    @change=${() => void this.choose(kind)}
+                  />
+                  <span class="welcome-kind__text">${label()}</span>
+                </label>`,
+            )}
+          </div>
+          ${this.locked ? html`<p class="surface__note">${t('welcomeProfileLocked')}</p>` : ''}
           ${this.failed ? html`<nx-alert tone="danger">${t('errorTitle')}</nx-alert>` : ''}
         </fieldset>
         <nexus-default-browser-section></nexus-default-browser-section>
-        <nx-button variant="primary" @click=${() => this.start()}>${t('welcomeStart')}</nx-button>
+        <div class="welcome-start">
+          <nx-button variant="primary" size="lg" @click=${() => this.start()}
+            >${t('welcomeStart')}</nx-button
+          >
+        </div>
       </main>`;
   }
 }

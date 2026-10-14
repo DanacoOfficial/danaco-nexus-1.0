@@ -1,7 +1,7 @@
 """`deploy/nexus-cli.sh` uruchamia kod wersji etapu, a nie drzewa roboczego.
 
-Polecenia administracyjne wołają ``create_schema``, więc kod spoza bramki zmieniłby schemat bazy
-produkcji. Skrypt działa tu na makiecie repozytorium z atrapą interpretera, która zamiast CLI
+Polecenie ``schemat --migruj`` zmienia schemat bazy, więc kod spoza bramki mógłby go zmienić po
+swojemu na produkcji. Skrypt działa tu na makiecie repozytorium z atrapą interpretera, która zamiast CLI
 wypisuje, skąd wziąłby kod, konfigurację i katalog domowy — żadna baza nie jest dotykana.
 """
 
@@ -164,8 +164,8 @@ def test_wersja_bez_wlasnego_srodowiska_nie_bierze_interpretera_repozytorium(rep
 @pytest.mark.parametrize(
     ("argument", "etap", "katalog", "dowiazanie", "dane", "sekrety"),
     [
-        ("doctor", "produkcja", "environments/production/nexus", "app", "data", "S/production"),
-        ("--przedsionek", "przedsionek", "environments/staging/nexus", "app", "data", "S/staging"),
+        ("doctor", "produkcja", "environments/production/nexus", "current", "data", "S/production"),
+        ("--przedsionek", "przedsionek", "environments/staging/nexus", "current", "data", "S/staging"),
         ("doctor", "produkcja", "nexus/produkcja", "biezaca", "dane", "nexus/produkcja/konfiguracja"),
         (
             "--przedsionek",
@@ -209,7 +209,7 @@ printf '%s\\n' "$WERSJA" "$KONFIGURACJA" "$DOM"
 def test_sudo_dostaje_parametry_i_wszystkie_argumenty(repo: Path, tmp_path: Path) -> None:
     """sudo czyści środowisko: parametry idą wprost, a `--przedsionek` zostaje w argumentach.
 
-    Przedsionek podnosi się na swoje konto (Z30), produkcja — na konto usług.
+    Przedsionek podnosi się na swoje konto, produkcja — na konto usług.
     """
     _wykonywalny(tmp_path / "atrapy" / "sudo", '#!/bin/sh\nfor a in "$@"; do echo "$a"; done\n')
 

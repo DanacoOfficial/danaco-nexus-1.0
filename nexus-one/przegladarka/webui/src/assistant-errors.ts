@@ -14,12 +14,11 @@ const ERRORS: Record<string, StringKey> = {
 /** Message for a failed assistant request (shared by the side panel and the new tab page). */
 export function errorKey(error: unknown): StringKey {
   if (error instanceof ServiceError) return ERRORS[error.code] ?? 'errorTitle';
-  if (
-    error instanceof Error &&
-    error.name === 'BridgeError' &&
-    (error as { code?: string }).code === 'signed_out'
-  )
-    return 'signedOut';
+  if (error instanceof Error && error.name === 'BridgeError') {
+    const code = (error as { code?: string }).code;
+    if (code === 'signed_out') return 'signedOut';
+    if (code === 'file_too_large') return 'pdfTooLarge';
+  }
   return 'errorTitle';
 }
 

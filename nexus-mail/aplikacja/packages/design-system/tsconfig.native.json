@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "rootDir": "src",
+    "outDir": "dist/rn",
+    "declaration": true
+  },
+  "include": ["src/native"],
+  "exclude": ["src/native/**/*.test.tsx", "src/native/**/*.test.ts", "src/native/test-support"]
+}

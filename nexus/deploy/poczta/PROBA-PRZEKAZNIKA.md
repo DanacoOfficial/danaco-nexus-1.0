@@ -1,4 +1,4 @@
-# Certyfikat poczty i przekaźnik — próby i protokół (Z77)
+# Certyfikat poczty i przekaźnik — próby i protokół
 
 ## 1. Odnowienie certyfikatu `mail.danaco-nexus.pl`
 
@@ -12,9 +12,9 @@ przenosi ją `danaco-poczta-cert.service`, uruchamiana przez `danaco-poczta-cert
 
 Menedżer użytkownika systemd, jednostka `.path` z repozytorium z podmienionym katalogiem magazynu, skrypt
 `danaco-poczta-cert` z repozytorium na parach testowych (`openssl req -x509`, EC P-256). Skrypt próby:
-`.tmp/proba/z77-proba-odnowienia.sh` w drzewie roboczym toru R1 (poza gitem).
+skrypt `proba-odnowienia.sh` w drzewie roboczym toru serwerowego (poza gitem).
 
-| Scenariusz | Jednostki sprzed Z77 | Po Z77 |
+| Scenariusz | Jednostki sprzed poprawki | Po poprawce |
 |---|---|---|
 | start `.path` bez zmiany plików | bez przebiegu (kopię przy instalacji robi `instaluj.sh`) | to samo |
 | odnowienie jak certmagic: `.key`, `.crt`, `.json`, zapis atomowy | wychwycone, 1 kopia | wychwycone |
@@ -42,7 +42,7 @@ Kryterium: `notAfter` z portu 465 równe najnowszemu certyfikatowi w magazynie C
 Gdyby `.path` przeoczył podmianę, kopię zrobi timer tej samej doby; gdyby Caddy nie odnowił, kontrola zgłosi błąd
 21 dni przed końcem ważności (powiadomienie przez `danaco-powiadom@`).
 
-## 2. Test otwartego przekaźnika (po zgodzie D31)
+## 2. Test otwartego przekaźnika (po zgodzie właściciela)
 
 Z hosta **poza serwerem** (z serwera Stalwart może traktować połączenie jako lokalne — wynik byłby bez znaczenia),
 z wyjściem na port 25 (łącza domowe często go blokują — wtedy tymczasowa maszyna u dostawcy chmury). Test
@@ -71,7 +71,7 @@ zatrzymać przyjmowanie (`systemctl stop danaco-mail-server`) i zgłosić incyde
 
 | Data (UTC) | Co | Skąd | Wynik | Kto |
 |---|---|---|---|---|
-| 2026-09-29 | próba odnowienia na atrapie (sekcja 1) | ns341156, menedżer użytkownika | podmiany wychwycone: 3 z 4 na jednostkach sprzed Z77 (bez ZeroSSL), 4 z 4 po Z77; po każdej dokładnie jedna kopia | R1 |
-| 2026-09-29 | `danaco-poczta-cert --kontrola` | ns341156 (root, odczyt) | 465/993/587/25 — certyfikat z magazynu, 89 dni | R1 |
+| 2026-09-29 | próba odnowienia na atrapie (sekcja 1) | ns341156, menedżer użytkownika | podmiany wychwycone: 3 z 4 na jednostkach sprzed poprawki (bez ZeroSSL), 4 z 4 po poprawce; po każdej dokładnie jedna kopia | wykonawca toru serwerowego |
+| 2026-09-29 | `danaco-poczta-cert --kontrola` | ns341156 (root, odczyt) | 465/993/587/25 — certyfikat z magazynu, 89 dni | wykonawca toru serwerowego |
 | — | pierwsze odnowienie w działaniu | ns341156 | (listopad 2026) | Operator |
-| — | test przekaźnika | host zewnętrzny | (po D31) | Operator |
+| — | test przekaźnika | host zewnętrzny | (po zgodzie właściciela) | Operator |

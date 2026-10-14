@@ -1,5 +1,12 @@
-# Nexus One release build for win arm64.
+# Nexus One release build for win arm64, cross-built on Linux like win-x64
+# (ADR-0039): the MSVC package of the host carries the arm64 libraries, the PGO
+# profile is fetched by the gclient hook for win-arm64. Build with
+# scripts/build.sh win-arm64 chrome mini_installer updater and package with
+# scripts/package-windows.sh --variant win-arm64 (the tag tool is the one of the
+# out/linux-x64 build).
 import("//nexus/build/args/common.gni")
 import("//nexus/build/args/release.gni")
 target_os = "win"
 target_cpu = "arm64"
+# Authenticode signing happens after the build in scripts/sign-windows.sh
+# (osslsigncode), not in GN.

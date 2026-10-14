@@ -13,6 +13,7 @@
 #include "base/sequence_checker.h"
 #include "base/values.h"
 #include "components/policy/core/common/configuration_policy_provider.h"
+#include "nexus/browser/profiles/access_windows.h"
 #include "nexus/browser/profiles/profile_kind.h"
 
 namespace base {
@@ -27,21 +28,25 @@ inline constexpr base::FilePath::CharType kProfilePolicyFileName[] =
 
 // Answer of GET /api/nexus-one/zasady-profilu (Nexus contract, E2): the kind
 // of the profile, the organisation managing it and Chromium policies by their
-// own names (URLBlocklist, ExtensionInstallForcelist, ...).
+// own names (URLBlocklist, ExtensionInstallForcelist, ...) and, for a child,
+// the hours of access (`access_windows`, ADR-0060), which are not a Chromium
+// policy.
 struct ProfilePolicy {
   ProfilePolicy();
   ProfilePolicy(ProfilePolicy&&);
   ProfilePolicy& operator=(ProfilePolicy&&);
   ~ProfilePolicy();
 
-  // Whether an organisation or a parent manages the profile. Until Nexus
-  // manages profiles (its stage E5) every account gets an unmanaged answer,
-  // which must not override a kind synced from the parent panel (ADR-0033).
+  // Whether an organisation or a parent manages the profile. An account that
+  // belongs to neither gets an unmanaged answer, which must not override a
+  // kind synced from the parent panel (ADR-0033).
   bool IsManaged() const;
 
   ProfileKind kind = ProfileKind::kPersonal;
   std::string organization;
   base::DictValue policies;
+  // Weekly hours in which pages may be opened; nullopt is no limit.
+  std::optional<AccessWindows> access_windows;
 };
 
 // nullopt for anything but a well-formed answer; the policies in force stay
@@ -70,6 +75,13 @@ class ProfilePolicyProvider : public policy::ConfigurationPolicyProvider {
   // Serves the policies of `policy` and stores them for the next start.
   void Apply(const ProfilePolicy& policy);
 
+  // The hours of access in force (ADR-0060); read on the UI sequence by the
+  // navigation filter. Like the policies they are the stored ones until the
+  // first answer of the account service.
+  const std::optional<AccessWindows>& access_windows() const {
+    return access_windows_;
+  }
+
   // policy::ConfigurationPolicyProvider:
   void Init(policy::SchemaRegistry* registry) override;
   void Shutdown() override;
@@ -84,6 +96,7 @@ class ProfilePolicyProvider : public policy::ConfigurationPolicyProvider {
   const base::FilePath profile_dir_;
   const bool load_now_;
   bool loaded_ = false;
+  std::optional<AccessWindows> access_windows_;
   scoped_refptr<base::SequencedTaskRunner> file_task_runner_;
   SEQUENCE_CHECKER(sequence_checker_);
   base::WeakPtrFactory<ProfilePolicyProvider> weak_factory_{this};

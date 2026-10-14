@@ -1,0 +1,7 @@
+/* Panel konta: sekcja „Klucze dostępu”. Wszystkie klasy z przedrostkiem panel-klucze-dostepu-. */
+
+.panel-klucze-dostepu-komunikat:empty { display: none; }
+.panel-klucze-dostepu-zawartosc { display: grid; gap: 16px; margin-top: 16px; }
+.panel-klucze-dostepu-miejsce { flex-basis: 100%; }
+.panel-klucze-dostepu-miejsce:empty { display: none; }
+.panel-klucze-dostepu-formularz { max-width: 440px; }

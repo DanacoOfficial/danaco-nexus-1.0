@@ -273,7 +273,7 @@ def test_proby_programow_z_rejestru(tmp_path: Path) -> None:
 
 
 def test_jconsole_dziala_przez_nakladke_i_jdk_jest_narzedziem_agenta() -> None:
-    """Decyzja 8: jconsole naprawdę działa na wirtualnym ekranie, także dla agenta.
+    """Program jconsole naprawdę działa na wirtualnym ekranie, także dla agenta.
 
     Próba czeka na prawdziwe okno (``xdotool search``), nie na ``-version``; nakładka zakłada ekran
     sama. JDK 21 agenta to osobna instalacja w /danaco-nexus/danaco-programs/kod/java/jdk-21 (katalog, nie

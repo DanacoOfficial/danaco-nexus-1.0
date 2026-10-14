@@ -39,7 +39,7 @@ test("strona planu pokazuje plany z cennika: kwoty netto i asystenta", async ({ 
   await zaloguj(page);
   await page.goto("/konto/plany");
   await expect(page.getByText("Wczytuję plan…")).toBeHidden();
-  const plany = page.locator("[data-lista-planow] > li");
+  const plany = page.locator("[data-cennik-lista] > li");
   await expect(plany).toHaveCount(5);
   await expect(plany.locator("h3")).toHaveText([
     "Nexus Free",
@@ -49,12 +49,24 @@ test("strona planu pokazuje plany z cennika: kwoty netto i asystenta", async ({ 
     "Ultra AI",
   ]);
   const premium = plany.nth(2);
-  await expect(premium.locator(".plan__cena")).toContainText("89,00");
-  await expect(premium.locator(".plan__cena")).not.toContainText("109,47");
-  await expect(premium.locator(".plan__netto")).toHaveText("netto + 23% VAT");
+  await expect(premium.locator(".cennik-cena")).toContainText("89,00");
+  await expect(premium.locator(".cennik-cena")).not.toContainText("109,47");
+  await expect(premium.locator(".cennik-brutto")).toContainText("109,47");
+  await expect(premium.locator(".cennik-brutto")).toContainText("VAT 23%");
   await expect(plany.first().getByText("Obecny plan")).toBeVisible();
   await expect(page.getByText(/nie obejmuje asystenta Nexus.*Personal Premium, Professional i Ultra AI/)).toBeVisible();
   await page.getByText("Rocznie").click();
-  await expect(premium.locator(".plan__cena")).toContainText("979,00");
+  await expect(premium.locator(".cennik-cena")).toContainText("979,00");
   await expect(page.getByRole("heading", { name: "Grupa", level: 2 })).toHaveCount(0);
+});
+
+test("strona planu zbiera zgody przed zakupem i pokazuje komunikat bez nich", async ({ page }) => {
+  await zaloguj(page);
+  await page.goto("/konto/plany");
+  await expect(page.getByText("Wczytuję plan…")).toBeHidden();
+  const zgody = page.locator("#zgody");
+  await expect(zgody.getByRole("heading", { name: "Zgody przy zakupie", level: 2 })).toBeVisible();
+  await expect(zgody.getByRole("checkbox")).toHaveCount(2);
+  await expect(zgody.getByRole("checkbox").first()).not.toBeChecked();
+  await expect(zgody.getByText("Żądam rozpoczęcia świadczenia usługi przed upływem terminu na odstąpienie od umowy")).toBeVisible();
 });

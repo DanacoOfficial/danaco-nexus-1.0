@@ -1,4 +1,4 @@
-// „Logo w akcji” (plan 5.2, B2): znak myśli, kończy pracę skokiem i odpoczywa, a obok wchodzą
+// „Logo w akcji”: znak myśli, kończy pracę skokiem i odpoczywa, a obok wchodzą
 // kroki zadania – ten sam ruch, który gość zobaczy w aplikacji. Przy ograniczonym ruchu znak
 // stoi w spoczynku, a kroki są widoczne od razu.
 

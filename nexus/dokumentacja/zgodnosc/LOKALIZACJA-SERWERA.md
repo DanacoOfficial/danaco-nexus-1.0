@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ustalenie techniczne — **serwer stoi we Francji, w Unii Europejskiej**. Nazwę centrum danych potwierdza właściciel w panelu dostawcy (decyzja D42) |
+| **Status** | Ustalenie techniczne — **serwer stoi we Francji, w Unii Europejskiej**. Nazwę centrum danych potwierdza właściciel w panelu dostawcy (potwierdzenie w rozdz. 3) |
 | **Data** | 2026-09-29 |
 | **Dokumenty powiązane** | [Umowy powierzenia](DPA.md) — wiersz „Dostawca serwera”; [Rejestr czynności](REJESTR-CZYNNOSCI.md) |
 | **Zasada** | Każde zdanie dla klienta o tym, gdzie leżą dane, musi wynikać z tego dokumentu |
@@ -23,12 +23,12 @@ dostawcy) — to podaje panel dostawcy przy danych serwera.
 
 | Miejsce | Stan | Wniosek |
 |---|---|---|
-| Aplikacja: strona produktu (`frontend/src/landing/tresc.ts`), główna strona portalu (`portal/strony/Glowna.tsx`), materiały portalu (`dokumentacja/portal/tresci-*`) | „Serwer stoi w Unii Europejskiej” (commit 8a73cc3, decyzja D4 z 28.09.2026) | zgodne z dowodami |
+| Aplikacja: strona produktu (`frontend/src/landing/tresc.ts`), główna strona portalu (`portal/strony/Glowna.tsx`), materiały portalu (`dokumentacja/portal/tresci-*`) | „Serwer stoi w Unii Europejskiej” (commit 8a73cc3, decyzja właściciela z 28.09.2026) | zgodne z dowodami |
 | Repozytorium aplikacji | `git grep -i -c 'serwer[a-z]* w Polsce'` → 0 | hasła „Serwer w Polsce” w aplikacji już nie ma |
 | Polityka prywatności | miejsca serwera nie podaje; rozdz. 7 dotyczy dostawców spoza EOG | serwer do nich nie należy — bez zmian |
-| Umowa powierzenia z dostawcą serwera ([DPA.md](DPA.md)) | przekazania poza EOG nie ma | wiersz uzupełniony; sama umowa nadal czeka na D19 |
+| Umowa powierzenia z dostawcą serwera ([DPA.md](DPA.md)) | przekazania poza EOG nie ma | wiersz uzupełniony; dostawcą serwera jest OVH, a jego standardową umowę powierzenia użytkownik przyjmuje polem wyboru przy zakładaniu konta w Nexus Home |
 
-## 3. Do potwierdzenia przez właściciela (D42)
+## 3. Do potwierdzenia przez właściciela
 
 W panelu dostawcy, w danych serwera ns341156, odczytać nazwę centrum danych i wpisać ją tutaj z datą:
 

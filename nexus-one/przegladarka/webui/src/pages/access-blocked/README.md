@@ -1,0 +1,42 @@
+# przegladarka/webui/src/pages/access-blocked — Blokada dostępu
+
+|               |                                                                                                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Produkt**   | Nexus One                                                                                                                                                                                          |
+| **Rodzaj**    | Przeglądarka internetowa z asystentem Nexus                                                                                                                                                        |
+| **Opis**      | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o.                                                                                                                                                                    |
+| **Twórca**    | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz)                                                                                                                                              |
+| **Wersja**    | 1.0                                                                                                                                                                                                |
+| **Status**    | Deweloperski                                                                                                                                                                                       |
+| **Data**      | 2026-10-12                                                                                                                                                                                         |
+
+## Cel
+
+Strona `nexus://access-blocked` pokazywana dziecku poza dozwolonymi godzinami ([Kontrola czasu u dziecka](../../../../../docs/adr/0060-child-screen-time-control.md)).
+
+## Kto korzysta
+
+Dziecko w profilu rodzinnym; dewelopersi stron WebUI.
+
+## Wykaz
+
+| Plik/katalog                                  | Rola                    | Kto tworzy | Trwały |
+| --------------------------------------------- | ----------------------- | ---------- | ------ |
+| `README.md`                                   | ten wykaz               | człowiek   | tak    |
+| `index.html`, `main.ts`                       | punkt wejścia strony    | człowiek   | tak    |
+| `access-blocked-app.ts`, `access-blocked.css` | komponent i styl strony | człowiek   | tak    |
+
+## Sprzątanie
+
+Katalog nie zawiera plików tymczasowych.
+
+---
+
+_Koniec dokumentu. przegladarka/webui/src/pages/access-blocked — Blokada dostępu — Nawigacja, wersja 1.0, 2026-10-12._
+
+---
+
+_Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski_
+_© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz._
+_Warunki korzystania: [Licencja produktu](../../../../../LICENSE). Kontakt: support@danaco-group.pl_

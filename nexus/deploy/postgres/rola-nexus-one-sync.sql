@@ -1,11 +1,11 @@
 -- Baza serwera Sync Nexus One w klastrze Nexusa: rola z hasłem i baza nexus_one_sync tylko dla niej.
 -- Rola jest właścicielem bazy i jej obiektów (tabele zakłada sam serwer Sync), bez uprawnień
 -- administracyjnych. Łączy się przez gniazdo uniksowe hasłem (wpis w pg_hba.conf.szablon); baza jest
--- niedostępna dla pozostałych ról klastra. Hasło w pliku ~/.sekrety/nexus-one-sync-db (0600)
+-- niedostępna dla pozostałych ról klastra. Hasło w pliku /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/admin-sync-db-password (0600)
 -- i w /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-db.env (root:root 0640, plik dla zespołu Nexus One).
 --
 -- Uruchamiać jako danaco-nexus, hasło przez zmienną środowiskową (nie trafia do listy procesów):
---   read -r NEXUS_ONE_SYNC_DB_PASSWORD < ~/.sekrety/nexus-one-sync-db && export NEXUS_ONE_SYNC_DB_PASSWORD
+--   read -r NEXUS_ONE_SYNC_DB_PASSWORD < /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/admin-sync-db-password && export NEXUS_ONE_SYNC_DB_PASSWORD
 --   psql -h <dane>/run -p 5433 -d postgres -v ON_ERROR_STOP=1 -f deploy/postgres/rola-nexus-one-sync.sql
 -- Skrypt jest idempotentny: drugi przebieg ustawia to samo hasło i niczego nie zmienia poza nim.
 -- Po dopisaniu wpisu do działającego pg_hba.conf: SELECT pg_reload_conf(); i kontrola pg_hba_file_rules.

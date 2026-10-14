@@ -1,0 +1,32 @@
+# ADR-0075: Katalogi tekstów aplikacji — własne w web i panelach, wspólny pakiet w aplikacjach natywnych
+
+- Status: zastąpiona przez ADR-0088 w części dotyczącej Account Center i panelu administratora (decyzja koordynatora 15; ADR-0075 był decyzją wykonawcy, nie właściciela); webmail zostaje przy własnym katalogu do rozstrzygnięcia w zakresie klientów
+- Data: 2026-10-11
+- Dotyczy: `aplikacja/apps/web/src/i18n`, `aplikacja/apps/account-center/src/i18n`, `aplikacja/apps/admin/src/i18n`, `aplikacja/packages/i18n`
+- Uzupełnia: ADR-0006 (aplikacje natywne)
+
+## Kontekst
+
+Pakiet `@nexus-mail/i18n` (tłumacz, liczba mnoga, formatowanie, `componentLabels`) obsługuje aplikacje natywne (`desktop`, `mobile`) i `client-core`.
+Webmail, Account Center i portal administratora mają własne, ściśle typowane katalogi (`messages.ts` z kluczem `MessageKey` i testem zgodności pl/en),
+renderowane po stronie serwera Next.js z językiem z nagłówka `Accept-Language` i wyborem osoby.
+
+## Rozważone warianty
+
+| Kryterium | A. Wszystkie aplikacje na `@nexus-mail/i18n` | B. Podział: web i panele własne katalogi, natywne wspólny pakiet |
+|---|---|---|
+| Ryzyko zmiany | wysokie: przepisanie wszystkich katalogów trzech aplikacji, pętla wyboru języka w renderowaniu serwerowym | brak zmian w działającym kodzie |
+| Typowanie | trzeba odtworzyć kontrolę brakujących kluczy | zachowana (`MessageKey`, test pl/en) |
+| Powtórzenia | wspólne formaty i liczba mnoga w jednym miejscu | formatowanie dat i liczby mnogiej w web korzysta z `Intl`, więc nie powtarza logiki pakietu |
+| Komponenty systemu projektowego | `componentLabels` z pakietu | komponenty przyjmują `labels`; aplikacja składa je z własnego katalogu (przykład: `ThemeSwitcher`, `DnsRecords`) |
+
+## Decyzja
+
+Wariant B. Web, Account Center i portal administratora zostają przy własnych katalogach `src/i18n`; aplikacje natywne i `client-core` używają
+`@nexus-mail/i18n`. Komponenty systemu projektowego nie zawierają tekstów, tylko `labels`. Przejście web na wspólny pakiet jest możliwe później,
+osobnym ADR, gdy powstanie potrzeba wspólnych tekstów między web a natywnymi (na przykład szablony wiadomości).
+
+## Skutki
+
+- Nowy tekst w web lub panelu: klucz w obu językach w katalogu aplikacji (test zgodności pl/en przechodzi tylko z kompletem).
+- Komunikaty techniczne serwera nie trafiają do interfejsu: aplikacja pokazuje klucz tekstu, a szczegóły zostają w dzienniku.

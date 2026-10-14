@@ -1,0 +1,4 @@
+/* Zakładanie konta: widżet captcha. Wszystkie klasy z przedrostkiem captcha-turnstile-. */
+
+.captcha-turnstile { display: grid; gap: 8px; justify-items: start; }
+.captcha-turnstile-widzet { min-height: 65px; max-width: 100%; }

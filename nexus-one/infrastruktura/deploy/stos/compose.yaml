@@ -1,7 +1,7 @@
 # Nexus One services next to Nexus Home (ADR-0045, ADR-0046, ADR-0051): the OAuth/Gaia facade and
 # token exchange of Nexus One Account, the Chromium Sync server and the update server with the
 # threat list. Accounts live only at Nexus Home. One stack per stage (przedsionek, produkcja),
-# started from the release the stage points to by stos.sh (unit nexus-one@<etap>): the stage's
+# started from the release the stage points to by stos.sh (unit danaco-nexus-one@<etap>): the stage's
 # public settings in <etap>.env, secrets in /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env (never in git), the
 # image tag of the release in obrazy.env (written by the release build), data in
 # /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-one/<etap>. Caddy of danaco-nexus routes
@@ -64,6 +64,14 @@ services:
       valkey: { condition: service_healthy }
     ports:
       - '127.0.0.1:${PORT_KONTO:?}:8080'
+    # Container health (docker ps, po-starcie.sh and danaco-sondy see an unhealthy one): readiness of the API
+    # (database and Valkey), the route of the smoke test. wget comes from the busybox of node:alpine (PL-011).
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8080/health/ready']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     restart: unless-stopped
 
   account-sync:
@@ -75,14 +83,24 @@ services:
       - '${SYNC_SEKRET_GID:?}'
     volumes:
       - ${SYNC_SEKRET_PLIK:?}:/run/secrets/nexus-one-sync-sekret:ro
+      # Secret of the account events of Nexus Home (POST /wewnetrzne/zdarzenia-konta, header X-Nexus-Sekret):
+      # a separate secret of this application, the copy of Home's file sekrety/zdarzenia-sync (same group).
+      - ${ZDARZENIA_KONTA_SEKRET_PLIK:?}:/run/secrets/nexus-one-zdarzenia-konta-sekret:ro
     environment:
       <<: *account-env
       SYNC_PORT: '8081'
       NEXUS_ONE_SYNC_SEKRET_FILE: /run/secrets/nexus-one-sync-sekret
+      ZDARZENIA_KONTA_SEKRET_FILE: /run/secrets/nexus-one-zdarzenia-konta-sekret
     depends_on:
       account-api: { condition: service_started }
     ports:
       - '127.0.0.1:${PORT_SYNC:?}:8081'
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8081/health/ready']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     restart: unless-stopped
 
   update-server:
@@ -91,11 +109,15 @@ services:
     user: '1000:1001'
     environment:
       CUP_KEYS: 2=/keys/cup-2.pem
+      # Catalog of the stage, written by ../publish-windows.sh to <DATA_DIR>/update/releases.json.
       RELEASES_FILE: /data/releases.json
       INTAKE_DIR: /data/intake
       SERVER_NAME: ${ETAP:?}
       THREAT_LIST_FILE: /data/threats/hosts.txt
-      # Signed apt repository (../publish-packages.sh), served at /repo/.
+      # Hosts confirmed as wrongly listed (one per line); the daily update leaves them out.
+      THREAT_EXCEPTIONS_FILE: /data/threats/wyjatki.txt
+      # Release directory (../publish-windows.sh, ../publish-android.sh, ../publish-packages.sh), served at /repo/.
+      # Until the Linux release the gateway answers 404 for its apt and dnf part (owner decision 71, ADR-0078).
       REPO_DIR: /repo
     volumes:
       - /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/cup-2.pem:/keys/cup-2.pem:ro

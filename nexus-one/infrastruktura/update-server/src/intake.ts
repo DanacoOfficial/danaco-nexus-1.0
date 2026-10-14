@@ -1,5 +1,5 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { IntakeSink } from './server.js';
 
@@ -19,10 +19,18 @@ async function storedBytes(target: string): Promise<number> {
   return sizes.reduce((total, size) => total + size, 0);
 }
 
+interface ThreatReportEntry {
+  host: string;
+  reports: number;
+  firstReported: string;
+  lastReported: string;
+}
+
 /**
- * Stores crash reports and event logs as files (one per request) under `dir/crash` and
- * `dir/events`, with the content type in a sidecar; shipping them onwards (object storage,
- * crash symbolication) is done by the platform, not the request path.
+ * Stores crash reports and event logs as files (one per request) below `dir`, with the content
+ * type in a sidecar, and reports of wrongly listed hosts as one file per host and day with a
+ * counter; shipping them onwards (object storage, crash symbolication) is done by the platform,
+ * not the request path.
  */
 export function fileSink(
   dir: string,
@@ -31,24 +39,55 @@ export function fileSink(
 ): IntakeSink {
   // Counted from the stored files on first use, so a restart keeps the quota.
   const used = new Map<string, Promise<number>>();
-  async function store(kind: 'crash' | 'events', body: Buffer, contentType: string) {
-    const day = now().toISOString().slice(0, 10);
-    const target = join(dir, kind, day);
+  async function reserve(kind: string, day: string, size: number) {
     const key = `${kind}/${day}`;
-    const size = body.length + Buffer.byteLength(contentType);
-    const before = await (used.get(key) ?? storedBytes(target));
+    const before = await (used.get(key) ?? storedBytes(join(dir, kind, day)));
     if (before + size > dailyBytes) {
       used.set(key, Promise.resolve(before));
       throw new IntakeFullError(`${kind} intake quota for ${day} reached`);
     }
     used.set(key, Promise.resolve(before + size));
+  }
+  async function store(kind: 'crash' | 'events', body: Buffer, contentType: string) {
+    const day = now().toISOString().slice(0, 10);
+    const target = join(dir, kind, day);
+    await reserve(kind, day, body.length + Buffer.byteLength(contentType));
     await mkdir(target, { recursive: true });
     const name = randomUUID();
     await writeFile(join(target, `${name}.bin`), body);
     await writeFile(join(target, `${name}.type`), contentType);
   }
+  // Reports of one host on one day add up in one file, so a flood of the same report costs no
+  // more disk than a single one; the queue keeps concurrent counts from overwriting each other.
+  let threatQueue: Promise<void> = Promise.resolve();
+  async function countThreatReport(host: string) {
+    const moment = now().toISOString();
+    const day = moment.slice(0, 10);
+    const target = join(dir, 'threats', day);
+    const name = createHash('sha256').update(host).digest('hex').slice(0, 32);
+    const file = join(target, `${name}.json`);
+    let entry: ThreatReportEntry | undefined;
+    try {
+      entry = JSON.parse(await readFile(file, 'utf8')) as ThreatReportEntry;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    }
+    if (entry) {
+      entry = { ...entry, reports: entry.reports + 1, lastReported: moment };
+    } else {
+      entry = { host, reports: 1, firstReported: moment, lastReported: moment };
+      await reserve('threats', day, Buffer.byteLength(JSON.stringify(entry)));
+      await mkdir(target, { recursive: true });
+    }
+    await writeFile(file, JSON.stringify(entry));
+  }
   return {
     crashReport: (body, type) => store('crash', body, type),
     eventLog: (body, type) => store('events', body, type),
+    threatReport: (host) => {
+      const result = threatQueue.then(() => countThreatReport(host));
+      threatQueue = result.catch(() => undefined);
+      return result;
+    },
   };
 }

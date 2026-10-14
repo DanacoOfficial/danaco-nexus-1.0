@@ -1,7 +1,8 @@
 """Wspólne skrypty wydań (wydania/*.sh) na aplikacji próbnej w katalogu tymczasowym.
 
-Aplikacja próbna ma własne repozytorium z „origin” (lokalne repozytorium bez sieci), konfigurację
-w osobnym katalogu (WYDANIA_KONFIGURACJA) i dzienniki w katalogu tymczasowym (DZIENNIKI_WYDAN).
+Aplikacja próbna leży w katalogu `probna/` repozytorium projektu (monorepo) z „origin” (lokalne
+repozytorium bez sieci), ma konfigurację w osobnym katalogu (WYDANIA_KONFIGURACJA) i dzienniki
+w katalogu tymczasowym (DZIENNIKI_WYDAN).
 `systemctl`, `sudo`, `sendmail` i `bramka` zastępują atrapy, które tylko zapisują wywołanie —
 test nie może zrestartować żadnej prawdziwej usługi ani dotknąć prawdziwych etapów.
 """
@@ -98,18 +99,18 @@ def _git(katalog: Path, env: dict[str, str], *argumenty: str) -> str:
 
 
 class Proba:
-    """Aplikacja próbna: katalogi etapów, repozytorium kodu z origin, repozytorium główne."""
+    """Aplikacja próbna: katalogi etapów, repozytorium projektu (monorepo) z origin i katalogiem aplikacji."""
 
     def __init__(self, tmp_path: Path) -> None:
         self.tmp = tmp_path
         self.katalog = tmp_path / "probna"
-        self.kod = self.katalog / "kod"
+        self.glowne = tmp_path / "glowne"
+        self.kod = self.glowne / APLIKACJA
         self.wersje = self.katalog / "wersje"
         self.biezaca = self.katalog / "produkcja" / "biezaca"
         self.przedsionek = self.katalog / "przedsionek" / "wersja"
         self.przywracanie = self.katalog / "przywracanie"
         self.dzienniki = tmp_path / "dzienniki"
-        self.glowne = tmp_path / "glowne"
         self.konfiguracja = tmp_path / "konfiguracja"
         atrapy = tmp_path / "bin"
         atrapy.mkdir()
@@ -150,7 +151,6 @@ class Proba:
             katalog.mkdir(parents=True)
         self.konfiguruj()
         self._repozytorium_kodu()
-        self._repozytorium_glowne()
 
     def konfiguruj(self, **dodatkowe: str) -> None:
         wiersze = {
@@ -167,46 +167,27 @@ class Proba:
         (self.konfiguracja / f"{APLIKACJA}.conf").write_text(tresc, encoding="utf-8")
 
     def _repozytorium_kodu(self) -> None:
-        self.kod.mkdir()
+        """Repozytorium projektu: README w korzeniu, aplikacja w probna/, druga aplikacja obok."""
+        self.kod.mkdir(parents=True)
+        (self.glowne / "README.md").write_text("główne\n", encoding="utf-8")
+        (self.glowne / ".gitignore").write_text(".tmp/\n", encoding="utf-8")
+        (self.glowne / "inna").mkdir()
+        (self.glowne / "inna" / "plik.txt").write_text("inna aplikacja\n", encoding="utf-8")
         (self.kod / "aplikacja.txt").write_text("wersja 1\n", encoding="utf-8")
         (self.kod / "duzy.bin").write_bytes(b"x" * 4096)
         (self.kod / "wydania-haki.sh").write_text(HAKI, encoding="utf-8")
         (self.kod / ".gitignore").write_text(".logs/\n.tmp/\n", encoding="utf-8")
-        _git(self.kod, self.env, "init", "-q", "-b", "main")
-        _git(self.kod, self.env, "add", "-A")
-        _git(self.kod, self.env, "commit", "-q", "-m", "pierwszy")
-        self.origin = self.tmp / "origin.git"
-        subprocess.run(
-            ["git", "clone", "-q", "--bare", str(self.kod), str(self.origin)],
-            env=self.env,
-            check=True,
-        )
-        _git(self.kod, self.env, "remote", "add", "origin", str(self.origin))
-        _git(self.kod, self.env, "fetch", "-q", "origin")
-
-    def _repozytorium_glowne(self) -> None:
-        self.glowne.mkdir()
-        (self.glowne / "README.md").write_text("główne\n", encoding="utf-8")
         _git(self.glowne, self.env, "init", "-q", "-b", "main")
         _git(self.glowne, self.env, "add", "-A")
-        _git(self.glowne, self.env, "commit", "-q", "-m", "układ")
-        _git(
-            self.glowne,
-            self.env,
-            "subtree",
-            "add",
-            "-q",
-            f"--prefix={APLIKACJA}",
-            str(self.kod),
-            "main",
-        )
-        self.glowne_origin = self.tmp / "glowne.git"
+        _git(self.glowne, self.env, "commit", "-q", "-m", "pierwszy")
+        self.origin = self.tmp / "origin.git"
         subprocess.run(
-            ["git", "clone", "-q", "--bare", str(self.glowne), str(self.glowne_origin)],
+            ["git", "clone", "-q", "--bare", str(self.glowne), str(self.origin)],
             env=self.env,
             check=True,
         )
-        _git(self.glowne, self.env, "remote", "add", "origin", str(self.glowne_origin))
+        _git(self.glowne, self.env, "remote", "add", "origin", str(self.origin))
+        _git(self.glowne, self.env, "fetch", "-q", "origin")
 
     def zatwierdz(self, tresc: str, wypchnij: bool = True) -> str:
         (self.kod / "aplikacja.txt").write_text(tresc, encoding="utf-8")
@@ -432,7 +413,9 @@ def test_budowa_tylko_ze_stanu_zatwierdzonego(proba: Proba) -> None:
         and zrodlo["drzewo"] == "zmienione"
         and zrodlo["na-galezi-zrodlowej"] == "nie"
     )
-    assert " M aplikacja.txt" in (proba.wersje / podglad / "WYDANIE-ZMIANY").read_text(encoding="utf-8")
+    assert f" M {APLIKACJA}/aplikacja.txt" in (proba.wersje / podglad / "WYDANIE-ZMIANY").read_text(
+        encoding="utf-8"
+    )
     wynik = proba.uruchom("wypchnij.sh", "przedsionek", podglad, kod=1)
     assert "to podgląd" in wynik.stderr
 
@@ -440,7 +423,8 @@ def test_budowa_tylko_ze_stanu_zatwierdzonego(proba: Proba) -> None:
 def test_bramka_domyslna_i_jej_rodzaj(proba: Proba) -> None:
     znacznik = proba.zbuduj()
     assert proba.zrodlo(znacznik)["bramka"] == "pelna"
-    assert re.search(r"bramka /\S+/kod/\.tmp/budowa-[0-9a-f]{12} --pelna", proba.atrapy())
+    # Bramka stoi w katalogu aplikacji kopii (worktree całego repozytorium w probna/.tmp).
+    assert re.search(r"bramka /\S+/glowne/probna/\.tmp/budowa-[0-9a-f]{12}/probna --pelna", proba.atrapy())
     wynik = proba.uruchom("zbuduj.sh", kod=1, ATRAPA_BRAMKA_KOD="1")
     assert "przerwano na kroku: --- bramka" in wynik.stderr
     assert sorted(wpis.name for wpis in proba.wersje.iterdir()) == [znacznik]
@@ -468,7 +452,7 @@ def test_produkcja_tylko_z_galezi_zrodlowej_z_pelna_bramka(proba: Proba) -> None
     )
     pelna = proba.zbuduj()
     proba.uruchom("wypchnij.sh", "przedsionek")
-    wynik = proba.uruchom("wypchnij.sh", "produkcja", WYDANIA_REPOZYTORIUM="0")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja")
     assert _cel(proba.biezaca) == pelna
     assert (
         "kontrola aplikacji: produkcja" in wynik.stderr
@@ -488,7 +472,7 @@ def test_manifest_i_kontrola_aplikacji_zatrzymuja_promocje(proba: Proba) -> None
 def test_nieudany_dym_cofa_produkcje_i_powiadamia(proba: Proba) -> None:
     pierwsza = proba.zbuduj()
     proba.uruchom("wypchnij.sh", "przedsionek")
-    proba.uruchom("wypchnij.sh", "produkcja", WYDANIA_REPOZYTORIUM="0")
+    proba.uruchom("wypchnij.sh", "produkcja")
     proba.zatwierdz("wersja zepsuta\n")
     druga = proba.zbuduj()
     # Przedsionek nie cofa się sam, a po nieudanym teście dymnym testy E2E nie ruszają.
@@ -497,7 +481,7 @@ def test_nieudany_dym_cofa_produkcje_i_powiadamia(proba: Proba) -> None:
     assert "test dymny przedsionka nie przeszedł" in wynik.stderr and _cel(proba.przedsionek) == druga
     assert proba.atrapy().count("e2e przedsionek") == przebiegi_e2e
     proba.uruchom("wypchnij.sh", "przedsionek")
-    wynik = proba.uruchom("wypchnij.sh", "produkcja", kod=1, ATRAPA_DYM_ZLY="1", WYDANIA_REPOZYTORIUM="0")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja", kod=1, ATRAPA_DYM_ZLY="1")
     assert "automatyczne cofnięcie" in wynik.stderr and "Inna promocja" not in wynik.stderr
     assert _cel(proba.biezaca) == pierwsza
     assert "sendmail -t" in proba.atrapy() and f"wydanie {druga} cofnięte do {pierwsza}" in proba.atrapy()
@@ -506,47 +490,49 @@ def test_nieudany_dym_cofa_produkcje_i_powiadamia(proba: Proba) -> None:
     assert "jednostki nieaktywne" in wynik.stdout
 
 
-def test_produkcja_zaklada_tag_i_scala_do_repozytorium_glownego(proba: Proba) -> None:
+def test_produkcja_zaklada_tag_aplikacji_w_monorepo(proba: Proba) -> None:
+    """Tag wydanie-<aplikacja>-<znacznik> na commicie wersji, wypchnięty; repozytorium bez scaleń."""
     commit = proba.zatwierdz("wersja do repozytorium\n")
     znacznik = proba.zbuduj()
     proba.uruchom("wypchnij.sh", "przedsionek")
+    glowa_przed = _git(proba.glowne, proba.env, "rev-parse", "HEAD")
     wynik = proba.uruchom("wypchnij.sh", "produkcja")
-    assert f"wydanie-{znacznik}" in _git(proba.kod, proba.env, "tag")
+    tag = f"wydanie-{APLIKACJA}-{znacznik}"
+    assert tag in _git(proba.glowne, proba.env, "tag").splitlines()
+    assert _git(proba.glowne, proba.env, "rev-parse", f"{tag}^{{commit}}") == commit
     assert (
-        f"wydanie-{znacznik}"
+        tag
         in subprocess.run(
             ["git", "-C", str(proba.origin), "tag"],
             capture_output=True,
             text=True,
             env=proba.env,
             check=True,
-        ).stdout
+        ).stdout.splitlines()
     )
-    assert (proba.glowne / APLIKACJA / "aplikacja.txt").read_text(
-        encoding="utf-8"
-    ) == "wersja do repozytorium\n"
-    log = _git(proba.glowne, proba.env, "log", "-1", "--format=%s")
-    assert f"Wydanie {APLIKACJA} {znacznik}" in log
-    assert (
-        _git(proba.glowne, proba.env, "rev-parse", "HEAD")
-        == subprocess.run(
-            ["git", "-C", str(proba.glowne_origin), "rev-parse", "main"],
-            capture_output=True,
-            text=True,
-            env=proba.env,
-            check=True,
-        ).stdout.strip()
-    )
-    assert "repozytorium główne wypchnięte" in wynik.stderr
-    assert commit[:12] in wynik.stderr
+    assert f"tag {tag} wypchnięty do origin" in wynik.stderr
+    # Kod wersji już jest w repozytorium: produkcja niczego nie scala ani nie zatwierdza.
+    assert _git(proba.glowne, proba.env, "rev-parse", "HEAD") == glowa_przed
+    assert "subtree" not in wynik.stderr and "repozytorium główne" not in wynik.stderr
 
-    # Repozytorium główne z cudzą zmianą: produkcja idzie, subtree czeka z poleceniem do powtórki.
-    (proba.glowne / "README.md").write_text("cudza praca\n", encoding="utf-8")
-    proba.zatwierdz("kolejna\n")
-    proba.zbuduj()
-    proba.uruchom("wypchnij.sh", "przedsionek")
-    wynik = proba.uruchom("wypchnij.sh", "produkcja")
-    assert "nie stoi na czystym main" in wynik.stderr and "subtree pull --prefix=probna" in wynik.stderr
+
+def test_monorepo_zmiany_poza_aplikacja_i_brak_katalogu(proba: Proba) -> None:
+    """Drzewo liczy się w katalogu aplikacji; commit bez katalogu aplikacji i zły prefiks to odmowa."""
+    proba.zatwierdz("wersja 2\n")
+    (proba.glowne / "inna" / "plik.txt").write_text("praca innej aplikacji\n", encoding="utf-8")
+    znacznik = proba.zbuduj("--bez-bramki", "--kod", str(proba.kod))
+    assert proba.zrodlo(znacznik)["drzewo"] == "czyste"
+    assert not (proba.wersje / znacznik / "inna").exists()
+    assert (proba.wersje / znacznik / "aplikacja.txt").read_text(encoding="utf-8") == "wersja 2\n"
+    _git(proba.glowne, proba.env, "checkout", "--", "inna/plik.txt")
+    # --kod w korzeniu repozytorium (nie w katalogu aplikacji) nie daje commita wersji.
+    wynik = proba.uruchom("zbuduj.sh", "--bez-bramki", "--kod", str(proba.glowne), kod=1)
+    assert "nie jest katalogiem aplikacji probna/" in wynik.stderr
+    proba.konfiguruj(PREFIKS_REPOZYTORIUM="brak-aplikacji")
+    wynik = proba.uruchom("zbuduj.sh", "--bez-bramki", kod=1)
+    assert "nie ma katalogu aplikacji brak-aplikacji/" in wynik.stderr
+    proba.konfiguruj(PREFIKS_REPOZYTORIUM="../poza")
+    proba.uruchom("wersje.sh", kod=2)
 
 
 def test_sprzataj_utwardzone_przez_kosz_i_przycina_dzienniki(proba: Proba) -> None:
@@ -709,7 +695,7 @@ def test_hak_po_przelaczeniu_w_promocjach_i_cofnieciu(proba: Proba) -> None:
     """po_przelaczeniu_aplikacji: po przełączeniu każdego etapu i po cofnięciu; porażka jak zły dym."""
     pierwsza = proba.zbuduj()
     proba.uruchom("wypchnij.sh", "przedsionek")
-    wynik = proba.uruchom("wypchnij.sh", "produkcja", WYDANIA_REPOZYTORIUM="0")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja")
     atrapy = proba.atrapy()
     assert (
         f"po przełączeniu przedsionek {pierwsza}" in atrapy
@@ -730,7 +716,7 @@ def test_hak_po_przelaczeniu_w_promocjach_i_cofnieciu(proba: Proba) -> None:
     assert "dym: aplikacja przedsionek odpowiada" not in wynik.stderr
     proba.uruchom("wypchnij.sh", "przedsionek")
     wynik = proba.uruchom(
-        "wypchnij.sh", "produkcja", kod=1, ATRAPA_PO_PRZELACZENIU_ZLY=druga, WYDANIA_REPOZYTORIUM="0"
+        "wypchnij.sh", "produkcja", kod=1, ATRAPA_PO_PRZELACZENIU_ZLY=druga
     )
     assert "krok po przełączeniu produkcji (hak po_przelaczeniu_aplikacji) nie przeszedł" in wynik.stderr
     assert f"automatyczne cofnięcie {druga} → {pierwsza}" in wynik.stderr
@@ -742,22 +728,19 @@ def test_hak_po_przelaczeniu_w_promocjach_i_cofnieciu(proba: Proba) -> None:
     )
     assert "nie przeszedł; produkcja wróciła do" in proba.atrapy()
 
-    proba.uruchom("wypchnij.sh", "produkcja", druga, WYDANIA_REPOZYTORIUM="0")
+    proba.uruchom("wypchnij.sh", "produkcja", druga)
     wynik = proba.uruchom("cofnij.sh", "1", kod=1, ATRAPA_PO_PRZELACZENIU_ZLY=pierwsza)
     assert f"po cofnięciu do {pierwsza} nie przeszedł" in wynik.stderr and _cel(proba.biezaca) == pierwsza
 
 
-def test_prefiks_tagu_i_wydanie_bez_repozytorium_glownego(proba: Proba) -> None:
-    proba.konfiguruj(PREFIKS_TAGU="wydanie-probnej-", SCAL_DO_REPOZYTORIUM="0")
-    glowne_przed = _git(proba.glowne, proba.env, "rev-parse", "HEAD")
+def test_prefiks_tagu_z_konfiguracji(proba: Proba) -> None:
+    proba.konfiguruj(PREFIKS_TAGU="wydanie-probnej-")
     proba.zatwierdz("wersja z prefiksem\n")
     znacznik = proba.zbuduj()
     proba.uruchom("wypchnij.sh", "przedsionek")
-    wynik = proba.uruchom("wypchnij.sh", "produkcja")
+    proba.uruchom("wypchnij.sh", "produkcja")
     tagi = _git(proba.kod, proba.env, "tag").splitlines()
-    assert f"wydanie-probnej-{znacznik}" in tagi and f"wydanie-{znacznik}" not in tagi
-    assert "repozytorium główne: pominięte (SCAL_DO_REPOZYTORIUM=0" in wynik.stderr
-    assert _git(proba.glowne, proba.env, "rev-parse", "HEAD") == glowne_przed
+    assert f"wydanie-probnej-{znacznik}" in tagi and f"wydanie-{APLIKACJA}-{znacznik}" not in tagi
 
 
 def test_migracja_ukladu_plan_i_wykonanie(proba: Proba) -> None:
@@ -813,13 +796,13 @@ def test_e2e_przedsionka_jest_warunkiem_produkcji(proba: Proba) -> None:
     assert "WYNIK: atrapa E2E 1" in wynik.stderr and "e2e przedsionek" in proba.atrapy()
     # Wersja stoi w przedsionku (do obejrzenia), ale na produkcję nie idzie.
     assert _cel(proba.przedsionek) == pierwsza
-    wynik = proba.uruchom("wypchnij.sh", "produkcja", kod=1, WYDANIA_REPOZYTORIUM="0")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja", kod=1)
     assert f"wersja {pierwsza} nie ma zielonych testów E2E" in wynik.stderr and "żadna" in wynik.stderr
     assert _cel(proba.biezaca) is None
 
     wynik = proba.uruchom("wypchnij.sh", "przedsionek")
     assert f"testy E2E platformy na przedsionku: zielone dla {pierwsza}" in wynik.stderr
-    wynik = proba.uruchom("wypchnij.sh", "produkcja", WYDANIA_REPOZYTORIUM="0")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja")
     assert f"wersja {pierwsza} przeszła je w przedsionku" in wynik.stderr
     assert _cel(proba.biezaca) == pierwsza
     dziennik = (proba.dzienniki / APLIKACJA / "przedsionek" / "promocje.log").read_text(encoding="utf-8")
@@ -829,9 +812,9 @@ def test_e2e_przedsionka_jest_warunkiem_produkcji(proba: Proba) -> None:
     proba.zatwierdz("druga\n")
     druga = proba.zbuduj()
     proba.uruchom("wypchnij.sh", "przedsionek", kod=1, ATRAPA_E2E_KOD="1")
-    wynik = proba.uruchom("wypchnij.sh", "produkcja", kod=1, WYDANIA_REPOZYTORIUM="0")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja", kod=1)
     assert f"ostatnio zielona: {pierwsza}" in wynik.stderr and _cel(proba.biezaca) == pierwsza
-    wynik = proba.uruchom("wypchnij.sh", "produkcja", "--pilne", WYDANIA_REPOZYTORIUM="0")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja", "--pilne")
     assert f"PILNE: {druga} bez zielonych testów E2E" in wynik.stderr and _cel(proba.biezaca) == druga
 
 

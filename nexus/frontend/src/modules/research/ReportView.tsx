@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import {
   adresLogowaniaZPowrotem,
+  FINAL_EVENTS,
   api,
   subscribeRun,
   UTRACONO_PODGLAD,
@@ -121,7 +122,7 @@ export function ReportView({ reportId, collections, openConversation, onChanged,
             runId,
             (event) => {
               setLive((current) => (current ? applyRunEvent(current, event) : current));
-              if (event.type === "run.completed" || event.type === "run.failed" || event.type === "run.cancelled") {
+              if (FINAL_EVENTS.has(event.type)) {
                 unsubscribe.current = null;
                 researchApi
                   .report(reportId)

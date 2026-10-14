@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pomiar koszyka zadań wzorcowych (S07 planu lejka): kredyty, koszt silnika, czas zajęcia miejsca.
+"""Pomiar koszyka zadań wzorcowych: kredyty, koszt silnika, czas zajęcia miejsca.
 
 Trzy kroki, każdy osobnym poleceniem:
 
@@ -13,7 +13,7 @@ Trzy kroki, każdy osobnym poleceniem:
               wpisana w dokumentacja/platnosci/pomiar-koszyka.md.
 
 Interpreter: środowisko wersji aplikacji (sqlalchemy, httpx, pymupdf, opencv, python-docx),
-np. /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/app/.venv/bin/python. Kolejność kroków, konto
+np. /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/current/.venv/bin/python. Kolejność kroków, konto
 testowe i okno czasu opisuje dokumentacja/platnosci/pomiar-koszyka.md.
 """
 
@@ -601,7 +601,7 @@ def wiersze_pomiaru(wyniki: list[dict[str, Any]], dane: dict[str, Any]) -> list[
             "narzedzia": "",
         }
         if wiersz["tryb"] == "tlumacz":
-            # Moduł Tłumacz nie nalicza dziś kredytów (plan lejka S35) — zero, nie brak danych.
+            # Moduł Tłumacz nie nalicza dziś kredytów — zero, nie brak danych.
             wiersz.update(
                 kredyty=0, miejsce_s=wpis.get("czas_klienta_s"), narzedzia="translate_document (moduł)"
             )
@@ -747,12 +747,12 @@ async def zbierz(
 
 
 def _wydanie_przedsionka() -> str:
-    wersja = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/app")
+    wersja = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/current")
     return wersja.resolve().name if wersja.is_symlink() else ""
 
 
 def main(argumenty: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Pomiar koszyka zadań wzorcowych (S07).")
+    parser = argparse.ArgumentParser(description="Pomiar koszyka zadań wzorcowych.")
     polecenia = parser.add_subparsers(dest="polecenie", required=True)
     p = polecenia.add_parser("przygotuj", help="Pliki wejściowe koszyka w katalogu roboczym")
     p.add_argument("--katalog", type=Path, required=True)

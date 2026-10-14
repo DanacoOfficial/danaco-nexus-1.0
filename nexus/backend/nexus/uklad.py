@@ -5,8 +5,8 @@ Układ projektu: ``<projekt>/environments/<production|staging>/nexus`` z ``app``
 Poprzedni układ ``<projekt>/nexus/<produkcja|przedsionek>`` z ``biezaca``/``wersja``, ``konfiguracja/``
 i ``dane/`` oraz ``<projekt>/nexus/wersje`` jest rozpoznawany, dopóki serwer stoi na nim.
 Etap wynika z katalogu danych (``NEXUS_DATA_DIR``). Zmienne ``NEXUS_PROJEKT_DIR``,
-``NEXUS_KONFIGURACJA_DIR``, ``NEXUS_PRODUKCJA_DIR``, ``NEXUS_PLATFORMA_DIR`` i ``NEXUS_WERSJE_DIR``
-nadpisują wartości wyznaczone z układu.
+``NEXUS_KONFIGURACJA_DIR``, ``NEXUS_SEKRETY_DIR``, ``NEXUS_PRODUKCJA_DIR``, ``NEXUS_PLATFORMA_DIR``
+i ``NEXUS_WERSJE_DIR`` nadpisują wartości wyznaczone z układu.
 """
 
 from __future__ import annotations
@@ -17,6 +17,8 @@ from pathlib import Path
 
 PROJEKT_DIR = Path(os.environ.get("NEXUS_PROJEKT_DIR") or "/danaco-nexus/danaco-projects/danaco-nexus-1.0")
 ELEMENT = "nexus"
+#: korzeń sekretów Nexusa na serwerze (``<korzeń>/<production|staging>``); ``NEXUS_SEKRETY_DIR`` go zmienia
+KORZEN_SEKRETOW = "/etc/danaco/secrets/danaco-nexus-1.0/nexus"
 #: katalog etapu w ``environments/`` → nazwa etapu używana w kontrolach i wykazach
 ETAPY_SRODOWISK = {"production": "produkcja", "staging": "przedsionek"}
 KATALOGI_ETAPOW = {etap: katalog for katalog, etap in ETAPY_SRODOWISK.items()}
@@ -55,7 +57,7 @@ def uklad_etapu(dane: Path | str) -> UkladEtapu | None:
             katalog=katalog,
             dane=dane,
             konfiguracja=katalog / "config",
-            dowiazanie=katalog / "app",
+            dowiazanie=katalog / "current",
             nowy=True,
         )
     if dane.name == "dane" and katalog.name in POPRZEDNIE_ETAPY:
@@ -81,6 +83,21 @@ def katalog_konfiguracji(dane: Path | str) -> Path:
     return Path(dane).parent / "konfiguracja"
 
 
+def katalog_sekretow(dane: Path | str) -> Path:
+    """Katalog sekretów etapu: pojedyncze sekrety (klucze, tokeny, poczta systemowa) i pliki ``*.env``.
+
+    W układzie projektu to ``<NEXUS_SEKRETY_DIR>/<production|staging>`` (domyślnie
+    ``/etc/danaco/secrets/danaco-nexus-1.0/nexus``), tak samo jak ``nexus_sekrety_etapu`` w
+    ``deploy/uklad.sh``. W poprzednim układzie i poza układem etapów sekrety zostają w katalogu
+    konfiguracji (``katalog_konfiguracji``).
+    """
+    uklad = uklad_etapu(dane)
+    if uklad is not None and uklad.nowy:
+        korzen = os.environ.get("NEXUS_SEKRETY_DIR") or KORZEN_SEKRETOW
+        return Path(korzen) / KATALOGI_ETAPOW[uklad.etap]
+    return katalog_konfiguracji(dane)
+
+
 def _pierwszy_istniejacy(nowy: Path, poprzedni: Path) -> Path:
     """Ścieżka układu projektu, a gdy jej nie ma, a poprzednia istnieje — poprzednia."""
     return poprzedni if not nowy.exists() and poprzedni.exists() else nowy
@@ -97,9 +114,9 @@ def katalog_produkcji() -> Path:
 
 
 def dowiazanie_produkcji() -> Path:
-    """Dowiązanie na wersję produkcji w katalogu etapu produkcji (``app`` albo ``biezaca``)."""
+    """Dowiązanie na wersję produkcji w katalogu etapu produkcji (``current`` albo ``biezaca``)."""
     katalog = katalog_produkcji()
-    return katalog / ("biezaca" if katalog.name == "produkcja" else "app")
+    return katalog / ("biezaca" if katalog.name == "produkcja" else "current")
 
 
 def katalog_platformy() -> Path:
@@ -136,6 +153,6 @@ def dowiazania_etapow(magazyn: Path) -> tuple[tuple[str, Path], ...]:
         return tuple((etap, aplikacja / etap / POPRZEDNIE_DOWIAZANIA[etap]) for etap in POPRZEDNIE_ETAPY)
     projekt = magazyn.parent.parent
     return tuple(
-        (etap, projekt / "environments" / katalog / magazyn.name / "app")
+        (etap, projekt / "environments" / katalog / magazyn.name / "current")
         for katalog, etap in ETAPY_SRODOWISK.items()
     )

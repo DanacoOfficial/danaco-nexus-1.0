@@ -1,8 +1,13 @@
 """Skrzynki w domenie Nexusa w module Poczta: ``/api/poczta/skrzynki``.
 
 Każda trasa działa na koncie z sesji (``wlasciciel``); skrzynka innego konta odpowiada 404
-tak samo jak nieistniejąca. Bez ustawień serwera poczty (``NEXUS_SKRZYNKI_*``) trasy mówią,
-że skrzynek nie ma, i niczego nie zakładają. Logika leży w ``nexus.skrzynki.uslugi``.
+tak samo jak nieistniejąca. Nexus nie zakłada skrzynek: skrzynkę ma konto Nexus
+Home
+od rejestracji, a ``GET`` odsyła do niej (``skrzynka_konta``). Trasy obsługują skrzynki założone wcześniej
+przez
+Nexusa: hasła aplikacji, usunięcie i eksport. Bez ustawień serwera poczty (``NEXUS_SKRZYNKI_*``) nic się nie
+dzieje.
+Logika leży w ``nexus.skrzynki.uslugi``.
 """
 
 from __future__ import annotations
@@ -10,7 +15,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
 from nexus.api.auth import require_session, wlasciciel
@@ -43,53 +48,16 @@ def _odmowa(blad: uslugi.BladSkrzynki) -> HTTPException:
     return HTTPException(blad.status, str(blad))
 
 
-class NowaSkrzynka(BaseModel):
-    """Nazwa przed ``@`` (pełny adres z domeną Nexusa też przejdzie)."""
-
-    nazwa: str = Field(min_length=1, max_length=320)
-
-
 @router.get("")
 async def stan(
     request: Request, odswiez: bool = False, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
-    """Skrzynki konta i to, czy może założyć kolejną; ``odswiez`` mierzy zajętość na serwerze."""
+    """Odesłanie do skrzynki konta Home i skrzynki założone wcześniej; ``odswiez`` mierzy zajętość na
+    serwerze."""
     ustawienia = _ustawienia(request)
     if odswiez and ustawienia.wlaczone:
         await uslugi.odswiez_uzycie(_baza(request), _klient(request, ustawienia), owner)
     return await uslugi.stan_konta(request.app.state.settings, ustawienia, _baza(request), owner)
-
-
-@router.get("/sprawdz")
-async def sprawdz(
-    request: Request, nazwa: str = Query(max_length=320), owner: uuid.UUID = Depends(wlasciciel)
-) -> dict[str, Any]:
-    """Czy nazwę da się wydać — dla podglądu adresu przy zakładaniu skrzynki."""
-    ustawienia = _ustawienia(request)
-    email, _ = await uslugi.dane_konta(_baza(request), owner)
-    if not ustawienia.wlaczone or not ustawienia.otwarte_dla(owner, email):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, uslugi.KOMUNIKAT_ZAMKNIETE)
-    return await uslugi.sprawdz_nazwe(ustawienia, _baza(request), nazwa)
-
-
-@router.post("", status_code=status.HTTP_201_CREATED)
-async def zaloz(
-    payload: NowaSkrzynka, request: Request, owner: uuid.UUID = Depends(wlasciciel)
-) -> dict[str, Any]:
-    """Zakłada skrzynkę dla konta z opłaconym planem; od razu działa w module Poczta."""
-    ustawienia = _ustawienia(request)
-    try:
-        skrzynka = await uslugi.zaloz(
-            request.app.state.settings,
-            ustawienia,
-            _baza(request),
-            _klient(request, ustawienia),
-            owner,
-            payload.nazwa,
-        )
-    except uslugi.BladSkrzynki as blad:
-        raise _odmowa(blad) from blad
-    return {"skrzynka": uslugi.opis(skrzynka, ustawienia)}
 
 
 class NoweHaslo(BaseModel):

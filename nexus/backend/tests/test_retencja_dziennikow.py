@@ -1,4 +1,4 @@
-"""Retencja dzienników: dobowy dziennik serwera MCP i sprzątanie dzienników poczty (Z72)."""
+"""Retencja dzienników: dobowy dziennik serwera MCP i sprzątanie dzienników poczty."""
 
 from __future__ import annotations
 

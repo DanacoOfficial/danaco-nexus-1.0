@@ -8,7 +8,7 @@
 #   deploy/nexus-home-cli.sh produkcja oidc-klucze przenies --z /…/production/nexus/config/oidc-klucze
 #   deploy/nexus-home-cli.sh produkcja klucz-aplikacji nexus
 #
-# Wersja: domyślnie ta, na której stoi etap (environments/<etap>/nexus-home/app). Zmienne etapu
+# Wersja: domyślnie ta, na której stoi etap (environments/<etap>/nexus-home/current). Zmienne etapu
 # z nexus-home.env i sekrety.env (sekrety projektu: <sekrety>/nexus-home/<etap>) wczytuje proces na koncie
 # usług — konto uruchamiające ich nie czyta. Poprzedni układ (<aplikacja>/<etap>/konfiguracja,
 # biezaca/wersja) obowiązuje, dopóki projekt nie ma releases/nexus-home albo gdy podano --aplikacja.
@@ -56,7 +56,7 @@ done
 if [ -z "$APLIKACJA" ] && [ -d "$PROJEKT_DIR/releases/nexus-home" ]; then
   if [ "$ETAP" = produkcja ]; then SRODOWISKO=production; else SRODOWISKO=staging; fi
   KONFIGURACJA="$KORZEN_SEKRETOW/nexus-home/$SRODOWISKO"
-  DOWIAZANIE="$PROJEKT_DIR/environments/$SRODOWISKO/nexus-home/app"
+  DOWIAZANIE="$PROJEKT_DIR/environments/$SRODOWISKO/nexus-home/current"
   MAGAZYN="$PROJEKT_DIR/releases/nexus-home"
 else
   APLIKACJA="${APLIKACJA:-$PROJEKT_DIR/nexus-home}"

@@ -16,9 +16,94 @@
       "zmienne": ["adres_ip", "czas", "email", "imie", "urzadzenie", "wylogowano"]
     },
     {
+      "kod": "zabezpieczenia-zmienione",
+      "temat": "Zmieniły się zabezpieczenia Twojego konta",
+      "zmienne": ["adres_ip", "czas", "email", "imie", "urzadzenie", "zdarzenie"]
+    },
+    {
       "kod": "konto-usuniete",
       "temat": "Konto w Danaco Nexus zostało usunięte",
       "zmienne": ["czas", "email", "imie"]
+    },
+    {
+      "kod": "zmiana-adresu-potwierdz",
+      "temat": "Potwierdź nowy adres e-mail w Danaco Nexus",
+      "zmienne": ["email", "email_obecny", "imie", "link", "waznosc"]
+    },
+    {
+      "kod": "zmiana-adresu-prosba",
+      "temat": "Ktoś prosi o zmianę adresu e-mail Twojego konta",
+      "zmienne": ["adres_ip", "czas", "email", "imie", "nowy_email", "urzadzenie"]
+    },
+    {
+      "kod": "zmiana-adresu-wykonana",
+      "temat": "Adres e-mail Twojego konta został zmieniony",
+      "zmienne": ["czas", "email", "imie", "nowy_email"]
+    },
+    {
+      "kod": "konto-zablokowane",
+      "temat": "Konto w Danaco Nexus zostało zablokowane",
+      "zmienne": ["czas", "email", "imie"]
+    },
+    {
+      "kod": "konto-odblokowane",
+      "temat": "Konto w Danaco Nexus zostało odblokowane",
+      "zmienne": ["czas", "email", "imie"]
+    },
+    {
+      "kod": "plan-aktywny",
+      "temat": "Plan {{ nazwa_planu }} jest aktywny",
+      "zmienne": ["do_kiedy", "email", "imie", "kwota", "nazwa_planu", "numer_faktury", "okres"]
+    },
+    {
+      "kod": "odnowienie-zapowiedz",
+      "temat": "Plan {{ nazwa_planu }} odnowi się {{ data_odnowienia }}",
+      "zmienne": ["data_odnowienia", "email", "imie", "kwota", "nazwa_planu", "okres"]
+    },
+    {
+      "kod": "platnosc-przyjeta",
+      "temat": "Płatność przyjęta: {{ opis }}",
+      "zmienne": ["do_kiedy", "email", "imie", "kwota", "numer_faktury", "opis"]
+    },
+    {
+      "kod": "platnosc-nieudana",
+      "temat": "{% if wymaga_potwierdzenia %}Płatność wymaga Twojego potwierdzenia{% else %}Płatność za plan {{ nazwa_planu }} nie przeszła{% endif %}",
+      "zmienne": ["do_kiedy", "email", "imie", "kwota", "nazwa_planu", "wymaga_potwierdzenia"]
+    },
+    {
+      "kod": "rezygnacja-przyjeta",
+      "temat": "Rezygnacja z planu {{ nazwa_planu }} przyjęta",
+      "zmienne": ["do_kiedy", "email", "imie", "nazwa_planu"]
+    },
+    {
+      "kod": "plan-wznowiony",
+      "temat": "Plan {{ nazwa_planu }} został wznowiony",
+      "zmienne": ["do_kiedy", "email", "imie", "nazwa_planu"]
+    },
+    {
+      "kod": "nowe-logowanie",
+      "temat": "Nowe logowanie na Twoje konto",
+      "zmienne": ["adres_ip", "czas", "email", "imie", "urzadzenie"]
+    },
+    {
+      "kod": "plan-zakonczony",
+      "temat": "Plan {{ nazwa_planu }} się zakończył",
+      "zmienne": ["email", "imie", "nazwa_planu"]
+    },
+    {
+      "kod": "dostep-konczy-sie",
+      "temat": "Dostęp do asystenta Nexus dobiega końca",
+      "zmienne": ["do_kiedy", "email", "imie", "nazwa_planu"]
+    },
+    {
+      "kod": "dostep-wyczerpany",
+      "temat": "Zakres pracy asystenta Nexus się wyczerpał",
+      "zmienne": ["email", "imie", "nazwa_planu"]
+    },
+    {
+      "kod": "wiadomosc-z-formularza",
+      "temat": "Formularz kontaktowy: {{ temat }}",
+      "zmienne": ["czas", "email_nadawcy", "imie_nadawcy", "temat", "tresc"]
     },
     {
       "kod": "zmiana-dokumentow",

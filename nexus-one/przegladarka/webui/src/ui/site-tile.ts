@@ -1,0 +1,16 @@
+// Tile colours for sites without an icon: stable per host, from the Laguna palette and neighbours.
+const TILE_COLOURS = ['#14D2B8', '#1FA8F0', '#5B6CFF', '#8B4DFF', '#E0559B', '#F2994A', '#13A57E'];
+
+export function tileColour(host: string): string {
+  let hash = 0;
+  for (const char of host) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return TILE_COLOURS[hash % TILE_COLOURS.length]!;
+}
+
+export function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}

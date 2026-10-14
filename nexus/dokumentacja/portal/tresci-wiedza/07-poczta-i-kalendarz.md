@@ -9,7 +9,7 @@ zmieniono: 2026-10-01
 ---
 # Jak podłączyć pocztę i kalendarz
 
-Nexus czyta Twoją dotychczasową skrzynkę, a nie zakłada nowej. Przed podłączeniem warto
+Nexus czyta Twoją dotychczasową skrzynkę, a nie zakłada nowej. Skrzynka `@nexus.mail.pl`, którą masz od rejestracji w Nexus Home, jest dla niego zwykłym kontem IMAP i SMTP: podłączasz ją tak samo jak każdą inną. Przed podłączeniem warto
 przygotować dwie rzeczy: dane serwerów od swojego dostawcy i osobne hasło do aplikacji.
 Poniżej to, co rozstrzyga o powodzeniu, i to, po co warto sięgnąć zaraz potem. Przyciski i ekrany
 modułów opisuje dokumentacja [modułów Poczta i Kalendarz](/portal/dokumentacja/poczta-i-kalendarz).

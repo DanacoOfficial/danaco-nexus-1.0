@@ -1,6 +1,6 @@
 # Moduł „start”: strona startowa, powłoka aplikacji, panel osadzony, powiadomienia
 
-Gałąź `modul/start`. Obejmuje publiczną stronę startową, powłokę aplikacji z nawigacją
+Moduł obejmuje publiczną stronę startową, powłokę aplikacji z nawigacją
 modułów, tryb osadzony `?widok=panel`, panel „Zadania w toku”, powiadomienia Web Push,
 moduł „Urządzenia” i publiczne pobieranie instalatorów.
 
@@ -89,7 +89,7 @@ Tekst do wstawienia/kopiowania to odpowiedź bez formatowania Markdown.
   Kontakt w VAPID: `NEXUS_PUSH_CONTACT` (domyślnie `NEXUS_PUBLIC_URL`).
 - API: `GET /api/push/klucz`, `POST /api/push/subskrypcje` (`PushSubscription.toJSON()` + `name`),
   `POST /api/push/wypisz` (`{endpoint}`), `POST /api/push/test`. Tabela `push_subscriptions`.
-- API nasłuchuje kanału Redis `nexus:run-finished` (JSON `{run_id, conversation_id, status, title}`,
+- Proces powiadomień (`nexus.proces_powiadomien`, poza API) nasłuchuje kanału Redis `nexus:run-finished` (JSON `{run_id, conversation_id, status, title}`,
   publikuje strumień „agenci”) i wysyła powiadomienie o statusie `done`/`failed`
   (`cancelled` – bez powiadomienia). Subskrypcje z odpowiedzią 404/410 są usuwane, po 5
   kolejnych błędach również.

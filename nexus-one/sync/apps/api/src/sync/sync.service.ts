@@ -1,12 +1,11 @@
 import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Keyring } from '@nexus/service-kit';
-import { and, asc, eq, gt, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Clock } from '../common/clock.js';
 import { DATABASE, type Database } from '../database/db.js';
-import { devices, familyFilters, syncEntities, syncStores } from '../database/schema.js';
-import { familyPreferences, preferenceTagHash, FAMILY_PREF_NAMES } from './family-prefs.js';
+import { devices, syncEntities, syncStores } from '../database/schema.js';
 import { KEYRING } from '../keys/signing-keys.service.js';
 import {
   type EntitySpecifics,
@@ -47,8 +46,6 @@ import {
   serverId,
   specificsShape,
 } from './data-types.js';
-
-const MANAGED_TAG_HASHES: ReadonlySet<string> = new Set(FAMILY_PREF_NAMES.map(preferenceTagHash));
 
 /** Entities returned per GetUpdates; the client asks again while changes_remaining > 0. */
 export const GET_UPDATES_BATCH = 500;
@@ -130,94 +127,8 @@ export class SyncService {
       .from(syncEntities)
       .where(and(eq(syncEntities.accountId, accountId), eq(syncEntities.dataType, DataType.NIGORI)))
       .limit(1);
-    if (!nigori) {
-      // A new store (first contact or after a reset) gets the account's managed prefs back.
-      await this.createTopLevel(tx, store!, DataType.NIGORI);
-      await this.writeFamilyPreferences(tx, store!);
-    }
+    if (!nigori) await this.createTopLevel(tx, store!, DataType.NIGORI);
     return store!;
-  }
-
-  /**
-   * Writes a child account's content filter into its store as PREFERENCES entities (ADR-0033);
-   * the family_filters row stays the source of truth. Unchanged prefs keep their version.
-   */
-  private async writeFamilyPreferences(tx: Tx, store: Store): Promise<void> {
-    const [filter] = await tx
-      .select()
-      .from(familyFilters)
-      .where(eq(familyFilters.childAccountId, store.accountId));
-    if (!filter) return;
-    const now = BigInt(this.clock.now().getTime());
-    for (const pref of familyPreferences(filter)) {
-      const tagHash = preferenceTagHash(pref.name);
-      const specifics = Buffer.from(
-        toBinary(
-          EntitySpecificsSchema,
-          create(EntitySpecificsSchema, {
-            specificsVariant: { case: 'preference', value: { name: pref.name, value: pref.value } },
-          }),
-        ),
-      );
-      const [existing] = await tx
-        .select()
-        .from(syncEntities)
-        .where(
-          and(
-            eq(syncEntities.accountId, store.accountId),
-            eq(syncEntities.dataType, DataType.PREFERENCES),
-            eq(syncEntities.clientTagHash, tagHash),
-          ),
-        );
-      if (existing && !existing.deleted && existing.specifics.equals(specifics)) continue;
-      const values = {
-        accountId: store.accountId,
-        idString: existing?.idString ?? serverId(DataType.PREFERENCES, tagHash),
-        dataType: DataType.PREFERENCES,
-        clientTagHash: tagHash,
-        parentIdString: null,
-        version: await this.nextVersion(tx, store),
-        ctime: existing?.ctime ?? now,
-        mtime: now,
-        name: pref.name,
-        deleted: false,
-        folder: false,
-        specifics,
-      };
-      await tx
-        .insert(syncEntities)
-        .values(values)
-        .onConflictDoUpdate({
-          target: [syncEntities.accountId, syncEntities.idString],
-          set: values,
-        });
-    }
-  }
-
-  /** Applies a changed family filter to the child's store (called by FamilyService). */
-  async applyFamilyFilter(childAccountId: string): Promise<void> {
-    await this.db.transaction(async (tx) => {
-      const store = await this.lockStore(tx, childAccountId);
-      await this.writeFamilyPreferences(tx, store);
-    });
-  }
-
-  /** Whether the account's store is protected by a custom passphrase (server cannot write prefs). */
-  async hasCustomPassphrase(accountId: string): Promise<boolean> {
-    return (
-      (await this.passphraseType(this.db as unknown as Tx, accountId)) ===
-      NigoriSpecifics_PassphraseType.CUSTOM_PASSPHRASE
-    );
-  }
-
-  /** Managed prefs of a child cannot be changed from its browsers. */
-  private async isManagedPreference(tx: Tx, accountId: string, tagHash: string) {
-    if (!MANAGED_TAG_HASHES.has(tagHash)) return false;
-    const [filter] = await tx
-      .select({ id: familyFilters.childAccountId })
-      .from(familyFilters)
-      .where(eq(familyFilters.childAccountId, accountId));
-    return filter !== undefined;
   }
 
   private newBirthday(): string {
@@ -429,28 +340,6 @@ export class SyncService {
         errorMessage: 'Entity data type cannot change',
       });
     }
-    if (
-      existing &&
-      dataType === DataType.PREFERENCES &&
-      (await this.isManagedPreference(tx, store.accountId, entity.clientTagHash))
-    ) {
-      // The client takes the server's value on conflict (ADR-0033). The entity gets a new version
-      // so the client's next GetUpdates returns it even if it had already seen the old one.
-      const version = await this.nextVersion(tx, store);
-      await tx
-        .update(syncEntities)
-        .set({ version, mtime: BigInt(this.clock.now().getTime()) })
-        .where(
-          and(
-            eq(syncEntities.accountId, store.accountId),
-            eq(syncEntities.idString, existing.idString),
-          ),
-        );
-      return reply(CommitResponse_ResponseType.CONFLICT, {
-        idString: existing.idString,
-        version,
-      });
-    }
     if (existing && existing.version !== entity.version) {
       return reply(CommitResponse_ResponseType.CONFLICT, {
         idString: existing.idString,
@@ -564,6 +453,27 @@ export class SyncService {
     return rows.map((row) => ({ dataType: row.dataType, items: Number(row.items) }));
   }
 
+  /** Browsers that registered with Sync (newest activity first), for the account panel. */
+  async syncDevices(accountId: string) {
+    return this.db
+      .select({
+        id: devices.id,
+        name: devices.name,
+        platform: devices.platform,
+        clientVersion: devices.clientVersion,
+        lastSeenAt: devices.lastSeenAt,
+      })
+      .from(devices)
+      .where(
+        and(
+          eq(devices.accountId, accountId),
+          isNotNull(devices.syncCacheGuid),
+          isNull(devices.revokedAt),
+        ),
+      )
+      .orderBy(desc(devices.lastSeenAt));
+  }
+
   /** Clears the account's sync data on request from the portal (same effect as CLEAR_SERVER_DATA). */
   async clearAccount(accountId: string): Promise<void> {
     await this.db.transaction(async (tx) => {
@@ -573,24 +483,6 @@ export class SyncService {
         .where(eq(syncStores.accountId, accountId))
         .for('update');
       if (store) await this.clear(tx, accountId);
-    });
-  }
-
-  /**
-   * Deletes the account's Sync store (its entities cascade) and the devices registered by Sync.
-   * The account itself stays. Returns whether anything was deleted.
-   */
-  async deleteAccountData(accountId: string): Promise<boolean> {
-    return this.db.transaction(async (tx) => {
-      const stores = await tx
-        .delete(syncStores)
-        .where(eq(syncStores.accountId, accountId))
-        .returning({ accountId: syncStores.accountId });
-      const syncDevices = await tx
-        .delete(devices)
-        .where(and(eq(devices.accountId, accountId), isNotNull(devices.syncCacheGuid)))
-        .returning({ id: devices.id });
-      return stores.length > 0 || syncDevices.length > 0;
     });
   }
 

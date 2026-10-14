@@ -1,0 +1,136 @@
+{
+  "id": "pierscien",
+  "name": "Pierścień",
+  "idea": "Znak @ jako zamknięta linia z ogonem: pierścień o osi r 19, którego prawa strona schodzi w dół jak noga Nexusa. Punkt w środku to a, czyli Twoja AI w środku adresu.",
+  "konstrukcja": "pierścień o osi R 19 (zewnętrzny 25, wewnętrzny 13) jak łuk Nexusa i Nexus One; ogon: noga 22 j. na osi x = 61; punkt r 6,5 w środku pierścienia, 6,5 j. od linii",
+  "brandColor": "#4F9D2D",
+  "rodzina": "Ta sama linia, łuk, zakończenia, punkt, kafel, gradient 135° i blask; punkt jak w Nexusie",
+  "uzasadnienie": "Pierścień o tej samej osi, co łuk Nexusa i pierścień Nexus One, z jedną nogą długości 22 j. jak w znaku macierzystym. Czyta się jako małe a w okręgu, czyli rdzeń znaku @. Punkt leży dokładnie w środku okręgu, w odległości 6,5 j. od linii (promień punktu), czyli tak samo jak w Nexusie. To jedyny kierunek z całą zamkniętą linią: ma budżet rodziny (jedna linia i jeden punkt) bez żadnej zmiany.",
+  "gradient": {
+    "name": "Las",
+    "opis": "oliwka, trawa, szmaragd i głęboki turkus; bez błękitu i fioletu rodziny. Zieleń, której rodzina nie ma: trawa i szmaragd zamiast fioletu. Biel znaku ma na każdym przystanku kontrast co najmniej 3,1:1.",
+    "stops": [
+      [
+        0,
+        "#8A9B0F"
+      ],
+      [
+        0.38,
+        "#4F9D2D"
+      ],
+      [
+        0.72,
+        "#1F8A5A"
+      ],
+      [
+        1,
+        "#0B6E73"
+      ]
+    ]
+  },
+  "gradientB": {
+    "name": "Jesień",
+    "opis": "bursztyn, rdza, jagoda i bakłażan. Ciepła i dojrzała: bursztyn i jagoda. Biel znaku ma na każdym przystanku kontrast co najmniej 3,5:1.",
+    "stops": [
+      [
+        0,
+        "#C77700"
+      ],
+      [
+        0.38,
+        "#D9480F"
+      ],
+      [
+        0.72,
+        "#A61E4D"
+      ],
+      [
+        1,
+        "#5F1B3D"
+      ]
+    ]
+  },
+  "zalety": [
+    "najbliższy gramatyce rodziny: nic w nim nie jest nowe poza ułożeniem linii",
+    "@ rozpoznawalne od razu, a nie jako litera obca marce",
+    "punkt jak w Nexusie ma sens: rdzeń adresu z asystentem"
+  ],
+  "ryzyka": [
+    "blisko Nexus One (pierścień z punktem); odróżnia go ogon i brak przerwy",
+    "czyta się też jako a lub q, a nie tylko @",
+    "w małych rozmiarach ogon zlewa się z pierścieniem i znak czyta się jak g"
+  ],
+  "ocena": {
+    "Czytelność 16 px": "z ubytkami (arkusz: SSIM 0,69; 32 px: 0,84)",
+    "Ikona mobilna": "dobra",
+    "Jeden kolor": "bardzo dobra",
+    "Spójność z Nexusem": "bardzo wysoka",
+    "Odrębność": "średnia (Nexus One)",
+    "Znak bez nazwy": "czyta się jako @ albo a"
+  },
+  "tile": {
+    "shape": "squircle",
+    "fill": {
+      "type": "gradient",
+      "stops": [
+        [
+          0,
+          "#8A9B0F"
+        ],
+        [
+          0.38,
+          "#4F9D2D"
+        ],
+        [
+          0.72,
+          "#1F8A5A"
+        ],
+        [
+          1,
+          "#0B6E73"
+        ]
+      ]
+    },
+    "glow": true
+  },
+  "palette": {
+    "ink": {
+      "light": "#FFFFFF",
+      "dark": "#FFFFFF"
+    },
+    "accent": {
+      "light": "#FFFFFF",
+      "dark": "#FFFFFF"
+    }
+  },
+  "glyph": [
+    "<path d=\"M61 63V41A19 19 0 0 0 23 41A19 19 0 0 0 61 41\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "<circle cx=\"42\" cy=\"41\" r=\"6.5\" fill=\"{ink}\"/>"
+  ],
+  "appIcon": {
+    "background": {
+      "type": "gradient",
+      "stops": [
+        [
+          0,
+          "#8A9B0F"
+        ],
+        [
+          0.38,
+          "#4F9D2D"
+        ],
+        [
+          0.72,
+          "#1F8A5A"
+        ],
+        [
+          1,
+          "#0B6E73"
+        ]
+      ]
+    },
+    "glow": true,
+    "ink": "#FFFFFF",
+    "accent": "#FFFFFF"
+  }
+}

@@ -1,0 +1,34 @@
+import type { Calendar } from '@nexus-mail/jmap-client';
+import { describe, expect, it, vi } from 'vitest';
+import { createTaskList, eventCalendars, taskListCalendars } from './task-lists.js';
+
+const calendar = (id: string, isDefault = false) => ({ id, name: id, isDefault }) as Calendar;
+const all = [calendar('c1', true), calendar('c2'), calendar('c3')];
+
+describe('taskListCalendars', () => {
+  it('takes the calendars the person marked as lists', () => {
+    expect(taskListCalendars(all, ['c3', 'c2']).map((entry) => entry.id)).toEqual(['c2', 'c3']);
+  });
+
+  it('falls back to the default calendar, then to the first, then to nothing', () => {
+    expect(taskListCalendars(all, []).map((entry) => entry.id)).toEqual(['c1']);
+    expect(taskListCalendars([calendar('x'), calendar('y')], ['gone']).map((entry) => entry.id)).toEqual(['x']);
+    expect(taskListCalendars([], [])).toEqual([]);
+  });
+});
+
+describe('eventCalendars', () => {
+  it('leaves out the lists of tasks', () => {
+    expect(eventCalendars(all, ['c2']).map((entry) => entry.id)).toEqual(['c1', 'c3']);
+  });
+});
+
+describe('createTaskList', () => {
+  it('makes the calendar and marks it in the account next to the earlier lists', async () => {
+    const planner = { createCalendar: vi.fn(() => Promise.resolve('c9')) };
+    const settings = { update: vi.fn(() => Promise.resolve({} as never)) };
+    expect(await createTaskList(planner, settings, ['c2'], ' Zakupy ')).toEqual(['c2', 'c9']);
+    expect(planner.createCalendar).toHaveBeenCalledWith('Zakupy', 'teal');
+    expect(settings.update).toHaveBeenCalledWith({ taskLists: ['c2', 'c9'] });
+  });
+});

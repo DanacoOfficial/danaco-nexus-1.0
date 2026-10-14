@@ -1,0 +1,62 @@
+diff --git a/chrome/browser/ui/webui/help/BUILD.gn b/chrome/browser/ui/webui/help/BUILD.gn
+index 17d8d3e2832c4d572054a7c866690703e9fe87a2..deb81f6602d79b5a58bdc52ee7704d413befcad9 100644
+--- a/chrome/browser/ui/webui/help/BUILD.gn
++++ b/chrome/browser/ui/webui/help/BUILD.gn
+@@ -49,7 +49,8 @@ source_set("help") {
+   }
+ 
+   if (is_win) {
+-    if (is_chrome_branded) {
++    # Nexus One checks for updates through the Nexus One Updater (ADR-0050).
++    if (is_chrome_branded || is_win) {
+       sources = [ "version_updater_win.cc" ]
+       deps += [
+         "//chrome/app:generated_resources_grit",
+diff --git a/chrome/install_static/install_modes.cc b/chrome/install_static/install_modes.cc
+index bdd057bf4a266f30a3d9d93eef1ebcc1853bcf83..ba1446ee7a9a3cfcb2312324dbebe835127075d5 100644
+--- a/chrome/install_static/install_modes.cc
++++ b/chrome/install_static/install_modes.cc
+@@ -34,6 +34,11 @@ std::wstring GetUnregisteredKeyPathForProduct() {
+ 
+ std::wstring GetClientsKeyPath(const wchar_t* app_guid) {
+ #if !BUILDFLAG(USE_GOOGLE_UPDATE_INTEGRATION)
++  // Nexus One: the installer writes the version (pv) where the Nexus One
++  // Updater looks for the apps it updates (ADR-0050).
++  if (app_guid && *app_guid) {
++    return std::wstring(L"Software\\Danaco\\Update\\Clients\\").append(app_guid);
++  }
+   return GetUnregisteredKeyPathForProduct();
+ #else
+   return GetClientsKeyPathForApp(app_guid);
+diff --git a/chrome/install_static/install_modes_unittest.cc b/chrome/install_static/install_modes_unittest.cc
+index 27e63428df7e3c5b2efdf46156dd8265998b9b78..9431bd3cbcab8a79ba7a026f78014ba834ec4683 100644
+--- a/chrome/install_static/install_modes_unittest.cc
++++ b/chrome/install_static/install_modes_unittest.cc
+@@ -67,13 +67,9 @@ TEST(InstallModes, VerifyModes) {
+     else
+       ASSERT_THAT(mode.logo_suffix, StrNe(L""));
+ 
+-#if BUILDFLAG(USE_GOOGLE_UPDATE_INTEGRATION)
+-    // The modes must have an appguid if Google Update integration is
+-    // supported.
++    // The modes must have an appguid: Google Update integration needs it, and
++    // so does the Nexus One Updater that the installer registers with.
+     ASSERT_THAT(mode.app_guid, StrNe(L""));
+-#else
+-    ASSERT_THAT(mode.app_guid, StrEq(L""));
+-#endif
+ 
+     // Every mode must have a base app name.
+     ASSERT_THAT(mode.base_app_name, StrNe(L""));
+@@ -138,7 +134,11 @@ TEST(InstallModes, GetClientsKeyPath) {
+   ASSERT_THAT(GetClientsKeyPath(kAppGuid),
+               StrEq(L"Software\\Google\\Update\\Clients\\test"));
+ #else
++  // The Nexus One Updater looks for the version of an app under its own key.
+   ASSERT_THAT(GetClientsKeyPath(kAppGuid),
++              StrEq(L"Software\\Danaco\\Update\\Clients\\test"));
++  // Without an app guid the key is the product key.
++  ASSERT_THAT(GetClientsKeyPath(L""),
+               StrEq(std::wstring(L"Software\\").append(kProductPathName)));
+ #endif
+ }

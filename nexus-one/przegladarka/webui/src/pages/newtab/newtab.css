@@ -83,9 +83,9 @@ nexus-newtab-app {
   gap: 8px;
   width: 100%;
   padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--nx-color-bg-surface) 60%, transparent);
+  border: 1px solid var(--nexus-glass-edge);
   border-radius: 24px;
-  background: color-mix(in srgb, var(--nx-color-bg-surface) 72%, transparent);
+  background: var(--nexus-glass);
   box-shadow: 0 10px 40px rgb(30 40 90 / 12%);
   backdrop-filter: blur(18px) saturate(1.4);
 }
@@ -160,8 +160,8 @@ nexus-newtab-app {
   padding: 0 10px;
   border: 0;
   border-radius: 12px;
-  background: linear-gradient(135deg, #1fa8f0, #8b4dff);
-  color: #fff;
+  background: var(--nx-color-accent-default);
+  color: var(--nx-color-fg-on-accent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -326,7 +326,7 @@ nexus-newtab-app {
 }
 
 .shortcut:hover {
-  background: color-mix(in srgb, var(--nx-color-bg-surface) 72%, transparent);
+  background: var(--nexus-glass);
   transform: translateY(-2px);
 }
 
@@ -369,9 +369,9 @@ nexus-newtab-app {
   align-content: start;
   gap: 10px;
   padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--nx-color-bg-surface) 60%, transparent);
+  border: 1px solid var(--nexus-glass-edge);
   border-radius: 18px;
-  background: color-mix(in srgb, var(--nx-color-bg-surface) 72%, transparent);
+  background: var(--nexus-glass);
   backdrop-filter: blur(14px);
 }
 
@@ -438,7 +438,7 @@ nexus-newtab-app {
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #14d2b8, #5b6cff);
+  background: var(--nexus-laguna-gradient);
   color: #fff;
   font-size: 0.6875rem;
   font-weight: 700;
@@ -602,7 +602,7 @@ nexus-newtab-app {
 .shortcut-form__error {
   flex-basis: 100%;
   margin: 0;
-  color: var(--nx-color-danger-default, #d93f44);
+  color: var(--nx-color-status-danger-fg);
 }
 
 /* Recent files: the file type on a solid colour (no gradient), as in the mock-up. */

@@ -44,12 +44,7 @@ describe('response contracts', () => {
     await conforms('/v1/me/sync', 'get', 200, sync.json);
 
     const invite = await parent.request('POST', '/v1/me/family/invites');
-    expect(invite.status).toBe(201);
-    await conforms('/v1/me/family/invites', 'post', 201, invite.json);
-    const accepted = await child.request('POST', '/v1/me/family/accept', {
-      code: invite.json.code,
-    });
-    expect(accepted.status).toBe(204);
+    expect(invite.status).toBe(410);
     for (const [client, path] of [
       [parent, '/v1/me/family/children'],
       [child, '/v1/me/family/parents'],

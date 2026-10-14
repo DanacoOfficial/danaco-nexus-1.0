@@ -92,8 +92,9 @@ dependencies {
     implementation "androidx.core:core-ktx:$androidxCoreVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation "androidx.webkit:webkit:$androidxWebkitVersion"
-    implementation "androidx.security:security-crypto:1.1.0"
     implementation "androidx.work:work-runtime-ktx:2.10.5"
+    // Powiadomienia push bez usług Google: dystrybutor UnifiedPush (np. ntfy) dostarcza zaszyfrowany Web Push.
+    implementation "org.unifiedpush.android:connector:3.3.5"
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.9.4"
     implementation "com.squareup.okhttp3:okhttp:4.12.0"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
@@ -105,6 +106,11 @@ dependencies {
     testImplementation "org.robolectric:robolectric:4.17"
     testImplementation "androidx.test:core:1.7.0"
     testImplementation "androidx.work:work-testing:2.10.5"
+    androidTestImplementation "androidx.test:core:1.7.0"
+    androidTestImplementation "androidx.test:runner:1.7.0"
+    androidTestImplementation "androidx.test:rules:1.7.0"
+    androidTestImplementation "androidx.test.ext:junit:1.3.0"
+    androidTestImplementation "androidx.test.espresso:espresso-core:3.7.0"
     implementation project(':capacitor-cordova-android-plugins')
 }
 

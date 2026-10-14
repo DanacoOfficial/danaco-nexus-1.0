@@ -3,6 +3,7 @@
 import type { AppPassword, AppPasswordsApi } from '@nexus-mail/jmap-client';
 import { useCallback, useEffect, useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
+import { panelFrame } from './panel-frame';
 
 export interface AppPasswordsPanelProps {
   t: Record<MessageKey, string>;
@@ -10,13 +11,15 @@ export interface AppPasswordsPanelProps {
   /** The sign-in name other clients use together with an app password. */
   username: string;
   onClose: () => void;
+  /** A page of the app instead of a floating window. */
+  embedded?: boolean;
 }
 
 /**
  * App passwords for mail clients without OpenID Connect (Thunderbird, Apple Mail, phones over IMAP):
  * one per client, shown once when created and revocable at any time.
  */
-export function AppPasswordsPanel({ t, api, username, onClose }: AppPasswordsPanelProps) {
+export function AppPasswordsPanel({ t, api, username, onClose, embedded }: AppPasswordsPanelProps) {
   const [passwords, setPasswords] = useState<AppPassword[] | null>(null);
   const [description, setDescription] = useState('');
   const [secret, setSecret] = useState<string | null>(null);
@@ -31,9 +34,11 @@ export function AppPasswordsPanel({ t, api, username, onClose }: AppPasswordsPan
 
   return (
     <section
-      role="dialog"
       aria-labelledby="nm-app-passwords-title"
-      className="nm-enter fixed top-16 right-6 flex max-h-[80vh] w-[min(520px,calc(100vw-2rem))] flex-col gap-3 overflow-auto rounded-2xl border border-line bg-raised p-5 shadow-xl"
+      {...panelFrame(
+        embedded,
+        'nm-enter fixed top-16 right-6 flex max-h-[80vh] w-[min(520px,calc(100vw-2rem))] flex-col gap-3 overflow-auto rounded-2xl border border-line bg-raised p-5 shadow-xl',
+      )}
     >
       <h2 id="nm-app-passwords-title" className="text-lg font-semibold">
         {t.appPasswords}

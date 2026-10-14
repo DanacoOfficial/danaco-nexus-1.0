@@ -27,7 +27,7 @@ export class WebPushApi {
   async register(
     deviceClientId: string,
     endpoint: BrowserPushEndpoint,
-    types: readonly string[] = ['Email', 'CalendarEvent'],
+    types: readonly string[] = ['EmailDelivery', 'CalendarEvent'],
   ): Promise<{ id: Id; expires: string | null }> {
     const response = await this.client.call<SetResponse<{ id: Id; expires: string | null }>>(
       'PushSubscription/set',

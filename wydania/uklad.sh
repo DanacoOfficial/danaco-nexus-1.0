@@ -3,15 +3,17 @@
 # dostają nazwę aplikacji jako pierwszy argument (wczytaj_aplikacje).
 #
 # Konfiguracja: wydania/<aplikacja>.conf (inny katalog: WYDANIA_KONFIGURACJA): KATALOG_PROJEKTU
-# i ELEMENT (domyślnie nazwa aplikacji). Układ projektu:
-#   <KATALOG_PROJEKTU>/repositories/<ELEMENT>                  repozytorium aplikacji (KOD w konfiguracji zmienia)
+# i ELEMENT (domyślnie nazwa aplikacji). Kod wszystkich aplikacji leży w jednym repozytorium (monorepo):
+#   KOD = REPOZYTORIUM_GLOWNE (domyślnie repozytorium tych skryptów), aplikacja w podkatalogu
+#   <KOD>/<PREFIKS_REPOZYTORIUM> (domyślnie nazwa aplikacji); kopia do budowy to worktree całego
+#   repozytorium, a drzewo budowy aplikacji (KORZEN_KODU) — jej podkatalog. Układ projektu:
 #   <KATALOG_PROJEKTU>/releases/<ELEMENT>/<znacznik>           niezmienne wersje, nazwa RRRR-MM-DD_GGMM_nr-N
 #   <KATALOG_PROJEKTU>/releases/<ELEMENT>/rollback/1…20        → wersje sprzed bieżącej, 1 = ostatnia
 #   <KATALOG_PROJEKTU>/releases/<ELEMENT>/rollback/bazowa      → wersja wybrana przez właściciela, poza listą
-#   <KATALOG_PROJEKTU>/environments/staging/<ELEMENT>/app      → wersja przedsionka (czytają jednostki systemd)
-#   <KATALOG_PROJEKTU>/environments/production/<ELEMENT>/app   → wersja produkcji (czytają jednostki systemd)
-#   etapy mają obok app katalogi config/ i data/; pliki *.env etapu leżą w KATALOG_SEKRETOW/<ELEMENT>/<etap>.
-# Dopóki projekt nie ma releases/<ELEMENT>, obowiązuje poprzedni układ <KATALOG_PROJEKTU>/<ELEMENT>/{kod,wersje,
+#   <KATALOG_PROJEKTU>/environments/staging/<ELEMENT>/current      → wersja przedsionka (czytają jednostki systemd)
+#   <KATALOG_PROJEKTU>/environments/production/<ELEMENT>/current   → wersja produkcji (czytają jednostki systemd)
+#   etapy mają obok current katalogi config/ i data/; pliki *.env etapu leżą w KATALOG_SEKRETOW/<ELEMENT>/<etap>.
+# Dopóki projekt nie ma releases/<ELEMENT>, obowiązuje poprzedni układ <KATALOG_PROJEKTU>/<ELEMENT>/{wersje,
 # przedsionek/wersja,produkcja/biezaca,przywracanie} z konfiguracja/ i dane/ etapów.
 # Dowiązania są względne i przestawia się je atomowo (nowe obok, potem mv -T), więc usługa nie trafi
 # na chwilę, w której dowiązania nie ma.
@@ -42,10 +44,19 @@ wczytaj_aplikacje() {
   KATALOG_SEKRETOW="/etc/danaco/secrets/danaco-nexus-1.0"
   JEDNOSTKI_PRZEDSIONKA=() JEDNOSTKI_PRODUKCJI=() KOPIA_PODPIETE=()
   ADRES_PRZEDSIONKA="" ADRES_PRODUKCJI="" SPRAWDZ_PLATFORME=0
-  REPOZYTORIUM_GLOWNE="$(dirname "$SKRYPTY")" PREFIKS_REPOZYTORIUM="$APLIKACJA" SCAL_DO_REPOZYTORIUM=1
-  PREFIKS_TAGU="wydanie-"
+  REPOZYTORIUM_GLOWNE="$(dirname "$SKRYPTY")" PREFIKS_REPOZYTORIUM="$APLIKACJA"
+  # Tagi wszystkich aplikacji leżą w jednym repozytorium, więc nazwa aplikacji jest częścią tagu.
+  PREFIKS_TAGU="wydanie-$APLIKACJA-"
   # shellcheck source=/dev/null
   . "$KONFIGURACJA"
+  KOD="${KOD:-$REPOZYTORIUM_GLOWNE}"
+  PREFIKS_REPOZYTORIUM="${PREFIKS_REPOZYTORIUM%/}"
+  case "$PREFIKS_REPOZYTORIUM" in
+    '' | /* | *..*)
+      echo "PREFIKS_REPOZYTORIUM w $KONFIGURACJA to podkatalog aplikacji w repozytorium (ścieżka względna): ${PREFIKS_REPOZYTORIUM:-pusty}." >&2
+      exit 2
+      ;;
+  esac
 
   # Konfiguracja w poprzedniej postaci (KATALOG_APLIKACJI=<projekt>/<element>) wyznacza projekt i element.
   if [ -z "$KATALOG_PROJEKTU" ] && [ -n "$KATALOG_APLIKACJI" ]; then
@@ -65,7 +76,6 @@ wczytaj_aplikacje() {
   if [ -d "$KATALOG_PROJEKTU/releases/$ELEMENT" ]; then
     UKLAD_PROJEKTU=1
     KATALOG_APLIKACJI=""
-    KOD="${KOD:-$KATALOG_PROJEKTU/repositories/$ELEMENT}"
     WERSJE="$KATALOG_PROJEKTU/releases/$ELEMENT"
     PRZYWRACANIE="$WERSJE/rollback"
   else
@@ -75,16 +85,16 @@ wczytaj_aplikacje() {
       echo "Nie ma katalogu aplikacji: ani $KATALOG_PROJEKTU/releases/$ELEMENT, ani $KATALOG_APLIKACJI." >&2
       exit 1
     }
-    KOD="${KOD:-$KATALOG_APLIKACJI/kod}"
     WERSJE="$KATALOG_APLIKACJI/wersje"
     PRZYWRACANIE="$KATALOG_APLIKACJI/przywracanie"
   fi
   PRZEDSIONEK="$(katalog_etapu przedsionek)/$(nazwa_dowiazania przedsionek)"
   BIEZACA="$(katalog_etapu produkcja)/$(nazwa_dowiazania produkcja)"
   BAZOWA="$PRZYWRACANIE/bazowa"
-  # Blokada bramki i dane przyrostowych testów: w drzewie głównym repozytorium aplikacji, bo kopia
-  # do budowy znika po budowie, a dwie budowy naraz (z kopii i z drzewa) muszą się wykluczać.
-  KATALOG_BLOKAD="$KOD/.logs"
+  # Blokada bramki i dane przyrostowych testów: w katalogu aplikacji drzewa głównego repozytorium,
+  # bo kopia do budowy znika po budowie, a dwie budowy naraz (z kopii i z drzewa) muszą się wykluczać.
+  # Każda aplikacja ma własną blokadę — budowy różnych aplikacji idą równolegle.
+  KATALOG_BLOKAD="$KOD/$PREFIKS_REPOZYTORIUM/.logs"
   DZIENNIKI="${DZIENNIKI_WYDAN:-/danaco-nexus/danaco-services/logs/danaco-nexus-1.0}/$APLIKACJA"
 }
 
@@ -101,10 +111,10 @@ katalog_etapu() {
   fi
 }
 
-# Dowiązanie etapu $1 na wersję: app w układzie projektu, biezaca albo wersja w poprzednim.
+# Dowiązanie etapu $1 na wersję: current w układzie projektu, biezaca albo wersja w poprzednim.
 nazwa_dowiazania() {
   if [ "$UKLAD_PROJEKTU" = 1 ]; then
-    echo app
+    echo current
   elif [ "$1" = produkcja ]; then
     echo biezaca
   else
@@ -346,7 +356,7 @@ wczytaj_haki_wersji() {
   wczytaj_haki "$WERSJE/$1" && return 0
   local tymczasowy
   tymczasowy="$(mktemp)"
-  if git -C "$KOD" show "$GALAZ_ZRODLOWA:$HAKI" >"$tymczasowy" 2>/dev/null; then
+  if git -C "$KOD" show "$GALAZ_ZRODLOWA:$PREFIKS_REPOZYTORIUM/$HAKI" >"$tymczasowy" 2>/dev/null; then
     echo "UWAGA: wersja $1 nie ma $HAKI — haki z $GALAZ_ZRODLOWA repozytorium $KOD" >&2
     # shellcheck source=/dev/null
     . "$tymczasowy"

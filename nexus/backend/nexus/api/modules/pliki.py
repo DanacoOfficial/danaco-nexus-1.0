@@ -253,7 +253,7 @@ async def usun_katalog(
             )
         )
     for plik in pliki:
-        storage.delete(plik)
+        await asyncio.to_thread(storage.delete, plik)
     return {"ok": True, "usuniete_pliki": len(pliki)}
 
 
@@ -391,7 +391,7 @@ async def usun_plik(
         await session.execute(
             delete(StoredFile).where(StoredFile.id == file_id, StoredFile.owner_id == owner)
         )
-    storage.delete(rekord)
+    await asyncio.to_thread(storage.delete, rekord)
     return {"ok": True}
 
 
@@ -415,10 +415,11 @@ async def _usun_z_bazy_wiedzy(request: Request, rekordy: Sequence[StoredFile]) -
         ) from blad
 
 
-def _zapisz_zip(sciezka: Path, pozycje: list[tuple[Path, str]]) -> None:
+def _zapisz_zip(sciezka: Path, pozycje: list[tuple[StoredFile, str]], storage: FileStorage) -> None:
     with zipfile.ZipFile(sciezka, "w", zipfile.ZIP_DEFLATED) as archiwum:
-        for zrodlo, nazwa in pozycje:
-            archiwum.write(zrodlo, nazwa)
+        for rekord, nazwa in pozycje:
+            with storage.fetch(rekord) as zrodlo:
+                archiwum.write(zrodlo, nazwa)
 
 
 @router.post("/zip")
@@ -442,7 +443,7 @@ async def pobierz_zip(
         ).all()
     kolejnosc = {identyfikator: numer for numer, identyfikator in enumerate(identyfikatory)}
     rekordy = sorted(rekordy, key=lambda rekord: kolejnosc[rekord.id])
-    dostepne = [rekord for rekord in rekordy if storage.path_of(rekord).is_file()]
+    dostepne = [rekord for rekord in rekordy if await asyncio.to_thread(storage.exists, rekord)]
     if not dostepne:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono zaznaczonych plików.")
     if sum(rekord.size for rekord in dostepne) > ZIP_MAX_BAJTOW:
@@ -453,16 +454,14 @@ async def pobierz_zip(
             "Pobierz je w mniejszych partiach.",
         )
     uzyte: set[str] = set()
-    pozycje = [
-        (storage.path_of(rekord), nazwa_w_archiwum(safe_filename(rekord.name), uzyte)) for rekord in dostepne
-    ]
+    pozycje = [(rekord, nazwa_w_archiwum(safe_filename(rekord.name), uzyte)) for rekord in dostepne]
     katalog = request.app.state.settings.cache_dir / "zip"
     katalog.mkdir(parents=True, exist_ok=True)
     uchwyt = tempfile.NamedTemporaryFile(dir=katalog, suffix=".zip", delete=False)  # noqa: SIM115
     uchwyt.close()
     tymczasowy = Path(uchwyt.name)
     try:
-        await asyncio.to_thread(_zapisz_zip, tymczasowy, pozycje)
+        await asyncio.to_thread(_zapisz_zip, tymczasowy, pozycje, storage)
     except BaseException:
         tymczasowy.unlink(missing_ok=True)
         raise
@@ -499,5 +498,5 @@ async def usun_pliki(
             )
         )
     for rekord in rekordy:
-        storage.delete(rekord)
+        await asyncio.to_thread(storage.delete, rekord)
     return {"ok": True, "usuniete": len(rekordy)}

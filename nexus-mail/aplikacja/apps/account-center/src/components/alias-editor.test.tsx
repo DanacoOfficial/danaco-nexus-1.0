@@ -16,7 +16,7 @@ describe('alias editor', () => {
     const responses = [
       Response.json({ aliases: ['ewa@example.com', 'biuro@example.com'] }),
       Response.json({}),
-      Response.json({ title: 'Alias limit reached' }, { status: 409 }),
+      Response.json({ type: 'https://x/problems/alias-limit', limit: 50 }, { status: 409 }),
       new Response('x', { status: 500 }),
     ];
     const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(responses.shift() ?? Response.json({})));
@@ -24,24 +24,24 @@ describe('alias editor', () => {
     const onChange = vi.fn();
     render(<AliasEditor t={t} mailboxId="m 1" aliases={['ewa@example.com']} onChange={onChange} />);
 
-    fireEvent.submit(screen.getByPlaceholderText(t.newAlias).closest('form')!);
+    fireEvent.submit(screen.getByLabelText(t.newAlias).closest('form')!);
     expect(fetchMock).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByPlaceholderText(t.newAlias), { target: { value: ' biuro@example.com ' } });
+    fireEvent.change(screen.getByLabelText(t.newAlias), { target: { value: ' biuro@example.com ' } });
     fireEvent.click(screen.getByRole('button', { name: t.addAlias }));
     await waitFor(() => {
       expect(onChange).toHaveBeenCalledWith(['ewa@example.com', 'biuro@example.com']);
     });
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/mailboxes/m%201/aliases');
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/ustawienia/api/mailboxes/m%201/aliases');
 
     fireEvent.click(screen.getByRole('button', { name: `${t.removeAlias} ewa@example.com` }));
     await waitFor(() => {
       expect(onChange).toHaveBeenLastCalledWith([]);
     });
 
-    fireEvent.change(screen.getByPlaceholderText(t.newAlias), { target: { value: 'x' } });
+    fireEvent.change(screen.getByLabelText(t.newAlias), { target: { value: 'x' } });
     fireEvent.click(screen.getByRole('button', { name: t.addAlias }));
-    expect(await screen.findByText('Alias limit reached')).toBeTruthy();
+    expect(await screen.findByText('Osiągnięto limit aliasów (50).')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.addAlias }));
-    expect(await screen.findByText('HTTP 500')).toBeTruthy();
+    expect(await screen.findByText(t.genericError)).toBeTruthy();
   });
 });

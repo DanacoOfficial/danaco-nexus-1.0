@@ -14,7 +14,7 @@ Zespół Nexusa, opis w `dokumentacja/platnosci/pomiar-koszyka.md`.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `koszyk.json` | definicja koszyka zadań wzorcowych | zespół (git) | tak |
-| `koszyk.py` | Pomiar koszyka zadań wzorcowych (S07 planu lejka): kredyty, koszt silnika, czas zajęcia miejsca | zespół (git) | tak |
+| `koszyk.py` | Pomiar koszyka zadań wzorcowych: kredyty, koszt silnika, czas zajęcia miejsca | zespół (git) | tak |
 
 ## Sprzątanie
 

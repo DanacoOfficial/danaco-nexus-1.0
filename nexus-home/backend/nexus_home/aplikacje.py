@@ -14,7 +14,7 @@ from typing import Any
 
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
-from nexus_home.platnosci import kredyty
+from nexus_home.platnosci import kredyty, powiadomienia
 from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 
 
@@ -73,6 +73,15 @@ class ZgloszenieObciazenia:
     szczegoly: dict[str, Any]
 
 
+def _przekroczyl_ostrzezenie(przed: kredyty.StanKredytow, po: kredyty.StanKredytow) -> bool:
+    """Czy to obciążenie przeniosło zużycie przydziału okresu przez próg ostrzeżenia (saldo jeszcze jest)."""
+    return (
+        po.przydzielone > 0
+        and po.saldo >= kredyty.PROG_ZLECENIA
+        and kredyty.udzial_zuzycia(przed) < kredyty.PROG_OSTRZEZENIA <= kredyty.udzial_zuzycia(po)
+    )
+
+
 async def obciaz(
     database: Database, aplikacja: str, owner: uuid.UUID, zgloszenie: ZgloszenieObciazenia
 ) -> dict[str, Any]:
@@ -93,6 +102,13 @@ async def obciaz(
         {**zgloszenie.szczegoly, "aplikacja": aplikacja, "konto": str(owner)},
     )
     stan = await kredyty.stan(database, owner)
+    przekroczyl_prog = wynik.przed.saldo >= kredyty.PROG_ZLECENIA > wynik.po.saldo
+    if not wynik.powtorzone and przekroczyl_prog and wynik.po.przydzielone > 0:
+        plan = (await limity_uzytkownika(database, str(owner))).plan
+        await powiadomienia.dostep_wyczerpany(database, owner, f"{aplikacja}:{zgloszenie.klucz}", plan)
+    elif not wynik.powtorzone and _przekroczyl_ostrzezenie(wynik.przed, wynik.po):
+        plan = (await limity_uzytkownika(database, str(owner))).plan
+        await powiadomienia.dostep_konczy_sie(database, owner, plan)
     return {
         "zaksiegowane": wynik.zaksiegowane,
         "powtorzone": wynik.powtorzone,

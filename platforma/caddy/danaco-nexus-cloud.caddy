@@ -7,7 +7,7 @@ cloud.danaco-nexus.pl {
 		max_size 20GB
 	}
 	log {
-		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/production/caddy/danaco-nexus-chmura.access.log {
+		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/production/caddy/danaco-nexus-cloud.access.log {
 			roll_size 50MiB
 			roll_keep 60
 			roll_keep_for 720h

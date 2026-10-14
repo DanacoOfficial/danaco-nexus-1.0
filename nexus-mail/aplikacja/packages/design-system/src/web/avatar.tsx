@@ -1,13 +1,13 @@
 /** Colours of avatar backgrounds; each pairs with white text at 4.5:1 or better (WCAG AA). */
 export const AVATAR_COLORS = [
-  '#6A45F5',
+  '#0B7378',
   '#B3261E',
   '#1B6E3E',
   '#8A4F00',
-  '#33207F',
-  '#5733D6',
+  '#0A2F38',
+  '#095B69',
   '#3F424D',
-  '#4527AD',
+  '#08475C',
 ] as const;
 
 /** Stable colour for a person: the same address gets the same colour on every device. */

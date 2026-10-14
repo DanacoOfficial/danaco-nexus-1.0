@@ -4,8 +4,12 @@ import type { AppConfig } from './config.js';
 /** Scope of Nexus Home access tokens for Nexus Mail (audience `nexus-mail`). */
 export const MAIL_SCOPE = 'nexus.mail';
 
+/** Scope that lets the same token speak to the Nexus assistant (audience `nexus-api`). */
+export const ASSISTANT_SCOPE = 'nexus.assistant';
+
 export interface Caller {
   subject: string;
+  scopes: readonly string[];
 }
 
 export type TokenVerifier = (token: string) => Promise<Caller | null>;
@@ -27,12 +31,13 @@ export function tokenVerifier(
         audience: config.HOME_AUDIENCE,
         algorithms: ['ES256'],
         typ: 'at+jwt',
+        requiredClaims: ['exp', 'sub', 'client_id'],
       });
       const scopes = typeof payload['scope'] === 'string' ? payload['scope'].split(' ') : [];
       const clientId = payload['client_id'];
       if (!scopes.includes(MAIL_SCOPE) || typeof clientId !== 'string') return null;
       if (!config.HOME_CLIENTS.includes(clientId)) return null;
-      return typeof payload.sub === 'string' ? { subject: payload.sub } : null;
+      return typeof payload.sub === 'string' ? { subject: payload.sub, scopes } : null;
     } catch {
       return null;
     }

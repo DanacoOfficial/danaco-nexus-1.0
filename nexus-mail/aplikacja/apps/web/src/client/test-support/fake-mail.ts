@@ -91,6 +91,7 @@ function matches(message: Email, filter: Filter): boolean {
     return false;
   if (filter.from && !message.from?.some((person) => person.email.includes(filter.from ?? ''))) return false;
   if (filter.notKeyword && message.keywords[filter.notKeyword]) return false;
+  if (filter.hasKeyword && !message.keywords[filter.hasKeyword]) return false;
   return true;
 }
 
@@ -127,6 +128,64 @@ export class FakeMailAccount {
     return Promise.resolve().then(() => {
       this.guard();
       return { accountId: 'a1', state: `m${this.version}`, list: this.mailboxList, notFound: [] };
+    });
+  }
+
+  /** Folder operations; they change the list the next `mailboxes()` returns. */
+  folderCalls: [string, ...unknown[]][] = [];
+  refuseFolders: Error | null = null;
+
+  private changeFolder(name: string, args: unknown[], change: () => void): Promise<void> {
+    return Promise.resolve().then(() => {
+      this.guard();
+      if (this.refuseFolders) throw this.refuseFolders;
+      this.folderCalls.push([name, ...args]);
+      change();
+      this.version += 1;
+    });
+  }
+
+  async createMailbox(name: string, parentId: string | null): Promise<string> {
+    const id = `new-${String(this.mailboxList.length)}`;
+    await this.changeFolder('create', [name, parentId], () => {
+      this.mailboxList = [...this.mailboxList, mailbox(id, null, name, parentId)];
+    });
+    return id;
+  }
+
+  renameMailbox(id: string, name: string): Promise<void> {
+    return this.changeFolder('rename', [id, name], () => {
+      this.mailboxList = this.mailboxList.map((entry) => (entry.id === id ? { ...entry, name } : entry));
+    });
+  }
+
+  moveMailbox(id: string, parentId: string | null): Promise<void> {
+    return this.changeFolder('move', [id, parentId], () => {
+      this.mailboxList = this.mailboxList.map((entry) => (entry.id === id ? { ...entry, parentId } : entry));
+    });
+  }
+
+  setSubscribed(id: string, subscribed: boolean): Promise<void> {
+    return this.changeFolder('subscribe', [id, subscribed], () => {
+      this.mailboxList = this.mailboxList.map((entry) =>
+        entry.id === id ? { ...entry, isSubscribed: subscribed } : entry,
+      );
+    });
+  }
+
+  destroyMailbox(id: string, withMessages: boolean): Promise<void> {
+    return this.changeFolder('destroy', [id, withMessages], () => {
+      this.mailboxList = this.mailboxList.filter((entry) => entry.id !== id);
+    });
+  }
+
+  queryIds(filter: Filter, limit: number): Promise<string[]> {
+    return Promise.resolve().then(() => {
+      this.guard();
+      return [...this.messages.values()]
+        .filter((message) => matches(message, filter))
+        .slice(0, limit)
+        .map((message) => message.id);
     });
   }
 

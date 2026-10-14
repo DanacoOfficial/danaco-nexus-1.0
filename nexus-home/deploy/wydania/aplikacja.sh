@@ -5,7 +5,7 @@
 # Plik tylko definiuje funkcje: wczytują go zbuduj.sh i kopia-budowy.sh z drzewa budowy oraz
 # wypchnij.sh, cofnij.sh i dym.sh z wersji, na której działają. Zmienne i funkcje wspólnych
 # skryptów: KORZEN_KODU, KATALOG_APLIKACJI, WERSJE, BIEZACA, PRZEDSIONEK, DZIENNIK, BEZ_BRAMKI,
-# TYMCZASOWE, SPRZATANIE, ETAP, DZIENNIK_PROMOCJI, powiedz, mow. Opis wdrożenia: deploy/README.md.
+# TYMCZASOWE, SPRZATANIE, ETAP, DZIENNIK_PROMOCJI, powiedz, mow. Opis wdrożenia: deploy/wdrozenie.md.
 
 # Programy bramki i składu wersji. Bramka pełna nie pomija kroku z braku programu: wersja z niepełną
 # bramką nie mogłaby nosić znacznika bramka=pelna.

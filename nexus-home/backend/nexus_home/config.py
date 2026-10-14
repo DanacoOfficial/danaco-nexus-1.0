@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from pydantic import Field, field_validator
+from pydantic import Field, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from nexus_home.oidc.klienci import APLIKACJE, KLIENCI, AdresyKlienta
@@ -33,9 +33,7 @@ def _adres_klienta(adres: str) -> bool:
     return "." in czesci.scheme and bool(czesci.netloc or czesci.path)
 
 
-KORZEN_SEKRETOW = Path(
-    os.environ.get("NEXUS_HOME_KORZEN_SEKRETOW") or "/etc/danaco/secrets/danaco-nexus-1.0"
-)
+KORZEN_SEKRETOW = Path(os.environ.get("NEXUS_HOME_KORZEN_SEKRETOW") or "/etc/danaco/secrets/danaco-nexus-1.0")
 ETAPY_SRODOWISK = ("production", "staging")
 
 
@@ -110,11 +108,54 @@ class Settings(BaseSettings):
             wynik[aplikacja] = adres
         return wynik
 
+    # Adresy wejścia do wydanych aplikacji: {"nexus-mail": "https://…"}. Bez wpisu aplikacja jest niedostępna.
+    aplikacje_wejscia: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("aplikacje_wejscia")
+    @classmethod
+    def _aplikacje_wejscia(cls, wartosc: dict[str, str]) -> dict[str, str]:
+        wynik: dict[str, str] = {}
+        for aplikacja, adres in wartosc.items():
+            if aplikacja not in APLIKACJE:
+                raise ValueError(f"NEXUS_HOME_APLIKACJE_WEJSCIA: nieznana aplikacja {aplikacja!r}")
+            czesci = urlsplit(adres)
+            if czesci.scheme != "https" or not czesci.hostname or czesci.query or czesci.fragment:
+                raise ValueError(f"NEXUS_HOME_APLIKACJE_WEJSCIA: {aplikacja!r} — adres https bez zapytania")
+            wynik[aplikacja] = adres
+        return wynik
+
     # Serwer Sync Nexus One, któremu Home zgłasza usunięcia kont (``nexus_home.sync_usuwanie``);
     # pusty adres albo brak pliku sekretu wyłącza wysyłkę, a usunięcia czekają w kolejce.
     sync_url: str = ""
     sync_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-one-sync-sekret"))
     sync_odstep_s: float = Field(default=60.0, gt=0)
+
+    # Nexus Mail (płaszczyzna sterowania): Home zleca tam założenie skrzynki nowego konta
+    # (``nexus_home.skrzynki_kont``) i zgłasza usunięcie konta oraz koniec planu (``zdarzenia_aplikacji``).
+    # Sekret to token usługowy płaszczyzny sterowania (nagłówek ``Authorization: Bearer``).
+    mail_url: str = ""
+    mail_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-mail-sekret-usluga"))
+    # Domena adresów kont. Niepusta — rejestracja zakłada konto ``<nazwa>@<domena>`` ze skrzynką w Nexus Mail
+    # (konto Home jest skrzynką Nexus Mail); pusta — rejestracja przyjmuje dowolny adres e-mail
+    # (etap bez Nexus Mail, testy).
+    poczta_domena_kont: str = ""
+    # Lista kont zakładanych poleceniem ``nexus-home-cli konta-startowe`` (adres i plan, bez haseł; wzór:
+    # ``deploy/konta-startowe.json.wzor``). Hasła początkowe trafiają wyłącznie do plików 0600
+    # w katalogu sekretów.
+    konta_startowe_plik: Path = Field(default_factory=_w_konfiguracji("konta-startowe.json"))
+    # Osobne sekrety odbioru zdarzeń konta w aplikacjach (nagłówek ``X-Nexus-Sekret``, umowa ``konta``):
+    # każda aplikacja ma własny plik, inny niż sekrety pozostałych tras (``zdarzenia_aplikacji``).
+    zdarzenia_nexus_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/zdarzenia-nexus"))
+    zdarzenia_sync_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/zdarzenia-sync"))
+    zdarzenia_mail_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/zdarzenia-mail"))
+    # Ile dni po utracie płatnego planu (brak opłaty) Home zachowuje dane konta, zanim aplikacje usuną dane
+    # ponad plan bezpłatny.
+    zachowanie_danych_dni: int = Field(default=30, ge=1)
+    zdarzenia_odstep_s: float = Field(default=60.0, gt=0)
+
+    # API Nexusa (pętla zwrotna) dla rodzin i organizacji w panelu (``nexus_home.rodzina_firma``).
+    nexus_url: str = ""
+    nexus_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-sekret-wewnetrzny"))
 
     # Wiadomości systemowe kont (``nexus_home.poczta``): plik konta SMTP w formacie pliku
     # ``poczta-systemowa.json`` Nexusa, czytany przy każdej wysyłce. Bez pliku wiadomości czekają w kolejce.
@@ -122,18 +163,42 @@ class Settings(BaseSettings):
     # Pole From; pusty — adres konta SMTP z nazwą „Danaco Nexus”.
     poczta_nadawca: str = ""
     poczta_odpowiedz_do: str = "Pomoc Danaco Nexus <support@danaco-nexus.pl>"
-    # Witryna z obrazami wiadomości (``/marka/e-mail``) i witryna produktu z regulaminem i polityką
-    # prywatności — te same na obu etapach; odsyłacze z tokenami prowadzą zawsze do ``public_url`` etapu.
+    # Witryna z obrazami wiadomości (``/marka/e-mail``) i z dokumentami (strony Nexus Home) — te same na obu
+    # etapach; odsyłacze z tokenami prowadzą zawsze do ``public_url`` etapu.
     poczta_adres_witryny: str = "https://danaco-nexus.pl"
-    poczta_adres_dokumentow: str = "https://nexus.danaco-nexus.pl"
+    poczta_adres_dokumentow: str = "https://danaco-nexus.pl"
     poczta_firma_nazwa: str = "Danaco Holding Group Sp. z o.o."
     poczta_firma_adres: str = ""
     poczta_firma_rejestr: str = ""
     poczta_odstep_s: float = Field(default=15.0, gt=0)
     poczta_czas_polaczenia_s: float = Field(default=20.0, gt=0)
-    raport_marzy_do: str = ""
+    # Wiadomości „plan wznowiony” i „nowe logowanie” wychodzą domyślnie; przełącznik
+    # zostaje dla etapów testowych. Włączony zapisuje też odciski urządzeń kont (``poczta.nowe_logowanie``).
+    poczta_wiadomosci_dodatkowe: bool = True
+    # Drugi składnik logowania (``nexus_home.dwuetapowe``). Klucz szyfrujący sekrety TOTP (32 bajty,
+    # base64url) tworzy ``nexus-home-cli mfa-klucz utworz``; bez pliku aplikacja uwierzytelniająca nie działa.
+    mfa_klucz_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/mfa-klucz"))
+    # Ważność kroku drugiego składnika po haśle i wyzwania klucza dostępu (minuty).
+    mfa_wyzwanie_minuty: int = Field(default=5, ge=1, le=30)
+    # Klucze dostępu (WebAuthn): identyfikator strony (domena) i dozwolone początki adresów.
+    # Puste — z ``public_url``.
+    webauthn_rp_id: str = ""
+    webauthn_origins: list[str] = Field(default_factory=list)
+    # Captcha Cloudflare Turnstile przy zakładaniu konta. Pusty klucz witryny wyłącza kontrolę.
+    turnstile_klucz_witryny: str = ""
+    turnstile_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/turnstile-sekret"))
+    # Odbiorca cotygodniowego raportu marży (``nexus-home-cli marza --wyslij``).
+    raport_marzy_do: str = "support@danaco-nexus.pl"
+    # Konta administratorów platformy (adresy e-mail oddzielone przecinkami): tylko one widzą panel
+    # administracji ``/administracja`` z zestawieniem lejka. Pusta lista wyłącza panel.
+    administratorzy: str = ""
     # Ważność odsyłacza odzyskiwania hasła (minuty).
     odzyskiwanie_minuty: int = Field(default=60, ge=5, le=24 * 60)
+
+    @property
+    def adresy_administratorow(self) -> frozenset[str]:
+        """Adresy kont administratorów małymi literami."""
+        return frozenset(adres.strip().lower() for adres in self.administratorzy.split(",") if adres.strip())
 
     @field_validator("poczta_adres_witryny", "poczta_adres_dokumentow")
     @classmethod
@@ -171,14 +236,58 @@ class Settings(BaseSettings):
                     raise ValueError(f"NEXUS_HOME_OIDC_ADRESY_KLIENTOW: niedozwolony adres {adres!r}")
         return wartosc
 
-    @field_validator("sync_url")
+    # Adresy wylogowania zaplecza klientów (``backchannel_logout_uri``): {"nexus-mail-web": "https://…"}.
+    # Klient bez wpisu nie dostaje wywołań; wpis ma jego identyfikator z wykazu ``KLIENCI``.
+    oidc_wylogowanie_zaplecza: dict[str, str] = Field(default_factory=dict)
+    wylogowanie_odstep_s: float = Field(default=15.0, gt=0)
+
+    @field_validator("oidc_wylogowanie_zaplecza")
     @classmethod
-    def _adres_sync(cls, wartosc: str) -> str:
+    def _wylogowanie_zaplecza(cls, wartosc: dict[str, str]) -> dict[str, str]:
+        for klient_id, adres in wartosc.items():
+            if klient_id not in KLIENCI:
+                raise ValueError(f"NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA: nieznany klient {klient_id!r}")
+            if urlsplit(adres).scheme not in ("http", "https") or not _adres_klienta(adres):
+                raise ValueError(f"NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA: niedozwolony adres {adres!r}")
+        return wartosc
+
+    # Logowanie zewnętrzne (``nexus_home.sso``): identyfikator aplikacji OAuth i plik z jej sekretem.
+    # Dostawca bez identyfikatora albo sekretu jest wyłączony.
+    sso_google_client_id: str = ""
+    sso_google_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/sso-google-sekret"))
+    sso_microsoft_client_id: str = ""
+    sso_microsoft_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/sso-microsoft-sekret"))
+    # ``common`` (konta osobiste i firmowe), ``organizations``, ``consumers`` albo identyfikator dzierżawy.
+    sso_microsoft_dzierzawa: str = "common"
+
+    @field_validator("sso_microsoft_dzierzawa")
+    @classmethod
+    def _dzierzawa(cls, wartosc: str) -> str:
+        if not re.fullmatch(r"common|organizations|consumers|[0-9a-f]{8}-[0-9a-f-]{27}", wartosc):
+            raise ValueError(f"NEXUS_HOME_SSO_MICROSOFT_DZIERZAWA: niedozwolona wartość {wartosc!r}")
+        return wartosc
+
+    @property
+    def katalog_sekretow(self) -> Path:
+        """Katalog sekretów etapu: ten, w którym leży klucz usługi Nexus Mail (``mail_sekret_plik``)."""
+        return self.mail_sekret_plik.parent
+
+    @field_validator("poczta_domena_kont")
+    @classmethod
+    def _domena_kont(cls, wartosc: str) -> str:
+        domena = wartosc.strip().lower().lstrip("@")
+        if domena and not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9-]+)+", domena):
+            raise ValueError(f"NEXUS_HOME_POCZTA_DOMENA_KONT: niedozwolona domena {wartosc!r}")
+        return domena
+
+    @field_validator("sync_url", "nexus_url", "mail_url")
+    @classmethod
+    def _adres_uslugi(cls, wartosc: str, informacje: ValidationInfo) -> str:
         adres = wartosc.strip().rstrip("/")
         if adres:
             czesci = urlsplit(adres)
             if czesci.scheme not in ("http", "https") or not czesci.hostname or czesci.query:
-                raise ValueError(f"NEXUS_HOME_SYNC_URL: niedozwolony adres serwera Sync {adres!r}")
+                raise ValueError(f"NEXUS_HOME_{informacje.field_name.upper()}: niedozwolony adres {adres!r}")
         return adres
 
     @field_validator("cookie_name")

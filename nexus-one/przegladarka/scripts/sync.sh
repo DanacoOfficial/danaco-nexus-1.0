@@ -9,8 +9,19 @@ set -euo pipefail
 version="$(tr -d '[:space:]' < "${NEXUS_BROWSER_ROOT}/CHROMIUM_VERSION")"
 commit="$(sed -n 's/^commit=//p' "${NEXUS_BROWSER_ROOT}/CHROMIUM_REVISION")"
 # Comma-separated gclient target_os list; Windows is cross-built on Linux (ADR-0039).
+# Android adds "android" (docs/android-plan.md, stage A: about 40 GB more); a Mac
+# builds with "mac" (docs/adr/0056-macos-build-and-signing.md).
 target_os="${NEXUS_TARGET_OS:-linux,win}"
 target_os_list="\"${target_os//,/\", \"}\""
+# Comma-separated gclient target_cpu list. Empty keeps the host CPU; linux-arm64 and win-arm64 need
+# "x64,arm64" (the arm64 sysroot of Linux and, with it, the arm64 side of the Windows toolchain).
+target_cpu="${NEXUS_TARGET_CPU:-}"
+target_cpu_line=""
+if [[ -n "${target_cpu}" ]]; then
+  target_cpu_line="target_cpu = [\"${target_cpu//,/\", \"}\"]"
+fi
+# getconf exists on Linux and macOS; nproc only on Linux.
+jobs="$(getconf _NPROCESSORS_ONLN)"
 
 mkdir -p "${CHROMIUM_SRC_PARENT}"
 cd "${CHROMIUM_SRC_PARENT}"
@@ -28,6 +39,7 @@ solutions = [
   },
 ]
 target_os = [${target_os_list}]
+${target_cpu_line}
 GCLIENT
 
 # A tag revision makes gclient re-run a full `git fetch origin` on every sync of an existing
@@ -44,9 +56,9 @@ gclient sync \
   --with_tags \
   --delete_unversioned_trees \
   --nohooks \
-  --jobs "$(nproc)"
+  --jobs "${jobs}"
 
-gclient runhooks --jobs "$(nproc)"
+gclient runhooks --jobs "${jobs}"
 
 actual="$(git -C src rev-parse HEAD)"
 if [[ "${actual}" != "${commit}" ]]; then

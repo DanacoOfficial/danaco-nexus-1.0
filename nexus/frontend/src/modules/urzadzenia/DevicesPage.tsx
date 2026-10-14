@@ -52,7 +52,7 @@ export const KIND_HINTS: Record<DeviceKind, string> = {
   inne: "Inne urządzenia połączysz, gdy będzie dla nich gotowa aplikacja. Ten klucz nie będzie potrzebny, możesz go cofnąć.",
 };
 
-/** Typy urządzeń z gotową aplikacją. Reszta jest w formularzu oznaczona „wkrótce” i nieaktywna,
+/** Typy urządzeń z gotową aplikacją. Reszta jest w formularzu oznaczona „brak aplikacji” i nieaktywna,
  *  żeby nikt nie zakładał klucza, którego nie ma czym użyć. */
 export const GOTOWE_APLIKACJE: Record<DeviceKind, boolean> = {
   android: true,
@@ -189,7 +189,7 @@ function NewDevice({ onCreated }: { onCreated: () => void }) {
               <KindIcon size={18} className={active ? "text-accent" : ""} />
               <span className="leading-tight">
                 {KIND_LABELS[value]}
-                {!gotowe && <span className="block text-xs text-subtle">wkrótce</span>}
+                {!gotowe && <span className="block text-xs text-subtle">brak aplikacji</span>}
               </span>
             </button>
           );
@@ -310,7 +310,7 @@ function Downloads() {
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium">{item.label}</span>
               <span className="block truncate text-xs text-muted">
-                {item.available ? `${item.name} · ${formatSize(item.size ?? 0)}` : "wkrótce"}
+                {item.available ? `${item.name} · ${formatSize(item.size ?? 0)}` : "jeszcze niedostępne"}
               </span>
             </span>
             {item.available && (
@@ -398,6 +398,9 @@ export function DevicesPage() {
                       <span className="block truncate text-sm font-medium">{device.name}</span>
                       <span className="block truncate text-xs text-muted">
                         {LIST_LABELS[device.kind] ?? device.kind} · ostatnio: {formatDate(device.last_used_at)}
+                        {device.expired
+                          ? " · klucz wygasł — wydaj nowy"
+                          : device.expires_at && ` · ważny do ${formatDate(device.expires_at)}`}
                         {device.wylogowuje_okno && " · „Cofnij” wyloguje też okno aplikacji"}
                       </span>
                     </span>

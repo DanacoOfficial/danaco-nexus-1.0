@@ -12,6 +12,7 @@ import { copyText, EmptyState, ErrorBanner, Field, inputClass, Loading, Modal, u
 import { calendarApi, type CalendarEvent, type CalendarInfo, type PendingDeletion } from "./api";
 import { EventDialog, type EventDraft } from "./EventDialog";
 import { PanelBoczny } from "./PanelBoczny";
+import { useSzkicZAdresu } from "./useSzkicZAdresu";
 import {
   addDays,
   eventsOnDay,
@@ -57,6 +58,7 @@ export function KalendarzPage({ openConversation, openChat }: ModulePageProps) {
   const [syncOpen, setSyncOpen] = useState(false);
   const [confirm, confirmDialog] = useConfirm();
   const [toast, toastNode] = useToast();
+  useSzkicZAdresu(calendars, (szkic) => setDialog({ event: null, draft: { day: new Date(), ...szkic } }), toast);
   const [from, to] = useMemo(() => viewRange(view, anchor), [view, anchor]);
 
   // Wydarzenia poprzednio oglądanego zakresu, które przyjdą później, nie zastępują bieżących.

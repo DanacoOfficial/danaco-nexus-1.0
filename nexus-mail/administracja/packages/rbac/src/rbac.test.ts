@@ -24,13 +24,14 @@ const EXPECTED: Record<Role, Operation[]> = {
   helpdesk: [
     'users.read',
     'users.lock',
-    'users.reset-mfa',
     'mailboxes.read',
     'domains.read',
     'quarantine.read',
     'quarantine.release',
     'trace.read',
     'monitoring.read',
+    'queue.read',
+    'reports.read',
   ],
   auditor: [
     'users.read',
@@ -41,6 +42,8 @@ const EXPECTED: Record<Role, Operation[]> = {
     'trace.read',
     'audit.read',
     'monitoring.read',
+    'queue.read',
+    'reports.read',
   ],
 };
 
@@ -74,6 +77,30 @@ describe('authorize — quarantine', () => {
     });
     for (const role of ['owner', 'admin'] as const)
       expect(authorize(actor(role), 'quarantine.write', 'org-a')).toEqual({ allowed: true });
+  });
+});
+
+describe('authorize — operations of the whole installation', () => {
+  it('lets only platform roles read or cancel the mail queue', () => {
+    expect(authorize(actor('admin', null), 'queue.write', null)).toEqual({ allowed: true });
+    expect(authorize(actor('auditor', null), 'queue.read', null)).toEqual({ allowed: true });
+    expect(authorize(actor('auditor', null), 'queue.write', null)).toEqual({
+      allowed: false,
+      reason: 'operation',
+    });
+    for (const role of ROLES) {
+      const expected = MATRIX[role].has('queue.read') ? 'organization' : 'operation';
+      expect(authorize(actor(role, 'org-a'), 'queue.read', null)).toEqual({
+        allowed: false,
+        reason: expected,
+      });
+    }
+  });
+
+  it('counts the operations the documentation states and no longer lists those of Nexus Home', () => {
+    expect(OPERATIONS).toHaveLength(22);
+    expect(OPERATIONS).not.toContain('users.reset-mfa');
+    expect(OPERATIONS).not.toContain('users.write');
   });
 });
 

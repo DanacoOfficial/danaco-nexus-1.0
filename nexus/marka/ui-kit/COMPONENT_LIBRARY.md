@@ -6,10 +6,12 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Opis** | Osobisty agent AI do pracy i rozrywki, działający na serwerze Danaco i otwierany jako aplikacja PWA we własnym oknie: czat z modelem Claude, analiza dokumentów, OCR, poprawa skanów, obróbka zdjęć, wyszukiwanie wiedzy, chmura plików. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Dariusz Naharnowicz |
-| **Wersja** | etap 1 — projekt |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 — projekt |
 | **Status** | Deweloperski |
 | **Data** | 2026-09-19 |
+
+Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do plików drzewa głównego na serwerze, poza gitem (wykaz: [marka/README.md](../README.md)).
 
 **Informacje szczegółowe dokumentu:**
 
@@ -2161,7 +2163,7 @@ interface BeforeAfterCompareProps extends BaseProps {
 | Skala, kaskada, progi gestu, sprężyna w CSS | brakowało w tokenach (zgłoszenie zespołu „Ruch”) | dodane: `scale.*`, `stagger.*`, `gesture.*`; sprężyna emitowana jako `--spring-default-*` |
 | Zwłoka dymka podpowiedzi w makietach ruchu | [Wytyczne ruchu](../motion/MOTION_GUIDELINES.md) użyły `--duration-slow` (420 ms) | właściwy token: `--delay-tooltip` (500 ms), kolejny dymek `--delay-tooltip-skip` |
 | Ikony typów pliku i stanów | zestaw `ui-kit/ikony/` (80 ikon) zawiera `file-spreadsheet`, `file-archive`, `file-video`, `file-audio`, `minus`, `sort`, `circle-dashed`, `compare` | brak braków; makiety używają symboli zestawu |
-| Licencja produktu w stopce | repozytorium nie zawiera pliku licencji | [DO DECYZJI OPERATORA] |
+| Licencja produktu w stopce | decyzja właściciela | plik `LICENSE`: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone |
 
 ---
 
@@ -2178,9 +2180,9 @@ interface BeforeAfterCompareProps extends BaseProps {
 
 ---
 
-*Koniec dokumentu. Biblioteka komponentów — Specyfikacja docelowa, etap 1, 2026-09-19.*
+*Koniec dokumentu. Biblioteka komponentów — Specyfikacja docelowa, wersja 1.0, 2026-09-19.*
 
 ---
-*Danaco Nexus — Personal AI Workspace · etap 1 · status Deweloperski*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-group.pl*
+*Danaco Nexus — Personal AI Workspace · wersja 1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: plik LICENSE. Kontakt: support@danaco-group.pl*

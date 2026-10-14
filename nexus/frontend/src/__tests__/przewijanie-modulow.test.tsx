@@ -1,6 +1,6 @@
 // Przewijanie modułów: powłoka daje modułowi stałą wysokość, więc moduł z treścią wyższą niż ekran
 // musi mieć własny pojemnik `overflow-y-auto`. Bez niego „Pobierz moje dane”, faktury i ostatni
-// agent były nieosiągalne (audyt 7.2).
+// agent były nieosiągalne.
 
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

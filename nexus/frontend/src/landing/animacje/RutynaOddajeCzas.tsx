@@ -1,4 +1,4 @@
-// „Rutyna oddaje czas” (plan 5.3, A8): karty powtarzalnych czynności z akapitu sekcji 06 sypią
+// „Rutyna oddaje czas”: karty powtarzalnych czynności z akapitu sekcji 06 sypią
 // się na stos, dostają haczyk i składają w jedną kartę „Zrobione”, a obok wypełnia się pierścień
 // czasu. Pętla 10 s w kadrze; przy ograniczonym ruchu karta „Zrobione” i pełny pierścień.
 

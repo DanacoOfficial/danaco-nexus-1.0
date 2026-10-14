@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Czy klucz w magazynie podpisu APK to ten, którym podpisano opublikowaną aplikację (Z49).
+# Czy klucz w magazynie podpisu APK to ten, którym podpisano opublikowaną aplikację.
 #
 #   deploy/android/porownaj-odcisk.sh [katalog kluczy]   (domyślnie $KLUCZE jak w buduj-apk.sh)
 #
-# Uruchamia właściciel klucza (D24): skrypt czyta hasło z keystore.properties do pliku
+# Uruchamia właściciel klucza: skrypt czyta hasło z keystore.properties do pliku
 # tymczasowego 600 i podaje je keytool przez -storepass:file — hasło nie trafia do argumentów
 # procesów, na ekran ani do dziennika. Wypisuje wyłącznie publiczny odcisk SHA-256 certyfikatu
 # i wynik porównania z deploy/android/odcisk-certyfikatu.txt (NEXUS_ODCISK_PLIK).
@@ -11,7 +11,7 @@
 set -euo pipefail
 
 KATALOG_SKRYPTU="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-KLUCZE="${1:-${KLUCZE:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/android-keystore}}"
+KLUCZE="${1:-${KLUCZE:-${NEXUS_SEKRETY_PRODUKCJI:-/etc/danaco/secrets/danaco-nexus-1.0/nexus/production}/android-keystore}}"
 ODCISK_PLIK="${NEXUS_ODCISK_PLIK:-$KATALOG_SKRYPTU/odcisk-certyfikatu.txt}"
 KEYTOOL="${KEYTOOL:-/danaco-nexus/danaco-programs/kod/java/jdk-21/bin/keytool}"
 ALIAS="${NEXUS_KLUCZ_ALIAS:-nexus}"

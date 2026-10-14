@@ -1,0 +1,21 @@
+.nm-logo {
+  display: inline-flex;
+  flex: none;
+  line-height: 0;
+}
+
+.nm-logo-dark {
+  display: none;
+}
+
+[data-theme='dark'] .nm-logo-light,
+[data-theme='amoled'] .nm-logo-light,
+[data-theme='midnight'] .nm-logo-light {
+  display: none;
+}
+
+[data-theme='dark'] .nm-logo-dark,
+[data-theme='amoled'] .nm-logo-dark,
+[data-theme='midnight'] .nm-logo-dark {
+  display: block;
+}

@@ -1,0 +1,21 @@
+# Testy serwera
+
+## Cel
+
+Testy integracyjne serwera poczty na stosie lokalnym (`../scripts/dev-stack.sh up`, `pnpm test:integration`, `../scripts/dev-stack.sh down`). Środowisko uruchomienia na danaco-nexus
+(przyczyna dawnej porażki dodatku SWC i kolejność przebiegu): [Instalacja od zera](../../dokumentacja/instalacja-od-zera.md), rozdział 4.
+
+## Kto korzysta
+
+Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `integration/` | testy integracyjne płaszczyzny sterowania i serwera | zespół (git) | tak |
+
+## Sprzątanie
+
+Test usuwa się razem z kodem, który sprawdza. Wyniki uruchomień (pamięci podręczne, raporty, zrzuty) nie trafiają do repozytorium.

@@ -1,15 +1,8 @@
-import { authRoutes, crossSiteRejected, readCookie, SESSION_COOKIE } from '@nexus-mail/bff';
+import { authRoutes, crossSiteRejected, readCookie } from '@nexus-mail/bff';
+import { COOKIES } from './cookies';
 import { z } from 'zod';
-import {
-  CenterError,
-  checkAvailability,
-  createMailbox,
-  domains,
-  groups,
-  listMailboxes,
-  setAliases,
-} from './mailboxes';
-import { consume, CREATE_LIMITS } from './rate-limit';
+import { CenterError, domains, groups, listMailboxes, setAliases } from './mailboxes';
+import { ATTEMPT_LIMITS, attempt } from './rate-limit';
 import { runtime } from './runtime';
 
 const routes = authRoutes(runtime);
@@ -19,21 +12,30 @@ export const callback = routes.callback;
 export const signOut = routes.signOut;
 export const me = routes.me;
 
-const CreateSchema = z.object({
-  localPart: z.string().trim().min(1).max(64),
-  domain: z.string().trim().min(3).max(253),
-  displayName: z.string().trim().min(1).max(200).optional(),
-});
-
 function problem(
   status: number,
   code: string,
   title: string,
   details: Record<string, unknown> = {},
+  headers: Record<string, string> = {},
 ): Response {
   return Response.json(
     { type: `https://docs.danaco-nexus.pl/problems/${code}`, title, status, ...details },
-    { status, headers: { 'content-type': 'application/problem+json', 'cache-control': 'no-store' } },
+    {
+      status,
+      headers: { 'content-type': 'application/problem+json', 'cache-control': 'no-store', ...headers },
+    },
+  );
+}
+
+/** 429 for a check that was tried too often; `Retry-After` tells the browser when to try again. */
+function tooManyAttempts(retryAfterSeconds: number): Response {
+  return problem(
+    429,
+    'too-many-attempts',
+    'Too many attempts',
+    { retryAfterSeconds },
+    { 'retry-after': String(retryAfterSeconds) },
   );
 }
 
@@ -55,11 +57,21 @@ export function clientAddress(request: Request): string {
   return forwarded?.split(',').pop()?.trim() || 'unknown';
 }
 
-const session = (request: Request) => readCookie(request.headers.get('cookie'), SESSION_COOKIE);
+const session = (request: Request) => readCookie(request.headers.get('cookie'), COOKIES.session);
 
-/** `GET /api/mailboxes` — the signed-in person's mailboxes and the domains offered to them. */
+/**
+ * `GET /api/mailboxes` — the signed-in person's mailboxes and the domains offered to them. Mailboxes are not
+ * created here: the account and its `@nexus.mail.pl` mailbox begin at registration in Nexus Home (ADR-0105).
+ */
 export function mailboxes(request: Request): Promise<Response> {
-  const { mailboxes: context, domains: offered, webmailUrl, homeAccountUrl } = runtime();
+  const {
+    mailboxes: context,
+    domains: offered,
+    webmailUrl,
+    homeAccountUrl,
+    homeSecurityUrl,
+    homeRegistrationUrl,
+  } = runtime();
   return guarded(async () => {
     const sessionId = session(request);
     const owned = (await domains(context, sessionId, { kind: 'list' })) as {
@@ -72,21 +84,10 @@ export function mailboxes(request: Request): Promise<Response> {
       domains: [...offered, ...owned.filter((domain) => domain.verified).map((domain) => domain.name)],
       webmailUrl,
       homeAccountUrl,
+      homeSecurityUrl,
+      homeRegistrationUrl,
     };
   });
-}
-
-/** `GET /api/availability?localPart=…&domain=…` — live check while the person types. */
-export function availability(request: Request): Promise<Response> {
-  const query = new URL(request.url).searchParams;
-  return guarded(() =>
-    checkAvailability(
-      runtime().mailboxes,
-      session(request),
-      query.get('localPart') ?? '',
-      query.get('domain') ?? '',
-    ),
-  );
 }
 
 const AliasesSchema = z.object({ aliases: z.array(z.string().trim().min(1).max(320)).max(50) });
@@ -147,6 +148,11 @@ export async function domainRoute(request: Request, name?: string, verify = fals
   if (crossSiteRejected(request, publicOrigin))
     return problem(403, 'cross-site', 'Cross-site request refused');
   const sessionId = session(request);
+  // Verifying and adding make the platform look up the person's DNS, so they are counted per session.
+  if ((name && verify) || (!name && request.method === 'POST')) {
+    const counted = await attempt(runtime().counters, ATTEMPT_LIMITS.domain, sessionId ?? clientAddress(request));
+    if (!counted.allowed) return tooManyAttempts(counted.retryAfterSeconds);
+  }
   if (name && verify) return guarded(() => domains(context, sessionId, { kind: 'verify', name }));
   if (name && request.method === 'DELETE')
     return guarded(async () => {
@@ -158,21 +164,4 @@ export async function domainRoute(request: Request, name?: string, verify = fals
   const parsed = DomainSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return problem(400, 'invalid-request', 'Enter a domain name');
   return guarded(() => domains(context, sessionId, { kind: 'create', name: parsed.data.name }));
-}
-
-/** `POST /api/mailboxes` — creates a mailbox for the signed-in person. */
-export async function create(request: Request): Promise<Response> {
-  const { mailboxes: context, publicOrigin, counters } = runtime();
-  if (crossSiteRejected(request, publicOrigin))
-    return problem(403, 'cross-site', 'Cross-site request refused');
-  const parsed = CreateSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return problem(400, 'invalid-request', 'Enter a name and a domain');
-  // Limits count attempts, successful or not, so guessing addresses cannot be used to probe.
-  const ip = clientAddress(request);
-  const sessionId = session(request) ?? 'anonymous';
-  const allowed =
-    (await consume(counters, CREATE_LIMITS.ip, ip)) &&
-    (await consume(counters, CREATE_LIMITS.session, sessionId));
-  if (!allowed) return problem(429, 'rate-limited', 'Too many new mailboxes. Try again tomorrow.');
-  return guarded(() => createMailbox(context, session(request), parsed.data));
 }

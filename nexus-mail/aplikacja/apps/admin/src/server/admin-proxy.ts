@@ -1,5 +1,8 @@
 import { crossSiteRejected, type OidcClient, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
 
+const ORGANIZATION = '[0-9a-f-]{36}';
+const DOMAIN = '[a-z0-9][a-z0-9.-]{2,252}';
+
 /** Paths of `admin-api` the portal may reach; everything else stays private. */
 const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: 'GET', pattern: /^me$/ },
@@ -32,8 +35,9 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   },
   { method: 'POST', pattern: /^organizations\/[0-9a-f-]{36}\/domains$/ },
   { method: 'PUT', pattern: /^organizations\/[0-9a-f-]{36}\/retention$/ },
-  { method: 'PUT', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/[^/]{1,200}$/ },
-  { method: 'DELETE', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/[^/]{1,200}$/ },
+  // `.` and `..` would be normalized away into a path outside this list.
+  { method: 'PUT', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/(?!\.\.?$)[^/]{1,200}$/ },
+  { method: 'DELETE', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/(?!\.\.?$)[^/]{1,200}$/ },
   { method: 'GET', pattern: /^organizations\/[0-9a-f-]{36}\/users\/[0-9a-f-]{36}\/mailboxes$/ },
   { method: 'GET', pattern: /^organizations\/[0-9a-f-]{36}\/domains\/[a-z0-9.-]{3,253}\/lists$/ },
   { method: 'POST', pattern: /^organizations\/[0-9a-f-]{36}\/domains\/[a-z0-9.-]{3,253}\/lists$/ },
@@ -46,7 +50,20 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
     method: 'DELETE',
     pattern: /^organizations\/[0-9a-f-]{36}\/domains\/[a-z0-9.-]{3,253}\/lists\/[A-Za-z0-9_-]{1,64}$/,
   },
-  { method: 'PUT', pattern: /^mailboxes\/[A-Za-z0-9_-]{1,64}\/(quota|suspended|aliases|legal-hold)$/ },
+  { method: 'PUT', pattern: /^mailboxes\/[A-Za-z0-9_-]{1,64}\/(suspended|aliases|legal-hold)$/ },
+  { method: 'DELETE', pattern: /^mailboxes\/[A-Za-z0-9_-]{1,64}$/ },
+  { method: 'GET', pattern: new RegExp(`^organizations/${ORGANIZATION}/domains/${DOMAIN}/dns$`) },
+  { method: 'POST', pattern: new RegExp(`^organizations/${ORGANIZATION}/domains/${DOMAIN}/verify$`) },
+  { method: 'POST', pattern: new RegExp(`^organizations/${ORGANIZATION}/domains/${DOMAIN}/dkim/rotate$`) },
+  { method: 'DELETE', pattern: new RegExp(`^organizations/${ORGANIZATION}/domains/${DOMAIN}$`) },
+  {
+    method: 'GET',
+    pattern: new RegExp(`^organizations/${ORGANIZATION}/domains/${DOMAIN}/reports/(dmarc|tls)$`),
+  },
+  { method: 'GET', pattern: /^platform\/(monitoring|audit|security-events|queue|admins)$/ },
+  { method: 'DELETE', pattern: /^platform\/queue\/[A-Za-z0-9_-]{1,64}$/ },
+  { method: 'PUT', pattern: /^platform\/admins\/(?!\.\.?$)[^/]{1,200}$/ },
+  { method: 'DELETE', pattern: /^platform\/admins\/(?!\.\.?$)[^/]{1,200}$/ },
 ];
 
 export interface AdminProxyContext {

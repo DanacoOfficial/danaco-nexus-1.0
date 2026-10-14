@@ -31,6 +31,9 @@ class ApiException(val status: Int, message: String) : IOException(message) {
     val unauthorized: Boolean get() = status == 401
 }
 
+/** Ocena wersji aplikacji przez serwer: [updateRequired] oznacza wersję poniżej minimalnej. */
+data class VersionCheck(val updateRequired: Boolean, val message: String, val minimum: String, val downloadPath: String)
+
 data class Voice(val id: String, val name: String)
 
 data class VoiceConfig(val available: Boolean, val voices: List<Voice>, val defaultVoice: String)
@@ -49,7 +52,7 @@ data class RunEvent(val id: Long, val type: String, val data: JSONObject) {
     val text: String get() = data.optString("text", "")
 
     companion object {
-        val FINAL_EVENTS = setOf("run.completed", "run.failed", "run.cancelled")
+        val FINAL_EVENTS: Set<String> = ZdarzeniaSse.KONCOWE
     }
 }
 
@@ -67,6 +70,38 @@ class NexusApi(
     private val stream = client.newBuilder().readTimeout(STREAM_READ_TIMEOUT_S, TimeUnit.SECONDS).build()
 
     suspend fun me(): String = json(get("api/auth/me")).optString("username", "")
+
+    /**
+     * Czy ta wersja aplikacji jest jeszcze obsługiwana przez serwer. Punkt jest publiczny (bez klucza
+     * urządzenia); wersja poniżej minimalnej to zwykła odpowiedź z komunikatem, nie błąd.
+     */
+    suspend fun checkClientVersion(version: String): VersionCheck {
+        val url = base.newBuilder()
+            .addPathSegments("api/klienci/wersja-minimalna")
+            .addQueryParameter("klient", "android")
+            .addQueryParameter("wersja", version)
+            .build()
+        val body = json(Request.Builder().url(url).header("Accept", "application/json").get().build())
+        return VersionCheck(
+            updateRequired = body.optBoolean("wymagana_aktualizacja", false),
+            message = body.optString("komunikat", ""),
+            minimum = body.optString("wersja_minimalna", ""),
+            downloadPath = body.optString("adres_pobierania", ""),
+        )
+    }
+
+    /** Klucz publiczny VAPID serwera; pusty, gdy powiadomienia push są na serwerze wyłączone. */
+    suspend fun pushPublicKey(): String = json(get("api/push/klucz")).optString("public_key", "")
+
+    /** Zapisuje adres push (UnifiedPush) tego urządzenia razem z kluczami szyfrowania Web Push. */
+    suspend fun registerPush(endpoint: String, p256dh: String, auth: String, name: String) {
+        val keys = JSONObject().put("p256dh", p256dh).put("auth", auth)
+        text(post("api/push/subskrypcje", JSONObject().put("endpoint", endpoint).put("keys", keys).put("name", name)))
+    }
+
+    suspend fun unregisterPush(endpoint: String) {
+        text(post("api/push/wypisz", JSONObject().put("endpoint", endpoint)))
+    }
 
     suspend fun voiceConfig(): VoiceConfig {
         val body = json(get("api/voice/config"))

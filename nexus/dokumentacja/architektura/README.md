@@ -6,10 +6,10 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Opis** | Osobisty agent AI działający na serwerze Danaco: rozmowa z modelem Claude przez Claude Code CLI, narzędzia na plikach, OCR, obrazy, poczta, kalendarz, chmura osobista, baza wiedzy, moduł Kod, klienci PWA / Android / Windows / rozszerzenie przeglądarki. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Dariusz Naharnowicz |
-| **Wersja** | 1.0 |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.1 |
 | **Status** | Deweloperski |
-| **Data** | 2026-09-20 |
+| **Data** | 2026-10-11 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -22,8 +22,8 @@
 | **Zakres** | Trzy dokumenty pakietu, ich role, granice i wzajemne zależności |
 | **Poza zakresem** | Treść merytoryczna — w dokumentach składowych; opisy funkcjonalne modułów — [`dokumentacja/moduly/`](../moduly/) |
 | **Dokument nadrzędny** | brak |
-| **Dokumenty powiązane** | [`README.md`](../../README.md) repozytorium · [System projektowy](../../design-system/DESIGN_SYSTEM.md) |
-| **Źródła normatywne** | kod repozytorium `/danaco-nexus/danaco-projects/danaco-nexus` w rewizji `ddfac78` |
+| **Dokumenty powiązane** | [`README.md`](../../README.md) repozytorium · [System projektowy](../../marka/design-system/DESIGN_SYSTEM.md) |
+| **Źródła normatywne** | kod repozytorium `nexus` |
 | **Zasada nadrzędna** | Gdy dokument i kod się rozchodzą, rozstrzyga kod — a dokument poprawia się tego samego dnia. |
 
 ## Spis treści
@@ -35,6 +35,31 @@
 5. [Zasady pakietu](#5-zasady-pakietu)
 6. [Najważniejsze ustalenia](#6-najważniejsze-ustalenia)
 7. [Utrzymanie](#7-utrzymanie)
+
+Opis katalogu: [Cel](#cel) · [Kto korzysta](#kto-korzysta) · [Wykaz](#wykaz) · [Sprzątanie](#sprzątanie)
+
+---
+
+## Cel
+
+Pakiet dokumentów o architekturze Nexusa: jak ma być zbudowany i dlaczego, w jakiej kolejności go wdrażać oraz które zadania z tego wynikają.
+
+## Kto korzysta
+
+Architekt, zespół serwerowy, administrator serwera i właściciel produktu.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `ARCHITEKTURA-DOCELOWA.md` | architektura docelowa: warstwy, decyzje, zabezpieczenia, kryteria odbioru | zespół (git) | tak |
+| `ROADMAPA.md` | etapy wdrożenia architektury z kryteriami odbioru i stanem realizacji | zespół (git) | tak |
+| `BACKLOG.md` | rejestr zadań z plikami, nakładem i priorytetem | zespół (git) | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.
 
 ---
 
@@ -66,7 +91,7 @@ Pakiet nie opisuje funkcji produktu. Te opisują [`dokumentacja/moduly/`](../mod
                           │ etapy rozbite na zadania
                           ▼
               ┌───────────────────────┐
-              │ BACKLOG.md             │  64 zadania: pliki, nakład, priorytet
+              │ BACKLOG.md             │  zadania: pliki, nakład, priorytet
               └───────────────────────┘
 ```
 
@@ -82,9 +107,9 @@ Kto czyta pierwszy raz — po kolei. Kto szuka konkretu — przez tabelę w rozd
 | Jak ma wyglądać docelowy podział na warstwy? | [Architektura docelowa, rozdz. 2–3](ARCHITEKTURA-DOCELOWA.md#2-warstwy) |
 | Dlaczego rozmowa musi trafiać do tego samego procesu roboczego? | [Architektura docelowa, rozdz. 5](ARCHITEKTURA-DOCELOWA.md#5-warstwa-wykonawcza-i-powinowactwo-sesji) |
 | Jak mierzyć, że system działa? | [Architektura docelowa, rozdz. 12](ARCHITEKTURA-DOCELOWA.md#12-obserwowalność) |
-| Jakie są cele kopii zapasowych? | [Architektura docelowa, rozdz. 13](ARCHITEKTURA-DOCELOWA.md#13-kopie-zapasowe-i-odtworzenie) |
-| Od czego zacząć? | [Roadmapa, etap 1](ROADMAPA.md#3-etap-1--fundament-jakości-i-odtwarzalność) |
-| Które zadanie wziąć teraz? | [Backlog, rozdz. 2](BACKLOG.md#2-grupa-fundament-jakości-i-odtwarzalność) — pozycje o priorytecie krytycznym |
+| Jak mierzyć, że system działa i kiedy ostrzega? | [Architektura docelowa, rozdz. 12](ARCHITEKTURA-DOCELOWA.md#12-obserwowalność) i [alarmy](../eksploatacja/ALARMY.md) |
+| Od czego zacząć? | [Roadmapa, etap 1](ROADMAPA.md#3-etap-1--fundament-jakości-i-migracje) |
+| Które zadanie wziąć teraz? | [Backlog, rozdz. 2](BACKLOG.md#2-grupa-fundament-jakości-i-migracje) — pozycje o priorytecie krytycznym |
 
 ---
 
@@ -99,7 +124,7 @@ Kto czyta pierwszy raz — po kolei. Kto szuka konkretu — przez tabelę w rozd
 
 ## 5. Zasady pakietu
 
-1. **Fakt ma odsyłacz.** Każde zdanie o działaniu kodu wskazuje plik i numer linii.
+1. **Fakt ma odsyłacz.** Każde zdanie o działaniu kodu wskazuje plik (numerów wierszy nie podajemy: starzeją się z każdym commitem).
    Zdanie bez odsyłacza jest projektem, nie opisem.
 2. **Brak funkcji nazywa się wprost.** Piszemy „brak w kodzie”, nigdy „planowane”
    w dokumencie opisującym stan.
@@ -121,46 +146,45 @@ Skrót dla osoby, która ma pięć minut.
 
 - Wykonanie zadań jest rozdzielone od API i oparte o kolejkę transakcyjną w PostgreSQL
   z `FOR UPDATE SKIP LOCKED` — wiele procesów roboczych zadziała bez zmian w kodzie
-  (`backend/nexus/worker.py:35-50`).
+  (`backend/nexus/worker.py`).
 - Strumień zdarzeń ma trwałe źródło prawdy i wznowienie po identyfikatorze, więc
-  zerwane połączenie nie gubi treści (`backend/nexus/api/runs.py:74-119`).
+  zerwane połączenie nie gubi treści (`backend/nexus/api/runs.py`).
 - Rozszerzanie jest tanie: moduł API, moduł interfejsu, narzędzie agenta i tabela modułu
-  są wykrywane automatycznie (`backend/nexus/api/modules/__init__.py:16-26`,
-  `backend/nexus/tools/__init__.py:15-17`, `frontend/src/modules/registry.ts:31-40`,
-  `backend/nexus/models/__init__.py:14-21`).
+  są wykrywane automatycznie (`backend/nexus/api/modules/__init__.py`,
+  `backend/nexus/tools/__init__.py`, `frontend/src/modules/registry.ts`,
+  `backend/nexus/models/__init__.py`).
 - Działania nieodwracalne wymagają zatwierdzenia przez człowieka — wysyłka poczty,
   usunięcie wydarzenia, polecenie zmieniające system na komputerze
-  (`backend/nexus/tools/poczta.py:332-357`, `backend/nexus/oczekujace.py:19`,
-  `backend/nexus/tools/pc.py:224-241`).
+  (`backend/nexus/tools/poczta.py`, `backend/nexus/oczekujace.py`,
+  `backend/nexus/tools/pc.py`).
 - Granica narzędzi jest wyraźna: pliki wyłącznie po identyfikatorach, programy bez
-  powłoki, limit czasu i anulowanie (`backend/nexus/tools/base.py:106-112`,
-  `tools/base.py:133-173`).
+  powłoki, limit czasu i anulowanie (`backend/nexus/tools/base.py`,
+  `tools/base.py`).
 
 **Co jest najpilniejsze.**
 
-1. **Brak kopii zapasowych.** W `deploy/` nie ma ani jednego skryptu kopii bazy, plików
-   czy wektorów. Awaria dysku oznacza utratę wszystkiego.
-2. **Brak migracji schematu.** Schemat powstaje przez `create_all` i ręczne
-   `ALTER TABLE … ADD COLUMN` (`backend/nexus/db.py:243-260`), bez możliwości zmiany typu,
-   usunięcia kolumny i wycofania.
-3. **Stan w pamięci procesu API** blokuje drugą replikę: licznik logowań
-   (`backend/nexus/api/auth.py:60-83`), zadania modułów twórczych
-   (`backend/nexus/tworczy/zadania.py:57-78`), rejestr gniazd komputerów
-   (`backend/nexus/api/modules/pulpit.py:53-55`), nasłuch powiadomień
-   (`backend/nexus/api/modules/push.py:50-54`).
-4. **Cicha degradacja kontekstu.** Gdy proces roboczy nie widzi pliku sesji CLI, rozmowa
-   traci kontekst i dostaje streszczenie ostatnich 16 wiadomości
-   (`backend/nexus/agent/runner.py:704-752`). Nie jest to błąd, więc bez metryki nikt
-   tego nie zauważy.
-5. **Brak obserwowalności.** Nie ma metryk, śladów ani alarmów — tylko dzienniki tekstowe
-   (`backend/nexus/logging_setup.py:9-22`) i polecenie diagnostyczne
-   (`backend/nexus/doctor.py`).
-6. **Brak potoku bramek.** `ruff`, `pytest`, `tsc` i `vitest` istnieją jako polecenia,
-   ale nic ich nie uruchamia automatycznie.
+Stan na 11.10.2026 (z kodu; testów nie uruchamiano):
+
+1. **Migracje schematu — w kodzie.** Schemat zakładają i zmieniają rewizje Alembic
+   (`backend/nexus/migracje`); procesy sprawdzają rewizję i schematu nie dotykają.
+2. **Stan w pamięci procesu API — częściowo usunięty.** Zadania modułów twórczych są w tabeli
+   `module_jobs` (`backend/nexus/tworczy/zadania.py`), a nasłuch powiadomień ma osobny proces
+   (`backend/nexus/proces_powiadomien.py`). Zostają rejestr gniazd komputerów
+   (`backend/nexus/api/modules/pulpit.py`) i licznik prób w formularzu kontaktowym.
+3. **Cicha degradacja kontekstu — widoczna.** Gdy proces roboczy nie widzi pliku sesji CLI,
+   rozmowa dostaje streszczenie ostatnich wiadomości (`backend/nexus/agent/runner.py`);
+   przebieg jest teraz oznaczany (`runs.utrata_sesji`), liczony w metryce i objęty alarmem.
+4. **Obserwowalność — w kodzie.** Dzienniki JSON z kontekstem zadania
+   (`backend/nexus/logging_setup.py`), metryki (`backend/nexus/metryki.py`), ślady po `run_id`
+   (`backend/nexus/slady.py`) i alarmy progowe (`backend/nexus/alarmy.py`).
+5. **Brak potoku bramek.** `ruff`, `pytest`, `tsc` i `vitest` istnieją jako polecenia, ale nic ich
+   nie uruchamia automatycznie — wyzwalacz wstrzymany decyzją właściciela o zakazie
+   automatycznego uruchamiania testów.
+6. **Kopii zapasowych plan nie obejmuje** (decyzja właściciela z 11.10.2026).
 
 **Ograniczenie, którego nie da się obejść kodem.** Przepustowość systemu wyznacza limit
 subskrypcji konta Claude, nie liczba rdzeni. System już go odczytuje i pokazuje
-(`backend/nexus/agent/runner.py:1066-1081`), więc planowanie zdolności musi zaczynać się
+(`backend/nexus/agent/runner.py`), więc planowanie zdolności musi zaczynać się
 od tej wielkości.
 
 ---
@@ -184,9 +208,9 @@ Kontrola spójności przed wydaniem wersji pakietu:
 
 ---
 
-*Koniec dokumentu. Pakiet dokumentacji architektury — Dokument spinający, wersja 1.0, 2026-09-20.*
+*Koniec dokumentu. Pakiet dokumentacji architektury — Dokument spinający, wersja 1.1, 2026-10-11.*
 
 ---
 *Danaco Nexus — Personal AI Workspace · status Deweloperski*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-nexus.pl*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: plik LICENSE. Kontakt: support@danaco-nexus.pl*

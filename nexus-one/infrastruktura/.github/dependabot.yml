@@ -1,20 +1,9 @@
-# Keeps the commit-pinned GitHub Actions (uses: owner/action@<sha> # <tag>), the npm packages of
-# the update server and the E2E suite, and the compose images current.
+# Keeps the npm packages of the update server and the E2E suite current. There are no GitHub Actions
+# workflows (owner decision of 12.10.2026); releases go through the local gate of the release scripts.
 version: 2
 updates:
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-    groups:
-      actions:
-        patterns: ['*']
   - package-ecosystem: npm
     directories: [/update-server, /e2e]
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
-  - package-ecosystem: docker-compose
-    directory: /compose
-    schedule:
-      interval: weekly

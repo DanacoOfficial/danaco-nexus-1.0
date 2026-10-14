@@ -4,6 +4,8 @@ import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { useMemo } from "react";
 
+import { adresWNexusOne } from "../nexusOne";
+
 // `breaks: true` zamienia pojedynczy znak końca wiersza na `<br>`. Tak ma być w **rozmowie**:
 // użytkownik naciska Enter, żeby przejść do nowej linii, i oczekuje, że ją zobaczy.
 // W **artykule** jest odwrotnie — plik źródłowy jest zawijany na ok. 95 znakach dla czytelności
@@ -70,17 +72,31 @@ function dostepnePrzewijanie(fragment: DocumentFragment): string {
   return kontener.innerHTML;
 }
 
-export function renderMarkdown(source: string, lamiWiersze = true): string {
+function dodajOtworzWNexusOne(fragment: DocumentFragment): void {
+  fragment.querySelectorAll("a[href]").forEach((odnosnik) => {
+    const adres = adresWNexusOne(odnosnik.getAttribute("href") ?? "");
+    if (!adres) return;
+    const akcja = fragment.ownerDocument.createElement("a");
+    akcja.href = adres;
+    akcja.className = "markdown-nexus-one";
+    akcja.rel = "noopener noreferrer";
+    akcja.textContent = "Otwórz w Nexus One";
+    odnosnik.after(" ", akcja);
+  });
+}
+
+export function renderMarkdown(source: string, lamiWiersze = true, nexusOne = false): string {
   const html = marked.parse(source, { async: false, breaks: lamiWiersze }) as string;
   const czyste = DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
     FORBID_TAGS: ["style", "form", "input"],
     RETURN_DOM_FRAGMENT: true,
   });
+  if (nexusOne) dodajOtworzWNexusOne(czyste);
   return dostepnePrzewijanie(czyste);
 }
 
-export function Markdown({ text, proza = false }: { text: string; proza?: boolean }) {
-  const html = useMemo(() => renderMarkdown(text, !proza), [text, proza]);
+export function Markdown({ text, proza = false, nexusOne = false }: { text: string; proza?: boolean; nexusOne?: boolean }) {
+  const html = useMemo(() => renderMarkdown(text, !proza, nexusOne), [text, proza, nexusOne]);
   return <div className="markdown" dangerouslySetInnerHTML={{ __html: html }} />;
 }

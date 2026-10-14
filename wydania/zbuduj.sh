@@ -3,10 +3,11 @@
 #
 #   wydania/zbuduj.sh <aplikacja> [--bez-bramki] [--podglad] [--kod KATALOG] [--ref REF]
 #
-# Bez --kod budowa idzie w czystej kopii repozytorium aplikacji na gałęzi źródłowej
-# (GALAZ_ZRODLOWA z konfiguracji, zwykle origin/main; inny commit: --ref), zakładanej przez
-# kopia-budowy.sh i usuwanej po budowie. --kod buduje we wskazanym drzewie (np. podgląd z drzewa
-# roboczego). Ostatni wiersz wyjścia to znacznik wersji, np. 2026-10-06_1858_nr-12.
+# Bez --kod budowa idzie w katalogu aplikacji (PREFIKS_REPOZYTORIUM) czystej kopii repozytorium na
+# gałęzi źródłowej (GALAZ_ZRODLOWA z konfiguracji, zwykle origin/main; inny commit: --ref),
+# zakładanej przez kopia-budowy.sh i usuwanej po budowie. --kod buduje we wskazanym katalogu
+# aplikacji (np. podgląd z drzewa roboczego: <repozytorium>/<PREFIKS_REPOZYTORIUM>). Ostatni wiersz
+# wyjścia to znacznik wersji, np. 2026-10-06_1858_nr-12.
 #
 # Wersja powstaje wyłącznie ze stanu zatwierdzonego: drzewo bez zmian i bez plików nieśledzonych,
 # commit na gałęzi źródłowej albo na gałęzi zdalnej, a bramka nie może zmienić pliku śledzonego.
@@ -93,7 +94,7 @@ fi
 KOPIA=""
 if [ -z "$KORZEN_KODU" ]; then
   KOPIA="$(bash "$SKRYPTY/kopia-budowy.sh" "$APLIKACJA" ${REF:+--ref "$REF"} | tail -n 1)"
-  KORZEN_KODU="$KOPIA"
+  KORZEN_KODU="$KOPIA/$PREFIKS_REPOZYTORIUM"
 fi
 KORZEN_KODU="$(cd "$KORZEN_KODU" && pwd -P)"
 
@@ -165,12 +166,13 @@ sprawdz_parametry_aplikacji
 ODCISK_START="$(odcisk_aplikacji)"
 
 # Źródło wersji: z jakiego commita i czy ten commit jest na gałęzi źródłowej. Stan gałęzi zdalnej
-# to lokalna kopia z ostatniego pobrania — dlatego obok odpowiedzi stoi jej skrót. Drzewo liczy się
-# razem z plikami nieśledzonymi: nieśledzony moduł trafiłby do wersji.
+# to lokalna kopia z ostatniego pobrania — dlatego obok odpowiedzi stoi jej skrót. Drzewo (tylko
+# katalog aplikacji — z niego powstaje wersja) liczy się razem z plikami nieśledzonymi: nieśledzony
+# moduł trafiłby do wersji. Commit jest tylko wtedy, gdy budowa stoi w katalogu aplikacji repozytorium.
 zrodlo_wersji() {
   local commit zrodlowy na_galezi galezie drzewo podglad
   podglad="$([ "$PODGLAD" -eq 1 ] && echo tak || echo nie)"
-  if [ "$(git rev-parse --show-toplevel 2>/dev/null)" != "$(pwd -P)" ]; then
+  if [ "$(git rev-parse --show-prefix 2>/dev/null || echo brak)" != "$PREFIKS_REPOZYTORIUM/" ]; then
     printf 'commit=brak\ngalaz-zrodlowa=%s\ngalaz-zrodlowa-commit=brak\nna-galezi-zrodlowej=nieznane\ngalezie-zdalne=-\ndrzewo=nieznane\npodglad=%s\n' \
       "$GALAZ_ZRODLOWA" "$podglad"
     return
@@ -187,7 +189,7 @@ zrodlo_wersji() {
   # Bez dowiązań symbolicznych (origin/HEAD), bo powtarzają gałąź, na którą wskazują.
   galezie="$(git for-each-ref --contains "$commit" refs/remotes \
     --format='%(if)%(symref)%(then)%(else)%(refname:short)%(end)' 2>/dev/null | sed '/^$/d' | paste -sd, - || true)"
-  if [ -n "$(git status --porcelain 2>/dev/null)" ]; then drzewo=zmienione; else drzewo=czyste; fi
+  if [ -n "$(git status --porcelain -- . 2>/dev/null)" ]; then drzewo=zmienione; else drzewo=czyste; fi
   printf 'commit=%s\ngalaz-zrodlowa=%s\ngalaz-zrodlowa-commit=%s\nna-galezi-zrodlowej=%s\ngalezie-zdalne=%s\ndrzewo=%s\npodglad=%s\n' \
     "$commit" "$GALAZ_ZRODLOWA" "$zrodlowy" "$na_galezi" "${galezie:--}" "$drzewo" "$podglad"
 }
@@ -205,12 +207,12 @@ if [ "$PODGLAD" -eq 1 ]; then
   fi
 else
   if grep -qx 'commit=brak' <<<"$ZRODLO"; then
-    powiedz "ODMOWA: $KORZEN_KODU nie jest korzeniem repozytorium git — wersja musi mieć commit (podgląd: --podglad)"
+    powiedz "ODMOWA: $KORZEN_KODU nie jest katalogiem aplikacji $PREFIKS_REPOZYTORIUM/ w repozytorium git — wersja musi mieć commit (podgląd: --podglad)"
     exit 1
   fi
   if ! grep -qx 'drzewo=czyste' <<<"$ZRODLO"; then
     powiedz "ODMOWA: drzewo robocze ma niezatwierdzone zmiany albo pliki nieśledzone — wersja tylko ze stanu zatwierdzonego (bez --kod budowa idzie w czystej kopii; podgląd: --podglad)"
-    { git status --porcelain | head -n 20 | tee -a "$DZIENNIK" >&2; } || true
+    { git status --porcelain -- . | head -n 20 | tee -a "$DZIENNIK" >&2; } || true
     exit 1
   fi
   if ! grep -qx 'na-galezi-zrodlowej=tak' <<<"$ZRODLO" && grep -qx 'galezie-zdalne=-' <<<"$ZRODLO"; then
@@ -226,7 +228,7 @@ if [ "$BEZ_BRAMKI" = --bez-bramki ]; then RODZAJ_BRAMKI=pominieta; fi
 
 # Bramka nie może zmienić pliku śledzonego: wersja ma odpowiadać commitowi, z którego powstała.
 if ! grep -qx 'commit=brak' <<<"$ZRODLO"; then
-  ZMIENIONE="$(git status --porcelain --untracked-files=no 2>/dev/null || true)"
+  ZMIENIONE="$(git status --porcelain --untracked-files=no -- . 2>/dev/null || true)"
   if [ -n "$ZMIENIONE" ]; then
     if [ "$PODGLAD" -eq 1 ]; then
       powiedz "UWAGA: po bramce pliki śledzone różnią się od commita (podgląd — bez odmowy)"
@@ -266,7 +268,7 @@ printf '%s\nbramka=%s\n' "$ZRODLO" "$RODZAJ_BRAMKI" >"$DOCELOWY.tmp/WYDANIE-ZROD
 if grep -qx 'commit=brak' <<<"$ZRODLO"; then
   : >"$DOCELOWY.tmp/WYDANIE-ZMIANY"
 else
-  git status --porcelain >"$DOCELOWY.tmp/WYDANIE-ZMIANY" 2>/dev/null || : >"$DOCELOWY.tmp/WYDANIE-ZMIANY"
+  git status --porcelain -- . >"$DOCELOWY.tmp/WYDANIE-ZMIANY" 2>/dev/null || : >"$DOCELOWY.tmp/WYDANIE-ZMIANY"
 fi
 date -Is >"$DOCELOWY.tmp/WYDANIE-DATA"
 

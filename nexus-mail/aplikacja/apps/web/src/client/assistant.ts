@@ -1,51 +1,60 @@
-/** A message handed to the assistant: only what the user opened and asked about. */
-export interface AssistantMail {
-  from: string;
-  to: string[];
-  subject: string;
-  date: string;
-  text: string;
-}
+import type { AssistantRequest, ProposedAction } from '@nexus-mail/client-core';
 
-export type AssistantTask = 'summarize' | 'reply' | 'event' | 'ask';
+export type {
+  AssistantCalendarItem,
+  AssistantMail,
+  AssistantRequest,
+  AssistantTask,
+  AssistantTone,
+  ProposedAction,
+} from '@nexus-mail/client-core';
 
-export type ProposedAction =
-  | {
-      type: 'draft_reply';
-      to: string[];
-      subject: string;
-      body: string;
-      requiresConfirmation: true;
-      unknownRecipients?: string[];
-    }
-  | {
-      type: 'create_event';
-      title: string;
-      start: string;
-      durationMinutes: number;
-      requiresConfirmation: true;
-    };
+export type AssistantFailure =
+  | 'interrupted'
+  | 'unavailable'
+  | 'rate-limited'
+  | 'signed-out'
+  | 'sign-in-required'
+  | 'plan-required'
+  | 'credits-exhausted'
+  | 'busy'
+  | 'too-large'
+  | 'failed';
 
 export type AssistantEvent =
-  | { type: 'start'; provider: string }
+  | { type: 'start' }
   | { type: 'text'; text: string }
   | { type: 'actions'; actions: ProposedAction[] }
   | { type: 'done'; reason: string; text: string }
-  | {
-      type: 'error';
-      reason: 'interrupted' | 'unavailable' | 'rate-limited' | 'signed-out' | 'failed';
-      retryAfter?: number;
-    };
+  | { type: 'error'; reason: AssistantFailure; retryAfter?: number };
 
-function failure(status: number, retryAfter: string | null): AssistantEvent {
-  if (status === 401) return { type: 'error', reason: 'signed-out' };
-  if (status === 429)
+async function failure(response: Response): Promise<AssistantEvent> {
+  const problem = (await response.json().catch(() => ({}))) as { type?: unknown };
+  const type = typeof problem.type === 'string' ? problem.type : '';
+  const retryAfter = response.headers.get('retry-after');
+  if (response.status === 401) return { type: 'error', reason: 'signed-out' };
+  if (response.status === 403) {
+    return {
+      type: 'error',
+      reason: type.endsWith('assistant-sign-in-required') ? 'sign-in-required' : 'failed',
+    };
+  }
+  if (response.status === 402) {
+    return {
+      type: 'error',
+      reason: type.endsWith('credits-exhausted') ? 'credits-exhausted' : 'plan-required',
+    };
+  }
+  if (response.status === 409) return { type: 'error', reason: 'busy' };
+  if (response.status === 413) return { type: 'error', reason: 'too-large' };
+  if (response.status === 429) {
     return {
       type: 'error',
       reason: 'rate-limited',
       ...(retryAfter ? { retryAfter: Number(retryAfter) } : {}),
     };
-  if (status === 404 || status === 503) return { type: 'error', reason: 'unavailable' };
+  }
+  if (response.status === 404 || response.status === 503) return { type: 'error', reason: 'unavailable' };
   return { type: 'error', reason: 'failed' };
 }
 
@@ -53,7 +62,7 @@ function toEvent(name: string, data: string): AssistantEvent | null {
   const value = JSON.parse(data) as Record<string, unknown>;
   switch (name) {
     case 'start':
-      return { type: 'start', provider: String(value['provider']) };
+      return { type: 'start' };
     case 'text':
       return { type: 'text', text: String(value['text']) };
     case 'actions':
@@ -69,23 +78,22 @@ function toEvent(name: string, data: string): AssistantEvent | null {
 
 /**
  * Runs an assistant task through the BFF (`/api/assistant/{task}`) and reports the streamed events.
- * Only called on an explicit user request; the mail sent is exactly what the user selected.
+ * Only called on an explicit user request; what is sent is exactly what the user selected or searched for.
  */
 export async function runAssistant(
-  task: AssistantTask,
-  messages: AssistantMail[],
-  question: string | undefined,
+  request: AssistantRequest,
   onEvent: (event: AssistantEvent) => void,
   options: { fetch?: typeof fetch; signal?: AbortSignal } = {},
 ): Promise<void> {
+  const { task, ...body } = request;
   const response = await (options.fetch ?? fetch)(`/api/assistant/${task}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-requested-with': 'nexus' },
-    body: JSON.stringify({ messages, ...(question ? { question } : {}) }),
+    body: JSON.stringify(body),
     ...(options.signal ? { signal: options.signal } : {}),
   });
   if (!response.ok || !response.body) {
-    onEvent(failure(response.status, response.headers.get('retry-after')));
+    onEvent(await failure(response));
     return;
   }
   const decoder = new TextDecoder();
@@ -106,4 +114,27 @@ export async function runAssistant(
     }
     if (done) return;
   }
+}
+
+export type RunAssistant = typeof runAssistant;
+
+/** The text the assistant wrote for a request, or the reason it did not; for one-shot uses such as the composer. */
+export async function askForText(
+  request: AssistantRequest,
+  run: RunAssistant = runAssistant,
+  signal?: AbortSignal,
+): Promise<{ text: string; failure: null } | { text: null; failure: AssistantFailure }> {
+  const result: { text: string; failure: AssistantFailure | null } = { text: '', failure: null };
+  await run(
+    request,
+    (event) => {
+      if (event.type === 'text') result.text += event.text;
+      if (event.type === 'done') result.text = event.text;
+      if (event.type === 'error') result.failure = event.reason;
+    },
+    signal ? { signal } : {},
+  );
+  return result.failure === null
+    ? { text: result.text, failure: null }
+    : { text: null, failure: result.failure };
 }

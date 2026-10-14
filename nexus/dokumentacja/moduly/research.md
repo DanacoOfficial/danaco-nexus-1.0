@@ -1,6 +1,6 @@
 # Moduł Research i Baza wiedzy
 
-Gałąź: `modul/research`. Wzorce: Sider Deep Research, Scholar Research i Wisebase.
+Moduł łączy badanie tematu w wielu źródłach (Deep Research i Scholar) z bazą wiedzy (wzorzec Wisebase).
 
 - **Research** (`/m/research`) – badanie tematu w wielu źródłach: pytanie, rodzaj (Deep Research –
   sieć; Scholar – tylko prace naukowe), głębokość, kolekcja na źródła. Postęp na żywo (wyszukiwania,
@@ -83,10 +83,10 @@ Klucz Semantic Scholar jest opcjonalny (bez niego wspólny limit zapytań kończ
 odpowiedzią 429 – narzędzie ponawia raz i zwraca wyniki pozostałych baz). Zapis klucza:
 `sudo -u danaco-nexus deploy/zapisz-klucz-semantic-scholar.sh`.
 
-## Zależności od innych strumieni
+## Zależności od innych modułów
 
 - **agenci**: dołącza `backend/nexus/agent/tryby/research.md` do promptu rozmów z `meta.mode == "research"`
-  i włącza WebSearch/WebFetch CLI. Do tego czasu parametry badania i najważniejsze zasady raportu
+  i włącza WebSearch/WebFetch CLI. Parametry badania i najważniejsze zasady raportu
   są w samej pierwszej wiadomości, a agent ma zapasowe `web_search` i `web_fetch_page`.
 - **start**: powłoka z nawigacją modułów wyświetla `/m/research` i `/m/wiedza`; `openConversation`
   otwiera rozmowę z raportem lub z dokumentami. Otwarte badanie jest w adresie jako `?badanie=<id>`.

@@ -1,5 +1,5 @@
 // Treść stron stałych portalu (Oferta, Funkcje, Kontakt) i pytań na stronie cennika.
-// Samych planów tu nie ma: cennik bierze je z serwera (`/api/platnosci/plany`), bo cena,
+// Samych planów tu nie ma: cennik bierze je z serwera (`/api/platnosci/cennik`), bo cena,
 // dostępność i zakres planu zmieniają się w katalogu płatności, a nie w tekście strony.
 // Materiał redakcyjny trzymany osobno od układu – zmiana tekstu nie wymaga zmian w komponentach.
 
@@ -19,7 +19,7 @@ export interface Funkcjonalnosc {
 }
 
 
-// Kolejność jak odbiorcy (decyzja 2.9): najpierw pozycje dla osoby prowadzącej sprawy domowe
+// Kolejność jak odbiorcy: najpierw pozycje dla osoby prowadzącej sprawy domowe
 // i jednoosobową firmę, potem dla małego biura.
 export const OFERTA: PozycjaOferty[] = [
   {
@@ -283,7 +283,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Co z pocztą – czy dostaję własny adres?",
     odpowiedz:
-      "Dziś podłączasz własne konta IMAP i SMTP – także kilka naraz; wiadomości zostają u Twojego dostawcy, bo Nexus nie prowadzi ich kopii. Adresy @nexus.mail.pl, na przykład jan.nowak@nexus.mail.pl, są w przygotowaniu – ruszą wraz z uruchomieniem Nexus Mail, a skrzynka zajmie część wspólnego miejsca na pliki konta. Adres kończy się na @nexus.mail.pl, nie na @nexus.pl – domena nexus.pl należy do kogoś innego.",
+      "Dziś podłączasz własne konta IMAP i SMTP – także kilka naraz; wiadomości zostają u Twojego dostawcy, bo Nexus nie prowadzi ich kopii. Adresy @nexus.mail.pl, na przykład jan.nowak@nexus.mail.pl, są w przygotowaniu – ruszą wraz z uruchomieniem Nexus Mail. Dostajesz taki adres razem z kontem Nexus Home: to jednocześnie Twoja skrzynka, a Nexus nie zakłada osobnych skrzynek. Adres kończy się na @nexus.mail.pl, nie na @nexus.pl – domena nexus.pl należy do kogoś innego.",
   },
   {
     pytanie: "Pod jakim adresem staje opublikowana strona?",

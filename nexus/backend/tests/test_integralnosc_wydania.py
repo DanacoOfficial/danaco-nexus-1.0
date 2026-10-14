@@ -1,4 +1,4 @@
-"""Integralność wersji (Z52): manifest SHA-256 budowy i kontrola cykliczna produkcji i przedsionka."""
+"""Integralność wersji: manifest SHA-256 budowy i kontrola cykliczna produkcji i przedsionka."""
 
 from __future__ import annotations
 
@@ -56,9 +56,9 @@ def test_manifest_zgodny_z_sha256sum_i_kontrola_zielona(tmp_path: Path) -> None:
     wyniki = modul.sprawdz_etapy(Settings(data_dir=tmp_path / "dane"), aplikacja / "wersje")
     produkcja = next(w for w in wyniki if w.name.endswith("produkcja"))
     assert produkcja.ok and "3 plików zgodnych" in produkcja.detail
-    # Wersja sprzed Z52 (bez manifestu) — ostrzeżenie, nie błąd.
+    # Wersja sprzed manifestu — ostrzeżenie, nie błąd.
     przedsionek = next(w for w in wyniki if w.name.endswith("przedsionek"))
-    assert przedsionek.ok and przedsionek.ostrzezenie and "sprzed Z52" in przedsionek.detail
+    assert przedsionek.ok and przedsionek.ostrzezenie and "sprzed manifestu" in przedsionek.detail
 
 
 def test_zmiana_jednego_bajtu_daje_blad_od_razu_mimo_stanu(tmp_path: Path) -> None:
@@ -101,7 +101,7 @@ def test_uklad_projektu_releases_i_environments(tmp_path: Path) -> None:
     for katalog in ("production", "staging"):
         etap = projekt / "environments" / katalog / "nexus"
         etap.mkdir(parents=True)
-        (etap / "app").symlink_to(os.path.relpath(wersja, etap))
+        (etap / "current").symlink_to(os.path.relpath(wersja, etap))
     wyniki = modul.sprawdz_etapy(Settings(data_dir=tmp_path / "dane"), projekt / "releases" / "nexus")
     assert {w.name for w in wyniki} == {"integralność wersji: produkcja", "integralność wersji: przedsionek"}
     assert all(w.ok and "1 plików zgodnych" in w.detail for w in wyniki)

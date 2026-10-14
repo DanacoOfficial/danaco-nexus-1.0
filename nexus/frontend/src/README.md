@@ -1,4 +1,4 @@
-# Kod frontendu
+# Kod warstwy klienckiej
 
 ## Cel
 
@@ -36,7 +36,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `bledy.ts` | Komunikaty błędów dla klienta: po polsku, bez treści wyjątków i bez nazw narzędzi | zespół (git) | tak |
 | `entry-server.tsx` | Wejście serwerowe prerenderu: rysuje stronę produktu (`/`, `/start`) i portal (`/portal/…`) | zespół (git) | tak |
 | `kontoHome.test.tsx` | Logowanie kontem Nexus Home: adresy tras zaplecza, ekran logowania i komunikaty nieudanego logowania | zespół (git) | tak |
-| `kontoHome.ts` | Konto Nexus Home przez trasy zaplecza `/api/auth/home/…`: logowanie, zakładanie konta i panel konta, | zespół (git) | tak |
+| `kontoHome.ts` | Konto Nexus Home przez trasy zaplecza `/api/auth/home/…`: logowanie, zakładanie konta i panel konta | zespół (git) | tak |
 | `main.tsx` | punkt wejścia aplikacji | zespół (git) | tak |
 | `nowosci.ts` | Znacznik „są nowe zmiany”: czy od ostatniego zajrzenia wyszło nowe wydanie | zespół (git) | tak |
 | `preferencje.ts` | Preferencje konta: ustawienia, które jadą za użytkownikiem, a nie za przeglądarką | zespół (git) | tak |
@@ -51,7 +51,11 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `theme.ts` | Motyw interfejsu: ciemny (domyślny), jasny albo zgodny z systemem | zespół (git) | tak |
 | `typografia.test.tsx` | test twardych spacji w treściach | zespół (git) | tak |
 | `typografia.ts` | Twarde spacje w tekstach strony produktu i portalu — te same reguły co w wiadomościach | zespół (git) | tak |
-| `vite-env.d.ts` | / <reference types="vite/client" /> | zespół (git) | tak |
+| `vite-env.d.ts` | typy środowiska Vite (`vite/client`) | zespół (git) | tak |
+| `nexusOne.ts`, `nexusOne.test.ts` | integracja z przeglądarką Nexus One w interfejsie i jej test | zespół (git) | tak |
+| `noVNC.d.ts` | typy używanej części klienta noVNC | zespół (git) | tak |
+| `pelnaHistoria.ts` | moduły bez przycisku „starsze wiadomości” czytają całą historię | zespół (git) | tak |
+| `zdarzeniaSse.ts` | typy zdarzeń SSE generowane z `narzedzia/zdarzenia-sse` (nie edytować ręcznie) | zespół (git) | tak |
 
 ## Sprzątanie
 

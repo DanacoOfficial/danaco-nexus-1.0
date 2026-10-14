@@ -6,7 +6,7 @@
 # Błąd którejkolwiek części → powiadomienie (danaco-powiadom@, repozytorium/platforma/kontrole/POWIADOMIENIA.md).
 [Unit]
 Description=Certyfikat mail.danaco-nexus.pl dla Stalwarta (kopia z magazynu Caddy i kontrola)
-After=danaco-poczta.service
+After=danaco-mail-server.service
 OnFailure=danaco-powiadom@%n.service
 
 [Service]

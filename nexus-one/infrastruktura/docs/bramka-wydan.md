@@ -1,0 +1,92 @@
+# Nexus One — Bramka wydań
+
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Bramka wydań |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Odbiorcy** | wydawca przeglądarki · administrator serwera budującego · deweloper |
+| **Przeznaczenie** | Opisuje lokalną bramkę skryptów wydań, przez którą przechodzi wydanie Nexus One, jej zakres, część Chromium poza bramką, maszyny budujące i sekrety podpisu. |
+| **Zakres** | kroki bramki, część sprawdzana na maszynach budujących, maszyny budujące, sekrety podpisu |
+| **Poza zakresem** | decyzja o braku GitHub Actions — [Wydania Nexus One przez lokalną bramkę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md); stos i wersje — [Stos etapu i wydania](../deploy/stos/README.md) |
+| **Dokument nadrzędny** | [Infrastruktura Nexus One](../README.md) |
+| **Dokumenty powiązane** | [Wydania Nexus One przez lokalną bramkę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md) · [Stos etapu i wydania](../deploy/stos/README.md) · [Stan weryfikacji](../../docs/validation/gates.md) · [Blokady](../../BLOCKERS.md) |
+| **Źródła normatywne** | `infrastruktura/deploy/wydania/aplikacja.sh` · wspólne skrypty wydań repozytorium głównego (`repozytorium/wydania`, `wydania/nexus-one.conf`, `zbuduj.sh nexus-one`) |
+| **Zasada nadrzędna** | Nexus One nie używa GitHub Actions ani innego CI w chmurze; wydanie przechodzi przez bramkę lokalną, a Chromium sprawdzają maszyny budujące. |
+
+---
+
+## Spis treści
+
+1. [Decyzja](#1-decyzja)
+2. [Co sprawdza bramka](#2-co-sprawdza-bramka)
+3. [Maszyny budujące Chromium](#3-maszyny-budujące-chromium)
+4. [Sekrety podpisu](#4-sekrety-podpisu)
+
+---
+
+## 1. Decyzja
+
+Właściciel zdecydował (2026-10-12), że Nexus One nie używa GitHub Actions ani innego CI w chmurze
+([Wydania Nexus One przez lokalną bramkę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md)). Wydania przechodzą przez lokalną bramkę skryptów wydań repozytorium głównego
+(`repozytorium/wydania`, konfiguracja `wydania/nexus-one.conf`, polecenie `zbuduj.sh nexus-one`). Przepływy CI usunięto 2026-10-07 (commit `8aaa239`); w repozytorium nie ma katalogów
+`.github/workflows`, a Dependabot pilnuje tylko pakietów npm.
+
+---
+
+## 2. Co sprawdza bramka
+
+Kroki w `infrastruktura/deploy/wydania/aplikacja.sh` (`zbuduj_aplikacji`), bez pomijania kroku przy braku programu:
+
+| Obszar | Kroki |
+|---|---|
+| `system-projektowy` | `pnpm install --frozen-lockfile` (WebUI przeglądarki linkuje system projektowy po ścieżce) |
+| `sync/`, `infrastruktura/update-server/`, `przegladarka/webui/` | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia |
+| skrypty wdrożenia | `shellcheck`, `shfmt`; składnia testu dymnego; `docker compose config` obu etapów |
+| obrazy | `nexus-account-api` i `nexus-update-server` oznaczone nazwą wydania |
+
+Bramka nie buduje i nie testuje Chromium: `nexus_unittests`, `browser_tests`, `interactive_ui_tests`, kontrolę łatek (`przegladarka/scripts/export-patches.sh --check`,
+`update-chromium.py conflicts`) i pakowanie (`package.sh`, `package-windows.sh`) wykonuje się na maszynach budujących (rozdz. 3), a wynik trafia do [Stan weryfikacji](../../docs/validation/gates.md).
+
+---
+
+## 3. Maszyny budujące Chromium
+
+Budowa Chromium potrzebuje około 100 GB drzewa źródeł, ciepłej pamięci podręcznej i wielu rdzeni.
+
+| Maszyna | System | Warianty |
+|---|---|---|
+| host `danaco-nexus` | Linux x64 | `linux-x64`, `linux-x64-testing`, `linux-arm64` (kompilacja skrośna), `win-x64` i `win-arm64` (kompilacja skrośna, [Budowa Windows na serwerze Linux i maszyna testowa Windows](../../docs/adr/0039-windows-cross-build-and-test-machine.md)) |
+| Mac z Apple Silicon (brak, [Blokady](../../BLOCKERS.md)) | macOS 15, Xcode | `mac-x64`, `mac-arm64` |
+| maszyna `windows` (KVM) | Windows 11 | próby instalatora i MSI (WiX 4 z podpisem) |
+
+Wymagania maszyny Linux: co najmniej 32 rdzenie, 64 GB RAM i 500 GB SSD; zmienna `CHROMIUM_SRC_PARENT` stała między przebiegami, żeby `scripts/sync.sh` pobierał tylko różnice; pakiety z
+`install-build-deps.sh`, `xvfb`, `dpkg-dev`, Node 24 i pnpm.
+
+---
+
+## 4. Sekrety podpisu
+
+Podpis Windows (Authenticode) wykonuje `przegladarka/scripts/sign-windows.sh` z certyfikatem w katalogu sekretów `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/`; podpis macOS (Developer ID,
+notaryzacja) wymaga konta Apple i maszyny macOS ([Blokady](../../BLOCKERS.md)). Do czasu ich otrzymania binarki powstają bez podpisu.
+
+---
+
+*Koniec dokumentu. Bramka wydań — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

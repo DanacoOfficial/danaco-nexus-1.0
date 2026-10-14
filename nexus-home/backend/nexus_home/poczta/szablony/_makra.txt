@@ -1,0 +1,9 @@
+{% macro stopka(powod) %}--
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+{{ powod }}
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}{% endmacro %}

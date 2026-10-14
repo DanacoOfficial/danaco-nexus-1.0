@@ -3,18 +3,18 @@ import { z } from 'zod';
 
 /** Server-side configuration of the Account Center BFF (ADR-0021, ADR-0022), validated once per process. */
 export const CenterConfigSchema = z.object({
-  /** Public origin of Account Center, for example `https://poczta.danaco-nexus.pl/skrzynki`. */
+  /** Public origin of Account Center, for example `https://poczta.danaco-nexus.pl/ustawienia` (with the base path). */
   PUBLIC_URL: z.url(),
   /** Issuer of Nexus Home (accounts), for example `https://danaco-nexus.pl`. */
   HOME_ISSUER: z.url(),
   OIDC_CLIENT_ID: z.string().min(1).default('nexus-mail-account-center'),
-  /** Account settings of Nexus Home (password, second factor, devices). */
+  /** Account settings of Nexus Home (password, second factor, devices); the registration page is on the same host. */
   HOME_ACCOUNT_URL: z.url(),
   /** Base URL of the mail control plane. */
   CONTROL_PLANE_URL: z.url(),
-  /** Webmail the person continues to once the mailbox exists. */
+  /** Webmail that the link "Go to mail" opens. */
   WEBMAIL_URL: z.url(),
-  /** Domains offered on the sign-up form, in order; they must be self-service on the control plane. */
+  /** Domains of the platform offered when a group is created, in order; they must be self-service on the control plane. */
   MAIL_DOMAINS: z
     .string()
     .min(3)

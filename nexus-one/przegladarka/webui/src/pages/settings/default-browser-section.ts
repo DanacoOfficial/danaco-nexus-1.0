@@ -2,6 +2,8 @@ import { html, LitElement, nothing } from 'lit';
 import type { BrowserBridge, DefaultBrowserState } from '../../browser-bridge.js';
 import { t } from '../../i18n.js';
 import { defineElement, pageBridge } from '../../page.js';
+import { icon } from '../../ui/icons.js';
+import { surfaceHead } from '../../ui/surface.js';
 
 /** Default browser status and the button that asks the system to change it (settings, welcome). */
 export class NexusDefaultBrowserSection extends LitElement {
@@ -40,20 +42,32 @@ export class NexusDefaultBrowserSection extends LitElement {
 
   private status() {
     if (!this.state) return nothing;
-    if (this.state.isDefault) return html`<p>${t('defaultBrowserIsDefault')}</p>`;
-    if (!this.state.canSet) return html`<p class="panel__muted">${t('defaultBrowserLocked')}</p>`;
-    return html`<p class="panel__muted">${t('defaultBrowserNotDefault')}</p>
+    if (this.state.isDefault) {
+      return html`<div class="surface__row">
+        <p class="surface__label">${t('defaultBrowserIsDefault')}</p>
+        <span class="surface__tick">${icon('check')}</span>
+      </div>`;
+    }
+    if (!this.state.canSet) {
+      return html`<p class="surface__note">${t('defaultBrowserLocked')}</p>`;
+    }
+    return html`<div class="surface__row">
+      <p class="surface__label">${t('defaultBrowserNotDefault')}</p>
       <nx-button
         variant="primary"
         @click=${() => void this.run(() => this.bridge.makeDefaultBrowser())}
         >${t('defaultBrowserMake')}</nx-button
-      >`;
+      >
+    </div>`;
   }
 
   protected override render() {
-    return html`<section class="panel" aria-labelledby="default-browser-title">
-      <h2 class="panel__title" id="default-browser-title">${t('defaultBrowserTitle')}</h2>
-      ${this.status()}
+    return html`<section
+      class="surface"
+      id="settings-browser"
+      aria-labelledby="default-browser-title"
+    >
+      ${surfaceHead('browser', 'default-browser-title', t('defaultBrowserTitle'))} ${this.status()}
       ${this.failed ? html`<nx-alert tone="danger" heading=${t('errorTitle')}></nx-alert>` : ''}
     </section>`;
   }

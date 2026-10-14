@@ -61,7 +61,7 @@ export function PokazInstalacji() {
                 </span>
                 <span className="pokaz__adres">
                   <span className="pokaz__klodka" />
-                  danaco-nexus.pl
+                  app.danaco-nexus.pl
                 </span>
               </div>
               <div className="pokaz__strona">
@@ -82,7 +82,7 @@ export function PokazInstalacji() {
                 <Znak />
                 <span>
                   <span className="pokaz__monit-nazwa">Danaco Nexus</span>
-                  <span className="pokaz__monit-adres">danaco-nexus.pl</span>
+                  <span className="pokaz__monit-adres">app.danaco-nexus.pl</span>
                 </span>
               </span>
               <span className="pokaz__monit-przyciski">

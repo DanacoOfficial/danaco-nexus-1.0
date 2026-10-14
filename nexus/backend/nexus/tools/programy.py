@@ -51,7 +51,7 @@ import pymupdf
 from PIL import Image
 from pydantic import Field
 
-from nexus import pochodzenie, programy_serwera
+from nexus import pochodzenie, programy_serwera, wizerunek
 from nexus.agent import piaskownica, posrednik_sieci
 from nexus.agent.przestrzenie import projekt_konta
 from nexus.tools.base import (
@@ -987,6 +987,10 @@ zostanie odrzucony.""",
     UruchomInput,
 )
 def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
+    # Programy przetwarzające twarze (dane biometryczne) tylko po wyraźnej zgodzie konta.
+    twarze = wizerunek.dotyczy_twarzy(args.polecenie, *args.argumenty, *args.pliki_tekstowe.values())
+    if twarze and not ctx.zgoda_na_wizerunek():
+        raise ToolError(wizerunek.odmowa())
     if not piaskownica.dostepna():
         raise ToolError(
             "Programy serwera uruchamiam wyłącznie w piaskownicy, a ta nie działa na tym serwerze. "
@@ -1129,10 +1133,22 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
         with zipfile.ZipFile(archiwum, "w", compression=zipfile.ZIP_DEFLATED) as zip_:
             for sciezka in pliki:
                 zip_.write(sciezka, str(sciezka.relative_to(katalog)))
-        pliki_wynikowe = [OutputFile(archiwum, archiwum.name, f"Wyniki programu {polecenie}")]
+        pliki_wynikowe = [
+            OutputFile(
+                archiwum,
+                archiwum.name,
+                f"Wyniki programu {polecenie}",
+                {wizerunek.POLE_META: True} if twarze else {},
+            )
+        ]
     else:
         pliki_wynikowe = [
-            OutputFile(sciezka, unique_name(sciezka.name, uzyte), f"Wynik programu {polecenie}")
+            OutputFile(
+                sciezka,
+                unique_name(sciezka.name, uzyte),
+                f"Wynik programu {polecenie}",
+                {wizerunek.POLE_META: True} if twarze else {},
+            )
             for sciezka in pliki
         ]
     return ToolResult(

@@ -146,7 +146,6 @@ export interface SkrzynkaNexusa {
   stan: StanSkrzynki;
   utworzona_at: string | null;
   wstrzymana_at: string | null;
-  usuniecie_at: string | null;
   uzyte_bajty: number;
   limit_bajtow: number;
   pomiar_at: string | null;
@@ -165,25 +164,19 @@ export interface SerwerPoczty {
 export interface StanSkrzynek {
   /** Serwer poczty skonfigurowany na tej instalacji. */
   wlaczone: boolean;
-  /** Czy pokazywać sekcję skrzynek temu kontu (usługa otwarta albo konto ma już skrzynkę). */
+  /** Czy konto ma skrzynki założone wcześniej przez Nexusa (te obsługuje sekcja; nowych Nexus nie zakłada). */
   dostepne: boolean;
-  mozna_zalozyc: boolean;
-  powod: string;
   domena: string;
-  limit: number;
-  plan: string;
-  przestrzen_bajtow: number;
-  propozycja: string;
+  /** Odesłanie do skrzynki konta Nexus Home (konto i skrzynkę zakłada rejestracja w Home): adres konta i adres jego panelu. */
+  skrzynka_konta: SkrzynkaKonta;
   serwer: SerwerPoczty;
   skrzynki: SkrzynkaNexusa[];
 }
 
-export interface SprawdzenieNazwy {
-  nazwa: string;
+export interface SkrzynkaKonta {
   adres: string;
-  wolny: boolean;
-  powod: string;
-  propozycje: string[];
+  w_domenie_nexusa: boolean;
+  panel_url: string;
 }
 
 export interface NoweHasloAplikacji {
@@ -199,9 +192,6 @@ export const DOMENA_OBCA = "nexus.pl";
 
 export const skrzynkiApi = {
   stan: (odswiez = false) => call<StanSkrzynek>("GET", `/api/poczta/skrzynki${qs({ odswiez })}`),
-  sprawdz: (nazwa: string, signal?: AbortSignal) =>
-    call<SprawdzenieNazwy>("GET", `/api/poczta/skrzynki/sprawdz${qs({ nazwa })}`, undefined, signal),
-  zaloz: (nazwa: string) => call<{ skrzynka: SkrzynkaNexusa }>("POST", "/api/poczta/skrzynki", { nazwa }),
   noweHaslo: (id: string, etykieta: string) =>
     call<NoweHasloAplikacji>("POST", `/api/poczta/skrzynki/${encodeURIComponent(id)}/hasla`, { etykieta }),
   odwolajHaslo: (id: string, hasloId: string) =>
@@ -217,12 +207,6 @@ export const skrzynkiApi = {
     }),
 };
 
-/** Nazwa przed `@` wpisana przez użytkownika, w postaci, jaką zobaczy serwer (małe litery, bez spacji). */
-export function nazwaZWpisu(wpis: string, domena: string): string {
-  const tekst = wpis.trim().toLowerCase();
-  const [nazwa, podana] = tekst.split("@", 2);
-  return podana === domena ? nazwa : tekst;
-}
 
 /** Rozmiar w postaci czytelnej dla człowieka: „0,3 GB”, „120 MB”. */
 export function rozmiar(bajty: number): string {

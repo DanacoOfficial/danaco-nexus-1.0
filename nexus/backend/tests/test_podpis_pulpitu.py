@@ -1,7 +1,7 @@
-"""Podpis Authenticode Nexus Desktop (desktop/podpisz.sh, Z48) na certyfikacie próbnym.
+"""Podpis Authenticode Nexus Desktop (desktop/podpisz.sh) na certyfikacie próbnym.
 
 Certyfikat testowy (samopodpisany, tylko do prób) i mały plik PE z kompilatora MinGW powstają
-w katalogu tymczasowym — prawdziwy certyfikat (D23) nie jest potrzebny ani czytany. Bez znacznika
+w katalogu tymczasowym — prawdziwy certyfikat nie jest potrzebny ani czytany. Bez znacznika
 czasu (NEXUS_PODPIS_TSA pusty): test nie łączy się z siecią.
 """
 
@@ -87,18 +87,22 @@ def test_podpis_pliku_pe_i_weryfikacja(certyfikat: dict[str, str], plik_pe: Path
 
 
 def test_bez_certyfikatu_albo_z_jawnym_haslem_odmowa(certyfikat: dict[str, str], plik_pe: Path) -> None:
-    """Brak certyfikatu (D23) i plik hasła czytelny dla innych kończą się odmową, plik zostaje bez podpisu."""
+    """Brak certyfikatu i plik hasła czytelny dla innych kończą się odmową, plik zostaje bez podpisu."""
     bez = {k: v for k, v in os.environ.items() if not k.startswith("NEXUS_PODPIS")}
     wynik = _uruchom(["bash", str(PODPISZ), str(plik_pe)], env={**bez, "NEXUS_PODPIS_TSA": ""})
-    assert wynik.returncode == 1 and "D23" in wynik.stderr
+    assert wynik.returncode == 1 and "NEXUS_PODPIS_PFX" in wynik.stderr
     Path(certyfikat["NEXUS_PODPIS_HASLO_PLIK"]).chmod(0o644)
     wynik = _uruchom(["bash", str(PODPISZ), str(plik_pe)], env={**bez, **certyfikat, "NEXUS_PODPIS_TSA": ""})
     assert wynik.returncode == 1 and "musi mieć 600" in wynik.stderr
     assert _katalog_zabezpieczen(plik_pe) == 0
 
 
-def test_budowa_instalatora_bez_certyfikatu_odmawia(tmp_path: Path) -> None:
-    """desktop/buduj.sh bez certyfikatu nie buduje instalatora bez podpisu po cichu."""
-    env = {k: v for k, v in os.environ.items() if not k.startswith("NEXUS_PODPIS")}
-    wynik = _uruchom(["bash", str(KORZEN / "desktop" / "buduj.sh")], env=env)
-    assert wynik.returncode == 1 and "--bez-podpisu" in wynik.stderr
+def test_budowa_instalatora_bez_certyfikatu_buduje_bez_podpisu(tmp_path: Path) -> None:
+    """desktop/buduj.sh bez certyfikatu nie odmawia: ostrzega i buduje instalator bez podpisu."""
+    skrypt = (KORZEN / "desktop" / "buduj.sh").read_text(encoding="utf-8")
+    brak_certyfikatu = skrypt.split('[ -z "${NEXUS_PODPIS_PFX:-}" ]; then', 1)[1].split("\nfi", 1)[0]
+    assert "budowa instalatora bez podpisu" in brak_certyfikatu and "PODPIS=0" in brak_certyfikatu
+    assert "exit" not in brak_certyfikatu
+    # Hak podpisu też przepuszcza plik bez certyfikatu zamiast przerywać budowę.
+    hak = (KORZEN / "desktop" / "podpis-hak.js").read_text(encoding="utf-8")
+    assert "throw" not in hak.split("function decyzja", 1)[1].split("}", 1)[0]

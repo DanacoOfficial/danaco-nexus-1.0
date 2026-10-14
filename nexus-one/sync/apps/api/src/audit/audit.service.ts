@@ -8,6 +8,7 @@ export type AuditEventType =
   | 'account_registered'
   | 'external_identity_linked'
   | 'browser_signin'
+  | 'home_backchannel_logout'
   | 'sync_data_cleared'
   | 'family_invite_created'
   | 'family_link_created'

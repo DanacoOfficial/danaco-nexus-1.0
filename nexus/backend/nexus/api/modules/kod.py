@@ -33,6 +33,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from starlette.background import BackgroundTask
 
+from nexus import audyt
 from nexus.agent import sesje_kodu
 from nexus.agent.piaskownica import PAMIEC_SERWERA, przygotuj_sekrety, srodowisko_programow, znajdz_bwrap
 from nexus.agent.piaskownica import polecenie as polecenie_piaskownicy
@@ -50,7 +51,7 @@ from nexus.agent.przestrzenie import (
     zarezerwuj_projekt,
 )
 from nexus.agent.runner import piaskownica_wlaczona, siec_hosta
-from nexus.api.auth import require_session, wlasciciel
+from nexus.api.auth import audytuj, require_session, wlasciciel
 from nexus.api.modules.strony import SITE_CSP, PlikZDeskryptora, _not_found, _site_response
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Run
@@ -68,7 +69,7 @@ LOG_LIMIT = 200
 COMMIT_PATTERN = re.compile(r"[0-9a-fA-F]{4,64}")
 ACTIVE_STATUSES = ("queued", "running")
 SKIPPED_DIRS = frozenset({".git", sesje_kodu.KATALOG_SESJI})
-#: Największy plik zapisywany z okna (decyzja 2.3: nadpisanie, bez nowej wersji).
+#: Największy plik zapisywany z okna (nadpisanie, bez nowej wersji).
 MAX_ZAPIS_BAJTOW = 5 * 1024 * 1024
 #: Katalogi, w których operacje na plikach są zabronione: repozytorium i drzewa robocze sesji.
 KATALOGI_ZASTRZEZONE = (".git", ".nexus-sesje")
@@ -346,6 +347,7 @@ async def delete_project(
             raise HTTPException(status.HTTP_409_CONFLICT, "W projekcie trwa zadanie – najpierw je zatrzymaj.")
     await asyncio.to_thread(remove_tree, path)
     zapomnij_projekt(_settings(request), name, owner)
+    await audytuj(request, audyt.PROJEKT_USUNIETY, owner, name)
     return {"ok": True}
 
 
@@ -535,7 +537,7 @@ async def write_file(
     if_match: str | None = Header(None, alias="If-Match"),
     owner: uuid.UUID = Depends(wlasciciel),
 ) -> Any:
-    """Nadpisuje plik tekstowy projektu (decyzja 2.3: bez nowej wersji).
+    """Nadpisuje plik tekstowy projektu (bez nowej wersji).
 
     ``If-Match`` niesie skrót wersji, którą użytkownik edytował (pole ``sha256`` z odczytu).
     Brak nagłówka oznacza utworzenie pliku – tylko gdy jeszcze nie istnieje. Zmiana pliku

@@ -10,6 +10,7 @@
 <translation id="8725066075913043281">Spróbuj ponownie</translation>
 <translation id="7352651011704765696">Coś poszło nie tak</translation>
 <translation id="2855579833411576809">Zaloguj się do konta Nexus, aby korzystać z tej funkcji.</translation>
+<translation id="6972531739504465314">Ten plik PDF jest większy niż 20 MB. Pobierz go i dodaj z panelu Cloud.</translation>
 <translation id="3950820424414687140">Zaloguj się</translation>
 <translation id="5029638151022515046">Brak połączenia z usługami Nexus. Sprawdź sieć.</translation>
 <translation id="8261506727792406068">Usuń</translation>
@@ -49,7 +50,20 @@
 <translation id="5233638681132016545">Nowa karta</translation>
 <translation id="1629390138158333592">Szukaj w internecie</translation>
 <translation id="1383876407941801731">Szukaj</translation>
-<translation id="7098702675975602111">Kopia zapasowa profilu</translation>
+<translation id="4334943046721733483">Kopia zapasowa profilu</translation>
+<translation id="8947554894777684063">Kolekcje z notatkami, przestrzenie robocze, motyw i rodzaj profilu w pliku zaszyfrowanym Twoim hasłem. Zakładki, hasła i historię przenosi synchronizacja.</translation>
+<translation id="7783974937157985523">Hasło kopii</translation>
+<translation id="4699400133660146400">Powtórz hasło</translation>
+<translation id="5423433243471814084">Co najmniej 12 znaków. Nexus nie odzyska zgubionego hasła, a bez niego pliku nie da się otworzyć.</translation>
+<translation id="5118405164652518803">Zapisz kopię</translation>
+<translation id="6270856650692525639">Przywróć z pliku</translation>
+<translation id="8660565506987486858">Hasło musi mieć co najmniej 12 znaków.</translation>
+<translation id="8421037272547400928">Hasła się różnią.</translation>
+<translation id="7131868751328131711">Błędne hasło lub uszkodzony plik.</translation>
+<translation id="5871164627730533427">To nie jest kopia Nexus One.</translation>
+<translation id="6092011128979756918">Kopia zapisana.</translation>
+<translation id="1347055361074015134">Przywrócono: kolekcje <ph name="VALUE_1"/>, przestrzenie robocze <ph name="VALUE_2"/>.</translation>
+<translation id="2260552020078513701">Rodzaj profilu pozostał bez zmian.</translation>
 <translation id="1975500003782052650">Ostatnio pobrane</translation>
 <translation id="5764040120800354786">Zapisz w Cloud</translation>
 <translation id="4310655576263205690">Ustawienia Nexus</translation>
@@ -58,13 +72,15 @@
 <translation id="891571382336503642">Wszystkie ustawienia przeglądarki</translation>
 <translation id="5643347920172219117">Witaj w Nexus One</translation>
 <translation id="5872018842858415810">Konto Nexus</translation>
-<translation id="521238989319738150">Zaloguj się, aby synchronizować zakładki, hasła i kolekcje oraz korzystać z Cloud i asystenta.</translation>
+<translation id="5600230185783558285">Zaloguj się kontem Nexus (adres @nexus.mail.pl), aby synchronizować zakładki, hasła i kolekcje oraz korzystać z Cloud i asystenta.</translation>
+<translation id="5886110320186993453">Nie masz konta? Zakładasz je w Nexus Home: adres @nexus.mail.pl jest Twoim kontem, skrzynką e-mail i kontem przeglądarki.</translation>
+<translation id="4771176409524282426">Załóż konto</translation>
 <translation id="6085690304698224074">Jesteś zalogowany.</translation>
 <translation id="6707045357414792579">Dla kogo jest ten profil?</translation>
 <translation id="1809002248859251156">Osobisty — bez ograniczeń</translation>
 <translation id="3998201226468503186">Firmowy — zarządzany przez organizację</translation>
 <translation id="7723137128930659390">Rodzinny — dla dziecka, filtrowany przez rodzica</translation>
-<translation id="2682189332413488716">Ten profil jest zarządzany; jego rodzaj zmienia się w Nexus Account.</translation>
+<translation id="7214801602630055473">Ten profil jest zarządzany; jego rodzaj zmienia się w Nexus Home.</translation>
 <translation id="6871397658902960384">Zacznij przeglądać</translation>
 <translation id="3020183492814296499">Skróty</translation>
 <translation id="8783727374216588343">Dzień dobry. Od czego zaczynamy?</translation>
@@ -80,6 +96,9 @@
 <translation id="1340344750892632323">Porównaj otwarte strony</translation>
 <translation id="6759513238678011003">Zaplanuj mój dzień</translation>
 <translation id="7787433452062924756">Żadna karta w tym oknie nie pokazuje strony internetowej. Najpierw otwórz strony, o które chcesz zapytać.</translation>
+<translation id="3725367690636977613">strony</translation>
+<translation id="4852827612720386275">notatki</translation>
+<translation id="3206960386488474190">zsynchronizowane</translation>
 <translation id="6359295185229592">Rozmowa z Nexus</translation>
 <translation id="8340259079602935818">Zwiń rozmowę</translation>
 <translation id="559446826066439748">Pokaż rozmowę (<ph name="VALUE_1"/>)</translation>
@@ -97,7 +116,7 @@
 <translation id="8816937959716590935">Przeglądarką domyślną zarządza system lub organizacja.</translation>
 <translation id="7350651336608492490">Jedno konto Nexus: Twoja chmura, Twój asystent i synchronizacja na każdym urządzeniu.</translation>
 <translation id="6017943752536675884">Ta strona może być niebezpieczna</translation>
-<translation id="449941115939871609">Nexus One zablokował <ph name="VALUE_1"/>: strona jest na otwartych listach witryn rozsyłających złośliwe oprogramowanie lub wyłudzających hasła i dane płatnicze. Wróć albo zamknij tę kartę.</translation>
+<translation id="4873565832992952902">Nexus One zablokował <ph name="VALUE_1"/>: strona jest na otwartych listach witryn rozsyłających złośliwe oprogramowanie lub wyłudzających hasła i dane płatnicze.</translation>
 <translation id="2855294482008164308">Ochrona przed niebezpiecznymi stronami</translation>
 <translation id="5325640742849620587">Blokuj strony z otwartych list zagrożeń</translation>
 <translation id="7182817001946196746">Na liście <ph name="VALUE_1"/> niebezpiecznych stron, aktualizacja <ph name="VALUE_2"/>.</translation>
@@ -211,4 +230,66 @@
 <translation id="7637746644695751022">Sprawdzaj strony także w Google Safe Browsing</translation>
 <translation id="6385047316353247045">Do Google trafiają fragmenty skrótów odwiedzanych adresów.</translation>
 <translation id="6468844145968751235">Niedostępne w tej wersji: wymaga klucza Google API.</translation>
+<translation id="217379828131866760">Konto, plan, synchronizacja i wygląd Nexus One w jednym miejscu.</translation>
+<translation id="3831877777659444795">Sekcje ustawień</translation>
+<translation id="2095432687397465574">Plan i kredyty</translation>
+<translation id="2789293055970693301">Asystent i Nexus Cloud działają w ramach planu Twojego konta Nexus.</translation>
+<translation id="823241703361685511">Plan</translation>
+<translation id="5565735124758917034">Aktywny</translation>
+<translation id="6357669998880667997">Bez planu</translation>
+<translation id="620075229348265587">Asystent i Nexus Cloud wymagają aktywnego planu. Przeglądać internet możesz bez niego.</translation>
+<translation id="5282808785133748711">Wybierz plan</translation>
+<translation id="3452765493201297312">Zarządzaj planem</translation>
+<translation id="2477785520618642153">Pozostałe kredyty</translation>
+<translation id="1751032471663372383">W planie</translation>
+<translation id="5460813345251957146">Poza planem</translation>
+<translation id="3480873547756433225">Nie można teraz odczytać planu. Sprawdź połączenie i spróbuj ponownie.</translation>
+<translation id="6406506848690869874">Synchronizacja</translation>
+<translation id="2041123147388501720">Zakładki, hasła, otwarte karty i ustawienia podążają za kontem Nexus na każde urządzenie.</translation>
+<translation id="5089810972385038852">Stan</translation>
+<translation id="5860033963881614850">Wyłączona</translation>
+<translation id="4823325221257637040">Uruchamianie</translation>
+<translation id="659339563617986839">Aktualna</translation>
+<translation id="7607002721634913082">Wstrzymana</translation>
+<translation id="6266039999629596120">Wymaga uwagi</translation>
+<translation id="6333049849394141510">Wybierz, co synchronizować</translation>
+<translation id="8958958127274523856">Zaloguj się do konta Nexus, aby włączyć synchronizację.</translation>
+<translation id="1951012854035635156">Asystent</translation>
+<translation id="799991934565054993">Ten sam asystent co w aplikacji Nexus: jedna historia, jedne pliki, jedna wiedza o Twoim koncie.</translation>
+<translation id="2714617928488200509">Modele</translation>
+<translation id="3347846941955826146">Model do każdego zadania wybiera Nexus; w przeglądarce nie ma czego ustawiać.</translation>
+<translation id="3840096463915153852">Historia rozmów</translation>
+<translation id="8138266277199102506">Zapisuje się w Nexusie i jest widoczna w aplikacji. Rozmowy incognito znikają po zamknięciu.</translation>
+<translation id="1091310529142931752">Otwórz Nexus</translation>
+<translation id="5302048478445481009">Język</translation>
+<translation id="6694246774931294274">Nexus One używa języka przeglądarki. Zmienisz go w ustawieniach języków przeglądarki.</translation>
+<translation id="3883412518168108894">Język interfejsu</translation>
+<translation id="3668570675727296296">Ustawienia języków</translation>
+<translation id="6940977193231141209">Wersja i aktualizacje</translation>
+<translation id="3798449238516105146">Wersja</translation>
+<translation id="226126679373353003">Aktualizacje przychodzą razem z innymi aktualizacjami systemu, z repozytorium pakietów Nexus One.</translation>
+<translation id="9216516894679713516">Nexus One aktualizuje się w tle. Nowa wersja uruchomi się przy następnym otwarciu przeglądarki.</translation>
+<translation id="7717845620320228976">Sprawdź aktualizacje</translation>
+<translation id="5087908586896867232">O programie Nexus One</translation>
+<translation id="8416037702659046092">Jasny lub ciemny motyw wynika z ustawień systemu. Tutaj wybierasz odmianę ciemnego.</translation>
+<translation id="2501278716633472235">Wróć</translation>
+<translation id="9033765790910064284">Przejdź mimo to</translation>
+<translation id="6588109359310189942">Tylko jeśli ufasz tej stronie. Wyjątek dla <ph name="VALUE_1"/> trwa do zamknięcia przeglądarki.</translation>
+<translation id="3191478104856498081">Zgłoś błąd</translation>
+<translation id="5565796200601918879">Otwarta lista zagrożeń</translation>
+<translation id="2094147676528393782">Dziękujemy. Sprawdzimy, czy strona trafiła na listę przez pomyłkę.</translation>
+<translation id="4553936200982438078">Nie udało się wysłać zgłoszenia. Spróbuj później.</translation>
+<translation id="3081698658124334126">Ta strona otwiera się, gdy Nexus One zablokuje niebezpieczną witrynę.</translation>
+<translation id="9146718694874331437">Przeglądanie jest teraz zamknięte</translation>
+<translation id="8738569359826272973">Rodzic ustawił godziny, w których możesz otwierać strony w Nexus One. Wróć, gdy się zaczną.</translation>
+<translation id="4780467832129640844">Otwarcie: <ph name="VALUE_1"/></translation>
+<translation id="7464998459412748445">Ta strona otwiera się, gdy godziny dostępu ustawione przez rodzica są zamknięte.</translation>
+<translation id="2919185632169909672">Przekazywanie dokumentu do Nexusa</translation>
+<translation id="6210489370914390444">Zapamiętaj w Nexusie</translation>
+<translation id="8365098634503484545">Zapisz tę stronę w mojej bazie wiedzy i krótko potwierdź.</translation>
+<translation id="3941003608512161097">Zapisz stronę w plikach</translation>
+<translation id="2814293227879510355">Dodaj do kalendarza</translation>
+<translation id="3945099295531848963">Otwórz w Nexusie</translation>
+<translation id="2575104556683575015">Na tej stronie</translation>
+<translation id="2581045589732681191">Przekaż do Nexusa</translation>
 </translationbundle>

@@ -1,0 +1,37 @@
+# docs/security — Bezpieczeństwo
+
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+## Cel
+Model zagrożeń Nexus One i kontrola wymagań ASVS poziomu 2.
+
+## Kto korzysta
+Recenzenci bezpieczeństwa, dewelopersi i właściciel produktu.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten wykaz | człowiek | tak |
+| `threat-model.md` | [Model zagrożeń](threat-model.md) | człowiek | tak |
+| `asvs-l2.md` | [OWASP ASVS 5.0 poziom 2: stan zgodności](asvs-l2.md) | człowiek | tak |
+
+## Sprzątanie
+Katalog zawiera tylko dokumenty.
+
+---
+
+*Koniec dokumentu. docs/security — Bezpieczeństwo — Nawigacja, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

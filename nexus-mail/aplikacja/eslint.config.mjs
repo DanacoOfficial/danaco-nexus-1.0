@@ -10,6 +10,7 @@ export default tseslint.config(
       '**/coverage/**',
       '**/node_modules/**',
       '**/*.d.ts',
+      '**/*.d.mts',
       '.run/**',
       '**/.next/**',
       '**/storybook-static/**',
@@ -18,6 +19,8 @@ export default tseslint.config(
       'apps/desktop/src-tauri/gen/**',
       'apps/mobile/android/**',
       'apps/mobile/ios/**',
+      // Bundle of the sanitizer for the reader WebView, built by `apps/mobile/scripts/build-sanitizer.mjs`.
+      'apps/mobile/src/reader/sanitizer-script.generated.ts',
     ],
   },
   js.configs.recommended,
@@ -31,7 +34,26 @@ export default tseslint.config(
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       'no-console': 'error',
+      // Destructuring that drops a field (`const { a: _a, ...rest } = value`) is the idiom for omitting it.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { ignoreRestSiblings: true, varsIgnorePattern: '^_', argsIgnorePattern: '^_' },
+      ],
     },
+  },
+  // Expo config plugins are CommonJS modules read by the Expo CLI.
+  {
+    files: ['apps/mobile/plugins/*.js', 'apps/mobile/targets/**/*.js'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  // Build scripts report to the terminal; the sanitizer entry runs inside the WebView of the app.
+  {
+    files: ['apps/*/scripts/**/*.mjs', 'packages/brand/scripts/**/*.mjs'],
+    rules: { 'no-console': 'off' },
+  },
+  {
+    files: ['apps/mobile/scripts/sanitizer-entry.mjs'],
+    languageOptions: { globals: globals.browser },
   },
   {
     files: ['**/*.test.ts', '**/*.test.tsx', '**/test/**/*.ts', 'tests/**/*.ts'],
@@ -54,6 +76,8 @@ export default tseslint.config(
   {
     files: [
       '**/*.mjs',
+      'apps/mobile/plugins/*.js',
+      'apps/mobile/targets/**/*.js',
       'tests/e2e/**/*.ts',
       'tests/perf/**/*.ts',
       'playwright.config.ts',

@@ -1,6 +1,6 @@
 # Nextcloud (chmura osobista Danaco Nexus) na FrankenPHP.
 # Nasłuch tylko na pętli zwrotnej; HTTPS i domenę zapewnia Caddy hosta
-# (repozytorium/platforma/caddy/danaco-nexus.caddy → 127.0.0.1:{{CHMURA_PORT}}).
+# (repozytorium/platforma/caddy/danaco-nexus-cloud.caddy → 127.0.0.1:{{CHMURA_PORT}}).
 {
 	admin off
 	auto_https off
@@ -25,7 +25,7 @@
 	}
 }
 
-# Adres bez nazwy hosta (Z20): brama podaje Host: cloud.danaco-nexus.pl, a dawny adres
+# Adres bez nazwy hosta: brama podaje Host: cloud.danaco-nexus.pl, a dawny adres
 # 127.0.0.1/localhost nie pasował do niego i FrankenPHP odpowiadał pustym 200. Nasłuch nadal
 # tylko na pętli zwrotnej (bind).
 http://:{{CHMURA_PORT}} {
@@ -33,7 +33,8 @@ http://:{{CHMURA_PORT}} {
 	root * {{CHMURA_DANE}}/nextcloud/nextcloud
 	# Logowanie jednokrotne (W2b pkt 4): gdy w katalogu konfiguracji chmury leży sso-sekret.caddy,
 	# X-Nexus-User dociera do PHP tylko z sekretem Caddy hosta. Wzorzec bez dopasowania = bez zmian.
-	import {{CHMURA_KONFIGURACJA}}/chmura/sso-sekret*.caddy {{CHMURA_KONFIGURACJA}}/chmura-sso-sekret
+	# Sekret (chmura-sso-sekret) leży w katalogu sekretów etapu ({{CHMURA_SEKRETY}}), a nie w config/.
+	import {{CHMURA_KONFIGURACJA}}/chmura/sso-sekret*.caddy {{CHMURA_SEKRETY}}/chmura-sso-sekret
 	encode zstd gzip
 
 	request_body {

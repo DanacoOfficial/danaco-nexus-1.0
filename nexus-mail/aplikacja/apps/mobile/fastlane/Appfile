@@ -1,0 +1,2 @@
+package_name('pl.danacocore.nexusmail')
+app_identifier('pl.danaco-core.nexus-mail')

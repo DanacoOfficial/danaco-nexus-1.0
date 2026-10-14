@@ -1,0 +1,35 @@
+# platnosci
+
+## Cel
+
+Plany, subskrypcje, faktury, kupony, kredyty i obsługa zdarzeń Stripe (bez biblioteki `stripe`, przez REST). Opis tras, zdarzeń i zmiennych: `dokumentacja/platnosci/`.
+
+## Kto korzysta
+
+`api/platnosci.py` (trasy), `api/konto.py` i `api/oidc.py` (plan konta w profilu i tokenach), `aplikacje.py` (rozliczenie dla aplikacji), `zachowanie_danych.py` i `plany_reczne.py`, polecenia `nexus-home-cli platnosci` i `marza`, testy `test_platnosci*.py`, `test_kredyty.py`, `test_marza.py`.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `__init__.py` | znacznik pakietu | zespół (git) | tak |
+| `ceny_stripe.py` | ceny brutto planów w Stripe i przeniesienie subskrypcji ze Stripe Tax (`nexus-home-cli subskrypcje-brutto`, `deploy/stripe-zaloz-produkty.py`) | zespół (git) | tak |
+| `alarm_przydzialu.py` | alarm: wpłata bez przydziału w księdze kredytów | zespół (git) | tak |
+| `klient.py` | protokół operacji Stripe i klient HTTP (`httpx`), w tym natychmiastowe zakończenie subskrypcji | zespół (git) | tak |
+| `konfiguracja.py` | klucze Stripe, klucze wyszukiwania cen, okresy rozliczeniowe | zespół (git) | tak |
+| `kredyty.py` | saldo, przydziały, obciążenia i historia kredytów oraz doładowanie dostępu | zespół (git) | tak |
+| `marza.py` | tygodniowy raport marży planów | zespół (git) | tak |
+| `model.py` | tabele: plany, subskrypcje, faktury, kupony, dziennik zdarzeń Stripe | zespół (git) | tak |
+| `plany.py` | katalog planów, plany ręczne (`bez_limitu`, `pro_goscinny`) i ceny | zespół (git) | tak |
+| `podpis.py` | weryfikacja podpisu webhooka Stripe | zespół (git) | tak |
+| `powiadomienia.py` | wiadomości o planie i płatnościach | zespół (git) | tak |
+| `stany.py` | stany sprzedaży i subskrypcji z komunikatami dla interfejsu | zespół (git) | tak |
+| `synchronizacja_nabywcy.py` | dane konta w kliencie Stripe po zmianie profilu lub adresu | zespół (git) | tak |
+| `uprawnienia.py` | plan konta, usługi i limity rozstrzygane po stronie serwera | zespół (git) | tak |
+| `uslugi.py` | zakup planu, portal rozliczeniowy, subskrypcja, faktury, kupony | zespół (git) | tak |
+| `zdarzenia.py` | zdarzenia webhooka Stripe: dziennik, idempotencja, zmiana stanu, ponowienia | zespół (git) | tak |
+
+## Sprzątanie
+
+Zmiany wyłącznie commitem; zbędny plik usuwa się poleceniem `git rm` razem z wpisem w wykazie.

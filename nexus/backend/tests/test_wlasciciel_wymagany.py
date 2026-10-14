@@ -17,7 +17,7 @@ from nexus.config import Settings
 from nexus.db import Database, StoredFile
 from nexus.file_service import FileService
 from nexus.knowledge import KnowledgeBase
-from nexus.storage import FileStorage
+from nexus.storage import DiskFileStorage
 from nexus.tools.base import OutputFile, ToolContext
 
 
@@ -25,7 +25,7 @@ def test_usluga_plikow_wymaga_konta_i_nie_oznacza_cudzego_pliku(tmp_path: Path) 
     async def run() -> None:
         database = Database(f"sqlite+aiosqlite:///{(tmp_path / 'pliki.db').as_posix()}")
         await database.create_schema()
-        magazyn = FileStorage(tmp_path / "magazyn")
+        magazyn = DiskFileStorage(tmp_path / "magazyn")
         with pytest.raises(TypeError):
             FileService(database, magazyn)  # type: ignore[call-arg]
         wynik = tmp_path / "wynik.txt"

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 logger = logging.getLogger(__name__)
@@ -24,9 +24,11 @@ RODZAJ_WYCOFANYCH_PAKIETOW = "pakiet"
 API_URL = "https://api.stripe.com/v1"
 #: Ekran planów konta na stronie Nexus Home: powrót z kasy i portalu Stripe.
 EKRAN_PLANOW = "/konto/plany"
-#: Klucze wyszukiwania cen Stripe planów płatnych (jak w Nexus 2.0, ``cennik.json``).
+#: Klucze wyszukiwania cen Stripe planów płatnych. Ceny są brutto (Stripe Tax wyłączony,
+#: do Stripe idzie kwota z VAT), więc mają własny przyrostek ``_brutto`` i nie kolidują z cenami netto
+#: Nexus 2.0 na wspólnym koncie Stripe (``nexus_<plan>_month``, ``nexus_<plan>_year``).
 KLUCZE_CEN: dict[str, str] = {
-    f"{plan}:{okres}": f"nexus_{plan}_{'month' if okres == 'miesiac' else 'year'}"
+    f"{plan}:{okres}": f"nexus_{plan}_{'month' if okres == 'miesiac' else 'year'}_brutto"
     for plan in ("standard", "premium", "professional", "ultra")
     for okres in OKRESY
 }
@@ -80,6 +82,8 @@ class UstawieniaPlatnosci(BaseSettings):
     webhook_sekret_plik: Path | None = None
     ceny: str = ""
     waluta: str = "pln"
+    # Stawka VAT w procentach doliczana do cen netto z katalogu; Stripe niczego nie nalicza.
+    stawka_vat: int = Field(default=23, ge=0, le=100)
     api_url: str = API_URL
     wersja_api: str = ""
     timeout_s: int = 20

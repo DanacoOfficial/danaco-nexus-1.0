@@ -41,7 +41,7 @@ def test_sqlite_nie_dotyczy() -> None:
 
 
 def test_w_rejestrze_kontroli_tuz_po_bazie() -> None:
-    """Rejestr (Z08) odkrywa kontrolę sam; lekka, więc chodzi też w ``doctor --cykliczny``."""
+    """Rejestr odkrywa kontrolę sam; lekka, więc chodzi też w ``doctor --cykliczny``."""
     from nexus.kontrole import LEKKA, odkryj
 
     kontrole, bledy = odkryj()

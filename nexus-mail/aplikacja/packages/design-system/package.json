@@ -17,29 +17,48 @@
       "types": "./dist/web/index.d.ts",
       "default": "./dist/web/index.js"
     },
+    "./brand-server": {
+      "types": "./dist/web/brand-server.d.ts",
+      "default": "./dist/web/brand-server.js"
+    },
+    "./native-ui": {
+      "types": "./dist/rn/native/index.d.ts",
+      "default": "./dist/rn/native/index.js"
+    },
     "./web.css": "./src/web/styles.css"
   },
   "scripts": {
-    "build": "node scripts/build-tokens.mjs && tsc -p tsconfig.build.json",
+    "build": "node scripts/build-tokens.mjs && tsc -p tsconfig.build.json && tsc -p tsconfig.native.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "storybook": "storybook dev --host 127.0.0.1 --port 13106 --no-open",
-    "build-storybook": "storybook build --output-dir storybook-static"
+    "build-storybook": "storybook build --output-dir storybook-static",
+    "test:visual": "playwright test -c playwright.visual.config.ts"
   },
   "devDependencies": {
     "@storybook/react-vite": "10.6.0",
-    "storybook": "10.6.0",
-    "vite": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "jsdom": "^27.4.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "style-dictionary": "^5.0.0"
+    "react-native": "0.86.3",
+    "storybook": "10.6.0",
+    "style-dictionary": "^5.0.0",
+    "vite": "^8.0.0"
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "react-native": ">=0.86.0"
+  },
+  "peerDependenciesMeta": {
+    "react-dom": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@tanstack/react-virtual": "3.14.13"

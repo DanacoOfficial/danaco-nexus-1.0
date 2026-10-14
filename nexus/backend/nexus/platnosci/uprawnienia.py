@@ -9,7 +9,7 @@ włączonej bramce ``NEXUS_STRONY_LIMITY`` — liczba opublikowanych stron
 Rozmiar jednego pliku pozostaje ustawieniem serwera (``NEXUS_UPLOAD_LIMIT_MB``) wspólnym
 dla wszystkich planów, a ``automatyzacje`` nie mają jeszcze modułu, w którym dałoby się
 je sprawdzić — i dlatego katalog ich nie sprzedaje. Miejsca wpięcia i stan egzekwowania:
-``dokumentacja/platnosci/README.md`` rozdz. 9.
+``dokumentacja/platnosci/README.md`` rozdz. 3.
 """
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ class Limity:
     plik_mb: int
     automatyzacje: int
     konta: int
-    # Przestrzeń konta w MB — wspólna dla plików, chmury i skrzynek pocztowych.
+    # Przestrzeń konta w MB — wspólna dla plików i chmury; poczta nie ma przydziału.
     przestrzen_mb: int = 0
     skrzynki: int = 0
     wersjonowanie: bool = False
@@ -152,7 +152,7 @@ def komunikat_braku_miejsca(limity: Limity, zajete: int, nazwa: str = "") -> str
 
 
 def limit_stron(kod: str, probny: bool) -> int:
-    """Ile stron plan pozwala mieć opublikowanych naraz (``NEXUS_STRONY_LIMITY``, decyzja D13).
+    """Ile stron plan pozwala mieć opublikowanych naraz (``NEXUS_STRONY_LIMITY``, decyzja właściciela).
 
     Pusty wpis to bramka wyłączona (``STRONY_BEZ_LIMITU``). Konto
     bez opłaconego planu bierze klucz „probny” (bez niego 0); plan — swój kod, potem „*” (bez nich 0).

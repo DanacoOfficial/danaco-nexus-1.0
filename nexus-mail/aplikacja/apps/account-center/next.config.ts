@@ -1,13 +1,15 @@
 import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
+import { BASE_PATH } from './src/base-path';
 
 const config: NextConfig = {
   // Container images build a self-contained server (`NEXT_OUTPUT=standalone`); `next start` otherwise.
   ...(process.env['NEXT_OUTPUT'] === 'standalone' ? { output: 'standalone' as const } : {}),
   outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)),
+  basePath: BASE_PATH,
   poweredByHeader: false,
   reactStrictMode: true,
-  transpilePackages: ['@nexus-mail/design-system', '@nexus-mail/bff'],
+  transpilePackages: ['@nexus-mail/design-system', '@nexus-mail/i18n', '@nexus-mail/bff'],
   serverExternalPackages: ['ioredis'],
   headers() {
     return Promise.resolve([

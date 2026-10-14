@@ -1,4 +1,5 @@
 import { generateMailZone } from '@nexus-mail/dns-zone';
+import { StalwartError } from '@nexus-mail/stalwart-client';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createHarness, type Harness, userToken } from '../test-support/harness.js';
@@ -57,6 +58,24 @@ describe('domains', () => {
     expect(audit.rows).toEqual([{ actor: 'admin@example.com', action: 'domain.create' }]);
   });
 
+  it('adopts a system domain the mail server already serves and gives it keys when it has none', async () => {
+    h.stalwart.domains.set('example.com', 'd-served');
+    h.stalwart.failNext = new StalwartError('Could not create x:Domain', 'primaryKeyViolation', 409);
+    const { body } = await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+    expect(body).toMatchObject({ name: 'example.com', kind: 'system', verified: true });
+    expect(body.dkim).toHaveLength(2);
+    expect(h.stalwart.dkim.size).toBe(2);
+    const audit = await h.pool.query<{ details: Record<string, unknown> }>('SELECT details FROM audit_log');
+    expect(audit.rows).toEqual([{ details: { organizationId: null, adopted: true } }]);
+  });
+
+  it('does not adopt a customer domain the mail server already serves', async () => {
+    h.stalwart.failNext = new StalwartError('Could not create x:Domain', 'primaryKeyViolation', 409);
+    await api().post('/v1/domains').set(h.auth).send({ name: 'customer.example' }).expect(409);
+    const list = await api().get('/v1/domains').set(h.auth).expect(200);
+    expect(list.body).toEqual([]);
+  });
+
   it('refuses duplicates and invalid names', async () => {
     await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
     const duplicate = await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(409);
@@ -68,14 +87,15 @@ describe('domains', () => {
     await api().get('/v1/domains/missing.example').set(h.auth).expect(404);
   });
 
-  it('verifies a customer domain from its DNS records before activating its keys', async () => {
+  it('verifies a customer domain from its DNS records before serving it and activating its keys', async () => {
     const created = await api()
       .post('/v1/domains')
       .set(h.auth)
       .send({ name: 'customer.example' })
       .expect(201);
-    expect(created.body).toMatchObject({ kind: 'customer', verified: false });
-    expect(created.body.dkim.map((key: { stage: string }) => key.stage)).toEqual(['pending', 'pending']);
+    expect(created.body).toMatchObject({ kind: 'customer', verified: false, dkim: [] });
+    // An unverified domain is not local to the mail server: mail for it keeps its real route.
+    expect(h.stalwart.domains.has('customer.example')).toBe(false);
 
     const dns = await api().get('/v1/domains/customer.example/dns').set(h.auth).expect(200);
     expect(dns.body.zoneFile).toContain('nexus-mail-verification=');
@@ -95,11 +115,34 @@ describe('domains', () => {
     await publishAll('customer.example');
     const verified = await api().post('/v1/domains/customer.example/verify').set(h.auth).expect(200);
     expect(verified.body.ready).toBe(true);
-    const view = await api().get('/v1/domains/customer.example').set(h.auth).expect(200);
-    expect(view.body.verified).toBe(true);
-    expect(view.body.dkim.map((key: { stage: string }) => key.stage)).toEqual(['active', 'active']);
-    // A second verification changes nothing.
+    expect(h.stalwart.domains.has('customer.example')).toBe(true);
+    const owned = await api().get('/v1/domains/customer.example').set(h.auth).expect(200);
+    expect(owned.body.verified).toBe(true);
+    expect(owned.body.dkim.map((key: { stage: string }) => key.stage)).toEqual(['pending', 'pending']);
+
+    // The keys sign once their records are published and checked again.
+    const zone = await api().get('/v1/domains/customer.example/dns').set(h.auth).expect(200);
+    h.dns.publish(
+      (zone.body.records as ReturnType<typeof generateMailZone>)
+        .filter((entry) => entry.purpose === 'dkim')
+        .map((entry) => entry.record),
+    );
     await api().post('/v1/domains/customer.example/verify').set(h.auth).expect(200);
+    const view = await api().get('/v1/domains/customer.example').set(h.auth).expect(200);
+    expect(view.body.dkim.map((key: { stage: string }) => key.stage)).toEqual(['active', 'active']);
+    // A further verification changes nothing.
+    await api().post('/v1/domains/customer.example/verify').set(h.auth).expect(200);
+    expect(h.stalwart.dkim.size).toBe(2);
+  });
+
+  it('refuses a customer domain the mail server already serves and removes an unverified one', async () => {
+    await h.stalwart.createDomain('served.example');
+    const served = await api().post('/v1/domains').set(h.auth).send({ name: 'served.example' }).expect(409);
+    expect(served.body.type).toContain('domain-exists');
+    await api().post('/v1/domains').set(h.auth).send({ name: 'gmail.com' }).expect(201);
+    expect(h.stalwart.domains.has('gmail.com')).toBe(false);
+    await api().delete('/v1/domains/gmail.com').set(h.auth).expect(204);
+    expect((await api().get('/v1/domains').set(h.auth).expect(200)).body).toEqual([]);
   });
 
   it('reports resolver failures as check errors', async () => {
@@ -123,7 +166,12 @@ describe('domains', () => {
     expect(waiting.body.dkim.filter((key: { stage: string }) => key.stage === 'pending')).toHaveLength(2);
 
     await publishAll('example.com');
-    const promoted = await api().post('/v1/domains/example.com/dkim/advance').set(h.auth).expect(200);
+    // The periodic job advances every verified domain; the unverified one is skipped.
+    await api().post('/v1/domains').set(h.auth).send({ name: 'customer.example' }).expect(201);
+    const job = await api().post('/v1/domains/maintenance/advance-dkim').set(h.auth).expect(200);
+    expect(job.body).toEqual({ domains: 1, failed: 0 });
+    await api().post('/v1/domains/maintenance/advance-dkim').expect(401);
+    const promoted = await api().get('/v1/domains/example.com').set(h.auth).expect(200);
     expect(
       promoted.body.dkim.map((key: { selector: string; stage: string }) => `${key.selector}:${key.stage}`),
     ).toEqual(['nm202609e:retiring', 'nm202609e-1:active', 'nm202609r:retiring', 'nm202609r-1:active']);
@@ -211,12 +259,12 @@ describe('self-service custom domains (Account Center)', () => {
       .post('/v1/me/mailboxes')
       .set(as('u-ewa'))
       .send({ localPart: 'ewa', domain: 'nowak.example' })
-      .expect(201);
+      .expect(404);
     await api()
       .post('/v1/me/mailboxes')
       .set(as('u-other'))
       .send({ localPart: 'intruz', domain: 'nowak.example' })
-      .expect(403);
+      .expect(404);
 
     await api().delete('/v1/me/domains/nowak.example').set(as('u-other')).expect(404);
   });

@@ -6,6 +6,7 @@ import asyncio
 import datetime as dt
 import ipaddress
 import json
+import re
 import socket
 import ssl
 import time
@@ -399,6 +400,21 @@ def test_szablony_jasne_z_odsylaczami_witryny(kod: str, settings: Settings) -> N
         "adres_ip": "203.0.113.42",
         "urzadzenie": wiadomosci.urzadzenie(""),
         "wylogowano": True,
+        "email_obecny": "stary@example.com",
+        "nowy_email": "nowy@example.com",
+        "nazwa_planu": "Personal Premium",
+        "okres": "miesięcznie",
+        "kwota": wiadomosci.kwota(10_947),
+        "numer_faktury": "NEXUS-2026-0001",
+        "do_kiedy": wiadomosci.data(dt.datetime(2026, 11, 7, tzinfo=dt.UTC)),
+        "data_odnowienia": wiadomosci.data(dt.datetime(2026, 11, 7, tzinfo=dt.UTC)),
+        "opis": "odnowienie planu Personal Premium",
+        "wymaga_potwierdzenia": False,
+        "email_nadawcy": "ola@example.com",
+        "imie_nadawcy": "Ola",
+        "temat": "Pytanie o plan",
+        "tresc": "Dzień dobry,\nmam pytanie o plan.",
+        "zdarzenie": "włączono weryfikację dwuetapową",
         **zmiana_dokumentow.zmienne(
             zmiana_dokumentow.Zapowiedz(dt.date(2026, 11, 1), {"regulamin": "1.4"}, ["Nowy rozdział."]),
             settings,
@@ -406,25 +422,44 @@ def test_szablony_jasne_z_odsylaczami_witryny(kod: str, settings: Settings) -> N
     }
     zmienne = {nazwa: przyklady[nazwa] for nazwa in wiadomosci.opisy()[kod]["zmienne"]}
     gotowa = wiadomosci.zbuduj(kod, settings, zmienne)
-    assert "Dzień dobry." in gotowa.tekst and "{{" not in gotowa.html + gotowa.tekst
+    if kod != wiadomosci.KOD_FORMULARZ:
+        assert "Dzień dobry." in gotowa.tekst
+    assert "{{" not in gotowa.html + gotowa.tekst and "{%" not in gotowa.html + gotowa.tekst
     assert "prefers-color-scheme" not in gotowa.html and "light dark" not in gotowa.html
-    assert "https://nexus.danaco-nexus.pl/regulamin" in gotowa.tekst
+    assert "https://danaco-nexus.pl/regulamin" in gotowa.tekst
     assert "Danaco Holding Group Sp. z o.o." in gotowa.tekst
     if "czas" in zmienne:
         assert "7 października 2026, 14:05" in gotowa.tekst
 
 
-def test_zapowiedz_zmiany_dokumentow_z_wyprzedzeniem_raz_na_konto(settings: Settings) -> None:
-    dzis = dt.date(2026, 10, 10)
-    za_wczesnie = zmiana_dokumentow.Zapowiedz(dt.date(2026, 10, 23), {"regulamin": "1.4"}, ["Nowy rozdział."])
-    with pytest.raises(zmiana_dokumentow.BladZapowiedzi, match="najwcześniej 2026-10-24"):
-        zmiana_dokumentow.sprawdz(za_wczesnie, dzis)
+def test_obrazy_wiadomosci_leza_w_stronie_home() -> None:
+    """Adresy ``/marka/e-mail/v1/*`` z szablonów mają pliki w ``strona/``, bez zależności od Nexusa."""
+    katalog = Path(__file__).resolve().parents[2] / "strona" / "marka" / "e-mail" / "v1"
+    uzyte: set[str] = set()
+    for plik in wiadomosci.KATALOG.glob("*.html"):
+        uzyte.update(re.findall(r"\{\{ zasoby \}\}/([\w./-]+)", plik.read_text(encoding="utf-8")))
+    assert uzyte
+    for sciezka in sorted(uzyte):
+        assert (katalog / sciezka).is_file(), sciezka
+
+
+def test_informacja_o_zmianie_dokumentow_bez_wyprzedzenia_raz_na_konto(settings: Settings) -> None:
+    """Nowa wersja obowiązuje od publikacji: dzień obowiązywania może być dzisiejszy albo wcześniejszy."""
+    dzis = dt.date(2026, 10, 12)
+    z_przyszlosci = zmiana_dokumentow.Zapowiedz(
+        dt.date(2026, 10, 13), {"regulamin": "1.4"}, ["Nowy rozdział."]
+    )
+    with pytest.raises(zmiana_dokumentow.BladZapowiedzi, match="nie może być późniejsza niż 2026-10-12"):
+        zmiana_dokumentow.sprawdz(z_przyszlosci, dzis)
+    zmiana_dokumentow.sprawdz(
+        zmiana_dokumentow.Zapowiedz(dzis, {"regulamin": "1.4"}, ["Nowy rozdział."]), dzis
+    )
     with pytest.raises(zmiana_dokumentow.BladZapowiedzi, match="Nieznane dokumenty"):
         zmiana_dokumentow.sprawdz(
-            zmiana_dokumentow.Zapowiedz(dt.date(2026, 11, 1), {"cennik": "2"}, ["X"]), dzis
+            zmiana_dokumentow.Zapowiedz(dt.date(2026, 10, 12), {"cennik": "2"}, ["X"]), dzis
         )
     zapowiedz = zmiana_dokumentow.Zapowiedz(
-        dt.date(2026, 11, 1), {"prywatnosc": "1.4", "regulamin": "1.4"}, ["Nowy rozdział.", " "]
+        dt.date(2026, 10, 12), {"prywatnosc": "1.4", "regulamin": "1.4"}, ["Nowy rozdział.", " "]
     )
     zmiana_dokumentow.sprawdz(zapowiedz, dzis)
 
@@ -446,29 +481,32 @@ def test_zapowiedz_zmiany_dokumentow_z_wyprzedzeniem_raz_na_konto(settings: Sett
 
     assert _uruchom(przebieg()) == ((1, 1), (1, 0))
     [rekord] = _uruchom(_wiadomosci(settings))
-    assert rekord.odbiorca == "anna@example.com" and rekord.wazna_do.date() <= dt.date(2026, 11, 1)
+    assert rekord.odbiorca == "anna@example.com"
+    assert rekord.wazna_do > dt.datetime.now(dt.UTC) + dt.timedelta(days=29)
     gotowa = wiadomosci.zbuduj(rekord.kod, settings, rekord.zmienne)
-    assert gotowa.temat == "Zmiany w dokumentach Nexusa od 1 listopada"
+    assert gotowa.temat == "Zmiany w dokumentach Nexusa od 12 października"
     assert "regulamin 1.4 i polityka prywatności 1.4" in gotowa.tekst
     assert "Zmiany w regulaminie i polityce prywatności" in gotowa.tekst
     assert "Dzień dobry, Anna." in gotowa.tekst
-    assert "https://nexus.danaco-nexus.pl/regulamin" in gotowa.tekst and gotowa.tekst.count("  • ") == 1
+    assert "https://danaco-nexus.pl/regulamin" in gotowa.tekst and gotowa.tekst.count("  • ") == 1
+    assert "14" not in gotowa.tekst
+    assert "wyprzedzeniem" not in gotowa.tekst and "wyprzedzeniem" not in gotowa.html
 
 
 def test_polecenie_zmiana_dokumentow_najpierw_podglad_potem_kolejka(
     settings: Settings, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(cli, "get_settings", lambda: settings)
-    od = (zmiana_dokumentow.dzis() + dt.timedelta(days=20)).isoformat()
+    od = zmiana_dokumentow.dzis().isoformat()
     polecenie = ["zmiana-dokumentow", "--od", od, "--dokument", "regulamin=1.4", "--zmiana", "Nowy rozdział."]
     assert cli.main(polecenie) == 0
     assert "Podgląd" in capsys.readouterr().out and _uruchom(_wiadomosci(settings)) == []
     assert cli.main([*polecenie, "--wyslij"]) == 0
     assert "w kolejce: dodano 0, odbiorców 0" in capsys.readouterr().out
-    dzis = zmiana_dokumentow.dzis().isoformat()
-    za_wczesnie = ["zmiana-dokumentow", "--od", dzis, "--dokument", "regulamin=1", "--zmiana", "X"]
-    assert cli.main(za_wczesnie) == 1
-    assert "najwcześniej" in capsys.readouterr().err
+    jutro = (zmiana_dokumentow.dzis() + dt.timedelta(days=1)).isoformat()
+    z_przyszlosci = ["zmiana-dokumentow", "--od", jutro, "--dokument", "regulamin=1", "--zmiana", "X"]
+    assert cli.main(z_przyszlosci) == 1
+    assert "od publikacji" in capsys.readouterr().err
 
 
 def test_wartosci_zmiennych() -> None:
@@ -502,7 +540,7 @@ def client(settings: Settings) -> Iterator[TestClient]:
 def zarejestruj(client: TestClient, email: str = "klient@example.com") -> dict[str, Any]:
     odpowiedz = client.post(
         "/api/konto/rejestracja",
-        json={"email": email, "password": HASLO_KLIENTA, "name": "Jan"},
+        json={"email": email, "password": HASLO_KLIENTA, "name": "Jan", "zgoda": True},
         headers=HEADERS,
     )
     assert odpowiedz.status_code == 201, odpowiedz.text
@@ -641,9 +679,10 @@ def test_usuniecie_konta_wymaga_slowa_i_hasla_i_wysyla_wiadomosc(
     assert konto is None and sync is not None
 
 
-def test_usuniecie_wstrzymuje_odnawiany_plan(
+def test_usuniecie_konczy_odnawiany_plan_natychmiast_a_bez_stripe_zostawia_konto(
     client: TestClient, settings: Settings
 ) -> None:
+    """Usunięcie konta: bez okresu karencji; odnawiany plan kończy się w Stripe przed usunięciem konta."""
     zarejestruj(client)
     konto_id = _uruchom(_konto(settings, "klient@example.com"))
     usun = {"password": HASLO_KLIENTA, "potwierdzenie": "USUWAM"}
@@ -672,14 +711,29 @@ def test_usuniecie_wstrzymuje_odnawiany_plan(
             )
         )
     )
+    # Bez klienta Stripe (brak klucza) subskrypcji nie da się zakończyć, więc konto zostaje.
     odpowiedz = client.request("DELETE", "/api/konto", json=usun, headers=HEADERS)
-    assert odpowiedz.status_code == 409 and "odnawiany plan" in odpowiedz.json()["detail"]
-
+    assert odpowiedz.status_code in (400, 502, 503), odpowiedz.text
     assert client.get("/api/konto/ja").status_code == 200
-    # Złożona rezygnacja: plan się nie odnowi, więc konto można usunąć.
+
+    class StripeKonczacy:
+        def __init__(self) -> None:
+            self.zakonczone: list[str] = []
+
+        async def pobierz_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
+            return {"id": identyfikator, "status": "active"}
+
+        async def anuluj_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
+            self.zakonczone.append(identyfikator)
+            return {}
+
+    stripe = StripeKonczacy()
+    client.app.state.platnosci_klient = stripe  # type: ignore[attr-defined]
+    # Także z już złożoną rezygnacją: subskrypcja kończy się teraz, nie z końcem okresu.
     _uruchom(anuluj_na_koniec())
     odpowiedz = client.request("DELETE", "/api/konto", json=usun, headers=HEADERS)
     assert odpowiedz.status_code == 200, odpowiedz.text
+    assert stripe.zakonczone == ["sub_test"]
 
 
 def test_proces_roboczy_wysyla_wiadomosc_zaraz_po_rejestracji(
@@ -697,3 +751,61 @@ def test_proces_roboczy_wysyla_wiadomosc_zaraz_po_rejestracji(
     [(_koperta, odbiorcy, tresc)] = serwer_ssl.skrzynka.wiadomosci
     assert odbiorcy == ["klient@example.com"] and tresc["Subject"] == "Potwierdź adres e-mail w Danaco Nexus"
     assert "https://test.danaco-nexus.pl/potwierdz-adres#token=" in tresc.get_body(("plain",)).get_content()
+
+
+async def _zakolejkuj_raz_wspolbieznie(settings: Settings, powtorzenia: int) -> list[bool]:
+    database = await _baza(settings)
+    zmienne = {"email": "anna@example.com", "imie": "Anna", "czas": "7 października 2026"}
+    try:
+        return list(
+            await asyncio.gather(
+                *(
+                    kolejka.zakolejkuj_raz(
+                        database, "zdarzenie-1", "konto-usuniete", "anna@example.com", zmienne
+                    )
+                    for _ in range(powtorzenia)
+                )
+            )
+        )
+    finally:
+        await database.close()
+
+
+def test_zdarzenie_o_tym_samym_kluczu_daje_jedna_wiadomosc(settings: Settings) -> None:
+    wyniki = _uruchom(_zakolejkuj_raz_wspolbieznie(settings, 4))
+
+    assert wyniki.count(True) == 1
+    [rekord] = _uruchom(_wiadomosci(settings))
+    assert rekord.klucz == "zdarzenie-1"
+
+
+# --- wiadomości dodatkowe (przełącznik, domyślnie wyłączony) ---------------------------------------------
+
+
+def _zaloguj_z(client: TestClient, agent: str, adres: str) -> None:
+    odpowiedz = client.post(
+        "/api/konto/logowanie",
+        json={"email": "klient@example.com", "password": HASLO_KLIENTA},
+        headers={**HEADERS, "User-Agent": agent, "X-Forwarded-For": adres},
+    )
+    assert odpowiedz.status_code == 200, odpowiedz.text
+
+
+def test_nowe_logowanie_bez_przelacznika_nie_wysyla_nic(client: TestClient, settings: Settings) -> None:
+    zarejestruj(client)
+    _zaloguj_z(client, "Mozilla/5.0 (Windows NT 10.0) Chrome/140.0 Safari/537.36", "203.0.113.5")
+    assert [r.kod for r in _uruchom(_wiadomosci(settings)) if r.kod == "nowe-logowanie"] == []
+
+
+def test_nowe_logowanie_z_przelacznikiem_pomija_pierwsze_i_zna_urzadzenie(settings: Settings) -> None:
+    ustawienia = settings.model_copy(update={"poczta_wiadomosci_dodatkowe": True})
+    with TestClient(create_app(ustawienia, dzienniki=False)) as client:
+        # Rejestracja zapisuje pierwsze urządzenie i niczego nie wysyła.
+        zarejestruj(client)
+        assert [r for r in _uruchom(_wiadomosci(ustawienia)) if r.kod == "nowe-logowanie"] == []
+        firefox = "Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0"
+        _zaloguj_z(client, firefox, "127.0.0.1")
+        wyslane = [r for r in _uruchom(_wiadomosci(ustawienia)) if r.kod == "nowe-logowanie"]
+        assert len(wyslane) == 1 and wyslane[0].zmienne["urzadzenie"] == "Firefox na Linuksie"
+        _zaloguj_z(client, firefox, "127.0.0.1")
+        assert len([r for r in _uruchom(_wiadomosci(ustawienia)) if r.kod == "nowe-logowanie"]) == 1

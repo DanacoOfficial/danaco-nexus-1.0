@@ -1,0 +1,21 @@
+# Adaptery kont zewnętrznych
+
+## Cel
+
+Biblioteka adapterów poczty innych dostawców (IMAP/SMTP, Gmail API, Microsoft Graph, Exchange EWS), autokonfiguracji serwerów, OAuth 2.0 z PKCE oraz szyfrowanego magazynu poświadczeń (ADR-0070). Nie zawiera frameworka; moduł `external-accounts` płaszczyzny sterowania składa z niej usługę.
+
+## Kto korzysta
+
+`apps/control-plane` (moduł `external-accounts`) oraz testy kontraktowe.
+
+## Wykaz
+
+| Plik/katalog                     | Rola                  | Kto tworzy   | Trwały |
+| -------------------------------- | --------------------- | ------------ | ------ |
+| `README.md`                      | ten opis              | zespół (git) | tak    |
+| `package.json`, `tsconfig*.json` | konfiguracja pakietu  | zespół (git) | tak    |
+| `src/`                           | kod i testy adapterów | zespół (git) | tak    |
+
+## Sprzątanie
+
+Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się `git rm` i wpisem w tym wykazie.

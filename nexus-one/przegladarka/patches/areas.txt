@@ -1,14 +1,14 @@
 # Patch areas: "<patch file> <upstream path prefix>...". scripts/export-patches.sh writes the
 # changes under each prefix to the named patch; order of application is patches/series.
-010-build-hooks.patch BUILD.gn chrome/BUILD.gn chrome/browser/BUILD.gn chrome/test/BUILD.gn chrome/chrome_repack_locales.gni chrome/chrome_paks.gni chrome/browser/ui/BUILD.gn chrome/browser/ui/DEPS chrome/browser/prefs/BUILD.gn chrome/browser/prefs/browser_prefs.cc chrome/browser/prefs/DEPS tools/gritsettings/resource_ids.spec
+010-build-hooks.patch BUILD.gn chrome/browser/BUILD.gn chrome/test/BUILD.gn chrome/chrome_repack_locales.gni chrome/chrome_paks.gni chrome/browser/ui/BUILD.gn chrome/browser/ui/DEPS chrome/browser/prefs/BUILD.gn chrome/browser/prefs/browser_prefs.cc chrome/browser/prefs/DEPS tools/gritsettings/resource_ids.spec
 020-url-scheme.patch components/url_formatter/ components/omnibox/browser/autocomplete_input.cc components/omnibox/browser/location_bar_model_impl.cc chrome/common/chrome_content_client.cc
 030-services.patch google_apis/BUILD.gn google_apis/gaia/
 040-side-panel.patch chrome/browser/ui/views/side_panel/ chrome/browser/ui/side_panel/ chrome/app/chrome_command_ids.h chrome/browser/ui/accelerator_table.cc chrome/browser/ui/browser_command_controller.cc chrome/browser/ui/actions/ chrome/browser/ui/browser_actions.cc chrome/browser/ui/webui/chrome_web_ui_configs.cc chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc tools/metrics/histograms/metadata/page/histograms.xml chrome/browser/ui/toolbar/app_menu_model.cc
-045-pages.patch chrome/browser/search/search.cc chrome/browser/ui/startup/startup_tab_provider.cc
+045-pages.patch chrome/browser/search/search.cc chrome/browser/ui/startup/startup_tab_provider.cc chrome/browser/ui/startup/url_util.cc chrome/browser/ui/startup/url_util_unittest.cc
 050-color-mixers.patch chrome/browser/ui/color/
 070-sync-prefs.patch chrome/browser/sync/prefs/chrome_syncable_prefs_database.cc
 080-updater.patch chrome/updater/branding.gni components/update_client/request_sender.cc components/update_client/request_sender.h components/update_client/BUILD.gn components/update_client/DEPS
-090-profiles.patch chrome/browser/chrome_content_browser_client.cc components/policy/core/common/policy_paths.cc chrome/common/chrome_paths.cc
+090-profiles.patch chrome/browser/chrome_content_browser_client.cc components/policy/core/common/policy_paths.cc chrome/common/chrome_paths.cc components/policy/tools/generate_policy_source.py
 060-privacy-defaults.patch components/gcm_driver/ components/safe_browsing/core/common/safe_browsing_prefs.cc chrome/browser/ui/browser_ui_prefs.cc components/search_engines/template_url_prepopulate_data.cc components/password_manager/core/browser/password_manager.cc
 100-pinned-nexus-actions.patch chrome/browser/ui/toolbar/toolbar_pref_names.cc
 110-no-api-keys-infobar.patch chrome/browser/ui/startup/infobar_utils.cc
@@ -18,4 +18,7 @@
 150-protection-page-action.patch chrome/browser/ui/page_action/ tools/metrics/histograms/metadata/page/enums.xml
 160-profile-policy.patch chrome/browser/profiles/profile_impl.cc chrome/browser/profiles/profile_impl.h
 170-nexus-keyword.patch components/omnibox/browser/autocomplete_controller.cc components/omnibox_strings.grdp components/search_engines/template_url_starter_pack_data.cc
+180-updater-registration.patch chrome/install_static/install_modes.cc chrome/install_static/install_modes_unittest.cc chrome/browser/ui/webui/help/BUILD.gn
 190-omnibox-ask.patch components/omnibox/browser/featured_search_provider chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc chrome/browser/ui/views/omnibox/BUILD.gn
+200-android-account.patch chrome/android/BUILD.gn chrome/android/java/AndroidManifest.xml chrome/browser/android/BUILD.gn
+210-mac-bundle.patch chrome/BUILD.gn chrome/app/app-Info.plist build/apple/tweak_info_plist.py

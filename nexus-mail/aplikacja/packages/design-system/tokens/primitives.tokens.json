@@ -1,24 +1,26 @@
 {
-  "$description": "Primitive palette and scales. Brand stops come from the Danaco Nexus master gradient (ADR-0013).",
+  "$description": "Primitive palette and scales. The accent scale `color.teal` is derived from the gradient Głębia of the Nexus Mail mark (decision of the owner, 12.10.2026); contrast of every theme role is checked by `src/themes.test.ts` (WCAG 2.2 AA).",
   "color": {
     "$type": "color",
     "brand": {
-      "coral": { "$value": "#FF8A5B" },
-      "pink": { "$value": "#F2528F" },
-      "violet": { "$value": "#7B5CFF" },
-      "blue": { "$value": "#3BA7FF" }
+      "$description": "Gradient Głębia of the Nexus Mail mark, approved by the owner on 12.10.2026; the stops are the tile gradient of the mark (135 degrees, offsets 0, 0.38, 0.72, 1). The gradient is a colour of the mark only, never of the interface.",
+      "glebia0": { "$value": "#0F8F8A" },
+      "glebia38": { "$value": "#0C7A7E" },
+      "glebia72": { "$value": "#0A6070" },
+      "glebia100": { "$value": "#08475C" }
     },
-    "violet": {
-      "50": { "$value": "#F3F0FF" },
-      "100": { "$value": "#E6E0FF" },
-      "200": { "$value": "#CDBFFF" },
-      "300": { "$value": "#AE99FF" },
-      "400": { "$value": "#9377FF" },
-      "500": { "$value": "#7B5CFF" },
-      "600": { "$value": "#6A45F5" },
-      "700": { "$value": "#5733D6" },
-      "800": { "$value": "#4527AD" },
-      "900": { "$value": "#33207F" }
+    "teal": {
+      "$description": "Accent scale derived from the Głębia gradient: 500 is the first stop and 800 the last; 600 is the accent of the light theme, 400 of the dark themes.",
+      "50": { "$value": "#E6F5F4" },
+      "100": { "$value": "#CDEBEA" },
+      "200": { "$value": "#A5DAD8" },
+      "300": { "$value": "#6EC4C2" },
+      "400": { "$value": "#2FB0AB" },
+      "500": { "$value": "#0F8F8A" },
+      "600": { "$value": "#0B7378" },
+      "700": { "$value": "#095B69" },
+      "800": { "$value": "#08475C" },
+      "900": { "$value": "#0A2F38" }
     },
     "neutral": {
       "0": { "$value": "#FFFFFF" },
@@ -48,17 +50,42 @@
       "50": { "$value": "#E8ECFF" }
     },
     "red": {
+      "50": { "$value": "#FDECEA" },
+      "900": { "$value": "#3A1519" },
       "700": { "$value": "#B3261E" },
       "300": { "$value": "#FF8A92" }
     },
     "green": {
+      "50": { "$value": "#E6F4EC" },
+      "900": { "$value": "#0F2E1D" },
       "700": { "$value": "#1B6E3E" },
       "300": { "$value": "#5CD08E" }
     },
     "amber": {
+      "50": { "$value": "#FFF1D6" },
+      "900": { "$value": "#33250A" },
       "700": { "$value": "#8A4F00" },
       "300": { "$value": "#F5BF55" }
+    },
+    "scrim": {
+      "light": { "$value": "#0D0F1766" },
+      "dark": { "$value": "#000000B3" }
     }
+  },
+  "size": {
+    "control": {
+      "$type": "dimension",
+      "xs": { "$value": { "value": 24, "unit": "px" } },
+      "sm": { "$value": { "value": 28, "unit": "px" } },
+      "md": { "$value": { "value": 36, "unit": "px" } },
+      "lg": { "$value": { "value": 44, "unit": "px" } }
+    }
+  },
+  "layer": {
+    "$type": "number",
+    "dropdown": { "$value": 1000 },
+    "overlay": { "$value": 1100 },
+    "toast": { "$value": 1200 }
   },
   "font": {
     "family": {

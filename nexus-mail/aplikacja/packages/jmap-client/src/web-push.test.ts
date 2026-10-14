@@ -66,7 +66,7 @@ describe('WebPushApi', () => {
           deviceClientId: 'web-1',
           url: endpoint.endpoint,
           keys: endpoint.keys,
-          types: ['Email', 'CalendarEvent'],
+          types: ['EmailDelivery', 'CalendarEvent'],
         },
       },
     });

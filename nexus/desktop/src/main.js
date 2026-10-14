@@ -16,8 +16,10 @@ const { OverlayHost } = require('./overlay');
 const { OPEN, downloadAction } = require('./pobrane');
 const { PcTools } = require('./agent/tools');
 const { AgentConnection } = require('./agent/connection');
+const { Aktualizacje } = require('./aktualizacje');
+const { sprawdzWersje } = require('./wersja');
 
-const { app, BrowserWindow, Menu, Notification, Tray, globalShortcut, ipcMain, nativeImage, net, screen, session, shell } = electron;
+const { app, BrowserWindow, Menu, Notification, Tray, dialog, globalShortcut, ipcMain, nativeImage, net, screen, session, shell } = electron;
 
 const SMOKE = process.argv.includes('--smoke-test');
 const START_HIDDEN = process.argv.includes('--ukryty');
@@ -44,6 +46,7 @@ const state = {
   tray: null,
   mainWindow: null,
   overlay: null,
+  aktualizacje: null,
   trayHintShown: false,
 };
 
@@ -452,6 +455,40 @@ function saveSettings(changes) {
   return { ok: true, message: 'Zapisano.' };
 }
 
+// --- wersja minimalna i aktualizacje ---
+
+async function checkMinimumVersion() {
+  const result = await sprawdzWersje({ serverUrl: serverUrl(), version: app.getVersion() });
+  if (!result || !result.wymagana_aktualizacja) return;
+  state.log.warn('Wersja poniżej minimalnej', { version: app.getVersion(), minimum: result.wersja_minimalna });
+  const { response } = await dialog.showMessageBox({
+    type: 'warning',
+    buttons: ['Pobierz aktualizację', 'Później'],
+    defaultId: 0,
+    cancelId: 1,
+    title: 'Nexus Desktop',
+    message: 'Ta wersja Nexus Desktop jest za stara dla serwera.',
+    detail: result.komunikat,
+  });
+  if (response === 0) openExternal(new URL(result.adres_pobierania, serverUrl()).href);
+}
+
+async function offerUpdateInstall({ version }) {
+  const { response } = await dialog.showMessageBox({
+    type: 'info',
+    buttons: ['Zainstaluj teraz', 'Przy zamknięciu aplikacji'],
+    defaultId: 0,
+    cancelId: 1,
+    title: 'Nexus Desktop',
+    message: `Pobrano nową wersję Nexus Desktop (${version}).`,
+    detail: 'Instalacja zamknie aplikację i uruchomi ją ponownie. Bez niej wersja zainstaluje się przy zamknięciu.',
+  });
+  if (response === 0) {
+    state.quitting = true;
+    state.aktualizacje.installNow();
+  }
+}
+
 // --- start ---
 
 function initialize() {
@@ -520,6 +557,15 @@ function start() {
   if (errors.length && Notification.isSupported()) new Notification({ title: 'Nexus', body: errors.join(' ') }).show();
   if (state.config.get('agentEnabled')) state.agent.start();
   if (!state.config.hasDeviceKey() && !START_HIDDEN) setTimeout(openSettings, 1500);
+  state.aktualizacje = new Aktualizacje({
+    app,
+    config: state.config,
+    serverUrl,
+    log: state.log,
+    onDownloaded: offerUpdateInstall,
+  });
+  state.aktualizacje.start();
+  checkMinimumVersion().catch((error) => state.log.warn('Sprawdzenie wersji minimalnej', { message: error.message }));
 }
 
 app.on('before-quit', () => {
@@ -528,6 +574,7 @@ app.on('before-quit', () => {
 app.on('will-quit', () => {
   globalShortcut.unregisterAll();
   if (state.agent) state.agent.stop();
+  if (state.aktualizacje) state.aktualizacje.stop();
   if (state.helper) state.helper.stop();
 });
 app.on('window-all-closed', () => {

@@ -1,0 +1,28 @@
+import { ExternalAccountsApi } from '@nexus-mail/client-core';
+
+export {
+  ExternalAccountsApi,
+  ExternalApiError,
+  type DiscoveredSetup,
+  type ExternalAccount,
+  type ExternalAction,
+  type ExternalAddress,
+  type ExternalCapabilities,
+  type ExternalDetail,
+  type ExternalFolder,
+  type ExternalKind,
+  type ExternalSummary,
+  type PasswordAccountInput,
+  type ServerEndpoint,
+  type UnifiedExternalPage,
+} from '@nexus-mail/client-core';
+
+/** Accounts at other providers through the BFF (`/api/control/external-accounts`); no token reaches the page. */
+export function bffExternalAccounts(fetchImpl?: typeof fetch): ExternalAccountsApi {
+  return new ExternalAccountsApi(
+    '/api/control/external-accounts',
+    null,
+    fetchImpl ?? ((input, init) => fetch(input, init)),
+    { 'x-requested-with': 'nexus' },
+  );
+}

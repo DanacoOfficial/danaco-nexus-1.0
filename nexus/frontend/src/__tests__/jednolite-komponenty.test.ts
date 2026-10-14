@@ -1,4 +1,4 @@
-// Jednolite komponenty (karta 11.5, audyt 7.11): potwierdzenia, pytania, listy wyboru i pola
+// Jednolite komponenty: potwierdzenia, pytania, listy wyboru i pola
 // wyboru idą przez bibliotekę aplikacji, nie przez okna przeglądarki ani natywne kontrolki.
 //
 // W projekcie nie ma lintera, więc regułę pilnuje ten test: skanuje źródła `src/**` i szuka

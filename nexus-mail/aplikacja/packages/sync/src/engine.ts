@@ -39,17 +39,26 @@ export interface FlushResult {
   offline: boolean;
 }
 
+/** A change the server refused for good, with the server's reason (`notFound`, `forbidden`, `overQuota`…). */
+export interface Rejection {
+  objectId: string;
+  reason: string;
+}
+
+/** Most message bodies kept for offline reading; the ones opened longest ago go first. */
+export const MAX_CACHED_BODIES = 300;
+
 /**
  * Keeps the local store in step with the server using JMAP state strings, and replays offline
- * changes. Conflict rule, deterministic on every device: the server copy is authoritative, local
- * changes not yet acknowledged are re-applied on top of it in the order they were made, and a
- * change to an object the server deleted is discarded.
+ * changes. Conflict rule, the same on every device: the server copy wins, unacknowledged local
+ * changes are re-applied on top of it in order, and a change to a deleted object is discarded.
  */
 export class SyncEngine {
   private readonly now: () => number;
   private readonly newId: () => string;
   private readonly maxAttempts: number;
   private sequence = 0;
+  private rejections: Rejection[] = [];
 
   constructor(
     private readonly api: MailBackend,
@@ -68,7 +77,7 @@ export class SyncEngine {
     let patch: Record<string, unknown> = {};
     let destroyed = false;
     for (const operation of await this.store.pending()) {
-      if (operation.objectId !== objectId) continue;
+      if (operation.type !== 'Email' || operation.objectId !== objectId) continue;
       if (operation.destroy) destroyed = true;
       else if (operation.patch) patch = mergePatches(patch, operation.patch);
     }
@@ -120,10 +129,19 @@ export class SyncEngine {
 
   /** Loads one page of a message list (the visible window); the state marks what later changes build on. */
   async loadPage(request: PageRequest): Promise<QueryResponse> {
+    return (await this.loadPageWithEmails(request)).query;
+  }
+
+  /** Like `loadPage`, and returns the messages as stored: pending local changes already applied. */
+  async loadPageWithEmails(request: PageRequest): Promise<{ query: QueryResponse; emails: Email[] }> {
     const page = await this.api.page(request);
     await this.putWithLocalChanges('Email', page.emails.list as unknown as StoredObject[]);
     if ((await this.store.state('Email')) === null) await this.store.setState('Email', page.emails.state);
-    return page.query;
+    const stored = await Promise.all(page.emails.list.map((email) => this.store.get('Email', email.id)));
+    return {
+      query: page.query,
+      emails: stored.filter((email) => email !== undefined) as unknown as Email[],
+    };
   }
 
   async syncEmails(): Promise<void> {
@@ -137,6 +155,7 @@ export class SyncEngine {
       for (;;) {
         const changes = await this.api.emailChanges(state);
         await this.store.remove('Email', changes.destroyed);
+        await this.store.remove('EmailBody', changes.destroyed);
         const ids = [...changes.created, ...changes.updated];
         if (ids.length > 0) {
           const fetched = await this.api.emails(ids, LIST_PROPERTIES);
@@ -173,6 +192,7 @@ export class SyncEngine {
 
   async destroyEmail(id: string): Promise<void> {
     await this.store.remove('Email', [id]);
+    await this.store.remove('EmailBody', [id]);
     await this.store.enqueue(this.operation(id, null, true));
   }
 
@@ -190,7 +210,7 @@ export class SyncEngine {
    * discarded with the object reloaded so the screen shows the server's truth again.
    */
   async flush(): Promise<FlushResult> {
-    const operations = await this.store.pending();
+    const operations = (await this.store.pending()).filter((operation) => operation.type === 'Email');
     if (operations.length === 0) return { sent: 0, dropped: 0, offline: false };
     const byObject = new Map<string, PendingOperation[]>();
     for (const operation of operations)
@@ -205,19 +225,26 @@ export class SyncEngine {
           {},
         );
     }
-    let updated: SetResponse<Email> | null = null;
-    let destroyed: SetResponse<Email> | null = null;
+    const failures: Record<string, { type: string }> = {};
+    // A method error rejects every object of that call; counting it as their failure lets the
+    // attempt limit drop them, instead of one bad change blocking the queue forever.
+    const call = async (ids: string[], send: () => Promise<SetResponse<Email>>) => {
+      try {
+        const response = await send();
+        Object.assign(failures, response.notUpdated ?? {}, response.notDestroyed ?? {});
+      } catch (error) {
+        if (!(error instanceof JmapMethodError)) throw error;
+        for (const id of ids) failures[id] = { type: error.type };
+      }
+    };
     try {
-      if (Object.keys(update).length > 0) updated = await this.api.updateEmails(update);
-      if (destroy.length > 0) destroyed = await this.api.destroyEmails(destroy);
+      if (Object.keys(update).length > 0)
+        await call(Object.keys(update), () => this.api.updateEmails(update));
+      if (destroy.length > 0) await call(destroy, () => this.api.destroyEmails(destroy));
     } catch (error) {
       if (error instanceof JmapNetworkError) return { sent: 0, dropped: 0, offline: true };
       throw error;
     }
-    const failures: Record<string, { type: string }> = {
-      ...(updated?.notUpdated ?? {}),
-      ...(destroyed?.notDestroyed ?? {}),
-    };
     let sent = 0;
     let dropped = 0;
     const reload: string[] = [];
@@ -236,6 +263,7 @@ export class SyncEngine {
       }
       if (!exhausted) continue;
       dropped += 1;
+      this.rejections.push({ objectId, reason: failure.type });
       if (failure.type === 'notFound') await this.store.remove('Email', [objectId]);
       else reload.push(objectId);
     }
@@ -244,5 +272,42 @@ export class SyncEngine {
       await this.store.put('Email', fresh.list as unknown as StoredObject[]);
     }
     return { sent, dropped, offline: false };
+  }
+
+  /** Changes the server refused since the last call, oldest first; the list is cleared. */
+  takeRejections(): Rejection[] {
+    const taken = this.rejections;
+    this.rejections = [];
+    return taken;
+  }
+
+  /** The message list entries the replica holds: loaded pages and everything that changed since. */
+  async localEmails(): Promise<Email[]> {
+    return (await this.store.all('Email')) as unknown as Email[];
+  }
+
+  async localMailboxes(): Promise<Mailbox[]> {
+    return (await this.store.all('Mailbox')) as unknown as Mailbox[];
+  }
+
+  /** Keeps a message opened in full so that it can be read offline. */
+  async cacheBody(email: Email): Promise<void> {
+    await this.store.put('EmailBody', [email as unknown as StoredObject]);
+    const order = await this.bodyOrder();
+    const next = [...order.filter((id) => id !== email.id), email.id];
+    const evicted = next.length > MAX_CACHED_BODIES ? next.splice(0, next.length - MAX_CACHED_BODIES) : [];
+    if (evicted.length > 0) await this.store.remove('EmailBody', evicted);
+    await this.store.setState('EmailBody', JSON.stringify(next));
+  }
+
+  async cachedBody(id: string): Promise<Email | undefined> {
+    return (await this.store.get('EmailBody', id)) as unknown as Email | undefined;
+  }
+
+  private async bodyOrder(): Promise<string[]> {
+    const stored = await this.store.state('EmailBody');
+    if (stored === null) return [];
+    const parsed: unknown = JSON.parse(stored);
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
   }
 }

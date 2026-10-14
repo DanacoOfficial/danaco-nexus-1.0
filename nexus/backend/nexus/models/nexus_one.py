@@ -10,11 +10,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from nexus.db import Base, UtcDateTime, utcnow
 
-#: ``widziane_at`` doszło po wdrożeniu tabeli haseł (``create_all`` nie dopisuje kolumn).
-COLUMNS: list[tuple[str, str, str, str]] = [
-    ("oidc_hasla_chmury", "widziane_at", "TIMESTAMPTZ", "TIMESTAMP"),
-]
-
 
 class OidcHasloChmury(Base):
     """Hasło aplikacji Nextcloud wydane urządzeniu Nexus One (WebDAV); samo hasło zna tylko urządzenie.

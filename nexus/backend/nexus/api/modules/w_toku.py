@@ -11,11 +11,22 @@ from sqlalchemy import func, select
 from nexus.api.auth import require_session, wlasciciel
 from nexus.db import Conversation, Database, Run, RunEvent
 from nexus.incognito import tytul
+from nexus.kolejka_zadan import migawka_kolejki
 
 router = APIRouter(prefix="/api/w-toku", tags=["w-toku"], dependencies=[Depends(require_session)])
 
 ACTIVE_STATUSES = ("queued", "running")
 TOOL_EVENTS = ("tool.started", "tool.pending")
+
+
+@router.get("/kolejka")
+async def queue_overview(request: Request) -> dict[str, Any]:
+    """Stan całej kolejki bez treści zadań: głębokość, wiek najstarszego, podział i zadania martwe.
+
+    Liczby dotyczą całej instalacji (konto widzi, ile pracy czeka przed jego zadaniem), ale nie niosą
+    żadnych danych kont.
+    """
+    return (await migawka_kolejki(request.app.state.database)).jako_slownik()
 
 
 @router.get("")

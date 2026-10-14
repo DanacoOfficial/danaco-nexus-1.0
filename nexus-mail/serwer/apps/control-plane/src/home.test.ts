@@ -1,6 +1,7 @@
 import { createLocalJWKSet, exportJWK, generateKeyPair, type JWK, SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 import { HomeUnavailableError, homeAccounts, homeTokenVerifier } from './home.js';
+import { toProblem } from './problem.js';
 import { HOME_ISSUER, testConfig } from './test-support/harness.js';
 
 async function setup() {
@@ -49,6 +50,19 @@ describe('Nexus Home access tokens', () => {
     expect(await verify('a.b.c')).toBeNull();
   });
 
+  it('refuses a token without an expiry', async () => {
+    const { privateKey, publicKey } = await generateKeyPair('ES256');
+    const jwk: JWK = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'ES256' };
+    const verify = homeTokenVerifier(testConfig(), createLocalJWKSet({ keys: [jwk] }));
+    const unexpiring = await new SignJWT({ scope: 'nexus.mail', client_id: 'nexus-mail-web' })
+      .setProtectedHeader({ alg: 'ES256', kid: 'k1', typ: 'at+jwt' })
+      .setIssuer(HOME_ISSUER)
+      .setAudience('nexus-mail')
+      .setSubject('konto-1')
+      .sign(privateKey);
+    expect(await verify(unexpiring)).toBeNull();
+  });
+
   it('accepts the issuer with a trailing slash and builds a remote key set by default', async () => {
     const { sign } = await setup();
     const verify = homeTokenVerifier(testConfig({ HOME_ISSUER: `${HOME_ISSUER}/` }));
@@ -58,14 +72,23 @@ describe('Nexus Home access tokens', () => {
 });
 
 describe('Nexus Home access decisions', () => {
+  // Answer shaped as `Dostep` of the account contract (plans of 07.10.2026): a `free` account has no
+  // assistant plan, yet every active account has access to Nexus Mail.
   const decision = {
     sub: 'konto-1',
     aplikacja: 'nexus-mail',
     dostep: true,
     powod: null,
+    konto_aktywne: true,
+    plan: null,
+    nexus_active: false,
+    nexus_uslugi: [],
+    nexus_krotnosc_agenta: 0,
+    aplikacje: ['nexus', 'nexus-one', 'nexus-mail'],
+    grupa: null,
     email: 'ewa@example.com',
+    email_verified: true,
     name: 'Ewa',
-    plan: 'pro',
   };
 
   function home(status: number, body: unknown = decision) {
@@ -91,10 +114,32 @@ describe('Nexus Home access decisions', () => {
     ]);
   });
 
+  it('decides on access alone, whatever the plan and services of the account', async () => {
+    const ultra = {
+      ...decision,
+      plan: 'ultra',
+      nexus_active: true,
+      nexus_uslugi: ['agent'],
+      nexus_krotnosc_agenta: 20,
+    };
+    expect(await home(200, ultra).accounts.byToken('t')).toEqual(await home(200).accounts.byToken('t'));
+  });
+
   it('treats 401 as an ended session and other errors as Home being unavailable', async () => {
     expect(await home(401).accounts.byToken('t')).toBeNull();
     await expect(home(503).accounts.byToken('t')).rejects.toBeInstanceOf(HomeUnavailableError);
-    await expect(home(200, { sub: 1 }).accounts.byToken('t')).rejects.toThrow();
+    await expect(home(200, { sub: 1 }).accounts.byToken('t')).rejects.toBeInstanceOf(HomeUnavailableError);
+    const unreachable = homeAccounts(testConfig(), () => Promise.reject(new TypeError('fetch failed')));
+    await expect(unreachable.byToken('t')).rejects.toMatchObject({ name: 'HomeUnavailableError', status: 0 });
+    const garbled = homeAccounts(testConfig(), () => Promise.resolve(new Response('<html>')));
+    await expect(garbled.bySubject('x')).rejects.toBeInstanceOf(HomeUnavailableError);
+  });
+
+  it('reports Home being unavailable as 502, not as an error of the request', () => {
+    expect(toProblem(new HomeUnavailableError(0), '/v1/me/mail-token')).toMatchObject({
+      status: 502,
+      type: 'https://docs.danaco-nexus.pl/nexus-mail/problems/home-unavailable',
+    });
   });
 
   it('asks about an account with the application key', async () => {

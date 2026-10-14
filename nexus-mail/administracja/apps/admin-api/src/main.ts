@@ -18,6 +18,9 @@ const portal = new PortalService(
   new HomeClient({ issuer: config.HOME_ISSUER, appKey: config.HOME_APP_KEY }),
   config.PLATFORM_OWNERS,
 );
-const app = await createApp({ portal, verify: tokenVerifier(config) }, new JsonLogger());
+const app = await createApp(
+  { portal, verify: tokenVerifier(config), trustedProxyHops: config.TRUSTED_PROXY_HOPS },
+  new JsonLogger(),
+);
 app.enableShutdownHooks();
 await app.listen(config.PORT, config.HOST);

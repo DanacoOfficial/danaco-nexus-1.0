@@ -1,11 +1,9 @@
-# Nexus One release build for Android arm64 (docs/android-plan.md, stage A).
+# Nexus One release build for Android arm64 (docs/android-plan.md). Targets:
+# chrome_public_apk (the APK of the update server) and chrome_public_bundle (the
+# AAB of Google Play); build.sh android-arm64 chrome_public_apk
+# chrome_public_bundle.
+import("//nexus/build/args/android.gni")
 import("//nexus/build/args/common.gni")
 import("//nexus/build/args/release.gni")
 target_os = "android"
 target_cpu = "arm64"
-
-# The overlay's desktop UI (side panel, module rail, Views) is not part of the
-# Android build; the shared code is.
-android_channel = "stable"
-# Package of the Nexus One app (Google Play and the APK from the update server).
-chrome_public_manifest_package = "pl.danaco.nexusone"

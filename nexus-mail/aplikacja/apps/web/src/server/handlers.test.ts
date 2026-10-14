@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LOGIN_COOKIE, SESSION_COOKIE } from '@nexus-mail/bff';
-import { assistant, callback, jmap, login, me, signOut } from './handlers';
+import { assistant, callback, jmap, login, me, register, signOut } from './handlers';
 import { OidcClient } from '@nexus-mail/bff';
 import { runtime, useRuntime } from './runtime';
 import { type KeyValue, SessionStore } from '@nexus-mail/bff';
@@ -39,6 +39,7 @@ function install(oidc: Partial<OidcClient>) {
     jmapUrl: 'http://127.0.0.1:12080',
     publicOrigin: PUBLIC,
     accountCenterUrl: 'https://mail.example.com/skrzynki',
+    controlPlaneUrl: 'http://127.0.0.1:13002',
     assistantUrl: null,
     fetch: (input: RequestInfo | URL) => {
       upstream.push(String(input));
@@ -58,6 +59,16 @@ describe('route handlers', () => {
     const response = await login(new Request(`${PUBLIC}/auth/login?returnTo=/settings`));
     expect(response.status).toBe(302);
     expect(response.headers.get('location')).toBe('https://accounts.example.com/oidc/auth?x=1');
+    expect(response.headers.get('set-cookie')).toContain(`${LOGIN_COOKIE}=`);
+  });
+
+  it('sends registration to the Home sign-up page and back to the authorization request', async () => {
+    install({ authorizationUrl: () => Promise.resolve('https://accounts.example.com/oidc/auth?x=1') });
+    const response = await register(new Request(`${PUBLIC}/auth/register`));
+    expect(response.status).toBe(302);
+    const target = new URL(response.headers.get('location') ?? '');
+    expect(target.origin + target.pathname).toBe('https://accounts.example.com/zaloz-konto');
+    expect(target.searchParams.get('next')).toBe('/oidc/auth?x=1');
     expect(response.headers.get('set-cookie')).toContain(`${LOGIN_COOKIE}=`);
   });
 
@@ -99,7 +110,7 @@ describe('route handlers', () => {
     });
     expect((await me(new Request(`${PUBLIC}/api/me`))).status).toBe(401);
 
-    const proxied = await jmap(new Request(`${PUBLIC}/jmap/session`, { headers: { cookie } }));
+    const proxied = await jmap(new Request(`${PUBLIC}/bff/jmap/session`, { headers: { cookie } }));
     expect(proxied.status).toBe(200);
 
     const forged = await signOut(
@@ -218,7 +229,7 @@ describe('content security policy', () => {
     expect(contentSecurityPolicy('abc', false, false)).not.toContain('upgrade-insecure-requests');
     expect(needsPagePolicy('/inbox')).toBe(true);
     expect(needsPagePolicy('/api/render')).toBe(false);
-    expect(needsPagePolicy('/jmap/session')).toBe(false);
-    expect(needsPagePolicy('/jmapper')).toBe(true);
+    expect(needsPagePolicy('/bff/jmap/session')).toBe(false);
+    expect(needsPagePolicy('/bffer')).toBe(true);
   });
 });

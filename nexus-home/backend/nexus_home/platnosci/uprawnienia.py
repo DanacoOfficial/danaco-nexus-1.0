@@ -13,7 +13,7 @@ from sqlalchemy import select
 
 from nexus_home.db import Database
 from nexus_home.platnosci.model import STATUS_BRAK, STATUSY_UPRAWNIAJACE, Subskrypcja
-from nexus_home.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
+from nexus_home.platnosci.plany import PLAN_DOMYSLNY, kod_dla_aplikacji, pozycja_katalogu
 
 
 @dataclass(frozen=True)
@@ -62,7 +62,7 @@ def limity_planu(kod: str, status: str) -> Limity:
     assert pozycja is not None  # katalog zawsze zawiera plan domyślny
     wartosci = pozycja.limity
     return Limity(
-        plan=pozycja.kod,
+        plan=kod_dla_aplikacji(pozycja.kod),
         nazwa_planu=pozycja.nazwa,
         status=status,
         uslugi=pozycja.uslugi,

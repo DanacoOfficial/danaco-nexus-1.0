@@ -2,36 +2,56 @@
 
 | | |
 |---|---|
-| **Status** | Tabela stanu — **żadna umowa nie jest dziś udokumentowana**. Akceptacja czeka na decyzję właściciela (D19) |
-| **Data** | 2026-09-28 |
-| **Dokument nadrzędny** | [Rejestr czynności](REJESTR-CZYNNOSCI.md) — CZ-6, CZ-7, CZ-8, CZ-11 |
-| **Zasada** | Tu zapisujemy wersję i datę zaakceptowanej umowy oraz instrument przekazania poza EOG, bez poufnych treści umów |
+| **Status** | Model przyjęty decyzją właściciela z 12.10.2026: standardowe umowy powierzenia Google, Stripe i OVH przyjmuje użytkownik polem wyboru przy zakładaniu konta w Nexus Home; umowa silnika (Anthropic) pozostaje do oceny radcy prawnego. Pole i zapis akceptacji prowadzi Nexus Home; wersje umów i instrumenty przekazania do wpisania po wdrożeniu pola (rozdz. 2) |
+| **Data** | 2026-10-12 |
+| **Dokument nadrzędny** | [Rejestr czynności](REJESTR-CZYNNOSCI.md) — „przekazanie treści do modelu”, „sprzedaż planów”, „powiadomienia”, „rozmowa głosowa” |
+| **Zasada** | Tu zapisujemy model akceptacji umów, wersję i datę umowy oraz instrument przekazania poza EOG, bez poufnych treści umów |
 
-Umowę powierzenia (art. 28 RODO) akceptuje właściciel w panelu albo w umowie z dostawcą — to działanie na koncie
-zewnętrznym, poza zakresem prac zespołu. Po akceptacji uzupełnia się kolumny „Wersja i data” oraz „Instrument”,
-a w rejestrze czynności i w polityce prywatności (rozdz. 7) wpisuje się instrument zamiast zdania ogólnego.
+## 1. Model akceptacji
 
-## 1. Stan umów
+1. Podstawą są standardowe umowy powierzenia przetwarzania danych (art. 28 RODO) dostawców z rozdz. 2 —
+   Google, Stripe i OVH. Silnik (Anthropic) działa bez zmian; dokument nie powołuje się na standardową umowę
+   powierzenia Anthropic, a rodzaj umowy dla silnika pozostaje do oceny radcy prawnego (rozdz. 3).
+2. Użytkownik przyjmuje te standardowe umowy polem wyboru przy zakładaniu konta w Nexus Home, w ramach akceptacji
+   warunków świadczenia usługi. Rejestracja z aplikacji Nexus Mail jest tą samą rejestracją konta Home, więc pole
+   jest jedno dla całej platformy; Nexus konta nie zakłada.
+3. Akceptację ma zapisywać Nexus Home przy koncie (wpis `powierzenie`: wersja warunków i data; obejmuje Google, Stripe
+   i OVH; Anthropic jest w regulaminie 1.7 i polityce 1.6 Home opisany jako dostawca modelu i podmiot przetwarzający,
+   bez powołania na jego standardową umowę); dziś tego zapisu nie ma (rozdz. 4).
+   Nexus nie przechowuje akceptacji i jej nie sprawdza — dostęp do usług daje mu decyzja Home o koncie.
+4. Wykaz dostawców opisują: polityka prywatności i regulamin w Nexus Home (rozdział o podmiotach przetwarzających),
+   rejestr czynności i ten dokument. Tekst pola i dokumenty prawne prowadzi Nexus Home.
+5. Wykaz dostawców zmienia się razem z rejestrem czynności; nowy dostawca zewnętrzny to nowy wiersz w rozdz. 2,
+   zmiana tekstu pola w Home i nowa akceptacja użytkowników.
 
-| Dostawca | Rola wobec Danaco | Co przetwarza (czynność) | Co zaakceptować | Wersja i data | Instrument przekazania poza EOG | Stan |
+## 2. Stan umów
+
+| Dostawca | Rola wobec Danaco | Co przetwarza (czynność) | Umowa przyjmowana przez użytkownika | Wersja i data | Instrument przekazania poza EOG | Stan |
 |---|---|---|---|---|---|---|
-| Anthropic PBC | podmiot przetwarzający | treść bieżącego zadania, wyniki narzędzi, historia rozmowy (CZ-6); treść SMS i ekranu, jeśli użytkownik je wyśle (CZ-16, CZ-17) | umowę powierzenia właściwą dla rodzaju konta, na którym działa silnik — patrz rozdz. 2 | — | do wpisania z umowy | **czeka na decyzję (D19)** |
-| Google (Cloud Speech-to-Text i Text-to-Speech) | podmiot przetwarzający | nagranie wypowiedzi i tekst czytany na głos (CZ-11), gdy na serwerze jest klucz Google Cloud | umowę powierzenia usług Google Cloud dla projektu, z którego pochodzi klucz (`dane/app/google-api-key`) | — | do wpisania z umowy (standardowe klauzule umowne albo decyzja o odpowiednim stopniu ochrony) | **czeka na decyzję (D19)** |
-| Stripe | podmiot przetwarzający przy obsłudze płatności | dane zakupu i rozliczenia planu (CZ-7) | umowę powierzenia Stripe w ramach umowy o świadczenie usług płatniczych na koncie wspólnym z danaco-lex.pl i e-kancelaria.app | — | do wpisania z umowy | **czeka na decyzję (D19)** |
-| Dostawca serwera (ns341156) | podmiot przetwarzający (hosting) | wszystkie dane zapisane na serwerze | umowę powierzenia w warunkach dostawcy serwera | — | nie dotyczy — serwer stoi we Francji ([LOKALIZACJA-SERWERA.md](LOKALIZACJA-SERWERA.md), trasa pakietów z 29.09.2026; nazwę centrum danych potwierdza właściciel, D42) | **czeka na decyzję (D19)** — dostawcy serwera nie wymieniają dziś ani rejestr, ani polityka |
-| Usługi powiadomień przeglądarek (np. Google, Mozilla, Apple, Microsoft) | odbiorca techniczny | adres punktu odbioru i zaszyfrowana treść powiadomienia (CZ-8) | nie dotyczy — usługę wybiera przeglądarka użytkownika | — | zależnie od przeglądarki | opis w rejestrze wystarcza (do potwierdzenia przez radcę) |
+| Anthropic PBC | podmiot przetwarzający | treść bieżącego zadania, wyniki narzędzi, historia rozmowy; treść SMS i ekranu, jeśli użytkownik je wyśle („szkice SMS”, „zawartość ekranu telefonu”) | rodzaj umowy dla silnika do oceny radcy prawnego (rozdz. 3); pole wyboru jej nie obejmuje | — | — | silnik bez zmian; umowa i instrument do oceny radcy |
+| Google (Cloud Speech-to-Text i Text-to-Speech) | podmiot przetwarzający | nagranie wypowiedzi i tekst czytany na głos, gdy na serwerze jest klucz Google Cloud | standardowa umowa powierzenia usług Google Cloud dla projektu, z którego pochodzi klucz | jak wyżej | jak wyżej (z umowy Google Cloud) | model przyjęty; pole w Home — do wdrożenia |
+| Stripe | podmiot przetwarzający przy obsłudze płatności | dane zakupu i rozliczenia planu (płatności prowadzi Nexus Home; Nexus nie rozmawia ze Stripe — umowa dotyczy platformy) | standardowa umowa powierzenia Stripe w ramach umowy o świadczenie usług płatniczych | jak wyżej | jak wyżej (z umowy Stripe) | model przyjęty; pole w Home — do wdrożenia |
+| OVH SAS (serwer ns341156 i strefy DNS) | podmiot przetwarzający (hosting) | wszystkie dane zapisane na serwerze; strefy DNS domen platformy (rekordy domen, nie treści użytkownika) | standardowa umowa powierzenia OVH w warunkach usługi serwera | jak wyżej | serwer: nie dotyczy — stoi we Francji ([LOKALIZACJA-SERWERA.md](LOKALIZACJA-SERWERA.md), trasa pakietów z 29.09.2026; nazwę centrum danych potwierdza właściciel) | model przyjęty; pole w Home — do wdrożenia |
+| Usługi powiadomień przeglądarek (np. Google, Mozilla, Apple, Microsoft) | odbiorca techniczny | adres punktu odbioru i zaszyfrowana treść powiadomienia | nie dotyczy — usługę wybiera przeglądarka użytkownika | — | zależnie od przeglądarki | opis w rejestrze wystarcza (do potwierdzenia przez radcę) |
 
-## 2. Silnik: rodzaj konta rozstrzyga o umowie
+Kolumny „Wersja i data” oraz „Instrument” uzupełnia się z umów dostawców po wdrożeniu pola wyboru w Nexus Home
+i po odczytaniu wersji obowiązującej w dniu uruchomienia; wtedy instrument trafia też do rejestru czynności i do
+polityki prywatności zamiast zdania ogólnego. Do tego czasu dokumenty nie podają wersji ani instrumentu.
+
+## 3. Silnik: rodzaj konta rozstrzyga o umowie
 
 Stan z 28.09.2026 (fakty, bez oceny): silnik pracuje na kilku kontach subskrypcyjnych z przełączaniem na kolejne
 konto po limicie (`backend/nexus/agent/konta.py`, tokeny w `claude-profil/oauth-tokeny/`, wydanie `755c39e`).
 Warunki kont subskrypcyjnych i warunki komercyjnego dostępu przez klucz API to różne umowy; od rodzaju konta
-zależy, czy obowiązuje umowa powierzenia i czy przekazane treści mogą posłużyć do rozwoju modeli. Rozstrzygnięcie
-należy do właściciela (D01 planu napraw; zadanie Z01 wykreślone 28.09.2026).
+zależy, czy obowiązuje umowa powierzenia i czy przekazane treści mogą posłużyć do rozwoju modeli. Silnik zostaje bez
+zmian (decyzja właściciela z 12.10.2026); rozstrzygnięcie, jaka umowa dotyczy silnika, należy do oceny radcy prawnego
+i nie jest częścią pola wyboru w Home.
 
-## 3. Decyzje właściciela (D19)
+## 4. Stan spraw pozostałych
 
-1. Akceptacja umów powierzenia z rozdz. 1 — kto akceptuje i kiedy; po akceptacji wpis wersji i daty.
-2. Powołanie inspektora ochrony danych albo zapis, dlaczego nie jest wymagany (art. 37 RODO).
-3. Ocena skutków dla ochrony danych (art. 35 RODO) — czy przeprowadzić dla pracy agenta na materiałach
-   użytkownika (CZ-5, CZ-6), wizerunku (CZ-14) i zawartości ekranu telefonu (CZ-17), i kto ją wykona.
+| Sprawa | Stan |
+|---|---|
+| Inspektor ochrony danych | Nie wyznaczono. Stan bez zmiany (rozstrzygnięcie właściciela z 12.10.2026): dokumenty nie twierdzą ani że inspektor jest, ani że nie jest wymagany. Kontakt w sprawach danych: support@danaco-nexus.pl |
+| Ocena skutków dla ochrony danych (art. 35 RODO) | Bez rozstrzygnięcia: czy przeprowadzić dla pracy agenta na materiałach użytkownika („praca agenta na materiałach”, „przekazanie treści do modelu”), wizerunku i zawartości ekranu telefonu, i kto ją wykona |
+| Umowa dla silnika (Anthropic) | Silnik bez zmian; rodzaj umowy do oceny radcy prawnego (rozdz. 3) |
+| Pole wyboru w Nexus Home | Do wdrożenia przez Nexus Home; Nexus potrzebuje od Home: tekstu pola z listą trzech dostawców (Google, Stripe, OVH), miejsca zapisu wersji i daty akceptacji oraz decyzji, czy Home udostępnia akceptację w odpowiedzi o dostępie konta (dziś Nexus jej nie odczytuje) |

@@ -1,4 +1,5 @@
-import { authRoutes, readCookie, SESSION_COOKIE } from '@nexus-mail/bff';
+import { authRoutes, readCookie } from '@nexus-mail/bff';
+import { COOKIES } from './cookies';
 import { proxyAdmin } from './admin-proxy';
 import { runtime } from './runtime';
 
@@ -17,7 +18,7 @@ export function admin(request: Request, path: string): Promise<Response> {
     oidc: auth.oidc,
     adminApiUrl,
     publicOrigin,
-    sessionId: readCookie(request.headers.get('cookie'), SESSION_COOKIE),
+    sessionId: readCookie(request.headers.get('cookie'), COOKIES.session),
     ...(fetch ? { fetch } : {}),
   });
 }

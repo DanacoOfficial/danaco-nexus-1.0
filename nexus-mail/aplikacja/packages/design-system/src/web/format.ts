@@ -42,3 +42,10 @@ export function personLabel(person: { name: string | null; email: string } | und
   if (!person) return '';
   return person.name?.trim() || person.email;
 }
+
+const EMAIL = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
+
+/** True for a plain address of the form local@domain.tld; display names and lists are rejected. */
+export function isEmailAddress(value: string): boolean {
+  return EMAIL.test(value.trim());
+}

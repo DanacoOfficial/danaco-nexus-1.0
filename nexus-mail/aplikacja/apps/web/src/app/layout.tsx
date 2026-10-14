@@ -1,32 +1,64 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { iconLinks } from '@nexus-mail/design-system/brand-server';
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
+import { ThemeBootScript } from '../components/theme-boot-script';
+import { localeFromLanguage } from '../i18n/messages';
 import './globals.css';
+
+/** First gradient stop of the mark "Głębia": the colour of the browser frame and of the pinned-tab icon (`web/head.html` of the brand set). */
+const BRAND_COLOR = '#0C7A7E';
+const DESCRIPTION = 'Poczta, kalendarz, zadania, kontakty i notatki ekosystemu Nexus.';
+
+/** Files the brand synchronization (`pnpm sync-brand`) places in `public`; a missing file is not linked. */
+const present = (path: string) => existsSync(join(process.cwd(), 'public', path));
+
+const publicUrl = process.env['PUBLIC_URL'];
 
 export const metadata: Metadata = {
   title: 'Nexus Mail',
-  description: 'Poczta, kalendarz, zadania, kontakty i notatki ekosystemu Nexus.',
-  icons: { icon: '/icons/favicon.svg', apple: '/icons/apple-touch-icon.png' },
+  description: DESCRIPTION,
+  ...(publicUrl ? { metadataBase: new URL(publicUrl) } : {}),
+  icons: {
+    ...iconLinks(''),
+    ...(present('icons/safari-pinned-tab.svg')
+      ? { other: [{ rel: 'mask-icon', url: '/icons/safari-pinned-tab.svg', color: BRAND_COLOR }] }
+      : {}),
+  },
   manifest: '/manifest.webmanifest',
   referrer: 'no-referrer',
+  ...(present('brand/og-image.png')
+    ? {
+        openGraph: {
+          type: 'website',
+          siteName: 'Nexus Mail',
+          title: 'Nexus Mail',
+          description: DESCRIPTION,
+          images: [{ url: '/brand/og-image.png', width: 1200, height: 630, alt: 'Nexus Mail' }],
+        },
+        twitter: { card: 'summary_large_image', title: 'Nexus Mail', description: DESCRIPTION, images: ['/brand/og-image.png'] },
+      }
+    : {}),
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F9FAFE' },
+    { media: '(prefers-color-scheme: light)', color: BRAND_COLOR },
     { media: '(prefers-color-scheme: dark)', color: '#0D0F17' },
   ],
 };
 
-/** The theme is chosen before paint from the stored preference, so there is no flash of the wrong theme. */
-const THEME_SCRIPT = `try{var t=localStorage.getItem('nm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}`;
-
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const nonce = (await headers()).get('x-nonce') ?? undefined;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get('x-nonce') ?? undefined;
+  // Browser language first; the webmail sets the chosen one once the settings are read.
+  const lang = localeFromLanguage(requestHeaders.get('accept-language'));
   return (
-    <html lang="pl" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <head>
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <ThemeBootScript nonce={nonce} />
       </head>
       <body>{children}</body>
     </html>

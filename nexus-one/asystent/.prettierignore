@@ -1,7 +1,0 @@
-dist
-coverage
-pnpm-lock.yaml
-apps/api/drizzle/meta
-apps/portal/test-results
-# Generated contract, compared byte for byte by the contract test.
-apps/api/openapi.json

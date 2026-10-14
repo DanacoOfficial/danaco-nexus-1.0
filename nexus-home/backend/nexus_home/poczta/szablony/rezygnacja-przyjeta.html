@@ -1,0 +1,8 @@
+{% extends "_uklad.html" %}
+{% from "_makra.html" import powitanie, akapit, mocno, przycisk, drobne %}
+{% block temat %}Rezygnacja z planu {{ nazwa_planu }} przyjęta{% endblock %}
+{% block podglad %}Plan działa do końca opłaconego okresu i się nie odnowi.{% endblock %}
+{% block kategoria %}PLAN I PŁATNOŚCI{% endblock %}
+{% block tytul %}Rezygnacja przyjęta{% endblock %}
+{% block tresc %}{{ powitanie(imie) }}{% call akapit() %}Przyjęliśmy rezygnację z planu {{ mocno(nazwa_planu) }}. Plan działa{% if do_kiedy %} do {{ mocno(do_kiedy) }}{% else %} do końca opłaconego okresu{% endif %} i nie odnowi się, a kolejnej opłaty nie pobierzemy.{% endcall %}{% call akapit() %}Po tym terminie konto wróci na plan Nexus Free. Zmienisz zdanie przed końcem okresu? Plan wznowisz w portalu rozliczeniowym na stronie Plan i płatności.{% endcall %}{{ przycisk(link_planow, "Plan i płatności") }}{% call drobne() %}Jeśli rezygnacja to pomyłka albo nie pochodzi od Ciebie, napisz na {{ email_pomocy }}.{% endcall %}{% endblock %}
+{% block powod %}Ta wiadomość trafiła na adres {{ email }}, bo na koncie w Danaco Nexus przypisanym do tego adresu złożono rezygnację z planu. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.{% endblock %}

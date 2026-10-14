@@ -20,7 +20,8 @@ from nexus import zaznaczenia
 from nexus.api.auth import require_session
 from nexus.tools.programy import _nazwa_wejscia
 from nexus.tools.zaznaczanie import MODEL_SAM3, WATKI_SAM3
-from nexus.tworczy.zadania import job_registry, start_tool_job
+from nexus.tworczy import zadania
+from nexus.tworczy.zadania import start_tool_job
 
 router = APIRouter(tags=["wycinanie"], dependencies=[Depends(require_session)])
 
@@ -106,15 +107,14 @@ async def maska(payload: ZadanieMaski, request: Request) -> dict[str, Any]:
         "zwroc": zwroc,
         "limit_s": 1800 if payload.film else 300,
     }
-    job = await start_tool_job(request, "run_program", arguments, [payload.file_id])
-    return job.payload()
+    return await start_tool_job(request, "run_program", arguments, [payload.file_id])
 
 
 @router.get("/api/wycinanie/zadania/{job_id}")
 async def stan_zadania(job_id: str, request: Request) -> dict[str, Any]:
-    return job_registry(request.app).get(job_id, (await require_session(request)).owner_id).payload()
+    return await zadania.stan_zadania(request, job_id)
 
 
 @router.delete("/api/wycinanie/zadania/{job_id}")
 async def anuluj_zadanie(job_id: str, request: Request) -> dict[str, Any]:
-    return job_registry(request.app).cancel(job_id, (await require_session(request)).owner_id).payload()
+    return await zadania.anuluj_zadanie(request, job_id)

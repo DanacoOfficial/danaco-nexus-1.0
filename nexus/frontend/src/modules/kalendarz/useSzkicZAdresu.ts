@@ -1,0 +1,24 @@
+import { useEffect, useRef } from "react";
+
+import type { CalendarInfo } from "./api";
+import { adresBezSzkicu, szkicZAdresu, type SzkicWydarzenia } from "./szkic";
+
+// Raz po poznaniu kalendarzy konta: szkic z adresu (?nowe=1) otwiera formularz, a parametry znikają z adresu,
+// żeby odświeżenie strony nie otwierało go ponownie. Bez kalendarza do zapisu użytkownik dostaje komunikat.
+export function useSzkicZAdresu(
+  calendars: CalendarInfo[] | null,
+  otworz: (szkic: SzkicWydarzenia) => void,
+  powiadom: (tekst: string) => void,
+): void {
+  const sprawdzony = useRef(false);
+  useEffect(() => {
+    if (sprawdzony.current || calendars === null) return;
+    sprawdzony.current = true;
+    const szkic = szkicZAdresu(window.location.search);
+    if (!szkic) return;
+    const { pathname, search, hash } = window.location;
+    window.history.replaceState(window.history.state, "", adresBezSzkicu(pathname, search, hash));
+    if (calendars.some((calendar) => calendar.writable)) otworz(szkic);
+    else powiadom("Nie można dodać wydarzenia: kalendarz nie jest dostępny do zapisu.");
+  }, [calendars, otworz, powiadom]);
+}

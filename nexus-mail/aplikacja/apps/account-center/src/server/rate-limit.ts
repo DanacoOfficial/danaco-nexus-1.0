@@ -1,7 +1,8 @@
-/** Counter store; Valkey (`ioredis`) in production, a map in tests. */
 export interface Counters {
   incr(key: string): Promise<number>;
   expire(key: string, seconds: number): Promise<unknown>;
+  /** Seconds left of the key's window; the store (Valkey) provides it, a test store may leave it out. */
+  ttl?(key: string): Promise<number>;
 }
 
 export interface Limit {
@@ -10,19 +11,28 @@ export interface Limit {
   windowSeconds: number;
 }
 
-/** Daily limits of mailbox creation (F6): per network address and per signed-in person's browser session. */
-export const CREATE_LIMITS = {
-  ip: { name: 'create:ip', points: 10, windowSeconds: 86_400 },
-  session: { name: 'create:session', points: 3, windowSeconds: 86_400 },
+/**
+ * Limits of the checks that make the platform look up a person's DNS: adding a domain and verifying it. They
+ * protect the platform from abuse; they are no limit of using mail (ADR-0107).
+ */
+export const ATTEMPT_LIMITS = {
+  domain: { name: 'domain:session', points: 30, windowSeconds: 3_600 },
 } satisfies Record<string, Limit>;
 
-/**
- * Fixed-window counter: true while the key has points left in the current window, which starts with
- * the first hit.
- */
-export async function consume(counters: Counters, limit: Limit, key: string): Promise<boolean> {
+export interface Attempt {
+  allowed: boolean;
+  /** Seconds until the window of the exhausted limit ends; zero while attempts are left. */
+  retryAfterSeconds: number;
+}
+
+/** Fixed-window counter: counts one hit; the window starts with the first hit. */
+export async function attempt(counters: Counters, limit: Limit, key: string): Promise<Attempt> {
   const storageKey = `nexus-account-center:limit:${limit.name}:${key}`;
   const used = await counters.incr(storageKey);
   if (used === 1) await counters.expire(storageKey, limit.windowSeconds);
-  return used <= limit.points;
+  if (used <= limit.points) return { allowed: true, retryAfterSeconds: 0 };
+  const left = counters.ttl ? await counters.ttl(storageKey) : limit.windowSeconds;
+  // A key without an expiry (the first hit stopped between the count and the expiry) would block for ever.
+  if (left === -1) await counters.expire(storageKey, limit.windowSeconds);
+  return { allowed: false, retryAfterSeconds: left > 0 ? left : limit.windowSeconds };
 }

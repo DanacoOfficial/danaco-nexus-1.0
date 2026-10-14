@@ -3,7 +3,8 @@ import { ApiBearerAuth, ApiExcludeController, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { JWK } from 'jose';
 import { DomainProblem } from '../problem.js';
-import { HomeToken, Subject, UserTokenGuard } from '../service-auth.js';
+import { RATE_RULES, RequestLimiter } from '../rate-limit/request-limiter.js';
+import { HomeToken, SessionId, Subject, UserTokenGuard } from '../service-auth.js';
 import { type MailToken, MailTokensService } from './mail-tokens.service.js';
 
 /** Issuer documents Stalwart's OIDC directory reads at start-up and on every settings reload. */
@@ -41,16 +42,22 @@ export class MailTokenIssuerController {
 @UseGuards(UserTokenGuard)
 @Controller('v1/me/mail-token')
 export class MyMailTokenController {
-  constructor(private readonly tokens: MailTokensService) {}
+  constructor(
+    private readonly tokens: MailTokensService,
+    private readonly limiter: RequestLimiter,
+  ) {}
 
   @Post()
   @HttpCode(200)
   issue(
     @Subject() subject: string,
     @HomeToken() homeToken: string,
+    @SessionId() sessionId: string | null,
     @Res({ passthrough: true }) response: Response,
   ): Promise<MailToken> {
     response.setHeader('cache-control', 'no-store');
-    return this.tokens.issue(subject, homeToken);
+    // Every exchange asks Nexus Home, so it has a limit of its own next to the general one of the person.
+    this.limiter.take(RATE_RULES.mailToken, subject);
+    return this.tokens.issue(subject, homeToken, sessionId);
   }
 }

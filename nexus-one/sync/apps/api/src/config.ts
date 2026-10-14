@@ -51,6 +51,14 @@ export const accountEnvSchema = z.object({
   NEXUS_ONE_SYNC_SEKRET: optionalSecret,
   /** File holding NEXUS_ONE_SYNC_SEKRET (a mounted secret); read at start when the variable is unset. */
   NEXUS_ONE_SYNC_SEKRET_FILE: z.string().min(1).optional(),
+  /**
+   * Secret Nexus Home sends in X-Nexus-Sekret with the account events (`POST /wewnetrzne/zdarzenia-konta`):
+   * a separate secret of this application, not the one of the other internal calls. Without it the
+   * endpoint rejects every call.
+   */
+  ZDARZENIA_KONTA_SEKRET: optionalSecret,
+  /** File holding ZDARZENIA_KONTA_SEKRET (a mounted secret); read at start when the variable is unset. */
+  ZDARZENIA_KONTA_SEKRET_FILE: z.string().min(1).optional(),
   /** Port of the separate Sync entry point (ADR-0012). */
   SYNC_PORT: z.coerce.number().int().min(1).max(65535).default(8081),
 });
@@ -72,6 +80,12 @@ export function loadAccountConfig(
     config.NEXUS_ONE_SYNC_SEKRET = readSecretFile(
       config.NEXUS_ONE_SYNC_SEKRET_FILE,
       'NEXUS_ONE_SYNC_SEKRET_FILE',
+    );
+  }
+  if (config.ZDARZENIA_KONTA_SEKRET_FILE && !config.ZDARZENIA_KONTA_SEKRET) {
+    config.ZDARZENIA_KONTA_SEKRET = readSecretFile(
+      config.ZDARZENIA_KONTA_SEKRET_FILE,
+      'ZDARZENIA_KONTA_SEKRET_FILE',
     );
   }
   if (config.NEXUS_HOME_APP_KEY_FILE && !config.NEXUS_HOME_APP_KEY) {

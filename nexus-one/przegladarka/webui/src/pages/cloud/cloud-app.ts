@@ -18,6 +18,10 @@ import {
 } from '../../nexus-cloud.js';
 import { defineElement, pageBridge } from '../../page.js';
 import { authorizedFetch, ServiceError } from '../../services.js';
+import { brandMark } from '../../brand-mark.js';
+import { fileBadge } from '../../ui/file-badge.js';
+import { icon } from '../../ui/icons.js';
+import '../../ui/pane.css';
 
 const ERRORS: Record<string, StringKey> = {
   network_error: 'offline',
@@ -503,38 +507,6 @@ export class NexusCloudApp extends LitElement {
     }
   }
 
-  /**
-   * Backs up the profile's Nexus data (collections with notes, workspaces, theme and profile kind)
-   * as a JSON file in the open folder. Bookmarks, passwords and history are kept by Sync.
-   */
-  async backupProfile(now = new Date()) {
-    try {
-      const [collections, workspaces, darkVariant, profileKind] = await Promise.all([
-        this.bridge.listCollections(),
-        this.bridge.listWorkspaces(),
-        this.bridge.getDarkVariant(),
-        this.bridge.getProfileKind(),
-      ]);
-      const backup = {
-        format: 'nexus-one-profile-backup',
-        version: 1,
-        createdAt: now.toISOString(),
-        profileKind,
-        darkVariant,
-        collections,
-        workspaces,
-      };
-      const stamp = now.toISOString().slice(0, 19).replace(/[:T]/g, '-');
-      await this.upload([
-        new File([JSON.stringify(backup, null, 2)], `nexus-one-backup-${stamp}.json`, {
-          type: 'application/json',
-        }),
-      ]);
-    } catch (error) {
-      this.fail(error);
-    }
-  }
-
   async upload(files: FileList | File[] | null) {
     if (!files?.length) return;
     this.clearError();
@@ -560,8 +532,11 @@ export class NexusCloudApp extends LitElement {
         : html`<nx-spinner label=${t('loading')}></nx-spinner>`;
     }
     if (!this.config.signedIn) {
-      return html`<section class="panel">
-        <h1 class="panel__title">${t('cloudTitle')}</h1>
+      return html`<section class="pane">
+        <header class="pane-head">
+          ${brandMark('cloud-mark')}
+          <h1 class="pane-title">${t('cloudTitle')}</h1>
+        </header>
         <p>${t('signedOut')}</p>
         <nx-button variant="primary" @click=${() => void this.bridge.startSignIn()}
           >${t('signIn')}</nx-button
@@ -570,8 +545,11 @@ export class NexusCloudApp extends LitElement {
     }
     const folder = this.path === '/' ? t('cloudTitle') : this.path.split('/').at(-1);
     const entries = this.favorites ?? this.results ?? this.items;
-    return html`<section class="panel">
-        <h1 class="panel__title">${folder}</h1>
+    return html`<section class="pane">
+        <header class="pane-head">
+          ${brandMark('cloud-mark')}
+          <h1 class="pane-title">${folder}</h1>
+        </header>
         <nx-text-field
           type="search"
           label=${t('cloudSearch')}
@@ -601,13 +579,6 @@ export class NexusCloudApp extends LitElement {
             variant="secondary"
             @click=${() => (this.creatingFolder = !this.creatingFolder)}
             >${t('cloudNewFolder')}</nx-button
-          >
-          <nx-button
-            size="sm"
-            variant="secondary"
-            ?disabled=${!!this.uploading}
-            @click=${() => void this.backupProfile()}
-            >${t('cloudBackup')}</nx-button
           >
           <nx-button
             size="sm"
@@ -700,10 +671,17 @@ export class NexusCloudApp extends LitElement {
   }
 
   private renderEntry(entry: CloudEntry) {
+    const badge = fileBadge(entry.name);
     return html`<li class="item">
+      <span
+        class="item__icon"
+        style="--pane-tile: ${entry.type === 'folder' ? 'var(--nexus-laguna-indigo)' : badge.colour}"
+        aria-hidden="true"
+        >${entry.type === 'folder' ? icon('collection') : badge.label}</span
+      >
       <div class="item__main">
         <button class="link-button item__title" @click=${() => void this.open(entry)}>
-          ${entry.type === 'folder' ? '📁' : '📄'} ${entry.name}
+          ${entry.name}
           ${entry.favorite ? html`<span class="item__favorite" aria-label=${t('cloudFavorites')}>★</span>` : nothing}
         </button>
         ${

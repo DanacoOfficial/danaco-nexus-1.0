@@ -22,7 +22,7 @@ from nexus.config import Settings
 from nexus.db import Database, StoredFile, utcnow
 from nexus.mail import MAX_LIST, MailClient, MailConfig
 from nexus.skrzynki.model import Skrzynka
-from nexus.storage import FileStorage
+from nexus.storage import create_storage
 
 POCHODZENIE = "skrzynka"
 _ZNAKI_NAZWY = re.compile(r"[^\w.\- ]+")
@@ -76,7 +76,7 @@ async def eksportuj(
         cel = katalog / "archiwum.zip"
         liczba = await asyncio.to_thread(archiwum_skrzynki, konto, cel, settings.poczta_timeout_s)
         nazwa = f"Poczta {skrzynka.adres} {utcnow():%Y-%m-%d}.zip"
-        magazyn = FileStorage(settings.files_dir)
+        magazyn = create_storage(settings)
         plik_id, sciezka, rozmiar, skrot = await asyncio.to_thread(magazyn.import_file, cel, nazwa)
     finally:
         shutil.rmtree(katalog, ignore_errors=True)

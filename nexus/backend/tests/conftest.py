@@ -228,6 +228,14 @@ def pytest_configure(config: pytest.Config) -> None:
     # Domyślny occ to prawdziwy skrypt Nextcloud serwera — test nie może zakładać ani
     # usuwać kont w produkcyjnej chmurze. Testy podają własną atrapę occ wprost.
     os.environ["NEXUS_CHMURA_OCC"] = "/nie-istnieje/occ.sh"
+    # Maszyna testowa nie musi mieć programów narzędzi na ścieżce; gotowość procesu roboczego sprawdza
+    # osobny test (``test_gotowosc_procesu_roboczego.py``), który włącza wymóg wprost.
+    os.environ.setdefault("NEXUS_WORKER_WYMAGA_PROGRAMOW", "0")
+    # Izolacja narzędzi jest domyślnie włączona i wymaga działającego bwrap;
+    # testy narzędzi uruchamiają
+    # programy bezpośrednio, a izolację włączają wprost
+    # (``test_narzedzia_limity.py``, ``test_izolacja_narzedzi.py``).
+    os.environ.setdefault("NEXUS_NARZEDZIA_IZOLACJA", "wylaczona")
 
 
 # Ustawienia produkcyjne (np. z .env serwera), które zmieniają zachowanie aplikacji
@@ -245,8 +253,9 @@ PRODUCTION_ONLY_SETTINGS = (
     "NEXUS_PRACA_DIR",
     "NEXUS_CACHE_DIR",
     "NEXUS_POBIERANIE_DIR",
-    # /pobierz z klientów wersji (Z53) — test przełącznika włącza go sam.
+    # /pobierz z klientów wersji — test przełącznika włącza go sam.
     "NEXUS_POBIERANIE_Z_WYDANIA",
+    "NEXUS_ASSETLINKS_PLIK",
 )
 
 
@@ -295,6 +304,14 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     """Testy nie zależą od ustawień produkcyjnych obecnych w środowisku."""
     for name in PRODUCTION_ONLY_SETTINGS:
         monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _atrapa_code_cli(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> None:
+    """Miejsca Code CLI funkcji pomocniczych z atrapy: testy nie zależą od konfiguracji złożonej serwera."""
+    from code_cli_atrapa import zapisz_atrape
+
+    monkeypatch.setenv("NEXUS_CODE_CLI", str(zapisz_atrape(tmp_path_factory.mktemp("code-cli"))))
 
 
 @pytest.fixture(autouse=True)

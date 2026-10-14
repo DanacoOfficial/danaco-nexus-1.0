@@ -1,4 +1,4 @@
-"""Pliki przykładowe witryny (karty 6.4 i 6.9): każdy odnośnik ``/przyklady/…`` w treściach portalu
+"""Pliki przykładowe witryny: każdy odnośnik ``/przyklady/…`` w treściach portalu
 i w komponentach strony produktu wskazuje istniejący plik do 300 kB; cztery strony zastosowań
 mają przykład i wstęp 80–120 słów."""
 

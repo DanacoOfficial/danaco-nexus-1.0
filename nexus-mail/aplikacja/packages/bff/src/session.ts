@@ -1,6 +1,9 @@
 import { open, randomToken, seal, sessionKey } from './crypto.js';
 import type { MailGrant, MailTokenExchange } from './mail-token.js';
-import type { OidcClient, TokenResponse } from './oidc.js';
+import { type OidcClient, OidcError, type TokenResponse } from './oidc.js';
+
+/** OAuth refusals (RFC 6749 §5.2) that end a session. */
+const GRANT_REFUSALS = new Set(['invalid_grant', 'invalid_client', 'unauthorized_client', 'invalid_request']);
 
 /** Minimal key-value contract; Valkey in production (`ioredis`), a map in tests. */
 export interface KeyValue {
@@ -63,9 +66,19 @@ export class SessionStore {
     return id;
   }
 
+  /** Seconds left of the lifetime counted from sign-in. */
+  private remainingSeconds(data: SessionData): number {
+    return this.ttlSeconds - Math.floor((this.now() - data.createdAt) / 1000);
+  }
+
   private async save(id: string, data: SessionData): Promise<void> {
     const storageKey = sessionKey(id);
-    await this.kv.set(storageKey, seal(this.key, JSON.stringify(data), storageKey), 'EX', this.ttlSeconds);
+    const remaining = this.remainingSeconds(data);
+    if (remaining <= 0) {
+      await this.kv.del(storageKey);
+      throw new SessionExpiredError();
+    }
+    await this.kv.set(storageKey, seal(this.key, JSON.stringify(data), storageKey), 'EX', remaining);
   }
 
   async get(id: string | undefined): Promise<SessionData | null> {
@@ -73,13 +86,19 @@ export class SessionStore {
     const storageKey = sessionKey(id);
     const sealed = await this.kv.get(storageKey);
     if (!sealed) return null;
+    let data: SessionData;
     try {
-      return JSON.parse(open(this.key, sealed, storageKey)) as SessionData;
+      data = JSON.parse(open(this.key, sealed, storageKey)) as SessionData;
     } catch {
       // A record encrypted with a retired key or tampered with is treated as signed out.
       await this.kv.del(storageKey);
       return null;
     }
+    if (this.remainingSeconds(data) <= 0) {
+      await this.kv.del(storageKey);
+      return null;
+    }
+    return data;
   }
 
   async destroy(id: string): Promise<void> {
@@ -164,7 +183,8 @@ export class SessionStore {
     let tokens: TokenResponse;
     try {
       tokens = await oidc.refresh(session.refreshToken);
-    } catch {
+    } catch (error) {
+      if (!(error instanceof OidcError) || !GRANT_REFUSALS.has(error.code)) throw error;
       await this.destroy(id);
       throw new SessionExpiredError();
     }

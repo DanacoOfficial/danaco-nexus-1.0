@@ -16,14 +16,14 @@ from nexus import uklad
             "p/environments/production/nexus/data",
             "produkcja",
             "p/environments/production/nexus/config",
-            "p/environments/production/nexus/app",
+            "p/environments/production/nexus/current",
             "p/environments/staging/nexus",
         ),
         (
             "p/environments/staging/nexus/data",
             "przedsionek",
             "p/environments/staging/nexus/config",
-            "p/environments/staging/nexus/app",
+            "p/environments/staging/nexus/current",
             "p/environments/production/nexus",
         ),
         (
@@ -65,6 +65,27 @@ def test_zmienna_nadpisuje_katalog_konfiguracji(monkeypatch: pytest.MonkeyPatch,
     assert uklad.katalog_konfiguracji("p/environments/production/nexus/data") == tmp_path / "sekrety"
 
 
+@pytest.mark.parametrize(
+    ("dane", "sekrety"),
+    [
+        ("p/environments/production/nexus/data", "/etc/danaco/secrets/danaco-nexus-1.0/nexus/production"),
+        ("p/environments/staging/nexus/data", "/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging"),
+        # Poprzedni układ i katalog poza układem etapów: sekrety zostają w konfiguracji.
+        ("p/nexus/produkcja/dane", "p/nexus/produkcja/konfiguracja"),
+        ("dane/app", "dane/konfiguracja"),
+    ],
+)
+def test_katalog_sekretow_etapu(dane: str, sekrety: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("NEXUS_KONFIGURACJA_DIR", raising=False)
+    monkeypatch.delenv("NEXUS_SEKRETY_DIR", raising=False)
+    assert uklad.katalog_sekretow(Path(dane)) == Path(sekrety)
+
+
+def test_zmienna_nadpisuje_korzen_sekretow(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("NEXUS_SEKRETY_DIR", str(tmp_path / "sekrety"))
+    assert uklad.katalog_sekretow("p/environments/staging/nexus/data") == tmp_path / "sekrety" / "staging"
+
+
 def test_uklad_projektu_ma_pierwszenstwo_przed_poprzednim(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -81,15 +102,15 @@ def test_uklad_projektu_ma_pierwszenstwo_przed_poprzednim(
     (tmp_path / "environments" / "production" / "nexus").mkdir(parents=True)
     (tmp_path / "releases" / "nexus").mkdir(parents=True)
     (tmp_path / "repositories" / "danaco-nexus-1.0" / "platforma").mkdir(parents=True)
-    assert uklad.dowiazanie_produkcji() == tmp_path / "environments" / "production" / "nexus" / "app"
+    assert uklad.dowiazanie_produkcji() == tmp_path / "environments" / "production" / "nexus" / "current"
     assert uklad.magazyn_wersji_produkcji() == tmp_path / "releases" / "nexus"
     assert uklad.katalog_platformy() == tmp_path / "repositories" / "danaco-nexus-1.0" / "platforma"
 
 
 def test_dowiazania_etapow_obu_ukladow(tmp_path: Path) -> None:
     assert uklad.dowiazania_etapow(tmp_path / "releases" / "nexus") == (
-        ("produkcja", tmp_path / "environments" / "production" / "nexus" / "app"),
-        ("przedsionek", tmp_path / "environments" / "staging" / "nexus" / "app"),
+        ("produkcja", tmp_path / "environments" / "production" / "nexus" / "current"),
+        ("przedsionek", tmp_path / "environments" / "staging" / "nexus" / "current"),
     )
     assert uklad.dowiazania_etapow(tmp_path / "nexus" / "wersje") == (
         ("produkcja", tmp_path / "nexus" / "produkcja" / "biezaca"),

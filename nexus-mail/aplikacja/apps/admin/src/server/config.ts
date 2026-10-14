@@ -7,6 +7,7 @@ export const AdminConfigSchema = z.object({
   PUBLIC_URL: z.url(),
   /** Issuer of Nexus Home (accounts), for example `https://danaco-nexus.pl`. */
   HOME_ISSUER: z.url(),
+  HOME_ACCOUNT_URL: z.url().optional(),
   OIDC_CLIENT_ID: z.string().min(1).default('nexus-mail-admin'),
   /** Base URL of `admin-api` (nexus-mail-admin). */
   ADMIN_API_URL: z.url(),
