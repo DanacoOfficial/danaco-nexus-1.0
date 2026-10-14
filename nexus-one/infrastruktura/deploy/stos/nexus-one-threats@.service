@@ -1,0 +1,8 @@
+[Unit]
+Description=Nexus One — odświeżenie listy zagrożeń etapu %i (ADR-0044)
+Requires=nexus-one@%i.service
+After=nexus-one@%i.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash -c 'e=staging; [ "$$1" != produkcja ] || e=production; exec /usr/bin/bash "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/$$e/nexus-one/current/infrastruktura/deploy/stos/stack.sh" "$$1" threats' nexus-one %i
