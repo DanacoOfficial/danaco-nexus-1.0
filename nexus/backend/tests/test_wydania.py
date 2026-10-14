@@ -1038,13 +1038,18 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
         'echo "vulture $* (w $(basename "$PWD"))" >> "$DZIENNIK_ATRAP"\nexit "${ATRAPA_VULTURE_KOD:-0}"\n',
     )
     _atrapa(repo / ".venv" / "bin", "ruff", 'echo "ruff $*" >> "$DZIENNIK_ATRAP"\n')
-    # Klienci natywni: prawdziwy klienci.sh, atrapa budowy rozszerzenia; bez certyfikatu
-    # i klucza pulpit i Android są pomijane.
+    # Klienci natywni: prawdziwy klienci.sh, atrapy budowy rozszerzenia i pulpitu; bez certyfikatu
+    # instalator pulpitu powstaje bez podpisu, a bez klucza Android jest pomijany.
     _atrapa(
         repo / "extension",
         "buduj.sh",
         'echo "rozszerzenie $NEXUS_WERSJA" >> "$DZIENNIK_ATRAP"\nmkdir -p "$1"\n'
         'printf zip > "$1/nexus-rozszerzenie.zip"\n',
+    )
+    instalator = tmp_path / "Nexus-Desktop-Setup.exe"
+    instalator.write_bytes(b"MZ bez podpisu")
+    _atrapa(
+        repo / "desktop", "buduj.sh", f'echo "pulpit $NEXUS_WERSJA" >> "$DZIENNIK_ATRAP"\necho {instalator}\n'
     )
     aplikacja = _aplikacja(tmp_path, [])
     env = _srodowisko(tmp_path, aplikacja, NEXUS_WYDANIE_KLIENCI="1", NEXUS_PATH_USLUGI=os.environ["PATH"])
