@@ -46,6 +46,10 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/konto", tags=["konto"])
 
 
+# Stała poza klasą: pole `captcha` modelu przesłania w treści klasy moduł o tej samej nazwie.
+MAKS_ODPOWIEDZ_CAPTCHA = captcha.MAKS_ODPOWIEDZ
+
+
 class Rejestracja(BaseModel):
     # Przy ustawionej domenie kont (``poczta_domena_kont``) konto dostaje adres ``<nazwa>@<domena>``: umowa
     # ``konta`` podaje pełny ``adres``; formularz wysyła samą ``nazwa``. ``email`` obowiązuje bez domeny kont
@@ -64,9 +68,9 @@ class Rejestracja(BaseModel):
     # Akceptacja regulaminu i polityki prywatności; bez niej konto nie powstaje.
     zgoda: bool = False
     # Odpowiedź captcha Cloudflare Turnstile; wymagana, gdy etap ma ustawiony klucz witryny.
-    captcha: str = Field("", max_length=captcha.MAKS_ODPOWIEDZ)
+    captcha: str = Field("", max_length=MAKS_ODPOWIEDZ_CAPTCHA)
     # To samo pole pod nazwą z umowy ``konta`` (``captchaToken``).
-    captchaToken: str = Field("", max_length=captcha.MAKS_ODPOWIEDZ)  # noqa: N815
+    captchaToken: str = Field("", max_length=MAKS_ODPOWIEDZ_CAPTCHA)  # noqa: N815
     # Adres powrotu po rejestracji: ścieżka witryny albo adres aplikacji z ``powrot_dozwolone``.
     next: str = Field("", max_length=500)
 
