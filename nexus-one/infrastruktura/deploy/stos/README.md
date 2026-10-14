@@ -25,8 +25,8 @@ Właściciel i administrator usług na serwerze `danaco-nexus` (wydanie, cofnię
 | `compose.yaml` | definicja stosu: `postgres` (postgres:18-alpine), `valkey` (valkey/valkey:8-alpine), `account-api` (port 8990), `account-sync` (8991), `update-server` (8992) | człowiek | tak |
 | `stack.sh` | uruchomienie stosu: `stack.sh <etap> up\|stop\|down\|threats\|ps\|config` | człowiek | tak |
 | `produkcja.env`, `przedsionek.env` | ustawienia publiczne etapu (porty, wystawca, katalog danych) | człowiek | tak |
-| `nexus-one@.service` | jednostka systemd stosu etapu (`Type=oneshot`) | człowiek | tak |
-| `nexus-one-threats@.service`, `nexus-one-threats@.timer` | dobowa aktualizacja listy zagrożeń (03:20) | człowiek | tak |
+| `danaco-nexus-one@.service` | jednostka systemd stosu etapu (`Type=oneshot`) | człowiek | tak |
+| `danaco-nexus-one-threats@.service`, `danaco-nexus-one-threats@.timer` | dobowa aktualizacja listy zagrożeń (03:20) | człowiek | tak |
 | `obrazy.env`, `obrazy.id` | obrazy wersji i ich identyfikatory; powstają w wersji wydania, nie w repozytorium | skrypty wydań | nie |
 
 ## 1. Etapy i adresy
@@ -61,7 +61,7 @@ Konto budujące musi mieć dostęp do Dockera (grupa `docker`).
 Kontenery `account-api` i `account-sync` mają kontrolę zdrowia (`/health/ready`, co 30 s), tak jak `postgres`, `valkey` i `update-server` (w jego obrazie); niezdrowy kontener widać w `docker ps` i w sondach
 platformy. Jednostka `Type=oneshot` nie zmienia stanu po upadku kontenera, więc alarm o niedziałającym adresie wysyła platforma (`danaco-sondy`).
 
-Jednostka `nexus-one@<etap>` uruchamia `stack.sh` z wersji, na którą wskazuje etap (`produkcja/biezaca`, `przedsionek/wersja`). Promocja (`wypchnij.sh`) i cofnięcie (`cofnij.sh`) przestawiają dowiązanie
+Jednostka `danaco-nexus-one@<etap>` uruchamia `stack.sh` z wersji, na którą wskazuje etap (`produkcja/biezaca`, `przedsionek/wersja`). Promocja (`wypchnij.sh`) i cofnięcie (`cofnij.sh`) przestawiają dowiązanie
 i restartują jednostkę, więc zmiana obrazów etapu to zawsze zmiana wersji. Projekt compose: `nexus-one-<etap>`, kontenery `nexus-one-<etap>-<usługa>-1`.
 
 Test dymny po restarcie (`dym.sh nexus-one <etap>`): `/health/ready` konta i Sync (baza i Valkey), `/healthz` serwera aktualizacji, klucze `/.well-known/jwks.json`, kontenery na obrazach wersji, a gdy istnieje plik
@@ -84,7 +84,7 @@ Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-one/{budow
 
 | Co | Gdzie |
 |---|---|
-| jednostki | `nexus-one@.service`, `nexus-one-threats@.service`, `nexus-one-threats@.timer` z tego katalogu w `/etc/systemd/system` (`sudo install -m 0644`), włączone `nexus-one@<etap>` i `nexus-one-threats@<etap>.timer` (lista zagrożeń codziennie o 03:20) |
+| jednostki | `danaco-nexus-one@.service`, `danaco-nexus-one-threats@.service`, `danaco-nexus-one-threats@.timer` z tego katalogu w `/etc/systemd/system` (`sudo install -m 0644`), włączone `danaco-nexus-one@<etap>` i `danaco-nexus-one-threats@<etap>.timer` (lista zagrożeń codziennie o 03:20) |
 | kontrola Chromium (nie jest etapem) | jednostki `nexus-one-chromium.service` i `nexus-one-chromium.timer` należą do platformy: szablony w `platforma/jednostki/szablony/` repozytorium `danaco-nexus-1.0` (konto bez uprawnień administratora, `OnFailure=` z alarmem, skrypt z ustalonej ścieżki repozytorium przeglądarki), instalacja `platforma/jednostki/instaluj.sh`, potem włączony tylko timer. Dwa razy na dobę (06:10 i 18:10) uruchamia `przegladarka/scripts/update-chromium.py check`. Wyjście 10 (są nowsze wydania, żaden termin nie minął) to wpis w dzienniku, wyjście 11 (termin minął: 7 dni dla nowej wersji głównej, 48 godzin dla łatek bezpieczeństwa) kończy jednostkę błędem i uruchamia alarm. Szablony czekają w gałęzi `brama-niezawodnosc` tego repozytorium na scalenie i nie są zainstalowane ([Procedura aktualizacji Chromium](../../../docs/adr/0058-chromium-update-procedure.md)) |
 | sekrety etapu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env` (`root:admin 0640`): `POSTGRES_PASSWORD`, `NEXUS_KEK`, `NEXUS_HOME_APP_KEY` |
 | klucze | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/cup-2.pem` (CUP; publiczny w `nexus_cup_public_key` przeglądarki), `gpg/` i `gpg-odcisk` (OpenPGP repozytoriów pakietów, publiczny `../../update-server/nexus-one-pakiety.asc`), `crx-wydania.der` ([Automatyczne aktualizacje w Windows](../../../docs/adr/0050-windows-auto-update.md)); `root:admin 0640` |
@@ -95,11 +95,11 @@ Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-one/{budow
 
 - Usuwanie danych Sync kont usuniętych w Nexusie (`POST 127.0.0.1:<port Sync>/wewnetrzne/konta/<sub>/usun`, [Natychmiastowe usunięcie konta Nexus One](../../../docs/adr/0070-immediate-account-erasure.md)): kontener Sync montuje
   kopię sekretu `SYNC_SEKRET_PLIK` (`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-secret`, w przedsionku `sync-sekret-test`; `root:nexus-one-sync` 0640, grupa `SYNC_SEKRET_GID` dołączana do kontenera).
-  Sekret jest czytany przy starcie: po `deploy/nexus-one/sekret-sync.sh rotuj` w repozytorium Nexusa `sudo systemctl restart nexus-one@<etap>`.
+  Sekret jest czytany przy starcie: po `deploy/nexus-one/sekret-sync.sh rotuj` w repozytorium Nexusa `sudo systemctl restart danaco-nexus-one@<etap>`.
 - Zdarzenia konta Home (`POST 127.0.0.1:<port Sync>/wewnetrzne/zdarzenia-konta`, nagłówek `X-Nexus-Sekret`; usunięcie konta, dane ponad plan bezpłatny, [Natychmiastowe usunięcie konta Nexus One](../../../docs/adr/0070-immediate-account-erasure.md)
   i [Wygaśnięcie płatności i dane Sync](../../../docs/adr/0071-lapse-of-payment-and-sync-data.md)) mają osobny sekret: kontener Sync montuje kopię pliku Home `sekrety/zdarzenia-sync` spod
   `ZDARZENIA_KONTA_SEKRET_PLIK` (`…/nexus-one/zdarzenia-konta-sekret`, w przedsionku `zdarzenia-konta-sekret-test`; ta sama grupa `SYNC_SEKRET_GID`, prawa 0640) i czyta go przy starcie jako
-  `ZDARZENIA_KONTA_SEKRET_FILE`. Plik trzeba założyć przed pierwszym uruchomieniem stosu (`docker compose` nie ruszy bez niego), wartość ta sama co w Home; po rotacji `sudo systemctl restart nexus-one@<etap>`.
+  `ZDARZENIA_KONTA_SEKRET_FILE`. Plik trzeba założyć przed pierwszym uruchomieniem stosu (`docker compose` nie ruszy bez niego), wartość ta sama co w Home; po rotacji `sudo systemctl restart danaco-nexus-one@<etap>`.
 
 ## 5. Wydanie przeglądarki: katalogi i skrypty
 

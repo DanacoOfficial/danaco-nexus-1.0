@@ -1,7 +1,7 @@
 # Nexus One services next to Nexus Home (ADR-0045, ADR-0046, ADR-0051): the OAuth/Gaia facade and
 # token exchange of Nexus One Account, the Chromium Sync server and the update server with the
 # threat list. Accounts live only at Nexus Home. One stack per stage (przedsionek, produkcja),
-# started from the release the stage points to by stos.sh (unit nexus-one@<etap>): the stage's
+# started from the release the stage points to by stos.sh (unit danaco-nexus-one@<etap>): the stage's
 # public settings in <etap>.env, secrets in /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env (never in git), the
 # image tag of the release in obrazy.env (written by the release build), data in
 # /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-one/<etap>. Caddy of danaco-nexus routes

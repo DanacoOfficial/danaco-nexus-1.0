@@ -131,8 +131,8 @@ kontrole_etapu_aplikacji() {
     mow "ODMOWA: $sekrety ma prawa $prawa — inni nie mogą go czytać (0640 albo 0600)"
     exit 1
   fi
-  if [ -z "$(systemctl list-unit-files --no-legend "nexus-one@.service" 2>/dev/null)" ]; then
-    mow "ODMOWA: nie ma jednostki nexus-one@.service (instalacja etapu: $wersja/$NEXUS_ONE_STOS/README.md)"
+  if [ -z "$(systemctl list-unit-files --no-legend "danaco-nexus-one@.service" 2>/dev/null)" ]; then
+    mow "ODMOWA: nie ma jednostki danaco-nexus-one@.service (instalacja etapu: $wersja/$NEXUS_ONE_STOS/README.md)"
     exit 1
   fi
   if [ ! -f "$wersja/$NEXUS_ONE_STOS/obrazy.id" ] || [ ! -f "$wersja/$NEXUS_ONE_STOS/obrazy.env" ]; then
