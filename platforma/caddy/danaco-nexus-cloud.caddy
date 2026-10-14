@@ -27,7 +27,7 @@ cloud.danaco-nexus.pl {
 		reverse_proxy 127.0.0.1:8940 {
 			# Sekret, bez którego serwer chmury odrzuca X-Nexus-User (deploy/chmura/sso-sekret.caddy).
 			# Bez pliku nagłówek jest pusty, a Caddy zapisuje błąd odczytu przy każdym żądaniu.
-			header_up X-Nexus-Sekret {file./etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret}
+			header_up X-Nexus-Sekret {file./etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret}
 			# Sesja Nexusa (ciasteczko domeny danaco-nexus.pl) nie trafia do PHP chmury (Z19):
 			# forward_auth wyżej czyta ją z pierwotnego żądania, a samo nexus_session wycinamy.
 			# Pozostałe ciasteczka (oc_*, nexus_session_test) zostają; dwie ostatnie reguły sprzątają separatory.

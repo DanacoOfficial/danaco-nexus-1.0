@@ -74,7 +74,7 @@ Przełączenie z dawnych nazw `nexus-one2` i usunięcie starego toru Sync przeds
 
 - Usuwanie danych Sync kont usuniętych w Nexusie (`POST 127.0.0.1:<port Sync>/wewnetrzne/konta/<sub>/usun`,
   karta 64 audytu 03.10.2026): kontener Sync montuje kopię sekretu `SYNC_SEKRET_PLIK`
-  (`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-sekret`, w przedsionku `sync-sekret-test`; `root:nexus-one-sync` 0640, grupa
+  (`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-secret`, w przedsionku `sync-sekret-test`; `root:nexus-one-sync` 0640, grupa
   `SYNC_SEKRET_GID` dołączana do kontenera). Sekret jest czytany przy starcie: po
   `deploy/nexus-one/sekret-sync.sh rotuj` w repozytorium Nexusa `sudo systemctl restart nexus-one@<etap>`.
 - Pakiety Linux: `../publish-packages.sh` (apt + dnf w `dist/repo`, serwowane pod `/repo/`). Katalog `dist/repo`

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dostęp usługi stref środowisk (konto danaco-srodowiska) do projektów klientów etapu, żeby studio projektowe
+# Dostęp usługi stref środowisk (konto danaco-vm-broker) do projektów klientów etapu, żeby studio projektowe
 # mogło zamontować wskazany przez Nexusa katalog projektu w piaskownicy tylko do odczytu.
 #
 #   sudo deploy/studio-projektowe-dostep.sh <NEXUS_UZYTKOWNICY_DIR etapu>
@@ -9,7 +9,7 @@
 # obejmuje projekty zakładane później. Skrypt jest idempotentny; nie zmienia właściciela ani trybów plików.
 set -euo pipefail
 
-KONTO="${STUDIO_KONTO_POSREDNIKA:-danaco-srodowiska}"
+KONTO="${STUDIO_KONTO_POSREDNIKA:-danaco-vm-broker}"
 uzytkownicy="${1:-}"
 
 if [ -z "$uzytkownicy" ] || [ ! -d "$uzytkownicy/kod" ]; then

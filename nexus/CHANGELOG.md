@@ -20,7 +20,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   „Pokaż ekran studia” w kroku narzędzia). Nowe zależności: `websockets` (backend, już w locku jako zależność
   uvicorn) i `@novnc/novnc` 1.7.0 (frontend, MPL-2.0).
 - **Dostęp pośrednika do projektów klientów**: `deploy/studio-projektowe-dostep.sh <NEXUS_UZYTKOWNICY_DIR>`
-  nadaje kontu `danaco-srodowiska` przejście do katalogu `kod` etapu i odczyt jego drzewa (ACL, bez zmiany
+  nadaje kontu `danaco-vm-broker` przejście do katalogu `kod` etapu i odczyt jego drzewa (ACL, bez zmiany
   właścicieli i trybów; wykazu właścicieli nie czyta).
 
 ### Konfiguracja Claude Code CLI agenta (plan naprawczy, część G; 02.10.2026)

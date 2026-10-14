@@ -25,7 +25,7 @@ Restart dotyka produkcji tylko w krokach 3 (PostgreSQL — gdy nie było go w ok
    ```
    sudo groupadd --system danaco-nexus-gniazda
    sudo useradd --system --user-group --home-dir /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data --shell /usr/sbin/nologin danaco-nexus-test
-   sudo usermod -aG danaco-nexus-gniazda,ekran danaco-nexus-test      # ekran: Xvfb :99 jak w produkcji
+   sudo usermod -aG danaco-nexus-sockets,ekran danaco-nexus-test      # ekran: Xvfb :99 jak w produkcji
    id danaco-nexus-test                                               # bez danaco-nexus i programy-zapis
    sudo install -d -o danaco-nexus-test -g danaco-nexus-test -m 700 /danaco-nexus/danaco-cache/konta/danaco-nexus-test \
      /danaco-nexus/danaco-cache/konta/danaco-nexus-test/tmp /danaco-nexus/danaco-cache/konta/danaco-nexus-test/xdg
@@ -65,7 +65,7 @@ Restart dotyka produkcji tylko w krokach 3 (PostgreSQL — gdy nie było go w ok
 Dostęp nowego konta do zasobów wspólnych (sprawdzone 29.09.2026, odczyt): wydania `aplikacja/wersje/*` — 755,
 pliki czytelne dla innych (kod i `.venv` przedsionka działają); `/danaco-nexus/danaco-cache/*` — katalogi `admin` 755/775, więc
 oba konta usług (`danaco-nexus` nie jest w grupie `admin`) mają tylko odczyt — przedsionek dostaje to samo co
-produkcja, a własne pamięci podręczne trzyma w `przedsionek/dane/cache` (Z13). Bez grupy `programy-zapis`
+produkcja, a własne pamięci podręczne trzyma w `przedsionek/dane/cache` (Z13). Bez grupy `danaco-programs-write`
 przedsionek nie zapisze do `/danaco-nexus/danaco-programs` (np. modeli pobieranych na żądanie) — świadomie; zadania próbne
 na modelach już pobranych.
 

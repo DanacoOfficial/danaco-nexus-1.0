@@ -42,7 +42,7 @@ przeglądarka (Windows, Android, iPhone, tablet)
 
 Agent nie korzysta z API Anthropic. Każde zadanie uruchamia Claude Code CLI
 (`claude -p --output-format stream-json`) na subskrypcjach kont Claude. Tokeny OAuth kont leżą w profilu projektu, po jednym
-w pliku `claude-profil/oauth-tokeny/<konto>` (`konto-1`, `konto-2`, …); przebieg bierze
+w pliku `claude-profil/oauth-tokeny/<konto>` (`account-1`, `account-2`, …); przebieg bierze
 pierwsze konto bez przerwy, a po limicie użycia albo odrzuceniu tokenu przechodzi na następne
 i wznawia tę samą sesję CLI (`backend/nexus/agent/konta.py`). Profil bez katalogu kont pracuje
 na jednym tokenie `claude-profil/oauth-token`. **Produkcja i przedsionek mają rozłączne pule kont**
@@ -281,7 +281,7 @@ Kroki administratora po instalacji (skrypty bez parametrów biorą konto i ście
 
 ```bash
 claude setup-token                                   # na każdym koncie Claude właściciela
-sudo -u danaco-nexus deploy/zapisz-token.sh --konto konto-1   # wklejenie tokenu (bez echa); tak samo konto-2, konto-3
+sudo -u danaco-nexus deploy/zapisz-token.sh --konto account-1   # wklejenie tokenu (bez echa); tak samo account-2, account-3
 deploy/nexus-cli.sh doctor --online
 deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-startowe --rodzaj dokumentacja
 deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-wiedza   --rodzaj wiedza

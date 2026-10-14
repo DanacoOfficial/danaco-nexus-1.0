@@ -251,7 +251,7 @@ ustaw_sekret_caddy() {
 # dokłada ten sam sekret z /etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret. Sekret powstaje raz; nigdy nie jest
 # wypisywany. Hasz przedsionka (staging-password) wstawia Caddy dyrektywą import w bloku test.
 zainstaluj_sso_chmury() {
-    local sekret_hosta=/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret sekret_uslug="$KONFIGURACJA_USLUG/chmura-sso-sekret"
+    local sekret_hosta=/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret sekret_uslug="$KONFIGURACJA_USLUG/chmura-sso-sekret"
     sudo -u "$USLUGA_UZYTKOWNIK" install -m 0640 "$PROJEKT/deploy/chmura/sso-sekret.caddy" \
         "$KONFIGURACJA_USLUG/chmura/sso-sekret.caddy"
     ustaw_sekret_caddy chmura-sso-sekret

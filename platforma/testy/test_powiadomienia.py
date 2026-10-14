@@ -16,10 +16,10 @@ SKRYPT = Path(__file__).resolve().parents[1] / "kontrole" / "danaco-powiadom"
 def _powiadom(tmp_path: Path, *argumenty: str) -> subprocess.CompletedProcess[str]:
     srodowisko = {
         "PATH": os.environ["PATH"],
-        "DANACO_POWIADOM_STAN": str(tmp_path / "stan"),
+        "DANACO_NOTIFY_STATE": str(tmp_path / "stan"),
         # Konfiguracja, której nie ma: próba wysyłki kończyłaby się błędem msmtp.
         "DANACO_POWIADOM_MSMTP": str(tmp_path / "brak-msmtprc"),
-        "DANACO_POWIADOM_ODSTEP_MIN": "60",
+        "DANACO_NOTIFY_MIN_INTERVAL": "60",
     }
     return subprocess.run(
         ["bash", str(SKRYPT), *argumenty], env=srodowisko, capture_output=True, text=True, check=False

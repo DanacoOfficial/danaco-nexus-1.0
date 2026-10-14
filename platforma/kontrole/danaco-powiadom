@@ -6,12 +6,12 @@
 #
 # Wiadomość idzie przez sendmail (msmtp-mta, /etc/msmtprc) na adres „root”, który /etc/aliases
 # kieruje do właściciela — ten sam adres dostają mdadm i smartd. Treść: stan jednostki i ostatnie
-# wpisy jej dziennika. Najwyżej jedna wiadomość na jednostkę na DANACO_POWIADOM_ODSTEP_MIN minut:
+# wpisy jej dziennika. Najwyżej jedna wiadomość na jednostkę na DANACO_NOTIFY_MIN_INTERVAL minut:
 # usługa z Restart= przechodzi przez stan „failed” przy każdym upadku (RestartMode=normal), więc bez
 # tego pętla restartów słałaby wiadomość co kilka sekund.
 # Parametry (do prób): DANACO_POWIADOM_DO — adresat [root], DANACO_POWIADOM_MSMTP — plik konfiguracji
-# msmtp zamiast sendmail, DANACO_POWIADOM_STAN — katalog znaczników [/run/danaco-powiadom],
-# DANACO_POWIADOM_ODSTEP_MIN [60]. --user: jednostka menedżera użytkownika.
+# msmtp zamiast sendmail, DANACO_NOTIFY_STATE — katalog znaczników [/run/danaco-powiadom],
+# DANACO_NOTIFY_MIN_INTERVAL [60]. --user: jednostka menedżera użytkownika.
 set -euo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
@@ -19,8 +19,8 @@ JEDNOSTKA="${1:?Użycie: danaco-powiadom <jednostka> [--user]}"
 ZAKRES=()
 [ "${2:-}" != --user ] || ZAKRES=(--user)
 DO="${DANACO_POWIADOM_DO:-root}"
-STAN="${DANACO_POWIADOM_STAN:-/run/danaco-powiadom}"
-ODSTEP="${DANACO_POWIADOM_ODSTEP_MIN:-60}"
+STAN="${DANACO_NOTIFY_STATE:-/run/danaco-powiadom}"
+ODSTEP="${DANACO_NOTIFY_MIN_INTERVAL:-60}"
 if [ -n "${DANACO_POWIADOM_MSMTP:-}" ]; then
   WYSYLKA=(msmtp -C "$DANACO_POWIADOM_MSMTP" -t)
 else
