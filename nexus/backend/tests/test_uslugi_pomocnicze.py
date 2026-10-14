@@ -313,12 +313,14 @@ ATRAPA_SUDO_INSTALACJI = """sudo() {
 
 def _zainstaluj_konfiguracje(konfiguracja: Path) -> subprocess.CompletedProcess[str]:
     """``zainstaluj_konfiguracje_uslug`` z deploy/instalacja.sh z wartościami ns341156."""
+    # Jak w instalacji: katalog sekretów produkcji to katalog pliku środowiska etapu.
+    sekrety_produkcji = renderer.wczytaj_wartosci(WARTOSCI / "wartosci-ns341156.env")["PRODUKCJA_SEKRETY"]
     skrypt = (
         "set -euo pipefail\n"
         f"eval \"$(sed -n '/^zainstaluj_konfiguracje_uslug() {{/,/^}}/p' {INSTALACJA})\"\n"
         f"{ATRAPA_SUDO_INSTALACJI}"
         f"PROJEKT={KORZEN} PLATFORMA={KATALOG_PLATFORMY} PYTHON={sys.executable}"
-        " USLUGA_UZYTKOWNIK=konto GRUPA_USLUG=grupa"
+        f" USLUGA_UZYTKOWNIK=konto GRUPA_USLUG=grupa SEKRETY_PRODUKCJI={sekrety_produkcji}"
         f" WARTOSCI_USLUG={WARTOSCI / 'wartosci-ns341156.env'} KONFIGURACJA_USLUG={konfiguracja}\n"
         "ZMIENIONE_USLUGI=()\n"
         "zainstaluj_konfiguracje_uslug\n"

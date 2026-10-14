@@ -178,7 +178,8 @@ def test_gotowosc_zwraca_503_gdy_baza_nie_odpowiada(
 
 def test_identyfikator_zadania_z_bramy_wraca_w_odpowiedzi_a_obcy_jest_zastapiony(klient: TestClient) -> None:
     przyjety = klient.get("/api/health", headers={"X-Request-ID": "brama-12345678"})
-    zastapiony = klient.get("/api/health", headers={"X-Request-ID": "zły identyfikator\nz nową linią"})
+    obcy = "zły identyfikator\nz nową linią".encode()
+    zastapiony = klient.get("/api/health", headers={"X-Request-ID": obcy})
     nadany = klient.get("/api/health")
 
     assert przyjety.headers["x-request-id"] == "brama-12345678"

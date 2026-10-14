@@ -811,7 +811,7 @@ def test_lacze_daje_procesowi_posrednika_zamiast_sieci_hosta(tmp_path: Path) -> 
     zmienne = {owiniete[i + 1]: owiniete[i + 2] for i, czesc in enumerate(owiniete) if czesc == "--setenv"}
     assert zmienne["HTTPS_PROXY"] == zmienne["HTTP_PROXY"] == "http://127.0.0.1:3128", "przekaźnik wygrywa"
     assert zmienne["NO_PROXY"] == "localhost,127.0.0.1,::1"
-    assert str(lacze.katalog) in owiniete, "katalog z gniazdem pośrednika zamontowany do zapisu"
+    assert str(lacze.katalog.resolve()) in owiniete, "katalog z gniazdem pośrednika zamontowany do zapisu"
     # Najpierw przekaźnik, potem program z niezmienionymi argumentami.
     koniec = owiniete[owiniete.index("--") + 1 :]
     if koniec[0] == piaskownica.PRLIMIT:

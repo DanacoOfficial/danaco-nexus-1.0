@@ -387,6 +387,8 @@ def test_plik_wartosci_czytaja_tak_samo_renderer_i_powloka(tmp_path: Path) -> No
     ]
     for szablon in szablony_uslug:
         symbole |= set(re.findall(r"\{\{([A-Z][A-Z0-9_]*)\}\}", szablon.read_text(encoding="utf-8")))
+    # Katalog sekretów chmury podają skrypty instalacji (instalacja.sh, chmura/staging.sh), nie plik wartości.
+    symbole -= {"CHMURA_SEKRETY"}
     assert symbole | set(poza_szablonami) == set(wartosci), (symbole | set(poza_szablonami)) ^ set(wartosci)
     for nazwa, czytelnik in poza_szablonami.items():
         assert nazwa in czytelnik.read_text(encoding="utf-8"), czytelnik

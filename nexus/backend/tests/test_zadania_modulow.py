@@ -36,7 +36,7 @@ async def baza(tmp_path: Path) -> Database:
 
 async def _zapisz(baza: Database, **pola: object) -> ZadanieModulu:
     wlasciciel = uuid.uuid4()
-    zadanie = ZadanieModulu(owner_id=wlasciciel, konto_id=wlasciciel, kind="upscale_image", **pola)
+    zadanie = ZadanieModulu(owner_id=wlasciciel, konto_id=wlasciciel, **{"kind": "upscale_image", **pola})
     async with baza.session() as sesja:
         sesja.add(zadanie)
     return zadanie
