@@ -99,7 +99,8 @@ export class NexusAssistantClient implements NexusAssistant {
     }
     if (!response.ok) {
       const refusal = response.status === 402 ? await refusalOf(response) : undefined;
-      await response.body?.cancel();
+      // A body read for the refusal code is already consumed; cancelling it would throw instead of refusing.
+      if (!response.bodyUsed) await response.body?.cancel();
       const wait = Number(response.headers.get('retry-after'));
       throw new NexusAssistantError(
         response.status,
