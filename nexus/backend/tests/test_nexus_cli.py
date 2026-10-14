@@ -164,8 +164,8 @@ def test_wersja_bez_wlasnego_srodowiska_nie_bierze_interpretera_repozytorium(rep
 @pytest.mark.parametrize(
     ("argument", "etap", "katalog", "dowiazanie", "dane", "sekrety"),
     [
-        ("doctor", "produkcja", "environments/production/nexus", "app", "data", "S/production"),
-        ("--przedsionek", "przedsionek", "environments/staging/nexus", "app", "data", "S/staging"),
+        ("doctor", "produkcja", "environments/production/nexus", "current", "data", "S/production"),
+        ("--przedsionek", "przedsionek", "environments/staging/nexus", "current", "data", "S/staging"),
         ("doctor", "produkcja", "nexus/produkcja", "biezaca", "dane", "nexus/produkcja/konfiguracja"),
         (
             "--przedsionek",

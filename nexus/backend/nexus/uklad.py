@@ -57,7 +57,7 @@ def uklad_etapu(dane: Path | str) -> UkladEtapu | None:
             katalog=katalog,
             dane=dane,
             konfiguracja=katalog / "config",
-            dowiazanie=katalog / "app",
+            dowiazanie=katalog / "current",
             nowy=True,
         )
     if dane.name == "dane" and katalog.name in POPRZEDNIE_ETAPY:
@@ -114,9 +114,9 @@ def katalog_produkcji() -> Path:
 
 
 def dowiazanie_produkcji() -> Path:
-    """Dowiązanie na wersję produkcji w katalogu etapu produkcji (``app`` albo ``biezaca``)."""
+    """Dowiązanie na wersję produkcji w katalogu etapu produkcji (``current`` albo ``biezaca``)."""
     katalog = katalog_produkcji()
-    return katalog / ("biezaca" if katalog.name == "produkcja" else "app")
+    return katalog / ("biezaca" if katalog.name == "produkcja" else "current")
 
 
 def katalog_platformy() -> Path:
@@ -153,6 +153,6 @@ def dowiazania_etapow(magazyn: Path) -> tuple[tuple[str, Path], ...]:
         return tuple((etap, aplikacja / etap / POPRZEDNIE_DOWIAZANIA[etap]) for etap in POPRZEDNIE_ETAPY)
     projekt = magazyn.parent.parent
     return tuple(
-        (etap, projekt / "environments" / katalog / magazyn.name / "app")
+        (etap, projekt / "environments" / katalog / magazyn.name / "current")
         for katalog, etap in ETAPY_SRODOWISK.items()
     )

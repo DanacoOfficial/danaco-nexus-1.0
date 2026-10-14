@@ -279,16 +279,16 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
 
     for nazwa in ("danaco-nexus-api.service", "danaco-nexus-worker.service"):
         wiersze = uslugi[nazwa].splitlines()
-        assert f"WorkingDirectory={PRODUKCJA}/app/backend" in wiersze, nazwa
-        assert any(w.startswith(f"ExecStart={PRODUKCJA}/app/.venv/bin/python -m ") for w in wiersze)
+        assert f"WorkingDirectory={PRODUKCJA}/current/backend" in wiersze, nazwa
+        assert any(w.startswith(f"ExecStart={PRODUKCJA}/current/.venv/bin/python -m ") for w in wiersze)
         assert f"EnvironmentFile={SEKRETY}/production/nexus.env" in wiersze, nazwa
         assert f"EnvironmentFile={SEKRETY}/production/produkcja.env" in wiersze, nazwa
         assert _zapis(uslugi[nazwa]) == {f"{PRODUKCJA}/data", f"{PRODUKCJA}/data/uzytkownicy"}
 
     for nazwa in ("danaco-nexus-staging.service", "danaco-nexus-worker-staging.service"):
         wiersze = uslugi[nazwa].splitlines()
-        assert f"WorkingDirectory={PRZEDSIONEK}/app/backend" in wiersze, nazwa
-        assert any(w.startswith(f"ExecStart={PRZEDSIONEK}/app/.venv/bin/python -m ") for w in wiersze)
+        assert f"WorkingDirectory={PRZEDSIONEK}/current/backend" in wiersze, nazwa
+        assert any(w.startswith(f"ExecStart={PRZEDSIONEK}/current/.venv/bin/python -m ") for w in wiersze)
         assert f"EnvironmentFile={SEKRETY}/staging/przedsionek.env" in wiersze, nazwa
         assert f"Environment=HOME={PRZEDSIONEK}/data" in wiersze, nazwa
         # Przedsionek pisze tylko u siebie; z produkcji dostaje wyłącznie gniazda bazy i Valkey.
@@ -321,7 +321,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
 
     # Kontrola cykliczna: lekka diagnostyka co 5 minut z kodu wydania, bez zapytań online.
     kontrola = uslugi["danaco-nexus-kontrola.service"].splitlines()
-    assert f"ExecStart={PRODUKCJA}/app/deploy/nexus-cli.sh doctor --cykliczny" in kontrola
+    assert f"ExecStart={PRODUKCJA}/current/deploy/nexus-cli.sh doctor --cykliczny" in kontrola
     assert not [w for w in kontrola if "--online" in w]
     zegar = jednostki["danaco-nexus-kontrola.timer"].splitlines()
     assert "OnCalendar=*-*-* 06,18:00:00 Europe/Warsaw" in zegar and "WantedBy=timers.target" in zegar

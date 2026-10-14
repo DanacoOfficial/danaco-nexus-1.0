@@ -18,7 +18,7 @@ USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
 PLIK="${NEXUS_POCZTA_CONFIG_FILE:-poczta.json}"
 # Ścieżkę względną aplikacja czyta od katalogu danych (nexus.mail.config_path) — skrypt też.
 [[ "$PLIK" = /* ]] || PLIK="${NEXUS_DATA_DIR:-$PRODUKCJA/data}/$PLIK"
-PYTHON="${NEXUS_PYTHON:-$PRODUKCJA/app/.venv/bin/python}"
+PYTHON="${NEXUS_PYTHON:-$PRODUKCJA/current/.venv/bin/python}"
 WZOR_ADRESU='^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
 
 if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then

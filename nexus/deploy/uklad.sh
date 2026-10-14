@@ -31,7 +31,7 @@ nexus_katalog_etapu() {
 # Dowiązanie etapu $1 na wersję.
 nexus_wersja_etapu() {
     if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then
-        echo "$(nexus_katalog_etapu "$1")/app"
+        echo "$(nexus_katalog_etapu "$1")/current"
     elif [ "$1" = produkcja ]; then
         echo "$(nexus_katalog_etapu "$1")/biezaca"
     else

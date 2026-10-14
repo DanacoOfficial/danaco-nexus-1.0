@@ -101,7 +101,7 @@ def test_uklad_projektu_releases_i_environments(tmp_path: Path) -> None:
     for katalog in ("production", "staging"):
         etap = projekt / "environments" / katalog / "nexus"
         etap.mkdir(parents=True)
-        (etap / "app").symlink_to(os.path.relpath(wersja, etap))
+        (etap / "current").symlink_to(os.path.relpath(wersja, etap))
     wyniki = modul.sprawdz_etapy(Settings(data_dir=tmp_path / "dane"), projekt / "releases" / "nexus")
     assert {w.name for w in wyniki} == {"integralność wersji: produkcja", "integralność wersji: przedsionek"}
     assert all(w.ok and "1 plików zgodnych" in w.detail for w in wyniki)

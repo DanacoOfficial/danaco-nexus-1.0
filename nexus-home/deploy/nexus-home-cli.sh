@@ -56,7 +56,7 @@ done
 if [ -z "$APLIKACJA" ] && [ -d "$PROJEKT_DIR/releases/nexus-home" ]; then
   if [ "$ETAP" = produkcja ]; then SRODOWISKO=production; else SRODOWISKO=staging; fi
   KONFIGURACJA="$KORZEN_SEKRETOW/nexus-home/$SRODOWISKO"
-  DOWIAZANIE="$PROJEKT_DIR/environments/$SRODOWISKO/nexus-home/app"
+  DOWIAZANIE="$PROJEKT_DIR/environments/$SRODOWISKO/nexus-home/current"
   MAGAZYN="$PROJEKT_DIR/releases/nexus-home"
 else
   APLIKACJA="${APLIKACJA:-$PROJEKT_DIR/nexus-home}"
