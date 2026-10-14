@@ -53,7 +53,7 @@ głównego (`repozytorium/wydania`, konfiguracja `wydania/nexus-home.conf`).
 |---|---|---|
 | jednostka systemd | `danaco-nexus-home.service` | `danaco-nexus-home-staging.service` |
 | zaplecze | `127.0.0.1:8920`, 2 procesy uvicorn | `127.0.0.1:8921`, 2 procesy uvicorn |
-| wersja (kod, `.venv`, strona) | `environments/production/nexus-home/app` → `releases/nexus-home/<znacznik>` | `environments/staging/nexus-home/app` → `releases/nexus-home/<znacznik>` |
+| wersja (kod, `.venv`, strona) | `environments/production/nexus-home/current` → `releases/nexus-home/<znacznik>` | `environments/staging/nexus-home/current` → `releases/nexus-home/<znacznik>` |
 | konfiguracja i sekrety (0700) | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/production/` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/staging/` |
 | klucze OIDC | `environments/production/nexus-home/config/oidc-klucze/` | `environments/staging/nexus-home/config/oidc-klucze/` |
 | dane (0750, jedyny zapis usługi) | `environments/production/nexus-home/data/` (dzienniki: `data/logs/`) | `environments/staging/nexus-home/data/` |
@@ -63,7 +63,7 @@ głównego (`repozytorium/wydania`, konfiguracja `wydania/nexus-home.conf`).
 Ścieżki projektu są względne wobec `/danaco-nexus/danaco-projects/danaco-nexus-1.0`; korzeń sekretów
 można zmienić zmienną `NEXUS_HOME_KORZEN_SEKRETOW`. Konto usług obu etapów to `danaco-nexus`. Ścieżki
 konfiguracji rozstrzygają `nexus-home-cli.sh` i `config.py`. W przykładach poleceń `$N` oznacza katalog
-projektu, `$CLI` — `$N/environments/<etap>/nexus-home/app/deploy/nexus-home-cli.sh`, a konfiguracja
+projektu, `$CLI` — `$N/environments/<etap>/nexus-home/current/deploy/nexus-home-cli.sh`, a konfiguracja
 etapu leży w `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/<etap>/`.
 
 Szablony jednostek leżą w `repozytorium/platforma/jednostki/szablony/`: `danaco-nexus-home*.service.szablon`,
@@ -253,7 +253,7 @@ Włączenie na etapie (te same bajty sekretu co kopia serwera Sync, której źr�
 for E in przedsionek produkcja; do
   sudo install -m 600 -o danaco-nexus -g danaco-nexus \
     $N/nexus/$E/konfiguracja/nexus-one-sync-sekret $N/nexus-home/$E/konfiguracja/sekrety/nexus-one-sync-sekret
-  sudo $N/environments/<etap>/nexus-home/app/deploy/zainstaluj-etap.sh $E   # dopisuje NEXUS_HOME_SYNC_URL i …_SEKRET_PLIK
+  sudo $N/environments/<etap>/nexus-home/current/deploy/zainstaluj-etap.sh $E   # dopisuje NEXUS_HOME_SYNC_URL i …_SEKRET_PLIK
 done
 ```
 

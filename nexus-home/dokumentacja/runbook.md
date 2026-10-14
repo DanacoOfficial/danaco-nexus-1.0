@@ -27,7 +27,7 @@
 | **Zasada nadrzędna** | Wartości sekretów nie pojawiają się w poleceniach, wynikach ani plikach spoza katalogu sekretów (0600). |
 
 W przykładach `CLI` oznacza `sudo deploy/nexus-home-cli.sh produkcja` uruchomione z katalogu aktualnej
-wersji etapu (`environments/production/nexus-home/app`); dla przedsionka ostatni argument to `przedsionek`.
+wersji etapu (`environments/production/nexus-home/current`); dla przedsionka ostatni argument to `przedsionek`.
 `deploy/nexus-home-cli.sh ETAP POLECENIE` wybiera wersję i konfigurację etapu oraz konto usług.
 
 ## Spis treści
