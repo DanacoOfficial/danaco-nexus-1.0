@@ -391,7 +391,10 @@ def test_cennik_zawiera_plany_z_katalogu(client: TestClient, settings: Settings)
 def test_cennik_w_ksztalcie_umowy_planow(client: TestClient) -> None:
     """Pola cennika i wartości planów dokładnie według umowy planów z 07.10.2026."""
     dane = client.get("/api/konto/platnosci/cennik").json()
-    assert set(dane) == {"waluta", "sprzedaz_aktywna", "plany", "doladowania_gr"}
+    # Doładowania netto z cennika i ich brutto ze stawką VAT z konfiguracji (ADR-0016, pkt 6–7).
+    assert set(dane) == {
+        "waluta", "sprzedaz_aktywna", "plany", "doladowania_gr", "doladowania_brutto_gr", "stawka_vat",
+    }  # fmt: skip
     pola = {
         "kod", "nazwa", "opis", "bezplatny", "znacznik", "zawartosc", "kolejnosc", "aplikacje", "uslugi",
         "krotnosc_agenta", "kredyty_okresowo", "przestrzen_mb", "limity", "cena_miesiac_gr", "cena_rok_gr",
@@ -417,6 +420,8 @@ def test_cennik_w_ksztalcie_umowy_planow(client: TestClient) -> None:
     assert (standard["cena_miesiac_brutto_gr"], standard["cena_rok_brutto_gr"]) == (1_046, 11_501)
     assert [p["kredyty_okresowo"] for p in dane["plany"]] == [0, 0, 4_000, 20_000, 80_000]
     assert dane["doladowania_gr"] == [2_000, 5_000, 10_000, 15_000, 20_000]
+    assert dane["doladowania_brutto_gr"] == [2_460, 6_150, 12_300, 18_450, 24_600]
+    assert dane["stawka_vat"] == 23
 
 
 def test_plany_zapisane_w_bazie(client: TestClient, settings: Settings) -> None:
@@ -2978,7 +2983,8 @@ def test_oplacone_doladowanie_wysyla_wiadomosc_o_platnosci(client: TestClient, s
     wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", sesja, "evt_m_11"))
     [wiadomosc] = kolejka_poczty(settings)
     assert wiadomosc.kod == "platnosc-przyjeta" and wiadomosc.zmienne["opis"] == "przedłużenie dostępu"
-    assert wiadomosc.zmienne["kwota"] == "50,00 zł"
+    # Wiadomość podaje wpłatę brutto z sesji: 50 zł netto z cennika i VAT 23% (ADR-0016).
+    assert wiadomosc.zmienne["kwota"] == "61,50 zł"
 
 
 def test_wyczerpanie_dostepu_wysyla_wiadomosc_raz(client: TestClient, settings: Settings) -> None:
@@ -3014,9 +3020,10 @@ def test_zapowiedz_odnowienia_wysyla_wiadomosc_z_kwota_i_data_raz(
         assert odpowiedz.status_code == 200
     [wiadomosc] = kolejka_poczty(settings)
     assert (wiadomosc.kod, wiadomosc.odbiorca) == ("odnowienie-zapowiedz", "klient-kasy@example.com")
-    assert wiadomosc.zmienne["kwota"] == "89,00 zł"
+    assert wiadomosc.zmienne["kwota"] == "89,00 zł"
     assert wiadomosc.zmienne["nazwa_planu"] == "Personal Premium"
-    assert wiadomosc.zmienne["data_odnowienia"] == "26 października 2026"
+    # Kwota i data jak w szablonach poczty: twarda spacja przed „zł” i po dniu miesiąca.
+    assert wiadomosc.zmienne["data_odnowienia"] == "26 października 2026"
 
 
 def test_ostrzezenie_o_dostepie_raz_na_okres_po_przekroczeniu_progu(

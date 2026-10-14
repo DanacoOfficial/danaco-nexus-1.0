@@ -61,6 +61,8 @@ def _wykonaj(settings: Settings, zadanie: Callable[[Database], Any]) -> Any:
     async def przebieg() -> Any:
         baza = Database(settings.database_url)
         try:
+            # Schemat jak przy starcie aplikacji; test bez klienta HTTP nie ma go inaczej.
+            await baza.create_schema()
             return await zadanie(baza)
         finally:
             await baza.close()
