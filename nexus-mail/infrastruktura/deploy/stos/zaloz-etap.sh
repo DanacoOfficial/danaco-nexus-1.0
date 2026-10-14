@@ -153,7 +153,7 @@ if [ "$variant" = production ]; then
     say "would write: NEXUS_WEBHOOK_KEY in danaco-mail/stalwart.env (same value as webhook_secret)"
   else
     (umask 077 && printf 'NEXUS_WEBHOOK_KEY=%s\n' "$(cat "$secrets_dir/webhook_secret")" >>"$mail_env")
-    chown danaco-poczta:danaco-poczta "$mail_env"
+    chown danaco-mail:danaco-mail "$mail_env"
     say "written: NEXUS_WEBHOOK_KEY in danaco-mail/stalwart.env"
   fi
 fi
