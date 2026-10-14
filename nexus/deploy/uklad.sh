@@ -47,8 +47,8 @@ nexus_konfiguracja_etapu() {
     if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then echo "$(nexus_katalog_etapu "$1")/config"; else echo "$(nexus_katalog_etapu "$1")/konfiguracja"; fi
 }
 
-# Katalog sekretów etapu $1: pliki *.env oraz pojedyncze sekrety (chmura-token, chmura-sso-sekret,
-# google-api-key, home-klucz-aplikacji, poczta-systemowa.json, qdrant-api-key, qdrant.env, vapid,
+# Katalog sekretów etapu $1: pliki *.env oraz pojedyncze sekrety (cloud-token, cloud-sso-secret,
+# google-api-key, home-app-key, system-mail.json, qdrant-api-key, qdrant.env, vapid,
 # semantic-scholar-key). W config/ zostają tylko pliki bez sekretów (chmura/, postgres/, qdrant/, valkey/).
 nexus_sekrety_etapu() {
     if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then

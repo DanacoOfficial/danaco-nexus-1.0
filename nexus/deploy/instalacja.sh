@@ -12,8 +12,8 @@
 #   /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/  app → wersja przedsionka,
 #                                        config/, data/
 #   /etc/danaco/secrets/danaco-nexus-1.0/nexus/<production|staging>/  pliki *.env etapów i pojedyncze sekrety
-#                                        (chmura-token, chmura-sso-sekret, google-api-key, home-klucz-aplikacji,
-#                                        poczta-systemowa.json, qdrant-api-key, qdrant.env, vapid, semantic-scholar-key)
+#                                        (cloud-token, cloud-sso-secret, google-api-key, home-app-key,
+#                                        system-mail.json, qdrant-api-key, qdrant.env, vapid, semantic-scholar-key)
 #   /danaco-nexus/danaco-services/<usługa>              PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool —
 #                                        usługi samego Nexusa poza katalogiem programów agenta
 # Programy agenta (/danaco-nexus/danaco-programs: Tika, Tesseract, LibreOffice, FFmpeg, Real-ESRGAN, Node,
@@ -22,7 +22,7 @@
 # Użycie (jako administrator z sudo, z repozytorium):  deploy/instalacja.sh
 # Skrypt jest idempotentny: ponowne uruchomienie aktualizuje zależności i konfigurację.
 #   - konto usług danaco-nexus; plików środowiska i kluczy w katalogu sekretów etapu skrypt nie zakłada
-#     (poza qdrant-api-key, qdrant.env, chmura-sso-sekret i vapid)
+#     (poza qdrant-api-key, qdrant.env, cloud-sso-secret i vapid)
 #     (robi to administrator według .env.example i deploy/wydania/*.env.example);
 #   - jednostki systemd renderowane z szablonów i wartości serwera (platforma/kontrole/wartosci-<serwer>.env)
 #     i kopiowane do /etc/systemd/system, a nie dowiązywane do repozytorium — przełączenie
@@ -87,7 +87,7 @@ KONFIGURACJA_USLUG="$(wartosc_serwera KONFIGURACJA_USLUG)"
 UZYTKOWNICY="$(wartosc_serwera PRODUKCJA_UZYTKOWNICY)"
 ENV_WSPOLNE="$(wartosc_serwera PRODUKCJA_ENV_WSPOLNE)"
 ENV_ETAPU="$(wartosc_serwera PRODUKCJA_ENV_ETAPU)"
-# Katalog sekretów etapu produkcji: pojedyncze sekrety (klucze, tokeny, vapid, poczta-systemowa.json)
+# Katalog sekretów etapu produkcji: pojedyncze sekrety (klucze, tokeny, vapid, system-mail.json)
 # leżą obok plików *.env, a nie w config/.
 SEKRETY_PRODUKCJI="$(dirname -- "$ENV_ETAPU")"
 for sciezka in "$KONFIGURACJA_USLUG" "$ENV_WSPOLNE" "$ENV_ETAPU"; do
@@ -254,19 +254,19 @@ ustaw_sekret_caddy() {
 }
 
 # Logowanie jednokrotne do chmury (W2b pkt 4): Caddyfile chmury importuje
-# config/chmura/sso-sekret.caddy z sekretem w katalogu sekretów etapu (chmura-sso-sekret), a Caddy hosta
-# dokłada ten sam sekret z /etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret. Sekret powstaje raz; nigdy nie jest
+# config/chmura/sso-sekret.caddy z sekretem w katalogu sekretów etapu (cloud-sso-secret), a Caddy hosta
+# dokłada ten sam sekret z /etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret. Sekret powstaje raz; nigdy nie jest
 # wypisywany. Hasz przedsionka (staging-password) wstawia Caddy dyrektywą import w bloku test.
 zainstaluj_sso_chmury() {
-    local sekret_hosta=/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret sekret_uslug="$SEKRETY_PRODUKCJI/chmura-sso-sekret"
+    local sekret_hosta=/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret sekret_uslug="$SEKRETY_PRODUKCJI/cloud-sso-secret"
     sudo -u "$USLUGA_UZYTKOWNIK" install -m 0640 "$PROJEKT/deploy/chmura/sso-sekret.caddy" \
         "$KONFIGURACJA_USLUG/chmura/sso-sekret.caddy"
-    ustaw_sekret_caddy chmura-sso-sekret
+    ustaw_sekret_caddy cloud-sso-secret
     ustaw_sekret_caddy staging-password
     if ! sudo test -s "$sekret_hosta"; then
         openssl rand -hex 32 | tr -d '\n' | sudo install -o caddy -g caddy -m 0600 /dev/stdin "$sekret_hosta"
         echo "zapisano $sekret_hosta"
-        ustaw_sekret_caddy chmura-sso-sekret
+        ustaw_sekret_caddy cloud-sso-secret
     fi
     if ! sudo -u "$USLUGA_UZYTKOWNIK" test -s "$sekret_uslug" \
         || ! sudo cmp -s "$sekret_hosta" "$sekret_uslug"; then

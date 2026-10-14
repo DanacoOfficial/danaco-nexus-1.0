@@ -6,7 +6,7 @@
 #   rolę i bazę PostgreSQL „nextcloud” (hasło losowe w dane/nextcloud/db-haslo, prawa 600),
 #   instalację Nextcloud z kontem „admin” (hasło początkowe losowe w
 #   dane/nextcloud/admin-haslo-poczatkowe – do zmiany przez właściciela),
-#   hasło aplikacji dla Nexusa (chmura-token w katalogu sekretów etapu, nie w config/) do WebDAV.
+#   hasło aplikacji dla Nexusa (cloud-token w katalogu sekretów etapu, nie w config/) do WebDAV.
 # Za każdym razem ustawia konfigurację systemową (domeny, proxy, pamięć podręczna, język).
 #
 # Konto i ścieżki to parametry instalacji; bez nich obowiązuje układ produkcji ns341156
@@ -15,7 +15,7 @@
 #   NEXUS_CHMURA_DANE        pliki kont Nextcloud [uzytkownicy/chmura],
 #   NEXUS_CHMURA_GNIAZDA     gniazda PostgreSQL i Valkey [dane/run],
 #   NEXUS_CHMURA_TOKEN_FILE  hasło aplikacji dla Nexusa — to samo ustawienie czyta Nexus
-#                            [chmura-token w katalogu sekretów etapu produkcji],
+#                            [cloud-token w katalogu sekretów etapu produkcji],
 #   NEXUS_CHMURA_DOMENA      host publiczny chmury [cloud.danaco-nexus.pl],
 #   NEXUS_CHMURA_SCIEZKA     ścieżka pod hostem, np. /chmura (overwritewebroot) [pusta],
 #   NEXUS_CHMURA_BAZA        rola i baza PostgreSQL [nextcloud],
@@ -198,7 +198,7 @@ occ saml:config:set --general-uid_mapping=HTTP_X_NEXUS_USER 1
 occ saml:config:set --general-idp0_display_name="Danaco Nexus" 1
 
 echo "== Hasło aplikacji dla Nexusa (WebDAV)"
-TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$(nexus_sekrety_etapu produkcja)/chmura-token}"
+TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$(nexus_sekrety_etapu produkcja)/cloud-token}"
 if [ ! -s "$TOKEN" ]; then
     # Bez hasła logowania (tryb nieinteraktywny) – hasło aplikacji wyłącznie dla WebDAV Nexusa.
     wynik="$(occ user:auth-tokens:add --name="Danaco Nexus" "$ADMIN" 2>&1 || true)"
