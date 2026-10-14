@@ -135,15 +135,9 @@ def test_nasluchy_wedlug_zalacznika_c_z_pop3_imap_i_managesieve(plan: Path) -> N
 
 
 def test_limity_trasa_i_nazwa_hosta() -> None:
-    limity = {t["description"]: t for t in _operacja("MtaInboundThrottle")["value"].values()}
-    wg_okresu = {(t["rate"]["count"], t["rate"]["period"]) for t in limity.values()}
-    assert wg_okresu == {(100, 3_600_000), (400, 86_400_000), (30, 86_400_000)}
-    for limit in limity.values():
-        # Bez warunku anonimowe sesje SMTP dzieliłyby jeden wspólny kubełek limitu.
-        assert limit["key"] == {"authenticatedAs": True}
-        assert "!is_empty(authenticated_as)" in limit["match"]["else"]
-        # Bez zmiennej adresata Stalwart liczy limit przy MAIL FROM (transakcje), nie przy RCPT.
-        assert "!is_empty(rcpt)" in limit["match"]["else"]
+    # Poczta bez limitów wysyłania i odbierania: plan uzgadnia pustą listę dławików, więc dawne znikają.
+    op = _operacja("MtaInboundThrottle")
+    assert op["@type"] == "reconcile" and op["value"] == {}
     (dziennik,) = _operacja("Tracer")["value"].values()
     assert _operacja("Tracer")["@type"] == "reconcile"
     # Domyślne /var/log/stalwart jest tylko do odczytu przy ProtectSystem=strict.
@@ -342,7 +336,12 @@ def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
     Katalog programów (/danaco-nexus/danaco-programs, w nim bin/) widzi piaskownica agenta — polecenie
     Stalwarta tam byłoby obejściem ukrycia.
     """
-    for plik in ("danaco-mail-server.service", "zastosuj.sh", "danaco-poczta-cert", "danaco-poczta-logi.service"):
+    for plik in (
+        "danaco-mail-server.service",
+        "zastosuj.sh",
+        "danaco-poczta-cert",
+        "danaco-poczta-logi.service",
+    ):
         tekst = (POCZTA / plik).read_text(encoding="utf-8")
         assert "/danaco-nexus/danaco-programs/" not in tekst, plik
     instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")

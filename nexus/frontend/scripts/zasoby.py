@@ -45,14 +45,17 @@ def katalog_mediow() -> Path:
     if wskazany:
         return Path(wskazany)
     wynik = subprocess.run(
-        ["git", "-C", str(REPO), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        ["git", "-C", str(REPO), "rev-parse", "--path-format=absolute", "--git-common-dir", "--show-prefix"],
         capture_output=True,
         text=True,
         check=False,
     )
-    wspolny = Path(wynik.stdout.strip()) if wynik.returncode == 0 else None
-    if wspolny is not None and wspolny.name == ".git" and (wspolny.parent / "marka").is_dir():
-        return wspolny.parent / "marka"
+    wiersze = wynik.stdout.splitlines() if wynik.returncode == 0 else []
+    wspolny = Path(wiersze[0].strip()) if wiersze else None
+    # W monorepo aplikacja leży w podkatalogu repozytorium (np. `nexus/`): media są w `<drzewo główne>/nexus/marka`.
+    prefiks = wiersze[1].strip() if len(wiersze) > 1 else ""
+    if wspolny is not None and wspolny.name == ".git" and (wspolny.parent / prefiks / "marka").is_dir():
+        return wspolny.parent / prefiks / "marka"
     return MARKA
 
 

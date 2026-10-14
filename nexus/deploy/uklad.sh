@@ -47,8 +47,8 @@ nexus_konfiguracja_etapu() {
     if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then echo "$(nexus_katalog_etapu "$1")/config"; else echo "$(nexus_katalog_etapu "$1")/konfiguracja"; fi
 }
 
-# Katalog sekretów etapu $1: pliki *.env oraz pojedyncze sekrety (chmura-token, chmura-sso-sekret,
-# google-api-key, home-klucz-aplikacji, poczta-systemowa.json, qdrant-api-key, qdrant.env, vapid,
+# Katalog sekretów etapu $1: pliki *.env oraz pojedyncze sekrety (cloud-token, cloud-sso-secret,
+# google-api-key, home-app-key, system-mail.json, qdrant-api-key, qdrant.env, vapid,
 # semantic-scholar-key). W config/ zostają tylko pliki bez sekretów (chmura/, postgres/, qdrant/, valkey/).
 nexus_sekrety_etapu() {
     if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then
@@ -60,6 +60,20 @@ nexus_sekrety_etapu() {
     else
         nexus_konfiguracja_etapu "$1"
     fi
+}
+
+# Plik środowiska etapu $1 w jego katalogu sekretów: w układzie projektu production.env i staging.env
+# (nazwy z /etc/danaco/secrets po zmianie nazw P10), w poprzednim układzie produkcja.env i przedsionek.env.
+nexus_env_etapu() {
+    local nazwa="$1"
+    if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then
+        case "$1" in
+            produkcja) nazwa=production ;;
+            przedsionek) nazwa=staging ;;
+            *) return 2 ;;
+        esac
+    fi
+    printf '%s/%s.env\n' "$(nexus_sekrety_etapu "$1")" "$nazwa"
 }
 
 # Zapisuje standardowe wejście do pliku sekretu $1 atomowo (plik tymczasowy w tym samym katalogu,

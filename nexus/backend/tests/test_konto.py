@@ -77,7 +77,11 @@ def test_profil_administratora_nie_jest_kontem_klienta(client: TestClient) -> No
 def test_profil_konta_klienta_z_pamieci_kont_home(client: TestClient, home: AtrapaHome) -> None:
     konto = home.konto(name="Anna Kowalska", email="anna@example.com")
     asyncio.run(
-        _zapamietaj(client, konto.sub, {"name": "Anna Kowalska", "email": "anna@example.com", "plan": "pro"})
+        _zapamietaj(
+            client,
+            konto.sub,
+            {"name": "Anna Kowalska", "email": "anna@example.com", "plan": "pro", "nexus_uslugi": ["agent"]},
+        )
     )
     zaloguj(client, konto.sub)
     assert client.get("/api/konto").json() == {
@@ -91,7 +95,7 @@ def test_profil_konta_klienta_z_pamieci_kont_home(client: TestClient, home: Atra
     }
 
 
-async def _zapamietaj(client: TestClient, sub: uuid.UUID, dane: dict[str, str]) -> None:
+async def _zapamietaj(client: TestClient, sub: uuid.UUID, dane: dict[str, object]) -> None:
     database = Database(client.app.state.settings.database_url)  # type: ignore[attr-defined]
     await konta.zapisz(database, sub, {**dane, "dostep": True})
     await database.close()

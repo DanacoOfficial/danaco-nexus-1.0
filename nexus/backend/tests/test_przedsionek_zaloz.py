@@ -322,17 +322,18 @@ def test_baza_valkey_przedsionka_wolna_i_w_zakresie() -> None:
 
 def test_wartosci_domyslne_to_uklad_serwera() -> None:
     """Bez opcji skrypt celuje w przedsionek i produkcję w
-    /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus,
+    /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments (pliki środowiska w katalogu sekretów),
     konto danaco-nexus."""
     wynik = subprocess.run(["bash", str(SKRYPT), "--help"], capture_output=True, text=True, check=True)
-    aplikacja = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus"
+    projekt = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments"
+    sekrety = "/etc/danaco/secrets/danaco-nexus-1.0/nexus"
     oczekiwane = {
         "--konto": "[danaco-nexus]",
-        "--konfiguracja": f"[{aplikacja}/przedsionek/konfiguracja/przedsionek.env]",
-        "--produkcja": f"[{aplikacja}/produkcja/konfiguracja/nexus.env "
-        f"{aplikacja}/produkcja/konfiguracja/produkcja.env]",
-        "--dane KATALOG": f"[{aplikacja}/przedsionek/dane]",
-        "--pg-gniazdo": f"[{aplikacja}/produkcja/dane/run]",
+        "--konfiguracja": f"[{sekrety}/staging/staging.env]",
+        "--produkcja": f"[{sekrety}/production/nexus.env "
+        f"{sekrety}/production/production.env]",
+        "--dane KATALOG": f"[{projekt}/staging/nexus/data]",
+        "--pg-gniazdo": f"[{projekt}/production/nexus/data/run]",
         "--pg-bin": "[/danaco-nexus/danaco-services/postgresql/usr/lib/postgresql/18/bin]",
         "--valkey-cli": "[/danaco-nexus/danaco-services/valkey/bin/valkey-cli]",
     }

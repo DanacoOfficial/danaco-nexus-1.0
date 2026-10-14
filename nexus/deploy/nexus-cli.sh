@@ -55,13 +55,13 @@ if [ "${1:-}" = "--przedsionek" ]; then
     ETAP=przedsionek
     WERSJA="${NEXUS_PRZEDSIONEK_WERSJA:-$(nexus_wersja_etapu przedsionek)}"
     SEKRETY="$(nexus_sekrety_etapu przedsionek)"
-    KONFIGURACJA="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-$SEKRETY/nexus.env:$SEKRETY/przedsionek.env}"
+    KONFIGURACJA="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-$SEKRETY/nexus.env:$(nexus_env_etapu przedsionek)}"
     DOM="${NEXUS_PRZEDSIONEK_DOM:-$(nexus_dane_etapu przedsionek)}"
 else
     ETAP=produkcja
     WERSJA="${NEXUS_PRODUKCJA_WERSJA:-$(nexus_wersja_etapu produkcja)}"
     SEKRETY="$(nexus_sekrety_etapu produkcja)"
-    KONFIGURACJA="${NEXUS_PRODUKCJA_KONFIGURACJA:-$SEKRETY/nexus.env:$SEKRETY/produkcja.env}"
+    KONFIGURACJA="${NEXUS_PRODUKCJA_KONFIGURACJA:-$SEKRETY/nexus.env:$(nexus_env_etapu produkcja)}"
     DOM="${NEXUS_PRODUKCJA_DOM:-$(nexus_dane_etapu produkcja)}"
 fi
 

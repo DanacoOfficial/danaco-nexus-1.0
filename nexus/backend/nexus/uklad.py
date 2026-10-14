@@ -22,6 +22,9 @@ KORZEN_SEKRETOW = "/etc/danaco/secrets/danaco-nexus-1.0/nexus"
 #: katalog etapu w ``environments/`` → nazwa etapu używana w kontrolach i wykazach
 ETAPY_SRODOWISK = {"production": "produkcja", "staging": "przedsionek"}
 KATALOGI_ETAPOW = {etap: katalog for katalog, etap in ETAPY_SRODOWISK.items()}
+#: platforma repozytorium, z którego działa kod (``<repozytorium>/platforma`` obok ``nexus/``); wersja
+#: w ``releases/nexus`` jej nie ma
+PLATFORMA_DRZEWA = Path(__file__).resolve().parents[3] / "platforma"
 POPRZEDNIE_ETAPY = ("produkcja", "przedsionek")
 POPRZEDNIE_DOWIAZANIA = {"produkcja": "biezaca", "przedsionek": "wersja"}
 
@@ -120,10 +123,17 @@ def dowiazanie_produkcji() -> Path:
 
 
 def katalog_platformy() -> Path:
-    """Platforma serwera w repozytorium głównym: ``NEXUS_PLATFORMA_DIR`` albo katalog w repozytorium."""
+    """Platforma serwera w repozytorium głównym: ``NEXUS_PLATFORMA_DIR``, platforma drzewa, z którego
+    działa kod (monorepo: ``<repozytorium>/platforma`` obok ``nexus/``), albo katalog w repozytorium projektu.
+
+    Drzewo kodu ma pierwszeństwo, żeby testy kopii do budowy i klonów sprawdzały platformę z tego samego
+    commita co kod. Wersja w ``releases/nexus`` nie zawiera platformy, więc usługi biorą ją z repozytorium.
+    """
     jawny = os.environ.get("NEXUS_PLATFORMA_DIR")
     if jawny:
         return Path(jawny)
+    if (PLATFORMA_DRZEWA / "jednostki").is_dir():
+        return PLATFORMA_DRZEWA
     return _pierwszy_istniejacy(
         PROJEKT_DIR / "repositories" / "danaco-nexus-1.0" / "platforma",
         PROJEKT_DIR / "repozytorium" / "platforma",

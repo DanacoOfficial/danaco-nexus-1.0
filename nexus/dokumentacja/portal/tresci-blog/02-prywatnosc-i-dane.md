@@ -72,8 +72,8 @@ Rozmowy i pliki usuwasz pojedynczo. Konto usuwasz w Nexus Home, w ustawieniach k
 Nexus kasuje wtedy od razu wszystkie dane konta: rozmowy, pliki, bazę wiedzy, strony,
 projekty, chmurę i wpisy dziennika działań. Dane rozliczeniowe, które muszą być
 przechowywane niezależnie od konta, prowadzi Nexus Home. Aplikacja nie robi kopii
-zapasowych, więc usuniętych danych nie ma skąd odtworzyć, a operacji nie da się cofnąć —
-najpierw pobierz to, co chcesz zachować.
+zapasowych, więc usuniętych danych nie ma skąd odtworzyć, a operacji nie da się cofnąć.
+Najpierw pobierz to, co chcesz zachować.
 
 Gdy opłata subskrypcji nie przejdzie, dane zostają przez 30 dni i do tego dnia możesz
 opłacić zaległość. Po 30 dniach Nexus usuwa dane funkcji płatnych: rozmowy asystenta,

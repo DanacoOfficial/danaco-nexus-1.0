@@ -46,8 +46,8 @@ def test_stare_zdarzenia_zostaja_tylko_kluczowe_i_tylko_zakonczonych(tmp_path: P
         await baza.create_schema()
         rozmowa = Conversation(id=uuid.uuid4(), owner_id=uuid.uuid4(), title="R")
         stare = utcnow() - timedelta(days=40)
-        zakonczony = Run(conversation_id=rozmowa.id, status="done")
-        trwajacy = Run(conversation_id=rozmowa.id, status="running")
+        zakonczony = Run(id=uuid.uuid4(), conversation_id=rozmowa.id, status="done")
+        trwajacy = Run(id=uuid.uuid4(), conversation_id=rozmowa.id, status="running")
         async with baza.session() as sesja:
             sesja.add_all([rozmowa, zakonczony, trwajacy])
             sesja.add_all(

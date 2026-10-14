@@ -582,9 +582,11 @@ def test_klucz_sprzed_zmiany_bez_sesji_cofa_sie_jak_dotad(client: TestClient, se
 
 
 def test_kolumna_sesji_klucza_dochodzi_do_istniejacej_bazy(tmp_path: Path) -> None:
-    """Wdrożona baza ma już tabelę ``device_tokens`` bez nowej kolumny — ``create_schema``
+    """Wdrożona baza ma już tabelę ``device_tokens`` bez nowej kolumny — migracja (rewizja 0001)
     ma ją dopisać, a istniejące klucze zostawić bez powiązanej sesji."""
     from sqlalchemy import text
+
+    from nexus import migracje
 
     url = f"sqlite+aiosqlite:///{(tmp_path / 'stara.db').as_posix()}"
 
@@ -604,7 +606,7 @@ def test_kolumna_sesji_klucza_dochodzi_do_istniejacej_bazy(tmp_path: Path) -> No
                     "'Telefon', 'android', '2026-09-01 10:00:00', NULL, 0)"
                 )
             )
-        await database.create_schema()
+        await migracje.migruj(database)
         async with database.engine.connect() as connection:
             opis = await connection.execute(text("PRAGMA table_info(device_tokens)"))
             kolumny = {wiersz[1] for wiersz in opis}

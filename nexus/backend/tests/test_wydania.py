@@ -1038,13 +1038,18 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
         'echo "vulture $* (w $(basename "$PWD"))" >> "$DZIENNIK_ATRAP"\nexit "${ATRAPA_VULTURE_KOD:-0}"\n',
     )
     _atrapa(repo / ".venv" / "bin", "ruff", 'echo "ruff $*" >> "$DZIENNIK_ATRAP"\n')
-    # Klienci natywni: prawdziwy klienci.sh, atrapa budowy rozszerzenia; bez certyfikatu
-    # i klucza pulpit i Android są pomijane.
+    # Klienci natywni: prawdziwy klienci.sh, atrapy budowy rozszerzenia i pulpitu; bez certyfikatu
+    # instalator pulpitu powstaje bez podpisu, a bez klucza Android jest pomijany.
     _atrapa(
         repo / "extension",
         "buduj.sh",
         'echo "rozszerzenie $NEXUS_WERSJA" >> "$DZIENNIK_ATRAP"\nmkdir -p "$1"\n'
         'printf zip > "$1/nexus-rozszerzenie.zip"\n',
+    )
+    instalator = tmp_path / "Nexus-Desktop-Setup.exe"
+    instalator.write_bytes(b"MZ bez podpisu")
+    _atrapa(
+        repo / "desktop", "buduj.sh", f'echo "pulpit $NEXUS_WERSJA" >> "$DZIENNIK_ATRAP"\necho {instalator}\n'
     )
     aplikacja = _aplikacja(tmp_path, [])
     env = _srodowisko(tmp_path, aplikacja, NEXUS_WYDANIE_KLIENCI="1", NEXUS_PATH_USLUGI=os.environ["PATH"])
@@ -1463,7 +1468,9 @@ def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Pat
     pulpit = repo / "desktop"
     for czesc in ("src", "test"):
         shutil.copytree(KORZEN / "desktop" / czesc, pulpit / czesc)
-    shutil.copy2(KORZEN / "desktop" / "package.json", pulpit / "package.json")
+    # Testy latest-yml i podpis-hak ładują pliki z korzenia pulpitu.
+    for plik in ("package.json", "latest-yml.js", "podpis-hak.js", "podpisz.sh"):
+        shutil.copy2(KORZEN / "desktop" / plik, pulpit / plik)
     # Testy pulpitu to czysty Node: node_modules wystarczy pusta ukryta blokada zgodna z blokadą
     # (bez npm ci i bez sieci). Prawdziwe npm i node, bez atrap.
     blokada = {"lockfileVersion": 3, "packages": {"": {"name": "nexus-desktop"}}}

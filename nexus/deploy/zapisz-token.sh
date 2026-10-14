@@ -26,7 +26,7 @@ while [ $# -gt 0 ]; do
     esac
 done
 if [ -n "$KONTO" ] && ! [[ "$KONTO" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$ ]]; then
-    echo "Nazwa konta: litery, cyfry, - i _ (np. konto-1)." >&2
+    echo "Nazwa konta: litery, cyfry, - i _ (np. account-1)." >&2
     exit 1
 fi
 if [ -n "$KONTO" ]; then
