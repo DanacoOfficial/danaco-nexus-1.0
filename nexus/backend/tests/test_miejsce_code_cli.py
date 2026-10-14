@@ -268,7 +268,7 @@ def test_tlumacz_bez_konfiguracji_miejsca_daje_komunikat_tlumacza(tmp_path: Path
 def test_kontrola_kont_wywoluje_polecenie_miejsca_dla_kazdego_konta(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    zapisz_konta(tmp_path / "profil", ("konto-1", "konto-2"))
+    zapisz_konta(tmp_path / "profil", ("account-1", "account-2"))
     settings = ustawienia_bez_atrapy(tmp_path)
     settings.code_cli = str(zapisz_atrape(tmp_path / "atrapa", jednostka=["RuntimeMaxSec=210"]))
     wywolania: list[tuple[list[str], float, dict[str, str]]] = []
@@ -290,7 +290,7 @@ def test_kontrola_kont_wywoluje_polecenie_miejsca_dla_kazdego_konta(
 def test_kontrola_kont_bez_konfiguracji_miejsca_mowi_dlaczego(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    zapisz_konta(tmp_path / "profil", ("konto-1",))
+    zapisz_konta(tmp_path / "profil", ("account-1",))
     settings = ustawienia_bez_atrapy(tmp_path, code_cli=str(tmp_path / "nie-ma-polecenia"))
     monkeypatch.setattr(
         doctor, "_run", lambda *a, **k: pytest.fail("program Claude nie powinien wystartować")

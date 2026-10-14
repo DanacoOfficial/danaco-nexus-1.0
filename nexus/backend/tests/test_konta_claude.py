@@ -18,7 +18,7 @@ from nexus.agent import konta
 from nexus.agent.runner import PROMPT_ZMIANY_KONTA, AgentRunner, cli_environment, read_oauth_token
 from nexus.db import Message, Run
 
-TOKENY = {f"konto-{n}": f"sk-ant-oat01-{str(n) * 70}" for n in (1, 2, 3)}
+TOKENY = {f"account-{n}": f"sk-ant-oat01-{str(n) * 70}" for n in (1, 2, 3)}
 ZAPISZ_TOKEN = Path(__file__).resolve().parents[2] / "deploy" / "zapisz-token.sh"
 
 
@@ -29,7 +29,7 @@ def bez_przerw() -> Iterator[None]:
     konta.wyczysc_przerwy()
 
 
-def zapisz_konta(profil: Path, nazwy: tuple[str, ...] = ("konto-1", "konto-2", "konto-3")) -> None:
+def zapisz_konta(profil: Path, nazwy: tuple[str, ...] = ("account-1", "account-2", "account-3")) -> None:
     katalog = profil / konta.KATALOG_KONT
     katalog.mkdir(parents=True, exist_ok=True)
     for nazwa in nazwy:
@@ -42,14 +42,14 @@ def zapisz_konta(profil: Path, nazwy: tuple[str, ...] = ("konto-1", "konto-2", "
 def test_konta_w_kolejnosci_nazw_bez_pustych_i_ukrytych(tmp_path: Path) -> None:
     katalog = tmp_path / konta.KATALOG_KONT
     katalog.mkdir()
-    for nazwa, tresc in (("konto-10", "c"), ("konto-2", "b\n"), ("konto-1", " a \n"), ("puste", "")):
+    for nazwa, tresc in (("account-10", "c"), ("account-2", "b\n"), ("account-1", " a \n"), ("puste", "")):
         (katalog / nazwa).write_text(tresc, encoding="utf-8")
-    (katalog / ".konto-3.nowy").write_text("x", encoding="utf-8")
+    (katalog / ".account-3.nowy").write_text("x", encoding="utf-8")
     (tmp_path / konta.PLIK_TOKENU).write_text("stary", encoding="utf-8")
     assert [(k.nazwa, k.token) for k in konta.konta(tmp_path)] == [
-        ("konto-1", "a"),
-        ("konto-2", "b"),
-        ("konto-10", "c"),
+        ("account-1", "a"),
+        ("account-2", "b"),
+        ("account-10", "c"),
     ]
 
 
@@ -63,23 +63,23 @@ def test_bez_katalogu_kont_zostaje_stary_token(tmp_path: Path) -> None:
 
 def test_przerwa_przesuwa_wybor_na_nastepne_konto(tmp_path: Path) -> None:
     zapisz_konta(tmp_path)
-    assert konta.wybierz(tmp_path).nazwa == "konto-1"
-    konta.odsun(tmp_path, "konto-1", konta.LIMIT)
-    assert konta.wybierz(tmp_path).nazwa == "konto-2"
+    assert konta.wybierz(tmp_path).nazwa == "account-1"
+    konta.odsun(tmp_path, "account-1", konta.LIMIT)
+    assert konta.wybierz(tmp_path).nazwa == "account-2"
     assert read_oauth_token(tmp_path) == TOKENY["account-2"]
-    assert konta.wybierz(tmp_path, pomin={"konto-2"}).nazwa == "konto-3"
-    assert konta.wybierz(tmp_path, pomin={"konto-1", "konto-2", "konto-3"}) is None
+    assert konta.wybierz(tmp_path, pomin={"account-2"}).nazwa == "account-3"
+    assert konta.wybierz(tmp_path, pomin={"account-1", "account-2", "account-3"}) is None
 
 
 def test_gdy_odpoczywaja_wszystkie_wraca_najwczesniejsze(tmp_path: Path) -> None:
     zapisz_konta(tmp_path)
     teraz = time.time()
-    konta.odsun(tmp_path, "konto-1", konta.LOGOWANIE)
-    konta.odsun(tmp_path, "konto-2", konta.LIMIT, do_chwili=teraz + 600)
-    konta.odsun(tmp_path, "konto-3", konta.LIMIT, do_chwili=teraz + 60)
-    assert konta.wybierz(tmp_path).nazwa == "konto-3"
+    konta.odsun(tmp_path, "account-1", konta.LOGOWANIE)
+    konta.odsun(tmp_path, "account-2", konta.LIMIT, do_chwili=teraz + 600)
+    konta.odsun(tmp_path, "account-3", konta.LIMIT, do_chwili=teraz + 60)
+    assert konta.wybierz(tmp_path).nazwa == "account-3"
     # Chwila odnowienia spoza rozsądnego zakresu nie wydłuża przerwy ponad domyślną.
-    koniec = konta.odsun(tmp_path, "konto-3", konta.LIMIT, do_chwili=teraz + 10**9)
+    koniec = konta.odsun(tmp_path, "account-3", konta.LIMIT, do_chwili=teraz + 10**9)
     assert koniec <= time.time() + konta.PRZERWA_LIMIT_S
 
 
@@ -214,16 +214,16 @@ def test_doctor_sprawdza_kazde_konto(tmp_path: Path, monkeypatch: pytest.MonkeyP
         "token account-4": False,
     }
     online = {c.name: c for c in doctor.check_claude_online(settings)}
-    assert [n for n, c in online.items() if c.ok] == ["claude online konto-1", "claude online konto-3"]
-    assert "limit" in online["claude online konto-2"].detail
-    assert "--konto konto-4" in online["claude online konto-4"].detail
+    assert [n for n, c in online.items() if c.ok] == ["claude online account-1", "claude online account-3"]
+    assert "limit" in online["claude online account-2"].detail
+    assert "--konto account-4" in online["claude online account-4"].detail
 
 
 # --- zapisz-token.sh ----------------------------------------------------------------------
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="skrypt bash")
-@pytest.mark.parametrize("konto", ["konto-2", ""])
+@pytest.mark.parametrize("konto", ["account-2", ""])
 def test_zapisz_token_do_konta(tmp_path: Path, konto: str) -> None:
     profil = tmp_path / "profil"
     env = {

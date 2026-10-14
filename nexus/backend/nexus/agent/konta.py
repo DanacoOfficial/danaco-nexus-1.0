@@ -1,8 +1,8 @@
 """Konta Claude, na których pracuje CLI, i przełączanie między nimi.
 
 Tokeny OAuth kont leżą w profilu CLI, po jednym w pliku: ``<profil>/oauth-tokeny/<nazwa>``
-(np. ``konto-1``, ``konto-2``). Kolejność kont to kolejność nazw (``konto-2`` przed
-``konto-10``). Profil bez katalogu kont pracuje na jednym tokenie ``<profil>/oauth-token``,
+(np. ``account-1``, ``account-2``). Kolejność kont to kolejność nazw (``account-2`` przed
+``account-10``). Profil bez katalogu kont pracuje na jednym tokenie ``<profil>/oauth-token``,
 jak dotąd.
 
 Konto, które zgłosiło limit użycia albo błąd logowania, odpoczywa: przez ``PRZERWA_LIMIT_S``
