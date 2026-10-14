@@ -8,3 +8,13 @@
 cb4463ed3dc8c3d5ac1aea697a998bad045e8654:DECYZJE.md:generic-api-key:3
 # Bramka wydań nexus (14.10.2026): Nexus Home, E2E z Mailpitem — stałe hasło fikcyjnej skrzynki lokalnego serwera testowego.
 b487f39de731d94280d2fcfb87f2a7dcac4306cd:e2e/uruchom.sh:generic-api-key:20
+# Bramka wydań nexus (14.10.2026): archiwalna gałąź siblinga nexus-one (refs/p11-siblingi/nexus-one/jednostki/prefiks-danaco,
+# tylko lokalnie w repozytorium projektu) — dane testowe nexus-account i nexus-copilot: hasła i tokeny fikcyjne w testach
+# oraz klucz fikcyjnego dostawcy SAML w test/fixtures; 0 dopasowań do plików /etc/danaco/secrets (grep -F, bez wypisywania wartości).
+b5c77b78106270e6aed4a27e93bd8ea9129778d5:nexus-account/service/test/nexus-sync.test.ts:generic-api-key:25
+360a9e88a38da168a55a5a048ca0714c24442279:nexus-account/portal/test/unit/family-pages.test.tsx:generic-api-key:130
+1d7a66ddb760fa4ade912c58b3abbc5f2fbafe2f:nexus-copilot/service/test/chat.test.ts:generic-api-key:222
+1d7a66ddb760fa4ade912c58b3abbc5f2fbafe2f:nexus-copilot/service/test/chat.test.ts:generic-api-key:278
+bbfae1159bc4af0fd34c40532650fb619e26e9cb:nexus-account/portal/test/e2e/account.spec.ts:generic-api-key:6
+b492a3002a279048d41131f6c60b16eeff5638e8:nexus-account/service/test/fixtures/saml-idp.key:private-key:1
+3fd75eecf4a4e3321196cf980666a2052ece2711:nexus-account/service/test/passkeys.test.ts:generic-api-key:100
