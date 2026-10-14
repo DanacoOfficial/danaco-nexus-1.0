@@ -135,6 +135,8 @@ def uruchom(settings: Settings, praca: Any) -> Any:
     async def run() -> Any:
         database = Database(settings.database_url)
         try:
+            # Schemat jak przy starcie aplikacji; test bez klienta HTTP nie ma go inaczej.
+            await database.create_schema()
             return await praca(database)
         finally:
             await database.close()

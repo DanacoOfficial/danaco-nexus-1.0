@@ -55,7 +55,9 @@ def _kwota_faktury(obiekt: dict[str, Any]) -> int:
     return max((int(wartosc) for wartosc in pola if isinstance(wartosc, int | float)), default=0)
 
 
-def _platnosc(typ: str, obiekt: dict[str, Any], otrzymane: datetime) -> tuple[str, datetime] | None:
+def _platnosc(
+    typ: str, obiekt: dict[str, Any], otrzymane: datetime, stawka_vat: int
+) -> tuple[str, datetime] | None:
     """Rodzaj płatności wymagającej przydziału i chwila zapłaty; ``None`` — zdarzenie bez pieniędzy."""
     from nexus_home.platnosci.zdarzenia import _subskrypcja_faktury
 
@@ -72,20 +74,25 @@ def _platnosc(typ: str, obiekt: dict[str, Any], otrzymane: datetime) -> tuple[st
             return None
         if str(obiekt.get("payment_status") or "") not in ("paid", "no_payment_required"):
             return None
-        kwota = int(obiekt.get("amount_subtotal") or obiekt.get("amount_total") or 0)
-        if kredyty.kredyty_za_kwote(kwota) <= 0:
+        # Jak przy dopisywaniu doładowania: Stripe pobiera brutto, kredyty liczy się od kwoty netto
+        # z cennika, której ta wpłata odpowiada (ceny netto + VAT, ADR-0016).
+        kwota = obiekt.get("amount_total") or obiekt.get("amount_subtotal") or metadane.get("kwota_brutto_gr")
+        kwota_gr = kredyty.kwota_netto_z_brutto(int(str(kwota or "0") or 0), stawka_vat)
+        if kredyty.kredyty_za_kwote(kwota_gr) <= 0:
             return None
         return "doładowanie", _czas(obiekt.get("created")) or otrzymane
     return None
 
 
 async def platnosci_bez_przydzialu(
-    database: Database, teraz: datetime | None = None
+    database: Database, teraz: datetime | None = None, stawka_vat: int | None = None
 ) -> list[PlatnoscBezPrzydzialu]:
     """Płatności z ostatnich ``OKNO`` starsze niż ``PROG`` bez przydziału w księdze kredytów."""
+    from nexus_home.platnosci.konfiguracja import ustawienia_platnosci
     from nexus_home.platnosci.zdarzenia import POMINIETE_OBCE, STAN_POMINIETE
 
     teraz = teraz or utcnow()
+    stawka = ustawienia_platnosci().stawka_vat if stawka_vat is None else stawka_vat
     async with database.session() as session:
         wpisy = (
             await session.execute(
@@ -103,7 +110,7 @@ async def platnosci_bez_przydzialu(
         if status == STAN_POMINIETE and blad == POMINIETE_OBCE:
             continue
         obiekt = dict(((ladunek or {}).get("data") or {}).get("object") or {})
-        platnosc = _platnosc(typ, obiekt, otrzymane)
+        platnosc = _platnosc(typ, obiekt, otrzymane, stawka)
         klucz = str(obiekt.get("id") or "")
         if platnosc is None or not klucz or teraz - platnosc[1] < PROG:
             continue

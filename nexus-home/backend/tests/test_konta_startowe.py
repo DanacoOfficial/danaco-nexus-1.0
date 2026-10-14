@@ -85,6 +85,8 @@ def uruchom(settings: Settings, praca: Any) -> Any:
     async def run() -> Any:
         database = Database(settings.database_url)
         try:
+            # Schemat jak w poleceniu `konta-startowe` (cli) i przy starcie aplikacji.
+            await database.create_schema()
             return await praca(database)
         finally:
             await database.close()
