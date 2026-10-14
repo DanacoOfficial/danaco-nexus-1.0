@@ -1,4 +1,4 @@
-// Lista kontekstowa 50 podstawowych poleceń (decyzja 2.1): przycisk „Polecenia” rozwija
+// Lista kontekstowa 50 podstawowych poleceń: przycisk „Polecenia” rozwija
 // listę z wyszukiwaniem; każda pozycja ma dymek z opisem po wskazaniu i po fokusie,
 // a wybór wstawia tekst polecenia do wiersza poleceń (bez Enter).
 //

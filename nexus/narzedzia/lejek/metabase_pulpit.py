@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pulpit lejka w Metabase (plan lejka S27): pytania SQL na widokach bez kont testowych.
+"""Pulpit lejka w Metabase: pytania SQL na widokach bez kont testowych.
 
 Skrypt zakłada (albo aktualizuje — można go powtarzać) w działającej instancji Metabase:
 połączenie z bazą etapu przez rolę tylko do odczytu ``lejek_analityka``, kolekcję „Lejek”,
@@ -165,7 +165,7 @@ PYTANIA: tuple[Pytanie, ...] = (
         "table",
         (12, 31, 12, 7),
     ),
-    # Plan lejka S36: puste kwoty = brak parametru raportu (nexus-cli lejek marza --ustaw …).
+    # Puste kwoty = brak parametru raportu (nexus-cli lejek marza --ustaw …).
     Pytanie(
         "Marża planów — 8 tygodni",
         'SELECT tydzien AS "Tydzień", plan AS "Plan", faktury AS "Faktury",\n'
@@ -305,7 +305,7 @@ def sql_do_sprawdzenia() -> str:
 
 
 def main(argumenty: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Pulpit lejka w Metabase (S27).")
+    parser = argparse.ArgumentParser(description="Pulpit lejka w Metabase.")
     parser.add_argument("--sql", action="store_true", help="Wypisz zapytania pytań i zakończ")
     parser.add_argument("--adres", default="http://127.0.0.1:3000")
     parser.add_argument("--email", help="Konto administratora Metabase")

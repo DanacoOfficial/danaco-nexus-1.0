@@ -159,6 +159,7 @@ class AtrapaHome:
         zakres: str = "nexus.assistant nexus.cloud",
         sid: str = "",
         aud: str = "nexus-api",
+        klient: str = "nexus-one-desktop",
     ) -> str:
         teraz = int(time.time())
         return self.podpisz(
@@ -166,7 +167,7 @@ class AtrapaHome:
                 "iss": ADRES,
                 "sub": str(sub),
                 "aud": aud,
-                "client_id": "nexus-one-desktop",
+                "client_id": klient,
                 "scope": zakres,
                 "sid": sid or str(uuid.uuid4()),
                 "jti": secrets.token_urlsafe(8),

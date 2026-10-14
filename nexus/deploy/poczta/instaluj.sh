@@ -70,6 +70,8 @@ CADDY_BIN=/danaco-nexus/danaco-services/caddy/caddy
 JEDNOSTKI_POCZTY="danaco-mail-server.service danaco-poczta-cert.path danaco-poczta-cert.service"
 JEDNOSTKI_POCZTY+=" danaco-poczta-cert.timer"
 JEDNOSTKI_POCZTY+=" danaco-poczta-logi.service danaco-poczta-logi.timer"
+JEDNOSTKI_POCZTY+=" danaco-poczta-sondy.service danaco-poczta-sondy.timer"
+JEDNOSTKI_POCZTY+=" danaco-poczta-listy.service danaco-poczta-listy.timer"
 PAKIET_SERWERA=
 PAKIET_CLI=
 DZIENNIK=
@@ -177,7 +179,7 @@ echo "dziennik: $DZIENNIK"
 if ((! SPRAWDZ && ! ATRAPA)) && [[ $(id -u) -ne 0 ]]; then
 	blad "instalacja wymaga root (sudo); plan bez zmian: --sprawdz"
 fi
-for plik in $JEDNOSTKI_POCZTY danaco-poczta-cert config.json; do
+for plik in $JEDNOSTKI_POCZTY danaco-poczta-cert danaco-poczta-sondy zarzadzanie.py config.json; do
 	[[ -f $TU/$plik ]] || blad "brak $TU/$plik — uruchom skrypt z repozytorium Nexusa"
 done
 # Jednostka ma ścieżki na stałe (Załącznik C); wersja w ExecStart musi być ta sama co tutaj.
@@ -294,10 +296,23 @@ if cmp -s "$TU/danaco-poczta-cert" "$SBIN/danaco-poczta-cert"; then
 else
 	zrob "danaco-poczta-cert → $SBIN/ (0755 root)" install -D -m 0755 "$TU/danaco-poczta-cert" "$SBIN/danaco-poczta-cert"
 fi
+if cmp -s "$TU/danaco-poczta-sondy" "$SBIN/danaco-poczta-sondy"; then
+	info "danaco-poczta-sondy aktualny"
+else
+	zrob "danaco-poczta-sondy → $SBIN/ (0755 root)" install -D -m 0755 "$TU/danaco-poczta-sondy" "$SBIN/danaco-poczta-sondy"
+fi
+# Przeładowanie certyfikatu kluczem API (danaco-poczta-cert), gdy hasło administratora już nie działa.
+if cmp -s "$TU/zarzadzanie.py" "$SBIN/danaco-poczta-zarzadzanie"; then
+	info "danaco-poczta-zarzadzanie aktualny"
+else
+	zrob "zarzadzanie.py → $SBIN/danaco-poczta-zarzadzanie (0755 root)" \
+		install -D -m 0755 "$TU/zarzadzanie.py" "$SBIN/danaco-poczta-zarzadzanie"
+fi
 if ((zmiany_jednostek)); then
 	zrob "systemctl daemon-reload" systemd daemon-reload
 fi
-for jednostka in danaco-poczta-cert.path danaco-poczta-cert.timer danaco-poczta-logi.timer; do
+for jednostka in danaco-poczta-cert.path danaco-poczta-cert.timer danaco-poczta-logi.timer \
+	danaco-poczta-sondy.timer danaco-poczta-listy.timer; do
 	if ((! ATRAPA)) && systemctl is-enabled --quiet "$jednostka" 2>/dev/null &&
 		systemctl is-active --quiet "$jednostka"; then
 		info "$jednostka włączona i aktywna"

@@ -47,7 +47,7 @@ describe("samouczek terminala", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("ma siedem kroków, każdy z tytułem i treścią (decyzja właściciela 2.1)", () => {
+  it("ma siedem kroków, każdy z tytułem i treścią", () => {
     expect(KROKI_SAMOUCZKA).toHaveLength(7);
     for (const krok of KROKI_SAMOUCZKA) {
       expect(krok.tytul.trim().length, krok.tytul).toBeGreaterThan(0);

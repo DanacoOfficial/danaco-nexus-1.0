@@ -34,7 +34,7 @@ from nexus.db import Database
 from nexus.home import rozliczenie
 from nexus.platnosci.uprawnienia import Limity, komunikat_braku_miejsca, limity_uzytkownika, opis_przestrzeni
 from nexus.skrzynki.model import STAN_CZYNNA, STAN_USUWANA, Skrzynka
-from nexus.storage import CHUNK, FileStorage
+from nexus.storage import CHUNK, DiskFileStorage
 
 MB = 1024 * 1024
 
@@ -154,10 +154,10 @@ def test_urwany_zapis_nie_zostawia_pliku_na_dysku_ani_w_bazie(
     przed = zawartosc(client)
     na_dysku = pliki_na_dysku(settings)
     odczytane: list[int] = []
-    zapisz = FileStorage.save_stream
+    zapisz = DiskFileStorage.save_stream
 
     def zapisz_liczac(
-        magazyn: FileStorage, stream: BinaryIO, name: str, limit_bytes: int
+        magazyn: DiskFileStorage, stream: BinaryIO, name: str, limit_bytes: int
     ) -> tuple[uuid.UUID, str, int, str]:
         licznik = _LicznikOdczytu(stream)
         try:
@@ -165,7 +165,7 @@ def test_urwany_zapis_nie_zostawia_pliku_na_dysku_ani_w_bazie(
         finally:
             odczytane.append(licznik.bajty)
 
-    monkeypatch.setattr(FileStorage, "save_stream", zapisz_liczac)
+    monkeypatch.setattr(DiskFileStorage, "save_stream", zapisz_liczac)
     rozmiar = 4 * CHUNK
     odrzucony = wyslij(client, "film.mp4", rozmiar)
     assert odrzucony.status_code == 413, odrzucony.text
@@ -196,7 +196,7 @@ class _ZerwanePolaczenie:
 
 
 def test_zerwany_strumien_nie_zostawia_czesciowego_pliku(tmp_path: Path) -> None:
-    magazyn = FileStorage(tmp_path / "pliki")
+    magazyn = DiskFileStorage(tmp_path / "pliki")
     with pytest.raises(OSError, match="zerwane"):
         magazyn.save_stream(cast(BinaryIO, _ZerwanePolaczenie()), "nagranie.wav", 10 * CHUNK)
     assert not [sciezka for sciezka in magazyn.root.rglob("*") if sciezka.is_file()]
@@ -232,16 +232,16 @@ def test_pliki_wyslane_naraz_nie_przekraczaja_przestrzeni(
     zostaw_wolne(client, settings, 1000, przydzial)
     na_dysku = pliki_na_dysku(settings)
     spotkanie = threading.Barrier(2, timeout=20)
-    zapisz = FileStorage.save_stream
+    zapisz = DiskFileStorage.save_stream
 
     def zapisz_i_zaczekaj(
-        magazyn: FileStorage, stream: BinaryIO, name: str, limit_bytes: int
+        magazyn: DiskFileStorage, stream: BinaryIO, name: str, limit_bytes: int
     ) -> tuple[uuid.UUID, str, int, str]:
         wynik = zapisz(magazyn, stream, name, limit_bytes)
         spotkanie.wait()
         return wynik
 
-    monkeypatch.setattr(FileStorage, "save_stream", zapisz_i_zaczekaj)
+    monkeypatch.setattr(DiskFileStorage, "save_stream", zapisz_i_zaczekaj)
     with ThreadPoolExecutor(max_workers=2) as pula:
         odpowiedzi = list(pula.map(lambda nazwa: wyslij(client, nazwa, 600), ["pierwszy.txt", "drugi.txt"]))
 
@@ -343,13 +343,15 @@ def test_import_z_chmury_mowi_tym_samym_komunikatem(
 # --- pasek przestrzeni w module Pliki ---
 
 
-def test_pasek_modulu_pliki_liczy_poczte_jak_wysylka(
+def test_pasek_modulu_pliki_nie_liczy_poczty(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    """Pasek pokazuje zajętość, którą sprawdza wysyłka: pliki razem ze skrzynkami poczty.
+    """Poczta nie ma przydziału miejsca: zajętość skrzynek nie zmniejsza miejsca na
+    pliki.
 
-    Pasek liczący same pliki pokazywał wolne miejsce, którego wysyłka już nie przyjmowała.
+    Pasek i wysyłka liczą te same pliki konta; skrzynka założona wcześniej przez Nexusa nic do nich nie
+    dolicza.
     """
     owner = przygotuj(client, settings, "poczta@example.com")
     przydzial = _przydzial_probny()
@@ -361,18 +363,17 @@ def test_pasek_modulu_pliki_liczy_poczte_jak_wysylka(
             session.add(
                 Skrzynka(owner_id=owner, adres="jan@nexus.mail.pl", stan=STAN_CZYNNA, uzyte_bajty=5 * MB)
             )
-            # Skrzynka w trakcie usuwania nie zajmuje już miejsca — ani na pasku, ani przy wysyłce.
             session.add(
                 Skrzynka(owner_id=owner, adres="stara@nexus.mail.pl", stan=STAN_USUWANA, uzyte_bajty=7 * MB)
             )
 
     _w_bazie(settings, skrzynki)
     pasek = zawartosc(client)["przestrzen"]
-    assert pasek["zajete"] == 10 + 5 * MB
+    assert pasek["zajete"] == 10
     assert pasek["zajete"] == _w_bazie(settings, lambda database: zajete_miejsce(database, owner))
 
-    # Wysyłka widzi to samo: wolne jest to, co zostało po plikach i poczcie.
-    zapelnij_przestrzen(settings, uuid.UUID(plik.json()["id"]), przydzial - 5 * MB - 100)
+    # Wysyłka widzi to samo: wolne jest to, co zostało po plikach.
+    zapelnij_przestrzen(settings, uuid.UUID(plik.json()["id"]), przydzial - 100)
     assert zawartosc(client)["przestrzen"]["zajete"] == przydzial - 100
     odrzucony = wyslij(client, "raport.txt", 101)
     assert odrzucony.status_code == 413, odrzucony.text

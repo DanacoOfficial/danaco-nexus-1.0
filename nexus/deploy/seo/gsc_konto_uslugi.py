@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """Google Search Console kontem usługi (Z1 planu SEO): token | weryfikuj | mapa | wlasciciel EMAIL | stan.
 
-Klucz konta usługi: GSC_KLUCZ albo ~/.sekrety/danaco-nexus-*.json (odczyt przez sudo). Środowisko:
+Klucz konta usługi: GSC_KLUCZ albo /etc/danaco/secrets/api/google-search-console.json (odczyt przez sudo). Środowisko:
 /danaco-nexus/danaco-programs/web/searchconsole/srodowisko/bin/python (google-auth).
 """
-import glob
 import os
 import sys
 
 from google.auth.transport.requests import AuthorizedSession
 from google.oauth2 import service_account
 
-KLUCZ = os.environ.get("GSC_KLUCZ") or max(glob.glob("/danaco-nexus/danaco-user/admin/.sekrety/danaco-nexus-*.json"))
+KLUCZ = os.environ.get("GSC_KLUCZ") or "/etc/danaco/secrets/api/google-search-console.json"
 ZAKRESY = ["https://www.googleapis.com/auth/siteverification", "https://www.googleapis.com/auth/webmasters"]
 DOMENA = "danaco-nexus.pl"
 WLASNOSC = "sc-domain:danaco-nexus.pl"
@@ -26,7 +25,7 @@ elif krok == "weryfikuj":
     r = s.post(f"{SV}/webResource?verificationMethod=DNS_TXT", json={"site": {"type": "INET_DOMAIN", "identifier": DOMENA}})
 elif krok == "mapa":
     s.put(f"{SC}/sites/sc-domain%3Adanaco-nexus.pl")
-    r = s.put(f"{SC}/sites/sc-domain%3Adanaco-nexus.pl/sitemaps/https%3A%2F%2Fdanaco-nexus.pl%2Fsitemap.xml")
+    r = s.put(f"{SC}/sites/sc-domain%3Adanaco-nexus.pl/sitemaps/https%3A%2F%2Fnexus.danaco-nexus.pl%2Fsitemap.xml")
 elif krok == "wlasciciel":
     zasob = f"dns%3A%2F%2F{DOMENA}"
     obecny = s.get(f"{SV}/webResource/{zasob}").json()

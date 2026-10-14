@@ -223,6 +223,9 @@
   .markdown :where(h1, h2, h3, h4) {
     font-family: var(--font-family-heading);
   }
+  .markdown a.markdown-nexus-one {
+    @apply text-[0.82em] font-normal text-muted underline-offset-2;
+  }
   .markdown > :first-child {
     margin-top: 0;
   }

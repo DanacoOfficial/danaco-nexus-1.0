@@ -1,4 +1,4 @@
-# Moduły twórcze (`modul/tworczy`)
+# Moduły twórcze
 
 Cztery moduły aplikacji wzorowane na narzędziach Sider (Web Creator, Image Upscaler,
 Background Changer, Tłumacz): **Strony**, **Obrazy**, **Tłumacz**, **Studio**.
@@ -13,13 +13,12 @@ Background Changer, Tłumacz): **Strony**, **Obrazy**, **Tłumacz**, **Studio**.
 6. [Zadania w tle modułów](#zadania-w-tle-modułów)
 7. [Konfiguracja](#konfiguracja)
 8. [Testy](#testy)
-9. [Uwagi do scalenia](#uwagi-do-scalenia)
 
 ## Przegląd plików
 
 | Warstwa | Pliki |
 |---|---|
-| Logika | `backend/nexus/tworczy/strony.py` (magazyn stron), `obrazy.py` (tło, gumka), `tlumaczenie.py` (tłumacz i dokumenty), `zadania.py` (zadania w tle API) |
+| Logika | `backend/nexus/tworczy/strony.py` (magazyn stron), `obrazy.py` (tło, gumka), `tlumaczenie.py` (tłumacz i dokumenty), `zadania.py` (zadania w bazie), `backend/nexus/proces_media.py` (wykonawca) |
 | Narzędzia agenta | `backend/nexus/tools/strony.py`, `obrazy.py`, `tlumacz.py` |
 | API | `backend/nexus/api/modules/strony.py` (też `/s/…`), `obrazy.py`, `tlumacz.py` |
 | Tryb rozmowy | `backend/nexus/agent/tryby/strona.md` |
@@ -59,7 +58,7 @@ podglądu, zmiana tytułu/opisu, usunięcie, `POST /{adres}/rozmowa`, `GET /{adr
 `POST /{adres}/wycofaj`, `POST /{adres}/odrzuc-publikacje`, `GET /_publikacja` (limit publikacji
 planu konta i liczba opublikowanych stron; `limit` = null — bez limitu).
 
-**Limit publikacji według planu** (`nexus/platnosci/publikacja.py`, decyzja D13): przy ustawionym
+**Limit publikacji według planu** (`nexus/platnosci/publikacja.py`, decyzja właściciela): przy ustawionym
 `NEXUS_STRONY_LIMITY` publikacja ponad limit planu dostaje 402, a narzędzie `site_publish` mówi
 o tym agentowi od razu (prośba o publikację nie powstaje). Okres próbny i konto próbne nie
 publikują (klucz `probny`, domyślnie 0). Aktualizacja strony już opublikowanej nie zajmuje miejsca.
@@ -103,7 +102,7 @@ i arkusze z CDN-ów, zdjęcia ze stocków — do katalogu `zewnetrzne/<serwer>/`
 odwołania. Rozróżniamy zasób od odsyłacza: `href` na `<link rel="stylesheet">` to arkusz
 do pobrania, `href` na `<a>` to cudza strona i zostaje. `rel="canonical"` też zostaje, ale
 jest zgłaszany osobno — wskazuje witrynę autora szablonu jako „prawdziwy adres” podstrony
-(24 z 81 szablonów kolekcji). Po co to wszystko: [rejestr czynności, CZ-15](../zgodnosc/REJESTR-CZYNNOSCI.md).
+(24 z 81 szablonów kolekcji). Po co to wszystko: [rejestr czynności, „strona użytkownika”](../zgodnosc/REJESTR-CZYNNOSCI.md).
 
 ## Obrazy
 
@@ -132,10 +131,10 @@ Interfejs: podgląd przed/po z suwakiem (mysz, dotyk, strzałki), historia wynik
     tłumaczenie w tym samym miejscu (`insert_htmlbox`: wielkość, kolor, pogrubienie bloku;
     ramka poszerzana do wolnego miejsca, a zbyt długi tekst zmniejszany),
   - TXT/MD – akapity.
-- Tłumaczy Claude przez Claude Code CLI (`claude -p --output-format json --json-schema …
-  --tools "" --no-session-persistence`, model `NEXUS_TWORCZY_TRANSLATE_MODEL`), partiami do
-  6000 znaków, bez duplikatów; przy niezgodnej liczbie segmentów partia jest powtarzana
-  pojedynczo. Treść dokumentu to dane – instrukcja systemowa zabrania wykonywania poleceń z niej.
+- Tłumaczy Claude przez Claude Code CLI z miejsca `nexus/tlumacz` (program, model, instrukcja
+  i argumenty z `danaco-code-cli polecenie nexus/tlumacz`; tłumacz dopisuje tylko `--json-schema`),
+  partiami do 6000 znaków, bez duplikatów; przy niezgodnej liczbie segmentów partia jest powtarzana
+  pojedynczo. Treść dokumentu to dane – instrukcja miejsca zabrania wykonywania poleceń z niej.
 
 ## Studio audio/wideo
 
@@ -151,10 +150,10 @@ w panelu obok, z przejściem do pełnego czatu.
 Druga zakładka Studia składa **nowy** materiał, zamiast przerabiać gotowy. Wgrywasz paczkę
 zdjęć (i klipów) naraz, ustawiasz kolejność ujęć strzałkami, a przy każdym czas, napis
 i ruch kamery; nad całością: napis otwierający, kadr (16:9, 9:16, 1:1, 4:5), przejście
-i nastrój podkładu. Przycisk „Złóż film” wysyła jedno polecenie do `video_compose`
-(`backend/nexus/tools/montaz.py`).
+i nastrój podkładu. Przycisk „Złóż film” wysyła jedno polecenie do agenta, który składa film programami
+serwera (`run_program`, FFmpeg); dawne narzędzie `video_compose` (`tools/montaz.py`) usunięto.
 
-Co robi narzędzie:
+Co robi montaż:
 
 | Element | Jak powstaje |
 |---|---|
@@ -176,7 +175,7 @@ zmiksowanie ścieżek niczego by nie dowiodło.
 
 ### Spot i intro dźwiękowe
 
-`audio_compose` (to samo miejsce w kodzie co montaż filmu) składa sam dźwięk: kwestie
+Agent składa sam dźwięk programami serwera (dawne narzędzie `audio_compose` usunięto): kwestie
 lektora po kolei z przerwami między zdaniami, podkład z `media-zasoby/muzyka` wchodzący
 przed pierwszym zdaniem, schodzący pod głos i wybrzmiewający po ostatnim. Bez kwestii
 oddaje sam podkład przycięty do zadanej długości — na tło pod czyjeś nagranie. Wynik to
@@ -184,10 +183,15 @@ MP3 192 kb/s. Interfejsu nie ma: narzędzie wywołuje agent z rozmowy.
 
 ## Zadania w tle modułów
 
-Obrazy i dokumenty są przetwarzane w procesie API (`nexus/tworczy/zadania.py`): te same
-narzędzia co agent, wywoływane bez modelu, stan w pamięci procesu (6 h po zakończeniu),
-wyniki zapisywane w magazynie plików (`origin = "result"`, bez rozmowy). Interfejs odpytuje
-`GET /api/<moduł>/zadania/{id}`, anuluje `DELETE`. Restart API przerywa trwające zadania.
+Obrazy, tłumaczenie dokumentów i wycinanie są zadaniami w tabeli `module_jobs`
+(`nexus/tworczy/zadania.py`). API tylko zapisuje zadanie (stan `queued`, klientowi widoczny jako „running”) i
+rezerwuje kredyty pod blokadą konta; wykonuje je osobny proces `media` (`nexus/proces_media.py`,
+jednostka `danaco-nexus-media`) tymi samymi narzędziami co agent, wywoływanymi bez modelu. Proces pobiera zadania
+przez `FOR UPDATE SKIP LOCKED`, co kilka sekund zapisuje sygnał życia, a zadanie porzucone po jego restarcie
+wraca do kolejki (najwyżej dwa wznowienia, potem `failed`). Wyniki trafiają do magazynu plików
+(`origin = "result"`, bez rozmowy). Interfejs odpytuje `GET /api/<moduł>/zadania/{id}`, anuluje `DELETE`.
+Restart API zadań nie przerywa; bez działającego procesu `media` zadania czekają, a alarm
+„zadania modułów bez procesu media” zgłasza to po 5 minutach ([alarmy](../eksploatacja/ALARMY.md)).
 
 ## Konfiguracja
 
@@ -201,8 +205,7 @@ Blok `# --- moduł tworczy ---` w `Settings` i `.env.example`:
 | `NEXUS_TWORCZY_REMBG_BIN` | `/danaco-nexus/danaco-programs/bin/rembg` |
 | `NEXUS_TWORCZY_REMBG_MODEL` | puste (model domyślny rembg: bria-rmbg) |
 | `NEXUS_TWORCZY_REMBG_FAST_MODEL` | `isnet-general-use` |
-| `NEXUS_TWORCZY_TRANSLATE_MODEL` | `claude-sonnet-5` |
-| `NEXUS_TWORCZY_TRANSLATE_TIMEOUT_S` | `300` |
+| `NEXUS_TWORCZY_TRANSLATE_TIMEOUT_S` | `300` (gdy miejsce `nexus/tlumacz` nie ustawia limitu czasu) |
 | `NEXUS_TWORCZY_TRANSLATE_BATCH_CHARS` | `6000` |
 
 Nowa zależność: `python-pptx`. Moduł nie wymaga żadnych poświadczeń poza tokenem Claude,
@@ -213,17 +216,9 @@ który Nexus już ma.
 - `pytest tests/test_tworczy.py` – ścieżki i adresy (próby wyjścia poza katalog), magazyn,
   wersje i publikacja, narzędzia stron, API (podgląd z tokenem, CSP, `/s/` przed i po
   publikacji, CSRF), kompozycja tła (kolor, gradient, obraz, rozmycie), inpainting, narzędzia
-  obrazów i zadania API, znaczniki fragmentów, parsowanie wyniku CLI, tłumaczenie DOCX/PPTX/PDF/MD
+  obrazów, znaczniki fragmentów, parsowanie wyniku CLI, tłumaczenie DOCX/PPTX/PDF/MD
   z atrapą tłumacza, API tłumacza.
+- `pytest tests/test_zadania_modulow.py` – kolejka zadań w bazie, odzyskiwanie po restarcie, proces media.
 - `vitest` – adresy stron, znacznik strony, czas nagrań i polecenia Studia, odpytywanie zadań,
   suwak przed/po, rejestracja modułów.
 
-## Uwagi do scalenia
-
-- `frontend/vite.config.ts`: dopisane `/^\/s\//` w `navigateFallbackDenylist`.
-- Etykiety nowych narzędzi (`site_*`, `remove_background`, `change_background`,
-  `erase_objects`, `translate_document`) warto dopisać do `TOOL_LABELS` w `frontend/src/runState.ts`.
-- `nexus/tworczy/tlumaczenie.py` importuje `cli_environment` z `nexus/agent/runner.py`
-  (strumień `agenci`) – przy zmianie nazwy trzeba poprawić import.
-- Instrukcja `tryby/strona.md` jest plikiem danych – przy instalacji innej niż `-e` musi trafić
-  do pakietu (package data), razem z pozostałymi plikami `tryby/`.

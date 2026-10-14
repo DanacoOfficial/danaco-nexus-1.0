@@ -36,26 +36,27 @@ def test_oczekujace_nie_przeciekaja_miedzy_kontami(tmp_path: Path) -> None:
     asyncio.run(run())
 
 
-def test_zadanie_modulu_widzi_tylko_konto_ktore_je_zlecilo() -> None:
+def test_zadanie_modulu_widzi_tylko_konto_ktore_je_zlecilo(tmp_path: Path) -> None:
     import pytest
     from fastapi import HTTPException
 
-    from nexus.tworczy.zadania import JobRegistry
+    from nexus.models.tworczy import ZadanieModulu
+    from nexus.tworczy import zadania
 
     async def run() -> None:
-        rejestr = JobRegistry()
+        database = Database(f"sqlite+aiosqlite:///{(tmp_path / 'zadania.db').as_posix()}")
+        await database.create_schema()
         autor, obcy = uuid.uuid4(), uuid.uuid4()
+        zadanie = ZadanieModulu(owner_id=autor, konto_id=autor, kind="remove_background")
+        async with database.session() as session:
+            session.add(zadanie)
 
-        async def praca(_zadanie: object) -> dict[str, object]:
-            return {"files": []}
-
-        zadanie = rejestr.start("remove_background", praca, autor)
-        await asyncio.sleep(0)
-        assert rejestr.get(zadanie.id, autor) is zadanie
-        with pytest.raises(HTTPException):
-            rejestr.get(zadanie.id, obcy)
-        with pytest.raises(HTTPException):
-            rejestr.cancel(zadanie.id, obcy)
-        await rejestr.close()
+        assert (await zadania.pobierz_zadanie(database, zadanie.id.hex, autor)).id == zadanie.id
+        for nieczyje in (obcy, autor):
+            numer = zadanie.id.hex if nieczyje == obcy else "to-nie-jest-numer"
+            with pytest.raises(HTTPException) as blad:
+                await zadania.pobierz_zadanie(database, numer, nieczyje)
+            assert blad.value.status_code == 404
+        await database.close()
 
     asyncio.run(run())

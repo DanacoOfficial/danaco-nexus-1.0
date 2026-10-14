@@ -68,13 +68,17 @@ kluczem, a klucz unieważniasz pojedynczo przyciskiem „Cofnij” w module Sp
 
 ## Usuwanie
 
-Rozmowy i pliki usuwasz pojedynczo. Całe konto usuwasz w portalu, na stronie Konto
-klienta: przyciskiem „Chcę usunąć konto”, po podaniu hasła i słowa potwierdzenia.
-Usunięcie kasuje konto razem z rozmowami, plikami, bazą wiedzy, stronami, projektami
-i chmurą. Zostają dane rozliczeniowe, które musimy przechowywać niezależnie od konta.
-Z kopii zapasowych serwera usunięte dane znikają najpóźniej po 14 dniach.
-Operacji nie da się cofnąć, więc najpierw pobierz to, co chcesz zachować. Konta
-z opłacanym planem nie usuniesz, dopóki nie zrezygnujesz z planu w module Twój plan.
+Rozmowy i pliki usuwasz pojedynczo. Konto usuwasz w Nexus Home, w ustawieniach konta.
+Nexus kasuje wtedy od razu wszystkie dane konta: rozmowy, pliki, bazę wiedzy, strony,
+projekty, chmurę i wpisy dziennika działań. Dane rozliczeniowe, które muszą być
+przechowywane niezależnie od konta, prowadzi Nexus Home. Aplikacja nie robi kopii
+zapasowych, więc usuniętych danych nie ma skąd odtworzyć, a operacji nie da się cofnąć —
+najpierw pobierz to, co chcesz zachować.
+
+Gdy opłata subskrypcji nie przejdzie, dane zostają przez 30 dni i do tego dnia możesz
+opłacić zaległość. Po 30 dniach Nexus usuwa dane funkcji płatnych: rozmowy asystenta,
+zadania, bazę wiedzy i pliki ponad przydział planu bezpłatnego. Konto zostaje i przechodzi
+na plan bezpłatny.
 
 ## Co z tego wynika w praktyce
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bramka języka i typografii tekstów witryny (karta 6.7 planu naprawy).
+"""Bramka języka i typografii tekstów witryny.
 
 Sprawdza teksty dla klienta strony produktu i portalu. Dwa tryby:
 
@@ -26,7 +26,7 @@ prerenderu, wyjątki z uzasadnieniem w `languagetool_wyjatki.json`); wpięcie do
 Odbudowa listy wyjątków z zestawienia audytu:
     python3 deploy/seo/jezyk_witryny.py wyjatki-z-audytu ZESTAWIENIE.json
 
-Zamiana pauzy na półpauzę (decyzja 2.11):
+Zamiana pauzy na półpauzę:
     python3 deploy/seo/jezyk_witryny.py zamien-kreski              # tylko liczby zamian na plik
     python3 deploy/seo/jezyk_witryny.py zamien-kreski --zastosuj   # zapisuje zmiany
     python3 deploy/seo/jezyk_witryny.py zamien-kreski PLIK …       # tylko podane pliki

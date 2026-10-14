@@ -17,17 +17,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from nexus.db import Base, JsonType, UtcDateTime, utcnow
 
-# Rodzaje treści portalu i dozwolone statusy publikacji.
 RODZAJE = ("blog", "wiedza", "dokumentacja", "strona")
 STATUSY = ("szkic", "opublikowany")
-
-# Kolumna dochodzi do tabeli, która na wdrożonych instalacjach już istnieje – ``create_all``
-# nie zmienia istniejących tabel, więc dopisuje ją ``Database.create_schema``.
-COLUMNS: list[tuple[str, str, str, str]] = [
-    # Zgłoszenia z formularza: kiedy zespół odpowiedział i czego zgłoszenie dotyczyło.
-    ("portal_messages", "odpowiedziano_at", "TIMESTAMPTZ", "TIMESTAMP"),
-    ("portal_messages", "kategoria", "VARCHAR(40) NOT NULL DEFAULT ''", "VARCHAR(40) NOT NULL DEFAULT ''"),
-]
 
 
 class PortalContent(Base):

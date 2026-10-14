@@ -21,7 +21,7 @@ def check_poczta_logi(settings: Settings) -> Check:
 
     Stalwart dzieli dzienniki codziennie, ale starych nie kasuje. Jednostki są w repozytorium
     (``deploy/poczta``), a instaluje je ``deploy/poczta/instaluj.sh`` — bez tego dzienniki z adresami
-    nadawców i odbiorców rosną bez końca, wbrew okresowi przechowywania z polityki (D18).
+    nadawców i odbiorców rosną bez końca, wbrew okresowi przechowywania z polityki.
     """
     try:
         jest = KATALOG_LOGOW.is_dir()

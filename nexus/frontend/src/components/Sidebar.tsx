@@ -28,6 +28,9 @@ import {
 
 interface Props {
   conversations: ConversationSummary[];
+  /** Są jeszcze starsze rozmowy niż wczytane; przycisk na końcu listy prosi o następną stronę. */
+  maWiecejRozmow?: boolean;
+  onWiecejRozmow?: () => void;
   currentId: string | null;
   username: string;
   cloudUrl: string;
@@ -371,6 +374,11 @@ export function Sidebar(props: Props) {
             <div className="px-3 py-6 text-center text-sm text-muted">
               {igla ? `Nic nie pasuje do „${szukane.trim()}”.` : "Brak rozmów"}
             </div>
+          )}
+          {props.maWiecejRozmow && !igla && (
+            <button type="button" className={`${navItem} justify-center text-muted`} onClick={props.onWiecejRozmow}>
+              Pokaż starsze rozmowy
+            </button>
           )}
         </nav>
 

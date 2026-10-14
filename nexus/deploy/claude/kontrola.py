@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -30,22 +31,76 @@ from nexus.agent.runner import (  # noqa: E402
 )
 from nexus.config import Settings  # noqa: E402
 
-#: Punkty listy, które Nexus spełnia innym mechanizmem niż ten, którego szuka skrypt wtyczki.
-#: Każdy ma kontrolę maszynową (funkcja niżej) — bez niej punkt zostaje BRAK.
-ROWNOWAZNIKI = {
-    "R04": "lista poleceń „/” w runnerze (agent/polecenia.py): /config, /model, /effort… nie trafiają "
-    "do CLI; --disable-slash-commands odrzucone decyzją właściciela 2026-10-02 (wyłącza też skille)",
-    "S01": "sieć procesu CLI i poleceń wyłącznie przez pośrednika Nexusa (piaskownica bez sieci hosta, "
-    "agent/posrednik_sieci.py); piaskownica CLI nie startuje w piaskownicy Nexusa (próba P1)",
-    "S04": "token konta trafia do CLI deskryptorem opróżnianym przy starcie (token_potokiem), zmiennej "
-    "w środowisku nie ma; SCRUB odrzucony (próba P2: tryb default, zaślepki w projekcie)",
+#: Nazwy pozycji listy kontrolnej. Wtyczka numeruje punkty własnymi identyfikatorami (klucze poniżej);
+#: w raportach, komunikatach i równoważnikach pozycje występują wyłącznie pod nazwami.
+NAZWY_POZYCJI = {
+    "U01": "tryb-omijania-zablokowany",
+    "U02": "jawny-tryb-uprawnien",
+    "U03": "tryb-auto",
+    "U04": "brak-szerokich-zgod",
+    "U05": "odczyt-sekretow-zablokowany",
+    "U06": "sudo-zablokowane",
+    "U07": "ostrzezenie-trybu-niebezpiecznego",
+    "U08": "katalogi-dodatkowe",
+    "U09": "regula-edit-i-write",
+    "S01": "ograniczenie-sieci",
+    "S02": "piaskownica-bez-cichej-degradacji",
+    "S03": "brak-ucieczki-z-piaskownicy",
+    "S04": "poswiadczenia-poza-podprocesami",
+    "K01": "sekrety-w-env-ustawien",
+    "K02": "hooki-http-dozwolone-adresy",
+    "R01": "mcp-tylko-jawna-konfiguracja",
+    "R02": "mcp-bez-automatycznej-zgody",
+    "R03": "izolacja-od-plikow-konfiguracji",
+    "R04": "polecenia-ukosnika",
+    "R05": "publikacja-i-zdalny-dostep",
+    "R06": "konektory-claude-ai",
+    "D01": "katalog-na-dzierzawce",
+    "D02": "pamiec-automatyczna",
+    "D03": "przypieta-wersja-cli",
+    "D04": "retencja-transkryptow",
+    "C01": "limit-tur-i-budzetu",
+    "C02": "kontrola-modeli-i-effortu",
+    "P01": "telemetria-bez-tresci",
 }
 
 
-def sprawdz_rownowaznik(ident: str) -> bool:
+def nazwa_pozycji(identyfikator: str) -> str:
+    return NAZWY_POZYCJI.get(identyfikator, identyfikator)
+
+
+def nazwij_pozycje_w_raporcie(tresc: str) -> str:
+    """Zastępuje identyfikatory wtyczki nazwami pozycji w pierwszej kolumnie raportu Markdown."""
+    wiersze = []
+    for wiersz in tresc.split("\n"):
+        trafienie = re.match(r"\| ([A-Z][0-9]{2}) \|", wiersz)
+        if wiersz.startswith("| Id |"):
+            wiersz = wiersz.replace("| Id |", "| Pozycja |", 1)
+        elif trafienie:
+            wiersz = wiersz.replace(trafienie.group(1), nazwa_pozycji(trafienie.group(1)), 1)
+        wiersze.append(wiersz)
+    return "\n".join(wiersze)
+
+
+#: Punkty listy, które Nexus spełnia innym mechanizmem niż ten, którego szuka skrypt wtyczki.
+#: Każdy ma kontrolę maszynową (funkcja niżej) — bez niej punkt zostaje BRAK.
+ROWNOWAZNIKI = {
+    "polecenia-ukosnika": "lista poleceń „/” w runnerze (agent/polecenia.py): /config, /model, /effort… "
+    "nie trafiają do CLI; --disable-slash-commands odrzucone decyzją właściciela 2026-10-02 "
+    "(wyłącza też skille)",
+    "ograniczenie-sieci": "sieć procesu CLI i poleceń wyłącznie przez pośrednika Nexusa (piaskownica bez "
+    "sieci hosta, agent/posrednik_sieci.py); piaskownica CLI nie startuje w piaskownicy Nexusa (próba "
+    "uruchomienia CLI w piaskownicy Nexusa)",
+    "poswiadczenia-poza-podprocesami": "token konta trafia do CLI deskryptorem opróżnianym przy starcie "
+    "(token_potokiem), zmiennej w środowisku nie ma; czyszczenie środowiska zmienną SCRUB odrzucone "
+    "(próba: wymusza tryb default, zaślepki w projekcie)",
+}
+
+
+def sprawdz_rownowaznik(nazwa: str) -> bool:
     from nexus.agent import polecenia, runner
 
-    if ident == "R04":
+    if nazwa == "polecenia-ukosnika":
         zrodlo = Path(runner.__file__).read_text(encoding="utf-8")
         zablokowane = all(
             polecenia.rozpoznaj(t).do_cli is None
@@ -59,9 +114,9 @@ def sprawdz_rownowaznik(ident: str) -> bool:
             )
         )
         return zablokowane and "polecenia.rozpoznaj(" in zrodlo
-    if ident == "S01":
+    if nazwa == "ograniczenie-sieci":
         return Settings().piaskownica_siec == "posrednik" and not runner.siec_hosta(Settings())
-    if ident == "S04":
+    if nazwa == "poswiadczenia-poza-podprocesami":
         srodowisko, potok = runner.token_potokiem({"CLAUDE_CODE_OAUTH_TOKEN": "atrapa-nie-sekret"})
         try:
             return "CLAUDE_CODE_OAUTH_TOKEN" not in srodowisko and potok is not None
@@ -126,7 +181,8 @@ def main() -> int:
             raport = wyjscie / f"{profil}.md"
             subprocess.run([*argumenty, "--markdown", str(raport)], capture_output=True, check=False)
             tresc = raport.read_text(encoding="utf-8").replace(str(tmp), "<przebieg>")
-            raport.write_text(tresc.replace(str(TU), "deploy/claude"), encoding="utf-8")
+            tresc = nazwij_pozycje_w_raporcie(tresc.replace(str(TU), "deploy/claude"))
+            raport.write_text(tresc, encoding="utf-8")
             wynik = json.loads(
                 subprocess.run([*argumenty, "--json"], capture_output=True, text=True, check=False).stdout
             )
@@ -134,11 +190,12 @@ def main() -> int:
             rownowazne = []
             print(f"== profil {profil}")
             for w in wynik["wyniki"]:
-                if w["stan"] == "BRAK" and w["id"] in ROWNOWAZNIKI and sprawdz_rownowaznik(w["id"]):
-                    rownowazne.append(w["id"])
-                    print(f"  [OK-R ] {w['id']} {w['opis']} — {ROWNOWAZNIKI[w['id']]}")
+                nazwa = nazwa_pozycji(w["id"])
+                if w["stan"] == "BRAK" and nazwa in ROWNOWAZNIKI and sprawdz_rownowaznik(nazwa):
+                    rownowazne.append(nazwa)
+                    print(f"  [OK-R ] {nazwa} {w['opis']} — {ROWNOWAZNIKI[nazwa]}")
                 elif w["stan"] != "OK":
-                    print(f"  [{w['stan']:<5}] {w['id']} {w['opis']} — {w['uwaga']}")
+                    print(f"  [{w['stan']:<5}] {nazwa} {w['opis']} — {w['uwaga']}")
             razem = wprost + len(rownowazne)
             print(
                 f"  wynik: {razem}/{len(wynik['wyniki'])} (wprost {wprost}, równoważnikiem {len(rownowazne)})"

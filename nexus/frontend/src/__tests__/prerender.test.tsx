@@ -1,4 +1,4 @@
-// Prerender i hydratacja (karta 5.1): tekst strony z prerenderu jest równy tekstowi po hydratacji,
+// Prerender i hydratacja: tekst strony z prerenderu jest równy tekstowi po hydratacji,
 // a React nie zgłasza rozjazdu HTML-u serwera z drzewem przeglądarki (w trybie deweloperskim
 // każdy rozjazd kończy się `console.error`).
 
@@ -217,7 +217,7 @@ describe("prerender: tekst i hydratacja", () => {
       const element = dokument.getElementById(sekcja.id);
       expect(spacje(element?.querySelector(".podtytul-sekcji")?.textContent ?? ""), sekcja.id).toBe(sekcja.podtytul);
       expect(spacje(element?.textContent ?? ""), sekcja.id).toContain(spacje(sekcja.akapit));
-      // Nagłówki bez kropki na końcu (decyzja 2.11).
+      // Nagłówki bez kropki na końcu.
       expect(sekcja.tytul.endsWith("."), sekcja.tytul).toBe(false);
       expect(sekcja.podtytul.endsWith("."), sekcja.podtytul).toBe(false);
     }
@@ -233,7 +233,7 @@ describe("prerender: tekst i hydratacja", () => {
 
   it("znaczniki nagłówka strony wynikają z treści wpisu", async () => {
     const wynik = await renderuj("/portal/blog/plany-nexusa");
-    // Znak przed marką ustala portal/seo.ts (półpauza po decyzji 2.11); test nie zakłada, który.
+    // Znak przed marką ustala portal/seo.ts ; test nie zakłada, który.
     expect(wynik.glowa?.tytul).toMatch(/^Plany Osobisty, Pro i Grupa [–\u2014] Danaco Nexus$/);
     expect(wynik.glowa?.kanoniczny).toMatch(/^https?:\/\/[^/]+\/portal\/blog\/plany-nexusa$/);
     expect(wynik.glowa?.meta).toContainEqual(["property", "og:type", "article"]);

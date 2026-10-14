@@ -1,6 +1,7 @@
 // Podgląd Markdown: karty „Podgląd / Źródło / Obok siebie”; treść oczyszczana przez DOMPurify.
 
 import { useState, type MouseEvent } from "react";
+import { useNexusOne } from "../../nexusOne";
 import { Markdown } from "../Markdown";
 import { Karty, PanelKarty } from "./Karty";
 import { PodgladTekstu } from "./PodgladTekstu";
@@ -11,14 +12,15 @@ export function blokujOdsylaczeWewnetrzne(event: MouseEvent<HTMLElement>): void 
   const odnosnik = (event.target as HTMLElement).closest("a");
   if (!odnosnik) return;
   const adres = odnosnik.getAttribute("href") ?? "";
-  if (!/^(https?:|mailto:)/i.test(adres) && !adres.startsWith("#")) event.preventDefault();
+  if (!/^(https?:|mailto:|nexus:\/\/nexus-newtab\/)/i.test(adres) && !adres.startsWith("#")) event.preventDefault();
 }
 
 export function DokumentMarkdown({ tekst }: { tekst: string }) {
+  const nexusOne = useNexusOne();
   return (
     <div className="size-full overflow-auto p-4 md:p-6" onClick={blokujOdsylaczeWewnetrzne}>
       <div className="mx-auto max-w-prose">
-        <Markdown text={tekst} proza />
+        <Markdown text={tekst} proza nexusOne={nexusOne} />
       </div>
     </div>
   );

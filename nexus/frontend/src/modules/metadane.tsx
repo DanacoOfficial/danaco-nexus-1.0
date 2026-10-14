@@ -145,7 +145,7 @@ export const METADANE_MODULOW: readonly MetadaneModulu[] = [
     label: "Strony",
     description: "Twórca stron WWW: opis → strona na żywo, wersje i publikacja pod adresem Nexusa.",
     icon: GlobeIcon,
-    order: 60,
+    order: 61,
   },
   {
     id: "obrazy",

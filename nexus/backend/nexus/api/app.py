@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
+import signal
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from email.utils import parsedate
 from pathlib import Path
+from types import FrameType
 from urllib.parse import quote
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.routing import APIRoute
@@ -20,21 +23,26 @@ from starlette.responses import Response
 from starlette.routing import Match, Route
 from starlette.types import Receive, Scope, Send
 
-from nexus import __version__
+from nexus import __version__, metryki, slady
 from nexus.agent import piaskownica
 from nexus.api import auth, conversations, files, modules, runs, voice, znaczniki
+from nexus.api.obserwowalnosc import Obserwowalnosc, kontekst_ze_sciezki
 from nexus.config import Settings, get_settings
 from nexus.db import Database
 from nexus.events import EventBus
 from nexus.home import klient as klient_home
 from nexus.home.asystent import WymaganyPlanZAsystentem
 from nexus.home.usluga import OdmowaUslugi
-from nexus.knowledge import KnowledgeBase
+from nexus.knowledge import baza_wiedzy
+from nexus.limit_strumieni import LimitStrumieni
+from nexus.limit_zadan import LimitZadan
 from nexus.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
 from nexus.portal.kanaly import PRZENIESIONE_DO_HOME, host_aplikacji
 from nexus.portal.ustawienia import portal_settings
-from nexus.storage import FileStorage, katalog_miniatur
-from nexus.voice import VoiceEngine
+from nexus.pula_polaczen import ROLA_API, parametry_puli
+from nexus.rodziny_organizacje.bledy import BladNadzoru
+from nexus.storage import create_storage
+from nexus.voice import utworz_mowe
 
 logger = logging.getLogger(__name__)
 
@@ -155,6 +163,32 @@ class SecurityHeaders(BaseHTTPMiddleware):
         return response
 
 
+#: Adresy sond dostępności: nie podlegają ograniczeniu częstości.
+BEZ_LIMITU_ZADAN = frozenset({"/api/health", "/api/ready"})
+
+
+class OgraniczenieCzestosci(BaseHTTPMiddleware):
+    """Ogranicza częstość żądań do ``/api/`` (``nexus.limit_zadan``); ponad limit — 429 z ``Retry-After``."""
+
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        limit: LimitZadan | None = getattr(request.app.state, "limit_zadan", None)
+        sciezka = request.url.path
+        if limit is None or not sciezka.startswith("/api/") or sciezka in BEZ_LIMITU_ZADAN:
+            return await call_next(request)
+        poswiadczenie = request.headers.get("authorization", "") or request.cookies.get(
+            request.app.state.settings.cookie_name, ""
+        )
+        skrot = hashlib.sha256(poswiadczenie.encode("utf-8")).hexdigest()[:24] if poswiadczenie else ""
+        czekaj = await limit.sprawdz(skrot, auth.client_ip(request))
+        if czekaj:
+            return JSONResponse(
+                {"detail": "Zbyt wiele żądań. Spróbuj ponownie za chwilę."},
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                headers={"Retry-After": str(czekaj), "Cache-Control": "no-store"},
+            )
+        return await call_next(request)
+
+
 class TrasaStronAplikacji(APIRoute):
     """Zapas stron aplikacji (``/{path:path}``) z pominięciem adresów pod ``/api/``.
 
@@ -217,34 +251,56 @@ def _po_polsku(pole: str, rodzaj: str) -> str:
     return POWODY_ODRZUCENIA.get(rodzaj, "Nieprawidłowa wartość pola „{pole}”.").format(pole=pole)
 
 
+def _zglos_zamykanie_przy_sigterm(app: FastAPI) -> None:
+    """Po SIGTERM ustawia ``app.state.zamykanie``, a potem wywołuje dotychczasową procedurę (uvicorn).
+
+    Strumienie SSE sprawdzają znacznik i kończą się same, więc zamknięcie repliki nie czeka na klientów.
+    """
+    petla = asyncio.get_running_loop()
+    poprzednia = signal.getsignal(signal.SIGTERM)
+
+    def obsluz(numer: int, ramka: FrameType | None) -> None:
+        petla.call_soon_threadsafe(app.state.zamykanie.set)
+        if callable(poprzednia):
+            poprzednia(numer, ramka)
+
+    try:
+        signal.signal(signal.SIGTERM, obsluz)
+    except ValueError:  # poza głównym wątkiem (testy, osadzenie) znacznika nie podłączamy
+        logger.debug("Znacznik zamykania repliki niepodłączony: lifespan poza głównym wątkiem.")
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Tworzy aplikację z podanymi (lub środowiskowymi) ustawieniami."""
     settings = settings or get_settings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        configure_logging(settings.logi_dir, "api")
+        configure_logging(settings.logi_dir, "api", json_format=settings.dziennik_json)
         maskuj_tokeny_w_dzienniku_dostepu()
-        database = Database(settings.database_url)
-        await database.create_schema()
+        slady.skonfiguruj(settings, "api")
+        metryki.uruchom_serwer(settings, "api")
+        database = Database(settings.database_url, **parametry_puli(settings, ROLA_API))
+        await database.wymagaj_aktualnego_schematu()
         app.state.settings = settings
         app.state.database = database
-        app.state.storage = FileStorage(settings.files_dir, katalog_miniatur(settings.cache_dir))
+        app.state.storage = create_storage(settings)
         app.state.events = EventBus(settings.redis_url)
-        app.state.voice = VoiceEngine(settings)
-        if settings.voice_warm_up:
+        app.state.limit_strumieni = LimitStrumieni(settings)
+        app.state.zamykanie = asyncio.Event()
+        _zglos_zamykanie_przy_sigterm(app)
+        app.state.limit_zadan = LimitZadan(settings)
+        app.state.voice = utworz_mowe(settings)
+        if settings.voice_warm_up and not settings.mowa_gniazdo:
             asyncio.get_running_loop().run_in_executor(None, app.state.voice.warm_up)
         # Sprawdzenie bwrap i lista sekretów łańcucha w tle: pierwsze polecenie terminala modułu Kod
         # nie wykonuje ich już w pętli zdarzeń.
         asyncio.get_running_loop().run_in_executor(None, piaskownica.przygotuj)
-        app.state.knowledge = KnowledgeBase(
-            settings.qdrant_url,
-            settings.qdrant_collection,
-            settings.embedding_model,
-            settings.cache_dir / "fastembed",
-        )
+        app.state.knowledge = baza_wiedzy(settings)
         yield
         await app.state.events.close()
+        await app.state.limit_strumieni.close()
+        await app.state.limit_zadan.close()
         await database.close()
 
     app = FastAPI(
@@ -254,8 +310,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         docs_url=None,
         redoc_url=None,
         openapi_url=None,
+        dependencies=[Depends(kontekst_ze_sciezki)],
     )
+    app.add_middleware(OgraniczenieCzestosci)
     app.add_middleware(SecurityHeaders)
+    app.add_middleware(Obserwowalnosc)
 
     @app.exception_handler(RequestValidationError)
     async def bledne_dane(_: Request, blad: RequestValidationError) -> JSONResponse:
@@ -295,6 +354,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def wymagany_plan(_: Request, blad: WymaganyPlanZAsystentem) -> JSONResponse:
         return blad.odpowiedz()
 
+    @app.exception_handler(BladNadzoru)
+    async def blad_nadzoru(_: Request, blad: BladNadzoru) -> JSONResponse:
+        naglowki = {"Cache-Control": "no-store"}
+        return JSONResponse(blad.jako_slownik(), status_code=blad.status, headers=naglowki)
+
     @app.exception_handler(klient_home.KontoNiedostepne)
     async def konto_niedostepne(_: Request, __: klient_home.KontoNiedostepne) -> JSONResponse:
         return JSONResponse({"detail": "Konto jest nieaktywne – zaloguj się ponownie."}, status_code=401)
@@ -320,6 +384,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.api_route("/api/health", methods=["GET", "HEAD"])
     async def health() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
+
+    # Gotowość repliki na ruch: baza i Valkey odpowiadają. Odróżnia „proces żyje” (/api/health, bez
+    # zależności) od „proces może przyjąć żądanie” — wdrożenie kroczące i brama pytają o to drugie.
+    @app.api_route("/api/ready", methods=["GET", "HEAD"])
+    async def ready(request: Request) -> JSONResponse:
+        sprawdzenia: dict[str, bool | None] = {
+            "postgres": await metryki.sprawdz_baze(request.app.state.database),
+            "valkey": await request.app.state.events.ping(),
+        }
+        gotowa = all(wynik is not False for wynik in sprawdzenia.values())
+        return JSONResponse(
+            {"status": "ok" if gotowa else "niegotowy", "version": __version__, "sprawdzenia": sprawdzenia},
+            status_code=status.HTTP_200_OK if gotowa else status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
 
     static = settings.static_dir
     if (static / "index.html").is_file():

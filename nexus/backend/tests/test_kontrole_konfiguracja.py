@@ -40,6 +40,20 @@ def test_wykaz_etapu_rozni_produkcje_od_przedsionka(tmp_path: Path) -> None:
     assert wynik.ostrzezenie and "qdrant.env" in wynik.detail and "stripe-klucz" in wynik.detail
 
 
+def test_uklad_projektu_ma_w_config_tylko_pliki_bez_sekretow(tmp_path: Path) -> None:
+    """W układzie projektu klucze i pliki *.env należą do katalogu sekretów etapu, nie do config/."""
+    config = tmp_path / "environments" / "production" / "nexus" / "config"
+    config.mkdir(parents=True)
+    for nazwa in ("assetlinks.json", "chmura", "postgres", "qdrant", "valkey"):
+        (config / nazwa).write_text("x", encoding="utf-8")
+    ustawienia = Settings(data_dir=config.parent / "data")
+    assert not konfiguracja.sprawdz(ustawienia, config).ostrzezenie
+
+    (config / "google-api-key").write_text("x", encoding="utf-8")
+    wynik = konfiguracja.sprawdz(ustawienia, config)
+    assert wynik.ok and wynik.ostrzezenie and "spoza wykazu — google-api-key" in wynik.detail
+
+
 def test_brak_katalogu_to_blad(tmp_path: Path) -> None:
     wynik = konfiguracja.sprawdz(Settings(data_dir=tmp_path / "produkcja" / "dane"))
     assert not wynik.ok and "FileNotFoundError" in wynik.detail

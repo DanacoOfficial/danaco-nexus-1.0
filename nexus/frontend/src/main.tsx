@@ -9,7 +9,7 @@ import { DostawcaDanych, wczytajDanePoczatkowe } from "./prerender/kontekst";
 import { applyTheme, storedTheme } from "./theme";
 import "./styles.css";
 
-// Źródło wejścia (plan lejka S17): adres wejścia zapamiętany w pamięci karty, zanim aplikacja
+// Źródło wejścia: adres wejścia zapamiętany w pamięci karty, zanim aplikacja
 // cokolwiek przestawi, i parametry kampanii dopisywane do odsyłaczy zakładania konta.
 zapamietajWejscie();
 przenosParametryWejscia();

@@ -1,4 +1,4 @@
-// „Zegar” (plan 5.3, A10): wskazówka obiega tarczę proporcjonalnie do przewinięcia sekcji 09,
+// „Zegar”: wskazówka obiega tarczę proporcjonalnie do przewinięcia sekcji 09,
 // przy każdej ćwiartce zapala się znacznik kroku z `KROKI`, a na końcu tarcza oddaje miejsce
 // punktowi znaku. Przy ograniczonym ruchu tarcza stoi w stanie końcowym.
 

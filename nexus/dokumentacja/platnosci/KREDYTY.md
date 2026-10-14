@@ -24,9 +24,11 @@ w cenniku i zaworem chroniącym wspólny limit.
 |---|---|---|
 | 1000 żetonów wysłanych do modelu | 1 kredyt | `NEXUS_KREDYT_1K_WEJSCIE` |
 | 1000 żetonów wygenerowanych przez model | 5 kredytów | `NEXUS_KREDYT_1K_WYJSCIE` |
+| 1000 żetonów zapisanych przez model do pamięci podręcznej | 1 kredyt | `NEXUS_KREDYT_1K_ZAPIS_PAMIECI` |
 | Opłata minimalna za przebieg | 1 kredyt | `NEXUS_KREDYT_MINIMUM` |
 
-Żetony odczytane z pamięci podręcznej liczą się jak wejściowe — to nadal praca modelu.
+Żetony odczytane z pamięci podręcznej liczą się jak wejściowe — to nadal praca modelu; zapis do pamięci
+podręcznej ma osobną stawkę (zużywa limit kont silnika jak zwykłe wejście).
 Koszt zaokrągla się w górę do pełnego kredytu. Stawki odczytuje się przy każdym naliczeniu,
 więc zmiana cennika wymaga tylko restartu usługi.
 
@@ -40,21 +42,30 @@ stawki byłyby dla użytkownika praktycznie darmowe, a dla nas najdroższe. Tabe
 |---|---|
 | `upscale_image` | 20 |
 | `transcribe_audio` | 15 |
-| `erase_objects`, `media_process` | 10 |
+| `erase_objects` | 10 |
 | `enhance_photo`, `retouch_portrait`, `ocr_documents` | 8 |
-| `remove_background`, `change_background`, `enhance_document_scan`, `detect_document_boundaries` | 6 |
+| `remove_background`, `change_background`, `enhance_document_scan` | 6 |
 | `index_documents`, `translate_document` | 5 |
 | `scholar_search` | 4 |
 | `web_search`, `web_fetch_page` | 2 |
 
 Dopłata liczy się za każde wywołanie narzędzia w przebiegu.
 
+### Dopłata czasowa i minuty maszyn (cennik z 04.10.2026)
+
+- **Czas pracy narzędzia.** Każde narzędzie, także dodane później, kosztuje 1 kredyt za każde pełne 10 sekund
+  ponad pierwsze 10 (`NEXUS_KREDYT_CZAS_PROG_S`, `NEXUS_KREDYT_CZAS_KROK_S`). Dla wywołania liczy się większa z
+  dwóch kwot: stała dopłata z tabeli albo dopłata czasowa.
+- **Maszyny wirtualne** (narzędzie `srodowisko`): kredyty za każdą rozpoczętą minutę pracy w przebiegu —
+  `windows` 5, `android` 5, `linux` 2 (`NEXUS_KREDYT_MASZYNA_<STREFA>`). Czas liczy się od pierwszej do ostatniej
+  operacji na strefie; operacje `stan`, `wykaz` i `instrukcja` maszyny nie używają.
+
 ## Przydziały
 
 Przydziały, saldo i księgę prowadzi Nexus Home (`nexus_home/platnosci/kredyty.py`, opis:
 `nexus-home/dokumentacja/platnosci/KREDYTY.md`). Nexus nie przydziela kredytów: czyta saldo
 i limity z `/api/dostep/konta/{id}/rozliczenie` i zgłasza do Home koszt zakończonej pracy
-(`nexus.home.rozliczenie`). Planu Grupa już nie ma: Home rozlicza zawsze samo konto.
+(`nexus.home.rozliczenie`). Grupę prowadzi Home; dla członka grupy Nexus czyta saldo i limity konta założyciela.
 
 ## Zasady naliczania
 

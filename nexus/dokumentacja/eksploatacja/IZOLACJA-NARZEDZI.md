@@ -1,0 +1,73 @@
+# Izolacja narzędzi agenta
+
+## Cel
+
+Opis izolacji plikowej programów uruchamianych przez narzędzia agenta (`bwrap`): co jest domyślne, jak narzędzie
+zachowuje się bez działającego `bwrap`, jak sprawdzić stan i co potwierdzić na przedsionku przed produkcją
+(izolacja jest włączona domyślnie, a jej działanie potwierdza się na przedsionku przed
+produkcją). Warstwy zabezpieczeń narzędzi w całości opisuje rozdział 11
+[Architektury docelowej](../architektura/ARCHITEKTURA-DOCELOWA.md#11-zabezpieczenia-wykonania-narzędzi).
+
+## Kto korzysta
+
+Administrator serwera i zespół Nexusa przy wydaniu na przedsionek.
+
+## Zasada działania
+
+1. Ustawienie `NEXUS_NARZEDZIA_IZOLACJA` ma domyślnie wartość `wlaczona`. Każdy program zewnętrzny uruchamiany przez
+   `ToolContext.run_command` (`backend/nexus/tools/base.py`) idzie przez `prlimit` (limity zasobów) i przez `bwrap`.
+2. W piaskownicy program widzi łańcuch narzędzi i `/usr` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz
+   istniejące pliki i katalogi z argumentów tylko do odczytu; sieci hosta nie widzi, dopóki `NEXUS_NARZEDZIA_SIEC`
+   nie ma wartości `1`.
+3. Gdy `bwrap` nie działa (brak programu albo brak przestrzeni nazw użytkownika), narzędzie nie uruchamia programu
+   i kończy się błędem: „Narzędzie nie zostało uruchomione: izolacja programów jest włączona, a piaskownica (bwrap)
+   nie działa na tym serwerze”. Izolacja nie wyłącza się po cichu.
+4. Wyłączenie izolacji jest świadomą zmianą ustawienia (`NEXUS_NARZEDZIA_IZOLACJA=wylaczona`), a nie skutkiem awarii;
+   kontrola `izolacja narzędzi` pokazuje ją wtedy jako ostrzeżenie.
+
+## Kontrola w diagnostyce
+
+Kontrola `izolacja narzędzi` (`backend/nexus/kontrole/izolacja_narzedzi.py`) należy do kontroli ciężkich: uruchamia
+`bwrap` z procesem próbnym, więc wykonuje ją zwykły `nexus-cli doctor`, a nie kontrola cykliczna z timera.
+
+| Wynik | Znaczenie |
+|---|---|
+| poprawny | `bwrap` działa, programy narzędzi pracują w piaskownicy |
+| błąd | izolacja włączona, a `bwrap` nie działa: narzędzia uruchamiające programy odmawiają pracy |
+| ostrzeżenie | izolacja wyłączona ustawieniem |
+
+## Potwierdzenie na przedsionku przed produkcją
+
+Przed wydaniem na produkcję trzeba na przedsionku uruchomić każde narzędzie z poniższej listy z włączoną izolacją
+i potwierdzić, że wynik jest poprawny. Lista wynika z wywołań `run_command` w kodzie; każdy program widzi tylko
+pliki z argumentów, więc sprawdzenie wykrywa program, który potrzebuje czegoś spoza nich (bibliotek, modeli,
+katalogu profilu, sieci).
+
+| Narzędzie (moduł) | Program | Co potwierdzić |
+|---|---|---|
+| analiza plików (`tools/files.py`) | `ffprobe` | odczyt metadanych nagrania i obrazu |
+| tekst dokumentu (`tools/files.py`) | `java` z Apache Tika (gdy brak usługi Tika) | wyciągnięcie tekstu z pliku PDF i dokumentu biurowego |
+| konwersja dokumentów (`tools/common.py`, `libreoffice_convert`) | `soffice` | konwersja dokumentu biurowego do PDF; profil w katalogu roboczym |
+| grafika wektorowa (`tools/office.py`, `tools/ikony.py`) | `inkscape` | eksport SVG do PDF i PNG |
+| obrazy (`tools/images.py`) | `magick`, `unpaper` | edycja obrazu, oczyszczanie skanu |
+| powiększanie (`tools/images.py`) | Real-ESRGAN | powiększenie zdjęcia; modele widoczne w piaskownicy |
+| usuwanie tła (`tools/obrazy.py`) | `rembg` | wycięcie obiektu; model widoczny w piaskownicy |
+| transkrypcja (`tools/speech.py`) | środowisko `faster-whisper` | transkrypcja nagrania; katalog modelu widoczny w piaskownicy |
+| tłumaczenie dokumentów (`tools/tlumacz.py`, `tworczy/tlumaczenie.py`) | Claude Code CLI przez miejsce funkcji | silnik potrzebuje sieci i katalogu profilu; przy `NEXUS_NARZEDZIA_SIEC=0` tłumaczenie może nie działać |
+| programy serwera (`tools/programy.py`, `run_program`) | programy z katalogu programów serwera | wywołanie ma własną piaskownicę i nie jest owijane drugi raz; potwierdzić, że wynik jest taki jak przed zmianą domyślnej wartości |
+
+Wynik sprawdzenia (przejście albo przyczyna odmowy) zapisuje się w dzienniku wydania. Program, który w piaskownicy
+nie działa, wymaga decyzji: dopuszczenia dodatkowych ścieżek albo sieci dla tego narzędzia w kodzie. Ogólne
+wyłączenie izolacji na produkcji nie jest rozwiązaniem tej listy.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `IZOLACJA-NARZEDZI.md` | ten opis | zespół (git) | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianami w `backend/nexus/tools/base.py`, `backend/nexus/agent/piaskownica.py`
+i w kontroli `backend/nexus/kontrole/izolacja_narzedzi.py`. Po potwierdzeniu na przedsionku lista programów zostaje
+jako lista kontrolna przy kolejnych wydaniach.

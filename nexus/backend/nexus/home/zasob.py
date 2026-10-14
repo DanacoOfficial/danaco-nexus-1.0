@@ -130,5 +130,16 @@ async def _dowolny_odbiorca(settings: Settings, token: str) -> dict[str, Any]:
     raise _odmowa(status.HTTP_401_UNAUTHORIZED, "invalid_token", "Token nieprawidłowy lub wygasły.")
 
 
+def zapomnij_decyzje(*, rodzina: uuid.UUID | None = None, sub: uuid.UUID | None = None) -> None:
+    """Zapomina pamiętaną decyzję Home (wylogowanie zaplecza): rodziny tokenu albo wszystkich rodzin konta."""
+    if rodzina is not None:
+        _decyzje.pop(rodzina, None)
+        return
+    if sub is not None:
+        for klucz, (_czas, decyzja) in list(_decyzje.items()):
+            if decyzja is not None and str(decyzja.get("sub")) == str(sub):
+                _decyzje.pop(klucz, None)
+
+
 def wyczysc_pamiec() -> None:
     _decyzje.clear()

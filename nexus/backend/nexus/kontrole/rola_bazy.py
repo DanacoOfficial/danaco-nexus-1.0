@@ -4,7 +4,7 @@ Superużytkownik czyta każdą bazę klastra (także chmury i przedsionka), omij
 a ``COPY … TO PROGRAM`` uruchamia polecenia powłoki z konta usług bazy. Aplikacja produkcji łączy
 się rolą ``nexus_app`` — właścicielem bazy nexus bez uprawnień superużytkownika
 (``deploy/postgres/rola-nexus-app.sql``); rola superużytkownika jest dla administracji i kopii.
-Do oddzielenia przedsionka (Z30) przedsionek zgłasza tu ostrzeżenie — to znany stan.
+Do oddzielenia przedsionka przedsionek zgłasza tu ostrzeżenie — to znany stan.
 """
 
 from __future__ import annotations

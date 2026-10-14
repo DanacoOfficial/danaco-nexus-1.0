@@ -32,6 +32,8 @@ function hhmm(date: Date): string {
 export interface EventDraft {
   day: Date;
   hour?: number;
+  summary?: string;
+  description?: string;
 }
 
 /** Wartości formularza dla nowego albo istniejącego wydarzenia. */
@@ -54,14 +56,14 @@ export function initialForm(event: CalendarEvent | null, draft: EventDraft | nul
   const day = draft?.day ?? new Date();
   const hour = draft?.hour ?? 9;
   return {
-    summary: "",
+    summary: draft?.summary ?? "",
     allDay: false,
     startDate: isoDay(day),
     startTime: `${String(hour).padStart(2, "0")}:00`,
     endDate: isoDay(day),
     endTime: `${String(Math.min(hour + 1, 23)).padStart(2, "0")}:${hour + 1 > 23 ? "59" : "00"}`,
     location: "",
-    description: "",
+    description: draft?.description ?? "",
   };
 }
 

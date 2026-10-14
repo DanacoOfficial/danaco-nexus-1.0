@@ -1,4 +1,4 @@
-// Komunikaty błędów dla klienta (karta 11.3, audyt 7.8): brak sieci i awaria serwera mówią po
+// Komunikaty błędów dla klienta: brak sieci i awaria serwera mówią po
 // polsku, co się stało i co zrobić; klient nie widzi treści wyjątków przeglądarki ani serwera.
 
 import { afterEach, describe, expect, it, vi } from "vitest";

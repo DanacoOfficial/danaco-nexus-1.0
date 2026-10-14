@@ -15,7 +15,7 @@ import threading
 import wave
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from nexus.config import Settings
 from nexus.voice_google import GoogleSpeech, GoogleSpeechError
@@ -207,3 +207,28 @@ def _synthesize(voice: Any, text: str, wav: wave.Wave_write, speed: float) -> No
         voice.synthesize_wav(text, wav, syn_config=SynthesisConfig(length_scale=length_scale, volume=VOLUME))
     else:
         voice.synthesize(text, wav, length_scale=length_scale)
+
+
+class Mowa(Protocol):
+    """Operacje mowy używane przez API: lokalne ``VoiceEngine`` albo klient procesu mowy."""
+
+    def stt_available(self) -> bool: ...
+
+    def voices(self) -> list[dict[str, str]]: ...
+
+    def default_voice(self) -> str: ...
+
+    def warm_up(self) -> None: ...
+
+    def transcribe(self, audio: Path, language: str = "pl") -> Transcript: ...
+
+    def speak(self, text: str, voice_id: str = "", speed: float = 1.0) -> tuple[bytes, str]: ...
+
+
+def utworz_mowe(settings: Settings) -> Mowa:
+    """Mowa w procesie mowy, gdy ustawiono ``NEXUS_MOWA_GNIAZDO``; w przeciwnym razie w tym procesie."""
+    if settings.mowa_gniazdo:
+        from nexus.mowa_klient import MowaZdalna
+
+        return MowaZdalna(settings)
+    return VoiceEngine(settings)

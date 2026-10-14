@@ -1,4 +1,4 @@
--- Rola przedsionka bez superużytkownika (Z30): nexus_test_app jest właścicielem bazy nexus_przedsionek
+-- Rola przedsionka bez superużytkownika: nexus_test_app jest właścicielem bazy nexus_przedsionek
 -- i jej obiektów, a konto systemowe przedsionka (danaco-nexus-test) loguje się nią przez peer z mapą
 -- pg_ident „przedsionek” (deploy/postgres/pg_ident.conf.szablon). Do bazy nexus (produkcja) rola nie
 -- ma wstępu: pg_hba wpuszcza ją tylko do nexus_przedsionek, a CONNECT na pozostałych bazach odebrano

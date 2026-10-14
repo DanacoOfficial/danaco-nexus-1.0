@@ -1,4 +1,4 @@
--- Widoki zestawień lejka i rola pulpitu tylko do odczytu (plany lejka S17 i S27).
+-- Widoki zestawień lejka i rola pulpitu tylko do odczytu.
 -- Plik generowany: python -m nexus.lejek.widoki > deploy/lejek/widoki.sql — nie edytować
 -- ręcznie, zgodność z kodem sprawdza backend/tests/test_lejek.py.
 -- Wykonuje superużytkownik w bazie etapu, np.:

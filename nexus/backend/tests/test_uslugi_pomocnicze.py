@@ -46,6 +46,8 @@ SZABLONY = {
 }
 DANE_NS341156 = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/"
 KONFIGURACJA_NS341156 = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/"
+# Wzorzec ścieżek w teście zaczyna dopasowanie od „/danaco/”, więc przedrostek /etc/ nie wchodzi do wyniku.
+SEKRETY_NS341156 = "/danaco/secrets/danaco-nexus-1.0/nexus/production/"
 
 
 def _zaladuj_renderer() -> ModuleType:
@@ -61,6 +63,8 @@ renderer = _zaladuj_renderer()
 
 def _wynik(szablon: str, serwer: str) -> str:
     wartosci = renderer.wczytaj_wartosci(WARTOSCI / f"wartosci-{serwer}.env")
+    # Jak w deploy/instalacja.sh: sekret SSO chmury leży w katalogu sekretów etapu produkcji.
+    wartosci["CHMURA_SEKRETY"] = wartosci["PRODUKCJA_SEKRETY"]
     return renderer.renderuj(renderer.czytaj(DEPLOY / szablon), wartosci)
 
 
@@ -85,7 +89,7 @@ def test_wartosci_ns341156_daja_uklad_nowego_serwera(szablon: str) -> None:
     assert "danaco-serwis" not in tekst
     assert "/danaco/projekty" not in tekst
     sciezki = re.findall(r"/danaco(?:-nexus)?/[^\s\"']+", tekst)
-    dozwolone = (DANE_NS341156, KONFIGURACJA_NS341156)
+    dozwolone = (DANE_NS341156, KONFIGURACJA_NS341156, SEKRETY_NS341156)
     assert [sciezka for sciezka in sciezki if not sciezka.startswith(dozwolone)] == []
 
 
@@ -103,9 +107,9 @@ def test_pg_hba_ns341156_wpuszcza_przez_peer_role_danaco_nexus() -> None:
         # Serwer Sync Nexus One: własna rola z hasłem, tylko jego baza.
         ["local", "nexus_one_sync", "nexus_one_sync", "scram-sha-256"],
         ["local", "nexus_one_sync_test", "nexus_one_sync_test", "scram-sha-256"],
-        # Rola aplikacji produkcji bez superużytkownika — tylko baza nexus, przez mapę pg_ident (Z29).
+        # Rola aplikacji produkcji bez superużytkownika — tylko baza nexus, przez mapę pg_ident.
         ["local", "nexus", "nexus_app", "peer", "map=nexus"],
-        # Przedsionek na własnym koncie — tylko jego baza, przez mapę pg_ident (Z30).
+        # Przedsionek na własnym koncie — tylko jego baza, przez mapę pg_ident.
         ["local", "nexus_przedsionek", "nexus_test_app", "peer", "map=przedsionek"],
         # Nexus Home: role etapów przez mapy pg_ident (nexus-home/kod/deploy/README.md, „Baza”).
         ["local", "nexus_home", "nexus_home_app", "peer", "map=nexus_home"],
@@ -131,7 +135,7 @@ def test_pg_ident_ns341156_mapuje_konto_uslug_na_role_aplikacji() -> None:
 
 
 def test_qdrant_z_tokenami_jwt_dopiero_po_oddzieleniu_przedsionka() -> None:
-    """jwt_rbac wymaga klucza API (Z05); do przełączenia Z30 wyłączony."""
+    """jwt_rbac wymaga klucza API; do oddzielenia przedsionka wyłączony."""
     assert "  jwt_rbac: false\n" in _wynik("qdrant/config.yaml.szablon", "ns341156")
 
 
@@ -550,7 +554,7 @@ def test_skrypty_chmury_bez_parametrow_biora_uklad_produkcji() -> None:
         "SCIEZKA_CHMURY": "",
     }
     tekst = KONFIGURACJA_CHMURY.read_text(encoding="utf-8")
-    assert 'TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$PRODUKCJA/config/chmura-token}"' in tekst
+    assert 'TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$(nexus_sekrety_etapu produkcja)/chmura-token}"' in tekst
 
 
 PRZEDSIONEK = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus"
@@ -563,6 +567,8 @@ def _wynik_przedsionka(szablon: str) -> str:
     wartosci |= {
         "CHMURA_DANE": wartosci["PRZEDSIONEK_DANE"],
         "CHMURA_KONFIGURACJA": wartosci["PRZEDSIONEK_KONFIGURACJA"],
+        # Katalog sekretów przedsionka = katalog jego pliku środowiska (deploy/chmura/przedsionek.sh).
+        "CHMURA_SEKRETY": str(Path(wartosci["PRZEDSIONEK_ENV_ETAPU"]).parent),
         "CHMURA_PORT": wartosci["PRZEDSIONEK_CHMURA_PORT"],
     }
     return renderer.renderuj(renderer.czytaj(DEPLOY / szablon), wartosci)
@@ -574,7 +580,12 @@ def test_chmura_przedsionka_nie_siega_katalogow_produkcji(szablon: str) -> None:
 
     assert "/produkcja" not in tekst
     sciezki = re.findall(r"/danaco(?:-nexus)?/[^\s\"']+", tekst)
-    dozwolone = (f"{PRZEDSIONEK}/data/", f"{PRZEDSIONEK}/config/")
+    dozwolone = (
+        f"{PRZEDSIONEK}/data/",
+        f"{PRZEDSIONEK}/config/",
+        # Wzorzec wyłapuje ścieżkę od „/danaco/”, więc sekrety etapu zaczynają się tu od /danaco/secrets/.
+        "/danaco/secrets/danaco-nexus-1.0/nexus/staging/",
+    )
     assert sciezki and all(s.startswith(dozwolone) for s in sciezki), sciezki
 
 
@@ -584,8 +595,9 @@ def test_chmura_przedsionka_na_wlasnym_porcie_i_z_wlasnym_sekretem() -> None:
 
     assert wartosci["PRZEDSIONEK_CHMURA_PORT"] != wartosci["CHMURA_PORT"]
     assert f"http://:{wartosci['PRZEDSIONEK_CHMURA_PORT']} {{\n\tbind 127.0.0.1\n" in tekst
-    # Sekret SSO z konfiguracji przedsionka, nie produkcji.
-    assert f"{PRZEDSIONEK}/config/chmura-sso-sekret" in tekst
+    # Sekret SSO z katalogu sekretów przedsionka, nie produkcji i nie z config/.
+    assert "/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/chmura-sso-sekret" in tekst
+    assert f"{PRZEDSIONEK}/config/chmura-sso-sekret" not in tekst
     assert wartosci["PRZEDSIONEK_KONFIGURACJA"] == f"{PRZEDSIONEK}/config"
 
 

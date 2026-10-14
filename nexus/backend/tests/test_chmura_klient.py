@@ -1,4 +1,4 @@
-"""Chmura: zapis pliku z kontrolą wersji tak, jak wysyła go wspólny podgląd plików (karta 8.4).
+"""Chmura: zapis pliku z kontrolą wersji tak, jak wysyła go wspólny podgląd plików.
 
 Adapter `chmura` podglądu zapisuje `PUT /api/cloud/plik?path=` surowymi bajtami
 (`application/octet-stream`) z `If-Match` równym skrótem SHA-256 wczytanej treści. Edytor

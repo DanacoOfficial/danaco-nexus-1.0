@@ -1,4 +1,4 @@
-"""Klon repozytorium modułu Kod idzie przez piaskownicę: czyste środowisko, sieć przez pośrednika (Z74)."""
+"""Klon repozytorium modułu Kod idzie przez piaskownicę: czyste środowisko, sieć przez pośrednika."""
 
 from __future__ import annotations
 

@@ -22,6 +22,7 @@ import logging
 import os
 import shutil
 import socket
+import stat
 import subprocess
 import sys
 import tempfile
@@ -86,6 +87,13 @@ def katalog_sesji() -> Path:
             )
         baza = Path("/tmp") / f"nexus-przegladarka-{os.getuid()}"
     baza.mkdir(parents=True, exist_ok=True, mode=0o700)
+    # Katalog w ``/tmp`` mógł założyć inny użytkownik serwera pod tą samą przewidywalną nazwą (albo
+    # podłożyć dowiązanie): gniazda sesji wolno zakładać tylko w katalogu własnym i zamkniętym dla innych.
+    stan = baza.lstat()
+    if not stat.S_ISDIR(stan.st_mode) or stan.st_uid != os.getuid():
+        raise OSError(f"Katalog sesji przeglądarki {baza} nie należy do tego konta.")
+    if stan.st_mode & 0o077:
+        baza.chmod(0o700)
     return baza
 
 

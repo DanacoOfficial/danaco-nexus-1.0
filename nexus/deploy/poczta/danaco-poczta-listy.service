@@ -1,0 +1,9 @@
+# Kontrola, czy adres wychodzący serwera poczty nie trafił na listy DNSBL (Spamhaus, Barracuda, SpamCop).
+# Uruchamia ją danaco-poczta-listy.timer raz na dobę; wpis na liście → powiadomienie (danaco-powiadom@).
+[Unit]
+Description=Adres wychodzący serwera poczty na listach DNSBL
+OnFailure=danaco-powiadom@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/danaco-poczta-sondy --listy

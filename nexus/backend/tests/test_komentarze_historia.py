@@ -1,4 +1,4 @@
-"""Zapadka komentarzy z narracją historii i datami w kodzie klientów (Z87)."""
+"""Zapadka komentarzy z narracją historii i datami w kodzie klientów."""
 
 from __future__ import annotations
 

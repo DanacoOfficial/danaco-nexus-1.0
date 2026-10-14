@@ -170,7 +170,12 @@ export default defineConfig(({ isSsrBuild }) => ({
       },
     })]),
   ],
-  server: { proxy: { "/api": "http://127.0.0.1:8930", "/pobierz": "http://127.0.0.1:8930" } },
+  server: {
+    proxy: { "/api": "http://127.0.0.1:8930", "/pobierz": "http://127.0.0.1:8930" },
+    // Test schematu zdarzeń SSE czyta `../narzedzia/zdarzenia-sse/zdarzenia-sse.json` (jedno źródło typów
+    // serwera, interfejsu i Androida); bez zgody Vite odmawia plików spoza katalogu interfejsu.
+    fs: { allow: [".."] },
+  },
   build: {
     sourcemap: false,
     // Budowa serwerowa nie kopiuje `public/` ani nie czyści `dist/`: wynik idzie do `dist-ssr`.

@@ -197,7 +197,7 @@ def test_kolejka_wysyla_zgloszenie_zespolowi_i_potwierdzenie_nadawcy(
     assert "Pierwszy wiersz zapytania.<br><br>Drugi &lt;b&gt;wiersz&lt;/b&gt; zapytania.<br>" in zespol.html
     assert "<b>wiersz</b>" not in zespol.html
     assert 'href="mailto:anna@example.com"' in zespol.html
-    assert "Otwórz panel administratora:\nhttps://nexus.danaco-nexus.pl/portal/admin\n" in zespol.tekst
+    assert "Otwórz panel administratora:\nhttps://app.danaco-nexus.pl/portal/admin\n" in zespol.tekst
 
     potwierdzenie = nadawca.wiadomosci[zgloszenia.KOD_POTWIERDZENIE]
     assert potwierdzenie.temat == "Wiadomość do Danaco Nexus przyjęta"
@@ -417,7 +417,7 @@ def test_usuwanie_obsluzonych_po_okresie(settings: Settings, monkeypatch: pytest
             await database.close()
 
     asyncio.run(przygotuj())
-    # Bez okresu przechowywania (decyzja D41) nic nie znika.
+    # Bez okresu przechowywania nic nie znika.
     monkeypatch.delenv("NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI", raising=False)
     assert asyncio.run(usun()) == 0
     monkeypatch.setenv("NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI", "30")

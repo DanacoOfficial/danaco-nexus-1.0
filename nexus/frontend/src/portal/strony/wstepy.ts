@@ -1,5 +1,5 @@
 // Wstępy list portalu (blog, centrum wiedzy, dokumentacja): 80–120 słów, reklamowo, do osoby
-// prowadzącej sprawy domowe i jednoosobową firmę (decyzja 2.9); tytuły i opisy list dla wyszukiwarki.
+// prowadzącej sprawy domowe i jednoosobową firmę; tytuły i opisy list dla wyszukiwarki.
 // Karta 6.9 planu naprawy – wstęp nad listą daje stronie treść także wtedy, gdy lista jeszcze się wczytuje.
 
 import { seoStrony } from "../../dane/strony-seo";

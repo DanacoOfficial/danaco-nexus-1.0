@@ -1,4 +1,4 @@
-// Ujednolicone nazwy i opisy (karta 11.10): jedna nazwa na moduł, polskie nazwy kolekcji,
+// Ujednolicone nazwy i opisy: jedna nazwa na moduł, polskie nazwy kolekcji,
 // jeden opis kolejki, „Wyloguj” w Ustawieniach.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

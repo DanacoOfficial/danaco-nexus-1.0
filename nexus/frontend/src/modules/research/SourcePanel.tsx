@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CheckIcon, CloseIcon } from "../../components/icons";
+import { adresWNexusOne, useNexusOne } from "../../nexusOne";
 import { BrakKredytow } from "../../platnosci/BrakKredytow";
 import { czyBrakSrodkow } from "../../platnosci/brakSrodkow";
 import { Button, Select } from "../../ui";
@@ -33,6 +34,8 @@ export function SourcePanel({ citation, collections, defaultCollection, onClose,
   const [target, setTarget] = useState(defaultCollection ?? collections[0]?.id ?? "");
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const maNexusOne = useNexusOne();
+  const adresNexusOne = maNexusOne && citation.url ? adresWNexusOne(citation.url) : null;
 
   useEffect(() => {
     setPreview(null);
@@ -98,6 +101,15 @@ export function SourcePanel({ citation, collections, defaultCollection, onClose,
             >
               <ExternalIcon size={15} /> Otwórz stronę
             </a>
+            {adresNexusOne && (
+              <a
+                href={adresNexusOne}
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm transition-colors hover:bg-raised"
+              >
+                Otwórz w Nexus One
+              </a>
+            )}
             {!preview && (
               <Button
                 variant="secondary"

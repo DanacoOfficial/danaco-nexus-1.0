@@ -107,6 +107,27 @@ def test_szybka_akcja_mowi_po_ludzku_gdy_model_zawiedzie(
     assert "Spróbuj" in tresc
 
 
+def test_szybka_akcja_bez_konfiguracji_miejsca_mowi_po_ludzku(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    """Miejsce Code CLI niezłożone: model nie startuje, a użytkownik nie widzi ścieżek ani nazw poleceń."""
+    przygotuj_baze(settings)
+    zaloguj_administratora(client)
+    client.app.state.settings.code_cli = "/nie/ma/takiego/polecenia"
+
+    odpowiedz = client.post(
+        "/api/rozszerzenie/szybka-akcja",
+        json={"tekst": "fragment", "polecenie": "skróć"},
+        headers=HEADERS,
+    )
+
+    assert odpowiedz.status_code == 503
+    tresc = odpowiedz.json()["detail"]
+    assert "code-cli" not in tresc and "/nie/ma" not in tresc
+    assert "Spróbuj" in tresc
+
+
 def test_szybka_akcja_czlonka_grupy_schodzi_z_puli_zalozyciela(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811

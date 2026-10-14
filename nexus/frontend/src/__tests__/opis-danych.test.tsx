@@ -1,5 +1,5 @@
 // Jeden opis tego, co wychodzi poza serwer: ta sama treść na stronie produktu, w portalu,
-// w katalogu narzędzi i w poradniku, zgodna z polityką prywatności platformy w Nexus Home (karta 6.2).
+// w katalogu narzędzi i w poradniku, zgodna z polityką prywatności platformy w Nexus Home.
 
 import { describe, expect, it } from "vitest";
 

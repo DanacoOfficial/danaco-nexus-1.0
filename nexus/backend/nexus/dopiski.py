@@ -74,7 +74,10 @@ async def przenies_nieodebrane(
     zalegle = [wiadomosc for wiadomosc in wiadomosci if stan(wiadomosc) in NIEODEBRANE]
     if not zalegle:
         return None
-    nowe = Run(conversation_id=conversation_id)
+    nowe = Run(
+        conversation_id=conversation_id,
+        priorytet=await session.scalar(select(Run.priorytet).where(Run.id == run_id)) or 0,
+    )
     session.add(nowe)
     await session.flush()
     for wiadomosc in zalegle:

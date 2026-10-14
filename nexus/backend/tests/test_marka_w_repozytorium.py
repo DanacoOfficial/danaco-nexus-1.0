@@ -1,4 +1,4 @@
-"""Pakiety marki w gicie (Z61): lekkie źródła wymagane przez interfejs, bez renderów i nagrań.
+"""Pakiety marki w gicie: lekkie źródła wymagane przez interfejs, bez renderów i nagrań.
 
 W `marka/` repozytorium leżą tylko pliki, z których `frontend/scripts/zasoby.py` składa wymagane części
 `frontend/public` (kroje, znak, ikony PWA, kod ekranu ładowania i teł), kod ruchu i dokumenty systemu
@@ -43,7 +43,7 @@ def test_marka_w_gicie_bez_plikow_ponad_1_mb() -> None:
     assert "marka/landing/ladowanie/ladowanie.js" in sledzone
     ciezkie = [sciezka for sciezka in sledzone if (KORZEN / sciezka).stat().st_size > 1_000_000]
     assert not ciezkie, f"pliki powyżej 1 MB w marka/ (render albo nagranie?): {ciezkie}"
-    # Kroje na licencji OFL 1.1: warunek 2 — licencja z notami autorów obok każdej kopii krojów (Z62).
+    # Kroje na licencji OFL 1.1: warunek 2 — licencja z notami autorów obok każdej kopii krojów.
     katalogi_krojow = {Path(sciezka).parent for sciezka in sledzone if sciezka.endswith(".woff2")}
     assert katalogi_krojow
     for katalog in katalogi_krojow:
@@ -79,7 +79,8 @@ def test_zasoby_bez_mediow_i_bez_zrodel_wymaganych(
     marka = tmp_path / "marka"
     for sciezka in _sledzone():
         (tmp_path / sciezka).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(KORZEN / sciezka, tmp_path / sciezka)
+        # Dowiązania (marka/design-tokens → ../design-tokens) kopiujemy jako dowiązania, nie jako katalogi.
+        shutil.copy2(KORZEN / sciezka, tmp_path / sciezka, follow_symlinks=False)
     monkeypatch.setattr(zasoby, "MARKA", marka)
     # Spis nagrań jest śledzony przez gita — bez mediów zostaje taki, jak zatwierdzony.
     spis = repo / "frontend" / "src" / "media" / "katalog-filmy.ts"

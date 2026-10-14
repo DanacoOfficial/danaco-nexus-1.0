@@ -3,7 +3,7 @@
 Gotowe szablony wczytują skrypty, arkusze i zdjęcia z CDN-ów — w przeglądzie kolekcji
 48 z 81 zbudowanych szablonów. Każde takie odwołanie ma dwa skutki: strona
 nie działa bez internetu, a przeglądarka odwiedzającego łączy się z cudzym serwerem, więc
-jego adres IP trafia do jego właściciela (patrz rejestr czynności, CZ-15).
+jego adres IP trafia do jego właściciela (patrz rejestr czynności, „strona użytkownika”).
 
 Narzędzie przechodzi szkic strony, pobiera te pliki na serwer i podmienia odwołania na
 własne. Kroje Google zostają poza narzędziem: serwer ma te same rodziny w repozytorium krojów,

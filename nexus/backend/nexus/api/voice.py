@@ -13,7 +13,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from nexus.api.auth import require_session
-from nexus.voice import VoiceEngine, VoiceUnavailable
+from nexus.voice import Mowa, VoiceUnavailable
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +30,7 @@ class SpeakRequest(BaseModel):
     speed: float = Field(1.0, ge=0.5, le=2.0)
 
 
-def _engine(request: Request) -> VoiceEngine:
+def _engine(request: Request) -> Mowa:
     return request.app.state.voice
 
 
@@ -38,11 +38,11 @@ def _engine(request: Request) -> VoiceEngine:
 async def voice_config(request: Request) -> dict[str, Any]:
     """Dostępność rozmowy głosowej i lista głosów."""
     engine = _engine(request)
-    voices = engine.voices()
+    voices = await asyncio.to_thread(engine.voices)
     return {
-        "available": engine.stt_available() and bool(voices),
+        "available": await asyncio.to_thread(engine.stt_available) and bool(voices),
         "voices": voices,
-        "default_voice": engine.default_voice(),
+        "default_voice": await asyncio.to_thread(engine.default_voice),
     }
 
 

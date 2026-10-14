@@ -278,6 +278,17 @@ export function WidokRozmowy({ id, okno }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [indeks, uchwyty]);
 
+  // Starsze wiadomości wchodzą nad wczytane: widok zostaje w tym samym miejscu, zamiast skakać na dół.
+  const pokazWczesniejsze = async () => {
+    const element = scroller.current;
+    const odDolu = element ? element.scrollHeight - element.scrollTop : 0;
+    stickToBottom.current = false;
+    await rozmowa.wczytajWczesniejsze();
+    requestAnimationFrame(() => {
+      if (element) element.scrollTop = element.scrollHeight - odDolu;
+    });
+  };
+
   const wyslij = async (text: string, files: FileInfo[], voice = false): Promise<boolean> => {
     const runId = await rozmowa.send(text, files, voice);
     if (!runId) return false;
@@ -478,6 +489,18 @@ export function WidokRozmowy({ id, okno }: Props) {
             </div>
           ) : (
             <div className="space-y-7">
+              {rozmowa.detail?.historia?.ma_wiecej && (
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    disabled={rozmowa.wczytujeHistorie}
+                    onClick={() => void pokazWczesniejsze()}
+                    className="ui-nacisk rounded-full border border-line px-3.5 py-1.5 text-[13px] text-muted transition-colors duration-(--duration-base) hover:border-line-strong hover:bg-raised hover:text-fg disabled:opacity-60"
+                  >
+                    {rozmowa.wczytujeHistorie ? "Wczytuję wcześniejsze wiadomości…" : "Pokaż wcześniejsze wiadomości"}
+                  </button>
+                </div>
+              )}
               {turns.map((turn, index) =>
                 turn.type === "user" ? (
                   <UserMessage key={`u${turn.id}`} turn={displayTurn(turn)} onPreview={onPodglad} />

@@ -1,4 +1,4 @@
-"""Pomiar lejka sprzedażowego po stronie serwera (plan lejka S17, etap 1).
+"""Pomiar lejka sprzedażowego po stronie serwera (etap 1).
 
 * ``zrodlo`` — źródło pierwszego wejścia (parametry kampanii, strona wejścia, domena
   odsyłająca), zapisywane tylko przy włączonym ``NEXUS_LEJEK_ZRODLO_WEJSCIA``;

@@ -64,7 +64,7 @@ export function ListaWpisow({
   rodzaj: RodzajTresci;
   tytul: string;
   opis: string;
-  /** Wstęp 80–120 słów pod nagłówkiem (karta 6.9). */
+  /** Wstęp 80–120 słów pod nagłówkiem. */
   wstep?: string;
 }) {
   const [numer, setNumer] = useState(1);
@@ -102,7 +102,7 @@ export function ListaWpisow({
       </NaglowekStrony>
       {(znaczniki.dane?.length ?? 0) > 0 && (
         // Na telefonie dziesięć przycisków zajmowało pierwszy ekran przed pierwszym wpisem
-        // (audyt 6.10): znaczniki są zwinięte pod nagłówkiem „Znaczniki”, a od 640 px widoczne.
+        //: znaczniki są zwinięte pod nagłówkiem „Znaczniki”, a od 640 px widoczne.
         <div className="mt-6">
           <Rozwijany etykieta="Znaczniki" otwartyDomyslnie={false} odSzerokosci={640}>
             <nav aria-label="Filtr znaczników" className="flex flex-wrap gap-2">

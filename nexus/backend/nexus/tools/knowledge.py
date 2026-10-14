@@ -5,7 +5,7 @@ from __future__ import annotations
 import pymupdf
 from pydantic import Field
 
-from nexus.knowledge import KnowledgeBase
+from nexus.knowledge import BazaWiedzy, baza_wiedzy
 from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 from nexus.tools.common import file_kind
 from nexus.tools.files import _tika_text
@@ -21,15 +21,9 @@ class SearchInput(ToolInput):
     file_ids: list[str] | None = Field(None, description="Ogranicz wyszukiwanie do tych plików.")
 
 
-def knowledge_base(ctx: ToolContext) -> KnowledgeBase:
+def knowledge_base(ctx: ToolContext) -> BazaWiedzy:
     """Klient bazy wiedzy dla bieżącej konfiguracji."""
-    settings = ctx.settings
-    return KnowledgeBase(
-        settings.qdrant_url,
-        settings.qdrant_collection,
-        settings.embedding_model,
-        settings.cache_dir / "fastembed",
-    )
+    return baza_wiedzy(ctx.settings)
 
 
 @registry.register(

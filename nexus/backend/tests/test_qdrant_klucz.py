@@ -427,7 +427,7 @@ def test_token_przedsionka_to_jwt_z_dostepem_tylko_do_jego_kolekcji(tmp_path: Pa
 
 
 def test_wymiana_klucza_nie_nadpisuje_tokenu_przedsionka(tmp_path: Path) -> None:
-    """Po Z30 przedsionek ma JWT — skrypt klucza go nie rusza i każe wystawić token na nowo."""
+    """Po oddzieleniu przedsionek ma JWT — skrypt klucza go nie rusza i każe wystawić token na nowo."""
     produkcja, przedsionek = tmp_path / "produkcja", tmp_path / "przedsionek"
     _srodowiska_etapow(produkcja)
     przedsionek.mkdir()

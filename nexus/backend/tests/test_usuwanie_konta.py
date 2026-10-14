@@ -15,14 +15,16 @@ import pytest
 from home_atrapa import AtrapaHome
 from sqlalchemy import func, select, update
 
+from nexus import audyt
 from nexus.agent.piaskownica import pamiec_budow
 from nexus.api.auth import token_hash
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Message, Run, StoredFile, UserSession, utcnow
 from nexus.home import konta
+from nexus.models.audyt import WpisAudytu
 from nexus.models.konta_home import KontoHome
 from nexus.models.research import KnowledgeCollection, KnowledgeNote
-from nexus.storage import FileStorage
+from nexus.storage import DiskFileStorage
 from nexus.usuwanie_konta import (
     UsuniecieNiedozwolone,
     usun_dane_konta,
@@ -41,7 +43,7 @@ def ustawienia(tmp_path: Path) -> Settings:
     )
 
 
-async def _konto_z_danymi(database: Database, magazyn: FileStorage, owner: uuid.UUID) -> Path:
+async def _konto_z_danymi(database: Database, magazyn: DiskFileStorage, owner: uuid.UUID) -> Path:
     """Rozmowa z przebiegiem, plik na dysku, kolekcja z notatką i sesja okna aplikacji."""
     file_id, relative, size, digest = magazyn.save_stream(io.BytesIO(b"tresc prywatna"), "notatka.txt", 10**6)
     rozmowa = Conversation(id=uuid.uuid4(), owner_id=owner, title="Rozmowa")
@@ -67,6 +69,8 @@ async def _konto_z_danymi(database: Database, magazyn: FileStorage, owner: uuid.
                     storage_path=relative,
                 ),
                 KnowledgeNote(collection_id=kolekcja.id, title="Notatka", content="Wnioski"),
+                audyt.wpis(dzialanie=audyt.ROZMOWA_USUNIETA, podmiot_rodzaj="sesja", owner_id=owner),
+                audyt.wpis(dzialanie=audyt.KLUCZ_WYDANY, podmiot_rodzaj="sesja", owner_id=owner),
                 UserSession(
                     token_hash=token_hash(uuid.uuid4().hex),
                     owner_id=owner,
@@ -89,7 +93,7 @@ def test_usuwa_dane_konta_i_zostawia_cudze(ustawienia: Settings) -> None:
     async def run() -> None:
         database = Database(ustawienia.database_url)
         await database.create_schema()
-        magazyn = FileStorage(ustawienia.files_dir)
+        magazyn = DiskFileStorage(ustawienia.files_dir)
         klient, inny = uuid.uuid4(), uuid.uuid4()
         plik_klienta = await _konto_z_danymi(database, magazyn, klient)
         plik_innego = await _konto_z_danymi(database, magazyn, inny)
@@ -102,7 +106,16 @@ def test_usuwa_dane_konta_i_zostawia_cudze(ustawienia: Settings) -> None:
 
         wynik = await usun_dane_konta(ustawienia, database, klient)
 
-        assert wynik == {"rozmowy": 1, "pliki": 1, "kolekcje": 1}
+        assert wynik == {"rozmowy": 1, "pliki": 1, "kolekcje": 1, "wpisy_audytu": 2}
+        # Wpisy dziennika audytowego usuniętego konta znikają, cudze zostają; zostaje wpis
+        # systemowy bez konta (same liczby).
+        assert await _liczba(database, WpisAudytu, owner_id=klient) == 0
+        assert await _liczba(database, WpisAudytu, owner_id=inny) == 2
+        async with database.session() as session:
+            systemowy = (
+                await session.scalars(select(WpisAudytu).where(WpisAudytu.dzialanie == audyt.KONTO_USUNIETE))
+            ).one()
+        assert systemowy.owner_id is None and systemowy.szczegoly["wpisy_audytu"] == 2
         assert not plik_klienta.exists(), "plik konta ma zniknąć z dysku"
         assert plik_innego.is_file(), "pliki innego konta zostają"
         assert not budowy[klient].exists(), "pamięć budów konta ma zniknąć"
@@ -134,7 +147,7 @@ def test_uzgodnienie_usuwa_dane_kont_usunietych_w_home(ustawienia: Settings, hom
     async def run() -> None:
         database = Database(ustawienia.database_url)
         await database.create_schema()
-        magazyn = FileStorage(ustawienia.files_dir)
+        magazyn = DiskFileStorage(ustawienia.files_dir)
         usuniete, zywe, sprzed_home = home.konto(), home.konto(), uuid.uuid4()
         home.konto(sprzed_home, istnieje=False)
         plik_usunietego = await _konto_z_danymi(database, magazyn, usuniete.sub)

@@ -1,4 +1,4 @@
-// „Z ruchu powstaje logo Nexusa” z hasłem (plan 5.2, B3): przy wejściu Bramy w kadr znak rysuje
+// „Z ruchu powstaje logo Nexusa” z hasłem: przy wejściu Bramy w kadr znak rysuje
 // się momentem `uruchomienie` (intro znaku, 2400 ms), potem zjeżdża w lewo, wordmark „Nexus.”
 // pisze się literą po literze, a tytuł i podtytuł Bramy (hasło wariantu 2) wchodzą kaskadą
 // (`animacje.css`). Bez skryptu i przy ograniczonym ruchu – kadr końcowy.

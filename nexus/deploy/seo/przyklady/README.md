@@ -1,7 +1,7 @@
-# Pliki przykładowe witryny (karta 6.4)
+# Pliki przykładowe witryny
 
 Strona produktu i cztery strony zastosowań pokazują wyniki pracy Nexusa na materiałach
-przygotowanych przez zespół Danaco (decyzja 2.13): bez opinii klientów, bez zmyślonych klientów
+przygotowanych przez zespół Danaco: bez opinii klientów, bez zmyślonych klientów
 i bez cytatów. Pliki leżą w `frontend/public/przyklady/` i wchodzą do gita jako gotowe, małe
 pliki (każdy do 300 kB). Wygenerowane są ręcznie skryptem z tego katalogu:
 
@@ -14,6 +14,14 @@ a budowa ma zostawiać drzewo czyste. Ponowne uruchomienie daje te same bajty PD
 Skrypt kończy się kodem 1, gdy któryś plik przekracza 300 kB; test
 `backend/tests/test_materialy_przyklady.py` pilnuje tego samego limitu i istnienia każdego pliku,
 do którego prowadzi odnośnik `/przyklady/…` w treściach i w komponentach strony produktu.
+
+## Cel
+
+Generator i opis plików przykładowych witryny produktu: wyniki pracy Nexusa na materiałach przygotowanych przez zespół.
+
+## Kto korzysta
+
+Zespół Nexusa; generator uruchamia się ręcznie.
 
 ## Skąd biorą się materiały
 
@@ -38,3 +46,14 @@ osobowych. Nie dodawaj tu materiałów klientów ani opinii bez pisemnej zgody.
 - `dokumentacja/portal/tresci-strony/01–04` – przykłady na stronach zastosowań.
 - Pierwszy ekran strony nie pobiera żadnego z tych plików (kontrola: `media-przed-przewinieciem.js`
   z dopisanym wzorcem `/przyklady/`).
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `generuj.py` | generator plików z `frontend/public/przyklady/` | zespół (git) | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.

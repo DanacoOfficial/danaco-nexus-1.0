@@ -1,4 +1,4 @@
-# Frontend Nexusa
+# Warstwa kliencka Nexusa (`frontend/`)
 
 ## Cel
 

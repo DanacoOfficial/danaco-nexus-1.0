@@ -12,17 +12,17 @@ import re
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, Self
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from nexus.sciezki_programow import sciezka_programu
 from nexus.uklad import (
     dowiazanie_produkcji,
-    katalog_konfiguracji,
     katalog_platformy,
     katalog_produkcji,
+    katalog_sekretow,
     magazyn_wersji_produkcji,
 )
 
@@ -37,9 +37,13 @@ KATALOG_PRODUKCJI = katalog_produkcji()
 KATALOG_PLATFORMY = katalog_platformy()
 
 
-def _w_konfiguracji(nazwa: str) -> Callable[[dict[str, Any]], Path]:
-    """Wartość domyślna pliku z kluczem: katalog konfiguracji etapu obok jego danych (``nexus.uklad``)."""
-    return lambda pola: katalog_konfiguracji(pola["data_dir"]) / nazwa
+def _w_sekretach(nazwa: str) -> Callable[[dict[str, Any]], Path]:
+    """Wartość domyślna pliku z sekretem: katalog sekretów etapu (``nexus.uklad.katalog_sekretow``).
+
+    W układzie projektu to ``/etc/danaco/secrets/danaco-nexus-1.0/nexus/<production|staging>``; w poprzednim
+    układzie i poza układem etapów — katalog konfiguracji obok danych.
+    """
+    return lambda pola: katalog_sekretow(pola["data_dir"]) / nazwa
 
 
 class Settings(BaseSettings):
@@ -53,7 +57,16 @@ class Settings(BaseSettings):
     # Dzienniki API, procesu roboczego i serwera MCP; bez NEXUS_LOGI_DIR — ``<data_dir>/logs``.
     logi_dir: Path = Field(default_factory=lambda pola: pola["data_dir"] / "logs")
 
+    # Bez NEXUS_CLAUDE_BIN: polecenie ``claude`` z PATH (na serwerze
+    # /danaco-nexus/danaco-services/code-cli/bin/claude =
+    # wersja produkcji). Usługi Nexusa ustawiają pełną ścieżkę ``bin/claude-<etap>`` magazynu Code CLI.
     claude_bin: str = "claude"
+    # Polecenie Code CLI serwera, z którego pomocnicze funkcje modelu (szybkie pytanie, tłumacz, kontrola
+    # kont) biorą program, argumenty i zmienne silnika: ``danaco-code-cli polecenie <miejsce>``.
+    code_cli: str = "/usr/local/sbin/danaco-code-cli"
+    code_cli_miejsce_szybkie_pytanie: str = "nexus/szybkie-pytanie"
+    code_cli_miejsce_tlumacz: str = "nexus/tlumacz"
+    code_cli_miejsce_kontrola_kont: str = "nexus/kontrola-kont"
     claude_profile_dir: Path = Path("dane/claude-profil")
     # Model główny; musi być na liście availableModels w deploy/claude (inaczej CLI po cichu bierze domyślny).
     claude_model: str = "claude-opus-5-5"
@@ -93,6 +106,74 @@ class Settings(BaseSettings):
     # Ile razy przebieg przerwany restartem procesu roboczego (wydanie, awaria) wraca do
     # kolejki i kontynuuje tę samą sesję CLI; granica chroni przed pętlą awarii.
     run_resume_max: int = 10
+    # Priorytet przebiegu według trybu rozmowy (pary „tryb=liczba”; „glos” dla rozmowy głosowej).
+    # Większa liczba jest podejmowana wcześniej; każdy punkt skraca „wirtualny wiek” zadania
+    # o kolejka_waga_priorytetu_s sekund, więc zadanie o niskim priorytecie nie czeka w nieskończoność.
+    kolejka_priorytety: str = "glos=20,chat=10,code=5,strona=5,research=0"
+    kolejka_waga_priorytetu_s: float = 30.0
+    # Błąd przejściowy (przeciążenie usługi, sieć, start CLI) wraca do kolejki najwyżej tyle razy,
+    # z opóźnieniem podwajanym od ponowienie_opoznienie_s do ponowienie_opoznienie_max_s;
+    # po wyczerpaniu przebieg trafia do kolejki zadań martwych (runs.martwe_at).
+    ponowienia_max: int = 3
+    ponowienie_opoznienie_s: int = 30
+    ponowienie_opoznienie_max_s: int = 900
+    # Proces porządków (nexus.proces_porzadkow): odstęp między przebiegami, wiek zdarzeń przebiegów
+    # (po nim zostają tylko zdarzenia kluczowe) i wiek pliku w magazynie bez rekordu w bazie, od którego
+    # jest uznany za osierocony. Katalogi robocze znikają po czasie zadania najdłuższego trybu i godzinie.
+    porzadki_co_s: int = 3600
+    porzadki_zdarzenia_dni: int = 30
+    porzadki_osierocone_h: int = 24
+    porzadki_pliki_bez_rozmowy_dni: int = 90
+    # Otwarte strumienie zdarzeń (SSE) jednego konta naraz, wspólnie dla wszystkich replik API;
+    # 0 = bez limitu. Miejsce wraca samo po strumienie_dzierzawa_s bez odnowienia.
+    strumienie_na_konto: int = 16
+    strumienie_dzierzawa_s: int = 45
+    # Klucze urządzeń: ważność nowego klucza w dniach (0 = bez terminu, tylko dla własnej instalacji);
+    # klucze sprzed wprowadzenia terminów dostały w migracji 180 dni od jej wykonania.
+    klucz_urzadzenia_waznosc_dni: int = 180
+    # Tryb ostrzegawczy klucza istniejącego przed wprowadzeniem terminu i zakresu
+    # (``device_tokens.tryb_ostrzegawczy``):
+    # wygaśnięcie i wyjście poza zakres kończą się wpisem ``klucz_ostrzezenie`` w audycie, nie odrzuceniem. Po
+    # sprawdzeniu w audycie, że klienci mają ważne klucze, ustaw 0 (egzekwowanie); nowe klucze zawsze
+    # podlegają regułom.
+    klucze_ostrzegaj: bool = True
+    # Ograniczenie częstości żądań API (Valkey, okno 60 s): osobny licznik na poświadczenie
+    # (ciasteczko sesji albo klucz urządzenia) i na adres klienta; 0 = bez limitu. Adres ma pułap
+    # wyższy, bo za jednym adresem (sieć firmowa) pracuje wiele osób.
+    limit_zadan_sesja_min: int = 600
+    limit_zadan_adres_min: int = 3000
+    # Programy zewnętrzne uruchamiane przez narzędzia (``ToolContext.run_command``) dostają limity
+    # ``prlimit``: pamięć wirtualna w MiB (0 = bez limitu; modele ładowane przez mmap potrzebują dużej
+    # przestrzeni adresowej, więc limit ustawia się świadomie), największy zapisywany plik w MiB,
+    # liczba otwartych plików i czas procesora jako wielokrotność limitu czasu wywołania (programy
+    # wielowątkowe liczą czas wszystkich wątków). Liczbę zadań ogranicza ``TasksMax`` jednostki.
+    narzedzia_limit_pamieci_mb: int = 0
+    narzedzia_limit_pliku_mb: int = 8192
+    narzedzia_limit_plikow: int = 4096
+    narzedzia_cpu_mnoznik: int = 8
+    # Izolacja plikowa narzędzi (domyślnie włączona): program zewnętrzny widzi w
+    # piaskownicy
+    # bwrap tylko łańcuch programów (tylko do odczytu), pliki wskazane w argumentach i katalog roboczy
+    # przebiegu.
+    # ``wlaczona`` wymaga bwrap — bez niego narzędzie nie jest uruchamiane i kończy się czytelnym błędem
+    # (kontrola
+    # „izolacja narzędzi” w ``nexus-cli doctor`` pokazuje ten stan); ``wylaczona`` to świadoma zmiana, nie
+    # awaria.
+    narzedzia_izolacja: Literal["wlaczona", "wylaczona"] = "wlaczona"
+    # Czy program w piaskownicy narzędzi widzi sieć hosta (większość narzędzi jej nie potrzebuje).
+    narzedzia_siec: bool = False
+    # Pula procesów roboczych (NEXUS_PULA_ROBOCZA): rozmowa zapamiętuje pulę, na której leży zapis
+    # jej sesji CLI, i wraca do niej. Pusta pula obsługuje każdą rozmowę. Zadanie oczekujące dłużej
+    # niż pula_przejecie_s może przejąć każda pula — sesję odtwarza wtedy migawka z magazynu.
+    pula_robocza: str = ""
+    pula_przejecie_s: int = 180
+    # Migawki zapisów sesji CLI w magazynie plików (nexus.migawki_sesji): po przebiegu zapis idzie
+    # do magazynu, a gdy zapisu brak na dysku procesu, odtwarza go z magazynu. Domyślnie włączone, gdy
+    # skonfigurowano magazyn S3 (wspólny dla procesów roboczych); przy magazynie dyskowym domyślnie
+    # wyłączone. ``NEXUS_MIGAWKI_SESJI=0`` wyłącza je także przy S3. Migawki znikają razem z rozmową,
+    # z danymi konta i z danymi funkcji płatnych ponad plan (``nexus.usuwanie_konta``).
+    migawki_sesji: bool | None = None
+    migawki_lokalne_dni: int = 30
     # Pułap kredytów jednego zadania, niezależny od salda: pary „klucz=kredyty” po przecinku.
     # „osobisty” to podstawa mnożona przez krotność pracy agenta z planu Home
     # (``nexus_krotnosc_agenta``); kod planu bez krotności (np. „bez_limitu”), „probny”
@@ -104,8 +185,23 @@ class Settings(BaseSettings):
     # Przebiegi naraz na całą instalację. Plany dają 4–8 zadań naraz każdemu kontu, a przebieg
     # agenta to głównie czekanie na model, więc 4 miejsca blokowały już dwóch użytkowników.
     worker_concurrency: int = 24
+    # Zadania modułów twórczych naraz w procesie media (obróbka obrazów liczy na procesorze minutami).
+    media_wspolbieznosc: int = 8
     tool_threads: int = 8
     upload_limit_mb: int = 2048
+    # Magazyn plików: „disk” (katalog files_dir) albo „s3” (kubełek zgodny z S3). Klucze obiektów
+    # to ścieżki z bazy, więc przełączenie nie zmienia rekordów; pliki z dysku przenosi
+    # ``nexus-cli migracja-plikow``. Poświadczenia (``ACCESS_KEY_ID=``, ``SECRET_ACCESS_KEY=``)
+    # leżą w pliku sekretów 0600, nigdy w zmiennej środowiska.
+    storage_backend: Literal["disk", "s3"] = "disk"
+    s3_endpoint_url: str = ""
+    s3_bucket: str = ""
+    s3_region: str = "us-east-1"
+    s3_prefix: str = ""
+    s3_path_style: bool = True
+    s3_credentials_file: Path | None = None
+    s3_connect_timeout_s: int = 10
+    s3_read_timeout_s: int = 120
     # Pętle procesu roboczego, które zmieniają wspólne dane (ponawianie zdarzeń Stripe,
     # wycofywanie publikacji), działają wyłącznie tam, gdzie NEXUS_PETLE_PRODUKCYJNE=1 — czyli
     # w produkcja.env. Przedsionek dzieli z produkcją bazę, więc bez tego ta sama praca szłaby
@@ -115,8 +211,24 @@ class Settings(BaseSettings):
     # głównego) czytają kontrole — ta sama nazwa co NEXUS_SERWER w ``deploy/instalacja.sh``.
     serwer: str = "ns341156"
     # Ile dni zostają dzienniki serwera MCP narzędzi (pliki dobowe ``mcp-RRRR-MM-DD.log``);
-    # okres przechowywania dzienników aplikacji rozstrzyga D18 (propozycja: 30 dni jak brama).
+    # okres przechowywania dzienników aplikacji rozstrzyga właściciel (propozycja: 30 dni jak brama).
     logi_mcp_dni: int = 30
+    # --- obserwowalność ---
+    # Dzienniki w JSON (nexus.logging_setup); 0 wraca do formatu tekstowego.
+    dziennik_json: bool = True
+    # Punkt /metrics procesu na porcie wewnętrznym (nexus.metryki); port 0 = wyłączony.
+    metryki_adres: str = "127.0.0.1"
+    metryki_port: int = 0
+    # Ślady OpenTelemetry (nexus.slady): eksport OTLP/HTTP tylko po ustawieniu adresu kolektora.
+    slady_wlaczone: bool = True
+    slady_otlp_adres: str = ""
+    slady_probka: float = 1.0
+    # Progi alarmów (nexus.alarmy): głębokość i wiek kolejki, udział przebiegów z błędem w ostatniej
+    # godzinie oraz wykorzystanie okna limitu konta Claude.
+    alarm_kolejka_glebokosc: int = 20
+    alarm_kolejka_wiek_s: int = 300
+    alarm_udzial_bledow: float = 0.3
+    alarm_limit_konta: float = 0.9
 
     redis_url: str = ""
     qdrant_url: str = "http://127.0.0.1:6335"
@@ -125,11 +237,25 @@ class Settings(BaseSettings):
     # Qdrant dostaje ten sam klucz w zmiennej QDRANT__SERVICE__API_KEY swojej jednostki.
     qdrant_api_key_file: Path | None = None
 
-    @field_validator("qdrant_api_key_file", mode="before")
+    @field_validator("qdrant_api_key_file", "s3_credentials_file", mode="before")
     @classmethod
     def _pusta_sciezka_to_brak(cls, wartosc: object) -> object:
         """Pusta zmienna znaczy „bez klucza”, a nie ścieżkę ``Path("")``, czyli katalog bieżący."""
         return None if wartosc in ("", None) else wartosc
+
+    @model_validator(mode="after")
+    def _magazyn_s3_ma_przedrostek(self) -> Self:
+        """Porządki kasują osierocone obiekty; bez przedrostka objęłyby cały kubełek, także cudze obiekty."""
+        if self.storage_backend == "s3" and not self.s3_prefix.strip().strip("/"):
+            raise ValueError("NEXUS_S3_PREFIX: magazyn S3 wymaga niepustego przedrostka kluczy")
+        return self
+
+    @model_validator(mode="after")
+    def _migawki_sesji_domyslnie_przy_s3(self) -> Self:
+        """Migawki sesji CLI są domyślnie włączone przy magazynie S3."""
+        if self.migawki_sesji is None:
+            self.migawki_sesji = self.storage_backend == "s3"
+        return self
 
     @property
     def qdrant_api_key(self) -> str:
@@ -158,9 +284,27 @@ class Settings(BaseSettings):
     voice_stt_model_dir: Path = Path("/danaco-nexus/danaco-programs/modele/whisper-large-v3-turbo")
     voice_tts_dir: Path = Path("/danaco-nexus/danaco-programs/modele/piper")
     voice_default: str = ""
-    voice_google_key_file: Path = Field(default_factory=_w_konfiguracji("google-api-key"))
+    voice_google_key_file: Path = Field(default_factory=_w_sekretach("google-api-key"))
     voice_threads: int = 16
     voice_warm_up: bool = True
+    # Pule połączeń PostgreSQL (nexus.pula_polaczen): proces API i roboczy, procesy pomocnicze (media,
+    # powiadomienia, porządki) oraz serwer MCP każdego przebiegu; liczby replik służą do wyliczenia sumy
+    # (`nexus-cli baza-polaczenia`) i muszą odpowiadać wdrożeniu.
+    baza_pula: int = 10
+    baza_nadmiar: int = 5
+    baza_pula_pomocnicza: int = 2
+    baza_nadmiar_pomocnicza: int = 1
+    baza_pula_mcp: int = 1
+    baza_nadmiar_mcp: int = 1
+    baza_repliki_api: int = 1
+    baza_procesy_robocze: int = 1
+    # Procesy wydzielone z API (gniazda uniksowe): mowa (STT i TTS) i indeksowanie bazy wiedzy (osadzenia,
+    # Qdrant). Puste gniazdo = praca w procesie, który jej potrzebuje; ustawione = klient łączy się z
+    # procesem nexus.proces_mowy albo nexus.proces_indeksujacy, który nasłuchuje na tym gnieździe.
+    mowa_gniazdo: str = ""
+    mowa_limit_czasu_s: float = 180.0
+    indexer_gniazdo: str = ""
+    indexer_limit_czasu_s: float = 300.0
     whisper_python: str = str(sciezka_programu("mowa", "bin", "python"))
     whisper_model_dir: Path = Path("/danaco-nexus/danaco-programs/modele/mowa")
 
@@ -189,7 +333,14 @@ class Settings(BaseSettings):
     home_url_wewnetrzny: str = ""
     home_wystawca: str = ""
     home_klient: str = "nexus-web"
-    home_klucz_file: Path = Field(default_factory=_w_konfiguracji("home-klucz-aplikacji"))
+    home_klucz_file: Path = Field(default_factory=_w_sekretach("home-klucz-aplikacji"))
+    # Sekret, którym Home wywołuje wewnętrzne punkty rodzin i organizacji (``/api/wewnetrzne``); bez pliku
+    # albo z pustym plikiem każde takie wywołanie dostaje 401 (``sekret_niezgodny``).
+    home_sekret_wewnetrzny_file: Path = Field(default_factory=_w_sekretach("home-sekret-wewnetrzny"))
+    # Sekret zdarzeń konta z Home (``POST /api/wewnetrzne/zdarzenia-konta``, nagłówek ``X-Nexus-Sekret``):
+    # osobny na aplikację, nie wspólny z punktami rodzin i organizacji; bez pliku albo z pustym plikiem
+    # zdarzenie dostaje 401.
+    home_zdarzenia_sekret_file: Path = Field(default_factory=_w_sekretach("home-zdarzenia-sekret"))
     # Konto Home właściciela instalacji: loguje się do przestrzeni administratora (``ADMIN_OWNER``).
     admin_sub: str = ""
 
@@ -222,7 +373,7 @@ class Settings(BaseSettings):
     research_searxng_url: str = ""
     # Opcjonalny klucz API Semantic Scholar (wyższy limit zapytań); zapisuje go
     # deploy/zapisz-klucz-semantic-scholar.sh. Brak pliku = zapytania bez klucza.
-    research_semantic_scholar_key_file: Path = Field(default_factory=_w_konfiguracji("semantic-scholar-key"))
+    research_semantic_scholar_key_file: Path = Field(default_factory=_w_sekretach("semantic-scholar-key"))
     # --- moduł biuro ---
     # Poczta: plik z loginem, hasłem i serwerami (deploy/zapisz-poczte.sh; ścieżka względna = w data_dir).
     poczta_config_file: Path = Path("poczta.json")
@@ -250,11 +401,22 @@ class Settings(BaseSettings):
     # jest pełną nazwą zmiennej — przedrostek NEXUS_ nie jest do niego doklejany.
     nexus_cache_dir: Path | None = Field(None, validation_alias="nexus_cache_dir")
     pobieranie_dir: Path | None = None
-    # /pobierz z klientów zbudowanych w wersji (<wersja>/pobieranie z MANIFEST.json, Z53) zamiast
-    # z pobieranie_dir. Wyłączone do akceptacji nowych paczek (decyzje D04 i D22).
+    # /pobierz z klientów zbudowanych w wersji (<wersja>/pobieranie z MANIFEST.json) zamiast
+    # z pobieranie_dir. Wyłączone do akceptacji nowych paczek (wersja i kanał rozszerzenia).
     pobieranie_z_wydania: bool = False
+    # Odciski certyfikatów podpisu aplikacji Android dla /.well-known/assetlinks.json: {pakiet: [odciski]}.
+    # Puste = assetlinks.json w katalogu konfiguracji etapu.
+    assetlinks_plik: Path | None = None
 
-    @field_validator("uzytkownicy_dir", "praca_dir", "nexus_cache_dir", "pobieranie_dir", mode="before")
+    @field_validator(
+        "uzytkownicy_dir",
+        "praca_dir",
+        "nexus_cache_dir",
+        "pobieranie_dir",
+        "aktualizacje_desktop_dir",
+        "assetlinks_plik",
+        mode="before",
+    )
     @classmethod
     def _pusty_katalog_to_brak(cls, wartosc: object) -> object:
         """Pusta zmienna znaczy „jak dotąd, w data_dir”, a nie katalog bieżący (``Path("")``)."""
@@ -327,6 +489,11 @@ class Settings(BaseSettings):
     agenci_max_podagentow: int = 15
     run_timeout_research_minutes: int = 360
     worker_stop_grace_s: int = 90
+    # Najwięcej plików wynikowych jednego wywołania narzędzia (0 = bez limitu).
+    narzedzia_max_plikow_wyniku: int = 200
+    # Proces roboczy nie startuje, gdy program wołany przez narzędzia agenta jest poza ścieżką usługi
+    # (ta sama kontrola co „programy narzędzi” w ``nexus-cli doctor``); wyłączone = tylko błąd w dzienniku.
+    worker_wymaga_programow: bool = True
     kod_git_name: str = "Danaco Nexus"
     kod_git_email: str = "nexus@danaco-nexus.pl"
     kod_clone_timeout_s: int = 600
@@ -373,7 +540,7 @@ class Settings(BaseSettings):
     # Ile stron konto może mieć opublikowanych naraz według planu (``platnosci.publikacja``):
     # pary „klucz=liczba” po przecinku — kod planu z katalogu, „probny” (konto bez opłaconego
     # planu; bez wpisu 0) i „*” dla planów bez własnego wpisu
-    # (bez wpisu 0). Pusto = bramka wyłączona, publikacja bez limitu, jak dotąd (decyzja D13).
+    # (bez wpisu 0). Pusto = bramka wyłączona, publikacja bez limitu, jak dotąd (decyzja właściciela).
     strony_limity: str = ""
     # Po ilu dniach od wykrycia publikacja ponad limit planu (plan wygasł albo zmienił się na
     # niższy) jest wycofywana; do tego czasu moduł Strony podaje datę wycofania.
@@ -382,13 +549,23 @@ class Settings(BaseSettings):
     tworczy_rembg_bin: str = "/danaco-nexus/danaco-programs/bin/rembg"
     tworczy_rembg_model: str = ""
     tworczy_rembg_fast_model: str = "isnet-general-use"
-    # Tłumacz: model Claude (przez Claude Code CLI), limit czasu partii, rozmiar partii w znakach.
-    tworczy_translate_model: str = "claude-sonnet-5"
+    # Tłumacz (Claude Code CLI): limit czasu partii, gdy miejsce go nie ustawia, i rozmiar partii w znakach.
     tworczy_translate_timeout_s: int = 300
     tworczy_translate_batch_chars: int = 6000
     # --- moduł rozszerzenie ---
-    # Najstarsza wersja rozszerzenia przeglądarki zgodna z serwerem (zwracana klientowi).
-    rozszerzenie_wersja_minimalna: str = "0.1.0"
+    # Najstarsze wersje klientów zgodne z serwerem (zwracane klientom: nexus.klienci). Wartości odpowiadają
+    # wersjom z manifestów i plików budowy; podnosi się je przy zmianie niezgodnej wstecz.
+    rozszerzenie_wersja_minimalna: str = "1.0.0"
+    desktop_wersja_minimalna: str = "1.0.0"
+    android_wersja_minimalna: str = "1.0.0"
+    # Aktualizacje Nexus Desktop (electron-updater, dostawca „generic”): katalog z latest.yml i instalatorami
+    # (nexus.api.modules.aktualizacje); puste = <data_dir>/aktualizacje/desktop.
+    aktualizacje_desktop_dir: Path | None = None
+
+    @property
+    def aktualizacje_dir(self) -> Path:
+        """Katalog plików kanału aktualizacji Nexus Desktop."""
+        return self.aktualizacje_desktop_dir or self.data_dir / "aktualizacje" / "desktop"
     # --- wydania ---
     # Magazyn wersji aplikacji (``releases/nexus``, dawniej ``nexus/wersje``) — ten sam, którego
     # skrypty wydań używają według repozytorium/wydania/nexus.conf. Pusty = wersje liczone

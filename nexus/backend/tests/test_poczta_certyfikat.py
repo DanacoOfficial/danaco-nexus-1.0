@@ -1,4 +1,4 @@
-"""Kopia i kontrola certyfikatu poczty (``deploy/poczta/danaco-poczta-cert``, Z77).
+"""Kopia i kontrola certyfikatu poczty (``deploy/poczta/danaco-poczta-cert``).
 
 Skrypt działa na serwerze jako root, ale ścieżki, konto i adres kontroli nadpisują zmienne
 środowiska — testy uruchamiają go na atrapie magazynu Caddy i na ``openssl s_server`` w roli portu
@@ -186,7 +186,7 @@ def test_kontrola_port_bez_tls_to_blad(tmp_path: Path) -> None:
 
 
 def test_jednostki_certyfikatu_poczty() -> None:
-    """Kontrola po każdej kopii, zapasowy timer dobowy i powiadomienie o błędzie (Z77, Z18)."""
+    """Kontrola po każdej kopii, zapasowy timer dobowy i powiadomienie o błędzie."""
     katalog = SKRYPT.parent
     usluga = (katalog / "danaco-poczta-cert.service").read_text(encoding="utf-8").splitlines()
     assert usluga.index("ExecStart=/usr/local/sbin/danaco-poczta-cert") < usluga.index(

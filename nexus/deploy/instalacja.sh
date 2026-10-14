@@ -6,12 +6,14 @@
 #   /danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/      niezmienne wersje z bramki (kod, interfejs,
 #                                        .venv) i punkty cofnięcia rollback/
 #   /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/
-#                                        app → wersja produkcji, config/ (klucze, pliki usług pomocniczych),
+#                                        app → wersja produkcji, config/ (pliki usług pomocniczych bez sekretów),
 #                                        data/ (klaster PostgreSQL, Qdrant, Valkey, Nextcloud, profil Claude,
 #                                        uzytkownicy/)
 #   /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/  app → wersja przedsionka,
 #                                        config/, data/
-#   /etc/danaco/secrets/danaco-nexus-1.0/nexus/<production|staging>/  pliki *.env etapów
+#   /etc/danaco/secrets/danaco-nexus-1.0/nexus/<production|staging>/  pliki *.env etapów i pojedyncze sekrety
+#                                        (chmura-token, chmura-sso-sekret, google-api-key, home-klucz-aplikacji,
+#                                        poczta-systemowa.json, qdrant-api-key, qdrant.env, vapid, semantic-scholar-key)
 #   /danaco-nexus/danaco-services/<usługa>              PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool —
 #                                        usługi samego Nexusa poza katalogiem programów agenta
 # Programy agenta (/danaco-nexus/danaco-programs: Tika, Tesseract, LibreOffice, FFmpeg, Real-ESRGAN, Node,
@@ -19,7 +21,8 @@
 #
 # Użycie (jako administrator z sudo, z repozytorium):  deploy/instalacja.sh
 # Skrypt jest idempotentny: ponowne uruchomienie aktualizuje zależności i konfigurację.
-#   - konto usług danaco-nexus; plików środowiska (sekrety projektu) i kluczy w config/ skrypt nie zakłada
+#   - konto usług danaco-nexus; plików środowiska i kluczy w katalogu sekretów etapu skrypt nie zakłada
+#     (poza qdrant-api-key, qdrant.env, chmura-sso-sekret i vapid)
 #     (robi to administrator według .env.example i deploy/wydania/*.env.example);
 #   - jednostki systemd renderowane z szablonów i wartości serwera (platforma/kontrole/wartosci-<serwer>.env)
 #     i kopiowane do /etc/systemd/system, a nie dowiązywane do repozytorium — przełączenie
@@ -84,6 +87,9 @@ KONFIGURACJA_USLUG="$(wartosc_serwera KONFIGURACJA_USLUG)"
 UZYTKOWNICY="$(wartosc_serwera PRODUKCJA_UZYTKOWNICY)"
 ENV_WSPOLNE="$(wartosc_serwera PRODUKCJA_ENV_WSPOLNE)"
 ENV_ETAPU="$(wartosc_serwera PRODUKCJA_ENV_ETAPU)"
+# Katalog sekretów etapu produkcji: pojedyncze sekrety (klucze, tokeny, vapid, poczta-systemowa.json)
+# leżą obok plików *.env, a nie w config/.
+SEKRETY_PRODUKCJI="$(dirname -- "$ENV_ETAPU")"
 for sciezka in "$KONFIGURACJA_USLUG" "$ENV_WSPOLNE" "$ENV_ETAPU"; do
     case "$sciezka" in
         /*) ;;
@@ -124,8 +130,8 @@ NEXTCLOUD_WERSJA=34.0.4
 # FrankenPHP bez sumy (decyzja właściciela 04.10.2026): wydawca podmienia plik pod tym samym znacznikiem.
 QDRANT_SHA256=eef986e769d4d3e806dd2d546e1b4ecdd416211e54d34b4ed764fac7c58e1085
 PG_PORT=5433
-# Czerwone z założenia: kopia zapasowa jest odłożona decyzją właściciela.
-CZERWONE_Z_ZALOZENIA="${NEXUS_CZERWONE_Z_ZALOZENIA:-kopia zapasowa}"
+# Kontrole, którym wolno być czerwone z założenia (domyślnie żadna; kontrola „kopia zapasowa” tylko informuje).
+CZERWONE_Z_ZALOZENIA="${NEXUS_CZERWONE_Z_ZALOZENIA:-}"
 # Skrypty pomocnicze dostają parametry wprost, każdy pod nazwami, które sam czyta: wartości
 # z pliku wartości serwera i NEXUS_* nie są w ich środowisku, a sudo i tak je czyści. Ich własne
 # wartości domyślne to układ ns341156 — parametry pilnują zgodności z tą instalacją.
@@ -212,14 +218,15 @@ zainstaluj_konfiguracje_uslug() {
         cel="$KONFIGURACJA_USLUG/$wzgledny"
         sudo -u "$USLUGA_UZYTKOWNIK" mkdir -p -m 0750 "${cel%/*}"
         kod=0
-        sudo -u "$USLUGA_UZYTKOWNIK" "$PYTHON" "$renderer" -w "$WARTOSCI_USLUG" "$szablon" -o "$cel" \
-            --sprawdz >/dev/null || kod=$?
+        sudo -u "$USLUGA_UZYTKOWNIK" "$PYTHON" "$renderer" -w "$WARTOSCI_USLUG" -w /dev/stdin "$szablon" -o "$cel" \
+            --sprawdz >/dev/null <<<"CHMURA_SEKRETY=$SEKRETY_PRODUKCJI" || kod=$?
         case "$kod" in
             0) continue ;;
             1) ;;
             *) echo "Renderer odrzucił $szablon (kod $kod)." >&2; return 1 ;;
         esac
-        sudo -u "$USLUGA_UZYTKOWNIK" "$PYTHON" "$renderer" -w "$WARTOSCI_USLUG" "$szablon" -o "$cel" --tryb 640
+        sudo -u "$USLUGA_UZYTKOWNIK" "$PYTHON" "$renderer" -w "$WARTOSCI_USLUG" -w /dev/stdin "$szablon" -o "$cel" \
+            --tryb 640 <<<"CHMURA_SEKRETY=$SEKRETY_PRODUKCJI"
         echo "zapisano $cel"
         # Kilka plików jednej usługi (pg_hba.conf i pg_ident.conf) — usługa na liście raz.
         jednostka="danaco-nexus-${wzgledny%%/*}.service"
@@ -247,11 +254,11 @@ ustaw_sekret_caddy() {
 }
 
 # Logowanie jednokrotne do chmury (W2b pkt 4): Caddyfile chmury importuje
-# konfiguracja/chmura/sso-sekret.caddy z sekretem w konfiguracja/chmura-sso-sekret, a Caddy hosta
+# config/chmura/sso-sekret.caddy z sekretem w katalogu sekretów etapu (chmura-sso-sekret), a Caddy hosta
 # dokłada ten sam sekret z /etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret. Sekret powstaje raz; nigdy nie jest
-# wypisywany. Hasz przedsionka (staging-password) wstawia Caddy dyrektywą import w bloku test.
+# wypisywany. Hasz przedsionka (przedsionek-haslo) wstawia Caddy dyrektywą import w bloku test.
 zainstaluj_sso_chmury() {
-    local sekret_hosta=/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret sekret_uslug="$KONFIGURACJA_USLUG/chmura-sso-sekret"
+    local sekret_hosta=/etc/danaco/secrets/danaco-nexus-1.0/caddy/chmura-sso-sekret sekret_uslug="$SEKRETY_PRODUKCJI/chmura-sso-sekret"
     sudo -u "$USLUGA_UZYTKOWNIK" install -m 0640 "$PROJEKT/deploy/chmura/sso-sekret.caddy" \
         "$KONFIGURACJA_USLUG/chmura/sso-sekret.caddy"
     ustaw_sekret_caddy chmura-sso-sekret
@@ -263,7 +270,7 @@ zainstaluj_sso_chmury() {
     fi
     if ! sudo -u "$USLUGA_UZYTKOWNIK" test -s "$sekret_uslug" \
         || ! sudo cmp -s "$sekret_hosta" "$sekret_uslug"; then
-        sudo cat "$sekret_hosta" | sudo -u "$USLUGA_UZYTKOWNIK" sh -c "umask 077; cat > '$sekret_uslug'"
+        sudo cat "$sekret_hosta" | sudo install -m 0600 -o "$USLUGA_UZYTKOWNIK" -g "$GRUPA_USLUG" /dev/stdin "$sekret_uslug"
         echo "zapisano $sekret_uslug"
         ZMIENIONE_USLUGI+=("danaco-nexus-cloud.service")
     fi
@@ -395,8 +402,19 @@ krok "Klucz API Qdranta"
 # usługa nie wstanie. Skrypt zakłada klucz tylko wtedy, gdy go nie ma, i wpisuje NEXUS_QDRANT_API_KEY_FILE
 # do plików środowiska etapów; działające usługi biorą klucz po restarcie w jednym oknie (opis w skrypcie).
 if [ -n "$(wartosc_serwera QDRANT_KLUCZ_API)" ]; then
-    sudo -u "$USLUGA_UZYTKOWNIK" env NEXUS_USLUGA_UZYTKOWNIK="$USLUGA_UZYTKOWNIK" \
-        NEXUS_KONFIGURACJA="$KONFIGURACJA_USLUG" "$PROJEKT/deploy/zapisz-klucz-qdrant.sh"
+    # Jako root: katalog sekretów etapu bywa własnością roota, pliki dostają właściciela konta usług.
+    sudo env NEXUS_USLUGA_UZYTKOWNIK="$USLUGA_UZYTKOWNIK" \
+        NEXUS_SEKRETY_PRODUKCJI="$SEKRETY_PRODUKCJI" "$PROJEKT/deploy/zapisz-klucz-qdrant.sh"
+fi
+
+krok "Klucz VAPID powiadomień push"
+# Aplikacja tworzy vapid przy pierwszym starcie API, ale tylko tam, gdzie konto usług może pisać; katalog
+# sekretów etapu bywa własnością roota, więc brakujący klucz zakłada instalacja (EC P-256, PKCS#8, 0600).
+# Istniejącego klucza nie rusza (wymiana unieważnia subskrypcje push).
+if ! sudo test -s "$SEKRETY_PRODUKCJI/vapid"; then
+    openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 \
+        | sudo install -m 0600 -o "$USLUGA_UZYTKOWNIK" -g "$GRUPA_USLUG" /dev/stdin "$SEKRETY_PRODUKCJI/vapid"
+    echo "zapisano $SEKRETY_PRODUKCJI/vapid"
 fi
 
 krok "Usługi systemd"
@@ -410,7 +428,7 @@ sudo systemctl enable --now danaco-nexus-postgres.service danaco-nexus-valkey.se
     danaco-nexus-qdrant.service danaco-nexus-languagetool.service
 
 krok "Ustawienia jądra (/etc/sysctl.d)"
-# kernel.yama.ptrace_scope = 1 (Z76): procesy konta usług nie czytają nawzajem swojej pamięci.
+# kernel.yama.ptrace_scope = 1: procesy konta usług nie czytają nawzajem swojej pamięci.
 # Nazwa 90-… stawia plik po ustawieniach pakietów; kontrola doctor „ptrace” sprawdza wartość bieżącą.
 if ! cmp -s "$PLATFORMA/kontrole/sysctl-danaco-nexus.conf" /etc/sysctl.d/90-danaco-nexus.conf; then
     sudo install -m 644 -o root -g root "$PLATFORMA/kontrole/sysctl-danaco-nexus.conf" /etc/sysctl.d/90-danaco-nexus.conf
@@ -439,6 +457,11 @@ case "$TOKEN_CHMURY" in
         exit 1
         ;;
 esac
+# Katalog sekretów etapu bywa własnością roota: pusty plik konta usług pozwala konfiguracja.sh zapisać
+# hasło aplikacji w miejscu (pusty plik liczy się jak brak hasła).
+if ! sudo test -e "$TOKEN_CHMURY"; then
+    sudo install -m 0600 -o "$USLUGA_UZYTKOWNIK" -g "$GRUPA_USLUG" /dev/null "$TOKEN_CHMURY"
+fi
 sudo -u "$USLUGA_UZYTKOWNIK" env "${PARAMETRY_CHMURY[@]}" NEXUS_CHMURA_TOKEN_FILE="$TOKEN_CHMURY" \
     "$PROJEKT/deploy/chmura/konfiguracja.sh" || KOD_CHMURY=$?
 case "$KOD_CHMURY" in
@@ -478,6 +501,11 @@ if [ ! -e "$WYDANIE_PRODUKCJI" ]; then
     # przestawia root — jako admin wypchnij.sh kończył się „Permission denied” (28.09).
     sudo "$WYDANIA/wypchnij.sh" nexus produkcja "$ZNACZNIK"
 fi
+
+krok "Migracja schematu bazy"
+# Procesy usług schematu nie zakładają: baza ma być na rewizji kodu wydania, zanim usługi wystartują.
+# Kolejne wydania migrują same (hak przed_przelaczeniem_aplikacji); tu pusta baza albo baza z kopii.
+env "${PARAMETRY_CLI[@]}" deploy/nexus-cli.sh schemat --migruj
 
 krok "Aplikacja"
 sudo systemctl enable danaco-nexus.target danaco-nexus-api.service danaco-nexus-worker.service

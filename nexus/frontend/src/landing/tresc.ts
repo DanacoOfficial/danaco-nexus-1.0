@@ -34,7 +34,7 @@ export interface WstepSekcji {
 
 /**
  * Nagłówki dziesięciu sekcji opowieści strony, w kolejności wyświetlania (brzmienia
- * właściciela). Nagłówki bez kropki na końcu (decyzja 2.11), akapity dosłownie. Prywatność,
+ * właściciela). Nagłówki bez kropki na końcu, akapity dosłownie. Prywatność,
  * Instalacja, Zaufanie, Cennik i Pytania stoją między sekcją 9 a 10 i mają własne nagłówki.
  */
 export const WSTEPY_SEKCJI = {
@@ -183,7 +183,7 @@ export interface Karta {
 }
 
 /** Funkcje – karty grup. Kolejność kart idzie za odbiorcami: najpierw przykłady dla osoby prowadzącej
- * dom i jednoosobową firmę (decyzja 2.9), potem dla małego biura; na końcu to, co wymaga
+ * dom i jednoosobową firmę, potem dla małego biura; na końcu to, co wymaga
  * dodatkowego programu albo znajomości repozytorium, bo dla obu grup jest dodatkiem, nie wejściem. */
 export const KARTY: Karta[] = [
   {

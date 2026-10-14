@@ -14,6 +14,7 @@ Zespoły Nexusa i Nexus One.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `nexus-one.md` | Integracja Nexusa z przeglądarką Nexus One | zespół (git) | tak |
+| `nexus-home-zdarzenia-konta.md` | Zdarzenia Nexus Home o koncie (usunięcie konta, dane ponad plan), usunięcie wpisów audytu, odesłanie do skrzynki konta | zespół (git) | tak |
 
 ## Sprzątanie
 

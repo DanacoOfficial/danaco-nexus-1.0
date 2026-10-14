@@ -12,11 +12,11 @@ import threading
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from qdrant_client import QdrantClient, models
 
-from nexus.config import get_settings
+from nexus.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -82,6 +82,10 @@ class KnowledgeBase:
                 model = TextEmbedding(self._model_name, cache_dir=str(self._cache_dir))
                 self._models[self._model_name] = model
             return model
+
+    def warm_up(self) -> None:
+        """Wczytuje model osadzeń z góry (start procesu indeksującego)."""
+        self._model()
 
     def _embed(self, texts: list[str]) -> list[list[float]]:
         return [vector.tolist() for vector in self._model().embed(texts, batch_size=32)]
@@ -161,6 +165,23 @@ class KnowledgeBase:
             ),
         )
 
+    def file_ids(self) -> set[str]:
+        """Identyfikatory plików, które mają fragmenty w indeksie (do sprzątania wektorów bez pliku)."""
+        if not self._client.collection_exists(self._collection):
+            return set()
+        wynik: set[str] = set()
+        kursor = None
+        while True:
+            punkty, kursor = self._client.scroll(
+                self._collection, limit=1000, offset=kursor, with_payload=["file_id"], with_vectors=False
+            )
+            wynik.update(
+                str(punkt.payload["file_id"]) for punkt in punkty
+                if punkt.payload and punkt.payload.get("file_id")
+            )
+            if kursor is None:
+                return wynik
+
     def search(
         self,
         query: str,
@@ -191,3 +212,50 @@ class KnowledgeBase:
             with_payload=True,
         )
         return [{"score": round(point.score, 3), **(point.payload or {})} for point in response.points]
+
+
+class BazaWiedzy(Protocol):
+    """Operacje bazy wiedzy: lokalne ``KnowledgeBase`` albo klient procesu indeksującego."""
+
+    def index(
+        self,
+        file_id: uuid.UUID,
+        name: str,
+        conversation_id: uuid.UUID | None,
+        pages: list[tuple[int | None, str]],
+        *,
+        owner_id: uuid.UUID,
+    ) -> int: ...
+
+    def usun_konto(self, owner_id: uuid.UUID) -> None: ...
+
+    def delete(self, file_id: uuid.UUID) -> None: ...
+
+    def file_ids(self) -> set[str]: ...
+
+    def search(
+        self,
+        query: str,
+        limit: int = 8,
+        file_ids: list[str] | None = None,
+        *,
+        owner_id: uuid.UUID,
+    ) -> list[dict[str, Any]]: ...
+
+
+def baza_wiedzy(settings: Settings) -> BazaWiedzy:
+    """Baza wiedzy w procesie indeksującym, gdy ustawiono ``NEXUS_INDEXER_GNIAZDO``; inaczej w tym procesie.
+
+    Model osadzeń jest wczytywany do pamięci każdego procesu, który indeksuje albo szuka — proces
+    indeksujący trzyma go raz dla API, serwerów narzędzi i poleceń administracyjnych.
+    """
+    if settings.indexer_gniazdo:
+        from nexus.indexer_klient import ZdalnaBazaWiedzy
+
+        return ZdalnaBazaWiedzy(settings)
+    return KnowledgeBase(
+        settings.qdrant_url,
+        settings.qdrant_collection,
+        settings.embedding_model,
+        settings.cache_dir / "fastembed",
+    )

@@ -1,0 +1,26 @@
+'use strict';
+// Hak podpisu Authenticode dla electron-builder (win.signtoolOptions.sign). electron-builder woła go dla
+// każdego pliku PE, który powstaje przy budowie: aplikacji, resources/elevate.exe, deinstalatora i
+// instalatora. Podpis wykonuje podpisz.sh (osslsigncode z Linuksa) i sam go weryfikuje.
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const PODPISZ = path.join(__dirname, 'podpisz.sh');
+const POMINIECIE = 'NEXUS_PODPIS_POMIN';
+
+/** Co zrobić z plikiem: 'podpisz' (jest certyfikat) albo 'pomin' (bez certyfikatu albo przy buduj.sh --bez-podpisu). */
+function decyzja(srodowisko) {
+  if (srodowisko[POMINIECIE] === '1' || !srodowisko.NEXUS_PODPIS_PFX) return 'pomin';
+  return 'podpisz';
+}
+
+async function sign(konfiguracja) {
+  if (decyzja(process.env) === 'pomin') return;
+  const wynik = spawnSync('bash', [PODPISZ, konfiguracja.path], { stdio: ['ignore', 2, 2] });
+  if (wynik.error) throw new Error(`Nie uruchomiono podpisz.sh dla ${konfiguracja.path}: ${wynik.error.message}`);
+  if (wynik.status !== 0) {
+    throw new Error(`Podpis ${konfiguracja.path} nie powiódł się (podpisz.sh, kod ${wynik.status}).`);
+  }
+}
+
+module.exports = { sign, decyzja, POMINIECIE };

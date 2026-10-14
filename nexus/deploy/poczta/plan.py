@@ -183,9 +183,9 @@ def _typ_zgodny(
             else [f"{droga}: {wartosc!r} spoza {typ['enumName']}"]
         )
     if rodzaj == "objectId":
-        return (
-            [] if isinstance(wartosc, str) else [f"{droga}: oczekiwany identyfikator"]
-        )
+        if isinstance(wartosc, str) or (wartosc is None and typ.get("nullable")):
+            return []
+        return [f"{droga}: oczekiwany identyfikator"]
     oczekiwany = {
         "string": str,
         "boolean": bool,

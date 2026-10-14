@@ -1,4 +1,4 @@
-// Drobne ustalenia wizualne modułów (karta 11.10): przełącznik narzędzi w siatce 2 × 2,
+// Drobne ustalenia wizualne modułów: przełącznik narzędzi w siatce 2 × 2,
 // opisowe kafle bez obrysu przycisku, krótsza podpowiedź w edytorze Stron.
 
 import { afterEach, describe, expect, it, vi } from "vitest";

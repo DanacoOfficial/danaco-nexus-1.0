@@ -1,4 +1,4 @@
-"""Zapis pliku z okna (decyzja 2.3: nadpisanie) – część serwera Kodu.
+"""Zapis pliku z okna (nadpisanie) – część serwera Kodu.
 
 PUT /api/kod/projekty/{name}/plik nadpisuje plik pod kontrolą ``If-Match`` (skrót z odczytu):
 zmiana w tle daje 412 z wersją serwera, trwający przebieg agenta – 409, a ścieżki spoza projektu

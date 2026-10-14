@@ -1,5 +1,5 @@
 {
-  "opis": "Koszyk zadań wzorcowych (S07 planu lejka): dziewięć rodzajów pracy klienta, każdy dwa razy. Pliki „przyklady:” leżą w backend/nexus/demo/przyklady, „przygotowane:” tworzy `narzedzia/pomiar/koszyk.py przygotuj`.",
+  "opis": "Koszyk zadań wzorcowych: dziewięć rodzajów pracy klienta, każdy dwa razy. Pliki „przyklady:” leżą w backend/nexus/demo/przyklady, „przygotowane:” tworzy `narzedzia/pomiar/koszyk.py przygotuj`.",
   "powtorzenia": 2,
   "zadania": [
     {

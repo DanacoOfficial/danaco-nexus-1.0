@@ -35,6 +35,7 @@ describe("rejestr modułów", () => {
   it("lista jest posortowana według kolejności, a aliasy działają", () => {
     const kolejnosc = MODULES.map((modul) => modul.order);
     expect(kolejnosc).toEqual([...kolejnosc].sort((a, b) => a - b));
+    expect(new Set(kolejnosc).size, "każdy moduł ma własną wartość order").toBe(kolejnosc.length);
     expect(findModule("chmura")?.id).toBe("cloud");
     expect(findModule("plan")?.id).toBe("platnosci");
   });

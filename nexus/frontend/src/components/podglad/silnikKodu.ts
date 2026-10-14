@@ -1,4 +1,4 @@
-// Wybór silnika edytora kodu (decyzja 2.6): na komputerze Monaco, na telefonie CodeMirror 6;
+// Wybór silnika edytora kodu: na komputerze Monaco, na telefonie CodeMirror 6;
 // przełączniki w edytorze i w Ustawieniach zapamiętują wybór w localStorage (bez niego widok działa tak samo).
 
 import { useSyncExternalStore } from "react";

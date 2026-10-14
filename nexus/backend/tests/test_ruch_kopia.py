@@ -19,7 +19,7 @@ KORZEN = Path(__file__).resolve().parents[2]
 def test_kopia_zawiera_niezmieniony_oryginal(nazwa: str) -> None:
     zrodlo = KORZEN / "marka" / "motion" / "stany" / "kod" / nazwa
     if not zrodlo.is_file():
-        # Kod pakietu ruchu jest w gicie (Z61); nie ma go tylko w kopii źródeł poza repozytorium.
+        # Kod pakietu ruchu jest w gicie; nie ma go tylko w kopii źródeł poza repozytorium.
         pytest.skip("brak kodu pakietu ruchu marka/motion/stany/kod")
     oryginal = zrodlo.read_text(encoding="utf-8")
     kopia = (KORZEN / "frontend" / "src" / "ruch" / "stany" / nazwa).read_text(encoding="utf-8")

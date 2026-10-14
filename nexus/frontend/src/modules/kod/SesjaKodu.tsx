@@ -14,6 +14,7 @@ import {
 } from "../../api";
 import { AssistantMessage, UserMessage } from "../../components/Turns";
 import { SendIcon, StopIcon } from "../../components/icons";
+import { wczytajPelnaHistorie } from "../../pelnaHistoria";
 import { applyRunEvent, emptyAssistantTurn } from "../../runState";
 import { Button, IconButton, Select } from "../../ui";
 import { kodApi, zglosZmianeSesji, type CodeConversation, type TrybSesji, type WynikScalenia } from "./api";
@@ -111,8 +112,7 @@ export function SesjaKodu({
           setError(UTRACONO_PODGLAD);
           const sesja = biezacaSesja.current;
           if (sesja) {
-            api
-              .conversation(sesja)
+            wczytajPelnaHistorie(sesja)
               .then((detail) => setTurns(detail.turns))
               .catch((reason) => setError(reason instanceof Error ? reason.message : String(reason)));
           }
@@ -125,7 +125,7 @@ export function SesjaKodu({
     async (id: string) => {
       unsubscribe.current?.();
       setRunId(null);
-      const detail = await api.conversation(id);
+      const detail = await wczytajPelnaHistorie(id);
       let loaded = detail.turns;
       const active = detail.active_run;
       if (active) {
@@ -280,7 +280,7 @@ export function SesjaKodu({
           variant="secondary"
           aria-expanded={wybor !== null}
           onClick={() => {
-            // Pierwsza sesja projektu nie wymaga wyboru; druga i kolejne – tak (decyzja 2.2).
+            // Pierwsza sesja projektu nie wymaga wyboru; druga i kolejne – tak.
             if (conversations.length === 0) void newSession().catch((reason) => setError(String(reason)));
             else setWybor(wybor ? null : "wspolne");
           }}

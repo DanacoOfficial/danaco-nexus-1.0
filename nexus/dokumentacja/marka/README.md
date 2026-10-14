@@ -2,7 +2,7 @@
 
 ## Cel
 
-Polecenia do generowania obrazów marki Nexusa.
+Polecenia do generowania obrazów marki Nexusa. Księga marki i próbki źródłowe (`branding/`) leżą poza tym repozytorium; system projektowy jest w `marka/design-system`, tokeny w `design-tokens`.
 
 ## Kto korzysta
 

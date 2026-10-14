@@ -2,37 +2,37 @@
 
 Pliki: `<przebieg>/run-czat/ustawienia.json`; flagi: `deploy/claude/kontrola/czat.flagi.txt`; zmienne: `deploy/claude/kontrola/czat.zmienne.txt`
 
-| Id | Punkt | Wynik | Do zrobienia | Źródło |
+| Pozycja | Punkt | Wynik | Do zrobienia | Źródło |
 |---|---|---|---|---|
-| U01 | tryb omijania zablokowany (disableBypassPermissionsMode) | OK |  | cc:permissions |
-| U02 | jawny tryb uprawnień przy starcie, nie bypass/auto | OK |  | cc:permission-modes |
-| U03 | tryb auto wyłączony lub świadomie skonfigurowany | OK |  | cc:auto-mode-config |
-| U04 | brak szerokich zgód (Bash, Bash(*), interpretery z *) | OK |  | cc:permissions |
-| U05 | odczyt sekretów zablokowany (Read(./.env*), sekrety, klucze) | OK |  | cc:permissions |
-| U06 | sudo zablokowane | OK |  | cc:permissions |
-| U07 | skipDangerousModePermissionPrompt nie jest włączony | OK |  | cc:settings-reference |
-| U08 | additionalDirectories bez katalogu głównego i domowego | OK |  | cc:permissions |
-| U09 | goła reguła Edit nie udaje pokrycia Write | OK |  | próba wtyczki |
-| S01 | ograniczenie sieci (piaskownica z listą domen albo zakazy curl/wget + WebFetch) | OK |  | cc:sandboxing |
-| S02 | piaskownica nie degraduje się po cichu (failIfUnavailable) | OK |  | cc:sandboxing |
-| S03 | brak ucieczki z piaskownicy na prośbę modelu | OK |  | cc:sandboxing |
-| S04 | poświadczenia poza zasięgiem podprocesów (SCRUB lub sandbox.credentials) | OK |  | cc:env-vars |
-| K01 | brak sekretów jawnym tekstem w env ustawień | OK |  | cc:settings-reference#env |
-| K02 | hooki http tylko na dozwolone adresy (allowedHttpHookUrls) | OK |  | cc:hooks |
-| R01 | MCP tylko z jawnej konfiguracji (--strict-mcp-config) | OK |  | cc:mcp |
-| R02 | brak automatycznej zgody na serwery projektu | OK |  | cc:mcp |
-| R03 | izolacja od plików konfiguracji maszyny/repozytorium (--setting-sources "" lub --bare) | OK |  | cc:headless |
-| R04 | klient nie steruje sesją poleceniami / (--disable-slash-commands) | BRAK | --disable-slash-commands | analiza CLI Nexusa |
-| R05 | publikacja i zdalny dostęp wyłączone (artefakty, Remote Control, wiadomości między sesjami) | OK |  | cc:settings-reference |
-| R06 | konektory i synchronizacja z claude.ai wyłączone | OK |  | cc:settings-reference |
-| D01 | osobny katalog konfiguracji i projektu na dzierżawcę | OK |  | cc:sessions |
-| D02 | pamięć automatyczna wyłączona | OK |  | cc:memory |
-| D03 | przypięta wersja CLI (bez automatycznych aktualizacji) | OK |  | cc:setup |
-| D04 | retencja transkryptów ustawiona | OK |  | cc:settings-reference |
-| C01 | limit tur lub budżetu przebiegu | OK |  | cc:headless |
-| C02 | kontrola modeli (availableModels lub deny Agent(model:*)) i sufit effortu | OK |  | cc:model-config |
-| P01 | telemetria bez treści rozmów | OK |  | cc:monitoring-usage |
+| tryb-omijania-zablokowany | tryb omijania zablokowany (disableBypassPermissionsMode) | OK |  | cc:permissions |
+| jawny-tryb-uprawnien | jawny tryb uprawnień przy starcie, nie bypass/auto | OK |  | cc:permission-modes |
+| tryb-auto | tryb auto wyłączony lub świadomie skonfigurowany | OK |  | cc:auto-mode-config |
+| brak-szerokich-zgod | brak szerokich zgód (Bash, Bash(*), interpretery z *) | OK |  | cc:permissions |
+| odczyt-sekretow-zablokowany | odczyt sekretów zablokowany (Read(./.env*), sekrety, klucze) | OK |  | cc:permissions |
+| sudo-zablokowane | sudo zablokowane | OK |  | cc:permissions |
+| ostrzezenie-trybu-niebezpiecznego | skipDangerousModePermissionPrompt nie jest włączony | OK |  | cc:settings-reference |
+| katalogi-dodatkowe | additionalDirectories bez katalogu głównego i domowego | OK |  | cc:permissions |
+| regula-edit-i-write | goła reguła Edit nie udaje pokrycia Write | OK |  | próba wtyczki |
+| ograniczenie-sieci | ograniczenie sieci (piaskownica z listą domen albo zakazy curl/wget + WebFetch) | OK |  | cc:sandboxing |
+| piaskownica-bez-cichej-degradacji | piaskownica nie degraduje się po cichu (failIfUnavailable) | OK |  | cc:sandboxing |
+| brak-ucieczki-z-piaskownicy | brak ucieczki z piaskownicy na prośbę modelu | OK |  | cc:sandboxing |
+| poswiadczenia-poza-podprocesami | poświadczenia poza zasięgiem podprocesów (SCRUB lub sandbox.credentials) | OK |  | cc:env-vars |
+| sekrety-w-env-ustawien | brak sekretów jawnym tekstem w env ustawień | OK |  | cc:settings-reference#env |
+| hooki-http-dozwolone-adresy | hooki http tylko na dozwolone adresy (allowedHttpHookUrls) | OK |  | cc:hooks |
+| mcp-tylko-jawna-konfiguracja | MCP tylko z jawnej konfiguracji (--strict-mcp-config) | OK |  | cc:mcp |
+| mcp-bez-automatycznej-zgody | brak automatycznej zgody na serwery projektu | OK |  | cc:mcp |
+| izolacja-od-plikow-konfiguracji | izolacja od plików konfiguracji maszyny/repozytorium (--setting-sources "" lub --bare) | OK |  | cc:headless |
+| polecenia-ukosnika | klient nie steruje sesją poleceniami / (--disable-slash-commands) | BRAK | --disable-slash-commands | analiza CLI Nexusa |
+| publikacja-i-zdalny-dostep | publikacja i zdalny dostęp wyłączone (artefakty, Remote Control, wiadomości między sesjami) | OK |  | cc:settings-reference |
+| konektory-claude-ai | konektory i synchronizacja z claude.ai wyłączone | OK |  | cc:settings-reference |
+| katalog-na-dzierzawce | osobny katalog konfiguracji i projektu na dzierżawcę | OK |  | cc:sessions |
+| pamiec-automatyczna | pamięć automatyczna wyłączona | OK |  | cc:memory |
+| przypieta-wersja-cli | przypięta wersja CLI (bez automatycznych aktualizacji) | OK |  | cc:setup |
+| retencja-transkryptow | retencja transkryptów ustawiona | OK |  | cc:settings-reference |
+| limit-tur-i-budzetu | limit tur lub budżetu przebiegu | OK |  | cc:headless |
+| kontrola-modeli-i-effortu | kontrola modeli (availableModels lub deny Agent(model:*)) i sufit effortu | OK |  | cc:model-config |
+| telemetria-bez-tresci | telemetria bez treści rozmów | OK |  | cc:monitoring-usage |
 
-Równoważniki Nexusa (sprawdzone maszynowo w deploy/claude/kontrola.py): R04 — lista poleceń „/” w runnerze (agent/polecenia.py): /config, /model, /effort… nie trafiają do CLI; --disable-slash-commands odrzucone decyzją właściciela 2026-10-02 (wyłącza też skille)
+Równoważniki Nexusa (sprawdzone maszynowo w deploy/claude/kontrola.py): polecenia-ukosnika — lista poleceń „/” w runnerze (agent/polecenia.py): /config, /model, /effort… nie trafiają do CLI; --disable-slash-commands odrzucone decyzją właściciela 2026-10-02 (wyłącza też skille)
 
 Wynik: 28/28.

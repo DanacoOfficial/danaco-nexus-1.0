@@ -621,7 +621,7 @@ def test_wiadomosc_przyjeta_przez_serwer_zostawia_slad_w_dzienniku(
     """Wiadomość przyjęta przez serwer SMTP zostawia wpis: konto, odbiorca, kod i Message-ID.
 
     Dziennik aplikacji milczał o poczcie, która wyszła — 29.09.2026 odpowiedź na pytanie „czy
-    poczta w ogóle wychodzi” dał dopiero dziennik serwera poczty. Adresy są zamaskowane (Z35),
+    poczta w ogóle wychodzi” dał dopiero dziennik serwera poczty. Adresy są zamaskowane,
     a treść z odsyłaczem do dziennika nie trafia.
     """
     plik = zapisz_konto_systemowe(tmp_path / "poczta-systemowa.json")

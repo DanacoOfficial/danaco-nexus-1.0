@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from pydantic import Field
 
+from nexus import audyt
 from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 from nexus.tworczy.strony import SiteError, SiteStore, check_file_path, site_store
 from nexus.tworczy.uwagi_witryny import uwagi_witryny as _uwagi_witryny
@@ -220,4 +221,5 @@ def site_unpublish(ctx: ToolContext, args: SiteUnpublishInput) -> ToolResult:
         _store(ctx).unpublish(args.site)
     except SiteError as error:
         raise ToolError(str(error)) from error
+    ctx.zapisz_audyt(audyt.STRONA_WYCOFANA, args.site)
     return ToolResult({"status": "wycofana"}, "Wycofano publikację strony")

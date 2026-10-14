@@ -3,7 +3,7 @@
 Bez pułapu jedno zadanie konta z dużym saldem mogło zużyć cały przydział okresu. Pułap ustawia
 ``NEXUS_PULAP_PRZEBIEGU`` („osobisty=…,probny=…,bez_limitu=…,*=…”); bez wpisu pułapu nie ma.
 Podstawą jest zakres dawnego planu Osobisty, mnożony przez krotność pracy agenta z planu w Nexus Home
-(``nexus_krotnosc_agenta``: 1, 5, 20). Wartości ustala właściciel (decyzja D12).
+(``nexus_krotnosc_agenta``: 1, 5, 20). Wartości ustala właściciel.
 """
 
 from __future__ import annotations

@@ -3,7 +3,7 @@
 Bramkę włącza ``NEXUS_STRONY_LIMITY`` (``Limity.strony``, ``uprawnienia.limit_stron``); bez
 wpisu publikacja działa jak dotąd, bez limitu. Konto bez
 opłaconego planu nie publikuje (klucz „probny”, domyślnie 0) — strona zostaje szkicem
-z podglądem. Wartości ustala właściciel (decyzja D13).
+z podglądem. Wartości ustala właściciel.
 
 Sprawdzenie jest w jednym miejscu (``sprawdz_publikacje``). Woła je trasa publikacji
 (``api/modules/strony.py``, odmowa 402) i — wcześniej, żeby agent nie zapowiadał publikacji,
@@ -12,7 +12,7 @@ opublikowanej nie zajmuje nowego miejsca.
 
 Publikacje ponad limit po wygaśnięciu albo zmianie planu wycofuje ``wycofaj_ponad_limit``,
 pętla procesu roboczego tylko na produkcji (``NEXUS_PETLE_PRODUKCYJNE``). Zostają strony
-najstarsze (według założenia, jak skrzynki pocztowe). Pozostałe dostają w metadanych datę
+najstarsze (według założenia). Pozostałe dostają w metadanych datę
 wycofania po karencji (``wycofanie_po``, ``NEXUS_STRONY_KARENCJA_DNI``), którą pokazuje moduł
 Strony, a właściciel — wiadomość (szablon ``strony-wycofanie``, gdy jest w korespondencji).
 Po powrocie planu albo wycofaniu innej strony data znika.
@@ -158,7 +158,7 @@ async def _powiadom(
             "limit": max(0, limity.strony),
             "strony": ", ".join(f"/s/{adres}/" for adres in adresy),
             "kiedy": formaty.data(termin),
-            "link_stron": f"{portal_settings(get_settings()).base_url}/m/strony",
+            "link_stron": f"{portal_settings(get_settings()).adres_aplikacji}/m/strony",
         }
     )
     if zmienne is None:

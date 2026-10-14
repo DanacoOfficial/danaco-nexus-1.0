@@ -1,4 +1,4 @@
-// Blok medium pod nagłówkiem sekcji strony produktu (plan R7 i 5.3): film sekcji albo animacja
+// Blok medium pod nagłówkiem sekcji strony produktu: film sekcji albo animacja
 // w kodzie, jeden rejestr dla dziesięciu sekcji. Klucze to klucze `WSTEPY_SEKCJI`; sekcja 08
 // ma własne filmy, a sekcja 10 (Brama) – znak z hasłem (`ZnakZHaslem`).
 

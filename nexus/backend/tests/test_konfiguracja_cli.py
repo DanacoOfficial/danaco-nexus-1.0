@@ -59,7 +59,7 @@ def test_polecenie_cli_ma_wszystkie_flagi_ustalen(tmp_path: Path, tryb: str) -> 
     )
     assert int(_opcja(polecenie, "--max-turns")) > 0
     assert "--add-dir" not in polecenie and "--system-prompt" not in polecenie
-    # G0 (decyzja właściciela 2026-10-02): polecenia „/” filtruje runner, skille zostają dostępne.
+    # Polecenia „/” filtruje runner, skille zostają dostępne.
     assert "--disable-slash-commands" not in polecenie
     for flaga in ("--system-prompt-file", "--settings", "--agents", "--append-subagent-system-prompt-file"):
         assert Path(_opcja(polecenie, flaga)).is_file(), flaga

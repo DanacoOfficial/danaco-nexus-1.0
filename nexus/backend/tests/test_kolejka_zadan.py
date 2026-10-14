@@ -1,4 +1,4 @@
-"""Kolejka zadań od strony klienta: miejsce zadania w kolejce i czas oczekiwania na start (S21)."""
+"""Kolejka zadań od strony klienta: miejsce zadania w kolejce i czas oczekiwania na start."""
 
 from __future__ import annotations
 

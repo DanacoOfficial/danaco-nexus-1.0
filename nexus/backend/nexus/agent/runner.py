@@ -42,10 +42,15 @@ from typing import Any
 from sqlalchemy import select, update
 
 import nexus as nexus_pakiet
-from nexus import dopiski, incognito
-from nexus.agent import konta, most_mcp, piaskownica, polecenia, posrednik_sieci, sesje_kodu
+from nexus import dopiski, incognito, kolejka_zadan, metryki, migawki_sesji, slady
+from nexus.agent import bledy, konta, most_mcp, piaskownica, polecenia, posrednik_sieci, sesje_kodu
 from nexus.agent.prompt import SUBAGENT_PROMPT, czesci_instrukcji
-from nexus.agent.przestrzenie import ZMIENNA_KATALOG_PROJEKTU, WorkspaceError, projekt_konta
+from nexus.agent.przestrzenie import (
+    ZMIENNA_KATALOG_PROJEKTU,
+    ZMIENNA_ZAKRESY_KLUCZA,
+    WorkspaceError,
+    projekt_konta,
+)
 from nexus.config import Settings
 from nexus.db import (
     ADMIN_OWNER,
@@ -60,7 +65,11 @@ from nexus.db import (
 )
 from nexus.events import EventBus
 from nexus.home.rozliczenie import konto_rozliczeniowe
+from nexus.logging_setup import ustaw_kontekst
+from nexus.miejsce_code_cli import ZMIENNE_BEZ_KLUCZA_API
 from nexus.platnosci import kredyty, pulapy
+from nexus.storage import FileStorage, create_storage
+from nexus.zdarzenia_sse import sprawdz_typ_zdarzenia
 
 logger = logging.getLogger(__name__)
 
@@ -142,7 +151,10 @@ CODE_BASH_DENY = [
         "systemctl",
     )
 ]
-MODES = ("chat", "research", "code", "strona")
+#: Tryb domyślny rozmowy (też dla nieznanej wartości) pracuje na instrukcji głównej (``prompt.py``);
+#: pozostałe tryby dokładają plik ``tryby/<tryb>.md``.
+TRYB_DOMYSLNY = "chat"
+MODES = (TRYB_DOMYSLNY, "research", "code", "strona")
 MODES_DIR = Path(__file__).with_name("tryby")
 LIMIT_PATTERNS = konta.LIMIT_PATTERNS
 AUTH_PATTERNS = konta.AUTH_PATTERNS
@@ -271,6 +283,14 @@ def tool_display_name(name: str) -> str:
     return name.removeprefix(MCP_PREFIX)
 
 
+def etykieta_narzedzia(nazwa: str) -> str:
+    """Nazwa w metrykach: narzędzia rejestru i CLI po nazwie, reszta jako ``mcp`` (mało szeregów)."""
+    from nexus.tools import registry
+
+    znane = {*registry.names(), *DISALLOWED_TOOLS, *ALLOWED_TOOLS, *CODE_TOOLS, *WEB_TOOLS, AGENT_CALL_NAME}
+    return nazwa if nazwa in znane else "mcp"
+
+
 def _z_mostu(
     state: _RunState, zgloszone: list[kredyty.WywolanieNarzedzia]
 ) -> list[kredyty.WywolanieNarzedzia]:
@@ -299,16 +319,17 @@ def _z_mostu(
 def conversation_mode(meta: dict[str, Any] | None) -> str:
     """Tryb rozmowy z ``Conversation.meta`` (nieznany = ``chat``)."""
     mode = (meta or {}).get("mode")
-    return mode if isinstance(mode, str) and mode in MODES else "chat"
+    return mode if isinstance(mode, str) and mode in MODES else TRYB_DOMYSLNY
 
 
 def mode_instruction(mode: str) -> str:
-    """Instrukcja trybu z ``tryby/<tryb>.md`` (pusta, gdy pliku nie ma)."""
-    if mode not in MODES:
+    """Instrukcja trybu z ``tryby/<tryb>.md``; tryb domyślny jej nie ma — obowiązuje instrukcja główna."""
+    if mode not in MODES or mode == TRYB_DOMYSLNY:
         return ""
     try:
         return (MODES_DIR / f"{mode}.md").read_text(encoding="utf-8").strip()
     except OSError:
+        logger.error("Tryb %s nie ma instrukcji w %s — przebieg pracuje bez niej", mode, MODES_DIR)
         return ""
 
 
@@ -416,12 +437,7 @@ def cli_environment(
     profile = settings.claude_profile_dir
     env = dict(os.environ)
     # Agent korzysta z subskrypcji Claude (token OAuth), nigdy z klucza API.
-    for name in (
-        "ANTHROPIC_API_KEY",
-        "ANTHROPIC_AUTH_TOKEN",
-        "CLAUDE_CODE_USE_BEDROCK",
-        "CLAUDE_CODE_USE_VERTEX",
-    ):
+    for name in ZMIENNE_BEZ_KLUCZA_API:
         env.pop(name, None)
     env.update(zmienne_cli(settings, "kod" if code else "czat"))
     env["CLAUDE_CONFIG_DIR"] = str(katalog_konfiguracji_konta(profile, wlasciciel))
@@ -724,6 +740,7 @@ def mcp_config(
     conversation_id: uuid.UUID,
     owner_id: uuid.UUID,
     projekt: Path | None = None,
+    zakresy_klucza: str = "",
 ) -> dict[str, Any]:
     """Konfiguracja serwera MCP narzędzi dla jednego zadania.
 
@@ -745,6 +762,8 @@ def mcp_config(
                     "NEXUS_RUN_ID": str(run_id),
                     "NEXUS_CONVERSATION_ID": str(conversation_id),
                     "NEXUS_OWNER_ID": str(owner_id),
+                    ZMIENNA_ZAKRESY_KLUCZA: zakresy_klucza,
+                    **slady.zmienne_rodzica(),
                     **({ZMIENNA_KATALOG_PROJEKTU: str(projekt)} if projekt is not None else {}),
                 },
             }
@@ -757,6 +776,7 @@ def srodowisko_mcp(
     conversation_id: uuid.UUID,
     owner_id: uuid.UUID,
     projekt: Path | None = None,
+    zakresy_klucza: str = "",
 ) -> dict[str, str]:
     """Środowisko serwera MCP uruchamianego przez most (poza piaskownicą).
 
@@ -769,6 +789,8 @@ def srodowisko_mcp(
         "NEXUS_RUN_ID": str(run_id),
         "NEXUS_CONVERSATION_ID": str(conversation_id),
         "NEXUS_OWNER_ID": str(owner_id),
+        ZMIENNA_ZAKRESY_KLUCZA: zakresy_klucza,
+        **slady.zmienne_rodzica(),
     }
     # Katalog projektu podaje wyłącznie runner (sesja Kod); odziedziczonej wartości nie ma.
     srodowisko.pop(ZMIENNA_KATALOG_PROJEKTU, None)
@@ -1306,6 +1328,8 @@ class _RunState:
     potwierdzenie: str = ""
     #: Kontekst głównego agenta po ostatnim wywołaniu modelu (wejście z cache) — dla /context.
     kontekst: int = 0
+    #: Zakresy klucza urządzenia, którym zlecono przebieg (spacje); puste — bez ograniczenia narzędzi.
+    zakresy_klucza: str = ""
 
 
 class AgentRunner:
@@ -1316,6 +1340,7 @@ class AgentRunner:
         self._db = database
         self._events = events or EventBus(settings.redis_url)
         self._shutdown = asyncio.Event()
+        self._storage: FileStorage | None = None
         # Koszt trwających przebiegów na konto rozliczeniowe: saldo schodzi dopiero po
         # przebiegu, więc strażnik każdego z nich musi widzieć, co zużywają pozostałe.
         self._w_toku: dict[uuid.UUID, dict[uuid.UUID, int]] = {}
@@ -1327,7 +1352,8 @@ class AgentRunner:
     # --- zdarzenia i zapis -----------------------------------------------------------------
 
     async def emit(self, run_id: uuid.UUID, event_type: str, data: dict[str, Any]) -> None:
-        """Zapisuje zdarzenie przebiegu (odczytywane strumieniowo przez API)."""
+        """Zapisuje zdarzenie przebiegu (odczytywane strumieniowo przez API); typ musi być w schemacie SSE."""
+        sprawdz_typ_zdarzenia(event_type)
         async with self._db.session() as session:
             session.add(RunEvent(run_id=run_id, type=event_type, data=data))
         await self._events.notify(run_id)
@@ -1363,11 +1389,18 @@ class AgentRunner:
     # --- przebieg --------------------------------------------------------------------------
 
     async def execute(self, run_id: uuid.UUID) -> None:
-        """Wykonuje przebieg do końca; stan końcowy zapisuje w bazie."""
+        """Wykonuje przebieg do końca; stan końcowy zapisuje w bazie. Ślad obejmuje cały przebieg."""
+        with slady.span(
+            "przebieg", rodzic=slady.kontekst_przebiegu(run_id), atrybuty={"nexus.run_id": str(run_id)}
+        ):
+            await self._wykonaj_przebieg(run_id)
+
+    async def _wykonaj_przebieg(self, run_id: uuid.UUID) -> None:
         async with self._db.session() as session:
             run = await session.get(Run, run_id)
             if run is None:
                 return
+            ustaw_kontekst(conversation_id=run.conversation_id)
             conversation = await session.get(Conversation, run.conversation_id)
             # Treść zadania to wszystkie jego zwykłe wiadomości: w kolejce może ich przybyć
             # kilka (dopisane, zanim ruszyło, albo przeniesione z poprzedniego zadania).
@@ -1386,12 +1419,14 @@ class AgentRunner:
         prompt_message = prompt_messages[0] if prompt_messages else None
         state = _RunState(run_id, run.conversation_id)
         state.owner_id = conversation.owner_id if conversation else ADMIN_OWNER
+        state.zakresy_klucza = run.zakresy_klucza or ""
         state.voice = bool(prompt_message is not None and (prompt_message.meta or {}).get("voice"))
         meta = (conversation.meta if conversation else None) or {}
         mode = conversation_mode(meta)
         usage: dict[str, Any] = {}
         status, error_text = "done", ""
         powod_konca = ""
+        rodzaj = ""
         odmowa = False
         wznowienie = False
         # Zadanie bez CLI (same polecenia „/”, na które odpowiada Nexus) nie kosztuje nic.
@@ -1429,6 +1464,7 @@ class AgentRunner:
             if result.get("is_error") or result.get("subtype", "success") != "success":
                 status = "failed"
                 error_text = _result_error(result)
+                rodzaj = bledy.klasyfikuj(_tekst_bledu(result) or str(result.get("subtype", "")))
         except RunCancelled:
             status, error_text = "cancelled", "Zadanie anulowane."
         except RunTimedOut:
@@ -1485,7 +1521,15 @@ class AgentRunner:
                 "failed",
                 (str(error) if isinstance(error, BladZlecenia) else friendly_error(str(error))),
             )
-            logger.error("Błąd CLI w przebiegu %s: %s", run_id, str(error)[-2000:])
+            rodzaj = (
+                kolejka_zadan.RODZAJ_ZLECENIE
+                if isinstance(error, BladZlecenia)
+                else bledy.klasyfikuj(str(error))
+            )
+            # Początek komunikatu wystarcza do diagnozy; dłuższy ogon bywa cytatem z rozmowy (maskowanie
+            # dotyczy
+            # tylko adresów e-mail i poświadczeń).
+            logger.error("Błąd CLI w przebiegu %s (%s): %s", run_id, rodzaj, str(error)[-500:])
         except Exception:  # noqa: BLE001 - błąd przebiegu raportowany w interfejsie
             # Treść wyjątku zostaje w dzienniku, nie na ekranie: bywa w niej ścieżka na
             # serwerze, fragment zapytania do bazy albo nazwa pliku producenta — rzeczy,
@@ -1498,6 +1542,20 @@ class AgentRunner:
                 f"Spróbuj jeszcze raz; jeśli wróci, podaj przy zgłoszeniu numer {str(run_id)[:8]}."
             )
             logger.exception("Błąd przebiegu %s", run_id)
+            rodzaj = kolejka_zadan.RODZAJ_WEWNETRZNY
+        # Błąd przejściowy (przeciążenie usługi, sieć, start CLI) nie kończy zadania, dopóki zostają
+        # próby: przebieg wraca do kolejki z opóźnieniem i kontynuuje tę samą sesję CLI.
+        ponowienie = (
+            status == "failed"
+            and rodzaj == kolejka_zadan.RODZAJ_PRZEJSCIOWY
+            and kolejka_zadan.mozna_ponowic(self._settings, run)
+        )
+        if ponowienie:
+            wznowienie = True
+            status, error_text = "queued", ""
+            metryki.PONOWIENIA_PRZEBIEGOW.inc()
+        elif status == "failed" and rodzaj == kolejka_zadan.RODZAJ_PRZEJSCIOWY:
+            metryki.ZADANIA_MARTWE.inc()
         # Poza blokiem `try`: anulowany, przerwany albo ucięty limitem przebieg też płaci
         # za żetony, które zdążył zużyć, łącznie z niedokończoną turą.
         usage = _zuzycie_przebiegu(state)
@@ -1521,11 +1579,22 @@ class AgentRunner:
                 "finished_at": utcnow(),
                 "powod_konca": powod_konca or None,
             }
+            if rodzaj:
+                wartosci["rodzaj_bledu"] = rodzaj
+            if status == "failed" and rodzaj == kolejka_zadan.RODZAJ_PRZEJSCIOWY:
+                # Ponowienia wyczerpane: przebieg zostaje w kolejce zadań martwych do decyzji operatora.
+                wartosci["martwe_at"] = utcnow()
             if wznowienie:
                 # Dopiski zostają przy przebiegu: wznowiony przebieg dostarczy je na wejście CLI.
                 # `heartbeat_at` to tu chwila powrotu do kolejki (diagnostyka liczy od niej czekanie).
                 wartosci.update(
                     finished_at=None, worker_id="", heartbeat_at=utcnow(), wznowienia=run.wznowienia + 1
+                )
+            if ponowienie:
+                wartosci.update(
+                    proby=run.proby + 1,
+                    nastepna_proba_at=utcnow()
+                    + kolejka_zadan.opoznienie_ponowienia(self._settings, run.proby),
                 )
             await session.execute(update(Run).where(Run.id == run_id).values(**wartosci))
             nastepne = (
@@ -1562,14 +1631,24 @@ class AgentRunner:
             logger.exception("Nie udało się naliczyć kredytów za przebieg %s", run_id)
         finally:
             self._zwolnij_koszt(state)
+        await self._zapisz_migawke(state)
         if wznowienie:
             # Bez zdarzenia końcowego i powiadomienia: praca trwa dalej po starcie procesu.
             logger.info(
-                "Przebieg %s wraca do kolejki po restarcie procesu roboczego (wznowienie %d)",
+                "Przebieg %s wraca do kolejki (%s, wznowienie %d, próba %d)",
                 run_id,
+                "błąd przejściowy" if ponowienie else "restart procesu roboczego",
                 run.wznowienia + 1,
+                run.proby + (1 if ponowienie else 0),
             )
             return
+        metryki.zlicz_przebieg(status, mode, usage, _sekundy_od(run.started_at))
+        span = slady.biezacy_span()
+        span.set_attribute("nexus.conversation_id", str(run.conversation_id))
+        span.set_attribute("nexus.tryb", mode)
+        span.set_attribute("nexus.status", status)
+        if status == "failed":
+            slady.oznacz_blad(span, error_text)
         final_type = {"done": "run.completed", "cancelled": "run.cancelled"}.get(status, "run.failed")
         await self.emit(
             run_id,
@@ -1685,6 +1764,8 @@ class AgentRunner:
         # który jako jedyny jest widoczny w piaskownicy — rozmowa wznawia się bez utraty kontekstu.
         if existing and przenies_sesje(self._settings.claude_profile_dir, existing, state.owner_id):
             return existing, True, ""
+        if existing and await self._odtworz_migawke(state, existing):
+            return existing, True, ""
         session_id = str(uuid.uuid4())
         digest = await self._history_digest(state) if existing else ""
         if existing:
@@ -1702,13 +1783,74 @@ class AgentRunner:
                 "notice",
                 {"text": "Zapis poprzedniej sesji wygasł — pracuję na streszczeniu wcześniejszej rozmowy."},
             )
+            metryki.UTRATY_SESJI.inc()
         async with self._db.session() as session:
+            if existing:
+                await session.execute(update(Run).where(Run.id == state.run_id).values(utrata_sesji=True))
             await session.execute(
                 update(Conversation)
                 .where(Conversation.id == state.conversation_id)
                 .values(claude_session_id=session_id)
             )
         return session_id, False, digest
+
+    def _magazyn(self) -> FileStorage:
+        if self._storage is None:
+            self._storage = create_storage(self._settings)
+        return self._storage
+
+    async def _odtworz_migawke(self, state: _RunState, session_id: str) -> bool:
+        """Odtwarza zapis sesji CLI z migawki w magazynie, gdy lokalnego zapisu brak (inna maszyna, pula)."""
+        if not self._settings.migawki_sesji:
+            return False
+        try:
+            odtworzona = await asyncio.to_thread(
+                migawki_sesji.odtworz,
+                self._magazyn(),
+                self._settings.cache_dir / "migawki",
+                state.owner_id,
+                session_id,
+                katalog_sesji_konta(self._settings.claude_profile_dir, state.owner_id),
+            )
+        except Exception:  # noqa: BLE001 - brak migawki to degradacja do streszczenia, nie błąd przebiegu
+            logger.exception("Przebieg %s: migawka sesji CLI %s nieodtworzona", state.run_id, session_id)
+            metryki.MIGAWKI_SESJI.labels(wynik="blad_odtworzenia").inc()
+            return False
+        if odtworzona:
+            logger.info("Przebieg %s: sesja CLI %s odtworzona z migawki", state.run_id, session_id)
+            metryki.MIGAWKI_SESJI.labels(wynik="odtworzona").inc()
+        return odtworzona
+
+    async def _zapisz_migawke(self, state: _RunState) -> None:
+        """Zapisuje migawkę sesji CLI rozmowy po przebiegu (także wznawianym po restarcie)."""
+        if not self._settings.migawki_sesji:
+            return
+        try:
+            async with self._db.session() as session:
+                wiersz = (
+                    await session.execute(
+                        select(Conversation.claude_session_id, Conversation.incognito).where(
+                            Conversation.id == state.conversation_id
+                        )
+                    )
+                ).one_or_none()
+            if wiersz is None or wiersz.incognito:
+                return
+            session_id = wiersz.claude_session_id
+            plik = find_session_file(self._settings.claude_profile_dir, session_id) if session_id else None
+            if plik is None:
+                return
+            await asyncio.to_thread(
+                migawki_sesji.zrob_migawke,
+                self._magazyn(),
+                self._settings.cache_dir / "migawki",
+                state.owner_id,
+                plik,
+            )
+            metryki.MIGAWKI_SESJI.labels(wynik="zapisana").inc()
+        except Exception:  # noqa: BLE001 - migawka jest zabezpieczeniem, jej brak nie psuje przebiegu
+            logger.exception("Przebieg %s: nie udało się zapisać migawki sesji CLI", state.run_id)
+            metryki.MIGAWKI_SESJI.labels(wynik="blad_zapisu").inc()
 
     async def _history_digest(self, state: _RunState) -> str:
         """Streszczenie wcześniejszych tur, gdy zapis sesji CLI nie jest już dostępny."""
@@ -1876,6 +2018,7 @@ class AgentRunner:
                         state.conversation_id,
                         state.owner_id,
                         projekt=projekt_sesji,
+                        zakresy_klucza=state.zakresy_klucza,
                     ),
                 )
                 await most.start()
@@ -1914,6 +2057,7 @@ class AgentRunner:
                             state.conversation_id,
                             state.owner_id,
                             projekt=projekt_sesji,
+                            zakresy_klucza=state.zakresy_klucza,
                         )
                     ),
                     encoding="utf-8",
@@ -2311,7 +2455,8 @@ class AgentRunner:
             try:
                 event = json.loads(line)
             except json.JSONDecodeError:
-                logger.debug("Pominięto wiersz spoza JSON: %s", line[:200])
+                # Bez treści wiersza: standardowe wyjście CLI może zawierać fragment odpowiedzi modelu.
+                logger.debug("Pominięto wiersz spoza JSON (%d bajtów)", len(line))
                 continue
             if isinstance(event, dict):
                 await self.handle_event(state, event)
@@ -2543,6 +2688,7 @@ class AgentRunner:
                     output_file_ids=[f["id"] for f in files],
                 )
             )
+        metryki.zlicz_narzedzie(etykieta_narzedzia(call.name), status, duration, len(files))
         if files:
             ancestor = state.calls.get(call.parent) if call.parent else None
             if ancestor is not None and ancestor.agent:

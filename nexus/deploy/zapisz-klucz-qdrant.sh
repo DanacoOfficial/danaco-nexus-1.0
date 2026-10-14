@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Zakłada klucz API Qdranta (Z05): losowy klucz w dwóch plikach konfiguracji produkcji —
-# qdrant-api-key (czyta go aplikacja: NEXUS_QDRANT_API_KEY_FILE, kopia zapasowa) i qdrant.env
+# Zakłada klucz API Qdranta: losowy klucz w dwóch plikach katalogu sekretów etapu produkcji
+# (/etc/danaco/secrets/danaco-nexus-1.0/nexus/production, nie w config/) —
+# qdrant-api-key (czyta go aplikacja: NEXUS_QDRANT_API_KEY_FILE) i qdrant.env
 # (QDRANT__SERVICE__API_KEY dla jednostki danaco-nexus-qdrant, EnvironmentFile=) — oraz ten sam
-# klucz w konfiguracji przedsionka, który do czasu pełnego oddzielenia (Z30) korzysta z Qdranta
+# klucz w katalogu sekretów przedsionka, który do czasu pełnego oddzielenia przedsionka korzysta z Qdranta
 # produkcji. Kopia w katalogu przedsionka, a nie ścieżka do produkcji: konfiguracja przedsionka
-# nie wskazuje plików produkcji (Z13). Plik środowiska każdego etapu (nexus.env) dostaje
+# nie wskazuje plików produkcji. Plik środowiska każdego etapu (nexus.env) dostaje
 # NEXUS_QDRANT_API_KEY_FILE z jego plikiem klucza — bez tej zmiennej aplikacja łączy się bez klucza
 # i po restarcie Qdranta z kluczem dostaje 401. Zmienna jest wpisywana także przy istniejącym kluczu.
 #
@@ -12,18 +13,22 @@
 #   bez parametru  zakłada klucz, gdy go nie ma; istniejący zostawia (kod 0, bez zmian),
 #   --nowy         wymiana klucza (rotacja): nowy klucz we wszystkich plikach naraz.
 # Po zapisie klucz obowiązuje dopiero po restarcie w jednym oknie (pod blokadą promocji):
-#   danaco-nexus-qdrant, danaco-nexus-api, danaco-nexus-worker, danaco-nexus-staging,
-#   danaco-nexus-worker-staging — restart samego Qdranta odcina aplikację (401).
-# Wartość klucza nie jest nigdzie wypisywana. Pliki mają prawa 600 (tylko konto usług).
-# Parametry (opcjonalne; domyślnie ns341156): NEXUS_USLUGA_UZYTKOWNIK, NEXUS_KONFIGURACJA —
-# konfiguracja produkcji, NEXUS_PRZEDSIONEK_KONFIGURACJA — konfiguracja przedsionka (pusty =
+#   danaco-nexus-qdrant, danaco-nexus-api, danaco-nexus-worker, danaco-nexus-przedsionek,
+#   danaco-nexus-worker-przedsionek — restart samego Qdranta odcina aplikację (401).
+# Wartość klucza nie jest nigdzie wypisywana. Pliki mają prawa 600 (właściciel: konto usług; zapis przez
+# konto usług albo przez roota, gdy katalog sekretów należy do roota).
+# Parametry (opcjonalne; domyślnie ns341156): NEXUS_USLUGA_UZYTKOWNIK, NEXUS_SEKRETY_PRODUKCJI —
+# katalog sekretów produkcji, NEXUS_SEKRETY_PRZEDSIONKA — katalog sekretów przedsionka (pusty =
 # bez przedsionka), NEXUS_SRODOWISKO_PLIK — nazwa pliku środowiska etapu (nexus.env). sudo czyści środowisko:  sudo -u <konto> env NEXUS_…=… deploy/zapisz-klucz-qdrant.sh
 set -euo pipefail
 umask 077
 
+# shellcheck source=deploy/uklad.sh
+. "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
-KONFIGURACJA="${NEXUS_KONFIGURACJA:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config}"
-PRZEDSIONEK="${NEXUS_PRZEDSIONEK_KONFIGURACJA-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config}"
+# Dawne nazwy parametrów (NEXUS_KONFIGURACJA, NEXUS_PRZEDSIONEK_KONFIGURACJA) działają jako zamienniki.
+KONFIGURACJA="${NEXUS_SEKRETY_PRODUKCJI:-${NEXUS_KONFIGURACJA:-$(nexus_sekrety_etapu produkcja)}}"
+PRZEDSIONEK="${NEXUS_SEKRETY_PRZEDSIONKA-${NEXUS_PRZEDSIONEK_KONFIGURACJA-$(nexus_sekrety_etapu przedsionek)}}"
 SRODOWISKO="${NEXUS_SRODOWISKO_PLIK:-nexus.env}"
 NOWY=0
 case "${1:-}" in
@@ -32,11 +37,11 @@ case "${1:-}" in
   *) echo "Nieznany parametr: $1 (dozwolony: --nowy)" >&2; exit 2 ;;
 esac
 
-if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
+if ! nexus_konto_zapisu "$USLUGA_UZYTKOWNIK"; then
   echo "Uruchom jako $USLUGA_UZYTKOWNIK: sudo -u $USLUGA_UZYTKOWNIK $0 $*" >&2
   exit 1
 fi
-# Po oddzieleniu przedsionka (Z30) ma on własny token JWT ograniczony do jego kolekcji, w katalogu
+# Po oddzieleniu przedsionka ma on własny token JWT ograniczony do jego kolekcji, w katalogu
 # swojego konta. Klucza administratora tam nie kopiujemy — token wystawia na nowo
 # deploy/zapisz-token-qdrant-przedsionka.sh (podpisuje go kluczem produkcji).
 TOKEN_PRZEDSIONKA=0
@@ -46,8 +51,8 @@ if [ -n "$PRZEDSIONEK" ] && { [ ! -w "$PRZEDSIONEK" ] \
   PRZEDSIONEK=""
 fi
 for katalog in "$KONFIGURACJA" ${PRZEDSIONEK:+"$PRZEDSIONEK"}; do
-  if [ ! -d "$katalog" ] || [ ! -w "$katalog" ]; then
-    echo "Brak katalogu albo prawa zapisu: $katalog" >&2
+  if [ ! -d "$katalog" ] || { [ ! -w "$katalog" ] && [ "$(id -u)" -ne 0 ]; }; then
+    echo "Brak katalogu sekretów albo prawa zapisu (konto usług albo root): $katalog" >&2
     exit 1
   fi
   # Plik środowiska sprawdzany przed zapisem klucza: brak wykryty później zostawiłby klucz bez zmiennej.
@@ -68,8 +73,7 @@ wpisz_plik_klucza() {
     return 0
   fi
   { grep -v '^NEXUS_QDRANT_API_KEY_FILE=' "$srodowisko" || true; printf 'NEXUS_QDRANT_API_KEY_FILE=%s\n' "$klucz"; } \
-    >"$srodowisko.nowy"
-  mv -f "$srodowisko.nowy" "$srodowisko"
+    | nexus_zapisz_sekret "$srodowisko" "$USLUGA_UZYTKOWNIK"
   echo "Wpisano NEXUS_QDRANT_API_KEY_FILE=$klucz do $srodowisko."
 }
 wpisz_pliki_kluczy() {
@@ -87,14 +91,11 @@ fi
 
 klucz="$(openssl rand -hex 32)"
 [ "${#klucz}" -eq 64 ] || { echo "openssl nie wygenerował klucza" >&2; exit 1; }
-# Najpierw wszystkie pliki tymczasowe, potem przemianowania — przerwany zapis nie zostawia
-# klucza w jednym pliku, a starego w drugim.
-printf '%s\n' "$klucz" >"$KLUCZ_PLIK.nowy"
-printf 'QDRANT__SERVICE__API_KEY=%s\n' "$klucz" >"$ENV_PLIK.nowy"
-[ -z "$PRZEDSIONEK" ] || printf '%s\n' "$klucz" >"$PRZEDSIONEK/qdrant-api-key.nowy"
-mv -f "$KLUCZ_PLIK.nowy" "$KLUCZ_PLIK"
-mv -f "$ENV_PLIK.nowy" "$ENV_PLIK"
-[ -z "$PRZEDSIONEK" ] || mv -f "$PRZEDSIONEK/qdrant-api-key.nowy" "$PRZEDSIONEK/qdrant-api-key"
+# Zapis atomowy każdego pliku osobno (nexus_zapisz_sekret: plik tymczasowy + mv, prawa 600). Rozjazd po
+# przerwaniu między plikami naprawia ponowne uruchomienie z --nowy.
+printf '%s\n' "$klucz" | nexus_zapisz_sekret "$KLUCZ_PLIK" "$USLUGA_UZYTKOWNIK"
+printf 'QDRANT__SERVICE__API_KEY=%s\n' "$klucz" | nexus_zapisz_sekret "$ENV_PLIK" "$USLUGA_UZYTKOWNIK"
+[ -z "$PRZEDSIONEK" ] || printf '%s\n' "$klucz" | nexus_zapisz_sekret "$PRZEDSIONEK/qdrant-api-key" "$USLUGA_UZYTKOWNIK"
 unset klucz
 wpisz_pliki_kluczy
 

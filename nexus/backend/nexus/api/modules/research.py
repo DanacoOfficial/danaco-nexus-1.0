@@ -336,12 +336,18 @@ async def add_source(
         if record.owner_id != owner:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku.")
         storage: FileStorage = request.app.state.storage
-        path = storage.path_of(record)
-        if not path.is_file():
-            raise HTTPException(status.HTTP_410_GONE, "Plik nie jest już dostępny.")
+        try:
+            lokalny = await asyncio.to_thread(storage.fetch, record)
+        except FileNotFoundError as blad:
+            raise HTTPException(status.HTTP_410_GONE, "Plik nie jest już dostępny.") from blad
         try:
             content = await asyncio.to_thread(
-                store.extract_file_text, request.app.state.settings, path, record.name, record.mime, owner
+                store.extract_file_text,
+                request.app.state.settings,
+                lokalny.path,
+                record.name,
+                record.mime,
+                owner,
             )
         except Exception as error:  # noqa: BLE001 - komunikat dla użytkownika
             # Wyjątek biblioteki potrafi nieść ścieżkę pliku na dysku serwera; do rozmowy
@@ -352,6 +358,8 @@ async def add_source(
                 "Nie udało się odczytać tekstu z tego pliku. Sprawdź, czy nie jest uszkodzony "
                 "albo zabezpieczony hasłem.",
             ) from error
+        finally:
+            await asyncio.to_thread(lokalny.release)
         if not content.strip():
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT,

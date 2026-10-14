@@ -6,8 +6,8 @@
 | **Rodzaj** | Personal AI Workspace |
 | **Opis** | Osobisty agent AI do pracy i rozrywki, działający na serwerze Danaco i otwierany jako aplikacja PWA we własnym oknie: czat z modelem Claude, analiza dokumentów, OCR, poprawa skanów, obróbka zdjęć, wyszukiwanie wiedzy, chmura plików. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Dariusz Naharnowicz |
-| **Wersja** | etap 1 — projekt |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 — projekt |
 | **Status** | Deweloperski |
 | **Data** | 2026-09-19 |
 
@@ -20,9 +20,9 @@
 | **Odbiorcy** | projektant · deweloper warstwy klienckiej |
 | **Przeznaczenie** | Wyjaśnia, skąd pochodzi każda wartość wizualna Danaco Nexus i jak dostarczyć ją do aplikacji bez przepisywania wartości. |
 | **Zakres** | Pliki `*.json` w tym katalogu, generator `build.py`, wynik `dist/tokens.css`, konwencja nazw, zasady dodawania tokenów, mapowanie na `@theme` Tailwind CSS 4 |
-| **Poza zakresem** | Znaczenie i zasady użycia tokenów w interfejsie — [System projektowy](../design-system/DESIGN_SYSTEM.md); zużycie tokenów w komponentach — [Biblioteka komponentów](../ui-kit/COMPONENT_LIBRARY.md) |
-| **Dokument nadrzędny** | [System projektowy](../design-system/DESIGN_SYSTEM.md) |
-| **Dokumenty powiązane** | [Biblioteka komponentów](../ui-kit/COMPONENT_LIBRARY.md) |
+| **Poza zakresem** | Znaczenie i zasady użycia tokenów w interfejsie — [System projektowy](../marka/design-system/DESIGN_SYSTEM.md); zużycie tokenów w komponentach — [Biblioteka komponentów](../marka/ui-kit/COMPONENT_LIBRARY.md) |
+| **Dokument nadrzędny** | [System projektowy](../marka/design-system/DESIGN_SYSTEM.md) |
+| **Dokumenty powiązane** | [Biblioteka komponentów](../marka/ui-kit/COMPONENT_LIBRARY.md) |
 | **Źródła normatywne** | `design-tokens/*.json` (format W3C Design Tokens) · `frontend/src/styles.css` (nazwy ról semantycznych) |
 | **Zasada nadrzędna** | Wartość wizualna istnieje wyłącznie jako token w pliku JSON; `dist/tokens.css` i każda inna postać są wynikiem generatora, nie źródłem. |
 
@@ -40,6 +40,31 @@
 7. [Zmiany wprowadzone w etapie 1](#7-zmiany-wprowadzone-w-etapie-1)
 8. [Dodawanie i zmiana tokenu](#8-dodawanie-i-zmiana-tokenu)
 9. [Kryteria odbioru](#9-kryteria-odbioru)
+
+Opis katalogu: [Cel](#cel) · [Kto korzysta](#kto-korzysta) · [Wykaz](#wykaz) · [Sprzątanie](#sprzątanie)
+
+---
+
+## Cel
+
+Źródła tokenów projektowych Danaco Nexus (kolory, krój, odstępy, promienie, cienie, ruch, ikony) i generator, który buduje z nich arkusz tokens.css używany przez interfejs.
+
+## Kto korzysta
+
+Projektanci i deweloperzy warstwy klienckiej; generator uruchamia też budowa interfejsu (npm run zasoby).
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `build.py` | generator: pliki `*.json` do `dist/tokens.css` | zespół (git) | tak |
+| `colors.json`, `typography.json`, `spacing.json`, `radius.json`, `shadows.json`, `effects.json`, `layout.json`, `animation.json`, `icons.json` | źródła tokenów (format W3C Design Tokens) | zespół (git) | tak |
+| `dist/tokens.css` | wynik generatora; nie edytuje się go ręcznie | `build.py` | tak |
+
+## Sprzątanie
+
+Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.
 
 ---
 
@@ -71,7 +96,7 @@ design-tokens/*.json  ──python3 build.py──▶  dist/tokens.css  ──@i
 Zależności biegną wyłącznie w dół. Komponent odwołuje się do warstwy semantycznej
 (kolory) albo do skal bez znaczenia kolorystycznego (odstępy, promienie, typografia,
 czasy). Komponent nie odwołuje się do skali koloru bazowego. Wyjątki są nazwane
-w [Systemie projektowym](../design-system/DESIGN_SYSTEM.md) (dymek podpowiedzi,
+w [Systemie projektowym](../marka/design-system/DESIGN_SYSTEM.md) (dymek podpowiedzi,
 awatar użytkownika, uchwyt porównania przed i po).
 
 ### 2.1 Warstwa bazowa
@@ -105,7 +130,7 @@ Role kolorów noszą nazwy zgodne z `frontend/src/styles.css`. Motyw jasny siedz
 w `:root`, ciemny w `.dark` (klasa na `<html>`). Cienie mają osobne wartości dla motywów
 i trafiają do tych samych bloków (`--shadow-soft`, `--shadow-medium`, `--shadow-hard`,
 `--shadow-floating`, `--shadow-glass`, `--shadow-glow-ai`). Pełna tabela ról z wartościami
-i kontrastami: [System projektowy, rozdz. 4](../design-system/DESIGN_SYSTEM.md#4-kolory).
+i kontrastami: [System projektowy, rozdz. 4](../marka/design-system/DESIGN_SYSTEM.md#4-kolory).
 
 ```
 app side raised hover bubble code glass scrim                    ← powierzchnie
@@ -193,7 +218,7 @@ wielowarstwowe, style tekstu, a typ `object` (sprężyna) rozkłada na osobne zm
 | `object` | jedna zmienna na pole: `--{ścieżka}-{pole}` |
 
 Po każdej zmianie JSON: zbuduj, uruchom kontrolę kontrastu opisaną
-w [Systemie projektowym, rozdz. 4.4](../design-system/DESIGN_SYSTEM.md#44-tabela-kontrastów),
+w [Systemie projektowym, rozdz. 4.4](../marka/design-system/DESIGN_SYSTEM.md#44-tabela-kontrastów),
 przerenderuj makiety `marka/ui-kit/podglad/*.html`.
 
 ---
@@ -349,15 +374,15 @@ potrzeba wartości
 | Kryterium | Sposób sprawdzenia |
 |---|---|
 | `dist/tokens.css` odpowiada JSON | `python3 design-tokens/build.py` nie zmienia pliku w repozytorium |
-| Kontrast par semantycznych | tabela w [Systemie projektowym](../design-system/DESIGN_SYSTEM.md#44-tabela-kontrastów) bez pozycji „NIE” |
+| Kontrast par semantycznych | tabela w [Systemie projektowym](../marka/design-system/DESIGN_SYSTEM.md#44-tabela-kontrastów) bez pozycji „NIE” |
 | Brak wartości wpisanych na sztywno w makietach | `grep -E '#[0-9A-Fa-f]{6}' marka/ui-kit/podglad/podglad.css` zwraca zero wyników |
 | Nazwy ról zgodne z `styles.css` | każda rola z `styles.css` istnieje w `color.dark` i `color.light` |
 
 ---
 
-*Koniec dokumentu. Tokeny projektowe — Specyfikacja docelowa, etap 1, 2026-09-19.*
+*Koniec dokumentu. Tokeny projektowe — Specyfikacja docelowa, wersja 1.0, 2026-09-19.*
 
 ---
-*Danaco Nexus — Personal AI Workspace · etap 1 · status Deweloperski*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-nexus.pl*
+*Danaco Nexus — Personal AI Workspace · wersja 1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
+*Warunki korzystania: plik LICENSE. Kontakt: support@danaco-nexus.pl*

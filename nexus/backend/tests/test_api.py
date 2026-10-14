@@ -151,7 +151,7 @@ def _atrybuty_ciasteczka(naglowek: str) -> tuple[str, dict[str, str]]:
 
 
 def test_nazwa_ciasteczka_sesji_z_konfiguracji(settings: Settings, home: AtrapaHome) -> None:
-    """Przedsionek ma własne ciasteczko sesji, tylko dla swojego hosta (Z09).
+    """Przedsionek ma własne ciasteczko sesji, tylko dla swojego hosta.
 
     Przedsionek dzieli z produkcją bazę sesji, a ciasteczko produkcji jest wystawione na domenę
     nadrzędną — pod tą samą nazwą przedsionek uznałby je za własne. Produkcja bez zmian.

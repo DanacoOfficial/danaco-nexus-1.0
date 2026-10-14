@@ -1,4 +1,4 @@
-// Terminal w panelu okna: karty z powłoką bash w piaskownicy serwera (decyzja 2.1, etap 9).
+// Terminal w panelu okna: karty z powłoką bash w piaskownicy serwera.
 //
 // Eksport dla panelu `terminal` (montaż po stronie powłoki): <TerminalPowloki projekt="nazwa" />.
 // Każda karta to osobne połączenie WebSocket i osobny xterm.js; kod xterm ładuje dopiero

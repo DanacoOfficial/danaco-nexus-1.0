@@ -5,6 +5,211 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Rozmowy Nexus Mail w pamięci konta, instalator bez podpisu, odciski Androida (12.10.2026)
+
+- **Rozmowy z Nexus Mail:** Nexus nie wymusza incognito dla żadnego źródła (`incognito` ustawia klient w
+  `POST /api/conversations`, domyślnie `false`); dokumentacja opisuje zapis rozmów Mail do wiedzy i pamięci konta.
+- **Umowa silnika:** `DPA.md` i rejestr czynności nie powołują się na standardową umowę powierzenia Anthropic;
+  rodzaj umowy dla silnika do oceny radcy prawnego. Pole wyboru w Home dotyczy Google, Stripe i OVH.
+- **Instalator Nexus Desktop:** `desktop/buduj.sh` bez certyfikatu buduje instalator bez podpisu (ostrzeżenie zamiast
+  odmowy), z certyfikatem podpisuje; bramka wydań dołącza niepodpisany instalator do wydania, a `/pobierz` serwuje go
+  także bez znacznika `podpisany` (APK nadal wymaga podpisu).
+- **Odciski Androida:** `deploy/android/dopisz-assetlinks.sh` dopisuje odciski certyfikatów pakietu (np.
+  `pl.danaco.nexusone`) do `assetlinks.json` etapu.
+
+### Sekrety etapu poza projektem, umowy powierzenia, porządek w komentarzach (12.10.2026)
+
+- **Sekrety etapu:** klucze, tokeny i pliki `*.env` etapów leżą w katalogu sekretów
+  (`/etc/danaco/secrets/danaco-nexus-1.0/nexus/<production|staging>`, `nexus.uklad.katalog_sekretow`); domyślne
+  ścieżki w `config.py`, skrypty zapisu kluczy, instalacja, przedsionek, chmura i wykaz kontroli „pliki
+  konfiguracji” zgodne z tym układem (scalona gałąź `sekrety-poza-projektem`).
+- **Umowy powierzenia:** `DPA.md`, rejestr czynności i zgodność opisują model z decyzji właściciela z 12.10.2026:
+  użytkownik przyjmuje standardowe umowy Anthropic, Google, Stripe i OVH polem wyboru przy zakładaniu konta w Nexus
+  Home; inspektor ochrony danych — stan bez zmiany (nie wyznaczono).
+- **Porządek:** numery decyzji koordynatora w komentarzach kodu, testach i dokumentach zastąpione opisem rzeczy.
+
+### Zgoda na wizerunek, migawki sesji, jeden asystent (12.10.2026)
+
+- **Zgoda na wizerunek:** programy do twarzy działają po wyraźnej zgodzie użytkownika (art. 9 ust. 2 lit. a
+  RODO). Okno zgody przy pierwszym użyciu, rejestr zgód (`zgody`, rewizja `0011`: wersja treści, czas udzielenia i
+  wycofania), wycofanie w Ustawieniach blokuje narzędzia i usuwa dane biometryczne konta, rejestr znika z kontem,
+  wpisy audytu `zgoda_wizerunek_udzielona` i `zgoda_wizerunek_wycofana`. Rejestr czynności i zgodność zaktualizowane.
+- **Migawki sesji CLI:** `NEXUS_MIGAWKI_SESJI` domyślnie włączone przy `NEXUS_STORAGE_BACKEND=s3`;
+  usuwane z rozmową, kontem i danymi ponad plan.
+- **Jeden asystent na użytkownika:** Nexus, Nexus One i Nexus Mail dzielą pamięć i kontekst per `sub`;
+  test współdzielenia i izolacji, opis w architekturze i `integracje/nexus-one.md`.
+
+### Izolacja narzędzi, bez szyfrowania dysku, dokumentacja (12.10.2026)
+
+- **Izolacja narzędzi domyślnie włączona:** `NEXUS_NARZEDZIA_IZOLACJA` ma domyślnie wartość `wlaczona`.
+  Bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (izolacja nie wyłącza się po
+  cichu). Nowa kontrola `izolacja narzędzi` w `nexus-cli doctor`. Potwierdzenie na przedsionku przed produkcją i lista
+  programów do sprawdzenia: `dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md`.
+- **Bez szyfrowania dysku:** usunięta kontrola `szyfrowanie dysku` i ustawienie
+  `NEXUS_SZYFROWANIE_DYSKU_WYMAGANE`; architektura, roadmapa i backlog zapisują decyzję.
+- **Godziny dostępu dziecka:** `rodziny_zasady_dzieci.godziny_dostepu` (rewizja `0010`), pole
+  `godziny_dostepu` w ustawieniach dziecka (punkt dla panelu Home) i `access_windows` w `zasady-profilu` dla `kind:
+  "family"` (kształt z ADR-0060 Nexus One). Panel rodziny jest w Nexus Home; kontrakt dla niego w
+  `dokumentacja/integracje/nexus-one.md`.
+- **Dokumentacja:** README katalogów według standardu (Cel, Kto korzysta, Wykaz, Sprzątanie), usunięte
+  dokumenty nieaktualne (projekt dokumentów prawnych 1.4, rozdział witryny, otwarta decyzja o nazwach skrzynek,
+  szkice stron zaufania), pulpit lejka i raport marży oznaczone jako historyczne (raport marży prowadzi Nexus Home),
+  teksty o usuwaniu konta i planach zgodne z obecnym stanem.
+
+- **Poczta bez limitów zależnych od planu i stażu:** uzgodnienie wznawia skrzynki wstrzymane dawniej,
+  zdejmuje z nich limit miejsca i wpis na liście nowych skrzynek; przestrzeń konta na pliki nie liczy poczty;
+  plan hosta poczty nie ustawia dławika adresatów ani progu nowych skrzynek (zostaje limit adresatów jednej
+  wiadomości i jej rozmiaru).
+- **Raport marży:** timer raportu marży wywołuje Nexus Home i jest włączany na serwerze produkcji.
+- **Witryna i portal:** `danaco-nexus.pl` to strona Nexus Home; portal Nexusa działa pod
+  `nexus.danaco-nexus.pl`.
+- **Licencja i metryki:** plik `LICENSE`; w dokumentach twórca „Danaco Holding Group Sp. z o.o. (Dariusz
+  Naharnowicz)” i status „Deweloperski”.
+- **Nazwy zamiast kodów:** kody zadań i decyzji roboczych w dokumentach, komentarzach i testach zastąpione opisem;
+  lista kontrolna CLI i rejestr czynności używają nazw pozycji.
+
+### Konta, skrzynki i dane po przeniesieniu kont do Nexus Home (12.10.2026)
+
+- **Skrzynki:** Nexus nie zakłada skrzynek. Zniknęły trasy `POST /api/poczta/skrzynki` i
+  `GET /api/poczta/skrzynki/sprawdz`, usługa zakładania, reguły nazw, wiadomość powitalna i ustawienie
+  `NEXUS_SKRZYNKI_KONTA`. `GET /api/poczta/skrzynki` zwraca `skrzynka_konta` (adres konta Nexus Home i adres jego
+  panelu), a ustawienia modułu Poczta odsyłają do skrzynki konta zamiast formularza. Skrzynki założone wcześniej są
+  dalej obsługiwane (hasła aplikacji, eksport, usunięcie, uzgodnienie).
+- **Zdarzenia Home:** `POST /api/wewnetrzne/zdarzenia-konta` (nagłówek `X-Nexus-Sekret` z osobnego pliku `NEXUS_HOME_ZDARZENIA_SEKRET_FILE`, nie ze wspólnego sekretu punktów rodzin i organizacji; umowa kont).
+  `konto_usuniete` usuwa natychmiast wszystkie dane konta razem z wpisami jego dziennika audytowego;
+  `dane_ponad_plan_do_usuniecia` usuwa dane funkcji płatnych ponad plan bezpłatny (rozmowy asystenta, zadania, baza
+  wiedzy, pliki ponad przydział), konto zostaje. Opis: `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`.
+- **Dziennik audytowy:** rewizja `0008` zmienia funkcję wyzwalacza `audit_log_bez_zmian`: `DELETE` wiersza jest
+  dopuszczony tylko dla konta ustawionego w transakcji usuwania (`audyt.usun_wpisy_konta`); `UPDATE` i każde inne
+  usunięcie nadal są odrzucane. Zamyka decyzję otwartą o retencji `audit_log` przy usunięciu konta.
+- **Rewizja `0009`:** `konta_home.dane_platne_usuniete_at` (kolumna opcjonalna).
+
+### Rodziny i organizacje dla Nexus One (11.10.2026)
+
+- **Zasady profilu przeglądarki z konta**: `GET /api/nexus-one/zasady-profilu` zwraca prawdziwy profil —
+  `business` z zasadami organizacji albo `family` z zasadami złożonymi z ustawień rodzica (blokada stron albo
+  lista dozwolonych, bezpieczne wyszukiwanie, blokada incognito). Organizacja ma pierwszeństwo przed rodziną;
+  dziecko pod nadzorem nie zakłada organizacji i do niej nie dołącza.
+- **Model danych** (`models/rodziny_organizacje.py`, `rodziny_organizacje/`): rodziny z rodzicami i dziećmi,
+  organizacje z administratorami i członkami, zaproszenia jednorazowym kodem (w bazie tylko skrót), dziennik zmian.
+  Nowe tabele zakłada rewizja `0004`; usunięcie konta usuwa członkostwa i wpisy dziennika.
+- **Katalog zasad** `GET /api/nexus-one/katalog-zasad` (publiczny) — zasady Chromium ustawiane przez organizację;
+  źródło szablonów ADMX, plist i JSON dla administratorów IT.
+- **Punkty wewnętrzne dla panelu Nexus Home** `/api/wewnetrzne/konta/{sub}/…` z sekretem
+  `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`; opis w `umowy/rodzina-firma`.
+
+### Zabezpieczenia i audyt (11.10.2026)
+
+- **Klucze urządzeń**: rewizja `0005` dodaje `device_tokens.expires_at` i `scope`. Klucz ma termin (domyślnie 180 dni,
+  `NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI`; istniejące klucze dostały 180 dni od migracji) i zakresy rodzaju urządzenia
+  (`api/zakresy.py`): wygasły klucz dostaje 401, klucz poza zakresem — 403 (rozszerzenie nie otwiera modułu Kod ani
+  przekaźnika komputera). Moduł Sprzęt pokazuje termin ważności i wygasłe klucze.
+- **Dziennik audytowy**: tabela `audit_log` tylko do dopisywania (wyzwalacz PostgreSQL) i `nexus.audyt`; zapisują
+  wydanie i cofnięcie klucza, wysyłka poczty, usunięcie wydarzenia, polecenie PowerShell, publikacja i wycofanie
+  strony, usunięcie rozmowy (poza incognito) i projektu.
+- **Limit częstości żądań**: `OgraniczenieCzestosci` zlicza żądania do `/api/` w Valkey osobno dla poświadczenia i
+  adresu klienta, ponad próg odpowiada 429 z `Retry-After`; sondy `health` i `ready` są wyłączone z limitu.
+- **Narzędzia**: programy zewnętrzne z `run_command` idą przez `prlimit` (czas procesora, plik, deskryptory,
+  opcjonalnie pamięć), a po `NEXUS_NARZEDZIA_IZOLACJA=wlaczona` — przez `bwrap` z dostępem tylko do łańcucha
+  narzędzi, katalogu przebiegu i plików z argumentów (domyślnie wyłączone).
+- **Szyfrowanie w spoczynku**: propozycja (wolumen dm-crypt) do decyzji właściciela w `ARCHITEKTURA-DOCELOWA.md`, rozdz. 11.1; kontrola
+  `szyfrowanie dysku` w `nexus-cli doctor`. Wolumenu nie założono — to operacja na serwerze.
+- **Skany**: Semgrep (Python), Bandit, OSV-Scanner i Gitleaks bez znalezisk wymagających zmiany logiki; wyciszenia
+  z uzasadnieniem (`# nosec`) przy szablonie tekstowym wiadomości, wykazie tabel i stałym adresie arXiv; katalog
+  sesji przeglądarki w `/tmp` sprawdza właściciela.
+- Zmiany nie były sprawdzone uruchomieniem testów (zakaz właściciela) — tylko `ruff`, `mypy` na zmienionych plikach
+  i `tsc --noEmit`.
+
+### Realizacja audytu, część bezpieczeństwa (11.10.2026)
+
+- **Rewizje:** audyt przenumerowany na `0005` (po rodzinach `0004`); `0006` — kolumna `device_tokens.tryb_ostrzegawczy`;
+  `0007` — kolumna `runs.zakresy_klucza`.
+- **Tryb ostrzegawczy kluczy istniejących:** klucze sprzed terminu i zakresu (flaga ustawiona migracją `0006`) przy
+  `NEXUS_KLUCZE_OSTRZEGAJ=1` (domyślnie) nie dostają 401 ani 403, tylko wpis `klucz_ostrzezenie` w audycie (najwyżej
+  raz na godzinę dla klucza i przedmiotu), a narzędzia agenta tych kluczy nie są ograniczane; nowe klucze podlegają
+  regułom od razu. `NEXUS_KLUCZE_OSTRZEGAJ=0` włącza egzekwowanie.
+- **Licznik prób w Valkey:** formularz kontaktowy liczy nieudane próby w Valkey (`nexus/licznik_prob.py`), a bez Valkey
+  — w pamięci procesu (rezerwa).
+- **Narzędzia agenta w zakresie klucza:** przebieg zlecony kluczem urządzenia dostaje tylko narzędzia z zakresów tego
+  klucza (`runs.zakresy_klucza`, `NEXUS_ZAKRESY_KLUCZA` serwera MCP, `api/zakresy.narzedzie_dozwolone`).
+- **Wylogowanie jednokrotne z Home:** odbiorca back-channel logout `POST /api/auth/home/wylogowanie-zaplecza`
+  (`home/wylogowanie.py`): podpis, wymagane `exp`, `iat` w oknie dwóch godzin, `jti` jednorazowe, koniec sesji po `sid`
+  albo `sub`.
+- **Dziennik audytowy:** los wpisów po usunięciu konta rozstrzyga usunięcie konta (patrz „Konta, skrzynki i dane po przeniesieniu kont do Nexus Home” niżej); retencji czasowej
+  dziennika nie ma.
+- **Dzienniki aplikacji:** ogon błędu CLI skrócony do 500 znaków, wiersze spoza JSON bez treści.
+
+### Skalowanie poziome, magazyn plików i praca wielomaszynowa (11.10.2026)
+
+- **Magazyn plików**: `FileStorage` jest protokołem; implementacje `DiskFileStorage` (domyślna) i `S3FileStorage`
+  (`storage_s3.py`, boto3; poświadczenia z pliku 0600). Klucz obiektu to `storage_path`, więc przełączenie to
+  konfiguracja (`NEXUS_STORAGE_BACKEND`). Miniatury, pliki robocze narzędzi i migawki sesji idą przez ten sam
+  interfejs. `nexus-cli migracja-plikow` kopiuje pliki z weryfikacją SHA-256 każdego pliku. Nowa zależność: `boto3`.
+- **Kolejka**: rewizja `0003` — priorytet przebiegu i kolejność po „wirtualnym wieku”, ponowienia błędów przejściowych
+  z opóźnieniem i wznowieniem sesji CLI, kolejka zadań martwych (`runs.martwe_at`), pula rozmowy. Widok:
+  `GET /api/w-toku/kolejka`, `nexus-cli kolejka [--ponow <id>]`, metryki `nexus_kolejka_*`, alarm zadań martwych.
+- **Praca na wielu replikach**: rejestr gniazd komputerów Nexus Desktop w Valkey z dzierżawą, limit strumieni SSE na
+  konto, pule połączeń PostgreSQL z budżetem (`nexus-cli baza-polaczenia`), osobne procesy mowy, indeksowania bazy
+  wiedzy i porządków (`proces_mowy`, `proces_indeksujacy`, `proces_porzadkow`), szablony drugiej repliki API i drugiego
+  procesu roboczego, migawki sesji CLI w magazynie i pule procesów roboczych, skrypt wdrożenia kroczącego.
+- **Klienci**: punkt `GET /api/klienci/wersja-minimalna` i sprawdzenie wersji w Desktopie i Androidzie (minimum
+  rozszerzenia podniesione do 1.0.0); kanał `/aktualizacje/desktop` i moduł `electron-updater` w Desktopie (działa
+  po opublikowaniu podpisanego wydania); powiadomienia Androida przez UnifiedPush zamiast odpytywania; testy
+  instrumentowane Androida.
+- **Zdarzenia SSE**: schemat `narzedzia/zdarzenia-sse` jest jedynym źródłem typów dla serwera, interfejsu WWW i
+  Androida; serwer odrzuca w `emit` typ spoza schematu, a bramka wydań sprawdza zgodność wygenerowanych plików.
+- Zmiany nie były sprawdzone uruchomieniem testów (zakaz właściciela) — `ruff`, `mypy`, `vulture`, `shellcheck`,
+  `tsc --noEmit` oraz kompilacja Kotlina (`compileDebugKotlin`, testy jednostkowe i instrumentowane).
+
+### Klienci i dystrybucja (11.10.2026)
+
+- **Podpis Authenticode**: hak electron-builder `win.signtoolOptions.sign` (`desktop/podpis-hak.js`) podpisuje aplikację,
+  `elevate.exe`, deinstalator i instalator w jednej budowie; certyfikat i hasło to pliki sekretów
+  (`podpis-authenticode.pfx`, `.haslo` w katalogu sekretów produkcji). Bez certyfikatu czytelny komunikat, a bramka
+  wydań pomija pulpit w manifeście.
+- **Klucz Androida**: jedna lokalizacja — `android-keystore/` w katalogu sekretów produkcji (`KLUCZE` ma pierwszeństwo);
+  `MANIFEST.json` oznacza podpisane pliki znacznikiem `podpisany`.
+- **`/pobierz` z wydania** (`NEXUS_POBIERANIE_Z_WYDANIA=1`, nadal domyślnie wyłączone): tylko pliki wersji, instalator i APK
+  tylko z podpisem, bez liczenia sum przy żądaniu.
+- **Aplikacje Android**: `GET /.well-known/assetlinks.json` (odcisk aplikacji Nexus z repozytorium, pozostałe pakiety
+  z pliku konfiguracji).
+- **Przenikanie z Nexus One**: formularz nowego wydarzenia z adresu (`/m/kalendarz?nowe=1&tytul=&opis=`), odnośnik
+  „Otwórz w Nexus One” (`GET /api/urzadzenia/nexus-one`), `POST /api/nexus-one/kalendarz/wydarzenia`.
+- **Dokumentacja**: listy kontrolne sprawdzenia na Windows i na telefonie; wykaz `marka/README.md`.
+
+### Fundament: migracje, procesy pomocnicze, obserwowalność (11.10.2026)
+
+- **Migracje Alembic**: schemat zakładają i zmieniają rewizje w `backend/nexus/migracje`
+  (`0001` schemat początkowy, idempotentny wobec baz sprzed migracji; `0002` tabela `module_jobs`
+  i `runs.utrata_sesji`). API, proces roboczy, CLI i `doctor` nie zmieniają już schematu — sprawdzają
+  rewizję i przy rozbieżności kończą się czytelnym błędem. Polecenie: `nexus-cli schemat --migruj|--stan|--sql`.
+  Migracja jest krokiem wydania (`deploy/wydania/aplikacja.sh`, pominięcie: `NEXUS_WYDANIE_MIGRACJA=0`)
+  i instalacji (`deploy/instalacja.sh`). Usunięto ręczne listy `COLUMNS` z modeli.
+- **Zadania modułów twórczych w bazie**: tabela `module_jobs` zastępuje słownik w pamięci procesu API
+  (kolejka z `FOR UPDATE SKIP LOCKED`, sygnał życia, wznowienie porzuconych, rezerwacja kredytów pod
+  blokadą konta). Wykonuje je nowy proces `media` (`proces_media.py`, szablon jednostki w `platforma/jednostki/szablony`).
+- **Proces powiadomień**: nasłuch Valkey wyniesiony z API do `proces_powiadomien.py`; działa jedna instancja
+  naraz (dzierżawa przez blokadę doradczą PostgreSQL, `dzierzawa.py`).
+- **Obserwowalność**: dzienniki JSON z kontekstem (`run_id`, `conversation_id`, `device_id`, `request_id`,
+  `trace_id`) przenoszonym także do serwera MCP narzędzi; `GET /api/ready`; metryki Prometheus na
+  osobnych portach wewnętrznych (`/metrics`), metryki narzędzi i licznik utraty sesji CLI; ślady
+  OpenTelemetry po `run_id` (eksport tylko po ustawieniu adresu OTLP); alarmy progowe (`nexus-cli alarmy`,
+  timer co 2 minuty, powiadomienie przez `danaco-powiadom@`) — opis w `dokumentacja/eksploatacja/ALARMY.md`.
+- **Jednostki procesów w platformie**: szablony `media`, powiadomień i alarmów przeniesione do
+  `platforma/jednostki/szablony` (razem z portami metryk API, procesu roboczego i przedsionka); hak wydań
+  `sprawdz_jednostki_procesow` odmawia promocji, gdy tych jednostek nie ma w systemie.
+- **Poprawki po kontroli**: pliki wyniku zadania modułu, którego baza nie przyjęła (przejęte przez inny proces),
+  są usuwane; `od=` w historii rozmowy zwraca najwyżej 1000 wiadomości (górny limit strony); metryki narzędzi spoza rejestru mają etykietę
+  `mcp`; wycofanie rewizji `0001` wymaga `NEXUS_ZGODA_NA_USUNIECIE_TABEL=1`.
+- **Pobieranie**: sumy kontrolne instalatorów zapisywane przy publikacji (`SUMY.json`), `nexus-cli pobieranie --sumy`.
+- **Interfejs**: stronicowanie historii rozmowy (`limit`, `przed`, `od`; przycisk „Pokaż wcześniejsze wiadomości”)
+  i listy rozmów kursorem („Pokaż starsze rozmowy”); moduł „Strony” po właściwym w kolejności (order 61);
+  tryb `chat` jako tryb domyślny bez pliku trybu.
+- **Dokumentacja**: usunięto dokumentację Demo; zrezygnowano z wymagań kopii zapasowych (decyzja właściciela);
+  „hartowanie” zastąpiono „zabezpieczeniami”; poprawiono odsyłacze architektury i marki.
+- Zmiany nie były sprawdzone uruchomieniem testów (zakaz właściciela) — tylko `ruff`, `mypy`, `tsc --noEmit`
+  i SQL migracji w trybie offline.
+
 ### Studio projektowe w Nexusie (10.10.2026)
 
 - **Narzędzie `srodowisko`, strefa `studio-projektowe`**: piaskownica z ekranem do projektów wizualnych
@@ -14,6 +219,12 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   projekt konta po nazwie), pośrednik montuje go w piaskownicy tylko do odczytu; wyniki wracają do
   `wyniki-studio-projektowe/`. Limit: trzy piaskownice na konto. Model nie dostaje ścieżek serwera,
   gniazda ani hasła podglądu.
+- **Studio projektowe, `arkusz` i `renderuj`**: `arkusz` zwraca modelowi arkusz podglądu pracy jako obraz
+  z oceną maszynową (zapis w `wyniki-studio-projektowe/arkusze/`; `bez_obrazu` daje sam opis). `renderuj`
+  zgłasza render finalny poza gniazdem (`.blend`, kompozycja HyperFrames, `.kdenlive`, `.mlt`) z ustawieniami,
+  pokazuje listę z postępem i anuluje; wynik trafia do `renders/render-<id>/` projektu. Konto usługi jest
+  wspólne dla klientów, więc zgłoszenia znaczy plik `renders/.zlecenia/<id>` w projekcie: lista i anulowanie
+  obejmują tylko rendery projektu klienta, limit to dwa rendery w toku na projekt.
 - **Podgląd na żywo w interfejsie**: `api/modules/studio_podglad.py` (lista piaskownic konta, hasło VNC,
   WebSocket przekazujący noVNC; tożsamość zadania składa serwer z konta z sesji logowania, kontrola `Origin`,
   sesji i istnienia piaskownicy co 20 s) oraz panel „Studio” (`components/studio-podglad`, przycisk
@@ -25,7 +236,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ### Konfiguracja Claude Code CLI agenta (plan naprawczy, część G; 02.10.2026)
 
-- **Polecenia „/” (G0)**: lista dozwolonych w runnerze (`agent/polecenia.py`) zamiast przepuszczania
+- **Polecenia „/”**: lista dozwolonych w runnerze (`agent/polecenia.py`) zamiast przepuszczania
   wszystkiego — `/config`, `/model`, `/effort`, `/mcp`, `/heapdump` i inne zmieniające konfigurację
   albo konto silnika nie trafiają do CLI; skille pracy (`/simplify`, `/code-review`, `/security-review`,
   `/verify`, `/run`, `/init` w sesji Kod, `/compact`, `/goal`, `/recap`) działają; `/context`, `/usage`,
@@ -56,7 +267,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 - **Klucze darmowych API** (`/etc/danaco/klucze`: pixabay, freesound, smithsonian) widoczne w piaskownicy tylko
   do odczytu — `pixabay`, `freesound` i `muzea-cc0` działają w `run_program`; reszta `/etc/danaco` niewidoczna.
-- **Zapis programów w piaskownicy** (audyt zapisu programów, N1–N4): zmienne `/etc/environment` wskazujące katalogi
+- **Zapis programów w piaskownicy** (audyt zapisu programów): zmienne `/etc/environment` wskazujące katalogi
   zapisu dostają katalog uruchomienia (`piaskownica.srodowisko_programow`), także w terminalu i poleceniach modułu
   Kod; pnpm, npm, Gradle i Maven piszą do **trwałej pamięci budów konta** (`<cache_dir>/budowy-kont/<konto>`,
   limit 6 GB, znika z kontem); Flutter dostaje zapisywalne kopie blokady i wtyczki Gradle
@@ -68,7 +279,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Katalog programów**: bez klientów płatnych API obrazu, wideo i mowy, XTTS-v2 i ACE-Step w Pythonie;
   muzykę i piosenki agent tworzy silnikiem C++ (`acestep-ace-lm` → `acestep-ace-synth`).
 
-### Nexus One E1–E2: logowanie OIDC i API przeglądarki (PR #54)
+### Nexus One: logowanie OIDC i API przeglądarki (PR #54)
 
 - **Dostawca OIDC** (`/.well-known/openid-configuration`, `/.well-known/jwks.json`, `/oauth/*`): kod z PKCE,
   rotacja refresh tokenów z wykrywaniem ponownego użycia, `revoke` i `end-session`; zakres i `resource`
@@ -84,7 +295,7 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   przy kroku `browser_*` odrzuconym dla konta próbnego; serwery agenta jako osobne kopie w `/danaco-nexus/danaco-programs`;
   `wgraj.sh` nie zostawia kopii zapasowych po udanym wgraniu.
 
-### Nexus One E2: rozmowy incognito i link z edycją
+### Nexus One: rozmowy incognito i link z edycją
 
 - **Rozmowy incognito** (`POST /api/conversations` z `{"incognito": true}`, sesja i Bearer): poza listą, eksportem
   konta, modułem Pliki, historią zadań i bazą wiedzy; kasowane z plikami i zapisem sesji CLI po `DELETE` albo po
@@ -94,32 +305,47 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   zapis nowej wersji przez publiczny WebDAV, wybór „Tylko podgląd / Może edytować” w module Chmura.
   Kontrakt: `docs/integracje/nexus-one.md`, rozdz. 3.
 
-### Serwer, dane i brama (naprawy po audycie, tor R1, etap 2)
+### Serwer, dane i brama (naprawy po audycie, tor serwerowy)
 
 - **Certyfikat poczty:** kopia z dowolnego katalogu wystawcy (zapasowy ZeroSSL), timer dobowy i kontrola
-  portów 25/465/587/993 po każdej kopii (Z77, `deploy/poczta/PROBA-PRZEKAZNIKA.md`).
-- **Jądro:** `kernel.yama.ptrace_scope = 1` z wdrożenia i kontrola doctor „ptrace” (Z76).
-- **Jednostki:** aplikacja startuje po Valkey; sprawdzenie po zimnym starcie `deploy/serwer/po-starcie.sh` (Z55);
-  utwardzenie zgodne z piaskownicą bwrap i limity pamięci — ocena `systemd-analyze security` 8,3 → 3,0 (Z51).
-- **Baza:** rola aplikacji bez superużytkownika (Z29); kopię zapasową, archiwum WAL i kopię bazową usunął właściciel.
-- **Przedsionek:** oddzielenie od produkcji — konto, rola bazy, własny Valkey, token Qdranta; za przełącznikami (Z30).
-- **DNS:** gotowe rekordy CAA i harmonogram egzekwowania DMARC/MTA-STS (Z58); warianty dla nexus.mail.pl (Z59).
-- **Programy agenta:** sumy SHA-256 w rejestrze i kontrola „sumy programów” (Z80, część w repozytorium).
-- **Porządki:** test pilnujący braku układu starego serwera (Z79); dokumentacja na układ ns341156 (Z78).
+  portów 25/465/587/993 po każdej kopii (`deploy/poczta/PROBA-PRZEKAZNIKA.md`).
+- **Jądro:** `kernel.yama.ptrace_scope = 1` z wdrożenia i kontrola doctor „ptrace”.
+- **Jednostki:** aplikacja startuje po Valkey; sprawdzenie po zimnym starcie `deploy/serwer/po-starcie.sh`;
+  utwardzenie zgodne z piaskownicą bwrap i limity pamięci — ocena `systemd-analyze security` 8,3 → 3,0.
+- **Baza:** rola aplikacji bez superużytkownika.
+- **Przedsionek:** oddzielenie od produkcji — konto, rola bazy, własny Valkey, token Qdranta; za przełącznikami.
+- **DNS:** gotowe rekordy CAA i harmonogram egzekwowania DMARC/MTA-STS; warianty dla nexus.mail.pl.
+- **Programy agenta:** sumy SHA-256 w rejestrze i kontrola „sumy programów” (część w repozytorium).
+- **Porządki:** test pilnujący braku układu starego serwera; dokumentacja na układ ns341156.
 
-## [2026-09-29] — wydanie 20260929-010654-ab8663d (naprawy po audycie, runda 1)
+### Realizacja audytu, część funkcjonalna (11.10.2026)
 
-Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykonawcy.
+- **Scalenia:** `rodzina-firma` (rewizja `0004`), `zgodnosc-umow` i `poczta-hosta`.
+- **Kopie zapasowe (decyzja z 11.10.2026):** kontrola „kopia zapasowa” tylko informuje (bez oceny świeżości i składników);
+  domyślna lista czerwonych kontroli w instalacji jest pusta; usunięto wzmianki o kopii zapasowej z komentarzy.
+- **Porządki:** pliki bez rozmowy i katalogu są po 90 dniach oznaczane w metadanych (bez usuwania); z bazy wiedzy znikają
+  wektory plików, których nie ma w bazie (nowy punkt `/identyfikatory` procesu indeksującego).
+- **Proces roboczy:** start wymaga programów narzędzi na ścieżce (`NEXUS_WORKER_WYMAGA_PROGRAMOW`); narzędzie zwraca
+  najwyżej `NEXUS_NARZEDZIA_MAX_PLIKOW_WYNIKU` plików.
+- **API:** replika po SIGTERM kończy strumienie SSE komentarzem `: zamykanie`; metryki `nexus_pierwszy_znak_sekundy`
+  i `nexus_opoznienie_zdarzenia_sekundy`.
+- **Android:** magazyn klucza urządzenia szyfruje AES-256-GCM kluczem z Android Keystore (bez `security-crypto`);
+  stary magazyn jest usuwany, urządzenie prosi o nowy klucz.
+- **Dokumentacja:** portal, lista kontrolna poczty, integracja Nexus One (porty drugiego toru, brama, `assetlinks.json`
+  na domenie głównej), rejestr czynności i mapa danych (rodziny, organizacje), cennik kredytów z 04.10, ROADMAPA,
+  BACKLOG i architektura (wyzwalacz bramek wykreślony decyzją o testach, limit zadań w tle, cykl życia danych).
 
-### Serwer, dane i brama (tor R1)
+## [2026-09-29] — wydanie 20260929-010654-ab8663d (naprawy po audycie)
 
-- **Kopia zapasowa** w układzie ns341156: pełny zakres (bazy, dane kont, konfiguracja obu etapów, Qdrant, historia
-  git), przerwanie przy braku składnika, protokół odtworzenia `deploy/serwer/PROBA-ODTWORZENIA.md` (Z17).
-- **Qdrant z kluczem API** i kontrola doctor pytająca zawsze o `/collections` (Z05).
-- **Powiadomienia** o upadku usług (`danaco-powiadom@`, `OnFailure=`) i kontrola cykliczna (Z18).
-- **Przedsionek** bez wskazań na pliki produkcji i kontrola „ścieżki etapu” (Z13); kontrole „limit czasu zadania”
-  (Z14) i „pliki konfiguracji” z runbookiem rotacji sekretów (Z15); przegląd sekretów w katalogu programów (Z16);
-  archiwa poza repozytorium (Z07).
+Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych niż serwerowy dopisują ich wykonawcy.
+
+### Serwer, dane i brama (tor serwerowy)
+
+- **Qdrant z kluczem API** i kontrola doctor pytająca zawsze o `/collections`.
+- **Powiadomienia** o upadku usług (`danaco-powiadom@`, `OnFailure=`) i kontrola cykliczna.
+- **Przedsionek** bez wskazań na pliki produkcji i kontrola „ścieżki etapu”; kontrole „limit czasu zadania”
+  i „pliki konfiguracji” z runbookiem rotacji sekretów; przegląd sekretów w katalogu programów;
+  archiwa poza repozytorium.
 
 ## [2026-09-28] — wydanie 20260928-225754-d8c2131 i wcześniejsze wydania na ns341156
 
@@ -386,17 +612,6 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   z zasłoną ekranu startowego. Ślad kasuje wyłącznie odpowiedź `401` — zerwane łącze ani
   błąd serwera nie są wylogowaniem i nie mogą zabierać wyprzedzenia komuś, kto ma konto.
 
-- **Kopia zapasowa obejmuje wreszcie kod.** Kopia robiła bazy, pliki użytkowników,
-  wektory, materiały marki i sekrety — wszystko oprócz kodu, bo założono, że kod chroni git.
-  Nie chronił: drzewo robocze ma ponad dwieście sześćdziesiąt zmienionych plików poza
-  commitami, a 21 września jedno nieostrożne `git checkout --` skasowało z niego kilkaset
-  wierszy pracy (odzyskane wyłącznie z zapisu rozmowy). Nowy składnik `zrodla.tar.zst` waży
-  **12 MB** przy 1,9 GB materiałów; poza kopią zostają `node_modules`, `dist`, `build`,
-  `.gradle` i wtyczki generowane przez Capacitora — razem ponad 110 MB, które odtwarza
-  instalacja. Diagnostyka sprawdza teraz nie tylko wiek kopii, ale i to, czy jej składniki
-  w ogóle powstały: skrypt kończy każdy krok `|| true`, więc brakujący element nie zgłaszał
-  się sam. Kopia leży nadal na tym samym dysku — to zmniejszenie szkody, nie kopia zdalna.
-
 - **Bramka wydania sprawdza, czy testowała ten sam kod, który wydaje.** Bramka liczy
   kilkanaście minut i czyta drzewo robocze w kilku momentach: pytest na początku, testy
   interfejsu w środku, budowa na końcu. Gdy źródła zmienią się w międzyczasie, wydanie
@@ -416,8 +631,6 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   `zrodla/`: `frontend/src`, skrypty budowy, `desktop/src`, `extension` i `android/scripts`.
   Koszt to niecałe 3 MB przy wydaniu ważącym ok. 7 MB. Materiały źródłowe (`landing/`
   395 MB, `motion/` 114 MB) zostają poza wydaniem — ich wynik jest już w `frontend/dist`.
-  To **nie zastępuje** kopii zapasowej repozytorium ani wysłania zmian na zdalne
-  repozytorium; zmniejsza tylko szkodę, gdy tego dysku zabraknie.
 
 - **Bramka wydania sprawdza sekrety.** Klucz wpisany do repozytorium „na chwilę”
   zostaje w historii na zawsze i zauważa się go dopiero po wycieku — dziś ten produkt ma
@@ -456,16 +669,9 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   na czas przejścia i rusza dopiero po nim — zmierzone: 0 animacji w trakcie przejścia,
   8 w chwili jego końca.
 
-- **Diagnostyka pilnuje, czy kopia zapasowa w ogóle powstaje.** Kopia robi się z timera
-  i nie mówi o sobie nic, dopóki nie jest potrzebna. Zepsuty timer, pełny dysk albo
-  zmieniona ścieżka wychodzą dopiero w dniu, w którym trzeba coś odtworzyć — czyli
-  najgorszym możliwym. Nowa kontrola „kopia zapasowa” podaje znacznik najnowszej kopii,
-  jej wiek i liczbę kopii na dysku, a powyżej czterdziestu ośmiu godzin (dwie przepuszczone
-  doby) zgłasza błąd i wskazuje `danaco-nexus-kopia.timer`.
-
 - **Diagnostyka pilnuje miejsca na dysku i liczby wydań.** Każde wydanie waży ok. 0,65 GB,
   a powstaje ich po kilkanaście dziennie; nic ich nie kasuje samoczynnie — `sprzataj.sh`
-  uruchamia człowiek. Brak miejsca odbija się naraz na bazie, kopii zapasowej i pracy
+  uruchamia człowiek. Brak miejsca odbija się naraz na bazie i pracy
   agenta, a widać go dopiero po awarii. Nowa kontrola „miejsce na dysku” podaje wolne
   miejsce, liczy wydania i przy ponad dwudziestu podpowiada sprzątanie; poniżej 10%
   wolnego zgłasza błąd. Dziś: 363 GB wolnego (39%), 89 wydań.
@@ -718,7 +924,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   `kroje/kroje.css` i podmienia odsyłacze — razem z `preconnect` do Google i `@import`
   w arkuszach. Rodzina spoza repozytorium (krój firmowy, płatny) zostaje bez zmian i wraca
   w wyniku. Rejestr narzędzi: 98 → 99. Rejestr czynności przetwarzania dostał pozycję
-  **CZ-15** (strona opublikowana pod `/s/<adres>/`): kto jest administratorem wobec
+  **„strona użytkownika”** (strona opublikowana pod `/s/<adres>/`): kto jest administratorem wobec
   odwiedzających, jakie dane wychodzą przy odwołaniach do cudzych serwerów i czym to
   ograniczamy.
 - **Szablony aplikacji przestały być niewidoczne (`app_templates`, `app_from_template`).**
@@ -923,7 +1129,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   a nie limit z katalogu planów, rozstrzyga, ile osób zmieści się w grupie.
   Testy: `backend/tests/test_grupy.py`, `frontend/src/platnosci/grupa.test.tsx`.
 - **Terminal modułu Kod: nazwa programu, limit tempa, wykaz właścicieli pod blokadą.**
-  Trzy usterki zgłoszone przez parę P10. (1) Wykaz dozwolonych programów sprawdzał samą
+  Trzy usterki zgłoszone przez parę wykonawców. (1) Wykaz dozwolonych programów sprawdzał samą
   nazwę pliku, więc `./git` z własnego projektu przechodził jako „git” — program podaje się
   teraz nazwą, a ścieżkę rozwiązuje PATH piaskownicy. (2) Wykonywanie poleceń nie miało
   ograniczenia tempa, a każde polecenie to proces, który potrafi zająć rdzeń na minuty;
@@ -941,7 +1147,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   Żadnej zmiennej `NEXUS_*`. Wykaz jest dodający, nie odejmujący — nowa zmienna
   konfiguracji nie przecieka sama z siebie. Testy: `backend/tests/test_piaskownica.py`
   (podstawiona zmienna z sekretem nie dociera do wnętrza).
-  Usterkę zgłosiła para P10 z fali „dostępność, wydajność, bezpieczeństwo”.
+  Usterkę zgłosiła para wykonawców z fali „dostępność, wydajność, bezpieczeństwo”.
 - **Agent nie widzi już plików serwera.** Instrukcja trybu Kod mówiła „nie wychodź poza
   katalog projektu”, ale niczego to nie egzekwowało: `Read` i `Bash` przyjmują ścieżki
   bezwzględne, więc sesja programistyczna mogła przeczytać kod samego Nexusa, cudze projekty
@@ -1125,7 +1331,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   Testy: `extension/testy/przybornik.test.ts`, `backend/tests/test_przybornik.py`.
 - **Rozpoznawanie twarzy** (`find_faces`): wykrywanie twarzy i grupowanie zdjęć tej samej
   osoby — do porządkowania archiwum rodzinnego. Czynność jest opisana w rejestrze RODO
-  (CZ-14) wraz z dwiema sprawami do zamknięcia przed wejściem do sklepów z aplikacjami:
+  wraz z dwiema sprawami do zamknięcia przed wejściem do sklepów z aplikacjami:
   licencją modeli InsightFace i podstawą przetwarzania danych biometrycznych.
 - **Trzy sposoby mówienia do Nexusa.** Obok pisania i rozmowy głosowej doszło dyktowanie:
   mikrofon w polu wiadomości nagrywa wypowiedź, a rozpoznany tekst dopisuje się do tego, co
@@ -1254,8 +1460,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   to 1,4 MB. Przy kilkunastu wydaniach dziennie katalog `wydania` urósł do 48 GB. Kopia
   gotowego interfejsu idzie teraz przez `rsync --link-dest` do poprzedniego wydania: plik
   bez zmian staje się twardym dowiązaniem, zmieniony kopiuje się normalnie. Wydania są
-  tylko do odczytu, `sprzataj.sh` usuwa całe katalogi, a kopia zapasowa obejmuje źródło
-  nagrań (`frontend/public`), nie wydania — współdzielenie i-węzłów niczego nie psuje.
+  tylko do odczytu, a `sprzataj.sh` usuwa całe katalogi — współdzielenie i-węzłów niczego nie psuje.
   Bez rsynca albo przy pierwszym wydaniu skrypt kopiuje po staremu. Przy okazji znika
   koszt po stronie użytkownika: dowiązany plik zachowuje czas modyfikacji z poprzedniego
   wydania, więc ETag nagrania przestaje się zmieniać po każdym wdrożeniu i przeglądarka
@@ -1642,7 +1847,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   i cudzy adres kanoniczny były zgłaszane przy wstawianiu szablonu — czyli kilkanaście kroków
   przed publikacją, gdy jeszcze nikogo nie dotyczyły. `site_publish` sprawdza to teraz
   ponownie i oddaje w polu `do_sprzatniecia`, z poleceniem wymienienia tego użytkownikowi,
-  zanim kliknie potwierdzenie. Rejestr czynności (CZ-15) mówił, że takiej kontroli brakuje;
+  zanim kliknie potwierdzenie. Rejestr czynności mówił, że takiej kontroli brakuje;
   ten brak jest zamknięty.
 - **Cudzy adres kanoniczny w szablonie jest zgłaszany.** 24 z 81 zbudowanych szablonów
   kolekcji ma w podstronach `<link rel="canonical">` albo `og:url` wskazujący witrynę
@@ -1746,12 +1951,6 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
 - Czasy kroków agenta zapisywane po polsku (przecinek dziesiętny).
 - `README.md` doprowadzony do stanu kodu: rejestr narzędzi rozbity na rdzeń i moduły,
   59 pozycji zamiast 22 opisanych wcześniej.
-- Kopia zapasowa: `deploy/kopia-zapasowa.sh` (bazy `nexus` i `nextcloud`, pliki
-  użytkownika, wektory bazy wiedzy, pięć plików z sekretami i profil CLI, sumy
-  kontrolne, kasowanie kopii starszych niż 14 dni), timer `danaco-nexus-kopia.timer`
-  włączany przez `deploy/instalacja.sh`; procedura odtworzenia w README. Skrypt
-  zatrzymuje się z błędem, gdy nie da się odpytać klastra — nie robi cichej,
-  pustej kopii.
 - Testy Nexus Desktop kończą się kodem 0 na Linuksie: dwa testy narzędzi plikowych
   pomijane poza Windows z podaniem powodu.
 - Utrata zapisu sesji CLI nie przechodzi już bez śladu: w dzienniku pojawia się
@@ -1775,7 +1974,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   wnoszą do Nexusa dane osób, które nie zawarły z Danaco umowy: rozpoznawanie twarzy,
   czytanie stron przez dodatek, szkice odpowiedzi na SMS i zawartość ekranu telefonu.
   Decyzja właściciela: **administratorem jest użytkownik**, Danaco jest podmiotem
-  przetwarzającym. Zapisane w rejestrze (CZ-14, CZ-16, CZ-17) i w dokumencie zgodności
+  przetwarzającym. Zapisane w rejestrze („wizerunek”, „szkice SMS”, „zawartość ekranu telefonu”) i w dokumencie zgodności
   (§6.3c) razem ze skutkami: umowa powierzenia dla klientów biznesowych, wyłączenie
   „na użytek własny” dla konsumentów i obowiązki z art. 28 oraz art. 30 ust. 2.
 
@@ -1822,7 +2021,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   otwierający panel Nexusa nad dowolną inną aplikacją; przycisk „ekran” wysyła do asystenta
   zrzut ekranu (zgoda systemowa za każdym razem) i/lub tekst odczytany przez opcjonalną
   usługę dostępności. Ani polityka, ani rejestr o tym nie mówiły. To najszersza kategoria
-  danych w produkcie — na ekranie może być dosłownie wszystko. Dopisany **CZ-17**
+  danych w produkcie — na ekranie może być dosłownie wszystko. Dopisany **„zawartość ekranu telefonu”**
   i §6.3b z gotowym brzmieniem akapitu polityki. Przegląd całego manifestu przy okazji:
   czternaście uprawnień, wszystkie faktycznie używane — problemem nie był nadmiar
   uprawnień, tylko brak opisu trzech z nich w dokumentach.
@@ -1834,7 +2033,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   ale **nie było jej ani w polityce prywatności, ani w rejestrze czynności** — słowo „SMS”
   nie padało w `docs/zgodnosc/` ani razu. Treść wiadomości to dane osobowe nadawcy, który
   z Danaco umowy nie zawierał, a bywa, że dane szczególnej kategorii. Dopisany wpis
-  **CZ-16** do rejestru i §6.3a do dokumentu zgodności, z gotowym brzmieniem akapitu
+  **„szkice SMS”** do rejestru i §6.3a do dokumentu zgodności, z gotowym brzmieniem akapitu
   polityki do zatwierdzenia. Poprawiony też mylący komentarz w `SmsReader.kt` („nic nie
   jest zapisywane ani wysyłane” — prawda o tym pliku, nieprawda o funkcji).
 
@@ -1847,7 +2046,7 @@ Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykona
   Pliki tą drogą nie przechodzą — przekierowanie ich nie unosi — i to jest uczciwa granica
   tego zapasu.
 
-- **Wydanie i kopia zapasowa niosą komplet źródeł.** Do `zrodla/` brakowało kodu ekranu
+- **Wydanie niesie komplet źródeł.** Do `zrodla/` brakowało kodu ekranu
   ładowania marki (`landing/ladowanie/*.js|css`, wykluczonego razem z 395 MB materiałów,
   choć to kod), pliku `frontend/public/ladowanie/opcje.js` (jedyne źródło w katalogu, który
   w całości jest w `.gitignore`), testów i zasobów pulpitu oraz `.gitignore`

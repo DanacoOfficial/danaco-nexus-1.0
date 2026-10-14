@@ -42,6 +42,6 @@ Głos, którym Nexus czyta odpowiedzi, wybierasz w module **Ustawienia** ([opis
 Okno rozmowy nazywa przyczynę i mówi, co poprawić:
 
 - **„Brak zgody na mikrofon”** – zezwól przeglądarce na nagrywanie dla tej witryny i naciśnij **Spróbuj ponownie**.
-- **„Mikrofon działa tylko przez HTTPS…”** – nagrywanie działa tylko przez połączenie szyfrowane; otwórz Nexusa pod adresem `https://danaco-nexus.pl/czat`.
+- **„Mikrofon działa tylko przez HTTPS…”** – nagrywanie działa tylko przez połączenie szyfrowane; otwórz Nexusa pod adresem `https://app.danaco-nexus.pl/`.
 - **„Mikrofon jest zajęty przez inny program”** – zamknij program, który trzyma mikrofon, na przykład komunikator ze spotkaniem, i naciśnij **Spróbuj ponownie**.
 - **„Nie znaleziono mikrofonu”** – podłącz mikrofon albo wybierz inne wejście w ustawieniach systemu i naciśnij **Spróbuj ponownie**.
