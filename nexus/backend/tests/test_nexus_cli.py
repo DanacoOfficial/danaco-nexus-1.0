@@ -164,8 +164,8 @@ def test_wersja_bez_wlasnego_srodowiska_nie_bierze_interpretera_repozytorium(rep
 @pytest.mark.parametrize(
     ("argument", "etap", "katalog", "dowiazanie", "dane", "sekrety"),
     [
-        ("doctor", "produkcja", "environments/production/nexus", "current", "data", "S/production"),
-        ("--przedsionek", "przedsionek", "environments/staging/nexus", "current", "data", "S/staging"),
+        ("doctor", "production", "environments/production/nexus", "current", "data", "S/production"),
+        ("--przedsionek", "staging", "environments/staging/nexus", "current", "data", "S/staging"),
         ("doctor", "produkcja", "nexus/produkcja", "biezaca", "dane", "nexus/produkcja/konfiguracja"),
         (
             "--przedsionek",
@@ -181,7 +181,7 @@ def test_bez_parametrow_uklad_serwera(
     tmp_path: Path, argument: str, etap: str, katalog: str, dowiazanie: str, dane: str, sekrety: str
 ) -> None:
     """Wartości domyślne to katalogi etapu według deploy/uklad.sh (układ projektu albo poprzedni)
-    i konto danaco-nexus."""
+    i konto danaco-nexus; plik środowiska etapu ma nazwę układu (production.env albo produkcja.env)."""
     tresc = SKRYPT.read_text(encoding="utf-8")
     assert 'USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"' in tresc
     projekt = tmp_path / "projekt"

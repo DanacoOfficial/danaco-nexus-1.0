@@ -62,6 +62,20 @@ nexus_sekrety_etapu() {
     fi
 }
 
+# Plik środowiska etapu $1 w jego katalogu sekretów: w układzie projektu production.env i staging.env
+# (nazwy z /etc/danaco/secrets po zmianie nazw P10), w poprzednim układzie produkcja.env i przedsionek.env.
+nexus_env_etapu() {
+    local nazwa="$1"
+    if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then
+        case "$1" in
+            produkcja) nazwa=production ;;
+            przedsionek) nazwa=staging ;;
+            *) return 2 ;;
+        esac
+    fi
+    printf '%s/%s.env\n' "$(nexus_sekrety_etapu "$1")" "$nazwa"
+}
+
 # Zapisuje standardowe wejście do pliku sekretu $1 atomowo (plik tymczasowy w tym samym katalogu,
 # potem mv), z prawami 0600 i właścicielem $2 (konto usługi). Katalog sekretów etapu bywa własnością
 # roota (0711) — wtedy zapis wymaga roota (install -o); gdy katalog jest zapisywalny dla bieżącego
