@@ -104,6 +104,8 @@ function przejscia(wynik) {
  */
 export function zamontuj(korzen, kontekst) {
   korzen.classList.add("panel-lejek");
+  // aria-labelledby wymaga roli: korzeń to zwykły div strony, więc panel jest nazwanym regionem.
+  korzen.setAttribute("role", "region");
   korzen.setAttribute("aria-labelledby", "lejek-tytul");
   const stan = { okres: "tydzien", liczba: OKRESY.tydzien.domyslna };
 
