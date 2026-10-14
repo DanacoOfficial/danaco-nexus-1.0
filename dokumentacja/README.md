@@ -38,11 +38,14 @@ Umowy między aplikacjami (OpenAPI i testy zgodności) są w `umowy/`. Bramka wy
 
 ## Repozytoria
 
-- Każda aplikacja ma repozytorium wewnętrzne na serwerze: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/<aplikacja>`.
-  Tam toczy się praca: gałęzie, bramka, wydania.
-- Repozytorium główne (`repositories/danaco-nexus-1.0`, GitHub `DanacoGroup/danaco-nexus-1.0`) zbiera aplikacje po wydaniu
-  (`git subtree pull --prefix=<aplikacja>`) i trzyma części wspólne: `platforma/`, `umowy/`, `testy-e2e/`,
-  `dokumentacja/`, `wydania/`. Katalogów aplikacji w repozytorium głównym się nie edytuje.
+- Nexus Home, Nexus Mail i Nexus One mają repozytoria wewnętrzne w drzewie głównym repozytorium głównego:
+  `repositories/danaco-nexus-1.0/internal-repositories/<aplikacja>` (katalog ignorowany, własna historia, gałęzie i worktree
+  w `repositories/worktrees/<aplikacja>/`). Tam toczy się praca nad kodem aplikacji.
+- Repozytorium główne (`repositories/danaco-nexus-1.0`, GitHub `DanacoGroup/danaco-nexus-1.0`) dostaje drzewo `main`
+  repozytoriów wewnętrznych do katalogów `<aplikacja>/` przez `tools/sync-wewnetrzne eksportuj` (jednokierunkowo, kontrola
+  rozjazdu przy commicie i przy budowie wydania) i trzyma części wspólne: `platforma/`, `umowy/`, `testy-e2e/`,
+  `dokumentacja/`, `wydania/`, `tools/`. Katalogów tych aplikacji w repozytorium głównym się nie edytuje. Nexus ma jeszcze
+  osobne repozytorium `repositories/nexus` (do włączenia do mechanizmu).
 - GitHub służy wyłącznie jako zdalne repozytorium, bez GitHub Actions.
 
 ## Układ katalogów
@@ -50,8 +53,9 @@ Umowy między aplikacjami (OpenAPI i testy zgodności) są w `umowy/`. Bramka wy
 ```text
 /danaco-nexus/danaco-projects/danaco-nexus-1.0/
 ├── repositories/
-│   ├── <aplikacja>/              repozytorium wewnętrzne: nexus, nexus-home, nexus-mail, nexus-one
-│   ├── danaco-nexus-1.0/         repozytorium główne
+│   ├── nexus/                    repozytorium Nexusa (do włączenia do internal-repositories/)
+│   ├── danaco-nexus-1.0/         repozytorium główne; internal-repositories/{nexus-home,nexus-mail,nexus-one}/
+│   │                             — repozytoria wewnętrzne (ignorowane, eksport: tools/sync-wewnetrzne)
 │   └── worktrees/                drzewa robocze gałęzi w toku
 ├── releases/<aplikacja>/         wydania (tylko do odczytu; pliki wspólne jako twarde dowiązania)
 │   └── rollback/                 punkty cofnięcia 1…20 i bazowy (dowiązania do wydań)
@@ -75,7 +79,8 @@ Wspólne skrypty `wydania/` (opis: `wydania/README.md`), konfiguracja aplikacji 
 
 1. `zbuduj.sh <aplikacja>` — kopia budowy z `main`, pełna bramka (testy aplikacji, umowy), wydanie w `releases/<aplikacja>/`.
 2. `wypchnij.sh <aplikacja> przedsionek` — test dymny z logowaniem; `wypchnij.sh <aplikacja> produkcja` — od razu
-   po teście; potem `git subtree pull` do repozytorium głównego i push.
+   po teście. Wersja powstaje z `origin/main` repozytorium głównego, więc przed budową: `tools/sync-wewnetrzne/sync-wewnetrzne
+   eksportuj <aplikacja>` i push (kopia-budowy.sh wstrzymuje wersję przy rozjeździe z repozytorium wewnętrznym).
 3. `cofnij.sh <aplikacja> N` — powrót do punktu przywracania N w kilka sekund.
 
 ## Platforma

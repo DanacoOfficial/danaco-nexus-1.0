@@ -1,0 +1,5 @@
+# Komponenty wewnętrzne monorepo (tools/sync-wewnetrzne). Kolumny (tabulator): katalog komponentu w monorepo,
+# repozytorium wewnętrzne (ścieżka względna w drzewie głównym monorepo, katalog ignorowany), eksportowana gałąź.
+nexus-home	internal-repositories/nexus-home	main
+nexus-mail	internal-repositories/nexus-mail	main
+nexus-one	internal-repositories/nexus-one	main

@@ -22,7 +22,7 @@ i `environments/staging/<aplikacja>/current`.
 | `cofnij.sh` | produkcja na punkt przywracania `releases/<aplikacja>/rollback/N` | człowiek | tak |
 | `sprzataj.sh` | usuwanie starych wersji (z hakiem aplikacji po usunięciu) i przycinanie dzienników promocji | człowiek | tak |
 | `wersje.sh` | stan: przedsionek, produkcja, punkty przywracania, wersje | człowiek | tak |
-| `kopia-budowy.sh` | czysta kopia repozytorium aplikacji (git worktree) do budowy | człowiek | tak |
+| `kopia-budowy.sh` | czysta kopia repozytorium aplikacji (git worktree) do budowy; przed nią kontrola rozjazdu aplikacji z repozytorium wewnętrznym (`tools/sync-wewnetrzne sprawdz --rewizja`) | człowiek | tak |
 | `dym.sh` | test dymny etapu po przeładowaniu | człowiek | tak |
 | `migracja-ukladu.sh` | jednorazowe przeniesienie aplikacji z dawnego układu (`produkcja/poprzednie`, `produkcja/bazowa`, `kontrola/`) na układ tych skryptów; bez `--wykonaj` tylko plan | człowiek | tak |
 | `e2e.sh` | testy E2E platformy na etapie (`testy-e2e/`); w przedsionku warunek promocji na produkcję | człowiek | tak |

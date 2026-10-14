@@ -1,23 +1,31 @@
 # Danaco Nexus 1.0
 
-Repozytorium główne Nexus 1.0. Aplikacje trafiają tu po wydaniu (`git subtree pull`), z pełną historią.
-Katalogów aplikacji nie edytuje się w tym repozytorium; zmiany robi się w repozytorium aplikacji na serwerze.
+Repozytorium główne Nexus 1.0 (GitHub `DanacoGroup/danaco-nexus-1.0`). Nexus Home, Nexus Mail i Nexus One mają na serwerze
+własne repozytoria wewnętrzne w `internal-repositories/<komponent>/` (katalog ignorowany, własna historia); ich gałąź `main`
+trafia do katalogów `nexus-home/`, `nexus-mail/`, `nexus-one/` przez `tools/sync-wewnetrzne` (jednokierunkowo,
+opis i decyzja układu: `tools/sync-wewnetrzne/README.md`). Tych katalogów nie edytuje się tutaj — hak `pre-commit`
+odrzuca takie commity, a wydanie z rewizji niezgodnej z repozytorium wewnętrznym jest wstrzymane. Nexus (`nexus/`)
+ma jeszcze osobne repozytorium `repositories/nexus` i do czasu włączenia do mechanizmu jest edytowany w tym repozytorium.
 
 | Katalog | Co |
 |---|---|
 | `nexus-home/` | Nexus Home: strona marki, konta, logowanie (OIDC), plany i płatności |
 | `nexus/` | aplikacja Nexus; strona produktu pod `nexus.` jest częścią aplikacji |
-| `nexus-one/` | Nexus One: przeglądarka, Sync, serwer aktualizacji, system projektowy, infrastruktura (chmura i asystent są w Nexusie, usługi `chmura/` i `asystent/` zostały wycofane z repozytorium aplikacji; kopia w tym repozytorium zniknie przy kolejnym `subtree pull`) |
+| `nexus-one/` | Nexus One: przeglądarka, Sync, serwer aktualizacji, system projektowy, infrastruktura (chmura i asystent są w Nexusie) |
 | `nexus-mail/` | Nexus Mail: aplikacja, administracja, asystent, infrastruktura, serwer poczty |
 | `platforma/` | wspólna platforma: domeny (DNS), Caddy, jednostki systemd, kontrole serwera |
 | `umowy/` | umowy między aplikacjami: konta, Sync, rodziny i firmy, Nexus z Nexus One, asystent Nexusa dla Nexus Mail, skrzynki poczty |
 | `testy-e2e/` | testy end-to-end całego Nexus 1.0 |
 | `dokumentacja/` | opis platformy: aplikacje, adresy, konta, repozytoria, układ katalogów, wydania (spis dokumentacji wszystkich repozytoriów: `docs/README.md` w katalogu projektu) |
 | `wydania/` | skrypty wydań aplikacji |
+| `tools/` | narzędzia repozytorium: `sync-wewnetrzne` (eksport repozytoriów wewnętrznych do katalogów komponentów), `git-hooks/` |
+| `internal-repositories/` | repozytoria wewnętrzne komponentów (tylko na serwerze, poza git tego repozytorium) |
 
 ## Pliki w katalogu głównym
 
 | Plik | Rola |
 |---|---|
 | `README.md` | opis repozytorium głównego |
+| `.gitignore` | reguły pomijania (wzorzec template-monorepo, `/internal-repositories/`) |
+| `.gitleaksignore` | wyjątki gitleaks (atrapy w historii) |
 | `ruff.toml` | wspólna konfiguracja lintera Pythona (ruff) dla skryptów repozytorium |

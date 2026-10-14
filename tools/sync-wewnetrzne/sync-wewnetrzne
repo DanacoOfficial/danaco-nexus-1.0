@@ -1,0 +1,201 @@
+#!/usr/bin/env bash
+# sync-wewnetrzne — jednokierunkowy eksport repozytoriów wewnętrznych do katalogów komponentów monorepo.
+#
+#   tools/sync-wewnetrzne/sync-wewnetrzne lista
+#   tools/sync-wewnetrzne/sync-wewnetrzne sprawdz [--rewizja REV | --indeks [--zmienione]] [KOMPONENT...]
+#   tools/sync-wewnetrzne/sync-wewnetrzne eksportuj [KOMPONENT...]
+#   tools/sync-wewnetrzne/sync-wewnetrzne zainstaluj-haki
+#
+# Repozytorium wewnętrzne (osobna historia git, katalog ignorowany przez monorepo) jest jedynym miejscem
+# zmian kodu komponentu; katalog komponentu w monorepo to kopia drzewa jego gałęzi (komponenty.tsv).
+# eksportuj: drzewo gałęzi repozytorium wewnętrznego trafia 1:1 (te same obiekty git: treść, prawa wykonania,
+#   dowiązania, także pliki pasujące do .gitignore monorepo) do katalogu komponentu jako jeden commit na
+#   bieżącej gałęzi monorepo na komponent; bez zmian, gdy drzewa są równe. Odmawia przy niezatwierdzonych
+#   zmianach w katalogu komponentu.
+# sprawdz: porównuje hash drzewa gałęzi repozytorium wewnętrznego z drzewem katalogu komponentu w REV
+#   (domyślnie HEAD) albo w indeksie (--indeks; z --zmienione tylko komponenty zmienione w indeksie
+#   względem HEAD — hak pre-commit). Kod 0 zgodne, 1 rozjazd, 2 błąd (np. brak repozytorium wewnętrznego).
+#   Nazwy spoza komponenty.tsv są pomijane (kod 0), żeby skrypty wydań mogły pytać o każdą aplikację.
+# zainstaluj-haki: pre-commit monorepo (odrzuca ręczne zmiany katalogów komponentów) i post-commit
+#   repozytoriów wewnętrznych (przypomina o eksporcie) — kopie plików z tego katalogu.
+#
+# Kody: 0 sukces/zgodne, 1 rozjazd albo odmowa, 2 zły argument lub brak repozytorium.
+
+set -euo pipefail
+export LC_ALL=C.UTF-8
+
+NARZEDZIE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+KONFIGURACJA="${SYNC_WEWNETRZNE_KONFIGURACJA:-$NARZEDZIE/komponenty.tsv}"
+ZNACZNIK="Sync-wewnetrzne"
+
+blad() { echo "sync-wewnetrzne: $*" >&2; }
+
+# Drzewo robocze monorepo, na którym działamy (to, w którym leży narzędzie; także kopia robocza git worktree),
+# i drzewo główne (katalog nad wspólnym .git) — tam leżą repozytoria wewnętrzne.
+CEL="$(git -C "$NARZEDZIE" rev-parse --show-toplevel)"
+GLOWNE="$(dirname "$(git -C "$NARZEDZIE" rev-parse --path-format=absolute --git-common-dir)")"
+
+declare -a K_NAZWA=() K_REPO=() K_GALAZ=()
+wczytaj_konfiguracje() {
+  [ -f "$KONFIGURACJA" ] || { blad "brak konfiguracji $KONFIGURACJA"; exit 2; }
+  local nazwa repo galaz _
+  while IFS=$'\t' read -r nazwa repo galaz _ || [ -n "${nazwa:-}" ]; do
+    case "$nazwa" in '' | '#'*) continue ;; esac
+    case "$nazwa" in *[!a-z0-9-]*) blad "zła nazwa komponentu w $KONFIGURACJA: $nazwa"; exit 2 ;; esac
+    case "$repo" in '' | /* | *..*) blad "repozytorium komponentu $nazwa to ścieżka względna w monorepo: ${repo:-pusta}"; exit 2 ;; esac
+    K_NAZWA+=("$nazwa") K_REPO+=("$repo") K_GALAZ+=("${galaz:-main}")
+  done < "$KONFIGURACJA"
+}
+
+indeks_komponentu() { # nazwa -> indeks w tablicach albo kod 1
+  local i
+  for i in "${!K_NAZWA[@]}"; do [ "${K_NAZWA[$i]}" = "$1" ] && { echo "$i"; return 0; }; done
+  return 1
+}
+
+# Wybrane komponenty (argumenty albo wszystkie) jako indeksy; nieznane nazwy: z $1=pomin pomijane, inaczej błąd.
+WYBRANE=()
+wybierz() {
+  local tryb=$1; shift
+  WYBRANE=()
+  if [ $# -eq 0 ]; then WYBRANE=("${!K_NAZWA[@]}"); return 0; fi
+  local n i
+  for n in "$@"; do
+    if i=$(indeks_komponentu "$n"); then WYBRANE+=("$i")
+    elif [ "$tryb" = pomin ]; then echo "$n: nie jest komponentem wewnętrznym — bez kontroli"
+    else blad "nieznany komponent: $n (komponenty: ${K_NAZWA[*]})"; exit 2; fi
+  done
+}
+
+repo_wewnetrzne() { echo "$GLOWNE/${K_REPO[$1]}"; }
+
+drzewo_wewnetrzne() { # indeks -> hash drzewa gałęzi repozytorium wewnętrznego
+  local r; r="$(repo_wewnetrzne "$1")"
+  [ -e "$r/.git" ] || { blad "${K_NAZWA[$1]}: brak repozytorium wewnętrznego $r"; return 2; }
+  git -C "$r" rev-parse --verify --quiet "refs/heads/${K_GALAZ[$1]}^{tree}" || {
+    blad "${K_NAZWA[$1]}: repozytorium $r nie ma gałęzi ${K_GALAZ[$1]}"; return 2; }
+}
+
+polecenie_lista() {
+  local i r sha drzewo stan
+  printf '%s\t%s\t%s\t%s\t%s\n' komponent repozytorium galaz commit stan
+  for i in "${!K_NAZWA[@]}"; do
+    r="$(repo_wewnetrzne "$i")"
+    if drzewo="$(drzewo_wewnetrzne "$i" 2>/dev/null)"; then
+      sha="$(git -C "$r" rev-parse --short=12 "refs/heads/${K_GALAZ[$i]}")"
+      if [ "$drzewo" = "$(git -C "$CEL" rev-parse --verify --quiet "HEAD:${K_NAZWA[$i]}" || true)" ]; then stan=zgodny; else stan=rozjazd; fi
+      [ -z "$(git -C "$r" status --porcelain 2>/dev/null)" ] || stan="$stan, niezatwierdzone zmiany w repozytorium wewnętrznym"
+    else sha=-; stan="brak repozytorium"; fi
+    printf '%s\t%s\t%s\t%s\t%s\n' "${K_NAZWA[$i]}" "${K_REPO[$i]}" "${K_GALAZ[$i]}" "$sha" "$stan"
+  done
+}
+
+polecenie_sprawdz() {
+  local rewizja=HEAD indeks=0 zmienione=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --rewizja) rewizja="${2:?--rewizja wymaga commita}"; shift 2 ;;
+      --indeks) indeks=1; shift ;;
+      --zmienione) zmienione=1; shift ;;
+      --) shift; break ;;
+      -*) blad "nieznana opcja: $1"; exit 2 ;;
+      *) break ;;
+    esac
+  done
+  wybierz pomin "$@"
+  local kod=0 i nazwa wew mono
+  for i in "${WYBRANE[@]}"; do
+    nazwa="${K_NAZWA[$i]}"
+    if [ "$indeks" = 1 ]; then
+      if [ "$zmienione" = 1 ] && git -C "$CEL" diff --cached --quiet HEAD -- "$nazwa" 2>/dev/null; then continue; fi
+      mono="$(git -C "$CEL" write-tree --prefix="$nazwa/" 2>/dev/null || echo brak)"
+    else
+      mono="$(git -C "$CEL" rev-parse --verify --quiet "$rewizja:$nazwa" || echo brak)"
+    fi
+    wew="$(drzewo_wewnetrzne "$i")" || { kod=2; continue; }
+    if [ "$wew" = "$mono" ]; then
+      echo "$nazwa: zgodny z ${K_REPO[$i]} ${K_GALAZ[$i]} ($(git -C "$(repo_wewnetrzne "$i")" rev-parse --short=12 "refs/heads/${K_GALAZ[$i]}"))"
+    else
+      [ "$kod" = 2 ] || kod=1
+      echo "$nazwa: ROZJAZD — katalog $nazwa/ ($([ "$indeks" = 1 ] && echo indeks || echo "$rewizja")) ≠ ${K_REPO[$i]} ${K_GALAZ[$i]}." >&2
+      echo "  Zmiany komponentu robi się w ${K_REPO[$i]}; potem: tools/sync-wewnetrzne/sync-wewnetrzne eksportuj $nazwa" >&2
+    fi
+  done
+  return "$kod"
+}
+
+polecenie_eksportuj() {
+  [ $# -eq 0 ] || case "$1" in -*) blad "nieznana opcja: $1"; exit 2 ;; esac
+  wybierz blad "$@"
+  git -C "$CEL" symbolic-ref -q HEAD >/dev/null || { blad "monorepo $CEL ma odłączony HEAD — eksport tylko na gałęzi"; exit 1; }
+  local i nazwa r galaz wew sha glowa stary_drzewo zmiany tymczasowy nowe_drzewo commit poprzedni wiadomosc
+  for i in "${WYBRANE[@]}"; do
+    nazwa="${K_NAZWA[$i]}" r="$(repo_wewnetrzne "$i")" galaz="${K_GALAZ[$i]}"
+    wew="$(drzewo_wewnetrzne "$i")" || exit 2
+    sha="$(git -C "$r" rev-parse "refs/heads/$galaz")"
+    glowa="$(git -C "$CEL" rev-parse HEAD)"
+    stary_drzewo="$(git -C "$CEL" rev-parse --verify --quiet "HEAD:$nazwa" || echo brak)"
+    if [ "$wew" = "$stary_drzewo" ]; then echo "$nazwa: bez zmian (${sha:0:12})"; continue; fi
+    zmiany="$(git -C "$CEL" status --porcelain --untracked-files=no -- "$nazwa")"
+    if [ -n "$zmiany" ]; then
+      blad "$nazwa: niezatwierdzone zmiany w katalogu komponentu monorepo — eksport nadpisałby je:"
+      echo "$zmiany" | head -20 >&2
+      exit 1
+    fi
+    [ -z "$(git -C "$r" status --porcelain)" ] ||
+      echo "$nazwa: UWAGA — $r ma niezatwierdzone zmiany; eksportuję tylko zatwierdzoną gałąź $galaz" >&2
+    # Obiekty gałęzi do monorepo (ref tymczasowy, usuwany po commicie; historia wewnętrzna nie trafia do refów).
+    git -C "$CEL" fetch --quiet --no-tags --no-write-fetch-head "$r" "+refs/heads/$galaz:refs/sync-wewnetrzne/$nazwa"
+    tymczasowy="$(mktemp "${TMPDIR:-/tmp}/sync-wewnetrzne-indeks.XXXXXX")"
+    GIT_INDEX_FILE="$tymczasowy" git -C "$CEL" read-tree "$glowa"
+    GIT_INDEX_FILE="$tymczasowy" git -C "$CEL" rm -r -q --cached --ignore-unmatch -- "$nazwa"
+    GIT_INDEX_FILE="$tymczasowy" git -C "$CEL" read-tree --prefix="$nazwa/" "$wew"
+    nowe_drzewo="$(GIT_INDEX_FILE="$tymczasowy" git -C "$CEL" write-tree)"
+    rm -f "$tymczasowy"
+    poprzedni="$(git -C "$CEL" log -1 --format=%B --grep="^$ZNACZNIK: $nazwa " HEAD -- "$nazwa" | sed -n "s/^$ZNACZNIK: $nazwa \([0-9a-f]\{40\}\).*/\1/p" | tail -1)"
+    wiadomosc="$nazwa: eksport z repozytorium wewnętrznego (${sha:0:12} $(git -C "$r" log -1 --format=%s "$sha"))
+
+Źródło: ${K_REPO[$i]}, gałąź $galaz (tools/sync-wewnetrzne, jednokierunkowo)."
+    if [ -n "$poprzedni" ] && git -C "$r" merge-base --is-ancestor "$poprzedni" "$sha" 2>/dev/null; then
+      wiadomosc="$wiadomosc
+Commity od poprzedniego eksportu (${poprzedni:0:12}..${sha:0:12}, $(git -C "$r" rev-list --count "$poprzedni..$sha")):
+$(git -C "$r" log --format='- %h %s' "$poprzedni..$sha" | head -50)"
+    fi
+    wiadomosc="$wiadomosc
+
+$ZNACZNIK: $nazwa $sha"
+    commit="$(printf '%s\n' "$wiadomosc" | git -C "$CEL" commit-tree "$nowe_drzewo" -p "$glowa")"
+    git -C "$CEL" update-ref -m "sync-wewnetrzne: $nazwa ${sha:0:12}" HEAD "$commit" "$glowa"
+    git -C "$CEL" update-ref -d "refs/sync-wewnetrzne/$nazwa"
+    # Indeks i pliki katalogu komponentu według nowego HEAD (pliki usunięte w repozytorium wewnętrznym znikają;
+    # pliki ignorowane, np. node_modules, zostają). Zmiany zaindeksowane poza katalogiem zostają nietknięte.
+    git -C "$CEL" checkout --no-overlay -q HEAD -- "$nazwa"
+    [ "$(git -C "$CEL" rev-parse "HEAD:$nazwa")" = "$wew" ] || { blad "$nazwa: drzewo po eksporcie różne od źródła"; exit 1; }
+    echo "$nazwa: wyeksportowany ${sha:0:12} -> commit $(git -C "$CEL" rev-parse --short=12 HEAD)"
+  done
+}
+
+polecenie_zainstaluj_haki() {
+  local haki i r
+  haki="$(git -C "$GLOWNE" rev-parse --path-format=absolute --git-common-dir)/hooks"
+  install -m 0755 "$NARZEDZIE/hak-pre-commit-monorepo" "$haki/pre-commit"
+  echo "monorepo: $haki/pre-commit"
+  for i in "${!K_NAZWA[@]}"; do
+    r="$(repo_wewnetrzne "$i")"
+    [ -e "$r/.git" ] || { echo "${K_NAZWA[$i]}: brak $r — pomijam"; continue; }
+    haki="$(git -C "$r" rev-parse --path-format=absolute --git-common-dir)/hooks"
+    install -m 0755 "$NARZEDZIE/hak-post-commit-wewnetrzne" "$haki/post-commit"
+    echo "${K_NAZWA[$i]}: $haki/post-commit"
+  done
+}
+
+polecenie="${1:-}"
+[ $# -eq 0 ] || shift
+case "$polecenie" in
+  -h | --help | '') sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; [ -n "$polecenie" ] || exit 2 ;;
+  lista) wczytaj_konfiguracje; polecenie_lista ;;
+  sprawdz) wczytaj_konfiguracje; polecenie_sprawdz "$@" ;;
+  eksportuj) wczytaj_konfiguracje; polecenie_eksportuj "$@" ;;
+  zainstaluj-haki) wczytaj_konfiguracje; polecenie_zainstaluj_haki ;;
+  *) blad "nieznane polecenie: $polecenie (lista, sprawdz, eksportuj, zainstaluj-haki)"; exit 2 ;;
+esac
