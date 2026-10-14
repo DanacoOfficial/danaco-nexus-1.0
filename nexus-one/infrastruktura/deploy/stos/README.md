@@ -94,7 +94,7 @@ Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-one/{budow
 ## 4. Usuwanie danych Sync i zdarzenia konta
 
 - Usuwanie danych Sync kont usuniętych w Nexusie (`POST 127.0.0.1:<port Sync>/wewnetrzne/konta/<sub>/usun`, [Natychmiastowe usunięcie konta Nexus One](../../../docs/adr/0070-immediate-account-erasure.md)): kontener Sync montuje
-  kopię sekretu `SYNC_SEKRET_PLIK` (`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-sekret`, w przedsionku `sync-sekret-test`; `root:nexus-one-sync` 0640, grupa `SYNC_SEKRET_GID` dołączana do kontenera).
+  kopię sekretu `SYNC_SEKRET_PLIK` (`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-secret`, w przedsionku `sync-sekret-test`; `root:nexus-one-sync` 0640, grupa `SYNC_SEKRET_GID` dołączana do kontenera).
   Sekret jest czytany przy starcie: po `deploy/nexus-one/sekret-sync.sh rotuj` w repozytorium Nexusa `sudo systemctl restart nexus-one@<etap>`.
 - Zdarzenia konta Home (`POST 127.0.0.1:<port Sync>/wewnetrzne/zdarzenia-konta`, nagłówek `X-Nexus-Sekret`; usunięcie konta, dane ponad plan bezpłatny, [Natychmiastowe usunięcie konta Nexus One](../../../docs/adr/0070-immediate-account-erasure.md)
   i [Wygaśnięcie płatności i dane Sync](../../../docs/adr/0071-lapse-of-payment-and-sync-data.md)) mają osobny sekret: kontener Sync montuje kopię pliku Home `sekrety/zdarzenia-sync` spod
