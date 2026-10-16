@@ -183,7 +183,7 @@ def test_bez_parametrow_uklad_serwera(
     """Wartości domyślne to katalogi etapu według deploy/uklad.sh (układ projektu albo poprzedni)
     i konto danaco-nexus; plik środowiska etapu ma nazwę układu (production.env albo produkcja.env)."""
     tresc = SKRYPT.read_text(encoding="utf-8")
-    assert 'USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"' in tresc
+    assert 'USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus-agent}"' in tresc
     projekt = tmp_path / "projekt"
     (projekt / katalog).mkdir(parents=True)
     if katalog.startswith("environments/"):

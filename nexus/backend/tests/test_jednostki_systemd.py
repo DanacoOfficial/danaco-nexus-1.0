@@ -513,7 +513,7 @@ def test_instalacja_renderuje_jednostki_z_wartosci_serwera(tmp_path: Path) -> No
     ("srodowisko", "komunikat"),
     [
         ({"NEXUS_SERWER": "nie-ma-takiego"}, "brak pliku wartości"),
-        ({"NEXUS_KONTO": "inne-konto"}, "NEXUS_UZYTKOWNIK=danaco-nexus, a instalacja ma inne-konto"),
+        ({"NEXUS_KONTO": "inne-konto"}, "NEXUS_UZYTKOWNIK=danaco-nexus-agent, a instalacja ma inne-konto"),
         ({"NEXUS_DANE": "/inne/dane"}, "PRODUKCJA_DANE="),
     ],
 )

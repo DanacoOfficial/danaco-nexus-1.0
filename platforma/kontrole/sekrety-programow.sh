@@ -14,7 +14,7 @@ set -euo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
 PROGRAMY="${1:-/danaco-nexus/danaco-programs}"
-KONTO="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
+KONTO="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus-agent}"
 GITLEAKS="${NEXUS_GITLEAKS:-/danaco-nexus/danaco-programs/bezpieczenstwo/gitleaks}"
 KONFIGURACJA="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/sekrety-programow.gitleaks.toml"
 if [ ! -d "$PROGRAMY" ]; then

@@ -16,7 +16,7 @@ set -euo pipefail
 
 # shellcheck source=deploy/uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
-USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus-agent}"
 PLIK="${NEXUS_VOICE_GOOGLE_KEY_FILE:-$(nexus_sekrety_etapu produkcja)/google-api-key}"
 WZOR='^AIza[A-Za-z0-9_-]{35}$'
 

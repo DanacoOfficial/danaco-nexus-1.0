@@ -14,7 +14,7 @@
 # środowisko, więc podaje się je przez env:  sudo -u <konto> env NEXUS_…=… deploy/zapisz-token.sh
 set -euo pipefail
 
-USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus-agent}"
 PROFIL="${NEXUS_CLAUDE_PROFILE_DIR:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/claude-profil}"
 WZOR='^sk-ant-oat01-[A-Za-z0-9_-]{60,}$'
 KONTO=""

@@ -25,7 +25,7 @@ umask 077
 
 # shellcheck source=deploy/uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
-USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus-agent}"
 # Dawne nazwy parametrów (NEXUS_KONFIGURACJA, NEXUS_PRZEDSIONEK_KONFIGURACJA) działają jako zamienniki.
 KONFIGURACJA="${NEXUS_SEKRETY_PRODUKCJI:-${NEXUS_KONFIGURACJA:-$(nexus_sekrety_etapu produkcja)}}"
 PRZEDSIONEK="${NEXUS_SEKRETY_PRZEDSIONKA-${NEXUS_PRZEDSIONEK_KONFIGURACJA-$(nexus_sekrety_etapu przedsionek)}}"
