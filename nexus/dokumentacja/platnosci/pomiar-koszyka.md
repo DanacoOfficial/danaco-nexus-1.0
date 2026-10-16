@@ -91,7 +91,7 @@ model). Czas: kilka godzin, głównie transkrypcje.
 
    ```bash
    K=/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging
-   sudo -u danaco-nexus $PY narzedzia/pomiar/koszyk.py zbierz --wyniki "$TMPDIR/pomiar-koszyka/wyniki.json" \
+   sudo -u danaco-nexus-agent $PY narzedzia/pomiar/koszyk.py zbierz --wyniki "$TMPDIR/pomiar-koszyka/wyniki.json" \
      --konfiguracja "$K/nexus.env:$K/przedsionek.env" --kurs-usd <kurs NBP z dnia pomiaru> > wyniki.md
    ```
 

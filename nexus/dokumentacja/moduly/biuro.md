@@ -60,8 +60,8 @@ specjalnym przeznaczeniem – Szkice, Wysłane, Kosz; zmodyfikowane UTF-7 dla se
 Konto zapisuje administrator (hasło czytane bez echa, plik 600 tylko dla `danaco-nexus`):
 
 ```bash
-sudo -u danaco-nexus deploy/zapisz-poczte.sh      # zapis produkcja/dane/poczta.json + test logowania IMAP i SMTP
-sudo -u danaco-nexus /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current/.venv/bin/python -m nexus.mail sprawdz   # ponowny test
+sudo -u danaco-nexus-agent deploy/zapisz-poczte.sh      # zapis produkcja/dane/poczta.json + test logowania IMAP i SMTP
+sudo -u danaco-nexus-agent /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current/.venv/bin/python -m nexus.mail sprawdz   # ponowny test
 ```
 
 Format pliku (`NEXUS_POCZTA_CONFIG_FILE`, domyślnie `poczta.json` w katalogu danych):

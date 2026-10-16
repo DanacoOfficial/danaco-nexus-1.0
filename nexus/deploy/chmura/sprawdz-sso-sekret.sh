@@ -9,7 +9,7 @@
 # skrypt porównuje z żądaniem bez nagłówków, zamiast szukać konkretnego adresu.
 #
 # --z-sekretem PLIK dodaje kontrolę dodatnią: z poprawnym sekretem wynik ma się RÓŻNIĆ od a
-# (Nextcloud loguje konto). Plik czyta konto usług (sudo -u danaco-nexus); sekret idzie do curl
+# (Nextcloud loguje konto). Plik czyta konto usług (sudo -u danaco-nexus-agent); sekret idzie do curl
 # przez plik nagłówków 600, nie w argumentach procesu. Kontrola zakłada sesję Nextcloud konta.
 #
 # Użycie: sprawdz-sso-sekret.sh [--adres URL] [--sciezka ŚCIEŻKA] [--konto NAZWA]

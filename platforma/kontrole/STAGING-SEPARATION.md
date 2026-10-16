@@ -86,7 +86,7 @@ na modelach już pobranych.
 ## Cofnięcie
 
 Zatrzymać usługi przedsionka; przywrócić wartości serwera (revert commitu z kroku 2), render i `install`
-jednostek, `daemon-reload`, `systemctl disable danaco-nexus-valkey-staging`; `chown -R danaco-nexus:danaco-nexus`
+jednostek, `daemon-reload`, `systemctl disable danaco-nexus-valkey-staging`; `chown -R danaco-nexus-agent:danaco-nexus`
 katalogów przedsionka; zmienne przedsionka z kopii zapasowej (`sekrety.tar.zst`); start usług. Rola
 `nexus_test_app`, grupa i konto mogą zostać (nieużywane); `jwt_rbac` może zostać włączony.
 

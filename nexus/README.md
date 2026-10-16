@@ -228,7 +228,7 @@ moduły w [`dokumentacja/moduly/`](dokumentacja/moduly/); kompletny wykaz agenta
 ## Wymagania
 
 Produkcja działa na serwerze ns341156 (5.39.69.152) bez Dockera — usługi są instalowane
-natywnie (systemd), jako konto usług `danaco-nexus`:
+natywnie (systemd), jako konto usług `danaco-nexus-agent`:
 
 | Katalog | Zawartość |
 |---|---|
@@ -320,7 +320,7 @@ Kroki administratora po instalacji (skrypty bez parametrów biorą konto i ście
 
 ```bash
 claude setup-token                                   # na każdym koncie Claude właściciela
-sudo -u danaco-nexus deploy/zapisz-token.sh --konto account-1   # wklejenie tokenu (bez echa); tak samo account-2, account-3
+sudo -u danaco-nexus-agent deploy/zapisz-token.sh --konto account-1   # wklejenie tokenu (bez echa); tak samo account-2, account-3
 deploy/nexus-cli.sh doctor --online
 deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-startowe --rodzaj dokumentacja
 deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-wiedza   --rodzaj wiedza

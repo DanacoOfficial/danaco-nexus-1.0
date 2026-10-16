@@ -19,7 +19,7 @@ SPRAWDZ=0
 # z deploy/uklad.sh — ten sam, którego używa reszta skryptów deploy/.
 # shellcheck source=deploy/uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../uklad.sh"
-KONTO=danaco-nexus
+KONTO=danaco-nexus-agent
 KONFIGURACJA="$(nexus_env_etapu przedsionek)"
 PRODUKCJA=("$(nexus_sekrety_etapu produkcja)/nexus.env" "$(nexus_env_etapu produkcja)")
 DANE="$(nexus_dane_etapu przedsionek)"

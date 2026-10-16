@@ -21,7 +21,7 @@
 #
 # Użycie (jako administrator z sudo, z repozytorium):  deploy/instalacja.sh
 # Skrypt jest idempotentny: ponowne uruchomienie aktualizuje zależności i konfigurację.
-#   - konto usług danaco-nexus; plików środowiska i kluczy w katalogu sekretów etapu skrypt nie zakłada
+#   - konto usług danaco-nexus-agent; plików środowiska i kluczy w katalogu sekretów etapu skrypt nie zakłada
 #     (poza qdrant-api-key, qdrant.env, cloud-sso-secret i vapid)
 #     (robi to administrator według .env.example i deploy/wydania/*.env.example);
 #   - jednostki systemd renderowane z szablonów i wartości serwera (platforma/kontrole/wartosci-<serwer>.env)

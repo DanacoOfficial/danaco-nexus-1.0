@@ -482,7 +482,7 @@ W klastrze PostgreSQL Nexusa (port 5433, gniazdo `/danaco-nexus/danaco-projects/
 uniksowe): baza `nexus_one_sync` należąca do roli `nexus_one_sync` (LOGIN, bez uprawnień administracyjnych, hasło
 scram-sha-256). Pozostałe role klastra nie mają do niej dostępu, a rola `nexus_one_sync` — do innych baz.
 Dane połączenia dla zespołu Nexus One: `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-db.env` (`root:root`, 0640;
-`EnvironmentFile=` w jednostce systemd). Katalog gniazda ma prawa 0750 `danaco-nexus:danaco-nexus`, więc proces
+`EnvironmentFile=` w jednostce systemd). Katalog gniazda ma prawa 0750 `danaco-nexus-agent:danaco-nexus`, więc proces
 Sync musi mieć grupę `danaco-nexus`. Skrypt: `deploy/postgres/rola-nexus-one-sync.sql`; wpis w
 `deploy/postgres/pg_hba.conf.szablon` (`local nexus_one_sync nexus_one_sync scram-sha-256`).
 
@@ -549,7 +549,7 @@ ani nie zakłada kont próbnych.
   `/.well-known/assetlinks.json` domeny głównej do API Nexusa (127.0.0.1:8930), tak jak
   `/.well-known/openid-configuration` — zadanie dla platformy; inne domeny aplikacji wymagają tej samej trasy.
   Wpis `pl.danaco.nexusone` dopisuje krok sesji z rootem po wygenerowaniu klucza wydania APK (odcisk klucza wydania i
-  certyfikatu Play App Signing): `sudo -u danaco-nexus deploy/android/dopisz-assetlinks.sh pl.danaco.nexusone <odcisk>
+  certyfikatu Play App Signing): `sudo -u danaco-nexus-agent deploy/android/dopisz-assetlinks.sh pl.danaco.nexusone <odcisk>
   [<odcisk>…]`. Odcisk klucza wydania daje `keytool -list -v -keystore <magazyn>.jks -alias <alias>` (wiersz `SHA256`),
   odcisk Play App Signing — Google Play Console, sekcja podpisywania aplikacji. Skrypt waliduje 64 cyfry szesnastkowe,
   zachowuje wpisane wcześniej odciski i zapisuje plik atomowo; wartości nie są wymyślane ani zapisane w repozytorium.

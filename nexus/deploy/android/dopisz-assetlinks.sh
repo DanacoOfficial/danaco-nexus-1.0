@@ -4,7 +4,7 @@
 #   deploy/android/dopisz-assetlinks.sh <pakiet> <odcisk> [<odcisk>...]
 #
 # Przykład (odciski podaje ten, kto je ma — skrypt niczego nie zgaduje):
-#   sudo -u danaco-nexus deploy/android/dopisz-assetlinks.sh pl.danaco.nexusone <klucz wydania APK> <Play App Signing>
+#   sudo -u danaco-nexus-agent deploy/android/dopisz-assetlinks.sh pl.danaco.nexusone <klucz wydania APK> <Play App Signing>
 #
 # Odcisk to 64 cyfry szesnastkowe, z dwukropkami albo bez. Źródła odcisków (keytool):
 #   klucz wydania APK:  keytool -list -v -keystore nexus-one-release.jks -alias <alias>   (wiersz SHA256)
