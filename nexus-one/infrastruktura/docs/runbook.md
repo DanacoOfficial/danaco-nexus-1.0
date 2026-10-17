@@ -19,7 +19,7 @@
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | administrator usług · dyżurny |
 | **Przeznaczenie** | Zbiera polecenia operacyjne, kontrolę zdrowia, typowe zdarzenia, zasady kopii zapasowych i rotacji kluczy usług Nexus One na serwerze danaco-nexus. |
-| **Zakres** | polecenia wydań i stanu stosów, kontrola zdrowia, typowe zdarzenia, brak kopii zapasowych, rotacja kluczy, brama brzegowa |
+| **Zakres** | polecenia wydań i stanu stosów, kontrola zdrowia, typowe zdarzenia, brak kopii zapasowych, rotacja kluczy, serwer brzegowy Caddy |
 | **Poza zakresem** | układ stosu — [Stos etapu i wydania](../deploy/stos/README.md); testy na żywo — [E2E Nexus One](../e2e/README.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Stos etapu i wydania](../deploy/stos/README.md) · [Wdrożenie usług](deployment.md) · [E2E Nexus One](../e2e/README.md) · [Natychmiastowe usunięcie konta Nexus One](../../docs/adr/0070-immediate-account-erasure.md) |
@@ -35,7 +35,7 @@
 3. [Typowe zdarzenia](#3-typowe-zdarzenia)
 4. [Brak kopii zapasowych](#4-brak-kopii-zapasowych)
 5. [Rotacja kluczy](#5-rotacja-kluczy)
-6. [Brama brzegowa](#6-brama-brzegowa)
+6. [Serwer brzegowy Caddy](#6-serwer-brzegowy-caddy)
 
 ---
 
@@ -45,7 +45,7 @@ Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.
 
 | Zadanie | Polecenie |
 |---|---|
-| nowa wersja (bramka, obrazy) | `repozytorium/wydania/zbuduj.sh nexus-one` |
+| nowa wersja (kontrola, obrazy) | `repozytorium/wydania/zbuduj.sh nexus-one` |
 | przedsionek, potem produkcja | `sudo repozytorium/wydania/wypchnij.sh nexus-one przedsionek`, po teście `… produkcja` |
 | cofnięcie produkcji | `sudo repozytorium/wydania/cofnij.sh nexus-one [N]` |
 | co gdzie stoi | `repozytorium/wydania/wersje.sh nexus-one` |
@@ -94,7 +94,7 @@ Nexus One nie wprowadza własnych kopii zapasowych, testów odtwarzania ani cel�
 
 ---
 
-## 6. Brama brzegowa
+## 6. Serwer brzegowy Caddy
 
 TLS i nagłówki zapewnia Caddy Nexusa ([Decyzje właściciela z 30.09.2026](../../docs/adr/0040-owner-decisions-2026-09-30.md)); Nexus One nie ma własnego proxy.
 

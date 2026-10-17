@@ -91,7 +91,7 @@ zestaw wartości (migracja `0005_plany_nexus_home.sql`, dawne `plus`, `pro`, `bu
 ([Wygaśnięcie płatności i dane Sync](../../docs/adr/0071-lapse-of-payment-and-sync-data.md)).
 
 Zdarzenia konta Home (`POST /wewnetrzne/zdarzenia-konta`, nagłówek `X-Nexus-Sekret`): `konto_usuniete` robi to samo (204), `dane_ponad_plan_do_usuniecia` odpowiada 200 `{ "wykonano": false }`. Trasa jest wewnętrzna
-(brama: 404).
+(serwer Caddy: 404).
 
 ---
 

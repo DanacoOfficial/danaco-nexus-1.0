@@ -15,7 +15,7 @@
 Testy zachowania, ARIA, klawiatury i formularzy komponentów Lit w Chromium (Vitest browser mode z Playwright).
 
 ## Kto korzysta
-Dewelopersi systemu projektowego i bramka wydań.
+Dewelopersi systemu projektowego i kontrola wydań.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

@@ -47,7 +47,7 @@ OIDC pod tymi samymi adresami jest Nexus Home ([Konta wyłącznie w Nexus Home](
 | Powrót klientów | `nexus-one-desktop` do `/oauth/nexus-one/callback`; `nexus-one-android` do `/oauth/nexus-one/android` |
 | Zasoby z tokenem Bearer (bez hasła Basic) | `GET /api/nexus-one/uprawnienia`; `/api/conversations*`; `/api/runs/{id}` i `/api/runs/{id}/events` (SSE: `run.started`, `text.delta`, `run.completed`); `/api/cloud/*` |
 | Pozostałe `/api/*` | wymagają hasła przedsionka |
-| Usługi Nexus One na przedsionku (od 2026-10-07) | `/nexus-one2/konto/*` na `127.0.0.1:8980`, `/nexus-one2/sync/*` na `8981`, `/nexus-one2/update/*` na `8982` (stos `nexus-one@przedsionek`, bez hasła Basic, bez kompresji; `/wewnetrzne/*` zwraca 404); dawny tor `/nexus-one/*` (porty 8970 i 8971) usunięto, a brama zwraca 404 |
+| Usługi Nexus One na przedsionku (od 2026-10-07) | `/nexus-one2/konto/*` na `127.0.0.1:8980`, `/nexus-one2/sync/*` na `8981`, `/nexus-one2/update/*` na `8982` (stos `nexus-one@przedsionek`, bez hasła Basic, bez kompresji; `/wewnetrzne/*` zwraca 404); dawny tor `/nexus-one/*` (porty 8970 i 8971) usunięto, a serwer Caddy zwraca 404 |
 | Token dostępu | `aud` równe `["nexus-api","nexus-one-sync"]`, ważność 15 minut; z `resource=nexus-one-sync` `aud` równe `nexus-one-sync` i `scope` równy `nexus.sync` |
 | Usunięcie konta | Home woła `POST http://127.0.0.1:8981/wewnetrzne/konta/<sub>/usun` z nagłówkiem `X-Nexus-One-Sekret` ([Natychmiastowe usunięcie konta Nexus One](../adr/0070-immediate-account-erasure.md)) |
 | Konto bez planu płatnego | `nexus_active=false` i odpowiedź 402 `{"kod":"wymagana_usluga_nexus"}` na rozmowach i w plikach |

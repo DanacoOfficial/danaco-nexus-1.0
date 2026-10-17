@@ -22,7 +22,7 @@
 | **Zakres** | pakiety Linux, instalator Windows, Windows ARM64, Linux arm64, macOS, Android, nowa wersja Chromium, instalator MSI |
 | **Poza zakresem** | publikacja wydań na etapy — [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md); decyzje o platformach — [Platformy i formaty pierwszego wydania](../../docs/adr/0057-first-release-platforms.md) |
 | **Dokument nadrzędny** | [Przeglądarka Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Bramka wydań](../../infrastruktura/docs/bramka-wydan.md) · [Budowa, podpis i notaryzacja na macOS](../../docs/adr/0056-macos-build-and-signing.md) · [Automatyczne aktualizacje na Windows](../../docs/adr/0050-windows-auto-update.md) · [Plan wersji Android](../../docs/android-plan.md) · [Blokady](../../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Kontrola wydań](../../infrastruktura/docs/kontrola-wydan.md) · [Budowa, podpis i notaryzacja na macOS](../../docs/adr/0056-macos-build-and-signing.md) · [Automatyczne aktualizacje na Windows](../../docs/adr/0050-windows-auto-update.md) · [Plan wersji Android](../../docs/android-plan.md) · [Blokady](../../BLOCKERS.md) |
 | **Źródła normatywne** | `przegladarka/scripts/package.sh` · `przegladarka/scripts/package-windows.sh` · `przegladarka/scripts/package-macos.sh` · `przegladarka/scripts/package-android.sh` · `przegladarka/scripts/sign-windows.sh` |
 | **Zasada nadrzędna** | Wersja pakietu wynika z wersji Chromium i numeru wydania Nexus, a każdy instalator Windows ma wyższą wersję niż zainstalowana. |
 

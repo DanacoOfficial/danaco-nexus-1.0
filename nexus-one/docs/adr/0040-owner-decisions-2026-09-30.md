@@ -23,7 +23,7 @@
 | **Zakres** | platformy, hosting usług, ochrona, klucze kryptograficzne, zakres Androida, konta, skutki dla macOS i Androida |
 | **Poza zakresem** | konta — [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md) i [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md); ochrona — [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Usługi na przedsionku Danaco Nexus](0046-nexus-one2-staging-services.md) · [Wydania Nexus One przez lokalną bramkę skryptów wydań](0074-releases-through-the-local-gate.md) · [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md) · [Android — plan](../android-plan.md) |
+| **Dokumenty powiązane** | [Usługi na przedsionku Danaco Nexus](0046-nexus-one2-staging-services.md) · [Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md) · [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md) · [Android — plan](../android-plan.md) |
 | **Źródła normatywne** | `infrastruktura/deploy/stos/` · `przegladarka/build/args/` · `przegladarka/browser/android/` |
 | **Zasada nadrzędna** | Usługi Nexus One działają na serwerze Danaco Nexus przez Docker Compose i skrypty wydań, bez Helm i Terraform. |
 
@@ -41,7 +41,7 @@
 | Numer | Obszar | Decyzja |
 |---|---|---|
 | 1 | Platformy pierwszego wydania | Linux, Windows, macOS i Android; zawężone decyzją z 12.10.2026 do Windows x64 i Androida ([Platformy i formaty pierwszego wydania](0057-first-release-platforms.md)) |
-| 2 | Hosting usług | serwer `danaco-nexus` jak usługi Danaco Nexus: jednostki systemd, brama Caddy, wspólne PostgreSQL 18 i Valkey; od 2026-10-12 bez Helm i Terraform, wdrożenie przez stos Docker Compose (`infrastruktura/deploy/stos`) i skrypty wydań; usunięcie warstwy Helm i Terraform jest zgodne z decyzją |
+| 2 | Hosting usług | serwer `danaco-nexus` jak usługi Danaco Nexus: jednostki systemd, serwer Caddy, wspólne PostgreSQL 18 i Valkey; od 2026-10-12 bez Helm i Terraform, wdrożenie przez stos Docker Compose (`infrastruktura/deploy/stos`) i skrypty wydań; usunięcie warstwy Helm i Terraform jest zgodne z decyzją |
 | 3 | Ochrona przed złośliwymi stronami | otwarte listy zagrożeń domyślnie, Google Safe Browsing jako wybór użytkownika, uzupełnienie [Brak kluczy Google API i usług Google](0010-no-google-services.md) |
 | 4 | Klucze kryptograficzne | klucz CUP serwera aktualizacji i klucz OpenPGP repozytoriów apt i dnf generowane na `danaco-nexus` |
 | 5 | Android | zakres „rdzeń i usługi”: przeglądarka z marką, `nexus://`, logowanie kontem, Sync, dostęp do plików i asystenta; bez panelu bocznego i przestrzeni roboczych wersji komputerowej; dystrybucja przez Google Play i własny APK |

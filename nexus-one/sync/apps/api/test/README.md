@@ -17,7 +17,7 @@ Testy jednostkowe i integracyjne fasady konta i serwera Sync; integracyjne używ
 
 ## Kto korzysta
 
-Dewelopersi usług konta i Sync oraz bramka wydań (próg pokrycia 95%).
+Dewelopersi usług konta i Sync oraz kontrola wydań (próg pokrycia 95%).
 
 ## Wykaz
 

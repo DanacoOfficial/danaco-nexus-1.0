@@ -49,7 +49,7 @@
 | Błędy | `application/problem+json` (RFC 9457): `type`, `title`, `status`, `detail`, `instance`, `code`, `traceId`; punkty OAuth odpowiadają błędami RFC 6749 (`error`, `error_description`) |
 | Limity | limity żądań na punkt (Valkey), nagłówek `Retry-After` przy 429 |
 | Czas | ISO 8601 UTC |
-| Trasy wewnętrzne | `/wewnetrzne/*` dostępne tylko z pętli zwrotnej; brama zwraca 404 z zewnątrz |
+| Trasy wewnętrzne | `/wewnetrzne/*` dostępne tylko z pętli zwrotnej; serwer Caddy zwraca 404 z zewnątrz |
 
 ---
 
@@ -101,7 +101,7 @@
 | `GET /healthz` | stan |
 | `GET /protection/hosts.txt` | lista zagrożeń (ETag; 503 bez listy) |
 | `POST /protection/report` | zgłoszenie błędnie wpisanego hosta (tylko host zablokowany według bieżącej listy; inny host dostaje 422) |
-| `GET /repo/*`, `HEAD /repo/*` | pliki katalogu wydań: repozytoria pakietów apt i dnf, archiwa, instalatory Windows, plik APK Androida, katalog pobrań `wydania.json` (tylko pliki z katalogu repozytorium; pojedynczy zakres bajtów `Range`); do wydania Linuksa brama odpowiada 404 na ścieżki Linuksa ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../adr/0078-package-repository-not-public.md)) |
+| `GET /repo/*`, `HEAD /repo/*` | pliki katalogu wydań: repozytoria pakietów apt i dnf, archiwa, instalatory Windows, plik APK Androida, katalog pobrań `wydania.json` (tylko pliki z katalogu repozytorium; pojedynczy zakres bajtów `Range`); do wydania Linuksa serwer Caddy odpowiada 404 na ścieżki Linuksa ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../adr/0078-package-repository-not-public.md)) |
 
 ---
 

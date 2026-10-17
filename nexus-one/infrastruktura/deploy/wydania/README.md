@@ -12,11 +12,11 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Plik `aplikacja.sh` dostarcza wspólnym skryptom `repozytorium/wydania` kroki specyficzne dla Nexus One: bramkę (lint, typy, testy, kontrola skryptów i plików compose), budowę obrazów, kontrole etapu, test dymny
-i sprzątanie obrazów ([Wydania Nexus One przez lokalną bramkę skryptów wydań](../../../docs/adr/0074-releases-through-the-local-gate.md)).
+Plik `aplikacja.sh` dostarcza wspólnym skryptom `repozytorium/wydania` kroki specyficzne dla Nexus One: kontrolę (lint, typy, testy, kontrola skryptów i plików compose), budowę obrazów, kontrole etapu, test dymny
+i sprzątanie obrazów ([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../docs/adr/0074-releases-through-the-local-gate.md)).
 
 ## Kto korzysta
-Wspólne skrypty wydań (`zbuduj.sh`, `wypchnij.sh`, `cofnij.sh`, `dym.sh`, `sprzataj.sh`); autor zmian bramki. Opis kroków: [Bramka wydań](../../docs/bramka-wydan.md).
+Wspólne skrypty wydań (`zbuduj.sh`, `wypchnij.sh`, `cofnij.sh`, `dym.sh`, `sprzataj.sh`); autor zmian kontroli. Opis kroków: [Kontrola wydań](../../docs/kontrola-wydan.md).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

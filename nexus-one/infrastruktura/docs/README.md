@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Dokumenty operacyjne usług Nexus One: wymagania wdrożenia, polecenia i zdarzenia dyżurne oraz opis bramki wydań.
+Dokumenty operacyjne usług Nexus One: wymagania wdrożenia, polecenia i zdarzenia dyżurne oraz opis kontroli wydań.
 
 ## Kto korzysta
 Administrator usług, dyżurny i wydawca przeglądarki.
@@ -23,7 +23,7 @@ Administrator usług, dyżurny i wydawca przeglądarki.
 | `README.md` | ten wykaz | człowiek | tak |
 | `deployment.md` | [Wdrożenie usług](deployment.md): wymagania, monitoring, aktualizacja i wycofanie | człowiek | tak |
 | `runbook.md` | [Runbook usług](runbook.md): polecenia, kontrola zdrowia, zdarzenia, rotacja kluczy | człowiek | tak |
-| `bramka-wydan.md` | [Bramka wydań](bramka-wydan.md): kroki bramki, maszyny budujące, sekrety podpisu | człowiek | tak |
+| `kontrola-wydan.md` | [Kontrola wydań](kontrola-wydan.md): kroki kontroli, maszyny budujące, sekrety podpisu | człowiek | tak |
 
 ## Sprzątanie
 Katalog zawiera tylko dokumenty; nieaktualne usuwa się razem z odsyłaczami do nich.

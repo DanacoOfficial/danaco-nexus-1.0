@@ -61,7 +61,7 @@ w emulatorach DOM dają fałszywe wyniki: `attachInternals()` w happy-dom 20.14 
 ## 3. Konsekwencje
 
 - Testy komponentów odzwierciedlają zachowanie w Chromium.
-- Testy komponentów wymagają przeglądarki: bramka wydań i środowisko lokalne instalują Chromium przez `playwright install --with-deps chromium`.
+- Testy komponentów wymagają przeglądarki: kontrola wydań i środowisko lokalne instalują Chromium przez `playwright install --with-deps chromium`.
 
 ---
 

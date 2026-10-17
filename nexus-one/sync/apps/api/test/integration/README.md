@@ -17,7 +17,7 @@ Testy z prawdziwą bazą PostgreSQL i Valkey w kontenerach oraz atrapą Nexus Ho
 
 ## Kto korzysta
 
-Dewelopersi usług konta i Sync oraz bramka wydań.
+Dewelopersi usług konta i Sync oraz kontrola wydań.
 
 ## Wykaz
 

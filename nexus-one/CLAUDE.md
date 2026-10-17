@@ -66,7 +66,7 @@ Stan produktu, z którym ma się zgadzać każdy dokument i każda zmiana:
 
 - Chromium w wersji 156.0.8078.25 ([Przejście na Chromium 156.0.8078.25](docs/adr/0073-chromium-156.md)).
 - Konto przeglądarki to konto Nexus Home z adresem `@nexus.mail.pl`; rejestracja odbywa się w Nexus Home ([Konto przeglądarki to konto Nexus Home z adresem @nexus.mail.pl](docs/adr/0072-browser-account-is-the-home-account.md)).
-- Wydania przechodzą przez lokalną bramkę skryptów wydań, bez GitHub Actions i bez release-please ([Wydania przez lokalną bramkę skryptów wydań, bez GitHub Actions](docs/adr/0074-releases-through-the-local-gate.md)).
+- Wydania przechodzą przez lokalną kontrolę skryptów wydań, bez GitHub Actions i bez release-please ([Wydania przez lokalną kontrolę skryptów wydań, bez GitHub Actions](docs/adr/0074-releases-through-the-local-gate.md)).
 - Linux dostaje `.deb`, `.rpm` i `.tar.xz`; formatu AppImage nie ma ([Brak formatu AppImage](docs/adr/0052-no-appimage.md)).
 - Zasady Windows czytane z `HKLM\Software\Policies\Danaco\NexusOne` ([Własny klucz zasad Windows Software\Policies\Danaco\NexusOne](docs/adr/0075-own-windows-policy-key.md)).
 
@@ -80,7 +80,7 @@ Stan produktu, z którym ma się zgadzać każdy dokument i każda zmiana:
 - Identyfikatory modułu asystenta AI: `assistant` ([Identyfikatory techniczne asystenta](docs/adr/0009-assistant-naming.md)); nazwa marketingowa tylko w zasobach tekstowych.
 - Błędy HTTP: RFC 9457 Problem Details; logi JSON (pino); OpenTelemetry.
 - Konfiguracja przez zmienne środowiskowe walidowane schematem przy starcie; sekrety nigdy w repozytorium.
-- Pokrycie co najmniej 95% linii i gałęzi, egzekwowane w konfiguracji testów i w lokalnej bramce wydań (bez GitHub Actions, [Wydania przez lokalną bramkę skryptów wydań, bez GitHub Actions](docs/adr/0074-releases-through-the-local-gate.md)).
+- Pokrycie co najmniej 95% linii i gałęzi, egzekwowane w konfiguracji testów i w lokalnej kontroli wydań (bez GitHub Actions, [Wydania przez lokalną kontrolę skryptów wydań, bez GitHub Actions](docs/adr/0074-releases-through-the-local-gate.md)).
 - Brak `TODO` i `FIXME` w kodzie własnym (znaczniki zostają tylko w wygenerowanych klasach `proto/generated`).
 - Dokumentacja według standardu Danaco: README w każdym katalogu (Cel, Kto korzysta, Wykaz, Sprzątanie), metryka produktowa i metryka dokumentu, bez kodów wymyślonych (rzeczy nazywa się nazwą, decyzje odsyłaczem do dokumentu decyzji).
 

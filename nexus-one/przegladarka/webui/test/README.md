@@ -17,7 +17,7 @@ Testy Vitest w Chromium (z kontrolą axe) stron i modułów WebUI; próg pokryci
 
 ## Kto korzysta
 
-Dewelopersi stron WebUI i bramka wydań (`pnpm -C webui test`).
+Dewelopersi stron WebUI i kontrola wydań (`pnpm -C webui test`).
 
 ## Wykaz
 

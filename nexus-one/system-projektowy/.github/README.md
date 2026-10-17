@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Szablony zgłoszeń i opisu zmiany, właściciele kodu dla GitHub oraz konfiguracja Dependabot. Przepływów GitHub Actions nie ma ([Wydania Nexus One przez lokalną bramkę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md)).
+Szablony zgłoszeń i opisu zmiany, właściciele kodu dla GitHub oraz konfiguracja Dependabot. Przepływów GitHub Actions nie ma ([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md)).
 
 ## Kto korzysta
 Autorzy zgłoszeń i zmian, recenzenci oraz GitHub Dependabot.

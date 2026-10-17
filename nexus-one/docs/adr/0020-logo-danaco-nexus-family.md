@@ -1,4 +1,4 @@
-# Nexus One — Znak w rodzinie Danaco Nexus: kierunek „Brama” (zastąpiony)
+# Nexus One — Znak w rodzinie Danaco Nexus: kierunek „Okno” (zastąpiony)
 
 | | |
 |---|---|
@@ -15,7 +15,7 @@
 
 | | |
 |---|---|
-| **Tytuł** | Znak w rodzinie Danaco Nexus: kierunek „Brama” (zastąpiony) |
+| **Tytuł** | Znak w rodzinie Danaco Nexus: kierunek „Okno” (zastąpiony) |
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Status decyzji** | Zastąpiona przez [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md) (2026-10-01); sama zastąpiła [Kierunek znaku „Ciągła N”](0017-logo-direction.md) |
 | **Odbiorcy** | projektant · osoba odpowiedzialna za markę |
@@ -70,14 +70,14 @@ W napisie „nexus one” rolę marki parasolowej pełni „nexus” (ekosystem:
 |---|---|---|---|
 | 1 | Jedna noga | łuk rodzica z jedną (prawą) nogą | „One” to jedna noga zamiast dwóch |
 | 2 | Otwarta orbita | łuk 302° wokół punktu, przerwa od północnego wschodu | sieć wokół użytkownika |
-| 3 | Brama | łuk rodzica domknięty podstawą, punkt w środku łuku | okno i brama do sieci; ta sama konstrukcja co rodzic |
+| 3 | Okno | łuk rodzica domknięty podstawą, punkt w środku łuku | okno i wejście do sieci; ta sama konstrukcja co rodzic |
 | 4 | Pierścień | pełny pierścień z punktem | centrum i zasięg |
 
 ---
 
 ## 4. Ocena (skala 1–5)
 
-| Kryterium (waga) | 1 Jedna noga | 2 Otwarta orbita | 3 Brama | 4 Pierścień |
+| Kryterium (waga) | 1 Jedna noga | 2 Otwarta orbita | 3 Okno | 4 Pierścień |
 |---|---|---|---|---|
 | Rozpoznawalność w 16 px (0,30) | 3 — czyta się jak „a” albo „9” | 4 — pierścień czytelny, przerwa zanika | 5 — zwarta sylwetka, otwór i punkt widoczne | 4 |
 | Monochrom (0,20) | 5 | 5 | 5 | 5 |
@@ -90,7 +90,7 @@ W napisie „nexus one” rolę marki parasolowej pełni „nexus” (ekosystem:
 
 ## 5. Decyzja i skutki
 
-Wybrano kierunek 3 „Brama”. Znak różni się od rodzica jednym elementem (podstawa domykająca nogi), więc w każdym rozmiarze
+Wybrano kierunek 3 „Okno”. Znak różni się od rodzica jednym elementem (podstawa domykająca nogi), więc w każdym rozmiarze
 jest odrębny, a należy do tej samej rodziny. Źródła SVG są generowane z geometrii (`pnpm -C packages/brand build`,
 plik `draw.ts`); ręczna edycja SVG jest niedozwolona.
 
@@ -109,7 +109,7 @@ zatwierdzony wyłącznie dla znaku Nexusa.
 
 ---
 
-*Koniec dokumentu. Znak w rodzinie Danaco Nexus: kierunek „Brama” (zastąpiony) — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Znak w rodzinie Danaco Nexus: kierunek „Okno” (zastąpiony) — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

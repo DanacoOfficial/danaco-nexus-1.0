@@ -81,7 +81,7 @@ na krzywe) i `lockup.svg`. Pozostałe zasoby generuje `pnpm -C packages/brand bu
 
 ## 5. Co zastąpiło decyzję
 
-Znak z tego dokumentu nie miał żadnej cechy znaku rodzica Danaco Nexus, więc zastąpiono go kierunkiem „Brama”
+Znak z tego dokumentu nie miał żadnej cechy znaku rodzica Danaco Nexus, więc zastąpiono go kierunkiem „Okno”
 ([Znak Nexus One w rodzinie Danaco Nexus](0020-logo-danaco-nexus-family.md)). Obecny znak i paletę wskazuje
 [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md).
 

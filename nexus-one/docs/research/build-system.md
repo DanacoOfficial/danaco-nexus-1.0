@@ -20,7 +20,7 @@
 | **Odbiorcy** | deweloper · wydawca przeglądarki |
 | **Przeznaczenie** | Zbiera elementy systemu budowy Chromium, na których opiera się nakładka, i warianty budowy Nexus. |
 | **Zakres** | elementy systemu budowy, pliki argumentów wariantów Nexus, obserwacje z hosta |
-| **Poza zakresem** | procedura wydania — [Bramka wydań](../../infrastruktura/docs/bramka-wydan.md) |
+| **Poza zakresem** | procedura wydania — [Kontrola wydań](../../infrastruktura/docs/kontrola-wydan.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Środowisko budujące i przypięta wersja Chromium](environment.md) · [Model nakładki na Chromium](../adr/0001-chromium-overlay-model.md) · [Pakowanie](../../przegladarka/docs/packaging.md) |
 | **Źródła normatywne** | `przegladarka/build/args/` · `przegladarka/scripts/build.sh` · `przegladarka/scripts/env.sh` |

@@ -1,4 +1,4 @@
-# Nexus One — Bramka wydań
+# Nexus One — Kontrola wydań
 
 | | |
 |---|---|
@@ -15,23 +15,23 @@
 
 | | |
 |---|---|
-| **Tytuł** | Bramka wydań |
+| **Tytuł** | Kontrola wydań |
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Odbiorcy** | wydawca przeglądarki · administrator serwera budującego · deweloper |
-| **Przeznaczenie** | Opisuje lokalną bramkę skryptów wydań, przez którą przechodzi wydanie Nexus One, jej zakres, część Chromium poza bramką, maszyny budujące i sekrety podpisu. |
-| **Zakres** | kroki bramki, część sprawdzana na maszynach budujących, maszyny budujące, sekrety podpisu |
-| **Poza zakresem** | decyzja o braku GitHub Actions — [Wydania Nexus One przez lokalną bramkę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md); stos i wersje — [Stos etapu i wydania](../deploy/stos/README.md) |
+| **Przeznaczenie** | Opisuje lokalną kontrolę skryptów wydań, przez którą przechodzi wydanie Nexus One, jej zakres, część Chromium poza kontrolą, maszyny budujące i sekrety podpisu. |
+| **Zakres** | kroki kontroli, część sprawdzana na maszynach budujących, maszyny budujące, sekrety podpisu |
+| **Poza zakresem** | decyzja o braku GitHub Actions — [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md); stos i wersje — [Stos etapu i wydania](../deploy/stos/README.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Wydania Nexus One przez lokalną bramkę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md) · [Stos etapu i wydania](../deploy/stos/README.md) · [Stan weryfikacji](../../docs/validation/gates.md) · [Blokady](../../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md) · [Stos etapu i wydania](../deploy/stos/README.md) · [Stan weryfikacji](../../docs/validation/gates.md) · [Blokady](../../BLOCKERS.md) |
 | **Źródła normatywne** | `infrastruktura/deploy/wydania/aplikacja.sh` · wspólne skrypty wydań repozytorium głównego (`repozytorium/wydania`, `wydania/nexus-one.conf`, `zbuduj.sh nexus-one`) |
-| **Zasada nadrzędna** | Nexus One nie używa GitHub Actions ani innego CI w chmurze; wydanie przechodzi przez bramkę lokalną, a Chromium sprawdzają maszyny budujące. |
+| **Zasada nadrzędna** | Nexus One nie używa GitHub Actions ani innego CI w chmurze; wydanie przechodzi przez kontrolę lokalną, a Chromium sprawdzają maszyny budujące. |
 
 ---
 
 ## Spis treści
 
 1. [Decyzja](#1-decyzja)
-2. [Co sprawdza bramka](#2-co-sprawdza-bramka)
+2. [Co sprawdza kontrola](#2-co-sprawdza-kontrola)
 3. [Maszyny budujące Chromium](#3-maszyny-budujące-chromium)
 4. [Sekrety podpisu](#4-sekrety-podpisu)
 
@@ -40,13 +40,13 @@
 ## 1. Decyzja
 
 Właściciel zdecydował (2026-10-12), że Nexus One nie używa GitHub Actions ani innego CI w chmurze
-([Wydania Nexus One przez lokalną bramkę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md)). Wydania przechodzą przez lokalną bramkę skryptów wydań repozytorium głównego
+([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md)). Wydania przechodzą przez lokalną kontrolę skryptów wydań repozytorium głównego
 (`repozytorium/wydania`, konfiguracja `wydania/nexus-one.conf`, polecenie `zbuduj.sh nexus-one`). Przepływy CI usunięto 2026-10-07 (commit `8aaa239`); w repozytorium nie ma katalogów
 `.github/workflows`, a Dependabot pilnuje tylko pakietów npm.
 
 ---
 
-## 2. Co sprawdza bramka
+## 2. Co sprawdza kontrola
 
 Kroki w `infrastruktura/deploy/wydania/aplikacja.sh` (`zbuduj_aplikacji`), bez pomijania kroku przy braku programu:
 
@@ -57,7 +57,7 @@ Kroki w `infrastruktura/deploy/wydania/aplikacja.sh` (`zbuduj_aplikacji`), bez p
 | skrypty wdrożenia | `shellcheck`, `shfmt`; składnia testu dymnego; `docker compose config` obu etapów |
 | obrazy | `nexus-account-api` i `nexus-update-server` oznaczone nazwą wydania |
 
-Bramka nie buduje i nie testuje Chromium: `nexus_unittests`, `browser_tests`, `interactive_ui_tests`, kontrolę łatek (`przegladarka/scripts/export-patches.sh --check`,
+Kontrola nie buduje i nie testuje Chromium: `nexus_unittests`, `browser_tests`, `interactive_ui_tests`, kontrolę łatek (`przegladarka/scripts/export-patches.sh --check`,
 `update-chromium.py conflicts`) i pakowanie (`package.sh`, `package-windows.sh`) wykonuje się na maszynach budujących (rozdz. 3), a wynik trafia do [Stan weryfikacji](../../docs/validation/gates.md).
 
 ---
@@ -84,7 +84,7 @@ notaryzacja) wymaga konta Apple i maszyny macOS ([Blokady](../../BLOCKERS.md)). 
 
 ---
 
-*Koniec dokumentu. Bramka wydań — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Kontrola wydań — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

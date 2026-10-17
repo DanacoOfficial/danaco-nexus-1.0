@@ -15,7 +15,7 @@
 Testy kontrastu w czterech motywach, rendererów i wyjść budowy (w tym kompilacji nagłówka C++).
 
 ## Kto korzysta
-Dewelopersi systemu projektowego i bramka wydań.
+Dewelopersi systemu projektowego i kontrola wydań.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

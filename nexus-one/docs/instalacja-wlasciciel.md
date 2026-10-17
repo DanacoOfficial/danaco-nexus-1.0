@@ -61,8 +61,8 @@
 
 ## 2. Linux (Debian, Ubuntu)
 
-Linux nie należy do pierwszego wydania, a repozytorium apt i dnf nie jest dostępne publicznie do jego wydania: brama odpowiada 404 na ścieżki Linuksa pod `/nexus-one2/update/repo/`
-([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](adr/0078-package-repository-not-public.md)); polecenia poniżej zadziałają po wydaniu Linuksa i zdjęciu reguły bramy. Pakiety leżą na serwerze.
+Linux nie należy do pierwszego wydania, a repozytorium apt i dnf nie jest dostępne publicznie do jego wydania: serwer Caddy odpowiada 404 na ścieżki Linuksa pod `/nexus-one2/update/repo/`
+([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](adr/0078-package-repository-not-public.md)); polecenia poniżej zadziałają po wydaniu Linuksa i zdjęciu reguły serwera Caddy. Pakiety leżą na serwerze.
 Repozytorium apt podpisane kluczem pakietów Nexus One:
 
 ```bash

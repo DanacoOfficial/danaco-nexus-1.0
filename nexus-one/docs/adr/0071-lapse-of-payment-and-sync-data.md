@@ -87,8 +87,8 @@ schemat `account-events.ts`).
 Home traktuje kody 400, 404, 410 i 422 jako odmowę trwałą (kończy ponawianie), a kody 401 i 403 jako błąd sekretu do ponowienia, dlatego
 odbiornik nie sprawdza formatu pól, których nie używa (na przykład `czas`), i odpowiada 422 tylko na treść łamiącą umowę.
 
-Trasa jest wewnętrzna: brama odpowiada 404 na `/nexus-one2/konto/wewnetrzne/*` i `/nexus-one2/sync/wewnetrzne/*` (`platforma/caddy/00-nexus-wspolne.caddy`),
-więc adres dla Home to pętla zwrotna serwera Sync (`NEXUS_HOME_SYNC_URL`, port Sync stosu). Brama usuwa dziś z żądań tylko nagłówek
+Trasa jest wewnętrzna: serwer Caddy odpowiada 404 na `/nexus-one2/konto/wewnetrzne/*` i `/nexus-one2/sync/wewnetrzne/*` (`platforma/caddy/00-nexus-wspolne.caddy`),
+więc adres dla Home to pętla zwrotna serwera Sync (`NEXUS_HOME_SYNC_URL`, port Sync stosu). Serwer Caddy usuwa dziś z żądań tylko nagłówek
 `X-Nexus-One-Sekret`; usunięcie także `X-Nexus-Sekret` jest zadaniem zespołu platformy (obrona w głąb, bo trasa i tak jest zablokowana).
 
 ---
@@ -97,7 +97,7 @@ więc adres dla Home to pętla zwrotna serwera Sync (`NEXUS_HOME_SYNC_URL`, port
 
 - Umowa zdarzeń powinna wymieniać Nexus One Sync jako odbiorcę „bez skutku”, a pliki w Nexusie jako dane usuwane po 30 dniach.
 - Reguła „w przeglądarce działają tylko aktywne plany płatne” pozostaje czytana jak w [Dostęp do Sync a plan płatny](0062-access-plan-and-leftover-account-tables.md):
-  bramką planu jest kod 402 w API Nexusa, a nie dostęp do Sync.
+  kontrolą planu jest kod 402 w API Nexusa, a nie dostęp do Sync.
 - Właściciel potwierdza, że dane Sync na planie bezpłatnym zostają także po 30 dniach braku opłaty.
 
 ---

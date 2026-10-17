@@ -113,7 +113,7 @@ Google wymagają zmian w istniejących plikach.
 
 Budowa na czystym katalogu (`scripts/sync.sh`, `scripts/apply-patches.sh`, `scripts/build.sh linux-x64`) daje
 uruchamialny plik przeglądarki. Każda łatka nakłada się bez odrzuceń na `CHROMIUM_REVISION`; kontrolę tę wykonuje
-`scripts/update-chromium.py conflicts` oraz bramka wydań opisana w [Bramka wydań](../../infrastruktura/docs/bramka-wydan.md).
+`scripts/update-chromium.py conflicts` oraz kontrola wydań opisana w [Kontrola wydań](../../infrastruktura/docs/kontrola-wydan.md).
 
 ---
 

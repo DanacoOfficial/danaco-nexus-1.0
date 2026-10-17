@@ -23,7 +23,7 @@ Projektanci marki i właściciel przy przeglądzie decyzji o znaku ([Znak Nexus 
 | `README.md` | ten wykaz | człowiek | tak |
 | `1-single-arch.png` | kierunek „Pojedynczy łuk” | generator marki | tak |
 | `2-open-orbit.png` | kierunek „Otwarta orbita” | generator marki | tak |
-| `3-gate.png` | kierunek „Brama” (zastąpiony) | generator marki | tak |
+| `3-gate.png` | kierunek „Okno” (zastąpiony) | generator marki | tak |
 | `4-ring.png` | kierunek „Pierścień” | generator marki | tak |
 
 ## Sprzątanie
