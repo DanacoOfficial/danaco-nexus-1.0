@@ -62,7 +62,7 @@ na telefonie czy rozszerzenie przeglądarki.
 | Pliki | API plików Nexusa ([Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md)) |
 | Konto | konto Nexusa (obecnie Nexus Home, [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md)); przeglądarka dostaje token tego konta |
 | Zostaje po stronie Nexus One | wyłącznie to, co wynika z protokołów Chromium: serwer Sync, punkty OAuth i Gaia, przez które Chromium loguje profil, oraz serwer aktualizacji przeglądarki; wszystkie trzy uwierzytelniają kontem Nexusa i nie przechowują haseł |
-| Usługi wycofane | usługa plików Nexus One (magazyn plików) i usługa asystenta (pośrednik modeli i rozmowy); fasada konta zostaje zredukowana do Sync i punktów OAuth dla Chromium |
+| Usługi wycofane | usługa plików Nexus One (magazyn plików) i usługa asystenta (proxy modeli i rozmowy); fasada konta zostaje zredukowana do Sync i punktów OAuth dla Chromium |
 | Przenikanie | z przeglądarki: „otwórz w Nexusie”, „dodaj do kalendarza”, „zapisz w plikach”; z Nexusa: „otwórz w Nexus One” ([Przenikanie aplikacji Nexus](../integration/przenikanie-aplikacji.md)) |
 
 ---
@@ -73,9 +73,9 @@ na telefonie czy rozszerzenie przeglądarki.
   przeglądarki do API, edycja pliku przez link); zmiany uzgadniano z właścicielem i zespołem Nexusa.
 - Kontrole dla własnych usług plików i asystenta przestały obowiązywać, a testy end-to-end przeszły na usługi Nexusa
   (środowisko testowe: przedsionek `test.danaco-nexus.pl`) ([Stan weryfikacji](../validation/gates.md)).
-- Decyzje o wspólnym pakiecie usług, szyfrowaniu plików, pośredniku modeli i edycji pliku przez link zastąpiono:
+- Decyzje o wspólnym pakiecie usług, szyfrowaniu plików, proxy modeli i edycji pliku przez link zastąpiono:
   [Wspólny pakiet usług](0022-shared-service-kit.md), [Szyfrowanie i skanowanie plików w usłudze Cloud](0024-cloud-storage-encryption-and-scanning.md),
-  [Pośrednik modeli asystenta](0025-assistant-gateway.md), [Edycja pliku przez link udostępnienia](0037-cloud-edit-share-links.md).
+  [Proxy modeli asystenta](0025-assistant-gateway.md), [Edycja pliku przez link udostępnienia](0037-cloud-edit-share-links.md).
 
 ---
 

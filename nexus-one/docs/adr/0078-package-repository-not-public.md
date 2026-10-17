@@ -24,7 +24,7 @@
 | **Poza zakresem** | budowa i publikacja pakietów Linuksa — `infrastruktura/deploy/publish-packages.sh`; konfiguracja serwera Caddy — repozytorium główne (`platforma/caddy`) |
 | **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
 | **Dokumenty powiązane** | [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) · [Brak formatu AppImage](0052-no-appimage.md) · [Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](0077-android-apk-publication.md) · [Usługi na przedsionku i produkcji Danaco Nexus oraz jedno logowanie](0046-nexus-one2-staging-services.md) · [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) |
-| **Źródła normatywne** | `platforma/caddy/00-nexus-wspolne.caddy` (repozytorium główne, gałąź `realizacja-brama`) · `infrastruktura/update-server/src/server.ts` · `infrastruktura/deploy/stos/compose.yaml` |
+| **Źródła normatywne** | `platforma/caddy/00-nexus-wspolne.caddy` (repozytorium główne, gałąź `realizacja-caddy`) · `infrastruktura/update-server/src/server.ts` · `infrastruktura/deploy/stos/compose.yaml` |
 | **Zasada nadrzędna** | Do wydania Linuksa serwer Caddy odpowiada 404 na ścieżki repozytorium apt i dnf oraz archiwum Linuksa; pliki leżą dalej na dysku, a Nexus One nie zmienia swojej konfiguracji. |
 
 ---
@@ -52,7 +52,7 @@ plik APK (`android/<etap>/`) i `wydania.json`, które muszą zostać dostępne.
 
 | Obszar | Rozstrzygnięcie |
 |---|---|
-| Miejsce egzekwowania | serwer Caddy platformy: blok `handle /nexus-one2/update/*` we fragmencie `(danaco-nexus-one2)` pliku `platforma/caddy/00-nexus-wspolne.caddy` repozytorium głównego (gałąź `realizacja-brama`, zainstalowana kopia `/etc/caddy/witryny/00-nexus-wspolne.caddy`) odpowiada 404 na `/nexus-one2/update/repo` oraz na ścieżki `dists`, `pool`, `rpm`, `linux`, `nexus-one.asc` i `nexus-one.repo` pod nim, dla hostów `api.danaco-nexus.pl` i `test.danaco-nexus.pl`; odmowa zapada przed zdjęciem przedrostka i przed serwerem aktualizacji |
+| Miejsce egzekwowania | serwer Caddy platformy: blok `handle /nexus-one2/update/*` we fragmencie `(danaco-nexus-one2)` pliku `platforma/caddy/00-nexus-wspolne.caddy` repozytorium głównego (gałąź `realizacja-caddy`, zainstalowana kopia `/etc/caddy/witryny/00-nexus-wspolne.caddy`) odpowiada 404 na `/nexus-one2/update/repo` oraz na ścieżki `dists`, `pool`, `rpm`, `linux`, `nexus-one.asc` i `nexus-one.repo` pod nim, dla hostów `api.danaco-nexus.pl` i `test.danaco-nexus.pl`; odmowa zapada przed zdjęciem przedrostka i przed serwerem aktualizacji |
 | Co zostaje dostępne | `repo/windows/` (instalatory i pakiety CRX3 aktualizatora), `repo/android/` (plik APK) i `repo/wydania.json` |
 | Nexus One | konfiguracja serwera aktualizacji i stosu bez zmian: jedna reguła w jednym miejscu, żeby wydanie Linuksa nie wymagało zmian w dwóch warstwach; pakiety zostają na dysku (`releases/nexus-one/repo`), żaden plik nie został usunięty |
 | Pakiety i skrypty | `publish-packages.sh` działa jak dotąd i nie jest uruchamiany przy pierwszym wydaniu |

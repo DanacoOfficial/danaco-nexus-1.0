@@ -57,7 +57,7 @@ Nexus najwyżej 7 dni, a łatki bezpieczeństwa najwyżej 48 godzin. Wersja był
 
 Harmonogram: szablony `nexus-one-chromium.service` i `nexus-one-chromium.timer` w `platforma/jednostki/szablony/` repozytorium
 głównego (06:10 i 18:10, dwa razy na dobę; konto bez uprawnień administratora i `OnFailure=` z alarmem). Kod wyjścia 10 jest
-informacją w dzienniku, a kod 11 kończy jednostkę błędem. Szablony czekają w gałęzi `brama-niezawodnosc` na scalenie i nie są
+informacją w dzienniku, a kod 11 kończy jednostkę błędem. Szablony czekają w gałęzi `caddy-niezawodnosc` na scalenie i nie są
 zainstalowane.
 
 ---
