@@ -1,7 +1,7 @@
 """Punkty dla aplikacji: ``/api/dostep/ja`` (token konta) i ``/api/dostep/konta/…`` (klucz aplikacji).
 
 Kluczem aplikacji serwer pyta o konto znane z ``sub`` i rozlicza pracę (kredyty konta). Odpowiedzi
-nie trafiają do pamięci pośredników (``Cache-Control: no-store``).
+nie trafiają do pamięci podręcznej serwerów proxy (``Cache-Control: no-store``).
 """
 
 from __future__ import annotations

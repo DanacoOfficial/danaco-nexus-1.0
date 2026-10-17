@@ -1,4 +1,4 @@
-"""Panel konta: rodzina, organizacja i dane Sync — Home jako pośrednik do Nexusa i serwera Sync."""
+"""Panel konta: rodzina, organizacja i dane Sync — Home jako proxy do Nexusa i serwera Sync."""
 
 from __future__ import annotations
 
