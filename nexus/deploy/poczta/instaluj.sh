@@ -17,7 +17,7 @@
 #     usługi z /danaco-nexus/danaco-services do niego nie należą (decyzja właściciela z 28.09.2026); zastany
 #     wpis poczta.json tylko zgłasza. Polecenia stalwart i stalwart-cli i tak są w UKRYTE
 #     w programy_serwera.py (W3c pkt 7).
-#  2. Konto danaco-mail musi istnieć (zakłada W1). Katalogi /danaco-nexus/danaco-mail/server/{data,logs}
+#  2. Konto danaco-nexus-mail-gateway musi istnieć (zakłada W1). Katalogi /danaco-nexus/danaco-mail/server/{data,logs}
 #     (danaco-poczta, 0700), katalogi sekretów /etc/danaco/secrets/danaco-mail/{,tls,hasla}
 #     (root, 0711) i app/config.json z magazynem (root, 0644).
 #  3. Jednostki danaco-mail-server.service, danaco-mail-cert.path/.service/.timer i danaco-mail-logs-cleanup.
@@ -59,7 +59,7 @@ PROGRAMY=/danaco-nexus/danaco-programs
 STALWART=/danaco-nexus/danaco-mail/server/app
 POCZTA=/danaco-nexus/danaco-mail/server
 SEKRETY=/etc/danaco/secrets/danaco-mail
-KONTO=danaco-mail
+KONTO=danaco-nexus-mail-gateway
 JEDNOSTKI=/etc/systemd/system
 SBIN=/usr/local/sbin
 WWW=/var/www

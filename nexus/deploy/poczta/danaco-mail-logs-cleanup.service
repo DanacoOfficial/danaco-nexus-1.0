@@ -8,8 +8,8 @@ RequiresMountsFor=/danaco-nexus
 
 [Service]
 Type=oneshot
-User=danaco-mail
-Group=danaco-mail
+User=danaco-nexus-mail-gateway
+Group=danaco-nexus-mail-gateway
 NoNewPrivileges=yes
 ProtectSystem=strict
 ReadWritePaths=/danaco-nexus/danaco-mail/server/logs

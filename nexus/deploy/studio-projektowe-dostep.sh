@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dostęp usługi stref środowisk (konto danaco-vm-broker) do projektów klientów etapu, żeby studio projektowe
+# Dostęp usługi stref środowisk (konto danaco-vm-api) do projektów klientów etapu, żeby studio projektowe
 # mogło zamontować wskazany przez Nexusa katalog projektu w piaskownicy tylko do odczytu.
 #
 #   sudo deploy/studio-projektowe-dostep.sh <NEXUS_UZYTKOWNICY_DIR etapu>

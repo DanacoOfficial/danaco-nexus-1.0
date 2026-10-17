@@ -13,8 +13,8 @@ RequiresMountsFor=/danaco-nexus
 
 [Service]
 Type=simple
-User=danaco-mail
-Group=danaco-mail
+User=danaco-nexus-mail-gateway
+Group=danaco-nexus-mail-gateway
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE
 NoNewPrivileges=yes
