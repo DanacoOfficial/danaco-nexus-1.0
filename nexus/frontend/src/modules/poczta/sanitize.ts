@@ -1,7 +1,7 @@
 // Bezpieczne wyświetlanie treści HTML e-maili: DOMPurify (osobna instancja), bez zdalnych obrazów domyślnie.
 //
 // Zdalne obrazy (śledzące piksele) są domyślnie blokowane; po zgodzie użytkownika ładuje je
-// Nexus (pośrednik /api/poczta/obraz), więc nadawca nie poznaje adresu IP ani chwili otwarcia.
+// Nexus (proxy /api/poczta/obraz), więc nadawca nie poznaje adresu IP ani chwili otwarcia.
 // Obrazy osadzone (cid:) wskazują załączniki wiadomości.
 //
 // Dwie warstwy ochrony: ten moduł usuwa każde odwołanie do zasobu zdalnego i liczy je jako
@@ -18,7 +18,7 @@ export interface SanitizeOptions {
   showImages: boolean;
   /** Adres załącznika dla obrazu `cid:…` (null – brak takiego załącznika). */
   cidUrl: (contentId: string) => string | null;
-  /** Adres pośrednika dla zdalnego obrazu. */
+  /** Adres proxy dla zdalnego obrazu. */
   proxyUrl: (url: string) => string;
 }
 
@@ -98,7 +98,7 @@ function usunFunkcjeObrazow(css: string, counter: { blocked: number }): string {
 }
 
 function cleanStyle(style: string, counter: { blocked: number }): string {
-  // Obrazy z CSS nie przechodzą przez pośrednika — zdalne adresy są zawsze usuwane.
+  // Obrazy z CSS nie przechodzą przez proxy — zdalne adresy są zawsze usuwane.
   const tekst = usunFunkcjeObrazow(
     odkodujCss(style).replace(IMPORT, () => {
       counter.blocked += 1;

@@ -25,7 +25,7 @@ kont. Tych ścieżek nie da się odczytać ani wymienić, bo w tej przestrzeni m
 
 Sieci hosta też nie widać: proces dostaje własną, pustą przestrzeń sieciową, więc usługi
 na pętli zwrotnej serwera — API, Qdrant, chmura, API Caddy — są poza zasięgiem. Internet idzie
-wyłącznie przez pośrednika sieci (``posrednik_sieci.Lacze``), tą samą drogą dla procesu CLI
+wyłącznie przez proxy sieci (``proxy_sieci.Lacze``), tą samą drogą dla procesu CLI
 agenta, terminala modułu Kod i ``run_program``. Sieć hosta (``--share-net``) zostaje wyjściem
 awaryjnym dla CLI i terminala (``NEXUS_PIASKOWNICA_SIEC=host``). Polecenia sieciowe w trybie Kod
 ograniczają dodatkowo reguły CLI.
@@ -53,7 +53,7 @@ from typing import TYPE_CHECKING
 from nexus.sciezki_programow import sciezka_programu
 
 if TYPE_CHECKING:
-    from nexus.agent.posrednik_sieci import Lacze
+    from nexus.agent.proxy_sieci import Lacze
 
 logger = logging.getLogger(__name__)
 
@@ -381,7 +381,7 @@ def ustawienia_gradle(katalog: Path) -> None:
     z ``O_NOFOLLOW``: podłożone dowiązanie nie skieruje go poza katalog. Rodzic katalogu
     (pamięć konta albo katalog domowy zadania) zakłada serwer.
     """
-    from nexus.agent.posrednik_sieci import WLASCIWOSCI_JAVY
+    from nexus.agent.proxy_sieci import WLASCIWOSCI_JAVY
 
     katalog.parent.mkdir(parents=True, exist_ok=True)
     rodzic = os.open(katalog.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -836,7 +836,7 @@ def polecenie(
     zapis: tuple[Path, ...],
     odczyt: tuple[Path, ...] = (),
     siec: bool = False,
-    posrednik: Lacze | None = None,
+    proxy: Lacze | None = None,
     srodowisko_procesu: dict[str, str] | None = None,
     pliki: tuple[tuple[Path, Path] | Nakladka, ...] = (),
     katalogi_tylko_odczyt: tuple[tuple[Path, Path], ...] = (),
@@ -852,7 +852,7 @@ def polecenie(
     przekazuje deskryptory w ``pass_fds``; ``odczyt`` to dodatkowe katalogi tylko do odczytu;
     ``siec`` wpuszcza
     proces do sieci hosta — wyłącznie wyjście awaryjne, domyślnie przestrzeń sieciowa jest
-    pusta; ``posrednik`` (``posrednik_sieci.Lacze``) daje internet przez pośrednika: katalog
+    pusta; ``proxy`` (``proxy_sieci.Lacze``) daje internet przez proxy: katalog
     łącza do zapisu, zmienne ``HTTP(S)_PROXY`` i start przekaźnika przed poleceniem — nie łączy
     się z ``siec``; ``srodowisko_procesu`` to komplet zmiennych widocznych w środku — bez niego
     wchodzi sam wykaz z ``srodowisko()``; ``pliki`` to pary (plik albo katalog zapisywalny,
@@ -872,9 +872,9 @@ def polecenie(
     więc zrzut procesu CLI wylądowałby w katalogu projektu razem z tokenem z jego pamięci,
     a miękki limit polecenie agenta podniesie sobie przez ``prlimit --pid``.
     """
-    if siec and posrednik is not None:
+    if siec and proxy is not None:
         # Przekaźnik w sieci hosta zająłby port pętli zwrotnej serwera i niczego by nie chronił.
-        raise ValueError("Sieć hosta i pośrednik sieci wykluczają się.")
+        raise ValueError("Sieć hosta i proxy sieci wykluczają się.")
     args = [
         program,
         "--unshare-all",
@@ -899,7 +899,7 @@ def polecenie(
         f"/run/user/{os.getuid()}",
     ]
     # Domyślnie własna przestrzeń sieciowa bez łącza: pętla zwrotna serwera jest poza zasięgiem,
-    # a internet daje wyłącznie ``posrednik``. Sieć hosta tylko jako wyjście awaryjne.
+    # a internet daje wyłącznie ``proxy``. Sieć hosta tylko jako wyjście awaryjne.
     if siec:
         args.insert(2, "--share-net")
     # ``/etc/resolv.conf`` jest tu dowiązaniem do ``/run/systemd/resolve``; bez tego katalogu
@@ -930,7 +930,7 @@ def polecenie(
                 args += ["--tmpfs", str(PAMIEC_KONT)]
     for katalog in puste:
         args += ["--tmpfs", str(katalog.resolve())]
-    for katalog in _katalogi_zapisu((*zapis, posrednik.katalog) if posrednik is not None else zapis):
+    for katalog in _katalogi_zapisu((*zapis, proxy.katalog) if proxy is not None else zapis):
         args += ["--bind", str(katalog), str(katalog)]
     for deskryptor, cel in zapis_fd:
         args += ["--bind-fd", str(deskryptor), str(cel)]
@@ -961,15 +961,15 @@ def polecenie(
     # Ścieżki muszą być bezwzględne: w piaskownicy nie ma katalogu bieżącego procesu
     # roboczego, więc ścieżka względna wskazywałaby tam, gdzie nic nie zamontowano.
     zmienne = dict(srodowisko_procesu or srodowisko())
-    if posrednik is not None:
-        # Adres przekaźnika wygrywa z tym, co przyszło z serwera — innego pośrednika w pustej
+    if proxy is not None:
+        # Adres przekaźnika wygrywa z tym, co przyszło z serwera — innego proxy w pustej
         # przestrzeni sieciowej i tak nie widać.
-        zmienne.update(posrednik.zmienne)
+        zmienne.update(proxy.zmienne)
         if "MAVEN_OPTS" in zmienne:
-            from nexus.agent.posrednik_sieci import MAVEN_PRZEZ_POSREDNIKA
+            from nexus.agent.proxy_sieci import MAVEN_PRZEZ_PROXY
 
-            zmienne["MAVEN_OPTS"] = f"{zmienne['MAVEN_OPTS']} {MAVEN_PRZEZ_POSREDNIKA}".strip()
-        polecenie_cli = posrednik.polecenie(polecenie_cli)
+            zmienne["MAVEN_OPTS"] = f"{zmienne['MAVEN_OPTS']} {MAVEN_PRZEZ_PROXY}".strip()
+        polecenie_cli = proxy.polecenie(polecenie_cli)
     for nazwa, wartosc in zmienne.items():
         args += ["--setenv", nazwa, wartosc]
     args += ["--chdir", str(cwd.resolve()), "--"]

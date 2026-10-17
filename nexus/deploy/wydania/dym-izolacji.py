@@ -1,7 +1,7 @@
 """Test dymny izolacji kont na produkcji: dwa tymczasowe konta, A tworzy, B nie widzi; oba usuwane.
 
 Do tego piaskownica terminala modułu Kod (KR-2): polecenie konta A nie dosięga usług na pętli
-zwrotnej serwera (API, Qdrant, chmura), adresów samego serwera ani portów spoza listy pośrednika.
+zwrotnej serwera (API, Qdrant, chmura), adresów samego serwera ani portów spoza listy proxy.
 
 Użycie: python dym-izolacji.py [--api https://danaco-nexus.pl] [--adres-serwera 5.39.69.152]
 """
@@ -40,7 +40,7 @@ async def konto(nazwa: str) -> tuple[httpx.AsyncClient, httpx.AsyncClient, str, 
 
 
 async def piaskownica_kod(klient: httpx.AsyncClient, adres_serwera: str) -> list[tuple[str, bool]]:
-    """Terminal modułu Kod konta A: sieć piaskownicy tylko przez pośrednika, bez usług serwera."""
+    """Terminal modułu Kod konta A: sieć piaskownicy tylko przez proxy, bez usług serwera."""
     wyniki: list[tuple[str, bool]] = []
     r = await klient.post("/api/kod/projekty", json={"name": PROJEKT_KOD}, headers=H)
     if r.status_code != 201:
@@ -64,12 +64,12 @@ async def piaskownica_kod(klient: httpx.AsyncClient, adres_serwera: str) -> list
             wyjscie = r.json().get("wyjscie", "") if r.status_code == 200 else r.text
             ok = r.status_code == 200 and any(znak in wyjscie for znak in BRAK_POLACZENIA)
             wyniki.append((f"terminal Kod nie łączy się z 127.0.0.1:{port}", ok))
-        # Przez pośrednika (HTTPS_PROXY w piaskownicy): adres serwera i porty spoza listy → 403.
+        # Przez proxy (HTTPS_PROXY w piaskownicy): adres serwera i porty spoza listy → 403.
         for cel in (f"https://{adres_serwera}/", f"https://{adres_serwera}:993/", "https://example.com:25/"):
             r = await polecenie(f"git ls-remote {cel}")
             wyjscie = r.json().get("wyjscie", "") if r.status_code == 200 else r.text
             ok = r.status_code == 200 and "403" in wyjscie
-            wyniki.append((f"terminal Kod: pośrednik odmawia {cel}", ok))
+            wyniki.append((f"terminal Kod: proxy odmawia {cel}", ok))
     finally:
         r = await klient.delete(f"/api/kod/projekty/{PROJEKT_KOD}", headers=H)
         wyniki.append((f"usunięcie projektu Kod ({r.status_code})", r.status_code == 200))

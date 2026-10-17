@@ -64,7 +64,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 | `test_katalog_serwera.py` | Katalog programów serwera przed wydaniem: skille, ścieżki i działanie programów | zespół (git) | tak |
 | `test_katalog_zadania_watek.py` | Katalog zadania znika w wątku puli, a nie w pętli zdarzeń procesu roboczego | zespół (git) | tak |
 | `test_katalogi_danych.py` | Katalogi danych kont i katalogi robocze jako ustawienia (przeprowadzka na ns341156) | zespół (git) | tak |
-| `test_klon_piaskownica.py` | Klon repozytorium modułu Kod idzie przez piaskownicę: czyste środowisko, sieć przez pośrednika | zespół (git) | tak |
+| `test_klon_piaskownica.py` | Klon repozytorium modułu Kod idzie przez piaskownicę: czyste środowisko, sieć przez proxy | zespół (git) | tak |
 | `test_kod_terminal.py` | Terminal pomocniczy modułu Kod: wykonanie polecenia w projekcie i jego granice | zespół (git) | tak |
 | `test_kolejka_priorytety.py` | Priorytety kolejki, ponowienia błędów przejściowych, zadania martwe, pule rozmów, widok kolejki | zespół (git) | tak |
 | `test_klienci_aktualizacje.py` | Wersje minimalne klientów i kanał aktualizacji Nexus Desktop | zespół (git) | tak |
@@ -133,7 +133,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 | `test_przebieg_wyjatek_poza_obsluga.py` | Wyjątek przebiegu poza obsługą w ``AgentRunner.execute`` nie zostawia przebiegu w stanie „running” | zespół (git) | tak |
 | `test_przedsionek_zaloz.py` | `deploy/wydania/przedsionek-zaloz.sh`: przedsionek na zasobach osobnych od produkcji | zespół (git) | tak |
 | `test_przegladarka_agenta.py` | Przeglądarka agenta i zestaw stron: narzędzia, granice adresów, sterownik | zespół (git) | tak |
-| `test_przegladarka_na_zywo.py` | Przeglądarka agenta na żywo: sterownik (gniazdo sesji CDP, pośrednik, sterowanie, bezczynność) | zespół (git) | tak |
+| `test_przegladarka_na_zywo.py` | Przeglądarka agenta na żywo: sterownik (gniazdo sesji CDP, proxy, sterowanie, bezczynność) | zespół (git) | tak |
 | `test_przestrzen_konta.py` | Przestrzeń konta przy przyjmowaniu plików | zespół (git) | tak |
 | `test_przybornik.py` | Szybka akcja przybornika: jedno polecenie na zaznaczonym tekście, bez rozmowy | zespół (git) | tak |
 | `test_publikacja_stron.py` | Kontrola planu dla publikacji stron klientów (``platnosci.publikacja``, ``NEXUS_STRONY_LIMITY``) | zespół (git) | tak |

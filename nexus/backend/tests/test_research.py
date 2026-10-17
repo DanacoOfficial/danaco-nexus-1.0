@@ -152,11 +152,11 @@ def test_is_public_ip() -> None:
 
 
 def test_check_url_blocks_public_address_of_the_server_itself(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Publiczny adres samego serwera jest tak samo poza zasięgiem jak w pośredniku piaskownicy.
-    from nexus.agent import posrednik_sieci
+    # Publiczny adres samego serwera jest tak samo poza zasięgiem jak w proxy piaskownicy.
+    from nexus.agent import proxy_sieci
 
     monkeypatch.setattr(
-        posrednik_sieci, "adresy_wlasne", lambda: (ipaddress.ip_network(f"{PUBLIC_IP}/32"),)
+        proxy_sieci, "adresy_wlasne", lambda: (ipaddress.ip_network(f"{PUBLIC_IP}/32"),)
     )
     with pytest.raises(BlockedAddressError, match="sam serwer"):
         check_url("https://serwer.example.com/", fake_resolver({"serwer.example.com": [PUBLIC_IP]}))

@@ -38,7 +38,7 @@ from nexus.agent import sesje_kodu
 from nexus.agent.piaskownica import PAMIEC_SERWERA, przygotuj_sekrety, srodowisko_programow, znajdz_bwrap
 from nexus.agent.piaskownica import polecenie as polecenie_piaskownicy
 from nexus.agent.piaskownica import srodowisko as srodowisko_piaskownicy
-from nexus.agent.posrednik_sieci import Lacze
+from nexus.agent.proxy_sieci import Lacze
 from nexus.agent.przestrzenie import (
     WorkspaceError,
     WykazNieczytelny,
@@ -1001,7 +1001,7 @@ async def _klonuj(settings: Settings, path: Path, url: str) -> None:
 
     Klon w procesie API miał jego pełne środowisko (adres bazy, ścieżki kluczy, adresy usług)
     i sieć hosta, a zawartość repozytorium (hooki, filtry, konfiguracja) pochodzi od obcych.
-    W piaskownicy git widzi tylko katalog projektu, czyste środowisko i sieć przez pośrednika.
+    W piaskownicy git widzi tylko katalog projektu, czyste środowisko i sieć przez proxy.
     Bez piaskownicy (instalacja bez ``bwrap``) klon idzie jak dotąd.
     """
     if not piaskownica_wlaczona(settings):
@@ -1056,7 +1056,7 @@ def _w_piaskownicy(
     Program z wykazu nadal wykonuje dowolny kod (``python``, ``make``, ``npm``), więc
     o granicy nie rozstrzyga wykaz, tylko przestrzeń montowań: widać projekt, łańcuch
     narzędzi i katalog domowy zadania, nie widać kodu Nexusa ani cudzych projektów. Sieci
-    hosta też nie ma: ``npm install`` czy ``git clone`` idą przez pośrednika, jak proces CLI
+    hosta też nie ma: ``npm install`` czy ``git clone`` idą przez proxy, jak proces CLI
     agenta i ``run_program``, a usługi na pętli zwrotnej serwera są poza zasięgiem. Łącze
     (``None`` przy sieci hosta) otwiera i zamyka wywołujący.
     """
@@ -1079,7 +1079,7 @@ def _w_piaskownicy(
             odczyt=(PAMIEC_SERWERA,),
             srodowisko_procesu=czyste,
             siec=lacze is None,
-            posrednik=lacze,
+            proxy=lacze,
         )
     except BaseException:
         if lacze is not None:
@@ -1151,7 +1151,7 @@ async def uruchom_polecenie(
 
     try:
         if lacze is not None:
-            # Pośrednik słucha, zanim w piaskownicy ruszy przekaźnik.
+            # Proxy słucha, zanim w piaskownicy ruszy przekaźnik.
             lacze.otworz()
         kod, wyjscie = await bieg()
     except TimeoutError:

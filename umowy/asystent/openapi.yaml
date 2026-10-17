@@ -4,8 +4,8 @@ info:
   version: 1.0.0
   summary: Jak usługa asystenta Nexus Mail prowadzi rozmowę z asystentem Nexusa tokenem Nexus Home osoby.
   description: |
-    Asystent w Nexus Mail korzysta wyłącznie z asystenta Nexusa (ADR-0073 Nexus Mail, decyzja właściciela z 11.10.2026): nie ma własnego pośrednika
-    modeli, trybu lokalnego ani innych dostawców. Usługa `asystent/apps/assistant` Nexus Mail (port 13003, cienki pośrednik) buduje prompt
+    Asystent w Nexus Mail korzysta wyłącznie z asystenta Nexusa (ADR-0073 Nexus Mail, decyzja właściciela z 11.10.2026): nie ma własnego proxy
+    modeli, trybu lokalnego ani innych dostawców. Usługa `asystent/apps/assistant` Nexus Mail (port 13003, cienkie proxy) buduje prompt
     z materiału, który osoba jawnie wysłała (poczta, kalendarz, zadania), i woła API Nexusa tym samym tokenem Home, którym osoba zalogowała
     się w Nexus Mail. Przeglądarka i klienty natywne wołają `POST /v1/assistant/{task}` usługi Nexus Mail (jej opis: `asystent/apps/assistant/openapi.json`
     w repozytorium Nexus Mail); ta umowa opisuje wyłącznie drugi odcinek - wywołania usługi Nexus Mail do API Nexusa.

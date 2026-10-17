@@ -31,8 +31,8 @@ FILM = "design-studio-video"
 HASLO = "haslo123"
 
 
-class AtrapaPosrednika:
-    """Gniazdo pośrednika stref: odpowiada na ``strefy`` i ``podglad`` według ``sesje``, zapisuje żądania."""
+class AtrapaBrokera:
+    """Gniazdo brokera stref: odpowiada na ``strefy`` i ``podglad`` według ``sesje``, zapisuje żądania."""
 
     def __init__(self, gniazdo_novnc: str) -> None:
         self.katalog = Path(tempfile.mkdtemp(prefix="pos-"))
@@ -140,14 +140,14 @@ def novnc() -> Iterator[AtrapaNoVnc]:
 
 
 @pytest.fixture
-def posrednik(novnc: AtrapaNoVnc) -> Iterator[AtrapaPosrednika]:
-    atrapa = AtrapaPosrednika(novnc.sciezka)
+def broker(novnc: AtrapaNoVnc) -> Iterator[AtrapaBrokera]:
+    atrapa = AtrapaBrokera(novnc.sciezka)
     yield atrapa
     atrapa.zamknij()
 
 
 @pytest.fixture
-def ustawienia(tmp_path: Path, posrednik: AtrapaPosrednika) -> Settings:
+def ustawienia(tmp_path: Path, broker: AtrapaBrokera) -> Settings:
     return Settings(
         data_dir=tmp_path / "data",
         static_dir=tmp_path / "static",
@@ -161,7 +161,7 @@ def ustawienia(tmp_path: Path, posrednik: AtrapaPosrednika) -> Settings:
         voice_tts_dir=tmp_path / "brak-glosow",
         voice_google_key_file=tmp_path / "brak-klucza-google",
         qdrant_url="http://127.0.0.1:1",
-        srodowiska_gniazdo=posrednik.sciezka,
+        srodowiska_gniazdo=broker.sciezka,
     )
 
 
@@ -220,13 +220,13 @@ def _ws(
 
 
 def test_lista_zawiera_tylko_piaskownice_konta_bez_tajemnic(
-    klient: TestClient, posrednik: AtrapaPosrednika
+    klient: TestClient, broker: AtrapaBrokera
 ) -> None:
     pierwsza, druga = uuid.uuid4(), uuid.uuid4()
-    posrednik.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, pierwsza), "strony")
-    posrednik.dodaj_sesje(FILM, _zadanie(ADMIN_OWNER, druga), "wideo")
-    posrednik.dodaj_sesje(FILM, _zadanie(uuid.uuid4(), uuid.uuid4()), "wideo")
-    posrednik.dodaj_sesje(GRAFIKA, f"nexus:{ADMIN_OWNER}x:{uuid.uuid4()}", "grafika")
+    broker.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, pierwsza), "strony")
+    broker.dodaj_sesje(FILM, _zadanie(ADMIN_OWNER, druga), "wideo")
+    broker.dodaj_sesje(FILM, _zadanie(uuid.uuid4(), uuid.uuid4()), "wideo")
+    broker.dodaj_sesje(GRAFIKA, f"nexus:{ADMIN_OWNER}x:{uuid.uuid4()}", "grafika")
     odpowiedz = klient.get("/api/studio/piaskownice")
     assert odpowiedz.status_code == 200
     wynik = {(p["rozmowa"], p["rodzaj"], p["profil"]) for p in odpowiedz.json()["piaskownice"]}
@@ -238,28 +238,28 @@ def test_lista_zawiera_tylko_piaskownice_konta_bez_tajemnic(
 
 
 def test_inne_konto_widzi_tylko_swoje_piaskownice(
-    klient: TestClient, ustawienia: Settings, posrednik: AtrapaPosrednika
+    klient: TestClient, ustawienia: Settings, broker: AtrapaBrokera
 ) -> None:
     inny, obce = _klient_innego_konta(klient, ustawienia)
     moja, cudza = uuid.uuid4(), uuid.uuid4()
-    posrednik.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, moja))
-    posrednik.dodaj_sesje(GRAFIKA, _zadanie(obce, cudza))
+    broker.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, moja))
+    broker.dodaj_sesje(GRAFIKA, _zadanie(obce, cudza))
     assert [p["rozmowa"] for p in klient.get("/api/studio/piaskownice").json()["piaskownice"]] == [str(moja)]
     assert [p["rozmowa"] for p in inny.get("/api/studio/piaskownice").json()["piaskownice"]] == [str(cudza)]
 
 
 def test_hasla_cudzej_piaskownicy_nie_da_sie_pobrac(
-    klient: TestClient, ustawienia: Settings, posrednik: AtrapaPosrednika
+    klient: TestClient, ustawienia: Settings, broker: AtrapaBrokera
 ) -> None:
     inny, obce = _klient_innego_konta(klient, ustawienia)
     rozmowa_obca = uuid.uuid4()
-    posrednik.dodaj_sesje(GRAFIKA, _zadanie(obce, rozmowa_obca))
+    broker.dodaj_sesje(GRAFIKA, _zadanie(obce, rozmowa_obca))
     assert klient.get(f"/api/studio/rozmowy/{rozmowa_obca}/piaskownice/graphics/dostep").status_code == 404
-    assert not [z for z in posrednik.zadania if z["op"] == "podglad"]
+    assert not [z for z in broker.zadania if z["op"] == "podglad"]
     assert inny.get(f"/api/studio/rozmowy/{rozmowa_obca}/piaskownice/graphics/dostep").json() == {
         "haslo": HASLO
     }
-    assert [z["zadanie"] for z in posrednik.zadania if z["op"] == "podglad"] == [_zadanie(obce, rozmowa_obca)]
+    assert [z["zadanie"] for z in broker.zadania if z["op"] == "podglad"] == [_zadanie(obce, rozmowa_obca)]
 
 
 def test_bez_logowania_401(klient: TestClient) -> None:
@@ -270,31 +270,31 @@ def test_bez_logowania_401(klient: TestClient) -> None:
 
 
 def test_dostep_zwraca_haslo_wlascicielowi_piaskownicy(
-    klient: TestClient, ustawienia: Settings, posrednik: AtrapaPosrednika
+    klient: TestClient, ustawienia: Settings, broker: AtrapaBrokera
 ) -> None:
     rozmowa = uuid.uuid4()
-    posrednik.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
+    broker.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
     odpowiedz = klient.get(f"/api/studio/rozmowy/{rozmowa}/piaskownice/graphics/dostep")
     assert odpowiedz.status_code == 200 and odpowiedz.json() == {"haslo": HASLO}
-    podglad = next(z for z in posrednik.zadania if z["op"] == "podglad")
+    podglad = next(z for z in broker.zadania if z["op"] == "podglad")
     assert podglad["strefa"] == GRAFIKA and podglad["zadanie"] == _zadanie(ADMIN_OWNER, rozmowa)
 
 
 @pytest.mark.parametrize("rodzaj", ["video", "3d", "../x", "GRAPHICS"])
 def test_dostep_do_piaskownicy_bez_sesji_to_404(
-    klient: TestClient, posrednik: AtrapaPosrednika, rodzaj: str
+    klient: TestClient, broker: AtrapaBrokera, rodzaj: str
 ) -> None:
     rozmowa = uuid.uuid4()
-    posrednik.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
+    broker.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
     assert klient.get(f"/api/studio/rozmowy/{rozmowa}/piaskownice/{rodzaj}/dostep").status_code == 404
-    assert not [z for z in posrednik.zadania if z["op"] == "podglad"]
+    assert not [z for z in broker.zadania if z["op"] == "podglad"]
 
 
 def test_ws_przekazuje_strumien_w_obie_strony(
-    klient: TestClient, ustawienia: Settings, posrednik: AtrapaPosrednika, novnc: AtrapaNoVnc
+    klient: TestClient, ustawienia: Settings, broker: AtrapaBrokera, novnc: AtrapaNoVnc
 ) -> None:
     rozmowa = uuid.uuid4()
-    posrednik.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
+    broker.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
     with _ws(klient, rozmowa) as ws:
         assert ws.receive_bytes() == b"RFB 003.008\n"
         ws.send_bytes(b"RFB 003.008\n")
@@ -306,10 +306,10 @@ def test_ws_przekazuje_strumien_w_obie_strony(
 
 
 def test_ws_bez_sesji_logowania_i_z_obcym_originem_jest_odrzucony(
-    klient: TestClient, ustawienia: Settings, posrednik: AtrapaPosrednika
+    klient: TestClient, ustawienia: Settings, broker: AtrapaBrokera
 ) -> None:
     rozmowa = uuid.uuid4()
-    posrednik.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
+    broker.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
     with _ws(TestClient(klient.app), rozmowa) as ws, pytest.raises(WebSocketDisconnect) as blad:
         ws.receive_bytes()
     assert blad.value.code == studio_podglad.KOD_BRAK_SESJI
@@ -319,54 +319,54 @@ def test_ws_bez_sesji_logowania_i_z_obcym_originem_jest_odrzucony(
     ):
         ws.receive_bytes()
     assert blad.value.code == studio_podglad.KOD_OBCY_ORIGIN
-    assert not [z for z in posrednik.zadania if z["op"] == "podglad"]
+    assert not [z for z in broker.zadania if z["op"] == "podglad"]
 
 
 def test_ws_cudza_piaskownica_nie_dostaje_strumienia(
-    klient: TestClient, ustawienia: Settings, posrednik: AtrapaPosrednika
+    klient: TestClient, ustawienia: Settings, broker: AtrapaBrokera
 ) -> None:
     inny, obce = _klient_innego_konta(klient, ustawienia)
     rozmowa_obca = uuid.uuid4()
-    posrednik.dodaj_sesje(GRAFIKA, _zadanie(obce, rozmowa_obca))
+    broker.dodaj_sesje(GRAFIKA, _zadanie(obce, rozmowa_obca))
     with _ws(klient, rozmowa_obca) as ws, pytest.raises(WebSocketDisconnect) as blad:
         ws.receive_bytes()
     assert blad.value.code == studio_podglad.KOD_KONIEC_PIASKOWNICY
-    assert not [z for z in posrednik.zadania if z["op"] == "podglad"]
+    assert not [z for z in broker.zadania if z["op"] == "podglad"]
     with _ws(inny, rozmowa_obca) as ws:
         assert ws.receive_bytes() == b"RFB 003.008\n"
         _zamknij_i_poczekaj(ws)
 
 
 def test_ws_konto_nie_zobaczy_piaskownicy_cudzej_tozsamosci(
-    klient: TestClient, ustawienia: Settings, posrednik: AtrapaPosrednika
+    klient: TestClient, ustawienia: Settings, broker: AtrapaBrokera
 ) -> None:
-    """Rozmowa należy do konta, ale sesja pośrednika jest cudza (inne zadanie): brak strumienia."""
+    """Rozmowa należy do konta, ale sesja brokera jest cudza (inne zadanie): brak strumienia."""
     rozmowa = uuid.uuid4()
-    posrednik.dodaj_sesje(GRAFIKA, _zadanie(uuid.uuid4(), rozmowa))
+    broker.dodaj_sesje(GRAFIKA, _zadanie(uuid.uuid4(), rozmowa))
     with _ws(klient, rozmowa) as ws, pytest.raises(WebSocketDisconnect) as blad:
         ws.receive_bytes()
     assert blad.value.code == studio_podglad.KOD_KONIEC_PIASKOWNICY
 
 
 def test_ws_zamyka_polaczenie_po_koncu_piaskownicy(
-    klient: TestClient, ustawienia: Settings, posrednik: AtrapaPosrednika, monkeypatch: pytest.MonkeyPatch
+    klient: TestClient, ustawienia: Settings, broker: AtrapaBrokera, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(studio_podglad, "ODSTEP_KONTROLI_S", 0.2)
     rozmowa = uuid.uuid4()
-    posrednik.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
+    broker.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
     with _ws(klient, rozmowa) as ws:
         assert ws.receive_bytes() == b"RFB 003.008\n"
-        posrednik.usun_sesje()
+        broker.usun_sesje()
         with pytest.raises(WebSocketDisconnect) as blad:
             ws.receive_bytes()
     assert blad.value.code == studio_podglad.KOD_KONIEC_PIASKOWNICY
 
 
 def test_ws_ogranicza_liczbe_podgladow_jednej_piaskownicy(
-    klient: TestClient, ustawienia: Settings, posrednik: AtrapaPosrednika
+    klient: TestClient, ustawienia: Settings, broker: AtrapaBrokera
 ) -> None:
     rozmowa = uuid.uuid4()
-    posrednik.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
+    broker.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
     klucz = (ADMIN_OWNER, rozmowa, "graphics")
     studio_podglad._widzowie[klucz] = studio_podglad.MAX_WIDZOW_PIASKOWNICY
     with _ws(klient, rozmowa) as ws, pytest.raises(WebSocketDisconnect) as blad:
@@ -376,10 +376,10 @@ def test_ws_ogranicza_liczbe_podgladow_jednej_piaskownicy(
 
 
 def test_ws_zwalnia_miejsce_po_zamknieciu_podgladu(
-    klient: TestClient, ustawienia: Settings, posrednik: AtrapaPosrednika
+    klient: TestClient, ustawienia: Settings, broker: AtrapaBrokera
 ) -> None:
     rozmowa = uuid.uuid4()
-    posrednik.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
+    broker.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
     with _ws(klient, rozmowa) as ws:
         assert ws.receive_bytes() == b"RFB 003.008\n"
         assert studio_podglad._widzowie == {(ADMIN_OWNER, rozmowa, "graphics"): 1}
@@ -389,7 +389,7 @@ def test_ws_zwalnia_miejsce_po_zamknieciu_podgladu(
         _zamknij_i_poczekaj(ws)
 
 
-def test_niedostepny_posrednik_to_503_a_nie_wyciek_sciezek(klient: TestClient) -> None:
+def test_niedostepny_broker_to_503_a_nie_wyciek_sciezek(klient: TestClient) -> None:
     klient.app.state.settings.srodowiska_gniazdo = "/nie-istnieje/api.sock"
     odpowiedz = klient.get("/api/studio/piaskownice")
     assert odpowiedz.status_code == 503 and "/nie-istnieje" not in odpowiedz.text

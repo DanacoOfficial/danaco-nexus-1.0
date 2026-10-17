@@ -300,7 +300,7 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 6. Twardy limit równoległych podagentów po stronie serwera — wykonany: limit wymusza CLI
    (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, `backend/nexus/agent/runner.py`).
 7. Tryb `code` z odciętą siecią zamiast reguł „w dobrej wierze” — wykonany: piaskownica ma
-   własną przestrzeń sieciową, internet tylko przez pośrednika (`backend/nexus/agent/piaskownica.py`).
+   własną przestrzeń sieciową, internet tylko przez proxy (`backend/nexus/agent/piaskownica.py`).
 8. Szyfrowanie danych w spoczynku — decyzja właściciela z 12.10.2026: bez szyfrowania dysku serwera (LUKS); kontroli
    `szyfrowanie dysku` i jej ustawienia usunięto ([rozdział 11.1](ARCHITEKTURA-DOCELOWA.md#111-szyfrowanie-danych-w-spoczynku)).
 

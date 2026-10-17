@@ -83,7 +83,7 @@ describe("awaria serwera", () => {
     await expect(apiRequest("GET", "/api/x")).rejects.toMatchObject({ message: SERWER_NIE_ODPOWIADA, status: 500 });
   });
 
-  it("kod 502 ze stroną błędu pośrednika (HTML) też", async () => {
+  it("kod 502 ze stroną błędu proxy (HTML) też", async () => {
     odpowiedz(502, "<html><body>Bad Gateway</body></html>", "text/html");
     await expect(requestJson("GET", "/api/x")).rejects.toMatchObject({ message: SERWER_NIE_ODPOWIADA });
   });

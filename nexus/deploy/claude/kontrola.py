@@ -88,8 +88,8 @@ ROWNOWAZNIKI = {
     "polecenia-ukosnika": "lista poleceń „/” w runnerze (agent/polecenia.py): /config, /model, /effort… "
     "nie trafiają do CLI; --disable-slash-commands odrzucone decyzją właściciela 2026-10-02 "
     "(wyłącza też skille)",
-    "ograniczenie-sieci": "sieć procesu CLI i poleceń wyłącznie przez pośrednika Nexusa (piaskownica bez "
-    "sieci hosta, agent/posrednik_sieci.py); piaskownica CLI nie startuje w piaskownicy Nexusa (próba "
+    "ograniczenie-sieci": "sieć procesu CLI i poleceń wyłącznie przez proxy Nexusa (piaskownica bez "
+    "sieci hosta, agent/proxy_sieci.py); piaskownica CLI nie startuje w piaskownicy Nexusa (próba "
     "uruchomienia CLI w piaskownicy Nexusa)",
     "poswiadczenia-poza-podprocesami": "token konta trafia do CLI deskryptorem opróżnianym przy starcie "
     "(token_potokiem), zmiennej w środowisku nie ma; czyszczenie środowiska zmienną SCRUB odrzucone "
@@ -115,7 +115,7 @@ def sprawdz_rownowaznik(nazwa: str) -> bool:
         )
         return zablokowane and "polecenia.rozpoznaj(" in zrodlo
     if nazwa == "ograniczenie-sieci":
-        return Settings().piaskownica_siec == "posrednik" and not runner.siec_hosta(Settings())
+        return Settings().piaskownica_siec == "proxy" and not runner.siec_hosta(Settings())
     if nazwa == "poswiadczenia-poza-podprocesami":
         srodowisko, potok = runner.token_potokiem({"CLAUDE_CODE_OAUTH_TOKEN": "atrapa-nie-sekret"})
         try:

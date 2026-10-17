@@ -1,4 +1,4 @@
-"""Klon repozytorium modułu Kod idzie przez piaskownicę: czyste środowisko, sieć przez pośrednika."""
+"""Klon repozytorium modułu Kod idzie przez piaskownicę: czyste środowisko, sieć przez proxy."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def test_klon_repozytorium_w_piaskownicy(
     git = argumenty[argumenty.index("git") :]
     assert "clone" in git and git[-2:] == ["https://example.com/zespol/biblioteka.git", "."]
     assert Path(wywolanie["katalog"]).name == "biblioteka"
-    # Środowisko: bez zmiennych NEXUS_* i sekretów, z pośrednikiem sieci dla gita.
+    # Środowisko: bez zmiennych NEXUS_* i sekretów, z proxy sieci dla gita.
     srodowisko = wywolanie["srodowisko"]
     assert not [nazwa for nazwa in srodowisko if nazwa.startswith("NEXUS_")]
     assert "sk_test_tajny" not in json.dumps(wywolanie)

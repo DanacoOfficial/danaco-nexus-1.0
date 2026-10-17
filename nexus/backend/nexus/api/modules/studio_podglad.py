@@ -1,19 +1,19 @@
 """Podgląd ekranu piaskownicy studia projektowego w interfejsie Nexusa.
 
-Piaskownica studia (pośrednik stref ``danaco-srodowiska``) wystawia ekran przez noVNC na gnieździe
+Piaskownica studia (broker stref ``danaco-srodowiska``) wystawia ekran przez noVNC na gnieździe
 uniksowym sesji. Ten moduł przekazuje ten strumień przeglądarce klienta, ale tylko klientowi, który ma
 tę sesję:
 
-* tożsamość zadania pośrednika składa serwer z uwierzytelnionego konta i identyfikatora rozmowy
+* tożsamość zadania brokera składa serwer z uwierzytelnionego konta i identyfikatora rozmowy
   (``nexus:<konto>:<rozmowa>``, tak samo jak narzędzie ``srodowisko``) — klient nie podaje ani zadania,
   ani ścieżki gniazda; konto wchodzi do zadania z sesji logowania, więc cudzej piaskownicy nie da się
-  nazwać, a pośrednik zna tylko sesje tej tożsamości;
-* gniazdo i hasło VNC zwraca pośrednik na zapytanie ``podglad`` wykonane w imieniu zadania; hasło dostaje
+  nazwać, a broker zna tylko sesje tej tożsamości;
+* gniazdo i hasło VNC zwraca broker na zapytanie ``podglad`` wykonane w imieniu zadania; hasło dostaje
   przeglądarka właściciela sesji (protokół RFB), model go nie widzi;
 * WebSocket sprawdza ``Origin`` i sesję jak podgląd przeglądarki agenta, a co ``ODSTEP_KONTROLI_S``
   potwierdza, że sesja logowania i piaskownica jeszcze istnieją — koniec któregokolwiek zamyka połączenie.
 
-Samo oglądanie nie przedłuża sesji w pośredniku (zapytania kontrolne nie odświeżają bezczynności).
+Samo oglądanie nie przedłuża sesji w brokerze (zapytania kontrolne nie odświeżają bezczynności).
 """
 
 from __future__ import annotations
@@ -54,17 +54,17 @@ MAX_RAMKA_B = 32 * 1024 * 1024
 MAX_WIDZOW_PIASKOWNICY = 2
 
 KOD_KONIEC_PIASKOWNICY = 4410
-KOD_BLAD_POSREDNIKA = 4411
+KOD_BLAD_BROKERA = 4411
 KOD_ZAJETE = 4409
 
 _widzowie: dict[tuple[uuid.UUID, uuid.UUID, str], int] = {}
 
 
-class BladPosrednika(Exception):
-    """Pośrednik stref nie odpowiada albo odmówił (komunikat bez ścieżek serwera)."""
+class BladBrokera(Exception):
+    """Broker stref nie odpowiada albo odmówił (komunikat bez ścieżek serwera)."""
 
 
-def zadanie_posrednika(konto: uuid.UUID, rozmowa: uuid.UUID) -> str:
+def zadanie_brokera(konto: uuid.UUID, rozmowa: uuid.UUID) -> str:
     return f"nexus:{konto}:{rozmowa}"
 
 
@@ -72,16 +72,16 @@ def _sciezka_gniazda(polaczenie: Request | WebSocket) -> str:
     return str(polaczenie.app.state.settings.srodowiska_gniazdo or "")
 
 
-async def zapytaj_posrednika(sciezka_gniazda: str, naglowek: dict[str, Any]) -> dict[str, Any]:
-    """Jedno żądanie do pośrednika stref; zwraca ``wynik`` albo zgłasza ``BladPosrednika``."""
+async def zapytaj_brokera(sciezka_gniazda: str, naglowek: dict[str, Any]) -> dict[str, Any]:
+    """Jedno żądanie do brokera stref; zwraca ``wynik`` albo zgłasza ``BladBrokera``."""
     if not sciezka_gniazda:
-        raise BladPosrednika("Strefy środowisk są wyłączone w konfiguracji tej instalacji.")
+        raise BladBrokera("Strefy środowisk są wyłączone w konfiguracji tej instalacji.")
     try:
         czytnik, pisarz = await asyncio.wait_for(
             asyncio.open_unix_connection(sciezka_gniazda), CZAS_POLACZENIA_S
         )
     except (OSError, TimeoutError) as blad:
-        raise BladPosrednika("Usługa stref środowisk nie odpowiada.") from blad
+        raise BladBrokera("Usługa stref środowisk nie odpowiada.") from blad
     try:
         pisarz.write((json.dumps(naglowek, ensure_ascii=False) + "\n").encode("utf-8"))
         await pisarz.drain()
@@ -91,20 +91,20 @@ async def zapytaj_posrednika(sciezka_gniazda: str, naglowek: dict[str, Any]) -> 
                 if ramka.get("typ") != "koniec":
                     continue
                 if not ramka.get("ok"):
-                    raise BladPosrednika(str(ramka.get("blad") or "Odmowa usługi stref środowisk."))
+                    raise BladBrokera(str(ramka.get("blad") or "Odmowa usługi stref środowisk."))
                 wynik = ramka.get("wynik")
                 return wynik if isinstance(wynik, dict) else {}
     except (OSError, TimeoutError, ValueError) as blad:
-        raise BladPosrednika("Usługa stref środowisk przerwała odpowiedź.") from blad
+        raise BladBrokera("Usługa stref środowisk przerwała odpowiedź.") from blad
     finally:
         pisarz.close()
-    raise BladPosrednika("Usługa stref środowisk zamknęła połączenie bez odpowiedzi.")
+    raise BladBrokera("Usługa stref środowisk zamknęła połączenie bez odpowiedzi.")
 
 
 async def piaskownice_konta(sciezka_gniazda: str, konto: uuid.UUID) -> list[dict[str, Any]]:
     """Gotowe piaskownice studia otwarte w rozmowach konta (zadania ``nexus:<konto>:<rozmowa>``)."""
     przedrostek = f"nexus:{konto}:"
-    strefy = await zapytaj_posrednika(sciezka_gniazda, {"op": "strefy", "zadanie": przedrostek.rstrip(":")})
+    strefy = await zapytaj_brokera(sciezka_gniazda, {"op": "strefy", "zadanie": przedrostek.rstrip(":")})
     wynik: list[dict[str, Any]] = []
     for nazwa, opis in strefy.items():
         if not nazwa.startswith(PREFIKS_STREFY) or not isinstance(opis, dict):
@@ -144,17 +144,17 @@ async def _dostep(
     """Gniazdo i hasło podglądu piaskownicy rodzaju ``rodzaj`` tej rozmowy; brak sesji → ``LookupError``."""
     if not await _piaskownica_istnieje(polaczenie, konto, rozmowa, rodzaj):
         raise LookupError(rodzaj)
-    wynik = await zapytaj_posrednika(
+    wynik = await zapytaj_brokera(
         _sciezka_gniazda(polaczenie),
-        {"op": "podglad", "strefa": PREFIKS_STREFY + rodzaj, "zadanie": zadanie_posrednika(konto, rozmowa)},
+        {"op": "podglad", "strefa": PREFIKS_STREFY + rodzaj, "zadanie": zadanie_brokera(konto, rozmowa)},
     )
     podglad = wynik.get("podglad")
     if not isinstance(podglad, dict) or not podglad.get("gniazdo"):
-        raise BladPosrednika("Pośrednik nie zwrócił podglądu sesji.")
+        raise BladBrokera("Broker nie zwrócił podglądu sesji.")
     return podglad
 
 
-def _niedostepne(blad: BladPosrednika) -> HTTPException:
+def _niedostepne(blad: BladBrokera) -> HTTPException:
     logger.warning("Studio: %s", blad)
     return HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Studio projektowe jest chwilowo niedostępne.")
 
@@ -164,7 +164,7 @@ async def lista_piaskownic(request: Request, konto: uuid.UUID = Depends(wlascici
     """Piaskownice studia otwarte w rozmowach konta (bez haseł i ścieżek serwera)."""
     try:
         return {"piaskownice": await piaskownice_konta(_sciezka_gniazda(request), konto)}
-    except BladPosrednika as blad:
+    except BladBrokera as blad:
         raise _niedostepne(blad) from blad
 
 
@@ -179,7 +179,7 @@ async def dostep_do_podgladu(
         podglad = await _dostep(request, konto, rozmowa, rodzaj)
     except LookupError as blad:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono piaskownicy.") from blad
-    except BladPosrednika as blad:
+    except BladBrokera as blad:
         raise _niedostepne(blad) from blad
     return {"haslo": str(podglad.get("haslo_vnc") or "")}
 
@@ -218,8 +218,8 @@ async def _pilnuj(websocket: WebSocket, konto: uuid.UUID, rozmowa: uuid.UUID, ro
             return KOD_BRAK_SESJI
         try:
             istnieje = await _piaskownica_istnieje(websocket, konto, rozmowa, rodzaj)
-        except BladPosrednika:
-            return KOD_BLAD_POSREDNIKA
+        except BladBrokera:
+            return KOD_BLAD_BROKERA
         if not istnieje:
             return KOD_KONIEC_PIASKOWNICY
 
@@ -245,9 +245,9 @@ async def podglad(websocket: WebSocket, rozmowa: uuid.UUID, rodzaj: str) -> None
     except LookupError:
         await _zamknij(websocket, KOD_KONIEC_PIASKOWNICY, "Brak piaskownicy")
         return
-    except BladPosrednika as blad:
+    except BladBrokera as blad:
         logger.warning("Studio: podgląd: %s", blad)
-        await _zamknij(websocket, KOD_BLAD_POSREDNIKA, "Studio niedostępne")
+        await _zamknij(websocket, KOD_BLAD_BROKERA, "Studio niedostępne")
         return
     klucz = (konto, rozmowa, rodzaj)
     if _widzowie.get(klucz, 0) >= MAX_WIDZOW_PIASKOWNICY:

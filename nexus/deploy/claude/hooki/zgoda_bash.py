@@ -2,7 +2,7 @@
 """Hook PreToolUse (Bash) agenta Nexusa w sesji Kod: zgoda na polecenie albo odmowa z powodem.
 
 W sesji Kod agent pracuje poleceniami Bash w piaskownicy Nexusa (bwrap: tylko projekt i katalog
-zadania do zapisu, sieć wyłącznie przez pośrednika). Piaskownica Bash Claude Code nie startuje
+zadania do zapisu, sieć wyłącznie przez proxy). Piaskownica Bash Claude Code nie startuje
 wewnątrz piaskownicy Nexusa (próba P1, 2026-10-02: „No permissions to create a new namespace”),
 więc tryb ``acceptEdits`` bez reguły ``allow`` odrzucałby każde polecenie Bash. Zamiast szerokiej
 reguły ``Bash`` zgodę daje ten hook: odmawia poleceń z listy niżej (każdy człon potoku i łańcucha

@@ -1,7 +1,7 @@
-"""Przeglądarka agenta na żywo: sterownik (gniazdo sesji CDP, pośrednik, sterowanie, bezczynność).
+"""Przeglądarka agenta na żywo: sterownik (gniazdo sesji CDP, proxy, sterowanie, bezczynność).
 
 Testy sterownika uruchamiają prawdziwy Chromium przez Node i pomijają się tam, gdzie go nie ma.
-Nie wychodzą do internetu: strony to ``about:blank`` i serwer na pętli zwrotnej (który pośrednik
+Nie wychodzą do internetu: strony to ``about:blank`` i serwer na pętli zwrotnej (który proxy
 sieci ma odrzucić).
 """
 
@@ -117,7 +117,7 @@ def test_inne_konto_ma_wlasna_sesje(przegladarka: Przegladarka) -> None:
 
 
 @BEZ_CHROMIUM
-def test_ruch_przegladarki_do_adresu_serwera_odrzuca_posrednik(
+def test_ruch_przegladarki_do_adresu_serwera_odrzuca_proxy(
     przegladarka: Przegladarka, serwer_lokalny: tuple[int, list[str]]
 ) -> None:
     port, zadania = serwer_lokalny
@@ -139,7 +139,7 @@ def test_zamkniecie_zabija_proces_sterownika_i_sprzata_gniazdo() -> None:
 
 
 @BEZ_CHROMIUM
-def test_po_padzie_sterownika_nowy_start_nie_zostawia_starego_posrednika() -> None:
+def test_po_padzie_sterownika_nowy_start_nie_zostawia_starego_proxy() -> None:
     okno = Przegladarka(uuid.uuid4())
     try:
         okno.polecenie({"akcja": "otworz", "adres": "about:blank"})
@@ -148,9 +148,9 @@ def test_po_padzie_sterownika_nowy_start_nie_zostawia_starego_posrednika() -> No
         assert stara_siec is not None and stary_proces is not None
         stary_proces.kill()
         stary_proces.wait()
-        okno.polecenie({"akcja": "otworz", "adres": "about:blank"})  # nowy sterownik, nowy pośrednik
+        okno.polecenie({"akcja": "otworz", "adres": "about:blank"})  # nowy sterownik, nowe proxy
         assert okno._siec is not stara_siec
-        assert not stara_siec.katalog.exists(), "poprzedni pośrednik musi zostać zamknięty"
+        assert not stara_siec.katalog.exists(), "poprzednie proxy musi zostać zamknięte"
     finally:
         okno.zamknij()
     assert okno._siec is None and okno._przekaznik is None
@@ -1412,7 +1412,7 @@ def test_katalog_gniazd_poza_limitem_sciezki_przechodzi_do_tmp(
     assert modul.katalog_sesji() == Path("/tmp") / f"nexus-przegladarka-{os.getuid()}"
 
 
-def test_chromium_nie_wysyla_udp_z_pominieciem_posrednika() -> None:
-    """Pośrednik sieci obejmuje tylko TCP – WebRTC musi mieć wyłączone UDP poza pośrednikiem."""
+def test_chromium_nie_wysyla_udp_z_pominieciem_proxy() -> None:
+    """Proxy sieci obejmuje tylko TCP – WebRTC musi mieć wyłączone UDP poza proxy."""
     zrodlo = (Path(__file__).parents[1] / "nexus/tworczy/przegladarka.mjs").read_text(encoding="utf-8")
     assert "--force-webrtc-ip-handling-policy=disable_non_proxied_udp" in zrodlo

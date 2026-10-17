@@ -143,24 +143,24 @@ def test_petla_zwrotna_serwera_jest_poza_zasiegiem(tmp_path: Path) -> None:
     assert wyjscie.split() == [f"{p}:brak" for p in porty]
 
 
-def test_przez_posrednika_tez_nie_ma_drogi_do_uslug_serwera(tmp_path: Path, monkeypatch) -> None:
-    """Łącze pośrednika daje internet, ale pętli zwrotnej serwera nie — nawet na dozwolonym porcie."""
-    from nexus.agent import posrednik_sieci
+def test_przez_proxy_tez_nie_ma_drogi_do_uslug_serwera(tmp_path: Path, monkeypatch) -> None:
+    """Łącze proxy daje internet, ale pętli zwrotnej serwera nie — nawet na dozwolonym porcie."""
+    from nexus.agent import proxy_sieci
 
     with _nasluch() as port:
-        monkeypatch.setattr(posrednik_sieci, "porty_dozwolone", lambda: frozenset({80, 443, port}))
+        monkeypatch.setattr(proxy_sieci, "porty_dozwolone", lambda: frozenset({80, 443, port}))
         skrypt = (
             f"{_proba(port)}; echo $HTTPS_PROXY; "
             "exec 3<>/dev/tcp/127.0.0.1/3128; "
             f"printf 'CONNECT 127.0.0.1:{port} HTTP/1.1\\r\\n\\r\\n' >&3; head -c 12 <&3; echo"
         )
-        with posrednik_sieci.Lacze() as lacze:
+        with proxy_sieci.Lacze() as lacze:
             args = piaskownica.polecenie(
                 piaskownica.znajdz_bwrap(),
                 ["/usr/bin/bash", "-c", skrypt],
                 cwd=tmp_path,
                 zapis=(tmp_path,),
-                posrednik=lacze,
+                proxy=lacze,
             )
             wynik = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
     oczekiwane = [f"{port}:brak", "http://127.0.0.1:3128", "HTTP/1.1 403"]
@@ -410,7 +410,7 @@ def test_z_terminala_kod_nie_widac_systemu(tmp_path: Path, monkeypatch) -> None:
 
 
 def test_z_run_program_nie_widac_systemu(harness, monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    """``run_program``: prawdziwe narzędzie, z pośrednikiem sieci jak w rozmowie."""
+    """``run_program``: prawdziwe narzędzie, z proxy sieci jak w rozmowie."""
     from nexus.tools.base import registry
 
     monkeypatch.setenv(*ZMIENNA_SERWERA)
@@ -939,16 +939,16 @@ def test_chrome_gpg_i_pamieci_kont_w_piaskownicy(tmp_path: Path) -> None:
 def test_java_dostaje_przekaznik_sieci(tmp_path: Path) -> None:
     """Java nie czyta ``HTTPS_PROXY``: Maven dostaje przekaźnik w ``MAVEN_OPTS`` (transport
     ``wagon``), Gradle — w ``gradle.properties``, zakładanym bez podążania za dowiązaniami."""
-    from nexus.agent import posrednik_sieci
+    from nexus.agent import proxy_sieci
 
-    lacze = posrednik_sieci.Lacze()
+    lacze = proxy_sieci.Lacze()
     try:
         args = piaskownica.polecenie(
             piaskownica.znajdz_bwrap(),
             ["/usr/bin/true"],
             cwd=tmp_path,
             zapis=(tmp_path,),
-            posrednik=lacze,
+            proxy=lacze,
             srodowisko_procesu={"PATH": "/usr/bin", "MAVEN_OPTS": "-Dmaven.repo.local=/r"},
         )
     finally:

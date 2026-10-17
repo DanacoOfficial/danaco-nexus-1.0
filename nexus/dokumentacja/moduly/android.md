@@ -57,7 +57,7 @@ android/
 
 Decyzje:
 
-- **Mostek bez pośrednika Capacitor.** Capacitor w trybie `server.url` pobiera HTML strony sam i podmienia
+- **Mostek bez proxy Capacitor.** Capacitor w trybie `server.url` pobiera HTML strony sam i podmienia
   nagłówki odpowiedzi (m.in. CSP), a strony z service workera w ogóle nie dostają jego skryptu.
   Dlatego żądania do Nexusa idą prosto do sieci (`NexusWebViewClient`), a mostek jest wstrzykiwany
   przez `WebViewCompat.addDocumentStartJavaScript` i odbierany przez `addWebMessageListener`

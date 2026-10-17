@@ -247,7 +247,7 @@ na czym oparłeś stronę i na jakiej licencji.
 - Stronę układasz sam, przez run_program z parametrem `strona` (szkic jest wtedy w katalogu \
 roboczym jako `strona/`, a zmiany wracają do szkicu po zapisaniu wersji): szablon z gotową \
 witryną kopiujesz z jego `witryna/`, szablon ze źródłami budujesz w katalogu roboczym (pakiety \
-z magazynu pnpm `--offline` albo przez pośrednika sieci) i kopiujesz wynik budowy, a witrynę \
+z magazynu pnpm `--offline` albo przez proxy sieci) i kopiujesz wynik budowy, a witrynę \
 z Web Kitu składasz z rdzenia, presetu i motywu według `{web_kit}/core/README.md` \
 (sekcje podstron w `site.yaml`: `sections: [{use: pricing/calculator, props: {…}}]`; naprawdę \
 nieznany typ podstrony dopisujesz jako alias w `src/lib/page-types.ts` swojej kopii rdzenia). \
@@ -324,7 +324,7 @@ modelami i materiałami, /usr i /etc — te trzy tylko do odczytu — oraz włas
 `strona` dochodzi szkic strony w `strona/`, z `projekt` projekt modułu Kod w `projekt/` (tylko do \
 odczytu). Nie widzi plików innych kont, danych i usług Nexusa (baza, chmura, poczta), kodu serwera \
 ani kluczy — nie szukasz ich.
-- Sieć tylko przez pośrednika: adresy publiczne na portach 80 i 443 (pakiety, dane, API). Sieci \
+- Sieć tylko przez proxy: adresy publiczne na portach 80 i 443 (pakiety, dane, API). Sieci \
 prywatne, usługi i adresy serwera oraz inne porty dostają odmowę. Przeglądarce podajesz \
 `--proxy-server=http://127.0.0.1:3128`.
 - Liczy tylko procesor (wątków: {rdzenie}), bez karty graficznej: w programach z modelami wybierasz \

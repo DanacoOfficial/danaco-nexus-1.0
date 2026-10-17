@@ -443,7 +443,7 @@ def test_flutter_startuje_w_piaskownicy(harness: ToolHarness) -> None:
     assert wynik.data["kod_wyjscia"] == 0 and "Flutter" in wynik.data["wyjscie"]
 
 
-# --- sieć przez pośrednika -------------------------------------------------------------------------
+# --- sieć przez proxy -------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -464,16 +464,16 @@ def test_flutter_startuje_w_piaskownicy(harness: ToolHarness) -> None:
         ("nie-adres", False),
     ],
 )
-def test_posrednik_wpuszcza_tylko_adresy_publiczne(adres: str, wolno: bool) -> None:
-    from nexus.agent.posrednik_sieci import dozwolony
+def test_proxy_wpuszcza_tylko_adresy_publiczne(adres: str, wolno: bool) -> None:
+    from nexus.agent.proxy_sieci import dozwolony
 
     assert dozwolony(adres) is wolno
 
 
 @wymaga_piaskownicy
 @requires_program("curl")
-def test_posrednik_odmawia_uslugom_serwera_i_sieciom_prywatnym(harness: ToolHarness) -> None:
-    """Program w piaskownicy nie dosięgnie bazy, Qdranta ani API — ani wprost, ani przez pośrednika."""
+def test_proxy_odmawia_uslugom_serwera_i_sieciom_prywatnym(harness: ToolHarness) -> None:
+    """Program w piaskownicy nie dosięgnie bazy, Qdranta ani API — ani wprost, ani przez proxy."""
     skrypt = (
         "curl -sS --noproxy '' -x http://127.0.0.1:3128 -o /dev/null -w '%{http_code}\\n' "
         "http://127.0.0.1:8930/api/health; "
@@ -486,23 +486,23 @@ def test_posrednik_odmawia_uslugom_serwera_i_sieciom_prywatnym(harness: ToolHarn
 
 @wymaga_piaskownicy
 @requires_program("curl")
-def test_posrednik_przepuszcza_ruch_do_dozwolonych_adresow(
+def test_proxy_przepuszcza_ruch_do_dozwolonych_adresow(
     harness: ToolHarness, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Droga przez pośrednika działa — test na lokalnym serwerze, żeby nie zależał od internetu."""
+    """Droga przez proxy działa — test na lokalnym serwerze, żeby nie zależał od internetu."""
     import http.server
     import threading
 
-    from nexus.agent import posrednik_sieci
+    from nexus.agent import proxy_sieci
 
     (tmp_path / "strona.txt").write_text("z sieci", encoding="utf-8")
     obsluga = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=str(tmp_path), **k)  # noqa: E731
     serwer = http.server.ThreadingHTTPServer(("127.0.0.1", 0), obsluga)
     threading.Thread(target=serwer.serve_forever, daemon=True).start()
-    monkeypatch.setattr(posrednik_sieci, "dozwolony", lambda adres: adres == "127.0.0.1")
+    monkeypatch.setattr(proxy_sieci, "dozwolony", lambda adres: adres == "127.0.0.1")
     port = serwer.server_address[1]
-    # Serwer testowy słucha na porcie losowym, a pośrednik łączy tylko z portami z listy (KR-2).
-    monkeypatch.setattr(posrednik_sieci, "porty_dozwolone", lambda: frozenset({port}))
+    # Serwer testowy słucha na porcie losowym, a proxy łączy tylko z portami z listy (KR-2).
+    monkeypatch.setattr(proxy_sieci, "porty_dozwolone", lambda: frozenset({port}))
     try:
         skrypt = (
             f"curl -sS --noproxy '' -x http://127.0.0.1:3128 http://127.0.0.1:{port}/strona.txt; echo; "
@@ -514,7 +514,7 @@ def test_posrednik_przepuszcza_ruch_do_dozwolonych_adresow(
     assert wynik.data["wyjscie"].splitlines() == ["z sieci", "z sieci"], "zwykłe HTTP i tunel CONNECT"
 
 
-# --- reguły pośrednika: porty z listy i adresy samego serwera (KR-2) ---------------------------------
+# --- reguły proxy: porty z listy i adresy samego serwera (KR-2) ---------------------------------
 
 
 ADRESY_SERWERA = "5.39.69.152, 2001:41d0:8:8798::/64"
@@ -533,24 +533,24 @@ ADRESY_SERWERA = "5.39.69.152, 2001:41d0:8:8798::/64"
         ("127.0.0.1", False),
     ],
 )
-def test_posrednik_odmawia_adresom_samego_serwera(
+def test_proxy_odmawia_adresom_samego_serwera(
     adres: str, wolno: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Adres serwera jest publiczny, a słuchają na nim usługi otwarte na wszystkich adresach (poczta)."""
-    from nexus.agent import posrednik_sieci
+    from nexus.agent import proxy_sieci
 
-    monkeypatch.setattr(posrednik_sieci, "adresy_wlasne", lambda: posrednik_sieci.sieci(ADRESY_SERWERA))
-    assert posrednik_sieci.dozwolony(adres) is wolno
+    monkeypatch.setattr(proxy_sieci, "adresy_wlasne", lambda: proxy_sieci.sieci(ADRESY_SERWERA))
+    assert proxy_sieci.dozwolony(adres) is wolno
 
 
 def test_reguly_z_ustawien_odrzucaja_bledne_wpisy() -> None:
-    from nexus.agent import posrednik_sieci
+    from nexus.agent import proxy_sieci
     from nexus.config import Settings
 
-    assert posrednik_sieci.porty(Settings().posrednik_porty) == {80, 443}
-    assert posrednik_sieci.porty("443; 8443 0 70000 http") == {443, 8443}
-    assert posrednik_sieci.porty("") == frozenset()
-    assert [str(siec) for siec in posrednik_sieci.sieci(f"{ADRESY_SERWERA}, nie-adres")] == [
+    assert proxy_sieci.porty(Settings().proxy_porty) == {80, 443}
+    assert proxy_sieci.porty("443; 8443 0 70000 http") == {443, 8443}
+    assert proxy_sieci.porty("") == frozenset()
+    assert [str(siec) for siec in proxy_sieci.sieci(f"{ADRESY_SERWERA}, nie-adres")] == [
         "5.39.69.152/32",
         "2001:41d0:8:8798::/64",
     ]
@@ -558,7 +558,7 @@ def test_reguly_z_ustawien_odrzucaja_bledne_wpisy() -> None:
 
 def test_adresy_interfejsow_z_plikow_jadra(tmp_path: Path) -> None:
     """Adresy hosta czytane z /proc bez programu ``ip``; niepubliczne odpadają."""
-    from nexus.agent import posrednik_sieci
+    from nexus.agent import proxy_sieci
 
     fib_trie = tmp_path / "fib_trie"
     fib_trie.write_text(
@@ -581,12 +581,12 @@ def test_adresy_interfejsow_z_plikow_jadra(tmp_path: Path) -> None:
         "fe80000000000000021122fffe334455 02 40 20 80     eno1\n",
         encoding="ascii",
     )
-    adresy = {str(adres) for adres in posrednik_sieci.adresy_interfejsow(fib_trie, if_inet6)}
+    adresy = {str(adres) for adres in proxy_sieci.adresy_interfejsow(fib_trie, if_inet6)}
     assert adresy == {"5.39.69.152", "2001:41d0:8:8798::1"}
-    assert posrednik_sieci.adresy_interfejsow(tmp_path / "brak", tmp_path / "brak") == set()
+    assert proxy_sieci.adresy_interfejsow(tmp_path / "brak", tmp_path / "brak") == set()
 
 
-def _zapytaj_posrednika(gniazdo: Path, zadanie: bytes) -> str:
+def _zapytaj_proxy(gniazdo: Path, zadanie: bytes) -> str:
     import socket
 
     with socket.socket(socket.AF_UNIX) as polaczenie:
@@ -607,14 +607,14 @@ def _zapytaj_posrednika(gniazdo: Path, zadanie: bytes) -> str:
         b"GET http://example.com:8080/ HTTP/1.1\r\nHost: example.com:8080\r\n\r\n",
     ],
 )
-def test_posrednik_odmawia_portom_spoza_listy(zadanie: bytes, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_proxy_odmawia_portom_spoza_listy(zadanie: bytes, monkeypatch: pytest.MonkeyPatch) -> None:
     """Port sprawdzany jest przed rozwiązaniem nazwy — test nie potrzebuje sieci ani bwrap."""
-    from nexus.agent import posrednik_sieci
+    from nexus.agent import proxy_sieci
 
-    monkeypatch.setattr(posrednik_sieci, "porty_dozwolone", lambda: frozenset({80, 443}))
-    monkeypatch.setattr(posrednik_sieci, "adresy_wlasne", tuple)
-    with posrednik_sieci.Lacze() as lacze:
-        odpowiedz = _zapytaj_posrednika(lacze.gniazdo, zadanie)
+    monkeypatch.setattr(proxy_sieci, "porty_dozwolone", lambda: frozenset({80, 443}))
+    monkeypatch.setattr(proxy_sieci, "adresy_wlasne", tuple)
+    with proxy_sieci.Lacze() as lacze:
+        odpowiedz = _zapytaj_proxy(lacze.gniazdo, zadanie)
     assert odpowiedz.startswith("HTTP/1.1 403"), odpowiedz
     assert "jest zablokowany" in odpowiedz and "80, 443" in odpowiedz
     assert not lacze.katalog.exists(), "zamknięte łącze sprząta swój katalog"

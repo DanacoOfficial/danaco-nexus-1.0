@@ -8,7 +8,7 @@ import com.getcapacitor.BridgeWebViewClient
 import pl.danaco.nexus.config.NexusConfig
 
 /**
- * Klient WebView okna głównego. Żądania do Nexusa idą prosto do sieci (bez pośrednika Capacitor,
+ * Klient WebView okna głównego. Żądania do Nexusa idą prosto do sieci (bez proxy Capacitor,
  * który podmienia nagłówki odpowiedzi HTML, m.in. CSP) – mostek aplikacji wstrzykuje
  * `addDocumentStartJavaScript`. Lokalne pliki Capacitor (strona błędu) obsługuje klasa bazowa.
  */

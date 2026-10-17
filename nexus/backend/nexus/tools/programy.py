@@ -10,7 +10,7 @@ i sam z programów korzysta tutaj. Domykają to trzy narzędzia:
 * ``program_instrukcja`` — opis szczegółowy programu z rejestru i jego pełna instrukcja (skill
   z ``katalog/skille``: ``SKILL.md``, a na żądanie plik z ``references/``);
 * ``run_program`` — uruchomienie programu na kopiach plików użytkownika w piaskownicy z siecią
-  tylko przez pośrednika, jak powłoka trybu Kod: widzi katalog roboczy, programy serwera
+  tylko przez proxy, jak powłoka trybu Kod: widzi katalog roboczy, programy serwera
   i biblioteki systemu. Agentowi uruchamia tylko programy, których opis pobrał w tym zadaniu
   (``program_instrukcja``) — wprost i w skryptach powłoki.
 
@@ -52,7 +52,7 @@ from PIL import Image
 from pydantic import Field
 
 from nexus import pochodzenie, programy_serwera, wizerunek
-from nexus.agent import piaskownica, posrednik_sieci
+from nexus.agent import piaskownica, proxy_sieci
 from nexus.agent.przestrzenie import projekt_konta
 from nexus.tools.base import (
     OutputFile,
@@ -154,7 +154,7 @@ MAX_WYJSCIA = 6000
 OZNACZANIE_S = 120
 #: Wyjście programu idzie do plików w ukrytym katalogu domowym, a nie do potoku: potok
 #: trzymałby całe wyjście w pamięci procesu roboczego (``cat`` dużego pliku, ``yes``).
-#: Przekaźnik pośrednika sieci startuje wcześniej — w poleceniu z ``posrednik_sieci.Lacze``.
+#: Przekaźnik proxy sieci startuje wcześniej — w poleceniu z ``proxy_sieci.Lacze``.
 POWLOKA = "/usr/bin/bash"
 PRZEKIERUJ = 'exec "$0" "$@" >"$HOME/wyjscie.log" 2>"$HOME/bledy.log"'
 #: Środowisko systemu (``piaskownica.srodowisko_programow``): pełny PATH i położenia SDK. Proces
@@ -974,7 +974,7 @@ fluidsynth, sfizz_render), zdjęcia RAW i HDR (darktable-cli, rawtherapee-cli, e
 (gmic, oiiotool), 3D i CAD (openscad, freecadcmd, blender, f3d), dźwięk (rubberband, sox, lame,
 środowisko python-dzwiek), PDF (mutool, pdfcpu, gs), skład (typst,
 weasyprint) i dane (python, jq, sqlite3).
-Działa w piaskownicy jak powłoka, z internetem przez pośrednika: adresy publiczne tak, usługi serwera
+Działa w piaskownicy jak powłoka, z internetem przez proxy: adresy publiczne tak, usługi serwera
 i sieci prywatne nie (przeglądarce podaj --proxy-server=http://127.0.0.1:3128). Pliki użytkownika
 (file_id) lądują w katalogu roboczym pod nazwami z listy załączników, pliki źródłowe piszesz polem
 pliki_tekstowe, a nowe pliki z katalogu roboczego wracają jako wyniki. Kilka programów po kolei złożysz
@@ -1039,20 +1039,20 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     for nazwa in ("DISPLAY", "XAUTHORITY"):
         dodatkowe.pop(nazwa, None)
     dodatkowe["PATH"] = f"{dom / '.bin'}:{_sciezka_programow()}"
-    # Gradle bierze przekaźnik sieci z gradle.properties (posrednik_sieci.WLASCIWOSCI_JAVY).
+    # Gradle bierze przekaźnik sieci z gradle.properties (proxy_sieci.WLASCIWOSCI_JAVY).
     piaskownica.ustawienia_gradle(Path(dodatkowe["GRADLE_USER_HOME"]))
     # Zapis Fluttera (blokada, katalogi robocze wtyczki Gradle) do katalogu zadania — bez kopii programu.
     kopie = piaskownica.zapis_sdk(dom)
-    # Sieć tylko przez pośrednika: adresy publiczne na dozwolonych portach tak, usługi i adresy
+    # Sieć tylko przez proxy: adresy publiczne na dozwolonych portach tak, usługi i adresy
     # serwera nie — tą samą drogą, którą idą proces CLI agenta i terminal modułu Kod.
-    lacze = posrednik_sieci.Lacze()
+    lacze = proxy_sieci.Lacze()
     wywolanie = piaskownica.polecenie(
         bwrap,
         [POWLOKA, "-c", PRZEKIERUJ, program, *args.argumenty],
         cwd=katalog,
         zapis=(katalog, *((pamiec,) if pamiec else ())),
         odczyt=(PAMIEC_PODRECZNA,),
-        posrednik=lacze,
+        proxy=lacze,
         srodowisko_procesu=piaskownica.srodowisko(dodatkowe),
         pliki=kopie,
         katalogi_tylko_odczyt=((projekt, katalog / KATALOG_PROJEKTU),) if projekt else (),

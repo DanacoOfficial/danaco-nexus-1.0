@@ -76,7 +76,7 @@ i SMTP (`sprawdz_serwer`) — zapisana nazwa może później wskazać inny adres
 
 Bezpieczeństwo czytania: treść HTML oczyszcza DOMPurify (osobna instancja, bez skryptów, formularzy,
 ramek i zdarzeń) i jest wyświetlana w Shadow DOM (style e-maila nie wpływają na aplikację).
-Zdalne obrazy są domyślnie zablokowane; „Pokaż obrazy” ładuje je przez pośrednika
+Zdalne obrazy są domyślnie zablokowane; „Pokaż obrazy” ładuje je przez proxy
 `GET /api/poczta/obraz?url=` (tylko publiczne adresy IP, porty 80/443, typy obrazów, do 5 MB,
 najwyżej 3 przekierowania – bez ujawniania nadawcy adresu IP użytkownika). Obrazy `cid:` wskazują
 załączniki wiadomości. Treść e-maili to dla agenta dane, nie polecenia (opis `mail_read`).

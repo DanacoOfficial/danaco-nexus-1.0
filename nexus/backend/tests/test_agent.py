@@ -790,35 +790,35 @@ def test_piaskownica_domyslnie_bez_sieci_hosta(tmp_path: Path) -> None:
     assert "--share-net" in awaryjne
 
 
-def test_lacze_daje_procesowi_posrednika_zamiast_sieci_hosta(tmp_path: Path) -> None:
+def test_lacze_daje_procesowi_proxy_zamiast_sieci_hosta(tmp_path: Path) -> None:
     """Jedna droga dla CLI, terminala Kod i run_program: katalog łącza, zmienne proxy, przekaźnik."""
-    from nexus.agent import piaskownica, posrednik_sieci
+    from nexus.agent import piaskownica, proxy_sieci
 
-    with posrednik_sieci.Lacze() as lacze:
+    with proxy_sieci.Lacze() as lacze:
         owiniete = piaskownica.polecenie(
             "bwrap",
             ["claude", "-p"],
             cwd=tmp_path,
             zapis=(tmp_path,),
             srodowisko_procesu={"PATH": "/usr/bin", "HTTPS_PROXY": "http://obcy:8080"},
-            posrednik=lacze,
+            proxy=lacze,
         )
         with pytest.raises(ValueError, match="wykluczają"):
             piaskownica.polecenie(
-                "bwrap", ["true"], cwd=tmp_path, zapis=(tmp_path,), siec=True, posrednik=lacze
+                "bwrap", ["true"], cwd=tmp_path, zapis=(tmp_path,), siec=True, proxy=lacze
             )
     assert "--share-net" not in owiniete
     zmienne = {owiniete[i + 1]: owiniete[i + 2] for i, czesc in enumerate(owiniete) if czesc == "--setenv"}
     assert zmienne["HTTPS_PROXY"] == zmienne["HTTP_PROXY"] == "http://127.0.0.1:3128", "przekaźnik wygrywa"
     assert zmienne["NO_PROXY"] == "localhost,127.0.0.1,::1"
-    assert str(lacze.katalog.resolve()) in owiniete, "katalog z gniazdem pośrednika zamontowany do zapisu"
+    assert str(lacze.katalog.resolve()) in owiniete, "katalog z gniazdem proxy zamontowany do zapisu"
     # Najpierw przekaźnik, potem program z niezmienionymi argumentami.
     koniec = owiniete[owiniete.index("--") + 1 :]
     if koniec[0] == piaskownica.PRLIMIT:
         # Twardy limit zrzutu pamięci obejmuje przekaźnik i program.
         assert koniec[1:3] == ["--core=0:0", "--"]
         koniec = koniec[3:]
-    assert koniec[0] == posrednik_sieci.POWLOKA and "przekaznik.py" in koniec[2]
+    assert koniec[0] == proxy_sieci.POWLOKA and "przekaznik.py" in koniec[2]
     assert koniec[-2:] == ["claude", "-p"]
 
 

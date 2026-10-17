@@ -43,7 +43,7 @@ from sqlalchemy import select, update
 
 import nexus as nexus_pakiet
 from nexus import dopiski, incognito, kolejka_zadan, metryki, migawki_sesji, slady
-from nexus.agent import bledy, konta, most_mcp, piaskownica, polecenia, posrednik_sieci, sesje_kodu
+from nexus.agent import bledy, konta, most_mcp, piaskownica, polecenia, proxy_sieci, sesje_kodu
 from nexus.agent.prompt import SUBAGENT_PROMPT, czesci_instrukcji
 from nexus.agent.przestrzenie import (
     ZMIENNA_KATALOG_PROJEKTU,
@@ -805,8 +805,8 @@ def srodowisko_mcp(
 #: ``NEXUS_*``: konfiguracja instalacji (adres bazy, ścieżki do plików z kluczem aplikacji Home
 #: i hasłem chmury) nie jest agentowi do niczego potrzebna, a wypisuje się jednym
 #: poleceniem. Serwer narzędzi MCP stoi poza piaskownicą i ma swoje własne środowisko.
-#: Zmienne pośrednika sieci (``HTTPS_PROXY``, ``HTTP_PROXY`` i ``NO_PROXY`` na przekaźnik
-#: ``127.0.0.1:3128``) dokłada ``piaskownica.polecenie(…, posrednik=…)`` — po tym wykazie,
+#: Zmienne proxy sieci (``HTTPS_PROXY``, ``HTTP_PROXY`` i ``NO_PROXY`` na przekaźnik
+#: ``127.0.0.1:3128``) dokłada ``piaskownica.polecenie(…, proxy=…)`` — po tym wykazie,
 #: więc nie da się ich odfiltrować, a Claude Code bierze z nich drogę do modelu.
 PRZEDROSTKI_CLI = ("CLAUDE_", "ANTHROPIC_", "MCP_", "GIT_", "DISABLE_", "MAX_MCP_")
 
@@ -855,7 +855,7 @@ def cli_w_piaskownicy(
     cwd: Path,
     run_dir: Path,
     katalog_gniazda: Path,
-    lacze: posrednik_sieci.Lacze | None,
+    lacze: proxy_sieci.Lacze | None,
     katalogi_fd: tuple[tuple[int, Path], ...] = (),
     odczyt_dodatkowy: tuple[Path, ...] = (),
 ) -> tuple[list[str], dict[str, str], int | None]:
@@ -910,7 +910,7 @@ def cli_w_piaskownicy(
             # Katalog CLI (binarka) i kopia skryptów hooków przebiegu — tylko do odczytu.
             odczyt=(katalog_cli(settings), *odczyt_dodatkowy),
             siec=lacze is None,
-            posrednik=lacze,
+            proxy=lacze,
             pliki=kopie,
         )
     except BaseException:
@@ -923,8 +923,8 @@ def cli_w_piaskownicy(
 def siec_hosta(settings: Settings) -> bool:
     """Czy proces CLI i terminal modułu Kod dostają sieć hosta — wyjście awaryjne izolacji sieci.
 
-    Domyślnie (``NEXUS_PIASKOWNICA_SIEC=posrednik``) piaskownica nie ma sieci hosta, a internet
-    idzie przez pośrednika. Sieć hosta włącza wyłącznie wartość ``host`` — literówka nie może
+    Domyślnie (``NEXUS_PIASKOWNICA_SIEC=proxy``) piaskownica nie ma sieci hosta, a internet
+    idzie przez proxy. Sieć hosta włącza wyłącznie wartość ``host`` — literówka nie może
     otworzyć pętli zwrotnej serwera.
     """
     return settings.piaskownica_siec.strip().lower() == "host"
@@ -1988,10 +1988,10 @@ class AgentRunner:
         run_dir = settings.work_dir / f"cli-{state.run_id}"
         hooki = run_dir.with_name(f"{run_dir.name}-hooki")
         most: most_mcp.MostMcp | None = None
-        lacze: posrednik_sieci.Lacze | None = None
+        lacze: proxy_sieci.Lacze | None = None
         potok: int | None = None
         katalogi_fd: tuple[tuple[int, Path], ...] = ()
-        # Most MCP, pośrednik sieci i katalogi zadania powstają przed CLI; gdy CLI nie wystartuje,
+        # Most MCP, proxy sieci i katalogi zadania powstają przed CLI; gdy CLI nie wystartuje,
         # sprząta je ten blok — po starcie robi to ``finally`` niżej.
         try:
             # Katalog po zabitym przebiegu mógł dostać z piaskownicy dowiązania wyprowadzające zapisy.
@@ -2029,8 +2029,8 @@ class AgentRunner:
                 )
                 if not siec_hosta(settings):
                     # Bez sieci hosta: model i narzędzia sieciowe CLI (WebFetch, git i npm w trybie Kod)
-                    # idą przez pośrednika, a usługi na pętli zwrotnej serwera są poza zasięgiem.
-                    lacze = posrednik_sieci.Lacze()
+                    # idą przez proxy, a usługi na pętli zwrotnej serwera są poza zasięgiem.
+                    lacze = proxy_sieci.Lacze()
                 if options.git_projektu is not None and options.workspace is not None:
                     try:
                         katalogi_fd = sesje_kodu.otworz_katalogi_sesji(
@@ -2063,7 +2063,7 @@ class AgentRunner:
                     encoding="utf-8",
                 )
             if lacze is not None:
-                # Pośrednik słucha, zanim w piaskownicy ruszą przekaźnik i CLI. Start trwa
+                # Proxy słucha, zanim w piaskownicy ruszą przekaźnik i CLI. Start trwa
                 # ułamek milisekundy i nie oddaje pętli, więc przerwanie nie zastanie go w połowie.
                 lacze.otworz()
             process = await asyncio.create_subprocess_exec(

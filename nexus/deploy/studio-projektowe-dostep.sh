@@ -4,12 +4,12 @@
 #
 #   sudo deploy/studio-projektowe-dostep.sh <NEXUS_UZYTKOWNICY_DIR etapu>
 #
-# Pośrednik widzi wyłącznie katalog `kod` (projekty modułu Kod) wskazanego etapu: przejście przez katalogi
+# Broker widzi wyłącznie katalog `kod` (projekty modułu Kod) wskazanego etapu: przejście przez katalogi
 # nadrzędne i odczyt drzewa `kod` bez wykazu właścicieli `.wlasciciele.*`. Wpis domyślny (default ACL)
 # obejmuje projekty zakładane później. Skrypt jest idempotentny; nie zmienia właściciela ani trybów plików.
 set -euo pipefail
 
-KONTO="${STUDIO_KONTO_POSREDNIKA:-danaco-vm-broker}"
+KONTO="${STUDIO_KONTO_BROKERA:-danaco-vm-broker}"
 uzytkownicy="${1:-}"
 
 if [ -z "$uzytkownicy" ] || [ ! -d "$uzytkownicy/kod" ]; then

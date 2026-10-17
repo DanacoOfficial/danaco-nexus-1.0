@@ -8,7 +8,7 @@ przechodzą przez Redis (Valkey):
 * API przekazuje żądanie przez WebSocket i publikuje odpowiedź komputera w kanale odpowiedzi,
 * podłączone komputery są opisane w haszu ``nexus:pc:online`` (odświeżanym przy każdym pingu).
 
-Bez Redisa (pusty ``redis_url``) używany jest pośrednik w pamięci – działa tylko wtedy,
+Bez Redisa (pusty ``redis_url``) używany jest broker w pamięci – działa tylko wtedy,
 gdy API i narzędzia pracują w jednym procesie (testy).
 """
 
@@ -75,7 +75,7 @@ _RENEW_SCRIPT = (
 )
 
 
-# --- pośrednik w pamięci (testy, tryb bez Redisa) ---
+# --- broker w pamięci (testy, tryb bez Redisa) ---
 
 
 class MemoryBroker:
@@ -286,12 +286,12 @@ class RedisSyncBroker:
 
 
 def async_broker(settings: Settings) -> MemoryBroker | RedisAsyncBroker:
-    """Pośrednik dla API (Redis albo pamięć procesu)."""
+    """Broker dla API (Redis albo pamięć procesu)."""
     return RedisAsyncBroker(settings.redis_url) if settings.redis_url else MEMORY_BROKER
 
 
 def sync_broker(settings: Settings) -> MemoryBroker | RedisSyncBroker:
-    """Pośrednik dla narzędzi (Redis albo pamięć procesu)."""
+    """Broker dla narzędzi (Redis albo pamięć procesu)."""
     return RedisSyncBroker(settings.redis_url) if settings.redis_url else MEMORY_BROKER
 
 

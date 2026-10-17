@@ -26,7 +26,7 @@ Granice bezpieczeństwa (każda działa niezależnie od pozostałych):
    zapisu (oraz trwała pamięć zależności budów konta), reszta systemu tylko do odczytu, kod Nexusa,
    dane innych kont i klucze serwera (poza kluczami darmowych API) w ogóle niewidoczne, pliki
    z sekretami łańcucha narzędzi zasłonięte, środowisko zbudowane od zera (zmienne
-   ``/etc/environment`` bez sekretów), sieć wyłącznie przez pośrednika sieci. Gdy piaskownica
+   ``/etc/environment`` bez sekretów), sieć wyłącznie przez proxy sieci. Gdy piaskownica
    albo ``systemd-run`` nie działają, terminal odmawia — powłoka nigdy nie startuje bez izolacji,
    także dla właściciela instalacji.
 4. **Limity.** Zakres systemd (``systemd-run --user --scope``): pamięć, CPU, liczba procesów;
@@ -77,7 +77,7 @@ from nexus.agent.piaskownica import (
     znajdz_bwrap,
 )
 from nexus.agent.piaskownica import polecenie as polecenie_piaskownicy
-from nexus.agent.posrednik_sieci import Lacze
+from nexus.agent.proxy_sieci import Lacze
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
 from nexus.agent.runner import piaskownica_wlaczona, siec_hosta
 from nexus.api.auth import require_session, token_hash
@@ -336,7 +336,7 @@ class Sesja:
             zmienne.update(nakladka_chrome(self.kopie / "bin"))
             self.lacze = None if siec_hosta(settings) else Lacze()
             if self.lacze is not None:
-                # Gradle bierze przekaźnik sieci z gradle.properties (posrednik_sieci.WLASCIWOSCI_JAVY).
+                # Gradle bierze przekaźnik sieci z gradle.properties (proxy_sieci.WLASCIWOSCI_JAVY).
                 ustawienia_gradle(Path(zmienne["GRADLE_USER_HOME"]))
             _rozmiar_pty(master, 24, 80)
             os.set_blocking(master, False)
@@ -349,7 +349,7 @@ class Sesja:
                 odczyt=(PAMIEC_SERWERA, self.kopie),
                 srodowisko_procesu=zmienne,
                 siec=self.lacze is None,
-                posrednik=self.lacze,
+                proxy=self.lacze,
                 pliki=zapis_sdk(self.kopie),
             )
             self.jednostka = f"nexus-terminal-{self.id.replace('-', '')}"
@@ -372,7 +372,7 @@ class Sesja:
                 *argumenty,
             ]
             if self.lacze is not None:
-                # Pośrednik słucha, zanim w piaskownicy ruszy przekaźnik.
+                # Proxy słucha, zanim w piaskownicy ruszy przekaźnik.
                 self.lacze.otworz()
             # ``subprocess.Popen``, nie ``asyncio.create_subprocess_exec``: pod ``uvloop`` (uvicorn[standard])
             # ``preexec_fn`` biegnie, zanim strumienie zostaną podpięte do PTY, i ``TIOCSCTTY`` się nie udaje.

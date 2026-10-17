@@ -23,7 +23,7 @@ Zasady:
   potwierdzane i gubione), konsola i sieć — ograniczona kolejka z licznikiem zgubionych,
   komunikaty stanu i błędy — nigdy nie są gubione;
 * nawigacja do adresu wpisanego przez użytkownika najpierw przechodzi ``research.web.check_url``
-  (ochrona przed SSRF), a ruch samej strony idzie przez pośrednika sieci.
+  (ochrona przed SSRF), a ruch samej strony idzie przez proxy sieci.
 """
 
 from __future__ import annotations

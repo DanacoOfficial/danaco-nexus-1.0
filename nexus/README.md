@@ -175,7 +175,7 @@ Agent pracuje **programami serwera**, a nie gotowcami (decyzja właściciela z 2
 wykaz programów (ponad 1200 — tak mówią teksty stron, `frontend/src/dane/narzedzia.ts`; liczbę podaje kontrola „programy serwera” w
 `deploy/nexus-cli.sh doctor`) z opisem i przykładem wywołania ma w instrukcji, budowanej przy każdym
 zadaniu z katalogu `/danaco-nexus/danaco-programs/katalog/rejestr`. Każdy program uruchamia przez `run_program`:
-w piaskownicy bwrap, na kopiach plików z rozmowy, z internetem przez pośrednika (bez dostępu do
+w piaskownicy bwrap, na kopiach plików z rozmowy, z internetem przez proxy (bez dostępu do
 usług serwera).
 
 Rejestr `backend/nexus/tools/` ma 71 narzędzi, z czego agent widzi 57. Są to integracje i stan
@@ -206,7 +206,7 @@ moduły w [`dokumentacja/moduly/`](dokumentacja/moduly/); kompletny wykaz agenta
 | `extract_text` | Tekst z PDF i dokumentów biurowych | PyMuPDF, Apache Tika |
 | `server_programs` | Szczegóły programu serwera: do czego służy, kiedy go używać, przykład wywołania | katalog `/danaco-nexus/danaco-programs/katalog` |
 | `program_instrukcja` | Pełna instrukcja programu (skill: `SKILL.md`, na żądanie plik z `references/`), dociągana dopiero przed użyciem programu; tylko pliki .md z katalogu skilla, do 40 tys. znaków na odpowiedź | `/danaco-nexus/danaco-programs/katalog/skille` (`NEXUS_SKILLE_PROGRAMOW`), mapa `indeks.json` z `platforma/kontrole/indeks-skilli.py` |
-| `run_program` | Uruchomienie dowolnego programu serwera na kopiach plików z rozmowy, na szkicu strony (`strona`, zmiany wracają po zapisaniu wersji) albo na projekcie modułu Kod (`projekt`, tylko do odczytu); pliki źródłowe pisze model, nowe pliki wracają jako wyniki | bwrap, pośrednik sieci, `xvfb-run` dla programów okienkowych |
+| `run_program` | Uruchomienie dowolnego programu serwera na kopiach plików z rozmowy, na szkicu strony (`strona`, zmiany wracają po zapisaniu wersji) albo na projekcie modułu Kod (`projekt`, tylko do odczytu); pliki źródłowe pisze model, nowe pliki wracają jako wyniki | bwrap, proxy sieci, `xvfb-run` dla programów okienkowych |
 | `check_grammar` | Pisownia, gramatyka, interpunkcja, styl | LanguageTool (usługa serwera) |
 | `cloud_browse`, `cloud_import`, `cloud_save` | Pliki w chmurze osobistej: przeglądanie, pobieranie, zapis wyników | Nextcloud (WebDAV) |
 | `create_archive`, `extract_archive` | Archiwa ZIP (z ochroną przed zip-slip i bombami ZIP) | zipfile |
@@ -307,7 +307,7 @@ serwera i pamięć podręczną `NEXUS_PROGRAMY` i `NEXUS_PAMIEC`. Skrypt:
   że aplikacja kopii nie robi) albo nie dojdzie do końca listy.
 
 Szablony jednostek procesów `media`, powiadomień, porządków, mowy, indeksowania, drugiej repliki API, drugiego
-procesu roboczego i timera alarmów leżą w gałęzi `brama-niezawodnosc` repozytorium platformy, nie w jej `main`;
+procesu roboczego i timera alarmów leżą w gałęzi `caddy-niezawodnosc` repozytorium platformy, nie w jej `main`;
 ta gałąź scala się tylko razem z instalacją na serwerze, a hak wydań odmawia promocji bez tych jednostek.
 
 Jednostki mają szablony w `platforma/jednostki/szablony/` (wartości serwera:

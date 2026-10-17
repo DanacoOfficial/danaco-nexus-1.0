@@ -112,8 +112,8 @@ https://stalw.art/docs/management/tasks-actions/actions). Przekazywanie poczty t
 zalogowaniu (także z 127.0.0.1) wymusza `MtaStageRcpt.allowRelaying` z wiersza 13.
 
 **Nowe obiekty planu z generatora (stan 11.10.2026).** Pliki `konfiguracja-start.ndjson` i `konfiguracja.ndjson` odświeżono
-z `nexus-mail/serwer/scripts/render-host-plan.sh` (gałąź `realizacja-mail-serwer`): `Http.useXForwarded` (zaufany
-pośrednik 127.0.0.1, `forwardedHeaders`), `Email.encryptAtRest` (`encryptionAtRest`) oraz strategia `MtaTlsStrategy`
+z `nexus-mail/serwer/scripts/render-host-plan.sh` (gałąź `realizacja-mail-serwer`): `Http.useXForwarded` (zaufane
+proxy 127.0.0.1, `forwardedHeaders`), `Email.encryptAtRest` (`encryptionAtRest`) oraz strategia `MtaTlsStrategy`
 „nexus” (STARTTLS, DANE i MTA-STS odbiorcy, jeśli je publikuje) podpięta w `MtaOutboundStrategy.tls`. Nazwy obiektów
 `Http`, `Email` i `MtaTlsStrategy` **czekają na potwierdzenie na schemacie Stalwarta** (`plan.py sprawdz --schemat`,
 próba na serwerze) — czeka na zakres serwera poczty; do tego czasu planu nie nakłada się na serwer. Zgodność plików z generatorem

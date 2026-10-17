@@ -22,7 +22,7 @@ Nexus Desktop (Windows) ─ PcTools: pc_info, pc_find_files, pc_read_file, pc_po
 
 | Plik | Rola |
 |---|---|
-| `backend/nexus/pulpit.py` | Przekaźnik: pośrednik Redis (asynchroniczny dla API, synchroniczny dla narzędzi) i pośrednik w pamięci (testy / brak Redisa), wybór komputera, oczekiwanie na odpowiedź z limitem czasu, anulowanie. |
+| `backend/nexus/pulpit.py` | Przekaźnik: broker Redis (asynchroniczny dla API, synchroniczny dla narzędzi) i broker w pamięci (testy / brak Redisa), wybór komputera, oczekiwanie na odpowiedź z limitem czasu, anulowanie. |
 | `backend/nexus/api/modules/pulpit.py` | `WS /api/pulpit/ws` (uwierzytelnienie kluczem w pierwszym komunikacie albo nagłówku), rejestr podłączonych komputerów, `GET /api/pulpit/komputery`. |
 | `backend/nexus/tools/pc.py` | Narzędzia agenta `pc_*` (opisy i schematy dla Claude). |
 | `desktop/src/main.js` | Proces główny: okno, zasobnik, skróty, IPC, ustawienia, klucz urządzenia z sesji okna. |
@@ -223,7 +223,7 @@ pingiem co 25 s.
 * `backend/tests/test_pulpit.py` – fałszywy komputer przez `TestClient.websocket_connect`: pełny obieg
   żądanie/odpowiedź z obrazem, błąd komputera, przesłanie pliku, anulowanie, limit czasu, odrzucenie złych
   kluczy (4401), cofnięcie klucza przy pingu, zastąpienie połączenia (4409), rejestr komputerów. Każdy test
-  działa na pośredniku w pamięci i – z `NEXUS_TEST_REDIS_URL` – na prawdziwym Valkey.
+  działa na brokerze w pamięci i – z `NEXUS_TEST_REDIS_URL` – na prawdziwym Valkey.
 * `desktop/test/*.test.js` – klasyfikacja poleceń PowerShell (tylko odczyt / zgoda, ostrzeżenia, obejścia
   odczytu treści plików z audytu 28.09.2026), hak podpisu (`podpis-hak.test.js`), ścieżki poufne i katalogi, wyszukiwanie, podgląd i przesyłanie
   plików, dekodowanie tekstu, brak wykonania bez zgody, decyzja o pobranym pliku (`pobrane.test.js`).

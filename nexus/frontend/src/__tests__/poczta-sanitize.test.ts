@@ -63,7 +63,7 @@ describe("sanitizer poczty: zasoby zdalne", () => {
     expect(kontener.querySelector("p")?.textContent).toBe("Treść");
   });
 
-  it("po zgodzie obraz img idzie przez pośrednika, a zdalny CSS dalej znika", () => {
+  it("po zgodzie obraz img idzie przez proxy, a zdalny CSS dalej znika", () => {
     const wynik = sanitizeEmailHtml(
       '<img src="https://example.org/a.png"><div style="background:url(https://tracker.example/a.png)">x</div>',
       { ...OPCJE, showImages: true },

@@ -410,12 +410,12 @@ def maszyny(plik: Path | None = None) -> dict[str, dict[str, Any]]:
     )
 
 
-#: Strefy pośrednika ``design-studio-<rodzaj>`` to dla agenta jedna maszyna ``design-studio``.
+#: Strefy brokera ``design-studio-<rodzaj>`` to dla agenta jedna maszyna ``design-studio``.
 STUDIO = "design-studio"
 
 
 def _zwin_studio(wykaz: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Rodzaje piaskownic studia (osobne strefy pośrednika) jako jedna maszyna o sumie gniazd."""
+    """Rodzaje piaskownic studia (osobne strefy brokera) jako jedna maszyna o sumie gniazd."""
     rodzaje = {s: m for s, m in wykaz.items() if s.startswith(f"{STUDIO}-")}
     if not rodzaje:
         return wykaz

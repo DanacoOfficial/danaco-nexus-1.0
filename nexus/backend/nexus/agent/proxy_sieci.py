@@ -1,17 +1,17 @@
-"""Pośrednik HTTP(S) dla programów w piaskownicy: internet tak, usługi serwera nie.
+"""Proxy HTTP(S) dla programów w piaskownicy: internet tak, usługi serwera nie.
 
 Programy uruchamiane przez ``run_program`` mają wyjście do sieci. Samo ``--share-net`` wpuściłoby
 je jednak do przestrzeni sieciowej serwera, a tam na pętli zwrotnej słuchają usługi bez
 uwierzytelnienia: baza, Qdrant, Valkey, API Nexusa i sąsiednich projektów. Program jednego
 klienta dostałby drogę do danych wszystkich.
 
-Dlatego piaskownica zostaje bez sieci, a ruch idzie przez ten pośrednik — tą samą drogą
-(``Lacze``) także proces CLI agenta i terminal modułu Kod. Pośrednik działa poza piaskownicą na
+Dlatego piaskownica zostaje bez sieci, a ruch idzie przez to proxy — tą samą drogą
+(``Lacze``) także proces CLI agenta i terminal modułu Kod. Proxy działa poza piaskownicą na
 gnieździe uniksowym, przyjmuje ``CONNECT`` (HTTPS) i zwykłe żądania HTTP, sam rozwiązuje nazwę
 i łączy się wyłącznie z adresem publicznym (``is_global``) na porcie z listy
-(``NEXUS_POSREDNIK_PORTY``, domyślnie 80 i 443). Pętla, sieci prywatne, adresy lokalne łącza
+(``NEXUS_PROXY_PORTY``, domyślnie 80 i 443). Pętla, sieci prywatne, adresy lokalne łącza
 (w tym metadane chmury), CGNAT i adresy zarezerwowane dostają odmowę, a tak samo adresy samego
-serwera (``NEXUS_POSREDNIK_ADRESY_WLASNE`` i adresy interfejsów): są publiczne, a słuchają na
+serwera (``NEXUS_PROXY_ADRESY_WLASNE`` i adresy interfejsów): są publiczne, a słuchają na
 nich usługi otwarte na wszystkich adresach, m.in. poczta na 25, 465, 587 i 993. Adres sprawdzany
 jest po rozwiązaniu nazwy, a połączenie idzie do sprawdzonego adresu, więc podmiana DNS między
 sprawdzeniem a połączeniem niczego nie daje.
@@ -58,7 +58,7 @@ WLASCIWOSCI_JAVY = {
     "https.proxyPort": str(PORT),
     "http.nonProxyHosts": "localhost|127.0.0.1",
 }
-MAVEN_PRZEZ_POSREDNIKA = " ".join(
+MAVEN_PRZEZ_PROXY = " ".join(
     [
         *(f"-D{nazwa}={wartosc}" for nazwa, wartosc in WLASCIWOSCI_JAVY.items()),
         "-Dmaven.resolver.transport=wagon",
@@ -71,7 +71,7 @@ ZMIENNE = {
     **dict.fromkeys(("NO_PROXY", "no_proxy"), "localhost,127.0.0.1,::1"),
     "NODE_USE_ENV_PROXY": "1",
 }
-#: Gniazda pośrednika w krótkim katalogu: ścieżka gniazda uniksowego ma limit 108 bajtów,
+#: Gniazda proxy w krótkim katalogu: ścieżka gniazda uniksowego ma limit 108 bajtów,
 #: a katalog zadania leży głęboko (TMPDIR usług to katalog danych etapu, stąd jednoznakowe nazwy).
 KATALOG_GNIAZD = Path(tempfile.gettempdir()) / "n"
 POWLOKA = "/usr/bin/bash"
@@ -80,7 +80,7 @@ FIB_TRIE = Path("/proc/net/fib_trie")
 IF_INET6 = Path("/proc/net/if_inet6")
 
 #: Przekaźnik uruchamiany w piaskownicy systemowym ``python3``: łączy ``127.0.0.1:PORT``
-#: z gniazdem pośrednika. Bez własnej logiki — decyzje zapadają poza piaskownicą.
+#: z gniazdem proxy. Bez własnej logiki — decyzje zapadają poza piaskownicą.
 PRZEKAZNIK = """\
 import socket, sys, threading
 
@@ -132,7 +132,7 @@ def porty(tekst: str) -> frozenset[int]:
         if re.fullmatch(r"[0-9]{1,5}", wpis) and 0 < int(wpis) < 65536:
             wynik.add(int(wpis))
         elif wpis:
-            logger.warning("Pośrednik sieci: „%s” nie jest numerem portu — pomijam", wpis)
+            logger.warning("Proxy sieci: „%s” nie jest numerem portu — pomijam", wpis)
     return frozenset(wynik)
 
 
@@ -145,7 +145,7 @@ def sieci(tekst: str) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ..
         try:
             wynik.append(ipaddress.ip_network(wpis, strict=False))
         except ValueError:
-            logger.warning("Pośrednik sieci: „%s” nie jest adresem ani siecią — pomijam", wpis)
+            logger.warning("Proxy sieci: „%s” nie jest adresem ani siecią — pomijam", wpis)
     return tuple(wynik)
 
 
@@ -178,18 +178,18 @@ def adresy_interfejsow(
 
 @functools.cache
 def adresy_wlasne() -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
-    """Adresy samego serwera, do których pośrednik nie łączy — odczytane raz, przy starcie.
+    """Adresy samego serwera, do których proxy nie łączy — odczytane raz, przy starcie.
 
-    Ustawienie ``NEXUS_POSREDNIK_ADRESY_WLASNE`` podaje to, czego interfejsy nie pokazują
+    Ustawienie ``NEXUS_PROXY_ADRESY_WLASNE`` podaje to, czego interfejsy nie pokazują
     w całości (np. całą pulę IPv6 serwera), a adresy interfejsów działają bez wpisywania
     adresu do konfiguracji — także po przeprowadzce na inny serwer.
     """
     wlasne = (
-        *sieci(get_settings().posrednik_adresy_wlasne),
+        *sieci(get_settings().proxy_adresy_wlasne),
         *(ipaddress.ip_network(adres) for adres in sorted(adresy_interfejsow(), key=str)),
     )
     logger.info(
-        "Pośrednik sieci: adresy serwera poza zasięgiem piaskownicy: %s",
+        "Proxy sieci: adresy serwera poza zasięgiem piaskownicy: %s",
         ", ".join(map(str, wlasne)) or "brak",
     )
     return wlasne
@@ -197,8 +197,8 @@ def adresy_wlasne() -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]
 
 @functools.cache
 def porty_dozwolone() -> frozenset[int]:
-    """Porty z ustawienia ``NEXUS_POSREDNIK_PORTY`` — odczytane raz, przy starcie."""
-    return porty(get_settings().posrednik_porty)
+    """Porty z ustawienia ``NEXUS_PROXY_PORTY`` — odczytane raz, przy starcie."""
+    return porty(get_settings().proxy_porty)
 
 
 def dozwolony(adres: str) -> bool:
@@ -254,12 +254,12 @@ def _host_port(cel: str, domyslny: int) -> tuple[str, int]:
 
 
 def _cel(adres: str, domyslny: int) -> tuple[str, int]:
-    """Cel żądania sprawdzony z listą portów — zanim pośrednik rozwiąże nazwę i się połączy."""
+    """Cel żądania sprawdzony z listą portów — zanim proxy rozwiąże nazwę i się połączy."""
     host, port = _host_port(adres, domyslny)
     dozwolone = porty_dozwolone()
     if port not in dozwolone:
         lista = ", ".join(map(str, sorted(dozwolone))) or "żaden"
-        raise Odmowa(f"port {port} jest zablokowany — pośrednik łączy tylko z portami: {lista}")
+        raise Odmowa(f"port {port} jest zablokowany — proxy łączy tylko z portami: {lista}")
     return host, port
 
 
@@ -275,8 +275,8 @@ async def _pompa(zrodlo: asyncio.StreamReader, cel: asyncio.StreamWriter) -> Non
             cel.close()
 
 
-class PosrednikSieci:
-    """Pośrednik na gnieździe uniksowym, działający we własnym wątku na czas jednego programu."""
+class ProxySieci:
+    """Proxy na gnieździe uniksowym, działające we własnym wątku na czas jednego programu."""
 
     def __init__(self, gniazdo: Path) -> None:
         self.gniazdo = gniazdo
@@ -286,15 +286,15 @@ class PosrednikSieci:
         self._watek: threading.Thread | None = None
         self._gotowy = threading.Event()
 
-    def __enter__(self) -> PosrednikSieci:
+    def __enter__(self) -> ProxySieci:
         # Reguły z ustawień i adresy interfejsów czytane przy starcie: błąd w ustawieniu widać
         # od razu w dzienniku, a pierwsze połączenie nie czeka na odczyt plików jądra.
         adresy_wlasne()
         porty_dozwolone()
-        self._watek = threading.Thread(target=self._uruchom, name="posrednik-sieci", daemon=True)
+        self._watek = threading.Thread(target=self._uruchom, name="proxy-sieci", daemon=True)
         self._watek.start()
         if not self._gotowy.wait(timeout=10):
-            raise OSError("pośrednik sieci nie wystartował")
+            raise OSError("proxy sieci nie wystartowało")
         return self
 
     def __exit__(self, *_: object) -> None:
@@ -305,7 +305,7 @@ class PosrednikSieci:
         with contextlib.suppress(FileNotFoundError):
             self.gniazdo.unlink()
         if self.odmow:
-            logger.warning("Pośrednik sieci: odrzucono %s z %s połączeń", self.odmow, self.polaczen)
+            logger.warning("Proxy sieci: odrzucono %s z %s połączeń", self.odmow, self.polaczen)
 
     def _uruchom(self) -> None:
         self._petla = asyncio.new_event_loop()
@@ -352,7 +352,7 @@ class PosrednikSieci:
                 cel_pisarz.write(f"{metoda} /{sciezka} {wersja}\r\n{reszta}".encode("latin-1"))
                 await cel_pisarz.drain()
             else:
-                await self._odpowiedz(pisarz, 400, "Pośrednik obsługuje CONNECT i adresy http://")
+                await self._odpowiedz(pisarz, 400, "Proxy obsługuje CONNECT i adresy http://")
                 return
         except Odmowa as blad:
             self.odmow += 1
@@ -377,8 +377,8 @@ class Lacze:
     """Wyjście do sieci jednego procesu w piaskownicy bez sieci hosta.
 
     Jedna droga dla procesu CLI agenta, terminala modułu Kod i ``run_program``:
-    ``piaskownica.polecenie(…, posrednik=lacze)`` montuje katalog łącza do zapisu, dopisuje
-    ``ZMIENNE`` i poprzedza program startem przekaźnika. Pośrednika otwiera się (``with`` albo
+    ``piaskownica.polecenie(…, proxy=lacze)`` montuje katalog łącza do zapisu, dopisuje
+    ``ZMIENNE`` i poprzedza program startem przekaźnika. Proxy otwiera się (``with`` albo
     ``otworz()``) przed startem piaskownicy, a zamyka po jej końcu; zamknięcie sprząta katalog
     łącza i jest bezpieczne także wtedy, gdy łącza nie otwarto.
     """
@@ -389,7 +389,7 @@ class Lacze:
         self.gniazdo = self.katalog / "s"
         self._przekaznik = self.katalog / "przekaznik.py"
         self._przekaznik.write_text(PRZEKAZNIK, encoding="utf-8")
-        self._posrednik = PosrednikSieci(self.gniazdo)
+        self._proxy = ProxySieci(self.gniazdo)
         self._zamkniete = False
 
     @property
@@ -414,17 +414,17 @@ class Lacze:
         return [POWLOKA, "-c", start, *polecenie]
 
     def otworz(self) -> Lacze:
-        """Uruchamia pośrednika — piaskownicę startuje się dopiero potem."""
-        self._posrednik.__enter__()
+        """Uruchamia proxy — piaskownicę startuje się dopiero potem."""
+        self._proxy.__enter__()
         return self
 
     def zamknij(self) -> None:
-        """Zatrzymuje pośrednika i usuwa katalog łącza; kolejne wywołanie niczego nie robi."""
+        """Zatrzymuje proxy i usuwa katalog łącza; kolejne wywołanie niczego nie robi."""
         if self._zamkniete:
             return
         self._zamkniete = True
         try:
-            self._posrednik.__exit__(None, None, None)
+            self._proxy.__exit__(None, None, None)
         finally:
             shutil.rmtree(self.katalog, ignore_errors=True)
 

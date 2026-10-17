@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 import httpcore
 import httpx
 
-from nexus.agent import posrednik_sieci
+from nexus.agent import proxy_sieci
 
 USER_AGENT = "Mozilla/5.0 (compatible; DanacoNexus/0.1; +https://danaco-nexus.pl)"
 ACCEPT = "text/html,application/xhtml+xml,application/pdf;q=0.9,text/plain;q=0.8,*/*;q=0.5"
@@ -73,9 +73,9 @@ def is_public_ip(value: str) -> bool:
 
 
 def is_server_address(value: str) -> bool:
-    """Czy adres należy do samego serwera — te same sieci, których nie przepuszcza pośrednik piaskownicy."""
+    """Czy adres należy do samego serwera — te same sieci, których nie przepuszcza proxy piaskownicy."""
     address = _ip(value)
-    return address is not None and any(address in siec for siec in posrednik_sieci.adresy_wlasne())
+    return address is not None and any(address in siec for siec in proxy_sieci.adresy_wlasne())
 
 
 def _public_addresses(host: str, port: int, resolve: Resolver) -> list[str]:

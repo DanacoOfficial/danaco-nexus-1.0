@@ -15,7 +15,7 @@ export function czyBladSieci(blad: unknown): boolean {
 
 /** Komunikat dla odpowiedzi HTTP z błędem.
  *
- * Kod 500 i każdy 5xx bez treści od serwera (błąd pośrednika, strona błędu proxy) to „serwer
+ * Kod 500 i każdy 5xx bez treści od serwera (błąd proxy albo jego strona błędu) to „serwer
  * chwilowo nie odpowiada”. Pozostałe kody 5xx z treścią (np. „poczta jest niedostępna”)
  * zachowują komunikat serwera: pisze się go po polsku dla klienta, a serwer nie przekazuje
  * w nim treści wyjątków (szczegóły idą do dziennika).

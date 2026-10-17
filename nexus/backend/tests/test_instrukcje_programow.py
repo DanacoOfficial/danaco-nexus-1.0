@@ -292,7 +292,7 @@ def test_generator_nie_dzieli_nazw_z_odstepem(tmp_path: Path) -> None:
     """Rejestr ma nazwy z dopiskiem w nawiasie i wielowyrazowe — lista rozdziela polecenia spacją.
 
     Wcześniej „platnosci-pl (npm)” rozpadało się na „platnosci-pl” i „(npm)”, a „(npm)” trafiało
-    do indeksu jako „npm” — skill pośredników płatności przejmował polecenie npm od skilla node.
+    do indeksu jako „npm” — skill operatorów płatności przejmował polecenie npm od skilla node.
     """
     generator = _generator()
     znane = {programy_serwera.klucz_polecenia(nazwa) for nazwa in ("mix credo", "elixir", "expert")}

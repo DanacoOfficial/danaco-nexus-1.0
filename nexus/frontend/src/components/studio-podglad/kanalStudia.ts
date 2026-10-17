@@ -5,7 +5,7 @@ import { apiRequest } from "../../api";
 /** Piaskownica studia otwarta w jednej z rozmów konta. */
 export interface PiaskownicaStudia {
   rozmowa: string;
-  /** Rodzaj piaskownicy (strefa pośrednika design-studio-<rodzaj>): graphics, 3d albo video. */
+  /** Rodzaj piaskownicy (strefa brokera design-studio-<rodzaj>): graphics, 3d albo video. */
   rodzaj: string;
   /** Opis rodzaju po polsku, np. „grafika i strony”. */
   opis: string;

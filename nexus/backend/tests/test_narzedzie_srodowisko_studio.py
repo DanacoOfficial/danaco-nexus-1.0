@@ -127,7 +127,7 @@ def test_start_wymaga_profilu(kontekst: ToolContext, usluga: AtrapaUslugi) -> No
 
 
 def test_start_nie_przyjmuje_sciezki_projektu_od_modelu(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
-    # `projekt` to nazwa projektu konta; ścieżka nie jest poprawną nazwą i nie dociera do pośrednika.
+    # `projekt` to nazwa projektu konta; ścieżka nie jest poprawną nazwą i nie dociera do brokera.
     with pytest.raises(ToolError):
         _wywolaj(kontekst, operacja="start", profil="grafika", projekt="/danaco-nexus/cudzy")
     with pytest.raises(ToolError):

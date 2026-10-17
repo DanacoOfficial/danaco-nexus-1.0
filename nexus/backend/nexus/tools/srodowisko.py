@@ -15,17 +15,17 @@ nie z argumentów modelu: zadanie nie może podszyć się pod cudzą sesję. Pro
 modułu Kod (``NEXUS_KATALOG_PROJEKTU``) albo projekt konta wskazany nazwą. Projekt idzie do maszyny
 archiwum tar bez dowiązań; wyniki wracają do ``wyniki-<strefa>/`` w projekcie po sprawdzeniu ścieżek.
 
-Studio projektowe nie przyjmuje projektu archiwum: pośrednik montuje katalog projektu klienta w piaskownicy
+Studio projektowe nie przyjmuje projektu archiwum: broker montuje katalog projektu klienta w piaskownicy
 tylko do odczytu (``/projekt``), a katalog wskazuje wyłącznie serwer (``katalog_projektu``) — model podaje
-nazwę projektu konta, nigdy ścieżkę. Pośrednik ma trzy strefy studia (rodzaje piaskownic,
+nazwę projektu konta, nigdy ścieżkę. Broker ma trzy strefy studia (rodzaje piaskownic,
 ``design-studio-<rodzaj>``); strefę wybiera profil albo trwająca sesja zadania. Podgląd ekranu sesji
 widzi klient w interfejsie (``nexus.api.modules.studio_podglad``); model nie dostaje ścieżek gniazd ani
 hasła podglądu. Arkusz podglądu (``arkusz``) wraca do modelu jako obraz z oceną maszynową, a render finalny
-(``renderuj``) idzie przez kolejkę pośrednika poza gniazdem. Konto usługi Nexusa jest jedno dla wszystkich
-klientów, ale pośrednik odróżnia klienta po zadaniu (``nexus:<konto klienta>:<rozmowa>``) i pokazuje,
+(``renderuj``) idzie przez kolejkę brokera poza gniazdem. Konto usługi Nexusa jest jedno dla wszystkich
+klientów, ale broker odróżnia klienta po zadaniu (``nexus:<konto klienta>:<rozmowa>``) i pokazuje,
 anuluje oraz wydaje wyniki tylko renderów tego klienta. Zgłoszenia projekt zapisuje dodatkowo w znacznikach
 ``renders/.zlecenia/<id>``, więc lista, anulowanie i pobranie obejmują tylko rendery tego projektu.
-Gdy pośrednik nie zapisał wyniku w ``renders/`` projektu, render czeka w strefie (``do_pobrania``), a
+Gdy broker nie zapisał wyniku w ``renders/`` projektu, render czeka w strefie (``do_pobrania``), a
 działanie ``pobierz`` zapisuje go w ``renders/render-<id>/`` tą samą walidacją archiwum co operacja
 ``pobierz``.
 """
@@ -319,7 +319,7 @@ NAZWA_SYSTEMU = {
     "design-studio": "Studio projektowe",
 }
 
-#: Nazwa strefy studia dla modelu; strefy pośrednika to ``design-studio-<rodzaj>`` (rodzaj piaskownicy).
+#: Nazwa strefy studia dla modelu; strefy brokera to ``design-studio-<rodzaj>`` (rodzaj piaskownicy).
 STUDIO = "design-studio"
 PREFIKS_STREF_STUDIA = STUDIO + "-"
 #: Ile piaskownic studia klient ma naraz we wszystkich rozmowach (jedna na rodzaj, trzy rodzaje).
@@ -585,7 +585,7 @@ OPIS_PODGLADU = "Klient widzi ekran tej sesji na żywo w panelu Studio w interfe
 
 
 def _strefy_studia(ctx: ToolContext) -> dict[str, dict[str, Any]]:
-    """Strefy pośrednika będące rodzajami piaskownicy studia, z sesjami (profile i gniazda z usługi)."""
+    """Strefy brokera będące rodzajami piaskownicy studia, z sesjami (profile i gniazda z usługi)."""
     wszystkie = _zapytaj(ctx, {"op": "strefy"})
     strefy = {
         nazwa: opis
@@ -616,7 +616,7 @@ def _strefa_profilu(strefy: dict[str, dict[str, Any]], profil: str) -> str:
 
 
 def _strefa_studia(ctx: ToolContext, profil: str, strefy: dict[str, dict[str, Any]] | None = None) -> str:
-    """Strefa pośrednika dla operacji: według profilu, a bez niego — jedyna piaskownica tej rozmowy."""
+    """Strefa brokera dla operacji: według profilu, a bez niego — jedyna piaskownica tej rozmowy."""
     strefy = strefy if strefy is not None else _strefy_studia(ctx)
     if profil:
         return _strefa_profilu(strefy, profil)
@@ -696,9 +696,9 @@ def _start_studia(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:
         )
     except BladSrodowiska as blad:
         if "poza katalogami" in str(blad):
-            # Komunikat pośrednika wymienia ścieżki serwera, których model nie dostaje.
+            # Komunikat brokera wymienia ścieżki serwera, których model nie dostaje.
             raise ToolError(
-                "Pośrednik stref odmówił dostępu do projektu — projekt nie może być użyty w studiu."
+                "Broker stref odmówił dostępu do projektu — projekt nie może być użyty w studiu."
             ) from blad
         raise
     return ToolResult(
@@ -768,7 +768,7 @@ POLA_ARKUSZA = (
 CZEKANIE_NA_ARKUSZ_S = 30
 KATALOG_RENDEROW = "renders"
 ZNACZNIKI_RENDEROW = f"{KATALOG_RENDEROW}/.zlecenia"
-#: Rendery niezakończone jednego projektu; limit pośrednika liczy się na konto usługi wspólne dla klientów.
+#: Rendery niezakończone jednego projektu; limit brokera liczy się na konto usługi wspólne dla klientów.
 MAX_RENDEROW_PROJEKTU = 2
 #: Pola opisu renderu zostające u serwera albo przepisywane osobno (ścieżki, konta).
 POLA_RENDERU_SERWERA = ("konto", "rola", "wyniki", "komunikat", "katalog_wynikow", "konto_uslugi")
@@ -829,7 +829,7 @@ def _zlecenia_projektu(projekt: Path) -> set[str]:
 
 
 def _nadaj_zapis_uslugi(katalog: Path, konto: str) -> None:
-    """ACL zapisu na katalogu wyników renderu dla konta usługi pośrednika (jak ``danaco-srodowisko``)."""
+    """ACL zapisu na katalogu wyników renderu dla konta usługi brokera (jak ``danaco-srodowisko``)."""
     subprocess.run(
         ["setfacl", "-m", f"u:{konto}:rwx", str(katalog)], check=True, capture_output=True, timeout=30
     )
@@ -892,9 +892,9 @@ def _render_dla_modelu(render: dict[str, Any], projekt: Path) -> dict[str, Any]:
     """Opis renderu bez konta i ścieżek serwera: wyniki jako ścieżki względem projektu."""
     czysty = {k: v for k, v in render.items() if k not in POLA_RENDERU_SERWERA}
     if render.get("do_pobrania") and render.get("stan") == "gotowe":
-        # Komunikat pośrednika wskazuje polecenie CLI i powód po stronie serwera; model dostaje działanie.
+        # Komunikat brokera wskazuje polecenie CLI i powód po stronie serwera; model dostaje działanie.
         czysty["komunikat"] = (
-            "Render jest gotowy, ale pośrednik nie zapisał wyników w projekcie — czekają w strefie"
+            "Render jest gotowy, ale broker nie zapisał wyników w projekcie — czekają w strefie"
             + (f" do {render['wygasa']}" if render.get("wygasa") else "")
             + ". Pobierz je do projektu: "
             + f"srodowisko(operacja='renderuj', strefa='{STUDIO}', dzialanie='pobierz', "
@@ -986,7 +986,7 @@ def _anuluj_render_projektu(
         (n for n, r in _rendery_projektu(strefy, projekt) if r.get("id") == identyfikator), None
     )
     if znaleziony is None:
-        raise ToolError(f"Projekt nie ma renderu {identyfikator} w kolejce ani w stanie pośrednika.")
+        raise ToolError(f"Projekt nie ma renderu {identyfikator} w kolejce ani w stanie brokera.")
     wynik = _zapytaj(ctx, {"strefa": znaleziony, "op": "render-anuluj", "render": identyfikator})
     return ToolResult(
         data={"render": _render_dla_modelu(wynik, projekt)},
@@ -1020,7 +1020,7 @@ def _pobierz_render_projektu(
         ((n, r) for n, r in _rendery_projektu(strefy, projekt) if r.get("id") == identyfikator), None
     )
     if znaleziony is None:
-        raise ToolError(f"Projekt nie ma renderu {identyfikator} w kolejce ani w stanie pośrednika.")
+        raise ToolError(f"Projekt nie ma renderu {identyfikator} w kolejce ani w stanie brokera.")
     strefa, render = znaleziony
     stan = render.get("stan")
     if stan not in STANY_KONCOWE_RENDERU:
@@ -1056,7 +1056,7 @@ def _pobierz_render_projektu(
                 f"({blad.strerror or 'błąd zapisu'})."
             ) from blad
         except tarfile.TarError as blad:
-            raise ToolError("Archiwum wyników z pośrednika jest nieczytelne.") from blad
+            raise ToolError("Archiwum wyników z brokera jest nieczytelne.") from blad
         finally:
             if not zapisane and not istnial:
                 shutil.rmtree(cel, ignore_errors=True)

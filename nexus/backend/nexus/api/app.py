@@ -128,7 +128,7 @@ def bez_tresci(odpowiedz: Response, request: Request) -> Response:
     """Odpowiedź na HEAD: te same nagłówki co przy GET, bez treści.
 
     Trasa zbiorcza była wcześniej wyłącznie ``GET``, więc każde ``HEAD`` — a tym pytają
-    sprawdzarki odsyłaczy, monitoring dostępności i pośredniki — dostawało 405 na plik,
+    sprawdzarki odsyłaczy, monitoring dostępności i serwery proxy — dostawało 405 na plik,
     który normalnie się pobiera. RFC 9110 wymaga, żeby HEAD odpowiadał tym samym, co GET,
     tylko bez ciała; ``content-length`` zostaje, bo mówi o rozmiarze zasobu.
     """

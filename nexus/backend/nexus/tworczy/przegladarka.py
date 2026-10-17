@@ -6,8 +6,8 @@ więc kolejne wywołania narzędzi trafiają na tę samą kartę: agent może ot
 kliknąć, wypełnić formularz i przejść dalej, zamiast za każdym razem zaczynać od adresu.
 
 Adresy przechodzą przez ``research.web.check_url`` — tę samą ochronę przed SSRF, co odczyt
-strony po HTTP. Cały ruch Chromium (także przekierowania i zasoby strony) idzie przez pośrednika
-sieci (``agent.posrednik_sieci``), który łączy się wyłącznie z adresami publicznymi, więc sieć
+strony po HTTP. Cały ruch Chromium (także przekierowania i zasoby strony) idzie przez proxy
+sieci (``agent.proxy_sieci``), które łączy się wyłącznie z adresami publicznymi, więc sieć
 wewnętrzna serwera nie jest dla przeglądarki dostępna ani tą drogą.
 
 Ta sama karta jest widoczna dla użytkownika (``api.modules.przegladarka_na_zywo``): sterownik
@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Any
 
 from nexus.agent import piaskownica
-from nexus.agent.posrednik_sieci import ADRES, Lacze
+from nexus.agent.proxy_sieci import ADRES, Lacze
 from nexus.db import ADMIN_OWNER
 from nexus.sciezki_programow import sciezka_programu
 
@@ -130,7 +130,7 @@ class Przegladarka:
         self._zamek = threading.Lock()
         self._siec: Lacze | None = None
         self._przekaznik: subprocess.Popen[bytes] | None = None
-        self._adres_posrednika = ""
+        self._adres_proxy = ""
         self._katalog_sterownika: Path | None = None
 
     @property
@@ -153,17 +153,17 @@ class Przegladarka:
                 "NEXUS_PLAYWRIGHT": f"{MODULY_NODE}/playwright",
                 "PLAYWRIGHT_BROWSERS_PATH": PRZEGLADARKI,
                 "NEXUS_GNIAZDO_NA_ZYWO": str(gniazdo_konta(self.wlasciciel)),
-                "NEXUS_PROXY_URL": self._adres_posrednika,
+                "NEXUS_PROXY_URL": self._adres_proxy,
             }
         )
         if w_piaskownicy:
             zmienne.update({"HOME": "/tmp", "TMPDIR": "/tmp", "NEXUS_PRZEGLADARKA_W_PIASKOWNICY": "1"})
         return piaskownica.srodowisko(zmienne)
 
-    def _uruchom_posrednika(self) -> None:
-        """Pośrednik sieci z kontrolą adresu i lokalny przekaźnik TCP dla Chromium (bez SOCKS5).
+    def _uruchom_proxy(self) -> None:
+        """Proxy sieci z kontrolą adresu i lokalny przekaźnik TCP dla Chromium (bez SOCKS5).
 
-        Pośrednik nasłuchuje na gnieździe uniksowym, a Chromium łączy się przez TCP; most
+        Proxy nasłuchuje na gnieździe uniksowym, a Chromium łączy się przez TCP; most
         (``Lacze.PRZEKAZNIK``) stoi na losowym porcie pętli zwrotnej hosta.
         """
         siec = Lacze()
@@ -189,15 +189,15 @@ class Przegladarka:
             except OSError:
                 time.sleep(0.05)
         else:
-            self._zwolnij_posrednika()
-            raise BladPrzegladarki("Nie udało się uruchomić pośrednika sieci przeglądarki.")
-        self._adres_posrednika = f"http://127.0.0.1:{port}"
+            self._zwolnij_proxy()
+            raise BladPrzegladarki("Nie udało się uruchomić proxy sieci przeglądarki.")
+        self._adres_proxy = f"http://127.0.0.1:{port}"
 
-    def _zwolnij_posrednika(self) -> None:
+    def _zwolnij_proxy(self) -> None:
         przekaznik, self._przekaznik = self._przekaznik, None
         siec, self._siec = self._siec, None
         katalog, self._katalog_sterownika = self._katalog_sterownika, None
-        self._adres_posrednika = ""
+        self._adres_proxy = ""
         if przekaznik is not None:
             przekaznik.kill()
             przekaznik.wait(timeout=5)
@@ -214,7 +214,7 @@ class Przegladarka:
         sterownik = katalog / STEROWNIK.name
         shutil.copyfile(STEROWNIK, sterownik)
         siec.otworz()
-        self._adres_posrednika = ADRES
+        self._adres_proxy = ADRES
         polecenie = piaskownica.polecenie(
             piaskownica.znajdz_bwrap(),
             [NODE, str(sterownik)],
@@ -222,7 +222,7 @@ class Przegladarka:
             zapis=(gniazdo_konta(self.wlasciciel).parent,),
             odczyt=(katalog,),
             srodowisko_procesu=self._srodowisko(w_piaskownicy=True),
-            posrednik=siec,
+            proxy=siec,
         )
         return polecenie, piaskownica.srodowisko_bwrap(), katalog
 
@@ -231,13 +231,13 @@ class Przegladarka:
             raise BladPrzegladarki("Brak sterownika przeglądarki na serwerze.")
         if not Path(NODE).exists():
             raise BladPrzegladarki("Brak środowiska Node do uruchomienia przeglądarki.")
-        self._zwolnij_posrednika()  # po padzie poprzedniego sterownika stary pośrednik nie może zostać
+        self._zwolnij_proxy()  # po padzie poprzedniego sterownika stare proxy nie może zostać
         try:
             gniazdo_konta(self.wlasciciel).parent.mkdir(mode=0o700, exist_ok=True)
             if piaskownica_wlaczona():
                 polecenie, srodowisko, katalog = self._polecenie_w_piaskownicy()
             else:
-                self._uruchom_posrednika()
+                self._uruchom_proxy()
                 polecenie, srodowisko, katalog = [NODE, str(STEROWNIK)], self._srodowisko(), Path(MODULY_NODE)
             return subprocess.Popen(  # noqa: S603 - stała ścieżka, bez powłoki
                 polecenie,
@@ -252,7 +252,7 @@ class Przegladarka:
                 cwd=katalog,
             )
         except BaseException:
-            self._zwolnij_posrednika()
+            self._zwolnij_proxy()
             raise
 
     def polecenie(self, dane: dict[str, Any]) -> dict[str, Any]:
@@ -298,7 +298,7 @@ class Przegladarka:
     def _zakoncz(self, lagodnie: bool = False) -> None:
         proces, self._proces = self._proces, None
         if proces is None:
-            self._zwolnij_posrednika()
+            self._zwolnij_proxy()
             return
         if lagodnie and proces.stdin is not None:
             # Koniec wejścia: sterownik sam zamyka Chromium, gniazdo sesji i kończy pracę.
@@ -313,7 +313,7 @@ class Przegladarka:
             proces.communicate(timeout=5)
         except (subprocess.TimeoutExpired, ValueError, OSError):  # pragma: no cover - proces już nie żyje
             pass
-        self._zwolnij_posrednika()
+        self._zwolnij_proxy()
         self._usun_martwe_gniazdo()
 
     def _usun_martwe_gniazdo(self) -> None:

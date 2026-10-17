@@ -32,7 +32,7 @@ const CZAS_AKCJI_MS = Number(process.env.NEXUS_CZAS_AKCJI_MS) > 0 ? Number(proce
 // Podgląd na żywo: ta sama karta, którą steruje agent, jest widoczna dla użytkownika przez sesję
 // CDP (Playwright newCDPSession — rura, bez otwartego portu debugowania). Gniazdo uniksowe
 // konta (NEXUS_GNIAZDO_NA_ZYWO) jest jednocześnie rejestrem sesji: zajęte = na koncie działa już
-// przeglądarka. Ruch przeglądarki idzie przez pośrednika sieci (NEXUS_PROXY_URL).
+// przeglądarka. Ruch przeglądarki idzie przez proxy sieci (NEXUS_PROXY_URL).
 const GNIAZDO = process.env.NEXUS_GNIAZDO_NA_ZYWO || "";
 const PROXY = process.env.NEXUS_PROXY_URL || "";
 // W piaskownicy serwera (bwrap) Chromium nie założy własnej przestrzeni użytkownika, więc procesy
@@ -231,10 +231,10 @@ async function zapewnijKarte(urzadzenie = "komputer") {
   try {
     przegladarka = await chromium.launch({
       chromiumSandbox: !W_PIASKOWNICY,
-      // Pośrednik obejmuje tylko TCP: WebRTC nie może wysyłać UDP (STUN) z pominięciem pośrednika.
+      // Proxy obejmuje tylko TCP: WebRTC nie może wysyłać UDP (STUN) z pominięciem proxy.
       args: ["--force-webrtc-ip-handling-policy=disable_non_proxied_udp"],
-      // Cały ruch przez pośrednika sieci z kontrolą adresu; <-loopback> zabiera domyślne
-      // omijanie pośrednika dla localhost i 127.0.0.1, więc adresy własne serwera też są odrzucane.
+      // Cały ruch przez proxy sieci z kontrolą adresu; <-loopback> zabiera domyślne
+      // omijanie proxy dla localhost i 127.0.0.1, więc adresy własne serwera też są odrzucane.
       ...(PROXY ? { proxy: { server: PROXY, bypass: "<-loopback>" } } : {}),
     });
   } catch (blad) {

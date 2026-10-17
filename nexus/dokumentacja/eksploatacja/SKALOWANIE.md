@@ -11,7 +11,7 @@ i wdrożenie kroczące. Dokument opisuje, co jest w kodzie i co robi administrat
 
 Administrator serwera. Szablony jednostek, renderer, plik wartości i serwer Caddy należą do platformy
 (`platforma/jednostki/szablony`), poza tym repozytorium — zmiany na serwerze wykonuje administrator,
-repozytorium ich nie wykonuje. Szablony procesów opisanych niżej są w gałęzi `brama-niezawodnosc` repozytorium
+repozytorium ich nie wykonuje. Szablony procesów opisanych niżej są w gałęzi `caddy-niezawodnosc` repozytorium
 platformy, nie w jego `main`: gałąź scala się tylko razem z instalacją na serwerze. Porty metryk 8960–8979 muszą
 być wolne na loopbacku; dawny pierwszy tor Nexus One (8960/8961, 8970/8971) jest wycofany, a „diagnostyka”
 słuchająca na 8960 według audytu z 03.10.2026 wymaga sprawdzenia przed instalacją (`ss -ltn`).
