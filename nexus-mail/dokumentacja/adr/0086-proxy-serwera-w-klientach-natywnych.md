@@ -1,24 +1,24 @@
-# ADR-0086: Klienci natywni czytają obrazy zdalne i kalendarze z adresu przez pośrednika serwera
+# ADR-0086: Klienci natywni czytają obrazy zdalne i kalendarze z adresu przez proxy serwera
 
 - Status: przyjęta
 - Data: 2026-10-11
 - Dotyczy: `aplikacja/packages/client-core`, `aplikacja/apps/desktop`, `aplikacja/apps/mobile`
-- Powiązane: ADR-0077 (trasy pośrednika po stronie serwera), ADR-0055 (druk i treść bez skryptów), rozstrzygnięcie koordynatora nr 7
+- Powiązane: ADR-0077 (trasy proxy po stronie serwera), ADR-0055 (druk i treść bez skryptów), rozstrzygnięcie koordynatora nr 7
 
 ## Kontekst
 
 Mobile pobierał obrazy zdalne wiadomości wprost z serwera nadawcy (adres IP urządzenia i godzina otwarcia trafiały do
 nadawcy), a subskrypcje kalendarzy z adresu były na desktopie i mobile odrzucane albo czytane wprost. ADR-0077 dodaje trasy
-pośrednika w płaszczyźnie sterowania: obrazy i `text/calendar` pobiera serwer, z ochroną przed adresami wewnętrznymi
+proxy w płaszczyźnie sterowania: obrazy i `text/calendar` pobiera serwer, z ochroną przed adresami wewnętrznymi
 i limitami rozmiaru, czasu i przekierowań.
 
 ## Decyzja
 
-1. `ServerProxy` w `client-core` woła trasy pośrednika z tokenem poczty osoby; każda odpowiedź inna niż sukces
+1. `ServerProxy` w `client-core` woła trasy proxy z tokenem poczty osoby; każda odpowiedź inna niż sukces
    (w tym brak trasy, 404) jest odmową `ProxyRefusedError`, a 401 jest końcem sesji.
 2. Obrazy zdalne po zgodzie osoby: sanityzator wiadomości zamienia adresy na znaczniki
    `https://nexus-image-proxy.invalid/?u=<szesnastkowo zakodowany adres>`; `embedRemoteImages` pobiera każdy obraz przez
-   pośrednika i wstawia go jako `data:`. Polityka dokumentu ramki dopuszcza wyłącznie `data:` i `cid:`.
+   proxy i wstawia go jako `data:`. Polityka dokumentu ramki dopuszcza wyłącznie `data:` i `cid:`.
 3. Subskrypcje kalendarzy z adresu: `readFeed` klienta natywnego (desktop: `data/use-replica.ts`, mobile:
    `runtime/account-provider.tsx`) woła trasę `calendar-feed`. Gdy odczyt się nie uda, kalendarz zachowuje kopię
    z poprzedniego pobrania (zachowanie `CalendarController`), więc brak trasy nie psuje pozostałych kalendarzy.
@@ -28,5 +28,5 @@ i limitami rozmiaru, czasu i przekierowań.
 ## Skutki
 
 - Ruch zdalny wiadomości wychodzi z serwera, nie z urządzenia; nadawca widzi adres serwera.
-- Obrazy zajmują pamięć w dokumencie wiadomości (limit rozmiaru po stronie pośrednika).
+- Obrazy zajmują pamięć w dokumencie wiadomości (limit rozmiaru po stronie proxy).
 - Wymaga wdrożenia tras ADR-0077; do tego czasu klienci pokazują stan „niepotwierdzone”.

@@ -63,7 +63,7 @@ Diagram pokazuje składniki Nexus Mail, ich połączenia i porty.
 │ (konta, OIDC, │                    └─────────────┘  │   │   │
 │ MFA, plany)   │◄──────────── BFF: webmail (13100), Account Center (13101), portal (13102)
 └───────────────┘                                    │
-       │                     assistant (13003) ◄─────┘  pośrednik do asystenta Nexusa
+       │                     assistant (13003) ◄─────┘  proxy do asystenta Nexusa
   PostgreSQL · Valkey
 ```
 
@@ -78,7 +78,7 @@ i sesje; liczby w nawiasach to porty usług w sieci Compose.
 | generator planu, `stalwart-init` | `serwer/packages/stalwart-plan`, `serwer/docker` | konfiguracja serwera jako kod, nakładana w trybie recovery | [ADR-0026](../adr/0026-wdrozenie-compose.md), [ADR-0036](../adr/0036-plan-hosta-z-jednego-generatora.md) |
 | control-plane | `serwer/apps/control-plane` | domeny i kreator DNS, skrzynki, aliasy, ślad wiadomości, organizacje, tokeny serwera poczty (`/mail-tokens`), trasy dla Nexus Home (skrzynka przy rejestracji, zdarzenia konta) | [ADR-0019](../adr/0019-slad-wiadomosci-i-organizacje.md), [ADR-0031](../adr/0031-konta-nexus-home.md), [ADR-0100](../adr/0100-skrzynka-osobista-zaklada-home.md), [ADR-0102](../adr/0102-usuniecie-konta-home.md) |
 | Nexus Home (poza Nexus Mail) | repozytorium Nexus Home | konta, logowanie OIDC, drugi składnik, urządzenia, plany, rejestracja | [ADR-0031](../adr/0031-konta-nexus-home.md) |
-| assistant | `asystent/apps` | pośrednik do asystenta Nexusa: weryfikacja tokenu Home, limity żądań, treść poczty jako dane, filtr akcji | [ADR-0012](../adr/0012-nazwa-asystenta.md), [ADR-0073](../adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md) |
+| assistant | `asystent/apps` | proxy do asystenta Nexusa: weryfikacja tokenu Home, limity żądań, treść poczty jako dane, filtr akcji | [ADR-0012](../adr/0012-nazwa-asystenta.md), [ADR-0073](../adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md) |
 | admin-api i portal | `administracja/apps/admin-api`, `aplikacja/apps/admin` | cztery role, 22 operacje, audyt | [ADR-0025](../adr/0025-panel-administratora-rbac.md) |
 | webmail i Account Center | `aplikacja/apps/web`, `aplikacja/apps/account-center` | Next.js z BFF: tokeny tylko na serwerze, sesje szyfrowane w Valkey | [ADR-0007](../adr/0007-monorepo-web.md), [ADR-0020](../adr/0020-renderowanie-html.md), [ADR-0021](../adr/0021-uwierzytelnianie-klientow-web.md) |
 | komputer i telefon | `aplikacja/apps/desktop`, `aplikacja/apps/mobile` | Tauri 2 (okno webmaila, powiadomienia), Expo (PKCE, magazyn kluczy systemu) | [ADR-0005](../adr/0005-desktop-tauri.md), [ADR-0006](../adr/0006-mobile-react-native.md) |

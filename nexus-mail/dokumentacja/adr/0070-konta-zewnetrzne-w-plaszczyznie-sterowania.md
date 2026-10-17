@@ -14,7 +14,7 @@ Zlecenie wymaga Gmaila, Microsoft 365, Exchange on-premises i dowolnego IMAP/SMT
 i szyfrowanych tokenów OAuth z odświeżaniem — także w webmailu. ADR-0010 (2026-09-29) rozstrzygał to usługą
 serwerową `connector`; ADR-0023 (2026-09-30) przeciwnie: konta zewnętrzne wyłącznie w klientach natywnych, serwer
 nie przechowuje cudzych poświadczeń. Obie decyzje stały obok siebie, usługi `connector` nie ma, a desktop i mobile
-nie mają IMAP. Przeglądarka nie otworzy gniazda TCP, więc bez pośrednika webmail nie obsłuży żadnego konta
+nie mają IMAP. Przeglądarka nie otworzy gniazda TCP, więc bez proxy webmail nie obsłuży żadnego konta
 zewnętrznego.
 
 Stan EWS (Microsoft Learn, „Deprecation of Exchange Web Services in Exchange Online”): w Exchange Online od 1.10.2026

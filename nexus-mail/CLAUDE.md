@@ -11,7 +11,7 @@ składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw 
 |---|---|---|
 | `aplikacja/` | monorepo klientów: `apps/web`, `apps/desktop`, `apps/mobile`, `apps/account-center`, `apps/admin` (interfejs portalu administratora, ADR-0025); `packages/jmap-client`, `packages/domain`, `packages/sync`, `packages/design-system`, `packages/brand`, `packages/bff`; teksty i18n w `src/i18n` każdej aplikacji | pnpm workspaces, TypeScript strict, Next.js, Tauri 2, Expo |
 | `serwer/` | konfiguracja Stalwarta 0.16.24 (plan NDJSON, Sieve, antyspam), płaszczyzna sterowania `control-plane` (także wystawca tokenów serwera poczty, ADR-0031) | NestJS |
-| `asystent/` | asystent (`assistant`): cienki pośrednik do asystenta Nexusa (token Home), prompty, filtr akcji, korpusy prompt injection (ADR-0073) | NestJS |
+| `asystent/` | asystent (`assistant`): cienkie proxy do asystenta Nexusa (token Home), prompty, filtr akcji, korpusy prompt injection (ADR-0073) | NestJS |
 | `administracja/` | API portalu administratora (`apps/admin-api`) i macierz ról (`packages/rbac`) | NestJS, PostgreSQL |
 | `infrastruktura/` | Docker Compose, stos etapów na danaco-nexus (`deploy/stos`), haki wydań i kontrola lokalna (`deploy/wydania`), Caddy, monitoring, skrypty konserwacyjne; bez Helm, Terraform i kopii zapasowych (ADR-0034) | Docker Compose, bash |
 

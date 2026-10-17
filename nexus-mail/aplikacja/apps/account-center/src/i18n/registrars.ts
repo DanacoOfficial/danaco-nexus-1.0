@@ -34,7 +34,7 @@ const pl: Record<RegistrarId, Hint> = {
     steps: [
       'W panelu Cloudflare wybierz domenę i otwórz DNS, a w nim Rekordy; kliknij „Dodaj rekord”.',
       'W polu „Nazwa” wpisz nazwę względną (na przykład _dmarc) albo @ dla domeny głównej.',
-      'Przy rekordach A, AAAA i CNAME wyłącz proxy (szara chmurka, „Tylko DNS”) — poczta nie działa przez pośrednika Cloudflare.',
+      'Przy rekordach A, AAAA i CNAME wyłącz proxy (szara chmurka, „Tylko DNS”) — poczta nie działa przez proxy Cloudflare.',
     ],
   },
   'home-pl': {

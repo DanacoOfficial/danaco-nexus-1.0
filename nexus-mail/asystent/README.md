@@ -18,7 +18,7 @@
 | **Tytuł** | Asystent |
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | deweloper · Operator |
-| **Przeznaczenie** | Opisuje usługę asystenta Nexus Mail: pośrednika do asystenta Nexusa, jego zasady działania, odmowy i polecenia pracy. |
+| **Przeznaczenie** | Opisuje usługę asystenta Nexus Mail: proxy do asystenta Nexusa, jego zasady działania, odmowy i polecenia pracy. |
 | **Zakres** | wykaz katalogu, zasady działania, mapowanie odmów Nexusa, polecenia |
 | **Poza zakresem** | asystent Nexusa jako usługa — repozytorium Nexusa; połączenie i ochrona treści — [Dokumentacja asystenta](dokumentacja/README.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](../dokumentacja/README.md) |

@@ -25,7 +25,7 @@ Aby zaszyfrować wiadomość, trzeba znać klucz publiczny adresata. Serwer wyst
    katalog domeny adresata nie musi odpowiadać z CORS.
 4. **WKD na desktopie**: pobiera powłoka (`directory_key`), bo uprawnienie `http` widoku jest ograniczone do wskazanych
    hostów. Komenda przyjmuje wyłącznie adresy `https` na ścieżce `/.well-known/openpgpkey/`, nie łączy się z adresami
-   prywatnymi i lokalnymi (ten sam filtr co pośrednik obrazów), przyjmuje odpowiedź do 256 KB i oddaje bajty.
+   prywatnymi i lokalnymi (ten sam filtr co proxy obrazów), przyjmuje odpowiedź do 256 KB i oddaje bajty.
 5. **Publikacja** własnego klucza: `KeyDirectoryClient` wywołuje `/v1/me/openpgp-keys/{adres}` z tokenem Home
    (desktop, telefon). Web idzie przez BFF: trasa `openpgp-keys/{adres}` jest dopisana do listy dozwolonych tras
    `proxyControlPlane` (GET, PUT, DELETE), wymaga nagłówka tego samego pochodzenia przy zmianach i nie wystawia tokenu

@@ -1,6 +1,6 @@
 # ADR-0072: Tryb lokalny asystenta per osoba i organizacja (zastąpiony), zadania kalendarza i produktywności
 
-- Status: zastąpiona przez ADR-0073 (11.10.2026) w części o regule trybu lokalnego i pośredniku modeli; zadania asystenta i korpus prompt injection obowiązują dalej
+- Status: zastąpiona przez ADR-0073 (11.10.2026) w części o regule trybu lokalnego i proxy modeli; zadania asystenta i korpus prompt injection obowiązują dalej
 - Data: 2026-10-11
 - Uzupełnia: ADR-0024 (punkt 6, prywatność), ADR-0071
 - Dotyczy: `serwer/apps/control-plane` (`assistant-policy`, usunięte przez ADR-0073), `administracja/apps/admin-api`, `aplikacja/apps/admin`,
@@ -22,7 +22,7 @@ użytkownik i organizacja oraz asystentów kalendarza i produktywności z akcjam
   `localOnly = reguła organizacji któregokolwiek z jej kont w domenach organizacji || wybór osoby`; członek nie może
   zdjąć reguły organizacji.
 - Usługa `assistant` pyta płaszczyznę sterowania tokenem osoby przed każdym żądaniem (odpowiedź pamiętana minutę) i przy
-  `localOnly` zawęża pośrednika do Ollamy (`restrictedTo(['ollama'])`). Gdy reguły nie da się odczytać, odpowiedzią jest
+  `localOnly` zawęża proxy do Ollamy (`restrictedTo(['ollama'])`). Gdy reguły nie da się odczytać, odpowiedzią jest
   „tylko lokalnie” — żądanie nie trafia do chmury na domysł. Gdy instalacja nie ma Ollamy, odpowiedź to 503
   `local-model-unavailable`. `ASSISTANT_LOCAL_ONLY` zostaje jako twarda reguła całej instalacji.
 - Interfejs: przełącznik w ustawieniach webmaila (sekcja asystenta, nieaktywny przy regule organizacji, z wyjaśnieniem)

@@ -33,7 +33,7 @@ Warstwy obrony w kolejności:
    `http(s):`, `mailto:`, `tel:`, `cid:`, `data:image/*`.
 2. **Zdalne treści zablokowane domyślnie**: `src` obrazów, `background`, `poster` oraz `url(...)` w stylach
    zamieniane na `data-nexus-blocked`; po zgodzie użytkownika (per wiadomość lub per nadawca) adresy
-   trafiają do **pośrednika obrazów** BFF (`/api/image-proxy`), który pobiera obraz po stronie serwera
+   trafiają do **proxy obrazów** BFF (`/api/image-proxy`), które pobiera obraz po stronie serwera
    bez ciasteczek i nagłówka Referer, przyjmuje tylko `image/*` do 10 MB, odrzuca adresy prywatne
    (SSRF) i obrazy 1×1 (piksele śledzące usuwane zawsze, także przed zgodą).
 3. **Linki**: `target="_blank" rel="noopener noreferrer"`; przed otwarciem interfejs pokazuje
@@ -41,7 +41,7 @@ Warstwy obrony w kolejności:
 4. **Izolacja**: treść w `<iframe sandbox="allow-popups allow-popups-to-escape-sandbox">` (bez
    `allow-scripts`, bez `allow-same-origin`, bez `allow-forms`) z `srcdoc`, w którym nagłówek
    `<meta http-equiv="Content-Security-Policy">` ustawia `default-src 'none'; img-src data: blob:
-   <pośrednik>; style-src 'unsafe-inline'; font-src data:`.
+   <proxy>; style-src 'unsafe-inline'; font-src data:`.
 5. **CSP aplikacji** (nonce, `frame-ancestors 'none'`, `connect-src 'self'`) chroni sam webmail.
 
 Desktop (Tauri) używa tych samych komponentów web; mobile renderuje w `react-native-webview` z

@@ -99,10 +99,10 @@ jest `sub` konta Home. Błędy mają format RFC 9457 (`application/problem+json`
 | Kolejka i monitoring | `GET /v1/queue`, `GET /v1/queue/summary`, `DELETE /v1/queue/{id}`, `GET /v1/monitoring` (usługi, certyfikaty, kolejka) |
 | Domeny klientów | `GET /.well-known/mta-sts.txt`, `GET /mail/config-v1.1.xml`, `POST /autodiscover/autodiscover.xml` (po nazwie hosta), `GET /internal/tls-ask` (zgoda dla Caddy `on_demand_tls`), `GET /v1/domains/report-authorizations` |
 | Wylogowanie z Home | `POST /v1/auth/backchannel-logout` (token wylogowania OIDC, tabela `session_revocations`) |
-| Powiadomienia push | `POST /v1/me/push-devices`, `GET …/{id}/verification`, `DELETE …/{id}`; publiczny odbiór JMAP push `POST /v1/push/receive/{id}.{sekret}` ([ADR-0074](../dokumentacja/adr/0074-posrednik-powiadomien-push.md); FCM i APNs, bez treści wiadomości) |
+| Powiadomienia push | `POST /v1/me/push-devices`, `GET …/{id}/verification`, `DELETE …/{id}`; publiczny odbiór JMAP push `POST /v1/push/receive/{id}.{sekret}` ([ADR-0074](../dokumentacja/adr/0074-broker-powiadomien-push.md); FCM i APNs, bez treści wiadomości) |
 | Eksport | `GET /v1/me/mailboxes/{id}/export` (mboxrd) |
 | Strony rezerwacji | `PUT/DELETE /v1/me/booking-grant` (zgoda osoby), `POST /v1/booking-grants/{sub}/mail-token` (token poczty strony; tylko token usługowy webmaila, [ADR-0076](../dokumentacja/adr/0076-poswiadczenie-stron-rezerwacji.md)) |
-| Pośrednik | `GET /v1/me/proxy/image?url=`, `GET /v1/me/proxy/calendar-feed?url=` (obrazy zdalne i kalendarze dla klientów natywnych, token Home; [ADR-0077](../dokumentacja/adr/0077-posrednik-obrazow-i-kalendarzy.md)) |
+| Proxy | `GET /v1/me/proxy/image?url=`, `GET /v1/me/proxy/calendar-feed?url=` (obrazy zdalne i kalendarze dla klientów natywnych, token Home; [ADR-0077](../dokumentacja/adr/0077-proxy-obrazow-i-kalendarzy.md)) |
 | Klucze OpenPGP (WKD) | `GET /v1/me/openpgp-keys`, `PUT/DELETE /v1/me/openpgp-keys/{adres}`; publiczny katalog `GET /.well-known/openpgpkey/{domena}/hu/{skrót}` i `…/policy` na hoście `openpgpkey.<domena>` ([ADR-0078](../dokumentacja/adr/0078-katalog-kluczy-openpgp.md)) |
 | Aktualizacje desktopu | `GET /desktop-releases/{platforma}/{wersja}` (200 z pakietem, 204 gdy aktualna, 404 bez manifestu; [ADR-0079](../dokumentacja/adr/0079-trasa-aktualizacji-desktopu.md)) |
 | Dziennik bezpieczeństwa | `GET /v1/security-events` (niepowodzenia logowania i blokady serwera poczty; [ADR-0093](../dokumentacja/adr/0093-dziennik-bezpieczenstwa-serwera-poczty.md)) |
@@ -130,8 +130,8 @@ Zmienne środowiskowe są walidowane przy starcie (`apps/control-plane/src/confi
 | `WEBHOOK_SECRET` | wspólny sekret podpisu webhooków Stalwarta (`NEXUS_WEBHOOK_KEY` po stronie serwera) |
 | `SYSTEM_DOMAINS` | domeny platformy (weryfikowane od razu), domyślnie `danaco-nexus.pl` |
 | `MAIL_HOST`, `WEB_HOST`, `MAIL_HOST_IPV4`, `MAIL_HOST_IPV6`, `REPORT_DOMAIN` | parametry generowanych rekordów DNS |
-| `PUSH_FCM_SERVICE_ACCOUNT_PATH`, `PUSH_APNS_KEY_PATH`, `PUSH_APNS_KEY_ID`, `PUSH_APNS_TEAM_ID`, `PUSH_APNS_TOPIC`, `PUSH_APNS_ENVIRONMENT` | poświadczenia pośrednika powiadomień jako ścieżki plików sekretów ([ADR-0074](../dokumentacja/adr/0074-posrednik-powiadomien-push.md)); bez nich wysyłka do platformy jest wyłączona i widać to w dzienniku |
-| `PUSH_PUBLIC_URL`, `PUSH_MIN_INTERVAL_SECONDS`, `PUSH_MAX_DEVICES` | adres bazowy pośrednika powiadomień (domyślnie `https://<WEB_HOST>`), najkrótszy odstęp między powiadomieniami do jednego urządzenia, limit urządzeń osoby |
+| `PUSH_FCM_SERVICE_ACCOUNT_PATH`, `PUSH_APNS_KEY_PATH`, `PUSH_APNS_KEY_ID`, `PUSH_APNS_TEAM_ID`, `PUSH_APNS_TOPIC`, `PUSH_APNS_ENVIRONMENT` | poświadczenia brokera powiadomień jako ścieżki plików sekretów ([ADR-0074](../dokumentacja/adr/0074-broker-powiadomien-push.md)); bez nich wysyłka do platformy jest wyłączona i widać to w dzienniku |
+| `PUSH_PUBLIC_URL`, `PUSH_MIN_INTERVAL_SECONDS`, `PUSH_MAX_DEVICES` | adres bazowy brokera powiadomień (domyślnie `https://<WEB_HOST>`), najkrótszy odstęp między powiadomieniami do jednego urządzenia, limit urządzeń osoby |
 | `DNS_RESOLVER` | resolver do weryfikacji rekordów klientów (`host:port`) |
 | `ADDRESS_GRACE_DAYS` | karencja usuniętych adresów (domyślnie 365 dni) |
 | `TRACE_RETENTION_DAYS` | retencja message trace; przydziału miejsca skrzynek nie ma ([ADR-0101](../dokumentacja/adr/0101-poczta-bez-limitow-planu.md)) |

@@ -16,7 +16,7 @@ Trasy `../app/**/route.ts`; programiści i agenci Nexus Mail.
 | `config.ts` | konfiguracja z zmiennych środowiska, sprawdzana raz na proces (ADR-0021) | zespół (git) | tak |
 | `runtime.ts` | współpracujące obiekty procesu (klient OIDC, sesje, tokeny poczty) budowane przy pierwszym użyciu | zespół (git) | tak |
 | `handlers.ts` | funkcje tras: `login`, `register`, `callback`, `signOut`, `me`, `jmap`, `assistant`, `control`, `render`, `imageProxy`, `keyDirectory`, `calendarFeed`, strony rezerwacji | zespół (git) | tak |
-| `proxy.ts` | przejście do serwera poczty (`/bff/jmap/…`) z własnym przedrostkiem pośrednika | zespół (git) | tak |
+| `proxy.ts` | przejście do serwera poczty (`/bff/jmap/…`) z własnym przedrostkiem proxy | zespół (git) | tak |
 | `control-plane.ts` | trasy płaszczyzny sterowania (`/v1/me/…`), do których webmail ma dostęp dla zalogowanej osoby | zespół (git) | tak |
 | `assistant.ts` | przekazanie zadania do usługi `assistant` z tokenem o zakresie `nexus.assistant` (ADR-0073) | zespół (git) | tak |
 | `render.ts` | strona oczyszczonej wiadomości do ramki i druku (ADR-0020) | zespół (git) | tak |

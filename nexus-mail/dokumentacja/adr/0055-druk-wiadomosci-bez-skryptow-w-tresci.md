@@ -25,7 +25,7 @@ ADR-0020 wymaga, aby treść wiadomości była w ramce z `sandbox` i CSP bez skr
 Endpoint `/api/render?print=1&lang=pl|en` zwraca dokument z nagłówkiem (temat, Od, Do, DW, Data), treścią
 oczyszczoną jak w czytniku i jednym skryptem `window.print()` po załadowaniu. CSP tego dokumentu:
 `default-src 'none'`, `script-src 'sha256-<skrót tego skryptu>'`, obrazy tylko z własnego pochodzenia
-(pośrednik obrazów), `frame-ancestors 'none'`, bez `sandbox`, bo dokument otwiera się w nowej karcie.
+(proxy obrazów), `frame-ancestors 'none'`, bez `sandbox`, bo dokument otwiera się w nowej karcie.
 Skrypty z treści wiadomości są usuwane przez sanityzację (ADR-0020) i dodatkowo blokowane przez CSP,
 bo ich skrót się nie zgadza.
 

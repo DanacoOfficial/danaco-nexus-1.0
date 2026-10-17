@@ -62,7 +62,7 @@ Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność
 | Eksport skrzynki | `/v1/me/mailboxes/{id}/export` | [ADR-0041](adr/0041-eksport-skrzynki.md) |
 | Konta zewnętrzne osoby | `/v1/me/external-accounts`: możliwości, wykrywanie ustawień, dodanie z hasłem, logowanie OAuth `oauth/start`, `oauth/complete`, `oauth/cancel`, foldery, wiadomości, akcje, wysyłka, wspólna skrzynka `unified` | [ADR-0070](adr/0070-konta-zewnetrzne-w-plaszczyznie-sterowania.md) |
 | Strony rezerwacji | `/v1/me/booking-grant`; token poczty strony `POST /v1/booking-grants/{sub}/mail-token` tokenem usługowym webmaila | [ADR-0076](adr/0076-poswiadczenie-stron-rezerwacji.md) |
-| Pośrednik obrazów i kalendarzy | `/v1/me/proxy/image`, `/v1/me/proxy/calendar-feed` | [ADR-0077](adr/0077-posrednik-obrazow-i-kalendarzy.md) |
+| Proxy obrazów i kalendarzy | `/v1/me/proxy/image`, `/v1/me/proxy/calendar-feed` | [ADR-0077](adr/0077-proxy-obrazow-i-kalendarzy.md) |
 | Klucze OpenPGP | `/v1/me/openpgp-keys`; katalog `/.well-known/openpgpkey/{domena}/hu/{skrót}` na hoście `openpgpkey.<domena>` | [ADR-0078](adr/0078-katalog-kluczy-openpgp.md) |
 | Aktualizacje aplikacji desktop | `/desktop-releases/{platforma}/{wersja}` | [ADR-0079](adr/0079-trasa-aktualizacji-desktopu.md) |
 | Dziennik bezpieczeństwa | `GET /v1/security-events` (token usługi); w portalu `GET /v1/platform/security-events` | [ADR-0093](adr/0093-dziennik-bezpieczenstwa-serwera-poczty.md) |
@@ -95,7 +95,7 @@ Osoba nie zakłada skrzynki osobistej w Nexus Mail: trasy `POST /v1/me/mailboxes
 |---|---|
 | Błędy | RFC 9457 (`application/problem+json`); `type` pod `https://docs.danaco-nexus.pl/nexus-mail/problems/<kod>`; bez tekstu z usług niższego poziomu i bez danych osobowych |
 | Wersjonowanie | ścieżką (`/v1`); zmiany niekompatybilne tylko w nowej wersji |
-| Zabezpieczenia przed nadużyciem | płaszczyzna sterowania, admin-api i asystent odpowiadają 429 `rate-limited` z nagłówkiem `Retry-After` i polem `retryAfterSeconds`: osoba 600 żądań na minutę, wymiana tokenu poczty 30 na minutę, odrzucone tokeny 60 na minutę na adres klienta, wykrywanie ustawień konta zewnętrznego 20 na minutę ([ADR-0081](adr/0081-limity-tempa-zadan-i-adres-klienta.md)); BFF aplikacji web limituje logowanie i pośrednika na adres klienta; rejestracja i logowanie należą do Nexus Home |
+| Zabezpieczenia przed nadużyciem | płaszczyzna sterowania, admin-api i asystent odpowiadają 429 `rate-limited` z nagłówkiem `Retry-After` i polem `retryAfterSeconds`: osoba 600 żądań na minutę, wymiana tokenu poczty 30 na minutę, odrzucone tokeny 60 na minutę na adres klienta, wykrywanie ustawień konta zewnętrznego 20 na minutę ([ADR-0081](adr/0081-limity-tempa-zadan-i-adres-klienta.md)); BFF aplikacji web limituje logowanie i proxy na adres klienta; rejestracja i logowanie należą do Nexus Home |
 | Poczta bez limitów planu | odpowiedzi skrzynek nie mają pola `probationUntil`; `quotaBytes` zawsze 0 (brak przydziału); nie ma tras `…/limits` ani `PUT /v1/mailboxes/{id}/quota` ([ADR-0101](adr/0101-poczta-bez-limitow-planu.md)) |
 | Webhooki Stalwarta | podpis HMAC (`WEBHOOK_SECRET`), limit ciała 8 MB |
 | Klienci | aplikacje web wołają te API z serwera (BFF, `aplikacja/packages/bff`), JMAP przez `aplikacja/packages/jmap-client` |

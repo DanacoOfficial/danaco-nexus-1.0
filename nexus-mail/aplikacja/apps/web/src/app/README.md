@@ -29,7 +29,7 @@ Programiści i agenci Nexus Mail oraz serwer Caddy, który kieruje do tych tras 
 | `api/control/[...path]/` | przejście do tras płaszczyzny sterowania (`/v1/me/…`) dla zalogowanej osoby | zespół (git) | tak |
 | `api/assistant/[task]/` | zadania asystenta Nexus (strumień do usługi `assistant`) | zespół (git) | tak |
 | `api/render/` | oczyszczona wiadomość do ramki czytnika i do druku (ADR-0020) | zespół (git) | tak |
-| `api/image-proxy/` | pośrednik zdalnych obrazów wiadomości (ADR-0020, ADR-0077) | zespół (git) | tak |
+| `api/image-proxy/` | proxy zdalnych obrazów wiadomości (ADR-0020, ADR-0077) | zespół (git) | tak |
 | `api/calendar-feed/` | kalendarz z adresu przez serwer aplikacji (ADR-0077) | zespół (git) | tak |
 | `api/key-directory/` | klucze OpenPGP rozmówców z katalogów WKD (ADR-0098) | zespół (git) | tak |
 | `api/booking/`, `api/booking/[slug]/` | strony rezerwacji: zarządzanie przez właściciela i terminy dla gościa (ADR-0061, ADR-0076) | zespół (git) | tak |

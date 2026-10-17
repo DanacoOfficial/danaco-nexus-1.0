@@ -29,7 +29,7 @@ Logika wspólna aplikacji natywnych Nexus Mail: desktopu (`apps/desktop`) i apli
 | `account` | `MailAccount`: jeden klient JMAP z tokenem Bearer i interfejsy modułów otwierane przy pierwszym użyciu |
 | `folders`, `pager`, `search-help` | drzewo folderów, filtr listy z wyszukiwarki, stronicowanie wątków, pomoc składni wyszukiwania |
 | `actions`, `message-tools`, `categories` | zmiany wiadomości (przeczytana, gwiazdka, archiwum, kosz, spam, przeniesienie), przypięcie, termin, odłożenie, kategorie |
-| `message-view`, `eml-import`, `remote-images`, `server-proxy` | model otwartej wiadomości, załączniki, obrazy osadzone, zapis i odczyt `.eml`, obrazy i kalendarze z adresu przez pośrednika serwera (ADR-0077, ADR-0086) |
+| `message-view`, `eml-import`, `remote-images`, `server-proxy` | model otwartej wiadomości, załączniki, obrazy osadzone, zapis i odczyt `.eml`, obrazy i kalendarze z adresu przez proxy serwera (ADR-0077, ADR-0086) |
 | `composer`, `compose-seed`, `compose-session` | pola redaktora, odpowiedź, przekazanie, `mailto:`, szkice, autozapis, wysyłka z oknem cofnięcia |
 | `user-preferences` | preferencje zapisane na koncie w klientach natywnych: czas na cofnięcie, potwierdzenia odczytu, zgłoszenie phishingu, strefa kalendarza (ADR-0121) |
 | `message-source` | źródło wiadomości do okna „Pokaż źródło” (desktop, telefon): początek do 200 000 bajtów i uwaga o pliku `.eml` |
@@ -39,7 +39,7 @@ Logika wspólna aplikacji natywnych Nexus Mail: desktopu (`apps/desktop`) i apli
 | `automation` | reguły, odpowiedź automatyczna i ich zapis jako skrypt Sieve `nexus-rules` |
 | `external-accounts`, `unified-inbox` | konta u innych dostawców i wspólna lista wszystkich skrzynek |
 | `assistant`, `assistant-session`, `assistant-host`, `assistant-material` | zadania asystenta Nexus (strumień zdarzeń, ADR-0073), stan jednego zadania, materiał i skutki potwierdzonych propozycji (ADR-0085) |
-| `push`, `push-stream` | rejestracja urządzenia w pośredniku powiadomień i subskrypcja JMAP bez treści |
+| `push`, `push-stream` | rejestracja urządzenia w brokerze powiadomień i subskrypcja JMAP bez treści |
 | `errors`, `messages`, `messages-*` | komunikaty błędów dla ludzi oraz teksty aplikacji natywnych (rozszerzenie katalogu `@nexus-mail/i18n`) |
 | `crypto/` | szyfrowanie wiadomości OpenPGP i S/MIME, klucze, klucze rozmówców, kopia klucza (ADR-0096 do 0099) |
 | `offline/` | kopia lokalna poczty, kolejka wychodząca, odczyt bez serwera |

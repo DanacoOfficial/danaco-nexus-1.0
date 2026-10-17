@@ -67,7 +67,7 @@ Proton, Fastmail, Zoho — centralny system komunikacji ekosystemu Nexus. Obszar
 - **Nexus Mail Account Center** — samoobsługowe skrzynki, aliasy, grupy, domeny na `danaco-nexus.pl`;
 - **Wielokontowość** — Nexus, Outlook/Microsoft 365, Gmail, Exchange, dowolny IMAP;
 - **Nexus Mail Copilot** — asystent AI z modułową warstwą modeli;
-  Nota (decyzja właściciela 11.10.2026, ADR-0073): pośrednik modeli i tryb lokalny wykreślone, asystent działa wyłącznie przez
+  Nota (decyzja właściciela 11.10.2026, ADR-0073): proxy modeli i tryb lokalny wykreślone, asystent działa wyłącznie przez
   asystenta Nexusa; nazwa „Copilot” i „Nexus Mail Copilot” nie występuje w Nexus Mail — asystentem jest Nexus.
 - **Panel administratora**, **Design System**, **infrastruktura produkcyjna**, **dokumentacja**.
 
@@ -155,13 +155,13 @@ nexus-mail/  (obszar roboczy: CLAUDE.md, PROGRESS.md, BLOCKERS.md, DECYZJE.md)
 │                         packages/jmap-client, domain, sync, design-system, i18n
 ├── nexus-mail-server/    konfiguracja i rozszerzenia serwera, płaszczyzna sterowania NestJS, Sieve, antyspam
 ├── nexus-mail-accounts/  konta, OIDC, MFA, passkeys, urządzenia, provisioning
-├── nexus-mail-copilot/   pośrednik modeli, adaptery, asystent poczty, kalendarza, produktywności
+├── nexus-mail-copilot/   proxy modeli, adaptery, asystent poczty, kalendarza, produktywności
 ├── nexus-mail-admin/     portal administratora (Next.js) i API
 └── nexus-mail-infra/     Docker Compose, Helm, Terraform, Nginx, DNS, monitoring, backup, DR
 ```
 
 Nota (11.10.2026, ADR-0073): układ powyżej to zlecenie z 29.09.2026. Katalog `nexus-mail-copilot/` jest teraz katalogiem `asystent`
-(bez pośrednika modeli, asystentem jest Nexus).
+(bez proxy modeli, asystentem jest Nexus).
 Nota (11.10.2026, ADR-0080): repozytorium jest jedno (`nexus-mail`) z katalogami `aplikacja/`, `serwer/`, `asystent/`, `administracja/`,
 `infrastruktura/`; konta są w Nexus Home (ADR-0031); serwerem pośredniczącym jest Caddy zamiast Nginx.
 
@@ -221,11 +221,11 @@ Każda faza kończy się kontrolą (polecenia potwierdzające); bez przechodzeni
 - **F11** Desktop (pełna funkcjonalność, powiadomienia, tray, mailto:, .eml/.ics, wiele okien, auto-update,
   keychain) i mobile (moduły, push, offline, biometria, share sheet, widgety). Kontrola: Linux build uruchomiony,
   E2E desktop, Android AAB i APK, E2E Maestro/Detox; Windows/macOS/iOS w CI albo BLOCKERS.
-- **F12** Copilot: pośrednik (OpenAI, Anthropic, Gemini, OpenRouter, Ollama), adapter = nowy dostawca; asystenci
+- **F12** Copilot: proxy (OpenAI, Anthropic, Gemini, OpenRouter, Ollama), adapter = nowy dostawca; asystenci
   poczty, kalendarza, produktywności; prywatność (jawne żądanie, tryb lokalny, E2E tylko lokalnie), ochrona przed
   prompt injection (treść jako dane, akcje z potwierdzeniem); streaming, limity, fallback. Kontrola: kontrakty,
   streaming na Ollama, korpus prompt injection, E2E panelu.
-  Nota (decyzja właściciela 11.10.2026, ADR-0073): pośrednik z wieloma dostawcami (OpenAI, Anthropic, Gemini, OpenRouter,
+  Nota (decyzja właściciela 11.10.2026, ADR-0073): proxy z wieloma dostawcami (OpenAI, Anthropic, Gemini, OpenRouter,
   Ollama) i tryb lokalny są wykreślone; asystent działa wyłącznie przez asystenta Nexusa (token Home, zakres
   `nexus.assistant`), bez nazwy „Copilot” — w interfejsie jest po prostu Nexus. Kontrola F12: kontrakty, atrapa API
   asystenta Nexusa zamiast Ollamy, korpus prompt injection, E2E panelu.
