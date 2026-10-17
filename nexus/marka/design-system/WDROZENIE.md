@@ -185,7 +185,7 @@ Zrzuty z budowy produkcyjnej, szerokość 1440 px, motyw ciemny (o ile nie zapis
 | [paleta poleceń](wdrozenie/zrzuty/07-paleta-polecen.png) | `Ctrl K`: moduły, rozmowy, skróty klawiszowe |
 | [powłoka, motyw jasny](wdrozenie/zrzuty/08-powloka-jasna.png) | te same role semantyczne w motywie jasnym |
 | [cennik](wdrozenie/zrzuty/09-cennik.png) | plan dostępny z obrysem akcentu i poświatą, plany „Wkrótce” bez ceny |
-| [wezwanie końcowe](wdrozenie/zrzuty/10-brama.png) | wezwanie końcowe na tle `luk-brama` |
+| [wezwanie końcowe](wdrozenie/zrzuty/10-okno.png) | wezwanie końcowe na tle `luk-okno` |
 | [portal](wdrozenie/zrzuty/11-portal.png) · [cennik portalu](wdrozenie/zrzuty/12-portal-cennik.png) | witryna produktowa na tych samych rolach |
 | [stopka](wdrozenie/zrzuty/13-stopka.png) | spięcie strony produktu, portalu i piaskownicy |
 

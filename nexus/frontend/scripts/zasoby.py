@@ -125,7 +125,7 @@ PLIKI: list[tuple[str, str]] = [
 ]
 
 # Tła sekcji: AVIF dla przeglądarek z obsługą, WebP jako zapas.
-TLA = ("aurora-mgla", "luk-brama", "noc-horyzont", "szklo-kafle", "cieply-swit", "ziarno")
+TLA = ("aurora-mgla", "luk-okno", "noc-horyzont", "szklo-kafle", "cieply-swit", "ziarno")
 for nazwa in TLA:
     for rozszerzenie in ("avif", "webp"):
         PLIKI.append((f"landing/tla/grafiki/{nazwa}@2x.{rozszerzenie}", f"tla/{nazwa}.{rozszerzenie}"))
