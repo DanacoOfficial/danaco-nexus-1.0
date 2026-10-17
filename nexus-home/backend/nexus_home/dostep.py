@@ -41,7 +41,7 @@ def aplikacja_klucza(settings: Settings, klucz: str) -> str | None:
     return aplikacja
 
 
-def aplikacja_zadania(settings: Settings, request: Request) -> str | None:  # bramka: bez-mutacji — adnotacja
+def aplikacja_zadania(settings: Settings, request: Request) -> str | None:  # kontrola: bez-mutacji — typ
     """Aplikacja wskazana kluczem z ``Authorization: Bearer nxa_…``; ``None`` bez ważnego klucza."""
     naglowek = request.headers.get("authorization", "")
     klucz = naglowek[7:].strip() if naglowek.lower().startswith("bearer ") else ""

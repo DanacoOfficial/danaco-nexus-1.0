@@ -4,16 +4,16 @@
 #
 # Plik tylko definiuje funkcje: wczytują go zbuduj.sh i kopia-budowy.sh z drzewa budowy oraz
 # wypchnij.sh, cofnij.sh i dym.sh z wersji, na której działają. Zmienne i funkcje wspólnych
-# skryptów: KORZEN_KODU, KATALOG_APLIKACJI, WERSJE, BIEZACA, PRZEDSIONEK, DZIENNIK, BEZ_BRAMKI,
+# skryptów: KORZEN_KODU, KATALOG_APLIKACJI, WERSJE, BIEZACA, PRZEDSIONEK, DZIENNIK, BEZ_KONTROLI,
 # TYMCZASOWE, SPRZATANIE, ETAP, DZIENNIK_PROMOCJI, powiedz, mow. Opis wdrożenia: deploy/wdrozenie.md.
 
-# Programy bramki i składu wersji. Bramka pełna nie pomija kroku z braku programu: wersja z niepełną
-# bramką nie mogłaby nosić znacznika bramka=pelna.
+# Programy kontroli i składu wersji. Kontrola pełna nie pomija kroku z braku programu: wersja z niepełną
+# kontrolą nie mogłaby nosić znacznika kontrola=pelna.
 sprawdz_parametry_aplikacji() {
   local brak=() program
   local potrzebne=(uv)
-  if [ "$BEZ_BRAMKI" != --bez-bramki ]; then
-    potrzebne+=(bramka shellcheck shfmt html-validate lychee pa11y caddy curl python3)
+  if [ "$BEZ_KONTROLI" != --bez-kontroli ]; then
+    potrzebne+=(danaco-quality-check shellcheck shfmt html-validate lychee pa11y caddy curl python3)
   fi
   for program in "${potrzebne[@]}"; do
     command -v "$program" >/dev/null 2>&1 || brak+=("$program")
@@ -76,12 +76,12 @@ CADDY
   return "$kod"
 }
 
-# Bramka: zaplecze (program bramka w trybie pełnym), skrypty wdrożenia, strona (poprawność HTML,
+# Kontrola: zaplecze (danaco-quality-check w trybie pełnym), skrypty wdrożenia, strona (poprawność HTML,
 # odnośniki, dostępność). Testy biegną w .venv drzewa głównego (KOPIA_PODPIETE), w którym pakiet
 # nexus_home jest zainstalowany edytowalnie z drzewa głównego — czyli z gałęzi, na której akurat stoi.
 # PYTHONPATH stawia przed nim pakiet z drzewa budowy, a krok niżej sprawdza, że testy widzą właśnie jego.
 zbuduj_aplikacji() {
-  if [ "$BEZ_BRAMKI" = --bez-bramki ]; then return 0; fi
+  if [ "$BEZ_KONTROLI" = --bez-kontroli ]; then return 0; fi
   local python="$KORZEN_KODU/.venv/bin/python" pakiet
 
   powiedz "--- pakiet nexus_home z drzewa budowy ---"
@@ -92,8 +92,8 @@ zbuduj_aplikacji() {
     exit 1
   fi
 
-  powiedz "--- bramka zaplecza (bramka backend --pelna) ---"
-  BRAMKA_PYTHON="$python" PYTHONPATH="$KORZEN_KODU/backend" bramka "$KORZEN_KODU/backend" --pelna >>"$DZIENNIK" 2>&1
+  powiedz "--- kontrola jakości zaplecza (danaco-quality-check backend --pelna) ---"
+  QUALITY_CHECK_PYTHON="$python" PYTHONPATH="$KORZEN_KODU/backend" danaco-quality-check "$KORZEN_KODU/backend" --pelna >>"$DZIENNIK" 2>&1
 
   powiedz "--- skrypty wdrożenia (shellcheck, shfmt) ---"
   find deploy -name '*.sh' -print0 | xargs -0 -r shellcheck -x >>"$DZIENNIK" 2>&1
@@ -103,7 +103,7 @@ zbuduj_aplikacji() {
   html-validate strona >>"$DZIENNIK" 2>&1
 
   # Adres /konto to plik konto.html, a obok leży katalog konto/ (podstrony panelu): Caddy wybiera plik
-  # (try_files {path} {path}.html), lychee — katalog, więc kierujemy go na plik tak jak bramę.
+  # (try_files {path} {path}.html), lychee — katalog, więc kierujemy go na plik tak jak robi to Caddy.
   powiedz "--- strona: odnośniki lokalne i kotwice (lychee --offline) ---"
   lychee --no-progress --offline --root-dir "$KORZEN_KODU/strona" --include-fragments \
     --fallback-extensions html --index-files index.html \
@@ -113,7 +113,7 @@ zbuduj_aplikacji() {
   powiedz "--- strona: dostępność WCAG 2 AA (pa11y, htmlcs i axe) ---"
   sprawdz_dostepnosc_strony
 
-  RODZAJ_BRAMKI=pelna
+  RODZAJ_KONTROLI=pelna
 }
 
 # Skład wersji w katalogu $1: kod zaplecza z blokadą zależności, strona, skrypty wdrożenia
@@ -193,7 +193,7 @@ przed_przelaczeniem_aplikacji() {
 # Test dymny Nexus Home po aktywnych jednostkach. Zdrowie zaplecza: GET /api/konto/stan (czeka do
 # DYM_LIMIT_S; proces wstaje dopiero po połączeniu z bazą i uzgodnieniu schematu), odkrywanie OIDC
 # z wystawcą z konfiguracji etapu, JWKS z co najmniej jednym kluczem, strona główna wersji (plik,
-# a z NEXUS_HOME_DYM_STRONA — przez bramę), a gdy jest plik konta testowego — logowanie
+# a z NEXUS_HOME_DYM_STRONA — przez serwer Caddy), a gdy jest plik konta testowego — logowanie
 # i GET /api/konto/ja. Żaden krok nie zmienia danych poza sesją konta testowego.
 #
 # NEXUS_HOME_DYM_ADRES zmienia adres zaplecza (domyślnie http://127.0.0.1:8920 produkcja, :8921
@@ -271,7 +271,7 @@ dym_aplikacji() {
       zle "strona główna ${NEXUS_HOME_DYM_STRONA%/}/ — ${kod:-brak odpowiedzi} (oczekiwane 200 i HTML)"
     fi
   elif grep -qi '<html' "$wskazanie/strona/index.html" 2>/dev/null; then
-    echo "dym: strona główna wersji — $wskazanie/strona/index.html (brama nieustawiona: NEXUS_HOME_DYM_STRONA)"
+    echo "dym: strona główna wersji — $wskazanie/strona/index.html (adres przez serwer Caddy nieustawiony: NEXUS_HOME_DYM_STRONA)"
   else
     zle "brak strony głównej w wersji ($wskazanie/strona/index.html)"
   fi

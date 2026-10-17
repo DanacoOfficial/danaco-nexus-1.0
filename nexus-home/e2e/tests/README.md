@@ -6,7 +6,7 @@ Scenariusze Playwright ścieżek konta Nexus Home: konto, drugi składnik, plany
 
 ## Kto korzysta
 
-Zespół Nexus Home (uruchomienie `e2e/uruchom.sh`) i bramka wydań Nexus Home.
+Zespół Nexus Home (uruchomienie `e2e/uruchom.sh`) i kontrola wydań Nexus Home.
 
 ## Wykaz
 

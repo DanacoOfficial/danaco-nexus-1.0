@@ -6,7 +6,7 @@ Usługa kont, logowania OIDC, planów i płatności Nexus Home (Python, FastAPI,
 
 ## Kto korzysta
 
-Usługa `danaco-nexus-home`, zespół Nexus Home, bramka wydań.
+Usługa `danaco-nexus-home`, zespół Nexus Home, kontrola wydań.
 
 ## Wykaz
 

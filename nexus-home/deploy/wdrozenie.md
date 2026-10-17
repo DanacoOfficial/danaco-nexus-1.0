@@ -19,8 +19,8 @@
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | koordynator wdrożenia i administrator (konto `admin`, kroki administracyjne przez `sudo`) |
 | **Przeznaczenie** | Opisuje instalację etapów (przedsionek i produkcja) na serwerze ns341156, konfigurację, wydania i kontrole, żeby etap dało się zainstalować i utrzymać bez zgadywania. |
-| **Zakres** | układ na serwerze, pliki konfiguracji i zmienne etapu, administracja kontami, poczta systemowa, raport marży, usuwanie danych Sync, baza, uruchomienie, bramka, test dymny |
-| **Poza zakresem** | czynności administratora w trakcie pracy usługi ([Runbook](../dokumentacja/runbook.md)), brama i jednostki platformy (repozytorium główne `danaco-nexus-1.0`) |
+| **Zakres** | układ na serwerze, pliki konfiguracji i zmienne etapu, administracja kontami, poczta systemowa, raport marży, usuwanie danych Sync, baza, uruchomienie, kontrola, test dymny |
+| **Poza zakresem** | czynności administratora w trakcie pracy usługi ([Runbook](../dokumentacja/runbook.md)), serwer Caddy i jednostki platformy (repozytorium główne `danaco-nexus-1.0`) |
 | **Dokument nadrzędny** | [Wdrożenie — katalog](README.md) |
 | **Dokumenty powiązane** | [Runbook](../dokumentacja/runbook.md) · [Plany i płatności](../dokumentacja/platnosci/plany-i-platnosci.md) · [Poczta systemowa](../dokumentacja/poczta-systemowa.md) · [Konta i sesje](../dokumentacja/konta-i-sesje.md) |
 | **Źródła normatywne** | `deploy/zainstaluj-etap.sh`, `deploy/nexus-home-cli.sh`, `deploy/wydania/aplikacja.sh`, `backend/nexus_home/config.py`, `wydania/nexus-home.conf` w repozytorium głównym |
@@ -36,9 +36,9 @@
 6. [Usuwanie danych Sync Nexus One](#6-usuwanie-danych-sync-nexus-one)
 7. [Baza](#7-baza)
 8. [Uruchomienie](#8-uruchomienie)
-9. [Bramka i wersja](#9-bramka-i-wersja)
+9. [Kontrola i wersja](#9-kontrola-i-wersja)
 10. [Test dymny](#10-test-dymny)
-11. [Fragment bramy](#11-fragment-bramy)
+11. [Fragment konfiguracji Caddy](#11-fragment-konfiguracji-caddy)
 12. [Kryteria odbioru](#12-kryteria-odbioru)
 
 ---
@@ -46,7 +46,7 @@
 ## 1. Układ na serwerze
 
 Produkcja jest publiczna pod `https://danaco-nexus.pl`, przedsionek pod `https://test.danaco-nexus.pl`;
-zaplecze nasłuchuje na pętli zwrotnej za bramą Caddy. Wydania wykonują wspólne skrypty repozytorium
+zaplecze nasłuchuje na pętli zwrotnej za serwerem Caddy. Wydania wykonują wspólne skrypty repozytorium
 głównego (`repozytorium/wydania`, konfiguracja `wydania/nexus-home.conf`).
 
 | Co | Produkcja | Przedsionek |
@@ -171,7 +171,7 @@ Kod: `backend/nexus_home/poczta/`; szablony wspólnego układu: `szablony/_uklad
 | `NEXUS_HOME_ODZYSKIWANIE_MINUTY` | ważność odsyłacza odzyskiwania hasła, 5–1440 (60) |
 | `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` | wiadomości „plan wznowiony” i „nowe logowanie” wychodzą domyślnie (`true`); `false` wyłącza je na etapie testowym. Włączone zapisuje skróty urządzeń kont (`portal_znane_urzadzenia`). Wiadomości o blokadzie i odblokowaniu wychodzą zawsze |
 | `NEXUS_HOME_POCZTA_DOMENA_KONT` | `nexus.mail.pl` na produkcji i przedsionku; `zainstaluj-etap.sh` dopisuje ją do `nexus-home.env` obu etapów, a opcja `--domena-kont` pozwala podać domenę testową. Przedsionek zakłada skrzynki w swoim Nexus Mail (`--mail`), nie w produkcyjnym. Rejestracja zakłada konto `<nazwa>@nexus.mail.pl` ze skrzynką w Nexus Mail; pusta — rejestracja dowolnym adresem e-mail |
-| `NEXUS_HOME_MAIL_URL`, `NEXUS_HOME_MAIL_SEKRET_PLIK` | adres płaszczyzny sterowania Nexus Mail na pętli zwrotnej: `http://127.0.0.1:8913` (produkcja) i `http://127.0.0.1:8903` (przedsionek); instalator dopisuje go domyślnie, a opcja `--mail` pozwala go nadpisać. Trasy `/v1/service/*` i `/wewnetrzne/*` nie są publikowane w bramie. Płaszczyzna sterowania Nexus Mail (pętla zwrotna) i plik klucza usługi Home (`sekrety/nexus-mail-sekret-usluga`, 0600): zakładanie skrzynki, dostępność adresu; bez nich rejestracja z domeną kont odpowiada 503 |
+| `NEXUS_HOME_MAIL_URL`, `NEXUS_HOME_MAIL_SEKRET_PLIK` | adres płaszczyzny sterowania Nexus Mail na pętli zwrotnej: `http://127.0.0.1:8913` (produkcja) i `http://127.0.0.1:8903` (przedsionek); instalator dopisuje go domyślnie, a opcja `--mail` pozwala go nadpisać. Trasy `/v1/service/*` i `/wewnetrzne/*` nie są publikowane w konfiguracji serwera Caddy. Płaszczyzna sterowania Nexus Mail (pętla zwrotna) i plik klucza usługi Home (`sekrety/nexus-mail-sekret-usluga`, 0600): zakładanie skrzynki, dostępność adresu; bez nich rejestracja z domeną kont odpowiada 503 |
 | `NEXUS_HOME_ZDARZENIA_NEXUS_SEKRET_PLIK`, `…_ZDARZENIA_SYNC_SEKRET_PLIK`, `…_ZDARZENIA_MAIL_SEKRET_PLIK` | osobne sekrety odbioru zdarzeń konta w aplikacjach (nagłówek `X-Nexus-Sekret`); domyślnie `sekrety/zdarzenia-{nexus,sync,mail}`, 0600 |
 | `NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`, `NEXUS_HOME_ZDARZENIA_ODSTEP_S` | dni zachowania danych po braku opłaty (30) i odstęp wysyłki zdarzeń konta do aplikacji w sekundach (60) |
 | `NEXUS_HOME_ADMINISTRATORZY` | adresy kont administratorów platformy po przecinku (na przykład adres konta właściciela); tylko te konta widzą stronę `/administracja` z lejkiem (rozdz. 5.2 [Runbooka](../dokumentacja/runbook.md)); pusta — panel wyłączony |
@@ -302,11 +302,11 @@ niej przeniesienie kont i planów (`przenies-konta`, `plany-platformy`,
 
 ---
 
-## 9. Bramka i wersja
+## 9. Kontrola i wersja
 
-Bramka (`zbuduj.sh` bez `--bez-bramki`): `bramka backend --pelna` na pakiecie z drzewa budowy,
+Kontrola (`zbuduj.sh` bez `--bez-kontroli`): `danaco-quality-check backend --pelna` na pakiecie z drzewa budowy,
 `shellcheck` i `shfmt` skryptów `deploy/`, `html-validate` strony, `lychee --offline` (odnośniki lokalne i
-kotwice; adresów zewnętrznych bramka nie sprawdza), `pa11y` WCAG 2 AA (htmlcs i axe) każdej strony
+kotwice; adresów zewnętrznych kontrola nie sprawdza), `pa11y` WCAG 2 AA (htmlcs i axe) każdej strony
 serwowanej przez Caddy jak na serwerze. Wersja obejmuje `backend/` (kod, `pyproject.toml`, `uv.lock`),
 `strona/`, `deploy/`, `dokumentacja/`, `README.md` i `.venv` z blokady (z sumami skrótu, pakiet
 `nexus_home` zainstalowany zwykle).
@@ -318,15 +318,15 @@ serwowanej przez Caddy jak na serwerze. Wersja obejmuje `backend/` (kod, `pyproj
 Po przeładowaniu etapu (`wydania/dym.sh`): `GET /api/konto/stan` (proces wstaje dopiero po połączeniu z
 bazą i uzgodnieniu schematu), odkrywanie OIDC z wystawcą z `nexus-home.env`, JWKS z co najmniej jednym
 kluczem, strona główna wersji, a z `dym-konto.env` — logowanie i `GET /api/konto/ja`. Zmienne:
-`NEXUS_HOME_DYM_ADRES` (adres zaplecza), `NEXUS_HOME_DYM_STRONA` (strona przez bramę, po kroku z rozdz.
+`NEXUS_HOME_DYM_ADRES` (adres zaplecza), `NEXUS_HOME_DYM_STRONA` (strona przez serwer Caddy, po kroku z rozdz.
 11), `NEXUS_HOME_DYM_KONTO`, `NEXUS_HOME_DYM_KONTO_WYMAGANE`, `DYM_LIMIT_S`. Porażka na produkcji cofa
 wersję (`przywracanie/1`); pierwsze wydanie nie ma do czego wrócić.
 
 ---
 
-## 11. Fragment bramy
+## 11. Fragment konfiguracji Caddy
 
-Fragment bramy: `repozytorium/platforma/caddy/danaco-nexus-home.caddy` i fragmenty z
+Fragment konfiguracji Caddy: `repozytorium/platforma/caddy/danaco-nexus-home.caddy` i fragmenty z
 `00-nexus-wspolne.caddy` (instalacja: `platforma/caddy/README.md`). Po włączeniu: `ADRES_PRZEDSIONKA` i
 `ADRES_PRODUKCJI` w `wydania/nexus-home.conf` na adresy publiczne, `NEXUS_HOME_DYM_STRONA` przy
 wypchnięciu, webhook Stripe na `https://danaco-nexus.pl/api/konto/platnosci/webhook` (sekret do

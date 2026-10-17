@@ -2,7 +2,7 @@
 
 ## Cel
 
-Podstrony panelu konta serwowane pod `/konto/…` (bez rozszerzenia dzięki regule `try_files` bramy).
+Podstrony panelu konta serwowane pod `/konto/…` (bez rozszerzenia dzięki regule `try_files` serwera Caddy).
 
 ## Kto korzysta
 

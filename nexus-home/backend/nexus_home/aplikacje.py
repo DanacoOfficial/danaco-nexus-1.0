@@ -64,7 +64,7 @@ async def przed_zleceniem(database: Database, owner: uuid.UUID) -> dict[str, Any
     return {"wystarczy": wystarczy, "kredyty": (await kredyty.stan(database, owner)).mapa()}
 
 
-@dataclass(frozen=True)  # bramka: bez-mutacji — zamrożenie nie zmienia działania
+@dataclass(frozen=True)  # kontrola: bez-mutacji — zamrożenie nie zmienia działania
 class ZgloszenieObciazenia:
     klucz: str
     kredyty: int

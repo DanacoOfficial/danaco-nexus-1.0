@@ -33,7 +33,7 @@ Home ignorował `prompt=login`, `max_age` i `acr`, a token nie mówił, jak uży
 ## Konsekwencje
 
 - Wymagane utworzenie klucza szyfrującego na każdym etapie (`nexus-home-cli mfa-klucz utworz`).
-- Brama musi dopuszczać `challenges.cloudflare.com` w Content-Security-Policy, gdy captcha jest włączona.
+- Serwer Caddy musi dopuszczać `challenges.cloudflare.com` w Content-Security-Policy, gdy captcha jest włączona.
 - Nexus Mail i Nexus One mogą żądać `acr_values=https://refeds.org/profile/mfa` i muszą sprawdzić `acr` w tokenie.
 - Atestacja producenta kluczy nie jest sprawdzana; rejestracja przyjmuje dowolny klucz ES256 albo RS256 z UV.
 - Utrata klucza szyfrującego unieważnia sekrety wszystkich kont; klienci włączają aplikację od nowa.

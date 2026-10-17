@@ -59,7 +59,7 @@ Legenda: `sub` — identyfikator konta z sesji; sekret usługi — nagłówek z 
 | katalog zasad organizacji | Nexus | `GET /api/nexus-one/katalog-zasad` (publiczna) | brak |
 | dane synchronizacji i ich czyszczenie | Sync | `/wewnetrzne/konta/{sub}/sync` | `X-Nexus-One-Sekret` z pliku `NEXUS_HOME_SYNC_SEKRET_PLIK` |
 
-Brama publiczna odpowiada 404 na ścieżki `/api/wewnetrzne` i `/wewnetrzne`, więc przeglądarka nie
+Publiczny serwer Caddy odpowiada 404 na ścieżki `/api/wewnetrzne` i `/wewnetrzne`, więc przeglądarka nie
 dotrze do tras wewnętrznych.
 
 ### 1.1 Trasy panelu

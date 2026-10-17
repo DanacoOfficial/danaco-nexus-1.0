@@ -182,7 +182,7 @@ witryny `POST /rejestracja` wymaga odpowiedzi widżetu w polu `captcha` (albo `c
 ją w `https://challenges.cloudflare.com/turnstile/v0/siteverify` z sekretem z
 `NEXUS_HOME_TURNSTILE_SEKRET_PLIK`; do Cloudflare trafiają odpowiedź widżetu i adres IP. Brak sekretu
 albo awaria usługi odrzuca rejestrację, a nie przepuszcza jej. Strona dostaje klucz z `GET /stan` i
-ładuje widżet (`komponenty/captcha-turnstile`). Brama musi dopuszczać `challenges.cloudflare.com` w
+ładuje widżet (`komponenty/captcha-turnstile`). Serwer Caddy musi dopuszczać `challenges.cloudflare.com` w
 nagłówku Content-Security-Policy. Skrzynki w Nexus Mail powstają wyłącznie przy rejestracji w Home, więc
 osobnej captcha po stronie Mail nie ma.
 

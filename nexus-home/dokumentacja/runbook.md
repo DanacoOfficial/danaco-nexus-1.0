@@ -20,7 +20,7 @@
 | **Odbiorcy** | administrator (konto `admin`, `sudo`) |
 | **Przeznaczenie** | Wskazuje czynności administratora na działającym etapie Nexus Home: klucze, kolejki, konta, dokumenty, raporty i kontrole. |
 | **Zakres** | polecenia `nexus-home-cli` i skutki każdego z nich |
-| **Poza zakresem** | awarie bramy, bazy i wydań (dokumentacja platformy `danaco-nexus-1.0`), wdrożenie etapu ([Wdrożenie](../deploy/wdrozenie.md)) |
+| **Poza zakresem** | awarie serwera Caddy, bazy i wydań (dokumentacja platformy `danaco-nexus-1.0`), wdrożenie etapu ([Wdrożenie](../deploy/wdrozenie.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [OIDC](oidc.md) · [Poczta systemowa](poczta-systemowa.md) · [Plany i płatności](platnosci/README.md) · [Wdrożenie](../deploy/wdrozenie.md) |
 | **Źródła normatywne** | `backend/nexus_home/cli.py`, `deploy/nexus-home-cli.sh`, `deploy/wdrozenie.md` |
@@ -199,7 +199,7 @@ wysyła wszystkie oczekujące od razu, także odrzucone. Zdarzenia: `konto_usuni
 | Sync | `NEXUS_HOME_SYNC_URL` | `/wewnetrzne/zdarzenia-konta` | `NEXUS_HOME_ZDARZENIA_SYNC_SEKRET_PLIK` |
 | Mail | `NEXUS_HOME_MAIL_URL` | `/wewnetrzne/zdarzenia-konta` | `NEXUS_HOME_ZDARZENIA_MAIL_SEKRET_PLIK` |
 
-Adresy są wewnętrzne (pętla zwrotna); brama publiczna zwraca 404 dla tras wewnętrznych. Sekret odbioru
+Adresy są wewnętrzne (pętla zwrotna); publiczny serwer Caddy zwraca 404 dla tras wewnętrznych. Sekret odbioru
 ma te same bajty, co ma odbiorca, i jest inny niż sekrety pozostałych tras.
 
 | Odpowiedź aplikacji | Skutek |
@@ -272,7 +272,7 @@ Nowa wersja dokumentu obowiązuje od publikacji; zasady zapowiedzi z wyprzedzeni
 
 1. Edycja `deploy/dokumenty/tresc.json` (nowa `wersja`, `obowiazuje_od`).
 2. `python3 deploy/dokumenty/generuj.py` — strony oraz `backend/nexus_home/dokumenty_wersje.json` (nowe
-   zgody zapisują nową wersję); `--sprawdz` w bramce pilnuje zgodności.
+   zgody zapisują nową wersję); `--sprawdz` w kontroli pilnuje zgodności.
 3. Wydanie wersji ze zmienionymi stronami.
 4. Informacja do kont (opcjonalna, informacyjna):
    `CLI zmiana-dokumentow --od RRRR-MM-DD --dokument regulamin=WERSJA --zmiana "Zdanie." [--wyslij]`.
@@ -291,7 +291,7 @@ tekstem statycznym) oraz teksty „w przygotowaniu” w `platnosci/plany.py` (pl
 panel; ręcznie zostają w niej tylko stany aplikacji na komputer i telefon
 (`strona/nexus-mail.html`, sekcja `#aplikacje`).
 
-Wykaz pobrań Nexus One (Windows x64 i Android: pliki `metainstalator`, `instalator`, `apk` oraz wpis `sklep` z adresem `https` Google Play) trafia na stronę po publikacji skryptami Nexus One (`katalog-wydan.py strona`): `deploy/wykaz-nexus-one.py ŚCIEŻKA/wydania.json` sprawdza wpisy (adres `https`, suma SHA-256 i rozmiar plików) i zapisuje `strona/pobieranie/nexus-one.json`; zmianę zatwierdza się w repozytorium i wydaje razem z kolejną wersją Home (strona działa z niezmiennej wersji). Instalatory Windows nie są podpisane, strona mówi o tym wprost. Powrót logowania Androida (`/oauth/nexus-one/android`, klient `nexus-one-android`) wymaga na domenie głównej pliku `/.well-known/assetlinks.json` z odciskami podpisu aplikacji; plik podaje API Nexusa po uzupełnieniu odcisków przez właściciela, a brama musi kierować tę ścieżkę do niego.
+Wykaz pobrań Nexus One (Windows x64 i Android: pliki `metainstalator`, `instalator`, `apk` oraz wpis `sklep` z adresem `https` Google Play) trafia na stronę po publikacji skryptami Nexus One (`katalog-wydan.py strona`): `deploy/wykaz-nexus-one.py ŚCIEŻKA/wydania.json` sprawdza wpisy (adres `https`, suma SHA-256 i rozmiar plików) i zapisuje `strona/pobieranie/nexus-one.json`; zmianę zatwierdza się w repozytorium i wydaje razem z kolejną wersją Home (strona działa z niezmiennej wersji). Instalatory Windows nie są podpisane, strona mówi o tym wprost. Powrót logowania Androida (`/oauth/nexus-one/android`, klient `nexus-one-android`) wymaga na domenie głównej pliku `/.well-known/assetlinks.json` z odciskami podpisu aplikacji; plik podaje API Nexusa po uzupełnieniu odcisków przez właściciela, a serwer Caddy musi kierować tę ścieżkę do niego.
 
 ---
 
@@ -332,7 +332,7 @@ listy `COLUMNS` modeli.
 | Użytkownik zgubił telefon i kody | `CLI konto mfa-wylacz ADRES --powod "…"`: zdejmuje TOTP, kody i klucze dostępu, kończy sesje; wpis w `administracja_czynnosci` |
 | Wylogowanie jednokrotne | `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (JSON `{"<client_id>": "https://…"}`) dla `nexus-mail-*`, `nexus-web` (`https://app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`, przedsionek `https://test-app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`), `nexus-one-desktop`, `nexus-one-android` (Sync: `https://api.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`, przedsionek `https://test.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`); kontrola `CLI wylogowania-zaplecza kontrola` (kod 1 przy zaległych, porzuconych albo odrzuconych), `ponow` wysyła wszystkie oczekujące od razu |
 | Logowanie Google i Microsoft | `NEXUS_HOME_SSO_GOOGLE_CLIENT_ID`, `NEXUS_HOME_SSO_MICROSOFT_CLIENT_ID` (+ `…_DZIERZAWA`) i pliki sekretów `sekrety/sso-google-sekret`, `sekrety/sso-microsoft-sekret` (0600); adres powrotu u dostawcy: `<NEXUS_HOME_PUBLIC_URL>/api/konto/sso/<google\|microsoft>/powrot`. Bez wartości przycisków nie ma |
-| Captcha Turnstile | `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY` i plik `sekrety/turnstile-sekret`; brama dopuszcza `challenges.cloudflare.com` w CSP. Pusty klucz wyłącza kontrolę |
+| Captcha Turnstile | `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY` i plik `sekrety/turnstile-sekret`; serwer Caddy dopuszcza `challenges.cloudflare.com` w CSP. Pusty klucz wyłącza kontrolę |
 | Klucze dostępu | `NEXUS_HOME_WEBAUTHN_RP_ID` i `NEXUS_HOME_WEBAUTHN_ORIGINS` (domyślnie z `PUBLIC_URL`); etap pod adresem IP ich nie oferuje |
 | SAML | konfiguracja i metadane działają, odbiór odpowiedzi jest wyłączony [BRAK] do zatwierdzenia biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organizacji-konfiguracja-bez-odbioru.md)) |
 | Wiadomości o blokadzie i odblokowaniu | włączone zawsze ([ADR-0014](adr/0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md)) |
@@ -342,7 +342,7 @@ listy `COLUMNS` modeli.
 
 ## 14. Czego runbook nie obejmuje
 
-Home nie tworzy własnych kopii zapasowych (decyzja właściciela z 11.10.2026). Awarie bramy, bazy i
+Home nie tworzy własnych kopii zapasowych (decyzja właściciela z 11.10.2026). Awarie serwera Caddy, bazy i
 wydań opisuje dokumentacja platformy (`danaco-nexus-1.0`).
 
 ---
