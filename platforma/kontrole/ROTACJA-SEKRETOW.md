@@ -37,7 +37,7 @@ Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do N
 | `qdrant-api-key`, `qdrant.env` | klucz API Qdranta: dla aplikacji / dla jednostki Qdranta (Z05) | `deploy/zapisz-klucz-qdrant.sh` | `deploy/zapisz-klucz-qdrant.sh --nowy` (też kopia w konfiguracji przedsionka) | qdrant, api, worker, przedsionek, worker-przedsionek — w jednym oknie |
 | `postgres/` (`pg_hba.conf`), `valkey/` (`valkey.conf`), `qdrant/` (`config.yaml`) | pliki usług pomocniczych z szablonów `deploy/{postgres,valkey,qdrant}/` | `platforma/kontrole/renderuj.py` | render z repozytorium (bez sekretów) | usługa, której dotyczą |
 | `nexus.env`, `produkcja.env` | zmienne środowiska (sekrety tylko jako ścieżki plików `*_FILE`/`*_PLIK`) | administrator według `.env.example`, `deploy/wydania/produkcja.env.example` | edycja pliku | api, worker |
-| `assetlinks.json` | publiczne odciski SHA-256 certyfikatu podpisu aplikacji Android dla `/.well-known/assetlinks.json` (`NEXUS_ASSETLINKS_PLIK`; nie jest sekretem) | odciski klucza podpisu Androida (`/danaco-nexus/danaco-user/admin/klucze/android/`) | tylko po zmianie klucza podpisu, którego się nie rotuje (jak `android-keystore/` niżej): nowe odciski w pliku, 644 | api |
+| `assetlinks.json` | publiczne odciski SHA-256 certyfikatu podpisu aplikacji Android dla `/.well-known/assetlinks.json` (`NEXUS_ASSETLINKS_PLIK`; nie jest sekretem) | odciski klucza podpisu Androida (`/danaco-nexus/danaco-users/admin/klucze/android/`) | tylko po zmianie klucza podpisu, którego się nie rotuje (jak `android-keystore/` niżej): nowe odciski w pliku, 644 | api |
 | `android-keystore/` (po decyzji D24, dziś brak) | klucz podpisu APK | — | **nie rotować**: nowy klucz = brak aktualizacji aplikacji na telefonach; chronić kopią poza serwerem (D24) i hasłem w menedżerze haseł właściciela | — |
 | `nexus.env.przed-cennikiem-2026-09-28`, `nexus.env.przed-opus-5-5` (root), `produkcja.env.przed-d3` | ręczne kopie sprzed zmian z 28.09.2026 — starsze wersje, bez zmiennych nieobecnych w plikach czynnych | — | **usunąć** (decyzja D45) | — |
 
@@ -69,4 +69,4 @@ Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do N
 | Basic auth przedsionka (Caddy) | `/etc/danaco/secrets/danaco-nexus-1.0/caddy/staging-password` (wpis `użytkownik skrót-bcrypt`) | `caddy hash-password`, zapis, `caddy validate --config /etc/caddy/Caddyfile`, przeładowanie | danaco-caddy |
 | Sekret SSO chmury (źródło) | `/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret` | patrz `cloud-sso-secret` wyżej | danaco-caddy, danaco-nexus-cloud |
 | Klucze DKIM poczty | `/etc/danaco/secrets/danaco-mail/dkim/<domena>/<selektor>.key` | raz w roku: nowe selektory i rekordy DNS (deploy/poczta/README.md) | danaco-mail-server |
-| Klucz podpisu Androida | `/danaco-nexus/danaco-user/admin/klucze/android/` | nie rotować (jak wyżej) | — |
+| Klucz podpisu Androida | `/danaco-nexus/danaco-users/admin/klucze/android/` | nie rotować (jak wyżej) | — |

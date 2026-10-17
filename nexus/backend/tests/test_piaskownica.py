@@ -241,7 +241,7 @@ NIEWIDOCZNE = (
     "/danaco-nexus/danaco-services",
     "/danaco-nexus/danaco-projects/danaco-nexus-1.0",
     "/danaco-nexus/danaco-mail/server",
-    "/danaco-nexus/danaco-user",
+    "/danaco-nexus/danaco-users",
     "/danaco-nexus/danaco-trash",
     "/root",
     "/home",
