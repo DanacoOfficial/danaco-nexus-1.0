@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Panel administratora (`@nexus-mail/admin`) |
 | **Klasa dokumentu** | Stan wdrożenia |
-| **Odbiorcy** | deweloper portalu administratora, osoba utrzymująca wdrożenie aplikacji, bramka wydań Nexus Mail |
+| **Odbiorcy** | deweloper portalu administratora, osoba utrzymująca wdrożenie aplikacji, kontrola wydań Nexus Mail |
 | **Przeznaczenie** | Opisuje przeznaczenie, konfigurację, trasy, zabezpieczenia i polecenia portalu administratora, aby deweloper mógł go uruchomić i rozwijać. |
 | **Zakres** | przeznaczenie portalu, konfiguracja, trasy, zabezpieczenia, polecenia, wykaz plików, sprzątanie |
 | **Poza zakresem** | role i operacje po stronie `admin-api`, hasła i zasady logowania (Nexus Home), konta osobiste ([Account Center](../account-center/README.md)) |

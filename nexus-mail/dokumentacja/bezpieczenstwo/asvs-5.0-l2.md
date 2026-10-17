@@ -39,7 +39,7 @@
 ## 1. Zasady oceny
 
 Ocena z 2026-09-30, poprawiona 2026-10-12 o zmiany architektury: konta, drugi składnik logowania, passkeys i captcha są w Nexus Home
-([ADR-0031](../adr/0031-konta-nexus-home.md)), Nexus Mail ich nie realizuje; nie ma CI ([ADR-0038](../adr/0038-bramka-lokalna-zamiast-ci.md)).
+([ADR-0031](../adr/0031-konta-nexus-home.md)), Nexus Mail ich nie realizuje; nie ma CI ([ADR-0038](../adr/0038-kontrola-lokalna-zamiast-ci.md)).
 Ocena jest na poziomie rozdziałów ASVS; szczegółowe wymagania z brakami wypisano pod tabelą.
 
 Oznaczenia: **spełnione** (dowód w kodzie i testach), **częściowo**, **nie dotyczy**.
@@ -62,7 +62,7 @@ Oznaczenia: **spełnione** (dowód w kodzie i testach), **częściowo**, **nie d
 | V10 OAuth and OIDC | spełnione | PKCE S256 dla wszystkich klientów, `state` i `nonce`, dokładne adresy przekierowań, klienci natywni wg RFC 8252 |
 | V11 Cryptography | spełnione | AES-256-GCM z losowym nonce i pełnym znacznikiem, ES256, DKIM Ed25519 i RSA, losowość z `crypto.randomBytes` |
 | V12 Secure Communication | częściowo | TLS na listenerach Stalwarta (testssl.sh), MTA-STS; TLS i nagłówki na brzegu (Caddy) należą do platformy |
-| V13 Configuration | spełnione | konfiguracja przez zmienne środowiskowe walidowane zod przy starcie; sekrety wskazywane nazwą zmiennej; polityki łańcucha dostaw pnpm; obrazy przypięte do skrótu ([ADR-0092](../adr/0092-haslo-valkey-i-obrazy-po-skrocie.md)); nie ma CI, a skany są w bramce wydań za przełącznikiem ([ADR-0095](../adr/0095-skany-w-bramce-wydan.md)) |
+| V13 Configuration | spełnione | konfiguracja przez zmienne środowiskowe walidowane zod przy starcie; sekrety wskazywane nazwą zmiennej; polityki łańcucha dostaw pnpm; obrazy przypięte do skrótu ([ADR-0092](../adr/0092-haslo-valkey-i-obrazy-po-skrocie.md)); nie ma CI, a skany są w kontroli wydań za przełącznikiem ([ADR-0095](../adr/0095-skany-w-kontroli-wydan.md)) |
 | V14 Data Protection | częściowo | logi bez treści i danych osobowych (sprawdzone testami); szyfrowanie poczty kluczem osoby na jej życzenie ([ADR-0082](../adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)); dysk serwera nie jest szyfrowany (decyzja właściciela); kopii zapasowych nie ma ([ADR-0034](../adr/0034-bez-helm-terraform-i-kopii.md)); dane konta usuwane od razu ([ADR-0102](../adr/0102-usuniecie-konta-home.md)) |
 | V15 Secure Coding and Architecture | spełnione | [STRIDE](stride.md), ADR dla decyzji bezpieczeństwa, skany gitleaks, osv-scanner, Semgrep i CodeQL |
 | V16 Security Logging and Error Handling | spełnione | logi JSON, audyt administratora z odmowami, błędy bez komunikatów wyjątków |
@@ -75,7 +75,7 @@ Oznaczenia: **spełnione** (dowód w kodzie i testach), **częściowo**, **nie d
 | Rozdział | Brak |
 |---|---|
 | V5 | skan antywirusowy załączników (clamd) w ścieżce uploadu i odbioru |
-| V12 | TLS i nagłówki na brzegu — po stronie bramy platformy |
+| V12 | TLS i nagłówki na brzegu — po stronie serwera Caddy platformy |
 | V14 | rotacja kluczy |
 | V6 | drugi składnik, passkeys i captcha — zakres Nexus Home |
 

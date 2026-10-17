@@ -40,7 +40,7 @@
 ## 1. Przeznaczenie
 
 Data: 2026-09-30. `aquasec/trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed`
-(logi: `logs/security/trivy/*.txt`). W bramce lokalnej wydań ta sama komenda z `--exit-code 1` blokuje wydanie (decyzja o wydaniach bez GitHub Actions).
+(logi: `logs/security/trivy/*.txt`). W kontroli lokalnej wydań ta sama komenda z `--exit-code 1` blokuje wydanie (decyzja o wydaniach bez GitHub Actions).
 
 ---
 

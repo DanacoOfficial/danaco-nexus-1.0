@@ -17,8 +17,8 @@
 |---|---|
 | **Tytuł** | Testy end-to-end Nexus Mail (Playwright, WebdriverIO, Maestro) |
 | **Klasa dokumentu** | Stan wdrożenia |
-| **Odbiorcy** | deweloper · osoba prowadząca bramkę wydań |
-| **Przeznaczenie** | Opisuje stos testowy, konta testowe i scenariusze end-to-end oraz sposób ich uruchomienia; na tej podstawie bramka wydań uruchamia i ocenia testy. |
+| **Odbiorcy** | deweloper · osoba prowadząca kontrolę wydań |
+| **Przeznaczenie** | Opisuje stos testowy, konta testowe i scenariusze end-to-end oraz sposób ich uruchomienia; na tej podstawie kontrola wydań uruchamia i ocenia testy. |
 | **Zakres** | stos na żywych usługach, tworzenie kont, scenariusze webmaila, portalu i asystenta, testy klientów natywnych, pomiary wydajności |
 | **Poza zakresem** | testy jednostkowe i komponentów (opis w README pakietów), testy serwera poczty ([serwer/tests](../serwer/tests/README.md)), drugi składnik, zasady haseł i captcha (testy Nexus Home) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
@@ -45,7 +45,7 @@
 
 Zestaw składa się ze scenariuszy w `aplikacja/tests/e2e`, konfiguracji `aplikacja/playwright.config.ts`, skryptu stosu `aplikacja/tests/e2e/stack.sh` i przełączników Stalwarta `serwer/scripts/e2e-stalwart.mjs`.
 
-Testy end-to-end uruchamia lokalna bramka wydań (`infrastruktura/deploy/wydania/aplikacja.sh`, ADR-0038); nie ma CI ani GitHub Actions.
+Testy end-to-end uruchamia lokalna kontrola wydań (`infrastruktura/deploy/wydania/aplikacja.sh`, ADR-0038); nie ma CI ani GitHub Actions.
 
 ```bash
 cd serwer && scripts/dev-stack.sh up
@@ -63,7 +63,7 @@ Raport HTML: `aplikacja/.run/e2e/report`, ślady nieudanych testów: `.run/e2e/r
 |---|---|---|
 | Stalwart, DNS, Mailpit (TLS), clamav-milter | stos serwera (`dev-stack.sh up`) | domena `example.edu` w katalogu OIDC |
 | Nexus Home | `127.0.0.1:13200` (strony), `127.0.0.1:13201` (zaplecze) | klienci `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`; domena adresów kont z `E2E_ACCOUNT_DOMAIN` (domyślnie `example.edu`); baza SQLite w `.run/e2e/home` |
-| brama Caddy | `poczta.localhost:13110` | webmail w katalogu głównym, `/ustawienia` i `/admin` jak na produkcji |
+| serwer Caddy | `poczta.localhost:13110` | webmail w katalogu głównym, `/ustawienia` i `/admin` jak na produkcji |
 | webmail (serwer aplikacji) | `127.0.0.1:13100` | Valkey DB 6 |
 | płaszczyzna sterowania | `127.0.0.1:13002` | baza `nexus_e2e_control`, domena samoobsługowa `example.edu`, wystawca tokenów poczty, domena adresów osobistych `PERSONAL_MAIL_DOMAIN` |
 | Account Center | `127.0.0.1:13101` | Valkey DB 7 |
@@ -141,7 +141,7 @@ Drugi składnik, zasady haseł i captcha należą do Nexus Home i są sprawdzane
 
 **Asystent (`assistant.spec.ts`).** Wiadomość zawiera zwykłą treść i próbę wstrzyknięcia instrukcji (prompt injection). Użytkownik otwiera ją, wybiera „Nexus” → „Streść”; serwer aplikacji pobiera token z zakresem `nexus.assistant`, usługa `assistant` (13003) weryfikuje go i przekazuje strumieniem streszczenie z atrapy API asystenta Nexusa (ADR-0073; prawdziwe API działa tylko na produkcji). Scenariusz wymaga niepustej odpowiedzi, braku błędu i braku propozycji wysyłki. Atrapę uruchamia `stack.sh up`.
 
-**Szyfrowanie wiadomości (`encryption.spec.ts`).** Użytkownik tworzy klucz OpenPGP w ustawieniach „Szyfrowanie”, potwierdza kopię klucza (bez niej klucz nie jest używany), pisze wiadomość do siebie z zaznaczonym „Szyfruj” i widzi „klucz znaleziony” przy adresie. Na liście wiadomość ma jawny temat, a czytnik mówi, że jest zaszyfrowana; treść pojawia się dopiero po „Odszyfruj na tym urządzeniu”. Panel Nexusa odmawia pracy na takiej wiadomości (ADR-0096, ADR-0073). Scenariusz jest napisany, ale nie był uruchamiany w etapie A2 (uruchomienia testów były wyłączone); do uruchomienia przy pierwszym przebiegu bramki. Scenariusze desktopu i telefonu (utworzenie klucza, wysyłka do siebie, odszyfrowanie, kopia lokalna zapieczętowana, wylogowanie usuwające klucz kopii) należą do przebiegu na urządzeniach ([blokady](blokady.md): telefon wymaga sprawdzenia `react-native-quick-crypto` na urządzeniu).
+**Szyfrowanie wiadomości (`encryption.spec.ts`).** Użytkownik tworzy klucz OpenPGP w ustawieniach „Szyfrowanie”, potwierdza kopię klucza (bez niej klucz nie jest używany), pisze wiadomość do siebie z zaznaczonym „Szyfruj” i widzi „klucz znaleziony” przy adresie. Na liście wiadomość ma jawny temat, a czytnik mówi, że jest zaszyfrowana; treść pojawia się dopiero po „Odszyfruj na tym urządzeniu”. Panel Nexusa odmawia pracy na takiej wiadomości (ADR-0096, ADR-0073). Scenariusz jest napisany, ale nie był uruchamiany w etapie A2 (uruchomienia testów były wyłączone); do uruchomienia przy pierwszym przebiegu kontroli. Scenariusze desktopu i telefonu (utworzenie klucza, wysyłka do siebie, odszyfrowanie, kopia lokalna zapieczętowana, wylogowanie usuwające klucz kopii) należą do przebiegu na urządzeniach ([blokady](blokady.md): telefon wymaga sprawdzenia `react-native-quick-crypto` na urządzeniu).
 
 **Portal administratora (`admin.spec.ts`).** Właściciel platformy (konto zarejestrowane w Home przez `stack.sh` i wpisane w `PLATFORM_OWNERS`) zakłada organizację, dodaje jej domenę i nadaje rolę helpdesk drugiemu użytkownikowi; helpdesk dostaje od żywego `admin-api` odmowę dodania domeny i nadania sobie roli właściciela, a audyt właściciela pokazuje obie odmowy. Drugi scenariusz: użytkownik bez roli widzi komunikat o braku uprawnień. Komunikaty są wyszukiwane po tekście, bo Next.js dodaje własny element `role="alert"` (ogłaszanie tras). Zasady logowania (drugi składnik, długość hasła) należą do Home i nie są sprawdzane w portalu.
 
@@ -170,7 +170,7 @@ Scenariusze aplikacji natywnych nie używają Playwrighta. Desktop: WebdriverIO 
 | `ustawienia-konta.yaml` (mobile) | ustawienia konta „Wysyłanie” i „Kalendarz” oraz „Zgłoś jako phishing” w czytniku |
 | `poczta-telefon.yaml` (mobile) | okno wiadomości z opcjami (odpowiedzi na, ważność, potwierdzenie odczytu), źródło wiadomości w czytniku, pasek „Brak połączenia” w modułach Kalendarz, Zadania, Kontakty i Notatki |
 
-Rejestracja z desktopu i aplikacji mobilnej („Utwórz konto Nexus”) ma własne scenariusze (`rejestracja.e2e.ts`, `rejestracja.yaml`), a rejestracja z webmaila — `rejestracja-home.spec.ts`. Wszystkie trzy są napisane i nieuruchomione; uruchomi je pierwszy przebieg bramki. Wejście sprawdzają dodatkowo testy jednostkowe `NativeAuth` w `client-core`.
+Rejestracja z desktopu i aplikacji mobilnej („Utwórz konto Nexus”) ma własne scenariusze (`rejestracja.e2e.ts`, `rejestracja.yaml`), a rejestracja z webmaila — `rejestracja-home.spec.ts`. Wszystkie trzy są napisane i nieuruchomione; uruchomi je pierwszy przebieg kontroli. Wejście sprawdzają dodatkowo testy jednostkowe `NativeAuth` w `client-core`.
 
 ---
 

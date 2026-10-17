@@ -32,7 +32,7 @@
 
 1. [Przeznaczenie](#1-przeznaczenie)
 2. [Kto korzysta](#2-kto-korzysta)
-   - [2.1 Trasy bramy etapu](#21-trasy-bramy-etapu)
+   - [2.1 Trasy serwera Caddy etapu](#21-trasy-serwera-caddy-etapu)
 3. [Wersja](#3-wersja)
 4. [Instalacja etapu](#4-instalacja-etapu)
    - [4.1 Sekrety etapu produkcyjnego (`…/nexus-mail/production/`)](#41-sekrety-etapu-produkcyjnego-nexus-mailproduction)
@@ -65,11 +65,11 @@ Obie nakładki idą z `compose.host.yaml` (sekrety z `SECRETS_DIR`, dane w `DATA
 na 127.0.0.1: produkcja 8910–8917, przedsionek 8900–8908 (`<etap>.env`); porty 8917 i 8908 należą do asystenta (`PORT_ASSISTANT`).
 
 Usługa asystenta dochodzi do etapu, gdy `<etap>.env` ma `NEXUS_API_URL` (`stack.sh` dołącza wtedy `compose.host-assistant.yaml`, a test dymny sprawdza jej `/health`):
-produkcja `https://danaco-nexus.pl`, przedsionek `https://test.danaco-nexus.pl`. Obie bramy przekazują `/api/conversations` i `/api/runs` z tokenem Bearer do aplikacji Nexus.
+produkcja `https://danaco-nexus.pl`, przedsionek `https://test.danaco-nexus.pl`. Serwer Caddy na obu etapach przekazuje `/api/conversations` i `/api/runs` z tokenem Bearer do aplikacji Nexus.
 
-### 2.1 Trasy bramy etapu
+### 2.1 Trasy serwera Caddy etapu
 
-Brama (`repozytorium/platforma/caddy`, fragment `(danaco-nexus-mail)`) musi kierować publiczne ścieżki hosta poczty do tych usług; wzorem jest `compose/caddy/Caddyfile`.
+Serwer Caddy (`repozytorium/platforma/caddy`, fragment `(danaco-nexus-mail)`) musi kierować publiczne ścieżki hosta poczty do tych usług; wzorem jest `compose/caddy/Caddyfile`.
 Ścieżki spoza tabeli trafiają do webmaila.
 
 | Ścieżka | Usługa | Port produkcji | Port przedsionka |
@@ -93,16 +93,16 @@ Jednostka `danaco-nexus-mail@<etap>` uruchamia `stack.sh` z wersji, na którą w
 
 ```bash
 W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania
-$W/zbuduj.sh nexus-mail                        # bramka (lint, typy, testy z pokryciem, make check, integracyjne, dym Compose) i obrazy; ostatni wiersz: znacznik
+$W/zbuduj.sh nexus-mail                        # kontrola (lint, typy, testy z pokryciem, make check, integracyjne, dym Compose) i obrazy; ostatni wiersz: znacznik
 sudo $W/wypchnij.sh nexus-mail przedsionek     # test dymny przedsionka, potem E2E
 sudo $W/wypchnij.sh nexus-mail produkcja
 sudo $W/cofnij.sh nexus-mail 1
 ```
 
-Bramka lokalna zastępuje CI (nie ma GitHub Actions, repozytorium nie ma zdalnego): `zbuduj.sh` uruchamia
+Kontrola lokalna zastępuje CI (nie ma GitHub Actions, repozytorium nie ma zdalnego): `zbuduj.sh` uruchamia
 `test:cov` w `aplikacja`, `serwer` i `administracja` (próg 95% linii i gałęzi z `vitest.config.ts`), `make -C infrastruktura check`,
 testy integracyjne serwera na stosie lokalnym (pomija je `NEXUS_MAIL_BEZ_INTEGRACYJNYCH=1`) i test dymny Compose na obrazach
-wersji (pomija go `NEXUS_MAIL_BEZ_DYMU_COMPOSE=1`). Bramka ma też przygotowane skany gitleaks, osv-scanner i trivy (źródła, zależności, obrazy wersji; ADR-0095);
+wersji (pomija go `NEXUS_MAIL_BEZ_DYMU_COMPOSE=1`). Kontrola ma też przygotowane skany gitleaks, osv-scanner i trivy (źródła, zależności, obrazy wersji; ADR-0095);
 pomija je `NEXUS_MAIL_BEZ_SKANOW=1`, a żaden etap realizacji ich nie uruchamia.
 
 ---
@@ -118,7 +118,7 @@ pomija je `NEXUS_MAIL_BEZ_SKANOW=1`, a żaden etap realizacji ich nie uruchamia.
 | przedsionek: TLS i DKIM serwera stosu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/staging/tls/{mail.crt,mail.key,ca.crt}`, `dkim/<domena>/{rsa.key,ed25519.key}` |
 | dane | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production|staging>/nexus-mail/data/{postgres,valkey,desktop-releases}` (przedsionek także `stalwart`; poświadczenia `stalwart-credentials` są sekretem i leżą w katalogu sekretów); w `desktop-releases` leży `latest.json` aktualizacji desktopu (ADR-0079) |
 | Nexus Home etapu | `NEXUS_HOME_KLUCZE_APLIKACJI` z `nexus-mail` i `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` — wpisy niżej |
-| brama | `repozytorium/platforma/caddy` (`poczta.`, `test-poczta.`); domeny klientów: `caddy-domeny-klientow.caddy` |
+| serwer Caddy | `repozytorium/platforma/caddy` (`poczta.`, `test-poczta.`); domeny klientów: `caddy-domeny-klientow.caddy` |
 | domeny poczty w płaszczyźnie sterowania | po pierwszym starcie etapu każda domena z `MAIL_DOMAINS` raz: `POST http://127.0.0.1:<PORT_CONTROL_PLANE>/v1/domains` z `{"name": "<domena>"}` i tokenem `control_plane_service_token`; domenę, którą serwer poczty już ma z planu, płaszczyzna przejmuje razem z jej kluczami DKIM. Bez tego zakładanie skrzynek kończy się 404 `domain-not-found` |
 
 ### 4.1 Sekrety etapu produkcyjnego (`…/nexus-mail/production/`)
@@ -133,15 +133,15 @@ pomija je `NEXUS_MAIL_BEZ_SKANOW=1`, a żaden etap realizacji ich nie uruchamia.
 | `booking_service_token` | token usługowy webmaila dla tokenów poczty stron rezerwacji (ADR-0076): ta sama wartość jako `BOOKING_SERVICE_TOKENS` płaszczyzny sterowania i `BOOKING_SERVICE_TOKEN` webmaila; otwiera wyłącznie trasę `/v1/booking-grants/{sub}/mail-token` | `zaloz-etap.sh` (losowy) |
 | `valkey_password` | hasło Valkey etapu (ADR-0092); trafia do pliku konfiguracyjnego kontenera, nie do argumentów procesu | `zaloz-etap.sh` (losowe) |
 | `web_valkey_url`, `center_valkey_url`, `admin_valkey_url` | adresy baz Valkey 2, 3 i 4 z hasłem (`redis://:<hasło>@<host>:<port>/<n>`; produkcja `127.0.0.1:8916`, przedsionek `valkey:6379`) dla `VALKEY_URL_FILE` aplikacji web | `zaloz-etap.sh` (razem z hasłem) |
-| `home_service_token` | token Nexus Home dla trasy skrzynki `POST /v1/service/accounts/{sub}/mailbox` (ADR-0100): ta sama wartość jako `HOME_SERVICE_TOKENS` płaszczyzny sterowania i plik `sekrety/nexus-mail-sekret-usluga` w Home; otwiera wyłącznie tę trasę, a brama jej nie wystawia | `zaloz-etap.sh` (losowy) |
-| `home_event_secret` | sekret zdarzeń konta Home (`konto_usuniete`, `dane_ponad_plan_do_usuniecia`) w nagłówku `X-Nexus-Sekret` trasy `/wewnetrzne/zdarzenia-konta` (ADR-0102): ta sama wartość jako `HOME_EVENT_SECRETS` i plik `sekrety/zdarzenia-mail` w Home; brama trasy nie wystawia | `zaloz-etap.sh` (losowy) |
+| `home_service_token` | token Nexus Home dla trasy skrzynki `POST /v1/service/accounts/{sub}/mailbox` (ADR-0100): ta sama wartość jako `HOME_SERVICE_TOKENS` płaszczyzny sterowania i plik `sekrety/nexus-mail-sekret-usluga` w Home; otwiera wyłącznie tę trasę, a serwer Caddy jej nie wystawia | `zaloz-etap.sh` (losowy) |
+| `home_event_secret` | sekret zdarzeń konta Home (`konto_usuniete`, `dane_ponad_plan_do_usuniecia`) w nagłówku `X-Nexus-Sekret` trasy `/wewnetrzne/zdarzenia-konta` (ADR-0102): ta sama wartość jako `HOME_EVENT_SECRETS` i plik `sekrety/zdarzenia-mail` w Home; serwer Caddy trasy nie wystawia | `zaloz-etap.sh` (losowy) |
 | `webhook_secret` | klucz podpisu webhooków Stalwarta; ta sama wartość jako `NEXUS_WEBHOOK_KEY` w `/etc/danaco/secrets/danaco-mail/stalwart.env` | `zaloz-etap.sh` zapisuje oba |
 | `web_session_key`, `center_session_key`, `admin_session_key` | klucze sesji aplikacji Next.js | `zaloz-etap.sh` |
 | `platform-owners.env` | `PLATFORM_OWNERS=<sub>[,<sub>…]` — konta Home, które pierwsze otwierają portal | `zaloz-etap.sh --wlasciciele …` |
 | `stalwart/stalwart_api_key` | klucz API konta `administrator` serwera poczty hosta | `zastosuj.sh --recovery` (nexus) |
 | `connector_kek` (opcjonalny) | klucz nadrzędny poświadczeń kont zewnętrznych: 32 bajty base64, kilka po przecinku przy rotacji (pierwszy szyfruje); jego obecność włącza `compose.external-accounts.yaml` (ADR-0070) | `openssl rand -base64 32`, ręcznie |
 | `google_oauth_client_secret`, `microsoft_oauth_client_secret` (z `connector_kek`) | sekrety aplikacji OAuth; pusty plik = dostawca niedostępny. Identyfikatory klientów: `GOOGLE_OAUTH_CLIENT_ID`, `MICROSOFT_OAUTH_CLIENT_ID` (i `MICROSOFT_OAUTH_TENANT`) w `<etap>.env`; adres powrotu aplikacji: `https://<host poczty>/auth/external/callback` | konsola Google Cloud, Azure (właściciel) |
-| `fcm_service_account`, `apns_key` (opcjonalne, razem) | brama powiadomień push (ADR-0074): plik JSON konta usługi projektu Firebase (FCM HTTP v1) i klucz `.p8` uwierzytelniania Apple (APNs); obecność obu plików włącza `compose.push.yaml`, pusty plik = ta platforma wyłączona (log `push-disabled`). Identyfikatory: `PUSH_APNS_KEY_ID`, `PUSH_APNS_TEAM_ID` (i `PUSH_APNS_TOPIC`, `PUSH_APNS_ENVIRONMENT`) w `<etap>.env` | konsola Firebase, Apple Developer (właściciel) |
+| `fcm_service_account`, `apns_key` (opcjonalne, razem) | pośrednik powiadomień push (ADR-0074): plik JSON konta usługi projektu Firebase (FCM HTTP v1) i klucz `.p8` uwierzytelniania Apple (APNs); obecność obu plików włącza `compose.push.yaml`, pusty plik = ta platforma wyłączona (log `push-disabled`). Identyfikatory: `PUSH_APNS_KEY_ID`, `PUSH_APNS_TEAM_ID` (i `PUSH_APNS_TOPIC`, `PUSH_APNS_ENVIRONMENT`) w `<etap>.env` | konsola Firebase, Apple Developer (właściciel) |
 | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/e2e-konto.json` | `{"adres": "…", "haslo": "…"}` — hasło aplikacji skrzynki próbnej do obiegu w `scenariusz_poczty.py` (opcjonalny) | ręcznie, po założeniu skrzynki |
 
 `zaloz-etap.sh produkcja --sprawdz` wypisuje, co zostałoby założone i czego brakuje; niczego nie zmienia.
@@ -185,7 +185,7 @@ Adres powrotu klientów mobilnego i desktopowego (RFC 8252, schemat własny w od
 (z adresami `https://test-poczta.danaco-nexus.pl/…` dla klientów web) trzeba dopisać w `…/nexus-home/staging/` — przedsionek też
 nie ma klienta `nexus-mail-mobile`. Po zmianie restart `danaco-nexus-home.service` (i instancji przedsionka). Wylogowanie
 jednokrotne: po wdrożeniu odbiorcy w Home klient dostaje `backchannel_logout_uri`
-`https://poczta.danaco-nexus.pl/v1/auth/backchannel-logout` (trasa bramy: `compose/caddy/Caddyfile` oraz fragment `(danaco-nexus-mail)` bramy platformy; odbiorca w płaszczyźnie
+`https://poczta.danaco-nexus.pl/v1/auth/backchannel-logout` (trasa serwera Caddy: `compose/caddy/Caddyfile` oraz fragment `(danaco-nexus-mail)` serwera Caddy platformy; odbiorca w płaszczyźnie
 sterowania już działa, nadawcą jest Home — zadanie bezpieczeństwa). Do chwili, gdy Home je wyśle, unieważnienie konta dociera do
 Nexus Mail przy najbliższej wymianie tokenu albo pętli `sync-accounts`.
 
@@ -215,7 +215,7 @@ element zewnętrzny poza pozycjami z [rejestru blokad](../../../dokumentacja/blo
 8. **Serwer poczty hosta, etap końcowy**: `zastosuj.sh --recovery` — katalog tokenów poczty jako domyślny, konta bez poświadczeń.
    Przed tym krokiem skrzynki `@nexus.mail.pl` zakłada wyłącznie płaszczyzna sterowania na wywołanie Nexus Home, bo potem Stalwart
    odmawia ustawiania poświadczeń.
-9. **Brama**: vhost `poczta.danaco-nexus.pl` z `repozytorium/platforma/caddy/danaco-nexus-produkty.caddy` (zamiast przekierowania)
+9. **Serwer Caddy**: vhost `poczta.danaco-nexus.pl` z `repozytorium/platforma/caddy/danaco-nexus-produkty.caddy` (zamiast przekierowania)
    i `caddy-domeny-klientow.caddy`; `caddy validate`, przeładowanie; nagłówki do sprawdzenia na `poczta.danaco-nexus.pl`.
 10. **DNS** (`platforma/domeny/ustaw-dns.py`, najpierw `--sprawdz`): rekordy hosta i obu domen według [wdrożenia](../../../dokumentacja/deployment.md),
     rekordy autoryzacji raportów dla domen klientów (`GET /v1/domains/report-authorizations`), PTR `5.39.69.152`.
@@ -247,7 +247,7 @@ na hasłach aplikacji — `nexus/deploy/poczta` i ADR-0032.
 | `produkcja.env`, `przedsionek.env` | jawne ustawienia etapów (bez sekretów) | zespół (git) | tak |
 | `zaloz-etap.sh` | zakładanie sekretów i katalogów danych etapu | zespół (git) | tak |
 | `uprawnienia-sekretow.sh` | właściciel, tryb i ACL plików sekretów oraz katalogu poświadczeń serwera poczty (`--sprawdz` tylko raportuje) | zespół (git) | tak |
-| `caddy-domeny-klientow.caddy` | fragment bramy produkcyjnej dla nazw usługowych domen klientów | zespół (git) | tak |
+| `caddy-domeny-klientow.caddy` | fragment produkcyjnego serwera Caddy dla nazw usługowych domen klientów | zespół (git) | tak |
 | `obrazy.env`, `obrazy.id` | znaczniki i identyfikatory obrazów wersji | skrypt budowy wydania | nie (tylko w wersji) |
 
 ---

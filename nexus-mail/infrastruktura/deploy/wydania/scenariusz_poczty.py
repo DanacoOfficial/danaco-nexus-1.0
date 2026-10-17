@@ -2,7 +2,8 @@
 """Scenariusz poczty produkcyjnej Nexus Mail dla testu dymnego wydania i E2E platformy.
 
 Sprawdza to, czego nie widzi test HTTP: nasłuchy poczty hosta (SMTP 25, 465, 587, IMAP 143 i 993, POP3S 995,
-ManageSieve 4190), brak otwartego przekaźnika, rejestrację klientów Nexus Mail w Nexus Home i adresy bramy.
+ManageSieve 4190), brak otwartego przekaźnika, rejestrację klientów Nexus Mail w Nexus Home i adresy
+publiczne za serwerem Caddy.
 Gdy istnieje plik konta testowego, dodatkowo wysyła wiadomość i odbiera ją przez IMAP (pełna droga:
 uwierzytelnienie hasłem aplikacji, kolejka, doręczenie lokalne).
 
@@ -46,7 +47,7 @@ CZAS = 20
 class Ustawienia:
     host: str = "mail.danaco-nexus.pl"
     adres_ip: str = "127.0.0.1"
-    brama: str = "https://poczta.danaco-nexus.pl"
+    adres_www: str = "https://poczta.danaco-nexus.pl"
     home: str = "https://danaco-nexus.pl"
     klienci_home: tuple[str, ...] = (
         "nexus-mail-web",
@@ -183,28 +184,28 @@ def uruchom(ustawienia: Ustawienia) -> list[Wynik]:
 
     for sciezka in ("/signed-out", "/ustawienia/signed-out", "/admin/signed-out"):
 
-        def brama(sciezka: str = sciezka):
-            kod, _ = zadanie(ustawienia.brama + sciezka)
+        def przez_caddy(sciezka: str = sciezka):
+            kod, _ = zadanie(ustawienia.adres_www + sciezka)
             if kod != 200:
                 raise RuntimeError(f"HTTP {kod}")
             return "200"
 
-        _krok(wyniki, f"brama {sciezka}", brama)
+        _krok(wyniki, f"Caddy {sciezka}", przez_caddy)
 
     def jmap():
-        kod, _ = zadanie(ustawienia.brama + "/.well-known/jmap", bez_przekierowan=True)
+        kod, _ = zadanie(ustawienia.adres_www + "/.well-known/jmap", bez_przekierowan=True)
         if kod not in (301, 302, 307, 308, 401):
             raise RuntimeError(f"HTTP {kod}")
         return f"HTTP {kod}"
 
-    _krok(wyniki, "brama /.well-known/jmap", jmap)
+    _krok(wyniki, "Caddy /.well-known/jmap", jmap)
 
     for klient in ustawienia.klienci_home:
 
         def rejestracja(klient: str = klient):
             adres = (
                 f"{ustawienia.home}/oauth/authorize?response_type=code&client_id={klient}"
-                f"&redirect_uri={ustawienia.brama}/auth/callback&scope=openid%20nexus.mail"
+                f"&redirect_uri={ustawienia.adres_www}/auth/callback&scope=openid%20nexus.mail"
                 "&state=scenariusz&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256"
             )
             kod, _ = zadanie(adres, bez_przekierowan=True)

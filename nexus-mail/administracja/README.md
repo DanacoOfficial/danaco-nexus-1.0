@@ -43,7 +43,7 @@
 ## 1. Przeznaczenie
 
 API panelu administratora Nexus Mail i macierz ról portalu. Decyzje: [ADR-0025](../dokumentacja/adr/0025-panel-administratora-rbac.md) (role portalu, sprawdzenie roli przed wykonaniem, klient usługowy, audyt).
-Użytkownicy tego katalogu to zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
+Użytkownicy tego katalogu to zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 
 ---
 

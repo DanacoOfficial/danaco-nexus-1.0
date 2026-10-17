@@ -1,4 +1,4 @@
-# ADR-0081: Limity tempa żądań i prawdziwy adres klienta za bramą
+# ADR-0081: Limity tempa żądań i prawdziwy adres klienta za serwerem Caddy
 
 - Status: przyjęta
 - Data: 2026-10-11
@@ -7,12 +7,12 @@
 
 ## Kontekst
 
-Zlecenie (F5, F14) wymaga ograniczania tempa żądań i blokad po nieudanych logowaniach. Usługi stoją za jedną bramą (Caddy), więc bez zaufanego nagłówka
-`X-Forwarded-For` każdy klient ma adres bramy, a limity po adresie i listy dozwolonych adresów konta administratora obejmują wszystkich albo nikogo.
+Zlecenie (F5, F14) wymaga ograniczania tempa żądań i blokad po nieudanych logowaniach. Usługi stoją za jednym serwerem Caddy, więc bez zaufanego nagłówka
+`X-Forwarded-For` każdy klient ma adres serwera Caddy, a limity po adresie i listy dozwolonych adresów konta administratora obejmują wszystkich albo nikogo.
 
 ## Rozważone warianty
 
-| Kryterium | Brak limitów w usługach (limity tylko w bramie) | Liczniki w pamięci procesu | Liczniki we wspólnym Valkey |
+| Kryterium | Brak limitów w usługach (limity tylko w konfiguracji serwera Caddy) | Liczniki w pamięci procesu | Liczniki we wspólnym Valkey |
 |---|---|---|---|
 | Działa bez dodatkowej infrastruktury | tak | tak | wymaga Valkey i hasła |
 | Poprawne przy jednej instancji etapu | nie dotyczy | tak | tak |
@@ -28,9 +28,9 @@ Zlecenie (F5, F14) wymaga ograniczania tempa żądań i blokad po nieudanych log
 2. **BFF aplikacji web (Valkey):** logowanie 20 na 5 minut, powrót z logowania 30 na 5 minut, pośrednik JMAP 1200 na minutę, trasy sterujące 120 na minutę, na adres klienta.
    Wpięcie w aplikacje (`runtime`, `handlers`) należy do zakresu klientów.
 3. **Adres klienta:** `TRUSTED_PROXY_HOPS` (płaszczyzna sterowania, `admin-api`, aplikacje) mówi, ile serwerów pośredniczących stoi z przodu; adres to wpis `X-Forwarded-For`
-   tyle miejsc od końca, więc wpisy dopisane przez klienta nie liczą się. W Compose wartość to 1 (brama).
-4. **Serwer poczty:** `Http.useXForwarded` włączane polem `forwardedHeaders` planu (`TRUST_FORWARDED_HEADERS` w kontenerze), tylko tam, gdzie nasłuch webowy jest dostępny wyłącznie przez bramę.
-   Host: `host-production.json` ma `forwardedHeaders: true`, a nasłuch `127.0.0.1:8080` obsługuje brama.
+   tyle miejsc od końca, więc wpisy dopisane przez klienta nie liczą się. W Compose wartość to 1 (serwer Caddy).
+4. **Serwer poczty:** `Http.useXForwarded` włączane polem `forwardedHeaders` planu (`TRUST_FORWARDED_HEADERS` w kontenerze), tylko tam, gdzie nasłuch webowy jest dostępny wyłącznie przez serwer Caddy.
+   Host: `host-production.json` ma `forwardedHeaders: true`, a nasłuch `127.0.0.1:8080` obsługuje serwer Caddy.
 
 ## Konsekwencje
 

@@ -6,7 +6,7 @@ Skrypty budowy: ikony pakietów z generatora marki i podpis kodu instalatorów W
 
 ## Kto korzysta
 
-Polecenia `pnpm run icons`, `build`, `check` i `build:e2e` oraz bramka wydań Nexus Mail; programiści i agenci Nexus Mail.
+Polecenia `pnpm run icons`, `build`, `check` i `build:e2e` oraz kontrola wydań Nexus Mail; programiści i agenci Nexus Mail.
 
 ## Wykaz
 

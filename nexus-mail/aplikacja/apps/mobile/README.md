@@ -19,7 +19,7 @@ motywy (jasny, ciemny, AMOLED, północ) w `@nexus-mail/design-system/native`.
 ## Kto korzysta
 
 - osoby używające Nexus Mail na telefonie;
-- programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail (pakiety AAB i APK, projekt iOS).
+- programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail (pakiety AAB i APK, projekt iOS).
 
 ## Wykaz
 
@@ -156,7 +156,7 @@ kluczem wysyłki, który buduje maszyna z sekretami: `NEXUS_MAIL_UPLOAD_STORE_FI
 - Opisy sklepów: `fastlane/metadata/android/{pl-PL,en-US}` i `fastlane/metadata/ios/{pl,en-US}`;
   `fastlane ios metadane` wysyła opisy do App Store Connect (klucz API Apple), bez pakietu.
 - iOS: projekt z celem widżetu (`targets/widget`, `@bacons/apple-targets`) powstaje z `pnpm run prebuild:ios`; pakiet
-  buduje bramka lokalna wydań na maszynie z macOS (ADR-0038) albo `eas build -p ios` (`eas.json`). Zrzutów ekranu sklepów nie ma w repozytorium: robi się je
+  buduje kontrola lokalna wydań na maszynie z macOS (ADR-0038) albo `eas build -p ios` (`eas.json`). Zrzutów ekranu sklepów nie ma w repozytorium: robi się je
   na urządzeniu lub w emulatorze.
 - Konta Google Play, App Store Connect, Firebase (`google-services.json`) i certyfikaty Apple zakłada i dostarcza
   właściciel; bez nich powstają tylko pakiety lokalne.

@@ -6,7 +6,7 @@ Skrypty budowy: kopiowanie zasobów marki i budowa oczyszczacza HTML czytnika.
 
 ## Kto korzysta
 
-Polecenia `pnpm run brand`, `typecheck` i `prebuild:*` oraz bramka wydań Nexus Mail; programiści i agenci Nexus Mail.
+Polecenia `pnpm run brand`, `typecheck` i `prebuild:*` oraz kontrola wydań Nexus Mail; programiści i agenci Nexus Mail.
 
 ## Wykaz
 

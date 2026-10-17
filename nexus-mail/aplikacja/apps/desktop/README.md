@@ -14,7 +14,7 @@ zapisanej na komputerze (IndexedDB widoku WebView, `@nexus-mail/sync`), którą 
 ## Kto korzysta
 
 - osoby używające Nexus Mail na komputerze;
-- programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail (pakiety `deb`, `appimage`, `msi`, `dmg`).
+- programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail (pakiety `deb`, `appimage`, `msi`, `dmg`).
 
 ## Wykaz
 
@@ -118,7 +118,7 @@ Stan opisują ścieżki w kodzie; to, co zależy od serwera i nie było sprawdzo
 
 ## Pakiety
 
-`tauri.conf.json` ma cele `deb`, `appimage`, `msi`, `dmg`; każdy buduje się na swoim systemie. Pakiety buduje bramka lokalna
+`tauri.conf.json` ma cele `deb`, `appimage`, `msi`, `dmg`; każdy buduje się na swoim systemie. Pakiety buduje kontrola lokalna
 wydań (ADR-0038, decyzja właściciela 47: bez GitHub Actions); plik przepływu `klienci-natywne.yaml` usunięto.
 `createUpdaterArtifacts` wymaga klucza wydania aktualizacji: `TAURI_SIGNING_PRIVATE_KEY` (plik) i
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; klucz publiczny jest w konfiguracji, a aktualizacje czytają

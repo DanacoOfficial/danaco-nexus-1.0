@@ -23,7 +23,7 @@
 | **Poza zakresem** | model zagrożeń — [STRIDE](stride.md); macierz wymagań — [ASVS](asvs-5.0-l2.md); konta, drugi składnik i captcha — Nexus Home |
 | **Dokument nadrzędny** | [Spis dokumentacji](../README.md) |
 | **Dokumenty powiązane** | [STRIDE](stride.md) · [ASVS](asvs-5.0-l2.md) · [Rejestr blokad](../blokady.md) · [Architektura](../architektura/README.md) |
-| **Źródła normatywne** | `skany/` · [ADR-0095](../adr/0095-skany-w-bramce-wydan.md) · kod w `serwer/`, `asystent/`, `administracja/`, `aplikacja/` |
+| **Źródła normatywne** | `skany/` · [ADR-0095](../adr/0095-skany-w-kontroli-wydan.md) · kod w `serwer/`, `asystent/`, `administracja/`, `aplikacja/` |
 | **Zasada nadrzędna** | Wynik skanu sprzed zmiany kodu nie dowodzi stanu obecnego. |
 
 ---
@@ -41,8 +41,8 @@
 ## 1. Stan skanów
 
 Wyniki skanów z 2026-09-30 (kod, zależności, obrazy, konfiguracja usług) opisują stan sprzed [ADR-0031](../adr/0031-konta-nexus-home.md) i [ADR-0070](../adr/0070-konta-zewnetrzne-w-plaszczyznie-sterowania.md) do
-[ADR-0074](../adr/0074-brama-powiadomien-push.md) i nie dowodzą stanu obecnego. Lokalna bramka wydań (`infrastruktura/deploy/wydania/aplikacja.sh`) ma przygotowane skany gitleaks, osv-scanner
-i trivy za przełącznikiem `NEXUS_MAIL_BEZ_SKANOW` ([ADR-0095](../adr/0095-skany-w-bramce-wydan.md)); żaden etap realizacji ich nie uruchamia, więc aktualnego wyniku nie ma. Kod zmieniony po 2026-09-30
+[ADR-0074](../adr/0074-posrednik-powiadomien-push.md) i nie dowodzą stanu obecnego. Lokalna kontrola wydań (`infrastruktura/deploy/wydania/aplikacja.sh`) ma przygotowane skany gitleaks, osv-scanner
+i trivy za przełącznikiem `NEXUS_MAIL_BEZ_SKANOW` ([ADR-0095](../adr/0095-skany-w-kontroli-wydan.md)); żaden etap realizacji ich nie uruchamia, więc aktualnego wyniku nie ma. Kod zmieniony po 2026-09-30
 wymaga nowego skanu przed uznaniem tabeli skanów za aktualną.
 
 ---
@@ -79,7 +79,7 @@ Semgrep (`--config auto`) na kodzie zasad organizacji (`admin-api`, portal) 2026
 |---|---|
 | pnpm | `minimumReleaseAge` 1 doba, `blockExoticSubdeps`, `trustPolicy: no-downgrade`, jawne `allowBuilds` |
 | Obrazy | bazowe przypięte do skrótu ([ADR-0092](../adr/0092-haslo-valkey-i-obrazy-po-skrocie.md)); obrazy usług budowane lokalnie przez `zbuduj.sh nexus-mail` na hoście danaco-nexus; `stalwart-cli` pobierane z weryfikacją SHA-256 |
-| Brak CI | nie ma GitHub Actions, podpisu cosign ani ochrony gałęzi jako kodu: repozytorium nie ma zdalnego, a wydania przechodzą przez lokalną bramkę ([ADR-0038](../adr/0038-bramka-lokalna-zamiast-ci.md)) |
+| Brak CI | nie ma GitHub Actions, podpisu cosign ani ochrony gałęzi jako kodu: repozytorium nie ma zdalnego, a wydania przechodzą przez lokalną kontrolę ([ADR-0038](../adr/0038-kontrola-lokalna-zamiast-ci.md)) |
 
 ---
 

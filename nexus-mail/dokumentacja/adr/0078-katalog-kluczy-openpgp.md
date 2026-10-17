@@ -24,7 +24,7 @@ Metoda zaawansowana. Osoba publikuje binarny klucz publiczny swojego adresu: `PU
 (`GET` listuje, `DELETE` wycofuje); adres musi być adresem skrzynki osoby, a pierwszy oktet musi być nagłówkiem pakietu klucza publicznego
 (tekst ASCII z pancerzem jest odrzucany). Katalog serwuje publicznie `GET /.well-known/openpgpkey/{domena}/hu/{skrót}` i `/policy` (pusta polityka) na
 hoście `openpgpkey.<domena>` zweryfikowanej domeny; nazwa pliku to z-base-32 z SHA-1 małych liter części lokalnej. Rekord `openpgpkey` (CNAME na
-host webowy) wraca do stref domen, a brama wydaje dla niego certyfikat na żądanie po potwierdzeniu płaszczyzny sterowania (`/internal/tls-ask`).
+host webowy) wraca do stref domen, a serwer Caddy wydaje dla niego certyfikat na żądanie po potwierdzeniu płaszczyzny sterowania (`/internal/tls-ask`).
 
 Katalog jest treścią publiczną czytaną także z przeglądarki (webmail szuka kluczy rozmówców): każda odpowiedź pod `/.well-known/openpgpkey/*`, także 404, ma nagłówek
    `Access-Control-Allow-Origin: *`; zwykłe `GET` bez własnych nagłówków nie wymaga odpowiedzi na `OPTIONS`, więc jej nie ma. Nagłówek ustawia oprogramowanie pośredniczące

@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Aplikacje klienckie |
 | **Klasa dokumentu** | Nawigacja |
-| **Odbiorcy** | deweloper aplikacji Nexus Mail, agent budujący klientów, bramka wydań Nexus Mail |
+| **Odbiorcy** | deweloper aplikacji Nexus Mail, agent budujący klientów, kontrola wydań Nexus Mail |
 | **Przeznaczenie** | Wymienia aplikacje klienckie w katalogu `apps/`, aby deweloper znalazł katalog właściwej aplikacji i jej opis. |
 | **Zakres** | wykaz aplikacji w katalogu `aplikacja/apps/`, zasady sprzątania katalogu |
 | **Poza zakresem** | opis działania aplikacji (README każdej aplikacji), pakiety wspólne ([Pakiety klienckie](../packages/README.md)) |
@@ -44,7 +44,7 @@ Aplikacje klienckie Nexus Mail: webmail, centrum konta, panel administratora, de
 
 ## 2. Kto korzysta
 
-Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
+Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 
 ---
 

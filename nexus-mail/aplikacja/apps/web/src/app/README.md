@@ -6,7 +6,7 @@ Drzewo tras Next.js (App Router). Strony wyświetlają interfejs, a trasy `route
 
 ## Kto korzysta
 
-Programiści i agenci Nexus Mail oraz brama Caddy, która kieruje do tych tras ruch z domeny poczty.
+Programiści i agenci Nexus Mail oraz serwer Caddy, który kieruje do tych tras ruch z domeny poczty.
 
 ## Wykaz
 

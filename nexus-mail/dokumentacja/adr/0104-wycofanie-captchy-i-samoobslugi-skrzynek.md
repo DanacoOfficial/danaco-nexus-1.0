@@ -29,5 +29,5 @@ sprawdzania dostępności ani widżetu Turnstile.
 
 ## Konsekwencje
 
-- Nadużycie masową rejestracją jest zadaniem Home (captcha, limity rejestracji); Mail nie ma już własnej bramki.
+- Nadużycie masową rejestracją jest zadaniem Home (captcha, limity rejestracji); Mail nie ma już własnej kontroli.
 - Klucze Turnstile Mail mogą zostać wycofane u Cloudflare po wydaniu.

@@ -22,7 +22,7 @@ Do tej pory płaszczyzna sterowania dowiadywała się o tym przy następnej wymi
 
 Płaszczyzna sterowania udostępnia `POST /v1/auth/backchannel-logout` (logout token w formacie `logout+jwt`, weryfikowany wobec wystawcy Home, jednorazowość po `jti`).
 Zdarzenie zapisuje się w tabeli `session_revocations`; `userinfo` katalogu OIDC odrzuca tokeny poczty wystawione przed unieważnieniem danego konta
-(`iat` starszy niż wpis). Trasa jest publiczna na bramie (`/v1/auth/backchannel-logout`). Pętla `sync-accounts` pozostaje.
+(`iat` starszy niż wpis). Trasa jest publiczna na serwerze Caddy (`/v1/auth/backchannel-logout`). Pętla `sync-accounts` pozostaje.
 
 ### Uzupełnienie: wylogowanie jednej sesji (`sid`)
 

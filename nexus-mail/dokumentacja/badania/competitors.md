@@ -88,7 +88,7 @@ Legenda: ● pełne · ◐ częściowe / płatne / przez dodatek · ○ brak.
    treść poczty jako dane z ochroną przed prompt injection, akcje wyłącznie po potwierdzeniu.
 2. **Otwarte standardy od serwera po klienta** — JMAP dla klientów Nexus, a IMAP/POP3/CalDAV/CardDAV/
    ManageSieve dla wszystkich innych, bez „mostów” i płatnych progów.
-3. **Samodzielny hosting na poziomie SaaS** — konfiguracja serwera jako kod, Compose, wydania z bramką
+3. **Samodzielny hosting na poziomie SaaS** — konfiguracja serwera jako kod, Compose, wydania z kontrolą
    lokalną, monitoring — rzadkie w otwartych rozwiązaniach (kopie zapasowe i Helm/Terraform nie wchodzą w zakres: ADR-0034).
 4. **Samoobsługa i administracja w jednym** — Account Center (skrzynki, aliasy, grupy, domeny
    z kreatorem DNS) i portal z RBAC, audytem oraz śladem wiadomości.

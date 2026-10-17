@@ -1,4 +1,4 @@
-# ADR-0074: Brama powiadomień push w płaszczyźnie sterowania
+# ADR-0074: Pośrednik powiadomień push w płaszczyźnie sterowania
 
 - Status: przyjęta
 - Data: 2026-10-11
@@ -11,27 +11,27 @@
 Aplikacja mobilna ma pokazywać powiadomienie o nowej wiadomości, gdy nie jest otwarta. Platformy dostarczają je wyłącznie przez FCM (Android)
 i APNs (iOS), a poświadczenia do nich nie mogą trafić do aplikacji ani do Stalwarta. Powiadomienie przechodzi przez serwery Google i Apple, więc nie
 może zawierać nadawcy, tematu ani tekstu wiadomości. Klient (`apps/mobile/src/push/push-gateway.ts` i `PushRegistrar` w `client-core`) od początku zakłada
-bramę w płaszczyźnie sterowania: `POST /v1/me/push-devices` zwraca `{ id, endpoint }`, `GET …/{id}/verification` zwraca `{ code }`, `DELETE …/{id}` usuwa urządzenie.
+pośrednika w płaszczyźnie sterowania: `POST /v1/me/push-devices` zwraca `{ id, endpoint }`, `GET …/{id}/verification` zwraca `{ code }`, `DELETE …/{id}` usuwa urządzenie.
 
 ## Rozważone warianty
 
-| Kryterium | A. Webhook Stalwarta (`/internal/webhooks/stalwart`) | B. JMAP push: `PushSubscription` z adresem bramy (RFC 8620 §7.2) | C. Bramka odpytuje JMAP `EventSource` w imieniu każdego urządzenia |
+| Kryterium | A. Webhook Stalwarta (`/internal/webhooks/stalwart`) | B. JMAP push: `PushSubscription` z adresem pośrednika (RFC 8620 §7.2) | C. Pośrednik odpytuje JMAP `EventSource` w imieniu każdego urządzenia |
 |---|---|---|---|
 | Zdarzenie jest już u nas | tak, ale to zdarzenia śledzenia wiadomości całej platformy, bez wiązania z urządzeniem osoby | tak: serwer sam wysyła `StateChange` przy zmianie skrzynki lub kalendarza | nie, trzeba trzymać otwarte połączenie z tokenem osoby |
 | Powiązanie z osobą i urządzeniem | trzeba odgadywać odbiorcę z treści zdarzenia (adres, aliasy, skrzynki współdzielone) | wynika z adresu: każde urządzenie ma własny, nieodgadnięty adres | wynika z połączenia |
-| Treść wiadomości w zdarzeniu | metadane wiadomości (nadawca, temat) przechodzą przez bramę | `StateChange` niesie tylko nazwy typów i stany, bez treści | jak B |
+| Treść wiadomości w zdarzeniu | metadane wiadomości (nadawca, temat) przechodzą przez pośrednika | `StateChange` niesie tylko nazwy typów i stany, bez treści | jak B |
 | Zgodność z klientem | wymaga nowej ścieżki rejestracji | klient już tak działa (`PushRegistrar`: subskrypcja, kod weryfikacyjny, potwierdzenie) | wymaga stałych połączeń po stronie serwera |
 | Koszt i niezawodność | niski | niski, powtarzanie dostaw i weryfikację adresu zapewnia protokół | wysoki, połączenia do utrzymania i wznawiania |
 
 ## Decyzja
 
-Wariant B: mechanizm JMAP push serwera poczty. Brama jest odbiorcą adresów `PushSubscription` urządzeń.
+Wariant B: mechanizm JMAP push serwera poczty. Pośrednik jest odbiorcą adresów `PushSubscription` urządzeń.
 
 1. **Rejestracja.** `POST /v1/me/push-devices` (token Home z zakresem `nexus.mail`; treść `{ platform: android|ios, token, deviceClientId, locale? }`)
    zapisuje urządzenie osoby i zwraca `201 { id, endpoint }`. `endpoint` to `https://<host poczty>/v1/push/receive/<id>.<sekret>`; sekret ma 32 losowe bajty,
    w bazie leży tylko jego skrót SHA-256. To samo urządzenie (`deviceClientId`) rejestrowane ponownie zachowuje `id` i dostaje nowy adres. Token urządzenia
    przechodzi do osoby, która zarejestrowała go ostatnia. Limit: `PUSH_MAX_DEVICES` (10) na osobę, 409 `push-device-limit`. Platforma bez poświadczeń: 503 `push-not-configured`.
-2. **Weryfikacja adresu.** Serwer poczty wysyła na adres `PushVerification`; brama zapisuje kod. `GET /v1/me/push-devices/{id}/verification` zwraca `{ code }`
+2. **Weryfikacja adresu.** Serwer poczty wysyła na adres `PushVerification`; pośrednik zapisuje kod. `GET /v1/me/push-devices/{id}/verification` zwraca `{ code }`
    właścicielowi urządzenia, a do czasu nadejścia kodu 404 (klient pyta ponownie). Aplikacja potwierdza subskrypcję w JMAP `PushSubscription/set`.
 3. **Odbiór.** `POST /v1/push/receive/{id}.{sekret}` jest publiczny (adres jest poświadczeniem, bo serwer poczty nie ma jak podać tokenu), odpowiada 204 na każdą
    poprawną dostawę, a 404 na adres, którego nie wydano. `StateChange` uruchamia wysyłkę do urządzenia.
@@ -48,13 +48,13 @@ Wariant B: mechanizm JMAP push serwera poczty. Brama jest odbiorcą adresów `Pu
    `push-registration-refused` (przy rejestracji) i `push-skipped` (raz na proces przy pominiętej dostawie). Zapisano to w `dokumentacja/blokady.md`.
 7. **Wylogowanie z Home.** Urządzenia sesji, która się zakończyła (`sid` w logout tokenie), są usuwane razem z unieważnieniem tokenów poczty tej sesji;
    urządzenia konta wylogowanego wszędzie (logout token z samym `sub`, urządzenia zarejestrowane przed wylogowaniem) są usuwane z unieważnieniem tokenów całego konta (ADR-0040).
-8. **Trasy bramy.** `/v1/me/push-devices*` i `/v1/push/receive/*` kierują do płaszczyzny sterowania zarówno `Caddyfile` Compose (`infrastruktura/compose/caddy/Caddyfile`), jak i fragment `(danaco-nexus-mail)` bramy platformy (razem z `/v1/auth/backchannel-logout`); asystent natywnych klientów (`/v1/assistant/*`) ma trasę w obu.
+8. **Trasy serwera Caddy.** `/v1/me/push-devices*` i `/v1/push/receive/*` kierują do płaszczyzny sterowania zarówno `Caddyfile` Compose (`infrastruktura/compose/caddy/Caddyfile`), jak i fragment `(danaco-nexus-mail)` serwera Caddy platformy (razem z `/v1/auth/backchannel-logout`); asystent natywnych klientów (`/v1/assistant/*`) ma trasę w obu.
 
 ## Zgodność z klientem
 
 Kontrakt zgadza się z `push-gateway.ts` bez zmian w kliencie: ścieżki, metody, pola `platform`, `token`, `deviceClientId` w żądaniu oraz `id`, `endpoint`, `code`
 w odpowiedziach; klient traktuje 404 weryfikacji jako „jeszcze nie ma”, a 404 usunięcia jako sukces. Pole `locale` jest opcjonalne i klient jeszcze go nie wysyła
-(powiadomienia idą po polsku); `201` przy rejestracji spełnia `response.ok`. Zakres bramy to rejestracja urządzeń i dostawa; aplikacja sama synchronizuje dane po otwarciu.
+(powiadomienia idą po polsku); `201` przy rejestracji spełnia `response.ok`. Zakres pośrednika to rejestracja urządzeń i dostawa; aplikacja sama synchronizuje dane po otwarciu.
 
 ## Konsekwencje
 

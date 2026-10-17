@@ -6,7 +6,7 @@ Powłoka Rust, która uruchamia lokalny interfejs (`../src`, zbudowany do `../di
 
 ## Kto korzysta
 
-Programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail (pakiety `deb`, `appimage`, `msi`, `dmg`).
+Programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail (pakiety `deb`, `appimage`, `msi`, `dmg`).
 
 ## Wykaz
 

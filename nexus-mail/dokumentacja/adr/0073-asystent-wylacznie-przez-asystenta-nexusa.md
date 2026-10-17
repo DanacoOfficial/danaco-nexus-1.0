@@ -2,18 +2,18 @@
 
 - Status: przyjęta (decyzja właściciela)
 - Data: 2026-10-11
-- Zastępuje: ADR-0071 (brama modeli zostaje dla Ollamy), ADR-0072 (reguła trybu lokalnego, część o regule prywatności; zadania i korpus prompt injection obowiązują dalej), ADR-0012 (nazwa „Copilot”)
+- Zastępuje: ADR-0071 (pośrednik modeli zostaje dla Ollamy), ADR-0072 (reguła trybu lokalnego, część o regule prywatności; zadania i korpus prompt injection obowiązują dalej), ADR-0012 (nazwa „Copilot”)
 - Aktualizuje: ADR-0024 (punkty 1, 2 i 6)
 - Dotyczy: `asystent/`, `serwer/apps/control-plane`, `administracja/apps/admin-api`, `aplikacja/apps/web`, `aplikacja/apps/admin`, `infrastruktura/compose`
 
 ## Kontekst
 
-ADR-0071 przeniósł asystenta na asystenta Nexusa, ale zostawił bramę modeli z Ollamą jako trybem lokalnym, a ADR-0072
+ADR-0071 przeniósł asystenta na asystenta Nexusa, ale zostawił pośrednika modeli z Ollamą jako trybem lokalnym, a ADR-0072
 dodał regułę trybu lokalnego osoby i organizacji. Właściciel zdecydował (11.10.2026):
 
 1. asystent w Nexus Mail korzysta wyłącznie z asystenta Nexusa (token Home osoby z zakresem `nexus.assistant`);
-   Ollama, tryb lokalny i wszystkie inne bramy oraz adaptery modeli (OpenAI, Anthropic, Gemini, OpenRouter, Ollama,
-   własna brama modeli) zostają usunięte;
+   Ollama, tryb lokalny i wszystkie inne usługi pośredniczące oraz adaptery modeli (OpenAI, Anthropic, Gemini, OpenRouter, Ollama,
+   własny pośrednik modeli) zostają usunięte;
 2. w Nexus Mail nie ma nazwy „Copilot” ani „Nexus Mail Copilot”: asystentem jest po prostu Nexus. Identyfikator w kodzie
    zostaje `assistant`.
 
@@ -33,7 +33,7 @@ pozostały mechanizm modeli.
 
 ### Usunięte
 
-- pakiet `asystent/packages/model-gateway` (brama, łańcuch dostawców, adapter Ollamy, ponawianie na następnym dostawcy,
+- pakiet `asystent/packages/model-gateway` (pośrednik, łańcuch dostawców, adapter Ollamy, ponawianie na następnym dostawcy,
   `restrictedTo`), katalog `asystent/packages` i `asystent/tests` (test integracyjny na żywej Ollamie), zależności
   i wpisy w `pnpm-lock.yaml`;
 - zmienne `ASSISTANT_PROVIDERS`, `ASSISTANT_LOCAL_ONLY`, `OLLAMA_URL`, `OLLAMA_MODEL`, `MAX_OUTPUT_TOKENS`

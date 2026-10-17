@@ -12,10 +12,10 @@ rekordy DNS, a dokumenty nie miały skąd być serwowane.
 
 ## Rozważone warianty
 
-| Kryterium | Plik statyczny na domenę | Osobny serwer HTTP | Płaszczyzna sterowania serwuje według `Host`, brama wydaje certyfikaty na żądanie |
+| Kryterium | Plik statyczny na domenę | Osobny serwer HTTP | Płaszczyzna sterowania serwuje według `Host`, serwer Caddy wydaje certyfikaty na żądanie |
 |---|---|---|---|
 | Nowa usługa do utrzymania | nie | tak | nie |
-| Dodanie domeny bez zmiany konfiguracji bramy | nie | nie | tak |
+| Dodanie domeny bez zmiany konfiguracji serwera Caddy | nie | nie | tak |
 | Certyfikat dla `mta-sts.<domena>` | ręczny | ręczny | automatyczny po potwierdzeniu przez płaszczyznę sterowania |
 | Ryzyko certyfikatów dla cudzych nazw | brak | brak | ograniczone endpointem `ask` |
 
@@ -29,5 +29,5 @@ gdy `OFFER_POP3` jest włączone. Generowanie rekordów `openpgpkey` usunięto: 
 
 ## Konsekwencje
 
-- Brama produkcyjna dostaje fragment `caddy-domeny-klientow.caddy` i globalną dyrektywę `on_demand_tls`; wdrożenie dopiero po uruchomieniu stosu produkcyjnego.
+- Produkcyjny serwer Caddy dostaje fragment `caddy-domeny-klientow.caddy` i globalną dyrektywę `on_demand_tls`; wdrożenie dopiero po uruchomieniu stosu produkcyjnego.
 - Rekordy autoryzacji raportów DMARC dla domen klientów (`<domena>._report._dmarc`) są osobnym wpisem w strefie domeny systemowej (`GET /v1/domains/report-authorizations`).

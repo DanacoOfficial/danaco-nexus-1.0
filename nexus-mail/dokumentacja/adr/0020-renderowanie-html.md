@@ -51,4 +51,4 @@ wyłączonym JavaScriptem i tym samym `srcdoc`.
 
 - Wiadomości korzystające ze skryptów lub formularzy tracą te elementy — zgodnie z praktyką
   Outlook i Gmail.
-- Korpus złośliwych wiadomości w testach (`packages/domain/src/html.test.ts`) jest bramką F7.
+- Korpus złośliwych wiadomości w testach (`packages/domain/src/html.test.ts`) jest kontrolą F7.

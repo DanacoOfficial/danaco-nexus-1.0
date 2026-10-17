@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Account Center (`@nexus-mail/account-center`) |
 | **Klasa dokumentu** | Stan wdrożenia |
-| **Odbiorcy** | deweloper aplikacji Account Center, osoba utrzymująca wdrożenie aplikacji, bramka wydań Nexus Mail |
+| **Odbiorcy** | deweloper aplikacji Account Center, osoba utrzymująca wdrożenie aplikacji, kontrola wydań Nexus Mail |
 | **Przeznaczenie** | Opisuje przeznaczenie, konfigurację, trasy, zabezpieczenia i polecenia aplikacji Account Center, aby deweloper mógł ją uruchomić i rozwijać. |
 | **Zakres** | przeznaczenie aplikacji, konfiguracja, trasy, zabezpieczenia, polecenia, wykaz plików, sprzątanie |
 | **Poza zakresem** | zakładanie konta i hasło (Nexus Home), skrzynki i limity poczty (płaszczyzna sterowania poczty), portal administratora ([Panel administratora](../admin/README.md)) |

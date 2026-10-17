@@ -5,7 +5,7 @@
 #
 # The file only defines functions: zbuduj.sh loads it from the build tree, wypchnij.sh, cofnij.sh, dym.sh
 # and sprzataj.sh from the release they act on. Variables and functions of the shared scripts:
-# KORZEN_KODU, KATALOG_APLIKACJI, WERSJE, BIEZACA, PRZEDSIONEK, ZNACZNIK, DOCELOWY, DZIENNIK, BEZ_BRAMKI,
+# KORZEN_KODU, KATALOG_APLIKACJI, WERSJE, BIEZACA, PRZEDSIONEK, ZNACZNIK, DOCELOWY, DZIENNIK, BEZ_KONTROLI,
 # SPRZATANIE, TYMCZASOWE, ETAP, DZIENNIK_PROMOCJI, powiedz, mow.
 #
 # A release is the images tagged with the release name (nexus-mail/<service>:<znacznik>) plus
@@ -21,7 +21,7 @@ NEXUS_MAIL_SKLADNIKI=(aplikacja serwer administracja asystent)
 sprawdz_parametry_aplikacji() {
   local brak=() program
   local potrzebne=(docker git)
-  if [ "$BEZ_BRAMKI" != --bez-bramki ]; then
+  if [ "$BEZ_KONTROLI" != --bez-kontroli ]; then
     potrzebne+=(pnpm node shellcheck shfmt)
     if [ -z "${NEXUS_MAIL_BEZ_SKANOW:-}" ]; then potrzebne+=(gitleaks osv-scanner trivy); fi
   fi
@@ -44,7 +44,7 @@ sprawdz_parametry_aplikacji() {
 # integration tests of the mail server run against the local development stack unless
 # NEXUS_MAIL_BEZ_INTEGRACYJNYCH is set.
 zbuduj_aplikacji() {
-  if [ "$BEZ_BRAMKI" = --bez-bramki ]; then return 0; fi
+  if [ "$BEZ_KONTROLI" = --bez-kontroli ]; then return 0; fi
   local skladnik
   # The @swc/core addon (vitest of the NestJS workspaces) unpacks itself into a cache whose parents
   # nobody else may write to; /danaco-nexus/danaco-cache is group-writable, so the cache goes to the runtime directory.
@@ -83,7 +83,7 @@ zbuduj_aplikacji() {
     [ "$wynik" -eq 0 ] || return "$wynik"
   fi
 
-  RODZAJ_BRAMKI=pelna
+  RODZAJ_KONTROLI=pelna
 }
 
 # Security scans of the sources (ADR-0095): secrets in the tree and its history, known vulnerabilities of the
@@ -182,11 +182,11 @@ artefakt_aplikacji() {
       "$(docker image inspect --format '{{.Id}}' "nexus-mail/$obraz:$ZNACZNIK")"
   done >"$wersja/$NEXUS_MAIL_STOS/obrazy.id"
   powiedz "obrazy wersji: $(cut -d' ' -f1 "$wersja/$NEXUS_MAIL_STOS/obrazy.id" | paste -sd' ' -)"
-  if [ "$BEZ_BRAMKI" != --bez-bramki ] && [ -z "${NEXUS_MAIL_BEZ_SKANOW:-}" ]; then skan_obrazow_aplikacji; fi
+  if [ "$BEZ_KONTROLI" != --bez-kontroli ] && [ -z "${NEXUS_MAIL_BEZ_SKANOW:-}" ]; then skan_obrazow_aplikacji; fi
 
   # The images of this release run once as an isolated Compose project (no published ports) until every
   # service is healthy; NEXUS_MAIL_BEZ_DYMU_COMPOSE skips the step.
-  if [ "$BEZ_BRAMKI" != --bez-bramki ] && [ -z "${NEXUS_MAIL_BEZ_DYMU_COMPOSE:-}" ]; then
+  if [ "$BEZ_KONTROLI" != --bez-kontroli ] && [ -z "${NEXUS_MAIL_BEZ_DYMU_COMPOSE:-}" ]; then
     powiedz "--- test dymny Compose na obrazach wersji (scripts/smoke.sh) ---"
     (cd infrastruktura && REGISTRY=nexus-mail TAG="$ZNACZNIK" scripts/smoke.sh) >>"$DZIENNIK" 2>&1
   fi

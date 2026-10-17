@@ -55,7 +55,7 @@ należy do pracy nad webmailem.
 
 ## 2. Kto korzysta
 
-Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail; pakiet jest zależnością
+Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail; pakiet jest zależnością
 wszystkich aplikacji klienckich.
 
 ---

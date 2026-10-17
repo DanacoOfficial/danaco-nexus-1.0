@@ -6,7 +6,7 @@ Usługa NestJS (127.0.0.1:13003) pośrednicząca między klientami Nexus Mail a 
 
 ## Kto korzysta
 
-Webmail i aplikacja mobilna (przez BFF i klienta natywnego), zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
+Webmail i aplikacja mobilna (przez BFF i klienta natywnego), zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 
 ## Wykaz
 

@@ -1,13 +1,13 @@
-# ADR-0024: Uwierzytelnianie asystenta i treść poczty jako dane (pierwotnie: brama modeli)
+# ADR-0024: Uwierzytelnianie asystenta i treść poczty jako dane (pierwotnie: pośrednik modeli)
 
-- Status: przyjęta; tokeny wywołujących to tokeny Nexus Home (ADR-0031); brama modeli, dostawcy i tryb lokalny (punkty 1, 2 i 6) zastąpione przez ADR-0073 — asystent odpowiada wyłącznie przez asystenta Nexusa (po ADR-0071 i ADR-0072)
+- Status: przyjęta; tokeny wywołujących to tokeny Nexus Home (ADR-0031); pośrednik modeli, dostawcy i tryb lokalny (punkty 1, 2 i 6) zastąpione przez ADR-0073 — asystent odpowiada wyłącznie przez asystenta Nexusa (po ADR-0071 i ADR-0072)
 - Data: 2026-09-30
 - Faza: F12 (asystent — w UI „Nexus”, w kodzie `assistant`, ADR-0012 i ADR-0073)
 
 ## Kontekst
 
-F12 pierwotnie wymagała bramy do wielu dostawców modeli (OpenAI, Anthropic, Gemini, OpenRouter, Ollama) ze streamingiem,
-limitami i przełączaniem awaryjnym. Decyzja właściciela z 11.10.2026 (ADR-0073) wykreśliła bramę z wieloma dostawcami
+F12 pierwotnie wymagała pośrednika do wielu dostawców modeli (OpenAI, Anthropic, Gemini, OpenRouter, Ollama) ze streamingiem,
+limitami i przełączaniem awaryjnym. Decyzja właściciela z 11.10.2026 (ADR-0073) wykreśliła pośrednika z wieloma dostawcami
 i tryb lokalny: asystent korzysta wyłącznie z asystenta Nexusa. Asystent przetwarza treść wiadomości, więc musi: działać
 tylko na jawne żądanie użytkownika, nie wysyłać treści szyfrowanych E2E poza urządzenie oraz odpierać prompt injection
 zawarte w poczcie.
@@ -17,9 +17,9 @@ Webmail trzyma tokeny po stronie serwera (BFF, ADR-0021); aplikacje natywne maj�
 
 ## Decyzje
 
-1. ~~Pakiet bramy bez frameworka z adapterami dostawców.~~ Zastąpione przez ADR-0073: pakiet `model-gateway` i jego
+1. ~~Pakiet pośrednika bez frameworka z adapterami dostawców.~~ Zastąpione przez ADR-0073: pakiet `model-gateway` i jego
    adaptery usunięte; zostaje klient asystenta Nexusa w usłudze `assistant` (`nexus-assistant.ts`).
-2. ~~Brama z łańcuchem dostawców i przełączaniem.~~ Zastąpione przez ADR-0073: jedno źródło odpowiedzi. Limity per
+2. ~~Pośrednik z łańcuchem dostawców i przełączaniem.~~ Zastąpione przez ADR-0073: jedno źródło odpowiedzi. Limity per
    użytkownik: kubełek żetonów na żądania (bez zmian).
 3. **Usługa `apps/assistant` (NestJS, 127.0.0.1:13003)** — serwer zasobów OIDC: weryfikuje tokeny Nexus
    Accounts przez JWKS (`jose`, jak `access-token.ts` płaszczyzny sterowania), odbiorca = adres zasobu

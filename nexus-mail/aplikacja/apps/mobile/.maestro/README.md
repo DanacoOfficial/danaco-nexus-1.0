@@ -6,7 +6,7 @@ Scenariusze Maestro uruchamiane na emulatorze Androida lub urządzeniu. `launch.
 
 ## Kto korzysta
 
-Programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail. Opis całości testów: [dokumentacja/testy-e2e.md](../../../../dokumentacja/testy-e2e.md).
+Programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail. Opis całości testów: [dokumentacja/testy-e2e.md](../../../../dokumentacja/testy-e2e.md).
 
 ## Wykaz
 

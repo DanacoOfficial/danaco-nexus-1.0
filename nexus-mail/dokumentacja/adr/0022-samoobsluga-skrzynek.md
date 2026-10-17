@@ -29,4 +29,4 @@ a skrzynka musi istnieć przed pierwszym logowaniem (test kontraktu `oidc-direct
 
 - Użytkownik bez skrzynki nie dostaje tokenu poczty z adresem w domenie pocztowej — webmail kieruje go
   do Account Center.
-- Bramka E2E F6 (rejestracja → skrzynka → wysyłka i odbiór w webmailu) korzysta z uprzęży `tests/e2e`.
+- Kontrola E2E F6 (rejestracja → skrzynka → wysyłka i odbiór w webmailu) korzysta z uprzęży `tests/e2e`.

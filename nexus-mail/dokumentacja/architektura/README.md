@@ -47,7 +47,7 @@ Diagram pokazuje składniki Nexus Mail, ich połączenia i porty.
              Internet (SMTP 25/465/587, IMAP 993, POP3 995, ManageSieve 4190, HTTPS 443)
                  │                                         │
           ┌──────┴───────┐                       ┌─────────┴──────────┐
-          │   Stalwart   │◄──── JMAP / DAV ──────│  Caddy (brama TLS) │
+          │   Stalwart   │◄──── JMAP / DAV ──────│  Caddy (serwer TLS) │
           │   0.16.24    │                       └─┬───┬───┬───┬──────┘
           │ SMTP IMAP    │   milter    ┌───────┐   │   │   │   │
           │ POP3 JMAP    │────────────►│ clamd │   │   │   │   │
@@ -83,7 +83,7 @@ i sesje; liczby w nawiasach to porty usług w sieci Compose.
 | webmail i Account Center | `aplikacja/apps/web`, `aplikacja/apps/account-center` | Next.js z BFF: tokeny tylko na serwerze, sesje szyfrowane w Valkey | [ADR-0007](../adr/0007-monorepo-web.md), [ADR-0020](../adr/0020-renderowanie-html.md), [ADR-0021](../adr/0021-uwierzytelnianie-klientow-web.md) |
 | komputer i telefon | `aplikacja/apps/desktop`, `aplikacja/apps/mobile` | Tauri 2 (okno webmaila, powiadomienia), Expo (PKCE, magazyn kluczy systemu) | [ADR-0005](../adr/0005-desktop-tauri.md), [ADR-0006](../adr/0006-mobile-react-native.md) |
 | wspólne pakiety | `aplikacja/packages` | klient JMAP, domena, synchronizacja, system projektowy (4 motywy), teksty, znak | [ADR-0009](../adr/0009-design-system.md), [ADR-0017](../adr/0017-kontrakty-api.md) |
-| wdrożenie | `infrastruktura` | Docker Compose, stos etapów na danaco-nexus, monitoring, lokalna bramka wydań; bez Helm, Terraform i kopii zapasowych | [ADR-0026](../adr/0026-wdrozenie-compose.md), [ADR-0032](../adr/0032-jeden-adres-i-serwer-poczty-hosta.md), [ADR-0034](../adr/0034-bez-helm-terraform-i-kopii.md), [ADR-0038](../adr/0038-bramka-lokalna-zamiast-ci.md) |
+| wdrożenie | `infrastruktura` | Docker Compose, stos etapów na danaco-nexus, monitoring, lokalna kontrola wydań; bez Helm, Terraform i kopii zapasowych | [ADR-0026](../adr/0026-wdrozenie-compose.md), [ADR-0032](../adr/0032-jeden-adres-i-serwer-poczty-hosta.md), [ADR-0034](../adr/0034-bez-helm-terraform-i-kopii.md), [ADR-0038](../adr/0038-kontrola-lokalna-zamiast-ci.md) |
 
 ---
 
