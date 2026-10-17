@@ -15,7 +15,7 @@
 Testy rysowania znaku i generatora zasobów.
 
 ## Kto korzysta
-Dewelopersi systemu projektowego i bramka wydań.
+Dewelopersi systemu projektowego i kontrola wydań.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

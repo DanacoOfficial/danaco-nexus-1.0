@@ -87,7 +87,7 @@ Wymaganie właściciela: ma być spójnie z tym, co użytkownik ma w Nexusie, be
 - Plan „Nexus One” i weryfikacja sesji należą do repozytorium Danaco Nexus (inny zakres prac).
 - Testy end-to-end rejestrują konto w Nexusie, a obecnie logują kontem Nexus Home
   ([Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md)).
-- Nowe poddomeny wymagają zgody operatora serwera (opis bramy Caddy).
+- Nowe poddomeny wymagają zgody operatora serwera (opis serwera Caddy).
 
 ---
 

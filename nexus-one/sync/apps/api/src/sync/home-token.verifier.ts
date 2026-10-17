@@ -49,7 +49,7 @@ export class HomeAwareJwtVerifier extends JwtVerifier {
   private readonly refreshing = new Map<string, Promise<CachedPlan>>();
 
   constructor(
-    options: ConstructorParameters<typeof JwtVerifier>[0], // bramka: bez-mutacji — index into a type, not a value
+    options: ConstructorParameters<typeof JwtVerifier>[0], // kontrola: bez-mutacji — index into a type, not a value
     private readonly home: HomeClient,
     private readonly links: HomeLinks,
     /** Back-channel logouts received from Home (`home-logout.ts`); absent in tests without Valkey. */

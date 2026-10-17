@@ -38,7 +38,7 @@ Dewelopersi przeglądarki i autorzy wydań. Opis użycia: [Przeglądarka Nexus O
 | `generate-strings.py` | generowanie zasobów GRIT z `app/strings.json` | człowiek | tak |
 | `generate-policy-templates.py`, `generate_policy_templates_test.py` | szablony zasad ADMX, `.reg`, profil macOS, JSON i test | człowiek | tak |
 | `android-icons.py` | ikony aplikacji Android ze znaku Nexus One | człowiek | tak |
-| `sync-design-tokens.sh` | kopia nagłówka tokenów do `browser/ui/color/`; `--check` w bramce wydań | człowiek | tak |
+| `sync-design-tokens.sh` | kopia nagłówka tokenów do `browser/ui/color/`; `--check` w kontroli wydań | człowiek | tak |
 
 ## Sprzątanie
 Skrypty piszą do `out/`, `../dist` i katalogów tymczasowych. Katalog `__pycache__` powstaje przy uruchomieniu skryptów Pythona i jest wyłączony z gita; usuwa się go przez kosz.

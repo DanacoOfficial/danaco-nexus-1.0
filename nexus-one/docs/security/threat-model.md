@@ -86,7 +86,7 @@ Dokument opisuje stan z 2026-09-30, uzupełniony 2026-10-01 o integrację z Dana
 | Podniesienie uprawnień | eskalacja przez WebUI | brak `eval`, Trusted Types, walidacja argumentów mostka po stronie C++ (testy `nexus_unittests`) |
 | Podniesienie uprawnień | eskalacja w kontenerach | obrazy bez menedżerów pakietów, użytkownik nie root, skan Trivy bez wyników wysokich i krytycznych |
 | Wyparcie się | zaprzeczenie zmian bezpieczeństwa | dziennik audytu fasady konta (logowania, wylogowania Home, czyszczenie Sync) widoczny dla właściciela; usunięcie konta nie zostawia wpisu ([Natychmiastowe usunięcie konta Nexus One](../adr/0070-immediate-account-erasure.md)) |
-| Podszycie się | fałszywe wywołanie wewnętrzne usunięcia konta albo zdarzenia konta | osobne sekrety tras wewnętrznych (`X-Nexus-One-Sekret`, `X-Nexus-Sekret`), porównanie stałoczasowe, brama zwraca 404 z zewnątrz |
+| Podszycie się | fałszywe wywołanie wewnętrzne usunięcia konta albo zdarzenia konta | osobne sekrety tras wewnętrznych (`X-Nexus-One-Sekret`, `X-Nexus-Sekret`), porównanie stałoczasowe, serwer Caddy zwraca 404 z zewnątrz |
 | Podszycie się | fałszywy `logout_token` | podpis JWKS Home, `typ`, `iss`, `aud`, `events`, brak `nonce`, jednorazowość `jti`, limit 60 żądań na minutę ([Odbiorca wylogowania jednokrotnego w Sync](../adr/0063-backchannel-logout-receiver-in-sync.md)) |
 
 ---

@@ -86,7 +86,7 @@ Stos Docker Compose etapu (`infrastruktura/deploy/stos/compose.yaml`, projekt `n
 | `account-sync` | `nexus-account-api:<znacznik>` | serwer Sync (osobny punkt wejścia `sync-main.ts`) | 8991 |
 | `update-server` | `nexus-update-server:<znacznik>` | Omaha 4 z CUP, lista zagrożeń, repozytoria pakietów | 8992 |
 
-Brama Caddy platformy zdejmuje prefiks `/nexus-one2` i zwraca 404 na trasy `/wewnetrzne/*`; kontenery `account-api`, `account-sync`, `postgres`, `valkey` i `update-server` mają kontrolę zdrowia.
+Serwer Caddy platformy zdejmuje prefiks `/nexus-one2` i zwraca 404 na trasy `/wewnetrzne/*`; kontenery `account-api`, `account-sync`, `postgres`, `valkey` i `update-server` mają kontrolę zdrowia.
 
 ---
 
@@ -170,7 +170,7 @@ Legenda: `browser/android` zawiera rdzeń konta, aktywności i skróty Androida 
 
 ### 6.1 Bezpieczeństwo
 
-TLS 1.3 na bramie, JWT ES256 Nexus Home weryfikowane przez JWKS, JWT EdDSA fasady ([Tokeny dostępu i sesje fasady konta](../adr/0015-auth-tokens.md)), CSP stron WebUI z Trusted Types, szyfrowanie sekretów w bazie
+TLS 1.3 na serwerze Caddy, JWT ES256 Nexus Home weryfikowane przez JWKS, JWT EdDSA fasady ([Tokeny dostępu i sesje fasady konta](../adr/0015-auth-tokens.md)), CSP stron WebUI z Trusted Types, szyfrowanie sekretów w bazie
 kluczem `NEXUS_KEK`, szyfrowanie end-to-end danych wrażliwych Sync ([Szyfrowanie end-to-end w Sync](../adr/0021-sync-end-to-end-passphrase.md)). Szczegóły: [Model zagrożeń](../security/threat-model.md).
 
 ### 6.2 Obserwowalność
@@ -180,8 +180,8 @@ adresach wysyła platforma (`danaco-sondy`); alarmy awarii trafiają na adres `s
 
 ### 6.3 Wdrożenie
 
-Systemd i Docker Compose na `danaco-nexus`, po jednym stosie na etap, za bramą Caddy platformy; wersje i promocje przez wspólne skrypty wydań ([Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md),
-[Wydania Nexus One przez lokalną bramkę skryptów wydań](../adr/0074-releases-through-the-local-gate.md)). Dawny wariant Kubernetes z Helm i Terraform oraz brama nginx usunięto 2026-10-11; historia zostaje w git.
+Systemd i Docker Compose na `danaco-nexus`, po jednym stosie na etap, za serwerem Caddy platformy; wersje i promocje przez wspólne skrypty wydań ([Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md),
+[Wydania Nexus One przez lokalną kontrolę skryptów wydań](../adr/0074-releases-through-the-local-gate.md)). Dawny wariant Kubernetes z Helm i Terraform oraz serwer nginx usunięto 2026-10-11; historia zostaje w git.
 
 ### 6.4 Wersjonowanie API
 

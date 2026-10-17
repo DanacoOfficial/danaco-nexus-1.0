@@ -7,7 +7,7 @@
 # The file only defines functions: zbuduj.sh loads it from the build tree, wypchnij.sh, cofnij.sh,
 # dym.sh and sprzataj.sh from the release they act on. Variables and functions of the shared scripts:
 # KORZEN_KODU, KATALOG_APLIKACJI, WERSJE, BIEZACA, PRZEDSIONEK, ZNACZNIK, DOCELOWY, DZIENNIK,
-# BEZ_BRAMKI, SPRZATANIE, ETAP, DZIENNIK_PROMOCJI, powiedz, mow.
+# BEZ_KONTROLI, SPRZATANIE, ETAP, DZIENNIK_PROMOCJI, powiedz, mow.
 #
 # A release is two Docker images tagged with the release name (nexus-account-api:<znacznik>,
 # nexus-update-server:<znacznik>) plus wersje/<znacznik> with the compose stack, the public settings
@@ -17,11 +17,11 @@ NEXUS_ONE_STOS=infrastruktura/deploy/stos
 NEXUS_ONE_OBRAZY=(nexus-account-api nexus-update-server)
 
 # Programs of the gate and of the image build. The full gate never skips a step for a missing
-# program: a release with a partial gate could not carry bramka=pelna.
+# program: a release with a partial gate could not carry kontrola=pelna.
 sprawdz_parametry_aplikacji() {
   local brak=() program
   local potrzebne=(docker git)
-  if [ "$BEZ_BRAMKI" != --bez-bramki ]; then
+  if [ "$BEZ_KONTROLI" != --bez-kontroli ]; then
     potrzebne+=(pnpm node shellcheck shfmt python3)
   fi
   for program in "${potrzebne[@]}"; do
@@ -43,7 +43,7 @@ sprawdz_parametry_aplikacji() {
 # (przegladarka/webui), the deployment scripts and the compose stack. Chromium itself is built and tested
 # on the build hosts, not in this gate. Dependencies come from the committed lockfiles of the build tree.
 zbuduj_aplikacji() {
-  if [ "$BEZ_BRAMKI" = --bez-bramki ]; then return 0; fi
+  if [ "$BEZ_KONTROLI" = --bez-kontroli ]; then return 0; fi
   local skladnik
 
   # The WebUI of the browser links the Design System by path, so its packages come first.
@@ -65,14 +65,14 @@ zbuduj_aplikacji() {
   find infrastruktura/deploy -name '*.sh' -print0 | xargs -0 -r shellcheck -x >>"$DZIENNIK" 2>&1
   find infrastruktura/deploy -name '*.sh' -print0 | xargs -0 -r shfmt -i 2 -ci -d >>"$DZIENNIK" 2>&1
 
-  powiedz "--- test dymny przez bramę: składnia ---"
+  powiedz "--- test dymny przez serwer Caddy: składnia ---"
   python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())' \
     infrastruktura/e2e/nexus-staging-smoke.py >>"$DZIENNIK" 2>&1
 
   powiedz "--- stos compose obu etapów (docker compose config) ---"
   sprawdz_stos_compose >>"$DZIENNIK" 2>&1
 
-  RODZAJ_BRAMKI=pelna
+  RODZAJ_KONTROLI=pelna
 }
 
 # The compose file with the public settings of each stage, placeholder secrets and image references
@@ -222,21 +222,21 @@ dym_aplikacji() {
 
   konto="${NEXUS_ONE_DYM_KONTO:-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/$etap-konto-testowe.env}"
   if [ "${NEXUS_ONE_DYM_E2E:-1}" = 0 ]; then
-    echo "dym: test przez bramę pominięty (NEXUS_ONE_DYM_E2E=0)"
+    echo "dym: test przez serwer Caddy pominięty (NEXUS_ONE_DYM_E2E=0)"
   elif [ ! -e "$konto" ]; then
     if [ "${NEXUS_ONE_DYM_KONTO_WYMAGANE:-0}" = 1 ]; then
-      zle "brak pliku konta testowego $konto — test przez bramę niesprawdzony"
+      zle "brak pliku konta testowego $konto — test przez serwer Caddy niesprawdzony"
     else
-      echo "dym: UWAGA — brak pliku konta testowego $konto; test przez bramę pominięty"
+      echo "dym: UWAGA — brak pliku konta testowego $konto; test przez serwer Caddy pominięty"
     fi
   else
     local wynik kod_e2e=0
     wynik="$(python3 "$wskazanie/infrastruktura/e2e/nexus-staging-smoke.py" "$konto" 2>&1)" || kod_e2e=$?
     printf '%s\n' "$wynik" | sed 's/^/dym: e2e: /'
     if [ "$kod_e2e" -eq 0 ]; then
-      echo "dym: test przez bramę (nexus-staging-smoke.py) — przeszedł"
+      echo "dym: test przez serwer Caddy (nexus-staging-smoke.py) — przeszedł"
     else
-      zle "test przez bramę (nexus-staging-smoke.py) nie przeszedł (kod $kod_e2e)"
+      zle "test przez serwer Caddy (nexus-staging-smoke.py) nie przeszedł (kod $kod_e2e)"
     fi
   fi
   [ "$bledy" -eq 0 ]

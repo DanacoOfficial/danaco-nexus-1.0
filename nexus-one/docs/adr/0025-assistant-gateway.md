@@ -1,4 +1,4 @@
-# Nexus One — Brama modeli asystenta (zastąpiona)
+# Nexus One — Pośrednik modeli asystenta (zastąpiony)
 
 | | |
 |---|---|
@@ -15,24 +15,24 @@
 
 | | |
 |---|---|
-| **Tytuł** | Brama modeli asystenta (zastąpiona) |
+| **Tytuł** | Pośrednik modeli asystenta (zastąpiony) |
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Status decyzji** | Zastąpiona przez [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) (2026-10-01): usługa wycofana |
 | **Odbiorcy** | deweloper · architekt |
-| **Przeznaczenie** | Zachowuje decyzje projektowe wycofanej bramy modeli asystenta jako materiał historyczny. |
+| **Przeznaczenie** | Zachowuje decyzje projektowe wycofanego pośrednika modeli asystenta jako materiał historyczny. |
 | **Zakres** | adaptery dostawców, fallback, strumień zdarzeń, limity i kolejka, klucze użytkowników, treść stron i dokumentów, testy |
 | **Poza zakresem** | obecny asystent — [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) i [Asystent w przeglądarce](0054-assistant-models-documents-plan.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
 | **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Asystent w przeglądarce](0054-assistant-models-documents-plan.md) · [Identyfikatory techniczne asystenta](0009-assistant-naming.md) |
 | **Źródła normatywne** | historia gałęzi repozytorium (usługa asystenta usunięta 2026-10-11) |
-| **Zasada nadrzędna** | Modele i ich dostawców wybiera Nexus; przeglądarka nie ma bramy modeli, własnych kluczy dostawców ani trybu lokalnego. |
+| **Zasada nadrzędna** | Modele i ich dostawców wybiera Nexus; przeglądarka nie ma pośrednika modeli, własnych kluczy dostawców ani trybu lokalnego. |
 
 ---
 
 ## Spis treści
 
 1. [Kontekst](#1-kontekst)
-2. [Zasady projektowe wycofanej bramy](#2-zasady-projektowe-wycofanej-bramy)
+2. [Zasady projektowe wycofanego pośrednika](#2-zasady-projektowe-wycofanego-pośrednika)
 3. [Testy](#3-testy)
 4. [Co zastąpiło decyzję](#4-co-zastąpiło-decyzję)
 
@@ -40,13 +40,13 @@
 
 ## 1. Kontekst
 
-Pierwotne wymagania asystenta obejmowały bramę do pięciu dostawców (OpenAI, Anthropic, Gemini, Ollama, OpenRouter),
+Pierwotne wymagania asystenta obejmowały pośrednika do pięciu dostawców (OpenAI, Anthropic, Gemini, Ollama, OpenRouter),
 klucze serwerowe i klucze użytkowników, strumieniowanie, zadania na treści strony i dokumentach, limity, kolejkowanie,
 przekroczenia czasu, przełączanie między modelami oraz tryb lokalny (Ollama na urządzeniu bez ruchu poza nie).
 
 ---
 
-## 2. Zasady projektowe wycofanej bramy
+## 2. Zasady projektowe wycofanego pośrednika
 
 | Obszar | Zasada |
 |---|---|
@@ -74,7 +74,7 @@ Przeglądarka nie udostępnia wyboru modelu, bo API Nexusa go nie ma ([Asystent 
 
 ---
 
-*Koniec dokumentu. Brama modeli asystenta (zastąpiona) — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Pośrednik modeli asystenta (zastąpiony) — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

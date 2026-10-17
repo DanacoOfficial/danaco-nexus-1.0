@@ -20,7 +20,7 @@
 | **Status decyzji** | Proponowana; nadawca w Nexus Home jeszcze nie istnieje, a odbiorca w Sync jest zgodny z umową kont (stan „zaproponowane”) |
 | **Odbiorcy** | deweloper · zespół Nexus Home · administrator usług |
 | **Przeznaczenie** | Ustala punkt `POST /oauth2/backchannel-logout` w fasadzie konta, który kończy sesje Nexus One po wylogowaniu zgłoszonym przez Nexus Home. |
-| **Zakres** | punkt odbiorcy, sprawdzanie `logout_token`, jednorazowość, skutki dla sesji i tokenów, wymagania wobec Nexus Home i bramy |
+| **Zakres** | punkt odbiorcy, sprawdzanie `logout_token`, jednorazowość, skutki dla sesji i tokenów, wymagania wobec Nexus Home i serwera Caddy |
 | **Poza zakresem** | sprawdzanie planu — [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
 | **Dokumenty powiązane** | [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Tokeny dostępu i sesje fasady konta](0015-auth-tokens.md) · [Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md) · [Nexus Sync](../../sync/docs/sync.md) |
@@ -61,7 +61,7 @@ koniec sesji aplikacjom; odbiorca istniał tylko w Nexus Mail.
 
 - Wylogowanie z Home kończy Sync od razu, gdy Home zacznie wysyłać zdarzenia; do tego czasu działa sprawdzenie planu (do minuty) i odświeżenie
   sesji (około 10 minut).
-- Wymagania wobec innych zakresów: Nexus Home musi nadawać zdarzenie i rejestrować `backchannel_logout_uri`; brama musi udostępnić trasę
+- Wymagania wobec innych zakresów: Nexus Home musi nadawać zdarzenie i rejestrować `backchannel_logout_uri`; serwer Caddy musi udostępnić trasę
   `/nexus-one2/konto/oauth2/backchannel-logout`, a umowa kont musi zmienić stan odbiorcy Sync z „brak” na „jest”.
 - Testy `backchannel-logout.test.ts` są napisane i nieuruchomione.
 

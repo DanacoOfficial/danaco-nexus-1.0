@@ -65,8 +65,8 @@ jedna kopia NestJS (dwie kopie łamią wstrzykiwanie zależności).
 
 - Usługi plików i asystenta zostały wycofane, więc pakiet ma jednego odbiorcę: aplikację `sync/apps/api`, która zależy od
   niego jako od pakietu obszaru roboczego (`workspace:*`).
-- Pakiet nie jest publikowany w rejestrze: wydania przechodzą przez lokalną bramkę
-  ([Wydania Nexus One przez lokalną bramkę skryptów wydań](0074-releases-through-the-local-gate.md)).
+- Pakiet nie jest publikowany w rejestrze: wydania przechodzą przez lokalną kontrolę
+  ([Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md)).
 - Infrastrukturę testową pakietu (`@nexus/service-kit/testing`) opisuje [Testy integracyjne na Testcontainers](0016-local-stack-without-containers.md).
 - Zawartość: konfiguracja, błędy, logi, telemetria, weryfikacja JWT, szyfrowanie, limity, kontrola zdrowia, OpenAPI, plany.
 

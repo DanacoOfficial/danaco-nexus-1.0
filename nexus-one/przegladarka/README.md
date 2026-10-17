@@ -49,8 +49,8 @@ scripts/export-patches.sh         # zmiany w drzewie Chromium do patches/<obszar
 Łatki Windows aktualizacji automatycznych ([Automatyczne aktualizacje na Windows](../docs/adr/0050-windows-auto-update.md)): `120-windows-install-identity.patch` (identyfikator aplikacji `app_guid` w trybie instalacji)
 i `180-updater-registration.patch` (rejestracja w aktualizatorze: ścieżka `Software\Danaco\Update\Clients`, strona „O programie” przez `version_updater_win.cc`).
 
-Każda zmiana w plikach Chromium musi należeć do obszaru z `patches/areas.txt` (`export-patches.sh --check` przy zmianie łatek). Chmurowego CI nie ma: wydania przechodzą przez lokalną bramkę skryptów wydań
-([Bramka wydań](../infrastruktura/docs/bramka-wydan.md)), wyniki w [Stan weryfikacji](../docs/validation/gates.md). Nazwa „Chromium” w tekstach interfejsu jest podmieniana skryptem przy nakładaniu, nie łatką;
+Każda zmiana w plikach Chromium musi należeć do obszaru z `patches/areas.txt` (`export-patches.sh --check` przy zmianie łatek). Chmurowego CI nie ma: wydania przechodzą przez lokalną kontrolę skryptów wydań
+([Kontrola wydań](../infrastruktura/docs/kontrola-wydan.md)), wyniki w [Stan weryfikacji](../docs/validation/gates.md). Nazwa „Chromium” w tekstach interfejsu jest podmieniana skryptem przy nakładaniu, nie łatką;
 pliki tłumaczeń zmieniają się w każdym wydaniu.
 
 ## 2. Testy

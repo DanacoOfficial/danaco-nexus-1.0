@@ -28,7 +28,7 @@ Dewelopersi serwera Sync; moduł uruchamia proces `sync-main.ts`.
 | `sync.controller.ts`      | `POST /command/` (protobuf)                                                          | człowiek   | tak    |
 | `sync.service.ts`         | `GET_UPDATES`, `COMMIT`, `CLEAR_SERVER_DATA`, szyfrowanie end-to-end                 | człowiek   | tak    |
 | `sync-data.controller.ts` | widok danych Sync konta dla panelu konta Home                                        | człowiek   | tak    |
-| `internal.controller.ts`  | trasy `/wewnetrzne/*` (loopback; brama zwraca 404): usunięcie konta, dane Sync konta | człowiek   | tak    |
+| `internal.controller.ts`  | trasy `/wewnetrzne/*` (loopback; serwer Caddy zwraca 404): usunięcie konta, dane Sync konta | człowiek   | tak    |
 | `account-events.ts`       | zdarzenia konta Home (`konto_usuniete`, `dane_ponad_plan_do_usuniecia`)              | człowiek   | tak    |
 | `home-token.verifier.ts`  | weryfikator tokenu Home z odczytem planu                                             | człowiek   | tak    |
 | `data-types.ts`           | stałe typów danych Sync (własne typy Nexus nieużywane)                               | człowiek   | tak    |

@@ -21,9 +21,9 @@
 | **Odbiorcy** | administrator usług · wydawca przeglądarki |
 | **Przeznaczenie** | Ustala usługi Nexus One na serwerze Danaco Nexus (fasada konta, Sync, serwer aktualizacji z listą zagrożeń), adresy, klucze i jedno logowanie. |
 | **Zakres** | usługi stosu, adresy publiczne, klucze CUP i OpenPGP, jedno logowanie, wersja przeglądarki, produkcja |
-| **Poza zakresem** | obsługa wydań — [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md); bramka wydań — [Wydania Nexus One przez lokalną bramkę skryptów wydań](0074-releases-through-the-local-gate.md) |
+| **Poza zakresem** | obsługa wydań — [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md); kontrola wydań — [Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) · [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) · [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) · [Wydania Nexus One przez lokalną bramkę skryptów wydań](0074-releases-through-the-local-gate.md) |
+| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) · [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) · [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) · [Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md) |
 | **Źródła normatywne** | `infrastruktura/deploy/stos/` · `przegladarka/build/config/nexus_services.gni` · `przegladarka/build/args/staging.gni` · `przegladarka/overrides/chrome/VERSION` |
 | **Zasada nadrzędna** | Prefiks `/nexus-one2` w adresach publicznych usług zostaje, bo jest wkompilowany w wydane przeglądarki. |
 
@@ -52,7 +52,7 @@ a kompilacja dla właściciela wskazywała nieistniejące adresy pierwotnej dome
 |---|---|
 | Usługi | fasada konta Nexus One (OAuth i Gaia, wymiana tokenu wystawcy), Chromium Sync i serwer aktualizacji z listą zagrożeń; pierwotnie na przedsionku `127.0.0.1:8980–8982`, obecnie jedna definicja stosu `infrastruktura/deploy/stos` dla etapów `przedsionek` i `produkcja` (jednostka `nexus-one@<etap>.service`, lista zagrożeń `nexus-one-threats@<etap>.timer` codziennie o 03:20) |
 | Sposób uruchomienia | Docker Compose uruchamiany przez jednostkę systemd; usługi są obrazami z testów, a instalacja natywna Node i PostgreSQL obok klastra Nexusa wymagałaby jego bazy, więc Compose daje izolację |
-| Adresy | `test.danaco-nexus.pl/nexus-one2/{konto,sync,update}/*` (przedsionek) i `https://api.danaco-nexus.pl/nexus-one2/{konto,sync,update}/*` (produkcja); prefiks zdejmuje brama; konfiguracja Gaia kończy bazowe adresy ukośnikiem, bo Chromium rozwiązuje względem nich ścieżki względne |
+| Adresy | `test.danaco-nexus.pl/nexus-one2/{konto,sync,update}/*` (przedsionek) i `https://api.danaco-nexus.pl/nexus-one2/{konto,sync,update}/*` (produkcja); prefiks zdejmuje serwer Caddy; konfiguracja Gaia kończy bazowe adresy ukośnikiem, bo Chromium rozwiązuje względem nich ścieżki względne |
 | Klucze | klucz CUP P-256 (wersja 2) i klucz OpenPGP Ed25519 repozytoriów pakietów wygenerowane na serwerze, prywatne w katalogu sekretów serwera; publiczne: `nexus_cup_public_key` w `build/args/staging.gni` i `infrastruktura/update-server/nexus-one-pakiety.asc` |
 | Jedno logowanie | po wymianie kodu wystawcy przeglądarka od razu wymienia token (ten sam token dostępu ma `aud` `nexus-one-sync`, `id_token` pojawia się tylko przy wymianie kodu) i ustawia konto główne Chromium z Sync (`SignInNexusAccount`); wylogowanie usuwa konto Chromium; wejścia Chromium do logowania (menu awatara, „Włącz synchronizację”) prowadzą do logowania Nexusa; dawny przepływ przez portal usunięty |
 | Wersja | PATCH wersji przeglądarki to 1000 plus numer wydania Nexus One (`overrides/chrome/VERSION`), więc instalator Windows tej samej wersji nie podmienia plików |
@@ -71,7 +71,7 @@ i w panelu asystenta, zawsze włączony w oknie incognito; rozmowa jest kasowana
 ## 4. Konsekwencje
 
 - Usunięcie konta w Nexus Home powiadamia Sync zdarzeniem konta ([Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md)).
-- Wydania obsługują wspólne skrypty wydań ([Wydania Nexus One przez lokalną bramkę skryptów wydań](0074-releases-through-the-local-gate.md)).
+- Wydania obsługują wspólne skrypty wydań ([Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md)).
 
 ---
 

@@ -13,7 +13,7 @@
 
 ## Cel
 Wzorzec ochrony gałęzi głównej (`branch-protection.json`): jedna zatwierdzająca recenzja, recenzja właściciela kodu, historia liniowa, bez wymuszonych zapisów i usuwania, rozwiązane rozmowy. Lista wymaganych kontroli
-jest pusta, bo Nexus One nie używa GitHub Actions ([Wydania Nexus One przez lokalną bramkę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md)).
+jest pusta, bo Nexus One nie używa GitHub Actions ([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md)).
 
 ## Kto korzysta
 Właściciel repozytorium przy ustawianiu ochrony gałęzi w GitHub (`gh api`).

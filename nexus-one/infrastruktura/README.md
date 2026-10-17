@@ -23,7 +23,7 @@ Właściciel i administrator usług (wydania, cofanie, monitoring), autor wydań
 |---|---|---|---|
 | `README.md` | ten wykaz | człowiek | tak |
 | `deploy/` | stos etapu, jednostki systemd i skrypty publikacji wydań | człowiek | tak |
-| `docs/` | wdrożenie, runbook i bramka wydań | człowiek | tak |
+| `docs/` | wdrożenie, runbook i kontrola wydań | człowiek | tak |
 | `e2e/` | testy end-to-end na etapie | człowiek | tak |
 | `github/` | ustawienia ochrony gałęzi w GitHub | człowiek | tak |
 | `.github/` | konfiguracja Dependabot dla pakietów npm | człowiek | tak |

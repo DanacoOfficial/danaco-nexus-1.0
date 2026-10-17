@@ -13,7 +13,7 @@
 
 ## Cel
 Jeden stos Docker Compose na etap (przedsionek, produkcja) uruchamia fasadę konta Chromium (Gaia) z wymianą tokenu Nexus Home, serwer Sync i serwer aktualizacji z listą zagrożeń. Wydania przechodzą jak w całym
-Nexus 1.0: wspólne skrypty `repozytorium/wydania` z konfiguracją `nexus-one.conf` i hakami [`../wydania/aplikacja.sh`](../wydania/aplikacja.sh) ([Wydania Nexus One przez lokalną bramkę skryptów wydań](../../../docs/adr/0074-releases-through-the-local-gate.md)).
+Nexus 1.0: wspólne skrypty `repozytorium/wydania` z konfiguracją `nexus-one.conf` i hakami [`../wydania/aplikacja.sh`](../wydania/aplikacja.sh) ([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../docs/adr/0074-releases-through-the-local-gate.md)).
 
 ## Kto korzysta
 Właściciel i administrator usług na serwerze `danaco-nexus` (wydanie, cofnięcie, uruchomienie stosu); autor wydania przeglądarki (katalog pobrań). Polecenia dyżurne: [Runbook usług](../../docs/runbook.md); wymagania: [Wdrożenie usług](../../docs/deployment.md).
@@ -37,7 +37,7 @@ Właściciel i administrator usług na serwerze `danaco-nexus` (wydanie, cofnię
 | przedsionek (wystawca `https://test.danaco-nexus.pl`) | `https://test.danaco-nexus.pl/nexus-one2/konto` → :8980 | `…/nexus-one2/sync` → :8981 | `…/nexus-one2/update` → :8982 |
 
 Prefiks `/nexus-one2` w adresach publicznych zostaje: jest wkompilowany w wydane przeglądarki (`przegladarka/build/config/nexus_services.gni`, `build/args/staging.gni`, `patches/080-updater.patch`).
-Trasy Caddy (`repozytorium/platforma/caddy`, fragment `danaco-nexus-one2`) zdejmują prefiks; brama zwraca 404 na `/nexus-one2/sync/wewnetrzne/*`.
+Trasy Caddy (`repozytorium/platforma/caddy`, fragment `danaco-nexus-one2`) zdejmują prefiks; serwer Caddy zwraca 404 na `/nexus-one2/sync/wewnetrzne/*`.
 
 ## 2. Wersja
 
@@ -50,12 +50,12 @@ Wersja to obrazy `nexus-account-api:<znacznik>` i `nexus-update-server:<znacznik
 | `infrastruktura/deploy/stos/<etap>.env` | ustawienia publiczne etapu |
 | `infrastruktura/deploy/stos/obrazy.env` | obrazy wersji dla compose (`NEXUS_ONE_OBRAZ_KONTO`, `NEXUS_ONE_OBRAZ_AKTUALIZACJE`) |
 | `infrastruktura/deploy/stos/obrazy.id` | identyfikatory obrazów z budowy; promocja odmawia, gdy znacznik wskazuje inny obraz |
-| `infrastruktura/deploy/wydania/aplikacja.sh` | haki wydań: bramka, obrazy, kontrole etapu, test dymny, sprzątanie obrazów |
-| `infrastruktura/e2e/nexus-staging-smoke.py` | test przez bramę z kontem testowym (część testu dymnego) |
-| `WYDANIE-*`, `MANIFEST.sha256` | źródło, bramka i sumy plików (wspólne skrypty) |
+| `infrastruktura/deploy/wydania/aplikacja.sh` | haki wydań: kontrola, obrazy, kontrole etapu, test dymny, sprzątanie obrazów |
+| `infrastruktura/e2e/nexus-staging-smoke.py` | test przez serwer Caddy z kontem testowym (część testu dymnego) |
+| `WYDANIE-*`, `MANIFEST.sha256` | źródło, kontrola i sumy plików (wspólne skrypty) |
 
-Bramka budowy (`zbuduj.sh nexus-one`): `pnpm install --frozen-lockfile`, lint, typy i testy z progami pokrycia (jednostkowe i integracyjne z kontenerami PostgreSQL i Valkey) w `sync/` i
-`infrastruktura/update-server/`, `shellcheck` i `shfmt` skryptów `infrastruktura/deploy`, składnia testu przez bramę, `docker compose config` obu etapów; potem budowa obu obrazów ([Bramka wydań](../../docs/bramka-wydan.md)).
+Kontrola budowy (`zbuduj.sh nexus-one`): `pnpm install --frozen-lockfile`, lint, typy i testy z progami pokrycia (jednostkowe i integracyjne z kontenerami PostgreSQL i Valkey) w `sync/` i
+`infrastruktura/update-server/`, `shellcheck` i `shfmt` skryptów `infrastruktura/deploy`, składnia testu przez serwer Caddy, `docker compose config` obu etapów; potem budowa obu obrazów ([Kontrola wydań](../../docs/kontrola-wydan.md)).
 Konto budujące musi mieć dostęp do Dockera (grupa `docker`).
 
 Kontenery `account-api` i `account-sync` mają kontrolę zdrowia (`/health/ready`, co 30 s), tak jak `postgres`, `valkey` i `update-server` (w jego obrazie); niezdrowy kontener widać w `docker ps` i w sondach
@@ -65,8 +65,8 @@ Jednostka `danaco-nexus-one@<etap>` uruchamia `stack.sh` z wersji, na którą ws
 i restartują jednostkę, więc zmiana obrazów etapu to zawsze zmiana wersji. Projekt compose: `nexus-one-<etap>`, kontenery `nexus-one-<etap>-<usługa>-1`.
 
 Test dymny po restarcie (`dym.sh nexus-one <etap>`): `/health/ready` konta i Sync (baza i Valkey), `/healthz` serwera aktualizacji, klucze `/.well-known/jwks.json`, kontenery na obrazach wersji, a gdy istnieje plik
-konta testowego `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env`, także `nexus-staging-smoke.py` przez bramę. Brak pliku to ostrzeżenie (`NEXUS_ONE_DYM_KONTO_WYMAGANE=1` robi z niego błąd),
-`NEXUS_ONE_DYM_E2E=0` pomija test przez bramę. Na produkcji nieudany test dymny cofa wersję do `przywracanie/1`.
+konta testowego `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env`, także `nexus-staging-smoke.py` przez serwer Caddy. Brak pliku to ostrzeżenie (`NEXUS_ONE_DYM_KONTO_WYMAGANE=1` robi z niego błąd),
+`NEXUS_ONE_DYM_E2E=0` pomija test przez serwer Caddy. Na produkcji nieudany test dymny cofa wersję do `przywracanie/1`.
 
 ```bash
 W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania
@@ -104,14 +104,14 @@ Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-one/{budow
 ## 5. Wydanie przeglądarki: katalogi i skrypty
 
 Jedna ścieżka dla każdego pliku. Artefakty obu etapów leżą w jednym katalogu `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus-one/repo` (zmienna `NEXUS_ONE_REPO_DIR`), który `compose.yaml` montuje
-tylko do odczytu jako `/repo`; serwer aktualizacji wystawia go pod `<adres usług>/repo/` (pliki, zakresy bajtów, `HEAD`). Do wydania Linuksa ścieżki Linuksa (`dists`, `pool`, `rpm`, `linux`, `nexus-one.asc`, `nexus-one.repo`) zamyka brama
+tylko do odczytu jako `/repo`; serwer aktualizacji wystawia go pod `<adres usług>/repo/` (pliki, zakresy bajtów, `HEAD`). Do wydania Linuksa ścieżki Linuksa (`dists`, `pool`, `rpm`, `linux`, `nexus-one.asc`, `nexus-one.repo`) zamyka serwer Caddy
 odpowiedzią 404, a pakiety zostają na dysku ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../../docs/adr/0078-package-repository-not-public.md)); `windows/` i `wydania.json` zostają dostępne. Katalog nie należy do wersji stosu. Katalog wydań Omaha jest osobny dla etapu: `<DATA_DIR>/update/releases.json`
 (`RELEASES_FILE: /data/releases.json`), czyli `environments/staging|production/nexus-one/data/update/releases.json`. Nowe wydanie trafia najpierw do katalogu przedsionka, po kontroli do katalogu produkcji.
 
 | Plik | Co | Kto zapisuje |
 |---|---|---|
-| `repo/dists`, `repo/pool`, `repo/rpm`, `repo/nexus-one.asc`, `repo/nexus-one.repo` | repozytoria apt i dnf podpisane kluczem pakietów; leżą na dysku, a do wydania Linuksa brama odpowiada na nie 404 | `../publish-packages.sh` |
-| `repo/linux/nexus-one-<wersja>-amd64.tar.xz` | archiwum Linux; jak wyżej, brama odpowiada 404 do wydania Linuksa | `../publish-packages.sh` |
+| `repo/dists`, `repo/pool`, `repo/rpm`, `repo/nexus-one.asc`, `repo/nexus-one.repo` | repozytoria apt i dnf podpisane kluczem pakietów; leżą na dysku, a do wydania Linuksa serwer Caddy odpowiada na nie 404 | `../publish-packages.sh` |
+| `repo/linux/nexus-one-<wersja>-amd64.tar.xz` | archiwum Linux; jak wyżej, serwer Caddy odpowiada 404 do wydania Linuksa | `../publish-packages.sh` |
 | `repo/windows/NexusOneSetup.exe`, `repo/windows/SHA256SUMS-win-x64` | stały adres pobierania Windows (metainstalator aktualizatora); kopia zapisywana wyłącznie przy wydaniu na produkcję | `../publish-windows.sh produkcja` |
 | `repo/windows/<etap>/NexusOneSetup.exe`, `NexusOne-<wersja>-win-x64.exe`, `SHA256SUMS-win-x64` | metainstalator, pełny instalator i sumy danego etapu (`przedsionek` albo `produkcja`) | `../publish-windows.sh` |
 | `repo/windows/<etap>/nexus-one-<wersja>-win-x64.crx3` | pakiet CRX3 pobierany przez aktualizator etapu (adres w katalogu Omaha etapu) | `../publish-windows.sh` |
@@ -127,11 +127,11 @@ Adresy publiczne (produkcja): `https://api.danaco-nexus.pl/nexus-one2/update/rep
 Kolejność wydania (każdy krok wykonuje właściciel, żaden nie jest wykonywany w ramach prac nad kodem):
 Pierwsze wydanie to Windows x64 i Android ([Platformy i formaty pierwszego wydania](../../../docs/adr/0057-first-release-platforms.md)); kroki Linuksa (2 i pakowanie `package.sh`) zostają w skryptach i wykonuje się je dopiero z wydaniem Linuksa.
 1. Budowa i pakowanie: Windows `win-x64`: `przegladarka/scripts/package-windows.sh ../dist` (podpis Authenticode dodaje się sam, gdy certyfikat jest w katalogu sekretów; bez niego powstaje niepodpisany instalator i `NexusOneSetup.exe` z podpisem nośnikowym oznaczenia, [Windows bez podpisu Authenticode do czasu certyfikatu](../../../docs/adr/0080-windows-unsigned-release.md); `--require-signature` wymusza certyfikat); Android: `przegladarka/scripts/package-android.sh --require-signature android-arm64 ../dist` ([Pakowanie przeglądarki](../../../przegladarka/docs/packaging.md)). Dla Linuksa (później): `przegladarka/scripts/package.sh linux-x64 ../dist`.
-2. Linux (poza pierwszym wydaniem): `../publish-packages.sh ../../dist` (apt, dnf, archiwum, wpis w `wydania.json`). Repozytorium apt i dnf z wydaniami 1002 i 1003 leży w `repo/`, ale do wydania Linuksa nie jest dostępne publicznie (brama odpowiada na nie 404); ten krok dopisuje nowe wydanie, a wydanie Linuksa wymaga zdjęcia reguły bramy.
+2. Linux (poza pierwszym wydaniem): `../publish-packages.sh ../../dist` (apt, dnf, archiwum, wpis w `wydania.json`). Repozytorium apt i dnf z wydaniami 1002 i 1003 leży w `repo/`, ale do wydania Linuksa nie jest dostępne publicznie (serwer Caddy odpowiada na nie 404); ten krok dopisuje nowe wydanie, a wydanie Linuksa wymaga zdjęcia reguły serwera Caddy.
 3. Windows na przedsionek: `../publish-windows.sh przedsionek ../../dist/windows`; sprawdzenie na maszynie Windows (instalacja `NexusOneSetup.exe`, potem aktualizacja poprzedniej wersji do nowej przez `updater --wake`, CUP).
 4. Android na przedsionek: `../publish-android.sh przedsionek ../../dist/android`; instalacja pliku APK z `https://test.danaco-nexus.pl/nexus-one2/update/repo/android/przedsionek/…` na telefonie i logowanie. Plik AAB: `przegladarka/scripts/publish-play.sh` (ścieżka wewnętrzna, wersja robocza).
 5. Windows na produkcję: `../publish-windows.sh produkcja ../../dist/windows` (zapisuje też `wydania.json`). Android na produkcję: `../publish-android.sh produkcja ../../dist/android` (odmawia pliku podpisanego innym kluczem niż klucz wydania); po opublikowaniu aplikacji w Play Console to samo polecenie z `--sklep` dopisuje wpis `sklep`.
-6. Strona produktu: skopiowanie `repo/wydania.json` do `strona/pobieranie/nexus-one.json` w repozytorium Nexus Home (ścieżka spoza `/nexus-one/*`, bo brama przedsionka odpowiada tam 404) i wydanie Home.
+6. Strona produktu: skopiowanie `repo/wydania.json` do `strona/pobieranie/nexus-one.json` w repozytorium Nexus Home (ścieżka spoza `/nexus-one/*`, bo serwer Caddy przedsionka odpowiada tam 404) i wydanie Home.
    Dopóki wykaz jest pusty, strona pokazuje pobieranie jako niedostępne. Przed publikacją na produkcję opis wydania `docs/wydania/<wersja>.md` (sekcja „Dla użytkownika” zasila listę zmian na stronie).
 
 Wycofanie wydania Androida: usunięcie pliku APK z `repo/android/produkcja/` (przez kosz) i wpisu z `wydania.json`, potem nowa kopia wykazu na stronę; telefony, które pobrały plik, zostają z nim.

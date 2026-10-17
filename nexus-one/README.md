@@ -43,7 +43,7 @@ Właściciel produktu, dewelopersi przeglądarki i usług, administratorzy usłu
 | `sync/` | `pnpm test`, `pnpm test:int` |
 | `infrastruktura/` | `deploy/stos/stack.sh`, `pnpm -C infrastruktura/update-server test` |
 
-Wydania usług przechodzą przez lokalną bramkę skryptów wydań repozytorium głównego, bez GitHub Actions ([Wydania przez lokalną bramkę skryptów wydań, bez GitHub Actions](docs/adr/0074-releases-through-the-local-gate.md)).
+Wydania usług przechodzą przez lokalną kontrolę skryptów wydań repozytorium głównego, bez GitHub Actions ([Wydania przez lokalną kontrolę skryptów wydań, bez GitHub Actions](docs/adr/0074-releases-through-the-local-gate.md)).
 
 ## Sprzątanie
 Wyniki budowy i pakowania (`chromium/`, `dist/`, `out/`, `node_modules/`, `logs/`) są poza repozytorium (`.gitignore`) i usuwa się je przez kosz. Dokumenty nieaktualne usuwa się razem z odsyłaczami do nich.

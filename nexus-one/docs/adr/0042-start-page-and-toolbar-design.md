@@ -63,7 +63,7 @@ wzorcem wizualnym jest zaimplementowana nowa karta ([Wzorzec nowej karty](../des
 
 Wybrana wersja makiety: tryb ciemny z otwartym panelem asystenta, razem ze znakiem i paskiem modułów.
 
-- **Znak:** kierunek „Satelita” na gradiencie „Laguna” zastępuje „Bramę” ([Znak Nexus One w rodzinie Danaco Nexus](0020-logo-danaco-nexus-family.md));
+- **Znak:** kierunek „Satelita” na gradiencie „Laguna” zastępuje „Okno” ([Znak Nexus One w rodzinie Danaco Nexus](0020-logo-danaco-nexus-family.md));
   zasoby marki (ikony aplikacji, favicony, ikony Chromium, sklepy) generuje się z geometrii w pakiecie `brand`.
 - **Pasek modułów** (Asystent, Cloud, Kolekcje, Notatki, Historia, ustawienia) przy krawędzi okna, jak w makiecie: zmiana ramy
   przeglądarki w Views (łatka `140-module-rail.patch`).
@@ -76,7 +76,7 @@ Wybrana wersja makiety: tryb ciemny z otwartym panelem asystenta, razem ze znaki
 
 ## 4. Konsekwencje
 
-- Bramka widoków WebUI wymaga sprawdzenia wyglądu na zbudowanych zasobach w prawdziwej przeglądarce (zrzut ekranu), a nie tylko
+- Kontrola widoków WebUI wymaga sprawdzenia wyglądu na zbudowanych zasobach w prawdziwej przeglądarce (zrzut ekranu), a nie tylko
   testów DOM ([Stan weryfikacji](../validation/gates.md)).
 
 ---

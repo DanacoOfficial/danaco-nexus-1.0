@@ -17,7 +17,7 @@ Testy modułów wspólnych: konfiguracja, szyfrowanie, błędy, zdrowie, HTTP, l
 
 ## Kto korzysta
 
-Dewelopersi usług oraz bramka wydań.
+Dewelopersi usług oraz kontrola wydań.
 
 ## Wykaz
 

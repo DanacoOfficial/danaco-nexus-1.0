@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Stan weryfikacji bramek jakości: co sprawdzono, czym i z jakim wynikiem, oraz czego nie sprawdzono.
+Stan weryfikacji kontroli jakości: co sprawdzono, czym i z jakim wynikiem, oraz czego nie sprawdzono.
 
 ## Kto korzysta
 Właściciel produktu, autorzy wydań i testerzy.

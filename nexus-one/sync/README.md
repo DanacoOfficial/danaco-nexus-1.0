@@ -19,7 +19,7 @@ Dane przeglądarki Nexus One przypięte do konta Nexus Home: fasada OAuth/Gaia d
 
 ## Kto korzysta
 
-Dewelopersi usług konta i Sync, administrator usług (obraz `nexus-account-api` uruchamiany w stosie etapu) oraz bramka wydań. Opis serwera Sync: [Serwer Sync](docs/sync.md); uruchomienie na etapie:
+Dewelopersi usług konta i Sync, administrator usług (obraz `nexus-account-api` uruchamiany w stosie etapu) oraz kontrola wydań. Opis serwera Sync: [Serwer Sync](docs/sync.md); uruchomienie na etapie:
 [Stos etapu i wydania](../infrastruktura/deploy/stos/README.md).
 
 ## Wykaz
@@ -33,7 +33,7 @@ Dewelopersi usług konta i Sync, administrator usług (obraz `nexus-account-api`
 | `.github/`                                                                                          | konfiguracja Dependabot dla pakietów npm                                                                                  | człowiek   | tak    |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`                                             | obszar roboczy pnpm i polityki łańcucha dostaw                                                                            | pnpm       | tak    |
 | `tsconfig.base.json`, `eslint.config.js`, `vitest.config.ts`, `.prettierrc.json`, `.prettierignore` | wspólna konfiguracja narzędzi                                                                                             | człowiek   | tak    |
-| `.bramka.toml`                                                                                      | wyłączenia z testów mutacyjnych bramki (punkty wejścia procesów i atrapa Nexus Home)                                      | człowiek   | tak    |
+| `.quality-check.toml`                                                                                      | wyłączenia z testów mutacyjnych danaco-quality-check (punkty wejścia procesów i atrapa Nexus Home)                                      | człowiek   | tak    |
 | `release-please-config.json`, `.release-please-manifest.json`, `CHANGELOG.md`                       | konfiguracja release-please (nieużywana bez GitHub Actions) i dziennik zmian prowadzony ręcznie                           | człowiek   | tak    |
 | `CODEOWNERS`                                                                                        | właściciele katalogów kodu                                                                                                | człowiek   | tak    |
 | `LICENSE`                                                                                           | licencja produktu                                                                                                         | człowiek   | tak    |

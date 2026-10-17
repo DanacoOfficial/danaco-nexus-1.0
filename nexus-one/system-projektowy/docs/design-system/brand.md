@@ -32,7 +32,7 @@
 
 1. [Wybrany kierunek](#1-wybrany-kierunek)
 2. [Pliki znaku](#2-pliki-znaku)
-3. [Figura „Satelita” i „Brama”](#3-figura-satelita-i-brama)
+3. [Figura „Satelita” i „Okno”](#3-figura-satelita-i-okno)
 4. [Kolory](#4-kolory)
 5. [Pole ochronne i zakazy](#5-pole-ochronne-i-zakazy)
 6. [Generowanie zasobów](#6-generowanie-zasobów)
@@ -41,9 +41,9 @@
 
 ## 1. Wybrany kierunek
 
-Właściciel wybrał figurę „Satelita” na gradiencie „Laguna” ([Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../docs/adr/0042-start-page-and-toolbar-design.md), 2026-10-01); zastępuje ona „Bramę” z decyzji
+Właściciel wybrał figurę „Satelita” na gradiencie „Laguna” ([Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../docs/adr/0042-start-page-and-toolbar-design.md), 2026-10-01); zastępuje ona „Okno” z decyzji
 [Znak Nexus One w rodzinie Danaco Nexus](../../../docs/adr/0020-logo-danaco-nexus-family.md) (status: zastąpiona). Wybrany kierunek to `SELECTED = '5-satelita'` w `packages/brand/src/draw.ts`. Znak należy do rodziny
-znaku Danaco Nexus i stosuje jego reguły konstrukcyjne (repozytorium Nexusa, `marka/logo/LOGO_CONCEPTS.md`, rozdz. 4–8). Opisy „Bramy” i gradientu Aurora w tym dokumencie są historią kierunku; obowiązuje geometria
+znaku Danaco Nexus i stosuje jego reguły konstrukcyjne (repozytorium Nexusa, `marka/logo/LOGO_CONCEPTS.md`, rozdz. 4–8). Opisy „Okna” i gradientu Aurora w tym dokumencie są historią kierunku; obowiązuje geometria
 z generatora.
 
 ---
@@ -61,12 +61,12 @@ z generatora.
 
 ---
 
-## 3. Figura „Satelita” i „Brama”
+## 3. Figura „Satelita” i „Okno”
 
 „Satelita” (obowiązuje): łuk „o” o promieniu osi 19 i grubości 12, otwarty w prawym górnym rogu (kąty −2° do 262°), punkt r 6,5 w środku (42; 42) i satelita, czyli koło o promieniu 6 (połowa grubości) na orbicie
 pod kątem −50°. Gradient „Laguna” 135°: `#14D2B8` 0%, `#1FA8F0` 40%, `#5B6CFF` 75%, `#8B4DFF` 100% (`BRAND.laguna`).
 
-Poniższa siatka opisuje „Bramę” (kierunek zastąpiony). Siatka 84 × 84 j. (kafel od krawędzi do krawędzi; w plikach przeskalowana do 512).
+Poniższa siatka opisuje „Okno” (kierunek zastąpiony). Siatka 84 × 84 j. (kafel od krawędzi do krawędzi; w plikach przeskalowana do 512).
 
 | Element | Wartość |
 |---|---|
@@ -83,7 +83,7 @@ Poniższa siatka opisuje „Bramę” (kierunek zastąpiony). Siatka 84 × 84 j.
 | Rola | Wartość | Token rodzica |
 |---|---|---|
 | Laguna 0% / 40% / 75% / 100% (obowiązuje) | `#14D2B8` / `#1FA8F0` / `#5B6CFF` / `#8B4DFF` | `BRAND.laguna` |
-| Aurora (historia kierunku „Brama”; gradient znaku Nexusa) | `#FF8A5B` / `#F2528F` / `#7B5CFF` / `#3BA7FF` | `brand.apricot/rose/iris/sky` |
+| Aurora (historia kierunku „Okno”; gradient znaku Nexusa) | `#FF8A5B` / `#F2528F` / `#7B5CFF` / `#3BA7FF` | `brand.apricot/rose/iris/sky` |
 | _one_ (jasne tło) / _nexus_ (jasne tło) | `#1D1B22` / `#787B87` | `brand.ink` / `neutral.500` |
 | _one_ (ciemne tło) / _nexus_ (ciemne tło) | `#F9FAFE` / `#9A9EA9` | `neutral.50` / `neutral.400` |
 

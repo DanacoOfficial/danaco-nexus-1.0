@@ -18,7 +18,7 @@ Punkty końcowe, których oczekuje Chromium od Gaia. Token endpoint przyjmuje wy
 
 ## Kto korzysta
 
-Przeglądarka Nexus One (przez bramę) i dewelopersi usług konta.
+Przeglądarka Nexus One (przez serwer Caddy) i dewelopersi usług konta.
 
 ## Wykaz
 

@@ -14,7 +14,7 @@
 ## Cel
 
 Uruchamianie aplikacji testowej, globalne ustawienie infrastruktury (PostgreSQL i Valkey w kontenerach, migracje) oraz atrapa Nexus Home z sesją. Katalog jest wyłączony z testów mutacyjnych, bo mutacje atrapy nic nie mówią o jakości kodu usługi
-(`.bramka.toml`).
+(`.quality-check.toml`).
 
 ## Kto korzysta
 

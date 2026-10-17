@@ -50,7 +50,7 @@ organizacje, płatności, `subscriptions`).
 
 | Numer | Obszar | Rozstrzygnięcie |
 |---|---|---|
-| 1 | Dostęp i plan | dwie warstwy: logowanie, wymiana tokenu i Sync wymagają `dostep` z Home (`oauth.service.ts`); bramkę planu płatnego egzekwuje API Nexusa odpowiedzią 402 dla asystenta i plików; Sync nie odrzuca kont według planu, a plan z Home jest tylko informacją (`Principal.plan`, `Principal.limits`); bramka planu w Sync została odrzucona, bo byłaby drugą polityką planów obok Home |
+| 1 | Dostęp i plan | dwie warstwy: logowanie, wymiana tokenu i Sync wymagają `dostep` z Home (`oauth.service.ts`); kontrolę planu płatnego egzekwuje API Nexusa odpowiedzią 402 dla asystenta i plików; Sync nie odrzuca kont według planu, a plan z Home jest tylko informacją (`Principal.plan`, `Principal.limits`); kontrola planu w Sync została odrzucona, bo byłaby drugą polityką planów obok Home |
 | 2 | Punkty `/v1/me/sync` i `/v1/me/family/*` | zostają: zakres `nexus.account` mapuje `SCOPE_AUDIENCES` (`tokens.service.ts`), więc fasada może wydać taki token przy odświeżeniu, a testy kontraktu i OpenAPI na nich polegają; zaślepki rodzin (kod 410) chronią starych klientów; wewnętrzne punkty Sync dla Home są dodatkiem, a nie zamiennikiem |
 | 3 | Tabele | zostają (rodziny, hasła, TOTP, klucze dostępu, organizacje, płatności, `subscriptions`): usunięcie jest nieodwracalne i należy do właściciela; kolumna `account.subscriptions.plan` ma od migracji `0005` zestaw planów Home, a nic jej nie zapisuje ani nie czyta |
 | 4 | Zapas `PLAN_LIMITS` | `sync/packages/service-kit/src/plans.ts` to kopia katalogu Home używana, gdy odpowiedź Home nie ma `limity`; zmienia się razem z katalogiem Home i nie jest drugim źródłem planów |
