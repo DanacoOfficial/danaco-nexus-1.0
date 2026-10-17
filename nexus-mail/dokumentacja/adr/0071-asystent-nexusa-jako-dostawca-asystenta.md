@@ -1,7 +1,7 @@
-# ADR-0071: Asystent korzysta z asystenta Nexusa, pośrednik modeli zostaje dla trybu lokalnego
+# ADR-0071: Asystent korzysta z asystenta Nexusa, proxy modeli zostaje dla trybu lokalnego
 
 - Uwaga: rozmowy incognito i ich kasowanie zastąpił ADR-0112 (rozmowy poczty są zapisywane jak w Nexusie).
-- Status: zastąpiona przez ADR-0073 (11.10.2026): pośrednik modeli i Ollama usunięte, asystent wyłącznie przez asystenta Nexusa
+- Status: zastąpiona przez ADR-0073 (11.10.2026): proxy modeli i Ollama usunięte, asystent wyłącznie przez asystenta Nexusa
 - Data: 2026-10-11
 - Zmienia: ADR-0024 (punkt 1 i 6: dostawcy modeli oraz tryb lokalny); reszta ADR-0024 obowiązuje
 - Spełnia: wymóg ADR-0043 repozytorium Nexus One („ten sam asystent we wszystkich aplikacjach”)
@@ -10,7 +10,7 @@
 ## Kontekst
 
 ADR-0043 (właściciel, 1.10.2026): użytkownik zakłada konto Nexus i ma wszystkie aplikacje spięte — ta sama chmura,
-ten sam asystent. Nexus Mail miał własnego pośrednika modeli (OpenAI, Anthropic, Gemini, OpenRouter, Ollama) z kluczami
+ten sam asystent. Nexus Mail miał własnego proxy modeli (OpenAI, Anthropic, Gemini, OpenRouter, Ollama) z kluczami
 dostawców, poza stosem hosta i bez łączności z asystentem Nexusa. To drugi asystent, z osobnymi kluczami,
 kosztami, historią i polityką prywatności, a treść poczty szłaby do dostawców, z którymi Nexus nie ma umowy.
 
@@ -20,7 +20,7 @@ strumień zdarzeń `/api/runs/{id}/events`, rozmowy incognito bez zapisu histori
 
 ## Rozważone warianty
 
-| Kryterium | A. Własny pośrednik z kluczami dostawców (stan) | B. Pośrednik jako opakowanie asystenta Nexusa + Ollama | C. BFF woła asystenta Nexusa bezpośrednio, bez usługi |
+| Kryterium | A. Własne proxy z kluczami dostawców (stan) | B. Proxy jako opakowanie asystenta Nexusa + Ollama | C. BFF woła asystenta Nexusa bezpośrednio, bez usługi |
 |---|---|---|---|
 | Ten sam asystent co w Nexusie (ADR-0043) | nie | tak | tak |
 | Klucze dostawców modeli w Nexus Mail | tak, cztery | brak | brak |

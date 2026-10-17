@@ -20,7 +20,7 @@ zadania, a propozycja wydarzenia w desktopie nie miała przycisku wykonania. Log
 2. Każda propozycja jest wykonywana dopiero po potwierdzeniu tej jednej propozycji; zadanie nigdy nie zmienia danych samo.
    Sesja nie zapisuje rozmowy.
 3. Jedyną drogą do modelu jest usługa asystenta Nexusa z tokenem Home (`/v1/assistant/{zadanie}`). Klienci natywni
-   nie mają innego pośrednika, trybu lokalnego ani wyboru modelu (ADR-0073).
+   nie mają innego proxy, trybu lokalnego ani wyboru modelu (ADR-0073).
 4. Desktop i mobile mają własne widoki na tej samej sesji: panel boczny i ekran. Pomoc w redaktorze (pomóż napisać,
    popraw, skróć) pokazuje wynik i wstawia go dopiero na prośbę.
 5. Kody odmów usługi (`too-large`, `credits-exhausted`, `plan-required` …) mapuje `describeError` na teksty katalogu klienta.

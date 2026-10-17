@@ -24,7 +24,7 @@ ADR-0022) z captchą (ADR-0094), limitem na osobę, na urządzenie i na adres si
 ## Decyzja
 
 1. Trasa usługowa `POST /v1/service/accounts/{sub}/mailbox`, token `Authorization: Bearer` z listy `HOME_SERVICE_TOKENS` (plik sekretu `home_service_token`,
-   osobny od tokenów administracyjnych i od tokenu pośrednika rezerwacji). Trasa nie jest wystawiana przez serwer Caddy; Home woła ją po pętli zwrotnej.
+   osobny od tokenów administracyjnych i od tokenu proxy rezerwacji). Trasa nie jest wystawiana przez serwer Caddy; Home woła ją po pętli zwrotnej.
 2. Ciało: `{ "nazwa": "<login>", "nazwa_wyswietlana": "<opcjonalnie>" }` (3–40 znaków, reguły `address-policy.ts`). Adres to zawsze `<nazwa>@PERSONAL_MAIL_DOMAIN`
    (domyślnie `nexus.mail.pl`); login konta Home jest tą samą nazwą.
 3. Odpowiedź: `201 { id, adres, sub }` po założeniu, `200` z tym samym ciałem, gdy konto ma już skrzynkę o tej nazwie. Błędy (RFC 9457, `type` kończy się slugiem):

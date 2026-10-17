@@ -10,11 +10,11 @@ F9 wymaga obsługi wielu kont w jednym kliencie. Konta Nexus Mail i skrzynki udo
 innych użytkowników działają przez JMAP (sesja ogłasza je jako `accounts`, sprawdzone E2E w
 `tests/e2e/shared-mailbox.spec.ts`). Konta u innych dostawców (Gmail, Outlook, dowolny IMAP) nie
 mówią JMAP. Przeglądarka nie otworzy połączenia IMAP ani SMTP, więc webmail potrzebowałby
-pośrednika po stronie serwera, który przechowywałby hasła lub tokeny OAuth cudzych kont.
+proxy po stronie serwera, które przechowywałoby hasła lub tokeny OAuth cudzych kont.
 
 ## Rozważane warianty
 
-1. **Pośrednik IMAP↔JMAP po stronie Nexus** — webmail widzi konto zewnętrzne jak kolejne konto JMAP.
+1. **Proxy IMAP↔JMAP po stronie Nexus** — webmail widzi konto zewnętrzne jak kolejne konto JMAP.
    Wymaga przechowywania poświadczeń cudzych dostawców (hasła aplikacji, tokeny OAuth z odnawianiem),
    ciągłej synchronizacji i odpowiedzialności za bezpieczeństwo tych poświadczeń; rozszerza powierzchnię
    ataku serwera i zakres RODO (przetwarzanie poczty spoza usługi).

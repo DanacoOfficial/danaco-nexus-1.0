@@ -15,7 +15,7 @@ Programiści i agenci Nexus Mail.
 | `README.md` | ten opis | zespół (git) | tak |
 | `main.tsx` | punkt wejścia: wybór okna głównego albo okna wiadomości | zespół (git) | tak |
 | `app-context.tsx` | usługi aplikacji dostępne w drzewie komponentów (`AppServices`, `useApp`) | zespół (git) | tak |
-| `runtime.ts` | złożenie usług: adresy, klient OIDC, logowanie, konta zewnętrzne, pośrednik serwera | zespół (git) | tak |
+| `runtime.ts` | złożenie usług: adresy, klient OIDC, logowanie, konta zewnętrzne, proxy serwera | zespół (git) | tak |
 | `config.ts` | tożsamość klienta `nexus-mail-desktop` i adresy serwerów (zmienne `VITE_NEXUS_*`) | zespół (git) | tak |
 | `shell.ts` | most do powłoki Rust (Tauri IPC): tokeny, zasobnik, pliki, przychodzące `mailto:` | zespół (git) | tak |
 | `secure-store.ts` | magazyn tokenów w pęku kluczy systemu przez powłokę | zespół (git) | tak |

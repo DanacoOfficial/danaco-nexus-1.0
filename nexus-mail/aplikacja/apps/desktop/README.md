@@ -114,7 +114,7 @@ Stan opisują ścieżki w kodzie; to, co zależy od serwera i nie było sprawdzo
 | kalendarz (dzień, tydzień, miesiąc, agenda, wiele kalendarzy z nazwą i kolorem, subskrypcje kalendarzy z internetu, powtarzanie z zakresem serii, goście, sale, wolne terminy, udostępnianie, ICS), zadania, kontakty, notatki | `src/components/{calendar-view,event-dialog,calendars-dialog,tasks-view,task-dialog,contacts-view,notes-view}/` (zadania z listami zapisanymi w koncie); wolne terminy i udostępnianie — niepotwierdzone uruchomieniem (`Principal/getAvailability`, `packages/jmap-client/src/principals.ts:89`; `shareWith`, `packages/jmap-client/src/calendars.ts:247`) |
 | przypomnienia wydarzeń i zadań: powiadomienie systemowe i komunikat w chwili terminu, także zapadłe, gdy aplikacja była zamknięta (`ReminderScheduler` z `client-core`) | `src/components/app-shell/app-shell-body.tsx` |
 | asystent Nexus: wszystkie zadania, propozycje po potwierdzeniu | `src/components/assistant-sidebar/`, `packages/client-core/src/assistant-session.ts` |
-| obrazy zdalne i kalendarze z adresu przez pośrednika serwera | `src/runtime.ts` (`serverProxy`), `src/data/use-replica.ts`; trasy serwera: ADR-0077 |
+| obrazy zdalne i kalendarze z adresu przez proxy serwera | `src/runtime.ts` (`serverProxy`), `src/data/use-replica.ts`; trasy serwera: ADR-0077 |
 
 ## Pakiety
 

@@ -53,7 +53,7 @@ Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `bff/` | warstwa BFF z sesją i pośrednikiem JMAP | zespół (git) | tak |
+| `bff/` | warstwa BFF z sesją i proxy JMAP | zespół (git) | tak |
 | `brand/` | `@nexus-mail/brand`: znak Nexus Mail i generator zasobów ([opis](brand/README.md)) | zespół (git) | tak |
 | `client-core/` | `@nexus-mail/client-core`: logika wspólna desktopu i mobile (logowanie, konto, poczta, kalendarz, asystent, push) | zespół (git) | tak |
 | `design-system/` | `@nexus-mail/design-system`: tokeny, motywy i komponenty ([opis](design-system/README.md)) | zespół (git) | tak |

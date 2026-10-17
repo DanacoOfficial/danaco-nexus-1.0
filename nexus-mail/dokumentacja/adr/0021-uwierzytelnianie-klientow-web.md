@@ -1,4 +1,4 @@
-# ADR-0021. Uwierzytelnianie aplikacji web: BFF z pośrednikiem JMAP
+# ADR-0021. Uwierzytelnianie aplikacji web: BFF z proxy JMAP
 
 | | |
 |---|---|
@@ -20,7 +20,7 @@ i `WebSocket` nie wysyłają nagłówka `Authorization`.
 |---|---|---|---|
 | Token dostępny dla skryptów strony | tak (kradzież przez XSS) | nie (tylko po stronie serwera) | nie |
 | Odświeżanie tokenu | w przeglądarce, refresh token w JS | na serwerze, refresh token w zaszyfrowanej sesji | brak integracji z OIDC Nexus |
-| Push (SSE) z nagłówkiem autoryzacji | wymaga `fetch` + ręczne SSE | pośrednik strumieniuje SSE z tej samej domeny | tak |
+| Push (SSE) z nagłówkiem autoryzacji | wymaga `fetch` + ręczne SSE | proxy strumieniuje SSE z tej samej domeny | tak |
 | Dodatkowe opóźnienie | brak | jeden przeskok w sieci lokalnej (ta sama maszyna/klaster) | brak |
 | Zgodność z CSP `connect-src 'self'` | wymaga domeny Stalwarta | tak | wymaga domeny Stalwarta |
 
@@ -33,15 +33,15 @@ i `WebSocket` nie wysyłają nagłówka `Authorization`.
 - `/auth/callback` — wymiana kodu, weryfikacja `id_token` (JWKS, `nonce`, `aud`, `iss`), zapis sesji.
 - Sesja: ciasteczko `__Host-nm_session` (`HttpOnly`, `Secure`, `SameSite=Lax`, ścieżka `/`) z
   identyfikatorem; tokeny (dostępu per zasób, odświeżania) w Valkey, zaszyfrowane AES-256-GCM.
-- `/api/jmap/*` — pośrednik JMAP: dołącza token `urn:nexus:mail`, odświeża go przed wygaśnięciem,
+- `/api/jmap/*` — proxy JMAP: dołącza token `urn:nexus:mail`, odświeża go przed wygaśnięciem,
   przekazuje odpowiedzi strumieniowo (także `text/event-stream` dla push i blobów).
 - Ochrona CSRF: zapytania zmieniające stan wymagają nagłówka `X-Requested-With: nexus` (nie da się go
   wysłać z formularza obcej strony) oraz zgodności `Origin`; ciasteczko `SameSite=Lax`.
 - `/auth/logout` — RP-initiated logout w Nexus Accounts i usunięcie sesji.
 
-`@nexus-mail/jmap-client` działa bez zmian: aplikacja web wskazuje `sessionUrl` pośrednika i
+`@nexus-mail/jmap-client` działa bez zmian: aplikacja web wskazuje `sessionUrl` proxy i
 `sameOrigin: true`, więc wszystkie adresy sesji (API, upload, download, event source) trafiają do
-pośrednika; nagłówek autoryzacji dokłada serwer. Aplikacje desktop (Tauri) i mobilne (Expo) są
+proxy; nagłówek autoryzacji dokłada serwer. Aplikacje desktop (Tauri) i mobilne (Expo) są
 klientami publicznymi OIDC z tokenem w sejfie systemowym (Keychain, DPAPI, libsecret, Keystore) i
 wysyłają go bezpośrednio do Stalwarta.
 
@@ -49,5 +49,5 @@ wysyłają go bezpośrednio do Stalwarta.
 
 - Przejęcie strony przez XSS nie daje tokenu; ogranicza się do działań w czasie trwania karty,
   dodatkowo ograniczonych przez CSP (ADR-0020).
-- Pośrednik jest bezstanowy poza Valkey — skaluje się poziomo razem z aplikacją Next.js.
-- Limity rozmiaru uploadu obowiązują także w pośredniku (przekazuje strumień bez buforowania).
+- Proxy jest bezstanowe poza Valkey — skaluje się poziomo razem z aplikacją Next.js.
+- Limity rozmiaru uploadu obowiązują także w proxy (przekazuje strumień bez buforowania).

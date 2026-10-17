@@ -135,7 +135,7 @@ Sekrety trafiają do usług wyłącznie jako pliki (`*_FILE`, `/run/secrets`); `
 | `compose.assistant.yaml` | asystent (wyłącznie asystent Nexusa, `NEXUS_API_URL`); ustawia `ASSISTANT_URL` webmaila |
 | `compose.host-assistant.yaml` | asystent w etapie na danaco-nexus ([ADR-0073](../dokumentacja/adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md)); włącza go `NEXUS_API_URL` w `<etap>.env` |
 | `compose.external-accounts.yaml` | konta zewnętrzne ([ADR-0070](../dokumentacja/adr/0070-konta-zewnetrzne-w-plaszczyznie-sterowania.md)): klucz nadrzędny i aplikacje OAuth; włącza je plik `connector_kek` w sekretach etapu |
-| `compose.push.yaml` | pośrednik powiadomień push ([ADR-0074](../dokumentacja/adr/0074-posrednik-powiadomien-push.md)): ścieżki sekretów FCM i APNs; włączają ją pliki `fcm_service_account` i `apns_key` w sekretach etapu |
+| `compose.push.yaml` | broker powiadomień push ([ADR-0074](../dokumentacja/adr/0074-broker-powiadomien-push.md)): ścieżki sekretów FCM i APNs; włączają ją pliki `fcm_service_account` i `apns_key` w sekretach etapu |
 | `compose.observability.yaml` | Prometheus, blackbox, alerty, Loki, Alloy, Grafana (`grafana.<domena>` w Caddy) |
 | `compose.host.yaml` | wspólna część etapów na danaco-nexus: sekrety z `SECRETS_DIR`, dane w `DATA_DIR`, obrazy wydania |
 | `compose.host-mail.yaml` | produkcja na danaco-nexus ([ADR-0032](../dokumentacja/adr/0032-jeden-adres-i-serwer-poczty-hosta.md)): bez Stalwarta, milteru i Caddy, usługi na 127.0.0.1, serwer poczty hosta `danaco-poczta` |

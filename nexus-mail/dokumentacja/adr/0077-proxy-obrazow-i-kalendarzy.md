@@ -1,4 +1,4 @@
-# ADR-0077: Pośrednik obrazów zdalnych i kalendarzy publikowanych dla klientów natywnych
+# ADR-0077: Proxy obrazów zdalnych i kalendarzy publikowanych dla klientów natywnych
 
 - Status: przyjęta
 - Data: 2026-10-11
@@ -6,13 +6,13 @@
 
 ## Kontekst
 
-Webmail pobiera obrazy wiadomości i kalendarze z sieci własnym pośrednikiem (ADR-0020, `aplikacja/apps/web/src/server/image-proxy.ts`,
+Webmail pobiera obrazy wiadomości i kalendarze z sieci własnym proxy (ADR-0020, `aplikacja/apps/web/src/server/image-proxy.ts`,
 `feed-proxy.ts`). Klienci natywni nie mają serwera: mobile ładuje obrazy wprost z serwera nadawcy (ujawnia adres IP i otwarcie wiadomości),
 a desktop odrzuca subskrypcje kalendarzy. Dotąd bez usuwania działającej funkcji (rejestr decyzji, pozycja 8 planu 5.2).
 
 ## Rozważone warianty
 
-| Kryterium | Pobieranie w kliencie | Pośrednik w webmailu (BFF) | Pośrednik w płaszczyźnie sterowania |
+| Kryterium | Pobieranie w kliencie | Proxy w webmailu (BFF) | Proxy w płaszczyźnie sterowania |
 |---|---|---|---|
 | Ukrycie adresu IP odbiorcy | nie | tak | tak |
 | Dostępny dla aplikacji natywnych | tak | nie (sesja cookie webmaila) | tak (token Home) |
@@ -22,7 +22,7 @@ a desktop odrzuca subskrypcje kalendarzy. Dotąd bez usuwania działającej funk
 ## Decyzja
 
 Płaszczyzna sterowania udostępnia dwie trasy z tokenem Home (`UserTokenGuard`): `GET /v1/me/proxy/image?url=` i
-`GET /v1/me/proxy/calendar-feed?url=` (adres `webcal:` jest czytany jako `https:`). Reguły jak w pośredniku webmaila, z jednym zaostrzeniem: tylko adresy `http` i `https`
+`GET /v1/me/proxy/calendar-feed?url=` (adres `webcal:` jest czytany jako `https:`). Reguły jak w proxy webmaila, z jednym zaostrzeniem: tylko adresy `http` i `https`
 bez danych logowania i tylko na portach 80 i 443 (także po przekierowaniu; adres bez portu używa 80 lub 443), bez ciasteczek i nagłówka Referer, adres nigdy w sieci prywatnej (sprawdzany także po przekierowaniach, najwyżej trzy) i
 połączenie wyłącznie z adresem sprawdzonym (zabezpieczenie przed zmianą odpowiedzi DNS między sprawdzeniem a połączeniem), obraz najwyżej 10 MiB
 i typ `image/*` z listy, kalendarz najwyżej 5 MiB, typ tekstowy i treść zaczynająca się od `BEGIN:VCALENDAR`. Odpowiedź ma

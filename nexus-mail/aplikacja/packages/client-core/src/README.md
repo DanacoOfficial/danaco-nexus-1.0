@@ -20,7 +20,7 @@ Programiści i agenci Nexus Mail. Wejściem pakietu jest `index.ts`, wejściem h
 | `account.ts` | `MailAccount`: klient JMAP i interfejsy modułów | zespół (git) | tak |
 | `folders.ts`, `pager.ts`, `search-help.ts` | foldery, stronicowanie i filtry listy, pomoc wyszukiwania | zespół (git) | tak |
 | `actions.ts`, `message-tools.ts`, `categories.ts` | zmiany wiadomości, przypięcie, termin, odłożenie, kategorie | zespół (git) | tak |
-| `message-view.ts`, `eml-import.ts`, `remote-images.ts`, `server-proxy.ts` | widok wiadomości, plik `.eml`, obrazy zdalne i pośrednik serwera | zespół (git) | tak |
+| `message-view.ts`, `eml-import.ts`, `remote-images.ts`, `server-proxy.ts` | widok wiadomości, plik `.eml`, obrazy zdalne i proxy serwera | zespół (git) | tak |
 | `composer.ts`, `compose-seed.ts`, `compose-session.ts` | redaktor wiadomości i jego sesja | zespół (git) | tak |
 | `user-preferences.ts` | wybory ustawień konta (czas na cofnięcie, strefa), decyzja o potwierdzeniu odczytu, wiadomość ze zgłoszeniem phishingu | zespół (git) | tak |
 | `task-lists.ts` | listy zadań: kalendarze oznaczone w koncie jako listy, kalendarze modułu kalendarza, nowa lista | zespół (git) | tak |

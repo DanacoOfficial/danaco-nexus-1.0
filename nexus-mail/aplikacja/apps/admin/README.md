@@ -101,7 +101,7 @@ Wartości z plików czyta `withFileSecrets`; sekretów nie wpisuje się do repoz
 | `/` | interfejs portalu |
 | `/auth/login`, `/auth/callback`, `/auth/logout` | logowanie OIDC i wylogowanie |
 | `/signed-out` | ekran nieudanego logowania (komunikat z katalogu, bez surowego kodu) |
-| `/api/admin/{ścieżka}` | pośrednik do `admin-api`, tylko trasy z listy dozwolonych (`src/server/admin-proxy.ts`) |
+| `/api/admin/{ścieżka}` | proxy do `admin-api`, tylko trasy z listy dozwolonych (`src/server/admin-proxy.ts`) |
 | `/api/me` | tożsamość zalogowanej osoby |
 
 ---
@@ -110,7 +110,7 @@ Wartości z plików czyta `withFileSecrets`; sekretów nie wpisuje się do repoz
 
 | Zabezpieczenie | Zachowanie |
 |---|---|
-| Pośrednik | przepuszcza wyłącznie wymienione metody i ścieżki, odrzuca żądania zmieniające dane z obcej witryny i dokłada token sesji; nie podejmuje decyzji o rolach |
+| Proxy | przepuszcza wyłącznie wymienione metody i ścieżki, odrzuca żądania zmieniające dane z obcej witryny i dokłada token sesji; nie podejmuje decyzji o rolach |
 | Polityka treści | nonce i polityka CSP z `src/proxy.ts` |
 | Eksport CSV | neutralizuje komórki zaczynające się od znaku formuły |
 | Operacje nieodwracalne | wymagają potwierdzenia w oknie ([decyzja: potwierdzenia operacji nieodwracalnych](../../../dokumentacja/adr/0090-potwierdzenia-operacji-nieodwracalnych.md)) |
@@ -155,7 +155,7 @@ repozytorium. Plików roboczych i kopii tu się nie zostawia.
 | Warunek | Sposób sprawdzenia |
 |---|---|
 | Konfiguracja z rozdz. 3 odpowiada walidacji w kodzie | porównanie tabeli z `src/server/config.ts` |
-| Pośrednik przepuszcza wyłącznie trasy z listy dozwolonych | porównanie rozdz. 4 z `src/server/admin-proxy.ts` |
+| Proxy przepuszcza wyłącznie trasy z listy dozwolonych | porównanie rozdz. 4 z `src/server/admin-proxy.ts` |
 | Strony składają się z komponentów systemu projektowego ([decyzja: strony paneli z komponentów](../../../dokumentacja/adr/0132-strony-paneli-z-komponentow-systemu.md)) | przegląd `src`: brak `<button`, `<input`, `<select`, `<table` i klas ramek wpisanych wprost |
 | Aplikacja się buduje | `pnpm --filter @nexus-mail/admin build` |
 | Typy są poprawne | `pnpm --filter @nexus-mail/admin typecheck` |

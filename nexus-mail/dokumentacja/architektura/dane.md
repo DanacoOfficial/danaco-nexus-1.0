@@ -69,7 +69,7 @@ przy starcie usług: `serwer/apps/control-plane/src/database/migrations.ts` (tab
 | `sending_limits` | 0008, usunięta w 0016 | limity wysyłki organizacji lub skrzynki; poczta jest bez limitów zależnych od planu ([ADR-0101](../adr/0101-poczta-bez-limitow-planu.md)) | — | — |
 | `external_accounts` | 0009 | konta u innych dostawców: rodzaj, adres, ustawienia, poświadczenia zaszyfrowane kopertowo, stan | `id` (uuid) | unikalne (właściciel, rodzaj, adres) |
 | `external_oauth_requests` | 0009 | trwające logowania OAuth: stan, zaszyfrowany weryfikator PKCE, czas wygaśnięcia | `state` | — |
-| `push_devices` | 0010, 0012 | urządzenia pośrednika powiadomień: platforma, token urządzenia, skrót sekretu, zaległe powiadomienia | `id` (uuid) | unikalne (właściciel, `device_client_id`) |
+| `push_devices` | 0010, 0012 | urządzenia brokera powiadomień: platforma, token urządzenia, skrót sekretu, zaległe powiadomienia | `id` (uuid) | unikalne (właściciel, `device_client_id`) |
 | `revoked_sessions` | 0011 | sesje Home zakończone wylogowaniem zwrotnym (`sid`) | `session_id` | — |
 | `booking_grants` | 0013 | zgoda osoby na odpowiadanie za jej stronę rezerwacji tokenem usługowym ([ADR-0076](../adr/0076-poswiadczenie-stron-rezerwacji.md)) | `owner_subject` | — |
 | `wkd_keys` | 0014 | publiczne klucze OpenPGP katalogu WKD: adres, skrót nazwy pliku, klucz binarny ([ADR-0078](../adr/0078-katalog-kluczy-openpgp.md)) | `address` | indeksy (domena, skrót) i właściciel |

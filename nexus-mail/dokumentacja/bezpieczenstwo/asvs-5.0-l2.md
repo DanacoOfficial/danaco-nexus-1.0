@@ -53,7 +53,7 @@ Oznaczenia: **spełnione** (dowód w kodzie i testach), **częściowo**, **nie d
 | V1 Encoding and Sanitization | spełnione | HTML poczty: DOMPurify, piaskownica ramki i CSP ([ADR-0020](../adr/0020-renderowanie-html.md)); React bez `dangerouslySetInnerHTML` poza skryptem motywu z nonce; zapytania SQL parametryzowane |
 | V2 Validation and Business Logic | spełnione | walidacja zod na wejściu każdej usługi i konfiguracji; limity zasobów samoobsługi i asystenta |
 | V3 Web Frontend Security | spełnione | CSP z nonce i `strict-dynamic`, `frame-ancestors 'none'`, HSTS, COOP, `nosniff`, `Referrer-Policy: no-referrer`; ciasteczka `__Host-` |
-| V4 API and Web Service | spełnione | RFC 9457 bez ujawniania szczegółów; ochrona przed CSRF (`x-requested-with` i `Origin`); listy dozwolonych ścieżek w pośrednikach BFF |
+| V4 API and Web Service | spełnione | RFC 9457 bez ujawniania szczegółów; ochrona przed CSRF (`x-requested-with` i `Origin`); listy dozwolonych ścieżek w proxy BFF |
 | V5 File Handling | częściowo | załączniki przez upload JMAP (Stalwart) z limitem; skan antywirusowy clamd w stosie — do spięcia z przepływem załączników |
 | V6 Authentication | częściowo | logowanie kontem Nexus Home (OIDC, PKCE); hasła, drugi składnik, passkeys i captcha należą do Home; po stronie Nexus Mail: limity tempa i blokada tokenów ([ADR-0081](../adr/0081-limity-tempa-zadan-i-adres-klienta.md)), dziennik niepowodzeń ([ADR-0093](../adr/0093-dziennik-bezpieczenstwa-serwera-poczty.md)) |
 | V7 Session Management | spełnione | sesje po stronie serwera, szyfrowane (AES-256-GCM, pełny znacznik), rotacja refresh tokenów, krótkie sesje administratorów (1 dzień) |

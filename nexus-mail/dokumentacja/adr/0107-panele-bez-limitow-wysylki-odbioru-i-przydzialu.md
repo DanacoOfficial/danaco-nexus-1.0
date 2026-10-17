@@ -15,7 +15,7 @@ Account Center pokazywał zajęte miejsce względem limitu.
 ## Decyzja
 
 1. Z panelu administratora usunięte są: formularz „Limity wysyłki” w sekcji Zasady (odbiorcy na dobę, największa wiadomość, odbiorcy w wiadomości) i w karcie skrzynki, ustawianie
-   i wyświetlanie limitu miejsca skrzynki oraz metody klienta i ścieżki pośrednika BFF (`limits`, `setLimits`, `mailboxLimits`, `setMailboxLimits`, `setQuota`).
+   i wyświetlanie limitu miejsca skrzynki oraz metody klienta i ścieżki proxy BFF (`limits`, `setLimits`, `mailboxLimits`, `setMailboxLimits`, `setQuota`).
 2. Karta skrzynki w panelu i lista skrzynek w Account Center pokazują zajęte miejsce, bez limitu (`2,0 GB zajęte`). Przypisanie przestrzeni do planu jest sprawą Nexus Home.
 3. Ustawienia organizacji niezależne od planu zostają: **retencja poczty** (liczba dni, puste = bez limitu czasu), **blokada prawna** i **wstrzymanie wysyłki skrzynki** (działania administracyjne
    na pojedynczej skrzynce, nie limity korzystania), role, domeny, grupy, skrzynki współdzielone.

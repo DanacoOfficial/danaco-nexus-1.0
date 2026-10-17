@@ -25,7 +25,7 @@ Zlecenie (F5, F14) wymaga ograniczania tempa żądań i blokad po nieudanych log
    tokenu poczty: 30 na minutę na osobę; odrzucone tokeny: 60 na minutę na adres klienta; token strony rezerwacji: 120 na minutę na osobę; dokumenty
    wystawcy tokenów (poza `userinfo`, które Stalwart pyta przy każdym żądaniu), autokonfiguracja domen klientów i odbiornik push: limity na adres albo urządzenie. Odmowa
    to 429 Problem Details z nagłówkiem `Retry-After`.
-2. **BFF aplikacji web (Valkey):** logowanie 20 na 5 minut, powrót z logowania 30 na 5 minut, pośrednik JMAP 1200 na minutę, trasy sterujące 120 na minutę, na adres klienta.
+2. **BFF aplikacji web (Valkey):** logowanie 20 na 5 minut, powrót z logowania 30 na 5 minut, proxy JMAP 1200 na minutę, trasy sterujące 120 na minutę, na adres klienta.
    Wpięcie w aplikacje (`runtime`, `handlers`) należy do zakresu klientów.
 3. **Adres klienta:** `TRUSTED_PROXY_HOPS` (płaszczyzna sterowania, `admin-api`, aplikacje) mówi, ile serwerów pośredniczących stoi z przodu; adres to wpis `X-Forwarded-For`
    tyle miejsc od końca, więc wpisy dopisane przez klienta nie liczą się. W Compose wartość to 1 (serwer Caddy).

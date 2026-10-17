@@ -33,10 +33,10 @@ Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 | `0018-testy.md` | ADR-0018. Narzędzia testowe i próg pokrycia | zespół (git) | tak |
 | `0019-slad-wiadomosci-i-organizacje.md` | ADR-0019. Śledzenie wiadomości, organizacje i audyt bez funkcji Enterprise Stalwarta | zespół (git) | tak |
 | `0020-renderowanie-html.md` | ADR-0020. Renderowanie treści HTML wiadomości | zespół (git) | tak |
-| `0021-uwierzytelnianie-klientow-web.md` | ADR-0021. Uwierzytelnianie aplikacji web: BFF z pośrednikiem JMAP | zespół (git) | tak |
+| `0021-uwierzytelnianie-klientow-web.md` | ADR-0021. Uwierzytelnianie aplikacji web: BFF z proxy JMAP | zespół (git) | tak |
 | `0022-samoobsluga-skrzynek.md` | ADR-0022: Samoobsługowe zakładanie skrzynek (Account Center) | zespół (git) | tak |
 | `0023-konta-zewnetrzne.md` | ADR-0023: Konta pocztowe innych dostawców (IMAP/SMTP) | zespół (git) | tak |
-| `0024-posrednik-modeli-asystenta.md` | ADR-0024: Uwierzytelnianie asystenta i treść poczty jako dane (pośrednik modeli zastąpiony przez ADR-0073) | zespół (git) | tak |
+| `0024-proxy-modeli-asystenta.md` | ADR-0024: Uwierzytelnianie asystenta i treść poczty jako dane (proxy modeli zastąpione przez ADR-0073) | zespół (git) | tak |
 | `0025-panel-administratora-rbac.md` | ADR-0025: Panel administratora — role portalu i wykonywanie operacji | zespół (git) | tak |
 | `0026-wdrozenie-compose.md` | ADR-0026: Wdrożenie jednohostowe w Docker Compose | zespół (git) | tak |
 | `0027-obserwowalnosc.md` | ADR-0027: Obserwowalność — metryki, logi i ślady | zespół (git) | tak |
@@ -67,13 +67,13 @@ Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 | `0062-replika-kolekcji-i-synchronizacja-przyrostowa.md` | ADR-0062: Replika kolekcji i synchronizacja przyrostowa modułów | zespół (git) | tak |
 | `0063-katalog-osob-przez-jmap-principals.md` | ADR-0063: Katalog osób, sale i dostępność przez JMAP Principals | zespół (git) | tak |
 | `0070-konta-zewnetrzne-w-plaszczyznie-sterowania.md` | ADR-0070: Konta zewnętrzne obsługuje serwer, w tym webmail | zespół (git) | tak |
-| `0071-asystent-nexusa-jako-dostawca-asystenta.md` | ADR-0071 (zastąpiony przez ADR-0073): Asystent korzysta z asystenta Nexusa, pośrednik modeli zostaje dla trybu lokalnego | zespół (git) | tak |
+| `0071-asystent-nexusa-jako-dostawca-asystenta.md` | ADR-0071 (zastąpiony przez ADR-0073): Asystent korzysta z asystenta Nexusa, proxy modeli zostaje dla trybu lokalnego | zespół (git) | tak |
 | `0072-tryb-lokalny-asystenta-i-zadania-asystenta.md` | ADR-0072 (tryb lokalny zastąpiony przez ADR-0073): zadania kalendarza i produktywności | zespół (git) | tak |
 | `0073-asystent-wylacznie-przez-asystenta-nexusa.md` | ADR-0073: Asystent wyłącznie przez asystenta Nexusa, bez nazwy „Copilot” (decyzja właściciela 11.10.2026) | zespół (git) | tak |
-| `0074-posrednik-powiadomien-push.md` | ADR-0074: Pośrednik powiadomień push w płaszczyźnie sterowania (JMAP push, FCM, APNs, bez treści) | zespół (git) | tak |
+| `0074-broker-powiadomien-push.md` | ADR-0074: Broker powiadomień push w płaszczyźnie sterowania (JMAP push, FCM, APNs, bez treści) | zespół (git) | tak |
 | `0075-katalogi-tekstow-aplikacji.md` | ADR-0075 (zastąpiona przez ADR-0088): Katalogi tekstów — własne w web i panelach, wspólny pakiet `@nexus-mail/i18n` w aplikacjach natywnych | zespół (git) | tak |
 | `0076-poswiadczenie-stron-rezerwacji.md` | ADR-0076: Poświadczenie stron rezerwacji niezależne od sesji właściciela (zmienia ADR-0061) | zespół (git) | tak |
-| `0077-posrednik-obrazow-i-kalendarzy.md` | ADR-0077: Pośrednik obrazów zdalnych i kalendarzy publikowanych dla klientów natywnych | zespół (git) | tak |
+| `0077-proxy-obrazow-i-kalendarzy.md` | ADR-0077: Proxy obrazów zdalnych i kalendarzy publikowanych dla klientów natywnych | zespół (git) | tak |
 | `0078-katalog-kluczy-openpgp.md` | ADR-0078: Katalog kluczy OpenPGP (Web Key Directory) w płaszczyźnie sterowania | zespół (git) | tak |
 | `0079-trasa-aktualizacji-desktopu.md` | ADR-0079: Trasa aktualizacji aplikacji desktop | zespół (git) | tak |
 | `0080-odstepstwa-od-struktury-zlecenia.md` | ADR-0080: Odstępstwa od struktury zlecenia: jedno repozytorium i serwer Caddy | zespół (git) | tak |
@@ -82,7 +82,7 @@ Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 | `0083-dane-i-strategia-tls-wysylki.md` | ADR-0083: Rekord DANE hosta poczty i strategia TLS przy wysyłce | zespół (git) | tak |
 | `0084-edytor-html-i-kolejka-wysylania-w-desktopie.md` | ADR-0084: Edytor HTML i kolejka wysyłania w oknie wiadomości desktopu | zespół (git) | tak |
 | `0085-asystent-w-klientach-natywnych.md` | ADR-0085: Asystent w klientach natywnych — wspólna sesja, wspólny gospodarz zadań | zespół (git) | tak |
-| `0086-posrednik-serwera-w-klientach-natywnych.md` | ADR-0086: Klienci natywni czytają obrazy zdalne i kalendarze z adresu przez pośrednika serwera | zespół (git) | tak |
+| `0086-proxy-serwera-w-klientach-natywnych.md` | ADR-0086: Klienci natywni czytają obrazy zdalne i kalendarze z adresu przez proxy serwera | zespół (git) | tak |
 | `0087-wspolna-logika-modulow-w-client-core.md` | ADR-0087: Wspólna logika modułów w client-core; webmail zależy od client-core | zespół (git) | tak |
 | `0088-wspolna-logika-tekstow-paneli.md` | ADR-0088: Wspólna logika tekstów w Account Center i panelu administratora | zespół (git) | tak |
 | `0089-znak-nexus-mail-wybor.md` | ADR-0089: Znak Nexus Mail — „Wysyłka” w palecie „Głębia” (przyjęta, następca ADR-0013) | zespół (git) | tak |

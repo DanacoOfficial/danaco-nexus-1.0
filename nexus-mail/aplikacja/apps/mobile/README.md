@@ -81,7 +81,7 @@ Stan opisują ścieżki w kodzie; funkcje zależne od serwera, których nie spra
 - Przypomnienia wydarzeń i zadań: telefon planuje w systemie (do 50 na tydzień naprzód, `src/push/reminders.ts`, `src/components/reminder-sync.tsx`), więc
   przychodzą także przy zamkniętej aplikacji, o ile powiadomienia są włączone; sprawdzenie na urządzeniu — w rejestrze blokad.
 - Pasek „Brak połączenia” jest na każdym ekranie modułu (`src/components/connection-notice.tsx`).
-- Obrazy zdalne po zgodzie i kalendarze z adresu idą przez pośrednika serwera (`client-core/src/server-proxy.ts`, ADR-0077,
+- Obrazy zdalne po zgodzie i kalendarze z adresu idą przez proxy serwera (`client-core/src/server-proxy.ts`, ADR-0077,
   ADR-0086); bez wdrożonych tras kalendarz zostaje przy ostatniej pobranej kopii.
 - Kalendarz (widoki dnia, tygodnia, miesiąca i agendy, wiele kalendarzy z nazwą i kolorem, subskrypcje kalendarzy z internetu (`client-core/src/calendar-feeds.ts`), powtarzanie z zakresem serii, goście, sale, wolne
   terminy, udostępnianie, ICS), zadania, kontakty (karta, grupy, katalog, vCard i CSV, duplikaty) i notatki (foldery, etykiety,

@@ -55,7 +55,7 @@ Oznaczenia: **W** — wdrożone i przetestowane, **P** — planowane, **R** — 
 | S | kradzież sesji, podszycie się pod stronę | ciasteczko `__Host-`, HttpOnly, Secure, SameSite=Lax; sesja po stronie serwera, szyfrowana AES-256-GCM z pełnym znacznikiem (W, [ADR-0021](../adr/0021-uwierzytelnianie-klientow-web.md)); PKCE, `state` i `nonce` (W) |
 | T | CSRF zmieniający dane | `x-requested-with: nexus` i zgodny `Origin` dla każdej zmiany stanu (W, `crossSiteRejected`) |
 | R | zaprzeczenie działań administratora | audyt w płaszczyźnie sterowania i admin-api, także odmów (W, [ADR-0025](../adr/0025-panel-administratora-rbac.md)) |
-| I | wyciek tokenów do JavaScriptu, XSS z treści poczty | tokeny tylko na serwerze (W); HTML poczty: DOMPurify, ramka w piaskownicy z CSP, pośrednik obrazów (W, [ADR-0020](../adr/0020-renderowanie-html.md)); CSP z nonce i `strict-dynamic` (W) |
+| I | wyciek tokenów do JavaScriptu, XSS z treści poczty | tokeny tylko na serwerze (W); HTML poczty: DOMPurify, ramka w piaskownicy z CSP, proxy obrazów (W, [ADR-0020](../adr/0020-renderowanie-html.md)); CSP z nonce i `strict-dynamic` (W) |
 | D | zalew żądań | limity płaszczyzny sterowania, admin-api, BFF i asystenta (W, [ADR-0081](../adr/0081-limity-tempa-zadan-i-adres-klienta.md)); limity na brzegu w Caddy (P) |
 | E | eskalacja w portalu | macierz RBAC z testem wszystkich par, organizacja celu z danych celu, test end-to-end odmowy (W, [ADR-0025](../adr/0025-panel-administratora-rbac.md)) |
 

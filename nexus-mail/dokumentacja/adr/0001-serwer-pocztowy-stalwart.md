@@ -18,7 +18,7 @@ i zgodności). Na hoście `danaco-nexus` działa już produkcyjnie Stalwart 0.16
 
 | Kryterium | Stalwart 0.16.24 | Postfix + Dovecot + Rspamd + ClamAV (+ Radicale) |
 |---|---|---|
-| JMAP Mail / WebSocket push | tak (RFC 8621, 8887) | brak — wymagany trzeci serwer (np. Cyrus) albo własny pośrednik |
+| JMAP Mail / WebSocket push | tak (RFC 8621, 8887) | brak — wymagany trzeci serwer (np. Cyrus) albo własne proxy |
 | JMAP Calendars / Contacts / FileNode | tak (draft-ietf-jmap-calendars, RFC 9610, filenode) | brak |
 | CalDAV / CardDAV | wbudowane, RFC 6638 scheduling | osobny serwer (Radicale/SOGo), osobne konta |
 | Sieve, ManageSieve, vacation | tak, wszystkie zarejestrowane rozszerzenia | Pigeonhole — tak |

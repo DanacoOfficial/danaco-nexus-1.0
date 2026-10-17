@@ -105,7 +105,7 @@ cp compose/.env.example compose/.env && $EDITOR compose/.env
 docker compose -f compose/compose.yaml up -d --wait
 ```
 
-`--wait` kończy się, gdy wszystkie usługi są zdrowe. Monitoring: `-f compose/compose.observability.yaml`; asystent (pośrednik do asystenta Nexusa):
+`--wait` kończy się, gdy wszystkie usługi są zdrowe. Monitoring: `-f compose/compose.observability.yaml`; asystent (proxy do asystenta Nexusa):
 `-f compose/compose.assistant.yaml`.
 
 Weryfikacja:

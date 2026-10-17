@@ -21,7 +21,7 @@ Jednostka `danaco-nexus-mail@` i zespół Nexus Mail.
 | `.env.example` | wzór zmiennych środowiskowych bez sekretów | zespół (git) | tak |
 | `compose.assistant.yaml` | asystent (wyłącznie asystent Nexusa, [ADR-0073](../../dokumentacja/adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md)): `docker compose -f compose.yaml -f compose.assistant.yaml up -d` | zespół (git) | tak |
 | `compose.external-accounts.yaml` | konta u innych dostawców ([ADR-0070](../../dokumentacja/adr/0070-konta-zewnetrzne-w-plaszczyznie-sterowania.md)): klucz nadrzędny poświadczeń i aplikacje OAuth zarejestrowane u Google i Microsoft; bez tego pliku funkcja jest wyłączona | zespół (git) | tak |
-| `compose.push.yaml` | pośrednik powiadomień push ([ADR-0074](../../dokumentacja/adr/0074-posrednik-powiadomien-push.md)): ścieżki sekretów FCM i APNs; włączają ją pliki `fcm_service_account` i `apns_key` w sekretach etapu | zespół (git) | tak |
+| `compose.push.yaml` | broker powiadomień push ([ADR-0074](../../dokumentacja/adr/0074-broker-powiadomien-push.md)): ścieżki sekretów FCM i APNs; włączają ją pliki `fcm_service_account` i `apns_key` w sekretach etapu | zespół (git) | tak |
 | `compose.host-assistant.yaml` | asystent w etapie na danaco-nexus ([ADR-0073](../../dokumentacja/adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md)): pyta asystenta Nexusa tokenem osoby | zespół (git) | tak |
 | `compose.dev.yaml` | nakładka deweloperska: bez portów publicznych, wszystko na 127.0.0.1 według tabeli portów w `CLAUDE.md` | zespół (git) | tak |
 | `compose.host-mail.yaml` | Nexus Mail obok serwera poczty hosta (danaco-nexus: jednostka Stalwarta `danaco-poczta`, [ADR-0032](../../dokumentacja/adr/0032-jeden-adres-i-serwer-poczty-hosta.md)) | zespół (git) | tak |
