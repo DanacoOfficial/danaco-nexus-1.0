@@ -2504,7 +2504,7 @@ def test_webhook_osierocone_przyjete_przetwarza_ponowienie(client: TestClient, s
 
 
 @pytest.mark.parametrize("baza", ["sqlite", "postgres"])
-async def test_webhook_rownolegle_doreczenia_jedno_wykonanie(  # bramka: wydmuszka-ok — tylko z PG
+async def test_webhook_rownolegle_doreczenia_jedno_wykonanie(  # kontrola: wydmuszka-ok — tylko z PG
     settings: Settings, monkeypatch: pytest.MonkeyPatch, baza: str
 ) -> None:
     """Dwa doręczenia naraz (Stripe ponawia, zanim pierwsze się skończyło): zdarzenie przetwarza

@@ -6,7 +6,7 @@ Testy pytest usługi Nexus Home.
 
 ## Kto korzysta
 
-Zespół Nexus Home (programiści i agenci) oraz bramka wydań Nexus Home.
+Zespół Nexus Home (programiści i agenci) oraz kontrola wydań Nexus Home.
 
 ## Wykaz
 

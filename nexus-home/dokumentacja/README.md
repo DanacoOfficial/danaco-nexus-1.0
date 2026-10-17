@@ -6,7 +6,7 @@ Dokumentacja Nexus Home zgodna z kodem gałęzi `main` i z rejestrem decyzji wł
 
 ## Kto korzysta
 
-Zespół Nexus Home, wykonawcy innych części platformy (integracja aplikacji), administrator (runbook), bramka wydań.
+Zespół Nexus Home, wykonawcy innych części platformy (integracja aplikacji), administrator (runbook), kontrola wydań.
 
 ## Wykaz
 

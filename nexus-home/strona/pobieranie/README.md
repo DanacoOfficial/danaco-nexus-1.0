@@ -2,7 +2,7 @@
 
 ## Cel
 
-Wykaz pobrań Nexus One dla strony produktu `/nexus-one` (wersje, sumy SHA-256, adresy, zmiany). Leży poza `/nexus-one/*`, bo brama przedsionka odpowiada tam 404.
+Wykaz pobrań Nexus One dla strony produktu `/nexus-one` (wersje, sumy SHA-256, adresy, zmiany). Leży poza `/nexus-one/*`, bo serwer Caddy przedsionka odpowiada tam 404.
 
 ## Kto korzysta
 

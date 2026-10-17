@@ -1,7 +1,8 @@
 """Administracja Home: zestawienie lejka dla administratorów platformy.
 
-Trasy leżą pod ``/api/konto/administracja``, bo brama przekazuje do Nexus Home tylko ``/api/konto``. Dostęp ma
-zalogowane konto z adresem z ``NEXUS_HOME_ADMINISTRATORZY``; przy pustej liście panel jest wyłączony (404).
+Trasy leżą pod ``/api/konto/administracja``, bo serwer Caddy przekazuje do Nexus Home tylko
+``/api/konto``. Dostęp ma zalogowane konto z adresem z ``NEXUS_HOME_ADMINISTRATORZY``; przy pustej
+liście panel jest wyłączony (404).
 """
 
 from __future__ import annotations

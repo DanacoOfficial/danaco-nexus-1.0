@@ -139,7 +139,7 @@ Home wysyła aplikacjom dwa zdarzenia (umowa `konta`, webhook `zdarzeniaKonta`, 
 Wysyłka: `POST <adres wewnętrzny aplikacji><ścieżka>` z nagłówkiem `X-Nexus-Sekret` i treścią
 `{"id", "zdarzenie", "sub", "czas", "plan_docelowy"?, "limity"?}`. Ścieżka to
 `/api/wewnetrzne/zdarzenia-konta` w Nexusie i `/wewnetrzne/zdarzenia-konta` w Sync oraz Nexus Mail;
-brama publiczna tych tras nie wystawia. Każda aplikacja ma osobny sekret odbioru
+publiczny serwer Caddy tych tras nie wystawia. Każda aplikacja ma osobny sekret odbioru
 (`NEXUS_HOME_ZDARZENIA_{NEXUS,SYNC,MAIL}_SEKRET_PLIK`), a `id` zdarzenia jest ten sam przy każdej próbie,
 więc przetwarzanie musi być idempotentne.
 

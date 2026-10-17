@@ -1,10 +1,10 @@
-# Brama testowa: strona jako pliki statyczne, /api i /oauth do zaplecza, jak na serwerze produkcyjnym.
+# Testowy serwer Caddy: strona jako pliki statyczne, /api i /oauth do zaplecza, jak na serwerze produkcyjnym.
 {
 	admin off
 	auto_https off
 }
 
-:{$E2E_PORT_BRAMY} {
+:{$E2E_PORT_CADDY} {
 	bind 127.0.0.1
 
 	@zaplecze path /api/* /oauth/*
@@ -12,7 +12,7 @@
 		reverse_proxy 127.0.0.1:{$E2E_PORT_API}
 	}
 
-	# Skrypt pomiaru czasu na stronie serwuje na serwerze brama z usługi danaco-diagnostic, nie strona/;
+	# Skrypt pomiaru czasu na stronie podaje na serwerze Caddy z usługi danaco-diagnostic, nie strona/;
 	# tu pusty skrypt, żeby jego brak nie był błędem konsoli w każdym scenariuszu.
 	handle /_o.js {
 		header Content-Type "text/javascript; charset=utf-8"

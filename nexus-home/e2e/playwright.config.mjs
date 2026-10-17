@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT_BRAMY = process.env.E2E_PORT_BRAMY || "19100";
+const PORT_CADDY = process.env.E2E_PORT_CADDY || "19100";
 const PORT_API = process.env.E2E_PORT_API || "19101";
 const PORT_SMTP = process.env.E2E_PORT_SMTP || "19103";
 const PORT_POCZTY = process.env.E2E_PORT_POCZTY || "19104";
@@ -8,7 +8,7 @@ const PORT_POCZTY = process.env.E2E_PORT_POCZTY || "19104";
 const ADRES_APLIKACJI = `http://localhost:${process.env.E2E_PORT_APLIKACJI || "19102"}`;
 const DANE = process.env.E2E_DANE;
 if (!DANE) throw new Error("Uruchom testy przez e2e/uruchom.sh (ustawia katalog danych E2E_DANE).");
-const BAZA = `http://127.0.0.1:${PORT_BRAMY}`;
+const BAZA = `http://127.0.0.1:${PORT_CADDY}`;
 
 export default defineConfig({
   testDir: "./tests",
@@ -56,7 +56,7 @@ export default defineConfig({
       url: `${BAZA}/zaloguj`,
       reuseExistingServer: false,
       env: {
-        E2E_PORT_BRAMY: PORT_BRAMY,
+        E2E_PORT_CADDY: PORT_CADDY,
         E2E_PORT_API: PORT_API,
         E2E_STRONA: new URL("../strona", import.meta.url).pathname,
         XDG_DATA_HOME: `${DANE}/caddy`,

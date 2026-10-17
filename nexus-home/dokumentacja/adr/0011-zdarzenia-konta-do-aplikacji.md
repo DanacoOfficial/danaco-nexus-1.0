@@ -12,7 +12,7 @@ Usunięcie konta i koniec zachowania danych po braku opłaty muszą dojść do N
 
 | Nr | Decyzja | Uzasadnienie |
 |---|---|---|
-| 1 | Home wysyła `POST <adres wewnętrzny aplikacji>/wewnetrzne/zdarzenia-konta` (Nexus: `/api/wewnetrzne/zdarzenia-konta`; adresy: `NEXUS_HOME_NEXUS_URL`, `…_SYNC_URL`, `…_MAIL_URL` — pętla zwrotna, bo brama publiczna tych tras nie wystawia) z nagłówkiem `X-Nexus-Sekret` (osobny sekret aplikacji, pliki `NEXUS_HOME_ZDARZENIA_{NEXUS,SYNC,MAIL}_SEKRET_PLIK`) i treścią `{id, zdarzenie, sub, czas, plan_docelowy?, limity?}` | umowa `konta` |
+| 1 | Home wysyła `POST <adres wewnętrzny aplikacji>/wewnetrzne/zdarzenia-konta` (Nexus: `/api/wewnetrzne/zdarzenia-konta`; adresy: `NEXUS_HOME_NEXUS_URL`, `…_SYNC_URL`, `…_MAIL_URL` — pętla zwrotna, bo publiczny serwer Caddy tych tras nie wystawia) z nagłówkiem `X-Nexus-Sekret` (osobny sekret aplikacji, pliki `NEXUS_HOME_ZDARZENIA_{NEXUS,SYNC,MAIL}_SEKRET_PLIK`) i treścią `{id, zdarzenie, sub, czas, plan_docelowy?, limity?}` | umowa `konta` |
 | 2 | Zdarzenia: `konto_usuniete` (Nexus, Mail) i `dane_ponad_plan_do_usuniecia` (Nexus, Sync, Mail); dla Sync wykonaniem `konto_usuniete` zostaje `POST /wewnetrzne/konta/{sub}/usun` (`sync_usuwanie`, ADR-poprzednie) | umowa `sync` |
 | 3 | Wpis zdarzenia powstaje w tej samej transakcji co zdarzenie konta (tabela `zdarzenia_aplikacji`, bez klucza obcego do konta); `id` wpisu jest `id` zdarzenia i nie zmienia się przy ponowieniach | idempotencja po stronie aplikacji |
 | 4 | Odpowiedź 200/202/204 kończy wpis; każda inna i błąd połączenia to ponowienie po 1, 10 i 60 minutach, potem co godzinę do skutku; po 20 próbach dziennik dostaje błąd, a `nexus-home-cli zdarzenia-aplikacji kontrola` (kod 1) i `nexus-home-cli kontrola` zgłaszają zaległość (ponad 48 godzin) | usunięcie danych jest obowiązkiem |
@@ -28,5 +28,5 @@ Usunięcie konta i koniec zachowania danych po braku opłaty muszą dojść do N
 
 ## Konsekwencje
 
-- Aplikacje muszą wystawić `/wewnetrzne/zdarzenia-konta` (brama nie wystawia jej na zewnątrz) i odpowiadać 200 po wykonaniu; zmiana nazw w umowie wymaga zmiany w `zdarzenia_aplikacji.py`.
+- Aplikacje muszą wystawić `/wewnetrzne/zdarzenia-konta` (serwer Caddy nie wystawia jej na zewnątrz) i odpowiadać 200 po wykonaniu; zmiana nazw w umowie wymaga zmiany w `zdarzenia_aplikacji.py`.
 - Tabela zachowuje wykonane wpisy 30 dni (bez danych osobowych poza `sub`).

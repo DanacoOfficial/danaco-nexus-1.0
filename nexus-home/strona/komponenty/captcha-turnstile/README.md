@@ -16,7 +16,7 @@ zaplecza (`nexus_home/captcha.py`).
 | `captcha-turnstile.css` | reguły z przedrostkiem `captcha-turnstile-` | ręcznie | tak |
 
 ## Punkty styku
-Skrypt widżetu pochodzi z `https://challenges.cloudflare.com`; nagłówek Content-Security-Policy bramy musi go dopuszczać
+Skrypt widżetu pochodzi z `https://challenges.cloudflare.com`; nagłówek Content-Security-Policy serwera Caddy musi go dopuszczać
 w `script-src`, `frame-src` i `connect-src`, gdy captcha jest włączona.
 
 ## Sprzątanie

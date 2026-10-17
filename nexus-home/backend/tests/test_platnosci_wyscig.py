@@ -311,7 +311,7 @@ async def _roznice(database: Database, oczekiwany: dict[str, Any]) -> dict[str, 
 
 
 @pytest.mark.parametrize("scenariusz", SCENARIUSZE, ids=NAZWY)
-async def test_rownolegle_zapisy_subskrypcji_nie_gubia_stanu(  # bramka: wydmuszka-ok — część na PG
+async def test_rownolegle_zapisy_subskrypcji_nie_gubia_stanu(  # kontrola: wydmuszka-ok — część na PG
     baza: tuple[str, Database], scenariusz: Scenariusz, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A czyta wiersz i czeka, aż B skończy; stan po obu zapisach to stan z obu, nie tylko z A."""
@@ -347,7 +347,7 @@ async def test_rownolegle_zapisy_subskrypcji_nie_gubia_stanu(  # bramka: wydmusz
     reason="Pomiar wyścigu: ustaw NEXUS_HOME_TEST_WYSCIG_PRZEBIEGI i NEXUS_HOME_TEST_POSTGRES_URL",
 )
 @pytest.mark.parametrize("scenariusz", SCENARIUSZE, ids=NAZWY)
-async def test_pomiar_wyscigu_bez_wstrzymania(  # bramka: wydmuszka-ok — pomiar ręczny, tylko PG
+async def test_pomiar_wyscigu_bez_wstrzymania(  # kontrola: wydmuszka-ok — pomiar ręczny, tylko PG
     baza: tuple[str, Database], scenariusz: Scenariusz
 ) -> None:
     """Oba zapisy naraz, z losowym przesunięciem startu do 4 ms; liczy przebiegi, w których zginął stan."""

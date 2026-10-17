@@ -2,7 +2,7 @@
 
 ## Cel
 
-Haki budowy wydania Nexus Home dla wspólnych skryptów `repozytorium/wydania` (bramka, skład artefaktu, parametry etapu). Opis wdrożenia: `deploy/wdrozenie.md`.
+Haki budowy wydania Nexus Home dla wspólnych skryptów `repozytorium/wydania` (kontrola, skład artefaktu, parametry etapu). Opis wdrożenia: `deploy/wdrozenie.md`.
 
 ## Kto korzysta
 
@@ -13,7 +13,7 @@ Skrypty `zbuduj.sh nexus-home`, `wypchnij.sh`, `cofnij.sh` i `dym.sh` repozytori
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `aplikacja.sh` | funkcje haków: bramka, budowa, skład artefaktu, przedsionek; plik tylko definiuje funkcje | zespół (git) | tak |
+| `aplikacja.sh` | funkcje haków: kontrola, budowa, skład artefaktu, przedsionek; plik tylko definiuje funkcje | zespół (git) | tak |
 
 ## Sprzątanie
 

@@ -134,7 +134,7 @@ Szablony wskazują `{{ zasoby }}/…`, czyli `{adres witryny}/marka/e-mail/v1/�
 strona Home. W grafikach występują tylko zatwierdzone znaki Nexusa. Katalog jest wersjonowany: zmiana
 znaku to nowy katalog `v2`, bo wysłane wiadomości nadal wskazują `v1`.
 
-Brama (`platforma/caddy/danaco-nexus-home.caddy`) przekazuje dziś `/marka/e-mail/*` do aplikacji Nexus.
+Serwer Caddy (`platforma/caddy/danaco-nexus-home.caddy`) przekazuje dziś `/marka/e-mail/*` do aplikacji Nexus.
 Po wydaniu strony z tym katalogiem trzeba usunąć `/marka/e-mail/*` z `@zgodnosc_aplikacji` (zostawić
 nagłówki `@marka_email`), wtedy pliki podaje Home.
 

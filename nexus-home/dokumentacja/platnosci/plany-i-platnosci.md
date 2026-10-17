@@ -330,7 +330,7 @@ startem API.
 
 ```bash
 cd backend && UV_PROJECT_ENVIRONMENT=../.venv uv sync --extra test
-bramka . --json
+danaco-quality-check . --json
 ```
 
 Testy nie łączą się z siecią: `AtrapaStripe` zastępuje klienta Stripe, `httpx.MockTransport` —

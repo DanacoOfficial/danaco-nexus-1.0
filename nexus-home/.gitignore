@@ -21,7 +21,7 @@ logs/
 # Robocze drzewa git (worktree)
 .tmp/
 
-# Stan bramki jakości (testmon, blokada)
+# Stan kontroli jakości (testmon, blokada)
 .logs/
 
 # --- G10 (wzorzec template-monorepo) — reguły dopisane do istniejących; kontrola: `git ls-files -ci --exclude-standard` = 0 ---
