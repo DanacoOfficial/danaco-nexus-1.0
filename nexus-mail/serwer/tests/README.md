@@ -7,7 +7,7 @@ Testy integracyjne serwera poczty na stosie lokalnym (`../scripts/dev-stack.sh u
 
 ## Kto korzysta
 
-Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
+Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 
 ## Wykaz
 

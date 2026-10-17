@@ -47,7 +47,7 @@ uwierzytelnienia, `EHLO relay-test.example.net`; obsługiwana domena lokalna: `e
 | „percent hack” | `victim%example.org@example.edu` | `550 5.1.2 Mailbox does not exist.` |
 | trasa źródłowa (RFC 5321 §4.1.2) | `@example.edu:victim@example.org` | `550 5.1.2 Relay not allowed.` |
 
-Wynik: brak open relay — bramka bezpieczeństwa w tym punkcie spełniona. Test do powtórzenia na hoście produkcyjnym
+Wynik: brak open relay — kontrola bezpieczeństwa w tym punkcie spełniona. Test do powtórzenia na hoście produkcyjnym
 (port 25) po wdrożeniu ([wdrożenie](../../deployment.md)).
 
 ---

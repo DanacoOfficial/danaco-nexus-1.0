@@ -18,7 +18,7 @@ i zgodności). Na hoście `danaco-nexus` działa już produkcyjnie Stalwart 0.16
 
 | Kryterium | Stalwart 0.16.24 | Postfix + Dovecot + Rspamd + ClamAV (+ Radicale) |
 |---|---|---|
-| JMAP Mail / WebSocket push | tak (RFC 8621, 8887) | brak — wymagany trzeci serwer (np. Cyrus) albo własna brama |
+| JMAP Mail / WebSocket push | tak (RFC 8621, 8887) | brak — wymagany trzeci serwer (np. Cyrus) albo własny pośrednik |
 | JMAP Calendars / Contacts / FileNode | tak (draft-ietf-jmap-calendars, RFC 9610, filenode) | brak |
 | CalDAV / CardDAV | wbudowane, RFC 6638 scheduling | osobny serwer (Radicale/SOGo), osobne konta |
 | Sieve, ManageSieve, vacation | tak, wszystkie zarejestrowane rozszerzenia | Pigeonhole — tak |
@@ -52,5 +52,5 @@ wyłącznie przez API JMAP `x:*` i deklaratywny plan NDJSON (`stalwart-cli apply
 - Jeden proces pocztowy: mniejsza powierzchnia konfiguracji, ale awaria procesu gasi wszystkie
   protokoły — kompensuje to nadzór systemd/Kubernetes, kontrole zdrowia i plan DR (ADR-0016, F15).
 - Aktualizacje Stalwarta tylko świadomą decyzją po lekturze `UPGRADING` (konfiguracja zmienia się
-  między wydaniami pobocznymi); testy integracyjne F4 są bramką aktualizacji.
+  między wydaniami pobocznymi); testy integracyjne F4 są kontrolą aktualizacji.
 - Zależność od SEL w przyszłości (np. wielodzierżawność natywna) to decyzja zakupowa, nie techniczna.

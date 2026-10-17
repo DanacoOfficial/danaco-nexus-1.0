@@ -6,7 +6,7 @@ Scenariusze Playwright na żywym stosie: Nexus Home, serwer poczty (Stalwart), p
 
 ## Kto korzysta
 
-Programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail (ADR-0038, decyzja 47: bez GitHub Actions).
+Programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail (ADR-0038, decyzja 47: bez GitHub Actions).
 
 ## Wykaz
 
@@ -16,7 +16,7 @@ Programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail (ADR-0038, decyzj
 | `stack.sh` | uruchomienie i zatrzymanie stosu (`up`, `down`); zapisuje `.run/e2e/e2e.env`; ustawia domenę kont Home (`E2E_ACCOUNT_DOMAIN`), osobne tokeny Home do trasy skrzynki i zdarzeń, konto właściciela platformy | zespół (git) | tak |
 | `accounts.ts` | `createUser`: konto przez rejestrację Home z polem `nazwa` (adres jest loginem i skrzynką); `signInAtHome`: formularz logowania Home | zespół (git) | tak |
 | `nexus-assistant-double.mjs` | atrapa API asystenta Nexusa (prawdziwe działa tylko na produkcji) | zespół (git) | tak |
-| `rejestracja-home.spec.ts` | rejestracja w Nexus Home z webmaila → logowanie → wysyłka i odbiór (bramka F6) | zespół (git) | tak |
+| `rejestracja-home.spec.ts` | rejestracja w Nexus Home z webmaila → logowanie → wysyłka i odbiór (kontrola F6) | zespół (git) | tak |
 | `webmail.spec.ts` | logowanie, wysyłka do siebie, czytnik, wyszukiwanie, cofnięcie, wylogowanie | zespół (git) | tak |
 | `attachments.spec.ts`, `threads.spec.ts`, `latency.spec.ts` | załączniki, wątki odpowiedzi, opóźnienie dostarczenia | zespół (git) | tak |
 | `calendar.spec.ts`, `contacts.spec.ts`, `notes.spec.ts`, `invitations.spec.ts` | kalendarz i zadania, kontakty, notatki, zaproszenia | zespół (git) | tak |

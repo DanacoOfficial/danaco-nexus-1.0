@@ -28,6 +28,6 @@ Obrazy wskazywane tagami zmieniają treść bez zmiany nazwy.
 
 ## Konsekwencje
 
-- Skróty zapisano według stanu z 11.10.2026; ich bieżącą zgodność z rejestrem obrazów potwierdza bramka wydania przy budowie.
+- Skróty zapisano według stanu z 11.10.2026; ich bieżącą zgodność z rejestrem obrazów potwierdza kontrola wydania przy budowie.
 - Domyślny adres Valkey w `aplikacja/tests/e2e/stack.sh` nie ma hasła: stos E2E z tym Valkey wymaga hasła w `E2E_VALKEY_URL` (zakres klientów).
 - Nowe sekrety etapu: `valkey_password`, `web_valkey_url`, `center_valkey_url`, `admin_valkey_url` (`infrastruktura/deploy/stos/README.md`).

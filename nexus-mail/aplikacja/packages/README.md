@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Pakiety klienckie |
 | **Klasa dokumentu** | Nawigacja |
-| **Odbiorcy** | deweloper aplikacji Nexus Mail, agent budujący klientów, bramka wydań Nexus Mail |
+| **Odbiorcy** | deweloper aplikacji Nexus Mail, agent budujący klientów, kontrola wydań Nexus Mail |
 | **Przeznaczenie** | Wymienia pakiety wspólne aplikacji klienckich, aby deweloper znalazł pakiet i jego opis. |
 | **Zakres** | wykaz pakietów w katalogu `aplikacja/packages/`, zasady sprzątania katalogu |
 | **Poza zakresem** | opis działania pakietu (README każdego pakietu), aplikacje klienckie ([Aplikacje klienckie](../apps/README.md)) |
@@ -44,7 +44,7 @@ Pakiety wspólne aplikacji klienckich Nexus Mail.
 
 ## 2. Kto korzysta
 
-Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
+Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 
 ---
 

@@ -39,7 +39,7 @@
 
 ## 1. Dokumenty API usług
 
-Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność z kodem sprawdza lokalna bramka wydań (`zbuduj.sh nexus-mail`).
+Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność z kodem sprawdza lokalna kontrola wydań (`zbuduj.sh nexus-mail`).
 
 | Usługa | Dokument | Pilnowanie zgodności | Uwierzytelnianie |
 |---|---|---|---|
@@ -74,7 +74,7 @@ Pełny wykaz tras: [README serwera](../serwer/README.md) i dokumenty OpenAPI.
 
 ## 3. Trasy usługowe dla Nexus Home
 
-Trasy służą Nexus Home i są osiągalne tylko po pętli zwrotnej hosta; brama platformy ich nie wystawia. Kontrakty: [ADR-0100](adr/0100-skrzynka-osobista-zaklada-home.md),
+Trasy służą Nexus Home i są osiągalne tylko po pętli zwrotnej hosta; serwer Caddy platformy ich nie wystawia. Kontrakty: [ADR-0100](adr/0100-skrzynka-osobista-zaklada-home.md),
 [ADR-0102](adr/0102-usuniecie-konta-home.md), [ADR-0103](adr/0103-dane-ponad-plan-bezplatny.md).
 
 | Trasa | Uwierzytelnianie | Ciało | Odpowiedzi |

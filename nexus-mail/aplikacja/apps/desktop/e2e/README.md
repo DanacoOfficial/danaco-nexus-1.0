@@ -6,7 +6,7 @@ Scenariusze WebdriverIO uruchamiane przez `tauri-driver` na zbudowanej aplikacji
 
 ## Kto korzysta
 
-Programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail. Uruchomienie: `pnpm run build:e2e`, potem `pnpm run test:e2e`. Opis całości testów: [dokumentacja/testy-e2e.md](../../../../dokumentacja/testy-e2e.md).
+Programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail. Uruchomienie: `pnpm run build:e2e`, potem `pnpm run test:e2e`. Opis całości testów: [dokumentacja/testy-e2e.md](../../../../dokumentacja/testy-e2e.md).
 
 ## Wykaz
 

@@ -18,7 +18,7 @@ Ekrany z `../app` i komponenty; programiści i agenci Nexus Mail.
 | `crypto.ts`, `expo-crypto-source.ts` | usługa szyfrowania wiadomości; WebCrypto z `react-native-quick-crypto` i źródło losowości Expo | zespół (git) | tak |
 | `secure-values.ts` | wartości w `expo-secure-store` dzielone na części; klucz urządzenia i klucz kopii lokalnej (ADR-0097, ADR-0099) | zespół (git) | tak |
 | `kv.ts` | mały synchroniczny magazyn klucz–wartość (`expo-sqlite/kv-store`): ustawienia, identyfikator urządzenia, rejestracja powiadomień | zespół (git) | tak |
-| `push-service.ts` | włączanie i wyłączanie powiadomień, rejestracja urządzenia w bramce | zespół (git) | tak |
+| `push-service.ts` | włączanie i wyłączanie powiadomień, rejestracja urządzenia w pośredniku powiadomień | zespół (git) | tak |
 | `ui-context.tsx` | kontekst interfejsu: motyw, język | zespół (git) | tak |
 | `*.test.ts` | testy jednostkowe obok kodu | zespół (git) | tak |
 

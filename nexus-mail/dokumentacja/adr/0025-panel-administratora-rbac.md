@@ -7,7 +7,7 @@
 ## Kontekst
 
 Panel ma obsłużyć administratorów organizacji o różnym zakresie (właściciel, administrator, helpdesk,
-audytor), a bramka F13 wymaga testu braku eskalacji uprawnień. Nexus Accounts zna tylko platformową rolę
+audytor), a kontrola F13 wymaga testu braku eskalacji uprawnień. Nexus Accounts zna tylko platformową rolę
 `admin`, która daje zakresy `accounts:admin` i `mail:admin` bez podziału na organizacje. Płaszczyzna
 sterowania i API administracyjne Accounts nie wiedzą nic o rolach portalu.
 

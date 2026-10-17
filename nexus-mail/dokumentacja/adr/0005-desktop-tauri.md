@@ -28,4 +28,4 @@ Testy E2E desktop: WebDriver (`tauri-driver` + `WebKitWebDriver`) pod `Xvfb`.
 
 ## Konsekwencje
 
-Budowy Windows/macOS na natywnych wykonawcach uruchamia bramka lokalna wydań (ADR-0038), nie CI (`dokumentacja/blokady.md`).
+Budowy Windows/macOS na natywnych wykonawcach uruchamia kontrola lokalna wydań (ADR-0038), nie CI (`dokumentacja/blokady.md`).

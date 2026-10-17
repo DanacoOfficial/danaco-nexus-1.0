@@ -19,7 +19,7 @@
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | deweloper |
 | **Przeznaczenie** | Podaje kroki przygotowania czystej maszyny deweloperskiej do budowy i uruchomienia części Nexus Mail. |
-| **Zakres** | wymagane narzędzia, kolejność budowy i uruchomienia części, środowisko testów na danaco-nexus, odesłania do bramki wydań |
+| **Zakres** | wymagane narzędzia, kolejność budowy i uruchomienia części, środowisko testów na danaco-nexus, odesłania do kontroli wydań |
 | **Poza zakresem** | wdrożenie produkcyjne — [Wdrożenie](deployment.md); testy end-to-end — [Testy end-to-end](testy-e2e.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [Wdrożenie](deployment.md) · [Testy end-to-end](testy-e2e.md) · [Runbook operacyjny](operations.md) |
@@ -71,7 +71,7 @@ i `infrastruktura/`; polecenia wydaje się w katalogu danej części.
 
 Konta użytkowników istnieją wyłącznie w Nexus Home; żadna część nie ma własnego rejestru kont.
 
-Pełna bramka lokalna wydania (testy z progiem pokrycia, `make check`, testy integracyjne, dym Compose): `infrastruktura/deploy/wydania/aplikacja.sh`
+Pełna kontrola lokalna wydania (testy z progiem pokrycia, `make check`, testy integracyjne, dym Compose): `infrastruktura/deploy/wydania/aplikacja.sh`
 wywoływany przez `zbuduj.sh nexus-mail`. Testy end-to-end klientów: [testy end-to-end](testy-e2e.md). Wdrożenie produkcyjne i DNS: [wdrożenie](deployment.md).
 
 

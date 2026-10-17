@@ -6,12 +6,12 @@
 
 ## Kontekst
 
-Aplikacja desktop pyta o aktualizację adres `https://mail.danaco-nexus.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}`; brama
+Aplikacja desktop pyta o aktualizację adres `https://mail.danaco-nexus.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}`; serwer Caddy
 odpowiadała 404 i aplikacja wyłączała sprawdzanie (`dokumentacja/blokady.md`). Aktualizacje podpisuje klucz właściciela (`updater-klucz`).
 
 ## Rozważone warianty
 
-| Kryterium | Statyczne pliki w bramie | Trasa płaszczyzny sterowania z manifestem |
+| Kryterium | Statyczne pliki w konfiguracji serwera Caddy | Trasa płaszczyzny sterowania z manifestem |
 |---|---|---|
 | Odpowiedź zależna od wersji aplikacji (204, gdy aktualna) | wymaga pliku na każdą wersję | tak |
 | Nowa usługa | nie | nie |
@@ -28,6 +28,6 @@ desktopu; trasa ich nie przechowuje ani nie podpisuje.
 ## Konsekwencje
 
 - Do włączenia aktualizacji brakuje wyłącznie klucza podpisu (właściciel) i wgrania `latest.json` oraz pakietów pod adresy z manifestu.
-- Brama produkcyjna musi przekazać `/desktop-releases/*` pod hostem z `tauri.conf.json` do płaszczyzny sterowania (`platforma/caddy`).
-- Host `mail.danaco-nexus.pl` z `tauri.conf.json` jest hostem serwera poczty; adres bramy aplikacji webowej to `poczta.danaco-nexus.pl` (ADR-0032) — host w
+- Produkcyjny serwer Caddy musi przekazać `/desktop-releases/*` pod hostem z `tauri.conf.json` do płaszczyzny sterowania (`platforma/caddy`).
+- Host `mail.danaco-nexus.pl` z `tauri.conf.json` jest hostem serwera poczty; adres serwera Caddy aplikacji webowej to `poczta.danaco-nexus.pl` (ADR-0032) — host w
   konfiguracji aktualizatora do potwierdzenia przez zakres klientów.

@@ -22,7 +22,7 @@ Umowa `umowy/konta` (webhook `zdarzeniaKonta`) każe Home wysłać zdarzenie `ko
 ## Decyzja
 
 1. Odbiornik: `POST /wewnetrzne/zdarzenia-konta`, nagłówek `X-Nexus-Sekret` z listy `HOME_EVENT_SECRETS` (plik `home_event_secret`; osobny od tokenu trasy skrzynki), ciało
-   `{ id (uuid), zdarzenie, sub, czas, plan_docelowy?, limity? }`. Trasy nie wystawia brama. `200 { id, wykonano: true }` po wykonaniu; `401` zły sekret; `422` nieznane zdarzenie lub brak pola;
+   `{ id (uuid), zdarzenie, sub, czas, plan_docelowy?, limity? }`. Trasy nie wystawia serwer Caddy. `200 { id, wykonano: true }` po wykonaniu; `401` zły sekret; `422` nieznane zdarzenie lub brak pola;
    `409 legal-hold` (zostaje skrzynka pod blokadą prawną, reszta konta jest usunięta, Home powtarza; ADR-0110); inny błąd to ponowienie przez Home (po 1, 10, 60 minutach, potem co godzinę).
 2. Idempotencja po `id` wynika ze skutku: powtórzone `konto_usuniete` trafia na konto bez danych i kończy się `200`. Płaszczyzna sterowania nie zapisuje `id` zdarzeń (nie trzyma niczego o usuniętym koncie);
    `id` trafia tylko do dziennika działania.

@@ -89,7 +89,7 @@ Nexus One jednocześnie. Nexus Mail nie ma własnej rejestracji ani własnego za
 | Bezpieczeństwo | OWASP ASVS 5.0 poziom 2; zero znalezisk High i Critical w skanach | [bezpieczeństwo](bezpieczenstwo/README.md) |
 | Prywatność | logi bez treści i danych osobowych; poczta trafia do asystenta Nexusa tylko na żądanie, rozmowa bez zapisu | [ADR-0073](adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md) |
 | Szyfrowanie | szyfrowanie poczty na życzenie osoby (klucz osoby, OpenPGP i S/MIME w klientach); dysk serwera nie jest szyfrowany | [ADR-0082](adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md) |
-| Jakość | pokrycie co najmniej 95 % linii i gałęzi; testy end-to-end na działającym stosie | lokalna bramka wydań ([ADR-0038](adr/0038-bramka-lokalna-zamiast-ci.md)), [testy end-to-end](testy-e2e.md) |
+| Jakość | pokrycie co najmniej 95 % linii i gałęzi; testy end-to-end na działającym stosie | lokalna kontrola wydań ([ADR-0038](adr/0038-kontrola-lokalna-zamiast-ci.md)), [testy end-to-end](testy-e2e.md) |
 | Wydajność | przyjęcie poczty co najmniej 30 wiadomości na sekundę na hoście; 95. percentyl stron poniżej 500 ms | [raport wydajności](wydajnosc/README.md): 39,9 wiadomości na sekundę, 95. percentyl 35 ms |
 | Ciągłość | produkcja bez kopii zapasowych; powrót do poprzedniej wersji aplikacji jednym poleceniem | [powrót wersji i skutki braku kopii](dr.md) |
 | Dostępność cyfrowa | WCAG 2.2 AA: kontrast sprawdzany automatycznie, nawigacja klawiaturą | [system projektowy](system-projektowy/README.md) |

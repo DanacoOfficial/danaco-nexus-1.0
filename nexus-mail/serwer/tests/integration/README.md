@@ -6,7 +6,7 @@ Testy serwera poczty i płaszczyzny sterowania na działającym Stalwarcie (stos
 
 ## Kto korzysta
 
-Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail (`pnpm test:integration`).
+Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail (`pnpm test:integration`).
 
 ## Wykaz
 

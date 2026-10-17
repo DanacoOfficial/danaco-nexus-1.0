@@ -1,4 +1,4 @@
-# Fragment bramy produkcyjnej (danaco-serwer-config, katalog witryn Caddy) dla domen, które klienci hostują
+# Fragment produkcyjnego serwera Caddy (danaco-serwer-config, katalog witryn Caddy) dla domen, które klienci hostują
 # w Nexus Mail: mta-sts.<domena>, autoconfig.<domena>, autodiscover.<domena> i openpgpkey.<domena> (katalog kluczy WKD) wskazują CNAME-em na
 # poczta.danaco-nexus.pl, a odpowiedzi daje płaszczyzna sterowania (port PORT_CONTROL_PLANE etapu).
 #
@@ -10,7 +10,7 @@
 #
 # Certyfikat dla nazwy powstaje przy pierwszym połączeniu, ale tylko wtedy, gdy płaszczyzna sterowania
 # potwierdzi, że nazwa to mta-sts., autoconfig., autodiscover. albo openpgpkey. zweryfikowanej domeny. Nazwa spoza tej
-# listy nie dostaje certyfikatu, więc brama nie zdobywa certyfikatów dla cudzych nazw.
+# listy nie dostaje certyfikatu, więc serwer Caddy nie zdobywa certyfikatów dla cudzych nazw.
 # Nie wdrażać przed uruchomieniem stosu produkcyjnego (adres 127.0.0.1:8913 musi odpowiadać).
 https:// {
 	tls {

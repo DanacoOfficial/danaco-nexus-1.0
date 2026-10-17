@@ -6,7 +6,7 @@ Obrazy Docker serwera Nexus Mail.
 
 ## Kto korzysta
 
-Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
+Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 
 ## Wykaz
 

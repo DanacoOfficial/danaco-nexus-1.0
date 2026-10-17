@@ -46,8 +46,8 @@
 
 ## 1. Przeznaczenie
 
-Serwer poczty Nexus Mail: konfiguracja Stalwarta 0.16.24 (plan NDJSON), lokalny stos deweloperski z bramką integracyjną oraz płaszczyzna sterowania NestJS (`apps/control-plane`).
-Użytkownicy tego katalogu to zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
+Serwer poczty Nexus Mail: konfiguracja Stalwarta 0.16.24 (plan NDJSON), lokalny stos deweloperski z kontrolą integracyjną oraz płaszczyzna sterowania NestJS (`apps/control-plane`).
+Użytkownicy tego katalogu to zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 
 ---
 
@@ -68,7 +68,7 @@ Użytkownicy tego katalogu to zespół Nexus Mail (programiści i agenci) oraz b
 | `packages/mail-connectors` | konektory kont zewnętrznych (IMAP, Gmail, Microsoft 365, Exchange) | zespół (git) | tak |
 | `scripts/` | lokalny stos (`dev-stack.sh`: Stalwart, autorytatywny DNS stref testowych, odbiornik SMTP, ClamAV milter), generator planu hosta | zespół (git) | tak |
 | `stalwart/environments/` | środowiska planu (deweloperskie porty zastępcze, host produkcji) | zespół (git) | tak |
-| `tests/` | testy integracyjne: bramka serwera i płaszczyzna sterowania na działającym Stalwarcie | zespół (git) | tak |
+| `tests/` | testy integracyjne: kontrola serwera i płaszczyzna sterowania na działającym Stalwarcie | zespół (git) | tak |
 | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | zależności i obszar roboczy pnpm | zespół (git) i pnpm | tak |
 | `eslint.config.mjs`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts`, `release-please-config.json` | konfiguracja narzędzi | zespół (git) | tak |
 | `node_modules/`, `dist/`, `.run/` | zawartość zarządzana przez pnpm, kompilator i stos deweloperski | narzędzia | nie |
@@ -93,13 +93,13 @@ jest `sub` konta Home. Błędy mają format RFC 9457 (`application/problem+json`
 | Śledzenie wiadomości | `GET /v1/trace`, `POST /internal/webhooks/stalwart` (podpis HMAC-SHA256 w `X-Signature`) |
 | Organizacje | `GET /v1/organizations`, `PUT /v1/organizations/{id}`, `GET /v1/organizations/{id}/members` (właściciele skrzynek w domenach organizacji) |
 | Konta Nexus Home | `POST /v1/me/mail-token` (token konta na token serwera poczty), `POST /v1/mailboxes/maintenance/sync-accounts` |
-| Trasy dla Nexus Home | `POST /v1/service/accounts/{sub}/mailbox` (token `HOME_SERVICE_TOKENS`; skrzynka `<nazwa>@nexus.mail.pl`, idempotentna; [ADR-0100](../dokumentacja/adr/0100-skrzynka-osobista-zaklada-home.md)), `GET /v1/service/addresses/{nazwa}`, `DELETE /v1/service/accounts/{sub}`, `POST /wewnetrzne/zdarzenia-konta` (`X-Nexus-Sekret`; `konto_usuniete`, `dane_ponad_plan_do_usuniecia`; [ADR-0102](../dokumentacja/adr/0102-usuniecie-konta-home.md), [ADR-0103](../dokumentacja/adr/0103-dane-ponad-plan-bezplatny.md)); wszystkie tylko po pętli zwrotnej, brama ich nie wystawia |
+| Trasy dla Nexus Home | `POST /v1/service/accounts/{sub}/mailbox` (token `HOME_SERVICE_TOKENS`; skrzynka `<nazwa>@nexus.mail.pl`, idempotentna; [ADR-0100](../dokumentacja/adr/0100-skrzynka-osobista-zaklada-home.md)), `GET /v1/service/addresses/{nazwa}`, `DELETE /v1/service/accounts/{sub}`, `POST /wewnetrzne/zdarzenia-konta` (`X-Nexus-Sekret`; `konto_usuniete`, `dane_ponad_plan_do_usuniecia`; [ADR-0102](../dokumentacja/adr/0102-usuniecie-konta-home.md), [ADR-0103](../dokumentacja/adr/0103-dane-ponad-plan-bezplatny.md)); wszystkie tylko po pętli zwrotnej, serwer Caddy ich nie wystawia |
 | Wystawca tokenów | `GET /mail-tokens/.well-known/openid-configuration`, `GET /mail-tokens/jwks`, `GET /mail-tokens/userinfo` (dla katalogu OIDC Stalwarta) |
 | Raporty | `GET /v1/reports/dmarc`, `GET /v1/reports/tls`, `POST /v1/reports/maintenance/collect` i `…/purge` (raporty zbiorcze DMARC i TLS-RPT ze skrzynek `dmarc@` i `tlsrpt@`) |
 | Kolejka i monitoring | `GET /v1/queue`, `GET /v1/queue/summary`, `DELETE /v1/queue/{id}`, `GET /v1/monitoring` (usługi, certyfikaty, kolejka) |
 | Domeny klientów | `GET /.well-known/mta-sts.txt`, `GET /mail/config-v1.1.xml`, `POST /autodiscover/autodiscover.xml` (po nazwie hosta), `GET /internal/tls-ask` (zgoda dla Caddy `on_demand_tls`), `GET /v1/domains/report-authorizations` |
 | Wylogowanie z Home | `POST /v1/auth/backchannel-logout` (token wylogowania OIDC, tabela `session_revocations`) |
-| Powiadomienia push | `POST /v1/me/push-devices`, `GET …/{id}/verification`, `DELETE …/{id}`; publiczny odbiór JMAP push `POST /v1/push/receive/{id}.{sekret}` ([ADR-0074](../dokumentacja/adr/0074-brama-powiadomien-push.md); FCM i APNs, bez treści wiadomości) |
+| Powiadomienia push | `POST /v1/me/push-devices`, `GET …/{id}/verification`, `DELETE …/{id}`; publiczny odbiór JMAP push `POST /v1/push/receive/{id}.{sekret}` ([ADR-0074](../dokumentacja/adr/0074-posrednik-powiadomien-push.md); FCM i APNs, bez treści wiadomości) |
 | Eksport | `GET /v1/me/mailboxes/{id}/export` (mboxrd) |
 | Strony rezerwacji | `PUT/DELETE /v1/me/booking-grant` (zgoda osoby), `POST /v1/booking-grants/{sub}/mail-token` (token poczty strony; tylko token usługowy webmaila, [ADR-0076](../dokumentacja/adr/0076-poswiadczenie-stron-rezerwacji.md)) |
 | Pośrednik | `GET /v1/me/proxy/image?url=`, `GET /v1/me/proxy/calendar-feed?url=` (obrazy zdalne i kalendarze dla klientów natywnych, token Home; [ADR-0077](../dokumentacja/adr/0077-posrednik-obrazow-i-kalendarzy.md)) |
@@ -130,8 +130,8 @@ Zmienne środowiskowe są walidowane przy starcie (`apps/control-plane/src/confi
 | `WEBHOOK_SECRET` | wspólny sekret podpisu webhooków Stalwarta (`NEXUS_WEBHOOK_KEY` po stronie serwera) |
 | `SYSTEM_DOMAINS` | domeny platformy (weryfikowane od razu), domyślnie `danaco-nexus.pl` |
 | `MAIL_HOST`, `WEB_HOST`, `MAIL_HOST_IPV4`, `MAIL_HOST_IPV6`, `REPORT_DOMAIN` | parametry generowanych rekordów DNS |
-| `PUSH_FCM_SERVICE_ACCOUNT_PATH`, `PUSH_APNS_KEY_PATH`, `PUSH_APNS_KEY_ID`, `PUSH_APNS_TEAM_ID`, `PUSH_APNS_TOPIC`, `PUSH_APNS_ENVIRONMENT` | poświadczenia bramy powiadomień jako ścieżki plików sekretów ([ADR-0074](../dokumentacja/adr/0074-brama-powiadomien-push.md)); bez nich wysyłka do platformy jest wyłączona i widać to w dzienniku |
-| `PUSH_PUBLIC_URL`, `PUSH_MIN_INTERVAL_SECONDS`, `PUSH_MAX_DEVICES` | adres bazowy bramy (domyślnie `https://<WEB_HOST>`), najkrótszy odstęp między powiadomieniami do jednego urządzenia, limit urządzeń osoby |
+| `PUSH_FCM_SERVICE_ACCOUNT_PATH`, `PUSH_APNS_KEY_PATH`, `PUSH_APNS_KEY_ID`, `PUSH_APNS_TEAM_ID`, `PUSH_APNS_TOPIC`, `PUSH_APNS_ENVIRONMENT` | poświadczenia pośrednika powiadomień jako ścieżki plików sekretów ([ADR-0074](../dokumentacja/adr/0074-posrednik-powiadomien-push.md)); bez nich wysyłka do platformy jest wyłączona i widać to w dzienniku |
+| `PUSH_PUBLIC_URL`, `PUSH_MIN_INTERVAL_SECONDS`, `PUSH_MAX_DEVICES` | adres bazowy pośrednika powiadomień (domyślnie `https://<WEB_HOST>`), najkrótszy odstęp między powiadomieniami do jednego urządzenia, limit urządzeń osoby |
 | `DNS_RESOLVER` | resolver do weryfikacji rekordów klientów (`host:port`) |
 | `ADDRESS_GRACE_DAYS` | karencja usuniętych adresów (domyślnie 365 dni) |
 | `TRACE_RETENTION_DAYS` | retencja message trace; przydziału miejsca skrzynek nie ma ([ADR-0101](../dokumentacja/adr/0101-poczta-bez-limitow-planu.md)) |
@@ -173,7 +173,7 @@ Harmonogram jest w `infrastruktura` (`scripts/maintenance.sh`).
 | Kwarantanna ([ADR-0029](../dokumentacja/adr/0029-kwarantanna.md)) | spam trafia do folderu Junk skrzynki; `GET /v1/organizations/{id}/quarantine?limit=` zwraca z folderów Junk skrzynek domen organizacji tylko nagłówki (nadawca, temat, `receivedAt`, wynik z `X-Spam-Score`, które Stalwart 0.16 dopisuje obok `X-Spam-Status: Yes\|No`; `X-Spam-Status` ze `score=` jako zapasowe), nigdy treści; `POST …/quarantine/{mailboxId}/{emailId}/release` przenosi wiadomość do Inbox (`$junk` zdjęte, `$notjunk` ustawione); `DELETE …/quarantine/{mailboxId}/{emailId}` ją usuwa, a w skrzynce pod blokadą prawną kończy się 409; każda operacja, także odczyt, trafia do audytu; test `tests/integration/quarantine.test.ts` sprawdza to na działającym Stalwarcie (filtr deweloperski nie oznacza GTUBE od zaufanej domeny lokalnej jako spamu, więc test umieszcza wiadomości w Junk przez IMAP APPEND) |
 | Skrzynki współdzielone ([ADR-0030](../dokumentacja/adr/0030-skrzynki-wspoldzielone.md)) | `POST /v1/organizations/{id}/shared-mailboxes` zakłada w zweryfikowanej domenie organizacji konto grupowe Stalwarta (bez hasła i właściciela; nazwy ról typu `biuro` są dozwolone w domenach klienta); `PUT …/shared-mailboxes/{mailboxId}/members` z `{ address, rights: "read" \| "read-send" }` nadaje skrzynce użytkownika tej samej organizacji prawa JMAP `shareWith` (RFC 4314 w Stalwarcie) do każdego folderu skrzynki współdzielonej; `read-send` dodaje `mayAddItems`, `mayRemoveItems` i `maySubmit`; `DELETE …/members/{memberId}` odbiera prawa, `DELETE …/shared-mailboxes/{mailboxId}` usuwa skrzynkę (409 pod blokadą prawną); nadania są w tabeli `shared_mailbox_grants`, każda zmiana trafia do audytu; brak testu integracyjnego na działającym Stalwarcie |
 | Raporty zbiorcze ([ADR-0039](../dokumentacja/adr/0039-raporty-dmarc-i-tls-rpt.md)) | `collect-reports` czyta przez JMAP skrzynki `dmarc@` i `tlsrpt@` domeny `REPORT_DOMAIN`, rozpakowuje załączniki (gzip, ZIP, XML; limit rozmiaru po rozpakowaniu), parsuje je ścisłym parserem XML bez DOCTYPE i encji (RFC 7489, RFC 8460), zapisuje zestawienia i oznacza wiadomość kluczem `$processed`; raport nieparsowalny zostaje nieoznaczony i trafia do dziennika zadania |
-| Dokumenty domen klientów ([ADR-0035](../dokumentacja/adr/0035-mta-sts-i-autokonfiguracja-domen-klientow.md)) | `mta-sts.`, `autoconfig.` i `autodiscover.` domeny zweryfikowanej wskazują CNAME-em na host usługi; brama (Caddy `on_demand_tls`, `ask` równe `/internal/tls-ask`) wydaje certyfikat tylko dla takich nazw, a płaszczyzna sterowania zwraca politykę lub konfigurację klienta według nagłówka `Host`; fragment bramy produkcyjnej: `infrastruktura/deploy/stos/caddy-domeny-klientow.caddy` |
+| Dokumenty domen klientów ([ADR-0035](../dokumentacja/adr/0035-mta-sts-i-autokonfiguracja-domen-klientow.md)) | `mta-sts.`, `autoconfig.` i `autodiscover.` domeny zweryfikowanej wskazują CNAME-em na host usługi; serwer Caddy (`on_demand_tls`, `ask` równe `/internal/tls-ask`) wydaje certyfikat tylko dla takich nazw, a płaszczyzna sterowania zwraca politykę lub konfigurację klienta według nagłówka `Host`; fragment produkcyjnego serwera Caddy: `infrastruktura/deploy/stos/caddy-domeny-klientow.caddy` |
 
 ---
 
@@ -215,9 +215,9 @@ pnpm install
 pnpm lint && pnpm typecheck
 pnpm test:cov                 # testy jednostkowe, próg 95% linii i gałęzi
 scripts/dev-stack.sh up       # lokalny stos na 127.0.0.1
-pnpm test:integration         # bramka serwera i płaszczyzna sterowania na działającym Stalwarcie
+pnpm test:integration         # kontrola serwera i płaszczyzna sterowania na działającym Stalwarcie
 pnpm build
-pnpm openapi:export           # po zmianie kontrolerów; bramka wydania wykonuje openapi:check
+pnpm openapi:export           # po zmianie kontrolerów; kontrola wydania wykonuje openapi:check
 ```
 
 ---

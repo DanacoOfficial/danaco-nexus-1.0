@@ -106,7 +106,7 @@ Konta, hasła, drugi składnik i passkeys należą do Nexus Home ([ADR-0031](../
 | | Zagrożenie | Kontrola |
 |---|---|---|
 | T | przejęty pakiet npm | `minimumReleaseAge` 1 dzień, `blockExoticSubdeps`, `trustPolicy: no-downgrade` z przeglądanymi wyjątkami, lockfile z sumami (W) |
-| T | podmieniony obraz kontenera | obrazy przypięte do skrótu `@sha256` (W, [ADR-0092](../adr/0092-haslo-valkey-i-obrazy-po-skrocie.md)); skany obrazów w bramce wydań za przełącznikiem (W, [ADR-0095](../adr/0095-skany-w-bramce-wydan.md)); nie ma CI ([ADR-0038](../adr/0038-bramka-lokalna-zamiast-ci.md)) |
+| T | podmieniony obraz kontenera | obrazy przypięte do skrótu `@sha256` (W, [ADR-0092](../adr/0092-haslo-valkey-i-obrazy-po-skrocie.md)); skany obrazów w kontroli wydań za przełącznikiem (W, [ADR-0095](../adr/0095-skany-w-kontroli-wydan.md)); nie ma CI ([ADR-0038](../adr/0038-kontrola-lokalna-zamiast-ci.md)) |
 | I | sekrety w historii | gitleaks w historii, `.gitleaksignore` z przeglądem (W); czyszczenie `.next/` z historii przed publikacją (P) |
 
 ---

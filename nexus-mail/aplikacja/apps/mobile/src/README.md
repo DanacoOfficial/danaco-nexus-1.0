@@ -20,9 +20,9 @@ Programiści i agenci Nexus Mail.
 | `components/` | komponenty ekranów; opis w [components/README.md](components/README.md) | zespół (git) | tak |
 | `runtime/` | usługi czasu działania: logowanie, konto, szyfrowanie, powiadomienia; opis w [runtime/README.md](runtime/README.md) | zespół (git) | tak |
 | `data/` | kopia lokalna: `sqlite-store.ts` (magazyn `Store` w SQLite z migracjami), `body-cache.ts` (pamięć treści wiadomości z limitem), `test-database.ts` (baza w pamięci dla testów) | zespół (git) | tak |
-| `push/` | powiadomienia bez treści: `notifications.ts` (kanał, zgoda, token urządzenia, licznik na ikonie), `push-gateway.ts` (rejestracja w bramce powiadomień, ADR-0074), `reminders.ts` (przypomnienia wydarzeń i zadań zaplanowane w systemie na tydzień naprzód) | zespół (git) | tak |
+| `push/` | powiadomienia bez treści: `notifications.ts` (kanał, zgoda, token urządzenia, licznik na ikonie), `push-gateway.ts` (rejestracja w pośredniku powiadomień, ADR-0074), `reminders.ts` (przypomnienia wydarzeń i zadań zaplanowane w systemie na tydzień naprzód) | zespół (git) | tak |
 | `reader/` | czytnik: `message-body.tsx` (HTML w WebView bez JavaScriptu), `sanitizer-host.tsx` i `sanitizer-protocol.ts` (oczyszczanie tym samym kodem co webmail w ukrytym WebView); `sanitizer-script.generated.ts` powstaje z `scripts/build-sanitizer.mjs` i nie wchodzi do gita | zespół (git) | tak |
-| `security/` | blokada biometryczna lub kodem urządzenia: `biometric.ts`, `lock-policy.ts` (czas karencji), `lock-gate.tsx` (bramka ekranu) | zespół (git) | tak |
+| `security/` | blokada biometryczna lub kodem urządzenia: `biometric.ts`, `lock-policy.ts` (czas karencji), `lock-gate.tsx` (blokada ekranu) | zespół (git) | tak |
 | `share/` | przyjmowanie udostępnień do aplikacji: `share-intake.ts`, `intake-handler.tsx`, `pending-compose.ts` (zawartość czekająca na okno wiadomości), `files.ts` (wybór plików i zdjęć) | zespół (git) | tak |
 | `widgets/` | widżet nieprzeczytanych Androida: `unread-widget.tsx`, `widget-task-handler.tsx`, `publish-widget.tsx`, `widget-state.ts` | zespół (git) | tak |
 | `*.test.ts`, `*.test.tsx` | testy jednostkowe obok kodu | zespół (git) | tak |

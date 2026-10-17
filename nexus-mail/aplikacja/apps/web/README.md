@@ -7,7 +7,7 @@ Webmail (Next.js, port 13100): poczta, kalendarz, zadania, kontakty, notatki, us
 ## Kto korzysta
 
 - osoby używające Nexus Mail w przeglądarce;
-- programiści i agenci Nexus Mail oraz bramka wydań Nexus Mail (obraz kontenera `docker build --build-arg APP=web .`).
+- programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail (obraz kontenera `docker build --build-arg APP=web .`).
 
 ## Wykaz
 

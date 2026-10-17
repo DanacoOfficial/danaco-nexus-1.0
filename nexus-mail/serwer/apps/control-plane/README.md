@@ -6,7 +6,7 @@ Usługa NestJS (127.0.0.1:13002) zarządzająca serwerem poczty: domeny, klucze 
 
 ## Kto korzysta
 
-Zespół Nexus Mail (programiści i agenci), usługi Nexus Mail (admin-api, aplikacje web, zadania okresowe), Nexus Home oraz bramka wydań Nexus Mail.
+Zespół Nexus Mail (programiści i agenci), usługi Nexus Mail (admin-api, aplikacje web, zadania okresowe), Nexus Home oraz kontrola wydań Nexus Mail.
 
 ## Wykaz
 

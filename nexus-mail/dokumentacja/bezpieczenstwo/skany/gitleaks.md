@@ -62,7 +62,7 @@ jest teraz katalogiem `asystent` w repozytorium Nexus Mail, a nazwa „Copilot�
   repozytoria nie są jeszcze publikowane, a przed pierwszą publikacją ścieżka `.next/` zostanie usunięta
   z historii (`git filter-repo --path-glob '*/.next/*' --invert-paths`) — krok przed pierwszą publikacją repozytorium.
 - **Testy** — wartości są stałymi testów (nie działają nigdzie poza testem); odciski wpisane do
-  `.gitleaksignore` w każdym repozytorium, żeby kolejne skany bramki lokalnej zgłaszały tylko nowe znaleziska.
+  `.gitleaksignore` w każdym repozytorium, żeby kolejne skany kontroli lokalnej zgłaszały tylko nowe znaleziska.
 
 Wynik: brak prawdziwych sekretów w historii; brak znalezisk High/Critical do poprawy w kodzie.
 

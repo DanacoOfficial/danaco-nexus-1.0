@@ -28,7 +28,7 @@ Ponowne nałożenie planu z polem `credentials` kont usuwa hasła aplikacji tych
    z webmaila od razu do wyboru adresu; webmail ma odnośnik „Ustawienia poczty”.
 2. **Serwer poczty hosta.** Na danaco-nexus stos Nexus Mail działa bez własnego Stalwarta, inicjalizatora,
    milteru i Caddy (`compose.host-mail.yaml`); usługi słuchają na 127.0.0.1 w sieci hosta, PostgreSQL i Valkey
-   w sieci wewnętrznej z portami na 127.0.0.1. Brama Nexus 1.0 kieruje `/jmap*`, `/.well-known/jmap`, `/dav/*`
+   w sieci wewnętrznej z portami na 127.0.0.1. Serwer Caddy Nexus 1.0 kieruje `/jmap*`, `/.well-known/jmap`, `/dav/*`
    do Stalwarta hosta, `/v1/me/mail-token` do płaszczyzny sterowania, `/ustawienia*` i `/admin*` do aplikacji.
 3. **Katalog tokenów poczty domyślnym katalogiem Stalwarta hosta.** Konta Home logują się tokenami poczty
    (ADR-0031). Konta systemowe (`noreply@`, `postmaster@`, `abuse@`, `dmarc@`, `tlsrpt@`, `support@`,

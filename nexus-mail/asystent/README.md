@@ -41,7 +41,7 @@
 ## 1. Przeznaczenie
 
 Usługa asystenta Nexus Mail. W interfejsie asystent nazywa się „Nexus”, w kodzie `assistant` ([ADR-0012](../dokumentacja/adr/0012-nazwa-asystenta.md), [ADR-0073](../dokumentacja/adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md)).
-Wszystkie odpowiedzi pochodzą wyłącznie z asystenta Nexusa. Użytkownicy tego katalogu to zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail.
+Wszystkie odpowiedzi pochodzą wyłącznie z asystenta Nexusa. Użytkownicy tego katalogu to zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 
 ---
 

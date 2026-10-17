@@ -61,7 +61,7 @@ Kierunki z wcześniejszych rund zostają jako historia wyboru (status „odrzuco
 
 ## 2. Kto korzysta
 
-Zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail; zasoby pobierają aplikacje
+Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail; zasoby pobierają aplikacje
 web, desktop i mobile.
 
 ---

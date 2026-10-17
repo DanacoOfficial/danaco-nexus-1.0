@@ -19,7 +19,7 @@
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Odbiorcy** | deweloper · projektant · Operator |
 | **Przeznaczenie** | Przechowuje zlecenie właściciela z 29.09.2026 jako źródło wymagań Nexus Mail; późniejsze decyzje właściciela są w notach przy odpowiednich punktach. |
-| **Zakres** | rola i cel, tryb pracy, uczciwość wykonania, decyzje bazowe, struktura, fazy i bramki, standardy, definicja ukończenia, raport końcowy |
+| **Zakres** | rola i cel, tryb pracy, uczciwość wykonania, decyzje bazowe, struktura, fazy i kontrole, standardy, definicja ukończenia, raport końcowy |
 | **Poza zakresem** | aktualny stan wdrożenia — [Wymagania produktowe](prd.md), [Architektura](architektura/README.md) i [Rejestr blokad](blokady.md); rozstrzygnięcia — [Rejestr decyzji](adr/README.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [Wymagania produktowe](prd.md) · [Rejestr blokad](blokady.md) · [Rejestr decyzji](adr/README.md) · [Decyzje](../DECYZJE.md) |
@@ -37,7 +37,7 @@
 3. [Faza 0 — weryfikacja środowiska](#3-faza-0--weryfikacja-środowiska)
 4. [Decyzje bazowe (każda jako ADR z tabelą alternatyw)](#4-decyzje-bazowe-każda-jako-adr-z-tabelą-alternatyw)
 5. [Struktura](#5-struktura)
-6. [Fazy i bramki](#6-fazy-i-bramki)
+6. [Fazy i kontrole](#6-fazy-i-kontrole)
 7–11. [Standardy, testy, błędy, wydajność pracy, niejasności](#711-standardy-testy-błędy-wydajność-pracy-niejasności)
 12. [Definicja Ukończenia](#12-definicja-ukończenia)
 13. [Raport końcowy](#13-raport-końcowy)
@@ -67,7 +67,7 @@ Proton, Fastmail, Zoho — centralny system komunikacji ekosystemu Nexus. Obszar
 - **Nexus Mail Account Center** — samoobsługowe skrzynki, aliasy, grupy, domeny na `danaco-nexus.pl`;
 - **Wielokontowość** — Nexus, Outlook/Microsoft 365, Gmail, Exchange, dowolny IMAP;
 - **Nexus Mail Copilot** — asystent AI z modułową warstwą modeli;
-  Nota (decyzja właściciela 11.10.2026, ADR-0073): brama modeli i tryb lokalny wykreślone, asystent działa wyłącznie przez
+  Nota (decyzja właściciela 11.10.2026, ADR-0073): pośrednik modeli i tryb lokalny wykreślone, asystent działa wyłącznie przez
   asystenta Nexusa; nazwa „Copilot” i „Nexus Mail Copilot” nie występuje w Nexus Mail — asystentem jest Nexus.
 - **Panel administratora**, **Design System**, **infrastruktura produkcyjna**, **dokumentacja**.
 
@@ -82,7 +82,7 @@ udokumentowany, zintegrowany.
   najlepsza decyzja branżowa zapisana jako ADR. Bez raportowania postępów w trakcie; nowe polecenia właściciela
   uwzględniane bez przerywania. Najpierw analiza i plan, potem wykonanie.
 - Długie operacje w tle z logiem (`nohup … > logs/<nazwa>.log 2>&1 &`), sprawdzane odczytem logu.
-- Pamięć robocza w katalogu głównym: `CLAUDE.md`, `PROGRESS.md`, `BLOCKERS.md`, `DECYZJE.md`; po każdej bramce
+- Pamięć robocza w katalogu głównym: `CLAUDE.md`, `PROGRESS.md`, `BLOCKERS.md`, `DECYZJE.md`; po każdej kontroli
   aktualizacja `PROGRESS.md` i commit (Conventional Commits); po wznowieniu najpierw `CLAUDE.md` i `PROGRESS.md`.
 
 ---
@@ -155,99 +155,99 @@ nexus-mail/  (obszar roboczy: CLAUDE.md, PROGRESS.md, BLOCKERS.md, DECYZJE.md)
 │                         packages/jmap-client, domain, sync, design-system, i18n
 ├── nexus-mail-server/    konfiguracja i rozszerzenia serwera, płaszczyzna sterowania NestJS, Sieve, antyspam
 ├── nexus-mail-accounts/  konta, OIDC, MFA, passkeys, urządzenia, provisioning
-├── nexus-mail-copilot/   brama modeli, adaptery, asystent poczty, kalendarza, produktywności
+├── nexus-mail-copilot/   pośrednik modeli, adaptery, asystent poczty, kalendarza, produktywności
 ├── nexus-mail-admin/     portal administratora (Next.js) i API
 └── nexus-mail-infra/     Docker Compose, Helm, Terraform, Nginx, DNS, monitoring, backup, DR
 ```
 
 Nota (11.10.2026, ADR-0073): układ powyżej to zlecenie z 29.09.2026. Katalog `nexus-mail-copilot/` jest teraz katalogiem `asystent`
-(bez bramy modeli, asystentem jest Nexus).
+(bez pośrednika modeli, asystentem jest Nexus).
 Nota (11.10.2026, ADR-0080): repozytorium jest jedno (`nexus-mail`) z katalogami `aplikacja/`, `serwer/`, `asystent/`, `administracja/`,
-`infrastruktura/`; konta są w Nexus Home (ADR-0031); brama to Caddy zamiast Nginx.
+`infrastruktura/`; konta są w Nexus Home (ADR-0031); serwerem pośredniczącym jest Caddy zamiast Nginx.
 
 Każde repozytorium: git, README, CHANGELOG, LICENSE, CODEOWNERS, `.github/workflows/`, `dokumentacja/`, linter,
 formater, testy. OpenAPI 3.1 generowane z NestJS; klienci TS generowani z kontraktu.
 
 ---
 
-## 6. Fazy i bramki
+## 6. Fazy i kontrole
 
-Każda faza kończy się bramką (polecenia potwierdzające); bez przechodzenia dalej z niezaliczoną bramką, chyba
+Każda faza kończy się kontrolą (polecenia potwierdzające); bez przechodzenia dalej z niezaliczoną kontrolą, chyba
 że przyczyną jest pozycja `BLOCKERS.md`. Po każdej fazie przegląd: kod, bezpieczeństwo, architektura, UX, wydajność.
 
 - **F1** Analiza konkurencji (Outlook, Exchange Online, M365, Gmail, Workspace, Proton, Fastmail, Zoho,
   Thunderbird, Spark; macierz funkcji, mocne/słabe strony, luki) i standardów (RFC 5321, 6409, 9051, POP3, JMAP,
   4791, 6352, 5545, iTIP/iMIP, Sieve, 6376, 7208, 7489, ARC, 8461, TLS-RPT, DANE, BIMI, wymagania Google/Yahoo).
-  Bramka: raport z macierzą; dokument standardów z listą RFC.
+  Kontrola: raport z macierzą; dokument standardów z listą RFC.
 - **F2** Architektura: PRD, C4, przepływy przychodzący/wychodzący, modele danych, kontrakty API, diagramy
   sekwencji (rejestracja i skrzynka, logowanie MFA, JMAP push, iTIP, konto Gmail, zapytanie do Copilota), ADR.
-  Bramka: komplet ADR; diagramy Mermaid renderują się bez błędów.
+  Kontrola: komplet ADR; diagramy Mermaid renderują się bez błędów.
 - **F3** Branding: 4 kierunki logo (opis, uzasadnienie, mockup, jasna/ciemna SVG), wybór według kryteriów (16 px,
   ikona mobilna, monochrom, spójność z Nexus, unikalność) w ADR; assety generowane skryptem (logo, sygnet,
   favicon, ICO, ICNS, PNG, Android adaptive, iOS AppIcon, splash, sklepy, stopka, BIMI SVG Tiny PS); tokeny
   W3C → Style Dictionary (CSS, TS, RN), motywy Light, Dark, AMOLED, Midnight, kontrast WCAG 2.2 AA automatycznie;
   motion (transform/opacity, reduced motion); komponenty web i RN (lista wirtualizowana, czytnik, edytor,
   kalendarz, zadania, selektor kontaktów, panel asystenta), Storybook; `dokumentacja/system-projektowy/`.
-  Bramka: build tokenów, testy kontrastu, testy wizualne.
+  Kontrola: build tokenów, testy kontrastu, testy wizualne.
 - **F4** Serwer: SMTP 25/587/465, IMAP 993, POP3 995, JMAP, CalDAV, CardDAV; TLS 1.2+, MTA-STS, TLS-RPT, DANE;
   DKIM z rotacją, SPF, DMARC z raportami i parsowaniem, ARC; antyspam (reputacja, Bayes, reguły, greylisting,
   RBL), ClamAV, kwarantanna z podglądem; kolejki (retry, backoff, DSN, anty-backscatter); limity wysyłki, rozmiaru,
   quota; płaszczyzna sterowania (skrzynki, aliasy, grupy, współdzielone, domeny, DKIM, ACL RFC 4314);
-  wyszukiwanie pełnotekstowe. Bramka: doręczenie, DKIM, SPF/DMARC w Authentication-Results, EICAR, GTUBE,
+  wyszukiwanie pełnotekstowe. Kontrola: doręczenie, DKIM, SPF/DMARC w Authentication-Results, EICAR, GTUBE,
   IMAP = JMAP.
 - **F5** Accounts: rejestracja (weryfikacja e-mail, SSO OIDC, SAML 2.0), Argon2id, OAuth 2.1/OIDC, MFA, TOTP
   z kodami zapasowymi, passkeys (WebAuthn L3), reset bez enumeracji; urządzenia, sesje, unieważnianie; hasła
   aplikacji; eksport i usunięcie danych (RODO); JWT asymetryczne, JWKS, refresh z rotacją i wykrywaniem
-  ponownego użycia; rate limiting, blokada, captcha, dziennik bezpieczeństwa. Bramka: testy (Testcontainers
+  ponownego użycia; rate limiting, blokada, captcha, dziennik bezpieczeństwa. Kontrola: testy (Testcontainers
   PostgreSQL, Redis), OpenAPI.
 - **F6** Account Center: konto Nexus → nazwa i domena → dostępność na żywo → skrzynka na serwerze →
   przekierowanie do Nexus Mail z sesją OIDC; skrzynki, aliasy, grupy, domeny własne (TXT, kreator DNS);
   walidacja RFC 5321, nazwy zarezerwowane, homoglify, karencja; captcha, limity per IP i urządzenie, niższy limit
-  nowych kont; domeny systemowe konfiguracją. Bramka E2E: rejestracja → skrzynka → wysyłka i odbiór w webmailu.
+  nowych kont; domeny systemowe konfiguracją. Kontrola E2E: rejestracja → skrzynka → wysyłka i odbiór w webmailu.
   Nota (decyzje właściciela z 12.10.2026 o koncie zaczynającym się w Nexus Home i o poczcie bez limitów, ADR-0100, ADR-0101, ADR-0104): skrzynkę osobistą zakłada Nexus Home przy rejestracji, Account Center jej nie zakłada;
   captcha, limity zakładania, limity wysyłki i niższy limit nowych kont wykreślone.
 - **F7** Webmail klasy Outlook: foldery, etykiety, kategorie, flagi, przypięcia, drag & drop, wątki, zaznaczanie,
   skróty; edytor HTML/tekst, szablony, podpisy, tożsamości, wznawialny upload, obrazy, autozapis, opóźnienie,
   cofnięcie; Sieve, autoresponder, przekierowania bez pętli; delegacje i skrzynki współdzielone; bezpieczne
   renderowanie (DOMPurify, sandbox iframe + CSP, blokada obrazów, proxy bez pikseli); wyszukiwanie z operatorami;
-  offline (IndexedDB, kolejka, konflikty). Bramka: Playwright E2E, korpus złośliwego HTML.
+  offline (IndexedDB, kolejka, konflikty). Kontrola: Playwright E2E, korpus złośliwego HTML.
 - **F8** Kalendarz (widoki, wiele kalendarzy, udostępnianie, RRULE, strefy IANA, iTIP/iMIP, RSVP, free/busy,
   sale, strony rezerwacji, przypomnienia, ICS, subskrypcje), Zadania, Kontakty (GAL, autouzupełnianie, vCard,
-  CSV, duplikaty), Notatki. Bramka: rekurencje i DST, iMIP, CalDAV/CardDAV z klientem referencyjnym, E2E UI.
+  CSV, duplikaty), Notatki. Kontrola: rekurencje i DST, iMIP, CalDAV/CardDAV z klientem referencyjnym, E2E UI.
 - **F9** Wielokontowość: wiele skrzynek i organizacji, Unified Inbox, autokonfiguracja, tokeny OAuth szyfrowane
-  z odświeżaniem. Bramka: IMAP/SMTP na serwerze referencyjnym, kontrakty Graph i Gmail, BLOCKERS dla żywych kont.
+  z odświeżaniem. Kontrola: IMAP/SMTP na serwerze referencyjnym, kontrakty Graph i Gmail, BLOCKERS dla żywych kont.
 - **F10** Realtime: push JMAP, APNs/FCM bez treści, synchronizacja przyrostowa, offline z deterministycznymi
-  konfliktami. Bramka: zmiana widoczna w drugim kliencie < 2 s; test konfliktu offline.
+  konfliktami. Kontrola: zmiana widoczna w drugim kliencie < 2 s; test konfliktu offline.
 - **F11** Desktop (pełna funkcjonalność, powiadomienia, tray, mailto:, .eml/.ics, wiele okien, auto-update,
-  keychain) i mobile (moduły, push, offline, biometria, share sheet, widgety). Bramka: Linux build uruchomiony,
+  keychain) i mobile (moduły, push, offline, biometria, share sheet, widgety). Kontrola: Linux build uruchomiony,
   E2E desktop, Android AAB i APK, E2E Maestro/Detox; Windows/macOS/iOS w CI albo BLOCKERS.
-- **F12** Copilot: brama (OpenAI, Anthropic, Gemini, OpenRouter, Ollama), adapter = nowy dostawca; asystenci
+- **F12** Copilot: pośrednik (OpenAI, Anthropic, Gemini, OpenRouter, Ollama), adapter = nowy dostawca; asystenci
   poczty, kalendarza, produktywności; prywatność (jawne żądanie, tryb lokalny, E2E tylko lokalnie), ochrona przed
-  prompt injection (treść jako dane, akcje z potwierdzeniem); streaming, limity, fallback. Bramka: kontrakty,
+  prompt injection (treść jako dane, akcje z potwierdzeniem); streaming, limity, fallback. Kontrola: kontrakty,
   streaming na Ollama, korpus prompt injection, E2E panelu.
-  Nota (decyzja właściciela 11.10.2026, ADR-0073): brama z wieloma dostawcami (OpenAI, Anthropic, Gemini, OpenRouter,
+  Nota (decyzja właściciela 11.10.2026, ADR-0073): pośrednik z wieloma dostawcami (OpenAI, Anthropic, Gemini, OpenRouter,
   Ollama) i tryb lokalny są wykreślone; asystent działa wyłącznie przez asystenta Nexusa (token Home, zakres
-  `nexus.assistant`), bez nazwy „Copilot” — w interfejsie jest po prostu Nexus. Bramka F12: kontrakty, atrapa API
+  `nexus.assistant`), bez nazwy „Copilot” — w interfejsie jest po prostu Nexus. Kontrola F12: kontrakty, atrapa API
   asystenta Nexusa zamiast Ollamy, korpus prompt injection, E2E panelu.
 - **F13** Panel administratora: użytkownicy, domeny (kreator DNS), skrzynki, aliasy, grupy, współdzielone,
   limity, kwarantanna, polityki (MFA, hasła, retencja, legal hold), monitoring, message trace, audyt, RBAC.
-  Bramka: testy i E2E, test braku eskalacji uprawnień.
+  Kontrola: testy i E2E, test braku eskalacji uprawnień.
 - **F14** Bezpieczeństwo: STRIDE, wdrożenia (DKIM…, szyfrowanie at rest, E2E, CSP nonce, CSRF, nagłówki, audyt),
   skany (CodeQL, Semgrep, osv-scanner, Trivy, gitleaks, ZAP, open relay, testssl.sh), dokumenty (Security
-  Architecture, ASVS 5.0 L2, raport). Bramka: zero High/Critical, brak open relay.
+  Architecture, ASVS 5.0 L2, raport). Kontrola: zero High/Critical, brak open relay.
   Nota (decyzja właściciela z 12.10.2026, ADR-0082): bez szyfrowania dysku serwera; zostaje szyfrowanie poczty na życzenie osoby jej kluczem.
 - **F15** Infra (Compose jednym poleceniem, Helm, Terraform, Nginx, wolumeny, Prometheus/Grafana/alerty, Loki,
   OpenTelemetry, backup z testem odtwarzania, DR z RPO/RTO), CI/CD (GitHub Actions per repo, branch protection
   jako kod, CODEOWNERS, szablony, SemVer, release-please, podpis i publikacja), wydajność (SMTP/s, doręczenie,
   skrzynka 10 000, wyszukiwanie, push, RAM desktop, zimny start mobile; k6, generator SMTP, ≥10 powtórzeń,
-  mediana, p95). Bramka: actionlint, compose zdrowy, test odtworzenia, raport z pomiarami.
+  mediana, p95). Kontrola: actionlint, compose zdrowy, test odtworzenia, raport z pomiarami.
   Nota (decyzja właściciela 11.10.2026, ADR-0034): kopie zapasowe, test odtworzenia i RPO/RTO są wykreślone; Helm, Terraform i GitHub Actions są wykreślone decyzjami właściciela z 12.10.2026
   (ADR-0034, ADR-0038); pomiary wydajności nie są powtarzane poza jednym przebiegiem końcowym.
   Nota (decyzja właściciela z 12.10.2026 o wydaniach bez GitHub Actions, ADR-0038): bez GitHub Actions i bez CI zdalnego; wydania i kontrole (testy z pokryciem, `make check`, dym Compose, skany)
-  wykonuje lokalna bramka skryptów wydań (`infrastruktura/deploy/wydania/aplikacja.sh`); pliki `.github/workflows` usunięte, CODEOWNERS zostaje.
+  wykonuje lokalna kontrola skryptów wydań (`infrastruktura/deploy/wydania/aplikacja.sh`); pliki `.github/workflows` usunięte, CODEOWNERS zostaje.
 - **F16** Dokumentacja (PRD, Architecture, Security, API z OpenAPI, UX, Deployment z DNS/rDNS/warm-up,
   Operations runbook, DR) i walidacja końcowa: rejestracja → skrzynka → MFA → wysyłka z DKIM → Sieve →
-  zaproszenie z RSVP → sync desktop i mobile → Copilot → panel admina; sprzątanie. Bramka: instrukcje od zera
+  zaproszenie z RSVP → sync desktop i mobile → Copilot → panel admina; sprzątanie. Kontrola: instrukcje od zera
   działają; scenariusz końcowy zaliczony.
 
 ---
@@ -272,7 +272,7 @@ i design system z 4 motywami; buildy (obrazy, desktop Win/mac/Linux, Android AAB
 i BLOCKERS); pokrycie ≥ 95% w CI; CI/CD z wydaniami; dokumentacja F16 z Deployment i DR Guide; raport
 bezpieczeństwa bez High/Critical; raport wydajności z pomiarami; brak TODO/FIXME i atrap
 (`rg -n "TODO|FIXME" --glob '!**/test/**'` pusty); usunięte pliki tymczasowe.
-Nota (decyzja właściciela z 12.10.2026 o wydaniach bez GitHub Actions, ADR-0038): w tej definicji „CI” i „CI/CD z wydaniami” znaczą lokalną bramkę skryptów wydań; nie ma GitHub Actions ani zdalnego repozytorium.
+Nota (decyzja właściciela z 12.10.2026 o wydaniach bez GitHub Actions, ADR-0038): w tej definicji „CI” i „CI/CD z wydaniami” znaczą lokalną kontrolę skryptów wydań; nie ma GitHub Actions ani zdalnego repozytorium.
 
 ---
 

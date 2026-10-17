@@ -37,7 +37,7 @@ implementacji: wiadomość zaszyfrowana była dla nich nieczytelnym blokiem, a a
    licencji repozytorium. Warunki LGPL spełniamy przez: pozostawienie biblioteki jako wymienialnego pakietu
    (zależność w `package.json` i `pnpm-lock.yaml`, bez zmian jej kodu), podanie jej licencji i adresu źródeł w wykazie
    licencji składników przy wydaniu oraz umożliwienie zastąpienia jej własną wersją przez przebudowanie aplikacji
-   (kod aplikacji jest otwarty w repozytorium). Wykaz licencji składników przy wydaniu należy do bramki wydań.
+   (kod aplikacji jest otwarty w repozytorium). Wykaz licencji składników przy wydaniu należy do kontroli wydań.
 
 ## Decyzje szczegółowe (przyjęte świadomie)
 

@@ -6,7 +6,7 @@ Monorepo klientów Nexus Mail (pnpm workspaces, TypeScript w trybie ścisłym): 
 
 ## Kto korzysta
 
-- zespół Nexus Mail (programiści i agenci) oraz bramka wydań Nexus Mail;
+- zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail;
 - osoby używające Nexus Mail jako odbiorcy gotowych aplikacji (webmail, desktop, telefon).
 
 ## Wykaz
@@ -72,7 +72,7 @@ E2E logowania kontem Nexus Home bez serwera poczty (lokalny Home z checkoutu `ne
 NEXUS_HOME_KOD=<katalog nexus-home> tests/e2e/logowanie-home/uruchom.sh
 ```
 
-Obrazy kontenerów aplikacji web: `docker build --build-arg APP=web|account-center|admin .` (opis wdrożenia: `dokumentacja/deployment.md` w repozytorium koordynacji). Wydania przechodzą przez lokalną bramkę skryptów wydań (ADR-0038); nie ma GitHub Actions.
+Obrazy kontenerów aplikacji web: `docker build --build-arg APP=web|account-center|admin .` (opis wdrożenia: `dokumentacja/deployment.md` w repozytorium koordynacji). Wydania przechodzą przez lokalną kontrolę skryptów wydań (ADR-0038); nie ma GitHub Actions.
 
 ## Sprzątanie
 

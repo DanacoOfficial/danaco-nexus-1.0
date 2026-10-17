@@ -7,7 +7,7 @@ Spis dokumentacji Nexus Mail: wymagania, architektura, decyzje, bezpieczeństwo,
 
 ## Kto korzysta
 
-Zespół Nexus Mail (programiści i agenci), Operator oraz bramka wydań Nexus Mail.
+Zespół Nexus Mail (programiści i agenci), Operator oraz kontrola wydań Nexus Mail.
 
 ## Wykaz
 

@@ -10,12 +10,12 @@
 | Kryterium | `@nestjs/swagger` → OpenAPI 3.1 → `openapi-typescript` + `openapi-fetch` | Ręczne typy | tRPC |
 |---|---|---|---|
 | Kontrakt dla klientów spoza TS | tak | nie | nie |
-| Rozjazd kontrakt–kod | wykrywany w bramce lokalnej wydań (`openapi:check`) | ciągły | brak, ale tylko TS |
+| Rozjazd kontrakt–kod | wykrywany w kontroli lokalnej wydań (`openapi:check`) | ciągły | brak, ale tylko TS |
 
 ## Decyzja
 
 Każda usługa NestJS eksportuje `openapi.json` skryptem `openapi:export` (bez uruchamiania serwera
 sieciowego); plik jest wersjonowany w repozytorium usługi; `aplikacja/packages/api-clients`
-generuje typy (`openapi-typescript`) i używa `openapi-fetch`. Bramka lokalna wydań porównuje wygenerowany plik
+generuje typy (`openapi-typescript`) i używa `openapi-fetch`. Kontrola lokalna wydań porównuje wygenerowany plik
 z zapisanym. Walidacja wejścia: `zod` (schematy dzielone z dokumentacją przez `nestjs-zod`).
 Błędy: RFC 9457 (`application/problem+json`).

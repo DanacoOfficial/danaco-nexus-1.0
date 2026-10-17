@@ -78,7 +78,7 @@
 | Klienci poczty do testów interoperacyjności | `himalaya` (IMAP, SMTP, JMAP), `python-komunikacja` (IMAPClient, caldav, icalendar), `radicale`, `khard`, `mbsync`, `msmtp`, `notmuch`, `mailpit` | |
 | Bezpieczeństwo | `semgrep`, `codeql`, `gitleaks`, `osv-scanner`, `trivy`, `zap`, `testssl.sh`, `hadolint`, `shellcheck` | |
 | Wydajność | `k6` | |
-| Walidacja plików | `actionlint`, `yamllint` | bez CI i GitHub Actions wydania przechodzą przez lokalną bramkę (ADR-0038) |
+| Walidacja plików | `actionlint`, `yamllint` | bez CI i GitHub Actions wydania przechodzą przez lokalną kontrolę (ADR-0038) |
 | Design | `style-dictionary` 5.5, `storybook`, `favicons` | |
 
 ---
@@ -89,7 +89,7 @@
 |---|---|---|
 | 25, 465, 587, 993 | `stalwart` (jednostka `danaco-poczta`) | produkcyjna poczta `danaco-nexus.pl`, `nexus.mail.pl` |
 | 127.0.0.1:8080 | `stalwart` | API zarządzania produkcji |
-| 80, 443 | `caddy` | brama HTTPS (także `danaco-nexus.pl`) |
+| 80, 443 | `caddy` | serwer HTTPS (także `danaco-nexus.pl`) |
 | 127.0.0.1:5433 | PostgreSQL Nexusa | |
 | 127.0.0.1:6335/6336 | Qdrant | |
 | 127.0.0.1:8930, 8950, 8940, 8010 | Nexus API, FrankenPHP, LanguageTool | |
@@ -122,8 +122,8 @@ z danymi w katalogu obszaru roboczego. Przydział portów — zmienne `PORT_*` w
 ## 6. Ograniczenia środowiska wpływające na pracę
 
 1. Katalog domowy jest zamknięty do zapisu nowych wpisów: każda budowa ładuje `. /etc/profile.d/51-danaco-cache.sh`.
-2. Brak hosta macOS: budowy macOS i iOS na maszynie z macOS podłączonej do bramki wydań ([rejestr blokad](../blokady.md)).
-3. Brak Windows: budowa Windows na maszynie z Windows podłączonej do bramki wydań ([rejestr blokad](../blokady.md)).
+2. Brak hosta macOS: budowy macOS i iOS na maszynie z macOS podłączonej do kontroli wydań ([rejestr blokad](../blokady.md)).
+3. Brak Windows: budowa Windows na maszynie z Windows podłączonej do kontroli wydań ([rejestr blokad](../blokady.md)).
 4. Publiczny DNS, rDNS, port 25 wychodzący dla nowej instancji — zasoby zewnętrzne ([rejestr blokad](../blokady.md)).
 
 ---

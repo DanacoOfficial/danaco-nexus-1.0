@@ -6,7 +6,7 @@ Wskazuje dokumenty o wdrożeniu i eksploatacji Nexus Mail, które leżą w katal
 
 ## Kto korzysta
 
-Zespół Nexus Mail (programiści i agenci), administrator hosta oraz bramka wydań Nexus Mail.
+Zespół Nexus Mail (programiści i agenci), administrator hosta oraz kontrola wydań Nexus Mail.
 
 ## Wykaz
 
