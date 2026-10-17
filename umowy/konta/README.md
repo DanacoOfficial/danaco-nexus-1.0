@@ -101,7 +101,7 @@ uv pip install --python .venv/bin/python -e "$NEXUS_HOME_KOD/backend" aiosqlite 
 ```
 
 `NEXUS_HOME_KOD` to katalog repozytorium nexus-home (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus-home`
-albo jego drzewo robocze). Bramka: `BRAMKA_PYTHON=$PWD/.venv/bin/python bramka umowy/konta`.
+albo jego drzewo robocze). Kontrola: `QUALITY_CHECK_PYTHON=$PWD/.venv/bin/python danaco-quality-check umowy/konta`.
 
 | Plik testu | Co sprawdza |
 |---|---|

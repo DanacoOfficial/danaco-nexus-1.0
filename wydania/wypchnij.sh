@@ -11,13 +11,13 @@
 #
 # Warunki i kroki:
 #   - odmowa wersji z podglad=tak (zbuduj.sh --podglad) i wersji niezgodnej z MANIFEST.sha256;
-#   - na produkcję tylko commit z gałęzi źródłowej (GALAZ_ZRODLOWA), bramka=pelna w WYDANIE-ZRODLO
+#   - na produkcję tylko commit z gałęzi źródłowej (GALAZ_ZRODLOWA), kontrola=pelna w WYDANIE-ZRODLO
 #     i zielone testy E2E platformy tej wersji w przedsionku; te warunki omija --pilne, zapisane w dzienniku;
 #   - kontrole aplikacji (hak kontrole_etapu_aplikacji wersji) i, przy SPRAWDZ_PLATFORME=1,
 #     porównanie jednostek systemd i konfiguracji Caddy z repozytorium/platforma (ostrzeżenie);
 #   - przed przełączeniem produkcji hak przed_przelaczeniem_aplikacji (np. schemat bazy);
 #   - cały przebieg trzyma jedną blokadę zmian etapów (zablokuj_etapy, wspólną z cofnij.sh);
-#   - po przeładowaniu jednostek hak po_przelaczeniu_aplikacji wersji (np. przeładowanie bramy)
+#   - po przeładowaniu jednostek hak po_przelaczeniu_aplikacji wersji (np. przeładowanie serwera Caddy)
 #     i test dymny (dym.sh); na produkcji porażka któregokolwiek cofa wersję (cofnij.sh 1), wysyła
 #     powiadomienie i kończy się kodem 1;
 #   - w przedsionku po teście dymnym testy E2E platformy (e2e.sh przedsionek, inne polecenie: WYDANIA_E2E);
@@ -128,19 +128,21 @@ sprawdz_galaz_zrodlowa() {
   exit 1
 }
 
-# Na produkcję tylko wersja po pełnej bramce, nie po wyborze testów zmienionych ani --bez-bramki.
-sprawdz_bramke() {
-  local bramka
-  bramka="$(pole_zrodla "$1" bramka || true)"
-  if [ "$bramka" = pelna ]; then
-    mow "bramka: wersja $1 przeszła pełną bramkę"
+# Na produkcję tylko wersja po pełnej kontroli, nie po wyborze testów zmienionych ani --bez-kontroli.
+# Wersje zbudowane przed 17.10.2026 mają to pole pod dawną nazwą (katalog releases/ się nie zmienia).
+sprawdz_kontrole() {
+  local kontrola
+  kontrola="$(pole_zrodla "$1" kontrola || true)"
+  [ -n "$kontrola" ] || kontrola="$(pole_zrodla "$1" bramka || true)"
+  if [ "$kontrola" = pelna ]; then
+    mow "kontrola: wersja $1 przeszła pełną kontrolę"
     return 0
   fi
   if [ "$PILNE" -eq 1 ]; then
-    mow "PILNE: $1 bez pełnej bramki (bramka=${bramka:-brak}) — promocja w trybie pilnym, zlecił $(zlecil)"
+    mow "PILNE: $1 bez pełnej kontroli (kontrola=${kontrola:-brak}) — promocja w trybie pilnym, zlecił $(zlecil)"
     return 0
   fi
-  mow "ODMOWA: wersja $1 nie przeszła pełnej bramki (bramka=${bramka:-brak}) — zbuduj ją z pełną bramką (tryb pilny: --pilne)"
+  mow "ODMOWA: wersja $1 nie przeszła pełnej kontroli (kontrola=${kontrola:-brak}) — zbuduj ją z pełną kontrolą (tryb pilny: --pilne)"
   exit 1
 }
 
@@ -178,7 +180,7 @@ sprawdz_e2e() {
   exit 1
 }
 
-# Jednostki systemd i brama (Caddy) nie są częścią wersji: wdraża je platforma z repozytorium
+# Jednostki systemd i serwer Caddy nie są częścią wersji: wdraża je platforma z repozytorium
 # głównego. Rozjazd zainstalowanych plików z repozytorium/platforma to ostrzeżenie przed promocją.
 porownaj_platforme() {
   [ "${SPRAWDZ_PLATFORME:-0}" = 1 ] || return 0
@@ -202,13 +204,13 @@ porownaj_platforme() {
     nazwa="$(basename "$plik")"
     [ -e "$katalog/$nazwa" ] || continue
     if [ ! -r "$katalog/$nazwa" ]; then
-      mow "UWAGA: nie mogę przeczytać $katalog/$nazwa — konfiguracji bramy nie porównano"
+      mow "UWAGA: nie mogę przeczytać $katalog/$nazwa — konfiguracji serwera Caddy nie porównano"
       continue
     fi
     cmp -s "$plik" "$katalog/$nazwa" || rozne+=("$nazwa")
   done
   if [ ${#rozne[@]} -gt 0 ]; then
-    mow "UWAGA: konfiguracja bramy w repozytorium/platforma/caddy różni się od $katalog: ${rozne[*]}"
+    mow "UWAGA: konfiguracja serwera Caddy w repozytorium/platforma/caddy różni się od $katalog: ${rozne[*]}"
   fi
 }
 
@@ -349,7 +351,7 @@ case "$ETAP" in
     odmow_podgladu "$ZNACZNIK"
     sprawdz_manifest "$ZNACZNIK"
     sprawdz_galaz_zrodlowa "$ZNACZNIK"
-    sprawdz_bramke "$ZNACZNIK"
+    sprawdz_kontrole "$ZNACZNIK"
     sprawdz_e2e "$ZNACZNIK"
     kontrole_etapu_aplikacji "$ZNACZNIK"
     porownaj_platforme

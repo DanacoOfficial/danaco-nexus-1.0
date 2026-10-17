@@ -1,6 +1,6 @@
 // Tła na żywo: warstwa światła pod sekcją, pas świtu między sekcjami, ziarno nad sekcją.
 // Pętlę wstrzymuje sam pakiet — poza ekranem, w karcie w tle i przy ograniczonym ruchu.
-// Same sceny WebGL wchodzą dopiero za bramkami z landing/LANDING_PAGE_SPEC.md, rozdz. 9 i 11.
+// Same sceny WebGL wchodzą dopiero za kontrolami z landing/LANDING_PAGE_SPEC.md, rozdz. 9 i 11.
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {

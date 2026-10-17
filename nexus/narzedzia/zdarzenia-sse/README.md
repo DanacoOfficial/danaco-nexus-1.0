@@ -8,7 +8,7 @@ serwera (Python), interfejsu WWW (TypeScript) i aplikacji na Androida (Kotlin).
 
 ## Kto korzysta
 
-Zespół Nexusa i bramka wydań (`deploy/wydania/aplikacja.sh`, krok „schemat zdarzeń SSE”).
+Zespół Nexusa i kontrola wydań (`deploy/wydania/aplikacja.sh`, krok „schemat zdarzeń SSE”).
 
 ## Wykaz
 

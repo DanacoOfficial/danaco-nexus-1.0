@@ -2152,7 +2152,7 @@ class AgentRunner:
             # i zostawiamy zadanie w trakcie wycofywania transakcji. W usłudze pętla
             # działa dalej i zdąży je posprzątać; w testach pętla zamyka się zaraz po
             # biegu i `asyncio.runners._cancel_all_tasks` potrafił na takim zadaniu
-            # stanąć na zawsze — cała bramka wydania wisiała wtedy do limitu czasu.
+            # stanąć na zawsze — cała kontrola wydania wisiała wtedy do limitu czasu.
             await asyncio.gather(
                 watcher,
                 cancel_wait,

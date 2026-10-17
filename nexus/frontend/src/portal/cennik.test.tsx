@@ -57,7 +57,7 @@ describe("pytanie o cenę w cenniku portalu", () => {
     const odpowiedz = zwykle(screen.getByText(PYTANIE_O_CENE_PORTALU).closest("details")?.querySelector("p")?.textContent);
     expect(odpowiedz).toContain("89 zł");
     expect(odpowiedz).toContain("249 zł");
-    // Dane strukturalne dopisuje efekt po rysowaniu — pod obciążeniem bramki przychodzą chwilę po kwotach.
+    // Dane strukturalne dopisuje efekt po rysowaniu — pod obciążeniem kontroli przychodzą chwilę po kwotach.
     await waitFor(() => {
       const dane = [...document.head.querySelectorAll('script[type="application/ld+json"]')]
         .map((skrypt) => zwykle(skrypt.textContent))

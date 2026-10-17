@@ -1,8 +1,8 @@
-# Kontrole bramki
+# Kontrole wydań
 
 ## Cel
 
-Kontrole repozytorium uruchamiane przez bramkę wydań.
+Kontrole repozytorium uruchamiane w kontroli wydań.
 
 ## Kto korzysta
 
@@ -15,7 +15,7 @@ Kontrole repozytorium uruchamiane przez bramkę wydań.
 | `README.md` | ten opis | zespół (git) | tak |
 | `dryf-node-modules.mjs` | Czy zainstalowane node_modules odpowiadają blokadzie package-lock.json (dryf zależności) | zespół (git) | tak |
 | `komentarze-historia.prog` | próg dopuszczalnej liczby komentarzy z historią zmian | zespół (git) | tak |
-| `komentarze-historia.py` | Komentarze z narracją historii i datami w kodzie klientów — zapadka w bramce wydań | zespół (git) | tak |
+| `komentarze-historia.py` | Komentarze z narracją historii i datami w kodzie klientów — zapadka w kontroli wydań | zespół (git) | tak |
 
 ## Sprzątanie
 

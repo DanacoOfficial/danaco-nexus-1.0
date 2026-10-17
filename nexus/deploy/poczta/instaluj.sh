@@ -37,7 +37,7 @@
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-# Brama poczty (mail.caddy) leży w platformie repozytorium głównego projektu.
+# Konfiguracja Caddy poczty (mail.caddy) leży w platformie repozytorium głównego projektu.
 # shellcheck source=deploy/uklad.sh
 . "$PROJEKT/deploy/uklad.sh"
 PLATFORMA="$(nexus_katalog_platformy)"

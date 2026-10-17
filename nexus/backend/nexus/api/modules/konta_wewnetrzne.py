@@ -7,7 +7,7 @@ pętlę zwrotną z sekretem w nagłówku ``X-Nexus-Sekret``. To osobny sekret na
 własnego
 pliku ``home_zdarzenia_sekret_file`` (``NEXUS_HOME_ZDARZENIA_SEKRET_FILE``), nie ze wspólnego sekretu punktów
 rodzin
-i organizacji; brama publiczna odpowiada 404 na ``/api/wewnetrzne``.
+i organizacji; publiczny serwer Caddy odpowiada 404 na ``/api/wewnetrzne``.
 Różnica wobec umowy: ścieżka ma przedrostek ``/api``, jak wszystkie wewnętrzne punkty Nexusa — adres odbiorcy
 w Home
 wskazuje ją w całości.

@@ -28,7 +28,7 @@ declare global {
 /** Tła wydane do katalogu publicznego przez `zasoby.py`. */
 const WYDANE: NazwaTla[] = ["aurora", "luk", "swit", "ziarno"];
 
-/** Tła wydane i rysowane w WebGL — tylko te podlegają bramkom z rozdz. 9 specyfikacji. */
+/** Tła wydane i rysowane w WebGL — tylko te podlegają kontrolom z rozdz. 9 specyfikacji. */
 export type NazwaTlaWebGL = Extract<NazwaTla, "aurora" | "luk">;
 
 const WEBGL: NazwaTla[] = ["aurora", "luk", "konstelacja", "noc"];

@@ -13,7 +13,7 @@ dokumentów z odnośnikami: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/docs
 | Witryna Nexusa | strona produktu Nexus (część aplikacji Nexus, osobny produkt wobec aplikacji — witryna z 28.09.2026 jest wycofana) | `nexus.danaco-nexus.pl` | `danaco-nexus-api.service` 127.0.0.1:8930, wydawana razem z Nexusem |
 | Nexus One | przeglądarka (Chromium) z kontem, Sync i aktualizacjami | `one.danaco-nexus.pl` (302 na prezentację w Nexus Home); usługi pod `api.danaco-nexus.pl/nexus-one2/…` | stos Docker etapu (konto/Gaia, Sync, serwer aktualizacji) |
 | Nexus Mail | poczta: webmail, Account Center, administracja, asystent | `poczta.danaco-nexus.pl` (302 na prezentację w Nexus Home) | kod gotowy, bez wdrożenia produkcyjnego |
-| Chmura | Nextcloud dla kont Nexusa; logowanie jednokrotne przez sesję aplikacji Nexus (brama pyta `forward_auth` aplikację `/api/auth/sso` i przekazuje tożsamość nagłówkiem z sekretem), a nie przez token Nexus Home; konta i limit miejsca z planu zakłada Nexus | `cloud.danaco-nexus.pl` | `danaco-nexus-cloud.service`, 127.0.0.1:8940 |
+| Chmura | Nextcloud dla kont Nexusa; logowanie jednokrotne przez sesję aplikacji Nexus (serwer Caddy pyta `forward_auth` aplikację `/api/auth/sso` i przekazuje tożsamość nagłówkiem z sekretem), a nie przez token Nexus Home; konta i limit miejsca z planu zakłada Nexus | `cloud.danaco-nexus.pl` | `danaco-nexus-cloud.service`, 127.0.0.1:8940 |
 | Serwer poczty | Stalwart dla `danaco-nexus.pl` i `nexus.mail.pl` (IMAP, SMTP) | `mail.danaco-nexus.pl` (MX), `nexus.mail.pl` | `danaco-mail-server.service` |
 
 Przedsionki (test end-to-end przed produkcją, zabezpieczone hasłem): `test.` (Nexus Home), `test-app.` (Nexus),
@@ -33,7 +33,7 @@ Konta są wyłącznie w Nexus Home. Pozostałe aplikacje nie czytają bazy kont 
 - usunięcie konta w Nexus Home usuwa dane konta w pozostałych aplikacjach (Sync: kolejka usunięć Nexus Home,
   umowa `umowy/sync`; Nexus i Nexus Mail: sprawdzanie konta w Nexus Home).
 
-Umowy między aplikacjami (OpenAPI i testy zgodności) są w `umowy/`. Bramka wydania aplikacji sprawdza, że zmiana nie
+Umowy między aplikacjami (OpenAPI i testy zgodności) są w `umowy/`. Kontrola wydania aplikacji sprawdza, że zmiana nie
 łamie umowy, a aplikacje korzystające — że działają z wersją z produkcji.
 
 ## Repozytoria
@@ -69,7 +69,7 @@ Umowy między aplikacjami (OpenAPI i testy zgodności) są w `umowy/`. Bramka wy
 ```
 
 Sekrety etapów: `/etc/danaco/secrets/danaco-nexus-1.0/<aplikacja>/{staging,production}`.
-Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{build,staging,production}` (dzienniki bramy w
+Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{build,staging,production}` (dzienniki serwera Caddy w
 podkatalogach `caddy/`). Źródła Chromium są programem serwera (`/danaco-nexus/danaco-programs/kod/chromium`), drzewo budowy
 przeglądarki — w `build/`.
 
@@ -77,7 +77,7 @@ przeglądarki — w `build/`.
 
 Wspólne skrypty `wydania/` (opis: `wydania/README.md`), konfiguracja aplikacji w `wydania/<aplikacja>.conf`:
 
-1. `zbuduj.sh <aplikacja>` — kopia budowy z `main`, pełna bramka (testy aplikacji, umowy), wydanie w `releases/<aplikacja>/`.
+1. `zbuduj.sh <aplikacja>` — kopia budowy z `main`, pełna kontrola (testy aplikacji, umowy), wydanie w `releases/<aplikacja>/`.
 2. `wypchnij.sh <aplikacja> przedsionek` — test dymny z logowaniem; `wypchnij.sh <aplikacja> produkcja` — od razu
    po teście. Wersja powstaje z `origin/main` repozytorium głównego, więc przed budową: `tools/sync-wewnetrzne/sync-wewnetrzne
    eksportuj <aplikacja>` i push (kopia-budowy.sh wstrzymuje wersję przy rozjeździe z repozytorium wewnętrznym).
@@ -85,5 +85,5 @@ Wspólne skrypty `wydania/` (opis: `wydania/README.md`), konfiguracja aplikacji 
 
 ## Platforma
 
-`platforma/` w repozytorium głównym: rekordy DNS (`domeny/`, OVH), bramy Caddy wszystkich domen (`caddy/`),
+`platforma/` w repozytorium głównym: rekordy DNS (`domeny/`, OVH), konfiguracje Caddy wszystkich domen (`caddy/`),
 szablony jednostek systemd (`jednostki/`), kontrole serwera i powiadomienia (`kontrole/`).

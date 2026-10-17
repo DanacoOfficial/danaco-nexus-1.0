@@ -6,7 +6,7 @@ Kod aplikacji Electron: proces główny, okna, panel, potwierdzenia i agent wyko
 
 ## Kto korzysta
 
-Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
+Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 
 ## Wykaz
 

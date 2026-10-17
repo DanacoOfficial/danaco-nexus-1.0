@@ -1,7 +1,7 @@
 /*! Danaco Nexus — ekran ładowania strony 1.0.0.
     Wstaw jako pierwszy element <body> (synchronicznie, najlepiej wbudowany w HTML). Znak buduje się z charakterem:
     iskra rysuje łuk pociągnięciem światła, punkt opada ze ściśnięciem, Aurora rozlewa się z punktu, po czym łuk
-    znaku przelatuje w łuk-bramę hero ([data-dn-brama]). Ekran pojawia się tylko wtedy, gdy zasoby się ładują. */
+    znaku przelatuje w łuk hero ([data-dn-luk]). Ekran pojawia się tylko wtedy, gdy zasoby się ładują. */
 (function () {
   "use strict";
   const KLUCZ = "dn-ladowanie";
@@ -12,7 +12,7 @@
       maks: 10000,
       postepPo: 1400,
       raz: "sesja",
-      brama: "[data-dn-brama]",
+      lukHero: "[data-dn-luk]",
       czekajNa: "krytyczne",
       czekaj: [],
       nagranie: null,
@@ -118,7 +118,7 @@
   };
   gradient("dnl-aurora", [[0, "#FF8A5B"], [0.38, "#F2528F"], [0.72, "#7B5CFF"], [1, "#3BA7FF"]], { x1: 0, y1: 0, x2: 1, y2: 1 });
   gradient("dnl-smuga", [[0, "#FF8A5B"], [0.38, "#F2528F"], [0.72, "#7B5CFF"], [1, "#3BA7FF"]], { x1: 17, y1: 0, x2: 67, y2: 0, gradientUnits: "userSpaceOnUse" });
-  gradient("dnl-brama", [[0, "#A298FE", 0.55], [0.55, "#7B5CFF", 0.18], [1, "#7B5CFF", 0]], { x1: 0, y1: 0, x2: 0, y2: 1 });
+  gradient("dnl-luk-hero", [[0, "#A298FE", 0.55], [0.55, "#7B5CFF", 0.18], [1, "#7B5CFF", 0]], { x1: 0, y1: 0, x2: 0, y2: 1 });
   const blask = el("radialGradient", { id: "dnl-blask", cx: 0.25, cy: 0.12, r: 0.75 }, defs);
   el("stop", { offset: 0, "stop-color": "#FFFFFF", "stop-opacity": 0.3 }, blask);
   el("stop", { offset: 1, "stop-color": "#FFFFFF", "stop-opacity": 0 }, blask);
@@ -146,8 +146,8 @@
   const punkt = el("circle", { cx: LUK.cx, cy: LUK.cy, r: 6.5, fill: "#FFFFFF", opacity: 0 }, skala);
   const iskraHalo = el("circle", { r: 14, fill: "url(#dnl-iskra)", opacity: 0 }, skala);
   const iskra = el("circle", { r: 5.2, fill: "#FFFFFF", opacity: 0 }, skala);
-  const brama = el("path", { fill: "none", stroke: "url(#dnl-brama)", "stroke-linecap": "round", opacity: 0 }, svg);
-  const bramaBiala = el("path", { fill: "none", stroke: "#FFFFFF", "stroke-linecap": "round", opacity: 0 }, svg);
+  const lukHero = el("path", { fill: "none", stroke: "url(#dnl-luk-hero)", "stroke-linecap": "round", opacity: 0 }, svg);
+  const lukHeroBialy = el("path", { fill: "none", stroke: "#FFFFFF", "stroke-linecap": "round", opacity: 0 }, svg);
 
   const tlo = warstwa.querySelector(".dn-ladowanie__tlo");
   const poswiata = warstwa.querySelector(".dn-ladowanie__poswiata");
@@ -236,19 +236,19 @@
     return { t: r <= g ? r : g + (r - g) * 1.6, tp: null, rp };
   }
 
-  function mierzBrame() {
-    const b = document.querySelector(opcje.brama);
+  function mierzLukHero() {
+    const b = document.querySelector(opcje.lukHero);
     const pr = b && b.getBoundingClientRect();
     if (pr && pr.width > 4 && pr.bottom > 0 && pr.top < H) {
       const r = pr.width / 2;
       return { cx: pr.left + r, cy: pr.top + r, r, dol: pr.bottom, grubosc: 1.5 };
     }
-    // Bez bramy nie ma dokąd lecieć — i nie wolno wtedy udawać przelotu. Wcześniej
-    // zapasowy cel miał promień 0,7 szerokości ekranu: na stronie produktu bramy nie
+    // Bez łuku hero nie ma dokąd lecieć — i nie wolno wtedy udawać przelotu. Wcześniej
+    // zapasowy cel miał promień 0,7 szerokości ekranu: na stronie produktu łuku hero nie
     // brakuje nigdy, ale na logowaniu i w oknie aplikacji jej nie ma, więc łuk znaku
     // rozdymał się w biały pałąk przez cały ekran i szedł **przez** kartę logowania.
     // Wyglądało to dokładnie na to, czym było: animację, która trafiła nie tam, gdzie
-    // powinna. Bez bramy cel jest więc tożsamy ze znakiem: nic nie leci, znak gaśnie
+    // powinna. Bez łuku hero cel jest więc tożsamy ze znakiem: nic nie leci, znak gaśnie
     // w miejscu (`brak: true` przestawia krycie łuku z narastania na wygaszanie).
     return {
       cx: X0 + LUK.cx * k,
@@ -317,7 +317,7 @@
       poswKrycie = 0.5 + 0.08 * o;
     }
 
-    // Przejście: antycypacja (skurcz 0,965), przelot łuku znaku w łuk-bramę hero, rozpłynięcie kafla i tła.
+    // Przejście: antycypacja (skurcz 0,965), przelot łuku znaku w łuk hero, rozpłynięcie kafla i tła.
     let tloKrycie = 1;
     if (przejscieOd !== null) {
       const tp = t - przejscieOd;
@@ -337,14 +337,14 @@
         "transform",
         `translate(${LUK.cx} ${LUK.cy}) translate(${(cx - m.cx) / k} ${(cy - m.cy) / k}) scale(${s}) translate(${-LUK.cx} ${-LUK.cy})`,
       );
-      bramaBiala.setAttribute("d", d);
-      brama.setAttribute("d", d);
-      bramaBiala.setAttribute("stroke-width", grubosc.toFixed(3));
-      brama.setAttribute("stroke-width", grubosc.toFixed(3));
+      lukHeroBialy.setAttribute("d", d);
+      lukHero.setAttribute("d", d);
+      lukHeroBialy.setAttribute("stroke-width", grubosc.toFixed(3));
+      lukHero.setAttribute("stroke-width", grubosc.toFixed(3));
       const pokazLuk = tp > 0 ? 1 : 0;
       lukBialy.setAttribute("opacity", 1 - pokazLuk);
-      bramaBiala.setAttribute("opacity", (pokazLuk * (1 - faza(fL, 0.3, 0.7))).toFixed(3));
-      brama.setAttribute("opacity", (pokazLuk * (c.brak ? 1 - fL : faza(fL, 0.2, 0.6))).toFixed(3));
+      lukHeroBialy.setAttribute("opacity", (pokazLuk * (1 - faza(fL, 0.3, 0.7))).toFixed(3));
+      lukHero.setAttribute("opacity", (pokazLuk * (c.brak ? 1 - fL : faza(fL, 0.2, 0.6))).toFixed(3));
       kafel.setAttribute("opacity", (1 - K.standard(faza(fL, 0, 0.32))).toFixed(3));
       punkt.setAttribute("opacity", (1 - faza(fL, 0, 0.25)).toFixed(3));
       punktPoswiata.setAttribute("opacity", (0.35 * (1 - faza(fL, 0, 0.4))).toFixed(3));
@@ -355,8 +355,8 @@
     } else {
       skala.removeAttribute("transform");
       kafel.setAttribute("opacity", 1);
-      brama.setAttribute("opacity", 0);
-      bramaBiala.setAttribute("opacity", 0);
+      lukHero.setAttribute("opacity", 0);
+      lukHeroBialy.setAttribute("opacity", 0);
       postep.style.opacity = "";
     }
     poswiata.style.opacity = poswKrycie.toFixed(3);
@@ -395,7 +395,7 @@
 
   function rozpocznijPrzejscie(r, t) {
     przejscieOd = ograniczony ? r : t;
-    cel = mierzBrame();
+    cel = mierzLukHero();
     warstwa.classList.add("dn-ladowanie--przejscie");
     oglos("dn:ladowanie-przejscie", { pominiete: false, czas: Math.round(r) });
   }
@@ -475,7 +475,7 @@
     gotowosc.gotowe = nagranie.gotowe;
     window.__ladowanieKlatka = (r) => {
       const o = os(r, gotowosc.gotowe);
-      if (o.tp !== null && przejscieOd === null) cel = mierzBrame();
+      if (o.tp !== null && przejscieOd === null) cel = mierzLukHero();
       przejscieOd = o.tp;
       klatka(o.t);
       warstwa.style.display = o.tp !== null && o.t - o.tp >= T.przejscie ? "none" : "";

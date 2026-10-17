@@ -6,7 +6,7 @@
 # repliką nadpisz NEXUS_REPLIKI_API i NEXUS_PROCESY_ROBOCZE. Każdy proces z listy musi mieć w jednostce
 # ustawiony NEXUS_METRYKI_PORT zgodny z podanym portem (tak robią szablony platformy): po tym porcie
 # skrypt poznaje gotowość, a stan wyjściowy odrzuca proces, który metryk nie wystawia.
-# Brama (Caddy) wyłącza restartowaną replikę z rotacji przez kontrolę /api/ready,
+# Serwer Caddy wyłącza restartowaną replikę z rotacji przez kontrolę /api/ready,
 # strumienie zdarzeń klient wznawia na drugiej replice przez Last-Event-ID, a proces roboczy po SIGTERM
 # dokańcza przebiegi (NEXUS_WORKER_STOP_GRACE_S) albo oddaje je do kolejki z wznowieniem sesji CLI.
 #

@@ -1,6 +1,6 @@
 """Integralność wersji produkcji i przedsionka: pliki zgodne z MANIFEST.sha256 wersji.
 
-Wersja powstaje w bramce wydań (repozytorium/wydania/zbuduj.sh) z manifestem sum SHA-256 każdego pliku,
+Wersja powstaje w kontroli wydań (repozytorium/wydania/zbuduj.sh) z manifestem sum SHA-256 każdego pliku,
 należy do root i nie ma prawa zapisu. Kontrola sprawdza, czy pliki wersji, na których stoją
 produkcja i przedsionek, nadal mają sumy z manifestu — zmiana choćby jednego bajtu (ręczna
 poprawka na serwerze, uszkodzenie dysku) daje czerwony wynik, a timer kontroli wysyła

@@ -3,13 +3,14 @@
 Aplikacja próbna leży w katalogu `probna/` repozytorium projektu (monorepo) z „origin” (lokalne
 repozytorium bez sieci), ma konfigurację w osobnym katalogu (WYDANIA_KONFIGURACJA) i dzienniki
 w katalogu tymczasowym (DZIENNIKI_WYDAN).
-`systemctl`, `sudo`, `sendmail` i `bramka` zastępują atrapy, które tylko zapisują wywołanie —
+`systemctl`, `sudo`, `sendmail` i `danaco-quality-check` zastępują atrapy, które tylko zapisują wywołanie —
 test nie może zrestartować żadnej prawdziwej usługi ani dotknąć prawdziwych etapów.
 """
 
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import os
 import re
 import shutil
@@ -41,9 +42,9 @@ ATRAPA_SENDMAIL = """\
 echo "sendmail $*" >> "$DZIENNIK_ATRAP"
 cat >> "$DZIENNIK_ATRAP"
 """
-ATRAPA_BRAMKA = """\
-echo "bramka $*" >> "$DZIENNIK_ATRAP"
-exit "${ATRAPA_BRAMKA_KOD:-0}"
+ATRAPA_KONTROLA = """\
+echo "danaco-quality-check $*" >> "$DZIENNIK_ATRAP"
+exit "${ATRAPA_KONTROLA_KOD:-0}"
 """
 # Testy E2E platformy wymagają żywego przedsionka: tu tylko zapis wywołania i wynik na żądanie.
 ATRAPA_E2E = """\
@@ -74,8 +75,8 @@ po_usunieciu_wersji_aplikacji() {
 }
 po_przelaczeniu_aplikacji() {
   echo "po przełączeniu $ETAP $1" >> "$DZIENNIK_ATRAP"
-  if [ "$1" = "${ATRAPA_PO_PRZELACZENIU_ZLY:-}" ]; then echo "brama nie przyjęła wersji $1" >&2; return 1; fi
-  echo "brama przeładowana: $1" >&2
+  if [ "$1" = "${ATRAPA_PO_PRZELACZENIU_ZLY:-}" ]; then echo "Caddy nie przyjął wersji $1" >&2; return 1; fi
+  echo "serwer Caddy przeładowany: $1" >&2
 }
 """
 
@@ -118,7 +119,7 @@ class Proba:
             ("systemctl", ATRAPA_SYSTEMCTL),
             ("sudo", ATRAPA_SUDO),
             ("sendmail", ATRAPA_SENDMAIL),
-            ("bramka", ATRAPA_BRAMKA),
+            ("danaco-quality-check", ATRAPA_KONTROLA),
             ("e2e", ATRAPA_E2E),
         ):
             _atrapa(atrapy, nazwa, tresc)
@@ -137,9 +138,9 @@ class Proba:
             GIT_COMMITTER_NAME="Test",
             GIT_COMMITTER_EMAIL="test@example.com",
         )
-        env.pop("BRAMKA_LOCK", None)
+        env.pop("KONTROLA_LOCK", None)
         env.pop("DANACO_POWIADOM_DO", None)
-        for polecenie in ("systemctl", "sudo", "sendmail", "bramka"):
+        for polecenie in ("systemctl", "sudo", "sendmail", "danaco-quality-check"):
             assert shutil.which(polecenie, path=env["PATH"]) == str(atrapy / polecenie)
         self.env = env
         for katalog in (
@@ -341,7 +342,7 @@ def test_budowa_z_kopii_zrodlo_manifest_i_twarde_dowiazania(proba: Proba) -> Non
     commit = proba.zatwierdz("wersja 2\n")
     # Drzewo główne z niezatwierdzoną zmianą nie przeszkadza: budowa idzie w kopii z origin/main.
     (proba.kod / "aplikacja.txt").write_text("brudne drzewo\n", encoding="utf-8")
-    pierwsza = proba.zbuduj("--bez-bramki")
+    pierwsza = proba.zbuduj("--bez-kontroli")
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}_\d{4}_nr-1", pierwsza)
     wersja = proba.wersje / pierwsza
     assert (wersja / "aplikacja.txt").read_text(encoding="utf-8") == "wersja 2\n"
@@ -354,7 +355,7 @@ def test_budowa_z_kopii_zrodlo_manifest_i_twarde_dowiazania(proba: Proba) -> Non
         "galezie-zdalne": "origin/main",
         "drzewo": "czyste",
         "podglad": "nie",
-        "bramka": "pominieta",
+        "kontrola": "pominieta",
     }
     assert (wersja / "WYDANIE-COMMIT").read_text(encoding="utf-8").strip() == commit
     assert (wersja / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
@@ -366,7 +367,7 @@ def test_budowa_z_kopii_zrodlo_manifest_i_twarde_dowiazania(proba: Proba) -> Non
     )
     assert sprawdzenie.returncode == 0
     assert (proba.dzienniki / APLIKACJA / "budowa" / f"wydanie-{pierwsza}.log").is_file()
-    assert (proba.kod / ".logs" / ".bramka.lock").exists()
+    assert (proba.kod / ".logs" / ".kontrola.lock").exists()
     # Kopia do budowy usunięta, drzewo główne nietknięte.
     assert not list((proba.kod / ".tmp").glob("budowa-*"))
     assert "budowa-" not in _git(proba.kod, proba.env, "worktree", "list")
@@ -374,7 +375,7 @@ def test_budowa_z_kopii_zrodlo_manifest_i_twarde_dowiazania(proba: Proba) -> Non
     _git(proba.kod, proba.env, "checkout", "--", "aplikacja.txt")
 
     proba.zatwierdz("wersja 3\n")
-    druga = proba.zbuduj("--bez-bramki")
+    druga = proba.zbuduj("--bez-kontroli")
     assert druga.endswith("_nr-2")
     # Plik niezmieniony to jeden i-węzeł w obu wersjach; zmieniony — osobny.
     assert (wersja / "duzy.bin").stat().st_ino == (proba.wersje / druga / "duzy.bin").stat().st_ino
@@ -384,14 +385,14 @@ def test_budowa_z_kopii_zrodlo_manifest_i_twarde_dowiazania(proba: Proba) -> Non
 
 def test_utwardzenie_i_dowiazania_przez_sudo(proba: Proba) -> None:
     proba.konfiguruj(UTWARDZ="1")
-    proba.zbuduj("--bez-bramki")
-    znacznik = proba.zbuduj("--bez-bramki")
+    proba.zbuduj("--bez-kontroli")
+    znacznik = proba.zbuduj("--bez-kontroli")
     wywolania = proba.atrapy()
     assert f"sudo -n chown -R root:root {proba.wersje / znacznik}.tmp" in wywolania
     assert f"sudo -n chmod -R a-w {proba.wersje / znacznik}.tmp" in wywolania
     assert f"sudo -n hardlink --keep-oldest --ignore-time {proba.wersje / znacznik}.tmp" in wywolania
     # WYDANIA_UTWARDZ=0 pomija utwardzenie (próba poza serwerem).
-    proba.zbuduj("--bez-bramki", WYDANIA_UTWARDZ="0")
+    proba.zbuduj("--bez-kontroli", WYDANIA_UTWARDZ="0")
     assert proba.atrapy().count("sudo -n chown") == 2
 
 
@@ -399,14 +400,14 @@ def test_budowa_tylko_ze_stanu_zatwierdzonego(proba: Proba) -> None:
     # Commit lokalny, którego nie ma w origin: z kopii (origin/main) powstaje stara wersja,
     # a --kod z drzewa głównego odmawia.
     proba.zatwierdz("wersja lokalna\n", wypchnij=False)
-    wynik = proba.uruchom("zbuduj.sh", "--bez-bramki", "--kod", str(proba.kod), kod=1)
+    wynik = proba.uruchom("zbuduj.sh", "--bez-kontroli", "--kod", str(proba.kod), kod=1)
     assert "nie jest ani na origin/main, ani na żadnej gałęzi zdalnej" in wynik.stderr
     (proba.kod / "aplikacja.txt").write_text("zmiana\n", encoding="utf-8")
-    wynik = proba.uruchom("zbuduj.sh", "--bez-bramki", "--kod", str(proba.kod), kod=1)
+    wynik = proba.uruchom("zbuduj.sh", "--bez-kontroli", "--kod", str(proba.kod), kod=1)
     assert "ODMOWA: drzewo robocze ma niezatwierdzone zmiany" in wynik.stderr
     assert not list(proba.wersje.iterdir())
     # Podgląd przechodzi i zapisuje stan w wersji; promować go nie wolno.
-    podglad = proba.zbuduj("--bez-bramki", "--podglad", "--kod", str(proba.kod))
+    podglad = proba.zbuduj("--bez-kontroli", "--podglad", "--kod", str(proba.kod))
     zrodlo = proba.zrodlo(podglad)
     assert (
         zrodlo["podglad"] == "tak"
@@ -420,26 +421,43 @@ def test_budowa_tylko_ze_stanu_zatwierdzonego(proba: Proba) -> None:
     assert "to podgląd" in wynik.stderr
 
 
-def test_bramka_domyslna_i_jej_rodzaj(proba: Proba) -> None:
+def test_kontrola_domyslna_i_jej_rodzaj(proba: Proba) -> None:
     znacznik = proba.zbuduj()
-    assert proba.zrodlo(znacznik)["bramka"] == "pelna"
-    # Bramka stoi w katalogu aplikacji kopii (worktree całego repozytorium w probna/.tmp).
-    assert re.search(r"bramka /\S+/glowne/probna/\.tmp/budowa-[0-9a-f]{12}/probna --pelna", proba.atrapy())
-    wynik = proba.uruchom("zbuduj.sh", kod=1, ATRAPA_BRAMKA_KOD="1")
-    assert "przerwano na kroku: --- bramka" in wynik.stderr
+    assert proba.zrodlo(znacznik)["kontrola"] == "pelna"
+    # Kontrola stoi w katalogu aplikacji kopii (worktree całego repozytorium w probna/.tmp).
+    wzor = r"danaco-quality-check /\S+/glowne/probna/\.tmp/budowa-[0-9a-f]{12}/probna --pelna"
+    assert re.search(wzor, proba.atrapy())
+    wynik = proba.uruchom("zbuduj.sh", kod=1, ATRAPA_KONTROLA_KOD="1")
+    assert "przerwano na kroku: --- kontrola jakości" in wynik.stderr
     assert sorted(wpis.name for wpis in proba.wersje.iterdir()) == [znacznik]
     assert not list((proba.kod / ".tmp").glob("budowa-*"))
 
 
-def test_produkcja_tylko_z_galezi_zrodlowej_z_pelna_bramka(proba: Proba) -> None:
+def test_produkcja_przyjmuje_wersje_z_dawna_nazwa_pola_kontroli(proba: Proba) -> None:
+    """Wersje sprzed 17.10.2026 (katalog releases/ bez zmian) mają rodzaj kontroli pod dawną nazwą pola."""
+    znacznik = proba.zbuduj(WYDANIA_UTWARDZ="0")
+    wersja = proba.wersje / znacznik
+    zrodlo = wersja / "WYDANIE-ZRODLO"
+    stara_suma = hashlib.sha256(zrodlo.read_bytes()).hexdigest()
+    dawne = zrodlo.read_text(encoding="utf-8").replace("kontrola=pelna", "bramka=pelna")
+    zrodlo.write_text(dawne, encoding="utf-8")
+    manifest = wersja / "MANIFEST.sha256"
+    nowa_suma = hashlib.sha256(zrodlo.read_bytes()).hexdigest()
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace(stara_suma, nowa_suma), encoding="utf-8")
+    proba.uruchom("wypchnij.sh", "przedsionek")
+    wynik = proba.uruchom("wypchnij.sh", "produkcja")
+    assert _cel(proba.biezaca) == znacznik
+    assert f"kontrola: wersja {znacznik} przeszła pełną kontrolę" in wynik.stderr
+
+def test_produkcja_tylko_z_galezi_zrodlowej_z_pelna_kontrola(proba: Proba) -> None:
     proba.zatwierdz("lokalna\n", wypchnij=False)
-    lokalna = proba.zbuduj("--bez-bramki", "--kod", str(proba.kod), "--podglad")
-    # Podgląd: nigdzie. Wersja z commitem spoza origin/main i bez pełnej bramki: przedsionek tak,
+    lokalna = proba.zbuduj("--bez-kontroli", "--kod", str(proba.kod), "--podglad")
+    # Podgląd: nigdzie. Wersja z commitem spoza origin/main i bez pełnej kontroli: przedsionek tak,
     # produkcja dopiero w trybie pilnym.
     proba.uruchom("wypchnij.sh", "produkcja", lokalna, kod=1)
     _git(proba.kod, proba.env, "push", "-q", "origin", "HEAD:refs/heads/inna")
     _git(proba.kod, proba.env, "fetch", "-q", "origin")
-    spoza = proba.zbuduj("--bez-bramki", "--kod", str(proba.kod))
+    spoza = proba.zbuduj("--bez-kontroli", "--kod", str(proba.kod))
     proba.uruchom("wypchnij.sh", "przedsionek", spoza)
     wynik = proba.uruchom("wypchnij.sh", "produkcja", kod=1)
     assert "nie jest na origin/main" in wynik.stderr
@@ -448,7 +466,7 @@ def test_produkcja_tylko_z_galezi_zrodlowej_z_pelna_bramka(proba: Proba) -> None
     wynik = proba.uruchom("wypchnij.sh", "produkcja", kod=1)
     assert (
         "jest na origin/main" in wynik.stderr
-        and "nie przeszła pełnej bramki (bramka=pominieta)" in wynik.stderr
+        and "nie przeszła pełnej kontroli (kontrola=pominieta)" in wynik.stderr
     )
     pelna = proba.zbuduj()
     proba.uruchom("wypchnij.sh", "przedsionek")
@@ -520,16 +538,16 @@ def test_monorepo_zmiany_poza_aplikacja_i_brak_katalogu(proba: Proba) -> None:
     """Drzewo liczy się w katalogu aplikacji; commit bez katalogu aplikacji i zły prefiks to odmowa."""
     proba.zatwierdz("wersja 2\n")
     (proba.glowne / "inna" / "plik.txt").write_text("praca innej aplikacji\n", encoding="utf-8")
-    znacznik = proba.zbuduj("--bez-bramki", "--kod", str(proba.kod))
+    znacznik = proba.zbuduj("--bez-kontroli", "--kod", str(proba.kod))
     assert proba.zrodlo(znacznik)["drzewo"] == "czyste"
     assert not (proba.wersje / znacznik / "inna").exists()
     assert (proba.wersje / znacznik / "aplikacja.txt").read_text(encoding="utf-8") == "wersja 2\n"
     _git(proba.glowne, proba.env, "checkout", "--", "inna/plik.txt")
     # --kod w korzeniu repozytorium (nie w katalogu aplikacji) nie daje commita wersji.
-    wynik = proba.uruchom("zbuduj.sh", "--bez-bramki", "--kod", str(proba.glowne), kod=1)
+    wynik = proba.uruchom("zbuduj.sh", "--bez-kontroli", "--kod", str(proba.glowne), kod=1)
     assert "nie jest katalogiem aplikacji probna/" in wynik.stderr
     proba.konfiguruj(PREFIKS_REPOZYTORIUM="brak-aplikacji")
-    wynik = proba.uruchom("zbuduj.sh", "--bez-bramki", kod=1)
+    wynik = proba.uruchom("zbuduj.sh", "--bez-kontroli", kod=1)
     assert "nie ma katalogu aplikacji brak-aplikacji/" in wynik.stderr
     proba.konfiguruj(PREFIKS_REPOZYTORIUM="../poza")
     proba.uruchom("wersje.sh", kod=2)
@@ -596,7 +614,7 @@ def test_kolejnosc_starych_i_nowych_nazw(proba: Proba) -> None:
         "2026-10-06_1858_nr-3",
         "2026-10-06_1858_nr-12",
     ]
-    assert proba.zbuduj("--bez-bramki").endswith("_nr-13")
+    assert proba.zbuduj("--bez-kontroli").endswith("_nr-13")
 
 
 def test_argumenty_i_konfiguracja(proba: Proba) -> None:
@@ -705,9 +723,9 @@ def test_hak_po_przelaczeniu_w_promocjach_i_cofnieciu(proba: Proba) -> None:
     assert atrapy.index("systemctl restart probna.service") < atrapy.index(
         f"po przełączeniu produkcja {pierwsza}"
     )
-    assert f"brama przeładowana: {pierwsza}" in wynik.stderr
+    assert f"serwer Caddy przeładowany: {pierwsza}" in wynik.stderr
     promocje = (proba.dzienniki / APLIKACJA / "produkcja" / "promocje.log").read_text(encoding="utf-8")
-    assert f"[produkcja] brama przeładowana: {pierwsza}" in promocje
+    assert f"[produkcja] serwer Caddy przeładowany: {pierwsza}" in promocje
 
     proba.zatwierdz("druga\n")
     druga = proba.zbuduj()

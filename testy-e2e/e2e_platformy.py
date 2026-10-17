@@ -4,8 +4,8 @@
     python3 testy-e2e/e2e_platformy.py przedsionek|produkcja [--tylko nazwy] [--oczekujace]
 
 Konto testowe: plik testu dymnego Nexus Home etapu (NEXUS_DYM_LOGIN, NEXUS_DYM_HASLO; inny plik:
-E2E_PLIK_KONTA), hasło bramy przedsionka z konta testowego Nexus One (NEXUS_ONE_TEST_BASIC_*; inny plik:
-E2E_PLIK_BRAMY). Pliki czyta tylko root — uruchamia wydania/e2e.sh. Zmienne E2E_EMAIL, E2E_HASLO,
+E2E_PLIK_KONTA), hasło przedsionka z konta testowego Nexus One (NEXUS_ONE_TEST_BASIC_*; inny plik:
+E2E_PLIK_PRZEDSIONKA). Pliki czyta tylko root — uruchamia wydania/e2e.sh. Zmienne E2E_EMAIL, E2E_HASLO,
 E2E_BASIC_UZYTKOWNIK i E2E_BASIC_HASLO zastępują pliki. Żadna z tych wartości nie trafia na wyjście.
 
 Testy:
@@ -54,7 +54,7 @@ class Etap:
     home: str
     nexus: str
     uslugi_nexus_one: str
-    haslo_bramy: bool
+    haslo_przedsionka: bool
     nazwa: str = ""
     strona_nexus: str = ""
 
@@ -64,7 +64,7 @@ ETAPY: dict[str, Etap] = {
         home="https://test.danaco-nexus.pl",
         nexus="https://test-app.danaco-nexus.pl",
         uslugi_nexus_one="https://test.danaco-nexus.pl/nexus-one2",
-        haslo_bramy=True,
+        haslo_przedsionka=True,
         nazwa="przedsionek",
         strona_nexus="https://test-nexus.danaco-nexus.pl",
     ),
@@ -72,7 +72,7 @@ ETAPY: dict[str, Etap] = {
         home="https://danaco-nexus.pl",
         nexus="https://app.danaco-nexus.pl",
         uslugi_nexus_one="https://api.danaco-nexus.pl/nexus-one2",
-        haslo_bramy=False,
+        haslo_przedsionka=False,
         nazwa="produkcja",
         strona_nexus="https://nexus.danaco-nexus.pl",
     ),
@@ -98,7 +98,7 @@ SEKRETY_PROJEKTU = "/etc/danaco/secrets/danaco-nexus-1.0"
 PLIKI_KONTA = (
     SEKRETY_PROJEKTU + "/nexus-home/{srodowisko}/smoke-account.env",
 )
-PLIKI_BRAMY = (
+PLIKI_PRZEDSIONKA = (
     SEKRETY_PROJEKTU + "/nexus-one/staging-test-account.env",
 )
 SRODOWISKA = {"produkcja": "production", "przedsionek": "staging"}
@@ -116,7 +116,7 @@ class Konto:
     basic_uzytkownik: str = ""
     basic_haslo: str = ""
 
-    def naglowek_bramy(self) -> dict[str, str]:
+    def naglowek_przedsionka(self) -> dict[str, str]:
         if not self.basic_uzytkownik:
             return {}
         para = f"{self.basic_uzytkownik}:{self.basic_haslo}".encode()
@@ -151,10 +151,10 @@ def dane_konta(nazwa_etapu: str, srodowisko: Mapping[str, str]) -> dict[str, str
             {"E2E_EMAIL": "NEXUS_DYM_LOGIN", "E2E_HASLO": "NEXUS_DYM_HASLO"},
         )
     ]
-    if ETAPY[nazwa_etapu].haslo_bramy:
+    if ETAPY[nazwa_etapu].haslo_przedsionka:
         pliki.append(
             (
-                srodowisko.get("E2E_PLIK_BRAMY") or pierwszy_istniejacy(PLIKI_BRAMY),
+                srodowisko.get("E2E_PLIK_PRZEDSIONKA") or pierwszy_istniejacy(PLIKI_PRZEDSIONKA),
                 {
                     "E2E_BASIC_UZYTKOWNIK": "NEXUS_ONE_TEST_BASIC_UZYTKOWNIK",
                     "E2E_BASIC_HASLO": "NEXUS_ONE_TEST_BASIC_HASLO",
@@ -178,15 +178,15 @@ def dane_konta(nazwa_etapu: str, srodowisko: Mapping[str, str]) -> dict[str, str
 
 def konto_ze_zmiennych(srodowisko: Mapping[str, str], etap: Etap) -> Konto:
     brak = [nazwa for nazwa in ("E2E_EMAIL", "E2E_HASLO") if not srodowisko.get(nazwa)]
-    if etap.haslo_bramy:
+    if etap.haslo_przedsionka:
         brak += [n for n in ("E2E_BASIC_UZYTKOWNIK", "E2E_BASIC_HASLO") if not srodowisko.get(n)]
     if brak:
         raise BladUzycia("Brak danych konta testowego w zmiennych: " + ", ".join(brak))
     return Konto(
         email=srodowisko["E2E_EMAIL"],
         haslo=srodowisko["E2E_HASLO"],
-        basic_uzytkownik=srodowisko.get("E2E_BASIC_UZYTKOWNIK", "") if etap.haslo_bramy else "",
-        basic_haslo=srodowisko.get("E2E_BASIC_HASLO", "") if etap.haslo_bramy else "",
+        basic_uzytkownik=srodowisko.get("E2E_BASIC_UZYTKOWNIK", "") if etap.haslo_przedsionka else "",
+        basic_haslo=srodowisko.get("E2E_BASIC_HASLO", "") if etap.haslo_przedsionka else "",
     )
 
 
@@ -287,7 +287,7 @@ def sprawdz_nexus_one(etap: Etap, konto: Konto, klient: Klient | None = None) ->
             "POST",
             f"{home}/api/konto/logowanie",
             json_={"email": konto.email, "password": konto.haslo},
-            naglowki={"x-nexus-request": "1", **konto.naglowek_bramy()},
+            naglowki={"x-nexus-request": "1", **konto.naglowek_przedsionka()},
         )
         if not wynik.krok(odp.status == 200, f"logowanie w Nexus Home — HTTP {odp.status}"):
             return wynik
@@ -297,7 +297,7 @@ def sprawdz_nexus_one(etap: Etap, konto: Konto, klient: Klient | None = None) ->
                 lambda: klient.zadanie(
                     "POST",
                     f"{home}/api/konto/wylogowanie",
-                    naglowki={"x-nexus-request": "1", **konto.naglowek_bramy()},
+                    naglowki={"x-nexus-request": "1", **konto.naglowek_przedsionka()},
                 ),
             )
         )
@@ -524,7 +524,7 @@ def sprawdz_scenariusze(
         strona_nexus=etap.strona_nexus.rstrip("/"),
         srodowisko=srodowisko,
         nowy_klient=Klient,
-        naglowki_bramy=konto.naglowek_bramy(),
+        naglowki_przedsionka=konto.naglowek_przedsionka(),
         polecenie_node=(srodowisko.get("E2E_NODE", "node"),),
         konto_bez_asystenta=scenariusze.konto_bez_asystenta(srodowisko, etap.nazwa),
         plik_sekretu_webhooka=scenariusze.plik_sekretu_webhooka(srodowisko, etap.nazwa),

@@ -159,7 +159,7 @@ describe("wpięcie planszy w dokument", () => {
     // Nakładka `Otwarcie` z nagraniem `intro-znaku` grała już po ekranie ładowania marki
     // — ten sam znak drugi raz, biały i bez Aurory.
     expect(landing).not.toContain("<Otwarcie");
-    expect(landing).toContain("data-dn-brama");
+    expect(landing).toContain("data-dn-luk");
   });
 });
 
@@ -206,15 +206,15 @@ describe("otwarcie ekranu logowania", () => {
   });
 });
 
-describe("przelot planszy bez bramy", () => {
+describe("przelot planszy bez łuku hero", () => {
   it("nie rozdyma znaku do rozmiaru ekranu, gdy nie ma w co wlecieć", () => {
     // Plansza kończy się przelotem: łuk znaku wlatuje w łuk hero. Na logowaniu i w oknie
     // aplikacji łuku hero nie ma, a zapasowy cel miał promień 0,7 szerokości ekranu —
     // biały pałąk szedł wtedy przez całą stronę, w poprzek karty logowania. Czytamy plik,
     // który naprawdę trafia do przeglądarki (`frontend/public` to kopia z `landing/`).
     expect(ladowanie).not.toContain("Math.max(W, H) * 0.7");
-    // Bez bramy cel jest tożsamy ze znakiem: nic nie leci, znak gaśnie w miejscu.
-    const zapas = ladowanie.slice(ladowanie.indexOf("function mierzBrame"));
+    // Bez łuku hero cel jest tożsamy ze znakiem: nic nie leci, znak gaśnie w miejscu.
+    const zapas = ladowanie.slice(ladowanie.indexOf("function mierzLukHero"));
     const koniec = zapas.indexOf("function klatka");
     expect(zapas.slice(0, koniec)).toContain("r: LUK.r * k");
   });

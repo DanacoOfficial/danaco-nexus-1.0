@@ -4,7 +4,7 @@
     python3 narzedzia/zdarzenia-sse/generuj.py --sprawdz  # kod 1, gdy któryś plik różni się od schematu
 
 Wygenerowane pliki nie są edytowane ręcznie: zmiana zdarzenia to zmiana schematu i ponowne uruchomienie
-generatora; ``--sprawdz`` wpina się w bramkę, więc rozjazd serwera i klientów nie przejdzie niezauważony.
+generatora; ``--sprawdz`` wpina się w kontrolę, więc rozjazd serwera i klientów nie przejdzie niezauważony.
 """
 
 from __future__ import annotations

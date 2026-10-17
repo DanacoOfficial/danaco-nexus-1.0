@@ -171,7 +171,7 @@ npm test               # vitest (jsdom): ekstraktor, wstawianie, opinie, most, u
 ./buduj.sh             # katalog rozpakowany + ZIP w .tmp/rozszerzenie/out/
 ```
 
-Dystrybucja: bramka wydań (`deploy/wydania/klienci.sh`) buduje ZIP zawsze i kładzie go w `<wersja>/pobieranie`
+Dystrybucja: kontrola wydań (`deploy/wydania/klienci.sh`) buduje ZIP zawsze i kładzie go w `<wersja>/pobieranie`
 razem z `MANIFEST.json`; po włączeniu `NEXUS_POBIERANIE_Z_WYDANIA=1` `/pobierz/nexus-rozszerzenie.zip` serwuje
 paczkę bieżącej wersji (wersja 1.0.N, dostęp do stron na żądanie), a nie dawną 0.1.0 z katalogu danych.
 Rozszerzenie nie wymaga podpisu; kanał dystrybucji (ZIP czy sklep Chrome) to decyzja właściciela.

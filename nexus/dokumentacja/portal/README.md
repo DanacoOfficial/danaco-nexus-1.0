@@ -368,7 +368,7 @@ node frontend/scripts/szerokosci.mjs http://127.0.0.1:8992
 
 Kod wyjścia 1 oznacza, że któraś trasa się przelewa. Pomiar wymaga wystawionego
 `frontend/dist` (dowolny serwer plików) i przeglądarki z `playwright` — dlatego nie
-wchodzi do bramki wydania, a uruchamia się po zmianach w układzie stron.
+wchodzi do kontroli wydania, a uruchamia się po zmianach w układzie stron.
 
 ## Sprzątanie
 

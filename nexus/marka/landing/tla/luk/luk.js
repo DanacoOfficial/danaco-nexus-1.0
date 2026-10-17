@@ -507,12 +507,12 @@ function dnZarejestruj(def) {
   };
 }
 
-// Tło „Łuk światła”: łuk ze znaku (proporcje sygnetu, bez punktu i kafla) jako brama, za którą
-// stoi światło Aurory; promienie wolumetryczne z otworu bramy i drobiny pyłu unoszące się w świetle.
-// Kursor lekko przesuwa źródło światła, przewijanie „uchyla bramę” (jasność otworu).
+// Tło „Łuk światła”: łuk ze znaku (proporcje sygnetu, bez punktu i kafla) jako przejście, za którym
+// stoi światło Aurory; promienie wolumetryczne z otworu łuku i drobiny pyłu unoszące się w świetle.
+// Kursor lekko przesuwa źródło światła, przewijanie „uchyla łuk” (jasność otworu).
 
 const DN_LUK_GEOMETRIA = `
-uniform vec4 uBrama;   // x: środek łuku x, y: środek łuku y, z: promień osi, w: grubość
+uniform vec4 uLukZnaku;   // x: środek łuku x, y: środek łuku y, z: promień osi, w: grubość
 uniform vec3 uZrodlo;  // xy: źródło promieni, z: jasność otworu
 float sdLuk(vec2 p, vec4 b) {
   vec2 q = p - b.xy;
@@ -552,11 +552,11 @@ dnZarejestruj({
     const kx = (stan.kursor[0] - 0.5) * asp * 0.05 * stan.kursorSila;
     const ky = (stan.kursor[1] - 0.5) * 0.04 * stan.kursorSila;
     const jasnosc = 0.9 + 0.25 * Math.min(1, Math.max(0, (stan.przew - 0.2) / 0.5));
-    return { brama: [0, cy, R, th], zrodlo: [kx, cy - R * 0.55 + ky, jasnosc], podloga };
+    return { lukZnaku: [0, cy, R, th], zrodlo: [kx, cy - R * 0.55 + ky, jasnosc], podloga };
   },
   mundury(gl, u, stan) {
     const g = this.geometria(stan);
-    gl.uniform4fv(u.uBrama, g.brama);
+    gl.uniform4fv(u.uLukZnaku, g.lukZnaku);
     gl.uniform3fv(u.uZrodlo, g.zrodlo);
     gl.uniform1f(u.uPodloga, g.podloga);
     gl.uniform1f(u.uChlodny, stan.opcje.chlodny ? 1 : 0);
@@ -569,13 +569,13 @@ void main() {
   float asp = uRozdz.x / uRozdz.y;
   vec2 p = (vUv - 0.5) * vec2(asp, 1.0);
   float t = uT;
-  vec4 b = uBrama;
+  vec4 b = uLukZnaku;
   vec2 s = uZrodlo.xy;
   float jas = uZrodlo.z;
   float ri = b.z - b.w * 0.5;
   float fl = uPodloga;
 
-  // Nad podłogą: brama; pod podłogą: plama światła rzucona przez otwór i odbicie.
+  // Nad podłogą: łuk; pod podłogą: plama światła rzucona przez otwór i odbicie.
   float dO = p.y > fl ? sdOtwor(p, b) : 1.0;
   float dB = p.y > fl ? sdLuk(p, b) : 1.0;
   float wOtworze = smoothstep(0.004, -0.004, dO);
@@ -589,7 +589,7 @@ void main() {
   vec3 wnetrze = barwa(xi) * (1.1 + 3.6 * rdzen) + vec3(1.0, 0.86, 0.76) * pow(rdzen, 4.0) * 1.2;
   wnetrze *= (0.93 + 0.07 * szum(vec3(p * 3.0, t * 0.2))) * jas;
 
-  // Korona za bramą i promienie wychodzące z otworu ku widzowi.
+  // Korona za łukiem i promienie wychodzące z otworu ku widzowi.
   float korona = exp(-max(dB, 0.0) / 0.07) * (1.0 - wBryle) * 0.35 + exp(-max(dB, 0.0) / 0.25) * 0.12;
   korona *= smoothstep(fl - 0.02, fl + 0.12, p.y);
   float pr = promienie(p, s, t) * exp(-max(dO, 0.0) / 0.34);
@@ -626,7 +626,7 @@ void main() {
 precision highp float;
 in vec4 aZiarno;
 uniform float uT, uAsp, uDpr, uWys;
-uniform vec4 uBrama;
+uniform vec4 uLukZnaku;
 uniform vec3 uZrodlo;
 out float vJas;
 out float vMiekkosc;
@@ -638,7 +638,7 @@ void main() {
   float cykl = floor(f);
   float faza = fract(f);
   float n = dot(aZiarno.xy, vec2(127.1, 311.7)) + cykl * 17.13;
-  vec4 b = uBrama;
+  vec4 b = uLukZnaku;
   vec2 start = vec2((h(n) - 0.5) * b.z * 4.2, b.y - b.z * 1.4 + h(n + 1.0) * b.z * 2.9);
   vec2 v = vec2((h(n + 2.0) - 0.5) * 0.018, 0.006 + 0.014 * h(n + 3.0));
   vec2 p = start + v * faza * okres + 0.012 * vec2(sin(uT * 0.6 + n), cos(uT * 0.45 + n * 1.3));
@@ -692,7 +692,7 @@ void main() {
         gl.uniform1f(prog.u.uAsp, stan.szer / stan.wys);
         gl.uniform1f(prog.u.uDpr, stan.dpr);
         gl.uniform1f(prog.u.uWys, stan.wys / stan.dpr);
-        gl.uniform4fv(prog.u.uBrama, g.brama);
+        gl.uniform4fv(prog.u.uLukZnaku, g.lukZnaku);
         gl.uniform3fv(prog.u.uZrodlo, g.zrodlo);
         gl.uniform3fv(prog.u.uApricot, kolory.apricot);
         gl.uniform3fv(prog.u.uSky, kolory.sky);

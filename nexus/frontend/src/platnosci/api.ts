@@ -14,7 +14,7 @@ export interface LimityPlanu {
   konta: number;
   /** Przestrzeń konta w MB — podaje ją stan subskrypcji (limity stosowane), a nie cennik. */
   przestrzen_mb?: number;
-  /** Ile stron konto może mieć opublikowanych naraz; -1 — bez limitu (bramka publikacji wyłączona). */
+  /** Ile stron konto może mieć opublikowanych naraz; -1 — bez limitu (kontrola publikacji wyłączona). */
   strony?: number;
 }
 
@@ -170,7 +170,7 @@ export function opisZakresuPracy(plan: PlanInfo): string {
   return typeof zadania === "number" && zadania > 0 ? `${zakres} · ${zadaniaNaraz(zadania)}` : zakres;
 }
 
-/** Publikacja stron w planie („do 5 stron naraz”); pusty tekst, gdy limitu nie ma (bramka wyłączona). */
+/** Publikacja stron w planie („do 5 stron naraz”); pusty tekst, gdy limitu nie ma (kontrola wyłączona). */
 export function opisPublikacjiStron(strony: number | undefined): string {
   if (typeof strony !== "number" || strony < 0) return "";
   if (strony === 0) return "Strony WWW bez publikacji — szkic z podglądem";

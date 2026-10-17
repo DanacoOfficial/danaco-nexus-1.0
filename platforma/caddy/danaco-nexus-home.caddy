@@ -77,7 +77,7 @@ http://www.danaco-nexus.pl {
 	redir https://danaco-nexus.pl{uri} permanent
 }
 
-# Przedsionek Nexus Home: wydanie po bramce, przed produkcją, zamknięte hasłem.
+# Przedsionek Nexus Home: wydanie po kontroli, przed produkcją, zamknięte hasłem.
 # Bez hasła zostają: dostawca OIDC (/oauth/*, /.well-known/*) i dostęp aplikacji (/api/dostep/*, klucz
 # aplikacji), usługi Nexus One i punkty Nexus One aplikacji (mają własne tokeny) oraz rozmowy i chmura
 # z tokenem Bearer. Ruch z 127.0.0.1 też jest bez hasła: sprawdzanie wydania przeglądarką uruchomioną
@@ -111,7 +111,7 @@ test.danaco-nexus.pl {
 		}
 		import danaco-nexus-dziennik-bez-kodu
 	}
-	# Dawny tor usług Nexus One przedsionka (/nexus-one/…, porty 8970 i 8971) jest wycofany: brama nie kieruje
+	# Dawny tor usług Nexus One przedsionka (/nexus-one/…, porty 8970 i 8971) jest wycofany: serwer Caddy nie kieruje
 	# go na pętlę zwrotną, bo pod wolnym portem może słuchać dowolna inna usługa serwera.
 	handle /nexus-one/* {
 		respond 404

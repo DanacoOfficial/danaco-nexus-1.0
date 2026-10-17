@@ -6,7 +6,7 @@ Rozszerzenie Chrome (Manifest V3) z panelem Nexusa na stronach WWW.
 
 ## Kto korzysta
 
-Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
+Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 
 ## Wykaz
 

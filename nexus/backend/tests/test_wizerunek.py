@@ -1,4 +1,4 @@
-"""Zgoda na przetwarzanie wizerunku: rejestr zgód, bramka programów twarzy, wycofanie, usunięcie.
+"""Zgoda na przetwarzanie wizerunku: rejestr zgód, kontrola programów twarzy, wycofanie, usunięcie.
 
 Programy do twarzy przetwarzają dane biometryczne (art. 9 RODO), więc agent uruchamia je dopiero po zgodzie
 konta zapisanej w rejestrze (kto, kiedy, wersja treści). Wycofanie blokuje programy i usuwa pliki zostawione

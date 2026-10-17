@@ -107,7 +107,7 @@ class Kontekst:
     strona_nexus: str
     srodowisko: Mapping[str, str]
     nowy_klient: Callable[[], Any]
-    naglowki_bramy: Mapping[str, str]
+    naglowki_przedsionka: Mapping[str, str]
     polecenie_node: tuple[str, ...]
     konto_bez_asystenta: tuple[str, str] | None = None
     plik_sekretu_webhooka: str = ""
@@ -124,8 +124,8 @@ class Kontekst:
 # --- pomocnicze --------------------------------------------------------------------------------
 
 
-def pobierz(kontekst: Kontekst, klient: Any, adres: str, *, bramka: bool = True) -> Any:
-    naglowki = dict(kontekst.naglowki_bramy) if bramka else {}
+def pobierz(kontekst: Kontekst, klient: Any, adres: str, *, z_haslem: bool = True) -> Any:
+    naglowki = dict(kontekst.naglowki_przedsionka) if z_haslem else {}
     return klient.zadanie("GET", adres, naglowki=naglowki)
 
 
@@ -383,7 +383,7 @@ def przejdz_logowanie_aplikacji(
     kontekst: Kontekst, klient: Any, wynik: Rezultat, email: str, haslo: str
 ) -> bool:
     """Logowanie w Home i powrót do aplikacji tą drogą, którą idzie przeglądarka (przekierowania ręcznie)."""
-    naglowki = {"x-nexus-request": "1", **kontekst.naglowki_bramy}
+    naglowki = {"x-nexus-request": "1", **kontekst.naglowki_przedsionka}
     odpowiedz = klient.zadanie(
         "POST",
         f"{kontekst.home}/api/konto/logowanie",
@@ -401,7 +401,9 @@ def przejdz_logowanie_aplikacji(
         if odpowiedz.status not in (301, 302, 303, 307, 308) or not cel:
             break
         adres = urllib.parse.urljoin(adres, cel)
-    stan = klient.zadanie("GET", f"{kontekst.nexus}/api/auth/me", naglowki=dict(kontekst.naglowki_bramy))
+    stan = klient.zadanie(
+        "GET", f"{kontekst.nexus}/api/auth/me", naglowki=dict(kontekst.naglowki_przedsionka)
+    )
     return wynik.krok(
         stan.status == 200, f"konto bez asystenta wchodzi do aplikacji — /api/auth/me {stan.status}"
     )
@@ -416,14 +418,14 @@ def scenariusz_bez_asystenta(kontekst: Kontekst) -> Rezultat:
         return wynik
     email, haslo = kontekst.konto_bez_asystenta
     klient = kontekst.nowy_klient()
-    naglowki = {"x-nexus-request": "1", **kontekst.naglowki_bramy}
+    naglowki = {"x-nexus-request": "1", **kontekst.naglowki_przedsionka}
     zalogowano_w_home = False
     try:
         zalogowano_w_home = przejdz_logowanie_aplikacji(kontekst, klient, wynik, email, haslo)
         if not zalogowano_w_home:
             return wynik
         odpowiedz = klient.zadanie(
-            "GET", f"{kontekst.nexus}/api/conversations", naglowki=dict(kontekst.naglowki_bramy)
+            "GET", f"{kontekst.nexus}/api/conversations", naglowki=dict(kontekst.naglowki_przedsionka)
         )
         tresc = odpowiedz.tresc.decode("utf-8", errors="replace")
         wynik.krok(
@@ -435,7 +437,9 @@ def scenariusz_bez_asystenta(kontekst: Kontekst) -> Rezultat:
             f"odpowiedź odsyła do wyboru planu w Home ({DOMENA}/konto/plany)",
         )
         zlecenia = klient.zadanie(
-            "GET", f"{kontekst.nexus}/api/runs/{uuid.UUID(int=0)}", naglowki=dict(kontekst.naglowki_bramy)
+            "GET",
+            f"{kontekst.nexus}/api/runs/{uuid.UUID(int=0)}",
+            naglowki=dict(kontekst.naglowki_przedsionka),
         )
         wynik.krok(zlecenia.status == 402, f"zlecenia agenta też zamknięte — HTTP {zlecenia.status}")
     except (urllib.error.URLError, TimeoutError, OSError) as blad:
@@ -552,8 +556,8 @@ def _b64url(dane: bytes) -> str:
 def tokeny_home(kontekst: Kontekst, klient: Any, wynik: Rezultat, etykieta: str) -> dict[str, Any]:
     """Kod z PKCE dla zalogowanego w Home klienta i jego wymiana na tokeny; pusty słownik przy błędzie.
 
-    Adresy ``/oauth/*`` i ``/api/dostep/*`` przedsionka są poza hasłem bramy, więc nagłówek bramy
-    nie jest tu wysyłany (``/api/dostep/ja`` potrzebuje Authorization: Bearer).
+    Adresy ``/oauth/*`` i ``/api/dostep/*`` przedsionka są poza hasłem przedsionka, więc nagłówek
+    hasła nie jest tu wysyłany (``/api/dostep/ja`` potrzebuje Authorization: Bearer).
     """
     weryfikator = _b64url(secrets.token_bytes(48))
     stan = _b64url(secrets.token_bytes(16))
@@ -628,10 +632,10 @@ def sprawdz_dostep_home(
 
 
 def wyslij_zdarzenie(kontekst: Kontekst, klient: Any, sekret: str, zdarzenie: dict[str, Any]) -> Any:
-    """Wysyła podpisane zdarzenie Stripe na webhook Home (za bramą przedsionka)."""
+    """Wysyła podpisane zdarzenie Stripe na webhook Home (za hasłem przedsionka)."""
     ladunek = json.dumps(zdarzenie, separators=(",", ":")).encode()
     naglowki = {
-        **kontekst.naglowki_bramy,
+        **kontekst.naglowki_przedsionka,
         "content-type": "application/json",
         "stripe-signature": podpisz_zdarzenie(ladunek, sekret, int(time.time())),
     }
@@ -667,7 +671,7 @@ def scenariusz_platnosc(kontekst: Kontekst) -> Rezultat:
     email = f"e2e-platnosc-{numer}@test.invalid"
     haslo = secrets.token_urlsafe(24)
     klient = kontekst.nowy_klient()
-    naglowki = {"x-nexus-request": "1", **kontekst.naglowki_bramy}
+    naglowki = {"x-nexus-request": "1", **kontekst.naglowki_przedsionka}
     konto = ""
     czas = int(time.time())
     subskrypcja_aktywna = False
@@ -707,7 +711,7 @@ def scenariusz_platnosc(kontekst: Kontekst) -> Rezultat:
             "POST",
             f"{kontekst.home}/api/konto/platnosci/webhook",
             dane=b"{}",
-            naglowki={**kontekst.naglowki_bramy, "stripe-signature": "t=1,v1=00"},
+            naglowki={**kontekst.naglowki_przedsionka, "stripe-signature": "t=1,v1=00"},
         )
         wynik.krok(
             zle_podpisane.status == 400, f"webhook: zły podpis odrzucony — HTTP {zle_podpisane.status}"
@@ -722,7 +726,7 @@ def scenariusz_platnosc(kontekst: Kontekst) -> Rezultat:
         zalogowano_w_nexusie = przejdz_logowanie_aplikacji(kontekst, klient, wynik, email, haslo)
         if zalogowano_w_nexusie:
             asystent = klient.zadanie(
-                "GET", f"{kontekst.nexus}/api/conversations", naglowki=dict(kontekst.naglowki_bramy)
+                "GET", f"{kontekst.nexus}/api/conversations", naglowki=dict(kontekst.naglowki_przedsionka)
             )
             wynik.krok(
                 asystent.status == 200, f"asystent Nexus na planie Personal Premium — HTTP {asystent.status}"
@@ -753,7 +757,7 @@ def sprzatnij_konto_platnosci(
 ) -> None:
     """Kończy symulowaną subskrypcję, zamyka sesje i usuwa konto testowe; każdy krok niezależnie."""
     konto, numer, email, haslo = dane
-    naglowki = {"x-nexus-request": "1", **kontekst.naglowki_bramy}
+    naglowki = {"x-nexus-request": "1", **kontekst.naglowki_przedsionka}
     if not konto:
         return
 
@@ -801,7 +805,7 @@ class WierszDomeny:
     statusy: tuple[int, ...]
     cel: str = ""  # początek nagłówka Location, sprawdzany, gdy odpowiedź jest przekierowaniem
     naglowek: tuple[str, str] = ("", "")
-    haslo_bramy: bool = False
+    haslo_przedsionka: bool = False
 
 
 def tabela_domen() -> list[WierszDomeny]:
@@ -813,7 +817,7 @@ def tabela_domen() -> list[WierszDomeny]:
         WierszDomeny(f"nexus.{DOMENA}", "/nie-ma", (404,)),
         WierszDomeny(f"app.{DOMENA}", "/portal/blog", (200,), naglowek=("x-robots-tag", "noindex")),
         WierszDomeny(f"one.{DOMENA}", "/", (302,), f"https://{DOMENA}/#nexus-one"),
-        # Do uruchomienia Nexus Mail brama odsyła na sekcję produktu; po uruchomieniu odpowiada webmail.
+        # Do uruchomienia Nexus Mail serwer Caddy odsyła na sekcję produktu, potem odpowiada webmail.
         WierszDomeny(f"poczta.{DOMENA}", "/signed-out", (200, 302), f"https://{DOMENA}/#nexus-mail"),
         WierszDomeny(f"api.{DOMENA}", "/x", (301,), f"https://{DOMENA}/x"),
         WierszDomeny(f"cloud.{DOMENA}", "/", (302,), f"https://cloud.{DOMENA}/login"),
@@ -824,15 +828,15 @@ def tabela_domen() -> list[WierszDomeny]:
     przedsionki = ("test", "test-app", "test-nexus", "test-one", "test-poczta")
     wiersze += [WierszDomeny(f"{nazwa}.{DOMENA}", "/", (401,)) for nazwa in przedsionki]
     wiersze += [
-        WierszDomeny(f"{nazwa}.{DOMENA}", "/", (200,), haslo_bramy=True)
+        WierszDomeny(f"{nazwa}.{DOMENA}", "/", (200,), haslo_przedsionka=True)
         for nazwa in ("test", "test-app", "test-nexus")
     ]
     wiersze += [
         WierszDomeny(
-            f"test-one.{DOMENA}", "/", (302,), f"https://test.{DOMENA}/#nexus-one", haslo_bramy=True
+            f"test-one.{DOMENA}", "/", (302,), f"https://test.{DOMENA}/#nexus-one", haslo_przedsionka=True
         ),
-        # Przedsionek Nexus Mail: webmail etapu (stos nexus-mail@przedsionek) za hasłem bramy.
-        WierszDomeny(f"test-poczta.{DOMENA}", "/signed-out", (200,), haslo_bramy=True),
+        # Przedsionek Nexus Mail: webmail etapu (stos nexus-mail@przedsionek) za hasłem przedsionka.
+        WierszDomeny(f"test-poczta.{DOMENA}", "/signed-out", (200,), haslo_przedsionka=True),
     ]
     return wiersze
 
@@ -841,12 +845,12 @@ def scenariusz_domeny(kontekst: Kontekst) -> Rezultat:
     wynik = Rezultat("tabela-domen")
     klient = kontekst.nowy_klient()
     for wiersz in tabela_domen():
-        if wiersz.haslo_bramy and not kontekst.naglowki_bramy:
+        if wiersz.haslo_przedsionka and not kontekst.naglowki_przedsionka:
             continue
         adres = f"https://{wiersz.host}{wiersz.sciezka}"
         try:
             odpowiedz = klient.zadanie(
-                "GET", adres, naglowki=dict(kontekst.naglowki_bramy) if wiersz.haslo_bramy else {}
+                "GET", adres, naglowki=dict(kontekst.naglowki_przedsionka) if wiersz.haslo_przedsionka else {}
             )
         except (urllib.error.URLError, TimeoutError, OSError) as blad:
             wynik.krok(
@@ -862,7 +866,8 @@ def scenariusz_domeny(kontekst: Kontekst) -> Rezultat:
             )
         if wiersz.naglowek[0] and wiersz.naglowek[1] not in naglowek(odpowiedz, wiersz.naglowek[0]).lower():
             przyczyny.append(f"brak {wiersz.naglowek[0]}: {wiersz.naglowek[1]}")
-        opis = f"{wiersz.host}{wiersz.sciezka}" + (" (z hasłem bramy)" if wiersz.haslo_bramy else "")
+        z_haslem = " (z hasłem przedsionka)" if wiersz.haslo_przedsionka else ""
+        opis = f"{wiersz.host}{wiersz.sciezka}{z_haslem}"
         wynik.krok(
             not przyczyny,
             f"{opis} — HTTP {odpowiedz.status}" + (f"; {'; '.join(przyczyny)}" if przyczyny else ""),

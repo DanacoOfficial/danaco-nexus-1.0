@@ -10,7 +10,7 @@ kroku pytest (``--deselect`` z wykazu w zbuduj.sh). ``<wynik pytest>`` to plik z
 Warunek: passed + failed + skipped + xfailed + xpassed + error == zebrane − dozwolone odznaczone,
 a odznaczonych w wyniku (o ile podsumowanie je podaje; pytest-xdist nie podaje) jest dokładnie tyle, ile
 dozwolonych. Inaczej – kod 1 i komunikat z liczbami:
-znacznik (``-m``), wyrażenie (``-k``) albo ``--deselect`` z ``PYTEST_ADDOPTS`` zmniejszyłby bramkę
+znacznik (``-m``), wyrażenie (``-k``) albo ``--deselect`` z ``PYTEST_ADDOPTS`` zmniejszyłby kontrolę
 po cichu: dziennik mówiłby „passed”, choć część testów (np. katalog programów serwera) się nie wykonała.
 
 Na standardowe wyjście idzie jeden wiersz podsumowania (do dziennika wydania).

@@ -1,7 +1,7 @@
 /**
  * Liczebnik z rzeczownikiem w polskiej odmianie: 1 narzędzie, 2–4 narzędzia (także 22–24, 82…),
  * 5–21 i pozostałe narzędzi. Liczba narzędzi rośnie z rejestrem, więc tekst nie może mieć formy na sztywno
- * („82 narzędzi” zatrzymał bramkę wydań w LanguageTool).
+ * („82 narzędzi” zatrzymał kontrolę wydań w LanguageTool).
  */
 export function odmiana(liczba: number, jeden: string, kilka: string, wiele: string): string {
   if (liczba === 1) return jeden;

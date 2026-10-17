@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 #: dowiązanie do wersji, na której stoi. Wartość domyślna skryptu occ — chmura jest jedna, produkcyjna.
 KATALOG_PRODUKCJI = katalog_produkcji()
 #: Platforma serwera Nexus 1.0 w repozytorium głównym: szablony jednostek systemd (``jednostki/``),
-#: pliki wartości serwera i skrypty serwera (``kontrole/``), brama (``caddy/``), DNS (``domeny/``).
+#: pliki wartości serwera i skrypty serwera (``kontrole/``), serwer Caddy (``caddy/``), DNS (``domeny/``).
 #: Kod wersji jej nie niesie — wdraża się ją osobno; ``NEXUS_PLATFORMA_DIR`` wskazuje inną.
 KATALOG_PLATFORMY = katalog_platformy()
 
@@ -211,7 +211,7 @@ class Settings(BaseSettings):
     # głównego) czytają kontrole — ta sama nazwa co NEXUS_SERWER w ``deploy/instalacja.sh``.
     serwer: str = "ns341156"
     # Ile dni zostają dzienniki serwera MCP narzędzi (pliki dobowe ``mcp-RRRR-MM-DD.log``);
-    # okres przechowywania dzienników aplikacji rozstrzyga właściciel (propozycja: 30 dni jak brama).
+    # okres przechowywania dzienników aplikacji rozstrzyga właściciel (propozycja: 30 dni jak serwer Caddy).
     logi_mcp_dni: int = 30
     # --- obserwowalność ---
     # Dzienniki w JSON (nexus.logging_setup); 0 wraca do formatu tekstowego.
@@ -540,7 +540,7 @@ class Settings(BaseSettings):
     # Ile stron konto może mieć opublikowanych naraz według planu (``platnosci.publikacja``):
     # pary „klucz=liczba” po przecinku — kod planu z katalogu, „probny” (konto bez opłaconego
     # planu; bez wpisu 0) i „*” dla planów bez własnego wpisu
-    # (bez wpisu 0). Pusto = bramka wyłączona, publikacja bez limitu, jak dotąd (decyzja właściciela).
+    # (bez wpisu 0). Pusto = kontrola wyłączona, publikacja bez limitu, jak dotąd (decyzja właściciela).
     strony_limity: str = ""
     # Po ilu dniach od wykrycia publikacja ponad limit planu (plan wygasł albo zmienił się na
     # niższy) jest wycofywana; do tego czasu moduł Strony podaje datę wycofania.

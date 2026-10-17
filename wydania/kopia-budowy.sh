@@ -9,7 +9,7 @@
 # z odłączonym HEAD na wskazanym commicie (domyślnie GALAZ_ZRODLOWA z konfiguracji, przed tym
 # pobranie jej zdalnego repozytorium), zakładany w <KOD>/<PREFIKS_REPOZYTORIUM>/.tmp. Drzewo budowy
 # aplikacji to podkatalog kopii <kopia>/<PREFIKS_REPOZYTORIUM>; dostaje dowiązania do tego, czego git
-# nie przechowuje, a bez czego bramka nie ruszy (KOPIA_PODPIETE z konfiguracji, np. .venv — ścieżki
+# nie przechowuje, a bez czego kontrola nie ruszy (KOPIA_PODPIETE z konfiguracji, np. .venv — ścieżki
 # względem katalogu aplikacji), a hak przygotuj_kopie_aplikacji resztę (np. npm ci). zbuduj.sh bez
 # --kod zakłada ją i usuwa sam.
 #
@@ -136,7 +136,7 @@ for sciezka in "${KOPIA_PODPIETE[@]}"; do
     mkdir -p "$(dirname "$APLIKACJA_W_KOPII/$sciezka")"
     ln -s "$KOD/$PREFIKS_REPOZYTORIUM/$sciezka" "$APLIKACJA_W_KOPII/$sciezka"
   else
-    echo "UWAGA: w drzewie głównym nie ma $PREFIKS_REPOZYTORIUM/$sciezka — bramka w kopii go nie znajdzie." >&2
+    echo "UWAGA: w drzewie głównym nie ma $PREFIKS_REPOZYTORIUM/$sciezka — kontrola w kopii go nie znajdzie." >&2
   fi
 done
 

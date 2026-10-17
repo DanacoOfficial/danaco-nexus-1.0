@@ -4,7 +4,7 @@ Limity planu podaje Nexus Home (``/api/dostep/konta/{id}/rozliczenie``), nigdy d
 klienta. Nexus egzekwuje: przydział
 kredytów (``nexus/platnosci/kredyty.py``), liczbę zadań
 naraz (``nexus/api/conversations.py``), przestrzeń konta (``nexus/api/files.py``) i — przy
-włączonej bramce ``NEXUS_STRONY_LIMITY`` — liczba opublikowanych stron
+włączonej kontroli ``NEXUS_STRONY_LIMITY`` — liczba opublikowanych stron
 (``nexus/platnosci/publikacja.py``).
 Rozmiar jednego pliku pozostaje ustawieniem serwera (``NEXUS_UPLOAD_LIMIT_MB``) wspólnym
 dla wszystkich planów, a ``automatyzacje`` nie mają jeszcze modułu, w którym dałoby się
@@ -33,7 +33,7 @@ OPISY = {
     "strony": "liczba opublikowanych stron",
 }
 
-#: ``Limity.strony`` przy wyłączonej bramce publikacji (``NEXUS_STRONY_LIMITY`` puste): bez limitu.
+#: ``Limity.strony`` przy wyłączonej kontroli publikacji (``NEXUS_STRONY_LIMITY`` puste): bez limitu.
 STRONY_BEZ_LIMITU = -1
 
 
@@ -70,7 +70,7 @@ class Limity:
     synchronizacja: bool = False
     # Konto bez opłaconego planu (plan `free`): zakres jest węższy niż w opłaconym planie.
     probny: bool = False
-    # Ile stron konto może mieć opublikowanych naraz; ``STRONY_BEZ_LIMITU`` — bramka wyłączona.
+    # Ile stron konto może mieć opublikowanych naraz; ``STRONY_BEZ_LIMITU`` — kontrola wyłączona.
     strony: int = STRONY_BEZ_LIMITU
 
     def limit(self, rodzaj: str) -> int:
@@ -154,7 +154,7 @@ def komunikat_braku_miejsca(limity: Limity, zajete: int, nazwa: str = "") -> str
 def limit_stron(kod: str, probny: bool) -> int:
     """Ile stron plan pozwala mieć opublikowanych naraz (``NEXUS_STRONY_LIMITY``, decyzja właściciela).
 
-    Pusty wpis to bramka wyłączona (``STRONY_BEZ_LIMITU``). Konto
+    Pusty wpis to kontrola wyłączona (``STRONY_BEZ_LIMITU``). Konto
     bez opłaconego planu bierze klucz „probny” (bez niego 0); plan — swój kod, potem „*” (bez nich 0).
     """
     limity = odczytaj_pulapy(get_settings().strony_limity, "NEXUS_STRONY_LIMITY")

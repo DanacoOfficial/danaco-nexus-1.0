@@ -386,7 +386,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ok", "version": __version__}
 
     # Gotowość repliki na ruch: baza i Valkey odpowiadają. Odróżnia „proces żyje” (/api/health, bez
-    # zależności) od „proces może przyjąć żądanie” — wdrożenie kroczące i brama pytają o to drugie.
+    # zależności) od „proces może przyjąć żądanie” — wdrożenie kroczące i serwer Caddy pytają o to drugie.
     @app.api_route("/api/ready", methods=["GET", "HEAD"])
     async def ready(request: Request) -> JSONResponse:
         sprawdzenia: dict[str, bool | None] = {

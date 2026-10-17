@@ -6,7 +6,7 @@ Skrypty uruchamiane przy budowie warstwy klienckiej: prerender, porównanie ze w
 
 ## Kto korzysta
 
-`npm run build`, bramka wydań i zespół Nexusa.
+`npm run build`, kontrola wydań i zespół Nexusa.
 
 ## Wykaz
 

@@ -13,7 +13,7 @@ jednym poleceniem; wzór protokołu próbnego restartu jest na końcu.
 - Zależności (Z55): API, worker i przedsionek startują po PostgreSQL (`Requires=`) i po Valkey (`Wants=`, `After=`
   — do Z55 Valkey nie było w ich zależnościach); worker i przedsionek także po Qdrant i LanguageTool (`Wants=`).
   Wszystkie usługi wymagają montowania `/danaco-nexus` (`RequiresMountsFor=`).
-- W tym samym rozruchu 28.09 brama `danaco-caddy` padała przez kilka sekund na nieistniejącej ścieżce programu
+- W tym samym rozruchu 28.09 serwer Caddy (`danaco-caddy`) padał przez kilka sekund na nieistniejącej ścieżce programu
   (przeniesienie Caddy do `/danaco-nexus/danaco-services`) — przy zmianach ścieżek programów usług po instalacji sprawdzić
   `systemctl cat danaco-caddy | grep ExecStart` przed restartem.
 
@@ -23,10 +23,10 @@ jednym poleceniem; wzór protokołu próbnego restartu jest na końcu.
 |---|---|
 | `/danaco` zamontowany | `findmnt -n /danaco` |
 | cel i usługi Nexusa | `systemctl is-active danaco-nexus.target` i każda jednostka z `systemctl show -p Wants danaco-nexus.target` (PostgreSQL, Valkey, Qdrant, LanguageTool, API, worker, chmura, zegar chmury, przedsionek, jego worker, chmura testowa i jej zegar) |
-| brama, poczta | `danaco-caddy.service`, `danaco-mail-server.service`, `danaco-mail-cert.path` aktywne |
+| serwer Caddy, poczta | `danaco-caddy.service`, `danaco-mail-server.service`, `danaco-mail-cert.path` aktywne |
 | zegary (jeśli włączone) | `danaco-nexus-kontrola.timer`, `danaco-mail-cert.timer` |
 | nic nie padło | `systemctl --failed` bez jednostek `danaco*` |
-| aplikacja | `http://127.0.0.1:8930/api/health` → 2xx; przez bramę `https://app.danaco-nexus.pl/api/health` → 2xx |
+| aplikacja | `http://127.0.0.1:8930/api/health` → 2xx; przez serwer Caddy `https://app.danaco-nexus.pl/api/health` → 2xx |
 | przedsionek | `http://127.0.0.1:8950/api/health` → 2xx (gdy włączony) |
 | chmura | `http://127.0.0.1:8940/status.php` → `"installed":true` |
 | chmura testowa przedsionka | `http://127.0.0.1:8945/status.php` → `"installed":true` (gdy `danaco-nexus-cloud-staging` włączona) |

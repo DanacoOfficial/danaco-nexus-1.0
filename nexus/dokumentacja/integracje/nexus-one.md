@@ -17,7 +17,7 @@ token dostępu Home w nagłówku `Authorization: Bearer`.
 
 Prefiks `/nexus-one2/konto`, `/nexus-one2/sync` albo `/nexus-one2/update` jest zdejmowany przed przekazaniem:
 serwer widzi ścieżki od korzenia (np. `/v1/…`). Ścieżki `/wewnetrzne/*` serwerów konta i Sync nie są osiągalne
-z zewnątrz. Dawny pierwszy tor (`/nexus-one/…`, porty 8960/8961 i 8970/8971) jest wycofany: brama odpowiada
+z zewnątrz. Dawny pierwszy tor (`/nexus-one/…`, porty 8960/8961 i 8970/8971) jest wycofany: serwer Caddy odpowiada
 na niego 404, a porty 8960–8979 zajmują wewnętrzne metryki procesów Nexusa (`dokumentacja/eksploatacja/SKALOWANIE.md`).
 
 Chmura (WebDAV dla `/api/nexus-one/chmura/dostep`): produkcja `https://cloud.danaco-nexus.pl`,
@@ -173,7 +173,7 @@ Konta prowadzi Nexus Home; Nexus trzyma przynależność konta (`sub`) do rodzin
 `nexus-cli schemat --migruj`). Zarządza nimi użytkownik w panelu konta Nexus Home, który woła Nexusa
 punktami wewnętrznymi `/api/wewnetrzne/konta/{sub}/…` z sekretem `X-Nexus-Home-Sekret` (plik
 `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`, domyślnie `home-sekret-wewnetrzny` w katalogu konfiguracji etapu, ten sam
-co po stronie Home). Brama publiczna zwraca 404 na `/api/wewnetrzne`. Opis punktów i błędów:
+co po stronie Home). Publiczny serwer Caddy zwraca 404 na `/api/wewnetrzne`. Opis punktów i błędów:
 `repozytorium/umowy/rodzina-firma/openapi.yaml`.
 
 - Rodzic zakłada rodzinę i zaprasza kodem (10 znaków, 15 minut, w bazie tylko skrót SHA-256): dziecko wpisuje
@@ -491,7 +491,7 @@ bazą klastra Nexusa i podlega tym samym zasadom. Przedsionek (Sync 8970) potrze
 
 ## 8. Caddy
 
-Brama jest podzielona na pliki `repozytorium/platforma/caddy/*.caddy` (jeden na grupę domen: `00-nexus-wspolne`,
+Konfiguracja serwera Caddy jest podzielona na pliki `repozytorium/platforma/caddy/*.caddy` (jeden na grupę domen: `00-nexus-wspolne`,
 `danaco-nexus-aplikacja`, `-chmura`, `-home`, `-produkty`, `-witryna`, `poczta`; procedura zmian:
 `repozytorium/platforma/caddy/README.md`). Poniższy opis wymaga potwierdzenia po wdrożeniu platformy:
 
@@ -524,7 +524,7 @@ ani nie zakłada kont próbnych.
   odrzucony token dostaje 400 (Home nie ponawia). Przy `sid` kończy tę sesję (sesje przeglądarki, których `id_token`
   niesie ten `sid`, pamiętaną decyzję o rodzinie tokenu i hasła aplikacji chmury jej urządzenia), przy samym `sub` —
   wszystkie sesje i pamiętane decyzje konta oraz hasła chmury jego urządzeń. Adres trzeba zarejestrować w wykazie
-  klientów Home (`backchannel_logout_uri` klienta `nexus-web`) i otworzyć w bramie dla wywołań Home; do czasu, gdy Home
+  klientów Home (`backchannel_logout_uri` klienta `nexus-web`) i otworzyć w konfiguracji serwera Caddy dla wywołań Home; do czasu, gdy Home
   zacznie wysyłać zdarzenia, unieważnienie działa jak dotąd (sprawdzenie sesji co 5 minut, decyzja o tokenie 60 s).
 - Tabelę `oidc_hasla_chmury` (hasła aplikacji chmury urządzeń) zakłada rewizja Alembic `0001` (`nexus-cli schemat --migruj`,
   krok wdrożenia); procesy usług schematu nie zmieniają. Wydawanie i usuwanie haseł idzie przez `occ` z
@@ -545,7 +545,7 @@ ani nie zakłada kont próbnych.
   klucza lista kilku odcisków. Plik uzupełnia właściciel po dostarczeniu klucza Nexus One; bez wpisu pakiet nie
   jest wymieniony, a błędny plik daje 404 (i wpis w dzienniku), nie częściową listę. Plik odpowiada na `app.danaco-nexus.pl`
   (Caddy przekazuje całą domenę do API). Powrót logowania Nexus One (`/oauth/nexus-one/android`) leży na domenie
-  głównej `danaco-nexus.pl`, więc Android sprawdza plik właśnie tam: brama musi kierować
+  głównej `danaco-nexus.pl`, więc Android sprawdza plik właśnie tam: serwer Caddy musi kierować
   `/.well-known/assetlinks.json` domeny głównej do API Nexusa (127.0.0.1:8930), tak jak
   `/.well-known/openid-configuration` — zadanie dla platformy; inne domeny aplikacji wymagają tej samej trasy.
   Wpis `pl.danaco.nexusone` dopisuje krok sesji z rootem po wygenerowaniu klucza wydania APK (odcisk klucza wydania i

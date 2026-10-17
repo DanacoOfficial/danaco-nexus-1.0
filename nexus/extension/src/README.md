@@ -6,7 +6,7 @@ Kod rozszerzenia: skrypt tła, skrypty treści, panel, opcje i moduły wspólne.
 
 ## Kto korzysta
 
-Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
+Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 
 ## Wykaz
 

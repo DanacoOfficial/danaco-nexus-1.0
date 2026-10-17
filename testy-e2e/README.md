@@ -51,12 +51,12 @@ i operator wydań ręcznie:
 wydania/e2e.sh przedsionek     # albo produkcja; opcje: --tylko scenariusze, --oczekujace
 ```
 
-Konto testowe: `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/<production|staging>/smoke-account.env`, hasło bramy przedsionka:
+Konto testowe: `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/<production|staging>/smoke-account.env`, hasło przedsionka:
 `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/staging-test-account.env`. Pliki czyta root, więc `e2e.sh` z konta bez roota
 uruchamia testy przez `sudo -n`. Kod wyjścia: 0 — zielone (pominięte nie psują wyniku), 1 — błąd, 2 — złe
 użycie albo brak danych konta.
 
-Logikę testów (bez żywego etapu) sprawdza bramka repozytorium: `testy/` na atrapie usług.
+Logikę testów (bez żywego etapu) sprawdza kontrola repozytorium: `testy/` na atrapie usług.
 
 ## Wykaz
 

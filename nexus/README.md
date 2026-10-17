@@ -145,7 +145,7 @@ proces roboczy** — bez niego przedsionek przyjmowałby zlecenia, których nikt
 
 ```bash
 W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania   # wspólne skrypty wydań aplikacji Nexus 1.0
-$W/zbuduj.sh nexus                 # kopia z origin/main, bramka + artefakt w nexus/wersje/<znacznik>
+$W/zbuduj.sh nexus                 # kopia z origin/main, kontrola + artefakt w nexus/wersje/<znacznik>
 sudo $W/wypchnij.sh nexus przedsionek   # test end-to-end: https://test.danaco-nexus.pl
 sudo $W/wypchnij.sh nexus produkcja     # po teście od razu na produkcję; potem subtree do repozytorium głównego
 sudo $W/cofnij.sh nexus [N]        # produkcja na punkt przywracania przywracanie/N
@@ -153,13 +153,13 @@ $W/wersje.sh nexus                 # co gdzie stoi
 $W/sprzataj.sh nexus               # podgląd starych wersji; usuwa dopiero --wykonaj
 ```
 
-Bramka sprawdza zależności (dryf `node_modules`, blokada Pythona i jej podatności), sekrety
+Kontrola sprawdza zależności (dryf `node_modules`, blokada Pythona i jej podatności), sekrety
 (`gitleaks`), `ruff`, martwy kod (`vulture`), `pytest`, testy interfejsu, pulpitu i rozszerzenia,
 komentarze z historią i programy narzędzi, potem buduje interfejs i porównuje odcisk źródeł.
 Pełna lista kroków (haki `deploy/wydania/aplikacja.sh`), z tym, co każdy robi przy błędzie i przy
-`--bez-bramki`, jest w tabeli „Kroki budowy” w [`deploy/wydania/README.md`](deploy/wydania/README.md)
+`--bez-kontroli`, jest w tabeli „Kroki budowy” w [`deploy/wydania/README.md`](deploy/wydania/README.md)
 (zgodność tabeli ze skryptem sprawdza `backend/tests/test_wydania.py`). Odcisk źródeł porównuje
-sumę kontrolną plików źródłowych ze stanem sprzed biegu: bramka liczy kilkanaście minut i czyta
+sumę kontrolną plików źródłowych ze stanem sprzed biegu: kontrola liczy kilkanaście minut i czyta
 drzewo robocze w kilku momentach, więc bez tego wydanie potrafiło powstać z kodu, którego testy
 nie widziały. Każde wydanie niesie też katalog `zrodla/` — źródła klientów, z których powstało.
 
@@ -232,8 +232,8 @@ natywnie (systemd), jako konto usług `danaco-nexus-agent`:
 
 | Katalog | Zawartość |
 |---|---|
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus` | repozytorium (strefa robocza, stąd instalacja i bramka wydań) |
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/<znacznik>` | niezmienne wersje z bramki: kod, interfejs, własne `.venv` |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus` | repozytorium (strefa robocza, stąd instalacja i kontrola wydań) |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/<znacznik>` | niezmienne wersje z kontroli: kod, interfejs, własne `.venv` |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current` | dowiązanie do wersji produkcji |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/rollback/` | punkty przywracania `1…20` i `bazowa` (cofnięcie: `wydania/cofnij.sh nexus N`) |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/` | klucze (prawa 600) i pliki usług pomocniczych (`postgres/`, `valkey/`, `qdrant/`, `chmura/`) |
@@ -260,7 +260,7 @@ Skrypt jest idempotentny (służy też do aktualizacji). Instaluje zależności 
 repozytorium i buduje interfejs, pobiera Qdrant, Valkey, FrankenPHP i Nextcloud (do
 `/danaco-nexus/danaco-services` i danych produkcji), zakłada klaster PostgreSQL i bazę `nexus`, renderuje
 pliki usług pomocniczych do `konfiguracja/`, instaluje jednostki systemd, stawia pierwsze
-wydanie przez bramkę (tylko na świeżej maszynie) i uruchamia usługi:
+wydanie przez kontrolę (tylko na świeżej maszynie) i uruchamia usługi:
 
 | Usługa | Rola |
 |---|---|
@@ -381,7 +381,7 @@ ns341156 (5.39.69.152, bez AAAA); `--sprawdz` tylko pokazuje różnice, `--ipv4`
 adresy i TTL, `--tylko-ttl N` zmienia sam TTL, `--etap` bierze zamiast rekordów witryny
 rekordy poczty do podanego etapu, a `--ptr` ustawia rekord odwrotny (pełna lista:
 `platforma/domeny/ustaw-dns.py --help`). Witrynę Caddy hosta opisuje
-pliki `platforma/caddy/*.caddy` (jeden na grupę domen, opis w README tego katalogu); brama i jej wdrożenie
+pliki `platforma/caddy/*.caddy` (jeden na grupę domen, opis w README tego katalogu); serwer Caddy i jego wdrożenie
 należą do platformy:
 
 ```bash
@@ -453,7 +453,7 @@ przychodziła szybciej.
 |---|---|
 | `https://app.danaco-nexus.pl` | aplikacja (PWA) i API (przedsionek: `https://test-app.danaco-nexus.pl`) |
 | `https://danaco-nexus.pl` | witryna firmowa: strona Nexus Home z kontami i logowaniem; adresy produktowe dawnej witryny dostają 301 na `nexus.`; `/api/*` dawnych klientów trafia do aplikacji, `/cloud` przechodzi do chmury |
-| `https://nexus.danaco-nexus.pl` | strona produktu Nexusa i portal (`/portal/…`) podawane przez aplikację (brama kieruje na zaplecze aplikacji; ekrany aplikacji dostają 301 na `app.`; wersja zaakceptowana 01.10.2026, ochrona zrzutami wzorcowymi) |
+| `https://nexus.danaco-nexus.pl` | strona produktu Nexusa i portal (`/portal/…`) podawane przez aplikację (serwer Caddy kieruje na zaplecze aplikacji; ekrany aplikacji dostają 301 na `app.`; wersja zaakceptowana 01.10.2026, ochrona zrzutami wzorcowymi) |
 | `https://api.danaco-nexus.pl` | samo API (`/api/*`) dla integracji i automatyzacji |
 | `https://cloud.danaco-nexus.pl` | chmura osobista Nextcloud z logowaniem jednokrotnym |
 
@@ -559,7 +559,7 @@ serwera nie ma.
 | Co | Jak | Gdzie |
 |---|---|---|
 | Dzienniki | wiersze JSON: `czas`, `poziom`, `proces`, `modul`, `komunikat`, `run_id`, `conversation_id`, `device_id`, `request_id`, `trace_id`, `wyjatek`; adresy e-mail i poświadczenia w adresach są maskowane; `NEXUS_DZIENNIK_JSON=0` wraca do tekstu | `backend/nexus/logging_setup.py` |
-| Identyfikator żądania | nagłówek `X-Request-ID` (przyjęty od bramy, gdy ma bezpieczną postać, inaczej nadany) wraca w odpowiedzi i trafia do dziennika | `backend/nexus/api/obserwowalnosc.py` |
+| Identyfikator żądania | nagłówek `X-Request-ID` (przyjęty od serwera Caddy, gdy ma bezpieczną postać, inaczej nadany) wraca w odpowiedzi i trafia do dziennika | `backend/nexus/api/obserwowalnosc.py` |
 | Metryki | Prometheus na porcie wewnętrznym każdego procesu (`NEXUS_METRYKI_ADRES`, `NEXUS_METRYKI_PORT`; port 0 wyłącza): przebiegi wg statusu i trybu, czas, tokeny, narzędzia (liczba, czas, pliki), strumienie SSE, żądania HTTP wg wzorca trasy, kolejka, zadania modułów, limit konta Claude, usługi pomocnicze, **utrata sesji CLI** | `backend/nexus/metryki.py` |
 | Ślady | OpenTelemetry; identyfikator śladu to `run_id`, więc API, proces roboczy, `media` i serwer MCP składają się w jeden ślad; eksport OTLP/HTTP po ustawieniu `NEXUS_SLADY_OTLP_ADRES` (kolektora kod nie stawia) | `backend/nexus/slady.py` |
 | Gotowość | `GET /api/ready` — PostgreSQL i Valkey (503, gdy nie odpowiadają); `GET /api/health` bez zależności | `backend/nexus/api/app.py` |
@@ -669,7 +669,7 @@ Dokumentacja techniczna poza warstwą projektową:
 | `deploy/` | instalacja, wydania, usługi pomocnicze, poczta hosta i skrypty eksploatacji | zespół (git) | tak |
 | `design-tokens/` | tokeny projektowe i generator `tokens.css` | zespół (git) | tak |
 | `marka/` | źródła marki: logo, system projektowy, ruch, zestaw UI | zespół (git) | tak |
-| `narzedzia/` | kontrole bramki, generator poczty, pulpit lejka, schemat zdarzeń SSE | zespół (git) | tak |
+| `narzedzia/` | kontrole wydań, generator poczty, pulpit lejka, schemat zdarzeń SSE | zespół (git) | tak |
 | `dokumentacja/` | architektura, moduły, zgodność, płatności, poczta, lejek, eksploatacja, portal | zespół (git) | tak |
 
 ## Sprzątanie

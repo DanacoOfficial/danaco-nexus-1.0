@@ -2,7 +2,7 @@
 
 ## Cel
 Zrzuty strony głównej (strona produktu Nexusa, `https://nexus.danaco-nexus.pl`) w wersji zaakceptowanej
-przez właściciela. Bramka wydania (`deploy/wydania/aplikacja.sh`, krok „wygląd strony produktu”) porównuje
+przez właściciela. Kontrola wydania (`deploy/wydania/aplikacja.sh`, krok „wygląd strony produktu”) porównuje
 z nimi każdą budowaną wersję i zatrzymuje wydanie, gdy wygląd się zmienił, chyba że commit od wydania
 produkcyjnego niesie wiersz `Zgoda-wlasciciela: strona-produktu`.
 
@@ -18,11 +18,11 @@ treść dodaną po 01.10, bez zmian układu ani oprawy:
   pozycji w `frontend/src/dane/narzedzia.ts`; „82 narzędzia” w polskiej odmianie;
 - 07.10: wiersz „plik do …” w kartach cennika tylko przy znanym limicie (wcześniej „NaN GB”);
   „Załóż konto” i „Konto” w nawigacji prowadzą do Nexus Home.
-Zrzut wersji ze znacznika nie nadaje się na wzorzec bramki, bo nie odpowiada dzisiejszym danym (katalog
+Zrzut wersji ze znacznika nie nadaje się na wzorzec kontroli, bo nie odpowiada dzisiejszym danym (katalog
 narzędzi i cennik czytane przy budowie).
 
 ## Kto korzysta
-Bramka wydania Nexusa; koordynator wydań przy odbiorze zmian strony przez właściciela.
+Kontrola wydania Nexusa; koordynator wydań przy odbiorze zmian strony przez właściciela.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

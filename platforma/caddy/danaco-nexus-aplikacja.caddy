@@ -70,7 +70,7 @@ api.danaco-nexus.pl {
 		}
 		import danaco-nexus-dziennik-bez-kodu
 	}
-	# Pierwszy tor Nexus One nie ma serwera produkcji: brama nie kieruje /nexus-one/… na pętlę zwrotną,
+	# Pierwszy tor Nexus One nie ma serwera produkcji: serwer Caddy nie kieruje /nexus-one/… na pętlę zwrotną,
 	# bo pod wolnym portem może słuchać dowolna inna usługa serwera (audyt 03.10.2026: diagnostyka na 8960).
 	handle /nexus-one/* {
 		respond 404

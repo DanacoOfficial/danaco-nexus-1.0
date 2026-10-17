@@ -66,7 +66,7 @@ info:
     | `czas` | chwila zdarzenia (UTC) |
     | `plan_docelowy`, `limity` | wymagane przy `dane_ponad_plan_do_usuniecia` (422 bez nich): plan `free` i jego limity, w tym `przestrzen_mb` i `zadania_rownolegle`, według których aplikacja zostawia dane |
 
-    Home wysyła `POST` na wewnętrzny adres aplikacji, konfigurowany osobno dla każdej (Nexus: `/api/wewnetrzne/zdarzenia-konta`, którą brama blokuje od zewnątrz; Mail i Sync: według ich gałęzi) z nagłówkiem
+    Home wysyła `POST` na wewnętrzny adres aplikacji, konfigurowany osobno dla każdej (Nexus: `/api/wewnetrzne/zdarzenia-konta`, którą serwer Caddy blokuje od zewnątrz; Mail i Sync: według ich gałęzi) z nagłówkiem
     `X-Nexus-Sekret` (osobny sekret na aplikację, w osobnym pliku Home `sekrety/zdarzenia-nexus`, `zdarzenia-sync`, `zdarzenia-mail`, inny niż sekrety pozostałych tras, w tym `X-Nexus-One-Sekret` Sync).
     Aplikacja odpowiada 200 po dostarczeniu (`wykonano: false` = nic do zrobienia, też dostarczone); odpowiedź 400, 404, 410 albo 422 to odmowa trwała (zdarzenie błędne albo
     nieznane): Home nie ponawia, tylko zgłasza błąd w kontroli. Każda inna odpowiedź i błąd połączenia to ponowienie po 1, 10 i 60 minutach, a potem co godzinę do skutku,
@@ -101,9 +101,9 @@ info:
     | Strona | Stan |
     |---|---|
     | nadawca (Nexus Home) | jest w gałęzi `realizacja-nexus-home` (moduł `wylogowanie_zaplecza`, kolejka w tej samej transakcji co unieważnienie, `typ=logout+jwt`): Home wysyła `logout_token` pod adres klienta z `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (słownik `client_id` → adres; klient bez wpisu nie dostaje zdarzeń) i ogłasza `backchannel_logout_supported` tylko, gdy ten słownik nie jest pusty; w `main` Home tego nie ma |
-    | odbiorca Nexus Mail | jest (ADR-0040): `POST /v1/auth/backchannel-logout` w płaszczyźnie sterowania, token `logout+jwt` sprawdzany JWKS-em Home, jednorazowość po `jti`; brama kieruje tę trasę do płaszczyzny sterowania |
-    | odbiorca Nexus One (konto/Account API, ADR-0063 Nexus One) | jest w gałęzi `realizacja-nexus-one`: `POST /oauth2/backchannel-logout` (przez bramę: `/nexus-one2/konto/oauth2/backchannel-logout`), sprawdzenie podpisu, `iss`, `aud` (klienci `nexus-one-desktop` i `nexus-one-android`), `events`, braku `nonce` i jednorazowości po `jti`; `sid` kończy tokeny tej sesji, samo `sub` — wszystkie sesje konta; Sync odrzuca tokeny Home po tym zapisie (401 `token_revoked`) |
-    | odbiorca Nexus | jest w gałęzi `realizacja-nexus` (`backend/nexus/home/wylogowanie.py`): `POST /api/auth/home/wylogowanie-zaplecza` na hoście aplikacji (`app.`, pole formularza `logout_token`); brama kieruje tę trasę do API i jej nie blokuje (blokada 404 dotyczy tylko `/api/wewnetrzne`); w `main` Nexusa po scaleniu tej gałęzi, do tego czasu unieważnienie dociera po zapamiętanej decyzji Home (60 s) |
+    | odbiorca Nexus Mail | jest (ADR-0040): `POST /v1/auth/backchannel-logout` w płaszczyźnie sterowania, token `logout+jwt` sprawdzany JWKS-em Home, jednorazowość po `jti`; serwer Caddy kieruje tę trasę do płaszczyzny sterowania |
+    | odbiorca Nexus One (konto/Account API, ADR-0063 Nexus One) | jest w gałęzi `realizacja-nexus-one`: `POST /oauth2/backchannel-logout` (przez serwer Caddy: `/nexus-one2/konto/oauth2/backchannel-logout`), sprawdzenie podpisu, `iss`, `aud` (klienci `nexus-one-desktop` i `nexus-one-android`), `events`, braku `nonce` i jednorazowości po `jti`; `sid` kończy tokeny tej sesji, samo `sub` — wszystkie sesje konta; Sync odrzuca tokeny Home po tym zapisie (401 `token_revoked`) |
+    | odbiorca Nexus | jest w gałęzi `realizacja-nexus` (`backend/nexus/home/wylogowanie.py`): `POST /api/auth/home/wylogowanie-zaplecza` na hoście aplikacji (`app.`, pole formularza `logout_token`); serwer Caddy kieruje tę trasę do API i jej nie blokuje (blokada 404 dotyczy tylko `/api/wewnetrzne`); w `main` Nexusa po scaleniu tej gałęzi, do tego czasu unieważnienie dociera po zapamiętanej decyzji Home (60 s) |
   license:
     name: Własność Danaco Group
     identifier: LicenseRef-Danaco
@@ -973,7 +973,7 @@ webhooks:
         `konto_usuniete`: aplikacja natychmiast usuwa wszystkie dane konta, także własny dziennik audytowy. `dane_ponad_plan_do_usuniecia`: konto zostało
         przeniesione na plan `free` po 30 dniach braku opłaty; aplikacja usuwa dane ponad `limity` tego planu, nie usuwa konta ani skrzynki.
         Adres odbiorcy Home konfiguruje osobno dla każdej aplikacji (`NEXUS_HOME_NEXUS_URL`, `NEXUS_HOME_SYNC_URL`, `NEXUS_HOME_MAIL_URL`): Nexus przyjmuje
-        `POST /api/wewnetrzne/zdarzenia-konta` na adresie wewnętrznym (brama blokuje `/api/wewnetrzne/*` od zewnątrz), Sync i Mail `POST /wewnetrzne/zdarzenia-konta`.
+        `POST /api/wewnetrzne/zdarzenia-konta` na adresie wewnętrznym (serwer Caddy blokuje `/api/wewnetrzne/*` od zewnątrz), Sync i Mail `POST /wewnetrzne/zdarzenia-konta`.
         Home uznaje za dostarczenie odpowiedź 200, 202 albo 204. Zdarzenie `dane_ponad_plan_do_usuniecia` niesie `limity` planu
         bezpłatnego, w tym wymagane `przestrzen_mb` i `zadania_rownolegle`; odbiorcy, które z nich korzystają (Nexus, Sync), bez nich odpowiadają 422 (Nexus Mail limitów
         nie używa, bo nie usuwa nic ponad plan, i tego nie sprawdza).

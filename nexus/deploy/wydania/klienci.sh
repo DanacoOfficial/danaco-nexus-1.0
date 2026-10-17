@@ -15,7 +15,7 @@
 # Pulpit z certyfikatem Authenticode (NEXUS_PODPIS_PFX) jest podpisany; bez certyfikatu instalator
 # Windows jest budowany bez podpisu i trafia do wydania bez znacznika „podpisany”. Android tylko z kluczem
 # podpisu (KLUCZE): bez niego krok jest pomijany z powodem — na ekranie i w MANIFEST.json („pominiete”) —
-# a bramka idzie dalej; APK z innym kluczem do wydania nie trafia. Certyfikat albo klucz wskazany wprost,
+# a kontrola idzie dalej; APK z innym kluczem do wydania nie trafia. Certyfikat albo klucz wskazany wprost,
 # ale nieczytelny, to błąd: konfiguracja podpisu jest wtedy zepsuta, a nie nieobecna.
 #
 # Miejsce sekretów podpisu to katalog sekretów produkcji (NEXUS_SEKRETY_PRODUKCJI, domyślnie

@@ -1,4 +1,4 @@
-# Wyjątki osv-scanner dla blokady pulpitu (bramka wydań i CI). Każdy wpis ma termin: po nim podatność
+# Wyjątki osv-scanner dla blokady pulpitu (kontrola wydań i CI). Każdy wpis ma termin: po nim podatność
 # znów zatrzymuje budowę i trzeba ją ocenić ponownie (albo podnieść zależność, gdy pojawi się poprawka).
 
 [[IgnoredVulns]]

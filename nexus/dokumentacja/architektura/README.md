@@ -177,7 +177,7 @@ Stan na 11.10.2026 (z kodu; testów nie uruchamiano):
 4. **Obserwowalność — w kodzie.** Dzienniki JSON z kontekstem zadania
    (`backend/nexus/logging_setup.py`), metryki (`backend/nexus/metryki.py`), ślady po `run_id`
    (`backend/nexus/slady.py`) i alarmy progowe (`backend/nexus/alarmy.py`).
-5. **Brak potoku bramek.** `ruff`, `pytest`, `tsc` i `vitest` istnieją jako polecenia, ale nic ich
+5. **Brak potoku kontroli.** `ruff`, `pytest`, `tsc` i `vitest` istnieją jako polecenia, ale nic ich
    nie uruchamia automatycznie — wyzwalacz wstrzymany decyzją właściciela o zakazie
    automatycznego uruchamiania testów.
 6. **Kopii zapasowych plan nie obejmuje** (decyzja właściciela z 11.10.2026).

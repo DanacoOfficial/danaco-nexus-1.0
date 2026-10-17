@@ -7,13 +7,13 @@ wrócić, gdy coś się posypało. Wydania to zamykają.
 Skrypty wydań są wspólne dla aplikacji Nexus 1.0 i leżą w repozytorium głównym:
 `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania` (konfiguracja Nexusa: `wydania/nexus.conf`,
 opis układu, konfiguracji i haków: `wydania/README.md`). Ten katalog trzyma część właściwą Nexusowi:
-haki wydań `aplikacja.sh` (bramka, skład wersji, kontrole promocji, test dymny) i skrypty, które
+haki wydań `aplikacja.sh` (kontrola, skład wersji, kontrole promocji, test dymny) i skrypty, które
 wołają: `klienci.sh`, `testy-klientow.sh`, `kontrola-liczby-testow.py`, `zgodnosc-blokady.py`,
 oraz `przedsionek-zaloz.sh`, `dym-izolacji.py` i przykłady plików środowiska etapów.
 
 ## Cel
 
-Część wydań właściwa Nexusowi: haki bramki i składu wersji, kontrole promocji, test dymny, skrypty klientów oraz wzory plików środowiska etapów (strefa robocza, przedsionek, produkcja). Wspólne skrypty wydań aplikacji Nexus 1.0 leżą w repozytorium głównym.
+Część wydań właściwa Nexusowi: haki kontroli i składu wersji, kontrole promocji, test dymny, skrypty klientów oraz wzory plików środowiska etapów (strefa robocza, przedsionek, produkcja). Wspólne skrypty wydań aplikacji Nexus 1.0 leżą w repozytorium głównym.
 
 ## Kto korzysta
 
@@ -24,9 +24,9 @@ Administrator serwera i zespół Nexusa; haki woła orkiestrator wydań (zbuduj,
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis, w tym tabela „Kroki budowy” sprawdzana testem `test_readme_opisuje_kroki_budowy` | zespół (git) | tak |
-| `aplikacja.sh` | haki wydań: bramka, skład wersji, kontrole promocji, test dymny | zespół (git) | tak |
+| `aplikacja.sh` | haki wydań: kontrola, skład wersji, kontrole promocji, test dymny | zespół (git) | tak |
 | `klienci.sh` | klienci natywni w wydaniu: rozszerzenie, Nexus Desktop i aplikacja Android z wersją z wydania | zespół (git) | tak |
-| `testy-klientow.sh` | testy pulpitu i rozszerzenia w bramce | zespół (git) | tak |
+| `testy-klientow.sh` | testy pulpitu i rozszerzenia w kontroli | zespół (git) | tak |
 | `kontrola-liczby-testow.py` | kontrola, że pytest wykonał wszystkie zebrane testy bez cichego odznaczania | zespół (git) | tak |
 | `zgodnosc-blokady.py` | kontrola, że środowisko Pythona wersji ma dokładnie pakiety z blokady `backend/uv.lock` | zespół (git) | tak |
 | `dym-izolacji.py` | test dymny izolacji kont na produkcji i piaskownicy terminala modułu Kod | zespół (git) | tak |
@@ -38,7 +38,7 @@ Administrator serwera i zespół Nexusa; haki woła orkiestrator wydań (zbuduj,
 | Etap | Co to jest | Gdzie widać | Skąd bierze kod |
 |---|---|---|---|
 | **Strefa robocza** | to repozytorium, tu się pracuje | nigdzie publicznie | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus` (ns341156) |
-| **Przedsionek** | gotowe wydanie po bramce, do obejrzenia i sprawdzenia | `https://test.danaco-nexus.pl` (hasło) | `aplikacja/przedsionek/wersja` → `aplikacja/wersje/<znacznik>` |
+| **Przedsionek** | gotowe wydanie po kontroli, do obejrzenia i sprawdzenia | `https://test.danaco-nexus.pl` (hasło) | `aplikacja/przedsionek/wersja` → `aplikacja/wersje/<znacznik>` |
 | **Produkcja** | to, co widzą użytkownicy | `https://app.danaco-nexus.pl` (strona produktu i portal: `https://nexus.danaco-nexus.pl`) | `aplikacja/produkcja/biezaca` → `aplikacja/wersje/<znacznik>` |
 
 `aplikacja` to `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus` (`KATALOG_APLIKACJI` w `wydania/nexus.conf`,
@@ -55,15 +55,15 @@ plików ani płatności.
 ```bash
 W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania
 
-# 1. Zbuduj wersję z origin/main: czysta kopia (git fetch + git worktree + npm ci), bramka, artefakt;
+# 1. Zbuduj wersję z origin/main: czysta kopia (git fetch + git worktree + npm ci), kontrola, artefakt;
 #    kopia znika po budowie. Kroki — „Kroki budowy” niżej. Ostatni wiersz: znacznik wersji.
-NEXUS_BRAMKA_PELNA=1 NEXUS_PATH_USLUGI='…' $W/zbuduj.sh nexus
+NEXUS_KONTROLA_PELNA=1 NEXUS_PATH_USLUGI='…' $W/zbuduj.sh nexus
 
 # 2. Wystaw ją w przedsionku (test dymny) i zrób test end-to-end pod https://test.danaco-nexus.pl
 sudo $W/wypchnij.sh nexus przedsionek
 
 # 3. Po udanym teście od razu na produkcję (to, co stoi w przedsionku; tylko commit z origin/main
-#    i pełna bramka, test dymny, przy porażce samo się cofa; potem tag i subtree do repozytorium
+#    i pełna kontrola, test dymny, przy porażce samo się cofa; potem tag i subtree do repozytorium
 #    głównego — „Promocja” niżej).
 sudo $W/wypchnij.sh nexus produkcja
 
@@ -108,7 +108,7 @@ z gałęzią. Po budowie kopia waży ok. pół gigabajta (`zasoby.py` wstawia na
 `frontend/public` dowiązaniami twardymi, a budowa kopiuje je do `dist`), więc `zbuduj.sh` usuwa ją
 zaraz po budowie (także po błędzie).
 
-Budowa z kopii dzieli z drzewem głównym blokadę bramki i dane testów przyrostowych (`.logs/`
+Budowa z kopii dzieli z drzewem głównym blokadę kontroli i dane testów przyrostowych (`.logs/`
 drzewa głównego): dwa przebiegi testów naraz się zakleszczają. Dziennik budowy leży w
 `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/build/` (`DZIENNIKI_WYDAN` wskazuje inny katalog).
 
@@ -118,11 +118,11 @@ Każda wersja niesie `WYDANIE-ZRODLO`: commit, gałąź źródłową i jej stan 
 z chwili kopiowania artefaktu (pusty plik, gdy drzewo czyste).
 
 **Wydanie tylko ze stanu zatwierdzonego i wypchniętego**. `zbuduj.sh` odmawia, zanim
-ruszy bramka, gdy katalog nie jest korzeniem repozytorium git, gdy drzewo ma niezatwierdzone
+ruszy kontrola, gdy katalog nie jest korzeniem repozytorium git, gdy drzewo ma niezatwierdzone
 zmiany albo pliki nieśledzone (nieśledzony moduł w `backend/nexus` trafiłby do wydania i sam
 zarejestrował się w API) i gdy commitu nie ma na żadnej gałęzi zdalnej — wtedy trzeba go wypchnąć,
 a jeśli już jest wypchnięty z innego miejsca, zrobić `git fetch origin`. Po budowie interfejsu
-odmawia też, gdy bramka zmieniła plik śledzony: wydanie nie odpowiadałoby commitowi. Budowa
+odmawia też, gdy kontrola zmieniła plik śledzony: wydanie nie odpowiadałoby commitowi. Budowa
 spoza `origin/main` (inna gałąź zdalna) przechodzi z ostrzeżeniem — o tym, czy taka wersja może
 trafić na produkcję (tryb pilny), decyduje promocja (`wypchnij.sh`; decyzja właściciela).
 
@@ -145,27 +145,27 @@ tą samą drogą co klient, więc sprawdza też usuwanie danych konta.
 .venv/bin/python deploy/wydania/dym-izolacji.py
 ```
 
-`zbuduj.sh` przerywa pracę, gdy bramka nie przechodzi — wydanie z czerwonym testem
+`zbuduj.sh` przerywa pracę, gdy kontrola nie przechodzi — wydanie z czerwonym testem
 nie powstaje, więc nie da się go przez pomyłkę wypchnąć. Pełny dziennik budowy leży
 w `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/build/wydanie-<znacznik>.log`.
 
 ### Kroki budowy (kolejność jak w `aplikacja.sh`)
 
 Kroki Nexusa to haki `zbuduj_aplikacji` i `artefakt_aplikacji` z `deploy/wydania/aplikacja.sh`;
-między nimi wspólny `zbuduj.sh` sprawdza, czy bramka nie zmieniła pliku śledzonego, i porównuje
+między nimi wspólny `zbuduj.sh` sprawdza, czy kontrola nie zmieniła pliku śledzonego, i porównuje
 odcisk źródeł, a po nich zapisuje `WYDANIE-*`, `MANIFEST.sha256`, utwardza wersję i współdzieli
 pliki z poprzednimi wersjami (opis w `repozytorium/wydania/README.md`).
 Każdy krok zapisuje w dzienniku wydania nagłówek `--- <krok> ---`, a przerwanie mówi, na którym
 stanęło (`przerwano na kroku: …`). Tabelę porównuje z `aplikacja.sh` test
 `test_readme_opisuje_kroki_budowy` (`backend/tests/test_wydania.py`): krok dopisany do skryptu
-bez wiersza tutaj — albo wiersz bez kroku — zatrzymuje testy. Kolumna „`--bez-bramki`” mówi,
+bez wiersza tutaj — albo wiersz bez kroku — zatrzymuje testy. Kolumna „`--bez-kontroli`” mówi,
 czy krok biegnie przy budowie awaryjnej bez testów.
 
-| Krok | Co sprawdza albo robi | Przy błędzie | `--bez-bramki` |
+| Krok | Co sprawdza albo robi | Przy błędzie | `--bez-kontroli` |
 |---|---|---|---|
 | `dryf zależności interfejsu` | `frontend/node_modules` zgodne z `package-lock.json` („Zależności interfejsu” niżej) | przerywa | biegnie |
 | `sekrety` | `gitleaks detect` na całej historii | przerywa; bez `gitleaks` — pominięty z komunikatem | pominięty |
-| `blokada zależności Pythona` | `uv lock --check`, `osv-scanner` na `backend/uv.lock`; różnica `.venv` bramki i blokady — tylko ostrzeżenie | przerywa | pominięty |
+| `blokada zależności Pythona` | `uv lock --check`, `osv-scanner` na `backend/uv.lock`; różnica `.venv` kontroli i blokady — tylko ostrzeżenie | przerywa | pominięty |
 | `ruff` | `ruff check backend` | przerywa | pominięty |
 | `schemat zdarzeń SSE` | `narzedzia/zdarzenia-sse/generuj.py --sprawdz`: typy zdarzeń serwera, interfejsu WWW i Androida pochodzą z jednego schematu | przerywa przy rozjeździe | pominięty |
 | `shellcheck` | `shellcheck -x` wszystkich śledzonych `*.sh` i skryptów serwera bez rozszerzenia `deploy/poczta/danaco-mail-cert` i `deploy/poczta/danaco-poczta-sondy` | przerywa; bez `shellcheck` albo poza gitem — pominięty z komunikatem | pominięty |
@@ -181,8 +181,8 @@ czy krok biegnie przy budowie awaryjnej bez testów.
 | `budowa interfejsu` | `npm run build` | przerywa | biegnie |
 | `prerender` | `vite build --ssr`, `npm run prerender`: `frontend/dist/prerender/<ścieżka>/index.html` dla każdego adresu mapy witryny (dane z instancji `PRERENDER_BAZA`, domyślnie 127.0.0.1:8930); tyle plików, ile adresów, 0 błędów; `NEXUS_WYDANIE_PRERENDER=0` (albo brak skryptu) pomija krok i usuwa stare `frontend/dist-ssr` i `frontend/dist/prerender` („Prerender i język witryny” niżej) | przerywa | biegnie |
 | `język witryny (LanguageTool)` | `deploy/seo/languagetool_witryny.py` na `frontend/dist/prerender` (usługa 127.0.0.1:8010) | błędy językowe przerywają; usługa niedostępna – ostrzeżenie i zapis w `WYDANIE-JEZYK` (z `NEXUS_WYDANIE_LANGUAGETOOL=wymagany` przerywa); wynik decyduje o promocji na produkcję | pominięty (zapis: `pominiety`) |
-| `wygląd strony produktu (wzorzec)` | `frontend/scripts/wzorzec-strony.mjs porownaj`: strona główna z `frontend/dist` przy 1440 i 390 px wobec zrzutów `deploy/strona-wzorzec` (części po 4000 px, próg 0,2% pikseli) | przerywa, chyba że commit od wydania produkcyjnego ma wiersz `Zgoda-wlasciciela: strona-produktu`; brak skryptu albo wzorca — w pełnej bramce przerywa, w częściowej pominięty z komunikatem | pominięty |
-| `klienci natywni` | `klienci.sh`: rozszerzenie zawsze, pulpit i Android tylko z podpisem („Klienci natywni w wydaniu” niżej); potem kontrola, czy bramka nie zmieniła pliku śledzonego | przerywa; brak certyfikatu albo klucza — klient pominięty z powodem na ekranie | pominięty |
+| `wygląd strony produktu (wzorzec)` | `frontend/scripts/wzorzec-strony.mjs porownaj`: strona główna z `frontend/dist` przy 1440 i 390 px wobec zrzutów `deploy/strona-wzorzec` (części po 4000 px, próg 0,2% pikseli) | przerywa, chyba że commit od wydania produkcyjnego ma wiersz `Zgoda-wlasciciela: strona-produktu`; brak skryptu albo wzorca — w pełnej kontroli przerywa, w częściowej pominięty z komunikatem | pominięty |
+| `klienci natywni` | `klienci.sh`: rozszerzenie zawsze, pulpit i Android tylko z podpisem („Klienci natywni w wydaniu” niżej); potem sprawdzenie, czy kontrola nie zmieniła pliku śledzonego | przerywa; brak certyfikatu albo klucza — klient pominięty z powodem na ekranie | pominięty |
 | `środowisko Pythona wersji (z blokady backend/uv.lock)` | `.venv` wersji z blokady z sumami skrótu | przerywa | biegnie |
 | `zgodność środowiska wersji z blokadą` | `uv pip freeze` wersji równe eksportowi blokady | przerywa | biegnie |
 
@@ -205,12 +205,12 @@ w `wypchnij.sh` i kontrola cykliczna integralności stają na niej przed sprawdz
 
 - `wynik=sprawdzony` – LanguageTool zwrócił kod 0 (czysto);
 - `wynik=niedostepny` – usługa LanguageTool nie odpowiedziała (kod 2), bez `NEXUS_WYDANIE_LANGUAGETOOL=wymagany`;
-- `wynik=pominiety` – krok nie biegł: `--bez-bramki`, brak `deploy/seo/languagetool_witryny.py`, brak
+- `wynik=pominiety` – krok nie biegł: `--bez-kontroli`, brak `deploy/seo/languagetool_witryny.py`, brak
   skryptu prerenderu albo `NEXUS_WYDANIE_PRERENDER=0` (`powod=` mówi który).
 
 Budowa nadal biegnie (ostrzeżenie `UWAGA: język witryny: …`), ale `wypchnij.sh produkcja`
 (układ ns341156) **odmawia** wersji, w której wynik jest inny niż `sprawdzony` – także wersji
-zbudowanej z `--bez-bramki` i wersji sprzed tej zmiany (bez pliku `WYDANIE-JEZYK`; wydanie
+zbudowanej z `--bez-kontroli` i wersji sprzed tej zmiany (bez pliku `WYDANIE-JEZYK`; wydanie
 `a9e0ab6` i starsze są takie). Komunikat wskazuje naprawę: uruchomić usługę
 `danaco-nexus-languagetool` i zbudować wydanie ponownie. `--pilne` odmowy nie omija.
 `wypchnij.sh przedsionek` tylko ostrzega. Jawne obejście na wyraźne polecenie właściciela:
@@ -220,22 +220,22 @@ Krok „programy narzędzi” sprawdza ścieżką usługi (`NEXUS_PATH_USLUGI`, 
 czy każdy program wywoływany przez narzędzia agenta jest dostępny — testy tego nie łapią, bo przy
 braku programu pomijają przypadek zamiast zgłosić błąd.
 
-Bramka sprawdza też, czy przez cały bieg pracowała na **tym samym kodzie**. Na starcie liczy
+Kontrola sprawdza też, czy przez cały bieg pracowała na **tym samym kodzie**. Na starcie liczy
 sumę kontrolną treści plików źródłowych, a przed skopiowaniem artefaktu powtarza pomiar;
 różnica przerywa budowę. Bez tego wydanie potrafiło powstać z kodu, którego testy nie
-widziały — bramka czyta drzewo robocze w kilku momentach rozrzuconych na kilkanaście minut.
-Przy pracy równoległej w repozytorium bramka będzie się przez to przerywać; to zamierzone.
+widziały — kontrola czyta drzewo robocze w kilku momentach rozrzuconych na kilkanaście minut.
+Przy pracy równoległej w repozytorium kontrola będzie się przez to przerywać; to zamierzone.
 
 Krok „sekrety” to `gitleaks detect` na całej historii (115 commitów, 5,5 MB, ok. ćwierć
 sekundy). Klucz wpisany do repozytorium „na chwilę” zostaje w historii na zawsze i zauważa
 się go dopiero po wycieku. Zawężenia fałszywych trafień — hasła kont testowych i jedna stała
 w skrypcie zasobów — stoją w `.gitleaks.toml` i dotyczą wyłącznie reguły ogólnej
-`generic-api-key`; prawdziwy klucz w pliku testu nadal zatrzymuje bramkę (sprawdzone
+`generic-api-key`; prawdziwy klucz w pliku testu nadal zatrzymuje kontrolę (sprawdzone
 podstawionym tokenem GitHuba). Bez `gitleaks` na ścieżce krok mówi o pominięciu i idzie dalej —
-bramka ma działać także na maszynie bez kompletu narzędzi serwera.
+kontrola ma działać także na maszynie bez kompletu narzędzi serwera.
 
 Trzy pokrętła, gdy zajdzie potrzeba: `LIMIT_PYTEST_S` (domyślnie 900 s), `PYTEST_XDIST_N`
-(liczba procesów testów, domyślnie liczba rdzeni minus 8, najmniej 4; `0` = przebieg sekwencyjny) i `BRAMKA_LOCK` (nazwa blokady –
+(liczba procesów testów, domyślnie liczba rdzeni minus 8, najmniej 4; `0` = przebieg sekwencyjny) i `KONTROLA_LOCK` (nazwa blokady –
 pozwala puścić dwie budowy obok siebie, np. przy równoległej pracy).
 
 ### Krok pytest: liczba testów i czas
@@ -245,7 +245,7 @@ z powłoki), zbiera testy (`pytest --collect-only -q`, w dzienniku `testy zebran
 pełny przebieg i porównuje wynik z zebranymi (`kontrola-liczby-testow.py`): zaliczone + niezaliczone
 + pominięte + `xfail`/`xpass` + błędy muszą być równe zebranym pomniejszonym o wykaz odznaczeń
 `ODZNACZONE_TESTY` w `zbuduj.sh` (dziś jeden test: `test_openalex_real_network`, wymaga sieci).
-Różnica przerywa bramkę komunikatem `KONTROLA LICZBY TESTÓW: zebrane …, wykonane …`; zgodność
+Różnica przerywa kontrolę komunikatem `KONTROLA LICZBY TESTÓW: zebrane …, wykonane …`; zgodność
 zapisuje wiersz `liczba testów zgodna: zebrane N, odznaczone jawnie K, wykonane M (zaliczone …,
 pominięte …, niezaliczone …)` (także wtedy, gdy któryś test jest czerwony). Powód: przebieg z `-m "not serwer"` ustawionym w środowisku pomijał
 13 testów katalogu programów serwera (`test_katalog_serwera.py`), a dziennik pokazywał same
@@ -253,14 +253,14 @@ zaliczone; kontrola sprawia, że zawężenie przebiegu jest widoczne i zatrzymuj
 Testy z `skipif` (brak programu, katalogu, bwrap) liczą się jako pominięte i są widoczne w wierszu
 podsumowania; dopisanie testu do wykazu odznaczeń wymaga zmiany `zbuduj.sh`, czyli przeglądu.
 
-**Tylko testy dotknięte zmianą.** Bramka uruchamia pytest z `pytest-testmon`: baza powiązań test ↔ kod
-(`.testmondata` przy blokadzie bramki, `.logs/` repozytorium) przechodzi między budowami, a przebieg
+**Tylko testy dotknięte zmianą.** Kontrola uruchamia pytest z `pytest-testmon`: baza powiązań test ↔ kod
+(`.testmondata` przy blokadzie kontroli, `.logs/` repozytorium) przechodzi między budowami, a przebieg
 obejmuje wyłącznie testy, których kod albo zależności się zmieniły (brak dotkniętych testów = krok
 zielony). Testy interfejsu idą z `vitest --changed <commit wydania produkcyjnego>`. Pełny przebieg:
-pierwsza budowa (bez bazy), `NEXUS_BRAMKA_PELNA=1` albo środowisko bez `pytest-testmon`; kontrola
+pierwsza budowa (bez bazy), `NEXUS_KONTROLA_PELNA=1` albo środowisko bez `pytest-testmon`; kontrola
 liczby testów dotyczy przebiegu pełnego.
 
-**Czas.** Cel właściciela (1.10.2026): testy, bramka i wydanie w około minutę. Bramka używa
+**Czas.** Cel właściciela (1.10.2026): testy, kontrola i wydanie w około minutę. Kontrola używa
 `pytest-xdist` (extra `test` w `backend/pyproject.toml` i `uv.lock`) z liczbą procesów równą liczbie
 rdzeni minus 8 (na serwerze 32 rdzenie → 24 procesy) i podziałem `--dist loadgroup`: testy dzielą się
 pojedynczo między procesy, a pliki dzielące zasoby systemu (zakresy systemd terminala konta, gniazda
@@ -270,9 +270,9 @@ programów z rejestru serwera (`test_proby_programow_z_rejestru`) sprawdzają st
 nie kod wydania – biegną tylko z `NEXUS_PROBY_PROGRAMOW=1`. Pomiar 1.10.2026 (serwer obciążony
 budową Chromium, loadavg 50–66): `-n 24 --dist loadfile` bez prób 115 s; najdłuższe pliki 50–60 s
 przy podziale wg plików, stąd `loadgroup`. Limit `LIMIT_PYTEST_S` zostaje 900 s.
-Bez `pytest-xdist` w środowisku bramki (`.venv` sprzed
+Bez `pytest-xdist` w środowisku kontroli (`.venv` sprzed
 `uv sync --extra test`) krok idzie sekwencyjnie i mówi o tym w dzienniku (`pytest: sekwencyjnie`);
-wtedy zapas przy dużym obciążeniu jest mały. Środowisko bramki przebudowuje się po scaleniu zmiany
+wtedy zapas przy dużym obciążeniu jest mały. Środowisko kontroli przebudowuje się po scaleniu zmiany
 blokady (`uv sync --frozen --extra test`); do tego czasu krok „blokada zależności Pythona” ostrzega,
 że `.venv` różni się od `uv.lock`. Tryb PostgreSQL (`NEXUS_TEST_POSTGRES_URL`) nie jest
 równoległy: testy kasują wspólną bazę, więc biegnie sekwencyjnie.
@@ -302,7 +302,7 @@ stanu spoza historii zmian, który każda sesja mogła zmienić. Po instalacji b
 `uv pip freeze` wersji z eksportem blokady (`zgodnosc-blokady.py`, znaczniki platformy ocenione):
 różnica przerywa budowę. Blokada jedzie w wersji (`backend/uv.lock`).
 
-Bramka sprawdza, czy blokada jest aktualna wobec `pyproject.toml` (`uv lock --check`) i czy
+Kontrola sprawdza, czy blokada jest aktualna wobec `pyproject.toml` (`uv lock --check`) i czy
 zablokowane wersje nie mają znanych podatności (`osv-scanner scan source -L backend/uv.lock`);
 ostrzega też, gdy `.venv` repozytorium, w którym biegną testy, rozeszło się z blokadą.
 
@@ -320,12 +320,12 @@ Interfejs ma jeden menedżer pakietów — npm (`"packageManager": "npm@11.19.1"
 z `package-lock.json`: interfejs budował się z tego, co akurat było
 zainstalowane. `pnpm-lock.yaml` jest usunięty i wpisany do `.gitignore`.
 
-Przed bramką (także z `--bez-bramki`) krok „dryf zależności interfejsu” uruchamia
+Przed kontrolą (także z `--bez-kontroli`) krok „dryf zależności interfejsu” uruchamia
 `narzedzia/kontrola/dryf-node-modules.mjs frontend`. Skrypt porównuje `package-lock.json` z ukrytą
 blokadą npm (`node_modules/.package-lock.json` — zapis tego, co naprawdę leży w `node_modules`).
 Brakująca paczka, inna wersja albo suma integralności i paczka spoza blokady przerywają budowę
 z listą różnic i poleceniem naprawy. Paczki opcjonalne innych platform (np.
-`@esbuild/win32-x64`) nie są dryfem. W drzewie wspólnym bramka nie robi `npm ci` sama — usunęłoby
+`@esbuild/win32-x64`) nie są dryfem. W drzewie wspólnym kontrola nie robi `npm ci` sama — usunęłoby
 to `node_modules` sesjom pracującym obok.
 
 `kopia-budowy.sh` instaluje w kopii do budowy własne `node_modules` przez
@@ -342,17 +342,17 @@ rozjazd w `extension/`.
 
 ## Testy klientów: pulpit i rozszerzenie
 
-Po testach interfejsu bramka uruchamia `deploy/wydania/testy-klientow.sh` dla `desktop`
+Po testach interfejsu kontrola uruchamia `deploy/wydania/testy-klientow.sh` dla `desktop`
 (krok „testy desktopu”: `npm test`, czyli `node --test` — m.in. klasyfikator PowerShell agenta
 komputera i obsługa pobranych plików) i dla `extension` (krok „testy rozszerzenia”:
 `npm run typecheck`, czyli `tsc --noEmit`, oraz `npm test`, czyli `vitest run`). Do 29.09.2026
-bramka ich nie uruchamiała: czerwony test klienta nie zatrzymywał wydania.
+kontrola ich nie uruchamiała: czerwony test klienta nie zatrzymywał wydania.
 
 Po każdym przebiegu w dzienniku i na ekranie stoi podsumowanie, np.
 `desktop: przypadków 115, zaliczonych 113, pominiętych 2, niezaliczonych 0`; pełne wyjście
 testów trafia tylko do dziennika. Dwa pominięte to testy narzędzi plikowych oznaczone jako
 wyłącznie dla Windows (`TYLKO_WINDOWS` w `desktop/test/tools.test.js`) — na Linuksie pomijane
-z założenia. Krok zatrzymuje bramkę, gdy testy nie przejdą albo nie wykonają ani jednego
+z założenia. Krok zatrzymuje kontrolę, gdy testy nie przejdą albo nie wykonają ani jednego
 przypadku (`node --test` bez pasującego pliku kończy się kodem 0 i „tests 0”).
 
 Zależności — wybór z planu naprawy: katalog bez `node_modules` (kopia do budowy
@@ -370,7 +370,7 @@ i testy aplikacji na Androida. Te drugie uruchamia `deploy/android/buduj-apk.sh`
 (`scripts/test-mostek.mjs` i `testReleaseUnitTest`), a woła go — **bez** `--bez-testow` — krok
 „klienci natywni” (niżej), gdy jest klucz podpisu.
 
-Ręcznie, poza bramką: `deploy/wydania/testy-klientow.sh desktop extension` (pełne wyjście na
+Ręcznie, poza kontrolą: `deploy/wydania/testy-klientow.sh desktop extension` (pełne wyjście na
 standardowe wyjście, podsumowanie na standardowe wyjście błędów).
 
 ## Klienci natywni w wydaniu
@@ -386,10 +386,10 @@ z tego samego commita i z jedną wersją dla wszystkich — do `<wersja>/pobiera
 
 Katalog sekretów produkcji to `NEXUS_SEKRETY_PRODUKCJI` (hak wydań podaje `sekrety_etapu produkcja`, domyślnie
 `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production`). Bez klucza APK Android jest **pomijany**: na ekranie i w dzienniku stoi np.
-`pominięty — Android: brak klucza podpisu APK …`, a bramka idzie dalej; APK podpisane innym kluczem do wydania nie
+`pominięty — Android: brak klucza podpisu APK …`, a kontrola idzie dalej; APK podpisane innym kluczem do wydania nie
 trafia. Bez certyfikatu Authenticode instalator Windows jest budowany bez podpisu i trafia do wydania bez znacznika
 `podpisany` (decyzja właściciela z 12.10.2026).
-`NEXUS_PODPIS_PFX` albo `KLUCZE` wskazane wprost, ale nieczytelne, to błąd bramki: konfiguracja
+`NEXUS_PODPIS_PFX` albo `KLUCZE` wskazane wprost, ale nieczytelne, to błąd kontroli: konfiguracja
 podpisu jest wtedy zepsuta, a nie nieobecna.
 
 **Wersja** klientów to `1.0.<liczba commitów HEAD>` (`git rev-list --count`; versionCode Androida to
@@ -426,7 +426,7 @@ Stały identyfikator rozszerzenia (pole `key` albo identyfikator sklepu) czeka n
 dystrybucji: ZIP z `/pobierz` czy Chrome Web Store).
 
 Pamięć podręczną npm i Gradle `klienci.sh` trzyma w drzewie głównym (`NEXUS_PROJEKT`), nie w kopii
-do budowy, która znika po wydaniu. `NEXUS_WYDANIE_KLIENCI=0` pomija krok; `--bez-bramki` też — wersja
+do budowy, która znika po wydaniu. `NEXUS_WYDANIE_KLIENCI=0` pomija krok; `--bez-kontroli` też — wersja
 nie ma wtedy katalogu `pobieranie`, a `/pobierz` bierze pliki z `<dane>/pobieranie`.
 
 ## Przegląd i scalanie
@@ -435,11 +435,11 @@ GitHub służy wyłącznie jako zdalne repozytorium: bez GitHub Actions i innych
 (decyzja właściciela z 06.10.2026; w repozytorium nie ma `.github/workflows`, a Actions są wyłączone
 w ustawieniach repozytorium). Testy biegną wyłącznie na serwerze.
 
-1. **Każda zmiana trafia na `main` przez PR.** PR scala się po przejściu lokalnej bramki na serwerze
-   (`zbuduj.sh nexus --ref <commit>` z `NEXUS_BRAMKA_PELNA=1` — kopia z gałęzi PR) i po przeglądzie:
+1. **Każda zmiana trafia na `main` przez PR.** PR scala się po przejściu lokalnej kontroli na serwerze
+   (`zbuduj.sh nexus --ref <commit>` z `NEXUS_KONTROLA_PELNA=1` — kopia z gałęzi PR) i po przeglądzie:
    właściciel albo przegląd agentowy opisany w PR (kto przeglądał, co sprawdził, wynik).
-2. **Promocja na produkcję wymaga pełnej bramki.** Wersja zapisuje rodzaj bramki w `WYDANIE-ZRODLO`
-   (`bramka=pelna|czesciowa|pominieta`); `wypchnij.sh produkcja` przyjmuje tylko `bramka=pelna`
+2. **Promocja na produkcję wymaga pełnej kontroli.** Wersja zapisuje rodzaj kontroli w `WYDANIE-ZRODLO`
+   (`kontrola=pelna|czesciowa|pominieta`); `wypchnij.sh produkcja` przyjmuje tylko `kontrola=pelna`
    (wyjątek: `--pilne`, zapisane w dzienniku promocji).
 3. **Zabezpieczenia po stronie serwera.** Wydania powstają wyłącznie w kopii z `origin/main`
    (`kopia-budowy.sh`), budowa odmawia przy brudnym drzewie i niewypchniętym commicie,
@@ -492,7 +492,7 @@ z haków `aplikacja.sh` wersji:
    przy wystawieniu, krok 8). Po udanym teście wydanie od razu idzie na produkcję — decyzja właściciela
    z 06.10.2026; samo czekanie, w którym nic nie jest sprawdzane, nie jest warunkiem promocji.
 5. **Platforma.** Jednostki systemd (`repozytorium/platforma/jednostki`, `renderuj.py --sprawdz`)
-   i brama (`repozytorium/platforma/caddy/*.caddy` wobec `/etc/caddy/witryny`) porównywane
+   i serwer Caddy (`repozytorium/platforma/caddy/*.caddy` wobec `/etc/caddy/witryny`) porównywane
    z zainstalowanymi (`SPRAWDZ_PLATFORME=1` w `nexus.conf`); różnica to ostrzeżenie — platformę
    wdraża się osobno.
 5a. **Migracja schematu** kodem nowej wersji (`deploy/nexus-cli.sh schemat --migruj`), przed indeksami
@@ -570,7 +570,7 @@ Cofnięcie jest przestawieniem dowiązania i restartem usługi, więc trwa sekun
 wymaga budowania. Dane i baza nie są cofane — wydanie zmienia wyłącznie kod.
 Dlatego rewizje Alembic po początkowej są wyłącznie dodające (nowa tabela albo nowa kolumna z `DEFAULT`
 lub bez `NOT NULL`), żeby wydanie, do którego wraca `cofnij.sh`, działało na nowszym schemacie; kod
-akceptuje bazę nowszą od siebie. Zasadę sprawdza w bramce `backend/tests/test_migracje_dodajace.py`.
+akceptuje bazę nowszą od siebie. Zasadę sprawdza w kontroli `backend/tests/test_migracje_dodajace.py`.
 
 ## Układ aplikacji
 
@@ -596,7 +596,7 @@ Dowiązania przestawia się atomowo (nowe obok i `mv -T`). Promocja przesuwa dot
 `cofnij.sh nexus N` (domyślnie 1) ustawia `biezaca` na `przywracanie/N`; wycofana wersja i wersje
 nowsze od celu wypadają z listy, więc kolejne `cofnij.sh nexus 1` cofa dalej, a nie do zepsutej.
 Inną wersję z magazynu wystawia `wypchnij.sh nexus produkcja <znacznik>`. Sprzątanie nie usuwa
-wersji wskazanej przez żadne dowiązanie ani pięciu najnowszych. Bramka wymaga parametru
+wersji wskazanej przez żadne dowiązanie ani pięciu najnowszych. Kontrola wymaga parametru
 `NEXUS_PATH_USLUGI` (`PATH` usług), bo konfiguracja usług nie leży w repozytorium.
 
 ## Sprzątanie

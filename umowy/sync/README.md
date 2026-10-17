@@ -58,7 +58,7 @@ współdzielonym sekretem. Pliki sekretów obu stron i adresy etapów są w opis
 |---|---|
 | Nexus Home | klient |
 | Serwer Sync Nexus One | udostępnia trasy |
-| Brama publiczna | odpowiada 404 na `/nexus-one2/sync/wewnetrzne/*` |
+| Publiczny serwer Caddy | odpowiada 404 na `/nexus-one2/sync/wewnetrzne/*` |
 
 ---
 

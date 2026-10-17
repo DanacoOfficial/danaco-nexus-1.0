@@ -64,7 +64,7 @@ echo "$KOMUNIKAT"
 for jednostka in "${JEDNOSTKI_PRODUKCJI[@]}"; do
   systemctl restart "$jednostka" 2>/dev/null || sudo systemctl restart "$jednostka"
 done
-# Hak wersji, na którą cofnięto (np. brama z jej fragmentem konfiguracji); ETAP czytają haki.
+# Hak wersji, na którą cofnięto (np. serwer Caddy z jej fragmentem konfiguracji); ETAP czytają haki.
 # shellcheck disable=SC2034
 ETAP=produkcja
 wczytaj_haki_wersji "$ZNACZNIK"

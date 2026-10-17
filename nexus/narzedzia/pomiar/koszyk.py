@@ -759,7 +759,7 @@ def main(argumenty: list[str] | None = None) -> int:
     p.add_argument("--nagranie-s", type=int, default=3600, help="Długość nagrania (domyślnie 1 h)")
     p.add_argument("--ffmpeg", default=None)
     u = polecenia.add_parser("uruchom", help="Zadania koszyka przez API przedsionka")
-    u.add_argument("--adres", default="http://127.0.0.1:8950", help="API przedsionka bez bramy")
+    u.add_argument("--adres", default="http://127.0.0.1:8950", help="API przedsionka bez serwera Caddy")
     u.add_argument("--katalog", type=Path, required=True, help="Katalog z kroku przygotuj")
     u.add_argument("--wyniki", type=Path, required=True)
     u.add_argument("--zadania", default="", help="Wybrane identyfikatory po przecinku")

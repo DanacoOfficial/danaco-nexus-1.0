@@ -1,7 +1,7 @@
 """Logika testów E2E platformy (e2e_platformy.py) na atrapie Home, Nexus One Account i Sync.
 
 Atrapa to serwer HTTP na 127.0.0.1 z losowym portem: sprawdza to, co sprawdzają prawdziwe usługi
-(hasło bramy, ciasteczko sesji Home, PKCE, nagłówek CSRF, token Bearer) i zapisuje każde żądanie,
+(hasło przedsionka, ciasteczko sesji Home, PKCE, nagłówek CSRF, token Bearer) i zapisuje każde żądanie,
 żeby test widział także sprzątanie sesji. Żywe etapy testuje `wydania/e2e.sh`.
 """
 
@@ -29,7 +29,7 @@ _spec.loader.exec_module(e2e)
 
 EMAIL = "konto.testowe@example.com"
 HASLO = "haslo-testowe-123"
-BASIC = ("brama", "haslo-bramy")
+BASIC = ("przedsionek", "haslo-przedsionka")
 
 
 def _jwt(dane: dict) -> str:
@@ -153,7 +153,7 @@ def atrapa() -> Iterator[tuple[Atrapa, object]]:
     watek = threading.Thread(target=serwer.serve_forever, daemon=True)
     watek.start()
     adres = f"http://127.0.0.1:{serwer.server_address[1]}"
-    etap = e2e.Etap(home=adres, nexus=adres, uslugi_nexus_one=f"{adres}/nexus-one2", haslo_bramy=True)
+    etap = e2e.Etap(home=adres, nexus=adres, uslugi_nexus_one=f"{adres}/nexus-one2", haslo_przedsionka=True)
     yield stan, etap
     serwer.shutdown()
     serwer.server_close()
@@ -192,7 +192,7 @@ def test_nexus_one_zle_haslo_konczy_bez_dalszych_krokow(atrapa: tuple[Atrapa, ob
     assert stan.zadania == [("POST", "/api/konto/logowanie")]
 
 
-def test_nexus_one_bez_hasla_bramy_nie_wchodzi(atrapa: tuple[Atrapa, object]) -> None:
+def test_nexus_one_bez_hasla_przedsionka_nie_wchodzi(atrapa: tuple[Atrapa, object]) -> None:
     _, etap = atrapa
     wynik = e2e.sprawdz_nexus_one(etap, e2e.Konto(email=EMAIL, haslo=HASLO))
     assert wynik.stan == "BŁĄD" and wynik.kroki[0] == (False, "logowanie w Nexus Home — HTTP 401")
@@ -226,7 +226,7 @@ def test_nexus_one_token_innego_konta_to_blad(atrapa: tuple[Atrapa, object]) -> 
 
 def test_nexus_one_brak_polaczenia() -> None:
     etap = e2e.Etap(
-        home="http://127.0.0.1:9", nexus="", uslugi_nexus_one="http://127.0.0.1:9", haslo_bramy=False
+        home="http://127.0.0.1:9", nexus="", uslugi_nexus_one="http://127.0.0.1:9", haslo_przedsionka=False
     )
     wynik = e2e.sprawdz_nexus_one(etap, e2e.Konto(email=EMAIL, haslo=HASLO))
     assert wynik.stan == "BŁĄD" and wynik.kroki[0][1].startswith("brak połączenia")
@@ -287,23 +287,23 @@ def test_raport_pominiety_nie_psuje_wyniku() -> None:
 def test_dane_konta_z_plikow_etapu(tmp_path: Path) -> None:
     konto = tmp_path / "dym-konto.env"
     konto.write_text(f"# konto\nNEXUS_DYM_LOGIN='{EMAIL}'\nNEXUS_DYM_HASLO=\"{HASLO}\"\n", encoding="utf-8")
-    brama = tmp_path / "brama.env"
-    brama.write_text(
-        "NEXUS_ONE_TEST_EMAIL=inne@example.com\nNEXUS_ONE_TEST_BASIC_UZYTKOWNIK=brama\n"
-        "NEXUS_ONE_TEST_BASIC_HASLO=haslo-bramy\n",
+    plik_przedsionka = tmp_path / "przedsionek.env"
+    plik_przedsionka.write_text(
+        "NEXUS_ONE_TEST_EMAIL=inne@example.com\nNEXUS_ONE_TEST_BASIC_UZYTKOWNIK=przedsionek\n"
+        "NEXUS_ONE_TEST_BASIC_HASLO=haslo-przedsionka\n",
         encoding="utf-8",
     )
-    srodowisko = {"E2E_PLIK_KONTA": str(konto), "E2E_PLIK_BRAMY": str(brama)}
+    srodowisko = {"E2E_PLIK_KONTA": str(konto), "E2E_PLIK_PRZEDSIONKA": str(plik_przedsionka)}
     dane = e2e.dane_konta("przedsionek", srodowisko)
     assert {k: dane[k] for k in ("E2E_EMAIL", "E2E_HASLO", "E2E_BASIC_UZYTKOWNIK", "E2E_BASIC_HASLO")} == {
         "E2E_EMAIL": EMAIL,
         "E2E_HASLO": HASLO,
-        "E2E_BASIC_UZYTKOWNIK": "brama",
-        "E2E_BASIC_HASLO": "haslo-bramy",
+        "E2E_BASIC_UZYTKOWNIK": "przedsionek",
+        "E2E_BASIC_HASLO": "haslo-przedsionka",
     }
-    # Zmienne mają pierwszeństwo przed plikiem; produkcja nie czyta pliku bramy.
+    # Zmienne mają pierwszeństwo przed plikiem; produkcja nie czyta pliku hasła przedsionka.
     dane = e2e.dane_konta(
-        "produkcja", {**srodowisko, "E2E_EMAIL": "z-env@example.com", "E2E_PLIK_BRAMY": "/nie/ma"}
+        "produkcja", {**srodowisko, "E2E_EMAIL": "z-env@example.com", "E2E_PLIK_PRZEDSIONKA": "/nie/ma"}
     )
     assert dane["E2E_EMAIL"] == "z-env@example.com" and dane["E2E_HASLO"] == HASLO
     assert "E2E_BASIC_HASLO" not in dane
@@ -314,7 +314,7 @@ def test_dane_konta_z_plikow_etapu(tmp_path: Path) -> None:
     konto_prod = e2e.konto_ze_zmiennych(
         {"E2E_EMAIL": EMAIL, "E2E_HASLO": HASLO, "E2E_BASIC_HASLO": "x"}, e2e.ETAPY["produkcja"]
     )
-    assert konto_prod.naglowek_bramy() == {}
+    assert konto_prod.naglowek_przedsionka() == {}
 
 
 def test_main_uzycie_i_brak_danych_bez_sekretow_na_wyjsciu(

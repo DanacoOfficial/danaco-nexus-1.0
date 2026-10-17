@@ -460,7 +460,7 @@ describe("AgentStatus", () => {
   it("pokazuje krok bieżący, zegar i zatrzymanie", () => {
     const stop = vi.fn();
     // Start liczony tuż przed wyrenderowaniem, a zegar sprawdzany z zapasem kilku sekund:
-    // `praca` powstaje przy wczytaniu pliku, a pod obciążeniem bramki do tego testu mija sekunda.
+    // `praca` powstaje przy wczytaniu pliku, a pod obciążeniem kontroli do tego testu mija sekunda.
     render(<AgentStatus run={{ ...praca, startedAt: new Date().toISOString() }} onStop={stop} />);
     const karta = screen.getByRole("status");
     expect(karta.textContent).toContain("krok 2 z 3");

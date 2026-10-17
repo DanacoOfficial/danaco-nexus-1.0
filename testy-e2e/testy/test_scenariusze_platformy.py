@@ -56,7 +56,7 @@ def kontekst(klient: Atrapa, nazwa: str = "przedsionek", **dodatki: object) -> o
         strona_nexus="https://nexus.danaco-nexus.pl" if produkcja else "https://test-nexus.danaco-nexus.pl",
         srodowisko={},
         nowy_klient=lambda: klient,
-        naglowki_bramy={} if produkcja else {"authorization": "Basic x"},
+        naglowki_przedsionka={} if produkcja else {"authorization": "Basic x"},
         polecenie_node=("node",),
         **dodatki,
     )
@@ -175,7 +175,7 @@ def tabela_zgodna() -> dict[tuple, Odp]:
         naglowki = {"Location": w.cel} if w.cel else {}
         if w.naglowek[0]:
             naglowki[w.naglowek[0]] = w.naglowek[1]
-        klucz = ("GET", adres, "haslo") if w.haslo_bramy else ("GET", adres)
+        klucz = ("GET", adres, "haslo") if w.haslo_przedsionka else ("GET", adres)
         tabela[klucz] = Odp(w.statusy[0], naglowki)
     return tabela
 
@@ -198,7 +198,7 @@ def test_tabela_domen_zgodna_przechodzi_a_odchylenie_psuje() -> None:
 
 def test_tabela_domen_na_produkcji_bez_hasla_pomija_wiersze_z_haslem() -> None:
     wynik = sc.scenariusz_domeny(kontekst(Atrapa(tabela_zgodna()), "produkcja"))
-    pominiete = [w for w in sc.tabela_domen() if w.haslo_bramy]
+    pominiete = [w for w in sc.tabela_domen() if w.haslo_przedsionka]
     assert wynik.stan == "OK" and len(wynik.kroki) == len(sc.tabela_domen()) - len(pominiete)
 
 

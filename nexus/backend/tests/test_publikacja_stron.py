@@ -1,4 +1,4 @@
-"""Bramka planu dla publikacji stron klientów (``platnosci.publikacja``, ``NEXUS_STRONY_LIMITY``)."""
+"""Kontrola planu dla publikacji stron klientów (``platnosci.publikacja``, ``NEXUS_STRONY_LIMITY``)."""
 
 # Wspólne fikstury z skrzynki_pomoc są importowane i używane jako parametry testów.
 # ruff: noqa: F811
@@ -37,8 +37,8 @@ LIMITY = "premium=1,professional=2,*=0"
 
 
 @pytest.fixture
-def bramka(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Bramka publikacji włączona na czas testu (``Limity`` czyta ustawienia globalne)."""
+def kontrola_limitu(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Kontrola publikacji włączona na czas testu (``Limity`` czyta ustawienia globalne)."""
     monkeypatch.setenv("NEXUS_STRONY_LIMITY", LIMITY)
     get_settings.cache_clear()
     yield
@@ -74,7 +74,7 @@ def klient(settings: Settings) -> Iterator[TestClient]:
         yield client
 
 
-def test_limity_zawieraja_strony(bramka: None, settings: Settings) -> None:
+def test_limity_zawieraja_strony(kontrola_limitu: None, settings: Settings) -> None:
     """Odpowiedź API limitów (``Limity.mapa``) ma klucz „strony”; okres próbny i brak planu — 0."""
     assert limit_stron("professional", False) == 2
     assert limit_stron("premium", False) == 1
@@ -87,14 +87,16 @@ def test_limity_zawieraja_strony(bramka: None, settings: Settings) -> None:
     assert asyncio.run(limity_uzytkownika(settings, bez_planu)).strony == 0
 
 
-def test_bez_bramki_limitu_stron_nie_ma() -> None:
+def test_bez_kontroli_limitu_stron_nie_ma() -> None:
     """Bez ``NEXUS_STRONY_LIMITY`` (dziś na produkcji) publikacja działa jak dotąd."""
     get_settings.cache_clear()
     assert limit_stron("premium", True) == STRONY_BEZ_LIMITU
-    assert not publikacja.bramka_wlaczona()
+    assert not publikacja.kontrola_wlaczona()
 
 
-def test_publikacja_ponad_limit_planu_odrzucona(bramka: None, klient: TestClient, settings: Settings) -> None:
+def test_publikacja_ponad_limit_planu_odrzucona(
+    kontrola_limitu: None, klient: TestClient, settings: Settings
+) -> None:
     owner, token = _konto(settings, "premium")
     _strona(settings, owner, "pierwsza")
     _strona(settings, owner, "druga")
@@ -109,7 +111,9 @@ def test_publikacja_ponad_limit_planu_odrzucona(bramka: None, klient: TestClient
     assert klient.get("/api/strony/_publikacja").json() == {"limit": 1, "opublikowane": 1, "probny": False}
 
 
-def test_publikacja_w_limicie_dozwolona(bramka: None, klient: TestClient, settings: Settings) -> None:
+def test_publikacja_w_limicie_dozwolona(
+    kontrola_limitu: None, klient: TestClient, settings: Settings
+) -> None:
     """Nowa publikacja w limicie przechodzi; aktualizacja opublikowanej strony nie zajmuje miejsca."""
     owner, token = _konto(settings, "professional")
     for adres in ("alfa", "beta", "gamma"):
@@ -128,7 +132,7 @@ def test_publikacja_w_limicie_dozwolona(bramka: None, klient: TestClient, settin
 
 
 async def test_site_publish_agenta_zglasza_limit(
-    bramka: None, settings: Settings, database: Database
+    kontrola_limitu: None, settings: Settings, database: Database
 ) -> None:
     """Agent słyszy o limicie od razu — prośba o publikację, której nie da się zatwierdzić, nie powstaje."""
     owner = await konto_portalu(database, plan="premium", status="aktywna")
@@ -165,7 +169,7 @@ async def test_site_publish_agenta_zglasza_limit(
 
 
 async def test_wygasniecie_planu_wycofuje_publikacje_po_karencji(
-    bramka: None, settings: Settings, database: Database
+    kontrola_limitu: None, settings: Settings, database: Database
 ) -> None:
     owner = await konto_portalu(database, plan="professional", status="aktywna")
     store = _strona(settings, owner, "starsza", "2026-01-01T10:00:00+00:00")
@@ -233,7 +237,7 @@ async def _wiadomosc_bez_planu_nie_podaje_nazwy_planu(
 
 
 async def test_zapowiedz_wycofania_idzie_do_kolejki_poczty(
-    bramka: None, settings: Settings, database: Database, monkeypatch: pytest.MonkeyPatch
+    kontrola_limitu: None, settings: Settings, database: Database, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Wiadomość o wycofaniu idzie przez kolejkę ze wszystkimi zmiennymi, które przekazuje kod —
     szablon żąda dokładnie ich — i wychodzi z procesu roboczego złożona z szablonu."""
@@ -316,7 +320,7 @@ def test_wycofanie_wylaczone_poza_produkcja(monkeypatch: pytest.MonkeyPatch, tmp
     petle = {petla.nazwa: petla for petla in worker.petle_produkcyjne(Settings())}
     assert petle["wycofanie stron ponad limit planu"].krok is publikacja.wycofaj_ponad_limit
 
-    # Bez bramki krok nic nie robi — nie czyta nawet katalogu stron.
+    # Bez kontroli krok nic nie robi — nie czyta nawet katalogu stron.
     get_settings.cache_clear()
     monkeypatch.delenv("NEXUS_STRONY_LIMITY", raising=False)
     ustawienia = Settings(data_dir=tmp_path / "brak", database_url="sqlite+aiosqlite:///:memory:")

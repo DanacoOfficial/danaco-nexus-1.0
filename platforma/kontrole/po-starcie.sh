@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sprawdzenie serwera po zimnym starcie albo restarcie usług (Z55): montowanie /danaco-nexus, cel
-# danaco-nexus.target i jego usługi, brama, poczta z certyfikatem, chmura, aplikacja i przedsionek.
+# danaco-nexus.target i jego usługi, serwer Caddy, poczta z certyfikatem, chmura, aplikacja i przedsionek.
 # Tylko odczyt. Jako root (kontrola certyfikatu poczty czyta magazyn Caddy):
 #
 #   sudo platforma/kontrole/po-starcie.sh               jeden przebieg, kod 0 = wszystko działa
@@ -24,7 +24,7 @@ API=${NEXUS_PO_STARCIE_API:-http://127.0.0.1:8930/api/health}
 PRZEDSIONEK=${NEXUS_PO_STARCIE_PRZEDSIONEK:-http://127.0.0.1:8950/api/health}
 CHMURA=${NEXUS_PO_STARCIE_CHMURA:-http://127.0.0.1:8940/status.php}
 CHMURA_PRZEDSIONKA=${NEXUS_PO_STARCIE_CHMURA_PRZEDSIONKA:-http://127.0.0.1:8945/status.php}
-BRAMA=${NEXUS_PO_STARCIE_BRAMA:-https://app.danaco-nexus.pl/api/health}
+CADDY=${NEXUS_PO_STARCIE_CADDY:-https://app.danaco-nexus.pl/api/health}
 CEL=danaco-nexus.target
 DODATKOWE="danaco-caddy.service danaco-mail-server.service danaco-mail-cert.path"
 
@@ -57,7 +57,7 @@ przebieg() {
 		curl -fsS -m 10 "$CHMURA_PRZEDSIONKA" 2>/dev/null | grep -q '"installed":true' ||
 			blad "chmura przedsionka: $CHMURA_PRZEDSIONKA bez \"installed\":true"
 	fi
-	http_ok "brama (Caddy)" "$BRAMA"
+	http_ok "serwer Caddy" "$CADDY"
 	if [[ -x /usr/local/sbin/danaco-mail-cert ]]; then
 		local kod=0
 		/usr/local/sbin/danaco-mail-cert --check >/dev/null 2>&1 || kod=$?

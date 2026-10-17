@@ -5,7 +5,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PrzyciskInstalacji } from "../landing/InstallSection";
-import { Brama } from "../landing/sekcje";
+import { WezwanieKoncowe } from "../landing/sekcje";
 import { HERO_ODZNAKI, HERO_WARIANTY, KARTY } from "../landing/tresc";
 import { Glowna } from "../portal/strony/Glowna";
 import { OFERTA } from "../portal/tresc";
@@ -81,15 +81,15 @@ describe("pierwszy ekran portalu", () => {
   });
 });
 
-describe("Brama na końcu strony produktu", () => {
+describe("Wezwanie końcowe na końcu strony produktu", () => {
   it("ma przyciski „Pobierz Nexus” i „Zaloguj się”", () => {
-    render(<Brama instaluj={<PrzyciskInstalacji />} />);
+    render(<WezwanieKoncowe instaluj={<PrzyciskInstalacji />} />);
     expect(screen.getByRole("link", { name: "Pobierz Nexus" })).toBeTruthy();
     expect(document.body.textContent).toMatch(/Zaloguj się/);
   });
 
   it("nagłówek nie kończy się kropką", () => {
-    render(<Brama instaluj={null} />);
+    render(<WezwanieKoncowe instaluj={null} />);
     const naglowek = screen.getByRole("heading", { level: 2 }).textContent ?? "";
     expect(naglowek).not.toMatch(/[.!?]$/);
   });

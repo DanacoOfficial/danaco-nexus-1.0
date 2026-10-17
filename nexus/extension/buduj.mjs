@@ -3,7 +3,7 @@
 //   node buduj.mjs [katalog-wyjściowy]
 //
 // Domyślnie: <repozytorium>/.tmp/rozszerzenie/out/ (nexus-rozszerzenie/ i nexus-rozszerzenie.zip).
-// Wersja pochodzi z manifest.json, a w bramce wydań z NEXUS_WERSJA i NEXUS_WERSJA_OPIS
+// Wersja pochodzi z manifest.json, a w kontroli wydań z NEXUS_WERSJA i NEXUS_WERSJA_OPIS
 // (deploy/wydania/klienci.sh); ikony z pakietu marki (logo/pwa).
 
 import { build } from "esbuild";

@@ -181,7 +181,7 @@ describe("powłoka portalu", () => {
     expect(screen.getByRole("main")).toBeTruthy();
     expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
     // Hasło uniwersalne, bez wyliczania funkcji (uwaga właściciela). Strona główna ładuje się
-    // leniwie; pod obciążeniem bramki wydań (testy backendu równolegle) trwa to ponad sekundę.
+    // leniwie; pod obciążeniem kontroli wydań (testy backendu równolegle) trwa to ponad sekundę.
     await waitFor(
       () =>
         expect(screen.getByRole("heading", { level: 1, name: /^Jedna aplikacja\.\sNieskończone możliwości$/ })).toBeTruthy(),

@@ -6,7 +6,7 @@ Usługa API i proces roboczy Nexusa (Python, FastAPI) z testami.
 
 ## Kto korzysta
 
-Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa, bramka wydań.
+Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa, kontrola wydań.
 
 ## Wykaz
 

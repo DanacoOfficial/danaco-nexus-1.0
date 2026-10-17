@@ -92,7 +92,7 @@ def test_pozostale_projekty_serwera_sa_niewidoczne(tmp_path: Path) -> None:
     na_dysku = {p.name for p in korzen.iterdir()} - {piaskownica.TOOLCHAIN.name}
     assert piaskownica.TOOLCHAIN.name in widoczne, f"piaskownica nie pokazała korzenia: {widoczne}"
     assert na_dysku, "test nie ma sensu, gdy obok łańcucha narzędzi nic nie leży"
-    # Katalog roboczy leży czasem pod korzeniem (bramka z sesji agenta ustawia TMPDIR w .tmp
+    # Katalog roboczy leży czasem pod korzeniem (kontrola z sesji agenta ustawia TMPDIR w .tmp
     # projektu): wtedy jego człony są widoczne, ale tylko jako droga — bez zawartości.
     roboczy = tmp_path.resolve()
     droga = roboczy.relative_to(korzen).parts if roboczy.is_relative_to(korzen) else ()
@@ -678,7 +678,7 @@ def test_pierwsze_przeszukanie_sekretow_raz_dla_rownoleglych_wywolan(
         except BaseException as blad:  # noqa: BLE001 - błąd z wątku ma wyjść w teście, nie zginąć
             bledy.append(blad)
 
-    # Wątki demoniczne: zakleszczenie oblewa test, zamiast zawiesić pytest (bramkę wydań).
+    # Wątki demoniczne: zakleszczenie oblewa test, zamiast zawiesić pytest (kontrolę wydań).
     watki = [threading.Thread(target=wywolaj, daemon=True) for _ in range(6)]
     for watek in watki:
         watek.start()

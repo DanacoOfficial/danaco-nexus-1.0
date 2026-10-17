@@ -15,7 +15,7 @@ Group=@NEXUS_GRUPA@
 UMask=0007
 # Kod bierze się z wydania wskazanego przez `wydania/produkcja`, tak samo jak w usłudze API.
 # Inaczej proces roboczy — czyli sam agent — chodziłby na stanie roboczym repozytorium:
-# na kodzie, który nie przeszedł bramki, i którego nie cofa `cofnij.sh`.
+# na kodzie, który nie przeszedł kontroli, i którego nie cofa `cofnij.sh`.
 WorkingDirectory=@PRODUKCJA_KOD@/backend
 EnvironmentFile=@PRODUKCJA_ENV_WSPOLNE@
 EnvironmentFile=@PRODUKCJA_ENV_ETAPU@

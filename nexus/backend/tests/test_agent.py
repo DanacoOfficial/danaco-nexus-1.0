@@ -282,7 +282,7 @@ async def test_cancel_kills_cli_process_group(tmp_path: Path, monkeypatch: pytes
     # kończy, a obserwator anulowania jest wtedy w sesji bazy i ma jeszcze wycofać
     # transakcję. Niezebrane zadanie potrafiło zawiesić zamykanie pętli — a że pętlę
     # zamyka fikstura pytest-asyncio zaraz po teście, wieszało to cały przebieg testów
-    # i bramkę wydania. Sprawdzamy więc nie tylko wynik biegu, ale i to, co po nim zostało.
+    # i kontrolę wydania. Sprawdzamy więc nie tylko wynik biegu, ale i to, co po nim zostało.
     zostale = [zadanie for zadanie in asyncio.all_tasks() - przed if not zadanie.done()]
     assert zostale == [], f"bieg zostawił niedokończone zadania: {zostale}"
 
@@ -373,7 +373,7 @@ async def test_bezczynnosc_po_wyniku_konczy_prace_w_tle_bez_bledu(
 ) -> None:
     # Odpowiedź gotowa, w tle został tylko np. serwer podglądu: to koniec pracy, nie awaria.
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(tmp_path, monkeypatch, "tlo")
-    # Bezczynność liczy się od startu przebiegu. Atrapa CLI pod obciążeniem serwera (bramka wydań:
+    # Bezczynność liczy się od startu przebiegu. Atrapa CLI pod obciążeniem serwera (kontrola wydań:
     # 24 procesy testów) potrafi wystartować dłużej niż sekundę, a strażnik zatrzymałby przebieg
     # przed wynikiem tury — stąd zapas.
     settings = settings.model_copy(update={"run_check_s": 0.2, "run_idle_s": 5})

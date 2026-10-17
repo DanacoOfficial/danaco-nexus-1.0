@@ -1,4 +1,4 @@
-// Sekcje strony produktu: kroki, różnice, ruch, filmy, prywatność, zaufanie, cennik, pytania, brama.
+// Sekcje strony produktu: kroki, różnice, ruch, filmy, prywatność, zaufanie, cennik, pytania, wezwanie końcowe.
 // Wstępy sekcji opowieści (tytuł, podtytuł, akapit) idą z `WSTEPY_SEKCJI` w tresc.ts.
 // Treść i zachowanie: landing/LANDING_PAGE_SPEC.md, rozdz. 7.
 
@@ -769,15 +769,15 @@ export function SekcjaPytania() {
 }
 
 /** „Przyszłość zaczyna się teraz” – zamknięcie strony; przyciski bez zmian (decyzja właściciela). */
-export function Brama({ instaluj }: { instaluj: ReactNode }) {
+export function WezwanieKoncowe({ instaluj }: { instaluj: ReactNode }) {
   const wejscie = useWejscieDoAplikacji();
   const { id, tytul, podtytul, akapit } = WSTEPY_SEKCJI.przyszlosc;
   return (
     <Sekcja id={id} className="landing-tlo">
-      {/* Brama do własnego konta: łuk na żywo zamiast klatki, z klatką pod spodem. */}
+      {/* Wejście do własnego konta: łuk na żywo zamiast klatki, z klatką pod spodem. */}
       <TloNaZywo nazwa="luk" opcje={{ intensywnosc: 0.8 }} />
       {/* Panel na całą szerokość paska – krawędź i poświata reagują na kursor (`sekcje-dolne.css`). */}
-      <div className="brama-panel relative isolate overflow-hidden rounded-(--radius-2xl) px-6 py-20 text-center md:px-12 md:py-28">
+      <div className="wezwanie-panel relative isolate overflow-hidden rounded-(--radius-2xl) px-6 py-20 text-center md:px-12 md:py-28">
         <ZnakZHaslem />
         <h2 className="font-heading text-4xl leading-tight font-bold tracking-tighter text-balance md:text-6xl">{tytul}</h2>
         <p className={`mx-auto mt-4 max-w-(--container-prose) ${KLASA_PODTYTULU}`}>{podtytul}</p>

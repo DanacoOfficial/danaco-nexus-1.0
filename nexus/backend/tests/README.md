@@ -6,7 +6,7 @@ Testy pytest usługi Nexusa wraz z atrapami usług zewnętrznych i modułami pom
 
 ## Kto korzysta
 
-Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
+Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 
 ## Wykaz
 
@@ -34,7 +34,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_biuro_cloud.py` | Testy modułu Cloud: API na atrapie Nextcloud (WebDAV, chunked upload, OCS) i prawdziwy Nextcloud | zespół (git) | tak |
 | `test_biuro_kalendarz.py` | Testy kalendarza: klient CalDAV na atrapie serwera, narzędzia agenta, API modułu, prawdziwy Nextcloud | zespół (git) | tak |
 | `test_biuro_poczta.py` | Testy poczty: parsowanie wiadomości, klient IMAP/SMTP (atrapy), narzędzia agenta i API modułu | zespół (git) | tak |
-| `test_bramka_shellcheck.py` | Bramka wydań (haki ``deploy/wydania/aplikacja.sh``): shellcheck obejmuje wszystkie skrypty powłoki | zespół (git) | tak |
+| `test_kontrola_shellcheck.py` | Kontrola wydań (haki ``deploy/wydania/aplikacja.sh``): shellcheck obejmuje wszystkie skrypty powłoki | zespół (git) | tak |
 | `test_cennik_kredytow.py` | Cennik kredytów (decyzja właściciela 04.10.2026): zapis do pamięci modelu, dopłata czasowa | zespół (git) | tak |
 | `test_chmura_klient.py` | Chmura: zapis pliku z kontrolą wersji tak, jak wysyła go wspólny podgląd plików | zespół (git) | tak |
 | `test_chmura_konta.py` | Własne konta Nextcloud dla planów z synchronizacją (atrapa Nextclouda w pamięci) | zespół (git) | tak |
@@ -59,7 +59,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_izolacja_kont.py` | Izolacja kont: rozmowy, pliki i przebiegi widzi wyłącznie ich właściciel | zespół (git) | tak |
 | `test_jednostki_systemd.py` | Jednostki systemd z szablonów i wartości serwera ns341156 | zespół (git) | tak |
 | `test_jednostki_procesow.py` | Szablony jednostek procesów media, powiadomień i alarmów z szablonów platformy | zespół (git) | tak |
-| `test_jezyk_witryny.py` | Bramka języka tekstów witryny (``deploy/seo/jezyk_witryny.py``) | zespół (git) | tak |
+| `test_jezyk_witryny.py` | Kontrola języka tekstów witryny (``deploy/seo/jezyk_witryny.py``) | zespół (git) | tak |
 | `test_kanaly.py` | Kanały dla wyszukiwarek: mapa witryny, robots.txt i zgodność obu z trasowaniem portalu | zespół (git) | tak |
 | `test_katalog_serwera.py` | Katalog programów serwera przed wydaniem: skille, ścieżki i działanie programów | zespół (git) | tak |
 | `test_katalog_zadania_watek.py` | Katalog zadania znika w wątku puli, a nie w pętli zdarzeń procesu roboczego | zespół (git) | tak |
@@ -136,7 +136,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_przegladarka_na_zywo.py` | Przeglądarka agenta na żywo: sterownik (gniazdo sesji CDP, pośrednik, sterowanie, bezczynność) | zespół (git) | tak |
 | `test_przestrzen_konta.py` | Przestrzeń konta przy przyjmowaniu plików | zespół (git) | tak |
 | `test_przybornik.py` | Szybka akcja przybornika: jedno polecenie na zaznaczonym tekście, bez rozmowy | zespół (git) | tak |
-| `test_publikacja_stron.py` | Bramka planu dla publikacji stron klientów (``platnosci.publikacja``, ``NEXUS_STRONY_LIMITY``) | zespół (git) | tak |
+| `test_publikacja_stron.py` | Kontrola planu dla publikacji stron klientów (``platnosci.publikacja``, ``NEXUS_STRONY_LIMITY``) | zespół (git) | tak |
 | `test_pulapy.py` | Pułap kredytów jednego zadania według krotności pracy agenta z planu Nexus Home | zespół (git) | tak |
 | `test_pulpit.py` | Nexus Desktop: WebSocket komputerów i przekaźnik narzędzi pc_* (fałszywy komputer) | zespół (git) | tak |
 | `test_qdrant_klucz.py` | Klucz API Qdranta: bez ustawienia połączenie jak dotąd, z plikiem klucza — klucz wszędzie | zespół (git) | tak |
@@ -191,7 +191,7 @@ Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
 | `test_narzedzie_srodowisko_studio.py` | narzędzie `srodowisko`, strefa studia projektowego | zespół (git) | tak |
 | `test_studio_podglad.py` | podgląd piaskownicy studia: tylko właściciel rozmowy | zespół (git) | tak |
 | `test_uklad.py` | układ katalogów etapów | zespół (git) | tak |
-| `test_wizerunek.py` | Zgoda na wizerunek: rejestr zgód, bramka programów twarzy, wycofanie z usunięciem danych, zgoda znika z kontem | zespół (git) | tak |
+| `test_wizerunek.py` | Zgoda na wizerunek: rejestr zgód, kontrola programów twarzy, wycofanie z usunięciem danych, zgoda znika z kontem | zespół (git) | tak |
 | `test_wspolna_przestrzen_asystenta.py` | Jeden asystent na użytkownika: rozmowy z Nexusa, Nexus One i Nexus Mail w przestrzeni konta, izolacja między kontami | zespół (git) | tak |
 | `test_zdarzenia_konta_home.py` | zdarzenia Home o koncie: usunięcie konta, dane ponad plan, wyzwalacz audytu | zespół (git) | tak |
 

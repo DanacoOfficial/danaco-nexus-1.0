@@ -482,7 +482,7 @@
   // Pierwsze uruchomienie: trzy kroki z animowanymi ilustracjami i wskaźnikiem strony.
   zarejestruj("pierwsze-uruchomienie", {
     nazwa: "Pierwsze uruchomienie — 3 kroki",
-    opis: "Co potrafię (narzędzia wylatują łukami z kuli), Twoje dane (pliki chowają się pod dachem-łukiem), kontrola (punkt czeka przy bramce na zgodę). Wskaźnik strony rozciąga się w ruchu.",
+    opis: "Co potrafię (narzędzia wylatują łukami z kuli), Twoje dane (pliki chowają się pod dachem-łukiem), kontrola (punkt czeka przy szlabanie na zgodę). Wskaźnik strony rozciąga się w ruchu.",
     dlugosc: 8600,
     utworz(kontener, o = {}) {
       const t = T();
@@ -538,17 +538,17 @@
         k.tor(kl.gr, [[0, { o: 0, y: -40 }], [tk, { o: 0, y: -40 }], [tk + t.F, { o: 1 }, "enter"], [tk + t.S, { y: 0 }, "exit"], [tk + t.S + t.I, { y: 1.5 }, "standard"], [tk + t.S + t.I + t.B, { y: 0 }, "emphasized"]]);
         k.tor(kl.kk, [[0, { s: 1 }], [tk + t.S, { sx: 1.25, sy: 0.78 }, "exit"], [tk + t.S + t.B, { s: 1 }, "emphasized"]], { origin: "50% 100%" });
       }
-      // Krok 3: droga z bramką — punkt dochodzi, bramka pulsuje (czeka na zgodę), pojawia się ✓, punkt idzie dalej.
+      // Krok 3: droga ze szlabanem — punkt dochodzi, szlaban pulsuje (czeka na zgodę), pojawia się ✓, punkt idzie dalej.
       {
         const gr = kroki[2];
         s("line", { x1: 56, y1: 150, x2: 264, y2: 150, stroke: "var(--nr-linia)", "stroke-width": 2, "stroke-linecap": "round", "stroke-dasharray": "5 6" }, gr);
         const jas = s("path", { d: "M64 150H256", pathLength: 1, class: "ob rys" }, gr);
         jas.style.stroke = g.coolL;
         [64, 256].forEach((x) => s("circle", { cx: x, cy: 150, r: 7, fill: "var(--raised)", stroke: "var(--nr-wyrazna)", "stroke-width": 2 }, gr));
-        const bramka = s("g", {}, gr);
-        s("circle", { cx: 160, cy: 150, r: 22, fill: g.szklo, stroke: "var(--nr-wyrazna)", "stroke-width": 2.5 }, bramka);
-        const pauza = s("path", { d: "M155 142v16M165 142v16", fill: "none", stroke: "var(--nr-pasek-jasny)", "stroke-width": 3, "stroke-linecap": "round" }, bramka);
-        const ok = s("path", { d: "M150 150.5l6.5 6.5 13-13", pathLength: 1, class: "ob rys" }, bramka);
+        const szlaban = s("g", {}, gr);
+        s("circle", { cx: 160, cy: 150, r: 22, fill: g.szklo, stroke: "var(--nr-wyrazna)", "stroke-width": 2.5 }, szlaban);
+        const pauza = s("path", { d: "M155 142v16M165 142v16", fill: "none", stroke: "var(--nr-pasek-jasny)", "stroke-width": 3, "stroke-linecap": "round" }, szlaban);
+        const ok = s("path", { d: "M150 150.5l6.5 6.5 13-13", pathLength: 1, class: "ob rys" }, szlaban);
         ok.style.stroke = "var(--success)";
         const puls = s("circle", { cx: 160, cy: 150, r: 22, fill: "none", stroke: g.cool, "stroke-width": 2 }, gr);
         const kl = kula(gr, il, { cx: 0, cy: 0, r: 9 });
@@ -561,7 +561,7 @@
         k.tor(puls, pp);
         k.tor(pauza, [[0, { o: 1 }], [dojscie + 900, { o: 1 }], [dojscie + 900 + t.F, { o: 0, s: t.pop }, "exit"]]);
         k.tor(ok, [[0, { d: 1 }], [dojscie + 900 + t.F, { d: 1 }], [dojscie + 900 + t.F + t.M, { d: 0 }, "standard"]]);
-        k.tor(bramka, [[0, { s: 1 }], [dojscie + 900, { s: 1 }], [dojscie + 900 + t.I, { s: t.press }, "standard"], [dojscie + 900 + t.I + t.M, { s: 1 }, "emphasized"]]);
+        k.tor(szlaban, [[0, { s: 1 }], [dojscie + 900, { s: 1 }], [dojscie + 900 + t.I, { s: t.press }, "standard"], [dojscie + 900 + t.I + t.M, { s: 1 }, "emphasized"]]);
       }
       // Przejścia między krokami: stara scena wychodzi w lewo (fast, exit), nowa wchodzi z prawej (slow, enter).
       kroki.forEach((gr, i) => {

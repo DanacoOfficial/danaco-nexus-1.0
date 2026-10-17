@@ -73,7 +73,7 @@ model). Czas: kilka godzin, głównie transkrypcje.
    $PY narzedzia/pomiar/koszyk.py przygotuj --katalog "$TMPDIR/pomiar-koszyka"
    ```
 
-3. Przebiegi przez API przedsionka (bez bramy Caddy, więc bez hasła przedsionka); klucz urządzenia
+3. Przebiegi przez API przedsionka (bez serwera Caddy, więc bez hasła przedsionka); klucz urządzenia
    z pytania albo ze zmiennej `NEXUS_POMIAR_KLUCZ`. Przerwany pomiar wznawia się tym samym
    poleceniem — przebiegi zakończone `done` są pomijane:
 

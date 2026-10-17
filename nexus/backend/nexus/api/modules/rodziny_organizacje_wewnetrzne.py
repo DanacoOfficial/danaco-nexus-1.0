@@ -2,7 +2,8 @@
 
 Umowa: ``repozytorium/umowy/rodzina-firma/openapi.yaml``. Home uwierzytelnia użytkownika ciasteczkiem panelu,
 a Nexusa woła przez pętlę zwrotną z sekretem współdzielonym w nagłówku ``X-Nexus-Home-Sekret``; konto,
-w imieniu którego działa, jest w ścieżce (``sub`` Home). Brama publiczna odpowiada 404 na ``/api/wewnetrzne``.
+w imieniu którego działa, jest w ścieżce (``sub`` Home). Publiczny serwer Caddy odpowiada 404
+na ``/api/wewnetrzne``.
 """
 
 from __future__ import annotations

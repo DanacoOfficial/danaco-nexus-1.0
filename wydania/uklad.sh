@@ -91,7 +91,7 @@ wczytaj_aplikacje() {
   PRZEDSIONEK="$(katalog_etapu przedsionek)/$(nazwa_dowiazania przedsionek)"
   BIEZACA="$(katalog_etapu produkcja)/$(nazwa_dowiazania produkcja)"
   BAZOWA="$PRZYWRACANIE/bazowa"
-  # Blokada bramki i dane przyrostowych testów: w katalogu aplikacji drzewa głównego repozytorium,
+  # Blokada kontroli i dane przyrostowych testów: w katalogu aplikacji drzewa głównego repozytorium,
   # bo kopia do budowy znika po budowie, a dwie budowy naraz (z kopii i z drzewa) muszą się wykluczać.
   # Każda aplikacja ma własną blokadę — budowy różnych aplikacji idą równolegle.
   KATALOG_BLOKAD="$KOD/$PREFIKS_REPOZYTORIUM/.logs"
@@ -291,11 +291,11 @@ zdalne_galezi_zrodlowej() {
   fi
 }
 
-# Haki aplikacji: część wydania, której wspólne skrypty nie znają (bramka, artefakt, kontrole promocji,
+# Haki aplikacji: część wydania, której wspólne skrypty nie znają (kontrola, artefakt, kontrole promocji,
 # test dymny). Domyślne niżej; plik HAKI z repozytorium aplikacji je nadpisuje. Haki dostają
-# zmienne skryptów wydań (APLIKACJA, KORZEN_KODU, DZIENNIK, BEZ_BRAMKI, ETAP…) i funkcje powiedz/mow.
+# zmienne skryptów wydań (APLIKACJA, KORZEN_KODU, DZIENNIK, BEZ_KONTROLI, ETAP…) i funkcje powiedz/mow.
 
-# Odcisk źródeł: suma treści plików śledzonych. Zmiana między startem bramki a kopiowaniem
+# Odcisk źródeł: suma treści plików śledzonych. Zmiana między startem kontroli a kopiowaniem
 # artefaktu przerywa budowę — testy przeszłyby na innym kodzie niż wydanie.
 odcisk_aplikacji() {
   git ls-files -z 2>/dev/null | LC_ALL=C sort -z | xargs -0 -r cat 2>/dev/null | cksum
@@ -304,14 +304,14 @@ odcisk_aplikacji() {
 # Parametry budowy wymagane przez aplikację; brak = exit 2, zanim ruszą testy.
 sprawdz_parametry_aplikacji() { :; }
 
-# Bramka i budowa. Bez haków: pełny przebieg programu `bramka` na drzewie budowy. Rodzaj bramki
-# (RODZAJ_BRAMKI) i dziennik (DZIENNIK) należą do zbuduj.sh.
+# Kontrola i budowa. Bez haków: pełny przebieg programu `danaco-quality-check` na drzewie budowy. Rodzaj kontroli
+# (RODZAJ_KONTROLI) i dziennik (DZIENNIK) należą do zbuduj.sh.
 # shellcheck disable=SC2034,SC2153
 zbuduj_aplikacji() {
-  if [ "$BEZ_BRAMKI" = --bez-bramki ]; then return 0; fi
-  powiedz "--- bramka (bramka --pelna) ---"
-  bramka "$KORZEN_KODU" --pelna >>"$DZIENNIK" 2>&1
-  RODZAJ_BRAMKI=pelna
+  if [ "$BEZ_KONTROLI" = --bez-kontroli ]; then return 0; fi
+  powiedz "--- kontrola jakości (danaco-quality-check --pelna) ---"
+  danaco-quality-check "$KORZEN_KODU" --pelna >>"$DZIENNIK" 2>&1
+  RODZAJ_KONTROLI=pelna
 }
 
 # Artefakt wersji w katalogu $1. Bez haków: pliki commita (git archive), bez .git.
@@ -329,7 +329,7 @@ kontrole_etapu_aplikacji() { :; }
 przed_przelaczeniem_aplikacji() { :; }
 
 # Po przełączeniu etapu $ETAP na wersję $1 i przeładowaniu jego jednostek, przed testem dymnym (także
-# po cofnięciu): to, czego restart jednostek nie obejmuje (np. przeładowanie bramy, gdy wersja niesie
+# po cofnięciu): to, czego restart jednostek nie obejmuje (np. przeładowanie serwera Caddy, gdy wersja niesie
 # fragment jej konfiguracji). Komunikaty na stderr; niepowodzenie traktuje się jak nieudany test dymny.
 po_przelaczeniu_aplikacji() { :; }
 

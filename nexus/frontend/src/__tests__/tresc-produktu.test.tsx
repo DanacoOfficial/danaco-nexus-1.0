@@ -18,7 +18,7 @@ import {
   WSTEPY_SEKCJI,
   ZASADY,
 } from "../landing/tresc";
-import { Brama, SekcjaCennik, SekcjaFilmy } from "../landing/sekcje";
+import { WezwanieKoncowe, SekcjaCennik, SekcjaFilmy } from "../landing/sekcje";
 import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { module as modulChmury } from "../modules/cloud";
 import { module as modulStron } from "../modules/strony";
@@ -154,8 +154,8 @@ describe("cennik na stronie produktu i w portalu", () => {
     const { container: cennik, unmount } = render(<SekcjaCennik />);
     expect(cennik.textContent).not.toMatch(PROBNE);
     unmount();
-    const { container: brama } = render(<Brama instaluj={null} />);
-    expect(brama.textContent).not.toMatch(PROBNE);
+    const { container: wezwanie } = render(<WezwanieKoncowe instaluj={null} />);
+    expect(wezwanie.textContent).not.toMatch(PROBNE);
   });
 });
 

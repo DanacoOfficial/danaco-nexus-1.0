@@ -1,4 +1,4 @@
-"""Nagłówki bezpieczeństwa bramy (``platforma/caddy``): strony poczty i odpowiedzi błędów przedsionka."""
+"""Nagłówki bezpieczeństwa serwera Caddy (``platforma/caddy``): strony poczty i błędy przedsionka."""
 
 from __future__ import annotations
 

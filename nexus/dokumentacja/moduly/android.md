@@ -145,16 +145,16 @@ deploy/android/buduj-apk.sh --bez-testow
 Klucz podpisu powstaje raz, wyłącznie z jawnym `--nowy-klucz` (RSA 4096, PKCS12, alias `nexus`, hasło losowe zapisane
 tylko w `keystore.properties`). Jedyne miejsce klucza to `$KLUCZE` (w katalogu sekretów, nie w konfiguracji etapu ani w `.tmp`); budowa
 bez klucza kończy się błędem, a odcisk certyfikatu porównuje `deploy/android/porownaj-odcisk.sh`.
-Bramka wydań (`deploy/wydania/klienci.sh`) bierze klucz z tego samego miejsca, buduje APK razem z wydaniem
+Kontrola wydań (`deploy/wydania/klienci.sh`) bierze klucz z tego samego miejsca, buduje APK razem z wydaniem
 i porównuje jego odcisk z `deploy/android/odcisk-certyfikatu.txt` (odcisk opublikowanej aplikacji,
 `38ad3104…ca0a`): APK podpisane innym kluczem do wydania nie trafia, a wpis `podpisany` w manifeście
 mają tylko APK, które przeszły to porównanie. Bez klucza w katalogu sekretów Android jest pominięty
 z powodem w `MANIFEST.json`. Utrata klucza oznacza, że nowej wersji nie da się
 zainstalować jako aktualizacji.
 
-Paczka z bramki wydań dostaje `versionName` i `versionCode` z wydania (właściwości Gradle `nexusVersionName`
+Paczka z kontroli wydań dostaje `versionName` i `versionCode` z wydania (właściwości Gradle `nexusVersionName`
 i `nexusVersionCode`, wersja `1.0.<liczba commitów>`), więc `versionCode` rośnie sam. Przy budowie ręcznej
-(`deploy/android/buduj-apk.sh` bez bramki) w `android/android/app/build.gradle` obowiązują wartości domyślne
+(`deploy/android/buduj-apk.sh` bez kontroli) w `android/android/app/build.gradle` obowiązują wartości domyślne
 (`versionCode 2`, `versionName "1.0.0"`) i przed każdą nową paczką trzeba je podnieść. Telefon odrzuca
 instalację aktualizacji o tym samym albo niższym `versionCode`, a komunikat systemu nie mówi o tym wprost —
 wygląda to jak zepsuta paczka.

@@ -14,7 +14,7 @@
 # Certyfikat i hasło: NEXUS_PODPIS_PFX, NEXUS_PODPIS_HASLO_PLIK (pliki sekretów, desktop/podpisz.sh).
 # Bez certyfikatu budowa daje instalator bez podpisu (dozwolone; Windows SmartScreen ostrzega wtedy przed nieznanym
 # wydawcą, a aplikacja nie włącza automatycznych aktualizacji); z certyfikatem podpisuje. `--bez-podpisu` wymusza
-# budowę bez podpisu mimo certyfikatu. Orkiestrację w bramce wydań robi krok klientów natywnych.
+# budowę bez podpisu mimo certyfikatu. Orkiestrację w kontroli wydań robi krok klientów natywnych.
 # Ostatni wiersz wyjścia to ścieżka instalatora.
 set -euo pipefail
 

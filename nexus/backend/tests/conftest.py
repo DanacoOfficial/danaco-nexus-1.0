@@ -261,7 +261,7 @@ PRODUCTION_ONLY_SETTINGS = (
 
 # Testy narzędzi, które sprawdzają zachowanie **po** kontroli piaskownicy (bubblewrap).
 # Na runnerze CI (bez bwrap i bez /danaco-nexus/danaco-programs) narzędzie odmawia wcześniej — „piaskownica
-# nie działa na tym serwerze” — i test nie ma czego sprawdzić. Na serwerze biegną w bramce wydań.
+# nie działa na tym serwerze” — i test nie ma czego sprawdzić. Na serwerze biegną w kontroli wydań.
 WYMAGAJA_PIASKOWNICY = frozenset(
     {
         "tests/test_programy.py::test_cudza_albo_nieistniejaca_strona_to_blad",
@@ -293,7 +293,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 
     if piaskownica.dostepna():
         return
-    pomin = pytest.mark.skip(reason="Piaskownica (bwrap) niedostępna — test biegnie w bramce wydań")
+    pomin = pytest.mark.skip(reason="Piaskownica (bwrap) niedostępna — test biegnie w kontroli wydań")
     for item in items:
         if item.nodeid in WYMAGAJA_PIASKOWNICY:
             item.add_marker(pomin)

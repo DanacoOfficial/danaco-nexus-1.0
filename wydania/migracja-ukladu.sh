@@ -9,7 +9,7 @@
 #   produkcja/bazowa        → przywracanie/bazowa
 #   kontrola/<znacznik>     → wersje/<znacznik>/kontrola  (raporty kontroli wersji leżą w wersji, jak
 #                             w nowych wersjach; raport bez wersji albo wersja z raportem zostaje na miejscu)
-# produkcja/biezaca i przedsionek/wersja zostają bez zmian (czyta je brama albo jednostki systemd).
+# produkcja/biezaca i przedsionek/wersja zostają bez zmian (czyta je serwer Caddy albo jednostki systemd).
 # Dawne dowiązania idą do kosza (WYDANIA_KOSZ_RM, domyślnie /danaco-nexus/danaco-programs/bin/rm), katalog
 # kontrola/ tylko wtedy, gdy jest pusty. Przebieg trzyma blokadę etapów dawnego układu
 # (produkcja/poprzednie/.blokada) i wspólnych skryptów, więc nie przeplata się z promocją ani

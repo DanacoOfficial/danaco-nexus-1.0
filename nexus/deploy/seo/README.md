@@ -61,7 +61,7 @@ Prerender powstaje w dwóch miejscach:
 1. **Budowa wydania** (`repozytorium/wydania/zbuduj.sh`, krok `prerender`): `vite build --ssr` i
    `npm run prerender` zapisują `frontend/dist/prerender`, które wydanie zabiera razem z `dist`.
    Dane (cennik, treści portalu, mapę witryny) skrypt czyta z działającej instancji:
-   `PRERENDER_BAZA`, domyślnie produkcja na `http://127.0.0.1:8930`. Bramka staje, gdy plików jest
+   `PRERENDER_BAZA`, domyślnie produkcja na `http://127.0.0.1:8930`. Kontrola staje, gdy plików jest
    inaczej niż adresów mapy albo są błędy. Zaraz po nim krok `język witryny (LanguageTool)`
    sprawdza teksty z `frontend/dist/prerender` (`languagetool_witryny.py`, usługa
    `danaco-nexus-languagetool` na 127.0.0.1:8010): błędy przerywają, niedostępna usługa to
@@ -70,7 +70,7 @@ Prerender powstaje w dwóch miejscach:
    Wynik kroku zapisuje plik `WYDANIE-JEZYK` wersji (`wynik=sprawdzony`, `niedostepny` albo
    `pominiety`). Przy wydaniu produkcyjnym `wypchnij.sh` odmawia wersji bez
    `WYDANIE-JEZYK: wynik=sprawdzony`, czyli zbudowanej przy niedostępnej usłudze, z
-   `NEXUS_WYDANIE_PRERENDER=0`, z `--bez-bramki` albo sprzed zapisu wyniku; na przedsionek tylko
+   `NEXUS_WYDANIE_PRERENDER=0`, z `--bez-kontroli` albo sprzed zapisu wyniku; na przedsionek tylko
    ostrzega. Obejście na wyraźne polecenie właściciela: `NEXUS_WYPCHNIJ_BEZ_JEZYKA=1` (zapis w
    dzienniku promocji). Szczegóły: `deploy/wydania/README.md`, „Prerender i język witryny”.
 2. **Publikacja materiału** (`backend/nexus/portal/prerender.py`): publikacja i zapis opublikowanej
@@ -316,8 +316,8 @@ Bez nazwy dostawcy silnika, bez „open source” i bez hasła „serwer w Polsc
 | `danaco-nexus-seo-agregaty.service`, `.timer` | jednostki uruchamiające agregaty co godzinę | zespół (git) | tak |
 | `gsc_konto_uslugi.py` | Google Search Console kontem usługi: token, weryfikacja, mapa, właściciel, stan | zespół (git) | tak |
 | `indexnow.py` | zgłoszenie adresów z mapy witryny przez IndexNow (Bing, Yandex, Seznam) | zespół (git) | tak |
-| `jezyk_witryny.py`, `jezyk_witryny_wyjatki.json` | bramka języka i typografii tekstów witryny oraz jej wyjątki | zespół (git) | tak |
-| `languagetool_witryny.py`, `languagetool_wyjatki.json` | bramka LanguageTool dla tekstów witryny i jej wyjątki | zespół (git) | tak |
+| `jezyk_witryny.py`, `jezyk_witryny_wyjatki.json` | kontrola języka i typografii tekstów witryny oraz jej wyjątki | zespół (git) | tak |
+| `languagetool_witryny.py`, `languagetool_wyjatki.json` | kontrola LanguageTool dla tekstów witryny i jej wyjątki | zespół (git) | tak |
 | `pakiet-prerenderu.mjs` | kopiuje do wydania pakiety potrzebne prerenderowi po publikacji materiału | zespół (git) | tak |
 | `render_kontrola.py` | renderowanie strony jak robot przestrzegający `robots.txt` | zespół (git) | tak |
 | `surowy.py` | kontrola surowego HTML witryny: co widzi robot bez JavaScriptu | zespół (git) | tak |

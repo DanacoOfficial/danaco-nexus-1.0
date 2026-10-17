@@ -4,7 +4,7 @@ Pliki leżą w ``<data_dir>/pobieranie``; serwowane są wyłącznie nazwy z bia�
 więc katalog nie może posłużyć do udostępnienia niczego innego. Sumy SHA-256 tych plików liczy
 publikacja (``nexus-cli pobieranie --sumy`` zapisuje ``SUMY.json``), nie żądanie do API.
 
-Klienci z wydania: bramka wydań buduje klientów do ``<wersja>/pobieranie`` razem
+Klienci z wydania: kontrola wydań buduje klientów do ``<wersja>/pobieranie`` razem
 z ``MANIFEST.json`` (commit, wersja, rozmiar i sha256 każdego pliku, ``podpisany`` przy APK
 i przy instalatorze podpisanym Authenticode; ``deploy/wydania/klienci.sh``). Przy
 ``NEXUS_POBIERANIE_Z_WYDANIA=1`` ``/pobierz`` serwuje wyłącznie pliki wersji, na której stoi etap, i podaje

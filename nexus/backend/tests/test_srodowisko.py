@@ -122,7 +122,7 @@ def test_diagnostyka_liczy_wydania_i_wolne_miejsce(tmp_path: Path, monkeypatch: 
     dane = tmp_path / "dane" / "app"
     dane.mkdir(parents=True)
     # Stan dysku podstawiony: test nie może zależeć od tego, ile akurat zostało miejsca na
-    # serwerze budowy (28.09.2026 dysk był zajęty w 91% i bramka stanęła na tym teście).
+    # serwerze budowy (28.09.2026 dysk był zajęty w 91% i kontrola stanęła na tym teście).
     Uzycie = namedtuple("Uzycie", "total used free")
     gb = 1024**3
     monkeypatch.setattr(shutil, "disk_usage", lambda _sciezka: Uzycie(1000 * gb, 600 * gb, 400 * gb))

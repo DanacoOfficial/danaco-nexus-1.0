@@ -1,6 +1,6 @@
 """Publikacja stron klientów według planu: ile stron konto może mieć opublikowanych naraz.
 
-Bramkę włącza ``NEXUS_STRONY_LIMITY`` (``Limity.strony``, ``uprawnienia.limit_stron``); bez
+Kontrolę włącza ``NEXUS_STRONY_LIMITY`` (``Limity.strony``, ``uprawnienia.limit_stron``); bez
 wpisu publikacja działa jak dotąd, bez limitu. Konto bez
 opłaconego planu nie publikuje (klucz „probny”, domyślnie 0) — strona zostaje szkicem
 z podglądem. Wartości ustala właściciel.
@@ -42,7 +42,7 @@ KOD_WYCOFANIA = "strony-wycofanie"
 POLE_WYCOFANIA = "wycofanie_po"
 
 
-def bramka_wlaczona() -> bool:
+def kontrola_wlaczona() -> bool:
     """Czy ``NEXUS_STRONY_LIMITY`` ma choć jeden poprawny wpis."""
     return bool(odczytaj_pulapy(get_settings().strony_limity, "NEXUS_STRONY_LIMITY"))
 
@@ -172,10 +172,10 @@ async def wycofaj_ponad_limit(
 ) -> dict[str, int]:
     """Krok pętli produkcyjnej: publikacje ponad limit planu — zapowiedź, po karencji wycofanie.
 
-    Bez bramki (``NEXUS_STRONY_LIMITY`` puste) krok nic nie robi. Zwraca liczby: zapowiedziane,
+    Bez kontroli (``NEXUS_STRONY_LIMITY`` puste) krok nic nie robi. Zwraca liczby: zapowiedziane,
     wycofane, odwolane (data wycofania zdjęta, bo strona znów mieści się w limicie).
     """
-    if not bramka_wlaczona():
+    if not kontrola_wlaczona():
         return {}
     teraz = teraz or datetime.now(UTC)
     karencja = timedelta(days=max(0, settings.strony_karencja_dni))

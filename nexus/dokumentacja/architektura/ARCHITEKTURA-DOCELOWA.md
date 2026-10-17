@@ -622,18 +622,18 @@ kolejnych rozdziałów i odsyłacze do nich się nie zmieniły.
 ### 14.1 Potok
 
 ```
-commit ──► bramki jakości ──► budowa artefaktów ──► wydanie ──► wdrożenie ──► kontrola
+commit ──► kontrole jakości ──► budowa artefaktów ──► wydanie ──► wdrożenie ──► kontrola
             ruff                interfejs (vite)      znacznik    migracja      zdrowie
             pytest              APK (podpisany)       wersji      API krocząco  dym
             tsc + vitest        instalator Windows                worker drain  wycofanie
             testy rozszerzenia  paczka rozszerzenia
 ```
 
-Bramki istnieją w repozytorium jako polecenia (`backend/pyproject.toml`,
+Kontrole istnieją w repozytorium jako polecenia (`backend/pyproject.toml`,
 `frontend/package.json`, `extension/e2e/uruchom.sh`) i są spięte w jeden bieg przez
 `repozytorium/wydania/zbuduj.sh`, który bez kompletu zielonych nie tworzy wydania. Automatycznego
 wyzwalania tego biegu nie będzie (decyzja właściciela: testy najwyżej raz w całym procesie, bez
-automatycznego uruchamiania) — bramkę wywołuje człowiek przy wydaniu. Bieg może działać na tym samym serwerze — nie wymaga usługi
+automatycznego uruchamiania) — kontrolę wywołuje człowiek przy wydaniu. Bieg może działać na tym samym serwerze — nie wymaga usługi
 zewnętrznej.
 
 ### 14.2 Wdrożenie bez przerwy
@@ -708,7 +708,7 @@ Skutki uboczne skalowania, które trzeba przewidzieć:
 | Powiadomienia Androida | UnifiedPush z szyfrowaniem Web Push (ta sama wysyłka co dla przeglądarek), klucz VAPID serwera zapisany w rejestracji | Firebase Cloud Messaging; Web Push w WebView | WebView Androida nie ma Push API, FCM wymaga usług Google i przesyła metadane przez Google; UnifiedPush działa z dystrybutorem wybranym przez użytkownika (np. ntfy), a serwer nie zmienia ani linijki wysyłki |
 | Aktualizacja Nexus Desktop | `electron-updater`, dostawca „generic” na serwerze Nexusa; włączana tylko w kompilacji z nazwą wydawcy certyfikatu (`publisherName`) | własny mechanizm pobierania; ręczna instalacja; aktualizacja bez sprawdzania podpisu | biblioteka sprawdza sumę SHA-512 z `latest.yml` i — gdy zna wydawcę — podpis instalatora; bez podpisu sama suma z serwera nie wystarczy, więc mechanizm czeka na certyfikat |
 | Wersje minimalne klientów | publiczny punkt `GET /api/klienci/wersja-minimalna`; poniżej minimum odpowiedź 200 z komunikatem | kod 426 albo 4xx dla starego klienta | klient pokazuje prośbę o aktualizację i nie traktuje jej jak awarii (kryterium 7.4) |
-| Typy zdarzeń SSE | schemat JSON + generator typów (Python, TypeScript, Kotlin) i kontrola w bramce | ręczne listy po obu stronach | `emit` odrzuca typ spoza schematu, a rozjazd serwera z klientami zatrzymuje bramkę |
+| Typy zdarzeń SSE | schemat JSON + generator typów (Python, TypeScript, Kotlin) i sprawdzenie w kontroli wydań | ręczne listy po obu stronach | `emit` odrzuca typ spoza schematu, a rozjazd serwera z klientami zatrzymuje kontrolę |
 
 ---
 

@@ -399,7 +399,7 @@ def _arxiv_text(client: httpx.Client, params: dict[str, Any]) -> str:
     except ScholarError as error:
         if "406" not in str(error):
             raise
-    # Brama arXiv odrzuca kodem 406 część zapytań wyszukiwania wysłanych przez httpx (te same
+    # Pośrednik API arXiv odrzuca kodem 406 część zapytań wyszukiwania wysłanych przez httpx (te same
     # zapytania z urllib i curl przechodzą) – zapasowo biblioteka standardowa.
     request = urllib.request.Request(
         f"{ARXIV}?{urlencode(params, safe=':[]')}", headers={"User-Agent": USER_AGENT}
@@ -409,7 +409,7 @@ def _arxiv_text(client: httpx.Client, params: dict[str, Any]) -> str:
         with urllib.request.urlopen(request, timeout=25) as response:  # nosec B310
             # Czytamy z zapasem jednego bajta ponad limit: gdy odpowiedź jest dłuższa,
             # wiadomo to od razu i nie wciągamy jej dalej do pamięci. Bez limitu obca
-            # brama mogła oddać dowolnie duży dokument (odpowiedź arXiv dla setki prac
+            # pośrednik mógł oddać dowolnie duży dokument (odpowiedź arXiv dla setki prac
             # to ułamek megabajta).
             tresc = response.read(MAKS_ODPOWIEDZI + 1)
     except OSError as error:

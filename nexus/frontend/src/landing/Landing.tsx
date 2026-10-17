@@ -9,7 +9,7 @@ import { GlobeIcon, PhoneIcon } from "../shell/icons";
 import { ScenaHero } from "./ScenaHero";
 import { InstallSection, PrzyciskInstalacji } from "./InstallSection";
 import {
-  Brama,
+  WezwanieKoncowe,
   SEKCJE_NAWIGACJI,
   SekcjaCennik,
   SekcjaFilmy,
@@ -79,7 +79,7 @@ function LukHero() {
         prostokąt opisuje koło tego łuku w kadrze 400 × 260: środek 200, promień 160
         (wierzchołek na 40, podstawy na 40 i 360), podstawa 260. */}
       <div
-        data-dn-brama
+        data-dn-luk
         aria-hidden="true"
         className="pointer-events-none absolute"
         style={{ left: "10%", width: "80%", top: "15.385%", height: "84.615%" }}
@@ -281,7 +281,7 @@ export function Landing() {
         <SekcjaZaufanie />
         <SekcjaCennik />
         <SekcjaPytania />
-        <Brama instaluj={<PrzyciskInstalacji />} />
+        <WezwanieKoncowe instaluj={<PrzyciskInstalacji />} />
       </main>
       <Stopka />
     </div>

@@ -1,10 +1,10 @@
-"""Trasy Nexus Mail w bramie (``caddy/*.caddy``): jeden adres poczty na etap (ADR-0032 Nexus Mail)."""
+"""Trasy Nexus Mail w ``caddy/*.caddy``: jeden adres poczty na etap (ADR-0032 Nexus Mail)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from test_brama_naglowki import _blok
+from test_caddy_naglowki import _blok
 
 CADDY = Path(__file__).resolve().parents[1] / "caddy"
 

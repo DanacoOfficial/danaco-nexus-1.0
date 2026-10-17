@@ -6,7 +6,7 @@ info:
   description: |
     Konta istnieją wyłącznie w Nexus Home. Usunięcie konta w Home musi usunąć dane synchronizacji
     tego konta w serwerze Sync Nexus One (wymóg RODO; karta 64 audytu z 03.10.2026). Home wywołuje
-    trasę wewnętrzną serwera Sync przez pętlę zwrotną; brama publiczna odpowiada 404 na
+    trasę wewnętrzną serwera Sync przez pętlę zwrotną; publiczny serwer Caddy odpowiada 404 na
     `/nexus-one2/sync/wewnetrzne/*`, więc trasy nie da się wywołać z internetu.
 
     Ta sama trasa wewnętrzna i ten sam sekret służą panelowi konta Home: `GET` i `DELETE /wewnetrzne/konta/{sub}/sync`
@@ -186,7 +186,7 @@ paths:
         - `dane_ponad_plan_do_usuniecia`: bez skutku, bo żadne dane Sync nie wymagają płatnego planu (ADR-0071). Odpowiedź 200 `{"wykonano": false}`,
           czyli zdarzenie dostarczone (Home nie ponawia). Treść musi nieść `plan_docelowy` i `limity` (`przestrzen_mb`, `zadania_rownolegle`), inaczej 422.
 
-        Home uznaje za dostarczenie 200, 202 i 204; każda inna odpowiedź to ponowienie. Brama publiczna nie wystawia tej trasy
+        Home uznaje za dostarczenie 200, 202 i 204; każda inna odpowiedź to ponowienie. Publiczny serwer Caddy nie wystawia tej trasy
         (`/nexus-one2/sync/wewnetrzne/*` to 404) i usuwa nagłówek `X-Nexus-Sekret` z żądań z zewnątrz.
       x-stan: zaimplementowane
       tags: [usuwanie]

@@ -1,4 +1,4 @@
-"""Bramka wydań (haki ``deploy/wydania/aplikacja.sh``): shellcheck obejmuje wszystkie skrypty powłoki."""
+"""Kontrola wydań (haki ``deploy/wydania/aplikacja.sh``): shellcheck obejmuje wszystkie skrypty powłoki."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ def _krok_shellcheck() -> str:
     return tekst[poczatek : tekst.index('powiedz "--- ', poczatek + 1)]
 
 
-def test_shellcheck_w_bramce_obejmuje_wszystkie_skrypty_powloki() -> None:
+def test_shellcheck_w_kontroli_obejmuje_wszystkie_skrypty_powloki() -> None:
     krok = _krok_shellcheck()
     assert "git ls-files -z '*.sh'" in krok
     try:

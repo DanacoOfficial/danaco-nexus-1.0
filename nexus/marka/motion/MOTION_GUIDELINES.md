@@ -1350,10 +1350,10 @@ ciemny prostokąt. Ujęcie ma pomagać rozumieć stan, nie zapełniać miejsce.
 na kopię znika przy najbliższej budowie — i znika po cichu, bo `git status` nic nie pokaże.
 
 **Przelot ekranu ładowania ma cel tylko na stronie produktu.** Plansza kończy się
-przelotem: łuk znaku wlatuje w łuk nagłówka hero (`mierzBrame()` szuka go selektorem).
+przelotem: łuk znaku wlatuje w łuk nagłówka hero (`mierzLukHero()` szuka go selektorem).
 Na logowaniu i w oknie aplikacji takiego łuku nie ma — a zapasowy cel miał promień
 0,7 szerokości ekranu, więc znak rozdymał się w biały pałąk przez cały ekran i szedł
-w poprzek karty logowania. Od 21 września 2026 **bez bramy nie ma przelotu**: cel jest
+w poprzek karty logowania. Od 21 września 2026 **bez łuku hero nie ma przelotu**: cel jest
 tożsamy ze znakiem, znak gaśnie w miejscu. Zasada na przyszłość: ruch, który celuje
 w element strony, musi mieć wariant „celu nie ma” — i tym wariantem nie może być ten
 sam ruch w większej skali.

@@ -6,7 +6,7 @@ Aplikacja okienkowa Nexusa dla Windows (Electron) z agentem PowerShell.
 
 ## Kto korzysta
 
-Zespół Nexusa (programiści i agenci) oraz bramka wydań `deploy/wydania`.
+Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 
 ## Wykaz
 

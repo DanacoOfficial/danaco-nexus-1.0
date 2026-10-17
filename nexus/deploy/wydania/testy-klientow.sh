@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testy klientów aplikacji — pulpitu (desktop) i rozszerzenia (extension) — w bramce wydań.
+# Testy klientów aplikacji — pulpitu (desktop) i rozszerzenia (extension) — w kontroli wydań.
 #
 #   deploy/wydania/testy-klientow.sh <katalog klienta>...
 #

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Komentarze z narracją historii i datami w kodzie klientów — zapadka w bramce wydań.
+"""Komentarze z narracją historii i datami w kodzie klientów — zapadka w kontroli wydań.
 
     python3 narzedzia/kontrola/komentarze-historia.py [--zapisz-prog] [katalog ...]
 

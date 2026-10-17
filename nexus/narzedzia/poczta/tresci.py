@@ -1217,7 +1217,7 @@ W.append(Wiadomosc(
     kod="strony-wycofanie",
     kategoria="Strony",
     nazwa="Zapowiedź wycofania publikacji stron ponad limit planu",
-    zdarzenie="Pętla produkcyjna procesu roboczego (NEXUS_PETLE_PRODUKCYJNE=1, bramka NEXUS_STRONY_LIMITY) po wygaśnięciu albo zmianie planu na niższy: strony ponad limit dostają termin wycofania po karencji NEXUS_STRONY_KARENCJA_DNI (domyślnie 14 dni). Wiadomość raz na termin, z adresami stron, które termin dostały w tym kroku (platnosci.publikacja.wycofaj_ponad_limit).",
+    zdarzenie="Pętla produkcyjna procesu roboczego (NEXUS_PETLE_PRODUKCYJNE=1, kontrola NEXUS_STRONY_LIMITY) po wygaśnięciu albo zmianie planu na niższy: strony ponad limit dostają termin wycofania po karencji NEXUS_STRONY_KARENCJA_DNI (domyślnie 14 dni). Wiadomość raz na termin, z adresami stron, które termin dostały w tym kroku (platnosci.publikacja.wycofaj_ponad_limit).",
     odbiorca="Adres konta właściciela stron (powiadomienia.odbiorca: bez właściciela instalacji, kont próbnych i nieaktywnych).",
     cel="Uprzedzić przed wycofaniem publikacji i powiedzieć, jak je zatrzymać.",
     bezpieczenstwo="Bez odsyłaczy zmieniających stan jednym kliknięciem — tylko moduły Twój plan i Strony po zalogowaniu.",

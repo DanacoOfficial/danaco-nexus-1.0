@@ -307,7 +307,7 @@ def test_dowiazanie_do_uslugi_nexusa_niedostepne_sciezka_i_nazwa(
 @wymaga_piaskownicy
 def test_piaskownica_nie_widzi_kodu_sekretow_ani_sieci(harness: ToolHarness) -> None:
     """Każdy klient dostaje tu powłokę — kod Nexusa, jego .env i sieć mają być poza zasięgiem."""
-    # Pytest bramki trzyma katalog tymczasowy w repozytorium, więc sama droga do katalogu
+    # Pytest kontroli trzyma katalog tymczasowy w repozytorium, więc sama droga do katalogu
     # roboczego jest w piaskownicy widoczna — sprawdzamy pliki, których widać nie wolno.
     skrypt = (
         f"test -e {REPO}/backend/nexus/config.py && echo WIDZE-KOD; "

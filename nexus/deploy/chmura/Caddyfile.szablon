@@ -25,7 +25,7 @@
 	}
 }
 
-# Adres bez nazwy hosta: brama podaje Host: cloud.danaco-nexus.pl, a dawny adres
+# Adres bez nazwy hosta: serwer Caddy podaje Host: cloud.danaco-nexus.pl, a dawny adres
 # 127.0.0.1/localhost nie pasował do niego i FrankenPHP odpowiadał pustym 200. Nasłuch nadal
 # tylko na pętli zwrotnej (bind).
 http://:{{CHMURA_PORT}} {

@@ -53,7 +53,7 @@ zakończenia analizy.
 | Kiedy | Co | Kto |
 |---|---|---|
 | od razu | ograniczenie skutków: wyłączenie funkcji, cofnięcie wydania (`repozytorium/wydania/cofnij.sh`), zmiana sekretu według runbooka rotacji | operator |
-| od razu | zabezpieczenie dowodów: kopia potrzebnych fragmentów dzienników poza rotację (dziennik dostępu bramy żyje 30 dni), zapytania tylko do odczytu, bez usuwania danych | operator |
+| od razu | zabezpieczenie dowodów: kopia potrzebnych fragmentów dzienników poza rotację (dziennik dostępu serwera Caddy żyje 30 dni), zapytania tylko do odczytu, bez usuwania danych | operator |
 | do 24 h | ocena: czy dotyczy danych osobowych, jakich kategorii i ilu osób; ryzyko: brak / ryzyko / wysokie ryzyko; wpis do ewidencji (rozdz. 5) | oceniający |
 | do 72 h | zgłoszenie do Prezesa UODO, jeżeli naruszenie może powodować ryzyko naruszenia praw lub wolności osób (art. 33 ust. 1); gdy nie wszystko wiadomo — zgłoszenie etapami (art. 33 ust. 4); po terminie — z podaniem przyczyn opóźnienia | zawiadamiający |
 | bez zbędnej zwłoki | zawiadomienie osób, których dane dotyczą, gdy ryzyko jest wysokie (art. 34) | zawiadamiający |

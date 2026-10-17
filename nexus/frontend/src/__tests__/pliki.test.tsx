@@ -42,7 +42,7 @@ describe("przestrzeń plików", () => {
     expect(screen.getByText("Zdjęcia z wakacji")).toBeTruthy();
     // Własny tytuł wygrywa z nazwą z dysku, ale nazwa nadal jest widoczna.
     // Katalogi i zawartość katalogu to dwa osobne żądania — czekamy na oba, inaczej test
-    // bywał czerwony na obciążonej maszynie (bramka wydania), choć nic się nie zepsuło.
+    // bywał czerwony na obciążonej maszynie (kontrola wydania), choć nic się nie zepsuło.
     await waitFor(() => expect(screen.getByText("Umowa najmu")).toBeTruthy());
     expect(screen.getByText("scan_0012.pdf")).toBeTruthy();
     expect(screen.getByText("morze.jpg")).toBeTruthy();

@@ -5,7 +5,7 @@
 # Plik tylko definiuje funkcje: wczytują go zbuduj.sh i kopia-budowy.sh z drzewa budowy oraz
 # wypchnij.sh, cofnij.sh i dym.sh z wersji, na której działają. Zmienne i funkcje wspólnych
 # skryptów: KORZEN_KODU (drzewo budowy), KATALOG_APLIKACJI, WERSJE, BIEZACA, KATALOG_BLOKAD,
-# ZNACZNIK, DZIENNIK, BEZ_BRAMKI, TYMCZASOWE, SPRZATANIE, ETAP, powiedz, mow.
+# ZNACZNIK, DZIENNIK, BEZ_KONTROLI, TYMCZASOWE, SPRZATANIE, ETAP, powiedz, mow.
 # Kroki budowy opisuje tabela „Kroki budowy” w deploy/wydania/README.md.
 
 # Zależności interfejsu kopii do budowy dokładnie z blokady — budowa nie zależy od stanu drzewa
@@ -16,27 +16,27 @@ przygotuj_kopie_aplikacji() {
 
 # Konfiguracja usług nie leży w repozytorium (konfiguracja/ etapów, prawa 600 dla danaco-nexus),
 # więc PATH usług trzeba podać wprost — inaczej krok „programy narzędzi” sprawdziłby po cichu PATH
-# powłoki, w której stoi bramka.
+# powłoki, w której stoi kontrola.
 sprawdz_parametry_aplikacji() {
-  if [ "$BEZ_BRAMKI" != "--bez-bramki" ] && [ -z "${NEXUS_PATH_USLUGI:-}" ]; then
-    echo "Podaj NEXUS_PATH_USLUGI: PATH usług, którym bramka sprawdza programy narzędzi." >&2
+  if [ "$BEZ_KONTROLI" != "--bez-kontroli" ] && [ -z "${NEXUS_PATH_USLUGI:-}" ]; then
+    echo "Podaj NEXUS_PATH_USLUGI: PATH usług, którym kontrola sprawdza programy narzędzi." >&2
     exit 2
   fi
 }
 
 # Odcisk źródeł na starcie biegu.
 #
-# Bramka liczy kilkanaście minut i czyta drzewo robocze **w kilku różnych momentach**:
+# Kontrola liczy kilkanaście minut i czyta drzewo robocze **w kilku różnych momentach**:
 # pytest na początku, testy interfejsu w środku, `npm run build` na końcu. Jeżeli w tym
 # czasie zmienią się źródła, wydanie powstaje z innego kodu niż ten, który przeszedł testy.
 # Liczymy sumę kontrolną **treści** plików źródłowych — razem z konfiguracją budowy
 # interfejsu (`vite.config.ts` niesie cały manifest PWA i reguły service workera,
 # `index.html` wpięcie ekranu ładowania, `package.json` haki `pretest`/`prebuild`).
-# Pomijamy to, co bramka sama wytwarza: `frontend/src/tokens.css` i
+# Pomijamy to, co kontrola sama wytwarza: `frontend/src/tokens.css` i
 # `frontend/src/dane/narzedzia.ts` odtwarza hak `pretest`/`prebuild` przy każdym uruchomieniu.
 odcisk_aplikacji() {
   # Blokada zależności też: z niej powstaje środowisko Pythona wersji. Testy i blokady klientów
-  # też: bramka je uruchamia (testy-klientow.sh). Tylko istniejące — brakująca ścieżka
+  # też: kontrola je uruchamia (testy-klientow.sh). Tylko istniejące — brakująca ścieżka
   # w `find` kończy potok błędem.
   local zaleznosci=()
   for plik in backend/pyproject.toml backend/uv.lock \
@@ -47,7 +47,7 @@ odcisk_aplikacji() {
   done
   # W android/android/app/src budowa APK (`npx cap sync android` w buduj-apk.sh) sama zapisuje
   # kopię interfejsu i konfigurację Capacitora — pliki spoza gita (android/android/.gitignore),
-  # które odcisk liczyłby jako zmianę źródeł w trakcie bramki.
+  # które odcisk liczyłby jako zmianę źródeł w trakcie kontroli.
   find backend/nexus backend/tests frontend/src frontend/scripts deploy desktop/src extension/src \
     frontend/vite.config.ts frontend/index.html frontend/package.json frontend/tsconfig.json \
     "${zaleznosci[@]}" -type f \
@@ -63,7 +63,7 @@ odcisk_aplikacji() {
 
 # Zatrzymanie testów klientów w tle przy przerwaniu budowy (pułapka EXIT zbuduj.sh, SPRZATANIE).
 # Najpierw rodzic: gdyby zginęło samo dziecko, podpowłoka poszłaby do następnego polecenia
-# i trzymałaby dalej blokadę bramki; potomków zbieramy przed zabiciem rodzica.
+# i trzymałaby dalej blokadę kontroli; potomków zbieramy przed zabiciem rodzica.
 zakoncz_drzewo() {
   local dziecko dzieci
   dzieci="$(pgrep -P "$1" 2>/dev/null || true)"
@@ -77,9 +77,9 @@ zakoncz_testy_klientow() {
   fi
 }
 
-# Bramka i budowa: od kontroli zależności interfejsu po klientów natywnych. Rodzaj bramki
-# (RODZAJ_BRAMKI): na produkcję wypchnij.sh przyjmuje tylko „pelna” — pełny przebieg wszystkich
-# testów na serwerze (NEXUS_BRAMKA_PELNA=1), nie wybór testów zmienionych.
+# Kontrola i budowa: od kontroli zależności interfejsu po klientów natywnych. Rodzaj kontroli
+# (RODZAJ_KONTROLI): na produkcję wypchnij.sh przyjmuje tylko „pelna” — pełny przebieg wszystkich
+# testów na serwerze (NEXUS_KONTROLA_PELNA=1), nie wybór testów zmienionych.
 # shellcheck disable=SC2034
 zbuduj_aplikacji() {
   PYTHON="$KORZEN_KODU/.venv/bin/python"
@@ -94,12 +94,12 @@ zbuduj_aplikacji() {
   powiedz "--- dryf zależności interfejsu ---"
   # Testy i budowa interfejsu biorą frontend/node_modules — mają to być wersje z package-lock.json.
   # Bez tego kroku interfejs budował się z tego, co akurat leżało w drzewie.
-  # W drzewie wspólnym bramka nie robi `npm ci` sama: usunęłoby node_modules pracującym obok
+  # W drzewie wspólnym kontrola nie robi `npm ci` sama: usunęłoby node_modules pracującym obok
   # sesjom i kopiom /verify. Rozjazd przerywa budowę z poleceniem naprawy; kopia do budowy
   # (kopia-budowy.sh) ma własne node_modules z `npm ci`.
   node "$KORZEN_KODU/narzedzia/kontrola/dryf-node-modules.mjs" frontend 2>&1 | tee -a "$DZIENNIK" >&2
 
-  if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
+  if [ "$BEZ_KONTROLI" != "--bez-kontroli" ]; then
     powiedz "--- sekrety ---"
     # Klucz wpisany „na chwilę” do repozytorium zostaje w historii na zawsze, a zauważa się
     # go dopiero po wycieku. Skan trwa ćwierć sekundy na całej historii (115 commitów,
@@ -110,7 +110,7 @@ zbuduj_aplikacji() {
       # `gitleaks git` skanuje historię repozytorium; `detect` jest w gitleaks 8.30 ukryte i przestarzałe.
       # W monorepo historia obejmuje też scalone repozytoria pozostałych programów, a ich ocenione
       # fałszywe trafienia stoją w plikach `.gitleaksignore` w korzeniu i w katalogach programów.
-      # gitleaks czyta sam tylko `.gitleaksignore` skanowanego katalogu, więc bramka składa
+      # gitleaks czyta sam tylko `.gitleaksignore` skanowanego katalogu, więc kontrola składa
       # wszystkie śledzone listy w jedną (same odciski, bez wartości sekretów).
       WYJATKI_SEKRETOW="$(mktemp)"
       TYMCZASOWE+=("$WYJATKI_SEKRETOW")
@@ -124,7 +124,7 @@ zbuduj_aplikacji() {
     fi
     powiedz "--- blokada zależności Pythona ---"
     # Wydanie instaluje zależności z backend/uv.lock (niżej). Blokada nieaktualna względem
-    # pyproject.toml zatrzymuje bramkę, a znane podatności w zablokowanych wersjach — też:
+    # pyproject.toml zatrzymuje kontrolę, a znane podatności w zablokowanych wersjach — też:
     # przypięta wersja nie aktualizuje się sama, więc bez tego kroku dziura zostałaby na stałe.
     # Aktualizacja zależności: `uv lock --upgrade-package <pakiet>` w osobnym commicie.
     (cd backend && "$UV" lock --check) >>"$DZIENNIK" 2>&1
@@ -151,17 +151,17 @@ zbuduj_aplikacji() {
     "$UV" pip freeze --python "$PYTHON" --exclude-editable >"$POROWNANIE/zamrozenie" 2>>"$DZIENNIK"
     if ! "$PYTHON" "$KORZEN_KODU/deploy/wydania/zgodnosc-blokady.py" "$POROWNANIE/blokada" \
       "$POROWNANIE/zamrozenie" >>"$DZIENNIK" 2>&1; then
-      powiedz "UWAGA: .venv bramki różni się od backend/uv.lock — testy biegną na innych wersjach niż wydanie (lista w dzienniku)"
+      powiedz "UWAGA: .venv kontroli różni się od backend/uv.lock — testy biegną na innych wersjach niż wydanie (lista w dzienniku)"
     fi
     rm -rf "$POROWNANIE"
     powiedz "--- ruff ---"
     "$KORZEN_KODU/.venv/bin/ruff" check backend >>"$DZIENNIK" 2>&1
     powiedz "--- schemat zdarzeń SSE ---"
-    # Typy zdarzeń serwera, interfejsu WWW i Androida pochodzą z jednego schematu; rozjazd zatrzymuje bramkę.
+    # Typy zdarzeń serwera, interfejsu WWW i Androida pochodzą z jednego schematu; rozjazd zatrzymuje kontrolę.
     "$KORZEN_KODU/.venv/bin/python" -I narzedzia/zdarzenia-sse/generuj.py --sprawdz >>"$DZIENNIK" 2>&1
     powiedz "--- shellcheck ---"
     # Wszystkie śledzone *.sh i skrypty bez rozszerzenia instalowane jako polecenia serwera.
-    # Bramka na serwerze jest jedyną kontrolą przed wydaniem — GitHub nie uruchamia testów.
+    # Kontrola wydania na serwerze jest jedynym sprawdzeniem przed wydaniem — GitHub nie uruchamia testów.
     SHELLCHECK="$(command -v shellcheck || echo /danaco-nexus/danaco-programs/kod/narzedzia/shellcheck/shellcheck)"
     if [ -x "$SHELLCHECK" ] && git rev-parse --git-dir >/dev/null 2>&1; then
       git ls-files -z '*.sh' | xargs -0 -r -P 8 -n 40 "$SHELLCHECK" -x >>"$DZIENNIK" 2>&1
@@ -174,7 +174,7 @@ zbuduj_aplikacji() {
     # narzędzia agenta, kolumny modeli, wywołania zwrotne HTMLParser), stoją w
     # backend/vulture_wyjatki.py; próg 80 zgłasza nieużywane importy, zmienne i kod nieosiągalny.
     # vulture nie jest zależnością projektu, tylko programem serwera — bez niego krok mówi
-    # o pominięciu, jak skan sekretów. Kod 3 (znaleziony martwy kod) przerywa bramkę.
+    # o pominięciu, jak skan sekretów. Kod 3 (znaleziony martwy kod) przerywa kontrolę.
     VULTURE="$(command -v vulture || echo /danaco-nexus/danaco-programs/bin/vulture)"
     if [ -x "$VULTURE" ]; then
       (cd backend && "$VULTURE" nexus vulture_wyjatki.py --min-confidence 80) >>"$DZIENNIK" 2>&1
@@ -182,15 +182,15 @@ zbuduj_aplikacji() {
       powiedz "--- martwy kod: pominięte (brak vulture) ---"
     fi
     # Testy interfejsu i klientów nie zależą od pytest ani od siebie z pytest – idą obok niego
-    # w tle (osobne dzienniki, dopisywane po zakończeniu), a bramka czeka na oba wyniki.
+    # w tle (osobne dzienniki, dopisywane po zakończeniu), a kontrola czeka na oba wyniki.
     powiedz "--- testy interfejsu i klientów w tle ---"
     TMP_KLIENCI="$(mktemp -d)"
     TYMCZASOWE+=("$TMP_KLIENCI")
     # Vitest tylko dla plików zmienionych od commitu wydania produkcyjnego (--changed); bez tego
-    # commitu w historii albo z NEXUS_BRAMKA_PELNA=1 – wszystkie testy interfejsu.
+    # commitu w historii albo z NEXUS_KONTROLA_PELNA=1 – wszystkie testy interfejsu.
     OPCJE_VITEST=(--testTimeout=30000)
     BAZA_ZMIAN="$(head -n 1 "$BIEZACA/WYDANIE-COMMIT" 2>/dev/null || true)"
-    if [ "${NEXUS_BRAMKA_PELNA:-0}" != 1 ] && [ -n "$BAZA_ZMIAN" ] && git cat-file -e "$BAZA_ZMIAN^{commit}" 2>/dev/null; then
+    if [ "${NEXUS_KONTROLA_PELNA:-0}" != 1 ] && [ -n "$BAZA_ZMIAN" ] && git cat-file -e "$BAZA_ZMIAN^{commit}" 2>/dev/null; then
       OPCJE_VITEST+=(--changed "$BAZA_ZMIAN")
       printf 'testy interfejsu: zmienione od %s (wydanie produkcyjne)\n' "${BAZA_ZMIAN:0:8}" | tee -a "$DZIENNIK" >&2
     fi
@@ -209,14 +209,14 @@ zbuduj_aplikacji() {
     # Limit czasu i zrzut stosów: przy dwóch przebiegach naraz zdarza się zakleszczenie
     # w okolicy `test_agent.py::test_subagents_become_nested_events` (atrapa CLI uruchamia
     # prawdziwy serwer MCP jako proces wnuka). Bez limitu zakleszczony przebieg wisiałby godzinami
-    # i trzymał blokadę bramki; z limitem kończy się błędem i zostawia w dzienniku ślad, gdzie stanęła.
+    # i trzymał blokadę kontroli; z limitem kończy się błędem i zostawia w dzienniku ślad, gdzie stanęła.
     # Własny katalog tymczasowy: domyślny `pytest-of-<konto>` dzielą wszystkie przebiegi konta,
-    # a każdy kasuje w nim najstarsze katalogi `pytest-N` — także ten, na którym bramka jeszcze
+    # a każdy kasuje w nim najstarsze katalogi `pytest-N` — także ten, na którym kontrola jeszcze
     # pracuje (kilka pytest naraz kończyło się `no such table: files` w test_limit_przestrzeni_konta).
     TMP_PYTEST="$(mktemp -d)"
     TYMCZASOWE+=("$TMP_PYTEST")
     # Przebieg nie zależy od środowiska powłoki: PYTEST_ADDOPTS z `-m "not serwer"` albo `--deselect`
-    # zawęziłby bramkę po cichu (dziennik pokazywałby same „passed”, choć część testów się nie
+    # zawęziłby kontrolę po cichu (dziennik pokazywałby same „passed”, choć część testów się nie
     # wykonała). Jedyne odznaczenia to wykaz niżej, a kontrola liczby testów porównuje zebrane
     # z wykonanymi.
     ODZNACZONE_TESTY=(tests/test_research.py::test_openalex_real_network)
@@ -234,7 +234,7 @@ zbuduj_aplikacji() {
       false
     fi
     printf 'testy zebrane: %s\n' "$ZEBRANE_TESTY" >>"$DZIENNIK"
-    # Równolegle (pytest-xdist z extra `test` blokady), gdy środowisko bramki go ma: pełny przebieg
+    # Równolegle (pytest-xdist z extra `test` blokady), gdy środowisko kontroli go ma: pełny przebieg
     # sekwencyjny trwa 4 min na spokojnym serwerze, ale 14 min, gdy inne sesje obciążają procesory
     # (pomiary w deploy/wydania/README.md, „Czas kroku pytest”). `--dist loadgroup` dzieli testy
     # pojedynczo, a pliki dzielące zasoby systemu (WSPOLNE_ZASOBY w tests/conftest.py: zakresy systemd
@@ -248,20 +248,20 @@ zbuduj_aplikacji() {
       ROWNOLEGLE=(-n "$LICZBA_PROCESOW" --dist loadgroup)
       printf 'pytest: równolegle, procesy %s (pytest-xdist, podział wg testów, pliki ze wspólnymi zasobami razem)\n' "$LICZBA_PROCESOW" | tee -a "$DZIENNIK" >&2
     else
-      printf 'pytest: sekwencyjnie (PYTEST_XDIST_N=0 albo brak pytest-xdist w środowisku bramki)\n' | tee -a "$DZIENNIK" >&2
+      printf 'pytest: sekwencyjnie (PYTEST_XDIST_N=0 albo brak pytest-xdist w środowisku kontroli)\n' | tee -a "$DZIENNIK" >&2
     fi
     # Tylko testy dotknięte zmianą (pytest-testmon): baza powiązań test ↔ kod leży przy blokadzie
-    # bramki i przechodzi między budowami. Bez bazy, z NEXUS_BRAMKA_PELNA=1 albo bez pytest-testmon
+    # kontroli i przechodzi między budowami. Bez bazy, z NEXUS_KONTROLA_PELNA=1 albo bez pytest-testmon
     # w środowisku idzie pełny przebieg (i zapisuje bazę na następne razy).
     # testmon nie widzi zależności od plików innych niż Python (skrypty deploy/, szablony, JSON), więc
     # przebieg jest też pełny (--testmon-noselect: wszystkie testy, baza powiązań dalej aktualizowana), gdy
     # od wydania produkcyjnego zmieniło się deploy/ albo zależności backendu, gdy tego wydania nie ma
-    # w historii, i gdy od ostatniego pełnego zielonego przebiegu minęło NEXUS_BRAMKA_PELNA_CO_H godzin (24).
+    # w historii, i gdy od ostatniego pełnego zielonego przebiegu minęło NEXUS_KONTROLA_PELNA_CO_H godzin (24).
     TRYB_TESTMON=()
     WYBOR_TESTOW=pelny
     POWOD_PELNEGO=""
     ZNACZNIK_PELNEGO="$KATALOG_BLOKAD/.pytest-ostatni-pelny"
-    if [ "${NEXUS_BRAMKA_PELNA:-0}" != 1 ] && PYTEST_ADDOPTS="" "$PYTHON" -c 'import testmon' 2>/dev/null; then
+    if [ "${NEXUS_KONTROLA_PELNA:-0}" != 1 ] && PYTEST_ADDOPTS="" "$PYTHON" -c 'import testmon' 2>/dev/null; then
       export TESTMON_DATAFILE="$KATALOG_BLOKAD/.testmondata"
       TRYB_TESTMON=(--testmon -o "cache_dir=$TMP_PYTEST/cache")
       if [ -z "$BAZA_ZMIAN" ] || ! git cat-file -e "$BAZA_ZMIAN^{commit}" 2>/dev/null; then
@@ -269,8 +269,8 @@ zbuduj_aplikacji() {
       elif [ -n "$(git diff --name-only "$BAZA_ZMIAN" HEAD -- deploy backend/pyproject.toml backend/uv.lock)" ]; then
         POWOD_PELNEGO="zmiana w deploy/ albo zależnościach backendu od ${BAZA_ZMIAN:0:8}"
       elif [ ! -f "$ZNACZNIK_PELNEGO" ] ||
-        [ -n "$(find "$ZNACZNIK_PELNEGO" -mmin +"$((${NEXUS_BRAMKA_PELNA_CO_H:-24} * 60))" 2>/dev/null)" ]; then
-        POWOD_PELNEGO="ostatni pełny przebieg starszy niż ${NEXUS_BRAMKA_PELNA_CO_H:-24} h"
+        [ -n "$(find "$ZNACZNIK_PELNEGO" -mmin +"$((${NEXUS_KONTROLA_PELNA_CO_H:-24} * 60))" 2>/dev/null)" ]; then
+        POWOD_PELNEGO="ostatni pełny przebieg starszy niż ${NEXUS_KONTROLA_PELNA_CO_H:-24} h"
       fi
       if [ -n "$POWOD_PELNEGO" ]; then
         TRYB_TESTMON+=(--testmon-noselect)
@@ -332,7 +332,7 @@ zbuduj_aplikacji() {
     # Testy tego nie złapią: przy braku programu pomijają przypadek zamiast zgłosić błąd.
     # Tak zniknął cały skład dokumentów — `typst` leżał poza PATH usług, a `typeset_document`
     # odmawiał pracy dopiero przy użytkowniku. Sprawdzamy **ścieżką usługi**, bo to ona
-    # obowiązuje po wdrożeniu, a nie ścieżka powłoki, w której stoi bramka: z parametru
+    # obowiązuje po wdrożeniu, a nie ścieżka powłoki, w której stoi kontrola: z parametru
     # NEXUS_PATH_USLUGI (na ns341156 obowiązkowy), a bez niego z `.env` repozytorium.
     # Bez obu (świeże repozytorium przed instalacją) sprawdzamy ścieżką powłoki.
     SCIEZKA_USLUGI="${NEXUS_PATH_USLUGI:-}"
@@ -374,7 +374,7 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
   # powłoki (`_strona_spa`), a przeglądarka hydratuje go bez migotania. Dane (cennik, treści portalu,
   # mapa witryny) skrypt czyta z działającej instancji: PRERENDER_BAZA, domyślnie produkcja
   # na 127.0.0.1:8930. Liczy się wynik: liczba plików równa liczbie adresów mapy i zero błędów –
-  # inaczej bramka staje. Wydanie zabiera `dist/prerender` razem z `dist` (rsync niżej). Bez skryptu
+  # inaczej kontrola staje. Wydanie zabiera `dist/prerender` razem z `dist` (rsync niżej). Bez skryptu
   # prerenderu albo z NEXUS_WYDANIE_PRERENDER=0 krok jest pominięty z komunikatem, a stare
   # `frontend/dist-ssr` i `frontend/dist/prerender` znikają (gałąź `else` niżej): inaczej stary pakiet
   # ssr trafiłby do `zrodla/frontend` wydania, a stare strony – do `dist`.
@@ -404,11 +404,11 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
     fi
     powiedz "prerender: $PRERENDER_PLIKI stron z $PRERENDER_ADRESY adresów mapy witryny, 0 błędów"
     # Teksty stron po prerenderze: LanguageTool sprawdza to, co zobaczy czytelnik i robot.
-    # Kod 0 – czysto; 1 – błędy językowe na ekranie, bramka staje; 2 – usługa niedostępna: ostrzeżenie
+    # Kod 0 – czysto; 1 – błędy językowe na ekranie, kontrola staje; 2 – usługa niedostępna: ostrzeżenie
     # na ekranie i dalej (awaria pomocniczej usługi nie blokuje budowy), chyba że
-    # NEXUS_WYDANIE_LANGUAGETOOL=wymagany. Tylko w bramce (z --bez-bramki pominięte). Wynik (także
+    # NEXUS_WYDANIE_LANGUAGETOOL=wymagany. Tylko w kontroli (z --bez-kontroli pominięte). Wynik (także
     # „niedostępny” i „pominięty”) trafia do WYDANIE-JEZYK, a `wypchnij.sh produkcja` takiej wersji odmawia.
-    if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
+    if [ "$BEZ_KONTROLI" != "--bez-kontroli" ]; then
       powiedz "--- język witryny (LanguageTool) ---"
       if [ -f deploy/seo/languagetool_witryny.py ]; then
         KOD_JEZYKA=0
@@ -439,13 +439,13 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
         powiedz "--- język witryny: pominięte (brak deploy/seo/languagetool_witryny.py) ---"
       fi
       # Strona produktu jest zaakceptowana przez właściciela (znacznik witryna-zaakceptowana-2026-10-01):
-      # zmiana jej wyglądu zatrzymuje bramkę, chyba że commit od wydania produkcyjnego niesie wiersz
+      # zmiana jej wyglądu zatrzymuje kontrolę, chyba że commit od wydania produkcyjnego niesie wiersz
       # „Zgoda-wlasciciela: strona-produktu” (wtedy porównanie jest tylko informacją, a nowy wzorzec
       # zapisuje `node frontend/scripts/wzorzec-strony.mjs zrob` po odbiorze właściciela).
       if [ ! -f frontend/scripts/wzorzec-strony.mjs ] || [ ! -d deploy/strona-wzorzec ]; then
-        # Pełna bramka (jedyna przyjmowana na produkcję) nie może przejść bez ochrony strony.
-        if [ "${NEXUS_BRAMKA_PELNA:-0}" = 1 ]; then
-          powiedz "PRZERWANE: brak frontend/scripts/wzorzec-strony.mjs albo deploy/strona-wzorzec — pełna bramka wymaga kontroli wyglądu strony produktu"
+        # Pełna kontrola (jedyna przyjmowana na produkcję) nie może przejść bez ochrony strony.
+        if [ "${NEXUS_KONTROLA_PELNA:-0}" = 1 ]; then
+          powiedz "PRZERWANE: brak frontend/scripts/wzorzec-strony.mjs albo deploy/strona-wzorzec — pełna kontrola wymaga kontroli wyglądu strony produktu"
           exit 1
         fi
         powiedz "--- wygląd strony produktu: pominięte (brak frontend/scripts/wzorzec-strony.mjs albo deploy/strona-wzorzec) ---"
@@ -469,7 +469,7 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
         fi
       fi
     else
-      JEZYK_POWOD="budowa z --bez-bramki"
+      JEZYK_POWOD="budowa z --bez-kontroli"
     fi
   else
     if [ ! -f frontend/scripts/prerender.ts ]; then
@@ -484,13 +484,13 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
   fi
 
   # Klienci natywni: rozszerzenie zawsze, pulpit i Android tylko z certyfikatem i kluczem
-  # podpisu (deploy/wydania/klienci.sh) — bez nich krok je pomija z powodem na ekranie, a bramka
+  # podpisu (deploy/wydania/klienci.sh) — bez nich krok je pomija z powodem na ekranie, a kontrola
   # idzie dalej. Przed kontrolą plików śledzonych i odciskiem źródeł: obie obejmują też budowę
-  # klientów. Wynik w .tmp kopii (poza gitem), po bramce w <wersja>/pobieranie. Szczegóły budowy
-  # do dziennika, podsumowanie (pliki, pominięci klienci) także na ekran. Z --bez-bramki
+  # klientów. Wynik w .tmp kopii (poza gitem), po kontroli w <wersja>/pobieranie. Szczegóły budowy
+  # do dziennika, podsumowanie (pliki, pominięci klienci) także na ekran. Z --bez-kontroli
   # (awaryjnie) i z NEXUS_WYDANIE_KLIENCI=0 pomijane — wersja nie ma wtedy katalogu pobieranie.
   KLIENCI=""
-  if [ "$BEZ_BRAMKI" != "--bez-bramki" ] && [ "${NEXUS_WYDANIE_KLIENCI:-1}" = 1 ]; then
+  if [ "$BEZ_KONTROLI" != "--bez-kontroli" ] && [ "${NEXUS_WYDANIE_KLIENCI:-1}" = 1 ]; then
     powiedz "--- klienci natywni ---"
     KLIENCI="$KORZEN_KODU/.tmp/klienci-$ZNACZNIK"
     TYMCZASOWE+=("$KLIENCI")
@@ -499,14 +499,14 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
     NEXUS_SEKRETY_PRODUKCJI="$(sekrety_etapu produkcja)" bash "$KORZEN_KODU/deploy/wydania/klienci.sh" "$KLIENCI" 2>>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
   fi
 
-  if [ "$BEZ_BRAMKI" != "--bez-bramki" ] && [ "${NEXUS_BRAMKA_PELNA:-0}" = 1 ] && [ "$WYBOR_TESTOW" = pelny ]; then
-    RODZAJ_BRAMKI=pelna
+  if [ "$BEZ_KONTROLI" != "--bez-kontroli" ] && [ "${NEXUS_KONTROLA_PELNA:-0}" = 1 ] && [ "$WYBOR_TESTOW" = pelny ]; then
+    RODZAJ_KONTROLI=pelna
   else
-    RODZAJ_BRAMKI=czesciowa
+    RODZAJ_KONTROLI=czesciowa
   fi
 }
 
-# Bramka zmieniła plik śledzony: hak `prebuild` odtwarza `frontend/src/dane/narzedzia.ts` z rejestru
+# Kontrola zmieniła plik śledzony: hak `prebuild` odtwarza `frontend/src/dane/narzedzia.ts` z rejestru
 # narzędzi w kodzie — różnica znaczy, że rejestr zmienił się bez odtworzenia katalogu.
 podpowiedz_zmian_aplikacji() {
   if grep -q 'frontend/src/dane/narzedzia.ts' <<<"$1"; then
@@ -719,7 +719,7 @@ sprawdz_jezyk() {
     mow "UWAGA: język witryny w $1 niesprawdzony ($wynik: $powod) – promocja mimo to (NEXUS_WYPCHNIJ_BEZ_JEZYKA=1, zlecił ${SUDO_USER:-$(id -un)})"
     return 0
   fi
-  mow "ODMOWA: język witryny w $1 nie został sprawdzony ($wynik: $powod). Uruchom usługę danaco-nexus-languagetool i zbuduj wersję ponownie (z bramką i bez NEXUS_WYDANIE_PRERENDER=0); obejście tylko na wyraźne polecenie właściciela: NEXUS_WYPCHNIJ_BEZ_JEZYKA=1"
+  mow "ODMOWA: język witryny w $1 nie został sprawdzony ($wynik: $powod). Uruchom usługę danaco-nexus-languagetool i zbuduj wersję ponownie (z kontrolą i bez NEXUS_WYDANIE_PRERENDER=0); obejście tylko na wyraźne polecenie właściciela: NEXUS_WYPCHNIJ_BEZ_JEZYKA=1"
   exit 1
 }
 

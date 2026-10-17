@@ -2,7 +2,7 @@
 
 Wspólne skrypty (zbuduj.sh, wypchnij.sh, cofnij.sh, dym.sh, kopia-budowy.sh) leżą w repozytorium
 głównym (repozytorium/wydania) i mają własne testy układu, promocji i cofania. Tu sprawdzamy to,
-co dokłada Nexus: kroki bramki, skład wersji, kontrole promocji i test dymny. Konfiguracja wydań
+co dokłada Nexus: kroki kontroli, skład wersji, kontrole promocji i test dymny. Konfiguracja wydań
 w katalogu tymczasowym wczytuje prawdziwą wydania/nexus.conf i podmienia tylko katalogi.
 `systemctl`, `sudo`, `npm`, `uv`, `curl` i `sendmail` zastępują atrapy, które tylko zapisują
 wywołanie — test nie może zrestartować żadnej prawdziwej usługi.
@@ -73,7 +73,7 @@ if [ "${1:-} ${2:-}" = "run build" ] && [ -n "${ATRAPA_ZMIEN_PLIK:-}" ]; then
 fi
 mkdir -p dist && echo interfejs > dist/index.html
 """
-# Interpreter bramki: `-m pytest --collect-only` podaje liczbę zebranych testów, `-m pytest` – wiersz
+# Interpreter kontroli: `-m pytest --collect-only` podaje liczbę zebranych testów, `-m pytest` – wiersz
 # podsumowania (ATRAPA_PYTEST_PODSUMOWANIE) i zapisuje PYTEST_ADDOPTS, który dostał; reszta wywołań
 # (`-c …`) kończy się kodem 0 bez wyjścia; `-c "import xdist"` – kodem ATRAPA_XDIST_KOD (1 = bez xdist).
 
@@ -154,7 +154,7 @@ def repo(tmp_path: Path) -> Path:
     (repo / "deploy" / "wydania").mkdir(parents=True)
     for plik in [*SKRYPTY.glob("*.sh"), *SKRYPTY.glob("*.py")]:
         shutil.copy2(plik, repo / "deploy" / "wydania" / plik.name)
-    # Kontrole wołane przez bramkę (dryf node_modules, komentarze z historią i ich próg).
+    # Kontrole wołane w kontroli wydania (dryf node_modules, komentarze z historią i ich próg).
     (repo / "narzedzia" / "kontrola").mkdir(parents=True)
     for wzorzec in ("*.mjs", "*.py", "*.prog"):
         for plik in (KORZEN / "narzedzia" / "kontrola").glob(wzorzec):
@@ -182,7 +182,7 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
     env["DZIENNIK_ATRAP"] = str(tmp_path / "atrapy.log")
     env["UV"] = str(tmp_path / "bin" / "uv")
     env["DZIENNIKI_WYDAN"] = str(tmp_path / "dzienniki")
-    env.pop("BRAMKA_LOCK", None)
+    env.pop("KONTROLA_LOCK", None)
     for zmienna in ("SUDO_USER", "DANACO_POWIADOM_DO"):
         env.pop(zmienna, None)
     # Test dymny: krótki limit, adres, pod którym nic nie słucha (odpowiada atrapa curl);
@@ -191,8 +191,8 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
     env["NEXUS_DYM_ADRES"] = "http://127.0.0.1:1"
     # Testy E2E platformy po przedsionku (wypchnij.sh) mają własne testy w repozytorium głównym.
     env["WYDANIA_E2E"] = str(tmp_path / "bin" / "e2e")
-    # Klienci natywni mają własny test; bramka na atrapach buduje ich tylko jawnie
-    # (test_bramka_uruchamia_testy_klientow), a certyfikat i klucz ze środowiska nie przenikają.
+    # Klienci natywni mają własny test; kontrola na atrapach buduje ich tylko jawnie
+    # (test_kontrola_uruchamia_testy_klientow), a certyfikat i klucz ze środowiska nie przenikają.
     env["NEXUS_WYDANIE_KLIENCI"] = "0"
     for zmienna in ("NEXUS_PODPIS_PFX", "KLUCZE"):
         env.pop(zmienna, None)
@@ -330,9 +330,9 @@ def test_zbuduj_nie_zabiera_plikow_env(repo: Path, tmp_path: Path) -> None:
     env = _srodowisko(tmp_path, aplikacja)
 
     # Atrapa nie jest repozytorium git, więc wersja powstaje tylko jako podgląd.
-    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--kod", str(repo), kod=1)
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-kontroli", "--kod", str(repo), kod=1)
     assert "ODMOWA" in wynik.stderr and "nie jest katalogiem aplikacji repo/" in wynik.stderr
-    znacznik = _zbuduj(repo, env, "--bez-bramki", "--podglad", "--kod", str(repo))
+    znacznik = _zbuduj(repo, env, "--bez-kontroli", "--podglad", "--kod", str(repo))
     wersja = aplikacja / "wersje" / znacznik
     assert (wersja / "deploy" / "wydania" / "aplikacja.sh").is_file()
     assert (wersja / "frontend" / "dist" / "index.html").is_file()
@@ -342,11 +342,11 @@ def test_zbuduj_nie_zabiera_plikow_env(repo: Path, tmp_path: Path) -> None:
     assert (wersja / ".venv" / "bin" / "python").is_file()
     assert not list(wersja.rglob("*.env"))
     assert sorted(wpis.name for wpis in (aplikacja / "wersje").iterdir()) == [znacznik]
-    assert (repo / ".logs" / ".bramka.lock").exists()
-    # Poza gitem źródło wersji jest nieznane — i wersja mówi to wprost; bez bramki nie trafi na produkcję.
+    assert (repo / ".logs" / ".kontrola.lock").exists()
+    # Poza gitem źródło wersji jest nieznane — i wersja mówi to wprost; bez kontroli nie trafi na produkcję.
     zrodlo = (wersja / "WYDANIE-ZRODLO").read_text(encoding="utf-8")
     assert "na-galezi-zrodlowej=nieznane" in zrodlo and "podglad=tak" in zrodlo
-    assert "bramka=pominieta" in zrodlo
+    assert "kontrola=pominieta" in zrodlo
     assert (wersja / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
     wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
     assert f"uv venv --relocatable --python {repo}/.venv/bin/python {wersja}.tmp/.venv" in wywolania
@@ -365,7 +365,7 @@ def test_zbuduj_nie_zabiera_plikow_env(repo: Path, tmp_path: Path) -> None:
     assert f"sudo -n chown -R root:root {wersja}.tmp" in wywolania
     assert f"sudo -n chmod -R a-w {wersja}.tmp" in wywolania
 
-    # Z bramką wymaga PATH usług — przerywa od razu, zanim ruszy pytest.
+    # Z kontrolą wymaga PATH usług — przerywa od razu, zanim ruszy pytest.
     wynik = _uruchom(repo, env, "zbuduj.sh", "--kod", str(repo), kod=2)
     assert "NEXUS_PATH_USLUGI" in wynik.stderr
     assert "-m pytest" not in (tmp_path / "atrapy.log").read_text(encoding="utf-8")
@@ -381,7 +381,7 @@ def test_zbuduj_przerywa_przy_dryfie_node_modules(repo: Path, tmp_path: Path) ->
     aplikacja = _aplikacja(tmp_path, [])
     env = _srodowisko(tmp_path, aplikacja)
 
-    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--podglad", "--kod", str(repo), kod=1)
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-kontroli", "--podglad", "--kod", str(repo), kod=1)
     assert "spoza blokady: node_modules/lodash@4.17.21" in wynik.stderr
     assert "npm ci" in wynik.stderr
     assert not any((aplikacja / "wersje").iterdir())
@@ -463,11 +463,11 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     origin_main = _repozytorium_z_origin(repo, tmp_path, env)
 
     # Budowa w drzewie głównym z commita, którego nie ma na żadnej gałęzi zdalnej: odmowa.
-    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--kod", str(repo), kod=1)
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-kontroli", "--kod", str(repo), kod=1)
     assert "ODMOWA: commit" in wynik.stderr and "ani na żadnej gałęzi zdalnej" in wynik.stderr
     assert not list((aplikacja / "wersje").iterdir())
     # Podgląd przechodzi, ale ostrzega i zapisuje stan.
-    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--podglad", "--kod", str(repo))
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-kontroli", "--podglad", "--kod", str(repo))
     znacznik = wynik.stdout.strip().splitlines()[-1]
     zrodlo = _zrodlo(aplikacja / "wersje" / znacznik)
     assert zrodlo["na-galezi-zrodlowej"] == "nie"
@@ -496,7 +496,7 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     _uruchom(repo, env, "kopia-budowy.sh", "--bez-pobrania", kod=1)
 
     # Budowa z kopii: wersja z origin/main, dziennik w katalogu dzienników, blokada w drzewie głównym.
-    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--kod", str(drzewo))
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-kontroli", "--kod", str(drzewo))
     znacznik = wynik.stdout.strip().splitlines()[-1]
     assert _zrodlo(aplikacja / "wersje" / znacznik) == {
         "commit": origin_main,
@@ -506,7 +506,7 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
         "galezie-zdalne": "origin/main",
         "drzewo": "czyste",
         "podglad": "nie",
-        "bramka": "pominieta",
+        "kontrola": "pominieta",
     }
     assert (aplikacja / "wersje" / znacznik / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
     # Jedyna uwaga to niesprawdzony język witryny (atrapa nie ma prerenderu).
@@ -514,7 +514,7 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     zrodla_marki = aplikacja / "wersje" / znacznik / "zrodla" / "marka" / "landing" / "ladowanie"
     assert sorted(plik.name for plik in zrodla_marki.iterdir()) == ["ladowanie.css", "ladowanie.js"]
     assert (tmp_path / "dzienniki" / "nexus" / "budowa" / f"wydanie-{znacznik}.log").is_file()
-    assert (repo / ".logs" / ".bramka.lock").exists()
+    assert (repo / ".logs" / ".kontrola.lock").exists()
     assert not (drzewo / ".logs").exists()
 
     # Usuwanie: nie drzewo główne i nie kopia z gałęzią; kopia do budowy znika, cele dowiązań zostają.
@@ -530,21 +530,21 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
 
     # Bez --kod budowa sama zakłada kopię z origin/main i usuwa ją po wszystkim.
     time.sleep(1.1)
-    znacznik = _zbuduj(repo, env, "--bez-bramki")
+    znacznik = _zbuduj(repo, env, "--bez-kontroli")
     assert _zrodlo(aplikacja / "wersje" / znacznik)["commit"] == origin_main
     assert not list((repo / ".tmp").glob("budowa-*"))
 
 
-def test_bramka_nie_moze_zmienic_pliku_sledzonego(repo: Path, tmp_path: Path) -> None:
+def test_kontrola_nie_moze_zmienic_pliku_sledzonego(repo: Path, tmp_path: Path) -> None:
     """Katalog narzędzi odtworzony inaczej niż zatwierdzony zatrzymuje budowę z poleceniem naprawy."""
     aplikacja = _aplikacja(tmp_path, [])
     env = _srodowisko_git(tmp_path, aplikacja)
     _repozytorium_z_origin(repo, tmp_path, env)
     # Atrapa budowy interfejsu dopisuje do pliku wskazanego względem frontend/.
     wynik = _uruchom(
-        repo, {**env, "ATRAPA_ZMIEN_PLIK": "src/dane/narzedzia.ts"}, "zbuduj.sh", "--bez-bramki", kod=1
+        repo, {**env, "ATRAPA_ZMIEN_PLIK": "src/dane/narzedzia.ts"}, "zbuduj.sh", "--bez-kontroli", kod=1
     )
-    assert "ODMOWA: bramka zmieniła pliki śledzone" in wynik.stderr
+    assert "ODMOWA: kontrola zmieniła pliki śledzone" in wynik.stderr
     assert "npm run narzedzia" in wynik.stderr
     assert not list((aplikacja / "wersje").iterdir())
     assert not list((repo / ".tmp").glob("budowa-*"))
@@ -571,7 +571,7 @@ def test_promocja_origin_main_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path
         (katalog / "WYDANIE-COMMIT").write_text(commit + "\n", encoding="utf-8")
         _jezyk(katalog)
         (katalog / "WYDANIE-ZRODLO").write_text(
-            f"commit={commit}\npodglad={podglad}\nbramka=pelna\n", encoding="utf-8"
+            f"commit={commit}\npodglad={podglad}\nkontrola=pelna\n", encoding="utf-8"
         )
         return katalog
 
@@ -672,7 +672,7 @@ def test_produkcja_odmawia_wersji_z_niesprawdzonym_jezykiem(repo: Path, tmp_path
     przedsionek = aplikacja / "przedsionek" / "wersja"
     dobra, pominieta, niedostepna, sprzed, obejscie = Z[:5]
     wersje = aplikacja / "wersje"
-    _jezyk(wersje / pominieta, "pominiety", "budowa z --bez-bramki")
+    _jezyk(wersje / pominieta, "pominiety", "budowa z --bez-kontroli")
     _jezyk(wersje / niedostepna, "niedostepny", "usługa LanguageTool niedostępna (kod 2)")
     (wersje / sprzed / "WYDANIE-JEZYK").unlink()
     _jezyk(wersje / obejscie, "pominiety", "NEXUS_WYDANIE_PRERENDER=0")
@@ -682,7 +682,7 @@ def test_produkcja_odmawia_wersji_z_niesprawdzonym_jezykiem(repo: Path, tmp_path
     assert _cel(biezaca) == dobra
 
     for znacznik, powod in (
-        (pominieta, "--bez-bramki"),
+        (pominieta, "--bez-kontroli"),
         (niedostepna, "niedostępna"),
         (sprzed, "brak WYDANIE-JEZYK"),
     ):
@@ -947,7 +947,7 @@ DRYF = KORZEN / "narzedzia" / "kontrola" / "dryf-node-modules.mjs"
 
 @pytest.mark.skipif(not Path(NODE).exists(), reason="brak node")
 def test_kontrola_dryfu_node_modules(tmp_path: Path) -> None:
-    """node_modules różne od package-lock.json zatrzymują bramkę; pakiety innych platform nie."""
+    """node_modules różne od package-lock.json zatrzymują kontrolę; pakiety innych platform nie."""
     projekt = tmp_path / "projekt"
     (projekt / "node_modules").mkdir(parents=True)
     blokada = {
@@ -1012,7 +1012,7 @@ def _wynik_node(przypadki: int, zaliczone: int, pominiete: int, niezaliczone: in
 
 
 def _klienci(repo: Path) -> None:
-    """Pulpit i rozszerzenie z blokadą npm, bez node_modules — bramka zrobi `npm ci`."""
+    """Pulpit i rozszerzenie z blokadą npm, bez node_modules — kontrola zrobi `npm ci`."""
     for klient in ("desktop", "extension"):
         (repo / klient).mkdir(exist_ok=True)
         pakiet = {"name": klient, "scripts": {"test": "atrapa"}}
@@ -1021,8 +1021,8 @@ def _klienci(repo: Path) -> None:
         (repo / klient / "package-lock.json").write_text(json.dumps(blokada), encoding="utf-8")
 
 
-def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
-    """testy pulpitu i rozszerzenia w bramce.
+def test_kontrola_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
+    """testy pulpitu i rozszerzenia w kontroli.
 
     Sekcje i liczby przypadków w dzienniku; czerwony test albo zero przypadków zatrzymuje wydanie.
     """
@@ -1060,7 +1060,7 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     vitest = "\n Test Files  6 passed (6)\n      Tests  73 passed (73)\n   Duration  725ms\n"
     (rozszerzenie / ".atrapa-testow").write_text(vitest, encoding="utf-8")
 
-    # Atrapa nie jest repozytorium git — budowa z bramką jako podgląd.
+    # Atrapa nie jest repozytorium git — budowa z kontrolą jako podgląd.
     wynik = _uruchom(repo, env, "zbuduj.sh", "--podglad", "--kod", str(repo))
     dziennik = _dziennik_budowy(tmp_path)
     pulpit_ok = "desktop: przypadków 115, zaliczonych 113, pominiętych 2, niezaliczonych 0"
@@ -1147,7 +1147,7 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     assert "extension: przypadków 73, zaliczonych 72, pominiętych 0, niezaliczonych 1" in wynik.stderr
     assert len(list(wersje.iterdir())) == 1
 
-    # Komentarz z narracją i datą ponad próg zatrzymuje bramkę.
+    # Komentarz z narracją i datą ponad próg zatrzymuje kontrolę.
     (rozszerzenie / ".atrapa-testow").write_text(
         "\n Test Files  6 passed (6)\n      Tests  73 passed (73)\n", encoding="utf-8"
     )
@@ -1161,7 +1161,7 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     assert "komentarze z narracją historii albo datą: 1 (próg: 0)" in wynik.stderr
     assert len(list(wersje.iterdir())) == 1
 
-    # Martwy kod (vulture kończy się kodem 3) zatrzymuje bramkę przed testami; bramka kończy się
+    # Martwy kod (vulture kończy się kodem 3) zatrzymuje kontrolę przed testami; kontrola kończy się
     # kodem polecenia, które ją przerwało.
     wynik = _uruchom(
         repo, {**env, "ATRAPA_VULTURE_KOD": "3"}, "zbuduj.sh", "--podglad", "--kod", str(repo), kod=3
@@ -1170,8 +1170,8 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     assert len(list(wersje.iterdir())) == 1
 
 
-def _bramka_do_pytest(repo: Path, tmp_path: Path) -> dict[str, str]:
-    """Środowisko bramki z atrapami wszystkiego, co idzie przed krokiem pytest."""
+def _kontrola_do_pytest(repo: Path, tmp_path: Path) -> dict[str, str]:
+    """Środowisko kontroli z atrapami wszystkiego, co idzie przed krokiem pytest."""
     _szkielet(repo)
     atrapy = tmp_path / "bin"
     for polecenie in ("gitleaks", "osv-scanner", "vulture", "npx"):
@@ -1180,13 +1180,14 @@ def _bramka_do_pytest(repo: Path, tmp_path: Path) -> dict[str, str]:
     return _srodowisko(tmp_path, _aplikacja(tmp_path, []), NEXUS_PATH_USLUGI=os.environ["PATH"])
 
 
-def test_bramka_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path, tmp_path: Path) -> None:
-    """Zawężenie przebiegu (`-m`, `--deselect` w PYTEST_ADDOPTS) nie może po cichu zmniejszyć bramki.
+def test_kontrola_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path, tmp_path: Path) -> None:
+    """Zawężenie przebiegu (`-m`, `--deselect` w PYTEST_ADDOPTS) nie może po cichu zmniejszyć kontroli.
 
     Przebieg z `-m "not serwer"` ze środowiska pomija testy katalogu programów serwera, a dziennik
-    mówi tylko „passed”. Bramka zeruje PYTEST_ADDOPTS, a kontrola porównuje zebrane testy z wykonanymi.
+    mówi tylko „passed”. Kontrola wydania zeruje PYTEST_ADDOPTS, a kontrola liczby testów porównuje
+    zebrane testy z wykonanymi.
     """
-    env = _bramka_do_pytest(repo, tmp_path)
+    env = _kontrola_do_pytest(repo, tmp_path)
     zawezenie = '-m "not serwer" --deselect tests/test_katalog_serwera.py::test_kazdy_program_ma_skill'
     env["PYTEST_ADDOPTS"] = zawezenie
 
@@ -1196,7 +1197,7 @@ def test_bramka_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path
     assert "pytest [] " in wywolania and "not serwer" not in wywolania
     assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5" in wynik.stderr
 
-    # Z pytest-xdist w środowisku bramki przebieg jest równoległy (podział wg testów); bez niego
+    # Z pytest-xdist w środowisku kontroli przebieg jest równoległy (podział wg testów); bez niego
     # albo z PYTEST_XDIST_N=0 – sekwencyjny, z tym samym wynikiem i kontrolą liczby.
     rdzenie = len(os.sched_getaffinity(0))
     procesy = rdzenie - 8 if rdzenie > 12 else 4
@@ -1262,15 +1263,15 @@ def test_bramka_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path
     assert not list((tmp_path / "aplikacja" / "wersje").iterdir())
 
 
-def test_bramka_z_baza_testmon_bez_wydania_produkcyjnego_robi_pelny_przebieg(
+def test_kontrola_z_baza_testmon_bez_wydania_produkcyjnego_robi_pelny_przebieg(
     repo: Path, tmp_path: Path
 ) -> None:
-    """Audyt 03.10.2026: wydanie produkcyjne przeszło bramkę po 2 testach z 2598 (pytest-testmon).
+    """Audyt 03.10.2026: wydanie produkcyjne przeszło kontrolę po 2 testach z 2598 (pytest-testmon).
 
     Z bazą powiązań testmon, ale bez commitu wydania produkcyjnego do porównania (i bez znacznika
-    ostatniego pełnego przebiegu) bramka wykonuje wszystkie testy i pilnuje ich liczby.
+    ostatniego pełnego przebiegu) kontrola wykonuje wszystkie testy i pilnuje ich liczby.
     """
-    env = _bramka_do_pytest(repo, tmp_path)
+    env = _kontrola_do_pytest(repo, tmp_path)
     (repo / ".logs").mkdir(exist_ok=True)
     (repo / ".logs" / ".testmondata").write_bytes(b"")
     wynik = _uruchom(repo, env, "zbuduj.sh", "--podglad", "--kod", str(repo), kod=1)
@@ -1280,10 +1281,10 @@ def test_bramka_z_baza_testmon_bez_wydania_produkcyjnego_robi_pelny_przebieg(
     assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5" in wynik.stderr
 
 
-def test_bramka_sprzata_katalogi_tymczasowe_po_bledzie(repo: Path, tmp_path: Path) -> None:
-    """Czerwony pytest przerywa bramkę; katalogi z mktemp (testy w tle, porównanie środowiska) znikają."""
-    env = _bramka_do_pytest(repo, tmp_path)
-    # Testy interfejsu w tle trwają długo: sprzątanie ma je zakończyć wraz z blokadą bramki.
+def test_kontrola_sprzata_katalogi_tymczasowe_po_bledzie(repo: Path, tmp_path: Path) -> None:
+    """Czerwony pytest przerywa kontrolę; katalogi z mktemp (testy w tle, porównanie środowiska) znikają."""
+    env = _kontrola_do_pytest(repo, tmp_path)
+    # Testy interfejsu w tle trwają długo: sprzątanie ma je zakończyć wraz z blokadą kontroli.
     _atrapa(tmp_path / "bin", "npx", "sleep 120\n")
     tymczasowy = tmp_path / "tmp"
     tymczasowy.mkdir()
@@ -1339,12 +1340,12 @@ def test_kontrola_liczby_testow_liczy_wszystkie_wyniki(tmp_path: Path) -> None:
 
 
 def _buduj_aplikacje(repo: Path, tmp_path: Path, **dodatkowe: str) -> Path:
-    """Podgląd wersji (bez bramki, na atrapach) z drzewa atrapy; zwraca katalog wersji."""
+    """Podgląd wersji (bez kontroli, na atrapach) z drzewa atrapy; zwraca katalog wersji."""
     aplikacja = tmp_path / "aplikacja"
     if not aplikacja.exists():
         _aplikacja(tmp_path, [])
     env = _srodowisko(tmp_path, aplikacja, **dodatkowe)
-    znacznik = _zbuduj(repo, env, "--bez-bramki", "--podglad", "--kod", str(repo))
+    znacznik = _zbuduj(repo, env, "--bez-kontroli", "--podglad", "--kod", str(repo))
     return aplikacja / "wersje" / znacznik
 
 
@@ -1415,7 +1416,7 @@ def test_zbuduj_zapisuje_wynik_jezyka_w_wersji_i_manifescie(repo: Path, tmp_path
 
 
 def test_zbuduj_ustawia_wynik_jezyka_dla_kazdego_kodu_languagetool() -> None:
-    """Krok LanguageTool: kod 0 = sprawdzony, kod 2 = niedostępny, brak bramki/skryptu = pominięty."""
+    """Krok LanguageTool: kod 0 = sprawdzony, kod 2 = niedostępny, brak kontroli/skryptu = pominięty."""
     skrypt = HAKI.read_text(encoding="utf-8")
     assert "JEZYK_STAN=pominiety" in skrypt.split("# Prerender:", 1)[0]
     poczatek = skrypt.split('powiedz "--- język witryny (LanguageTool) ---"', 1)[1]
@@ -1423,7 +1424,7 @@ def test_zbuduj_ustawia_wynik_jezyka_dla_kazdego_kodu_languagetool() -> None:
     assert re.search(r"0\)\s+JEZYK_STAN=sprawdzony", krok)
     assert re.search(r"2\)\n(?:.*\n)*?\s*JEZYK_STAN=niedostepny", krok)
     assert 'JEZYK_POWOD="brak deploy/seo/languagetool_witryny.py"' in krok
-    assert 'JEZYK_POWOD="budowa z --bez-bramki"' in krok
+    assert 'JEZYK_POWOD="budowa z --bez-kontroli"' in krok
     # Zapis leży w haku artefaktu: wspólna budowa liczy manifest dopiero po nim, więc manifest go obejmuje.
     artefakt = skrypt.split("artefakt_aplikacji() {", 1)[1].split("\n}\n", 1)[0]
     assert "WYDANIE-JEZYK" in artefakt
@@ -1445,7 +1446,7 @@ def test_zbuduj_zawiera_kontrole_liczby_testow() -> None:
 def test_readme_opisuje_kroki_budowy() -> None:
     """Tabela „Kroki budowy” w deploy/wydania/README.md = kroki `--- … ---` haków budowy, w tej kolejności.
 
-    Opis bramki rozjeżdżał się ze skryptem (README mówiło o siedmiu, potem o dziesięciu krokach,
+    Opis kontroli rozjeżdżał się ze skryptem (README mówiło o siedmiu, potem o dziesięciu krokach,
     gdy skrypt miał ich więcej). Komunikaty o pominięciu kroku („…: pominięte (brak …)”) krokami nie są.
     Kroki wspólnych skryptów (odcisk źródeł, artefakt, manifest, utwardzenie) opisuje ich README.
     """
@@ -1461,7 +1462,7 @@ def test_readme_opisuje_kroki_budowy() -> None:
 
 @pytest.mark.skipif(not (Path(NODE).exists() and Path(NPM).exists()), reason="brak node albo npm")
 def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Path) -> None:
-    """prawdziwe testy pulpitu przez krok bramki.
+    """prawdziwe testy pulpitu przez krok kontroli.
 
     Błąd wstrzyknięty w powershellPolicy.test.js zatrzymuje krok.
     """

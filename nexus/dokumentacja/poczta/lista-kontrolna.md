@@ -22,7 +22,7 @@ Pierwsze polecenie składa każdą wiadomość tym samym kodem co produkcja (`ko
 z `wiadomosci.json` i dla każdej sprawdza: brak resztek składni szablonu, odsyłacze wyłącznie `https://`
 albo `mailto:`, dane firmy w stopce wersji tekstowej i HTML, brak zdań wycofanych. Kod 1, gdy którakolwiek
 wiadomość ma usterkę. Drugie — że pakiet szablonów zgadza się ze źródłem. Test `backend/tests/test_wysylka_probna.py`
-robi to samo w bramce wydań.
+robi to samo w kontroli wydań.
 
 ## 2. Render w lokalnym serwerze testowym (mailpit)
 
@@ -60,6 +60,6 @@ przez klientów poczty według kontroli mailpit); doręczenie — do wykonania w
 
 | Nr | Kod | Wiadomość | Zdarzenie wyzwalające | Nadawca | Treść | Render | Doręczenie |
 |---|---|---|---|---|---|---|---|
-| 1 | `strony-wycofanie` | Zapowiedź wycofania publikacji stron ponad limit planu | Pętla produkcyjna (`NEXUS_PETLE_PRODUKCYJNE=1`, bramka `NEXUS_STRONY_LIMITY`): strony ponad limit planu dostają termin wycofania po karencji `NEXUS_STRONY_KARENCJA_DNI` — raz na termin. | Nexus | OK | OK (89,2%) | do wykonania |
+| 1 | `strony-wycofanie` | Zapowiedź wycofania publikacji stron ponad limit planu | Pętla produkcyjna (`NEXUS_PETLE_PRODUKCYJNE=1`, kontrola `NEXUS_STRONY_LIMITY`): strony ponad limit planu dostają termin wycofania po karencji `NEXUS_STRONY_KARENCJA_DNI` — raz na termin. | Nexus | OK | OK (89,2%) | do wykonania |
 | 2 | `kontakt-zespol` | Zgłoszenie z formularza kontaktowego — powiadomienie zespołu | Zgłoszenie z formularza kontaktowego (`POST /api/portal/kontakt`); odbiorca `NEXUS_PORTAL_KONTAKT_ZESPOL` (pusty = adres pomocy), Reply-To nadawcy. | Nexus | OK | OK (90,9%) | do wykonania |
 | 3 | `kontakt-potwierdzenie` | Potwierdzenie przyjęcia wiadomości z formularza kontaktowego | To samo zgłoszenie; odbiorca — adres z formularza. Termin odpowiedzi tylko z `NEXUS_PORTAL_KONTAKT_CZAS_ODPOWIEDZI`. | Nexus | OK | OK (89,0%) | do wykonania |

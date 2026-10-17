@@ -106,7 +106,7 @@ def test_katalog_narzedzi_na_stronie_nie_wymienia_silnikow() -> None:
     Opis z rejestru ma dwóch czytelników: model, który po nim dobiera narzędzie, i klienta,
     któremu katalog na stronie pokazuje jego pierwsze zdanie. Nazwa silnika jest dla modelu
     bez znaczenia, a klientowi mówi o produkcie coś, czego produkt o sobie nie mówi nigdzie
-    indziej. Do 21.09.2026 przeciekały tak trzydzieści dwie nazwy — stąd ta bramka.
+    indziej. Do 21.09.2026 przeciekały tak trzydzieści dwie nazwy — stąd ta kontrola.
     """
     katalog = (REPO / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(encoding="utf-8").lower()
     przeciekly = [nazwa for nazwa in SILNIKI_NARZEDZI if nazwa in katalog]

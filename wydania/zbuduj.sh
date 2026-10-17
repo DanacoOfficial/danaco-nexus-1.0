@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Buduje wersję aplikacji: gotowy, niezmienny artefakt w <aplikacja>/wersje/<znacznik>.
 #
-#   wydania/zbuduj.sh <aplikacja> [--bez-bramki] [--podglad] [--kod KATALOG] [--ref REF]
+#   wydania/zbuduj.sh <aplikacja> [--bez-kontroli] [--podglad] [--kod KATALOG] [--ref REF]
 #
 # Bez --kod budowa idzie w katalogu aplikacji (PREFIKS_REPOZYTORIUM) czystej kopii repozytorium na
 # gałęzi źródłowej (GALAZ_ZRODLOWA z konfiguracji, zwykle origin/main; inny commit: --ref),
@@ -10,13 +10,13 @@
 # wyjścia to znacznik wersji, np. 2026-10-06_1858_nr-12.
 #
 # Wersja powstaje wyłącznie ze stanu zatwierdzonego: drzewo bez zmian i bez plików nieśledzonych,
-# commit na gałęzi źródłowej albo na gałęzi zdalnej, a bramka nie może zmienić pliku śledzonego.
+# commit na gałęzi źródłowej albo na gałęzi zdalnej, a kontrola nie może zmienić pliku śledzonego.
 # --podglad buduje mimo to wersję do obejrzenia (WYDANIE-ZRODLO: podglad=tak); takiej wersji
-# wypchnij.sh nie wystawia. --bez-bramki pomija testy (tylko awaryjnie; bramka=pominieta).
+# wypchnij.sh nie wystawia. --bez-kontroli pomija testy (tylko awaryjnie; kontrola=pominieta).
 #
-# Część właściwa aplikacji (bramka, budowa, skład artefaktu) to haki z pliku HAKI drzewa budowy
+# Część właściwa aplikacji (kontrola, budowa, skład artefaktu) to haki z pliku HAKI drzewa budowy
 # (uklad.sh). Wspólna część dokłada: blokadę budowy, nazwę wersji, WYDANIE-COMMIT, WYDANIE-ZRODLO
-# (z bramka=pelna|czesciowa|pominieta), WYDANIE-ZMIANY, WYDANIE-DATA, MANIFEST.sha256, utwardzenie
+# (z kontrola=pelna|czesciowa|pominieta), WYDANIE-ZMIANY, WYDANIE-DATA, MANIFEST.sha256, utwardzenie
 # (root, bez prawa zapisu; UTWARDZ=0 w konfiguracji albo WYDANIA_UTWARDZ=0 pomija) i twarde
 # dowiązania plików wspólnych z poprzednimi wersjami. Dziennik: $DZIENNIKI/budowa/wydanie-<znacznik>.log.
 
@@ -34,14 +34,14 @@ esac
 wczytaj_aplikacje "${1:-}"
 shift
 
-BEZ_BRAMKI=""
+BEZ_KONTROLI=""
 PODGLAD=0
 KORZEN_KODU=""
 REF=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --bez-bramki)
-      BEZ_BRAMKI=--bez-bramki
+    --bez-kontroli)
+      BEZ_KONTROLI=--bez-kontroli
       shift
       ;;
     --podglad)
@@ -61,7 +61,7 @@ while [ $# -gt 0 ]; do
       exit 0
       ;;
     *)
-      echo "Nieznany argument: $1 (znane: --bez-bramki, --podglad, --kod, --ref)" >&2
+      echo "Nieznany argument: $1 (znane: --bez-kontroli, --podglad, --kod, --ref)" >&2
       exit 2
       ;;
   esac
@@ -76,9 +76,9 @@ umask 022
 mkdir -p "$WERSJE" "$KATALOG_BLOKAD"
 
 # Jedna budowa aplikacji naraz: dwa przebiegi testów zakleszczają się na wspólnych zasobach,
-# a numer wersji liczy się pod blokadą. BRAMKA_LOCK wskazuje inną blokadę, gdy poprzednia budowa
+# a numer wersji liczy się pod blokadą. KONTROLA_LOCK wskazuje inną blokadę, gdy poprzednia budowa
 # wisi na testach i trzyma blokadę (nazwa bez ukośnika to plik w $KATALOG_BLOKAD).
-BLOKADA="${BRAMKA_LOCK:-.bramka.lock}"
+BLOKADA="${KONTROLA_LOCK:-.kontrola.lock}"
 case "$BLOKADA" in
   */*) ;;
   *) BLOKADA="$KATALOG_BLOKAD/$BLOKADA" ;;
@@ -86,7 +86,7 @@ esac
 exec 9>"$BLOKADA"
 if ! flock -n 9; then
   echo "Inna budowa $APLIKACJA już trwa — poczekaj na jej koniec." >&2
-  echo "Jeżeli poprzednia budowa wisi, wskaż inną blokadę: BRAMKA_LOCK=... $0 $APLIKACJA" >&2
+  echo "Jeżeli poprzednia budowa wisi, wskaż inną blokadę: KONTROLA_LOCK=... $0 $APLIKACJA" >&2
   exit 1
 fi
 
@@ -221,19 +221,19 @@ else
   fi
 fi
 
-# Rodzaj bramki ustawia hak budowy (pelna albo czesciowa); bez bramki — pominieta.
-RODZAJ_BRAMKI=czesciowa
+# Rodzaj kontroli ustawia hak budowy (pelna albo czesciowa); bez kontroli — pominieta.
+RODZAJ_KONTROLI=czesciowa
 zbuduj_aplikacji
-if [ "$BEZ_BRAMKI" = --bez-bramki ]; then RODZAJ_BRAMKI=pominieta; fi
+if [ "$BEZ_KONTROLI" = --bez-kontroli ]; then RODZAJ_KONTROLI=pominieta; fi
 
-# Bramka nie może zmienić pliku śledzonego: wersja ma odpowiadać commitowi, z którego powstała.
+# Kontrola nie może zmienić pliku śledzonego: wersja ma odpowiadać commitowi, z którego powstała.
 if ! grep -qx 'commit=brak' <<<"$ZRODLO"; then
   ZMIENIONE="$(git status --porcelain --untracked-files=no -- . 2>/dev/null || true)"
   if [ -n "$ZMIENIONE" ]; then
     if [ "$PODGLAD" -eq 1 ]; then
-      powiedz "UWAGA: po bramce pliki śledzone różnią się od commita (podgląd — bez odmowy)"
+      powiedz "UWAGA: po kontroli pliki śledzone różnią się od commita (podgląd — bez odmowy)"
     else
-      powiedz "ODMOWA: bramka zmieniła pliki śledzone — wersja nie odpowiadałaby commitowi"
+      powiedz "ODMOWA: kontrola zmieniła pliki śledzone — wersja nie odpowiadałaby commitowi"
     fi
     { printf '%s\n' "$ZMIENIONE" | head -n 20 | tee -a "$DZIENNIK" >&2; } || true
     if declare -F podpowiedz_zmian_aplikacji >/dev/null; then podpowiedz_zmian_aplikacji "$ZMIENIONE"; fi
@@ -244,9 +244,9 @@ fi
 
 powiedz "--- odcisk źródeł ---"
 if [ "$ODCISK_START" != "$(odcisk_aplikacji)" ]; then
-  powiedz "PRZERWANE: źródła zmieniły się w trakcie bramki"
+  powiedz "PRZERWANE: źródła zmieniły się w trakcie kontroli"
   {
-    echo "Źródła zmieniły się między startem bramki a budową artefaktu."
+    echo "Źródła zmieniły się między startem kontroli a budową artefaktu."
     echo "Testy przeszły na innym kodzie niż ten, który trafiłby do wersji."
   } | tee -a "$DZIENNIK" >&2
   exit 1
@@ -263,7 +263,7 @@ mkdir -p "$DOCELOWY.tmp"
 artefakt_aplikacji "$DOCELOWY.tmp"
 
 git rev-parse HEAD >"$DOCELOWY.tmp/WYDANIE-COMMIT" 2>/dev/null || echo brak >"$DOCELOWY.tmp/WYDANIE-COMMIT"
-printf '%s\nbramka=%s\n' "$ZRODLO" "$RODZAJ_BRAMKI" >"$DOCELOWY.tmp/WYDANIE-ZRODLO"
+printf '%s\nkontrola=%s\n' "$ZRODLO" "$RODZAJ_KONTROLI" >"$DOCELOWY.tmp/WYDANIE-ZRODLO"
 # Zawsze, także pusty: pusty plik mówi „drzewo czyste”, a brak pliku nie mówiłby nic.
 if grep -qx 'commit=brak' <<<"$ZRODLO"; then
   : >"$DOCELOWY.tmp/WYDANIE-ZMIANY"
@@ -307,5 +307,5 @@ if [ ${#INNE_WERSJE[@]} -gt 0 ]; then
 fi
 mv "$DOCELOWY.tmp" "$DOCELOWY"
 
-powiedz "gotowe: $DOCELOWY (bramka=$RODZAJ_BRAMKI)"
+powiedz "gotowe: $DOCELOWY (kontrola=$RODZAJ_KONTROLI)"
 printf '%s\n' "$ZNACZNIK"

@@ -3,7 +3,7 @@
 #
 # Układ serwera:
 #   /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus   repozytorium (stąd uruchamia się instalację)
-#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/      niezmienne wersje z bramki (kod, interfejs,
+#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/      niezmienne wersje z kontroli (kod, interfejs,
 #                                        .venv) i punkty cofnięcia rollback/
 #   /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/
 #                                        app → wersja produkcji, config/ (pliki usług pomocniczych bez sekretów),
@@ -39,7 +39,7 @@
 #   NEXUS_PAMIEC                 pamięć podręczna pip/uv/npm i pobieranych archiwów
 #   NEXUS_CZERWONE_Z_ZALOZENIA   nazwy kontroli doctor po przecinku
 #   NEXUS_WERSJE_DIR             magazyn wersji [<katalog projektu>/releases/nexus]
-#   NEXUS_PATH_USLUGI            PATH usług dla bramki pierwszego wydania
+#   NEXUS_PATH_USLUGI            PATH usług dla kontroli pierwszego wydania
 #   NEXUS_REPOZYTORIUM_GLOWNE    repozytorium główne Nexus 1.0 (wydania/, platforma/)
 #                                [<katalog projektu>/repositories/danaco-nexus-1.0]
 #   NEXUS_CHMURA_TOKEN_FILE      hasło aplikacji chmury dla Nexusa
@@ -48,7 +48,7 @@ set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Repozytorium główne Nexus 1.0 obok katalogu aplikacji: wspólne skrypty wydań i platforma serwera
-# (szablony jednostek systemd, pliki wartości serwera, renderery, brama).
+# (szablony jednostek systemd, pliki wartości serwera, renderery, serwer Caddy).
 # shellcheck source=deploy/uklad.sh
 . "$PROJEKT/deploy/uklad.sh"
 REPOZYTORIUM_GLOWNE="${NEXUS_REPOZYTORIUM_GLOWNE:-$(dirname "$(nexus_katalog_platformy)")}"
@@ -482,10 +482,10 @@ esac
 
 krok "Pierwsze wydanie"
 # Usługi produkcji biorą kod i interfejs z environments/production/nexus/current, więc bez wydania nie mają
-# z czego wstać. Na świeżej maszynie robi je bramka — ta sama, którą przechodzi każda
+# z czego wstać. Na świeżej maszynie robi je kontrola — ta sama, którą przechodzi każda
 # późniejsza zmiana; istniejącej instalacji ten krok nie rusza.
 if [ ! -e "$WYDANIE_PRODUKCJI" ]; then
-    # Wspólne skrypty wydań (WYDANIA, konfiguracja nexus.conf z tym samym katalogiem aplikacji); bramka
+    # Wspólne skrypty wydań (WYDANIA, konfiguracja nexus.conf z tym samym katalogiem aplikacji); kontrola
     # sprawdza programy narzędzi PATH-em usług, a ten leży w plikach środowiska produkcji, nie w repozytorium.
     PATH_USLUGI="${NEXUS_PATH_USLUGI:-$(zmienna_uslug PATH)}"
     if [ -z "$PATH_USLUGI" ]; then
@@ -494,7 +494,7 @@ if [ ! -e "$WYDANIE_PRODUKCJI" ]; then
     fi
     ZNACZNIK="$(NEXUS_PATH_USLUGI="$PATH_USLUGI" "$WYDANIA/zbuduj.sh" nexus | tail -1)"
     if [ -z "$ZNACZNIK" ] || [ ! -d "$WERSJE/$ZNACZNIK" ]; then
-        echo "Bramka nie zbudowała wersji w $WERSJE (znacznik: ${ZNACZNIK:-pusty})." >&2
+        echo "Kontrola nie zbudowała wersji w $WERSJE (znacznik: ${ZNACZNIK:-pusty})." >&2
         exit 1
     fi
     # Katalog etapu produkcji należy do root (w środku config/ usług), więc dowiązania wydania

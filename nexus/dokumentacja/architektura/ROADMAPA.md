@@ -56,7 +56,7 @@
 ## 2. Przegląd etapów
 
 ```
-Etap 1  Fundament jakości          bramki, migracje, środowisko próbne
+Etap 1  Fundament jakości          kontrole, migracje, środowisko próbne
    │                                „da się bezpiecznie zmieniać”
    ▼
 Etap 2  Odzyskanie stanu            zadania modułowe w bazie, limity w Valkey, notifier
@@ -99,7 +99,7 @@ testów przewidziane przez właściciela.
 | Etap | Pozycja | Stan |
 |---|---|---|
 | 1 | migracje Alembic (zakres 2), start bez zmiany schematu | w kodzie: `backend/nexus/migracje`, krok `schemat --migruj` w hakach wydań i instalacji |
-| 1 | bramki uruchamiane automatycznie (zakres 1) | wykreślone decyzją właściciela: testy najwyżej raz w całym procesie i bez automatycznego uruchamiania; bramka `zbuduj.sh` zostaje uruchamiana ręcznie |
+| 1 | kontrole uruchamiane automatycznie (zakres 1) | wykreślone decyzją właściciela: testy najwyżej raz w całym procesie i bez automatycznego uruchamiania; kontrola `zbuduj.sh` zostaje uruchamiana ręcznie |
 | 1 | środowisko próbne (zakres 3) | wykonane wcześniej: przedsionek z własną bazą, danymi i procesem roboczym |
 | 2 | zadania modułów w bazie, proces `media` | w kodzie: `module_jobs`, `nexus/proces_media.py` |
 | 2 | powiadomienia poza API z wyborem jednej instancji | w kodzie: `nexus/proces_powiadomien.py`, dzierżawa przez blokadę doradczą PostgreSQL |
@@ -109,7 +109,7 @@ testów przewidziane przez właściciela.
 | 3 | przegląd dzienników pod kątem danych (kryterium 3.5) | przejrzane czytaniem 12.10.2026: wpisy nie niosą treści wiadomości; adresy e-mail i poświadczenia w adresach maskuje `logging_setup.py` (format JSON i tekstowy); zostaje komunikat błędu CLI (ostatnie 500 znaków w `agent/runner.py`) i ślady wyjątków, też po masce |
 | 4 | rejestr gniazd w Valkey z dzierżawą, limit strumieni na konto, pule połączeń z budżetem (`nexus-cli baza-polaczenia`) | w kodzie: `pulpit.py`, `limit_strumieni.py`, `pula_polaczen.py` |
 | 4 | procesy mowy i indeksujący | w kodzie: `proces_mowy.py`, `proces_indeksujacy.py` (gniazda uniksowe) |
-| 4 | druga replika API, druga instancja procesu roboczego | w kodzie: szablony jednostek i opis bramy bez powinowactwa (`dokumentacja/eksploatacja/SKALOWANIE.md`); uruchomienie na serwerze i pomiar (kryteria 4.1–4.5) czekają na wdrożenie |
+| 4 | druga replika API, druga instancja procesu roboczego | w kodzie: szablony jednostek i opis serwera Caddy bez powinowactwa (`dokumentacja/eksploatacja/SKALOWANIE.md`); uruchomienie na serwerze i pomiar (kryteria 4.1–4.5) czekają na wdrożenie |
 | 5 | magazyn: protokół `FileStorage`, implementacja S3, migracja plików z SHA-256, pliki robocze narzędzi i miniatury przez magazyn | w kodzie: `storage.py`, `storage_s3.py`, `migracja_plikow.py`; usługi S3 repozytorium nie stawia |
 | 5 | kolejka: priorytety, ponowienia, zadania martwe, widok i metryki | w kodzie: rewizja `0003`, `kolejka_zadan.py`, `agent/bledy.py` |
 | 5 | proces porządków | w kodzie: `proces_porzadkow.py` |
@@ -129,11 +129,11 @@ testów przewidziane przez właściciela.
 
 **Zakres.**
 
-1. Bramka jakości: `ruff`, `pytest`, `tsc --noEmit`, `vitest`, testy rozszerzenia. Polecenia
+1. Kontrola jakości: `ruff`, `pytest`, `tsc --noEmit`, `vitest`, testy rozszerzenia. Polecenia
    istnieją (`backend/pyproject.toml`, `frontend/package.json`), a `repozytorium/wydania/zbuduj.sh`
    spina je w jeden bieg i bez kompletu zielonych nie wypuszcza wydania. Automatycznego wyzwalacza
    (hak gita, zadanie czasowe) nie będzie: właściciel zdecydował, że testy uruchamia się najwyżej raz
-   w całym procesie i nie automatycznie — bramkę wywołuje człowiek przy wydaniu.
+   w całym procesie i nie automatycznie — kontrolę wywołuje człowiek przy wydaniu.
 2. Migracje wersjonowane (Alembic): rewizja początkowa odwzorowuje obecny schemat
    (`backend/nexus/db.py`, `backend/nexus/models/*.py`), migracja staje się osobnym
    krokiem wdrożenia zamiast tworzenia schematu przy starcie procesów
@@ -147,7 +147,7 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 
 | # | Kryterium | Dowód |
 |---|---|---|
-| 1.1 | ~~Każda zmiana w repozytorium uruchamia komplet bramek~~ — wykreślone: bramka `zbuduj.sh` przechodzi przy każdym wydaniu, bez automatycznego wyzwalacza | wynik bramki przy wydaniu |
+| 1.1 | ~~Każda zmiana w repozytorium uruchamia komplet kontroli~~ — wykreślone: kontrola `zbuduj.sh` przechodzi przy każdym wydaniu, bez automatycznego wyzwalacza | wynik kontroli przy wydaniu |
 | 1.2 | Pusta baza i baza sprzed migracji dochodzą do tej samej rewizji migracji | dwa przebiegi `schemat --migruj` z zapisem rewizji (`schemat --stan`) |
 | 1.3 | Start API i procesu roboczego nie zmienia schematu | migracja wykonana ręcznie; procesy startują na gotowym schemacie, a na starszym kończą się błędem z poleceniem migracji |
 | 1.4 | Środowisko próbne działa i ma własne dane | `GET /api/health` na porcie próbnym, brak dostępu do danych produkcyjnych |
@@ -369,7 +369,7 @@ z kontem, a wyzwalacz „tylko dopisywanie” dopuszcza to wyłącznie przez kon
 Sposób prowadzenia:
 
 1. Etap zaczyna się od zapisania stanu wyjściowego miar, których dotyczy.
-2. Zmiany wchodzą pojedynczo, każda z kompletem bramek jakości.
+2. Zmiany wchodzą pojedynczo, każda z kompletem kontroli jakości.
 3. Etap zamyka przegląd kryteriów odbioru z dowodami; brak dowodu oznacza etap otwarty.
 
 ---

@@ -17,7 +17,7 @@ i `environments/staging/<aplikacja>/current`.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `uklad.sh` | konfiguracja aplikacji, układ katalogów, blokada etapów, haki domyślne | człowiek | tak |
-| `zbuduj.sh` | budowa wersji w kopii do budowy (bramka, artefakt, manifest, utwardzenie, twarde dowiązania) | człowiek | tak |
+| `zbuduj.sh` | budowa wersji w kopii do budowy (kontrola, artefakt, manifest, utwardzenie, twarde dowiązania) | człowiek | tak |
 | `wypchnij.sh` | wersja do przedsionka albo na produkcję; po produkcji tag `wydanie-<aplikacja>-<znacznik>` na commicie wersji | człowiek | tak |
 | `cofnij.sh` | produkcja na punkt przywracania `releases/<aplikacja>/rollback/N` | człowiek | tak |
 | `sprzataj.sh` | usuwanie starych wersji (z hakiem aplikacji po usunięciu) i przycinanie dzienników promocji | człowiek | tak |
@@ -30,7 +30,7 @@ i `environments/staging/<aplikacja>/current`.
 | `nexus-home.conf` | ustawienia wydań aplikacji Nexus Home (instalacja etapów: `nexus-home/deploy/README.md` w tym repozytorium) | człowiek | tak |
 | `nexus-one.conf` | ustawienia wydań usług serwerowych Nexus One: obrazy Docker i stos compose wersji (instalacja etapów: `nexus-one/infrastruktura/deploy/stos/README.md` w tym repozytorium) | człowiek | tak |
 | `nexus-mail.conf` | ustawienia wydań Nexus Mail: obrazy Docker i stos Compose wersji (instalacja etapów: `nexus-mail/infrastruktura/deploy/stos/README.md` w tym repozytorium) | człowiek | tak |
-| `testy/` | testy skryptów na aplikacji próbnej (pytest, `bramka`) | człowiek | tak |
+| `testy/` | testy skryptów na aplikacji próbnej (pytest, `danaco-quality-check`) | człowiek | tak |
 
 ## Sprzątanie
 
@@ -40,7 +40,7 @@ Katalog nie zbiera plików roboczych. Wersje aplikacji sprząta `sprzataj.sh <ap
 
 ```bash
 W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania
-NEXUS_BRAMKA_PELNA=1 NEXUS_PATH_USLUGI='…' $W/zbuduj.sh nexus   # wersja z origin/main, ostatni wiersz: znacznik
+NEXUS_KONTROLA_PELNA=1 NEXUS_PATH_USLUGI='…' $W/zbuduj.sh nexus   # wersja z origin/main, ostatni wiersz: znacznik
 sudo $W/wypchnij.sh nexus przedsionek                          # najnowsza wersja do przedsionka + test dymny + E2E
 sudo $W/wypchnij.sh nexus produkcja                            # to, co w przedsionku (E2E zielone), na produkcję
 $W/e2e.sh przedsionek|produkcja                                # same testy E2E platformy
@@ -52,7 +52,7 @@ $W/sprzataj.sh nexus [--ile N] [--wykonaj]
 Przedsionek służy wyłącznie testowi end-to-end: `wypchnij.sh … przedsionek` po teście dymnym uruchamia
 `e2e.sh przedsionek` (inne polecenie: `WYDANIA_E2E`), a zielony wynik zapisuje znacznik wersji
 w `staging/e2e-zielone` dzienników aplikacji. Po udanym teście wersja idzie na produkcję bez okresu oczekiwania.
-Na produkcję trafia tylko wersja z gałęzi źródłowej, z pełną bramką (`bramka=pelna` w `WYDANIE-ZRODLO`)
+Na produkcję trafia tylko wersja z gałęzi źródłowej, z pełną kontrolą (`kontrola=pelna` w `WYDANIE-ZRODLO`)
 i z zielonymi testami E2E w przedsionku; `--pilne` omija te warunki z wpisem w dzienniku.
 
 ## Układ aplikacji
@@ -68,7 +68,7 @@ i z zielonymi testami E2E w przedsionku; `--pilne` omija te warunki z wpisem w d
 | `releases/<aplikacja>/rollback/1…20` | wersje sprzed bieżącej, 1 = ostatnia |
 | `releases/<aplikacja>/rollback/bazowa` | wersja wybrana przez właściciela, poza listą; wystawia ją `wypchnij.sh <aplikacja> produkcja <znacznik>` |
 | `releases/<aplikacja>/rollback/.blokada` | blokada zmian etapów (flock) |
-| `repositories/danaco-nexus-1.0/<aplikacja>/.logs/.bramka.lock` | blokada budowy aplikacji (flock) i dane przyrostowych testów |
+| `repositories/danaco-nexus-1.0/<aplikacja>/.logs/.kontrola.lock` | blokada budowy aplikacji (flock) i dane przyrostowych testów |
 | `repositories/danaco-nexus-1.0/<aplikacja>/.tmp/budowa-<commit>` | kopia do budowy: worktree całego repozytorium, usuwana po budowie |
 | `/etc/danaco/secrets/danaco-nexus-1.0/<aplikacja>/{staging,production}` | pliki `*.env` i sekrety etapów |
 | `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/build/wydanie-<znacznik>.log` | dziennik budowy |
@@ -81,7 +81,7 @@ obowiązuje on, dopóki projekt nie ma `releases/<aplikacja>`. Dawne punkty cofn
 `--wykonaj` pokazuje plan); dopóki istnieją, `wypchnij.sh`, `cofnij.sh` i `sprzataj.sh` odmawiają.
 
 Każda wersja ma `WYDANIE-COMMIT`, `WYDANIE-ZRODLO` (commit, gałąź źródłowa, `podglad`,
-`bramka=pelna|czesciowa|pominieta`), `WYDANIE-ZMIANY`, `WYDANIE-DATA` i `MANIFEST.sha256`.
+`kontrola=pelna|czesciowa|pominieta`), `WYDANIE-ZMIANY`, `WYDANIE-DATA` i `MANIFEST.sha256`.
 Pliki identyczne z innymi wersjami są twardymi dowiązaniami (`hardlink --keep-oldest --ignore-time`).
 
 ## Wersje z obrazów Docker (Nexus One)
@@ -122,14 +122,14 @@ haki pochodzą z drzewa budowy, przy promocji, cofnięciu, teście dymnym i sprz
 | Funkcja | Kiedy | Domyślnie |
 |---|---|---|
 | `przygotuj_kopie_aplikacji KATALOG` | po założeniu kopii do budowy | nic |
-| `sprawdz_parametry_aplikacji` | przed bramką; brak parametru = `exit 2` | nic |
-| `odcisk_aplikacji` | odcisk źródeł przed bramką i po niej | suma plików śledzonych |
-| `zbuduj_aplikacji` | bramka i budowa; ustawia `RODZAJ_BRAMKI` | `bramka <kopia> --pelna` |
-| `podpowiedz_zmian_aplikacji ZMIENIONE` | gdy bramka zmieniła pliki śledzone | brak |
+| `sprawdz_parametry_aplikacji` | przed kontrolą; brak parametru = `exit 2` | nic |
+| `odcisk_aplikacji` | odcisk źródeł przed kontrolą i po niej | suma plików śledzonych |
+| `zbuduj_aplikacji` | kontrola i budowa; ustawia `RODZAJ_KONTROLI` | `danaco-quality-check <kopia> --pelna` |
+| `podpowiedz_zmian_aplikacji ZMIENIONE` | gdy kontrola zmieniła pliki śledzone | brak |
 | `artefakt_aplikacji KATALOG` | skład wersji | `git archive HEAD` |
 | `kontrole_etapu_aplikacji ZNACZNIK` | przed wystawieniem na `$ETAP` | nic |
 | `przed_przelaczeniem_aplikacji ZNACZNIK` | tuż przed przełączeniem produkcji | nic |
-| `po_przelaczeniu_aplikacji ZNACZNIK` | po przełączeniu etapu `$ETAP` i restarcie jego jednostek, także po cofnięciu (np. przeładowanie bramy); porażka jak nieudany test dymny | nic |
+| `po_przelaczeniu_aplikacji ZNACZNIK` | po przełączeniu etapu `$ETAP` i restarcie jego jednostek, także po cofnięciu (np. przeładowanie serwera Caddy); porażka jak nieudany test dymny | nic |
 | `dym_aplikacji ETAP` | test dymny po aktywnych jednostkach | nic |
 | `po_usunieciu_wersji_aplikacji ZNACZNIK` | po usunięciu wersji przez `sprzataj.sh --wykonaj` (np. obrazy Docker wersji); błąd to ostrzeżenie | nic |
 
@@ -138,5 +138,5 @@ haki pochodzą z drzewa budowy, przy promocji, cofnięciu, teście dymnym i sprz
 `WYDANIA_CZEKAJ_S` (oczekiwanie na blokadę etapów, 900 s), `WYDANIA_UTWARDZ=0`,
 `WYDANIA_KOSZ_RM`, `WYDANIA_PROMOCJE_DNI` (90),
 `WYDANIA_JEDNOSTKI_SYSTEMD`, `WYDANIA_CADDY_WITRYNY`, `WYDANIA_SERWER` (`ns341156`),
-`WYDANIA_KONFIGURACJA` (katalog konfiguracji), `DZIENNIKI_WYDAN`, `BRAMKA_LOCK`, `DYM_LIMIT_S` (60),
+`WYDANIA_KONFIGURACJA` (katalog konfiguracji), `DZIENNIKI_WYDAN`, `KONTROLA_LOCK`, `DYM_LIMIT_S` (60),
 `WYDANIA_E2E` (polecenie testów E2E zamiast `e2e.sh`, np. atrapa w testach).

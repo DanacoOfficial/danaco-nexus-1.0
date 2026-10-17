@@ -4,7 +4,7 @@
 #   extension/buduj.sh [katalog-wyjściowy]
 #
 # Wynik (domyślnie): .tmp/rozszerzenie/out/nexus-rozszerzenie/ (do „Załaduj rozpakowane”)
-# oraz .tmp/rozszerzenie/out/nexus-rozszerzenie.zip. Wersja z extension/manifest.json, a w bramce
+# oraz .tmp/rozszerzenie/out/nexus-rozszerzenie.zip. Wersja z extension/manifest.json, a w kontroli
 # wydań z NEXUS_WERSJA (deploy/wydania/klienci.sh) — wpisana tylko do manifestu w katalogu wyjściowym.
 # NEXUS_PROJEKT (opcjonalnie; domyślnie repozytorium, w którym leży skrypt) — katalog projektu, w którego .cache
 # leży pamięć podręczna npm; ustawione npm_config_cache ma pierwszeństwo.

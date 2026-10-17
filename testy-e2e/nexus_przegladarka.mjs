@@ -1,6 +1,6 @@
 // Nexus w przeglądarce: logowanie kontem Nexus Home, sesja aplikacji, wylogowanie z aplikacji i z Home.
 // Użycie: node nexus_przegladarka.mjs <adres Nexusa>; dane: E2E_EMAIL, E2E_HASLO, opcjonalnie
-// E2E_BASIC_UZYTKOWNIK i E2E_BASIC_HASLO (hasło bramy przedsionka). Każdy krok to wiersz „OK …”
+// E2E_BASIC_UZYTKOWNIK i E2E_BASIC_HASLO (hasło przedsionka). Każdy krok to wiersz „OK …”
 // albo „BŁĄD …” na standardowym wyjściu; kod 0 — wszystkie kroki zielone.
 import { createRequire } from "node:module";
 

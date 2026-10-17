@@ -374,7 +374,7 @@ async def publish_site(
 ) -> dict[str, Any]:
     """Publikuje bieżący szkic pod ``/s/<adres>/`` (akcja użytkownika potwierdzona w interfejsie).
 
-    Przy włączonej bramce planu (``NEXUS_STRONY_LIMITY``) publikacja ponad limit dostaje 402.
+    Przy włączonej kontroli planu (``NEXUS_STRONY_LIMITY``) publikacja ponad limit dostaje 402.
     """
     store = _store(request, owner)
     try:

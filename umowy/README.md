@@ -24,7 +24,7 @@
 | **Dokument nadrzędny** | [Repozytorium główne Danaco Nexus 1.0](../README.md) |
 | **Dokumenty powiązane** | [Umowa kont Nexus Home](konta/README.md) · [Umowa usuwania i widoku danych Sync](sync/README.md) · [Umowa rodzin i organizacji](rodzina-firma/README.md) · [Umowa Nexus z aplikacjami](nexus-one/README.md) · [Umowa asystenta](asystent/README.md) · [Umowa skrzynek](skrzynki/README.md) · [Platforma Nexus 1.0](../dokumentacja/README.md) |
 | **Źródła normatywne** | `umowy/*/openapi.yaml` · `umowy/*/testy/` |
-| **Zasada nadrzędna** | Aplikacja udostępniająca API sprawdza w bramce, że zmiana nie łamie umowy; aplikacje korzystające sprawdzają, że działają z wersją z produkcji |
+| **Zasada nadrzędna** | Aplikacja udostępniająca API sprawdza w kontroli, że zmiana nie łamie umowy; aplikacje korzystające sprawdzają, że działają z wersją z produkcji |
 
 ---
 

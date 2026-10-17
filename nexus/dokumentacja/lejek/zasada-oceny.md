@@ -36,13 +36,13 @@ wprowadzając zmiany pojedynczo i z progiem zapisanym z góry.
    data, zmiana, hipoteza, próg, wynik, decyzja. Wiersz powstaje przed wdrożeniem,
    wynik i decyzja dochodzą po upływie czasu trwania.
 6. **Przegląd co tydzień.** Raz w tygodniu przegląd wskaźników z tabeli lejka (rozdz. 8
-   planu) i bramek przed kampanią, wspólny z przeglądem SEO. Po 8 tygodniach danych —
+   planu) i kontroli przed kampanią, wspólny z przeglądem SEO. Po 8 tygodniach danych —
    rekalibracja celów: cele z planu są wzorcami branżowymi albo założeniami i zastępujemy
    je wartościami bazowymi z własnych danych.
 
 ## 3. Czego zasada nie wstrzymuje
 
-- **Zmiany obowiązkowe** — warunki bramek przed kampanią i zgodności z prawem (na przykład
+- **Zmiany obowiązkowe** — warunki kontroli przed kampanią i zgodności z prawem (na przykład
   ekran planów i kasy, przejście z okresu próbnego, rejestracja z wezwania zakupu, okres próbny przed pierwszą płatnością) wdrażamy bez czekania na liczebność kohorty bazowej.
   Ich ocena jest wtedy orientacyjna, ale wpis w dzienniku z progiem powstaje tak samo.
 - **Poprawki błędów**, które nie zmieniają przekazu ani drogi użytkownika (literówka,

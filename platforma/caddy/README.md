@@ -1,4 +1,4 @@
-# Brama Caddy – pliki i wdrożenie
+# Serwer Caddy – pliki i wdrożenie
 
 Usługa: `danaco-caddy` (jednostka systemd, binarka `/danaco-nexus/danaco-services/caddy/caddy`, użytkownik `caddy`).
 Główny plik `/etc/caddy/Caddyfile` importuje `/etc/caddy/witryny/*.caddy` alfabetycznie; ten katalog
@@ -132,7 +132,7 @@ c https://mail.danaco-nexus.pl/                                # 404 (jak dotąd
 c http://api.danaco-nexus.pl/x; c https://api.danaco-nexus.pl/x      # 301 na https://danaco-nexus.pl/x (jedno)
 c https://api.danaco-nexus.pl/nexus-one2/sync/wewnetrzne/x     # 404
 c https://danaco-nexus.pl/api/wewnetrzne/konta/x/rodzina       # 404 (trasy Nexusa dla panelu Home tylko z pętli zwrotnej)
-c https://api.danaco-nexus.pl/nexus-one2/konto/x               # odpowiedź usługi (nie 301, nie 404 bramy)
+c https://api.danaco-nexus.pl/nexus-one2/konto/x               # odpowiedź usługi (nie 301, nie 404 serwera Caddy)
 c https://cloud.danaco-nexus.pl/status.php                     # 200
 # przedsionki: bez hasła 401, z hasłem 200
 for h in test test-app test-nexus test-one test-poczta; do printf '%s ' $h; c https://$h.danaco-nexus.pl/; done          # 401 ×5
@@ -148,7 +148,7 @@ c https://test-app.danaco-nexus.pl/api/nexus-one/x                # odpowiedź a
 ```
 
 Nexus Home po przełączeniu: test dymny `NEXUS_HOME_DYM_STRONA=https://danaco-nexus.pl` (`nexus-home/kod/deploy/README.md`).
-Dziennik bramy: `/danaco-nexus/danaco-services/logs/caddy/caddy.log`; błędy certyfikatów nowych nazw pojawiają się tam,
+Dziennik serwera Caddy: `/danaco-nexus/danaco-services/logs/caddy/caddy.log`; błędy certyfikatów nowych nazw pojawiają się tam,
 a nie w odpowiedziach.
 
 ### 5. Powrót do poprzedniej konfiguracji
@@ -165,7 +165,7 @@ sudo systemctl reload danaco-caddy
 Dawny układ jest też w `main` (`danaco-nexus.caddy` i `rozdzial-app.caddy.projekt` jako
 `danaco-nexus.rozdzial-app.caddy`), gdyby punktu `$K` zabrakło. Po powrocie `https://danaco-nexus.pl/` znów podaje
 aplikację Nexus, a `https://test.danaco-nexus.pl/` — jej przedsionek; nazwy `nexus.`, `one.`, `poczta.` i `test-nexus.`,
-`test-one.`, `test-poczta.` przestają odpowiadać (brama zwraca 404). Przeglądarki i wyszukiwarki mogły zapamiętać
+`test-one.`, `test-poczta.` przestają odpowiadać (serwer Caddy zwraca 404). Przeglądarki i wyszukiwarki mogły zapamiętać
 przekierowania 301 na `app.` i `nexus.`, więc przez jakiś czas klienci trafiają pod te adresy; `app.` i `test-app.`
 dalej działają z dawnego pliku, a `nexus.` — nie. Kontrola po powrocie: `curl -sI https://danaco-nexus.pl/api/auth/me`
 (401 z aplikacji) i `https://test.danaco-nexus.pl/` (401 bez hasła).

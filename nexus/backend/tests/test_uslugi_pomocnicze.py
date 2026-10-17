@@ -505,7 +505,7 @@ def test_instalacja_przekazuje_skryptom_chmury_i_cli_komplet_parametrow(uzytkown
 
 
 def test_instalacja_buduje_wydanie_z_katalogiem_aplikacji_i_path_uslug() -> None:
-    """Pierwsze wydanie instalacji idzie wspólnymi skryptami wydań z PATH usług dla bramki."""
+    """Pierwsze wydanie instalacji idzie wspólnymi skryptami wydań z PATH usług dla kontroli."""
     tekst = INSTALACJA.read_text(encoding="utf-8")
     assert re.search(r'NEXUS_PATH_USLUGI="\$PATH_USLUGI" "\$WYDANIA/zbuduj\.sh" nexus', tekst), (
         "instalacja woła zbuduj.sh bez NEXUS_PATH_USLUGI"

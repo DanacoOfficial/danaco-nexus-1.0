@@ -176,13 +176,13 @@ def test_gotowosc_zwraca_503_gdy_baza_nie_odpowiada(
     assert odpowiedz.status_code == 503 and odpowiedz.json()["status"] == "niegotowy"
 
 
-def test_identyfikator_zadania_z_bramy_wraca_w_odpowiedzi_a_obcy_jest_zastapiony(klient: TestClient) -> None:
-    przyjety = klient.get("/api/health", headers={"X-Request-ID": "brama-12345678"})
+def test_identyfikator_zadania_z_caddy_wraca_w_odpowiedzi_a_obcy_jest_zastapiony(klient: TestClient) -> None:
+    przyjety = klient.get("/api/health", headers={"X-Request-ID": "caddy-12345678"})
     obcy = "zły identyfikator\nz nową linią".encode()
     zastapiony = klient.get("/api/health", headers={"X-Request-ID": obcy})
     nadany = klient.get("/api/health")
 
-    assert przyjety.headers["x-request-id"] == "brama-12345678"
+    assert przyjety.headers["x-request-id"] == "caddy-12345678"
     assert len(zastapiony.headers["x-request-id"]) == 32
     assert len(nadany.headers["x-request-id"]) == 32
 

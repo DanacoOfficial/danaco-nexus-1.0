@@ -1,11 +1,11 @@
 """Katalog programów serwera przed wydaniem: skille, ścieżki i działanie programów.
 
 28 września 2026 ręczny przegląd znalazł naraz: 45 programów bez skilla, generator indeksu dzielący
-nazwy z odstępem (``npm`` prowadził do skilla bramek płatności), setki ścieżek sprzed przeprowadzki
+nazwy z odstępem (``npm`` prowadził do skilla pośredników płatności), setki ścieżek sprzed przeprowadzki
 katalogów w skillach i w instrukcji agenta, ``danaco-zasoby`` zwracające zawsze zero wyników
 z kodem 0, wykrywanie ciężkich modeli ślepe na nowy układ oraz programy okienkowe, które nie
 startują bez ekranu. Każda z tych usterek była cicha — agent dostawał złą ścieżkę albo pusty wynik
-i nic tego nie zgłaszało. Te testy sprawdzają to samo na żywym katalogu serwera przy każdej bramce
+i nic tego nie zgłaszało. Te testy sprawdzają to samo na żywym katalogu serwera przy każdej kontroli
 wydania (``repozytorium/wydania/zbuduj.sh`` uruchamia cały pytest), więc usterka zatrzymuje wydanie,
 zamiast wyjść w rozmowie z klientem.
 

@@ -1,8 +1,9 @@
-"""Brama (pliki platforma/caddy/*.caddy) kieruje ruch Nexus One tylko do działających usług.
+"""Serwer Caddy (pliki platforma/caddy/*.caddy) kieruje ruch Nexus One tylko do działających usług.
 
 Pierwszy tor Nexus One nie ma serwera produkcji, a jego serwer Sync przedsionka (8970, aktualizacje 8971)
-zastąpił stos danaco-nexus-one@staging (8980–8982). Import bramy na porty bez usługi wystawiałby w internecie
-dowolną usługę, która zajęła wolny port pętli zwrotnej (03.10.2026: diagnostykę serwera na 8960).
+zastąpił stos danaco-nexus-one@staging (8980–8982). Import serwera Caddy na porty bez usługi wystawiałby
+w internecie dowolną usługę, która zajęła wolny port pętli zwrotnej (03.10.2026: diagnostykę serwera
+na 8960).
 """
 
 from __future__ import annotations
@@ -14,8 +15,8 @@ import pytest
 
 PLATFORMA = Path(__file__).resolve().parents[1]
 CADDY = PLATFORMA / "caddy"
-BRAMA_API = CADDY / "danaco-nexus-aplikacja.caddy"
-BRAMA_HOME = CADDY / "danaco-nexus-home.caddy"
+CADDY_API = CADDY / "danaco-nexus-aplikacja.caddy"
+CADDY_HOME = CADDY / "danaco-nexus-home.caddy"
 #: Porty pierwszego toru Nexus One (Sync i aktualizacje produkcji oraz przedsionka) — bez usług.
 PORTY_WYCOFANE = frozenset({"8960", "8961", "8970", "8971"})
 #: Usługi stosów danaco-nexus-one@<etap> pod prefiksem /nexus-one2, wkompilowanym w wydane przeglądarki.
@@ -23,14 +24,14 @@ PORTY_STOSOW = {
     "api.danaco-nexus.pl": ("8990", "8991", "8992"),
     "test.danaco-nexus.pl": ("8980", "8981", "8982"),
 }
-BLOKI = [(BRAMA_API, "api.danaco-nexus.pl"), (BRAMA_HOME, "test.danaco-nexus.pl")]
+BLOKI = [(CADDY_API, "api.danaco-nexus.pl"), (CADDY_HOME, "test.danaco-nexus.pl")]
 
 
 def _bez_komentarzy(tekst: str) -> str:
     return "\n".join(wiersz for wiersz in tekst.splitlines() if not wiersz.lstrip().startswith("#"))
 
 
-def test_brama_nie_kieruje_ruchu_na_porty_pierwszego_toru() -> None:
+def test_caddy_nie_kieruje_ruchu_na_porty_pierwszego_toru() -> None:
     tekst = "\n".join(
         _bez_komentarzy(plik.read_text(encoding="utf-8")) for plik in sorted(CADDY.glob("*.caddy"))
     )
@@ -64,7 +65,7 @@ def test_uslugi_stosow_pod_prefiksem_nexus_one2(plik: Path, host: str) -> None:
 
 
 def test_sciezki_wewnetrzne_zamkniete_takze_z_separatorem_innym_niz_ukosnik() -> None:
-    """Znak spoza słowa po ``wewnetrzne`` (``;``, ``%00``, ``.``) też daje 404 bramy, nie tylko ``/``."""
+    """Znak spoza słowa po ``wewnetrzne`` (``;``, ``%00``, ``.``) też daje 404 Caddy, nie tylko ``/``."""
     fragment = _bez_komentarzy((CADDY / "00-nexus-wspolne.caddy").read_text(encoding="utf-8"))
     wzorce = re.findall(r"@wewnetrzne path_regexp (\S+)", fragment)
     assert len(wzorce) == 2
@@ -82,7 +83,7 @@ def test_sciezki_wewnetrzne_zamkniete_takze_z_separatorem_innym_niz_ukosnik() ->
 
 
 def test_trasy_wewnetrzne_nexusa_zamkniete_przed_proxy_aplikacji() -> None:
-    """``/api/wewnetrzne/…`` (rodziny i organizacje dla Home) daje 404 bramy, także z innym separatorem."""
+    """``/api/wewnetrzne/…`` (rodziny i organizacje dla Home) daje 404 Caddy, także z innym separatorem."""
     fragment = _bez_komentarzy((CADDY / "00-nexus-wspolne.caddy").read_text(encoding="utf-8"))
     blok = fragment.split("(danaco-nexus-aplikacja-proxy) {", 1)[1].split("\n}\n", 1)[0]
     (wzorzec,) = re.findall(r"@wewnetrzne_nexusa path_regexp (\S+)", blok)

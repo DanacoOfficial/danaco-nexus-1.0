@@ -15,7 +15,7 @@ info:
     | panel konta Nexus Home | Nexus | pętla zwrotna, sekret `X-Nexus-Home-Sekret`, konto w ścieżce | pozostałe |
 
     Panel jest stroną statyczną na sesji Home (ciasteczko), więc nie woła Nexusa sam: robi to zaplecze Home w imieniu konta z sesji.
-    Przeglądarka klienta nigdy nie widzi tras `/api/wewnetrzne/*` (brama publiczna odpowiada 404).
+    Przeglądarka klienta nigdy nie widzi tras `/api/wewnetrzne/*` (publiczny serwer Caddy odpowiada 404).
     Dane synchronizacji Nexus One (widok i czyszczenie) prowadzi serwer Sync: `umowy/sync`.
 
     ## Stan wdrożenia

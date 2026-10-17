@@ -21,7 +21,7 @@ Environment=PYTHONUNBUFFERED=1
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 Environment=NEXUS_HOME_KORZEN_SEKRETOW=/etc/danaco/secrets/danaco-nexus-1.0
 # Kilka procesów roboczych: blokady schematu i zapisy kont biorą się z PostgreSQL. Bez --proxy-headers,
-# bo adres klienta za bramą liczy sama aplikacja (X-Forwarded-For tylko z pętli zwrotnej).
+# bo adres klienta za serwerem Caddy liczy sama aplikacja (X-Forwarded-For tylko z pętli zwrotnej).
 ExecStart=@NEXUS_HOME_PRODUKCJA_KOD@/.venv/bin/uvicorn --factory nexus_home.api.app:create_app --host 127.0.0.1 --port @NEXUS_HOME_PORT@ --workers @NEXUS_HOME_PROCESY@ --no-proxy-headers --timeout-keep-alive 75 --no-server-header
 Restart=always
 RestartSec=5

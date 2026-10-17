@@ -1,5 +1,0 @@
-# Bramka repozytorium głównego: wspólne skrypty wydań, platforma, umowy między aplikacjami
-# i testy end-to-end. Katalogi aplikacji testuje bramka ich własnych repozytoriów przed wydaniem.
-[bramka]
-jezyki = ["python"]
-ignoruj = ["nexus/*", "nexus-one/*", "nexus-mail/*", "nexus-home/*"]

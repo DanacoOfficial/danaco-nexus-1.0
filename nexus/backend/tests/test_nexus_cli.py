@@ -1,6 +1,6 @@
 """`deploy/nexus-cli.sh` uruchamia kod wersji etapu, a nie drzewa roboczego.
 
-Polecenie ``schemat --migruj`` zmienia schemat bazy, więc kod spoza bramki mógłby go zmienić po
+Polecenie ``schemat --migruj`` zmienia schemat bazy, więc kod spoza kontroli mógłby go zmienić po
 swojemu na produkcji. Skrypt działa tu na makiecie repozytorium z atrapą interpretera, która zamiast CLI
 wypisuje, skąd wziąłby kod, konfigurację i katalog domowy — żadna baza nie jest dotykana.
 """

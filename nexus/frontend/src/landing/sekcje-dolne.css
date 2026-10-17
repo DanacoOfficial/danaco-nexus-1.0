@@ -1,4 +1,4 @@
-/* Cennik, pytania, brama i stopka strony produktu (landing/PlanyCennika.tsx, sekcje.tsx, Landing.tsx).
+/* Cennik, pytania, wezwanie końcowe i stopka strony produktu (landing/PlanyCennika.tsx, sekcje.tsx, Landing.tsx).
    Wspólnej karty `.landing-karta` (styles.css) nie zmieniamy — używają jej inne sekcje.
    Tu są wyłącznie dodatki: światło pod kursorem, wyróżnienie planu polecanego, suwak grupy. */
 
@@ -215,14 +215,14 @@
     transform: rotate(45deg);
   }
 
-  /* Brama: panel na całą szerokość paska; przy najechaniu krawędź i poświata marki. */
+  /* Wezwanie końcowe: panel na całą szerokość paska; przy najechaniu krawędź i poświata marki. */
   /* Bez rozmycia tła: łuk za panelem jest główną grafiką sekcji i ma być widać go ostro. */
-  .brama-panel {
+  .wezwanie-panel {
     border: var(--border-width-thin) solid color-mix(in srgb, var(--line) 80%, transparent);
     background: color-mix(in srgb, var(--app) 18%, transparent);
     transition: border-color var(--duration-slow) var(--easing-standard);
   }
-  .brama-panel::after {
+  .wezwanie-panel::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -233,12 +233,12 @@
     opacity: 0.35;
     transition: opacity var(--duration-slow) var(--easing-standard);
   }
-  .brama-panel:hover,
-  .brama-panel:focus-within {
+  .wezwanie-panel:hover,
+  .wezwanie-panel:focus-within {
     border-color: color-mix(in srgb, var(--color-brand-iris) 55%, transparent);
   }
-  .brama-panel:hover::after,
-  .brama-panel:focus-within::after {
+  .wezwanie-panel:hover::after,
+  .wezwanie-panel:focus-within::after {
     opacity: 1;
   }
 

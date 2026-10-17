@@ -10,7 +10,7 @@
     {"nazwa": "api", "typ": "AAAA", "wartosc": "{ipv6}"},
     {"nazwa": "cloud", "typ": "A", "wartosc": "{ipv4}"},
     {"nazwa": "cloud", "typ": "AAAA", "wartosc": "{ipv6}"},
-    {"nazwa": "test", "typ": "A", "wartosc": "{ipv4}", "uwaga": "przedsionek: wydanie po bramce, przed produkcją (deploy/wydania/README.md)"},
+    {"nazwa": "test", "typ": "A", "wartosc": "{ipv4}", "uwaga": "przedsionek: wydanie po kontroli, przed produkcją (deploy/wydania/README.md)"},
     {"nazwa": "test", "typ": "AAAA", "wartosc": "{ipv6}"},
     {"nazwa": "", "typ": "TXT", "wartosc": "google-site-verification=taapWot8kUp_ED31l5prTwZO6axFihPBKgE45NlMHHI", "uwaga": "Google Search Console: własność domeny (konto usługi danaco-nexus@danaco-nexus.iam.gserviceaccount.com), Z1 planu SEO"},
     {"nazwa": "app", "typ": "A", "wartosc": "{ipv4}", "uwaga": "aplikacja pod własnym hostem, etap 3 rozdziału witryny (platforma/caddy/danaco-nexus-aplikacja.caddy, Z20–Z21 planu SEO)"},

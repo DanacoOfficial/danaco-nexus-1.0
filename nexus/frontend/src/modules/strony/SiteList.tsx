@@ -214,7 +214,7 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
 
   useEffect(() => {
     load();
-    // Limit publikacji planu (przy wyłączonej bramce serwer podaje limit null — nic nie widać).
+    // Limit publikacji planu (przy wyłączonej kontroli serwer podaje limit null — nic nie widać).
     sitesApi
       .publikacja()
       .then(setPublikacja)

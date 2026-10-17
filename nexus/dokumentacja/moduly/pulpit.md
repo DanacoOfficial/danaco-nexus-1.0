@@ -161,7 +161,7 @@ Dwie rzeczy, o które łatwo się potknąć:
 3. suma `<instalator>.sha256`.
 
 Certyfikat to plik sekretu, nie wartość w zmiennej: `NEXUS_PODPIS_PFX` (PKCS#12) i
-`NEXUS_PODPIS_HASLO_PLIK` (plik z hasłem, prawa 600, poza repozytorium). Bramka wydań
+`NEXUS_PODPIS_HASLO_PLIK` (plik z hasłem, prawa 600, poza repozytorium). Kontrola wydań
 (`deploy/wydania/klienci.sh`) szuka ich w katalogu sekretów produkcji
 `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/`: `podpis-authenticode.pfx` i
 `podpis-authenticode.haslo`; zmienne wskazane wprost mają pierwszeństwo. Znacznik czasu RFC 3161:
@@ -169,7 +169,7 @@ Certyfikat to plik sekretu, nie wartość w zmiennej: `NEXUS_PODPIS_PFX` (PKCS#1
 `osslsigncode verify` i kontrola, że katalog zabezpieczeń nagłówka PE nie jest pusty.
 
 Bez certyfikatu `buduj.sh` ostrzega („Brak certyfikatu podpisu (NEXUS_PODPIS_PFX)”) i buduje instalator bez
-podpisu (dozwolone, decyzja właściciela z 12.10.2026); bramka wydań dołącza go do wydania bez znacznika `podpisany`,
+podpisu (dozwolone, decyzja właściciela z 12.10.2026); kontrola wydań dołącza go do wydania bez znacznika `podpisany`,
 a `/pobierz` go serwuje. Z certyfikatem instalator i pliki PE z budowy są podpisane. `desktop/buduj.sh --bez-podpisu`
 wymusza budowę bez podpisu mimo certyfikatu (hak pomija wtedy pliki; zmienną `NEXUS_PODPIS_POMIN=1` ustawia sam
 skrypt). Hak pomija pliki także wtedy, gdy `NEXUS_PODPIS_PFX` jest puste. Bez `NEXUS_PODPIS_WYDAWCA` aplikacja nie

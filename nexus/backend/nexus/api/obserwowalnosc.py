@@ -1,6 +1,6 @@
 """Obserwowalność żądań API: identyfikator żądania w dzienniku, metryki HTTP i span żądania.
 
-Identyfikator żądania przychodzi od bramy w ``X-Request-ID`` (jeśli ma bezpieczną postać), a bez
+Identyfikator żądania przychodzi od serwera Caddy w ``X-Request-ID`` (jeśli ma bezpieczną postać), a bez
 niego powstaje tutaj; wraca w odpowiedzi i trafia do każdego wpisu dziennika żądania. Kontekst
 ``run_id`` i ``conversation_id`` dopisuje zależność ``kontekst_ze_sciezki`` po dopasowaniu trasy.
 """

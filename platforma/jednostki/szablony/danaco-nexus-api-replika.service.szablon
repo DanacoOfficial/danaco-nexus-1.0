@@ -22,7 +22,7 @@ Environment=PYTHONUNBUFFERED=1
 Environment=NEXUS_METRYKI_PORT=8967
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 # Replika działa na tym samym kodzie, bazie, Valkey i magazynie plików co pierwsza (8930); wspólny stan
-# (rejestr gniazd komputerów, limity strumieni, zdarzenia zadań) leży w Valkey i PostgreSQL, więc brama
+# (rejestr gniazd komputerów, limity strumieni, zdarzenia zadań) leży w Valkey i PostgreSQL, więc serwer Caddy
 # kieruje ruch do obu replik bez powinowactwa. Dla wspólnego widoku plików potrzebny jest magazyn S3
 # (NEXUS_STORAGE_BACKEND=s3) albo wspólny katalog plików na tej samej maszynie.
 ExecStart=@PRODUKCJA_VENV@/bin/python -m uvicorn nexus.api.app:app --host 127.0.0.1 --port 8931     --proxy-headers --forwarded-allow-ips 127.0.0.1 --timeout-keep-alive 75 --no-server-header

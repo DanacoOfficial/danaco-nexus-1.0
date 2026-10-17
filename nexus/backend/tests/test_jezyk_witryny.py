@@ -1,4 +1,4 @@
-"""Bramka języka tekstów witryny (``deploy/seo/jezyk_witryny.py``)."""
+"""Kontrola języka tekstów witryny (``deploy/seo/jezyk_witryny.py``)."""
 
 from __future__ import annotations
 

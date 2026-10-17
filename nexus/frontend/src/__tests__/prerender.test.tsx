@@ -204,7 +204,7 @@ describe("prerender: tekst i hydratacja", () => {
     const naglowki = [...dokument.querySelectorAll("main h2")].map((h2) => spacje(h2.textContent ?? ""));
     const tytuly = KOLEJNOSC_SEKCJI.map((sekcja) => sekcja.tytul);
     expect(naglowki.filter((tekst) => tytuly.includes(tekst))).toEqual(tytuly);
-    // Między sekcją 9 a 10 stoją prywatność, instalacja, zaufanie, cennik i pytania; brama zamyka stronę.
+    // Między sekcją 9 a 10 stoją prywatność, instalacja, zaufanie, cennik i pytania; wezwanie końcowe zamyka stronę.
     const kotwice = [...dokument.querySelectorAll("main section[id]")].map((sekcja) => sekcja.id);
     const ostatnie = kotwice.slice(kotwice.indexOf(KOLEJNOSC_SEKCJI[8].id));
     expect(ostatnie).toEqual([KOLEJNOSC_SEKCJI[8].id, "prywatnosc", "instalacja", "zaufanie", "cennik", "pytania", KOLEJNOSC_SEKCJI[9].id]);

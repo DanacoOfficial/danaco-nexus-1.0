@@ -4,7 +4,7 @@
 //   zaloz-konto <strona Nexusa> <aplikacja>  „Załóż konto” → Home z next → logowanie → powrót do aplikacji
 //   linki-aplikacji <aplikacja>              logowanie kontem testowym; ostatni wiersz: JSON jak w „strona”
 //
-// Dane: E2E_EMAIL, E2E_HASLO, opcjonalnie E2E_BASIC_UZYTKOWNIK i E2E_BASIC_HASLO (brama przedsionka).
+// Dane: E2E_EMAIL, E2E_HASLO, opcjonalnie E2E_BASIC_UZYTKOWNIK i E2E_BASIC_HASLO (hasło przedsionka).
 // Kroki to wiersze „OK …” albo „BŁĄD …”; kod 0 — wszystkie zielone. Konto testowe nie zostaje zalogowane.
 import { createRequire } from "node:module";
 

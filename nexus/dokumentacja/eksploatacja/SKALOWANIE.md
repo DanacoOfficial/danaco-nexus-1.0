@@ -2,14 +2,14 @@
 
 ## Cel
 
-Opis uruchamiania Nexusa na wielu replikach i procesach: druga replika API za bramą bez powinowactwa, procesy wydzielone
+Opis uruchamiania Nexusa na wielu replikach i procesach: druga replika API za serwerem Caddy bez powinowactwa, procesy wydzielone
 z API (mowa, indeksowanie, porządki), druga instancja procesu roboczego, pule połączeń, magazyn plików S3, pule sesji
 i wdrożenie kroczące. Dokument opisuje, co jest w kodzie i co robi administrator; decyzje architektoniczne stoją w
 [ARCHITEKTURA-DOCELOWA.md](../architektura/ARCHITEKTURA-DOCELOWA.md) (rozdz. 16).
 
 ## Kto korzysta
 
-Administrator serwera. Szablony jednostek, renderer, plik wartości i brama (Caddy) należą do platformy
+Administrator serwera. Szablony jednostek, renderer, plik wartości i serwer Caddy należą do platformy
 (`platforma/jednostki/szablony`), poza tym repozytorium — zmiany na serwerze wykonuje administrator,
 repozytorium ich nie wykonuje. Szablony procesów opisanych niżej są w gałęzi `brama-niezawodnosc` repozytorium
 platformy, nie w jego `main`: gałąź scala się tylko razem z instalacją na serwerze. Porty metryk 8960–8979 muszą
@@ -40,23 +40,23 @@ i indeksowania działają wyłącznie na produkcji.
 
 1. `deploy/nexus-cli.sh schemat --migruj` — doprowadza bazę do ostatniej rewizji (rewizja `0003` dodała priorytet, próby, zadania martwe, pulę rozmowy); rewizje są
    wyłącznie dodające, więc poprzednia wersja kodu działa na nowym schemacie.
-2. Zależności: `boto3` (magazyn S3) jest w `backend/pyproject.toml` i `uv.lock`; środowisko wydania buduje bramka.
+2. Zależności: `boto3` (magazyn S3) jest w `backend/pyproject.toml` i `uv.lock`; środowisko wydania buduje kontrola.
 3. Jednostki: wyrenderować i zainstalować szablony platformy (`platforma/jednostki/instaluj.sh`), potem uruchomić
    (`systemctl enable --now …`). Procesy `media`, powiadomień, porządków, mowy i indeksowania oraz timer alarmów są w
    `Wants=` celu `danaco-nexus.target`; `danaco-nexus-api-replika` i `danaco-nexus-worker-2` włącza się osobno i świadomie.
    Hak wydań odmawia promocji, gdy w systemie brak jednostek `media`, powiadomień (i na produkcji porządków) oraz
    timera alarmów.
 4. Plik wartości etapu: ustawić zmienne z rozdziału „Zmienne” dla tych procesów, które mają być czynne.
-5. Brama: dodać replikę do upstreamów (rozdział „Druga replika API”).
+5. Serwer Caddy: dodać replikę do upstreamów (rozdział „Druga replika API”).
 
 ## Druga replika API
 
 Jednostka `danaco-nexus-api-replika` uruchamia ten sam kod na `127.0.0.1:8931`. Wspólny stan leży w PostgreSQL i
 Valkey: zdarzenia zadań (strumień SSE wznawia się na dowolnej replice przez `Last-Event-ID`), rejestr gniazd komputerów
 Nexus Desktop (dzierżawa `nexus:pc:socket:<urządzenie>`), limit strumieni na konto i limity planu. Punkt
-`GET /api/ready` (PostgreSQL i Valkey) służy bramie do wyłączania repliki z rotacji.
+`GET /api/ready` (PostgreSQL i Valkey) służy serwerowi Caddy do wyłączania repliki z rotacji.
 
-Brama bez powinowactwa — fragment do wspólnych definicji Caddy (obok `danaco-nexus-aplikacja-proxy`), użycie
+Serwer Caddy bez powinowactwa — fragment do wspólnych definicji Caddy (obok `danaco-nexus-aplikacja-proxy`), użycie
 `import danaco-nexus-aplikacja-repliki 127.0.0.1:8930 127.0.0.1:8931` w witrynie `app.`:
 
 ```
@@ -100,7 +100,7 @@ wznawia je przez `Last-Event-ID` na drugiej replice. Liczbę replik trzeba poda�
 Poza rejestrem gniazd i limitami część stanu zostaje w pamięci procesu i wymaga, by ruch trafiał do jednej repliki:
 sesje terminala modułu Kod (`modules/terminal.py`), podgląd przeglądarki na żywo (`modules/przegladarka_na_zywo.py`),
 widzowie podglądu studia (`modules/studio_podglad.py`), liczniki uruchomień modułu Kod (`modules/kod.py`) oraz pamięć
-podręczna sum instalatorów. Dlatego fragment bramki kieruje te ścieżki do pierwszej repliki. W procesie roboczym w pamięci
+podręczna sum instalatorów. Dlatego fragment konfiguracji Caddy kieruje te ścieżki do pierwszej repliki. W procesie roboczym w pamięci
 leżą przerwy kont Claude (`agent/konta.py`) — druga instancja odkrywa limit konta osobno.
 
 ## Druga instancja procesu roboczego

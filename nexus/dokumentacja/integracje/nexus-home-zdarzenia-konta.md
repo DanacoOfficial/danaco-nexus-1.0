@@ -28,7 +28,7 @@ nie woła.
 
 `POST /api/wewnetrzne/zdarzenia-konta`, pętla zwrotna, nagłówek `X-Nexus-Sekret` z osobnym sekretem
 zdarzeń konta z pliku `NEXUS_HOME_ZDARZENIA_SEKRET_FILE` (ADR-0011 Home: sekret na aplikację, plik Home
-`sekrety/zdarzenia-nexus`; inny niż `X-Nexus-Home-Sekret` punktów rodzin i organizacji, który tu nie wystarcza; brama
+`sekrety/zdarzenia-nexus`; inny niż `X-Nexus-Home-Sekret` punktów rodzin i organizacji, który tu nie wystarcza; serwer Caddy
 publiczna odpowiada 404 na `/api/wewnetrzne`). Treść (`ZdarzenieKonta`): `id` (UUID, ten sam przy każdej próbie),
 `zdarzenie`, `sub`, `czas`, a przy `dane_ponad_plan_do_usuniecia` także `plan_docelowy` i `limity` (`przestrzen_mb`,
 `zadania_rownolegle`; resztę pól Nexus ignoruje).
