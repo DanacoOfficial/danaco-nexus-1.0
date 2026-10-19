@@ -217,9 +217,7 @@ def _srodowisko_occ(programy: Path | None = None, **parametry: str) -> dict[str,
     return srodowisko
 
 
-@pytest.mark.skipif(
-    _biezace_konto() == "danaco-nexus", reason="konto usługi uruchomiłoby prawdziwy occ"
-)
+@pytest.mark.skipif(_biezace_konto() == "danaco-nexus", reason="konto usługi uruchomiłoby prawdziwy occ")
 def test_occ_bez_parametrow_przechodzi_na_konto_danaco_nexus(tmp_path: Path) -> None:
     """Bez parametrów: z innego konta sudo na konto usług danaco-nexus, bez dodatkowego env."""
     programy, zapis = _atrapa_sudo(tmp_path)
