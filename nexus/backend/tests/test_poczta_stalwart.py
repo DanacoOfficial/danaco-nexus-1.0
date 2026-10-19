@@ -105,10 +105,27 @@ def test_skrzynki_systemowe_w_obu_domenach_i_administrator() -> None:
     assert konta_koncowe == nazwy
 
 
-def test_klucze_dkim_poza_planem_beda_pod_plaszczyzna_sterowania() -> None:
-    """MS-021: klucze r202609/e202609 zostają w Stalwarcie, a rotację prowadzi płaszczyzna sterowania."""
+def test_podpis_dkim_obu_domen_kluczami_z_katalogu_sekretow() -> None:
+    """Klucze r202609/e202609 w planie jako pliki z /etc/danaco/secrets (19.10.2026).
+
+    Dawniej (MS-021) plan pomijał DkimSignature, a obiekty z 28.09 wskazywały dawny katalog kluczy:
+    Stalwart nie mógł ich odczytać i wysyłał pocztę bez podpisu. Rotację nadal prowadzi płaszczyzna
+    sterowania; nowy selektor trzeba dopisać do środowiska hosta (README, wiersz 5).
+    """
+    katalog = "/etc/danaco/secrets/danaco-mail/dkim"
+    oczekiwane = {
+        (f"#dom-{domena.replace('.', '-')}", selektor, typ, f"{katalog}/{domena}/{selektor}.key")
+        for domena in ("danaco-nexus.pl", "nexus.mail.pl")
+        for selektor, typ in (("r202609", "Dkim1RsaSha256"), ("e202609", "Dkim1Ed25519Sha256"))
+    }
     for plan in (PLAN, PLAN_START):
-        assert "DkimSignature" not in {op["object"] for op in plan_py.wczytaj(plan)}
+        op = _operacja("DkimSignature", plan)
+        assert op["@type"] == "upsert" and op["matchOn"] == ["selector", "domainId"]
+        klucze = op["value"].values()
+        assert {k["stage"] for k in klucze} == {"active"}
+        assert {k["privateKey"]["@type"] for k in klucze} == {"File"}
+        wpisy = {(k["domainId"], k["selector"], k["@type"], k["privateKey"]["filePath"]) for k in klucze}
+        assert wpisy == oczekiwane
 
 
 @pytest.mark.parametrize("plan", [PLAN, PLAN_START])
