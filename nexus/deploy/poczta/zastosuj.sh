@@ -222,7 +222,7 @@ logowanie_curl() { # konfiguracja logowania dla curl -K (klucz API albo hasło a
 		return 1
 	fi
 }
-if config_curl=$(logowania_curl) && curl -fsSL --compressed --max-time 10 -o "$TMP/schemat.json" \
+if config_curl=$(logowanie_curl) && curl -fsSL --compressed --max-time 10 -o "$TMP/schemat.json" \
 	-K <(printf '%s\n' "$config_curl") "$API/api/schema" 2>/dev/null; then
 	plan_py sprawdz --schemat "$TMP/schemat.json" "$PLAN" | sed 's/^/   zgodność ze schematem serwera: /'
 else
