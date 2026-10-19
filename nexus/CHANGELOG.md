@@ -5,6 +5,68 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Rejestr commitów katalogu nexus/ (06–17.10.2026)
+
+Wpisy rejestru `danaco-changelog` (data, opis commita, autoryzacja, skrót commita), który 17.10.2026 nadpisał ten
+plik; dopisane przy przywróceniu pełnego dziennika 19.10.2026.
+
+- 2026-10-17 · Grafiki marki Nexus: „okno” zamiast dawnej nazwy w nazwach plików tła, key visuali i zrzutów (decyzja Danaco Official 17.10.2026) · Autoryzował: BRAK AUTORYZACJI · `acfdf713b`
+- 2026-10-17 · Bez słowa „pośrednik” (decyzja Danaco Official 17.10.2026): monorepo bez katalogów komponentów · Autoryzował: BRAK AUTORYZACJI · `5714565cf`
+- 2026-10-17 · Kontrola jakości zamiast „bramki” (decyzja Danaco Official 17.10.2026): monorepo bez katalogów komponentów · Autoryzował: BRAK AUTORYZACJI · `7f31b0e6a`
+- 2026-10-17 · Katalog kont danaco-user -> danaco-users (oba serwery) · Autoryzował: Danaco Official (17.10.2026, przekazane przez sesję kluczy SSH) · `edfacfe56`
+- 2026-10-17 · Nazwy kont 17.10.2026 (danaco-nexus) · Autoryzował: Danaco Official (17.10.2026, tabela konta-nazwy-docelowe-2026-10-17.md, przekazane przez sesję kont usługowych) · `a8b06f1d8`
+- 2026-10-16 · Okno nexusa: domyślne konto usług danaco-nexus-agent w skryptach wdrożeń i wartościach jednostek · Autoryzował: Danaco Official (17.10.2026, „No to działaj … wszystko zatwierdzone”) · `937f817dd`
+- 2026-10-16 · Okno nexusa: konto danaco-nexus -> danaco-nexus-agent (UID 999), rola bazy Nexusa 1.0 razem z kontem · Autoryzował: Danaco Official (16.10.2026, „Przygotuj okno nexusa: zmiana nazwy roli bazy danaco-nexus na danaco-nexus-agent razem z kontem”) · `ac76e29be`
+- 2026-10-14 · O43: katalog danaco-server-config w komunikacie wydania (dawniej danaco-serwer-config) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `34e8f5aa6`
+- 2026-10-14 · Nexus: test adresu bazy w granicy długości wiersza (ruff E501, po fdbe0d5f5) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `fdd88769d`
+- 2026-10-14 · Drugi katalog gniazd bazy Nexusa 1.0: /run/danaco-nexus-sockets/nexus-1.0 (dawniej /run/danaco-nexus-gniazda, decyzja D03) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `fdbe0d5f5`
+- 2026-10-14 · Nexus: test jednostek poczty w granicy długości wiersza (ruff E501) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `3f07325b9`
+- 2026-10-14 · Nexus: jednostki poczty danaco-mail-cert i danaco-mail-logs-cleanup (dawniej danaco-poczta-cert, danaco-poczta-logi) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `d039c5e4e`
+- 2026-10-14 · Nexus 1.0: jednostki danaco-nexus-cleanup i danaco-nexus-notify (dawniej porzadki, powiadomienia) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `06aef0271`
+- 2026-10-14 · Nexus: jawne wpisy .gitignore zasobów marki przeniesionych ze starego klonu (F9a) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `1840fc5ea`
+- 2026-10-14 · G13: podpolecenie `command` programu Code CLI serwera zamiast `polecenie` (adapter miejsca, testy, opisy) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `480e76be1`
+- 2026-10-14 · Nexus: nazwy plików sekretów etapów po P10.2 w testach E2E, kontroli konfiguracji i ścieżkach domyślnych (G9) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a6585df74`
+- 2026-10-14 · Scalenie: nexus-testy drugiego wykonawcy (stan bbdce9af: nexus-testy eb3b8f45 + 88b93814 + bbdce9af) do main przed oknem G9 · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `1d29ac50c`
+- 2026-10-14 · Nexus: wyjątek LanguageTool dla subdomeny app.danaco-nexus.pl w tekstach witryny · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `344000d70`
+- 2026-10-14 · Nexus: krok „sekrety” bramki uwzględnia wyjątki gitleaks całego monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `fae5b6f71`
+- 2026-10-14 · Nexus: pule studia projektowego design-studio-{graphics,3d,video} (G9, regulamin danaco-nexus 21.2) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `ea0376d82`
+- 2026-10-14 · Nexus: test poczty na telefonie z atrapą stanu skrzynek konta · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bbdce9af4`
+- 2026-10-14 · G2: README narzędzi agenta nexus/backend/nexus/tools (bez przenoszenia) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `62b8445de`
+- 2026-10-14 · Nexus: media marki w kopii do budowy szukane w podkatalogu aplikacji monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `88b938142`
+- 2026-10-14 · Nexus: plik środowiska etapu według układu (nexus_env_etapu) w nexus-cli i przedsionek-zaloz · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `6a2708205`
+- 2026-10-14 · Platforma: szablony jednostek procesów Nexusa (media, powiadomienia, porządki, alarmy) w main · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `df798089a`
+- 2026-10-14 · Nexus: test bramki klientów z atrapą budowy pulpitu · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bc3c34a4b`
+- 2026-10-14 · Nexus: piaskownica ukrywa pamięci kont pod nową nazwą katalogu (accounts) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a838e4f97`
+- 2026-10-14 · Nexus: test limitów poczty zgodny z planem bez dławików (dokończenie przeniesienia 4f0f3b6a) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `6da9d85f0`
+- 2026-10-14 · Nexus: nazwy plików sekretów etapów zgodne z P10.2 w skryptach deploy i testach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `03509875d`
+- 2026-10-14 · Nexus: nazwy kont modelu account-N spójnie w testach kont i opisach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `091d5faf7`
+- 2026-10-14 · test: testy zgodne z kodem i platformą po rundach 4–6 oraz zmianie nazw · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `740679072`
+- 2026-10-14 · refactor(deploy): nazwy jednostek i plików bramy zgodne z platformą (staging, cloud, mail-server) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `d26e52298`
+- 2026-10-14 · Nexus: testy zbierane tak samo w każdym procesie pytest-xdist; ruff czysty · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `c3f08c522`
+- 2026-10-14 · Nexus: krok „sekrety” bramki uwzględnia wyjątki gitleaks całego monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `96c4acb43`
+- 2026-10-14 · P11.15 C3: klienci.sh i testy wydań Nexusa na monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `745dbc99a`
+- 2026-10-14 · P11.15 C3: skrypty wydań na monorepo (bez siblingów i git subtree pull) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `d39142b8f`
+- 2026-10-14 · P11.15: zmiany robocze P10.2 z siblingów i drzewa main (nazwy plików sekretów EN, konto danaco-mail) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `f6b6879e3`
+- 2026-10-14 · P11.15: scalenie siblinga nexus (main 576c09d1, P9 W1: gniazdo brokera maszyn) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `1865263e3`
+- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu current w kodzie układu (nexus/uklad.py, deploy/uklad.sh, nexus-home-cli.sh, zapisz-poczte.sh) i testach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a8ebab91a`
+- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu programu app → current (mapa p11-c/mapa-app-current-nexus.tsv: 52 wiersze, 23 pliki; wydania/uklad.sh nazwa_dowiazania) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bec20bc21`
+- 2026-10-14 · P11.15: nazwy W-I nałożone na treść siblingów (mapa p11-c/mapa-w-i-nexus-1.0.tsv: 47 wierszy, 29 plików) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `e6aee33a8`
+- 2026-10-14 · P11.15: scalenie repozytorium samodzielnego nexus (f4598936) do katalogu nexus/ · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bf96bf338`
+- 2026-10-13 · Zmiana nazw (W-I, E11d): nazwy plikow sekretow bramy staging w Caddy, instalacji i dokumentacji · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `0b70e1adc`
+- 2026-10-13 · Zmiana nazw (W-I, E11d): jednostki chmury i stagingu — szablony, skrypty, testy, Caddy i dokumentacja · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `4d3e08616`
+- 2026-10-13 · Zmiana nazw (W-I, E11c): danaco-poczta.service na danaco-mail-server.service w jednostce, skryptach, testach i dokumentacji poczty · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `921ab1e1e`
+- 2026-10-11 · Nexus 1.0: instalatory, jednostki poczty, plan Stalwarta, wzory env i testy wskazują /etc/danaco/secrets wprost, polecenie właściciela 11.10 · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `8e1197eaa`
+- 2026-10-10 · Wydanie nexus 2026-10-10_2358_nr-11 na produkcji (88ea824045eb) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `0e524e382`
+- 2026-10-10 · Nexus: wydanie 2026-10-10_2338_nr-10 (subtree pull e8d991e6) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `f96861bd6`
+- 2026-10-10 · Ścieżki po przeprowadzce: wartości domyślne skryptów, montowanie /danaco-nexus i dokumentacja na układzie /danaco-nexus · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `89cad7fa0`
+- 2026-10-07 · Usunięcie kopii witryny z 28.09 z drzewa nexus · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `27a9d42a7`
+- 2026-10-07 · Wydanie nexus 2026-10-07_0922_nr-8 na produkcji (5074e812286a) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `eef03a1a0`
+- 2026-10-07 · Wydanie nexus 2026-10-07_0533_nr-6 na produkcji (3540fc4aeadc) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `06790c292`
+- 2026-10-07 · Subtree nexus: agregaty SEO zgodne z serwerem · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `342fb3ecc`
+- 2026-10-07 · Subtree nexus: porządki po przeprowadzce · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `3425a7a90`
+- 2026-10-07 · Nexus: wydanie 2026-10-07_0208_nr-5 · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `94fd80c27`
+- 2026-10-06 · Nexus do nexus/ z pełną historią · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `00a941431`
+
 ### Nazwy pul studia projektowego (14.10.2026)
 
 - **Narzędzie `srodowisko`:** strefa studia nazywa się `design-studio` (dawniej `studio-projektowe`); strefy
