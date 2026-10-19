@@ -16,8 +16,9 @@
 #   (domyślnie HEAD) albo w indeksie (--indeks; z --zmienione tylko komponenty zmienione w indeksie
 #   względem HEAD — hak pre-commit). Kod 0 zgodne, 1 rozjazd, 2 błąd (np. brak repozytorium wewnętrznego).
 #   Nazwy spoza komponenty.tsv są pomijane (kod 0), żeby skrypty wydań mogły pytać o każdą aplikację.
-# zainstaluj-haki: pre-commit monorepo (odrzuca ręczne zmiany katalogów komponentów) i post-commit
-#   repozytoriów wewnętrznych (przypomina o eksporcie) — kopie plików z tego katalogu.
+# zainstaluj-haki: pre-commit monorepo (odrzuca ręczne zmiany katalogów komponentów), pre-push monorepo
+#   (tools/git-hooks/pre-push: ochrona main, gitleaks, ruff) i post-commit repozytoriów wewnętrznych
+#   (przypomina o eksporcie) — kopie plików do wspólnego katalogu haków git.
 #
 # Kody: 0 sukces/zgodne, 1 rozjazd albo odmowa, 2 zły argument lub brak repozytorium.
 
@@ -27,6 +28,7 @@ export LC_ALL=C.UTF-8
 NARZEDZIE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 KONFIGURACJA="${SYNC_WEWNETRZNE_KONFIGURACJA:-$NARZEDZIE/komponenty.tsv}"
 ZNACZNIK="Sync-wewnetrzne"
+HAK_PRE_PUSH="$NARZEDZIE/../git-hooks/pre-push"
 
 blad() { echo "sync-wewnetrzne: $*" >&2; }
 
@@ -180,6 +182,9 @@ polecenie_zainstaluj_haki() {
   haki="$(git -C "$GLOWNE" rev-parse --path-format=absolute --git-common-dir)/hooks"
   install -m 0755 "$NARZEDZIE/hak-pre-commit-monorepo" "$haki/pre-commit"
   echo "monorepo: $haki/pre-commit"
+  [ -f "$HAK_PRE_PUSH" ] || { blad "brak haka pre-push ($HAK_PRE_PUSH)"; exit 2; }
+  install -m 0755 "$HAK_PRE_PUSH" "$haki/pre-push"
+  echo "monorepo: $haki/pre-push"
   for i in "${!K_NAZWA[@]}"; do
     r="$(repo_wewnetrzne "$i")"
     [ -e "$r/.git" ] || { echo "${K_NAZWA[$i]}: brak $r — pomijam"; continue; }
@@ -192,7 +197,7 @@ polecenie_zainstaluj_haki() {
 polecenie="${1:-}"
 [ $# -eq 0 ] || shift
 case "$polecenie" in
-  -h | --help | '') sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; [ -n "$polecenie" ] || exit 2 ;;
+  -h | --help | '') sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; [ -n "$polecenie" ] || exit 2 ;;
   lista) wczytaj_konfiguracje; polecenie_lista ;;
   sprawdz) wczytaj_konfiguracje; polecenie_sprawdz "$@" ;;
   eksportuj) wczytaj_konfiguracje; polecenie_eksportuj "$@" ;;

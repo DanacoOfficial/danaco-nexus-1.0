@@ -1,9 +1,10 @@
 """Umowa skrzynek: trasa usługowa Nexus Mail wołana przez Home oraz stan obecny na serwerze Stalwart.
 
-Strony umowy sprawdzamy w ich źródłach: Nexus (``backend/nexus/skrzynki``, do wycofania decyzją 34) i Nexus Mail
-(płaszczyzna sterowania, pakiet ``stalwart-client`` oraz konfiguracja etapu). Katalogi repozytoriów: ``NEXUS_KOD``
-i ``NEXUS_MAIL_KOD``; domyślnie repozytoria główne obu aplikacji (kod ze zmian jeszcze niescalonych wskazać drzewem
-roboczym). Testy strony Nexusa pomijają się, gdy moduł skrzynek został usunięty. Testy czytają źródła, nie uruchamiają aplikacji.
+Strony umowy sprawdzamy w ich źródłach: Nexus (``backend/nexus/skrzynki``, do wycofania decyzją 34) i Nexus
+Mail (płaszczyzna sterowania, pakiet ``stalwart-client`` oraz konfiguracja etapu). Katalogi komponentów:
+``NEXUS_KOD`` i ``NEXUS_MAIL_KOD`` (opcjonalne nadpisania); domyślnie ``nexus/`` i ``nexus-mail/`` z korzenia
+monorepo. Testy strony Nexusa pomijają się, gdy moduł skrzynek został usunięty. Testy czytają źródła, nie
+uruchamiają aplikacji.
 """
 
 from __future__ import annotations
@@ -18,14 +19,13 @@ import yaml
 from openapi_spec_validator import validate
 
 SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
-KORZEN = (
-    Path(os.environ.get("NEXUS_PROJEKT", "/danaco-nexus/danaco-projects/danaco-nexus-1.0")) / "repositories"
-)
+#: Korzeń monorepo (umowy/<umowa>/testy/<plik> -> korzeń); nadpisania: NEXUS_*_KOD.
+KORZEN = Path(__file__).resolve().parents[3]
 NEXUS = Path(os.environ.get("NEXUS_KOD", KORZEN / "nexus")) / "backend/nexus/skrzynki"
 MAIL = Path(os.environ.get("NEXUS_MAIL_KOD", KORZEN / "nexus-mail"))
 METODY = ("get", "post", "put", "patch", "delete")
-#: Moduł skrzynek Nexusa znika z repozytorium Nexusa (decyzje 33, 34); testy jego strony działają, dopóki jest w pełni
-#: (rejestr nazw `adresy.py` to ostatni plik, który zniknie razem z regułami nazw Nexusa).
+#: Moduł skrzynek Nexusa znika z repozytorium Nexusa (decyzje 33, 34); testy jego strony działają, dopóki
+#: jest w pełni (rejestr nazw `adresy.py` to ostatni plik, który zniknie razem z regułami nazw Nexusa).
 BEZ_MODULU_NEXUSA = pytest.mark.skipif(
     not (NEXUS / "adresy.py").is_file(),
     reason="moduł skrzynek Nexusa wycofany decyzją 34 (skrzynki zakłada Home przez Nexus Mail)",
@@ -44,7 +44,7 @@ def specyfikacja() -> dict[str, Any]:
 
 
 def _obiekty_z_tabeli(opis: str, kolumna: int) -> set[str]:
-    """Obiekty ``x:...`` z tabeli w opisie operacji, którym w danej kolumnie (2 - Nexus, 3 - Nexus Mail) odpowiada „tak”."""
+    """Obiekty ``x:...`` z tabeli w opisie operacji z „tak” w danej kolumnie (2 - Nexus, 3 - Nexus Mail)."""
     wynik: set[str] = set()
     for wiersz in opis.splitlines():
         komorki = [komorka.strip() for komorka in wiersz.strip().strip("|").split("|")]
@@ -115,7 +115,8 @@ def test_reguly_nazw_i_limity_z_tabeli_zgodne_z_kodem() -> None:
     assert "MIN_LOCAL_PART = 3" in polityka and "MAX_LOCAL_PART = 40" in polityka
     konfiguracja = _zrodlo(MAIL / "serwer/apps/control-plane/src/config.ts")
     # Decyzja 37: bez limitu liczby skrzynek na osobę i bez limitu miejsca zależnego od planu.
-    assert "SELF_SERVICE_MAX_MAILBOXES" not in konfiguracja and "NEW_ACCOUNT_MAX_MAILBOXES" not in konfiguracja
+    assert "SELF_SERVICE_MAX_MAILBOXES" not in konfiguracja
+    assert "NEW_ACCOUNT_MAX_MAILBOXES" not in konfiguracja
     assert "15 * 1024 ** 3" not in konfiguracja
     assert "ADDRESS_GRACE_DAYS: z.coerce.number().int().min(0).default(365)" in konfiguracja
     nexus = _zrodlo(NEXUS / "konfiguracja.py")
@@ -179,18 +180,17 @@ def test_trasy_usuniecia_konta_i_sprawdzenia_nazwy_zgodne_z_decyzjami_35_43_44(
 
 
 def test_trasy_uslugowe_mail_istnieja_w_kodzie_tylko_gdy_umowa_je_opisuje() -> None:
-    """Kod Nexus Mail (`NEXUS_MAIL_KOD`; gałąź `realizacja-2-mail-serwer`) ma kontrolery zgodne z umową."""
+    """Kod Nexus Mail (`nexus-mail/`, nadpisanie `NEXUS_MAIL_KOD`) ma kontrolery zgodne z umową."""
     kontroler = MAIL / "serwer/apps/control-plane/src/service-accounts/service-accounts.controller.ts"
     if not kontroler.is_file():
-        pytest.skip("kod Nexus Mail bez tras usługowych: wskaż drzewo gałęzi realizacja-2-mail-serwer w NEXUS_MAIL_KOD")
+        pytest.skip("kod Nexus Mail bez tras usługowych: sprawdź katalog nexus-mail/ albo NEXUS_MAIL_KOD")
     zrodlo = kontroler.read_text(encoding="utf-8")
     assert "@Controller('v1/service/accounts')" in zrodlo and "@Post(':sub/mailbox')" in zrodlo
     assert "@Delete(':sub')" in zrodlo and "@HttpCode(204)" in zrodlo
     assert "@Controller('v1/service/addresses')" in zrodlo and "@Get(':nazwa')" in zrodlo
     assert "@Controller('wewnetrzne/zdarzenia-konta')" in zrodlo
-    assert "409, 'legal-hold'" in (MAIL / "serwer/apps/control-plane/src/mailboxes/account-purge.service.ts").read_text(
-        encoding="utf-8"
-    )
+    usuwanie = MAIL / "serwer/apps/control-plane/src/mailboxes/account-purge.service.ts"
+    assert "409, 'legal-hold'" in usuwanie.read_text(encoding="utf-8")
     assert "ADDRESS_GRACE_DAYS: z.coerce.number().int().min(0).default(365)" in (
         MAIL / "serwer/apps/control-plane/src/config.ts"
     ).read_text(encoding="utf-8")

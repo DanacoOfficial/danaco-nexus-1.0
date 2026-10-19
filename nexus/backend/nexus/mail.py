@@ -43,6 +43,8 @@ from nexus.config import Settings
 from nexus.db import ADMIN_OWNER
 
 MAX_LIST = 200
+#: Ile najnowszych trafień sprawdzamy po stronie klienta, gdy nadawcy nie da się przekazać serwerowi.
+MAX_FILTR_NADAWCY = 1000
 MAX_TEXT = 200_000
 MAX_HTML = 1_500_000
 HEADER_FIELDS = "FROM TO CC SUBJECT DATE MESSAGE-ID CONTENT-TYPE"
@@ -317,6 +319,43 @@ def _unquote(value: bytes) -> str:
     if len(text) >= 2 and text[0] == '"' and text[-1] == '"':
         text = re.sub(r"\\(.)", r"\1", text[1:-1])
     return text
+
+
+def kryteria_wyszukiwania(
+    kryteria: list[str], text: str, sender: str, utf8: bool
+) -> tuple[list[str], str | None, str]:
+    """Kryteria IMAP SEARCH dla frazy i nadawcy: ``(kryteria, literał, nadawca_po_stronie_klienta)``.
+
+    Nadawca spoza ASCII bez ``UTF8=ACCEPT`` nie może iść jako zwykły łańcuch, a ``_search`` przekazuje
+    serwerowi najwyżej jeden literał (ostatni argument polecenia). Bez frazy tym literałem jest więc
+    ``FROM`` (z ``CHARSET UTF-8``); z frazą literał zajmuje ``TEXT``, a nadawcę filtruje klient.
+    Fraza nigdy nie jest sklejana z nadawcą: ``TEXT`` dopasowuje całą frazę jako ciągły ciąg.
+    """
+    wynik = list(kryteria)
+    literal: str | None = None
+    nadawca_klienta = ""
+    if sender:
+        if sender.isascii() or utf8:
+            wynik += ["FROM", quote_imap(sender)]
+        elif text:
+            nadawca_klienta = sender
+        else:
+            wynik.append("FROM")
+            literal = sender
+    if text:
+        wynik.append("TEXT")
+        literal = text
+    return wynik, literal, nadawca_klienta
+
+
+def filtruj_nadawce(messages: list[dict[str, Any]], sender: str) -> list[dict[str, Any]]:
+    """Wiadomości, których nagłówek From (nazwa lub adres, bez rozróżniania wielkości liter) zawiera frazę."""
+    wzorzec = sender.casefold()
+    return [
+        message
+        for message in messages
+        if any(wzorzec in f"{adres['name']} {adres['email']}".casefold() for adres in message["from"])
+    ]
 
 
 def _address_list(value: Any) -> list[dict[str, str]]:
@@ -770,14 +809,17 @@ class MailClient:
     ) -> dict[str, Any]:
         """Najnowsze wiadomości folderu (stronicowanie: ``before_uid``)."""
         self._select(folder)
-        uids = self._search(["UNSEEN"] if unread_only else ["ALL"])
+        wszystkie = self._search(["UNSEEN"] if unread_only else ["ALL"])
+        # ``total`` to rozmiar całej listy (przed kursorem ``before_uid``): interfejs odejmuje od niego
+        # liczbę już załadowanych wiadomości, więc przy doładowaniu kolejnej strony nie może maleć.
+        uids = wszystkie
         if before_uid is not None:
-            uids = [uid for uid in uids if uid < before_uid]
+            uids = [uid for uid in wszystkie if uid < before_uid]
         limit = max(1, min(limit, MAX_LIST))
         page = uids[-limit:]
         return {
             "folder": folder,
-            "total": len(uids),
+            "total": len(wszystkie),
             "messages": self._headers(page),
             "more": len(uids) > len(page),
         }
@@ -801,17 +843,24 @@ class MailClient:
             criteria += ["SINCE", imap_date(since)]
         if before:
             criteria += ["BEFORE", imap_date(before)]
-        if sender:
-            if sender.isascii() or self.utf8:
-                criteria += ["FROM", quote_imap(sender)]
-            else:
-                text = f"{sender} {text}".strip()
-        literal = None
-        if text:
-            criteria.append("TEXT")
-            literal = text
+        criteria, literal, nadawca_klienta = kryteria_wyszukiwania(criteria, text, sender, self.utf8)
         uids = self._search(criteria or ["ALL"], literal)
         limit = max(1, min(limit, MAX_LIST))
+        if nadawca_klienta:
+            # Serwer bez UTF8=ACCEPT przyjmuje tylko jeden literał, a ten zajmuje fraza TEXT:
+            # nadawcę spoza ASCII sprawdzamy po stronie klienta, na pobranych nagłówkach From.
+            dopasowane: list[dict[str, Any]] = []
+            kandydaci = uids[-MAX_FILTR_NADAWCY:]
+            for start in range(len(kandydaci), 0, -MAX_LIST):
+                paczka = kandydaci[max(0, start - MAX_LIST) : start]
+                dopasowane += filtruj_nadawce(self._headers(paczka), nadawca_klienta)
+            dopasowane.sort(key=lambda item: item["uid"], reverse=True)
+            return {
+                "folder": folder,
+                "total": len(dopasowane),
+                "messages": dopasowane[:limit],
+                "more": len(dopasowane) > limit,
+            }
         return {
             "folder": folder,
             "total": len(uids),

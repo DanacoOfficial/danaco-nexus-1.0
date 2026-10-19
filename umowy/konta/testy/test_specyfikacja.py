@@ -10,7 +10,8 @@ import pytest
 from nexus_home.oidc.klienci import APLIKACJE, KLIENCI, ZAKRESY, ZASOBY
 from openapi_spec_validator import validate
 
-KORZEN = Path(os.environ.get("NEXUS_PROJEKT", "/danaco-nexus/danaco-projects/danaco-nexus-1.0")) / "repositories"
+#: Korzeń monorepo (umowy/konta/testy/<plik> -> korzeń); nadpisanie ścieżki Home: NEXUS_HOME_KOD.
+KORZEN = Path(__file__).resolve().parents[3]
 METODY = ("get", "post", "put", "patch", "delete")
 
 
@@ -42,7 +43,8 @@ def test_kazda_operacja_ma_stan_wdrozenia_i_unikalny_identyfikator(specyfikacja:
     for sciezka, metoda, opis in operacje:
         assert opis["x-stan"] in ("zaimplementowane", "zaproponowane"), (sciezka, metoda)
         if sciezka == "/saml/{organizacja}/acs":
-            assert opis["x-stan"] == "zaproponowane", "odbiór SAML czeka na zatwierdzoną bibliotekę podpisu XML"
+            powod = "odbiór SAML czeka na zatwierdzoną bibliotekę podpisu XML"
+            assert opis["x-stan"] == "zaproponowane", powod
 
 
 def test_stale_home_zgadzaja_sie_z_umowa(specyfikacja: dict[str, Any]) -> None:
@@ -55,12 +57,16 @@ def test_stale_home_zgadzaja_sie_z_umowa(specyfikacja: dict[str, Any]) -> None:
 
 def test_plany_i_uslugi_zgadzaja_sie_z_katalogiem_home(specyfikacja: dict[str, Any]) -> None:
     from nexus_home.oidc.roszczenia import PLANY_UPRAWNIAJACE
-    from nexus_home.platnosci.plany import KATALOG_WG_KODU, USLUGA_AGENT
+    from nexus_home.platnosci.plany import KATALOG_WG_KODU, KOD_DLA_APLIKACJI, USLUGA_AGENT
 
     schematy = specyfikacja["components"]["schemas"]
-    assert set(schematy["KodPlanu"]["enum"]) == set(KATALOG_WG_KODU)
+    # Wewnętrzne plany ręczne (np. pro_goscinny) aplikacje widzą pod kodem z KOD_DLA_APLIKACJI,
+    # więc nie są w umowie.
+    plany_umowy = set(KATALOG_WG_KODU) - set(KOD_DLA_APLIKACJI)
+    assert set(schematy["KodPlanu"]["enum"]) == plany_umowy
     assert schematy["Usluga"]["enum"] == [USLUGA_AGENT]
-    assert set(schematy["KrotnoscAgenta"]["enum"]) == {p.krotnosc_agenta for p in KATALOG_WG_KODU.values()}
+    krotnosci = {p.krotnosc_agenta for kod, p in KATALOG_WG_KODU.items() if kod not in KOD_DLA_APLIKACJI}
+    assert set(schematy["KrotnoscAgenta"]["enum"]) == krotnosci
     nexus_plan = schematy["PolaKonta"]["properties"]["nexus_plan"]["enum"]
     assert set(nexus_plan) - {None} == PLANY_UPRAWNIAJACE
 
@@ -101,12 +107,14 @@ def test_zdarzenia_konta_maja_nazwy_i_pola_z_decyzji_35_i_36(specyfikacja: dict[
 
 def test_rejestracja_wymaga_adresu_w_domenie_poczty_i_wyboru_planu(specyfikacja: dict[str, Any]) -> None:
     rejestracja = specyfikacja["components"]["schemas"]["RejestracjaKonta"]
-    # Kod Home: wymagane hasło i zgoda; adres jako `adres`, `nazwa` albo dawne `email`; `name` i `plan` opcjonalne.
+    # Kod Home: wymagane hasło i zgoda; adres jako `adres`, `nazwa` albo dawne `email`;
+    # `name` i `plan` opcjonalne.
     assert set(rejestracja["required"]) == {"password", "zgoda"}
-    assert {"adres", "nazwa", "email", "name", "plan", "okres", "captchaToken", "captcha", "email_kontaktowy", "next"} <= set(
-        rejestracja["properties"]
-    )
-    assert {tuple(wariant["required"]) for wariant in rejestracja["anyOf"]} == {("adres",), ("nazwa",), ("email",)}
+    pola = {"adres", "nazwa", "email", "name", "plan", "okres", "captchaToken", "captcha"}
+    pola |= {"email_kontaktowy", "next"}
+    assert pola <= set(rejestracja["properties"])
+    warianty = {tuple(wariant["required"]) for wariant in rejestracja["anyOf"]}
+    assert warianty == {("adres",), ("nazwa",), ("email",)}
     assert rejestracja["properties"]["adres"]["pattern"] == "@nexus\\.mail\\.pl$"
     assert "enum" not in rejestracja["properties"]["plan"]
     operacja = specyfikacja["paths"]["/api/konto/rejestracja"]["post"]
@@ -121,7 +129,9 @@ def test_rejestracja_wymaga_adresu_w_domenie_poczty_i_wyboru_planu(specyfikacja:
 def test_limity_planu_nie_zawieraja_limitow_poczty(specyfikacja: dict[str, Any]) -> None:
     """Decyzja 37: poczta bez limitów wysyłania, odbierania i korzystania ze skrzynki."""
     wlasciwosci = set(specyfikacja["components"]["schemas"]["LimityPlanu"]["properties"])
-    assert not {nazwa for nazwa in wlasciwosci if "wysylka" in nazwa or "poczta" in nazwa or "odbior" in nazwa}
+    slowa = ("wysylka", "poczta", "odbior")
+    pocztowe = {nazwa for nazwa in wlasciwosci if any(slowo in nazwa for slowo in slowa)}
+    assert not pocztowe
 
 
 def test_propozycje_rejestracji_i_zdarzen_zmienia_sie_w_zaimplementowane_razem_z_kodem_home(
@@ -136,7 +146,7 @@ def test_propozycje_rejestracji_i_zdarzen_zmienia_sie_w_zaimplementowane_razem_z
 
 
 def test_dostep_niesie_powierzenie_a_stan_rejestracji_tresc_zgody(specyfikacja: dict[str, Any]) -> None:
-    """Umowy powierzenia (decyzja 73): `powierzenie` w decyzji o dostępie, `zgoda_rejestracji` w stanie rejestracji."""
+    """Umowy powierzenia (decyzja 73): `powierzenie` w dostępie, `zgoda_rejestracji` w stanie rejestracji."""
     dostep = specyfikacja["components"]["schemas"]["Dostep"]
     assert "powierzenie" in dostep["required"]
     wariant = dostep["properties"]["powierzenie"]["oneOf"][0]

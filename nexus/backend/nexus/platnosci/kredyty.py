@@ -8,6 +8,7 @@ inaczej użytkownik dowiadywałby się o braku środków w połowie pracy. Histo
 
 from __future__ import annotations
 
+import math
 import os
 import uuid
 from collections.abc import Iterable
@@ -163,7 +164,7 @@ def koszt_maszyn(wywolania: Iterable[WywolanieNarzedzia]) -> int:
         okna[strefa] = (min(od, w.poczatek), max(do, koniec))
     suma = 0
     for strefa, (od, do) in okna.items():
-        minuty = -(-int((do - od).total_seconds()) // 60) or 1
+        minuty = max(1, math.ceil((do - od).total_seconds() / 60))
         domyslna = DOMYSLNIE_MASZYNA_ZA_MINUTE.get(strefa, max(DOMYSLNIE_MASZYNA_ZA_MINUTE.values()))
         suma += minuty * stawka(f"MASZYNA_{strefa.upper()}", domyslna)
     return suma

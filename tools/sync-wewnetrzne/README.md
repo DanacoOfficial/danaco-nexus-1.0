@@ -17,7 +17,7 @@ Decyzja układu (G10, 14.10.2026):
 | kierunek | tylko repozytorium wewnętrzne → monorepo; katalogu komponentu w monorepo nie edytuje się (hak `pre-commit` odrzuca takie commity) |
 | kontrola rozjazdu | równość hashy drzew: `main^{tree}` repozytorium wewnętrznego = `<rewizja>:<komponent>` monorepo; przy commicie (hak `pre-commit`), przy budowie wydania (`wydania/kopia-budowy.sh`) i na żądanie (`sprawdz`, `lista`) |
 | wywołanie | `eksportuj` po commicie na `main` repozytorium wewnętrznego (hak `post-commit` przypomina) i przed wydaniem; wydanie z rewizji niezgodnej z repozytorium wewnętrznym jest wstrzymane |
-| gitleaks | repozytoria wewnętrzne mają własne `.gitleaksignore` (fingerprinty ich historii); push monorepo sprawdza hak `pre-push` na zakresie commitów monorepo |
+| gitleaks | repozytoria wewnętrzne mają własne `.gitleaksignore` (fingerprinty ich historii); push monorepo sprawdza hak `pre-push` (`tools/git-hooks/pre-push`, instalowany przez `zainstaluj-haki`) na zakresie commitów monorepo; nowa gałąź: tylko commity, których zdalne jeszcze nie ma; skan przez SSH ma limit czasu; dodatkowo `ruff check .` |
 
 ## Kto korzysta
 
@@ -30,9 +30,10 @@ repozytoriów wewnętrznych.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis i decyzja układu | admin | tak |
-| `sync-wewnetrzne` | polecenia `lista`, `sprawdz`, `eksportuj`, `zainstaluj-haki` (opis: `sync-wewnetrzne --help`) | admin | tak |
+| `sync-wewnetrzne` | polecenia `lista`, `sprawdz`, `eksportuj`, `zainstaluj-haki` (instaluje haki `pre-commit` i `pre-push` monorepo oraz `post-commit` repozytoriów wewnętrznych; opis: `sync-wewnetrzne --help`) | admin | tak |
 | `komponenty.tsv` | komponenty: katalog w monorepo, repozytorium wewnętrzne (ścieżka w drzewie głównym), gałąź | admin | tak |
 | `hak-pre-commit-monorepo` | wzór haka `pre-commit` monorepo (instaluje `zainstaluj-haki` do wspólnego `.git/hooks`) | admin | tak |
+| `../git-hooks/pre-push` | hak `pre-push` monorepo: ochrona `main`, gitleaks, `ruff check .` (instaluje go `zainstaluj-haki` do wspólnego `.git/hooks`; plik leży w `tools/git-hooks/`) | admin | tak |
 | `hak-post-commit-wewnetrzne` | wzór haka `post-commit` repozytoriów wewnętrznych (przypomnienie o eksporcie) | admin | tak |
 | `testy/` | testy na monorepo próbnym w katalogu tymczasowym (pytest) | admin | tak |
 
@@ -48,10 +49,12 @@ M=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0
 $M/tools/sync-wewnetrzne/sync-wewnetrzne lista                  # stan komponentów
 $M/tools/sync-wewnetrzne/sync-wewnetrzne sprawdz                # kod 0 zgodne, 1 rozjazd, 2 błąd
 $M/tools/sync-wewnetrzne/sync-wewnetrzne eksportuj nexus-mail   # commit na bieżącej gałęzi monorepo
-$M/tools/sync-wewnetrzne/sync-wewnetrzne zainstaluj-haki        # po klonie i po zmianie haków
+$M/tools/sync-wewnetrzne/sync-wewnetrzne zainstaluj-haki        # po klonie i po zmianie haków (pre-commit, pre-push, post-commit)
 pytest -q $M/tools/sync-wewnetrzne/testy
 ```
 
 Zmiana komponentu: commit w `internal-repositories/<komponent>` (gałąź robocza, scalenie do `main`), potem
 `eksportuj <komponent>` w monorepo i push monorepo (`sudo danaco-git-push --zdalnie danaco-nexus <monorepo> origin main`).
+Haków nie włącza się przez `core.hooksPath`: git przestałby czytać `.git/hooks/pre-commit`, a z nim zakaz edycji
+katalogów komponentów.
 Nowy komponent: wiersz w `komponenty.tsv`, repozytorium w `internal-repositories/`, pierwszy `eksportuj`.

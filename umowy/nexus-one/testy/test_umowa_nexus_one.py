@@ -2,7 +2,7 @@
 
 Strony umowy sprawdzamy w ich źródłach: Nexus (trasy, zakresy, kody odmów) i Nexus One (klient przeglądarki).
 Katalogi repozytoriów: ``NEXUS_KOD`` (nexus), ``NEXUS_HOME_KOD`` (nexus-home) i ``NEXUS_ONE_KOD`` (nexus-one);
-domyślnie repozytoria główne projektu. Testy czytają źródła, nie uruchamiają aplikacji.
+opcjonalne nadpisania; domyślnie komponenty z korzenia monorepo. Testy czytają źródła, nie uruchamiają aplikacji.
 """
 
 from __future__ import annotations
@@ -18,9 +18,9 @@ import yaml
 from openapi_spec_validator import validate
 
 SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
-KORZEN = (
-    Path(os.environ.get("NEXUS_PROJEKT", "/danaco-nexus/danaco-projects/danaco-nexus-1.0")) / "repositories"
-)
+SPECYFIKACJA_RODZINA_FIRMA = SPECYFIKACJA.parent.parent / "rodzina-firma/openapi.yaml"
+#: Korzeń monorepo (umowy/<umowa>/testy/<plik> -> korzeń); nadpisania: NEXUS_*_KOD.
+KORZEN = Path(__file__).resolve().parents[3]
 NEXUS = Path(os.environ.get("NEXUS_KOD", KORZEN / "nexus")) / "backend/nexus"
 HOME = Path(os.environ.get("NEXUS_HOME_KOD", KORZEN / "nexus-home")) / "backend/nexus_home"
 ONE = Path(os.environ.get("NEXUS_ONE_KOD", KORZEN / "nexus-one"))
@@ -60,6 +60,17 @@ def _operacje(specyfikacja: dict[str, Any]) -> list[tuple[str, str, dict[str, An
     ]
 
 
+def _trasy_umowy_rodzina_firma() -> set[tuple[str, str]]:
+    """Operacje umowy rodzina-firma: ich trasy w routerze Nexus One nie należą do tej umowy."""
+    specyfikacja = yaml.safe_load(SPECYFIKACJA_RODZINA_FIRMA.read_text(encoding="utf-8"))
+    return {
+        (metoda.upper(), sciezka)
+        for sciezka, elementy in specyfikacja["paths"].items()
+        for metoda in elementy
+        if metoda in METODY
+    }
+
+
 def _normalizuj(sciezka: str) -> str:
     return re.sub(r"\{(run_id|conversation_id|share_id)\}", "{id}", sciezka)
 
@@ -94,7 +105,9 @@ def test_trasy_umowy_sa_dokladnie_trasami_nexusa(specyfikacja: dict[str, Any]) -
     w_umowie = {(metoda, sciezka) for metoda, sciezka, _ in _operacje(specyfikacja)}
     w_kodzie = set(_trasy_kodu())
     assert w_umowie <= w_kodzie, sorted(w_umowie - w_kodzie)
-    brakujace = w_kodzie - w_umowie
+    # Trasy routera Nexus One opisane w umowie rodzina-firma (np. GET /api/nexus-one/katalog-zasad) mają tam
+    # jedynego właściciela i nie są duplikowane w tej umowie (zasady-profilu opisują obie umowy).
+    brakujace = w_kodzie - w_umowie - _trasy_umowy_rodzina_firma()
     assert not brakujace, f"trasy Nexusa spoza umowy: {sorted(brakujace)}"
 
 

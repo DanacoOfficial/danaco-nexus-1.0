@@ -482,7 +482,7 @@ z haków `aplikacja.sh` wersji:
 2a. **Jednostki procesów w systemie.** Hak `sprawdz_jednostki_procesow` pyta `systemctl cat` o jednostki, bez
    których wersja nie wykona swoich zadań: produkcja `danaco-nexus-media`, `danaco-nexus-notify`,
    `danaco-nexus-cleanup` i `danaco-nexus-alarmy.timer`, przedsionek `danaco-nexus-media-staging` i `danaco-nexus-notify-staging`. Brak
-   którejkolwiek to odmowa (kod 1) z listą braków; jednostki instaluje platforma (`platforma/jednostki/instaluj.sh`),
+   którejkolwiek to odmowa (kod 1) z listą braków; jednostki instaluje `nexus/deploy/instalacja.sh` (renderuje `platforma/jednostki/renderuj.py`),
    więc kod nie trafia na serwer przed usługami, które mają go wykonywać. Kontrola obejmuje też `--pilne`.
 3. **Na produkcję tylko `origin/main`.** Commit wersji (`WYDANIE-COMMIT`) musi być przodkiem
    `origin/main` (po `git fetch origin`; przez sudo git biegnie jako `SUDO_USER`, właściciel
@@ -491,8 +491,8 @@ z haków `aplikacja.sh` wersji:
 4. **Bez czasu oczekiwania w przedsionku.** Przedsionek służy do testu end-to-end wydania (test dymny
    przy wystawieniu, krok 8). Po udanym teście wydanie od razu idzie na produkcję — decyzja właściciela
    z 06.10.2026; samo czekanie, w którym nic nie jest sprawdzane, nie jest warunkiem promocji.
-5. **Platforma.** Jednostki systemd (`repozytorium/platforma/jednostki`, `renderuj.py --sprawdz`)
-   i serwer Caddy (`repozytorium/platforma/caddy/*.caddy` wobec `/etc/caddy/witryny`) porównywane
+5. **Platforma.** Jednostki systemd (`platforma/jednostki`, `renderuj.py --sprawdz`)
+   i serwer Caddy (`platforma/caddy/*.caddy` wobec `/etc/caddy/witryny`) porównywane
    z zainstalowanymi (`SPRAWDZ_PLATFORME=1` w `nexus.conf`); różnica to ostrzeżenie — platformę
    wdraża się osobno.
 5a. **Migracja schematu** kodem nowej wersji (`deploy/nexus-cli.sh schemat --migruj`), przed indeksami
@@ -613,7 +613,7 @@ z wersją kasuje jej dziennik budowy — po katalogu, którego nie ma, dziennik 
 
 Caddy czyta je z `/etc/danaco/secrets/danaco-nexus-1.0/caddy/staging-password` (wiersz `<login> <hasz bcrypt>`;
 hasz robi `caddy hash-password`), wstawiając plik dyrektywą `import` w witrynie
-`test.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus-home.caddy`). Brak tego pliku nie wyłącza
+`test.danaco-nexus.pl` (`platforma/caddy/danaco-nexus-home.caddy`). Brak tego pliku nie wyłącza
 samego przedsionka, tylko **całą konfigurację Caddy**: `import` nieistniejącego pliku to
 błąd wczytania konfiguracji, więc `caddy validate` i `reload` kończą się błędem, a przy starcie usługa nie
 podnosi żadnej witryny, także `danaco-nexus.pl`. Plik musi więc istnieć, zanim witryna

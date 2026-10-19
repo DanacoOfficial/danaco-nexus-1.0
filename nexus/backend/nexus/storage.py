@@ -267,7 +267,14 @@ class DiskFileStorage:
         if path is None:
             return
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
+        # Zapis przez plik tymczasowy i podmianę: równoległy odczyt nigdy nie zobaczy obciętego JPEG-a.
+        temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}{PRZYROSTEK_TYMCZASOWY}")
+        try:
+            with temporary.open("wb") as handle:
+                handle.write(data)
+            os.replace(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)
 
     def delete_thumbnail(self, file_id: uuid.UUID) -> None:
         path = self._thumbnail_path(file_id)

@@ -1066,3 +1066,108 @@ def test_galaz_projektu_nie_czyta_pliku_spoza_repozytorium(tmp_path: Path) -> No
     poza.write_text("tajna-wartosc-uslugi\n", encoding="utf-8")
     (projekt / ".git" / "HEAD").symlink_to(poza)
     assert _branch(projekt) == ""
+
+
+# --- Kod: klonowanie repozytoriów — SSRF, brak piaskownicy, podgląd z tokenem ------------------
+
+from nexus.agent.przestrzenie import WorkspaceError  # noqa: E402
+from nexus.api.modules import kod as kod_api  # noqa: E402
+from nexus.api.modules.kod import validate_clone_url  # noqa: E402
+from nexus.research import web as research_web  # noqa: E402
+
+
+def _atrapa_dns(mapa: dict[str, list[str]]):  # noqa: ANN202
+    """Resolver z ustalonymi odpowiedziami; nieznana nazwa to błąd rozwiązywania."""
+
+    def resolve(host: str, port: int) -> list[str]:
+        if host not in mapa:
+            raise research_web.FetchError(f"Nie można odnaleźć serwera {host}.")
+        return mapa[host]
+
+    return resolve
+
+
+@pytest.mark.parametrize("host", ["127.1", "0x7f.1", "0x7f.0.0.1", "2130706433", "017700000001", "10.1"])
+def test_adres_klonu_odrzuca_nietypowe_zapisy_liczbowe(host: str) -> None:
+    # Odmowa już przy samej składni, bez rozwiązywania nazwy (resolver nie jest potrzebny).
+    with pytest.raises(WorkspaceError, match="lokalny"):
+        validate_clone_url(f"https://{host}/r.git")
+
+
+def test_adres_klonu_odrzuca_nazwe_rozwiazywana_na_adres_lokalny() -> None:
+    dns = _atrapa_dns({"localtest.example": ["127.0.0.1"], "mieszany.example": ["8.8.8.8", "10.0.0.7"]})
+    for host in ("localtest.example", "mieszany.example"):
+        with pytest.raises(WorkspaceError, match="lokalny"):
+            validate_clone_url(f"https://{host}/r.git", dns)
+
+
+def test_adres_klonu_zglasza_nierozwiazywalna_nazwe() -> None:
+    with pytest.raises(WorkspaceError, match="Nie można rozwiązać adresu repozytorium."):
+        validate_clone_url("https://brak.example/r.git", _atrapa_dns({}))
+
+
+def test_adres_klonu_przepuszcza_nazwe_publiczna() -> None:
+    dns = _atrapa_dns({"git.example": ["8.8.8.8"]})
+    assert validate_clone_url("https://git.example/r.git", dns) == "https://git.example/r.git"
+    assert validate_clone_url("https://8.8.8.8/r.git") == "https://8.8.8.8/r.git"
+
+
+def test_klon_bez_piaskownicy_odmowa_dla_konta_klienta(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    z_projektem(client, settings)
+    monkeypatch.setattr(kod_api, "piaskownica_wlaczona", lambda _ustawienia: False)
+    obcy = _drugie_konto(client)
+    odp = obcy.post(
+        "/api/kod/projekty", json={"repo_url": "https://example.com/zespol/r.git"}, headers=HEADERS
+    )
+    assert odp.status_code == 503, odp.text
+    assert "brak piaskownicy" in odp.json()["detail"]
+    # Odmowa przed założeniem katalogu: konto nie ma żadnego projektu.
+    assert obcy.get("/api/kod/projekty").json() == []
+
+
+def test_klon_bez_piaskownicy_wlasciciel_sprawdza_dns_i_wylacza_przekierowania(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    z_projektem(client, settings)
+    monkeypatch.setattr(kod_api, "piaskownica_wlaczona", lambda _ustawienia: False)
+    monkeypatch.setattr(
+        research_web,
+        "system_resolve",
+        _atrapa_dns({"wewnetrzny.example": ["127.0.0.1"], "git.example": ["8.8.8.8"]}),
+    )
+    odp = client.post(
+        "/api/kod/projekty", json={"repo_url": "https://wewnetrzny.example/r.git"}, headers=HEADERS
+    )
+    assert odp.status_code == 422 and "lokalny" in odp.json()["detail"]
+    argumenty: list[str] = []
+
+    async def atrapa_git(_ustawienia, _katalog, *args, **_kwargs):  # noqa: ANN001, ANN202
+        argumenty.extend(args)
+        return 0, b"", ""
+
+    monkeypatch.setattr(kod_api, "run_git", atrapa_git)
+    odp = client.post("/api/kod/projekty", json={"repo_url": "https://git.example/r.git"}, headers=HEADERS)
+    assert odp.status_code == 201, odp.text
+    assert "http.followRedirects=false" in argumenty and "clone" in argumenty
+
+
+def test_podglad_z_tokenem_nie_podaje_plikow_env(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    katalog = z_projektem(client, settings)
+    (katalog / "index.html").write_text("<p>ramka</p>", encoding="utf-8")
+    (katalog / ".env").write_text("SEKRET=1", encoding="utf-8")
+    (katalog / ".env.local").write_text("SEKRET=2", encoding="utf-8")
+    (katalog / "sub").mkdir()
+    (katalog / "sub/.ENV").write_text("SEKRET=3", encoding="utf-8")
+    odpowiedz = client.get(f"/api/kod/projekty/{PROJEKT}/podglad-adres").json()
+    assert odpowiedz["wygasa_za_s"] == kod_api.PODGLAD_WAZNOSC_S == 3600
+    adres = odpowiedz["adres"]
+    bez_sesji = drugi_klient(client)
+    assert bez_sesji.get(adres + "index.html").status_code == 200
+    for sciezka in (".env", ".env.local", "sub/.ENV"):
+        assert bez_sesji.get(adres + sciezka).status_code == 404, sciezka

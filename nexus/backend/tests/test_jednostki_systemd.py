@@ -268,8 +268,10 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     }
     for nazwa, tekst in uslugi.items():
         wiersze = tekst.splitlines()
-        konto = wartosci["PRZEDSIONEK_UZYTKOWNIK"] if nazwa in konta_przedsionka else "danaco-nexus"
-        grupa = wartosci["PRZEDSIONEK_GRUPA"] if nazwa in konta_przedsionka else "danaco-nexus"
+        # Konto usług Nexusa z wartości (NEXUS_UZYTKOWNIK/NEXUS_GRUPA, obecnie danaco-nexus-agent).
+        przedsionek = nazwa in konta_przedsionka
+        konto = wartosci["PRZEDSIONEK_UZYTKOWNIK" if przedsionek else "NEXUS_UZYTKOWNIK"]
+        grupa = wartosci["PRZEDSIONEK_GRUPA" if przedsionek else "NEXUS_GRUPA"]
         assert f"User={konto}" in wiersze and f"Group={grupa}" in wiersze, nazwa
         assert "Environment=LANG=C.UTF-8" in wiersze, nazwa
         # Każda usługa Nexusa zgłasza upadek e-mailem — także przy samoczynnym restarcie.

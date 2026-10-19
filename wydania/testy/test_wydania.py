@@ -29,6 +29,8 @@ case "${1:-}" in
   # Jak systemd: list-unit-files zna pliki jednostek (także szablony nazwa@.service), nie instancje.
   list-unit-files) case "${!#}" in *@?*.*) ;; *) echo "${!#} enabled enabled" ;; esac ;;
   is-active) [ -z "${ATRAPA_NIEAKTYWNE:-}" ] ;;
+  # Restart wskazanej jednostki zawodzi (także przez sudo — patrz ATRAPA_SUDO).
+  restart) [ "${2:-}" != "${ATRAPA_RESTART_ZLY:-}" ] ;;
 esac
 """
 # sudo zapisuje wywołanie; współdzielenie plików (hardlink) wykonuje naprawdę, żeby test widział
@@ -37,6 +39,9 @@ ATRAPA_SUDO = """\
 echo "sudo $*" >> "$DZIENNIK_ATRAP"
 [ "${1:-}" = -n ] && shift
 if [ "${1:-}" = hardlink ]; then exec "$@"; fi
+if [ "${1:-}" = systemctl ] && [ "${2:-}" = restart ] && [ "${3:-}" = "${ATRAPA_RESTART_ZLY:-}" ]; then
+  exit 1
+fi
 """
 ATRAPA_SENDMAIL = """\
 echo "sendmail $*" >> "$DZIENNIK_ATRAP"
@@ -553,6 +558,7 @@ def test_monorepo_zmiany_poza_aplikacja_i_brak_katalogu(proba: Proba) -> None:
     proba.uruchom("wersje.sh", kod=2)
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason="root usuwa bez kosza sudo")
 def test_sprzataj_utwardzone_przez_kosz_i_przycina_dzienniki(proba: Proba) -> None:
     z = _atrapy_wersji(proba, 3)
     utwardzona = proba.wersje / z[0]
@@ -574,7 +580,8 @@ def test_sprzataj_utwardzone_przez_kosz_i_przycina_dzienniki(proba: Proba) -> No
             WYDANIA_KOSZ_RM="/danaco-nexus/danaco-programs/bin/rm",
         )
     finally:
-        utwardzona.chmod(0o755)
+        if utwardzona.exists():
+            utwardzona.chmod(0o755)
     assert f"sudo -n /danaco-nexus/danaco-programs/bin/rm -rf {utwardzona}" in proba.atrapy()
     assert not (proba.wersje / z[1]).exists()
     assert dziennik.read_text(encoding="utf-8") == f"{nowy} [produkcja] nowa\n"
@@ -595,6 +602,47 @@ def test_sprzataj_wola_hak_aplikacji_po_usunieciu_wersji(proba: Proba) -> None:
     # Błąd haka nie przerywa sprzątania: wersji już nie ma, zostaje ostrzeżenie.
     assert f"UWAGA: hak po_usunieciu_wersji_aplikacji wersji {z[0]} nie powiódł się" in wynik.stderr
     assert sorted(wpis.name for wpis in proba.wersje.iterdir()) == [z[1], z[3]]
+
+
+def test_sprzataj_wykonaj_wymaga_blokady_etapow(proba: Proba) -> None:
+    """--wykonaj bierze blokadę etapów (przy zajętej: kod 1, nic nie znika); podgląd jej nie bierze."""
+    z = _atrapy_wersji(proba, 4)
+    dziennik = proba.dzienniki / APLIKACJA / "produkcja" / "promocje.log"
+    dziennik.parent.mkdir(parents=True)
+    stary = (datetime.now(UTC) - timedelta(days=120)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    dziennik.write_text(f"{stary} [produkcja] stara\n", encoding="utf-8")
+    proba.przywracanie.mkdir(exist_ok=True)
+    with (proba.przywracanie / ".blokada").open("a") as uchwyt:
+        fcntl.flock(uchwyt, fcntl.LOCK_EX)
+        podglad = proba.uruchom("sprzataj.sh", "--ile", "1")
+        assert "do usunięcia:" in podglad.stdout
+        wynik = proba.uruchom("sprzataj.sh", "--ile", "1", "--wykonaj", kod=1, WYDANIA_CZEKAJ_S="1")
+        assert "Inna promocja albo cofnięcie" in wynik.stderr
+        assert "usunięte:" not in wynik.stdout
+        assert sorted(wpis.name for wpis in proba.wersje.iterdir()) == z
+        assert dziennik.read_text(encoding="utf-8") == f"{stary} [produkcja] stara\n"
+    # Po zwolnieniu blokady to samo polecenie usuwa najstarsze wersje.
+    proba.uruchom("sprzataj.sh", "--ile", "1", "--wykonaj", WYDANIA_CZEKAJ_S="1")
+    assert [wpis.name for wpis in proba.wersje.iterdir()] == [z[3]]
+
+
+def test_cofnij_nieudany_restart_nie_przerywa_reszty_i_haka(proba: Proba) -> None:
+    """Restart jednostki, który zawodzi, nie zatrzymuje restartu pozostałych ani haka; wynik: kod 1."""
+    z = _atrapy_wersji(proba, 3)
+    proba.uruchom("wypchnij.sh", "przedsionek", z[0])
+    proba.uruchom("wypchnij.sh", "produkcja", "--pilne")
+    proba.uruchom("wypchnij.sh", "przedsionek", z[1])
+    proba.uruchom("wypchnij.sh", "produkcja", "--pilne")
+    przed = len(proba.atrapy())
+    wynik = proba.uruchom("cofnij.sh", "1", kod=1, ATRAPA_RESTART_ZLY="probna.service")
+    atrapy = proba.atrapy()[przed:]
+    assert "systemctl restart probna.service" in atrapy
+    assert "systemctl restart probna-worker.service" in atrapy
+    assert f"po przełączeniu produkcja {z[0]}" in atrapy
+    assert "BŁĄD: restart probna.service" in wynik.stderr
+    assert _cel(proba.biezaca) == z[0]
+    promocje = (proba.dzienniki / APLIKACJA / "produkcja" / "promocje.log").read_text(encoding="utf-8")
+    assert "BŁĄD: restart probna.service" in promocje
 
 
 def test_kolejnosc_starych_i_nowych_nazw(proba: Proba) -> None:
@@ -836,7 +884,16 @@ def test_e2e_przedsionka_jest_warunkiem_produkcji(proba: Proba) -> None:
     assert f"PILNE: {druga} bez zielonych testów E2E" in wynik.stderr and _cel(proba.biezaca) == druga
 
 
+# Jako root e2e.sh nie używa sudo, tylko od razu `env … python-testow`; atrapa zapisuje to samo co
+# atrapa sudo (zmienne środowiska i argumenty), więc asercje działają dla obu kont.
+ATRAPA_PYTHON_TESTOW = """\
+echo "env E2E_NODE=$E2E_NODE PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH" \
+  "E2E_PLIK_KONTA=${E2E_PLIK_KONTA:-} python-testow $*" >> "$DZIENNIK_ATRAP"
+"""
+
+
 def test_e2e_sh_uruchamia_testy_platformy_jako_root(proba: Proba) -> None:
+    _atrapa(proba.tmp / "bin", "python-testow", ATRAPA_PYTHON_TESTOW)
     skrypt = SKRYPTY / "e2e.sh"
     wynik = subprocess.run(["bash", str(skrypt), "gdzies"], capture_output=True, text=True, check=False)
     assert wynik.returncode == 2 and "przedsionek albo produkcja" in wynik.stderr
@@ -849,8 +906,7 @@ def test_e2e_sh_uruchamia_testy_platformy_jako_root(proba: Proba) -> None:
     )
     assert wynik.returncode == 0, wynik.stderr
     wywolanie = proba.atrapy()
-    if os.geteuid() != 0:
-        assert wywolanie.startswith("sudo -n env E2E_NODE=")
+    assert wywolanie.startswith("env E2E_NODE=" if os.geteuid() == 0 else "sudo -n env E2E_NODE=")
     assert "PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright" in wywolanie
     assert "E2E_PLIK_KONTA=/x/konto.env" in wywolanie
     assert f"python-testow {SKRYPTY.parent / 'testy-e2e' / 'e2e_platformy.py'} przedsionek" in wywolanie

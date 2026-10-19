@@ -71,7 +71,7 @@ info:
       Nexus i z Nexus One (decyzja właściciela z 12.10.2026, zastępuje wcześniejszy tryb incognito). Są widoczne w historii konta ze źródłem `nexus-mail`, w tej samej
       przestrzeni per `sub`; asystent w poczcie jest tym samym asystentem osoby. Materiał osób trzecich z poczty idzie nadal w polu `kontekst_strony` jako dane strony
       (nie polecenia) i nie jest pokazywany w historii rozmowy. Usługa Nexus Mail nie wysyła `incognito: true` i nie usuwa rozmowy po odpowiedzi.
-    Sprawdza to `backend/tests/test_wspolna_przestrzen_asystenta.py` w repozytorium Nexusa oraz `testy/test_umowa.py` tej umowy (czytanie źródeł obu stron).
+    Sprawdza to `backend/tests/test_wspolna_przestrzen_asystenta.py` w repozytorium Nexusa oraz `testy/test_umowa_asystent.py` tej umowy (czytanie źródeł obu stron).
 
     ## Plan
     Rozmowy i przebiegi wymagają aktywnego planu z usługą `agent` (umowa `umowy/konta`, sekcja „Kto egzekwuje plan”). Dla tokenu konta bez aktywnego planu Nexus

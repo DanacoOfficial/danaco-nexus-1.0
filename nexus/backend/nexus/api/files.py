@@ -78,6 +78,14 @@ async def _record(request: Request, file_id: uuid.UUID, owner: uuid.UUID) -> Sto
     return record
 
 
+async def _sha_bez_zmian(request: Request, record: StoredFile) -> bool:
+    """Czy rekord nadal ma tę samą sumę SHA-256 (nie nadpisano treści w międzyczasie)."""
+    database: Database = request.app.state.database
+    async with database.session() as session:
+        aktualny = await session.get(StoredFile, record.id)
+    return aktualny is not None and aktualny.sha256 == record.sha256
+
+
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def upload(
     request: Request,
@@ -527,7 +535,9 @@ async def thumbnail(
             finally:
                 await asyncio.to_thread(lokalny.release)
             if data is not None:
-                await asyncio.to_thread(storage.write_thumbnail, record.id, data)
+                # Plik mógł zostać nadpisany w trakcie generowania; miniatury ze starej treści nie zapisujemy.
+                if await _sha_bez_zmian(request, record):
+                    await asyncio.to_thread(storage.write_thumbnail, record.id, data)
     if data is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Brak miniatury dla tego pliku.")
     return Response(data, media_type="image/jpeg", headers=_naglowki_wersji(znacznik))

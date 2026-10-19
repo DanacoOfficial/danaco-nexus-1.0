@@ -1,9 +1,9 @@
 """Umowa asystenta Nexusa dla Nexus Mail: poprawność specyfikacji i zgodność obu stron.
 
 Strony umowy sprawdzamy w ich źródłach: Nexus (routery rozmów i przebiegów), Nexus Home (odbiorcy tokenu)
-i Nexus Mail (usługa asystenta, kod w ``main`` repozytorium Nexus Mail). Katalogi repozytoriów: ``NEXUS_KOD``,
-``NEXUS_HOME_KOD`` i ``NEXUS_MAIL_KOD``; domyślnie repozytoria główne projektu (kod ze zmian, które jeszcze nie są
-w ``main``, wskazać drzewem roboczym w odpowiedniej zmiennej). Testy czytają źródła, nie uruchamiają aplikacji.
+i Nexus Mail (usługa asystenta, kod w ``nexus-mail/``). Katalogi komponentów: ``NEXUS_KOD``,
+``NEXUS_HOME_KOD`` i ``NEXUS_MAIL_KOD`` (opcjonalne nadpisania); domyślnie ``nexus/``, ``nexus-home/``
+i ``nexus-mail/`` z korzenia monorepo. Testy czytają źródła, nie uruchamiają aplikacji.
 """
 
 from __future__ import annotations
@@ -18,9 +18,8 @@ import yaml
 from openapi_spec_validator import validate
 
 SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
-KORZEN = (
-    Path(os.environ.get("NEXUS_PROJEKT", "/danaco-nexus/danaco-projects/danaco-nexus-1.0")) / "repositories"
-)
+#: Korzeń monorepo (umowy/<umowa>/testy/<plik> -> korzeń); nadpisania: NEXUS_*_KOD.
+KORZEN = Path(__file__).resolve().parents[3]
 NEXUS = Path(os.environ.get("NEXUS_KOD", KORZEN / "nexus")) / "backend/nexus"
 HOME = Path(os.environ.get("NEXUS_HOME_KOD", KORZEN / "nexus-home")) / "backend/nexus_home"
 MAIL = Path(os.environ.get("NEXUS_MAIL_KOD", KORZEN / "nexus-mail")) / "asystent/apps/assistant/src"
@@ -77,7 +76,8 @@ def test_operacje_umowy_sa_trasami_nexusa_z_zakresem_asystenta(specyfikacja: dic
     for plik in ("api/conversations.py", "api/runs.py"):
         assert 'oidc_zakres("nexus.assistant")' in _zrodlo(NEXUS / plik)
     for metoda, sciezka, opis in _operacje(specyfikacja):
-        zakresy = {zakres for wymaganie in opis["security"] for lista in wymaganie.values() for zakres in lista}
+        wymagania = [lista for wymaganie in opis["security"] for lista in wymaganie.values()]
+        zakresy = {zakres for lista in wymagania for zakres in lista}
         assert zakresy == {"nexus.assistant"}, (metoda, sciezka)
 
 
@@ -87,16 +87,19 @@ def test_usluga_nexus_mail_wola_dokladnie_te_punkty(specyfikacja: dict[str, Any]
     assert "`/api/conversations/${encodeURIComponent(conversation)}/messages`" in zrodlo
     assert "`/api/runs/${encodeURIComponent(run)}/events`" in zrodlo
     assert "authorization: `Bearer ${token}`" in zrodlo
-    # Umowa: rozmowa zapisuje się na koncie (bez incognito i bez usuwania po odpowiedzi). Dopóki kod usługi wysyła
-    # `incognito: true`, operacja utworzenia rozmowy ma stan `zaproponowane`; po zmianie usługi musi być `zaimplementowane`.
+    # Umowa: rozmowa zapisuje się na koncie (bez incognito i bez usuwania po odpowiedzi). Dopóki kod usługi
+    # wysyła `incognito: true`, operacja utworzenia rozmowy ma stan `zaproponowane`; po zmianie usługi musi
+    # być `zaimplementowane`.
     utworzenie = specyfikacja["paths"]["/api/conversations"]["post"]
     wysyla_incognito = "{ incognito: true }" in zrodlo
     assert utworzenie["x-stan"] == ("zaproponowane" if wysyla_incognito else "zaimplementowane")
-    assert ("'DELETE'," in zrodlo) == wysyla_incognito, "usługa kasuje rozmowę po odpowiedzi tylko w trybie incognito"
+    kasuje_rozmowe = "'DELETE'," in zrodlo
+    assert kasuje_rozmowe == wysyla_incognito, "usługa kasuje rozmowę po odpowiedzi tylko w trybie incognito"
 
 
 def test_kontekst_strony_zgodny_po_obu_stronach(specyfikacja: dict[str, Any]) -> None:
-    kontekst = specyfikacja["components"]["schemas"]["PoleceniePoczty"]["properties"]["kontekst_strony"]["properties"]
+    polecenie = specyfikacja["components"]["schemas"]["PoleceniePoczty"]
+    kontekst = polecenie["properties"]["kontekst_strony"]["properties"]
     mail = _zrodlo(MAIL / "nexus-assistant.ts")
     assert f"adres: '{kontekst['adres']['const']}'" in mail
     assert f"tytul: '{kontekst['tytul']['const']}'" in mail

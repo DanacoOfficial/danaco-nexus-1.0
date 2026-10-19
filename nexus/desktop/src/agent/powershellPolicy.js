@@ -11,7 +11,7 @@
 // `Get-Content ($env:USERPROFILE + '\.s' + 'sh\id_' + 'rsa')` i profile przeglądarek pod
 // $env:APPDATA.
 
-const { isSensitivePath } = require('./paths');
+const { hasShortNameAlias, isSensitivePath } = require('./paths');
 
 const READ_ONLY_CMDLETS = new Set(
   [
@@ -25,7 +25,7 @@ const READ_ONLY_CMDLETS = new Set(
     'Get-NetTCPConnection', 'Get-NetUDPEndpoint', 'Get-Package', 'Get-Partition', 'Get-PhysicalDisk',
     'Get-PnpDevice', 'Get-Printer', 'Get-PSDrive', 'Get-PSProvider', 'Get-Process', 'Get-ScheduledTask',
     'Get-ScheduledTaskInfo', 'Get-Service', 'Get-SmbShare', 'Get-StartApps', 'Get-StorageReliabilityCounter',
-    'Get-TimeZone', 'Get-Uptime', 'Get-Variable', 'Get-Volume', 'Get-WinEvent',
+    'Get-TimeZone', 'Get-Uptime', 'Get-Volume', 'Get-WinEvent',
     'Get-WmiObject', 'Get-WULastInstallationDate', 'ConvertFrom-Json', 'ConvertTo-Csv', 'ConvertTo-Html',
     'ConvertTo-Json', 'Format-List', 'Format-Table', 'Format-Wide', 'ForEach-Object', 'Group-Object',
     'Join-Path', 'Measure-Object', 'Out-Null', 'Out-String', 'Resolve-DnsName', 'Resolve-Path', 'Select-Object',
@@ -123,6 +123,9 @@ const SENSITIVE = [
   '.ssh', 'id_rsa', 'id_ed25519', 'id_ecdsa', '.gnupg', '.kdbx', 'login data', 'web data', 'cookies',
   'credentials', 'microsoft\\protect', 'microsoft\\vault', '.pfx', '.p12', '.pem', 'wallet.dat',
   '.git-credentials', '_netrc', '.netrc', 'system32\\config', 'klucz-urzadzenia', 'get-clipboard',
+  'consolehost_history',
+  // Linie poleceń procesów (Get-Process / Win32_Process) często zawierają hasła i tokeny w argumentach.
+  'commandline',
 ];
 
 const DANGER = [
@@ -359,9 +362,17 @@ const ENUMERATORS = {
     values: ['name', 'filter', 'include', 'exclude', 'credential'],
     switches: ['usetransaction', 'usetx'],
   },
+  'get-itempropertyvalue': {
+    positional: ['path', 'name'],
+    values: ['name', 'filter', 'include', 'exclude', 'credential'],
+    switches: ['usetransaction', 'usetx'],
+  },
 };
 // Czytnik za tymi poleceniami w potoku dostaje obiekty plików (Path, PSPath) — czyta pliki.
-const PATH_EMITTERS = new Set([...Object.keys(ENUMERATORS), 'select-string', 'get-filehash', 'get-acl']);
+// Get-ItemPropertyValue zwraca wartości, a nie obiekty plików — nie jest źródłem ścieżek w potoku.
+const PATH_EMITTERS = new Set(
+  [...Object.keys(ENUMERATORS), 'select-string', 'get-filehash', 'get-acl'].filter((nazwa) => nazwa !== 'get-itempropertyvalue'),
+);
 
 // Znane zmienne rozwijane kanonicznie. Katalog domowy nie musi być prawdziwy: isSensitivePath
 // porównuje wzorce ścieżek (\.ssh\, \appdata\roaming\mozilla\…), a nie istnienie plików.
@@ -514,6 +525,8 @@ function literalPath(group) {
   text = text.replace(/\//g, '\\');
   if (text === '~' || text.startsWith('~\\')) text = HOME + text.slice(1);
   if (/^\\\\/.test(text)) return { ok: false, kind: 'unc', path: text };
+  // Krótka nazwa 8.3 (USERDA~1, SSH~1) omija leksykalną listę danych poufnych — wymaga zgody.
+  if (hasShortNameAlias(text)) return { ok: false, kind: 'short', path: text };
   if (/[*?[\]]/.test(text)) return { ok: false, kind: 'wildcard', path: text };
   // Dysk to jedna litera; inne „nazwa:” to dostawcy PowerShell (FileSystem::, Env:, HKLM:, Cert:),
   // a dwukropek dalej w ścieżce to strumień alternatywny pliku (plik.txt:ukryte).
@@ -546,6 +559,7 @@ const READER_REASONS = {
   wildcard: 'Ścieżka czytanego pliku zawiera symbole wieloznaczne (* ? [ ]).',
   provider: 'Ścieżka czytanego pliku wskazuje dostawcę PowerShell albo strumień alternatywny zamiast pliku.',
   unc: 'Ścieżka sieciowa (UNC) — dostęp do innego komputera.',
+  short: 'Ścieżka zawiera krótką nazwę 8.3 (np. USERDA~1) — nie da się ocenić, dokąd prowadzi.',
 };
 const SENSITIVE_REASON = 'Ścieżka wskazuje dane poufne (klucze, hasła, profile przeglądarek).';
 const REMOTE_REASON = 'Polecenie działa na innym komputerze (-ComputerName, -CimSession, /s).';
@@ -569,6 +583,9 @@ function checkReader(name, spec, tokens, index, pipeline, reasons) {
   }
 }
 
+const ENUMERATOR_PROVIDER_REASON =
+  'Wyliczanie dostawcy innego niż system plików (Env:, rejestr, Variable:, Cert:…) może ujawnić sekrety.';
+
 // Wyliczanie: katalog z danymi poufnymi, ścieżka budowana albo sieciowa wymaga zgody.
 function checkEnumerator(spec, tokens, index, reasons) {
   const { paths } = bindPaths(spec, argumentGroups(tokens, index + 1));
@@ -578,6 +595,11 @@ function checkEnumerator(spec, tokens, index, reasons) {
       reasons.push('Ścieżka wyliczanego katalogu jest budowana w poleceniu.');
     } else if (result.kind === 'unc') {
       reasons.push(READER_REASONS.unc);
+    } else if (result.kind === 'short') {
+      reasons.push(READER_REASONS.short);
+    } else if (result.kind === 'provider') {
+      // Env:, HKLM:, HKCU:, Registry::, Variable:, Cert:, Function:, Alias:, WSMan: — nie system plików.
+      reasons.push(ENUMERATOR_PROVIDER_REASON);
     } else if (result.path && (isSensitivePath(result.path) || wildcardMayHitSensitive(result.path))) {
       reasons.push('Wyliczanie katalogu z danymi poufnymi (.ssh, profile przeglądarek, magazyn kluczy).');
     }

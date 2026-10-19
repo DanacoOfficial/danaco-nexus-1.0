@@ -1,7 +1,7 @@
 # Nexus Home: danaco-nexus.pl (strona, konta, OIDC), www. oraz przedsionek test.
 # Pliki układu domen: platforma/caddy/README.md. Fragmenty: 00-nexus-wspolne.caddy.
-#   danaco-nexus.pl  → Nexus Home: zaplecze 127.0.0.1:8920, strona nexus-home/produkcja/biezaca/strona
-#   test.            → przedsionek Nexus Home: zaplecze 127.0.0.1:8921, strona nexus-home/przedsionek/wersja/strona
+#   danaco-nexus.pl  → Nexus Home: zaplecze 127.0.0.1:8920, strona environments/production/nexus-home/current/strona
+#   test.            → przedsionek Nexus Home: zaplecze 127.0.0.1:8921, strona environments/staging/nexus-home/current/strona
 # Wydawca OIDC zostaje https://danaco-nexus.pl (przedsionek: https://test.danaco-nexus.pl), więc
 # /.well-known/* i /oauth/* należą do Nexus Home.
 # Stare adresy: aplikacja i witryna Nexusa przeszły na app. i nexus.; adresy pod domeną główną dostają 301.

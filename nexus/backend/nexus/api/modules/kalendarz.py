@@ -44,6 +44,11 @@ async def _calendar[T](request: Request, work: Callable[[CalendarClient], T]) ->
 
     try:
         return await asyncio.to_thread(run)
+    except httpx.HTTPError as error:
+        # Błąd transportu (przekroczony czas, brak połączenia) to awaria chmury, a nie błąd żądania.
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY, "Chmura z kalendarzem nie odpowiada. Spróbuj ponownie za chwilę."
+        ) from error
     except CalendarNotConfigured as error:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(error)) from error
     except CalendarError as error:
@@ -164,9 +169,14 @@ async def approve(action_id: uuid.UUID, request: Request) -> dict[str, Any]:
     event_id = str((record.payload or {}).get("event_id", ""))
     try:
         await _calendar(request, lambda client: client.delete(event_id))
-    except HTTPException as error:
-        if error.status_code != status.HTTP_404_NOT_FOUND:
-            await oczekujace.update(database, action_id, status="pending", error=str(error.detail))
+    except BaseException as error:
+        # Wyjątek inny niż 404 (przerwane połączenie, anulowanie żądania, awaria) nie może zostawić
+        # akcji w „running”: claim i reject wymagają „pending”, więc prośba przepadłaby na stałe.
+        if not (isinstance(error, HTTPException) and error.status_code == status.HTTP_404_NOT_FOUND):
+            komunikat = str(error.detail) if isinstance(error, HTTPException) else (str(error) or repr(error))
+            await asyncio.shield(
+                oczekujace.update(database, action_id, status="pending", error=komunikat[:1000])
+            )
             raise
     updated = await oczekujace.update(database, action_id, status="done", error="")
     await audytuj(

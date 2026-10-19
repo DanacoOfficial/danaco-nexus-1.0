@@ -63,6 +63,10 @@ Pole `x-stan` przy operacjach i schematach oddziela to, co działa w Home (`zaim
 podpisu XML. Witryna Nexusa (`nexus-web`) ma adresy powrotu od adresu aplikacji etapu (`NEXUS_HOME_ADRESY_APLIKACJI`),
 klienci Nexus Mail — z konfiguracji etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`); zakres `nexus.mail` daje token dla
 odbiorcy `nexus-mail`.
+Klienci Nexus Mail to `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`, `nexus-mail-desktop`
+(Nexus Mail na komputer) i `nexus-mail-mobile`. Parametr `prompt=create` operacji `authorize` służy do rejestracji konta
+Home z aplikacji: bez sesji kieruje na formularz rejestracji z powrotem do tego samego `authorize`, z sesją jest ignorowany;
+Home ogłasza go w `prompt_values_supported` (`none`, `login`, `create`).
 
 ---
 
@@ -90,18 +94,19 @@ odbiorcy `nexus-mail`.
 
 ## 4. Testy
 
-Testy uruchamiają zaplecze Nexus Home z gałęzi lub katalogu Home (`NEXUS_HOME_KOD`) na tymczasowej bazie SQLite w
+Testy uruchamiają zaplecze Nexus Home z katalogu `nexus-home/` tego monorepo (zależność: pakiet `nexus-home/backend` z
+argon2, SQLAlchemy i aiosqlite; bez niego testy konta są pomijane z podaniem powodu) na tymczasowej bazie SQLite w
 `$TMPDIR` i porównują odpowiedzi ze specyfikacją.
 
 ```bash
 cd umowy/konta
 uv venv .venv
-uv pip install --python .venv/bin/python -e "$NEXUS_HOME_KOD/backend" aiosqlite -r pyproject.toml
+uv pip install --python .venv/bin/python -e ../../nexus-home/backend aiosqlite -r pyproject.toml
 .venv/bin/pytest
 ```
 
-`NEXUS_HOME_KOD` to katalog repozytorium nexus-home (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus-home`
-albo jego drzewo robocze). Kontrola: `QUALITY_CHECK_PYTHON=$PWD/.venv/bin/python danaco-quality-check umowy/konta`.
+`NEXUS_HOME_KOD` jest opcjonalnym nadpisaniem katalogu `nexus-home` (domyślnie `nexus-home/` w korzeniu monorepo; tak czyta
+kod `test_specyfikacja.py`). Kontrola: `QUALITY_CHECK_PYTHON=$PWD/.venv/bin/python danaco-quality-check umowy/konta`.
 
 | Plik testu | Co sprawdza |
 |---|---|
@@ -142,17 +147,17 @@ tokenów (`response-property-enum-value-added`). Token z `client_id` i `aud` ró
 
 | Obszar | Stan |
 |---|---|
-| odpowiedź dostępu | schemat `Dostep` (odpowiedzi `/api/dostep/*`) opisuje stan Home `main`: `plan` zawsze podany dla konta aktywnego i wymagane pole `limity`; oba pola mają `x-stan: zaimplementowane` |
-| gałąź `realizacja-nexus-home` | umowa opisuje jej kod Home: drugi składnik, `acr`/`amr`, `prompt=login`, `max_age`, `acr_values`, back-channel logout, trasy sesji, dziennika, logowania zewnętrznego i SAML, wyszukiwanie konta |
-| wskazanie kodu Home | testy zgodności czytają kod z katalogu `NEXUS_HOME_KOD`; do scalenia gałęzi z `main` Home wskazuje się drzewo gałęzi (`worktrees/nexus-home/realizacja-nexus-home`), bo część testów (odkrywanie z polami `backchannel_logout_*`, `acr_values_supported`) na samym `main` wskazałaby różnicę |
+| odpowiedź dostępu | schemat `Dostep` (odpowiedzi `/api/dostep/*`) opisuje stan kodu Home w `nexus-home/`: `plan` zawsze podany dla konta aktywnego i wymagane pole `limity`; oba pola mają `x-stan: zaimplementowane` |
+| kod Home w `nexus-home/` | umowa opisuje kod Home: drugi składnik, `acr`/`amr`, `prompt=login`, `prompt=create` (rejestracja konta Home z aplikacji, bez sesji kieruje na `/zaloz-konto`), `max_age`, `acr_values`, back-channel logout, trasy sesji, dziennika, logowania zewnętrznego i SAML, wyszukiwanie konta |
+| wskazanie kodu Home | testy zgodności czytają kod z `nexus-home/` w korzeniu monorepo; inny katalog wskazuje opcjonalna zmienna `NEXUS_HOME_KOD` |
 
 ---
 
 ## 8. Rejestracja, usunięcie konta i dane ponad plan
 
 Operacje `zalozKonto` (`POST /api/konto/rejestracja`), `sprawdzDostepnoscAdresu` i webhook `zdarzeniaKonta` (zdarzenia
-`konto_usuniete` i `dane_ponad_plan_do_usuniecia`) mają `x-stan: zaimplementowane`: umowa jest wyrównana do kodu Home z
-gałęzi `realizacja-2-home`.
+`konto_usuniete` i `dane_ponad_plan_do_usuniecia`) mają `x-stan: zaimplementowane`: umowa jest wyrównana do kodu Home w
+`nexus-home/`.
 
 | Aspekt | Treść |
 |---|---|
@@ -161,7 +166,7 @@ gałęzi `realizacja-2-home`.
 | Ponawianie | po 1, 10 i 60 minutach, potem co godzinę do skutku; odmowa trwała (400, 404, 410, 422) kończy ponawianie |
 | Blokada prawna | Nexus Mail odpowiada 409 `legal-hold`, gdy po usunięciu reszty konta zostaje skrzynka pod blokadą prawną; to odpowiedź ponawialna (reszta konta jest już usunięta) |
 | Poczta | bez limitów wysyłania i odbierania, więc `LimityPlanu` nie zawiera limitów poczty |
-| Test | `test_specyfikacja.py` pilnuje zgodności `x-stan` z obecnością nazw zdarzeń w kodzie Home (zmienna `NEXUS_HOME_KOD` kieruje go na drzewo gałęzi) |
+| Test | `test_specyfikacja.py` pilnuje zgodności `x-stan` z obecnością nazw zdarzeń w kodzie Home (opcjonalna zmienna `NEXUS_HOME_KOD` kieruje go na inny katalog Home) |
 
 ---
 

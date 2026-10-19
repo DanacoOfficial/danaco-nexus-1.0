@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
+  hasShortNameAlias,
   isNetworkPath,
   isSensitivePath,
   nameMatcher,
@@ -37,6 +38,33 @@ test('pliki z danymi logowania są zablokowane', () => {
   }
   for (const allowed of ['C:\\Users\\Jan\\Documents\\umowa.pdf', 'D:\\Zdjęcia\\wakacje.jpg', 'C:\\Users\\Jan\\envy.txt']) {
     assert.equal(isSensitivePath(allowed), false, allowed);
+  }
+});
+
+test('historia poleceń, token GitHub CLI, .gitconfig i kopie rejestru są zablokowane', () => {
+  for (const blocked of [
+    'C:\\Users\\Jan\\AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
+    'C:\\Users\\Jan\\inny\\PSReadLine\\cokolwiek.txt',
+    'C:\\Users\\Jan\\bufor\\ConsoleHost_history.txt',
+    'C:\\Users\\Jan\\.config\\gh\\hosts.yml',
+    'C:/Users/Jan/.config/gh/config.yml',
+    'C:\\Users\\Jan\\.gitconfig',
+    'C:\\Windows\\repair\\SAM',
+  ]) {
+    assert.equal(isSensitivePath(blocked), true, blocked);
+  }
+  // Szerokie „\.config\” nie jest blokowane (fałszywe alarmy).
+  for (const allowed of ['C:\\Users\\Jan\\.config\\inne\\plik.txt', 'C:\\Users\\Jan\\Documents\\gitconfig.txt']) {
+    assert.equal(isSensitivePath(allowed), false, allowed);
+  }
+});
+
+test('krótkie nazwy 8.3 w członach ścieżki', () => {
+  for (const alias of ['C:\\Users\\Jan\\SSH~1\\config', 'C:/Users/Jan/USERDA~1/x', 'C:\\Users\\Jan\\ID_ED2~1']) {
+    assert.equal(hasShortNameAlias(alias), true, alias);
+  }
+  for (const zwykla of ['C:\\Users\\Jan\\Documents\\umowa.pdf', '~\\Documents', 'C:\\projekt\\a~b.txt']) {
+    assert.equal(hasShortNameAlias(zwykla), false, zwykla);
   }
 });
 

@@ -307,8 +307,8 @@ serwera i pamięć podręczną `NEXUS_PROGRAMY` i `NEXUS_PAMIEC`. Skrypt:
   że aplikacja kopii nie robi) albo nie dojdzie do końca listy.
 
 Szablony jednostek procesów `media`, powiadomień, porządków, mowy, indeksowania, drugiej repliki API, drugiego
-procesu roboczego i timera alarmów leżą w gałęzi `caddy-niezawodnosc` repozytorium platformy, nie w jej `main`;
-ta gałąź scala się tylko razem z instalacją na serwerze, a hak wydań odmawia promocji bez tych jednostek.
+procesu roboczego i timera alarmów leżą w `platforma/jednostki/szablony/` w `main` tego repozytorium; renderuje je
+`platforma/jednostki/renderuj.py`, a instaluje `nexus/deploy/instalacja.sh`. Hak wydań odmawia promocji bez tych jednostek.
 
 Jednostki mają szablony w `platforma/jednostki/szablony/` (wartości serwera:
 `platforma/kontrole/wartosci-ns341156.env`), a pliki usług pomocniczych — `pg_hba.conf`,

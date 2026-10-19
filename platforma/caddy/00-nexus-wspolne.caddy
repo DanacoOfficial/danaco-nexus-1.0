@@ -23,14 +23,15 @@
 }
 
 # Dziennik dostępu bez poświadczeń logowania aplikacji: kod autoryzacji w adresie powrotu i id_token_hint
-# wylogowania są zastępowane gwiazdkami (nagłówki Authorization i Cookie Caddy pomija sam).
+# wylogowania są zastępowane gwiazdkami (nagłówki Authorization i Cookie Caddy pomija sam). Maskowany jest też
+# token podpisanego adresu podglądu projektu (/api/kod/podglad/<token>/<projekt>/…), bo ma moc hasła do plików
+# projektu do upływu ważności. Pole request>uri dostaje jeden filtr regexp z alternatywą: dwa filtry na to samo
+# pole nie są pewne we wszystkich wersjach Caddy (drugi mógłby po cichu zastąpić pierwszy). Zamiennik „$1$2***”
+# zostawia nazwę parametru (grupa 2) albo początek ścieżki (grupa 1), a wartość zastępuje gwiazdkami.
 (danaco-nexus-dziennik-bez-kodu) {
 	format filter {
 		wrap json
-		request>uri query {
-			replace code ***
-			replace id_token_hint ***
-		}
+		request>uri regexp "(?:^(/api/kod/podglad/)[^/]+|([?&](?:code|id_token_hint)=)[^&]*)" $1$2***
 	}
 }
 

@@ -114,8 +114,9 @@ def test_pg_hba_ns341156_wpuszcza_przez_peer_role_danaco_nexus() -> None:
         # Nexus Home: role etapów przez mapy pg_ident (nexus-home/kod/deploy/README.md, „Baza”).
         ["local", "nexus_home", "nexus_home_app", "peer", "map=nexus_home"],
         ["local", "nexus_home_przedsionek", "nexus_home_test_app", "peer", "map=nexus_home_przedsionek"],
-        ["local", "all", "danaco-nexus", "peer"],
-        ["local", "replication", "danaco-nexus", "peer"],
+        # Konto usług Nexusa (NEXUS_UZYTKOWNIK, od zmiany nazwy: danaco-nexus-agent) — peer.
+        ["local", "all", "danaco-nexus-agent", "peer"],
+        ["local", "replication", "danaco-nexus-agent", "peer"],
     ]
 
 
@@ -127,10 +128,10 @@ def test_pg_ident_ns341156_mapuje_konto_uslug_na_role_aplikacji() -> None:
     ]
 
     assert wpisy == [
-        ["nexus", "danaco-nexus", "nexus_app"],
+        ["nexus", "danaco-nexus-agent", "nexus_app"],
         ["przedsionek", "danaco-nexus-test", "nexus_test_app"],
-        ["nexus_home", "danaco-nexus", "nexus_home_app"],
-        ["nexus_home_przedsionek", "danaco-nexus", "nexus_home_test_app"],
+        ["nexus_home", "danaco-nexus-agent", "nexus_home_app"],
+        ["nexus_home_przedsionek", "danaco-nexus-agent", "nexus_home_test_app"],
     ]
 
 
@@ -211,7 +212,9 @@ def _srodowisko_occ(programy: Path | None = None, **parametry: str) -> dict[str,
     return srodowisko
 
 
-@pytest.mark.skipif(_biezace_konto() == "danaco-nexus-agent", reason="konto usługi uruchomiłoby prawdziwy occ")
+@pytest.mark.skipif(
+    _biezace_konto() == "danaco-nexus-agent", reason="konto usługi uruchomiłoby prawdziwy occ"
+)
 def test_occ_bez_parametrow_przechodzi_na_konto_danaco_nexus(tmp_path: Path) -> None:
     """Bez parametrów: z innego konta sudo na konto usług danaco-nexus, bez dodatkowego env."""
     programy, zapis = _atrapa_sudo(tmp_path)
@@ -660,3 +663,19 @@ def test_baza_chmury_z_parametru_w_sql_i_instalacji() -> None:
     assert "nextcloud" not in sql
     assert 'ALTER ROLE :"baza" PASSWORD' in sql
     assert '--database-name "$BAZA" --database-user "$BAZA"' in tekst
+
+
+def test_zapis_miniatury_jest_atomowy_i_nie_zostawia_plikow_tymczasowych(tmp_path: Path) -> None:
+    """``write_thumbnail`` zapisuje przez plik tymczasowy i podmianę (BUG-05)."""
+    import uuid
+
+    from nexus.storage import PRZYROSTEK_TYMCZASOWY, DiskFileStorage
+
+    magazyn = DiskFileStorage(tmp_path / "pliki", tmp_path / "miniatury")
+    plik_id = uuid.uuid4()
+    magazyn.write_thumbnail(plik_id, b"jpeg-1")
+    magazyn.write_thumbnail(plik_id, b"jpeg-2" * 1000)
+    assert magazyn.read_thumbnail(plik_id) == b"jpeg-2" * 1000
+    pozostale = [p.name for p in (tmp_path / "miniatury").iterdir()]
+    assert pozostale == [f"{plik_id.hex}.jpg"]
+    assert not any(nazwa.endswith(PRZYROSTEK_TYMCZASOWY) for nazwa in pozostale)

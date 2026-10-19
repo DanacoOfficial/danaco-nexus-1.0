@@ -7,12 +7,14 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import httpx
 import pytest
 from biuro_pomoc import HEADERS, FakeCalDAV, api, biuro_settings  # noqa: F401
 from conftest import ToolHarness
 from fastapi.testclient import TestClient
 from icalendar import Calendar
 
+from nexus.api.modules import kalendarz as modul_kalendarz
 from nexus.calendar import (
     CalendarClient,
     CalendarError,
@@ -239,6 +241,65 @@ def test_calendar_api(api: TestClient, caldav: FakeCalDAV, harness: ToolHarness,
         "caldav_url": "https://cloud.example.pl/remote.php/dav",
         "user": "admin",
     }
+
+
+def _prosba_o_usuniecie(
+    api: TestClient,  # noqa: F811
+    caldav: FakeCalDAV,
+    harness: ToolHarness,
+    monkeypatch,  # type: ignore[no-untyped-def]
+) -> str:
+    """Wydarzenie i prośba agenta o jego usunięcie; zwraca identyfikator prośby."""
+    api.app.state.calendar_transport = caldav.transport()
+    body = {"summary": "Dentysta", "start": "2026-09-22T15:00", "end": "2026-09-22T15:45"}
+    event = api.post("/api/kalendarz/wydarzenia", json=body, headers=HEADERS).json()
+    harness.settings = api.app.state.settings
+    monkeypatch.setattr(
+        kalendarz_tools,
+        "CalendarClient",
+        lambda settings, owner=None: CalendarClient(settings, transport=caldav.transport(), owner=owner),
+    )
+    return call(harness, "calendar_delete", event_id=event["id"]).data["pending_id"]
+
+
+def test_zatwierdzenie_po_bledzie_transportu_przywraca_prosbe(
+    api: TestClient,  # noqa: F811
+    caldav: FakeCalDAV,
+    harness: ToolHarness,
+    monkeypatch,  # type: ignore[no-untyped-def]
+) -> None:
+    """Błąd inny niż HTTPException nie zostawia akcji w „running” (BUG-02)."""
+    pending_id = _prosba_o_usuniecie(api, caldav, harness, monkeypatch)
+
+    async def awaria(request, work):  # type: ignore[no-untyped-def]
+        raise httpx.ConnectTimeout("chmura nie odpowiada")
+
+    with monkeypatch.context() as lokalnie:
+        lokalnie.setattr(modul_kalendarz, "_calendar", awaria)
+        with pytest.raises(httpx.ConnectTimeout):
+            api.post(f"/api/kalendarz/oczekujace/{pending_id}/zatwierdz", headers=HEADERS)
+
+    kolejka = api.get("/api/kalendarz/oczekujace").json()
+    assert [(item["id"], item["status"]) for item in kolejka] == [(pending_id, "pending")]
+    # Prośba da się odrzucić (wcześniej utkwiłaby w „running”).
+    assert api.post(f"/api/kalendarz/oczekujace/{pending_id}/odrzuc", headers=HEADERS).status_code == 200
+
+
+def test_blad_transportu_chmury_to_502_i_prosba_zostaje_oczekujaca(
+    api: TestClient,  # noqa: F811
+    caldav: FakeCalDAV,
+    harness: ToolHarness,
+    monkeypatch,  # type: ignore[no-untyped-def]
+) -> None:
+    pending_id = _prosba_o_usuniecie(api, caldav, harness, monkeypatch)
+
+    def zerwane(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectTimeout("przekroczony czas", request=request)
+
+    api.app.state.calendar_transport = httpx.MockTransport(zerwane)
+    odpowiedz = api.post(f"/api/kalendarz/oczekujace/{pending_id}/zatwierdz", headers=HEADERS)
+    assert odpowiedz.status_code == 502, odpowiedz.text
+    assert [item["id"] for item in api.get("/api/kalendarz/oczekujace").json()] == [pending_id]
 
 
 def test_plan_with_nexus(api: TestClient) -> None:  # noqa: F811

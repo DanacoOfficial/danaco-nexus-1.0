@@ -16,10 +16,13 @@ import pytest
 
 NARZEDZIE = Path(__file__).resolve().parents[1]
 PLIKI_NARZEDZIA = ("sync-wewnetrzne", "hak-pre-commit-monorepo", "hak-post-commit-wewnetrzne")
+HAK_PRE_PUSH = NARZEDZIE.parent / "git-hooks" / "pre-push"
 
 
 def git(katalog: Path, *argumenty: str, sprawdz: bool = True) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", "-C", str(katalog), *argumenty], check=sprawdz, capture_output=True, text=True)
+    return subprocess.run(
+        ["git", "-C", str(katalog), *argumenty], check=sprawdz, capture_output=True, text=True
+    )
 
 
 class Proba:
@@ -29,7 +32,9 @@ class Proba:
 
     def narzedzie(self, *argumenty: str, katalog: Path | None = None) -> subprocess.CompletedProcess[str]:
         skrypt = (katalog or self.mono) / "tools" / "sync-wewnetrzne" / "sync-wewnetrzne"
-        return subprocess.run([str(skrypt), *argumenty], capture_output=True, text=True, cwd=katalog or self.mono)
+        return subprocess.run(
+            [str(skrypt), *argumenty], capture_output=True, text=True, cwd=katalog or self.mono
+        )
 
     def commit_wew(self, opis: str) -> str:
         git(self.wew, "add", "-A")
@@ -57,6 +62,8 @@ def proba(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Proba:
     narzedzia.mkdir(parents=True)
     for nazwa in PLIKI_NARZEDZIA:
         shutil.copy2(NARZEDZIE / nazwa, narzedzia / nazwa)
+    (p.mono / "tools" / "git-hooks").mkdir()
+    shutil.copy2(HAK_PRE_PUSH, p.mono / "tools" / "git-hooks" / "pre-push")
     (narzedzia / "komponenty.tsv").write_text("# próba\naplikacja\tinternal-repositories/aplikacja\tmain\n")
     p.wew.mkdir(parents=True)
     git(p.wew, "init", "-q", "-b", "main")
@@ -157,6 +164,9 @@ def test_hak_pre_commit_odrzuca_reczna_zmiane_komponentu(proba: Proba) -> None:
     proba.narzedzie("eksportuj")
     instalacja = proba.narzedzie("zainstaluj-haki")
     assert instalacja.returncode == 0, instalacja.stderr
+    pre_push = proba.mono / ".git" / "hooks" / "pre-push"
+    assert pre_push.read_bytes() == HAK_PRE_PUSH.read_bytes() and os.access(pre_push, os.X_OK)
+    assert "pre-push" in instalacja.stdout
     (proba.mono / "aplikacja" / "a.txt").write_text("ręcznie\n")
     git(proba.mono, "add", "aplikacja/a.txt")
     odmowa = git(proba.mono, "commit", "-q", "-m", "ręczna zmiana", sprawdz=False)
@@ -167,7 +177,9 @@ def test_hak_pre_commit_odrzuca_reczna_zmiane_komponentu(proba: Proba) -> None:
     git(proba.mono, "add", "README.md")
     assert git(proba.mono, "commit", "-q", "-m", "zmiana poza komponentem", sprawdz=False).returncode == 0
     (proba.wew / "a.txt").write_text("z repozytorium wewnętrznego\n")
-    po = subprocess.run(["git", "-C", str(proba.wew), "commit", "-q", "-am", "zmiana"], capture_output=True, text=True)
+    po = subprocess.run(
+        ["git", "-C", str(proba.wew), "commit", "-q", "-am", "zmiana"], capture_output=True, text=True
+    )
     assert po.returncode == 0
     assert "eksportuj aplikacja" in po.stderr
 
@@ -195,8 +207,95 @@ def test_lista(proba: Proba) -> None:
 
 
 def test_skladnia_i_shellcheck() -> None:
-    for nazwa in PLIKI_NARZEDZIA:
-        subprocess.run(["bash", "-n", str(NARZEDZIE / nazwa)], check=True)
+    for plik in (*(NARZEDZIE / n for n in PLIKI_NARZEDZIA), HAK_PRE_PUSH):
+        subprocess.run(["bash", "-n", str(plik)], check=True)
     if shutil.which("shellcheck"):
-        wynik = subprocess.run(["shellcheck", *(str(NARZEDZIE / n) for n in PLIKI_NARZEDZIA)], capture_output=True, text=True)
+        pliki = [str(NARZEDZIE / n) for n in PLIKI_NARZEDZIA]
+        wynik = subprocess.run(["shellcheck", *pliki], capture_output=True, text=True)
         assert wynik.returncode == 0, wynik.stdout
+
+
+# --- hak pre-push (tools/git-hooks/pre-push) na repozytorium próbnym z atrapami gitleaks, ruff i ssh ---
+
+ZERO = "0" * 40
+
+
+class RepoPush:
+    """Repozytorium z bare `origin`; PATH ma tylko git, timeout, cat i atrapy (bez gitleaks i ruff)."""
+
+    def __init__(self, korzen: Path) -> None:
+        self.repo = korzen / "hak" / "repo"
+        self.origin = korzen / "hak" / "origin.git"
+        self.bin = korzen / "hak" / "bin"
+        self.dziennik = korzen / "hak" / "gitleaks-wejscie.txt"
+        self.bin.mkdir(parents=True)
+        for program in ("git", "timeout", "cat"):
+            (self.bin / program).symlink_to(shutil.which(program) or program)
+        self.repo.mkdir()
+        git(self.repo, "init", "-q", "-b", "main")
+        git(korzen / "hak", "init", "-q", "--bare", str(self.origin))
+        git(self.repo, "remote", "add", "origin", str(self.origin))
+        self.zatwierdz("stary.txt", "stary commit")
+        git(self.repo, "push", "-q", "origin", "main")
+
+    def zatwierdz(self, plik: str, opis: str) -> str:
+        (self.repo / plik).write_text(opis + "\n")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-q", "-m", opis)
+        return git(self.repo, "rev-parse", "HEAD").stdout.strip()
+
+    def atrapa(self, nazwa: str, tresc: str) -> None:
+        plik = self.bin / nazwa
+        plik.write_text(f"#!{shutil.which('bash')}\n{tresc}")
+        plik.chmod(0o755)
+
+    def atrapa_gitleaks(self, kod: int = 0) -> None:
+        self.atrapa("gitleaks", f'cat >> "{self.dziennik}"\nexit {kod}\n')
+
+    def hak(self, sha: str, ref: str = "refs/heads/nowa", **env: str) -> subprocess.CompletedProcess[str]:
+        wejscie = f"{ref} {sha} {ref} {ZERO}\n"
+        srodowisko = {**os.environ, "PATH": str(self.bin), **env}
+        return subprocess.run(
+            [shutil.which("bash") or "bash", str(HAK_PRE_PUSH), "origin", str(self.origin)],
+            input=wejscie,
+            capture_output=True,
+            text=True,
+            cwd=self.repo,
+            env=srodowisko,
+        )
+
+
+@pytest.fixture
+def repo_push(proba: Proba, tmp_path: Path) -> RepoPush:
+    return RepoPush(tmp_path)
+
+
+def test_pre_push_nowa_galaz_skanuje_tylko_commity_spoza_zdalnego(repo_push: RepoPush) -> None:
+    git(repo_push.repo, "fetch", "-q", "origin")
+    git(repo_push.repo, "checkout", "-q", "-b", "nowa")
+    sha = repo_push.zatwierdz("nowy.txt", "nowy commit")
+    repo_push.atrapa_gitleaks()
+    repo_push.atrapa("ruff", "exit 0\n")
+    wynik = repo_push.hak(sha)
+    assert wynik.returncode == 0, wynik.stderr
+    skanowane = repo_push.dziennik.read_text()
+    assert "nowy commit" in skanowane and "stary commit" not in skanowane
+
+
+def test_pre_push_ruff_blokuje_a_jego_brak_tylko_ostrzega(repo_push: RepoPush) -> None:
+    sha = repo_push.zatwierdz("nowy.txt", "nowy commit")
+    repo_push.atrapa_gitleaks()
+    brak = repo_push.hak(sha)
+    assert brak.returncode == 0 and "brak ruff" in brak.stderr
+    repo_push.atrapa("ruff", "echo E501 >&2\nexit 1\n")
+    zly = repo_push.hak(sha)
+    assert zly.returncode == 1 and "ruff check ." in zly.stderr
+
+
+def test_pre_push_przekroczenie_czasu_skanu_ssh_to_nie_trafienia(repo_push: RepoPush) -> None:
+    sha = repo_push.zatwierdz("nowy.txt", "nowy commit")
+    repo_push.atrapa("ruff", "exit 0\n")
+    repo_push.atrapa("ssh", f"exec {shutil.which('sleep')} 30\n")
+    wynik = repo_push.hak(sha, PRE_PUSH_SKAN_LIMIT_S="1")
+    assert wynik.returncode == 1
+    assert "przekroczył limit" in wynik.stderr and "zgłasza trafienia" not in wynik.stderr

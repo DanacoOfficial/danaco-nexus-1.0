@@ -29,3 +29,5 @@ ma jeszcze osobne repozytorium `repositories/nexus` i do czasu włączenia do me
 | `.gitignore` | reguły pomijania (wzorzec template-monorepo, `/internal-repositories/`) |
 | `.gitleaksignore` | wyjątki gitleaks (atrapy w historii) |
 | `ruff.toml` | wspólna konfiguracja lintera Pythona (ruff) dla skryptów repozytorium |
+| `.quality-check.toml` | konfiguracja kontroli jakości repozytorium głównego (`danaco-quality-check`, język: python); z kontroli wyłączone są `nexus/*`, `nexus-one/*`, `nexus-mail/*` i `nexus-home/*` — te katalogi sprawdzają własne repozytoria przed wydaniem |
+| `LICENSE` | informacja o prawach autorskich (© Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone) |

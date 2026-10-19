@@ -8,6 +8,7 @@ idzie na już sprawdzony adres IP, więc podmiana DNS (DNS rebinding) nie pomaga
 
 from __future__ import annotations
 
+import asyncio
 import ipaddress
 import re
 import socket
@@ -78,17 +79,33 @@ def is_server_address(value: str) -> bool:
     return address is not None and any(address in siec for siec in proxy_sieci.adresy_wlasne())
 
 
+_HOST_LICZBOWY = re.compile(r"(0x[0-9a-f]*|\d+)(\.(0x[0-9a-f]*|\d+))*")
+
+
+def is_numeric_host(host: str) -> bool:
+    """Czy host to nietypowy zapis liczbowy adresu IPv4 (np. „2130706433”, „0x7f.1”, „127.1”).
+
+    Takie zapisy system zamienia na adresy IP, choć ``ipaddress`` ich nie rozpoznaje;
+    zwykły zapis czterech liczb („8.8.8.8”) i adresy IPv6 nie są nietypowe.
+    """
+    host = host.strip("[]").rstrip(".").lower()
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return bool(_HOST_LICZBOWY.fullmatch(host))
+    return False
+
+
 def _public_addresses(host: str, port: int, resolve: Resolver) -> list[str]:
     host = host.strip("[]").rstrip(".").lower()
     if not host or host == "localhost" or host.endswith(BLOCKED_SUFFIXES):
         raise BlockedAddressError(f"Adres {host or '(pusty)'} jest niedozwolony (sieć lokalna).")
+    if is_numeric_host(host):
+        raise BlockedAddressError(f"Adres {host} jest niedozwolony.")
     try:
         ipaddress.ip_address(host)
         addresses = [host]
     except ValueError:
-        # Zapisy liczbowe w rodzaju „2130706433” czy „0x7f.1” system zamienia na adresy IP.
-        if re.fullmatch(r"(0x[0-9a-f]*|\d+)(\.(0x[0-9a-f]*|\d+))*", host):
-            raise BlockedAddressError(f"Adres {host} jest niedozwolony.") from None
         addresses = resolve(host, port)
     if not addresses:
         raise FetchError(f"Nie można odnaleźć serwera {host}.")
@@ -151,6 +168,64 @@ class _SafeTransport(httpx.HTTPTransport):
             max_connections=20,
             network_backend=_SafeBackend(resolve),
         )
+
+
+class _SafeAsyncBackend(httpcore.AnyIOBackend):
+    """Asynchroniczny odpowiednik ``_SafeBackend``: połączenie idzie na sprawdzony adres IP.
+
+    Nazwa jest rozwiązywana raz (w wątku, bo resolver jest blokujący), wszystkie adresy
+    są sprawdzane, a gniazdo otwiera się na pierwszym działającym adresie – drugie
+    rozwiązanie nazwy przez bibliotekę HTTP nie następuje. Nazwa hosta (Host, SNI) zostaje
+    w żądaniu, bo ``httpcore`` przekazuje ją do TLS osobno od adresu gniazda.
+    """
+
+    def __init__(self, resolve: Resolver) -> None:
+        super().__init__()
+        self._resolve = resolve
+
+    async def connect_tcp(
+        self,
+        host: str,
+        port: int,
+        timeout: float | None = None,
+        local_address: str | None = None,
+        socket_options: Iterable[Any] | None = None,
+    ) -> httpcore.AsyncNetworkStream:
+        addresses = await asyncio.to_thread(_public_addresses, host, port, self._resolve)
+        last_error: Exception | None = None
+        for address in addresses:
+            try:
+                return await super().connect_tcp(address, port, timeout, local_address, socket_options)
+            except httpcore.ConnectError as error:
+                last_error = error
+        raise httpcore.ConnectError(str(last_error or f"Brak połączenia z {host}"))
+
+
+class _SafeAsyncTransport(httpx.AsyncHTTPTransport):
+    def __init__(self, resolve: Resolver) -> None:
+        super().__init__(retries=1)
+        self._pool = httpcore.AsyncConnectionPool(
+            ssl_context=httpx.create_ssl_context(),
+            max_connections=20,
+            network_backend=_SafeAsyncBackend(resolve),
+        )
+
+
+def safe_async_client(
+    timeout: float = 30, resolve: Resolver = system_resolve, headers: dict[str, str] | None = None
+) -> httpx.AsyncClient:
+    """Asynchroniczny klient HTTP z blokadą adresów prywatnych na poziomie połączenia.
+
+    Odpowiednik ``safe_client``; bez proxy z otoczenia i bez automatycznych przekierowań
+    (każde przekierowanie sprawdza i wykonuje wywołujący).
+    """
+    return httpx.AsyncClient(
+        transport=_SafeAsyncTransport(resolve),
+        timeout=httpx.Timeout(timeout, connect=min(timeout, 15)),
+        follow_redirects=False,
+        trust_env=False,
+        headers=headers if headers is not None else {"User-Agent": USER_AGENT},
+    )
 
 
 def safe_client(timeout: float = 30, resolve: Resolver = system_resolve) -> httpx.Client:

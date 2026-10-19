@@ -88,9 +88,12 @@ Logowanie i tokeny: [Umowa kont Nexus Home](../konta/README.md); zasady organiza
 
 ## 4. Testy
 
-Testy czytają źródła Nexusa (`NEXUS_KOD`), Nexus Home (`NEXUS_HOME_KOD`) i Nexus One (`NEXUS_ONE_KOD`), nie uruchamiają
-ich: zgodność tras i zakresów z routerami, kody odmów, ograniczenia pól, zdarzenia strumienia i obecność wywołań w
+Testy czytają źródła Nexusa (`nexus/`), Nexus Home (`nexus-home/`) i Nexus One (`nexus-one/`) z korzenia monorepo (opcjonalne
+nadpisania: `NEXUS_KOD`, `NEXUS_HOME_KOD`, `NEXUS_ONE_KOD`), nie uruchamiają ich: zgodność tras i zakresów z routerami, kody odmów, ograniczenia pól, zdarzenia strumienia i obecność wywołań w
 kodzie przeglądarki.
+
+Trasa `GET /api/nexus-one/katalog-zasad` leży w routerze Nexus One, ale jej właścicielem jest umowa `rodzina-firma/`
+(`pobierzKatalogZasad`): tej umowy nie duplikuje, a test tras odejmuje od tras kodu operacje umowy `rodzina-firma`.
 
 ```bash
 cd umowy/nexus-one

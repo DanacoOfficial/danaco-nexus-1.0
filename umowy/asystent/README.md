@@ -95,8 +95,8 @@ sprawdzają testy na kodzie, nie ruch. Token i plany: [Umowa kont Nexus Home](..
 
 ## 4. Testy
 
-Testy czytają źródła Nexusa (`NEXUS_KOD`), Nexus Home (`NEXUS_HOME_KOD`) i usługi asystenta Nexus Mail
-(`NEXUS_MAIL_KOD`; domyślnie repozytorium główne; kod ze zmian jeszcze niescalonych wskazać drzewem roboczym), nie
+Testy czytają źródła Nexusa, Nexus Home i usługi asystenta Nexus Mail (domyślnie `nexus/`, `nexus-home/`
+i `nexus-mail/` z korzenia monorepo; opcjonalne nadpisania `NEXUS_KOD`, `NEXUS_HOME_KOD`, `NEXUS_MAIL_KOD`), nie
 uruchamiają ich.
 
 ```bash
@@ -111,8 +111,8 @@ spectral lint openapi.yaml --fail-severity=warn
 
 ## 5. Sprzątanie
 
-Środowisko `.venv/` można usunąć i odtworzyć. Domyślne repozytorium główne Nexus Mail wystarcza; zmiany niescalone
-wskazać drzewem roboczym w `NEXUS_MAIL_KOD`. Zmianę łamiącą sprawdza `oasdiff breaking <stara> openapi.yaml --fail-on ERR`.
+Środowisko `.venv/` można usunąć i odtworzyć. Domyślny katalog `nexus-mail/` monorepo wystarcza; inny katalog
+kodu wskazać w `NEXUS_MAIL_KOD`. Zmianę łamiącą sprawdza `oasdiff breaking <stara> openapi.yaml --fail-on ERR`.
 
 ---
 
@@ -122,7 +122,7 @@ wskazać drzewem roboczym w `NEXUS_MAIL_KOD`. Zmianę łamiącą sprawdza `oasdi
 |---|---|
 | Trzy strony umowy są zgodne | testy w `testy/` |
 | Specyfikacja przechodzi lint | `spectral lint openapi.yaml --fail-severity=warn` |
-| Umowa stwierdza wspólną przestrzeń per `sub`, pole `zrodlo` i izolację, a kod Nexusa to potwierdza | `testy/test_umowa.py` (testy `jednego_asystenta`, `przestrzen_z_sub`, `zrodlo_rozmowy`, `404`) oraz `backend/tests/test_wspolna_przestrzen_asystenta.py` w repozytorium Nexusa |
+| Umowa stwierdza wspólną przestrzeń per `sub`, pole `zrodlo` i izolację, a kod Nexusa to potwierdza | `testy/test_umowa_asystent.py` (testy `jednego_asystenta`, `przestrzen_z_sub`, `zrodlo_rozmowy`, `404`) oraz `backend/tests/test_wspolna_przestrzen_asystenta.py` w repozytorium Nexusa |
 
 ---
 

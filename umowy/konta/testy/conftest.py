@@ -17,14 +17,39 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator, FormatChecker
-from nexus_home import dostep
-from nexus_home.api.app import create_app
-from nexus_home.api.auth import hasher
-from nexus_home.config import Settings
-from nexus_home.db import Database, utcnow
-from nexus_home.models.konta import PortalUser
-from nexus_home.oidc.klienci import AdresyKlienta
-from nexus_home.platnosci.model import Subskrypcja
+
+# Testy konta uruchamiają zaplecze Nexus Home. Bez jego pakietu i zależności (nexus-home/backend) nie ma jak
+# ich wykonać: zamiast błędu kolekcji pomijamy je z jasnym powodem (pytest.skip w conftest przerywa sesję,
+# więc powód zapamiętujemy i zamieniamy błąd importu w pominięcie w `pytest_make_collect_report`).
+_ZAINSTALUJ = "zainstaluj nexus-home/backend (pip install -e nexus-home/backend)"
+POWOD_POMINIECIA: str | None = None
+for _pakiet in ("nexus_home", "argon2", "sqlalchemy"):
+    try:
+        pytest.importorskip(_pakiet, reason=_ZAINSTALUJ)
+    except pytest.skip.Exception as wyjatek:
+        POWOD_POMINIECIA = f"brak pakietu {_pakiet}: {wyjatek}"
+        break
+
+if POWOD_POMINIECIA is None:
+    from nexus_home import dostep
+    from nexus_home.api.app import create_app
+    from nexus_home.api.auth import hasher
+    from nexus_home.config import Settings
+    from nexus_home.db import Database, utcnow
+    from nexus_home.models.konta import PortalUser
+    from nexus_home.oidc.klienci import AdresyKlienta
+    from nexus_home.platnosci.model import Subskrypcja
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_make_collect_report(collector: pytest.Collector) -> Iterator[None]:
+    """Przy braku nexus-home/backend zamienia błąd kolekcji modułu testowego w pominięcie z powodem."""
+    wynik = yield
+    raport = wynik.get_result()
+    if POWOD_POMINIECIA is not None and raport.failed and isinstance(collector, pytest.Module):
+        raport.outcome = "skipped"
+        raport.longrepr = (str(collector.path), 0, f"Skipped: {POWOD_POMINIECIA}")
+
 
 SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
 WYSTAWCA = "https://test.danaco-nexus.pl"

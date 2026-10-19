@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PlusIcon, SparkIcon } from "../../components/icons";
 import { Button, Checkbox } from "../../ui";
 import { ApiError } from "../../api";
+import { bladDostepu, useOdpytywanie } from "../../hooks/useOdpytywanie";
 import type { ModulePageProps } from "../registry";
 import { describe } from "../_biuro/http";
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, CopyIcon, PinIcon, SyncIcon } from "../_biuro/icons";
@@ -82,8 +83,12 @@ export function KalendarzPage({ openConversation, openChat }: ModulePageProps) {
     calendarApi
       .pending()
       .then(setPending)
-      .catch(() => setPending([]));
+      // Chwilowy błąd sieci lub 5xx w tle nie czyści widocznych próśb: lista znika tylko po utracie dostępu.
+      .catch((failure) => {
+        if (bladDostepu(failure)) setPending([]);
+      });
   }, []);
+  useOdpytywanie(loadPending, 30_000);
 
   useEffect(() => {
     calendarApi
@@ -98,8 +103,6 @@ export function KalendarzPage({ openConversation, openChat }: ModulePageProps) {
         setCalendars([]);
       });
     loadPending();
-    const timer = window.setInterval(loadPending, 30_000);
-    return () => window.clearInterval(timer);
   }, [loadPending]);
 
   useEffect(() => {

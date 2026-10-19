@@ -7,7 +7,8 @@
 # z listy — kolejne `cofnij.sh <aplikacja> 1` cofa więc dalej, a nie do zepsutej. Wersję bazową
 # (przywracanie/bazowa) albo dowolną inną z magazynu wystawia `wypchnij.sh <aplikacja> produkcja
 # <znacznik>`. Po przełączeniu restart jednostek produkcji (JEDNOSTKI_PRODUKCJI) i hak
-# po_przelaczeniu_aplikacji wersji, na którą cofnięto (jego porażka: kod 1); wpis w dzienniku
+# po_przelaczeniu_aplikacji wersji, na którą cofnięto. Porażka restartu jednostki nie przerywa
+# restartu pozostałych ani haka, a cofnięcie kończy kodem 1 (tak samo porażka haka); wpis w dzienniku
 # $DZIENNIKI/produkcja/promocje.log.
 
 # shellcheck source-path=SCRIPTDIR
@@ -16,7 +17,7 @@ set -euo pipefail
 # shellcheck source=uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 case "${1:-}" in -h | --help)
-  sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
   ;;
 esac
@@ -56,23 +57,35 @@ WYCOFANA="$(znacznik_z "$BIEZACA")"
 przestaw "$BIEZACA" "$WERSJE/$ZNACZNIK"
 mapfile -t LISTA < <(punkty_przywracania $((NR + 1)) | grep -vxF -e "$ZNACZNIK" -e "$WYCOFANA" | bez_powtorzen)
 zapisz_punkty_przywracania "${LISTA[@]}"
-# Wpis przed restartem: nieudany restart (set -e) nie może ukryć, że dowiązanie już przestawiono.
+# Wpis przed restartem: nieudany restart nie może ukryć, że dowiązanie już przestawiono.
 DZIENNIK_PROMOCJI="$(dziennik_etapu produkcja)/promocje.log"
 KOMUNIKAT="produkcja cofnięta: ${WYCOFANA:-brak} → $ZNACZNIK (przywracanie/$NR)"
 printf '%s [produkcja] %s\n' "$(date -Is)" "$KOMUNIKAT" >>"$DZIENNIK_PROMOCJI" 2>/dev/null || true
 echo "$KOMUNIKAT"
+# Jak przeladuj() w wypchnij.sh: porażka jednej jednostki nie przerywa restartu pozostałych ani haka
+# (dowiązanie jest już przestawione, więc reszta produkcji nie może zostać na starym kodzie);
+# wynik zbiorczy to kod 1 na końcu.
+bledy=0
 for jednostka in "${JEDNOSTKI_PRODUKCJI[@]}"; do
-  systemctl restart "$jednostka" 2>/dev/null || sudo systemctl restart "$jednostka"
+  if ! { systemctl restart "$jednostka" 2>/dev/null || sudo systemctl restart "$jednostka"; }; then
+    bledy=1
+    KOMUNIKAT="BŁĄD: restart $jednostka po cofnięciu do $ZNACZNIK nie powiódł się"
+    printf '%s [produkcja] %s\n' "$(date -Is)" "$KOMUNIKAT" >>"$DZIENNIK_PROMOCJI" 2>/dev/null || true
+    echo "$KOMUNIKAT" >&2
+  fi
 done
 # Hak wersji, na którą cofnięto (np. serwer Caddy z jej fragmentem konfiguracji); ETAP czytają haki.
+# Uruchamiany zawsze, także po nieudanym restarcie.
 # shellcheck disable=SC2034
 ETAP=produkcja
 wczytaj_haki_wersji "$ZNACZNIK"
 if ! WYNIK_HAKA="$(po_przelaczeniu_aplikacji "$ZNACZNIK" 2>&1)"; then
   printf '%s\n' "$WYNIK_HAKA" >&2
+  bledy=1
   KOMUNIKAT="BŁĄD: krok po przełączeniu (hak po_przelaczeniu_aplikacji) po cofnięciu do $ZNACZNIK nie przeszedł"
   printf '%s [produkcja] %s\n' "$(date -Is)" "$KOMUNIKAT" >>"$DZIENNIK_PROMOCJI" 2>/dev/null || true
   echo "$KOMUNIKAT" >&2
-  exit 1
+elif [ -n "$WYNIK_HAKA" ]; then
+  printf '%s\n' "$WYNIK_HAKA" >&2
 fi
-if [ -n "$WYNIK_HAKA" ]; then printf '%s\n' "$WYNIK_HAKA" >&2; fi
+exit "$bledy"

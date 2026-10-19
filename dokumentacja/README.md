@@ -12,7 +12,7 @@ dokumentów z odnośnikami: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/docs
 | Nexus | aplikacja z agentem AI: czat, moduły, pliki, poczta, Kod, chmura | `app.danaco-nexus.pl`, API `api.danaco-nexus.pl` | `danaco-nexus-api.service` 127.0.0.1:8930, `danaco-nexus-worker.service` |
 | Witryna Nexusa | strona produktu Nexus (część aplikacji Nexus, osobny produkt wobec aplikacji — witryna z 28.09.2026 jest wycofana) | `nexus.danaco-nexus.pl` | `danaco-nexus-api.service` 127.0.0.1:8930, wydawana razem z Nexusem |
 | Nexus One | przeglądarka (Chromium) z kontem, Sync i aktualizacjami | `one.danaco-nexus.pl` (302 na prezentację w Nexus Home); usługi pod `api.danaco-nexus.pl/nexus-one2/…` | stos Docker etapu (konto/Gaia, Sync, serwer aktualizacji) |
-| Nexus Mail | poczta: webmail, Account Center, administracja, asystent | `poczta.danaco-nexus.pl` (302 na prezentację w Nexus Home) | kod gotowy, bez wdrożenia produkcyjnego |
+| Nexus Mail | poczta: webmail, Account Center, administracja, asystent | `poczta.danaco-nexus.pl` (serwer Caddy przekazuje do webmaila `127.0.0.1:8910`, `/ustawienia` i `/admin` do ich usług oraz JMAP i DAV do serwera poczty `127.0.0.1:8080`) | kod gotowy, bez wdrożenia produkcyjnego |
 | Chmura | Nextcloud dla kont Nexusa; logowanie jednokrotne przez sesję aplikacji Nexus (serwer Caddy pyta `forward_auth` aplikację `/api/auth/sso` i przekazuje tożsamość nagłówkiem z sekretem), a nie przez token Nexus Home; konta i limit miejsca z planu zakłada Nexus | `cloud.danaco-nexus.pl` | `danaco-nexus-cloud.service`, 127.0.0.1:8940 |
 | Serwer poczty | Stalwart dla `danaco-nexus.pl` i `nexus.mail.pl` (IMAP, SMTP) | `mail.danaco-nexus.pl` (MX), `nexus.mail.pl` | `danaco-mail-server.service` |
 

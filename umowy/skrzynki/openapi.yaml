@@ -4,7 +4,7 @@ info:
   version: 1.1.0
   summary: Skrzynkę osobistą zakłada Nexus Home przez trasę usługową Nexus Mail; stan obecny - dwie aplikacje zakładają skrzynki na Stalwarcie.
   description: |
-    ## Stan docelowy (decyzje 33, 34, 35, 37, 43, 44; trasy usługowe zaimplementowane w gałęzi `realizacja-2-mail-serwer`)
+    ## Stan docelowy (decyzje 33, 34, 35, 37, 43, 44; trasy usługowe zaimplementowane w `nexus-mail/`)
     Skrzynkę osobistą zakłada **Nexus Home** przy rejestracji konta (umowa `konta/`, `POST /api/konto/rejestracja`), wywołując trasę usługową płaszczyzny
     sterowania Nexus Mail: `POST /v1/service/accounts/{sub}/mailbox` (operacja `zalozSkrzynkeKonta` niżej; Home ją woła). Adres skrzynki to
     jednocześnie login konta Nexus Home i konto przeglądarki Nexus One. **Nexus nie zakłada skrzynek** (moduł `backend/nexus/skrzynki` i trasy
@@ -89,7 +89,7 @@ paths:
       operationId: zalozSkrzynkeKonta
       summary: Skrzynka osobista konta Nexus Home (wołana przy rejestracji)
       description: |
-        Decyzje 33, 34, 37 (kod Nexus Mail, gałąź `realizacja-2-mail-serwer`). Nexus Home woła ją raz, przy rejestracji konta, zanim zapisze konto.
+        Decyzje 33, 34, 37 (kod Nexus Mail w `nexus-mail/`). Nexus Home woła ją raz, przy rejestracji konta, zanim zapisze konto.
         `sub` to identyfikator konta Home; płaszczyzna sterowania wiąże skrzynkę z `sub` i stosuje reguły nazw Nexus Mail (długość, znaki, nazwy zastrzeżone,
         rejestr adresów). Wywołanie jest idempotentne po `sub`: powtórzenie z tą samą nazwą zwraca istniejącą skrzynkę (200), z inną nazwą daje 409
         `konto_ma_skrzynke`. Skrzynka powstaje bez limitu miejsca zależnego od planu i bez obniżonych limitów wysyłki. Trasy nie wystawia serwer Caddy (to wywołanie
@@ -220,6 +220,7 @@ paths:
         | `x:Action` | `set` z `{"@type": "ReloadLookupStores"}` | tak | tak (także `ReloadSettings`, `ReloadTlsCertificates`) |
         | `x:AppPassword` | `set` (zakłada samo konto, `Basic`; administrator może tylko odwołać) | tak | tak |
         | `x:MailingList`, `x:DkimSignature`, `x:QueuedMessage` | `query`, `get`, `set` | nie | tak |
+        | `x:DataRetention` | singleton, `update` pola `expungeTrashAfter` (po ilu milisekundach serwer sam opróżnia kosz i spam albo `null` wyłącza opróżnianie); ustawienie globalne w Stalwart 0.16, nie per konto | nie | tak |
 
         Wstrzymanie skrzynki: Nexus ustawia `permissions` z wyłączonymi uprawnieniami z listy `UPRAWNIENIA_WSTRZYMANEJ` (m.in. `emailSend`, `emailReceive`, `imapAppend`,
         `jmapEmailCreate`), a wznowienie to `permissions: {"@type": "Inherit"}`. Nazwa nieznanego uprawnienia odrzuca całą zmianę.
