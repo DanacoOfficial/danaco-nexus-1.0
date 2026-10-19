@@ -71,6 +71,54 @@ describe('host production environment', () => {
     expect(Object.values(domains.value).map((domain) => domain.directoryId)).toEqual([null, null]);
   });
 
+  it('signs outgoing mail of both host domains with the DKIM keys from the secrets directory', () => {
+    // Keys moved to /etc/danaco/secrets on 10.10.2026; the DkimSignature objects created on 28.09 still pointed to
+    // the old directory, so Stalwart could not read them and sent mail unsigned (dkim.build-error).
+    for (const argv of [[], ['--without-oidc']]) {
+      const { code, operations } = render(argv);
+      expect(code).toBe(0);
+      const dkim = operations.find((operation) => operation['object'] === 'DkimSignature') as {
+        '@type': string;
+        matchOn: string[];
+        value: Record<
+          string,
+          {
+            '@type': string;
+            selector: string;
+            domainId: string;
+            stage: string;
+            privateKey: { '@type': string; filePath: string };
+          }
+        >;
+      };
+      expect(dkim['@type']).toBe('upsert');
+      expect(dkim.matchOn).toEqual(['selector', 'domainId']);
+      const keys = Object.values(dkim.value).map((key) => [
+        key.domainId,
+        key.selector,
+        key['@type'],
+        key.stage,
+        key.privateKey,
+      ]);
+      const file = (domain: string, selector: string) => ({
+        '@type': 'File',
+        filePath: `/etc/danaco/secrets/danaco-mail/dkim/${domain}/${selector}.key`,
+      });
+      expect(keys).toEqual([
+        ['#dom-danaco-nexus-pl', 'r202609', 'Dkim1RsaSha256', 'active', file('danaco-nexus.pl', 'r202609')],
+        [
+          '#dom-danaco-nexus-pl',
+          'e202609',
+          'Dkim1Ed25519Sha256',
+          'active',
+          file('danaco-nexus.pl', 'e202609'),
+        ],
+        ['#dom-nexus-mail-pl', 'r202609', 'Dkim1RsaSha256', 'active', file('nexus.mail.pl', 'r202609')],
+        ['#dom-nexus-mail-pl', 'e202609', 'Dkim1Ed25519Sha256', 'active', file('nexus.mail.pl', 'e202609')],
+      ]);
+    }
+  });
+
   it('refuses unknown options', () => {
     expect(render(['--unknown']).code).toBe(2);
   });

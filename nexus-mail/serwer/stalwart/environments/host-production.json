@@ -19,7 +19,32 @@
     "certificatePath": "/etc/danaco/secrets/danaco-mail/tls/mail.danaco-nexus.pl.crt",
     "privateKeyPath": "/etc/danaco/secrets/danaco-mail/tls/mail.danaco-nexus.pl.key"
   },
-  "dkim": [],
+  "dkim": [
+    {
+      "domain": "danaco-nexus.pl",
+      "selector": "r202609",
+      "algorithm": "rsa-sha256",
+      "privateKeyPath": "/etc/danaco/secrets/danaco-mail/dkim/danaco-nexus.pl/r202609.key"
+    },
+    {
+      "domain": "danaco-nexus.pl",
+      "selector": "e202609",
+      "algorithm": "ed25519-sha256",
+      "privateKeyPath": "/etc/danaco/secrets/danaco-mail/dkim/danaco-nexus.pl/e202609.key"
+    },
+    {
+      "domain": "nexus.mail.pl",
+      "selector": "r202609",
+      "algorithm": "rsa-sha256",
+      "privateKeyPath": "/etc/danaco/secrets/danaco-mail/dkim/nexus.mail.pl/r202609.key"
+    },
+    {
+      "domain": "nexus.mail.pl",
+      "selector": "e202609",
+      "algorithm": "ed25519-sha256",
+      "privateKeyPath": "/etc/danaco/secrets/danaco-mail/dkim/nexus.mail.pl/e202609.key"
+    }
+  ],
   "dnsResolver": {
     "type": "custom",
     "servers": [
