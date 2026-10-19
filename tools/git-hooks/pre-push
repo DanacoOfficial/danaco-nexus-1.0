@@ -1,20 +1,39 @@
 #!/bin/bash
 # Hook pre-push repozytorium projektu w układzie monorepo (wzorzec P11; ochrona `main` proceduralna — R-14 wariant B,
-# bo plan konta GitHub nie pozwala na reguły gałęzi). Instalacja w klonie: `git config core.hooksPath` na katalog
-# z tym plikiem albo kopia do .git/hooks/pre-push (prawo wykonania).
+# bo plan konta GitHub nie pozwala na reguły gałęzi). Instalacja w klonie:
+# `tools/sync-wewnetrzne/sync-wewnetrzne zainstaluj-haki` (kopia do wspólnego katalogu haków git, razem z haczykiem
+# pre-commit ochrony komponentów). NIE ustawiać `core.hooksPath` na tools/git-hooks: git przestałby czytać
+# .git/hooks/pre-commit i zakaz edycji nexus-home/, nexus-mail/, nexus-one/ przestałby działać.
 # Odrzuca: push do main z sesji nieodblokowanej, push nadpisujący historię (cel nie jest przodkiem wypychanego
 # commita — odpowiednik --force), usunięcie gałęzi main, wypchnięcie zakresu z trafieniem gitleaks. gitleaks działa tylko na danaco-nexus, więc na innym
 # serwerze zakres commitów jedzie strumieniem przez SSH (`gitleaks stdin --redact`; wartości nie wracają na ekran).
+# Dodatkowo szybki `ruff check .` w katalogu głównym (brak ruff — ostrzeżenie, nie blokada); testów pytest hak nie
+# uruchamia. Limit czasu skanu przez SSH: PRE_PUSH_SKAN_LIMIT_S (domyślnie 300 s).
 # Obejście `--no-verify` jest dozwolone wyłącznie na polecenie Danaco Official (zasada 10 planu).
 set -euo pipefail
 ZDALNE=$1
 ZERO=0000000000000000000000000000000000000000
 BLEDY=0
-skan() { # zakres commitów -> kod 0, gdy gitleaks nie znalazł sekretów
+RUFF_SPRAWDZONY=0
+LIMIT_SKANU=${PRE_PUSH_SKAN_LIMIT_S:-300}
+skan() { # zakres commitów (argumenty git log) -> kod 0, gdy gitleaks nie znalazł sekretów; 124 — przekroczony limit czasu skanu przez SSH
 	if command -v gitleaks >/dev/null 2>&1; then
-		git log -p --no-color "$1" | gitleaks stdin --no-banner --redact >/dev/null 2>&1
+		git log -p --no-color "$@" | gitleaks stdin --no-banner --redact >/dev/null 2>&1
 	else
-		git log -p --no-color "$1" | ssh -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus 'gitleaks stdin --no-banner --redact' >/dev/null 2>&1
+		git log -p --no-color "$@" | timeout "$LIMIT_SKANU" ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -T danaco-nexus 'gitleaks stdin --no-banner --redact' >/dev/null 2>&1
+	fi
+}
+# Szybki lint repozytorium (ruff.toml w korzeniu), raz na push; brak ruff nie blokuje.
+sprawdz_ruff() {
+	[ "$RUFF_SPRAWDZONY" -eq 0 ] || return 0
+	RUFF_SPRAWDZONY=1
+	if ! command -v ruff >/dev/null 2>&1; then
+		echo "pre-push: UWAGA — brak ruff w PATH, pomijam 'ruff check .' (zainstaluj ruff, żeby lint działał przed pushem)" >&2
+		return 0
+	fi
+	if ! (cd "$(git rev-parse --show-toplevel)" && ruff check . >&2); then
+		echo "pre-push: 'ruff check .' zgłasza błędy w $ZDALNE — popraw je (podgląd: ruff check . w katalogu głównym; część: ruff check . --fix) i wypchnij ponownie" >&2
+		BLEDY=1
 	fi
 }
 # Push do main tylko z sesji odblokowanej (plan P11.n krok 5): znacznik /run/danaco-sessions/<zakres> sesji
@@ -47,9 +66,23 @@ while read -r lokalna_ref lokalny_sha zdalna_ref zdalny_sha; do
 		fi
 		zakres=$zdalny_sha..$lokalny_sha
 	else
+		# Nowa gałąź: tylko commity, których zdalne jeszcze nie ma (nie cała historia monorepo); gdy
+		# zdalne nie ma refów (albo jest adresem, nie nazwą) — wszystkie zdalne, a bez nich pełna historia.
 		zakres=$lokalny_sha
+		if [ -n "$(git for-each-ref --count=1 "refs/remotes/$ZDALNE")" ]; then
+			zakres="$lokalny_sha --not --remotes=$ZDALNE"
+		elif [ -n "$(git for-each-ref --count=1 refs/remotes)" ]; then
+			zakres="$lokalny_sha --not --remotes"
+		fi
 	fi
-	if ! skan "$zakres"; then
+	sprawdz_ruff
+	kod_skanu=0
+	# shellcheck disable=SC2086 # zakres to celowo kilka argumentów (rewizja --not --remotes=...)
+	skan $zakres || kod_skanu=$?
+	if [ "$kod_skanu" -eq 124 ]; then
+		echo "pre-push: skan gitleaks przez SSH przekroczył limit ${LIMIT_SKANU} s dla $zdalna_ref ($zakres) — to nie są trafienia; sprawdź łączność z danaco-nexus albo zainstaluj gitleaks lokalnie i wypchnij ponownie" >&2
+		BLEDY=1
+	elif [ "$kod_skanu" -ne 0 ]; then
 		echo "pre-push: gitleaks zgłasza trafienia albo nie działa dla $zdalna_ref ($zakres) — push wstrzymany; raport: gitleaks git --redact na danaco-nexus" >&2
 		BLEDY=1
 	fi

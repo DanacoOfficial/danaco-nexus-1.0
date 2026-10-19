@@ -8,9 +8,9 @@ repozytorium to źródło plików witryn. Układ domen z kroku 5.1 planu Nexus 1
 
 | Adres | Co | Plik |
 |---|---|---|
-| `danaco-nexus.pl` | Nexus Home: strona `nexus-home/produkcja/biezaca/strona`, zaplecze `127.0.0.1:8920` (`/api/konto`, `/api/dostep/*`, `/oauth/*`, `/.well-known/*`); zgodność wsteczna: pozostałe `/api/*` i `/marka/e-mail/*` do aplikacji `127.0.0.1:8930`; stare adresy aplikacji 301 na `app.`, witryny 301 na `nexus.` | `danaco-nexus-home.caddy` |
+| `danaco-nexus.pl` | Nexus Home: strona `environments/production/nexus-home/current/strona`, zaplecze `127.0.0.1:8920` (`/api/konto`, `/api/dostep/*`, `/oauth/*`, `/.well-known/*`); zgodność wsteczna: pozostałe `/api/*` i `/marka/e-mail/*` do aplikacji `127.0.0.1:8930`; stare adresy aplikacji 301 na `app.`, witryny 301 na `nexus.` | `danaco-nexus-home.caddy` |
 | `www.` (https i http) | 301 na `https://danaco-nexus.pl{uri}` | `danaco-nexus-home.caddy` |
-| `test.` | przedsionek Nexus Home (`127.0.0.1:8921`, strona `nexus-home/przedsionek/wersja/strona`), hasło; zgodność wsteczna: usługi Nexus One przedsionka (`/nexus-one2/*`; wycofany tor `/nexus-one/*` → 404), API przedsionka aplikacji (`/api/*`) i chmura testowa (`/chmura/*`) | `danaco-nexus-home.caddy` |
+| `test.` | przedsionek Nexus Home (`127.0.0.1:8921`, strona `environments/staging/nexus-home/current/strona`), hasło; zgodność wsteczna: usługi Nexus One przedsionka (`/nexus-one2/*`; wycofany tor `/nexus-one/*` → 404), API przedsionka aplikacji (`/api/*`) i chmura testowa (`/chmura/*`) | `danaco-nexus-home.caddy` |
 | `app.` | aplikacja Nexus `127.0.0.1:8930` | `danaco-nexus-aplikacja.caddy` |
 | `test-app.` | przedsionek aplikacji `127.0.0.1:8950`, hasło | `danaco-nexus-aplikacja.caddy` |
 | `api.` | samo API `8930` i usługi Nexus One drugiego toru `8990–8992`; reszta 301 na `danaco-nexus.pl` (bez zmian) | `danaco-nexus-aplikacja.caddy` |
@@ -43,7 +43,7 @@ Rotacja: `platforma/kontrole/ROTACJA-SEKRETOW.md`.
 Wymagania wstępne (poza Caddy):
 
 - Nexus Home działa lokalnie na `127.0.0.1:8920` (produkcja) i `127.0.0.1:8921` (przedsionek), z kluczami OIDC
-  przeniesionymi z Nexusa (`nexus-home/kod/deploy/README.md`); inaczej logowanie aplikacji przestanie działać
+  przeniesionymi z Nexusa (`nexus-home/deploy/README.md`); inaczej logowanie aplikacji przestanie działać
   w chwili przełączenia.
 - Aplikacja Nexus (`8930`) i jej przedsionek (`8950`) mają skonfigurowane nowe adresy publiczne i ciasteczka
   sesji (aplikacja stoi teraz pod `app.`); patrz „Decyzje do potwierdzenia” w raporcie kroku 5.1.
@@ -62,12 +62,16 @@ R=$N/repositories/danaco-nexus-1.0/platforma/caddy        # ten katalog po scale
 sudo test -f /etc/danaco/secrets/danaco-nexus-1.0/caddy/staging-password && sudo test -f /etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret && echo sekrety-ok
 K=$N/nexus/kopie-caddy-$(date +%Y%m%d-%H%M)
 sudo mkdir -p "$K" && sudo cp -a /etc/caddy/. "$K"/
-diff -u /etc/caddy/witryny/danaco-nexus.caddy <(git -C $N/repozytorium show main:platforma/caddy/danaco-nexus.caddy)
-diff -u /etc/caddy/witryny/mail.caddy $R/mail.caddy
+for f in "$R"/*.caddy; do
+  p=${f##*/}
+  diff -u "/etc/caddy/witryny/$p" <(git -C "$N/repositories/danaco-nexus-1.0" show "main:platforma/caddy/$p") || true
+done
 ```
 
-Różnica w pierwszym `diff` ogranicza się do jednego wiersza komentarza (ścieżka procedury); inna różnica to ręczna
-poprawka na serwerze, którą trzeba najpierw ustalić.
+Pętla porównuje każdy plik z `platforma/caddy/` na gałęzi `main` z plikiem na serwerze. Pliki, których jeszcze nie ma
+w `/etc/caddy/witryny/` (nowy układ domen, przed pierwszym przełączeniem), zgłaszają tylko brak pliku. Dla plików
+istniejących różnica ogranicza się do wierszy komentarza (ścieżki procedury); inna różnica to ręczna poprawka
+na serwerze, którą trzeba najpierw ustalić.
 
 ### 2. Próba na kopii (nie na żywym katalogu)
 
@@ -147,7 +151,7 @@ c https://test.danaco-nexus.pl/chmura/                            # 401
 c https://test-app.danaco-nexus.pl/api/nexus-one/x                # odpowiedź aplikacji przedsionka, bez hasła
 ```
 
-Nexus Home po przełączeniu: test dymny `NEXUS_HOME_DYM_STRONA=https://danaco-nexus.pl` (`nexus-home/kod/deploy/README.md`).
+Nexus Home po przełączeniu: test dymny `NEXUS_HOME_DYM_STRONA=https://danaco-nexus.pl` (`nexus-home/deploy/README.md`).
 Dziennik serwera Caddy: `/danaco-nexus/danaco-services/logs/caddy/caddy.log`; błędy certyfikatów nowych nazw pojawiają się tam,
 a nie w odpowiedziach.
 

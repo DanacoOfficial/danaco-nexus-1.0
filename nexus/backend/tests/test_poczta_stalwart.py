@@ -425,3 +425,92 @@ def test_identyfikator_przyjmuje_none_tylko_dla_pola_nullable() -> None:
     assert plan_py._typ_zgodny("abc", typ, {}, "pole") == []
     assert plan_py._typ_zgodny(None, {"type": "objectId"}, {}, "pole") == ["pole: oczekiwany identyfikator"]
     assert plan_py._typ_zgodny(5, typ, {}, "pole") == ["pole: oczekiwany identyfikator"]
+
+
+# --- klient IMAP: stronicowanie listy i wyszukiwanie z nadawcą spoza ASCII (mail.py) ---
+
+
+class _AtrapaImap:
+    """Minimalne połączenie IMAP: zwraca z góry ustalone UID-y i zapisuje polecenia SEARCH."""
+
+    def __init__(self, uids: list[int]) -> None:
+        self.uids = uids
+        self.literal: bytes | None = None
+        self.wyszukiwania: list[tuple[tuple[str, ...], bytes | None]] = []
+
+    def select(self, mailbox: str, readonly: bool = False) -> tuple[str, list[bytes]]:
+        return "OK", [str(len(self.uids)).encode()]
+
+    def uid(self, command: str, *args: str) -> tuple[str, list[bytes]]:
+        assert command == "SEARCH"
+        self.wyszukiwania.append((args, self.literal))
+        self.literal = None
+        return "OK", [" ".join(str(uid) for uid in self.uids).encode()]
+
+
+def _klient(uids: list[int], utf8: bool = False):  # type: ignore[no-untyped-def]
+    from nexus.mail import MailClient, MailConfig
+
+    klient = MailClient(MailConfig(login="biuro", password="x", address="biuro@example.pl"))
+    klient.imap = _AtrapaImap(uids)  # type: ignore[assignment]
+    klient.utf8 = utf8
+    klient._headers = lambda page: [{"uid": uid, "from": []} for uid in page]  # type: ignore[method-assign]
+    return klient
+
+
+def test_lista_poczty_total_to_rozmiar_folderu_na_kazdej_stronie() -> None:
+    """Folder 100 wiadomości, strona 60: ``total`` = 100 także po doładowaniu (BUG-01)."""
+    klient = _klient(list(range(1, 101)))
+
+    pierwsza = klient.list_messages(limit=60)
+    assert pierwsza["total"] == 100
+    assert len(pierwsza["messages"]) == 60
+    assert pierwsza["more"] is True
+
+    kursor = pierwsza["messages"][0]["uid"]
+    druga = klient.list_messages(limit=60, before_uid=kursor)
+    assert kursor == 41
+    assert druga["total"] == 100
+    assert [m["uid"] for m in druga["messages"]] == list(range(1, 41))
+    assert druga["more"] is False
+
+
+def test_kryteria_nadawca_spoza_ascii_nie_skleja_sie_z_fraza_text() -> None:
+    from nexus.mail import kryteria_wyszukiwania
+
+    kryteria, literal, klient = kryteria_wyszukiwania([], "faktura", "Żółć", utf8=False)
+    assert kryteria == ["TEXT"]
+    assert literal == "faktura"
+    assert klient == "Żółć"
+    assert "Żółć faktura" not in [literal, *kryteria]
+
+
+def test_kryteria_nadawca_spoza_ascii_bez_frazy_idzie_jako_literal_from() -> None:
+    from nexus.mail import kryteria_wyszukiwania
+
+    assert kryteria_wyszukiwania(["UNSEEN"], "", "Żółć", utf8=False) == (["UNSEEN", "FROM"], "Żółć", "")
+    assert kryteria_wyszukiwania([], "faktura", "Żółć", utf8=True) == (
+        ["FROM", '"Żółć"', "TEXT"],
+        "faktura",
+        "",
+    )
+    assert kryteria_wyszukiwania([], "", "jan", utf8=False) == (["FROM", '"jan"'], None, "")
+
+
+def test_wyszukiwanie_z_nadawca_spoza_ascii_filtruje_nadawce_po_stronie_klienta() -> None:
+    klient = _klient([1, 2, 3])
+    nadawcy = {1: "Żółć Sp. z o.o.", 2: "Ktoś Inny", 3: "żółć sklep"}
+    klient._headers = lambda page: sorted(  # type: ignore[method-assign]
+        ({"uid": uid, "from": [{"name": nadawcy[uid], "email": f"a{uid}@example.pl"}]} for uid in page),
+        key=lambda m: m["uid"],
+        reverse=True,
+    )
+
+    wynik = klient.search(text="faktura", sender="Żółć")
+
+    ((argumenty, literal),) = klient.imap.wyszukiwania  # type: ignore[union-attr]
+    assert argumenty == ("TEXT", '"faktura"')
+    assert literal is None
+    assert [m["uid"] for m in wynik["messages"]] == [3, 1]
+    assert wynik["total"] == 2
+    assert wynik["more"] is False

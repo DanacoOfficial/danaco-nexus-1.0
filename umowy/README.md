@@ -43,9 +43,10 @@
 
 Każda umowa to specyfikacja OpenAPI 3.1 z testami zgodności. Każda operacja ma pole `x-stan` (schematy i pola tylko tam,
 gdzie stan różni się od operacji, w umowie `konta/`): `zaimplementowane` (działa w kodzie i jest sprawdzane testami) albo
-`zaproponowane`. Testy zgodności czytają źródła obu stron (nie uruchamiają aplikacji), a katalogi repozytoriów podają
-zmienne `NEXUS_KOD`, `NEXUS_HOME_KOD`, `NEXUS_ONE_KOD`, `NEXUS_MAIL_KOD`; sposób uruchomienia jest w README każdej
-umowy.
+`zaproponowane`. Testy zgodności czytają źródła obu stron (nie uruchamiają aplikacji), a kod komponentów
+(`nexus/`, `nexus-home/`, `nexus-one/`, `nexus-mail/`) znajdują domyślnie w korzeniu monorepo; inne katalogi można
+wskazać opcjonalnymi zmiennymi `NEXUS_KOD`, `NEXUS_HOME_KOD`, `NEXUS_ONE_KOD`, `NEXUS_MAIL_KOD`; sposób uruchomienia
+jest w README każdej umowy.
 
 ---
 
@@ -55,15 +56,15 @@ Stan z 2026-10-12.
 
 | Katalog | Udostępnia | Korzystają | Co | Stan |
 |---|---|---|---|---|
-| `konta/` | Nexus Home | Nexus, Nexus One, Nexus Mail | logowanie OIDC (klienci wszystkich aplikacji), dostęp, plan i limity, rozliczenie i kredyty, unieważnienie dostępu, rejestracja z adresem `@nexus.mail.pl` i planem, zdarzenia `konto_usuniete` i `dane_ponad_plan_do_usuniecia` | zaimplementowane po stronie Home (gałąź `realizacja-2-home`), w tym `acr`/`amr` w `id_token`, `prompt=login`, `max_age`, `acr_values`, wysyłanie back-channel logout (odbiorcy: Nexus Mail i konto Nexus One; Nexus: `POST /api/auth/home/wylogowanie-zaplecza`), trasy panelu konta `sesje`, `dziennik`, `sso`, `/api/dostep/wyszukaj`; odbiór SAML `/saml/{organizacja}/acs` to `zaproponowane` (503 do czasu zatwierdzenia biblioteki podpisu XML); `plan` zawsze podany i pole `limity` w odpowiedzi dostępu; poczta bez limitów to zasada dla Nexus Mail |
+| `konta/` | Nexus Home | Nexus, Nexus One, Nexus Mail | logowanie OIDC (klienci wszystkich aplikacji), dostęp, plan i limity, rozliczenie i kredyty, unieważnienie dostępu, rejestracja z adresem `@nexus.mail.pl` i planem, zdarzenia `konto_usuniete` i `dane_ponad_plan_do_usuniecia` | zaimplementowane po stronie Home (`nexus-home/`), w tym `acr`/`amr` w `id_token`, `prompt=login`, `prompt=create`, `max_age`, `acr_values`, wysyłanie back-channel logout (odbiorcy: Nexus Mail i konto Nexus One; Nexus: `POST /api/auth/home/wylogowanie-zaplecza`), trasy panelu konta `sesje`, `dziennik`, `sso`, `/api/dostep/wyszukaj`; odbiór SAML `/saml/{organizacja}/acs` to `zaproponowane` (503 do czasu zatwierdzenia biblioteki podpisu XML); `plan` zawsze podany i pole `limity` w odpowiedzi dostępu; poczta bez limitów to zasada dla Nexus Mail |
 | `sync/` | Nexus One Sync | Nexus Home | usuwanie danych Sync konta usuniętego w Home, odbiornik zdarzeń konta Home (`POST /wewnetrzne/zdarzenia-konta`) oraz widok i czyszczenie danych Sync w panelu konta | zaimplementowane po obu stronach; ścieżki plików sekretów sprawdza test |
-| `rodzina-firma/` | Nexus | Nexus Home, Nexus One | zasady profilu przeglądarki, katalog zasad organizacji, rodziny i organizacje zarządzane z panelu konta Home | zaimplementowane: Home w `main`; Nexus w gałęzi `realizacja-nexus` (scalenie `rodzina-firma`), w `main` Nexusa po jej scaleniu — do tego czasu testy zgodności trzeba skierować na drzewo tej gałęzi przez `NEXUS_KOD` |
+| `rodzina-firma/` | Nexus | Nexus Home, Nexus One | zasady profilu przeglądarki, katalog zasad organizacji, rodziny i organizacje zarządzane z panelu konta Home | zaimplementowane po obu stronach: Home w `nexus-home/`, Nexus w `nexus/` (`nexus_one/katalog_zasad.py`); trasa `GET /api/nexus-one/katalog-zasad` należy do tej umowy, nie do `nexus-one/` |
 | `nexus-one/` | Nexus | Nexus One (przeglądarka) | uprawnienia konta, zasady profilu, dostęp WebDAV urządzenia, kalendarz (odczyt i dodanie wydarzenia), rozmowy i przebiegi asystenta ze strumieniem SSE, pliki chmury, kody odmów 402, zakresy tokenu Home | zaimplementowane po stronie Nexusa; `POST /api/nexus-one/kalendarz/wydarzenia` i część `/api/cloud/*` bez klienta w przeglądarce (`x-klient: brak`) |
-| `asystent/` | Nexus | Nexus Mail (usługa asystenta) | rozmowa incognito z asystentem Nexusa tokenem Home (`nexus.assistant`), materiał poczty w `kontekst_strony`, odwzorowanie odmów | zaimplementowane w `main` Nexus Mail (odwzorowanie źródła rozmowy po stronie Nexusa: gałąź `realizacja-nexus`, `main` Nexusa po jej scaleniu); Nexus Mail nie działa na produkcji |
-| `skrzynki/` | Nexus Mail (trasy usługowe) i serwer poczty Stalwart (API zarządzania) | Nexus Home, Nexus Mail (Nexus do wycofania) | trasy usługowe zakładania i usuwania skrzynki konta oraz sprawdzenia nazwy, brak limitów poczty, blokada prawna wygrywa z usunięciem konta, adres usuniętej skrzynki zarezerwowany 365 dni, opis stanu obecnego na Stalwarcie | trasy usługowe `zaimplementowane` w gałęzi `realizacja-2-mail-serwer`; stan obecny `zaimplementowane` do wycofania modułu skrzynek Nexusa |
+| `asystent/` | Nexus | Nexus Mail (usługa asystenta) | rozmowa incognito z asystentem Nexusa tokenem Home (`nexus.assistant`), materiał poczty w `kontekst_strony`, odwzorowanie odmów | zaimplementowane w `nexus-mail/` (odwzorowanie źródła rozmowy po stronie Nexusa w `nexus/`); Nexus Mail nie działa na produkcji |
+| `skrzynki/` | Nexus Mail (trasy usługowe) i serwer poczty Stalwart (API zarządzania) | Nexus Home, Nexus Mail (Nexus do wycofania) | trasy usługowe zakładania i usuwania skrzynki konta oraz sprawdzenia nazwy, brak limitów poczty, blokada prawna wygrywa z usunięciem konta, adres usuniętej skrzynki zarezerwowany 365 dni, opis stanu obecnego na Stalwarcie | trasy usługowe `zaimplementowane` w `nexus-mail/`; stan obecny `zaimplementowane` do wycofania modułu skrzynek Nexusa |
 
 Nexus Mail korzysta z umów `konta/` (klienci `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`,
-`nexus-mail-mobile`, zakres `nexus.mail`), `asystent/` i `skrzynki/`.
+`nexus-mail-desktop` (Nexus Mail na komputer), `nexus-mail-mobile`, zakres `nexus.mail`), `asystent/` i `skrzynki/`.
 
 ---
 
@@ -98,6 +99,11 @@ Zmianę łamiącą sprawdza `oasdiff breaking <stara> openapi.yaml --fail-on ERR
 
 ## 5. Uruchomienie testów umów
 
+Testy czytają kod komponentów z korzenia monorepo (`nexus/`, `nexus-home/`, `nexus-one/`, `nexus-mail/`), więc polecenie
+nie wymaga żadnych zmiennych środowiskowych. Zmienne `NEXUS_KOD`, `NEXUS_HOME_KOD`, `NEXUS_ONE_KOD` i `NEXUS_MAIL_KOD`
+są opcjonalnymi nadpisaniami katalogów komponentów (np. inne drzewo robocze); pliki testów mają unikalne nazwy
+(`test_umowa_<umowa>.py`), więc jeden przebieg obejmuje wszystkie umowy.
+
 Zależności każdej umowy są zadeklarowane w jej `pyproject.toml` (`pyjwt[crypto]` w `konta/`, `jsonschema` w `konta/` i
 `rodzina-firma/`, `openapi-spec-validator` w pozostałych) i instalują się do jej własnego `.venv` (polecenia w README
 każdej umowy). Jedno uruchomienie wszystkich umów z korzenia repozytorium w środowisku bez tych pakietów kończy się
@@ -109,6 +115,10 @@ uv run --with 'pytest>=9' --with 'pyyaml>=6' --with 'jsonschema>=4.26' --with 'o
   --with 'schemathesis>=4.28,<5' --with 'httpx>=0.28,<1' --with 'pyjwt[crypto]>=2.10,<3' \
   pytest umowy/konta umowy/sync umowy/asystent umowy/nexus-one umowy/rodzina-firma umowy/skrzynki
 ```
+
+Testy umowy `konta/` uruchamiają zaplecze Nexus Home, więc wymagają pakietu `nexus-home/backend` wraz z jego
+zależnościami (argon2-cffi, SQLAlchemy, aiosqlite): `pip install -e nexus-home/backend aiosqlite`. Bez niego testy
+konta są pomijane (skip) z podaniem powodu, a pozostałe umowy działają bez Home.
 
 ---
 

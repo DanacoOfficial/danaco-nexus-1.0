@@ -53,12 +53,20 @@ async def create(
 
 
 async def list_pending(
-    database: Database, kind: str, owner: uuid.UUID, include_finished: bool = False
+    database: Database,
+    kind: str,
+    owner: uuid.UUID,
+    include_finished: bool = False,
+    statusy: tuple[str, ...] = ("pending",),
 ) -> list[PendingAction]:
-    """Działania danego rodzaju i konta, od najnowszego."""
+    """Działania danego rodzaju i konta, od najnowszego (najwyżej 200).
+
+    Bez ``include_finished`` zwraca tylko działania o stanach ``statusy`` (domyślnie oczekujące);
+    filtr jest w zapytaniu, żeby limit nie obcinał oczekujących na rzecz zakończonych.
+    """
     query = select(PendingAction).where(PendingAction.kind == kind, PendingAction.owner_id == owner)
     if not include_finished:
-        query = query.where(PendingAction.status == "pending")
+        query = query.where(PendingAction.status.in_(statusy))
     async with database.session() as session:
         return list((await session.scalars(query.order_by(PendingAction.created_at.desc()).limit(200))).all())
 

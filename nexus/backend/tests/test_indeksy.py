@@ -6,13 +6,14 @@ idzie ``CONCURRENTLY``, która w transakcji w ogóle by nie przeszła.
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import uuid
 from collections.abc import AsyncIterator
 from pathlib import Path
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from sqlalchemy.dialects import postgresql, sqlite
 
 from nexus import indeksy
@@ -23,6 +24,12 @@ from nexus.models import zaladuj_modele
 
 POSTGRES_URL = os.environ.get("NEXUS_TEST_POSTGRES_URL", "")
 #: Indeksy, których na produkcji brakowało (tabele sprzed kolumny ``owner_id``).
+#: Indeksy kluczy obcych tabel research (OPS-05), zakładane rewizją 0012.
+INDEKSY_RESEARCH = (
+    ("ix_research_sources_file_id", "research_sources"),
+    ("ix_research_notes_source_id", "research_notes"),
+    ("ix_research_reports_collection_id", "research_reports"),
+)
 USUWANE = ("ix_conversations_owner_id", "ix_files_owner_id", "ix_files_katalog_id", "ix_sessions_owner_id")
 
 
@@ -175,3 +182,31 @@ def test_polecenie_schemat_indeksy(tmp_path: Path, monkeypatch: pytest.MonkeyPat
         assert cli.main(["schemat", "--indeksy", "--podglad"]) == 0
     finally:
         get_settings.cache_clear()
+
+
+def test_modele_research_deklaruja_indeksy_kluczy_obcych() -> None:
+    zadeklarowane = {(indeks.name, indeks.table.name) for indeks in indeksy.zadeklarowane()}
+    assert set(INDEKSY_RESEARCH) <= zadeklarowane
+
+
+def test_rewizja_0012_zaklada_te_same_indeksy_co_modele() -> None:
+    plik = Path(indeksy.__file__).resolve().parent / "migracje" / "wersje" / "0012_indeksy_research.py"
+    specyfikacja = importlib.util.spec_from_file_location("rewizja_0012", plik)
+    assert specyfikacja is not None and specyfikacja.loader is not None
+    modul = importlib.util.module_from_spec(specyfikacja)
+    specyfikacja.loader.exec_module(modul)
+
+    assert modul.down_revision == "0011"
+    assert {(nazwa, tabela) for nazwa, tabela, _kolumna in modul.INDEKSY} == set(INDEKSY_RESEARCH)
+
+
+async def test_indeksy_research_powstaja_razem_ze_schematem(baza: Database) -> None:
+    async with baza.engine.connect() as polaczenie:
+        istniejace = await polaczenie.run_sync(
+            lambda sync: {
+                indeks["name"]
+                for _nazwa, tabela in INDEKSY_RESEARCH
+                for indeks in inspect(sync).get_indexes(tabela)
+            }
+        )
+    assert {nazwa for nazwa, _tabela in INDEKSY_RESEARCH} <= istniejace

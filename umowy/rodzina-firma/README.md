@@ -92,7 +92,7 @@ zasad i nazw zasad składanych dla dziecka.
 cd umowy/rodzina-firma
 uv venv .venv
 uv pip install --python .venv/bin/python -r pyproject.toml
-NEXUS_KOD=<repozytorium nexus> NEXUS_HOME_KOD=<repozytorium nexus-home> .venv/bin/pytest
+.venv/bin/pytest   # domyślnie nexus/ i nexus-home/ z korzenia monorepo; nadpisania: NEXUS_KOD, NEXUS_HOME_KOD
 spectral lint openapi.yaml --fail-severity=warn
 ```
 

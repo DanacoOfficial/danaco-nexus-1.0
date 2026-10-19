@@ -10,9 +10,8 @@ info:
     ## Stan wdrożenia
     Każda operacja i schemat ma pole `x-stan`: `zaimplementowane` (działa w Nexus Home i jest
     sprawdzane testami zgodności z tym plikiem) albo `zaproponowane` (część umowy, której Home jeszcze nie robi:
-    dziś odbiór odpowiedzi SAML organizacji). Stan `zaimplementowane` dla elementów z gałęzi `realizacja-nexus-home`
-    (drugi składnik, `acr`/`amr`, back-channel logout, trasy panelu konta) dotyczy kodu tej gałęzi; w `main` Home
-    będą po jej scaleniu.
+    dziś odbiór odpowiedzi SAML organizacji). Stan `zaimplementowane` dotyczy kodu Home w `nexus-home/` tego monorepo
+    (drugi składnik, `acr`/`amr`, back-channel logout, trasy panelu konta).
 
     ## Klienci i adresy powrotu
     | Klient | Aplikacja | `redirect_uri` | `post_logout_redirect_uri` |
@@ -20,9 +19,10 @@ info:
     | `nexus-one-desktop` | Nexus One na komputer | `{wystawca}/oauth/nexus-one/callback` | ten sam adres |
     | `nexus-one-android` | Nexus One na Androida | `{wystawca}/oauth/nexus-one/android` | ten sam adres |
     | `nexus-web` | Nexus (witryna i aplikacja) | `{adres Nexusa}/api/auth/home/powrot` | ten sam adres albo `{adres Nexusa}/` |
-    | `nexus-mail-web` | Nexus Mail w przeglądarce i w oknie aplikacji na komputer | z konfiguracji etapu | z konfiguracji etapu |
+    | `nexus-mail-web` | Nexus Mail w przeglądarce | z konfiguracji etapu | z konfiguracji etapu |
     | `nexus-mail-account-center` | Nexus Mail: zakładanie skrzynek i domen | z konfiguracji etapu | z konfiguracji etapu |
     | `nexus-mail-admin` | Nexus Mail: portal administratora | z konfiguracji etapu | z konfiguracji etapu |
+    | `nexus-mail-desktop` | Nexus Mail na komputer (osobny klient publiczny, nie `nexus-mail-web`) | z konfiguracji etapu | z konfiguracji etapu |
     | `nexus-mail-mobile` | Nexus Mail na telefon (schemat własny aplikacji, RFC 8252) | z konfiguracji etapu | z konfiguracji etapu |
 
     Adresy klientów Nexus Mail podaje konfiguracja etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`,
@@ -43,10 +43,9 @@ info:
     | zmiana adresu e-mail | rodziny tokenów konta unieważnione | wypychane z samym `sub`; reszta jak wyżej |
     | usunięcie konta | dane OIDC konta usunięte | jak wyżej; `/api/dostep/konta/{id}` daje `konto_nieznane` |
 
-    ## Konto zaczyna się w Home: rejestracja, usunięcie konta, dane ponad plan (decyzje 33–37; ZAIMPLEMENTOWANE w Home `realizacja-2-home`)
-    Ta sekcja opisuje decyzje właściciela z 12.10.2026 w brzmieniu zgodnym z kodem Home (gałąź `realizacja-2-home`, commity `9b922dac`
-    i `b6522430`): rejestracja, sprawdzenie dostępności adresu i wysyłanie zdarzeń mają `x-stan: zaimplementowane` po stronie Home.
-    Odbiorniki zdarzeń w aplikacjach (Nexus, Sync, Mail) dostosowują się do tej umowy według swoich gałęzi. Test w
+    ## Konto zaczyna się w Home: rejestracja, usunięcie konta, dane ponad plan (decyzje 33–37; ZAIMPLEMENTOWANE w Home)
+    Ta sekcja opisuje decyzje właściciela z 12.10.2026 w brzmieniu zgodnym z kodem Home (`nexus-home/`): rejestracja, sprawdzenie dostępności adresu i wysyłanie zdarzeń mają `x-stan: zaimplementowane` po stronie Home.
+    Odbiorniki zdarzeń w aplikacjach (Nexus, Sync, Mail) dostosowują się do tej umowy w swoich komponentach (`nexus/`, `nexus-one/`, `nexus-mail/`). Test w
     `testy/test_specyfikacja.py` pilnuje zgodności `x-stan` z obecnością nazw zdarzeń w kodzie Home.
 
     | Sprawa | Zasada |
@@ -66,7 +65,7 @@ info:
     | `czas` | chwila zdarzenia (UTC) |
     | `plan_docelowy`, `limity` | wymagane przy `dane_ponad_plan_do_usuniecia` (422 bez nich): plan `free` i jego limity, w tym `przestrzen_mb` i `zadania_rownolegle`, według których aplikacja zostawia dane |
 
-    Home wysyła `POST` na wewnętrzny adres aplikacji, konfigurowany osobno dla każdej (Nexus: `/api/wewnetrzne/zdarzenia-konta`, którą serwer Caddy blokuje od zewnątrz; Mail i Sync: według ich gałęzi) z nagłówkiem
+    Home wysyła `POST` na wewnętrzny adres aplikacji, konfigurowany osobno dla każdej (Nexus: `/api/wewnetrzne/zdarzenia-konta`, którą serwer Caddy blokuje od zewnątrz; Mail i Sync: `/wewnetrzne/zdarzenia-konta`) z nagłówkiem
     `X-Nexus-Sekret` (osobny sekret na aplikację, w osobnym pliku Home `sekrety/zdarzenia-nexus`, `zdarzenia-sync`, `zdarzenia-mail`, inny niż sekrety pozostałych tras, w tym `X-Nexus-One-Sekret` Sync).
     Aplikacja odpowiada 200 po dostarczeniu (`wykonano: false` = nic do zrobienia, też dostarczone); odpowiedź 400, 404, 410 albo 422 to odmowa trwała (zdarzenie błędne albo
     nieznane): Home nie ponawia, tylko zgłasza błąd w kontroli. Każda inna odpowiedź i błąd połączenia to ponowienie po 1, 10 i 60 minutach, a potem co godzinę do skutku,
@@ -75,7 +74,8 @@ info:
 
     ## Plany i usługi (umowa planów z 07.10.2026)
     Plany konta: `free`, `standard`, `premium`, `professional`, `ultra` (cennik:
-    `GET /api/konto/platnosci/cennik`) oraz wewnętrzny `bez_limitu`. Każde aktywne konto ma dostęp do
+    `GET /api/konto/platnosci/cennik`) oraz wewnętrzny `bez_limitu`. Wewnętrzne plany ręczne Home (np. `pro_goscinny`)
+    aplikacje widzą jako `professional`: osobnego kodu nie ma w tej umowie. Każde aktywne konto ma dostęp do
     wszystkich aplikacji, także w planie `free`; gościa ani konta próbnego nie ma. Asystent Nexus
     (rozmowy, zlecenia) wymaga usługi `agent` (`nexus_uslugi`) — mają ją plany `premium`, `professional`,
     `ultra` i `bez_limitu`; bez niej aplikacja Nexus odpowiada 402 z kodem `wymagany_plan_z_asystentem`
@@ -97,13 +97,13 @@ info:
     nie widzi unieważnienia. Aplikacja, która musi reagować od razu, pyta `/api/dostep/ja` albo
     `/api/dostep/konta/{id}`, a przyjmuje także wywołanie back-channel logout (webhook `wylogowanieZaplecza`).
 
-    ### Stan back-channel logout (stan kodu gałęzi `realizacja-nexus-home`)
+    ### Stan back-channel logout
     | Strona | Stan |
     |---|---|
-    | nadawca (Nexus Home) | jest w gałęzi `realizacja-nexus-home` (moduł `wylogowanie_zaplecza`, kolejka w tej samej transakcji co unieważnienie, `typ=logout+jwt`): Home wysyła `logout_token` pod adres klienta z `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (słownik `client_id` → adres; klient bez wpisu nie dostaje zdarzeń) i ogłasza `backchannel_logout_supported` tylko, gdy ten słownik nie jest pusty; w `main` Home tego nie ma |
+    | nadawca (Nexus Home) | jest w `nexus-home/` (moduł `wylogowanie_zaplecza`, kolejka w tej samej transakcji co unieważnienie, `typ=logout+jwt`): Home wysyła `logout_token` pod adres klienta z `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (słownik `client_id` → adres; klient bez wpisu nie dostaje zdarzeń) i ogłasza `backchannel_logout_supported` tylko, gdy ten słownik nie jest pusty |
     | odbiorca Nexus Mail | jest (ADR-0040): `POST /v1/auth/backchannel-logout` w płaszczyźnie sterowania, token `logout+jwt` sprawdzany JWKS-em Home, jednorazowość po `jti`; serwer Caddy kieruje tę trasę do płaszczyzny sterowania |
-    | odbiorca Nexus One (konto/Account API, ADR-0063 Nexus One) | jest w gałęzi `realizacja-nexus-one`: `POST /oauth2/backchannel-logout` (przez serwer Caddy: `/nexus-one2/konto/oauth2/backchannel-logout`), sprawdzenie podpisu, `iss`, `aud` (klienci `nexus-one-desktop` i `nexus-one-android`), `events`, braku `nonce` i jednorazowości po `jti`; `sid` kończy tokeny tej sesji, samo `sub` — wszystkie sesje konta; Sync odrzuca tokeny Home po tym zapisie (401 `token_revoked`) |
-    | odbiorca Nexus | jest w gałęzi `realizacja-nexus` (`backend/nexus/home/wylogowanie.py`): `POST /api/auth/home/wylogowanie-zaplecza` na hoście aplikacji (`app.`, pole formularza `logout_token`); serwer Caddy kieruje tę trasę do API i jej nie blokuje (blokada 404 dotyczy tylko `/api/wewnetrzne`); w `main` Nexusa po scaleniu tej gałęzi, do tego czasu unieważnienie dociera po zapamiętanej decyzji Home (60 s) |
+    | odbiorca Nexus One (konto/Account API, ADR-0063 Nexus One) | jest w `nexus-one/` (Sync): `POST /oauth2/backchannel-logout` (przez serwer Caddy: `/nexus-one2/konto/oauth2/backchannel-logout`), sprawdzenie podpisu, `iss`, `aud` (klienci `nexus-one-desktop` i `nexus-one-android`), `events`, braku `nonce` i jednorazowości po `jti`; `sid` kończy tokeny tej sesji, samo `sub` — wszystkie sesje konta; Sync odrzuca tokeny Home po tym zapisie (401 `token_revoked`) |
+    | odbiorca Nexus | jest w `nexus/` (`backend/nexus/home/wylogowanie.py`): `POST /api/auth/home/wylogowanie-zaplecza` na hoście aplikacji (`app.`, pole formularza `logout_token`); serwer Caddy kieruje tę trasę do API i jej nie blokuje (blokada 404 dotyczy tylko `/api/wewnetrzne`) |
   license:
     name: Własność Danaco Group
     identifier: LicenseRef-Danaco
@@ -199,8 +199,11 @@ paths:
           description: |
             `none` — bez ekranu: brak sesji kończy się `error=login_required`. `login` — wymusza ponowne logowanie
             (hasło i drugi składnik, gdy konto go ma), ale sesja założona po tym wymuszeniu spełnia wymóg, więc nie
-            ma pętli. `none` nie łączy się z innymi wartościami (`invalid_request`).
-          schema: { type: string, enum: [none, login] }
+            ma pętli. `create` — rejestracja konta Home z aplikacji: bez sesji kieruje na formularz rejestracji
+            (`/zaloz-konto?next=<ten sam adres bez prompt=create>`), a po założeniu konta użytkownik wraca na authorize
+            już zalogowany, więc nie loguje się drugi raz; z sesją parametr jest ignorowany. `none` nie łączy się
+            z innymi wartościami (`invalid_request`).
+          schema: { type: string, enum: [none, login, create] }
         - name: max_age
           in: query
           required: false
@@ -934,7 +937,7 @@ webhooks:
       operationId: przyjmijWylogowanieZaplecza
       summary: Back-channel logout (OpenID Connect Back-Channel Logout 1.0)
       description: |
-        Home (gałąź `realizacja-nexus-home`) wywołuje ten adres aplikacji, gdy sesja konta kończy się poza aplikacją:
+        Home wywołuje ten adres aplikacji, gdy sesja konta kończy się poza aplikacją:
         zmiana hasła z wylogowaniem wszędzie, blokada konta, zmiana adresu e-mail, usunięcie konta, zakończenie sesji
         w panelu, cofnięcie urządzenia. Adres klienta Home bierze z `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` i ogłasza
         obsługę w metadanych (`backchannel_logout_supported`). Na jedno zdarzenie wychodzi osobny token do każdego
@@ -1126,6 +1129,7 @@ components:
         - nexus-mail-web
         - nexus-mail-account-center
         - nexus-mail-admin
+        - nexus-mail-desktop
         - nexus-mail-mobile
       description: |
         Klienci publiczni Home (tabela „Klienci i adresy powrotu”). `nexus-web` — witryna i aplikacja
@@ -1199,7 +1203,7 @@ components:
           type: array
           items: { enum: ["https://refeds.org/profile/mfa", "https://refeds.org/profile/sfa"] }
           description: Poziomy uwierzytelnienia (profile REFEDS) — wiele składników i jeden składnik.
-        prompt_values_supported: { type: array, items: { enum: [none, login] } }
+        prompt_values_supported: { type: array, items: { enum: [none, login, create] } }
         backchannel_logout_supported:
           type: boolean
           description: |
@@ -1366,7 +1370,10 @@ components:
     KodPlanu:
       type: string
       enum: [free, standard, premium, professional, ultra, bez_limitu]
-      description: Plan konta; `bez_limitu` to plan wewnętrzny (konta właściciela), poza cennikiem.
+      description: |
+        Plan konta; `bez_limitu` to plan wewnętrzny (konta właściciela), poza cennikiem. Wewnętrzne plany ręczne
+        (np. `pro_goscinny`) są przekazywane aplikacjom jako `professional` (`KOD_DLA_APLIKACJI` w Home), więc nie mają
+        własnej wartości w tym wyliczeniu.
     Usluga:
       type: string
       enum: [agent]

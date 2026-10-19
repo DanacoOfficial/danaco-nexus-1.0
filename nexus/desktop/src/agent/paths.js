@@ -41,10 +41,14 @@ const SENSITIVE_PARTS = [
   '\\appdata\\local\\microsoft\\credentials\\', '\\appdata\\roaming\\microsoft\\protect\\',
   '\\appdata\\local\\microsoft\\vault\\', '\\windows\\system32\\config\\', '\\nexus desktop\\',
   '\\appdata\\roaming\\bitwarden\\', '\\appdata\\local\\1password\\', '\\appdata\\roaming\\keepass',
+  // Historia poleceń PowerShell (często z hasłami i tokenami), token GitHub CLI i kopie rejestru
+  // (SAM). Szerokiego „\.config\” nie blokujemy — dawałoby za dużo fałszywych alarmów.
+  '\\psreadline\\', '\\.config\\gh\\', '\\windows\\repair\\',
 ];
 const SENSITIVE_NAMES = new Set([
   'id_rsa', 'id_dsa', 'id_ecdsa', 'id_ed25519', 'known_hosts', '.git-credentials', '.netrc', '_netrc',
   'wallet.dat', '.npmrc', '.pypirc', 'credentials', 'credentials.json', 'klucz-urzadzenia.bin',
+  'consolehost_history.txt', '.gitconfig',
 ]);
 const SENSITIVE_EXTENSIONS = new Set(['.kdbx', '.kdb', '.pfx', '.p12', '.pem', '.key', '.ppk', '.jks', '.keystore', '.ovpn']);
 
@@ -67,6 +71,18 @@ function isSensitivePath(target) {
   if (SENSITIVE_NAMES.has(base)) return true;
   if (base === '.env' || base.startsWith('.env.')) return true;
   return SENSITIVE_EXTENSIONS.has(path.win32.extname(base));
+}
+
+/**
+ * Czy którykolwiek człon ścieżki (rozdzielany przez \\ lub /) wygląda na krótką nazwę 8.3
+ * (USERDA~1, SSH~1, MICROS~1, ID_ED2~1). Windows tworzy takie aliasy domyślnie, a sprawdzanie
+ * ścieżek jest tu czysto leksykalne (isSensitivePath ich nie rozwija), więc alias omijałby blokadę
+ * danych poufnych. Celowo bez normalizacji przez GetLongPathName: ścieżka z aliasem po prostu
+ * wymaga zgody.
+ * @param {string} target
+ */
+function hasShortNameAlias(target) {
+  return String(target).split(/[\\/]/).some((part) => /~\d/.test(part));
 }
 
 /**
@@ -149,6 +165,7 @@ module.exports = {
   DEFAULT_FOLDERS,
   IMAGE_EXTENSIONS,
   TEXT_EXTENSIONS,
+  hasShortNameAlias,
   isNetworkPath,
   isSensitivePath,
   nameMatcher,

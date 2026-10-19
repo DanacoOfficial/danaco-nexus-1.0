@@ -25,6 +25,13 @@ KONTROLE = (
     "not_a_server_error,status_code_conformance,content_type_conformance,"
     "response_headers_conformance,response_schema_conformance"
 )
+#: Program schemathesis obok interpretera (zależność umowy konta); bez niego test jest pomijany,
+#: zanim fixture uruchomi serwer Home.
+SCHEMATHESIS = Path(sys.executable).with_name("schemathesis")
+pytestmark = pytest.mark.skipif(
+    not SCHEMATHESIS.is_file(),
+    reason=f"brak programu schemathesis ({SCHEMATHESIS}); zainstaluj zależności umowy konta",
+)
 
 
 def _wolny_port() -> int:
@@ -76,10 +83,9 @@ def adres_home(tmp_path: Path) -> Iterator[str]:
 
 
 def test_odpowiedzi_home_zgodne_z_umowa_dla_wygenerowanych_zadan(adres_home: str, tmp_path: Path) -> None:
-    schemathesis = Path(sys.executable).with_name("schemathesis")
     wynik = subprocess.run(
         [
-            str(schemathesis),
+            str(SCHEMATHESIS),
             "run",
             str(SPECYFIKACJA),
             "--url",

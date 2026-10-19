@@ -5,6 +5,8 @@
 #   wydania/sprzataj.sh <aplikacja> --ile 10     — zostawia dziesięć najnowszych zamiast pięciu
 #   wydania/sprzataj.sh <aplikacja> --wykonaj    — dopiero to usuwa
 #
+# Z --wykonaj bierze wspólną blokadę etapów (jak promocja i cofnięcie; WYDANIA_CZEKAJ_S), a gdy jej
+# nie dostanie — kończy kodem 1 i niczego nie usuwa. Podgląd działa bez blokady.
 # Nigdy nie rusza wersji wskazanej przez przedsionek, produkcję ani punkt przywracania
 # (przywracanie/1…N i przywracanie/bazowa), nawet jeśli wypadła poza N najnowszych.
 # Po usunięciu wersji woła hak aplikacji po_usunieciu_wersji_aplikacji (np. obrazy Docker wersji).
@@ -18,7 +20,7 @@ set -euo pipefail
 # shellcheck source=uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 case "${1:-}" in -h | --help)
-  sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
   ;;
 esac
@@ -38,7 +40,7 @@ while [ $# -gt 0 ]; do
       shift 2
       ;;
     -h | --help)
-      sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -83,7 +85,12 @@ przytnij_dziennik_promocji() {
   echo "dziennik $dziennik: $(wc -l <"$dziennik") → $(wc -l <"$tmp") wierszy (wpisy od $granica)"
   mv -f "$tmp" "$dziennik"
 }
+# Z --wykonaj blokada etapów (jak w wypchnij.sh i cofnij.sh) jest brana przed przycinaniem
+# dzienników i obliczeniem listy chronionych: równoległa promocja albo cofnięcie nie może zrobić
+# bieżącą wersji, którą właśnie wybrano do usunięcia. Blokada (FD 8) trzyma do końca pętli
+# usuwania; podgląd jej nie bierze.
 if [ "$WYKONAJ" -eq 1 ]; then
+  zablokuj_etapy
   przytnij_dziennik_promocji "$(katalog_dziennika przedsionek)/promocje.log"
   przytnij_dziennik_promocji "$(katalog_dziennika produkcja)/promocje.log"
 fi

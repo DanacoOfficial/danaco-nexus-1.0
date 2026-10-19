@@ -41,7 +41,7 @@
 
 ## 1. Cel
 
-Stan docelowy (operacja trasy usługowej `zaimplementowane` w gałęzi `realizacja-2-mail-serwer`): skrzynkę osobistą
+Stan docelowy (operacja trasy usługowej `zaimplementowane` w `nexus-mail/`): skrzynkę osobistą
 zakłada Nexus Home przy rejestracji konta trasą usługową płaszczyzny sterowania Nexus Mail
 `POST /v1/service/accounts/{sub}/mailbox`. Nexus i Account Center skrzynek nie zakładają, a poczta nie ma limitów
 wysyłania, odbierania i korzystania ze skrzynki. Zakres obejmuje też usunięcie konta (`DELETE /v1/service/accounts/{sub}`)
@@ -91,12 +91,13 @@ Plany i limity skrzynek: [Umowa kont Nexus Home](../konta/README.md).
 
 ## 4. Testy
 
-Testy czytają źródła Nexusa (`NEXUS_KOD`) i Nexus Mail (`NEXUS_MAIL_KOD`), nie uruchamiają ich.
+Testy czytają źródła Nexusa (`nexus/`) i Nexus Mail (`nexus-mail/`) z korzenia monorepo, nie uruchamiają ich. Zmienne
+`NEXUS_KOD` i `NEXUS_MAIL_KOD` są opcjonalnymi nadpisaniami tych katalogów.
 
 | Zmienna | Wskazanie |
 |---|---|
-| `NEXUS_KOD` | repozytorium główne Nexusa |
-| `NEXUS_MAIL_KOD` | domyślnie repozytorium główne; kod umowy jest w gałęzi `integracja`, a trasy usługowe (`/v1/service/accounts/{sub}/mailbox`, `DELETE /v1/service/accounts/{sub}`, `GET /v1/service/addresses/{nazwa}`, blokada prawna 409 `legal-hold`, rezerwacja adresu 365 dni) w `realizacja-2-mail-serwer`, więc do ich scalenia wskazać drzewo danej gałęzi w `worktrees/nexus-mail/` |
+| `NEXUS_KOD` | opcjonalnie; domyślnie `nexus/` w korzeniu monorepo |
+| `NEXUS_MAIL_KOD` | opcjonalnie; domyślnie `nexus-mail/` w korzeniu monorepo, gdzie leży kod umowy i trasy usługowe (`/v1/service/accounts/{sub}/mailbox`, `DELETE /v1/service/accounts/{sub}`, `GET /v1/service/addresses/{nazwa}`, blokada prawna 409 `legal-hold`, rezerwacja adresu 365 dni) |
 
 Co sprawdzają testy: obiekty Stalwarta po obu stronach, wspólna domena i lista nowych skrzynek, reguły nazw i limity z
 tabeli, warunek założenia skrzynki.
@@ -113,8 +114,7 @@ spectral lint openapi.yaml --fail-severity=warn
 
 ## 5. Sprzątanie
 
-Środowisko `.venv/` można usunąć i odtworzyć. Do scalenia gałęzi `integracja` z `main` Nexus Mail wskazać jej drzewo w
-`NEXUS_MAIL_KOD`; potem wystarczy domyślne repozytorium główne. Klucze API Stalwarta leżą w plikach o prawach 600 poza
+Środowisko `.venv/` można usunąć i odtworzyć. Klucze API Stalwarta leżą w plikach o prawach 600 poza
 repozytorium; wartości nie trafiają do dzienników ani dokumentów.
 
 ---
@@ -124,7 +124,7 @@ repozytorium; wartości nie trafiają do dzienników ani dokumentów.
 | Warunek sprawdzalny | Sposób sprawdzenia |
 |---|---|
 | Obiekty Stalwarta z umowy są obiektami obu klientów | testy w `testy/` |
-| Trasy usługowe Nexus Mail istnieją w kodzie i zgadzają się z umową | `testy/test_umowa.py` z `NEXUS_MAIL_KOD` na drzewie `realizacja-2-mail-serwer` |
+| Trasy usługowe Nexus Mail istnieją w kodzie i zgadzają się z umową | `testy/test_umowa_skrzynki.py` (kod Nexus Mail w `nexus-mail/`) |
 | Specyfikacja przechodzi lint | `spectral lint openapi.yaml --fail-severity=warn` |
 
 ---

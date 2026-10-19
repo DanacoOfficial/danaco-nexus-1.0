@@ -8,6 +8,9 @@ użytkownik przyciskiem (``POST /api/poczta/wyslij/<id>`` z nagłówkiem CSRF).
 from __future__ import annotations
 
 import asyncio
+import smtplib
+import socket
+import ssl
 import uuid
 from collections.abc import Callable
 from datetime import date
@@ -47,6 +50,7 @@ from nexus.mail import (
     send_message,
     valid_addresses,
 )
+from nexus.research import web
 from nexus.storage import FileStorage
 
 router = APIRouter(prefix="/api/poczta", tags=["poczta"], dependencies=[Depends(require_session)])
@@ -54,6 +58,21 @@ router = APIRouter(prefix="/api/poczta", tags=["poczta"], dependencies=[Depends(
 IMAGE_LIMIT = 5 * 1024 * 1024
 IMAGE_REDIRECTS = 3
 SAFE_INLINE = ("image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf", "text/plain")
+#: Początek komunikatu wysyłki, której wyniku nie znamy (wątek SMTP mógł dokończyć wysłanie).
+WYSYLKA_NIEPEWNA = "Wysyłka niepewna – sprawdź folder Wysłane"
+#: Błędy SMTP zgłaszane, zanim serwer przyjął treść wiadomości — wiadomość na pewno nie wyszła.
+BLEDY_PRZED_DATA = (
+    smtplib.SMTPAuthenticationError,
+    smtplib.SMTPRecipientsRefused,
+    smtplib.SMTPSenderRefused,
+    smtplib.SMTPConnectError,
+    smtplib.SMTPHeloError,
+    smtplib.SMTPNotSupportedError,
+    smtplib.SMTPDataError,
+    ConnectionRefusedError,
+    socket.gaierror,
+    ssl.SSLCertVerificationError,
+)
 SKRZYNKA_NEXUSA = (
     "To skrzynka w domenie Nexusa — nie da się jej odłączyć ani zastąpić. "
     "Usuwa się ją razem z treścią w ustawieniach skrzynki (Usuń skrzynkę)."
@@ -432,12 +451,17 @@ def _allowed_url(url: str) -> bool:
 async def remote_image(request: Request, url: str = Query(max_length=4000)) -> Response:
     """Pobiera zdalny obraz z treści e-maila (tylko publiczne adresy, porty 80/443, do 5 MB)."""
     transport = getattr(request.app.state, "mail_image_transport", None)
-    async with httpx.AsyncClient(
-        timeout=httpx.Timeout(10.0),
-        follow_redirects=False,
-        transport=transport,
-        headers={"User-Agent": "DanacoNexus/1.0 (podglad obrazow)"},
-    ) as client:
+    headers = {"User-Agent": "DanacoNexus/1.0 (podglad obrazow)"}
+    if transport is not None:
+        client = httpx.AsyncClient(
+            timeout=httpx.Timeout(10.0), follow_redirects=False, transport=transport, headers=headers
+        )
+    else:
+        # Połączenie idzie na adres IP sprawdzony w chwili łączenia (każde przekierowanie przez ten
+        # sam klient), więc podmiana DNS między sprawdzeniem a połączeniem nic nie daje.
+        resolver = getattr(request.app.state, "mail_image_resolver", None) or web.system_resolve
+        client = web.safe_async_client(10.0, resolver, headers)
+    async with client:
         current = url
         for _ in range(IMAGE_REDIRECTS + 1):
             if not await asyncio.to_thread(_allowed_url, current):
@@ -463,7 +487,9 @@ async def remote_image(request: Request, url: str = Query(max_length=4000)) -> R
                             "X-Content-Type-Options": "nosniff",
                         },
                     )
-            except httpx.HTTPError as error:
+            except web.BlockedAddressError as error:
+                raise HTTPException(status.HTTP_400_BAD_REQUEST, "Niedozwolony adres obrazu.") from error
+            except (web.FetchError, httpx.HTTPError) as error:
                 raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Nie udało się pobrać obrazu.") from error
     raise HTTPException(status.HTTP_400_BAD_REQUEST, "Za dużo przekierowań.")
 
@@ -482,13 +508,43 @@ async def _pending(request: Request, action_id: uuid.UUID) -> Any:
     return record
 
 
+def _niepewna(record: Any) -> bool:
+    """Czy wysyłka została przerwana w chwili, gdy wątek SMTP mógł już wiadomość wysłać."""
+    return record.status == "running" and (record.error or "").startswith(WYSYLKA_NIEPEWNA)
+
+
+def _nie_wyszla(error: MailError) -> bool:
+    """Czy błąd poczty na pewno poprzedził przyjęcie treści wiadomości przez serwer SMTP.
+
+    ``send_message`` zamienia wyjątki SMTP na ``MailError``, więc o etapie mówi przyczyna błędu.
+    Zerwane połączenie czy przekroczenie czasu może nastąpić już po przyjęciu treści (po „250 OK”),
+    więc traktujemy je jak niepewne: ponowna wysyłka mogłaby dać adresatowi dwa maile.
+    """
+    przyczyna = error.__cause__
+    return przyczyna is None or isinstance(przyczyna, BLEDY_PRZED_DATA)
+
+
 @router.get("/oczekujace")
 async def pending_list(request: Request, all: bool = False) -> list[dict[str, Any]]:  # noqa: A002
-    """Wiadomości czekające na wysłanie (``all=1`` – także wysłane i odrzucone)."""
+    """Wiadomości czekające na wysłanie (``all=1`` – także wysłane i odrzucone).
+
+    Bez ``all`` lista obejmuje też wysyłki o niepewnym wyniku (status ``running`` z opisem błędu),
+    żeby użytkownik mógł je sprawdzić w folderze Wysłane i zdecydować o ponowieniu.
+    """
+    # Filtr stanów w zapytaniu (nie po pobraniu): limit listy nie może obciąć oczekujących
+    # na rzecz zakończonych wysyłek.
     records = await oczekujace.list_pending(
-        _database(request), "mail", await _wlasciciel(request), include_finished=all
+        _database(request),
+        "mail",
+        await _wlasciciel(request),
+        include_finished=all,
+        statusy=("pending", "running"),
     )
-    return [oczekujace.payload(record) for record in records]
+    return [
+        oczekujace.payload(record)
+        for record in records
+        if all or record.status == "pending" or _niepewna(record)
+    ]
 
 
 @router.post("/oczekujace", status_code=status.HTTP_201_CREATED)
@@ -522,11 +578,11 @@ async def pending_update(action_id: uuid.UUID, payload: DraftUpdate, request: Re
 async def pending_cancel(action_id: uuid.UUID, request: Request) -> dict[str, Any]:
     """Odrzuca oczekującą wiadomość (nie zostanie wysłana)."""
     record = await _pending(request, action_id)
-    if record.status != "pending":
+    # Wysyłkę o niepewnym wyniku użytkownik może zamknąć po sprawdzeniu folderu Wysłane.
+    stan = "running" if _niepewna(record) else "pending"
+    if record.status != stan:
         raise HTTPException(status.HTTP_409_CONFLICT, "Ta wiadomość nie czeka już na wysłanie.")
-    updated = await oczekujace.update(
-        _database(request), action_id, tylko_ze_stanu="pending", status="cancelled"
-    )
+    updated = await oczekujace.update(_database(request), action_id, tylko_ze_stanu=stan, status="cancelled")
     if updated is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Ta wiadomość nie czeka już na wysłanie.")
     return oczekujace.payload(updated)
@@ -591,32 +647,70 @@ async def pending_to_drafts(
 
 @router.post("/wyslij/{action_id}")
 async def send(
-    action_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+    action_id: uuid.UUID,
+    request: Request,
+    owner: uuid.UUID = Depends(wlasciciel),
+    potwierdz_ponowienie: bool = False,
 ) -> dict[str, Any]:
-    """Wysyła oczekującą wiadomość – wyłącznie na polecenie użytkownika."""
+    """Wysyła oczekującą wiadomość – wyłącznie na polecenie użytkownika.
+
+    Gdy poprzednia próba została przerwana w trakcie wysyłania (wynik niepewny), ponowienie wymaga
+    ``potwierdz_ponowienie=true`` — użytkownik najpierw sprawdza folder Wysłane.
+    """
     database = _database(request)
-    await _pending(request, action_id)
+    istniejaca = await _pending(request, action_id)
+    if _niepewna(istniejaca):
+        if not potwierdz_ponowienie:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "Poprzednia próba wysłania tej wiadomości mogła się udać. Sprawdź folder Wysłane; "
+                "jeśli jej tam nie ma, ponów wysłanie z potwierdzeniem (potwierdz_ponowienie=true).",
+            )
+        # Zwolnienie pod blokadą wiersza: z dwóch równoległych potwierdzeń przejdzie jedno.
+        zwolniona = await oczekujace.update(
+            database, action_id, tylko_ze_stanu="running", status="pending", error=""
+        )
+        if zwolniona is None:
+            raise HTTPException(status.HTTP_409_CONFLICT, "Ta wiadomość została już wysłana lub odrzucona.")
     record = await oczekujace.claim(database, action_id, "mail", owner)
     if record is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Ta wiadomość została już wysłana lub odrzucona.")
     data = dict(record.payload or {})
     settings = _settings(request)
+    # Od uruchomienia wątku SMTP nie wiadomo, czy wiadomość wyszła (wątku nie da się przerwać).
+    wysylanie_rozpoczete = False
     try:
         if not data.get("to"):
             raise MailError("Wiadomość nie ma adresata.")
         attachments = await _attachments(request, data.get("file_ids") or [], owner)
         config, message = await asyncio.to_thread(_message, settings, data, attachments, owner)
+        wysylanie_rozpoczete = True
         await asyncio.to_thread(
             send_message, config, message, data.get("bcc") or [], settings.poczta_timeout_s
         )
     except (MailError, HTTPException) as error:
         detail = error.detail if isinstance(error, HTTPException) else str(error)
-        await oczekujace.update(database, action_id, status="pending", error=str(detail))
+        niepewna = wysylanie_rozpoczete and isinstance(error, MailError) and not _nie_wyszla(error)
+        if niepewna:
+            detail = f"{WYSYLKA_NIEPEWNA}. {detail}"
+            # Stan „running” zostaje: ponowienie wymaga potwierdzenia użytkownika.
+            await oczekujace.update(database, action_id, error=detail)
+        else:
+            await oczekujace.update(database, action_id, status="pending", error=str(detail))
         await audytuj(request, audyt.POCZTA_WYSLANA, owner, str(action_id), wynik="blad")
         code = error.status_code if isinstance(error, HTTPException) else status.HTTP_502_BAD_GATEWAY
         raise HTTPException(code, str(detail)) from error
     except BaseException:
-        await oczekujace.update(database, action_id, status="pending", error="Wysłanie przerwane.")
+        if wysylanie_rozpoczete:
+            # Przerwanie (np. zamknięcie serwera) przy działającym wątku SMTP: wiadomość mogła wyjść,
+            # więc nie wracamy do „pending” — to zachęcałoby do dublowania maila.
+            await asyncio.shield(
+                oczekujace.update(database, action_id, error=f"{WYSYLKA_NIEPEWNA} (wysyłanie przerwane).")
+            )
+        else:
+            await asyncio.shield(
+                oczekujace.update(database, action_id, status="pending", error="Wysłanie przerwane.")
+            )
         raise
     updated = await oczekujace.update(database, action_id, status="done", error="")
     await audytuj(

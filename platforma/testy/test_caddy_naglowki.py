@@ -49,9 +49,13 @@ def test_bledy_przedsionka_dostaja_naglowki_witryny() -> None:
         assert "\timport danaco-nexus-staging\n" in blok, host
 
 
-@pytest.mark.skipif(shutil.which("caddy") is None, reason="brak programu caddy")
 def test_csp_strony_nexus_mail_pl_po_adaptacji(tmp_path: Path) -> None:
     """Sam Caddy czyta plik tak jak test: nagłówki fragmentu trafiają do trasy nexus.mail.pl."""
+    if shutil.which("caddy") is None:
+        # Na serwerze i w CI (WYMAGAJ_NARZEDZI=1) brak programu to porażka, nie ciche pominięcie.
+        if os.environ.get("WYMAGAJ_NARZEDZI") == "1":
+            pytest.fail("brak programu caddy, a WYMAGAJ_NARZEDZI=1")
+        pytest.skip("brak programu caddy")
     env = {**os.environ, "XDG_DATA_HOME": str(tmp_path), "XDG_CONFIG_HOME": str(tmp_path)}
     wynik = subprocess.run(
         ["caddy", "adapt", "--config", str(CADDY / "mail.caddy"), "--adapter", "caddyfile"],

@@ -99,8 +99,8 @@ spectral lint openapi.yaml --fail-severity=warn
 
 | Warunek sprawdzalny | Sposób sprawdzenia |
 |---|---|
-| Nagłówki sekretów są zgodne po obu stronach | `testy/test_umowa.py` |
-| Odbiornik zdarzeń sprawdza sekret przed treścią | `testy/test_umowa.py` (kolejność w kontrolerze) |
+| Nagłówki sekretów są zgodne po obu stronach | `testy/test_umowa_sync.py` |
+| Odbiornik zdarzeń sprawdza sekret przed treścią | `testy/test_umowa_sync.py` (kolejność w kontrolerze) |
 | Specyfikacja przechodzi lint | `spectral lint openapi.yaml --fail-severity=warn` |
 
 ---

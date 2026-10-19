@@ -11,6 +11,22 @@ Kontrola repozytorium głównego (`danaco-quality-check . --pelna`, konfiguracja
 `platforma/`. Testy platformy, które wymagają kodu Nexusa (renderer jednostek z instalacją, kontrole
 `doctor`), zostają w repozytorium Nexusa i czytają platformę z `NEXUS_PLATFORMA_DIR`.
 
+## Wymagane programy
+
+Pełny przebieg wymaga dwóch programów: `gitleaks` (`NEXUS_GITLEAKS`, domyślnie
+`/danaco-nexus/danaco-programs/bezpieczenstwo/gitleaks`; testy `test_sekrety_programow.py` ze skanem
+prawdziwym gitleaks) i `caddy` w `PATH` (adaptacja konfiguracji w `test_caddy_naglowki.py`). Bez nich
+te testy są pomijane (skip), więc zielony wynik na takiej maszynie nie sprawdza skanowania sekretów ani
+konfiguracji Caddy. Na serwerze i w każdym przebiegu, który ma być pełny, ustaw `WYMAGAJ_NARZEDZI=1` —
+brak programu jest wtedy porażką (`pytest.fail`), a nie pominięciem:
+
+```bash
+WYMAGAJ_NARZEDZI=1 python3 -m pytest platforma/testy -q
+```
+
+Zachowanie skryptu przy braku lub awarii gitleaks (kod 2, komunikat bez tracebacku) sprawdzają testy
+z atrapą, które nie wymagają prawdziwego programu.
+
 ## Wykaz
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |

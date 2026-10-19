@@ -55,6 +55,7 @@ from nexus.api.auth import audytuj, require_session, wlasciciel
 from nexus.api.modules.strony import SITE_CSP, PlikZDeskryptora, _not_found, _site_response
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Run
+from nexus.research import web
 
 api = APIRouter(prefix="/api/kod", tags=["kod"], dependencies=[Depends(require_session)])
 #: Trasy bez sesji aplikacji (podgląd w ramce z piaskownicy nie niesie ciasteczek)
@@ -191,8 +192,15 @@ def _otworz_plik(root: Path, path: Path) -> int:
     return fd
 
 
-def validate_clone_url(url: str) -> str:
-    """Adres repozytorium: tylko https, bez danych logowania, bez adresów lokalnych."""
+def validate_clone_url(url: str, resolve: web.Resolver | None = None) -> str:
+    """Adres repozytorium: tylko https, bez danych logowania, bez adresów lokalnych.
+
+    Odrzuca też nietypowe zapisy liczbowe adresów IPv4 („127.1”, „0x7f.1”, „2130706433”),
+    które system zamienia na adres lokalny. Z ``resolve`` nazwa hosta jest dodatkowo rozwiązywana
+    (blokujące zapytanie DNS) i każdy jej adres musi być publiczny; bez ``resolve`` sprawdzana jest
+    sama składnia adresu. Rozwiązanie nazwy jest potrzebne tam, gdzie git łączy się z siecią hosta
+    (bez piaskownicy albo z siecią hosta); w piaskownicy z proxy sieci odfiltrowuje je proxy.
+    """
     url = url.strip()
     parts = urlsplit(url)
     if parts.scheme != "https" or not parts.hostname:
@@ -204,12 +212,22 @@ def validate_clone_url(url: str) -> str:
     host = parts.hostname.lower()
     if host == "localhost" or host.endswith(".localhost") or host.endswith(".local"):
         raise WorkspaceError("Adres lokalny jest niedozwolony.")
-    try:
-        address = ipaddress.ip_address(host)
-    except ValueError:
-        address = None
-    if address is not None and not address.is_global:
+    if web.is_numeric_host(host):
         raise WorkspaceError("Adres lokalny jest niedozwolony.")
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        pass
+    else:
+        if not web.is_public_ip(host):
+            raise WorkspaceError("Adres lokalny jest niedozwolony.")
+    if resolve is not None:
+        try:
+            web.check_url(url, resolve)
+        except web.BlockedAddressError as error:
+            raise WorkspaceError("Adres lokalny jest niedozwolony.") from error
+        except web.FetchError as error:
+            raise WorkspaceError("Nie można rozwiązać adresu repozytorium.") from error
     return url
 
 
@@ -295,7 +313,13 @@ async def create_project(
     """Tworzy projekt (``git init``) albo klonuje repozytorium publiczne (https)."""
     settings = _settings(request)
     try:
-        url = validate_clone_url(payload.repo_url) if payload.repo_url.strip() else ""
+        url = payload.repo_url.strip()
+        if url:
+            _wymagaj_piaskownicy_do_klonu(settings, owner)
+            # Git na sieci hosta (bez piaskownicy albo z siecią hosta) łączy się sam, więc nazwę
+            # sprawdzamy tu, w wątku (DNS blokuje); w piaskownicy z proxy sieci robi to proxy.
+            resolver = web.system_resolve if _klon_na_sieci_hosta(settings) else None
+            url = await asyncio.to_thread(validate_clone_url, url, resolver)
         name = payload.name.strip() or (name_from_url(url) if url else "")
         if not valid_project_name(name):
             raise WorkspaceError(
@@ -313,7 +337,7 @@ async def create_project(
         raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
     try:
         if url:
-            await _klonuj(settings, path, url)
+            await _klonuj(settings, path, url, owner)
         else:
             await run_git(settings, path, "init", "-q", "-b", "main")
             (path / "README.md").write_text(f"# {name}\n", encoding="utf-8")
@@ -996,19 +1020,42 @@ OPCJE_KLONU = (
 ZMIENNE_GITA = {"GIT_TERMINAL_PROMPT": "0", "GIT_ASKPASS": "", "SSH_ASKPASS": "", "LC_ALL": "C.UTF-8"}
 
 
-async def _klonuj(settings: Settings, path: Path, url: str) -> None:
+def _klon_na_sieci_hosta(settings: Settings) -> bool:
+    """Czy git klonujący repozytorium widzi sieć hosta (bez piaskownicy albo z jej siecią hosta)."""
+    return not piaskownica_wlaczona(settings) or siec_hosta(settings)
+
+
+def _wymagaj_piaskownicy_do_klonu(settings: Settings, owner: uuid.UUID) -> None:
+    """Bez piaskownicy klon może zlecić tylko właściciel instalacji (jak terminal i agent).
+
+    Git w procesie API ma sieć hosta (pętla zwrotna, sieć wewnętrzna) i pełny dysk serwera,
+    a treść błędu wraca do klienta, więc konto klienta nie dostanie go tędy.
+    """
+    if not piaskownica_wlaczona(settings) and owner != ADMIN_OWNER:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "Klonowanie repozytorium jest chwilowo niedostępne (brak piaskownicy na serwerze).",
+        )
+
+
+async def _klonuj(settings: Settings, path: Path, url: str, owner: uuid.UUID) -> None:
     """``git clone`` repozytorium do nowego katalogu projektu — w piaskownicy, gdy działa.
 
     Klon w procesie API miał jego pełne środowisko (adres bazy, ścieżki kluczy, adresy usług)
     i sieć hosta, a zawartość repozytorium (hooki, filtry, konfiguracja) pochodzi od obcych.
     W piaskownicy git widzi tylko katalog projektu, czyste środowisko i sieć przez proxy.
-    Bez piaskownicy (instalacja bez ``bwrap``) klon idzie jak dotąd.
+    Bez piaskownicy (instalacja bez ``bwrap``) klon idzie w procesie API, ale tylko dla właściciela
+    instalacji; konto klienta dostaje odmowę (503).
     """
+    _wymagaj_piaskownicy_do_klonu(settings, owner)
     if not piaskownica_wlaczona(settings):
-        # run_git dokłada core.quotepath sam, więc bez pierwszej pary opcji.
+        # run_git dokłada core.quotepath sam, więc bez pierwszej pary opcji. Przekierowania HTTP
+        # wyłączone: adres sprawdzony przed klonem nie może po cichu wskazać innego hosta.
         await run_git(
             settings,
             settings.kod_dir,
+            "-c",
+            "http.followRedirects=false",
             *OPCJE_KLONU[2:],
             "--",
             url,
@@ -1427,7 +1474,7 @@ async def search_files(
 # ``…/podglad/style.css``. Ramka w piaskownicy nie wysyła ciasteczek sesji, więc dla niej służy
 # adres z podpisem (``GET …/podglad-adres``), a ta sama treść jest też pod adresem z sesją.
 
-PODGLAD_WAZNOSC_S = 12 * 3600
+PODGLAD_WAZNOSC_S = 3600
 
 
 def _klucz_podgladu(settings: Settings) -> bytes:
@@ -1471,16 +1518,30 @@ def _wlasciciel_z_tokenu(settings: Settings, name: str, token: str) -> uuid.UUID
     return owner if hmac.compare_digest(podpis, oczekiwany) else None
 
 
-def _odpowiedz_podgladu(root: Path, sciezka: str, przekierowanie: str, narzedzia: bool = False) -> Response:
+def _plik_srodowiskowy(root: Path, path: Path) -> bool:
+    """Czy ścieżka wskazuje plik ``.env`` albo ``.env.*`` (dowolny człon ścieżki w projekcie)."""
+    try:
+        czesci = path.relative_to(root.resolve()).parts
+    except ValueError:
+        return True
+    return any(czesc.lower() == ".env" or czesc.lower().startswith(".env.") for czesc in czesci)
+
+
+def _odpowiedz_podgladu(
+    root: Path, sciezka: str, przekierowanie: str, narzedzia: bool = False, bez_sekretow: bool = False
+) -> Response:
     """Plik projektu z nagłówkami ``SITE_CSP``; katalog podaje swój ``index.html``.
 
     ``narzedzia`` (``?narzedzia=1``) wstrzykuje do HTML skrypt narzędzi inspekcji podglądu WWW.
+    ``bez_sekretow`` (adres z podpisem, dostępny bez sesji) nie podaje plików ``.env`` i ``.env.*``.
     """
     try:
         cel = safe_path(root, sciezka)
     except WorkspaceError:
         return _not_found()
     if _zastrzezona(root, cel) and cel != root.resolve():
+        return _not_found()
+    if bez_sekretow and _plik_srodowiskowy(root, cel):
         return _not_found()
     if cel.is_dir():
         if sciezka and not sciezka.endswith("/"):
@@ -1498,7 +1559,7 @@ def _odpowiedz_podgladu(root: Path, sciezka: str, przekierowanie: str, narzedzia
 async def adres_podgladu(
     name: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
-    """Adres podglądu do ramki: katalog projektu pod podpisanym tokenem (ważny 12 godzin)."""
+    """Adres podglądu do ramki: katalog projektu pod podpisanym tokenem (ważny godzinę)."""
     await _project(request, name)
     token = token_podgladu(_settings(request), owner, name)
     return {"adres": f"/api/kod/podglad/{token}/{name}/", "wygasa_za_s": PODGLAD_WAZNOSC_S}
@@ -1534,7 +1595,12 @@ async def podglad_pliku_z_tokenem(
             headers={"Content-Security-Policy": SITE_CSP},
         )
     return await asyncio.to_thread(
-        _odpowiedz_podgladu, root, sciezka, f"/api/kod/podglad/{token}/{name}/{sciezka}", narzedzia == 1
+        _odpowiedz_podgladu,
+        root,
+        sciezka,
+        f"/api/kod/podglad/{token}/{name}/{sciezka}",
+        narzedzia == 1,
+        True,
     )
 
 

@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PaperclipIcon, PlusIcon, SparkIcon } from "../../components/icons";
 import { SettingsIcon } from "../../shell/icons";
+import { bladDostepu, useOdpytywanie } from "../../hooks/useOdpytywanie";
 import { Button, Select } from "../../ui";
 import type { ModulePageProps } from "../registry";
 import { describe } from "../_biuro/http";
@@ -130,7 +131,10 @@ export function PocztaPage({ openConversation }: ModulePageProps) {
     mailApi
       .pending()
       .then(setPending)
-      .catch(() => setPending([]));
+      // Chwilowy błąd sieci lub 5xx w tle nie czyści widocznych próśb: lista znika tylko po utracie dostępu.
+      .catch((failure) => {
+        if (bladDostepu(failure)) setPending([]);
+      });
   }, []);
 
   useEffect(() => {
@@ -150,10 +154,7 @@ export function PocztaPage({ openConversation }: ModulePageProps) {
   }, [loadFolders]);
 
   // Wiadomości przygotowane przez asystenta pojawiają się w tle – lista oczekujących jest odświeżana.
-  useEffect(() => {
-    const timer = window.setInterval(loadPending, 20_000);
-    return () => window.clearInterval(timer);
-  }, [loadPending]);
+  useOdpytywanie(loadPending, 20_000);
 
   const loadMessages = useCallback(
     async (append = false) => {

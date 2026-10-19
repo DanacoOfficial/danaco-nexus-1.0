@@ -49,7 +49,7 @@ class KnowledgeSource(Base):
     # Metadane: opis, witryna, autorzy, DOI, rok, data publikacji, język, skrócenie treści.
     meta: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
     file_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid, ForeignKey("files.id", ondelete="SET NULL"), nullable=True
+        Uuid, ForeignKey("files.id", ondelete="SET NULL"), nullable=True, index=True
     )
     indexed: Mapped[bool] = mapped_column(Boolean, default=False)
     index_error: Mapped[str] = mapped_column(Text, default="")
@@ -67,7 +67,7 @@ class KnowledgeNote(Base):
         Uuid, ForeignKey("research_collections.id", ondelete="CASCADE"), index=True
     )
     source_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid, ForeignKey("research_sources.id", ondelete="SET NULL"), nullable=True
+        Uuid, ForeignKey("research_sources.id", ondelete="SET NULL"), nullable=True, index=True
     )
     title: Mapped[str] = mapped_column(String(300), default="")
     content: Mapped[str] = mapped_column(Text, default="")
@@ -94,6 +94,6 @@ class ResearchReport(Base):
     # quick | standard | deep
     depth: Mapped[str] = mapped_column(String(20), default="standard")
     collection_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid, ForeignKey("research_collections.id", ondelete="SET NULL"), nullable=True
+        Uuid, ForeignKey("research_collections.id", ondelete="SET NULL"), nullable=True, index=True
     )
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)

@@ -144,6 +144,52 @@ def test_safe_backend_connects_only_to_checked_address(monkeypatch: pytest.Monke
     assert calls == [PUBLIC_IP]
 
 
+def test_is_numeric_host() -> None:
+    for host in ("127.1", "0x7f.1", "2130706433", "0x7f.0.0.1", "[017700000001]"):
+        assert web.is_numeric_host(host), host
+    for host in ("8.8.8.8", "example.com", "::1", "2a00:1450:4001:82a::200e", "1e100.net"):
+        assert not web.is_numeric_host(host), host
+
+
+def test_safe_async_backend_rejects_private_address_at_connect_time() -> None:
+    backend = web._SafeAsyncBackend(fake_resolver({"example.com": ["127.0.0.1"]}))
+    with pytest.raises(BlockedAddressError):
+        asyncio.run(backend.connect_tcp("example.com", 80, timeout=1))
+
+    async def zadanie() -> None:
+        async with web.safe_async_client(5, fake_resolver({"example.com": ["192.168.1.1"]})) as client:
+            await client.get("http://example.com/")
+
+    with pytest.raises(BlockedAddressError):
+        asyncio.run(zadanie())
+
+
+def test_safe_async_backend_pins_the_checked_address(monkeypatch: pytest.MonkeyPatch) -> None:
+    """DNS rebinding: adres publiczny, potem 127.0.0.1 — gniazdo otwiera się raz, na sprawdzonym adresie."""
+    odpowiedzi = [[PUBLIC_IP], ["127.0.0.1"]]
+    zapytania: list[str] = []
+    polaczenia: list[str] = []
+
+    def resolve(host: str, _port: int) -> list[str]:
+        zapytania.append(host)
+        return odpowiedzi.pop(0)
+
+    async def connect(self: Any, host: str, port: int, *args: Any, **kwargs: Any) -> Any:
+        polaczenia.append(host)
+        raise httpcore.ConnectError("brak sieci w teście")
+
+    monkeypatch.setattr(httpcore.AnyIOBackend, "connect_tcp", connect)
+    backend = web._SafeAsyncBackend(resolve)
+    # Pierwsze połączenie: nazwa rozwiązana raz, gniazdo na adres publiczny (nie na nazwę).
+    with pytest.raises(httpcore.ConnectError):
+        asyncio.run(backend.connect_tcp("rebind.example.com", 443, timeout=1))
+    assert zapytania == ["rebind.example.com"] and polaczenia == [PUBLIC_IP]
+    # Drugie połączenie dostaje już 127.0.0.1 i jest odrzucone bez otwierania gniazda.
+    with pytest.raises(BlockedAddressError):
+        asyncio.run(backend.connect_tcp("rebind.example.com", 443, timeout=1))
+    assert polaczenia == [PUBLIC_IP]
+
+
 def test_is_public_ip() -> None:
     assert web.is_public_ip("8.8.8.8")
     assert web.is_public_ip("2a00:1450:4001:82a::200e")

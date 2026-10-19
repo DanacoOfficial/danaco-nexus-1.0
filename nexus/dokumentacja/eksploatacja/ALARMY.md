@@ -9,8 +9,8 @@ zmienić. Alarmy oceniają stan systemu z bazy i metryk; nie zastępują dzienni
 ## Kto korzysta
 
 Administrator serwera. Instalacja jednostek i timera należy do niego — repozytorium dostarcza tylko szablony,
-a szablony alarmów (`danaco-nexus-alarmy.service` i `.timer`) leżą w gałęzi `caddy-niezawodnosc` repozytorium
-platformy, która scala się tylko razem z instalacją. Alarmy o awariach idą na adres `support@danaco-nexus.pl` (decyzja
+a szablony alarmów (`danaco-nexus-alarmy.service` i `.timer`) leżą w `platforma/jednostki/szablony/` w `main` tego
+repozytorium (renderuje je `platforma/jednostki/renderuj.py`, instaluje `nexus/deploy/instalacja.sh`). Alarmy o awariach idą na adres `support@danaco-nexus.pl` (decyzja
 właściciela 48), ustawiany w `/etc/danaco/powiadom.env`.
 
 ## Jak to działa

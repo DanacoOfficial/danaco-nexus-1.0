@@ -285,9 +285,17 @@ def test_api_pending_send_flow(api: TestClient, mail_server: MailServer) -> None
     mail_server.smtp_fail = True
     failed = api.post(f"/api/poczta/wyslij/{pending['id']}", headers=HEADERS)
     assert failed.status_code == 502
-    assert api.get("/api/poczta/oczekujace").json()[0]["error"].startswith("Wysłanie nie powiodło się")
+    # Zerwane połączenie w trakcie wysyłania: wiadomość mogła wyjść, więc nie wraca do „pending”.
+    niepewna = api.get("/api/poczta/oczekujace").json()[0]
+    assert niepewna["status"] == "running" and niepewna["error"].startswith(poczta_api.WYSYLKA_NIEPEWNA)
+    assert "Wysłanie nie powiodło się" in niepewna["error"]
     mail_server.smtp_fail = False
-    sent = api.post(f"/api/poczta/wyslij/{pending['id']}", headers=HEADERS)
+    bez_potwierdzenia = api.post(f"/api/poczta/wyslij/{pending['id']}", headers=HEADERS)
+    assert bez_potwierdzenia.status_code == 409 and "Wysłane" in bez_potwierdzenia.json()["detail"]
+    assert mail_server.sent == []
+    sent = api.post(
+        f"/api/poczta/wyslij/{pending['id']}", params={"potwierdz_ponowienie": "true"}, headers=HEADERS
+    )
     assert sent.status_code == 200, sent.text
     assert sent.json()["status"] == "done"
     assert len(mail_server.sent) == 1
@@ -318,6 +326,94 @@ def test_api_pending_cancel_and_drafts(api: TestClient, mail_server: MailServer)
     assert api.post(f"/api/poczta/wyslij/{pending['id']}", headers=HEADERS).status_code == 409
     assert api.post(f"/api/poczta/wyslij/{uuid.uuid4()}", headers=HEADERS).status_code == 404
     assert mail_server.sent == []
+
+
+def test_api_wysylka_odrzucona_przed_data_wraca_do_pending(
+    api: TestClient,  # noqa: F811
+    mail_server: MailServer,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Błąd logowania SMTP to pewne niewysłanie — ponowienie nie wymaga potwierdzenia."""
+    import smtplib
+
+    pending = api.post(
+        "/api/poczta/oczekujace", json={"to": ["a@example.pl"], "subject": "S", "body": "B"}, headers=HEADERS
+    ).json()
+
+    def odrzuc(*_args: Any, **_kwargs: Any) -> None:
+        try:
+            raise smtplib.SMTPAuthenticationError(535, b"zle haslo")
+        except smtplib.SMTPAuthenticationError as error:
+            raise MailError("Serwer SMTP odrzucił login lub hasło.") from error
+
+    monkeypatch.setattr(poczta_api, "send_message", odrzuc)
+    assert api.post(f"/api/poczta/wyslij/{pending['id']}", headers=HEADERS).status_code == 502
+    zapisana = api.get("/api/poczta/oczekujace").json()[0]
+    assert zapisana["status"] == "pending" and "odrzucił login" in zapisana["error"]
+
+
+def test_api_niepewna_wysylka_mozna_zamknac_bez_ponowienia(
+    api: TestClient,  # noqa: F811
+    mail_server: MailServer,  # noqa: F811
+) -> None:
+    pending = api.post(
+        "/api/poczta/oczekujace", json={"to": ["a@example.pl"], "subject": "S", "body": "B"}, headers=HEADERS
+    ).json()
+    mail_server.smtp_fail = True
+    assert api.post(f"/api/poczta/wyslij/{pending['id']}", headers=HEADERS).status_code == 502
+    zamknieta = api.delete(f"/api/poczta/oczekujace/{pending['id']}", headers=HEADERS)
+    assert zamknieta.status_code == 200 and zamknieta.json()["status"] == "cancelled"
+    assert api.get("/api/poczta/oczekujace").json() == []
+
+
+def test_anulowana_wysylka_nie_wraca_do_pending(
+    biuro_settings: Settings,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Wątek SMTP nie daje się przerwać — anulowanie żądania nie może zachęcić do ponownej wysyłki."""
+    import asyncio
+    import threading
+    from types import SimpleNamespace
+
+    from nexus import oczekujace
+    from nexus.db import ADMIN_OWNER, Database
+
+    wystartowal = threading.Event()
+    zwolnij = threading.Event()
+
+    def blokujaca_wysylka(*_args: Any, **_kwargs: Any) -> None:
+        wystartowal.set()
+        zwolnij.wait(10)
+
+    async def wlasciciel(_request: Any) -> uuid.UUID:
+        return ADMIN_OWNER
+
+    monkeypatch.setattr(poczta_api, "send_message", blokujaca_wysylka)
+    monkeypatch.setattr(poczta_api, "_message", lambda *_args: (None, None))
+    monkeypatch.setattr(poczta_api, "_wlasciciel", wlasciciel)
+
+    async def scenariusz() -> tuple[str, str]:
+        baza = Database(biuro_settings.database_url)
+        try:
+            stan_aplikacji = SimpleNamespace(database=baza, settings=biuro_settings)
+            request = SimpleNamespace(app=SimpleNamespace(state=stan_aplikacji))
+            dane = {"to": ["a@example.pl"], "subject": "S", "body": "B"}
+            rekord = await oczekujace.create(baza, "mail", "S", dane, owner=ADMIN_OWNER)
+            zadanie = asyncio.create_task(poczta_api.send(rekord.id, request, ADMIN_OWNER))  # type: ignore[arg-type]
+            assert await asyncio.to_thread(wystartowal.wait, 10)
+            zadanie.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await zadanie
+            po = await oczekujace.get(baza, rekord.id, "mail", ADMIN_OWNER)
+            assert po is not None
+            return po.status, po.error
+        finally:
+            zwolnij.set()
+            await baza.close()
+
+    stan, blad = asyncio.run(scenariusz())
+    assert stan == "running" and stan != "pending"
+    assert blad.startswith(poczta_api.WYSYLKA_NIEPEWNA)
 
 
 def test_api_reply_with_nexus_creates_conversation(api: TestClient, mail_server: MailServer) -> None:  # noqa: F811
@@ -355,6 +451,35 @@ def test_remote_image_proxy(api: TestClient, monkeypatch: pytest.MonkeyPatch) ->
     assert image.headers["content-type"] == "image/png"
     page = api.get("/api/poczta/obraz", params={"url": "https://obrazy.example.pl/strona"})
     assert page.status_code == 404
+
+
+def test_remote_image_laczy_sie_z_adresem_sprawdzonym_przy_polaczeniu(
+    api: TestClient,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DNS rebinding: pierwsze sprawdzenie nazwy daje adres publiczny, połączenie – 127.0.0.1."""
+    from nexus.research import web
+
+    monkeypatch.setattr(poczta_api, "_public_host", lambda host, port: True)
+    api.app.state.mail_image_transport = None
+    zapytania: list[str] = []
+
+    def rebinding(host: str, _port: int) -> list[str]:
+        zapytania.append(host)
+        return ["127.0.0.1"]
+
+    api.app.state.mail_image_resolver = rebinding
+    odp = api.get("/api/poczta/obraz", params={"url": "https://rebind.example.pl/logo.png"})
+    assert odp.status_code == 400
+    assert zapytania == ["rebind.example.pl"]
+
+    # Nazwa, której resolver nie zna, to błąd pobierania (502), nie połączenie z czymkolwiek.
+    def nieznana(host: str, _port: int) -> list[str]:
+        raise web.FetchError(f"Nie można odnaleźć serwera {host}.")
+
+    api.app.state.mail_image_resolver = nieznana
+    odp = api.get("/api/poczta/obraz", params={"url": "https://brak.example.pl/logo.png"})
+    assert odp.status_code == 502
 
 
 def test_public_host_blocks_private_addresses() -> None:

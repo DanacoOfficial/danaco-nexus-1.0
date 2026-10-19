@@ -2,7 +2,8 @@
 
 Strony umowy sprawdzamy w ich źródłach w repozytoriach aplikacji projektu: klient — stałe modułu
 ``nexus_home/sync_usuwanie.py``, serwer — kontroler trasy wewnętrznej Sync Nexus One. Katalogi repozytoriów:
-``NEXUS_HOME_KOD`` i ``NEXUS_ONE_KOD``; domyślnie repozytoria główne projektu.
+``NEXUS_HOME_KOD`` i ``NEXUS_ONE_KOD`` (opcjonalne nadpisania); domyślnie ``nexus-home/`` i ``nexus-one/``
+z korzenia monorepo.
 """
 
 from __future__ import annotations
@@ -17,9 +18,8 @@ import yaml
 from openapi_spec_validator import validate
 
 SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
-KORZEN = (
-    Path(os.environ.get("NEXUS_PROJEKT", "/danaco-nexus/danaco-projects/danaco-nexus-1.0")) / "repositories"
-)
+#: Korzeń monorepo (umowy/<umowa>/testy/<plik> -> korzeń); nadpisania: NEXUS_*_KOD.
+KORZEN = Path(__file__).resolve().parents[3]
 HOME = Path(os.environ.get("NEXUS_HOME_KOD", KORZEN / "nexus-home")) / "backend/nexus_home"
 ONE = Path(os.environ.get("NEXUS_ONE_KOD", KORZEN / "nexus-one"))
 KLIENT = HOME / "sync_usuwanie.py"
@@ -94,13 +94,16 @@ def test_odbiornik_zdarzen_konta_zgodny_z_serwerem_i_klientem_home(specyfikacja:
     assert "@Headers('x-nexus-sekret')" in serwer
     assert "{ wykonano: false }" in serwer and "void reply.status(204)" in serwer
     # Sekret sprawdzany przed treścią: 401 wcześniej niż walidacja (422).
-    assert "ZDARZENIA_KONTA_SEKRET" in serwer, "zdarzenia konta mają własny sekret, inny niż X-Nexus-One-Sekret"
-    assert serwer.index("this.config.ZDARZENIA_KONTA_SEKRET") < serwer.index("accountEventSchema).transform(body)")
+    powod = "zdarzenia konta mają własny sekret, inny niż X-Nexus-One-Sekret"
+    assert "ZDARZENIA_KONTA_SEKRET" in serwer, powod
+    sprawdzenie_sekretu = serwer.index("this.config.ZDARZENIA_KONTA_SEKRET")
+    assert sprawdzenie_sekretu < serwer.index("accountEventSchema).transform(body)")
     klient = _zrodlo(HOME / "zdarzenia_aplikacji.py")
     assert 'NAGLOWEK_SEKRETU = "X-Nexus-Sekret"' in klient
     assert 'CEL_SYNC: "/wewnetrzne/zdarzenia-konta"' in klient
     zdarzenie = operacja["requestBody"]["content"]["application/json"]["schema"]
-    assert set(zdarzenie["properties"]["zdarzenie"]["enum"]) == {"konto_usuniete", "dane_ponad_plan_do_usuniecia"}
+    nazwy_zdarzen = set(zdarzenie["properties"]["zdarzenie"]["enum"])
+    assert nazwy_zdarzen == {"konto_usuniete", "dane_ponad_plan_do_usuniecia"}
     assert set(zdarzenie["properties"]["limity"]["required"]) == {"przestrzen_mb", "zadania_rownolegle"}
 
 

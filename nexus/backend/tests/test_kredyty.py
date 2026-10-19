@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -420,3 +421,14 @@ def test_cennik_podaje_limit_pliku_aplikacji(
     assert plany[0]["limity"] == {"zadania_rownolegle": 4, "konta": 1, "plik_mb": 2048}
     assert plany[1]["limity"] == {"zadania_rownolegle": 8, "plik_mb": 2048}
     assert plany[2] == {"kod": "bez_limitow"}
+
+
+@pytest.mark.parametrize(("milisekundy", "minuty"), [(60_500, 2), (120_900, 3), (200, 1), (60_000, 1)])
+def test_koszt_maszyn_liczy_rozpoczete_minuty_bez_obcinania_ulamkow(milisekundy: int, minuty: int) -> None:
+    """Okno 60,5 s to 2 minuty, 120,9 s to 3, a ułamek sekundy to minimum 1 minuta (BUG-07)."""
+    poczatek = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
+    wywolanie = kredyty.WywolanieNarzedzia(
+        "srodowisko", milisekundy, poczatek, {"strefa": "linux", "operacja": "uruchom"}
+    )
+    stawka_minuty = kredyty.stawka("MASZYNA_LINUX", kredyty.DOMYSLNIE_MASZYNA_ZA_MINUTE["linux"])
+    assert kredyty.koszt_maszyn([wywolanie]) == minuty * stawka_minuty

@@ -2,14 +2,16 @@
 
 Strony umowy sprawdzamy w ich źródłach: Nexus (trasy wewnętrzne, katalog zasad, zasady dziecka)
 i Nexus Home (klient panelu). Katalogi repozytoriów: ``NEXUS_KOD`` (nexus) i ``NEXUS_HOME_KOD``
-(nexus-home); domyślnie repozytoria główne projektu.
+(nexus-home), opcjonalne nadpisania; domyślnie komponenty z korzenia monorepo.
 """
 
 from __future__ import annotations
 
+import functools
 import importlib.util
 import os
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -19,9 +21,8 @@ from jsonschema import Draft202012Validator
 from openapi_spec_validator import validate
 
 SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
-KORZEN = (
-    Path(os.environ.get("NEXUS_PROJEKT", "/danaco-nexus/danaco-projects/danaco-nexus-1.0")) / "repositories"
-)
+#: Korzeń monorepo (umowy/<umowa>/testy/<plik> -> korzeń); nadpisania: NEXUS_*_KOD.
+KORZEN = Path(__file__).resolve().parents[3]
 NEXUS = Path(os.environ.get("NEXUS_KOD", KORZEN / "nexus")) / "backend/nexus"
 HOME = Path(os.environ.get("NEXUS_HOME_KOD", KORZEN / "nexus-home")) / "backend/nexus_home"
 PREFIKS = "/api/wewnetrzne/konta/{sub}"
@@ -99,13 +100,23 @@ def test_panel_home_wola_dokladnie_trasy_umowy(specyfikacja: dict[str, Any]) -> 
     assert wywolania == _wewnetrzne(specyfikacja)
 
 
+@functools.cache
 def _katalog() -> Any:
+    """Ładuje ``katalog_zasad.py`` z pliku (bez importu pakietu ``nexus``), raz na sesję testów."""
     sciezka = NEXUS / "nexus_one/katalog_zasad.py"
-    modul = importlib.util.spec_from_file_location("katalog_zasad_umowy", sciezka)
-    assert modul and modul.loader
-    zaladowany = importlib.util.module_from_spec(modul)
-    modul.loader.exec_module(zaladowany)
-    return zaladowany
+    nazwa = "umowa_rodzina_firma_katalog_zasad"
+    spec = importlib.util.spec_from_file_location(nazwa, sciezka)
+    assert spec and spec.loader
+    modul = importlib.util.module_from_spec(spec)
+    # Dataclassy szukają modułu klasy w sys.modules (Python 3.13), więc wpis musi istnieć
+    # przed wykonaniem modułu.
+    sys.modules[nazwa] = modul
+    try:
+        spec.loader.exec_module(modul)
+    except BaseException:
+        sys.modules.pop(nazwa, None)
+        raise
+    return modul
 
 
 def test_katalog_zasad_spelnia_schemat_umowy(specyfikacja: dict[str, Any]) -> None:

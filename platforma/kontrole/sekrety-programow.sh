@@ -21,6 +21,10 @@ if [ ! -d "$PROGRAMY" ]; then
   echo "sekrety-programow: nie ma katalogu $PROGRAMY" >&2
   exit 2
 fi
+if [ ! -x "$GITLEAKS" ] && ! command -v "$GITLEAKS" >/dev/null; then
+  echo "sekrety-programow: brak gitleaks ($GITLEAKS)" >&2
+  exit 2
+fi
 ROBOCZY="$(mktemp -d)"
 trap 'rm -rf -- "$ROBOCZY"' EXIT
 : >"$ROBOCZY/numery"
@@ -70,11 +74,19 @@ kod_gitleaks=0
 "$GITLEAKS" dir "$ROBOCZY/dowiazania" --no-banner --redact --follow-symlinks --max-target-megabytes 5 \
   --config "$KONFIGURACJA" --report-format json --report-path "$ROBOCZY/gitleaks.json" >/dev/null 2>&1 \
   || kod_gitleaks=$?
+# gitleaks: 0 — czysto, 1 — są zgłoszenia (raport); inny kod to awaria samego narzędzia.
+if [ "$kod_gitleaks" -gt 1 ]; then
+  echo "sekrety-programow: błąd narzędzia gitleaks (kod $kod_gitleaks)" >&2
+  exit 2
+fi
 python3 - "$ROBOCZY/gitleaks.json" "$ROBOCZY/numery" <<'PY'
 import json
 import os
 import sys
 
+if not os.path.exists(sys.argv[1]):
+    print("sekrety-programow: gitleaks nie zapisał raportu", file=sys.stderr)
+    sys.exit(2)
 zgloszenia = json.load(open(sys.argv[1], encoding="utf-8")) if os.path.getsize(sys.argv[1]) else []
 numery = dict(w.rstrip("\n").split("\t", 1) for w in open(sys.argv[2], encoding="utf-8"))
 pliki = {}
