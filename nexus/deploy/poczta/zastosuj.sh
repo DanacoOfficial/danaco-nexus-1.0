@@ -6,6 +6,9 @@
 #   sudo deploy/poczta/zastosuj.sh --sprawdz     kontrola planu, plików i stanu, bez zmian
 #   sudo deploy/poczta/zastosuj.sh --recovery    PIERWSZY raz: Stalwart w trybie recovery
 #   sudo deploy/poczta/zastosuj.sh               każdy następny raz, na działającym serwerze
+#   sudo deploy/poczta/zastosuj.sh --start --tylko DnsResolver
+#                                                tylko wskazane obiekty planu (reszta planu nie może
+#                                                jeszcze trafić na serwer); logowanie hasłem administratora
 #
 # Pierwszy raz baza Stalwarta jest pusta i nie ma w niej żadnego konta, więc plan idzie przez tryb
 # recovery (configuration/recovery-mode): usługa startuje z STALWART_RECOVERY_MODE=1 i
@@ -52,6 +55,7 @@ SPRAWDZ=0
 RECOVERY=0
 RESTART=0
 ATRAPA=0
+TYLKO=
 
 pomoc() {
 	cat <<EOF
@@ -68,6 +72,8 @@ Opcje (w nawiasach wartości domyślne z planu przeprowadzki):
   --klucz-api PLIK    klucz API konta administrator: tworzony w trybie recovery, gdy go brak, i używany
                       do przeładowań zamiast hasła                [$KLUCZ_API]
   --plan PLIK         plan NDJSON                                [deploy/poczta/konfiguracja.ndjson]
+  --tylko OBIEKTY     tylko operacje planu na wskazanych obiektach, po przecinku (np. DnsResolver);
+                      na działającym serwerze logowanie hasłem administratora   [cały plan]
   --poczta KATALOG    katalog poczty                             [$POCZTA]
   --konto NAZWA       konto usługi poczty                        [$KONTO]
   --usluga NAZWA      jednostka Stalwarta                        [$USLUGA]
@@ -110,11 +116,12 @@ while (($#)); do
 		--restart) RESTART=1 ;;
 		--atrapa) ATRAPA=1 ;;
 		--start) PLAN=$TU/konfiguracja-start.ndjson ;;
-		--plan | --klucz-api | --poczta | --konto | --usluga | --cli | --api | --login | --czekaj | --dziennik)
+		--plan | --tylko | --klucz-api | --poczta | --konto | --usluga | --cli | --api | --login | --czekaj | --dziennik)
 			(($# >= 2)) || blad_uzycia "$1 wymaga wartości"
 			case $1 in
 				--klucz-api) KLUCZ_API=$2 ;;
 				--plan) PLAN=$2 ;;
+				--tylko) TYLKO=$2 ;;
 				--poczta) POCZTA=$2 ;;
 				--konto) KONTO=$2 ;;
 				--usluga) USLUGA=$2 ;;
@@ -157,6 +164,17 @@ RUN_ENV=/run/danaco-poczta-recovery.env
 RUN_DODATEK=/run/systemd/system/${USLUGA}.d/zz-recovery.conf
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/poczta-zastosuj.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
+if [[ -n $TYLKO ]]; then
+	# Plan częściowy: tylko operacje na wskazanych obiektach (np. gdy stan serwera odbiega od reszty planu).
+	"$PYTHON" -c 'import json, sys
+obiekty = set(sys.argv[2].split(","))
+for wiersz in open(sys.argv[1], encoding="utf-8"):
+    if wiersz.strip() and json.loads(wiersz)["object"] in obiekty:
+        sys.stdout.write(wiersz)' "$PLAN" "$TYLKO" >"$TMP/plan-czesciowy.ndjson"
+	[[ -s $TMP/plan-czesciowy.ndjson ]] || blad "--tylko $TYLKO: w planie $PLAN nie ma takich obiektów"
+	echo "plan częściowy (--tylko $TYLKO): $(wc -l <"$TMP/plan-czesciowy.ndjson") operacji z $(basename "$PLAN")"
+	PLAN=$TMP/plan-czesciowy.ndjson
+fi
 
 plan_py() { "$PYTHON" "$TU/plan.py" "$@"; }
 # Przy haśle tylko ze zmiennej środowiska: nie widać go w liście procesów.
@@ -244,7 +262,10 @@ done
 # Plan końcowy nie ma poświadczeń kont: hasło administratora jest potrzebne tylko planowi z hasłami.
 PLAN_Z_HASLAMI=0
 for wpis in "${WYMAGANE[@]}"; do [[ ${wpis%% *} == haslo ]] && PLAN_Z_HASLAMI=1; done
-if ((PLAN_Z_HASLAMI)); then
+# Plan częściowy (--tylko) stosuje się na działającym serwerze tak jak plan z hasłami: hasłem administratora.
+LOGOWANIE_HASLEM=$PLAN_Z_HASLAMI
+[[ -z $TYLKO ]] || LOGOWANIE_HASLEM=1
+if ((LOGOWANIE_HASLEM)); then
 	[[ -s $HASLO_ADMINA ]] || ((SPRAWDZ)) || blad "brak hasła administratora $HASLO_ADMINA (konto z planu)"
 fi
 
@@ -328,7 +349,7 @@ fi
 # do chwili, gdy nie ma klucza API. Login: pełny adres albo sama nazwa konta (sposób logowania Stalwarta 0.16
 # do potwierdzenia na serwerze) — wybieramy ten, który działa, i zapisujemy dla danaco-mail-cert.
 zalogowany=$LOGIN
-if ((PLAN_Z_HASLAMI)); then
+if ((LOGOWANIE_HASLEM)); then
 	zalogowany=
 	for proba in "$LOGIN" "${LOGIN%@*}"; do
 		if cli_jako "$proba" "$HASLO_ADMINA" query Domain >/dev/null 2>&1; then
