@@ -140,8 +140,9 @@ def test_terminal_ma_katalog_sesji_konta_z_uid_uzytkownika_jednostki(tmp_path: P
     assert wynik.returncode == 0, wynik.stderr
     wartosci = _renderer().wczytaj_wartosci(WARTOSCI_NS341156)
     for nazwa, uzytkownik, uid in (
-        ("danaco-nexus-api.service", "NEXUS_UZYTKOWNIK", "NEXUS_UID"),
-        ("danaco-nexus-staging.service", "PRZEDSIONEK_UZYTKOWNIK", "PRZEDSIONEK_UID"),
+        # Etap B podziału kont: API i przedsionek na koncie agenta (NEXUS_ETAP_B_*, PRZEDSIONEK_ETAP_B_*).
+        ("danaco-nexus-api.service", "NEXUS_ETAP_B_UZYTKOWNIK", "NEXUS_ETAP_B_UID"),
+        ("danaco-nexus-staging.service", "PRZEDSIONEK_ETAP_B_UZYTKOWNIK", "PRZEDSIONEK_ETAP_B_UID"),
     ):
         wiersze = (tmp_path / nazwa).read_text(encoding="utf-8").splitlines()
         katalog = f"/run/user/{wartosci[uid]}"
@@ -265,13 +266,29 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         "danaco-nexus-valkey-staging.service",
         "danaco-nexus-cloud-staging.service",
         "danaco-nexus-cloud-cron-staging.service",
+        "danaco-nexus-media-staging.service",
     }
+    # Etap B podziału kont (19.10.2026): usługi z sesjami Code CLI w procesie przejściowo na koncie agenta.
+    etap_b = {
+        "danaco-nexus-api.service",
+        "danaco-nexus-api-replika.service",
+        "danaco-nexus-worker.service",
+        "danaco-nexus-worker-2.service",
+        "danaco-nexus-media.service",
+        "danaco-nexus-kontrola.service",
+        "danaco-nexus-staging.service",
+        "danaco-nexus-worker-staging.service",
+        "danaco-nexus-media-staging.service",
+    }
+    assert wartosci["NEXUS_UZYTKOWNIK"] == wartosci["PRZEDSIONEK_UZYTKOWNIK"] == "danaco-nexus"
     for nazwa, tekst in uslugi.items():
         wiersze = tekst.splitlines()
-        # Konto usług Nexusa z wartości (NEXUS_UZYTKOWNIK/NEXUS_GRUPA, obecnie danaco-nexus-agent).
-        przedsionek = nazwa in konta_przedsionka
-        konto = wartosci["PRZEDSIONEK_UZYTKOWNIK" if przedsionek else "NEXUS_UZYTKOWNIK"]
-        grupa = wartosci["PRZEDSIONEK_GRUPA" if przedsionek else "NEXUS_GRUPA"]
+        # Konto usług Nexusa z wartości (NEXUS_UZYTKOWNIK/NEXUS_GRUPA, danaco-nexus); etap B — *_ETAP_B_*.
+        przedrostek = "PRZEDSIONEK" if nazwa in konta_przedsionka else "NEXUS"
+        if nazwa in etap_b:
+            przedrostek += "_ETAP_B"
+        konto = wartosci[f"{przedrostek}_UZYTKOWNIK"]
+        grupa = wartosci[f"{przedrostek}_GRUPA"]
         assert f"User={konto}" in wiersze and f"Group={grupa}" in wiersze, nazwa
         assert "Environment=LANG=C.UTF-8" in wiersze, nazwa
         # Każda usługa Nexusa zgłasza upadek e-mailem — także przy samoczynnym restarcie.
@@ -515,7 +532,7 @@ def test_instalacja_renderuje_jednostki_z_wartosci_serwera(tmp_path: Path) -> No
     ("srodowisko", "komunikat"),
     [
         ({"NEXUS_SERWER": "nie-ma-takiego"}, "brak pliku wartości"),
-        ({"NEXUS_KONTO": "inne-konto"}, "NEXUS_UZYTKOWNIK=danaco-nexus-agent, a instalacja ma inne-konto"),
+        ({"NEXUS_KONTO": "inne-konto"}, "NEXUS_UZYTKOWNIK=danaco-nexus, a instalacja ma inne-konto"),
         ({"NEXUS_DANE": "/inne/dane"}, "PRODUKCJA_DANE="),
     ],
 )
@@ -547,6 +564,8 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
     for nazwa, wartosc in (
         ("PRZEDSIONEK_UZYTKOWNIK", "danaco-nexus-test"),
         ("PRZEDSIONEK_GRUPA", "danaco-nexus-test"),
+        ("PRZEDSIONEK_ETAP_B_UZYTKOWNIK", "danaco-nexus-test"),
+        ("PRZEDSIONEK_ETAP_B_GRUPA", "danaco-nexus-test"),
         ("PRZEDSIONEK_GNIAZDA", "/run/danaco-nexus-sockets/nexus-1.0"),
         ("GNIAZDA_WSPOLNE", "/run/danaco-nexus-sockets/nexus-1.0"),
         ("PRZEDSIONEK_VALKEY", "danaco-nexus-valkey-staging.service"),

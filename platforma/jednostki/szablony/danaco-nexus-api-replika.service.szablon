@@ -10,14 +10,14 @@ PartOf=danaco-nexus.target
 
 [Service]
 Type=simple
-User=@NEXUS_UZYTKOWNIK@
-Group=@NEXUS_GRUPA@
+User=@NEXUS_ETAP_B_UZYTKOWNIK@
+Group=@NEXUS_ETAP_B_GRUPA@
 UMask=0007
 WorkingDirectory=@PRODUKCJA_KOD@/backend
 EnvironmentFile=@PRODUKCJA_ENV_WSPOLNE@
 EnvironmentFile=@PRODUKCJA_ENV_ETAPU@
 Environment=HOME=@PRODUKCJA_DANE@
-Environment=XDG_RUNTIME_DIR=/run/user/@NEXUS_UID@
+Environment=XDG_RUNTIME_DIR=/run/user/@NEXUS_ETAP_B_UID@
 Environment=PYTHONUNBUFFERED=1
 Environment=NEXUS_METRYKI_PORT=8967
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
@@ -35,7 +35,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=tmpfs
-BindReadOnlyPaths=-/run/user/@NEXUS_UID@
+BindReadOnlyPaths=-/run/user/@NEXUS_ETAP_B_UID@
 CapabilityBoundingSet=
 PrivateDevices=true
 ProtectClock=true

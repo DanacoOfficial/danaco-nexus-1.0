@@ -10,8 +10,8 @@ PartOf=danaco-nexus.target
 
 [Service]
 Type=simple
-User=@NEXUS_UZYTKOWNIK@
-Group=@NEXUS_GRUPA@
+User=@NEXUS_ETAP_B_UZYTKOWNIK@
+Group=@NEXUS_ETAP_B_GRUPA@
 UMask=0007
 # Kod bierze się z wydania wskazanego przez `wydania/produkcja`, tak samo jak w usłudze API.
 # Inaczej proces roboczy — czyli sam agent — chodziłby na stanie roboczym repozytorium:

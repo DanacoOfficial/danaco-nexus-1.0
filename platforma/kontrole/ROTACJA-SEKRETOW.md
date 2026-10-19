@@ -3,7 +3,7 @@
 Wykaz obejmuje każdy plik katalogów `konfiguracja/` produkcji i przedsionka oraz tokeny silnika
 w profilu (`dane/claude-profil/oauth-token`, `oauth-tokeny/konto-N`). Wartości nie ma tu i nie
 wypisuje się ich na ekran — zapisują je skrypty `deploy/zapisz-*.sh` (wczytanie bez echa, prawa 600,
-konto `danaco-nexus-agent`).
+konto `danaco-nexus`; tokeny silnika — konto agenta etapu B `danaco-nexus-agent`, właściciel profilu).
 
 ## Zasady
 
@@ -24,7 +24,7 @@ Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do N
 
 | Plik | Co to jest | Wystawca / źródło | Wymiana | Restart |
 |---|---|---|---|---|
-| `home-app-key` | klucz aplikacji Nexusa w Nexus Home (`/api/dostep/*`: konta, plany, kredyty) | Nexus Home: `nexus-home-cli.sh produkcja klucz-aplikacji nexus` — klucz dla Nexusa, skrót do konfiguracji Home | nowy klucz poleceniem Home, zapis pliku (600, konto `danaco-nexus-agent`), przeładowanie Home z nowym skrótem; stary skrót usunięty z konfiguracji Home | Home (przeładowanie); Nexus czyta plik przy każdym wywołaniu |
+| `home-app-key` | klucz aplikacji Nexusa w Nexus Home (`/api/dostep/*`: konta, plany, kredyty) | Nexus Home: `nexus-home-cli.sh produkcja klucz-aplikacji nexus` — klucz dla Nexusa, skrót do konfiguracji Home | nowy klucz poleceniem Home, zapis pliku (600, konto `danaco-nexus`), przeładowanie Home z nowym skrótem; stary skrót usunięty z konfiguracji Home | Home (przeładowanie); Nexus czyta plik przy każdym wywołaniu |
 | `google-api-key` | klucz Google Cloud (mowa: TTS/STT) | Google Cloud Console → Dane logowania: nowy klucz z tymi samymi ograniczeniami API | `deploy/zapisz-klucz-google.sh`, potem usunięcie starego klucza w konsoli | api, worker |
 | `semantic-scholar-key` (opcjonalny; dziś brak — wyszukiwanie bez klucza) | klucz API Semantic Scholar | formularz Semantic Scholar | `deploy/zapisz-klucz-semantic-scholar.sh` | worker |
 | `cloud-token` | hasło aplikacji Nexusa w Nextcloud (WebDAV) | Nextcloud `occ` (konto usług Nexusa) — nowe hasło aplikacji | `deploy/chmura/konfiguracja.sh` zakłada brakujące; wymiana: nowe hasło aplikacji przez `deploy/chmura/occ.sh`, zapis pliku, usunięcie starego hasła aplikacji | api, worker |
@@ -46,7 +46,7 @@ Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do N
 | Plik | Co to jest | Wymiana | Restart |
 |---|---|---|---|
 | `home-app-key` | klucz aplikacji Nexusa przedsionka w Nexus Home przedsionka | `nexus-home-cli.sh przedsionek klucz-aplikacji nexus`, zapis pliku (600), przeładowanie Home przedsionka z nowym skrótem | Home przedsionka |
-| `google-api-key` | osobny klucz Google przedsionka | `sudo -u danaco-nexus-agent env NEXUS_VOICE_GOOGLE_KEY_FILE=<ten plik> deploy/zapisz-klucz-google.sh`, usunięcie starego w konsoli | przedsionek, worker-przedsionek |
+| `google-api-key` | osobny klucz Google przedsionka | `sudo -u danaco-nexus env NEXUS_VOICE_GOOGLE_KEY_FILE=<ten plik> deploy/zapisz-klucz-google.sh`, usunięcie starego w konsoli | przedsionek, worker-przedsionek |
 | `qdrant-api-key` | do Z30 kopia klucza Qdranta produkcji; po Z30 token JWT z dostępem tylko do kolekcji przedsionka (`platforma/kontrole/STAGING-SEPARATION.md`) | do Z30 razem z produkcją (`deploy/zapisz-klucz-qdrant.sh --nowy`); po Z30 — po każdej wymianie klucza produkcji `sudo deploy/zapisz-token-qdrant-przedsionka.sh` (skrypt klucza nie nadpisuje tokenu i o tym przypomina) | przedsionek, worker-przedsionek |
 | `cloud-token` | hasło aplikacji Nexusa przedsionka w chmurze testowej (osobny Nextcloud, `deploy/chmura/README.md`) | `deploy/chmura/staging.sh` zakłada brakujące; wymiana jak w produkcji, `occ.sh` z parametrami przedsionka (`NEXUS_CHMURA_*` z `przedsionek.env`) | przedsionek, worker-przedsionek |
 | `cloud-sso-secret` | sekret logowania jednokrotnego chmury testowej — kopia `/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging` (`caddy:caddy` 0600) | nowa wartość w `/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging`, potem `deploy/chmura/staging.sh` (kopiuje ją tutaj); test `deploy/chmura/sprawdz-sso-sekret.sh --adres http://127.0.0.1:8945 --z-sekretem <ten plik>` | danaco-caddy (przeładowanie) i danaco-nexus-cloud-staging w jednym oknie |

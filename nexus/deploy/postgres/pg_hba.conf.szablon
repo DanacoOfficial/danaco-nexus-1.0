@@ -20,5 +20,5 @@ local   nexus_przedsionek  nexus_test_app  peer map=przedsionek
 local   nexus_home              nexus_home_app       peer map=nexus_home
 local   nexus_home_przedsionek  nexus_home_test_app  peer map=nexus_home_przedsionek
 # Administracja i przedsionek: użytkownik systemowy usług (peer).
-local   all          {{NEXUS_UZYTKOWNIK}}  peer
-local   replication  {{NEXUS_UZYTKOWNIK}}  peer
+local   all          {{NEXUS_UZYTKOWNIK}}  peer map=nexus_admin
+local   replication  {{NEXUS_UZYTKOWNIK}}  peer map=nexus_admin

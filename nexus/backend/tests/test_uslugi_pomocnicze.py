@@ -114,9 +114,9 @@ def test_pg_hba_ns341156_wpuszcza_przez_peer_role_danaco_nexus() -> None:
         # Nexus Home: role etapów przez mapy pg_ident (nexus-home/kod/deploy/README.md, „Baza”).
         ["local", "nexus_home", "nexus_home_app", "peer", "map=nexus_home"],
         ["local", "nexus_home_przedsionek", "nexus_home_test_app", "peer", "map=nexus_home_przedsionek"],
-        # Konto usług Nexusa (NEXUS_UZYTKOWNIK, od zmiany nazwy: danaco-nexus-agent) — peer.
-        ["local", "all", "danaco-nexus-agent", "peer"],
-        ["local", "replication", "danaco-nexus-agent", "peer"],
+        # Konto usług Nexusa (NEXUS_UZYTKOWNIK, rola superużytkownika klastra) — peer przez mapę nexus_admin.
+        ["local", "all", "danaco-nexus", "peer", "map=nexus_admin"],
+        ["local", "replication", "danaco-nexus", "peer", "map=nexus_admin"],
     ]
 
 
@@ -128,10 +128,15 @@ def test_pg_ident_ns341156_mapuje_konto_uslug_na_role_aplikacji() -> None:
     ]
 
     assert wpisy == [
+        # Etap B podziału kont (API, worker, media, monitor na danaco-nexus-agent, NEXUS_ETAP_B_UZYTKOWNIK).
         ["nexus", "danaco-nexus-agent", "nexus_app"],
         ["przedsionek", "danaco-nexus-test", "nexus_test_app"],
-        ["nexus_home", "danaco-nexus-agent", "nexus_home_app"],
-        ["nexus_home_przedsionek", "danaco-nexus-agent", "nexus_home_test_app"],
+        ["nexus_home", "danaco-nexus", "nexus_home_app"],
+        ["nexus_home_przedsionek", "danaco-nexus", "nexus_home_test_app"],
+        ["nexus", "danaco-nexus", "nexus_app"],
+        # Superużytkownik klastra: konto usług i (do przełączenia etapu B) konto agenta.
+        ["nexus_admin", "danaco-nexus", "danaco-nexus"],
+        ["nexus_admin", "danaco-nexus-agent", "danaco-nexus"],
     ]
 
 
@@ -213,7 +218,7 @@ def _srodowisko_occ(programy: Path | None = None, **parametry: str) -> dict[str,
 
 
 @pytest.mark.skipif(
-    _biezace_konto() == "danaco-nexus-agent", reason="konto usługi uruchomiłoby prawdziwy occ"
+    _biezace_konto() == "danaco-nexus", reason="konto usługi uruchomiłoby prawdziwy occ"
 )
 def test_occ_bez_parametrow_przechodzi_na_konto_danaco_nexus(tmp_path: Path) -> None:
     """Bez parametrów: z innego konta sudo na konto usług danaco-nexus, bez dodatkowego env."""

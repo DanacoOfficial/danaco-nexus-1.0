@@ -228,7 +228,8 @@ moduły w [`dokumentacja/moduly/`](dokumentacja/moduly/); kompletny wykaz agenta
 ## Wymagania
 
 Produkcja działa na serwerze ns341156 (5.39.69.152) bez Dockera — usługi są instalowane
-natywnie (systemd), jako konto usług `danaco-nexus-agent`:
+natywnie (systemd), jako konto usług `danaco-nexus` (usługi etapu B podziału kont — API, worker, media,
+monitor — przejściowo na koncie agenta `danaco-nexus-agent`, `platforma/kontrole/wartosci-ns341156.env`):
 
 | Katalog | Zawartość |
 |---|---|

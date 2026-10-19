@@ -81,7 +81,7 @@ Proxy z otoczenia są wyłączone. Limit rozmiaru: `NEXUS_RESEARCH_PAGE_MAX_MB`.
 
 Klucz Semantic Scholar jest opcjonalny (bez niego wspólny limit zapytań kończy się często
 odpowiedzią 429 – narzędzie ponawia raz i zwraca wyniki pozostałych baz). Zapis klucza:
-`sudo -u danaco-nexus-agent deploy/zapisz-klucz-semantic-scholar.sh`.
+`sudo -u danaco-nexus deploy/zapisz-klucz-semantic-scholar.sh`.
 
 ## Zależności od innych modułów
 

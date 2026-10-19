@@ -456,7 +456,7 @@ menedżera sesji konta usług. Warunki, które serwer spełnia przed wydaniem z 
    z bieżących szablonów: `systemctl show -p Environment danaco-nexus-api.service
    danaco-nexus-staging.service` zawiera `XDG_RUNTIME_DIR=/run/user/<uid>`, a `systemctl show
    -p ProtectHome -p BindReadOnlyPaths` daje `tmpfs` i `-/run/user/<uid>`. UID konta pochodzi z pliku
-   wartości serwera (`NEXUS_UID`, `PRZEDSIONEK_UID`), bo w jednostce systemowej `%U` to UID menedżera
+   wartości serwera (`NEXUS_ETAP_B_UID`, `PRZEDSIONEK_ETAP_B_UID`), bo w jednostce systemowej `%U` to UID menedżera
    (0), nie konta z `User=`.
 3. `ProtectHome=true` nie może wrócić: zakrywa `/run/user`, a `systemd-run --user` kończy się błędem
    „Operation not permitted”.

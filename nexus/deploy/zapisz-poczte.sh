@@ -13,7 +13,7 @@
 set -euo pipefail
 
 PRODUKCJA=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus
-USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus-agent}"
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
 # Jak w aplikacji: bez NEXUS_POCZTA_CONFIG_FILE — poczta.json w katalogu danych.
 PLIK="${NEXUS_POCZTA_CONFIG_FILE:-poczta.json}"
 # Ścieżkę względną aplikacja czyta od katalogu danych (nexus.mail.config_path) — skrypt też.

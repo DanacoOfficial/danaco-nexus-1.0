@@ -10,8 +10,8 @@ PartOf=danaco-nexus.target
 
 [Service]
 Type=simple
-User=@NEXUS_UZYTKOWNIK@
-Group=@NEXUS_GRUPA@
+User=@NEXUS_ETAP_B_UZYTKOWNIK@
+Group=@NEXUS_ETAP_B_GRUPA@
 UMask=0007
 WorkingDirectory=@PRODUKCJA_KOD@/backend
 EnvironmentFile=@PRODUKCJA_ENV_WSPOLNE@

@@ -15,7 +15,7 @@ set -euo pipefail
 
 # shellcheck source=deploy/uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
-USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus-agent}"
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
 PLIK="${NEXUS_RESEARCH_SEMANTIC_SCHOLAR_KEY_FILE:-$(nexus_sekrety_etapu produkcja)/semantic-scholar-key}"
 WZOR='^[A-Za-z0-9]{20,64}$'
 

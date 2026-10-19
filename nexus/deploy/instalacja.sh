@@ -21,7 +21,7 @@
 #
 # Użycie (jako administrator z sudo, z repozytorium):  deploy/instalacja.sh
 # Skrypt jest idempotentny: ponowne uruchomienie aktualizuje zależności i konfigurację.
-#   - konto usług danaco-nexus-agent; plików środowiska i kluczy w katalogu sekretów etapu skrypt nie zakłada
+#   - konto usług danaco-nexus; plików środowiska i kluczy w katalogu sekretów etapu skrypt nie zakłada
 #     (poza qdrant-api-key, qdrant.env, cloud-sso-secret i vapid)
 #     (robi to administrator według .env.example i deploy/wydania/*.env.example);
 #   - jednostki systemd renderowane z szablonów i wartości serwera (platforma/kontrole/wartosci-<serwer>.env)
@@ -54,7 +54,7 @@ PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPOZYTORIUM_GLOWNE="${NEXUS_REPOZYTORIUM_GLOWNE:-$(dirname "$(nexus_katalog_platformy)")}"
 WYDANIA="$REPOZYTORIUM_GLOWNE/wydania"
 PLATFORMA="$REPOZYTORIUM_GLOWNE/platforma"
-USLUGA_UZYTKOWNIK="${NEXUS_KONTO:-danaco-nexus-agent}"
+USLUGA_UZYTKOWNIK="${NEXUS_KONTO:-danaco-nexus}"
 DANE="${NEXUS_DANE:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data}"
 WYDANIE_PRODUKCJI="${NEXUS_WYDANIE_PRODUKCJI:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current}"
 SERWER="${NEXUS_SERWER:-ns341156}"

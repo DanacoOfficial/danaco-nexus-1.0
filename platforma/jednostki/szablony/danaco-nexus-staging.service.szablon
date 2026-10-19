@@ -10,8 +10,8 @@ PartOf=danaco-nexus.target
 
 [Service]
 Type=simple
-User=@PRZEDSIONEK_UZYTKOWNIK@
-Group=@PRZEDSIONEK_GRUPA@
+User=@PRZEDSIONEK_ETAP_B_UZYTKOWNIK@
+Group=@PRZEDSIONEK_ETAP_B_GRUPA@
 UMask=0007
 # Kod bierze się z wydania, nie ze strefy roboczej — edycja pliku w repozytorium
 # niczego tu nie zmienia, dopóki nie powstanie i nie zostanie wypchnięte nowe wydanie.
@@ -20,7 +20,7 @@ EnvironmentFile=@PRZEDSIONEK_ENV_WSPOLNE@
 EnvironmentFile=@PRZEDSIONEK_ENV_ETAPU@
 Environment=HOME=@PRZEDSIONEK_DANE@
 # Terminal modułu Kod: jak w danaco-nexus-api.
-Environment=XDG_RUNTIME_DIR=/run/user/@PRZEDSIONEK_UID@
+Environment=XDG_RUNTIME_DIR=/run/user/@PRZEDSIONEK_ETAP_B_UID@
 Environment=PYTHONUNBUFFERED=1
 Environment=NEXUS_METRYKI_PORT=8970
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
@@ -31,7 +31,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=tmpfs
-BindReadOnlyPaths=-/run/user/@PRZEDSIONEK_UID@
+BindReadOnlyPaths=-/run/user/@PRZEDSIONEK_ETAP_B_UID@
 # Utwardzenie i zasoby jak w danaco-nexus-api (Z51; opis wyłączeń tam).
 CapabilityBoundingSet=
 PrivateDevices=true

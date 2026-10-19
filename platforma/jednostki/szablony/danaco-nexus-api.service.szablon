@@ -10,8 +10,8 @@ PartOf=danaco-nexus.target
 
 [Service]
 Type=simple
-User=@NEXUS_UZYTKOWNIK@
-Group=@NEXUS_GRUPA@
+User=@NEXUS_ETAP_B_UZYTKOWNIK@
+Group=@NEXUS_ETAP_B_GRUPA@
 UMask=0007
 # Produkcja serwuje wydanie, nie strefę roboczą: plik zmieniony w repozytorium
 # trafia do użytkownika dopiero przez deploy/wydania/zbuduj.sh i wypchnij.sh.
@@ -20,7 +20,7 @@ EnvironmentFile=@PRODUKCJA_ENV_WSPOLNE@
 EnvironmentFile=@PRODUKCJA_ENV_ETAPU@
 Environment=HOME=@PRODUKCJA_DANE@
 # Terminal modułu Kod zakłada zakres `systemd-run --user`: potrzebuje menedżera sesji konta (linger).
-Environment=XDG_RUNTIME_DIR=/run/user/@NEXUS_UID@
+Environment=XDG_RUNTIME_DIR=/run/user/@NEXUS_ETAP_B_UID@
 Environment=PYTHONUNBUFFERED=1
 Environment=NEXUS_METRYKI_PORT=8960
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
@@ -33,7 +33,7 @@ ProtectSystem=strict
 # ProtectHome=true zakrywa też /run/user i `systemd-run --user` kończy się „Operation not permitted”;
 # tmpfs daje to samo zakrycie, a jeden katalog konta wraca przez BindReadOnlyPaths (gniazda działają tylko do odczytu).
 ProtectHome=tmpfs
-BindReadOnlyPaths=-/run/user/@NEXUS_UID@
+BindReadOnlyPaths=-/run/user/@NEXUS_ETAP_B_UID@
 # Utwardzenie (Z51). Bez ProtectKernelTunables=, ProtectKernelLogs=, ProtectHostname= i RestrictNamespaces=:
 # terminal modułu Kod uruchamia polecenia w piaskownicy bwrap, która montuje własny /proc w nowych
 # przestrzeniach nazw, a trzy pierwsze zakrywają części /proc (próba Z51: „Can't mount proc … Operation
