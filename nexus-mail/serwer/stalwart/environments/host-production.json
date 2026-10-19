@@ -20,7 +20,13 @@
     "privateKeyPath": "/etc/danaco/secrets/danaco-mail/tls/mail.danaco-nexus.pl.key"
   },
   "dkim": [],
-  "dnsResolver": { "type": "system" },
+  "dnsResolver": {
+    "type": "custom",
+    "servers": [
+      { "address": "213.186.33.99", "port": 53, "protocol": "tcp" },
+      { "address": "2001:41d0:3:163::1", "port": 53, "protocol": "tcp" }
+    ]
+  },
   "outbound": { "mode": "mx", "ipLookup": "v4Only" },
   "antivirusMilter": null,
   "webhook": {
