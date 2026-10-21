@@ -9,7 +9,7 @@
 #   deploy/nexus-home-cli.sh produkcja klucz-aplikacji nexus
 #
 # Wersja: domyślnie ta, na której stoi etap (environments/<etap>/nexus-home/current). Zmienne etapu
-# z nexus-home.env i sekrety.env (sekrety projektu: <sekrety>/nexus-home/<etap>) wczytuje proces na koncie
+# z nexus-home.env i secrets.env (sekrety projektu: <sekrety>/nexus-home/<etap>) wczytuje proces na koncie
 # usług — konto uruchamiające ich nie czyta. Poprzedni układ (<aplikacja>/<etap>/konfiguracja,
 # biezaca/wersja) obowiązuje, dopóki projekt nie ma releases/nexus-home albo gdy podano --aplikacja.
 # Kod wyjścia to kod nexus-home-cli.

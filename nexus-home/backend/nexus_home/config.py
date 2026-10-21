@@ -45,7 +45,7 @@ def _w_konfiguracji(nazwa: str) -> Callable[[dict[str, Any]], Path]:
         dane = Path(pola["data_dir"])
         if dane.name != "data":
             return dane.parent / "konfiguracja" / nazwa
-        if nazwa.startswith("sekrety/") and dane.parent.parent.name in ETAPY_SRODOWISK:
+        if nazwa.startswith("secrets/") and dane.parent.parent.name in ETAPY_SRODOWISK:
             return KORZEN_SEKRETOW / dane.parent.name / dane.parent.parent.name / nazwa
         return dane.parent / "config" / nazwa
 
@@ -127,14 +127,14 @@ class Settings(BaseSettings):
     # Serwer Sync Nexus One, któremu Home zgłasza usunięcia kont (``nexus_home.sync_usuwanie``);
     # pusty adres albo brak pliku sekretu wyłącza wysyłkę, a usunięcia czekają w kolejce.
     sync_url: str = ""
-    sync_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-one-sync-sekret"))
+    sync_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/nexus-one-sync-secret"))
     sync_odstep_s: float = Field(default=60.0, gt=0)
 
     # Nexus Mail (płaszczyzna sterowania): Home zleca tam założenie skrzynki nowego konta
     # (``nexus_home.skrzynki_kont``) i zgłasza usunięcie konta oraz koniec planu (``zdarzenia_aplikacji``).
     # Sekret to token usługowy płaszczyzny sterowania (nagłówek ``Authorization: Bearer``).
     mail_url: str = ""
-    mail_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-mail-sekret-usluga"))
+    mail_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/nexus-mail-sekret-usluga"))
     # Domena adresów kont. Niepusta — rejestracja zakłada konto ``<nazwa>@<domena>`` ze skrzynką w Nexus Mail
     # (konto Home jest skrzynką Nexus Mail); pusta — rejestracja przyjmuje dowolny adres e-mail
     # (etap bez Nexus Mail, testy).
@@ -145,9 +145,9 @@ class Settings(BaseSettings):
     konta_startowe_plik: Path = Field(default_factory=_w_konfiguracji("konta-startowe.json"))
     # Osobne sekrety odbioru zdarzeń konta w aplikacjach (nagłówek ``X-Nexus-Sekret``, umowa ``konta``):
     # każda aplikacja ma własny plik, inny niż sekrety pozostałych tras (``zdarzenia_aplikacji``).
-    zdarzenia_nexus_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/zdarzenia-nexus"))
-    zdarzenia_sync_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/zdarzenia-sync"))
-    zdarzenia_mail_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/zdarzenia-mail"))
+    zdarzenia_nexus_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/zdarzenia-nexus"))
+    zdarzenia_sync_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/zdarzenia-sync"))
+    zdarzenia_mail_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/zdarzenia-mail"))
     # Ile dni po utracie płatnego planu (brak opłaty) Home zachowuje dane konta, zanim aplikacje usuną dane
     # ponad plan bezpłatny.
     zachowanie_danych_dni: int = Field(default=30, ge=1)
@@ -155,11 +155,11 @@ class Settings(BaseSettings):
 
     # API Nexusa (pętla zwrotna) dla rodzin i organizacji w panelu (``nexus_home.rodzina_firma``).
     nexus_url: str = ""
-    nexus_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/nexus-sekret-wewnetrzny"))
+    nexus_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/nexus-sekret-wewnetrzny"))
 
     # Wiadomości systemowe kont (``nexus_home.poczta``): plik konta SMTP w formacie pliku
     # ``poczta-systemowa.json`` Nexusa, czytany przy każdej wysyłce. Bez pliku wiadomości czekają w kolejce.
-    poczta_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/poczta-systemowa.json"))
+    poczta_plik: Path = Field(default_factory=_w_konfiguracji("secrets/system-mail.json"))
     # Pole From; pusty — adres konta SMTP z nazwą „Danaco Nexus”.
     poczta_nadawca: str = ""
     poczta_odpowiedz_do: str = "Pomoc Danaco Nexus <support@danaco-nexus.pl>"
@@ -177,7 +177,7 @@ class Settings(BaseSettings):
     poczta_wiadomosci_dodatkowe: bool = True
     # Drugi składnik logowania (``nexus_home.dwuetapowe``). Klucz szyfrujący sekrety TOTP (32 bajty,
     # base64url) tworzy ``nexus-home-cli mfa-klucz utworz``; bez pliku aplikacja uwierzytelniająca nie działa.
-    mfa_klucz_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/mfa-klucz"))
+    mfa_klucz_plik: Path = Field(default_factory=_w_konfiguracji("secrets/mfa-klucz"))
     # Ważność kroku drugiego składnika po haśle i wyzwania klucza dostępu (minuty).
     mfa_wyzwanie_minuty: int = Field(default=5, ge=1, le=30)
     # Klucze dostępu (WebAuthn): identyfikator strony (domena) i dozwolone początki adresów.
@@ -186,7 +186,7 @@ class Settings(BaseSettings):
     webauthn_origins: list[str] = Field(default_factory=list)
     # Captcha Cloudflare Turnstile przy zakładaniu konta. Pusty klucz witryny wyłącza kontrolę.
     turnstile_klucz_witryny: str = ""
-    turnstile_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/turnstile-sekret"))
+    turnstile_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/turnstile-sekret"))
     # Odbiorca cotygodniowego raportu marży (``nexus-home-cli marza --wyslij``).
     raport_marzy_do: str = "support@danaco-nexus.pl"
     # Konta administratorów platformy (adresy e-mail oddzielone przecinkami): tylko one widzą panel
@@ -254,9 +254,9 @@ class Settings(BaseSettings):
     # Logowanie zewnętrzne (``nexus_home.sso``): identyfikator aplikacji OAuth i plik z jej sekretem.
     # Dostawca bez identyfikatora albo sekretu jest wyłączony.
     sso_google_client_id: str = ""
-    sso_google_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/sso-google-sekret"))
+    sso_google_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/sso-google-sekret"))
     sso_microsoft_client_id: str = ""
-    sso_microsoft_sekret_plik: Path = Field(default_factory=_w_konfiguracji("sekrety/sso-microsoft-sekret"))
+    sso_microsoft_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/sso-microsoft-sekret"))
     # ``common`` (konta osobiste i firmowe), ``organizations``, ``consumers`` albo identyfikator dzierżawy.
     sso_microsoft_dzierzawa: str = "common"
 

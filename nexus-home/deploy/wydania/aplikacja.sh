@@ -159,10 +159,10 @@ kontrole_etapu_aplikacji() {
     mow "ODMOWA: etap $ETAP Nexus Home nie jest zainstalowany (brak $konfiguracja/nexus-home.env) — $WERSJE/$1/deploy/zainstaluj-etap.sh $ETAP"
     exit 1
   fi
-  if [ -f "$konfiguracja/sekrety.env" ]; then
-    prawa="$(stat -c '%a' "$konfiguracja/sekrety.env")"
+  if [ -f "$konfiguracja/secrets.env" ]; then
+    prawa="$(stat -c '%a' "$konfiguracja/secrets.env")"
     if [ "$prawa" != 600 ]; then
-      mow "ODMOWA: $konfiguracja/sekrety.env ma prawa $prawa, a musi mieć 600"
+      mow "ODMOWA: $konfiguracja/secrets.env ma prawa $prawa, a musi mieć 600"
       exit 1
     fi
   fi
