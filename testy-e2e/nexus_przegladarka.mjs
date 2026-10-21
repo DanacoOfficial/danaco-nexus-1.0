@@ -54,7 +54,7 @@ try {
 
   await strona.getByLabel("Adres e-mail").fill(email);
   await strona.getByLabel("Hasło", { exact: true }).fill(haslo);
-  await strona.getByRole("button", { name: "Zaloguj się" }).click();
+  await strona.getByRole("button", { name: "Zaloguj się", exact: true }).click();
   await strona.waitForURL((cel) => cel.origin === nexus, { timeout: LIMIT_MS });
   krok(true, `powrót do Nexusa po zalogowaniu: ${bezZapytania(strona.url())}`);
 

@@ -50,7 +50,7 @@ const zaloguj = async (poczatek, cel) => {
   await strona.goto(poczatek, { waitUntil: "domcontentloaded" });
   await strona.getByLabel("Adres e-mail").fill(email);
   await strona.getByLabel("Hasło", { exact: true }).fill(haslo);
-  await strona.getByRole("button", { name: "Zaloguj się" }).click();
+  await strona.getByRole("button", { name: "Zaloguj się", exact: true }).click();
   await strona.waitForURL((adres) => adres.origin === cel, { timeout: LIMIT_MS });
 };
 
@@ -110,7 +110,7 @@ try {
 
     await strona.getByLabel("Adres e-mail").fill(email);
     await strona.getByLabel("Hasło", { exact: true }).fill(haslo);
-    await strona.getByRole("button", { name: "Zaloguj się" }).click();
+    await strona.getByRole("button", { name: "Zaloguj się", exact: true }).click();
     await strona.waitForURL((adres) => adres.origin === app, { timeout: LIMIT_MS });
     krok(true, `powrót do aplikacji po zalogowaniu: ${bezZapytania(strona.url())}`);
     const sesja = await strona.evaluate(async (adres) => (await fetch(`${adres}/api/auth/me`, { credentials: "include" })).status, app);
@@ -123,7 +123,7 @@ try {
     await strona.waitForURL(/\/zaloguj/, { timeout: LIMIT_MS });
     await strona.getByLabel("Adres e-mail").fill(email);
     await strona.getByLabel("Hasło", { exact: true }).fill(haslo);
-    await strona.getByRole("button", { name: "Zaloguj się" }).click();
+    await strona.getByRole("button", { name: "Zaloguj się", exact: true }).click();
     await strona.waitForURL((adres) => adres.origin === app, { timeout: LIMIT_MS });
     await strona.waitForLoadState("networkidle", { timeout: LIMIT_MS }).catch(() => undefined);
     krok(true, `aplikacja po zalogowaniu: ${bezZapytania(strona.url())}`);

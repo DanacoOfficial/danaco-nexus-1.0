@@ -963,7 +963,7 @@ def konto_bez_asystenta(srodowisko: Mapping[str, str], nazwa_etapu: str) -> tupl
         if wiersz and not wiersz.startswith("#") and "=" in wiersz:
             klucz, wartosc = wiersz.split("=", 1)
             wartosci[klucz.strip()] = wartosc.strip().strip("'\"")
-    email, haslo = wartosci.get("NEXUS_DYM_LOGIN", ""), wartosci.get("NEXUS_DYM_HASLO", "")
+    email, haslo = wartosci.get("NEXUS_SMOKE_LOGIN", ""), wartosci.get("NEXUS_SMOKE_PASSWORD", "")
     return (email, haslo) if email and haslo else None
 
 

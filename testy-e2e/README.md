@@ -33,7 +33,7 @@ zostaje zielony. Po wydaniu zmiany usuwa się powód z rejestru. Wymuszenie prze
 `wyprobuj-zamkniete` tylko czytają; pozostałe logują się i na końcu zamykają sesje).
 
 Konto bez asystenta (`konto-bez-asystenta`): hasło i login jak konto dymne, z pliku
-`/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/<production|staging>/smoke-account-without-assistant.env` (`NEXUS_DYM_LOGIN`, `NEXUS_DYM_HASLO`; inny plik:
+`/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/<production|staging>/smoke-account-without-assistant.env` (`NEXUS_SMOKE_LOGIN`, `NEXUS_SMOKE_PASSWORD`; inny plik:
 `E2E_PLIK_KONTA_BEZ_ASYSTENTA`) albo ze zmiennych `E2E_EMAIL_BEZ_ASYSTENTA`, `E2E_HASLO_BEZ_ASYSTENTA`.
 Konto musi leżeć na planie Nexus Free i nie może być kontem własnym ani kontem z planem `bez_limitu`.
 

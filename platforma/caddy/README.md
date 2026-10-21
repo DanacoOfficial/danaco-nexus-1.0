@@ -151,7 +151,7 @@ c https://test.danaco-nexus.pl/chmura/                            # 401
 c https://test-app.danaco-nexus.pl/api/nexus-one/x                # odpowiedź aplikacji przedsionka, bez hasła
 ```
 
-Nexus Home po przełączeniu: test dymny `NEXUS_HOME_DYM_STRONA=https://danaco-nexus.pl` (`nexus-home/deploy/README.md`).
+Nexus Home po przełączeniu: test dymny `NEXUS_HOME_SMOKE_SITE_URL=https://danaco-nexus.pl` (`nexus-home/deploy/README.md`).
 Dziennik serwera Caddy: `/danaco-nexus/danaco-services/logs/caddy/caddy.log`; błędy certyfikatów nowych nazw pojawiają się tam,
 a nie w odpowiedziach.
 

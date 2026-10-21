@@ -3,7 +3,7 @@
 
     python3 testy-e2e/e2e_platformy.py przedsionek|produkcja [--tylko nazwy] [--oczekujace]
 
-Konto testowe: plik testu dymnego Nexus Home etapu (NEXUS_DYM_LOGIN, NEXUS_DYM_HASLO; inny plik:
+Konto testowe: plik testu dymnego Nexus Home etapu (NEXUS_SMOKE_LOGIN, NEXUS_SMOKE_PASSWORD; inny plik:
 E2E_PLIK_KONTA), hasło przedsionka z konta testowego Nexus One (NEXUS_ONE_TEST_BASIC_*; inny plik:
 E2E_PLIK_PRZEDSIONKA). Pliki czyta tylko root — uruchamia wydania/e2e.sh. Zmienne E2E_EMAIL, E2E_HASLO,
 E2E_BASIC_UZYTKOWNIK i E2E_BASIC_HASLO zastępują pliki. Żadna z tych wartości nie trafia na wyjście.
@@ -148,7 +148,7 @@ def dane_konta(nazwa_etapu: str, srodowisko: Mapping[str, str]) -> dict[str, str
                     plik.format(etap=nazwa_etapu, srodowisko=SRODOWISKA[nazwa_etapu]) for plik in PLIKI_KONTA
                 )
             ),
-            {"E2E_EMAIL": "NEXUS_DYM_LOGIN", "E2E_HASLO": "NEXUS_DYM_HASLO"},
+            {"E2E_EMAIL": "NEXUS_SMOKE_LOGIN", "E2E_HASLO": "NEXUS_SMOKE_PASSWORD"},
         )
     ]
     if ETAPY[nazwa_etapu].haslo_przedsionka:
