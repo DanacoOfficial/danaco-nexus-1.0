@@ -408,7 +408,7 @@ def test_konfiguracja_adresu_i_pliku_sekretu(tmp_path: Path) -> None:
     with pytest.raises(ValidationError):
         Settings(sync_odstep_s=0)
     etap = Settings(data_dir=tmp_path / "etap" / "dane")
-    assert etap.sync_sekret_plik == tmp_path / "etap" / "konfiguracja" / "sekrety" / "nexus-one-sync-sekret"
+    assert etap.sync_sekret_plik == tmp_path / "etap" / "konfiguracja" / "secrets" / "nexus-one-sync-secret"
 
 
 async def test_petla_ponawia_i_przetrwa_blad(

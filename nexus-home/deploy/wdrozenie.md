@@ -81,8 +81,8 @@ W katalogu konfiguracji etapu:
 | Plik | Prawa | Treść |
 |---|---|---|
 | `nexus-home.env` | 0640 | zmienne bez sekretów; `zainstaluj-etap.sh` dopisuje brakujące, istniejących nie zmienia |
-| `sekrety.env` | 0600 | sekrety w postaci zmiennych (na start pusty) |
-| `sekrety/` | 0700 | pliki sekretów 0600, na przykład klucz Stripe i sekret webhooka |
+| `secrets.env` | 0600 | sekrety w postaci zmiennych (na start pusty) |
+| `secrets/` | 0700 | pliki sekretów 0600, na przykład klucz Stripe i sekret webhooka |
 | `oidc-klucze/` | 0700 | klucze podpisu OIDC (`<kid>.pem`, 0600); usługa czyta je tylko do odczytu |
 | `konta-startowe.json` | 0640 | lista kont startowych (adres i plan, bez haseł; wzór `deploy/konta-startowe.json.wzor`) |
 | `smoke-account.env` | 0600 | konto testowe testu dymnego: `NEXUS_SMOKE_LOGIN=<adres e-mail>`, `NEXUS_SMOKE_PASSWORD=…` |
@@ -97,12 +97,12 @@ cudzysłowach systemd zdjąłby cudzysłowy z JSON-a.
 | `NEXUS_HOME_DATA_DIR` | `<etap>/dane` |
 | `NEXUS_HOME_PUBLIC_URL`, `NEXUS_HOME_OIDC_WYSTAWCA` | adres etapu z tabeli w rozdz. 1 |
 | `NEXUS_HOME_COOKIE_SECURE` | `true` |
-| `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`, `…_WEBHOOK_SEKRET_PLIK` | po instalacji puste (sprzedaż wyłączona); koordynator wpisuje ścieżki plików w `sekrety/`, gdy sprzedaż ma ruszyć |
+| `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`, `…_WEBHOOK_SEKRET_PLIK` | po instalacji puste (sprzedaż wyłączona); koordynator wpisuje ścieżki plików w `secrets/`, gdy sprzedaż ma ruszyć |
 | `NEXUS_HOME_SYNC_URL` | serwer Sync Nexus One etapu: `http://127.0.0.1:8991` (produkcja), `http://127.0.0.1:8981` (przedsionek); pusty — wysyłka usunięć wyłączona |
-| `NEXUS_HOME_SYNC_SEKRET_PLIK` | `<etap>/konfiguracja/sekrety/nexus-one-sync-sekret` (sekret współdzielony z serwerem Sync) |
+| `NEXUS_HOME_SYNC_SEKRET_PLIK` | `<etap>/konfiguracja/secrets/nexus-one-sync-secret` (sekret współdzielony z serwerem Sync) |
 | `NEXUS_HOME_NEXUS_URL` | API Nexusa etapu dla rodzin i organizacji w panelu konta oraz zdarzeń konta: `http://127.0.0.1:8930` (produkcja), `http://127.0.0.1:8950` (przedsionek); pusty — sekcje „Rodzina” i „Organizacja” wyłączone |
-| `NEXUS_HOME_NEXUS_SEKRET_PLIK` | `<etap>/konfiguracja/sekrety/nexus-sekret-wewnetrzny` (te same bajty co `home-sekret-wewnetrzny` Nexusa, `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`; jedna linia znaków URL-safe, co najmniej 32; umowa `umowy/rodzina-firma`) |
-| `NEXUS_HOME_POCZTA_PLIK` | `<etap>/konfiguracja/sekrety/poczta-systemowa.json` — konto SMTP poczty systemowej (rozdz. 4) |
+| `NEXUS_HOME_NEXUS_SEKRET_PLIK` | `<etap>/konfiguracja/secrets/nexus-sekret-wewnetrzny` (te same bajty co `home-sekret-wewnetrzny` Nexusa, `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`; jedna linia znaków URL-safe, co najmniej 32; umowa `umowy/rodzina-firma`) |
+| `NEXUS_HOME_POCZTA_PLIK` | `<etap>/konfiguracja/secrets/system-mail.json` — konto SMTP poczty systemowej (rozdz. 4) |
 
 Pozostałe zmienne (`NEXUS_HOME_KLUCZE_APLIKACJI`, `NEXUS_HOME_PLATNOSCI_CENY` i inne z
 [Plany i płatności](../dokumentacja/platnosci/plany-i-platnosci.md), `NEXUS_HOME_SYNC_ODSTEP_S` — co ile
@@ -161,7 +161,7 @@ Kod: `backend/nexus_home/poczta/`; szablony wspólnego układu: `szablony/_uklad
 
 | Zmienna `nexus-home.env` | Wartość |
 |---|---|
-| `NEXUS_HOME_POCZTA_PLIK` | plik konta SMTP (0600, konto usług), domyślnie `<etap>/konfiguracja/sekrety/poczta-systemowa.json` |
+| `NEXUS_HOME_POCZTA_PLIK` | plik konta SMTP (0600, konto usług), domyślnie `<etap>/konfiguracja/secrets/system-mail.json` |
 | `NEXUS_HOME_POCZTA_NADAWCA` | pole From; puste — adres konta z nazwą „Danaco Nexus” |
 | `NEXUS_HOME_POCZTA_ODPOWIEDZ_DO` | Reply-To, domyślnie `Pomoc Danaco Nexus <support@danaco-nexus.pl>` |
 | `NEXUS_HOME_POCZTA_ADRES_WITRYNY` | obrazy wiadomości (`/marka/e-mail/v1`), domyślnie `https://danaco-nexus.pl` |
@@ -171,8 +171,8 @@ Kod: `backend/nexus_home/poczta/`; szablony wspólnego układu: `szablony/_uklad
 | `NEXUS_HOME_ODZYSKIWANIE_MINUTY` | ważność odsyłacza odzyskiwania hasła, 5–1440 (60) |
 | `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` | wiadomości „plan wznowiony” i „nowe logowanie” wychodzą domyślnie (`true`); `false` wyłącza je na etapie testowym. Włączone zapisuje skróty urządzeń kont (`portal_znane_urzadzenia`). Wiadomości o blokadzie i odblokowaniu wychodzą zawsze |
 | `NEXUS_HOME_POCZTA_DOMENA_KONT` | `nexus.mail.pl` na produkcji i przedsionku; `zainstaluj-etap.sh` dopisuje ją do `nexus-home.env` obu etapów, a opcja `--domena-kont` pozwala podać domenę testową. Przedsionek zakłada skrzynki w swoim Nexus Mail (`--mail`), nie w produkcyjnym. Rejestracja zakłada konto `<nazwa>@nexus.mail.pl` ze skrzynką w Nexus Mail; pusta — rejestracja dowolnym adresem e-mail |
-| `NEXUS_HOME_MAIL_URL`, `NEXUS_HOME_MAIL_SEKRET_PLIK` | adres płaszczyzny sterowania Nexus Mail na pętli zwrotnej: `http://127.0.0.1:8913` (produkcja) i `http://127.0.0.1:8903` (przedsionek); instalator dopisuje go domyślnie, a opcja `--mail` pozwala go nadpisać. Trasy `/v1/service/*` i `/wewnetrzne/*` nie są publikowane w konfiguracji serwera Caddy. Płaszczyzna sterowania Nexus Mail (pętla zwrotna) i plik klucza usługi Home (`sekrety/nexus-mail-sekret-usluga`, 0600): zakładanie skrzynki, dostępność adresu; bez nich rejestracja z domeną kont odpowiada 503 |
-| `NEXUS_HOME_ZDARZENIA_NEXUS_SEKRET_PLIK`, `…_ZDARZENIA_SYNC_SEKRET_PLIK`, `…_ZDARZENIA_MAIL_SEKRET_PLIK` | osobne sekrety odbioru zdarzeń konta w aplikacjach (nagłówek `X-Nexus-Sekret`); domyślnie `sekrety/zdarzenia-{nexus,sync,mail}`, 0600 |
+| `NEXUS_HOME_MAIL_URL`, `NEXUS_HOME_MAIL_SEKRET_PLIK` | adres płaszczyzny sterowania Nexus Mail na pętli zwrotnej: `http://127.0.0.1:8913` (produkcja) i `http://127.0.0.1:8903` (przedsionek); instalator dopisuje go domyślnie, a opcja `--mail` pozwala go nadpisać. Trasy `/v1/service/*` i `/wewnetrzne/*` nie są publikowane w konfiguracji serwera Caddy. Płaszczyzna sterowania Nexus Mail (pętla zwrotna) i plik klucza usługi Home (`secrets/nexus-mail-sekret-usluga`, 0600): zakładanie skrzynki, dostępność adresu; bez nich rejestracja z domeną kont odpowiada 503 |
+| `NEXUS_HOME_ZDARZENIA_NEXUS_SEKRET_PLIK`, `…_ZDARZENIA_SYNC_SEKRET_PLIK`, `…_ZDARZENIA_MAIL_SEKRET_PLIK` | osobne sekrety odbioru zdarzeń konta w aplikacjach (nagłówek `X-Nexus-Sekret`); domyślnie `secrets/zdarzenia-{nexus,sync,mail}`, 0600 |
 | `NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`, `NEXUS_HOME_ZDARZENIA_ODSTEP_S` | dni zachowania danych po braku opłaty (30) i odstęp wysyłki zdarzeń konta do aplikacji w sekundach (60) |
 | `NEXUS_HOME_ADMINISTRATORZY` | adresy kont administratorów platformy po przecinku (na przykład adres konta właściciela); tylko te konta widzą stronę `/administracja` z lejkiem (rozdz. 5.2 [Runbooka](../dokumentacja/runbook.md)); pusta — panel wyłączony |
 | `NEXUS_HOME_RAPORT_MARZY_DO` | odbiorca raportu marży, domyślnie `support@danaco-nexus.pl`; pusta — wysyłka wyłączona |
@@ -186,7 +186,7 @@ wypisywania hasła):
 ```bash
 for E in przedsionek produkcja; do
   sudo install -m 600 -o danaco-nexus -g danaco-nexus \
-    $N/nexus/$E/konfiguracja/poczta-systemowa.json $N/nexus-home/$E/konfiguracja/sekrety/poczta-systemowa.json
+    $N/nexus/$E/konfiguracja/poczta-systemowa.json $N/nexus-home/$E/konfiguracja/secrets/system-mail.json
   sudo $CLI $E poczta kontrola   # logowanie SMTP i stan kolejki; kod 1 przy błędzie, zaległych albo nieudanych
 done
 ```
@@ -252,7 +252,7 @@ Włączenie na etapie (te same bajty sekretu co kopia serwera Sync, której źr�
 ```bash
 for E in przedsionek produkcja; do
   sudo install -m 600 -o danaco-nexus -g danaco-nexus \
-    $N/nexus/$E/konfiguracja/nexus-one-sync-sekret $N/nexus-home/$E/konfiguracja/sekrety/nexus-one-sync-sekret
+    $N/nexus/$E/konfiguracja/nexus-one-sync-sekret $N/nexus-home/$E/konfiguracja/secrets/nexus-one-sync-secret
   sudo $N/environments/<etap>/nexus-home/current/deploy/zainstaluj-etap.sh $E   # dopisuje NEXUS_HOME_SYNC_URL i …_SEKRET_PLIK
 done
 ```
@@ -330,7 +330,7 @@ Fragment konfiguracji Caddy: `repozytorium/platforma/caddy/danaco-nexus-home.cad
 `00-nexus-wspolne.caddy` (instalacja: `platforma/caddy/README.md`). Po włączeniu: `ADRES_PRZEDSIONKA` i
 `ADRES_PRODUKCJI` w `wydania/nexus-home.conf` na adresy publiczne, `NEXUS_HOME_SMOKE_SITE_URL` przy
 wypchnięciu, webhook Stripe na `https://danaco-nexus.pl/api/konto/platnosci/webhook` (sekret do
-`sekrety/`, ścieżka w `NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK`).
+`secrets/`, ścieżka w `NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK`).
 
 ---
 

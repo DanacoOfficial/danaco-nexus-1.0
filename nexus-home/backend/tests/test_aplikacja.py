@@ -47,9 +47,9 @@ def test_katalogi_w_ukladzie_projektu(tmp_path: Path, monkeypatch: pytest.Monkey
     etap = tmp_path / "environments" / "staging" / "nexus-home"
     ustawienia = Settings(data_dir=etap / "data")
     assert ustawienia.oidc_klucze_dir == etap / "config" / "oidc-klucze"
-    sekrety = tmp_path / "sekrety" / "nexus-home" / "staging" / "sekrety"
-    assert ustawienia.sync_sekret_plik == sekrety / "nexus-one-sync-sekret"
-    assert ustawienia.poczta_plik == sekrety / "poczta-systemowa.json"
+    sekrety = tmp_path / "sekrety" / "nexus-home" / "staging" / "secrets"
+    assert ustawienia.sync_sekret_plik == sekrety / "nexus-one-sync-secret"
+    assert ustawienia.poczta_plik == sekrety / "system-mail.json"
 
 
 def test_nazwa_ciasteczka(tmp_path: Path) -> None:

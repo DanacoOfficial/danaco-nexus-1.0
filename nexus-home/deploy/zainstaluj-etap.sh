@@ -181,7 +181,7 @@ else
 fi
 
 # Układ projektu: environments/<etap>/nexus-home/{config,data}, wersje w releases/nexus-home, pliki *.env
-# i sekrety/ w sekretach projektu (<sekrety>/nexus-home/<etap>). Poprzedni: <aplikacja>/<etap>/{konfiguracja,dane}.
+# i secrets/ w sekretach projektu (<sekrety>/nexus-home/<etap>). Poprzedni: <aplikacja>/<etap>/{konfiguracja,dane}.
 if [ -z "$APLIKACJA" ] && { [ -d "$PROJEKT_DIR/environments" ] || [ -d "$PROJEKT_DIR/releases/nexus-home" ]; }; then
   UKLAD_PROJEKTU=1
   if [ "$ETAP" = produkcja ]; then SRODOWISKO=production; else SRODOWISKO=staging; fi
@@ -204,7 +204,7 @@ else
   APLIKACJA_CLI=(--aplikacja "$APLIKACJA")
 fi
 ZMIENNE="$PLIKI_ETAPU/nexus-home.env"
-SEKRETY="$PLIKI_ETAPU/sekrety.env"
+SEKRETY="$PLIKI_ETAPU/secrets.env"
 
 DO_ZROBIENIA=0
 # zrob OPIS POLECENIE… — w --sprawdz tylko wypisuje, co trzeba zrobić.
@@ -321,20 +321,20 @@ WPISY=(
   "NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK="
   "NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK="
   "NEXUS_HOME_SYNC_URL=$SYNC"
-  "NEXUS_HOME_SYNC_SEKRET_PLIK=$PLIKI_ETAPU/sekrety/nexus-one-sync-sekret"
+  "NEXUS_HOME_SYNC_SEKRET_PLIK=$PLIKI_ETAPU/secrets/nexus-one-sync-secret"
   "NEXUS_HOME_NEXUS_URL=$NEXUS"
-  "NEXUS_HOME_NEXUS_SEKRET_PLIK=$PLIKI_ETAPU/sekrety/nexus-sekret-wewnetrzny"
-  "NEXUS_HOME_POCZTA_PLIK=$PLIKI_ETAPU/sekrety/poczta-systemowa.json"
+  "NEXUS_HOME_NEXUS_SEKRET_PLIK=$PLIKI_ETAPU/secrets/nexus-sekret-wewnetrzny"
+  "NEXUS_HOME_POCZTA_PLIK=$PLIKI_ETAPU/secrets/system-mail.json"
   "NEXUS_HOME_POCZTA_DOMENA_KONT=$DOMENA_KONT"
   "NEXUS_HOME_MAIL_URL=$MAIL"
-  "NEXUS_HOME_MAIL_SEKRET_PLIK=$PLIKI_ETAPU/sekrety/nexus-mail-sekret-usluga"
+  "NEXUS_HOME_MAIL_SEKRET_PLIK=$PLIKI_ETAPU/secrets/nexus-mail-sekret-usluga"
 )
 naglowek_zmiennych() {
   cat <<NAGLOWEK
 # Nexus Home — zmienne etapu $ETAP, bez sekretów (opis: deploy/wdrozenie.md, backend/nexus_home/config.py,
 # dokumentacja/platnosci/README.md). Plik czytają systemd i powłoka: wartości ze znakami specjalnymi
-# w apostrofach, np. NEXUS_HOME_KLUCZE_APLIKACJI='{"nexus": "<skrót>"}'. Sekrety: sekrety.env (0600)
-# i pliki w sekrety/ (0600). Puste NEXUS_HOME_PLATNOSCI_*_PLIK = sprzedaż wyłączona. Bez pliku
+# w apostrofach, np. NEXUS_HOME_KLUCZE_APLIKACJI='{"nexus": "<skrót>"}'. Sekrety: secrets.env (0600)
+# i pliki w secrets/ (0600). Puste NEXUS_HOME_PLATNOSCI_*_PLIK = sprzedaż wyłączona. Bez pliku
 # NEXUS_HOME_SYNC_SEKRET_PLIK usunięcia kont czekają w kolejce na serwer Sync Nexus One, a bez pliku
 # NEXUS_HOME_POCZTA_PLIK wiadomości kont (odzyskiwanie hasła, potwierdzenie adresu) czekają na konto SMTP.
 NAGLOWEK
@@ -366,7 +366,7 @@ fi
 
 cat <<SEKRETY | plik "$SEKRETY" 600
 # Nexus Home — sekrety etapu $ETAP (prawa 600, konto $KONTO). Wiersze NAZWA=wartość, czyta je systemd
-# (EnvironmentFile) i deploy/nexus-home-cli.sh. Klucze Stripe trzymaj w plikach sekrety/ (0600)
+# (EnvironmentFile) i deploy/nexus-home-cli.sh. Klucze Stripe trzymaj w plikach secrets/ (0600)
 # wskazanych zmiennymi NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK i …_WEBHOOK_SEKRET_PLIK w nexus-home.env.
 SEKRETY
 
