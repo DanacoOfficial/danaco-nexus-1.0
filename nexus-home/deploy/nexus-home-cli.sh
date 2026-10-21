@@ -90,6 +90,9 @@ elif [ "$(id -un)" != "$KONTO" ]; then
 fi
 
 cd /
+# Plik sekretów etapu: nowa nazwa secrets.env, stara sekrety.env jako zapas (zgodność wstecz).
+SEKRETY="$KONFIGURACJA/secrets.env"
+[ -f "$SEKRETY" ] || SEKRETY="$KONFIGURACJA/sekrety.env"
 # Pliki etapu mają składnię wspólną dla systemd i powłoki (wartości ze znakami specjalnymi
 # w apostrofach), więc wczytuje je powłoka konta usług; skrypt w apostrofach rozwija ta powłoka.
 # shellcheck disable=SC2016
@@ -101,4 +104,4 @@ exec "${URUCHOM[@]}" bash -c '
   set +a
   shift 2
   exec "$@"
-' nexus-home-cli "$KONFIGURACJA/nexus-home.env" "$KONFIGURACJA/sekrety.env" "$CLI" "$@"
+' nexus-home-cli "$KONFIGURACJA/nexus-home.env" "$SEKRETY" "$CLI" "$@"
