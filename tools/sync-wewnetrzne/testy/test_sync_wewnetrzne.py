@@ -93,6 +93,7 @@ def test_eksport_daje_drzewo_identyczne_ze_zrodlem(proba: Proba) -> None:
     tresc = git(proba.mono, "log", "-1", "--format=%B").stdout
     sha = proba.drzewo(proba.wew, "main")
     assert f"Sync-wewnetrzne: aplikacja {sha}" in tresc
+    assert "Co-Authored-By: Danaco Code CLI <support@danaco-group.pl>" in tresc
     assert git(proba.mono, "for-each-ref", "refs/sync-wewnetrzne").stdout == ""
 
 

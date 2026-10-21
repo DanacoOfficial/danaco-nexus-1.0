@@ -165,7 +165,8 @@ $(git -C "$r" log --format='- %h %s' "$poprzedni..$sha" | head -50)"
     fi
     wiadomosc="$wiadomosc
 
-$ZNACZNIK: $nazwa $sha"
+$ZNACZNIK: $nazwa $sha
+Co-Authored-By: Danaco Code CLI <support@danaco-group.pl>"
     commit="$(printf '%s\n' "$wiadomosc" | git -C "$CEL" commit-tree "$nowe_drzewo" -p "$glowa")"
     git -C "$CEL" update-ref -m "sync-wewnetrzne: $nazwa ${sha:0:12}" HEAD "$commit" "$glowa"
     git -C "$CEL" update-ref -d "refs/sync-wewnetrzne/$nazwa"
