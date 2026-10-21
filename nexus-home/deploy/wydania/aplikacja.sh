@@ -193,30 +193,30 @@ przed_przelaczeniem_aplikacji() {
 # Test dymny Nexus Home po aktywnych jednostkach. Zdrowie zaplecza: GET /api/konto/stan (czeka do
 # DYM_LIMIT_S; proces wstaje dopiero po połączeniu z bazą i uzgodnieniu schematu), odkrywanie OIDC
 # z wystawcą z konfiguracji etapu, JWKS z co najmniej jednym kluczem, strona główna wersji (plik,
-# a z NEXUS_HOME_DYM_STRONA — przez serwer Caddy), a gdy jest plik konta testowego — logowanie
+# a z NEXUS_HOME_SMOKE_SITE_URL — przez serwer Caddy), a gdy jest plik konta testowego — logowanie
 # i GET /api/konto/ja. Żaden krok nie zmienia danych poza sesją konta testowego.
 #
-# NEXUS_HOME_DYM_ADRES zmienia adres zaplecza (domyślnie http://127.0.0.1:8920 produkcja, :8921
-# przedsionek). Konto testowe: dym-konto.env w plikach *.env etapu (NEXUS_HOME_DYM_KONTO) z wierszami
-# NEXUS_DYM_LOGIN=<adres e-mail konta> i NEXUS_DYM_HASLO=…, prawa 600; brak pliku na produkcji to błąd,
-# w przedsionku ostrzeżenie (NEXUS_HOME_DYM_KONTO_WYMAGANE=1|0 zmienia to dla etapu).
+# NEXUS_HOME_SMOKE_URL zmienia adres zaplecza (domyślnie http://127.0.0.1:8920 produkcja, :8921
+# przedsionek). Konto testowe: smoke-account.env w plikach *.env etapu (NEXUS_HOME_SMOKE_ACCOUNT) z wierszami
+# NEXUS_SMOKE_LOGIN=<adres e-mail konta> i NEXUS_SMOKE_PASSWORD=…, prawa 600; brak pliku na produkcji to błąd,
+# w przedsionku ostrzeżenie (NEXUS_HOME_SMOKE_ACCOUNT_REQUIRED=1|0 zmienia to dla etapu).
 dym_aplikacji() {
   local etap="$1" adres konfiguracja konto konto_wymagane wskazanie wystawca roboczy kod bledy=0 koniec
   local login haslo ciastka
   case "$etap" in
     produkcja)
-      adres="${NEXUS_HOME_DYM_ADRES:-http://127.0.0.1:8920}"
-      konto_wymagane="${NEXUS_HOME_DYM_KONTO_WYMAGANE:-1}"
+      adres="${NEXUS_HOME_SMOKE_URL:-http://127.0.0.1:8920}"
+      konto_wymagane="${NEXUS_HOME_SMOKE_ACCOUNT_REQUIRED:-1}"
       wskazanie="$BIEZACA"
       ;;
     *)
-      adres="${NEXUS_HOME_DYM_ADRES:-http://127.0.0.1:8921}"
-      konto_wymagane="${NEXUS_HOME_DYM_KONTO_WYMAGANE:-0}"
+      adres="${NEXUS_HOME_SMOKE_URL:-http://127.0.0.1:8921}"
+      konto_wymagane="${NEXUS_HOME_SMOKE_ACCOUNT_REQUIRED:-0}"
       wskazanie="$PRZEDSIONEK"
       ;;
   esac
   konfiguracja="$(sekrety_etapu "$etap")"
-  konto="${NEXUS_HOME_DYM_KONTO:-$konfiguracja/dym-konto.env}"
+  konto="${NEXUS_HOME_SMOKE_ACCOUNT:-$konfiguracja/smoke-account.env}"
   roboczy="$(mktemp -d)"
   chmod 700 "$roboczy"
   # Kod HTTP odpowiedzi; treść w $roboczy/odpowiedz. Dodatkowe argumenty idą do curl.
@@ -263,15 +263,15 @@ dym_aplikacji() {
     zle "JWKS — ${kod:-brak odpowiedzi} (oczekiwane 200 i co najmniej jeden klucz; klucze: nexus-home-cli.sh $etap oidc-klucze przenies|pokaz)"
   fi
 
-  if [ -n "${NEXUS_HOME_DYM_STRONA:-}" ]; then
-    kod="$(zapytaj "${NEXUS_HOME_DYM_STRONA%/}/")"
+  if [ -n "${NEXUS_HOME_SMOKE_SITE_URL:-}" ]; then
+    kod="$(zapytaj "${NEXUS_HOME_SMOKE_SITE_URL%/}/")"
     if [ "$kod" = 200 ] && grep -qi '<html' "$roboczy/odpowiedz" 2>/dev/null; then
-      echo "dym: strona główna ${NEXUS_HOME_DYM_STRONA%/}/ — 200, HTML"
+      echo "dym: strona główna ${NEXUS_HOME_SMOKE_SITE_URL%/}/ — 200, HTML"
     else
-      zle "strona główna ${NEXUS_HOME_DYM_STRONA%/}/ — ${kod:-brak odpowiedzi} (oczekiwane 200 i HTML)"
+      zle "strona główna ${NEXUS_HOME_SMOKE_SITE_URL%/}/ — ${kod:-brak odpowiedzi} (oczekiwane 200 i HTML)"
     fi
   elif grep -qi '<html' "$wskazanie/strona/index.html" 2>/dev/null; then
-    echo "dym: strona główna wersji — $wskazanie/strona/index.html (adres przez serwer Caddy nieustawiony: NEXUS_HOME_DYM_STRONA)"
+    echo "dym: strona główna wersji — $wskazanie/strona/index.html (adres przez serwer Caddy nieustawiony: NEXUS_HOME_SMOKE_SITE_URL)"
   else
     zle "brak strony głównej w wersji ($wskazanie/strona/index.html)"
   fi
@@ -285,11 +285,11 @@ dym_aplikacji() {
   elif [ "$(stat -c '%a' "$konto")" != 600 ]; then
     zle "plik konta $konto ma prawa $(stat -c '%a' "$konto"), a musi mieć 600 — nie używam go"
   else
-    login="$(sed -n 's/^NEXUS_DYM_LOGIN=//p' "$konto" | tail -n 1)"
-    haslo="$(sed -n 's/^NEXUS_DYM_HASLO=//p' "$konto" | tail -n 1)"
+    login="$(sed -n 's/^NEXUS_SMOKE_LOGIN=//p' "$konto" | tail -n 1)"
+    haslo="$(sed -n 's/^NEXUS_SMOKE_PASSWORD=//p' "$konto" | tail -n 1)"
     # Ciało żądania ze zmiennych środowiska (nie z argumentów jq ani curl — te widać w ps).
-    NEXUS_DYM_LOGIN="$login" NEXUS_DYM_HASLO="$haslo" \
-      jq -n '{email: env.NEXUS_DYM_LOGIN, password: env.NEXUS_DYM_HASLO}' >"$roboczy/logowanie.json"
+    NEXUS_SMOKE_LOGIN="$login" NEXUS_SMOKE_PASSWORD="$haslo" \
+      jq -n '{email: env.NEXUS_SMOKE_LOGIN, password: env.NEXUS_SMOKE_PASSWORD}' >"$roboczy/logowanie.json"
     haslo=""
     kod="$(zapytaj "$adres/api/konto/logowanie" -X POST -H 'content-type: application/json' \
       -H 'x-nexus-request: 1' --data-binary @"$roboczy/logowanie.json" -D "$roboczy/naglowki")"

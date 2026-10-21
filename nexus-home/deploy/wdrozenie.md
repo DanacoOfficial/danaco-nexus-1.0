@@ -85,7 +85,7 @@ W katalogu konfiguracji etapu:
 | `sekrety/` | 0700 | pliki sekretów 0600, na przykład klucz Stripe i sekret webhooka |
 | `oidc-klucze/` | 0700 | klucze podpisu OIDC (`<kid>.pem`, 0600); usługa czyta je tylko do odczytu |
 | `konta-startowe.json` | 0640 | lista kont startowych (adres i plan, bez haseł; wzór `deploy/konta-startowe.json.wzor`) |
-| `dym-konto.env` | 0600 | konto testowe testu dymnego: `NEXUS_DYM_LOGIN=<adres e-mail>`, `NEXUS_DYM_HASLO=…` |
+| `smoke-account.env` | 0600 | konto testowe testu dymnego: `NEXUS_SMOKE_LOGIN=<adres e-mail>`, `NEXUS_SMOKE_PASSWORD=…` |
 
 Pliki `*.env` czytają systemd (`EnvironmentFile=`) i powłoka (`nexus-home-cli.sh`): wartość ze znakami
 specjalnymi stoi w apostrofach, na przykład `NEXUS_HOME_KLUCZE_APLIKACJI='{"nexus": "<skrót>"}'` — w
@@ -317,9 +317,9 @@ serwowanej przez Caddy jak na serwerze. Wersja obejmuje `backend/` (kod, `pyproj
 
 Po przeładowaniu etapu (`wydania/dym.sh`): `GET /api/konto/stan` (proces wstaje dopiero po połączeniu z
 bazą i uzgodnieniu schematu), odkrywanie OIDC z wystawcą z `nexus-home.env`, JWKS z co najmniej jednym
-kluczem, strona główna wersji, a z `dym-konto.env` — logowanie i `GET /api/konto/ja`. Zmienne:
-`NEXUS_HOME_DYM_ADRES` (adres zaplecza), `NEXUS_HOME_DYM_STRONA` (strona przez serwer Caddy, po kroku z rozdz.
-11), `NEXUS_HOME_DYM_KONTO`, `NEXUS_HOME_DYM_KONTO_WYMAGANE`, `DYM_LIMIT_S`. Porażka na produkcji cofa
+kluczem, strona główna wersji, a z `smoke-account.env` — logowanie i `GET /api/konto/ja`. Zmienne:
+`NEXUS_HOME_SMOKE_URL` (adres zaplecza), `NEXUS_HOME_SMOKE_SITE_URL` (strona przez serwer Caddy, po kroku z rozdz.
+11), `NEXUS_HOME_SMOKE_ACCOUNT`, `NEXUS_HOME_SMOKE_ACCOUNT_REQUIRED`, `DYM_LIMIT_S`. Porażka na produkcji cofa
 wersję (`przywracanie/1`); pierwsze wydanie nie ma do czego wrócić.
 
 ---
@@ -328,7 +328,7 @@ wersję (`przywracanie/1`); pierwsze wydanie nie ma do czego wrócić.
 
 Fragment konfiguracji Caddy: `repozytorium/platforma/caddy/danaco-nexus-home.caddy` i fragmenty z
 `00-nexus-wspolne.caddy` (instalacja: `platforma/caddy/README.md`). Po włączeniu: `ADRES_PRZEDSIONKA` i
-`ADRES_PRODUKCJI` w `wydania/nexus-home.conf` na adresy publiczne, `NEXUS_HOME_DYM_STRONA` przy
+`ADRES_PRODUKCJI` w `wydania/nexus-home.conf` na adresy publiczne, `NEXUS_HOME_SMOKE_SITE_URL` przy
 wypchnięciu, webhook Stripe na `https://danaco-nexus.pl/api/konto/platnosci/webhook` (sekret do
 `sekrety/`, ścieżka w `NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK`).
 
