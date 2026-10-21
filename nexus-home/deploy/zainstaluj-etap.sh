@@ -431,10 +431,10 @@ if [ -n "$(find "$KONFIGURACJA/oidc-klucze" -maxdepth 1 -name '*.pem' -print -qu
 else
   echo "klucze OIDC: brak — przenieś klucze Nexusa: deploy/nexus-home-cli.sh $ETAP oidc-klucze przenies --z <katalog kluczy Nexusa>"
 fi
-if [ -e "$PLIKI_ETAPU/dym-konto.env" ]; then
-  echo "konto testowe: $PLIKI_ETAPU/dym-konto.env"
+if [ -e "$PLIKI_ETAPU/smoke-account.env" ]; then
+  echo "konto testowe: $PLIKI_ETAPU/smoke-account.env"
 else
-  echo "konto testowe: brak $PLIKI_ETAPU/dym-konto.env (test dymny $ETAP $([ "$ETAP" = produkcja ] && echo 'go wymaga' || echo 'pominie logowanie'))"
+  echo "konto testowe: brak $PLIKI_ETAPU/smoke-account.env (test dymny $ETAP $([ "$ETAP" = produkcja ] && echo 'go wymaga' || echo 'pominie logowanie'))"
 fi
 
 if [ "$SPRAWDZ" -eq 1 ]; then
