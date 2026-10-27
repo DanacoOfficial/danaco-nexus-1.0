@@ -9,7 +9,7 @@
 #   defaults: <workspace>/dist (*.deb) and the directory the update servers mount as /repo
 #   (NEXUS_ONE_REPO_DIR, default releases/nexus-one/repo of the project)
 # Needs: dpkg-scanpackages (dpkg-dev), gpg, python3, read access to
-# /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/gpg (group admin).
+# /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/gpg (group danaco-official).
 set -euo pipefail
 
 workspace="$(cd "$(dirname "$0")/../.." && pwd)"

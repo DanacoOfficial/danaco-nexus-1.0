@@ -18,7 +18,7 @@
 # Linux is not in the Omaha catalog: publish-packages.sh covers apt, dnf and the archive.
 #
 # Needs (osslsigncode is optional: it only checks the signatures for the warning): the CRX3 tool of the Chromium tree (NEXUS_CRX_TOOL, default out/linux-x64/crx3_build_action),
-# the release key /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der (group admin), zip, python3.
+# the release key /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der (group danaco-official), zip, python3.
 set -euo pipefail
 
 workspace="$(cd "$(dirname "$0")/../.." && pwd)"
