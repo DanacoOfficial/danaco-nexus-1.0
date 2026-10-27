@@ -17,7 +17,7 @@ packages="$(realpath "${1:-${workspace}/dist}")"
 repo="$(realpath -m "${2:-${NEXUS_ONE_REPO_DIR:-/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus-one/repo}}")"
 public_base='https://api.danaco-nexus.pl/nexus-one2/update/repo'
 keyring=/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/gpg
-fingerprint="$(cat /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/gpg-odcisk)"
+fingerprint="$(cat /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/gpg-fingerprint)"
 
 shopt -s nullglob
 debs=("${packages}"/*.deb)
