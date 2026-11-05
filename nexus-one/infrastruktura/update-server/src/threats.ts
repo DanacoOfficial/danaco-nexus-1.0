@@ -7,8 +7,8 @@ import { readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
  * a hosting service must not block every site of that service.
  */
 export const SOURCES = [
-  // Malware distribution hosts of abuse.ch URLhaus (CC0).
-  'https://urlhaus.abuse.ch/downloads/hostfile/',
+  // abuse.ch URLhaus (CC0) online hosts via malware-filter: abuse.ch downloads now need an Auth-Key.
+  'https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-hosts-online.txt',
   // Active phishing domains of Phishing.Database (MIT).
   'https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt',
 ] as const;
@@ -118,20 +118,41 @@ export function readExceptions(path: string | undefined): Set<string> {
   }
 }
 
-/** Downloads every source and writes the merged list atomically. */
+function warnToStderr(message: string): void {
+  process.stderr.write(`${JSON.stringify({ level: 'warn', msg: message })}\n`);
+}
+
+/** Downloads the sources and writes the merged list atomically; a failed source is only warned about. */
 export async function updateThreatList(
   path: string,
   fetchImpl: typeof fetch = fetch,
   now: () => Date = () => new Date(),
   exceptionsPath?: string,
+  warn: (message: string) => void = warnToStderr,
 ): Promise<number> {
-  const sources = await Promise.all(
+  const results = await Promise.allSettled(
     SOURCES.map(async (url) => {
       const response = await fetchImpl(url, { signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS) });
       if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
       return response.text();
     }),
   );
+  const sources: string[] = [];
+  const failures: string[] = [];
+  for (const [index, result] of results.entries()) {
+    if (result.status === 'fulfilled') {
+      sources.push(result.value);
+    } else {
+      const reason = result.reason instanceof Error ? result.reason.message : String(result.reason);
+      failures.push(reason.startsWith(SOURCES[index]!) ? reason : `${SOURCES[index]}: ${reason}`);
+    }
+  }
+  for (const failure of failures) warn(`threat source skipped: ${failure}`);
+  if (sources.length === 0) {
+    throw new Error(
+      `no threat source answered; keeping the previous list (${failures.join('; ')})`,
+    );
+  }
   const list = buildThreatList(sources, now(), readExceptions(exceptionsPath));
   const hosts = list.split('\n').length - 2;
   if (hosts === 0) throw new Error('the sources produced an empty list; keeping the previous one');
