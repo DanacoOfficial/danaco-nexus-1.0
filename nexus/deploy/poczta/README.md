@@ -90,7 +90,7 @@ https://stalw.art/docs/configuration/recovery-mode.
 | 1 | `upsert Domain` (`name`) | `danaco-nexus.pl`, `nexus.mail.pl` (adres raportów `dmarc@<domena>`); DNS, DKIM i certyfikat zarządzane ręcznie (`Manual`) — strefą rządzi `ustaw-dns.py`, certyfikatem Caddy | https://stalw.art/docs/ref/object/domain, https://stalw.art/docs/domains/dkim-rotation |
 | 2 | `upsert Certificate` (`certificate`) | certyfikat typu `File`: `/etc/danaco/secrets/danaco-mail/tls/mail.danaco-nexus.pl.{crt,key}` | https://stalw.art/docs/ref/object/certificate, https://stalw.art/docs/server/tls/certificates, https://stalw.art/docs/server/reverse-proxy/caddy |
 | 3 | `reconcile NetworkListener` (`name`) | dokładnie: `smtp` [::]:25, `submission` [::]:587 (STARTTLS), `submissions` [::]:465 (TLS od razu), `imap` [::]:143 (STARTTLS), `imaps` [::]:993 i `pop3s` [::]:995 (TLS od razu), `managesieve` [::]:4190 (STARTTLS), `http` 127.0.0.1:8080 (zarządzanie i JMAP za serwerem Caddy); pozostałe, w tym domyślne 443 i 110, usuwa. Nazwy zmieniono względem pierwszej wersji planu (`imaptls` → `imaps`, `management` → `http`): `reconcile` usuwa stare i tworzy nowe, a nasłuchy zmienia dopiero `--restart` | https://stalw.art/docs/ref/object/network-listener, https://stalw.art/docs/server/listener |
-| 4 | `upsert Account` (`name`, `domainId`) | `postmaster@`, `abuse@`, `dmarc@`, `tlsrpt@` w obu domenach, `noreply@danaco-nexus.pl`, `support@danaco-nexus.pl` (obsługa klientów) i `administrator@danaco-nexus.pl` (rola Admin, logowanie tylko z 127.0.0.1 i ::1); w planie pierwszego etapu hasła `{"@plik": …}` z `/etc/danaco/secrets/danaco-mail/hasla/<adres>`, w planie końcowym bez poświadczeń (ADR-0032 pkt 4) | https://stalw.art/docs/ref/object/account, https://stalw.art/docs/auth/principals/individual, https://stalw.art/docs/management/cli/create |
+| 4 | `upsert Account` (`name`, `domainId`) | `postmaster@`, `abuse@`, `dmarc@`, `tlsrpt@` w obu domenach, `noreply@danaco-nexus.pl`, `support@danaco-nexus.pl` (obsługa klientów) i `administrator@danaco-nexus.pl` (rola Admin, logowanie tylko z 127.0.0.1 i ::1); w planie pierwszego etapu hasła `{"@plik": …}` z `/etc/danaco/secrets/danaco-mail/passwords/<adres>`, w planie końcowym bez poświadczeń (ADR-0032 pkt 4) | https://stalw.art/docs/ref/object/account, https://stalw.art/docs/auth/principals/individual, https://stalw.art/docs/management/cli/create |
 | 5 | `upsert DkimSignature` (`selector`, `domainId`) | klucze RSA-SHA256 `r202609` i Ed25519 `e202609` obu domen (etap `active`), typu `File`: `/etc/danaco/secrets/danaco-mail/dkim/<domena>/<selektor>.key` — wpisy `dkim` w `nexus-mail/serwer/stalwart/environments/host-production.json`. Obiekty założone 28.09 wskazywały dawny katalog `/danaco-nexus/danaco-config/secrets/…` i do 19.10.2026 Stalwart wysyłał pocztę bez podpisu (`dkim.build-error`). Rotację prowadzi płaszczyzna sterowania Nexus Mail (`POST /v1/domains/{domena}/dkim/rotate`, zadanie `advance-dkim`, `nexus-mail/serwer/README.md`, „Rotacja kluczy DKIM domen systemowych”); nowy selektor trzeba dopisać do `dkim` środowiska hosta, inaczej kolejne zastosowanie planu zostawi stary jako `active` | https://stalw.art/docs/ref/object/dkim-signature, https://stalw.art/docs/mta/authentication/dkim/sign |
 | 6 | `upsert MtaRoute` (`name`) | trasa `mx` z `ipLookupStrategy: v4Only` (do czasu PTR IPv6) i trasa `local` | https://stalw.art/docs/ref/object/mta-route, https://stalw.art/docs/mta/outbound/routing |
 | 7 | `reconcile MtaInboundThrottle` (`description`) | wartość pusta (poczta bez limitów wysyłania i odbierania) — plan nie ustawia limitów adresatów na konto, na godzinę ani na dobę, nie ma progu nowych skrzynek (lista `nowe-skrzynki`) ani 72 godzin; `reconcile` usuwa dławiki założone dawniejszym planem. Zostają wyłącznie zabezpieczenia protokołu z wierszy 9 i 10 (100 adresatów w jednej wiadomości, 50 MiB) | https://stalw.art/docs/ref/object/mta-inbound-throttle, https://stalw.art/docs/mta/outbound/rate-limit |
@@ -135,7 +135,7 @@ na atrapie API (sesja JMAP, `*/get`, `*/set`).
    typu jest `subjectAlternativeNames`, ustawiane przez serwer). Gdyby CLI odrzuciło, zamienić na
    `"matchOn": "*"` (certyfikat jest jeden).
 3. Postać loginu (pełny adres czy sama nazwa konta) — `zastosuj.sh` próbuje obu i zapisuje
-   działającą do `zarzadzanie.env`; od niej zależy też `%EMAILADDRESS%` w autokonfiguracji.
+   działającą do `management.env`; od niej zależy też `%EMAILADDRESS%` w autokonfiguracji.
 4. `allowedIps` hasła administratora w zapisie `127.0.0.1/32`, `::1/128`.
 5. `key_exists('nowe-skrzynki', authenticated_as)` — według dokumentacji pierwszym argumentem
    jest identyfikator magazynu, a lista `MemoryLookupKey` ma przestrzeń nazw `nowe-skrzynki`.
@@ -221,19 +221,19 @@ na atrapie API (sesja JMAP, `*/get`, `*/set`).
   (wiersz 8) działa wyłącznie przy ustawieniu `limits.warmupMessagesPerDay` w środowisku hosta.
 - Limitów na adresatów nie ma także dla `noreply@` (poczta systemowa Nexusa); obowiązuje tylko limit adresatów
   jednej wiadomości.
-- Hasło `noreply@danaco-nexus.pl` (`/etc/danaco/secrets/danaco-mail/hasla/noreply@danaco-nexus.pl`)
+- Hasło `noreply@danaco-nexus.pl` (`/etc/danaco/secrets/danaco-mail/passwords/noreply@danaco-nexus.pl`)
   trafia do konfiguracji Nexusa (przepisuje administrator).
 - `support@danaco-nexus.pl` to skrzynka obsługi klientów czytana przez człowieka (decyzja
   właściciela z 28.09.2026), zwykłe konto bez roli Admin. Zakłada ją plan, nie Nexus, więc nie
   trafia na listę `nowe-skrzynki` (planu listy nie używa) i nie podlega limitom czasowym. Hasło:
-  `/etc/danaco/secrets/danaco-mail/hasla/support@danaco-nexus.pl` (tworzy `zastosuj.sh`, jak pozostałe).
+  `/etc/danaco/secrets/danaco-mail/passwords/support@danaco-nexus.pl` (tworzy `zastosuj.sh`, jak pozostałe).
   Nazwę `support` rezerwuje Nexus Home przy rejestracji kont.
 - API zarządzania (127.0.0.1:8080) jest dostępne dla każdego procesu hosta; ograniczenie do kont
   (zapora według uid) i dostęp Nexusa są poza tym katalogiem.
 - Rotacja DKIM raz w roku prowadzi płaszczyzna sterowania Nexus Mail (wiersz 5): `POST /v1/domains/{domena}/dkim/rotate`
   publikuje nową parę jako oczekującą, rekordy podaje `GET /v1/domains/{domena}/dns` (do strefy przez `ustaw-dns.py`),
   a dobowe zadanie `advance-dkim` uruchamia je po zobaczeniu w DNS i wycofuje stare po 7 dniach.
-- Sondy (`danaco-poczta-sondy`) wymagają, by `zarzadzanie.env` zawierało `POCZTA_PORTY_ROZSZERZONE=1` (zapisuje je
+- Sondy (`danaco-poczta-sondy`) wymagają, by `management.env` zawierało `POCZTA_PORTY_ROZSZERZONE=1` (zapisuje je
   `zastosuj.sh` po planie z portami 143, 995 i 4190); wcześniej sprawdzają tylko 25/587/465/993.
 
 ## Sprzątanie

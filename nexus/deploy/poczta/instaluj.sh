@@ -18,7 +18,7 @@
 #     wpis poczta.json tylko zgłasza. Polecenia stalwart i stalwart-cli i tak są w UKRYTE
 #     w programy_serwera.py (W3c pkt 7).
 #  2. Konto danaco-nexus-mail-gateway musi istnieć (zakłada W1). Katalogi /danaco-nexus/danaco-mail/server/{data,logs}
-#     (danaco-poczta, 0700), katalogi sekretów /etc/danaco/secrets/danaco-mail/{,tls,hasla}
+#     (danaco-poczta, 0700), katalogi sekretów /etc/danaco/secrets/danaco-mail/{,tls,passwords}
 #     (root, 0711) i app/config.json z magazynem (root, 0644).
 #  3. Jednostki danaco-mail-server.service, danaco-mail-cert.path/.service/.timer i danaco-mail-logs-cleanup.
 #     service/.timer do /etc/systemd/system/, skrypt /usr/local/sbin/danaco-mail-cert;
@@ -262,7 +262,7 @@ for k in "$POCZTA" "$POCZTA/data" "$POCZTA/logs"; do
 	zrob "katalog $k ($KONTO, 0700)" install -d -m 0700 -o "$KONTO" -g "$KONTO" "$k"
 done
 # Sekrety: katalogi root 0711 (proces poczty przechodzi do swoich plików, nie listuje ich), pliki danaco-poczta 0600.
-for k in "$SEKRETY" "$SEKRETY/tls" "$SEKRETY/hasla"; do
+for k in "$SEKRETY" "$SEKRETY/tls" "$SEKRETY/passwords"; do
 	if [[ -d $k && $(stat -c '%U:%a' "$k") == "root:711" ]]; then
 		continue
 	fi

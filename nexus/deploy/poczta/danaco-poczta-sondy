@@ -40,7 +40,7 @@ tls_portu() { # port [-starttls protokół]
 
 sondy_stanu() {
 	local port opis
-	local zarzadzanie_env=$SEKRETY/zarzadzanie.env
+	local zarzadzanie_env=$SEKRETY/management.env
 	# Zapisuje zastosuj.sh po planie z portami 143, 995 i 4190; bez niego te porty nie są jeszcze wymagane.
 	local porty_starttls=("25:smtp" "587:smtp") porty_tls=(465 993)
 	if [[ -r $zarzadzanie_env ]]; then

@@ -9,7 +9,7 @@
 #                                  wygaśnięcia zostało co najmniej POCZTA_CERT_PROG_DNI dni (kod 1, gdy nie)
 #
 # Przeładowanie: stalwart-cli create action/ReloadTlsCertificates kontem administratora poczty
-# (hasło z pliku, login z zarzadzanie.env — oba zakłada zastosuj.sh). Gdy API nie odpowiada
+# (hasło z pliku, login z management.env — oba zakłada zastosuj.sh). Gdy API nie odpowiada
 # albo konta jeszcze nie ma, skrypt restartuje usługę. Zatrzymanej usługi nie uruchamia.
 # Zmienne środowiska nadpisują ścieżki (próby na atrapie).
 #
@@ -162,11 +162,11 @@ systemctl is-active --quiet "$USLUGA" || {
 	exit 0
 }
 przeladowano=0
-if [[ -r $SEKRETY/zarzadzanie.env ]]; then
-	# zarzadzanie.env (bez haseł; zapisuje zastosuj.sh): STALWART_KLUCZ_API_PLIK albo STALWART_USER
+if [[ -r $SEKRETY/management.env ]]; then
+	# management.env (bez haseł; zapisuje zastosuj.sh): STALWART_KLUCZ_API_PLIK albo STALWART_USER
 	# i STALWART_HASLO_PLIK. Po przełączeniu katalogu tokenów poczty działa tylko klucz API.
 	# shellcheck source=/dev/null
-	. "$SEKRETY/zarzadzanie.env"
+	. "$SEKRETY/management.env"
 	if [[ -x $ZARZADZANIE && -r ${STALWART_KLUCZ_API_PLIK:-} ]]; then
 		if STALWART_URL=$ADRES_API STALWART_KLUCZ_API_PLIK=$STALWART_KLUCZ_API_PLIK \
 			"$ZARZADZANIE" akcja ReloadTlsCertificates; then

@@ -20,7 +20,7 @@
 # W trybie recovery nasłuch 8080 może nie być ograniczony do pętli zwrotnej — z zewnątrz
 # zamyka go zapora z W1 (ufw przepuszcza tylko 22, 80, 443, 25, 465, 587, 993).
 #
-# Hasła kont z planu to pliki /etc/danaco/secrets/danaco-mail/hasla/<adres> (0600 danaco-poczta).
+# Hasła kont z planu to pliki /etc/danaco/secrets/danaco-mail/passwords/<adres> (0600 danaco-poczta).
 # Brakujące skrypt tworzy (losowe, 32 znaki); istniejących nie zmienia. Plan z hasłami nie trafia
 # na dysk: plan.py renderuje go wprost do stalwart-cli apply --stdin.
 # Po planie: Action/ReloadSettings, ReloadTlsCertificates i ReloadLookupStores (nasłuchy, reguły
@@ -154,8 +154,8 @@ if ((! SPRAWDZ && ! ATRAPA)) && [[ $(id -u) -ne 0 ]]; then
 fi
 [[ -x $CLI ]] || blad "brak $CLI — najpierw deploy/poczta/instaluj.sh"
 [[ -f $PLAN ]] || blad "brak planu $PLAN"
-HASLA=$SEKRETY/hasla
-ZARZADZANIE=$SEKRETY/zarzadzanie.env
+HASLA=$SEKRETY/passwords
+ZARZADZANIE=$SEKRETY/management.env
 HASLO_ADMINA=$HASLA/$LOGIN
 if [[ $LOGIN != *@* ]]; then
 	HASLO_ADMINA=$HASLA/$LOGIN@danaco-nexus.pl
@@ -376,17 +376,17 @@ fi
 	umask 077
 	if [[ -s $KLUCZ_API ]]; then
 		printf '# Zapisuje deploy/poczta/zastosuj.sh; czytają danaco-mail-cert i danaco-poczta-sondy. Bez sekretów w treści.\nSTALWART_KLUCZ_API_PLIK=%s\nPOCZTA_PORTY_ROZSZERZONE=1\n' \
-			"$KLUCZ_API" >"$TMP/zarzadzanie.env"
+			"$KLUCZ_API" >"$TMP/management.env"
 	else
 		printf '# Zapisuje deploy/poczta/zastosuj.sh; czytają danaco-mail-cert i danaco-poczta-sondy. Bez hasła.\nSTALWART_USER=%s\nSTALWART_HASLO_PLIK=%s\nPOCZTA_PORTY_ROZSZERZONE=1\n' \
-			"$zalogowany" "$HASLO_ADMINA" >"$TMP/zarzadzanie.env"
+			"$zalogowany" "$HASLO_ADMINA" >"$TMP/management.env"
 	fi
 )
-if ! cmp -s "$TMP/zarzadzanie.env" "$ZARZADZANIE"; then
+if ! cmp -s "$TMP/management.env" "$ZARZADZANIE"; then
 	if ((ATRAPA)); then
-		install -m 0600 "$TMP/zarzadzanie.env" "$ZARZADZANIE"
+		install -m 0600 "$TMP/management.env" "$ZARZADZANIE"
 	else
-		install -m 0600 -o root -g root "$TMP/zarzadzanie.env" "$ZARZADZANIE"
+		install -m 0600 -o root -g root "$TMP/management.env" "$ZARZADZANIE"
 	fi
 	info "zapisane: $ZARZADZANIE"
 fi
