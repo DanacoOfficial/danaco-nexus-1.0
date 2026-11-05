@@ -940,6 +940,51 @@ def katalog_cli(settings: Settings) -> Path:
     return sciezka_cli(settings).parent
 
 
+#: Flagi z plikiem instrukcji: launcher bierze konfigurację systemową z profilu, a instrukcja przebiegu
+#: Nexusa idzie w pierwszej wiadomości (``launcher_instruction``).
+PROMPT_FILE_FLAGS = (
+    "--system-prompt-file",
+    "--append-system-prompt-file",
+    "--append-subagent-system-prompt-file",
+)
+LAUNCHER_PROFILE = "nexus/agent"
+
+
+def command_via_launcher(
+    settings: Settings, command: list[str], cwd: Path
+) -> tuple[list[str], dict[str, str]]:
+    """Wywołanie CLI przez broker strumienia (``launcher --profile nexus/agent``) i jego środowisko.
+
+    Program CLI, plik instrukcji i tokeny kont odpadają: program, model, izolację i poświadczenie bramy
+    API daje profil launchera. Środowisko klienta nie niesie żadnego tokenu ani klucza.
+    """
+    from nexus import code_cli_broker
+
+    arguments: list[str] = []
+    rest = iter(command[1:])
+    for token in rest:
+        if token in PROMPT_FILE_FLAGS:
+            next(rest, None)
+            continue
+        arguments.append(token)
+    script = str(Path(code_cli_broker.__file__).resolve())
+    wrapped = [sys.executable, "-I", script, "stream-client", LAUNCHER_PROFILE, str(cwd), *arguments]
+    environment = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "LANG": "C.UTF-8",
+        code_cli_broker.STREAM_SOCKET_VARIABLE: str(settings.agent_cli_socket),
+    }
+    return wrapped, environment
+
+
+def launcher_instruction(settings: Settings, options: RunOptions, pliki: PlikiPrzebiegu) -> str:
+    """Instrukcja przebiegu Nexusa (rdzeń, zasady, katalog, tryb) na początku pierwszej wiadomości."""
+    text = instrukcja_przebiegu(settings, options).glowna.replace(ZNACZNIK_GRANICY, "").strip()
+    if pliki.tryb.is_file():
+        text += "\n\n" + pliki.tryb.read_text(encoding="utf-8").strip()
+    return f"<nexus-instructions>\n{text}\n</nexus-instructions>\n\n"
+
+
 def node_bin(settings: Settings) -> str:
     """Node uruchamiający przelotkę MCP w piaskownicy (obok binarki CLI albo z PATH)."""
     obok = Path(shutil.which(settings.claude_bin) or settings.claude_bin).resolve().parent / "node"
@@ -1962,12 +2007,15 @@ class AgentRunner:
         prompt_po_zmianie: str | None = None,
     ) -> None:
         settings = self._settings
+        # Przez launcher (profil nexus/agent) izolację i token z bramy API daje launcher: bez
+        # piaskownicy bwrap, proxy sieci i kont Claude Nexusa.
+        launcher = settings.agent_cli_socket is not None
         # Bez piaskownicy konto klienta nie pracuje (tak jak terminal modułu Kod) — odmowa
         # przed sesją CLI i katalogiem zadania, więc nic po niej nie zostaje. Sprawność bwrap
         # jest zapamiętana w procesie, więc wybór ścieżki niżej daje ten sam wynik.
-        if state.owner_id != ADMIN_OWNER and not piaskownica_wlaczona(settings):
+        if not launcher and state.owner_id != ADMIN_OWNER and not piaskownica_wlaczona(settings):
             raise BrakPiaskownicy()
-        if piaskownica_wlaczona(settings):
+        if not launcher and piaskownica_wlaczona(settings):
             # Lista sekretów do zasłonięcia gotowa przed mostem MCP i katalogiem zadania: pierwsze
             # przeszukanie idzie w wątku, a przerwanie tutaj nie zostawia otwartych zasobów.
             await piaskownica.przygotuj_sekrety()
@@ -1976,10 +2024,14 @@ class AgentRunner:
             prompt = PROMPT_WZNOWIENIA_BEZ_SESJI + state.tresc_zadania
         elif resume and prompt_po_zmianie:
             prompt = prompt_po_zmianie
-        konto = konta.wybierz(
-            settings.claude_profile_dir,
-            pomin=state.konta_wyprobowane,
-            preferowane=_konto_rozmowy(conversation),
+        konto = (
+            None
+            if launcher
+            else konta.wybierz(
+                settings.claude_profile_dir,
+                pomin=state.konta_wyprobowane,
+                preferowane=_konto_rozmowy(conversation),
+            )
         )
         state.konto_claude = konto.nazwa if konto else ""
         if konto is not None:
@@ -2008,7 +2060,27 @@ class AgentRunner:
             )
             projekt_sesji = options.workspace if options.mode == "code" else None
             proces_env = env
-            if piaskownica_wlaczona(settings):
+            if launcher:
+                most = most_mcp.MostMcp(
+                    run_dir,
+                    srodowisko_mcp(
+                        state.run_id,
+                        state.conversation_id,
+                        state.owner_id,
+                        projekt=projekt_sesji,
+                        zakresy_klucza=state.zakresy_klucza,
+                    ),
+                )
+                await most.start()
+                state.most = most
+                config_path.write_text(
+                    json.dumps(most_mcp.konfiguracja_przez_most(most, node_bin(settings), MCP_SERVER_NAME)),
+                    encoding="utf-8",
+                )
+                command, proces_env = command_via_launcher(settings, command, cwd)
+                if not resume:
+                    prompt = launcher_instruction(settings, options, pliki) + prompt
+            elif piaskownica_wlaczona(settings):
                 # Serwer MCP zostaje poza piaskownicą (potrzebuje kodu Nexusa i bazy), a CLI
                 # dostaje do niego przelotkę przez gniazdo w katalogu zadania.
                 most = most_mcp.MostMcp(

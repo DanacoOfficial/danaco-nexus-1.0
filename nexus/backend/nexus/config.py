@@ -64,6 +64,9 @@ class Settings(BaseSettings):
     # Gniazdo brokera Code CLI (jednostka danaco-nexus-code-cli), przez które pomocnicze funkcje modelu
     # (szybkie pytanie, tłumacz, kontrola kont) uruchamiają profile ``nexus/*`` launchera.
     code_cli_socket: Path = Path("/run/danaco-nexus-code-cli/socket")
+    # Gniazdo strumienia agenta (jednostka danaco-nexus-agent-cli): agent idzie przez launcher
+    # (profil nexus/agent) i bramę API, bez bwrap i tokenów kont Nexusa. Puste — dawna ścieżka (testy).
+    agent_cli_socket: Path | None = None
     code_cli_miejsce_szybkie_pytanie: str = "nexus/quick-question"
     code_cli_miejsce_tlumacz: str = "nexus/translator"
     code_cli_miejsce_kontrola_kont: str = "nexus/account-checks"
