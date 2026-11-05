@@ -116,7 +116,7 @@ WIERSZE_MAX = 500
 CZAS_SIGHUP_S = 2.0
 
 #: Node przed systemem: ``npm`` (``#!/usr/bin/env node``) musi dostać Node z tego samego katalogu.
-PATH_NODE = ("/danaco-nexus/danaco-programs/kod/node/bin",)
+PATH_NODE = ("/danaco-nexus/danaco-programs/code/node/bin",)
 PATH_SYSTEMOWY = ("/usr/local/bin", "/usr/bin", "/bin")
 #: Nakładki serwera (np. ``rm`` przenoszący do kosza ``/danaco-nexus/danaco-trash``, niewidocznego
 #: w piaskownicy) idą za systemem: w powłoce projektu działają zwykłe programy, nakładki tylko dla

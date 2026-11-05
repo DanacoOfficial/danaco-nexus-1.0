@@ -30,7 +30,7 @@ from nexus.kontrole import miejsca_code_cli as kontrola_miejsc
 from nexus.miejsce_code_cli import BladMiejsca, PolecenieMiejsca
 from nexus.tworczy import tlumaczenie
 
-MIEJSCE = "nexus/tlumacz"
+MIEJSCE = "nexus/translator"
 
 
 def dane(**zmiany: object) -> dict[str, object]:
@@ -104,7 +104,7 @@ def uruchomienie(kod: int = 0, stdout: bytes = b"", stderr: bytes = b"", blad: E
         (uruchomienie(blad=subprocess.TimeoutExpired("x", 20)), "przekroczony czas"),
         (uruchomienie(blad=PermissionError(13, "Brak dostępu")), "Brak dostępu"),
         (
-            uruchomienie(kod=1, stderr=b"danaco-code-cli: nexus/tlumacz: brak konfiguracji\n"),
+            uruchomienie(kod=1, stderr=b"danaco-code-cli: nexus/translator: brak konfiguracji\n"),
             "kod 1.*brak konfiguracji",
         ),
         (uruchomienie(stdout=b"to nie jest json"), "poprawnym JSON"),
@@ -115,7 +115,7 @@ def test_brak_polecenia_miejsca_ma_przyczyne(uruchom, fragment: str) -> None:  #
         miejsce_code_cli.wczytaj("/usr/local/sbin/danaco-code-cli", MIEJSCE, uruchom)
 
 
-@pytest.mark.parametrize("nazwa", ["tlumacz", "../nexus/tlumacz", "Nexus/Tlumacz", "nexus/tlumacz --x"])
+@pytest.mark.parametrize("nazwa", ["tlumacz", "../nexus/translator", "Nexus/Tlumacz", "nexus/translator --x"])
 def test_nazwa_miejsca_musi_miec_postac_projekt_miejsce(nazwa: str) -> None:
     with pytest.raises(BladMiejsca, match="projekt/miejsce"):
         miejsce_code_cli.wczytaj("/usr/local/sbin/danaco-code-cli", nazwa, uruchomienie())
@@ -123,7 +123,7 @@ def test_nazwa_miejsca_musi_miec_postac_projekt_miejsce(nazwa: str) -> None:
 
 def test_polecenie_miejsca_z_atrapy_prawdziwym_procesem(tmp_path: Path) -> None:
     atrapa = zapisz_atrape(tmp_path, jednostka=["RuntimeMaxSec=90"])
-    polecenie = miejsce_code_cli.wczytaj(str(atrapa), "nexus/kontrola-kont")
+    polecenie = miejsce_code_cli.wczytaj(str(atrapa), "nexus/account-checks")
     assert polecenie.model == "claude-opus-5-5" and polecenie.limit_czasu_s == 60
     with pytest.raises(BladMiejsca, match="kod 1.*brak konfiguracji złożonej"):
         miejsce_code_cli.wczytaj(str(atrapa), "nexus/nieznane")
@@ -180,7 +180,7 @@ def test_szybkie_pytanie_bierze_wiersz_z_miejsca(tmp_path: Path) -> None:
     assert polecenie[-2:] == ["--", "--help"]
     assert polecenie[polecenie.index("--model") + 1] == "claude-sonnet-5-5"
     assert "--system-prompt" not in polecenie and "--system-prompt-file" in polecenie
-    assert srodowisko["DANACO_PROFILE"] == "nexus/szybkie-pytanie"
+    assert srodowisko["DANACO_PROFILE"] == "nexus/quick-question"
 
 
 def test_szybkie_pytanie_bez_konfiguracji_miejsca_nie_uruchamia_modelu(tmp_path: Path) -> None:
@@ -223,7 +223,7 @@ def test_tlumacz_bierze_wiersz_z_miejsca_i_dokleja_schemat(tmp_path: Path) -> No
     [(polecenie, srodowisko)] = wywolania
     assert polecenie[0] == sys.executable and polecenie[-2] == "--json-schema"
     assert polecenie[polecenie.index("--model") + 1] == "claude-sonnet-5-5"
-    assert srodowisko["DANACO_PROFILE"] == "nexus/tlumacz"
+    assert srodowisko["DANACO_PROFILE"] == "nexus/translator"
 
 
 def test_tlumacz_pobiera_polecenie_raz_na_dokument(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -248,7 +248,7 @@ def test_tlumacz_pobiera_polecenie_raz_na_dokument(tmp_path: Path, monkeypatch: 
         "DO WIDZENIA",
         "DZIEŃ DOBRY",
     ]
-    assert pobrania == ["nexus/tlumacz"]
+    assert pobrania == ["nexus/translator"]
 
 
 def test_tlumacz_bez_konfiguracji_miejsca_daje_komunikat_tlumacza(tmp_path: Path) -> None:
@@ -296,7 +296,7 @@ def test_kontrola_kont_bez_konfiguracji_miejsca_mowi_dlaczego(
         doctor, "_run", lambda *a, **k: pytest.fail("program Claude nie powinien wystartować")
     )
     [wynik] = doctor.check_claude_online(settings)
-    assert not wynik.ok and "nexus/kontrola-kont" in wynik.detail and "niedostępna" in wynik.detail
+    assert not wynik.ok and "nexus/account-checks" in wynik.detail and "niedostępna" in wynik.detail
 
 
 def test_kontrola_miejsc_raportuje_kazde_miejsce(tmp_path: Path) -> None:
@@ -304,7 +304,7 @@ def test_kontrola_miejsc_raportuje_kazde_miejsce(tmp_path: Path) -> None:
     settings.code_cli = str(zapisz_atrape(tmp_path / "atrapa"))
     wyniki = kontrola_miejsc.sprawdz(settings)
     assert [w.name for w in wyniki] == [
-        f"miejsce Code CLI {m}" for m in ("nexus/szybkie-pytanie", "nexus/tlumacz", "nexus/kontrola-kont")
+        f"miejsce Code CLI {m}" for m in ("nexus/quick-question", "nexus/translator", "nexus/account-checks")
     ]
     assert all(w.ok for w in wyniki)
     assert set(MIEJSCA) == {w.name.rsplit(" ", 1)[1] for w in wyniki}

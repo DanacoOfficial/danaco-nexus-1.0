@@ -32,22 +32,32 @@ def rejestr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     katalog = tmp_path / "rejestr"
     katalog.mkdir()
     wpisy = [
-        {"polecenie": "true", "sciezka": "/usr/bin/true", "dzial": "devops", "krotki_opis": "Nic nie robi."},
-        {"polecenie": "bash", "sciezka": "/usr/bin/bash", "dzial": "devops", "krotki_opis": "Powłoka."},
-        {"polecenie": "mkdir", "sciezka": "/usr/bin/mkdir", "dzial": "devops", "krotki_opis": "Katalogi."},
-        {"polecenie": "env", "sciezka": "/usr/bin/env", "dzial": "devops", "krotki_opis": "Środowisko."},
-        {"polecenie": "sox", "sciezka": "/usr/bin/true", "dzial": "dzwiek", "krotki_opis": "Dźwięk."},
-        {"polecenie": "lilypond", "sciezka": "/usr/bin/true", "dzial": "dzwiek", "krotki_opis": "Nuty."},
-        {"polecenie": "xvfb-run", "sciezka": "/usr/bin/true", "dzial": "devops", "krotki_opis": "Ekran."},
         {
-            "polecenie": "python3",
-            "sciezka": "/usr/bin/true",
-            "dzial": "kod",
-            "krotki_opis": "Python.",
-            "aliasy": ["python3.13"],
+            "command": "true",
+            "path": "/usr/bin/true",
+            "category": "devops",
+            "short_description": "Nic nie robi.",
+        },
+        {"command": "bash", "path": "/usr/bin/bash", "category": "devops", "short_description": "Powłoka."},
+        {
+            "command": "mkdir",
+            "path": "/usr/bin/mkdir",
+            "category": "devops",
+            "short_description": "Katalogi.",
+        },
+        {"command": "env", "path": "/usr/bin/env", "category": "devops", "short_description": "Środowisko."},
+        {"command": "sox", "path": "/usr/bin/true", "category": "dzwiek", "short_description": "Dźwięk."},
+        {"command": "lilypond", "path": "/usr/bin/true", "category": "dzwiek", "short_description": "Nuty."},
+        {"command": "xvfb-run", "path": "/usr/bin/true", "category": "devops", "short_description": "Ekran."},
+        {
+            "command": "python3",
+            "path": "/usr/bin/true",
+            "category": "kod",
+            "short_description": "Python.",
+            "aliases": ["python3.13"],
         },
     ]
-    (katalog / "rozne.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
+    (katalog / "rozne.json").write_text(json.dumps({"tools": wpisy}), encoding="utf-8")
     monkeypatch.setattr(programy_serwera, "REJESTR", katalog)
     monkeypatch.setattr(programy_serwera, "SKILLE", tmp_path / "skille-brak")
     # Alias python3.13 istnieje w PATH serwera, ale nie na runnerze CI: katalog bin z atrapą.
@@ -156,7 +166,9 @@ def test_serwer_narzedzi_wymaga_opisu_i_podaje_dziedziny(
 ) -> None:
     from nexus import mcp_server
 
-    (rejestr.parent / "dzialy.json").write_text(json.dumps({"dzwiek": "Audio i muzyka."}), encoding="utf-8")
+    (rejestr.parent / "categories.json").write_text(
+        json.dumps({"dzwiek": "Audio i muzyka."}), encoding="utf-8"
+    )
     monkeypatch.setenv("NEXUS_RUN_ID", str(uuid.uuid4()))
     monkeypatch.setenv("NEXUS_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'mcp.db').as_posix()}")
     serwer = mcp_server.ToolServer()
@@ -173,7 +185,9 @@ def test_podagent_dostaje_dziedziny_hookiem_a_nie_instrukcja(
     w katalogu hooków (tylko do odczytu w piaskownicy); instrukcja podagenta ich nie zawiera."""
     from nexus.agent import runner
 
-    (rejestr.parent / "dzialy.json").write_text(json.dumps({"dzwiek": "Audio i muzyka."}), encoding="utf-8")
+    (rejestr.parent / "categories.json").write_text(
+        json.dumps({"dzwiek": "Audio i muzyka."}), encoding="utf-8"
+    )
     settings = harness.settings.model_copy(update={"claude_subagents": True})
     hooki = tmp_path / "hooki"
     hooki.mkdir()

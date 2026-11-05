@@ -17,9 +17,9 @@ if TYPE_CHECKING:
     from nexus.config import Settings
 
 MIEJSCA = {
-    "nexus/szybkie-pytanie": "claude-sonnet-5-5",
-    "nexus/tlumacz": "claude-sonnet-5-5",
-    "nexus/kontrola-kont": "claude-opus-5-5",
+    "nexus/quick-question": "claude-sonnet-5-5",
+    "nexus/translator": "claude-sonnet-5-5",
+    "nexus/account-checks": "claude-opus-5-5",
 }
 
 JEDNOSTKA = [

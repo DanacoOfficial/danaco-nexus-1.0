@@ -13,7 +13,7 @@
 #     programów (/danaco-nexus/danaco-programs, w piaskownicy agenta i w jej PATH). Dawne polecenie
 #     /danaco-nexus/danaco-programs/bin/stalwart-cli (dowiązanie do ../stalwart/…, ../uslugi/stalwart/…
 #     albo ../serwery/stalwart/…) skrypt usuwa. Sumy plików wykonywalnych w SHA256SUMS obok.
-#     Katalogu programów agenta (/danaco-nexus/danaco-programs/katalog: rejestr i indeks) skrypt nie zmienia —
+#     Katalogu programów agenta (/danaco-nexus/danaco-programs/catalog: rejestr i indeks) skrypt nie zmienia —
 #     usługi z /danaco-nexus/danaco-services do niego nie należą (decyzja właściciela z 28.09.2026); zastany
 #     wpis poczta.json tylko zgłasza. Polecenia stalwart i stalwart-cli i tak są w UKRYTE
 #     w programy_serwera.py (W3c pkt 7).
@@ -247,8 +247,8 @@ if [[ -L $PROGRAMY/bin/stalwart-cli ]]; then
 fi
 # Katalog programów agenta nie opisuje usług Nexusa; wpisu nie usuwamy sami, bo to wymaga
 # przebudowy indeksu programów, której ten skrypt nie robi.
-if [[ -f $PROGRAMY/katalog/rejestr/poczta.json ]]; then
-	info "UWAGA: w katalogu programów agenta jest $PROGRAMY/katalog/rejestr/poczta.json — usługi"
+if [[ -f $PROGRAMY/catalog/registry/poczta.json ]]; then
+	info "UWAGA: w katalogu programów agenta jest $PROGRAMY/catalog/registry/poczta.json — usługi"
 	info "       z /danaco-nexus/danaco-services do niego nie należą; usunięcie wpisu i przebudowa indeksu ręcznie"
 fi
 

@@ -568,10 +568,10 @@ def _lancuch_z_sekretami(katalog: Path) -> dict[str, str]:
         "web/calcom/program/gh.env": "GH_TOKEN=tajne\n",
         "web/prywatny/.npmrc": "//registry.npmjs.org/:_authToken=tajne\n",
         "web/plane/program/.npmrc": "node-linker=hoisted\n",
-        "kod/go/go/go.env": "GOTOOLCHAIN=local\n",
-        "obraz/model/tokenizer.json": '{"model": "bpe"}\n',
-        "bezpieczenstwo/semgrep/reguly/secrets/detected-generic-secret.yaml": "rules: []\n",
-        "zasoby/szablon/zrodlo/.env": "NEXT_PUBLIC_ADRES=http://localhost\n",
+        "code/go/go/go.env": "GOTOOLCHAIN=local\n",
+        "images/model/tokenizer.json": '{"model": "bpe"}\n',
+        "security/semgrep/reguly/secrets/detected-generic-secret.yaml": "rules: []\n",
+        "assets/szablon/zrodlo/.env": "NEXT_PUBLIC_ADRES=http://localhost\n",
         "bin/slowa-kluczowe": "#!/bin/sh\necho frazy\n",
     }
     for sciezka, tresc in pliki.items():
@@ -590,7 +590,7 @@ def test_piaskownica_maskuje_sekrety_programow(tmp_path: Path, monkeypatch: pyte
     ``.env`` wydań wzorcowych, ``gh.env``, dane logowania do rejestru i plik ``credentials.yml``
     znikają z zasięgu agenta. Zostają: ``go.env``, ``tokenizer.json``, ustawienia pnpm w ``.npmrc``,
     reguły semgrep z „secret” w nazwie, program z „klucz” w nazwie, wzór ``.env.example``
-    i publiczne szablony z ``zasoby``.
+    i publiczne szablony z ``assets``.
     """
     lancuch, projekt = tmp_path / "programy", tmp_path / "projekt"
     projekt.mkdir()
@@ -773,19 +773,19 @@ def test_przygotowanie_sekretow_nie_zatrzymuje_petli_zdarzen(
 
 
 @pytest.mark.skipif(
-    not Path("/danaco-nexus/danaco-programs/kod/go/go/bin/go").is_file(),
+    not Path("/danaco-nexus/danaco-programs/code/go/go/bin/go").is_file(),
     reason="brak łańcucha narzędzi serwera",
 )
 def test_programy_lancucha_dzialaja_z_maskowaniem(tmp_path: Path) -> None:
     """Go, Node i Python z łańcucha serwera ruszają w piaskownicy z zasłoniętymi sekretami,
     a plik ``tokenizer.json`` modelu i ``go.env`` zostają czytelne."""
     piaskownica.zapomnij_sekrety()
-    tokenizer = next(Path("/danaco-nexus/danaco-programs/modele").glob("*/tokenizer.json"), None)
+    tokenizer = next(Path("/danaco-nexus/danaco-programs/models").glob("*/tokenizer.json"), None)
     polecenia = [
-        "/danaco-nexus/danaco-programs/kod/go/go/bin/go version",
-        "/danaco-nexus/danaco-programs/kod/node/bin/node --version",
-        "/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python3 --version",
-        "test -s /danaco-nexus/danaco-programs/kod/go/go/go.env && echo GO-ENV",
+        "/danaco-nexus/danaco-programs/code/go/go/bin/go version",
+        "/danaco-nexus/danaco-programs/code/node/bin/node --version",
+        "/danaco-nexus/danaco-programs/code/python/srodowiska/narzedzia/bin/python3 --version",
+        "test -s /danaco-nexus/danaco-programs/code/go/go/go.env && echo GO-ENV",
     ]
     if tokenizer is not None:
         polecenia.append(f"test -s {tokenizer} && echo TOKENIZER")
@@ -805,12 +805,12 @@ def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path
     system = tmp_path / "environment"
     system.write_text(
         'PATH="/danaco-nexus/danaco-programs/bin:/usr/bin"\n'
-        "CARGO_HOME=/danaco-nexus/danaco-programs/kod/rust/cargo\n"
-        "PNPM_CONFIG_STORE_DIR=/danaco-nexus/danaco-programs/zasoby/pnpm/store\n"
+        "CARGO_HOME=/danaco-nexus/danaco-programs/code/rust/cargo\n"
+        "PNPM_CONFIG_STORE_DIR=/danaco-nexus/danaco-cache/packages/pnpm\n"
         "GRADLE_USER_HOME=/danaco-nexus/danaco-cache/gradle\n"
         "GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/gradle/caches\n"
         "TECTONIC_CACHE_DIR=/danaco-nexus/danaco-cache/tectonic\n"
-        "JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21\n"
+        "JAVA_HOME=/danaco-nexus/danaco-programs/code/java/jdk-21\n"
         "STRIPE_API_KEY=sk_live_nie\n",
         encoding="utf-8",
     )
@@ -828,7 +828,7 @@ def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path
     assert zmienne["MAVEN_OPTS"] == maven
     # Wspólne pamięci tylko do odczytu i położenia SDK zostają.
     assert zmienne["GRADLE_RO_DEP_CACHE"] == "/danaco-nexus/danaco-cache/gradle/caches"
-    assert zmienne["JAVA_HOME"] == "/danaco-nexus/danaco-programs/kod/java/jdk-21"
+    assert zmienne["JAVA_HOME"] == "/danaco-nexus/danaco-programs/code/java/jdk-21"
     assert "STRIPE_API_KEY" not in zmienne
     # Bez pamięci konta (konto próbne) zależności zostają w katalogu uruchomienia.
     bez_pamieci = piaskownica.srodowisko_programow(dom)

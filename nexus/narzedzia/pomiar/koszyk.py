@@ -49,7 +49,7 @@ NAGRANIE = "nagranie-1h.mp3"
 DOKUMENT_EN = "dokument-10-stron-en.docx"
 #: Pliki, które tworzy krok „przygotuj” (odwołania „przygotowane:” w koszyku).
 PRZYGOTOWANE = (*FAKTURY, NAGRANIE, DOKUMENT_EN)
-FFMPEG_SERWERA = "/danaco-nexus/danaco-programs/wideo/ffmpeg-9/program/bin/ffmpeg"
+FFMPEG_SERWERA = "/danaco-nexus/danaco-programs/video/ffmpeg-9/program/bin/ffmpeg"
 
 
 class BladPomiaru(RuntimeError):

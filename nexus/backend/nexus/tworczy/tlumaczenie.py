@@ -205,7 +205,7 @@ def _default_runner(timeout: int) -> CommandRunner:
 class ClaudeTranslator:
     """Tłumacz segmentów przez Claude Code CLI (bez narzędzi, bez zapisu sesji).
 
-    Program, instrukcja, model i argumenty pochodzą z miejsca Code CLI ``nexus/tlumacz``
+    Program, instrukcja, model i argumenty pochodzą z miejsca Code CLI ``nexus/translator``
     (``nexus.miejsce_code_cli``); tłumacz dokłada tylko schemat wyniku.
     """
 

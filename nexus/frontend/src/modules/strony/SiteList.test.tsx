@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { stripSitePrefix } from "../_tworczy/logic";
 import { SiteList } from "./SiteList";
 
-// Ścieżki w nowym układzie programów (zasoby/web/…) — frontend bierze je z serwera, nie składa sam.
-const PRESET = "/danaco-nexus/danaco-programs/zasoby/web/kit/presets/law-firm";
-const SZABLON = "/danaco-nexus/danaco-programs/zasoby/web/kolekcja/szablony/astro-kancelaria";
+// Ścieżki w nowym układzie programów (assets/web/…) — frontend bierze je z serwera, nie składa sam.
+const PRESET = "/danaco-nexus/danaco-programs/assets/web/kit/presets/law-firm";
+const SZABLON = "/danaco-nexus/danaco-programs/assets/web/kolekcja/szablony/astro-kancelaria";
 
 const KATALOG = {
   dostepny: true,

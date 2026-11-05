@@ -12,10 +12,10 @@ Wiedza o programach przychodzi warstwami, jak w sesjach serwera (serwer MCP ``da
 2. na żądanie — wszystkie programy otwartej dziedziny z krótkim opisem (``programy_dziedziny``,
    narzędzie ``server_programs``);
 3. przed pierwszym użyciem w zadaniu — opis szczegółowy i instrukcja programu (skill z
-   ``katalog/skille``, narzędzie ``program_instrukcja``); ``run_program`` odrzuca program,
+   ``catalog/skills``, narzędzie ``program_instrukcja``); ``run_program`` odrzuca program,
    którego opisu agent w tym zadaniu nie pobrał.
 
-Wszystko powstaje z katalogu serwera (``katalog/rejestr/*.json``, ``katalog/dzialy.json``) przy
+Wszystko powstaje z katalogu serwera (``catalog/registry/*.json``, ``catalog/categories.json``) przy
 każdym zadaniu, więc program dopisany do katalogu agent widzi od razu — bez zmian w kodzie Nexusa.
 """
 
@@ -35,11 +35,29 @@ logger = logging.getLogger(__name__)
 #: Wpisy katalogu z błędem już zgłoszone w dzienniku (plik, powód) — wykaz czyta każde zadanie.
 _ZGLOSZONE: set[tuple[str, str]] = set()
 
-REJESTR = Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/rejestr"))
+REJESTR = Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/catalog/registry"))
+#: Pola wpisu rejestru serwera (``catalog/registry/<kategoria>.json``, schemat
+#: ``catalog/registry-schema.json``) → nazwy, pod którymi wpis krąży w kodzie Nexusa.
+#: Pola spoza mapy (``skill``, ``status``…) zostają bez zmian.
+REGISTRY_FIELDS = {
+    "command": "polecenie",
+    "path": "sciezka",
+    "category": "dzial",
+    "purpose": "do_czego",
+    "when_to_use": "kiedy_uzywac",
+    "when_not_to_use": "kiedy_NIE_uzywac",
+    "invocation": "wywolanie",
+    "input": "wejscie",
+    "output": "wyjscie",
+    "dependencies": "zaleznosci",
+    "aliases": "aliasy",
+    "short_description": "krotki_opis",
+    "detailed_description": "opis_szczegolowy",
+}
 #: Instrukcje programów (skille): ``<id>/SKILL.md`` z ``references/`` i ``scripts/`` oraz mapa
 #: polecenie → id w ``indeks.json`` (``repozytorium/platforma/kontrole/indeks-skilli.py``). Na starym serwerze
 #: katalogu nie ma — indeks instrukcji nie ma wtedy znaczników, a narzędzie mówi to wprost.
-SKILLE = Path(os.environ.get("NEXUS_SKILLE_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/skille"))
+SKILLE = Path(os.environ.get("NEXUS_SKILLE_PROGRAMOW", "/danaco-nexus/danaco-programs/catalog/skills"))
 INDEKS_SKILLI = "indeks.json"
 #: Katalog programów serwera — rozpoznawanie dziedziny programu po jego ścieżce.
 PROGRAMY = sciezki_programow.PROGRAMY
@@ -119,18 +137,19 @@ def wpisy_katalogu(rejestr: Path | None = None) -> list[dict[str, Any]]:
             continue
         if not isinstance(dane, dict):
             continue
-        narzedzia = dane.get("narzedzia", [])
+        narzedzia = dane.get("tools", [])
         if not isinstance(narzedzia, list):
-            _zglos(plik, "pole „narzedzia” nie jest listą")
+            _zglos(plik, "pole „tools” nie jest listą")
             continue
         for wpis in narzedzia:
             if not isinstance(wpis, dict):
                 _zglos(plik, "wpis nie jest obiektem")
                 continue
+            wpis = {REGISTRY_FIELDS.get(pole, pole): wartosc for pole, wartosc in wpis.items()}
             polecenie, sciezka = wpis.get("polecenie"), wpis.get("sciezka")
             if not isinstance(polecenie, str) or not isinstance(sciezka, str):
                 if polecenie or sciezka:
-                    _zglos(plik, "„polecenie” albo „sciezka” nie jest napisem")
+                    _zglos(plik, "„command” albo „path” nie jest napisem")
                 continue
             if not polecenie or not sciezka or polecenie in UKRYTE or not Path(sciezka).exists():
                 continue
@@ -139,7 +158,7 @@ def wpisy_katalogu(rejestr: Path | None = None) -> list[dict[str, Any]]:
             # Ta sama nazwa bywa w katalogu dwa razy (uruchamiacz i plik .jar): wygrywa wykonywalny.
             obecny = wpisy.get(polecenie)
             if obecny is None or (not os.access(obecny["sciezka"], os.X_OK) and os.access(sciezka, os.X_OK)):
-                wpisy[polecenie] = {**wpis, "dzial": str(wpis.get("dzial") or dane.get("dzial") or "inne")}
+                wpisy[polecenie] = {**wpis, "dzial": str(wpis.get("dzial") or dane.get("category") or "inne")}
     return [_zastepczy(wpis) for wpis in wpisy.values()]
 
 
@@ -244,7 +263,7 @@ def skille(katalog: Path | None = None) -> Skille | None:
 # --- dziedziny i programy dziedziny ----------------------------------------------------------------
 
 #: Opisy dziedzin katalogu (klucz = pole ``dzial`` rejestru) — obok katalogu ``rejestr``.
-OPISY_DZIALOW = "dzialy.json"
+OPISY_DZIALOW = "categories.json"
 
 #: Nazwy silników modeli (własnego i obcych), których instrukcja agenta nie wymienia — także
 #: w nazwach poleceń programów (np. klient API innego modelu). Znany taki program ma nazwę
@@ -299,7 +318,7 @@ def _bez_silnika(opis: str) -> str:
 
 
 def opisy_dzialow(rejestr: Path | None = None) -> dict[str, str]:
-    """Opisy dziedzin z ``dzialy.json`` obok rejestru; pusty słownik, gdy pliku nie ma."""
+    """Opisy dziedzin z ``categories.json`` obok rejestru; pusty słownik, gdy pliku nie ma."""
     try:
         dane = json.loads(((rejestr or REJESTR).parent / OPISY_DZIALOW).read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -310,7 +329,7 @@ def opisy_dzialow(rejestr: Path | None = None) -> dict[str, str]:
 def dziedziny(rejestr: Path | None = None) -> dict[str, tuple[str, int]]:
     """Dziedziny z programami dla agenta: klucz → (opis bez nazw silników, liczba programów).
 
-    Kolejność z ``dzialy.json``; dziedzina z rejestru bez opisu stoi na końcu. Dziedziny bez
+    Kolejność z ``categories.json``; dziedzina z rejestru bez opisu stoi na końcu. Dziedziny bez
     żadnego programu, który ``run_program`` uruchomi, nie ma.
     """
     liczby: dict[str, int] = {}
@@ -381,12 +400,53 @@ def wiedza_dla_instrukcji(rejestr: Path | None = None) -> str:
 
 # --- maszyny (strefy środowisk) --------------------------------------------------------------------
 
-#: Wykaz maszyn stref środowisk generowany przez ``zbuduj_indeks.py`` katalogu serwera z konfiguracji
+#: Wykaz maszyn stref środowisk generowany przez ``build_index.py`` katalogu serwera z konfiguracji
 #: usługi stref, ``WZORZEC-NARZEDZIA.md`` i frontmattera skilli maszyn — jedno źródło prawdy dla sesji
 #: kont serwera (serwer MCP ``danaco-programy``) i dla Nexusa.
-MASZYNY = Path(os.environ.get("NEXUS_MASZYNY", "/danaco-nexus/danaco-programs/katalog/maszyny.json"))
+MASZYNY = Path(os.environ.get("NEXUS_MASZYNY", "/danaco-nexus/danaco-programs/catalog/vms.json"))
 #: Role usługi stref, w których pracuje Nexus (produkcja i przedsionek) — tylko ich limity widzi agent.
-ROLE_NEXUSA = {"nexus": "produkcja", "przedsionek": "przedsionek"}
+#: Role w ``role_limits`` pliku ``vms.json``: ``nexus`` (produkcja) i ``staging`` (przedsionek).
+ROLE_NEXUSA = {"nexus": "produkcja", "staging": "przedsionek"}
+
+#: Pola maszyny w ``catalog/vms.json`` → nazwy, pod którymi maszyna krąży w kodzie Nexusa
+#: (pola spoza mapy — ``system``, ``skill``, ``wrapper``… — zostają bez zmian).
+VM_FIELDS = {
+    "description": "opis",
+    "slots": "gniazda",
+    "resources": "zasoby",
+    "permissions": "uprawnienia",
+    "limits": "limity",
+    "role_limits": "limity_rol",
+    "template": "wzorzec",
+}
+VM_LIMIT_FIELDS = {
+    "command_max_s": "polecenie_maks_s",
+    "upload_max_mb": "przeslanie_maks_mb",
+    "results_max_mb": "wyniki_maks_mb",
+    "program_max_mb": "program_maks_mb",
+}
+VM_ROLE_FIELDS = {"session_max_s": "sesja_maks_s", "idle_s": "bezczynnosc_s"}
+VM_TEMPLATE_FIELDS = {"tools": "narzedzia"}
+
+
+def _pola(obiekt: Any, mapa: dict[str, str]) -> Any:
+    """Obiekt z polami przemianowanymi według ``mapa``; nie-obiekt wraca bez zmian."""
+    if not isinstance(obiekt, dict):
+        return obiekt
+    return {mapa.get(pole, pole): wartosc for pole, wartosc in obiekt.items()}
+
+
+def _maszyna(m: dict[str, Any]) -> dict[str, Any]:
+    """Maszyna z ``vms.json`` w postaci używanej przez Nexusa (pola wewnętrzne, także zagnieżdżone)."""
+    m = _pola(m, VM_FIELDS)
+    if "limity" in m:
+        m["limity"] = _pola(m["limity"], VM_LIMIT_FIELDS)
+    if isinstance(m.get("limity_rol"), dict):
+        m["limity_rol"] = {rola: _pola(r, VM_ROLE_FIELDS) for rola, r in m["limity_rol"].items()}
+    if "wzorzec" in m:
+        m["wzorzec"] = _pola(m["wzorzec"], VM_TEMPLATE_FIELDS)
+    return m
+
 
 WSTEP_MASZYN = """Maszyny (narzędzie srodowisko): prawdziwe systemy do budowy i testów aplikacji. Każda \
 sesja startuje z czystego systemu i po operacji koniec znika cała — wyniki pobierasz wcześniej \
@@ -397,16 +457,20 @@ srodowisko odrzuca operację."""
 
 
 def maszyny(plik: Path | None = None) -> dict[str, dict[str, Any]]:
-    """Maszyny z ``maszyny.json``: strefa → opis; pusty słownik, gdy wykazu nie ma albo jest nieczytelny."""
+    """Maszyny z ``vms.json``: strefa → opis; pusty słownik, gdy wykazu nie ma albo jest nieczytelny."""
     try:
         dane = json.loads((plik or MASZYNY).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    wykaz = dane.get("maszyny") if isinstance(dane, dict) else None
+    wykaz = dane.get("vms") if isinstance(dane, dict) else None
     if not isinstance(wykaz, dict):
         return {}
     return _zwin_studio(
-        {str(s): m for s, m in wykaz.items() if isinstance(m, dict) and not _SILNIK.search(json.dumps(m))}
+        {
+            str(s): _maszyna(m)
+            for s, m in wykaz.items()
+            if isinstance(m, dict) and not _SILNIK.search(json.dumps(m))
+        }
     )
 
 

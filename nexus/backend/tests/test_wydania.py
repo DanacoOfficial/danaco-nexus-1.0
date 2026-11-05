@@ -867,14 +867,14 @@ def test_katalog_narzedzi_odtwarza_sie_z_kodu_a_liczbe_programow_z_rejestru(tmp_
     wygenerowany = cel.read_text(encoding="utf-8")
 
     wpisy = sum(
-        len(json.loads(plik.read_text(encoding="utf-8"))["narzedzia"])
-        for plik in Path("/danaco-nexus/danaco-programs/katalog/rejestr").glob("*.json")
+        len(json.loads(plik.read_text(encoding="utf-8"))["tools"])
+        for plik in Path("/danaco-nexus/danaco-programs/catalog/registry").glob("*.json")
     )
     assert wpisy > 0, "brak rejestru programów serwera"
     assert f"export const LICZBA_PROGRAMOW = {wpisy // 100 * 100};" in wygenerowany
     dzialy = {
-        json.loads(plik.read_text(encoding="utf-8"))["dzial"]
-        for plik in Path("/danaco-nexus/danaco-programs/katalog/rejestr").glob("*.json")
+        json.loads(plik.read_text(encoding="utf-8"))["category"]
+        for plik in Path("/danaco-nexus/danaco-programs/catalog/registry").glob("*.json")
     }
     assert f"export const LICZBA_DZIEDZIN_PROGRAMOW = {len(dzialy)};" in wygenerowany
     zatwierdzony = (KORZEN / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(encoding="utf-8")
@@ -909,8 +909,8 @@ def test_haslo_ponad_liczba_w_rejestrze_ostrzega(capsys: pytest.CaptureFixture[s
 
 def test_liczba_programow_to_wpisy_narzedzia_wszystkich_plikow_rejestru(tmp_path: Path) -> None:
     for dzial, liczba in (("kod", 3), ("web", 2)):
-        wpisy = [{"polecenie": f"{dzial}-{i}"} for i in range(liczba)]
-        tresc = json.dumps({"dzial": dzial, "narzedzia": wpisy})
+        wpisy = [{"command": f"{dzial}-{i}"} for i in range(liczba)]
+        tresc = json.dumps({"category": dzial, "tools": wpisy})
         (tmp_path / f"{dzial}.json").write_text(tresc, encoding="utf-8")
     skrypt = _skrypt_narzedzi()
     assert skrypt.liczba_wpisow_rejestru(tmp_path) == 5  # type: ignore[attr-defined]
@@ -938,9 +938,9 @@ def test_katalog_narzedzi_bez_rejestru_programow_przerywa_budowe(tmp_path: Path)
     assert cel.read_text(encoding="utf-8") == "export const LICZBA_PROGRAMOW = 777;\n"
 
 
-NODE = shutil.which("node") or "/danaco-nexus/danaco-programs/kod/node/bin/node"
+NODE = shutil.which("node") or "/danaco-nexus/danaco-programs/code/node/bin/node"
 
-NPM = shutil.which("npm") or "/danaco-nexus/danaco-programs/kod/node/bin/npm"
+NPM = shutil.which("npm") or "/danaco-nexus/danaco-programs/code/node/bin/npm"
 
 DRYF = KORZEN / "narzedzia" / "kontrola" / "dryf-node-modules.mjs"
 

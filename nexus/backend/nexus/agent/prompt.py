@@ -401,6 +401,6 @@ def srodowisko_pracy() -> str:
     zasoby = str(materialy.pop()) if len(materialy) == 1 else ", ".join(sorted(map(str, materialy)))
     return (
         SRODOWISKO_SECTION.replace("{rdzenie}", str(os.cpu_count() or 1))
-        .replace("{modele}", str(PROGRAMY / "modele"))
+        .replace("{modele}", str(PROGRAMY / "models"))
         .replace("{zasoby}", zasoby)
     )

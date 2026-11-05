@@ -40,12 +40,12 @@ describe("animacja karty kroku", () => {
     expect(animacjaKroku("run_program", "/danaco-nexus/danaco-programs/bin/rembg")).toBe("tlo");
     expect(animacjaKroku("run_program", "whisperx")).toBe("transkrypcja");
     expect(animacjaKroku("run_program", "realesrgan")).toBe("powiekszanie");
-    expect(animacjaKroku("run_program", "/danaco-nexus/danaco-programs/dzwiek/lektor/chatterbox/srodowisko/bin/python")).toBe(
+    expect(animacjaKroku("run_program", "/danaco-nexus/danaco-programs/audio/lektor/chatterbox/srodowisko/bin/python")).toBe(
       "transkrypcja",
     );
-    expect(animacjaKroku("run_program", "/danaco-nexus/danaco-programs/obraz/twarze/srodowisko/bin/python")).toBe("odnawianie");
+    expect(animacjaKroku("run_program", "/danaco-nexus/danaco-programs/images/twarze/srodowisko/bin/python")).toBe("odnawianie");
     expect(animacjaKroku("run_program", "python (dzwiek)")).toBe("transkrypcja");
-    expect(animacjaKroku("run_program", "/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python")).toBe("tlo");
+    expect(animacjaKroku("run_program", "/danaco-nexus/danaco-programs/images/rembg/srodowisko/bin/python")).toBe("tlo");
     // Program bez własnej animacji zostaje przy ogólnej animacji uruchamiania.
     expect(animacjaKroku("run_program", "jq")).toBe("automatyzacja");
     expect(animacjaNarzedzia("search_documents")).toBe("wiedza");

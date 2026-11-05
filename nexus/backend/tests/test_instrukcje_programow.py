@@ -1,7 +1,7 @@
 """Instrukcje programów serwera (skille): narzędzie ``program_instrukcja`` i generator indeksu.
 
 Agent ma w instrukcji systemowej tylko zwięzły indeks programów; pełną instrukcję programu
-(``katalog/skille/<id>/SKILL.md``, a na żądanie plik z ``references/``) dociąga narzędziem dopiero
+(``catalog/skills/<id>/SKILL.md``, a na żądanie plik z ``references/``) dociąga narzędziem dopiero
 wtedy, gdy chce programu użyć. Narzędzie czyta pliki z dysku serwera na polecenie modelu, więc
 testy pilnują przede wszystkim granicy: tylko pliki .md z katalogu skilla, bez wyjścia wyżej
 ani przez ``..``, ani przez dowiązanie, i bez instrukcji programów ukrytych przed agentem.
@@ -168,16 +168,16 @@ def _rejestr_darktable(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     program.write_text("#!/bin/sh\n", encoding="utf-8")
     wpisy = [
         {
-            "polecenie": "darktable-cli",
-            "sciezka": str(program),
-            "dzial": "obraz",
-            "krotki_opis": "Wywołuje RAW bez okna.",
-            "do_czego": "RAW.",
-            "opis_szczegolowy": "Do czego: wywoływanie RAW.\nPułapki:\n- styl z XMP.",
-            "wywolanie": "darktable-cli wejscie.raw wynik.jpg",
+            "command": "darktable-cli",
+            "path": str(program),
+            "category": "obraz",
+            "short_description": "Wywołuje RAW bez okna.",
+            "purpose": "RAW.",
+            "detailed_description": "Do czego: wywoływanie RAW.\nPułapki:\n- styl z XMP.",
+            "invocation": "darktable-cli wejscie.raw wynik.jpg",
         }
     ]
-    (rejestr / "obraz.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
+    (rejestr / "obraz.json").write_text(json.dumps({"tools": wpisy}), encoding="utf-8")
     monkeypatch.setattr(programy_serwera, "REJESTR", rejestr)
     return rejestr
 

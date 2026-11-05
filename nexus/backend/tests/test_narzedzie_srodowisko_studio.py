@@ -332,7 +332,7 @@ def test_podglad_nie_ujawnia_gniazda_ani_hasla(kontekst: ToolContext, usluga: At
 @pytest.mark.parametrize("operacja", ["przeslij", "przeslij_program"])
 def test_studio_nie_przyjmuje_przesylania(kontekst: ToolContext, usluga: AtrapaUslugi, operacja: str) -> None:
     with pytest.raises(ToolError, match="pobierz"):
-        _wywolaj(kontekst, operacja=operacja, program="kod/node")
+        _wywolaj(kontekst, operacja=operacja, program="code/node")
     assert not usluga.zadania
 
 
@@ -391,16 +391,16 @@ def test_rodzaje_piaskownic_studia_to_jedna_maszyna_z_instrukcja(
 ) -> None:
     wpis = {
         "system": "Piaskownica projektowa",
-        "opis": "Ekran i narzędzia.",
+        "description": "Ekran i narzędzia.",
         "skill": "vm-design-studio",
-        "gniazda": 2,
+        "slots": 2,
     }
-    plik = tmp_path / "maszyny.json"
+    plik = tmp_path / "vms.json"
     plik.write_text(
         json.dumps(
             {
-                "maszyny": {
-                    "linux": {"skill": "maszyna-linux", "gniazda": 2},
+                "vms": {
+                    "linux": {"skill": "maszyna-linux", "slots": 2},
                     GRAFIKA: wpis,
                     FILM: wpis,
                     "design-studio-3d": wpis,

@@ -64,9 +64,9 @@ class Settings(BaseSettings):
     # Polecenie Code CLI serwera, z którego pomocnicze funkcje modelu (szybkie pytanie, tłumacz, kontrola
     # kont) biorą program, argumenty i zmienne silnika: ``danaco-code-cli command <miejsce>``.
     code_cli: str = "/usr/local/sbin/danaco-code-cli"
-    code_cli_miejsce_szybkie_pytanie: str = "nexus/szybkie-pytanie"
-    code_cli_miejsce_tlumacz: str = "nexus/tlumacz"
-    code_cli_miejsce_kontrola_kont: str = "nexus/kontrola-kont"
+    code_cli_miejsce_szybkie_pytanie: str = "nexus/quick-question"
+    code_cli_miejsce_tlumacz: str = "nexus/translator"
+    code_cli_miejsce_kontrola_kont: str = "nexus/account-checks"
     claude_profile_dir: Path = Path("dane/claude-profil")
     # Model główny; musi być na liście availableModels w deploy/claude (inaczej CLI po cichu bierze domyślny).
     claude_model: str = "claude-opus-5-5"
@@ -86,7 +86,7 @@ class Settings(BaseSettings):
     # z /etc/danaco/zasady/serwer.md i treść /etc/danaco/zasady/CLAUDE-nexus.md (odpowiednik
     # CLAUDE.md, edytuje właściciel). Plik składa `danaco-zasady.service`; runner dołącza go do
     # instrukcji systemowej każdego przebiegu i podagenta (nad granicą cache).
-    claude_zasady_serwera: Path = Path("/etc/danaco/zasady/nexus.md")
+    claude_zasady_serwera: Path = Path("/danaco-nexus/danaco-services/danaco-code-cli/config/rules/nexus.md")
     max_output_tokens: int = 0
     max_tool_output_tokens: int = 60000
     # Doba na jedno zadanie: debugowanie i pisanie dużego kodu trwają nieraz kilkanaście godzin.
@@ -281,8 +281,8 @@ class Settings(BaseSettings):
     chmura_token_file: Path = Path("dane/app/chmura-token")
     chmura_occ: Path = dowiazanie_produkcji() / "deploy/chmura/occ.sh"
     realesrgan_dir: Path = sciezka_programu("realesrgan")
-    voice_stt_model_dir: Path = Path("/danaco-nexus/danaco-programs/modele/whisper-large-v3-turbo")
-    voice_tts_dir: Path = Path("/danaco-nexus/danaco-programs/modele/piper")
+    voice_stt_model_dir: Path = Path("/danaco-nexus/danaco-programs/models/whisper-large-v3-turbo")
+    voice_tts_dir: Path = Path("/danaco-nexus/danaco-programs/models/piper")
     voice_default: str = ""
     voice_google_key_file: Path = Field(default_factory=_w_sekretach("google-api-key"))
     voice_threads: int = 16
@@ -306,7 +306,7 @@ class Settings(BaseSettings):
     indexer_gniazdo: str = ""
     indexer_limit_czasu_s: float = 300.0
     whisper_python: str = str(sciezka_programu("mowa", "bin", "python"))
-    whisper_model_dir: Path = Path("/danaco-nexus/danaco-programs/modele/mowa")
+    whisper_model_dir: Path = Path("/danaco-nexus/danaco-programs/models/mowa")
 
     session_days: int = 30
     cookie_secure: bool = True

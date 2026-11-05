@@ -70,7 +70,7 @@ def znajdz_ffmpeg() -> str:
     from_path = shutil.which("ffmpeg")
     if from_path:
         return from_path
-    ostatnia = Path("/danaco-nexus/danaco-programs/wideo/ffmpeg-9/program/bin/ffmpeg")
+    ostatnia = Path("/danaco-nexus/danaco-programs/video/ffmpeg-9/program/bin/ffmpeg")
     if ostatnia.exists():
         return str(ostatnia)
     sys.exit("Brak programu ffmpeg.")

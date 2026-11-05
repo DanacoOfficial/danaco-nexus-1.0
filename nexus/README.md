@@ -174,7 +174,7 @@ Szczegóły, w tym cofanie i hasło do przedsionka: [`deploy/wydania/README.md`]
 Agent pracuje **programami serwera**, a nie gotowcami (decyzja właściciela z 28.09.2026). Pełny
 wykaz programów (ponad 1200 — tak mówią teksty stron, `frontend/src/dane/narzedzia.ts`; liczbę podaje kontrola „programy serwera” w
 `deploy/nexus-cli.sh doctor`) z opisem i przykładem wywołania ma w instrukcji, budowanej przy każdym
-zadaniu z katalogu `/danaco-nexus/danaco-programs/katalog/rejestr`. Każdy program uruchamia przez `run_program`:
+zadaniu z katalogu `/danaco-nexus/danaco-programs/catalog/registry`. Każdy program uruchamia przez `run_program`:
 w piaskownicy bwrap, na kopiach plików z rozmowy, z internetem przez proxy (bez dostępu do
 usług serwera).
 
@@ -204,8 +204,8 @@ moduły w [`dokumentacja/moduly/`](dokumentacja/moduly/); kompletny wykaz agenta
 | `inspect_files` | Rodzaj pliku, strony, warstwa tekstowa, metryki jakości obrazu, parametry audio/wideo, zawartość ZIP | PyMuPDF, OpenCV, FFprobe |
 | `view_pages` | Podgląd stron PDF/DOCX/XLSX/PPTX i obrazów dla modelu | PyMuPDF, LibreOffice |
 | `extract_text` | Tekst z PDF i dokumentów biurowych | PyMuPDF, Apache Tika |
-| `server_programs` | Szczegóły programu serwera: do czego służy, kiedy go używać, przykład wywołania | katalog `/danaco-nexus/danaco-programs/katalog` |
-| `program_instrukcja` | Pełna instrukcja programu (skill: `SKILL.md`, na żądanie plik z `references/`), dociągana dopiero przed użyciem programu; tylko pliki .md z katalogu skilla, do 40 tys. znaków na odpowiedź | `/danaco-nexus/danaco-programs/katalog/skille` (`NEXUS_SKILLE_PROGRAMOW`), mapa `indeks.json` z `platforma/kontrole/indeks-skilli.py` |
+| `server_programs` | Szczegóły programu serwera: do czego służy, kiedy go używać, przykład wywołania | katalog `/danaco-nexus/danaco-programs/catalog` |
+| `program_instrukcja` | Pełna instrukcja programu (skill: `SKILL.md`, na żądanie plik z `references/`), dociągana dopiero przed użyciem programu; tylko pliki .md z katalogu skilla, do 40 tys. znaków na odpowiedź | `/danaco-nexus/danaco-programs/catalog/skills` (`NEXUS_SKILLE_PROGRAMOW`), mapa `indeks.json` z `platforma/kontrole/indeks-skilli.py` |
 | `run_program` | Uruchomienie dowolnego programu serwera na kopiach plików z rozmowy, na szkicu strony (`strona`, zmiany wracają po zapisaniu wersji) albo na projekcie modułu Kod (`projekt`, tylko do odczytu); pliki źródłowe pisze model, nowe pliki wracają jako wyniki | bwrap, proxy sieci, `xvfb-run` dla programów okienkowych |
 | `check_grammar` | Pisownia, gramatyka, interpunkcja, styl | LanguageTool (usługa serwera) |
 | `cloud_browse`, `cloud_import`, `cloud_save` | Pliki w chmurze osobistej: przeglądanie, pobieranie, zapis wyników | Nextcloud (WebDAV) |
@@ -247,7 +247,7 @@ monitor — przejściowo na koncie agenta `danaco-nexus-agent`, `platforma/kontr
 
 Programy agenta z `/danaco-nexus/danaco-programs` są tylko używane: Apache Tika (tika-app), Tesseract
 (pol, eng, osd), unpaper, ImageMagick, LibreOffice, Inkscape, GIMP, FFmpeg, Real-ESRGAN,
-Node.js i Claude Code CLI (`/danaco-nexus/danaco-programs/kod/node/bin/claude`).
+Node.js i Claude Code CLI (`/danaco-nexus/danaco-programs/bin/claude`).
 
 ## Wdrożenie na serwerze
 
@@ -438,9 +438,9 @@ z `/api/voice/config`, a wybór zapamiętuje się w ustawieniach.
 | Element | Technologia | Położenie |
 |---|---|---|
 | Rozpoznawanie mowy — pierwsze | Google Cloud Speech | klucz `google-api-key` (katalog sekretów etapu) |
-| Rozpoznawanie mowy — zapas | Whisper large-v3-turbo (faster-whisper, CTranslate2, int8, CPU) | `programy/modele/whisper-large-v3-turbo` |
+| Rozpoznawanie mowy — zapas | Whisper large-v3-turbo (faster-whisper, CTranslate2, int8, CPU) | `programy/models/whisper-large-v3-turbo` |
 | Synteza mowy — pierwsza | Google Chirp3-HD, 30 głosów polskich | klucz `google-api-key` (katalog sekretów etapu) |
-| Synteza mowy — zapas | Piper, polskie głosy gosia, mc_speech, darkman (Gosia, Magda, Marek) | `programy/modele/piper` |
+| Synteza mowy — zapas | Piper, polskie głosy gosia, mc_speech, darkman (Gosia, Magda, Marek) | `programy/models/piper` |
 | API | `/api/voice/config`, `/api/voice/transcribe`, `/api/voice/speak` | proces `mowa` (`backend/nexus/proces_mowy.py`, gniazdo `NEXUS_MOWA_GNIAZDO`; bez ustawionego gniazda modele ładuje proces API) — [SKALOWANIE.md](dokumentacja/eksploatacja/SKALOWANIE.md) |
 
 Wypowiedzi z rozmowy głosowej trafiają do tej samej rozmowy co tekst; Claude

@@ -8,7 +8,7 @@ i sam z programów korzysta tutaj. Domykają to trzy narzędzia:
 * ``server_programs`` — otwarta dziedzina: wszystkie jej programy z krótkim opisem (albo wyszukiwanie
   po zadaniu we wszystkich dziedzinach);
 * ``program_instrukcja`` — opis szczegółowy programu z rejestru i jego pełna instrukcja (skill
-  z ``katalog/skille``: ``SKILL.md``, a na żądanie plik z ``references/``);
+  z ``catalog/skills``: ``SKILL.md``, a na żądanie plik z ``references/``);
 * ``run_program`` — uruchomienie programu na kopiach plików użytkownika w piaskownicy z siecią
   tylko przez proxy, jak powłoka trybu Kod: widzi katalog roboczy, programy serwera
   i biblioteki systemu. Agentowi uruchamia tylko programy, których opis pobrał w tym zadaniu
@@ -106,8 +106,8 @@ SRODOWISKA_CIEZKIE = (
 )  # fmt: skip
 #: Te same środowiska w układzie według dziedzin: katalog środowiska pod /danaco-nexus/danaco-programs.
 KATALOGI_CIEZKIE = (
-    "wideo/awatary/", "dzwiek/lektor/", "dzwiek/muzyka/", "dzwiek/konwersja-glosu/", "obraz/ocena/",
-    "3d/python-3d/", "obraz/python-obrazy/", "obraz/twarze/", "wideo/python-wideo/",
+    "video/awatary/", "audio/lektor/", "audio/muzyka/", "audio/konwersja-glosu/", "images/ocena/",
+    "3d/python-3d/", "images/python-obrazy/", "images/twarze/", "video/python-wideo/",
 )  # fmt: skip
 #: Ciężkie programy rozpoznawane jako całe słowo, nie przedrostek (``CIEZKIE``): ``pbrt``
 #: renderuje na wszystkich rdzeniach, a ``pbrt-imgtool`` tylko przelicza obraz; plik
@@ -191,7 +191,7 @@ class SpisInput(ToolInput):
     dziedzina: str = Field(
         "",
         max_length=40,
-        description="Dziedzina do otwarcia (klucz z drzewa dziedzin, np. dzwiek, wideo, dokumenty): "
+        description="Dziedzina do otwarcia (klucz z drzewa dziedzin, np. audio, video, documents): "
         "wszystkie jej programy z krótkim opisem. Puste razem z szukaj — drzewo dziedzin.",
     )
     szukaj: str = Field(
@@ -640,7 +640,7 @@ class UruchomInput(ToolInput):
         max_length=200,
         description="Nazwa programu z dziedziny (server_programs), np. lilypond, darktable-cli, openscad, "
         "bash, środowisko Pythona, np. python-dzwiek, albo pełna ścieżka, np. "
-        "/danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python.",
+        "/danaco-nexus/danaco-programs/audio/python-dzwiek/srodowisko/bin/python.",
     )
     argumenty: list[str] = Field(
         default_factory=list,
@@ -699,7 +699,7 @@ def _program(polecenie: str) -> str:
         raise ToolError(f"{polecenie}: {powod}.")
     if "/" in polecenie:
         # Środowiska Pythona i skrypty programów nie mają własnej nazwy w PATH
-        # (np. /danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python).
+        # (np. /danaco-nexus/danaco-programs/audio/python-dzwiek/srodowisko/bin/python).
         sciezka = os.path.normpath(polecenie)
         if not sciezka.startswith(KATALOGI_PROGRAMOW):
             raise ToolError(

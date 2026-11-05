@@ -308,7 +308,12 @@ def test_sciezka_programow_zawiera_lancuch_narzedzi_bez_katalogow_serwera(
         f"/danaco-nexus/danaco-programs/bin:/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus/.venv/bin:{cargo}:/usr/bin:/nie/ma/tego",
     )
     sciezka = terminal.sciezka_programow().split(":")
-    assert sciezka[:4] == ["/danaco-nexus/danaco-programs/kod/node/bin", "/usr/local/bin", "/usr/bin", "/bin"]
+    assert sciezka[:4] == [
+        "/danaco-nexus/danaco-programs/code/node/bin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin",
+    ]
     # Nakładki serwera (``rm`` do kosza niewidocznego w piaskownicy) nie zasłaniają programów systemu.
     assert sciezka[-1] == "/danaco-nexus/danaco-programs/bin"
     assert str(cargo) in sciezka

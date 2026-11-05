@@ -39,36 +39,36 @@ def rejestr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     program.chmod(0o755)
     wpisy = [
         {
-            "polecenie": "lilypond",
-            "sciezka": str(program),
-            "dzial": "grafika",
-            "do_czego": "Sklad nut do PDF z zapisu tekstowego.",
-            "kiedy_uzywac": ["partytura"],
-            "wywolanie": "lilypond -o nuty nuty.ly",
+            "command": "lilypond",
+            "path": str(program),
+            "category": "grafika",
+            "purpose": "Sklad nut do PDF z zapisu tekstowego.",
+            "when_to_use": ["partytura"],
+            "invocation": "lilypond -o nuty nuty.ly",
         },
         {
-            "polecenie": "darktable-cli",
-            "sciezka": str(program),
-            "dzial": "grafika",
-            "do_czego": "Wywolywanie zdjec RAW wsadowo.",
-            "kiedy_uzywac": ["zdjecia RAW z aparatu"],
+            "command": "darktable-cli",
+            "path": str(program),
+            "category": "grafika",
+            "purpose": "Wywolywanie zdjec RAW wsadowo.",
+            "when_to_use": ["zdjecia RAW z aparatu"],
         },
         {
-            "polecenie": "danaco-muzyka",
-            "sciezka": str(program),
-            "dzial": "grafika",
-            "do_czego": "Utwor z opisu i tekstu.",
-            "kiedy_uzywac": ["piosenka"],
+            "command": "danaco-muzyka",
+            "path": str(program),
+            "category": "grafika",
+            "purpose": "Utwor z opisu i tekstu.",
+            "when_to_use": ["piosenka"],
         },
         {
-            "polecenie": "claude",
-            "sciezka": str(program),
-            "dzial": "inne",
-            "do_czego": "Silnik.",
-            "kiedy_uzywac": ["nigdy"],
+            "command": "claude",
+            "path": str(program),
+            "category": "inne",
+            "purpose": "Silnik.",
+            "when_to_use": ["nigdy"],
         },
     ]
-    (katalog / "media.json").write_text(json.dumps({"dzial": "media", "narzedzia": wpisy}), encoding="utf-8")
+    (katalog / "media.json").write_text(json.dumps({"category": "media", "tools": wpisy}), encoding="utf-8")
     monkeypatch.setattr(programy_serwera, "REJESTR", katalog)
     # Katalog w miniaturze zostaje miniaturą także tam, gdzie serwer ma instrukcje programów.
     monkeypatch.setattr(programy_serwera, "SKILLE", tmp_path / "skille-brak")
@@ -92,7 +92,9 @@ def test_spis_szuka_mimo_odmiany_i_ogonkow(harness: ToolHarness, rejestr: Path) 
 
 
 def test_spis_otwiera_dziedzine_i_podaje_drzewo(harness: ToolHarness, rejestr: Path) -> None:
-    (rejestr.parent / "dzialy.json").write_text(json.dumps({"grafika": "Grafika i nuty."}), encoding="utf-8")
+    (rejestr.parent / "categories.json").write_text(
+        json.dumps({"grafika": "Grafika i nuty."}), encoding="utf-8"
+    )
     drzewo = wywolaj(harness, "server_programs").data
     assert drzewo["dziedziny"] == {"grafika": {"opis": "Grafika i nuty.", "programow": 3}}
     dziedzina = wywolaj(harness, "server_programs", dziedzina="grafika").data
@@ -165,28 +167,32 @@ def test_ciezkie_programy_ida_przez_kolejke() -> None:
     assert _ciezki("/danaco-nexus/danaco-programs/bin/bielik-minitron")
     assert _ciezki("pllum")
     assert _ciezki("moondream") and _ciezki("bash", "t.sh", "madlad --tekst plik.txt")
-    assert _ciezki("/danaco-nexus/danaco-programs/srodowiska/awatar-musetalk/bin/python")
+    assert _ciezki("/danaco-nexus/danaco-programs/video/awatary/musetalk/srodowisko/bin/python")
     # Ciężki model wołany ze skryptu bash też idzie przez kolejkę.
     assert _ciezki(
-        "bash", "run.sh", "cd /danaco-nexus/danaco-programs/comfyui && .venv/bin/python main.py --cpu"
+        "bash",
+        "run.sh",
+        "cd /danaco-nexus/danaco-programs/images/comfyui/program && .venv/bin/python main.py --cpu",
     )
     assert _ciezki(
-        "/danaco-nexus/danaco-programs/srodowiska/wideo/bin/python",
-        "/danaco-nexus/danaco-programs/practical-rife/x.py",
+        "/danaco-nexus/danaco-programs/video/python-wideo/srodowisko/bin/python",
+        "/danaco-nexus/danaco-programs/video/rife/practical-rife/x.py",
     )
     assert not _ciezki("typst") and not _ciezki("bash", "echo raport > wynik.txt")
-    assert not _ciezki("/danaco-nexus/danaco-programs/srodowiska/dzwiek/bin/python", "glosnosc.py")
+    assert not _ciezki(
+        "/danaco-nexus/danaco-programs/audio/python-dzwiek/srodowisko/bin/python", "glosnosc.py"
+    )
     # Układ według dziedzin (ns341156) i nazwy środowisk z indeksu.
-    assert _ciezki("/danaco-nexus/danaco-programs/wideo/awatary/musetalk/srodowisko/bin/python")
-    assert _ciezki("/danaco-nexus/danaco-programs/dzwiek/lektor/f5/srodowisko/bin/python")
+    assert _ciezki("/danaco-nexus/danaco-programs/video/awatary/musetalk/srodowisko/bin/python")
+    assert _ciezki("/danaco-nexus/danaco-programs/audio/lektor/f5/srodowisko/bin/python")
     assert _ciezki("acestep-ace-lm", "--request", "podklad.json")
     assert _ciezki("/danaco-nexus/danaco-programs/bin/acestep-ace-synth")
     assert _ciezki("python (lektor-chatterbox)") and _ciezki("python (obrazy)")
     assert _ciezki(
-        "bash", "skrypt.sh", "/danaco-nexus/danaco-programs/obraz/twarze/srodowisko/bin/python napraw.py"
+        "bash", "skrypt.sh", "/danaco-nexus/danaco-programs/images/twarze/srodowisko/bin/python napraw.py"
     )
     assert not _ciezki(
-        "/danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python", "glosnosc.py"
+        "/danaco-nexus/danaco-programs/audio/python-dzwiek/srodowisko/bin/python", "glosnosc.py"
     )
     assert not _ciezki("python (dzwiek)") and not _ciezki("python (narzedzia)")
     # Modele obrazu, OCR i mowy, render i SonarQube za nakładkami (weryfikacja katalogu 28.09.2026).
@@ -252,16 +258,17 @@ def test_wpis_katalogu_z_nazwa_opisowa(rejestr: Path, tmp_path: Path) -> None:
     srodowisko.write_text("#!/bin/sh\n", encoding="utf-8")
     srodowisko.chmod(0o755)
     wpisy = [
-        {"polecenie": "python (dzwiek)", "sciezka": str(srodowisko), "dzial": "grafika",
-         "do_czego": "Dźwięk.", "kiedy_uzywac": ["dzwiek"]},
-        {"polecenie": "comfyui (main.py)", "sciezka": str(tmp_path / "main.py"), "dzial": "grafika",
-         "do_czego": "Przepływy obrazu.", "kiedy_uzywac": ["obraz"],
-         "wywolanie": "cd /danaco-nexus/danaco-programs/comfyui && .venv/bin/python main.py --cpu"},
+        {"command": "python (dzwiek)", "path": str(srodowisko), "category": "grafika",
+         "purpose": "Dźwięk.", "when_to_use": ["dzwiek"]},
+        {"command": "comfyui (main.py)", "path": str(tmp_path / "main.py"), "category": "grafika",
+         "purpose": "Przepływy obrazu.", "when_to_use": ["obraz"],
+         "invocation": "cd /danaco-nexus/danaco-programs/images/comfyui/program && "
+                       ".venv/bin/python main.py --cpu"},
     ]  # fmt: skip
     (tmp_path / "main.py").write_text("print(1)\n", encoding="utf-8")
-    (rejestr / "srodowiska.json").write_text(json.dumps({"dzial": "x", "narzedzia": wpisy}), encoding="utf-8")
+    (rejestr / "srodowiska.json").write_text(json.dumps({"category": "x", "tools": wpisy}), encoding="utf-8")
     assert _program("python (dzwiek)") == str(srodowisko)
-    with pytest.raises(ToolError, match="bash -c: cd /danaco-nexus/danaco-programs/comfyui"):
+    with pytest.raises(ToolError, match="bash -c: cd /danaco-nexus/danaco-programs/images/comfyui/program"):
         _program("comfyui (main.py)")
 
 

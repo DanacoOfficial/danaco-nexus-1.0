@@ -57,7 +57,7 @@ nasłuchy nie istnieją). Skrzynki `@nexus.mail.pl` zakłada wyłącznie Nexus H
 Nexus Mail (Nexus nie zakłada skrzynek ani nie ustawia ich haseł), bo po przełączeniu
 katalogu Stalwart odmawia ustawiania poświadczeń.
 
-Stalwart i `stalwart-cli` nie mają wpisu w katalogu programów agenta (`/danaco-nexus/danaco-programs/katalog`):
+Stalwart i `stalwart-cli` nie mają wpisu w katalogu programów agenta (`/danaco-nexus/danaco-programs/catalog`):
 usługi z `/danaco-nexus/danaco-services` do niego nie należą (decyzja właściciela z 28.09.2026). `instaluj.sh`
 rejestru ani indeksu nie zmienia; zastany `rejestr/poczta.json` tylko zgłasza.
 

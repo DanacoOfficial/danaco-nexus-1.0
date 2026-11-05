@@ -305,7 +305,7 @@ def test_bez_wpisu_w_katalogu_programow_agenta() -> None:
     for zakazane in ("zbuduj_indeks", "rejestr-poczta", 'install -D -m 0644 "$TMP/poczta.json"'):
         assert not any(zakazane in w for w in polecenia), zakazane
     # Jedyny kontakt z katalogiem: komunikat o zastanym wpisie, bez zapisu.
-    wpisy = [w for w in polecenia if "katalog/rejestr" in w]
+    wpisy = [w for w in polecenia if "catalog/registry" in w]
     assert wpisy and all(w.lstrip().startswith(("if [[ -f", "info ")) for w in wpisy), wpisy
 
 
@@ -417,8 +417,8 @@ def test_instalacja_sprzata_tylko_wlasne_dawne_polecenie(tmp_path: Path, cel: st
     programy = tmp_path / "programy"
     (programy / "bin").mkdir(parents=True)
     (programy / "bin" / "stalwart-cli").symlink_to(cel)
-    (programy / "katalog" / "rejestr").mkdir(parents=True)
-    (programy / "katalog" / "rejestr" / "poczta.json").write_text("{}", encoding="utf-8")
+    (programy / "catalog" / "registry").mkdir(parents=True)
+    (programy / "catalog" / "registry" / "poczta.json").write_text("{}", encoding="utf-8")
     wynik = subprocess.run(
         ["bash", str(POCZTA / "instaluj.sh"), "--sprawdz", "--programy", str(programy)]
         + ["--stalwart", str(tmp_path / "stalwart"), "--dziennik", str(tmp_path / "dziennik.log")],
@@ -433,7 +433,7 @@ def test_instalacja_sprzata_tylko_wlasne_dawne_polecenie(tmp_path: Path, cel: st
     assert "UWAGA: w katalogu programów agenta jest" in wyjscie, wyjscie[-2000:]
     # --sprawdz niczego nie zmienia: ani dowiązania, ani wpisu w katalogu.
     assert (programy / "bin" / "stalwart-cli").is_symlink()
-    assert (programy / "katalog" / "rejestr" / "poczta.json").read_text(encoding="utf-8") == "{}"
+    assert (programy / "catalog" / "registry" / "poczta.json").read_text(encoding="utf-8") == "{}"
 
 
 def test_identyfikator_przyjmuje_none_tylko_dla_pola_nullable() -> None:

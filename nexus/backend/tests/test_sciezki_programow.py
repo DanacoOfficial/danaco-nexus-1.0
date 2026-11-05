@@ -26,10 +26,10 @@ WARTOSCI_SERWERA = KATALOG_PLATFORMY / "kontrole" / "wartosci-ns341156.env"
 
 
 def test_program_agenta_w_katalogu_programow(tmp_path: Path) -> None:
-    assert katalog_programu("node", tmp_path) == tmp_path / "kod/node"
-    assert sciezka_programu("node", "bin", "node", korzen=tmp_path) == tmp_path / "kod/node/bin/node"
-    assert katalog_programu("tika") == PROGRAMY / "serwery/tika"
-    assert katalog_programu("java") == PROGRAMY / "kod/java/jdk-21"
+    assert katalog_programu("node", tmp_path) == tmp_path / "code/node"
+    assert sciezka_programu("node", "bin", "node", korzen=tmp_path) == tmp_path / "code/node/bin/node"
+    assert katalog_programu("tika") == PROGRAMY / "servers/tika"
+    assert katalog_programu("java") == PROGRAMY / "code/java/jdk-21"
 
 
 def test_usluga_nexusa_poza_katalogiem_programow(tmp_path: Path) -> None:
@@ -49,15 +49,29 @@ def test_katalog_nie_zalezy_od_dysku(tmp_path: Path) -> None:
     (tmp_path / "flutter").mkdir()
 
     assert sciezka_programu("flutter", "bin", "cache", "lockfile", korzen=tmp_path) == (
-        tmp_path / "kod/flutter/bin/cache/lockfile"
+        tmp_path / "code/flutter/bin/cache/lockfile"
     )
 
 
 def test_zasoby_w_zasobach_a_nie_w_dziedzinach(tmp_path: Path) -> None:
-    """``grafika/`` i ``web/`` to dziedziny programów, a zasoby są w ``zasoby/``."""
-    assert katalog_programu("grafika", tmp_path) == tmp_path / "zasoby/grafika"
-    assert katalog_programu("web", tmp_path) == tmp_path / "zasoby/web"
+    """``grafika/`` i ``web/`` to dziedziny programów, a zasoby są w ``assets/``."""
+    assert katalog_programu("grafika", tmp_path) == tmp_path / "assets/grafika"
+    assert katalog_programu("web", tmp_path) == tmp_path / "assets/web"
     assert katalog_programu("playwright", tmp_path) == tmp_path / "web/playwright"
+
+
+def test_mowa_w_katalogu_audio_a_modele_w_models() -> None:
+    from nexus.config import Settings
+
+    assert katalog_programu("mowa") == PROGRAMY / "audio/mowa/srodowisko"
+    ustawienia = Settings()
+    assert ustawienia.whisper_python == str(PROGRAMY / "audio/mowa/srodowisko/bin/python")
+    assert ustawienia.whisper_model_dir == PROGRAMY / "models/mowa"
+    assert (ustawienia.code_cli_miejsce_szybkie_pytanie, ustawienia.code_cli_miejsce_tlumacz) == (
+        "nexus/quick-question",
+        "nexus/translator",
+    )
+    assert ustawienia.code_cli_miejsce_kontrola_kont == "nexus/account-checks"
 
 
 @pytest.mark.parametrize("nadpisanie", ["/inne/tika.jar", Path("/inne/tika.jar")])
@@ -69,7 +83,7 @@ def test_ustawienie_wygrywa_z_katalogiem(tmp_path: Path, nadpisanie: str | Path)
 
 def test_puste_ustawienie_nie_nadpisuje(tmp_path: Path) -> None:
     assert (
-        sciezka_programu("tika", "x.jar", nadpisanie="", korzen=tmp_path) == tmp_path / "serwery/tika/x.jar"
+        sciezka_programu("tika", "x.jar", nadpisanie="", korzen=tmp_path) == tmp_path / "servers/tika/x.jar"
     )
 
 
@@ -78,7 +92,7 @@ def test_mapa_ma_sciezki_wzgledne_albo_uslugi() -> None:
     /danaco-nexus/danaco-services."""
     for pozycja, sciezka in UKLAD.items():
         assert not sciezka.startswith("/") or Path(sciezka).is_relative_to(USLUGI), pozycja
-        # Dawna dziedzina „uslugi” w /danaco-nexus/danaco-programs nazywa się teraz „serwery”.
+        # Dawna dziedzina „uslugi” w /danaco-nexus/danaco-programs nazywa się teraz „servers”.
         assert not sciezka.startswith("uslugi/"), pozycja
 
 
@@ -117,10 +131,11 @@ def _skrypty() -> list[Path]:
 
 
 #: Pierwsze katalogi ścieżek w /danaco-nexus/danaco-programs, które wolno podawać wprost: dziedziny, bin/,
-#: modele/ i katalog/ (``/danaco-nexus/danaco-programs`` na ns341156).
+#: models/ i catalog/ (``/danaco-nexus/danaco-programs`` na ns341156).
 KATALOGI_PROGRAMOW = {
-    "3d", "bezpieczenstwo", "bin", "danaco", "dokumenty", "dzwiek", "grafika", "katalog", "kod",
-    "modele", "obraz", "serwery", "web", "wideo", "wtyczki", "zasoby",
+    "3d", "agents", "ai", "applications", "assets", "audio", "bin", "catalog", "code", "content",
+    "devops", "diagnostics", "documents", "graphics", "images", "mail", "models", "security",
+    "servers", "system-tools", "tests", "video", "web",
 }  # fmt: skip
 SCIEZKA_PROGRAMU = re.compile(r"/danaco-nexus/danaco-programs/([A-Za-z0-9_.-]+)")
 

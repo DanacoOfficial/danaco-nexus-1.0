@@ -345,35 +345,35 @@ def test_stan_wielu_gniazd_bez_cudzych_kont(kontekst: ToolContext, usluga: Atrap
 
 
 MASZYNY = {
-    "polecenie": "danaco-srodowisko",
-    "maszyny": {
+    "command": "danaco-vm",
+    "vms": {
         "linux": {
             "system": "Debian 13",
-            "opis": "Debian 13 bez grafiki, z sudo.",
+            "description": "Debian 13 bez grafiki, z sudo.",
             "skill": "maszyna-linux",
-            "gniazda": 2,
-            "uprawnienia": "konto `danaco` w grupie `sudo`, `NOPASSWD: ALL`",
-            "zasoby": {"ram": "16G"},
-            "limity": {
-                "polecenie_maks_s": 7200,
-                "przeslanie_maks_mb": 2048,
-                "wyniki_maks_mb": 2048,
-                "program_maks_mb": 4096,
+            "slots": 2,
+            "permissions": "konto `danaco` w grupie `sudo`, `NOPASSWD: ALL`",
+            "resources": {"ram": "16G"},
+            "limits": {
+                "command_max_s": 7200,
+                "upload_max_mb": 2048,
+                "results_max_mb": 2048,
+                "program_max_mb": 4096,
             },
-            "limity_rol": {
-                "nexus": {"sesja_maks_s": 7200, "bezczynnosc_s": 900},
-                "admin": {"sesja_maks_s": 14400, "bezczynnosc_s": 1800},
+            "role_limits": {
+                "nexus": {"session_max_s": 7200, "idle_s": 900},
+                "agent": {"session_max_s": 14400, "idle_s": 1800},
             },
-            "wzorzec": {
-                "narzedzia": "Notatka administratora o odtworzeniu wzorca.\n| Narzędzie | Stan |\n"
+            "template": {
+                "tools": "Notatka administratora o odtworzeniu wzorca.\n| Narzędzie | Stan |\n"
                 "|---|---|\n| gcc | jest |\n| Go | **brak** |"
             },
         },
         "windows": {
             "system": "Windows 11",
-            "opis": "Windows do .NET.",
+            "description": "Windows do .NET.",
             "skill": "maszyna-windows",
-            "gniazda": 2,
+            "slots": 2,
         },
     },
 }

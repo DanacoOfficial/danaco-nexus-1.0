@@ -50,19 +50,21 @@ WZORZEC_ZA = set("<*${[…")
 #: Ścieżki w skillach, które celowo nie istnieją — przykład komunikatu błędu albo miejsce, którego
 #: program nie może założyć. Każda z uzasadnieniem; lista ma być krótka.
 CELOWO_NIEISTNIEJACE = {
-    "/danaco-nexus/danaco-programs/grafika/fontforge/program/app/usr/skrypt.py": "fontforge: komunikat błędu",
+    "/danaco-nexus/danaco-programs/graphics/fontforge/program/app/usr/skrypt.py": (
+        "fontforge: komunikat błędu"
+    ),
     f"{PROGRAMY}/serwery/pocketbase/program/pb_data": "pocketbase: komunikat braku uprawnień",
     f"{PROGRAMY}/serwery/meshcentral/srodowisko/meshcentral-backups": "meshcentral: komunikat EACCES",
     f"{PROGRAMY}/zasoby/sceny-mockupow/sceny/nieistniejaca-scena.py": "blenderproc: przykład błędu",
     f"{PROGRAMY}/modele/obraz/flux2-klein-4b-diffusers": "python-obrazy: opis usuniętego katalogu",
     f"{PROGRAMY}/modele/audio/deepfilternet/": "deepfilternet: pułapka pustego katalogu wag",
-    f"{PROGRAMY}/kod/rust/cargo/advisory-db..lock": "cargo-audit: nazwa blokady z komunikatu",
+    f"{PROGRAMY}/code/rust/cargo/advisory-db..lock": "cargo-audit: nazwa blokady z komunikatu",
     f"{PROGRAMY}/bin/piper": "piper: ostrzeżenie, że nakładki w bin nie ma (program jest w PATH)",
     f"{PROGRAMY}/rabbit/enabled_plugins": "rabbitmq-plugins: przykład błędu zapisu poza katalogiem projektu",
     f"{PROGRAMY}/serwery/postgresql/usr/include/postgresql": "pg-config: oczekiwany brak nagłówków",
     f"{PROGRAMY}/serwery/postgresql/usr/include/postgresql/18/server": "pg-config: oczekiwany brak nagłówków",
-    f"{PROGRAMY}/zasoby/media/instrumenty/brak.sf2": "fluidsynth: przykład brakującego banku dźwięków",
-    f"{PROGRAMY}/zasoby/web/ikony/svgl/plik.svg": "logo-marki: nazwa pliku do wypełnienia",
+    f"{PROGRAMY}/assets/media/instrumenty/brak.sf2": "fluidsynth: przykład brakującego banku dźwięków",
+    f"{PROGRAMY}/assets/web/ikony/svgl/plik.svg": "logo-marki: nazwa pliku do wypełnienia",
 }
 #: Opisy przeprowadzki katalogów (zakończonej 28.09.2026) — skill opisuje obecny serwer.
 PRZEPROWADZKA = re.compile(
@@ -117,7 +119,7 @@ def test_kazdy_program_ma_skill() -> None:
     )
     assert not bez, (
         f"{len(bez)} programów bez skilla: {', '.join(bez)} — napisz skill (zlecenie autorów skilli) "
-        "albo dopisz polecenie do wiersza istniejącego skilla w katalog/skille/lista.tsv i przebuduj indeks"
+        "albo dopisz polecenie do wiersza istniejącego skilla w catalog/skills/lista.tsv i przebuduj indeks"
     )
 
 
@@ -135,8 +137,8 @@ def test_indeks_skilli_spojny_z_katalogiem() -> None:
     bez_dziedziny = sorted(paczka for paczka, wpis in skille.items() if not wpis.get("dziedzina"))
     assert not (bez_paczki or bez_wpisu or bez_dziedziny), (
         f"indeks.json niespójny z katalogiem — paczki bez SKILL.md: {bez_paczki}, polecenia bez paczki: "
-        f"{bez_wpisu}, paczki bez dziedziny: {bez_dziedziny}; przebudowa: flock katalog/.blokada-rejestru "
-        "python3 …/przebudowa-katalogu-programow/docs/wznowienie-2026-10-10/odswiez-indeks-skilli.py"
+        f"{bez_wpisu}, paczki bez dziedziny: {bez_dziedziny}; przebudowa: flock catalog/.blokada-rejestru "
+        "python3 …/programs-catalog-rebuild/docs/wznowienie-2026-10-10/odswiez-indeks-skilli.py"
     )
 
 
@@ -276,7 +278,7 @@ def test_jconsole_dziala_przez_nakladke_i_jdk_jest_narzedziem_agenta() -> None:
     """Program jconsole naprawdę działa na wirtualnym ekranie, także dla agenta.
 
     Próba czeka na prawdziwe okno (``xdotool search``), nie na ``-version``; nakładka zakłada ekran
-    sama. JDK 21 agenta to osobna instalacja w /danaco-nexus/danaco-programs/kod/java/jdk-21 (katalog, nie
+    sama. JDK 21 agenta to osobna instalacja w /danaco-nexus/danaco-programs/code/java/jdk-21 (katalog, nie
     dowiązanie do JDK usług w /danaco-nexus/danaco-services), więc nie jest usługą Nexusa.
     """
     wpis = next(w for w in _wpisy_rejestru() if w["polecenie"] == "jconsole")
@@ -308,7 +310,7 @@ def test_piaskownica_run_program_ma_jdk_tylko_do_odczytu(harness: ToolHarness) -
         "java -version 2>&1 | head -1; javac -version 2>&1; "
         "echo JAVA=$(command -v java) JAVA_HOME=$JAVA_HOME; "
         "[ -e /danaco-nexus/danaco-services ] && echo WIDAC-USLUGI; "
-        "touch /danaco-nexus/danaco-programs/kod/java/jdk-21/proba 2>/dev/null && echo ZAPIS-W-JDK; "
+        "touch /danaco-nexus/danaco-programs/code/java/jdk-21/proba 2>/dev/null && echo ZAPIS-W-JDK; "
         "timeout -k 2 40 xvfb-run -a sh -c '"
         "jconsole >/dev/null 2>&1 & p=$!; ok=1; "
         "for i in $(seq 1 60); do "

@@ -5,7 +5,7 @@ zaznaczonym tekście ma wrócić od razu i nie zostawiać śladu w historii rozm
 
 Model dostaje wyłącznie tekst: nie ma narzędzi, sieci, powłoki ani dostępu do plików,
 a sesja CLI nie jest zapisywana. Program, instrukcja, model i argumenty pochodzą z miejsca Code CLI
-``nexus/szybkie-pytanie`` (``nexus.miejsce_code_cli``). Treść od gościa jest zawsze opisana jako dane,
+``nexus/quick-question`` (``nexus.miejsce_code_cli``). Treść od gościa jest zawsze opisana jako dane,
 nigdy jako polecenie. Uruchamianie procesu można podmienić w testach.
 """
 

@@ -192,7 +192,7 @@ NPMRC_LOGOWANIE = re.compile(r"_auth(?:token)?\s*=|_password\s*=|:username\s*=",
 SEKRETY_GLEBOKOSC = 6
 SEKRETY_POMIJANE = frozenset({"node_modules", ".git", "__pycache__", "site-packages", "dist-packages"})
 #: Katalogi pierwszego poziomu łańcucha bez sekretów do zasłonięcia (patrz wyżej).
-SEKRETY_POMIJANE_KORZEN = frozenset({"zasoby", "modele"})
+SEKRETY_POMIJANE_KORZEN = frozenset({"assets", "models"})
 SEKRETY_WAZNOSC_S = 600.0
 # Katalog z konfiguracją DNS systemd-resolved (``/etc/resolv.conf`` prowadzi do niego).
 DNS_RUNTIME = Path("/run/systemd/resolve")
@@ -256,7 +256,8 @@ DO_ZAPISU = {
 }
 #: Zależności budów → podkatalog pamięci budów (``srodowisko_programow(pamiec=…)``), a bez niej
 #: katalogu domowego. Ustawiane zawsze: bez zmiennej nakładka podstawia katalog wspólny, w
-#: piaskownicy tylko do odczytu (``zasoby/pnpm/store``, ``/danaco-nexus/danaco-cache/npm``,
+#: piaskownicy tylko do odczytu (``/danaco-nexus/danaco-cache/packages/pnpm``,
+#: ``/danaco-nexus/danaco-cache/npm``,
 #: ``/danaco-nexus/danaco-cache/gradle``). Tectonic przy każdym uruchomieniu zakłada plik blokady
 #: w pamięci pakietów TeX, więc wspólna ``/danaco-nexus/danaco-cache/tectonic`` tylko do odczytu
 #: kończyła kompilację błędem „Read-only file system”.

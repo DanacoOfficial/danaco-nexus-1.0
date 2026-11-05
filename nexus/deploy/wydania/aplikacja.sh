@@ -128,7 +128,7 @@ zbuduj_aplikacji() {
     # przypięta wersja nie aktualizuje się sama, więc bez tego kroku dziura zostałaby na stałe.
     # Aktualizacja zależności: `uv lock --upgrade-package <pakiet>` w osobnym commicie.
     (cd backend && "$UV" lock --check) >>"$DZIENNIK" 2>&1
-    OSV="$(command -v osv-scanner || echo /danaco-nexus/danaco-programs/bezpieczenstwo/osv-scanner)"
+    OSV="$(command -v osv-scanner || echo /danaco-nexus/danaco-programs/security/osv-scanner)"
     if [ -x "$OSV" ]; then
       # Blokady Pythona i npm (interfejs, pulpit, rozszerzenie, Android). Wyjątek dla podatności bez
       # wersji naprawionej stoi w osv-scanner.toml obok blokady, z terminem i powodem.
@@ -162,7 +162,7 @@ zbuduj_aplikacji() {
     powiedz "--- shellcheck ---"
     # Wszystkie śledzone *.sh i skrypty bez rozszerzenia instalowane jako polecenia serwera.
     # Kontrola wydania na serwerze jest jedynym sprawdzeniem przed wydaniem — GitHub nie uruchamia testów.
-    SHELLCHECK="$(command -v shellcheck || echo /danaco-nexus/danaco-programs/kod/narzedzia/shellcheck/shellcheck)"
+    SHELLCHECK="$(command -v shellcheck || echo /danaco-nexus/danaco-programs/code/narzedzia/shellcheck/shellcheck)"
     if [ -x "$SHELLCHECK" ] && git rev-parse --git-dir >/dev/null 2>&1; then
       git ls-files -z '*.sh' | xargs -0 -r -P 8 -n 40 "$SHELLCHECK" -x >>"$DZIENNIK" 2>&1
       "$SHELLCHECK" -x deploy/poczta/danaco-mail-cert deploy/poczta/danaco-poczta-sondy >>"$DZIENNIK" 2>&1
@@ -457,7 +457,7 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
           git log --format=%B "$BAZA_ZMIAN..HEAD" | grep '^Zgoda-wlasciciela: strona-produktu$' >/dev/null; then
           ZGODA_STRONY=1
         fi
-        if (cd frontend && NODE_PATH="${NODE_PATH:-/danaco-nexus/danaco-programs/kod/node/lib/node_modules}" \
+        if (cd frontend && NODE_PATH="${NODE_PATH:-/danaco-nexus/danaco-programs/code/node/lib/node_modules}" \
           PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH_WZORCA:-/danaco-nexus/danaco-programs/web/playwright}" \
           node scripts/wzorzec-strony.mjs porownaj --dist dist) 2>&1 | tee -a "$DZIENNIK" >&2; then
           powiedz "wygląd strony produktu zgodny ze wzorcem"

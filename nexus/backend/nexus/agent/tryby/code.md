@@ -15,8 +15,8 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
 - W `PATH` jest `/danaco-nexus/danaco-programs/bin`: kilkaset programów gotowych do użycia — kompilatory
   i środowiska (Node, Bun, Deno, Python, Go, Rust, Java, Flutter), formatery i lintery,
   przeglądarki do testów, audyt stron, narzędzia obrazu, dźwięku, wideo, PDF i druku.
-- Spis z opisem, do czego służy każdy program: `/danaco-nexus/danaco-programs/INDEKS.md`. Przejrzyj go
-  (`grep -i <temat> /danaco-nexus/danaco-programs/INDEKS.md`), zanim powiesz, że czegoś nie ma, i zanim
+- Spis z opisem, do czego służy każdy program: `/danaco-nexus/danaco-programs/INDEX.md`. Przejrzyj go
+  (`grep -i <temat> /danaco-nexus/danaco-programs/INDEX.md`), zanim powiesz, że czegoś nie ma, i zanim
   zaczniesz instalować odpowiednik z sieci.
 - `/danaco-nexus/danaco-programs` jest tylko do odczytu: programy stamtąd uruchamiasz, a wyniki zapisujesz
   w katalogu projektu.

@@ -47,7 +47,7 @@ def programy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 @pytest.fixture
 def rejestr(tmp_path: Path, programy: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    katalog = tmp_path / "katalog" / "rejestr"
+    katalog = tmp_path / "catalog" / "registry"
     katalog.mkdir(parents=True)
     lilypond = programy / "bin" / "lilypond"
     lilypond.symlink_to(_program(programy / "dzwiek" / "lilypond" / "program" / "lilypond"))
@@ -57,29 +57,44 @@ def rejestr(tmp_path: Path, programy: Path, monkeypatch: pytest.MonkeyPatch) -> 
     program = _program(tmp_path / "program")
     wpisy = [
         {
-            "polecenie": "lilypond",
-            "sciezka": str(lilypond),
-            "dzial": "dzwiek",
-            "krotki_opis": "Składa nuty z zapisu tekstowego do PDF i MIDI.",
-            "do_czego": "LilyPond: skład nut do PDF z zapisu tekstowego (.ly).",
-            "wywolanie": "lilypond -o nuty nuty.ly",
+            "command": "lilypond",
+            "path": str(lilypond),
+            "category": "dzwiek",
+            "short_description": "Składa nuty z zapisu tekstowego do PDF i MIDI.",
+            "purpose": "LilyPond: skład nut do PDF z zapisu tekstowego (.ly).",
+            "invocation": "lilypond -o nuty nuty.ly",
         },
         {
-            "polecenie": "pandoc",
-            "sciezka": str(pandoc),
-            "dzial": "dokumenty",
-            "do_czego": "Konwertuje dokumenty.",
+            "command": "pandoc",
+            "path": str(pandoc),
+            "category": "dokumenty",
+            "purpose": "Konwertuje dokumenty.",
         },
-        {"polecenie": "psql", "sciezka": str(psql), "dzial": "dane", "krotki_opis": "Konsola SQL."},
-        {"polecenie": "tar", "sciezka": str(systemowy), "dzial": "devops", "krotki_opis": "Pakuje archiwa."},
-        {"polecenie": "systemctl", "sciezka": str(program), "dzial": "devops", "krotki_opis": "Usługi."},
-        {"polecenie": "claude", "sciezka": str(program), "dzial": "ai", "krotki_opis": "Silnik agenta."},
-        {"polecenie": "stalwart", "sciezka": str(program), "dzial": "devops", "krotki_opis": "Poczta."},
-        {"polecenie": "stalwart-cli", "sciezka": str(program), "dzial": "devops", "krotki_opis": "Poczta."},
-        {"polecenie": "usuniety", "sciezka": str(tmp_path / "nie-ma"), "dzial": "dzwiek", "krotki_opis": "x"},
+        {"command": "psql", "path": str(psql), "category": "dane", "short_description": "Konsola SQL."},
+        {
+            "command": "tar",
+            "path": str(systemowy),
+            "category": "devops",
+            "short_description": "Pakuje archiwa.",
+        },
+        {"command": "systemctl", "path": str(program), "category": "devops", "short_description": "Usługi."},
+        {"command": "claude", "path": str(program), "category": "ai", "short_description": "Silnik agenta."},
+        {"command": "stalwart", "path": str(program), "category": "devops", "short_description": "Poczta."},
+        {
+            "command": "stalwart-cli",
+            "path": str(program),
+            "category": "devops",
+            "short_description": "Poczta.",
+        },
+        {
+            "command": "usuniety",
+            "path": str(tmp_path / "nie-ma"),
+            "category": "dzwiek",
+            "short_description": "x",
+        },
     ]
-    (katalog / "rozne.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
-    (katalog.parent / "dzialy.json").write_text(
+    (katalog / "rozne.json").write_text(json.dumps({"tools": wpisy}), encoding="utf-8")
+    (katalog.parent / "categories.json").write_text(
         json.dumps(
             {
                 "dzwiek": "Audio i muzyka: nuty, lektor.",
@@ -98,7 +113,7 @@ def rejestr(tmp_path: Path, programy: Path, monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_dziedziny_z_katalogu_z_opisem_i_liczba(rejestr: Path) -> None:
     dziedziny = programy_serwera.dziedziny()
-    # Kolejność z dzialy.json; dziedziny bez programu, który run_program uruchomi (ai: tylko silnik,
+    # Kolejność z categories.json; dziedziny bez programu, który run_program uruchomi (ai: tylko silnik,
     # mobilne: pusta), nie ma; obsługa serwera i poczty się nie liczą.
     assert list(dziedziny) == ["dzwiek", "dokumenty", "dane", "devops"]
     assert dziedziny["dzwiek"] == ("Audio i muzyka: nuty, lektor.", 1)
@@ -120,12 +135,12 @@ def test_instrukcja_serwera_narzedzi_ma_wszystkie_dziedziny_bez_programow(rejest
 def test_otwarta_dziedzina_daje_wszystkie_programy_z_krotkim_opisem(rejestr: Path, programy: Path) -> None:
     wpisy = json.loads((rejestr / "rozne.json").read_text(encoding="utf-8"))
     for numer in range(30):
-        wpisy["narzedzia"].append(
+        wpisy["tools"].append(
             {
-                "polecenie": f"efekt-{numer:02d}",
-                "sciezka": str(_program(programy / "dzwiek" / f"efekt-{numer}")),
-                "dzial": "dzwiek",
-                "krotki_opis": f"Efekt numer {numer}.",
+                "command": f"efekt-{numer:02d}",
+                "path": str(_program(programy / "dzwiek" / f"efekt-{numer}")),
+                "category": "dzwiek",
+                "short_description": f"Efekt numer {numer}.",
             }
         )
     (rejestr / "rozne.json").write_text(json.dumps(wpisy), encoding="utf-8")
@@ -173,7 +188,7 @@ def test_ukryty_skill_nie_przecieka_przez_bledne_mapowanie(
     wpisy = json.loads((rejestr / "rozne.json").read_text(encoding="utf-8"))
     for nazwa in ("node", "wget"):
         sciezka = _program(programy / "kod" / nazwa / "program" / nazwa)
-        wpisy["narzedzia"].append({"polecenie": nazwa, "sciezka": str(sciezka), "dzial": "kod"})
+        wpisy["tools"].append({"command": nazwa, "path": str(sciezka), "category": "kod"})
     (rejestr / "rozne.json").write_text(json.dumps(wpisy), encoding="utf-8")
 
     instrukcje = programy_serwera.skille()
@@ -196,10 +211,15 @@ def test_uslugi_nexusa_nie_sa_programami_agenta(
     dowiazanie = programy / "bin" / "pg_dump"
     dowiazanie.symlink_to(postgres)
     wpisy = [
-        {"polecenie": "postgres-nexusa", "sciezka": str(postgres), "dzial": "dane", "krotki_opis": "Baza."},
-        {"polecenie": "pg_dump", "sciezka": str(dowiazanie), "dzial": "dane", "krotki_opis": "Zrzut."},
+        {
+            "command": "postgres-nexusa",
+            "path": str(postgres),
+            "category": "dane",
+            "short_description": "Baza.",
+        },
+        {"command": "pg_dump", "path": str(dowiazanie), "category": "dane", "short_description": "Zrzut."},
     ]
-    (rejestr / "uslugi.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
+    (rejestr / "uslugi.json").write_text(json.dumps({"tools": wpisy}), encoding="utf-8")
     monkeypatch.setattr(programy_serwera, "USLUGI", uslugi)
 
     assert programy_serwera.usluga_nexusa(postgres) and programy_serwera.usluga_nexusa(dowiazanie)
@@ -222,8 +242,8 @@ def test_wykazy_nie_wymieniaja_obcych_silnikow(
     dziedziny — test tożsamości zabrania nazw silników w tym, co czyta agent. Z nazwą zastępczą model
     zna go pod nią, z opisem bez nazwy silnika."""
     obraz = _program(programy / "ai" / OBCY / "program" / OBCY)
-    wpisy = [{"polecenie": OBCY, "sciezka": str(obraz), "dzial": "ai", "krotki_opis": "Gemini 2.5."}]
-    (rejestr / "obce.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
+    wpisy = [{"command": OBCY, "path": str(obraz), "category": "ai", "short_description": "Gemini 2.5."}]
+    (rejestr / "obce.json").write_text(json.dumps({"tools": wpisy}), encoding="utf-8")
     assert programy_serwera.ZASTEPCZE == {}
     assert "ai" not in programy_serwera.dziedziny()
     assert "gemini" not in programy_serwera.dziedziny_dla_instrukcji().lower()
@@ -254,13 +274,13 @@ def test_nazwa_zastepcza_prowadzi_do_programu_i_instrukcji(
     monkeypatch.setattr(programy_serwera, "ZASTEPCZE", {OBCY: ZASTEPCZY})
     obraz = _program(programy / "obraz" / OBCY / "program" / OBCY)
     wpis = {
-        "polecenie": OBCY,
-        "sciezka": str(obraz),
-        "dzial": "obraz",
-        "do_czego": "Gemini 2.5.",
-        "wywolanie": f"{OBCY} edytuj a.jpg -o wynik",
+        "command": OBCY,
+        "path": str(obraz),
+        "category": "obraz",
+        "purpose": "Gemini 2.5.",
+        "invocation": f"{OBCY} edytuj a.jpg -o wynik",
     }
-    (rejestr / "obce.json").write_text(json.dumps({"narzedzia": [wpis]}), encoding="utf-8")
+    (rejestr / "obce.json").write_text(json.dumps({"tools": [wpis]}), encoding="utf-8")
     [widoczny] = [w for w in programy_serwera.wpisy_katalogu() if w.get("prawdziwe")]
     assert widoczny["polecenie"] == "api-testowe" and widoczny["prawdziwe"] == OBCY
     assert widoczny["sciezka"] == str(obraz)
@@ -289,12 +309,12 @@ def test_klucz_polecenia_laczy_zapisy_rejestru_listy_i_katalogow() -> None:
 def test_aliasy_prowadza_do_programu(rejestr: Path, programy: Path) -> None:
     wpisy = json.loads((rejestr / "rozne.json").read_text(encoding="utf-8"))
     sciezka = _program(programy / "kod" / "python" / "python3")
-    wpisy["narzedzia"].append(
+    wpisy["tools"].append(
         {
-            "polecenie": "python3",
-            "sciezka": str(sciezka),
-            "dzial": "kod",
-            "aliasy": ["python3.13", "claude-py"],
+            "command": "python3",
+            "path": str(sciezka),
+            "category": "kod",
+            "aliases": ["python3.13", "claude-py"],
         }
     )
     (rejestr / "rozne.json").write_text(json.dumps(wpisy), encoding="utf-8")
@@ -308,12 +328,12 @@ def test_program_dopisany_do_katalogu_jest_w_dziedzinie_od_razu(rejestr: Path, p
     (rejestr / "nowe.json").write_text(
         json.dumps(
             {
-                "dzial": "mobilne",
-                "narzedzia": [
+                "category": "mobilne",
+                "tools": [
                     {
-                        "polecenie": "nowy-program",
-                        "sciezka": str(program),
-                        "krotki_opis": "Program sprzed chwili.",
+                        "command": "nowy-program",
+                        "path": str(program),
+                        "short_description": "Program sprzed chwili.",
                     }
                 ],
             }
@@ -357,7 +377,7 @@ def test_brak_katalogu_serwera_nie_wywraca_instrukcji_ani_diagnostyki(
     not programy_serwera.REJESTR.is_dir(), reason="katalog programów serwera tylko na serwerze"
 )
 def test_prawdziwy_katalog_wszystkie_dziedziny_na_starcie_bez_programow() -> None:
-    """Wszystkie dziedziny z dzialy.json (dziś 15) z opisem; instrukcja systemowa bez wykazu i mała."""
+    """Wszystkie dziedziny z categories.json (dziś 15) z opisem; instrukcja systemowa bez wykazu i mała."""
     opisy = programy_serwera.opisy_dzialow()
     dziedziny = programy_serwera.dziedziny()
     assert set(dziedziny) == set(opisy), "każda dziedzina katalogu ma programy dla agenta"
@@ -418,10 +438,10 @@ def test_serwer_mcp_nie_wystawia_i_nie_wykonuje_ukrytych(
 
 def test_bledny_wpis_katalogu_nie_zatrzymuje_wykazu(rejestr: Path) -> None:
     (rejestr / "zly-wpis.json").write_text(
-        json.dumps({"narzedzia": ["napis", {"polecenie": ["lista"], "sciezka": 5}]}), encoding="utf-8"
+        json.dumps({"tools": ["napis", {"command": ["lista"], "path": 5}]}), encoding="utf-8"
     )
-    (rejestr / "zle-pole.json").write_text(json.dumps({"narzedzia": {"polecenie": "x"}}), encoding="utf-8")
-    (rejestr / "uciety.json").write_text('{"narzedzia": [', encoding="utf-8")
+    (rejestr / "zle-pole.json").write_text(json.dumps({"tools": {"command": "x"}}), encoding="utf-8")
+    (rejestr / "uciety.json").write_text('{"tools": [', encoding="utf-8")
     assert programy_serwera.liczba_programow() == 4
     assert "Dziedziny (4, razem 4 programów):" in programy_serwera.dziedziny_dla_instrukcji()
 

@@ -112,9 +112,9 @@ PAMIEC="${NEXUS_PAMIEC:-$PROJEKT/.cache}"
 # Katalogi programów jak w backend/nexus/sciezki_programow.py: programy agenta w $PROGRAMY,
 # usługi samego Nexusa w /danaco-nexus/danaco-services.
 USLUGI=/danaco-nexus/danaco-services
-PYTHON="$PROGRAMY/kod/python/interpretery/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12"
+PYTHON="$PROGRAMY/code/python/interpretery/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12"
 UV="$PROGRAMY/bin/uv"
-NODE_BIN="$PROGRAMY/kod/node/bin"
+NODE_BIN="$PROGRAMY/code/node/bin"
 POSTGRESQL="$USLUGI/postgresql"
 PG_BIN="$POSTGRESQL/usr/lib/postgresql/18/bin"
 PG_LIB="$POSTGRESQL/usr/lib/x86_64-linux-gnu"

@@ -131,8 +131,8 @@ Interfejs: podgląd przed/po z suwakiem (mysz, dotyk, strzałki), historia wynik
     tłumaczenie w tym samym miejscu (`insert_htmlbox`: wielkość, kolor, pogrubienie bloku;
     ramka poszerzana do wolnego miejsca, a zbyt długi tekst zmniejszany),
   - TXT/MD – akapity.
-- Tłumaczy Claude przez Claude Code CLI z miejsca `nexus/tlumacz` (program, model, instrukcja
-  i argumenty z `danaco-code-cli command nexus/tlumacz`; tłumacz dopisuje tylko `--json-schema`),
+- Tłumaczy Claude przez Claude Code CLI z miejsca `nexus/translator` (program, model, instrukcja
+  i argumenty z `danaco-code-cli command nexus/translator`; tłumacz dopisuje tylko `--json-schema`),
   partiami do 6000 znaków, bez duplikatów; przy niezgodnej liczbie segmentów partia jest powtarzana
   pojedynczo. Treść dokumentu to dane – instrukcja miejsca zabrania wykonywania poleceń z niej.
 
@@ -163,7 +163,7 @@ Co robi montaż:
 | czytelność napisu | rozmyty cień pod literami + przyciemnienie dobrane do jasności kadru |
 | przejście | `xfade` — 26 przejść wbudowanych i 21 własnych z `media-zasoby/przejscia/xfade-danaco` |
 | lektor | zdanie ujęcia czytane silnikiem rozmowy głosowej (Piper), wstawione `adelay` od początku tego ujęcia |
-| podkład | plik z `media-zasoby/muzyka` zapętlony `-stream_loop` na długość filmu, z wyciszeniem; pod lektorem schodzi do 35% |
+| podkład | plik z `assets/media/muzyka` zapętlony `-stream_loop` na długość filmu, z wyciszeniem; pod lektorem schodzi do 35% |
 
 Podkładu nie wybiera użytkownik: wskazuje nastrój (firmowy, energiczny, spokojny, kinowy,
 sygnał), a utwór dobiera agent z biblioteki serwera przez `asset_library` i mówi, co wybrał.
@@ -176,7 +176,7 @@ zmiksowanie ścieżek niczego by nie dowiodło.
 ### Spot i intro dźwiękowe
 
 Agent składa sam dźwięk programami serwera (dawne narzędzie `audio_compose` usunięto): kwestie
-lektora po kolei z przerwami między zdaniami, podkład z `media-zasoby/muzyka` wchodzący
+lektora po kolei z przerwami między zdaniami, podkład z `assets/media/muzyka` wchodzący
 przed pierwszym zdaniem, schodzący pod głos i wybrzmiewający po ostatnim. Bez kwestii
 oddaje sam podkład przycięty do zadanej długości — na tło pod czyjeś nagranie. Wynik to
 MP3 192 kb/s. Interfejsu nie ma: narzędzie wywołuje agent z rozmowy.
@@ -205,7 +205,7 @@ Blok `# --- moduł tworczy ---` w `Settings` i `.env.example`:
 | `NEXUS_TWORCZY_REMBG_BIN` | `/danaco-nexus/danaco-programs/bin/rembg` |
 | `NEXUS_TWORCZY_REMBG_MODEL` | puste (model domyślny rembg: bria-rmbg) |
 | `NEXUS_TWORCZY_REMBG_FAST_MODEL` | `isnet-general-use` |
-| `NEXUS_TWORCZY_TRANSLATE_TIMEOUT_S` | `300` (gdy miejsce `nexus/tlumacz` nie ustawia limitu czasu) |
+| `NEXUS_TWORCZY_TRANSLATE_TIMEOUT_S` | `300` (gdy miejsce `nexus/translator` nie ustawia limitu czasu) |
 | `NEXUS_TWORCZY_TRANSLATE_BATCH_CHARS` | `6000` |
 
 Nowa zależność: `python-pptx`. Moduł nie wymaga żadnych poświadczeń poza tokenem Claude,

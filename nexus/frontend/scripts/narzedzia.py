@@ -9,7 +9,7 @@ i przykład użycia są tu, bo rejestr ich nie zna.
 Uruchamiane razem z `zasoby.py` przed `dev`, `build` i `test`.
 
 Liczba programów serwera na stronie (`LICZBA_PROGRAMOW`) to hasło „ponad 1200” (decyzja właściciela
-10.10.2026), nie liczba z rejestru; rejestr (`/danaco-nexus/danaco-programs/katalog/rejestr`) daje liczbę
+10.10.2026), nie liczba z rejestru; rejestr (`/danaco-nexus/danaco-programs/catalog/registry`) daje liczbę
 dziedzin, a gdy ma mniej programów niż hasło, skrypt to zgłasza. Bez rejestru budowa staje
 (NEXUS_REJESTR_PROGRAMOW wskazuje inny).
 """
@@ -536,23 +536,23 @@ HASLO_LICZBY_PROGRAMOW = 1200
 
 def rejestr_programow() -> Path:
     """Rejestr programów serwera; inny katalog wskazuje ``NEXUS_REJESTR_PROGRAMOW``."""
-    return Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/rejestr"))
+    return Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/catalog/registry"))
 
 
 def liczba_wpisow_rejestru(rejestr: Path) -> int:
-    """Liczba wpisów ``narzedzia`` we wszystkich plikach ``*.json`` rejestru (nie poleceń z ``bin/``)."""
+    """Liczba wpisów ``tools`` we wszystkich plikach ``*.json`` rejestru (nie poleceń z ``bin/``)."""
     pliki = sorted(rejestr.glob("*.json")) if rejestr.is_dir() else []
     if not pliki:
         raise FileNotFoundError(f"brak rejestru programów serwera ({rejestr})")
-    return sum(len(json.loads(plik.read_text(encoding="utf-8"))["narzedzia"]) for plik in pliki)
+    return sum(len(json.loads(plik.read_text(encoding="utf-8"))["tools"]) for plik in pliki)
 
 
 def liczba_dziedzin_rejestru(rejestr: Path) -> int:
-    """Liczba dziedzin rejestru: różne wartości pola ``dzial`` w plikach ``*.json``."""
+    """Liczba dziedzin rejestru: różne wartości pola ``category`` w plikach ``*.json``."""
     pliki = sorted(rejestr.glob("*.json")) if rejestr.is_dir() else []
     if not pliki:
         raise FileNotFoundError(f"brak rejestru programów serwera ({rejestr})")
-    return len({json.loads(plik.read_text(encoding="utf-8"))["dzial"] for plik in pliki})
+    return len({json.loads(plik.read_text(encoding="utf-8"))["category"] for plik in pliki})
 
 
 def liczba_programow_na_stronie(na_serwerze: int) -> int:

@@ -204,14 +204,14 @@ def test_spis_bibliotek_liczy_z_dysku_i_nie_wybiera_za_model(tmp_path: Path) -> 
     from nexus.biblioteki_serwera import wykaz_bibliotek
 
     assert wykaz_bibliotek(tmp_path) == ""
-    # Zasoby w /danaco-nexus/danaco-programs/zasoby (backend/nexus/sciezki_programow.py).
-    kolekcja = tmp_path / "zasoby" / "web" / "kolekcja" / "szablony"
+    # Zasoby w /danaco-nexus/danaco-programs/assets (backend/nexus/sciezki_programow.py).
+    kolekcja = tmp_path / "assets" / "web" / "kolekcja" / "szablony"
     for nazwa in ("a", "b"):
         (kolekcja / nazwa).mkdir(parents=True)
         (kolekcja / nazwa / "meta.json").write_text("{}", encoding="utf-8")
     (kolekcja / "a" / "witryna").mkdir()
-    (tmp_path / "zasoby" / "grafika").mkdir()
-    (tmp_path / "zasoby" / "grafika" / "manifest.json").write_text(
+    (tmp_path / "assets" / "grafika").mkdir()
+    (tmp_path / "assets" / "grafika" / "manifest.json").write_text(
         json.dumps({"liczba_pozycji": 3, "suma_plikow": 12345}), encoding="utf-8"
     )
     tekst = wykaz_bibliotek(tmp_path)

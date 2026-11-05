@@ -52,7 +52,7 @@ TRESC = (
 _WZOR_TWARZY = re.compile(
     r"(?:^|[\s/;&|('\"=])(?:danaco-twarze|python-twarze|python-awatar-[\w-]+|awatar-[\w-]+)(?![\w.-])"
     r"|/srodowiska/(?:twarze|awatar-)"
-    r"|/danaco-nexus/danaco-programs/(?:obraz/twarze/|wideo/awatary/)"
+    r"|/danaco-nexus/danaco-programs/(?:images/twarze/|video/awatary/)"
     r"|python \((?:twarze|awatar-)"
 )
 

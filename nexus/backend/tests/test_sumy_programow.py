@@ -63,17 +63,33 @@ def test_wpisz_sprawdz_i_braki(tmp_path: Path) -> None:
     assert wynik.returncode == 1 and "narzedzie:" in wynik.stdout and "sdk:" in wynik.stdout
 
 
+def _server_layout(rejestr: Path) -> Path:
+    """Kopia rejestru z fixture w układzie plików serwera (``catalog/registry``: ``tools``, ``command``,
+    ``path``, ``category``) — tak czyta go Nexus; skrypt Operatora pracuje na układzie fixture."""
+    kopia = rejestr.parent / "registry"
+    kopia.mkdir(exist_ok=True)
+    pola = {"polecenie": "command", "sciezka": "path", "kategoria": "category"}
+    for plik in rejestr.glob("*.json"):
+        dane = json.loads(plik.read_text(encoding="utf-8"))
+        wpisy = [
+            {pola.get(klucz, klucz): wartosc for klucz, wartosc in wpis.items()} for wpis in dane["narzedzia"]
+        ]
+        tresc = json.dumps({"category": dane["dzial"], "tools": wpisy})
+        (kopia / plik.name).write_text(tresc, encoding="utf-8")
+    return kopia
+
+
 def test_kontrola_doctor_wykrywa_zmiane_pliku(tmp_path: Path) -> None:
     rejestr, program, _ = _katalog(tmp_path)
-    przed = sumy_programow.sprawdz(Settings(), rejestr=rejestr)
+    przed = sumy_programow.sprawdz(Settings(), rejestr=_server_layout(rejestr))
     assert przed.ok and przed.ostrzezenie and "z sumą 0 z 2" in przed.detail
 
     assert _skrypt(rejestr, "wpisz").returncode == 0
-    zgodne = sumy_programow.sprawdz(Settings(), rejestr=rejestr)
+    zgodne = sumy_programow.sprawdz(Settings(), rejestr=_server_layout(rejestr))
     assert zgodne.ok and not zgodne.ostrzezenie and "katalogi: 1" in zgodne.detail
 
     program.write_text("#!/bin/sh\necho podmieniony\n", encoding="utf-8")
-    po = sumy_programow.sprawdz(Settings(), rejestr=rejestr)
+    po = sumy_programow.sprawdz(Settings(), rejestr=_server_layout(rejestr))
     assert not po.ok and "narzedzie" in po.detail
 
 

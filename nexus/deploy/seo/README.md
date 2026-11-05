@@ -80,7 +80,7 @@ Prerender powstaje w dwóch miejscach:
    serwer czyta go przed `<static>/prerender`, ale tylko gdy powstał z powłoki bieżącego wydania
    (plik `.odcisk-powloki`) – pliki odwołują się do skryptów z odciskiem w nazwie. Wydanie niesie
    środowisko skryptu w `zrodla/frontend` (`dist-ssr` i pakiety z `pakiet-prerenderu.mjs`);
-   Node bierze z `NEXUS_NODE`, `PATH` albo `/danaco-nexus/danaco-programs/kod/node`. Brak któregoś elementu albo
+   Node bierze z `NEXUS_NODE`, `PATH` albo `/danaco-nexus/danaco-programs/code/node`. Brak któregoś elementu albo
    błąd skryptu to ostrzeżenie w dzienniku (`<logi>/prerender.log`), nie błąd publikacji. Adres
    instancji, z której skrypt czyta dane: `NEXUS_PRERENDER_BAZA` (domyślnie `http://127.0.0.1:8930`;
    dla przedsionka `http://127.0.0.1:8950`); `--bez-prerenderu` pomija odświeżenie.

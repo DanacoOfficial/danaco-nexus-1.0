@@ -63,11 +63,13 @@ def test_rozpoznaje_programy_generatywne() -> None:
     assert generatywny("sd-cpp") and generatywny("/danaco-nexus/danaco-programs/bin/acestep-ace-synth")
     assert generatywny("bash", "gen.sh", "acestep-ace-lm --models m --request podklad.json")
     assert generatywny("python (lektor-chatterbox)") and generatywny("python (stable-audio)")
-    assert generatywny("/danaco-nexus/danaco-programs/dzwiek/lektor/f5/srodowisko/bin/python")
-    assert generatywny("/danaco-nexus/danaco-programs/dzwiek/muzyka/acestep-cpp/program/src/build/ace-synth")
+    assert generatywny("/danaco-nexus/danaco-programs/audio/lektor/f5/srodowisko/bin/python")
+    assert generatywny("/danaco-nexus/danaco-programs/audio/muzyka/acestep-cpp/program/src/build/ace-synth")
     assert generatywny("piper", "--model", "pl.onnx")
     assert generatywny(
-        "bash", "run.sh", "cd /danaco-nexus/danaco-programs/comfyui && .venv/bin/python main.py --cpu"
+        "bash",
+        "run.sh",
+        "cd /danaco-nexus/danaco-programs/images/comfyui/program && .venv/bin/python main.py --cpu",
     )
     # Bez fałszywych trafień: obróbka bez modelu, słowa zawierające nazwę programu.
     assert not generatywny("magick", "a.png", "b.jpg") and not generatywny("bash", "echo false > wynik.txt")

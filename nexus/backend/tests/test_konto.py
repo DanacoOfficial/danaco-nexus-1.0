@@ -178,7 +178,7 @@ def test_katalog_kitu_podaje_presety_z_polskimi_nazwami(client: TestClient) -> N
 def test_katalog_kitu_podaje_sciezki_w_ukladzie_serwera(
     client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Ścieżki presetów i szablonów dla agenta idą z serwera (nowy układ: zasoby/web/…)."""
+    """Ścieżki presetów i szablonów dla agenta idą z serwera (nowy układ: assets/web/…)."""
     from nexus.tools import kit_www
 
     web = tmp_path / "programy" / "zasoby" / "web"

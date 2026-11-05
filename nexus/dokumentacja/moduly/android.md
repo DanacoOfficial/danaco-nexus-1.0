@@ -125,7 +125,7 @@ wyłączone (klucz urządzenia nie opuszcza telefonu).
 
 ## Budowa APK
 
-Odtwarzalna budowa na serwerze (instaluje JDK 21 i Android SDK w `/danaco-nexus/danaco-programs/kod` przy pierwszym
+Odtwarzalna budowa na serwerze (instaluje JDK 21 i Android SDK w `/danaco-nexus/danaco-programs/code` przy pierwszym
 uruchomieniu, potem: `npm ci`, `cap sync`, testy, lint, `assembleRelease`, weryfikacja podpisu):
 
 ```bash

@@ -64,7 +64,7 @@ GENERATYWNE_CALE_NAZWY = ("piper",)
 #: Środowiska Pythona z modelami generatywnymi: nazwy z indeksu (``python (lektor-chatterbox)``)
 #: i katalogi środowisk w układzie według dziedzin.
 SRODOWISKA_GENERATYWNE = ("lektor-", "stable-audio", "awatar-", "glos-konwersja")
-KATALOGI_GENERATYWNE = ("dzwiek/lektor/", "dzwiek/muzyka/", "dzwiek/konwersja-glosu/", "wideo/awatary/")
+KATALOGI_GENERATYWNE = ("audio/lektor/", "audio/muzyka/", "audio/konwersja-glosu/", "video/awatary/")
 _WZOR_GENERATYWNYCH = re.compile(
     r"(?:^|[\s/;&|('\"=])(?:"
     + "|".join(re.escape(nazwa) for nazwa in GENERATYWNE)

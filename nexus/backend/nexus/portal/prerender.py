@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 KATALOG = "prerender"
 PLIK_ODCISKU = ".odcisk-powloki"
 #: Node z programów serwera – usługa nie ma go w ``PATH``.
-NODE_SERWERA = Path("/danaco-nexus/danaco-programs/kod/node/bin/node")
+NODE_SERWERA = Path("/danaco-nexus/danaco-programs/code/node/bin/node")
 #: Ile trwa prerender całej mapy witryny (kilkadziesiąt adresów), a ile jednego adresu.
 LIMIT_CALOSCI_S = 600.0
 LIMIT_ADRESU_S = 180.0
@@ -221,7 +221,7 @@ async def uruchom(
     if polecenie is None:
         node = _node()
         if node is None:
-            return _pominiety("brak Node (NEXUS_NODE, PATH ani /danaco-nexus/danaco-programs/kod/node)")
+            return _pominiety("brak Node (NEXUS_NODE, PATH ani /danaco-nexus/danaco-programs/code/node)")
         kandydaci = katalogi_frontendu(static)
         frontend = _frontend(kandydaci)
         if frontend is None:

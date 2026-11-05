@@ -7,8 +7,8 @@
 #
 # Skrypt jest idempotentny. Przy pierwszym uruchomieniu instaluje we wspólnym katalogu programów
 # serwera /danaco-nexus/danaco-programs:
-#   programy/kod/java/jdk-21   – Temurin 21 (wymagany przez Capacitor 8 i AGP 8.13),
-#   programy/kod/android/sdk   – Android SDK: cmdline-tools, platform-tools, platforma i build-tools,
+#   programy/code/java/jdk-21   – Temurin 21 (wymagany przez Capacitor 8 i AGP 8.13),
+#   programy/code/android/sdk   – Android SDK: cmdline-tools, platform-tools, platforma i build-tools,
 # a w repozytorium .cache/gradle, .cache/npm – pamięć podręczną Gradle i npm.
 # Klucz podpisu wydania (keystore + keystore.properties z hasłem, prawa 600) leży w katalogu
 # $KLUCZE (domyślnie android-keystore w katalogu sekretów produkcji, NEXUS_SEKRETY_PRODUKCJI; decyzja właściciela).
@@ -27,14 +27,14 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PROJEKT="${NEXUS_PROJEKT:-$REPO}"
 PROGRAMY=/danaco-nexus/danaco-programs
 # Katalogi programów jak w backend/nexus/sciezki_programow.py.
-JDK="${JDK21_HOME:-$PROGRAMY/kod/java/jdk-21}"
-SDK="${ANDROID_HOME:-$PROGRAMY/kod/android/sdk}"
+JDK="${JDK21_HOME:-$PROGRAMY/code/java/jdk-21}"
+SDK="${ANDROID_HOME:-$PROGRAMY/code/android/sdk}"
 WYJSCIE="${WYJSCIE:-$PROJEKT/.tmp/android/out}"
 # Klucz podpisu musi przetrwać sprzątanie katalogu roboczego — jego utrata oznacza,
 # że kolejnej wersji nie da się zainstalować jako aktualizacji. Stąd katalog sekretów produkcji,
 # a nie .tmp.
 KLUCZE="${KLUCZE:-${NEXUS_SEKRETY_PRODUKCJI:-/etc/danaco/secrets/danaco-nexus-1.0/nexus/production}/android-keystore}"
-NODE_BIN="${NODE_BIN:-$PROGRAMY/kod/node/bin}"
+NODE_BIN="${NODE_BIN:-$PROGRAMY/code/node/bin}"
 
 CMDLINE_TOOLS_ZIP="commandlinetools-linux-16111833_latest.zip"
 PLATFORMA="platforms;android-36"

@@ -25,7 +25,7 @@ from nexus.tools.programy import _nazwa_wejscia
 #: Formaty, które pokaże przeglądarka i które przyjmuje sam3.
 OBRAZY = {".jpg", ".jpeg", ".png"}
 FILMY = {".mp4", ".webm", ".mov", ".m4v"}
-MODEL_SAM3 = "/danaco-nexus/danaco-programs/modele/wideo/sam3/edgetam_f16.ggml"
+MODEL_SAM3 = "/danaco-nexus/danaco-programs/models/wideo/sam3/edgetam_f16.ggml"
 WATKI_SAM3 = 8
 
 

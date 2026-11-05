@@ -529,9 +529,9 @@ def check_claude_cli(settings: Settings) -> list[Check]:
         wyniki.append(
             Check(
                 "token claude",
-                False,
-                f"brak tokenu: ani {profile / konta.KATALOG_KONT}/<konto>, ani {profile / konta.PLIK_TOKENU}"
-                " (claude setup-token, potem deploy/zapisz-token.sh)",
+                True,
+                "brak kont w profilu: silnik łączy się przez bramę API, tokeny dostawcy są w magazynie bramy",
+                ostrzezenie=True,
             )
         )
         return wyniki
