@@ -120,8 +120,15 @@ artefakt_aplikacji() {
 # Before release $1 goes to $ETAP: the stage's secrets file exists and is not readable by others,
 # the unit is installed, and the images still are the ones the release was built with.
 kontrole_etapu_aplikacji() {
-  local wersja="$WERSJE/$1" sekrety="${NEXUS_ONE_SEKRETY:-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one}/$ETAP.env"
+  local wersja="$WERSJE/$1" katalog="${NEXUS_ONE_SEKRETY:-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one}" sekrety
   local prawa obraz oczekiwany obecny
+  # The secrets file carries the stage name staging or production; the former name $ETAP.env is a fallback.
+  case "$ETAP" in
+    przedsionek) sekrety="$katalog/staging.env" ;;
+    produkcja) sekrety="$katalog/production.env" ;;
+    *) sekrety="$katalog/$ETAP.env" ;;
+  esac
+  [ -f "$sekrety" ] || sekrety="$katalog/$ETAP.env"
   if [ ! -f "$sekrety" ]; then
     mow "ODMOWA: brak sekretów etapu $sekrety (instalacja etapu: $wersja/$NEXUS_ONE_STOS/README.md)"
     exit 1

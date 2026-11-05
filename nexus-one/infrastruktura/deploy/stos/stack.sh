@@ -14,14 +14,19 @@ usage() { echo "usage: $0 przedsionek|produkcja up|stop|down|threats|ps|config" 
 
 stage="${1:-}"
 case "$stage" in
-  przedsionek | produkcja) ;;
+  przedsionek) secrets_name=staging ;;
+  produkcja) secrets_name=production ;;
   *)
     usage
     exit 2
     ;;
 esac
 action="${2:-}"
-secrets="${NEXUS_ONE_SECRETS_DIR:-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one}/$stage.env"
+# The secrets file carries the stage name staging or production; the former name <etap>.env is read only
+# when the current one is missing (the threats unit passes a directory with the former name).
+secrets_dir="${NEXUS_ONE_SECRETS_DIR:-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one}"
+secrets="$secrets_dir/$secrets_name.env"
+[ -f "$secrets" ] || secrets="$secrets_dir/$stage.env"
 if [ ! -f "$here/obrazy.env" ]; then
   echo "$here/obrazy.env is missing: the stack runs only from a release (repozytorium/wydania/zbuduj.sh nexus-one)" >&2
   exit 1
