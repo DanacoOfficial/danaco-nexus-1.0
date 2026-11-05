@@ -63,7 +63,7 @@ describe('host production environment', () => {
     };
     const administrator = accounts.value['account-administrator-dom-danaco-nexus-pl'];
     expect(administrator?.credentials['0']?.secret).toEqual({
-      '@plik': '/etc/danaco/secrets/danaco-mail/hasla/administrator@danaco-nexus.pl',
+      '@plik': '/etc/danaco/secrets/danaco-mail/passwords/administrator@danaco-nexus.pl',
     });
     const domains = operations.find((operation) => operation['object'] === 'Domain') as {
       value: Record<string, { directoryId: unknown }>;
