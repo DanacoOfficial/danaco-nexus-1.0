@@ -93,7 +93,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 | `test_zakres_narzedzi_klucza.py` | Narzędzia agenta ograniczone do zakresów klucza urządzenia, którym zlecono przebieg | zespół (git) | tak |
 | `test_licznik_logowan.py` | Licznik nieudanych prób logowania nie zostawia w pamięci wpisów, które niczego nie blokują | zespół (git) | tak |
 | `test_limit_zadan_komunikat.py` | Komunikat odmowy przy pełnym limicie zadań naraz | zespół (git) | tak |
-| `test_metryki_alarmy.py` | Metryki Prometheus, punkt gotowości, identyfikator żądania i alarmy progowe | zespół (git) | tak |
+| `test_metryki_alerts.py` | Metryki Prometheus, punkt gotowości, identyfikator żądania i alarmy progowe | zespół (git) | tak |
 | `test_marka_w_repozytorium.py` | Pakiety marki w gicie: lekkie źródła wymagane przez interfejs, bez renderów i nagrań | zespół (git) | tak |
 | `test_materialy_daty.py` | Daty materiałów portalu z nagłówka pliku (``opublikowano``, ``zmieniono``) | zespół (git) | tak |
 | `test_materialy_portalu_tresci.py` | Treści portalu w ``dokumentacja/portal``: tytuły SEO 30–60 znaków, kontrakt adresów stron | zespół (git) | tak |

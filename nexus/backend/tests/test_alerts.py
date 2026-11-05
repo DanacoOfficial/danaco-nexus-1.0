@@ -12,7 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 from prometheus_client import REGISTRY
 
-from nexus import alarmy, metryki
+from nexus import alerts, metryki
 from nexus.api.app import create_app
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Run, utcnow
@@ -203,9 +203,9 @@ def test_zadania_http_sa_liczone_po_wzorcu_trasy_a_nie_adresie() -> None:
 
 
 def test_alarm_kolejki_glebokosc_i_wiek(ustawienia: Settings) -> None:
-    spokojny = {w.nazwa: w for w in (r.ocen(_stan(), ustawienia) for r in alarmy.REGULY)}
+    spokojny = {w.nazwa: w for w in (r.ocen(_stan(), ustawienia) for r in alerts.REGULY)}
     zatkany = _stan(kolejka_glebokosc=ustawienia.alarm_kolejka_glebokosc + 1, kolejka_najstarsze_s=900.0)
-    wyniki = {w.nazwa: w for w in (r.ocen(zatkany, ustawienia) for r in alarmy.REGULY)}
+    wyniki = {w.nazwa: w for w in (r.ocen(zatkany, ustawienia) for r in alerts.REGULY)}
 
     assert not any(wynik.alarm for wynik in spokojny.values())
     assert wyniki["głębokość kolejki"].alarm and wyniki["wiek najstarszego zadania"].alarm
@@ -215,35 +215,35 @@ def test_alarm_udzialu_bledow_wymaga_prob(ustawienia: Settings) -> None:
     za_malo = _stan(zakonczone_godzina=2, awarie_godzina=2)
     wystarczajaco = _stan(zakonczone_godzina=10, awarie_godzina=5)
 
-    assert not alarmy._udzial_awarii(za_malo, ustawienia).alarm
-    assert alarmy._udzial_awarii(wystarczajaco, ustawienia).alarm
+    assert not alerts._udzial_awarii(za_malo, ustawienia).alarm
+    assert alerts._udzial_awarii(wystarczajaco, ustawienia).alarm
 
 
 def test_alarm_niedostepnej_uslugi_nazywa_usluge(ustawienia: Settings) -> None:
-    wynik = alarmy._uslugi(_stan(uslugi={"postgres": True, "valkey": True, "qdrant": False}), ustawienia)
+    wynik = alerts._uslugi(_stan(uslugi={"postgres": True, "valkey": True, "qdrant": False}), ustawienia)
 
     assert wynik.alarm and "qdrant" in wynik.opis and "postgres" not in wynik.opis
 
 
 def test_alarm_limitu_konta_ignoruje_stary_zapis(ustawienia: Settings) -> None:
     swiezy = _stan(limity_okna={"five_hour": 0.93}, limity_odczyt_s=60.0)
-    stary = _stan(limity_okna={"five_hour": 0.93}, limity_odczyt_s=alarmy.LIMIT_KONTA_WAZNY_S + 1)
+    stary = _stan(limity_okna={"five_hour": 0.93}, limity_odczyt_s=alerts.LIMIT_KONTA_WAZNY_S + 1)
 
-    assert alarmy._limit_konta(swiezy, ustawienia).alarm
-    assert not alarmy._limit_konta(stary, ustawienia).alarm
-    assert not alarmy._limit_konta(_stan(), ustawienia).alarm
+    assert alerts._limit_konta(swiezy, ustawienia).alarm
+    assert not alerts._limit_konta(stary, ustawienia).alarm
+    assert not alerts._limit_konta(_stan(), ustawienia).alarm
 
 
 def test_alarm_utraty_sesji_reaguje_na_pojedynczy_przypadek(ustawienia: Settings) -> None:
-    assert alarmy._utrata_sesji(_stan(utraty_sesji_godzina=1), ustawienia).alarm
-    assert not alarmy._utrata_sesji(_stan(utraty_sesji_doba=4), ustawienia).alarm
+    assert alerts._utrata_sesji(_stan(utraty_sesji_godzina=1), ustawienia).alarm
+    assert not alerts._utrata_sesji(_stan(utraty_sesji_doba=4), ustawienia).alarm
 
 
-def test_raport_liczy_aktywne_alarmy_i_podaje_kod_do_onfailure(ustawienia: Settings) -> None:
-    wyniki = [r.ocen(_stan(kolejka_glebokosc=999), ustawienia) for r in alarmy.REGULY]
+def test_report_counts_active_alerts_and_returns_onfailure_code(ustawienia: Settings) -> None:
+    wyniki = [r.ocen(_stan(kolejka_glebokosc=999), ustawienia) for r in alerts.REGULY]
 
-    tekst, alarm = alarmy.raport(wyniki)
+    tekst, alarm = alerts.raport(wyniki)
 
     assert alarm is True
     assert "ALARM  głębokość kolejki" in tekst and "Alarmy aktywne: 1 z 8." in tekst
-    assert alarmy.raport([r.ocen(_stan(), ustawienia) for r in alarmy.REGULY])[1] is False
+    assert alerts.raport([r.ocen(_stan(), ustawienia) for r in alerts.REGULY])[1] is False

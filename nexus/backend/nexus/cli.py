@@ -1,6 +1,6 @@
 """Polecenia administracyjne: ``python -m nexus.cli doctor``, ``materialy-portalu``,
 ``eksport-tresci-portalu``, ``schemat`` (``--migruj``, ``--stan``, ``--sql``, ``--indeksy``),
-``pobieranie --sumy``, ``alarmy``, ``migracja-plikow``, ``porzadki``, ``kolejka``, ``baza-polaczenia``,
+``pobieranie --sumy``, ``alerts``, ``migracja-plikow``, ``porzadki``, ``kolejka``, ``baza-polaczenia``,
 ``poczta-testowa``,
 ``home-klucz``, ``usun-dane-konta``
 i ``tabele-kont`` (konta prowadzi Nexus Home).
@@ -172,18 +172,18 @@ async def _schemat_stan() -> tuple[str, bool]:
     return (opis if zgodna else f"{opis} Wykonaj: {migracje.POLECENIE_MIGRACJI}"), zgodna
 
 
-async def _alarmy() -> tuple[str, bool]:
+async def _alerts() -> tuple[str, bool]:
     """Ocena reguł alarmowych: tekst do dziennika jednostki i znacznik aktywnego alarmu."""
-    from nexus import alarmy
+    from nexus import alerts
 
     settings = get_settings()
     database = Database(settings.database_url)
     try:
         await database.wymagaj_aktualnego_schematu()
-        wyniki = await alarmy.ocen(settings, database)
+        wyniki = await alerts.ocen(settings, database)
     finally:
         await database.close()
-    return alarmy.raport(wyniki)
+    return alerts.raport(wyniki)
 
 
 async def _migracja_plikow(wykonaj: bool) -> tuple[str, bool]:
@@ -458,7 +458,7 @@ def main(argv: list[str] | None = None) -> int:
         "--sumy", action="store_true", required=True, help="Policz SHA-256 instalatorów i zapisz SUMY.json"
     )
     commands.add_parser(
-        "alarmy", help="Oceń reguły alarmowe (kolejka, błędy, usługi, limit konta); kod 1 przy alarmie"
+        "alerts", help="Oceń reguły alarmowe (kolejka, błędy, usługi, limit konta); kod 1 przy alarmie"
     )
     commands.add_parser(
         "baza-polaczenia", help="Policz połączenia wszystkich procesów i porównaj z max_connections bazy"
@@ -552,9 +552,9 @@ def main(argv: list[str] | None = None) -> int:
     if arguments.command == "pobieranie":
         print(_pobieranie_sumy())
 
-    if arguments.command == "alarmy":
+    if arguments.command == "alerts":
         try:
-            raport, alarm = asyncio.run(_alarmy())
+            raport, alarm = asyncio.run(_alerts())
         except Exception as error:  # noqa: BLE001 - niedostępna baza też jest alarmem (kod 1)
             print(f"ALARM  nie udało się ocenić reguł: {str(error) or error.__class__.__name__}")
             return 1

@@ -29,9 +29,9 @@ Szablony procesów w platformie (porty metryk ustawia `Environment=NEXUS_METRYKI
 | `danaco-nexus-indexer.service.szablon` | `nexus.proces_indeksujacy`: indeksowanie bazy wiedzy na gnieździe uniksowym (metryki 8966) |
 | `danaco-nexus-api-replika.service.szablon` | druga replika API na 127.0.0.1:8931 (metryki 8967), poza `Wants=` celu |
 | `danaco-nexus-worker-2.service.szablon` | druga instancja procesu roboczego (metryki 8968), poza `Wants=` celu |
-| `danaco-nexus-alarmy.service.szablon`, `danaco-nexus-alarmy.timer.szablon` | `nexus-cli alarmy` co dwie minuty, `OnFailure=danaco-powiadom@%n.service` |
+| `danaco-nexus-alerts.service.szablon`, `danaco-nexus-alerts.timer.szablon` | `nexus-cli alerts` co dwie minuty, `OnFailure=danaco-powiadom@%n.service` |
 
-Opis reguł alarmowych: [`dokumentacja/eksploatacja/ALARMY.md`](../../dokumentacja/eksploatacja/ALARMY.md), skalowanie:
+Opis reguł alarmowych: [`dokumentacja/eksploatacja/ALERTS.md`](../../dokumentacja/eksploatacja/ALERTS.md), skalowanie:
 [`dokumentacja/eksploatacja/SKALOWANIE.md`](../../dokumentacja/eksploatacja/SKALOWANIE.md).
 
 ## Sprzątanie

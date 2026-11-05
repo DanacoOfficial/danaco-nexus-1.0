@@ -274,7 +274,7 @@ wydanie przez kontrolę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus-worker-staging` | proces roboczy przedsionka (własna baza, własne dane) |
 | `danaco-nexus-media`, `danaco-nexus-media-staging` | zadania modułów twórczych poza API (szablony w `platforma/jednostki/szablony`, instalacja jednostek wraz z platformą) |
 | `danaco-nexus-notify`, `danaco-nexus-notify-staging` | Web Push o zakończonych zadaniach poza API (szablony w `platforma/jednostki/szablony`) |
-| `danaco-nexus-alarmy.timer` | `nexus-cli alarmy` co dwie minuty; alarm kończy usługę kodem 1, a `OnFailure=` wysyła e-mail (szablony w `platforma/jednostki/szablony`, [alarmy](dokumentacja/eksploatacja/ALARMY.md)) |
+| `danaco-nexus-alerts.timer` | `nexus-cli alerts` co dwie minuty; alarm kończy usługę kodem 1, a `OnFailure=` wysyła e-mail (szablony w `platforma/jednostki/szablony`, [alarmy](dokumentacja/eksploatacja/ALERTS.md)) |
 | `danaco-nexus-cloud` | chmura osobista Nextcloud (127.0.0.1:8940) |
 | `danaco-nexus-cloud-cron.timer` | zadania w tle Nextcloud co 5 minut |
 | `danaco-nexus-kontrola.timer` | `doctor --cykliczny` dwa razy dziennie, 06:00 i 18:00 czasu polskiego |
@@ -564,7 +564,7 @@ serwera nie ma.
 | Metryki | Prometheus na porcie wewnętrznym każdego procesu (`NEXUS_METRYKI_ADRES`, `NEXUS_METRYKI_PORT`; port 0 wyłącza): przebiegi wg statusu i trybu, czas, tokeny, narzędzia (liczba, czas, pliki), strumienie SSE, żądania HTTP wg wzorca trasy, kolejka, zadania modułów, limit konta Claude, usługi pomocnicze, **utrata sesji CLI** | `backend/nexus/metryki.py` |
 | Ślady | OpenTelemetry; identyfikator śladu to `run_id`, więc API, proces roboczy, `media` i serwer MCP składają się w jeden ślad; eksport OTLP/HTTP po ustawieniu `NEXUS_SLADY_OTLP_ADRES` (kolektora kod nie stawia) | `backend/nexus/slady.py` |
 | Gotowość | `GET /api/ready` — PostgreSQL i Valkey (503, gdy nie odpowiadają); `GET /api/health` bez zależności | `backend/nexus/api/app.py` |
-| Alarmy | reguły progowe nad stanem systemu; kod 1 przy alarmie | `backend/nexus/alarmy.py`, [opis](dokumentacja/eksploatacja/ALARMY.md) |
+| Alarmy | reguły progowe nad stanem systemu; kod 1 przy alarmie | `backend/nexus/alerts.py`, [opis](dokumentacja/eksploatacja/ALERTS.md) |
 
 Utrata sesji CLI (przebieg dostał streszczenie rozmowy zamiast wznowionej sesji) jest zapisana
 w `runs.utrata_sesji`, liczona w `nexus_utrata_sesji_cli_total` i objęta alarmem — wcześniej przechodziła bez śladu.
@@ -623,7 +623,7 @@ Dokumentacja techniczna poza warstwą projektową:
 | [Moduły](dokumentacja/moduly/) | opisy poszczególnych modułów aplikacji i klientów |
 | [Portal produktowy](dokumentacja/portal/README.md) | witryna `/portal`: treść, konta, kanały dla wyszukiwarek |
 | [Płatności](dokumentacja/platnosci/README.md) | co zostało w Nexusie po przeniesieniu płatności do Nexus Home: kredyty, uprawnienia planu, publikacja stron |
-| [Alarmy](dokumentacja/eksploatacja/ALARMY.md) | reguły alarmowe, progi i powiadomienia |
+| [Alarmy](dokumentacja/eksploatacja/ALERTS.md) | reguły alarmowe, progi i powiadomienia |
 | Kampania promocyjna (`marka/promocja/kampania/README.md`) | filmy i animacje kampanii, odtworzenie renderu (plik tylko w drzewie głównym na serwerze) |
 | [Izolacja narzędzi](dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md) | izolacja programów narzędzi, kontrola i lista do potwierdzenia na przedsionku |
 | [Zdarzenia Nexus Home o koncie](dokumentacja/integracje/nexus-home-zdarzenia-konta.md) | usunięcie konta, dane ponad plan, odesłanie do skrzynki konta |

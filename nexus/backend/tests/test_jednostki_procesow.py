@@ -42,7 +42,7 @@ def _szablony() -> list[Path]:
         plik
         for plik in SZABLONY.glob("*.szablon")
         if PROCES_NEXUSA.search(plik.read_text(encoding="utf-8"))
-        or plik.name.startswith("danaco-nexus-alarmy.")
+        or plik.name.startswith("danaco-nexus-alerts.")
     )
 
 
@@ -62,8 +62,8 @@ def test_szablony_istnieja_i_renderuja_sie_wartosciami_serwera() -> None:
         "danaco-nexus-media-staging.service.szablon",
         "danaco-nexus-notify.service.szablon",
         "danaco-nexus-notify-staging.service.szablon",
-        "danaco-nexus-alarmy.service.szablon",
-        "danaco-nexus-alarmy.timer.szablon",
+        "danaco-nexus-alerts.service.szablon",
+        "danaco-nexus-alerts.timer.szablon",
         "danaco-nexus-api-replika.service.szablon",
         "danaco-nexus-worker-2.service.szablon",
         "danaco-nexus-mowa.service.szablon",
@@ -94,14 +94,14 @@ def test_porty_metryk_sa_wewnetrzne_i_niepowtarzalne() -> None:
         for port in re.findall(r"NEXUS_METRYKI_PORT=(\d+)", tresc)
     ]
     procesy = [
-        nazwa for nazwa in _wyrenderowane() if nazwa.endswith(".service.szablon") and "alarmy" not in nazwa
+        nazwa for nazwa in _wyrenderowane() if nazwa.endswith(".service.szablon") and "alerts" not in nazwa
     ]
     assert len(porty) == len(procesy)
     assert len({port for _, port in porty}) == len(porty), porty
     assert all(8960 <= port <= 8979 for _, port in porty)
 
 
-def test_alarmy_sprawdzane_czesciej_niz_co_piec_minut() -> None:
-    tresc = _wyrenderowane()["danaco-nexus-alarmy.timer.szablon"]
+def test_alerts_checked_more_often_than_every_five_minutes() -> None:
+    tresc = _wyrenderowane()["danaco-nexus-alerts.timer.szablon"]
     interwal = re.search(r"OnUnitActiveSec=(\d+)min", tresc)
     assert interwal is not None and int(interwal.group(1)) < 5

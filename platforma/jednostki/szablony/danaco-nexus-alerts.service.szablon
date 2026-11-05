@@ -1,6 +1,6 @@
 [Unit]
-Description=Danaco Nexus — alarmy progowe (nexus-cli alarmy: kolejka, błędy, usługi, limit konta, utrata sesji)
-Documentation=file://@NEXUS_KOD@/dokumentacja/eksploatacja/ALARMY.md
+Description=Danaco Nexus — alarmy progowe (nexus-cli alerts: kolejka, błędy, usługi, limit konta, utrata sesji)
+Documentation=file://@NEXUS_KOD@/dokumentacja/eksploatacja/ALERTS.md
 After=danaco-nexus-postgres.service
 OnFailure=danaco-powiadom@%n.service
 
@@ -14,7 +14,7 @@ WorkingDirectory=@NEXUS_KOD@
 # Kod wyjścia 1 przy choć jednym aktywnym alarmie uruchamia OnFailure=, czyli e-mail przez
 # danaco-powiadom (najwyżej jeden na godzinę); wiersze reguł z wartościami i progami są w dzienniku
 # jednostki, który ta wiadomość dołącza.
-ExecStart=@NEXUS_KOD@/deploy/nexus-cli.sh alarmy
+ExecStart=@NEXUS_KOD@/deploy/nexus-cli.sh alerts
 TimeoutStartSec=2min
 Nice=10
 NoNewPrivileges=true

@@ -77,7 +77,7 @@ Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa.
 | `worker.py` | Proces roboczy: pobiera zadania z kolejki PostgreSQL i wykonuje przebiegi agenta | zespół (git) | tak |
 | `zdarzenia_sse.py` | Typy zdarzeń strumienia zadania (wygenerowane ze schematu `narzedzia/zdarzenia-sse`) | zespół (git) | tak |
 | `zaznaczenia.py` | Zaznaczenie obiektu myszką przez człowieka: prośba agenta i odpowiedź z okna rozmowy | zespół (git) | tak |
-| `alarmy.py` | alarmy progowe: reguły nad stanem systemu i kod wyjścia dla `OnFailure=` | zespół (git) | tak |
+| `alerts.py` | alarmy progowe: reguły nad stanem systemu i kod wyjścia dla `OnFailure=` | zespół (git) | tak |
 | `audyt.py` | zapis do dziennika audytowego (`audit_log`) i kontrolowane usunięcie wpisów konta | zespół (git) | tak |
 | `dzierzawa.py` | dzierżawa procesu: z kilku instancji pracuje jedna | zespół (git) | tak |
 | `licznik_prob.py` | licznik nieudanych prób w Valkey wspólny dla replik | zespół (git) | tak |

@@ -2,7 +2,7 @@
 
 Każdy proces wystawia własne metryki na ``NEXUS_METRYKI_ADRES:NEXUS_METRYKI_PORT`` (port 0 = wyłączone).
 Liczniki zdarzeń rosną tam, gdzie zdarzenie się dzieje; stan współdzielony (kolejka, zadania modułów,
-limity konta, usługi pomocnicze) odświeża proces roboczy i czyta go ``nexus.alarmy``.
+limity konta, usługi pomocnicze) odświeża proces roboczy i czyta go ``nexus.alerts``.
 """
 
 from __future__ import annotations
@@ -152,7 +152,7 @@ _serwer_uruchomiony = False
 
 @dataclass(frozen=True, slots=True)
 class StanSystemu:
-    """Migawka stanu: to, co zasila gauge'e, i to, co ocenia ``nexus.alarmy``."""
+    """Migawka stanu: to, co zasila gauge'e, i to, co ocenia ``nexus.alerts``."""
 
     kolejka_glebokosc: int
     kolejka_najstarsze_s: float

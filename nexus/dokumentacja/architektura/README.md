@@ -107,7 +107,7 @@ Kto czyta pierwszy raz — po kolei. Kto szuka konkretu — przez tabelę w rozd
 | Jak ma wyglądać docelowy podział na warstwy? | [Architektura docelowa, rozdz. 2–3](ARCHITEKTURA-DOCELOWA.md#2-warstwy) |
 | Dlaczego rozmowa musi trafiać do tego samego procesu roboczego? | [Architektura docelowa, rozdz. 5](ARCHITEKTURA-DOCELOWA.md#5-warstwa-wykonawcza-i-powinowactwo-sesji) |
 | Jak mierzyć, że system działa? | [Architektura docelowa, rozdz. 12](ARCHITEKTURA-DOCELOWA.md#12-obserwowalność) |
-| Jak mierzyć, że system działa i kiedy ostrzega? | [Architektura docelowa, rozdz. 12](ARCHITEKTURA-DOCELOWA.md#12-obserwowalność) i [alarmy](../eksploatacja/ALARMY.md) |
+| Jak mierzyć, że system działa i kiedy ostrzega? | [Architektura docelowa, rozdz. 12](ARCHITEKTURA-DOCELOWA.md#12-obserwowalność) i [alarmy](../eksploatacja/ALERTS.md) |
 | Od czego zacząć? | [Roadmapa, etap 1](ROADMAPA.md#3-etap-1--fundament-jakości-i-migracje) |
 | Które zadanie wziąć teraz? | [Backlog, rozdz. 2](BACKLOG.md#2-grupa-fundament-jakości-i-migracje) — pozycje o priorytecie krytycznym |
 
@@ -176,7 +176,7 @@ Stan na 11.10.2026 (z kodu; testów nie uruchamiano):
    przebieg jest teraz oznaczany (`runs.utrata_sesji`), liczony w metryce i objęty alarmem.
 4. **Obserwowalność — w kodzie.** Dzienniki JSON z kontekstem zadania
    (`backend/nexus/logging_setup.py`), metryki (`backend/nexus/metryki.py`), ślady po `run_id`
-   (`backend/nexus/slady.py`) i alarmy progowe (`backend/nexus/alarmy.py`).
+   (`backend/nexus/slady.py`) i alarmy progowe (`backend/nexus/alerts.py`).
 5. **Brak potoku kontroli.** `ruff`, `pytest`, `tsc` i `vitest` istnieją jako polecenia, ale nic ich
    nie uruchamia automatycznie — wyzwalacz wstrzymany decyzją właściciela o zakazie
    automatycznego uruchamiania testów.

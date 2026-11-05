@@ -191,7 +191,7 @@ przez `FOR UPDATE SKIP LOCKED`, co kilka sekund zapisuje sygnał życia, a zadan
 wraca do kolejki (najwyżej dwa wznowienia, potem `failed`). Wyniki trafiają do magazynu plików
 (`origin = "result"`, bez rozmowy). Interfejs odpytuje `GET /api/<moduł>/zadania/{id}`, anuluje `DELETE`.
 Restart API zadań nie przerywa; bez działającego procesu `media` zadania czekają, a alarm
-„zadania modułów bez procesu media” zgłasza to po 5 minutach ([alarmy](../eksploatacja/ALARMY.md)).
+„zadania modułów bez procesu media” zgłasza to po 5 minutach ([alarmy](../eksploatacja/ALERTS.md)).
 
 ## Konfiguracja
 

@@ -201,7 +201,7 @@ jest w kolejce zadań martwych (`runs.martwe_at`, status `failed`). Błąd model
 - `deploy/nexus-cli.sh kolejka` — głębokość, wiek, podział na priorytety i pule, zadania martwe.
 - `deploy/nexus-cli.sh kolejka --ponow <id>` — zadanie martwe wraca do kolejki z nowym zestawem prób.
 - `GET /api/w-toku/kolejka` — te same liczby dla zalogowanych; metryki `nexus_kolejka_*`; alarm „kolejka zadań martwych”
-  ([ALARMY.md](ALARMY.md)).
+  ([ALERTS.md](ALERTS.md)).
 
 ## Wdrożenie kroczące
 

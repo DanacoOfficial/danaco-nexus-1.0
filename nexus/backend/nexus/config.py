@@ -223,7 +223,7 @@ class Settings(BaseSettings):
     slady_wlaczone: bool = True
     slady_otlp_adres: str = ""
     slady_probka: float = 1.0
-    # Progi alarmów (nexus.alarmy): głębokość i wiek kolejki, udział przebiegów z błędem w ostatniej
+    # Progi alarmów (nexus.alerts): głębokość i wiek kolejki, udział przebiegów z błędem w ostatniej
     # godzinie oraz wykorzystanie okna limitu konta Claude.
     alarm_kolejka_glebokosc: int = 20
     alarm_kolejka_wiek_s: int = 300

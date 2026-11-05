@@ -1,6 +1,6 @@
 """Alarmy progowe: reguły nad stanem systemu (``nexus.metryki.StanSystemu``) i kod wyjścia dla ``OnFailure=``.
 
-``nexus-cli alarmy`` ocenia reguły, wypisuje każdą z wartością i progiem, a przy choć jednym alarmie
+``nexus-cli alerts`` ocenia reguły, wypisuje każdą z wartością i progiem, a przy choć jednym alarmie
 kończy się kodem 1. Jednostka systemd uruchamiana z timera (szablon w ``platforma/jednostki/szablony``) ma
 ``OnFailure=danaco-powiadom@%n.service``, więc alarm trafia e-mailem do właściciela tą samą drogą co
 upadek usługi; wypisane wiersze są w dzienniku jednostki, który ta wiadomość dołącza.

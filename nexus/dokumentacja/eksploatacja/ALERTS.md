@@ -9,15 +9,15 @@ zmienić. Alarmy oceniają stan systemu z bazy i metryk; nie zastępują dzienni
 ## Kto korzysta
 
 Administrator serwera. Instalacja jednostek i timera należy do niego — repozytorium dostarcza tylko szablony,
-a szablony alarmów (`danaco-nexus-alarmy.service` i `.timer`) leżą w `platforma/jednostki/szablony/` w `main` tego
+a szablony alarmów (`danaco-nexus-alerts.service` i `.timer`) leżą w `platforma/jednostki/szablony/` w `main` tego
 repozytorium (renderuje je `platforma/jednostki/renderuj.py`, instaluje `nexus/deploy/instalacja.sh`). Alarmy o awariach idą na adres `support@danaco-nexus.pl` (decyzja
 właściciela 48), ustawiany w `/etc/danaco/powiadom.env`.
 
 ## Jak to działa
 
-1. Timer `danaco-nexus-alarmy.timer` co 2 minuty uruchamia jednostkę `danaco-nexus-alarmy.service` (jednorazową).
-2. Jednostka wykonuje `deploy/nexus-cli.sh alarmy`, czyli `nexus-cli alarmy`: zbiera jedną migawkę stanu
-   (`backend/nexus/metryki.py`), ocenia wszystkie reguły (`backend/nexus/alarmy.py`) i wypisuje wiersz na regułę
+1. Timer `danaco-nexus-alerts.timer` co 2 minuty uruchamia jednostkę `danaco-nexus-alerts.service` (jednorazową).
+2. Jednostka wykonuje `deploy/nexus-cli.sh alerts`, czyli `nexus-cli alerts`: zbiera jedną migawkę stanu
+   (`backend/nexus/metryki.py`), ocenia wszystkie reguły (`backend/nexus/alerts.py`) i wypisuje wiersz na regułę
    z wartością i progiem.
 3. Przy choć jednym aktywnym alarmie polecenie kończy się kodem 1. Jednostka ma
    `OnFailure=danaco-powiadom@%n.service`, więc właściciel dostaje e-mail tą samą drogą co przy upadku usługi,
@@ -53,18 +53,18 @@ nie są liczone) — obie z procesu API; alarmów na nich nie ma, służą do pl
 
 ## Wyciszanie i zmiana
 
-- Przejściowe wyciszenie: `systemctl stop danaco-nexus-alarmy.timer` (przywrócenie: `start`).
+- Przejściowe wyciszenie: `systemctl stop danaco-nexus-alerts.timer` (przywrócenie: `start`).
 - Trwała zmiana progu: zmienna w pliku środowiska etapu i restart nie jest potrzebny — każde uruchomienie
   jednostki czyta konfigurację od nowa.
-- Dodanie reguły: funkcja i wpis w `REGULY` w `backend/nexus/alarmy.py` oraz test w
-  `backend/tests/test_metryki_alarmy.py`.
+- Dodanie reguły: funkcja i wpis w `REGULY` w `backend/nexus/alerts.py` oraz test w
+  `backend/tests/test_metryki_alerts.py`.
 
 ## Wykaz
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `ALARMY.md` | ten opis | zespół (git) | tak |
+| `ALERTS.md` | ten opis | zespół (git) | tak |
 
 ## Sprzątanie
 
-Dokument aktualizuje się razem z regułami w `backend/nexus/alarmy.py` i progami w `backend/nexus/config.py`.
+Dokument aktualizuje się razem z regułami w `backend/nexus/alerts.py` i progami w `backend/nexus/config.py`.

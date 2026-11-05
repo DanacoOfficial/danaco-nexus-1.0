@@ -1,7 +1,7 @@
 [Unit]
 Description=Danaco Nexus — prywatny asystent AI (wszystkie usługi)
 Documentation=file://@NEXUS_KOD@/README.md
-Wants=danaco-nexus-postgres.service danaco-nexus-valkey.service danaco-nexus-qdrant.service danaco-nexus-languagetool.service danaco-nexus-api.service danaco-nexus-worker.service danaco-nexus-cloud.service danaco-nexus-cloud-cron.timer danaco-nexus-home.service danaco-nexus-media.service danaco-nexus-notify.service danaco-nexus-cleanup.service danaco-nexus-alarmy.timer
+Wants=danaco-nexus-postgres.service danaco-nexus-valkey.service danaco-nexus-qdrant.service danaco-nexus-languagetool.service danaco-nexus-api.service danaco-nexus-worker.service danaco-nexus-cloud.service danaco-nexus-cloud-cron.timer danaco-nexus-home.service danaco-nexus-media.service danaco-nexus-notify.service danaco-nexus-cleanup.service danaco-nexus-alerts.timer
 @?PRZEDSIONEK_W_TARGET@Wants=danaco-nexus-staging.service danaco-nexus-worker-staging.service danaco-nexus-cloud-staging.service danaco-nexus-cloud-cron-staging.timer danaco-nexus-home-staging.service danaco-nexus-media-staging.service danaco-nexus-notify-staging.service
 
 [Install]

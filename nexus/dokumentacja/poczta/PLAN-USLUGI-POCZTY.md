@@ -217,7 +217,7 @@ kliknięciem, więc poprzeczka jest niższa niż dla wysyłki masowej. Jeden inc
 | listy blokujące | timer systemd | raz na godzinę adres w `zen.spamhaus.org`, `b.barracudacentral.org`, `bl.spamcop.net`, domena w `dbl.spamhaus.org`; wpis → alarm |
 | raporty DMARC | parser | raporty `rua` trafiają na `dmarc@` jako skompresowany XML; bez parsera nikt ich nie przeczyta |
 
-Alarm o wpisie na liście blokującej dochodzi przez `danaco-powiadom` ([alarmy](../eksploatacja/ALARMY.md)).
+Alarm o wpisie na liście blokującej dochodzi przez `danaco-powiadom` ([alarmy](../eksploatacja/ALERTS.md)).
 Nie reagować na UCEPROTECT poziomu 2 i 3 ani na backscatterer.org — wpisują całe sieci.
 
 ### 5.4. Odbicia

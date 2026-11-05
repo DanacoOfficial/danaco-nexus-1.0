@@ -369,7 +369,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         "danaco-nexus-media.service",
         "danaco-nexus-notify.service",
         "danaco-nexus-cleanup.service",
-        "danaco-nexus-alarmy.timer",
+        "danaco-nexus-alerts.timer",
         "danaco-nexus-media-staging.service",
         "danaco-nexus-notify-staging.service",
     } <= chciane
@@ -667,7 +667,7 @@ def test_kazda_usluga_ma_limit_pamieci_i_zadan(tmp_path: Path) -> None:
     krotkie = {
         "danaco-nexus-kontrola.service",
         "danaco-nexus-raport-marzy.service",
-        "danaco-nexus-alarmy.service",
+        "danaco-nexus-alerts.service",
         "danaco-powiadom@.service",
     }
     uslugi = {p.name for p in tmp_path.glob("*.service") if p.name not in krotkie}
