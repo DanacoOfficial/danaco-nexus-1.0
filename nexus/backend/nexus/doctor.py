@@ -26,13 +26,13 @@ import httpx
 from sqlalchemy import text
 
 from nexus.agent import konta
+from nexus.code_cli_profile import ProfileError, environment, profile_command
 from nexus.config import Settings
 from nexus.db import Database
 from nexus.kontrole import CIEZKA, LEKKA, ONLINE, Check, Kontrola, odkryj
 
 # Kontrole przeniesione do modułów zostają dostępne pod dotychczasowymi nazwami.
 from nexus.kontrole.kopia import check_kopia_zapasowa  # noqa: F401 - dotychczasowa nazwa w module doctor
-from nexus.miejsce_code_cli import BladMiejsca, polecenie_funkcji, srodowisko
 from nexus.ocr.pdf_processor import PdfProcessingError, find_text_layer_font
 from nexus.uklad import uklad_etapu
 
@@ -585,47 +585,36 @@ def check_mcp_server() -> Check:
 
 
 def check_claude_online(settings: Settings) -> list[Check]:
-    """Krótkie zapytanie testowe przez CLI na każdym koncie (token i dostęp do modelu)."""
-    lista = konta.konta(settings.claude_profile_dir)
-    if not lista:
-        return [Check("claude online", False, "brak konta Claude do sprawdzenia")]
-    return [_claude_online_konto(settings, konto) for konto in lista]
-
-
-def _claude_online_konto(settings: Settings, konto: konta.Konto) -> Check:
+    """Krótkie zapytanie testowe przez profil kontroli kont (brama API, token i dostęp do modelu)."""
     from nexus.agent.runner import friendly_error
 
-    nazwa = f"claude online {konto.nazwa}"
-    miejsce = settings.code_cli_miejsce_kontrola_kont
+    name = "claude online"
+    profile = settings.code_cli_miejsce_kontrola_kont
     try:
-        polecenie = polecenie_funkcji(settings, miejsce)
-    except BladMiejsca as blad:
-        return Check(nazwa, False, f"konfiguracja Code CLI miejsca {miejsce} niedostępna: {blad}"[:300])
+        command = profile_command(settings, profile)
+    except ProfileError as error:
+        return [Check(name, False, f"profil Code CLI {profile} niedostępny: {error}"[:300])]
     with tempfile.TemporaryDirectory() as directory:
         completed = _run(
-            polecenie.wiersz("--", "Odpowiedz jednym słowem: OK"),
-            timeout=polecenie.limit_czasu_s or LIMIT_KONTROLI_KONTA_S,
-            env=srodowisko(settings, polecenie, Path(directory), konto=konto),
+            command.command("--", "Odpowiedz jednym słowem: OK"),
+            timeout=LIMIT_KONTROLI_KONTA_S,
+            env=environment(settings, Path(directory)),
         )
     try:
         payload = json.loads(completed.stdout)
     except json.JSONDecodeError:
         payload = {}
-    if completed.returncode == 0 and not payload.get("is_error"):
-        return Check(nazwa, True, f"model {polecenie.model} odpowiada")
-    tekst = completed.stdout + completed.stderr
-    # Diagnostyka jest dla operatora: rodzaj błędu konta mówi, co zrobić (czekać albo nowy token).
-    rodzaj = konta.rodzaj_bledu(tekst)
-    if rodzaj == konta.LIMIT:
-        powod = payload.get("result") if isinstance(payload.get("result"), str) else ""
-        return Check(nazwa, False, f"token działa, konto wyczerpało limit użycia {powod}".strip())
-    if rodzaj == konta.LOGOWANIE:
-        return Check(
-            nazwa,
-            False,
-            f"token odrzucony — zapisz nowy: deploy/zapisz-token.sh --konto {konto.nazwa}",
+    if completed.returncode == 0 and isinstance(payload, dict) and not payload.get("is_error"):
+        return [Check(name, True, f"profil {profile} odpowiada")]
+    text = completed.stdout + completed.stderr
+    if konta.rodzaj_bledu(text) == konta.LIMIT:
+        reason = (
+            payload.get("result")
+            if isinstance(payload, dict) and isinstance(payload.get("result"), str)
+            else ""
         )
-    return Check(nazwa, False, friendly_error(tekst))
+        return [Check(name, False, f"brama API: konta wyczerpały limit użycia {reason}".strip())]
+    return [Check(name, False, friendly_error(text))]
 
 
 def kontrole_wbudowane(settings: Settings, cykliczny: bool = False) -> list[Kontrola]:

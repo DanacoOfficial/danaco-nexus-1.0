@@ -5,7 +5,7 @@ zaznaczonym tekście ma wrócić od razu i nie zostawiać śladu w historii rozm
 
 Model dostaje wyłącznie tekst: nie ma narzędzi, sieci, powłoki ani dostępu do plików,
 a sesja CLI nie jest zapisywana. Program, instrukcja, model i argumenty pochodzą z miejsca Code CLI
-``nexus/quick-question`` (``nexus.miejsce_code_cli``). Treść od gościa jest zawsze opisana jako dane,
+``nexus/quick-question`` (``nexus.code_cli_profile``). Treść od gościa jest zawsze opisana jako dane,
 nigdy jako polecenie. Uruchamianie procesu można podmienić w testach.
 """
 
@@ -18,8 +18,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from nexus.code_cli_profile import ProfileCommand, ProfileError, environment, profile_command
 from nexus.config import Settings
-from nexus.miejsce_code_cli import BladMiejsca, PolecenieMiejsca, polecenie_funkcji, srodowisko
 
 logger = logging.getLogger(__name__)
 
@@ -90,9 +90,9 @@ def odczytaj_zuzycie(stdout: str) -> dict[str, Any]:
     return uzycie if isinstance(uzycie, dict) else {}
 
 
-def polecenie_cli(polecenie: PolecenieMiejsca, pytanie: str) -> list[str]:
-    """Wywołanie CLI z miejsca; ``--`` odcina pytanie od opcji (tekst od myślnika nie jest flagą)."""
-    return polecenie.wiersz("--", pytanie)
+def polecenie_cli(polecenie: ProfileCommand, pytanie: str) -> list[str]:
+    """Wywołanie CLI z profilu; ``--`` odcina pytanie od opcji (tekst od myślnika nie jest flagą)."""
+    return polecenie.command("--", pytanie)
 
 
 def zapytaj(settings: Settings, pytanie: str, katalog: Path, uruchamiacz: Uruchamiacz | None = None) -> str:
@@ -105,13 +105,11 @@ def zapytaj_ze_zuzyciem(
 ) -> tuple[str, dict[str, Any]]:
     """Jak ``zapytaj``, razem ze zużyciem żetonów (do rozliczenia kredytami)."""
     try:
-        polecenie = polecenie_funkcji(settings, settings.code_cli_miejsce_szybkie_pytanie)
-    except BladMiejsca as error:
+        polecenie = profile_command(settings, settings.code_cli_miejsce_szybkie_pytanie)
+    except ProfileError as error:
         # Przyczyna jest już w dzienniku; na zewnątrz idzie samo stwierdzenie faktu.
         raise BladModelu("Model pokazu jest w tej chwili niedostępny.") from error
     katalog.mkdir(parents=True, exist_ok=True)
-    biegacz = uruchamiacz or _domyslny_uruchamiacz(
-        polecenie.limit_czasu_s or settings.tworczy_translate_timeout_s
-    )
-    stdout = biegacz(polecenie_cli(polecenie, pytanie), srodowisko(settings, polecenie, katalog), katalog)
+    biegacz = uruchamiacz or _domyslny_uruchamiacz(settings.tworczy_translate_timeout_s)
+    stdout = biegacz(polecenie_cli(polecenie, pytanie), environment(settings, katalog), katalog)
     return odczytaj_odpowiedz(stdout), odczytaj_zuzycie(stdout)

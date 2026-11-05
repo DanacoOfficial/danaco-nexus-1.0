@@ -213,10 +213,8 @@ def test_doctor_sprawdza_kazde_konto(tmp_path: Path, monkeypatch: pytest.MonkeyP
         "token account-3": True,
         "token account-4": False,
     }
-    online = {c.name: c for c in doctor.check_claude_online(settings)}
-    assert [n for n, c in online.items() if c.ok] == ["claude online account-1", "claude online account-3"]
-    assert "limit" in online["claude online account-2"].detail
-    assert "--konto account-4" in online["claude online account-4"].detail
+    # Kontrola online idzie przez profil launchera z tokenem z bramy API: jedna kontrola, bez tokenu w env.
+    assert [(c.name, c.ok) for c in doctor.check_claude_online(settings)] == [("claude online", True)]
 
 
 # --- zapisz-token.sh ----------------------------------------------------------------------

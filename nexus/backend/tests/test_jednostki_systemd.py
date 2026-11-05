@@ -211,7 +211,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert wynik.returncode == 0, wynik.stderr
     jednostki = {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir()}
     uslugi = {nazwa: tekst for nazwa, tekst in jednostki.items() if nazwa.endswith(".service")}
-    assert len(jednostki) == len(_szablony()) and len(uslugi) == 28
+    assert len(jednostki) == len(_szablony()) and len(uslugi) == 29
     # Powiadomienie o awarii działa jako root (hasło poczty w pliku roota, stan każdej jednostki) —
     # jedyna usługa poza kontem usług; reszta testu dotyczy usług Nexusa.
     powiadom = uslugi.pop("danaco-powiadom@.service").splitlines()
@@ -279,6 +279,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         "danaco-nexus-staging.service",
         "danaco-nexus-worker-staging.service",
         "danaco-nexus-media-staging.service",
+        "danaco-nexus-code-cli@.service",
     }
     assert wartosci["NEXUS_UZYTKOWNIK"] == wartosci["PRZEDSIONEK_UZYTKOWNIK"] == "danaco-nexus"
     for nazwa, tekst in uslugi.items():
@@ -648,6 +649,7 @@ LIMITY_USLUG = {
     "danaco-nexus-indexer.service": ("3G", "256"),
     "danaco-nexus-api-replika.service": ("8G", "4096"),
     "danaco-nexus-worker-2.service": ("20%", "4096"),
+    "danaco-nexus-code-cli@.service": ("3G", "512"),
 }
 #: Procesy włączane osobno (skalowanie, dokumentacja/eksploatacja/SKALOWANIE.md): nie w Wants= targetu.
 PROCESY_OPCJONALNE = {

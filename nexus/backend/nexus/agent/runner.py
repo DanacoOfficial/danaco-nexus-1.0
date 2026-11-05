@@ -51,6 +51,7 @@ from nexus.agent.przestrzenie import (
     WorkspaceError,
     projekt_konta,
 )
+from nexus.code_cli_profile import NO_API_KEY_VARIABLES
 from nexus.config import Settings
 from nexus.db import (
     ADMIN_OWNER,
@@ -66,7 +67,6 @@ from nexus.db import (
 from nexus.events import EventBus
 from nexus.home.rozliczenie import konto_rozliczeniowe
 from nexus.logging_setup import ustaw_kontekst
-from nexus.miejsce_code_cli import ZMIENNE_BEZ_KLUCZA_API
 from nexus.platnosci import kredyty, pulapy
 from nexus.storage import FileStorage, create_storage
 from nexus.zdarzenia_sse import sprawdz_typ_zdarzenia
@@ -437,7 +437,7 @@ def cli_environment(
     profile = settings.claude_profile_dir
     env = dict(os.environ)
     # Agent korzysta z subskrypcji Claude (token OAuth), nigdy z klucza API.
-    for name in ZMIENNE_BEZ_KLUCZA_API:
+    for name in NO_API_KEY_VARIABLES:
         env.pop(name, None)
     env.update(zmienne_cli(settings, "kod" if code else "czat"))
     env["CLAUDE_CONFIG_DIR"] = str(katalog_konfiguracji_konta(profile, wlasciciel))

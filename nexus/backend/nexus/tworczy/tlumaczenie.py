@@ -23,7 +23,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from nexus.miejsce_code_cli import BladMiejsca, PolecenieMiejsca, polecenie_funkcji, srodowisko
+from nexus.code_cli_profile import ProfileCommand, ProfileError, environment, profile_command
 
 logger = logging.getLogger(__name__)
 
@@ -205,8 +205,8 @@ def _default_runner(timeout: int) -> CommandRunner:
 class ClaudeTranslator:
     """Tłumacz segmentów przez Claude Code CLI (bez narzędzi, bez zapisu sesji).
 
-    Program, instrukcja, model i argumenty pochodzą z miejsca Code CLI ``nexus/translator``
-    (``nexus.miejsce_code_cli``); tłumacz dokłada tylko schemat wyniku.
+    Program, model i argumenty pochodzą z profilu Code CLI ``nexus/translator``
+    (``nexus.code_cli_profile``); tłumacz dokłada tylko schemat wyniku.
     """
 
     def __init__(
@@ -227,14 +227,14 @@ class ClaudeTranslator:
         self.runner = runner
         self.progress = progress
         self.detected = ""
-        self._polecenie: PolecenieMiejsca | None = None
+        self._polecenie: ProfileCommand | None = None
 
-    def polecenie_miejsca(self) -> PolecenieMiejsca:
-        """Polecenie miejsca pobrane raz na tłumaczenie dokumentu (wszystkie partie mają to samo)."""
+    def polecenie_miejsca(self) -> ProfileCommand:
+        """Polecenie profilu pobrane raz na tłumaczenie dokumentu (wszystkie partie mają to samo)."""
         if self._polecenie is None:
             try:
-                self._polecenie = polecenie_funkcji(self.settings, self.settings.code_cli_miejsce_tlumacz)
-            except BladMiejsca as error:
+                self._polecenie = profile_command(self.settings, self.settings.code_cli_miejsce_tlumacz)
+            except ProfileError as error:
                 raise TranslationError(KOMUNIKAT_AWARII) from error
         return self._polecenie
 
@@ -244,18 +244,17 @@ class ClaudeTranslator:
         Argument procesu ma limit (``MAX_ARG_STRLEN``, 128 KiB) — długi akapit kończył się
         błędem ``E2BIG`` — a treść dokumentu w argumentach widzi każdy proces serwera.
         """
-        return self.polecenie_miejsca().wiersz("--json-schema", json.dumps(RESPONSE_SCHEMA))
+        return self.polecenie_miejsca().command("--json-schema", json.dumps(RESPONSE_SCHEMA))
 
     def _environment(self, run_dir: Path) -> dict[str, str]:
-        return srodowisko(self.settings, self.polecenie_miejsca(), run_dir)
+        return environment(self.settings, run_dir)
 
     def translate_batch(self, texts: list[str]) -> list[str]:
         run_dir = self.settings.work_dir / "tlumacz"
         run_dir.mkdir(parents=True, exist_ok=True)
         prompt = build_prompt(texts, self.target, self.source, self.style, self.glossary)
         polecenie = self.command()
-        limit = self.polecenie_miejsca().limit_czasu_s or self.settings.tworczy_translate_timeout_s
-        runner = self.runner or _default_runner(limit)
+        runner = self.runner or _default_runner(self.settings.tworczy_translate_timeout_s)
         stdout = runner(polecenie, self._environment(run_dir), run_dir, prompt)
         translations, detected = parse_cli_output(stdout, len(texts))
         if detected and not self.detected:

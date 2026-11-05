@@ -8,6 +8,7 @@ w historii. Testy pilnują trzech rzeczy: że zaznaczenie idzie do modelu jako d
 from __future__ import annotations
 
 import uuid
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 from home_atrapa import AtrapaHome
@@ -114,7 +115,7 @@ def test_szybka_akcja_bez_konfiguracji_miejsca_mowi_po_ludzku(
     """Miejsce Code CLI niezłożone: model nie startuje, a użytkownik nie widzi ścieżek ani nazw poleceń."""
     przygotuj_baze(settings)
     zaloguj_administratora(client)
-    client.app.state.settings.code_cli = "/nie/ma/takiego/polecenia"
+    client.app.state.settings.code_cli_socket = Path("/nie/ma/takiego/gniazda")
 
     odpowiedz = client.post(
         "/api/rozszerzenie/szybka-akcja",

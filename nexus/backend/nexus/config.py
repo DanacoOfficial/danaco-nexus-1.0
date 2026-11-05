@@ -61,9 +61,9 @@ class Settings(BaseSettings):
     # /danaco-nexus/danaco-services/code-cli/bin/claude =
     # wersja produkcji). Usługi Nexusa ustawiają pełną ścieżkę ``bin/claude-<etap>`` magazynu Code CLI.
     claude_bin: str = "claude"
-    # Polecenie Code CLI serwera, z którego pomocnicze funkcje modelu (szybkie pytanie, tłumacz, kontrola
-    # kont) biorą program, argumenty i zmienne silnika: ``danaco-code-cli command <miejsce>``.
-    code_cli: str = "/usr/local/sbin/danaco-code-cli"
+    # Gniazdo brokera Code CLI (jednostka danaco-nexus-code-cli), przez które pomocnicze funkcje modelu
+    # (szybkie pytanie, tłumacz, kontrola kont) uruchamiają profile ``nexus/*`` launchera.
+    code_cli_socket: Path = Path("/run/danaco-nexus-code-cli/socket")
     code_cli_miejsce_szybkie_pytanie: str = "nexus/quick-question"
     code_cli_miejsce_tlumacz: str = "nexus/translator"
     code_cli_miejsce_kontrola_kont: str = "nexus/account-checks"
@@ -566,6 +566,7 @@ class Settings(BaseSettings):
     def aktualizacje_dir(self) -> Path:
         """Katalog plików kanału aktualizacji Nexus Desktop."""
         return self.aktualizacje_desktop_dir or self.data_dir / "aktualizacje" / "desktop"
+
     # --- wydania ---
     # Magazyn wersji aplikacji (``releases/nexus``, dawniej ``nexus/wersje``) — ten sam, którego
     # skrypty wydań używają według repozytorium/wydania/nexus.conf. Pusty = wersje liczone

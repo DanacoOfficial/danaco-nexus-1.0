@@ -306,12 +306,19 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv(name, raising=False)
 
 
-@pytest.fixture(autouse=True)
-def _atrapa_code_cli(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> None:
-    """Miejsca Code CLI funkcji pomocniczych z atrapy: testy nie zależą od konfiguracji złożonej serwera."""
-    from code_cli_atrapa import zapisz_atrape
+@pytest.fixture(scope="session")
+def _code_cli_broker_socket():  # type: ignore[no-untyped-def]
+    """Jeden mock brokera Code CLI na przebieg testów; zatrzymanie po ostatnim teście."""
+    from code_cli_broker_mock import start_broker, stop_brokers
 
-    monkeypatch.setenv("NEXUS_CODE_CLI", str(zapisz_atrape(tmp_path_factory.mktemp("code-cli"))))
+    yield start_broker()
+    stop_brokers()
+
+
+@pytest.fixture(autouse=True)
+def _code_cli_broker_mock(monkeypatch: pytest.MonkeyPatch, _code_cli_broker_socket: Path) -> None:
+    """Broker Code CLI funkcji pomocniczych z mocka: testy nie zależą od jednostki i launchera serwera."""
+    monkeypatch.setenv("NEXUS_CODE_CLI_SOCKET", str(_code_cli_broker_socket))
 
 
 @pytest.fixture(autouse=True)

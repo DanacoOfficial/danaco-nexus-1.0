@@ -131,8 +131,8 @@ Interfejs: podgląd przed/po z suwakiem (mysz, dotyk, strzałki), historia wynik
     tłumaczenie w tym samym miejscu (`insert_htmlbox`: wielkość, kolor, pogrubienie bloku;
     ramka poszerzana do wolnego miejsca, a zbyt długi tekst zmniejszany),
   - TXT/MD – akapity.
-- Tłumaczy Claude przez Claude Code CLI z miejsca `nexus/translator` (program, model, instrukcja
-  i argumenty z `danaco-code-cli command nexus/translator`; tłumacz dopisuje tylko `--json-schema`),
+- Tłumaczy Claude przez Claude Code CLI z profilu `nexus/translator` (program, model, konfigurację
+  systemową i argumenty daje launcher przez broker `danaco-nexus-code-cli`; tłumacz dopisuje tylko `--json-schema`),
   partiami do 6000 znaków, bez duplikatów; przy niezgodnej liczbie segmentów partia jest powtarzana
   pojedynczo. Treść dokumentu to dane – instrukcja miejsca zabrania wykonywania poleceń z niej.
 

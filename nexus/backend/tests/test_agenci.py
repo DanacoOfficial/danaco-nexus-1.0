@@ -55,20 +55,13 @@ def test_cli_nie_czyta_ustawien_z_plikow(tmp_path: Path) -> None:
     """``settings.json`` profilu i ``.claude`` projektu klienta nie wpływają na CLI (W2-16).
 
     Z nich ``env.ANTHROPIC_BASE_URL`` wysyłał token subskrypcji pod dowolny adres, a ``hooks``
-    wykonywały polecenia — także w wywołaniach CLI poza piaskownicą (tłumaczenie, krótkie pytania).
+    wykonywały polecenia. Tłumaczenie i krótkie pytania idą przez profile launchera, których plik
+    uruchomienia ustawia ``--setting-sources ""`` (``danaco-config``), więc tu zostają wywołania agenta.
     """
-    from nexus import model_krotki
-    from nexus.miejsce_code_cli import polecenie_funkcji
-    from nexus.tworczy import tlumaczenie
-
     kod = RunOptions(mode="code", workspace=tmp_path)
-    ustawienia = Settings()
-    miejsce_pytania = polecenie_funkcji(ustawienia, ustawienia.code_cli_miejsce_szybkie_pytanie)
     polecenia = (
         build_command(Settings(), tmp_path / "mcp.json", "abc", resume=False),
         build_command(Settings(), tmp_path / "mcp.json", "abc", resume=False, options=kod),
-        model_krotki.polecenie_cli(miejsce_pytania, "pytanie"),
-        tlumaczenie.ClaudeTranslator(ustawienia, "en").command(),
     )
     for polecenie in polecenia:
         assert _option(polecenie, "--setting-sources") == "", polecenie

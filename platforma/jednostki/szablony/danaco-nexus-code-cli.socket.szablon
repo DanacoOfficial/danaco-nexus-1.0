@@ -1,0 +1,16 @@
+[Unit]
+Description=Danaco Nexus — gniazdo brokera Code CLI (profile nexus/* funkcji pomocniczych modelu)
+Documentation=file://@PRODUKCJA_KOD@/backend/nexus/code_cli_broker.py
+
+[Socket]
+# Usługi Nexusa mają NoNewPrivileges=true i nie uruchomią launchera (sudo); łączą się z tym gniazdem.
+ListenStream=/run/danaco-nexus-code-cli/socket
+SocketUser=@NEXUS_ETAP_B_UZYTKOWNIK@
+SocketGroup=@NEXUS_ETAP_B_GRUPA@
+SocketMode=0660
+DirectoryMode=0755
+Accept=yes
+MaxConnections=16
+
+[Install]
+WantedBy=sockets.target

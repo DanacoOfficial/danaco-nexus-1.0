@@ -48,7 +48,8 @@ Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa.
 | `logging_setup.py` | Konfiguracja dziennika zdarzeń: konsola (journald) i plik z rotacją — bez pełnych adresów e-mail | zespół (git) | tak |
 | `mail.py` | Poczta e-mail: IMAP (odczyt, wyszukiwanie, szkice) i SMTP (wysyłanie) | zespół (git) | tak |
 | `mcp_server.py` | Serwer MCP (stdio) udostępniający narzędzia Nexusa sesji Claude Code CLI | zespół (git) | tak |
-| `miejsce_code_cli.py` | Polecenie programu Claude z miejsca Code CLI (``danaco-code-cli command``) dla szybkiego pytania, tłumacza i kontroli kont | zespół (git) | tak |
+| `code_cli_profile.py` | Polecenie klienta brokera Code CLI dla profili ``nexus/*`` szybkiego pytania, tłumacza i kontroli kont | zespół (git) | tak |
+| `code_cli_broker.py` | Broker Code CLI: serwer jednostki ``danaco-nexus-code-cli`` (launcher ``--profile``) i klient wywoływany przez aplikację | zespół (git) | tak |
 | `model_krotki.py` | Jednorazowe pytanie do modelu, bez narzędzi i bez zapisu sesji (Claude Code CLI) | zespół (git) | tak |
 | `oczekujace.py` | Działania czekające na zatwierdzenie użytkownika (wysłanie e-maila, usunięcie wydarzenia) | zespół (git) | tak |
 | `pochodzenie.py` | Oznaczanie treści generowanych: znacznik IPTC ``DigitalSourceType`` w wynikach programów | zespół (git) | tak |

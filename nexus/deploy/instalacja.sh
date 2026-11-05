@@ -154,7 +154,7 @@ jest_w_danych() { sudo -u "$USLUGA_UZYTKOWNIK" test -f "$1"; }
 
 # Jednostki to kopie wyrenderowanych szablonów, więc zmienia je dopiero ponowna instalacja,
 # a nie gałąź w strefie roboczej. Renderer (--wartosci plik serwera, --do katalog)
-# pisze do katalogu roboczego gotowe *.service, *.target i *.timer, a do $JEDNOSTKI_SYSTEMD
+# pisze do katalogu roboczego gotowe *.service, *.socket, *.target i *.timer, a do $JEDNOSTKI_SYSTEMD
 # trafiają przez sudo install; na końcu --sprawdz porównuje je z szablonami co do bajtu.
 JEDNOSTKI_SYSTEMD=/etc/systemd/system
 zainstaluj_jednostki() {
@@ -168,7 +168,7 @@ zainstaluj_jednostki() {
     katalog="$(mktemp -d "$PROJEKT/.tmp/jednostki.XXXXXX")"
     .venv/bin/python "$renderer" --wartosci "$WARTOSCI_JEDNOSTEK" --do "$katalog" >/dev/null
     shopt -s nullglob
-    jednostki=("$katalog"/*.service "$katalog"/*.target "$katalog"/*.timer)
+    jednostki=("$katalog"/*.service "$katalog"/*.socket "$katalog"/*.target "$katalog"/*.timer)
     shopt -u nullglob
     if [ "${#jednostki[@]}" -eq 0 ]; then
         echo "Renderer nie zapisał żadnej jednostki do $katalog." >&2

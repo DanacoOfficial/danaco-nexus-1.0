@@ -14,7 +14,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `biuro_pomoc.py` | Wspólne atrapy testów modułu biuro: zalogowany klient API, serwer IMAP/SMTP, serwer CalDAV | zespół (git) | tak |
-| `code_cli_atrapa.py` | Atrapa polecenia ``danaco-code-cli command`` dla miejsc funkcji pomocniczych modelu | zespół (git) | tak |
+| `code_cli_broker_mock.py` | Mock brokera Code CLI (gniazdo UNIX w wątku) dla funkcji pomocniczych modelu | zespół (git) | tak |
 | `conftest.py` | Wspólne dane testów: syntetyczne skany, kontekst narzędzi, ustawienia | zespół (git) | tak |
 | `fake_claude.py` | Atrapa Claude Code CLI dla testów (``claude -p --output-format stream-json``) | zespół (git) | tak |
 | `home_atrapa.py` | Atrapa Nexus Home dla testów Nexusa: punkty z umowy kont (``repozytorium/umowy/konta/openapi.yaml``) | zespół (git) | tak |
@@ -78,7 +78,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 | `test_konfiguracja_cli.py` | Konfiguracja Claude Code CLI agenta (plan naprawczy, część G): flagi, plik ``--settings``, | zespół (git) | tak |
 | `test_konta_claude.py` | Kilka kont Claude w profilu CLI: wybór, przerwy po limicie i przejście przebiegu na inne konto | zespół (git) | tak |
 | `test_konto.py` | Ustawienia konta: profil z Nexus Home, preferencje, sesje i eksport danych | zespół (git) | tak |
-| `test_miejsce_code_cli.py` | Szybkie pytanie, tłumacz i kontrola kont: program Claude, model i instrukcja z miejsc Code CLI | zespół (git) | tak |
+| `test_code_cli_profile.py` | Broker Code CLI, jego klient oraz szybkie pytanie i kontrola kont przez profile ``nexus/*`` | zespół (git) | tak |
 | `test_kontrole.py` | Rejestr kontroli diagnostyki w modułach ``nexus.kontrole``, tryb cykliczny i pętle produkcyjne | zespół (git) | tak |
 | `test_kontrole_konfiguracja.py` | Kontrola „pliki konfiguracji”: ręczne kopie „*.przed-*” w katalogu konfiguracji dają ostrzeżenie | zespół (git) | tak |
 | `test_kontrole_limit_czasu.py` | Kontrola „limit czasu zadania”: różnica wobec wartości domyślnej musi mieć zapisaną decyzję | zespół (git) | tak |
