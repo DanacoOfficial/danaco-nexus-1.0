@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import shutil
 import socket
 import tarfile
 import tempfile
@@ -50,7 +51,7 @@ class AtrapaUslugi:
     """Gniazdo uniksowe z protokołem usługi: zapisuje żądania, odpowiada według ``odpowiedzi``."""
 
     def __init__(self) -> None:
-        self.katalog = Path(tempfile.mkdtemp(prefix="srod-"))
+        self.katalog = Path(tempfile.mkdtemp(prefix="envtool-"))
         self.sciezka = str(self.katalog / "api.sock")
         self.zadania: list[dict[str, Any]] = []
         self.dane: list[bytes] = []
@@ -88,6 +89,7 @@ class AtrapaUslugi:
 
     def zamknij(self) -> None:
         self.serwer.close()
+        shutil.rmtree(self.katalog, ignore_errors=True)
 
 
 @pytest.fixture

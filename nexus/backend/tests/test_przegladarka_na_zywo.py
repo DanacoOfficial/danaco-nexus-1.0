@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import http.server
 import json
+import shutil
 import socket
 import threading
 import time
@@ -52,6 +53,7 @@ def przegladarka() -> Iterator[Przegladarka]:
     okno = Przegladarka(uuid.uuid4())
     yield okno
     okno.zamknij()
+    shutil.rmtree(gniazdo_konta(okno.wlasciciel).parent, ignore_errors=True)
 
 
 @pytest.fixture
@@ -114,6 +116,7 @@ def test_inne_konto_ma_wlasna_sesje(przegladarka: Przegladarka) -> None:
         assert gniazdo_konta(inne.wlasciciel).exists()
     finally:
         inne.zamknij()
+        shutil.rmtree(gniazdo_konta(inne.wlasciciel).parent, ignore_errors=True)
 
 
 @BEZ_CHROMIUM
@@ -136,6 +139,7 @@ def test_zamkniecie_zabija_proces_sterownika_i_sprzata_gniazdo() -> None:
     assert proces.poll() is not None
     assert not gniazdo_konta(okno.wlasciciel).exists()
     assert okno._przekaznik is None
+    shutil.rmtree(gniazdo_konta(okno.wlasciciel).parent, ignore_errors=True)
 
 
 @BEZ_CHROMIUM
@@ -153,6 +157,7 @@ def test_po_padzie_sterownika_nowy_start_nie_zostawia_starego_proxy() -> None:
         assert not stara_siec.katalog.exists(), "poprzednie proxy musi zostać zamknięte"
     finally:
         okno.zamknij()
+        shutil.rmtree(gniazdo_konta(okno.wlasciciel).parent, ignore_errors=True)
     assert okno._siec is None and okno._przekaznik is None
 
 

@@ -89,14 +89,14 @@ def test_html_to_text_skips_scripts() -> None:
     assert text == "Raz\n\nDwa"
 
 
-def test_reply_headers_and_build_message() -> None:
+def test_reply_headers_and_build_message(tmp_path: Path) -> None:
     original = parse_message(raw_message("Pytanie o termin", message_id="<abc@example.pl>"))
     headers = reply_headers(original)
     assert headers["subject"] == "Re: Pytanie o termin"
     assert headers["to"] == "Jan Kowalski <jan@example.pl>"
     assert reply_headers({**original, "subject": "RE: x"})["subject"] == "RE: x"
     settings_file = {"login": "biuro@danaco-group.pl", "password": "x", "name": "Biuro"}
-    config = load_config_from(settings_file)
+    config = load_config_from(settings_file, tmp_path)
     message = build_message(
         config, [headers["to"]], headers["subject"], "Odpowiedź", in_reply_to=headers["in_reply_to"]
     )

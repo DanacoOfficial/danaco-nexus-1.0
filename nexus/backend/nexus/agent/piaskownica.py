@@ -34,6 +34,7 @@ ograniczają dodatkowo reguły CLI.
 from __future__ import annotations
 
 import asyncio
+import atexit
 import contextlib
 import functools
 import grp
@@ -800,13 +801,28 @@ def _tresci_etc() -> dict[str, str]:
 
 _katalog_etc: Path | None = None
 _blokada_etc = threading.Lock()
+_created_etc_dirs: list[Path] = []
+_etc_owner_pid = os.getpid()
+
+
+def _cleanup_etc_dirs() -> None:
+    """Przy końcu procesu usuwa wszystkie katalogi ``/etc`` utworzone przez ten proces."""
+    if os.getpid() != _etc_owner_pid:
+        return
+    for directory in _created_etc_dirs:
+        shutil.rmtree(directory, ignore_errors=True)
+
+
+atexit.register(_cleanup_etc_dirs)
 
 
 def katalog_etc() -> Path:
     """Katalog z plikami ``/etc`` generowanymi dla piaskownicy, zakładany raz na proces.
 
-    Znika po sprzątaniu katalogu tymczasowego, a proces roboczy żyje tygodniami — wtedy
-    powstaje od nowa, zamiast psuć każde uruchomienie błędem ``bwrap`` o braku źródła.
+    Usuwany przy zakończeniu procesu (``atexit``). Stary katalog po regeneracji w trakcie życia
+    procesu zostaje do końca procesu, bo może go jeszcze czytać uruchamiany ``bwrap``.
+    Gdy ktoś usunie katalog z zewnątrz, a proces roboczy żyje tygodniami, powstaje od nowa,
+    zamiast psuć każde uruchomienie błędem ``bwrap`` o braku źródła.
     """
     global _katalog_etc
     with _blokada_etc:
@@ -816,7 +832,8 @@ def katalog_etc() -> Path:
             not (katalog / nazwa).is_file() or (katalog / nazwa).read_text(encoding="utf-8") != tresc
             for nazwa, tresc in tresci.items()
         ):
-            katalog = Path(tempfile.mkdtemp(prefix="nexus-etc-"))
+            katalog = Path(tempfile.mkdtemp(prefix="sandbox-etc-"))
+            _created_etc_dirs.append(katalog)
             for nazwa, tresc in tresci.items():
                 (katalog / nazwa).write_text(tresc, encoding="utf-8")
             _katalog_etc = katalog

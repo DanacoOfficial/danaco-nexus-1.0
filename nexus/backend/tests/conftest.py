@@ -223,7 +223,7 @@ def pytest_configure(config: pytest.Config) -> None:
     # Blokada ciężkich modeli stoi domyślnie w /dev/shm, wspólna z procesami roboczymi
     # serwera — test nie może czekać w kolejce za prawdziwym zleceniem produkcji.
     os.environ.setdefault(
-        "NEXUS_BLOKADA_MODELI", str(Path(tempfile.gettempdir()) / f"nexus-test-modele-{os.getpid()}.lock")
+        "NEXUS_BLOKADA_MODELI", str(Path(tempfile.gettempdir()) / f"nexus-test-models-{os.getpid()}.lock")
     )
     # Domyślny occ to prawdziwy skrypt Nextcloud serwera — test nie może zakładać ani
     # usuwać kont w produkcyjnej chmurze. Testy podają własną atrapę occ wprost.
@@ -236,6 +236,13 @@ def pytest_configure(config: pytest.Config) -> None:
     # programy bezpośrednio, a izolację włączają wprost
     # (``test_narzedzia_limity.py``, ``test_izolacja_narzedzi.py``).
     os.environ.setdefault("NEXUS_NARZEDZIA_IZOLACJA", "wylaczona")
+
+
+def pytest_unconfigure(config: pytest.Config) -> None:
+    # Usuwa tylko zamek utworzony przez ten proces; zamka ustawionego z zewnątrz nie dotyka.
+    lock_path = Path(os.environ.get("NEXUS_BLOKADA_MODELI", ""))
+    if lock_path.name == f"nexus-test-models-{os.getpid()}.lock":
+        lock_path.unlink(missing_ok=True)
 
 
 # Ustawienia produkcyjne (np. z .env serwera), które zmieniają zachowanie aplikacji

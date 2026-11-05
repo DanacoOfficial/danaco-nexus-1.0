@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import json
+import shutil
 import socket
 import subprocess
 import sys
 import tempfile
 import threading
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -40,9 +42,17 @@ def test_stream_header_is_refused(header: dict[str, object], fragment: str) -> N
         code_cli_broker.parse_stream_header(header)
 
 
-def fake_stream_broker(lines: list[bytes], code: int) -> tuple[Path, list[bytes]]:
+@pytest.fixture
+def socket_directory() -> Iterator[Path]:
+    # Krótka ścieżka z mkdtemp: gniazdo uniksowe ma limit 107 bajtów (tmp_path bywa za długi).
+    directory = Path(tempfile.mkdtemp(prefix="acs-"))
+    yield directory
+    shutil.rmtree(directory, ignore_errors=True)
+
+
+def fake_stream_broker(lines: list[bytes], code: int, directory: Path) -> tuple[Path, list[bytes]]:
     """Gniazdo, które jak broker czyta nagłówek i wejście, a odsyła wiersze i wiersz końca z kodem."""
-    socket_path = Path(tempfile.mkdtemp(prefix="acs-")) / "socket"
+    socket_path = directory / "socket"
     server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     server.bind(str(socket_path))
     server.listen(1)
@@ -64,8 +74,8 @@ def fake_stream_broker(lines: list[bytes], code: int) -> tuple[Path, list[bytes]
     return socket_path, received
 
 
-def test_stream_client_relays_output_and_returns_launcher_code() -> None:
-    socket_path, received = fake_stream_broker([b'{"type":"result","result":"OK"}\n'], 3)
+def test_stream_client_relays_output_and_returns_launcher_code(socket_directory: Path) -> None:
+    socket_path, received = fake_stream_broker([b'{"type":"result","result":"OK"}\n'], 3, socket_directory)
     result = subprocess.run(
         [sys.executable, "-I", code_cli_broker.__file__, "stream-client", "nexus/agent", DATA, "-p"],
         input=b'{"type":"user"}\n',

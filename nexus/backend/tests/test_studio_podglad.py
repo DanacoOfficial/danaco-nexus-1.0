@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import shutil
 import socket
 import tempfile
 import threading
@@ -35,7 +36,7 @@ class AtrapaBrokera:
     """Gniazdo brokera stref: odpowiada na ``strefy`` i ``podglad`` według ``sesje``, zapisuje żądania."""
 
     def __init__(self, gniazdo_novnc: str) -> None:
-        self.katalog = Path(tempfile.mkdtemp(prefix="pos-"))
+        self.katalog = Path(tempfile.mkdtemp(prefix="broker-"))
         self.sciezka = str(self.katalog / "api.sock")
         self.gniazdo_novnc = gniazdo_novnc
         self.zadania: list[dict[str, Any]] = []
@@ -95,13 +96,14 @@ class AtrapaBrokera:
 
     def zamknij(self) -> None:
         self.serwer.close()
+        shutil.rmtree(self.katalog, ignore_errors=True)
 
 
 class AtrapaNoVnc:
     """Serwer WebSocket na gnieździe uniksowym jak ``websockify``: wita się nagłówkiem RFB i odsyła echo."""
 
     def __init__(self) -> None:
-        self.katalog = Path(tempfile.mkdtemp(prefix="vnc-"))
+        self.katalog = Path(tempfile.mkdtemp(prefix="novnc-"))
         self.sciezka = str(self.katalog / "novnc.sock")
         self.podprotokoly: list[str | None] = []
         self.petla = asyncio.new_event_loop()
@@ -130,6 +132,7 @@ class AtrapaNoVnc:
 
     def zamknij(self) -> None:
         self.petla.call_soon_threadsafe(self.serwer.close)
+        shutil.rmtree(self.katalog, ignore_errors=True)
 
 
 @pytest.fixture

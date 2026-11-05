@@ -5,10 +5,12 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import shutil
 import socketserver
 import sys
 import tempfile
 import threading
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -30,7 +32,15 @@ def occ_script(directory: Path) -> Path:
     return script
 
 
-def start_occ_broker(script: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+@pytest.fixture
+def socket_directory() -> Iterator[Path]:
+    # Krótka ścieżka z mkdtemp: gniazdo uniksowe ma limit 107 bajtów (tmp_path bywa za długi).
+    directory = Path(tempfile.mkdtemp(prefix="occ-"))
+    yield directory
+    shutil.rmtree(directory, ignore_errors=True)
+
+
+def start_occ_broker(script: Path, monkeypatch: pytest.MonkeyPatch, directory: Path) -> Path:
     """Serwer gniazda, który dla każdego połączenia wywołuje ``occ_broker.serve`` jak jednostka systemd."""
     monkeypatch.setenv("NEXUS_CHMURA_KATALOG", "/etap/nextcloud")
 
@@ -45,7 +55,7 @@ def start_occ_broker(script: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
                 stdout.flush()
                 self.wfile.write(stdout.buffer.getvalue())
 
-    socket_path = Path(tempfile.mkdtemp(prefix="occ-")) / "socket"
+    socket_path = directory / "socket"
     server = socketserver.ThreadingUnixStreamServer(str(socket_path), Handler)
     threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
     return socket_path
@@ -74,8 +84,10 @@ def test_request_is_refused(request_data: object, fragment: str) -> None:
         occ_broker.parse_request(request_data)
 
 
-def test_call_runs_occ_with_stage_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    socket_path = start_occ_broker(occ_script(tmp_path), monkeypatch)
+def test_call_runs_occ_with_stage_settings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, socket_directory: Path
+) -> None:
+    socket_path = start_occ_broker(occ_script(tmp_path), monkeypatch, socket_directory)
     code, output = occ_broker.call(str(socket_path), ["user:auth-tokens:list", "k1"], {"OC_PASS": "tajne"})
     assert code == 0
     assert json.loads(output) == {
@@ -85,8 +97,10 @@ def test_call_runs_occ_with_stage_settings(tmp_path: Path, monkeypatch: pytest.M
     }
 
 
-def test_call_refuses_command_outside_list(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    socket_path = start_occ_broker(occ_script(tmp_path), monkeypatch)
+def test_call_refuses_command_outside_list(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, socket_directory: Path
+) -> None:
+    socket_path = start_occ_broker(occ_script(tmp_path), monkeypatch, socket_directory)
     code, output = occ_broker.call(str(socket_path), ["app:disable", "files"], {})
     assert code == occ_broker.EXIT_REFUSED and "nie jest dozwolone" in output
 
@@ -96,8 +110,10 @@ def test_call_without_socket_reports_unavailable_broker(tmp_path: Path) -> None:
     assert code == occ_broker.EXIT_UNAVAILABLE and "niedostępny" in output
 
 
-def test_service_occ_uses_broker_socket(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    socket_path = start_occ_broker(occ_script(tmp_path), monkeypatch)
+def test_service_occ_uses_broker_socket(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, socket_directory: Path
+) -> None:
+    socket_path = start_occ_broker(occ_script(tmp_path), monkeypatch, socket_directory)
     settings = Settings(data_dir=tmp_path / "data", chmura_occ_socket=socket_path)
     code, output = asyncio.run(chmura_konta.occ_uslugi(settings)(["user:setting", "k1"], {}))
     assert code == 0 and json.loads(output)["argv"] == ["user:setting", "k1"]
