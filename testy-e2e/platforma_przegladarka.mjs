@@ -9,7 +9,7 @@
 import { createRequire } from "node:module";
 
 const require = createRequire(
-  `${process.env.E2E_PLAYWRIGHT_MODULY || "/danaco-nexus/danaco-programs/kod/node/lib/node_modules"}/`,
+  `${process.env.E2E_PLAYWRIGHT_MODULY || "/danaco-nexus/danaco-programs/code/node/lib/node_modules"}/`,
 );
 const { chromium } = require("playwright");
 

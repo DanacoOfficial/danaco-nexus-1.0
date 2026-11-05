@@ -703,7 +703,7 @@ def test_konfiguracje_aplikacji_poprawne() -> None:
 
 def test_shellcheck_skryptow() -> None:
     shellcheck = (
-        shutil.which("shellcheck") or "/danaco-nexus/danaco-programs/kod/narzedzia/shellcheck/shellcheck"
+        shutil.which("shellcheck") or "/danaco-nexus/danaco-programs/code/narzedzia/shellcheck/shellcheck"
     )
     if not Path(shellcheck).is_file():
         pytest.skip("brak shellcheck")
