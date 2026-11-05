@@ -122,7 +122,7 @@ skan_obrazow_aplikacji() {
 # Compose of each stage with placeholder secrets and image references must resolve: a missing variable
 # or a broken file stops the build, not the promotion.
 sprawdz_stos_compose() {
-  local etap robocze nakladka nazwa
+  local etap etap_en robocze nakladka nazwa
   robocze="$(mktemp -d)"
   TYMCZASOWE+=("$robocze")
   mkdir -p "$robocze/sekrety"
@@ -137,13 +137,14 @@ sprawdz_stos_compose() {
   done >"$robocze/obrazy.env"
   for etap in przedsionek produkcja; do
     nakladka=compose.host-mail.yaml
-    [ "$etap" = produkcja ] || nakladka=compose.host-staging.yaml
+    etap_en=production
+    [ "$etap" = produkcja ] || nakladka=compose.host-staging.yaml etap_en=staging
     sed "s#^SECRETS_DIR=.*#SECRETS_DIR=$robocze/sekrety#" "$NEXUS_MAIL_STOS/$etap.env" >"$robocze/$etap.env"
-    docker compose -p "nexus-mail-$etap" -f infrastruktura/compose/compose.yaml \
+    docker compose -p "nexus-mail-$etap_en" -f infrastruktura/compose/compose.yaml \
       -f infrastruktura/compose/compose.host.yaml -f "infrastruktura/compose/$nakladka" \
       --env-file "$robocze/$etap.env" --env-file "$robocze/obrazy.env" config --quiet
     # The assistant overlay joins a stage whose settings name the Nexus API (stack.sh).
-    NEXUS_API_URL=https://nexus.example docker compose -p "nexus-mail-$etap" -f infrastruktura/compose/compose.yaml \
+    NEXUS_API_URL=https://nexus.example docker compose -p "nexus-mail-$etap_en" -f infrastruktura/compose/compose.yaml \
       -f infrastruktura/compose/compose.host.yaml -f "infrastruktura/compose/$nakladka" \
       -f infrastruktura/compose/compose.host-assistant.yaml \
       --env-file "$robocze/$etap.env" --env-file "$robocze/obrazy.env" config --quiet
@@ -244,9 +245,12 @@ kontrole_etapu_aplikacji() {
 # admin API, the sign-in pages of the webmail, the settings and the admin portal, the mail-token issuer
 # the mail server reads, and the running containers on the images of the release. Changes no data.
 dym_aplikacji() {
-  local etap="$1" wskazanie stos ustawienia koniec bledy=0 port adres kod obrazy usluga obraz oczekiwany
+  local etap="$1" wskazanie stos ustawienia koniec bledy=0 port adres kod obrazy projekt usluga obraz oczekiwany etap_en=staging
   case "$etap" in
-    produkcja) wskazanie="$BIEZACA" ;;
+    produkcja)
+      wskazanie="$BIEZACA"
+      etap_en=production
+      ;;
     *) wskazanie="$PRZEDSIONEK" ;;
   esac
   stos="$wskazanie/$NEXUS_MAIL_STOS"
@@ -280,8 +284,13 @@ dym_aplikacji() {
     if [ "$kod" = 200 ]; then echo "dym: $adres — 200"; else zle "$adres — ${kod:-brak odpowiedzi} (oczekiwane 200)"; fi
   done
 
-  obrazy="$(docker ps --filter "label=com.docker.compose.project=nexus-mail-$etap" \
-    --format '{{.Label "com.docker.compose.service"}} {{.Image}}' 2>/dev/null || true)"
+  # The project is nexus-mail-<staging|production>; the former Polish name is read too until every stage has migrated.
+  obrazy="$(
+    for projekt in "nexus-mail-$etap_en" "nexus-mail-$etap"; do
+      docker ps --filter "label=com.docker.compose.project=$projekt" \
+        --format '{{.Label "com.docker.compose.service"}} {{.Image}}' 2>/dev/null || true
+    done
+  )"
   local uslugi=(control-plane admin-api web account-center admin)
   # The assistant runs in the stages whose settings name the Nexus API (stack.sh).
   if [ -n "$(port NEXUS_API_URL)" ]; then uslugi+=(assistant); fi
