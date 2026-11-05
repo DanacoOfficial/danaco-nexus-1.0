@@ -33,10 +33,12 @@ public_base='https://api.danaco-nexus.pl/nexus-one2/update/repo'
 
 case "${stage}" in
   przedsionek)
+    stage_en=staging
     data_dir="${project}/environments/staging/nexus-one/data"
     stage_base='https://test.danaco-nexus.pl/nexus-one2/update/repo'
     ;;
   produkcja)
+    stage_en=production
     data_dir="${project}/environments/production/nexus-one/data"
     stage_base="${public_base}"
     ;;
@@ -103,6 +105,7 @@ if [[ "${stage}" == produkcja ]]; then
     --file "windows,x64,instalator,${stage_dir}/$(basename "${installer}"),${public_base}/windows/${stage}/$(basename "${installer}")"
 fi
 
-/usr/bin/sg docker -c "docker kill -s HUP nexus-one-${stage}-update-server-1" >/dev/null 2>&1 ||
+# The container is nexus-one-<staging|production>-update-server-1; the former Polish name serves until stack.sh migrates.
+/usr/bin/sg docker -c "docker kill -s HUP nexus-one-${stage_en}-update-server-1 || docker kill -s HUP nexus-one-${stage}-update-server-1" >/dev/null 2>&1 ||
   echo "warning: the update server of ${stage} was not signalled; restart danaco-nexus-one@${stage} to load the catalog" >&2
 echo "published ${crx_name} to ${stage}"

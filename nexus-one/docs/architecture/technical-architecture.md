@@ -76,7 +76,7 @@ przepływy przeglądarki: [Logowanie przeglądarki kontem Nexus (OIDC)](../adr/0
 
 ## 2. Kontenery
 
-Stos Docker Compose etapu (`infrastruktura/deploy/stos/compose.yaml`, projekt `nexus-one-<etap>`):
+Stos Docker Compose etapu (`infrastruktura/deploy/stos/compose.yaml`, projekt `nexus-one-<staging|production>`):
 
 | Kontener | Obraz | Rola | Port etapu produkcji |
 |---|---|---|---|

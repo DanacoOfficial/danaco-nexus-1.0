@@ -78,14 +78,16 @@ zbuduj_aplikacji() {
 # The compose file with the public settings of each stage, placeholder secrets and image references
 # must resolve: a missing variable or a broken file stops the build, not the promotion.
 sprawdz_stos_compose() {
-  local etap robocze
+  local etap etap_en robocze
   robocze="$(mktemp -d)"
   TYMCZASOWE+=("$robocze")
   printf 'POSTGRES_PASSWORD=x\nNEXUS_KEK=x\nNEXUS_HOME_APP_KEY=x\n' >"$robocze/sekrety.env"
   printf 'NEXUS_ONE_OBRAZ_KONTO=nexus-account-api:proba\nNEXUS_ONE_OBRAZ_AKTUALIZACJE=nexus-update-server:proba\n' \
     >"$robocze/obrazy.env"
   for etap in przedsionek produkcja; do
-    docker compose -p "nexus-one-$etap" -f "$NEXUS_ONE_STOS/compose.yaml" --env-file "$NEXUS_ONE_STOS/$etap.env" \
+    etap_en=production
+    [ "$etap" = produkcja ] || etap_en=staging
+    docker compose -p "nexus-one-$etap_en" -f "$NEXUS_ONE_STOS/compose.yaml" --env-file "$NEXUS_ONE_STOS/$etap.env" \
       --env-file "$robocze/sekrety.env" --env-file "$robocze/obrazy.env" config --quiet
   done
 }
@@ -167,9 +169,12 @@ kontrole_etapu_aplikacji() {
 # NEXUS_ONE_DYM_E2E=0 skips the end-to-end check.
 dym_aplikacji() {
   local etap="$1" wskazanie stos ustawienia port_konto port_sync port_update koniec bledy=0
-  local konto obrazy usluga obraz oczekiwany_konto oczekiwany_aktualizacje
+  local konto obrazy projekt usluga obraz oczekiwany_konto oczekiwany_aktualizacje etap_en=staging
   case "$etap" in
-    produkcja) wskazanie="$BIEZACA" ;;
+    produkcja)
+      wskazanie="$BIEZACA"
+      etap_en=production
+      ;;
     *) wskazanie="$PRZEDSIONEK" ;;
   esac
   stos="$wskazanie/$NEXUS_ONE_STOS"
@@ -212,8 +217,13 @@ dym_aplikacji() {
 
   oczekiwany_konto="$(sed -n 's/^NEXUS_ONE_OBRAZ_KONTO=//p' "$stos/obrazy.env" 2>/dev/null)"
   oczekiwany_aktualizacje="$(sed -n 's/^NEXUS_ONE_OBRAZ_AKTUALIZACJE=//p' "$stos/obrazy.env" 2>/dev/null)"
-  obrazy="$(docker ps --filter "label=com.docker.compose.project=nexus-one-$etap" \
-    --format '{{.Label "com.docker.compose.service"}} {{.Image}}' 2>/dev/null || true)"
+  # The project is nexus-one-<staging|production>; the former Polish name is read too until every stage has migrated.
+  obrazy="$(
+    for projekt in "nexus-one-$etap_en" "nexus-one-$etap"; do
+      docker ps --filter "label=com.docker.compose.project=$projekt" \
+        --format '{{.Label "com.docker.compose.service"}} {{.Image}}' 2>/dev/null || true
+    done
+  )"
   for usluga in account-api account-sync update-server; do
     obraz="$(awk -v u="$usluga" '$1 == u { print $2 }' <<<"$obrazy")"
     case "$usluga" in
