@@ -89,7 +89,7 @@ class Settings(BaseSettings):
     # z /etc/danaco/zasady/serwer.md i treść /etc/danaco/zasady/CLAUDE-nexus.md (odpowiednik
     # CLAUDE.md, edytuje właściciel). Plik składa `danaco-zasady.service`; runner dołącza go do
     # instrukcji systemowej każdego przebiegu i podagenta (nad granicą cache).
-    claude_zasady_serwera: Path = Path("/danaco-nexus/danaco-services/danaco-code-cli/config/rules/nexus.md")
+    claude_zasady_serwera: Path = Path("/etc/danaco/danaco-nexus-agent/rules/nexus.md")
     max_output_tokens: int = 0
     max_tool_output_tokens: int = 60000
     # Doba na jedno zadanie: debugowanie i pisanie dużego kodu trwają nieraz kilkanaście godzin.
