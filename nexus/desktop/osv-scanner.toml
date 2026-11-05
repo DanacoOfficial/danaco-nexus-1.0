@@ -2,11 +2,6 @@
 # znów zatrzymuje budowę i trzeba ją ocenić ponownie (albo podnieść zależność, gdy pojawi się poprawka).
 
 [[IgnoredVulns]]
-id = "GHSA-ch52-4w7c-c8xp"
+id = "GHSA-g3hv-75wg-m249"
 ignoreUntil = 2026-12-31
-reason = "http-cache-semantics 4.2.0 bez wersji naprawionej; zależność budowy (electron-builder -> @electron/get -> got -> cacheable-request) bez wspólnej pamięci podręcznej odpowiedzi wielu użytkowników"
-
-[[IgnoredVulns]]
-id = "GHSA-hp3w-g68c-fv3c"
-ignoreUntil = 2026-12-31
-reason = "sprintf-js 1.1.3 bez wersji naprawionej (06.10.2026); zależność budowy (electron-builder -> app-builder-lib -> @electron/get -> global-agent -> roarr) formatuje wyłącznie własne komunikaty dziennika, bez wzorców od użytkownika"
+reason = "minimatch 9.0.9 (@electron/universal ^9.0.3) i 10.2.6 (app-builder-lib ^10.2.5) przypięte przez electron-builder 26.15.3; wersja naprawiona 11.0.1 to inna gałąź główna, niezgodna z wymaganiami rodziców. Zależność budowy: wzorce plików pochodzą z własnej konfiguracji pakowania, nigdy od użytkownika"
