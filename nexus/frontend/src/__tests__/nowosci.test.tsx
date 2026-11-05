@@ -89,7 +89,7 @@ describe("sekcja „Co nowego” w Ustawieniach", () => {
     render(<CoNowego />);
     expect(await screen.findByText("Ustawienia przewijają się do końca")).toBeTruthy();
     expect(zapytanie).toHaveBeenCalledWith("GET", "/api/nowosci");
-    expect(window.localStorage.getItem("nexus:nowosci-wydanie")).toBe("2026-09-29");
+    await waitFor(() => expect(window.localStorage.getItem("nexus:nowosci-wydanie")).toBe("2026-09-29"));
   });
 
   it("przy pustym pliku sekcja jest ukryta, a kropka nie zapala się", async () => {
