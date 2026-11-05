@@ -430,7 +430,7 @@ def test_kontrola_domyslna_i_jej_rodzaj(proba: Proba) -> None:
     znacznik = proba.zbuduj()
     assert proba.zrodlo(znacznik)["kontrola"] == "pelna"
     # Kontrola stoi w katalogu aplikacji kopii (worktree całego repozytorium w probna/.tmp).
-    wzor = r"danaco-quality-check /\S+/glowne/probna/\.tmp/budowa-[0-9a-f]{12}/probna --pelna"
+    wzor = r"danaco-quality-check /\S+/glowne/probna/\.tmp/budowa-[0-9a-f]{12}/probna --full"
     assert re.search(wzor, proba.atrapy())
     wynik = proba.uruchom("zbuduj.sh", kod=1, ATRAPA_KONTROLA_KOD="1")
     assert "przerwano na kroku: --- kontrola jakości" in wynik.stderr

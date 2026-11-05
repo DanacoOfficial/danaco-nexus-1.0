@@ -1,5 +1,5 @@
 # danaco-quality-check w repozytorium głównym: wspólne skrypty wydań, platforma, umowy między aplikacjami
 # i testy end-to-end. Katalogi aplikacji sprawdza danaco-quality-check w ich własnych repozytoriach przed wydaniem.
-[kontrola]
-jezyki = ["python"]
-ignoruj = ["nexus/*", "nexus-one/*", "nexus-mail/*", "nexus-home/*"]
+[check]
+languages = ["python"]
+ignore = ["nexus/*", "nexus-one/*", "nexus-mail/*", "nexus-home/*"]

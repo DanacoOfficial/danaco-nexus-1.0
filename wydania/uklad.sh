@@ -309,8 +309,8 @@ sprawdz_parametry_aplikacji() { :; }
 # shellcheck disable=SC2034,SC2153
 zbuduj_aplikacji() {
   if [ "$BEZ_KONTROLI" = --bez-kontroli ]; then return 0; fi
-  powiedz "--- kontrola jakości (danaco-quality-check --pelna) ---"
-  danaco-quality-check "$KORZEN_KODU" --pelna >>"$DZIENNIK" 2>&1
+  powiedz "--- kontrola jakości (danaco-quality-check --full) ---"
+  danaco-quality-check "$KORZEN_KODU" --full >>"$DZIENNIK" 2>&1
   RODZAJ_KONTROLI=pelna
 }
 

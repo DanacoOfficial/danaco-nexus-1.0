@@ -124,7 +124,7 @@ haki pochodzą z drzewa budowy, przy promocji, cofnięciu, teście dymnym i sprz
 | `przygotuj_kopie_aplikacji KATALOG` | po założeniu kopii do budowy | nic |
 | `sprawdz_parametry_aplikacji` | przed kontrolą; brak parametru = `exit 2` | nic |
 | `odcisk_aplikacji` | odcisk źródeł przed kontrolą i po niej | suma plików śledzonych |
-| `zbuduj_aplikacji` | kontrola i budowa; ustawia `RODZAJ_KONTROLI` | `danaco-quality-check <kopia> --pelna` |
+| `zbuduj_aplikacji` | kontrola i budowa; ustawia `RODZAJ_KONTROLI` | `danaco-quality-check <kopia> --full` |
 | `podpowiedz_zmian_aplikacji ZMIENIONE` | gdy kontrola zmieniła pliki śledzone | brak |
 | `artefakt_aplikacji KATALOG` | skład wersji | `git archive HEAD` |
 | `kontrole_etapu_aplikacji ZNACZNIK` | przed wystawieniem na `$ETAP` | nic |

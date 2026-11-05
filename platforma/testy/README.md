@@ -7,7 +7,7 @@ lista kontrolna po starcie, polecenie `programy`, przegląd sekretów programów
 
 ## Kto korzysta
 
-Kontrola repozytorium głównego (`danaco-quality-check . --pelna`, konfiguracja `.quality-check.toml`) i sesje zmieniające
+Kontrola repozytorium głównego (`danaco-quality-check . --full`, konfiguracja `.quality-check.toml`) i sesje zmieniające
 `platforma/`. Testy platformy, które wymagają kodu Nexusa (renderer jednostek z instalacją, kontrole
 `doctor`), zostają w repozytorium Nexusa i czytają platformę z `NEXUS_PLATFORMA_DIR`.
 
