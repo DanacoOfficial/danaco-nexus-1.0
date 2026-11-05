@@ -1,21 +1,30 @@
 #!/usr/bin/env bash
 # Runs the Nexus One stack of a stage from the release this file belongs to (unit danaco-nexus-one@<etap>).
 #
-#   stack.sh przedsionek|produkcja up|stop|down|threats|ps|config
+#   stack.sh przedsionek|staging|produkcja|production up|stop|down|threats|ps|config
 #
-# Compose project nexus-one-<etap>. Public settings: <etap>.env next to this file; secrets:
+# Compose project nexus-one-<staging|production>. Public settings: <etap>.env next to this file; secrets:
 # /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env (NEXUS_ONE_SECRETS_DIR changes the directory); image tags of the
 # release: obrazy.env, written by the release build (repozytorium/wydania/zbuduj.sh nexus-one). A
 # working tree has no obrazy.env, so the stack never runs from uncommitted or unreleased files.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-usage() { echo "usage: $0 przedsionek|produkcja up|stop|down|threats|ps|config" >&2; }
+usage() { echo "usage: $0 przedsionek|staging|produkcja|production up|stop|down|threats|ps|config" >&2; }
 
+# The stage is accepted in both languages: stage is the Polish name (env files, ETAP), stage_en the English one.
 stage="${1:-}"
 case "$stage" in
-  przedsionek) secrets_name=staging ;;
-  produkcja) secrets_name=production ;;
+  przedsionek | staging)
+    stage=przedsionek
+    stage_en=staging
+    secrets_name=staging
+    ;;
+  produkcja | production)
+    stage=produkcja
+    stage_en=production
+    secrets_name=production
+    ;;
   *)
     usage
     exit 2
@@ -32,15 +41,45 @@ if [ ! -f "$here/obrazy.env" ]; then
   exit 1
 fi
 # The image tags come last, so a stray line in the other files cannot point the stage at other images.
-compose=(docker compose -p "nexus-one-$stage" -f "$here/compose.yaml"
+# The former project nexus-one-<przedsionek|produkcja> is removed once by `up`; stop, down and threats handle it too.
+project="nexus-one-$stage_en"
+legacy_project="nexus-one-$stage"
+compose=(docker compose -p "$project" -f "$here/compose.yaml"
   --env-file "$here/$stage.env" --env-file "$secrets" --env-file "$here/obrazy.env")
 
+# Container IDs of a project: all states (containers_all) or running only (containers_running).
+containers_all() { docker ps -aq --filter "label=com.docker.compose.project=$1"; }
+containers_running() { docker ps -q --filter "label=com.docker.compose.project=$1"; }
+# Removes the former project; without volumes, data lives in bind mounts. Its containers hold the host ports.
+retire_legacy() { docker compose -p "$legacy_project" down --remove-orphans; }
+
 case "$action" in
-  up) exec "${compose[@]}" up -d --wait --remove-orphans ;;
-  stop) exec "${compose[@]}" stop ;;
+  up)
+    legacy="$(containers_all "$legacy_project")"
+    if [ -n "$legacy" ]; then
+      echo "migrating compose project $legacy_project -> $project" >&2
+      retire_legacy
+    fi
+    exec "${compose[@]}" up -d --wait --remove-orphans
+    ;;
+  stop)
+    legacy="$(containers_all "$legacy_project")"
+    if [ -n "$legacy" ]; then docker compose -p "$legacy_project" stop; fi
+    exec "${compose[@]}" stop
+    ;;
   # Removes the containers and the network; data lives in bind mounts of the stage directory.
-  down) exec "${compose[@]}" down ;;
-  threats) exec "${compose[@]}" exec -T update-server node dist/update-threats.js ;;
+  down)
+    legacy="$(containers_all "$legacy_project")"
+    if [ -n "$legacy" ]; then retire_legacy; fi
+    exec "${compose[@]}" down
+    ;;
+  threats)
+    # Transition fallback: the former project serves while the new one has no running container.
+    current="$(containers_running "$project")"
+    legacy="$(containers_running "$legacy_project")"
+    if [ -z "$current" ] && [ -n "$legacy" ]; then compose[3]="$legacy_project"; fi
+    exec "${compose[@]}" exec -T update-server node dist/update-threats.js
+    ;;
   ps) exec "${compose[@]}" ps ;;
   config) exec "${compose[@]}" config --quiet ;;
   *)

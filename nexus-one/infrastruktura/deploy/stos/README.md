@@ -23,7 +23,8 @@ Właściciel i administrator usług na serwerze `danaco-nexus` (wydanie, cofnię
 |---|---|---|---|
 | `README.md` | ten wykaz i opis stosu | człowiek | tak |
 | `compose.yaml` | definicja stosu: `postgres` (postgres:18-alpine), `valkey` (valkey/valkey:8-alpine), `account-api` (port 8990), `account-sync` (8991), `update-server` (8992) | człowiek | tak |
-| `stack.sh` | uruchomienie stosu: `stack.sh <etap> up\|stop\|down\|threats\|ps\|config` | człowiek | tak |
+| `stack.sh` | uruchomienie stosu: `stack.sh <etap> up\|stop\|down\|threats\|ps\|config`; etap w obu pisowniach (`przedsionek`\|`staging`, `produkcja`\|`production`) | człowiek | tak |
+| `test_stack.py` | testy `stack.sh` z atrapą `docker` (nazwa projektu, migracja starego projektu, kod 2 dla nieznanego etapu); `pytest -q test_stack.py` | człowiek | tak |
 | `produkcja.env`, `przedsionek.env` | ustawienia publiczne etapu (porty, wystawca, katalog danych) | człowiek | tak |
 | `danaco-nexus-one@.service` | jednostka systemd stosu etapu (`Type=oneshot`) | człowiek | tak |
 | `danaco-nexus-one-threats@.service`, `danaco-nexus-one-threats@.timer` | dobowa aktualizacja listy zagrożeń (03:20) | człowiek | tak |
@@ -62,7 +63,9 @@ Kontenery `account-api` i `account-sync` mają kontrolę zdrowia (`/health/ready
 platformy. Jednostka `Type=oneshot` nie zmienia stanu po upadku kontenera, więc alarm o niedziałającym adresie wysyła platforma (`danaco-sondy`).
 
 Jednostka `danaco-nexus-one@<etap>` uruchamia `stack.sh` z wersji, na którą wskazuje etap (`produkcja/biezaca`, `przedsionek/wersja`). Promocja (`wypchnij.sh`) i cofnięcie (`cofnij.sh`) przestawiają dowiązanie
-i restartują jednostkę, więc zmiana obrazów etapu to zawsze zmiana wersji. Projekt compose: `nexus-one-<etap>`, kontenery `nexus-one-<etap>-<usługa>-1`.
+i restartują jednostkę, więc zmiana obrazów etapu to zawsze zmiana wersji. Projekt compose: `nexus-one-<staging|production>` (`przedsionek` → `staging`, `produkcja` → `production`), kontenery `nexus-one-<staging|production>-<usługa>-1`, sieć `nexus-one-<staging|production>_default`; nazwa etapu w plikach (`przedsionek.env`, `produkcja.env`, `ETAP`) zostaje polska, a `stack.sh` przyjmuje etap w obu pisowniach.
+Dawny projekt `nexus-one-<przedsionek|produkcja>` zajmowałby porty hosta, więc `up` najpierw likwiduje go jednorazowo (`docker compose -p <stary> down --remove-orphans`, bez `-v`; dane leżą w montowaniach bind etapu i zostają) i wypisuje na stderr „migrating compose project <stary> -> <nowy>”.
+`stop` i `down` obejmują także dawny projekt, jeśli ma kontenery; `threats` używa nowego projektu, a dawnego tylko wtedy, gdy nowy nie ma działających kontenerów.
 
 Test dymny po restarcie (`dym.sh nexus-one <etap>`): `/health/ready` konta i Sync (baza i Valkey), `/healthz` serwera aktualizacji, klucze `/.well-known/jwks.json`, kontenery na obrazach wersji, a gdy istnieje plik
 konta testowego `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env`, także `nexus-staging-smoke.py` przez serwer Caddy. Brak pliku to ostrzeżenie (`NEXUS_ONE_DYM_KONTO_WYMAGANE=1` robi z niego błąd),
@@ -136,7 +139,7 @@ Pierwsze wydanie to Windows x64 i Android ([Platformy i formaty pierwszego wydan
 
 Wycofanie wydania Androida: usunięcie pliku APK z `repo/android/produkcja/` (przez kosz) i wpisu z `wydania.json`, potem nowa kopia wykazu na stronę; telefony, które pobrały plik, zostają z nim.
 
-Wycofanie wydania Windows: w katalogu etapu ustaw `"pulled": true` we wpisie (ponowna publikacja tej wersji zachowuje znacznik) i wyślij `SIGHUP` do `nexus-one-<etap>-update-server-1`.
+Wycofanie wydania Windows: w katalogu etapu ustaw `"pulled": true` we wpisie (ponowna publikacja tej wersji zachowuje znacznik) i wyślij `SIGHUP` do `nexus-one-<staging|production>-update-server-1` (`publish-windows.sh` próbuje także dawnej nazwy `nexus-one-<etap>-update-server-1`).
 
 Jednorazowo klucz wydań CRX ([Automatyczne aktualizacje w Windows](../../../docs/adr/0050-windows-auto-update.md)):
 `openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der` (`root:danaco-official 0640`). Podpis Authenticode: certyfikat PKCS#12

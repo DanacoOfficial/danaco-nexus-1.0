@@ -50,11 +50,11 @@ Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.
 | cofnięcie produkcji | `sudo repozytorium/wydania/cofnij.sh nexus-one [N]` |
 | co gdzie stoi | `repozytorium/wydania/wersje.sh nexus-one` |
 | stan stosów | `systemctl status danaco-nexus-one@production danaco-nexus-one@staging` |
-| logi usługi | `docker logs nexus-one-<etap>-<usługa>-1` (`account-api`, `account-sync`, `update-server`) |
+| logi usługi | `docker logs nexus-one-<staging|production>-<usługa>-1` (`account-api`, `account-sync`, `update-server`) |
 | zdrowie z zewnątrz | `curl https://api.danaco-nexus.pl/nexus-one2/update/healthz` (200) |
 | lista zagrożeń | `systemctl list-timers 'danaco-nexus-one-threats@*'` (codziennie o 03:20), ręcznie `sudo systemctl start danaco-nexus-one-threats@<etap>` |
 | pakiety Linux | `deploy/publish-packages.sh` (apt i dnf w `dist/repo`) |
-| przeładowanie katalogu wydań | `docker kill -s HUP nexus-one-<etap>-update-server-1` |
+| przeładowanie katalogu wydań | `docker kill -s HUP nexus-one-<staging|production>-update-server-1` |
 | test na żywo | `python3 e2e/nexus-staging-smoke.py` (przedsionek; test dymny wersji robi to sam) |
 
 Usunięcie konta w Nexus Home czyści konto Nexus One (`POST /wewnetrzne/konta/<sub>/usun` z sekretem, [Natychmiastowe usunięcie konta Nexus One](../../docs/adr/0070-immediate-account-erasure.md)).
@@ -73,7 +73,7 @@ usunięto 2026-10-11; testy na żywo opisuje [E2E Nexus One](../e2e/README.md).
 
 | Objaw | Sprawdzenie | Działanie |
 |---|---|---|
-| API zwraca 503 na `/health/ready` | `docker logs nexus-one-<etap>-<usługa>-1`; stan `postgres` i `valkey` | przywrócić zależność; API wraca samo |
+| API zwraca 503 na `/health/ready` | `docker logs nexus-one-<staging|production>-<usługa>-1`; stan `postgres` i `valkey` | przywrócić zależność; API wraca samo |
 | Przeglądarki nie synchronizują | logi `account-sync` (błędy `NOT_MY_BIRTHDAY`, 401) | przy 401 sprawdzić klucze podpisu tokenów Home i zegar hosta |
 | Klienci nie dostają aktualizacji | `update-server` `/healthz`, katalog `RELEASES_FILE` | sprawdzić wpis wydania i wersję klucza CUP (`CUP_KEYS`) |
 | Filtr rodzinny nie działa u dziecka | odpowiedź `GET /api/nexus-one/zasady-profilu` dla konta dziecka (Nexus); plik `Nexus Profile Policy.json` w profilu | filtr to zasady Chromium `URLBlocklist` i `URLAllowlist`; stare API `/v1/me/family/*` w Sync odpowiada 410 |
