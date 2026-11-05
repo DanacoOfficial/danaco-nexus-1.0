@@ -49,7 +49,7 @@ Safe Browsing jako wybór użytkownika. Makieta okna pokazuje w pasku adresu sta
 
 | Obszar | Rozstrzygnięcie |
 |---|---|
-| Źródła | URLhaus (abuse.ch, licencja CC0: hosty rozsyłające złośliwe oprogramowanie) i Phishing.Database (MIT: aktywne domeny phishingowe) |
+| Źródła | URLhaus (abuse.ch, licencja CC0: hosty rozsyłające złośliwe oprogramowanie; od 5.11.2026 plik hostów z projektu malware-filter `urlhaus-filter-hosts-online.txt`, bo własne pliki abuse.ch odpowiadają HTTP 410 albo wymagają `Auth-Key`) i Phishing.Database (MIT: aktywne domeny phishingowe); źródło, które nie odpowiada, jest pomijane z ostrzeżeniem, a aktualizacja nie udaje się dopiero wtedy, gdy nie odpowiada żadne |
 | Serwer | serwer aktualizacji scala źródła raz na dobę (`update-threats`) w jedną listę hostów i wystawia ją pod `GET /protection/hosts.txt` (ETag, pamięć podręczna 1 godzina); wpisy obejmujące całą platformę współdzieloną (`github.io`, `google.com`) są pomijane |
 | Przeglądarka | `NexusProtectionService` wczytuje zapisaną listę z katalogu danych (`Nexus Protection/hosts.txt`) i pobiera nową przy starcie oraz co 24 godziny (adres: serwer aktualizacji i `/protection/hosts.txt`, przełącznik `--nexus-protection-list-url`); pusta lub uszkodzona lista nie zastępuje poprzedniej; `NexusProtectionThrottle` blokuje host z listy i jego subdomeny stroną ostrzeżenia Nexus (`ERR_BLOCKED_BY_CLIENT`) |
 | Prywatność | żaden adres odwiedzanej strony nie opuszcza urządzenia |

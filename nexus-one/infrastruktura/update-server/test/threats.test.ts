@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { CupSigner } from '../src/cup.js';
 import { createUpdateServer } from '../src/server.js';
 import {
@@ -121,8 +121,49 @@ describe('threat list', () => {
     const empty = (async () => new Response('# nothing\n')) as unknown as typeof fetch;
     await expect(updateThreatList(path, empty)).rejects.toThrow('empty list');
     const failing = (async () => new Response('', { status: 502 })) as unknown as typeof fetch;
-    await expect(updateThreatList(path, failing)).rejects.toThrow('HTTP 502');
+    await expect(
+      updateThreatList(path, failing, undefined, undefined, () => undefined),
+    ).rejects.toThrow(/no threat source answered.*HTTP 502/);
     expect(readFileSync(path, 'utf8')).toContain('evil.example');
+  });
+
+  it('skips a failed source with a warning and updates from the others', async () => {
+    const path = join(dir, 'partial.txt');
+    const warnings: string[] = [];
+    const goneFirst = (async (url: string) =>
+      url === SOURCES[0]
+        ? new Response('gone', { status: 410 })
+        : new Response('phish.example\n')) as unknown as typeof fetch;
+    expect(
+      await updateThreatList(
+        path,
+        goneFirst,
+        () => new Date(0),
+        undefined,
+        (m) => warnings.push(m),
+      ),
+    ).toBe(1);
+    expect(readFileSync(path, 'utf8')).toContain('\nphish.example\n');
+    expect(warnings).toEqual([`threat source skipped: ${SOURCES[0]}: HTTP 410`]);
+    const unreachable = (async (url: string) => {
+      if (url === SOURCES[1]) throw new TypeError('fetch failed');
+      return new Response('evil.example\n');
+    }) as unknown as typeof fetch;
+    warnings.length = 0;
+    expect(
+      await updateThreatList(
+        path,
+        unreachable,
+        () => new Date(0),
+        undefined,
+        (m) => warnings.push(m),
+      ),
+    ).toBe(1);
+    expect(warnings).toEqual([`threat source skipped: ${SOURCES[1]}: fetch failed`]);
+    const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    await updateThreatList(path, goneFirst, () => new Date(0));
+    expect(stderr).toHaveBeenCalledWith(expect.stringContaining('"level":"warn"'));
+    stderr.mockRestore();
   });
 
   it('serves the list with an ETag and re-reads it only after a change', async () => {

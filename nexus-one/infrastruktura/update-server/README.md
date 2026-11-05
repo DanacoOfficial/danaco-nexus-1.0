@@ -65,8 +65,8 @@ Wybór wydania: ta sama platforma i architektura, kanał nie bardziej eksperymen
 
 ## 3. Lista zagrożeń
 
-`node dist/update-threats.js` (zmienna `THREAT_LIST_FILE`) pobiera otwarte listy, czyli URLhaus (abuse.ch, CC0: hosty ze złośliwym oprogramowaniem) i Phishing.Database (MIT: aktywne domeny phishingowe), i zapisuje jedną
-posortowaną listę hostów. Wpisy, które zablokowałyby całą platformę współdzieloną (na przykład `github.io`, `google.com`), są pomijane; ich subdomeny zostają. Pusta lub nieudana aktualizacja zostawia poprzednią listę.
+`node dist/update-threats.js` (zmienna `THREAT_LIST_FILE`) pobiera otwarte listy, czyli URLhaus (abuse.ch, CC0: aktywne hosty ze złośliwym oprogramowaniem; od 2026 abuse.ch wydaje pliki tylko z osobistym `Auth-Key`, więc plik hostów `urlhaus-filter-hosts-online.txt` pochodzi z projektu malware-filter, który odbudowuje go z URLhaus co 12 godzin) i Phishing.Database (MIT: aktywne domeny phishingowe), i zapisuje jedną
+posortowaną listę hostów. Wpisy, które zablokowałyby całą platformę współdzieloną (na przykład `github.io`, `google.com`), są pomijane; ich subdomeny zostają. Źródło, które nie odpowiada, jest pomijane z ostrzeżeniem (wiersz JSON `level: warn` na stderr), a lista powstaje z pozostałych; aktualizacja kończy się błędem, gdy nie odpowiedziało żadne źródło albo lista wyszłaby pusta, i wtedy zostaje poprzednia lista.
 Uruchamiane raz na dobę (timer wdrożenia); przeglądarka pobiera listę raz na dobę.
 
 ### 3.1 Zgłoszenia błędów i wyjątki
