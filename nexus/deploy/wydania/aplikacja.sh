@@ -756,7 +756,7 @@ sprawdz_jednostki_procesow() {
   local jednostka brakujace=()
   local wymagane=(
     danaco-nexus-media.service danaco-nexus-notify.service danaco-nexus-cleanup.service
-    danaco-nexus-alarmy.timer
+    danaco-nexus-alerts.timer
   )
   if [ "$ETAP" = przedsionek ]; then
     wymagane=(danaco-nexus-media-staging.service danaco-nexus-notify-staging.service)

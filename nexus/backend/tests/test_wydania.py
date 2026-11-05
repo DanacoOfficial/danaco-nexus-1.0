@@ -719,9 +719,9 @@ def test_promocja_odmawia_etapowi_bez_jednostek_procesow(repo: Path, tmp_path: P
     _uruchom(repo, env, "wypchnij.sh", "przedsionek", wersja)
     assert _cel(przedsionek) == wersja
 
-    bez_alarmow = {**env, "ATRAPA_BRAK_JEDNOSTEK": "danaco-nexus-alarmy.timer"}
+    bez_alarmow = {**env, "ATRAPA_BRAK_JEDNOSTEK": "danaco-nexus-alerts.timer"}
     wynik = _uruchom(repo, bez_alarmow, "wypchnij.sh", "produkcja", "--pilne", kod=1)
-    assert "danaco-nexus-alarmy.timer" in wynik.stderr and not biezaca.exists()
+    assert "danaco-nexus-alerts.timer" in wynik.stderr and not biezaca.exists()
 
 
 def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_path: Path) -> None:

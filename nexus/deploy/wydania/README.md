@@ -481,7 +481,7 @@ z haków `aplikacja.sh` wersji:
    („Prerender i język witryny” w „Kroki budowy”). Obejście: `NEXUS_WYPCHNIJ_BEZ_JEZYKA=1`.
 2a. **Jednostki procesów w systemie.** Hak `sprawdz_jednostki_procesow` pyta `systemctl cat` o jednostki, bez
    których wersja nie wykona swoich zadań: produkcja `danaco-nexus-media`, `danaco-nexus-notify`,
-   `danaco-nexus-cleanup` i `danaco-nexus-alarmy.timer`, przedsionek `danaco-nexus-media-staging` i `danaco-nexus-notify-staging`. Brak
+   `danaco-nexus-cleanup` i `danaco-nexus-alerts.timer`, przedsionek `danaco-nexus-media-staging` i `danaco-nexus-notify-staging`. Brak
    którejkolwiek to odmowa (kod 1) z listą braków; jednostki instaluje `nexus/deploy/instalacja.sh` (renderuje `platforma/jednostki/renderuj.py`),
    więc kod nie trafia na serwer przed usługami, które mają go wykonywać. Kontrola obejmuje też `--pilne`.
 3. **Na produkcję tylko `origin/main`.** Commit wersji (`WYDANIE-COMMIT`) musi być przodkiem
