@@ -1,4 +1,4 @@
-[kontrola]
+[check]
 # Punkty wejścia procesów (poza pokryciem w vitest.config.ts) oraz atrapa Nexus Home z testów:
 # mutacje atrapy nic nie mówią o jakości kodu usługi.
-ignoruj = ["apps/api/src/main.ts", "apps/api/src/sync-main.ts", "apps/api/test/support/*"]
+ignore = ["apps/api/src/main.ts", "apps/api/src/sync-main.ts", "apps/api/test/support/*"]
