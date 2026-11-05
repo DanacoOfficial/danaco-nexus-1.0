@@ -83,67 +83,67 @@
       "name": "administrator",
       "domain": "danaco-nexus.pl",
       "role": "admin",
-      "passwordFile": "/etc/danaco/secrets/danaco-mail/hasla/administrator@danaco-nexus.pl"
+      "passwordFile": "/etc/danaco/secrets/danaco-mail/passwords/administrator@danaco-nexus.pl"
     },
     {
       "name": "noreply",
       "domain": "danaco-nexus.pl",
       "role": "user",
-      "passwordFile": "/etc/danaco/secrets/danaco-mail/hasla/noreply@danaco-nexus.pl"
+      "passwordFile": "/etc/danaco/secrets/danaco-mail/passwords/noreply@danaco-nexus.pl"
     },
     {
       "name": "support",
       "domain": "danaco-nexus.pl",
       "role": "user",
-      "passwordFile": "/etc/danaco/secrets/danaco-mail/hasla/support@danaco-nexus.pl"
+      "passwordFile": "/etc/danaco/secrets/danaco-mail/passwords/support@danaco-nexus.pl"
     },
     {
       "name": "postmaster",
       "domain": "danaco-nexus.pl",
       "role": "user",
-      "passwordFile": "/etc/danaco/secrets/danaco-mail/hasla/postmaster@danaco-nexus.pl"
+      "passwordFile": "/etc/danaco/secrets/danaco-mail/passwords/postmaster@danaco-nexus.pl"
     },
     {
       "name": "abuse",
       "domain": "danaco-nexus.pl",
       "role": "user",
-      "passwordFile": "/etc/danaco/secrets/danaco-mail/hasla/abuse@danaco-nexus.pl"
+      "passwordFile": "/etc/danaco/secrets/danaco-mail/passwords/abuse@danaco-nexus.pl"
     },
     {
       "name": "dmarc",
       "domain": "danaco-nexus.pl",
       "role": "user",
-      "passwordFile": "/etc/danaco/secrets/danaco-mail/hasla/dmarc@danaco-nexus.pl"
+      "passwordFile": "/etc/danaco/secrets/danaco-mail/passwords/dmarc@danaco-nexus.pl"
     },
     {
       "name": "tlsrpt",
       "domain": "danaco-nexus.pl",
       "role": "user",
-      "passwordFile": "/etc/danaco/secrets/danaco-mail/hasla/tlsrpt@danaco-nexus.pl"
+      "passwordFile": "/etc/danaco/secrets/danaco-mail/passwords/tlsrpt@danaco-nexus.pl"
     },
     {
       "name": "postmaster",
       "domain": "nexus.mail.pl",
       "role": "user",
-      "passwordFile": "/etc/danaco/secrets/danaco-mail/hasla/postmaster@nexus.mail.pl"
+      "passwordFile": "/etc/danaco/secrets/danaco-mail/passwords/postmaster@nexus.mail.pl"
     },
     {
       "name": "abuse",
       "domain": "nexus.mail.pl",
       "role": "user",
-      "passwordFile": "/etc/danaco/secrets/danaco-mail/hasla/abuse@nexus.mail.pl"
+      "passwordFile": "/etc/danaco/secrets/danaco-mail/passwords/abuse@nexus.mail.pl"
     },
     {
       "name": "dmarc",
       "domain": "nexus.mail.pl",
       "role": "user",
-      "passwordFile": "/etc/danaco/secrets/danaco-mail/hasla/dmarc@nexus.mail.pl"
+      "passwordFile": "/etc/danaco/secrets/danaco-mail/passwords/dmarc@nexus.mail.pl"
     },
     {
       "name": "tlsrpt",
       "domain": "nexus.mail.pl",
       "role": "user",
-      "passwordFile": "/etc/danaco/secrets/danaco-mail/hasla/tlsrpt@nexus.mail.pl"
+      "passwordFile": "/etc/danaco/secrets/danaco-mail/passwords/tlsrpt@nexus.mail.pl"
     }
   ],
   "accountCredentials": false,
