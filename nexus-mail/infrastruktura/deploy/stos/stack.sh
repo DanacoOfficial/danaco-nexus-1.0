@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Runs the Nexus Mail stack of a stage from the release this file belongs to (unit danaco-nexus-mail@<etap>).
 #
-#   stack.sh przedsionek|produkcja up|stop|down|ps|config
+#   stack.sh przedsionek|staging|produkcja|production up|stop|down|ps|config
 #
-# Compose project nexus-mail-<etap>: compose.yaml with compose.host.yaml and the stage overlay
+# Compose project nexus-mail-<staging|production>: compose.yaml with compose.host.yaml and the stage overlay
 # (produkcja: compose.host-mail.yaml — the host mail server; przedsionek: compose.host-staging.yaml — its own).
 # Public settings: <etap>.env next to this file; secrets and data: SECRETS_DIR and DATA_DIR of that file;
 # image tags of the release: obrazy.env, written by the release build (repozytorium/wydania/zbuduj.sh
@@ -15,12 +15,21 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 compose_dir="$(cd "$here/../../compose" && pwd -P)"
-usage() { echo "usage: $0 przedsionek|produkcja up|stop|down|ps|config" >&2; }
+usage() { echo "usage: $0 przedsionek|staging|produkcja|production up|stop|down|ps|config" >&2; }
 
+# The stage is accepted in both languages: stage is the Polish name (env files, overlay), stage_en the English one.
 stage="${1:-}"
 case "$stage" in
-  produkcja) overlay=compose.host-mail.yaml ;;
-  przedsionek) overlay=compose.host-staging.yaml ;;
+  produkcja | production)
+    stage=produkcja
+    stage_en=production
+    overlay=compose.host-mail.yaml
+    ;;
+  przedsionek | staging)
+    stage=przedsionek
+    stage_en=staging
+    overlay=compose.host-staging.yaml
+    ;;
   *)
     usage
     exit 2
@@ -37,7 +46,10 @@ env_files=(--env-file "$here/$stage.env")
 if [ -f "$owners" ]; then env_files+=(--env-file "$owners"); fi
 # The image tags come last, so a stray line in the other files cannot point the stage at other images.
 env_files+=(--env-file "$here/obrazy.env")
-compose=(docker compose -p "nexus-mail-$stage" -f "$compose_dir/compose.yaml" -f "$compose_dir/compose.host.yaml"
+# The former project nexus-mail-<przedsionek|produkcja> is removed once by `up`; stop and down handle it too.
+project="nexus-mail-$stage_en"
+legacy_project="nexus-mail-$stage"
+compose=(docker compose -p "$project" -f "$compose_dir/compose.yaml" -f "$compose_dir/compose.host.yaml"
   -f "$compose_dir/$overlay")
 # Optional parts, on when the stage has what they need: accounts at other providers (sealing key in the stage
 # secrets) and the assistant (NEXUS_API_URL in the stage settings; the image comes from obrazy.env).
@@ -49,6 +61,11 @@ fi
 if grep -q '^NEXUS_API_URL=.' "$here/$stage.env"; then compose+=(-f "$compose_dir/compose.host-assistant.yaml"); fi
 compose+=("${env_files[@]}")
 
+# Container IDs (all states) of a project.
+containers_all() { docker ps -aq --filter "label=com.docker.compose.project=$1"; }
+# Removes the former project; without volumes, data lives in bind mounts. Its containers hold the host ports.
+retire_legacy() { docker compose -p "$legacy_project" down --remove-orphans; }
+
 case "$action" in
   up)
     # Secret files are 0640 root:root with an ACL for the container users that read them, and the credentials
@@ -58,11 +75,24 @@ case "$action" in
     else
       echo "warning: not root, permissions of the secrets not checked (uprawnienia-sekretow.sh $stage)" >&2
     fi
+    legacy="$(containers_all "$legacy_project")"
+    if [ -n "$legacy" ]; then
+      echo "migrating compose project $legacy_project -> $project" >&2
+      retire_legacy
+    fi
     exec "${compose[@]}" up -d --wait --remove-orphans
     ;;
-  stop) exec "${compose[@]}" stop ;;
+  stop)
+    legacy="$(containers_all "$legacy_project")"
+    if [ -n "$legacy" ]; then docker compose -p "$legacy_project" stop; fi
+    exec "${compose[@]}" stop
+    ;;
   # Removes the containers and the network; data lives in bind mounts of the stage directory.
-  down) exec "${compose[@]}" down ;;
+  down)
+    legacy="$(containers_all "$legacy_project")"
+    if [ -n "$legacy" ]; then retire_legacy; fi
+    exec "${compose[@]}" down
+    ;;
   ps) exec "${compose[@]}" ps ;;
   config) exec "${compose[@]}" config --quiet ;;
   *)

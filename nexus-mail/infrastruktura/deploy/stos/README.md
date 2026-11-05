@@ -91,6 +91,11 @@ Obrazy `nexus-mail/<usługa>:<znacznik>` (control-plane, admin-api, web, account
 oraz `nexus-mail/wersje/<znacznik>` z plikami Compose, ustawieniami etapów, `obrazy.env` i `obrazy.id`.
 Jednostka `danaco-nexus-mail@<etap>` uruchamia `stack.sh` z wersji, na którą wskazuje etap.
 
+Projekt Compose etapu: `nexus-mail-<staging|production>` (`przedsionek` → `staging`, `produkcja` → `production`), kontenery `nexus-mail-<staging|production>-<usługa>-1`, sieć `nexus-mail-<staging|production>_internal`.
+Nazwa etapu w plikach (`przedsionek.env`, `produkcja.env`, nakładki Compose) zostaje polska, a `stack.sh` przyjmuje etap w obu pisowniach (`przedsionek`\|`staging`, `produkcja`\|`production`).
+Dawny projekt `nexus-mail-<przedsionek|produkcja>` zajmowałby porty hosta, więc `up` najpierw likwiduje go jednorazowo (`docker compose -p <stary> down --remove-orphans`, bez `-v`; dane leżą w montowaniach bind `DATA_DIR`
+i zostają) i wypisuje na stderr „migrating compose project <stary> -> <nowy>”. `stop` i `down` obejmują także dawny projekt, jeśli ma kontenery.
+
 ```bash
 W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania
 $W/zbuduj.sh nexus-mail                        # kontrola (lint, typy, testy z pokryciem, make check, integracyjne, dym Compose) i obrazy; ostatni wiersz: znacznik
@@ -243,7 +248,8 @@ na hasłach aplikacji — `nexus/deploy/poczta` i ADR-0032.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `danaco-nexus-mail@.service` | jednostka stosu etapu | zespół (git) | tak |
-| `stack.sh` | uruchomienie stosu z wersji | zespół (git) | tak |
+| `stack.sh` | uruchomienie stosu z wersji; etap w obu pisowniach, projekt `nexus-mail-<staging|production>` | zespół (git) | tak |
+| `test_stack.py` | testy `stack.sh` z atrapą `docker` (nazwa projektu, migracja starego projektu, kod 2 dla nieznanego etapu); `pytest -q test_stack.py` | zespół (git) | tak |
 | `produkcja.env`, `przedsionek.env` | jawne ustawienia etapów (bez sekretów) | zespół (git) | tak |
 | `zaloz-etap.sh` | zakładanie sekretów i katalogów danych etapu | zespół (git) | tak |
 | `uprawnienia-sekretow.sh` | właściciel, tryb i ACL plików sekretów oraz katalogu poświadczeń serwera poczty (`--sprawdz` tylko raportuje) | zespół (git) | tak |

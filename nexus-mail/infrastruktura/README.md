@@ -148,7 +148,7 @@ Sekrety trafiają do usług wyłącznie jako pliki (`*_FILE`, `/run/secrets`); `
 Host danaco-nexus jest produkcyjny dla innych usług, ale stos deweloperski wolno na nim uruchomić, bo słucha wyłącznie na 127.0.0.1 (tabela portów w `CLAUDE.md`).
 Po pracy należy go zatrzymać: `serwer/scripts/dev-stack.sh down`, a kontenery `nexus-mail-postgres` (127.0.0.1:15432) i `nexus-mail-valkey` (127.0.0.1:16379) przez
 `docker compose -f compose/compose.yaml -f compose/compose.dev.yaml down`. Sprawdzenie, czy nic nie zostało: `docker ps --filter name=nexus-mail`
-(poza kontenerami etapów `nexus-mail-przedsionek` i `nexus-mail-produkcja`).
+(poza kontenerami etapów `nexus-mail-staging` i `nexus-mail-production`).
 
 ---
 
