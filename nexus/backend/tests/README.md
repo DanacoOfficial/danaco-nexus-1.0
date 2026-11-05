@@ -144,6 +144,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 | `test_retencja_dziennikow.py` | Retencja dzienników: dobowy dziennik serwera MCP i sprzątanie dzienników poczty | zespół (git) | tak |
 | `test_rozszerzenie.py` | Testy modułu API rozszerzenia przeglądarki | zespół (git) | tak |
 | `test_ruch_kopia.py` | Kopia kodu referencyjnego pakietu ruchu w interfejsie nie rozjeżdża się z pakietem | zespół (git) | tak |
+| `test_runner_node_bin.py` | Wybór binarki Node dla proxy MCP: brak dostępu do katalogu wersji Code CLI nie przerywa przebiegu (zapas z PATH) | zespół (git) | tak |
 | `test_scena_hero.py` | Scena hero strony produktu: wycinek filmu budowany przy zasobach (frontend/scripts/scena-hero.py) | zespół (git) | tak |
 | `test_sciezki_instalacji.py` | Ścieżki instalacji w ustawieniach: domyślnie układ serwera ns341156, nadpisywane zmiennymi | zespół (git) | tak |
 | `test_sciezki_programow.py` | Ścieżki programów serwera: /danaco-nexus/danaco-programs według dziedzin, usługi samego Nexusa w /danaco-nexus/danaco-services | zespół (git) | tak |
