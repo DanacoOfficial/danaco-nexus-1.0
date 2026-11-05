@@ -42,6 +42,7 @@ import os
 import pwd
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
 import threading
@@ -480,8 +481,17 @@ def zapis_sdk(katalog: Path) -> tuple[tuple[Path, Path] | Nakladka, ...]:
         elif cel.is_dir():
             (miejsce / "gora").mkdir(parents=True)
             (miejsce / "praca").mkdir()
+            for layer in (miejsce / "gora", miejsce / "praca"):
+                own_group_without_setgid(layer)
             miejsca.append(Nakladka(cel=cel, gora=miejsce / "gora", praca=miejsce / "praca"))
     return tuple(miejsca)
+
+
+def own_group_without_setgid(path: Path) -> None:
+    """Grupa procesu i bez bitu setgid: katalog etapu ``data/praca`` ma setgid grupy usług, której
+    przestrzeń użytkownika ``bwrap`` nie mapuje, a overlay odmawia wtedy założenia warstwy (EPERM)."""
+    os.chown(path, -1, os.getegid())
+    os.chmod(path, path.stat().st_mode & ~stat.S_ISGID & 0o7777)
 
 
 def usun_drzewo(sciezka: Path) -> None:

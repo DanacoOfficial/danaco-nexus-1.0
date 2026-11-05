@@ -33,6 +33,7 @@ import httpx
 # i odwołania zewnętrzne (XXE, „billion laughs”), których ``xml.etree`` nie odrzuca.
 from defusedxml import ElementTree as ET
 
+from nexus import occ_broker
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER
 from nexus.tools.cloud import katalog_konta
@@ -137,6 +138,14 @@ def occ_uslugi(settings: Settings) -> Occ:
     Zakładanie kont idzie przez ``occ``, a nie przez API OCS: API wymaga potwierdzenia hasła
     logowania, a konto techniczne ma wyłącznie hasło aplikacji (odpowiedź 403).
     """
+
+    if settings.chmura_occ_socket is not None:
+        socket_path = str(settings.chmura_occ_socket)
+
+        async def via_broker(arguments: list[str], environment: dict[str, str]) -> tuple[int, str]:
+            return await asyncio.to_thread(occ_broker.call, socket_path, arguments, environment)
+
+        return via_broker
 
     async def wywolaj(argumenty: list[str], srodowisko: dict[str, str]) -> tuple[int, str]:
         proces = await asyncio.create_subprocess_exec(

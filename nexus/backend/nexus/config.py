@@ -280,6 +280,8 @@ class Settings(BaseSettings):
     chmura_user: str = "admin"
     chmura_token_file: Path = Path("dane/app/chmura-token")
     chmura_occ: Path = dowiazanie_produkcji() / "deploy/chmura/occ.sh"
+    # Gniazdo brokera occ etapu (jednostka danaco-nexus-occ-<etap>); puste — occ.sh wprost.
+    chmura_occ_socket: Path | None = None
     realesrgan_dir: Path = sciezka_programu("realesrgan")
     voice_stt_model_dir: Path = Path("/danaco-nexus/danaco-programs/models/whisper-large-v3-turbo")
     voice_tts_dir: Path = Path("/danaco-nexus/danaco-programs/models/piper")
