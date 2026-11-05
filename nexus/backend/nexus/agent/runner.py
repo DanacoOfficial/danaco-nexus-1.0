@@ -988,7 +988,11 @@ def launcher_instruction(settings: Settings, options: RunOptions, pliki: PlikiPr
 def node_bin(settings: Settings) -> str:
     """Node uruchamiający przelotkę MCP w piaskownicy (obok binarki CLI albo z PATH)."""
     obok = Path(shutil.which(settings.claude_bin) or settings.claude_bin).resolve().parent / "node"
-    if obok.exists():
+    try:
+        present = obok.exists()
+    except OSError:
+        present = False
+    if present:
         return str(obok)
     return shutil.which("node") or "node"
 
