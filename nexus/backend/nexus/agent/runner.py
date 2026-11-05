@@ -2010,6 +2010,10 @@ class AgentRunner:
         # Przez launcher (profil nexus/agent) izolację i token z bramy API daje launcher: bez
         # piaskownicy bwrap, proxy sieci i kont Claude Nexusa.
         launcher = settings.agent_cli_socket is not None
+        if launcher and options.mode == "code":
+            # Profil nexus/agent nie ma narzędzi trybu Kod; bez profilu nexus/code Kod nie startuje,
+            # bo dawna ścieżka łączyłaby się z modelem z pominięciem bramy API.
+            raise BladZlecenia("Moduł Kod jest chwilowo niedostępny.")
         # Bez piaskownicy konto klienta nie pracuje (tak jak terminal modułu Kod) — odmowa
         # przed sesją CLI i katalogiem zadania, więc nic po niej nie zostaje. Sprawność bwrap
         # jest zapamiętana w procesie, więc wybór ścieżki niżej daje ten sam wynik.
