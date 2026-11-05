@@ -76,7 +76,7 @@ def katalog_sesji() -> Path:
     ``/tmp`` zostaje wyłącznie wtedy, gdy pełna ścieżka gniazda w ``TMPDIR`` przekroczyłaby limit.
     """
     global _ostrzezono_o_tmp
-    baza = Path(tempfile.gettempdir()) / "nexus-przegladarka"
+    baza = Path(tempfile.gettempdir()) / "nexus-browser"
     if len(str(baza)) + 1 + DLUGOSC_NAZWY_GNIAZDA > LIMIT_SCIEZKI_GNIAZDA:
         if not _ostrzezono_o_tmp:
             _ostrzezono_o_tmp = True
@@ -85,7 +85,7 @@ def katalog_sesji() -> Path:
                 "Przy PrivateTmp podgląd na żywo nie zobaczy przeglądarki agenta.",
                 tempfile.gettempdir(),
             )
-        baza = Path("/tmp") / f"nexus-przegladarka-{os.getuid()}"
+        baza = Path("/tmp") / f"nexus-browser-{os.getuid()}"
     baza.mkdir(parents=True, exist_ok=True, mode=0o700)
     # Katalog w ``/tmp`` mógł założyć inny użytkownik serwera pod tą samą przewidywalną nazwą (albo
     # podłożyć dowiązanie): gniazda sesji wolno zakładać tylko w katalogu własnym i zamkniętym dla innych.

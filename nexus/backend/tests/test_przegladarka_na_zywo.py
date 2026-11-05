@@ -1374,8 +1374,8 @@ def krotki_katalog() -> Iterator[Path]:
 
 
 def _katalog_o_dlugosci(baza: Path, dlugosc_katalogu_gniazd: int) -> Path:
-    """Katalog tymczasowy, dla którego ``<katalog>/nexus-przegladarka`` ma zadaną długość."""
-    dopelnienie = dlugosc_katalogu_gniazd - len("/nexus-przegladarka") - len(str(baza)) - 1
+    """Katalog tymczasowy, dla którego ``<katalog>/nexus-browser`` ma zadaną długość."""
+    dopelnienie = dlugosc_katalogu_gniazd - len("/nexus-browser") - len(str(baza)) - 1
     assert dopelnienie > 0, "katalog bazowy testu jest za długi"
     katalog = baza / ("t" * dopelnienie)
     katalog.mkdir()
@@ -1399,7 +1399,7 @@ def test_katalog_gniazd_zostaje_w_tmpdir_o_dlugosci_jak_na_produkcji(
         tmp = _katalog_o_dlugosci(krotki_katalog, dlugosc)
         monkeypatch.setattr(tempfile, "tempdir", str(tmp))
         katalog = modul.katalog_sesji()
-        assert katalog == tmp / "nexus-przegladarka"
+        assert katalog == tmp / "nexus-browser"
         assert len(str(gniazdo_konta(uuid.uuid4()))) <= modul.LIMIT_SCIEZKI_GNIAZDA
         (krotki_katalog / tmp.name).rename(krotki_katalog / f"uzyty-{dlugosc}")
 
@@ -1414,7 +1414,7 @@ def test_katalog_gniazd_poza_limitem_sciezki_przechodzi_do_tmp(
 
     tmp = _katalog_o_dlugosci(krotki_katalog, modul.LIMIT_SCIEZKI_GNIAZDA - modul.DLUGOSC_NAZWY_GNIAZDA)
     monkeypatch.setattr(tempfile, "tempdir", str(tmp))
-    assert modul.katalog_sesji() == Path("/tmp") / f"nexus-przegladarka-{os.getuid()}"
+    assert modul.katalog_sesji() == Path("/tmp") / f"nexus-browser-{os.getuid()}"
 
 
 def test_chromium_nie_wysyla_udp_z_pominieciem_proxy() -> None:
