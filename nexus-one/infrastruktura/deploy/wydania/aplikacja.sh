@@ -227,7 +227,15 @@ dym_aplikacji() {
     fi
   done
 
-  konto="${NEXUS_ONE_DYM_KONTO:-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/$etap-konto-testowe.env}"
+  # The test account file carries the stage name staging or production; the former <etap>-konto-testowe.env is a fallback.
+  case "$etap" in
+    przedsionek) konto=staging-test-account.env ;;
+    produkcja) konto=production-test-account.env ;;
+    *) konto="$etap-konto-testowe.env" ;;
+  esac
+  konto="/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/$konto"
+  [ -e "$konto" ] || konto="/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/$etap-konto-testowe.env"
+  konto="${NEXUS_ONE_DYM_KONTO:-$konto}"
   if [ "${NEXUS_ONE_DYM_E2E:-1}" = 0 ]; then
     echo "dym: test przez serwer Caddy pominięty (NEXUS_ONE_DYM_E2E=0)"
   elif [ ! -e "$konto" ]; then
