@@ -304,7 +304,7 @@ niej przeniesienie kont i planów (`przenies-konta`, `plany-platformy`,
 
 ## 9. Kontrola i wersja
 
-Kontrola (`zbuduj.sh` bez `--bez-kontroli`): `danaco-quality-check backend --pelna` na pakiecie z drzewa budowy,
+Kontrola (`zbuduj.sh` bez `--bez-kontroli`): `danaco-quality-check backend --full` na pakiecie z drzewa budowy,
 `shellcheck` i `shfmt` skryptów `deploy/`, `html-validate` strony, `lychee --offline` (odnośniki lokalne i
 kotwice; adresów zewnętrznych kontrola nie sprawdza), `pa11y` WCAG 2 AA (htmlcs i axe) każdej strony
 serwowanej przez Caddy jak na serwerze. Wersja obejmuje `backend/` (kod, `pyproject.toml`, `uv.lock`),

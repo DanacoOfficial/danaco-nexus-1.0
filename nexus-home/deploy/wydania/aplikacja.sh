@@ -92,8 +92,8 @@ zbuduj_aplikacji() {
     exit 1
   fi
 
-  powiedz "--- kontrola jakości zaplecza (danaco-quality-check backend --pelna) ---"
-  QUALITY_CHECK_PYTHON="$python" PYTHONPATH="$KORZEN_KODU/backend" danaco-quality-check "$KORZEN_KODU/backend" --pelna >>"$DZIENNIK" 2>&1
+  powiedz "--- kontrola jakości zaplecza (danaco-quality-check backend --full) ---"
+  QUALITY_CHECK_PYTHON="$python" PYTHONPATH="$KORZEN_KODU/backend" danaco-quality-check "$KORZEN_KODU/backend" --full >>"$DZIENNIK" 2>&1
 
   powiedz "--- skrypty wdrożenia (shellcheck, shfmt) ---"
   find deploy -name '*.sh' -print0 | xargs -0 -r shellcheck -x >>"$DZIENNIK" 2>&1

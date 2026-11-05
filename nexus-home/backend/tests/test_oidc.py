@@ -428,7 +428,7 @@ def test_bez_offline_access_nie_ma_refresh_tokenu(client: TestClient) -> None:
     assert _odczytaj(client, wynik["access_token"], AUD_API)["aud"] == AUD_API
 
 
-def test_wygasanie_kodu_refresh_i_access_tokenu(  # kontrola: wydmuszka-ok — podmieniany jest zegar
+def test_wygasanie_kodu_refresh_i_access_tokenu(  # quality-check: vacuous-test-ok — podmieniany jest zegar
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _zaloguj(client, KLIENT)
@@ -446,7 +446,7 @@ def test_wygasanie_kodu_refresh_i_access_tokenu(  # kontrola: wydmuszka-ok — p
     assert client.get("/oauth/userinfo", headers={"Authorization": f"Bearer {stary}"}).status_code == 401
 
 
-def test_refresh_przesuwa_waznosc(  # kontrola: wydmuszka-ok — podmieniany jest zegar
+def test_refresh_przesuwa_waznosc(  # quality-check: vacuous-test-ok — podmieniany jest zegar
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _zaloguj(client, KLIENT)
