@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
 
 JsonType = JSON().with_variant(JSONB(), "postgresql")
-SCHEMA_LOCK_ID = 7_314_226  # kontrola: bez-mutacji — każdy stały identyfikator blokady doradczej działa
+SCHEMA_LOCK_ID = 7_314_226  # quality-check: no-mutation — każdy stały identyfikator blokady doradczej działa
 
 
 def _sqlite_pragmas(connection: Any, _record: Any) -> None:

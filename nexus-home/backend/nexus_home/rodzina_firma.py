@@ -38,7 +38,7 @@ ETYKIETY_TYPOW_SYNC = {
 ETYKIETA_INNYCH_DANYCH = "Inne dane"
 
 
-@dataclass(frozen=True)  # kontrola: bez-mutacji — zamrożenie nie zmienia działania
+@dataclass(frozen=True)  # quality-check: no-mutation — zamrożenie nie zmienia działania
 class Odpowiedz:
     status: int
     tresc: Any

@@ -303,7 +303,7 @@ async def obciaz(
     return await _zapisz(database, owner, -ile, "przebieg", opis, run_id, szczegoly)
 
 
-@dataclass(frozen=True)  # kontrola: bez-mutacji — zamrożenie nie zmienia działania
+@dataclass(frozen=True)  # quality-check: no-mutation — zamrożenie nie zmienia działania
 class Obciazenie:
     """Wynik obciążenia zgłoszonego przez aplikację: saldo po nim i czy to powtórzenie.
 
@@ -333,7 +333,7 @@ async def obciaz_raz(
     jedną operacją także tam, gdzie indeks unikalny jeszcze nie powstał (tabela sprzed kolumny).
     """
     async with database.session() as session:
-        rekord = await session.get(SaldoKredytow, owner, with_for_update=True)  # kontrola: bez-mutacji — PG
+        rekord = await session.get(SaldoKredytow, owner, with_for_update=True)  # quality-check: no-mutation — PG
         zapisany = await session.scalar(select(RuchKredytow).where(RuchKredytow.klucz_aplikacji == klucz))
         if zapisany is not None:
             saldo = int(rekord.saldo) if rekord is not None else 0
