@@ -1252,7 +1252,7 @@ skali, oś czasu, miniatura okna 1 : 1). Wpięte w kartę kroku i nakładkę upu
 pokazywały ucięty kadr z cudzym interfejsem — właściciel zgłosił to jako „zepsute animacje”. W oknie
 aplikacji gra wyłącznie kod referencyjny (`kod/`); nagrania zostają dla strony produktu i katalogu „Możliwości”.
 
-Pomiar powtórzony 21 września 2026 na wydaniu z przedsionka, przeglądarką, w czterech
+Pomiar powtórzony 21 września 2026 na wydaniu z stagingu, przeglądarką, w czterech
 miejscach, o które pytał właściciel produktu:
 
 | Miejsce | Co widać |

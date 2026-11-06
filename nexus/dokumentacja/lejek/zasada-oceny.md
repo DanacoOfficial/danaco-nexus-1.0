@@ -27,7 +27,7 @@ wprowadzając zmiany pojedynczo i z progiem zapisanym z góry.
 2. **Kohorty tygodniowe przed i po.** Wynik zmiany to różnica między kohortą tygodniową
    (albo kilkutygodniową) sprzed wdrożenia a kohortą po nim, liczona tym samym wskaźnikiem.
 3. **Próg przed wdrożeniem.** Hipoteza, wskaźnik, próg decyzji i czas trwania trafiają do
-   dziennika **zanim** zmiana wejdzie na produkcję. Progu nie zmieniamy po obejrzeniu
+   dziennika **zanim** zmiana wejdzie na production. Progu nie zmieniamy po obejrzeniu
    wyników. Przy małym ruchu wydłużamy czas trwania, a nie obniżamy progu.
 4. **Wywiady przy większej zmianie przekazu.** Zmiana nagłówka, obietnicy, opisu oferty
    albo adresata strony — przed wdrożeniem albo w pierwszym tygodniu po nim 5–8 rozmów

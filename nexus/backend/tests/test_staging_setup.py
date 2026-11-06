@@ -1,4 +1,4 @@
-"""`deploy/wydania/przedsionek-zaloz.sh`: przedsionek na zasobach osobnych od produkcji.
+"""`deploy/wydania/staging-setup.sh`: przedsionek na zasobach osobnych od produkcji.
 
 Skrypt uruchamia koordynator na serwerze. Test puszcza go w katalogu tymczasowym, jako bieżące
 konto (bez sudo) i na atrapach psql, createdb i valkey-cli. Pilnuje trzech obietnic: skrypt
@@ -20,8 +20,8 @@ import pytest
 from nexus.config import Settings
 
 KORZEN = Path(__file__).resolve().parents[2]
-SKRYPT = KORZEN / "deploy/wydania/przedsionek-zaloz.sh"
-WZOR = KORZEN / "deploy/wydania/przedsionek.env.example"
+SKRYPT = KORZEN / "deploy/wydania/staging-setup.sh"
+WZOR = KORZEN / "deploy/wydania/staging.env.example"
 
 
 @dataclass

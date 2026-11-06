@@ -57,13 +57,13 @@ a nie zadania czekającego na inne.
 
 ## Procedura (koordynator)
 
-Pomiar zużywa limit silnika wspólny z produkcją (18 przebiegów, w tym dwie godziny nagrań
+Pomiar zużywa limit silnika wspólny z production (18 przebiegów, w tym dwie godziny nagrań
 i dwa tłumaczenia po 10 stron) — **uruchamiać poza godzinami pracy klientów**, gdy w kolejce
-produkcji nic nie czeka. Przedsionek musi mieć silnik skonfigurowany jak produkcja (ten sam
+production nic nie czeka. Staging musi mieć silnik skonfigurowany jak production (ten sam
 model). Czas: kilka godzin, głównie transkrypcje.
 
-1. Konto testowe `pomiar-koszyka@danaco-nexus.pl` w Nexus Home przedsionka z planem Pro i kredytami
-   z zapasem, żeby pomiar nie stanął na wyczerpanym saldzie. Po zalogowaniu w przedsionku Nexusa
+1. Konto testowe `pomiar-koszyka@danaco-nexus.pl` w Nexus Home stagingu z planem Pro i kredytami
+   z zapasem, żeby pomiar nie stanął na wyczerpanym saldzie. Po zalogowaniu w stagingu Nexusa
    klucz urządzenia z modułu Sprzęt (`nxd_…`) — nim skrypt loguje się do API.
 
 2. Pliki wejściowe (katalog roboczy poza repozytorium):
@@ -73,7 +73,7 @@ model). Czas: kilka godzin, głównie transkrypcje.
    $PY narzedzia/pomiar/koszyk.py przygotuj --katalog "$TMPDIR/pomiar-koszyka"
    ```
 
-3. Przebiegi przez API przedsionka (bez serwera Caddy, więc bez hasła przedsionka); klucz urządzenia
+3. Przebiegi przez API stagingu (bez serwera Caddy, więc bez hasła stagingu); klucz urządzenia
    z pytania albo ze zmiennej `NEXUS_POMIAR_KLUCZ`. Przerwany pomiar wznawia się tym samym
    poleceniem — przebiegi zakończone `done` są pomijane:
 
@@ -85,7 +85,7 @@ model). Czas: kilka godzin, głównie transkrypcje.
    Pojedyncze zadania: `--zadania krotkie-pytanie,skan-docx`; limit czasu jednego zadania
    `--limit-s` (domyślnie 3 h; po nim przebieg jest anulowany, żeby nie zajmował miejsca).
 
-4. Zbiór danych jako konto usług (konfiguracja przedsionka ma prawa 600); skrypt czyta z plików
+4. Zbiór danych jako konto usług (konfiguracja stagingu ma prawa 600); skrypt czyta z plików
    zmiennych wyłącznie `NEXUS_DATABASE_URL` i `NEXUS_CLAUDE_MODEL`, a z bazą łączy się w trybie
    tylko do odczytu (`default_transaction_read_only=on`):
 

@@ -140,9 +140,9 @@ def test_terminal_ma_katalog_sesji_konta_z_uid_uzytkownika_jednostki(tmp_path: P
     assert wynik.returncode == 0, wynik.stderr
     wartosci = _renderer().wczytaj_wartosci(WARTOSCI_NS341156)
     for nazwa, uzytkownik, uid in (
-        # Etap B podziału kont: API i przedsionek na koncie agenta (NEXUS_ETAP_B_*, PRZEDSIONEK_ETAP_B_*).
+        # Etap B podziału kont: API i przedsionek na koncie agenta (NEXUS_ETAP_B_*, STAGING_ETAP_B_*).
         ("danaco-nexus-api.service", "NEXUS_ETAP_B_UZYTKOWNIK", "NEXUS_ETAP_B_UID"),
-        ("danaco-nexus-staging.service", "PRZEDSIONEK_ETAP_B_UZYTKOWNIK", "PRZEDSIONEK_ETAP_B_UID"),
+        ("danaco-nexus-staging.service", "STAGING_ETAP_B_UZYTKOWNIK", "STAGING_ETAP_B_UID"),
     ):
         wiersze = (tmp_path / nazwa).read_text(encoding="utf-8").splitlines()
         katalog = f"/run/user/{wartosci[uid]}"
@@ -281,11 +281,11 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         "danaco-nexus-media-staging.service",
         "danaco-nexus-code-cli@.service",
     }
-    assert wartosci["NEXUS_UZYTKOWNIK"] == wartosci["PRZEDSIONEK_UZYTKOWNIK"] == "danaco-nexus"
+    assert wartosci["NEXUS_UZYTKOWNIK"] == wartosci["STAGING_UZYTKOWNIK"] == "danaco-nexus"
     for nazwa, tekst in uslugi.items():
         wiersze = tekst.splitlines()
         # Konto usług Nexusa z wartości (NEXUS_UZYTKOWNIK/NEXUS_GRUPA, danaco-nexus); etap B — *_ETAP_B_*.
-        przedrostek = "PRZEDSIONEK" if nazwa in konta_przedsionka else "NEXUS"
+        przedrostek = "STAGING" if nazwa in konta_przedsionka else "NEXUS"
         if nazwa in etap_b:
             przedrostek += "_ETAP_B"
         konto = wartosci[f"{przedrostek}_UZYTKOWNIK"]
@@ -314,7 +314,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         # Przedsionek pisze tylko u siebie; z produkcji dostaje wyłącznie gniazda bazy i Valkey.
         zapis = _zapis(uslugi[nazwa])
         assert f"{PRZEDSIONEK}/data" in zapis, nazwa
-        assert zapis - {f"{PRZEDSIONEK}/data"} <= {wartosci["PRZEDSIONEK_GNIAZDA"]}, nazwa
+        assert zapis - {f"{PRZEDSIONEK}/data"} <= {wartosci["STAGING_GNIAZDA"]}, nazwa
 
     konfiguracja = f"{PRODUKCJA}/config"
     assert f"hba_file={konfiguracja}/postgres/pg_hba.conf" in uslugi["danaco-nexus-postgres.service"]
@@ -406,7 +406,7 @@ def test_plik_wartosci_czytaja_tak_samo_renderer_i_powloka(tmp_path: Path) -> No
     kontrole = KORZEN / "backend" / "nexus" / "kontrole"
     poza_szablonami = {
         "LIMIT_CZASU_ZADANIA_MIN": kontrole / "limit_czasu.py",
-        "PRZEDSIONEK_CHMURA_ADRES": KORZEN / "deploy" / "chmura" / "staging.sh",
+        "STAGING_CHMURA_ADRES": KORZEN / "deploy" / "chmura" / "staging.sh",
     }
     symbole = {
         s for p in _szablony() for s in re.findall(r"@\??([A-Z][A-Z0-9_]*)@", p.read_text(encoding="utf-8"))
@@ -534,7 +534,7 @@ def test_instalacja_renderuje_jednostki_z_wartosci_serwera(tmp_path: Path) -> No
     [
         ({"NEXUS_SERWER": "nie-ma-takiego"}, "brak pliku wartości"),
         ({"NEXUS_KONTO": "inne-konto"}, "NEXUS_UZYTKOWNIK=danaco-nexus, a instalacja ma inne-konto"),
-        ({"NEXUS_DANE": "/inne/dane"}, "PRODUKCJA_DANE="),
+        ({"NEXUS_DANE": "/inne/dane"}, "PRODUCTION_DANE="),
     ],
 )
 def test_instalacja_odrzuca_rozjazd_z_plikiem_wartosci(srodowisko: dict[str, str], komunikat: str) -> None:
@@ -563,13 +563,13 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
     """Po oddzieleniu przedsionka: konto przedsionka, gniazda przez katalog wspólny, własny Valkey."""
     tekst = WARTOSCI_NS341156.read_text(encoding="utf-8")
     for nazwa, wartosc in (
-        ("PRZEDSIONEK_UZYTKOWNIK", "danaco-nexus-test"),
-        ("PRZEDSIONEK_GRUPA", "danaco-nexus-test"),
-        ("PRZEDSIONEK_ETAP_B_UZYTKOWNIK", "danaco-nexus-test"),
-        ("PRZEDSIONEK_ETAP_B_GRUPA", "danaco-nexus-test"),
-        ("PRZEDSIONEK_GNIAZDA", "/run/danaco-nexus-sockets/nexus-1.0"),
+        ("STAGING_UZYTKOWNIK", "danaco-nexus-test"),
+        ("STAGING_GRUPA", "danaco-nexus-test"),
+        ("STAGING_ETAP_B_UZYTKOWNIK", "danaco-nexus-test"),
+        ("STAGING_ETAP_B_GRUPA", "danaco-nexus-test"),
+        ("STAGING_GNIAZDA", "/run/danaco-nexus-sockets/nexus-1.0"),
         ("GNIAZDA_WSPOLNE", "/run/danaco-nexus-sockets/nexus-1.0"),
-        ("PRZEDSIONEK_VALKEY", "danaco-nexus-valkey-staging.service"),
+        ("STAGING_VALKEY", "danaco-nexus-valkey-staging.service"),
     ):
         tekst = re.sub(rf"^{nazwa}=.*$", f"{nazwa}={wartosc}", tekst, flags=re.MULTILINE)
     wartosci = tmp_path / "wartosci.env"
@@ -612,7 +612,7 @@ def test_postgres_ma_katalog_gniazd_wspolnych_dla_sync() -> None:
     renderuj = _renderer()
     wartosci = renderuj.wczytaj_wartosci(WARTOSCI_NS341156)
     assert wartosci["GNIAZDA_WSPOLNE"] == "/run/danaco-nexus-sockets/nexus-1.0"
-    assert wartosci["PRZEDSIONEK_GNIAZDA"] == (
+    assert wartosci["STAGING_GNIAZDA"] == (
         "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/run"
     )
     szablon = (SYSTEMD / "szablony" / "danaco-nexus-postgres.service.szablon").read_text(encoding="utf-8")

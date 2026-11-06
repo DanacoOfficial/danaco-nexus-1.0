@@ -61,11 +61,11 @@ Agent nie korzysta z API Anthropic. Każde zadanie uruchamia Claude Code CLI
 w pliku `claude-profil/oauth-tokeny/<konto>` (`account-1`, `account-2`, …); przebieg bierze
 pierwsze konto bez przerwy, a po limicie użycia albo odrzuceniu tokenu przechodzi na następne
 i wznawia tę samą sesję CLI (`backend/nexus/agent/konta.py`). Profil bez katalogu kont pracuje
-na jednym tokenie `claude-profil/oauth-token`. **Produkcja i przedsionek mają rozłączne pule kont**
-(2.10.2026: produkcja `konto-1`…`konto-3`, przedsionek `konto-4`): wspólne konto to wspólny limit
+na jednym tokenie `claude-profil/oauth-token`. **Production i staging mają rozłączne pule kont**
+(2.10.2026: production `konto-1`…`konto-3`, staging `konto-4`): wspólne konto to wspólny limit
 użycia. Tokenów nie kopiuje się między środowiskami; `wydania/wypchnij.sh` odmawia wydania,
 gdy ten sam token jest w obu pulach, i ostrzega, gdy `NEXUS_WORKER_CONCURRENCY` środowiska przekracza
-liczbę jego kont (produkcja 3, przedsionek 1 — liczba kont przedsionka to parametr jego konfiguracji). Proces CLI startuje w osobnej przestrzeni montowań (`bwrap`):
+liczbę jego kont (production 3, staging 1 — liczba kont stagingu to parametr jego konfiguracji). Proces CLI startuje w osobnej przestrzeni montowań (`bwrap`):
 widzi przestrzeń użytkownika i łańcuch narzędzi serwera, nie widzi kodu Nexusa ani
 pozostałych projektów na dysku. Narzędzia Nexusa dostarcza serwer MCP — uruchamiany
 **poza** piaskownicą, bo potrzebuje kodu i bazy, i dostępny dla CLI przez gniazdo
@@ -120,7 +120,7 @@ konta, tylko kolejną przestrzenią.
 |---|---|
 | Rozmowy, wiadomości, przebiegi | `conversations.owner_id` |
 | Pliki i wyniki narzędzi | `files.owner_id`, przestrzeń według planu konta z Nexus Home (`platnosci/uprawnienia.py`, `limity_uzytkownika`) |
-| Skrzynki pocztowe | `uzytkownicy/poczta-konta/<konto>.json` produkcji (`NEXUS_UZYTKOWNICY_DIR`), prawa 600 |
+| Skrzynki pocztowe | `uzytkownicy/poczta-konta/<konto>.json` production (`NEXUS_UZYTKOWNICY_DIR`), prawa 600 |
 | Sesje i klucze urządzeń | `sessions.owner_id`, `device_tokens.owner_id` |
 | Kredyty i ich księga | w Nexus Home; Nexus liczy koszt pracy (`platnosci/kredyty.py`) i zgłasza obciążenia (dawne tabele `platnosci_kredyty*` są tylko na liście do usunięcia w `home/migracja.py`) |
 
@@ -135,20 +135,20 @@ Rozdzielenie sprawdza `backend/tests/test_izolacja_kont.py`. Rozliczenie pracy o
 [`dokumentacja/platnosci/KREDYTY.md`](dokumentacja/platnosci/KREDYTY.md); silnik, jego konta i limity nie
 pojawiają się nigdzie w interfejsie ani w komunikatach dla użytkownika.
 
-## Wydania: strefa robocza → przedsionek → produkcja
+## Wydania: strefa robocza → staging → production
 
-Repozytorium nie jest produkcją. Kod, który widzą użytkownicy, bierze się z niezmiennego
+Repozytorium nie jest production. Kod, który widzą użytkownicy, bierze się z niezmiennego
 wydania wskazanego dowiązaniem `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current` — dotyczy to **obu** procesów: API
 i procesu roboczego, czyli samego agenta. Podgląd przed wypuszczeniem stoi pod
 `https://test.danaco-nexus.pl` (hasło, `noindex`, własna baza, własne dane i **własny
-proces roboczy** — bez niego przedsionek przyjmowałby zlecenia, których nikt nie wykonuje).
+proces roboczy** — bez niego staging przyjmowałby zlecenia, których nikt nie wykonuje).
 
 ```bash
 W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania   # wspólne skrypty wydań aplikacji Nexus 1.0
 $W/zbuduj.sh nexus                 # kopia z origin/main, kontrola + artefakt w nexus/wersje/<znacznik>
-sudo $W/wypchnij.sh nexus przedsionek   # test end-to-end: https://test.danaco-nexus.pl
-sudo $W/wypchnij.sh nexus produkcja     # po teście od razu na produkcję; potem subtree do repozytorium głównego
-sudo $W/cofnij.sh nexus [N]        # produkcja na punkt przywracania przywracanie/N
+sudo $W/wypchnij.sh nexus staging   # test end-to-end: https://test.danaco-nexus.pl
+sudo $W/wypchnij.sh nexus production     # po teście od razu na production; potem subtree do repozytorium głównego
+sudo $W/cofnij.sh nexus [N]        # production na punkt przywracania przywracanie/N
 $W/wersje.sh nexus                 # co gdzie stoi
 $W/sprzataj.sh nexus               # podgląd starych wersji; usuwa dopiero --wykonaj
 ```
@@ -167,7 +167,7 @@ Układ aplikacji (`wydania/nexus.conf`): niezmienne wersje z własnym `.venv` w 
 dowiązania `przedsionek/wersja`, `produkcja/biezaca`, punkty przywracania `przywracanie/1…20`
 i `przywracanie/bazowa`; `cofnij.sh nexus N` wraca do `przywracanie/N`.
 
-Szczegóły, w tym cofanie i hasło do przedsionka: [`deploy/wydania/README.md`](deploy/wydania/README.md).
+Szczegóły, w tym cofanie i hasło do stagingu: [`deploy/wydania/README.md`](deploy/wydania/README.md).
 
 ## Narzędzia agenta
 
@@ -227,7 +227,7 @@ moduły w [`dokumentacja/moduly/`](dokumentacja/moduly/); kompletny wykaz agenta
 
 ## Wymagania
 
-Produkcja działa na serwerze ns341156 (5.39.69.152) bez Dockera — usługi są instalowane
+Production działa na serwerze ns341156 (5.39.69.152) bez Dockera — usługi są instalowane
 natywnie (systemd), jako konto usług `danaco-nexus` (usługi etapu B podziału kont — API, worker, media,
 monitor — przejściowo na koncie agenta `danaco-nexus-agent`, `platforma/kontrole/wartosci-ns341156.env`):
 
@@ -235,14 +235,14 @@ monitor — przejściowo na koncie agenta `danaco-nexus-agent`, `platforma/kontr
 |---|---|
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus` | repozytorium (strefa robocza, stąd instalacja i kontrola wydań) |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/<znacznik>` | niezmienne wersje z kontroli: kod, interfejs, własne `.venv` |
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current` | dowiązanie do wersji produkcji |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current` | dowiązanie do wersji production |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/rollback/` | punkty przywracania `1…20` i `bazowa` (cofnięcie: `wydania/cofnij.sh nexus N`) |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/` | klucze (prawa 600) i pliki usług pomocniczych (`postgres/`, `valkey/`, `qdrant/`, `chmura/`) |
 | `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/` | pliki zmiennych `nexus.env` i `produkcja.env` (prawa 0600, konto usług); jednostki czytają je stąd wprost (etap próbny: `.../staging/`, `nexus.env` i `przedsionek.env`) |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/` | klaster PostgreSQL 18 (`postgres/`, gniazdo w `run/`, port 5433), `qdrant/` (127.0.0.1:6335), `valkey/`, Nextcloud (`nextcloud/`), profil Claude Code CLI (`claude-profil/`, tokeny w `oauth-tokeny/`), `tmp/`, `cache/` |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/uzytkownicy/` | dane kont (pliki, kod, strony, poczta), pliki chmury (`chmura/`) |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/logs/` | miejsce na dzienniki (`NEXUS_LOGI_DIR`) |
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/` | `wersja` → wersja przedsionka, własne `konfiguracja/` i `dane/` |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/` | `wersja` → wersja stagingu, własne `konfiguracja/` i `dane/` |
 | `/danaco-nexus/danaco-services/<usługa>` | PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool (z własnym JDK 21), Caddy, Stalwart — usługi samego Nexusa poza katalogiem programów agenta (`backend/nexus/sciezki_programow.py`) |
 
 Programy agenta z `/danaco-nexus/danaco-programs` są tylko używane: Apache Tika (tika-app), Tesseract
@@ -259,7 +259,7 @@ deploy/instalacja.sh
 
 Skrypt jest idempotentny (służy też do aktualizacji). Instaluje zależności Pythona
 repozytorium i buduje interfejs, pobiera Qdrant, Valkey, FrankenPHP i Nextcloud (do
-`/danaco-nexus/danaco-services` i danych produkcji), zakłada klaster PostgreSQL i bazę `nexus`, renderuje
+`/danaco-nexus/danaco-services` i danych production), zakłada klaster PostgreSQL i bazę `nexus`, renderuje
 pliki usług pomocniczych do `konfiguracja/`, instaluje jednostki systemd, stawia pierwsze
 wydanie przez kontrolę (tylko na świeżej maszynie) i uruchamia usługi:
 
@@ -271,7 +271,7 @@ wydanie przez kontrolę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus-api` | API i interfejs (127.0.0.1:8930) |
 | `danaco-nexus-worker` | proces roboczy agenta (kod z `produkcja/biezaca`) |
 | `danaco-nexus-staging` | API wydania wystawionego do sprawdzenia (127.0.0.1:8950) |
-| `danaco-nexus-worker-staging` | proces roboczy przedsionka (własna baza, własne dane) |
+| `danaco-nexus-worker-staging` | proces roboczy stagingu (własna baza, własne dane) |
 | `danaco-nexus-media`, `danaco-nexus-media-staging` | zadania modułów twórczych poza API (szablony w `platforma/jednostki/szablony`, instalacja jednostek wraz z platformą) |
 | `danaco-nexus-notify`, `danaco-nexus-notify-staging` | Web Push o zakończonych zadaniach poza API (szablony w `platforma/jednostki/szablony`) |
 | `danaco-nexus-alerts.timer` | `nexus-cli alerts` co dwie minuty; alarm kończy usługę kodem 1, a `OnFailure=` wysyła e-mail (szablony w `platforma/jednostki/szablony`, [alarmy](dokumentacja/eksploatacja/ALERTS.md)) |
@@ -280,29 +280,29 @@ wydanie przez kontrolę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus-kontrola.timer` | `doctor --cykliczny` dwa razy dziennie, 06:00 i 18:00 czasu polskiego |
 | `danaco-powiadom@` | e-mail o upadku każdej usługi Nexusa (`OnFailure=`, `platforma/kontrole/POWIADOMIENIA.md`) |
 | `danaco-nexus-valkey` | Redis (Valkey): zdarzenia zadań Nexusa, pamięć podręczna i blokady chmury |
-| `danaco-nexus-valkey-staging` | osobny Valkey przedsionka — po oddzieleniu przedsionka (`platforma/kontrole/STAGING-SEPARATION.md`) |
+| `danaco-nexus-valkey-staging` | osobny Valkey stagingu — po oddzieleniu stagingu (`platforma/kontrole/STAGING-SEPARATION.md`) |
 | `danaco-nexus.target` | usługi Nexusa razem (lista kontrolna po starcie: `platforma/kontrole/ZIMNY-START.md`) |
 
 Usługi działają jako `danaco-nexus` z zabezpieczeniami systemd (`ProtectSystem=strict`,
 `ProtectHome`, `NoNewPrivileges`, zapis tylko do danych, logów i danych kont etapu). Szablony API,
-procesu roboczego i przedsionka mają ponadto utwardzenie zgodne z piaskownicą bwrap (pusty zbiór
+procesu roboczego i stagingu mają ponadto utwardzenie zgodne z piaskownicą bwrap (pusty zbiór
 uprawnień, `PrivateDevices`, `ProtectProc=invisible`, filtr wywołań systemowych i inne; ocena
 `systemd-analyze security --offline` szablonów 3,0 — na serwerze po instalacji jednostek) i limity
 pamięci — program ponad limit ginie sam, usługa zostaje (`OOMPolicy=continue`); bazy mają
 pierwszeństwo przy procesorze (`CPUWeight=200`).
 
-Konto, dane i wydanie produkcji zmieniają `NEXUS_KONTO`, `NEXUS_DANE`
+Konto, dane i wydanie production zmieniają `NEXUS_KONTO`, `NEXUS_DANE`
 i `NEXUS_WYDANIE_PRODUKCJI` (muszą się zgadzać z plikiem wartości serwera), a programy
 serwera i pamięć podręczną `NEXUS_PROGRAMY` i `NEXUS_PAMIEC`. Skrypt:
 
 - nie zakłada plików zmiennych ani kluczy — administrator zakłada pliki zmiennych w
   `/etc/danaco/secrets/danaco-nexus-1.0/nexus/<etap>/` według `.env.example` (wspólny `nexus.env`) i
-  `deploy/wydania/{produkcja,przedsionek}.env.example`;
+  `deploy/wydania/{production,staging}.env.example`;
 - po pierwszym wydaniu wykonuje migrację schematu (`deploy/nexus-cli.sh schemat --migruj`), bo
   procesy usług schematu nie zakładają;
 - katalogi danych zakłada i sprawdza z konta usług;
 - jednostki systemd bierze z `platforma/jednostki/renderuj.py` i kopiuje do `/etc/systemd/system`
-  (`install -m 0644`) — przełączenie gałęzi w repozytorium nie zmienia jednostek produkcji;
+  (`install -m 0644`) — przełączenie gałęzi w repozytorium nie zmienia jednostek production;
 - kończy się kodem 1, gdy `doctor` zgłosi czerwoną kontrolę spoza
   `NEXUS_CZERWONE_Z_ZALOZENIA` (domyślnie pusta lista; kontrola „kopia zapasowa” tylko informuje,
   że aplikacja kopii nie robi) albo nie dojdzie do końca listy.
@@ -317,7 +317,7 @@ Jednostki mają szablony w `platforma/jednostki/szablony/` (wartości serwera:
 (dla `chmura/php` katalog `chmura/php.szablon/`), renderowane przez `platforma/kontrole/renderuj.py`
 z tego samego pliku wartości serwera. Repozytorium nie trzyma gotowych jednostek ani plików usług.
 
-Kroki administratora po instalacji (skrypty bez parametrów biorą konto i ścieżki produkcji):
+Kroki administratora po instalacji (skrypty bez parametrów biorą konto i ścieżki production):
 
 ```bash
 claude setup-token                                   # na każdym koncie Claude właściciela
@@ -350,7 +350,7 @@ deploy/nexus-cli.sh schemat --indeksy  # brakujące indeksy istniejących tabel 
 ```
 
 Wdrożenie wykonuje `--migruj` samo: haki wydań (`deploy/wydania/aplikacja.sh`) kodem nowej wersji,
-zanim ta przejmie ruch — na produkcji w `przed_przelaczeniem_aplikacji`, w przedsionku (osobna baza)
+zanim ta przejmie ruch — na production w `przed_przelaczeniem_aplikacji`, w stagingu (osobna baza)
 w `kontrole_etapu_aplikacji`; `NEXUS_WYDANIE_MIGRACJA=0` pomija krok świadomie. Rewizja początkowa
 (`0001`) przyjmuje pustą bazę i bazę założoną dawnym `create_all` (dopisuje tylko brakujące tabele
 i kolumny). Nowy model albo zmiana modelu wymaga nowej rewizji w `backend/nexus/migracje/wersje`;
@@ -365,7 +365,7 @@ Sprawdzenie po restarcie serwera: `platforma/kontrole/ZIMNY-START.md`
 (`sudo platforma/kontrole/po-starcie.sh`). Wymiana sekretów: `platforma/kontrole/ROTACJA-SEKRETOW.md`.
 
 Polecenie `doctor` sprawdza bazę i rolę, którą aplikacja się łączy, kolejkę zadań (czy ktokolwiek
-ją odbiera), katalog danych i ścieżki etapu (przedsionek nie wskazuje plików produkcji), pliki
+ją odbiera), katalog danych i ścieżki etapu (staging nie wskazuje plików production), pliki
 konfiguracji, limit czasu zadania, czcionkę warstwy tekstowej, programy narzędziowe i programy
 serwera (także ich sumy SHA-256 z rejestru), izolację narzędzi (czy działa `bwrap`), miejsce na dysku, informację o kopii zapasowej
 (ostrzeżenie: aplikacja jej nie robi), rewizję schematu bazy (tylko odczyt), pocztę portalu, Real-ESRGAN, Qdrant (z kluczem API), Tikę, LanguageTool,
@@ -393,7 +393,7 @@ sudo cp $P/caddy/*.caddy /etc/caddy/witryny/
 sudo systemctl reload danaco-caddy
 ```
 
-Aktualizacja: `git pull`, potem polecenie instalacji produkcji z początku tego rozdziału.
+Aktualizacja: `git pull`, potem polecenie instalacji production z początku tego rozdziału.
 
 Dziennik zdarzeń: `journalctl -u danaco-nexus-worker -u danaco-nexus-api -f` oraz
 pliki w `produkcja/dane/logs/` (`api.log`, `worker.log`, `media.log`, `powiadomienia.log`, `mcp-RRRR-MM-DD.log`;
@@ -452,7 +452,7 @@ przychodziła szybciej.
 
 | Adres | Zawartość |
 |---|---|
-| `https://app.danaco-nexus.pl` | aplikacja (PWA) i API (przedsionek: `https://test-app.danaco-nexus.pl`) |
+| `https://app.danaco-nexus.pl` | aplikacja (PWA) i API (staging: `https://test-app.danaco-nexus.pl`) |
 | `https://danaco-nexus.pl` | witryna firmowa: strona Nexus Home z kontami i logowaniem; adresy produktowe dawnej witryny dostają 301 na `nexus.`; `/api/*` dawnych klientów trafia do aplikacji, `/cloud` przechodzi do chmury |
 | `https://nexus.danaco-nexus.pl` | strona produktu Nexusa i portal (`/portal/…`) podawane przez aplikację (serwer Caddy kieruje na zaplecze aplikacji; ekrany aplikacji dostają 301 na `app.`; wersja zaakceptowana 01.10.2026, ochrona zrzutami wzorcowymi) |
 | `https://api.danaco-nexus.pl` | samo API (`/api/*`) dla integracji i automatyzacji |
@@ -470,7 +470,7 @@ przeglądarkę tym samym mechanizmem; awaryjnie `https://cloud.danaco-nexus.pl/l
 Częścią Nexusa jest chmura osobista **Nextcloud** pod adresem `cloud.danaco-nexus.pl`:
 przechowywanie plików, synchronizacja z komputerem i telefonem (aplikacje Nextcloud
 na Windows, Android i iOS), udostępnianie, podgląd i wyszukiwanie. Nextcloud działa
-w danych produkcji na **FrankenPHP** (pojedynczy program PHP, bez instalowania PHP
+w danych production na **FrankenPHP** (pojedynczy program PHP, bez instalowania PHP
 w systemie) jako usługa `danaco-nexus-cloud` na `127.0.0.1:8940`, z bazą `nextcloud`
 we własnym klastrze PostgreSQL projektu. Zadania w tle wykonuje co 5 minut
 `danaco-nexus-cloud-cron.timer`.
@@ -551,7 +551,7 @@ rozdziały 10 i 11): `NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI` (ważność nowego klu
 adresu klienta, `600` i `3000`, `0` = bez limitu), `NEXUS_NARZEDZIA_LIMIT_PAMIECI_MB`, `NEXUS_NARZEDZIA_LIMIT_PLIKU_MB`,
 `NEXUS_NARZEDZIA_LIMIT_PLIKOW`, `NEXUS_NARZEDZIA_CPU_MNOZNIK` (limity `prlimit` programów zewnętrznych narzędzi),
 `NEXUS_NARZEDZIA_IZOLACJA` (domyślnie `wlaczona`: programy narzędzi pracują w `bwrap`, a bez
-działającego `bwrap` narzędzie odmawia uruchomienia; opis i lista do potwierdzenia na przedsionku:
+działającego `bwrap` narzędzie odmawia uruchomienia; opis i lista do potwierdzenia na stagingu:
 [Izolacja narzędzi](dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md)) i `NEXUS_NARZEDZIA_SIEC`. Szyfrowania dysku
 serwera nie ma.
 
@@ -625,7 +625,7 @@ Dokumentacja techniczna poza warstwą projektową:
 | [Płatności](dokumentacja/platnosci/README.md) | co zostało w Nexusie po przeniesieniu płatności do Nexus Home: kredyty, uprawnienia planu, publikacja stron |
 | [Alarmy](dokumentacja/eksploatacja/ALERTS.md) | reguły alarmowe, progi i powiadomienia |
 | Kampania promocyjna (`marka/promocja/kampania/README.md`) | filmy i animacje kampanii, odtworzenie renderu (plik tylko w drzewie głównym na serwerze) |
-| [Izolacja narzędzi](dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md) | izolacja programów narzędzi, kontrola i lista do potwierdzenia na przedsionku |
+| [Izolacja narzędzi](dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md) | izolacja programów narzędzi, kontrola i lista do potwierdzenia na stagingu |
 | [Zdarzenia Nexus Home o koncie](dokumentacja/integracje/nexus-home-zdarzenia-konta.md) | usunięcie konta, dane ponad plan, odesłanie do skrzynki konta |
 
 ## Bezpieczeństwo

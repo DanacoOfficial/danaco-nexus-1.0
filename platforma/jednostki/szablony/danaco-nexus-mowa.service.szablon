@@ -12,10 +12,10 @@ Type=simple
 User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@
 UMask=0007
-WorkingDirectory=@PRODUKCJA_KOD@/backend
-EnvironmentFile=@PRODUKCJA_ENV_WSPOLNE@
-EnvironmentFile=@PRODUKCJA_ENV_ETAPU@
-Environment=HOME=@PRODUKCJA_DANE@
+WorkingDirectory=@PRODUCTION_KOD@/backend
+EnvironmentFile=@PRODUCTION_ENV_WSPOLNE@
+EnvironmentFile=@PRODUCTION_ENV_ETAPU@
+Environment=HOME=@PRODUCTION_DANE@
 Environment=PYTHONUNBUFFERED=1
 Environment=NEXUS_METRYKI_PORT=8965
 # Gniazdo w katalogu uruchomieniowym jednostki; klienci (API) mają w pliku wartości
@@ -24,7 +24,7 @@ RuntimeDirectory=danaco-nexus-mowa
 RuntimeDirectoryMode=0750
 Environment=NEXUS_MOWA_GNIAZDO=/run/danaco-nexus-mowa/mowa.sock
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
-ExecStart=@PRODUKCJA_VENV@/bin/python -m nexus.proces_mowy
+ExecStart=@PRODUCTION_VENV@/bin/python -m nexus.proces_mowy
 Restart=always
 RestartSec=5
 NoNewPrivileges=true
@@ -51,8 +51,8 @@ MemoryHigh=4G
 MemoryMax=6G
 TasksMax=512
 CPUWeight=50
-ReadWritePaths=@PRODUKCJA_DANE@
-@?PRODUKCJA_LOGI@ReadWritePaths=@PRODUKCJA_LOGI@
+ReadWritePaths=@PRODUCTION_DANE@
+@?PRODUCTION_LOGI@ReadWritePaths=@PRODUCTION_LOGI@
 
 [Install]
 WantedBy=danaco-nexus.target

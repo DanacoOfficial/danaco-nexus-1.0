@@ -14,14 +14,14 @@ User=@NEXUS_ETAP_B_UZYTKOWNIK@
 Group=@NEXUS_ETAP_B_GRUPA@
 UMask=0007
 # Kod z wydania stojącego na produkcji, jak w usłudze API: proces nie chodzi na stanie roboczym repozytorium.
-WorkingDirectory=@PRODUKCJA_KOD@/backend
-EnvironmentFile=@PRODUKCJA_ENV_WSPOLNE@
-EnvironmentFile=@PRODUKCJA_ENV_ETAPU@
-Environment=HOME=@PRODUKCJA_DANE@
+WorkingDirectory=@PRODUCTION_KOD@/backend
+EnvironmentFile=@PRODUCTION_ENV_WSPOLNE@
+EnvironmentFile=@PRODUCTION_ENV_ETAPU@
+Environment=HOME=@PRODUCTION_DANE@
 Environment=PYTHONUNBUFFERED=1
 Environment=NEXUS_METRYKI_PORT=8962
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
-ExecStart=@PRODUKCJA_VENV@/bin/python -m nexus.proces_media
+ExecStart=@PRODUCTION_VENV@/bin/python -m nexus.proces_media
 # SIGTERM kończy pobieranie nowych zadań; trwające mają NEXUS_WORKER_STOP_GRACE_S, a niedokończone
 # zostają w bazie „w toku” i po restarcie wracają do kolejki (nie giną).
 KillMode=mixed
@@ -54,9 +54,9 @@ MemorySwapMax=0
 TasksMax=2048
 OOMPolicy=continue
 CPUWeight=50
-ReadWritePaths=@PRODUKCJA_DANE@
-@?PRODUKCJA_LOGI@ReadWritePaths=@PRODUKCJA_LOGI@
-@?PRODUKCJA_UZYTKOWNICY@ReadWritePaths=@PRODUKCJA_UZYTKOWNICY@
+ReadWritePaths=@PRODUCTION_DANE@
+@?PRODUCTION_LOGI@ReadWritePaths=@PRODUCTION_LOGI@
+@?PRODUCTION_UZYTKOWNICY@ReadWritePaths=@PRODUCTION_UZYTKOWNICY@
 
 [Install]
 WantedBy=danaco-nexus.target

@@ -18,7 +18,7 @@ $PY narzedzia/poczta/wysylka_probna.py --sprawdz
 python3 narzedzia/poczta/build.py --sprawdz
 ```
 
-Pierwsze polecenie składa każdą wiadomość tym samym kodem co produkcja (`korespondencja.zbuduj`) z przykładami
+Pierwsze polecenie składa każdą wiadomość tym samym kodem co production (`korespondencja.zbuduj`) z przykładami
 z `wiadomosci.json` i dla każdej sprawdza: brak resztek składni szablonu, odsyłacze wyłącznie `https://`
 albo `mailto:`, dane firmy w stopce wersji tekstowej i HTML, brak zdań wycofanych. Kod 1, gdy którakolwiek
 wiadomość ma usterkę. Drugie — że pakiet szablonów zgadza się ze źródłem. Test `backend/tests/test_wysylka_probna.py`
@@ -39,15 +39,15 @@ Podgląd w przeglądarce: tunel na port 18026 i `http://127.0.0.1:18026/`. Spraw
 i treści, obie wersje (HTML i tekst), przyciski i odsyłacze, stopkę z danymi spółki, tryb ciemny klienta.
 Po próbie zatrzymać mailpit i usunąć bazę.
 
-## 3. Doręczenie na przedsionku — do wykonania przez operatora
+## 3. Doręczenie na stagingu — do wykonania przez operatora
 
 Warunek: działająca poczta systemowa (`GET /api/portal/stan` → `poczta_dziala: true`) i `NEXUS_PORTAL_FIRMA_*`
-w konfiguracji przedsionka. Wysyłka drogą produkcji — kontem systemowym z konfiguracji środowiska — na skrzynkę
+w konfiguracji stagingu. Wysyłka drogą production — kontem systemowym z konfiguracji środowiska — na skrzynkę
 testową właściciela (zewnętrzną: Gmail albo Outlook):
 
 ```
 sudo -u danaco-nexus bash -c 'set -a; . /etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/nexus.env; \
-  exec <venv przedsionka>/bin/python narzedzia/poczta/wysylka_probna.py --do <skrzynka testowa> --przez-portal'
+  exec <venv stagingu>/bin/python narzedzia/poczta/wysylka_probna.py --do <skrzynka testowa> --przez-portal'
 ```
 
 Dla każdej wiadomości zapisać: nagłówek `Authentication-Results` (spf, dkim, dmarc = pass), folder (odebrane

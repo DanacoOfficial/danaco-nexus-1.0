@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco Nexus — gniazdo brokera Code CLI (profile nexus/* funkcji pomocniczych modelu)
-Documentation=file://@PRODUKCJA_KOD@/backend/nexus/code_cli_broker.py
+Documentation=file://@PRODUCTION_KOD@/backend/nexus/code_cli_broker.py
 
 [Socket]
 # Usługi Nexusa mają NoNewPrivileges=true i nie uruchomią launchera (sudo); łączą się z tym gniazdem.

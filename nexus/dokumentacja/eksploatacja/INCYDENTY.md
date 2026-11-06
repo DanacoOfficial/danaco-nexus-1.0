@@ -6,7 +6,7 @@
 | **Administrator danych** | Danaco Holding Group Sp. z o.o., ul. Gen. J. Hallera 81, 43-400 Cieszyn |
 | **Status** | **Projekt procedury do akceptacji właściciela.** Role, wzór zawiadomienia i miejsce ewidencji naruszeń czekają na decyzję właściciela (rozdz. 2); brzmienie zawiadomień — na opinię radcy (pytanie 7 zlecenia przeglądu) |
 | **Data** | 2026-09-28 |
-| **Dotyczy** | produkcja i przedsionek na serwerze ns341156: aplikacja, API, proces roboczy, baza, Qdrant, Valkey, chmura, poczta |
+| **Dotyczy** | production i staging na serwerze ns341156: aplikacja, API, proces roboczy, baza, Qdrant, Valkey, chmura, poczta |
 | **Powiązane** | rotacja sekretów — `repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md` (w przygotowaniu); rejestr czynności — [`dokumentacja/zgodnosc/REJESTR-CZYNNOSCI.md`](../zgodnosc/REJESTR-CZYNNOSCI.md); izolacja kont — [`dokumentacja/zgodnosc/IZOLACJA-KONT.md`](../zgodnosc/IZOLACJA-KONT.md) |
 
 Dokument mówi, co zrobić od chwili, w której ktoś zauważy, że coś poszło nie tak: jak odróżnić incydent od
@@ -126,7 +126,7 @@ Wykrycie:
 
 - zewnętrzny monitor dostępności i certyfikatów z powiadomieniem na telefon — zadanie z planu napraw;
 - powiadomienia z serwera: `msmtp` jako `sendmail`, `OnFailure=` jednostek, cykliczna lekka kontrola;
-- `nexus-cli doctor --online` i `--cykliczny` w produkcji i przedsionku.
+- `nexus-cli doctor --online` i `--cykliczny` w production i stagingu.
 
 Postępowanie:
 
@@ -143,6 +143,6 @@ Postępowanie:
 
 Wyciek albo podejrzenie wycieku sekretu to incydent. Wymianę opisuje runbook rotacji
 `repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md` —
-ten dokument nie powtarza procedury. Runbook obejmuje każdy sekret z katalogów konfiguracji produkcji
-i przedsionka oraz każde konto silnika z `claude-profil/oauth-tokeny/`. W zgłoszeniach, w ewidencji
+ten dokument nie powtarza procedury. Runbook obejmuje każdy sekret z katalogów konfiguracji production
+i stagingu oraz każde konto silnika z `claude-profil/oauth-tokeny/`. W zgłoszeniach, w ewidencji
 i w dziennikach nie zapisuje się wartości sekretów — tylko nazwę pliku, datę i to, że wymiana nastąpiła.

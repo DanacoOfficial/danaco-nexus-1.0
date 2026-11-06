@@ -83,7 +83,7 @@ Kontrolę włącza `NEXUS_STRONY_LIMITY`; bez wpisu publikacja działa bez limit
 publikuje (klucz `probny`, domyślnie 0) — strona zostaje szkicem z podglądem. Sprawdzenie jest w jednym
 miejscu (`sprawdz_publikacje`, `backend/nexus/platnosci/publikacja.py`); woła je trasa publikacji
 (odmowa `402`) i narzędzie `site_publish`. Publikacje ponad limit po wygaśnięciu albo zmianie planu wycofuje
-pętla procesu roboczego tylko na produkcji (`NEXUS_PETLE_PRODUKCYJNE`), po karencji
+pętla procesu roboczego tylko na production (`NEXUS_PETLE_PRODUKCYJNE`), po karencji
 `NEXUS_STRONY_KARENCJA_DNI`; zostają strony najstarsze.
 
 ## Wykaz

@@ -15,10 +15,10 @@ Zespół Nexusa i administrator serwera; kontrole uruchamia się ręcznie, agreg
 
 ## Stan zadań planu z 28.09.2026 (historyczny)
 
-Zmiany aplikacji są na produkcji od wydania `20260928-193136-8d6f2c6` (28.09.2026, ok. 19:50 UTC;
+Zmiany aplikacji są na production od wydania `20260928-193136-8d6f2c6` (28.09.2026, ok. 19:50 UTC;
 cofnięcie: `repozytorium/wydania/cofnij.sh` do `20260928-191833-3b70121`); kontrola renderowania po
 wdrożeniu: 6 z 6 stron `index, follow`, kanoniczne na siebie, FAQ strony głównej z kwotami, a 24 pozycje treści z metadanymi
-wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
+wczytano do baz stagingu i production (`materialy-portalu … --opublikuj`).
 
 | Zadanie | Gdzie | Stan |
 |---|---|---|
@@ -36,7 +36,7 @@ wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 | host `app.` bez indeksu (część aplikacji) | `api/app.py`, `kanaly.py` | w kodzie, testy; DNS i blok Caddy — operator |
 | bloki `app.` i `test-app.` | `repozytorium/platforma/caddy/rozdzial-app.caddy.projekt` → `/etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy` | działa od 28.09.2026: rekordy A w OVH (`repozytorium/platforma/domeny/ustaw-dns.py`), certyfikaty, `app.` z `noindex` i kanonicznym na stronę produktu, `test-app.` za hasłem |
 | blok domeny po przełączeniu (etap 4) i cofnięcie | `repozytorium/platforma/caddy/przelaczenie-domeny.caddy.projekt` | dwie próby na przedsionku 28.09.2026 (raport: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/skille-robocze/proba-domeny/RAPORT.md`). Próba 1 (import witryny na poziomie bloku): przełączenie i cofnięcie działają, ale nagłówki witryny nadpisywały nagłówki aplikacji (`microphone=()`, podwójne `Cache-Control`), pętla `/s/…`, `/404` → 200. Próba 2 (witryna w ostatnim `handle`, łatka witryny 0009, projekt poprawiony): nagłówki aplikacji bez zmian, bez pętli, `/404` → 404, 67 z 70 adresów `01-migracja-adresow.csv` → 200 albo 301→200 (3 wyjątki jak dziś w aplikacji), cofnięcie działa. Przełączenie domeny wdrożone 28.09.2026 23:12 UTC i **cofnięte 29.09.2026 00:17 UTC na polecenie właściciela**: nowa witryna miała ok. 1/3 treści dawnej strony głównej aplikacji (pełny zrzut 5060 px wobec 15659 px). Domena główna znów podaje portal aplikacji; ponowne przełączenie dopiero po zgodności treści witryny z portalem i akceptacji właściciela |
-| Fala 4: artykuły informacyjne (strategia 5/10, 5/14, 5/17) | `dokumentacja/portal/tresci-wiedza/11–13` | w bazach przedsionka i produkcji jako szkice (niepublikowane, poza mapą); publikacja po przeglądzie właściciela |
+| Fala 4: artykuły informacyjne (strategia 5/10, 5/14, 5/17) | `dokumentacja/portal/tresci-wiedza/11–13` | w bazach stagingu i production jako szkice (niepublikowane, poza mapą); publikacja po przeglądzie właściciela |
 | Zadania witryny (osobne repozytorium) | repozytorium witryny | łatki 0001–0007 nałożone na gałąź `seo/wdrozenie-planu` repozytorium witryny (lokalnie; wypchnięcie wymaga klucza `github-witryna`); bez `sameAs` i bez listy robotów (decyzje właściciela) |
 | opisy do katalogów | ten plik | tekst gotowy; zgłoszenia — właściciel po przełączeniu witryny i decyzji o katalogach |
 | „Jak działa Danaco Nexus” | `dokumentacja/portal/tresci-wiedza/14-jak-dziala-danaco-nexus.md` | opublikowany 28.09.2026 |
@@ -61,7 +61,7 @@ Prerender powstaje w dwóch miejscach:
 1. **Budowa wydania** (`repozytorium/wydania/zbuduj.sh`, krok `prerender`): `vite build --ssr` i
    `npm run prerender` zapisują `frontend/dist/prerender`, które wydanie zabiera razem z `dist`.
    Dane (cennik, treści portalu, mapę witryny) skrypt czyta z działającej instancji:
-   `PRERENDER_BAZA`, domyślnie produkcja na `http://127.0.0.1:8930`. Kontrola staje, gdy plików jest
+   `PRERENDER_BAZA`, domyślnie production na `http://127.0.0.1:8930`. Kontrola staje, gdy plików jest
    inaczej niż adresów mapy albo są błędy. Zaraz po nim krok `język witryny (LanguageTool)`
    sprawdza teksty z `frontend/dist/prerender` (`languagetool_witryny.py`, usługa
    `danaco-nexus-languagetool` na 127.0.0.1:8010): błędy przerywają, niedostępna usługa to
@@ -70,7 +70,7 @@ Prerender powstaje w dwóch miejscach:
    Wynik kroku zapisuje plik `WYDANIE-JEZYK` wersji (`wynik=sprawdzony`, `niedostepny` albo
    `pominiety`). Przy wydaniu produkcyjnym `wypchnij.sh` odmawia wersji bez
    `WYDANIE-JEZYK: wynik=sprawdzony`, czyli zbudowanej przy niedostępnej usłudze, z
-   `NEXUS_WYDANIE_PRERENDER=0`, z `--bez-kontroli` albo sprzed zapisu wyniku; na przedsionek tylko
+   `NEXUS_WYDANIE_PRERENDER=0`, z `--bez-kontroli` albo sprzed zapisu wyniku; na staging tylko
    ostrzega. Obejście na wyraźne polecenie właściciela: `NEXUS_WYPCHNIJ_BEZ_JEZYKA=1` (zapis w
    dzienniku promocji). Szczegóły: `deploy/wydania/README.md`, „Prerender i język witryny”.
 2. **Publikacja materiału** (`backend/nexus/portal/prerender.py`): publikacja i zapis opublikowanej
@@ -83,16 +83,16 @@ Prerender powstaje w dwóch miejscach:
    Node bierze z `NEXUS_NODE`, `PATH` albo `/danaco-nexus/danaco-programs/code/node`. Brak któregoś elementu albo
    błąd skryptu to ostrzeżenie w dzienniku (`<logi>/prerender.log`), nie błąd publikacji. Adres
    instancji, z której skrypt czyta dane: `NEXUS_PRERENDER_BAZA` (domyślnie `http://127.0.0.1:8930`;
-   dla przedsionka `http://127.0.0.1:8950`); `--bez-prerenderu` pomija odświeżenie.
+   dla stagingu `http://127.0.0.1:8950`); `--bez-prerenderu` pomija odświeżenie.
 
 ### Kolejność po wydaniu treści
 
 1. budowa (`zbuduj.sh`: interfejs → prerender → język witryny),
-2. wypchnięcie (`wypchnij.sh przedsionek`, po oględzinach `produkcja`),
+2. wypchnięcie (`wypchnij.sh staging`, po oględzinach `production`),
 3. wczytanie materiałów: `deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-<rodzaj> --rodzaj <rodzaj> --opublikuj`
    (dla czterech rodzajów: `dokumentacja` z `tresci-startowe`, `blog`, `wiedza`, `strona` z `tresci-strony`);
    ostatnie wywołanie odświeża prerender całej mapy witryny, wcześniejsze można wykonać z `--bez-prerenderu`,
-4. kontrola na produkcji: `python3 deploy/seo/surowy.py https://nexus.danaco-nexus.pl` – oczekiwane N/N.
+4. kontrola na production: `python3 deploy/seo/surowy.py https://nexus.danaco-nexus.pl` – oczekiwane N/N.
 
 Po każdym wydaniu z nową powłoką katalog danych przestaje obowiązywać, a do pierwszej publikacji
 serwer podaje prerender z budowy (dane z instancji, która działała w chwili budowy).
@@ -103,9 +103,9 @@ serwer podaje prerender z budowy (dane z instancji, która działała w chwili b
 GET (bez JavaScriptu, ciasteczek i przekierowań) i sprawdza: kod 200, jeden `<h1>`, co najmniej
 100 słów treści, co najmniej 10 odnośników, JSON-LD strony oraz dokładnie jeden `<title>`, adres
 kanoniczny i węzeł `Organization`. Wypisuje tabelę i wynik `N/M`; kod wyjścia 0 – wszystkie
-przechodzą, 1 – któryś nie, 2 – mapa witryny niedostępna. Przedsionek: `--basic-auth-plik
+przechodzą, 1 – któryś nie, 2 – mapa witryny niedostępna. Staging: `--basic-auth-plik
 /etc/danaco/secrets/danaco-nexus-1.0/caddy/admin-staging-basic-auth` (plik `login:hasło`, skrypt niczego z niego nie wypisuje).
-Wysyła wyłącznie GET, więc może czytać produkcję. `render_kontrola.py` to osobna kontrola
+Wysyła wyłącznie GET, więc może czytać production. `render_kontrola.py` to osobna kontrola
 z przeglądarką (JavaScript, robots) – `surowy.py` jej nie zastępuje.
 
 ### Service worker a prerender

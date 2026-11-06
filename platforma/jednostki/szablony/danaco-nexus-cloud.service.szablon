@@ -12,12 +12,12 @@ Type=simple
 User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@
 UMask=0007
-WorkingDirectory=@PRODUKCJA_DANE@/nextcloud/nextcloud
-Environment=HOME=@PRODUKCJA_DANE@/nextcloud
-Environment=XDG_CONFIG_HOME=@PRODUKCJA_DANE@/nextcloud/caddy
-Environment=XDG_DATA_HOME=@PRODUKCJA_DANE@/nextcloud/caddy
+WorkingDirectory=@PRODUCTION_DANE@/nextcloud/nextcloud
+Environment=HOME=@PRODUCTION_DANE@/nextcloud
+Environment=XDG_CONFIG_HOME=@PRODUCTION_DANE@/nextcloud/caddy
+Environment=XDG_DATA_HOME=@PRODUCTION_DANE@/nextcloud/caddy
 Environment=PHP_INI_SCAN_DIR=@KONFIGURACJA_USLUG@/chmura/php
-Environment=TMPDIR=@PRODUKCJA_DANE@/tmp
+Environment=TMPDIR=@PRODUCTION_DANE@/tmp
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 ExecStart=@PROGRAMY_FRANKENPHP@/frankenphp run \
     --config @KONFIGURACJA_USLUG@/chmura/Caddyfile --adapter caddyfile
@@ -33,8 +33,8 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=@PRODUKCJA_DANE@/nextcloud @PRODUKCJA_DANE@/tmp
-@?PRODUKCJA_UZYTKOWNICY@ReadWritePaths=@PRODUKCJA_UZYTKOWNICY@/chmura
+ReadWritePaths=@PRODUCTION_DANE@/nextcloud @PRODUCTION_DANE@/tmp
+@?PRODUCTION_UZYTKOWNICY@ReadWritePaths=@PRODUCTION_UZYTKOWNICY@/chmura
 
 [Install]
 WantedBy=danaco-nexus.target

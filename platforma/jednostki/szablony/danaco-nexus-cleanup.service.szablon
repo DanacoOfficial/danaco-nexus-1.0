@@ -13,15 +13,15 @@ Type=simple
 User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@
 UMask=0007
-WorkingDirectory=@PRODUKCJA_KOD@/backend
-EnvironmentFile=@PRODUKCJA_ENV_WSPOLNE@
-EnvironmentFile=@PRODUKCJA_ENV_ETAPU@
-Environment=HOME=@PRODUKCJA_DANE@
+WorkingDirectory=@PRODUCTION_KOD@/backend
+EnvironmentFile=@PRODUCTION_ENV_WSPOLNE@
+EnvironmentFile=@PRODUCTION_ENV_ETAPU@
+Environment=HOME=@PRODUCTION_DANE@
 Environment=PYTHONUNBUFFERED=1
 Environment=NEXUS_METRYKI_PORT=8964
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 # Jedna instancja czynna naraz: dzierżawę ma proces trzymający blokadę doradczą PostgreSQL, pozostałe czekają.
-ExecStart=@PRODUKCJA_VENV@/bin/python -m nexus.proces_porzadkow
+ExecStart=@PRODUCTION_VENV@/bin/python -m nexus.proces_porzadkow
 Restart=always
 RestartSec=5
 NoNewPrivileges=true
@@ -48,9 +48,9 @@ MemoryMax=1G
 TasksMax=256
 # Proces usuwa pliki w magazynie dyskowym i katalogi robocze narzędzi, więc potrzebuje zapisu we wszystkich
 # katalogach danych, które ustawia plik wartości etapu.
-ReadWritePaths=@PRODUKCJA_DANE@
-@?PRODUKCJA_LOGI@ReadWritePaths=@PRODUKCJA_LOGI@
-@?PRODUKCJA_UZYTKOWNICY@ReadWritePaths=@PRODUKCJA_UZYTKOWNICY@
+ReadWritePaths=@PRODUCTION_DANE@
+@?PRODUCTION_LOGI@ReadWritePaths=@PRODUCTION_LOGI@
+@?PRODUCTION_UZYTKOWNICY@ReadWritePaths=@PRODUCTION_UZYTKOWNICY@
 
 [Install]
 WantedBy=danaco-nexus.target

@@ -2,28 +2,28 @@
 Description=Danaco Nexus — proces roboczy staging (test.danaco-nexus.pl)
 Documentation=file://@NEXUS_KOD@/deploy/wydania/README.md
 OnFailure=danaco-powiadom@%n.service
-After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service @PRZEDSIONEK_VALKEY@
-Wants=network-online.target danaco-nexus-qdrant.service danaco-nexus-languagetool.service @PRZEDSIONEK_VALKEY@
+After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service @STAGING_VALKEY@
+Wants=network-online.target danaco-nexus-qdrant.service danaco-nexus-languagetool.service @STAGING_VALKEY@
 Requires=danaco-nexus-postgres.service
 RequiresMountsFor=@NEXUS_MONTOWANIE@
 PartOf=danaco-nexus.target
 
 [Service]
 Type=simple
-User=@PRZEDSIONEK_ETAP_B_UZYTKOWNIK@
-Group=@PRZEDSIONEK_ETAP_B_GRUPA@
+User=@STAGING_ETAP_B_UZYTKOWNIK@
+Group=@STAGING_ETAP_B_GRUPA@
 UMask=0007
 # Kod z wydania stojącego w stagingu — tak samo jak usługa API stagingu.
-WorkingDirectory=@PRZEDSIONEK_KOD@/backend
-EnvironmentFile=@PRZEDSIONEK_ENV_WSPOLNE@
-EnvironmentFile=@PRZEDSIONEK_ENV_ETAPU@
-Environment=HOME=@PRZEDSIONEK_DANE@
+WorkingDirectory=@STAGING_KOD@/backend
+EnvironmentFile=@STAGING_ENV_WSPOLNE@
+EnvironmentFile=@STAGING_ENV_ETAPU@
+Environment=HOME=@STAGING_DANE@
 Environment=PYTHONUNBUFFERED=1
 Environment=NEXUS_METRYKI_PORT=8971
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 # Staging sprawdza wydanie, nie dźwiga ruchu — jedno zadanie naraz wystarczy.
 Environment=NEXUS_WORKER_CONCURRENCY=1
-ExecStart=@PRZEDSIONEK_VENV@/bin/python -m nexus.worker
+ExecStart=@STAGING_VENV@/bin/python -m nexus.worker
 KillMode=mixed
 TimeoutStopSec=120
 Restart=always
@@ -52,8 +52,8 @@ MemorySwapMax=0
 OOMPolicy=continue
 TasksMax=2048
 CPUWeight=25
-ReadWritePaths=@PRZEDSIONEK_DANE@
-@?PRZEDSIONEK_LOGI@ReadWritePaths=@PRZEDSIONEK_LOGI@
+ReadWritePaths=@STAGING_DANE@
+@?STAGING_LOGI@ReadWritePaths=@STAGING_LOGI@
 
 [Install]
 WantedBy=danaco-nexus.target

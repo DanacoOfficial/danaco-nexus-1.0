@@ -2,21 +2,24 @@
 # Polecenia administracyjne Danaco Nexus z uprawnieniami usługi i konfiguracją etapu, np.:
 #   deploy/nexus-cli.sh doctor [--online]
 #   deploy/nexus-cli.sh home-klucz pokaz
-#   deploy/nexus-cli.sh --przedsionek materialy-portalu --katalog dokumentacja/portal/tresci-startowe
+#   deploy/nexus-cli.sh --staging materialy-portalu --katalog dokumentacja/portal/tresci-startowe
 #
-# Kod i środowisko Pythona pochodzą z wersji, na której stoi etap (bez --przedsionek:
-# produkcja), a nie z drzewa roboczego: `schemat --migruj` zmienia schemat bazy, więc kod spoza
+# Kod i środowisko Pythona pochodzą z wersji, na której stoi etap (bez --staging:
+# production), a nie z drzewa roboczego: `schemat --migruj` zmienia schemat bazy, więc kod spoza
 # kontroli mógłby go zmienić po swojemu. Interpreter to .venv wersji (każda wersja z kontroli ma własne).
+# Flaga --przedsionek (dawna nazwa --staging) działa dalej.
 #
 # Parametry instalacji; nieustawione dają układ serwera ns341156 (deploy/uklad.sh: environments/<etap>/nexus,
 # pliki *.env w sekretach projektu; przed przejściem serwera — poprzedni układ nexus/<etap>):
-#   NEXUS_USLUGA_UZYTKOWNIK     konto usług [danaco-nexus]
-#   NEXUS_PRZEDSIONEK_KONTO     konto przedsionka [właściciel katalogu jego plików zmiennych]
-#   NEXUS_<ETAP>_WERSJA        dowiązanie do wersji etapu [<etap>/app]
-#   NEXUS_<ETAP>_KONFIGURACJA   pliki zmiennych po dwukropku
-#                               [<sekrety etapu>/nexus.env:<sekrety etapu>/<produkcja|przedsionek>.env]
-#   NEXUS_<ETAP>_DOM            katalog domowy [<etap>/data]
-# <ETAP> to PRODUKCJA albo PRZEDSIONEK.
+#   NEXUS_USLUGA_UZYTKOWNIK       konto usług [danaco-nexus]
+#   NEXUS_STAGING_ACCOUNT         konto stagingu [właściciel katalogu jego plików zmiennych]
+#   NEXUS_<STAGE>_VERSION         dowiązanie do wersji etapu [<etap>/app]
+#   NEXUS_<STAGE>_CONFIGURATION   pliki zmiennych po dwukropku
+#                                 [<sekrety etapu>/nexus.env:<sekrety etapu>/<production|staging>.env]
+#   NEXUS_<STAGE>_HOME            katalog domowy [<etap>/data]
+# <STAGE> to PRODUCTION albo STAGING. Dawne nazwy NEXUS_PRZEDSIONEK_KONTO oraz NEXUS_<ETAP>_WERSJA,
+# _KONFIGURACJA i _DOM (<ETAP> to PRODUKCJA albo PRZEDSIONEK) są czytane, gdy nowych brak; używa ich m.in.
+# jednostka danaco-nexus-monitor.
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -27,10 +30,23 @@ USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
 # zmiennych, a mapa pg_ident wpuszcza je do jego bazy. Domyślnie konto etapu to właściciel pliku
 # zmiennych przedsionka, więc polecenie działa tak samo przed przełączeniem i po nim.
 KONTO="$USLUGA_UZYTKOWNIK"
+# --staging is the canonical flag; the rest of the script keeps the former --przedsionek.
+if [ "${1:-}" = "--staging" ]; then
+    shift
+    set -- --przedsionek "$@"
+fi
+# Canonical NEXUS_STAGING_* and NEXUS_PRODUCTION_* settings; the former Polish names are read when the new ones are unset.
+STAGING_ACCOUNT="${NEXUS_STAGING_ACCOUNT:-${NEXUS_PRZEDSIONEK_KONTO:-}}"
+STAGING_VERSION="${NEXUS_STAGING_VERSION:-${NEXUS_PRZEDSIONEK_WERSJA:-}}"
+STAGING_CONFIGURATION="${NEXUS_STAGING_CONFIGURATION:-${NEXUS_PRZEDSIONEK_KONFIGURACJA:-}}"
+STAGING_HOME="${NEXUS_STAGING_HOME:-${NEXUS_PRZEDSIONEK_DOM:-}}"
+PRODUCTION_VERSION="${NEXUS_PRODUCTION_VERSION:-${NEXUS_PRODUKCJA_WERSJA:-}}"
+PRODUCTION_CONFIGURATION="${NEXUS_PRODUCTION_CONFIGURATION:-${NEXUS_PRODUKCJA_KONFIGURACJA:-}}"
+PRODUCTION_HOME="${NEXUS_PRODUCTION_HOME:-${NEXUS_PRODUKCJA_DOM:-}}"
 case "${1:-}" in
     --przedsionek)
-        plik_zmiennych="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-$(nexus_sekrety_etapu przedsionek)/nexus.env}"
-        KONTO="${NEXUS_PRZEDSIONEK_KONTO:-$(stat -c %U -- "${plik_zmiennych%%:*}" 2>/dev/null \
+        plik_zmiennych="${STAGING_CONFIGURATION:-$(nexus_sekrety_etapu staging)/nexus.env}"
+        KONTO="${STAGING_ACCOUNT:-$(stat -c %U -- "${plik_zmiennych%%:*}" 2>/dev/null \
             || echo "$USLUGA_UZYTKOWNIK")}"
         ;;
 esac
@@ -39,13 +55,13 @@ if [ "$(id -un)" != "$KONTO" ]; then
     # sudo czyści środowisko, więc parametry przekazujemy wprost (puste = wartość domyślna).
     exec sudo -u "$KONTO" env \
         "NEXUS_USLUGA_UZYTKOWNIK=$USLUGA_UZYTKOWNIK" \
-        "NEXUS_PRZEDSIONEK_KONTO=${NEXUS_PRZEDSIONEK_KONTO:-}" \
-        "NEXUS_PRODUKCJA_WERSJA=${NEXUS_PRODUKCJA_WERSJA:-}" \
-        "NEXUS_PRODUKCJA_KONFIGURACJA=${NEXUS_PRODUKCJA_KONFIGURACJA:-}" \
-        "NEXUS_PRODUKCJA_DOM=${NEXUS_PRODUKCJA_DOM:-}" \
-        "NEXUS_PRZEDSIONEK_WERSJA=${NEXUS_PRZEDSIONEK_WERSJA:-}" \
-        "NEXUS_PRZEDSIONEK_KONFIGURACJA=${NEXUS_PRZEDSIONEK_KONFIGURACJA:-}" \
-        "NEXUS_PRZEDSIONEK_DOM=${NEXUS_PRZEDSIONEK_DOM:-}" \
+        "NEXUS_STAGING_ACCOUNT=$STAGING_ACCOUNT" \
+        "NEXUS_PRODUCTION_VERSION=$PRODUCTION_VERSION" \
+        "NEXUS_PRODUCTION_CONFIGURATION=$PRODUCTION_CONFIGURATION" \
+        "NEXUS_PRODUCTION_HOME=$PRODUCTION_HOME" \
+        "NEXUS_STAGING_VERSION=$STAGING_VERSION" \
+        "NEXUS_STAGING_CONFIGURATION=$STAGING_CONFIGURATION" \
+        "NEXUS_STAGING_HOME=$STAGING_HOME" \
         "NEXUS_SEKRET_SYNC_SKRYPT=${NEXUS_SEKRET_SYNC_SKRYPT:-}" \
         "$PROJEKT/deploy/nexus-cli.sh" "$@"
 fi
@@ -53,16 +69,16 @@ fi
 if [ "${1:-}" = "--przedsionek" ]; then
     shift
     ETAP=przedsionek
-    WERSJA="${NEXUS_PRZEDSIONEK_WERSJA:-$(nexus_wersja_etapu przedsionek)}"
-    SEKRETY="$(nexus_sekrety_etapu przedsionek)"
-    KONFIGURACJA="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-$SEKRETY/nexus.env:$(nexus_env_etapu przedsionek)}"
-    DOM="${NEXUS_PRZEDSIONEK_DOM:-$(nexus_dane_etapu przedsionek)}"
+    WERSJA="${STAGING_VERSION:-$(nexus_wersja_etapu staging)}"
+    SEKRETY="$(nexus_sekrety_etapu staging)"
+    KONFIGURACJA="${STAGING_CONFIGURATION:-$SEKRETY/nexus.env:$(nexus_env_etapu staging)}"
+    DOM="${STAGING_HOME:-$(nexus_dane_etapu staging)}"
 else
     ETAP=produkcja
-    WERSJA="${NEXUS_PRODUKCJA_WERSJA:-$(nexus_wersja_etapu produkcja)}"
-    SEKRETY="$(nexus_sekrety_etapu produkcja)"
-    KONFIGURACJA="${NEXUS_PRODUKCJA_KONFIGURACJA:-$SEKRETY/nexus.env:$(nexus_env_etapu produkcja)}"
-    DOM="${NEXUS_PRODUKCJA_DOM:-$(nexus_dane_etapu produkcja)}"
+    WERSJA="${PRODUCTION_VERSION:-$(nexus_wersja_etapu production)}"
+    SEKRETY="$(nexus_sekrety_etapu production)"
+    KONFIGURACJA="${PRODUCTION_CONFIGURATION:-$SEKRETY/nexus.env:$(nexus_env_etapu production)}"
+    DOM="${PRODUCTION_HOME:-$(nexus_dane_etapu production)}"
 fi
 
 # Ścieżki względne w argumentach (materialy-portalu --katalog dokumentacja/...) liczą się od korzenia

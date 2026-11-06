@@ -22,8 +22,8 @@ Szablony procesów w platformie (porty metryk ustawia `Environment=NEXUS_METRYKI
 
 | Szablon w `platforma/jednostki/szablony` | Proces |
 |---|---|
-| `danaco-nexus-media.service.szablon`, `danaco-nexus-media-staging.service.szablon` | `nexus.proces_media`: zadania modułów twórczych z `module_jobs` (metryki 8962, przedsionek 8972) |
-| `danaco-nexus-notify.service.szablon`, `danaco-nexus-notify-staging.service.szablon` | `nexus.proces_powiadomien`: nasłuch Valkey i wysyłka push, jedna instancja naraz (metryki 8963, przedsionek 8973) |
+| `danaco-nexus-media.service.szablon`, `danaco-nexus-media-staging.service.szablon` | `nexus.proces_media`: zadania modułów twórczych z `module_jobs` (metryki 8962, staging 8972) |
+| `danaco-nexus-notify.service.szablon`, `danaco-nexus-notify-staging.service.szablon` | `nexus.proces_powiadomien`: nasłuch Valkey i wysyłka push, jedna instancja naraz (metryki 8963, staging 8973) |
 | `danaco-nexus-cleanup.service.szablon` | `nexus.proces_porzadkow`: zdarzenia, tymczasowe katalogi robocze, osierocone pliki i migawki (metryki 8964) |
 | `danaco-nexus-mowa.service.szablon` | `nexus.proces_mowy`: STT i TTS na gnieździe uniksowym (metryki 8965) |
 | `danaco-nexus-indexer.service.szablon` | `nexus.proces_indeksujacy`: indeksowanie bazy wiedzy na gnieździe uniksowym (metryki 8966) |

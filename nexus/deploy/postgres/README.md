@@ -15,7 +15,7 @@ Szablony konfiguracji klastra PostgreSQL i skrypty ról baz Nexusa.
 | `README.md` | ten opis | zespół (git) | tak |
 | `pg_hba.conf.szablon` | szablon uwierzytelniania klastra (tylko gniazdo uniksowe) | zespół (git) | tak |
 | `pg_ident.conf.szablon` | szablon map użytkowników systemu na role PostgreSQL | zespół (git) | tak |
-| `rola-nexus-app.sql` | Rola aplikacji produkcji bez superużytkownika: nexus_app jest właścicielem bazy nexus i jej obiektów; konto usług loguje się nią przez peer z mapą pg_ident | zespół (git) | tak |
+| `rola-nexus-app.sql` | Rola aplikacji production bez superużytkownika: nexus_app jest właścicielem bazy nexus i jej obiektów; konto usług loguje się nią przez peer z mapą pg_ident | zespół (git) | tak |
 | `rola-nexus-one-sync.sql` | Baza serwera Sync Nexus One w klastrze Nexusa: rola z hasłem i baza nexus_one_sync tylko dla niej | zespół (git) | tak |
 | `rola-nexus-test-app.sql` | Rola przedsionka bez superużytkownika: nexus_test_app jest właścicielem bazy nexus_przedsionek i jej obiektów | zespół (git) | tak |
 

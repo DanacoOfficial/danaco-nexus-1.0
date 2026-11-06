@@ -22,8 +22,8 @@ WZOR = KORZEN / ".env.example"
 #: do repozytorium nie należą (na nowym serwerze leżą w `konfiguracja/` etapu) — świeży klon
 #: ich nie ma, więc test sprawdza wzory, a nie pliki z serwera.
 ETAPY = (
-    KORZEN / "deploy/wydania/przedsionek.env.example",
-    KORZEN / "deploy/wydania/produkcja.env.example",
+    KORZEN / "deploy/wydania/staging.env.example",
+    KORZEN / "deploy/wydania/production.env.example",
 )
 #: Znaki, które powłoka czyta jako składnię albo rozdzielacz, a nie jako treść wartości.
 #: Spacja jest tu równie groźna co średnik: `NAZWA=Danaco Nexus` to przypisanie i próba

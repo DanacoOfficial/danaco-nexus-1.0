@@ -18,8 +18,8 @@ słuchająca na 8960 według audytu z 03.10.2026 wymaga sprawdzenia przed instal
 
 ## Procesy i porty metryk
 
-Porty metryk są ustawione w szablonach platformy (`Environment=NEXUS_METRYKI_PORT=`); przedsionek ma 8970–8973
-(`przedsionek`, `worker-przedsionek`, `media-przedsionek`, `powiadomienia-przedsionek`).
+Porty metryk są ustawione w szablonach platformy (`Environment=NEXUS_METRYKI_PORT=`); staging ma 8970–8973
+(`staging`, `worker-staging`, `media-staging`, `powiadomienia-staging`).
 
 | Proces | Jednostka (szablon platformy) | Moduł | Port metryk |
 |---|---|---|---|
@@ -33,8 +33,8 @@ Porty metryk są ustawione w szablonach platformy (`Environment=NEXUS_METRYKI_PO
 | mowa | `danaco-nexus-mowa` | `nexus.proces_mowy` | 8965 |
 | indeksowanie | `danaco-nexus-indexer` | `nexus.proces_indeksujacy` | 8966 |
 
-Przedsionek ma szablony tylko dla procesów `media` i powiadomień (własną bazę i własny proces roboczy ma osobno); procesy porządków, mowy
-i indeksowania działają wyłącznie na produkcji.
+Staging ma szablony tylko dla procesów `media` i powiadomień (własną bazę i własny proces roboczy ma osobno); procesy porządków, mowy
+i indeksowania działają wyłącznie na production.
 
 ## Kolejność wdrożenia
 
@@ -44,7 +44,7 @@ i indeksowania działają wyłącznie na produkcji.
 3. Jednostki: wyrenderować i zainstalować szablony platformy (`platforma/jednostki/instaluj.sh`), potem uruchomić
    (`systemctl enable --now …`). Procesy `media`, powiadomień, porządków, mowy i indeksowania oraz timer alarmów są w
    `Wants=` celu `danaco-nexus.target`; `danaco-nexus-api-replika` i `danaco-nexus-worker-2` włącza się osobno i świadomie.
-   Hak wydań odmawia promocji, gdy w systemie brak jednostek `media`, powiadomień (i na produkcji porządków) oraz
+   Hak wydań odmawia promocji, gdy w systemie brak jednostek `media`, powiadomień (i na production porządków) oraz
    timera alarmów.
 4. Plik wartości etapu: ustawić zmienne z rozdziału „Zmienne” dla tych procesów, które mają być czynne.
 5. Serwer Caddy: dodać replikę do upstreamów (rozdział „Druga replika API”).
@@ -206,7 +206,7 @@ jest w kolejce zadań martwych (`runs.martwe_at`, status `failed`). Błąd model
 ## Wdrożenie kroczące
 
 Narzędzie do użycia po wdrożeniu replik (`danaco-nexus-api-replika`, `danaco-nexus-worker-2`); wydania go nie wołają.
-Po przestawieniu wersji produkcji (dowiązanie `app`) zamiast jednoczesnego restartu wszystkich usług:
+Po przestawieniu wersji production (dowiązanie `app`) zamiast jednoczesnego restartu wszystkich usług:
 
 ```
 deploy/wdrozenie-kroczace.sh --sprawdz   # stan wyjściowy i plan, bez restartów

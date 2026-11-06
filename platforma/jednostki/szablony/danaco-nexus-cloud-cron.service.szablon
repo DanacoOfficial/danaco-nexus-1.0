@@ -9,13 +9,13 @@ Type=oneshot
 User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@
 UMask=0007
-WorkingDirectory=@PRODUKCJA_DANE@/nextcloud/nextcloud
-Environment=HOME=@PRODUKCJA_DANE@/nextcloud
+WorkingDirectory=@PRODUCTION_DANE@/nextcloud/nextcloud
+Environment=HOME=@PRODUCTION_DANE@/nextcloud
 Environment=PHP_INI_SCAN_DIR=@KONFIGURACJA_USLUG@/chmura/php
-Environment=TMPDIR=@PRODUKCJA_DANE@/tmp
+Environment=TMPDIR=@PRODUCTION_DANE@/tmp
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 ExecStart=@PROGRAMY_FRANKENPHP@/frankenphp php-cli \
-    @PRODUKCJA_DANE@/nextcloud/nextcloud/cron.php
+    @PRODUCTION_DANE@/nextcloud/nextcloud/cron.php
 TimeoutStartSec=30min
 Nice=10
 MemoryHigh=1536M
@@ -25,5 +25,5 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=@PRODUKCJA_DANE@/nextcloud @PRODUKCJA_DANE@/tmp
-@?PRODUKCJA_UZYTKOWNICY@ReadWritePaths=@PRODUKCJA_UZYTKOWNICY@/chmura
+ReadWritePaths=@PRODUCTION_DANE@/nextcloud @PRODUCTION_DANE@/tmp
+@?PRODUCTION_UZYTKOWNICY@ReadWritePaths=@PRODUCTION_UZYTKOWNICY@/chmura

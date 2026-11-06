@@ -100,7 +100,7 @@ testów przewidziane przez właściciela.
 |---|---|---|
 | 1 | migracje Alembic (zakres 2), start bez zmiany schematu | w kodzie: `backend/nexus/migracje`, krok `schemat --migruj` w hakach wydań i instalacji |
 | 1 | kontrole uruchamiane automatycznie (zakres 1) | wykreślone decyzją właściciela: testy najwyżej raz w całym procesie i bez automatycznego uruchamiania; kontrola `zbuduj.sh` zostaje uruchamiana ręcznie |
-| 1 | środowisko próbne (zakres 3) | wykonane wcześniej: przedsionek z własną bazą, danymi i procesem roboczym |
+| 1 | środowisko próbne (zakres 3) | wykonane wcześniej: staging z własną bazą, danymi i procesem roboczym |
 | 2 | zadania modułów w bazie, proces `media` | w kodzie: `module_jobs`, `nexus/proces_media.py` |
 | 2 | powiadomienia poza API z wyborem jednej instancji | w kodzie: `nexus/proces_powiadomien.py`, dzierżawa przez blokadę doradczą PostgreSQL |
 | 2 | sumy instalatorów przy publikacji | w kodzie: `nexus-cli pobieranie --sumy` zapisuje `SUMY.json` |
@@ -113,7 +113,7 @@ testów przewidziane przez właściciela.
 | 5 | magazyn: protokół `FileStorage`, implementacja S3, migracja plików z SHA-256, pliki robocze narzędzi i miniatury przez magazyn | w kodzie: `storage.py`, `storage_s3.py`, `migracja_plikow.py`; usługi S3 repozytorium nie stawia |
 | 5 | kolejka: priorytety, ponowienia, zadania martwe, widok i metryki | w kodzie: rewizja `0003`, `kolejka_zadan.py`, `agent/bledy.py` |
 | 5 | proces porządków | w kodzie: `proces_porzadkow.py` |
-| 6 | klucze urządzeń z terminem i zakresem, dziennik audytowy, limit częstości żądań, limity zasobów i izolacja narzędzi, twardy limit podagentów, odcięcie sieci trybu `code` | w kodzie: rewizje `0005` i `0006`, `api/zakresy.py`, `audyt.py`, `limit_zadan.py`, `tools/base.py`, `kontrole/izolacja_narzedzi.py`; drugi składnik logowania należy do Nexus Home; bez szyfrowania dysku (`ARCHITEKTURA-DOCELOWA.md`, rozdz. 11.1); izolacja plikowa narzędzi domyślnie włączona, potwierdzenie na przedsionku przed produkcją: [Izolacja narzędzi](../eksploatacja/IZOLACJA-NARZEDZI.md) |
+| 6 | klucze urządzeń z terminem i zakresem, dziennik audytowy, limit częstości żądań, limity zasobów i izolacja narzędzi, twardy limit podagentów, odcięcie sieci trybu `code` | w kodzie: rewizje `0005` i `0006`, `api/zakresy.py`, `audyt.py`, `limit_zadan.py`, `tools/base.py`, `kontrole/izolacja_narzedzi.py`; drugi składnik logowania należy do Nexus Home; bez szyfrowania dysku (`ARCHITEKTURA-DOCELOWA.md`, rozdz. 11.1); izolacja plikowa narzędzi domyślnie włączona, potwierdzenie na stagingu przed production: [Izolacja narzędzi](../eksploatacja/IZOLACJA-NARZEDZI.md) |
 | 7 | pule sesji, migawki sesji CLI | w kodzie: `conversations.pula`, `migawki_sesji.py` (przy magazynie S3 wspólnym dla maszyn) |
 | 7 | wdrożenie kroczące | w kodzie: `deploy/wdrozenie-kroczace.sh` (skrypt i opis, nie uruchamiany na serwerze) |
 | 7 | wersje minimalne klientów, aktualizacja Desktop, push Androida | w kodzie: `klienci.py`, `desktop/src/aktualizacje.js` (po podpisanym wydaniu), UnifiedPush w aplikacji Android |
@@ -209,7 +209,7 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 | 3.2 | Metryki obejmują kolejkę, przebiegi, narzędzia, strumienie i limit konta | odczyt `/metrics` z nazwami z rozdziału 12.2 |
 | 3.3 | Alarm zadziała przy sztucznie wywołanej awarii | zatrzymanie Qdrant → alarm w mniej niż 5 minut |
 | 3.4 | Utrata sesji CLI jest widoczna jako metryka, nie jako cisza | wymuszone usunięcie pliku sesji podnosi licznik |
-| 3.5 | Dzienniki nie zawierają treści rozmów ani sekretów | przegląd próbki z produkcji |
+| 3.5 | Dzienniki nie zawierają treści rozmów ani sekretów | przegląd próbki z production |
 
 ---
 
@@ -295,7 +295,7 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
    potrzebują — wykonane w kodzie: limity `prlimit` na wywołanie (czas procesora, plik, deskryptory,
    opcjonalnie pamięć) oraz izolacja plikowa i sieciowa w `bwrap`, domyślnie włączona
    (`NEXUS_NARZEDZIA_IZOLACJA`): bez działającego `bwrap` narzędzie odmawia uruchomienia programu, a kontrola
-   `izolacja narzędzi` w `nexus-cli doctor` pokazuje stan; działanie trzeba potwierdzić na przedsionku przed produkcją
+   `izolacja narzędzi` w `nexus-cli doctor` pokazuje stan; działanie trzeba potwierdzić na stagingu przed production
    ([Izolacja narzędzi](../eksploatacja/IZOLACJA-NARZEDZI.md)).
 6. Twardy limit równoległych podagentów po stronie serwera — wykonany: limit wymusza CLI
    (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, `backend/nexus/agent/runner.py`).

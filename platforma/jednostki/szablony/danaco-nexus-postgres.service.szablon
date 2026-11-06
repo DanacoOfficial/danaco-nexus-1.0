@@ -12,14 +12,14 @@ Type=notify
 CPUWeight=200
 User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@
-Environment=PGDATA=@PRODUKCJA_DANE@/postgres
+Environment=PGDATA=@PRODUCTION_DANE@/postgres
 Environment=LD_LIBRARY_PATH=@PROGRAMY_POSTGRESQL@/usr/lib/x86_64-linux-gnu
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 ExecStart=@PROGRAMY_POSTGRESQL@/usr/lib/postgresql/18/bin/postgres -D ${PGDATA} \
-    -c port=5433 -c listen_addresses= -c unix_socket_directories=@PRODUKCJA_DANE@/run \
+    -c port=5433 -c listen_addresses= -c unix_socket_directories=@PRODUCTION_DANE@/run \
     -c hba_file=@KONFIGURACJA_USLUG@/postgres/pg_hba.conf \
     -c ident_file=@KONFIGURACJA_USLUG@/postgres/pg_ident.conf \
-@?GNIAZDA_WSPOLNE@    -c unix_socket_directories=@PRODUKCJA_DANE@/run,@GNIAZDA_WSPOLNE@ \
+@?GNIAZDA_WSPOLNE@    -c unix_socket_directories=@PRODUCTION_DANE@/run,@GNIAZDA_WSPOLNE@ \
     -c shared_buffers=512MB -c max_connections=80
 ExecReload=/bin/kill -HUP $MAINPID
 KillMode=mixed
@@ -38,7 +38,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=@PRODUKCJA_DANE@/postgres @PRODUKCJA_DANE@/run
+ReadWritePaths=@PRODUCTION_DANE@/postgres @PRODUCTION_DANE@/run
 @?GNIAZDA_WSPOLNE@# Drugi katalog gniazd (Z30): staging na własnym koncie sięga bazy przez grupę gniazd, bez dostępu
 @?GNIAZDA_WSPOLNE@# do katalogu danych produkcji. Katalog zakłada tmpfiles.d (0750 danaco-nexus:danaco-nexus-sockets).
 @?GNIAZDA_WSPOLNE@# „-”: bez tego katalogu baza produkcji wstaje dalej (PostgreSQL ostrzega o braku drugiego gniazda),

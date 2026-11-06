@@ -4,9 +4,9 @@
 #   - Nextcloud: pamięć podręczna rozproszona i blokady plików.
 # Dane są odtwarzalne, więc bez zapisu na dysk.
 port 0
-unixsocket {{PRODUKCJA_DANE}}/run/valkey.sock
+unixsocket {{PRODUCTION_DANE}}/run/valkey.sock
 unixsocketperm 770
-dir {{PRODUKCJA_DANE}}/valkey
+dir {{PRODUCTION_DANE}}/valkey
 daemonize no
 supervised systemd
 loglevel notice

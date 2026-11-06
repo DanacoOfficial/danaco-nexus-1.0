@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco Nexus — broker Code CLI, jedno połączenie (launcher --profile nexus/*)
-Documentation=file://@PRODUKCJA_KOD@/backend/nexus/code_cli_broker.py
+Documentation=file://@PRODUCTION_KOD@/backend/nexus/code_cli_broker.py
 OnFailure=danaco-powiadom@%n.service
 
 [Service]
@@ -9,7 +9,7 @@ Group=@NEXUS_ETAP_B_GRUPA@
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 # Bez NoNewPrivileges: launcher przechodzi do fazy roota przez sudo (sudoers: --launcher-root). Broker
 # przyjmuje wyłącznie profile nexus/quick-question, nexus/translator i nexus/account-checks.
-ExecStart=/usr/bin/python3 -I @PRODUKCJA_KOD@/backend/nexus/code_cli_broker.py serve
+ExecStart=/usr/bin/python3 -I @PRODUCTION_KOD@/backend/nexus/code_cli_broker.py serve
 StandardInput=socket
 StandardOutput=socket
 StandardError=journal

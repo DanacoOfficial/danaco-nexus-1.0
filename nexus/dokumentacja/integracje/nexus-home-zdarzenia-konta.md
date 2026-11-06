@@ -104,6 +104,6 @@ Pola `limity` są wymagane: brak pola nie może oznaczać „plan bezpłatny”,
 ## 5. Czego nie sprawdzono
 
 Testy napisane, nie uruchomione (jedno uruchomienie na końcu prac). Wyzwalacz PostgreSQL nie ma testu na
-prawdziwej bazie — sprawdza go tylko treść rewizji; do wykonania na przedsionku przed produkcją: usunięcie konta
+prawdziwej bazie — sprawdza go tylko treść rewizji; do wykonania na stagingu przed production: usunięcie konta
 testowego z wpisami audytu, próba `DELETE` bez zmiennej (musi się nie udać) i `UPDATE` (musi się nie udać).
 Nadawca zdarzeń w Home i plik sekretu `zdarzenia-nexus` po jego stronie to zakres zespołu Nexus Home; ten sam sekret trzeba położyć po stronie Nexusa w pliku z `NEXUS_HOME_ZDARZENIA_SEKRET_FILE` (prawa 600).

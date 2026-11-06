@@ -45,8 +45,8 @@ Nazwy zmiennych wynikają z pól `alarm_*` w `backend/nexus/config.py`; wartoś�
 ## Metryki
 
 Każdy proces wystawia własne metryki Prometheus pod `/metrics` na `NEXUS_METRYKI_ADRES:NEXUS_METRYKI_PORT`
-(port 0 wyłącza). Porty wewnętrzne produkcji: API 8960, proces roboczy 8961, `media` 8962, powiadomienia 8963;
-w przedsionku o 10 wyżej. Nasłuch tylko na `127.0.0.1`. Wskaźniki poziomu usługi (ARCHITEKTURA-DOCELOWA, rozdz. 12.4):
+(port 0 wyłącza). Porty wewnętrzne production: API 8960, proces roboczy 8961, `media` 8962, powiadomienia 8963;
+w stagingu o 10 wyżej. Nasłuch tylko na `127.0.0.1`. Wskaźniki poziomu usługi (ARCHITEKTURA-DOCELOWA, rozdz. 12.4):
 `nexus_pierwszy_znak_sekundy{tryb}` (czas od utworzenia przebiegu do pierwszego fragmentu odpowiedzi) i
 `nexus_opoznienie_zdarzenia_sekundy` (od zapisu zdarzenia do wysłania w strumieniu SSE; zaległości po wznowieniu
 nie są liczone) — obie z procesu API; alarmów na nich nie ma, służą do planowania zdolności.

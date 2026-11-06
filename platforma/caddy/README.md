@@ -10,15 +10,15 @@ repozytorium to źródło plików witryn. Układ domen z kroku 5.1 planu Nexus 1
 |---|---|---|
 | `danaco-nexus.pl` | Nexus Home: strona `environments/production/nexus-home/current/strona`, zaplecze `127.0.0.1:8920` (`/api/konto`, `/api/dostep/*`, `/oauth/*`, `/.well-known/*`); zgodność wsteczna: pozostałe `/api/*` i `/marka/e-mail/*` do aplikacji `127.0.0.1:8930`; stare adresy aplikacji 301 na `app.`, witryny 301 na `nexus.` | `danaco-nexus-home.caddy` |
 | `www.` (https i http) | 301 na `https://danaco-nexus.pl{uri}` | `danaco-nexus-home.caddy` |
-| `test.` | przedsionek Nexus Home (`127.0.0.1:8921`, strona `environments/staging/nexus-home/current/strona`), hasło; zgodność wsteczna: usługi Nexus One przedsionka (`/nexus-one2/*`; wycofany tor `/nexus-one/*` → 404), API przedsionka aplikacji (`/api/*`) i chmura testowa (`/chmura/*`) | `danaco-nexus-home.caddy` |
+| `test.` | staging Nexus Home (`127.0.0.1:8921`, strona `environments/staging/nexus-home/current/strona`), hasło; zgodność wsteczna: usługi Nexus One stagingu (`/nexus-one2/*`; wycofany tor `/nexus-one/*` → 404), API stagingu aplikacji (`/api/*`) i chmura testowa (`/chmura/*`) | `danaco-nexus-home.caddy` |
 | `app.` | aplikacja Nexus `127.0.0.1:8930` | `danaco-nexus-aplikacja.caddy` |
-| `test-app.` | przedsionek aplikacji `127.0.0.1:8950`, hasło | `danaco-nexus-aplikacja.caddy` |
+| `test-app.` | staging aplikacji `127.0.0.1:8950`, hasło | `danaco-nexus-aplikacja.caddy` |
 | `api.` | samo API `8930` i usługi Nexus One drugiego toru `8990–8992`; reszta 301 na `danaco-nexus.pl` (bez zmian) | `danaco-nexus-aplikacja.caddy` |
-| `nexus.`, `test-nexus.` | strona produktu z aplikacji Nexus (`127.0.0.1:8930`, przedsionek `127.0.0.1:8950`, hasło); adresy aplikacji (czat, moduły, pobieranie, logowanie) 301 na `app.` i `test-app.`; konta, plany i dokumenty prawne na `danaco-nexus.pl` (`test.`) | `danaco-nexus-witryna.caddy` |
+| `nexus.`, `test-nexus.` | strona produktu z aplikacji Nexus (`127.0.0.1:8930`, staging `127.0.0.1:8950`, hasło); adresy aplikacji (czat, moduły, pobieranie, logowanie) 301 na `app.` i `test-app.`; konta, plany i dokumenty prawne na `danaco-nexus.pl` (`test.`) | `danaco-nexus-witryna.caddy` |
 | `one.` | 302 na `https://danaco-nexus.pl/#nexus-one` | `danaco-nexus-produkty.caddy` |
 | `poczta.` | Nexus Mail: webmail `127.0.0.1:8910`, `/ustawienia` 8911, `/admin` 8912, wymiana tokenu poczty 8913, JMAP i DAV do serwera poczty `127.0.0.1:8080` | `danaco-nexus-produkty.caddy` |
 | `test-one.` | hasło, potem 302 na `https://test.danaco-nexus.pl/#nexus-one` | `danaco-nexus-produkty.caddy` |
-| `test-poczta.` | hasło; przedsionek Nexus Mail 8900–8903, JMAP do serwera poczty przedsionka 8907 | `danaco-nexus-produkty.caddy` |
+| `test-poczta.` | hasło; staging Nexus Mail 8900–8903, JMAP do serwera poczty stagingu 8907 | `danaco-nexus-produkty.caddy` |
 | `cloud.` | Nextcloud `127.0.0.1:8940` (bez zmian) | `danaco-nexus-cloud.caddy` |
 | `mail.`, `mta-sts.`, `autoconfig.`, `nexus.mail.pl` | poczta (bez zmian) | `mail.caddy` |
 | fragmenty wspólne | nagłówki, dziennik, Nexus One, zaplecze i strona Nexus Home, proxy aplikacji, wspólne cechy przedsionków | `00-nexus-wspolne.caddy` |
@@ -32,7 +32,7 @@ importuje, kończy się błędem `File to import not found`.
 ## Sekrety
 
 Caddy czyta je wprost z `/etc/danaco/secrets/danaco-nexus-1.0/caddy/` (`caddy:caddy`, `0600`; katalogi root 0711): `staging-password` (`import` w
-`basic_auth` każdego przedsionka), `cloud-sso-secret` (`{file.…}` w bloku `cloud.`) i
+`basic_auth` każdego stagingu), `cloud-sso-secret` (`{file.…}` w bloku `cloud.`) i
 `cloud-sso-secret-staging` (`{file.…}` w trasie `/chmura/*` bloku `test.`; brak pliku daje pusty
 nagłówek, czyli brak logowania jednokrotnego, a nie błąd wczytania). Treści sekretów nie ma w repozytorium.
 Brak pliku z `import` to błąd wczytania całej konfiguracji, więc plik musi istnieć przed wdrożeniem.
@@ -42,10 +42,10 @@ Rotacja: `platforma/kontrole/ROTACJA-SEKRETOW.md`.
 
 Wymagania wstępne (poza Caddy):
 
-- Nexus Home działa lokalnie na `127.0.0.1:8920` (produkcja) i `127.0.0.1:8921` (przedsionek), z kluczami OIDC
+- Nexus Home działa lokalnie na `127.0.0.1:8920` (production) i `127.0.0.1:8921` (staging), z kluczami OIDC
   przeniesionymi z Nexusa (`nexus-home/deploy/README.md`); inaczej logowanie aplikacji przestanie działać
   w chwili przełączenia.
-- Aplikacja Nexus (`8930`) i jej przedsionek (`8950`) mają skonfigurowane nowe adresy publiczne i ciasteczka
+- Aplikacja Nexus (`8930`) i jej staging (`8950`) mają skonfigurowane nowe adresy publiczne i ciasteczka
   sesji (aplikacja stoi teraz pod `app.`); patrz „Decyzje do potwierdzenia” w raporcie kroku 5.1.
 - Rekordy DNS wszystkich nazw (`platforma/domeny/danaco-nexus.pl.json`) wskazują na serwer. Przy pierwszym
   przeładowaniu Caddy zamawia certyfikaty dla nowych nazw; do ich wystawienia nowa nazwa nie odpowiada
@@ -107,7 +107,7 @@ Stare pliki muszą zniknąć z `/etc/caddy/witryny/` (przeniesienie do `$K`), in
 ### 4. Lista kontrolna po przełączeniu (tylko `GET`/`HEAD`)
 
 `c()` wypisuje kod i adres przekierowania. Hasło przedsionków podaje koordynator ze zmiennej, bez wpisywania go w polecenie:
-`read -rs HASLO` i `-u "przedsionek:$HASLO"` (nazwa użytkownika jak w pliku `staging-password`).
+`read -rs HASLO` i `-u "staging:$HASLO"` (nazwa użytkownika jak w pliku `staging-password`).
 
 ```bash
 c() { curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" "$@"; }
@@ -140,15 +140,15 @@ c https://api.danaco-nexus.pl/nexus-one2/konto/x               # odpowiedź usł
 c https://cloud.danaco-nexus.pl/status.php                     # 200
 # przedsionki: bez hasła 401, z hasłem 200
 for h in test test-app test-nexus test-one test-poczta; do printf '%s ' $h; c https://$h.danaco-nexus.pl/; done          # 401 ×5
-for h in test test-app test-nexus; do printf '%s ' $h; c -u "przedsionek:$HASLO" https://$h.danaco-nexus.pl/; done      # 200 ×3
-c -u "przedsionek:$HASLO" https://test-one.danaco-nexus.pl/                                # 302 na test.…/#nexus-one
-c -u "przedsionek:$HASLO" https://test-poczta.danaco-nexus.pl/signed-out                     # 200 (webmail przedsionka Nexus Mail)
-# przedsionek: wyjątki bez hasła i zgodność wsteczna
+for h in test test-app test-nexus; do printf '%s ' $h; c -u "staging:$HASLO" https://$h.danaco-nexus.pl/; done      # 200 ×3
+c -u "staging:$HASLO" https://test-one.danaco-nexus.pl/                                # 302 na test.…/#nexus-one
+c -u "staging:$HASLO" https://test-poczta.danaco-nexus.pl/signed-out                     # 200 (webmail stagingu Nexus Mail)
+# staging: wyjątki bez hasła i zgodność wsteczna
 c https://test.danaco-nexus.pl/.well-known/openid-configuration   # 200 (Nexus Home, bez hasła)
 c https://test.danaco-nexus.pl/nexus-one2/sync/wewnetrzne/x       # 404
 c https://test.danaco-nexus.pl/chmura/status.php                  # 200
 c https://test.danaco-nexus.pl/chmura/                            # 401
-c https://test-app.danaco-nexus.pl/api/nexus-one/x                # odpowiedź aplikacji przedsionka, bez hasła
+c https://test-app.danaco-nexus.pl/api/nexus-one/x                # odpowiedź aplikacji stagingu, bez hasła
 ```
 
 Nexus Home po przełączeniu: test dymny `NEXUS_HOME_SMOKE_SITE_URL=https://danaco-nexus.pl` (`nexus-home/deploy/README.md`).
@@ -168,7 +168,7 @@ sudo systemctl reload danaco-caddy
 
 Dawny układ jest też w `main` (`danaco-nexus.caddy` i `rozdzial-app.caddy.projekt` jako
 `danaco-nexus.rozdzial-app.caddy`), gdyby punktu `$K` zabrakło. Po powrocie `https://danaco-nexus.pl/` znów podaje
-aplikację Nexus, a `https://test.danaco-nexus.pl/` — jej przedsionek; nazwy `nexus.`, `one.`, `poczta.` i `test-nexus.`,
+aplikację Nexus, a `https://test.danaco-nexus.pl/` — jej staging; nazwy `nexus.`, `one.`, `poczta.` i `test-nexus.`,
 `test-one.`, `test-poczta.` przestają odpowiadać (serwer Caddy zwraca 404). Przeglądarki i wyszukiwarki mogły zapamiętać
 przekierowania 301 na `app.` i `nexus.`, więc przez jakiś czas klienci trafiają pod te adresy; `app.` i `test-app.`
 dalej działają z dawnego pliku, a `nexus.` — nie. Kontrola po powrocie: `curl -sI https://danaco-nexus.pl/api/auth/me`

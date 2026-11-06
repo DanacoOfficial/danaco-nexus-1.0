@@ -64,7 +64,7 @@ renderer = _zaladuj_renderer()
 def _wynik(szablon: str, serwer: str) -> str:
     wartosci = renderer.wczytaj_wartosci(WARTOSCI / f"wartosci-{serwer}.env")
     # Jak w deploy/instalacja.sh: sekret SSO chmury leży w katalogu sekretów etapu produkcji.
-    wartosci["CHMURA_SEKRETY"] = wartosci["PRODUKCJA_SEKRETY"]
+    wartosci["CHMURA_SEKRETY"] = wartosci["PRODUCTION_SEKRETY"]
     return renderer.renderuj(renderer.czytaj(DEPLOY / szablon), wartosci)
 
 
@@ -320,7 +320,7 @@ ATRAPA_SUDO_INSTALACJI = """sudo() {
 def _zainstaluj_konfiguracje(konfiguracja: Path) -> subprocess.CompletedProcess[str]:
     """``zainstaluj_konfiguracje_uslug`` z deploy/instalacja.sh z wartościami ns341156."""
     # Jak w instalacji: katalog sekretów produkcji to katalog pliku środowiska etapu.
-    sekrety_produkcji = renderer.wczytaj_wartosci(WARTOSCI / "wartosci-ns341156.env")["PRODUKCJA_SEKRETY"]
+    sekrety_produkcji = renderer.wczytaj_wartosci(WARTOSCI / "wartosci-ns341156.env")["PRODUCTION_SEKRETY"]
     skrypt = (
         "set -euo pipefail\n"
         f"eval \"$(sed -n '/^zainstaluj_konfiguracje_uslug() {{/,/^}}/p' {INSTALACJA})\"\n"
@@ -573,11 +573,11 @@ def _wynik_przedsionka(szablon: str) -> str:
     """Szablon chmury z wartościami przedsionka — tak renderuje go deploy/chmura/staging.sh."""
     wartosci = renderer.wczytaj_wartosci(WARTOSCI / "wartosci-ns341156.env")
     wartosci |= {
-        "CHMURA_DANE": wartosci["PRZEDSIONEK_DANE"],
-        "CHMURA_KONFIGURACJA": wartosci["PRZEDSIONEK_KONFIGURACJA"],
+        "CHMURA_DANE": wartosci["STAGING_DANE"],
+        "CHMURA_KONFIGURACJA": wartosci["STAGING_KONFIGURACJA"],
         # Katalog sekretów przedsionka = katalog jego pliku środowiska (deploy/chmura/staging.sh).
-        "CHMURA_SEKRETY": str(Path(wartosci["PRZEDSIONEK_ENV_ETAPU"]).parent),
-        "CHMURA_PORT": wartosci["PRZEDSIONEK_CHMURA_PORT"],
+        "CHMURA_SEKRETY": str(Path(wartosci["STAGING_ENV_ETAPU"]).parent),
+        "CHMURA_PORT": wartosci["STAGING_CHMURA_PORT"],
     }
     return renderer.renderuj(renderer.czytaj(DEPLOY / szablon), wartosci)
 
@@ -601,12 +601,12 @@ def test_chmura_przedsionka_na_wlasnym_porcie_i_z_wlasnym_sekretem() -> None:
     wartosci = renderer.wczytaj_wartosci(WARTOSCI / "wartosci-ns341156.env")
     tekst = _wynik_przedsionka("chmura/Caddyfile.szablon")
 
-    assert wartosci["PRZEDSIONEK_CHMURA_PORT"] != wartosci["CHMURA_PORT"]
-    assert f"http://:{wartosci['PRZEDSIONEK_CHMURA_PORT']} {{\n\tbind 127.0.0.1\n" in tekst
+    assert wartosci["STAGING_CHMURA_PORT"] != wartosci["CHMURA_PORT"]
+    assert f"http://:{wartosci['STAGING_CHMURA_PORT']} {{\n\tbind 127.0.0.1\n" in tekst
     # Sekret SSO z katalogu sekretów przedsionka, nie produkcji i nie z config/.
     assert "/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/cloud-sso-secret" in tekst
     assert f"{PRZEDSIONEK}/config/chmura-sso-sekret" not in tekst
-    assert wartosci["PRZEDSIONEK_KONFIGURACJA"] == f"{PRZEDSIONEK}/config"
+    assert wartosci["STAGING_KONFIGURACJA"] == f"{PRZEDSIONEK}/config"
 
 
 def test_chmura_przedsionka_przekazuje_skryptom_komplet_parametrow() -> None:

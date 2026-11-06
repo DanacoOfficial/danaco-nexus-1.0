@@ -12,12 +12,12 @@ czytały tabele kont, faktur, subskrypcji i księgi kredytów, które leżą w b
 Raport marży planów (cotygodniowy e-mail) prowadzi Nexus Home: Nexus nie ma widoku
 `lejek_marza_tygodniowa` ani parametrów marży. Timer `danaco-nexus-raport-marzy.timer` (szablon w repozytorium
 platformy) wywołuje w poniedziałek o 07:00 czasu polskiego polecenie z kodu wydania Nexus Home
-(`nexus-home-cli produkcja marza --wyslij`) i jest włączany na serwerze produkcji: nie ma zakazu jego włączenia,
+(`nexus-home-cli production marza --wyslij`) i jest włączany na serwerze production: nie ma zakazu jego włączenia,
 bo nie woła kodu Nexusa.
 
 ## Kto korzysta
 
-Zespół Nexusa jako archiwum; plików z tego katalogu nie wykonuje się na produkcji ani na przedsionku. Odbudowa
+Zespół Nexusa jako archiwum; plików z tego katalogu nie wykonuje się na production ani na stagingu. Odbudowa
 zestawień lejka (w Home albo w Nexusie przez API Home) wymaga osobnej decyzji właściciela.
 
 ## Wykaz

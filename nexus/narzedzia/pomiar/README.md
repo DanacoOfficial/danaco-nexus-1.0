@@ -2,7 +2,7 @@
 
 ## Cel
 
-Pomiar kosztu koszyka zadań wzorcowych na przedsionku.
+Pomiar kosztu koszyka zadań wzorcowych na stagingu.
 
 ## Kto korzysta
 

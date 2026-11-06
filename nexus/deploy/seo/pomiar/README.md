@@ -1,6 +1,6 @@
 # Pomiary SEO
 
-Pliki `RRRR-MM-DD-render-*.json` to wynik `deploy/seo/render_kontrola.py` na produkcji: strony
+Pliki `RRRR-MM-DD-render-*.json` to wynik `deploy/seo/render_kontrola.py` na production: strony
 renderowane tak, jak robi to robot przestrzegający `robots.txt`.
 
 | Strona | 28.09.2026 przed (`…-render-przed.json`) | 28.09.2026 po wydaniu `20260928-191833-3b70121` (`…-render-po.json`) |
@@ -26,7 +26,7 @@ Zespół Nexusa; pomiar powtarza się poleceniem render_kontrola.py.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `RRRR-MM-DD-render-*.json` | wyniki kontroli renderowania z produkcji; leżą tylko na serwerze, poza gitem | `deploy/seo/render_kontrola.py` | tak |
+| `RRRR-MM-DD-render-*.json` | wyniki kontroli renderowania z production; leżą tylko na serwerze, poza gitem | `deploy/seo/render_kontrola.py` | tak |
 
 ## Sprzątanie
 

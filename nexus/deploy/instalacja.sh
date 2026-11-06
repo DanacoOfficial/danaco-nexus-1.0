@@ -76,17 +76,17 @@ if [ ! -f "$WARTOSCI_JEDNOSTEK" ]; then
     echo "NEXUS_SERWER=$SERWER: brak pliku wartości $WARTOSCI_JEDNOSTEK" >&2
     exit 2
 fi
-zgodne_z_plikiem "$WARTOSCI_JEDNOSTEK" "NEXUS_UZYTKOWNIK=$USLUGA_UZYTKOWNIK" "PRODUKCJA_DANE=$DANE" \
-    "PRODUKCJA_KOD=$WYDANIE_PRODUKCJI"
+zgodne_z_plikiem "$WARTOSCI_JEDNOSTEK" "NEXUS_UZYTKOWNIK=$USLUGA_UZYTKOWNIK" "PRODUCTION_DANE=$DANE" \
+    "PRODUCTION_KOD=$WYDANIE_PRODUKCJI"
 # Pliki usług pomocniczych (pg_hba.conf, valkey.conf, Qdrant, chmura) renderuje platforma/kontrole/renderuj.py
 # z tego samego pliku wartości serwera.
 WARTOSCI_USLUG="$WARTOSCI_JEDNOSTEK"
 wartosc_serwera() { sed -n "s/^$1=//p" "$WARTOSCI_JEDNOSTEK"; }
 GRUPA_USLUG="$(wartosc_serwera NEXUS_GRUPA)"
 KONFIGURACJA_USLUG="$(wartosc_serwera KONFIGURACJA_USLUG)"
-UZYTKOWNICY="$(wartosc_serwera PRODUKCJA_UZYTKOWNICY)"
-ENV_WSPOLNE="$(wartosc_serwera PRODUKCJA_ENV_WSPOLNE)"
-ENV_ETAPU="$(wartosc_serwera PRODUKCJA_ENV_ETAPU)"
+UZYTKOWNICY="$(wartosc_serwera PRODUCTION_UZYTKOWNICY)"
+ENV_WSPOLNE="$(wartosc_serwera PRODUCTION_ENV_WSPOLNE)"
+ENV_ETAPU="$(wartosc_serwera PRODUCTION_ENV_ETAPU)"
 # Katalog sekretów etapu produkcji: pojedyncze sekrety (klucze, tokeny, vapid, system-mail.json)
 # leżą obok plików *.env, a nie w config/.
 SEKRETY_PRODUKCJI="$(dirname -- "$ENV_ETAPU")"
@@ -137,7 +137,7 @@ CZERWONE_Z_ZALOZENIA="${NEXUS_CZERWONE_Z_ZALOZENIA:-}"
 # wartości domyślne to układ ns341156 — parametry pilnują zgodności z tą instalacją.
 PARAMETRY_CLI=(NEXUS_USLUGA_UZYTKOWNIK="$USLUGA_UZYTKOWNIK" NEXUS_PRODUKCJA_WERSJA="$WYDANIE_PRODUKCJI"
     NEXUS_PRODUKCJA_KONFIGURACJA="$ENV_WSPOLNE:$ENV_ETAPU" NEXUS_PRODUKCJA_DOM="$DANE")
-# Pliki kont Nextcloud tam, gdzie zapis daje im jednostka chmury; bez PRODUKCJA_UZYTKOWNICY — w danych.
+# Pliki kont Nextcloud tam, gdzie zapis daje im jednostka chmury; bez PRODUCTION_UZYTKOWNICY — w danych.
 DANE_CHMURY="$DANE/nextcloud/dane"
 [ -z "$UZYTKOWNICY" ] || DANE_CHMURY="$UZYTKOWNICY/chmura"
 PARAMETRY_CHMURY=(NEXUS_CHMURA_KONTO="$USLUGA_UZYTKOWNIK" NEXUS_CHMURA_KATALOG="$DANE/nextcloud"

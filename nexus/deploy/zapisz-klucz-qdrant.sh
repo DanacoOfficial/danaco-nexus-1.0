@@ -43,7 +43,7 @@ if ! nexus_konto_zapisu "$USLUGA_UZYTKOWNIK"; then
 fi
 # Po oddzieleniu przedsionka ma on własny token JWT ograniczony do jego kolekcji, w katalogu
 # swojego konta. Klucza administratora tam nie kopiujemy — token wystawia na nowo
-# deploy/zapisz-token-qdrant-przedsionka.sh (podpisuje go kluczem produkcji).
+# deploy/save-qdrant-token-staging.sh (podpisuje go kluczem produkcji).
 TOKEN_PRZEDSIONKA=0
 if [ -n "$PRZEDSIONEK" ] && { [ ! -w "$PRZEDSIONEK" ] \
     || grep -q -E '^eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$' "$PRZEDSIONEK/qdrant-api-key" 2>/dev/null; }; then
@@ -102,5 +102,5 @@ wpisz_pliki_kluczy
 echo "Zapisano klucz API Qdranta: $KLUCZ_PLIK, $ENV_PLIK${PRZEDSIONEK:+, $PRZEDSIONEK/qdrant-api-key}."
 echo "Obowiązuje po restarcie w jednym oknie: qdrant, api, worker, przedsionek, worker-przedsionek."
 if [ "$TOKEN_PRZEDSIONKA" -eq 1 ]; then
-  echo "Przedsionek ma własny token — wystaw go na nowo: sudo deploy/zapisz-token-qdrant-przedsionka.sh"
+  echo "Przedsionek ma własny token — wystaw go na nowo: sudo deploy/save-qdrant-token-staging.sh"
 fi

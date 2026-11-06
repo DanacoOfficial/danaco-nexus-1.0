@@ -162,7 +162,7 @@ Dwie rzeczy, o które łatwo się potknąć:
 
 Certyfikat to plik sekretu, nie wartość w zmiennej: `NEXUS_PODPIS_PFX` (PKCS#12) i
 `NEXUS_PODPIS_HASLO_PLIK` (plik z hasłem, prawa 600, poza repozytorium). Kontrola wydań
-(`deploy/wydania/klienci.sh`) szuka ich w katalogu sekretów produkcji
+(`deploy/wydania/klienci.sh`) szuka ich w katalogu sekretów production
 `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/`: `podpis-authenticode.pfx` i
 `podpis-authenticode.haslo`; zmienne wskazane wprost mają pierwszeństwo. Znacznik czasu RFC 3161:
 `NEXUS_PODPIS_TSA` (domyślnie DigiCert, wystawca certyfikatu podaje własny). Po każdym podpisie
@@ -213,7 +213,7 @@ dokumencie (data, wersja, system).
 |---|---|---|
 | `NEXUS_PULPIT_TIMEOUT_S` | 90 | Limit odpowiedzi komputera na narzędzie (wyszukiwanie/przesyłanie plików +60 s). |
 | `NEXUS_PULPIT_CONFIRM_TIMEOUT_S` | 300 | Dodatkowy czas na zgodę użytkownika (PowerShell). |
-| `NEXUS_REDIS_URL` | – | **Wymagany** w produkcji: API i serwer MCP to osobne procesy. |
+| `NEXUS_REDIS_URL` | – | **Wymagany** w production: API i serwer MCP to osobne procesy. |
 
 Caddy przekazuje WebSocket bez dodatkowej konfiguracji (`reverse_proxy`); połączenie jest podtrzymywane
 pingiem co 25 s.

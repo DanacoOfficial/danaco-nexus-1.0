@@ -7,7 +7,7 @@
 #
 # Uruchamia administrator z sudo, z repozytorium (jak deploy/instalacja.sh). Wartości bierze z pliku
 # serwera platforma/kontrole/wartosci-<serwer>.env (NEXUS_SERWER, domyślnie ns341156): konto, dane
-# i konfiguracja przedsionka, PRZEDSIONEK_CHMURA_PORT, PRZEDSIONEK_CHMURA_ADRES.
+# i konfiguracja przedsionka, STAGING_CHMURA_PORT, STAGING_CHMURA_ADRES.
 #
 # Od produkcji różni się wszystkim poza programami (FrankenPHP, klaster PostgreSQL 5433):
 #   kod i dane Nextcloud     <dane przedsionka>/nextcloud/{nextcloud,dane}
@@ -43,19 +43,19 @@ wartosc() {
     [ -n "$w" ] || { echo "${WARTOSCI##*/}: brak wartości $1" >&2; exit 2; }
     printf '%s' "$w"
 }
-KONTO="$(wartosc PRZEDSIONEK_UZYTKOWNIK)"
-DANE="$(wartosc PRZEDSIONEK_DANE)"
-KONFIGURACJA="$(wartosc PRZEDSIONEK_KONFIGURACJA)"
-ENV_ETAPU="$(wartosc PRZEDSIONEK_ENV_ETAPU)"
+KONTO="$(wartosc STAGING_UZYTKOWNIK)"
+DANE="$(wartosc STAGING_DANE)"
+KONFIGURACJA="$(wartosc STAGING_KONFIGURACJA)"
+ENV_ETAPU="$(wartosc STAGING_ENV_ETAPU)"
 # Katalog sekretów etapu przedsionka = katalog jego pliku środowiska (przedsionek.env, nexus.env).
 SEKRETY="$(dirname -- "$ENV_ETAPU")"
-KOD="$(wartosc PRZEDSIONEK_KOD)"
-GNIAZDA="$(wartosc PRZEDSIONEK_GNIAZDA)"
-PORT="$(wartosc PRZEDSIONEK_CHMURA_PORT)"
-ADRES="$(wartosc PRZEDSIONEK_CHMURA_ADRES)"
+KOD="$(wartosc STAGING_KOD)"
+GNIAZDA="$(wartosc STAGING_GNIAZDA)"
+PORT="$(wartosc STAGING_CHMURA_PORT)"
+ADRES="$(wartosc STAGING_CHMURA_ADRES)"
 case "$ADRES" in
     https://*/*) ;;
-    *) echo "PRZEDSIONEK_CHMURA_ADRES: oczekiwano https://host/ścieżka ($ADRES)" >&2; exit 2 ;;
+    *) echo "STAGING_CHMURA_ADRES: oczekiwano https://host/ścieżka ($ADRES)" >&2; exit 2 ;;
 esac
 DOMENA="${ADRES#https://}"
 SCIEZKA="/${DOMENA#*/}"

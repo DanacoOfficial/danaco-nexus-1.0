@@ -15,16 +15,20 @@ else
     NEXUS_UKLAD_PROJEKTU=0
 fi
 
-# Katalog etapu $1 (produkcja albo przedsionek).
+# Katalog etapu $1 (production albo staging; dawne nazwy produkcja i przedsionek też działają).
 nexus_katalog_etapu() {
     if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then
         case "$1" in
-            produkcja) echo "$NEXUS_PROJEKT_DIR/environments/production/nexus" ;;
-            przedsionek) echo "$NEXUS_PROJEKT_DIR/environments/staging/nexus" ;;
+            production | produkcja) echo "$NEXUS_PROJEKT_DIR/environments/production/nexus" ;;
+            staging | przedsionek) echo "$NEXUS_PROJEKT_DIR/environments/staging/nexus" ;;
             *) return 2 ;;
         esac
     else
-        echo "$NEXUS_PROJEKT_DIR/nexus/$1"
+        case "$1" in
+            production) echo "$NEXUS_PROJEKT_DIR/nexus/produkcja" ;;
+            staging) echo "$NEXUS_PROJEKT_DIR/nexus/przedsionek" ;;
+            *) echo "$NEXUS_PROJEKT_DIR/nexus/$1" ;;
+        esac
     fi
 }
 
@@ -32,7 +36,7 @@ nexus_katalog_etapu() {
 nexus_wersja_etapu() {
     if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then
         echo "$(nexus_katalog_etapu "$1")/current"
-    elif [ "$1" = produkcja ]; then
+    elif [ "$1" = produkcja ] || [ "$1" = production ]; then
         echo "$(nexus_katalog_etapu "$1")/biezaca"
     else
         echo "$(nexus_katalog_etapu "$1")/wersja"
@@ -53,8 +57,8 @@ nexus_konfiguracja_etapu() {
 nexus_sekrety_etapu() {
     if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then
         case "$1" in
-            produkcja) echo "$NEXUS_SEKRETY_DIR/production" ;;
-            przedsionek) echo "$NEXUS_SEKRETY_DIR/staging" ;;
+            production | produkcja) echo "$NEXUS_SEKRETY_DIR/production" ;;
+            staging | przedsionek) echo "$NEXUS_SEKRETY_DIR/staging" ;;
             *) return 2 ;;
         esac
     else
@@ -68,9 +72,14 @@ nexus_env_etapu() {
     local nazwa="$1"
     if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then
         case "$1" in
-            produkcja) nazwa=production ;;
-            przedsionek) nazwa=staging ;;
+            production | produkcja) nazwa=production ;;
+            staging | przedsionek) nazwa=staging ;;
             *) return 2 ;;
+        esac
+    else
+        case "$1" in
+            production) nazwa=produkcja ;;
+            staging) nazwa=przedsionek ;;
         esac
     fi
     printf '%s/%s.env\n' "$(nexus_sekrety_etapu "$1")" "$nazwa"

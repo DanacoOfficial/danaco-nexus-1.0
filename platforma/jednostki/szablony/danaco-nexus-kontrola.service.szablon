@@ -25,4 +25,4 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=@PRODUKCJA_DANE@
+ReadWritePaths=@PRODUCTION_DANE@

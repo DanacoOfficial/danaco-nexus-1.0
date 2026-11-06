@@ -12,19 +12,19 @@ token dostępu Home w nagłówku `Authorization: Bearer`.
 
 | Etap | API Nexusa (zasób) | Usługi Nexus One |
 |---|---|---|
-| produkcja | `https://danaco-nexus.pl` | `https://api.danaco-nexus.pl/nexus-one2/konto/*` (127.0.0.1:8990), `…/nexus-one2/sync/*` (Sync, 8991), `…/nexus-one2/update/*` (8992) |
-| przedsionek | `https://test.danaco-nexus.pl` (hasło Basic Auth poza wyjątkami z rozdz. 8) | `https://test.danaco-nexus.pl/nexus-one2/konto/*` (127.0.0.1:8980), `…/nexus-one2/sync/*` (8981), `…/nexus-one2/update/*` (8982) |
+| production | `https://danaco-nexus.pl` | `https://api.danaco-nexus.pl/nexus-one2/konto/*` (127.0.0.1:8990), `…/nexus-one2/sync/*` (Sync, 8991), `…/nexus-one2/update/*` (8992) |
+| staging | `https://test.danaco-nexus.pl` (hasło Basic Auth poza wyjątkami z rozdz. 8) | `https://test.danaco-nexus.pl/nexus-one2/konto/*` (127.0.0.1:8980), `…/nexus-one2/sync/*` (8981), `…/nexus-one2/update/*` (8982) |
 
 Prefiks `/nexus-one2/konto`, `/nexus-one2/sync` albo `/nexus-one2/update` jest zdejmowany przed przekazaniem:
 serwer widzi ścieżki od korzenia (np. `/v1/…`). Ścieżki `/wewnetrzne/*` serwerów konta i Sync nie są osiągalne
 z zewnątrz. Dawny pierwszy tor (`/nexus-one/…`, porty 8960/8961 i 8970/8971) jest wycofany: serwer Caddy odpowiada
 na niego 404, a porty 8960–8979 zajmują wewnętrzne metryki procesów Nexusa (`dokumentacja/eksploatacja/SKALOWANIE.md`).
 
-Chmura (WebDAV dla `/api/nexus-one/chmura/dostep`): produkcja `https://cloud.danaco-nexus.pl`,
-przedsionek — osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura` (`NEXUS_CHMURA_PUBLIC_URL` etapu,
+Chmura (WebDAV dla `/api/nexus-one/chmura/dostep`): production `https://cloud.danaco-nexus.pl`,
+staging — osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura` (`NEXUS_CHMURA_PUBLIC_URL` etapu,
 `deploy/chmura/README.md`). Adres WebDAV konta to `<NEXUS_CHMURA_PUBLIC_URL>/remote.php/dav/files/<login>/`;
-w przedsionku ścieżki `/chmura/remote.php/*`, `/chmura/ocs/*` i `/chmura/status.php` nie wymagają hasła
-przedsionka (uwierzytelnia Nextcloud hasłem aplikacji).
+w stagingu ścieżki `/chmura/remote.php/*`, `/chmura/ocs/*` i `/chmura/status.php` nie wymagają hasła
+stagingu (uwierzytelnia Nextcloud hasłem aplikacji).
 
 ## 2. Logowanie (OIDC)
 
@@ -357,7 +357,7 @@ curl -X PUT -H 'X-Requested-With: XMLHttpRequest' --data-binary @Oferta.docx \
 
 Poprzednia zawartość trafia do historii wersji pliku (`GET /api/cloud/wersje?path=…`, przywracanie
 `POST /api/cloud/wersje/przywroc`). Zapis przez link tylko do podglądu daje 403. Sprawdzone na Nextcloud 34
-produkcji (127.0.0.1:8940 i `https://cloud.danaco-nexus.pl`): zapis 204, nowa wersja w historii, odmowa 403,
+production (127.0.0.1:8940 i `https://cloud.danaco-nexus.pl`): zapis 204, nowa wersja w historii, odmowa 403,
 link z hasłem bez Basic Auth 401, edycja Markdown na stronie linku w przeglądarce zapisana z nową wersją.
 
 ### Jeden asystent na użytkownika
@@ -487,7 +487,7 @@ Sync musi mieć grupę `danaco-nexus`. Skrypt: `deploy/postgres/rola-nexus-one-s
 `deploy/postgres/pg_hba.conf.szablon` (`local nexus_one_sync nexus_one_sync scram-sha-256`).
 
 Kopie zapasowe są poza zakresem planu Nexusa (decyzja właściciela z 11.10.2026); baza `nexus_one_sync` jest
-bazą klastra Nexusa i podlega tym samym zasadom. Przedsionek (Sync 8970) potrzebuje osobnej bazy — nie została założona.
+bazą klastra Nexusa i podlega tym samym zasadom. Staging (Sync 8970) potrzebuje osobnej bazy — nie została założona.
 
 ## 8. Caddy
 
@@ -497,12 +497,12 @@ Konfiguracja serwera Caddy jest podzielona na pliki `repozytorium/platforma/cadd
 
 - domena główna: `/.well-known/openid-configuration`, `/.well-known/jwks.json` i `/oauth/*` kierowane do API
   (127.0.0.1:8930), `/oauth/*` z `X-Robots-Tag: noindex`;
-- przedsionek bez Basic Auth (Bearer i hasło dzielą nagłówek `Authorization`): `/.well-known/openid-configuration`,
+- staging bez Basic Auth (Bearer i hasło dzielą nagłówek `Authorization`): `/.well-known/openid-configuration`,
   `/.well-known/jwks.json`, `/oauth/*`, `/api/nexus-one/*` oraz żądania z `Authorization: Bearer …`
   do `/api/conversations`, `/api/runs/*` i `/api/cloud/*`, a także `/nexus-one2/*` i ścieżki chmury testowej
   z własnym uwierzytelnianiem Nextcloud (`/chmura/remote.php/*`, `/chmura/public.php/*`, `/chmura/ocs/*`,
-  `/chmura/status.php`, `/chmura/login/v2/*`); reszta przedsionka zostaje za hasłem;
-- `api.danaco-nexus.pl` i przedsionek: `/nexus-one2/konto/*` → fasada konta, `/nexus-one2/sync/*` → Sync,
+  `/chmura/status.php`, `/chmura/login/v2/*`); reszta stagingu zostaje za hasłem;
+- `api.danaco-nexus.pl` i staging: `/nexus-one2/konto/*` → fasada konta, `/nexus-one2/sync/*` → Sync,
   `/nexus-one2/update/*` → serwer aktualizacji (prefiks zdejmowany; bez buforowania, `request_body` 16 MB dla
   Sync; nagłówek `X-Nexus-One-Sekret` od klienta usuwany, `/wewnetrzne/*` → 404); `/nexus-one/*` → 404.
 
@@ -529,7 +529,7 @@ ani nie zakłada kont próbnych.
 - Tabelę `oidc_hasla_chmury` (hasła aplikacji chmury urządzeń) zakłada rewizja Alembic `0001` (`nexus-cli schemat --migruj`,
   krok wdrożenia); procesy usług schematu nie zmieniają. Wydawanie i usuwanie haseł idzie przez `occ` z
   `NEXUS_CHMURA_OCC`, tak jak zakładanie kont Nextcloud.
-- Przedsionek ma własną chmurę testową (osobny Nextcloud, `https://test.danaco-nexus.pl/chmura`,
+- Staging ma własną chmurę testową (osobny Nextcloud, `https://test.danaco-nexus.pl/chmura`,
   `deploy/chmura/README.md`): konta `nexus-<id>` i hasła aplikacji z prób E2E powstają wyłącznie tam, nie
   w produkcyjnym Nextcloud. Bez skonfigurowanej chmury etapu (`NEXUS_CHMURA_URL=`) `chmura/dostep` odpowiada
   `502 chmura_niedostepna`, a `kalendarz/nastepne` — `503 kalendarz_niedostepny`.

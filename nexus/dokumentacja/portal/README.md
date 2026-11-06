@@ -74,7 +74,7 @@ Wszystkie mają ten sam zestaw pól, więc osobne tabele powielałyby zapytania 
 Zapytanie jest dzielone na słowa (bez znaków diakrytycznych, małymi literami); wszystkie muszą
 wystąpić w kolumnie `search_text`. Kolejność wyników ustala ocena liczona po stronie aplikacji:
 trafienie w tytule waży 8, w zajawce i znacznikach 3, w treści 1. Rozwiązanie jest przenośne —
-działa tak samo w PostgreSQL produkcji i w SQLite testów, bez rozszerzeń bazy. Przy bardzo dużej
+działa tak samo w PostgreSQL production i w SQLite testów, bez rozszerzeń bazy. Przy bardzo dużej
 liczbie pozycji warto przejść na `tsvector` z indeksem GIN; interfejs repozytorium tego nie zmienia.
 
 ## Trasy API
@@ -282,7 +282,7 @@ Zmienne środowiskowe (sekcja „moduł portal” w `.env.example`):
 | `NEXUS_PORTAL_KONTAKT_PROBY_15MIN` | `5` | Limit zgłoszeń z formularza kontaktowego z jednego adresu |
 | `NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI` | `0` | Po ilu dniach od odpowiedzi zgłoszenie znika z bazy; 0 = zostaje (bez decyzji niczego się nie kasuje) |
 
-Wartości w konfiguracji produkcji i przedsionka mają być takie same jak dane sprzedawcy w interfejsie
+Wartości w konfiguracji production i stagingu mają być takie same jak dane sprzedawcy w interfejsie
 (`frontend/src/portal/sprzedawca.ts`: stopki strony produktu i portalu, strona kontaktu). Czas sesji,
 odzyskiwanie hasła, rejestrację, zgody i limity logowania ustawia Nexus Home.
 

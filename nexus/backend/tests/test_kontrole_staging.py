@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from nexus.config import Settings
-from nexus.kontrole import przedsionek
+from nexus.kontrole import staging as stage_isolation
 
 APLIKACJA = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus"
 PRODUKCJA = f"{APLIKACJA}/produkcja"
@@ -28,7 +28,7 @@ def _ustawienia(etap: str) -> Settings:
 
 
 def test_przedsionek_z_samymi_gniazdami_produkcji_przechodzi() -> None:
-    wynik = przedsionek.sprawdz(_ustawienia("przedsionek"), POPRAWNE)
+    wynik = stage_isolation.sprawdz(_ustawienia("przedsionek"), POPRAWNE)
     assert wynik.ok, wynik.detail
 
 
@@ -40,7 +40,7 @@ def test_przedsionek_z_katalogami_produkcji_nie_przechodzi() -> None:
         "XDG_CACHE_HOME": f"{PRODUKCJA}/dane/cache",
         "NEXUS_CHMURA_TOKEN_FILE": f"{PRODUKCJA}/konfiguracja/chmura-token",
     }
-    wynik = przedsionek.sprawdz(_ustawienia("przedsionek"), srodowisko)
+    wynik = stage_isolation.sprawdz(_ustawienia("przedsionek"), srodowisko)
     assert not wynik.ok
     assert "NEXUS_CHMURA_TOKEN_FILE, TMPDIR, XDG_CACHE_HOME" in wynik.detail
 
@@ -48,15 +48,15 @@ def test_przedsionek_z_katalogami_produkcji_nie_przechodzi() -> None:
 def test_gniazdo_dozwolone_tylko_w_katalogu_run() -> None:
     """Baza przedsionka nie może wskazywać katalogu danych produkcji poza gniazdami."""
     srodowisko = {**POPRAWNE, "NEXUS_DATABASE_URL": f"sqlite+aiosqlite:///{PRODUKCJA}/dane/nexus.db"}
-    wynik = przedsionek.sprawdz(_ustawienia("przedsionek"), srodowisko)
+    wynik = stage_isolation.sprawdz(_ustawienia("przedsionek"), srodowisko)
     assert not wynik.ok and "NEXUS_DATABASE_URL" in wynik.detail
 
 
 def test_produkcja_nie_wskazuje_przedsionka() -> None:
     srodowisko = {"NEXUS_DATA_DIR": f"{PRODUKCJA}/dane", "TMPDIR": f"{PRODUKCJA}/dane/tmp"}
-    assert przedsionek.sprawdz(_ustawienia("produkcja"), srodowisko).ok
+    assert stage_isolation.sprawdz(_ustawienia("produkcja"), srodowisko).ok
     zle = {**srodowisko, "NEXUS_CACHE_DIR": f"{PRZEDSIONEK}/dane/cache"}
-    wynik = przedsionek.sprawdz(_ustawienia("produkcja"), zle)
+    wynik = stage_isolation.sprawdz(_ustawienia("produkcja"), zle)
     assert not wynik.ok and "NEXUS_CACHE_DIR" in wynik.detail
 
 
@@ -69,19 +69,19 @@ def test_slady_wywolania_z_wersji_produkcji_to_nie_naruszenie() -> None:
         "SUDO_COMMAND": f"/usr/bin/env {PRODUKCJA}/biezaca/deploy/nexus-cli.sh --przedsionek doctor",
         "_": f"{PRODUKCJA}/biezaca/.venv/bin/python",
     }
-    wynik = przedsionek.sprawdz(_ustawienia("przedsionek"), srodowisko)
+    wynik = stage_isolation.sprawdz(_ustawienia("przedsionek"), srodowisko)
     assert wynik.ok, wynik.detail
     zle = {**srodowisko, "TMPDIR": f"{PRODUKCJA}/dane/tmp"}
-    wynik = przedsionek.sprawdz(_ustawienia("przedsionek"), zle)
+    wynik = stage_isolation.sprawdz(_ustawienia("przedsionek"), zle)
     assert not wynik.ok and wynik.detail.endswith("— TMPDIR"), "ślady wywołania nie trafiają do wyniku"
 
 
 def test_podobna_nazwa_katalogu_to_nie_inny_etap() -> None:
     """``produkcja-archiwum`` to nie ``produkcja``: dopasowanie kończy się na granicy katalogu."""
     srodowisko = {**POPRAWNE, "NEXUS_ARCHIWUM": f"{APLIKACJA}/produkcja-archiwum/x"}
-    assert przedsionek.sprawdz(_ustawienia("przedsionek"), srodowisko).ok
+    assert stage_isolation.sprawdz(_ustawienia("przedsionek"), srodowisko).ok
 
 
 def test_uklad_bez_etapow_nie_dotyczy(tmp_path: Path) -> None:
-    wynik = przedsionek.sprawdz(Settings(data_dir=tmp_path / "dane" / "app"), {"TMPDIR": "/tmp"})
+    wynik = stage_isolation.sprawdz(Settings(data_dir=tmp_path / "dane" / "app"), {"TMPDIR": "/tmp"})
     assert wynik.ok and "nie dotyczy" in wynik.detail

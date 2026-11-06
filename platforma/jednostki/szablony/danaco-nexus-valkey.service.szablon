@@ -26,7 +26,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=@PRODUKCJA_DANE@/valkey @PRODUKCJA_DANE@/run
+ReadWritePaths=@PRODUCTION_DANE@/valkey @PRODUCTION_DANE@/run
 
 [Install]
 WantedBy=danaco-nexus.target

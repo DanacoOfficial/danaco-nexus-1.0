@@ -24,16 +24,16 @@ Administrator serwera i skrypty wydań.
 | `seo/` | SEO: pomiar i czynności poza kodem | zespół (git) | tak |
 | `strona-wzorzec/` | Wzorzec wyglądu strony produktu | zespół (git) | tak |
 | `valkey/` | szablon konfiguracji Valkey | zespół (git) | tak |
-| `wydania/` | Wydania: strefa robocza → przedsionek → produkcja | zespół (git) | tak |
+| `wydania/` | Wydania: strefa robocza → staging → production | zespół (git) | tak |
 | `instalacja.sh` | Instalacja i aktualizacja Danaco Nexus na serwerze ns341156 (bez Dockera) | zespół (git) | tak |
 | `wdrozenie-kroczace.sh` | Wdrożenie kroczące: restart replik API i procesów po kolei z czekaniem na gotowość (`--sprawdz` tylko planuje) | zespół (git) | tak |
 | `nexus-cli.sh` | Polecenia administracyjne Danaco Nexus z uprawnieniami usługi i konfiguracją etapu (`doctor`, `schemat`, `kolejka`, `porzadki` i inne) | zespół (git) | tak |
-| `zapisz-klucz-google.sh` | Zapisuje klucz API Google Cloud dla rozmowy głosowej (google-api-key w katalogu sekretów etapu produkcji) | zespół (git) | tak |
-| `zapisz-klucz-qdrant.sh` | Zakłada klucz API Qdranta: losowy klucz w dwóch plikach katalogu sekretów produkcji (Qdrant i Nexus) | zespół (git) | tak |
-| `zapisz-klucz-semantic-scholar.sh` | Zapisuje klucz API Semantic Scholar dla modułu Research (semantic-scholar-key w katalogu sekretów etapu produkcji) | zespół (git) | tak |
+| `zapisz-klucz-google.sh` | Zapisuje klucz API Google Cloud dla rozmowy głosowej (google-api-key w katalogu sekretów etapu production) | zespół (git) | tak |
+| `zapisz-klucz-qdrant.sh` | Zakłada klucz API Qdranta: losowy klucz w dwóch plikach katalogu sekretów production (Qdrant i Nexus) | zespół (git) | tak |
+| `zapisz-klucz-semantic-scholar.sh` | Zapisuje klucz API Semantic Scholar dla modułu Research (semantic-scholar-key w katalogu sekretów etapu production) | zespół (git) | tak |
 | `zapisz-poczte.sh` | Dodaje (albo zastępuje) konto pocztowe modułu Poczta w dane/poczta.json; pozostałe konta zostają | zespół (git) | tak |
 | `studio-projektowe-dostep.sh` | Nadaje kontu brokera stref (`danaco-vm-broker`) przejście do katalogu projektów etapu i odczyt jego drzewa (ACL), żeby studio projektowe mogło zamontować projekt klienta tylko do odczytu; uruchamiane przez sudo dla każdego etapu | zespół (git) | tak |
-| `zapisz-token-qdrant-przedsionka.sh` | Token Qdranta przedsionka ograniczony do jego kolekcji: JWT HS256 podpisany kluczem API | zespół (git) | tak |
+| `zapisz-token-qdrant-stagingu.sh` | Token Qdranta stagingu ograniczony do jego kolekcji: JWT HS256 podpisany kluczem API | zespół (git) | tak |
 | `zapisz-token.sh` | Zapisuje token OAuth Claude Code CLI w profilu projektu | zespół (git) | tak |
 | `uklad.sh` | układ katalogów etapów Nexusa dla skryptów (odpowiednik `backend/nexus/uklad.py`) | zespół (git) | tak |
 

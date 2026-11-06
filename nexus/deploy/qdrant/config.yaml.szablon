@@ -2,9 +2,9 @@
 log_level: WARN
 
 storage:
-  storage_path: {{PRODUKCJA_DANE}}/qdrant/storage
-  snapshots_path: {{PRODUKCJA_DANE}}/qdrant/snapshots
-  temp_path: {{PRODUKCJA_DANE}}/qdrant/tmp
+  storage_path: {{PRODUCTION_DANE}}/qdrant/storage
+  snapshots_path: {{PRODUCTION_DANE}}/qdrant/snapshots
+  temp_path: {{PRODUCTION_DANE}}/qdrant/tmp
 
 service:
   host: 127.0.0.1

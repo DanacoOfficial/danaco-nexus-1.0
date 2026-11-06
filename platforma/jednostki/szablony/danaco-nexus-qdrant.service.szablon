@@ -12,11 +12,11 @@ Type=simple
 CPUWeight=200
 User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@
-WorkingDirectory=@PRODUKCJA_DANE@/qdrant
+WorkingDirectory=@PRODUCTION_DANE@/qdrant
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 @?QDRANT_KLUCZ_API@# Klucz API (QDRANT__SERVICE__API_KEY) — ten sam, który aplikacja czyta z NEXUS_QDRANT_API_KEY_FILE;
 @?QDRANT_KLUCZ_API@# zakłada go deploy/zapisz-klucz-qdrant.sh. Bez pliku usługa nie wstaje, zamiast ruszyć bez klucza.
-@?QDRANT_KLUCZ_API@EnvironmentFile=@PRODUKCJA_SEKRETY@/qdrant.env
+@?QDRANT_KLUCZ_API@EnvironmentFile=@PRODUCTION_SEKRETY@/qdrant.env
 ExecStart=@PROGRAMY_QDRANT@/qdrant --config-path @KONFIGURACJA_USLUG@/qdrant/config.yaml
 Restart=on-failure
 RestartSec=5
@@ -29,7 +29,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=@PRODUKCJA_DANE@/qdrant
+ReadWritePaths=@PRODUCTION_DANE@/qdrant
 
 [Install]
 WantedBy=danaco-nexus.target

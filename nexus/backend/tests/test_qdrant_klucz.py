@@ -325,7 +325,7 @@ def test_zapis_klucza_tylko_z_konta_uslug(tmp_path: Path) -> None:
     assert list(tmp_path.iterdir()) == []
 
 
-SKRYPT_TOKENU = Path(__file__).resolve().parents[2] / "deploy" / "zapisz-token-qdrant-przedsionka.sh"
+SKRYPT_TOKENU = Path(__file__).resolve().parents[2] / "deploy" / "save-qdrant-token-staging.sh"
 
 
 class _ObslugaKolekcji(BaseHTTPRequestHandler):
@@ -439,4 +439,4 @@ def test_wymiana_klucza_nie_nadpisuje_tokenu_przedsionka(tmp_path: Path) -> None
     assert wynik.returncode == 0, wynik.stderr
     assert (przedsionek / "qdrant-api-key").read_text(encoding="utf-8").strip() == token
     assert (produkcja / "qdrant-api-key").is_file() and (produkcja / "qdrant.env").is_file()
-    assert "zapisz-token-qdrant-przedsionka.sh" in wynik.stdout
+    assert "save-qdrant-token-staging.sh" in wynik.stdout

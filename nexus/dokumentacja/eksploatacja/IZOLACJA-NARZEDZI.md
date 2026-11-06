@@ -3,14 +3,14 @@
 ## Cel
 
 Opis izolacji plikowej programów uruchamianych przez narzędzia agenta (`bwrap`): co jest domyślne, jak narzędzie
-zachowuje się bez działającego `bwrap`, jak sprawdzić stan i co potwierdzić na przedsionku przed produkcją
-(izolacja jest włączona domyślnie, a jej działanie potwierdza się na przedsionku przed
-produkcją). Warstwy zabezpieczeń narzędzi w całości opisuje rozdział 11
+zachowuje się bez działającego `bwrap`, jak sprawdzić stan i co potwierdzić na stagingu przed production
+(izolacja jest włączona domyślnie, a jej działanie potwierdza się na stagingu przed
+production). Warstwy zabezpieczeń narzędzi w całości opisuje rozdział 11
 [Architektury docelowej](../architektura/ARCHITEKTURA-DOCELOWA.md#11-zabezpieczenia-wykonania-narzędzi).
 
 ## Kto korzysta
 
-Administrator serwera i zespół Nexusa przy wydaniu na przedsionek.
+Administrator serwera i zespół Nexusa przy wydaniu na staging.
 
 ## Zasada działania
 
@@ -36,9 +36,9 @@ Kontrola `izolacja narzędzi` (`backend/nexus/kontrole/izolacja_narzedzi.py`) na
 | błąd | izolacja włączona, a `bwrap` nie działa: narzędzia uruchamiające programy odmawiają pracy |
 | ostrzeżenie | izolacja wyłączona ustawieniem |
 
-## Potwierdzenie na przedsionku przed produkcją
+## Potwierdzenie na stagingu przed production
 
-Przed wydaniem na produkcję trzeba na przedsionku uruchomić każde narzędzie z poniższej listy z włączoną izolacją
+Przed wydaniem na production trzeba na stagingu uruchomić każde narzędzie z poniższej listy z włączoną izolacją
 i potwierdzić, że wynik jest poprawny. Lista wynika z wywołań `run_command` w kodzie; każdy program widzi tylko
 pliki z argumentów, więc sprawdzenie wykrywa program, który potrzebuje czegoś spoza nich (bibliotek, modeli,
 katalogu profilu, sieci).
@@ -58,7 +58,7 @@ katalogu profilu, sieci).
 
 Wynik sprawdzenia (przejście albo przyczyna odmowy) zapisuje się w dzienniku wydania. Program, który w piaskownicy
 nie działa, wymaga decyzji: dopuszczenia dodatkowych ścieżek albo sieci dla tego narzędzia w kodzie. Ogólne
-wyłączenie izolacji na produkcji nie jest rozwiązaniem tej listy.
+wyłączenie izolacji na production nie jest rozwiązaniem tej listy.
 
 ## Wykaz
 
@@ -69,5 +69,5 @@ wyłączenie izolacji na produkcji nie jest rozwiązaniem tej listy.
 ## Sprzątanie
 
 Dokument aktualizuje się razem ze zmianami w `backend/nexus/tools/base.py`, `backend/nexus/agent/piaskownica.py`
-i w kontroli `backend/nexus/kontrole/izolacja_narzedzi.py`. Po potwierdzeniu na przedsionku lista programów zostaje
+i w kontroli `backend/nexus/kontrole/izolacja_narzedzi.py`. Po potwierdzeniu na stagingu lista programów zostaje
 jako lista kontrolna przy kolejnych wydaniach.

@@ -173,7 +173,7 @@ treść wiadomości i odpowiedzi modelu nie trafia do dzienników wywołań `log
 `mcp_server.py` (zapisują identyfikatory przebiegu, nazwy narzędzi, liczniki, powody). Dwa miejsca mogły wypuścić fragment
 treści i zostały zawężone: ogon komunikatu błędu CLI (z 2000 do 500 znaków, `agent/runner.py`) oraz zawartość wiersza
 standardowego wyjścia CLI spoza JSON (poziom DEBUG; teraz tylko liczba bajtów). Dziennik wykonań narzędzi
-(`tool_calls`) jest w bazie, nie w dzienniku. Przegląd próbki z produkcji (kryterium 3.5) czeka na sesję z prawami roota.
+(`tool_calls`) jest w bazie, nie w dzienniku. Przegląd próbki z production (kryterium 3.5) czeka na sesję z prawami roota.
 
 ## 6. Wartości liczbowe przytoczone w dokumentach
 

@@ -41,7 +41,7 @@ sudo deploy/poczta/instaluj.sh --caddy       # witryny poczty; mta-sts./autoconf
 Każdy następny raz: `sudo deploy/poczta/zastosuj.sh` (po zmianie nasłuchów z `--restart`).
 Dzienniki: `.tmp/przeprowadzka/dzienniki/poczta-*.log`.
 
-### Etapy planu przy uruchomieniu Nexus Mail na produkcji (ADR-0032 pkt 3 i 4)
+### Etapy planu przy uruchomieniu Nexus Mail na production (ADR-0032 pkt 3 i 4)
 
 Plan powstaje z jednego źródła, `nexus-mail/serwer/stalwart/environments/host-production.json`, i dwóch
 renderowań (`nexus-mail/serwer/scripts/render-host-plan.sh <ten katalog>`; `--check` pilnuje zgodności).

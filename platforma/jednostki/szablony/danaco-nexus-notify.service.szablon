@@ -13,14 +13,14 @@ Type=simple
 User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@
 UMask=0007
-WorkingDirectory=@PRODUKCJA_KOD@/backend
-EnvironmentFile=@PRODUKCJA_ENV_WSPOLNE@
-EnvironmentFile=@PRODUKCJA_ENV_ETAPU@
-Environment=HOME=@PRODUKCJA_DANE@
+WorkingDirectory=@PRODUCTION_KOD@/backend
+EnvironmentFile=@PRODUCTION_ENV_WSPOLNE@
+EnvironmentFile=@PRODUCTION_ENV_ETAPU@
+Environment=HOME=@PRODUCTION_DANE@
 Environment=PYTHONUNBUFFERED=1
 Environment=NEXUS_METRYKI_PORT=8963
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
-ExecStart=@PRODUKCJA_VENV@/bin/python -m nexus.proces_powiadomien
+ExecStart=@PRODUCTION_VENV@/bin/python -m nexus.proces_powiadomien
 Restart=always
 RestartSec=5
 NoNewPrivileges=true
@@ -46,7 +46,7 @@ RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 MemoryHigh=512M
 MemoryMax=1G
 TasksMax=256
-ReadWritePaths=@PRODUKCJA_DANE@
+ReadWritePaths=@PRODUCTION_DANE@
 
 [Install]
 WantedBy=danaco-nexus.target

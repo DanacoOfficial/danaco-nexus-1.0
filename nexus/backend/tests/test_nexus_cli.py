@@ -193,6 +193,8 @@ def test_bez_parametrow_uklad_serwera(
 NEXUS_PROJEKT_DIR={projekt} NEXUS_SEKRETY_DIR={projekt}/S
 . {UKLAD}
 set -- {argument}
+STAGING_VERSION='' STAGING_CONFIGURATION='' STAGING_HOME=''
+PRODUCTION_VERSION='' PRODUCTION_CONFIGURATION='' PRODUCTION_HOME=''
 eval "$(sed -n '/^if \\[ "${{1:-}}" = "--przedsionek" \\]; then$/,/^fi$/p' {SKRYPT})"
 printf '%s\\n' "$WERSJA" "$KONFIGURACJA" "$DOM"
 """
@@ -230,18 +232,60 @@ def test_sudo_dostaje_parametry_i_wszystkie_argumenty(repo: Path, tmp_path: Path
         "konto-przedsionka-testowe",
         "env",
         "NEXUS_USLUGA_UZYTKOWNIK=konto-uslug-testowe",
-        "NEXUS_PRZEDSIONEK_KONTO=konto-przedsionka-testowe",
-        "NEXUS_PRODUKCJA_WERSJA=",
-        "NEXUS_PRODUKCJA_KONFIGURACJA=",
-        "NEXUS_PRODUKCJA_DOM=",
-        "NEXUS_PRZEDSIONEK_WERSJA=/aplikacja/przedsionek/wersja",
-        "NEXUS_PRZEDSIONEK_KONFIGURACJA=",
-        "NEXUS_PRZEDSIONEK_DOM=",
+        "NEXUS_STAGING_ACCOUNT=konto-przedsionka-testowe",
+        "NEXUS_PRODUCTION_VERSION=",
+        "NEXUS_PRODUCTION_CONFIGURATION=",
+        "NEXUS_PRODUCTION_HOME=",
+        "NEXUS_STAGING_VERSION=/aplikacja/przedsionek/wersja",
+        "NEXUS_STAGING_CONFIGURATION=",
+        "NEXUS_STAGING_HOME=",
         "NEXUS_SEKRET_SYNC_SKRYPT=",
         str(repo / "deploy" / "nexus-cli.sh"),
         "--przedsionek",
         "doctor",
     ]
+
+
+def test_staging_flag_and_english_settings_reach_the_service_account(repo: Path, tmp_path: Path) -> None:
+    """`--staging` is forwarded as the former `--przedsionek`; NEXUS_STAGING_* wins over the former names."""
+    _wykonywalny(tmp_path / "atrapy" / "sudo", '#!/bin/sh\nfor a in "$@"; do echo "$a"; done\n')
+
+    wynik = _uruchom(
+        repo,
+        "--staging",
+        "doctor",
+        etapy=False,
+        PATH=f"{tmp_path / 'atrapy'}:{os.environ['PATH']}",
+        NEXUS_USLUGA_UZYTKOWNIK="konto-uslug-testowe",
+        NEXUS_STAGING_ACCOUNT="konto-stagingu-testowe",
+        NEXUS_PRZEDSIONEK_KONTO="konto-przedsionka-stare",
+        NEXUS_STAGING_VERSION="/aplikacja/staging/current",
+        NEXUS_PRZEDSIONEK_WERSJA="/aplikacja/przedsionek/wersja",
+    )
+
+    assert wynik.returncode == 0, wynik.stderr
+    lines = wynik.stdout.splitlines()
+    assert lines[:2] == ["-u", "konto-stagingu-testowe"]
+    assert "NEXUS_STAGING_ACCOUNT=konto-stagingu-testowe" in lines
+    assert "NEXUS_STAGING_VERSION=/aplikacja/staging/current" in lines
+    assert lines[-2:] == ["--przedsionek", "doctor"]
+
+
+def test_production_settings_keep_working_under_the_former_names(repo: Path, tmp_path: Path) -> None:
+    """The monitor unit sets NEXUS_PRODUKCJA_KONFIGURACJA, which the service account gets as the new name."""
+    _wykonywalny(tmp_path / "atrapy" / "sudo", '#!/bin/sh\nfor a in "$@"; do echo "$a"; done\n')
+
+    wynik = _uruchom(
+        repo,
+        "doctor",
+        etapy=False,
+        PATH=f"{tmp_path / 'atrapy'}:{os.environ['PATH']}",
+        NEXUS_USLUGA_UZYTKOWNIK="konto-uslug-testowe",
+        NEXUS_PRODUKCJA_KONFIGURACJA="/a/nexus.env:/a/production.env",
+    )
+
+    assert wynik.returncode == 0, wynik.stderr
+    assert "NEXUS_PRODUCTION_CONFIGURATION=/a/nexus.env:/a/production.env" in wynik.stdout.splitlines()
 
 
 def test_konto_przedsionka_to_wlasciciel_jego_konfiguracji(repo: Path, tmp_path: Path) -> None:

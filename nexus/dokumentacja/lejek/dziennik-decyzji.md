@@ -6,7 +6,7 @@ trwania. Wierszy nie usuwamy; zmiana planu to nowy wiersz z odwołaniem do poprz
 
 Dni planu liczymy od 28.09.2026 (data planu naprawczego lejka). Tygodnie podajemy w zapisie
 ISO (2026-W43 to tydzień 19–25 października 2026). Tydzień wdrożenia w kalendarzu jest
-**planowany**; rzeczywistą datę wpisujemy w kolumnie „Data” w dniu wdrożenia na produkcję.
+**planowany**; rzeczywistą datę wpisujemy w kolumnie „Data” w dniu wdrożenia na production.
 
 ## Szablon wiersza
 

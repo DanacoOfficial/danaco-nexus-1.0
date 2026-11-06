@@ -2,25 +2,25 @@
 Description=Danaco Nexus — proces powiadomień przedsionka (test.danaco-nexus.pl)
 Documentation=file://@NEXUS_KOD@/dokumentacja/eksploatacja/SKALOWANIE.md
 OnFailure=danaco-powiadom@%n.service
-After=network-online.target danaco-nexus-postgres.service @PRZEDSIONEK_VALKEY@
-Wants=network-online.target @PRZEDSIONEK_VALKEY@
+After=network-online.target danaco-nexus-postgres.service @STAGING_VALKEY@
+Wants=network-online.target @STAGING_VALKEY@
 Requires=danaco-nexus-postgres.service
 RequiresMountsFor=@NEXUS_MONTOWANIE@
 PartOf=danaco-nexus.target
 
 [Service]
 Type=simple
-User=@PRZEDSIONEK_UZYTKOWNIK@
-Group=@PRZEDSIONEK_GRUPA@
+User=@STAGING_UZYTKOWNIK@
+Group=@STAGING_GRUPA@
 UMask=0007
-WorkingDirectory=@PRZEDSIONEK_KOD@/backend
-EnvironmentFile=@PRZEDSIONEK_ENV_WSPOLNE@
-EnvironmentFile=@PRZEDSIONEK_ENV_ETAPU@
-Environment=HOME=@PRZEDSIONEK_DANE@
+WorkingDirectory=@STAGING_KOD@/backend
+EnvironmentFile=@STAGING_ENV_WSPOLNE@
+EnvironmentFile=@STAGING_ENV_ETAPU@
+Environment=HOME=@STAGING_DANE@
 Environment=PYTHONUNBUFFERED=1
 Environment=NEXUS_METRYKI_PORT=8973
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
-ExecStart=@PRZEDSIONEK_VENV@/bin/python -m nexus.proces_powiadomien
+ExecStart=@STAGING_VENV@/bin/python -m nexus.proces_powiadomien
 Restart=always
 RestartSec=5
 NoNewPrivileges=true
@@ -45,7 +45,7 @@ RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 MemoryHigh=512M
 MemoryMax=1G
 TasksMax=256
-ReadWritePaths=@PRZEDSIONEK_DANE@
+ReadWritePaths=@STAGING_DANE@
 
 [Install]
 WantedBy=danaco-nexus.target

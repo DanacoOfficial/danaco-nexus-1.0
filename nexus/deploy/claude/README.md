@@ -59,7 +59,7 @@ i bez montowania `/etc/danaco/zasady` w piaskownicy) — wariant dopuszczony w
 2. `deploy/claude/generuj.sh` (`CLAUDE_BIN=<binarka usług>` dokłada `claude doctor`) — wynik musi
    przejść walidator i listę kontrolną 28/28 (`kontrola/`).
 3. `backend/tests/test_konfiguracja_cli.py` sprawdza, że runner podaje wszystkie flagi i pliki.
-4. Wydanie: przedsionek, próby, produkcja.
+4. Wydanie: staging, próby, production.
 
 ## Sprzątanie
 

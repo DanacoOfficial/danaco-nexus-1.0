@@ -55,7 +55,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 | `test_indeksy.py` | Uzgadnianie indeksów schematu poza startem usług (``nexus-cli schemat --indeksy``) | zespół (git) | tak |
 | `test_instalacja_sumy.py` | deploy/instalacja.sh: binarium Qdranta pobrane z sieci przechodzi kontrolę SHA-256 przed rozpakowaniem | zespół (git) | tak |
 | `test_instrukcje_programow.py` | Instrukcje programów serwera (skille): narzędzie ``program_instrukcja`` i generator indeksu | zespół (git) | tak |
-| `test_integralnosc_wydania.py` | Integralność wersji: manifest SHA-256 budowy i kontrola cykliczna produkcji i przedsionka | zespół (git) | tak |
+| `test_integralnosc_wydania.py` | Integralność wersji: manifest SHA-256 budowy i kontrola cykliczna production i stagingu | zespół (git) | tak |
 | `test_izolacja_kont.py` | Izolacja kont: rozmowy, pliki i przebiegi widzi wyłącznie ich właściciel | zespół (git) | tak |
 | `test_jednostki_systemd.py` | Jednostki systemd z szablonów i wartości serwera ns341156 | zespół (git) | tak |
 | `test_jednostki_procesow.py` | Szablony jednostek procesów media, powiadomień i alarmów z szablonów platformy | zespół (git) | tak |
@@ -83,7 +83,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 | `test_kontrole_konfiguracja.py` | Kontrola „pliki konfiguracji”: ręczne kopie „*.przed-*” w katalogu konfiguracji dają ostrzeżenie | zespół (git) | tak |
 | `test_kontrole_limit_czasu.py` | Kontrola „limit czasu zadania”: różnica wobec wartości domyślnej musi mieć zapisaną decyzję | zespół (git) | tak |
 | `test_kontrole_poczta_certyfikat.py` | Kontrola „certyfikat poczty”: timer danaco-mail-cert musi działać tam, gdzie jest serwer poczty | zespół (git) | tak |
-| `test_kontrole_przedsionek.py` | Kontrola „ścieżki etapu”: przedsionek widzi produkcję wyłącznie przez gniazda bazy i Valkey | zespół (git) | tak |
+| `test_kontrole_staging.py` | Kontrola „ścieżki etapu”: staging widzi production wyłącznie przez gniazda bazy i Valkey | zespół (git) | tak |
 | `test_kontrole_ptrace.py` | Kontrola „ptrace”: ``kernel.yama.ptrace_scope`` co najmniej 1 | zespół (git) | tak |
 | `test_kontrole_rola_bazy.py` | Kontrola „rola bazy”: ostrzeżenie, gdy aplikacja łączy się z PostgreSQL superużytkownikiem | zespół (git) | tak |
 | `test_korespondencja.py` | Korespondencja stała Nexusa: szablony, nadawca i kolejka wysyłki | zespół (git) | tak |
@@ -131,7 +131,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 | `test_projekt_kod.py` | Ikony i zestaw stron: wyszukiwanie ikon, witryny z Web Kitu, szablony i uwagi o zasobach | zespół (git) | tak |
 | `test_przebieg_blad_bazy.py` | Chwilowy błąd bazy w trakcie przebiegu nie wyłącza anulowania, sygnału życia ani strażnika kredytów | zespół (git) | tak |
 | `test_przebieg_wyjatek_poza_obsluga.py` | Wyjątek przebiegu poza obsługą w ``AgentRunner.execute`` nie zostawia przebiegu w stanie „running” | zespół (git) | tak |
-| `test_przedsionek_zaloz.py` | `deploy/wydania/przedsionek-zaloz.sh`: przedsionek na zasobach osobnych od produkcji | zespół (git) | tak |
+| `test_staging_setup.py` | `deploy/wydania/staging-setup.sh`: przedsionek na zasobach osobnych od produkcji | zespół (git) | tak |
 | `test_przegladarka_agenta.py` | Przeglądarka agenta i zestaw stron: narzędzia, granice adresów, sterownik | zespół (git) | tak |
 | `test_przegladarka_na_zywo.py` | Przeglądarka agenta na żywo: sterownik (gniazdo sesji CDP, proxy, sterowanie, bezczynność) | zespół (git) | tak |
 | `test_przestrzen_konta.py` | Przestrzeń konta przy przyjmowaniu plików | zespół (git) | tak |

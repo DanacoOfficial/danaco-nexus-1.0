@@ -2,28 +2,28 @@
 Description=Danaco Nexus — proces media przedsionka (test.danaco-nexus.pl)
 Documentation=file://@NEXUS_KOD@/dokumentacja/eksploatacja/SKALOWANIE.md
 OnFailure=danaco-powiadom@%n.service
-After=network-online.target danaco-nexus-postgres.service @PRZEDSIONEK_VALKEY@
-Wants=network-online.target @PRZEDSIONEK_VALKEY@
+After=network-online.target danaco-nexus-postgres.service @STAGING_VALKEY@
+Wants=network-online.target @STAGING_VALKEY@
 Requires=danaco-nexus-postgres.service
 RequiresMountsFor=@NEXUS_MONTOWANIE@
 PartOf=danaco-nexus.target
 
 [Service]
 Type=simple
-User=@PRZEDSIONEK_ETAP_B_UZYTKOWNIK@
-Group=@PRZEDSIONEK_ETAP_B_GRUPA@
+User=@STAGING_ETAP_B_UZYTKOWNIK@
+Group=@STAGING_ETAP_B_GRUPA@
 UMask=0007
 # Kod z wydania stojącego w przedsionku — tak samo jak usługa API przedsionka.
-WorkingDirectory=@PRZEDSIONEK_KOD@/backend
-EnvironmentFile=@PRZEDSIONEK_ENV_WSPOLNE@
-EnvironmentFile=@PRZEDSIONEK_ENV_ETAPU@
-Environment=HOME=@PRZEDSIONEK_DANE@
+WorkingDirectory=@STAGING_KOD@/backend
+EnvironmentFile=@STAGING_ENV_WSPOLNE@
+EnvironmentFile=@STAGING_ENV_ETAPU@
+Environment=HOME=@STAGING_DANE@
 Environment=PYTHONUNBUFFERED=1
 Environment=NEXUS_METRYKI_PORT=8972
 # Przedsionek sprawdza wydanie, nie dźwiga ruchu — dwa zadania naraz wystarczą.
 Environment=NEXUS_MEDIA_WSPOLBIEZNOSC=2
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
-ExecStart=@PRZEDSIONEK_VENV@/bin/python -m nexus.proces_media
+ExecStart=@STAGING_VENV@/bin/python -m nexus.proces_media
 KillMode=mixed
 TimeoutStopSec=120
 Restart=always
@@ -51,8 +51,8 @@ MemorySwapMax=0
 TasksMax=1024
 OOMPolicy=continue
 CPUWeight=25
-ReadWritePaths=@PRZEDSIONEK_DANE@
-@?PRZEDSIONEK_LOGI@ReadWritePaths=@PRZEDSIONEK_LOGI@
+ReadWritePaths=@STAGING_DANE@
+@?STAGING_LOGI@ReadWritePaths=@STAGING_LOGI@
 
 [Install]
 WantedBy=danaco-nexus.target
