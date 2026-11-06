@@ -204,6 +204,7 @@ function makeReady(over: { calendar?: boolean; people?: boolean; contacts?: bool
     { '@type': 'Event', uid: 'u1', start: '2026-10-05T09:00:00', title: 'Starszy' },
     { '@type': 'Event', uid: 'u2', start: '2026-11-05T09:00:00', title: 'Nowszy' },
     { '@type': 'Task', uid: 'u3', title: 'Zadanie' },
+    { '@type': 'Event', uid: 'u4', title: 'Bez terminu' },
   ]);
   const notes = {
     start: vi.fn(),
@@ -236,7 +237,13 @@ function makeReady(over: { calendar?: boolean; people?: boolean; contacts?: bool
     outbox,
     templates: { list: vi.fn(() => Promise.resolve([])) },
     sharing: null,
-    contacts: over.contacts === false ? null : { name: 'contacts' },
+    contacts:
+      over.contacts === false
+        ? null
+        : {
+            name: 'contacts',
+            search: vi.fn(() => Promise.resolve([{ name: { full: 'Anna' }, emails: { a: { address: 'anna@example.com' } } }])),
+          },
     calendar: over.calendar === false ? null : { name: 'calendar' },
     notes: {},
     collaboration: { planner, people, notes, principals: null },
@@ -373,7 +380,7 @@ describe('modules', () => {
   it('opens a note link to a message in the search, and to an event in the calendar', async () => {
     await boot({}, '#/notes');
     const page = captured('notes');
-    expect((page['targets'] as { events: unknown[] }).events).toHaveLength(2);
+    expect((page['targets'] as { events: unknown[] }).events).toHaveLength(3);
     await call(() => fn(page, 'onOpenLink')({ type: 'message', title: 'Plan', ref: 'm' }));
     expect(calls('search')).toContainEqual(['search', 'Plan']);
     expect(window.location.hash).toBe('#/mail/list');
@@ -801,6 +808,48 @@ describe('list, sidebar and header', () => {
     await call(() => actions);
   });
 
+  it('gives the assistant the mailbox, the calendar and the means to change them', async () => {
+    await boot({}, '#/mail/list', { assistant: true });
+    await act(async () => {
+      controller.set({ mailboxes: mailboxes as never });
+      await Promise.resolve();
+    });
+    fireEvent.click(await screen.findByRole('button', { name: t.assistant }));
+    await waitFor(() => {
+      expect(captured('assistantPanel')).toBeDefined();
+    });
+    const host = captured('assistantPanel')['host'] as Record<string, unknown>;
+    await expect(fn(host, 'searchMailbox')('plan')).resolves.toEqual([]);
+    await expect(fn(host, 'unread')()).resolves.toEqual([]);
+    await expect(fn(host, 'calendar')()).resolves.toEqual([]);
+    expect(host['categories']).toEqual([{ id: 'c1', name: 'Praca' }]);
+    expect(host['timeZone']).toBeTruthy();
+    expect(fn(host, 'now')()).toBeInstanceOf(Date);
+    await expect(fn(host, 'addEvent')({ title: 'X' })).resolves.toBeUndefined();
+    await expect(fn(host, 'addTask')({ title: 'X' })).resolves.toBeUndefined();
+    await expect(fn(host, 'reschedule')({ id: 'e' })).resolves.toBeUndefined();
+    await call(() => fn(host, 'categorize')('e1', 'c1'));
+    expect(calls('toggleCategory')).toContainEqual(['toggleCategory', 'c1', ['e1']]);
+    await call(() => fn(captured('assistantPanel'), 'onClose')());
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: t.assistant })).not.toBeNull();
+    });
+  });
+
+  it('tells the assistant when there is no calendar, and gives it no inbox to read before the folders are known', async () => {
+    await boot({ calendar: false }, '#/mail/list', { assistant: true });
+    fireEvent.click(await screen.findByRole('button', { name: t.assistant }));
+    await waitFor(() => {
+      expect(captured('assistantPanel')).toBeDefined();
+    });
+    const host = captured('assistantPanel')['host'] as Record<string, unknown>;
+    expect(host['calendar']).toBeNull();
+    await expect(fn(host, 'unread')()).resolves.toEqual([]);
+    await expect(fn(host, 'addEvent')({})).rejects.toThrow('no calendar');
+    await expect(fn(host, 'addTask')({})).rejects.toThrow('no calendar');
+    await expect(fn(host, 'reschedule')({})).rejects.toThrow('no calendar');
+  });
+
   it('sends the answer of the assistant as a reply to the last message of the conversation', async () => {
     await withActive({}, {});
     cleanup();
@@ -881,6 +930,7 @@ describe('the composer of the app', () => {
     await waitFor(() => {
       expect(typeof captured('compose')['suggest']).toBe('function');
     });
+    await expect(fn(captured('compose'), 'suggest')('an')).resolves.toEqual(['Anna <anna@example.com>']);
     cleanup();
     hoisted.captured = {};
     await boot({ people: false, contacts: false });
@@ -1083,7 +1133,7 @@ describe('connection and notifications', () => {
       expect(hoisted.reminders.length).toBeGreaterThan(0);
     });
     const scheduler = hoisted.reminders[0]!.options;
-    expect((scheduler['events'] as Fn)()).toHaveLength(3);
+    expect((scheduler['events'] as Fn)()).toHaveLength(4);
     expect((scheduler['ready'] as Fn)()).toBe(true);
     expect((scheduler['zone'] as Fn)()).toBeTruthy();
     const subjectAt = new Date('2026-12-01T08:30:00Z');
