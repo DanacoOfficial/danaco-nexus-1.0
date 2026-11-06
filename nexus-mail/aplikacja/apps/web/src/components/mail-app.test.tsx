@@ -638,9 +638,11 @@ describe('connection', () => {
     render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
     await started();
     controller.set({ mailboxes: folders() });
-    fireEvent(window, new Event('offline'));
-    fireEvent(window, new Event('online'));
+    // The browser listeners are attached once the session has opened, a moment after the controller starts; on a
+    // loaded machine an event sent earlier is lost, so both events are repeated until the controller has seen them.
     await waitFor(() => {
+      fireEvent(window, new Event('offline'));
+      fireEvent(window, new Event('online'));
       expect(controller.calls).toContainEqual(['setOnline', false]);
       expect(controller.calls).toContainEqual(['setOnline', true]);
     });
