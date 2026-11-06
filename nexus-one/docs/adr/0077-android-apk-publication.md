@@ -19,13 +19,13 @@
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Status decyzji** | Przyjęta (rozdz. 3.2a rejestru decyzji właściciela, pozycja 69: pierwsze wydanie to Windows x64 i Android); wariant wykonania wybrany przez wykonawcę, sprawdzenie w sesji z prawami roota |
 | **Odbiorcy** | wydawca przeglądarki · administrator serwera · zespół strony Nexus Home |
-| **Przeznaczenie** | Ustala, jak podpisany plik APK Androida trafia na serwer (przedsionek i produkcja), jak wpisuje się go w wykaz pobrań strony produktu oraz jaką umowę ze stroną ma wpis „sklep” z adresem Google Play. |
+| **Przeznaczenie** | Ustala, jak podpisany plik APK Androida trafia na serwer (staging i production), jak wpisuje się go w wykaz pobrań strony produktu oraz jaką umowę ze stroną ma wpis „sklep” z adresem Google Play. |
 | **Zakres** | skrypt `publish-android.sh`, układ katalogów, kontrola podpisu, wpisy `apk` i `sklep` w `wydania.json`, brak wpisu w katalogu Omaha, typ pliku w serwerze aktualizacji |
 | **Poza zakresem** | budowa i podpis — [Android: plan i stan](../android-plan.md); wysyłka AAB do Google Play — `przegladarka/scripts/publish-play.sh`; plik `assetlinks.json` — [Android App Links](../integration/android-assetlinks.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
 | **Dokumenty powiązane** | [Android: plan i stan](../android-plan.md) · [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) · [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md) · [Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](0078-package-repository-not-public.md) · [Blokady](../../BLOCKERS.md) |
 | **Źródła normatywne** | `infrastruktura/deploy/publish-android.sh` · `infrastruktura/deploy/katalog-wydan.py` · `infrastruktura/deploy/katalog-wydan-test.py` · `przegladarka/scripts/package-android.sh` · `infrastruktura/update-server/src/server.ts` |
-| **Zasada nadrzędna** | Android jest częścią pierwszego wydania, więc plik APK z serwera ma ten sam przebieg co Windows: najpierw przedsionek, potem produkcja, a publikacja na przedsionek niczego nie zmienia w tym, co serwuje produkcja. |
+| **Zasada nadrzędna** | Android jest częścią pierwszego wydania, więc plik APK z serwera ma ten sam przebieg co Windows: najpierw staging, potem production, a publikacja na staging niczego nie zmienia w tym, co serwuje production. |
 
 ---
 
@@ -52,11 +52,11 @@ na serwer. Strona produktu w Nexus Home (`strona/js/nexus-one.js`) czyta wykaz i
 | Obszar | Rozstrzygnięcie |
 |---|---|
 | Skrypt | `infrastruktura/deploy/publish-android.sh [--wariant android-arm64\|android-x64] [--sklep] <przedsionek\|produkcja> <katalog z package-android.sh> [katalog repozytorium]`, zbudowany jak `publish-windows.sh` |
-| Układ | tylko `<repo>/android/<etap>/`: plik `NexusOne-<wersja>-android-<wariant>.apk` i `SHA256SUMS-<wariant>`; adres publiczny `<adres usług>/repo/android/<etap>/…`; publikacja na przedsionek zapisuje wyłącznie w podkatalogu przedsionka, więc nie zmienia plików ani wykazu produkcji |
+| Układ | tylko `<repo>/android/<etap>/`: plik `NexusOne-<wersja>-android-<wariant>.apk` i `SHA256SUMS-<wariant>`; adres publiczny `<adres usług>/repo/android/<etap>/…`; publikacja na staging zapisuje wyłącznie w podkatalogu stagingu, więc nie zmienia plików ani wykazu production |
 | Wykaz pobrań | tylko na produkcji i tylko dla `android-arm64` (telefony użytkowników): wpis `android,arm64,apk` z sumą SHA-256, rozmiarem i adresem pliku z `android/produkcja/`; `android-x64` (emulator) zostaje w katalogu etapu |
 | Wpis „sklep” | `--sklep` dopisuje wpis `android,arm64,sklep` z adresem `https://play.google.com/store/apps/details?id=pl.danaco.nexusone` i bez pliku (`katalog-wydan.py strona --link`, adres musi być `https`); opcja jest jawna, bo o obecności aplikacji w Google Play decyduje właściciel w Play Console |
 | Katalog Omaha | Android nie trafia do katalogu Omaha: Chromium na Androidzie nie ma aktualizatora, schemat wydań serwera aktualizacji zna `win`, `mac` i `linux`, a aktualizacje idą przez Google Play; APK zainstalowany ręcznie wymienia się ręcznie ([Android: plan i stan](../android-plan.md)) |
-| Podpis | produkcja przyjmuje tylko plik podpisany kluczem wydania: skrypt porównuje odcisk SHA-256 certyfikatu z `apksigner verify --print-certs` z odciskiem certyfikatu klucza z `android-apk.p12` (`keytool -list`, te same ścieżki i zmienne co w `package-android.sh`); nieczytelny magazyn kluczy, brak podpisu albo inny certyfikat (na przykład klucz deweloperski drzewa Chromium) kończą się kodem 3; przedsionek przyjmuje każdy poprawny podpis i ostrzega |
+| Podpis | production przyjmuje tylko plik podpisany kluczem wydania: skrypt porównuje odcisk SHA-256 certyfikatu z `apksigner verify --print-certs` z odciskiem certyfikatu klucza z `android-apk.p12` (`keytool -list`, te same ścieżki i zmienne co w `package-android.sh`); nieczytelny magazyn kluczy, brak podpisu albo inny certyfikat (na przykład klucz deweloperski drzewa Chromium) kończą się kodem 3; staging przyjmuje każdy poprawny podpis i ostrzega |
 | Sumy | skrypt sprawdza plik z `SHA256SUMS-<wariant>` zapisanym przy pakowaniu, więc plik zmieniony po pakowaniu zatrzymuje publikację |
 | Serwer aktualizacji | typ `application/vnd.android.package-archive` dla `.apk`, obsługa zakresów bajtów (`Range`) i `HEAD`, żeby telefon wznowił przerwane pobieranie; katalog `android/` zostaje dostępny przy zamknięciu ścieżek Linuksa ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](0078-package-repository-not-public.md)) |
 
@@ -68,9 +68,9 @@ dlatego w wykazie jest jeden `apk` (arm64), a drugi wariant nie trafia do wykazu
 
 ## 3. Konsekwencje
 
-- Pierwsze wydanie Androida: `package-android.sh --require-signature android-arm64`, `publish-android.sh przedsionek …`, instalacja z przedsionka na telefonie, `publish-android.sh produkcja …`, kopia
-  `wydania.json` do strony Home; po publikacji aplikacji w Play Console `publish-android.sh --sklep produkcja …` ponownie dla tej samej wersji (wpis `apk` zostaje zastąpiony tym samym plikiem, dochodzi `sklep`).
-- Telefon z APK z przedsionka podpisanym innym kluczem niż wydanie nie zaktualizuje się do wersji produkcyjnej bez odinstalowania; skrypt ostrzega o tym na przedsionku.
+- Pierwsze wydanie Androida: `package-android.sh --require-signature android-arm64`, `publish-android.sh staging …`, instalacja z stagingu na telefonie, `publish-android.sh production …`, kopia
+  `wydania.json` do strony Home; po publikacji aplikacji w Play Console `publish-android.sh --sklep production …` ponownie dla tej samej wersji (wpis `apk` zostaje zastąpiony tym samym plikiem, dochodzi `sklep`).
+- Telefon z APK z stagingu podpisanym innym kluczem niż wydanie nie zaktualizuje się do wersji produkcyjnej bez odinstalowania; skrypt ostrzega o tym na stagingu.
 - Testy `katalog-wydan-test.py` (wpisy `apk` i `sklep`, zastępowanie, odmowa adresu innego niż `https`) są napisane i nieuruchomione.
 
 ---

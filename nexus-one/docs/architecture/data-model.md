@@ -40,7 +40,7 @@
 
 ## 1. Zasady ogólne
 
-Jedna instancja PostgreSQL 18 na etap (przedsionek i produkcja), dwa schematy: `account` (fasada konta Gaia) i `sync` (serwer Sync). Identyfikatory to UUID, a znaczniki czasu to `timestamptz`. Sekrety w bazie
+Jedna instancja PostgreSQL 18 na etap (staging i production), dwa schematy: `account` (fasada konta Gaia) i `sync` (serwer Sync). Identyfikatory to UUID, a znaczniki czasu to `timestamptz`. Sekrety w bazie
 (klucze podpisu, klucz keystore) są szyfrowane w aplikacji kluczem `NEXUS_KEK` (AES-256-GCM). Wszystkie tabele wskazujące na konto mają `ON DELETE CASCADE`, więc usunięcie wiersza `account.accounts` kasuje dane konta
 ([Natychmiastowe usunięcie konta Nexus One](../adr/0070-immediate-account-erasure.md)).
 

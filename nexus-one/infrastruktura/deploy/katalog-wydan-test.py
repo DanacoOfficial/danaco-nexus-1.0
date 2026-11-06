@@ -98,7 +98,7 @@ class CatalogTest(unittest.TestCase):
         versions = self.run_page(
             manifest,
             "156.0.8078.1004",
-            [f"android,arm64,apk,{apk},https://x/android/produkcja/{apk.name}"],
+            [f"android,arm64,apk,{apk},https://x/android/production/{apk.name}"],
             [f"android,arm64,sklep,{store}"],
         )
         files = {f["rodzaj"]: f for f in versions[0]["pliki"]}

@@ -1,5 +1,5 @@
 import { createHash, generateKeyPairSync, verify } from 'node:crypto';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -189,10 +189,12 @@ describe('package repository', () => {
   const root = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'repo-'));
   mkdirSync(join(root, 'repo', 'dists', 'stable'), { recursive: true });
   mkdirSync(join(root, 'repo', 'pool'), { recursive: true });
-  mkdirSync(join(root, 'repo', 'android', 'przedsionek'), { recursive: true });
+  mkdirSync(join(root, 'repo', 'android', 'staging'), { recursive: true });
+  // The former stage name stays as a link, so addresses published before the rename keep working.
+  symlinkSync('staging', join(root, 'repo', 'android', 'przedsionek'));
   writeFileSync(join(root, 'repo', 'dists', 'stable', 'InRelease'), 'signed index');
   writeFileSync(join(root, 'repo', 'pool', 'nexus-one_1.0_amd64.deb'), 'deb');
-  writeFileSync(join(root, 'repo', 'android', 'przedsionek', 'NexusOne.apk'), '0123456789');
+  writeFileSync(join(root, 'repo', 'android', 'staging', 'NexusOne.apk'), '0123456789');
   writeFileSync(join(root, 'secret'), 'outside');
   const repoServer = createUpdateServer({
     releases: () => [],
@@ -228,7 +230,7 @@ describe('package repository', () => {
   });
 
   it('serves an APK with its type and answers byte ranges so a phone can resume a download', async () => {
-    const url = `${repo}/repo/android/przedsionek/NexusOne.apk`;
+    const url = `${repo}/repo/android/staging/NexusOne.apk`;
     const whole = await fetch(url);
     expect(whole.status).toBe(200);
     expect(whole.headers.get('content-type')).toBe('application/vnd.android.package-archive');
@@ -263,8 +265,15 @@ describe('package repository', () => {
     expect(await conditional.text()).toBe('0123456789');
   });
 
+  it('serves the same APK under the former stage name', async () => {
+    const former = await fetch(`${repo}/repo/android/przedsionek/NexusOne.apk`);
+    const current = await fetch(`${repo}/repo/android/staging/NexusOne.apk`);
+    expect(former.status).toBe(200);
+    expect(await former.text()).toBe(await current.text());
+  });
+
   it('answers HEAD for release files with their size and no body', async () => {
-    const head = await fetch(`${repo}/repo/android/przedsionek/NexusOne.apk`, { method: 'HEAD' });
+    const head = await fetch(`${repo}/repo/android/staging/NexusOne.apk`, { method: 'HEAD' });
     expect(head.status).toBe(200);
     expect(head.headers.get('content-length')).toBe('10');
     expect(await head.text()).toBe('');

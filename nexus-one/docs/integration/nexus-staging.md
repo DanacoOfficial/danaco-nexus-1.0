@@ -1,4 +1,4 @@
-# Nexus One — Usługi Danaco Nexus dla Nexus One na przedsionku
+# Nexus One — Usługi Danaco Nexus dla Nexus One na stagingu
 
 | | |
 |---|---|
@@ -15,16 +15,16 @@
 
 | | |
 |---|---|
-| **Tytuł** | Usługi Danaco Nexus dla Nexus One na przedsionku |
+| **Tytuł** | Usługi Danaco Nexus dla Nexus One na stagingu |
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | deweloper · tester · administrator usług |
-| **Przeznaczenie** | Zbiera adresy, punkty i zasady dostępu usług Danaco Nexus i Nexus Home, z którymi Nexus One łączy się na przedsionku. |
-| **Zakres** | wystawca OIDC, punkty OAuth, zasoby z tokenem Bearer, usługi Nexus One na przedsionku, token dostępu, usunięcie konta, konto bez planu płatnego |
+| **Przeznaczenie** | Zbiera adresy, punkty i zasady dostępu usług Danaco Nexus i Nexus Home, z którymi Nexus One łączy się na stagingu. |
+| **Zakres** | wystawca OIDC, punkty OAuth, zasoby z tokenem Bearer, usługi Nexus One na stagingu, token dostępu, usunięcie konta, konto bez planu płatnego |
 | **Poza zakresem** | kontrakt punktów — repozytorium Nexus (`dokumentacja/integracje/nexus-one.md`); stos usług — [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) |
 | **Dokument nadrzędny** | [Integracje Nexus One z innymi aplikacjami](README.md) |
 | **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](../adr/0045-nexus-oidc-in-the-browser.md) · [Konta wyłącznie w Nexus Home](../adr/0051-accounts-only-in-nexus-home.md) · [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) |
 | **Źródła normatywne** | kontrakt Nexusa (`dokumentacja/integracje/nexus-one.md`) · `przegladarka/build/args/staging.gni` · `infrastruktura/deploy/stos/przedsionek.env` |
-| **Zasada nadrzędna** | Wystawcą tożsamości jest Nexus Home pod adresem `https://test.danaco-nexus.pl` na przedsionku i `https://danaco-nexus.pl` na produkcji. |
+| **Zasada nadrzędna** | Wystawcą tożsamości jest Nexus Home pod adresem `https://test.danaco-nexus.pl` na stagingu i `https://danaco-nexus.pl` na production. |
 
 ---
 
@@ -41,23 +41,23 @@ OIDC pod tymi samymi adresami jest Nexus Home ([Konta wyłącznie w Nexus Home](
 
 | Element | Wartość |
 |---|---|
-| Wystawca (`iss`) | `https://test.danaco-nexus.pl` (przedsionek) |
+| Wystawca (`iss`) | `https://test.danaco-nexus.pl` (staging) |
 | Odkrywanie i JWKS | `/.well-known/openid-configuration` i `/.well-known/jwks.json` (ES256), bez hasła Basic |
 | OAuth | `/oauth/authorize` (PKCE S256), `/oauth/token`, `/oauth/userinfo`, `/oauth/revoke`, `/oauth/end-session`, bez hasła Basic |
 | Powrót klientów | `nexus-one-desktop` do `/oauth/nexus-one/callback`; `nexus-one-android` do `/oauth/nexus-one/android` |
 | Zasoby z tokenem Bearer (bez hasła Basic) | `GET /api/nexus-one/uprawnienia`; `/api/conversations*`; `/api/runs/{id}` i `/api/runs/{id}/events` (SSE: `run.started`, `text.delta`, `run.completed`); `/api/cloud/*` |
-| Pozostałe `/api/*` | wymagają hasła przedsionka |
-| Usługi Nexus One na przedsionku (od 2026-10-07) | `/nexus-one2/konto/*` na `127.0.0.1:8980`, `/nexus-one2/sync/*` na `8981`, `/nexus-one2/update/*` na `8982` (stos `nexus-one@przedsionek`, bez hasła Basic, bez kompresji; `/wewnetrzne/*` zwraca 404); dawny tor `/nexus-one/*` (porty 8970 i 8971) usunięto, a serwer Caddy zwraca 404 |
+| Pozostałe `/api/*` | wymagają hasła stagingu |
+| Usługi Nexus One na stagingu (od 2026-10-07) | `/nexus-one2/konto/*` na `127.0.0.1:8980`, `/nexus-one2/sync/*` na `8981`, `/nexus-one2/update/*` na `8982` (stos `nexus-one@staging`, bez hasła Basic, bez kompresji; `/wewnetrzne/*` zwraca 404); dawny tor `/nexus-one/*` (porty 8970 i 8971) usunięto, a serwer Caddy zwraca 404 |
 | Token dostępu | `aud` równe `["nexus-api","nexus-one-sync"]`, ważność 15 minut; z `resource=nexus-one-sync` `aud` równe `nexus-one-sync` i `scope` równy `nexus.sync` |
 | Usunięcie konta | Home woła `POST http://127.0.0.1:8981/wewnetrzne/konta/<sub>/usun` z nagłówkiem `X-Nexus-One-Sekret` ([Natychmiastowe usunięcie konta Nexus One](../adr/0070-immediate-account-erasure.md)) |
 | Konto bez planu płatnego | `nexus_active=false` i odpowiedź 402 `{"kod":"wymagana_usluga_nexus"}` na rozmowach i w plikach |
-| Pliki na przedsionku | `/api/cloud/*` zwraca 502 (przedsionek bez podpiętej chmury) |
+| Pliki na stagingu | `/api/cloud/*` zwraca 502 (staging bez podpiętej chmury) |
 
 Baza Sync przedsionka to PostgreSQL stosu (`nexus-one/przedsionek/postgres`); dawna baza `nexus_one_sync_test` w klastrze Nexusa należała do usuniętego toru 8970.
 
 ---
 
-*Koniec dokumentu. Usługi Danaco Nexus dla Nexus One na przedsionku — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Usługi Danaco Nexus dla Nexus One na stagingu — Stan wdrożenia, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

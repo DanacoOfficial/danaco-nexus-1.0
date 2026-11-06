@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
 # Publishes a Windows build of Nexus One (ADR-0050) from the output of przegladarka/scripts/package-windows.sh.
 #
-# Usage: publish-windows.sh <przedsionek|produkcja> <windows dir> [repository dir]
-# Release order: przedsionek first (the update check of a test machine), then produkcja.
+# Usage: publish-windows.sh <staging|production> <windows dir> [repository dir]
+# The former stage names przedsionek and produkcja are accepted as well.
+# Release order: staging first (the update check of a test machine), then production.
 #
 # One layout, read by the update servers of both stages (stos/compose.yaml). Both stages serve the same
-# repository directory, so each stage has its own subdirectory and a build tested on przedsionek never
-# replaces what produkcja serves:
+# repository directory, so each stage has its own subdirectory and a build tested on staging never
+# replaces what production serves:
 #   <repository>/windows/<stage>/           the CRX3 package of the installer (what the updater downloads),
 #                                           the full installer, NexusOneSetup.exe and SHA256SUMS-win-x64
 #                                           of the stage, at <update URL>/repo/windows/<stage>/
+#   <repository>/windows/<former name>      symbolic link to <stage>: addresses published under przedsionek or
+#                                           produkcja keep working
 #   <repository>/windows/                   NexusOneSetup.exe and SHA256SUMS-win-x64, the stable download
-#                                           address: a copy written on produkcja only
+#                                           address: a copy written on production only
 #   <stage data>/update/releases.json       Omaha catalog of the stage (RELEASES_FILE), reloaded on SIGHUP
-#   <repository>/wydania.json               download manifest for the product page, written on produkcja
+#   <repository>/wydania.json               download manifest for the product page, written on production
 #                                           only; copy it to nexus-home strona/pobieranie/nexus-one.json
 # Linux is not in the Omaha catalog: publish-packages.sh covers apt, dnf and the archive.
 #
@@ -23,7 +26,7 @@ set -euo pipefail
 
 workspace="$(cd "$(dirname "$0")/../.." && pwd)"
 project=/danaco-nexus/danaco-projects/danaco-nexus-1.0
-stage="${1:?stage: przedsionek or produkcja}"
+stage_arg="${1:?stage: staging or production (the former przedsionek or produkcja is accepted too)}"
 windows_dir="$(realpath "${2:?directory with the output of package-windows.sh}")"
 repo="$(realpath -m "${3:-${NEXUS_ONE_REPO_DIR:-${project}/releases/nexus-one/repo}}")"
 crx_tool="${NEXUS_CRX_TOOL:-${project}/build/nexus-one/chromium/src/out/linux-x64/crx3_build_action}"
@@ -31,19 +34,23 @@ key=/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der
 appid='{8a4e2b91-5c3d-4f76-a1e8-6b9d0c2f4e37}'
 public_base='https://api.danaco-nexus.pl/nexus-one2/update/repo'
 
-case "${stage}" in
-  przedsionek)
-    stage_en=staging
+# stage is the canonical name (directory, URL, container); stage_legacy is the former Polish name that older
+# catalogs, manifests and containers may still carry.
+case "${stage_arg}" in
+  staging | przedsionek)
+    stage=staging
+    stage_legacy=przedsionek
     data_dir="${project}/environments/staging/nexus-one/data"
     stage_base='https://test.danaco-nexus.pl/nexus-one2/update/repo'
     ;;
-  produkcja)
-    stage_en=production
+  production | produkcja)
+    stage=production
+    stage_legacy=produkcja
     data_dir="${project}/environments/production/nexus-one/data"
     stage_base="${public_base}"
     ;;
   *)
-    echo "unknown stage ${stage}" >&2
+    echo "unknown stage ${stage_arg}" >&2
     exit 2
     ;;
 esac
@@ -86,7 +93,13 @@ cp "${installer}" "${work}/mini_installer.exe"
 (cd "${work}" && zip -q -X payload.zip mini_installer.exe)
 
 stage_dir="${repo}/windows/${stage}"
+legacy_dir="${repo}/windows/${stage_legacy}"
+# A directory published under the former name becomes the canonical one; the former name stays as a link.
+if [[ -d "${legacy_dir}" && ! -L "${legacy_dir}" && ! -e "${stage_dir}" ]]; then
+  mv "${legacy_dir}" "${stage_dir}"
+fi
 mkdir -p "${stage_dir}"
+[[ -e "${legacy_dir}" || -L "${legacy_dir}" ]] || ln -s "${stage}" "${legacy_dir}"
 "${crx_tool}" "${stage_dir}/${crx_name}" "${work}/payload.zip" "${key}"
 cp -f "${installer}" "${windows_dir}/SHA256SUMS-win-x64" "${stage_dir}/"
 cp -f "${setup}" "${stage_dir}/"
@@ -95,7 +108,7 @@ python3 "${workspace}/infrastruktura/deploy/katalog-wydan.py" omaha \
   --catalog "${data_dir}/update/releases.json" --version "${version}" --appid "${appid}" \
   --crx "${stage_dir}/${crx_name}" --url "${stage_base}/windows/${stage}/${crx_name}"
 
-if [[ "${stage}" == produkcja ]]; then
+if [[ "${stage}" == production ]]; then
   cp -f "${setup}" "${windows_dir}/SHA256SUMS-win-x64" "${repo}/windows/"
   notes=()
   [[ -f "${workspace}/docs/wydania/${version}.md" ]] && notes=(--notes "${workspace}/docs/wydania/${version}.md")
@@ -106,6 +119,6 @@ if [[ "${stage}" == produkcja ]]; then
 fi
 
 # The container is nexus-one-<staging|production>-update-server-1; the former Polish name serves until stack.sh migrates.
-/usr/bin/sg docker -c "docker kill -s HUP nexus-one-${stage_en}-update-server-1 || docker kill -s HUP nexus-one-${stage}-update-server-1" >/dev/null 2>&1 ||
+/usr/bin/sg docker -c "docker kill -s HUP nexus-one-${stage}-update-server-1 || docker kill -s HUP nexus-one-${stage_legacy}-update-server-1" >/dev/null 2>&1 ||
   echo "warning: the update server of ${stage} was not signalled; restart danaco-nexus-one@${stage} to load the catalog" >&2
 echo "published ${crx_name} to ${stage}"

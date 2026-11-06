@@ -1,10 +1,10 @@
 # Nexus One services next to Nexus Home (ADR-0045, ADR-0046, ADR-0051): the OAuth/Gaia facade and
 # token exchange of Nexus One Account, the Chromium Sync server and the update server with the
-# threat list. Accounts live only at Nexus Home. One stack per stage (przedsionek, produkcja),
-# started from the release the stage points to by stos.sh (unit danaco-nexus-one@<etap>): the stage's
-# public settings in <etap>.env, secrets in /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env (never in git), the
+# threat list. Accounts live only at Nexus Home. One stack per stage (staging, production),
+# started from the release the stage points to by stack.sh (unit danaco-nexus-one@<stage>): the stage's
+# public settings in <stage>.env, secrets in /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<stage>.env (never in git), the
 # image tag of the release in obrazy.env (written by the release build), data in
-# /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-one/<etap>. Caddy of danaco-nexus routes
+# /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-one/<stage>. Caddy of danaco-nexus routes
 # <host>/nexus-one2/{konto,sync,update}/* to the stage's ports (prefix stripped; the public prefix
 # is compiled into released browsers).
 x-account-env: &account-env
@@ -112,7 +112,7 @@ services:
       # Catalog of the stage, written by ../publish-windows.sh to <DATA_DIR>/update/releases.json.
       RELEASES_FILE: /data/releases.json
       INTAKE_DIR: /data/intake
-      SERVER_NAME: ${ETAP:?}
+      SERVER_NAME: ${SERVER_NAME:?}
       THREAT_LIST_FILE: /data/threats/hosts.txt
       # Hosts confirmed as wrongly listed (one per line); the daily update leaves them out.
       THREAT_EXCEPTIONS_FILE: /data/threats/wyjatki.txt

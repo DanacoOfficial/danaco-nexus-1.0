@@ -53,7 +53,7 @@ class Sandbox:
         self.stack_dir = root / "stack"
         self.stack_dir.mkdir()
         shutil.copy(STACK, self.stack_dir / "stack.sh")
-        for name in ("obrazy.env", "przedsionek.env", "produkcja.env", "compose.yaml"):
+        for name in ("obrazy.env", "staging.env", "production.env", "compose.yaml"):
             (self.stack_dir / name).write_text("", encoding="utf-8")
         (root / "secrets").mkdir()
         bindir = root / "bin"
@@ -105,7 +105,43 @@ def test_project_name_for_both_spellings(box: Sandbox, given: str, polish: str, 
     (call,) = box.compose_calls()
     assert call.startswith(f"compose -p nexus-one-{english} ")
     assert f"nexus-one-{polish}" not in call
+    assert f"--env-file {box.stack_dir}/{english}.env" in call
+
+
+@pytest.mark.parametrize(("given", "polish", "english"), STAGES)
+def test_settings_file_falls_back_to_the_former_name(box: Sandbox, given: str, polish: str, english: str) -> None:
+    (box.stack_dir / f"{english}.env").unlink()
+    (box.stack_dir / f"{polish}.env").write_text("", encoding="utf-8")
+    result = box.run(given, "config")
+    assert result.returncode == 0, result.stderr
+    (call,) = box.compose_calls()
     assert f"--env-file {box.stack_dir}/{polish}.env" in call
+
+
+@pytest.mark.parametrize(("given", "polish", "english"), STAGES)
+def test_secrets_file_prefers_the_stage_name_and_accepts_the_former_one(
+    box: Sandbox, given: str, polish: str, english: str
+) -> None:
+    secrets = box.root / "secrets"
+    (secrets / f"{polish}.env").write_text("", encoding="utf-8")
+    assert box.run(given, "config").returncode == 0
+    (call,) = box.compose_calls()
+    assert f"--env-file {secrets}/{polish}.env" in call
+    box.log.unlink()
+    (secrets / f"{english}.env").write_text("", encoding="utf-8")
+    assert box.run(given, "config").returncode == 0
+    (call,) = box.compose_calls()
+    assert f"--env-file {secrets}/{english}.env" in call
+
+
+@pytest.mark.parametrize(("stage", "server_name"), [("staging", "przedsionek"), ("production", "produkcja")])
+def test_shipped_settings_carry_the_canonical_stage_and_the_published_server_name(
+    stage: str, server_name: str
+) -> None:
+    lines = (STACK.parent / f"{stage}.env").read_text(encoding="utf-8").splitlines()
+    values = dict(line.split("=", 1) for line in lines if line and not line.startswith("#"))
+    assert values["ETAP"] == stage
+    assert values["SERVER_NAME"] == server_name
 
 
 @pytest.mark.parametrize(("given", "polish", "english"), STAGES)

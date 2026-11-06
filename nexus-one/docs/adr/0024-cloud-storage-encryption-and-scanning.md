@@ -52,7 +52,7 @@ i wznawialne, pobieranie zakresów, szyfrowanie niezależne od dostawcy magazynu
 | Szyfrowanie | segmenty 64 KiB w AES-256-GCM z kluczem konta; losowy 8-bajtowy prefiks nonce, nonce segmentu `prefiks`, numer segmentu; dane dodatkowe z kluczem obiektu, numerem i znacznikiem ostatniego segmentu (konstrukcja STREAM wykrywa zamianę kolejności, przeniesienie i obcięcie); klucz danych konta zawinięty kluczem KEK |
 | Wysyłanie | tus 1.0 na wieloczęściowym wysyłaniu S3: części od 5 MiB, reszta między żądaniami w bazie; długość rezerwowana w limicie planu przy tworzeniu wysyłania |
 | Skanowanie | ClamAV (`INSTREAM`) po zakończeniu wysyłania; stany wersji `pending`, `clean`, `infected`, `unscanned`; pobranie `pending` kończy się kodem 409, a `infected` kodem 403 |
-| Magazyn lokalny | MinIO z archiwalnego obrazu Bitnami (obrazy `minio/minio` przestały być publikowane); produkcja miała używać MinIO budowanego ze źródeł, Ceph RGW albo S3 dostawcy |
+| Magazyn lokalny | MinIO z archiwalnego obrazu Bitnami (obrazy `minio/minio` przestały być publikowane); production miała używać MinIO budowanego ze źródeł, Ceph RGW albo S3 dostawcy |
 
 ---
 

@@ -40,9 +40,9 @@
 
 ## 1. Kontekst
 
-Pierwsze wydanie obejmuje Windows x64. Dotąd brak certyfikatu Authenticode blokował produkcję: `tag_exe` zapisuje oznaczenie aplikacji (identyfikator i nazwę, bez których metainstalator nie zainstaluje przeglądarki)
+Pierwsze wydanie obejmuje Windows x64. Dotąd brak certyfikatu Authenticode blokował production: `tag_exe` zapisuje oznaczenie aplikacji (identyfikator i nazwę, bez których metainstalator nie zainstaluje przeglądarki)
 jako dodatkowy certyfikat w podpisie PKCS#7 pliku (`chrome/updater/certificate_tag.cc` w Chromium 156 odczytuje i przepisuje strukturę podpisu), więc niepodpisanego pliku nie oznaczy;
-`package-windows.sh` nie pisał wtedy `NexusOneSetup.exe`, a `publish-windows.sh produkcja` odmawiał. Właściciel zdecydował, że instalatory wychodzą bez podpisu, jak jego wcześniejsze pliki `.exe`, a podpis ma
+`package-windows.sh` nie pisał wtedy `NexusOneSetup.exe`, a `publish-windows.sh production` odmawiał. Właściciel zdecydował, że instalatory wychodzą bez podpisu, jak jego wcześniejsze pliki `.exe`, a podpis ma
 dojść automatycznie, gdy certyfikat trafi do katalogu sekretów.
 
 ---
@@ -57,7 +57,7 @@ dojść automatycznie, gdy certyfikat trafi do katalogu sekretów.
 | Co to znaczy dla użytkownika | podpis nośnikowy nie jest podpisem wydawcy: żaden urząd go nie poświadcza, Windows pokazuje „nieznany wydawca” i SmartScreen ostrzega tak samo jak przy pliku niepodpisanym; aktualizator czyta oznaczenie z własnego obrazu i nie sprawdza tego podpisu |
 | Prawdziwy certyfikat | po dodaniu `authenticode.pfx` i `authenticode-haslo` do katalogu sekretów `sign-windows.sh` podpisuje oba pliki, a oznaczenie trafia do pliku z prawdziwym podpisem; nic w skryptach nie trzeba zmieniać |
 | `--require-signature` | zostaje: bez certyfikatu pakowanie kończy się kodem 3 |
-| Publikacja | `publish-windows.sh` publikuje na przedsionek i produkcję także bez podpisu; dla każdego pliku bez podpisu zaufanego przez publiczny urząd (`osslsigncode verify`) wypisuje ostrzeżenie do dziennika; brak `NexusOneSetup.exe` w katalogu (starsze pakowanie) zatrzymuje publikację |
+| Publikacja | `publish-windows.sh` publikuje na staging i production także bez podpisu; dla każdego pliku bez podpisu zaufanego przez publiczny urząd (`osslsigncode verify`) wypisuje ostrzeżenie do dziennika; brak `NexusOneSetup.exe` w katalogu (starsze pakowanie) zatrzymuje publikację |
 | Instrukcja | [Instalacja i pierwsze uruchomienie](../instalacja-uzytkownik.md): „Więcej informacji”, potem „Uruchom mimo to”, po sprawdzeniu sumy SHA-256 |
 
 Rozważony i odrzucony wariant: `UpdaterSetup.exe --install=<oznaczenie>` (przełącznik `kInstallSwitch` przyjmuje oznaczenie z wiersza poleceń, `chrome/updater/constants.h`) wymagałby od użytkownika

@@ -16,6 +16,17 @@
 NEXUS_ONE_STOS=infrastruktura/deploy/stos
 NEXUS_ONE_OBRAZY=(nexus-account-api nexus-update-server)
 
+# Canonical stage name (staging|production) of $1, or of ETAP_EN / ETAP when $1 is empty. The release scripts pass
+# the former Polish name in ETAP (przedsionek|produkcja) and the canonical one in ETAP_EN.
+stage_name() {
+  local given="${1:-${ETAP_EN:-${ETAP:-}}}"
+  case "$given" in
+    staging | przedsionek) echo staging ;;
+    production | produkcja) echo production ;;
+    *) echo "$given" ;;
+  esac
+}
+
 # Programs of the gate and of the image build. The full gate never skips a step for a missing
 # program: a release with a partial gate could not carry kontrola=pelna.
 sprawdz_parametry_aplikacji() {
@@ -78,16 +89,14 @@ zbuduj_aplikacji() {
 # The compose file with the public settings of each stage, placeholder secrets and image references
 # must resolve: a missing variable or a broken file stops the build, not the promotion.
 sprawdz_stos_compose() {
-  local etap etap_en robocze
+  local stage robocze
   robocze="$(mktemp -d)"
   TYMCZASOWE+=("$robocze")
   printf 'POSTGRES_PASSWORD=x\nNEXUS_KEK=x\nNEXUS_HOME_APP_KEY=x\n' >"$robocze/sekrety.env"
   printf 'NEXUS_ONE_OBRAZ_KONTO=nexus-account-api:proba\nNEXUS_ONE_OBRAZ_AKTUALIZACJE=nexus-update-server:proba\n' \
     >"$robocze/obrazy.env"
-  for etap in przedsionek produkcja; do
-    etap_en=production
-    [ "$etap" = produkcja ] || etap_en=staging
-    docker compose -p "nexus-one-$etap_en" -f "$NEXUS_ONE_STOS/compose.yaml" --env-file "$NEXUS_ONE_STOS/$etap.env" \
+  for stage in staging production; do
+    docker compose -p "nexus-one-$stage" -f "$NEXUS_ONE_STOS/compose.yaml" --env-file "$NEXUS_ONE_STOS/$stage.env" \
       --env-file "$robocze/sekrety.env" --env-file "$robocze/obrazy.env" config --quiet
   done
 }
@@ -125,11 +134,7 @@ kontrole_etapu_aplikacji() {
   local wersja="$WERSJE/$1" katalog="${NEXUS_ONE_SEKRETY:-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one}" sekrety
   local prawa obraz oczekiwany obecny
   # The secrets file carries the stage name staging or production; the former name $ETAP.env is a fallback.
-  case "$ETAP" in
-    przedsionek) sekrety="$katalog/staging.env" ;;
-    produkcja) sekrety="$katalog/production.env" ;;
-    *) sekrety="$katalog/$ETAP.env" ;;
-  esac
+  sekrety="$katalog/$(stage_name).env"
   [ -f "$sekrety" ] || sekrety="$katalog/$ETAP.env"
   if [ ! -f "$sekrety" ]; then
     mow "ODMOWA: brak sekretów etapu $sekrety (instalacja etapu: $wersja/$NEXUS_ONE_STOS/README.md)"
@@ -169,16 +174,16 @@ kontrole_etapu_aplikacji() {
 # NEXUS_ONE_DYM_E2E=0 skips the end-to-end check.
 dym_aplikacji() {
   local etap="$1" wskazanie stos ustawienia port_konto port_sync port_update koniec bledy=0
-  local konto obrazy projekt usluga obraz oczekiwany_konto oczekiwany_aktualizacje etap_en=staging
-  case "$etap" in
-    produkcja)
-      wskazanie="$BIEZACA"
-      etap_en=production
-      ;;
+  local konto obrazy projekt usluga obraz oczekiwany_konto oczekiwany_aktualizacje etap_en
+  etap_en="$(stage_name "$etap")"
+  case "$etap_en" in
+    production) wskazanie="$BIEZACA" ;;
     *) wskazanie="$PRZEDSIONEK" ;;
   esac
   stos="$wskazanie/$NEXUS_ONE_STOS"
-  ustawienia="$stos/$etap.env"
+  # Versions built before the rename carry <przedsionek|produkcja>.env instead of <staging|production>.env.
+  ustawienia="$stos/$etap_en.env"
+  [ -f "$ustawienia" ] || ustawienia="$stos/$etap.env"
   port_konto="$(sed -n 's/^PORT_KONTO=//p' "$ustawienia" 2>/dev/null | tail -n 1)"
   port_sync="$(sed -n 's/^PORT_SYNC=//p' "$ustawienia" 2>/dev/null | tail -n 1)"
   port_update="$(sed -n 's/^PORT_UPDATE=//p' "$ustawienia" 2>/dev/null | tail -n 1)"
@@ -238,11 +243,7 @@ dym_aplikacji() {
   done
 
   # The test account file carries the stage name staging or production; the former <etap>-konto-testowe.env is a fallback.
-  case "$etap" in
-    przedsionek) konto=staging-test-account.env ;;
-    produkcja) konto=production-test-account.env ;;
-    *) konto="$etap-konto-testowe.env" ;;
-  esac
+  konto="$etap_en-test-account.env"
   konto="/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/$konto"
   [ -e "$konto" ] || konto="/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/$etap-konto-testowe.env"
   konto="${NEXUS_ONE_DYM_KONTO:-$konto}"

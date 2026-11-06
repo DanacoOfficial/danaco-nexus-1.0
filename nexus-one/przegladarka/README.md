@@ -70,7 +70,7 @@ Testy UI (`browser_tests`, `interactive_ui_tests`) kodu Nexus: filtr `--gtest_fi
 
 WebUI (`webui/`, Lit) korzysta z sąsiedniego katalogu `../system-projektowy` (zbudowany: `pnpm install && pnpm build`); bez niego `pnpm -C webui build` nie rozwiąże importów. Asystent, pliki i kalendarz to API Danaco Nexus
 ([Część pakietu połączonych aplikacji Nexus](../docs/adr/0043-connected-nexus-suite.md), [Logowanie przeglądarki kontem Nexus (OIDC) i dostęp stron do API Nexusa](../docs/adr/0045-nexus-oidc-in-the-browser.md)), konto i Sync to Nexus One Account
-([Usługi na przedsionku i produkcji Danaco Nexus oraz jedno logowanie](../docs/adr/0046-nexus-one2-staging-services.md)). `pnpm -C webui test` (Vitest w Chromium, axe, pokrycie co najmniej 95%). GRIT pakuje `webui/dist`, więc po zmianach
+([Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../docs/adr/0046-nexus-one2-staging-services.md)). `pnpm -C webui test` (Vitest w Chromium, axe, pokrycie co najmniej 95%). GRIT pakuje `webui/dist`, więc po zmianach
 najpierw `pnpm -C webui build`, potem cel `chrome` (nie tylko `browser_tests`), inaczej binarka ma stare strony.
 
 Pakiety Linux i pomiary wydajności: [Pakowanie przeglądarki](docs/packaging.md), [Pomiary wydajności](docs/performance.md).
@@ -85,7 +85,7 @@ pnpm -C webui smoke ../chromium/src/out/linux-x64-testing/chrome
 ## 3. Adresy usług
 
 Domyślnie produkcyjne (`build/config/nexus_services.gni`): wystawca i API Nexusa `https://danaco-nexus.pl`, usługi Nexus One `https://api.danaco-nexus.pl/nexus-one2/{konto,sync,update}`. Budowy testowe z `build/args/staging.gni` używają
-przedsionka `https://test.danaco-nexus.pl`. W czasie działania nadpisują je przełączniki ([Przełączniki adresów usług Nexus w czasie uruchomienia](../docs/adr/0034-service-endpoint-switches.md), tylko `https://` albo `http://` pętli zwrotnej):
+stagingu `https://test.danaco-nexus.pl`. W czasie działania nadpisują je przełączniki ([Przełączniki adresów usług Nexus w czasie uruchomienia](../docs/adr/0034-service-endpoint-switches.md), tylko `https://` albo `http://` pętli zwrotnej):
 
 ```bash
 chrome --nexus-issuer=https://test.danaco-nexus.pl \

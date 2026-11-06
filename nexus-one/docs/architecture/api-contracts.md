@@ -22,7 +22,7 @@
 | **Zakres** | zasady wspólne, fasada konta Gaia, Sync, punkty wewnętrzne, serwer aktualizacji, punkty Nexusa i Nexus Home używane przez Nexus One, mostek WebUI |
 | **Poza zakresem** | pola żądań i odpowiedzi — specyfikacja OpenAPI `sync/apps/api/openapi.json` i kontrakty repozytoriów Nexusa oraz Nexus Home |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Architektura techniczna](technical-architecture.md) · [Diagramy sekwencji](sequences.md) · [Konta wyłącznie w Nexus Home](../adr/0051-accounts-only-in-nexus-home.md) · [Usługi Danaco Nexus dla Nexus One](../integration/nexus-przedsionek.md) |
+| **Dokumenty powiązane** | [Architektura techniczna](technical-architecture.md) · [Diagramy sekwencji](sequences.md) · [Konta wyłącznie w Nexus Home](../adr/0051-accounts-only-in-nexus-home.md) · [Usługi Danaco Nexus dla Nexus One](../integration/nexus-staging.md) |
 | **Źródła normatywne** | `sync/apps/api/openapi.json` · `sync/apps/api/src/oauth/oauth.controller.ts` · `sync/apps/api/src/sync/internal.controller.ts` · `infrastruktura/update-server/src/server.ts` · umowa kont (`umowy/konta/openapi.yaml`) |
 | **Zasada nadrzędna** | Źródłem prawdy są specyfikacje OpenAPI 3.1 generowane z kodu i umowy kont; ten dokument opisuje zasady i przegląd, a nie pola. |
 

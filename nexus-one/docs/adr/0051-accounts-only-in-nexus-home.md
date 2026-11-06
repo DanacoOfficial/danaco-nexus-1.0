@@ -69,7 +69,7 @@ Nexus ich nie przejmie”.
   zakresów i klientów względem `openapi.yaml`; ścieżka umowy z `NEXUS_HOME_CONTRACT`).
 - Usunięcie konta w Home dochodzi do Sync przez `POST /wewnetrzne/konta/{sub}/usun` (sekret `X-Nexus-One-Sekret`): Home kolejkuje
   i wysyła to wywołanie przy usunięciu konta, a Sync kasuje całe konto Nexus One z danymi i dziennikiem audytowym natychmiast
-  ([Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md)). Przebieg na przedsionku nie został sprawdzony na żywo.
+  ([Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md)). Przebieg na stagingu nie został sprawdzony na żywo.
 - Lokalny stos z portalami konta, plików i asystenta oraz testami end-to-end opartymi na logowaniu hasłem w portalu został usunięty
   razem z usługami plików i asystenta; obecny test end-to-end to `infrastruktura/e2e/nexus-one.spec.ts`.
 - Sync nie sprawdza planu płatnego; tabela `account.subscriptions` i typ `plan` nie są czytane

@@ -23,7 +23,7 @@
 | **Zakres** | platformy, hosting usług, ochrona, klucze kryptograficzne, zakres Androida, konta, skutki dla macOS i Androida |
 | **Poza zakresem** | konta — [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md) i [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md); ochrona — [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Usługi na przedsionku Danaco Nexus](0046-nexus-one2-staging-services.md) · [Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md) · [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md) · [Android — plan](../android-plan.md) |
+| **Dokumenty powiązane** | [Usługi na stagingu Danaco Nexus](0046-nexus-one2-staging-services.md) · [Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md) · [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md) · [Android — plan](../android-plan.md) |
 | **Źródła normatywne** | `infrastruktura/deploy/stos/` · `przegladarka/build/args/` · `przegladarka/browser/android/` |
 | **Zasada nadrzędna** | Usługi Nexus One działają na serwerze Danaco Nexus przez Docker Compose i skrypty wydań, bez Helm i Terraform. |
 

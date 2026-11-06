@@ -126,7 +126,7 @@ Pliki przechowuje API Nexusa; przeglądarka jest jego klientem.
 
 | Wymaganie | Kryterium akceptacji |
 |---|---|
-| Panel plików: przeglądanie, wysyłanie, edycja plików tekstowych, wersje, kosz, ulubione, udostępnianie linkiem z prawem edycji, hasłem i datą wygaśnięcia | testy WebUI i test dymny na przedsionku |
+| Panel plików: przeglądanie, wysyłanie, edycja plików tekstowych, wersje, kosz, ulubione, udostępnianie linkiem z prawem edycji, hasłem i datą wygaśnięcia | testy WebUI i test dymny na stagingu |
 | Zapis pobrań do plików Nexusa | „Zapisz w Cloud” dla ostatnich pobrań, limit 64 MB na plik przez mostek |
 | Kopia profilu: eksport szyfrowany hasłem użytkownika (PBKDF2-HMAC-SHA256 i AES-256-GCM, hasło co najmniej 12 znaków) i import z przywracaniem ustawień, interfejs w ustawieniach Nexus | plik `nexus-one-backup-<data>.json` w wersji 2; testy `profile-backup.test.ts` i `backup-section.test.ts` ([Kopia profilu: stan i warianty](../adr/0055-profile-backup-options.md)) |
 
