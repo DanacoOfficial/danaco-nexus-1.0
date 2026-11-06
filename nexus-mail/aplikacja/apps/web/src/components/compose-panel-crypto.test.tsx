@@ -492,3 +492,142 @@ describe('closing', () => {
     });
   });
 });
+
+describe('pictures in the message', () => {
+  const picture = '<img src="data:image/png;base64,iVBORw0KGgo=">';
+
+  async function typePicture() {
+    await ready();
+    fireEvent.change(await screen.findByLabelText(t.messageBody), { target: { value: picture } });
+  }
+
+  it('uploads a picture of the message and remembers its bytes for later encryption', async () => {
+    const props = setup();
+    await typePicture();
+    fireEvent.click(screen.getByRole('button', { name: t.send }));
+    await waitFor(() => {
+      expect(props.composer.send).toHaveBeenCalled();
+    });
+    expect(props.uploadBlob).toHaveBeenCalledTimes(1);
+    expect(props.crypto.local.remember).toHaveBeenCalledWith('bu', expect.any(Uint8Array));
+  });
+
+  it('keeps a picture on the computer while the message is to be encrypted', async () => {
+    const props = setup();
+    await typePicture();
+    await choose({ encrypt: true, sign: false, protocol: 'openpgp' });
+    fireEvent.click(screen.getByRole('button', { name: t.send }));
+    await waitFor(() => {
+      expect(props.crypto.protect).toHaveBeenCalled();
+    });
+    expect(props.uploadBlob).not.toHaveBeenCalled();
+    expect(props.crypto.local.add).toHaveBeenCalledWith(expect.any(Uint8Array));
+    const fields = props.crypto.protect.mock.calls[0]![0] as { inlineImages: { blobId: string }[] };
+    expect(fields.inlineImages[0]!.blobId).toBe('local:1');
+  });
+
+  it('does not upload a picture again when the message is sent a second time', async () => {
+    const props = setup();
+    props.composer.send.mockRejectedValueOnce(new Error('refused'));
+    await typePicture();
+    fireEvent.click(screen.getByRole('button', { name: t.send }));
+    expect((await screen.findByRole('alert')).textContent).toBe(t.sendFailed);
+    fireEvent.click(screen.getByRole('button', { name: t.send }));
+    await waitFor(() => {
+      expect(props.composer.send).toHaveBeenCalledTimes(2);
+    });
+    expect(props.uploadBlob).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('details of the window', () => {
+  const waiting = (identities: ComposePanelProps['identities']) =>
+    ({
+      t,
+      locale: 'pl-PL',
+      seed: {},
+      composer: {},
+      identities,
+      templates: null,
+      uploads: { subscribe: () => () => undefined, snapshot: () => NO_JOBS },
+      blobUrl: () => '',
+      online: true,
+    }) as unknown as ComposePanelProps;
+
+  it('speaks English for an English locale', async () => {
+    setup({ locale: 'en-US' });
+    expect(await screen.findByLabelText(t.to)).toBeTruthy();
+  });
+
+  it('forgets the identities when the window closes before they arrive, whether they arrive or fail', async () => {
+    let arrive: (list: Identity[]) => void = () => undefined;
+    let fail: (error: Error) => void = () => undefined;
+    render(
+      <ComposePanel
+        {...waiting(
+          () =>
+            new Promise<Identity[]>((resolve) => {
+              arrive = resolve;
+            }),
+        )}
+      />,
+    ).unmount();
+    arrive([identity]);
+    render(
+      <ComposePanel
+        {...waiting(
+          () =>
+            new Promise<Identity[]>((_resolve, reject) => {
+              fail = reject;
+            }),
+        )}
+      />,
+    ).unmount();
+    fail(new Error('late'));
+    await Promise.resolve();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('sends with Control or Command and Enter', async () => {
+    const props = setup();
+    await ready();
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Enter', metaKey: true });
+    await waitFor(() => {
+      expect(props.composer.send).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('does not tell about an undo that no longer works', async () => {
+    const props = setup({}, { canUndo: true });
+    props.composer.undo.mockResolvedValue(false);
+    await ready();
+    fireEvent.click(screen.getByRole('button', { name: t.send }));
+    await waitFor(() => {
+      expect(props.onSent).toHaveBeenCalled();
+    });
+    (props.onSent.mock.calls[0]![0] as () => void)();
+    await waitFor(() => {
+      expect(props.composer.undo).toHaveBeenCalled();
+    });
+    expect(props.onUndone).not.toHaveBeenCalled();
+  });
+
+  it('sends the protected bytes at once when no time is chosen', async () => {
+    const props = setup();
+    props.crypto.protect.mockResolvedValue(sealed);
+    await ready();
+    fireEvent.click(screen.getByRole('button', { name: t.send }));
+    await waitFor(() => {
+      expect(props.composer.sendRaw).toHaveBeenCalled();
+    });
+    expect(props.composer.sendRaw.mock.calls[0]![1]).not.toHaveProperty('sendAt');
+  });
+
+  it('adds no files when the chooser gives none', async () => {
+    const props = setup();
+    await ready();
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: null } });
+    expect(props.uploads.add).not.toHaveBeenCalled();
+  });
+});

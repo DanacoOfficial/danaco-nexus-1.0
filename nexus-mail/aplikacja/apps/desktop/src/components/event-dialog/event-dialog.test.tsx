@@ -360,4 +360,45 @@ describe('guests', () => {
     await settle();
     expect(document.querySelector('[role="alert"]')?.textContent).toBe(t('calendar.findTimeFailed'));
   });
+
+  it('finds a time of one hour when the end of the event is not a date, in the zone of the app for an event without a zone', async () => {
+    const principals = {
+      resources: vi.fn(),
+      byEmail: vi.fn(() => Promise.resolve(null)),
+      availability: vi.fn(() => Promise.resolve([])),
+    };
+    const { value } = props({ event: event({ timeZone: null }), principals: principals as unknown as PrincipalsApi });
+    await show(value);
+    expect((control(t('calendar.timeZone')) as HTMLSelectElement).value).toBe('Europe/Warsaw');
+    await enter(control(t('calendar.end')), '');
+    await enter(control(t('calendar.guestAddress')), 'ola@example.pl');
+    await click(button(t('calendar.addGuest')));
+    await click(button(t('calendar.findTime')));
+    await settle();
+    const slots = [...document.querySelectorAll<HTMLButtonElement>('[role="status"] button')];
+    expect(slots.length).toBeGreaterThan(0);
+    await click(slots[0]!);
+    expect((control(t('calendar.end')) as HTMLInputElement).value).toMatch(/^2026-/);
+  });
+
+  it('finds a time without a directory of the organisation, treating every guest as busy at an unknown time', async () => {
+    const { value } = props();
+    await show(value);
+    await enter(control(t('calendar.guestAddress')), 'ola@example.pl');
+    await click(button(t('calendar.addGuest')));
+    await click(button(t('calendar.findTime')));
+    await settle();
+    expect(document.querySelector('[role="status"]')?.textContent).toContain(t('calendar.unknownBusy', { names: 'ola@example.pl' }));
+  });
+});
+
+describe('the organizer', () => {
+  it('saves an event of a person who has no identity with an empty name', async () => {
+    const { value, handlers } = props();
+    await render(<EventDialog {...value} />, { ownAddress: 'anna@example.pl' });
+    await enter(control(t('calendar.eventTitle')), 'Bez imienia');
+    await click(button(t('actions.save')));
+    await settle();
+    expect(handlers.onSave).toHaveBeenCalledTimes(1);
+  });
 });
