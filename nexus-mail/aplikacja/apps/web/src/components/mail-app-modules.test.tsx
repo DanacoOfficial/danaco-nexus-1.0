@@ -13,6 +13,7 @@ type Fn = (...args: unknown[]) => unknown;
 const hoisted = vi.hoisted(() => ({
   ready: null as unknown,
   openFails: false,
+  openPending: false,
   narrow: false,
   captured: {} as Record<string, Props>,
   push: null as unknown,
@@ -34,6 +35,7 @@ vi.mock('../client/account-sessions', () => ({
   AccountSessions: class {
     open = (_account: unknown, onCollaboration: () => void, onMail: () => void) => {
       hoisted.captured['sessions'] = { onCollaboration, onMail };
+      if (hoisted.openPending) return new Promise(() => undefined);
       return hoisted.openFails ? Promise.reject(new Error('down')) : Promise.resolve(hoisted.ready);
     };
     stopAll = hoisted.sessions.stopAll;
@@ -302,6 +304,7 @@ beforeEach(() => {
   vi.stubGlobal('Notification', Object.assign(vi.fn(), { permission: 'default' }));
   hoisted.captured = {};
   hoisted.openFails = false;
+  hoisted.openPending = false;
   hoisted.narrow = false;
   hoisted.push = null;
   hoisted.notifier = null;
@@ -872,6 +875,47 @@ describe('list, sidebar and header', () => {
   });
 });
 
+describe('place of the reading pane', () => {
+  it('shows the list above the message when the pane is at the bottom', async () => {
+    await withActive({}, { settings: { readingPane: 'bottom' } });
+    expect(captured('list')).toBeDefined();
+    expect(captured('reader')).toBeDefined();
+  });
+
+  it('shows the list and the message one after another when the pane is off', async () => {
+    await boot({ settings: { readingPane: 'off' } });
+    await act(async () => {
+      controller.set({ mailboxes: mailboxes as never, ids: ['e1'], emails: { e1: summary('e1') as never }, active: 'e1' });
+      await Promise.resolve();
+    });
+    expect(captured('list')).toBeDefined();
+    expect(captured('reader')).toBeUndefined();
+    cleanup();
+    hoisted.captured = {};
+    await withActive({}, { settings: { readingPane: 'off' } }, '#/mail/reader');
+    expect(captured('reader')).toBeDefined();
+    expect(captured('list')).toBeUndefined();
+  });
+
+  it('opens a message in the reader when the pane is off', async () => {
+    await boot({ settings: { readingPane: 'off' } });
+    await act(async () => {
+      controller.set({ mailboxes: mailboxes as never, ids: ['e1'], emails: { e1: summary('e1') as never } });
+      await Promise.resolve();
+    });
+    await call(() => fn(captured('list'), 'onOpen')('e1'));
+    await waitFor(() => {
+      expect(window.location.hash).toBe('#/mail/reader');
+    });
+  });
+
+  it('shows the notes of an account without a calendar', async () => {
+    await boot({ calendar: false }, '#/notes');
+    expect((captured('notes')['targets'] as { events: unknown[] }).events).toEqual([]);
+    expect((captured('notes')['targets'] as { message: unknown }).message).toBeNull();
+  });
+});
+
 describe('the composer of the app', () => {
   async function composing() {
     const ready = await boot();
@@ -1024,6 +1068,38 @@ describe('keyboard', () => {
     controller.set({ mailboxes: [mailbox('i', 'inbox', 'Odebrane')] as never });
     press('g', 'a');
     expect(calls('openMailbox')).toEqual([]);
+  });
+
+  it('does nothing before the mailbox is connected', async () => {
+    hoisted.openPending = true;
+    window.history.replaceState(null, '', '#/mail/list');
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    await screen.findByText(t.loading);
+    press('c', 'j', 'o', 'e');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(controller.calls).toEqual([]);
+  });
+
+  it('does not open a reply or a forward of a message the server no longer has', async () => {
+    const ready = await withActive();
+    ready.reader.email.mockResolvedValue({ value: null as never });
+    press('r', 'a', 'f');
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(captured('compose')).toBeUndefined();
+    expect(ready.reader.email).toHaveBeenCalledTimes(3);
+  });
+
+  it('adds the open message to the selection and takes it out again', async () => {
+    await withActive();
+    press('x');
+    expect(calls('select').at(-1)![1]).toEqual(new Set(['e1']));
+    await act(async () => {
+      controller.set({ selected: new Set(['e1']) });
+      await Promise.resolve();
+    });
+    press('x');
+    expect(calls('select').at(-1)![1]).toEqual(new Set());
   });
 
   it('does nothing without an open message', async () => {
