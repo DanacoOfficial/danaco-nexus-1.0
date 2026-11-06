@@ -687,7 +687,7 @@ describe('refused offline changes', () => {
     act(() => {
       controller.set({ rejected: 2, rejections: [{ objectId: 'e1', subject: 'Plan', reason: 'notFound' }] });
     });
-    expect(screen.getByText(t.changesRejected)).toBeTruthy();
+    expect(await screen.findByText(t.changesRejected)).toBeTruthy();
     expect(screen.getByText(`Plan — ${t.rejectNotFound}`)).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: t.close })[0]!);
     expect(screen.queryByText(t.changesRejected)).toBeNull();

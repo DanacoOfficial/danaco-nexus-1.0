@@ -16,7 +16,7 @@ Klient pocztowy z uprawnieniami skrzynki mógł nadal usuwać wiadomości przez 
 |---|---|---|---|
 | Chroni przed usunięciem przez klienta | nie | tak | tak |
 | Zależy od zgodności dwóch systemów | tak | nie (serwer sam odmawia) | tak |
-| Dodatkowe dane do przechowania | nie | nie | tak, a kopii produkcji nie ma (ADR-0034) |
+| Dodatkowe dane do przechowania | nie | nie | tak, a kopii production nie ma (ADR-0034) |
 | Suma z wstrzymaniem wysyłki | niezależne | wymaga złożenia ograniczeń | — |
 
 ## Decyzja

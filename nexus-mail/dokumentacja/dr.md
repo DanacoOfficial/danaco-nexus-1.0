@@ -19,12 +19,12 @@
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | Operator |
 | **Przeznaczenie** | Opisuje, co chroni powrót do poprzedniej wersji aplikacji, czego nie chroni brak kopii zapasowych i jak postąpić w typowych awariach. |
-| **Zakres** | zabezpieczenia produkcji, scenariusze awarii, zmiana decyzji o kopiach, test stosu |
+| **Zakres** | zabezpieczenia production, scenariusze awarii, zmiana decyzji o kopiach, test stosu |
 | **Poza zakresem** | codzienna obsługa — [Runbook operacyjny](operations.md); wdrożenie — [Wdrożenie](deployment.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [Runbook operacyjny](operations.md) · [Wdrożenie](deployment.md) · [Rejestr blokad](blokady.md) |
 | **Źródła normatywne** | [ADR-0034](adr/0034-bez-helm-terraform-i-kopii.md) · `infrastruktura/deploy/wydania` · `infrastruktura/scripts/smoke.sh` |
-| **Zasada nadrzędna** | Produkcja nie ma kopii zapasowych, a powrót wersji nie przywraca danych. |
+| **Zasada nadrzędna** | Production nie ma kopii zapasowych, a powrót wersji nie przywraca danych. |
 
 ---
 
@@ -39,13 +39,13 @@
 
 ## 1. Stan
 
-Produkcja Nexus Mail nie ma kopii zapasowych ([ADR-0034](adr/0034-bez-helm-terraform-i-kopii.md)). Nie ma więc celu punktu odtworzenia ani celu czasu odtworzenia z kopii: po utracie
-danych produkcji odtworzenie z kopii nie jest możliwe. Powrót do poprzedniej wersji aplikacji zapewnia punkt przywracania wydań (`cofnij.sh nexus-mail 1`), a nie dane.
+Production Nexus Mail nie ma kopii zapasowych ([ADR-0034](adr/0034-bez-helm-terraform-i-kopii.md)). Nie ma więc celu punktu odtworzenia ani celu czasu odtworzenia z kopii: po utracie
+danych production odtworzenie z kopii nie jest możliwe. Powrót do poprzedniej wersji aplikacji zapewnia punkt przywracania wydań (`cofnij.sh nexus-mail 1`), a nie dane.
 Dysk serwera nie jest szyfrowany ([ADR-0082](adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)).
 
 | Co | Zabezpieczenie | Czego nie chroni |
 |---|---|---|
-| Wersja aplikacji | poprzednia wersja produkcji zostaje do następnej zmiany; powrót jednym poleceniem | danych baz i poczty |
+| Wersja aplikacji | poprzednia wersja production zostaje do następnej zmiany; powrót jednym poleceniem | danych baz i poczty |
 | Poczta przychodząca w czasie awarii | nadawcy ponawiają doręczenie do 5 dni (RFC 5321), MX wskazuje ten sam host | poczty już doręczonej i skrzynek |
 | Konfiguracja serwera poczty | plan generowany z repozytorium (`serwer/stalwart/environments/host-production.json`), nakładany idempotentnie | wiadomości i kont zapisanych w serwerze |
 | Domeny i klucze DKIM | klucze w `/etc/danaco/secrets`, rekordy w repozytorium DNS | — |
@@ -71,7 +71,7 @@ Brak kopii oznacza przyjęcie ryzyka utraty poczty użytkowników po awarii dysk
 
 ## 4. Test stosu
 
-`infrastruktura/scripts/smoke.sh` sprawdza na izolowanym projekcie Compose wyłącznie start stosu do zdrowia; nie dotyczy produkcji.
+`infrastruktura/scripts/smoke.sh` sprawdza na izolowanym projekcie Compose wyłącznie start stosu do zdrowia; nie dotyczy production.
 Wynik z 30.09.2026: [start stosu](wydajnosc/start-stosu.md).
 
 ---

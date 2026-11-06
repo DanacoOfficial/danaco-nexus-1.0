@@ -23,13 +23,13 @@ kopią zapasową z testem odtworzenia i monitoringiem. Stalwart 0.16 trzyma konf
    w wolumenie `stalwart-credentials`. Stalwart startuje po `service_completed_successfully`. Ten sam obraz
    (z podniesionym OpenSSL) uruchamia serwer — jedna wersja binarki, zero High/Critical w Trivy.
 4. **Brzeg**: Caddy (TLS ACME, HSTS, nagłówki), JMAP i DAV kierowane wprost do Stalwarta.
-5. **Kopie**: nie ma ani kopii produkcji, ani narzędzia kopii i testu odtworzenia (ADR-0034, decyzja właściciela z 11.10.2026).
+5. **Kopie**: nie ma ani kopii production, ani narzędzia kopii i testu odtworzenia (ADR-0034, decyzja właściciela z 11.10.2026).
 6. **Monitoring**: Prometheus z blackbox (zdrowie usług, powitanie SMTP, ważność certyfikatów), reguły
    alertów, Loki przez Alloy (logi JSON kontenerów), Grafana z pulpitem jako kod.
 
 ## Konsekwencje
 
-- Każda zmiana planu Stalwarta trafia do produkcji przez ponowne uruchomienie `stalwart-init`
+- Każda zmiana planu Stalwarta trafia do production przez ponowne uruchomienie `stalwart-init`
   (idempotentne `apply`) — bez ręcznych zmian w panelu.
 - Klucz API płaszczyzny sterowania rotuje się przy każdym starcie inicjalizatora.
 - Wariantu Kubernetes (Helm) nie ma; obrazy, zmienne i konwencja `*_FILE` pozostają wspólne dla Compose i stosu na danaco-nexus.

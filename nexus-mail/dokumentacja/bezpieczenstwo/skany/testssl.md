@@ -60,7 +60,7 @@ SWEET32, FREAK, DROWN, LOGJAM, TICKETBLEED).
 |---|---|---|
 | 12465, 12993, 12443 | CRITICAL `cert_chain_of_trust`, HIGH `cert_revocation`, MEDIUM `cert_extlifeSpan`, MEDIUM `overall_grade` | certyfikat samopodpisany bez OCSP/CRL, z długim okresem ważności; ocena ogólna obniżona przez certyfikat |
 
-Na produkcji certyfikaty wydaje ACME (Stalwart, Caddy) — lista kontrolna wdrożenia obejmuje
+Na production certyfikaty wydaje ACME (Stalwart, Caddy) — lista kontrolna wdrożenia obejmuje
 powtórzenie testu na nazwach publicznych.
 
 ---

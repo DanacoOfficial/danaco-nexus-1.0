@@ -1,13 +1,13 @@
-# ADR-0034: Bez Helm, Terraform i kopii zapasowych produkcji
+# ADR-0034: Bez Helm, Terraform i kopii zapasowych production
 
-- Status: przyjęta (decyzja właściciela z 12.10.2026: bez Helm i Terraform, wdrożenie Docker Compose i skrypty wydań); brak kopii zapasowych produkcji to decyzja właściciela z 11.10.2026
+- Status: przyjęta (decyzja właściciela z 12.10.2026: bez Helm i Terraform, wdrożenie Docker Compose i skrypty wydań); brak kopii zapasowych production to decyzja właściciela z 11.10.2026
 - Data: 2026-10-11
 - Dotyczy: `infrastruktura/` (usunięte `helm/` i `terraform/`), `infrastruktura/scripts/smoke.sh`, `dokumentacja/dr.md`
 - Zmienia: ADR-0026 (kopie zapasowe, RPO i RTO, wariant Kubernetes)
 
 ## Kontekst
 
-Plan F15 zakładał trzy sposoby wdrożenia (Compose, Helm, Terraform) i kopie zapasowe z celami RPO 1 h i RTO 30 min. Produkcja Nexus Mail działa
+Plan F15 zakładał trzy sposoby wdrożenia (Compose, Helm, Terraform) i kopie zapasowe z celami RPO 1 h i RTO 30 min. Production Nexus Mail działa
 na jednym hoście danaco-nexus wspólnym z innymi usługami, a wdrożenia prowadzą skrypty `repozytorium/wydania`. Właściciel zdecydował 11.10.2026, że
 kopii zapasowych Nexus Mail nie ma.
 
@@ -22,7 +22,7 @@ kopii zapasowych Nexus Mail nie ma.
 
 ## Decyzja
 
-Helm i Terraform usunięto; właściciel potwierdził to 12.10.2026 (decyzja właściciela z 12.10.2026). Wdrożenie to Docker Compose i skrypty wydań. Produkcja nie ma kopii zapasowych. Ręczne narzędzie `backup/backup.sh` i `restore.sh` oraz test odtworzenia w teście dymnym
+Helm i Terraform usunięto; właściciel potwierdził to 12.10.2026 (decyzja właściciela z 12.10.2026). Wdrożenie to Docker Compose i skrypty wydań. Production nie ma kopii zapasowych. Ręczne narzędzie `backup/backup.sh` i `restore.sh` oraz test odtworzenia w teście dymnym
 (`scripts/smoke.sh`) usunięto w A2 (11.10.2026: „bez kopii zapasowych” obejmuje także narzędzie kopii); test dymny sprawdza wyłącznie start stosu,
 bez obietnicy RPO i RTO. Dokumentacja nie opisuje już procedur odtwarzania z kopii (`dokumentacja/dr.md`).
 

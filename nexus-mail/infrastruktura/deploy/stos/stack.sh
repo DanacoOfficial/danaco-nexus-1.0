@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Runs the Nexus Mail stack of a stage from the release this file belongs to (unit danaco-nexus-mail@<etap>).
 #
-#   stack.sh przedsionek|staging|produkcja|production up|stop|down|ps|config
+#   stack.sh staging|production|przedsionek|produkcja up|stop|down|ps|config
 #
 # Compose project nexus-mail-<staging|production>: compose.yaml with compose.host.yaml and the stage overlay
-# (produkcja: compose.host-mail.yaml — the host mail server; przedsionek: compose.host-staging.yaml — its own).
-# Public settings: <etap>.env next to this file; secrets and data: SECRETS_DIR and DATA_DIR of that file;
+# (production: compose.host-mail.yaml — the host mail server; staging: compose.host-staging.yaml — its own).
+# Public settings: <stage>.env next to this file; secrets and data: SECRETS_DIR and DATA_DIR of that file;
 # image tags of the release: obrazy.env, written by the release build (repozytorium/wydania/zbuduj.sh
 # nexus-mail). A working tree has no obrazy.env, so the stack never runs from unreleased files.
 # PLATFORM_OWNERS (sub of Nexus Home accounts) comes from SECRETS_DIR/platform-owners.env.
@@ -15,9 +15,10 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 compose_dir="$(cd "$here/../../compose" && pwd -P)"
-usage() { echo "usage: $0 przedsionek|staging|produkcja|production up|stop|down|ps|config" >&2; }
+usage() { echo "usage: $0 staging|production|przedsionek|produkcja up|stop|down|ps|config (legacy: przedsionek|staging|produkcja|production)" >&2; }
 
-# The stage is accepted in both languages: stage is the Polish name (env files, overlay), stage_en the English one.
+# The stage is accepted in both languages: stage is the Polish name (the former project, env file and secrets
+# script argument), stage_en the canonical English one.
 stage="${1:-}"
 case "$stage" in
   produkcja | production)
@@ -40,9 +41,12 @@ if [ ! -f "$here/obrazy.env" ]; then
   echo "$here/obrazy.env is missing: the stack runs only from a release (repozytorium/wydania/zbuduj.sh nexus-mail)" >&2
   exit 1
 fi
-secrets_dir="$(sed -n 's/^SECRETS_DIR=//p' "$here/$stage.env")"
+# Public settings: staging.env or production.env; releases built before the rename carry <przedsionek|produkcja>.env.
+stage_env="$here/$stage_en.env"
+[ -f "$stage_env" ] || stage_env="$here/$stage.env"
+secrets_dir="$(sed -n 's/^SECRETS_DIR=//p' "$stage_env")"
 owners="$secrets_dir/platform-owners.env"
-env_files=(--env-file "$here/$stage.env")
+env_files=(--env-file "$stage_env")
 if [ -f "$owners" ]; then env_files+=(--env-file "$owners"); fi
 # The image tags come last, so a stray line in the other files cannot point the stage at other images.
 env_files+=(--env-file "$here/obrazy.env")
@@ -58,7 +62,7 @@ if [ -s "$secrets_dir/connector_kek" ]; then compose+=(-f "$compose_dir/compose.
 if [ -f "$secrets_dir/fcm_service_account" ] && [ -f "$secrets_dir/apns_key" ]; then
   compose+=(-f "$compose_dir/compose.push.yaml")
 fi
-if grep -q '^NEXUS_API_URL=.' "$here/$stage.env"; then compose+=(-f "$compose_dir/compose.host-assistant.yaml"); fi
+if grep -q '^NEXUS_API_URL=.' "$stage_env"; then compose+=(-f "$compose_dir/compose.host-assistant.yaml"); fi
 compose+=("${env_files[@]}")
 
 # Container IDs (all states) of a project.

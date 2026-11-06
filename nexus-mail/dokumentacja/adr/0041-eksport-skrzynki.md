@@ -6,7 +6,7 @@
 
 ## Kontekst
 
-Użytkownik ma prawo wyjść z poczty z własnymi danymi (przenoszenie), a produkcja nie ma kopii zapasowych (ADR-0034), więc eksport jest jedyną drogą
+Użytkownik ma prawo wyjść z poczty z własnymi danymi (przenoszenie), a production nie ma kopii zapasowych (ADR-0034), więc eksport jest jedyną drogą
 do własnej kopii wiadomości.
 
 ## Rozważone warianty

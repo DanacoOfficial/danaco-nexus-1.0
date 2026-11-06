@@ -23,5 +23,5 @@ sterowania (kolumna `retention_days`), tam też jest legal hold skrzynek.
 
 ## Konsekwencje
 
-- Usunięcie jest nieodwracalne, bo produkcja nie ma kopii zapasowych (ADR-0034); legal hold ma pierwszeństwo.
+- Usunięcie jest nieodwracalne, bo production nie ma kopii zapasowych (ADR-0034); legal hold ma pierwszeństwo.
 - Harmonogram jest częścią wdrożenia (`infrastruktura/scripts/maintenance.sh`); bez niego ustawienie nie działa.

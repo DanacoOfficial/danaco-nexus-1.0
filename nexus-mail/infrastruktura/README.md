@@ -80,7 +80,7 @@ GitHub Actions ani CI zdalnego; wydania i kontrole wykonuje lokalna kontrola wyd
 | Uruchomienie produkcyjne | `cp compose/.env.example compose/.env`, uzupełnić, `docker compose -f compose/compose.yaml up -d` |
 | Uruchomienie deweloperskie (porty 127.0.0.1 z tabeli w `CLAUDE.md`, bez Caddy) | `docker compose -f compose/compose.yaml -f compose/compose.dev.yaml up -d` |
 | Test dymny: start stosu do zdrowia na izolowanym projekcie | `scripts/smoke.sh` |
-| Etap na danaco-nexus (produkcja, przedsionek) | [stos etapu](deploy/stos/README.md) |
+| Etap na danaco-nexus (production, staging) | [stos etapu](deploy/stos/README.md) |
 
 ---
 
@@ -138,8 +138,8 @@ Sekrety trafiają do usług wyłącznie jako pliki (`*_FILE`, `/run/secrets`); `
 | `compose.push.yaml` | broker powiadomień push ([ADR-0074](../dokumentacja/adr/0074-broker-powiadomien-push.md)): ścieżki sekretów FCM i APNs; włączają ją pliki `fcm_service_account` i `apns_key` w sekretach etapu |
 | `compose.observability.yaml` | Prometheus, blackbox, alerty, Loki, Alloy, Grafana (`grafana.<domena>` w Caddy) |
 | `compose.host.yaml` | wspólna część etapów na danaco-nexus: sekrety z `SECRETS_DIR`, dane w `DATA_DIR`, obrazy wydania |
-| `compose.host-mail.yaml` | produkcja na danaco-nexus ([ADR-0032](../dokumentacja/adr/0032-jeden-adres-i-serwer-poczty-hosta.md)): bez Stalwarta, milteru i Caddy, usługi na 127.0.0.1, serwer poczty hosta `danaco-poczta` |
-| `compose.host-staging.yaml` | przedsionek na danaco-nexus: własny Stalwart bez portów poczty |
+| `compose.host-mail.yaml` | production na danaco-nexus ([ADR-0032](../dokumentacja/adr/0032-jeden-adres-i-serwer-poczty-hosta.md)): bez Stalwarta, milteru i Caddy, usługi na 127.0.0.1, serwer poczty hosta `danaco-poczta` |
+| `compose.host-staging.yaml` | staging na danaco-nexus: własny Stalwart bez portów poczty |
 
 ---
 

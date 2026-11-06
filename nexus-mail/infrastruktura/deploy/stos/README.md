@@ -18,8 +18,8 @@
 | **Tytuł** | Stos etapu i wydania |
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | Operator |
-| **Przeznaczenie** | Opisuje stos Docker Compose etapu Nexus Mail na danaco-nexus, wydania, instalację etapu, sekrety, wpisy w Nexus Home i kolejność uruchomienia produkcji. |
-| **Zakres** | etapy, wersja i wydania, instalacja etapu, sekrety etapu, wpisy w Nexus Home, kolejność uruchomienia produkcji, sondy i alarmy, wykaz katalogu |
+| **Przeznaczenie** | Opisuje stos Docker Compose etapu Nexus Mail na danaco-nexus, wydania, instalację etapu, sekrety, wpisy w Nexus Home i kolejność uruchomienia production. |
+| **Zakres** | etapy, wersja i wydania, instalacja etapu, sekrety etapu, wpisy w Nexus Home, kolejność uruchomienia production, sondy i alarmy, wykaz katalogu |
 | **Poza zakresem** | pliki Compose i polecenia — [Infrastruktura](../../README.md); wdrożenie samodzielnego hosta — [Wdrożenie](../../../dokumentacja/deployment.md) |
 | **Dokument nadrzędny** | [Infrastruktura](../../README.md) |
 | **Dokumenty powiązane** | [Infrastruktura](../../README.md) · [Wdrożenie](../../../dokumentacja/deployment.md) · [Rejestr blokad](../../../dokumentacja/blokady.md) · [Runbook operacyjny](../../../dokumentacja/operations.md) |
@@ -37,7 +37,7 @@
 4. [Instalacja etapu](#4-instalacja-etapu)
    - [4.1 Sekrety etapu produkcyjnego (`…/nexus-mail/production/`)](#41-sekrety-etapu-produkcyjnego-nexus-mailproduction)
    - [4.2 Wpisy w Nexus Home etapu produkcyjnego](#42-wpisy-w-nexus-home-etapu-produkcyjnego)
-5. [Uruchomienie produkcji — kolejność](#5-uruchomienie-produkcji--kolejność)
+5. [Uruchomienie production — kolejność](#5-uruchomienie-production--kolejność)
 6. [Sondy i alarmy](#6-sondy-i-alarmy)
 7. [Wykaz katalogu](#7-wykaz-katalogu)
 8. [Sprzątanie](#8-sprzątanie)
@@ -48,7 +48,7 @@
 
 Jeden stos Docker Compose na etap; wydania wspólnymi skryptami `repozytorium/wydania` z konfiguracją
 `nexus-mail.conf` i hakami `../wydania/aplikacja.sh` ([ADR-0032](../../../dokumentacja/adr/0032-jeden-adres-i-serwer-poczty-hosta.md)). Ten opis zawiera też komplet kroków
-uruchomienia produkcji i listę sekretów do założenia (tylko nazwy i ścieżki, nigdy wartości).
+uruchomienia production i listę sekretów do założenia (tylko nazwy i ścieżki, nigdy wartości).
 
 ---
 
@@ -58,21 +58,21 @@ Administrator hosta (konto `admin`, root) i skrypty wydań.
 
 | Etap | Adres | Serwer poczty | Nakładka |
 |---|---|---|---|
-| produkcja | `https://poczta.danaco-nexus.pl` (webmail), `/ustawienia`, `/admin` | Stalwart hosta `danaco-poczta` (API `127.0.0.1:8080`) | `compose.host-mail.yaml` |
-| przedsionek | `https://test-poczta.danaco-nexus.pl` (hasło przedsionka) | własny Stalwart stosu, bez portów poczty | `compose.host-staging.yaml` |
+| production | `https://poczta.danaco-nexus.pl` (webmail), `/ustawienia`, `/admin` | Stalwart hosta `danaco-poczta` (API `127.0.0.1:8080`) | `compose.host-mail.yaml` |
+| staging | `https://test-poczta.danaco-nexus.pl` (hasło stagingu) | własny Stalwart stosu, bez portów poczty | `compose.host-staging.yaml` |
 
 Obie nakładki idą z `compose.host.yaml` (sekrety z `SECRETS_DIR`, dane w `DATA_DIR`, obrazy wersji). Porty
-na 127.0.0.1: produkcja 8910–8917, przedsionek 8900–8908 (`<etap>.env`); porty 8917 i 8908 należą do asystenta (`PORT_ASSISTANT`).
+na 127.0.0.1: production 8910–8917, staging 8900–8908 (`<etap>.env`); porty 8917 i 8908 należą do asystenta (`PORT_ASSISTANT`).
 
 Usługa asystenta dochodzi do etapu, gdy `<etap>.env` ma `NEXUS_API_URL` (`stack.sh` dołącza wtedy `compose.host-assistant.yaml`, a test dymny sprawdza jej `/health`):
-produkcja `https://danaco-nexus.pl`, przedsionek `https://test.danaco-nexus.pl`. Serwer Caddy na obu etapach przekazuje `/api/conversations` i `/api/runs` z tokenem Bearer do aplikacji Nexus.
+production `https://danaco-nexus.pl`, staging `https://test.danaco-nexus.pl`. Serwer Caddy na obu etapach przekazuje `/api/conversations` i `/api/runs` z tokenem Bearer do aplikacji Nexus.
 
 ### 2.1 Trasy serwera Caddy etapu
 
 Serwer Caddy (`repozytorium/platforma/caddy`, fragment `(danaco-nexus-mail)`) musi kierować publiczne ścieżki hosta poczty do tych usług; wzorem jest `compose/caddy/Caddyfile`.
 Ścieżki spoza tabeli trafiają do webmaila.
 
-| Ścieżka | Usługa | Port produkcji | Port przedsionka |
+| Ścieżka | Usługa | Port production | Port stagingu |
 |---|---|---|---|
 | `/jmap*`, `/.well-known/jmap`, `/dav/*`, `/.well-known/caldav`, `/.well-known/carddav` | serwer poczty (Stalwart) | 8080 (host) | 8907 |
 | `/v1/me/mail-token`, `/v1/auth/backchannel-logout`, `/v1/me/push-devices*`, `/v1/push/receive/*`, `/v1/me/proxy/*`, `/v1/me/openpgp-keys*`, `/desktop-releases/*` | płaszczyzna sterowania | 8913 | 8903 |
@@ -81,7 +81,7 @@ Serwer Caddy (`repozytorium/platforma/caddy`, fragment `(danaco-nexus-mail)`) mu
 | `/admin*` | portal administratora | 8912 | 8902 |
 | pozostałe | webmail | 8910 | 8900 |
 
-Przedsionek chroni hasło, ale ruch z tokenem Bearer na `/v1/*` i `/jmap*` ma przechodzić bez niego (decyzja właściciela z 12.10.2026; klienci natywni nie mogą wysłać dwóch nagłówków `Authorization`). Sprawdzenie: `curl -sI -H 'Authorization: Bearer x' https://test-poczta.danaco-nexus.pl/jmap/session` nie może zwracać `www-authenticate: Basic`.
+Staging chroni hasło, ale ruch z tokenem Bearer na `/v1/*` i `/jmap*` ma przechodzić bez niego (decyzja właściciela z 12.10.2026; klienci natywni nie mogą wysłać dwóch nagłówków `Authorization`). Sprawdzenie: `curl -sI -H 'Authorization: Bearer x' https://test-poczta.danaco-nexus.pl/jmap/session` nie może zwracać `www-authenticate: Basic`.
 
 ---
 
@@ -91,7 +91,7 @@ Obrazy `nexus-mail/<usługa>:<znacznik>` (control-plane, admin-api, web, account
 oraz `nexus-mail/wersje/<znacznik>` z plikami Compose, ustawieniami etapów, `obrazy.env` i `obrazy.id`.
 Jednostka `danaco-nexus-mail@<etap>` uruchamia `stack.sh` z wersji, na którą wskazuje etap.
 
-Projekt Compose etapu: `nexus-mail-<staging|production>` (`przedsionek` → `staging`, `produkcja` → `production`), kontenery `nexus-mail-<staging|production>-<usługa>-1`, sieć `nexus-mail-<staging|production>_internal`.
+Projekt Compose etapu: `nexus-mail-<staging|production>` (`staging` → `staging`, `production` → `production`), kontenery `nexus-mail-<staging|production>-<usługa>-1`, sieć `nexus-mail-<staging|production>_internal`.
 Nazwa etapu w plikach (`przedsionek.env`, `produkcja.env`, nakładki Compose) zostaje polska, a `stack.sh` przyjmuje etap w obu pisowniach (`przedsionek`\|`staging`, `produkcja`\|`production`).
 Dawny projekt `nexus-mail-<przedsionek|produkcja>` zajmowałby porty hosta, więc `up` najpierw likwiduje go jednorazowo (`docker compose -p <stary> down --remove-orphans`, bez `-v`; dane leżą w montowaniach bind `DATA_DIR`
 i zostają) i wypisuje na stderr „migrating compose project <stary> -> <nowy>”. `stop` i `down` obejmują także dawny projekt, jeśli ma kontenery.
@@ -99,8 +99,8 @@ i zostają) i wypisuje na stderr „migrating compose project <stary> -> <nowy>�
 ```bash
 W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania
 $W/zbuduj.sh nexus-mail                        # kontrola (lint, typy, testy z pokryciem, make check, integracyjne, dym Compose) i obrazy; ostatni wiersz: znacznik
-sudo $W/wypchnij.sh nexus-mail przedsionek     # test dymny przedsionka, potem E2E
-sudo $W/wypchnij.sh nexus-mail produkcja
+sudo $W/wypchnij.sh nexus-mail staging     # test dymny stagingu, potem E2E
+sudo $W/wypchnij.sh nexus-mail production
 sudo $W/cofnij.sh nexus-mail 1
 ```
 
@@ -118,10 +118,10 @@ pomija je `NEXUS_MAIL_BEZ_SKANOW=1`, a żaden etap realizacji ich nie uruchamia.
 |---|---|
 | jednostka | `danaco-nexus-mail@.service` z tego katalogu w `/etc/systemd/system`, włączona `danaco-nexus-mail@<etap>` |
 | sekrety | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/<production|staging>/` (`root:root 0700`; pliki `root:root 0640` z wpisem ACL `u:<uid>:r` tylko dla kont kontenerów, które je czytają: 1000 `node` — płaszczyzna sterowania, admin-api, web, account-center, admin; 2000 `stalwart` — `stalwart-init`, `stalwart`; 999 `postgres`; 100 `curl_user` — `maintenance`; Compose montuje plik razem z jego właścicielem, trybem i ACL, więc nic nie jest czytelne dla wszystkich); zakłada je `zaloz-etap.sh`, uprawnienia ustawia `uprawnienia-sekretow.sh` (też przy każdym `stack.sh … up` jako root) |
-| klucz API Stalwarta (przedsionek) | `…/staging/stalwart-credentials/stalwart_api_key` — zapisuje `stalwart-init` (uid 2000, tryb 0640 przez `API_KEY_FILE_MODE`), czyta płaszczyzna sterowania (uid 1000); katalog `2000:2000 0750` z ACL `u:1000:r-x` i domyślnym ACL `u:1000:r`, więc plik nie jest czytelny dla pozostałych kont hosta |
-| klucz API Stalwarta (produkcja) | `…/production/stalwart/stalwart_api_key` — klucz konta `administrator@danaco-nexus.pl` serwera `danaco-poczta`, tworzy go `nexus/deploy/poczta/zastosuj.sh --recovery` |
-| przedsionek: TLS i DKIM serwera stosu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/staging/tls/{mail.crt,mail.key,ca.crt}`, `dkim/<domena>/{rsa.key,ed25519.key}` |
-| dane | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production|staging>/nexus-mail/data/{postgres,valkey,desktop-releases}` (przedsionek także `stalwart`; poświadczenia `stalwart-credentials` są sekretem i leżą w katalogu sekretów); w `desktop-releases` leży `latest.json` aktualizacji desktopu (ADR-0079) |
+| klucz API Stalwarta (staging) | `…/staging/stalwart-credentials/stalwart_api_key` — zapisuje `stalwart-init` (uid 2000, tryb 0640 przez `API_KEY_FILE_MODE`), czyta płaszczyzna sterowania (uid 1000); katalog `2000:2000 0750` z ACL `u:1000:r-x` i domyślnym ACL `u:1000:r`, więc plik nie jest czytelny dla pozostałych kont hosta |
+| klucz API Stalwarta (production) | `…/production/stalwart/stalwart_api_key` — klucz konta `administrator@danaco-nexus.pl` serwera `danaco-poczta`, tworzy go `nexus/deploy/poczta/zastosuj.sh --recovery` |
+| staging: TLS i DKIM serwera stosu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/staging/tls/{mail.crt,mail.key,ca.crt}`, `dkim/<domena>/{rsa.key,ed25519.key}` |
+| dane | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production|staging>/nexus-mail/data/{postgres,valkey,desktop-releases}` (staging także `stalwart`; poświadczenia `stalwart-credentials` są sekretem i leżą w katalogu sekretów); w `desktop-releases` leży `latest.json` aktualizacji desktopu (ADR-0079) |
 | Nexus Home etapu | `NEXUS_HOME_KLUCZE_APLIKACJI` z `nexus-mail` i `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` — wpisy niżej |
 | serwer Caddy | `repozytorium/platforma/caddy` (`poczta.`, `test-poczta.`); domeny klientów: `caddy-domeny-klientow.caddy` |
 | domeny poczty w płaszczyźnie sterowania | po pierwszym starcie etapu każda domena z `MAIL_DOMAINS` raz: `POST http://127.0.0.1:<PORT_CONTROL_PLANE>/v1/domains` z `{"name": "<domena>"}` i tokenem `control_plane_service_token`; domenę, którą serwer poczty już ma z planu, płaszczyzna przejmuje razem z jej kluczami DKIM. Bez tego zakładanie skrzynek kończy się 404 `domain-not-found` |
@@ -187,8 +187,8 @@ Plik `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/production/nexus-home.env`
 
 Adres powrotu klientów mobilnego i desktopowego (RFC 8252, schemat własny w odwróconej domenie) musi być identyczny z tym, który buduje
 `makeRedirectUri({ scheme: 'pl.danaco-core.nexus-mail', path: 'callback' })` w `aplikacja/apps/mobile/App.tsx`. Ten sam wpis
-(z adresami `https://test-poczta.danaco-nexus.pl/…` dla klientów web) trzeba dopisać w `…/nexus-home/staging/` — przedsionek też
-nie ma klienta `nexus-mail-mobile`. Po zmianie restart `danaco-nexus-home.service` (i instancji przedsionka). Wylogowanie
+(z adresami `https://test-poczta.danaco-nexus.pl/…` dla klientów web) trzeba dopisać w `…/nexus-home/staging/` — staging też
+nie ma klienta `nexus-mail-mobile`. Po zmianie restart `danaco-nexus-home.service` (i instancji stagingu). Wylogowanie
 jednokrotne: po wdrożeniu odbiorcy w Home klient dostaje `backchannel_logout_uri`
 `https://poczta.danaco-nexus.pl/v1/auth/backchannel-logout` (trasa serwera Caddy: `compose/caddy/Caddyfile` oraz fragment `(danaco-nexus-mail)` serwera Caddy platformy; odbiorca w płaszczyźnie
 sterowania już działa, nadawcą jest Home — zadanie bezpieczeństwa). Do chwili, gdy Home je wyśle, unieważnienie konta dociera do
@@ -196,9 +196,9 @@ Nexus Mail przy najbliższej wymianie tokenu albo pętli `sync-accounts`.
 
 ---
 
-## 5. Uruchomienie produkcji — kolejność
+## 5. Uruchomienie production — kolejność
 
-Wszystko poniżej wykonuje administrator; nic z tego nie jest uruchamiane przez repozytorium. Produkcji nie zatrzymuje żaden
+Wszystko poniżej wykonuje administrator; nic z tego nie jest uruchamiane przez repozytorium. production nie zatrzymuje żaden
 element zewnętrzny poza pozycjami z [rejestru blokad](../../../dokumentacja/blokady.md).
 
 1. **Decyzje przed pracą**: POP3S, ManageSieve i IMAP 143 są częścią Definicji Ukończenia (włączone w planie hosta); antywirus
@@ -212,9 +212,9 @@ element zewnętrzny poza pozycjami z [rejestru blokad](../../../dokumentacja/blo
    (`serwer/scripts/render-host-plan.sh`).
 5. **Hasła aplikacji kont systemowych**: dla `noreply@danaco-nexus.pl` (poczta systemowa Nexusa, `poczta-systemowa.json`) i
    pozostałych używanych kont — zanim katalog tokenów stanie się domyślny, hasła przestają działać.
-6. **Wydanie**: `zbuduj.sh nexus-mail`, `wypchnij.sh nexus-mail przedsionek`, `wypchnij.sh nexus-mail produkcja`, potem
-   `systemctl enable --now danaco-nexus-mail@produkcja` (instancji jeszcze nie ma; szablon jest zainstalowany). Instancja `danaco-nexus-mail@przedsionek` działa,
-   ale nie jest włączona (`systemctl is-enabled` → `disabled`), więc po restarcie serwera przedsionek nie wstanie: `systemctl enable danaco-nexus-mail@przedsionek`.
+6. **Wydanie**: `zbuduj.sh nexus-mail`, `wypchnij.sh nexus-mail staging`, `wypchnij.sh nexus-mail production`, potem
+   `systemctl enable --now danaco-nexus-mail@production` (instancji jeszcze nie ma; szablon jest zainstalowany). Instancja `danaco-nexus-mail@staging` działa,
+   ale nie jest włączona (`systemctl is-enabled` → `disabled`), więc po restarcie serwera staging nie wstanie: `systemctl enable danaco-nexus-mail@staging`.
 7. **Domeny w płaszczyźnie sterowania**: `POST /v1/domains` dla `danaco-nexus.pl` i `nexus.mail.pl` (przejęcie domen razem z kluczami
    DKIM `r202609` i `e202609`), `PLATFORM_OWNERS`, pierwsza organizacja z portalu.
 8. **Serwer poczty hosta, etap końcowy**: `zastosuj.sh --recovery` — katalog tokenów poczty jako domyślny, konta bez poświadczeń.
@@ -237,7 +237,7 @@ Host poczty: `danaco-poczta-sondy.timer` (porty, TLS, kolejka, dysk, co 15 minut
 dobę), z powiadomieniem przez `OnFailure=` (`nexus/deploy/poczta`). Na hoście są dziś tylko jednostki certyfikatu i dzienników (`systemctl list-unit-files 'danaco-poczta*'`); jednostki sond i list dodaje `sudo deploy/poczta/instaluj.sh` w repozytorium Nexusa, alarmy idą na `support@danaco-nexus.pl`. Stos: widok monitoringu w portalu administratora
 (`GET /v1/platform/monitoring`), a w pełnym Compose reguły `compose/observability/alerts.yml`.
 
-Serwer poczty hosta (produkcja): katalog tokenów poczty jako domyślny katalog `danaco-poczta`, konta systemowe
+Serwer poczty hosta (production): katalog tokenów poczty jako domyślny katalog `danaco-poczta`, konta systemowe
 na hasłach aplikacji — `nexus/deploy/poczta` i ADR-0032.
 
 ---

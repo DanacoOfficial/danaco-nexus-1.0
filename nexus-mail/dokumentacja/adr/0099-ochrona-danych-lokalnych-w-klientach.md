@@ -27,7 +27,7 @@ komputera lub kopia zapasowa telefonu ujawniała pocztę. Jednocześnie desktop 
    wylogowanie (usuwa bazę).
 5. **CSP desktopu**: polityka z `3169572` dostała `style-src-elem` dla elementów stylu ramki wiadomości
    (`srcdoc`), żeby wygląd wiadomości nie tracił stylów, bez zezwalania na style w atrybutach strony.
-6. **Uprawnienia desktopu**: plik `capabilities/interface.json` (produkcja) dopuszcza tylko
+6. **Uprawnienia desktopu**: plik `capabilities/interface.json` (production) dopuszcza tylko
    `https://mail.danaco-nexus.pl/*` i `https://danaco-nexus.pl/*`; adresy pętli zwrotnej są w osobnym
    `interface-dev.json`, włączanym tylko przez `tauri.dev.conf.json` (skrypt `dev`).
 

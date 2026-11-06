@@ -14,6 +14,17 @@
 
 NEXUS_MAIL_STOS=infrastruktura/deploy/stos
 NEXUS_MAIL_OBRAZY=(control-plane admin-api web account-center admin stalwart-init assistant)
+
+# Canonical stage name (staging|production) of $1, or of ETAP_EN / ETAP when $1 is empty. The release scripts pass
+# the former Polish name in ETAP (przedsionek|produkcja) and the canonical one in ETAP_EN.
+stage_name() {
+  local given="${1:-${ETAP_EN:-${ETAP:-}}}"
+  case "$given" in
+    staging | przedsionek) echo staging ;;
+    production | produkcja) echo production ;;
+    *) echo "$given" ;;
+  esac
+}
 # Workspaces of the deployed services: lint, types and unit tests run in each.
 NEXUS_MAIL_SKLADNIKI=(aplikacja serwer administracja asystent)
 
@@ -122,7 +133,7 @@ skan_obrazow_aplikacji() {
 # Compose of each stage with placeholder secrets and image references must resolve: a missing variable
 # or a broken file stops the build, not the promotion.
 sprawdz_stos_compose() {
-  local etap etap_en robocze nakladka nazwa
+  local etap_en robocze nakladka nazwa
   robocze="$(mktemp -d)"
   TYMCZASOWE+=("$robocze")
   mkdir -p "$robocze/sekrety"
@@ -135,19 +146,18 @@ sprawdz_stos_compose() {
   for nazwa in "${NEXUS_MAIL_OBRAZY[@]}"; do
     printf 'NEXUS_MAIL_OBRAZ_%s=nexus-mail/%s:proba\n' "$(zmienna_obrazu "$nazwa")" "$nazwa"
   done >"$robocze/obrazy.env"
-  for etap in przedsionek produkcja; do
+  for etap_en in staging production; do
     nakladka=compose.host-mail.yaml
-    etap_en=production
-    [ "$etap" = produkcja ] || nakladka=compose.host-staging.yaml etap_en=staging
-    sed "s#^SECRETS_DIR=.*#SECRETS_DIR=$robocze/sekrety#" "$NEXUS_MAIL_STOS/$etap.env" >"$robocze/$etap.env"
+    [ "$etap_en" = production ] || nakladka=compose.host-staging.yaml
+    sed "s#^SECRETS_DIR=.*#SECRETS_DIR=$robocze/sekrety#" "$NEXUS_MAIL_STOS/$etap_en.env" >"$robocze/$etap_en.env"
     docker compose -p "nexus-mail-$etap_en" -f infrastruktura/compose/compose.yaml \
       -f infrastruktura/compose/compose.host.yaml -f "infrastruktura/compose/$nakladka" \
-      --env-file "$robocze/$etap.env" --env-file "$robocze/obrazy.env" config --quiet
+      --env-file "$robocze/$etap_en.env" --env-file "$robocze/obrazy.env" config --quiet
     # The assistant overlay joins a stage whose settings name the Nexus API (stack.sh).
     NEXUS_API_URL=https://nexus.example docker compose -p "nexus-mail-$etap_en" -f infrastruktura/compose/compose.yaml \
       -f infrastruktura/compose/compose.host.yaml -f "infrastruktura/compose/$nakladka" \
       -f infrastruktura/compose/compose.host-assistant.yaml \
-      --env-file "$robocze/$etap.env" --env-file "$robocze/obrazy.env" config --quiet
+      --env-file "$robocze/$etap_en.env" --env-file "$robocze/obrazy.env" config --quiet
   done
 }
 
@@ -208,8 +218,11 @@ buduj_obraz() {
 # Before release $1 goes to $ETAP: the stage's secrets exist and are not readable by others, the unit is
 # installed, and the images still are the ones the release was built with.
 kontrole_etapu_aplikacji() {
-  local wersja="$WERSJE/$1" sekrety prawa obraz oczekiwany obecny nazwa
-  sekrety="$(sed -n 's/^SECRETS_DIR=//p' "$wersja/$NEXUS_MAIL_STOS/$ETAP.env")"
+  local wersja="$WERSJE/$1" sekrety ustawienia prawa obraz oczekiwany obecny nazwa
+  # Versions built before the rename carry <przedsionek|produkcja>.env instead of <staging|production>.env.
+  ustawienia="$wersja/$NEXUS_MAIL_STOS/$(stage_name).env"
+  [ -f "$ustawienia" ] || ustawienia="$wersja/$NEXUS_MAIL_STOS/$ETAP.env"
+  sekrety="$(sed -n 's/^SECRETS_DIR=//p' "$ustawienia")"
   for nazwa in postgres_password home_app_key mail_token_signing_key control_plane_database_url \
     control_plane_service_token webhook_secret admin_database_url web_session_key center_session_key \
     admin_session_key booking_service_token home_service_token home_event_secret valkey_password web_valkey_url center_valkey_url admin_valkey_url; do
@@ -245,16 +258,16 @@ kontrole_etapu_aplikacji() {
 # admin API, the sign-in pages of the webmail, the settings and the admin portal, the mail-token issuer
 # the mail server reads, and the running containers on the images of the release. Changes no data.
 dym_aplikacji() {
-  local etap="$1" wskazanie stos ustawienia koniec bledy=0 port adres kod obrazy projekt usluga obraz oczekiwany etap_en=staging
-  case "$etap" in
-    produkcja)
-      wskazanie="$BIEZACA"
-      etap_en=production
-      ;;
+  local etap="$1" wskazanie stos ustawienia koniec bledy=0 port adres kod obrazy projekt usluga obraz oczekiwany etap_en
+  etap_en="$(stage_name "$etap")"
+  case "$etap_en" in
+    production) wskazanie="$BIEZACA" ;;
     *) wskazanie="$PRZEDSIONEK" ;;
   esac
   stos="$wskazanie/$NEXUS_MAIL_STOS"
-  ustawienia="$stos/$etap.env"
+  # Versions built before the rename carry <przedsionek|produkcja>.env instead of <staging|production>.env.
+  ustawienia="$stos/$etap_en.env"
+  [ -f "$ustawienia" ] || ustawienia="$stos/$etap.env"
   port() { sed -n "s/^$1=//p" "$ustawienia" 2>/dev/null | tail -n 1; }
   zle() {
     echo "dym: $*"
@@ -303,7 +316,7 @@ dym_aplikacji() {
       zle "kontener $usluga — ${obraz:-nie działa} (oczekiwany ${oczekiwany:-nieznany})"
     fi
   done
-  if [ "$etap" = produkcja ]; then
+  if [ "$etap_en" = production ]; then
     local scenariusz wynik_scenariusza=0
     scenariusz="$(python3 "$wskazanie/infrastruktura/deploy/wydania/scenariusz_poczty.py" --dym 2>&1)" || wynik_scenariusza=$?
     printf 'dym: %s\n' "${scenariusz//$'\n'/$'\n'dym: }"
