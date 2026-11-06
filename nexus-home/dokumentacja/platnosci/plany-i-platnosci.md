@@ -360,7 +360,7 @@ bazy; pomiar wyścigu bez wstrzymania włącza `NEXUS_HOME_TEST_WYSCIG_PRZEBIEGI
 
 | Brak | Gdzie dziś | Kiedy |
 |---|---|---|
-| Doręczenie wiadomości o planie i płatnościach niezweryfikowane próbą na serwerze poczty (SPF, DKIM, DMARC) [DO DECYZJI OPERATORA] | — | próba doręczenia na przedsionku (`nexus-home-cli poczta kontrola`, potem zakup próbny) |
+| Doręczenie wiadomości o planie i płatnościach niezweryfikowane próbą na serwerze poczty (SPF, DKIM, DMARC) [DO DECYZJI OPERATORA] | — | próba doręczenia na stagingu (`nexus-home-cli poczta kontrola`, potem zakup próbny) |
 | Które wiadomości kont i płatności wysyła Home, a które poczta Stripe (zapowiedź odnowienia i ostrzeżenie o 85 % dostępu są w kodzie; „plan wznowiony” i „nowe logowanie” wychodzą domyślnie; „pierwsze zadanie” wysyła Nexus) | [Poczta systemowa](../poczta-systemowa.md) | rozstrzygnięte |
 | Cennik pracy agenta (żetony, narzędzia, maszyny) i limit zadań naraz | Nexus | zostaje w aplikacji; Nexus Home prowadzi księgę |
 | Limity stron, pułapy przebiegu, limit chmury Nextcloud | Nexus | zostają w aplikacji |

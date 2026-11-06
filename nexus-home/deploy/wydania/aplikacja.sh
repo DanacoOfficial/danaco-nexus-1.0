@@ -150,13 +150,13 @@ artefakt_aplikacji() {
   fi
 }
 
-# Etap musi być zainstalowany (deploy/zainstaluj-etap.sh): konfiguracja etapu, sekrety 0600,
+# Etap musi być zainstalowany (deploy/install-stage.sh): konfiguracja etapu, sekrety 0600,
 # a wersja musi mieć środowisko z poleceniem usługi.
 kontrole_etapu_aplikacji() {
   local konfiguracja prawa
   konfiguracja="$(sekrety_etapu "$ETAP")"
   if [ ! -f "$konfiguracja/nexus-home.env" ]; then
-    mow "ODMOWA: etap $ETAP Nexus Home nie jest zainstalowany (brak $konfiguracja/nexus-home.env) — $WERSJE/$1/deploy/zainstaluj-etap.sh $ETAP"
+    mow "ODMOWA: etap $ETAP Nexus Home nie jest zainstalowany (brak $konfiguracja/nexus-home.env) — $WERSJE/$1/deploy/install-stage.sh $ETAP"
     exit 1
   fi
   if [ -f "$konfiguracja/secrets.env" ]; then

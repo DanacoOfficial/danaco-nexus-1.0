@@ -194,11 +194,11 @@ pewność daje pytanie `GET /api/dostep/…` przy odświeżeniu. Adresy klientó
 nie dostaje. Odkrywanie ogłasza `backchannel_logout_supported` i `backchannel_logout_session_supported`
 tylko przy niepustej konfiguracji. Kontrola: `nexus-home-cli wylogowania-zaplecza kontrola|ponow`.
 
-| Klient | Odbiorca | Adres (przedsionek pod `test.danaco-nexus.pl`) |
+| Klient | Odbiorca | Adres (staging pod `test.danaco-nexus.pl`) |
 |---|---|---|
 | `nexus-mail-*` | płaszczyzna sterowania Nexus Mail | `/v1/auth/backchannel-logout` na hoście poczty |
 | `nexus-one-desktop`, `nexus-one-android` | Sync Nexus One | `https://api.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout` |
-| `nexus-web` | aplikacja Nexus (`aud=nexus-web`) | `https://app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza` (przedsionek: `https://test-app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`) |
+| `nexus-web` | aplikacja Nexus (`aud=nexus-web`) | `https://app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza` (staging: `https://test-app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`) |
 
 ---
 

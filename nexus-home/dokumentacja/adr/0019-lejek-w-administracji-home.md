@@ -21,7 +21,7 @@ Home nie miał żadnego interfejsu administratora platformy: administracja to `n
 
 ## Konsekwencje
 
-- Na produkcji trzeba ustawić `NEXUS_HOME_ADMINISTRATORZY` w `nexus-home.env` (adres konta właściciela), inaczej panel nie istnieje.
+- Na production trzeba ustawić `NEXUS_HOME_ADMINISTRATORZY` w `nexus-home.env` (adres konta właściciela), inaczej panel nie istnieje.
 - Konta aktywowane przed wprowadzeniem znacznika dostają go przy następnym logowaniu do aplikacji bez zdarzenia (mają już wcześniejsze logowanie).
 - Plany nadawane ręcznie (`bez_limitu`, `pro_goscinny`) i konta startowe nie są zakupami ani rejestracjami.
 - Dostęp do panelu nie wymaga drugiego składnika; zalecane jest włączenie go na koncie administratora.

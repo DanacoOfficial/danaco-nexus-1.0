@@ -49,7 +49,7 @@
 ## 1. Konto i dane w nim
 
 Konto to wiersz tabeli `portal_users`. Adres konta zapisany małymi literami jest unikalny; z domeną
-kont (`NEXUS_HOME_POCZTA_DOMENA_KONT`, na produkcji `nexus.mail.pl`) ma postać `nazwa@nexus.mail.pl`
+kont (`NEXUS_HOME_POCZTA_DOMENA_KONT`, na production `nexus.mail.pl`) ma postać `nazwa@nexus.mail.pl`
 i jest jednocześnie loginem, skrzynką w Nexus Mail i kontem przeglądarki Nexus One.
 
 | Pole | Znaczenie |

@@ -2,7 +2,7 @@
 
 ## Cel
 
-Wdrożenie Nexus Home: instalacja etapów (przedsionek i produkcja) na serwerze, wydania wspólnymi skryptami repozytorium głównego, polecenie administratora `nexus-home-cli`, generator dokumentów prawnych i skrypt produktów Stripe. Opis konfiguracji, układu na serwerze i czynności: `wdrozenie.md`.
+Wdrożenie Nexus Home: instalacja etapów (staging i production) na serwerze, wydania wspólnymi skryptami repozytorium głównego, polecenie administratora `nexus-home-cli`, generator dokumentów prawnych i skrypt produktów Stripe. Opis konfiguracji, układu na serwerze i czynności: `wdrozenie.md`.
 
 ## Kto korzysta
 
@@ -21,7 +21,7 @@ Koordynator wdrożenia i administrator (konto `admin`, kroki administracyjne prz
 | `nexus-home-cli.sh` | `nexus-home-cli` wersji z konfiguracją etapu, na koncie usług | zespół (git) | tak |
 | `wykaz-nexus-one.py` | sprawdza i kopiuje wykaz pobrań Nexus One (`wydania.json`) do `strona/pobieranie/nexus-one.json` | zespół (git) | tak |
 | `stripe-zaloz-produkty.py` | produkty i ceny brutto planów w Stripe, funkcją wspólną z poleceniem `subskrypcje-brutto` ([Plany i płatności](../dokumentacja/platnosci/plany-i-platnosci.md)) | zespół (git) | tak |
-| `zainstaluj-etap.sh` | instalacja etapu: katalogi, `nexus-home.env`, `secrets.env`, rola i baza PostgreSQL, schemat | zespół (git) | tak |
+| `install-stage.sh` | instalacja etapu: katalogi, `nexus-home.env`, `secrets.env`, rola i baza PostgreSQL, schemat | zespół (git) | tak |
 
 ## Sprzątanie
 

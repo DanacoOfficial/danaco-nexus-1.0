@@ -26,8 +26,8 @@
 | **Źródła normatywne** | `backend/nexus_home/cli.py`, `deploy/nexus-home-cli.sh`, `deploy/wdrozenie.md` |
 | **Zasada nadrzędna** | Wartości sekretów nie pojawiają się w poleceniach, wynikach ani plikach spoza katalogu sekretów (0600). |
 
-W przykładach `CLI` oznacza `sudo deploy/nexus-home-cli.sh produkcja` uruchomione z katalogu aktualnej
-wersji etapu (`environments/production/nexus-home/current`); dla przedsionka ostatni argument to `przedsionek`.
+W przykładach `CLI` oznacza `sudo deploy/nexus-home-cli.sh production` uruchomione z katalogu aktualnej
+wersji etapu (`environments/production/nexus-home/current`); dla stagingu ostatni argument to `staging`.
 `deploy/nexus-home-cli.sh ETAP POLECENIE` wybiera wersję i konfigurację etapu oraz konto usług.
 
 ## Spis treści
@@ -144,7 +144,7 @@ Stripe czytany jest wyłącznie z pliku `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`
 
 **Kolejność.** Wdrożenie Home z `main` → `CLI subskrypcje-brutto` (próbny) → przejrzenie wyniku →
 `CLI subskrypcje-brutto --wykonaj` → `CLI platnosci kontrola`. Powód wynika z kodu wersji działającej dziś na
-produkcji (`927a35f6`): plan z subskrypcji i faktury rozpoznaje ona po kluczu wyszukiwania ceny z `KLUCZE_CEN`,
+production (`927a35f6`): plan z subskrypcji i faktury rozpoznaje ona po kluczu wyszukiwania ceny z `KLUCZE_CEN`,
 wtedy tylko cen netto (`zdarzenia.py:188-190`, `:462-466`, `uslugi.py:567-575`), a gdy klucza nie zna — po
 zapamiętanym identyfikatorze ceny i na końcu po metadanych `plan` albo planie zapisanym w koncie
 (`uslugi.py:615-619`, `zdarzenia.py:347`). Cena `_brutto` jest dla niej nieznana, więc po przeniesieniu przed
@@ -218,9 +218,9 @@ ręcznych.
 
 ### 6.3 Rejestracja z adresem w domenie kont
 
-Domenę `nexus.mail.pl` na obu etapach dopisuje `zainstaluj-etap.sh` (`NEXUS_HOME_POCZTA_DOMENA_KONT`);
-adres Nexus Mail dopisuje tak samo (`NEXUS_HOME_MAIL_URL`: `http://127.0.0.1:8913` na produkcji,
-`http://127.0.0.1:8903` w przedsionku; nadpisanie opcją `--mail`, [Wdrożenie](../deploy/wdrozenie.md)). Rejestracja wymaga
+Domenę `nexus.mail.pl` na obu etapach dopisuje `install-stage.sh` (`NEXUS_HOME_POCZTA_DOMENA_KONT`);
+adres Nexus Mail dopisuje tak samo (`NEXUS_HOME_MAIL_URL`: `http://127.0.0.1:8913` na production,
+`http://127.0.0.1:8903` w stagingu; nadpisanie opcją `--mail`, [Wdrożenie](../deploy/wdrozenie.md)). Rejestracja wymaga
 `NEXUS_HOME_POCZTA_DOMENA_KONT`, `NEXUS_HOME_MAIL_URL` i pliku `NEXUS_HOME_MAIL_SEKRET_PLIK` (klucz
 usługi Home dla płaszczyzny sterowania Nexus Mail). Bez Mail rejestracja odpowiada 503
 `poczta_niedostepna` i nie zakłada konta ([ADR-0010](adr/0010-adres-konta-jest-skrzynka-nexus-mail.md)).
@@ -302,7 +302,7 @@ faktur i księgi kredytów i wysyła je kontem SMTP Home na adres `NEXUS_HOME_RA
 `support@danaco-nexus.pl`; pusta zmienna wyłącza wysyłkę). Poniedziałek o 7:00 (czas polski) uruchamia
 go `danaco-nexus-raport-marzy.timer` z jednostką `danaco-nexus-raport-marzy.service`, które instaluje
 platforma (szablony w repozytorium głównym: `platforma/jednostki/szablony/danaco-nexus-raport-marzy.*.szablon`;
-usługa wykonuje `deploy/nexus-home-cli.sh produkcja marza --wyslij`, `OnFailure=` wysyła powiadomienie).
+usługa wykonuje `deploy/nexus-home-cli.sh production marza --wyslij`, `OnFailure=` wysyła powiadomienie).
 
 ```bash
 CLI marza                                       # tabela na ekran
@@ -318,7 +318,7 @@ usuwa się przez `--usun nazwa`.
 
 ## 12. Schemat bazy
 
-`CLI schemat` zakłada brakujące tabele i kolumny (pod blokadą doradczą PostgreSQL); wydanie produkcji
+`CLI schemat` zakłada brakujące tabele i kolumny (pod blokadą doradczą PostgreSQL); wydanie production
 robi to samo kodem nowej wersji przed przełączeniem. Nowe kolumny w istniejących tabelach doklejają
 listy `COLUMNS` modeli.
 
@@ -330,7 +330,7 @@ listy `COLUMNS` modeli.
 |---|---|
 | Klucz szyfrujący sekrety TOTP | `CLI mfa-klucz utworz` raz na etap (plik 0600, istniejącego nie nadpisuje); `CLI mfa-klucz pokaz` sprawdza plik. Bez klucza aplikacja uwierzytelniająca jest niedostępna. Utrata klucza unieważnia sekrety wszystkich kont |
 | Użytkownik zgubił telefon i kody | `CLI konto mfa-wylacz ADRES --powod "…"`: zdejmuje TOTP, kody i klucze dostępu, kończy sesje; wpis w `administracja_czynnosci` |
-| Wylogowanie jednokrotne | `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (JSON `{"<client_id>": "https://…"}`) dla `nexus-mail-*`, `nexus-web` (`https://app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`, przedsionek `https://test-app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`), `nexus-one-desktop`, `nexus-one-android` (Sync: `https://api.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`, przedsionek `https://test.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`); kontrola `CLI wylogowania-zaplecza kontrola` (kod 1 przy zaległych, porzuconych albo odrzuconych), `ponow` wysyła wszystkie oczekujące od razu |
+| Wylogowanie jednokrotne | `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (JSON `{"<client_id>": "https://…"}`) dla `nexus-mail-*`, `nexus-web` (`https://app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`, staging `https://test-app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`), `nexus-one-desktop`, `nexus-one-android` (Sync: `https://api.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`, staging `https://test.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`); kontrola `CLI wylogowania-zaplecza kontrola` (kod 1 przy zaległych, porzuconych albo odrzuconych), `ponow` wysyła wszystkie oczekujące od razu |
 | Logowanie Google i Microsoft | `NEXUS_HOME_SSO_GOOGLE_CLIENT_ID`, `NEXUS_HOME_SSO_MICROSOFT_CLIENT_ID` (+ `…_DZIERZAWA`) i pliki sekretów `sekrety/sso-google-sekret`, `sekrety/sso-microsoft-sekret` (0600); adres powrotu u dostawcy: `<NEXUS_HOME_PUBLIC_URL>/api/konto/sso/<google\|microsoft>/powrot`. Bez wartości przycisków nie ma |
 | Captcha Turnstile | `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY` i plik `sekrety/turnstile-sekret`; serwer Caddy dopuszcza `challenges.cloudflare.com` w CSP. Pusty klucz wyłącza kontrolę |
 | Klucze dostępu | `NEXUS_HOME_WEBAUTHN_RP_ID` i `NEXUS_HOME_WEBAUTHN_ORIGINS` (domyślnie z `PUBLIC_URL`); etap pod adresem IP ich nie oferuje |

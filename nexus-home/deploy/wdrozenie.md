@@ -18,12 +18,12 @@
 | **Tytuł** | Wdrożenie etapów Nexus Home |
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | koordynator wdrożenia i administrator (konto `admin`, kroki administracyjne przez `sudo`) |
-| **Przeznaczenie** | Opisuje instalację etapów (przedsionek i produkcja) na serwerze ns341156, konfigurację, wydania i kontrole, żeby etap dało się zainstalować i utrzymać bez zgadywania. |
+| **Przeznaczenie** | Opisuje instalację etapów (staging i production) na serwerze ns341156, konfigurację, wydania i kontrole, żeby etap dało się zainstalować i utrzymać bez zgadywania. |
 | **Zakres** | układ na serwerze, pliki konfiguracji i zmienne etapu, administracja kontami, poczta systemowa, raport marży, usuwanie danych Sync, baza, uruchomienie, kontrola, test dymny |
 | **Poza zakresem** | czynności administratora w trakcie pracy usługi ([Runbook](../dokumentacja/runbook.md)), serwer Caddy i jednostki platformy (repozytorium główne `danaco-nexus-1.0`) |
 | **Dokument nadrzędny** | [Wdrożenie — katalog](README.md) |
 | **Dokumenty powiązane** | [Runbook](../dokumentacja/runbook.md) · [Plany i płatności](../dokumentacja/platnosci/plany-i-platnosci.md) · [Poczta systemowa](../dokumentacja/poczta-systemowa.md) · [Konta i sesje](../dokumentacja/konta-i-sesje.md) |
-| **Źródła normatywne** | `deploy/zainstaluj-etap.sh`, `deploy/nexus-home-cli.sh`, `deploy/wydania/aplikacja.sh`, `backend/nexus_home/config.py`, `wydania/nexus-home.conf` w repozytorium głównym |
+| **Źródła normatywne** | `deploy/install-stage.sh`, `deploy/nexus-home-cli.sh`, `deploy/wydania/aplikacja.sh`, `backend/nexus_home/config.py`, `wydania/nexus-home.conf` w repozytorium głównym |
 | **Zasada nadrzędna** | Sekrety leżą w plikach 0600 w katalogu sekretów etapu; w repozytorium, poleceniach i wynikach ich wartości nie występują. |
 
 ## Spis treści
@@ -45,11 +45,11 @@
 
 ## 1. Układ na serwerze
 
-Produkcja jest publiczna pod `https://danaco-nexus.pl`, przedsionek pod `https://test.danaco-nexus.pl`;
+Production jest publiczna pod `https://danaco-nexus.pl`, staging pod `https://test.danaco-nexus.pl`;
 zaplecze nasłuchuje na pętli zwrotnej za serwerem Caddy. Wydania wykonują wspólne skrypty repozytorium
 głównego (`repozytorium/wydania`, konfiguracja `wydania/nexus-home.conf`).
 
-| Co | Produkcja | Przedsionek |
+| Co | Production | Staging |
 |---|---|---|
 | jednostka systemd | `danaco-nexus-home.service` | `danaco-nexus-home-staging.service` |
 | zaplecze | `127.0.0.1:8920`, 2 procesy uvicorn | `127.0.0.1:8921`, 2 procesy uvicorn |
@@ -70,7 +70,7 @@ Szablony jednostek leżą w `repozytorium/platforma/jednostki/szablony/`: `danac
 kontrola cykliczna `danaco-nexus-home-kontrola.*.szablon` i raport marży
 `danaco-nexus-raport-marzy.*.szablon`; wartości: `platforma/kontrole/wartosci-ns341156.env`
 (`NEXUS_HOME_*`). Dzienniki wydań:
-`/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/{budowa,przedsionek,produkcja}`.
+`/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/{budowa,staging,production}`.
 
 ---
 
@@ -80,7 +80,7 @@ W katalogu konfiguracji etapu:
 
 | Plik | Prawa | Treść |
 |---|---|---|
-| `nexus-home.env` | 0640 | zmienne bez sekretów; `zainstaluj-etap.sh` dopisuje brakujące, istniejących nie zmienia |
+| `nexus-home.env` | 0640 | zmienne bez sekretów; `install-stage.sh` dopisuje brakujące, istniejących nie zmienia |
 | `secrets.env` | 0600 | sekrety w postaci zmiennych (na start pusty) |
 | `secrets/` | 0700 | pliki sekretów 0600, na przykład klucz Stripe i sekret webhooka |
 | `oidc-klucze/` | 0700 | klucze podpisu OIDC (`<kid>.pem`, 0600); usługa czyta je tylko do odczytu |
@@ -93,14 +93,14 @@ cudzysłowach systemd zdjąłby cudzysłowy z JSON-a.
 
 | Zmienna `nexus-home.env` | Wartość po instalacji |
 |---|---|
-| `NEXUS_HOME_DATABASE_URL` | `'postgresql+asyncpg://<rola>@/<baza>?host=…/nexus/produkcja/dane/run&port=5433'` |
+| `NEXUS_HOME_DATABASE_URL` | `'postgresql+asyncpg://<rola>@/<baza>?host=…/environments/production/nexus/data/run&port=5433'` |
 | `NEXUS_HOME_DATA_DIR` | `<etap>/dane` |
 | `NEXUS_HOME_PUBLIC_URL`, `NEXUS_HOME_OIDC_WYSTAWCA` | adres etapu z tabeli w rozdz. 1 |
 | `NEXUS_HOME_COOKIE_SECURE` | `true` |
 | `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`, `…_WEBHOOK_SEKRET_PLIK` | po instalacji puste (sprzedaż wyłączona); koordynator wpisuje ścieżki plików w `secrets/`, gdy sprzedaż ma ruszyć |
-| `NEXUS_HOME_SYNC_URL` | serwer Sync Nexus One etapu: `http://127.0.0.1:8991` (produkcja), `http://127.0.0.1:8981` (przedsionek); pusty — wysyłka usunięć wyłączona |
+| `NEXUS_HOME_SYNC_URL` | serwer Sync Nexus One etapu: `http://127.0.0.1:8991` (production), `http://127.0.0.1:8981` (staging); pusty — wysyłka usunięć wyłączona |
 | `NEXUS_HOME_SYNC_SEKRET_PLIK` | `<etap>/konfiguracja/secrets/nexus-one-sync-secret` (sekret współdzielony z serwerem Sync) |
-| `NEXUS_HOME_NEXUS_URL` | API Nexusa etapu dla rodzin i organizacji w panelu konta oraz zdarzeń konta: `http://127.0.0.1:8930` (produkcja), `http://127.0.0.1:8950` (przedsionek); pusty — sekcje „Rodzina” i „Organizacja” wyłączone |
+| `NEXUS_HOME_NEXUS_URL` | API Nexusa etapu dla rodzin i organizacji w panelu konta oraz zdarzeń konta: `http://127.0.0.1:8930` (production), `http://127.0.0.1:8950` (staging); pusty — sekcje „Rodzina” i „Organizacja” wyłączone |
 | `NEXUS_HOME_NEXUS_SEKRET_PLIK` | `<etap>/konfiguracja/secrets/nexus-sekret-wewnetrzny` (te same bajty co `home-sekret-wewnetrzny` Nexusa, `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`; jedna linia znaków URL-safe, co najmniej 32; umowa `umowy/rodzina-firma`) |
 | `NEXUS_HOME_POCZTA_PLIK` | `<etap>/konfiguracja/secrets/system-mail.json` — konto SMTP poczty systemowej (rozdz. 4) |
 
@@ -170,8 +170,8 @@ Kod: `backend/nexus_home/poczta/`; szablony wspólnego układu: `szablony/_uklad
 | `NEXUS_HOME_POCZTA_ODSTEP_S`, `NEXUS_HOME_POCZTA_CZAS_POLACZENIA_S` | co ile sekund proces sprawdza kolejkę (15) i limit czasu SMTP (20) |
 | `NEXUS_HOME_ODZYSKIWANIE_MINUTY` | ważność odsyłacza odzyskiwania hasła, 5–1440 (60) |
 | `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` | wiadomości „plan wznowiony” i „nowe logowanie” wychodzą domyślnie (`true`); `false` wyłącza je na etapie testowym. Włączone zapisuje skróty urządzeń kont (`portal_znane_urzadzenia`). Wiadomości o blokadzie i odblokowaniu wychodzą zawsze |
-| `NEXUS_HOME_POCZTA_DOMENA_KONT` | `nexus.mail.pl` na produkcji i przedsionku; `zainstaluj-etap.sh` dopisuje ją do `nexus-home.env` obu etapów, a opcja `--domena-kont` pozwala podać domenę testową. Przedsionek zakłada skrzynki w swoim Nexus Mail (`--mail`), nie w produkcyjnym. Rejestracja zakłada konto `<nazwa>@nexus.mail.pl` ze skrzynką w Nexus Mail; pusta — rejestracja dowolnym adresem e-mail |
-| `NEXUS_HOME_MAIL_URL`, `NEXUS_HOME_MAIL_SEKRET_PLIK` | adres płaszczyzny sterowania Nexus Mail na pętli zwrotnej: `http://127.0.0.1:8913` (produkcja) i `http://127.0.0.1:8903` (przedsionek); instalator dopisuje go domyślnie, a opcja `--mail` pozwala go nadpisać. Trasy `/v1/service/*` i `/wewnetrzne/*` nie są publikowane w konfiguracji serwera Caddy. Płaszczyzna sterowania Nexus Mail (pętla zwrotna) i plik klucza usługi Home (`secrets/nexus-mail-sekret-usluga`, 0600): zakładanie skrzynki, dostępność adresu; bez nich rejestracja z domeną kont odpowiada 503 |
+| `NEXUS_HOME_POCZTA_DOMENA_KONT` | `nexus.mail.pl` na production i stagingu; `install-stage.sh` dopisuje ją do `nexus-home.env` obu etapów, a opcja `--domena-kont` pozwala podać domenę testową. Staging zakłada skrzynki w swoim Nexus Mail (`--mail`), nie w produkcyjnym. Rejestracja zakłada konto `<nazwa>@nexus.mail.pl` ze skrzynką w Nexus Mail; pusta — rejestracja dowolnym adresem e-mail |
+| `NEXUS_HOME_MAIL_URL`, `NEXUS_HOME_MAIL_SEKRET_PLIK` | adres płaszczyzny sterowania Nexus Mail na pętli zwrotnej: `http://127.0.0.1:8913` (production) i `http://127.0.0.1:8903` (staging); instalator dopisuje go domyślnie, a opcja `--mail` pozwala go nadpisać. Trasy `/v1/service/*` i `/wewnetrzne/*` nie są publikowane w konfiguracji serwera Caddy. Płaszczyzna sterowania Nexus Mail (pętla zwrotna) i plik klucza usługi Home (`secrets/nexus-mail-sekret-usluga`, 0600): zakładanie skrzynki, dostępność adresu; bez nich rejestracja z domeną kont odpowiada 503 |
 | `NEXUS_HOME_ZDARZENIA_NEXUS_SEKRET_PLIK`, `…_ZDARZENIA_SYNC_SEKRET_PLIK`, `…_ZDARZENIA_MAIL_SEKRET_PLIK` | osobne sekrety odbioru zdarzeń konta w aplikacjach (nagłówek `X-Nexus-Sekret`); domyślnie `secrets/zdarzenia-{nexus,sync,mail}`, 0600 |
 | `NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`, `NEXUS_HOME_ZDARZENIA_ODSTEP_S` | dni zachowania danych po braku opłaty (30) i odstęp wysyłki zdarzeń konta do aplikacji w sekundach (60) |
 | `NEXUS_HOME_ADMINISTRATORZY` | adresy kont administratorów platformy po przecinku (na przykład adres konta właściciela); tylko te konta widzą stronę `/administracja` z lejkiem (rozdz. 5.2 [Runbooka](../dokumentacja/runbook.md)); pusta — panel wyłączony |
@@ -184,7 +184,7 @@ podaje się nazwą z certyfikatu. Włączenie na etapie jednorazowo, ze źródł
 wypisywania hasła):
 
 ```bash
-for E in przedsionek produkcja; do
+for E in staging production; do
   sudo install -m 600 -o danaco-nexus -g danaco-nexus \
     $N/nexus/$E/konfiguracja/poczta-systemowa.json $N/nexus-home/$E/konfiguracja/secrets/system-mail.json
   sudo $CLI $E poczta kontrola   # logowanie SMTP i stan kolejki; kod 1 przy błędzie, zaległych albo nieudanych
@@ -199,7 +199,7 @@ nowa wersja obowiązuje od publikacji, a wiadomość jest informacyjna. Bez `--w
 temat i liczbę odbiorców; powtórzone z `--wyslij` nie informuje o tej samej zmianie drugi raz:
 
 ```bash
-sudo $CLI produkcja zmiana-dokumentow --od 2026-10-12 --dokument regulamin=1.4 --dokument prywatnosc=1.4 \
+sudo $CLI production zmiana-dokumentow --od 2026-10-12 --dokument regulamin=1.4 --dokument prywatnosc=1.4 \
   --zmiana "Zdanie o najważniejszej zmianie." [--odsylacz https://…] [--wyslij]
 ```
 
@@ -210,16 +210,16 @@ sudo $CLI produkcja zmiana-dokumentow --od 2026-10-12 --dokument regulamin=1.4 -
 Cotygodniowe zestawienie na plan z opłaconych faktur i księgi kredytów: przychód netto, koszt modelu AI z
 kosztu cennikowego zgłaszanego przez aplikacje, marża, wykorzystanie przydziału. Wysyła je Home (decyzja
 56): w poniedziałek o 7:00 (czas polski) `danaco-nexus-raport-marzy.timer` uruchamia
-`danaco-nexus-raport-marzy.service`, które wykonuje `deploy/nexus-home-cli.sh produkcja marza --wyslij`
+`danaco-nexus-raport-marzy.service`, które wykonuje `deploy/nexus-home-cli.sh production marza --wyslij`
 (`OnFailure=` wysyła powiadomienie). Jednostki instaluje platforma z szablonów
 `danaco-nexus-raport-marzy.*.szablon`. Wiadomość idzie na `NEXUS_HOME_RAPORT_MARZY_DO` (domyślnie
 `support@danaco-nexus.pl`) kontem SMTP Home. Parametry kosztu, bez których kwoty są puste:
 
 ```bash
-sudo $CLI produkcja marza                                       # tabela na ekran
-sudo $CLI produkcja marza --ustaw kurs_usd_pln=4,05 --ustaw prowizja_stripe_proc=1,5 \
+sudo $CLI production marza                                       # tabela na ekran
+sudo $CLI production marza --ustaw kurs_usd_pln=4,05 --ustaw prowizja_stripe_proc=1,5 \
   --ustaw prowizja_stripe_gr=100 --ustaw koszt_kont_modelu_zl_miesiecznie=0
-sudo $CLI produkcja marza --wyslij                              # e-mail na NEXUS_HOME_RAPORT_MARZY_DO
+sudo $CLI production marza --wyslij                              # e-mail na NEXUS_HOME_RAPORT_MARZY_DO
 ```
 
 ---
@@ -243,17 +243,17 @@ serwerze Sync Nexus One. Umowa: `repozytorium/umowy/sync/openapi.yaml`; kod:
   Bez pliku albo adresu wpisy czekają w kolejce.
 
 ```bash
-sudo $CLI produkcja usuwanie-sync kontrola   # kod 1: wpis czeka ponad 48 h albo po 20 próbach; stan serwera Sync
-sudo $CLI produkcja usuwanie-sync ponow      # wszystkie oczekujące od razu, bez czekania na przerwę
+sudo $CLI production usuwanie-sync kontrola   # kod 1: wpis czeka ponad 48 h albo po 20 próbach; stan serwera Sync
+sudo $CLI production usuwanie-sync ponow      # wszystkie oczekujące od razu, bez czekania na przerwę
 ```
 
 Włączenie na etapie (te same bajty sekretu co kopia serwera Sync, której źródłem jest dziś plik Nexusa):
 
 ```bash
-for E in przedsionek produkcja; do
+for E in staging production; do
   sudo install -m 600 -o danaco-nexus -g danaco-nexus \
     $N/nexus/$E/konfiguracja/nexus-one-sync-sekret $N/nexus-home/$E/konfiguracja/secrets/nexus-one-sync-secret
-  sudo $N/environments/<etap>/nexus-home/current/deploy/zainstaluj-etap.sh $E   # dopisuje NEXUS_HOME_SYNC_URL i …_SEKRET_PLIK
+  sudo $N/environments/<etap>/nexus-home/current/deploy/install-stage.sh $E   # dopisuje NEXUS_HOME_SYNC_URL i …_SEKRET_PLIK
 done
 ```
 
@@ -264,7 +264,7 @@ Rotacja sekretu w Nexusie (`deploy/nexus-one/sekret-sync.sh rotuj`) wymaga powt�
 
 ## 7. Baza
 
-PostgreSQL w klastrze Nexusa (`danaco-nexus-postgres`, gniazdo `nexus/produkcja/dane/run`, port 5433), a
+PostgreSQL w klastrze Nexusa (`danaco-nexus-postgres`, gniazdo `environments/production/nexus/data/run`, port 5433), a
 nie SQLite: zaplecze pracuje w kilku procesach uvicorn, schemat uzgadnia pod blokadą doradczą PostgreSQL
 (`create_schema`), a płatności i kredyty zapisują równolegle z webhookami Stripe; SQLite szeregowałby te
 zapisy jednym zamkiem pliku. Konta przenosi `przenies-konta` z bazy Nexusa w tym samym klastrze. SQLite
@@ -282,8 +282,8 @@ nexus_home              {{NEXUS_UZYTKOWNIK}}  nexus_home_app
 nexus_home_przedsionek  {{NEXUS_UZYTKOWNIK}}  nexus_home_test_app
 ```
 
-Bez nich `zainstaluj-etap.sh` kończy się kodem 3 i wypisuje te wiersze. Limit połączeń ról: 30
-(produkcja) i 15 (przedsionek) przy `max_connections=80` klastra. Home nie tworzy kopii zapasowych bazy.
+Bez nich `install-stage.sh` kończy się kodem 3 i wypisuje te wiersze. Limit połączeń ról: 30
+(production) i 15 (staging) przy `max_connections=80` klastra. Home nie tworzy kopii zapasowych bazy.
 
 ---
 
@@ -291,9 +291,9 @@ Bez nich `zainstaluj-etap.sh` kończy się kodem 3 i wypisuje te wiersze. Limit 
 
 Etapy są zainstalowane (układ w rozdz. 1). Wydanie prowadzą skrypty `wydania/` repozytorium głównego
 (`W=<projekt>/repositories/danaco-nexus-1.0/wydania`): `$W/zbuduj.sh nexus-home`,
-`sudo $W/wypchnij.sh nexus-home przedsionek`, `sudo $W/wypchnij.sh nexus-home produkcja`; lista wersji:
+`sudo $W/wypchnij.sh nexus-home staging`, `sudo $W/wypchnij.sh nexus-home production`; lista wersji:
 `$W/wersje.sh nexus-home`; cofnięcie: `sudo $W/cofnij.sh nexus-home 1`. Pierwsza instalacja etapu i zmiana
-jego konfiguracji: `sudo <wersja>/deploy/zainstaluj-etap.sh <etap>` (`--sprawdz` niczego nie zmienia), a po
+jego konfiguracji: `sudo <wersja>/deploy/install-stage.sh <etap>` (`--sprawdz` niczego nie zmienia), a po
 niej przeniesienie kont i planów (`przenies-konta`, `plany-platformy`,
 [Plany i płatności](../dokumentacja/platnosci/plany-i-platnosci.md), rozdz. 11), klucze OIDC
 (`oidc-klucze przenies`, [Runbook](../dokumentacja/runbook.md), rozdz. 2) i konta startowe
@@ -319,7 +319,7 @@ Po przeładowaniu etapu (`wydania/dym.sh`): `GET /api/konto/stan` (proces wstaje
 bazą i uzgodnieniu schematu), odkrywanie OIDC z wystawcą z `nexus-home.env`, JWKS z co najmniej jednym
 kluczem, strona główna wersji, a z `smoke-account.env` — logowanie i `GET /api/konto/ja`. Zmienne:
 `NEXUS_HOME_SMOKE_URL` (adres zaplecza), `NEXUS_HOME_SMOKE_SITE_URL` (strona przez serwer Caddy, po kroku z rozdz.
-11), `NEXUS_HOME_SMOKE_ACCOUNT`, `NEXUS_HOME_SMOKE_ACCOUNT_REQUIRED`, `DYM_LIMIT_S`. Porażka na produkcji cofa
+11), `NEXUS_HOME_SMOKE_ACCOUNT`, `NEXUS_HOME_SMOKE_ACCOUNT_REQUIRED`, `DYM_LIMIT_S`. Porażka na production cofa
 wersję (`przywracanie/1`); pierwsze wydanie nie ma do czego wrócić.
 
 ---
@@ -327,8 +327,8 @@ wersję (`przywracanie/1`); pierwsze wydanie nie ma do czego wrócić.
 ## 11. Fragment konfiguracji Caddy
 
 Fragment konfiguracji Caddy: `repozytorium/platforma/caddy/danaco-nexus-home.caddy` i fragmenty z
-`00-nexus-wspolne.caddy` (instalacja: `platforma/caddy/README.md`). Po włączeniu: `ADRES_PRZEDSIONKA` i
-`ADRES_PRODUKCJI` w `wydania/nexus-home.conf` na adresy publiczne, `NEXUS_HOME_SMOKE_SITE_URL` przy
+`00-nexus-wspolne.caddy` (instalacja: `platforma/caddy/README.md`). Po włączeniu: `STAGING_URL` i
+`PRODUCTION_URL` w `wydania/nexus-home.conf` na adresy publiczne, `NEXUS_HOME_SMOKE_SITE_URL` przy
 wypchnięciu, webhook Stripe na `https://danaco-nexus.pl/api/konto/platnosci/webhook` (sekret do
 `secrets/`, ścieżka w `NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK`).
 
@@ -338,8 +338,8 @@ wypchnięciu, webhook Stripe na `https://danaco-nexus.pl/api/konto/platnosci/web
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Etap ma komplet plików konfiguracji z poprawnymi prawami | `sudo <wersja>/deploy/zainstaluj-etap.sh <etap> --sprawdz` |
-| Test dymny przechodzi na przedsionku | `wydania/dym.sh` |
+| Etap ma komplet plików konfiguracji z poprawnymi prawami | `sudo <wersja>/deploy/install-stage.sh <etap> --sprawdz` |
+| Test dymny przechodzi na stagingu | `wydania/dym.sh` |
 | Kontrole cykliczne nie zgłaszają zaległości | `CLI kontrola` kończy się kodem 0 |
 | Konta startowe istnieją, a ich hasła leżą tylko w plikach 0600 | `CLI konta-startowe` (kod 0) i prawa plików `konto-startowe-*.haslo` |
 
