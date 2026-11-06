@@ -203,6 +203,31 @@ describe('ControlPlaneClient.trace', () => {
   });
 });
 
+describe('ControlPlaneClient.securityEvents', () => {
+  it('asks for the range and names the person on whose behalf the portal acts', async () => {
+    const events = [
+      {
+        at: '2026-11-05T10:00:00.000Z',
+        event: 'auth.failed',
+        remoteIp: '203.0.113.9',
+        account: null,
+        protocol: 'imap',
+        details: {},
+      },
+    ];
+    const { fetch, calls } = recorder(Response.json(events));
+    const client = new ControlPlaneClient('http://cp/', 'service', fetch);
+    const range = { from: '2026-11-04T10:00:00.000Z', to: '2026-11-05T10:00:00.000Z', limit: 50 };
+    expect(await client.securityEvents(range, 'op-1')).toEqual(events);
+    const url = new URL(calls[0]?.url ?? '');
+    expect(url.pathname).toBe('/v1/security-events');
+    expect(Object.fromEntries(url.searchParams)).toEqual({ ...range, limit: '50' });
+    const headers = new Headers(calls[0]?.init.headers);
+    expect(headers.get('x-nexus-actor')).toBe('op-1');
+    expect(headers.get('authorization')).toBe('Bearer service');
+  });
+});
+
 describe('ControlPlaneClient', () => {
   it('lists, reads and creates domains with the service token', async () => {
     const { fetch, calls } = recorder(
@@ -282,6 +307,20 @@ describe('HomeClient', () => {
     expect((await home.user('u 1')).status).toBe('disabled');
     expect((await home.user('u 1')).status).toBe('deleted');
     expect(calls[0]?.url).toBe('https://home.example/api/dostep/konta/u%201');
+    expect(new Headers(calls[0]?.init.headers).get('authorization')).toBe('Bearer nxa_key');
+  });
+
+  it('finds the account of an address and reports whether it is active', async () => {
+    const { fetch, calls } = recorder(
+      Response.json({ sub: 'u1', konto_aktywne: true }),
+      Response.json({ sub: 'u2', konto_aktywne: false }),
+      new Response(null, { status: 404 }),
+    );
+    const home = new HomeClient({ issuer: 'https://home.example/', appKey: 'nxa_key' }, fetch);
+    expect(await home.findByEmail('a+b@example.com')).toEqual({ id: 'u1', status: 'active' });
+    expect(await home.findByEmail('off@example.com')).toEqual({ id: 'u2', status: 'disabled' });
+    await expect(home.findByEmail('ghost@example.com')).rejects.toEqual(new UpstreamError('home', 404));
+    expect(calls[0]?.url).toBe('https://home.example/api/dostep/wyszukaj?email=a%2Bb%40example.com');
     expect(new Headers(calls[0]?.init.headers).get('authorization')).toBe('Bearer nxa_key');
   });
 

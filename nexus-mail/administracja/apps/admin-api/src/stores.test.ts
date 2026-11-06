@@ -57,6 +57,11 @@ describe('RoleStore', () => {
     expect(await roles.rolesOf('root')).toEqual([{ subject: 'root', organizationId: null, role: 'owner' }]);
   });
 
+  it('treats an unreported count of deleted rows as nothing revoked', async () => {
+    const roles = new RoleStore({ query: () => Promise.resolve({ rows: [] as never[], rowCount: null }) });
+    expect(await roles.revoke('u1', 'org-a')).toBe(false);
+  });
+
   it('ignores rows with an unknown role', async () => {
     const db = await memoryDatabase();
     const roles = new RoleStore({

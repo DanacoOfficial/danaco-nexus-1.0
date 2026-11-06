@@ -1,0 +1,38 @@
+import { describe, expect, it, vi } from 'vitest';
+
+interface HttpOptions {
+  ignoreIncomingRequestHook?: (request: { url?: string }) => boolean;
+}
+
+const captured = vi.hoisted(() => ({
+  http: undefined as HttpOptions | undefined,
+  sdk: undefined as { instrumentations?: unknown[] } | undefined,
+}));
+
+vi.mock('@opentelemetry/sdk-node', () => ({
+  NodeSDK: vi.fn(function (this: object, config: { instrumentations?: unknown[] }) {
+    captured.sdk = config;
+  }),
+}));
+vi.mock('@opentelemetry/exporter-trace-otlp-http', () => ({ OTLPTraceExporter: vi.fn() }));
+vi.mock('@opentelemetry/instrumentation-http', () => ({
+  HttpInstrumentation: vi.fn(function (this: object, options: HttpOptions) {
+    captured.http = options;
+  }),
+}));
+vi.mock('@opentelemetry/instrumentation-express', () => ({ ExpressInstrumentation: vi.fn() }));
+vi.mock('@opentelemetry/instrumentation-pg', () => ({ PgInstrumentation: vi.fn() }));
+
+describe('telemetry instrumentations', () => {
+  it('keeps health probes out of the traces and traces every other request', async () => {
+    const { loadSdk } = await import('./telemetry.js');
+    await loadSdk();
+    const ignore = captured.http?.ignoreIncomingRequestHook;
+    expect(ignore).toBeTypeOf('function');
+    expect(ignore?.({ url: '/health' })).toBe(true);
+    expect(ignore?.({ url: '/health/live' })).toBe(true);
+    expect(ignore?.({ url: '/v1/me' })).toBe(false);
+    expect(ignore?.({})).toBe(false);
+    expect(captured.sdk?.instrumentations).toHaveLength(3);
+  });
+});
