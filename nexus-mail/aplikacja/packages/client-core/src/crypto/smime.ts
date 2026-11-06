@@ -4,9 +4,8 @@ import { CryptoError, type KeySummary } from './types.js';
 
 /**
  * S/MIME (RFC 8551) on PKIJS: CMS signed data, enveloped data and PKCS#12 import. Certificates are PEM text, the
- * private key is kept as PKCS#8 (PEM) and protected the same way the platform protects a secret key of this app.
- * The clients carry no list of trusted roots, so a signature is checked for integrity and for the address of its
- * signer, and its chain is reported as unchecked.
+ * private key is PKCS#8 (PEM), protected like any secret key of this app. The clients carry no trusted roots, so a
+ * signature is checked for integrity and for the address of its signer; its chain is reported as unchecked.
  */
 
 const OID = {
@@ -91,8 +90,9 @@ export function certificateEmails(certificate: pkijs.Certificate): string[] {
   const fromSubject = subjectText(certificate.subject, OID.emailAddress);
   if (fromSubject) found.add(fromSubject.toLowerCase());
   const alternative = certificate.extensions?.find((extension) => extension.extnID === OID.subjectAltName);
-  const names = alternative?.parsedValue as pkijs.GeneralNames | undefined;
-  for (const name of names?.names ?? []) {
+  // PKIJS parses the extension into an `AltName`, whose list is `altNames`.
+  const names = alternative?.parsedValue as pkijs.AltName | undefined;
+  for (const name of names?.altNames ?? []) {
     if (name.type === 1 && typeof name.value === 'string') found.add(name.value.toLowerCase());
   }
   return [...found];
@@ -111,7 +111,7 @@ function algorithmOf(certificate: pkijs.Certificate): string {
   return names[algorithm] ?? algorithm;
 }
 
-/** What a certificate is: addresses, owner, validity. The first certificate of a chain is the person's own. */
+/** What a certificate is: addresses, subject name, validity. The first certificate of a chain is the person's own. */
 export async function smimeSummary(source: string | Uint8Array): Promise<KeySummary> {
   const [certificate] = parseCertificates(source);
   if (!certificate) throw new CryptoError('invalid-key');
@@ -201,10 +201,9 @@ export async function readPkcs12(file: Uint8Array, password: string): Promise<Pk
 }
 
 /**
- * What a failed read of a `.p12` means. The library takes the password as the specification asks (UTF-8 for PBES2, the
- * BMPString form for the integrity check) and reads only the modern encryption (PBES2); a file written with the old
- * RC2 or 3DES ciphers of PKCS#12 (the default of OpenSSL 1.x and of some Windows exports) is named as such, so the
- * person converts it instead of looking for a typo in the password.
+ * What a failed read of a `.p12` means. The library reads only the modern encryption (PBES2). A file written with the
+ * old RC2 or 3DES ciphers (the default of OpenSSL 1.x and of some Windows exports) is named as such, so the person
+ * converts it instead of looking for a typo in the password.
  */
 function pkcs12Failure(error: unknown): CryptoError {
   const text = error instanceof Error ? error.message : String(error);
@@ -297,6 +296,8 @@ export async function smimeSignDetached(
   const [leaf] = chain;
   if (!leaf) throw new CryptoError('no-key');
   const key = await importPrivateKey(signer.privateKey, leaf, 'sign');
+  // PKIJS signs the signed attributes as they are given; the digest of the content is the one attribute it does not fill in.
+  const digest = await engine().digest('SHA-256', toBuffer(data));
   const signedData = new pkijs.SignedData({
     version: 1,
     encapContentInfo: new pkijs.EncapsulatedContentInfo({ eContentType: OID.data }),
@@ -308,7 +309,7 @@ export async function smimeSignDetached(
           type: 0,
           attributes: [
             new pkijs.Attribute({ type: OID.contentType, values: [new asn1js.ObjectIdentifier({ value: OID.data })] }),
-            new pkijs.Attribute({ type: OID.messageDigest, values: [new asn1js.OctetString({ valueHex: new ArrayBuffer(0) })] }),
+            new pkijs.Attribute({ type: OID.messageDigest, values: [new asn1js.OctetString({ valueHex: digest })] }),
             new pkijs.Attribute({ type: OID.signingTime, values: [new asn1js.UTCTime({ valueDate: new Date() })] }),
           ],
         }),
