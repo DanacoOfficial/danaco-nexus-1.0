@@ -98,7 +98,7 @@ hasła.
 
 | Zmienna | Znaczenie |
 |---|---|
-| `NEXUS_HOME_NEXUS_URL`, `NEXUS_HOME_NEXUS_SEKRET_PLIK` | adres Nexusa w pętli zwrotnej i plik sekretu; zapisuje je `deploy/zainstaluj-etap.sh --nexus URL`; sekret ma te same bajty co `home-sekret-wewnetrzny` Nexusa |
+| `NEXUS_HOME_NEXUS_URL`, `NEXUS_HOME_NEXUS_SEKRET_PLIK` | adres Nexusa w pętli zwrotnej i plik sekretu; zapisuje je `deploy/install-stage.sh --nexus URL`; sekret ma te same bajty co `home-sekret-wewnetrzny` Nexusa |
 | `NEXUS_HOME_SYNC_URL`, `NEXUS_HOME_SYNC_SEKRET_PLIK` | adres serwera Sync i plik sekretu; wspólne z usuwaniem danych Sync |
 
 ---

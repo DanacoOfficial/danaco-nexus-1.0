@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Polecenie nexus-home-cli wersji z konfiguracją etapu, na koncie usług etapu.
 #
-#   deploy/nexus-home-cli.sh produkcja|przedsionek [--aplikacja KATALOG] [--wersja ZNACZNIK|KATALOG] POLECENIE…
+#   deploy/nexus-home-cli.sh production|staging [--aplikacja KATALOG] [--wersja ZNACZNIK|KATALOG] POLECENIE…
 #
 # Przykłady (przez sudo; konto usług to właściciel pliku nexus-home.env etapu):
-#   deploy/nexus-home-cli.sh produkcja schemat
-#   deploy/nexus-home-cli.sh produkcja oidc-klucze przenies --z /…/production/nexus/config/oidc-klucze
-#   deploy/nexus-home-cli.sh produkcja klucz-aplikacji nexus
+#   deploy/nexus-home-cli.sh production schemat
+#   deploy/nexus-home-cli.sh production oidc-klucze przenies --z /…/production/nexus/config/oidc-klucze
+#   deploy/nexus-home-cli.sh production klucz-aplikacji nexus
+#
+# Dawne nazwy etapów produkcja i przedsionek działają dalej.
 #
 # Wersja: domyślnie ta, na której stoi etap (environments/<etap>/nexus-home/current). Zmienne etapu
 # z nexus-home.env i secrets.env (sekrety projektu: <sekrety>/nexus-home/<etap>) wczytuje proces na koncie
@@ -16,9 +18,14 @@
 
 set -euo pipefail
 
-pomoc() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; }
+pomoc() { sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; }
 
 ETAP="${1:-}"
+# ETAP keeps the value that the release hooks and the directories of the former layout know (produkcja|przedsionek).
+case "$ETAP" in
+  production) ETAP=produkcja ;;
+  staging) ETAP=przedsionek ;;
+esac
 case "$ETAP" in
   produkcja | przedsionek) shift ;;
   -h | --help)
@@ -26,7 +33,7 @@ case "$ETAP" in
     exit 0
     ;;
   *)
-    echo "Podaj etap: produkcja albo przedsionek (pomoc: $0 --help)." >&2
+    echo "Podaj etap: production albo staging (dawne nazwy: produkcja albo przedsionek; pomoc: $0 --help)." >&2
     exit 2
     ;;
 esac
@@ -76,7 +83,7 @@ if [ -z "$WERSJA" ] || [ ! -x "$CLI" ]; then
   exit 1
 fi
 if [ ! -f "$KONFIGURACJA/nexus-home.env" ]; then
-  echo "Nie ma pliku $KONFIGURACJA/nexus-home.env — najpierw deploy/zainstaluj-etap.sh $ETAP." >&2
+  echo "Nie ma pliku $KONFIGURACJA/nexus-home.env — najpierw deploy/install-stage.sh $ETAP." >&2
   exit 1
 fi
 

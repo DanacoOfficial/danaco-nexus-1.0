@@ -3,7 +3,7 @@
 -- (create_schema, nexus-home-cli schemat). Konto usług loguje się nią przez peer z mapą pg_ident
 -- (wpisy w deploy/README.md, „Baza”); do bazy nie łączy się żadna inna rola poza administracyjną.
 --
--- Wywołuje deploy/zainstaluj-etap.sh rolą administracyjną klastra; zmienne psql: rola, baza, limit.
+-- Wywołuje deploy/install-stage.sh rolą administracyjną klastra; zmienne psql: rola, baza, limit.
 -- Skrypt jest idempotentny: drugi przebieg niczego nie zmienia.
 
 \set ON_ERROR_STOP on

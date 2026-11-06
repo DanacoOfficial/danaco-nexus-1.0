@@ -13,7 +13,7 @@ Skrypty `zbuduj.sh nexus-home`, `wypchnij.sh`, `cofnij.sh` i `dym.sh` repozytori
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `aplikacja.sh` | funkcje haków: kontrola, budowa, skład artefaktu, przedsionek; plik tylko definiuje funkcje | zespół (git) | tak |
+| `aplikacja.sh` | funkcje haków: kontrola, budowa, skład artefaktu, staging; plik tylko definiuje funkcje | zespół (git) | tak |
 
 ## Sprzątanie
 
