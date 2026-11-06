@@ -6,7 +6,7 @@
 # Wycofana wersja nie wraca na listę, a wersje nowsze od celu (przywracanie/1…N-1) wypadają
 # z listy — kolejne `cofnij.sh <aplikacja> 1` cofa więc dalej, a nie do zepsutej. Wersję bazową
 # (przywracanie/bazowa) albo dowolną inną z magazynu wystawia `wypchnij.sh <aplikacja> produkcja
-# <znacznik>`. Po przełączeniu restart jednostek produkcji (JEDNOSTKI_PRODUKCJI) i hak
+# <znacznik>`. Po przełączeniu restart jednostek produkcji (PRODUCTION_UNITS) i hak
 # po_przelaczeniu_aplikacji wersji, na którą cofnięto. Porażka restartu jednostki nie przerywa
 # restartu pozostałych ani haka, a cofnięcie kończy kodem 1 (tak samo porażka haka); wpis w dzienniku
 # $DZIENNIKI/produkcja/promocje.log.
@@ -66,7 +66,7 @@ echo "$KOMUNIKAT"
 # (dowiązanie jest już przestawione, więc reszta produkcji nie może zostać na starym kodzie);
 # wynik zbiorczy to kod 1 na końcu.
 bledy=0
-for jednostka in "${JEDNOSTKI_PRODUKCJI[@]}"; do
+for jednostka in "${PRODUCTION_UNITS[@]}"; do
   if ! { systemctl restart "$jednostka" 2>/dev/null || sudo systemctl restart "$jednostka"; }; then
     bledy=1
     KOMUNIKAT="BŁĄD: restart $jednostka po cofnięciu do $ZNACZNIK nie powiódł się"
@@ -77,7 +77,7 @@ done
 # Hak wersji, na którą cofnięto (np. serwer Caddy z jej fragmentem konfiguracji); ETAP czytają haki.
 # Uruchamiany zawsze, także po nieudanym restarcie.
 # shellcheck disable=SC2034
-ETAP=produkcja
+normalize_stage production
 wczytaj_haki_wersji "$ZNACZNIK"
 if ! WYNIK_HAKA="$(po_przelaczeniu_aplikacji "$ZNACZNIK" 2>&1)"; then
   printf '%s\n' "$WYNIK_HAKA" >&2

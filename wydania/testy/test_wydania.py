@@ -692,7 +692,7 @@ def test_konfiguracje_aplikacji_poprawne() -> None:
                 "bash",
                 "-c",
                 f'set -eu; . "{konfiguracja}"; [ "${{KATALOG_PROJEKTU#/}}" != "$KATALOG_PROJEKTU" ]; '
-                "declare -p JEDNOSTKI_PRODUKCJI",
+                "declare -p PRODUCTION_UNITS STAGING_UNITS STAGING_URL PRODUCTION_URL",
             ],
             capture_output=True,
             text=True,
@@ -910,3 +910,37 @@ def test_e2e_sh_uruchamia_testy_platformy_jako_root(proba: Proba) -> None:
     assert "PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright" in wywolanie
     assert "E2E_PLIK_KONTA=/x/konto.env" in wywolanie
     assert f"python-testow {SKRYPTY.parent / 'testy-e2e' / 'e2e_platformy.py'} przedsionek" in wywolanie
+
+
+def test_e2e_script_accepts_staging_and_passes_the_internal_stage_value(proba: Proba) -> None:
+    _atrapa(proba.tmp / "bin", "python-testow", ATRAPA_PYTHON_TESTOW)
+    result = subprocess.run(
+        ["bash", str(SKRYPTY / "e2e.sh"), "staging", "--oczekujace"],
+        capture_output=True,
+        text=True,
+        env={**proba.env, "E2E_PYTHON": "python-testow", "E2E_PLIK_KONTA": "/x/konto.env"},
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert f"{SKRYPTY.parent / 'testy-e2e' / 'e2e_platformy.py'} przedsionek --oczekujace" in proba.atrapy()
+
+
+def test_english_stage_names_behave_like_the_legacy_polish_names(proba: Proba) -> None:
+    """staging and production are canonical; przedsionek and produkcja stay accepted as input aliases."""
+    versions = _atrapy_wersji(proba, 2)
+    proba.konfiguruj(STAGING_UNITS="(probna-staging.service)", PRODUCTION_UNITS="(probna.service)")
+    proba.uruchom("wypchnij.sh", "staging", versions[0])
+    proba.uruchom("wypchnij.sh", "production", "--pilne")
+    assert _cel(proba.przedsionek) == versions[0] and _cel(proba.biezaca) == versions[0]
+    proba.uruchom("wypchnij.sh", "przedsionek", versions[1])
+    proba.uruchom("wypchnij.sh", "produkcja", "--pilne")
+    assert _cel(proba.przedsionek) == versions[1] and _cel(proba.biezaca) == versions[1]
+    restarts = proba.atrapy()
+    assert restarts.count("systemctl restart probna-staging.service") == 2
+    assert restarts.count("systemctl restart probna.service") == 2
+    assert "probna-przedsionek.service" not in restarts
+    assert "dym:" in proba.uruchom("dym.sh", "production").stdout
+    assert "dym:" in proba.uruchom("dym.sh", "staging").stdout
+    unknown = proba.uruchom("wypchnij.sh", "nieznany", kod=2)
+    assert "staging albo production" in unknown.stderr and "przedsionek albo produkcja" in unknown.stderr
+    assert "staging albo production" in proba.uruchom("dym.sh", kod=2).stderr

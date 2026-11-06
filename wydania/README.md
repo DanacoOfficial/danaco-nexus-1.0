@@ -2,8 +2,9 @@
 
 ## Cel
 
-Jeden zestaw skryptów wydań dla wszystkich aplikacji Nexus 1.0: budowa wersji, przedsionek
-(test end-to-end), produkcja, cofnięcie, sprzątanie. Aplikację wybiera pierwszy argument,
+Jeden zestaw skryptów wydań dla wszystkich aplikacji Nexus 1.0: budowa wersji, staging
+(test end-to-end), production, cofnięcie, sprzątanie. Etapy nazywają się `staging` i `production`;
+dawne nazwy `przedsionek` i `produkcja` są nadal przyjmowane jako argumenty. Aplikację wybiera pierwszy argument,
 a jej ustawienia leżą w `<aplikacja>.conf`.
 
 ## Kto korzysta
@@ -18,14 +19,14 @@ i `environments/staging/<aplikacja>/current`.
 |---|---|---|---|
 | `uklad.sh` | konfiguracja aplikacji, układ katalogów, blokada etapów, haki domyślne | człowiek | tak |
 | `zbuduj.sh` | budowa wersji w kopii do budowy (kontrola, artefakt, manifest, utwardzenie, twarde dowiązania) | człowiek | tak |
-| `wypchnij.sh` | wersja do przedsionka albo na produkcję; po produkcji tag `wydanie-<aplikacja>-<znacznik>` na commicie wersji | człowiek | tak |
-| `cofnij.sh` | produkcja na punkt przywracania `releases/<aplikacja>/rollback/N` | człowiek | tak |
+| `wypchnij.sh` | wersja na staging albo na production; po production tag `wydanie-<aplikacja>-<znacznik>` na commicie wersji | człowiek | tak |
+| `cofnij.sh` | production na punkt przywracania `releases/<aplikacja>/rollback/N` | człowiek | tak |
 | `sprzataj.sh` | usuwanie starych wersji (z hakiem aplikacji po usunięciu) i przycinanie dzienników promocji | człowiek | tak |
-| `wersje.sh` | stan: przedsionek, produkcja, punkty przywracania, wersje | człowiek | tak |
+| `wersje.sh` | stan: staging, production, punkty przywracania, wersje | człowiek | tak |
 | `kopia-budowy.sh` | czysta kopia repozytorium aplikacji (git worktree) do budowy; przed nią kontrola rozjazdu aplikacji z repozytorium wewnętrznym (`tools/sync-wewnetrzne sprawdz --rewizja`) | człowiek | tak |
 | `dym.sh` | test dymny etapu po przeładowaniu | człowiek | tak |
 | `migracja-ukladu.sh` | jednorazowe przeniesienie aplikacji z dawnego układu (`produkcja/poprzednie`, `produkcja/bazowa`, `kontrola/`) na układ tych skryptów; bez `--wykonaj` tylko plan | człowiek | tak |
-| `e2e.sh` | testy E2E platformy na etapie (`testy-e2e/`); w przedsionku warunek promocji na produkcję | człowiek | tak |
+| `e2e.sh` | testy E2E platformy na etapie (`testy-e2e/`); na stagingu warunek promocji na production | człowiek | tak |
 | `nexus.conf` | ustawienia wydań aplikacji Nexus | człowiek | tak |
 | `nexus-home.conf` | ustawienia wydań aplikacji Nexus Home (instalacja etapów: `nexus-home/deploy/README.md` w tym repozytorium) | człowiek | tak |
 | `nexus-one.conf` | ustawienia wydań usług serwerowych Nexus One: obrazy Docker i stos compose wersji (instalacja etapów: `nexus-one/infrastruktura/deploy/stos/README.md` w tym repozytorium) | człowiek | tak |
@@ -41,19 +42,22 @@ Katalog nie zbiera plików roboczych. Wersje aplikacji sprząta `sprzataj.sh <ap
 ```bash
 W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania
 NEXUS_KONTROLA_PELNA=1 NEXUS_PATH_USLUGI='…' $W/zbuduj.sh nexus   # wersja z origin/main, ostatni wiersz: znacznik
-sudo $W/wypchnij.sh nexus przedsionek                          # najnowsza wersja do przedsionka + test dymny + E2E
-sudo $W/wypchnij.sh nexus produkcja                            # to, co w przedsionku (E2E zielone), na produkcję
-$W/e2e.sh przedsionek|produkcja                                # same testy E2E platformy
-sudo $W/cofnij.sh nexus 1                                      # produkcja na rollback/1
+sudo $W/wypchnij.sh nexus staging                              # najnowsza wersja na staging + test dymny + E2E
+sudo $W/wypchnij.sh nexus production                           # to, co na stagingu (E2E zielone), na production
+$W/e2e.sh staging|production                                   # same testy E2E platformy
+sudo $W/cofnij.sh nexus 1                                      # production na rollback/1
 $W/wersje.sh nexus
 $W/sprzataj.sh nexus [--ile N] [--wykonaj]
 ```
 
-Przedsionek służy wyłącznie testowi end-to-end: `wypchnij.sh … przedsionek` po teście dymnym uruchamia
-`e2e.sh przedsionek` (inne polecenie: `WYDANIA_E2E`), a zielony wynik zapisuje znacznik wersji
-w `staging/e2e-zielone` dzienników aplikacji. Po udanym teście wersja idzie na produkcję bez okresu oczekiwania.
-Na produkcję trafia tylko wersja z gałęzi źródłowej, z pełną kontrolą (`kontrola=pelna` w `WYDANIE-ZRODLO`)
-i z zielonymi testami E2E w przedsionku; `--pilne` omija te warunki z wpisem w dzienniku.
+Staging służy wyłącznie testowi end-to-end: `wypchnij.sh … staging` po teście dymnym uruchamia
+`e2e.sh staging` (inne polecenie: `WYDANIA_E2E`), a zielony wynik zapisuje znacznik wersji
+w `staging/e2e-zielone` dzienników aplikacji. Po udanym teście wersja idzie na production bez okresu oczekiwania.
+Na production trafia tylko wersja z gałęzi źródłowej, z pełną kontrolą (`kontrola=pelna` w `WYDANIE-ZRODLO`)
+i z zielonymi testami E2E na stagingu; `--pilne` omija te warunki z wpisem w dzienniku.
+
+Haki aplikacji wersji w oknie przywracania dostają zmienną `ETAP` w dawnej postaci (`przedsionek`, `produkcja`),
+a obok niej `ETAP_EN` (`staging`, `production`); nowe haki powinny czytać `ETAP_EN`, jeśli jest ustawiona.
 
 ## Układ aplikacji
 
@@ -63,17 +67,17 @@ i z zielonymi testami E2E w przedsionku; `--pilne` omija te warunki z wpisem w d
 |---|---|
 | `repositories/danaco-nexus-1.0/<aplikacja>` | kod aplikacji: katalog w repozytorium projektu (monorepo), z którego powstają wersje |
 | `releases/<aplikacja>/<znacznik>` | niezmienne wersje, nazwa `RRRR-MM-DD_GGMM_nr-N` (czas Europe/Warsaw) |
-| `environments/staging/<aplikacja>/current` | dowiązanie do wersji w przedsionku; obok `config/` i `data/` etapu |
-| `environments/production/<aplikacja>/current` | dowiązanie do wersji na produkcji; obok `config/` i `data/` etapu |
+| `environments/staging/<aplikacja>/current` | dowiązanie do wersji na stagingu; obok `config/` i `data/` etapu |
+| `environments/production/<aplikacja>/current` | dowiązanie do wersji na production; obok `config/` i `data/` etapu |
 | `releases/<aplikacja>/rollback/1…20` | wersje sprzed bieżącej, 1 = ostatnia |
-| `releases/<aplikacja>/rollback/bazowa` | wersja wybrana przez właściciela, poza listą; wystawia ją `wypchnij.sh <aplikacja> produkcja <znacznik>` |
+| `releases/<aplikacja>/rollback/bazowa` | wersja wybrana przez właściciela, poza listą; wystawia ją `wypchnij.sh <aplikacja> production <znacznik>` |
 | `releases/<aplikacja>/rollback/.blokada` | blokada zmian etapów (flock) |
 | `repositories/danaco-nexus-1.0/<aplikacja>/.logs/.kontrola.lock` | blokada budowy aplikacji (flock) i dane przyrostowych testów |
 | `repositories/danaco-nexus-1.0/<aplikacja>/.tmp/budowa-<commit>` | kopia do budowy: worktree całego repozytorium, usuwana po budowie |
 | `/etc/danaco/secrets/danaco-nexus-1.0/<aplikacja>/{staging,production}` | pliki `*.env` i sekrety etapów |
 | `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/build/wydanie-<znacznik>.log` | dziennik budowy |
 | `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{staging,production}/promocje.log` | dzienniki promocji i cofnięć |
-| `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/staging/e2e-zielone` | znacznik wersji z ostatnimi zielonymi testami E2E w przedsionku |
+| `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/staging/e2e-zielone` | znacznik wersji z ostatnimi zielonymi testami E2E na stagingu |
 
 Skrypty znają też dawny układ `<KATALOG_PROJEKTU>/<aplikacja>/{kod,wersje,przedsionek/wersja,produkcja/biezaca,przywracanie}`;
 obowiązuje on, dopóki projekt nie ma `releases/<aplikacja>`. Dawne punkty cofnięcia (`produkcja/poprzednie/N`,
@@ -104,8 +108,8 @@ znacznika obrazów to zmiana wersji. Sprzątanie usuwa obrazy usuniętych wersji
 | `GALAZ_ZRODLOWA` | `origin/main` | gałąź, z której powstają wersje produkcyjne; bez zdalnego repozytorium np. `main` |
 | `HAKI` | — | plik haków (ścieżka względem katalogu aplikacji) |
 | `KOPIA_PODPIETE` | `()` | ścieżki katalogu aplikacji drzewa głównego dowiązywane w kopii do budowy (np. `.venv`) |
-| `JEDNOSTKI_PRZEDSIONKA`, `JEDNOSTKI_PRODUKCJI` | `()` | jednostki systemd przeładowywane po zmianie etapu |
-| `ADRES_PRZEDSIONKA`, `ADRES_PRODUKCJI` | — | adresy w komunikatach |
+| `STAGING_UNITS`, `PRODUCTION_UNITS` | `()` | jednostki systemd przeładowywane po zmianie etapu (dawne nazwy `JEDNOSTKI_PRZEDSIONKA`, `JEDNOSTKI_PRODUKCJI` są nadal czytane) |
+| `STAGING_URL`, `PRODUCTION_URL` | — | adresy w komunikatach (dawne nazwy `ADRES_PRZEDSIONKA`, `ADRES_PRODUKCJI` są nadal czytane) |
 | `UTWARDZ` | `1` | wersja na własność root bez prawa zapisu (`sudo -n chown/chmod`) |
 | `ILE_PUNKTOW` | `20` | liczba punktów przywracania |
 | `SPRAWDZ_PLATFORME` | `0` | porównanie jednostek systemd i Caddy z `platforma/` przed promocją (ostrzeżenie) |

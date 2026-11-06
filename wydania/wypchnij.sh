@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Przesuwa wersję aplikacji o etap: magazyn wersji → przedsionek → produkcja.
 #
-#   wydania/wypchnij.sh <aplikacja> przedsionek [znacznik]          — najnowsza albo wskazana wersja
-#   wydania/wypchnij.sh <aplikacja> produkcja [znacznik] [--pilne]  — to, co stoi w przedsionku,
+#   wydania/wypchnij.sh <aplikacja> staging [znacznik]              — najnowsza albo wskazana wersja
+#   wydania/wypchnij.sh <aplikacja> production [znacznik] [--pilne] — to, co stoi w stagingu,
 #                                                                     albo wskazana wersja
+# Dawne nazwy etapów przedsionek (staging) i produkcja (production) są nadal przyjmowane.
 #
 # Przedsionek służy wyłącznie testowi end-to-end; po udanym teście wersja od razu idzie na produkcję,
 # bez okresu oczekiwania. Promocja na produkcję przesuwa dotychczasową wersję do przywracanie/1,
@@ -39,18 +40,14 @@ case "${1:-}" in -h | --help)
 esac
 wczytaj_aplikacje "${1:-}"
 odmow_ukladu_sprzed_migracji
-ETAP="${2:-}"
-case "$ETAP" in
-  przedsionek | produkcja) ;;
-  '')
-    echo "Podaj etap: przedsionek albo produkcja." >&2
-    exit 2
-    ;;
-  *)
-    echo "Nieznany etap: $ETAP (przedsionek albo produkcja)." >&2
-    exit 2
-    ;;
-esac
+if ! normalize_stage "${2:-}"; then
+  if [ -z "${2:-}" ]; then
+    echo "Podaj etap: staging albo production (dawne nazwy: przedsionek albo produkcja)." >&2
+  else
+    echo "Nieznany etap: $2 (staging albo production; dawne nazwy: przedsionek albo produkcja)." >&2
+  fi
+  exit 2
+fi
 shift 2
 ZNACZNIK=""
 PILNE=0
@@ -317,7 +314,7 @@ case "$ETAP" in
     kontrole_etapu_aplikacji "$ZNACZNIK"
     porownaj_platforme
     przestaw "$PRZEDSIONEK" "$WERSJE/$ZNACZNIK"
-    przeladuj "${JEDNOSTKI_PRZEDSIONKA[@]}"
+    przeladuj "${STAGING_UNITS[@]}"
     if ! po_przelaczeniu "$ZNACZNIK"; then
       mow "BŁĄD: krok po przełączeniu przedsionka (hak po_przelaczeniu_aplikacji) nie przeszedł — $ZNACZNIK nie nadaje się do promocji"
       exit 1
@@ -328,7 +325,7 @@ case "$ETAP" in
       exit 1
     fi
     testy_e2e "$ZNACZNIK" || exit 1
-    mow "przedsionek: $ZNACZNIK${ADRES_PRZEDSIONKA:+ → $ADRES_PRZEDSIONKA} (testy E2E zielone, dalej: $SKRYPTY/wypchnij.sh $APLIKACJA produkcja)"
+    mow "przedsionek: $ZNACZNIK${STAGING_URL:+ → $STAGING_URL} (testy E2E zielone, dalej: $SKRYPTY/wypchnij.sh $APLIKACJA production)"
     ;;
   produkcja)
     zablokuj_etapy
@@ -368,7 +365,7 @@ case "$ETAP" in
     przestaw "$BIEZACA" "$WERSJE/$ZNACZNIK"
     COFNIECIE="$(znacznik_z "$PRZYWRACANIE/1")"
     NIEUDANE=""
-    if ! przeladuj "${JEDNOSTKI_PRODUKCJI[@]}"; then
+    if ! przeladuj "${PRODUCTION_UNITS[@]}"; then
       NIEUDANE="restart jednostek produkcji"
     elif ! po_przelaczeniu "$ZNACZNIK"; then
       NIEUDANE="krok po przełączeniu produkcji (hak po_przelaczeniu_aplikacji)"
@@ -390,6 +387,6 @@ case "$ETAP" in
       exit 1
     fi
     oznacz_wydanie "$COMMIT" "$ZNACZNIK"
-    mow "produkcja: $ZNACZNIK${ADRES_PRODUKCJI:+ → $ADRES_PRODUKCJI} (przywracanie/1: ${COFNIECIE:-brak})"
+    mow "produkcja: $ZNACZNIK${PRODUCTION_URL:+ → $PRODUCTION_URL} (przywracanie/1: ${COFNIECIE:-brak})"
     ;;
 esac

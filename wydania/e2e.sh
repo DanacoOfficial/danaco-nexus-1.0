@@ -3,7 +3,7 @@
 # Nexus Home loguje się do Nexusa (przeglądarka) i do Nexus One (API tokenów, Sync); Nexus Mail
 # jest pominięty do wdrożenia.
 #
-#   wydania/e2e.sh przedsionek|produkcja [--tylko scenariusze] [--oczekujace]
+#   wydania/e2e.sh staging|production [--tylko scenariusze] [--oczekujace]   (dawne nazwy też działają)
 #
 # Pliki konta testowego czyta tylko root, więc konto bez roota uruchamia testy przez sudo -n.
 # Hasła nie trafiają na wyjście. Kod 0 — zielone, 1 — błąd testu, 2 — złe użycie lub brak danych konta.
@@ -11,17 +11,20 @@
 
 set -euo pipefail
 
+# shellcheck source=uklad.sh
+. "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 case "${1:-}" in
-  przedsionek | produkcja) ;;
   -h | --help)
     sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
     ;;
-  *)
-    echo "Podaj etap: przedsionek albo produkcja." >&2
-    exit 2
-    ;;
 esac
+normalize_stage "${1:-}" || {
+  echo "Podaj etap: staging albo production (dawne nazwy: przedsionek albo produkcja)." >&2
+  exit 2
+}
+# Skrypt testów platformy przyjmuje wartość wewnętrzną etapu (przedsionek|produkcja).
+set -- "$ETAP" "${@:2}"
 
 REPOZYTORIUM="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Pod sudo PATH nie ma programów serwera: Node i Python wskazane wprost, jeśli są.

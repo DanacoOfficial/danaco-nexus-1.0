@@ -10,8 +10,8 @@
 #   <KATALOG_PROJEKTU>/releases/<ELEMENT>/<znacznik>           niezmienne wersje, nazwa RRRR-MM-DD_GGMM_nr-N
 #   <KATALOG_PROJEKTU>/releases/<ELEMENT>/rollback/1…20        → wersje sprzed bieżącej, 1 = ostatnia
 #   <KATALOG_PROJEKTU>/releases/<ELEMENT>/rollback/bazowa      → wersja wybrana przez właściciela, poza listą
-#   <KATALOG_PROJEKTU>/environments/staging/<ELEMENT>/current      → wersja przedsionka (czytają jednostki systemd)
-#   <KATALOG_PROJEKTU>/environments/production/<ELEMENT>/current   → wersja produkcji (czytają jednostki systemd)
+#   <KATALOG_PROJEKTU>/environments/staging/<ELEMENT>/current      → wersja stagingu (czytają jednostki systemd)
+#   <KATALOG_PROJEKTU>/environments/production/<ELEMENT>/current   → wersja production (czytają jednostki systemd)
 #   etapy mają obok current katalogi config/ i data/; pliki *.env etapu leżą w KATALOG_SEKRETOW/<ELEMENT>/<etap>.
 # Dopóki projekt nie ma releases/<ELEMENT>, obowiązuje poprzedni układ <KATALOG_PROJEKTU>/<ELEMENT>/{wersje,
 # przedsionek/wersja,produkcja/biezaca,przywracanie} z konfiguracja/ i dane/ etapów.
@@ -19,6 +19,24 @@
 # na chwilę, w której dowiązania nie ma.
 
 SKRYPTY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Etap z argumentu $1: nazwy kanoniczne staging i production albo dawne przedsionek i produkcja.
+# Ustawia ETAP (wartość wewnętrzna przedsionek|produkcja, którą porównują haki wydanych wersji
+# w oknie rollbacku) oraz ETAP_EN (staging|production). Kod 1 dla nieznanej nazwy.
+# shellcheck disable=SC2034
+normalize_stage() {
+  case "${1:-}" in
+    staging | przedsionek)
+      ETAP=przedsionek
+      ETAP_EN=staging
+      ;;
+    production | produkcja)
+      ETAP=produkcja
+      ETAP_EN=production
+      ;;
+    *) return 1 ;;
+  esac
+}
 
 # Wczytuje konfigurację aplikacji $1 i ustawia zmienne układu.
 # shellcheck disable=SC2034
@@ -42,13 +60,19 @@ wczytaj_aplikacje() {
 
   KATALOG_PROJEKTU="" ELEMENT="" KATALOG_APLIKACJI="" KOD="" GALAZ_ZRODLOWA="origin/main" HAKI="" UTWARDZ=1 ILE_PUNKTOW=20
   KATALOG_SEKRETOW="/etc/danaco/secrets/danaco-nexus-1.0"
-  JEDNOSTKI_PRZEDSIONKA=() JEDNOSTKI_PRODUKCJI=() KOPIA_PODPIETE=()
-  ADRES_PRZEDSIONKA="" ADRES_PRODUKCJI="" SPRAWDZ_PLATFORME=0
+  STAGING_UNITS=() PRODUCTION_UNITS=() KOPIA_PODPIETE=()
+  STAGING_URL="" PRODUCTION_URL="" SPRAWDZ_PLATFORME=0
+  JEDNOSTKI_PRZEDSIONKA=() JEDNOSTKI_PRODUKCJI=() ADRES_PRZEDSIONKA="" ADRES_PRODUKCJI=""
   REPOZYTORIUM_GLOWNE="$(dirname "$SKRYPTY")" PREFIKS_REPOZYTORIUM="$APLIKACJA"
   # Tagi wszystkich aplikacji leżą w jednym repozytorium, więc nazwa aplikacji jest częścią tagu.
   PREFIKS_TAGU="wydanie-$APLIKACJA-"
   # shellcheck source=/dev/null
   . "$KONFIGURACJA"
+  # Konfiguracje sprzed angielskich nazw etapów ustawiają jeszcze dawne zmienne.
+  [ "${#STAGING_UNITS[@]}" -gt 0 ] || STAGING_UNITS=("${JEDNOSTKI_PRZEDSIONKA[@]}")
+  [ "${#PRODUCTION_UNITS[@]}" -gt 0 ] || PRODUCTION_UNITS=("${JEDNOSTKI_PRODUKCJI[@]}")
+  STAGING_URL="${STAGING_URL:-$ADRES_PRZEDSIONKA}"
+  PRODUCTION_URL="${PRODUCTION_URL:-$ADRES_PRODUKCJI}"
   KOD="${KOD:-$REPOZYTORIUM_GLOWNE}"
   PREFIKS_REPOZYTORIUM="${PREFIKS_REPOZYTORIUM%/}"
   case "$PREFIKS_REPOZYTORIUM" in

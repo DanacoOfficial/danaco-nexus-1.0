@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Test dymny etapu po przeładowaniu: czy wersja naprawdę działa, zanim promocja się skończy.
 #
-#   wydania/dym.sh <aplikacja> przedsionek|produkcja
+#   wydania/dym.sh <aplikacja> staging|production   (dawne nazwy przedsionek|produkcja też działają)
 #
-# Do DYM_LIMIT_S sekund (domyślnie 60) czeka, aż wszystkie jednostki etapu (JEDNOSTKI_PRZEDSIONKA,
-# JEDNOSTKI_PRODUKCJI z konfiguracji) będą aktywne, potem uruchamia hak dym_aplikacji wersji,
+# Do DYM_LIMIT_S sekund (domyślnie 60) czeka, aż wszystkie jednostki etapu (STAGING_UNITS,
+# PRODUCTION_UNITS z konfiguracji) będą aktywne, potem uruchamia hak dym_aplikacji wersji,
 # na której stoi etap (np. punkt zdrowia, strona główna, logowanie konta testowego).
 # Wynik: wiersze „dym: …” na standardowe wyjście; kod 0 — działa, 1 — nie działa, 2 — zły argument.
 
@@ -14,19 +14,18 @@ set -euo pipefail
 # shellcheck source=uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 wczytaj_aplikacje "${1:-}"
-ETAP="${2:-}"
+normalize_stage "${2:-}" || {
+  echo "Podaj etap: staging albo production (dawne nazwy: przedsionek albo produkcja)." >&2
+  exit 2
+}
 case "$ETAP" in
   produkcja)
-    JEDNOSTKI=("${JEDNOSTKI_PRODUKCJI[@]}")
+    JEDNOSTKI=("${PRODUCTION_UNITS[@]}")
     WSKAZANIE="$BIEZACA"
     ;;
   przedsionek)
-    JEDNOSTKI=("${JEDNOSTKI_PRZEDSIONKA[@]}")
+    JEDNOSTKI=("${STAGING_UNITS[@]}")
     WSKAZANIE="$PRZEDSIONEK"
-    ;;
-  *)
-    echo "Podaj etap: przedsionek albo produkcja." >&2
-    exit 2
     ;;
 esac
 LIMIT="${DYM_LIMIT_S:-60}"
