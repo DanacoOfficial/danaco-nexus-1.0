@@ -10,6 +10,8 @@
 #   uid 2000  stalwart      stalwart-init, stalwart                               (serwer/docker/stalwart-init)
 #   uid 999   postgres      postgres reads POSTGRES_PASSWORD_FILE after the entrypoint drops root (postgres:18)
 #   uid 100   curl_user     maintenance (curlimages/curl:8.16.0)
+#   uid 0     root          valkey reads valkey_password: its command is `sh -c`, so the image entrypoint does not
+#                           switch to the valkey user, and root needs no ACL entry
 # Directories that containers mount:
 #   stalwart-credentials/   (staging, SECRETS_DIR) written by stalwart-init (uid 2000), read by the
 #                           control plane (uid 1000): 2000:2000 0750, ACL u:1000:r-x, default ACL u:1000:r so that
@@ -81,6 +83,13 @@ declare -A readers=(
   [control_plane_database_url]="$node_uid"
   [admin_database_url]="$node_uid"
   [control_plane_service_token]="$node_uid $curl_uid"
+  [booking_service_token]="$node_uid"
+  [home_service_token]="$node_uid"
+  [home_event_secret]="$node_uid"
+  [valkey_password]=""
+  [web_valkey_url]="$node_uid"
+  [center_valkey_url]="$node_uid"
+  [admin_valkey_url]="$node_uid"
   [webhook_secret]="$node_uid $stalwart_uid"
   [home_app_key]="$node_uid"
   [mail_token_signing_key]="$node_uid"
