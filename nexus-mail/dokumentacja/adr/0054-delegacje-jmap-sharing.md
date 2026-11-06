@@ -36,5 +36,5 @@ skrzynki współdzielone organizacji; tu chodzi o delegację zarządzaną przez 
 ## Konsekwencje
 
 - Obsługa `Principal/query`, `shareWith` i wysyłki z cudzej tożsamości w Stalwarcie 0.16.24 nie została
-  potwierdzona uruchomieniem; do sprawdzenia w teście integracyjnym na serwerze przedsionka.
+  potwierdzona uruchomieniem; do sprawdzenia w teście integracyjnym na serwerze stagingu.
 - Delegacje działają w obrębie jednego serwera poczty; skrzynki innych dostawców nie są objęte.

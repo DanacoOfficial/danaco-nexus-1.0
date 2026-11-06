@@ -34,7 +34,7 @@ EWS dotyczy więc wyłącznie Exchange Server on-premises.
 - Klienci widzą konta zewnętrzne przez to samo API domenowe (`packages/domain` → `MailSource`),
   Unified Inbox scala źródła po stronie klienta.
 - Tokeny: szyfrowanie AES-256-GCM, klucz danych per konto, klucz nadrzędny z `CONNECTOR_KEK`
-  (w produkcji z menedżera sekretów); odświeżanie z wyprzedzeniem 5 min; `invalid_grant` →
+  (w production z menedżera sekretów); odświeżanie z wyprzedzeniem 5 min; `invalid_grant` →
   stan `reauth_required` i powiadomienie.
 
 ## Konsekwencje

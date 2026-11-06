@@ -2,7 +2,7 @@
 
 ## Cel
 
-Haki, którymi wspólne skrypty wydań platformy (`zbuduj.sh`, `wypchnij.sh`) wydają Nexus Mail: lokalna kontrola wydań i dym produkcji.
+Haki, którymi wspólne skrypty wydań platformy (`zbuduj.sh`, `wypchnij.sh`) wydają Nexus Mail: lokalna kontrola wydań i dym production.
 Wydania wykonuje wyłącznie lokalna kontrola, bez GitHub Actions ([ADR-0038](../../../dokumentacja/adr/0038-kontrola-lokalna-zamiast-ci.md)).
 
 ## Kto korzysta
@@ -15,7 +15,7 @@ Skrypty wydań platformy i administrator hosta.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `aplikacja.sh` | kontrola lokalna: lint, typy, testy z pokryciem, `make check`, testy integracyjne, dym Compose, skany za przełącznikiem, budowa obrazów | zespół (git) | tak |
-| `scenariusz_poczty.py` | dym produkcji: porty, przekaźnik, klienci Home, obieg z kontem próbnym | zespół (git) | tak |
+| `scenariusz_poczty.py` | dym production: porty, przekaźnik, klienci Home, obieg z kontem próbnym | zespół (git) | tak |
 | `osv-scanner.toml` | konfiguracja skanera zależności osv-scanner | zespół (git) | tak |
 | `.gitleaksignore` | odciski znalezisk gitleaks uznanych za dane testowe | zespół (git) | tak |
 | `.trivyignore` | wyjątki skanera obrazów trivy | zespół (git) | tak |

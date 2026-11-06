@@ -21,7 +21,7 @@ i ochronie gałęzi, których nie ma. Wydania prowadzą skrypty `repozytorium/wy
 
 `aplikacja.sh` jest kontrolą: `test:cov` w `aplikacja`, `serwer` i `administracja` (próg 95% linii i gałęzi), `make -C infrastruktura check`, testy integracyjne
 serwera na stosie lokalnym (pomija je `NEXUS_MAIL_BEZ_INTEGRACYJNYCH=1`), test dymny Compose na obrazach wersji (pomija go `NEXUS_MAIL_BEZ_DYMU_COMPOSE=1`)
-i, po wypchnięciu do etapu, dym produkcji `scenariusz_poczty.py --dym` (porty, przekaźnik, klienci Home, obieg z kontem próbnym). Dokumentacja nie opisuje CI,
+i, po wypchnięciu do etapu, dym production `scenariusz_poczty.py --dym` (porty, przekaźnik, klienci Home, obieg z kontem próbnym). Dokumentacja nie opisuje CI,
 cosign ani ochrony gałęzi jako kodu.
 
 ## Konsekwencje

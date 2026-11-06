@@ -34,8 +34,8 @@ Fakty ze źródeł Stalwarta 0.16.24 (`crates/common/src/auth/authentication.rs`
 
 | Kryterium | Rozszerzyć Danaco Nexus (FastAPI) o OIDC | `nexus-mail-accounts` (NestJS) jako IdP ekosystemu | Katalog wewnętrzny Stalwarta + jego OAuth |
 |---|---|---|---|
-| Zgodność ze zleceniem (NestJS, OIDC, MFA, passkeys) | inny stos, zmiana produkcji Nexusa | pełna | brak passkeys, SAML, urządzeń, RODO |
-| Ryzyko dla produkcji Nexusa | wysokie | brak | brak |
+| Zgodność ze zleceniem (NestJS, OIDC, MFA, passkeys) | inny stos, zmiana production Nexusa | pełna | brak passkeys, SAML, urządzeń, RODO |
+| Ryzyko dla production Nexusa | wysokie | brak | brak |
 | Jedno konto w ekosystemie | tak | tak — Nexus federuje się jako klient OIDC | nie |
 | Integracja ze Stalwartem | przez OIDC | przez OIDC (katalog per domena) | natywna |
 

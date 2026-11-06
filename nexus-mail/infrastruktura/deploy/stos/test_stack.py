@@ -57,7 +57,7 @@ class Sandbox:
         (self.stack_dir / "obrazy.env").write_text("", encoding="utf-8")
         (self.stack_dir / "uprawnienia-sekretow.sh").write_text("exit 0\n", encoding="utf-8")
         (root / "secrets").mkdir()
-        for stage in ("przedsionek", "produkcja"):
+        for stage in ("staging", "production"):
             (self.stack_dir / f"{stage}.env").write_text(f"SECRETS_DIR={root}/secrets\n", encoding="utf-8")
         bindir = root / "bin"
         bindir.mkdir()
@@ -107,7 +107,26 @@ def test_project_name_for_both_spellings(box: Sandbox, given: str, polish: str, 
     assert call.startswith(f"compose -p nexus-mail-{english} ")
     assert f"nexus-mail-{polish}" not in call
     assert f"{box.root}/compose/{overlay}" in call
+    assert f"--env-file {box.stack_dir}/{english}.env" in call
+
+
+@pytest.mark.parametrize(("given", "polish", "english", "overlay"), STAGES)
+def test_settings_file_falls_back_to_the_former_name(
+    box: Sandbox, given: str, polish: str, english: str, overlay: str
+) -> None:
+    (box.stack_dir / f"{english}.env").unlink()
+    (box.stack_dir / f"{polish}.env").write_text(f"SECRETS_DIR={box.root}/secrets\n", encoding="utf-8")
+    result = box.run(given, "config")
+    assert result.returncode == 0, result.stderr
+    (call,) = box.compose_calls()
     assert f"--env-file {box.stack_dir}/{polish}.env" in call
+
+
+@pytest.mark.parametrize("stage", ["staging", "production"])
+def test_shipped_settings_carry_the_canonical_stage(stage: str) -> None:
+    lines = (STACK.parent / f"{stage}.env").read_text(encoding="utf-8").splitlines()
+    values = dict(line.split("=", 1) for line in lines if line and not line.startswith("#") and "=" in line)
+    assert values["ETAP"] == stage
 
 
 @pytest.mark.parametrize(("given", "polish", "english", "overlay"), STAGES)

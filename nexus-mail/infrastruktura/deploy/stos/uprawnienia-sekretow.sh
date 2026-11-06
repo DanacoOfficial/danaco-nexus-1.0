@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sets owner, mode and ACL of the secret files of a Nexus Mail stage on the danaco-nexus host (run as root).
 #
-#   uprawnienia-sekretow.sh produkcja|przedsionek [--sprawdz]
+#   uprawnienia-sekretow.sh production|staging [--sprawdz]   (the former produkcja|przedsionek work too)
 #
 # Docker Compose bind-mounts every secret file as it is on the host, so the container user reads it by the
 # file's own owner, mode and ACL; the directory above it does not matter. Nothing is world-readable: files are
@@ -11,13 +11,13 @@
 #   uid 999   postgres      postgres reads POSTGRES_PASSWORD_FILE after the entrypoint drops root (postgres:18)
 #   uid 100   curl_user     maintenance (curlimages/curl:8.16.0)
 # Directories that containers mount:
-#   stalwart-credentials/   (przedsionek, SECRETS_DIR) written by stalwart-init (uid 2000), read by the
+#   stalwart-credentials/   (staging, SECRETS_DIR) written by stalwart-init (uid 2000), read by the
 #                           control plane (uid 1000): 2000:2000 0750, ACL u:1000:r-x, default ACL u:1000:r so that
 #                           the key file created later is readable (stalwart-init creates it with mode 0640,
 #                           API_KEY_FILE_MODE in compose.host-staging.yaml)
-#   $STALWART_CREDENTIALS_DIR (produkcja) written by deploy/poczta/zastosuj.sh as root, read by the control plane:
+#   $STALWART_CREDENTIALS_DIR (production) written by deploy/poczta/zastosuj.sh as root, read by the control plane:
 #                           root:root 0750, ACL u:1000:r-x, key file 0640 with u:1000:r
-#   tls/, dkim/             (przedsionek) read by stalwart (uid 2000): root:root 0750 / 0640, ACL u:2000:r(-x)
+#   tls/, dkim/             (staging) read by stalwart (uid 2000): root:root 0750 / 0640, ACL u:2000:r(-x)
 # Idempotent: it can run again after any change (stack.sh runs it before `up`). Values are never printed.
 #
 # --sprawdz   changes nothing; lists the files whose owner, mode or ACL differ (exit 1)
@@ -25,10 +25,18 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 stage="${1:-}"
+# stage keeps the former Polish value used below; stage_en is the canonical name of the same stage.
 case "$stage" in
-  produkcja | przedsionek) ;;
+  production | produkcja)
+    stage=produkcja
+    stage_en=production
+    ;;
+  staging | przedsionek)
+    stage=przedsionek
+    stage_en=staging
+    ;;
   *)
-    echo "usage: $0 produkcja|przedsionek [--sprawdz]" >&2
+    echo "usage: $0 production|staging [--sprawdz] (the former produkcja|przedsionek work too)" >&2
     exit 2
     ;;
 esac
@@ -50,7 +58,8 @@ command -v setfacl >/dev/null || {
   exit 1
 }
 
-settings="$here/$stage.env"
+settings="$here/$stage_en.env"
+[ -f "$settings" ] || settings="$here/$stage.env"
 setting() { sed -n "s/^$1=//p" "$settings" | tail -n 1; }
 secrets_dir="$(setting SECRETS_DIR)"
 [ -n "$secrets_dir" ] || {

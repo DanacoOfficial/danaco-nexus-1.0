@@ -71,7 +71,7 @@
 | Docker Compose | v2 (`docker compose`) | |
 | PostgreSQL | 18.6 (`/danaco-nexus/danaco-services/postgresql`) | produkcyjny klaster Nexusa na 5433 — **nie używać**; dla projektu osobny klaster `initdb` |
 | Valkey | `/danaco-nexus/danaco-programs/bin/valkey-server` | osobna instancja projektu |
-| Stalwart | 0.16.24 + `stalwart-cli` 1.0.12 (`/danaco-nexus/danaco-mail/server/app`) | ten sam plik binarny co produkcja; instancja projektu z własnym `config.json` i danymi |
+| Stalwart | 0.16.24 + `stalwart-cli` 1.0.12 (`/danaco-nexus/danaco-mail/server/app`) | ten sam plik binarny co production; instancja projektu z własnym `config.json` i danymi |
 | ClamAV | brak → **zainstalowany 1.5.4** | `clamav-freshclam` pobiera sygnatury; `clamd` systemowy |
 | Rspamd | brak | kandydat apt `rspamd 3.8.1` (nieużywany — Stalwart ma własny filtr) |
 | Playwright | Chromium 1243 w `/danaco-nexus/danaco-cache/playwright` | |
@@ -88,7 +88,7 @@
 | Port | Proces | Rola |
 |---|---|---|
 | 25, 465, 587, 993 | `stalwart` (jednostka `danaco-poczta`) | produkcyjna poczta `danaco-nexus.pl`, `nexus.mail.pl` |
-| 127.0.0.1:8080 | `stalwart` | API zarządzania produkcji |
+| 127.0.0.1:8080 | `stalwart` | API zarządzania production |
 | 80, 443 | `caddy` | serwer HTTPS (także `danaco-nexus.pl`) |
 | 127.0.0.1:5433 | PostgreSQL Nexusa | |
 | 127.0.0.1:6335/6336 | Qdrant | |
@@ -114,7 +114,7 @@ z danymi w katalogu obszaru roboczego. Przydział portów — zmienne `PORT_*` w
 
 | Wymaganie zlecenia | Wynik |
 |---|---|
-| Docker i sieć kontenerowa z portami 25/465/587/143/993/110/995/443 | Docker zainstalowany (sprawdzone: `hello-world`, publikacja portu trafia na `127.0.0.1`). Porty 25/465/587/993/80/443 hosta zajęte przez produkcję — w sieci kontenerów porty standardowe, na hoście zastępcze, wyłącznie `127.0.0.1` (ADR-0016) |
+| Docker i sieć kontenerowa z portami 25/465/587/143/993/110/995/443 | Docker zainstalowany (sprawdzone: `hello-world`, publikacja portu trafia na `127.0.0.1`). Porty 25/465/587/993/80/443 hosta zajęte przez production — w sieci kontenerów porty standardowe, na hoście zastępcze, wyłącznie `127.0.0.1` (ADR-0016) |
 | Magazyn obrazów | `/danaco-nexus/danaco-cache/containerd` i `/danaco-nexus/danaco-cache/docker` (partycja `/danaco`) |
 
 ---

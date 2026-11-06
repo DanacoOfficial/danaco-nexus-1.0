@@ -38,7 +38,7 @@
 
 Stan pomiaru z 2026-09-30, host danaco-nexus (współdzielony), projekt izolowany `nexus-mail-smoke` bez publikowanych portów
 (`compose.test.yaml`). Skrypt: `infrastruktura/scripts/smoke.sh`. Pomiar wykonano na stosie sprzed ADR-0031 (z usługą kont, którą usunięto); od 11.10.2026
-produkcja nie ma kopii zapasowych (decyzja właściciela, ADR-0034), więc skrypt nie robi już zrzutu ani odtworzenia, a wiersze o odtworzeniu usunięto.
+production nie ma kopii zapasowych (decyzja właściciela, ADR-0034), więc skrypt nie robi już zrzutu ani odtworzenia, a wiersze o odtworzeniu usunięto.
 Nowego pomiaru nie wykonano (testy nie są uruchamiane poza jednym przebiegiem końcowym).
 
 | Etap | Wynik | Czas |

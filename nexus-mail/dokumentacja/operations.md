@@ -240,7 +240,7 @@ Manifest `latest.json` (`version`, `notes`, `pub_date`, `platforms.<platforma>.u
 
 ## 15. Kopie zapasowe
 
-Produkcja nie ma kopii zapasowych: [powrót wersji i skutki braku kopii](dr.md). Nieodwracalne są zwłaszcza retencja poczty, usunięcie skrzynki i usunięcie konta.
+Production nie ma kopii zapasowych: [powrót wersji i skutki braku kopii](dr.md). Nieodwracalne są zwłaszcza retencja poczty, usunięcie skrzynki i usunięcie konta.
 Dysk serwera nie jest szyfrowany; szyfrowanie poczty włącza osoba ([ADR-0082](adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)).
 
 ---

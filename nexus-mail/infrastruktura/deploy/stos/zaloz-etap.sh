@@ -2,7 +2,7 @@
 # shellcheck disable=SC2329  # random, signing_key, url and valkey_url are run by `create` through "$@"
 # Creates the secrets and data directories of a Nexus Mail stage on the danaco-nexus host (run as root).
 #
-#   zaloz-etap.sh produkcja|przedsionek [--sprawdz] [--wlasciciele <sub>[,<sub>…]]
+#   zaloz-etap.sh production|staging [--sprawdz] [--wlasciciele <sub>[,<sub>…]]   (the former produkcja|przedsionek work too)
 #
 # Existing files are never changed. New secrets are random (or, for the signing key, an EC P-256 key) and are
 # written with umask 077 first; their values appear nowhere on the screen. The script reports names only.
@@ -16,10 +16,10 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 stage="${1:-}"
 case "$stage" in
-  produkcja) variant=production ;;
-  przedsionek) variant=staging ;;
+  production | produkcja) variant=production ;;
+  staging | przedsionek) variant=staging ;;
   *)
-    echo "usage: $0 produkcja|przedsionek [--sprawdz] [--wlasciciele <sub>,…]" >&2
+    echo "usage: $0 production|staging [--sprawdz] [--wlasciciele <sub>,…] (the former produkcja|przedsionek work too)" >&2
     exit 2
     ;;
 esac

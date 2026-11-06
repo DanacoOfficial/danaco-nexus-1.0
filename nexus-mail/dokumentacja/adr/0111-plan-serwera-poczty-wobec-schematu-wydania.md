@@ -23,7 +23,7 @@ na żywym serwerze. Serwer poczty hosta (0.16.24) jest uruchomiony, ale jego int
 ## Decyzja
 
 1. Wzorcem jest plik `resources/schema/schema.json.gz` z tagu `v0.16.24` repozytorium Stalwarta; jego suma SHA-256 zgadza się z opublikowaną w `schema.json.sha256` tego tagu.
-   Niezmodyfikowane wydanie 0.16.24 jest też uruchomione w obrazie przedsionka (`stalwart-init`), w którego pliku wykonywalnym występują te same nazwy.
+   Niezmodyfikowane wydanie 0.16.24 jest też uruchomione w obrazie stagingu (`stalwart-init`), w którego pliku wykonywalnym występują te same nazwy.
 2. Plan hosta (`konfiguracja-start.ndjson`, `konfiguracja.ndjson` w repozytorium Nexusa) i plan wygenerowany dla stosu z przekaźnikiem, resolverem własnym, kluczami DKIM, milterem
    antywirusa, rozgrzewaniem i zaufanymi sieciami przeszły kontrolę `plan.py sprawdz --schemat`: wszystkie obiekty, pola, warianty i wartości wyliczeń istnieją, a typy i kodowanie zbiorów
    i list są zgodne. Zdarzenia webhooka (`auth.failed`, `auth.too-many-attempts`, `security.authentication-ban`, `security.abuse-ban`, `security.scan-ban` i pozostałe) są wartościami wyliczenia `EventType`.
