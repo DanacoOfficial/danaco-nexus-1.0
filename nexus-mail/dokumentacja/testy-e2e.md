@@ -9,7 +9,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | Nexus 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-06 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -23,7 +23,7 @@
 | **Poza zakresem** | testy jednostkowe i komponentów (opis w README pakietów), testy serwera poczty ([serwer/tests](../serwer/tests/README.md)), drugi składnik, zasady haseł i captcha (testy Nexus Home) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [UX Nexus Mail](ux.md) · [Wdrożenie](deployment.md) · [Blokady](blokady.md) · [Scenariusze w repozytorium](../aplikacja/tests/e2e/README.md) |
-| **Źródła normatywne** | `aplikacja/tests/e2e` (`stack.sh`, `accounts.ts`, scenariusze), `aplikacja/playwright.config.ts`, `serwer/scripts/e2e-stalwart.mjs`, `aplikacja/apps/desktop/e2e`, `aplikacja/apps/mobile/.maestro` |
+| **Źródła normatywne** | `aplikacja/tests/e2e` (`stack.sh`, `accounts.ts`, scenariusze), `aplikacja/playwright.config.ts`, `serwer/scripts/e2e-stalwart.mjs`, `aplikacja/apps/desktop/e2e`, `aplikacja/apps/mobile/.maestro`, `aplikacja/vitest.config.ts` (wykluczenia z pomiaru, rozdział 8) |
 | **Zasada nadrzędna** | Scenariusz napisany, ale nieuruchomiony, jest w dokumencie oznaczony jako nieuruchomiony. Gdy opis i kod się różnią, rozstrzyga kod. |
 
 ## Spis treści
@@ -38,6 +38,10 @@
 5. [Klienci natywni (desktop i mobile)](#5-klienci-natywni-desktop-i-mobile)
 6. [Pomiary wydajności](#6-pomiary-wydajności)
 7. [Kryteria odbioru](#7-kryteria-odbioru)
+8. [Warstwy wyłączone z pomiaru pokrycia testów jednostkowych](#8-warstwy-wyłączone-z-pomiaru-pokrycia-testów-jednostkowych)
+   - [8.1 Desktop](#81-desktop-webdriverio-aplikacjaappsdesktope2especs)
+   - [8.2 Telefon](#82-telefon-maestro-aplikacjaappsmobilemaestro)
+   - [8.3 Ograniczenia tych wykluczeń](#83-ograniczenia-tych-wykluczeń)
 
 ---
 
@@ -63,7 +67,7 @@ Raport HTML: `aplikacja/.run/e2e/report`, ślady nieudanych testów: `.run/e2e/r
 |---|---|---|
 | Stalwart, DNS, Mailpit (TLS), clamav-milter | stos serwera (`dev-stack.sh up`) | domena `example.edu` w katalogu OIDC |
 | Nexus Home | `127.0.0.1:13200` (strony), `127.0.0.1:13201` (zaplecze) | klienci `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`; domena adresów kont z `E2E_ACCOUNT_DOMAIN` (domyślnie `example.edu`); baza SQLite w `.run/e2e/home` |
-| serwer Caddy | `poczta.localhost:13110` | webmail w katalogu głównym, `/ustawienia` i `/admin` jak na produkcji |
+| serwer Caddy | `poczta.localhost:13110` | webmail w katalogu głównym, `/ustawienia` i `/admin` jak na production |
 | webmail (serwer aplikacji) | `127.0.0.1:13100` | Valkey DB 6 |
 | płaszczyzna sterowania | `127.0.0.1:13002` | baza `nexus_e2e_control`, domena samoobsługowa `example.edu`, wystawca tokenów poczty, domena adresów osobistych `PERSONAL_MAIL_DOMAIN` |
 | Account Center | `127.0.0.1:13101` | Valkey DB 7 |
@@ -139,7 +143,7 @@ Drugi składnik, zasady haseł i captcha należą do Nexus Home i są sprawdzane
 
 **Opóźnienie dostarczenia (`latency.spec.ts`).** Wiadomość wysłana do siebie pojawia się na otwartej liście przez powiadomienie o zmianie; test odejmuje 10 s okna cofnięcia wysyłki i wymaga dostarczenia poniżej 2 s (zmierzone od 29 ms do 0,45 s).
 
-**Asystent (`assistant.spec.ts`).** Wiadomość zawiera zwykłą treść i próbę wstrzyknięcia instrukcji (prompt injection). Użytkownik otwiera ją, wybiera „Nexus” → „Streść”; serwer aplikacji pobiera token z zakresem `nexus.assistant`, usługa `assistant` (13003) weryfikuje go i przekazuje strumieniem streszczenie z atrapy API asystenta Nexusa (ADR-0073; prawdziwe API działa tylko na produkcji). Scenariusz wymaga niepustej odpowiedzi, braku błędu i braku propozycji wysyłki. Atrapę uruchamia `stack.sh up`.
+**Asystent (`assistant.spec.ts`).** Wiadomość zawiera zwykłą treść i próbę wstrzyknięcia instrukcji (prompt injection). Użytkownik otwiera ją, wybiera „Nexus” → „Streść”; serwer aplikacji pobiera token z zakresem `nexus.assistant`, usługa `assistant` (13003) weryfikuje go i przekazuje strumieniem streszczenie z atrapy API asystenta Nexusa (ADR-0073; prawdziwe API działa tylko na production). Scenariusz wymaga niepustej odpowiedzi, braku błędu i braku propozycji wysyłki. Atrapę uruchamia `stack.sh up`.
 
 **Szyfrowanie wiadomości (`encryption.spec.ts`).** Użytkownik tworzy klucz OpenPGP w ustawieniach „Szyfrowanie”, potwierdza kopię klucza (bez niej klucz nie jest używany), pisze wiadomość do siebie z zaznaczonym „Szyfruj” i widzi „klucz znaleziony” przy adresie. Na liście wiadomość ma jawny temat, a czytnik mówi, że jest zaszyfrowana; treść pojawia się dopiero po „Odszyfruj na tym urządzeniu”. Panel Nexusa odmawia pracy na takiej wiadomości (ADR-0096, ADR-0073). Scenariusz jest napisany, ale nie był uruchamiany w etapie A2 (uruchomienia testów były wyłączone); do uruchomienia przy pierwszym przebiegu kontroli. Scenariusze desktopu i telefonu (utworzenie klucza, wysyłka do siebie, odszyfrowanie, kopia lokalna zapieczętowana, wylogowanie usuwające klucz kopii) należą do przebiegu na urządzeniach ([blokady](blokady.md): telefon wymaga sprawdzenia `react-native-quick-crypto` na urządzeniu).
 
@@ -192,7 +196,40 @@ Pomiar „zmiana widoczna w drugim kliencie w mniej niż 2 s” robi `latency.sp
 
 ---
 
-*Koniec dokumentu. Testy end-to-end Nexus Mail — Stan wdrożenia, wersja Nexus 1.0, 2026-10-12.*
+## 8. Warstwy wyłączone z pomiaru pokrycia testów jednostkowych
+
+Bramka kontroli wydań wymaga pokrycia 95% linii, instrukcji, funkcji i gałęzi testami jednostkowymi (`pnpm test:cov`, `aplikacja/vitest.config.ts`). Decyzją Danaco Official z 6.11.2026 (wariant B) pomiar pomija warstwy interfejsu desktopu i telefonu, które sprawdzają scenariusze z rozdziałów 4 i 5. Wykluczone są wskazane pliki i katalogi (lista w `coverage.exclude`), a nie całe aplikacje: logika bez interfejsu (magazyny, adaptery, parsowanie, kryptografia, formularze) leży w `packages/client-core` albo w plikach obok ekranów i ma testy jednostkowe. Ekran, którego żaden scenariusz nie obejmuje, zostaje w pomiarze.
+
+### 8.1 Desktop (WebdriverIO, `aplikacja/apps/desktop/e2e/specs`)
+
+| Wykluczone w `apps/desktop/src` | Scenariusz | Co dotyka |
+|---|---|---|
+| `components/account-gate`, `components/sign-in-screen`, `components/splash` | `launch.e2e.ts` | okno, ekran „Zaloguj się kontem Nexus”, motyw i język |
+| `components/app-shell`, `components/state-views.tsx`, `components/folder-list`, `components/message-list-pane`, `components/mail-view`, `components/reader-pane/reader-pane.tsx`, `components/message-frame`, `components/message-tools`, `components/unified-view`, `windows` | `mailbox.e2e.ts`, `nowe-funkcje.e2e.ts` | foldery i Odebrane, lista wiadomości, czytnik z izolowaną ramką, przypięcie i odkładanie, skrzynka zbiorcza, przełączanie modułów |
+| `components/compose-window/compose-window.tsx` | `mailbox.e2e.ts` | otwarcie osobnego okna wiadomości z polem „Temat” |
+| `components/settings-view`, `components/identities-panel`, `components/templates-panel`, `components/shortcuts`, `components/sending-panel`, `components/calendar-preferences`, `components/contacts-view`, `components/notes-view`, `components/calendar-view`, `components/calendars-dialog`, `components/tasks-view`, `components/assistant-sidebar` | `poczta-desktop.e2e.ts` | działy ustawień, kontakty, notatki, widoki kalendarza i zadań, panel asystenta |
+| `components/rules-editor`, `components/vacation-editor`, `components/categories-editor`, `components/external-accounts-panel`, `components/sharing-panel` | `nowe-funkcje.e2e.ts` | działy ustawień: reguły, odpowiedź automatyczna, kategorie, konta zewnętrzne, dostęp do skrzynki |
+
+### 8.2 Telefon (Maestro, `aplikacja/apps/mobile/.maestro`)
+
+| Wykluczone w `apps/mobile/src` | Przepływ | Co dotyka |
+|---|---|---|
+| `components/event-editor.tsx`, `components/repeat-field.tsx`, `components/reminders-field.tsx`, `components/date-time-field.tsx`, `components/task-editor.tsx`, `components/calendars-manager.tsx` | `kalendarz-i-zadania.yaml` | nowe wydarzenie („Powtarzanie”, „Przypomnienia”), nowe zadanie („Priorytet”), zarządzanie kalendarzami |
+| `components/folder-manager.tsx`, `components/compose-assistant.tsx` | `foldery-i-wysylka.yaml` | zarządzanie folderami, „Pomóż napisać”, „Popraw”, „Skróć” |
+| `components/message-tools.tsx`, `components/connection-notice.tsx` | `poczta-telefon.yaml` | działania w czytniku, pasek „Brak połączenia” |
+| `components/states.tsx`, `components/screen.tsx` | wszystkie przepływy | ramki ekranów i stany puste |
+| `reader/message-body.tsx`, `reader/sanitizer-host.tsx` | `lista-i-czytnik.yaml` | otwarcie wiadomości w czytniku |
+| `runtime/account-provider.tsx`, `runtime/ui-context.tsx` | `logowanie.yaml`, `launch.yaml`, `ustawienia.yaml` | sesja konta, motyw i język |
+
+### 8.3 Ograniczenia tych wykluczeń
+
+- Scenariusze natywne są w rozdziale 5 oznaczone jako niepotwierdzone uruchomieniem (część jest napisana i nieuruchomiona, a scenariusze desktopu bez `NEXUS_E2E_TOKENS` są pomijane). Wykluczenie opiera się na tym, że scenariusz istnieje i dochodzi do ekranu, a nie na wyniku przebiegu na urządzeniu; do pierwszego przebiegu pokrycie tych warstw nie jest potwierdzone.
+- Sprawdzenia scenariuszy są płytkie (widoczność elementów, otwarcie okna). Okno wiadomości desktopu nie ma scenariusza wysyłki, więc jego logika wysyłki jest sprawdzana tylko przez `packages/client-core` (`compose-session`).
+- Ekrany bez scenariusza zostają w pomiarze i mają testy jednostkowe: w desktopie okna zdarzenia i zadania, pola powtarzania i przypomnień, karta zaproszenia, podgląd plików, powiadomienie o kolejce wysyłania, panel szyfrowania, hasło klucza, ochrona wiadomości, pasek podpisu, edytor HTML i asystent wiadomości; w telefonie karta zaproszenia, ochrona wiadomości, baner szyfrowania, hasło klucza, blokada ekranu, przyjmowanie udostępnień i synchronizacja przypomnień.
+
+---
+
+*Koniec dokumentu. Testy end-to-end Nexus Mail — Stan wdrożenia, wersja Nexus 1.0, 2026-11-06.*
 
 ---
 *Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
