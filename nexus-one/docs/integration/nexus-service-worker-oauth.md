@@ -22,7 +22,7 @@
 | **Zakres** | objaw, przyczyna, poprawka listy wykluczeń Workbox, sprawdzenie |
 | **Poza zakresem** | edycja aplikacji Nexus — wykonuje ją zespół tego repozytorium; logowanie w przeglądarce — [Logowanie przeglądarki kontem Nexus (OIDC)](../adr/0045-nexus-oidc-in-the-browser.md) |
 | **Dokument nadrzędny** | [Integracje Nexus One z innymi aplikacjami](README.md) |
-| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](../adr/0045-nexus-oidc-in-the-browser.md) · [Usługi Danaco Nexus dla Nexus One](nexus-przedsionek.md) · [Blokady](../../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](../adr/0045-nexus-oidc-in-the-browser.md) · [Usługi Danaco Nexus dla Nexus One](nexus-staging.md) · [Blokady](../../BLOCKERS.md) |
 | **Źródła normatywne** | `sw.js` aplikacji Nexus (Workbox) · `infrastruktura/e2e/sync-two-browsers.mjs` |
 | **Zasada nadrzędna** | Nawigacja do `/oauth/` i `/.well-known/` musi trafiać do serwera, a nie do routera aplikacji jednostronicowej. |
 
@@ -46,7 +46,7 @@ Serwer odpowiada poprawnie (kod 302 do `redirect_uri`), ale przeglądarka nie wy
 
 ## 2. Przyczyna
 
-`sw.js` (Workbox, zmieniony 2026-10-01 około 11:19 UTC; przedsionek i `https://danaco-nexus.pl`) ma
+`sw.js` (Workbox, zmieniony 2026-10-01 około 11:19 UTC; staging i `https://danaco-nexus.pl`) ma
 `NavigationRoute(createHandlerBoundToURL("/index.html"), { denylist: [...] })`. Na liście nie ma `/oauth/` ani `/.well-known/`. Gdy profil przeglądarki
 otworzył wcześniej stronę Nexusa (albo sama strona `/zaloguj` zdąży zarejestrować service workera), nawigacja do `/oauth/authorize?...` jest obsłużona przez
 service workera jako aplikacja jednostronicowa, a jej router nie zna trasy i pokazuje błąd 404.
@@ -68,7 +68,7 @@ Dopisać do `navigateFallbackDenylist` albo do `denylist` obiektu `NavigationRou
 
 | Krok | Działanie |
 |---|---|
-| 1 | wdrożyć poprawkę na przedsionek |
+| 1 | wdrożyć poprawkę na staging |
 | 2 | `curl -s https://test.danaco-nexus.pl/sw.js \| grep -o 'denylist:\[[^]]*'` zawiera `oauth` |
 | 3 | z repozytorium Nexus One: `node infrastruktura/e2e/sync-two-browsers.mjs chromium/src/out/linux-x64/chrome` (logowanie dwóch przeglądarek i synchronizacja zakładki); oczekiwane `OK` we wszystkich krokach |
 

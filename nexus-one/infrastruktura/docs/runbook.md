@@ -46,8 +46,8 @@ Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.
 | Zadanie | Polecenie |
 |---|---|
 | nowa wersja (kontrola, obrazy) | `repozytorium/wydania/zbuduj.sh nexus-one` |
-| przedsionek, potem produkcja | `sudo repozytorium/wydania/wypchnij.sh nexus-one przedsionek`, po teście `… produkcja` |
-| cofnięcie produkcji | `sudo repozytorium/wydania/cofnij.sh nexus-one [N]` |
+| staging, potem production | `sudo repozytorium/wydania/wypchnij.sh nexus-one staging`, po teście `… production` |
+| cofnięcie production | `sudo repozytorium/wydania/cofnij.sh nexus-one [N]` |
 | co gdzie stoi | `repozytorium/wydania/wersje.sh nexus-one` |
 | stan stosów | `systemctl status danaco-nexus-one@production danaco-nexus-one@staging` |
 | logi usługi | `docker logs nexus-one-<staging|production>-<usługa>-1` (`account-api`, `account-sync`, `update-server`) |
@@ -55,7 +55,7 @@ Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.
 | lista zagrożeń | `systemctl list-timers 'danaco-nexus-one-threats@*'` (codziennie o 03:20), ręcznie `sudo systemctl start danaco-nexus-one-threats@<etap>` |
 | pakiety Linux | `deploy/publish-packages.sh` (apt i dnf w `dist/repo`) |
 | przeładowanie katalogu wydań | `docker kill -s HUP nexus-one-<staging|production>-update-server-1` |
-| test na żywo | `python3 e2e/nexus-staging-smoke.py` (przedsionek; test dymny wersji robi to sam) |
+| test na żywo | `python3 e2e/nexus-staging-smoke.py` (staging; test dymny wersji robi to sam) |
 
 Usunięcie konta w Nexus Home czyści konto Nexus One (`POST /wewnetrzne/konta/<sub>/usun` z sekretem, [Natychmiastowe usunięcie konta Nexus One](../../docs/adr/0070-immediate-account-erasure.md)).
 Klucze (CUP 2, OpenPGP) i sekrety etapów leżą w `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/`.

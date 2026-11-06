@@ -51,7 +51,7 @@ AI i dokumentację systemu projektowego. Portale miały wyglądać jak strony We
 |---|---|
 | React 19, Vite i Tailwind CSS 4 z komponentami React systemu projektowego | wybrany |
 | Lit także w portalach | odrzucony: gorsza ergonomia formularzy i routingu |
-| Next.js z renderowaniem po stronie serwera | odrzucony: serwer Node w produkcji |
+| Next.js z renderowaniem po stronie serwera | odrzucony: serwer Node w production |
 
 Tailwind miał być konfigurowany wyłącznie zmiennymi CSS z tokenów (`@theme` odwołujące się do `var(--nx-…)`),
 a komponenty React (`@nexus/react`) i Lit (`@nexus/lit`) miały to samo API wizualne. Portale miały być

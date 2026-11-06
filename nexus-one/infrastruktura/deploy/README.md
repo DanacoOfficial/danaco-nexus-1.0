@@ -24,8 +24,8 @@ Właściciel przy wydaniu i wspólne skrypty `repozytorium/wydania` (haki z `wyd
 | `stos/` | stos Docker Compose etapu, jednostki systemd, ustawienia etapów | człowiek | tak |
 | `wydania/` | haki wspólnych skryptów wydań (`aplikacja.sh`) | człowiek | tak |
 | `publish-packages.sh` | publikacja pakietów Linux: repozytoria apt i dnf, archiwum, wpis w wykazie | człowiek | tak |
-| `publish-windows.sh` | publikacja wydania Windows na przedsionek albo produkcję (instalator, CRX3, katalog Omaha) | człowiek | tak |
-| `publish-android.sh` | publikacja pliku APK Androida na przedsionek albo produkcję (plik w podkatalogu etapu, kontrola podpisu kluczem wydania, wpisy `apk` i `sklep` w wykazie pobrań na produkcji) | człowiek | tak |
+| `publish-windows.sh` | publikacja wydania Windows na staging albo production (instalator, CRX3, katalog Omaha) | człowiek | tak |
+| `publish-android.sh` | publikacja pliku APK Androida na staging albo production (plik w podkatalogu etapu, kontrola podpisu kluczem wydania, wpisy `apk` i `sklep` w wykazie pobrań na production) | człowiek | tak |
 | `katalog-wydan.py` | zapis katalogu Omaha etapu i wykazu pobrań `wydania.json` (pliki z sumą: `--file`, strona sklepu bez pliku: `--link`) | człowiek | tak |
 | `katalog-wydan-test.py` | testy `katalog-wydan.py` (`unittest`) | człowiek | tak |
 

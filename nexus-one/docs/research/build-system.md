@@ -58,7 +58,7 @@
 | `common.gni` | brak kluczy Google, brak kodeków własnościowych i Widevine, `use_siso=true`, `use_remoteexec=false` |
 | `release.gni` | `is_official_build=true` (ThinLTO, CFI na Linux x64, PGO), `symbol_level=1` |
 | `testing.gni` | `is_component_build=true`, `dcheck_always_on=true`: szybkie iteracje testów |
-| `staging.gni` | adresy przedsionka (budowy testowe) |
+| `staging.gni` | adresy stagingu (budowy testowe) |
 | `linux-x64.gn`, `linux-arm64.gn`, `win-x64.gn`, `win-arm64.gn`, `mac-x64.gn`, `mac-arm64.gn`, `android-arm64.gn`, `android-x64.gn` | warianty wydania |
 | `linux-x64-testing.gn` | testy `browser_tests`, `unit_tests`, `interactive_ui_tests` |
 

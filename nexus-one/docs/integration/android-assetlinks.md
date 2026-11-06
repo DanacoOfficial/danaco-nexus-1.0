@@ -22,7 +22,7 @@
 | **Zakres** | cel pliku, adres, zawartość, uwagi, sprawdzenie po wdrożeniu |
 | **Poza zakresem** | budowa i dystrybucja aplikacji Android — [Android — plan](../android-plan.md); edycja pliku w repozytorium Nexus Home — wykonuje ją zespół tego repozytorium |
 | **Dokument nadrzędny** | [Integracje Nexus One z innymi aplikacjami](README.md) |
-| **Dokumenty powiązane** | [Android — plan](../android-plan.md) · [Usługi Danaco Nexus dla Nexus One](nexus-przedsionek.md) · [Blokady](../../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Android — plan](../android-plan.md) · [Usługi Danaco Nexus dla Nexus One](nexus-staging.md) · [Blokady](../../BLOCKERS.md) |
 | **Źródła normatywne** | `przegladarka/browser/android/` (`NexusSignInCallbackActivity`) · `przegladarka/patches/200-android-account.patch` · kontrakt Nexusa (`dokumentacja/integracje/nexus-one.md`) |
 | **Zasada nadrzędna** | Plik zawiera wyłącznie odciski certyfikatów podpisu aplikacji, nigdy klucze, i jest publiczny. |
 
@@ -75,7 +75,7 @@ Plik jest publiczny; zawiera tylko odciski certyfikatów.
 | Temat | Zasada |
 |---|---|
 | Istniejący plik | jeśli plik już istnieje dla innej aplikacji Nexusa (aplikacji Nexus na telefon), dopisać drugi obiekt, a nie zastępować |
-| Przedsionek | etap przedsionka (`test.danaco-nexus.pl`) nie jest w filtrze aplikacji; próby na przedsionku opierają się na przechwycie przeglądarki |
+| Staging | etap stagingu (`test.danaco-nexus.pl`) nie jest w filtrze aplikacji; próby na stagingu opierają się na przechwycie przeglądarki |
 | Sprawdzenie po wdrożeniu | `adb shell pm get-app-links pl.danaco.nexusone` powinno pokazać `danaco-nexus.pl: verified` |
 
 ---

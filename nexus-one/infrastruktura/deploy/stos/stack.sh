@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # Runs the Nexus One stack of a stage from the release this file belongs to (unit danaco-nexus-one@<etap>).
 #
-#   stack.sh przedsionek|staging|produkcja|production up|stop|down|threats|ps|config
+#   stack.sh staging|production|przedsionek|produkcja up|stop|down|threats|ps|config
 #
-# Compose project nexus-one-<staging|production>. Public settings: <etap>.env next to this file; secrets:
-# /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env (NEXUS_ONE_SECRETS_DIR changes the directory); image tags of the
+# Compose project nexus-one-<staging|production>. Public settings: <stage>.env next to this file; secrets:
+# /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<stage>.env (NEXUS_ONE_SECRETS_DIR changes the directory); image tags of the
 # release: obrazy.env, written by the release build (repozytorium/wydania/zbuduj.sh nexus-one). A
 # working tree has no obrazy.env, so the stack never runs from uncommitted or unreleased files.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-usage() { echo "usage: $0 przedsionek|staging|produkcja|production up|stop|down|threats|ps|config" >&2; }
+usage() { echo "usage: $0 staging|production|przedsionek|produkcja up|stop|down|threats|ps|config (legacy: przedsionek|staging|produkcja|production)" >&2; }
 
-# The stage is accepted in both languages: stage is the Polish name (env files, ETAP), stage_en the English one.
+# The stage is accepted in both languages: stage is the Polish name (the former project and secrets names),
+# stage_en the canonical English one.
 stage="${1:-}"
 case "$stage" in
   przedsionek | staging)
@@ -44,8 +45,11 @@ fi
 # The former project nexus-one-<przedsionek|produkcja> is removed once by `up`; stop, down and threats handle it too.
 project="nexus-one-$stage_en"
 legacy_project="nexus-one-$stage"
+# Public settings: staging.env or production.env; releases built before the rename carry <przedsionek|produkcja>.env.
+stage_env="$here/$stage_en.env"
+[ -f "$stage_env" ] || stage_env="$here/$stage.env"
 compose=(docker compose -p "$project" -f "$here/compose.yaml"
-  --env-file "$here/$stage.env" --env-file "$secrets" --env-file "$here/obrazy.env")
+  --env-file "$stage_env" --env-file "$secrets" --env-file "$here/obrazy.env")
 
 # Container IDs of a project: all states (containers_all) or running only (containers_running).
 containers_all() { docker ps -aq --filter "label=com.docker.compose.project=$1"; }

@@ -23,7 +23,7 @@ Kontrola wydań sprawdza je przed zmianą kontraktu.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten wykaz | człowiek | tak |
-| `nexus-przedsionek.md` | adresy i dostęp do przedsionka Nexusa | człowiek | tak |
+| `nexus-staging.md` | adresy i dostęp do stagingu Nexusa | człowiek | tak |
 | `nexus-service-worker-oauth.md` | poprawka service workera aplikacji Nexus przy logowaniu OAuth | człowiek | tak |
 | `android-assetlinks.md` | plik `assetlinks.json` dla powrotu logowania aplikacji Android (zadanie dla repozytorium Nexusa i Nexus Home) | człowiek | tak |
 | `przenikanie-aplikacji.md` | akcje między Nexus One a Nexusem i zadania dla repozytorium Nexusa | człowiek | tak |

@@ -42,7 +42,7 @@
 Linux aktualizuje się z repozytoriów apt i dnf ([Domknięcie luk z decyzji właściciela](0047-closing-owner-gaps.md)). Na Windows
 przeglądarka instaluje się z `mini_installer`, który nie instaluje aktualizatora, a gałąź Chromium bez marki Google nie rejestruje
 się w żadnym aktualizatorze (`USE_GOOGLE_UPDATE_INTEGRATION=false`, puste `app_guid` w trybie instalacji, łatka `120`). Serwer
-aktualizacji (Omaha 4 z CUP, klucz 2) działa, ale katalog wydań `releases.json` produkcji jest pusty. Nexus One Updater (łatka `080`:
+aktualizacji (Omaha 4 z CUP, klucz 2) działa, ale katalog wydań `releases.json` production jest pusty. Nexus One Updater (łatka `080`:
 marka „Danaco”, identyfikator aplikacji przeglądarki `{8a4e2b91-5c3d-4f76-a1e8-6b9d0c2f4e37}`) jest zbudowany i przetestowany
 tylko na Linuksie.
 

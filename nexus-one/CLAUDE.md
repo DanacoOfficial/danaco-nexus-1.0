@@ -110,7 +110,7 @@ Stan produktu, z którym ma się zgadzać każdy dokument i każda zmiana:
 
 ## 6. Wydania usług
 
-Usługi serwerowe (konto/Gaia, Sync, aktualizacje) trafiają na przedsionek i produkcję wyłącznie jako wersje wspólnych skryptów `repozytorium/wydania` (`nexus-one.conf`): [Stos etapu i wydania](infrastruktura/deploy/stos/README.md).
+Usługi serwerowe (konto/Gaia, Sync, aktualizacje) trafiają na staging i production wyłącznie jako wersje wspólnych skryptów `repozytorium/wydania` (`nexus-one.conf`): [Stos etapu i wydania](infrastruktura/deploy/stos/README.md).
 
 ---
 

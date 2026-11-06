@@ -22,7 +22,7 @@
 | **Zakres** | wymagania, monitoring, aktualizacja i wycofanie wersji |
 | **Poza zakresem** | polecenia i układ stosu — [Stos etapu i wydania](../deploy/stos/README.md); zdarzenia operacyjne — [Runbook usług](runbook.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Stos etapu i wydania](../deploy/stos/README.md) · [Runbook usług](runbook.md) · [Kontrola wydań](kontrola-wydan.md) · [Usługi na przedsionku i produkcji Danaco Nexus oraz jedno logowanie](../../docs/adr/0046-nexus-one2-staging-services.md) |
+| **Dokumenty powiązane** | [Stos etapu i wydania](../deploy/stos/README.md) · [Runbook usług](runbook.md) · [Kontrola wydań](kontrola-wydan.md) · [Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../../docs/adr/0046-nexus-one2-staging-services.md) |
 | **Źródła normatywne** | `infrastruktura/deploy/stos/compose.yaml` · `infrastruktura/monitoring/alerts.yaml` · `infrastruktura/monitoring/otel-collector.yaml` · `infrastruktura/scripts/host-prereqs.sh` |
 | **Zasada nadrzędna** | Wdrażane są tylko usługi przeglądarki, po jednym stosie na etap, przez systemd i Docker Compose za serwerem Caddy Nexusa. |
 
@@ -65,7 +65,7 @@ w `postgres`, `valkey`, `account-api`, `account-sync` i serwerze aktualizacji. C
 
 ## 4. Aktualizacja i wycofanie wersji
 
-1. `repozytorium/wydania/zbuduj.sh nexus-one`, potem `wypchnij.sh nexus-one przedsionek` i po teście dymnym `produkcja`.
+1. `repozytorium/wydania/zbuduj.sh nexus-one`, potem `wypchnij.sh nexus-one staging` i po teście dymnym `production`.
 2. Wycofanie: `cofnij.sh nexus-one [N]`; migracje schematu nie są cofane automatycznie, więc wydanie z migracją niszczącą wymaga osobnej decyzji właściciela, bo kopii zapasowych nie ma
    (sekcja „Brak kopii zapasowych” w [Runbook usług](runbook.md)).
 

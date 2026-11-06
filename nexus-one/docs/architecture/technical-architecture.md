@@ -47,7 +47,7 @@
 
 Nexus One należy do pakietu Danaco Nexus: konto, asystent, pliki i kalendarz to usługi Nexusa i Nexus Home, a Nexus One wdraża tylko usługi wynikające z protokołów Chromium: fasadę konta Gaia z wymianą
 tokenu Nexus Home na sesję Sync, serwer Sync i serwer aktualizacji (Omaha 4 z CUP, lista zagrożeń, pliki wydań: instalatory Windows, plik APK, repozytoria apt i dnf niepubliczne do wydania Linuksa) na serwerze `danaco-nexus` przez systemd i Docker Compose
-([Usługi na przedsionku i produkcji Danaco Nexus oraz jedno logowanie](../adr/0046-nexus-one2-staging-services.md)).
+([Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../adr/0046-nexus-one2-staging-services.md)).
 
 ```mermaid
 flowchart LR
@@ -78,7 +78,7 @@ przepływy przeglądarki: [Logowanie przeglądarki kontem Nexus (OIDC)](../adr/0
 
 Stos Docker Compose etapu (`infrastruktura/deploy/stos/compose.yaml`, projekt `nexus-one-<staging|production>`):
 
-| Kontener | Obraz | Rola | Port etapu produkcji |
+| Kontener | Obraz | Rola | Port etapu production |
 |---|---|---|---|
 | `postgres` | `postgres:18-alpine` | baza schematów `account` i `sync` | wewnętrzny |
 | `valkey` | `valkey/valkey:8-alpine` | limity żądań, listy odrzuceń sesji, jednorazowość `jti` | wewnętrzny |
