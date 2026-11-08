@@ -11,7 +11,6 @@ import asyncio
 import contextlib
 import logging
 import re
-import shutil
 import signal
 import time
 import uuid
@@ -27,6 +26,8 @@ from nexus.dzierzawa import Dzierzawa
 from nexus.logging_setup import configure_logging
 from nexus.pula_polaczen import ROLA_POMOCNICZA, parametry_puli
 from nexus.storage import FileStorage, create_storage, file_keys
+from nexus.tmp_cleanup import cleanup_default
+from nexus.tree_removal import remove_or_raise
 from nexus.zdarzenia_sse import ZDARZENIA_KLUCZOWE
 
 logger = logging.getLogger("nexus.porzadki")
@@ -93,12 +94,11 @@ def usun_stare_katalogi_robocze(settings: Settings) -> int:
                 and not wpis.is_symlink()
                 and wpis.stat().st_mtime < granica
             ):
-                shutil.rmtree(wpis, ignore_errors=True)
+                remove_or_raise(wpis)
                 usuniete += 1
         except OSError as blad:
             logger.warning("Nie udało się usunąć katalogu roboczego %s: %s", wpis, blad)
     return usuniete
-
 
 
 async def usun_osierocone_pliki(settings: Settings, database: Database, storage: FileStorage) -> int:
@@ -181,6 +181,7 @@ async def wykonaj_porzadki(settings: Settings, database: Database, storage: File
     kroki: list[tuple[str, Callable[[], Awaitable[int]]]] = [
         ("zdarzenia", lambda: usun_stare_zdarzenia(settings, database)),
         ("katalogi_robocze", lambda: asyncio.to_thread(usun_stare_katalogi_robocze, settings)),
+        ("tmp_cleanup", lambda: asyncio.to_thread(cleanup_default)),
         ("osierocone_pliki", lambda: usun_osierocone_pliki(settings, database, storage)),
         ("pliki_bez_rozmowy_oznaczone", lambda: oznacz_pliki_bez_rozmowy(settings, database)),
         ("wektory_bez_pliku", lambda: usun_wektory_bez_pliku(settings, database)),
