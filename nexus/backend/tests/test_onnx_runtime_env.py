@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import importlib
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -33,3 +37,17 @@ def test_apply_is_idempotent(unset_variable: pytest.MonkeyPatch) -> None:
     onnx_runtime_env.apply()
     onnx_runtime_env.apply()
     assert onnx_runtime_env.os.environ[VARIABLE] == "1"
+
+
+def test_package_import_disables_telemetry_in_a_fresh_process() -> None:
+    environment = {key: value for key, value in os.environ.items() if key != VARIABLE}
+    code = f"import nexus, os; print(os.environ.get('{VARIABLE}'))"
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=Path(__file__).resolve().parent.parent,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert result.stdout.strip() == "1"
