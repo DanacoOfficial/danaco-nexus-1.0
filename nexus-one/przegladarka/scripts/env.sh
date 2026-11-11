@@ -3,8 +3,8 @@
 # build hosts is read-only for new entries, so every cache is redirected.
 NEXUS_BROWSER_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NEXUS_WORKSPACE_ROOT="$(cd "${NEXUS_BROWSER_ROOT}/.." && pwd)"
-: "${NEXUS_CACHE_ROOT:=${XDG_CACHE_HOME:-/danaco-nexus/danaco-cache/konta/${USER}}/nexus-one}"
-: "${DEPOT_TOOLS_DIR:=/danaco-nexus/danaco-programs/kod/chromium/depot_tools}"
+: "${NEXUS_CACHE_ROOT:=${XDG_CACHE_HOME:-/danaco-nexus/danaco-cache/accounts/${USER}}/nexus-one}"
+: "${DEPOT_TOOLS_DIR:=/danaco-nexus/danaco-programs/code/chromium/depot_tools}"
 # Drzewo budowy: twarde dowiązania czystych źródeł z programów serwera (chromium-drzewo) + wyniki out/.
 : "${CHROMIUM_SRC_PARENT:=/danaco-nexus/danaco-projects/danaco-nexus-1.0/build/nexus-one/chromium}"
 CHROMIUM_SRC="${CHROMIUM_SRC_PARENT}/src"
@@ -22,7 +22,7 @@ export BOTO_CONFIG="${NEXUS_CACHE_ROOT}/boto.cfg"
 # bundled `go` compile with mismatched standard library objects.
 unset GOROOT GOTOOLCHAIN
 # Windows cross-builds: MSVC + Windows SDK package built on the server (ADR-0039).
-: "${NEXUS_WIN_TOOLCHAIN_ENV:=/danaco-nexus/danaco-programs/kod/msvc/pakiet-chromium/chromium.env}"
+: "${NEXUS_WIN_TOOLCHAIN_ENV:=/danaco-nexus/danaco-programs/code/msvc/pakiet-chromium/chromium.env}"
 # shellcheck source=/dev/null
 [[ -f "${NEXUS_WIN_TOOLCHAIN_ENV}" ]] && . "${NEXUS_WIN_TOOLCHAIN_ENV}"
 # Builds must never pick up Google API keys from the environment (ADR-0010).
