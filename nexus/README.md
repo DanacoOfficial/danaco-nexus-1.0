@@ -274,6 +274,7 @@ wydanie przez kontrolę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus-worker-staging` | proces roboczy stagingu (własna baza, własne dane) |
 | `danaco-nexus-media`, `danaco-nexus-media-staging` | zadania modułów twórczych poza API (szablony w `platforma/jednostki/szablony`, instalacja jednostek wraz z platformą) |
 | `danaco-nexus-notify`, `danaco-nexus-notify-staging` | Web Push o zakończonych zadaniach poza API (szablony w `platforma/jednostki/szablony`) |
+| `danaco-nexus-cleanup`, `danaco-nexus-cleanup-staging` | porządki: stare zdarzenia przebiegów, katalogi robocze, osierocone pliki i `data/tmp` (szablony w `platforma/jednostki/szablony`) |
 | `danaco-nexus-alerts.timer` | `nexus-cli alerts` co dwie minuty; alarm kończy usługę kodem 1, a `OnFailure=` wysyła e-mail (szablony w `platforma/jednostki/szablony`, [alarmy](dokumentacja/eksploatacja/ALERTS.md)) |
 | `danaco-nexus-cloud` | chmura osobista Nextcloud (127.0.0.1:8940) |
 | `danaco-nexus-cloud-cron.timer` | zadania w tle Nextcloud co 5 minut |

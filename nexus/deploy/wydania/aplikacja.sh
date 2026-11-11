@@ -759,7 +759,7 @@ sprawdz_jednostki_procesow() {
     danaco-nexus-alerts.timer
   )
   if [ "$ETAP" = przedsionek ]; then
-    wymagane=(danaco-nexus-media-staging.service danaco-nexus-notify-staging.service)
+    wymagane=(danaco-nexus-media-staging.service danaco-nexus-notify-staging.service danaco-nexus-cleanup-staging.service)
   fi
   for jednostka in "${wymagane[@]}"; do
     systemctl cat "$jednostka" >/dev/null 2>&1 || brakujace+=("$jednostka")

@@ -69,6 +69,7 @@ def test_szablony_istnieja_i_renderuja_sie_wartosciami_serwera() -> None:
         "danaco-nexus-mowa.service.szablon",
         "danaco-nexus-indexer.service.szablon",
         "danaco-nexus-cleanup.service.szablon",
+        "danaco-nexus-cleanup-staging.service.szablon",
     } <= nazwy
     for nazwa, tresc in _wyrenderowane().items():
         assert not re.search(r"@\??[A-Z_]+@", tresc), nazwa

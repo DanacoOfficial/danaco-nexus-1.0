@@ -18,8 +18,8 @@ słuchająca na 8960 według audytu z 03.10.2026 wymaga sprawdzenia przed instal
 
 ## Procesy i porty metryk
 
-Porty metryk są ustawione w szablonach platformy (`Environment=NEXUS_METRYKI_PORT=`); staging ma 8970–8973
-(`staging`, `worker-staging`, `media-staging`, `powiadomienia-staging`).
+Porty metryk są ustawione w szablonach platformy (`Environment=NEXUS_METRYKI_PORT=`); staging ma 8970–8974
+(`staging`, `worker-staging`, `media-staging`, `powiadomienia-staging`, `cleanup-staging`).
 
 | Proces | Jednostka (szablon platformy) | Moduł | Port metryk |
 |---|---|---|---|
