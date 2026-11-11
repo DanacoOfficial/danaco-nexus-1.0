@@ -64,7 +64,7 @@
 | Rust (`rustc`, `cargo`) | 1.98.1 | |
 | Java | OpenJDK 21.0.12 | Gradle 9.8 |
 | Tauri CLI | 2.11.5 | `tauri-driver`, `WebKitWebDriver`, `Xvfb` dostępne (E2E desktop) |
-| Android SDK | `/danaco-nexus/danaco-programs/kod/android/sdk` | emulator Androida 15 x86_64 (`android-emulator`), `adb`, `bundletool`, `maestro`, `appium` |
+| Android SDK | `/danaco-nexus/danaco-programs/code/android/sdk` | emulator Androida 15 x86_64 (`android-emulator`), `adb`, `bundletool`, `maestro`, `appium` |
 | Xcode | brak (host Linux) | iOS: [rejestr blokad](../blokady.md) |
 | Docker | brak → **zainstalowany 29.1.3** | `data-root` `/danaco-nexus/danaco-cache/docker`, magazyn containerd `/danaco-nexus/danaco-cache/containerd`, domyślny adres publikacji portów `127.0.0.1` (`/etc/docker/daemon.json`) — kontener nie wystawi portu poza hosta z pominięciem UFW; ADR-0016 |
 | Podman | zainstalowany 5.7.0 | zapasowy; `admin` ma zakres `subuid/subgid` 165536:65536 |

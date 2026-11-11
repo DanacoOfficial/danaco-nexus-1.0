@@ -79,11 +79,11 @@ przez kolegę; kalendarz i kontakty zostają własne.
 
 ## Polecenia
 
-Magazyn pakietów Rust (crate) w `/danaco-nexus/danaco-programs/kod/rust` jest tylko do odczytu, więc `CARGO_HOME` wskazuje
+Magazyn pakietów Rust (crate) w `/danaco-nexus/danaco-programs/code/rust` jest tylko do odczytu, więc `CARGO_HOME` wskazuje
 pamięć podręczną konta:
 
 ```bash
-export PATH=/danaco-nexus/danaco-programs/kod/rust/cargo/bin:$PATH CARGO_HOME=/danaco-nexus/danaco-cache/konta/$USER/cargo
+export PATH=/danaco-nexus/danaco-programs/code/rust/cargo/bin:$PATH CARGO_HOME=/danaco-nexus/danaco-cache/accounts/$USER/cargo
 cd apps/desktop
 pnpm run typecheck                # interfejs i testy E2E
 pnpm run check                    # ikony marki i cargo check

@@ -126,11 +126,11 @@ Ekran logowania pokazuje logo poziome 48 px (`assets/brand/logo-horizontal-*`).
 ## Polecenia
 
 Na `danaco-nexus` najpierw `. env.sh` z katalogu obszaru roboczego: wspólne Android SDK serwera
-`/danaco-nexus/danaco-programs/kod/android/sdk` (tylko do odczytu; NDK 28.2.13676358 przypięty zmienną
+`/danaco-nexus/danaco-programs/code/android/sdk` (tylko do odczytu; NDK 28.2.13676358 przypięty zmienną
 `ORG_GRADLE_PROJECT_ndkVersion`, CMake 3.22.1), JDK 21, Gradle w pamięci konta. Brakującego składnika
 Gradle nie doinstaluje (`The SDK directory is not writable`) — instaluje go administrator. Expo zapisuje
 stan w `~/.expo`, a dom jest zamknięty do zapisu, więc polecenia `expo` uruchamiaj z
-`HOME=/danaco-nexus/danaco-cache/konta/$USER`. Gradle potrzebuje wspólnych zależności z
+`HOME=/danaco-nexus/danaco-cache/accounts/$USER`. Gradle potrzebuje wspólnych zależności z
 `GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/packages/gradle/caches` i własnego `GRADLE_USER_HOME` (zapisywalny
 katalog w pamięci konta). Z ustawieniami domyślnymi konta budowa admina kończyła się błędem
 `Unresolved reference 'KtfmtCheckTask'` we wtyczce Gradle React Native; z czystym `GRADLE_USER_HOME` i tą pamięcią
