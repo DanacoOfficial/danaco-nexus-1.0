@@ -50,7 +50,7 @@ i obsługi aplikacji wymaga ekranu Windows.
 
 | Element | Rozwiązanie |
 |---|---|
-| Narzędzia | zasób serwera `/danaco-nexus/danaco-programs/kod/msvc`: MSVC 14.51 z VS 2026 pobrany od Microsoftu przez `msvc-wine` (`vsdownload.py --only-unpack`) i Windows SDK 10.0.28000.2270 (ta sama wersja co pakiet Google) z oficjalnego obrazu ISO rozpakowanego `msiextract`; `zbuduj-pakiet-chromium.py` składa z nich pakiet `<skrót>.zip` według reguł depot_tools |
+| Narzędzia | zasób serwera `/danaco-nexus/danaco-programs/code/msvc`: MSVC 14.51 z VS 2026 pobrany od Microsoftu przez `msvc-wine` (`vsdownload.py --only-unpack`) i Windows SDK 10.0.28000.2270 (ta sama wersja co pakiet Google) z oficjalnego obrazu ISO rozpakowanego `msiextract`; `zbuduj-pakiet-chromium.py` składa z nich pakiet `<skrót>.zip` według reguł depot_tools |
 | Zmienne budowy | `pakiet-chromium/chromium.env` mapuje skrót Google (`GYP_MSVS_HASH_3bfcb536c8`) na pakiet serwera; `scripts/env.sh` go wczytuje |
 | System plików | rozpakowany pakiet trzyma `ciopfs` (system plików bez rozróżniania wielkości liter) w `/danaco-nexus/danaco-cache/msvc-chromium`; profil AppArmor `fusermount3` ma lokalny wyjątek tylko dla `/danaco-nexus/**/win_toolchain/vs_files/` |
 | `.gclient` | `target_os = ["linux", "win"]`; `scripts/sync.sh` przyjmuje `NEXUS_TARGET_OS=linux,win` |
