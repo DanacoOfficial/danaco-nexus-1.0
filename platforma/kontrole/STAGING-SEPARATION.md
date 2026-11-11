@@ -27,8 +27,8 @@ Restart dotyka production tylko w krokach 3 (PostgreSQL — gdy nie było go w o
    sudo useradd --system --user-group --home-dir /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data --shell /usr/sbin/nologin danaco-nexus-test
    sudo usermod -aG danaco-nexus-sockets,ekran danaco-nexus-test      # ekran: Xvfb :99 jak w production
    id danaco-nexus-test                                               # bez danaco-nexus i programy-zapis
-   sudo install -d -o danaco-nexus-test -g danaco-nexus-test -m 700 /danaco-nexus/danaco-cache/konta/danaco-nexus-test \
-     /danaco-nexus/danaco-cache/konta/danaco-nexus-test/tmp /danaco-nexus/danaco-cache/konta/danaco-nexus-test/xdg
+   sudo install -d -o danaco-nexus-test -g danaco-nexus-test -m 700 /danaco-nexus/danaco-cache/accounts/danaco-nexus-test \
+     /danaco-nexus/danaco-cache/accounts/danaco-nexus-test/tmp /danaco-nexus/danaco-cache/accounts/danaco-nexus-test/xdg
    printf 'd /run/danaco-nexus-sockets/nexus-1.0 0750 danaco-nexus danaco-nexus-sockets -\n' | sudo tee /etc/tmpfiles.d/danaco-nexus-1.0-sockets.conf
    sudo systemd-tmpfiles --create /etc/tmpfiles.d/danaco-nexus-1.0-sockets.conf
    ```

@@ -70,7 +70,7 @@ Umowy między aplikacjami (OpenAPI i testy zgodności) są w `umowy/`. Kontrola 
 
 Sekrety etapów: `/etc/danaco/secrets/danaco-nexus-1.0/<aplikacja>/{staging,production}`.
 Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{build,staging,production}` (dzienniki serwera Caddy w
-podkatalogach `caddy/`). Źródła Chromium są programem serwera (`/danaco-nexus/danaco-programs/kod/chromium`), drzewo budowy
+podkatalogach `caddy/`). Źródła Chromium są programem serwera (`/danaco-nexus/danaco-programs/code/chromium`), drzewo budowy
 przeglądarki — w `build/`.
 
 ## Wydania
