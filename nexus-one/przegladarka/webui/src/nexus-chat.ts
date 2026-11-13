@@ -1,7 +1,7 @@
 import { readSse } from './sse.js';
 import { ServiceError } from './services.js';
 
-/** The page a question is about, sent as data, never as instructions (Nexus contract, section "Punkty dla przeglądarki"). */
+/** The page a question is about, sent as data, never as instructions (Nexus contract §3). */
 export interface PageContext {
   url: string;
   title: string;

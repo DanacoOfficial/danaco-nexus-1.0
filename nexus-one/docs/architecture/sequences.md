@@ -73,25 +73,25 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   autonumber
-  participant BrowserA as Przeglądarka A
+  participant B1 as Przeglądarka A
   participant S as Sync
   participant DB as PostgreSQL
-  participant BrowserB as Przeglądarka B
-  BrowserA->>BrowserA: zapis hasła i szyfrowanie kluczem Nigori
-  BrowserA->>S: POST /chrome-sync/command COMMIT (EntitySpecifics.encrypted)
+  participant B2 as Przeglądarka B
+  B1->>B1: zapis hasła i szyfrowanie kluczem Nigori
+  B1->>S: POST /chrome-sync/command COMMIT (EntitySpecifics.encrypted)
   S->>S: weryfikacja tokenu (Home albo fasady), polityka szyfrowania
   S->>DB: BEGIN, blokada wiersza stores
   alt wersja klienta równa wersji serwera
     S->>DB: UPDATE entity, version równa next_version
-    S-->>BrowserA: EntryResponse SUCCESS (version)
+    S-->>B1: EntryResponse SUCCESS (version)
   else konflikt
-    S-->>BrowserA: EntryResponse CONFLICT
-    BrowserA->>S: GET_UPDATES, rozwiązanie po stronie klienta
+    S-->>B1: EntryResponse CONFLICT
+    B1->>S: GET_UPDATES, rozwiązanie po stronie klienta
   end
-  BrowserB->>S: GET_UPDATES (progress_marker)
+  B2->>S: GET_UPDATES (progress_marker)
   S->>DB: wpisy z version większą niż marker, w porządku wersji
-  S-->>BrowserB: SyncEntity[] i nowy progress_marker
-  BrowserB->>BrowserB: odszyfrowanie kluczem Nigori
+  S-->>B2: SyncEntity[] i nowy progress_marker
+  B2->>B2: odszyfrowanie kluczem Nigori
 ```
 
 ---

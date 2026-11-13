@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uploads the signed AAB of Nexus One to Google Play (docs/android-plan.md, section "Dystrybucja (skrypty)").
+# Uploads the signed AAB of Nexus One to Google Play (docs/android-plan.md, stage C).
 # Usage: publish-play.sh <file.aab> [track] [release status]
 #   track: internal (default), alpha, beta or production
 #   release status: draft (default) or completed; only the internal track takes "completed"

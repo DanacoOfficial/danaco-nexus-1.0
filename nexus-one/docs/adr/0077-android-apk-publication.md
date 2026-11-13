@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Status decyzji** | Przyjęta (rejestr decyzji właściciela, sekcja „Decyzje właściciela z 12.10.2026”, decyzja o pierwszym wydaniu Nexus One: pierwsze wydanie to Windows x64 i Android); wariant wykonania wybrany przez wykonawcę, sprawdzenie w sesji z prawami roota |
+| **Status decyzji** | Przyjęta (rozdz. 3.2a rejestru decyzji właściciela, pozycja 69: pierwsze wydanie to Windows x64 i Android); wariant wykonania wybrany przez wykonawcę, sprawdzenie w sesji z prawami roota |
 | **Odbiorcy** | wydawca przeglądarki · administrator serwera · zespół strony Nexus Home |
 | **Przeznaczenie** | Ustala, jak podpisany plik APK Androida trafia na serwer (staging i production), jak wpisuje się go w wykaz pobrań strony produktu oraz jaką umowę ze stroną ma wpis „sklep” z adresem Google Play. |
 | **Zakres** | skrypt `publish-android.sh`, układ katalogów, kontrola podpisu, wpisy `apk` i `sklep` w `wydania.json`, brak wpisu w katalogu Omaha, typ pliku w serwerze aktualizacji |

@@ -299,7 +299,7 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, WelcomePageChoosesProfileKind) {
 }
 
 // Manifest V3 extensions run, and extensions keep updating from the Chrome
-// Web Store (browser build and test gate: MV3 + CWS per profile).
+// Web Store (F8: MV3 + CWS per profile).
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, RunsManifestV3ExtensionsFromWebStore) {
   EXPECT_EQ(extension_urls::GetWebstoreUpdateUrl().host(),
             "clients2.google.com");

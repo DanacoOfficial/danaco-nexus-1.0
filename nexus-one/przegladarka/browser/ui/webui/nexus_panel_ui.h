@@ -105,8 +105,7 @@ class NexusNewTabUIConfig : public content::DefaultWebUIConfig<NexusNewTabUI> {
       : DefaultWebUIConfig(content::kChromeUIScheme, kNexusNewTabHost) {}
 };
 
-// First-run page (view "Start" of the WebUI appearance and accessibility
-// gate): chrome://nexus-welcome.
+// First-run page (F9 "Start"): chrome://nexus-welcome.
 inline constexpr char kNexusWelcomeHost[] = "nexus-welcome";
 
 class NexusWelcomeUI : public content::WebUIController {
@@ -126,8 +125,7 @@ class NexusWelcomeUIConfig
       : DefaultWebUIConfig(content::kChromeUIScheme, kNexusWelcomeHost) {}
 };
 
-// Nexus settings (view "Settings" of the WebUI appearance and accessibility
-// gate): chrome://nexus-settings.
+// Nexus settings (F9 "Settings"): chrome://nexus-settings.
 inline constexpr char kNexusSettingsHost[] = "nexus-settings";
 
 class NexusSettingsUI : public content::WebUIController {

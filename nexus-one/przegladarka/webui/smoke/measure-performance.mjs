@@ -1,4 +1,4 @@
-// Performance measurements of a built browser (performance gate): cold start, new tab page and memory.
+// Performance measurements of a built browser (F11): cold start, new tab page and memory.
 //   node smoke/measure-performance.mjs <path to chrome binary> [runs=10]
 // Cold start: process launch until the first page is loaded, on a fresh profile each run.
 // New tab: opening a tab on chrome://newtab until the Nexus page has rendered its content.

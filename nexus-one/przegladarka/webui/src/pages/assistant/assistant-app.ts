@@ -38,7 +38,7 @@ const NOTES_COLLECTION = 'Notes';
 const PDF_TYPE = 'application/pdf';
 
 /**
- * Assistant side panel (PRD requirements "Streamed chat", "Page summary and document analysis" and "Page content sent only on explicit request"): chat and page tasks through the Nexus assistant
+ * Assistant side panel (PRD AI-03, AI-04, AI-05): chat and page tasks through the Nexus assistant
  * API. Nexus is a cloud application: conversations are kept on the server (ADR-0043).
  */
 export class NexusAssistantApp extends LitElement {

@@ -52,9 +52,9 @@ i ustawienia przenosi Sync; kolekcje i przestrzenie robocze są synchronizowane 
 
 | Wariant | Zakres | Praca | Skutek |
 |---|---|---|---|
-| Przywracanie | do istniejącego pliku dodać import: kolekcje przez dotychczasowe żądania mostka, przestrzenie robocze przez nowe `importWorkspace`; wybór pliku z plików konta | mała lub średnia (WebUI, jedno żądanie mostka, testy) | kopia daje się odtworzyć; nadal jawny tekst |
-| Rezygnacja z ręcznej kopii | usunąć przycisk; wymagania kopii wypadają, bo Sync przenosi te same dane | mała (usunięcie, wymagania) | brak ochrony przed usunięciem danych w Sync: skasowane kolekcje znikają na wszystkich urządzeniach |
-| Kopia szyfrowana | WebCrypto: klucz z hasła (PBKDF2 albo Argon2 w WASM) i AES-GCM, nagłówek z solą i wersją, przywracanie, zakres jak w wariancie „Przywracanie” | średnia lub duża; zarządzanie hasłem i jego utratą | spełnia wymaganie szyfrowania; praca z zakresu bezpieczeństwa |
+| A. Przywracanie | do istniejącego pliku dodać import: kolekcje przez dotychczasowe żądania mostka, przestrzenie robocze przez nowe `importWorkspace`; wybór pliku z plików konta | mała lub średnia (WebUI, jedno żądanie mostka, testy) | kopia daje się odtworzyć; nadal jawny tekst |
+| B. Rezygnacja z ręcznej kopii | usunąć przycisk; wymagania kopii wypadają, bo Sync przenosi te same dane | mała (usunięcie, wymagania) | brak ochrony przed usunięciem danych w Sync: skasowane kolekcje znikają na wszystkich urządzeniach |
+| C. Kopia szyfrowana | WebCrypto: klucz z hasła (PBKDF2 albo Argon2 w WASM) i AES-GCM, nagłówek z solą i wersją, przywracanie, zakres jak w wariancie „Przywracanie” | średnia lub duża; zarządzanie hasłem i jego utratą | spełnia wymaganie szyfrowania; praca z zakresu bezpieczeństwa |
 
 Haseł, zakładek i rozszerzeń nie da się wyciągnąć z WebUI (mostek ich nie udostępnia); pełna kopia profilu wymagałaby nowych punktów
 mostka po stronie C++ albo spakowania katalogu profilu, czego ta decyzja nie obejmuje.

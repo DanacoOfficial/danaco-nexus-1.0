@@ -24,7 +24,7 @@ index 532ec4748b88583654ef9a79771de9b6ebebdbe5..8c9d5fbe60c33a5d281588083a2bbd40
      {ui::VKEY_G, ui::EF_SHIFT_DOWN | ui::EF_PLATFORM_ACCELERATOR,
       IDC_FIND_PREVIOUS},
      {ui::VKEY_L, ui::EF_PLATFORM_ACCELERATOR, IDC_FOCUS_LOCATION},
-+    // Nexus One: Ctrl+Shift+. shows or hides the sidebar (PRD requirement "Sidebar with modules").
++    // Nexus One: Ctrl+Shift+. shows or hides the sidebar (PRD BR-03).
 +    {ui::VKEY_OEM_PERIOD, ui::EF_SHIFT_DOWN | ui::EF_PLATFORM_ACCELERATOR,
 +     IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL},
 +    // Alt+Shift+1..5 open the sidebar modules (ADR-0038); macOS has its own table.
@@ -116,7 +116,7 @@ index 73053a0a02b258ea1e21abdc2c4ee30469b54589..023c71007b7856737df77b5690ff53c3
 +                      vector_icons::kHistoryIcon,
 +                      kActionSidePanelShowNexusHistory, bwi, true)
 +          .Build());
-+  // Nexus settings page of the app menu (WebUI appearance and accessibility gate).
++  // Nexus settings page of the app menu (F9).
 +  root_action_item_->AddChild(
 +      actions::ActionItem::Builder(
 +          base::BindRepeating(

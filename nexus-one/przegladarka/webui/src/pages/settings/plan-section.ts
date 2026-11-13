@@ -11,7 +11,7 @@ import { defineElement, pageBridge } from '../../page.js';
 import { pill, surfaceHead } from '../../ui/surface.js';
 
 /**
- * Plan and credits of the Nexus account (PRD requirement "Subscription plans, limits and payment provider", ADR-0043): read at start and every 15 minutes.
+ * Plan and credits of the Nexus account (PRD AC-08, ADR-0043): read at start and every 15 minutes.
  * An account without a paid plan sees why the assistant and Cloud stay closed and where to buy one.
  */
 export class NexusPlanSection extends LitElement {

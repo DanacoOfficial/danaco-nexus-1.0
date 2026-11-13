@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Schemat nexus rejestrowany przez instalator Windows |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Status decyzji** | Przyjęta (wykonanie wymagania z rejestru naprawczego etapu audytu w ramach decyzji właściciela z 2026-10-12 o pierwszym wydaniu na Windows x64; potwierdzenie budową otwarte) |
+| **Status decyzji** | Przyjęta (wykonanie wymagania z rejestru naprawczego A1 w ramach decyzji właściciela z 2026-10-12 o pierwszym wydaniu na Windows x64; potwierdzenie budową otwarte) |
 | **Odbiorcy** | wydawca przeglądarki · deweloper · zespół Nexusa (odnośniki „Otwórz w Nexus One”) |
 | **Przeznaczenie** | Ustala, że instalator użytkownika i instalator komputera Chromium rejestrują w Windows schemat `nexus://`, dzięki któremu odnośnik z aplikacji Nexus otwiera Nexus One także po instalacji z `NexusOneSetup.exe`. |
 | **Zakres** | łatka `120-windows-install-identity.patch`, wartość `direct_launch_url_scheme`, związek z kluczem w MSI, elementy niesprawdzone |

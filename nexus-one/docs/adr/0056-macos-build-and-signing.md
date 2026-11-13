@@ -67,10 +67,10 @@ sposób budowy do ustalenia. Chromium nie ma oficjalnej budowy macOS z Linuksa: 
 
 | Wariant | Zalety | Wady |
 |---|---|---|
-| Własny Mac z Apple silicon (Mac mini albo Studio) jako stały runner dostępny z serwera przez SSH | pełna kontrola, jednorazowy koszt, ciepłe pamięci podręczne skracają kolejne budowy | zakup i utrzymanie sprzętu; wolumin APFS na kilkaset GB i dużo pamięci (pierwsza budowa trwa godziny) |
-| Dedykowany Mac u dostawcy (runner samohostowany w chmurze) | bez zakupu, wynajem na czas wydań | koszt ciągły; hostowane runnery z limitem czasu zadania i małym dyskiem nie wystarczą na pełną budowę |
-| Komputer Mac właściciela, ręcznie | brak kosztów | każde wydanie wymaga właściciela, brak powtarzalności |
-| macOS po pierwszym wydaniu | brak kosztów teraz | zmiana decyzji o platformach pierwszego wydania |
+| A. Własny Mac z Apple silicon (Mac mini albo Studio) jako stały runner dostępny z serwera przez SSH | pełna kontrola, jednorazowy koszt, ciepłe pamięci podręczne skracają kolejne budowy | zakup i utrzymanie sprzętu; wolumin APFS na kilkaset GB i dużo pamięci (pierwsza budowa trwa godziny) |
+| B. Dedykowany Mac u dostawcy (runner samohostowany w chmurze) | bez zakupu, wynajem na czas wydań | koszt ciągły; hostowane runnery z limitem czasu zadania i małym dyskiem nie wystarczą na pełną budowę |
+| C. Komputer Mac właściciela, ręcznie | brak kosztów | każde wydanie wymaga właściciela, brak powtarzalności |
+| D. macOS po pierwszym wydaniu | brak kosztów teraz | zmiana decyzji o platformach pierwszego wydania |
 
 ---
 

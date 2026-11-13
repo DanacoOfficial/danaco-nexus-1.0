@@ -51,7 +51,7 @@ podstawowego (`ConsentLevel::kSync`). `IdentityManager` odświeża tokeny przez
 
 ## 2. Rozważane warianty
 
-| Kryterium | Łatka `SyncAuthManager` i własne konto | Punkty zgodne z Gaia i wbudowana konfiguracja | Własny silnik Sync |
+| Kryterium | A. Łatka `SyncAuthManager` i własne konto | B. Punkty zgodne z Gaia i wbudowana konfiguracja | C. Własny silnik Sync |
 |---|---|---|---|
 | Zmiany w kodzie Chromium | średnie (uwierzytelnianie, konto podstawowe, interfejs logowania) | małe: wbudowana konfiguracja Gaia i logowanie Nexus | bardzo duże |
 | Silnik Sync, odświeżanie tokenów, stany błędów | częściowo własne | niezmienione | własne |

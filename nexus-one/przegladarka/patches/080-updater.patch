@@ -57,7 +57,7 @@ index 2b6f9e23b21e320440b34e9d7d31f14b625cccb6..b1e04df49751a2020405dd4385054df5
 +  updater_product_full_name_dashed_lowercase = "nexus-one-updater"
 +  updater_product_full_display_name = "Nexus One Updater"
 +  updater_metainstaller_name = "Nexus One Installer"
-+  # Set from the Apple Developer ID of the release pipeline (BLOCKERS: "Komputer Mac i konto Apple Developer").
++  # Set from the Apple Developer ID of the release pipeline (BLOCKERS B-05).
    mac_team_identifier = "PLACEHOLDER"
 -  updater_appid = "{6e8ffa8f-e7e2-4000-9884-589283c27015}"
 -  browser_appid = "{5d8d08af-2df9-4da2-86c1-eac353a0ca32}"

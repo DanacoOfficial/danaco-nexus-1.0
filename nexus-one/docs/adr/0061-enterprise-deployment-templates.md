@@ -61,7 +61,7 @@ Linuksa (`/etc/nexus-one/policies`, łatka `090-profiles.patch`); dla Windowsa i
 
 Właściciel zdecydował (2026-10-12), że MSI instaluje też Nexus One Updater, wyłączalny parametrem `INSTALL_UPDATER=0` i zasadą grupy
 ([Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md)). Wariant pakietu Burn z mapowaniem kodów wyjścia odrzucono;
-rozstrzygnięcie „Kody wyjścia instalatora przeglądarki w MSI” obowiązuje dla instalatora przeglądarki.
+punkt 5 obowiązuje dla instalatora przeglądarki.
 
 ---
 
