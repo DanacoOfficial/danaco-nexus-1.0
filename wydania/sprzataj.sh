@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sprząta stare wersje aplikacji z <aplikacja>/wersje.
+# Sprząta stare wersje aplikacji z releases/<aplikacja>.
 #
 #   wydania/sprzataj.sh <aplikacja>              — pokazuje, co poszłoby do usunięcia (nic nie kasuje)
 #   wydania/sprzataj.sh <aplikacja> --ile 10     — zostawia dziesięć najnowszych zamiast pięciu
@@ -10,7 +10,7 @@
 # Nigdy nie rusza wersji wskazanej przez przedsionek, produkcję ani punkt przywracania
 # (przywracanie/1…N i przywracanie/bazowa), nawet jeśli wypadła poza N najnowszych.
 # Po usunięciu wersji woła hak aplikacji po_usunieciu_wersji_aplikacji (np. obrazy Docker wersji).
-# Z --wykonaj przycina też dzienniki promocji ($DZIENNIKI/{przedsionek,produkcja}/promocje.log)
+# Z --wykonaj przycina też dzienniki promocji ($DZIENNIKI/{staging,production}/promocje.log)
 # do wpisów z ostatnich WYDANIA_PROMOCJE_DNI dni (domyślnie 90) i usuwa dzienniki budowy
 # usuniętych wersji.
 
@@ -25,7 +25,6 @@ case "${1:-}" in -h | --help)
   ;;
 esac
 wczytaj_aplikacje "${1:-}"
-odmow_ukladu_sprzed_migracji
 shift
 ILE=5
 WYKONAJ=0

@@ -22,7 +22,7 @@
 #     i test dymny (dym.sh); na produkcji porażka któregokolwiek cofa wersję (cofnij.sh 1), wysyła
 #     powiadomienie i kończy się kodem 1;
 #   - w przedsionku po teście dymnym testy E2E platformy (e2e.sh przedsionek, inne polecenie: WYDANIA_E2E);
-#     zielone zapisują znacznik wersji w $DZIENNIKI/przedsionek/e2e-zielone, czerwone kończą się kodem 1;
+#     zielone zapisują znacznik wersji w $DZIENNIKI/staging/e2e-zielone, czerwone kończą się kodem 1;
 #   - po udanej produkcji: tag <PREFIKS_TAGU><znacznik> (domyślnie wydanie-<aplikacja>-<znacznik>)
 #     na commicie wersji w repozytorium (monorepo; push tagu, gdy gałąź źródłowa jest zdalna). Kod
 #     wersji już jest w repozytorium — wersja powstaje z jego commita, więc nic się nie scala.
@@ -39,7 +39,6 @@ case "${1:-}" in -h | --help)
   ;;
 esac
 wczytaj_aplikacje "${1:-}"
-odmow_ukladu_sprzed_migracji
 if ! normalize_stage "${2:-}"; then
   if [ -z "${2:-}" ]; then
     echo "Podaj etap: staging albo production (dawne nazwy: przedsionek albo produkcja)." >&2

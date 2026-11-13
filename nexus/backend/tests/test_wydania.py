@@ -204,7 +204,7 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
         (konfiguracja / "nexus.conf").write_text(
             f'. "{WYDANIA}/nexus.conf"\n'
             # Monorepo jak na serwerze: repozytorium w tmp_path, aplikacja w jego katalogu repo/.
-            f"KATALOG_PROJEKTU={aplikacja.parent}\nELEMENT={aplikacja.name}\nKOD={tmp_path}\n"
+            f"KATALOG_PROJEKTU={aplikacja.parents[1]}\nELEMENT={aplikacja.name}\nKOD={tmp_path}\n"
             "PREFIKS_REPOZYTORIUM=repo\n"
             "SPRAWDZ_PLATFORME=0\n",
             encoding="utf-8",
@@ -243,12 +243,14 @@ def _zbuduj(repo: Path, env: dict[str, str], *argumenty: str) -> str:
 
 def _dziennik_budowy(tmp_path: Path) -> str:
     """Wszystkie dzienniki budowy aplikacji próbnej, od najstarszego."""
-    katalog = tmp_path / "dzienniki" / "nexus" / "budowa"
+    katalog = tmp_path / "dzienniki" / "nexus" / "build"
     return "".join(plik.read_text(encoding="utf-8") for plik in sorted(katalog.glob("wydanie-*.log")))
 
 
 def _dziennik_promocji(tmp_path: Path, etap: str) -> str:
-    return (tmp_path / "dzienniki" / "nexus" / etap / "promocje.log").read_text(encoding="utf-8")
+    """Dziennik promocji etapu: katalogi dzienników nazywają się staging i production."""
+    katalog = {"przedsionek": "staging", "produkcja": "production"}.get(etap, etap)
+    return (tmp_path / "dzienniki" / "nexus" / katalog / "promocje.log").read_text(encoding="utf-8")
 
 
 def _cel(dowiazanie: Path) -> str | None:
@@ -267,15 +269,21 @@ def _wersja_z_hakami(wersja: Path) -> None:
 
 
 def _aplikacja(tmp_path: Path, znaczniki: list[str]) -> Path:
-    aplikacja = tmp_path / "aplikacja"
-    (aplikacja / "wersje").mkdir(parents=True)
+    """Magazyn wersji `releases/aplikacja` projektu próbnego; katalogi etapów leżą w `environments/`."""
+    aplikacja = tmp_path / "releases" / "aplikacja"
+    aplikacja.mkdir(parents=True)
     for znacznik in znaczniki:
-        (aplikacja / "wersje" / znacznik).mkdir()
-        _jezyk(aplikacja / "wersje" / znacznik)
-        _wersja_z_hakami(aplikacja / "wersje" / znacznik)
-    (aplikacja / "przedsionek").mkdir()
-    (aplikacja / "produkcja").mkdir()
+        (aplikacja / znacznik).mkdir()
+        _jezyk(aplikacja / znacznik)
+        _wersja_z_hakami(aplikacja / znacznik)
+    for etap in ("staging", "production"):
+        _etap(aplikacja, etap).parent.mkdir(parents=True)
     return aplikacja
+
+
+def _etap(aplikacja: Path, etap: str) -> Path:
+    """Dowiązanie `current` etapu (staging albo production) aplikacji z magazynu `releases/<aplikacja>`."""
+    return aplikacja.parents[1] / "environments" / etap / aplikacja.name / "current"
 
 
 def _szkielet(repo: Path) -> None:
@@ -333,7 +341,7 @@ def test_zbuduj_nie_zabiera_plikow_env(repo: Path, tmp_path: Path) -> None:
     wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-kontroli", "--kod", str(repo), kod=1)
     assert "ODMOWA" in wynik.stderr and "nie jest katalogiem aplikacji repo/" in wynik.stderr
     znacznik = _zbuduj(repo, env, "--bez-kontroli", "--podglad", "--kod", str(repo))
-    wersja = aplikacja / "wersje" / znacznik
+    wersja = aplikacja / znacznik
     assert (wersja / "deploy" / "wydania" / "aplikacja.sh").is_file()
     assert (wersja / "frontend" / "dist" / "index.html").is_file()
     assert (wersja / "zrodla" / "extension" / "src" / "tlo.ts").is_file()
@@ -341,7 +349,7 @@ def test_zbuduj_nie_zabiera_plikow_env(repo: Path, tmp_path: Path) -> None:
     assert (wersja / "backend" / "uv.lock").is_file()
     assert (wersja / ".venv" / "bin" / "python").is_file()
     assert not list(wersja.rglob("*.env"))
-    assert sorted(wpis.name for wpis in (aplikacja / "wersje").iterdir()) == [znacznik]
+    assert sorted(wpis.name for wpis in aplikacja.iterdir()) == [znacznik]
     assert (repo / ".logs" / ".kontrola.lock").exists()
     # Poza gitem źródło wersji jest nieznane — i wersja mówi to wprost; bez kontroli nie trafi na produkcję.
     zrodlo = (wersja / "WYDANIE-ZRODLO").read_text(encoding="utf-8")
@@ -384,7 +392,7 @@ def test_zbuduj_przerywa_przy_dryfie_node_modules(repo: Path, tmp_path: Path) ->
     wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-kontroli", "--podglad", "--kod", str(repo), kod=1)
     assert "spoza blokady: node_modules/lodash@4.17.21" in wynik.stderr
     assert "npm ci" in wynik.stderr
-    assert not any((aplikacja / "wersje").iterdir())
+    assert not any(aplikacja.iterdir())
     atrapy = tmp_path / "atrapy.log"
     assert not atrapy.exists() or "npm run build" not in atrapy.read_text(encoding="utf-8")
 
@@ -465,11 +473,11 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     # Budowa w drzewie głównym z commita, którego nie ma na żadnej gałęzi zdalnej: odmowa.
     wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-kontroli", "--kod", str(repo), kod=1)
     assert "ODMOWA: commit" in wynik.stderr and "ani na żadnej gałęzi zdalnej" in wynik.stderr
-    assert not list((aplikacja / "wersje").iterdir())
+    assert not list(aplikacja.iterdir())
     # Podgląd przechodzi, ale ostrzega i zapisuje stan.
     wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-kontroli", "--podglad", "--kod", str(repo))
     znacznik = wynik.stdout.strip().splitlines()[-1]
-    zrodlo = _zrodlo(aplikacja / "wersje" / znacznik)
+    zrodlo = _zrodlo(aplikacja / znacznik)
     assert zrodlo["na-galezi-zrodlowej"] == "nie"
     assert zrodlo["commit"] == _git(repo, env, "rev-parse", "HEAD")
     assert zrodlo["galaz-zrodlowa-commit"] == origin_main
@@ -498,7 +506,7 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     # Budowa z kopii: wersja z origin/main, dziennik w katalogu dzienników, blokada w drzewie głównym.
     wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-kontroli", "--kod", str(drzewo))
     znacznik = wynik.stdout.strip().splitlines()[-1]
-    assert _zrodlo(aplikacja / "wersje" / znacznik) == {
+    assert _zrodlo(aplikacja / znacznik) == {
         "commit": origin_main,
         "galaz-zrodlowa": "origin/main",
         "galaz-zrodlowa-commit": origin_main,
@@ -508,12 +516,12 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
         "podglad": "nie",
         "kontrola": "pominieta",
     }
-    assert (aplikacja / "wersje" / znacznik / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
+    assert (aplikacja / znacznik / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
     # Jedyna uwaga to niesprawdzony język witryny (atrapa nie ma prerenderu).
     assert "UWAGA" not in wynik.stderr.replace("UWAGA: język witryny: pominiety", "")
-    zrodla_marki = aplikacja / "wersje" / znacznik / "zrodla" / "marka" / "landing" / "ladowanie"
+    zrodla_marki = aplikacja / znacznik / "zrodla" / "marka" / "landing" / "ladowanie"
     assert sorted(plik.name for plik in zrodla_marki.iterdir()) == ["ladowanie.css", "ladowanie.js"]
-    assert (tmp_path / "dzienniki" / "nexus" / "budowa" / f"wydanie-{znacznik}.log").is_file()
+    assert (tmp_path / "dzienniki" / "nexus" / "build" / f"wydanie-{znacznik}.log").is_file()
     assert (repo / ".logs" / ".kontrola.lock").exists()
     assert not (drzewo / ".logs").exists()
 
@@ -531,7 +539,7 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     # Bez --kod budowa sama zakłada kopię z origin/main i usuwa ją po wszystkim.
     time.sleep(1.1)
     znacznik = _zbuduj(repo, env, "--bez-kontroli")
-    assert _zrodlo(aplikacja / "wersje" / znacznik)["commit"] == origin_main
+    assert _zrodlo(aplikacja / znacznik)["commit"] == origin_main
     assert not list((repo / ".tmp").glob("budowa-*"))
 
 
@@ -546,7 +554,7 @@ def test_kontrola_nie_moze_zmienic_pliku_sledzonego(repo: Path, tmp_path: Path) 
     )
     assert "ODMOWA: kontrola zmieniła pliki śledzone" in wynik.stderr
     assert "npm run narzedzia" in wynik.stderr
-    assert not list((aplikacja / "wersje").iterdir())
+    assert not list(aplikacja.iterdir())
     assert not list((repo / ".tmp").glob("budowa-*"))
 
 
@@ -560,9 +568,9 @@ def test_promocja_origin_main_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path
     env = {**_srodowisko_git(tmp_path, aplikacja), "WYDANIA_E2E": "true"}
     origin_main = _repozytorium_z_origin(repo, tmp_path, env)
     praca = _git(repo, env, "rev-parse", "HEAD")
-    wersje = aplikacja / "wersje"
-    biezaca = aplikacja / "produkcja" / "biezaca"
-    przedsionek = aplikacja / "przedsionek" / "wersja"
+    wersje = aplikacja
+    biezaca = _etap(aplikacja, "production")
+    przedsionek = _etap(aplikacja, "staging")
     atrapy = tmp_path / "atrapy.log"
 
     def wersja(znacznik: str, commit: str, podglad: str = "nie") -> Path:
@@ -644,8 +652,8 @@ def test_promocja_origin_main_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path
 
 
 def _ustaw_etapy(aplikacja: Path, znacznik: str) -> None:
-    for dowiazanie in (aplikacja / "produkcja" / "biezaca", aplikacja / "przedsionek" / "wersja"):
-        dowiazanie.symlink_to(aplikacja / "wersje" / znacznik)
+    for dowiazanie in (_etap(aplikacja, "production"), _etap(aplikacja, "staging")):
+        dowiazanie.symlink_to(aplikacja / znacznik)
 
 
 def test_dym_sprawdza_logowanie_kontem_home(repo: Path, tmp_path: Path) -> None:
@@ -668,10 +676,10 @@ def test_produkcja_odmawia_wersji_z_niesprawdzonym_jezykiem(repo: Path, tmp_path
     """R3-G1-w4: wersja z jezykiem „pominięty”/„niedostępny”/bez zapisu nie trafia na produkcję."""
     aplikacja = _aplikacja(tmp_path, Z[:5])
     env = _srodowisko(tmp_path, aplikacja)
-    biezaca = aplikacja / "produkcja" / "biezaca"
-    przedsionek = aplikacja / "przedsionek" / "wersja"
+    biezaca = _etap(aplikacja, "production")
+    przedsionek = _etap(aplikacja, "staging")
     dobra, pominieta, niedostepna, sprzed, obejscie = Z[:5]
-    wersje = aplikacja / "wersje"
+    wersje = aplikacja
     _jezyk(wersje / pominieta, "pominiety", "budowa z --bez-kontroli")
     _jezyk(wersje / niedostepna, "niedostepny", "usługa LanguageTool niedostępna (kod 2)")
     (wersje / sprzed / "WYDANIE-JEZYK").unlink()
@@ -707,8 +715,8 @@ def test_promocja_odmawia_etapowi_bez_jednostek_procesow(repo: Path, tmp_path: P
     """Wersja nie trafia na etap, w którym systemd nie zna jednostek procesów media, powiadomień i alarmów."""
     aplikacja = _aplikacja(tmp_path, Z[:1])
     env = _srodowisko(tmp_path, aplikacja)
-    biezaca = aplikacja / "produkcja" / "biezaca"
-    przedsionek = aplikacja / "przedsionek" / "wersja"
+    biezaca = _etap(aplikacja, "production")
+    przedsionek = _etap(aplikacja, "staging")
     wersja = Z[0]
 
     bez_media = {**env, "ATRAPA_BRAK_JEDNOSTEK": "danaco-nexus-media-staging.service"}
@@ -1098,7 +1106,7 @@ def test_kontrola_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     assert "klienci 1.0.0+brak: nexus-desktop-setup.exe" in wynik.stderr
     assert "pominięty — pulpit" not in wynik.stderr
     assert "pominięty — Android: brak klucza podpisu APK" in wynik.stderr
-    (wersja_klientow,) = (aplikacja / "wersje").iterdir()
+    (wersja_klientow,) = aplikacja.iterdir()
     pobieranie = wersja_klientow / "pobieranie"
     manifest_klientow = json.loads((pobieranie / "MANIFEST.json").read_text(encoding="utf-8"))
     assert [plik["nazwa"] for plik in manifest_klientow["pliki"]] == [
@@ -1117,7 +1125,7 @@ def test_kontrola_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     assert wywolania.count("npm ci --prefer-offline --no-audit --no-fund") == 2
     assert wywolania.count("npm run --if-present typecheck") == 2
     assert (pulpit / "node_modules" / ".package-lock.json").is_file()
-    wersje = aplikacja / "wersje"
+    wersje = aplikacja
     assert len(list(wersje.iterdir())) == 1
 
     # Czerwony test pulpitu (node_modules już są — tym razem przez kontrolę dryfu, bez npm ci).
@@ -1260,7 +1268,7 @@ def test_kontrola_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Pa
     assert "przerwano na kroku: --- pytest ---" in wynik.stderr
     # Liczby są w dzienniku także przy czerwonym teście.
     assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5 (zaliczone 4" in wynik.stderr
-    assert not list((tmp_path / "aplikacja" / "wersje").iterdir())
+    assert not list((tmp_path / "releases" / "aplikacja").iterdir())
 
 
 def test_kontrola_z_baza_testmon_bez_wydania_produkcyjnego_robi_pelny_przebieg(
@@ -1341,12 +1349,12 @@ def test_kontrola_liczby_testow_liczy_wszystkie_wyniki(tmp_path: Path) -> None:
 
 def _buduj_aplikacje(repo: Path, tmp_path: Path, **dodatkowe: str) -> Path:
     """Podgląd wersji (bez kontroli, na atrapach) z drzewa atrapy; zwraca katalog wersji."""
-    aplikacja = tmp_path / "aplikacja"
+    aplikacja = tmp_path / "releases" / "aplikacja"
     if not aplikacja.exists():
         _aplikacja(tmp_path, [])
     env = _srodowisko(tmp_path, aplikacja, **dodatkowe)
     znacznik = _zbuduj(repo, env, "--bez-kontroli", "--podglad", "--kod", str(repo))
-    return aplikacja / "wersje" / znacznik
+    return aplikacja / znacznik
 
 
 def _sprawdz_manifest(wersja: Path) -> None:
@@ -1580,7 +1588,7 @@ def test_diagnostyka_liczy_wersje_z_ustawienia(tmp_path: Path) -> None:
     dane = tmp_path / "dane"
     dane.mkdir()
 
-    wynik = check_miejsce(Settings(data_dir=dane, wersje_dir=str(aplikacja / "wersje")))
+    wynik = check_miejsce(Settings(data_dir=dane, wersje_dir=str(aplikacja)))
     assert "wydań na dysku: 3" in wynik.detail
 
     # Pusty parametr: katalog wydań liczony jak dotąd, od korzenia modułu.

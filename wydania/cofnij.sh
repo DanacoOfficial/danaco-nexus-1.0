@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Cofa produkcję aplikacji do punktu przywracania (jedno polecenie, bez budowania).
 #
-#   wydania/cofnij.sh <aplikacja> [N]   — produkcja/biezaca na przywracanie/N (domyślnie 1)
+#   wydania/cofnij.sh <aplikacja> [N]   — production/current na rollback/N (domyślnie 1)
 #
 # Wycofana wersja nie wraca na listę, a wersje nowsze od celu (przywracanie/1…N-1) wypadają
 # z listy — kolejne `cofnij.sh <aplikacja> 1` cofa więc dalej, a nie do zepsutej. Wersję bazową
@@ -9,7 +9,7 @@
 # <znacznik>`. Po przełączeniu restart jednostek produkcji (PRODUCTION_UNITS) i hak
 # po_przelaczeniu_aplikacji wersji, na którą cofnięto. Porażka restartu jednostki nie przerywa
 # restartu pozostałych ani haka, a cofnięcie kończy kodem 1 (tak samo porażka haka); wpis w dzienniku
-# $DZIENNIKI/produkcja/promocje.log.
+# $DZIENNIKI/production/promocje.log.
 
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
@@ -22,7 +22,6 @@ case "${1:-}" in -h | --help)
   ;;
 esac
 wczytaj_aplikacje "${1:-}"
-odmow_ukladu_sprzed_migracji
 NR="${2:-1}"
 case "$NR" in
   '' | *[!0-9]*)

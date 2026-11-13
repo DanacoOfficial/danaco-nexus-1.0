@@ -13,8 +13,7 @@
 #   <KATALOG_PROJEKTU>/environments/staging/<ELEMENT>/current      → wersja stagingu (czytają jednostki systemd)
 #   <KATALOG_PROJEKTU>/environments/production/<ELEMENT>/current   → wersja production (czytają jednostki systemd)
 #   etapy mają obok current katalogi config/ i data/; pliki *.env etapu leżą w KATALOG_SEKRETOW/<ELEMENT>/<etap>.
-# Dopóki projekt nie ma releases/<ELEMENT>, obowiązuje poprzedni układ <KATALOG_PROJEKTU>/<ELEMENT>/{wersje,
-# przedsionek/wersja,produkcja/biezaca,przywracanie} z konfiguracja/ i dane/ etapów.
+# Projekt bez releases/<ELEMENT> kończy skrypt błędem: innego układu nie ma.
 # Dowiązania są względne i przestawia się je atomowo (nowe obok, potem mv -T), więc usługa nie trafi
 # na chwilę, w której dowiązania nie ma.
 
@@ -97,23 +96,16 @@ wczytaj_aplikacje() {
       exit 2
       ;;
   esac
-  if [ -d "$KATALOG_PROJEKTU/releases/$ELEMENT" ]; then
-    UKLAD_PROJEKTU=1
-    KATALOG_APLIKACJI=""
-    WERSJE="$KATALOG_PROJEKTU/releases/$ELEMENT"
-    PRZYWRACANIE="$WERSJE/rollback"
-  else
-    UKLAD_PROJEKTU=0
-    KATALOG_APLIKACJI="$KATALOG_PROJEKTU/$ELEMENT"
-    [ -d "$KATALOG_APLIKACJI" ] || {
-      echo "Nie ma katalogu aplikacji: ani $KATALOG_PROJEKTU/releases/$ELEMENT, ani $KATALOG_APLIKACJI." >&2
-      exit 1
-    }
-    WERSJE="$KATALOG_APLIKACJI/wersje"
-    PRZYWRACANIE="$KATALOG_APLIKACJI/przywracanie"
-  fi
-  PRZEDSIONEK="$(katalog_etapu przedsionek)/$(nazwa_dowiazania przedsionek)"
-  BIEZACA="$(katalog_etapu produkcja)/$(nazwa_dowiazania produkcja)"
+  [ -d "$KATALOG_PROJEKTU/releases/$ELEMENT" ] || {
+    echo "Nie ma katalogu wersji aplikacji: $KATALOG_PROJEKTU/releases/$ELEMENT." >&2
+    exit 1
+  }
+  # Haki wydanych wersji czytają KATALOG_APLIKACJI; pusta wartość to brak katalogu poza układem projektu.
+  KATALOG_APLIKACJI=""
+  WERSJE="$KATALOG_PROJEKTU/releases/$ELEMENT"
+  PRZYWRACANIE="$WERSJE/rollback"
+  PRZEDSIONEK="$(katalog_etapu przedsionek)/current"
+  BIEZACA="$(katalog_etapu produkcja)/current"
   BAZOWA="$PRZYWRACANIE/bazowa"
   # Blokada kontroli i dane przyrostowych testów: w katalogu aplikacji drzewa głównego repozytorium,
   # bo kopia do budowy znika po budowie, a dwie budowy naraz (z kopii i z drzewa) muszą się wykluczać.
@@ -124,72 +116,35 @@ wczytaj_aplikacje() {
 
 # Katalog etapu $1 (produkcja albo przedsionek) w układzie aplikacji.
 katalog_etapu() {
-  if [ "$UKLAD_PROJEKTU" = 1 ]; then
-    case "$1" in
-      produkcja) printf '%s\n' "$KATALOG_PROJEKTU/environments/production/$ELEMENT" ;;
-      przedsionek) printf '%s\n' "$KATALOG_PROJEKTU/environments/staging/$ELEMENT" ;;
-      *) return 2 ;;
-    esac
-  else
-    printf '%s\n' "$KATALOG_APLIKACJI/$1"
-  fi
-}
-
-# Dowiązanie etapu $1 na wersję: current w układzie projektu, biezaca albo wersja w poprzednim.
-nazwa_dowiazania() {
-  if [ "$UKLAD_PROJEKTU" = 1 ]; then
-    echo current
-  elif [ "$1" = produkcja ]; then
-    echo biezaca
-  else
-    echo wersja
-  fi
+  case "$1" in
+    produkcja) printf '%s\n' "$KATALOG_PROJEKTU/environments/production/$ELEMENT" ;;
+    przedsionek) printf '%s\n' "$KATALOG_PROJEKTU/environments/staging/$ELEMENT" ;;
+    *) return 2 ;;
+  esac
 }
 
 # Katalog danych i konfiguracji etapu $1.
-dane_etapu() { if [ "$UKLAD_PROJEKTU" = 1 ]; then echo "$(katalog_etapu "$1")/data"; else echo "$(katalog_etapu "$1")/dane"; fi; }
-konfiguracja_etapu() { if [ "$UKLAD_PROJEKTU" = 1 ]; then echo "$(katalog_etapu "$1")/config"; else echo "$(katalog_etapu "$1")/konfiguracja"; fi; }
+dane_etapu() { echo "$(katalog_etapu "$1")/data"; }
+konfiguracja_etapu() { echo "$(katalog_etapu "$1")/config"; }
 
-# Katalog plików *.env etapu $1: sekrety projektu w układzie projektu, konfiguracja etapu w poprzednim.
+# Katalog plików *.env etapu $1: sekrety projektu.
 sekrety_etapu() {
-  if [ "$UKLAD_PROJEKTU" = 1 ]; then
-    case "$1" in
-      produkcja) echo "$KATALOG_SEKRETOW/$ELEMENT/production" ;;
-      przedsionek) echo "$KATALOG_SEKRETOW/$ELEMENT/staging" ;;
-      *) return 2 ;;
-    esac
-  else
-    konfiguracja_etapu "$1"
-  fi
-}
-
-# Punkty cofnięcia dawnego układu (produkcja/poprzednie, produkcja/bazowa) chronią wersje, których
-# wspólne skrypty nie widzą: sprzątanie usunęłoby je, a cofnięcie by ich nie znalazło. Zmiany etapów
-# i sprzątanie odmawiają, dopóki migracja nie przeniesie ich do przywracanie/.
-odmow_ukladu_sprzed_migracji() {
-  local dawny
-  [ "$UKLAD_PROJEKTU" = 1 ] && return 0
-  for dawny in "$KATALOG_APLIKACJI/produkcja/poprzednie" "$KATALOG_APLIKACJI/produkcja/bazowa"; do
-    if [ -e "$dawny" ] || [ -L "$dawny" ]; then
-      echo "ODMOWA: $dawny to punkty cofnięcia dawnego układu — najpierw migracja do $PRZYWRACANIE: $SKRYPTY/migracja-ukladu.sh $APLIKACJA (nic nie zmieniono)." >&2
-      exit 1
-    fi
-  done
+  case "$1" in
+    produkcja) echo "$KATALOG_SEKRETOW/$ELEMENT/production" ;;
+    przedsionek) echo "$KATALOG_SEKRETOW/$ELEMENT/staging" ;;
+    *) return 2 ;;
+  esac
 }
 
 # Katalog dziennika etapu (budowa, przedsionek, produkcja), zakładany przy pierwszym zapisie;
-# w układzie projektu katalogi nazywają się build, staging i production.
+# katalogi nazywają się build, staging i production.
 katalog_dziennika() {
-  if [ "$UKLAD_PROJEKTU" = 1 ]; then
-    case "$1" in
-      budowa) echo "$DZIENNIKI/build" ;;
-      przedsionek) echo "$DZIENNIKI/staging" ;;
-      produkcja) echo "$DZIENNIKI/production" ;;
-      *) echo "$DZIENNIKI/$1" ;;
-    esac
-  else
-    echo "$DZIENNIKI/$1"
-  fi
+  case "$1" in
+    budowa) echo "$DZIENNIKI/build" ;;
+    przedsionek) echo "$DZIENNIKI/staging" ;;
+    produkcja) echo "$DZIENNIKI/production" ;;
+    *) echo "$DZIENNIKI/$1" ;;
+  esac
 }
 dziennik_etapu() { mkdir -p "$(katalog_dziennika "$1")" && katalog_dziennika "$1"; }
 

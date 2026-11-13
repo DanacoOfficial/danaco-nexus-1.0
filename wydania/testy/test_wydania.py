@@ -109,13 +109,13 @@ class Proba:
 
     def __init__(self, tmp_path: Path) -> None:
         self.tmp = tmp_path
-        self.katalog = tmp_path / "probna"
+        self.projekt = tmp_path / "projekt"
         self.glowne = tmp_path / "glowne"
         self.kod = self.glowne / APLIKACJA
-        self.wersje = self.katalog / "wersje"
-        self.biezaca = self.katalog / "produkcja" / "biezaca"
-        self.przedsionek = self.katalog / "przedsionek" / "wersja"
-        self.przywracanie = self.katalog / "przywracanie"
+        self.wersje = self.projekt / "releases" / APLIKACJA
+        self.biezaca = self.projekt / "environments" / "production" / APLIKACJA / "current"
+        self.przedsionek = self.projekt / "environments" / "staging" / APLIKACJA / "current"
+        self.przywracanie = self.wersje / "rollback"
         self.dzienniki = tmp_path / "dzienniki"
         self.konfiguracja = tmp_path / "konfiguracja"
         atrapy = tmp_path / "bin"
@@ -160,7 +160,7 @@ class Proba:
 
     def konfiguruj(self, **dodatkowe: str) -> None:
         wiersze = {
-            "KATALOG_APLIKACJI": str(self.katalog),
+            "KATALOG_PROJEKTU": str(self.projekt),
             "HAKI": "wydania-haki.sh",
             "UTWARDZ": "0",
             "REPOZYTORIUM_GLOWNE": str(self.glowne),
@@ -231,6 +231,10 @@ class Proba:
             if not wpis.name.startswith(".")
         }
 
+    def znaczniki(self) -> list[str]:
+        """Wersje w magazynie releases/<aplikacja> bez katalogu rollback."""
+        return sorted(wpis.name for wpis in self.wersje.iterdir() if wpis.name != "rollback")
+
     def zrodlo(self, znacznik: str) -> dict[str, str]:
         tekst = (self.wersje / znacznik / "WYDANIE-ZRODLO").read_text(encoding="utf-8")
         return dict(wiersz.split("=", 1) for wiersz in tekst.splitlines())
@@ -276,8 +280,10 @@ def test_promocje_punkty_przywracania_cofniecie_i_sprzatanie(proba: Proba) -> No
     assert restarty.count("systemctl restart probna-przedsionek.service") == 7
     assert "sudo" not in restarty
     # Dzienniki etapów w katalogu aplikacji (DZIENNIKI_WYDAN/<aplikacja>/<etap>).
-    assert "PILNE" in (proba.dzienniki / APLIKACJA / "produkcja" / "promocje.log").read_text(encoding="utf-8")
-    assert "przedsionek:" in (proba.dzienniki / APLIKACJA / "przedsionek" / "promocje.log").read_text(
+    assert "PILNE" in (proba.dzienniki / APLIKACJA / "production" / "promocje.log").read_text(
+        encoding="utf-8"
+    )
+    assert "przedsionek:" in (proba.dzienniki / APLIKACJA / "staging" / "promocje.log").read_text(
         encoding="utf-8"
     )
 
@@ -291,7 +297,7 @@ def test_promocje_punkty_przywracania_cofniecie_i_sprzatanie(proba: Proba) -> No
     proba.uruchom("cofnij.sh", "21", kod=2)
     proba.uruchom("cofnij.sh", z[0], kod=2)
     assert _cel(proba.biezaca) == z[3]
-    assert "produkcja cofnięta" in (proba.dzienniki / APLIKACJA / "produkcja" / "promocje.log").read_text(
+    assert "produkcja cofnięta" in (proba.dzienniki / APLIKACJA / "production" / "promocje.log").read_text(
         encoding="utf-8"
     )
 
@@ -306,7 +312,7 @@ def test_promocje_punkty_przywracania_cofniecie_i_sprzatanie(proba: Proba) -> No
     podglad = proba.uruchom("sprzataj.sh", "--ile", "1").stdout
     assert "do usunięcia" in podglad and all((proba.wersje / znacznik).is_dir() for znacznik in z)
     proba.uruchom("sprzataj.sh", "--ile", "1", "--wykonaj")
-    assert sorted(wpis.name for wpis in proba.wersje.iterdir()) == [
+    assert proba.znaczniki() == [
         z[0],
         z[1],
         z[2],
@@ -371,7 +377,7 @@ def test_budowa_z_kopii_zrodlo_manifest_i_twarde_dowiazania(proba: Proba) -> Non
         check=False,
     )
     assert sprawdzenie.returncode == 0
-    assert (proba.dzienniki / APLIKACJA / "budowa" / f"wydanie-{pierwsza}.log").is_file()
+    assert (proba.dzienniki / APLIKACJA / "build" / f"wydanie-{pierwsza}.log").is_file()
     assert (proba.kod / ".logs" / ".kontrola.lock").exists()
     # Kopia do budowy usunięta, drzewo główne nietknięte.
     assert not list((proba.kod / ".tmp").glob("budowa-*"))
@@ -410,7 +416,7 @@ def test_budowa_tylko_ze_stanu_zatwierdzonego(proba: Proba) -> None:
     (proba.kod / "aplikacja.txt").write_text("zmiana\n", encoding="utf-8")
     wynik = proba.uruchom("zbuduj.sh", "--bez-kontroli", "--kod", str(proba.kod), kod=1)
     assert "ODMOWA: drzewo robocze ma niezatwierdzone zmiany" in wynik.stderr
-    assert not list(proba.wersje.iterdir())
+    assert not proba.znaczniki()
     # Podgląd przechodzi i zapisuje stan w wersji; promować go nie wolno.
     podglad = proba.zbuduj("--bez-kontroli", "--podglad", "--kod", str(proba.kod))
     zrodlo = proba.zrodlo(podglad)
@@ -434,7 +440,7 @@ def test_kontrola_domyslna_i_jej_rodzaj(proba: Proba) -> None:
     assert re.search(wzor, proba.atrapy())
     wynik = proba.uruchom("zbuduj.sh", kod=1, ATRAPA_KONTROLA_KOD="1")
     assert "przerwano na kroku: --- kontrola jakości" in wynik.stderr
-    assert sorted(wpis.name for wpis in proba.wersje.iterdir()) == [znacznik]
+    assert proba.znaczniki() == [znacznik]
     assert not list((proba.kod / ".tmp").glob("budowa-*"))
 
 
@@ -563,7 +569,7 @@ def test_sprzataj_utwardzone_przez_kosz_i_przycina_dzienniki(proba: Proba) -> No
     z = _atrapy_wersji(proba, 3)
     utwardzona = proba.wersje / z[0]
     utwardzona.chmod(0o555)
-    dziennik = proba.dzienniki / APLIKACJA / "produkcja" / "promocje.log"
+    dziennik = proba.dzienniki / APLIKACJA / "production" / "promocje.log"
     dziennik.parent.mkdir(parents=True)
     stary = (datetime.now(UTC) - timedelta(days=120)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
     nowy = (datetime.now(UTC) - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
@@ -601,13 +607,13 @@ def test_sprzataj_wola_hak_aplikacji_po_usunieciu_wersji(proba: Proba) -> None:
     assert f"po usunięciu {z[1]}" not in atrapy and f"po usunięciu {z[3]}" not in atrapy
     # Błąd haka nie przerywa sprzątania: wersji już nie ma, zostaje ostrzeżenie.
     assert f"UWAGA: hak po_usunieciu_wersji_aplikacji wersji {z[0]} nie powiódł się" in wynik.stderr
-    assert sorted(wpis.name for wpis in proba.wersje.iterdir()) == [z[1], z[3]]
+    assert proba.znaczniki() == [z[1], z[3]]
 
 
 def test_sprzataj_wykonaj_wymaga_blokady_etapow(proba: Proba) -> None:
     """--wykonaj bierze blokadę etapów (przy zajętej: kod 1, nic nie znika); podgląd jej nie bierze."""
     z = _atrapy_wersji(proba, 4)
-    dziennik = proba.dzienniki / APLIKACJA / "produkcja" / "promocje.log"
+    dziennik = proba.dzienniki / APLIKACJA / "production" / "promocje.log"
     dziennik.parent.mkdir(parents=True)
     stary = (datetime.now(UTC) - timedelta(days=120)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
     dziennik.write_text(f"{stary} [produkcja] stara\n", encoding="utf-8")
@@ -619,11 +625,11 @@ def test_sprzataj_wykonaj_wymaga_blokady_etapow(proba: Proba) -> None:
         wynik = proba.uruchom("sprzataj.sh", "--ile", "1", "--wykonaj", kod=1, WYDANIA_CZEKAJ_S="1")
         assert "Inna promocja albo cofnięcie" in wynik.stderr
         assert "usunięte:" not in wynik.stdout
-        assert sorted(wpis.name for wpis in proba.wersje.iterdir()) == z
+        assert proba.znaczniki() == z
         assert dziennik.read_text(encoding="utf-8") == f"{stary} [produkcja] stara\n"
     # Po zwolnieniu blokady to samo polecenie usuwa najstarsze wersje.
     proba.uruchom("sprzataj.sh", "--ile", "1", "--wykonaj", WYDANIA_CZEKAJ_S="1")
-    assert [wpis.name for wpis in proba.wersje.iterdir()] == [z[3]]
+    assert proba.znaczniki() == [z[3]]
 
 
 def test_cofnij_nieudany_restart_nie_przerywa_reszty_i_haka(proba: Proba) -> None:
@@ -641,7 +647,7 @@ def test_cofnij_nieudany_restart_nie_przerywa_reszty_i_haka(proba: Proba) -> Non
     assert f"po przełączeniu produkcja {z[0]}" in atrapy
     assert "BŁĄD: restart probna.service" in wynik.stderr
     assert _cel(proba.biezaca) == z[0]
-    promocje = (proba.dzienniki / APLIKACJA / "produkcja" / "promocje.log").read_text(encoding="utf-8")
+    promocje = (proba.dzienniki / APLIKACJA / "production" / "promocje.log").read_text(encoding="utf-8")
     assert "BŁĄD: restart probna.service" in promocje
 
 
@@ -729,23 +735,6 @@ def test_formatowanie_skryptow_shfmt() -> None:
     assert wynik.returncode == 0, wynik.stdout
 
 
-def test_odmowa_przed_migracja_dawnego_ukladu(proba: Proba) -> None:
-    """Dawne punkty cofnięcia (produkcja/poprzednie, bazowa): zmiany etapów i sprzątanie odmawiają."""
-    z = _atrapy_wersji(proba, 3)
-    poprzednie = proba.katalog / "produkcja" / "poprzednie"
-    poprzednie.mkdir()
-    (poprzednie / "1").symlink_to(proba.wersje / z[0])
-    for argumenty in (
-        ("wypchnij.sh", "przedsionek", z[2]),
-        ("cofnij.sh", "1"),
-        ("sprzataj.sh", "--ile", "1", "--wykonaj"),
-    ):
-        wynik = proba.uruchom(*argumenty, kod=1)
-        assert "najpierw migracja" in wynik.stderr, argumenty
-    assert all((proba.wersje / znacznik).is_dir() for znacznik in z) and _cel(proba.przedsionek) is None
-    assert "wersje w" in proba.uruchom("wersje.sh").stdout
-
-
 def test_instancja_szablonu_jest_restartowana(proba: Proba) -> None:
     """Jednostka-instancja (nazwa@etap.service) ma plik szablonu nazwa@.service i też jest restartowana."""
     proba.konfiguruj(JEDNOSTKI_PRZEDSIONKA="(probna@przedsionek.service)")
@@ -772,7 +761,7 @@ def test_hak_po_przelaczeniu_w_promocjach_i_cofnieciu(proba: Proba) -> None:
         f"po przełączeniu produkcja {pierwsza}"
     )
     assert f"serwer Caddy przeładowany: {pierwsza}" in wynik.stderr
-    promocje = (proba.dzienniki / APLIKACJA / "produkcja" / "promocje.log").read_text(encoding="utf-8")
+    promocje = (proba.dzienniki / APLIKACJA / "production" / "promocje.log").read_text(encoding="utf-8")
     assert f"[produkcja] serwer Caddy przeładowany: {pierwsza}" in promocje
 
     proba.zatwierdz("druga\n")
@@ -809,52 +798,6 @@ def test_prefiks_tagu_z_konfiguracji(proba: Proba) -> None:
     assert f"wydanie-probnej-{znacznik}" in tagi and f"wydanie-{APLIKACJA}-{znacznik}" not in tagi
 
 
-def test_migracja_ukladu_plan_i_wykonanie(proba: Proba) -> None:
-    z = _atrapy_wersji(proba, 4)
-    poprzednie = proba.katalog / "produkcja" / "poprzednie"
-    poprzednie.mkdir()
-    (poprzednie / ".blokada").touch()
-    (poprzednie / "1").symlink_to(proba.wersje / z[1])
-    (poprzednie / "2").symlink_to(proba.wersje / z[0])
-    (poprzednie / "3").symlink_to(proba.wersje / "nie-ma-takiej")
-    (proba.katalog / "produkcja" / "bazowa").symlink_to(proba.wersje / z[0])
-    proba.biezaca.symlink_to(proba.wersje / z[2])
-    kontrola = proba.katalog / "kontrola"
-    (kontrola / z[2]).mkdir(parents=True)
-    (kontrola / z[2] / "podsumowanie.txt").write_text("axe: 0\n", encoding="utf-8")
-
-    plan = proba.uruchom("migracja-ukladu.sh")
-    assert f"przywracanie/1 → {z[1]}" in plan.stdout and f"przywracanie/bazowa → {z[0]}" in plan.stdout
-    assert "POMINIĘTE" in plan.stderr and "To był plan" in plan.stdout
-    assert poprzednie.is_dir() and not proba.przywracanie.exists() and (kontrola / z[2]).is_dir()
-    proba.uruchom("wypchnij.sh", "przedsionek", z[3], kod=1)
-
-    wynik = proba.uruchom("migracja-ukladu.sh", "--wykonaj", WYDANIA_KOSZ_RM="rm")
-    assert "gotowe" in wynik.stdout
-    assert proba.punkty() == {"1": z[1], "2": z[0], "bazowa": z[0]}
-    assert not poprzednie.exists() and not (proba.katalog / "produkcja" / "bazowa").is_symlink()
-    assert _cel(proba.biezaca) == z[2]
-    assert (proba.wersje / z[2] / "kontrola" / "podsumowanie.txt").read_text(encoding="utf-8") == "axe: 0\n"
-    assert not kontrola.exists()
-    # Po migracji wspólne skrypty pracują: cofnięcie bierze dawny punkt 1.
-    proba.uruchom("cofnij.sh", "1")
-    assert _cel(proba.biezaca) == z[1]
-    # Drugi przebieg nie ma nic do zrobienia.
-    assert "brak dawnych punktów przywracania" in proba.uruchom("migracja-ukladu.sh", "--wykonaj").stdout
-
-
-def test_migracja_ukladu_konflikt_nic_nie_zmienia(proba: Proba) -> None:
-    z = _atrapy_wersji(proba, 2)
-    poprzednie = proba.katalog / "produkcja" / "poprzednie"
-    poprzednie.mkdir()
-    (poprzednie / "1").symlink_to(proba.wersje / z[0])
-    proba.przywracanie.mkdir()
-    (proba.przywracanie / "1").symlink_to(proba.wersje / z[1])
-    wynik = proba.uruchom("migracja-ukladu.sh", "--wykonaj", kod=1, WYDANIA_KOSZ_RM="rm")
-    assert "KONFLIKT" in wynik.stderr
-    assert (poprzednie / "1").is_symlink() and _cel(proba.przywracanie / "1") == z[1]
-
-
 def test_e2e_przedsionka_jest_warunkiem_produkcji(proba: Proba) -> None:
     pierwsza = proba.zbuduj()
     wynik = proba.uruchom("wypchnij.sh", "przedsionek", kod=1, ATRAPA_E2E_KOD="1")
@@ -871,7 +814,7 @@ def test_e2e_przedsionka_jest_warunkiem_produkcji(proba: Proba) -> None:
     wynik = proba.uruchom("wypchnij.sh", "produkcja")
     assert f"wersja {pierwsza} przeszła je w przedsionku" in wynik.stderr
     assert _cel(proba.biezaca) == pierwsza
-    dziennik = (proba.dzienniki / APLIKACJA / "przedsionek" / "promocje.log").read_text(encoding="utf-8")
+    dziennik = (proba.dzienniki / APLIKACJA / "staging" / "promocje.log").read_text(encoding="utf-8")
     assert "[przedsionek] e2e: WYNIK: atrapa E2E 0" in dziennik
 
     # Nowa wersja z czerwonym E2E: produkcja odmawia mimo zielonej poprzedniej, tryb pilny przepuszcza.

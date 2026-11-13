@@ -25,7 +25,6 @@ i `environments/staging/<aplikacja>/current`.
 | `wersje.sh` | stan: staging, production, punkty przywracania, wersje | człowiek | tak |
 | `kopia-budowy.sh` | czysta kopia repozytorium aplikacji (git worktree) do budowy; przed nią kontrola rozjazdu aplikacji z repozytorium wewnętrznym (`tools/sync-wewnetrzne sprawdz --rewizja`) | człowiek | tak |
 | `dym.sh` | test dymny etapu po przeładowaniu | człowiek | tak |
-| `migracja-ukladu.sh` | jednorazowe przeniesienie aplikacji z dawnego układu (`produkcja/poprzednie`, `produkcja/bazowa`, `kontrola/`) na układ tych skryptów; bez `--wykonaj` tylko plan | człowiek | tak |
 | `e2e.sh` | testy E2E platformy na etapie (`testy-e2e/`); na stagingu warunek promocji na production | człowiek | tak |
 | `nexus.conf` | ustawienia wydań aplikacji Nexus | człowiek | tak |
 | `nexus-home.conf` | ustawienia wydań aplikacji Nexus Home (instalacja etapów: `nexus-home/deploy/README.md` w tym repozytorium) | człowiek | tak |
@@ -79,10 +78,7 @@ a obok niej `ETAP_EN` (`staging`, `production`); nowe haki powinny czytać `ETAP
 | `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{staging,production}/promocje.log` | dzienniki promocji i cofnięć |
 | `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/staging/e2e-zielone` | znacznik wersji z ostatnimi zielonymi testami E2E na stagingu |
 
-Skrypty znają też dawny układ `<KATALOG_PROJEKTU>/<aplikacja>/{kod,wersje,przedsionek/wersja,produkcja/biezaca,przywracanie}`;
-obowiązuje on, dopóki projekt nie ma `releases/<aplikacja>`. Dawne punkty cofnięcia (`produkcja/poprzednie/N`,
-`produkcja/bazowa`) przenosi do `przywracanie/` jednorazowo `migracja-ukladu.sh <aplikacja> --wykonaj` (bez
-`--wykonaj` pokazuje plan); dopóki istnieją, `wypchnij.sh`, `cofnij.sh` i `sprzataj.sh` odmawiają.
+Skrypty znają wyłącznie ten układ: projekt bez `releases/<aplikacja>` kończy skrypt błędem (kod 1).
 
 Każda wersja ma `WYDANIE-COMMIT`, `WYDANIE-ZRODLO` (commit, gałąź źródłowa, `podglad`,
 `kontrola=pelna|czesciowa|pominieta`), `WYDANIE-ZMIANY`, `WYDANIE-DATA` i `MANIFEST.sha256`.
