@@ -163,7 +163,7 @@ Skrót dla osoby, która ma pięć minut.
 
 **Co jest najpilniejsze.**
 
-Stan na 11.10.2026 (z kodu; testów nie uruchamiano):
+Stan z kodu:
 
 1. **Migracje schematu — w kodzie.** Schemat zakładają i zmieniają rewizje Alembic
    (`backend/nexus/migracje`); procesy sprawdzają rewizję i schematu nie dotykają.
@@ -180,7 +180,7 @@ Stan na 11.10.2026 (z kodu; testów nie uruchamiano):
 5. **Brak potoku kontroli.** `ruff`, `pytest`, `tsc` i `vitest` istnieją jako polecenia, ale nic ich
    nie uruchamia automatycznie — wyzwalacz wstrzymany decyzją właściciela o zakazie
    automatycznego uruchamiania testów.
-6. **Kopii zapasowych plan nie obejmuje** (decyzja właściciela z 11.10.2026).
+6. **Kopii zapasowych plan nie obejmuje** (decyzja właściciela).
 
 **Ograniczenie, którego nie da się obejść kodem.** Przepustowość systemu wyznacza limit
 subskrypcji konta Claude, nie liczba rdzeni. System już go odczytuje i pokazuje

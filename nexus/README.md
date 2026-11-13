@@ -227,9 +227,9 @@ moduły w [`dokumentacja/moduly/`](dokumentacja/moduly/); kompletny wykaz agenta
 
 ## Wymagania
 
-Production działa na serwerze ns341156 (5.39.69.152) bez Dockera — usługi są instalowane
-natywnie (systemd), jako konto usług `danaco-nexus` (usługi etapu B podziału kont — API, worker, media,
-monitor — przejściowo na koncie agenta `danaco-nexus-agent`, `platforma/kontrole/wartosci-ns341156.env`):
+Production działa na serwerze danaco-nexus (5.39.69.152; identyfikator ns341156 w nazwach plików i ustawieniach oznacza ten sam serwer) bez Dockera — usługi są instalowane
+natywnie (systemd), jako konta usług `danaco-nexus` i `danaco-nexus-agent` (API, worker, media,
+monitor i staging pracują na koncie `danaco-nexus-agent`, pozostałe usługi na koncie `danaco-nexus`; wartości: `platforma/kontrole/wartosci-ns341156.env`):
 
 | Katalog | Zawartość |
 |---|---|
@@ -573,10 +573,10 @@ w `runs.utrata_sesji`, liczona w `nexus_utrata_sesji_cli_total` i objęta alarme
 ## Rozwój i testy
 
 ```bash
+python -m venv .venv && .venv/bin/pip install -e "backend[test]"   # środowisko w nexus/.venv (używa go też frontend: ../.venv/bin/python)
 cd backend
-python -m venv .venv && .venv/bin/pip install -e ".[test]"
-.venv/bin/python -m pytest -q          # testy narzędzi wymagają zainstalowanych programów
-.venv/bin/python -m ruff check nexus tests
+../.venv/bin/python -m pytest -q          # testy narzędzi wymagają zainstalowanych programów
+../.venv/bin/python -m ruff check nexus tests
 
 cd ../frontend
 npm ci && npm test && npm run build

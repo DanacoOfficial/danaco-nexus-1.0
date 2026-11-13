@@ -175,8 +175,7 @@ wymusza budowę bez podpisu mimo certyfikatu (hak pomija wtedy pliki; zmienną `
 skrypt). Hak pomija pliki także wtedy, gdy `NEXUS_PODPIS_PFX` jest puste. Bez `NEXUS_PODPIS_WYDAWCA` aplikacja nie
 włącza automatycznych aktualizacji (sprawdzają podpis wydawcy).
 
-Zmiana z 11.10.2026: deinstalator i `elevate.exe`, które dotąd zostawały bez podpisu, przechodzą przez hak
-razem z resztą. Sprawdzone 29.09.2026 pełną budową z certyfikatem **próbnym** (samopodpisanym, bez znacznika
+Deinstalator i `elevate.exe` przechodzą przez hak podpisu razem z resztą. Pełną budowę sprawdzono z certyfikatem **próbnym** (samopodpisanym, bez znacznika
 czasu) dla poprzedniego, dwuetapowego skryptu; budowa z hakiem — do pierwszego uruchomienia z prawdziwym
 certyfikatem, bo jej nie uruchamiano.
 

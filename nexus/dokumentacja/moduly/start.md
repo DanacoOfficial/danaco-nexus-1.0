@@ -109,7 +109,7 @@ Kod QR zawiera adres parowania:
 danaconexus://sparuj?serwer=<adres serwera, URL-encoded>&klucz=<nxd_…>
 ```
 
-**Stan na 21.09.2026**: tego schematu nie obsługuje dziś żaden klient. Aplikacja Android
+Tego schematu nie obsługuje żaden klient. Aplikacja Android
 zakłada klucz sama przy pierwszym zalogowaniu w oknie Nexusa (`AndroidManifest.xml` nie ma
 filtra dla `danaconexus://`, a w kodzie nie ma czytnika kodów), Nexus Desktop i rozszerzenie
 przyjmują **wklejony** adres serwera i klucz. Kod QR zostaje jako wygodny nośnik dla

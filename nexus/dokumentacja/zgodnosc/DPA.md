@@ -40,7 +40,7 @@ polityki prywatności zamiast zdania ogólnego. Do tego czasu dokumenty nie poda
 
 ## 3. Silnik: rodzaj konta rozstrzyga o umowie
 
-Stan z 28.09.2026 (fakty, bez oceny): silnik pracuje na kilku kontach subskrypcyjnych z przełączaniem na kolejne
+Stan (fakty, bez oceny): silnik pracuje na kilku kontach subskrypcyjnych z przełączaniem na kolejne
 konto po limicie (`backend/nexus/agent/konta.py`, tokeny w `claude-profil/oauth-tokeny/`, wydanie `755c39e`).
 Warunki kont subskrypcyjnych i warunki komercyjnego dostępu przez klucz API to różne umowy; od rodzaju konta
 zależy, czy obowiązuje umowa powierzenia i czy przekazane treści mogą posłużyć do rozwoju modeli. Silnik zostaje bez

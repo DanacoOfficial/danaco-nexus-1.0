@@ -672,7 +672,7 @@ klucze (np. listę podłączonych komputerów), ale nie kanały powiadomień, kt
 dla wszystkich baz. Ich nazwy niosą identyfikatory zadań, a każde środowisko szuka rozmowy we
 własnej bazie, więc cudze powiadomienie najwyżej budzi zbędne odpytanie.
 
-**Chmura stagingu jest osobna** (od 1.10.2026). Staging pracuje na własnym Nextcloud
+**Chmura stagingu jest osobna.** Staging pracuje na własnym Nextcloud
 (`deploy/chmura/README.md`): kod, pliki kont, baza `nextcloud_test`, hasło aplikacji i sekret logowania
 jednokrotnego należą do stagingu, a konta `nexus-<id>` zakłada `occ.sh` wydania stagingu
 z parametrami tej instancji (`NEXUS_CHMURA_OCC`, `NEXUS_CHMURA_KONTO`, `_KATALOG`, `_PHP_INI`, `_TMP`
