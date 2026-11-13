@@ -1,6 +1,6 @@
 {
   "strefa": "danaco-nexus.pl",
-  "opis": "Rekordy bez etapu: witryna i aplikacja ({ipv4}, {ipv6} z --ipv4/--ipv6). Rekordy poczty według Załącznika B planu przeprowadzki: etap w3a (A nazwy poczty), w3b (SPF, DKIM, DMARC bez raportów), w5 (MX, raporty DMARC, TLS-RPT, MTA-STS, SRV, autoconfig). AAAA i PTR IPv6 dla mail.danaco-nexus.pl dopiero razem, później.",
+  "opis": "Rekordy bez etapu: witryna i aplikacja ({ipv4}, {ipv6} z --ipv4/--ipv6). Rekordy poczty z etapami: w3a (A nazwy poczty), w3b (SPF, DKIM, DMARC bez raportów), w5 (MX, raporty DMARC, TLS-RPT, MTA-STS, SRV, autoconfig). AAAA i PTR IPv6 dla mail.danaco-nexus.pl dopiero razem, później.",
   "rekordy": [
     {"nazwa": "", "typ": "A", "wartosc": "{ipv4}"},
     {"nazwa": "", "typ": "AAAA", "wartosc": "{ipv6}"},

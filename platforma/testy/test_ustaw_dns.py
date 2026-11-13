@@ -586,7 +586,7 @@ def test_niezgodne_opcje_odrzucone_przed_api() -> None:
 
 
 def test_pliki_stref_zgodne_z_zalacznikiem_b() -> None:
-    """Rekordy w platforma/domeny/*.json według Załącznika B planu przeprowadzki, z etapami.
+    """Rekordy w platforma/domeny/*.json z etapami poczty.
 
     D = danaco-nexus.pl i nexus.mail.pl, H = mail.danaco-nexus.pl. Rekordy „razem z MX” wchodzą
     w nexus.mail.pl w W3b, a w danaco-nexus.pl w W5; AAAA i PTR IPv6 dla H dopiero później.
@@ -621,7 +621,7 @@ def test_pliki_stref_zgodne_z_zalacznikiem_b() -> None:
             "w3a": {("mail", "A", NOWY_IPV4)},
             "w3b": {("mail", "TXT", "v=spf1 a -all"), spf, dkim, bez_raportow},
             "w5": z_mx("danaco-nexus.pl") | {dmarc("danaco-nexus.pl")},
-            # Z58: CAA, potem egzekwowanie DMARC i MTA-STS (platforma/domeny/EGZEKWOWANIE-POCZTY.md).
+            # CAA, potem egzekwowanie DMARC i MTA-STS (platforma/domeny/EGZEKWOWANIE-POCZTY.md).
             "z58a": {
                 ("", "CAA", '0 issue "letsencrypt.org"'),
                 ("", "CAA", '0 issue "sectigo.com"'),

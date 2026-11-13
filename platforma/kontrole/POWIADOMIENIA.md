@@ -1,4 +1,4 @@
-# Powiadomienia z serwera ns341156 (Z18)
+# Powiadomienia z serwera ns341156
 
 Awaria usługi, nieudana kopia, czerwona kontrola cykliczna, degradacja RAID (mdadm) i ostrzeżenie
 SMART (smartd) kończą się wiadomością e-mail do właściciela. Wszystko idzie jedną drogą: `sendmail`
@@ -13,7 +13,7 @@ SMART (smartd) kończą się wiadomością e-mail do właściciela. Wszystko idz
 
 ## Instalacja (Operator, pod blokadą promocji)
 
-Kolejność: najpierw kopia (Z17) i wydanie z trybem `doctor --cykliczny` (Z08) — bez nich kontrola
+Kolejność: najpierw kopia i wydanie z trybem `doctor --cykliczny` — bez nich kontrola
 cykliczna świeciłaby na czerwono przy każdym przebiegu (brak kopii) albo nie znałaby opcji `--cykliczny`.
 
 1. Pakiety: `sudo apt install msmtp-mta bsd-mailx` (`/usr/sbin/sendmail` dla mdadm i powiadomień,
@@ -61,7 +61,7 @@ cykliczna świeciłaby na czerwono przy każdym przebiegu (brak kopii) albo nie 
 - mdadm: `sudo mdadm --monitor --scan --test --oneshot`; smartd: jednorazowo dopisać `-M test` do wiersza
   `DEVICESCAN` i przeładować smartd (po próbie usunąć).
 
-Próba mechanizmu 28.09.2026 (menedżer usług użytkownika, szablon w `/run/user`, mailpit na 127.0.0.1):
+Wynik próby mechanizmu (menedżer usług użytkownika, szablon w `/run/user`, mailpit na 127.0.0.1):
 jednostka oneshot z kodem 1 → jedna wiadomość; usługa `Restart=always` upadająca co 2 s → 6 wyzwoleń
 `OnFailure=` w 12 s, jedna wiadomość, usługa restartowała się dalej (NRestarts=5).
 

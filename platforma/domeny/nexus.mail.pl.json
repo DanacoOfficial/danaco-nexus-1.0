@@ -1,6 +1,6 @@
 {
   "strefa": "nexus.mail.pl",
-  "opis": "Adresy e-mail użytkowników. Rekordy według Załącznika B planu przeprowadzki: cały zestaw w etapie w3b, w miejsce rekordów domyślnych OVH (MX mx1-mx3.mail.ovh.net, SPF include:mx.ovh.com, A 213.186.33.5). Serwer poczty: mail.danaco-nexus.pl (strefa danaco-nexus.pl).",
+  "opis": "Adresy e-mail użytkowników. Cały zestaw rekordów poczty w etapie w3b, w miejsce rekordów domyślnych OVH (MX mx1-mx3.mail.ovh.net, SPF include:mx.ovh.com, A 213.186.33.5). Serwer poczty: mail.danaco-nexus.pl (strefa danaco-nexus.pl).",
   "rekordy": [
     {"nazwa": "", "typ": "A", "wartosc": "5.39.69.152", "etap": "w3b", "uwaga": "strona wyjaśniająca domenę; dziś 213.186.33.5 (strona OVH)"},
     {"nazwa": "", "typ": "TXT", "wartosc": "v=spf1 ip4:5.39.69.152 -all", "etap": "w3b", "uwaga": "zastępuje include:mx.ovh.com; niezależny od MX"},

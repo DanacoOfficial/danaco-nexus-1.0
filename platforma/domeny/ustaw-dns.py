@@ -3,9 +3,9 @@
 
 Rekordy: platforma/domeny/<strefa>.json (danaco-nexus.pl, nexus.mail.pl). Rekordy bez etapu to
 witryna i aplikacja (danaco-nexus.pl, www, api, cloud i test → adres IPv4/IPv6 serwera);
-rekordy poczty mają etap planu przeprowadzki (w3a, w3b, w5) i wchodzą tylko z --etap.
+rekordy poczty mają etap (w3a, w3b, w5) i wchodzą tylko z --etap.
 Poświadczenia API OVH: /etc/danaco/secrets/api/ovh.env (OVH_ENDPOINT, OVH_AK, OVH_AS,
-OVH_CK; plik konta admin 0600, więc skrypt uruchamia konto admin).
+OVH_CK; plik z prawami 0600, więc skrypt uruchamia konto z dostępem do pliku).
 
 Skrypt nigdy nie kasuje wszystkiego pod nazwą. A, AAAA, CNAME, MX, SRV i CAA wyrównuje
 w obrębie nazwy i typu, a TXT po przedrostku wartości (v=spf1, v=DMARC1, v=DKIM1, v=STSv1,
@@ -15,7 +15,7 @@ Użycie:  platforma/domeny/ustaw-dns.py [--sprawdz] [opcje]
   --sprawdz             tylko pokazuje stan i planowane zmiany, niczego nie zmienia
   --strefa STREFA       strefa (można powtórzyć); domyślnie danaco-nexus.pl
   --etap ETAP           rekordy poczty do tego etapu włącznie, bez rekordów witryny:
-                        w3a|w3b|w5 (przeprowadzka), z58a|z58b|z58c (CAA i egzekwowanie DMARC,
+                        w3a|w3b|w5 (uruchomienie poczty), z58a|z58b|z58c (CAA i egzekwowanie DMARC,
                         MTA-STS — platforma/domeny/EGZEKWOWANIE-POCZTY.md)
   --ipv4 ADRES          adres rekordów {ipv4}; domyślnie 5.39.69.152 (ns341156)
   --ipv6 ADRES          adres rekordów {ipv6}; domyślnie pusty: AAAA tych nazw są usuwane
@@ -24,21 +24,17 @@ Użycie:  platforma/domeny/ustaw-dns.py [--sprawdz] [opcje]
   --dkim [STREFA=]PLIK  klucz publiczny DKIM (v=DKIM1…, sam albo w wierszu strefy);
                         selektor = nazwa pliku bez rozszerzenia; bez STREFA= do każdej strefy
   --ptr IP NAZWA.       sam rekord PTR, dopiero gdy dig @dns111.ovh.net NAZWA zwraca IP
-Bez parametrów: danaco-nexus.pl, rekordy witryny, adres ns341156 (od G4 28.09.2026; stary
-serwer nie obsługuje już Nexusa, więc domyślny adres nie może na niego wskazywać).
+Bez parametrów: danaco-nexus.pl, rekordy witryny, adres ns341156 (5.39.69.152).
 
-Kroki planu przeprowadzki (każdy najpierw z --sprawdz):
-  G3        --tylko-ttl 300
-  G4        --ipv4 5.39.69.152 --ipv6 ADRES|'' --ttl 300 (od tej chwili zawsze z --ipv4)
-  G4+7 dni  --tylko-ttl 3600
-  W3a       --etap w3a
-  W3b       --strefa danaco-nexus.pl --strefa nexus.mail.pl --etap w3b --dkim PLIK …,
+Etapy rekordów poczty (każdy najpierw z --sprawdz):
+  w3a       --etap w3a   nazwy poczty (A)
+  w3b       --strefa danaco-nexus.pl --strefa nexus.mail.pl --etap w3b --dkim PLIK …,
             potem --ptr 5.39.69.152 mail.danaco-nexus.pl.
-  W5        --strefa danaco-nexus.pl --strefa nexus.mail.pl --etap w5
-Po przeprowadzce (Z58, harmonogram w platforma/domeny/EGZEKWOWANIE-POCZTY.md):
-  Z58a      --etap z58a   CAA (Let's Encrypt, zapasowy ZeroSSL, bez wieloznacznych, iodef)
-  Z58b      --etap z58b   DMARC p=quarantine, nowe id MTA-STS (razem z mode: enforce w pliku polityki)
-  Z58c      --etap z58c   DMARC p=reject
+  w5        --strefa danaco-nexus.pl --strefa nexus.mail.pl --etap w5
+Egzekwowanie poczty (harmonogram w platforma/domeny/EGZEKWOWANIE-POCZTY.md):
+  z58a      --etap z58a   CAA (Let's Encrypt, zapasowy ZeroSSL, bez wieloznacznych, iodef)
+  z58b      --etap z58b   DMARC p=quarantine, nowe id MTA-STS (razem z mode: enforce w pliku polityki)
+  z58c      --etap z58c   DMARC p=reject
 """
 
 from __future__ import annotations

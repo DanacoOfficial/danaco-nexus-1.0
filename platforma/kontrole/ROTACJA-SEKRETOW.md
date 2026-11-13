@@ -15,7 +15,7 @@ konto `danaco-nexus`; tokeny silnika — konto agenta etapu B `danaco-nexus-agen
   nowej wartości, restart wskazanych usług w jednym oknie, `deploy/nexus-cli.sh doctor` (i `--przedsionek`).
 - Po wymianie: **unieważnić starą wartość u wystawcy** i zapisać w dzienniku operacji datę i nazwę pliku
   (bez wartości). Sekret, który mógł wyciec, wymienia się najpierw, a dochodzenie prowadzi potem
-  (docs/eksploatacja/INCYDENTY.md po Z40).
+  (nexus/dokumentacja/eksploatacja/INCYDENTY.md).
 
 Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do Nexus Home
 (konta, płatności i usuwanie danych Sync) — ich wymianę opisuje `nexus-home/kod/deploy/README.md`.
@@ -34,12 +34,12 @@ Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do N
 | `test-mail.env`, `test-production-mail.env`, `test-balance-mail.env` | skrzynki testowe w Stalwarcie do sprawdzeń po wdrożeniu (`NEXUS_TEST_LOGIN=`, `NEXUS_TEST_HASLO=`, plik 600): `test-poczta@nexus.mail.pl` (moduł Poczta, karta 61), `test-produkcja@danaco-nexus.pl` (poczta konta testu dymnego, karta 03) i `test-saldo@danaco-nexus.pl` (poczta konta z małym saldem — bez skrzynki wiadomości portalu zostają w kolejce) | konta w Stalwarcie założone przez administratora (`stalwart-cli create Account/User`), poza planem `deploy/poczta/konfiguracja.ndjson` | nowe hasło konta w Stalwarcie (`stalwart-cli update`) i zapis w pliku (600) | — |
 | `test-balance.env` | konto Nexus Home `test-saldo@danaco-nexus.pl` z saldem kilku kredytów — odmowa z braku kredytów (HTTP 402) w sprawdzeniach kart 56 i 58 (`NEXUS_TEST_LOGIN=`, `NEXUS_TEST_HASLO=`, plik 600) | rejestracja w Nexus Home, potem korekta salda w księdze kredytów Home | nowe hasło konta w Nexus Home i zapis w pliku (600) | — |
 | `vapid` | klucz VAPID powiadomień push (PEM) | aplikacja (tworzy przy pierwszym starcie API) | usunięcie pliku i restart API tworzy nowy — **unieważnia subskrypcje push** (urządzenia zapisują się ponownie) | api |
-| `qdrant-api-key`, `qdrant.env` | klucz API Qdranta: dla aplikacji / dla jednostki Qdranta (Z05) | `deploy/zapisz-klucz-qdrant.sh` | `deploy/zapisz-klucz-qdrant.sh --nowy` (też kopia w konfiguracji stagingu) | qdrant, api, worker, staging, worker-staging — w jednym oknie |
+| `qdrant-api-key`, `qdrant.env` | klucz API Qdranta: dla aplikacji / dla jednostki Qdranta | `deploy/zapisz-klucz-qdrant.sh` | `deploy/zapisz-klucz-qdrant.sh --nowy` (też kopia w konfiguracji stagingu) | qdrant, api, worker, staging, worker-staging — w jednym oknie |
 | `postgres/` (`pg_hba.conf`), `valkey/` (`valkey.conf`), `qdrant/` (`config.yaml`) | pliki usług pomocniczych z szablonów `deploy/{postgres,valkey,qdrant}/` | `platforma/kontrole/renderuj.py` | render z repozytorium (bez sekretów) | usługa, której dotyczą |
 | `nexus.env`, `produkcja.env` | zmienne środowiska (sekrety tylko jako ścieżki plików `*_FILE`/`*_PLIK`) | administrator według `.env.example`, `deploy/wydania/production.env.example` | edycja pliku | api, worker |
-| `assetlinks.json` | publiczne odciski SHA-256 certyfikatu podpisu aplikacji Android dla `/.well-known/assetlinks.json` (`NEXUS_ASSETLINKS_PLIK`; nie jest sekretem) | odciski klucza podpisu Androida (`/danaco-nexus/danaco-users/admin/klucze/android/`) | tylko po zmianie klucza podpisu, którego się nie rotuje (jak `android-keystore/` niżej): nowe odciski w pliku, 644 | api |
-| `android-keystore/` (po decyzji D24, dziś brak) | klucz podpisu APK | — | **nie rotować**: nowy klucz = brak aktualizacji aplikacji na telefonach; chronić kopią poza serwerem (D24) i hasłem w menedżerze haseł właściciela | — |
-| `nexus.env.przed-cennikiem-2026-09-28`, `nexus.env.przed-opus-5-5` (root), `produkcja.env.przed-d3` | ręczne kopie sprzed zmian z 28.09.2026 — starsze wersje, bez zmiennych nieobecnych w plikach czynnych | — | **usunąć** (decyzja D45) | — |
+| `assetlinks.json` | publiczne odciski SHA-256 certyfikatu podpisu aplikacji Android dla `/.well-known/assetlinks.json` (`NEXUS_ASSETLINKS_PLIK`; nie jest sekretem) | odciski klucza podpisu Androida (klucz przechowywany poza serwerem) | tylko po zmianie klucza podpisu, którego się nie rotuje (jak `android-keystore/` niżej): nowe odciski w pliku, 644 | api |
+| `android-keystore/` (dziś brak) | klucz podpisu APK | — | **nie rotować**: nowy klucz = brak aktualizacji aplikacji na telefonach; chronić kopią poza serwerem i hasłem w menedżerze haseł właściciela | — |
+| `nexus.env.przed-cennikiem-2026-09-28`, `nexus.env.przed-opus-5-5` (root), `produkcja.env.przed-d3` | ręczne kopie sprzed zmian z 28.09.2026 — starsze wersje, bez zmiennych nieobecnych w plikach czynnych | — | **usunąć** (decyzja Danaco Official) | — |
 
 ## Staging — `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config`
 
@@ -54,7 +54,7 @@ Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do N
 | `system-mail.json` | kopia konta `noreply` portalu z production (format z docs/portal/README.md, plik 600) — staging nie wskazuje plików production (kontrola „ścieżki etapu”) | razem z production: po zmianie hasła konta w Stalwarcie zapis obu plików | staging, worker-staging |
 | `assetlinks.json` | kopia pliku production (publiczne odciski certyfikatu podpisu Android; nie sekret) | razem z production, tylko po zmianie klucza podpisu | staging |
 | `nexus.env`, `przedsionek.env` | zmienne środowiska; poza gniazdami bazy i Valkey bez ścieżek produkcji (kontrola „ścieżki etapu”) | edycja pliku | przedsionek, worker-przedsionek |
-| `nexus.env.przed-cennikiem-2026-09-28`, `nexus.env.przed-opus-5-5` (root), `przedsionek.env.przed-d3`, `przedsionek.env.przed-z13` | ręczne kopie sprzed zmian z 28.09.2026 — starsze wersje | **usunąć** (decyzja D45) | — |
+| `nexus.env.przed-cennikiem-2026-09-28`, `nexus.env.przed-opus-5-5` (root), `przedsionek.env.przed-d3`, `przedsionek.env.przed-z13` | ręczne kopie sprzed zmian z 28.09.2026 — starsze wersje | **usunąć** (decyzja Danaco Official) | — |
 
 ## Poza katalogami konfiguracji
 
@@ -69,4 +69,4 @@ Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do N
 | Basic auth stagingu (Caddy) | `/etc/danaco/secrets/danaco-nexus-1.0/caddy/staging-password` (wpis `użytkownik skrót-bcrypt`) | `caddy hash-password`, zapis, `caddy validate --config /etc/caddy/Caddyfile`, przeładowanie | danaco-caddy |
 | Sekret SSO chmury (źródło) | `/etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret` | patrz `cloud-sso-secret` wyżej | danaco-caddy, danaco-nexus-cloud |
 | Klucze DKIM poczty | `/etc/danaco/secrets/danaco-mail/dkim/<domena>/<selektor>.key` | raz w roku: nowe selektory i rekordy DNS (deploy/poczta/README.md) | danaco-mail-server |
-| Klucz podpisu Androida | `/danaco-nexus/danaco-users/admin/klucze/android/` | nie rotować (jak wyżej) | — |
+| Klucz podpisu Androida | poza serwerem (kopia właściciela) | nie rotować (jak wyżej) | — |

@@ -1,4 +1,4 @@
-# Oddzielenie stagingu od production (Z30)
+# Oddzielenie stagingu od production
 
 Staging (`test.`/`test-app.danaco-nexus.pl`, port 8950) działa dziś na koncie usług production
 `danaco-nexus`: czyta konfigurację i dane production, łączy się z klastrem rolą superużytkownika, używa
@@ -14,12 +14,12 @@ Valkey production (baza 2) i klucza Qdranta production. Po oddzieleniu:
 | konto silnika (Claude) | kopia tokenu production | według decyzji o koncie silnika stagingu: osobne konto albo świadomie wspólne (zapis decyzji) |
 
 Szablony są gotowe; do przełączenia wartości serwera dają jednostki takie jak dotąd. Przełącza je ta
-procedura. Wymaga: klucza API Qdranta (Z05), roli `nexus_app` i `ident_file` w PostgreSQL (Z29 — restart
+procedura. Wymaga: klucza API Qdranta, roli `nexus_app` i `ident_file` w PostgreSQL (restart
 klastra można połączyć z krokiem 3), decyzji o koncie silnika stagingu.
 
 ## Procedura (Operator, okno serwisowe stagingu, pod blokadą promocji)
 
-Restart dotyka production tylko w krokach 3 (PostgreSQL — gdy nie było go w oknie Z29) i 4 (Qdrant).
+Restart dotyka production tylko w krokach 3 (PostgreSQL ) i 4 (Qdrant).
 
 1. **Konto i grupy.**
    ```
@@ -36,7 +36,7 @@ Restart dotyka production tylko w krokach 3 (PostgreSQL — gdy nie było go w o
    `STAGING_UZYTKOWNIK=danaco-nexus-test`, `STAGING_GRUPA=danaco-nexus-test`,
    `STAGING_GNIAZDA=/run/danaco-nexus-sockets/nexus-1.0`, `GNIAZDA_WSPOLNE=/run/danaco-nexus-sockets/nexus-1.0`,
    `STAGING_VALKEY=danaco-nexus-valkey-staging.service`, `QDRANT_JWT_RBAC=true`.
-3. **PostgreSQL:** render `pg_hba.conf` i `pg_ident.conf` (jak w Z29), jednostka `danaco-nexus-postgres`
+3. **PostgreSQL:** render `pg_hba.conf` i `pg_ident.conf`, jednostka `danaco-nexus-postgres`
    (drugi katalog gniazd), `daemon-reload`, `systemctl restart danaco-nexus-postgres`
    (sprawdzenie: `ls -l /run/danaco-nexus-sockets/nexus-1.0/.s.PGSQL.5433`), potem jako `danaco-nexus`:
    `psql -h …/produkcja/dane/run -p 5433 -d nexus_przedsionek -v ON_ERROR_STOP=1 -f deploy/postgres/rola-nexus-test-app.sql`.
@@ -63,13 +63,13 @@ Restart dotyka production tylko w krokach 3 (PostgreSQL — gdy nie było go w o
    `systemctl restart danaco-nexus-cloud-staging`, potem `deploy/chmura/staging.sh --sprawdz`.
 
 Dostęp nowego konta do zasobów wspólnych (sprawdzone 29.09.2026, odczyt): wydania `aplikacja/wersje/*` — 755,
-pliki czytelne dla innych (kod i `.venv` stagingu działają); `/danaco-nexus/danaco-cache/*` — katalogi `admin` 755/775, więc
-oba konta usług (`danaco-nexus` nie jest w grupie `admin`) mają tylko odczyt — staging dostaje to samo co
-produkcja, a własne pamięci podręczne trzyma w `przedsionek/dane/cache` (Z13). Bez grupy `danaco-programs-write`
+pliki czytelne dla innych (kod i `.venv` stagingu działają); `/danaco-nexus/danaco-cache/*` — katalogi konta `danaco-official` 755/775, więc
+oba konta usług (`danaco-nexus` nie jest w grupie `danaco-official`) mają tylko odczyt — staging dostaje to samo co
+produkcja, a własne pamięci podręczne trzyma w `przedsionek/dane/cache`. Bez grupy `danaco-programs-write`
 staging nie zapisze do `/danaco-nexus/danaco-programs` (np. modeli pobieranych na żądanie) — świadomie; zadania próbne
 na modelach już pobranych.
 
-## Sprawdzenie (kryteria Z30)
+## Sprawdzenie
 
 - `systemctl show danaco-nexus-staging -p User` → `User=danaco-nexus-test`.
 - `sudo -u danaco-nexus-test cat /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/stripe-key` → Permission denied.
@@ -96,7 +96,7 @@ Klaster tymczasowy odtworzony z kopii (w `/tmp`, usunięty), dwa katalogi gniazd
 (migracja idempotentna, 0 obiektów poza rolą), bez SUPERUSER; przez drugi katalog gniazd odmowa do `nexus`
 i `nextcloud`, a `nexus_app` nie wchodzi do `nexus_przedsionek`; `create_schema` z kodu wydania rolą
 stagingu działa. Mapa pg_ident w próbie wskazywała konto, którym działała próba (konta
-`danaco-nexus-test` jeszcze nie było) — ten sam mechanizm co sprawdzone w Z29 `danaco-nexus → nexus_app`.
+`danaco-nexus-test` jeszcze nie było) — ten sam mechanizm co sprawdzony dla `danaco-nexus → nexus_app`.
 Qdrant z `jwt_rbac` na kopii katalogu `storage` (127.0.0.1:16335): token stagingu — kolekcja production
 403 (odczyt, wyszukiwanie, usunięcie), kolekcje stagingu 200 (zapis, wyszukiwanie, usuwanie punktów,
 indeks pola); **założenie kolekcji tokenem „rw” → 403** — stąd zakładanie kolekcji kluczem administratora
