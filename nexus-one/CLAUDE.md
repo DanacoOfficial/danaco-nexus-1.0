@@ -24,7 +24,7 @@
 | **Dokument nadrzędny** | [Nexus One](README.md) |
 | **Dokumenty powiązane** | [Wymagania produktu](docs/architecture/prd.md) · [Rejestr decyzji](DECISIONS.md) · [Stan weryfikacji](docs/validation/gates.md) · [Android: plan i stan](docs/android-plan.md) · [Integracje Nexus One z innymi aplikacjami](docs/integration/README.md) |
 | **Źródła normatywne** | `przegladarka/scripts/env.sh` · `tools/dev-env.sh` · `infrastruktura/deploy/stos/README.md` |
-| **Zasada nadrzędna** | Po wznowieniu pracy najpierw czyta się ten plik; plan ukończenia i rejestr decyzji właściciela leżą w repozytorium głównym (`docs/audyt-2026-10-11/plan-ukonczenia.md`). |
+| **Zasada nadrzędna** | Po wznowieniu pracy najpierw czyta się ten plik; plan ukończenia i rejestr decyzji właściciela leżą w katalogu projektu (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/docs/audit-2026-10-11/completion-plan.md`). |
 
 ---
 
@@ -54,11 +54,7 @@ Obszar: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexu
 | `przegladarka/` | nakładka na Chromium: `patches/`, `overrides/`, `browser/` i `services/` (kod C++ i GN widoczny jako `//nexus`), `webui/`, `scripts/` | `scripts/sync.sh`, `scripts/apply-patches.sh`, `scripts/build.sh`, `scripts/package.sh`; WebUI: `pnpm -C webui test` |
 | `system-projektowy/` | tokeny W3C, Style Dictionary, Lit, React, zasoby marki | `pnpm build`, `pnpm test` |
 | `sync/` | NestJS: fasada OAuth/Gaia z wymianą tokenu Nexus Home, serwer Sync (konta prowadzi Nexus Home, [Konta wyłącznie w Nexus Home](docs/adr/0051-accounts-only-in-nexus-home.md)) | `pnpm test`, `pnpm test:int` |
-| `infrastruktura/` | `deploy/` (stos systemd i Compose, skrypty wydań), serwer aktualizacji, testy end-to-end; chmurowe CI usunięte 7.10.2026 | `deploy/stos/stack.sh`, `pnpm -C infrastruktura/update-server test` |
-
-Usunięte 11.10.2026 (historia w git): `chmura/` (pliki to API Nexusa, [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](docs/adr/0041-single-account-with-danaco-nexus.md)), `asystent/` (asystent to rozmowy Nexusa,
-[Część pakietu połączonych aplikacji Nexus](docs/adr/0043-connected-nexus-suite.md)) oraz warianty `infrastruktura/compose`, `helm`, `terraform`, `nginx`
-([Decyzje właściciela z 30.09.2026](docs/adr/0040-owner-decisions-2026-09-30.md)) i testy end-to-end portali.
+| `infrastruktura/` | `deploy/` (stos systemd i Compose, skrypty wydań), serwer aktualizacji, testy end-to-end | `deploy/stos/stack.sh`, `pnpm -C infrastruktura/update-server test` |
 
 Pliki pamięci, `docs/research` i `docs/adr` w katalogu głównym są wspólne dla wszystkich składników.
 
@@ -74,7 +70,7 @@ Stan produktu, z którym ma się zgadzać każdy dokument i każda zmiana:
 
 ## 3. Konwencje
 
-- Commity: Conventional Commits, stopka `Co-Authored-By: Danaco Code CLI <support@danaco-group.pl>`, autor `Danaco <support@danaco-core.pl>`.
+- Commity: Conventional Commits, stopka `Co-Authored-By: Danaco Agent in Danaco Code CLI [danaco-agent-5-0] <support@danaco-group.pl>`.
 - TypeScript `strict`, ESLint i Prettier; C++ według Chromium Style Guide i `clang-format`; GN przez `gn format`.
 - Kod po angielsku (identyfikatory, komentarze), dokumentacja po polsku.
 - Identyfikatory modułu asystenta AI: `assistant` ([Identyfikatory techniczne asystenta](docs/adr/0009-assistant-naming.md)); nazwa marketingowa tylko w zasobach tekstowych.
@@ -90,7 +86,7 @@ Stan produktu, z którym ma się zgadzać każdy dokument i każda zmiana:
 
 - `~` zamknięty do zapisu: pamięci podręczne narzędzi przez zmienne (`przegladarka/scripts/env.sh`, `tools/dev-env.sh`).
 - Pliki tymczasowe: `$TMPDIR`; logi długich procesów: `logs/<nazwa>.log` (nie w git).
-- Docker dostępny w grupie `docker`; w starszych sesjach: `/usr/bin/sg docker -c "…"` (uwaga: `sg` w PATH to ast-grep).
+- Docker dostępny w grupie `docker` (`sg` w PATH to ast-grep, nie polecenie grupy).
 - Przebiegi Chromium tego samego `out/` uruchamia się pojedynczo: równoległe przebiegi dzielą porty i katalogi, jeden zamyka drugiemu stos. Testy end-to-end portali nie działają (portale usunięte, [Testy end-to-end Nexus One](infrastruktura/e2e/README.md)).
 - Długie operacje: `nohup … > logs/x.log 2>&1 &`; kompilacja Chromium z `nice -n 10 ionice -c3`.
 
