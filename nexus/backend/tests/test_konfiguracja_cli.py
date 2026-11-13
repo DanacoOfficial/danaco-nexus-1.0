@@ -41,7 +41,7 @@ def _opcja(polecenie: list[str], nazwa: str) -> str:
 
 @pytest.mark.parametrize("tryb", ["chat", "research", "strona", "code"])
 def test_polecenie_cli_ma_wszystkie_flagi_ustalen(tmp_path: Path, tryb: str) -> None:
-    """Każdy tryb dostaje te same wiążące flagi i pliki."""
+    """G1, G2, G4, G13, G14, G15: każdy tryb dostaje te same wiążące flagi i pliki."""
     opcje = RunOptions(mode=tryb, workspace=tmp_path / "projekt" if tryb == "code" else None)
     # Zasady serwera z pliku próbnego: bez nich (runner CI) nie powstaje dopisek dla podagentów.
     zasady = tmp_path / "nexus.md"
@@ -109,7 +109,7 @@ def test_ustawienia_i_zmienne_z_wydania_sa_kompletne() -> None:
 
 
 def test_srodowisko_cli_bez_wbudowanych_agentow_i_z_limitami(tmp_path: Path) -> None:
-    """Wbudowani agenci wyłączeni, twardy limit równoległych podagentów, bez zlecania dalej."""
+    """G15: wbudowani agenci wyłączeni, twardy limit równoległych podagentów, bez zlecania dalej."""
     env = cli_environment(Settings(agenci_max_podagentow=7, claude_profile_dir=tmp_path), tmp_path)
     assert env["CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS"] == "1"
     assert env["CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS"] == "7"
@@ -119,7 +119,7 @@ def test_srodowisko_cli_bez_wbudowanych_agentow_i_z_limitami(tmp_path: Path) -> 
 
 
 def test_effort_jawny_wedlug_trybu() -> None:
-    """Effort ustawiony jawnie; NEXUS_CLAUDE_EFFORT wygrywa, głos ma swój."""
+    """G4: effort ustawiony jawnie; NEXUS_CLAUDE_EFFORT wygrywa, głos ma swój."""
     assert effort_przebiegu(Settings(), RunOptions(mode="research")) == "xhigh"
     assert effort_przebiegu(Settings(), RunOptions(mode="chat", voice=True)) == "low"
     assert effort_przebiegu(Settings(claude_effort="medium"), RunOptions(mode="code")) == "medium"
@@ -168,7 +168,7 @@ def test_brak_pliku_zasad_nie_zatrzymuje_pracy(tmp_path: Path) -> None:
 
 
 async def test_wznowiona_rozmowa_dostaje_nowe_zasady(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Zmiana pliku zasad trafia do trwającej rozmowy przy następnej turze (snapshot off)."""
+    """G1: zmiana pliku zasad trafia do trwającej rozmowy przy następnej turze (snapshot off)."""
     # Scenariusz „limit” bez list tokenów pracuje jak „text”, ale zapisuje sesję jak prawdziwe CLI.
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "limit")
     zasady = tmp_path / "nexus.md"
@@ -256,7 +256,7 @@ def test_menu_polecen_bez_zablokowanych() -> None:
 async def test_polecenie_konfiguracji_od_klienta_nie_uruchamia_cli(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Polecenie „/config model=haiku” od klienta niczego nie zmienia — CLI w ogóle nie startuje."""
+    """G0: „/config model=haiku” od klienta niczego nie zmienia — CLI w ogóle nie startuje."""
     settings, database, conversation_id, _run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
     run_id = await add_run(database, conversation_id, "/config model=haiku")
     await AgentRunner(settings, database).execute(run_id)
@@ -320,7 +320,7 @@ async def test_polecenie_dozwolone_idzie_do_cli(tmp_path: Path, monkeypatch: pyt
 async def test_zapis_sesji_ze_starego_ukladu_przechodzi_do_katalogu_konta(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Rozmowa sprzed rozdzielenia kont wznawia się z pełnym kontekstem (P12)."""
+    """G16: rozmowa sprzed rozdzielenia kont wznawia się z pełnym kontekstem (P12)."""
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
     sesja = str(uuid.uuid4())
     stary = settings.claude_profile_dir / "projects" / "-dane-agent"
@@ -340,7 +340,7 @@ async def test_zapis_sesji_ze_starego_ukladu_przechodzi_do_katalogu_konta(
 async def test_rozmowa_zostaje_na_swoim_koncie_claude(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Kolejna tura wraca na konto rozmowy, dopóki ono nie odpoczywa."""
+    """G19: kolejna tura wraca na konto rozmowy, dopóki ono nie odpoczywa."""
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
     katalog = settings.claude_profile_dir / konta.KATALOG_KONT
     katalog.mkdir()
@@ -379,7 +379,7 @@ async def _anuluj_w_trakcie(settings: Settings, database, run_id: uuid.UUID) -> 
 async def test_anulowanie_przerywa_ture_zadaniem_interrupt(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Anulowanie wysyła ``interrupt`` — tura kończy się wynikiem (zapisana), potem proces."""
+    """G18: anulowanie wysyła ``interrupt`` — tura kończy się wynikiem (zapisana), potem proces."""
     settings, database, _conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "hang")
     await _anuluj_w_trakcie(settings, database, run_id)
     async with database.session() as session:

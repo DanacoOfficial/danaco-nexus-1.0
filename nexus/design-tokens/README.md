@@ -37,7 +37,7 @@
 4. [Konwencja nazw](#4-konwencja-nazw)
 5. [Budowanie](#5-budowanie)
 6. [Mapowanie na Tailwind CSS 4](#6-mapowanie-na-tailwind-css-4)
-7. [Zmiany wprowadzone w pierwszym etapie prac projektowych](#7-zmiany-wprowadzone-w-pierwszym-etapie-prac-projektowych)
+7. [Zmiany wprowadzone w etapie 1](#7-zmiany-wprowadzone-w-etapie-1)
 8. [Dodawanie i zmiana tokenu](#8-dodawanie-i-zmiana-tokenu)
 9. [Kryteria odbioru](#9-kryteria-odbioru)
 
@@ -305,7 +305,7 @@ Uwagi do mapowania:
 
 ---
 
-## 7. Zmiany wprowadzone w pierwszym etapie prac projektowych
+## 7. Zmiany wprowadzone w etapie 1
 
 Inne zespoły pracują na nazwach tokenów; nazwy nie zmieniły się. Zmieniły się wartości
 poniższych ról oraz doszły nowe tokeny.
@@ -358,14 +358,14 @@ potrzeba wartości
    └─ wartość powtarza się w ≥ 2 miejscach? ── nie ──▶ zostań przy istniejącym tokenie
                                             └─ tak ──▶ dopisz token w JSON,
                                                        zbuduj, sprawdź kontrast,
-                                                       wpisz w sekcji „Zmiany wprowadzone w pierwszym etapie prac projektowych” tego pliku
+                                                       wpisz w rozdz. 7 tego pliku
 ```
 
 | Czynność | Kto | Warunek |
 |---|---|---|
 | Dodanie tokenu | zespół „Design System” | nazwa roli, opis `$description`, wpis w tabeli zmian |
 | Zmiana wartości | zespół „Design System” | ponowna kontrola kontrastu wszystkich par z udziałem tokenu, przerenderowane makiety |
-| Zmiana nazwy | nie wykonuje się w pierwszym etapie prac projektowych | nazwy są kontraktem z warstwą kliencką |
+| Zmiana nazwy | nie wykonuje się w etapie 1 | nazwy są kontraktem z warstwą kliencką |
 
 ---
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Powiadomienie e-mail o awarii jednostki systemd — cel OnFailure=danaco-powiadom@%n.service (zadanie „powiadomienia z serwera — OnFailure= we wszystkich usługach, kontrola cykliczna, e-mail przez sendmail”).
+# Powiadomienie e-mail o awarii jednostki systemd — cel OnFailure=danaco-powiadom@%n.service (Z18).
 # Instalacja: /usr/local/sbin/danaco-powiadom (root, 755) — platforma/kontrole/POWIADOMIENIA.md.
 #
 #   danaco-powiadom <jednostka> [--user]

@@ -366,7 +366,7 @@
       const ramka = s("rect", { x: 40, y: 40, width: 160, height: 160, rx: 12, fill: "none", class: "szklo" }, svg);
       const rogi = linia(svg, "M40 60V52a12 12 0 0 1 12-12h8M180 40h8a12 12 0 0 1 12 12v8M200 180v8a12 12 0 0 1-12 12h-8M60 200h-8a12 12 0 0 1-12-12v-8M104 40h32M104 200h32M40 104v32M200 104v32",
         "ob", { stroke: "var(--nr-pasek-jasny)", "stroke-dasharray": "calc(var(--k) * 6px) calc(var(--k) * 6px)" });
-      // Obiekt: roślina w donicy — prosta forma z życia (księga marki, sekcja „Motywy dozwolone i zakazane”).
+      // Obiekt: roślina w donicy — prosta forma z życia (księga marki, rozdz. 6.7).
       const obiekt = s("g", {}, svg);
       const cien = s("ellipse", { cx: 120, cy: 186, rx: 30, ry: 4, fill: "#000", opacity: 0 }, obiekt);
       const roslina = s("g", {}, obiekt);

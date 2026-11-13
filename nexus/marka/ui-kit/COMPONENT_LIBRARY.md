@@ -2157,7 +2157,7 @@ interface BeforeAfterCompareProps extends BaseProps {
 
 ## 13. Braki i decyzje otwarte
 
-| Pozycja | Stan | Rozstrzygnięcie w pierwszym etapie prac projektowych |
+| Pozycja | Stan | Rozstrzygnięcie w etapie 1 |
 |---|---|---|
 | Opóźnienia i czasy życia (dymek podpowiedzi, dymek powiadomienia, szkielet) | brakowało w tokenach; dodane jako `delay.*` w `animation.json` | `delay.tooltip` 500 ms, `delay.tooltip-skip` 300 ms, `delay.skeleton` 300 ms, `delay.copied` 2000 ms, `delay.toast` 5000 ms, `delay.toast-long` 8000 ms, `delay.load-timeout` 10 000 ms |
 | Skala, kaskada, progi gestu, sprężyna w CSS | brakowało w tokenach (zgłoszenie zespołu „Ruch”) | dodane: `scale.*`, `stagger.*`, `gesture.*`; sprężyna emitowana jako `--spring-default-*` |

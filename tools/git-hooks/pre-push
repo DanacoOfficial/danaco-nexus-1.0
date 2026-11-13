@@ -1,6 +1,6 @@
 #!/bin/bash
-# Hook pre-push repozytorium projektu w układzie monorepo (wzorzec ze scalenia repozytoriów w monorepo; ochrona `main`
-# proceduralna, bo plan konta GitHub nie pozwala na reguły gałęzi). Instalacja w klonie:
+# Hook pre-push repozytorium projektu w układzie monorepo (wzorzec P11; ochrona `main` proceduralna — R-14 wariant B,
+# bo plan konta GitHub nie pozwala na reguły gałęzi). Instalacja w klonie:
 # `tools/sync-wewnetrzne/sync-wewnetrzne zainstaluj-haki` (kopia do wspólnego katalogu haków git, razem z haczykiem
 # pre-commit ochrony komponentów). NIE ustawiać `core.hooksPath` na tools/git-hooks: git przestałby czytać
 # .git/hooks/pre-commit i zakaz edycji nexus-home/, nexus-mail/, nexus-one/ przestałby działać.
@@ -36,7 +36,7 @@ sprawdz_ruff() {
 		BLEDY=1
 	fi
 }
-# Push do main tylko z sesji odblokowanej (krok planu scalenia repozytoriów): znacznik /run/danaco-sessions/<zakres> sesji
+# Push do main tylko z sesji odblokowanej (plan P11.n krok 5): znacznik /run/danaco-sessions/<zakres> sesji
 # (zakres systemd danaco-agent-* procesu; zapis danaco-session-namespace) z `zawsze_odblokowane` albo ważnym
 # `odblokowana_do` — ta sama reguła co danaco-session-check i guards/session_marker.py.
 sesja_odblokowana() {

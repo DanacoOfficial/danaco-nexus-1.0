@@ -1,4 +1,4 @@
-# Oddzielenie stagingu od production (zadanie „procedura — dostęp konta przedsionka do wydań i wspólnych pamięci podręcznych”)
+# Oddzielenie stagingu od production (Z30)
 
 Staging (`test.`/`test-app.danaco-nexus.pl`, port 8950) działa dziś na koncie usług production
 `danaco-nexus`: czyta konfigurację i dane production, łączy się z klastrem rolą superużytkownika, używa
@@ -10,16 +10,16 @@ Valkey production (baza 2) i klucza Qdranta production. Po oddzieleniu:
 | baza | `nexus_przedsionek` rolą `danaco-nexus` (SUPERUSER) przez gniazdo w `produkcja/dane/run` | rola `nexus_test_app` (właściciel bazy, bez SUPERUSER, `pg_hba` tylko `nexus_przedsionek`, mapa pg_ident `przedsionek`) przez `/run/danaco-nexus-sockets/nexus-1.0` (0750, grupa `danaco-nexus-sockets`) |
 | Valkey | Valkey produkcji, baza 2 | osobna instancja `danaco-nexus-valkey-staging` na koncie przedsionka, gniazdo `przedsionek/dane/run/valkey.sock` (700), jedna baza, bez zapisu na dysk. Wariant planu — użytkownik ACL z `db=2` we wspólnym Valkey — działa w Valkey 9.1.2 (inna baza i `FLUSHALL` → `NOPERM`), ale wymaga hasła dla domyślnego użytkownika produkcji (dziś dostęp do gniazda = pełny dostęp) i sekretu w `NEXUS_REDIS_URL` produkcji |
 | Qdrant | klucz administratora produkcji | token JWT z `rw` wyłącznie do `nexus_przedsionek` i `nexus_przedsionek_demo` (kolekcja produkcji → 403); `jwt_rbac: true` |
-| chmura (Nextcloud) | osobna instancja od 1.10.2026 (`deploy/chmura/README.md`): FrankenPHP 127.0.0.1:8945 i cron na koncie usług, baza `nextcloud_test` rolą z hasłem, kod i dane w `przedsionek/dane/nextcloud`, konfiguracja w `przedsionek/konfiguracja/chmura*` | to samo na koncie `danaco-nexus-test` — jednostki biorą `STAGING_UZYTKOWNIK`, pliki przechodzą z `chown` w kroku „Pliki stagingu”, baza łączy się hasłem, więc `pg_hba` bez zmian; `dbhost` w jej `config.php` przestawić na nowy katalog gniazd (`occ.sh config:system:set dbhost --value=/run/danaco-nexus-sockets/nexus-1.0:5433` z parametrami przedsionka) |
+| chmura (Nextcloud) | osobna instancja od 1.10.2026 (`deploy/chmura/README.md`): FrankenPHP 127.0.0.1:8945 i cron na koncie usług, baza `nextcloud_test` rolą z hasłem, kod i dane w `przedsionek/dane/nextcloud`, konfiguracja w `przedsionek/konfiguracja/chmura*` | to samo na koncie `danaco-nexus-test` — jednostki biorą `STAGING_UZYTKOWNIK`, pliki przechodzą z `chown` w kroku 5, baza łączy się hasłem, więc `pg_hba` bez zmian; `dbhost` w jej `config.php` przestawić na nowy katalog gniazd (`occ.sh config:system:set dbhost --value=/run/danaco-nexus-sockets/nexus-1.0:5433` z parametrami przedsionka) |
 | konto silnika (Claude) | kopia tokenu production | według decyzji o koncie silnika stagingu: osobne konto albo świadomie wspólne (zapis decyzji) |
 
 Szablony są gotowe; do przełączenia wartości serwera dają jednostki takie jak dotąd. Przełącza je ta
-procedura. Wymaga: klucza API Qdranta (zadanie „klucz API Qdranta — skrypt zakładający klucz, jednostka z plikiem środowiska, kontrola bez fałszywej zieleni”), roli `nexus_app` i `ident_file` w PostgreSQL (zadanie „rola bazy aplikacji produkcji bez superużytkownika (nexus_app) z mapą pg_ident” — restart
-klastra można połączyć z krokiem „PostgreSQL”), decyzji o koncie silnika stagingu.
+procedura. Wymaga: klucza API Qdranta (Z05), roli `nexus_app` i `ident_file` w PostgreSQL (Z29 — restart
+klastra można połączyć z krokiem 3), decyzji o koncie silnika stagingu.
 
 ## Procedura (Operator, okno serwisowe stagingu, pod blokadą promocji)
 
-Restart dotyka production tylko w krokach „PostgreSQL” (gdy nie było go w oknie zadania „rola bazy aplikacji produkcji bez superużytkownika (nexus_app) z mapą pg_ident”) i „Qdrant”.
+Restart dotyka production tylko w krokach 3 (PostgreSQL — gdy nie było go w oknie Z29) i 4 (Qdrant).
 
 1. **Konto i grupy.**
    ```
@@ -36,7 +36,7 @@ Restart dotyka production tylko w krokach „PostgreSQL” (gdy nie było go w o
    `STAGING_UZYTKOWNIK=danaco-nexus-test`, `STAGING_GRUPA=danaco-nexus-test`,
    `STAGING_GNIAZDA=/run/danaco-nexus-sockets/nexus-1.0`, `GNIAZDA_WSPOLNE=/run/danaco-nexus-sockets/nexus-1.0`,
    `STAGING_VALKEY=danaco-nexus-valkey-staging.service`, `QDRANT_JWT_RBAC=true`.
-3. **PostgreSQL:** render `pg_hba.conf` i `pg_ident.conf` (jak w zadaniu „rola bazy aplikacji produkcji bez superużytkownika (nexus_app) z mapą pg_ident”), jednostka `danaco-nexus-postgres`
+3. **PostgreSQL:** render `pg_hba.conf` i `pg_ident.conf` (jak w Z29), jednostka `danaco-nexus-postgres`
    (drugi katalog gniazd), `daemon-reload`, `systemctl restart danaco-nexus-postgres`
    (sprawdzenie: `ls -l /run/danaco-nexus-sockets/nexus-1.0/.s.PGSQL.5433`), potem jako `danaco-nexus`:
    `psql -h …/produkcja/dane/run -p 5433 -d nexus_przedsionek -v ON_ERROR_STOP=1 -f deploy/postgres/rola-nexus-test-app.sql`.
@@ -65,11 +65,11 @@ Restart dotyka production tylko w krokach „PostgreSQL” (gdy nie było go w o
 Dostęp nowego konta do zasobów wspólnych (sprawdzone 29.09.2026, odczyt): wydania `aplikacja/wersje/*` — 755,
 pliki czytelne dla innych (kod i `.venv` stagingu działają); `/danaco-nexus/danaco-cache/*` — katalogi `admin` 755/775, więc
 oba konta usług (`danaco-nexus` nie jest w grupie `admin`) mają tylko odczyt — staging dostaje to samo co
-produkcja, a własne pamięci podręczne trzyma w `przedsionek/dane/cache` (zadanie „przedsionek bez wskazań plików produkcji — kontrola „ścieżki etapu” i katalog tymczasowy CLI”). Bez grupy `danaco-programs-write`
+produkcja, a własne pamięci podręczne trzyma w `przedsionek/dane/cache` (Z13). Bez grupy `danaco-programs-write`
 staging nie zapisze do `/danaco-nexus/danaco-programs` (np. modeli pobieranych na żądanie) — świadomie; zadania próbne
 na modelach już pobranych.
 
-## Sprawdzenie (kryteria zadania „procedura — dostęp konta przedsionka do wydań i wspólnych pamięci podręcznych”)
+## Sprawdzenie (kryteria Z30)
 
 - `systemctl show danaco-nexus-staging -p User` → `User=danaco-nexus-test`.
 - `sudo -u danaco-nexus-test cat /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/stripe-key` → Permission denied.
@@ -85,7 +85,7 @@ na modelach już pobranych.
 
 ## Cofnięcie
 
-Zatrzymać usługi stagingu; przywrócić wartości serwera (revert commitu z kroku „Wartości serwera”), render i `install`
+Zatrzymać usługi stagingu; przywrócić wartości serwera (revert commitu z kroku 2), render i `install`
 jednostek, `daemon-reload`, `systemctl disable danaco-nexus-valkey-staging`; `chown -R danaco-nexus:danaco-nexus`
 katalogów stagingu; zmienne stagingu z kopii zapasowej (`sekrety.tar.zst`); start usług. Rola
 `nexus_test_app`, grupa i konto mogą zostać (nieużywane); `jwt_rbac` może zostać włączony.
@@ -96,7 +96,7 @@ Klaster tymczasowy odtworzony z kopii (w `/tmp`, usunięty), dwa katalogi gniazd
 (migracja idempotentna, 0 obiektów poza rolą), bez SUPERUSER; przez drugi katalog gniazd odmowa do `nexus`
 i `nextcloud`, a `nexus_app` nie wchodzi do `nexus_przedsionek`; `create_schema` z kodu wydania rolą
 stagingu działa. Mapa pg_ident w próbie wskazywała konto, którym działała próba (konta
-`danaco-nexus-test` jeszcze nie było) — ten sam mechanizm co sprawdzone w zadaniu „rola bazy aplikacji produkcji bez superużytkownika (nexus_app) z mapą pg_ident” (`danaco-nexus → nexus_app`).
+`danaco-nexus-test` jeszcze nie było) — ten sam mechanizm co sprawdzone w Z29 `danaco-nexus → nexus_app`.
 Qdrant z `jwt_rbac` na kopii katalogu `storage` (127.0.0.1:16335): token stagingu — kolekcja production
 403 (odczyt, wyszukiwanie, usunięcie), kolekcje stagingu 200 (zapis, wyszukiwanie, usuwanie punktów,
 indeks pola); **założenie kolekcji tokenem „rw” → 403** — stąd zakładanie kolekcji kluczem administratora

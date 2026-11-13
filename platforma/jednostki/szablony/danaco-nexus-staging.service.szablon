@@ -32,7 +32,7 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=tmpfs
 BindReadOnlyPaths=-/run/user/@STAGING_ETAP_B_UID@
-# Utwardzenie i zasoby jak w danaco-nexus-api (zadanie „utwardzenie jednostek aplikacji zgodne z piaskownicą bwrap i limity zasobów”; opis wyłączeń tam).
+# Utwardzenie i zasoby jak w danaco-nexus-api (Z51; opis wyłączeń tam).
 CapabilityBoundingSet=
 PrivateDevices=true
 ProtectClock=true

@@ -1,5 +1,5 @@
 // Sekcja „Instalacja”: jedno okno aplikacji dodawane z przeglądarki (PWA).
-// Treść: landing/LANDING_PAGE_SPEC.md, sekcja „Instalacja”.
+// Treść: landing/LANDING_PAGE_SPEC.md, rozdz. 7.9.
 
 import { useEffect, useState, type ComponentType } from "react";
 import { CloudIcon, InstallIcon, ShareIcon } from "../components/icons";

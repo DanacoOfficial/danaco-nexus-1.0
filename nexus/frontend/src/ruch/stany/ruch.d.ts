@@ -1,5 +1,5 @@
 // Typy kodu referencyjnego pakietu ruchu (`ruch.js` jest kopią 1:1 z motion/stany/kod/ruch.js).
-// API opisuje motion/stany/README.md, sekcja „Kod referencyjny i API”.
+// API opisuje motion/stany/README.md, rozdz. 6.
 
 /** Komponent animacji: wszystkie animacje WAAPI na wspólnym zegarze. */
 export interface Komponent {

@@ -461,7 +461,7 @@
     );
   }
 
-  /* Wejście hero bez przewijania (LANDING_PAGE_SPEC, sekcja „Hero”).
+  /* Wejście hero bez przewijania (LANDING_PAGE_SPEC, rozdz. 7.2).
      Słowa nagłówka wynurzają się z maski kaskadą, reszta wchodzi za nimi. */
   .wejscie {
     animation: wejscie var(--czas-wejscia, var(--duration-slower)) var(--easing-emphasized) both;
@@ -566,7 +566,7 @@
     }
   }
 
-  /* Szerokie ekrany: pasmo treści rośnie (LANDING_PAGE_SPEC, sekcja „Braki w tokenach i sprawy do decyzji”). Ta sama
+  /* Szerokie ekrany: pasmo treści rośnie (LANDING_PAGE_SPEC, rozdz. 14). Ta sama
      reguła obejmuje portal — inaczej przejście ze strony produktu do portalu
      przesuwałoby całą treść w bok. */
   @media (min-width: 1680px) {

@@ -134,7 +134,7 @@ for nazwa in TLA:
 # katalogu – ścieżki obrazów w arkuszu pakietu są względne. Do katalogu publicznego trafiają
 # wyłącznie tła, które strona naprawdę montuje: aurora (hero) i łuk (wezwanie końcowe) na
 # WebGL oraz świt i ziarno rysowane samym CSS. Granicą jest budżet wydajności strony produktu
-# (LANDING_PAGE_SPEC, sekcja „Wydajność”: LCP < 2,0 s, TBT < 200 ms): każde kolejne tło WebGL to
+# (LANDING_PAGE_SPEC rozdz. 11: LCP < 2,0 s, TBT < 200 ms): każde kolejne tło WebGL to
 # 8–10 KB skryptu po kompresji i osobne płótno liczone w każdej klatce.
 TLA_WEBGL = ("aurora", "luk")
 TLA_CSS = ("swit", "ziarno")

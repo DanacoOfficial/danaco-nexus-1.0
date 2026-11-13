@@ -1,4 +1,4 @@
-# Parametry kampanii i pomiar lejka (pomiar po stronie serwera)
+# Parametry kampanii i pomiar lejka (etap 1)
 
 Jak oznaczać odsyłacze kampanii, co z nich zapisuje aplikacja i skąd biorą się liczby
 w zestawieniach lejka. Pomiar po stronie serwera; pulpit w Metabase.

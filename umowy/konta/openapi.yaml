@@ -91,7 +91,7 @@ info:
     | Nexus | `plan`, `nexus_active`, usługi, krotność agenta, limity (zadania naraz, miejsce, skrzynki), saldo kredytów | usługa `agent` (402 `wymagany_plan_z_asystentem` dla sesji, `wymagana_usluga_nexus` dla tokenu Nexus One), kredyty (402 `brak_kredytow`), limity zadań i miejsca chmury, liczba skrzynek | zaimplementowane |
     | Nexus One (przeglądarka) | przez Nexusa: `GET /api/nexus-one/uprawnienia` | funkcje asystenta, chmury i kalendarza przez Nexusa (umowa `nexus-one/`); zasady profilu bez planu | zaimplementowane |
     | Nexus One Sync | `plan` i mapa `limity` z `/api/dostep/ja` (token Home) przy weryfikacji tokenu; wpis planu żyje minutę na `sub`, przeterminowany wraca od razu i odświeża się w tle (jedno zapytanie na `sub`, krótki limit czasu); enum planów Sync zgodny z planami Home (migracja `0005`, zmienia wartości enum) | plan i limity trafiają do zasady (`Principal.plan`, `Principal.limits`); Sync nie ma jeszcze limitów zależnych od planu, a gdy Home nie odpowiada, konto ma `free` przez dziesięć sekund i Sync nie staje | zaimplementowane |
-    | Nexus Mail | tylko `dostep` (boolean) | brak limitów poczty zależnych od planu: bez limitów wysyłania, odbierania i korzystania ze skrzynki także w planie `free` (decyzja o poczcie bez limitów); skrzynkę osobistą zakłada Home, Account Center jej nie zakłada (decyzje 33, 34) | zaproponowane (decyzje 33–37); do czasu wydania Home i Nexus Mail obowiązuje dawny stan z limitem skrzynek na osobę |
+    | Nexus Mail | tylko `dostep` (boolean) | brak limitów poczty zależnych od planu: bez limitów wysyłania, odbierania i korzystania ze skrzynki także w planie `free` (decyzja 37); skrzynkę osobistą zakłada Home, Account Center jej nie zakłada (decyzje 33, 34) | zaproponowane (decyzje 33–37); do czasu wydania Home i Nexus Mail obowiązuje dawny stan z limitem skrzynek na osobę |
 
     Token dostępu żyje 15 minut i jest podpisany (ES256), więc sam JWKS wystarcza do jego sprawdzenia, ale
     nie widzi unieważnienia. Aplikacja, która musi reagować od razu, pyta `/api/dostep/ja` albo
@@ -1009,7 +1009,7 @@ webhooks:
         "401":
           description: Zły sekret.
         "409":
-          description: "Odpowiedź ponawialna. Nexus: `zadania_trwaja` (zadania konta jeszcze się zatrzymują, ponów za chwilę). `legal-hold` (Nexus Mail): reszta konta w Nexus Mail jest już usunięta, a zostaje wyłącznie skrzynka pod blokadą prawną (decyzja o pierwszeństwie blokady prawnej, blokada prawna wygrywa z usunięciem konta; skrzynka znika automatycznie po zdjęciu blokady). Odpowiedź ponawialna: Home ponawia zdarzenie `konto_usuniete`, a ponowienie niczego już nie usuwa poza skrzynką po zdjęciu blokady."
+          description: "Odpowiedź ponawialna. Nexus: `zadania_trwaja` (zadania konta jeszcze się zatrzymują, ponów za chwilę). `legal-hold` (Nexus Mail): reszta konta w Nexus Mail jest już usunięta, a zostaje wyłącznie skrzynka pod blokadą prawną (decyzja 43, blokada prawna wygrywa z usunięciem konta; skrzynka znika automatycznie po zdjęciu blokady). Odpowiedź ponawialna: Home ponawia zdarzenie `konto_usuniete`, a ponowienie niczego już nie usuwa poza skrzynką po zdjęciu blokady."
         "422":
           description: "Nieznane zdarzenie, brak pola albo brak `limity` (`przestrzen_mb`, `zadania_rownolegle`) przy `dane_ponad_plan_do_usuniecia`."
 components:
@@ -1308,7 +1308,7 @@ components:
         Mapa `limity` w odpowiedziach `/api/dostep/*` i w rozliczeniu (Home: `Limity.mapa()` w `platnosci/uprawnienia.py`), czytana
         przez Sync, Nexus i Nexus Mail. To nie jest mapa `limity` z cennika (`GET /api/konto/platnosci/cennik`, katalog planów
         `platnosci/plany.py`): cennik ma osobne pole `przestrzen_mb` i w mapie `limity` niesie dodatkowo `poczta_wysylka_dzien`,
-        którego Home nie przekazuje aplikacjom (decyzja o limitach planu w Nexus Mail czeka: plany w Sync i Mail oraz wybór właściciela skrzynek).
+        którego Home nie przekazuje aplikacjom (decyzja o limitach planu w Nexus Mail czeka, PL-019, PL-020).
       type: object
       additionalProperties: false
       required: [zadania_rownolegle, automatyzacje, konta, przestrzen_mb, skrzynki, wersjonowanie, synchronizacja]

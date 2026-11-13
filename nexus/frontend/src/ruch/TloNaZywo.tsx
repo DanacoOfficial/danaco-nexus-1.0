@@ -1,6 +1,6 @@
 // Tła na żywo: warstwa światła pod sekcją, pas świtu między sekcjami, ziarno nad sekcją.
 // Pętlę wstrzymuje sam pakiet — poza ekranem, w karcie w tle i przy ograniczonym ruchu.
-// Same sceny WebGL wchodzą dopiero za kontrolami z landing/LANDING_PAGE_SPEC.md, sekcje „Tła i ekran ładowania” i „Wydajność”.
+// Same sceny WebGL wchodzą dopiero za kontrolami z landing/LANDING_PAGE_SPEC.md, rozdz. 9 i 11.
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
@@ -14,7 +14,7 @@ import {
 
 type Opcje = Record<string, unknown>;
 
-/** Bezczynność wymagana przed montażem hero (spec., sekcja „Tła i ekran ładowania”: „po `load` + 1,2 s”). */
+/** Bezczynność wymagana przed montażem hero (spec., rozdz. 9: „po `load` + 1,2 s”). */
 const BEZCZYNNOSC_MS = 1200;
 
 const ZAPYTANIA = ["(pointer: fine)", "(prefers-reduced-motion: reduce)"];

@@ -3,7 +3,7 @@ Description=Danaco Nexus — LanguageTool (sprawdzanie tekstu, 127.0.0.1:8010)
 Documentation=file://@NEXUS_KOD@/README.md
 OnFailure=danaco-powiadom@%n.service
 After=network.target
-# Program LanguageTool i jego Java leżą w katalogu usług na /danaco-nexus (zadanie „utwardzenie jednostek aplikacji zgodne z piaskownicą bwrap i limity zasobów”).
+# Program LanguageTool i jego Java leżą w katalogu usług na /danaco-nexus (Z51).
 RequiresMountsFor=@NEXUS_MONTOWANIE@
 PartOf=danaco-nexus.target
 

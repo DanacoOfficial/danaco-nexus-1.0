@@ -112,7 +112,7 @@ ograniczony jest ścieżką.
 Innych wpisów klient nie zapisuje — sprawdzenie:
 `rg --no-ignore "localStorage|sessionStorage|indexedDB|caches.open" frontend/src frontend/public`.
 Bez członu `caches.open` wyszukiwanie pomija `nexus-share`, a to jedyny zasobnik przeglądarki,
-w którym leżą pliki użytkownika — informacja o cookie (strona „Pliki cookie”, sekcja „Pamięć przeglądarki”) musi go wymieniać.
+w którym leżą pliki użytkownika — informacja o cookie (rozdz. 3) musi go wymieniać.
 Przełącznik `--no-ignore` jest konieczny: katalog `frontend/public/ladowanie/` jest wyłączony
 w `.gitignore:41`, bo skrypt pochodzi z pakietu marki i kopiuje go `frontend/scripts/zasoby.py:48`.
 Bez tego przełącznika wyszukiwanie pomija `dn-ladowanie` i daje obraz niepełny.

@@ -52,7 +52,7 @@ Brzmienie robocze do przeglądu radcy — miejsca w nawiasach kwadratowych uzupe
 >    alternatywnym.
 > 5. [Organ nadzoru nad spełnianiem wymagań dostępności usług i droga skargi — do wskazania przez radcę.]
 
-Miejsce w regulaminie: osobny rozdział po rozdziale „Dostępność usługi i etap rozwoju” (ten rozdział dotyczy ciągłości działania,
+Miejsce w regulaminie: osobny rozdział po rozdz. 11 („Dostępność usługi i etap rozwoju” dotyczy ciągłości działania,
 nie dostępności dla osób z niepełnosprawnościami — przy publikacji warto zmienić jego tytuł, żeby się nie myliły).
 Wejście w życie: z najbliższą wersją dokumentów prawnych publikowaną przez Nexus Home; zasada zapowiedzi zmian z wyprzedzeniem nie obowiązuje.
 

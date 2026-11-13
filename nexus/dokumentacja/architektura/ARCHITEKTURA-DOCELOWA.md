@@ -658,7 +658,7 @@ i wdrożenia są ćwiczone, zanim dotkną danych właściciela.
 
 ## 15. Skalowanie poziome — plan zdolności
 
-| Wymiar | Dziś | Pierwszy etap skalowania | Etap docelowy |
+| Wymiar | Dziś | Etap 1 | Etap docelowy |
 |---|---|---|---|
 | Repliki API | 1 (`danaco-nexus-api.service`) | 2 na jednej maszynie | 3+ , możliwe na wielu maszynach |
 | Procesy robocze | 1 proces × 24 przebiegi (`config.py`, na serwerze według liczby kont Claude) | 2 procesy | N procesów z pulami sesji |

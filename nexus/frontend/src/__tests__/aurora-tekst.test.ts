@@ -1,4 +1,4 @@
-// Reguła „Aurora nie na tekście” (DESIGN_SYSTEM, sekcje „Architektura tokenów” i „Aurora i delikatny neon”): gradient Aurory znaczy
+// Reguła „Aurora nie na tekście” (DESIGN_SYSTEM, rozdz. 3 i 4.2): gradient Aurory znaczy
 // „AI pracuje” — znak, awatar asystenta, wysyłka, stan agenta — i nie jest kolorem tekstu.
 // Jedyny wyjątek to druga połowa nagłówka strony produktu, i to tylko w motywie ciemnym:
 // w jasnym ten sam tekst ma barwę treści, bo wypełniony Aurorą miał kontrast od 1,7:1.

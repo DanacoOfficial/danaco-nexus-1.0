@@ -2,7 +2,7 @@
 
 Usługa: `danaco-caddy` (jednostka systemd, binarka `/danaco-nexus/danaco-services/caddy/caddy`, użytkownik `caddy`).
 Główny plik `/etc/caddy/Caddyfile` importuje `/etc/caddy/witryny/*.caddy` alfabetycznie; ten katalog
-repozytorium to źródło plików witryn. Układ domen z kroku planu Nexus 1.0 dotyczącego układu domen: jeden plik na logiczną grupę.
+repozytorium to źródło plików witryn. Układ domen z kroku 5.1 planu Nexus 1.0: jeden plik na logiczną grupę.
 
 ## Układ domen
 
@@ -46,7 +46,7 @@ Wymagania wstępne (poza Caddy):
   przeniesionymi z Nexusa (`nexus-home/deploy/README.md`); inaczej logowanie aplikacji przestanie działać
   w chwili przełączenia.
 - Aplikacja Nexus (`8930`) i jej staging (`8950`) mają skonfigurowane nowe adresy publiczne i ciasteczka
-  sesji (aplikacja stoi teraz pod `app.`); patrz „Decyzje do potwierdzenia” w raporcie kroku układu domen.
+  sesji (aplikacja stoi teraz pod `app.`); patrz „Decyzje do potwierdzenia” w raporcie kroku 5.1.
 - Rekordy DNS wszystkich nazw (`platforma/domeny/danaco-nexus.pl.json`) wskazują na serwer. Przy pierwszym
   przeładowaniu Caddy zamawia certyfikaty dla nowych nazw; do ich wystawienia nowa nazwa nie odpowiada
   poprawnie po https, pozostałe działają.

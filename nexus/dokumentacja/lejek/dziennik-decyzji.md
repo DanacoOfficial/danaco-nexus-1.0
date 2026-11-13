@@ -25,7 +25,7 @@ ISO (2026-W43 to tydzień 19–25 października 2026). Tydzień wdrożenia w kal
 ## Kalendarz eksperymentów planu lejka
 
 Kolejność startu wynika z zasady „jedna zmiana na etap lejka na tydzień”. Hipotezy, wskaźniki
-i progi są w sekcji o hipotezach, wskaźnikach i progach planu naprawczego lejka; przed wdrożeniem każdej pozycji przepisujemy je
+i progi są w rozdz. 7 planu naprawczego lejka; przed wdrożeniem każdej pozycji przepisujemy je
 do tabeli „Wpisy” jako nowy wiersz. Tygodnie są wstępne i przesuwają się razem z falami.
 
 | Zadanie | Fala (dni) | Etap lejka | Warunek startu pomiaru | Wstępny tydzień wdrożenia | Uwagi |

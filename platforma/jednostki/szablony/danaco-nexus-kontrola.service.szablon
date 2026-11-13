@@ -16,7 +16,7 @@ WorkingDirectory=@NEXUS_KOD@
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 # Katalog plików *.env etapów (sekrety poza projektem, decyzja 11.10); wersje sprzed tej decyzji mają w deploy/uklad.sh inny domyślny.
 Environment=NEXUS_SEKRETY_DIR=@NEXUS_SEKRETY_DIR@
-# Tylko lekkie kontrole offline (zadanie „rejestr kontroli doctor w modułach, tryb --cykliczny, przełącznik pętli produkcyjnych”): bez zapytań do kont silnika, poniżej 30 s. Czerwona
+# Tylko lekkie kontrole offline (Z08): bez zapytań do kont silnika, poniżej 30 s. Czerwona
 # kontrola kończy przebieg kodem 1, a OnFailure= wysyła powiadomienie (najwyżej raz na godzinę).
 ExecStart=@NEXUS_KOD@/deploy/nexus-cli.sh doctor --cykliczny
 TimeoutStartSec=2min

@@ -4,7 +4,7 @@
 |---|---|
 | **Produkt** | Danaco Nexus |
 | **Dotyczy** | każdej zmiany w lejku sprzedażowym: wejście, pokaz, aktywacja, konto stałe, próba albo zakup, pierwsza płatność, utrzymanie, rozszerzenie |
-| **Źródło** | plan naprawczy lejka z 28.09.2026, zasada oceny eksperymentów oraz sekcja planu o hipotezach, wskaźnikach i progach |
+| **Źródło** | plan naprawczy lejka z 28.09.2026, zasada oceny eksperymentów (rozdz. 5 pkt 8 i rozdz. 7 planu) |
 | **Dziennik** | [dziennik-decyzji.md](dziennik-decyzji.md) |
 | **Status** | obowiązuje od zatwierdzenia przez właściciela; osoba prowadząca przegląd — czeka na decyzję właściciela |
 

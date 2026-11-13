@@ -1,7 +1,7 @@
 /* Kopia 1:1 z motion/stany/kod/stany.css — role barw ilustracji ruchomej i płótno animacji. */
 /* Animacje stanów Danaco Nexus — style wspólne. Wszystkie wartości z design-tokens/dist/tokens.css. */
 
-/* Role barw ilustracji ruchomej (księga marki, sekcja „Paleta ilustracji”), motyw ciemny i jasny. */
+/* Role barw ilustracji ruchomej (księga marki, rozdz. 6.5), motyw ciemny i jasny. */
 :root {
   --nr-linia: var(--color-neutral-300);
   --nr-wyrazna: var(--color-neutral-400);

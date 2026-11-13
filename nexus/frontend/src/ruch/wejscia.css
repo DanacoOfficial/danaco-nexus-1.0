@@ -1,6 +1,6 @@
 /* Przejścia widoków i zatrzymanie pętli ozdobnych strony produktu i portalu.
    Kaskadę wejścia prowadzi jedna klasa `.ui-ujawnij` z `ui/ruch.css` — tutaj jej nie ma.
-   Wytyczne: motion/MOTION_GUIDELINES.md, sekcje „Choreografia” i „Przejścia między widokami”. */
+   Wytyczne: motion/MOTION_GUIDELINES.md, rozdz. 5 (choreografia), 13 (przejścia widoków). */
 
 /* ── Przejście między widokami ───────────────────────────────────── */
 

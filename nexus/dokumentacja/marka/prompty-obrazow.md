@@ -20,7 +20,7 @@
 | **Odbiorcy** | projektant · autor treści strony produktu · wykonawca obrazów (Midjourney, SDXL, Flux, DALL·E) |
 | **Przeznaczenie** | Dokument daje gotowe, powtarzalne prompty do dziesięciu obrazów atmosferycznych marki wraz z parametrami i kryteriami przyjęcia. |
 | **Zakres** | Hero · Dashboard · OCR · AI Assistant · Knowledge Base · File Processing · Wspomnienia · Twórczość · Podróże i plany · Wieczór i rozrywka; różnice składni generatorów; wspólne przyrostki stylu; ocena próbek SDXL-Turbo. |
-| **Poza zakresem** | Zasady stylu ilustracji wektorowych i fotografii — Księga marki (poza tym repozytorium), sekcje „Styl ilustracji” i „Fotografia i obrazy”; układ strony produktu — zespół strony produktu. |
+| **Poza zakresem** | Zasady stylu ilustracji wektorowych i fotografii — Księga marki (poza tym repozytorium) rozdz. 6 i 7; układ strony produktu — zespół strony produktu. |
 | **Dokument nadrzędny** | Księga marki (poza tym repozytorium) |
 | **Dokumenty powiązane** | Księga marki, styl ilustracji (poza tym repozytorium) · plansza porównawcza próbek (`branding/ilustracje/sdxl/plansza-porownawcza.png`, poza tym repozytorium) |
 | **Źródła normatywne** | `design-tokens/colors.json` (wartości HEX) · `branding/etap-0/zespol-C/v3-personal-ai-os/README.md` (historia znaku) |
@@ -55,7 +55,7 @@
 
 Obraz atmosferyczny to rastrowy obraz nastroju na stronę produktu, do materiałów
 społecznościowych i na tło ekranów powitalnych. Nie objaśnia funkcji — od tego są
-ilustracje wektorowe pustych stanów (typ A w Księdze marki, sekcja „Styl ilustracji”, poza tym repozytorium).
+ilustracje wektorowe pustych stanów (typ A w Księdze marki, rozdz. 6, poza tym repozytorium).
 Obraz atmosferyczny (typ B) pokazuje **przestrzeń**, **światło** i **materię**: ciemne,
 spokojne wnętrze, jedno źródło światła w barwach Aurory, szkło i półprzezroczystość.
 
@@ -920,8 +920,8 @@ Przebieg generowania i oceny, od promptu do pliku w repozytorium:
 
 ```
 prompt SDXL ──► SDXL-Turbo 512 px ──► ocena na planszy ──┬──► użyteczna ──► Real-ESRGAN ×4 ──► WebP 2048 px
-   (sekcje tematów)  (A: 1107, B: 2214)                   ├──► warunkowo ──► kadrowanie, przyciemnienie w obróbce
-                                                         └──► odrzucona ──► wniosek do sekcji „Wnioski z próbek SDXL-Turbo”
+   (rozdz. 4–13)    (A: 1107, B: 2214)                   ├──► warunkowo ──► kadrowanie, przyciemnienie w obróbce
+                                                         └──► odrzucona ──► wniosek do rozdz. 2.2
 ```
 
 | Plik | Prompt | Runda | Ocena | Uzasadnienie |

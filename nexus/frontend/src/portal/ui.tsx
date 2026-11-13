@@ -190,7 +190,7 @@ export function Komunikat({ tekst, rodzaj = "info" }: { tekst: string; rodzaj?: 
     blad: "border-line-strong bg-danger-soft text-fg",
     sukces: "border-line-strong bg-success-soft text-fg",
   }[rodzaj];
-  // Znak odgrywa moment „sukces” albo „błąd” (motion/start/README.md, sekcja „Przekazanie dla frontendu”). Jest ozdobą —
+  // Znak odgrywa moment „sukces” albo „błąd” (motion/start/README.md, rozdz. 8). Jest ozdobą —
   // treść komunikatu niesie samo zdanie obok.
   const moment = { info: null, blad: "blad", sukces: "sukces" }[rodzaj] as MomentZnaku | null;
   return (

@@ -55,8 +55,7 @@ WLASCIWOSCI_KONTA = ["name", "domainId", "emailAddress", "usedDiskQuota", "quota
 #: Rodzaje błędów zapisu, które znaczą „taki obiekt już jest”.
 ISTNIEJE = frozenset({"primaryKeyViolation", "alreadyExists"})
 
-#: Uprawnienia odbierane skrzynce wstrzymanej
-#: (PLAN-USLUGI-POCZTY, sekcja „Cykl życia skrzynki a subskrypcja”): bez nadawania,
+#: Uprawnienia odbierane skrzynce wstrzymanej (PLAN-USLUGI-POCZTY rozdz. 4.6): bez nadawania,
 #: bez przyjmowania poczty i bez zmian treści — zostaje logowanie, odczyt i flagi, więc
 #: właściciel może przeczytać i wyeksportować korespondencję. Nazwy z dokumentacji Stalwarta
 #: (``ref/permissions``); nieznana nazwa odrzuca całą zmianę.

@@ -21,11 +21,11 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Odbiorcy** | projektant · deweloper warstwy klienckiej · zespół „Design System” · zespół „Produkt i UX” |
 | **Przeznaczenie** | Jedno źródło reguł ruchu Danaco Nexus; na jego podstawie warstwa kliencka implementuje przejścia, a projektanci oceniają makiety ruchome. |
-| **Zakres** | Charakter ruchu, krzywe i czasy z tokenów, choreografia, pasek boczny, przesyłanie plików, rozmowa i strumieniowanie, praca agenta (`AgentStatus`), wczytywanie, mikrointerakcje, animacja znaku, uruchomienia i logowania, przejścia między widokami, `prefers-reduced-motion`, wydajność, tabela przekazania; pakiet animacji stanów aplikacji: praca agenta według narzędzia, stany aplikacji, przejścia widoków z elementem współdzielonym (sekcje od „Praca agenta według narzędzia” do „Wzorce ruchu — pliki pakietu animacji stanów”), mapa miejsc w aplikacji (sekcja „Gdzie ruch siedzi w aplikacji”) |
+| **Zakres** | Charakter ruchu, krzywe i czasy z tokenów, choreografia, pasek boczny, przesyłanie plików, rozmowa i strumieniowanie, praca agenta (`AgentStatus`), wczytywanie, mikrointerakcje, animacja znaku, uruchomienia i logowania, przejścia między widokami, `prefers-reduced-motion`, wydajność, tabela przekazania; etap 1B: praca agenta według narzędzia, stany aplikacji, przejścia widoków z elementem współdzielonym (rozdz. 20–25), mapa miejsc w aplikacji (rozdz. 26) |
 | **Poza zakresem** | Wartości tokenów i ich budowanie — [Tokeny projektowe](../design-tokens/README.md); kolor, typografia i stany komponentów — [System projektowy](../design-system/DESIGN_SYSTEM.md); przepływy i maszyna stanów `AgentStatus` — [Architektura UX](../product/UX_ARCHITECTURE.md); geometria znaku — [Koncepcje logo](../logo/LOGO_CONCEPTS.md) |
-| **Dokument nadrzędny** | [System projektowy](../design-system/DESIGN_SYSTEM.md), sekcja „Ruch” |
+| **Dokument nadrzędny** | [System projektowy](../design-system/DESIGN_SYSTEM.md), rozdz. 14 „Ruch” |
 | **Dokumenty powiązane** | [Tokeny projektowe](../design-tokens/README.md) · [System projektowy](../design-system/DESIGN_SYSTEM.md) · [Architektura UX](../product/UX_ARCHITECTURE.md) · [Koncepcje logo](../logo/LOGO_CONCEPTS.md) |
-| **Prototypy odniesienia** | [plansza ruchu](plansza-ruchu.png) · [krzywe](przyklady/krzywe-easing.png) · nagrania w `motion/przyklady/` · źródła scen w `motion/podglad/` (sekcja „Wzorce ruchu — pliki”) · [animacje stanów](stany/README.md) i [galeria](stany/kod/galeria.html) (sekcje „Praca agenta według narzędzia”, „Stany aplikacji”, „Przejścia widoków — rozszerzenie”, „Tabela przekazania — animacje stanów”, „Ograniczenie ruchu — animacje stanów”, „Wzorce ruchu — pliki pakietu animacji stanów”) · [animacja znaku i startu](start/README.md) (sekcja „Znak i ekran startowy”) |
+| **Prototypy odniesienia** | [plansza ruchu](plansza-ruchu.png) · [krzywe](przyklady/krzywe-easing.png) · nagrania w `motion/przyklady/` · źródła scen w `motion/podglad/` (rozdz. 17) · [animacje stanów](stany/README.md) i [galeria](stany/kod/galeria.html) (rozdz. 20–25) · [animacja znaku i startu](start/README.md) (rozdz. 12) |
 | **Źródła normatywne** | `design-tokens/animation.json` · `design-tokens/layout.json` · `design-tokens/dist/tokens.css` · znak z `logo/svg/` (wersja finalna) · WCAG 2.2 (2.2.2, 2.3.1, 2.3.3) |
 | **Zasada nadrzędna** | Ruch tłumaczy zmianę stanu i nigdy nie opóźnia pracy; gdy animacja i szybkość działania stoją w sprzeczności, wygrywa szybkość. |
 
@@ -77,7 +77,7 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
     - [23.3 Stany](#233-stany)
     - [23.4 Przejścia widoków](#234-przejścia-widoków)
 24. [Ograniczenie ruchu — animacje stanów](#24-ograniczenie-ruchu--animacje-stanów)
-25. [Wzorce ruchu — pliki pakietu animacji stanów](#25-wzorce-ruchu--pliki-pakietu-animacji-stanów)
+25. [Wzorce ruchu — pliki etapu 1B](#25-wzorce-ruchu--pliki-etapu-1b)
 26. [Gdzie ruch siedzi w aplikacji](#26-gdzie-ruch-siedzi-w-aplikacji)
 
 ---
@@ -86,7 +86,7 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 
 Ruch w Danaco Nexus jest językiem zmiany stanu. Mówi użytkownikowi, skąd coś przyszło, dokąd
 poszło, co jest w toku i co się właśnie skończyło. Nie jest ozdobnikiem ani sposobem na
-„ożywienie” ekranu. Charakter marki — koncepcji „Przestrzeń” (Personal AI OS, zespół C, wybranej w zerowym etapie prac projektowych) — przekłada się na trzy cechy ruchu:
+„ożywienie” ekranu. Charakter marki C3 „Przestrzeń” przekłada się na trzy cechy ruchu:
 
 | Cecha | Znaczenie w ruchu | Tak | Nie |
 |---|---|---|---|
@@ -485,7 +485,7 @@ pozycji — ruch nie zatrzymuje się i nie szarpie.
 Wzorce: `przyklady/agent-status-zdjecie.mp4` (osobisty: „Odnawiam stare zdjęcie…” → „Rekonstruuję
 twarze…” → „Powiększam 4×…” → wynik z porównaniem przed/po), `przyklady/agent-status.mp4` (dokument:
 analiza, OCR, Real-ESRGAN) i `przyklady/agent-status-blad.mp4` (błąd w kroku trzecim). Maszyna stanów karty jest opisana w [Architekturze UX](../product/UX_ARCHITECTURE.md),
-sekcja „AgentStatus i stopniowanie autonomii”; ten rozdział ustala ruch przejść.
+rozdz. 5.6; ten rozdział ustala ruch przejść.
 
 ```
              ┌──────────┐  start   ┌──────────┐  krok ok  ┌──────────────┐
@@ -618,7 +618,7 @@ Wzorzec: `przyklady/mikrointerakcje.mp4` (pętla zamknięta 3,6 s, osiem komóre
 
 ## 12. Znak i ekran startowy
 
-> Rozdział zastępuje dotychczasową sekcję „Znak i ekran startowy” (intro znaku z pierwszego etapu prac projektowych marki, odrzucone przez właściciela).
+> Rozdział zastępuje dotychczasową sekcję „Znak i ekran startowy” (intro znaku z etapu 1, odrzucone przez właściciela).
 > Pełna specyfikacja, storyboardy klatka po klatce, kod referencyjny i rendery:
 > [Animacja znaku i startu](start/README.md).
 
@@ -838,7 +838,7 @@ w `motion/przyklady/` są ich zapisem klatka po klatce.
 | widok — wejście | `opacity`, `translate` | 0, 0 6px | 1, 0 | `--duration-slow` | `--easing-enter` | 70 ms |
 | widok — wyjście | `opacity` | 1 | 0 | `--duration-fast` | `--easing-exit` | 0 |
 
-Specyfikacja pomocnicza dla warstwy klienckiej (interfejsy TypeScript; implementacja poza pierwszym etapem prac projektowych marki):
+Specyfikacja pomocnicza dla warstwy klienckiej (interfejsy TypeScript; implementacja poza etapem 1):
 
 ```ts
 /** Nazwy tokenów czasu i krzywej — jedno źródło z design-tokens/animation.json. */
@@ -899,7 +899,7 @@ otwarty w przeglądarce odtwarza scenę w pętli; parametr `?t=ms` zatrzymuje j�
 Kursor strzałki i wskazanie klawiszy w nagraniach są elementami demonstracyjnymi, nie częścią
 interfejsu. Zdjęcie ślubne w wariancie osobistym (`podglad/zasoby/zdjecie-po.jpg`) wygenerował
 SDXL-Turbo; wersję „przed” uzyskano z niego postarzeniem w ImageMagick (sepia, szum, rysy,
-rozmycie). Para przed/po ilustruje ruch porównania, nie wynik GFPGAN ani Real-ESRGAN. Wersja 3D intro znaku (Blender) nie powstała w pierwszym etapie prac projektowych marki — sekcja „Braki w tokenach i sprawy otwarte”.
+rozmycie). Para przed/po ilustruje ruch porównania, nie wynik GFPGAN ani Real-ESRGAN. Wersja 3D intro znaku (Blender) nie powstała w etapie 1 — sekcja „Braki w tokenach i sprawy otwarte”.
 
 ---
 
@@ -916,10 +916,10 @@ Braki zgłoszone w pierwszej wersji dokumentu zespół „Design System” zamkn
 | brak zwłoki dymka podpowiedzi | `--delay-tooltip` 500 ms, `--delay-tooltip-skip` 300 ms (nie `--duration-slow`) | zamknięte |
 | brak progów gestu | `--gesture-drawer-distance` 0,4, `--gesture-drawer-velocity` 500 px/s | zamknięte |
 | `emphasized` z przebiegiem 0,65% | `cubic-bezier(0.2, 0, 0, 1.25)`, przebieg ok. 3,3%; tylko znak, dymek powiadomienia, elementy pracy AI | zamknięte |
-| wejście wiadomości: `slow` + `emphasized` czy `base` + `enter` | `base` + `enter`, zgodnie z [Architekturą UX](../product/UX_ARCHITECTURE.md), sekcja „Ruch”; `slow` — zmiana widoku i ekran powitalny | zamknięte |
+| wejście wiadomości: `slow` + `emphasized` czy `base` + `enter` | `base` + `enter`, zgodnie z [Architekturą UX](../product/UX_ARCHITECTURE.md) rozdz. 8.4; `slow` — zmiana widoku i ekran powitalny | zamknięte |
 | czas pokazu dymka powiadomienia i stanu „Skopiowano” | `--delay-toast` 5000 ms, `--delay-toast-long` 8000 ms, `--delay-copied` 2000 ms | zamknięte |
 | skala oddechu znaku (1–1,12 w intro, 1–1,14 na ekranie startowym) poza `--scale-dot-min` | wyjątek materiału marki — do potwierdzenia przez zespół „Design System” | otwarte |
-| wersja 3D intro znaku | nie wykonano (opcjonalna; serwer bez GPU); drugi etap prac projektowych marki, po zatwierdzeniu intro 2D | otwarte |
+| wersja 3D intro znaku | nie wykonano (opcjonalna; serwer bez GPU); etap 2, po zatwierdzeniu intro 2D | otwarte |
 | rozdzielczość nagrania ekranu startowego | 786 × 1704 (2×), bo 1179 px (3×) jest nieparzyste dla H.264; przy potrzebie 3× — dopełnienie do 1180 px | otwarte |
 
 ---
@@ -942,7 +942,7 @@ Braki zgłoszone w pierwszej wersji dokumentu zespół „Design System” zamkn
 
 ## 20. Praca agenta według narzędzia
 
-Pakiet animacji stanów aplikacji: [Animacje stanów aplikacji](stany/README.md), kod `motion/stany/kod/narzedzia.js`,
+Pakiet etapu 1B: [Animacje stanów aplikacji](stany/README.md), kod `motion/stany/kod/narzedzia.js`,
 nagrania `motion/stany/wideo/<id>.mp4`, plansze 01–02. Rozdział uzupełnia sekcje „Praca agenta — AgentStatus” i „Wczytywanie”:
 wskaźnik pracy (oddychający punkt) zostaje wskaźnikiem ogólnym („Myślę…”, „Planuję kolejne
 kroki…”), a gdy krok ma narzędzie, głowa `AgentStatus` pokazuje mikroanimację tego narzędzia.
@@ -974,7 +974,7 @@ tego samego zegara; wersja duża znika, gdy przychodzi wynik (sekcja „Praca ag
 | plan wycieczki | `wycieczka` | postoje opadają, trasa rysuje się od postoju do postoju | jak wyżej |
 | automatyzacja | `automatyzacja` | łańcuch kroków, punkt wraca na początek pod łukiem; bez kół zębatych | jak wyżej |
 
-`*` — czynność bez narzędzia w produkcie (księga marki, sekcja „Słownik statusów agenta”); animacji nie pokazuje
+`*` — czynność bez narzędzia w produkcie (księga marki, rozdz. 3.6); animacji nie pokazuje
 się w materiałach promocyjnych jako funkcji dostępnej dziś.
 
 | Zasada | Tak | Nie |
@@ -1212,7 +1212,7 @@ krycia w `--duration-fast`. Pętle nie startują; tekst statusu, procent i komun
 
 ---
 
-## 25. Wzorce ruchu — pliki pakietu animacji stanów
+## 25. Wzorce ruchu — pliki etapu 1B
 
 | Wzorzec | Źródło | Nagranie i plansza |
 |---|---|---|

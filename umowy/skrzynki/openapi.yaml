@@ -9,22 +9,22 @@ info:
     sterowania Nexus Mail: `POST /v1/service/accounts/{sub}/mailbox` (operacja `zalozSkrzynkeKonta` niżej; Home ją woła). Adres skrzynki to
     jednocześnie login konta Nexus Home i konto przeglądarki Nexus One. **Nexus nie zakłada skrzynek** (moduł `backend/nexus/skrzynki` i trasy
     `/api/poczta/skrzynki` są wycofywane), a **Account Center i aplikacje Nexus Mail ich nie zakładają** (rejestracja z aplikacji Nexus Mail to ta sama
-    rejestracja w Home). Poczta nie ma limitów wysyłania, odbierania ani korzystania ze skrzynki, także w planie bezpłatnym (decyzja o poczcie bez limitów): Nexus Mail nie
-    ustawia dla skrzynki osobistej limitu miejsca zależnego od planu, a lista `nowe-skrzynki` nie obniża limitów wysyłki. Usunięcie konta (decyzja o natychmiastowym usunięciu konta) kończy
+    rejestracja w Home). Poczta nie ma limitów wysyłania, odbierania ani korzystania ze skrzynki, także w planie bezpłatnym (decyzja 37): Nexus Mail nie
+    ustawia dla skrzynki osobistej limitu miejsca zależnego od planu, a lista `nowe-skrzynki` nie obniża limitów wysyłki. Usunięcie konta (decyzja 35) kończy
     się natychmiastowym usunięciem skrzynki ze wszystkimi wiadomościami przez zdarzenie `konto_usuniete` (umowa `konta/`, webhook `zdarzeniaKonta`).
-    **Blokada prawna wygrywa z usunięciem konta:** reszta konta jest usuwana od razu, a zostaje wyłącznie skrzynka pod blokadą prawną; odbiornik odpowiada wtedy 409 `legal-hold`,
-    a Home ponawia zdarzenie (odpowiedź ponawialna), aż blokada zostanie zdjęta. **Adres usuniętej skrzynki jest zarezerwowany na 365 dni (decyzja o rezerwacji adresu usuniętego konta)**, po czym wraca do puli.
+    **Blokada prawna wygrywa (decyzja 43):** reszta konta jest usuwana od razu, a zostaje wyłącznie skrzynka pod blokadą prawną; odbiornik odpowiada wtedy 409 `legal-hold`,
+    a Home ponawia zdarzenie (odpowiedź ponawialna), aż blokada zostanie zdjęta. **Adres usuniętej skrzynki jest zarezerwowany na 365 dni (decyzja 44)**, po czym wraca do puli.
     Trasy usługowe (wszystkie po pętli zwrotnej, klucz usługi Home, serwer Caddy ich nie wystawia): `POST /v1/service/accounts/{sub}/mailbox`,
     `DELETE /v1/service/accounts/{sub}` i `GET /v1/service/addresses/{nazwa}`.
 
     ## Stan obecny na Stalwarcie (do wycofania w części Nexusa)
-    Do czasu wydań zgodnych z decyzjami o rejestracji konta zaczynającej się w Nexus Home skrzynki w domenie `nexus.mail.pl` zakładają dwie aplikacje, każda z własną rejestracją,
+    Do czasu wydań zgodnych z decyzjami 33 i 34 skrzynki w domenie `nexus.mail.pl` zakładają dwie aplikacje, każda z własną rejestracją,
     własnymi regułami i własnym uzgodnieniem, na tym samym serwerze poczty Stalwart (jednostka `danaco-mail-server`, API zarządzania wyłącznie
     na `127.0.0.1:8080`):
 
-    1. **Nexus** (moduł `backend/nexus/skrzynki`, trasy `/api/poczta/skrzynki`) - skrzynka jako część planu konta Nexus Home; wycofywany (decyzja o rejestracji tylko przez Nexus Home).
+    1. **Nexus** (moduł `backend/nexus/skrzynki`, trasy `/api/poczta/skrzynki`) - skrzynka jako część planu konta Nexus Home; wycofywany (decyzja 34).
     2. **Nexus Mail** (płaszczyzna sterowania `serwer/apps/control-plane`, `v1/me/mailboxes`) - skrzynka w domenach samoobsługowych
-       (`SELF_SERVICE_DOMAINS=nexus.mail.pl`), niezależnie od planu; po decyzji o rejestracji tylko przez Nexus Home zakłada skrzynki wyłącznie na żądanie Home (trasa usługowa), a nie osoba w Account Center.
+       (`SELF_SERVICE_DOMAINS=nexus.mail.pl`), niezależnie od planu; po decyzji 34 zakłada skrzynki wyłącznie na żądanie Home (trasa usługowa), a nie osoba w Account Center.
 
     Operacje JMAP na Stalwarcie poniżej pozostają prawdziwe dla Nexus Mail jako jedynego klienta zarządzania po wycofaniu modułu Nexusa; kolumna
     „Nexus” w tabelach opisuje stan do chwili wycofania.
@@ -50,14 +50,14 @@ info:
     ## Co robi każda ze stron
     | Zagadnienie | Nexus | Nexus Mail (Account Center) |
     |---|---|---|
-    | Kto może założyć | konto, którego `Limity.skrzynki` z Home jest dodatnie, oraz konto otwarte kontrolą `NEXUS_SKRZYNKI_KONTA` (pusta - nikt, adresy lub identyfikatory - wskazane konta, `*` - każde); katalog planów Home podaje `skrzynki: 1` także dla planu `free`, więc wymóg „tylko plan płatny” z komentarzy kodu nie wynika z samych limitów | wyłącznie Nexus Home na żądanie rejestracji konta (trasa usługowa); bez limitu liczby skrzynek na osobę i bez wymogu planu (decyzja o poczcie bez limitów) |
+    | Kto może założyć | konto, którego `Limity.skrzynki` z Home jest dodatnie, oraz konto otwarte kontrolą `NEXUS_SKRZYNKI_KONTA` (pusta - nikt, adresy lub identyfikatory - wskazane konta, `*` - każde); katalog planów Home podaje `skrzynki: 1` także dla planu `free`, więc wymóg „tylko plan płatny” z komentarzy kodu nie wynika z samych limitów | wyłącznie Nexus Home na żądanie rejestracji konta (trasa usługowa); bez limitu liczby skrzynek na osobę i bez wymogu planu (decyzja 37: poczta bez limitów) |
     | Domena | `nexus.mail.pl` (`NEXUS_SKRZYNKI_DOMENA`) | domeny z `SELF_SERVICE_DOMAINS` (produkcja i przedsionek: `nexus.mail.pl`) oraz własne domeny osoby |
     | Nazwa (część przed `@`) | 3-30 znaków `[a-z0-9.-]`, początek i koniec literą lub cyfrą, bez dwóch kropek pod rząd, nazwy z RFC 2142 i technicznych oraz każda z członem „nexus” lub „danaco” zastrzeżone | 3-40 znaków `[a-z0-9._-]`, własny zestaw nazw zastrzeżonych (`address-policy.ts`), kontrola łudząco podobnych nazw |
     | Rejestr nazw | tabele Nexusa (skrzynki, nagrobki adresów) | tabele płaszczyzny sterowania (adres wraca do puli po `ADDRESS_GRACE_DAYS`, domyślnie 365) |
-    | Limit miejsca | cała przestrzeń planu (`przestrzen_mb`), współdzielona z plikami konta | bez limitu miejsca zależnego od planu (decyzja o poczcie bez limitów); skrzynka nie ma limitu poczty |
+    | Limit miejsca | cała przestrzeń planu (`przestrzen_mb`), współdzielona z plikami konta | bez limitu miejsca zależnego od planu (decyzja 37); skrzynka nie ma limitu poczty |
     | Wstrzymanie | brak uprawnienia z planu: odebrane nadawanie, przyjmowanie i zmiany treści (lista `UPRAWNIENIA_WSTRZYMANEJ`), po 30 dniach eksport do plików konta i skasowanie | `suspended` / `legalHold` ustawiane przez administratora, kasowanie po usunięciu konta Home (zadanie `sync-accounts`) |
     | Uzgodnienie | raz na dobę ze stanem planu w Home i z serwerem poczty (tylko skrzynki w tabelach Nexusa) | zadanie `sync-accounts` co `ACCOUNT_SYNC_INTERVAL_HOURS` (tylko skrzynki w tabelach płaszczyzny sterowania) |
-    | Niski próg wysyłki nowych adresów | lista Stalwarta `nowe-skrzynki` (`NEXUS_SKRZYNKI_LISTA_NOWYCH`) przez `NEXUS_SKRZYNKI_NOWE_GODZIN` (72) | brak: Nexus Mail nie obniża limitów wysyłki nowych adresów (decyzja o poczcie bez limitów), plan hosta nie ma już ustawienia listy nowych kont |
+    | Niski próg wysyłki nowych adresów | lista Stalwarta `nowe-skrzynki` (`NEXUS_SKRZYNKI_LISTA_NOWYCH`) przez `NEXUS_SKRZYNKI_NOWE_GODZIN` (72) | brak: Nexus Mail nie obniża limitów wysyłki nowych adresów (decyzja 37), plan hosta nie ma już ustawienia listy nowych kont |
 
     Żadna ze stron nie widzi skrzynek drugiej: uzgodnienia przechodzą wyłącznie po własnych rekordach, a o kolizji nazwy dowiaduje się dopiero Stalwart
     (błąd zapisu `primaryKeyViolation` albo `alreadyExists`, odwzorowany na 409). Wspólne są: domena, serwer poczty, lista `nowe-skrzynki`
@@ -66,7 +66,7 @@ info:
     ## Znane rozbieżności stanu obecnego
     - Dwa niezależne rejestry nazw o różnych regułach długości, znaków i nazw zastrzeżonych; ta sama nazwa może być dopuszczona w jednej aplikacji, a odrzucona w drugiej.
     - Dwa różne limity miejsca na tej samej skrzynce w zależności od tego, kto ją założył.
-    - Plan wpływa na skrzynki tylko w Nexusie (liczba wynika z limitów Home); Nexus Mail nie ma limitu liczby skrzynek ani miejsca zależnego od planu (decyzja o poczcie bez limitów).
+    - Plan wpływa na skrzynki tylko w Nexusie (liczba wynika z limitów Home); Nexus Mail nie ma limitu liczby skrzynek ani miejsca zależnego od planu (decyzja 37).
     - Lista `nowe-skrzynki` jest po stronie Nexusa (72 h); Nexus Mail jej nie używa, więc po wycofaniu modułu Nexusa lista przestaje być potrzebna.
   license:
     name: Własność Danaco Group
@@ -94,7 +94,7 @@ paths:
         rejestr adresów). Wywołanie jest idempotentne po `sub`: powtórzenie z tą samą nazwą zwraca istniejącą skrzynkę (200), z inną nazwą daje 409
         `konto_ma_skrzynke`. Skrzynka powstaje bez limitu miejsca zależnego od planu i bez obniżonych limitów wysyłki. Trasy nie wystawia serwer Caddy (to wywołanie
         po pętli zwrotnej); wymaga klucza usługi Home. Skrzynka znika wraz z kontem przez zdarzenie `konto_usuniete` (umowa `konta/`).
-        Adres usuniętej skrzynki jest zarezerwowany na 365 dni (decyzja o rezerwacji adresu usuniętego konta, `ADDRESS_GRACE_DAYS`), więc ta sama nazwa daje w tym czasie 409 `adres_zajety`.
+        Adres usuniętej skrzynki jest zarezerwowany na 365 dni (decyzja 44, `ADDRESS_GRACE_DAYS`), więc ta sama nazwa daje w tym czasie 409 `adres_zajety`.
       x-stan: zaimplementowane
       x-klienci: [nexus-home]
       tags: [usluga]
@@ -132,9 +132,9 @@ paths:
         Decyzje 35, 43, 44. Ten sam kod usuwa dane konta, gdy Home nie zapisał konta po założeniu skrzynki (wycofanie rejestracji) i gdy przychodzi zdarzenie
         `konto_usuniete` (odbiornik `POST /wewnetrzne/zdarzenia-konta` w umowie `konta/`): skrzynkę ze wszystkimi wiadomościami, kolejkę wysyłki, listy,
         klucze, konta zewnętrzne, wpisy dziennika audytowego. Wywołanie jest idempotentne: konto bez danych też daje 204.
-        **Blokada prawna wygrywa z usunięciem konta:** gdy którakolwiek skrzynka konta jest pod blokadą prawną, reszta konta jest usuwana, zostaje wyłącznie ta skrzynka, a odpowiedź to 409 `legal-hold`.
+        **Blokada prawna wygrywa (decyzja 43):** gdy którakolwiek skrzynka konta jest pod blokadą prawną, reszta konta jest usuwana, zostaje wyłącznie ta skrzynka, a odpowiedź to 409 `legal-hold`.
         Dla zdarzenia `konto_usuniete` jest to odpowiedź ponawialna: Home ponawia (1, 10, 60 minut, potem co godzinę), a skrzynka (jedyne, co zostało z konta) zostaje do zdjęcia blokady.
-        Adres usuniętej skrzynki jest zarezerwowany na 365 dni (decyzja o rezerwacji adresu usuniętego konta), po czym wraca do puli.
+        Adres usuniętej skrzynki jest zarezerwowany na 365 dni (decyzja 44), po czym wraca do puli.
       x-stan: zaimplementowane
       x-klienci: [nexus-home]
       tags: [usluga]

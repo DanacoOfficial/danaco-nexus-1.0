@@ -25,7 +25,7 @@ dostawcy) — to podaje panel dostawcy przy danych serwera.
 |---|---|---|
 | Aplikacja: strona produktu (`frontend/src/landing/tresc.ts`), główna strona portalu (`portal/strony/Glowna.tsx`), materiały portalu (`dokumentacja/portal/tresci-*`) | „Serwer stoi w Unii Europejskiej” (commit 8a73cc3, decyzja właściciela z 28.09.2026) | zgodne z dowodami |
 | Repozytorium aplikacji | `git grep -i -c 'serwer[a-z]* w Polsce'` → 0 | hasła „Serwer w Polsce” w aplikacji już nie ma |
-| Polityka prywatności | miejsca serwera nie podaje; sekcja „Przekazanie poza Europejski Obszar Gospodarczy” dotyczy dostawców spoza EOG | serwer do nich nie należy — bez zmian |
+| Polityka prywatności | miejsca serwera nie podaje; rozdz. 7 dotyczy dostawców spoza EOG | serwer do nich nie należy — bez zmian |
 | Umowa powierzenia z dostawcą serwera ([DPA.md](DPA.md)) | przekazania poza EOG nie ma | wiersz uzupełniony; dostawcą serwera jest OVH, a jego standardową umowę powierzenia użytkownik przyjmuje polem wyboru przy zakładaniu konta w Nexus Home |
 
 ## 3. Do potwierdzenia przez właściciela

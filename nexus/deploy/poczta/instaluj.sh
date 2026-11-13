@@ -66,7 +66,7 @@ WWW=/var/www
 WITRYNY=/etc/caddy/witryny
 USLUGA_CADDY=danaco-caddy
 CADDY_BIN=/danaco-nexus/danaco-services/caddy/caddy
-# Jednostki systemd poczty z tego katalogu (krok „Jednostki systemd, skrypt kopii certyfikatu i sprzątanie dzienników”).
+# Jednostki systemd poczty z tego katalogu (krok 3).
 JEDNOSTKI_POCZTY="danaco-mail-server.service danaco-mail-cert.path danaco-mail-cert.service"
 JEDNOSTKI_POCZTY+=" danaco-mail-cert.timer"
 JEDNOSTKI_POCZTY+=" danaco-mail-logs-cleanup.service danaco-mail-logs-cleanup.timer"

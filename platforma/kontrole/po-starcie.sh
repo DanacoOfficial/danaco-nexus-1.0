@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sprawdzenie serwera po zimnym starcie albo restarcie usług (zadanie „zależność aplikacji od Valkey, lista kontrolna i sprawdzenie po zimnym starcie”): montowanie /danaco-nexus, cel
+# Sprawdzenie serwera po zimnym starcie albo restarcie usług (Z55): montowanie /danaco-nexus, cel
 # danaco-nexus.target i jego usługi, serwer Caddy, poczta z certyfikatem, chmura, aplikacja i przedsionek.
 # Tylko odczyt. Jako root (kontrola certyfikatu poczty czyta magazyn Caddy):
 #
@@ -63,7 +63,7 @@ przebieg() {
 		/usr/local/sbin/danaco-mail-cert --check >/dev/null 2>&1 || kod=$?
 		case $kod in
 			0) ;;
-			2) blad "poczta: zainstalowany danaco-mail-cert nie zna --check (deploy/poczta/instaluj.sh, zadanie „certyfikat poczty — zapasowy wystawca, timer dobowy i kontrola portów po każdej kopii”)" ;;
+			2) blad "poczta: zainstalowany danaco-mail-cert nie zna --check (deploy/poczta/instaluj.sh, Z77)" ;;
 			*) blad "poczta: danaco-mail-cert --check (porty 25/465/587/993 albo termin certyfikatu)" ;;
 		esac
 	fi

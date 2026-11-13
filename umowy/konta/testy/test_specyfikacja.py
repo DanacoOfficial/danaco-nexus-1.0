@@ -146,7 +146,7 @@ def test_propozycje_rejestracji_i_zdarzen_zmienia_sie_w_zaimplementowane_razem_z
 
 
 def test_dostep_niesie_powierzenie_a_stan_rejestracji_tresc_zgody(specyfikacja: dict[str, Any]) -> None:
-    """Umowy powierzenia: `powierzenie` w dostępie, `zgoda_rejestracji` w stanie rejestracji."""
+    """Umowy powierzenia (decyzja 73): `powierzenie` w dostępie, `zgoda_rejestracji` w stanie rejestracji."""
     dostep = specyfikacja["components"]["schemas"]["Dostep"]
     assert "powierzenie" in dostep["required"]
     wariant = dostep["properties"]["powierzenie"]["oneOf"][0]

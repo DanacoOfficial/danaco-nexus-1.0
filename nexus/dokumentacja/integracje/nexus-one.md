@@ -371,7 +371,7 @@ tylko źródło rozmowy (`zrodlo`, np. przeglądarka albo poczta), które służ
 rozdzielania pamięci. Inny użytkownik nie widzi cudzych rozmów (404). Osobnej pamięci modelu per klient nie ma i nie wolno
 jej dodawać; trwała pamięć asystenta, gdyby powstała, będzie per konto. Test: `backend/tests/test_wspolna_przestrzen_asystenta.py`.
 
-Zgłoszenie dla wykonawcy platformy i umów (rola z planu domknięcia audytu; umowa asystenta): umowa `/v1/assistant/*` powinna wprost stwierdzać wspólną pamięć i kontekst per `sub`
+Zgłoszenie dla W7 (umowa asystenta): umowa `/v1/assistant/*` powinna wprost stwierdzać wspólną pamięć i kontekst per `sub`
 konta Home dla wszystkich klientów (Nexus, Nexus One, Nexus Mail), rozróżnienie źródła rozmowy polem `zrodlo` oraz
 izolację między użytkownikami.
 

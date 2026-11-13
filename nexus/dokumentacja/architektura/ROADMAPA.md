@@ -118,7 +118,7 @@ testów przewidziane przez właściciela.
 | 7 | wdrożenie kroczące | w kodzie: `deploy/wdrozenie-kroczace.sh` (skrypt i opis, nie uruchamiany na serwerze) |
 | 7 | wersje minimalne klientów, aktualizacja Desktop, push Androida | w kodzie: `klienci.py`, `desktop/src/aktualizacje.js` (po podpisanym wydaniu), UnifiedPush w aplikacji Android |
 | — | testy instrumentowane Androida, kontrakt zdarzeń SSE | w kodzie: `android/…/androidTest`, `narzedzia/zdarzenia-sse` |
-| — | uzgodnienia z 12.10.2026: Nexus nie zakłada skrzynek, zdarzenia Home „konto usunięte” i „dane ponad plan”, usunięcie wpisów audytu konta | w kodzie: `api/modules/konta_wewnetrzne.py`, `usuwanie_konta.py`, `audyt.usun_wpisy_konta`, rewizje `0008` i `0009`; opis w `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; nadawca zdarzeń w Home — zakres wykonawcy Nexus Home (rola z planu domknięcia audytu: całe repozytorium nexus-home) |
+| — | uzgodnienia z 12.10.2026: Nexus nie zakłada skrzynek, zdarzenia Home „konto usunięte” i „dane ponad plan”, usunięcie wpisów audytu konta | w kodzie: `api/modules/konta_wewnetrzne.py`, `usuwanie_konta.py`, `audyt.usun_wpisy_konta`, rewizje `0008` i `0009`; opis w `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; nadawca zdarzeń w Home — zakres W6 |
 | — | uzgodnienia z 12.10.2026: poczta bez limitów zależnych od planu i stażu, godziny dostępu dziecka w Nexus One, bez szyfrowania dysku serwera, izolacja narzędzi włączona domyślnie | w kodzie: `skrzynki/uzgodnienie.py`, `rodziny_organizacje/rodziny.py` (`godziny_dostepu`, rewizja `0010`), `kontrole/izolacja_narzedzi.py`, `tools/base.py`; opis w `dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md` |
 
 ---
@@ -358,13 +358,13 @@ z kontem, a wyzwalacz „tylko dopisywanie” dopuszcza to wyłącznie przez kon
 
 | Ryzyko | Skutek | Przeciwdziałanie |
 |---|---|---|
-| Cicha utrata kontekstu sesji CLI przy wielu procesach roboczych | pogorszenie jakości odpowiedzi bez żadnego błędu | metryka z kryterium 3.4 **przed** etapem „Skalowanie poziome na jednej maszynie”; pule sesji w etapie „Praca wielomaszynowa” |
+| Cicha utrata kontekstu sesji CLI przy wielu procesach roboczych | pogorszenie jakości odpowiedzi bez żadnego błędu | metryka z kryterium 3.4 **przed** etapem 4; pule sesji w etapie 7 |
 | Limit subskrypcji konta Claude | skalowanie nie przekłada się na przepustowość | planowanie zdolności od limitu, nie od rdzeni; alarm przy 90% (`backend/nexus/agent/runner.py`) |
 | Migracja plików do magazynu obiektowego | ryzyko utraty przy błędzie | pliki zostają na dysku do końca migracji, weryfikacja SHA-256 każdego pliku, przełączenie konfiguracją z możliwością powrotu |
 | Migracje schematu na żywej bazie | przerwa albo niezgodność wersji | wzorzec „rozszerz–przenieś–zawęź”, ćwiczenie na środowisku próbnym |
 | Zakresy kluczy urządzeń | zablokowanie działającego klienta | wprowadzenie w trybie ostrzegawczym (wpis w audycie bez odrzucenia), dopiero potem egzekwowanie |
 | Rozrost zakresu etapu | etap nigdy się nie kończy | jedno zdanie celu na etap; nowe pomysły trafiają do [Backlogu](BACKLOG.md), nie do trwającego etapu |
-| Praca równoległa z rozwojem funkcji | konflikt zmian | etapy „Fundament jakości i migracje”, „Odzyskanie stanu z pamięci procesu” i „Obserwowalność” nie zmieniają kontraktu API, więc mogą iść równolegle ze strumieniami funkcjonalnymi |
+| Praca równoległa z rozwojem funkcji | konflikt zmian | etapy 1–3 nie zmieniają kontraktu API, więc mogą iść równolegle ze strumieniami funkcjonalnymi |
 
 Sposób prowadzenia:
 

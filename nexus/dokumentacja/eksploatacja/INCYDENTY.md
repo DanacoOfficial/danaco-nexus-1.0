@@ -30,7 +30,7 @@ Zasady rozstrzygania:
   w `CHANGELOG.md` podaje, że w bazie produkcyjnej żaden agent klienta nie wywołał narzędzi chmury ani bazy wiedzy.
 - Gdy Danaco przetwarza dane **w imieniu** użytkownika (dane osób trzecich w jego materiałach, skrzynki
   @nexus.mail.pl po uruchomieniu), naruszenie tych danych zgłaszamy **użytkownikowi** jako administratorowi, bez
-  zbędnej zwłoki (art. 33 ust. 2 RODO; regulamin, sekcja „Skrzynka pocztowa @nexus.mail.pl”, punkt 7).
+  zbędnej zwłoki (art. 33 ust. 2 RODO; regulamin rozdz. 9 pkt 7).
 
 ## 2. Role — czeka na decyzję właściciela
 

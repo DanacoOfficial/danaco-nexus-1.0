@@ -67,7 +67,7 @@ nexus_sekrety_etapu() {
 }
 
 # Plik środowiska etapu $1 w jego katalogu sekretów: w układzie projektu production.env i staging.env
-# (nazwy z /etc/danaco/secrets po zmianie nazw kont, jednostek i ścieżek sekretów), w poprzednim układzie produkcja.env i przedsionek.env.
+# (nazwy z /etc/danaco/secrets po zmianie nazw P10), w poprzednim układzie produkcja.env i przedsionek.env.
 nexus_env_etapu() {
     local nazwa="$1"
     if [ "$NEXUS_UKLAD_PROJEKTU" = 1 ]; then

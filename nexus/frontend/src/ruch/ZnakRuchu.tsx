@@ -4,7 +4,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
-/** Momenty znaku odpowiadające stanom aplikacji (motion/start/README.md, sekcja „Przekazanie dla frontendu”). */
+/** Momenty znaku odpowiadające stanom aplikacji (motion/start/README.md, rozdz. 8). */
 export type MomentZnaku =
   | "spoczynek"
   | "uruchomienie"

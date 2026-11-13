@@ -1,4 +1,4 @@
-# Poczta Nexusa — nazwy obsługiwane przez Caddy na ns341156 (plan przeprowadzki: etap `w3a` z rekordem A `mail`, Załączniki B i C).
+# Poczta Nexusa — nazwy obsługiwane przez Caddy na ns341156 (plan przeprowadzki: W3a, Załączniki B i C).
 #   mail.danaco-nexus.pl              → 404; witryna istnieje po to, żeby Caddy zdobywał i odnawiał
 #                                       certyfikat, który danaco-mail-cert kopiuje dla Stalwarta
 #   mta-sts.<domena>                  → polityka MTA-STS /.well-known/mta-sts.txt
@@ -7,7 +7,7 @@
 # <domena> = danaco-nexus.pl i nexus.mail.pl. Pliki statyczne: deploy/poczta/www/<katalog>/,
 # kopiowane przez deploy/poczta/instaluj.sh do /var/www/<katalog>/.
 # Instalacja: skopiować do /etc/caddy/witryny/ i przeładować Caddy hosta.
-# Rekordy A mta-sts. i autoconfig. powstają dopiero w etapie przełączenia MX (razem z MX) — do tego czasu Caddy nie
+# Rekordy A mta-sts. i autoconfig. powstają dopiero w W5 (razem z MX) — do tego czasu Caddy nie
 # zdobędzie dla nich certyfikatu i ponawia próby (wpisy w dzienniku; pozostałe witryny działają).
 # Stalwart nie ma nasłuchu HTTPS: jego WebUI i JMAP nie są tu wystawione.
 

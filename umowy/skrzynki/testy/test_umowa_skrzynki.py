@@ -1,8 +1,7 @@
 """Umowa skrzynek: trasa usługowa Nexus Mail wołana przez Home oraz stan obecny na serwerze Stalwart.
 
-Strony umowy sprawdzamy w ich źródłach: Nexus (``backend/nexus/skrzynki``, do wycofania decyzją
-o rejestracji tylko przez Nexus Home) i Nexus Mail (płaszczyzna sterowania, pakiet ``stalwart-client``
-oraz konfiguracja etapu). Katalogi komponentów:
+Strony umowy sprawdzamy w ich źródłach: Nexus (``backend/nexus/skrzynki``, do wycofania decyzją 34) i Nexus
+Mail (płaszczyzna sterowania, pakiet ``stalwart-client`` oraz konfiguracja etapu). Katalogi komponentów:
 ``NEXUS_KOD`` i ``NEXUS_MAIL_KOD`` (opcjonalne nadpisania); domyślnie ``nexus/`` i ``nexus-mail/`` z korzenia
 monorepo. Testy strony Nexusa pomijają się, gdy moduł skrzynek został usunięty. Testy czytają źródła, nie
 uruchamiają aplikacji.
@@ -25,15 +24,11 @@ KORZEN = Path(__file__).resolve().parents[3]
 NEXUS = Path(os.environ.get("NEXUS_KOD", KORZEN / "nexus")) / "backend/nexus/skrzynki"
 MAIL = Path(os.environ.get("NEXUS_MAIL_KOD", KORZEN / "nexus-mail"))
 METODY = ("get", "post", "put", "patch", "delete")
-#: Moduł skrzynek Nexusa znika z repozytorium Nexusa (decyzje o rejestracji zaczynającej się w Nexus Home);
-#: testy jego strony działają, dopóki
+#: Moduł skrzynek Nexusa znika z repozytorium Nexusa (decyzje 33, 34); testy jego strony działają, dopóki
 #: jest w pełni (rejestr nazw `adresy.py` to ostatni plik, który zniknie razem z regułami nazw Nexusa).
 BEZ_MODULU_NEXUSA = pytest.mark.skipif(
     not (NEXUS / "adresy.py").is_file(),
-    reason=(
-        "moduł skrzynek Nexusa wycofany decyzją o rejestracji tylko przez Nexus Home "
-        "(skrzynki zakłada Home przez Nexus Mail)"
-    ),
+    reason="moduł skrzynek Nexusa wycofany decyzją 34 (skrzynki zakłada Home przez Nexus Mail)",
 )
 
 
@@ -139,10 +134,7 @@ def test_warunek_zalozenia_skrzynki_w_nexusie_wynika_z_limitow_planu() -> None:
 def test_mail_nie_zalezy_od_planu_przy_zakladaniu_skrzynek() -> None:
     usluga = _zrodlo(MAIL / "serwer/apps/control-plane/src/mailboxes/mailboxes.service.ts")
     if "async createForSelf" not in usluga:
-        pytest.skip(
-            "zakładanie skrzynek przez osobę wycofane decyzją o rejestracji tylko przez Nexus Home "
-            "(zakłada je Home trasą usługową)"
-        )
+        pytest.skip("zakładanie skrzynek przez osobę wycofane decyzją 34 (zakłada je Home trasą usługową)")
     fragment = usluga[usluga.index("async createForSelf") : usluga.index("async setQuota")]
     assert "plan" not in fragment.lower()
     assert "SELF_SERVICE_MAX_MAILBOXES" in fragment
@@ -158,7 +150,7 @@ def test_trasa_uslugowa_skrzynki_konta_jest_opisana_zgodnie_z_decyzjami_33_34_37
     zadanie = specyfikacja["components"]["schemas"]["ZadanieSkrzynkiKonta"]
     assert "domena" not in zadanie["properties"], "domena to zawsze nexus.mail.pl, nie parametr"
     assert zadanie["required"] == ["nazwa"]
-    # Brak limitów poczty (decyzja o poczcie bez limitów): trasa nie przyjmuje limitu miejsca ani planu.
+    # Brak limitów poczty (decyzja 37): trasa nie przyjmuje limitu miejsca ani planu.
     assert not {"quotaBytes", "plan", "limity"} & set(zadanie["properties"])
     opis = specyfikacja["info"]["description"]
     assert "Nexus nie zakłada skrzynek" in opis and "Poczta nie ma limitów" in opis

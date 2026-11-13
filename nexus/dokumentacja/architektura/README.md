@@ -81,7 +81,7 @@ Pakiet nie opisuje funkcji produktu. Te opisują [`dokumentacja/moduly/`](../mod
 ```
               ┌───────────────────────┐
               │ ARCHITEKTURA-DOCELOWA │  jak ma być i dlaczego
-              │ kryteria odbioru       │
+              │ rozdz. 17: kryteria    │
               └───────────┬───────────┘
                           │ kryteria stają się warunkami odbioru
                           ▼
@@ -103,13 +103,13 @@ Kto czyta pierwszy raz — po kolei. Kto szuka konkretu — przez tabelę w sekc
 
 | Pytanie | Dokument i miejsce |
 |---|---|
-| Jak działa kolejka i dlaczego bez brokera? | [Architektura docelowa, sekcja „Decyzje i odrzucone warianty”](ARCHITEKTURA-DOCELOWA.md#16-decyzje-i-odrzucone-warianty) |
-| Jak ma wyglądać docelowy podział na warstwy? | [Architektura docelowa, sekcje „Warstwy” i „Obraz docelowy”](ARCHITEKTURA-DOCELOWA.md#2-warstwy) |
-| Dlaczego rozmowa musi trafiać do tego samego procesu roboczego? | [Architektura docelowa, sekcja „Warstwa wykonawcza i powinowactwo sesji”](ARCHITEKTURA-DOCELOWA.md#5-warstwa-wykonawcza-i-powinowactwo-sesji) |
-| Jak mierzyć, że system działa? | [Architektura docelowa, sekcja „Obserwowalność”](ARCHITEKTURA-DOCELOWA.md#12-obserwowalność) |
-| Jak mierzyć, że system działa i kiedy ostrzega? | [Architektura docelowa, sekcja „Obserwowalność”](ARCHITEKTURA-DOCELOWA.md#12-obserwowalność) i [alarmy](../eksploatacja/ALERTS.md) |
-| Od czego zacząć? | [Roadmapa, etap „Fundament jakości i migracje”](ROADMAPA.md#3-etap-1--fundament-jakości-i-migracje) |
-| Które zadanie wziąć teraz? | [Backlog, grupa „Fundament jakości i migracje”](BACKLOG.md#2-grupa-fundament-jakości-i-migracje) — pozycje o priorytecie krytycznym |
+| Jak działa kolejka i dlaczego bez brokera? | [Architektura docelowa, rozdz. 16](ARCHITEKTURA-DOCELOWA.md#16-decyzje-i-odrzucone-warianty) |
+| Jak ma wyglądać docelowy podział na warstwy? | [Architektura docelowa, rozdz. 2–3](ARCHITEKTURA-DOCELOWA.md#2-warstwy) |
+| Dlaczego rozmowa musi trafiać do tego samego procesu roboczego? | [Architektura docelowa, rozdz. 5](ARCHITEKTURA-DOCELOWA.md#5-warstwa-wykonawcza-i-powinowactwo-sesji) |
+| Jak mierzyć, że system działa? | [Architektura docelowa, rozdz. 12](ARCHITEKTURA-DOCELOWA.md#12-obserwowalność) |
+| Jak mierzyć, że system działa i kiedy ostrzega? | [Architektura docelowa, rozdz. 12](ARCHITEKTURA-DOCELOWA.md#12-obserwowalność) i [alarmy](../eksploatacja/ALERTS.md) |
+| Od czego zacząć? | [Roadmapa, etap 1](ROADMAPA.md#3-etap-1--fundament-jakości-i-migracje) |
+| Które zadanie wziąć teraz? | [Backlog, rozdz. 2](BACKLOG.md#2-grupa-fundament-jakości-i-migracje) — pozycje o priorytecie krytycznym |
 
 ---
 

@@ -23,7 +23,7 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 | **Przeznaczenie** | Kanoniczna księga projektowa Danaco Nexus; na jej podstawie powstają komponenty, ekrany, strona produktu i materiały marki. |
 | **Zakres** | Zasady projektowe, architektura tokenów, kolory z kontrolą kontrastu, typografia, odstępy, promienie, cienie, siatki i układ, stany interakcji, dostępność, motywy, ton komunikatów |
 | **Poza zakresem** | Specyfikacja poszczególnych komponentów — [Biblioteka komponentów](../ui-kit/COMPONENT_LIBRARY.md); budowanie tokenów — [Tokeny projektowe](../design-tokens/README.md); rysunek ikon — [Wytyczne ikon](../logo/ICON_GUIDELINES.md); choreografia ruchu — [Wytyczne ruchu](../motion/MOTION_GUIDELINES.md); pełne ekrany — zespół „Produkt i UX” |
-| **Dokument nadrzędny** | brief pierwszego etapu prac projektowych marki (decyzje wiążące: koncepcja marki „Przestrzeń” (Personal AI OS, zespół C, wybrana w zerowym etapie prac projektowych), dark first, Iris jako jedyny akcent) |
+| **Dokument nadrzędny** | brief etapu 1 (decyzje wiążące: koncepcja marki „Przestrzeń” (Personal AI OS, zespół C, wybrana w zerowym etapie prac projektowych), dark first, Iris jako jedyny akcent) |
 | **Dokumenty powiązane** | [Tokeny projektowe](../design-tokens/README.md) · [Biblioteka komponentów](../ui-kit/COMPONENT_LIBRARY.md) · [Wytyczne ikon](../logo/ICON_GUIDELINES.md) · [Wytyczne ruchu](../motion/MOTION_GUIDELINES.md) |
 | **Prototypy odniesienia** | [plansza systemu](plansza-design-system.png) · makiety w `ui-kit/podglad/` (sekcja „Pliki systemu i makiety”) |
 | **Źródła normatywne** | `design-tokens/*.json` · `design-tokens/dist/tokens.css` · `frontend/src/styles.css` (nazwy ról) · WCAG 2.2 |
@@ -70,7 +70,7 @@ Raycast, Arc, Notion, Perplexity — spokojne powierzchnie, gęsta, lecz czyteln
 praca agenta pokazana jawnie.
 
 ```
-             ┌────── koncepcja marki „Przestrzeń” (zespół C) ──────┐
+             ┌─────────────── marka C3 „Przestrzeń” ───────────────┐
              │  łuk + punkt · Aurora · Figtree · ciepło, spokój      │
              └───────────────────────────┬──────────────────────────┘
                                          ▼

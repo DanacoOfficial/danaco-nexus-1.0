@@ -7,7 +7,7 @@ a na GitHubie są zwykłymi katalogami monorepo `danaco-nexus-1.0` (`nexus-home/
 To narzędzie przenosi drzewo gałęzi `main` repozytorium wewnętrznego do katalogu komponentu w monorepo —
 jednokierunkowo (repozytorium wewnętrzne → monorepo) — i pilnuje, żeby oba nie rozjechały się.
 
-Decyzja układu (zadanie „komponenty wewnętrzne: tools/sync-wewnetrzne, eksport repozytoriów wewnętrznych do nexus-home/, nexus-mail/, nexus-one/”, 14.10.2026):
+Decyzja układu (G10, 14.10.2026):
 
 | Punkt | Rozstrzygnięcie |
 |---|---|

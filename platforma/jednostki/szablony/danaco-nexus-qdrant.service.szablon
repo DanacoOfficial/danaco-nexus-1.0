@@ -8,7 +8,7 @@ PartOf=danaco-nexus.target
 
 [Service]
 Type=simple
-# Przy rywalizacji o procesor bazy przed zadaniami agenta (worker: 50) — zadanie „utwardzenie jednostek aplikacji zgodne z piaskownicą bwrap i limity zasobów”.
+# Przy rywalizacji o procesor bazy przed zadaniami agenta (worker: 50) — Z51.
 CPUWeight=200
 User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@

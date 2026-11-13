@@ -781,7 +781,7 @@ def test_polecenie_cli_jest_owiniete_w_piaskownice(tmp_path: Path) -> None:
 
 
 def test_piaskownica_domyslnie_bez_sieci_hosta(tmp_path: Path) -> None:
-    """Izolacja sieci: bez ``--share-net`` pętla zwrotna serwera (API, Qdrant, chmura) jest poza zasięgiem."""
+    """KR-2: bez ``--share-net`` pętla zwrotna serwera (API, Qdrant, chmura) jest poza zasięgiem."""
     from nexus.agent import piaskownica
 
     domyslne = piaskownica.polecenie("bwrap", ["claude", "-p"], cwd=tmp_path, zapis=(tmp_path,))

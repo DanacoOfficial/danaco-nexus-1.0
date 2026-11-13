@@ -68,7 +68,7 @@ def test_cli_nie_czyta_ustawien_z_plikow(tmp_path: Path) -> None:
 
 
 def test_katalog_sesji_konta_nazwany_zmienna_cli(tmp_path: Path) -> None:
-    """Sesje konta w ``<profil>/konta/k<id>/projects/k<id>`` — z ``CLAUDE_CODE_PROJECT_DIR_NAME``."""
+    """Sesje konta w ``<profil>/konta/k<id>/projects/k<id>`` — z ``CLAUDE_CODE_PROJECT_DIR_NAME`` (G16)."""
     konto = uuid.UUID("0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0")
     profil = Path("/profil")
     assert runner.klucz_konta(konto) == "k0f1e2d3c4b5a69788796a5b4c3d2e1f0"
@@ -134,7 +134,7 @@ def test_code_mode_command(tmp_path: Path) -> None:
     assert "Bash" not in disallowed and set(CODE_BASH_DENY) <= set(disallowed)
     assert "Bash(sudo *)" in disallowed and "Bash(git push *)" in disallowed
     assert _option(command, "--permission-mode") == "acceptEdits"
-    assert "--add-dir" not in command  # katalog roboczy CLI to już projekt
+    assert "--add-dir" not in command  # katalog roboczy CLI to już projekt (G4)
     assert "sesja programistyczna" in _plik(command, "--append-system-prompt-file")
     helper = json.loads(_plik(command, "--agents"))["pomocnik"]
     assert "Bash" in helper["tools"] and "sesja programistyczna" in helper["prompt"]

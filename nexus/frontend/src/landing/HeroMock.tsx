@@ -1,5 +1,5 @@
 // Scena produktu w oknie aplikacji: okno PWA, panel w przeglądarce i telefon z rozmową głosową.
-// Układ sceny: landing/LANDING_PAGE_SPEC.md, sekcja „Scena produktu w oknie aplikacji”.
+// Układ sceny: landing/LANDING_PAGE_SPEC.md, rozdz. 7.3.
 
 import { CheckIcon, FileIcon, Logo, WaveIcon } from "../components/icons";
 import { ChatIcon, CodeIcon, DevicesIcon, GlobeIcon, ImageIcon, InsertIcon, LayersIcon, SearchIcon } from "../shell/icons";
