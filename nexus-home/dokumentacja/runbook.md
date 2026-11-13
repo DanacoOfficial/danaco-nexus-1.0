@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Runbook administratora |
 | **Klasa dokumentu** | Stan wdrożenia |
-| **Odbiorcy** | administrator (konto `admin`, `sudo`) |
+| **Odbiorcy** | administrator (konto `danaco-official`, `sudo`) |
 | **Przeznaczenie** | Wskazuje czynności administratora na działającym etapie Nexus Home: klucze, kolejki, konta, dokumenty, raporty i kontrole. |
 | **Zakres** | polecenia `nexus-home-cli` i skutki każdego z nich |
 | **Poza zakresem** | awarie serwera Caddy, bazy i wydań (dokumentacja platformy `danaco-nexus-1.0`), wdrożenie etapu ([Wdrożenie](../deploy/wdrozenie.md)) |

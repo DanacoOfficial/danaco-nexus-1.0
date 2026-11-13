@@ -6,7 +6,7 @@ Wdrożenie Nexus Home: instalacja etapów (staging i production) na serwerze, wy
 
 ## Kto korzysta
 
-Koordynator wdrożenia i administrator (konto `admin`, kroki administracyjne przez `sudo`), wspólne skrypty wydań (haki z `wydania/aplikacja.sh`) oraz jednostki systemd etapów.
+Koordynator wdrożenia i administrator (konto `danaco-official`, kroki administracyjne przez `sudo`), wspólne skrypty wydań (haki z `wydania/aplikacja.sh`) oraz jednostki systemd etapów.
 
 ## Wykaz
 
