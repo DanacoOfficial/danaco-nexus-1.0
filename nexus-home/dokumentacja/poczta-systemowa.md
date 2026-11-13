@@ -22,7 +22,7 @@
 | **Zakres** | zasady kolejki, katalog wiadomości i wyzwalaczy, adres odbiorcy, zestawienie z listą kontrolną Nexusa, obrazy i kroje wiadomości |
 | **Poza zakresem** | skrzynki użytkowników (prowadzi je Nexus Mail), konfiguracja konta SMTP ([Runbook](runbook.md), rozdz. „Poczta systemowa”) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
-| **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [Plany i płatności](platnosci/plans-and-payments.md) · [Runbook](runbook.md) |
+| **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [Plany i płatności](platnosci/plany-i-platnosci.md) · [Runbook](runbook.md) |
 | **Źródła normatywne** | `backend/nexus_home/poczta/` (szablony w `szablony/`, opisy i zmienne w `szablony/wiadomosci.json`), `backend/nexus_home/platnosci/powiadomienia.py`, `backend/nexus_home/platnosci/zdarzenia.py`, `backend/nexus_home/aplikacje.py`, `backend/nexus_home/administracja_kont.py`; lista kontrolna Nexusa `nexus/dokumentacja/poczta/lista-kontrolna.md` (27 wierszy, 14 dotyczy kont, planów i płatności) |
 | **Zasada nadrzędna** | Wiadomość o koncie wychodzi niezależnie od zgód marketingowych; błąd kolejkowania nie cofa operacji, której dotyczy. |
 
@@ -58,7 +58,7 @@ marketingowych.
 | `zabezpieczenia-zmienione` | zmiana drugiego składnika albo kluczy dostępu | kolejka bez klucza |
 | `zmiana-adresu-potwierdz`, `zmiana-adresu-prosba`, `zmiana-adresu-wykonana` | zmiana adresu konta spoza domeny kont | kolejka bez klucza |
 | `konto-usuniete` | usunięcie konta; tylko gdy konto ma adres kontaktowy albo adres spoza domeny kont | kolejka bez klucza |
-| `konto-zablokowane`, `konto-odblokowane` | blokada i odblokowanie konta; wychodzą zawsze, bez powodu czynności ([ADR-0014](adr/0014-block-messages-enabled-by-default.md)) | kolejka bez klucza |
+| `konto-zablokowane`, `konto-odblokowane` | blokada i odblokowanie konta; wychodzą zawsze, bez powodu czynności ([ADR-0014](adr/0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md)) | kolejka bez klucza |
 | `zmiana-dokumentow` | `nexus-home-cli zmiana-dokumentow --wyslij`: informacja o nowej wersji regulaminu lub polityki prywatności, bez wymaganego wyprzedzenia | jeden raz na konto i zmianę |
 | `wiadomosc-z-formularza` | formularz kontaktowy (do pomocy) | kolejka bez klucza |
 | `plan-aktywny` | `invoice.paid`: zakup albo zmiana planu | `plan-aktywny:{faktura}` |
@@ -93,7 +93,7 @@ kont bez adresu kontaktowego dostaje pocztę do własnej skrzynki.
 
 ## 4. Zestawienie z listą kontrolną Nexusa
 
-Wiersze listy (`lista-kontrolna.md`, rozdział „Lista wiadomości”) i ich wykonawca:
+Wiersze listy (`lista-kontrolna.md`, rozdz. 6) i ich wykonawca:
 
 | Wiersz listy | Kod listy | Wysyła | Uwaga |
 |---|---|---|---|

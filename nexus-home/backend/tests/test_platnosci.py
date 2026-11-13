@@ -391,7 +391,7 @@ def test_cennik_zawiera_plany_z_katalogu(client: TestClient, settings: Settings)
 def test_cennik_w_ksztalcie_umowy_planow(client: TestClient) -> None:
     """Pola cennika i wartości planów dokładnie według umowy planów z 07.10.2026."""
     dane = client.get("/api/konto/platnosci/cennik").json()
-    # Doładowania netto z cennika i ich brutto ze stawką VAT z konfiguracji (ADR-0016, punkty „Doładowanie” i „Ekran potwierdzenia przed przekazaniem do Stripe”).
+    # Doładowania netto z cennika i ich brutto ze stawką VAT z konfiguracji (ADR-0016, pkt 6–7).
     assert set(dane) == {
         "waluta", "sprzedaz_aktywna", "plany", "doladowania_gr", "doladowania_brutto_gr", "stawka_vat",
     }  # fmt: skip
@@ -2341,7 +2341,7 @@ def test_klient_http_podaje_kupon_kodu_promocyjnego(ksztalt: str) -> None:
     assert sciezki == ["/v1/promotion_codes", *dociagniety]
 
 
-# --- Ponawianie nieukończonych zdarzeń webhooka (zadanie „webhook Stripe — ponawianie nieukończonych zdarzeń z idempotencją skutków”) ---
+# --- Ponawianie nieukończonych zdarzeń webhooka (Z22) ------------------------------------
 #
 # Zdarzenie, którego przetworzenie się nie udało albo przerwało, przejmuje ponowne doręczenie
 # Stripe albo ``nexus-home-cli platnosci ponow``. Skutki są idempotentne: przydział raz na
@@ -2687,7 +2687,7 @@ def test_porzucone_po_ostatniej_probie_i_kontrola(
     assert kod == 1 and "z błędem 0, porzucone 1" in opis
 
 
-# --- Alarm: płatność bez przydziału w księdze (zadanie „alarm — opłacona faktura albo doładowanie bez przydziału w księdze w ciągu godziny”) ---
+# --- Alarm: płatność bez przydziału w księdze (S13) ---------------------------------------
 
 
 def _alarm(settings: Settings, za_minut: int = 0) -> list[Any]:

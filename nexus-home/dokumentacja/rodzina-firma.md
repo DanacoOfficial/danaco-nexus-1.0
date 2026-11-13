@@ -22,7 +22,7 @@
 | **Zakres** | trasy panelu `/api/konto/rodzina`, `/organizacja`, `/sync`; wywołania Nexusa i serwera Sync; kształt odpowiedzi; konfiguracja etapu |
 | **Poza zakresem** | logika rodzin i organizacji (leży w Nexusie), schemat danych Sync (umowa `sync`), wygląd komponentów panelu |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
-| **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [Integracja aplikacji](app-integration.md) · [Runbook](runbook.md) |
+| **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [Integracja aplikacji](integracja-aplikacji.md) · [Runbook](runbook.md) |
 | **Źródła normatywne** | `backend/nexus_home/rodzina_firma.py`, `backend/nexus_home/api/rodzina_firma.py`, `strona/komponenty/panel-rodzina`, `strona/komponenty/panel-organizacja`, `strona/komponenty/panel-dane-sync`; umowy `rodzina-firma` i `sync` w repozytorium głównym platformy |
 | **Zasada nadrzędna** | Przeglądarka rozmawia wyłącznie z Nexus Home; konto, w którego imieniu Home działa, pochodzi z sesji, nigdy z żądania. |
 
@@ -108,7 +108,7 @@ hasła.
 Usunięcie konta w Home jest natychmiastowe. W tej samej transakcji Home zapisuje
 zdarzenie `konto_usuniete` dla Nexusa i Nexus Mail oraz wpis kolejki Sync, więc członkostwa w
 rodzinach i organizacjach znikają razem z danymi konta w Nexusie. Szczegóły:
-[Integracja aplikacji](app-integration.md), rozdz. „Zdarzenia konta: usunięcie i dane ponad plan”.
+[Integracja aplikacji](integracja-aplikacji.md), rozdz. „Zdarzenia konta: usunięcie i dane ponad plan”.
 
 ---
 

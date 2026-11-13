@@ -1,4 +1,4 @@
-"""Wyścig zapisu subskrypcji (zadanie „zapis subskrypcji w jednej transakcji z blokadą wiersza i tylko zmienionych pól”): równoległy webhook i powrót z kasy albo dwa webhooki naraz.
+"""Wyścig zapisu subskrypcji (V15): równoległy webhook i powrót z kasy albo dwa webhooki naraz.
 
 Odczyt wiersza subskrypcji w jednej sesji i zapis odłączonej kopii przez ``merge`` w drugiej
 przywraca pola, które między odczytem a zapisem zmienił równoległy zapis — w próbie weryfikatora
@@ -372,7 +372,7 @@ async def test_pomiar_wyscigu_bez_wstrzymania(  # quality-check: vacuous-test-ok
             bledy += 1
         elif await _roznice(database, scenariusz.oczekiwany):
             zgubione += 1
-    print(f"Pomiar (zadanie „zapis subskrypcji w jednej transakcji z blokadą wiersza i tylko zmienionych pól”) {scenariusz.nazwa}: zgubiony stan {zgubione}, błędy {bledy} na {PRZEBIEGI} przebiegów")
+    print(f"V15 pomiar {scenariusz.nazwa}: zgubiony stan {zgubione}, błędy {bledy} na {PRZEBIEGI} przebiegów")
     assert (zgubione, bledy) == (0, 0), (
         f"{scenariusz.nazwa}: zgubiony stan w {zgubione}, błąd w {bledy} z {PRZEBIEGI} przebiegów"
     )

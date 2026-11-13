@@ -6,7 +6,7 @@
 
 ## Kontekst
 
-[ADR-0016](0016-net-prices-and-gross-amount-to-stripe.md) wyłączył Stripe Tax i zostawił subskrypcje założone wcześniej (cena netto, `automatic_tax` włączony po stronie Stripe) do osobnej decyzji. Właściciel zdecydował o przeniesieniu ich od razu. Konto Stripe jest wspólne z innymi produktami, a ceny netto Nexus 2.0 mają klucze `nexus_<plan>_month`/`_year`.
+[ADR-0016](0016-ceny-netto-i-kwota-brutto-do-stripe.md) wyłączył Stripe Tax i zostawił subskrypcje założone wcześniej (cena netto, `automatic_tax` włączony po stronie Stripe) do osobnej decyzji. Właściciel zdecydował o przeniesieniu ich od razu. Konto Stripe jest wspólne z innymi produktami, a ceny netto Nexus 2.0 mają klucze `nexus_<plan>_month`/`_year`.
 
 ## Decyzja
 

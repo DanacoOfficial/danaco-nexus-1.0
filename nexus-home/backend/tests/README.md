@@ -38,7 +38,7 @@ Zespół Nexus Home (programiści i agenci) oraz kontrola wydań Nexus Home.
 | `test_konta_startowe.py` | Konta startowe wydania i plan `pro_goscinny`: lista kont, hasła początkowe, wymuszona zmiana hasła | zespół (git) | tak |
 | `test_konto_nexus_mail.py` | Konto jako skrzynka Nexus Mail: rejestracja z adresem `@nexus.mail.pl`, natychmiastowe usunięcie, zdarzenia do aplikacji, zachowanie danych po braku opłaty | zespół (git) | tak |
 | `test_platnosci.py` | Testy planów i płatności Nexus Home: cennik, zakup ze zgodami, dane nabywcy w Stripe, portal, kupony, faktury, webhook, wiadomości o planie i płatnościach oraz limity planów | zespół (git) | tak |
-| `test_platnosci_wyscig.py` | Wyścig zapisu subskrypcji (zadanie „zapis subskrypcji w jednej transakcji z blokadą wiersza i tylko zmienionych pól”): równoległy webhook i powrót z kasy albo dwa webhooki naraz | zespół (git) | tak |
+| `test_platnosci_wyscig.py` | Wyścig zapisu subskrypcji (V15): równoległy webhook i powrót z kasy albo dwa webhooki naraz | zespół (git) | tak |
 | `test_poczta.py` | Poczta systemowa kont: wysyłka przez lokalny serwer SMTP (aiosmtpd, TLS), kolejka, szablony i API | zespół (git) | tak |
 | `test_przeniesienie_kont.py` | Przeniesienie kont z bazy Nexusa do bazy Nexus Home (SQLite i PostgreSQL) | zespół (git) | tak |
 | `test_przeniesienie_planow.py` | Przejście bazy na plany platformy z 07.10.2026: ``nexus-home-cli plany-platformy`` | zespół (git) | tak |

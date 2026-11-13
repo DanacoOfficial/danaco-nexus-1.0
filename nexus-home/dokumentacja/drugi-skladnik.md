@@ -20,10 +20,10 @@
 | **Odbiorcy** | programista Nexus Home, administrator Nexus Home |
 | **Przeznaczenie** | Opisuje aplikację uwierzytelniającą, kody zapasowe, klucze dostępu, limity prób i captcha, żeby zmieniać je bez naruszania bezpieczeństwa logowania. |
 | **Zakres** | tabele drugiego składnika, TOTP i kody zapasowe, WebAuthn, przebieg logowania, trasy, parametry OIDC, trwałe limity prób, Cloudflare Turnstile, konfiguracja, administracja |
-| **Poza zakresem** | pozostałe trasy konta ([Konta i sesje](accounts-and-sessions.md)), logowanie kontem zewnętrznym ([ADR-0005](adr/0005-external-account-login.md)) |
+| **Poza zakresem** | pozostałe trasy konta ([Konta i sesje](konta-i-sesje.md)), logowanie kontem zewnętrznym ([ADR-0005](adr/0005-logowanie-kontem-zewnetrznym.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
-| **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [OIDC](oidc.md) · [Runbook](runbook.md) |
-| **Źródła normatywne** | `backend/nexus_home/dwuetapowe/`, `backend/nexus_home/api/dwuetapowe.py`, `backend/nexus_home/limity_prob.py`, `backend/nexus_home/captcha.py`, `backend/nexus_home/zdarzenia_logowania.py`, `backend/nexus_home/oidc/ponowne_logowanie.py`, `backend/nexus_home/models/logowanie_dwuetapowe.py`, `strona/komponenty/{logowanie-drugi-skladnik,logowanie-kluczem,panel-drugi-skladnik,panel-klucze-dostepu,captcha-turnstile}`, [ADR-0001](adr/0001-second-factor-and-passkeys.md) |
+| **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [OIDC](oidc.md) · [Runbook](runbook.md) |
+| **Źródła normatywne** | `backend/nexus_home/dwuetapowe/`, `backend/nexus_home/api/dwuetapowe.py`, `backend/nexus_home/limity_prob.py`, `backend/nexus_home/captcha.py`, `backend/nexus_home/zdarzenia_logowania.py`, `backend/nexus_home/oidc/ponowne_logowanie.py`, `backend/nexus_home/models/logowanie_dwuetapowe.py`, `strona/komponenty/{logowanie-drugi-skladnik,logowanie-kluczem,panel-drugi-skladnik,panel-klucze-dostepu,captcha-turnstile}`, [ADR-0001](adr/0001-drugi-skladnik-i-klucze-dostepu.md) |
 | **Zasada nadrzędna** | Drugi składnik nigdy nie zostaje obniżony przez ponowienie, równoległe żądanie ani logowanie kontem zewnętrznym. |
 
 ## Spis treści
@@ -219,8 +219,8 @@ wpis w `administracja_czynnosci`. `konto pokaz` podaje stan drugiego składnika.
 
 | Granica | Skutek |
 |---|---|
-| Dziennik bezpieczeństwa | zdarzenia przechodzą przez `zdarzenia_logowania.zapisz` do dziennika konta ([ADR-0004](adr/0004-browser-sessions-and-security-log.md)); zdarzenie bez rozpoznanego konta trafia tylko do dziennika aplikacji |
-| Logowanie kontem zewnętrznym | konto z włączoną aplikacją dostaje po powrocie to samo wyzwanie co po haśle (`/zaloguj#mfa=…`), a `amr` sesji zaczyna się od `fed` ([ADR-0005](adr/0005-external-account-login.md)) |
+| Dziennik bezpieczeństwa | zdarzenia przechodzą przez `zdarzenia_logowania.zapisz` do dziennika konta ([ADR-0004](adr/0004-sesje-przegladarki-i-dziennik-bezpieczenstwa.md)); zdarzenie bez rozpoznanego konta trafia tylko do dziennika aplikacji |
+| Logowanie kontem zewnętrznym | konto z włączoną aplikacją dostaje po powrocie to samo wyzwanie co po haśle (`/zaloguj#mfa=…`), a `amr` sesji zaczyna się od `fed` ([ADR-0005](adr/0005-logowanie-kontem-zewnetrznym.md)) |
 | Brak kodu QR | panel pokazuje sekret do wpisania i odsyłacz `otpauth://` |
 | Atestacja producenta kluczy | nie jest sprawdzana, nie ma listy dopuszczonych modeli kluczy |
 | Konto z samymi kluczami dostępu | loguje się hasłem jednoskładnikowo; drugi składnik po haśle wymusza dopiero włączona aplikacja |
