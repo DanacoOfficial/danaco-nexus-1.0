@@ -32,10 +32,10 @@ Pliki koordynacji w katalogu głównym: `CLAUDE.md`, `DECYZJE.md`,
    Stos deweloperski słucha wyłącznie na `127.0.0.1`, na portach z tabeli niżej.
 2. Przed każdą budową: `. /etc/profile.d/51-danaco-cache.sh` (dom jest zamknięty do zapisu).
 3. Długie operacje: `nohup <polecenie> > logs/<nazwa>.log 2>&1 &` w katalogu obszaru roboczego.
-4. Docker: `/usr/bin/sg docker -c '…'` albo `sudo docker …` (bieżąca sesja nie ma jeszcze grupy `docker`).
+4. Docker: konto `danaco-official` należy do grupy `docker`.
    Dane Dockera na `/danaco-nexus/danaco-cache/docker` i `/danaco-nexus/danaco-cache/containerd`; porty publikowane domyślnie na 127.0.0.1.
-5. Commity: Conventional Commits, autor `Danaco <support@danaco-core.pl>`, stopka
-   `Co-Authored-By: Danaco Code CLI <support@danaco-group.pl>`.
+5. Commity: Conventional Commits, stopka
+   `Co-Authored-By: Danaco Agent in Danaco Code CLI [danaco-agent-5-0] <support@danaco-group.pl>`.
 6. Identyfikatory w kodzie po angielsku; dokumentacja po polsku. Asystent AI w kodzie: `assistant`
    (w interfejsie asystent nazywa się „Nexus” — ADR-0012, ADR-0073).
 7. Bez `TODO`/`FIXME`, bez atrap w kodzie produkcyjnym; test doubles tylko w testach.

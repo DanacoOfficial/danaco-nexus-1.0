@@ -54,7 +54,7 @@ uruchomienia production i listę sekretów do założenia (tylko nazwy i ścież
 
 ## 2. Kto korzysta
 
-Administrator hosta (konto `admin`, root) i skrypty wydań.
+Administrator hosta (konto `danaco-official`, root) i skrypty wydań.
 
 | Etap | Adres | Serwer poczty | Nakładka |
 |---|---|---|---|

@@ -118,7 +118,7 @@ martwe widoki, `TODO`, `FIXME`).
 
 Host (system, CPU, RAM, dysk, git, docker, node, pnpm, rust, Android SDK, Xcode), repozytoria ekosystemu
 (`nexus-account`, `nexus-design-system`, strona `danaco-nexus.pl`), możliwość uruchomienia pełnego stosu
-(porty 25, 465, 587, 143, 993, 110, 995, 443), wynik w `dokumentacja/badania/environment.md`.
+(porty 25, 465, 587, 143, 993, 110, 995, 443).
 
 ---
 

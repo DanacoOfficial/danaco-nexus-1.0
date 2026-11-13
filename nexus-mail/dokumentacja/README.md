@@ -16,7 +16,7 @@ Zespół Nexus Mail (programiści i agenci), Operator oraz kontrola wydań Nexus
 | `README.md` | ten opis | zespół (git) | tak |
 | `adr/` | rejestr decyzji architektonicznych (ADR) | zespół (git) | tak |
 | `architektura/` | architektura: składniki, model danych, diagramy | zespół (git) | tak |
-| `badania/` | badania: konkurencja, środowisko, standardy | zespół (git) | tak |
+| `badania/` | badania: konkurencja i standardy | zespół (git) | tak |
 | `bezpieczenstwo/` | bezpieczeństwo: raport, model zagrożeń, macierz ASVS, skany | zespół (git) | tak |
 | `marka/` | księga znaku (plansze, PDF) i portfolio makiet użycia | zespół (git) | tak |
 | `system-projektowy/` | system projektowy Nexus Mail | zespół (git) | tak |

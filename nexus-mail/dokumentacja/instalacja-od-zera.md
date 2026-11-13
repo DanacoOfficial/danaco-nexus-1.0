@@ -89,7 +89,7 @@ wytworzenie kompilatorowi SWC. Wtyczka ładuje jego natywny dodatek `@swc/core`.
 | Sprawdzone | załadowanie dodatku i przekształcenie TypeScript z dekoratorami w trzech częściach, z korzeniem `/run/user/<uid>/swc-native`, z korzeniem nieistniejącym i z domyślnym; same testy nie były uruchamiane |
 | Testy jednostkowe | bez Dockera i bez PostgreSQL: baza to `pg-mem`, serwer poczty to atrapa (`test-support`) |
 
-Kolejność jednego przebiegu (w sesji z prawami roota albo z kontem `admin`):
+Kolejność jednego przebiegu (w sesji z prawami roota albo z kontem `danaco-official`):
 
 ```bash
 cd <drzewo nexus-mail> && . ./env.sh

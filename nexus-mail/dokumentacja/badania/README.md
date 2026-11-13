@@ -2,7 +2,7 @@
 
 ## Cel
 
-Badania przed projektem Nexus Mail: konkurencja, środowisko serwera, standardy.
+Badania do projektu Nexus Mail: konkurencja i standardy.
 
 ## Kto korzysta
 
@@ -14,7 +14,6 @@ Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `competitors.md` | Analiza konkurencji | zespół (git) | tak |
-| `environment.md` | Środowisko wykonawcze Nexus Mail — wynik Fazy 0 | zespół (git) | tak |
 | `standards.md` | Standardy i protokoły | zespół (git) | tak |
 
 ## Sprzątanie
