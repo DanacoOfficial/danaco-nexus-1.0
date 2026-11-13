@@ -16,8 +16,8 @@ odrębność. Do czasu decyzji w aplikacjach był w użyciu kierunek tymczasowy 
 | Runda | Zestaw | Wynik |
 |---|---|---|
 | pięć kierunków | `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/` | odrzucone: właściciel zażądał znaku w postaci litery m |
-| cztery warianty litery m | `kierunki-2026-10-m/` | odrzucone (kształt litery, kolory gradientów) |
-| cztery konstrukcje litery m | `kierunki-2026-10-m2/` | odrzucone: odejście od tożsamości rodziny Nexus; spójne mają być kształt linii, jej grubość i pole ochronne, a różnić się gradient i forma pomysłu |
+| cztery warianty litery m | zestaw usunięty z repozytorium | odrzucone (kształt litery, kolory gradientów) |
+| cztery konstrukcje litery m | zestaw usunięty z repozytorium | odrzucone: odejście od tożsamości rodziny Nexus; spójne mają być kształt linii, jej grubość i pole ochronne, a różnić się gradient i forma pomysłu |
 | cztery pomysły w gramatyce rodziny | `kierunki-2026-10-m3/` | wybrany pomysł 4 „Wysyłka” w palecie „Głębia” |
 
 ## Decyzja

@@ -60,8 +60,6 @@ wymaga nowego skanu przed uznaniem tabeli skanów za aktualną.
 
 | Narzędzie | Zakres | Wynik | Raport |
 |---|---|---|---|
-| gitleaks | historia składników sprzed konsolidacji do jednego repozytorium ([ADR-0080](../adr/0080-odstepstwa-od-struktury-zlecenia.md)) | tylko dane testowe i klucze lokalnych buildów (opisane, `.gitleaksignore`) | [gitleaks](skany/gitleaks.md) |
-| osv-scanner | zależności wszystkich lockfile | 0 High i Critical, 2 Moderate (ocenione) | [osv-scanner](skany/osv-scanner.md) |
 | Semgrep | kod wszystkich repozytoriów | poprawione: pełny znacznik AES-GCM w usłudze kont (usuniętej, [ADR-0031](../adr/0031-konta-nexus-home.md)) i BFF | [semgrep](skany/semgrep.md) |
 | CodeQL | `javascript-security-extended`, 6 repozytoriów | poprawione: DNS rebinding w proxy obrazów, 5 przypadków ReDoS; reszta fałszywie dodatnia | [codeql](skany/codeql.md) |
 | Trivy | 9 obrazów kontenerów | 0 High i Critical po usunięciu npm i podniesieniu OpenSSL | [trivy](skany/trivy.md) |

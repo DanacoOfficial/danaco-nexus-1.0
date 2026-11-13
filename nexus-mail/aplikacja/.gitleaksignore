@@ -1,4 +1,4 @@
-# Verified findings (dokumentacja/bezpieczenstwo/skany/gitleaks.md in the coordination repository).
+# Zweryfikowane znaleziska historii (dane testowe i klucze lokalnych buildów; opis w historii rewizji dokumentu o skanie gitleaks).
 89f5188e898f3b1afcca713f749b925cff9442aa:apps/web/.next/server/server-reference-manifest.js:generic-api-key:2
 0f9f52a1a81affcfe27410b18a063fc650ed4cfd:apps/account-center/.next/cache/.rscinfo:generic-api-key:1
 0f9f52a1a81affcfe27410b18a063fc650ed4cfd:apps/account-center/.next/cache/.previewinfo:generic-api-key:1

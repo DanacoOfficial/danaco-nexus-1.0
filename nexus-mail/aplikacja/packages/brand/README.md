@@ -22,7 +22,7 @@
 | **Zakres** | stan wyboru znaku, wykaz plików pakietu, polecenia generatora, pobieranie zasobów przez aplikacje, dodanie lub zmiana kierunku, sprzątanie |
 | **Poza zakresem** | reguły użycia znaku ([Księga znaku](../../../dokumentacja/system-projektowy/ksiega-znaku.md)), ocena kierunków ([Kierunki znaku](../../../dokumentacja/system-projektowy/znak-kierunki.md)), komponent `Logo` ([Pakiet design-system](../design-system/README.md)) |
 | **Dokument nadrzędny** | [Pakiety klienckie](../README.md) |
-| **Dokumenty powiązane** | [Wykaz zasobów marki](dokumentacja/zasoby.md) · [Pięć kierunków do wyboru](dokumentacja/kierunki-2026-10/README.md) · [Cztery warianty litery m](dokumentacja/kierunki-2026-10-m/README.md) · [Cztery konstrukcje litery m](dokumentacja/kierunki-2026-10-m2/README.md) · [Cztery pomysły w gramatyce rodziny](dokumentacja/kierunki-2026-10-m3/README.md) · [Kierunki znaku](../../../dokumentacja/system-projektowy/znak-kierunki.md) · [Księga znaku](../../../dokumentacja/system-projektowy/ksiega-znaku.md) · [Pakiet design-system](../design-system/README.md) |
+| **Dokumenty powiązane** | [Wykaz zasobów marki](dokumentacja/zasoby.md) · [Pięć kierunków do wyboru](dokumentacja/kierunki-2026-10/README.md) · [Cztery pomysły w gramatyce rodziny](dokumentacja/kierunki-2026-10-m3/README.md) · [Kierunki znaku](../../../dokumentacja/system-projektowy/znak-kierunki.md) · [Księga znaku](../../../dokumentacja/system-projektowy/ksiega-znaku.md) · [Pakiet design-system](../design-system/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/directions/` · `aplikacja/packages/brand/scripts/` · [Logotyp Nexus Mail](../../../dokumentacja/adr/0013-logo.md) · [Wybór znaku Nexus Mail](../../../dokumentacja/adr/0089-znak-nexus-mail-wybor.md) |
 | **Zasada nadrzędna** | Znak wybrał właściciel (12.10.2026); w użyciu jest wyłącznie kierunek `wysylka-glebia`, a zmiana znaku wymaga nowej decyzji właściciela. |
 
@@ -49,12 +49,10 @@ właściciela i jest zastąpiony. Zasady użycia: [Księga znaku](../../../dokum
 plansze księgi i portfolio: `dokumentacja/marka/` w korzeniu repozytorium.
 
 Kierunki z wcześniejszych rund zostają jako historia wyboru (status „odrzucony przez właściciela”):
-`directions/{adres,odebrane,golab,znaczek,dwa-kafle,obecny}.json`, `dokumentacja/kierunki-2026-10/` i zestawy litery m:
+`directions/{adres,odebrane,golab,znaczek,dwa-kafle,obecny}.json`, `dokumentacja/kierunki-2026-10/` i zestaw litery m z zatwierdzonym kierunkiem:
 
 | Zestaw | Treść | Stan |
 |---|---|---|
-| `dokumentacja/kierunki-2026-10-m/` | cztery warianty litery m z własnymi gradientami (decyzja właściciela o literze m) | odrzucony przez właściciela (kształt litery i kolory gradientów) |
-| `dokumentacja/kierunki-2026-10-m2/` | cztery konstrukcje litery m (Wstęga, Pióro, Cięcie, Matryca), po dwie palety każda | odrzucony przez właściciela (odejście od tożsamości rodziny Nexus) |
 | `dokumentacja/kierunki-2026-10-m3/` | cztery pomysły (Koperta, Pierścień, Łuk i oś, Wysyłka) w gramatyce rodziny Nexus, po dwie palety każdy; rozdz. 2 opisu zapisuje gramatykę jako reguły twarde | wybrano pomysł 4 „Wysyłka” w palecie „Głębia”; pozostałe odrzucone |
 
 ---
@@ -81,8 +79,6 @@ web, desktop i mobile.
 | `scripts/build-directions.py` | plansze kierunków do wyboru | zespół (git) | tak |
 | `scripts/sync-web.mjs` | kopiuje do aplikacji web (Account Center, panel administratora) ikony karty i znak aktywnego kierunku | zespół (git) | tak |
 | `dokumentacja/kierunki-2026-10/` | plansze, SVG kierunków i opis wyboru ([opis](dokumentacja/kierunki-2026-10/README.md)) | `build:directions` | tak |
-| `dokumentacja/kierunki-2026-10-m/` | cztery warianty litery m: `przeglad.png`, plansze, SVG, definicje w `zrodla/` i opis ([opis](dokumentacja/kierunki-2026-10-m/README.md)) | `scripts/build-directions.py` | tak |
-| `dokumentacja/kierunki-2026-10-m2/` | cztery konstrukcje litery m z dwiema paletami: `przeglad.png`, `rodzina.png`, plansze, SVG, generator w `zrodla/` i opis ([opis](dokumentacja/kierunki-2026-10-m2/README.md)) | `zrodla/generuj.py` | tak |
 | `dokumentacja/kierunki-2026-10-m3/` | cztery pomysły w gramatyce rodziny: `przeglad.png`, `rodzina.png`, plansze, SVG, generator w `zrodla/` i opis z regułami gramatyki ([opis](dokumentacja/kierunki-2026-10-m3/README.md)) | `zrodla/generuj.py` | tak |
 | `dokumentacja/zasoby.md` | wykaz zasobów i docelowe ścieżki w aplikacjach ([opis](dokumentacja/zasoby.md)) | zespół (git) | tak |
 | `dist/<id>/` | zbudowane zasoby kierunku | `pnpm build` | nie (poza git) |

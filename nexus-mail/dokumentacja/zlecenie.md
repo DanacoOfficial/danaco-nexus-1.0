@@ -50,7 +50,7 @@ Dokument przechowuje zlecenie właściciela (29.09.2026) jako źródło wymagań
 stan: `PROGRESS.md`, blokady: `BLOCKERS.md`.
 
 Nota (11.10.2026): `PROGRESS.md` i `BLOCKERS.md` usunięto; rejestr blokad zewnętrznych to `dokumentacja/blokady.md`, a stan prac wynika z
-audytu `/danaco-nexus/danaco-projects/danaco-nexus-1.0/docs/audit-2026-10-11/`. Wskazania na te pliki poniżej czyta się jako wskazania na te dokumenty.
+bieżącej dokumentacji repozytorium. Wskazania na te pliki poniżej czyta się jako wskazania na te dokumenty.
 
 ---
 
