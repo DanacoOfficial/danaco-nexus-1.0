@@ -1167,7 +1167,8 @@ async def uruchom_polecenie(
     czesci = _rozbierz(payload.polecenie.strip(), katalog)
     lacze: Lacze | None = None
     if piaskownica_wlaczona(settings):
-        # Pierwsze przeszukanie łańcucha po starcie API w wątku, nie w pętli zdarzeń (P1).
+        # Pierwsze przeszukanie łańcucha po starcie API w wątku, nie w pętli zdarzeń
+        # (poprawka po przeglądzie kodu).
         await przygotuj_sekrety()
         argumenty, srodowisko, lacze = _w_piaskownicy(settings, katalog, czesci)
     elif owner == ADMIN_OWNER:

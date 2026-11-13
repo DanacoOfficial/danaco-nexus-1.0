@@ -104,7 +104,7 @@ Tailwind CSS 4 powstaje w `@theme inline` w `frontend/src/styles.css`.
 | `--danger`, `--danger-soft`, `--success`, `--warning`, `--info` | `text-danger`, `bg-danger-soft`, … | stany |
 
 **Świadome wyjątki od zakazu odwołań do skal bazowych** (poza wymienionymi w Systemie
-projektowym, rozdz. 3): podświetlanie składni w module Kod (`frontend/src/modules/kod/kod.css`)
+projektowym, sekcja „Architektura tokenów”): podświetlanie składni w module Kod (`frontend/src/modules/kod/kod.css`)
 potrzebuje ośmiu rozróżnialnych odcieni, więc bierze stopnie 700/900 w motywie jasnym
 i 200/300/400 w ciemnym; styl treści e-maila (`frontend/src/modules/poczta/sanitize.ts`)
 wstrzykuje wartości wprost, bo działa w izolowanym drzewie bez zmiennych aplikacji.
@@ -117,7 +117,7 @@ spełnia próg.
 ## 4. Aurora: gdzie wolno i gdzie nie wolno
 
 Aurora pojawia się wyłącznie tam, gdzie przemawia marka albo pracuje agent
-(DESIGN_SYSTEM, rozdz. 4.2).
+(DESIGN_SYSTEM, sekcja „Aurora i delikatny neon”).
 
 | Miejsce | Klasa | Warunek |
 |---|---|---|

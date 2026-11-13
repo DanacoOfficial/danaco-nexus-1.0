@@ -1,4 +1,4 @@
-// Przejście między widokami (motion, rozdz. 13): stara treść gaśnie, nowa wchodzi
+// Przejście między widokami (motion, sekcja „Przejścia między widokami”): stara treść gaśnie, nowa wchodzi
 // kryciem i przesunięciem. Z View Transitions API — jedno przejście przeglądarki.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";

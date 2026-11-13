@@ -23,9 +23,9 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 | **Przeznaczenie** | Kanoniczna księga projektowa Danaco Nexus; na jej podstawie powstają komponenty, ekrany, strona produktu i materiały marki. |
 | **Zakres** | Zasady projektowe, architektura tokenów, kolory z kontrolą kontrastu, typografia, odstępy, promienie, cienie, siatki i układ, stany interakcji, dostępność, motywy, ton komunikatów |
 | **Poza zakresem** | Specyfikacja poszczególnych komponentów — [Biblioteka komponentów](../ui-kit/COMPONENT_LIBRARY.md); budowanie tokenów — [Tokeny projektowe](../design-tokens/README.md); rysunek ikon — [Wytyczne ikon](../logo/ICON_GUIDELINES.md); choreografia ruchu — [Wytyczne ruchu](../motion/MOTION_GUIDELINES.md); pełne ekrany — zespół „Produkt i UX” |
-| **Dokument nadrzędny** | brief etapu 1 (decyzje wiążące: marka C3 „Przestrzeń”, dark first, Iris jako jedyny akcent) |
+| **Dokument nadrzędny** | brief pierwszego etapu prac projektowych marki (decyzje wiążące: koncepcja marki „Przestrzeń” (Personal AI OS, zespół C, wybrana w zerowym etapie prac projektowych), dark first, Iris jako jedyny akcent) |
 | **Dokumenty powiązane** | [Tokeny projektowe](../design-tokens/README.md) · [Biblioteka komponentów](../ui-kit/COMPONENT_LIBRARY.md) · [Wytyczne ikon](../logo/ICON_GUIDELINES.md) · [Wytyczne ruchu](../motion/MOTION_GUIDELINES.md) |
-| **Prototypy odniesienia** | [plansza systemu](plansza-design-system.png) · makiety w `ui-kit/podglad/` (rozdz. 16) |
+| **Prototypy odniesienia** | [plansza systemu](plansza-design-system.png) · makiety w `ui-kit/podglad/` (sekcja „Pliki systemu i makiety”) |
 | **Źródła normatywne** | `design-tokens/*.json` · `design-tokens/dist/tokens.css` · `frontend/src/styles.css` (nazwy ról) · WCAG 2.2 |
 | **Zasada nadrzędna** | Gdy reguła tego dokumentu i wygląd makiety się rozchodzą, rozstrzyga token i reguła; makietę poprawia się. |
 
@@ -70,7 +70,7 @@ Raycast, Arc, Notion, Perplexity — spokojne powierzchnie, gęsta, lecz czyteln
 praca agenta pokazana jawnie.
 
 ```
-             ┌─────────────── marka C3 „Przestrzeń” ───────────────┐
+             ┌────── koncepcja marki „Przestrzeń” (zespół C) ──────┐
              │  łuk + punkt · Aurora · Figtree · ciepło, spokój      │
              └───────────────────────────┬──────────────────────────┘
                                          ▼
@@ -119,7 +119,7 @@ Pełny opis, konwencja nazw, budowanie i mapowanie na `@theme` Tailwind CSS 4:
 | `Tooltip` | `--color-neutral-800` (ciemny), `--color-neutral-900` (jasny), tekst `--color-neutral-50` | dymek podpowiedzi jest ciemny w obu motywach, czytelny na każdej powierzchni |
 | `Avatar` użytkownika | `--color-primary-700`, tekst `--color-white` | wypełnienie inicjałów niezależne od motywu (biel 7,06:1) |
 | `BeforeAfterCompare` | `--color-white` (uchwyt) | uchwyt musi być widoczny na każdym obrazie |
-| `Avatar` asystenta, przycisk wysyłki, `AgentStatus` | `--color-brand-*` | warstwa marki (rozdz. 4.2) |
+| `Avatar` asystenta, przycisk wysyłki, `AgentStatus` | `--color-brand-*` | warstwa marki (sekcja „Aurora i delikatny neon”) |
 
 **Tak:** `background: var(--raised); border: var(--border-width-thin) solid var(--line);`
 **Nie:** `background: var(--color-neutral-900);` w komponencie karty — w motywie jasnym
@@ -628,7 +628,7 @@ w [Bibliotece komponentów](../ui-kit/COMPONENT_LIBRARY.md).
 
 | Wymóg | Realizacja |
 |---|---|
-| Kontrast tekstu ≥ 4,5:1, elementów ≥ 3:1 (1.4.3, 1.4.11) | tabela rozdz. 4.4; obrys kontrolek `line-control` |
+| Kontrast tekstu ≥ 4,5:1, elementów ≥ 3:1 (1.4.3, 1.4.11) | tabela z sekcji „Tabela kontrastów”; obrys kontrolek `line-control` |
 | Fokus widoczny (2.4.7) i niezasłonięty (2.4.11) | `focus-ring` 2 px + 2 px odsunięcia; przyklejone pole wiadomości i pasek górny nie przykrywają elementu z fokusem (`scroll-padding` = wysokość paska) |
 | Cel dotykowy (2.5.8, AA: 24 px; produkt: 44 px) | `--control-touch-target` 44 px przy `pointer: coarse`; mniejsza kontrolka dostaje obszar trafienia przez `::after` |
 | Ograniczenie ruchu (2.3.3) | `prefers-reduced-motion: reduce` — czasy > 200 ms do 0, pętle oddechu wyłączone, zostają zmiany krycia |
@@ -771,10 +771,10 @@ Makiety referencyjne (HTML podpięty do `tokens.css`, render 2×, oba motywy w j
 
 | Kryterium | Sposób sprawdzenia |
 |---|---|
-| Każda para semantyczna spełnia WCAG 2.2 AA w obu motywach | tabela rozdz. 4.4 bez pozycji „NIE” |
-| Komponenty nie odwołują się do skal kolorów bazowych | przegląd kodu: `var(--color-(neutral|primary|…)-` poza warstwą semantyczną tylko w wyjątkach rozdz. 3 |
-| Aurora występuje wyłącznie w miejscach z rozdz. 4.2 | przegląd ekranów „Produkt i UX” |
-| Każda zasada ma parę „tak / nie” | rozdz. 2 |
+| Każda para semantyczna spełnia WCAG 2.2 AA w obu motywach | tabela z sekcji „Tabela kontrastów” bez pozycji „NIE” |
+| Komponenty nie odwołują się do skal kolorów bazowych | przegląd kodu: `var(--color-(neutral|primary|…)-` poza warstwą semantyczną tylko w wyjątkach z sekcji „Architektura tokenów” |
+| Aurora występuje wyłącznie w miejscach z sekcji „Aurora i delikatny neon” | przegląd ekranów „Produkt i UX” |
+| Każda zasada ma parę „tak / nie” | sekcja „Zasady projektowe” |
 | Makiety odpowiadają tokenom | makiety renderowane z `dist/tokens.css`, zero wartości kolorów w `podglad.css` |
 | Odsyłacze rozwiązywalne | kontrola odsyłaczy standardu redakcyjnego |
 

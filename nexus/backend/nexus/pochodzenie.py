@@ -1,7 +1,7 @@
 """Oznaczanie treści generowanych: znacznik IPTC ``DigitalSourceType`` w wynikach programów.
 
 Obraz, wideo i dźwięk z modelu to treść wygenerowana przez AI (AI Act, art. 50 ust. 2):
-powinna nieść w pliku informację o pochodzeniu, czytelną maszynowo. Etap 1 (ten moduł):
+powinna nieść w pliku informację o pochodzeniu, czytelną maszynowo. Znakowanie metadanymi (ten moduł):
 wyniki ``run_program`` z programów generatywnych dostają znacznik IPTC
 ``trainedAlgorithmicMedia`` —
 
@@ -11,7 +11,7 @@ wyniki ``run_program`` z programów generatywnych dostają znacznik IPTC
   ``DigitalSourceType`` (MP3 — ramka ID3 TXXX, FLAC/OGG — komentarz Vorbis) i komentarz
   z tą samą informacją (WAV — pole ICMT) przez ``ffmpeg`` bez przekodowania.
 
-Etap 2 — podpisany manifest C2PA (asercja ``c2pa.actions``) własnym certyfikatem — czeka na
+Podpisany manifest C2PA (asercja ``c2pa.actions``) własnym certyfikatem — czeka na
 decyzję właściciela i opinię prawną: testowy certyfikat ``c2patool`` nie jest uznawany.
 
 Oba programy działają w piaskownicy wyniku (``agent.piaskownica``), tak jak program, który

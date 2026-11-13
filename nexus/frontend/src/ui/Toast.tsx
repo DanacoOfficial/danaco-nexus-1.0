@@ -1,4 +1,4 @@
-// Dymki powiadomień (ui-kit, rozdz. 8.1): region aria-live istnieje przed pierwszym
+// Dymki powiadomień (ui-kit, sekcja „Toast”): region aria-live istnieje przed pierwszym
 // dymkiem, odliczanie wstrzymuje wskazanie kursorem i fokus.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";

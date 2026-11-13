@@ -31,5 +31,5 @@ ProtectHome=true
 ReadWritePaths=@STAGING_DANE@/valkey @STAGING_DANE@/run
 
 [Install]
-# Włączana przy oddzielaniu stagingu (Z30) — wtedy startuje razem z stagingiem.
+# Włączana przy zadaniu „oddzielenie stagingu od production” — wtedy startuje razem z stagingiem.
 WantedBy=danaco-nexus-staging.service

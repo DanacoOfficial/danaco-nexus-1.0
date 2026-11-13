@@ -33,7 +33,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-# Utwardzenie (Z51) — ten sam zestaw co w danaco-nexus-api i z tego samego powodu bez
+# Utwardzenie (zadanie „utwardzenie jednostek aplikacji zgodne z piaskownicą bwrap i limity zasobów”) — ten sam zestaw co w danaco-nexus-api i z tego samego powodu bez
 # ProtectKernelTunables=, ProtectKernelLogs=, ProtectHostname= i RestrictNamespaces= (piaskownica bwrap
 # agenta montuje własny /proc w nowych przestrzeniach nazw). @debug zostaje: strace i gdb w zadaniach.
 CapabilityBoundingSet=
@@ -48,7 +48,7 @@ LockPersonality=true
 SystemCallArchitectures=native
 SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
-# Zasoby (Z51): zadanie agenta z ciężkim programem nie może zabrać pamięci bazie ani API. Po przekroczeniu
+# Zasoby (zadanie „utwardzenie jednostek aplikacji zgodne z piaskownicą bwrap i limity zasobów”): zadanie agenta z ciężkim programem nie może zabrać pamięci bazie ani API. Po przekroczeniu
 # MemoryMax jądro zabija największy proces w tej jednostce (zwykle program zadania), a OOMPolicy=continue
 # zostawia proces roboczy i pozostałe zadania. Bez wymiany: program ponad limit ma zginąć, nie mielić dysku.
 # Procenty pamięci serwera (ns341156: 125 GB → ok. 40/50 GB); bazy mają CPUWeight=200.

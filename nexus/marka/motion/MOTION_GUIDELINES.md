@@ -21,11 +21,11 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Odbiorcy** | projektant · deweloper warstwy klienckiej · zespół „Design System” · zespół „Produkt i UX” |
 | **Przeznaczenie** | Jedno źródło reguł ruchu Danaco Nexus; na jego podstawie warstwa kliencka implementuje przejścia, a projektanci oceniają makiety ruchome. |
-| **Zakres** | Charakter ruchu, krzywe i czasy z tokenów, choreografia, pasek boczny, przesyłanie plików, rozmowa i strumieniowanie, praca agenta (`AgentStatus`), wczytywanie, mikrointerakcje, animacja znaku, uruchomienia i logowania, przejścia między widokami, `prefers-reduced-motion`, wydajność, tabela przekazania; etap 1B: praca agenta według narzędzia, stany aplikacji, przejścia widoków z elementem współdzielonym (rozdz. 20–25), mapa miejsc w aplikacji (rozdz. 26) |
+| **Zakres** | Charakter ruchu, krzywe i czasy z tokenów, choreografia, pasek boczny, przesyłanie plików, rozmowa i strumieniowanie, praca agenta (`AgentStatus`), wczytywanie, mikrointerakcje, animacja znaku, uruchomienia i logowania, przejścia między widokami, `prefers-reduced-motion`, wydajność, tabela przekazania; pakiet animacji stanów aplikacji: praca agenta według narzędzia, stany aplikacji, przejścia widoków z elementem współdzielonym (sekcje od „Praca agenta według narzędzia” do „Wzorce ruchu — pliki pakietu animacji stanów”), mapa miejsc w aplikacji (sekcja „Gdzie ruch siedzi w aplikacji”) |
 | **Poza zakresem** | Wartości tokenów i ich budowanie — [Tokeny projektowe](../design-tokens/README.md); kolor, typografia i stany komponentów — [System projektowy](../design-system/DESIGN_SYSTEM.md); przepływy i maszyna stanów `AgentStatus` — [Architektura UX](../product/UX_ARCHITECTURE.md); geometria znaku — [Koncepcje logo](../logo/LOGO_CONCEPTS.md) |
-| **Dokument nadrzędny** | [System projektowy](../design-system/DESIGN_SYSTEM.md), rozdz. 14 „Ruch” |
+| **Dokument nadrzędny** | [System projektowy](../design-system/DESIGN_SYSTEM.md), sekcja „Ruch” |
 | **Dokumenty powiązane** | [Tokeny projektowe](../design-tokens/README.md) · [System projektowy](../design-system/DESIGN_SYSTEM.md) · [Architektura UX](../product/UX_ARCHITECTURE.md) · [Koncepcje logo](../logo/LOGO_CONCEPTS.md) |
-| **Prototypy odniesienia** | [plansza ruchu](plansza-ruchu.png) · [krzywe](przyklady/krzywe-easing.png) · nagrania w `motion/przyklady/` · źródła scen w `motion/podglad/` (rozdz. 17) · [animacje stanów](stany/README.md) i [galeria](stany/kod/galeria.html) (rozdz. 20–25) · [animacja znaku i startu](start/README.md) (rozdz. 12) |
+| **Prototypy odniesienia** | [plansza ruchu](plansza-ruchu.png) · [krzywe](przyklady/krzywe-easing.png) · nagrania w `motion/przyklady/` · źródła scen w `motion/podglad/` (sekcja „Wzorce ruchu — pliki”) · [animacje stanów](stany/README.md) i [galeria](stany/kod/galeria.html) (sekcje „Praca agenta według narzędzia”, „Stany aplikacji”, „Przejścia widoków — rozszerzenie”, „Tabela przekazania — animacje stanów”, „Ograniczenie ruchu — animacje stanów”, „Wzorce ruchu — pliki pakietu animacji stanów”) · [animacja znaku i startu](start/README.md) (sekcja „Znak i ekran startowy”) |
 | **Źródła normatywne** | `design-tokens/animation.json` · `design-tokens/layout.json` · `design-tokens/dist/tokens.css` · znak z `logo/svg/` (wersja finalna) · WCAG 2.2 (2.2.2, 2.3.1, 2.3.3) |
 | **Zasada nadrzędna** | Ruch tłumaczy zmianę stanu i nigdy nie opóźnia pracy; gdy animacja i szybkość działania stoją w sprzeczności, wygrywa szybkość. |
 
@@ -77,7 +77,7 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
     - [23.3 Stany](#233-stany)
     - [23.4 Przejścia widoków](#234-przejścia-widoków)
 24. [Ograniczenie ruchu — animacje stanów](#24-ograniczenie-ruchu--animacje-stanów)
-25. [Wzorce ruchu — pliki etapu 1B](#25-wzorce-ruchu--pliki-etapu-1b)
+25. [Wzorce ruchu — pliki pakietu animacji stanów](#25-wzorce-ruchu--pliki-pakietu-animacji-stanów)
 26. [Gdzie ruch siedzi w aplikacji](#26-gdzie-ruch-siedzi-w-aplikacji)
 
 ---
@@ -86,7 +86,7 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 
 Ruch w Danaco Nexus jest językiem zmiany stanu. Mówi użytkownikowi, skąd coś przyszło, dokąd
 poszło, co jest w toku i co się właśnie skończyło. Nie jest ozdobnikiem ani sposobem na
-„ożywienie” ekranu. Charakter marki C3 „Przestrzeń” przekłada się na trzy cechy ruchu:
+„ożywienie” ekranu. Charakter marki — koncepcji „Przestrzeń” (Personal AI OS, zespół C, wybranej w zerowym etapie prac projektowych) — przekłada się na trzy cechy ruchu:
 
 | Cecha | Znaczenie w ruchu | Tak | Nie |
 |---|---|---|---|
@@ -188,7 +188,7 @@ pośrednich nie stosuje się.
 | przelot przez pół ekranu | ikona, karta | `moderate` / `slower` | — | karta pliku do kompozytora (`moderate`), ikona startowa do nagłówka (`slower`) |
 
 Na telefonie (szerokość poniżej `md`) czasy `moderate` i wyższe skraca się o jeden stopień,
-bo droga w pikselach jest krótsza; wyjątkiem jest sprężyna gestu (rozdz. 3.4), której czas
+bo droga w pikselach jest krótsza; wyjątkiem jest sprężyna gestu (sekcja „Sprężyna”), której czas
 wynika z fizyki.
 
 ### 3.3 Odległości
@@ -203,7 +203,7 @@ Skale (grupa `scale`): `--scale-press` 0,97 (wciśnięcie przycisku, karty, pozy
 `--scale-press-strong` 0,94 (wciśnięcie przycisku wysyłki), `--scale-enter` 0,98 (wejście
 palety, okna, nakładki upuszczania), `--scale-pop` 0,6 (wejście znacznika sukcesu i błędu,
 punktu kroku, podmiana ikony), `--scale-dot-min` 0,85 (dolna granica oddechu punktu). Innych
-wartości skali w interfejsie nie stosuje się; wyjątkiem są materiały znaku (rozdz. 12).
+wartości skali w interfejsie nie stosuje się; wyjątkiem są materiały znaku (sekcja „Znak i ekran startowy”).
 
 ### 3.4 Sprężyna
 
@@ -221,7 +221,7 @@ poniżej 0,3% drogi, niewidoczny. Czas ustalenia wynosi około 250 ms, czyli mie
 
 Warstwa kliencka czyta trzy zmienne sprężyny z `getComputedStyle` i liczy ruch w JavaScripcie
 (przykład w `motion/podglad/silnik.js`, funkcja `sprezyna`). Progi decyzji po puszczeniu:
-`--gesture-drawer-distance` 0,4 i `--gesture-drawer-velocity` 500 px/s (rozdz. 6.2).
+`--gesture-drawer-distance` 0,4 i `--gesture-drawer-velocity` 500 px/s (sekcja „Telefon: szuflada z gestem i sprężyną”).
 
 ---
 
@@ -272,7 +272,7 @@ zakres użycia. Wiadomość w rozmowie wchodzi krzywą `enter`.
 ```
 
 Legenda: każde pytanie rozstrzyga się na podstawie zdarzenia, nie wyglądu elementu. Gest
-palcem jest poza drzewem — po puszczeniu obowiązuje sprężyna (rozdz. 3.4).
+palcem jest poza drzewem — po puszczeniu obowiązuje sprężyna (sekcja „Sprężyna”).
 
 ---
 
@@ -443,7 +443,7 @@ Wzorce: `przyklady/czat-strumien.mp4` (plan weekendu — akapit, lista, akcje po
 | Element | Właściwość | Od → do | Czas | Krzywa | Uwagi |
 |---|---|---|---|---|---|
 | „Myślę…” | `opacity` | 1 → 0 | `fast` | `exit` | przy pierwszym tokenie |
-| wskaźnik w nagłówku odpowiedzi | oddech | rozdz. 10 | `ambient` | `linear` | trwa do końca strumienia, potem punkt zostaje statyczny |
+| wskaźnik w nagłówku odpowiedzi | oddech | sekcja „Wczytywanie” | `ambient` | `linear` | trwa do końca strumienia, potem punkt zostaje statyczny |
 | token (słowo) | `opacity` | 0 → 1 | `fast` | `enter` | bez przesunięcia; tempo narzuca serwer |
 | akcje pod odpowiedzią (kopiuj, ponów) | `opacity` | 0 → 1 | `base` | `enter` | po zakończeniu strumienia |
 
@@ -464,7 +464,7 @@ Wzorce: `przyklady/czat-strumien.mp4` (plan weekendu — akapit, lista, akcje po
 | kursor tekstu | koniec | `opacity` 1 → 0, `fast`, `exit` | w chwili zakończenia |
 | blok kodu (ramka z paskiem języka) | `opacity`, `translate` Y | 0 → 1, 6 px → 0, `base`, `enter` | ramka wchodzi, zanim pojawi się pierwszy wiersz |
 | wiersz kodu | `opacity` | 0 → 1, `fast`, `enter` | wiersz za wierszem, tempem serwera |
-| „Kopiuj” → „Skopiowano” | rozdz. 11 | powrót po `--delay-copied` (2000 ms) | — |
+| „Kopiuj” → „Skopiowano” | sekcja „Mikrointerakcje” | powrót po `--delay-copied` (2000 ms) | — |
 
 ### 8.4 Przewijanie
 
@@ -485,7 +485,7 @@ pozycji — ruch nie zatrzymuje się i nie szarpie.
 Wzorce: `przyklady/agent-status-zdjecie.mp4` (osobisty: „Odnawiam stare zdjęcie…” → „Rekonstruuję
 twarze…” → „Powiększam 4×…” → wynik z porównaniem przed/po), `przyklady/agent-status.mp4` (dokument:
 analiza, OCR, Real-ESRGAN) i `przyklady/agent-status-blad.mp4` (błąd w kroku trzecim). Maszyna stanów karty jest opisana w [Architekturze UX](../product/UX_ARCHITECTURE.md),
-rozdz. 5.6; ten rozdział ustala ruch przejść.
+sekcja „AgentStatus i stopniowanie autonomii”; ten rozdział ustala ruch przejść.
 
 ```
              ┌──────────┐  start   ┌──────────┐  krok ok  ┌──────────────┐
@@ -618,7 +618,7 @@ Wzorzec: `przyklady/mikrointerakcje.mp4` (pętla zamknięta 3,6 s, osiem komóre
 
 ## 12. Znak i ekran startowy
 
-> Rozdział zastępuje dotychczasowy rozdz. 12 (intro znaku z etapu 1, odrzucone przez właściciela).
+> Rozdział zastępuje dotychczasową sekcję „Znak i ekran startowy” (intro znaku z pierwszego etapu prac projektowych marki, odrzucone przez właściciela).
 > Pełna specyfikacja, storyboardy klatka po klatce, kod referencyjny i rendery:
 > [Animacja znaku i startu](start/README.md).
 
@@ -699,7 +699,7 @@ górny; zmienia się wyłącznie obszar treści.
 | szczegół → lista | panel: `translate` X 0 → 16 px, `opacity` 1 → 0 | — | `base` | `exit` |
 | otwarcie okna dialogowego | zasłona `--scrim` `opacity` 0 → 1 | okno `opacity` 0 → 1, `scale` `--scale-enter` → 1 | `moderate` | `enter` |
 | zamknięcie okna dialogowego | okno `opacity` 1 → 0, `scale` 1 → `--scale-enter` | — | `base` | `exit` |
-| przejście w nowej rozmowie (ekran powitalny → rozmowa) | powitanie `opacity` 1 → 0 | pierwsza wiadomość wg rozdz. 8.1 | `fast` / `base` | `exit` / `enter` |
+| przejście w nowej rozmowie (ekran powitalny → rozmowa) | powitanie `opacity` 1 → 0 | pierwsza wiadomość wg sekcji „Wiadomość użytkownika” | `fast` / `base` | `exit` / `enter` |
 
 | Zasada | Tak | Nie |
 |---|---|---|
@@ -766,7 +766,7 @@ i podstawia skalę 1; animacje sterowane skryptem (sprężyna, przewijanie) spra
 | **Budżet klatki** | 60 kl./s, 16,7 ms na klatkę; skrypt w klatce animacji do 4 ms | przesunięcie szuflady ustawiane w `requestAnimationFrame` | odczyt `getBoundingClientRect` i zapis stylu naprzemiennie w pętli |
 | **`will-change`** | ustawiane na czas animacji i zdejmowane po niej; nigdy w arkuszu na stałe | `will-change: transform` dodane przy `pointerdown` szuflady, zdjęte po ustaleniu sprężyny | `* { will-change: transform }` |
 | **Warstwy** | jednocześnie promowanych warstw najwyżej 12 na ekranie | tokeny strumienia nie dostają własnych warstw — animują tylko `opacity` bez `will-change` | każda z 300 wyrazów odpowiedzi jako osobna warstwa |
-| **Układ** | zmiana układu raz na przejście (FLIP): pomiar → przełączenie → przesunięcie odwrotne → animacja do zera | pasek boczny rozdz. 6.1 | przeliczanie układu w każdej klatce |
+| **Układ** | zmiana układu raz na przejście (FLIP): pomiar → przełączenie → przesunięcie odwrotne → animacja do zera | pasek boczny, sekcja „Komputer” | przeliczanie układu w każdej klatce |
 | **Rozmycie** | `backdrop-filter` (`--blur-*`) nie jest animowane; zasłona z rozmyciem wchodzi przez `opacity` | rozmycie stałe, animowane krycie warstwy | animacja `blur(0)` → `blur(20px)` |
 | **Pętle poza widokiem** | oddech i błysk zatrzymują się, gdy element jest poza obszarem widocznym albo karta przeglądarki jest ukryta | `IntersectionObserver` pauzuje animację | 40 oddychających wskaźników w historii rozmowy |
 | **Pomiar** | każdy nowy wzorzec ruchu sprawdzony nagraniem wydajności w Chrome na urządzeniu o 4× spowolnionym procesorze | brak klatek dłuższych niż 16,7 ms w przebiegu | ocena płynności „na oko” na stacji roboczej |
@@ -838,7 +838,7 @@ w `motion/przyklady/` są ich zapisem klatka po klatce.
 | widok — wejście | `opacity`, `translate` | 0, 0 6px | 1, 0 | `--duration-slow` | `--easing-enter` | 70 ms |
 | widok — wyjście | `opacity` | 1 | 0 | `--duration-fast` | `--easing-exit` | 0 |
 
-Specyfikacja pomocnicza dla warstwy klienckiej (interfejsy TypeScript; implementacja poza etapem 1):
+Specyfikacja pomocnicza dla warstwy klienckiej (interfejsy TypeScript; implementacja poza pierwszym etapem prac projektowych marki):
 
 ```ts
 /** Nazwy tokenów czasu i krzywej — jedno źródło z design-tokens/animation.json. */
@@ -899,7 +899,7 @@ otwarty w przeglądarce odtwarza scenę w pętli; parametr `?t=ms` zatrzymuje j�
 Kursor strzałki i wskazanie klawiszy w nagraniach są elementami demonstracyjnymi, nie częścią
 interfejsu. Zdjęcie ślubne w wariancie osobistym (`podglad/zasoby/zdjecie-po.jpg`) wygenerował
 SDXL-Turbo; wersję „przed” uzyskano z niego postarzeniem w ImageMagick (sepia, szum, rysy,
-rozmycie). Para przed/po ilustruje ruch porównania, nie wynik GFPGAN ani Real-ESRGAN. Wersja 3D intro znaku (Blender) nie powstała w etapie 1 — rozdz. 18.
+rozmycie). Para przed/po ilustruje ruch porównania, nie wynik GFPGAN ani Real-ESRGAN. Wersja 3D intro znaku (Blender) nie powstała w pierwszym etapie prac projektowych marki — sekcja „Braki w tokenach i sprawy otwarte”.
 
 ---
 
@@ -916,10 +916,10 @@ Braki zgłoszone w pierwszej wersji dokumentu zespół „Design System” zamkn
 | brak zwłoki dymka podpowiedzi | `--delay-tooltip` 500 ms, `--delay-tooltip-skip` 300 ms (nie `--duration-slow`) | zamknięte |
 | brak progów gestu | `--gesture-drawer-distance` 0,4, `--gesture-drawer-velocity` 500 px/s | zamknięte |
 | `emphasized` z przebiegiem 0,65% | `cubic-bezier(0.2, 0, 0, 1.25)`, przebieg ok. 3,3%; tylko znak, dymek powiadomienia, elementy pracy AI | zamknięte |
-| wejście wiadomości: `slow` + `emphasized` czy `base` + `enter` | `base` + `enter`, zgodnie z [Architekturą UX](../product/UX_ARCHITECTURE.md) rozdz. 8.4; `slow` — zmiana widoku i ekran powitalny | zamknięte |
+| wejście wiadomości: `slow` + `emphasized` czy `base` + `enter` | `base` + `enter`, zgodnie z [Architekturą UX](../product/UX_ARCHITECTURE.md), sekcja „Ruch”; `slow` — zmiana widoku i ekran powitalny | zamknięte |
 | czas pokazu dymka powiadomienia i stanu „Skopiowano” | `--delay-toast` 5000 ms, `--delay-toast-long` 8000 ms, `--delay-copied` 2000 ms | zamknięte |
 | skala oddechu znaku (1–1,12 w intro, 1–1,14 na ekranie startowym) poza `--scale-dot-min` | wyjątek materiału marki — do potwierdzenia przez zespół „Design System” | otwarte |
-| wersja 3D intro znaku | nie wykonano (opcjonalna; serwer bez GPU); etap 2, po zatwierdzeniu intro 2D | otwarte |
+| wersja 3D intro znaku | nie wykonano (opcjonalna; serwer bez GPU); drugi etap prac projektowych marki, po zatwierdzeniu intro 2D | otwarte |
 | rozdzielczość nagrania ekranu startowego | 786 × 1704 (2×), bo 1179 px (3×) jest nieparzyste dla H.264; przy potrzebie 3× — dopełnienie do 1180 px | otwarte |
 
 ---
@@ -929,21 +929,21 @@ Braki zgłoszone w pierwszej wersji dokumentu zespół „Design System” zamkn
 | Kryterium | Sposób sprawdzenia |
 |---|---|
 | Każdy czas, krzywa, odległość, skala i opóźnienie w kodzie ruchu pochodzi ze zmiennej `--duration-*`, `--easing-*`, `--distance-*`, `--scale-*`, `--delay-*`, `--stagger-*`, `--spring-*` albo `--gesture-*` | przeszukanie arkuszy i komponentów pod kątem `ms`, `cubic-bezier(` i `px` w deklaracjach `transition` i `animation` — zero trafień poza `tokens.css` |
-| Animowane są wyłącznie `transform` i `opacity` poza trzema wyjątkami rozdz. 15 | przegląd kodu i nagranie wydajności Chrome: brak etapów „Layout” w klatkach animacji |
+| Animowane są wyłącznie `transform` i `opacity` poza trzema wyjątkami z sekcji „Wydajność” | przegląd kodu i nagranie wydajności Chrome: brak etapów „Layout” w klatkach animacji |
 | 60 kl./s na urządzeniu o 4× spowolnionym procesorze dla: paska bocznego, palety, strumienia, `AgentStatus` | nagranie wydajności, zero klatek dłuższych niż 16,7 ms |
-| `prefers-reduced-motion: reduce` realizuje tabelę rozdz. 14 w całości | emulacja w narzędziach deweloperskich; każdy wiersz tabeli sprawdzony |
+| `prefers-reduced-motion: reduce` realizuje tabelę z sekcji „Ograniczenie ruchu” w całości | emulacja w narzędziach deweloperskich; każdy wiersz tabeli sprawdzony |
 | Żadna pętla nie trwa po zakończeniu stanu, który ją uruchomił | test: po zakończeniu pracy agenta `document.getAnimations()` nie zawiera animacji oddechu |
 | Interfejs przyjmuje działanie w trakcie każdej animacji | test: wpisanie znaku w paletę w 50 ms od `Ctrl K` trafia do pola |
-| Nagrania w `motion/przyklady/` odpowiadają wartościom z tabeli rozdz. 16 | odtworzenie `zbuduj.sh` po zmianie tokenów i porównanie klatek kluczowych z planszą |
-| Każda zasada ma parę „tak / nie” | rozdz. 2, 4–13, 15 |
+| Nagrania w `motion/przyklady/` odpowiadają wartościom z tabeli z sekcji „Specyfikacja przekazania” | odtworzenie `zbuduj.sh` po zmianie tokenów i porównanie klatek kluczowych z planszą |
+| Każda zasada ma parę „tak / nie” | sekcje od „Zasady ruchu” oraz od „Krzywe ruchu” do „Przejścia między widokami”, a także „Wydajność” |
 | Odsyłacze rozwiązywalne | kontrola odsyłaczy standardu redakcyjnego |
 
 ---
 
 ## 20. Praca agenta według narzędzia
 
-Pakiet etapu 1B: [Animacje stanów aplikacji](stany/README.md), kod `motion/stany/kod/narzedzia.js`,
-nagrania `motion/stany/wideo/<id>.mp4`, plansze 01–02. Rozdział uzupełnia rozdz. 9 i 10:
+Pakiet animacji stanów aplikacji: [Animacje stanów aplikacji](stany/README.md), kod `motion/stany/kod/narzedzia.js`,
+nagrania `motion/stany/wideo/<id>.mp4`, plansze 01–02. Rozdział uzupełnia sekcje „Praca agenta — AgentStatus” i „Wczytywanie”:
 wskaźnik pracy (oddychający punkt) zostaje wskaźnikiem ogólnym („Myślę…”, „Planuję kolejne
 kroki…”), a gdy krok ma narzędzie, głowa `AgentStatus` pokazuje mikroanimację tego narzędzia.
 
@@ -959,7 +959,7 @@ kroki…”), a gdy krok ma narzędzie, głowa `AgentStatus` pokazuje mikroanima
 ```
 
 Legenda: obie wersje pochodzą z jednego identyfikatora (`NexusRuch.utworz("ocr", …)`) i
-tego samego zegara; wersja duża znika, gdy przychodzi wynik (rozdz. 9, wiersz „wynik”).
+tego samego zegara; wersja duża znika, gdy przychodzi wynik (sekcja „Praca agenta — AgentStatus”, wiersz „wynik”).
 
 | Narzędzie | Id | Ruch rozpoznawczy | Pętla |
 |---|---|---|---|
@@ -974,7 +974,7 @@ tego samego zegara; wersja duża znika, gdy przychodzi wynik (rozdz. 9, wiersz �
 | plan wycieczki | `wycieczka` | postoje opadają, trasa rysuje się od postoju do postoju | jak wyżej |
 | automatyzacja | `automatyzacja` | łańcuch kroków, punkt wraca na początek pod łukiem; bez kół zębatych | jak wyżej |
 
-`*` — czynność bez narzędzia w produkcie (księga marki, rozdz. 3.6); animacji nie pokazuje
+`*` — czynność bez narzędzia w produkcie (księga marki, sekcja „Słownik statusów agenta”); animacji nie pokazuje
 się w materiałach promocyjnych jako funkcji dostępnej dziś.
 
 | Zasada | Tak | Nie |
@@ -983,7 +983,7 @@ się w materiałach promocyjnych jako funkcji dostępnej dziś.
 | Mikro i duża mają wspólny zegar i wspólny motyw ruchu. | w obu OCR linia skanu i wiersze dopisywane za nią | mikro kręci się w kółko, duża rysuje skan |
 | Obrys ma 2 px w każdym rozmiarze. | 24, 32, 48 px — ta sama grubość jak w ikonach | obrys skalowany do 4 px w 48 px |
 | Wersja mikro ma jeden ruch główny i najwyżej trzy elementy. | ramka strony, trzy wiersze, linia skanu | pomniejszona ilustracja z poświatą i paskami |
-| Pętla trwa, dopóki trwa krok; koniec kroku zastępuje ją znacznikiem ✓ (rozdz. 9). | `zniszcz()` po zdarzeniu końca kroku | pętla dokręca cykl do końca |
+| Pętla trwa, dopóki trwa krok; koniec kroku zastępuje ją znacznikiem ✓ (sekcja „Praca agenta — AgentStatus”). | `zniszcz()` po zdarzeniu końca kroku | pętla dokręca cykl do końca |
 
 ---
 
@@ -992,7 +992,7 @@ się w materiałach promocyjnych jako funkcji dostępnej dziś.
 Kod `motion/stany/kod/stany.js`, nagrania `motion/stany/wideo/<id>.mp4`, plansze 03–07.
 Znaczniki stanu (sukces, błąd, ostrzeżenie) obsługują dymki powiadomień, kroki i karty;
 momenty samego znaku marki (sukces, błąd, brak połączenia w nagłówku i awatarze) opisuje
-rozdz. 12.3 — nie należy ich zamieniać miejscami.
+sekcji „Momenty znaku” — nie należy ich zamieniać miejscami.
 
 | Stan | Id | Czas | Ruch |
 |---|---|---|---|
@@ -1024,7 +1024,7 @@ rozdz. 12.3 — nie należy ich zamieniać miejscami.
 ## 22. Przejścia widoków — rozszerzenie
 
 Kod `motion/stany/kod/przejscia.js`, nagrania `widoki.mp4`, `podglad-pliku.mp4`,
-`szuflada.mp4`, plansze 08–09. Rozdział uzupełnia rozdz. 6.2 i 13.
+`szuflada.mp4`, plansze 08–09. Rozdział uzupełnia sekcje „Telefon: szuflada z gestem i sprężyną” i „Przejścia między widokami”.
 
 ```
  KARTA W SIATCE                                   PANEL PODGLĄDU
@@ -1212,7 +1212,7 @@ krycia w `--duration-fast`. Pętle nie startują; tekst statusu, procent i komun
 
 ---
 
-## 25. Wzorce ruchu — pliki etapu 1B
+## 25. Wzorce ruchu — pliki pakietu animacji stanów
 
 | Wzorzec | Źródło | Nagranie i plansza |
 |---|---|---|
@@ -1318,7 +1318,7 @@ Po zdjęciu znacznika reguła przestaje obowiązywać, animacja wraca i rusza od
 czyli najpierw przejście, potem kaskada. Pomiar po poprawce: 0 animacji kaskady w czasie
 przejścia, 8 w chwili jego zakończenia (`.logs/kaskada-atrapa2.log`).
 
-Granica jest ostra i wynika wprost z rozdz. 13: **nie wolno dokładać kaskady do treści,
+Granica jest ostra i wynika wprost z sekcji „Przejścia między widokami”: **nie wolno dokładać kaskady do treści,
 która montuje się razem z widokiem** — wtedy biegnie razem z przejściem i czyta się jak
 usterka, dokładnie tak, jak opisuje reguła „dwa ruchy na jednej zmianie”. Statyczne
 zastosowania w pustym stanie modułu (np. `ZASTOSOWANIA` w Obrazach) zostają bez ruchu
@@ -1330,7 +1330,7 @@ czas trwania, ale nie opóźnienie**. Pomiar na wydaniu, tryb `reduce`: `transit
 stoi wtedy na kryciu 0 przez całe opóźnienie i wyskakuje skokiem — treść wchodzi schodkami,
 czyli robi dokładnie to, przed czym ograniczenie ruchu ma chronić. Od 21 września 2026 obie
 gałęzie (`@media (prefers-reduced-motion: reduce)` i `:root[data-ruch="ograniczony"]`)
-zerują również `animation-delay` i `transition-delay`. Reguła ogólna do rozdz. 14:
+zerują również `animation-delay` i `transition-delay`. Reguła ogólna do sekcji „Ograniczenie ruchu”:
 **wyciszenie ruchu obejmuje cały przebieg, a opóźnienie jest jego częścią** — nie wystarczy
 skrócić samo trwanie.
 

@@ -1,4 +1,4 @@
-// Klawisz skrótu (ui-kit, rozdz. 9.8). Cyfry tabelaryczne, wariant odwrócony do dymka.
+// Klawisz skrótu (ui-kit, sekcja „Kbd”). Cyfry tabelaryczne, wariant odwrócony do dymka.
 
 import { cx, shortcutLabel, type BaseProps, type Shortcut } from "./types";
 

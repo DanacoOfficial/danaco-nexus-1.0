@@ -1,4 +1,4 @@
-// Klawisz Esc zatrzymuje pracującego agenta (DESIGN_SYSTEM, rozdz. 2 — „praca agenta
+// Klawisz Esc zatrzymuje pracującego agenta (DESIGN_SYSTEM, sekcja „Zasady projektowe” — „praca agenta
 // jest jawna i przerywalna”), ale wyłącznie w widoku czatu tej rozmowy. Esc użyty do zamknięcia
 // menu, listy, edycji nazwy, okna albo palety należy do nich i zadania nie rusza. Przy dwóch rozmowach
 // obok siebie Esc zatrzymuje tylko tę, w której jest fokus; bez fokusu – rozmowę panelu aktywnego.

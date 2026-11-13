@@ -54,7 +54,7 @@ export function Odsylacz({
   );
 }
 
-// Kształt przycisków strony produktu (pigułka, 44 px). `ui-nacisk` daje wciśnięcie skalą `--scale-press` (motion, rozdz. 11) — jedna reguła
+// Kształt przycisków strony produktu (pigułka, 44 px). `ui-nacisk` daje wciśnięcie skalą `--scale-press` (motion, sekcja „Mikrointerakcje”) — jedna reguła
 // dla przycisku i dla odsyłacza w postaci przycisku.
 const PRZYCISK_PODSTAWA =
   "ui-nacisk ui-przejscie inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
@@ -190,7 +190,7 @@ export function Komunikat({ tekst, rodzaj = "info" }: { tekst: string; rodzaj?: 
     blad: "border-line-strong bg-danger-soft text-fg",
     sukces: "border-line-strong bg-success-soft text-fg",
   }[rodzaj];
-  // Znak odgrywa moment „sukces” albo „błąd” (motion/start/README.md, rozdz. 8). Jest ozdobą —
+  // Znak odgrywa moment „sukces” albo „błąd” (motion/start/README.md, sekcja „Przekazanie dla frontendu”). Jest ozdobą —
   // treść komunikatu niesie samo zdanie obok.
   const moment = { info: null, blad: "blad", sukces: "sukces" }[rodzaj] as MomentZnaku | null;
   return (

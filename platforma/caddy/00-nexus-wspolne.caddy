@@ -1,7 +1,7 @@
 # Fragmenty wspólne dla wszystkich witryn Nexusa pod danaco-nexus.pl. Nazwa pliku sortuje się przed
 # pozostałymi, bo główny Caddyfile importuje witryny/*.caddy alfabetycznie, a fragment musi być wczytany
 # przed blokiem, który go importuje.
-# Surowe dzienniki dostępu (z adresami IP) najwyżej 30 dni — decyzja D7 z 28.09.2026; agregaty bez IP
+# Surowe dzienniki dostępu (z adresami IP) najwyżej 30 dni — decyzja z 28.09.2026 o retencji dzienników; agregaty bez IP
 # (deploy/seo/agregaty_dziennika.py) zostają dłużej.
 # Sekrety (hasz hasła przedsionków, sekrety SSO chmury) Caddy czyta wprost z /etc/danaco/secrets/danaco-nexus-1.0/caddy/
 # (caddy:caddy, 0600; katalogi root 0711); treści sekretów nie ma w repozytorium.

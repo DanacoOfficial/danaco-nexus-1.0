@@ -32,7 +32,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-# Utwardzenie jak w danaco-nexus-worker (Z51; opis wyłączeń tam). Zasoby mniejsze: jedno zadanie
+# Utwardzenie jak w danaco-nexus-worker (zadanie „utwardzenie jednostek aplikacji zgodne z piaskownicą bwrap i limity zasobów”; opis wyłączeń tam). Zasoby mniejsze: jedno zadanie
 # naraz, a staging nie może odebrać pamięci produkcji (125 GB → ok. 15/20 GB).
 CapabilityBoundingSet=
 PrivateDevices=true

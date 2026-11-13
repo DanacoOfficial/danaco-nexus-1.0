@@ -1,4 +1,4 @@
-// Treść strony produktu. Źródło: landing/LANDING_PAGE_SPEC.md, rozdz. 7 (dokument wiążący).
+// Treść strony produktu. Źródło: landing/LANDING_PAGE_SPEC.md, sekcja „Sekcje — treść i zachowanie” (dokument wiążący).
 
 // Liczba programów pochodzi z rejestru programów serwera – wpisana ręcznie rozjechałaby się z aplikacją.
 import { LICZBA_PROGRAMOW } from "../dane/narzedzia";

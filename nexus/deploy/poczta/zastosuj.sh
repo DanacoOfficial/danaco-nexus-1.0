@@ -18,7 +18,7 @@
 # usługa startuje zwykle. Plan zakłada stałe konto administratora (hasło z pliku, logowanie tylko
 # z 127.0.0.1 i ::1); nim działają kolejne uruchomienia i przeładowanie certyfikatu.
 # W trybie recovery nasłuch 8080 może nie być ograniczony do pętli zwrotnej — z zewnątrz
-# zamyka go zapora z W1 (ufw przepuszcza tylko 22, 80, 443, 25, 465, 587, 993).
+# zamyka go zapora z przygotowania serwera (ufw przepuszcza tylko 22, 80, 443, 25, 465, 587, 993).
 #
 # Hasła kont z planu to pliki /etc/danaco/secrets/danaco-mail/passwords/<adres> (0600 danaco-poczta).
 # Brakujące skrypt tworzy (losowe, 32 znaki); istniejących nie zmienia. Plan z hasłami nie trafia

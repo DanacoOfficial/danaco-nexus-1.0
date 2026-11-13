@@ -196,7 +196,7 @@ export function WidokPlikow(p: WidokPlikowProps) {
   return (
     <div onKeyDown={klawisz}>
       {/* Lista dociera po odpowiedzi serwera, więc kaskada nie zderza się z przejściem
-       widoku – ono skończyło się wcześniej (motion, rozdz. 5 i 13). */}
+       widoku – ono skończyło się wcześniej (motion, sekcje „Choreografia” i „Przejścia między widokami”). */}
       <Stagger
         as="ul"
         aria-label="Pliki"

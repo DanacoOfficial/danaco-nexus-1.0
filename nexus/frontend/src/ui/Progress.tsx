@@ -1,4 +1,4 @@
-// Postęp i wskaźniki oczekiwania (ui-kit, rozdz. 9.5).
+// Postęp i wskaźniki oczekiwania (ui-kit, sekcja „Progress i Spinner”).
 
 import { cx, type BaseProps } from "./types";
 

@@ -1,4 +1,4 @@
-// Znacznik stanu (ui-kit, rozdz. 9.1) i etykieta interaktywna (rozdz. 9.2).
+// Znacznik stanu (ui-kit, sekcja „Badge”) i etykieta interaktywna (sekcja „Tag”).
 
 import type { ReactNode } from "react";
 import { IconButton } from "./Button";

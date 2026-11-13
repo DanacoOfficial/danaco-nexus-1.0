@@ -1,6 +1,6 @@
 // Sekcje strony produktu: kroki, różnice, ruch, filmy, prywatność, zaufanie, cennik, pytania, wezwanie końcowe.
 // Wstępy sekcji opowieści (tytuł, podtytuł, akapit) idą z `WSTEPY_SEKCJI` w tresc.ts.
-// Treść i zachowanie: landing/LANDING_PAGE_SPEC.md, rozdz. 7.
+// Treść i zachowanie: landing/LANDING_PAGE_SPEC.md, sekcja „Sekcje — treść i zachowanie”.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CheckIcon, ChevronIcon, DownloadIcon, FileIcon, PlusIcon, StopIcon } from "../components/icons";

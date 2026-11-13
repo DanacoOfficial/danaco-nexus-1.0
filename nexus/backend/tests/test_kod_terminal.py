@@ -148,7 +148,7 @@ def test_terminal_nie_siega_uslug_na_petli_zwrotnej_serwera(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    """KR-2: terminal nie ma sieci hosta — API, Qdrant i chmura na 127.0.0.1 są poza zasięgiem.
+    """Izolacja sieci: terminal nie ma sieci hosta — API, Qdrant i chmura na 127.0.0.1 są poza zasięgiem.
 
     ``git ls-remote`` to jedyna droga do sieci bez znaków powłoki; na sieci hosta dostałby
     odpowiedź HTTP serwera testowego, w piaskownicy nie nawiąże nawet połączenia.

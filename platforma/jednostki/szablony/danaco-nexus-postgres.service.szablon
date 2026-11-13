@@ -8,7 +8,7 @@ PartOf=danaco-nexus.target
 
 [Service]
 Type=notify
-# Przy rywalizacji o procesor bazy przed zadaniami agenta (worker: 50) — Z51.
+# Przy rywalizacji o procesor bazy przed zadaniami agenta (worker: 50) — zadanie „utwardzenie jednostek aplikacji zgodne z piaskownicą bwrap i limity zasobów”.
 CPUWeight=200
 User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@
@@ -39,7 +39,7 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=@PRODUCTION_DANE@/postgres @PRODUCTION_DANE@/run
-@?GNIAZDA_WSPOLNE@# Drugi katalog gniazd (Z30): staging na własnym koncie sięga bazy przez grupę gniazd, bez dostępu
+@?GNIAZDA_WSPOLNE@# Drugi katalog gniazd (zadanie „oddzielenie stagingu od production”): staging na własnym koncie sięga bazy przez grupę gniazd, bez dostępu
 @?GNIAZDA_WSPOLNE@# do katalogu danych produkcji. Katalog zakłada tmpfiles.d (0750 danaco-nexus:danaco-nexus-sockets).
 @?GNIAZDA_WSPOLNE@# „-”: bez tego katalogu baza produkcji wstaje dalej (PostgreSQL ostrzega o braku drugiego gniazda),
 @?GNIAZDA_WSPOLNE@# zamiast paść na przestrzeni nazw (226/NAMESPACE) — bez gniazda traci dostęp tylko staging.

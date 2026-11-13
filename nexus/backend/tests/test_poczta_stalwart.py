@@ -332,7 +332,7 @@ def test_sprzatanie_dziennikow_poczty_po_30_dniach() -> None:
 
 
 def test_sondy_stanu_i_list_dnsbl_z_powiadomieniem_przy_bledzie() -> None:
-    """MS-085: porty poczty, kolejka, dysk co 15 minut i adres wychodzący na listach DNSBL raz na dobę."""
+    """Porty poczty, kolejka, dysk co 15 minut i adres wychodzący na listach DNSBL raz na dobę."""
     for nazwa, tryb in (("sondy", "--stan"), ("listy", "--listy")):
         jednostka = (POCZTA / f"danaco-poczta-{nazwa}.service").read_text(encoding="utf-8").splitlines()
         assert "Type=oneshot" in jednostka

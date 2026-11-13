@@ -1,4 +1,4 @@
-// Pole tekstowe jednowierszowe (ui-kit, rozdz. 3.1) i pole wyszukiwania (rozdz. 3.3).
+// Pole tekstowe jednowierszowe (ui-kit, sekcja „TextField”) i pole wyszukiwania (sekcja „SearchField”).
 
 import { forwardRef, useId, useRef, type InputHTMLAttributes } from "react";
 import { Field, klasyPola, opisPola } from "./Field";

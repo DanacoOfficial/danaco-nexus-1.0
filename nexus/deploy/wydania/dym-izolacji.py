@@ -1,6 +1,6 @@
 """Test dymny izolacji kont na produkcji: dwa tymczasowe konta, A tworzy, B nie widzi; oba usuwane.
 
-Do tego piaskownica terminala modułu Kod (KR-2): polecenie konta A nie dosięga usług na pętli
+Do tego izolacja sieci sandboxa terminala modułu Kod: polecenie konta A nie dosięga usług na pętli
 zwrotnej serwera (API, Qdrant, chmura), adresów samego serwera ani portów spoza listy proxy.
 
 Użycie: python dym-izolacji.py [--api https://danaco-nexus.pl] [--adres-serwera 5.39.69.152]

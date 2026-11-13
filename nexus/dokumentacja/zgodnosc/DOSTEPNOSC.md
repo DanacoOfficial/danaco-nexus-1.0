@@ -23,8 +23,8 @@ dostępności i obowiązek informowania, jak usługa je spełnia. Do oceny radcy
 
 | Wariant | Kiedy | Co robimy | Kryterium planu naprawy |
 |---|---|---|---|
-| A | spółka jest mikroprzedsiębiorcą i wyłączenie obejmuje jej usługi | wpis w rozdz. 4 tego dokumentu: dane, z których wynika status (rok obrotowy, zatrudnienie, obrót albo suma bilansowa, powiązania), data i kto ustalił; bez zmian w regulaminie | wpis z uzasadnieniem i datą |
-| B | wyłączenie nie przysługuje | rozdział regulaminu z rozdz. 3 (po ocenie dostępności i opinii radcy), ta sama treść w witrynie; stała droga zgłaszania barier | regulamin w Nexus Home zawiera informację o dostępności |
+| A | spółka jest mikroprzedsiębiorcą i wyłączenie obejmuje jej usługi | wpis w sekcji „Wpis dla wariantu A” tego dokumentu: dane, z których wynika status (rok obrotowy, zatrudnienie, obrót albo suma bilansowa, powiązania), data i kto ustalił; bez zmian w regulaminie | wpis z uzasadnieniem i datą |
+| B | wyłączenie nie przysługuje | rozdział regulaminu z sekcji „Projekt rozdziału regulaminu (wariant B)” (po ocenie dostępności i opinii radcy), ta sama treść w witrynie; stała droga zgłaszania barier | regulamin w Nexus Home zawiera informację o dostępności |
 
 Wymagania dostępności obowiązują w wariancie B niezależnie od tekstu w regulaminie — tekst tylko o nich informuje.
 Część pracy już jest w kodzie (niżej), ale pełnej oceny interfejsu nie było: plan przewiduje ją w audycie powtórnym
@@ -52,7 +52,7 @@ Brzmienie robocze do przeglądu radcy — miejsca w nawiasach kwadratowych uzupe
 >    alternatywnym.
 > 5. [Organ nadzoru nad spełnianiem wymagań dostępności usług i droga skargi — do wskazania przez radcę.]
 
-Miejsce w regulaminie: osobny rozdział po rozdz. 11 („Dostępność usługi i etap rozwoju” dotyczy ciągłości działania,
+Miejsce w regulaminie: osobny rozdział po rozdziale „Dostępność usługi i etap rozwoju” (ten rozdział dotyczy ciągłości działania,
 nie dostępności dla osób z niepełnosprawnościami — przy publikacji warto zmienić jego tytuł, żeby się nie myliły).
 Wejście w życie: z najbliższą wersją dokumentów prawnych publikowaną przez Nexus Home; zasada zapowiedzi zmian z wyprzedzeniem nie obowiązuje.
 

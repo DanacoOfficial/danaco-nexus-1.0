@@ -55,13 +55,13 @@
   const ograniczony = !nagranie && (wyciszone || matchMedia("(prefers-reduced-motion: reduce)").matches);
   const NS = "http://www.w3.org/2000/svg";
 
-  // Geometria znaku w jednostkach sygnetu 84 × 84 (logo/LOGO_CONCEPTS.md, rozdz. 4.1, siatka 96 minus 6).
+  // Geometria znaku w jednostkach sygnetu 84 × 84 (logo/LOGO_CONCEPTS.md, sekcja „Siatka i wymiary”, siatka 96 minus 6).
   const LUK = { lx: 23, px: 61, cx: 42, cy: 41, r: 19, dol: 63, grubosc: 12 };
   const DL_NOGI = LUK.dol - LUK.cy;
   const DL_LUKU = Math.PI * LUK.r;
   const DL = 2 * DL_NOGI + DL_LUKU;
 
-  // Czasy (ms) i krzywe własne intra ładowania; opis w landing/tla/README.md, rozdz. 9.
+  // Czasy (ms) i krzywe własne intra ładowania; opis w landing/tla/README.md, sekcja „Ekran ładowania strony”.
   const T = { iskra: 0, rysuj: 90, rysujDl: 380, punkt: 300, uderzenie: 590, rozlanie: 580, zbudowany: 880, przejscie: 320 };
   const bez = (x1, y1, x2, y2) => {
     const bx = (t) => 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t;

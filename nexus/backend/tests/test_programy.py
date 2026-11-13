@@ -508,7 +508,7 @@ def test_proxy_przepuszcza_ruch_do_dozwolonych_adresow(
     threading.Thread(target=serwer.serve_forever, daemon=True).start()
     monkeypatch.setattr(proxy_sieci, "dozwolony", lambda adres: adres == "127.0.0.1")
     port = serwer.server_address[1]
-    # Serwer testowy słucha na porcie losowym, a proxy łączy tylko z portami z listy (KR-2).
+    # Serwer testowy słucha na porcie losowym, a proxy łączy tylko z portami z listy (izolacja sieci).
     monkeypatch.setattr(proxy_sieci, "porty_dozwolone", lambda: frozenset({port}))
     try:
         skrypt = (
@@ -521,7 +521,7 @@ def test_proxy_przepuszcza_ruch_do_dozwolonych_adresow(
     assert wynik.data["wyjscie"].splitlines() == ["z sieci", "z sieci"], "zwykłe HTTP i tunel CONNECT"
 
 
-# --- reguły proxy: porty z listy i adresy samego serwera (KR-2) ---------------------------------
+# --- reguły proxy: porty z listy i adresy samego serwera (izolacja sieci piaskownicy) -----------
 
 
 ADRESY_SERWERA = "5.39.69.152, 2001:41d0:8:8798::/64"

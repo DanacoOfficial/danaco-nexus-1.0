@@ -1,4 +1,4 @@
-// Pusty stan — zawsze z następnym krokiem (ui-kit, rozdz. 9.7).
+// Pusty stan — zawsze z następnym krokiem (ui-kit, sekcja „EmptyState”).
 
 import { Button } from "./Button";
 import { ErrorIcon, FolderIcon, SearchIcon, SparkleIcon } from "./Icons";

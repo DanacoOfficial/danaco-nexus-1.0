@@ -126,9 +126,9 @@ konta są pomijane (skip) z podaniem powodu, a pozostałe umowy działają bez H
 
 | Warunek sprawdzalny | Sposób sprawdzenia |
 |---|---|
-| Każda umowa ma wiersz w tabeli rozdz. 2 | porównanie z `ls umowy` |
+| Każda umowa ma wiersz w tabeli rozdz. „Wykaz umów” | porównanie z `ls umowy` |
 | Każda operacja ma `x-stan` | testy specyfikacji w `umowy/*/testy` |
-| Testy zgodności przechodzą | polecenie `uv run … pytest` z rozdz. 5 |
+| Testy zgodności przechodzą | polecenie `uv run … pytest` z rozdz. „Uruchomienie testów umów” |
 
 ---
 

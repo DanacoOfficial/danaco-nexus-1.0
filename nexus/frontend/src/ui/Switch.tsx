@@ -1,4 +1,4 @@
-// Przełącznik ustawienia działającego natychmiast (ui-kit, rozdz. 3.7).
+// Przełącznik ustawienia działającego natychmiast (ui-kit, sekcja „Switch”).
 // Gdy onChange zwraca obietnicę, uchwyt pokazuje zapisywanie.
 
 import { useId, useState } from "react";

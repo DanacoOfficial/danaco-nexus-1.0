@@ -1,4 +1,4 @@
-// Pole wyboru ze stanem mieszanym (ui-kit, rozdz. 3.5).
+// Pole wyboru ze stanem mieszanym (ui-kit, sekcja „Checkbox”).
 
 import { forwardRef, useId, type ReactNode } from "react";
 import { CheckIcon, MinusIcon } from "./Icons";

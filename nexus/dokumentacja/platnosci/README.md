@@ -63,7 +63,7 @@ planu z Home:
 |---|---|
 | `zadania_rownolegle` | przyjęcie wiadomości w rozmowie (`backend/nexus/api/conversations.py`) — ponad limit odpowiedź `409` z nazwą planu |
 | `przestrzen_mb` | przyjęcie pliku (`backend/nexus/api/files.py`) i import z chmury do rozmowy (`backend/nexus/api/modules/cloud.py`) — brak miejsca kończy się `413`; zajętość liczy `zajete_miejsce()` |
-| `strony` | publikacja strony (rozdz. 5) |
+| `strony` | publikacja strony (sekcja „Limit opublikowanych stron”) |
 | `automatyzacje`, `konta` | nigdzie — Nexus nie ma modułu automatyzacji ani kont zespołowych, więc katalog ich nie sprzedaje |
 
 Dla limitów bez wpięcia zostaje `sprawdz_limit(database, rodzaj, wartosc, uzytkownik="")`, która zgłasza

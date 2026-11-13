@@ -1,5 +1,5 @@
 // Paleta poleceń (Ctrl K): moduły, rozmowy, pliki, projekty i działania powłoki w jednym polu.
-// Zasada „klawiatura jest pierwszym wskaźnikiem” — design-system/DESIGN_SYSTEM.md, rozdz. 2.
+// Zasada „klawiatura jest pierwszym wskaźnikiem” — design-system/DESIGN_SYSTEM.md, sekcja „Zasady projektowe”.
 // Polecenia opisuje tablica `POLECENIA_PALETY` (`./polecenia`); tryby (`>`, `@`, `#`, `?`) dają różne wyniki.
 
 import { useEffect, useMemo, useRef, useState } from "react";

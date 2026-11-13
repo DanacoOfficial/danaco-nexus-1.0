@@ -1,5 +1,5 @@
 // Sekcja „Instalacja”: jedno okno aplikacji dodawane z przeglądarki (PWA).
-// Treść: landing/LANDING_PAGE_SPEC.md, rozdz. 7.9.
+// Treść: landing/LANDING_PAGE_SPEC.md, sekcja „Instalacja”.
 
 import { useEffect, useState, type ComponentType } from "react";
 import { CloudIcon, InstallIcon, ShareIcon } from "../components/icons";
@@ -171,7 +171,7 @@ export function InstallSection() {
               );
             })}
           </div>
-          {/* Zmiana systemu to zmiana widoku: stare kroki gasną, nowe wchodzą (motion, rozdz. 13). */}
+          {/* Zmiana systemu to zmiana widoku: stare kroki gasną, nowe wchodzą (motion, sekcja „Przejścia między widokami”). */}
           <PrzejscieWidoku klucz={platforma}>
             <ol ref={kroki} className="mt-6 grid gap-3 md:grid-cols-3 lg:grid-cols-1">
               {wybrana.kroki.map((krok, indeks) => (

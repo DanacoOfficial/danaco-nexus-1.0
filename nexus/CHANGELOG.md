@@ -182,7 +182,7 @@ plik; dopisane przy przywróceniu pełnego dziennika 19.10.2026.
 - **Narzędzia**: programy zewnętrzne z `run_command` idą przez `prlimit` (czas procesora, plik, deskryptory,
   opcjonalnie pamięć), a po `NEXUS_NARZEDZIA_IZOLACJA=wlaczona` — przez `bwrap` z dostępem tylko do łańcucha
   narzędzi, katalogu przebiegu i plików z argumentów (domyślnie wyłączone).
-- **Szyfrowanie w spoczynku**: propozycja (wolumen dm-crypt) do decyzji właściciela w `ARCHITEKTURA-DOCELOWA.md`, rozdz. 11.1; kontrola
+- **Szyfrowanie w spoczynku**: propozycja (wolumen dm-crypt) do decyzji właściciela w `ARCHITEKTURA-DOCELOWA.md`, sekcja „Szyfrowanie danych w spoczynku”; kontrola
   `szyfrowanie dysku` w `nexus-cli doctor`. Wolumenu nie założono — to operacja na serwerze.
 - **Skany**: Semgrep (Python), Bandit, OSV-Scanner i Gitleaks bez znalezisk wymagających zmiany logiki; wyciszenia
   z uzasadnieniem (`# nosec`) przy szablonie tekstowym wiadomości, wykazie tabel i stałym adresie arXiv; katalog
@@ -373,7 +373,7 @@ plik; dopisane przy przywróceniu pełnego dziennika 19.10.2026.
   `conversations.incognito`. Przełącznik i pasek „Incognito” w aplikacji.
 - **Link z prawem edycji pliku** (`allow_edit` w `/api/cloud/udostepnienia`): Nextcloud 3 dla pliku, 15 dla folderu;
   zapis nowej wersji przez publiczny WebDAV, wybór „Tylko podgląd / Może edytować” w module Chmura.
-  Kontrakt: `docs/integracje/nexus-one.md`, rozdz. 3.
+  Kontrakt: `docs/integracje/nexus-one.md`, sekcja „Punkty dla przeglądarki”.
 
 ### Serwer, dane i brama (naprawy po audycie, tor serwerowy)
 

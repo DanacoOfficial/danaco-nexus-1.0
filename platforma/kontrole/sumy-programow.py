@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sumy SHA-256 programów agenta w rejestrze katalogu programów (Z80).
+"""Sumy SHA-256 programów agenta w rejestrze katalogu programów (zadanie „sumy SHA-256 programów w rejestrze i kontrola sumy programów”).
 
 Rejestr (``/danaco-nexus/danaco-programs/katalog/rejestr/*.json``) mówi, jakie programy agent może
 wywołać, ale nie

@@ -240,7 +240,7 @@ def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dic
 # i ``/danaco-nexus/danaco-cache`` są tylko do odczytu, więc każda zmienna wskazująca katalog, do którego
 # program pisze, dostaje
 # katalog zapisu uruchomienia. Inaczej ``pnpm add`` kończył się „Failed to write cafs … Read-only
-# file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów, N1).
+# file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów: zmienne wskazujące katalogi zapisu).
 
 #: Środowisko systemu: pełny PATH i położenia SDK (Rust, Java, Go, przeglądarki, modele).
 SRODOWISKO_SYSTEMU = Path("/etc/environment")
@@ -274,7 +274,7 @@ ZALEZNOSCI_BUDOW = {
 PAMIEC_SERWERA = Path("/danaco-nexus/danaco-cache")
 #: Pamięci kont serwera (``admin``, ``agent``, ``danaco-nexus``) w ``PAMIEC_SERWERA``: w piaskownicy
 #: zawsze pusty ``tmpfs``. Katalog konta usługi jest czytelny dla procesu w piaskownicy, a zbierałby
-#: pliki programów uruchamianych dla wszystkich klientów poza piaskownicą. Po zmianie nazw P10
+#: pliki programów uruchamianych dla wszystkich klientów poza piaskownicą. Po zmianie nazw kont i ścieżek
 #: katalogiem jest ``accounts``, a dawne ``konta`` to dowiązanie do niego — ``tmpfs`` na dowiązaniu
 #: nie zakrywał treści, więc ukrywamy katalog właściwy.
 PAMIEC_KONT = PAMIEC_SERWERA / "accounts"
@@ -327,7 +327,7 @@ def srodowisko_programow(dom: Path, *, pamiec: Path | None = None) -> dict[str, 
 #: Trwała pamięć zależności budów (Gradle, pnpm, npm, Maven), osobna dla każdego konta, w katalogu
 #: pamięci Nexusa (``Settings.cache_dir``). Budowa aplikacji Android pobiera ok. 1,4 GB, a katalog
 #: zadania znika razem z nim; bez tej pamięci każda budowa pobierałaby wszystko od nowa (audyt zapisu
-#: programów, N3). Wspólnej między kontami nie ma: zależność podłożona przez jedno konto trafiałaby
+#: programów: trwała pamięć budów). Wspólnej między kontami nie ma: zależność podłożona przez jedno konto trafiałaby
 #: do budów innych. Znika z danymi konta (``usuwanie_konta``).
 PAMIEC_BUDOW = "budowy-kont"
 #: Pamięć konta większa niż limit jest czyszczona w całości przed uruchomieniem; rozmiar liczony

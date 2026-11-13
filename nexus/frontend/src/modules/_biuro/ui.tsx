@@ -70,7 +70,7 @@ export const buttonClass = {
   primary: `${PRZYCISK} bg-accent-fill text-on-accent shadow-soft hover:bg-accent-fill-hover`,
   secondary: `${PRZYCISK} border border-line-strong bg-raised text-fg shadow-soft hover:bg-hover`,
   // Wypełnienie „danger-fill”, nie „danger”: biel na barwie tekstowej błędu w motywie
-  // ciemnym daje 2,58:1 zamiast wymaganych 4,5:1 (DESIGN_SYSTEM, rozdz. 4.4).
+  // ciemnym daje 2,58:1 zamiast wymaganych 4,5:1 (DESIGN_SYSTEM, sekcja „Tabela kontrastów”).
   danger: `${PRZYCISK} bg-danger-fill text-on-accent shadow-soft hover:bg-danger-fill-hover`,
   ghost: `${PRZYCISK} text-muted hover:bg-hover hover:text-fg`,
 };

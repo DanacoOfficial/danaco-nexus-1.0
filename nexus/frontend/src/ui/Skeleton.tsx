@@ -1,4 +1,4 @@
-// Szkielet treści (ui-kit, rozdz. 9.6). Zawsze aria-hidden; region nadrzędny ogłasza
+// Szkielet treści (ui-kit, sekcja „Skeleton”). Zawsze aria-hidden; region nadrzędny ogłasza
 // wczytywanie przez aria-busy.
 
 import { cx, type BaseProps } from "./types";

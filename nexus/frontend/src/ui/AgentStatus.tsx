@@ -1,4 +1,4 @@
-// Karta pracy agenta (ui-kit, rozdz. 12.1): plan kroków, krok bieżący, zegar,
+// Karta pracy agenta (ui-kit, sekcja „AgentStatus”): plan kroków, krok bieżący, zegar,
 // dziennik i zatrzymanie. Obrys Aurora i poświata wyłącznie w trakcie pracy.
 
 import { useEffect, useId, useState, type ReactNode } from "react";

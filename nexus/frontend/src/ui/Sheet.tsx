@@ -1,5 +1,5 @@
 // Panel wysuwany (szuflada) na natywnym <dialog>. Wersja modalna dla telefonu
-// i panelu bocznego; ruch zgodny z motion, rozdz. 13 (lista → szczegół).
+// i panelu bocznego; ruch zgodny z motion, sekcja „Przejścia między widokami” (lista → szczegół).
 
 import { useEffect, useRef, useId, type ReactNode } from "react";
 import { IconButton } from "./Button";

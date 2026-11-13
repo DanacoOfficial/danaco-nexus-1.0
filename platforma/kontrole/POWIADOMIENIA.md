@@ -1,4 +1,4 @@
-# Powiadomienia z serwera ns341156 (Z18)
+# Powiadomienia z serwera ns341156 (zadanie „powiadomienia z serwera — OnFailure= we wszystkich usługach, kontrola cykliczna, e-mail przez sendmail”)
 
 Awaria usługi, nieudana kopia, czerwona kontrola cykliczna, degradacja RAID (mdadm) i ostrzeżenie
 SMART (smartd) kończą się wiadomością e-mail do właściciela. Wszystko idzie jedną drogą: `sendmail`
@@ -13,7 +13,7 @@ SMART (smartd) kończą się wiadomością e-mail do właściciela. Wszystko idz
 
 ## Instalacja (Operator, pod blokadą promocji)
 
-Kolejność: najpierw kopia (Z17) i wydanie z trybem `doctor --cykliczny` (Z08) — bez nich kontrola
+Kolejność: najpierw kopia (zadanie „kopia zapasowa w układzie ns341156 — pełny zakres, przerwanie przy braku składnika, próbne odtworzenie”) i wydanie z trybem `doctor --cykliczny` (zadanie „rejestr kontroli doctor w modułach, tryb --cykliczny, przełącznik pętli produkcyjnych”) — bez nich kontrola
 cykliczna świeciłaby na czerwono przy każdym przebiegu (brak kopii) albo nie znałaby opcji `--cykliczny`.
 
 1. Pakiety: `sudo apt install msmtp-mta bsd-mailx` (`/usr/sbin/sendmail` dla mdadm i powiadomień,
@@ -39,7 +39,7 @@ cykliczna świeciłaby na czerwono przy każdym przebiegu (brak kopii) albo nie 
 
    account default : powiadomienia
    ```
-4. `/etc/aliases`: `root: support@danaco-nexus.pl` (adres alarmów rozstrzygnięty decyzją właściciela 48; drugi adres po przecinku, jeśli ma być druga osoba).
+4. `/etc/aliases`: `root: support@danaco-nexus.pl` (adres alarmów rozstrzygnięty decyzją właściciela w sprawie adresu alarmów; drugi adres po przecinku, jeśli ma być druga osoba).
    `mdadm.conf` (`MAILADDR root`) i `smartd.conf` (`-m root`) zostają bez zmian — alias kieruje je dalej.
 5. `sudo install -m 755 -o root -g root platforma/kontrole/danaco-powiadom /usr/local/sbin/danaco-powiadom`
 6. Jednostki: render (`platforma/jednostki/renderuj.py --wartosci platforma/kontrole/wartosci-ns341156.env --do /tmp/jednostki`),

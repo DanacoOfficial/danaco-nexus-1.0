@@ -70,7 +70,7 @@ współdzielonym sekretem. Pliki sekretów obu stron i adresy etapów są w opis
 | `.spectral.yaml` | reguły lintu specyfikacji (spectral) | ręcznie | tak |
 | `pyproject.toml` | zależności testów zgodności | ręcznie | tak |
 | `testy/` | testy specyfikacji i zgodności źródeł obu stron | ręcznie | tak |
-| `.venv/` | środowisko testów | polecenie z rozdz. 4 | nie (w `.gitignore`) |
+| `.venv/` | środowisko testów | polecenie z rozdz. „Testy” | nie (w `.gitignore`) |
 | `README.md` | ten opis | ręcznie | tak |
 
 ---

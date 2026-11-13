@@ -4,7 +4,7 @@
 // widoku), ale to, co przychodzi chwilę później — lista plików, karty stron — pojawiało
 // się skokiem. Komponent `Stagger` miał testy i nie był użyty w aplikacji ani razu.
 // Te testy pilnują, żeby z powrotem nie wypadł, i żeby nie wszedł tam, gdzie zderzyłby
-// się z przejściem widoku (motion, rozdz. 5 i 13).
+// się z przejściem widoku (motion, sekcje „Choreografia” i „Przejścia między widokami”).
 
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

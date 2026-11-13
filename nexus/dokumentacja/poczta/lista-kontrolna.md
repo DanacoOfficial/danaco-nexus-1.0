@@ -56,7 +56,7 @@ czy spam), polskie znaki, działające odsyłacze, dane spółki w stopce.
 ## 4. Lista wiadomości
 
 Kolumny: kontrola treści i render — wynik próby z 29.09.2026 (w nawiasie odsetek właściwości HTML obsługiwanych
-przez klientów poczty według kontroli mailpit); doręczenie — do wykonania według rozdz. 3.
+przez klientów poczty według kontroli mailpit); doręczenie — do wykonania według sekcji „Doręczenie na stagingu — do wykonania przez operatora”.
 
 | Nr | Kod | Wiadomość | Zdarzenie wyzwalające | Nadawca | Treść | Render | Doręczenie |
 |---|---|---|---|---|---|---|---|

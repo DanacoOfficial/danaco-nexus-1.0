@@ -1,6 +1,6 @@
 """Zdarzenia Nexus Home o koncie dla Nexusa: usunięcie konta i dane ponad plan.
 
-Umowa: ``umowy/konta/openapi.yaml`` (webhook ``zdarzeniaKonta``, W7) i
+Umowa: ``umowy/konta/openapi.yaml`` (webhook ``zdarzeniaKonta``, umowa wykonawcy platformy i umów) i
 ``dokumentacja/integracje/nexus-home-zdarzenia-konta.md``. Home wysyła ``POST
 /api/wewnetrzne/zdarzenia-konta`` przez
 pętlę zwrotną z sekretem w nagłówku ``X-Nexus-Sekret``. To osobny sekret na aplikację (ADR-0011 Home), z

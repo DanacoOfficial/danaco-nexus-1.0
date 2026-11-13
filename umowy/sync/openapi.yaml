@@ -5,12 +5,12 @@ info:
   summary: Jak Nexus Home prosi serwer Sync Nexus One o usunięcie danych usuniętego konta.
   description: |
     Konta istnieją wyłącznie w Nexus Home. Usunięcie konta w Home musi usunąć dane synchronizacji
-    tego konta w serwerze Sync Nexus One (wymóg RODO; karta 64 audytu z 03.10.2026). Home wywołuje
+    tego konta w serwerze Sync Nexus One (wymóg RODO; audyt z 03.10.2026). Home wywołuje
     trasę wewnętrzną serwera Sync przez pętlę zwrotną; publiczny serwer Caddy odpowiada 404 na
     `/nexus-one2/sync/wewnetrzne/*`, więc trasy nie da się wywołać z internetu.
 
     Ta sama trasa wewnętrzna i ten sam sekret służą panelowi konta Home: `GET` i `DELETE /wewnetrzne/konta/{sub}/sync`
-    pokazują osobie, co przechowuje Sync, i czyszczą te dane (SY-04, ADR-0059 Nexus One). Home woła je wyłącznie w imieniu
+    pokazują osobie, co przechowuje Sync, i czyszczą te dane (wymaganie „Wyczyszczenie danych sync z poziomu konta i przeglądarki”, ADR-0059 Nexus One). Home woła je wyłącznie w imieniu
     konta z własnej sesji.
 
     ## Stan wdrożenia
@@ -69,7 +69,7 @@ paths:
       summary: Usunięcie danych synchronizacji konta usuniętego w Nexus Home
       description: |
         Usuwa konto Nexus One powiązane z `sub` i wszystkie jego dane: magazyn synchronizacji, wpisy,
-        urządzenia oraz dziennik audytowy konta (decyzja 35, usunięcie natychmiastowe, bez okresu
+        urządzenia oraz dziennik audytowy konta (decyzja o natychmiastowym usunięciu konta, bez okresu
         karencji). Nie zapisuje zdarzenia o samym usunięciu. Powtórzenie wywołania też daje 204.
         Bez treści żądania.
 

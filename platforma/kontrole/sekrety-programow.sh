@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Przegląd sekretów w katalogu programów (/danaco-nexus/danaco-programs) bez wypisywania wartości (Z16).
+# Przegląd sekretów w katalogu programów (/danaco-nexus/danaco-programs) bez wypisywania wartości (zadanie „przegląd sekretów w katalogu programów bez wypisywania wartości”).
 #
 #   sudo platforma/kontrole/sekrety-programow.sh [katalog]
 #
-# 1) Pliki według wzorców planu naprawy (jak piaskownica agenta, Z24): *.env poza go.env, .npmrc,
+# 1) Pliki według wzorców planu naprawy (jak piaskownica agenta, zadanie „pliki z sekretami łańcucha narzędzi zasłonięte w piaskownicy agenta”): *.env poza go.env, .npmrc,
 #    .git-credentials, gh.env, *secret*, *credentials*, *klucz*; bez *token*. Dla każdego: właściciel,
 #    prawa i to, czy czyta go konto usług Nexusa (agent działa z tego konta).
 # 2) Rozpoznanie tokenów zewnętrznych po przedrostku (GitHub, npm, Stripe, Google, AWS, Hugging Face,

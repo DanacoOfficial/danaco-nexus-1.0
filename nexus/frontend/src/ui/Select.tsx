@@ -1,4 +1,4 @@
-// Lista wyboru: wzorzec WAI-ARIA combobox + listbox (ui-kit, rozdz. 3.4).
+// Lista wyboru: wzorzec WAI-ARIA combobox + listbox (ui-kit, sekcja „Select”).
 // Bez elementu natywnego — lista ma kroje i barwy produktu.
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";

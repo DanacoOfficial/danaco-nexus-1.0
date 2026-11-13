@@ -4,7 +4,7 @@
 |---|---|
 | **Produkt** | Danaco Nexus |
 | **Administrator danych** | Danaco Holding Group Sp. z o.o., ul. Gen. J. Hallera 81, 43-400 Cieszyn |
-| **Status** | **Projekt procedury do akceptacji właściciela.** Role, wzór zawiadomienia i miejsce ewidencji naruszeń czekają na decyzję właściciela (rozdz. 2); brzmienie zawiadomień — na opinię radcy (pytanie 7 zlecenia przeglądu) |
+| **Status** | **Projekt procedury do akceptacji właściciela.** Role, wzór zawiadomienia i miejsce ewidencji naruszeń czekają na decyzję właściciela (sekcja „Role — czeka na decyzję właściciela”); brzmienie zawiadomień — na opinię radcy (pytanie 7 zlecenia przeglądu) |
 | **Data** | 2026-09-28 |
 | **Dotyczy** | production i staging na serwerze ns341156: aplikacja, API, proces roboczy, baza, Qdrant, Valkey, chmura, poczta |
 | **Powiązane** | rotacja sekretów — `repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md` (w przygotowaniu); rejestr czynności — [`dokumentacja/zgodnosc/REJESTR-CZYNNOSCI.md`](../zgodnosc/REJESTR-CZYNNOSCI.md); izolacja kont — [`dokumentacja/zgodnosc/IZOLACJA-KONT.md`](../zgodnosc/IZOLACJA-KONT.md) |
@@ -30,7 +30,7 @@ Zasady rozstrzygania:
   w `CHANGELOG.md` podaje, że w bazie produkcyjnej żaden agent klienta nie wywołał narzędzi chmury ani bazy wiedzy.
 - Gdy Danaco przetwarza dane **w imieniu** użytkownika (dane osób trzecich w jego materiałach, skrzynki
   @nexus.mail.pl po uruchomieniu), naruszenie tych danych zgłaszamy **użytkownikowi** jako administratorowi, bez
-  zbędnej zwłoki (art. 33 ust. 2 RODO; regulamin rozdz. 9 pkt 7).
+  zbędnej zwłoki (art. 33 ust. 2 RODO; regulamin, sekcja „Skrzynka pocztowa @nexus.mail.pl”, punkt 7).
 
 ## 2. Role — czeka na decyzję właściciela
 
@@ -54,7 +54,7 @@ zakończenia analizy.
 |---|---|---|
 | od razu | ograniczenie skutków: wyłączenie funkcji, cofnięcie wydania (`repozytorium/wydania/cofnij.sh`), zmiana sekretu według runbooka rotacji | operator |
 | od razu | zabezpieczenie dowodów: kopia potrzebnych fragmentów dzienników poza rotację (dziennik dostępu serwera Caddy żyje 30 dni), zapytania tylko do odczytu, bez usuwania danych | operator |
-| do 24 h | ocena: czy dotyczy danych osobowych, jakich kategorii i ilu osób; ryzyko: brak / ryzyko / wysokie ryzyko; wpis do ewidencji (rozdz. 5) | oceniający |
+| do 24 h | ocena: czy dotyczy danych osobowych, jakich kategorii i ilu osób; ryzyko: brak / ryzyko / wysokie ryzyko; wpis do ewidencji (sekcja „Ewidencja naruszeń”) | oceniający |
 | do 72 h | zgłoszenie do Prezesa UODO, jeżeli naruszenie może powodować ryzyko naruszenia praw lub wolności osób (art. 33 ust. 1); gdy nie wszystko wiadomo — zgłoszenie etapami (art. 33 ust. 4); po terminie — z podaniem przyczyn opóźnienia | zawiadamiający |
 | bez zbędnej zwłoki | zawiadomienie osób, których dane dotyczą, gdy ryzyko jest wysokie (art. 34) | zawiadamiający |
 | bez zbędnej zwłoki | zawiadomienie użytkownika, gdy naruszenie dotyczy danych, które przetwarzamy w jego imieniu | zawiadamiający |
@@ -110,7 +110,7 @@ Każde naruszenie — także niezgłoszone do UODO — trafia do ewidencji. Wpis
 | Zgłoszenia | data zgłoszenia do UODO i jego numer; data zawiadomienia osób albo uzasadnienie, dlaczego nie |
 
 **Miejsce: poza repozytorium** — repozytorium jest współdzielone, a wpis może zawierać dane osobowe. Miejsce
-i dostęp wskazuje właściciel; dostęp tylko osoby z rozdz. 2 i radca.
+i dostęp wskazuje właściciel; dostęp tylko osoby z sekcji „Role — czeka na decyzję właściciela” i radca.
 
 Zdarzenia do oceny po odpowiedzi radcy na pytanie 7 zlecenia przeglądu — wpis do ewidencji albo zapis
 rozstrzygnięcia, że nie jest wymagany:
@@ -130,13 +130,13 @@ Wykrycie:
 
 Postępowanie:
 
-1. Ocena, czy to tylko awaria (rozdz. 1) — przy jakiejkolwiek wątpliwości co do danych przejście do rozdz. 3.
+1. Ocena, czy to tylko awaria (sekcja „Pojęcia i kryteria”) — przy jakiejkolwiek wątpliwości co do danych przejście do sekcji „Ścieżka 72 godzin”.
 2. Nieudane wydanie: `repozytorium/wydania/cofnij.sh` do poprzedniego wydania (operator).
 3. Utrata danych: kopii zapasowych nie ma (decyzja właściciela z 11.10.2026; zadania kopii wykreślone z planu napraw 28.09.2026),
    a dyski stoją na RAID0 (zadanie wykreślone z planu napraw).
    Awaria dysku może więc oznaczać utratę danych wszystkich kont, czyli naruszenie
-   dostępności — wtedy obowiązuje ścieżka z rozdz. 3.
-4. Przerwa planowana dłuższa niż dwie godziny — zapowiedź w portalu z wyprzedzeniem (regulamin rozdz. 11).
+   dostępności — wtedy obowiązuje ścieżka z sekcji „Ścieżka 72 godzin”.
+4. Przerwa planowana dłuższa niż dwie godziny — zapowiedź w portalu z wyprzedzeniem (regulamin, sekcja „Dostępność usługi i etap rozwoju”).
 5. Po awarii — krótki przegląd: przyczyna, poprawka, kontrola, która ją wykryje następnym razem.
 
 ## 7. Sekrety

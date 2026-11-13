@@ -1,4 +1,4 @@
-// Tabela z sortowaniem i zaznaczaniem (ui-kit, rozdz. 6.1 — wersja ogólna).
+// Tabela z sortowaniem i zaznaczaniem (ui-kit, sekcja „FileTable” — wersja ogólna).
 // Kolumny liczbowe do prawej, cyfry tabelaryczne; wczytywanie przez szkielet.
 
 import { useId, type ReactNode } from "react";

@@ -150,7 +150,7 @@
   a {
     -webkit-touch-callout: none;
   }
-  /* Jeden pierścień fokusu w całym produkcie (DESIGN_SYSTEM, rozdz. 10). */
+  /* Jeden pierścień fokusu w całym produkcie (DESIGN_SYSTEM, sekcja „Stany interakcji”). */
   :focus-visible {
     outline: var(--border-width-focus) solid var(--focus-ring);
     outline-offset: var(--border-width-focus-offset);
@@ -321,7 +321,7 @@
     color: transparent;
   }
   /* W motywie jasnym tekst wypełniony Aurorą ma kontrast od 1,7:1, a system projektowy wyklucza
-     Aurorę jako kolor nagłówka (DESIGN_SYSTEM, rozdz. 4.2) — tekst dostaje barwę treści.
+     Aurorę jako kolor nagłówka (DESIGN_SYSTEM, sekcja „Aurora i delikatny neon”) — tekst dostaje barwę treści.
      Motyw ciemny bez zmian. */
   :root:not(.dark) .aurora-tekst {
     background: none;
@@ -335,7 +335,7 @@
   .aurora-chlodna {
     background: var(--color-brand-aurora-cool-fill);
   }
-  /* Obrys w Aurorze bez tekstu na gradiencie (DESIGN_SYSTEM, rozdz. 4.2). */
+  /* Obrys w Aurorze bez tekstu na gradiencie (DESIGN_SYSTEM, sekcja „Aurora i delikatny neon”). */
   .aurora-obrys {
     position: relative;
     isolation: isolate;
@@ -461,7 +461,7 @@
     );
   }
 
-  /* Wejście hero bez przewijania (LANDING_PAGE_SPEC, rozdz. 7.2).
+  /* Wejście hero bez przewijania (LANDING_PAGE_SPEC, sekcja „Hero”).
      Słowa nagłówka wynurzają się z maski kaskadą, reszta wchodzi za nimi. */
   .wejscie {
     animation: wejscie var(--czas-wejscia, var(--duration-slower)) var(--easing-emphasized) both;
@@ -566,7 +566,7 @@
     }
   }
 
-  /* Szerokie ekrany: pasmo treści rośnie (LANDING_PAGE_SPEC, rozdz. 14). Ta sama
+  /* Szerokie ekrany: pasmo treści rośnie (LANDING_PAGE_SPEC, sekcja „Braki w tokenach i sprawy do decyzji”). Ta sama
      reguła obejmuje portal — inaczej przejście ze strony produktu do portalu
      przesuwałoby całą treść w bok. */
   @media (min-width: 1680px) {
@@ -592,7 +592,7 @@
       border-color var(--duration-base) var(--easing-standard),
       transform var(--duration-base) var(--easing-standard);
   }
-  /* Cień karty idzie kryciem osobnej warstwy, nie animacją box-shadow (motion, rozdz. 11). */
+  /* Cień karty idzie kryciem osobnej warstwy, nie animacją box-shadow (motion, sekcja „Mikrointerakcje”). */
   .landing-karta::after {
     content: "";
     position: absolute;
@@ -649,7 +649,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   /* Przesunięcia znikają w jednym miejscu, bez rozgałęzień w komponentach
-     (motion/MOTION_GUIDELINES.md, rozdz. 14). Zostaje sama zmiana krycia. */
+     (motion/MOTION_GUIDELINES.md, sekcja „Ograniczenie ruchu”). Zostaje sama zmiana krycia. */
   :root {
     --distance-nudge: 0px;
     --distance-small: 0px;

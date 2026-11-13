@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   summary: Jak panel konta Nexus Home zarządza rodzinami i organizacjami w Nexusie oraz jak przeglądarka Nexus One bierze zasady profilu.
   description: |
-    Rodzina i organizacja to przynależność konta (`sub` Nexus Home) w Nexusie (etap E5). Z niej Nexus składa zasady Chromium profilu
+    Rodzina i organizacja to przynależność konta (`sub` Nexus Home) w Nexusie (zadanie „rodziny i organizacje: członkostwo, zaproszenia, zasady profilu Chromium, katalog zasad, punkty dla panelu Home”). Z niej Nexus składa zasady Chromium profilu
     przeglądarki Nexus One (`kind`, `organization`, `policies`).
 
     ## Kto z kim rozmawia

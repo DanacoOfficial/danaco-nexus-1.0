@@ -460,7 +460,7 @@ export function Composer(props: Props) {
         {(!running || canSend) && (
           <button
             type="button"
-            // Aurora na przycisku wysyłki oznacza „gotowe do wysłania” (DESIGN_SYSTEM, rozdz. 4.2).
+            // Aurora na przycisku wysyłki oznacza „gotowe do wysłania” (DESIGN_SYSTEM, sekcja „Aurora i delikatny neon”).
             className={`grid size-10 shrink-0 place-items-center rounded-full transition-all ${
               canSend ? "aurora-tlo glow-ai text-white hover:brightness-110" : "bg-line-strong text-muted"
             }`}

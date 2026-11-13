@@ -398,7 +398,7 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
               />
             </div>
           ) : (
-            /* Karty dochodzą po odpowiedzi serwera — kaskada wejścia (motion, rozdz. 5). */
+            /* Karty dochodzą po odpowiedzi serwera — kaskada wejścia (motion, sekcja „Choreografia”). */
             <Stagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {sites.map((site) => (
                 <article key={site.address} className="group flex flex-col rounded-2xl border border-line bg-app p-4 transition-colors hover:border-line-strong">

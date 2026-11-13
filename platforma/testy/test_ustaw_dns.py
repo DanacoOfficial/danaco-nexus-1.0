@@ -51,7 +51,7 @@ POZA_WITRYNA = [
     ("ftp", "CNAME", "danaco-nexus.pl."),
     ("", "NS", "dns111.ovh.net."),
     ("", "NS", "ns111.ovh.net."),
-    # Własność domeny w Google Search Console (Z1 planu SEO) — rekord zarządzany z pliku strefy,
+    # Własność domeny w Google Search Console (wymóg planu SEO) — rekord zarządzany z pliku strefy,
     # więc jak rekordy witryny dostaje TTL z --ttl / --tylko-ttl.
     ("", "TXT", '"google-site-verification=taapWot8kUp_ED31l5prTwZO6axFihPBKgE45NlMHHI"'),
 ]
@@ -62,13 +62,13 @@ def _zarzadzany(rekord: tuple) -> bool:
     return rekord[1] in ADRESY or (rekord[1] == "TXT" and rekord[2].startswith("google-site-verification="))
 
 
-#: Strefa przed G4: witryna na starym serwerze, z AAAA.
+#: Strefa przed przełączeniem witryny: witryna na starym serwerze, z AAAA.
 PRZED_G4 = [
     *[(nazwa, "A", STARY_IPV4) for nazwa in WITRYNA],
     *[(nazwa, "AAAA", STARY_IPV6) for nazwa in WITRYNA],
     *POZA_WITRYNA,
 ]
-#: Strefa dziś (po G4): witryna na ns341156, bez AAAA.
+#: Strefa dziś (po przełączeniu witryny): witryna na ns341156, bez AAAA.
 DZIS = [*[(nazwa, "A", NOWY_IPV4) for nazwa in WITRYNA], *POZA_WITRYNA]
 MAIL_PL = [
     ("", "A", "213.186.33.5"),
@@ -422,7 +422,7 @@ def test_nexus_mail_pl_w3b_zastepuje_rekordy_domyslne_ovh() -> None:
 
 
 def test_etap_w5_przepina_mx_i_wlacza_raporty_dmarc() -> None:
-    """W5 idzie po przełączeniu (G4): rekordy witryny na nowym serwerze zostają nietknięte."""
+    """Etap w5 idzie po przełączeniu witryny: rekordy witryny na nowym serwerze zostają nietknięte."""
     po_g4 = [r for r in DZIS if r[1] not in ADRESY] + [(nazwa, "A", NOWY_IPV4, 300) for nazwa in WITRYNA]
     atrapa = AtrapaOvh({"danaco-nexus.pl": po_g4})
     witryna = [r for r in _stan(atrapa, "danaco-nexus.pl") if r[1] in ADRESY]
@@ -443,8 +443,8 @@ def test_etap_w5_przepina_mx_i_wlacza_raporty_dmarc() -> None:
 
 
 def test_etapy_z58_caa_i_egzekwowanie_dmarc() -> None:
-    """Z58 po W5: z58a dokłada CAA bez ruszania DMARC, z58b — kwarantanna i nowe id MTA-STS,
-    z58c — odrzucanie."""
+    """CAA i egzekwowanie DMARC po etapie w5: z58a dokłada CAA bez ruszania DMARC,
+    z58b — kwarantanna i nowe id MTA-STS, z58c — odrzucanie."""
     po_g4 = [r for r in DZIS if r[1] not in ADRESY] + [(nazwa, "A", NOWY_IPV4, 300) for nazwa in WITRYNA]
     atrapa = AtrapaOvh({"danaco-nexus.pl": po_g4})
     assert _uruchom(atrapa, "--etap", "w5")[0] == 0
@@ -586,10 +586,11 @@ def test_niezgodne_opcje_odrzucone_przed_api() -> None:
 
 
 def test_pliki_stref_zgodne_z_zalacznikiem_b() -> None:
-    """Rekordy w platforma/domeny/*.json według Załącznika B planu przeprowadzki, z etapami.
+    """Rekordy w platforma/domeny/*.json według zestawienia rekordów DNS w planie przeprowadzki, z etapami.
 
-    D = danaco-nexus.pl i nexus.mail.pl, H = mail.danaco-nexus.pl. Rekordy „razem z MX” wchodzą
-    w nexus.mail.pl w W3b, a w danaco-nexus.pl w W5; AAAA i PTR IPv6 dla H dopiero później.
+    Strefy: danaco-nexus.pl i nexus.mail.pl; host poczty: mail.danaco-nexus.pl. Rekordy „razem z MX”
+    wchodzą w nexus.mail.pl w etapie w3b, a w danaco-nexus.pl w etapie w5; AAAA i PTR IPv6 hosta
+    poczty dopiero później.
     """
     spf = ("", "TXT", "v=spf1 ip4:5.39.69.152 -all")
     dkim = ("{selektor}._domainkey", "TXT", "{dkim}")
@@ -621,7 +622,7 @@ def test_pliki_stref_zgodne_z_zalacznikiem_b() -> None:
             "w3a": {("mail", "A", NOWY_IPV4)},
             "w3b": {("mail", "TXT", "v=spf1 a -all"), spf, dkim, bez_raportow},
             "w5": z_mx("danaco-nexus.pl") | {dmarc("danaco-nexus.pl")},
-            # Z58: CAA, potem egzekwowanie DMARC i MTA-STS (platforma/domeny/EGZEKWOWANIE-POCZTY.md).
+            # CAA, potem egzekwowanie DMARC i MTA-STS (platforma/domeny/EGZEKWOWANIE-POCZTY.md).
             "z58a": {
                 ("", "CAA", '0 issue "letsencrypt.org"'),
                 ("", "CAA", '0 issue "sectigo.com"'),

@@ -137,7 +137,7 @@ test.danaco-nexus.pl {
 			}
 			reverse_proxy 127.0.0.1:8945 {
 				header_up X-Nexus-Sekret {file./etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret-staging}
-				# Ciasteczko sesji przedsionka nie trafia do PHP chmury (jak Z19 w bloku cloud).
+				# Ciasteczko sesji przedsionka nie trafia do PHP chmury (jak w bloku cloud, zadanie „sesja Nexusa nie trafia do chmury, chmura odpowiada pod swoją domeną”).
 				header_up Cookie "(^|;)\s*nexus_session(_test)?=[^;]*" "$1"
 				header_up Cookie ";\s*;" ";"
 				header_up Cookie "^[;\s]+|[;\s]+$" ""

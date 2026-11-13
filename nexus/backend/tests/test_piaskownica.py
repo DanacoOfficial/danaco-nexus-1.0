@@ -115,7 +115,7 @@ def test_zapis_poza_wskazanym_katalogiem_jest_niemozliwy(tmp_path: Path) -> None
     assert not Path("/usr/proba").exists()
 
 
-# --- sieć (KR-2) -------------------------------------------------------------------------
+# --- sieć: piaskownica bez sieci hosta, ruch tylko przez proxy -------------------------------
 
 
 #: Usługi serwera na pętli zwrotnej: API Nexusa, Qdrant, serwer chmury.
@@ -650,7 +650,8 @@ def test_pierwsze_przeszukanie_sekretow_raz_dla_rownoleglych_wywolan(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Po starcie workera wiele zadań naraz pyta o listę sekretów: łańcuch przeszukuje się raz,
-    a pozostałe wywołania czekają na ten wynik (przegląd P1 — skan idzie w wątku, nie w pętli)."""
+    a pozostałe wywołania czekają na ten wynik (poprawka po przeglądzie kodu — skan idzie w wątku,
+    nie w pętli)."""
     import threading
     import time
 
@@ -736,7 +737,7 @@ def test_przygotowanie_sekretow_nie_zatrzymuje_petli_zdarzen(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Pierwsze przeszukanie w kodzie asynchronicznym (terminal modułu Kod, przebieg CLI) idzie
-    w wątku: w tym czasie pętla zdarzeń obsługuje inne zadania (przegląd P1, V3)."""
+    w wątku: w tym czasie pętla zdarzeń obsługuje inne zadania (poprawka po przeglądzie kodu)."""
     import asyncio
     import time
 

@@ -239,7 +239,7 @@
   touch-action: none;
 }
 
-/* ── Ograniczenie ruchu (motion, rozdz. 14) ──────────────────────── */
+/* ── Ograniczenie ruchu (motion, sekcja „Ograniczenie ruchu”) ──────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
   .ui-oddech,

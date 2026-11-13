@@ -1,5 +1,5 @@
 // Kaskada wejścia: kolejne dzieci dostają opóźnienie --stagger-step, najwyżej --stagger-max
-// kroków (motion, rozdz. 5). Elementy od piątego wchodzą razem z czwartym.
+// kroków (motion, sekcja „Choreografia”). Elementy od piątego wchodzą razem z czwartym.
 
 import { Children, cloneElement, isValidElement, type CSSProperties, type ReactNode } from "react";
 import { cx, type BaseProps } from "./types";

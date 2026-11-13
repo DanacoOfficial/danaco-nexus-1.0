@@ -1,4 +1,4 @@
-// Okno dialogowe na natywnym <dialog> (ui-kit, rozdz. 7.1). Pułapka fokusu, Esc
+// Okno dialogowe na natywnym <dialog> (ui-kit, sekcja „Dialog”). Pułapka fokusu, Esc
 // i zasłona pochodzą od przeglądarki — bez biblioteki zewnętrznej.
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";

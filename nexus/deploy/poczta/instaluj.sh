@@ -17,7 +17,7 @@
 #     usługi z /danaco-nexus/danaco-services do niego nie należą (decyzja właściciela z 28.09.2026); zastany
 #     wpis poczta.json tylko zgłasza. Polecenia stalwart i stalwart-cli i tak są w UKRYTE
 #     w programy_serwera.py (W3c pkt 7).
-#  2. Konto danaco-nexus-mail-gateway musi istnieć (zakłada W1). Katalogi /danaco-nexus/danaco-mail/server/{data,logs}
+#  2. Konto danaco-nexus-mail-gateway musi istnieć (zakłada przygotowanie serwera). Katalogi /danaco-nexus/danaco-mail/server/{data,logs}
 #     (danaco-poczta, 0700), katalogi sekretów /etc/danaco/secrets/danaco-mail/{,tls,passwords}
 #     (root, 0711) i app/config.json z magazynem (root, 0644).
 #  3. Jednostki danaco-mail-server.service, danaco-mail-cert.path/.service/.timer i danaco-mail-logs-cleanup.
@@ -66,7 +66,7 @@ WWW=/var/www
 WITRYNY=/etc/caddy/witryny
 USLUGA_CADDY=danaco-caddy
 CADDY_BIN=/danaco-nexus/danaco-services/caddy/caddy
-# Jednostki systemd poczty z tego katalogu (krok 3).
+# Jednostki systemd poczty z tego katalogu (krok „Jednostki systemd, skrypt kopii certyfikatu i sprzątanie dzienników”).
 JEDNOSTKI_POCZTY="danaco-mail-server.service danaco-mail-cert.path danaco-mail-cert.service"
 JEDNOSTKI_POCZTY+=" danaco-mail-cert.timer"
 JEDNOSTKI_POCZTY+=" danaco-mail-logs-cleanup.service danaco-mail-logs-cleanup.timer"

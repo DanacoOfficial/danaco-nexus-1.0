@@ -34,9 +34,9 @@ ProtectSystem=strict
 # tmpfs daje to samo zakrycie, a jeden katalog konta wraca przez BindReadOnlyPaths (gniazda działają tylko do odczytu).
 ProtectHome=tmpfs
 BindReadOnlyPaths=-/run/user/@NEXUS_ETAP_B_UID@
-# Utwardzenie (Z51). Bez ProtectKernelTunables=, ProtectKernelLogs=, ProtectHostname= i RestrictNamespaces=:
+# Utwardzenie (zadanie „utwardzenie jednostek aplikacji zgodne z piaskownicą bwrap i limity zasobów”). Bez ProtectKernelTunables=, ProtectKernelLogs=, ProtectHostname= i RestrictNamespaces=:
 # terminal modułu Kod uruchamia polecenia w piaskownicy bwrap, która montuje własny /proc w nowych
-# przestrzeniach nazw, a trzy pierwsze zakrywają części /proc (próba Z51: „Can't mount proc … Operation
+# przestrzeniach nazw, a trzy pierwsze zakrywają części /proc (próba w zadaniu „utwardzenie jednostek aplikacji zgodne z piaskownicą bwrap i limity zasobów”: „Can't mount proc … Operation
 # not permitted”). Zestaw poniżej sprawdzony z bwrap, Pythonem, ffmpeg, Chrome, strace i Node.
 CapabilityBoundingSet=
 PrivateDevices=true
@@ -51,7 +51,7 @@ LockPersonality=true
 SystemCallArchitectures=native
 SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
-# Zasoby (Z51): samo API zajmuje do ok. 1,8 GB, ale w tej jednostce działają też polecenia terminala
+# Zasoby (zadanie „utwardzenie jednostek aplikacji zgodne z piaskownicą bwrap i limity zasobów”): samo API zajmuje do ok. 1,8 GB, ale w tej jednostce działają też polecenia terminala
 # modułu Kod (npm, budowanie, skrypty) — stąd więcej niż 4 GB z planu. OOMPolicy=continue: polecenie
 # ponad limit ginie samo (jądro wybiera największy proces), a API i strumienie innych sesji zostają.
 MemoryHigh=6G

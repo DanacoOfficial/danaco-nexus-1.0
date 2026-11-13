@@ -68,7 +68,7 @@
    wykonanie zadania jest **procesem systemowym**, a nie wywołaniem HTTP — każdy projekt
    skalowania musi to uwzględnić.
 3. **Sesja CLI trzyma kontekst rozmowy w pliku** w profilu
-   (`runner.py`). To jest źródło powinowactwa opisanego w rozdziale 5.
+   (`runner.py`). To jest źródło powinowactwa opisanego w sekcji „Warstwa wykonawcza i powinowactwo sesji”.
 4. **Wdrożenie bez Dockera**, w katalogu projektu, pod systemd
    (`deploy/instalacja.sh`). Docelowa architektura tego nie odwraca; dodaje
    deklaratywność i powtarzalność w obecnym modelu.
@@ -290,7 +290,7 @@ Co dochodzi:
 | Zdolność | Realizacja | Ograniczenie, które usuwa |
 |---|---|---|
 | Priorytety | `runs.priorytet` (z trybu rozmowy i głosu, `kolejka_priorytety`), kolejność po „wirtualnym wieku” = czas utworzenia − priorytet × `kolejka_waga_priorytetu_s` (`worker.CLAIM_SQL`) — w kodzie | zadanie głosowe czekało za sześciogodzinnym badaniem, a badanie nie głodnieje |
-| Pule sesji | `conversations.pula` w warunku wyboru (`pula_robocza` procesu, przejęcie po `pula_przejecie_s`) — w kodzie | powinowactwo z rozdziału 5 |
+| Pule sesji | `conversations.pula` w warunku wyboru (`pula_robocza` procesu, przejęcie po `pula_przejecie_s`) — w kodzie | powinowactwo z sekcji „Warstwa wykonawcza i powinowactwo sesji” |
 | Ponowienia | `runs.proby`, `nastepna_proba_at`, `rodzaj_bledu`; ponowienie tylko dla błędów przejściowych (`agent/bledy.py`), opóźnienie podwajane, wznowienie sesji CLI — w kodzie | dotąd każdy błąd kończył zadanie |
 | Kolejka martwych zadań | `runs.martwe_at` po wyczerpaniu prób (status zostaje `failed`); `nexus-cli kolejka --ponow <id>` — w kodzie | błąd przejściowy bez dalszych prób wyglądał jak błąd użytkownika |
 | Widoczność | `GET /api/w-toku/kolejka`, metryki `nexus_kolejka_*`, alarm zadań martwych, `nexus-cli kolejka` — w kodzie | dotąd tylko lista aktywnych (`modules/w_toku.py`) |
@@ -344,7 +344,7 @@ Ustalenia:
 
 Poza magazynem obiektowym zostaje to, co musi być systemem plików: profil CLI, projekty
 modułu Kod i katalog roboczy narzędzi. Dla nich rozwiązaniem jest współdzielony system
-plików albo powinowactwo z rozdziału 5.
+plików albo powinowactwo z sekcji „Warstwa wykonawcza i powinowactwo sesji”.
 
 ---
 
@@ -372,7 +372,7 @@ dodawania kolumn i nie wystarczają do niczego więcej. Docelowo:
 | `audit_log` | działanie, podmiot (sesja, urządzenie, aplikacja albo agent), przedmiot, wynik, czas, adres, `run_id` | w kodzie: `models/audyt.py`, rewizja `0005` (wyzwalacz PostgreSQL odrzuca zmianę i usunięcie wpisów) |
 | `device_tokens` — rozszerzenie | `expires_at`, `scope` (ostatnie użycie to dotychczasowe `last_used_at`) | w kodzie: `db.py`, rewizje `0005` i `0006` |
 | `zgody` | rejestr zgód konta: rodzaj (`wizerunek`), wersja treści, `udzielona_at`, `wycofana_at`, źródło | w kodzie: `models/zgody.py`, rewizja `0011`; usuwana z kontem |
-| `runs` — rozszerzenie | `priority`, `pool`, `attempts`, `next_attempt_at` | rozdział 6 |
+| `runs` — rozszerzenie | `priority`, `pool`, `attempts`, `next_attempt_at` | sekcja „Kolejka zadań” |
 
 ### 8.3 Cykl życia danych
 
@@ -610,8 +610,8 @@ kluczem korelacji, bo występuje w każdej warstwie (`db.py`, `db.py`, `db.py`,
 Właściciel nie zgodził się na kopie zapasowe (decyzja z 11.10.2026), więc architektura ich nie
 zakłada: nie ma celów RPO i RTO, retencji ani testów odtworzenia. Skutek trzeba znać: awaria dysku
 oznacza utratę danych, które nie leżą nigdzie indziej. Zmniejszają go wyłącznie mechanizmy
-wymienione gdzie indziej — migracje odwracalne i wyłącznie dodające (rozdz. 8.1), pliki zostające
-na dysku do końca migracji do magazynu obiektowego (rozdz. 9) i odtwarzalność wektorów przez
+wymienione gdzie indziej — migracje odwracalne i wyłącznie dodające (sekcja „Migracje”), pliki zostające
+na dysku do końca migracji do magazynu obiektowego (sekcja „Strumieniowanie i kanały czasu rzeczywistego”) i odtwarzalność wektorów przez
 ponowne indeksowanie plików i bazy (`knowledge.py`). Rozdział zostaje na miejscu, żeby numeracja
 kolejnych rozdziałów i odsyłacze do nich się nie zmieniły.
 
@@ -658,7 +658,7 @@ i wdrożenia są ćwiczone, zanim dotkną danych właściciela.
 
 ## 15. Skalowanie poziome — plan zdolności
 
-| Wymiar | Dziś | Etap 1 | Etap docelowy |
+| Wymiar | Dziś | Pierwszy etap skalowania | Etap docelowy |
 |---|---|---|---|
 | Repliki API | 1 (`danaco-nexus-api.service`) | 2 na jednej maszynie | 3+ , możliwe na wielu maszynach |
 | Procesy robocze | 1 proces × 24 przebiegi (`config.py`, na serwerze według liczby kont Claude) | 2 procesy | N procesów z pulami sesji |
@@ -678,7 +678,7 @@ Skutki uboczne skalowania, które trzeba przewidzieć:
 - narzędzia obrazowe i Real-ESRGAN liczą na procesorze (`agent/prompt.py`), więc
   wzrost równoległości przebiegów bez limitu zasobów pogorszy czas odpowiedzi czatu;
 - indeksowanie w Qdrant konkuruje o pamięć z modelem osadzeń — stąd osobny proces
-  `indexer` z rozdziału 5.
+  `indexer` z sekcji „Warstwa wykonawcza i powinowactwo sesji”.
 
 ---
 
@@ -723,7 +723,7 @@ Skutki uboczne skalowania, które trzeba przewidzieć:
 | Pliki w magazynie obiektowym | odczyt i zapis działa z dwóch maszyn; suma SHA-256 zgodna dla całego zbioru |
 | Migracje wersjonowane | wdrożenie na pustej bazie i na bazie sprzed migracji kończy się tą samą rewizją; wycofanie działa |
 | Obserwowalność | dla dowolnego zadania z ostatnich 30 dni da się pokazać ślad, metryki i dzienniki po `run_id` |
-| Audyt | każde działanie z rozdziału 10.3 ma wpis w `audit_log` |
+| Audyt | każde działanie z sekcji „Audyt” ma wpis w `audit_log` |
 | Zabezpieczenia narzędzi | wywołanie narzędzia nie przekracza przydzielonych zasobów i nie widzi plików spoza katalogu roboczego |
 | Wdrożenie bez przerwy | wydanie nowej wersji nie przerywa trwającego przebiegu ani otwartego strumienia |
 | Klucze urządzeń | klucz ma termin, zakres i widoczne ostatnie użycie; wygasły klucz jest odrzucany |

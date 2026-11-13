@@ -1,4 +1,4 @@
-// Paleta poleceń Ctrl K (ui-kit, rozdz. 10.3): combobox + listbox z grupami,
+// Paleta poleceń Ctrl K (ui-kit, sekcja „CommandPalette”): combobox + listbox z grupami,
 // aria-activedescendant, tryby (> polecenia, @ pliki, # projekty, ? pomoc).
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";

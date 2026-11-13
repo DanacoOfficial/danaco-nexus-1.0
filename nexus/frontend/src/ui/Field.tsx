@@ -1,5 +1,5 @@
 // Oprawa pola formularza: etykieta, znacznik „opcjonalne”, pomoc i komunikat błędu
-// (ui-kit, rozdz. 3 — część wspólna wszystkich pól).
+// (ui-kit, sekcja „Pola formularzy” — część wspólna wszystkich pól).
 
 import type { ReactNode } from "react";
 import { ErrorIcon } from "./Icons";

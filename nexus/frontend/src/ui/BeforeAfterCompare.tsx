@@ -1,4 +1,4 @@
-// Porównanie przed i po (ui-kit, rozdz. 12.3). Uchwyt jest suwakiem: strzałki
+// Porównanie przed i po (ui-kit, sekcja „ToolResult i BeforeAfterCompare”). Uchwyt jest suwakiem: strzałki
 // przesuwają o 5%, Home i End do krańców.
 
 import { useCallback, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";

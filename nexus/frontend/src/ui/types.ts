@@ -1,4 +1,4 @@
-// Typy wspólne biblioteki (ui-kit/COMPONENT_LIBRARY.md, rozdz. 1.4) i pomocniki klas.
+// Typy wspólne biblioteki (ui-kit/COMPONENT_LIBRARY.md, sekcja „Typy wspólne API”) i pomocniki klas.
 
 import type { ReactNode } from "react";
 

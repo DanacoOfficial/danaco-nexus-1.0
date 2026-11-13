@@ -5,7 +5,7 @@
 Opis izolacji plikowej programów uruchamianych przez narzędzia agenta (`bwrap`): co jest domyślne, jak narzędzie
 zachowuje się bez działającego `bwrap`, jak sprawdzić stan i co potwierdzić na stagingu przed production
 (izolacja jest włączona domyślnie, a jej działanie potwierdza się na stagingu przed
-production). Warstwy zabezpieczeń narzędzi w całości opisuje rozdział 11
+production). Warstwy zabezpieczeń narzędzi w całości opisuje sekcja „Zabezpieczenia wykonania narzędzi”
 [Architektury docelowej](../architektura/ARCHITEKTURA-DOCELOWA.md#11-zabezpieczenia-wykonania-narzędzi).
 
 ## Kto korzysta

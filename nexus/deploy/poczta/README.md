@@ -51,8 +51,8 @@ renderowań (`nexus-mail/serwer/scripts/render-host-plan.sh <ten katalog>`; `--c
 | 1. przed stosem Nexus Mail | `sudo deploy/poczta/zastosuj.sh --recovery --start` | konta z hasłami z plików, katalog wewnętrzny, `WebHook` do płaszczyzny sterowania (klucz `NEXUS_WEBHOOK_KEY` w `/etc/danaco/secrets/danaco-mail/stalwart.env`), uwierzytelnianie nadawców (SPF, DKIM, DMARC, ARC), POP3S 995, IMAP 143, ManageSieve 4190, limity Sieve; klucz API konta `administrator` w `…/nexus-mail/production/stalwart/stalwart_api_key` |
 | 2. stos Nexus Mail działa | `sudo deploy/poczta/zastosuj.sh --recovery` | katalog tokenów poczty (`http://127.0.0.1:8913/mail-tokens`) jako domyślny, konta bez poświadczeń; hasła kont systemowych przestają działać (hasło aplikacji, w tym `noreply@`) |
 
-Po etapie 2 plan stosuje się wyłącznie przez `--recovery`, a przeładowania (certyfikat, lista `nowe-skrzynki`)
-wykonuje klucz API. Zapora: `ufw allow 143/tcp`, `995/tcp`, `4190/tcp` dopiero po etapie 1 (do tej chwili
+Po etapie „stos Nexus Mail działa” plan stosuje się wyłącznie przez `--recovery`, a przeładowania (certyfikat, lista `nowe-skrzynki`)
+wykonuje klucz API. Zapora: `ufw allow 143/tcp`, `995/tcp`, `4190/tcp` dopiero po etapie „przed stosem Nexus Mail” (do tej chwili
 nasłuchy nie istnieją). Skrzynki `@nexus.mail.pl` zakłada wyłącznie Nexus Home przez płaszczyznę sterowania
 Nexus Mail (Nexus nie zakłada skrzynek ani nie ustawia ich haseł), bo po przełączeniu
 katalogu Stalwart odmawia ustawiania poświadczeń.

@@ -47,7 +47,7 @@ klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 | Siedziba i adres | ul. Gen. J. Hallera 81, 43-400 Cieszyn |
 | Dane rejestrowe | KRS 0000882447, NIP 5482734802, REGON 388115432 (dane potwierdzone przez właściciela 28.09.2026); sąd rejestrowy i kapitał zakładowy — do dopisania z odpisu KRS |
 | Kontakt w sprawach danych | support@danaco-nexus.pl |
-| Inspektor ochrony danych | nie wyznaczono; stan bez zmiany (rozstrzygnięcie właściciela z 12.10.2026) — dokument nie twierdzi ani że inspektor jest, ani że nie jest wymagany; [DPA.md, rozdz. 4](DPA.md#4-stan-spraw-pozostałych) |
+| Inspektor ochrony danych | nie wyznaczono; stan bez zmiany (rozstrzygnięcie właściciela z 12.10.2026) — dokument nie twierdzi ani że inspektor jest, ani że nie jest wymagany; [DPA.md, sekcja „Stan spraw pozostałych”](DPA.md#4-stan-spraw-pozostałych) |
 
 ## 2. Czynności przetwarzania
 
@@ -128,7 +128,7 @@ klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 | Czego nie obejmuje | pełna treść plików niepotrzebnych do zadania, baza wiedzy i indeks znaczeniowy, hasła i skróty haseł, tokeny sesji, klucze urządzeń, dane kont i rozliczeń |
 | Miejsce w kodzie | `backend/nexus/agent/runner.py`, `backend/nexus/agent/prompt.py`; praca w przeglądarce — `backend/nexus/tools/przegladarka.py`, `backend/nexus/tworczy/przegladarka.py`; model domyślny i zapasowy — `backend/nexus/config.py` |
 | Odbiorcy | Anthropic |
-| Przekazanie poza EOG | tak — instrument zależy od umowy dla silnika, której rodzaj ocenia radca prawny ([DPA.md](DPA.md), rozdz. 3); pole wyboru w Home jej nie obejmuje |
+| Przekazanie poza EOG | tak — instrument zależy od umowy dla silnika, której rodzaj ocenia radca prawny ([DPA.md](DPA.md), sekcja „Silnik: rodzaj konta rozstrzyga o umowie”); pole wyboru w Home jej nie obejmuje |
 | Termin usunięcia | po stronie Anthropic według warunków konta, na które zalogowany jest Claude Code CLI |
 
 ### Sprzedaż planów i rozliczenia
@@ -239,22 +239,22 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 | Zakres | Rola Danaco | Uwaga |
 |---|---|---|
 | Konto klienta, sesje, rozliczenia, kredyty i ich księga, formularz kontaktu | administrator | dane zbierane przez usługodawcę na własne potrzeby |
-| Materiały wgrane przez użytkownika do pracy agenta | podmiot przetwarzający wobec danych osób trzecich zawartych w tych materiałach | administratorem pozostaje użytkownik — zapisano to w rozdz. 12 regulaminu |
+| Materiały wgrane przez użytkownika do pracy agenta | podmiot przetwarzający wobec danych osób trzecich zawartych w tych materiałach | administratorem pozostaje użytkownik — zapisano to w regulaminie, w sekcji „Dane osobowe” |
 | Rozmowa głosowa, poczta, kalendarz i chmura osobista | jak wyżej: administrator wobec danych konta, podmiot przetwarzający wobec danych osób trzecich w wypowiedziach, korespondencji i wydarzeniach | „rozmowa głosowa” i „poczta, kalendarz i chmura” |
 | Strona opublikowana przez użytkownika pod `/s/<adres>/` | podmiot przetwarzający (hosting) wobec odwiedzających | administratorem jest użytkownik: to on decyduje o treści strony i o tym, czy zostawia na niej odwołania do cudzych serwerów |
 | Anthropic, Google (usługa mowy), Stripe, OVH (serwer i strefy DNS) | podmioty przetwarzające wobec Danaco | Google, Stripe i OVH: standardowe umowy powierzenia (art. 28 RODO) przyjmowane przez użytkownika polem wyboru przy zakładaniu konta w Nexus Home; Anthropic: silnik bez zmian, rodzaj umowy do oceny radcy prawnego; opis w [DPA.md](DPA.md) |
-| Dostawca serwera poczty | odbiorca techniczny — przenosi wiadomość do adresata, nie przetwarza jej na zlecenie Danaco w innym celu | ta sama kwalifikacja co w rozdz. 6 polityki prywatności. Konto poczty w module Poczta należy do użytkownika i to on wybiera dostawcę; przy wiadomościach portalu (`NadawcaSmtp`) rozstrzygnięcie, czy potrzebna jest umowa z art. 28 RODO, jest w rozdz. 5 |
+| Dostawca serwera poczty | odbiorca techniczny — przenosi wiadomość do adresata, nie przetwarza jej na zlecenie Danaco w innym celu | ta sama kwalifikacja co w sekcji „Komu powierzamy dane” polityki prywatności. Konto poczty w module Poczta należy do użytkownika i to on wybiera dostawcę; przy wiadomościach portalu (`NadawcaSmtp`) rozstrzygnięcie, czy potrzebna jest umowa z art. 28 RODO, jest w sekcji „Braki rejestru” |
 
 ## 4. Środki techniczne i organizacyjne
 
 | Środek | Gdzie |
 |---|---|
 | Nexus nie przechowuje haseł kont; logowanie przez OIDC w Nexus Home (skrót Argon2, minimum 12 znaków) | `backend/nexus/home/logowanie.py`; hasła kont — dokumentacja Nexus Home |
-| Hasła do usług podłączanych przez użytkownika **nie są** skrótem — muszą dać się odczytać, bo serwer loguje się nimi w jego imieniu | skrzynka pocztowa: plik `poczta/<konto>.json`, prawa 600, zapis atomowy — `mail.save_accounts`; chmura i kalendarz: `settings.chmura_token_file`. Polityka mówi o tym w rozdz. 10 |
+| Hasła do usług podłączanych przez użytkownika **nie są** skrótem — muszą dać się odczytać, bo serwer loguje się nimi w jego imieniu | skrzynka pocztowa: plik `poczta/<konto>.json`, prawa 600, zapis atomowy — `mail.save_accounts`; chmura i kalendarz: `settings.chmura_token_file`. Polityka mówi o tym w sekcji „Jak chronimy dane” |
 | W bazie skrót tokenu, nigdy sam token — sesje, odzyskiwanie hasła, klucze urządzeń, punkty odbioru powiadomień | `backend/nexus/db.py`, `models/push.py` |
 | Ciasteczka `HttpOnly`, `SameSite=Lax`, `Secure` | `backend/nexus/api/auth.py` (`set_cookie` dla sesji i początku logowania w Home) |
 | Nagłówek żądania aplikacji jako ochrona przed CSRF | `auth.require_session` |
-| Rozdzielenie kont: rozmowy, pliki, sesje, klucze urządzeń i kolekcje modułu badawczego mają `owner_id`, a skrzynka pocztowa własny plik konfiguracji | `db.py:45-52`, `models/research.py:28`, `auth.wlasciciel`, `mail.config_path`. Zakres rozdzielenia i jego luki — „praca agenta na materiałach” oraz rozdz. 5 |
+| Rozdzielenie kont: rozmowy, pliki, sesje, klucze urządzeń i kolekcje modułu badawczego mają `owner_id`, a skrzynka pocztowa własny plik konfiguracji | `db.py:45-52`, `models/research.py:28`, `auth.wlasciciel`, `mail.config_path`. Zakres rozdzielenia i jego luki — „praca agenta na materiałach” oraz sekcja „Braki rejestru” |
 | Przestrzeń jednego konta na pliki według planu z Nexus Home (0 MB / 100 MB / 1 GB / 2 GB), sprawdzana przed przyjęciem pliku | `platnosci/uprawnienia.py` (`limity_uzytkownika`), `api/files.py`; test `backend/tests/test_izolacja_kont.py::test_limit_przestrzeni_konta` |
 | Kredyty jako zawór na zużycie: przebieg zawsze kosztuje, saldo nie schodzi poniżej zera, puste konto nie przyjmuje zlecenia | `platnosci/kredyty.py`, test `backend/tests/test_kredyty.py` |
 | Ograniczenie tempa prób w formularzu kontaktowym (licznik w Valkey); logowanie i odzyskiwanie hasła — Nexus Home | `backend/nexus/licznik_prob.py` |
@@ -341,7 +341,7 @@ Nexus trzyma wyłącznie przynależność konta (`sub`) do rodziny albo organiza
 | Pozycja | Treść |
 |---|---|
 | Cel | Wydanie przeglądarce Nexus One zasad profilu: organizacja ustawia zasady Chromium członkom, rodzic — ustawienia profilu dziecka (blokada stron albo lista dozwolonych, bezpieczne wyszukiwanie, blokada incognito) |
-| Podstawa prawna | wobec **użytkownika** — art. 6 ust. 1 lit. b RODO (wykonanie umowy). Wobec **dziecka i członka organizacji**: administratorem zasad jest rodzic albo administrator organizacji, Danaco jest podmiotem przetwarzającym (rola jak w rozdz. 3); tej podstawy nie rozstrzyga ten rejestr |
+| Podstawa prawna | wobec **użytkownika** — art. 6 ust. 1 lit. b RODO (wykonanie umowy). Wobec **dziecka i członka organizacji**: administratorem zasad jest rodzic albo administrator organizacji, Danaco jest podmiotem przetwarzającym (rola jak w sekcji „Role administratora i podmiotu przetwarzającego”); tej podstawy nie rozstrzyga ten rejestr |
 | Kategorie osób | rodzic, dziecko pod nadzorem, administrator i członek organizacji, osoba zaproszona kodem |
 | Kategorie danych | identyfikator konta Home, adres e-mail i nazwa (przy zaproszeniu), rola, zasady (listy adresów stron, ustawienia), skrót SHA-256 kodu zaproszenia, dziennik zmian ustawień (`nadzor_zdarzenia`) |
 | Miejsce w kodzie | `backend/nexus/models/rodziny_organizacje.py`, `backend/nexus/rodziny_organizacje/`, punkty wewnętrzne `backend/nexus/api/modules/rodziny_organizacje_wewnetrzne.py`, odczyt przez przeglądarkę `GET /api/nexus-one/zasady-profilu` |
@@ -365,7 +365,7 @@ Dopisane 11.10.2026 razem z rewizją Alembic `0005`.
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | **natychmiast** (decyzja właściciela z 12.10.2026): zdarzenie Nexus Home „konto usunięte” usuwa wszystkie dane konta w Nexusie razem z jego wpisami `audit_log`. Wyzwalacz PostgreSQL nadal odrzuca każdy `UPDATE` i każde `DELETE`, z jednym wyjątkiem: `DELETE` wierszy konta ustawionego w transakcji usuwania (rewizja `0008`, `audyt.usun_wpisy_konta`). Poza usunięciem konta wpisy nie mają okresu przechowywania; osobnej retencji czasowej nie wprowadzono. Po usunięciu zostaje jeden wpis systemowy bez konta i danych osobowych (same liczby) |
 | Dane po braku opłaty | zdarzenie „dane ponad plan do usunięcia” nie usuwa wpisów audytu: konto zostaje; dopisuje wpis `dane_platne_usuniete` o usunięciu danych funkcji płatnych (rozmowy asystenta, zadania, baza wiedzy, pliki ponad przydział planu bezpłatnego) |
-| Opis rozstrzygnięcia | `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`, `dokumentacja/architektura/ARCHITEKTURA-DOCELOWA.md` rozdz. 10.3 |
+| Opis rozstrzygnięcia | `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`, `dokumentacja/architektura/ARCHITEKTURA-DOCELOWA.md`, sekcja „Audyt” |
 
 ## 5. Braki rejestru
 
@@ -375,7 +375,7 @@ Dopisane 11.10.2026 razem z rewizją Alembic `0005`.
 | Licencje modeli twarzy | „wizerunek”: podstawa z art. 9 rozstrzygnięta zgodą; blokadę modeli o licencjach niekomercyjnych dla kont klientów właściciel wykreślił z planu napraw 28.09.2026 |
 | Rozdzielenie kont w chmurze i kalendarzu opiera się na nazwie, nie na osobnym koncie | `CloudService` i `CalendarClient` nadal logują się jednym kontem Nextcloud (`settings.chmura_user`, `chmura_token_file`), ale każde konto pracuje w swoim zakresie: pliki w `/Konta/<owner>` (`cloud_service.katalog_konta`), kalendarze z przedrostkiem `konto-<owner>-` (`calendar.przedrostek_konta`), a żądania poza ten zakres są odrzucane. Rozdział trzyma się więc kodu Nexusa — administrator Nextcloud widzi wszystko |
 | Pole wyboru z umowami powierzenia Google, Stripe i OVH | model przyjęty (decyzja właściciela z 12.10.2026): użytkownik przyjmuje standardowe umowy tych dostawców przy zakładaniu konta w Nexus Home; umowa silnika (Anthropic) do oceny radcy prawnego. Pole i zapis akceptacji prowadzi Nexus Home i jeszcze go nie wdrożono; do tego czasu „przekazanie treści do modelu”, „sprzedaż planów” i „rozmowa głosowa” nie mają zapisanej akceptacji — stan w [DPA.md](DPA.md) |
-| Kwalifikacja dostawcy serwera poczty portalu | rozdz. 3 tego rejestru i rozdz. 6 polityki opisują go jako odbiorcę technicznego. Jeżeli właściciel produktu uzna, że dostawca przechowuje wiadomości portalu na zlecenie Danaco, potrzebna będzie umowa z art. 28 RODO i zmiana obu dokumentów |
+| Kwalifikacja dostawcy serwera poczty portalu | sekcja „Role administratora i podmiotu przetwarzającego” tego rejestru i sekcja „Komu powierzamy dane” polityki prywatności opisują go jako odbiorcę technicznego. Jeżeli właściciel produktu uzna, że dostawca przechowuje wiadomości portalu na zlecenie Danaco, potrzebna będzie umowa z art. 28 RODO i zmiana obu dokumentów |
 | Wskazanie instrumentu przekazania poza EOG | „przekazanie treści do modelu”, „sprzedaż planów”, „powiadomienia” i „rozmowa głosowa” opisują przekazanie ogólnie (art. 30 ust. 1 lit. e RODO); instrument dochodzi ze standardowych umów Google, Stripe i OVH po wdrożeniu pola wyboru w Nexus Home, a dla silnika po ocenie radcy ([DPA.md](DPA.md)) |
 | Rozstrzygnięcie, czy rozmowa głosowa ma iść przez Google | dziś decyduje o tym obecność pliku z kluczem, a nie osobne ustawienie; wyłączenie wymaga usunięcia klucza albo zmiany `NEXUS_VOICE_GOOGLE_KEY_FILE`. Bez świadomej decyzji właściciela produktu nagranie głosu trafia do Google przy każdej wypowiedzi |
 | Warunki usługi Google Cloud w zakresie wykorzystania przekazanych nagrań | rejestr nie rozstrzyga, co Google robi z nagraniem po rozpoznaniu; potrzebne potwierdzenie umową, tak jak przy Anthropic |

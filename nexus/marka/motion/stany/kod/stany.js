@@ -349,7 +349,7 @@
     },
   });
 
-  // Ilustracje pustych stanów (księga marki, rozdz. 6): wspólne elementy.
+  // Ilustracje pustych stanów (księga marki, sekcja „Styl ilustracji”): wspólne elementy.
   function ilustracja(kontener, o, szer = 280) {
     const svg = R.plotno(kontener, { vb: 320, vbh: 240, rozmiar: o.rozmiar ?? szer, klasa: "nr-ilustracja" });
     const g = R.gradienty(svg);

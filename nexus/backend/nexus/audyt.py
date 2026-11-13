@@ -28,10 +28,10 @@ WYNIKI = frozenset({"ok", "odmowa", "blad"})
 
 # Ostrzeżenie trybu ostrzegawczego: klucz istniejący przed terminem i zakresem przekroczył jedno z nich, ale
 # nie został
-# odrzucony (przedmiot: ``termin`` albo ``zakres:<zakres>``). Poza listą dziewięciu działań z rozdziału 10.3.
+# odrzucony (przedmiot: ``termin`` albo ``zakres:<zakres>``). Poza listą dziewięciu działań z sekcji „Audyt”.
 KLUCZ_OSTRZEZENIE = "klucz_ostrzezenie"
 
-# Zdarzenia Home o koncie, poza listą dziewięciu działań z rozdziału 10.3.
+# Zdarzenia Home o koncie, poza listą dziewięciu działań z sekcji „Audyt”.
 # ``konto_usuniete``
 # zapisuje wpis systemowy bez konta i bez danych osobowych (same liczby); ``dane_platne_usuniete`` zostaje w
 # dzienniku
@@ -39,11 +39,11 @@ KLUCZ_OSTRZEZENIE = "klucz_ostrzezenie"
 KONTO_USUNIETE = "konto_usuniete"
 DANE_PLATNE_USUNIETE = "dane_platne_usuniete"
 
-# Zgoda na przetwarzanie wizerunku: udzielenie i wycofanie; poza listą działań z rozdz. 10.3.
+# Zgoda na przetwarzanie wizerunku: udzielenie i wycofanie; poza listą działań z sekcji „Audyt”.
 ZGODA_WIZERUNEK_UDZIELONA = "zgoda_wizerunek_udzielona"
 ZGODA_WIZERUNEK_WYCOFANA = "zgoda_wizerunek_wycofana"
 
-# Działania z rozdziału 10.3 architektury docelowej.
+# Działania z sekcji „Audyt” architektury docelowej.
 KLUCZ_WYDANY = "klucz_wydany"
 KLUCZ_COFNIETY = "klucz_cofniety"
 POCZTA_WYSLANA = "poczta_wyslana"

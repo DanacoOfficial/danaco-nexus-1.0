@@ -1,4 +1,4 @@
-// Zakładki (ui-kit, rozdz. 9.4): wzorzec tablist/tab/tabpanel, aktywacja automatyczna
+// Zakładki (ui-kit, sekcja „Tabs”): wzorzec tablist/tab/tabpanel, aktywacja automatyczna
 // dla treści lokalnej albo ręczna (Enter) dla treści z serwera.
 
 import { useId, useRef, type ReactNode } from "react";

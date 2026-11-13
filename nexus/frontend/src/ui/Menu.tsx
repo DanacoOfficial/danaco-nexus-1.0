@@ -1,4 +1,4 @@
-// Menu rozwijane (ui-kit, rozdz. 7.2): role menu/menuitem, fokus na pozycjach (strzałki, Home, End,
+// Menu rozwijane (ui-kit, sekcja „DropdownMenu”): role menu/menuitem, fokus na pozycjach (strzałki, Home, End,
 // litera), Esc wraca na wyzwalacz, Tab zamyka menu.
 // Wyzwalaczem jest dowolny element przycisku przekazany w `trigger`.
 

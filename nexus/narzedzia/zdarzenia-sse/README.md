@@ -23,7 +23,7 @@ Zespół Nexusa i kontrola wydań (`deploy/wydania/aplikacja.sh`, krok „schema
 1. Zmień `zdarzenia-sse.json` (nowe zdarzenie albo pole).
 2. Uruchom `python3 narzedzia/zdarzenia-sse/generuj.py` i zatwierdź wygenerowane pliki razem ze schematem.
 3. Serwer odrzuca w `emit` typ spoza schematu (`ValueError`), więc zdarzenie bez wpisu w schemacie nie wyjdzie z serwera.
-4. Tabela zdarzeń w `dokumentacja/integracje/nexus-one.md` (rozdział 5) opisuje je dla integratorów; aktualizuj ją razem ze schematem.
+4. Tabela zdarzeń w `dokumentacja/integracje/nexus-one.md` (sekcja „Strumień zdarzeń zadania (SSE)”) opisuje je dla integratorów; aktualizuj ją razem ze schematem.
 
 ## Sprzątanie
 

@@ -1,4 +1,4 @@
-// Przejście między widokami (motion/MOTION_GUIDELINES.md, rozdz. 13).
+// Przejście między widokami (motion/MOTION_GUIDELINES.md, sekcja „Przejścia między widokami”).
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";

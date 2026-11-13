@@ -37,7 +37,7 @@
 4. [Konwencja nazw](#4-konwencja-nazw)
 5. [Budowanie](#5-budowanie)
 6. [Mapowanie na Tailwind CSS 4](#6-mapowanie-na-tailwind-css-4)
-7. [Zmiany wprowadzone w etapie 1](#7-zmiany-wprowadzone-w-etapie-1)
+7. [Zmiany wprowadzone w pierwszym etapie prac projektowych](#7-zmiany-wprowadzone-w-pierwszym-etapie-prac-projektowych)
 8. [Dodawanie i zmiana tokenu](#8-dodawanie-i-zmiana-tokenu)
 9. [Kryteria odbioru](#9-kryteria-odbioru)
 
@@ -130,7 +130,7 @@ Role kolorów noszą nazwy zgodne z `frontend/src/styles.css`. Motyw jasny siedz
 w `:root`, ciemny w `.dark` (klasa na `<html>`). Cienie mają osobne wartości dla motywów
 i trafiają do tych samych bloków (`--shadow-soft`, `--shadow-medium`, `--shadow-hard`,
 `--shadow-floating`, `--shadow-glass`, `--shadow-glow-ai`). Pełna tabela ról z wartościami
-i kontrastami: [System projektowy, rozdz. 4](../marka/design-system/DESIGN_SYSTEM.md#4-kolory).
+i kontrastami: [System projektowy, sekcja „Kolory”](../marka/design-system/DESIGN_SYSTEM.md#4-kolory).
 
 ```
 app side raised hover bubble code glass scrim                    ← powierzchnie
@@ -218,7 +218,7 @@ wielowarstwowe, style tekstu, a typ `object` (sprężyna) rozkłada na osobne zm
 | `object` | jedna zmienna na pole: `--{ścieżka}-{pole}` |
 
 Po każdej zmianie JSON: zbuduj, uruchom kontrolę kontrastu opisaną
-w [Systemie projektowym, rozdz. 4.4](../marka/design-system/DESIGN_SYSTEM.md#44-tabela-kontrastów),
+w [Systemie projektowym, sekcja „Tabela kontrastów”](../marka/design-system/DESIGN_SYSTEM.md#44-tabela-kontrastów),
 przerenderuj makiety `marka/ui-kit/podglad/*.html`.
 
 ---
@@ -305,7 +305,7 @@ Uwagi do mapowania:
 
 ---
 
-## 7. Zmiany wprowadzone w etapie 1
+## 7. Zmiany wprowadzone w pierwszym etapie prac projektowych
 
 Inne zespoły pracują na nazwach tokenów; nazwy nie zmieniły się. Zmieniły się wartości
 poniższych ról oraz doszły nowe tokeny.
@@ -358,14 +358,14 @@ potrzeba wartości
    └─ wartość powtarza się w ≥ 2 miejscach? ── nie ──▶ zostań przy istniejącym tokenie
                                             └─ tak ──▶ dopisz token w JSON,
                                                        zbuduj, sprawdź kontrast,
-                                                       wpisz w rozdz. 7 tego pliku
+                                                       wpisz w sekcji „Zmiany wprowadzone w pierwszym etapie prac projektowych” tego pliku
 ```
 
 | Czynność | Kto | Warunek |
 |---|---|---|
 | Dodanie tokenu | zespół „Design System” | nazwa roli, opis `$description`, wpis w tabeli zmian |
 | Zmiana wartości | zespół „Design System” | ponowna kontrola kontrastu wszystkich par z udziałem tokenu, przerenderowane makiety |
-| Zmiana nazwy | nie wykonuje się w etapie 1 | nazwy są kontraktem z warstwą kliencką |
+| Zmiana nazwy | nie wykonuje się w pierwszym etapie prac projektowych | nazwy są kontraktem z warstwą kliencką |
 
 ---
 

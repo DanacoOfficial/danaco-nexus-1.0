@@ -5,7 +5,7 @@ moduł Poczta, bez dostępu do katalogów serwera poczty. Wstrzymana skrzynka po
 zalogować i czytać, więc archiwum da się zrobić do końca karencji. Plik trafia do przestrzeni
 plików konta (``files``), skąd użytkownik go pobiera; skasowanie skrzynki go nie rusza.
 Bez tego skasowanie po karencji nie byłoby do obrony ani wobec użytkownika, ani wobec
-art. 20 RODO (PLAN-USLUGI-POCZTY rozdz. 4.6).
+art. 20 RODO (PLAN-USLUGI-POCZTY, sekcja „Cykl życia skrzynki a subskrypcja”).
 """
 
 from __future__ import annotations

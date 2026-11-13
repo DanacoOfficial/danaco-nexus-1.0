@@ -809,7 +809,7 @@ class WierszDomeny:
 
 
 def tabela_domen() -> list[WierszDomeny]:
-    """Tabela domen z umowy planów i `platforma/caddy/README.md` (krok 5.1)."""
+    """Tabela domen z umowy planów i `platforma/caddy/README.md` (krok układu domen planu Nexus 1.0)."""
     wiersze = [
         WierszDomeny(DOMENA, "/", (200,)),
         WierszDomeny(f"www.{DOMENA}", "/x?y=1", (301,), f"https://{DOMENA}/x?y=1"),

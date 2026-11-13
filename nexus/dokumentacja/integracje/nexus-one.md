@@ -13,7 +13,7 @@ token dostępu Home w nagłówku `Authorization: Bearer`.
 | Etap | API Nexusa (zasób) | Usługi Nexus One |
 |---|---|---|
 | production | `https://danaco-nexus.pl` | `https://api.danaco-nexus.pl/nexus-one2/konto/*` (127.0.0.1:8990), `…/nexus-one2/sync/*` (Sync, 8991), `…/nexus-one2/update/*` (8992) |
-| staging | `https://test.danaco-nexus.pl` (hasło Basic Auth poza wyjątkami z rozdz. 8) | `https://test.danaco-nexus.pl/nexus-one2/konto/*` (127.0.0.1:8980), `…/nexus-one2/sync/*` (8981), `…/nexus-one2/update/*` (8982) |
+| staging | `https://test.danaco-nexus.pl` (hasło Basic Auth poza wyjątkami z sekcji „Caddy”) | `https://test.danaco-nexus.pl/nexus-one2/konto/*` (127.0.0.1:8980), `…/nexus-one2/sync/*` (8981), `…/nexus-one2/update/*` (8982) |
 
 Prefiks `/nexus-one2/konto`, `/nexus-one2/sync` albo `/nexus-one2/update` jest zdejmowany przed przekazaniem:
 serwer widzi ścieżki od korzenia (np. `/v1/…`). Ścieżki `/wewnetrzne/*` serwerów konta i Sync nie są osiągalne
@@ -371,7 +371,7 @@ tylko źródło rozmowy (`zrodlo`, np. przeglądarka albo poczta), które służ
 rozdzielania pamięci. Inny użytkownik nie widzi cudzych rozmów (404). Osobnej pamięci modelu per klient nie ma i nie wolno
 jej dodawać; trwała pamięć asystenta, gdyby powstała, będzie per konto. Test: `backend/tests/test_wspolna_przestrzen_asystenta.py`.
 
-Zgłoszenie dla W7 (umowa asystenta): umowa `/v1/assistant/*` powinna wprost stwierdzać wspólną pamięć i kontekst per `sub`
+Zgłoszenie dla wykonawcy platformy i umów (rola z planu domknięcia audytu; umowa asystenta): umowa `/v1/assistant/*` powinna wprost stwierdzać wspólną pamięć i kontekst per `sub`
 konta Home dla wszystkich klientów (Nexus, Nexus One, Nexus Mail), rozróżnienie źródła rozmowy polem `zrodlo` oraz
 izolację między użytkownikami.
 

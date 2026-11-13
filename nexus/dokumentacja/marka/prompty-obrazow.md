@@ -20,7 +20,7 @@
 | **Odbiorcy** | projektant · autor treści strony produktu · wykonawca obrazów (Midjourney, SDXL, Flux, DALL·E) |
 | **Przeznaczenie** | Dokument daje gotowe, powtarzalne prompty do dziesięciu obrazów atmosferycznych marki wraz z parametrami i kryteriami przyjęcia. |
 | **Zakres** | Hero · Dashboard · OCR · AI Assistant · Knowledge Base · File Processing · Wspomnienia · Twórczość · Podróże i plany · Wieczór i rozrywka; różnice składni generatorów; wspólne przyrostki stylu; ocena próbek SDXL-Turbo. |
-| **Poza zakresem** | Zasady stylu ilustracji wektorowych i fotografii — Księga marki (poza tym repozytorium) rozdz. 6 i 7; układ strony produktu — zespół strony produktu. |
+| **Poza zakresem** | Zasady stylu ilustracji wektorowych i fotografii — Księga marki (poza tym repozytorium), sekcje „Styl ilustracji” i „Fotografia i obrazy”; układ strony produktu — zespół strony produktu. |
 | **Dokument nadrzędny** | Księga marki (poza tym repozytorium) |
 | **Dokumenty powiązane** | Księga marki, styl ilustracji (poza tym repozytorium) · plansza porównawcza próbek (`branding/ilustracje/sdxl/plansza-porownawcza.png`, poza tym repozytorium) |
 | **Źródła normatywne** | `design-tokens/colors.json` (wartości HEX) · `branding/etap-0/zespol-C/v3-personal-ai-os/README.md` (historia znaku) |
@@ -55,7 +55,7 @@
 
 Obraz atmosferyczny to rastrowy obraz nastroju na stronę produktu, do materiałów
 społecznościowych i na tło ekranów powitalnych. Nie objaśnia funkcji — od tego są
-ilustracje wektorowe pustych stanów (typ A w Księdze marki, rozdz. 6, poza tym repozytorium).
+ilustracje wektorowe pustych stanów (typ A w Księdze marki, sekcja „Styl ilustracji”, poza tym repozytorium).
 Obraz atmosferyczny (typ B) pokazuje **przestrzeń**, **światło** i **materię**: ciemne,
 spokojne wnętrze, jedno źródło światła w barwach Aurory, szkło i półprzezroczystość.
 
@@ -234,7 +234,7 @@ luminous orb on the floor beneath the arch, warm orange and pink light fading in
 and blue, volumetric haze, minimal, cinematic
 ```
 
-**Prompt negatywny:** przyrostek z [rozdz. 3.2](#32-przyrostek-negatywny) oraz
+**Prompt negatywny:** przyrostek z [sekcji „Przyrostek negatywny”](#32-przyrostek-negatywny) oraz
 `door frame, wooden door, church, gothic window, neon tube, sign`.
 
 | Generator | Parametry |
@@ -310,7 +310,7 @@ violet and blue rim light, warm orange glow behind them, minimal 3d render, cine
 dark empty space
 ```
 
-**Prompt negatywny:** przyrostek z [rozdz. 3.2](#32-przyrostek-negatywny) oraz
+**Prompt negatywny:** przyrostek z [sekcji „Przyrostek negatywny”](#32-przyrostek-negatywny) oraz
 `display case, showcase, cabinet, box, frame, screen with charts, graphs, numbers`.
 
 | Generator | Parametry |
@@ -383,7 +383,7 @@ generuje się osobnym promptem („a single sheet of blank white paper on a dark
 macro, top light, dark navy background”), a linię światła dokłada w obróbce warstwą
 gradientu Iris → Sky w trybie „screen”.
 
-**Prompt negatywny:** przyrostek z [rozdz. 3.2](#32-przyrostek-negatywny) oraz
+**Prompt negatywny:** przyrostek z [sekcji „Przyrostek negatywny”](#32-przyrostek-negatywny) oraz
 `scanner machine, printer, laser show, red laser, legible text, handwriting, stack of papers`.
 
 | Generator | Parametry |
@@ -453,9 +453,9 @@ sky blue, frosted glass, minimal, premium, calm, cinematic lighting, high detail
 ```
 
 Postać zalecona do dalszej pracy zastępuje „apricot rose” słowami „warm orange pink”
-(patrz [rozdz. 2.2](#22-wnioski-z-próbek-sdxl-turbo)).
+(patrz [sekcja „Wnioski z próbek SDXL-Turbo”](#22-wnioski-z-próbek-sdxl-turbo)).
 
-**Prompt negatywny:** przyrostek z [rozdz. 3.2](#32-przyrostek-negatywny) oraz
+**Prompt negatywny:** przyrostek z [sekcji „Przyrostek negatywny”](#32-przyrostek-negatywny) oraz
 `crystal ball, fortune teller, flower inside, planet, eye, face`.
 
 | Generator | Parametry |
@@ -524,7 +524,7 @@ deep navy graphite darkness, soft aurora light apricot pink violet sky blue, fro
 minimal, premium, calm, cinematic lighting, high detail
 ```
 
-**Prompt negatywny:** przyrostek z [rozdz. 3.2](#32-przyrostek-negatywny) oraz
+**Prompt negatywny:** przyrostek z [sekcji „Przyrostek negatywny”](#32-przyrostek-negatywny) oraz
 `network graph, nodes and edges diagram, constellation map, books, library shelves, tiles`.
 
 | Generator | Parametry |
@@ -591,14 +591,14 @@ dark navy background, a row of small translucent glass squares passing through a
 ring of warm orange, pink and violet light, minimal 3d render, cinematic, dark empty space
 ```
 
-**Postać zalecona dla SDXL** (po wnioskach z [rozdz. 2.2](#22-wnioski-z-próbek-sdxl-turbo)):
+**Postać zalecona dla SDXL** (po wnioskach z [sekcji „Wnioski z próbek SDXL-Turbo”](#22-wnioski-z-próbek-sdxl-turbo)):
 
 ```text
 dark navy background, five thin frosted glass sheets standing in a row, a glowing ring of
 warm orange pink and violet light in the middle, side view, minimal 3d render, cinematic
 ```
 
-**Prompt negatywny:** przyrostek z [rozdz. 3.2](#32-przyrostek-negatywny) oraz
+**Prompt negatywny:** przyrostek z [sekcji „Przyrostek negatywny”](#32-przyrostek-negatywny) oraz
 `tiles, squares, grid, mosaic, pixels, conveyor belt, factory, paper documents, folders icons`.
 
 | Generator | Parametry |
@@ -667,7 +667,7 @@ table, warm orange lamp light, soft violet glow at the edges, nostalgic, calm, m
 cinematic
 ```
 
-**Prompt negatywny:** przyrostek z [rozdz. 3.2](#32-przyrostek-negatywny) oraz
+**Prompt negatywny:** przyrostek z [sekcji „Przyrostek negatywny”](#32-przyrostek-negatywny) oraz
 `portrait, faces, people, wedding, funeral, sepia filter, instagram frame, polaroid logo, scratches everywhere`.
 
 | Generator | Parametry |
@@ -734,7 +734,7 @@ dark navy background, top view of a single sheet of paper with a glowing waterco
 of a small friendly dragon, warm orange, pink and violet light, minimal, cinematic
 ```
 
-**Prompt negatywny:** przyrostek z [rozdz. 3.2](#32-przyrostek-negatywny) oraz
+**Prompt negatywny:** przyrostek z [sekcji „Przyrostek negatywny”](#32-przyrostek-negatywny) oraz
 `scary dragon, fire, monster, anime style, cartoon characters, cluttered desk, many sheets`.
 
 | Generator | Parametry |
@@ -801,7 +801,7 @@ dark navy background, an open paper map on a dark table at night, one small warm
 glowing light marking a place on the map, soft violet and blue ambient light, minimal, cinematic
 ```
 
-**Prompt negatywny:** przyrostek z [rozdz. 3.2](#32-przyrostek-negatywny) oraz
+**Prompt negatywny:** przyrostek z [sekcji „Przyrostek negatywny”](#32-przyrostek-negatywny) oraz
 `readable place names, country borders of real countries, GPS app interface, smartphone, pins, red markers`.
 
 | Generator | Parametry |
@@ -868,7 +868,7 @@ dark navy bedroom at night, an open children's book on a bed, a small warm glowi
 light floating above the pages, soft violet and blue shadows, cozy, calm, cinematic
 ```
 
-**Prompt negatywny:** przyrostek z [rozdz. 3.2](#32-przyrostek-negatywny) oraz
+**Prompt negatywny:** przyrostek z [sekcji „Przyrostek negatywny”](#32-przyrostek-negatywny) oraz
 `child, person, face, sleeping kid, toys brand, tablet, smartphone screen, readable text, scary shadows`.
 
 | Generator | Parametry |
@@ -920,8 +920,8 @@ Przebieg generowania i oceny, od promptu do pliku w repozytorium:
 
 ```
 prompt SDXL ──► SDXL-Turbo 512 px ──► ocena na planszy ──┬──► użyteczna ──► Real-ESRGAN ×4 ──► WebP 2048 px
-   (rozdz. 4–13)    (A: 1107, B: 2214)                   ├──► warunkowo ──► kadrowanie, przyciemnienie w obróbce
-                                                         └──► odrzucona ──► wniosek do rozdz. 2.2
+   (sekcje tematów)  (A: 1107, B: 2214)                   ├──► warunkowo ──► kadrowanie, przyciemnienie w obróbce
+                                                         └──► odrzucona ──► wniosek do sekcji „Wnioski z próbek SDXL-Turbo”
 ```
 
 | Plik | Prompt | Runda | Ocena | Uzasadnienie |
@@ -949,7 +949,7 @@ prompt SDXL ──► SDXL-Turbo 512 px ──► ocena na planszy ──┬─�
 | `wieczor-b.png` | Wieczór i rozrywka | 3 | **użyteczna** | książka na łóżku i świecąca kula nad stronami — zgodna z promptem |
 
 **Bilans:** 21 plików — 4 użyteczne (w tym jedno powiększenie), 7 warunkowo, 10 odrzuconych.
-W rundzie 3 (tematy z życia, prompty krótkie według rozdz. 2.2) model radził sobie lepiej
+W rundzie 3 (tematy z życia, prompty krótkie według sekcji „Wnioski z próbek SDXL-Turbo”) model radził sobie lepiej
 ze scenami wnętrz (sypialnia, stół z lampą) niż z przedmiotem na pierwszym planie
 (odbitka zdjęcia) — tę samą słabość co w OCR widać przy wspomnieniach.
 SDXL-Turbo na procesorze nadaje się do szkiców nastroju i tła o jednym obiekcie (łuk,
@@ -967,12 +967,12 @@ Obraz atmosferyczny przyjmuje się do użycia, gdy spełnia wszystkie warunki:
 | Warunek | Sposób sprawdzenia |
 |---|---|
 | Kryteria akceptacji rozdziału danego promptu spełnione | przegląd obrazu wobec listy rozdziału |
-| Brak motywów z przyrostka negatywnego (rozdz. 3.2) | przegląd w powiększeniu 100 % |
+| Brak motywów z przyrostka negatywnego (sekcja „Przyrostek negatywny”) | przegląd w powiększeniu 100 % |
 | Ciemność co najmniej 60 % kadru, tło w zakresie `#0D0F17`–`#191B25` po obróbce | próbnik barw w edytorze, histogram |
 | Tekst nałożony na obraz osiąga kontrast co najmniej 4,5:1 (7:1 dla nagłówka hero) | pomiar na najjaśniejszym fragmencie pod tekstem |
 | Rozdzielczość docelowa osiągnięta bez widocznych artefaktów powiększenia | podgląd 100 % po Real-ESRGAN |
 | Plik skompresowany (WebP albo AVIF) i opisany tekstem alternatywnym albo oznaczony jako ozdobny | `cwebp` / `avifenc`; przegląd kodu strony |
-| Ziarno, generator i prompt zapisane przy pliku | wpis w tabeli rozdz. 14 albo w metadanych pliku (`exiftool`) |
+| Ziarno, generator i prompt zapisane przy pliku | wpis w tabeli sekcji „Próbki SDXL-Turbo — pochodzenie i ocena” albo w metadanych pliku (`exiftool`) |
 
 ---
 

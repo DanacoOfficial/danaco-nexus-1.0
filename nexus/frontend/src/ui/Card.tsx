@@ -1,4 +1,4 @@
-// Karta: wspólna powierzchnia treści (ui-kit, rozdz. 5 — część wspólna kart).
+// Karta: wspólna powierzchnia treści (ui-kit, sekcja „Karty” — część wspólna kart).
 
 import type { ReactNode } from "react";
 import { cx, type BaseProps } from "./types";

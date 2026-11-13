@@ -1,5 +1,5 @@
 [Unit]
-Description=Danaco Nexus — raport marży planów w poniedziałek rano (Nexus Home, S36)
+Description=Danaco Nexus — raport marży planów w poniedziałek rano (Nexus Home, plan lejka sprzedażowego — zadanie „tygodniowy raport marży planów z księgi kredytów”)
 Documentation=file://@NEXUS_HOME_PRODUKCJA_KOD@/deploy/README.md
 
 [Timer]

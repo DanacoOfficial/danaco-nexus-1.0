@@ -1,5 +1,5 @@
 /* Momenty znaku Danaco Nexus — ruch znaku w stanach aplikacji.
-   Choreografia: motion/start/README.md, rozdz. 6 i 8. Czasy i krzywe wyłącznie z tokenów;
+   Choreografia: motion/start/README.md, sekcje „Momenty znaku” i „Przekazanie dla frontendu”. Czasy i krzywe wyłącznie z tokenów;
    czasy spoza siatki tokenów składane są z tokenów działaniem `calc`.
    Ruch stoi poza polem widzenia (`data-widoczny="false"`) i przy ograniczonym ruchu. */
 
@@ -7,7 +7,7 @@
   display: block;
   overflow: visible;
 
-  /* Czasy całkowite momentów z tabeli przekazania (motion/start/README.md, rozdz. 8),
+  /* Czasy całkowite momentów z tabeli przekazania (motion/start/README.md, sekcja „Przekazanie dla frontendu”),
      złożone z tokenów. Fazy niżej biorą ułamki tych czasów, więc ostatni tor momentu kończy
      się dokładnie na czasie z tabeli — podanym w nawiasie. Tokeny mają własną siatkę
      (80, 140, 200, 280, 420, 640, 2400 ms), więc część czasów wymaga sumy albo ułamka;

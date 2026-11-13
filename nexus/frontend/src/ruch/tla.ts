@@ -1,5 +1,5 @@
 // Leniwe wczytanie teł z pakietu `landing/tla`; moduły rejestrują się w `window.DanacoTla`.
-// API i opcje: landing/tla/README.md, rozdz. 3.
+// API i opcje: landing/tla/README.md, sekcja „Osadzenie”.
 
 import type { CSSProperties } from "react";
 import { ograniczonyRuch } from "../preferencje";
@@ -28,7 +28,7 @@ declare global {
 /** Tła wydane do katalogu publicznego przez `zasoby.py`. */
 const WYDANE: NazwaTla[] = ["aurora", "luk", "swit", "ziarno"];
 
-/** Tła wydane i rysowane w WebGL — tylko te podlegają kontrolom z rozdz. 9 specyfikacji. */
+/** Tła wydane i rysowane w WebGL — tylko te podlegają kontrolom z sekcji „Tła i ekran ładowania” specyfikacji. */
 export type NazwaTlaWebGL = Extract<NazwaTla, "aurora" | "luk">;
 
 const WEBGL: NazwaTla[] = ["aurora", "luk", "konstelacja", "noc"];
@@ -41,9 +41,9 @@ function pasuje(zapytanie: string): boolean {
 }
 
 /**
- * Warunki pełnych teł WebGL z `landing/LANDING_PAGE_SPEC.md`, rozdz. 9: ekran od progu
+ * Warunki pełnych teł WebGL z `landing/LANDING_PAGE_SPEC.md`, sekcja „Tła i ekran ładowania”: ekran od progu
  * `--breakpoint-lg`, wskaźnik precyzyjny, motyw ciemny, bez `saveData` i bez ograniczonego
- * ruchu. Poza nimi zostaje klatka zastępcza w CSS — to jest budżet TBT telefonu z rozdz. 11.
+ * ruchu. Poza nimi zostaje klatka zastępcza w CSS — to jest budżet TBT telefonu z sekcji „Wydajność”.
  */
 export function pelneTlo(nazwa: NazwaTla): boolean {
   if (!WEBGL.includes(nazwa)) return true;

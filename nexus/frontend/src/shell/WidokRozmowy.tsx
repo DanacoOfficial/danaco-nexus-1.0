@@ -242,7 +242,7 @@ export function WidokRozmowy({ id, okno }: Props) {
     element.scrollTop = element.scrollHeight;
   }, [rozmowa.detail]);
 
-  // Esc zatrzymuje pracującego agenta (DESIGN_SYSTEM, rozdz. 2). Warunek zatrzymania
+  // Esc zatrzymuje pracującego agenta (DESIGN_SYSTEM, sekcja „Zasady projektowe”). Warunek zatrzymania
   // jest funkcją czystą w `useEscZatrzymaj`, więc da się go sprawdzić testem bez powłoki.
   // Przy dwóch rozmowach Esc dotyczy tej z fokusem, a bez fokusu – rozmowy panelu aktywnego.
   useEscZatrzymaj(rozmowa.activeRun !== null, rozmowa.stop, korzen, aktywny);

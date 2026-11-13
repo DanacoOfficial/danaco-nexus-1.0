@@ -1,6 +1,6 @@
 /* Moduł Kod: kolory podświetlania składni (highlight.js) i różnic git – motyw jasny i ciemny.
    Podświetlanie potrzebuje więcej odcieni, niż ma warstwa semantyczna, więc sięga do skal
-   bazowych tokenów — świadomy wyjątek opisany w design-system/WDROZENIE.md, rozdz. 3. */
+   bazowych tokenów — świadomy wyjątek opisany w design-system/WDROZENIE.md, sekcja „Role semantyczne w kodzie”. */
 
 .kod-code {
   --kod-keyword: var(--color-primary-700);

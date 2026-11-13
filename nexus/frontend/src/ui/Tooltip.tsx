@@ -1,4 +1,4 @@
-// Dymek podpowiedzi (ui-kit, rozdz. 7.4): nazwa i skrót dla elementu bez etykiety.
+// Dymek podpowiedzi (ui-kit, sekcja „Tooltip”): nazwa i skrót dla elementu bez etykiety.
 // W obu motywach ciemny — to wyjątek opisany w specyfikacji.
 
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";

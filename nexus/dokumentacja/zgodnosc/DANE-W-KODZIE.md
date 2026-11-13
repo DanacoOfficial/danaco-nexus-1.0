@@ -42,7 +42,7 @@ odsyła do [rejestru czynności](REJESTR-CZYNNOSCI.md). Sprawdzenie kompletnośc
 
 Kolumnę `owner_id` mają `conversations`, `files`, `sessions`, `device_tokens`, `research_collections`
 oraz `obciazenia_home` (zdefiniowane w modelach, schemat zakładają migracje Alembic). Czego ta kolumna nie
-obejmuje, mówi rozdz. 5 rejestru czynności.
+obejmuje, mówi sekcja „Braki rejestru” rejestru czynności.
 
 | Tabela | Plik | Dane osobowe | Czynność |
 |---|---|---|---|
@@ -112,7 +112,7 @@ ograniczony jest ścieżką.
 Innych wpisów klient nie zapisuje — sprawdzenie:
 `rg --no-ignore "localStorage|sessionStorage|indexedDB|caches.open" frontend/src frontend/public`.
 Bez członu `caches.open` wyszukiwanie pomija `nexus-share`, a to jedyny zasobnik przeglądarki,
-w którym leżą pliki użytkownika — informacja o cookie (rozdz. 3) musi go wymieniać.
+w którym leżą pliki użytkownika — informacja o cookie (strona „Pliki cookie”, sekcja „Pamięć przeglądarki”) musi go wymieniać.
 Przełącznik `--no-ignore` jest konieczny: katalog `frontend/public/ladowanie/` jest wyłączony
 w `.gitignore:41`, bo skrypt pochodzi z pakietu marki i kopiuje go `frontend/scripts/zasoby.py:48`.
 Bez tego przełącznika wyszukiwanie pomija `dn-ladowanie` i daje obraz niepełny.
@@ -155,12 +155,12 @@ a `.env.example` ustawia go domyślnie — czyli kierunek „Google Cloud” jes
 
 **Czego w tej tabeli nie ma i dlaczego.** Chmura osobista i kalendarz CalDAV korzystają
 z `settings.chmura_url`, domyślnie `http://127.0.0.1:8940` (`backend/nexus/config.py:49`), czyli
-z Nextcloud działającego na tym samym serwerze. To nie jest wyjście na zewnątrz i rozdział 4
+z Nextcloud działającego na tym samym serwerze. To nie jest wyjście na zewnątrz i sekcja „Dane poza bazą relacyjną”
 opisuje je jako magazyn własny. Kierunkiem zewnętrznym stają się dopiero wtedy, gdy
 `NEXUS_CHMURA_URL` wskaże obcy serwer — wtedy trzeba je dopisać tutaj i do rejestru czynności.
 
 Klient nie wczytuje żadnego skryptu ani kroju z serwera zewnętrznego — kroje i tła są
-serwowane z katalogu aplikacji, co opisuje `marka/design-system/WDROZENIE.md`, rozdz. 5. Nie dotyczy
+serwowane z katalogu aplikacji, co opisuje `marka/design-system/WDROZENIE.md`, sekcja „Kroje”. Nie dotyczy
 to stron publikowanych modułem Twórca stron pod `/s/<adres>`: `SITE_CSP`
 (`backend/nexus/api/modules/strony.py:35-44`) dopuszcza w nich skrypty z unpkg.com,
 cdn.jsdelivr.net, cdnjs.cloudflare.com, esm.sh i cdn.tailwindcss.com oraz `connect-src https:`.

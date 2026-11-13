@@ -1,4 +1,4 @@
-// Obszar tekstu wielowierszowego (ui-kit, rozdz. 3.2): rośnie z treścią, licznik znaków
+// Obszar tekstu wielowierszowego (ui-kit, sekcja „TextArea”): rośnie z treścią, licznik znaków
 // ostrzega od 90% limitu. Ctrl+Enter zatwierdza formularz.
 
 import { forwardRef, useId, type TextareaHTMLAttributes } from "react";

@@ -246,7 +246,7 @@ function ToolItem({ item, onPreview }: { item: ToolItemData; onPreview: Preview 
   }, [running, brakZgody]);
   return (
     <div
-      // Obrys w Aurorze i poświata tylko wtedy, gdy narzędzie pracuje (DESIGN_SYSTEM, rozdz. 4.2).
+      // Obrys w Aurorze i poświata tylko wtedy, gdy narzędzie pracuje (DESIGN_SYSTEM, sekcja „Aurora i delikatny neon”).
       className={`rounded-2xl border px-3.5 py-2.5 text-sm ${
         failed
           ? "border-danger/40 bg-danger-soft/60"

@@ -489,7 +489,7 @@ z haków `aplikacja.sh` wersji:
    repozytorium). Wyjątek: `--pilne`, zapisane w dzienniku promocji z nazwą zlecającego. Czy tryb
    pilny w ogóle ma istnieć — decyzja właściciela.
 4. **Bez czasu oczekiwania w stagingu.** Staging służy do testu end-to-end wydania (test dymny
-   przy wystawieniu, krok 8). Po udanym teście wydanie od razu idzie na production — decyzja właściciela
+   przy wystawieniu, krok „Test dymny”). Po udanym teście wydanie od razu idzie na production — decyzja właściciela
    z 06.10.2026; samo czekanie, w którym nic nie jest sprawdzane, nie jest warunkiem promocji.
 5. **Platforma.** Jednostki systemd (`platforma/jednostki`, `renderuj.py --sprawdz`)
    i serwer Caddy (`platforma/caddy/*.caddy` wobec `/etc/caddy/witryny`) porównywane

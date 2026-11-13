@@ -23,7 +23,7 @@
 | **Poza zakresem** | Uzasadnienia architektoniczne — [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md); rozbicie na zadania — [Backlog](BACKLOG.md) |
 | **Dokument nadrzędny** | [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md) |
 | **Dokumenty powiązane** | [Backlog](BACKLOG.md) · [README pakietu](README.md) |
-| **Źródła normatywne** | kryteria odbioru rozdziału 17 [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md#17-kryteria-odbioru-architektury) |
+| **Źródła normatywne** | kryteria odbioru z sekcji „Kryteria odbioru architektury” [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md#17-kryteria-odbioru-architektury) |
 | **Zasada nadrzędna** | Najpierw to, co chroni dane i pozwala zauważyć awarię. Skalowanie dopiero po tym, jak system da się obserwować i migrować. |
 
 ## Spis treści
@@ -113,12 +113,12 @@ testów przewidziane przez właściciela.
 | 5 | magazyn: protokół `FileStorage`, implementacja S3, migracja plików z SHA-256, pliki robocze narzędzi i miniatury przez magazyn | w kodzie: `storage.py`, `storage_s3.py`, `migracja_plikow.py`; usługi S3 repozytorium nie stawia |
 | 5 | kolejka: priorytety, ponowienia, zadania martwe, widok i metryki | w kodzie: rewizja `0003`, `kolejka_zadan.py`, `agent/bledy.py` |
 | 5 | proces porządków | w kodzie: `proces_porzadkow.py` |
-| 6 | klucze urządzeń z terminem i zakresem, dziennik audytowy, limit częstości żądań, limity zasobów i izolacja narzędzi, twardy limit podagentów, odcięcie sieci trybu `code` | w kodzie: rewizje `0005` i `0006`, `api/zakresy.py`, `audyt.py`, `limit_zadan.py`, `tools/base.py`, `kontrole/izolacja_narzedzi.py`; drugi składnik logowania należy do Nexus Home; bez szyfrowania dysku (`ARCHITEKTURA-DOCELOWA.md`, rozdz. 11.1); izolacja plikowa narzędzi domyślnie włączona, potwierdzenie na stagingu przed production: [Izolacja narzędzi](../eksploatacja/IZOLACJA-NARZEDZI.md) |
+| 6 | klucze urządzeń z terminem i zakresem, dziennik audytowy, limit częstości żądań, limity zasobów i izolacja narzędzi, twardy limit podagentów, odcięcie sieci trybu `code` | w kodzie: rewizje `0005` i `0006`, `api/zakresy.py`, `audyt.py`, `limit_zadan.py`, `tools/base.py`, `kontrole/izolacja_narzedzi.py`; drugi składnik logowania należy do Nexus Home; bez szyfrowania dysku (`ARCHITEKTURA-DOCELOWA.md`, sekcja „Szyfrowanie danych w spoczynku”); izolacja plikowa narzędzi domyślnie włączona, potwierdzenie na stagingu przed production: [Izolacja narzędzi](../eksploatacja/IZOLACJA-NARZEDZI.md) |
 | 7 | pule sesji, migawki sesji CLI | w kodzie: `conversations.pula`, `migawki_sesji.py` (przy magazynie S3 wspólnym dla maszyn) |
 | 7 | wdrożenie kroczące | w kodzie: `deploy/wdrozenie-kroczace.sh` (skrypt i opis, nie uruchamiany na serwerze) |
 | 7 | wersje minimalne klientów, aktualizacja Desktop, push Androida | w kodzie: `klienci.py`, `desktop/src/aktualizacje.js` (po podpisanym wydaniu), UnifiedPush w aplikacji Android |
 | — | testy instrumentowane Androida, kontrakt zdarzeń SSE | w kodzie: `android/…/androidTest`, `narzedzia/zdarzenia-sse` |
-| — | uzgodnienia z 12.10.2026: Nexus nie zakłada skrzynek, zdarzenia Home „konto usunięte” i „dane ponad plan”, usunięcie wpisów audytu konta | w kodzie: `api/modules/konta_wewnetrzne.py`, `usuwanie_konta.py`, `audyt.usun_wpisy_konta`, rewizje `0008` i `0009`; opis w `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; nadawca zdarzeń w Home — zakres W6 |
+| — | uzgodnienia z 12.10.2026: Nexus nie zakłada skrzynek, zdarzenia Home „konto usunięte” i „dane ponad plan”, usunięcie wpisów audytu konta | w kodzie: `api/modules/konta_wewnetrzne.py`, `usuwanie_konta.py`, `audyt.usun_wpisy_konta`, rewizje `0008` i `0009`; opis w `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; nadawca zdarzeń w Home — zakres wykonawcy Nexus Home (rola z planu domknięcia audytu: całe repozytorium nexus-home) |
 | — | uzgodnienia z 12.10.2026: poczta bez limitów zależnych od planu i stażu, godziny dostępu dziecka w Nexus One, bez szyfrowania dysku serwera, izolacja narzędzi włączona domyślnie | w kodzie: `skrzynki/uzgodnienie.py`, `rodziny_organizacje/rodziny.py` (`godziny_dostepu`, rewizja `0010`), `kontrole/izolacja_narzedzi.py`, `tools/base.py`; opis w `dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md` |
 
 ---
@@ -191,7 +191,7 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 
 1. Dzienniki w formacie JSON z polami stałymi i identyfikatorem żądania
    (dziś format tekstowy — `backend/nexus/logging_setup.py`).
-2. Punkt `GET /metrics` na porcie wewnętrznym; zestaw metryk z rozdziału 12.2
+2. Punkt `GET /metrics` na porcie wewnętrznym; zestaw metryk z sekcji „Metryki”
    [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md#122-metryki).
 3. Ślady OpenTelemetry korelowane po `run_id` (`backend/nexus/db.py`,
    `db.py`, `db.py`, `backend/nexus/mcp_server.py`).
@@ -206,7 +206,7 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 | # | Kryterium | Dowód |
 |---|---|---|
 | 3.1 | Dla dowolnego zadania z ostatnich 30 dni da się pokazać ślad, metryki i dzienniki po `run_id` | trzy losowe zadania, trzy komplety danych |
-| 3.2 | Metryki obejmują kolejkę, przebiegi, narzędzia, strumienie i limit konta | odczyt `/metrics` z nazwami z rozdziału 12.2 |
+| 3.2 | Metryki obejmują kolejkę, przebiegi, narzędzia, strumienie i limit konta | odczyt `/metrics` z nazwami z sekcji „Metryki” |
 | 3.3 | Alarm zadziała przy sztucznie wywołanej awarii | zatrzymanie Qdrant → alarm w mniej niż 5 minut |
 | 3.4 | Utrata sesji CLI jest widoczna jako metryka, nie jako cisza | wymuszone usunięcie pliku sesji podnosi licznik |
 | 3.5 | Dzienniki nie zawierają treści rozmów ani sekretów | przegląd próbki z production |
@@ -255,7 +255,7 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
    (`backend/nexus/api/files.py`, `backend/nexus/file_service.py`).
 4. Kolejka zyskuje priorytet, ponowienia dla błędów przejściowych i kolejkę martwych zadań
    (dziś `backend/nexus/worker.py`, obsługa błędu `backend/nexus/agent/runner.py`).
-5. Proces `porzadki` egzekwuje zasady cyklu życia z rozdziału 8.3
+5. Proces `porzadki` egzekwuje zasady cyklu życia z sekcji „Cykl życia danych”
    [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md#83-cykl-życia-danych).
 
 **Kryteria odbioru.**
@@ -284,7 +284,7 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
    zapasowe, klucze dostępu) wprowadza Home w zakresie bezpieczeństwa repozytorium `nexus-home`. Nexus nie ma
    własnego hasła, które dałoby się wzmocnić; po jego stronie zostaje odbiór wylogowania jednokrotnego z Home
    (`POST /api/auth/home/wylogowanie-zaplecza`, `backend/nexus/home/wylogowanie.py`).
-3. Dziennik audytowy dla działań z rozdziału 10.3
+3. Dziennik audytowy dla działań z sekcji „Audyt”
    [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md#103-audyt) — wykonany w kodzie:
    `backend/nexus/audyt.py`, tabela `audit_log` (rewizja `0005`), dziewięć działań z zapisem.
 4. Ograniczenie częstości żądań w Valkey dla całego API — wykonane w kodzie:
@@ -302,12 +302,12 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 7. Tryb `code` z odciętą siecią zamiast reguł „w dobrej wierze” — wykonany: piaskownica ma
    własną przestrzeń sieciową, internet tylko przez proxy (`backend/nexus/agent/piaskownica.py`).
 8. Szyfrowanie danych w spoczynku — decyzja właściciela z 12.10.2026: bez szyfrowania dysku serwera (LUKS); kontroli
-   `szyfrowanie dysku` i jej ustawienia usunięto ([rozdział 11.1](ARCHITEKTURA-DOCELOWA.md#111-szyfrowanie-danych-w-spoczynku)).
+   `szyfrowanie dysku` i jej ustawienia usunięto (sekcja [„Szyfrowanie danych w spoczynku”](ARCHITEKTURA-DOCELOWA.md#111-szyfrowanie-danych-w-spoczynku)).
 
 Dowody w kodzie bez uruchomienia testów (zakaz właściciela): kryteria 6.1–6.5 mają testy napisane, ale
 niewykonane (`test_klucze_urzadzen_zakres.py`, `test_limit_zadan.py`, `test_narzedzia_limity.py`).
-Kryterium 6.3 liczy dziewięć działań z rozdziału 10.3 (wydanie i cofnięcie klucza liczone osobno); wszystkie
-dziewięć ma zapis. Podmiot „integracja” (`nxi_…`) z rozdziału 10.1 nie istnieje w kodzie i jest poza tym etapem.
+Kryterium 6.3 liczy dziewięć działań z sekcji „Audyt” (wydanie i cofnięcie klucza liczone osobno); wszystkie
+dziewięć ma zapis. Podmiot „integracja” (`nxi_…`) z sekcji „Podmioty” nie istnieje w kodzie i jest poza tym etapem.
 Los wpisów `audit_log` po usunięciu konta rozstrzygnęło usunięcie konta (12.10.2026): wpisy konta znikają razem
 z kontem, a wyzwalacz „tylko dopisywanie” dopuszcza to wyłącznie przez kontrolowaną ścieżkę (rewizja `0008`).
 
@@ -317,7 +317,7 @@ z kontem, a wyzwalacz „tylko dopisywanie” dopuszcza to wyłącznie przez kon
 |---|---|---|
 | 6.1 | Wygasły klucz urządzenia jest odrzucany | żądanie z kluczem po terminie → 401 |
 | 6.2 | Klucz rozszerzenia nie otwiera modułu Kod ani przekaźnika `pc_*` | dwa żądania poza zakresem → 403 |
-| 6.3 | Każde działanie z listy audytu (rozdz. 10.3, dziewięć działań) ma wpis | dziewięć działań, dziewięć wpisów z podmiotem i wynikiem |
+| 6.3 | Każde działanie z listy audytu (sekcja „Audyt”, dziewięć działań) ma wpis | dziewięć działań, dziewięć wpisów z podmiotem i wynikiem |
 | 6.4 | Nadmiarowy ruch jest ograniczany | seria żądań powyżej progu → 429, bez wpływu na inne sesje |
 | 6.5 | Narzędzie nie przekracza przydzielonych zasobów | wymuszone powiększanie dużego obrazu nie wysyca maszyny |
 | 6.6 | Przebieg w trybie `code` nie ma dostępu do sieci | próba połączenia z wnętrza przebiegu kończy się błędem |
@@ -358,13 +358,13 @@ z kontem, a wyzwalacz „tylko dopisywanie” dopuszcza to wyłącznie przez kon
 
 | Ryzyko | Skutek | Przeciwdziałanie |
 |---|---|---|
-| Cicha utrata kontekstu sesji CLI przy wielu procesach roboczych | pogorszenie jakości odpowiedzi bez żadnego błędu | metryka z kryterium 3.4 **przed** etapem 4; pule sesji w etapie 7 |
+| Cicha utrata kontekstu sesji CLI przy wielu procesach roboczych | pogorszenie jakości odpowiedzi bez żadnego błędu | metryka z kryterium 3.4 **przed** etapem „Skalowanie poziome na jednej maszynie”; pule sesji w etapie „Praca wielomaszynowa” |
 | Limit subskrypcji konta Claude | skalowanie nie przekłada się na przepustowość | planowanie zdolności od limitu, nie od rdzeni; alarm przy 90% (`backend/nexus/agent/runner.py`) |
 | Migracja plików do magazynu obiektowego | ryzyko utraty przy błędzie | pliki zostają na dysku do końca migracji, weryfikacja SHA-256 każdego pliku, przełączenie konfiguracją z możliwością powrotu |
 | Migracje schematu na żywej bazie | przerwa albo niezgodność wersji | wzorzec „rozszerz–przenieś–zawęź”, ćwiczenie na środowisku próbnym |
 | Zakresy kluczy urządzeń | zablokowanie działającego klienta | wprowadzenie w trybie ostrzegawczym (wpis w audycie bez odrzucenia), dopiero potem egzekwowanie |
 | Rozrost zakresu etapu | etap nigdy się nie kończy | jedno zdanie celu na etap; nowe pomysły trafiają do [Backlogu](BACKLOG.md), nie do trwającego etapu |
-| Praca równoległa z rozwojem funkcji | konflikt zmian | etapy 1–3 nie zmieniają kontraktu API, więc mogą iść równolegle ze strumieniami funkcjonalnymi |
+| Praca równoległa z rozwojem funkcji | konflikt zmian | etapy „Fundament jakości i migracje”, „Odzyskanie stanu z pamięci procesu” i „Obserwowalność” nie zmieniają kontraktu API, więc mogą iść równolegle ze strumieniami funkcjonalnymi |
 
 Sposób prowadzenia:
 

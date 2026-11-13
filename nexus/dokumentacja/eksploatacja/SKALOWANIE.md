@@ -5,7 +5,7 @@
 Opis uruchamiania Nexusa na wielu replikach i procesach: druga replika API za serwerem Caddy bez powinowactwa, procesy wydzielone
 z API (mowa, indeksowanie, porządki), druga instancja procesu roboczego, pule połączeń, magazyn plików S3, pule sesji
 i wdrożenie kroczące. Dokument opisuje, co jest w kodzie i co robi administrator; decyzje architektoniczne stoją w
-[ARCHITEKTURA-DOCELOWA.md](../architektura/ARCHITEKTURA-DOCELOWA.md) (rozdz. 16).
+[ARCHITEKTURA-DOCELOWA.md](../architektura/ARCHITEKTURA-DOCELOWA.md) (sekcja „Decyzje i odrzucone warianty”).
 
 ## Kto korzysta
 

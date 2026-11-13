@@ -25,9 +25,9 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 | **Poza zakresem** | Wartości i reguły ogólne — [System projektowy](../design-system/DESIGN_SYSTEM.md); tokeny — [Tokeny projektowe](../design-tokens/README.md); rysunek ikon — `ui-kit/ikony/`; pełne ekrany i przepływy — zespół „Produkt i UX” |
 | **Dokument nadrzędny** | [System projektowy](../design-system/DESIGN_SYSTEM.md) |
 | **Dokumenty powiązane** | [Tokeny projektowe](../design-tokens/README.md) · [Wytyczne ikon](../logo/ICON_GUIDELINES.md) · [Wytyczne ruchu](../motion/MOTION_GUIDELINES.md) |
-| **Prototypy odniesienia** | `ui-kit/podglad/*.html` i rendery `*.png` (wykaz w rozdz. 1.3) |
+| **Prototypy odniesienia** | `ui-kit/podglad/*.html` i rendery `*.png` (wykaz w sekcji „Makiety referencyjne”) |
 | **Źródła normatywne** | `design-tokens/dist/tokens.css` · `ui-kit/podglad/podglad.css` (realizacja referencyjna stanów) · `ui-kit/ikony/manifest.json` · WAI-ARIA Authoring Practices 1.2 · WCAG 2.2 |
-| **Zasada nadrzędna** | Komponent ma jedną nazwę kanoniczną (kolumna „Komponent” w rozdz. 1.2); ekran, kod i rozmowa używają tej nazwy, a nowy wariant rozszerza istniejący komponent, zamiast tworzyć nowy. |
+| **Zasada nadrzędna** | Komponent ma jedną nazwę kanoniczną (kolumna „Komponent” w sekcji „Wykaz komponentów”); ekran, kod i rozmowa używają tej nazwy, a nowy wariant rozszerza istniejący komponent, zamiast tworzyć nowy. |
 
 ## Spis treści
 
@@ -827,7 +827,7 @@ interface FileCardProps extends BaseProps {
   onSelect?: (selected: boolean) => void;
   onOpen: (file: FileItem) => void;
   onPreview?: (file: FileItem) => void;
-  menu?: ContextMenuItem[];                     // działania pliku (rozdz. 7.3)
+  menu?: ContextMenuItem[];                     // działania pliku (sekcja „ContextMenu”)
   loading?: boolean;                            // Skeleton
 }
 ```
@@ -1812,9 +1812,9 @@ interface AssistantMessageProps extends BaseProps {
   createdAt: string;
   state: 'waiting' | 'streaming' | 'done' | 'stopped' | 'error';
   error?: string;
-  agentRun?: AgentRun;                    // rozdz. 12.1
-  toolResults?: ToolResultData[];         // rozdz. 12.3
-  sources?: Source[];                     // rozdz. 11.4
+  agentRun?: AgentRun;                    // sekcja „AgentStatus”
+  toolResults?: ToolResultData[];         // sekcja „ToolResult i BeforeAfterCompare”
+  sources?: Source[];                     // sekcja „SourceCitation i SourceList”
   onCopy: () => void;
   onRegenerate: () => void;
   onContinue?: () => void;
@@ -2157,7 +2157,7 @@ interface BeforeAfterCompareProps extends BaseProps {
 
 ## 13. Braki i decyzje otwarte
 
-| Pozycja | Stan | Rozstrzygnięcie w etapie 1 |
+| Pozycja | Stan | Rozstrzygnięcie w pierwszym etapie prac projektowych |
 |---|---|---|
 | Opóźnienia i czasy życia (dymek podpowiedzi, dymek powiadomienia, szkielet) | brakowało w tokenach; dodane jako `delay.*` w `animation.json` | `delay.tooltip` 500 ms, `delay.tooltip-skip` 300 ms, `delay.skeleton` 300 ms, `delay.copied` 2000 ms, `delay.toast` 5000 ms, `delay.toast-long` 8000 ms, `delay.load-timeout` 10 000 ms |
 | Skala, kaskada, progi gestu, sprężyna w CSS | brakowało w tokenach (zgłoszenie zespołu „Ruch”) | dodane: `scale.*`, `stagger.*`, `gesture.*`; sprężyna emitowana jako `--spring-default-*` |
@@ -2171,8 +2171,8 @@ interface BeforeAfterCompareProps extends BaseProps {
 
 | Kryterium | Sposób sprawdzenia |
 |---|---|
-| Każdy komponent ma przeznaczenie, anatomię, warianty, stany z tokenami, ARIA, treści, parę tak/nie i API | przegląd rozdz. 2–12 według wzorca rozdz. 1.1 |
-| Nazwy komponentów zgodne z rozdz. 1.2 w kodzie i makietach zespołu „Produkt i UX” | przegląd nazw plików `.tsx` i makiet |
+| Każdy komponent ma przeznaczenie, anatomię, warianty, stany z tokenami, ARIA, treści, parę tak/nie i API | przegląd sekcji od „Przyciski” do „Praca agenta i pliki” według wzorca z sekcji „Wzorzec opisu komponentu” |
+| Nazwy komponentów zgodne z sekcją „Wykaz komponentów” w kodzie i makietach zespołu „Produkt i UX” | przegląd nazw plików `.tsx` i makiet |
 | Każdy stan pokazany na makiecie w obu motywach | rendery `ui-kit/podglad/*.png` |
 | Tokeny w tabelach istnieją w `dist/tokens.css` | wyszukanie każdej nazwy `--…` w `tokens.css` |
 | Cele dotykowe ≥ 44 px przy `pointer: coarse` | przegląd `Button`, `IconButton`, `Checkbox`, `SidebarItem` na telefonie |

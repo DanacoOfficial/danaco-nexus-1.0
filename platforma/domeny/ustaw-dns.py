@@ -24,21 +24,28 @@ Użycie:  platforma/domeny/ustaw-dns.py [--sprawdz] [opcje]
   --dkim [STREFA=]PLIK  klucz publiczny DKIM (v=DKIM1…, sam albo w wierszu strefy);
                         selektor = nazwa pliku bez rozszerzenia; bez STREFA= do każdej strefy
   --ptr IP NAZWA.       sam rekord PTR, dopiero gdy dig @dns111.ovh.net NAZWA zwraca IP
-Bez parametrów: danaco-nexus.pl, rekordy witryny, adres ns341156 (od G4 28.09.2026; stary
+Bez parametrów: danaco-nexus.pl, rekordy witryny, adres ns341156 (od przełączenia witryny 28.09.2026; stary
 serwer nie obsługuje już Nexusa, więc domyślny adres nie może na niego wskazywać).
 
 Kroki planu przeprowadzki (każdy najpierw z --sprawdz):
-  G3        --tylko-ttl 300
-  G4        --ipv4 5.39.69.152 --ipv6 ADRES|'' --ttl 300 (od tej chwili zawsze z --ipv4)
-  G4+7 dni  --tylko-ttl 3600
-  W3a       --etap w3a
-  W3b       --strefa danaco-nexus.pl --strefa nexus.mail.pl --etap w3b --dkim PLIK …,
+  obniżenie TTL przed przełączeniem witryny:
+            --tylko-ttl 300
+  przełączenie witryny na nowy serwer:
+            --ipv4 5.39.69.152 --ipv6 ADRES|'' --ttl 300 (od tej chwili zawsze z --ipv4)
+  siedem dni po przełączeniu witryny:
+            --tylko-ttl 3600
+  rekord A hosta poczty (mail):
+            --etap w3a
+  rekordy poczty w obu strefach, klucz DKIM i PTR:
+            --strefa danaco-nexus.pl --strefa nexus.mail.pl --etap w3b --dkim PLIK …,
             potem --ptr 5.39.69.152 mail.danaco-nexus.pl.
-  W5        --strefa danaco-nexus.pl --strefa nexus.mail.pl --etap w5
-Po przeprowadzce (Z58, harmonogram w platforma/domeny/EGZEKWOWANIE-POCZTY.md):
-  Z58a      --etap z58a   CAA (Let's Encrypt, zapasowy ZeroSSL, bez wieloznacznych, iodef)
-  Z58b      --etap z58b   DMARC p=quarantine, nowe id MTA-STS (razem z mode: enforce w pliku polityki)
-  Z58c      --etap z58c   DMARC p=reject
+  przełączenie MX, MTA-STS i autokonfiguracji:
+            --strefa danaco-nexus.pl --strefa nexus.mail.pl --etap w5
+Po przeprowadzce (CAA i egzekwowanie DMARC oraz MTA-STS, harmonogram w
+platforma/domeny/EGZEKWOWANIE-POCZTY.md):
+  --etap z58a   CAA (Let's Encrypt, zapasowy ZeroSSL, bez wieloznacznych, iodef)
+  --etap z58b   DMARC p=quarantine, nowe id MTA-STS (razem z mode: enforce w pliku polityki)
+  --etap z58c   DMARC p=reject
 """
 
 from __future__ import annotations

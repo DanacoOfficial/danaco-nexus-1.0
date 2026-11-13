@@ -195,7 +195,7 @@ def test_ograniczony_ruch_zeruje_takze_opoznienia() -> None:
 
 
 def test_kaskada_milczy_w_czasie_przejscia_widoku() -> None:
-    """Dwa ruchy na jednej zmianie czytają się jak usterka (motion, rozdz. 13).
+    """Dwa ruchy na jednej zmianie czytają się jak usterka (motion, sekcja „Przejścia między widokami”).
 
     Treść modułu bywa na miejscu od razu — szybka odpowiedź serwera albo lista z pamięci —
     i wtedy kaskada wejścia startuje równocześnie z przejściem widoku. Zmierzone na

@@ -40,7 +40,7 @@ function opoznienieKroku(kroki: number): string {
   return `calc(var(--krok-wejscia, var(--stagger-step)) * ${kroki})`;
 }
 
-/** Nagłówek wchodzący słowo po słowie – kaskada co jeden krok (LANDING_PAGE_SPEC, rozdz. 7.2). */
+/** Nagłówek wchodzący słowo po słowie – kaskada co jeden krok (LANDING_PAGE_SPEC, sekcja „Hero”). */
 function Kaskada({ tekst, krok, className = "" }: { tekst: string; krok: number; className?: string }) {
   const slowa = tekst.split(" ");
   return (
@@ -117,7 +117,7 @@ function LukHero() {
   );
 }
 
-/** Dane strukturalne pytań i odpowiedzi (schema.org FAQPage) – LANDING_PAGE_SPEC, rozdz. 13. */
+/** Dane strukturalne pytań i odpowiedzi (schema.org FAQPage) – LANDING_PAGE_SPEC, sekcja „SEO i metadane”. */
 export function DanePytan() {
   // Odpowiedź o cenie z kwotami z cennika serwera (`landing/ceny.ts`) – te dane czytają
   // wyszukiwarki i asystenci AI, więc nie mogą mówić o cenach inaczej niż kasa.

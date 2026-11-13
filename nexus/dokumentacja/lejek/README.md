@@ -14,7 +14,7 @@ Zespół Nexusa i właściciel.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `dziennik-decyzji.md` | Dziennik decyzji lejka | zespół (git) | tak |
-| `utm.md` | Parametry kampanii i pomiar lejka (etap 1) | zespół (git) | tak |
+| `utm.md` | Parametry kampanii i pomiar lejka (pomiar po stronie serwera) | zespół (git) | tak |
 | `zasada-oceny.md` | Zasada oceny zmian w lejku przy małym ruchu | zespół (git) | tak |
 
 ## Sprzątanie

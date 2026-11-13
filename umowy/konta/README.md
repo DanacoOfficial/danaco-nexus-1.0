@@ -56,7 +56,7 @@ Opis (OpenAPI 3.1) tego, czego aplikacje Nexus, Nexus One i Nexus Mail używają
 | wyszukiwanie | konto po adresie, dla zaufanych usług |
 | wylogowanie | wysyłanie back-channel logout do aplikacji |
 | panel konta Home | sesje, dziennik bezpieczeństwa, logowanie zewnętrzne Google i Microsoft, SAML organizacji — trasy, które wołają strony Home, a nie aplikacje |
-| rejestracja i zdarzenia konta | rejestracja z adresem `@nexus.mail.pl`, sprawdzenie dostępności adresu, zdarzenia `konto_usuniete` i `dane_ponad_plan_do_usuniecia` (rozdz. 8) |
+| rejestracja i zdarzenia konta | rejestracja z adresem `@nexus.mail.pl`, sprawdzenie dostępności adresu, zdarzenia `konto_usuniete` i `dane_ponad_plan_do_usuniecia` (rozdz. „Rejestracja, usunięcie konta i dane ponad plan”) |
 
 Pole `x-stan` przy operacjach i schematach oddziela to, co działa w Home (`zaimplementowane`), od propozycji
 (`zaproponowane`): odbiór odpowiedzi SAML `/saml/{organizacja}/acs` odpowiada 503 do czasu zatwierdzenia biblioteki
@@ -87,7 +87,7 @@ Home ogłasza go w `prompt_values_supported` (`none`, `login`, `create`).
 | `.spectral.yaml` | reguły lintu specyfikacji (spectral) | ręcznie | tak |
 | `pyproject.toml` | zależności testów zgodności | ręcznie | tak |
 | `testy/` | testy specyfikacji i zgodności zaplecza Home z nią | ręcznie | tak |
-| `.venv/` | środowisko testów | polecenie z rozdz. 4 | nie (w `.gitignore`) |
+| `.venv/` | środowisko testów | polecenie z rozdz. „Testy” | nie (w `.gitignore`) |
 | `README.md` | ten opis | ręcznie | tak |
 
 ---

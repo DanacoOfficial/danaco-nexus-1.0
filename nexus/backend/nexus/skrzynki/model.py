@@ -1,6 +1,7 @@
 """Tabele modułu skrzynek (rejestruje je ``nexus/models/skrzynki.py``; tabele zakłada rewizja Alembic).
 
-Baza Nexusa nie trzyma treści poczty (PLAN-USLUGI-POCZTY rozdz. 9): tabela skrzynek zna
+Baza Nexusa nie trzyma treści poczty (PLAN-USLUGI-POCZTY, sekcja
+„Serwer jest pośrednikiem, nie gospodarzem korespondencji”): tabela skrzynek zna
 adres, stan, identyfikator konta na serwerze poczty i zmierzoną zajętość — nic więcej.
 Hasło skrzynki leży tam, gdzie hasła pozostałych kont pocztowych konta: w pliku kont
 modułu Poczta (``nexus.mail``, prawa 600). Tabele są nowe, więc starsza wersja aplikacji

@@ -1,5 +1,5 @@
 [Unit]
-Description=Danaco Nexus — tygodniowy raport marży planów do właściciela (Nexus Home, plan lejka S36)
+Description=Danaco Nexus — tygodniowy raport marży planów do właściciela (Nexus Home, plan lejka sprzedażowego — zadanie „tygodniowy raport marży planów z księgi kredytów”)
 Documentation=file://@NEXUS_HOME_PRODUKCJA_KOD@/deploy/README.md
 After=danaco-nexus-postgres.service danaco-nexus-home.service
 OnFailure=danaco-powiadom@%n.service

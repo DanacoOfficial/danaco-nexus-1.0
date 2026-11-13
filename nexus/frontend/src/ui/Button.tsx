@@ -1,4 +1,4 @@
-// Przycisk i przycisk-ikona (ui-kit, rozdz. 2.1 i 2.2).
+// Przycisk i przycisk-ikona (ui-kit, sekcje „Button” i „IconButton”).
 // Wariant `ai` używa Aurory chłodnej — wyłącznie dla pracy asystenta.
 
 import { forwardRef, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from "react";

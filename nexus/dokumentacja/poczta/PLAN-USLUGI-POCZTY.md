@@ -5,9 +5,9 @@
 | **Produkt** | Danaco Nexus |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Wersja** | 2.0 — przepisany na Stalwarta, serwer poczty na serwerze Nexusa |
-| **Status** | **Dokument historyczny**. Serwer Stalwart działa na serwerze Nexusa (jednostka `danaco-mail-server`, 11.10.2026), poczta systemowa portalu wychodzi; etapy 3–8 z rozdz. 7 (dostarczalność, pilotaż, zaostrzenie polityk, otwarcie dla planów) nie są wykonane |
+| **Status** | **Dokument historyczny**. Serwer Stalwart działa na serwerze Nexusa (jednostka `danaco-mail-server`, 11.10.2026), poczta systemowa portalu wychodzi; etapy 3–8 z sekcji „Etapy wdrożenia” (dostarczalność, pilotaż, zaostrzenie polityk, otwarcie dla planów) nie są wykonane |
 | **Data** | 2026-10-11 |
-| **Zmiana 12.10.2026** | Rejestracja konta w Nexus Home zakłada skrzynkę: **Nexus nie zakłada skrzynek** — skrzynkę `@nexus.mail.pl` zakłada rejestracja konta w Nexus Home; zakładanie skrzynki z Nexusa przy opłaconym planie (rozdz. 4 i 5.2 poz. 8, `NEXUS_SKRZYNKI_KONTA`) zostało usunięte, a Nexus odsyła do skrzynki konta. Poczta bez limitów wysyłania, odbierania i korzystania ze skrzynki. Opis: `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; reszta dokumentu opisuje stan sprzed tych zmian i skrzynki założone wcześniej |
+| **Zmiana 12.10.2026** | Rejestracja konta w Nexus Home zakłada skrzynkę: **Nexus nie zakłada skrzynek** — skrzynkę `@nexus.mail.pl` zakłada rejestracja konta w Nexus Home; zakładanie skrzynki z Nexusa przy opłaconym planie (sekcje „Wpięcie w Nexusa” i „Rozgrzewanie domeny i adresu”, pozycja 8 tabeli etapów, `NEXUS_SKRZYNKI_KONTA`) zostało usunięte, a Nexus odsyła do skrzynki konta. Poczta bez limitów wysyłania, odbierania i korzystania ze skrzynki. Opis: `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`; reszta dokumentu opisuje stan sprzed tych zmian i skrzynki założone wcześniej |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -15,7 +15,7 @@
 |---|---|
 | **Tytuł** | Własna usługa poczty dla kont z opłaconym planem — serwer, wpięcie w Nexusa, dostarczalność, nadużycia, RODO |
 | **Klasa dokumentu** | Plan z rozstrzygnięciami projektowymi |
-| **Odbiorcy** | właściciel produktu · wykonawca wdrożenia · radca prawny (rozdz. 6.3) |
+| **Odbiorcy** | właściciel produktu · wykonawca wdrożenia · radca prawny (sekcja „Procedura przy wpisie na listę blokującą i obowiązki operatora”) |
 | **Zakres** | Skrzynka zakładana z poziomu Nexusa dla konta z opłaconym planem: serwer Stalwart, kod po stronie Nexusa, DNS, dostarczalność, nadużycia, RODO |
 | **Poza zakresem** | Poczta systemowa Nexusa (odzyskiwanie hasła itp.) — wysyła ją Nexus Home; skrzynka właściciela na `danaco-group.pl` |
 | **Źródła stanu faktycznego** | `deploy/poczta/` (instalacja, plan konfiguracji, jednostki) · `backend/nexus/skrzynki/` (klient, usługi, uzgodnienie, eksport, adresy) · `backend/nexus/mail.py` · `backend/nexus/api/modules/poczta.py` |
@@ -61,7 +61,7 @@ Warunki, które muszą być prawdziwe przed uruchomieniem ruchu:
 - zapora przepuszcza 25, 465, 587, 993 i nie wystawia 8080.
 
 Plik konfiguracji planu (`deploy/poczta/konfiguracja.ndjson`) ustawia domeny, certyfikat, nasłuchy, konta
-systemowe, podpisy DKIM (RSA i Ed25519), trasy wychodzące i limity wysyłki (rozdz. 6.1). Kolejność instalacji i
+systemowe, podpisy DKIM (RSA i Ed25519), trasy wychodzące i limity wysyłki (sekcja „Progi antyspamowe”). Kolejność instalacji i
 wyniki prób opisuje `deploy/poczta/README.md`.
 
 ## 3. Stos techniczny
@@ -75,7 +75,7 @@ Wady wybranego rozwiązania wprost:
 
 - Stalwart wydaje nowe wersje co tydzień; aktualizacja tylko świadomą decyzją po lekturze informacji o wydaniu.
 - Młodszy projekt niż Postfix i Dovecot — mniej doświadczeń eksploatacyjnych w sieci.
-- Konta są w bazie Stalwarta, nie w PostgreSQL Nexusa: stan skrzynek wymaga uzgodnienia (rozdz. 4.6).
+- Konta są w bazie Stalwarta, nie w PostgreSQL Nexusa: stan skrzynek wymaga uzgodnienia (sekcja „Cykl życia skrzynki a subskrypcja”).
 
 ## 4. Wpięcie w Nexusa
 
@@ -91,7 +91,7 @@ zmian w logice poczty.
 | Ścieżka | Zawartość |
 |---|---|
 | `backend/nexus/skrzynki/model.py` | tabela skrzynek |
-| `backend/nexus/skrzynki/klient.py` | kanał do serwera poczty (rozdz. 4.3); protokół z implementacją HTTP i atrapą w testach |
+| `backend/nexus/skrzynki/klient.py` | kanał do serwera poczty (sekcja „Kanał między Nexusem a serwerem poczty”); protokół z implementacją HTTP i atrapą w testach |
 | `backend/nexus/skrzynki/uslugi.py` | stan konta, hasła aplikacji, wznowienie, usunięcie (zakładanie usunięte) |
 | `backend/nexus/skrzynki/uzgodnienie.py` | dobowe uzgodnienie ze stanem serwera poczty, w procesie roboczym (bez wstrzymywania) |
 | `backend/nexus/skrzynki/eksport.py` | archiwum korespondencji do plików konta |
@@ -111,7 +111,7 @@ robi. Operacje są idempotentne, bo uzgodnienie wywołuje je wielokrotnie.
 ### 4.4. Zakładanie skrzynki i konfiguracja bez hasła (model sprzed przeniesienia zakładania do Nexus Home — Nexus już skrzynek nie zakłada)
 
 1. Użytkownik w module Poczta wybiera „Załóż skrzynkę w Nexusie” i podaje część adresu przed `@`.
-2. Nexus sprawdza uprawnienie (rozdz. 4.6) i nazwę:
+2. Nexus sprawdza uprawnienie (sekcja „Cykl życia skrzynki a subskrypcja”) i nazwę:
    - od 3 do 30 znaków ASCII (małe litery, cyfry, kropka, myślnik), początek i koniec literą lub cyfrą, bez
      dwóch kropek pod rząd,
    - nazwy zastrzeżone: wszystkie z RFC 2142, `admin`, `root`, `noreply`, `no-reply`, `mailer-daemon`, `dmarc`,
@@ -183,7 +183,7 @@ Rekordy zakłada `repozytorium/platforma/domeny/ustaw-dns.py` (API OVH), nie rę
 | `<D>` | MX | `10 mail.danaco-nexus.pl.` | jeden MX; zapasowy MX bez własnej filtracji to zaproszenie do omijania filtrów |
 | `<D>` | TXT | `v=spf1 mx -all` | nikt inny nie wysyła w naszym imieniu |
 | `<selektor>._domainkey.<D>` | TXT | klucz publiczny DKIM | selektory `r202609` (RSA) i `e202609` (Ed25519), rotacja raz w roku |
-| `_dmarc.<D>` | TXT | `v=DMARC1; p=none; rua=mailto:dmarc@…; fo=1; adkim=s; aspf=s` | start; zaostrzanie w rozdz. 5.2 |
+| `_dmarc.<D>` | TXT | `v=DMARC1; p=none; rua=mailto:dmarc@…; fo=1; adkim=s; aspf=s` | start; zaostrzanie w sekcji „Rozgrzewanie domeny i adresu” |
 | `_smtp._tls.<D>` | TXT | `v=TLSRPTv1; rua=mailto:tlsrpt@…` | raporty o niepowodzeniach TLS |
 | `_mta-sts.<D>` i `mta-sts.<D>` | TXT, A | polityka MTA-STS | `mode: testing`, po 30 dniach bez zgłoszeń `enforce`; pliki w `deploy/poczta/www/mta-sts` |
 
@@ -225,7 +225,7 @@ Nie reagować na UCEPROTECT poziomu 2 i 3 ani na backscatterer.org — wpisują 
 - Wszystkie odrzucenia w trakcie sesji SMTP (nieistniejący adresat, przepełniona skrzynka, przekroczony próg) —
   nigdy „przyjmij i odbij”.
 - Odbicia wiadomości wysłanych przez użytkownika trafiają do jego skrzynki i są dodatkowo zliczane po stronie
-  serwera; udział twardych odbić powyżej 15% w godzinie to sygnał przejętego konta (rozdz. 6.2).
+  serwera; udział twardych odbić powyżej 15% w godzinie to sygnał przejętego konta (sekcja „Wykrywanie przejętych kont”).
 - Pełny potok obsługi odbić z listą adresów wyłączonych z wysyłki to narzędzie nadawcy masowego — nie budujemy go.
 
 ## 6. Nadużycia i prawo
@@ -242,22 +242,22 @@ Jednakowe dla wszystkich kont, niezależne od planu; realizuje je plan konfigura
 
 Decyzja właściciela z 12.10.2026: poza tymi dwoma zabezpieczeniami protokołu poczta nie ma limitów — ani na konto, ani na
 godzinę czy dobę, ani zależnych od stażu skrzynki albo planu (plan hosta `deploy/poczta/konfiguracja.ndjson` nie ma
-progu nowych skrzynek). Powtarzającym się nadużyciem zajmuje się procedura z rozdz. 6.3.
+progu nowych skrzynek). Powtarzającym się nadużyciem zajmuje się procedura z sekcji „Procedura przy wpisie na listę blokującą i obowiązki operatora”.
 
 ### 6.2. Wykrywanie przejętych kont
 
 Sygnały liczone w dobowym uzgodnieniu i z dzienników Stalwarta: nagły wzrost liczby adresatów, udział twardych
 odbić powyżej 15% w godzinie, logowania IMAP/SMTP z wielu krajów, wysyłka poza zwykłymi godzinami konta. Skrzynka
-z sygnałem ocenia operator według rozdz. 6.3 — Nexus nie wstrzymuje skrzynek automatycznie.
+z sygnałem ocenia operator według sekcji „Procedura przy wpisie na listę blokującą i obowiązki operatora” — Nexus nie wstrzymuje skrzynek automatycznie.
 
 ### 6.3. Procedura przy wpisie na listę blokującą i obowiązki operatora
 
 1. Zatrzymać wysyłkę w ciągu minut od alarmu — pułap całodomenowy na zero.
 2. Ustalić konto źródłowe po dzienniku wysyłek, wstrzymać skrzynkę.
 3. Zgłosić usunięcie z listy (każda lista ma własną procedurę), dopiero po usunięciu przyczyny.
-4. Wznowić wysyłkę stopniowo, jak w rozdz. 5.2.
+4. Wznowić wysyłkę stopniowo, jak w sekcji „Rozgrzewanie domeny i adresu”.
 
-Do rozstrzygnięcia przez radcę: czy przy zakresie z rozdz. 9 i poczcie jako usłudze dodanej do usługi głównej
+Do rozstrzygnięcia przez radcę: czy przy zakresie z sekcji „Serwer jest pośrednikiem, nie gospodarzem korespondencji” i poczcie jako usłudze dodanej do usługi głównej
 powstaje obowiązek rejestracyjny operatora telekomunikacyjnego i w jakim zakresie obowiązuje tajemnica
 komunikacji. Stanowisko właściciela z 20.09.2026 (wiążące do czasu opinii): hosting i skrzynka jako przestrzeń i
 narzędzie w ramach usługi głównej nie są działalnością telekomunikacyjną; Danaco gwarantuje ochronę danych przed
@@ -269,24 +269,24 @@ użytkownik przyjmuje przy zakładaniu konta w Nexus Home ([`../zgodnosc/DPA.md`
 
 | Etap | Czynność | Warunek ukończenia |
 |---|---|---|
-| 0 | decyzje właściciela i opinia radcy (rozdz. 6.3) | rozstrzygnięcia zapisane |
+| 0 | decyzje właściciela i opinia radcy (sekcja „Procedura przy wpisie na listę blokującą i obowiązki operatora”) | rozstrzygnięcia zapisane |
 | 1 | instalacja Stalwarta i konfiguracja (`deploy/poczta/instaluj.sh`, `zastosuj.sh`) | porty 25/465/587/993 podają certyfikat `mail.danaco-nexus.pl` |
 | 2 | DNS, DKIM, PTR | `dig -x` zwraca nazwę HELO; testy SPF/DKIM/DMARC zdane |
-| 3 | sprawdzenie dostarczalności (rozdz. 5.2, tygodnie 1–2) | wszystkie cele: Odebrane, nie Spam |
+| 3 | sprawdzenie dostarczalności (sekcja „Rozgrzewanie domeny i adresu”, tygodnie 1–2) | wszystkie cele: Odebrane, nie Spam |
 | 4 | włączenie modułu w Nexusie (`NEXUS_SKRZYNKI_*`, klucz API w pliku 0600) dla kont testowych | skrzynka testowa obsługiwana przez uzgodnienie |
 | 5 | monitoring (listy blokujące, raporty DMARC, alarmy) | alarm testowy dochodzi do właściciela |
-| 6 | pilotaż 5–10 kont | rozdz. 5.2, tygodnie 3–4 |
+| 6 | pilotaż 5–10 kont | sekcja „Rozgrzewanie domeny i adresu”, tygodnie 3–4 |
 | 7 | zaostrzenie polityk | DMARC `quarantine`, potem `reject`, MTA-STS `enforce` |
-| 8 | otwarcie dla kont z opłaconym planem (ustawienie `NEXUS_SKRZYNKI_KONTA` usunięte: skrzynki zakłada Nexus Home) | rozdz. 5.2, tygodnie 6–8 |
+| 8 | otwarcie dla kont z opłaconym planem (ustawienie `NEXUS_SKRZYNKI_KONTA` usunięte: skrzynki zakłada Nexus Home) | sekcja „Rozgrzewanie domeny i adresu”, tygodnie 6–8 |
 
 ## 8. Ryzyka
 
 - Reputacja adresu IP serwera współdzielonego z aplikacją: jeden incydent nadużycia wpływa na całą domenę.
 - Brak zapasowego MX: awaria serwera oznacza kolejkowanie poczty u nadawców (zwykle do kilku dni).
 - Dostarczalność do polskich dostawców bez pętli zwrotnych jest sprawdzana ręcznie.
-- Zakres prawny (rozdz. 6.3) czeka na opinię radcy; stanowisko właściciela obowiązuje do tego czasu.
+- Zakres prawny (sekcja „Procedura przy wpisie na listę blokującą i obowiązki operatora”) czeka na opinię radcy; stanowisko właściciela obowiązuje do tego czasu.
 - Wycofanie: jeśli koszt operacyjny przewyższy wartość, uczciwą alternatywą jest skrzynka u zewnętrznego dostawcy
-  wpinana w moduł Poczta jako zwykłe konto IMAP/SMTP — bez zmian w logice modułu (rozdz. 4.1).
+  wpinana w moduł Poczta jako zwykłe konto IMAP/SMTP — bez zmian w logice modułu (sekcja „Zasada”).
 
 ## 9. Serwer jest pośrednikiem, nie gospodarzem korespondencji
 
@@ -310,4 +310,4 @@ celach innych niż dostarczenie usługi — to musi być prawdą wobec tabeli wy
 treść korespondencji (powierzoną) i dane o transmisji z dzienników (nasze, retencja 30 dni).
 
 Gwarancje wynikające ze stanowiska właściciela są wymaganiem projektowym: ochrona przed dostępem osób trzecich,
-30 dni po zakończeniu usługi (brak opłaty; model wstrzymania z rozdz. 4.6 jest historyczny) i natychmiastowe skasowanie przy usunięciu konta.
+30 dni po zakończeniu usługi (brak opłaty; model wstrzymania z sekcji „Cykl życia skrzynki a subskrypcja” jest historyczny) i natychmiastowe skasowanie przy usunięciu konta.

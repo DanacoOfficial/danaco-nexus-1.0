@@ -1,4 +1,4 @@
-// Wejście przy przewijaniu z kaskadą (motion, rozdz. 5). Bez IntersectionObserver
+// Wejście przy przewijaniu z kaskadą (motion, sekcja „Choreografia”). Bez IntersectionObserver
 // i przy ograniczonym ruchu element jest widoczny od razu.
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";

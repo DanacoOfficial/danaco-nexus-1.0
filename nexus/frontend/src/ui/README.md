@@ -57,7 +57,7 @@ Deweloperzy warstwy klienckiej i projektanci.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `index.ts`, `types.ts`, `pasmo.ts` | wejście biblioteki, typy wspólne, pasma szerokości | zespół (git) | tak |
-| `*.tsx` (Button, Input, Dialog, Menu, Tabs, Table, Toast i pozostałe komponenty) | komponenty biblioteki; wykaz w rozdz. 3 | zespół (git) | tak |
+| `*.tsx` (Button, Input, Dialog, Menu, Tabs, Table, Toast i pozostałe komponenty) | komponenty biblioteki; wykaz w sekcji „Wykaz komponentów” | zespół (git) | tak |
 | `useOknoModalne.ts`, `usePress.ts`, `useReducedMotion.ts`, `useReveal.ts` | haki dostępności i ruchu | zespół (git) | tak |
 | `ruch.css` | style warstwy ruchu | zespół (git) | tak |
 | `__tests__/` | testy dostępności, klawiatury i stanów komponentów | zespół (git) | tak |
@@ -367,8 +367,8 @@ szkieletu, pasek nieokreślony) są wyłączone, a `useReveal` pokazuje treść 
 |---|---|
 | `icon` przyjmuje węzeł Reacta zamiast `IconName` z `ui-kit/ikony/manifest.json` | aplikacja nie ma jeszcze wczytanego arkusza symboli; zmiana na nazwy będzie podmianą typu, bez zmian w układzie komponentów |
 | `Dialog`, `Sheet` i `CommandPalette` bez Radix UI | wymaganie zlecenia; zachowanie modalne daje natywny `<dialog>` |
-| `Table` jest ogólna (`columns`, `rows`), nie `FileTable` | `FileTable` z rozdz. 6.1 powstaje jako złożenie `Table` z `Badge` i `Menu` po stronie widoku plików |
-| `Sheet` nie ma jeszcze gestu przeciągnięcia palcem (motion, rozdz. 6.2) | wymaga sprężyny i obsługi wskaźnika; do etapu z widokiem telefonu |
+| `Table` jest ogólna (`columns`, `rows`), nie `FileTable` | `FileTable` z sekcji „FileTable” biblioteki komponentów powstaje jako złożenie `Table` z `Badge` i `Menu` po stronie widoku plików |
+| `Sheet` nie ma jeszcze gestu przeciągnięcia palcem (motion, sekcja „Telefon: szuflada z gestem i sprężyną”) | wymaga sprężyny i obsługi wskaźnika; do etapu z widokiem telefonu |
 | Brak `Composer`, `FileCard`, `ConversationCard`, `ProjectCard`, `NotificationCenter`, `RadioGroup`, `SegmentedControl`, `Avatar`, `DropZone`, `ToolResult` | poza minimum zlecenia; `Composer` i karty istnieją już w `frontend/src/components` i `modules` |
 
 ## 12. Kontrole
