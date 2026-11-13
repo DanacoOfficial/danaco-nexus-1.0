@@ -39,7 +39,7 @@
 ## 1. Zasady oceny
 
 Ocena z 2026-09-30, poprawiona 2026-10-12 o zmiany architektury: konta, drugi składnik logowania, passkeys i captcha są w Nexus Home
-([ADR-0031](../adr/0031-konta-nexus-home.md)), Nexus Mail ich nie realizuje; nie ma CI ([ADR-0038](../adr/0038-local-check-instead-of-ci.md)).
+([ADR-0031](../adr/0031-konta-nexus-home.md)), Nexus Mail ich nie realizuje; nie ma CI ([ADR-0038](../adr/0038-kontrola-lokalna-zamiast-ci.md)).
 Ocena jest na poziomie rozdziałów ASVS; szczegółowe wymagania z brakami wypisano pod tabelą.
 
 Oznaczenia: **spełnione** (dowód w kodzie i testach), **częściowo**, **nie dotyczy**.
@@ -50,20 +50,20 @@ Oznaczenia: **spełnione** (dowód w kodzie i testach), **częściowo**, **nie d
 
 | Rozdział | Stan | Dowód |
 |---|---|---|
-| V1 Encoding and Sanitization | spełnione | HTML poczty: DOMPurify, piaskownica ramki i CSP ([ADR-0020](../adr/0020-html-rendering.md)); React bez `dangerouslySetInnerHTML` poza skryptem motywu z nonce; zapytania SQL parametryzowane |
+| V1 Encoding and Sanitization | spełnione | HTML poczty: DOMPurify, piaskownica ramki i CSP ([ADR-0020](../adr/0020-renderowanie-html.md)); React bez `dangerouslySetInnerHTML` poza skryptem motywu z nonce; zapytania SQL parametryzowane |
 | V2 Validation and Business Logic | spełnione | walidacja zod na wejściu każdej usługi i konfiguracji; limity zasobów samoobsługi i asystenta |
 | V3 Web Frontend Security | spełnione | CSP z nonce i `strict-dynamic`, `frame-ancestors 'none'`, HSTS, COOP, `nosniff`, `Referrer-Policy: no-referrer`; ciasteczka `__Host-` |
 | V4 API and Web Service | spełnione | RFC 9457 bez ujawniania szczegółów; ochrona przed CSRF (`x-requested-with` i `Origin`); listy dozwolonych ścieżek w proxy BFF |
 | V5 File Handling | częściowo | załączniki przez upload JMAP (Stalwart) z limitem; skan antywirusowy clamd w stosie — do spięcia z przepływem załączników |
-| V6 Authentication | częściowo | logowanie kontem Nexus Home (OIDC, PKCE); hasła, drugi składnik, passkeys i captcha należą do Home; po stronie Nexus Mail: limity tempa i blokada tokenów ([ADR-0081](../adr/0081-request-rate-limits-and-client-address.md)), dziennik niepowodzeń ([ADR-0093](../adr/0093-mail-server-security-log.md)) |
+| V6 Authentication | częściowo | logowanie kontem Nexus Home (OIDC, PKCE); hasła, drugi składnik, passkeys i captcha należą do Home; po stronie Nexus Mail: limity tempa i blokada tokenów ([ADR-0081](../adr/0081-limity-tempa-zadan-i-adres-klienta.md)), dziennik niepowodzeń ([ADR-0093](../adr/0093-dziennik-bezpieczenstwa-serwera-poczty.md)) |
 | V7 Session Management | spełnione | sesje po stronie serwera, szyfrowane (AES-256-GCM, pełny znacznik), rotacja refresh tokenów, krótkie sesje administratorów (1 dzień) |
 | V8 Authorization | spełnione | zakresy per zasób (RFC 8707), RBAC portalu z testem wszystkich par i granicą organizacji, test end-to-end odmowy |
 | V9 Self-contained Tokens | spełnione | JWT `at+jwt` ES256, weryfikacja wystawcy, odbiorcy, typu i czasu (`jose`) we wszystkich serwerach zasobów |
 | V10 OAuth and OIDC | spełnione | PKCE S256 dla wszystkich klientów, `state` i `nonce`, dokładne adresy przekierowań, klienci natywni wg RFC 8252 |
 | V11 Cryptography | spełnione | AES-256-GCM z losowym nonce i pełnym znacznikiem, ES256, DKIM Ed25519 i RSA, losowość z `crypto.randomBytes` |
 | V12 Secure Communication | częściowo | TLS na listenerach Stalwarta (testssl.sh), MTA-STS; TLS i nagłówki na brzegu (Caddy) należą do platformy |
-| V13 Configuration | spełnione | konfiguracja przez zmienne środowiskowe walidowane zod przy starcie; sekrety wskazywane nazwą zmiennej; polityki łańcucha dostaw pnpm; obrazy przypięte do skrótu ([ADR-0092](../adr/0092-valkey-password-and-digest-pinned-images.md)); nie ma CI, a skany są w kontroli wydań za przełącznikiem ([ADR-0095](../adr/0095-scans-in-release-check.md)) |
-| V14 Data Protection | częściowo | logi bez treści i danych osobowych (sprawdzone testami); szyfrowanie poczty kluczem osoby na jej życzenie ([ADR-0082](../adr/0082-mail-encryption-at-person-request.md)); dysk serwera nie jest szyfrowany (decyzja właściciela); kopii zapasowych nie ma ([ADR-0034](../adr/0034-bez-helm-terraform-i-kopii.md)); dane konta usuwane od razu ([ADR-0102](../adr/0102-home-account-removal.md)) |
+| V13 Configuration | spełnione | konfiguracja przez zmienne środowiskowe walidowane zod przy starcie; sekrety wskazywane nazwą zmiennej; polityki łańcucha dostaw pnpm; obrazy przypięte do skrótu ([ADR-0092](../adr/0092-haslo-valkey-i-obrazy-po-skrocie.md)); nie ma CI, a skany są w kontroli wydań za przełącznikiem ([ADR-0095](../adr/0095-skany-w-kontroli-wydan.md)) |
+| V14 Data Protection | częściowo | logi bez treści i danych osobowych (sprawdzone testami); szyfrowanie poczty kluczem osoby na jej życzenie ([ADR-0082](../adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)); dysk serwera nie jest szyfrowany (decyzja właściciela); kopii zapasowych nie ma ([ADR-0034](../adr/0034-bez-helm-terraform-i-kopii.md)); dane konta usuwane od razu ([ADR-0102](../adr/0102-usuniecie-konta-home.md)) |
 | V15 Secure Coding and Architecture | spełnione | [STRIDE](stride.md), ADR dla decyzji bezpieczeństwa, skany gitleaks, osv-scanner, Semgrep i CodeQL |
 | V16 Security Logging and Error Handling | spełnione | logi JSON, audyt administratora z odmowami, błędy bez komunikatów wyjątków |
 | V17 WebRTC | nie dotyczy | produkt nie używa WebRTC |

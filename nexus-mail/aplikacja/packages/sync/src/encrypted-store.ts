@@ -40,7 +40,7 @@ const hasSealedPayload = (payload: unknown): payload is { sealed: string } =>
   typeof payload === 'object' && payload !== null && typeof (payload as { sealed?: unknown }).sealed === 'string';
 
 /**
- * The local copy of the account sealed at rest (the requirement of encrypting the local copy at rest on desktop and mobile): every object and every waiting operation is sealed before it
+ * The local copy of the account sealed at rest (R-W2-37): every object and every waiting operation is sealed before it
  * reaches the store below (SQLite on the phone, IndexedDB on the computer), so a copy of the file or the profile gives
  * nothing without the key of the system key store. Only what the store needs to find a row stays open: the data type,
  * the object id and the timestamps of the queue. Rows written before the copy was sealed are still read, and

@@ -13,7 +13,7 @@ nie jest kandydatem ani znakiem w użyciu, a generator nadal przyjmował status 
 
 ## Rozważone warianty
 
-| Kryterium | 1. Zostawić kierunek zapasowy | 2. Usunąć kierunek i status „tymczasowy” |
+| Kryterium | A. Zostawić kierunek zapasowy | B. Usunąć kierunek i status „tymczasowy” |
 |---|---|---|
 | Ryzyko wdrożenia znaku, którego właściciel nie wybrał | zostaje (po pomyłce w `aktywny.txt`) | znika: generator i skrypty aplikacji przyjmują tylko status „zatwierdzony” |
 | Zgodność z zasadą jednego znaku produktu | nie | tak |

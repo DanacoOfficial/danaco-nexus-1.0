@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { $, browser, expect } from '@wdio/globals';
 
 /**
- * Registration from the desktop app (decisions of 12.10.2026 on the account starting at Nexus Home, ADR-0108): "Utwórz konto Nexus" sends the person to the
+ * Registration from the desktop app (decisions 33 and 34, ADR-0108): "Utwórz konto Nexus" sends the person to the
  * registration page of Nexus Home, Home makes the account (its address is also the mailbox) and returns to the
  * sign-in request, and the app signs in to the new account without a second login.
  *

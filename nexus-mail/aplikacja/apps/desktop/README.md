@@ -39,7 +39,7 @@ poświadczeń; `src-tauri/src/secrets.rs`; dozwolone wpisy: `tokens`, `key-wrap`
 Adresy produkcyjne są domyślne; stos deweloperski podaje `VITE_NEXUS_URL`, `VITE_NEXUS_ISSUER`,
 `VITE_NEXUS_MAIL_TOKEN_URL`, `VITE_NEXUS_ASSISTANT_URL` (poza HTTPS tylko loopback).
 
-Ekran logowania ma dwa przyciski: „Zaloguj się kontem Nexus” i „Utwórz konto Nexus”. Drugi otwiera w przeglądarce systemowej stronę rejestracji konta Nexus Home (`NativeAuth.begin({ register: true })`, adres z `registrationUrl`, ADR-0108). Po rejestracji Home wraca do żądania logowania, więc aplikacja loguje się na nowe konto bez drugiego logowania. Adres konta `…@nexus.mail.pl` jest jednocześnie skrzynką, którą zakłada Home (decyzje właściciela z 12.10.2026 o koncie zaczynającym się w Nexus Home); aplikacja nie ma własnej ścieżki zakładania skrzynki, a konto, którego skrzynka jeszcze powstaje, widzi komunikat, że skrzynka jest przygotowywana. Poczta nie ma limitów wysyłania ani odbioru widocznych w aplikacji (decyzja właściciela z 12.10.2026 o poczcie bez limitów, ADR-0109).
+Ekran logowania ma dwa przyciski: „Zaloguj się kontem Nexus” i „Utwórz konto Nexus”. Drugi otwiera w przeglądarce systemowej stronę rejestracji konta Nexus Home (`NativeAuth.begin({ register: true })`, adres z `registrationUrl`, ADR-0108). Po rejestracji Home wraca do żądania logowania, więc aplikacja loguje się na nowe konto bez drugiego logowania. Adres konta `…@nexus.mail.pl` jest jednocześnie skrzynką, którą zakłada Home (decyzje 33 i 34); aplikacja nie ma własnej ścieżki zakładania skrzynki, a konto, którego skrzynka jeszcze powstaje, widzi komunikat, że skrzynka jest przygotowywana. Poczta nie ma limitów wysyłania ani odbioru widocznych w aplikacji (decyzja 37, ADR-0109).
 
 ## Praca bez połączenia
 

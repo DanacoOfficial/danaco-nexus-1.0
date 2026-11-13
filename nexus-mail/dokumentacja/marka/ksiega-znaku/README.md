@@ -56,14 +56,14 @@ Zespół Nexus Mail (programiści, projektanci i agenci) oraz osoby przygotowuj�
 |---|---|---|---|---|
 | `README.md` | ten opis | n/d | zespół (git) | tak |
 | `01-okladka.png` | okładka: znak i tytuł | n/d | `build-ksiega.py` | tak |
-| `02-idea-i-rodzina.png` | idea; Danaco Nexus, Nexus One i Nexus Mail obok siebie, cechy wspólne i różne | „Czym jest znak” i „Rodzina Nexus” | `build-ksiega.py` | tak |
+| `02-idea-i-rodzina.png` | idea; Danaco Nexus, Nexus One i Nexus Mail obok siebie, cechy wspólne i różne | 1 i „Rodzina Nexus” | `build-ksiega.py` | tak |
 | `03-konstrukcja.png` | siatka 84 × 84 j. z wymiarami znaku | „Konstrukcja i siatka” | `build-ksiega.py` | tak |
-| `04-pole-ochronne.png` | pole ochronne, rozmiary rzeczywiste i minimalne | „Pole ochronne” i „Rozmiary minimalne” | `build-ksiega.py` | tak |
-| `05-wersje-barwne.png` | cztery wersje, gradient Głębia, znak na innych tłach | „Wersje znaku i pliki” i „Barwy” | `build-ksiega.py` | tak |
-| `06-logo.png` | logo poziome i pionowe, napis | „Logo i napis” | `build-ksiega.py` | tak |
-| `07-zakazy.png` | osiem zakazanych użyć | „Zakazy” | `build-ksiega.py` | tak |
-| `08-barwy-i-typografia.png` | skala akcentu, motywy, stany, krój | „Barwy” i „Logo i napis” | `build-ksiega.py` | tak |
-| `ksiega-znaku.pdf` | osiem plansz w jednym pliku | od „Czym jest znak” do „Zakazy” | `build-ksiega.py` | tak |
+| `04-pole-ochronne.png` | pole ochronne, rozmiary rzeczywiste i minimalne | 4 i 5 | `build-ksiega.py` | tak |
+| `05-wersje-barwne.png` | cztery wersje, gradient Głębia, znak na innych tłach | 6 i 7 | `build-ksiega.py` | tak |
+| `06-logo.png` | logo poziome i pionowe, napis | 8 | `build-ksiega.py` | tak |
+| `07-zakazy.png` | osiem zakazanych użyć | 9 | `build-ksiega.py` | tak |
+| `08-barwy-i-typografia.png` | skala akcentu, motywy, stany, krój | 7 i 8 | `build-ksiega.py` | tak |
+| `ksiega-znaku.pdf` | osiem plansz w jednym pliku | 1 do 9 | `build-ksiega.py` | tak |
 
 ---
 

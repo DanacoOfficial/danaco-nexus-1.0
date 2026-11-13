@@ -13,7 +13,7 @@ szablony i podpisy HTML. Desktop ma pokazywać te same funkcje, a kod wspólny m
 
 ## Rozważone warianty
 
-| Kryterium | 1. Własny, prostszy edytor desktopu | 2. Ten sam silnik (TipTap) i ta sama logika czyszczenia |
+| Kryterium | A. Własny, prostszy edytor desktopu | B. Ten sam silnik (TipTap) i ta sama logika czyszczenia |
 |---|---|---|
 | Zgodność wyglądu wiadomości z webmailem | niepewna | ta sama |
 | Czyszczenie HTML | druga implementacja | `sanitizeOutgoingHtml` z `domain` |

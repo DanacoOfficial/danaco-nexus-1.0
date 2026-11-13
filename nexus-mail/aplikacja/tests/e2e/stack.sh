@@ -47,7 +47,7 @@ WEB_URL=http://poczta.localhost:$PORT_MAIL
 CENTER_URL=$WEB_URL/ustawienia
 ADMIN_URL=$WEB_URL/admin
 CONTROL_PLANE_URL=http://127.0.0.1:$PORT_CONTROL_PLANE
-# Domain of the account addresses (decisions of 12.10.2026 on the account starting at Nexus Home): an account is <name>@<domain> and that address is its mailbox.
+# Domain of the account addresses (decisions 33 and 34): an account is <name>@<domain> and that address is its mailbox.
 ACCOUNT_DOMAIN=${E2E_ACCOUNT_DOMAIN:-example.edu}
 
 log() { printf '%s %s\n' "$(date +%H:%M:%S)" "$*"; }

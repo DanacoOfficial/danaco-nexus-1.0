@@ -7,7 +7,7 @@
 
 ## Kontekst
 
-Zlecenie (faza bezpieczeństwa) wymaga skanów (sekrety, zależności, obrazy). Plan realizacji zabrania uruchamiania skanów w etapie realizacji, etapie weryfikacji i etapie debugowania (zasada jednego uruchomienia testów i bezpieczeństwa na ostatnim miejscu).
+Zlecenie (faza bezpieczeństwa) wymaga skanów (sekrety, zależności, obrazy). Plan realizacji zabrania uruchamiania skanów w etapach A2, B1 i B2 (zasada jednego uruchomienia testów i bezpieczeństwa na ostatnim miejscu).
 
 ## Rozważone warianty
 

@@ -13,7 +13,7 @@ powstałyby w każdej kolejnej aplikacji osobno.
 
 ## Rozważone warianty
 
-| Kryterium | 1. Zostawić lokalne klasy w panelach | 2. Komponenty w systemie projektowym |
+| Kryterium | A. Zostawić lokalne klasy w panelach | B. Komponenty w systemie projektowym |
 |---|---|---|
 | Jedno miejsce zmiany wyglądu ramki, tabeli i ekranu błędu | nie | tak |
 | Dostępność tabel (nagłówki `scope`, nazwa tabeli) | zależy od autora tabeli | w komponencie |

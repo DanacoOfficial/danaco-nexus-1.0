@@ -1,4 +1,4 @@
-# Wyjątki gitleaks (wyrównanie ze wzorcem template-monorepo, 2026-10-14): trafienia pełnej historii ocenione jako atrapy, bez realnych sekretów.
+# Wyjątki gitleaks (G10, 2026-10-14): trafienia pełnej historii ocenione jako atrapy, bez realnych sekretów.
 # Ocena: hasła i tokeny fikcyjne w testach i e2e, klucz testowego IdP SAML (CN=Nexus Test IdP), tekst interfejsu
 # z nagłówkiem PGP bez treści klucza, walidacja nagłówka PEM w schemacie konfiguracji, ścieżka w DECYZJE.md,
 # sygnatura funkcji w dokumentacji. Artefakty budowy (.next/) usunięte z historii (git-filter-repo), nie wyjątkami.

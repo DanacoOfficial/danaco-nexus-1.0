@@ -15,7 +15,7 @@ mobile) jest tą samą rejestracją konta Nexus Home; skrzynki nie zakłada się
 
 ## Rozważone warianty
 
-| Kryterium | 1. Zostawić formularz „Nowa skrzynka” dla dodatkowych skrzynek | 2. Usunąć formularz; Account Center pokazuje i porządkuje istniejącą skrzynkę |
+| Kryterium | A. Zostawić formularz „Nowa skrzynka” dla dodatkowych skrzynek | B. Usunąć formularz; Account Center pokazuje i porządkuje istniejącą skrzynkę |
 |---|---|---|
 | Zgodność z decyzjami o koncie w Nexus Home | nie (druga ścieżka zakładania poza Home) | tak |
 | Powierzchnia nadużyć (zgadywanie adresów, zalew skrzynek) | zostaje, wymaga CAPTCHA, limitów i ciasteczka urządzenia | znika razem z formularzem |

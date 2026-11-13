@@ -15,7 +15,7 @@ brokera w płaszczyźnie sterowania: `POST /v1/me/push-devices` zwraca `{ id, en
 
 ## Rozważone warianty
 
-| Kryterium | 1. Webhook Stalwarta (`/internal/webhooks/stalwart`) | 2. JMAP push: `PushSubscription` z adresem brokera (RFC 8620 §7.2) | 3. Broker odpytuje JMAP `EventSource` w imieniu każdego urządzenia |
+| Kryterium | A. Webhook Stalwarta (`/internal/webhooks/stalwart`) | B. JMAP push: `PushSubscription` z adresem brokera (RFC 8620 §7.2) | C. Broker odpytuje JMAP `EventSource` w imieniu każdego urządzenia |
 |---|---|---|---|
 | Zdarzenie jest już u nas | tak, ale to zdarzenia śledzenia wiadomości całej platformy, bez wiązania z urządzeniem osoby | tak: serwer sam wysyła `StateChange` przy zmianie skrzynki lub kalendarza | nie, trzeba trzymać otwarte połączenie z tokenem osoby |
 | Powiązanie z osobą i urządzeniem | trzeba odgadywać odbiorcę z treści zdarzenia (adres, aliasy, skrzynki współdzielone) | wynika z adresu: każde urządzenie ma własny, nieodgadnięty adres | wynika z połączenia |

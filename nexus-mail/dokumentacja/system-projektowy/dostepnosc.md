@@ -22,7 +22,7 @@
 | **Zakres** | kryteria WCAG 2.2 AA spełniane przez system projektowy, pomiar strony ze wszystkimi komponentami z 2026-10-11, zakres nieobjęty pomiarem |
 | **Poza zakresem** | wartości kontrastu poszczególnych ról ([Kolor, typografia i układ](kolor-typografia-uklad.md)), opis klawiatury i ARIA komponentów ([Katalog komponentów](komponenty.md)), testy aplikacji (`dokumentacja/testy-e2e.md`) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
-| **Dokumenty powiązane** | [Katalog komponentów](komponenty.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Wzorce](wzorce.md) · [Ikonografia](iconography.md) |
+| **Dokumenty powiązane** | [Katalog komponentów](komponenty.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Wzorce](wzorce.md) · [Ikonografia](ikonografia.md) |
 | **Źródła normatywne** | `aplikacja/packages/design-system/src/themes.test.ts` · `aplikacja/packages/design-system/src/web/` · pomiar arkuszem podglądu studia z 2026-10-11 |
 | **Zasada nadrzędna** | Gdy wynik pomiaru i opis realizacji różnią się, obowiązuje wynik pomiaru. |
 

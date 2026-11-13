@@ -28,7 +28,7 @@ export const signOut = routes.signOut;
 export const me = routes.me;
 
 /**
- * `/auth/register` — creating an account (decisions of 12.10.2026 on the account starting at Nexus Home). It is not a registration of this app: the person goes
+ * `/auth/register` — creating an account (decisions 33 and 34). It is not a registration of this app: the person goes
  * to the registration page of Nexus Home, which makes the account (its address `…@nexus.mail.pl` is the mailbox) and
  * continues to the sign-in request of this app, so the webmail opens on the new account without a second login.
  */

@@ -1,6 +1,6 @@
 # Nexus Mail — zasady obszaru roboczego
 
-Pełne zlecenie właściciela: `dokumentacja/assignment.md` (źródło wymagań i Definicji Ukończenia).
+Pełne zlecenie właściciela: `dokumentacja/zlecenie.md` (źródło wymagań i Definicji Ukończenia).
 
 Obszar roboczy: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/internal-repositories/nexus-mail` (repozytorium wewnętrzne; katalog `nexus-mail/` monorepo to jego eksport) z pięcioma
 składnikami w podkatalogach (jedno repozytorium). Po wznowieniu pracy najpierw czytaj ten plik.

@@ -12,7 +12,7 @@ ani metody klienta, ani sekcji, więc dziennik był dostępny tylko przez wywoł
 
 ## Rozważone warianty
 
-| Kryterium | 1. Osobna karta sekcji | 2. Trzeci blok sekcji Audyt |
+| Kryterium | A. Osobna karta sekcji | B. Trzeci blok sekcji Audyt |
 |---|---|---|
 | Spójność z audytem usług, który też jest tylko dla ról platformy | nie (kolejna karta widoczna dla wszystkich ról) | tak (ten sam układ: wyjaśnienie odmowy zamiast ukrycia) |
 | Liczba kart w pionowej liście sekcji | rośnie do dwunastu | bez zmian |

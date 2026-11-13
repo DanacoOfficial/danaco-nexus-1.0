@@ -30,7 +30,7 @@ Zespół Nexus Mail (programiści i agenci), Operator oraz kontrola wydań Nexus
 | `prd.md` | wymagania produktowe | zespół (git) | tak |
 | `testy-e2e.md` | testy end-to-end | zespół (git) | tak |
 | `ux.md` | interfejs użytkownika Nexus Mail | zespół (git) | tak |
-| `assignment.md` | zlecenie Nexus Mail, treść źródłowa z notami późniejszych decyzji | zespół (git) | tak |
+| `zlecenie.md` | zlecenie Nexus Mail, treść źródłowa z notami późniejszych decyzji | zespół (git) | tak |
 
 ## Sprzątanie
 

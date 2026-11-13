@@ -3,7 +3,7 @@
 - Uwaga: rozmowy incognito i ich kasowanie zastąpił ADR-0112 (rozmowy poczty są zapisywane jak w Nexusie).
 - Status: zastąpiona przez ADR-0073 (11.10.2026): proxy modeli i Ollama usunięte, asystent wyłącznie przez asystenta Nexusa
 - Data: 2026-10-11
-- Zmienia: ADR-0024 (decyzje o pakiecie proxy z adapterami i o prywatności: dostawcy modeli oraz tryb lokalny); reszta ADR-0024 obowiązuje
+- Zmienia: ADR-0024 (punkt 1 i 6: dostawcy modeli oraz tryb lokalny); reszta ADR-0024 obowiązuje
 - Spełnia: wymóg ADR-0043 repozytorium Nexus One („ten sam asystent we wszystkich aplikacjach”)
 - Dotyczy: `asystent/`, `aplikacja/apps/web`, `infrastruktura/compose`
 
@@ -20,7 +20,7 @@ strumień zdarzeń `/api/runs/{id}/events`, rozmowy incognito bez zapisu histori
 
 ## Rozważone warianty
 
-| Kryterium | 1. Własne proxy z kluczami dostawców (stan) | 2. Proxy jako opakowanie asystenta Nexusa + Ollama | 3. BFF woła asystenta Nexusa bezpośrednio, bez usługi |
+| Kryterium | A. Własne proxy z kluczami dostawców (stan) | B. Proxy jako opakowanie asystenta Nexusa + Ollama | C. BFF woła asystenta Nexusa bezpośrednio, bez usługi |
 |---|---|---|---|
 | Ten sam asystent co w Nexusie (ADR-0043) | nie | tak | tak |
 | Klucze dostawców modeli w Nexus Mail | tak, cztery | brak | brak |

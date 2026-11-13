@@ -2,11 +2,11 @@
 
 - Status: przyjęta (zapis stanu; odstępstwa wprowadzono wcześniej bez ADR)
 - Data: 2026-10-11
-- Dotyczy: `CLAUDE.md`, `infrastruktura/compose/caddy/Caddyfile`, `assignment.md`, rozdział „Struktura”
+- Dotyczy: `CLAUDE.md`, `infrastruktura/compose/caddy/Caddyfile`, `zlecenie.md`, rozdział „Struktura”
 
 ## Kontekst
 
-Zlecenie (rozdział „Struktura” oraz rozdział „Definicja Ukończenia”) wymaga sześciu repozytoriów (klienci, serwer, konta, asystent, administracja, infrastruktura) i serwera pośredniczącego Nginx. W
+Zlecenie (rozdz. 5, Definicja Ukończenia) wymaga sześciu repozytoriów (klienci, serwer, konta, asystent, administracja, infrastruktura) i serwera pośredniczącego Nginx. W
 wykonaniu powstało jedno repozytorium `nexus-mail` z pięcioma składnikami w katalogach, a serwerem pośredniczącym jest Caddy. Odstępstwa nie miały ADR.
 
 ## Rozważone warianty

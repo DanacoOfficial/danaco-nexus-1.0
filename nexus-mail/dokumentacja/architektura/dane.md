@@ -66,21 +66,21 @@ przy starcie usług: `serwer/apps/control-plane/src/database/migrations.ts` (tab
 | `tls_reports` | 0006 | raporty TLS-RPT: sesje udane i nieudane, niepowodzenia | `id`; (`reporter`, `report_id`, `domain`) unikalne | — |
 | `job_runs` | 0006 | czas ostatniego zakończenia zadania okresowego (widok monitoringu) | `job` | — |
 | `session_revocations`, `logout_tokens` | 0007 | unieważnienia kont z wylogowania zwrotnego (back-channel logout) i przetworzone tokeny wylogowania (`jti`) | `subject`; `jti` | — |
-| `sending_limits` | 0008, usunięta w 0016 | limity wysyłki organizacji lub skrzynki; poczta jest bez limitów zależnych od planu ([ADR-0101](../adr/0101-mail-without-plan-limits.md)) | — | — |
+| `sending_limits` | 0008, usunięta w 0016 | limity wysyłki organizacji lub skrzynki; poczta jest bez limitów zależnych od planu ([ADR-0101](../adr/0101-poczta-bez-limitow-planu.md)) | — | — |
 | `external_accounts` | 0009 | konta u innych dostawców: rodzaj, adres, ustawienia, poświadczenia zaszyfrowane kopertowo, stan | `id` (uuid) | unikalne (właściciel, rodzaj, adres) |
 | `external_oauth_requests` | 0009 | trwające logowania OAuth: stan, zaszyfrowany weryfikator PKCE, czas wygaśnięcia | `state` | — |
 | `push_devices` | 0010, 0012 | urządzenia brokera powiadomień: platforma, token urządzenia, skrót sekretu, zaległe powiadomienia | `id` (uuid) | unikalne (właściciel, `device_client_id`) |
 | `revoked_sessions` | 0011 | sesje Home zakończone wylogowaniem zwrotnym (`sid`) | `session_id` | — |
-| `booking_grants` | 0013 | zgoda osoby na odpowiadanie za jej stronę rezerwacji tokenem usługowym ([ADR-0076](../adr/0076-booking-page-grant.md)) | `owner_subject` | — |
-| `wkd_keys` | 0014 | publiczne klucze OpenPGP katalogu WKD: adres, skrót nazwy pliku, klucz binarny ([ADR-0078](../adr/0078-openpgp-key-directory.md)) | `address` | indeksy (domena, skrót) i właściciel |
-| `security_events` | 0015 | dziennik bezpieczeństwa serwera poczty: niepowodzenia logowania, blokady, zdarzenia nadużyć ([ADR-0093](../adr/0093-mail-server-security-log.md)) | `id` | indeksy po czasie i adresie IP |
+| `booking_grants` | 0013 | zgoda osoby na odpowiadanie za jej stronę rezerwacji tokenem usługowym ([ADR-0076](../adr/0076-poswiadczenie-stron-rezerwacji.md)) | `owner_subject` | — |
+| `wkd_keys` | 0014 | publiczne klucze OpenPGP katalogu WKD: adres, skrót nazwy pliku, klucz binarny ([ADR-0078](../adr/0078-katalog-kluczy-openpgp.md)) | `address` | indeksy (domena, skrót) i właściciel |
+| `security_events` | 0015 | dziennik bezpieczeństwa serwera poczty: niepowodzenia logowania, blokady, zdarzenia nadużyć ([ADR-0093](../adr/0093-dziennik-bezpieczenstwa-serwera-poczty.md)) | `id` | indeksy po czasie i adresie IP |
 
 ---
 
 ## 3. Usuwanie danych konta
 
 Po usunięciu konta w Home Nexus Mail usuwa dane osoby od razu. Robi to zdarzenie `konto_usuniete`, a zadanie `sync-accounts` powtarza to dla kont, których Home już nie zna
-([ADR-0102](../adr/0102-home-account-removal.md)).
+([ADR-0102](../adr/0102-usuniecie-konta-home.md)).
 
 | Dane | Gdzie | Co się dzieje |
 |---|---|---|
@@ -92,7 +92,7 @@ Po usunięciu konta w Home Nexus Mail usuwa dane osoby od razu. Robi to zdarzeni
 | Urządzenia powiadomień, unieważnienia, wiersz konta | `push_devices`, `session_revocations`, `mail_accounts` | usunięte |
 | Wpisy audytu, śladu i dziennika bezpieczeństwa o koncie | `audit_log`, `message_trace`, `security_events` | usunięte; zostaje jeden wpis `account.purge` bez danych osoby |
 
-Skrzynka pod blokadą prawną zostaje z pocztą, aliasami i wpisami swoich adresów (odpowiedź 409, a Home ponawia zdarzenie), reszta konta jest usunięta od razu ([ADR-0110](../adr/0110-legal-hold-on-account-removal.md)). Poza zakresem usunięcia zostają: sesje BFF w Valkey (wygasają same), dzienniki procesów
+Skrzynka pod blokadą prawną zostaje z pocztą, aliasami i wpisami swoich adresów (odpowiedź 409, a Home ponawia zdarzenie), reszta konta jest usunięta od razu ([ADR-0110](../adr/0110-blokada-prawna-przy-usunieciu-konta.md)). Poza zakresem usunięcia zostają: sesje BFF w Valkey (wygasają same), dzienniki procesów
 oraz członkostwo adresu na cudzych listach dystrybucyjnych.
 
 ---
@@ -112,7 +112,7 @@ oraz członkostwo adresu na cudzych listach dystrybucyjnych.
 | Magazyn | Zawartość |
 |---|---|
 | Stalwart (RocksDB) | konta, poczta, kalendarze, kontakty, zadania, notatki, ustawienia serwera, hasła aplikacji |
-| Valkey | sesje BFF zaszyfrowane AES-256-GCM, liczniki limitów żądań, strony rezerwacji ([ADR-0061](../adr/0061-strony-rezerwacji-w-bff.md), [ADR-0076](../adr/0076-booking-page-grant.md)) |
+| Valkey | sesje BFF zaszyfrowane AES-256-GCM, liczniki limitów żądań, strony rezerwacji ([ADR-0061](../adr/0061-strony-rezerwacji-w-bff.md), [ADR-0076](../adr/0076-poswiadczenie-stron-rezerwacji.md)) |
 
 ---
 

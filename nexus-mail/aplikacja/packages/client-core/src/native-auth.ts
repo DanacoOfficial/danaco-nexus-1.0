@@ -48,7 +48,7 @@ export class NativeAuth {
 
   /**
    * Starts a sign-in and returns the address to open in the browser. With `register` the address is the registration
-   * page of Nexus Home, which continues to the same sign-in once the account exists (decision of 12.10.2026 on the account starting at Nexus Home).
+   * page of Nexus Home, which continues to the same sign-in once the account exists (decision 34).
    */
   async prepare(options: { register?: boolean } = {}): Promise<string> {
     const { url, pending } = await this.deps.oidc.start();

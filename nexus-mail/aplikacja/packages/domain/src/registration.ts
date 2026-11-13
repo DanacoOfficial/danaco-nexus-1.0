@@ -1,5 +1,5 @@
 /**
- * Creating an account from an app (decisions of 12.10.2026 on the account starting at Nexus Home): there is no registration in the apps and no mailbox to create
+ * Creating an account from an app (decisions 33 and 34): there is no registration in the apps and no mailbox to create
  * apart from the account. The person is sent to the registration page of Nexus Home, which makes the account (its
  * address `…@nexus.mail.pl` is also the mailbox) and signs them in there; the page then continues to `next`, which is
  * the sign-in request of the app, so the app signs in with the new account without a second login.

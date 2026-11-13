@@ -22,7 +22,7 @@ użytkownika i skrzynką (decyzja o koncie w Nexus Home). Dotąd osoba bez skrzy
    `state`/PKCE) i przekierowuje na adres rejestracji. Desktop i telefon: `NativeAuth.prepare({ register: true })`.
 4. Skrzynki nie zakłada się nigdzie w klientach. Konto bez skrzynki (409 przy wymianie tokenu, gdy skrzynka konta jeszcze
    powstaje) pokazuje „Przygotowujemy Twoją skrzynkę” z odświeżeniem zamiast przekierowania do Account Center.
-   Kto i kiedy zakłada skrzynkę `@nexus.mail.pl` po stronie serwera, rozstrzyga [ADR-0100](0100-home-creates-personal-mailbox.md): zakłada ją Nexus Home.
+   Kto i kiedy zakłada skrzynkę `@nexus.mail.pl` po stronie serwera, rozstrzyga [ADR-0100](0100-skrzynka-osobista-zaklada-home.md): zakłada ją Nexus Home.
 
 ## Skutki
 

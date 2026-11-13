@@ -1,4 +1,4 @@
-# Wyjątki trivy kontroli wydań (gałąź bezpieczeństwa serwera, 11.10.2026): @xmldom/xmldom 0.7.13 jest zależnością apps/mobile (Expo, czas budowy),
+# Wyjątki trivy kontroli wydań (S3, 11.10.2026): @xmldom/xmldom 0.7.13 jest zależnością apps/mobile (Expo, czas budowy),
 # poza webem i serwerem; naprawa w strumieniu poprawki-natywne. Po terminie podatność wraca do raportu.
 CVE-2026-34601 exp:2026-11-15
 CVE-2026-41672 exp:2026-11-15

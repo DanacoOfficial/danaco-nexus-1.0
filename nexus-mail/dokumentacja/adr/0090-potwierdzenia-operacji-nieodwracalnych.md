@@ -14,7 +14,7 @@ z kolejki, zwolnienie blokady prawnej. Gałąź `bezpieczenstwo-klienci` (commit
 
 ## Rozważone warianty
 
-| Kryterium | 1. Potwierdzenie w miejscu (przycisk zamieniany na parę) | 2. Okno `Dialog` w jednym komponencie systemu |
+| Kryterium | A. Potwierdzenie w miejscu (przycisk zamieniany na parę) | B. Okno `Dialog` w jednym komponencie systemu |
 |---|---|---|
 | Zgodność z `wzorce.md` (okno, nazwa działania) | nie | tak |
 | Zwrot fokusu po anulowaniu | trzeba dopisać w każdym miejscu | zapewnia `Dialog` |

@@ -22,7 +22,7 @@
 | **Zakres** | grupy zasobów w `dist/<id>/`, ich cele w repozytorium, pobieranie zasobów przez aplikacje web, zasady generowania |
 | **Poza zakresem** | wybór znaku ([Kierunki znaku](../../../../dokumentacja/system-projektowy/znak-kierunki.md)), reguły użycia znaku ([Księga znaku](../../../../dokumentacja/system-projektowy/ksiega-znaku.md)), polecenia generatora ([Pakiet brand](../README.md)) |
 | **Dokument nadrzędny** | [Pakiet brand](../README.md) |
-| **Dokumenty powiązane** | [Pakiet brand](../README.md) · [Pięć kierunków do wyboru](kierunki-2026-10/README.md) · [Ikonografia](../../../../dokumentacja/system-projektowy/iconography.md) · [Zasoby znaku w aplikacjach web](../../../../dokumentacja/adr/0091-brand-assets-in-web-apps.md) |
+| **Dokumenty powiązane** | [Pakiet brand](../README.md) · [Pięć kierunków do wyboru](kierunki-2026-10/README.md) · [Ikonografia](../../../../dokumentacja/system-projektowy/ikonografia.md) · [Zasoby znaku w aplikacjach web](../../../../dokumentacja/adr/0091-zasoby-znaku-w-aplikacjach-web.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-assets.py` · `aplikacja/packages/brand/scripts/sync-web.mjs` |
 | **Zasada nadrzędna** | Gdy wykaz i wyjście generatora różnią się, obowiązuje `dist/<id>/index.json`. |
 

@@ -23,7 +23,7 @@
 | **Poza zakresem** | zakładanie konta i hasło (Nexus Home), skrzynki i limity poczty (płaszczyzna sterowania poczty), portal administratora ([Panel administratora](../admin/README.md)) |
 | **Dokument nadrzędny** | [Aplikacje klienckie](../README.md) |
 | **Dokumenty powiązane** | [Panel administratora](../admin/README.md) · [Pakiet design-system](../../packages/design-system/README.md) · [Pakiet i18n](../../packages/i18n/README.md) · [Pakiet brand](../../packages/brand/README.md) |
-| **Źródła normatywne** | `aplikacja/apps/account-center/src/server/config.ts` · `aplikacja/apps/account-center/src/proxy.ts` · [Account Center bez zakładania skrzynki](../../../dokumentacja/adr/0105-account-center-without-mailbox-creation.md) |
+| **Źródła normatywne** | `aplikacja/apps/account-center/src/server/config.ts` · `aplikacja/apps/account-center/src/proxy.ts` · [Account Center bez zakładania skrzynki](../../../dokumentacja/adr/0105-account-center-bez-zakladania-skrzynki.md) |
 | **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod aplikacji różnią się, rozstrzyga kod aplikacji. |
 
 ## Spis treści
@@ -47,11 +47,11 @@ do poczty), aliasy, grupy i domeny własne z kreatorem DNS.
 
 Aplikacja **nie zakłada skrzynki**: konto Nexus zakłada się w Nexus Home, a przy rejestracji
 powstaje konto z adresem `@nexus.mail.pl`, które jest jednocześnie skrzynką
-([decyzja: Account Center bez zakładania skrzynki](../../../dokumentacja/adr/0105-account-center-without-mailbox-creation.md)).
+([decyzja: Account Center bez zakładania skrzynki](../../../dokumentacja/adr/0105-account-center-bez-zakladania-skrzynki.md)).
 Osoba bez skrzynki dostaje odnośnik do rejestracji w Home (`<host konta Home>/zaloz-konto`).
 
 Rozmiar skrzynki wynika z planu konta, więc nie ma tu limitu miejsca
-([decyzja: panele bez limitów wysyłki, odbioru i przydziału](../../../dokumentacja/adr/0107-panels-without-sending-receiving-and-quota-limits.md)).
+([decyzja: panele bez limitów wysyłki, odbioru i przydziału](../../../dokumentacja/adr/0107-panele-bez-limitow-wysylki-odbioru-i-przydzialu.md)).
 Hasło, drugi składnik i urządzenia są w Nexus Home; aplikacja tylko odsyła do jego ustawień konta
 ([decyzja: konta Nexus Home](../../../dokumentacja/adr/0031-konta-nexus-home.md)).
 
@@ -107,8 +107,8 @@ Wartości z plików (`*_FILE`) czyta `withFileSecrets`; sekretów nie wpisuje si
 | Żądania z obcej witryny | żądania zmieniające dane odrzuca kontrola `crossSiteRejected` |
 | Polityka treści | nonce i ścisła polityka CSP z `src/proxy.ts`; strona nie ładuje nic z innych źródeł |
 | Limit prób | dodawanie i weryfikacja domen mają limit prób na sesję (odpowiedź 429 z `Retry-After`); to ochrona platformy, nie limit korzystania z poczty |
-| Brak zakładania skrzynek | w aplikacji nie ma CAPTCHA, sprawdzania dostępności adresu ani ciasteczka urządzenia ([decyzja: Account Center bez zakładania skrzynki](../../../dokumentacja/adr/0105-account-center-without-mailbox-creation.md)); CAPTCHA jest przy rejestracji w Nexus Home |
-| Operacje nieodwracalne | wymagają potwierdzenia w oknie ([decyzja: potwierdzenia operacji nieodwracalnych](../../../dokumentacja/adr/0090-irreversible-operation-confirmations.md)) |
+| Brak zakładania skrzynek | w aplikacji nie ma CAPTCHA, sprawdzania dostępności adresu ani ciasteczka urządzenia ([decyzja: Account Center bez zakładania skrzynki](../../../dokumentacja/adr/0105-account-center-bez-zakladania-skrzynki.md)); CAPTCHA jest przy rejestracji w Nexus Home |
+| Operacje nieodwracalne | wymagają potwierdzenia w oknie ([decyzja: potwierdzenia operacji nieodwracalnych](../../../dokumentacja/adr/0090-potwierdzenia-operacji-nieodwracalnych.md)) |
 
 ---
 
@@ -122,7 +122,7 @@ pnpm --filter @nexus-mail/account-center typecheck
 ```
 
 Zasoby znaku w aplikacjach web opisuje
-[decyzja: zasoby znaku w aplikacjach web](../../../dokumentacja/adr/0091-brand-assets-in-web-apps.md).
+[decyzja: zasoby znaku w aplikacjach web](../../../dokumentacja/adr/0091-zasoby-znaku-w-aplikacjach-web.md).
 Testy: `pnpm test` z korzenia monorepo.
 
 ---

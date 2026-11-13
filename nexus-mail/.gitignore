@@ -2,7 +2,7 @@
 /.run/
 /.logs/
 
-# --- wyrównanie ze wzorcem template-monorepo — reguły dopisane do istniejących; kontrola: `git ls-files -ci --exclude-standard` = 0 ---
+# --- G10 (wzorzec template-monorepo) — reguły dopisane do istniejących; kontrola: `git ls-files -ci --exclude-standard` = 0 ---
 node_modules/
 .pnpm-store/
 .venv/

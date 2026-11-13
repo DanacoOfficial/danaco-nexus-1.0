@@ -3,7 +3,7 @@
 - Status: przyjęta (decyzja właściciela)
 - Data: 2026-10-11
 - Zastępuje: ADR-0071 (proxy modeli zostaje dla Ollamy), ADR-0072 (reguła trybu lokalnego, część o regule prywatności; zadania i korpus prompt injection obowiązują dalej), ADR-0012 (nazwa „Copilot”)
-- Aktualizuje: ADR-0024 (decyzje o pakiecie proxy z adapterami, o łańcuchu dostawców i o prywatności)
+- Aktualizuje: ADR-0024 (punkty 1, 2 i 6)
 - Dotyczy: `asystent/`, `serwer/apps/control-plane`, `administracja/apps/admin-api`, `aplikacja/apps/web`, `aplikacja/apps/admin`, `infrastruktura/compose`
 
 ## Kontekst
@@ -19,7 +19,7 @@ dodał regułę trybu lokalnego osoby i organizacji. Właściciel zdecydował (1
 
 ## Rozważone warianty
 
-| Kryterium | 1. Usługa `assistant` zostaje jako cienkie proxy | 2. Webmail (BFF) woła asystenta Nexusa bezpośrednio |
+| Kryterium | A. Usługa `assistant` zostaje jako cienkie proxy | B. Webmail (BFF) woła asystenta Nexusa bezpośrednio |
 |---|---|---|
 | Budowa promptów z materiałem osób trzecich jako danymi, schemat i filtr proponowanych akcji, korpusy prompt injection | bez zmian, w jednym miejscu | trzeba przenieść do `aplikacja` i do klientów natywnych |
 | Weryfikacja tokenu Home, limit żądań na osobę, limity rozmiaru | bez zmian | duplikacja w BFF i w aplikacjach natywnych |

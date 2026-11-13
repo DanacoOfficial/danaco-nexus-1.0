@@ -8,7 +8,7 @@
 
 ## Kontekst
 
-Plan Nexus 1.0 (krok o jednym koncie we wszystkich aplikacjach) prowadzi wszystkie aplikacje na jedno konto: konta istnieją wyłącznie
+Plan Nexus 1.0 (etap 4, krok 4.3) prowadzi wszystkie aplikacje na jedno konto: konta istnieją wyłącznie
 w Nexus Home (dostawca OIDC, `/api/dostep/*`, plany), a umowa `repozytorium/umowy/konta` opisuje, co aplikacje
 z niego biorą. Każde aktywne konto ma dostęp do wszystkich aplikacji (decyzja właściciela). Nexus Mail miał
 własną usługę kont (`konta/`, ADR-0008) z bazą, MFA, passkeys, organizacjami i klientami usługowymi.
