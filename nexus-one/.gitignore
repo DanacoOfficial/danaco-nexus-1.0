@@ -1,7 +1,7 @@
 # Chromium checkout and tooling (fetched by przegladarka/scripts/sync.sh)
 /chromium/
 /tools/depot_tools/
-# Microsoft Edge unpacked for the F11 comparison (not installed system-wide)
+# Microsoft Edge unpacked for the performance gate comparison (not installed system-wide)
 /tools/edge/
 # Packages written by przegladarka/scripts/package.sh
 /dist/
@@ -11,7 +11,7 @@
 /.tmp/
 /.logs/
 
-# --- G10 (wzorzec template-monorepo) — reguły dopisane do istniejących; kontrola: `git ls-files -ci --exclude-standard` = 0 ---
+# --- Wzorzec template-monorepo (decyzja o obszarze roboczym w internal-repositories z 14.10.2026) — reguły dopisane do istniejących; kontrola: `git ls-files -ci --exclude-standard` = 0 ---
 node_modules/
 .pnpm-store/
 .venv/

@@ -1,6 +1,6 @@
 import { nexusError } from './nexus-chat.js';
 
-/** An event of the Nexus calendar (Nexus contract E2, `GET /api/nexus-one/kalendarz/nastepne`). */
+/** An event of the Nexus calendar (Nexus contract, section "Następne wydarzenia", `GET /api/nexus-one/kalendarz/nastepne`). */
 export interface CalendarEvent {
   tytul: string;
   /** ISO 8601 with seconds and offset (Europe/Warsaw). */

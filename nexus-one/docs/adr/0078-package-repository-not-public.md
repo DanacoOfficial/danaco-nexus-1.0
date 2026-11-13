@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Status decyzji** | Przyjęta (rozdz. 3.2a rejestru decyzji właściciela, pozycja 71: rozstrzygnięcie według rekomendacji, właściciel odpowiedział „bez preferencji” 2026-10-12) |
+| **Status decyzji** | Przyjęta (rejestr decyzji właściciela, sekcja „Decyzje właściciela z 12.10.2026”, decyzja o repozytorium apt i dnf Nexus One: rozstrzygnięcie według rekomendacji, właściciel odpowiedział „bez preferencji” 2026-10-12) |
 | **Odbiorcy** | wydawca przeglądarki · administrator serwera · zespół platformy (serwer Caddy) |
 | **Przeznaczenie** | Ustala, że repozytoria apt i dnf Nexus One (`api.danaco-nexus.pl/nexus-one2/update/repo/`) nie są publiczne do wydania Linuksa, a pakiety zostają na serwerze, oraz wskazuje, kto to egzekwuje i co zostaje po stronie Nexus One. |
 | **Zakres** | miejsce egzekwowania (serwer Caddy), niezmieniony serwer aktualizacji, skutek dla istniejących instalacji Linuksa, instrukcje użytkownika, zdjęcie blokady przy wydaniu Linuksa |

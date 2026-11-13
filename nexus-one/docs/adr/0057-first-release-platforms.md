@@ -62,16 +62,16 @@ Linuksem arm64 (strefa `windows` to x64 w KVM).
 
 | Wariant | Zakres | Wymaga |
 |---|---|---|
-| 1 | pierwsze wydanie bez ARM: Linux x64, Windows x64, macOS, Android; Windows na ARM uruchamia x64 w emulacji, a Linux arm64 jest rzadki na komputerach osobistych | wykreślenia ARM z wymagań albo przesunięcia na wydanie późniejsze |
-| 2 | Windows ARM64 w pierwszym wydaniu, Linux arm64 później | maszyny do prób (Windows 11 ARM) i rozszerzenia `publish-windows.sh` o drugi wariant |
-| 3 | oba ARM | dodatkowo sysrootu arm64 (pobranie), urządzenia do prób Linuksa arm64 i rozszerzenia `publish-packages.sh` o `binary-arm64` |
+| Pierwsze wydanie bez ARM | pierwsze wydanie bez ARM: Linux x64, Windows x64, macOS, Android; Windows na ARM uruchamia x64 w emulacji, a Linux arm64 jest rzadki na komputerach osobistych | wykreślenia ARM z wymagań albo przesunięcia na wydanie późniejsze |
+| Windows ARM64 w pierwszym wydaniu | Windows ARM64 w pierwszym wydaniu, Linux arm64 później | maszyny do prób (Windows 11 ARM) i rozszerzenia `publish-windows.sh` o drugi wariant |
+| Oba ARM w pierwszym wydaniu | oba ARM | dodatkowo sysrootu arm64 (pobranie), urządzenia do prób Linuksa arm64 i rozszerzenia `publish-packages.sh` o `binary-arm64` |
 
 ---
 
 ## 4. Decyzja właściciela
 
 Pierwsze wydanie obejmuje Windows x64 i Android (12.10.2026). Linux (x64 i arm64), Windows ARM64 i macOS (x64 i arm64) wchodzą w późniejszych wydaniach; warianty ARM zostają do czasu zdobycia sprzętu do prób
-([Blokady](../../BLOCKERS.md)). Z wariantów powyżej wybrano rozwiązanie węższe niż wariant 1: do pierwszego wydania nie należy też Linux ani macOS.
+([Blokady](../../BLOCKERS.md)). Z wariantów powyżej wybrano rozwiązanie węższe niż wariant „Pierwsze wydanie bez ARM”: do pierwszego wydania nie należy też Linux ani macOS.
 
 ---
 
@@ -82,7 +82,7 @@ Pierwsze wydanie obejmuje Windows x64 i Android (12.10.2026). Linux (x64 i arm64
 - Android jest dystrybuowany przez Google Play (ścieżka wewnętrzna) i jako APK z serwera ([Android — plan](../android-plan.md)); opublikowanie wymaga zasobów z [Blokady](../../BLOCKERS.md). Do wysyłki do Google Play jest `publish-play.sh`, a plik APK na serwer publikuje `publish-android.sh` (staging i production, wpis w wykazie pobrań przez `katalog-wydan.py strona`; napisane 2026-10-12, nieuruchomione).
 - Stan na 12.10.2026: repozytorium apt i dnf Nexus One leży w katalogu `releases/nexus-one/repo` i do tego dnia było serwowane przez serwer aktualizacji pod `https://api.danaco-nexus.pl/nexus-one2/update/repo/` (odpowiedź 200 dla `nexus-one.repo`).
   Zawiera pakiety `.deb` 154.0.8037.57, 154.0.8037.1002 i 154.0.8037.1003 oraz `.rpm` 154.0.8037.1002 i 154.0.8037.1003, podpisane kluczem OpenPGP pakietów. Wydania 1004 i nowszego tam nie ma, a katalog wydań Omaha obu etapów jest pusty.
-  Właściciel rozstrzygnął (pozycja 71, 12.10.2026), że repozytorium jest niedostępne publicznie do wydania Linuksa, a pakiety zostają na serwerze: serwer Caddy platformy odpowiada 404 na ścieżki Linuksa pod tym adresem, a `windows/`, `android/` i `wydania.json` zostają
+  Właściciel rozstrzygnął (decyzja o repozytorium apt i dnf Nexus One, 12.10.2026), że repozytorium jest niedostępne publicznie do wydania Linuksa, a pakiety zostają na serwerze: serwer Caddy platformy odpowiada 404 na ścieżki Linuksa pod tym adresem, a `windows/`, `android/` i `wydania.json` zostają
   ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](0078-package-repository-not-public.md)); żaden plik nie został usunięty.
 
 ---

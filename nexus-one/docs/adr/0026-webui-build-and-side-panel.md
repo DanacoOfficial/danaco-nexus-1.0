@@ -49,7 +49,7 @@ komponentów systemu projektowego (`@nexus/lit`, tokeny). Chromium buduje swoje 
 
 ## 2. Rozważane warianty
 
-| Kryterium | A. `build_webui` upstream | B. Vite w `przegladarka/webui`, wynik pakowany przez GRIT | C. Strony jako portal w `WebView` |
+| Kryterium | `build_webui` upstream | Vite w `przegladarka/webui`, wynik pakowany przez GRIT | Strony jako portal w `WebView` |
 |---|---|---|---|
 | Komponenty systemu projektowego | kopiowanie do drzewa przy każdej zmianie | import pakietów wprost | import pakietów wprost |
 | Kanał do przeglądarki | Mojo | `WebUIMessageHandler` | brak |
@@ -61,7 +61,7 @@ komponentów systemu projektowego (`@nexus/lit`, tokeny). Chromium buduje swoje 
 
 ## 3. Decyzja
 
-Wybrano wariant B.
+Wybrano wariant „Vite w `przegladarka/webui`, wynik pakowany przez GRIT”.
 
 1. `przegladarka/webui` jest projektem pnpm: strony Lit leżą w `src/pages/<strona>/`, Vite buduje każdą do
    `dist/<strona>/`, a wtyczka budowy zapisuje `dist/nexus_webui_resources.grd` z listą plików. `scripts/build.sh`

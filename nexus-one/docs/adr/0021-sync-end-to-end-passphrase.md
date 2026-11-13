@@ -21,7 +21,7 @@
 | **Odbiorcy** | deweloper · osoba odpowiedzialna za bezpieczeństwo |
 | **Przeznaczenie** | Ustala, że dane wrażliwe synchronizują się wyłącznie jako szyfrogram wyprowadzony z hasła synchronizacji, którego serwer nie zna. |
 | **Zakres** | porównanie trybów szyfrowania Nigori, zasady przyjmowania typów wrażliwych, obsługa odrzuceń, krok w przeglądarce |
-| **Poza zakresem** | protokół Sync — [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md); odzyskiwanie hasła przez zaufane urządzenia — kierunek rozwoju opisany w rozdz. 4 |
+| **Poza zakresem** | protokół Sync — [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md); odzyskiwanie hasła przez zaufane urządzenia — kierunek rozwoju opisany w rozdziale „Konsekwencje” |
 | **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
 | **Dokumenty powiązane** | [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md) · [Tokeny dostępu i sesje fasady konta](0015-auth-tokens.md) · [Nexus Sync](../../sync/docs/sync.md) |
 | **Źródła normatywne** | `sync/apps/api/src/sync/sync.service.ts` · `sync/apps/api/test/integration/sync.test.ts` · `sync/docs/sync.md` |
@@ -50,7 +50,7 @@ end-to-end. Klient nie zainicjalizuje Nigori bez kluczy keystore, dlatego serwer
 
 ## 2. Rozważane warianty
 
-| Kryterium | A. Keystore (domyślny Chromium) | B. Hasło synchronizacji (`CUSTOM_PASSPHRASE`) wymagane dla danych wrażliwych | C. Trusted vault (`TRUSTED_VAULT_PASSPHRASE`) |
+| Kryterium | Keystore (domyślny Chromium) | Hasło synchronizacji (`CUSTOM_PASSPHRASE`) wymagane dla danych wrażliwych | Trusted vault (`TRUSTED_VAULT_PASSPHRASE`) |
 |---|---|---|---|
 | Serwer może odszyfrować hasła | tak | nie (scrypt po stronie klienta, `nigori.cc`) | nie |
 | Zmiany w przeglądarce | brak | krok ustawienia hasła przy włączaniu Sync (istniejący interfejs Chromium) | serwer „security domain” i klient `components/trusted_vault` |
@@ -62,7 +62,7 @@ end-to-end. Klient nie zainicjalizuje Nigori bez kluczy keystore, dlatego serwer
 
 ## 3. Decyzja
 
-Wybrano wariant B.
+Wybrano wariant „Hasło synchronizacji (`CUSTOM_PASSPHRASE`) wymagane dla danych wrażliwych”.
 
 1. Serwer wydaje klucze keystore (wymóg protokołu), przechowuje je zaszyfrowane kluczem KEK
    ([Tokeny dostępu i sesje fasady konta](0015-auth-tokens.md)) i nie używa ich do odczytu danych.
@@ -74,7 +74,7 @@ Wybrano wariant B.
    wymaga jawnego wyczyszczenia danych Sync (`CLEAR_SERVER_DATA`).
 4. Przeglądarka przy włączaniu Sync kontem Nexus pokazuje krok ustawienia hasła synchronizacji
    (`SyncUserSettings::SetEncryptionPassphrase`) z informacją o braku możliwości odzyskania.
-5. Wariant C pozostaje kierunkiem rozwoju odzyskiwania hasła; wymaga osobnej decyzji, gdy powstanie usługa vault.
+5. Wariant „Trusted vault (`TRUSTED_VAULT_PASSPHRASE`)” pozostaje kierunkiem rozwoju odzyskiwania hasła; wymaga osobnej decyzji, gdy powstanie usługa vault.
 
 ---
 

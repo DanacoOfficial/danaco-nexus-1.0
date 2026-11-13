@@ -1,7 +1,8 @@
 import("//build/config/android/rules.gni")
 import("//third_party/jni_zero/jni_zero.gni")
 
-# Nexus account of the Android app (docs/android-plan.md, stage B): sign-in
+# Nexus account of the Android app (docs/android-plan.md, section "Usługi
+# Nexusa w aplikacji"): sign-in
 # through a Custom Tab, the account manager of Chromium's identity stack, the
 # Keystore and the clients of the Nexus API. Depends on nothing of
 # //chrome/android except the profile and sign-in libraries; linked into

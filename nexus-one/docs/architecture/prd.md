@@ -164,7 +164,7 @@ Chromium z motywem (pobrania, hasła, zakładki, rozszerzenia, historia), które
 
 ## 5. Zakres wersji 1.0 i poza nim
 
-W zakresie: wszystko z rozdz. 3 i 4. Poza zakresem wersji 1.0: iOS, własne listy Safe Browsing, własna wyszukiwarka, powiadomienia push (wymagają FCM), DRM do czasu uzyskania licencji
+W zakresie: wszystko z rozdziałów „Wymagania funkcjonalne” i „Wymagania niefunkcjonalne”. Poza zakresem wersji 1.0: iOS, własne listy Safe Browsing, własna wyszukiwarka, powiadomienia push (wymagają FCM), DRM do czasu uzyskania licencji
 ([Widevine i kodeki własnościowe wyłączone domyślnie](../adr/0014-proprietary-codecs-widevine.md)), dzienny limit czasu dziecka. Poza pierwszym wydaniem (ale w zakresie wersji 1.0): Linux, Windows ARM64 i macOS.
 
 ---

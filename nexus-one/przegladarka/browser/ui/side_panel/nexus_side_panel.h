@@ -15,8 +15,9 @@ namespace nexus {
 void RegisterNexusSidePanelEntries(BrowserWindowInterface* browser,
                                    SidePanelRegistry* registry);
 
-// Ctrl+Shift+. (PRD BR-03): hides the side panel when it is open, otherwise
-// shows the last panel of the window or the assistant.
+// Ctrl+Shift+. (PRD requirement "Sidebar with modules"): hides the side panel
+// when it is open, otherwise shows the last panel of the window or the
+// assistant.
 void ToggleNexusSidebar(BrowserWindowInterface* browser);
 
 }  // namespace nexus

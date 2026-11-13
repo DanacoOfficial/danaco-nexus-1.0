@@ -55,15 +55,15 @@ na zasadach Chromium (kod Chromium 154.0.8037.57):
 
 | Opcja | Opis | Ocena |
 |---|---|---|
-| 1. Brak kontroli czasu w wersji 1.0 | filtr stron, bezpieczne wyszukiwanie i blokada incognito; czas ogranicza system operacyjny (Czas przed ekranem, Family Safety, Family Link na Androidzie) | odrzucona: wymaganie zostałoby niespełnione |
-| 2. Okno godzin przez filtr nawigacji | rodzic ustawia dni i godziny, w których dziecko może otwierać strony; poza nimi filtr nawigacji w przeglądarce blokuje nawigację; nowy kod w przeglądarce i pole spoza zasad Chromium w kontrakcie `zasady-profilu`; czas według zegara komputera dziecka | wybrana |
-| 3. Dzienny limit czasu aktywności | przeglądarka liczy czas aktywnych kart i po limicie blokuje nawigację do północy; licznik w profilu, odporność na restart, suma z wielu urządzeń po stronie Nexusa | odrzucona na wersję 1.0 |
+| Brak kontroli czasu w wersji 1.0 | filtr stron, bezpieczne wyszukiwanie i blokada incognito; czas ogranicza system operacyjny (Czas przed ekranem, Family Safety, Family Link na Androidzie) | odrzucona: wymaganie zostałoby niespełnione |
+| Okno godzin przez filtr nawigacji | rodzic ustawia dni i godziny, w których dziecko może otwierać strony; poza nimi filtr nawigacji w przeglądarce blokuje nawigację; nowy kod w przeglądarce i pole spoza zasad Chromium w kontrakcie `zasady-profilu`; czas według zegara komputera dziecka | wybrana |
+| Dzienny limit czasu aktywności | przeglądarka liczy czas aktywnych kart i po limicie blokuje nawigację do północy; licznik w profilu, odporność na restart, suma z wielu urządzeń po stronie Nexusa | odrzucona na wersję 1.0 |
 
 ---
 
 ## 3. Decyzja (2026-10-12)
 
-Wybrano opcję 2.
+Wybrano opcję „Okno godzin przez filtr nawigacji”.
 
 | Obszar | Rozstrzygnięcie |
 |---|---|
@@ -72,7 +72,7 @@ Wybrano opcję 2.
 | Przechowywanie | `ProfilePolicyProvider` zapisuje godziny w pliku profilu razem z zasadami, więc działają od pierwszej nawigacji po starcie, także bez sieci |
 | Filtr | `NexusAccessWindowThrottle` (łatka `090-profiles.patch`, hak `CreateThrottlesForNavigation`) poza oknem anuluje nawigację głównej ramki i pokazuje `chrome://access-blocked/?next=<ms>` (`nexus://access-blocked`) z godziną najbliższego otwarcia; ramki wewnątrz strony są blokowane kodem `ERR_BLOCKED_BY_CLIENT` |
 | Wyjątki | strony Nexus (nowa karta, ustawienia, powitanie, strona blokady), `about:blank` i strony błędów przeglądarki |
-| Zegar i strefa | czas urządzenia dziecka; zmiana zegara lub strefy obchodzi limit, co jest ograniczeniem opcji 2; strona otwarta przed końcem okna zostaje otwarta, bo filtr decyduje o nawigacjach i nie zamyka kart |
+| Zegar i strefa | czas urządzenia dziecka; zmiana zegara lub strefy obchodzi limit, co jest ograniczeniem opcji „Okno godzin przez filtr nawigacji”; strona otwarta przed końcem okna zostaje otwarta, bo filtr decyduje o nawigacjach i nie zamyka kart |
 | Panel rodzica | po stronie Nexusa i Nexus Home zgodnie z dotychczasowym podziałem: ustawienia dziecka w Nexusie (`ZasadyDziecka`) i widok w panelu konta Home; umowa `rodzina-firma` musi dostać pole godzin |
 
 ---

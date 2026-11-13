@@ -3,7 +3,7 @@
 
 A cited path is a backticked token whose first segment is a top-level directory of chromium/src;
 workspace-relative paths are written with a leading "./" and are not checked.
-Exit code 1 lists missing paths (F1 gate).
+Exit code 1 lists missing paths (gate of Chromium source paths in the research documents).
 """
 import os, pathlib, re, sys
 

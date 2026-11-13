@@ -320,7 +320,7 @@ export function click(element: HTMLElement) {
   (inner ?? element).click();
 }
 
-/** Events of a Nexus run (contract §5): started, text deltas, then `end`. */
+/** Events of a Nexus run (contract section "Strumień zdarzeń zadania (SSE)"): started, text deltas, then `end`. */
 export function nexusEvents(
   text: string[],
   end: [string, unknown] = ['run.completed', { error: '' }],

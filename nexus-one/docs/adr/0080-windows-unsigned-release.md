@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Windows bez podpisu Authenticode do czasu certyfikatu |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Status decyzji** | Przyjęta (rozdz. 3.2a rejestru decyzji właściciela, pozycja 79: instalatory Windows wydawane bez podpisu Authenticode; podpis dodawany automatycznie po dostarczeniu certyfikatu); sposób oznaczenia metainstalatora wybrany przez wykonawcę, niesprawdzony budową |
+| **Status decyzji** | Przyjęta (rejestr decyzji właściciela, sekcja „Decyzje właściciela z 12.10.2026”, decyzja o instalatorach Windows: instalatory Windows wydawane bez podpisu Authenticode; podpis dodawany automatycznie po dostarczeniu certyfikatu); sposób oznaczenia metainstalatora wybrany przez wykonawcę, niesprawdzony budową |
 | **Odbiorcy** | wydawca przeglądarki · administrator serwera · użytkownik (SmartScreen) |
 | **Przeznaczenie** | Ustala, że instalatory Windows wychodzą bez podpisu Authenticode, jak dotąd, opisuje sposób oznaczenia metainstalatora bez prawdziwego certyfikatu i zachowanie skryptów pakowania i publikacji. |
 | **Zakres** | `package-windows.sh`, `publish-windows.sh`, oznaczenie `tag_exe`, ostrzeżenie w dzienniku, instrukcja użytkownika |
