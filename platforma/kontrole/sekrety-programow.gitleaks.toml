@@ -1,6 +1,6 @@
 # Skan sekretów katalogu programów (/danaco-nexus/danaco-programs) — platforma/kontrole/sekrety-programow.sh.
 #
-# Wyjątki to wyłącznie atrapy producentów, sprawdzone ręcznie przy przeglądzie Z16 (28.09.2026):
+# Wyjątki to wyłącznie atrapy producentów, sprawdzone ręcznie przy przeglądzie (zadanie „przegląd sekretów w katalogu programów bez wypisywania wartości”, 28.09.2026):
 # reguły skanerów z przykładowymi sekretami, przykładowe .env kopii szablonów i fikstury testów.
 # Wartość lokalna (wygenerowana na serwerze) nie trafia tutaj — zostaje zgłoszeniem, aż zniknie
 # z katalogu wzorcowego (zasada: w /danaco-nexus/danaco-programs nie ma żywych sekretów).

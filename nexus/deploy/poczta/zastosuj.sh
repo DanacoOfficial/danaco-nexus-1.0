@@ -364,7 +364,7 @@ if ((LOGOWANIE_HASLEM)); then
 		uwaga "hasło administratora nie działa — przeładowania wykona klucz API"
 	else
 		blad "konto administratora $LOGIN nie loguje się do $API — pierwszy raz: --recovery;" \
-			"po recovery sprawdź nasłuch management (127.0.0.1:8080) i logowanie Basic po HTTP (README, Do potwierdzenia pkt 11)"
+			"po recovery sprawdź nasłuch management (127.0.0.1:8080) i logowanie Basic po HTTP (README, sekcja „Do potwierdzenia na działającym serwerze”, pytanie o logowanie Basic na nasłuchu management)"
 	fi
 	if ((! RECOVERY)); then
 		plan_py renderuj "$PLAN" | cli_jako "$zalogowany" "$HASLO_ADMINA" apply --stdin
@@ -421,7 +421,7 @@ else
 		[[ " $stalwart_porty " != *" $port "* ]] || uwaga "Stalwart nadal słucha na $port (nowe nasłuchy: --restart)"
 	done
 fi
-krok "8. Stan obiektów domyślnych (snapshot bez sekretów; README: Do potwierdzenia, pkt 1)"
+krok "8. Stan obiektów domyślnych (snapshot bez sekretów; README: sekcja „Do potwierdzenia na działającym serwerze”, pytanie o obiekty domyślne)"
 if ((PLAN_Z_HASLAMI)) && [[ ! -s $KLUCZ_API ]]; then
 	cli_jako "$zalogowany" "$HASLO_ADMINA" snapshot --quiet MtaDeliverySchedule MtaTlsStrategy \
 		MtaConnectionStrategy MtaVirtualQueue MtaRoute NetworkListener 2>&1 | sed 's/^/   /' ||

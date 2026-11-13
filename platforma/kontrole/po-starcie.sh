@@ -63,7 +63,7 @@ przebieg() {
 		/usr/local/sbin/danaco-mail-cert --check >/dev/null 2>&1 || kod=$?
 		case $kod in
 			0) ;;
-			2) blad "poczta: zainstalowany danaco-mail-cert nie zna --check (deploy/poczta/instaluj.sh, Z77)" ;;
+			2) blad "poczta: zainstalowany danaco-mail-cert nie zna --check (deploy/poczta/instaluj.sh, zadanie „certyfikat poczty — zapasowy wystawca, timer dobowy i kontrola portów po każdej kopii”)" ;;
 			*) blad "poczta: danaco-mail-cert --check (porty 25/465/587/993 albo termin certyfikatu)" ;;
 		esac
 	fi

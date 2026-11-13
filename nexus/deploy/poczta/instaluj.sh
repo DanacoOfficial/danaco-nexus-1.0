@@ -254,7 +254,7 @@ fi
 
 # --- 2. Konto i katalogi poczty ---------------------------------------------------------------
 krok "2. Konto $KONTO i katalogi $POCZTA"
-getent passwd "$KONTO" >/dev/null || blad "brak konta $KONTO — zakłada je W1 (przygotowanie serwera)"
+getent passwd "$KONTO" >/dev/null || blad "brak konta $KONTO — zakłada je przygotowanie serwera"
 for k in "$POCZTA" "$POCZTA/data" "$POCZTA/logs"; do
 	if [[ -d $k && $(stat -c '%U:%a' "$k") == "$KONTO:700" ]]; then
 		continue
