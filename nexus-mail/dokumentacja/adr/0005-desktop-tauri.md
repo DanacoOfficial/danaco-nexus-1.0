@@ -23,7 +23,7 @@
 ## Decyzja
 
 Tauri 2. Ryzyko różnic renderowania HTML maili ogranicza to, że treść jest sanityzowana do
-podzbioru HTML/CSS (ADR-0020 w F7) i renderowana w sandboxowanym iframe z CSP — ten sam kod co web.
+podzbioru HTML/CSS (ADR-0020 w fazie webmaila) i renderowana w sandboxowanym iframe z CSP — ten sam kod co web.
 Testy E2E desktop: WebDriver (`tauri-driver` + `WebKitWebDriver`) pod `Xvfb`.
 
 ## Konsekwencje

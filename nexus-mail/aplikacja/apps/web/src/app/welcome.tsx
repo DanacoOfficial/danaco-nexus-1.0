@@ -2,7 +2,7 @@ import { Logo, type LogoMark } from '../components/brand-logo';
 
 /**
  * The page of a visitor who is not signed in: sign in with the Nexus account, or create one. Creating an account is
- * registering at Nexus Home (decisions 33 and 34); the account is also the mailbox, so nothing else is set up here.
+ * registering at Nexus Home (decisions of 12.10.2026 on the account starting at Nexus Home); the account is also the mailbox, so nothing else is set up here.
  */
 const TEXT = {
   pl: {
@@ -54,7 +54,7 @@ const WAITING = {
   },
 };
 
-/** The account has no mailbox yet: it is made together with the account, so the person only waits (decision 34). */
+/** The account has no mailbox yet: it is made together with the account, so the person only waits (decision of 12.10.2026 on the account starting at Nexus Home). */
 export function MailboxPending({ locale, mark }: { locale: 'pl' | 'en'; mark?: LogoMark }) {
   const text = WAITING[locale];
   return (

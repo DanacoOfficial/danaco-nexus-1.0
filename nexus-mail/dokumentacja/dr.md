@@ -41,7 +41,7 @@
 
 Production Nexus Mail nie ma kopii zapasowych ([ADR-0034](adr/0034-bez-helm-terraform-i-kopii.md)). Nie ma więc celu punktu odtworzenia ani celu czasu odtworzenia z kopii: po utracie
 danych production odtworzenie z kopii nie jest możliwe. Powrót do poprzedniej wersji aplikacji zapewnia punkt przywracania wydań (`cofnij.sh nexus-mail 1`), a nie dane.
-Dysk serwera nie jest szyfrowany ([ADR-0082](adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)).
+Dysk serwera nie jest szyfrowany ([ADR-0082](adr/0082-mail-encryption-at-person-request.md)).
 
 | Co | Zabezpieczenie | Czego nie chroni |
 |---|---|---|
@@ -72,7 +72,7 @@ Brak kopii oznacza przyjęcie ryzyka utraty poczty użytkowników po awarii dysk
 ## 4. Test stosu
 
 `infrastruktura/scripts/smoke.sh` sprawdza na izolowanym projekcie Compose wyłącznie start stosu do zdrowia; nie dotyczy production.
-Wynik z 30.09.2026: [start stosu](wydajnosc/start-stosu.md).
+Wynik z 30.09.2026: [start stosu](wydajnosc/stack-start.md).
 
 ---
 

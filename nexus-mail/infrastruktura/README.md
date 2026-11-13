@@ -50,7 +50,7 @@ Wdrożenie Nexus Mail na jednym hoście: Docker Compose (`compose/`), stos etap�
 Kto korzysta: administrator hosta, skrypty wydań (`wydania` w repozytorium platformy) i programiści stosu lokalnego.
 
 Nie ma i nie jest obiecywane: Helm i Terraform ([ADR-0034](../dokumentacja/adr/0034-bez-helm-terraform-i-kopii.md)), kopii zapasowych (decyzja właściciela z 11.10.2026),
-GitHub Actions ani CI zdalnego; wydania i kontrole wykonuje lokalna kontrola wydań (`deploy/wydania/aplikacja.sh`, [ADR-0038](../dokumentacja/adr/0038-kontrola-lokalna-zamiast-ci.md)).
+GitHub Actions ani CI zdalnego; wydania i kontrole wykonuje lokalna kontrola wydań (`deploy/wydania/aplikacja.sh`, [ADR-0038](../dokumentacja/adr/0038-local-check-instead-of-ci.md)).
 
 ---
 
@@ -133,9 +133,9 @@ Sekrety trafiają do usług wyłącznie jako pliki (`*_FILE`, `/run/secrets`); `
 | `compose.dev.yaml` | porty na 127.0.0.1 (tabela w `CLAUDE.md`), bez Caddy |
 | `compose.test.yaml` | bez portów i bez Caddy — test dymny obok innych usług hosta |
 | `compose.assistant.yaml` | asystent (wyłącznie asystent Nexusa, `NEXUS_API_URL`); ustawia `ASSISTANT_URL` webmaila |
-| `compose.host-assistant.yaml` | asystent w etapie na danaco-nexus ([ADR-0073](../dokumentacja/adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md)); włącza go `NEXUS_API_URL` w `<etap>.env` |
-| `compose.external-accounts.yaml` | konta zewnętrzne ([ADR-0070](../dokumentacja/adr/0070-konta-zewnetrzne-w-plaszczyznie-sterowania.md)): klucz nadrzędny i aplikacje OAuth; włącza je plik `connector_kek` w sekretach etapu |
-| `compose.push.yaml` | broker powiadomień push ([ADR-0074](../dokumentacja/adr/0074-broker-powiadomien-push.md)): ścieżki sekretów FCM i APNs; włączają ją pliki `fcm_service_account` i `apns_key` w sekretach etapu |
+| `compose.host-assistant.yaml` | asystent w etapie na danaco-nexus ([ADR-0073](../dokumentacja/adr/0073-assistant-only-through-nexus-assistant.md)); włącza go `NEXUS_API_URL` w `<etap>.env` |
+| `compose.external-accounts.yaml` | konta zewnętrzne ([ADR-0070](../dokumentacja/adr/0070-external-accounts-in-control-plane.md)): klucz nadrzędny i aplikacje OAuth; włącza je plik `connector_kek` w sekretach etapu |
+| `compose.push.yaml` | broker powiadomień push ([ADR-0074](../dokumentacja/adr/0074-push-notification-broker.md)): ścieżki sekretów FCM i APNs; włączają ją pliki `fcm_service_account` i `apns_key` w sekretach etapu |
 | `compose.observability.yaml` | Prometheus, blackbox, alerty, Loki, Alloy, Grafana (`grafana.<domena>` w Caddy) |
 | `compose.host.yaml` | wspólna część etapów na danaco-nexus: sekrety z `SECRETS_DIR`, dane w `DATA_DIR`, obrazy wydania |
 | `compose.host-mail.yaml` | production na danaco-nexus ([ADR-0032](../dokumentacja/adr/0032-jeden-adres-i-serwer-poczty-hosta.md)): bez Stalwarta, milteru i Caddy, usługi na 127.0.0.1, serwer poczty hosta `danaco-poczta` |
@@ -162,7 +162,7 @@ Alarmy o awariach trafiają na adres `support@danaco-nexus.pl`.
 
 ## 10. Obrazy przypięte do skrótu
 
-Każdy `FROM` w `Dockerfile` składników i każdy `image:` w plikach Compose ma skrót `@sha256:…` ([ADR-0092](../dokumentacja/adr/0092-haslo-valkey-i-obrazy-po-skrocie.md)). Aktualizacja: pobrać nowy obraz,
+Każdy `FROM` w `Dockerfile` składników i każdy `image:` w plikach Compose ma skrót `@sha256:…` ([ADR-0092](../dokumentacja/adr/0092-valkey-password-and-digest-pinned-images.md)). Aktualizacja: pobrać nowy obraz,
 odczytać jego skrót (`docker buildx imagetools inspect <obraz>:<tag>`), zmienić wiersz w jednym commicie z powodem zmiany; kontrola wydania budując obrazy sprawdza, że skróty są dostępne.
 
 ---

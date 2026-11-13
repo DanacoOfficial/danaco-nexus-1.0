@@ -50,7 +50,7 @@ wyłącznie przez API JMAP `x:*` i deklaratywny plan NDJSON (`stalwart-cli apply
 ## Konsekwencje
 
 - Jeden proces pocztowy: mniejsza powierzchnia konfiguracji, ale awaria procesu gasi wszystkie
-  protokoły — kompensuje to nadzór systemd/Kubernetes, kontrole zdrowia i plan DR (ADR-0016, F15).
+  protokoły — kompensuje to nadzór systemd/Kubernetes, kontrole zdrowia i plan DR (ADR-0016, faza infrastruktury).
 - Aktualizacje Stalwarta tylko świadomą decyzją po lekturze `UPGRADING` (konfiguracja zmienia się
-  między wydaniami pobocznymi); testy integracyjne F4 są kontrolą aktualizacji.
+  między wydaniami pobocznymi); testy integracyjne fazy serwera poczty są kontrolą aktualizacji.
 - Zależność od SEL w przyszłości (np. wielodzierżawność natywna) to decyzja zakupowa, nie techniczna.

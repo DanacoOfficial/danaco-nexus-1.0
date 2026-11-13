@@ -4,7 +4,7 @@ Status: przyjęta (2026-09-30); kopie zapasowe, Helm i Terraform nie obowiązuj�
 
 ## Kontekst
 
-Zlecenie (F15) wymaga uruchomienia całości jednym poleceniem, z sekretami poza obrazami i zmiennymi,
+Zlecenie (faza infrastruktury) wymaga uruchomienia całości jednym poleceniem, z sekretami poza obrazami i zmiennymi,
 kopią zapasową z testem odtworzenia i monitoringiem. Stalwart 0.16 trzyma konfigurację w bazie
 (RocksDB), a plan Nexusa nakładaliśmy dotąd przez API zarządzania uruchomionego serwera
 (`stalwart-plan` + `stalwart-cli apply`). Katalog OIDC jako domyślny wyłącza Basic administratora.

@@ -75,7 +75,7 @@ komunikat „Po terminie: 8 paź”) albo ikonę z nazwą.
 | Midnight | `#0B1230` | `#111A40` | `#E8ECFF` | `#2FB0AB` |
 
 Akcent pochodzi ze skali `teal`, wyprowadzonej z gradientu Głębia znaku Nexus Mail (zatwierdzony 12.10.2026);
-skalę i kontrasty opisuje [Księga znaku](ksiega-znaku.md), rozdz. 7.
+skalę i kontrasty opisuje [Księga znaku](ksiega-znaku.md), rozdział „Barwy”.
 
 ---
 

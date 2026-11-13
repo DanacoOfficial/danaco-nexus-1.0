@@ -1,4 +1,4 @@
-# Trafienia gitleaks ocenione 11.10.2026 (S3): żaden nie jest żywym sekretem; wartości nie są tu zapisywane.
+# Trafienia gitleaks ocenione 11.10.2026 (gałąź bezpieczeństwa serwera): żaden nie jest żywym sekretem; wartości nie są tu zapisywane.
 # - DECYZJE.md:3 i serwer/.../config.ts:70: długi tekst i napis schematu zod ("-----BEGIN PRIVATE KEY-----" jako warunek formatu).
 # - serwer/packages/dns-zone/src/dns-zone.test.ts: wartość próbna testu.
 # - konta/test/…: dane próbne usuniętego składnika (ADR-0031), tylko w historii.
@@ -35,7 +35,7 @@ serwer/apps/control-plane/src/config.ts:private-key:91
 # Trafienia gitleaks widoczne przy skanie z katalogu komponentu: `gitleaks git .` w kopii budowy czyta całą historię monorepo,
 # a nie tylko katalog nexus-mail. Poniższe odciski zostały ocenione w pliku .gitleaksignore korzenia repozytorium (komentarze
 # oceny przepisane bez zmian); żaden nie jest żywym sekretem, wartości nie są tu zapisywane.
-# P11.15 (S-12 A): trafienia gitleaks w historii siblingów scalonych do monorepo, ocenione 14.10.2026 jako fałszywe:
+# Wyjątki dla 5 trafień w historii siblingów (zadanie „.gitleaksignore — 5 trafień w historii siblingów ocenionych jako fałszywe”): trafienia gitleaks w historii siblingów scalonych do monorepo, ocenione 14.10.2026 jako fałszywe:
 # hasła fikcyjne w testach (2), e2e (1), tekst interfejsu z nagłówkiem PGP bez treści klucza (1), ścieżka katalogu w DECYZJE.md (1);
 # 0 dopasowań do plików /etc/danaco/secrets (grep -F, bez wypisywania wartości).
 62399dabc5175d91998d3f5f2b152957a6cf5441:backend/tests/test_administracja_kont.py:generic-api-key:94

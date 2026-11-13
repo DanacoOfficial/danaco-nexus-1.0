@@ -23,7 +23,7 @@
 | **Poza zakresem** | asystent Nexusa jako usługa — repozytorium Nexusa; połączenie i ochrona treści — [Dokumentacja asystenta](dokumentacja/README.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](../dokumentacja/README.md) |
 | **Dokumenty powiązane** | [Dokumentacja asystenta](dokumentacja/README.md) · [API](../dokumentacja/api.md) · [Architektura](../dokumentacja/architektura/README.md) |
-| **Źródła normatywne** | `apps/assistant/src` · `apps/assistant/openapi.json` · [ADR-0073](../dokumentacja/adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md) |
+| **Źródła normatywne** | `apps/assistant/src` · `apps/assistant/openapi.json` · [ADR-0073](../dokumentacja/adr/0073-assistant-only-through-nexus-assistant.md) |
 | **Zasada nadrzędna** | Gdy opis i kod różnią się, rozstrzyga kod, a opis poprawia się razem z nim. |
 
 ---
@@ -40,7 +40,7 @@
 
 ## 1. Przeznaczenie
 
-Usługa asystenta Nexus Mail. W interfejsie asystent nazywa się „Nexus”, w kodzie `assistant` ([ADR-0012](../dokumentacja/adr/0012-nazwa-asystenta.md), [ADR-0073](../dokumentacja/adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md)).
+Usługa asystenta Nexus Mail. W interfejsie asystent nazywa się „Nexus”, w kodzie `assistant` ([ADR-0012](../dokumentacja/adr/0012-assistant-name.md), [ADR-0073](../dokumentacja/adr/0073-assistant-only-through-nexus-assistant.md)).
 Wszystkie odpowiedzi pochodzą wyłącznie z asystenta Nexusa. Użytkownicy tego katalogu to zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 
 ---

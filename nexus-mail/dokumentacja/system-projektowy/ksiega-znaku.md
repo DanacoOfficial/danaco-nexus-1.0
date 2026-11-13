@@ -20,9 +20,9 @@
 | **Odbiorcy** | projektant, deweloper aplikacji web, desktop i mobile, osoba przygotowująca materiały z logo |
 | **Przeznaczenie** | Rozstrzyga ideę, konstrukcję, wersje, barwy, pole ochronne, rozmiary i zakazy użycia znaku Nexus Mail, na podstawie których powstają zasoby, interfejsy i materiały marki. |
 | **Zakres** | idea i rodzina Nexus, konstrukcja, pole ochronne, rozmiary minimalne, wersje i pliki, barwy i typografia, zakazy, zastosowania w produkcie, zakres wdrożenia w aplikacjach |
-| **Poza zakresem** | historia wyboru kierunków ([Kierunki znaku](znak-kierunki.md)), wykaz plików zasobów i ich ścieżki (`aplikacja/packages/brand/dokumentacja/zasoby.md`), ikony interfejsu ([Ikonografia](ikonografia.md)), wartości tokenów interfejsu ([Kolor, typografia i układ](kolor-typografia-uklad.md)) |
+| **Poza zakresem** | historia wyboru kierunków ([Kierunki znaku](znak-kierunki.md)), wykaz plików zasobów i ich ścieżki (`aplikacja/packages/brand/dokumentacja/zasoby.md`), ikony interfejsu ([Ikonografia](iconography.md)), wartości tokenów interfejsu ([Kolor, typografia i układ](kolor-typografia-uklad.md)) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
-| **Dokumenty powiązane** | [Plansze księgi znaku i portfolio](../marka/README.md) · [Kierunki znaku](znak-kierunki.md) · [Ikonografia](ikonografia.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Dostępność](dostepnosc.md) · [Pakiet brand](../../aplikacja/packages/brand/README.md) · [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) |
+| **Dokumenty powiązane** | [Plansze księgi znaku i portfolio](../marka/README.md) · [Kierunki znaku](znak-kierunki.md) · [Ikonografia](iconography.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Dostępność](dostepnosc.md) · [Pakiet brand](../../aplikacja/packages/brand/README.md) · [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/directions/wysylka-glebia.json` · `aplikacja/packages/brand/scripts/` · `repositories/danaco-nexus-1.0/nexus/marka/logo/LOGO_CONCEPTS.md` · `aplikacja/packages/design-system/tokens/` |
 | **Zasada nadrzędna** | Gdy opis w tej księdze i definicja `wysylka-glebia.json` różnią się, rozstrzyga definicja, a księga podlega poprawce. |
 
@@ -70,7 +70,7 @@ Kierunki odrzucone i zestawy z wcześniejszych rund opisuje [Kierunki znaku](zna
 
 Niezmienne we wszystkich znakach: kafel, grubość i zakończenia linii, rodzaj gradientu (liniowy 135°, cztery
 przystanki, blask), pole ochronne. Zmienne: barwy gradientu i forma pomysłu. Rozbiór reguł rodziny:
-`aplikacja/packages/brand/dokumentacja/kierunki-2026-10-m3/README.md`, rozdz. 2.
+`aplikacja/packages/brand/dokumentacja/kierunki-2026-10-m3/README.md`, rozdział o twardych regułach gramatyki rodziny.
 
 ---
 
@@ -213,7 +213,7 @@ Barwy stanów (błąd, sukces, ostrzeżenie) pozostają bez zmian.
 7. Gradientu znaku nie używa się jako koloru interfejsu: w interfejsie obowiązuje jeden akcent (`accent.fill`).
 8. Znaku Danaco Nexus ani Nexus One nie przenosi się na Nexus Mail i odwrotnie; rodzinę łączy gramatyka,
    nie kopiowanie.
-9. Znaku nie używa się poniżej rozmiarów minimalnych z rozdz. 5.
+9. Znaku nie używa się poniżej rozmiarów minimalnych z rozdziału „Rozmiary minimalne”.
 
 Przykłady: [Zakazane użycia](../marka/ksiega-znaku/07-zakazy.png).
 

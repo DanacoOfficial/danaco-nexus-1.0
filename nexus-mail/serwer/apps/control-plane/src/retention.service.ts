@@ -19,7 +19,7 @@ export interface RetentionRun {
 }
 
 /**
- * Organization mail retention (F13): messages older than the organization's retention period are
+ * Organization mail retention (administrator panel phase): messages older than the organization's retention period are
  * destroyed from the mailboxes of its domains, except mailboxes under legal hold.
  */
 @Injectable()

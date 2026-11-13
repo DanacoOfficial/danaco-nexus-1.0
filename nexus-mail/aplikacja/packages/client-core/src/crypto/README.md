@@ -2,7 +2,7 @@
 
 ## Cel
 
-Szyfrowanie i podpisywanie wiadomości po stronie klienta, na życzenie osoby (decyzja 54, ADR-0082): OpenPGP i S/MIME, klucze własne i rozmówców, ochrona klucza prywatnego na urządzeniu, wyszukiwanie w odszyfrowanych wiadomościach. Klucz prywatny nie opuszcza urządzenia (ADR-0096, ADR-0097, ADR-0098).
+Szyfrowanie i podpisywanie wiadomości po stronie klienta, na życzenie osoby (decyzja właściciela z 12.10.2026 o szyfrowaniu poczty na życzenie osoby, ADR-0082): OpenPGP i S/MIME, klucze własne i rozmówców, ochrona klucza prywatnego na urządzeniu, wyszukiwanie w odszyfrowanych wiadomościach. Klucz prywatny nie opuszcza urządzenia (ADR-0096, ADR-0097, ADR-0098).
 
 ## Kto korzysta
 

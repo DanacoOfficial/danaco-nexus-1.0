@@ -20,7 +20,7 @@
 | **Odbiorcy** | deweloper · projektant |
 | **Przeznaczenie** | Opisuje zasady interfejsu i kluczowe ścieżki użytkownika w webmailu, aplikacji desktopowej i aplikacji mobilnej; na tej podstawie powstają i są sprawdzane ekrany oraz scenariusze testów. |
 | **Zakres** | zasady UX, rejestracja i konto, ścieżki użytkownika, układ webmaila, ustawienia, skróty klawiszowe, stany i komunikaty, dostępność |
-| **Poza zakresem** | tokeny i komponenty wizualne ([design-system](../aplikacja/packages/design-system/)), decyzje o znaku ([ADR-0089](adr/0089-znak-nexus-mail-wybor.md)), ekrany Account Center i portalu administratora poza ścieżkami z rozdziału 3 |
+| **Poza zakresem** | tokeny i komponenty wizualne ([design-system](../aplikacja/packages/design-system/)), decyzje o znaku ([ADR-0089](adr/0089-znak-nexus-mail-wybor.md)), ekrany Account Center i portalu administratora poza ścieżkami z rozdziału „Kluczowe ścieżki” |
 | **Dokument nadrzędny** | [Wymagania produktu](prd.md) |
 | **Dokumenty powiązane** | [Testy end-to-end](testy-e2e.md) · [Rejestr decyzji architektonicznych](adr/README.md) |
 | **Źródła normatywne** | kod w `aplikacja/apps/web`, `aplikacja/apps/desktop`, `aplikacja/apps/mobile` i `aplikacja/packages/client-core`; decyzje właściciela o asystencie Nexus, planach w Nexus Home, koncie zaczynającym się w Home, rejestracji z aplikacji, poczcie bez limitów, znaku Nexus Mail i szyfrowaniu na życzenie |
@@ -80,7 +80,7 @@ Poczta nie ma limitów wysyłania ani odbioru listów ani limitów korzystania z
 
 | Ścieżka | Kroki | Test |
 |---|---|---|
-| Rejestracja → pierwsza wiadomość | web, desktop i mobile: „Utwórz konto Nexus” na ekranie startowym → rejestracja w Nexus Home (konto, zabezpieczenie przed automatami, weryfikacja adresu, wybór planu oraz akceptacja regulaminu i umów powierzenia przetwarzania danych należą do Home, a ekran startowy aplikacji tylko o tym informuje; konto ma adres `…@nexus.mail.pl`, który jest też skrzynką) → powrót do aplikacji i zalogowanie na nowe konto bez drugiego logowania → wysyłka (rozdz. 2.1, ADR-0108) | scenariusz rejestracji z webmaila (`rejestracja-home.spec.ts`), WebdriverIO `rejestracja.e2e.ts` (desktop), Maestro `rejestracja.yaml` (mobile) |
+| Rejestracja → pierwsza wiadomość | web, desktop i mobile: „Utwórz konto Nexus” na ekranie startowym → rejestracja w Nexus Home (konto, zabezpieczenie przed automatami, weryfikacja adresu, wybór planu oraz akceptacja regulaminu i umów powierzenia przetwarzania danych należą do Home, a ekran startowy aplikacji tylko o tym informuje; konto ma adres `…@nexus.mail.pl`, który jest też skrzynką) → powrót do aplikacji i zalogowanie na nowe konto bez drugiego logowania → wysyłka (podrozdział „Rejestracja z aplikacji”, ADR-0108) | scenariusz rejestracji z webmaila (`rejestracja-home.spec.ts`), WebdriverIO `rejestracja.e2e.ts` (desktop), Maestro `rejestracja.yaml` (mobile) |
 | Skrzynka w Account Center | adres skrzynki, zajęte miejsce (bez limitu — rozmiar wynika z planu konta, ADR-0107) i „Przejdź do poczty” → aliasy → grupy → domeny własne z kreatorem DNS → odnośnik do ustawień konta Home | testy komponentów |
 | Codzienna praca z pocztą | lista wątków → czytnik → odpowiedź z cofnięciem (`HOLDUNTIL`) → archiwizacja; wyszukiwanie z operatorami (`from:`, `has:attachment`, `newer_than:`) | E2E webmail klasy Outlook (7 scenariuszy) |
 | Reguły | Ustawienia lub panel „Reguły”: warunki (wszystkie albo dowolny), wyjątki, akcje, kolejność, okno dat, próba na przykładowej wiadomości → skrypt Sieve na serwerze (ADR-0053) | E2E Sieve |
@@ -157,10 +157,10 @@ Błędy API pokazują tytuł z RFC 9457, nigdy treści technicznych.
 
 ## 8. Kryteria odbioru
 
-- Każda ścieżka z rozdziału 3 ma w kolumnie „Test” scenariusz albo rodzaj testu, który ją sprawdza ([testy-e2e.md](testy-e2e.md)).
+- Każda ścieżka z rozdziału „Kluczowe ścieżki” ma w kolumnie „Test” scenariusz albo rodzaj testu, który ją sprawdza ([testy-e2e.md](testy-e2e.md)).
 - „Utwórz konto Nexus” jest na ekranie startowym webmaila, desktopu i aplikacji mobilnej i prowadzi do rejestracji w Nexus Home; żaden klient nie ma własnej ścieżki zakładania skrzynki.
 - W klientach nie ma komunikatów, liczników ani blokad limitu wysyłania, odbioru ani przydziału zależnych od planu.
-- Każdy widok ma stany z rozdziału 6, a okna i listy spełniają wymogi z rozdziału 7.
+- Każdy widok ma stany z rozdziału „Stany i komunikaty”, a okna i listy spełniają wymogi z rozdziału „Dostępność”.
 
 ---
 

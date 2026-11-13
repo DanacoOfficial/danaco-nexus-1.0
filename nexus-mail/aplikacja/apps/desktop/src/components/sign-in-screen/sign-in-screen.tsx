@@ -8,7 +8,7 @@ export interface SignInScreenProps {
   waiting: boolean;
   failure: unknown;
   onSignIn: () => void;
-  /** Creating an account is registering at Nexus Home (decision 34); the app then signs in with it. */
+  /** Creating an account is registering at Nexus Home (decision of 12.10.2026 on the account starting at Nexus Home); the app then signs in with it. */
   onRegister: () => void;
   onCancel: () => void;
 }

@@ -25,9 +25,9 @@ Webmail (Next.js, port 13100): poczta, kalendarz, zadania, kontakty, notatki, us
 ## Wejście, rejestracja i skrzynka
 
 - Niezalogowana osoba widzi stronę powitalną z dwoma przyciskami: „Zaloguj się kontem Nexus” (`/auth/login`) i „Utwórz konto Nexus” (`/auth/register`).
-- `/auth/register` rozpoczyna zwykłe logowanie OIDC, ale przekierowuje na stronę rejestracji Nexus Home (`/zaloz-konto?next=<żądanie logowania>`). Po rejestracji Home odsyła do żądania logowania, więc webmail loguje na nowe konto bez drugiego logowania (decyzje 33 i 34, ADR-0108).
+- `/auth/register` rozpoczyna zwykłe logowanie OIDC, ale przekierowuje na stronę rejestracji Nexus Home (`/zaloz-konto?next=<żądanie logowania>`). Po rejestracji Home odsyła do żądania logowania, więc webmail loguje na nowe konto bez drugiego logowania (decyzje właściciela z 12.10.2026 o koncie zaczynającym się w Nexus Home, ADR-0108).
 - Webmail nie zakłada skrzynek. Adres konta `…@nexus.mail.pl` jest jednocześnie skrzynką, którą zakłada Home. Gdy skrzynka konta jeszcze powstaje, webmail pokazuje ekran „Przygotowujemy Twoją skrzynkę” z przyciskiem „Odśwież”.
-- Poczta nie ma limitów wysyłania, odbioru ani zajętego miejsca widocznych w aplikacji (decyzja 37, ADR-0109). Zostają ograniczenie tempa żądań serwera aplikacji (ADR-0081) i największy rozmiar przesyłanego pliku.
+- Poczta nie ma limitów wysyłania, odbioru ani zajętego miejsca widocznych w aplikacji (decyzja właściciela z 12.10.2026 o poczcie bez limitów, ADR-0109). Zostają ograniczenie tempa żądań serwera aplikacji (ADR-0081) i największy rozmiar przesyłanego pliku.
 
 ## Znak
 

@@ -15,7 +15,7 @@ import {
 } from './support/stack.js';
 
 /**
- * Gate of F9 for accounts at other providers: the IMAP/SMTP adapter against the reference mail server (the
+ * Gate of the multi-account phase for accounts at other providers: the IMAP/SMTP adapter against the reference mail server (the
  * local Stalwart stack) — folders, message list and body, actions, sending with a copy in Sent.
  */
 

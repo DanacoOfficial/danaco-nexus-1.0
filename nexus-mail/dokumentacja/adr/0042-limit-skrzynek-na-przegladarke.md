@@ -7,7 +7,7 @@
 ## Kontekst
 
 Samoobsługowe zakładanie skrzynek (ADR-0022) było ograniczone na adres sieciowy (10 na dobę) i na sesję logowania (3 na dobę). Sesja powstaje
-od nowa przy każdym logowaniu, więc ta sama przeglądarka, logując się kolejnymi kontami Nexus Home, omijała limit sesji. Zlecenie (F6) wymaga limitu
+od nowa przy każdym logowaniu, więc ta sama przeglądarka, logując się kolejnymi kontami Nexus Home, omijała limit sesji. Zlecenie (faza Account Center) wymaga limitu
 „na urządzenie”.
 
 ## Rozważone warianty

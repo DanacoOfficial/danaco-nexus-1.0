@@ -46,9 +46,9 @@ Wpis znika po wykonaniu, razem z odwołaniem w dokumentacji.
 
 | Blokada | Co wstrzymuje | Kto rozstrzyga | Gdzie opisane |
 |---|---|---|---|
-| Pakiet `clamav-milter` poza listą straży pakietów | antywirus poczty (EICAR) na hoście danaco-nexus | właściciel serwera (`sudo danaco-zatwierdz-pakiet clamav-milter`) | `infrastruktura/deploy/stos/README.md`, krok 1 |
+| Pakiet `clamav-milter` poza listą straży pakietów | antywirus poczty (EICAR) na hoście danaco-nexus | właściciel serwera (`sudo danaco-zatwierdz-pakiet clamav-milter`) | `infrastruktura/deploy/stos/README.md`, krok „Decyzje przed pracą” |
 | Porty 143, 995 i 4190 w zaporze (`ufw`) | IMAP 143, POP3S, ManageSieve po zastosowaniu planu | administrator hosta | `nexus/deploy/poczta/README.md` |
-| Hasła aplikacji kont systemowych (`noreply@` i inne) | przełączenie katalogu tokenów poczty jako domyślnego | administrator hosta | ADR-0032, `stos/README.md`, krok 5 |
+| Hasła aplikacji kont systemowych (`noreply@` i inne) | przełączenie katalogu tokenów poczty jako domyślnego | administrator hosta | ADR-0032, `stos/README.md`, krok „Hasła aplikacji kont systemowych” |
 | Wpisy klientów `nexus-mail-*` i klucz aplikacji w Nexus Home produkcji | logowanie do poczty na produkcji | administrator Home | `stos/README.md`, „Wpisy w Nexus Home” |
 | `backchannel_logout_uri` klientów w Home (nadawca wylogowania) | natychmiastowe unieważnienie sesji poczty | administrator Home | ADR-0040 |
 | Rekordy DNS: host, domeny, `_report._dmarc` dla domen klientów, PTR | dostarczalność i raporty DMARC | administrator DNS (`platforma/domeny/ustaw-dns.py`) | `dokumentacja/deployment.md` |

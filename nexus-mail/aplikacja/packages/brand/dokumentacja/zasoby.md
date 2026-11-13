@@ -22,7 +22,7 @@
 | **Zakres** | grupy zasobów w `dist/<id>/`, ich cele w repozytorium, pobieranie zasobów przez aplikacje web, zasady generowania |
 | **Poza zakresem** | wybór znaku ([Kierunki znaku](../../../../dokumentacja/system-projektowy/znak-kierunki.md)), reguły użycia znaku ([Księga znaku](../../../../dokumentacja/system-projektowy/ksiega-znaku.md)), polecenia generatora ([Pakiet brand](../README.md)) |
 | **Dokument nadrzędny** | [Pakiet brand](../README.md) |
-| **Dokumenty powiązane** | [Pakiet brand](../README.md) · [Pięć kierunków do wyboru](kierunki-2026-10/README.md) · [Ikonografia](../../../../dokumentacja/system-projektowy/ikonografia.md) · [Zasoby znaku w aplikacjach web](../../../../dokumentacja/adr/0091-zasoby-znaku-w-aplikacjach-web.md) |
+| **Dokumenty powiązane** | [Pakiet brand](../README.md) · [Pięć kierunków do wyboru](kierunki-2026-10/README.md) · [Ikonografia](../../../../dokumentacja/system-projektowy/iconography.md) · [Zasoby znaku w aplikacjach web](../../../../dokumentacja/adr/0091-brand-assets-in-web-apps.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-assets.py` · `aplikacja/packages/brand/scripts/sync-web.mjs` |
 | **Zasada nadrzędna** | Gdy wykaz i wyjście generatora różnią się, obowiązuje `dist/<id>/index.json`. |
 
@@ -84,9 +84,9 @@ pokazują wtedy logo ani ikon.
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Generator tworzy wszystkie grupy z rozdz. 1 | `pnpm --filter @nexus-mail/brand build` i porównanie `dist/<id>/` z tabelą |
+| Generator tworzy wszystkie grupy z rozdziału „Wykaz zasobów” | `pnpm --filter @nexus-mail/brand build` i porównanie `dist/<id>/` z tabelą |
 | `index.json` zawiera rozmiar i SHA-256 każdego pliku | otwarcie `dist/<id>/index.json` |
-| Account Center i panel administratora pobierają pliki z rozdz. 2 | `pnpm sync-brand` i obecność plików w `public/icons/` oraz `public/brand/` |
+| Account Center i panel administratora pobierają pliki z rozdziału „Pobieranie przez aplikacje web” | `pnpm sync-brand` i obecność plików w `public/icons/` oraz `public/brand/` |
 | `bimi.svg` nie zawiera masek | komunikat generatora |
 
 ---

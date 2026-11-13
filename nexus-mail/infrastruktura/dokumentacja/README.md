@@ -22,7 +22,7 @@ Odesłania:
 | Runbook operacyjny | [Runbook operacyjny](../../dokumentacja/operations.md) |
 | Powrót wersji i skutki braku kopii | [Powrót wersji i skutki braku kopii](../../dokumentacja/dr.md) |
 | Decyzja o wdrożeniu | [ADR-0026](../../dokumentacja/adr/0026-wdrozenie-compose.md) |
-| Start stosu do zdrowia | [Start stosu](../../dokumentacja/wydajnosc/start-stosu.md), `scripts/smoke.sh` |
+| Start stosu do zdrowia | [Start stosu](../../dokumentacja/wydajnosc/stack-start.md), `scripts/smoke.sh` |
 | Pomiary wydajności | [Raport wydajności](../../dokumentacja/wydajnosc/README.md), `perf/` |
 
 ## Sprzątanie

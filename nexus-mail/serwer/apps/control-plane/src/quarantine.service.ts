@@ -22,7 +22,7 @@ export interface QuarantineListing {
 }
 
 /**
- * Quarantine of an organization (F13, ADR-0029): spam lands in the Junk folder of each mailbox; an
+ * Quarantine of an organization (administrator panel phase, ADR-0029): spam lands in the Junk folder of each mailbox; an
  * administrator sees only its headers and either releases a message into the Inbox or deletes it.
  */
 @Injectable()

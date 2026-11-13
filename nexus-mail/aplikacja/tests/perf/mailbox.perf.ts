@@ -36,7 +36,7 @@ const quantile = (values: number[], q: number) => {
 };
 
 /**
- * F15 measurement: a mailbox with MESSAGES messages delivered over SMTP, then RUNS repetitions of
+ * Infrastructure phase measurement: a mailbox with MESSAGES messages delivered over SMTP, then RUNS repetitions of
  * the first page of the list (query + get of 50 messages, as the webmail opens a folder), the same
  * with threads collapsed, and a full-text search. Median and p95 are written to OUTPUT.
  */

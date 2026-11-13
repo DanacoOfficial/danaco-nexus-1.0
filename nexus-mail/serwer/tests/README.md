@@ -3,7 +3,7 @@
 ## Cel
 
 Testy integracyjne serwera poczty na stosie lokalnym (`../scripts/dev-stack.sh up`, `pnpm test:integration`, `../scripts/dev-stack.sh down`). Środowisko uruchomienia na danaco-nexus
-(przyczyna dawnej porażki dodatku SWC i kolejność przebiegu): [Instalacja od zera](../../dokumentacja/instalacja-od-zera.md), rozdział 4.
+(przyczyna dawnej porażki dodatku SWC i kolejność przebiegu): [Instalacja od zera](../../dokumentacja/instalacja-od-zera.md), rozdział „Testy serwera, asystenta i administracji na danaco-nexus”.
 
 ## Kto korzysta
 

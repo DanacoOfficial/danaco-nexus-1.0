@@ -26,7 +26,7 @@ export interface CreateSharedMailboxInput {
 }
 
 /**
- * Shared mailboxes of an organization (F13, ADR-0030): an administrator creates one in a verified
+ * Shared mailboxes of an organization (administrator panel phase, ADR-0030): an administrator creates one in a verified
  * domain of the organization and gives the organization's users read, or read and send, access to
  * it. Access is folder sharing on the mail server; the grants are kept here to list them.
  */

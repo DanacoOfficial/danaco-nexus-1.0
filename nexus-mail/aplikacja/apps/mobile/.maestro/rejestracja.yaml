@@ -1,4 +1,4 @@
-# Registration from the app (decisions 33 and 34, ADR-0108): "Utwórz konto Nexus" opens the registration page of Nexus Home in
+# Registration from the app (decisions of 12.10.2026 on the account starting at Nexus Home, ADR-0108): "Utwórz konto Nexus" opens the registration page of Nexus Home in
 # the system browser, Home makes the account (its address is also the mailbox), returns to the sign-in request and the app signs
 # in to the new account without a second login. Needs the development stack (tests/e2e/stack.sh up) and NEXUS_E2E_PASSWORD
 # (maestro test -e NEXUS_E2E_PASSWORD=… .maestro/rejestracja.yaml); the name of the address is made fresh on every run.

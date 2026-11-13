@@ -1,4 +1,4 @@
-# Znak Nexus Mail: cztery warianty litery m (runda 3, 2026-10)
+# Znak Nexus Mail: cztery warianty litery m (pierwszy zestaw litery m, 2026-10)
 
 Stan: **odrzucony przez właściciela (zestaw historyczny)**; zatwierdzono później kierunek „Wysyłka” w palecie „Głębia” (`directions/wysylka-glebia.json`). Poniższy opis zostaje jako historia wyboru. Pierwotny stan: propozycja; wybór należał do właściciela (12.10.2026). Obecny znak (dwa łuki Nexusa złączone w m, ADR-0013) pozostaje do przerobienia.
 
@@ -16,7 +16,7 @@ Z tego wynikają trzy wymagania, według których oceniono każdy wariant: (1) l
 
 ## Gramatyka rodziny, z której wyszły warianty
 
-Wypisana ze znaków Danaco Nexus (`repositories/danaco-nexus-1.0/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdz. 4 do 8) i Nexus One (ADR-0042, ADR-0046; `reference/nexus-one.json`), przed pierwszym szkicem.
+Wypisana ze znaków Danaco Nexus (`repositories/danaco-nexus-1.0/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdziały od „Geometria sygnetu” do „Wersje barwne i ich zastosowania”) i Nexus One (ADR-0042, ADR-0046; `reference/nexus-one.json`), przed pierwszym szkicem.
 
 | Klasa | Cecha | Warianty |
 |---|---|---|
@@ -73,9 +73,9 @@ Litera m ma trzy nogi, więc przy grubości 12 j. znak zajmuje 62 do 64 j. szero
 | 2 Jedna linia | z ubytkami (0,66) | czytelny (0,83) | tak | 5,0:1 |
 | 3 Zawias | z ubytkami (0,67) | czytelny (0,84) | tak | 3,2:1 |
 | 4 Przegródka | z ubytkami (0,64) | czytelny (0,81) | tak, szczeliny i punkt wycięte | 3,2:1 |
-| (dla porównania) Adres z rundy 2026-10 | z ubytkami (0,69) | | | |
+| (dla porównania) Adres z zestawu kierunków 2026-10 | z ubytkami (0,69) | | | |
 
-Pomiar arkusza dotyczy pliku `znak-jasny.svg` w 16 i 32 px; w ikonach 16 i 24 px używany jest osobny rysunek (`glyphSmall`), co dotyczy wariantu 1. Gradienty Aurora (najsłabszy przystanek 2,3:1) i Laguna (1,8:1) mają słabszy kontrast bieli niż każdy z czterech nowych (najsłabszy 3,2:1).
+Pomiar arkusza dotyczy pliku `znak-jasny.svg` w 16 i 32 px; w ikonach 16 i 24 px używany jest osobny rysunek (`glyphSmall`), co dotyczy wariantu „Rodzic i dziecko”. Gradienty Aurora (najsłabszy przystanek 2,3:1) i Laguna (1,8:1) mają słabszy kontrast bieli niż każdy z czterech nowych (najsłabszy 3,2:1).
 
 **Odczyt bez nazwy** to odczyt agenta z planszy, nie badanie na ludziach: wszystkie cztery czytają się jako litera m; Rodzic i dziecko bywa czytany jak „m z oczkiem”, Zawias jak „m z guzkiem”, Przegródka jak „m z kropką” lub grzyb. Prawdziwy test rozpoznania wymaga pytania osób niezwiązanych z projektem.
 
@@ -96,7 +96,7 @@ Pomiar arkusza dotyczy pliku `znak-jasny.svg` w 16 i 32 px; w ikonach 16 i 24 px
 
 1. Który wariant (lub żaden; wtedy następna runda z wytycznymi).
 2. Zgoda na gradient własny wybranego wariantu (wspólny przystanek z rodziną jest opcjonalny: Lak i Jagoda kończą się fioletem Nexus One, Szałwia i Stal nie).
-3. Dla wariantu 4: zgoda na odstępstwo od budżetu rodziny (bryła zamiast linii).
+3. Dla wariantu „Przegródka”: zgoda na odstępstwo od budżetu rodziny (bryła zamiast linii).
 4. Po wyborze: wdrożenie do aplikacji i księga znaku (pole ochronne, rozmiary minimalne, zakazy). Do tego czasu `directions/aktywny.txt` zostaje bez zmian.
 
 ## Zawartość

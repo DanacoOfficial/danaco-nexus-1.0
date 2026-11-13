@@ -22,7 +22,7 @@
 | **Zakres** | wyniki pomiarów SMTP, stron web, skrzynki i startu stosu, metoda, procedura |
 | **Poza zakresem** | pomiary na urządzeniach docelowych (RAM desktopu, zimny start telefonu) — wymagają urządzeń; szczegóły pomiarów — dokumenty w tym katalogu |
 | **Dokument nadrzędny** | [Spis dokumentacji](../README.md) |
-| **Dokumenty powiązane** | [SMTP](smtp.md) · [Strony web](web.md) · [Skrzynka](skrzynka.md) · [Start stosu](start-stosu.md) · [Wymagania produktowe](../prd.md) |
+| **Dokumenty powiązane** | [SMTP](smtp.md) · [Strony web](web.md) · [Skrzynka](skrzynka.md) · [Start stosu](stack-start.md) · [Wymagania produktowe](../prd.md) |
 | **Źródła normatywne** | `infrastruktura/perf` · `aplikacja/tests/perf` · surowe dane poza repozytorium |
 | **Zasada nadrzędna** | Wynik z mniejszą liczbą powtórzeń niż 10 nie trafia do tabeli. |
 
@@ -49,7 +49,7 @@ Szczegóły i surowe dane są w dokumentach poszczególnych pomiarów.
 | Doręczenie do otwartej skrzynki przez push JMAP | 0,3 do 0,45 s (próg testu 2 s) | — | `aplikacja/tests/e2e/latency.spec.ts` |
 | Strony logowania webmaila, Account Center i portalu (20 użytkowników wirtualnych) | 18,0 ms; 3622 żądań na sekundę, 0 błędów | 34,9 ms | [strony web](web.md) |
 | Dokument wykrywania i klucze JWKS OIDC | 0,29 ms | 0,95 ms | [strony web](web.md) |
-| Start stosu Compose do zdrowia (10 usług, stan z 30.09 sprzed ADR-0031) | 40 s | — | [start stosu](start-stosu.md) |
+| Start stosu Compose do zdrowia (10 usług, stan z 30.09 sprzed ADR-0031) | 40 s | — | [start stosu](stack-start.md) |
 | Skrzynka 10 000 wiadomości: lista, wątki, wyszukiwanie | 13,4 ms, 13,8 ms, 16,8 ms | 22,0 ms, 17,1 ms, 26,5 ms | [skrzynka](skrzynka.md) |
 
 ---
