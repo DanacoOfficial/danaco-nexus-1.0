@@ -7,7 +7,7 @@ a na GitHubie są zwykłymi katalogami monorepo `danaco-nexus-1.0` (`nexus-home/
 To narzędzie przenosi drzewo gałęzi `main` repozytorium wewnętrznego do katalogu komponentu w monorepo —
 jednokierunkowo (repozytorium wewnętrzne → monorepo) — i pilnuje, żeby oba nie rozjechały się.
 
-Decyzja układu (G10, 14.10.2026):
+Układ:
 
 | Punkt | Rozstrzygnięcie |
 |---|---|
@@ -21,7 +21,7 @@ Decyzja układu (G10, 14.10.2026):
 
 ## Kto korzysta
 
-Konto `admin` i sesje Code CLI pracujące nad komponentami (eksport po zmianach), skrypty wydań
+Konto `danaco-official` i sesje Code CLI pracujące nad komponentami (eksport po zmianach), skrypty wydań
 (`wydania/kopia-budowy.sh` wywołuje `sprawdz --rewizja`), hak `pre-commit` monorepo, hak `post-commit`
 repozytoriów wewnętrznych.
 
@@ -29,13 +29,13 @@ repozytoriów wewnętrznych.
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | ten opis i decyzja układu | admin | tak |
-| `sync-wewnetrzne` | polecenia `lista`, `sprawdz`, `eksportuj`, `zainstaluj-haki` (instaluje haki `pre-commit` i `pre-push` monorepo oraz `post-commit` repozytoriów wewnętrznych; opis: `sync-wewnetrzne --help`) | admin | tak |
-| `komponenty.tsv` | komponenty: katalog w monorepo, repozytorium wewnętrzne (ścieżka w drzewie głównym), gałąź | admin | tak |
-| `hak-pre-commit-monorepo` | wzór haka `pre-commit` monorepo (instaluje `zainstaluj-haki` do wspólnego `.git/hooks`) | admin | tak |
-| `../git-hooks/pre-push` | hak `pre-push` monorepo: ochrona `main`, gitleaks, `ruff check .` (instaluje go `zainstaluj-haki` do wspólnego `.git/hooks`; plik leży w `tools/git-hooks/`) | admin | tak |
-| `hak-post-commit-wewnetrzne` | wzór haka `post-commit` repozytoriów wewnętrznych (przypomnienie o eksporcie) | admin | tak |
-| `testy/` | testy na monorepo próbnym w katalogu tymczasowym (pytest) | admin | tak |
+| `README.md` | ten opis i układ | danaco-official | tak |
+| `sync-wewnetrzne` | polecenia `lista`, `sprawdz`, `eksportuj`, `zainstaluj-haki` (instaluje haki `pre-commit` i `pre-push` monorepo oraz `post-commit` repozytoriów wewnętrznych; opis: `sync-wewnetrzne --help`) | danaco-official | tak |
+| `komponenty.tsv` | komponenty: katalog w monorepo, repozytorium wewnętrzne (ścieżka w drzewie głównym), gałąź | danaco-official | tak |
+| `hak-pre-commit-monorepo` | wzór haka `pre-commit` monorepo (instaluje `zainstaluj-haki` do wspólnego `.git/hooks`) | danaco-official | tak |
+| `../git-hooks/pre-push` | hak `pre-push` monorepo: ochrona `main`, gitleaks, `ruff check .` (instaluje go `zainstaluj-haki` do wspólnego `.git/hooks`; plik leży w `tools/git-hooks/`) | danaco-official | tak |
+| `hak-post-commit-wewnetrzne` | wzór haka `post-commit` repozytoriów wewnętrznych (przypomnienie o eksporcie) | danaco-official | tak |
+| `testy/` | testy na monorepo próbnym w katalogu tymczasowym (pytest) | danaco-official | tak |
 
 ## Sprzątanie
 

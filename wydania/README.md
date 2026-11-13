@@ -9,7 +9,7 @@ a jej ustawienia leżą w `<aplikacja>.conf`.
 
 ## Kto korzysta
 
-Operator wydań (konto `admin`, promocje przez `sudo`) i sesje Claude prowadzące wydania.
+Operator wydań (konto `danaco-official`, promocje przez `sudo`) i sesje Danaco Code CLI prowadzące wydania.
 Jednostki systemd aplikacji czytają dowiązania `environments/production/<aplikacja>/current`
 i `environments/staging/<aplikacja>/current`.
 
