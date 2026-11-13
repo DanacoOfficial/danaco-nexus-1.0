@@ -20,9 +20,9 @@
 | **Odbiorcy** | programista Nexus Home, administrator Nexus Home |
 | **Przeznaczenie** | Opisuje wiadomości e-mail wysyłane przez Home, ich wyzwalacze, kolejkę i szablony, żeby dodać albo zmienić wiadomość bez naruszenia zasad dostarczania. |
 | **Zakres** | zasady kolejki, katalog wiadomości i wyzwalaczy, adres odbiorcy, zestawienie z listą kontrolną Nexusa, obrazy i kroje wiadomości |
-| **Poza zakresem** | skrzynki użytkowników (prowadzi je Nexus Mail), konfiguracja konta SMTP ([Runbook](runbook.md), rozdz. 4) |
+| **Poza zakresem** | skrzynki użytkowników (prowadzi je Nexus Mail), konfiguracja konta SMTP ([Runbook](runbook.md), rozdz. „Poczta systemowa”) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
-| **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [Plany i płatności](platnosci/plany-i-platnosci.md) · [Runbook](runbook.md) |
+| **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [Plany i płatności](platnosci/plans-and-payments.md) · [Runbook](runbook.md) |
 | **Źródła normatywne** | `backend/nexus_home/poczta/` (szablony w `szablony/`, opisy i zmienne w `szablony/wiadomosci.json`), `backend/nexus_home/platnosci/powiadomienia.py`, `backend/nexus_home/platnosci/zdarzenia.py`, `backend/nexus_home/aplikacje.py`, `backend/nexus_home/administracja_kont.py`; lista kontrolna Nexusa `nexus/dokumentacja/poczta/lista-kontrolna.md` (27 wierszy, 14 dotyczy kont, planów i płatności) |
 | **Zasada nadrzędna** | Wiadomość o koncie wychodzi niezależnie od zgód marketingowych; błąd kolejkowania nie cofa operacji, której dotyczy. |
 
@@ -40,7 +40,7 @@
 ## 1. Zasady
 
 Wiadomość trafia do kolejki `poczta_kolejka` i wychodzi przez konto `noreply` ([Runbook](runbook.md),
-rozdz. 4). Wiadomości zdarzeń planu i dostępu kolejkuje `kolejka.zakolejkuj_raz` z kluczem
+rozdz. „Poczta systemowa”). Wiadomości zdarzeń planu i dostępu kolejkuje `kolejka.zakolejkuj_raz` z kluczem
 deduplikacji: ponowione zdarzenie Stripe albo ponowione obciążenie nie wysyła drugiej wiadomości. Błąd
 kolejkowania nie cofa obsługi płatności i trafia do dziennika. Wysłane wiadomości znikają z kolejki po
 30 dniach. Wszystkie wiadomości są informacjami o koncie, więc wychodzą niezależnie od zgód
@@ -58,7 +58,7 @@ marketingowych.
 | `zabezpieczenia-zmienione` | zmiana drugiego składnika albo kluczy dostępu | kolejka bez klucza |
 | `zmiana-adresu-potwierdz`, `zmiana-adresu-prosba`, `zmiana-adresu-wykonana` | zmiana adresu konta spoza domeny kont | kolejka bez klucza |
 | `konto-usuniete` | usunięcie konta; tylko gdy konto ma adres kontaktowy albo adres spoza domeny kont | kolejka bez klucza |
-| `konto-zablokowane`, `konto-odblokowane` | blokada i odblokowanie konta; wychodzą zawsze, bez powodu czynności ([ADR-0014](adr/0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md)) | kolejka bez klucza |
+| `konto-zablokowane`, `konto-odblokowane` | blokada i odblokowanie konta; wychodzą zawsze, bez powodu czynności ([ADR-0014](adr/0014-block-messages-enabled-by-default.md)) | kolejka bez klucza |
 | `zmiana-dokumentow` | `nexus-home-cli zmiana-dokumentow --wyslij`: informacja o nowej wersji regulaminu lub polityki prywatności, bez wymaganego wyprzedzenia | jeden raz na konto i zmianę |
 | `wiadomosc-z-formularza` | formularz kontaktowy (do pomocy) | kolejka bez klucza |
 | `plan-aktywny` | `invoice.paid`: zakup albo zmiana planu | `plan-aktywny:{faktura}` |
@@ -93,21 +93,21 @@ kont bez adresu kontaktowego dostaje pocztę do własnej skrzynki.
 
 ## 4. Zestawienie z listą kontrolną Nexusa
 
-Wiersze listy (`lista-kontrolna.md`, rozdz. 6) i ich wykonawca:
+Wiersze listy (`lista-kontrolna.md`, rozdział „Lista wiadomości”) i ich wykonawca:
 
 | Wiersz listy | Kod listy | Wysyła | Uwaga |
 |---|---|---|---|
 | 1 | `potwierdzenie-adresu` | Home | szablon Home |
 | 2 | `reset-hasla` | Home | |
 | 3 | `haslo-zmienione` | Home | |
-| 4 | `nowe-logowanie` | Home za przełącznikiem | patrz rozdz. 2 |
+| 4 | `nowe-logowanie` | Home za przełącznikiem | patrz rozdz. „Wiadomości wysyłane przez Home” |
 | 5 | `konto-usuniete` | Home | |
 | 8 | `plan-aktywny` | Home | także zmiana planu (wiersz 11) |
 | 9 | `platnosc-przyjeta` | Home | |
 | 10 | `odnowienie-wkrotce` | Home jako `odnowienie-zapowiedz` | dla każdego planu, nie tylko rocznego |
 | 11 | `plan-zmieniony` | Home jako `plan-aktywny` | `subscription_update` |
 | 12 | `rezygnacja-przyjeta` | Home | |
-| 13 | `plan-wznowiony` | Home za przełącznikiem | patrz rozdz. 2 |
+| 13 | `plan-wznowiony` | Home za przełącznikiem | patrz rozdz. „Wiadomości wysyłane przez Home” |
 | 14 | `plan-zakonczony` | Home | |
 | 15 | `platnosc-nieudana` | Home | |
 | 16 | `platnosc-wymaga-potwierdzenia` | Home jako `platnosc-nieudana` z wariantem „potwierdź” | |
@@ -144,7 +144,7 @@ nagłówki `@marka_email`), wtedy pliki podaje Home.
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Każdy kod z rozdz. 2 ma szablon HTML, tekstowy i wpis w `wiadomosci.json` | `backend/tests/test_poczta.py` |
+| Każdy kod z rozdz. „Wiadomości wysyłane przez Home” ma szablon HTML, tekstowy i wpis w `wiadomosci.json` | `backend/tests/test_poczta.py` |
 | Każdy plik użyty w szablonach istnieje w `strona/marka/e-mail/v1/` | test `test_obrazy_wiadomosci_leza_w_stronie_home` |
 | Ponowione zdarzenie Stripe nie wysyła drugiej wiadomości | `backend/tests/test_poczta.py`, `backend/tests/test_platnosci.py` |
 | Wiadomości o blokadzie wychodzą bez przełącznika | `backend/tests/test_dziennik.py` |

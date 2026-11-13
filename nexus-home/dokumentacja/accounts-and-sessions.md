@@ -20,9 +20,9 @@
 | **Odbiorcy** | programista Nexus Home, administrator Nexus Home |
 | **Przeznaczenie** | Opisuje, jak działają konta, sesje w przeglądarce, rejestracja ze skrzynką, usunięcie konta i brak opłaty, żeby na tej podstawie zmieniać kod i prowadzić administrację. |
 | **Zakres** | konto i jego dane; sesja; wykaz tras `/api/konto`; hasło; zmiana adresu; zgody; dane nabywcy; eksport i usunięcie; rejestracja w domenie kont; konta startowe; blokada; dziennik, konta zewnętrzne, SAML |
-| **Poza zakresem** | dostawca OIDC ([OIDC](oidc.md)), drugi składnik ([Drugi składnik](drugi-skladnik.md)), plany i płatności ([Plany i płatności](platnosci/README.md)), wiadomości ([Poczta systemowa](poczta-systemowa.md)) |
+| **Poza zakresem** | dostawca OIDC ([OIDC](oidc.md)), drugi składnik ([Drugi składnik](second-factor.md)), plany i płatności ([Plany i płatności](platnosci/README.md)), wiadomości ([Poczta systemowa](system-mail.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
-| **Dokumenty powiązane** | [OIDC](oidc.md) · [Drugi składnik](drugi-skladnik.md) · [Integracja aplikacji](integracja-aplikacji.md) · [Poczta systemowa](poczta-systemowa.md) · [Runbook](runbook.md) · [Rodzina i organizacja](rodzina-firma.md) |
+| **Dokumenty powiązane** | [OIDC](oidc.md) · [Drugi składnik](second-factor.md) · [Integracja aplikacji](app-integration.md) · [Poczta systemowa](system-mail.md) · [Runbook](runbook.md) · [Rodzina i organizacja](family-and-organization.md) |
 | **Źródła normatywne** | `backend/nexus_home/{konta,skrzynki_kont,konta_startowe,zachowanie_danych,administracja_kont,zgody,eksport_danych,dziennik_bezpieczenstwa}.py`, `backend/nexus_home/api/{konto,sesje,sso,saml}.py`, `backend/nexus_home/models/{konta,zgody,rezerwacje_nazw}.py`, ADR-0004, ADR-0010, ADR-0012, ADR-0013, ADR-0014, ADR-0015 |
 | **Zasada nadrzędna** | Gdy dokument i kod różnią się, obowiązuje kod; dokument poprawia się w tym samym commicie. |
 
@@ -62,7 +62,7 @@ i jest jednocześnie loginem, skrzynką w Nexus Mail i kontem przeglądarki Nexu
 | `nip`, `adres_linia`, `adres_kod_pocztowy`, `adres_miasto` | dane nabywcy; puste, dopóki użytkownik ich nie poda |
 | `active` | czy konto jest aktywne (blokada ustawia `false`) |
 | `email_confirmed_at` | potwierdzenie adresu; adres w domenie kont jest potwierdzony od założenia |
-| `haslo_do_zmiany` | konto z hasłem początkowym (rozdz. 11) |
+| `haslo_do_zmiany` | konto z hasłem początkowym (rozdz. „Konta startowe i hasło początkowe”) |
 | `plan` | pozostałość po koncie przeniesionym z Nexusa; służy wyłącznie przeniesieniu planów |
 
 Plan obowiązujący wynika z subskrypcji (`platnosci.uprawnienia.limity_uzytkownika`); profil podaje go
@@ -93,27 +93,27 @@ Wszystkie trasy leżą pod `/api/konto`. „Sesja” oznacza ważne ciasteczko, 
 | Metoda i trasa | Ochrona | Działanie |
 |---|---|---|
 | `GET /stan` | brak | `registration_open`, `domena_kont`, `captcha_klucz`, `klucze_dostepu`, `zgoda_rejestracji` (brzmienie pola akceptacji przy zakładaniu konta) |
-| `GET /adres/dostepnosc?nazwa=…` | brak, limit IP | dostępność adresu: `{dostepny, powod}` (rozdz. 9) |
+| `GET /adres/dostepnosc?nazwa=…` | brak, limit IP | dostępność adresu: `{dostepny, powod}` (rozdz. „Rejestracja z adresem w domenie kont”) |
 | `GET /aplikacje` | brak | aplikacje platformy: kod, nazwa, `dostepna`, `adres` z konfiguracji etapu |
-| `POST /rejestracja` | CSRF, limit IP | zakłada konto i loguje; wymaga `zgoda: true`; z domeną kont zakłada skrzynkę (rozdz. 9) |
+| `POST /rejestracja` | CSRF, limit IP | zakłada konto i loguje; wymaga `zgoda: true`; z domeną kont zakłada skrzynkę (rozdz. „Rejestracja z adresem w domenie kont”) |
 | `POST /logowanie`, `POST /wylogowanie` | CSRF, limity prób | sesja; zwraca profil i `dalej` (zatwierdzony adres powrotu) |
 | `GET /ja`, `GET /sesja` | sesja (`/sesja` bez sesji daje `{"konto": null}`) | profil z planem |
 | `PATCH /profil` | sesja + CSRF | imię, firma, NIP, adres do faktury i adres kontaktowy; pominięte pole zostaje, pusty tekst usuwa |
 | `POST /haslo` | sesja + CSRF | zmiana hasła (wymaga obecnego), opcjonalnie wylogowanie wszędzie |
 | `POST /odzyskiwanie`, `POST /odzyskiwanie/haslo` | CSRF, limity | odsyłacz do nowego hasła i ustawienie hasła tokenem |
 | `POST /potwierdzenie`, `POST /potwierdzenie/adres` | sesja albo token | odsyłacz potwierdzający adres i jego potwierdzenie |
-| `POST /zmiana-adresu`, `POST /zmiana-adresu/potwierdzenie` | sesja + hasło; token | prośba o zmianę adresu i jej potwierdzenie (rozdz. 5) |
+| `POST /zmiana-adresu`, `POST /zmiana-adresu/potwierdzenie` | sesja + hasło; token | prośba o zmianę adresu i jej potwierdzenie (rozdz. „Zmiana adresu e-mail”) |
 | `GET /urzadzenia`, `DELETE /urzadzenia/{id}` | sesja | aplikacje zalogowane kontem i ich wylogowanie |
-| `GET /sesje`, `DELETE /sesje/{id}`, `DELETE /sesje/pozostale` | sesja (+ CSRF) | sesje w przeglądarkach i ich zakończenie (rozdz. 13) |
-| `GET /dziennik` | sesja | 100 ostatnich zdarzeń bezpieczeństwa konta (rozdz. 13) |
-| `GET /mfa`, `POST /mfa/totp/start`, `POST /mfa/totp/potwierdz`, `POST /mfa/wylacz`, `POST /mfa/kody-zapasowe` | sesja + CSRF (+ hasło, kod) | aplikacja uwierzytelniająca i kody zapasowe ([Drugi składnik](drugi-skladnik.md)) |
+| `GET /sesje`, `DELETE /sesje/{id}`, `DELETE /sesje/pozostale` | sesja (+ CSRF) | sesje w przeglądarkach i ich zakończenie (rozdz. „Sesje, dziennik, konta zewnętrzne i SAML”) |
+| `GET /dziennik` | sesja | 100 ostatnich zdarzeń bezpieczeństwa konta (rozdz. „Sesje, dziennik, konta zewnętrzne i SAML”) |
+| `GET /mfa`, `POST /mfa/totp/start`, `POST /mfa/totp/potwierdz`, `POST /mfa/wylacz`, `POST /mfa/kody-zapasowe` | sesja + CSRF (+ hasło, kod) | aplikacja uwierzytelniająca i kody zapasowe ([Drugi składnik](second-factor.md)) |
 | `GET /klucze-dostepu`, `POST /klucze-dostepu/opcje`, `POST /klucze-dostepu`, `DELETE /klucze-dostepu/{id}` | sesja + CSRF + hasło | klucze dostępu WebAuthn |
 | `POST /logowanie/mfa`, `POST /logowanie/mfa/klucz/opcje`, `POST /logowanie/klucz/opcje`, `POST /logowanie/klucz` | CSRF, limity | kroki logowania z drugim składnikiem i kluczem dostępu |
-| `GET /sso`, `GET /sso/{kod}/start`, `GET /sso/{kod}/powrot`, `GET /sso/polaczenia`, `DELETE /sso/polaczenia/{id}` | brak albo sesja | logowanie kontem Google lub Microsoft i jego połączenia (rozdz. 13) |
+| `GET /sso`, `GET /sso/{kod}/start`, `GET /sso/{kod}/powrot`, `GET /sso/polaczenia`, `DELETE /sso/polaczenia/{id}` | brak albo sesja | logowanie kontem Google lub Microsoft i jego połączenia (rozdz. „Sesje, dziennik, konta zewnętrzne i SAML”) |
 | `GET`, `PUT`, `DELETE /organizacja/sso-saml` | sesja administratora organizacji | konfiguracja SAML organizacji; `GET /saml/{organizacja}/metadata` jest publiczne, `POST …/acs` zwraca 503 |
-| `GET /eksport` | sesja | plik JSON z danymi konta (rozdz. 8) |
+| `GET /eksport` | sesja | plik JSON z danymi konta (rozdz. „Eksport danych i usunięcie konta”) |
 | `POST /kontakt` | CSRF, 5 na 15 minut z adresu IP | wiadomość z formularza kontaktowego do pomocy |
-| `DELETE /api/konto` | sesja + CSRF + hasło + słowo `USUWAM` | usunięcie konta (rozdz. 8) |
+| `DELETE /api/konto` | sesja + CSRF + hasło + słowo `USUWAM` | usunięcie konta (rozdz. „Eksport danych i usunięcie konta”) |
 
 Plany i płatności: [Plany i płatności](platnosci/README.md). Dostawca OIDC: [OIDC](oidc.md).
 
@@ -158,7 +158,7 @@ regulaminu i polityki prywatności z chwili zgody, brzmienie zgody i czas. Wersj
 identycznej zgody w ciągu godziny nie dodaje wiersza. Rejestracja bez `zgoda: true` kończy się kodem 422.
 Jedno pole akceptacji przy zakładaniu konta oznacza akceptację warunków świadczenia usługi: regulaminu,
 polityki prywatności i standardowych umów powierzenia przetwarzania danych Google, Stripe i OVH
-(regulamin, rozdział 14). Każda ścieżka zakładania konta — formularz Home, w tym przejście z aplikacji Nexus Mail
+(regulamin, rozdział „Umowy powierzenia przetwarzania danych”). Każda ścieżka zakładania konta — formularz Home, w tym przejście z aplikacji Nexus Mail
 i Nexus One, oraz rejestracja kontem zewnętrznym — zapisuje dwa wpisy (`zgody.zapisz_zgody_rejestracji`):
 `rejestracja` z brzmieniem `zgody.TRESC_REJESTRACJA` i `powierzenie` z brzmieniem `zgody.TRESC_POWIERZENIE`.
 Klient własnego ekranu rejestracji pokazuje brzmienie z `GET /api/konto/stan` (`zgoda_rejestracji`). Konta
@@ -184,7 +184,7 @@ samych aplikacjach (rozmowy i pliki Nexusa, dane synchronizacji Nexus One, skrzy
 eksportuje aplikacja.
 
 Usunięcie konta (`DELETE /api/konto`) wymaga hasła i słowa `USUWAM` i jest natychmiastowe, bez okresu
-karencji ([ADR-0012](adr/0012-natychmiastowe-usuniecie-konta.md)).
+karencji ([ADR-0012](adr/0012-immediate-account-deletion.md)).
 
 | Krok | Skutek |
 |---|---|
@@ -195,7 +195,7 @@ karencji ([ADR-0012](adr/0012-natychmiastowe-usuniecie-konta.md)).
 
 Subskrypcja ze Stripe i faktury zostają w rozliczeniach (obowiązek przechowywania dokumentów księgowych).
 Skrzynka objęta blokadą prawną zostaje do jej zdjęcia, a zdarzenie dla Mail jest ponawiane
-([Integracja aplikacji](integracja-aplikacji.md)). Adres usuniętego konta jest zarezerwowany
+([Integracja aplikacji](app-integration.md)). Adres usuniętego konta jest zarezerwowany
 przez 365 dni w rejestrze Nexus Mail.
 
 ---
@@ -203,7 +203,7 @@ przez 365 dni w rejestrze Nexus Mail.
 ## 9. Rejestracja z adresem w domenie kont
 
 Przy ustawionym `NEXUS_HOME_POCZTA_DOMENA_KONT` rejestracja zakłada konto `<nazwa>@nexus.mail.pl`
-([ADR-0010](adr/0010-adres-konta-jest-skrzynka-nexus-mail.md)). Bez tej zmiennej
+([ADR-0010](adr/0010-account-address-is-nexus-mail-mailbox.md)). Bez tej zmiennej
 rejestracja przyjmuje dowolny adres e-mail (etapy bez Nexus Mail).
 
 ```
@@ -237,7 +237,7 @@ nie traci konta.
 
 ## 10. Brak opłaty i zachowanie danych
 
-Opisuje [ADR-0013](adr/0013-brak-oplaty-30-dni-zachowania-danych.md).
+Opisuje [ADR-0013](adr/0013-unpaid-30-day-data-retention.md).
 
 | Chwila | Zdarzenie |
 |---|---|
@@ -253,7 +253,7 @@ wchodzą w to odliczanie.
 
 ## 11. Konta startowe i hasło początkowe
 
-Opisuje [ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md).
+Opisuje [ADR-0015](adr/0015-starter-accounts-and-guest-pro-plan.md).
 
 `nexus-home-cli konta-startowe` czyta listę etapu (adres i plan, bez haseł; wzór
 `deploy/konta-startowe.json.wzor`) i zakłada konta tą samą funkcją co rejestracja. Jest idempotentne.
@@ -269,10 +269,10 @@ na `/konto#bezpieczenstwo`. Zmiana albo odzyskanie hasła zdejmuje znacznik.
 
 `nexus-home-cli konto pokaz|blokuj|odblokuj|plan|mfa-wylacz ADRES` (opis w [Runbook](runbook.md)).
 Blokada ustawia `active=false`, kasuje sesje i unieważnia rodziny refresh tokenów, a właściciel dostaje
-wiadomość o blokadzie i odblokowaniu (zawsze, bez powodu czynności; [ADR-0014](adr/0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md)).
+wiadomość o blokadzie i odblokowaniu (zawsze, bez powodu czynności; [ADR-0014](adr/0014-block-messages-enabled-by-default.md)).
 Zablokowane konto dostaje 403 z komunikatem w panelu i odmowę w `/api/dostep/*`, a kodów OIDC nie wydaje
 się mu wcale. Access token wydany przed blokadą działa do końca swojego 15-minutowego życia, chyba że
-aplikacja pyta Home o dostęp przy każdym użyciu (zalecane, [Integracja aplikacji](integracja-aplikacji.md)).
+aplikacja pyta Home o dostęp przy każdym użyciu (zalecane, [Integracja aplikacji](app-integration.md)).
 Każda czynność ma wpis w `administracja_czynnosci`.
 
 ---
@@ -288,9 +288,9 @@ Każda czynność ma wpis w `administracja_czynnosci`.
   konto zablokowane) jest tylko w dzienniku; użytkownik dostaje wspólny komunikat.
 - **Konta zewnętrzne.** Google i Microsoft przez OpenID Connect z PKCE; powiązanie po parze (dostawca,
   `sub`). Konto z drugim składnikiem dostaje po powrocie wyzwanie (`/zaloguj#mfa=…`). Dostawca bez
-  konfiguracji jest wyłączony ([ADR-0005](adr/0005-logowanie-kontem-zewnetrznym.md)).
+  konfiguracji jest wyłączony ([ADR-0005](adr/0005-external-account-login.md)).
 - **SAML.** Administrator organizacji zapisuje dostawcę tożsamości i domeny; odbiór odpowiedzi jest wyłączony
-  [BRAK] ([ADR-0006](adr/0006-saml-organizacji-konfiguracja-bez-odbioru.md)).
+  [BRAK] ([ADR-0006](adr/0006-organization-saml-configuration-without-receiver.md)).
 - **Wiadomości.** Wiadomości o blokadzie wychodzą zawsze; „plan wznowiony” i „nowe logowanie” wychodzą domyślnie, a przełącznik `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza wyłącznie te dwie.
 
 ---
@@ -301,7 +301,7 @@ Każda czynność ma wpis w `administracja_czynnosci`.
 |---|---|
 | Limit prób w bazie nie liczy się atomowo (odczyt, potem zapis) | przy równoległych żądaniach limit może zostać przekroczony o kilka prób |
 | Odbiór odpowiedzi SAML jest wyłączony do zatwierdzenia biblioteki podpisu XML | logowanie SAML nie działa [BRAK] |
-| Wylogowanie jednokrotne dochodzi tylko do klientów z adresem w `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` | pozostałe sesje aplikacji wygasają same ([OIDC](oidc.md), rozdz. 8) |
+| Wylogowanie jednokrotne dochodzi tylko do klientów z adresem w `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` | pozostałe sesje aplikacji wygasają same ([OIDC](oidc.md), rozdz. „Wylogowanie”) |
 | Klucz szyfrujący sekrety aplikacji uwierzytelniającej nie ma rotacji | zmiana klucza wymaga ponownego włączenia drugiego składnika |
 
 ---

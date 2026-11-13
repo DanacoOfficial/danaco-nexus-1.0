@@ -2,7 +2,7 @@
 
 ## Cel
 
-Wiadomości systemowe kont: zapis w kolejce razem ze zdarzeniem, wysyłka w procesie roboczym przez konto SMTP, szablony w dwóch postaciach (HTML i tekst). Opis wiadomości, wyzwalaczy i kolejki: `dokumentacja/poczta-systemowa.md`. Skrzynki użytkowników prowadzi Nexus Mail, nie ten pakiet.
+Wiadomości systemowe kont: zapis w kolejce razem ze zdarzeniem, wysyłka w procesie roboczym przez konto SMTP, szablony w dwóch postaciach (HTML i tekst). Opis wiadomości, wyzwalaczy i kolejki: `dokumentacja/system-mail.md`. Skrzynki użytkowników prowadzi Nexus Mail, nie ten pakiet.
 
 ## Kto korzysta
 

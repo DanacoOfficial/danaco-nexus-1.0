@@ -13,12 +13,12 @@ Zespół Nexus Home, wykonawcy innych części platformy (integracja aplikacji),
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `konta-i-sesje.md` | konto jako adres `@nexus.mail.pl`, rejestracja, sesje, zgody, dane nabywcy, zmiana adresu, eksport, usunięcie, blokada, hasło początkowe | zespół (git) | tak |
+| `accounts-and-sessions.md` | konto jako adres `@nexus.mail.pl`, rejestracja, sesje, zgody, dane nabywcy, zmiana adresu, eksport, usunięcie, blokada, hasło początkowe | zespół (git) | tak |
 | `oidc.md` | dostawca OIDC: trasy, klienci, zakresy, tokeny, klucze, wylogowanie jednokrotne, `acr`/`amr`, `prompt=create` | zespół (git) | tak |
-| `integracja-aplikacji.md` | dodanie aplikacji, pytanie o dostęp i plan, rozliczenie kredytów, zdarzenia konta do aplikacji | zespół (git) | tak |
-| `drugi-skladnik.md` | aplikacja uwierzytelniająca, kody zapasowe, klucze dostępu, trwałe limity prób, captcha | zespół (git) | tak |
-| `poczta-systemowa.md` | wiadomości systemowe kont: kolejka, szablony, wyzwalacze, wiadomość o zmianie dokumentów | zespół (git) | tak |
-| `rodzina-firma.md` | panel konta: rodzina, organizacja i dane Sync Nexus One | zespół (git) | tak |
+| `app-integration.md` | dodanie aplikacji, pytanie o dostęp i plan, rozliczenie kredytów, zdarzenia konta do aplikacji | zespół (git) | tak |
+| `second-factor.md` | aplikacja uwierzytelniająca, kody zapasowe, klucze dostępu, trwałe limity prób, captcha | zespół (git) | tak |
+| `system-mail.md` | wiadomości systemowe kont: kolejka, szablony, wyzwalacze, wiadomość o zmianie dokumentów | zespół (git) | tak |
+| `family-and-organization.md` | panel konta: rodzina, organizacja i dane Sync Nexus One | zespół (git) | tak |
 | `runbook.md` | czynności administratora: klucze, kolejki, konta, konta startowe, dokumenty, raport marży, kontrole | zespół (git) | tak |
 | `platnosci/` | plany i płatności: subskrypcje Stripe, kredyty, limity planów, raport marży | zespół (git) | tak |
 | `adr/` | decyzje architektoniczne Nexus Home | zespół (git) | tak |

@@ -2,11 +2,11 @@
 
 - Status: przyjęta w kodzie 12.10.2026 (decyzja właściciela: subskrypcje sprzed wyłączenia Stripe Tax przenieść od razu, nie przy odnowieniu); do zatwierdzenia przez właściciela
 - Data: 2026-10-12
-- Dotyczy: `backend/nexus_home/platnosci/ceny_stripe.py`, `cli.py` (`subskrypcje-brutto`), `deploy/stripe-zaloz-produkty.py`, `dokumentacja/runbook.md` (rozdz. 5.1)
+- Dotyczy: `backend/nexus_home/platnosci/ceny_stripe.py`, `cli.py` (`subskrypcje-brutto`), `deploy/stripe-zaloz-produkty.py`, `dokumentacja/runbook.md` (rozdz. „Przeniesienie subskrypcji na ceny brutto bez Stripe Tax”)
 
 ## Kontekst
 
-[ADR-0016](0016-ceny-netto-i-kwota-brutto-do-stripe.md) wyłączył Stripe Tax i zostawił subskrypcje założone wcześniej (cena netto, `automatic_tax` włączony po stronie Stripe) do osobnej decyzji. Właściciel zdecydował o przeniesieniu ich od razu. Konto Stripe jest wspólne z innymi produktami, a ceny netto Nexus 2.0 mają klucze `nexus_<plan>_month`/`_year`.
+[ADR-0016](0016-net-prices-and-gross-amount-to-stripe.md) wyłączył Stripe Tax i zostawił subskrypcje założone wcześniej (cena netto, `automatic_tax` włączony po stronie Stripe) do osobnej decyzji. Właściciel zdecydował o przeniesieniu ich od razu. Konto Stripe jest wspólne z innymi produktami, a ceny netto Nexus 2.0 mają klucze `nexus_<plan>_month`/`_year`.
 
 ## Decyzja
 
@@ -20,7 +20,7 @@
 | 6 | Klucz idempotencji z identyfikatorów subskrypcji i ceny; ponowne uruchomienie pomija subskrypcje na cenie brutto bez podatku | powtórka po błędzie sieci nie daje drugiej zmiany |
 | 7 | Dziennik: wpis `ceny_brutto` w `administracja_czynnosci` (identyfikatory subskrypcji i cen); wynik polecenia bez adresów i nazwisk | wpis znika razem z kontem jak inne wpisy administracyjne |
 | 8 | Doładowania nie mają cen w Stripe (kwotę składa kasa przez `price_data`, już brutto), więc nie ma czego zakładać | stan kodu |
-| 9 | Kolejność: wdrożenie Home z `main`, tryb próbny, `--wykonaj` | wersja z `main` zna klucze `_brutto` i zapamiętuje identyfikatory cen; wersja produkcyjna `927a35f6` zna tylko klucze netto (szczegóły w runbooku, rozdz. 5.1) |
+| 9 | Kolejność: wdrożenie Home z `main`, tryb próbny, `--wykonaj` | wersja z `main` zna klucze `_brutto` i zapamiętuje identyfikatory cen; wersja produkcyjna `927a35f6` zna tylko klucze netto (szczegóły w runbooku, rozdz. „Przeniesienie subskrypcji na ceny brutto bez Stripe Tax”) |
 
 | 10 | Powrót: `subskrypcje-brutto --cofnij` (próbny; zmiany z `--cofnij --wykonaj`) przywraca subskrypcje wyłącznie z dziennika na cenę netto i dawny `automatic_tax` (zapisywany w wpisie jako `podatek_przed`), `proration_behavior=none`, ten sam okres; idempotentny; cena zmieniona od przeniesienia, harmonogram, kilka pozycji albo nieaktywna dawna cena nie są cofane i dają kod 1; wpis `ceny_brutto_cofniete` | każdy krok listy wydania ma polecenie powrotu, a powrót nie dotyka subskrypcji spoza dziennika |
 

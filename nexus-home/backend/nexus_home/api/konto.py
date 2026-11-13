@@ -387,7 +387,7 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
         # Plan płatny kupuje się na stronie planów (zgody i płatność Stripe); konto działa na planie
         # bezpłatnym, dopóki opłata nie wejdzie. Gdy rejestracja przyszła z aplikacji (``next`` wskazuje
         # ``/oauth/authorize`` albo aplikację), ``dalej`` zostaje tym adresem — logowanie aplikacji nie może
-        # zgubić się po drodze — a płatność czeka w ``platnosc_url`` (ADR-0010, pkt 4).
+        # zgubić się po drodze — a płatność czeka w ``platnosc_url`` (ADR-0010, punkt „zapis konta nie powiedzie się po założeniu skrzynki”).
         adres_planow = f"/konto/plany?plan={plan_do_zakupu['plan']}&okres={plan_do_zakupu['okres']}"
         dane["plan_do_zakupu"] = plan_do_zakupu
         dane["platnosc_url"] = f"{settings.public_url.rstrip('/')}{adres_planow}"

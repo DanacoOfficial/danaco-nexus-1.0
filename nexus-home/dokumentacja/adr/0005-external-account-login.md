@@ -16,6 +16,6 @@
 
 ## Konsekwencje
 
-- Wymaga aplikacji OAuth Google i Entra ID (rozdz. 14 planu) i wartości `NEXUS_HOME_SSO_*` (runbook).
+- Wymaga aplikacji OAuth Google i Entra ID (rozdział „Blokady zewnętrzne” planu) i wartości `NEXUS_HOME_SSO_*` (runbook).
 - Nowe ciasteczko wymaga wpisu w informacji o plikach cookie (decyzja otwarta o nowych wersjach dokumentów).
 - Zgoda przy zakładaniu konta idzie parametrem żądania `start` po zaznaczeniu pola na stronie; zapis w rejestrze zgód jak przy rejestracji hasłem.

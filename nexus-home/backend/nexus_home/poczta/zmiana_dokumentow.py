@@ -1,6 +1,6 @@
 """Informacja o zmianie regulaminu albo polityki prywatności do wszystkich aktywnych kont.
 
-Nowa wersja dokumentu obowiązuje od publikacji (regulamin, rozdz. 14); wiadomość jest wyłącznie
+Nowa wersja dokumentu obowiązuje od publikacji (regulamin, rozdz. „Zmiany regulaminu”); wiadomość jest wyłącznie
 informacyjna i nie warunkuje wejścia zmiany w życie, więc nie ma wymaganego wyprzedzenia. Wysyłkę
 uruchamia administrator poleceniem ``nexus-home-cli zmiana-dokumentow``; bez ``--wyslij`` polecenie tylko
 liczy odbiorców. Konto, które ma już w kolejce tę samą informację, nie dostaje jej drugi raz.

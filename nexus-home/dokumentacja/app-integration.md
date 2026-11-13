@@ -20,10 +20,10 @@
 | **Odbiorcy** | zespół aplikacji platformy (Nexus, Nexus One, Nexus Mail), która loguje konta Home i pyta o plan |
 | **Przeznaczenie** | Opisuje, co Home daje aplikacji, jak ją dodać, jak pytać o dostęp i plan, rozliczać pracę i obsłużyć zdarzenia konta. |
 | **Zakres** | dodanie aplikacji, pytanie o dostęp, rozliczenie kredytów, zdarzenia konta (usunięcie, dane ponad plan), wejście z panelu |
-| **Poza zakresem** | protokół logowania ([OIDC](oidc.md)), księga kredytów ([Kredyty](platnosci/KREDYTY.md)), plany ([Plany i płatności](platnosci/README.md)) |
+| **Poza zakresem** | protokół logowania ([OIDC](oidc.md)), księga kredytów ([Kredyty](platnosci/credits.md)), plany ([Plany i płatności](platnosci/README.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
-| **Dokumenty powiązane** | [OIDC](oidc.md) · [Plany i płatności](platnosci/README.md) · [Kredyty](platnosci/KREDYTY.md) · [Konta i sesje](konta-i-sesje.md) · [Runbook](runbook.md) |
-| **Źródła normatywne** | `backend/nexus_home/api/dostep.py`, `backend/nexus_home/dostep.py`, `backend/nexus_home/aplikacje.py`, `backend/nexus_home/zdarzenia_aplikacji.py`, `backend/nexus_home/sync_usuwanie.py`, `backend/nexus_home/oidc/klienci.py`, umowy `konta` i `sync` w repozytorium głównym platformy, [ADR-0011](adr/0011-zdarzenia-konta-do-aplikacji.md) |
+| **Dokumenty powiązane** | [OIDC](oidc.md) · [Plany i płatności](platnosci/README.md) · [Kredyty](platnosci/credits.md) · [Konta i sesje](accounts-and-sessions.md) · [Runbook](runbook.md) |
+| **Źródła normatywne** | `backend/nexus_home/api/dostep.py`, `backend/nexus_home/dostep.py`, `backend/nexus_home/aplikacje.py`, `backend/nexus_home/zdarzenia_aplikacji.py`, `backend/nexus_home/sync_usuwanie.py`, `backend/nexus_home/oidc/klienci.py`, umowy `konta` i `sync` w repozytorium głównym platformy, [ADR-0011](adr/0011-account-events-to-applications.md) |
 | **Zasada nadrzędna** | Aplikacja nie ma własnych haseł, rejestracji ani sprzedaży; o koncie, planie i dostępie rozstrzyga Home. |
 
 ## Spis treści
@@ -44,14 +44,14 @@ Aplikacja bierze z Home tożsamość (`sub` — UUID konta), adres e-mail i nazw
 limity planu oraz księgę kredytów. Każde aktywne konto ma dostęp do wszystkich aplikacji platformy w
 każdym planie (umowa planów z 07.10.2026); plan wpływa na usługi i limity, nie na samo wejście. Aplikacje
 nie zakładają skrzynek ani kont: rejestracja z aplikacji prowadzi do formularza Home ([OIDC](oidc.md),
-rozdz. 9).
+rozdz. „Uwierzytelnienie: prompt, max_age, acr, amr”).
 
 ---
 
 ## 2. Dodanie aplikacji
 
 1. **Klient OIDC** w `oidc/klienci.py` (kod, nie baza) i, dla klienta bez adresów w kodzie, wpis
-   `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu ([OIDC](oidc.md), rozdz. 3).
+   `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu ([OIDC](oidc.md), rozdz. „Klienci i adresy powrotu”).
 2. **Nazwa aplikacji** w `APLIKACJE` (`nexus`, `nexus-one`, `nexus-mail`): tylko ona wchodzi do
    `nexus_apps` i do pytań o dostęp.
 3. **Klucz aplikacji** dla jej serwera: `nexus-home-cli klucz-aplikacji <aplikacja>` drukuje klucz
@@ -61,7 +61,7 @@ rozdz. 9).
 4. **Wejście w panelu konta**: wpis `NEXUS_HOME_APLIKACJE_WEJSCIA` z adresem wejścia, gdy aplikacja jest
    wydana; do tego czasu panel pokazuje „W przygotowaniu” i nie linkuje do wejścia. Ten sam wpis
    steruje stanem na stronie produktu Nexus Mail (`/nexus-mail`).
-5. **Odbiornik zdarzeń konta** (rozdz. 6): adres wewnętrzny aplikacji w konfiguracji etapu i osobny sekret
+5. **Odbiornik zdarzeń konta** (rozdz. „Zdarzenia konta: usunięcie i dane ponad plan”): adres wewnętrzny aplikacji w konfiguracji etapu i osobny sekret
    odbioru.
 
 ---
@@ -83,7 +83,7 @@ nie ma (konto startowe, przeniesione z Nexusa, założone przed wprowadzeniem po
 Token z unieważnionej rodziny albo z konta zablokowanego daje 401.
 
 Pole `plan` to kod planu z asystentem albo `null`. Plan nadawany ręcznie `pro_goscinny` występuje w nim
-jako `professional` ([ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md)), bo umowa `konta` nie zna
+jako `professional` ([ADR-0015](adr/0015-starter-accounts-and-guest-pro-plan.md)), bo umowa `konta` nie zna
 osobnego kodu; aplikacja widzi limity i usługi planu Professional.
 
 **Wyszukanie konta po adresie** dla zaufanej usługi: `GET /api/dostep/wyszukaj?email=<adres>` z kluczem
@@ -115,7 +115,7 @@ Ten sam `klucz` drugi raz niczego nie zmienia (`powtorzone: true`). Saldo nie sc
 zablokowane konto nadal płaci za zakończoną pracę. Gdy obciążenie wyczerpuje dostęp, Home wysyła
 użytkownikowi jedną wiadomość e-mail (`dostep-wyczerpany`), a aplikacja pokazuje komunikat o wyczerpanym
 dostępie i odsyła na stronę Plan i płatności. Odpowiedź 402 dla zlecenia bez środków jest decyzją
-aplikacji; komunikaty: [Kredyty](platnosci/KREDYTY.md).
+aplikacji; komunikaty: [Kredyty](platnosci/credits.md).
 
 ---
 
@@ -129,7 +129,7 @@ na „dostępna” to wpis w konfiguracji etapu i przeładowanie, bez zmiany kod
 
 ## 6. Zdarzenia konta: usunięcie i dane ponad plan
 
-Home wysyła aplikacjom dwa zdarzenia (umowa `konta`, webhook `zdarzeniaKonta`, [ADR-0011](adr/0011-zdarzenia-konta-do-aplikacji.md)).
+Home wysyła aplikacjom dwa zdarzenia (umowa `konta`, webhook `zdarzeniaKonta`, [ADR-0011](adr/0011-account-events-to-applications.md)).
 
 | Zdarzenie | Kiedy | Co robi aplikacja |
 |---|---|---|
@@ -151,7 +151,7 @@ więc przetwarzanie musi być idempotentne.
 | 401, 403, inne kody, błąd połączenia | ponowienie po 1, 10 i 60 minutach, potem co godzinę |
 
 Aplikacja obsługuje też powody odmowy `konto_nieznane` i `konto_nieaktywne` w pytaniu o dostęp
-(rozdz. 3), bo zdarzenie może dotrzeć później niż pierwsze pytanie.
+(rozdz. „Pytanie o dostęp i plan”), bo zdarzenie może dotrzeć później niż pierwsze pytanie.
 
 ---
 
