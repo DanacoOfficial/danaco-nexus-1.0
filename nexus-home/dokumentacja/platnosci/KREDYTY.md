@@ -22,7 +22,7 @@
 | **Zakres** | podział odpowiedzialności, przydziały, zasady księgi |
 | **Poza zakresem** | język produktu (kredyt jest jednostką wewnętrzną i nie wchodzi do cennika ani komunikatów), cennik pracy agenta w aplikacjach |
 | **Dokument nadrzędny** | [Plany i płatności — katalog](README.md) |
-| **Dokumenty powiązane** | [Plany i płatności](plans-and-payments.md) · [Integracja aplikacji](../app-integration.md) |
+| **Dokumenty powiązane** | [Plany i płatności](plany-i-platnosci.md) · [Integracja aplikacji](../integracja-aplikacji.md) |
 | **Źródła normatywne** | `backend/nexus_home/platnosci/kredyty.py`, `backend/nexus_home/platnosci/plany.py`, `backend/nexus_home/plany_reczne.py`, `backend/nexus_home/aplikacje.py` |
 | **Zasada nadrzędna** | Kredyt jest jednostką wewnętrzną i nie wychodzi do użytkownika: użytkownik kupuje dostęp, a w interfejsie widzi pasek wykorzystania bez liczb. |
 
@@ -45,7 +45,7 @@ Nexus Home prowadzi saldo i księgę (`platnosci/kredyty.py`): przydziały z pla
 obciążenia oraz historię. Ile kredytów kosztuje praca (żetony modelu, narzędzia, minuty maszyn), liczy
 aplikacja własnym cennikiem i obciąża konto kwotą (`kredyty.obciaz(database, konto, ile, opis,
 run_id, szczegoly)`). Aplikacje wołają Home przez `POST /api/dostep/konta/{sub}/kredyty/przed-zleceniem`
-i `POST …/kredyty/obciazenia` ([Integracja aplikacji](../app-integration.md), rozdz. „Rozliczenie pracy: kredyty”).
+i `POST …/kredyty/obciazenia` ([Integracja aplikacji](../integracja-aplikacji.md), rozdz. „Rozliczenie pracy: kredyty”).
 
 ---
 

@@ -207,7 +207,7 @@ def test_wykonanie_zaklada_ceny_brutto_i_przenosi_subskrypcje(adres: str) -> Non
 
     [wpis] = asyncio.run(dziennik())
     assert wpis.czynnosc == CZYNNOSC_CENY_BRUTTO and str(wpis.konto_id) == konta["sub_1"]
-    # `podatek_przed` zapisuje dawny automatic_tax dla `--cofnij` (ADR-0017, punkt „Powrót: subskrypcje-brutto --cofnij”).
+    # `podatek_przed` zapisuje dawny automatic_tax dla `--cofnij` (ADR-0017, pkt 10).
     assert wpis.szczegoly == {
         "subskrypcja": "sub_1",
         "cena_przed": stara["id"],

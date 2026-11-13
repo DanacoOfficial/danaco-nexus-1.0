@@ -20,9 +20,9 @@
 | **Odbiorcy** | programista aplikacji logującej się kontem Danaco Nexus, administrator Nexus Home |
 | **Przeznaczenie** | Opisuje trasy, klientów, zakresy, tokeny i wylogowanie dostawcy tożsamości, żeby aplikacja mogła zalogować użytkownika kontem Home. |
 | **Zakres** | trasy `/oauth/*` i odkrywanie, klienci i adresy powrotu, zakresy i oświadczenia, przebieg logowania, tokeny, klucze podpisu, wylogowanie, `prompt`/`acr`/`amr` |
-| **Poza zakresem** | pytanie aplikacji o dostęp ([Integracja aplikacji](app-integration.md)), drugi składnik ([Drugi składnik](second-factor.md)), konta i sesje przeglądarki ([Konta i sesje](accounts-and-sessions.md)) |
+| **Poza zakresem** | pytanie aplikacji o dostęp ([Integracja aplikacji](integracja-aplikacji.md)), drugi składnik ([Drugi składnik](drugi-skladnik.md)), konta i sesje przeglądarki ([Konta i sesje](konta-i-sesje.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
-| **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [Integracja aplikacji](app-integration.md) · [Drugi składnik](second-factor.md) · [Runbook](runbook.md) |
+| **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [Integracja aplikacji](integracja-aplikacji.md) · [Drugi składnik](drugi-skladnik.md) · [Runbook](runbook.md) |
 | **Źródła normatywne** | `backend/nexus_home/api/oidc.py`, `backend/nexus_home/oidc/`, `backend/nexus_home/models/oidc.py`, `backend/nexus_home/wylogowanie_zaplecza.py`, umowa `umowy/konta/openapi.yaml` w repozytorium głównym platformy, ADR-0003 |
 | **Zasada nadrzędna** | Gdy dokument i kod różnią się, obowiązuje kod; operacje umowy o stanie `zaimplementowane` mają odpowiedniki w kodzie. |
 
@@ -48,7 +48,7 @@ Nexus Home jest jedynym dostawcą tożsamości platformy (Nexus, Nexus One, Nexu
 klientami publicznymi pierwszej strony: bez sekretu klienta (`token_endpoint_auth_methods_supported:
 none`), z obowiązkowym PKCE `S256` i bez ekranu zgody. Hasło widzi wyłącznie Home; aplikacja dostaje
 kod, a w zamian tokeny. Logowaniem w `/oauth/authorize` jest istniejąca sesja przeglądarki konta
-([Konta i sesje](accounts-and-sessions.md), rozdz. „Sesja w przeglądarce”).
+([Konta i sesje](konta-i-sesje.md), rozdz. „Sesja w przeglądarce”).
 
 ---
 
@@ -71,7 +71,7 @@ Trasy leżą pod wystawcą etapu (`NEXUS_HOME_OIDC_WYSTAWCA`: `https://danaco-ne
 Nieudane wymiany w `/oauth/token` z jednego adresu IP (dla IPv6 sieć `/64`) kończą się po 30 próbach
 w 15 minut odpowiedzią 429. Licznik jest w bazie, więc jest wspólny dla procesów i trwały po restarcie.
 
-Konto z hasłem początkowym ([Konta i sesje](accounts-and-sessions.md), rozdz. „Konta startowe i hasło początkowe”) nie loguje aplikacji:
+Konto z hasłem początkowym ([Konta i sesje](konta-i-sesje.md), rozdz. „Konta startowe i hasło początkowe”) nie loguje aplikacji:
 `/oauth/authorize` kieruje je na `/konto#bezpieczenstwo`, dopóki nie ustawi własnego hasła.
 
 ---
@@ -119,7 +119,7 @@ Oświadczenia konta w `id_token` i `userinfo`:
 | Oświadczenie | Treść |
 |---|---|
 | `sub` | identyfikator konta (zawsze) |
-| `nexus_plan` | kod planu z asystentem albo `null`; plan gościnny `pro_goscinny` występuje jako `professional` ([ADR-0015](adr/0015-starter-accounts-and-guest-pro-plan.md)) |
+| `nexus_plan` | kod planu z asystentem albo `null`; plan gościnny `pro_goscinny` występuje jako `professional` ([ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md)) |
 | `nexus_active` | czy plan daje asystenta |
 | `nexus_uslugi`, `nexus_krotnosc_agenta` | usługi planu i krotność pracy agenta |
 | `nexus_apps` | aplikacje dostępne kontu; wszystkie dla konta aktywnego |
@@ -215,7 +215,7 @@ tylko przy niepustej konfiguracji. Kontrola: `nexus-home-cli wylogowania-zaplecz
 `acr`: `https://refeds.org/profile/mfa` przy `mfa` w `amr`, inaczej `https://refeds.org/profile/sfa`.
 Kod autoryzacji i rodzina refresh tokenów przenoszą `amr` i skrót sesji przeglądarki (`sesja_hash`),
 więc odświeżenie zachowuje te wartości, a zakończenie sesji kończy logowania aplikacji wydane z niej.
-Klient może też użyć wprost `/zaloz-konto?next=…`. Szczegóły drugiego składnika: [Drugi składnik](second-factor.md).
+Klient może też użyć wprost `/zaloz-konto?next=…`. Szczegóły drugiego składnika: [Drugi składnik](drugi-skladnik.md).
 
 ---
 
@@ -223,9 +223,9 @@ Klient może też użyć wprost `/zaloz-konto?next=…`. Szczegóły drugiego sk
 
 | Czego nie robi | Powód |
 |---|---|
-| nie sprawdza atestacji producenta kluczy dostępu | decyzja [ADR-0001](adr/0001-second-factor-and-passkeys.md) |
+| nie sprawdza atestacji producenta kluczy dostępu | decyzja [ADR-0001](adr/0001-drugi-skladnik-i-klucze-dostepu.md) |
 | nie wysyła wylogowania jednokrotnego do klienta bez wpisu w `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` | klient nie ma adresu odbiorcy |
-| nie przyjmuje odpowiedzi SAML [BRAK] | brak zatwierdzonej biblioteki podpisu XML ([ADR-0006](adr/0006-organization-saml-configuration-without-receiver.md)) |
+| nie przyjmuje odpowiedzi SAML [BRAK] | brak zatwierdzonej biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organizacji-konfiguracja-bez-odbioru.md)) |
 
 ---
 

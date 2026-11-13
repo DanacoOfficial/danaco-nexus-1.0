@@ -26,7 +26,7 @@ Decyzje właściciela z 12.10.2026: konto zaczyna się w Nexus Home; adres `<naz
 
 Konta zostają bez zmian (adres jest loginem, nic nie jest usuwane ani zmieniane). Adres pozostaje adresem kontaktowym i loginem. Skrzynkę `@nexus.mail.pl` taka osoba dostaje przy pierwszym logowaniu do Nexus Mail w jego dotychczasowym przebiegu — Home nie zakłada skrzynek wstecz, bo wymagałoby to wyboru nazwy przez użytkownika. Zakładanie skrzynki z panelu konta Home nie jest częścią tego ADR (do decyzji).
 
-## Odstępstwa od projektu umowy `konta` (do uzgodnienia w zakresie prac nad platformą, umowami i wydaniami)
+## Odstępstwa od projektu umowy `konta` (do uzgodnienia z W7)
 
 - `name` i `plan` są w Home opcjonalne (plan domyślnie `free`); `nazwa` (sama część przed `@`) i dawny `email` działają obok `adres`.
 - Odpowiedź 201 niesie cały profil konta oraz `dalej`, `plan_do_zakupu`, `adres`, `platnosc_url` (umowa: tylko `id`, `adres`, `plan`, `platnosc_url`); `dalej` jest potrzebne formularzowi i aplikacjom.

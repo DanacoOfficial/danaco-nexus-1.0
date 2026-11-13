@@ -1,4 +1,4 @@
-"""Tygodniowy raport marży planów z faktur i księgi kredytów (plan lejka sprzedażowego — zadanie „tygodniowy raport marży planów z księgi kredytów”, przeniesiony z Nexusa).
+"""Tygodniowy raport marży planów z faktur i księgi kredytów (plan lejka S36, przeniesiony z Nexusa).
 
 Wiersz na tydzień (od poniedziałku, czas polski) i plan:
 

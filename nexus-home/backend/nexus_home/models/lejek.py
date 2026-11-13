@@ -3,7 +3,7 @@
 Tabela zasila zestawienie w administracji Home (``nexus_home.lejek``, panel ``/administracja``,
 ``nexus-home-cli lejek``). Wiersz nie niesie identyfikatora konta, adresu ani innych danych osoby: tylko
 rodzaj zdarzenia, plan, okres rozliczeniowy i czas. Dzięki temu usunięcie konta niczego tu nie zostawia,
-a zestawienie pozostaje anonimową statystyką (polityka prywatności, rozdz. „Po co i na jakiej podstawie” i „Jak długo przechowujemy dane”).
+a zestawienie pozostaje anonimową statystyką (polityka prywatności, rozdz. 4 i 8).
 """
 
 from __future__ import annotations
