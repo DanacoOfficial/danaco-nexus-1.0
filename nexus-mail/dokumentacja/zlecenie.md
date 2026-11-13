@@ -50,7 +50,7 @@ Dokument przechowuje zlecenie właściciela (29.09.2026) jako źródło wymagań
 stan: `PROGRESS.md`, blokady: `BLOCKERS.md`.
 
 Nota (11.10.2026): `PROGRESS.md` i `BLOCKERS.md` usunięto; rejestr blokad zewnętrznych to `dokumentacja/blokady.md`, a stan prac wynika z
-audytu `docs/audyt-2026-10-11/` projektu. Wskazania na te pliki poniżej czyta się jako wskazania na te dokumenty.
+audytu `/danaco-nexus/danaco-projects/danaco-nexus-1.0/docs/audit-2026-10-11/`. Wskazania na te pliki poniżej czyta się jako wskazania na te dokumenty.
 
 ---
 
@@ -118,7 +118,7 @@ martwe widoki, `TODO`, `FIXME`).
 
 Host (system, CPU, RAM, dysk, git, docker, node, pnpm, rust, Android SDK, Xcode), repozytoria ekosystemu
 (`nexus-account`, `nexus-design-system`, strona `danaco-nexus.pl`), możliwość uruchomienia pełnego stosu
-(porty 25, 465, 587, 143, 993, 110, 995, 443), wynik w `dokumentacja/badania/environment.md`.
+(porty 25, 465, 587, 143, 993, 110, 995, 443).
 
 ---
 
