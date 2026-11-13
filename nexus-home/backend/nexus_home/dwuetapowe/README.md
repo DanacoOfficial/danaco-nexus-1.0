@@ -2,7 +2,7 @@
 
 ## Cel
 
-Drugi składnik logowania: aplikacja uwierzytelniająca (TOTP, RFC 6238) z kodami zapasowymi oraz klucze dostępu (WebAuthn) z własnym dekoderem CBOR. Opis działania i ograniczeń: `dokumentacja/drugi-skladnik.md`.
+Drugi składnik logowania: aplikacja uwierzytelniająca (TOTP, RFC 6238) z kodami zapasowymi oraz klucze dostępu (WebAuthn) z własnym dekoderem CBOR. Opis działania i ograniczeń: `dokumentacja/second-factor.md`.
 
 ## Kto korzysta
 

@@ -6,7 +6,7 @@
 
 ## Kontekst
 
-ADR-0031 Mail i zlecenie F5 przekazały Home „urządzenia, sesje, unieważnianie” i dziennik bezpieczeństwa. Tabela `portal_sessions` miała adres IP i przeglądarkę, ale nie było listy ani odwołania, a zdarzenia konta nie były nigdzie zapisywane.
+ADR-0031 Mail („Konta Nexus Home zamiast Nexus Accounts”) i zlecenie Nexus Mail (faza „Accounts”: rejestracja, SSO, MFA, sesje) przekazały Home „urządzenia, sesje, unieważnianie” i dziennik bezpieczeństwa. Tabela `portal_sessions` miała adres IP i przeglądarkę, ale nie było listy ani odwołania, a zdarzenia konta nie były nigdzie zapisywane.
 
 ## Decyzja
 

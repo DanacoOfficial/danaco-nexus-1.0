@@ -20,7 +20,7 @@ Do tej pory VAT liczył Stripe Tax z adresu klienta (`automatic_tax`), co wymaga
 | 6 | Doładowanie: kwoty z cennika (20, 50, 100, 150, 200 zł) są netto; `price_data.unit_amount` to brutto; kredyty liczone od kwoty netto (30 za złotówkę netto). Webhook zamienia wpłatę brutto na kwotę netto z cennika (`kredyty.kwota_netto_z_brutto`), a wpłata spoza cennika nie daje kredytów | jedna zasada „cena netto + VAT” dla planów i doładowań |
 | 7 | Ekran potwierdzenia przed przekazaniem do Stripe (okno `dialog` w `plany.js`): cena netto, VAT (stawka z cennika) i kwota brutto; przycisk „Zatwierdzam kwotę brutto …” oraz „Wróć” | kwotę brutto zatwierdza użytkownik przed kasą |
 | 8 | Serwer wymaga trzeciego potwierdzenia `zgoda_kwota_brutto` (422 bez niego); gdy żądanie niesie `kwota_brutto_gr`, musi równać się kwocie liczonej przez serwer (409 przy różnicy). Zatwierdzenie jest zapisane w rejestrze zgód (`kwota-brutto`) z brzmieniem kwoty | dowód, jaką kwotę użytkownik zatwierdził |
-| 9 | Regulamin w wersji 1.5 (rozdz. 5): ceny netto, VAT ze stawki obowiązującej w dniu zakupu, zatwierdzenie kwoty brutto, rabat liczony od brutto, faktury z netto, VAT i brutto | zgodność dokumentu z działaniem |
+| 9 | Regulamin w wersji 1.5 (rozdz. „Plany i płatności”): ceny netto, VAT ze stawki obowiązującej w dniu zakupu, zatwierdzenie kwoty brutto, rabat liczony od brutto, faktury z netto, VAT i brutto | zgodność dokumentu z działaniem |
 
 ## Konsekwencje
 

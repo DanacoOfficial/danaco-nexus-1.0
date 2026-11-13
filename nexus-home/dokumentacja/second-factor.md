@@ -20,10 +20,10 @@
 | **Odbiorcy** | programista Nexus Home, administrator Nexus Home |
 | **Przeznaczenie** | Opisuje aplikację uwierzytelniającą, kody zapasowe, klucze dostępu, limity prób i captcha, żeby zmieniać je bez naruszania bezpieczeństwa logowania. |
 | **Zakres** | tabele drugiego składnika, TOTP i kody zapasowe, WebAuthn, przebieg logowania, trasy, parametry OIDC, trwałe limity prób, Cloudflare Turnstile, konfiguracja, administracja |
-| **Poza zakresem** | pozostałe trasy konta ([Konta i sesje](konta-i-sesje.md)), logowanie kontem zewnętrznym ([ADR-0005](adr/0005-logowanie-kontem-zewnetrznym.md)) |
+| **Poza zakresem** | pozostałe trasy konta ([Konta i sesje](accounts-and-sessions.md)), logowanie kontem zewnętrznym ([ADR-0005](adr/0005-external-account-login.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
-| **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [OIDC](oidc.md) · [Runbook](runbook.md) |
-| **Źródła normatywne** | `backend/nexus_home/dwuetapowe/`, `backend/nexus_home/api/dwuetapowe.py`, `backend/nexus_home/limity_prob.py`, `backend/nexus_home/captcha.py`, `backend/nexus_home/zdarzenia_logowania.py`, `backend/nexus_home/oidc/ponowne_logowanie.py`, `backend/nexus_home/models/logowanie_dwuetapowe.py`, `strona/komponenty/{logowanie-drugi-skladnik,logowanie-kluczem,panel-drugi-skladnik,panel-klucze-dostepu,captcha-turnstile}`, [ADR-0001](adr/0001-drugi-skladnik-i-klucze-dostepu.md) |
+| **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [OIDC](oidc.md) · [Runbook](runbook.md) |
+| **Źródła normatywne** | `backend/nexus_home/dwuetapowe/`, `backend/nexus_home/api/dwuetapowe.py`, `backend/nexus_home/limity_prob.py`, `backend/nexus_home/captcha.py`, `backend/nexus_home/zdarzenia_logowania.py`, `backend/nexus_home/oidc/ponowne_logowanie.py`, `backend/nexus_home/models/logowanie_dwuetapowe.py`, `strona/komponenty/{logowanie-drugi-skladnik,logowanie-kluczem,panel-drugi-skladnik,panel-klucze-dostepu,captcha-turnstile}`, [ADR-0001](adr/0001-second-factor-and-passkeys.md) |
 | **Zasada nadrzędna** | Drugi składnik nigdy nie zostaje obniżony przez ponowienie, równoległe żądanie ani logowanie kontem zewnętrznym. |
 
 ## Spis treści
@@ -101,7 +101,7 @@ modułu `models/logowanie_dwuetapowe.py`. Home nie ma numerowanych migracji. Kol
 | `POST /logowanie/klucz/opcje` i `POST /logowanie/klucz` | klucz dostępu bez hasła | sesja z `amr = hwk user mfa` |
 
 Wyzwanie drugiego składnika żyje `NEXUS_HOME_MFA_WYZWANIE_MINUTY` (5) i ma pięć prób; po wyczerpaniu
-przepada, a nowe daje tylko ponowne hasło. Błędne kody liczą się dodatkowo na konto (rozdz. 7), więc
+przepada, a nowe daje tylko ponowne hasło. Błędne kody liczą się dodatkowo na konto (rozdz. „Trwałe limity prób”), więc
 kolejne wyzwania nie dają nowych prób. Logowanie samym kluczem nie wymaga aplikacji uwierzytelniającej:
 klucz z UV to dwa składniki.
 
@@ -219,8 +219,8 @@ wpis w `administracja_czynnosci`. `konto pokaz` podaje stan drugiego składnika.
 
 | Granica | Skutek |
 |---|---|
-| Dziennik bezpieczeństwa | zdarzenia przechodzą przez `zdarzenia_logowania.zapisz` do dziennika konta ([ADR-0004](adr/0004-sesje-przegladarki-i-dziennik-bezpieczenstwa.md)); zdarzenie bez rozpoznanego konta trafia tylko do dziennika aplikacji |
-| Logowanie kontem zewnętrznym | konto z włączoną aplikacją dostaje po powrocie to samo wyzwanie co po haśle (`/zaloguj#mfa=…`), a `amr` sesji zaczyna się od `fed` ([ADR-0005](adr/0005-logowanie-kontem-zewnetrznym.md)) |
+| Dziennik bezpieczeństwa | zdarzenia przechodzą przez `zdarzenia_logowania.zapisz` do dziennika konta ([ADR-0004](adr/0004-browser-sessions-and-security-log.md)); zdarzenie bez rozpoznanego konta trafia tylko do dziennika aplikacji |
+| Logowanie kontem zewnętrznym | konto z włączoną aplikacją dostaje po powrocie to samo wyzwanie co po haśle (`/zaloguj#mfa=…`), a `amr` sesji zaczyna się od `fed` ([ADR-0005](adr/0005-external-account-login.md)) |
 | Brak kodu QR | panel pokazuje sekret do wpisania i odsyłacz `otpauth://` |
 | Atestacja producenta kluczy | nie jest sprawdzana, nie ma listy dopuszczonych modeli kluczy |
 | Konto z samymi kluczami dostępu | loguje się hasłem jednoskładnikowo; drugi składnik po haśle wymusza dopiero włączona aplikacja |

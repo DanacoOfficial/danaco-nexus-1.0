@@ -22,7 +22,7 @@
 | **Zakres** | układ na serwerze, pliki konfiguracji i zmienne etapu, administracja kontami, poczta systemowa, raport marży, usuwanie danych Sync, baza, uruchomienie, kontrola, test dymny |
 | **Poza zakresem** | czynności administratora w trakcie pracy usługi ([Runbook](../dokumentacja/runbook.md)), serwer Caddy i jednostki platformy (repozytorium główne `danaco-nexus-1.0`) |
 | **Dokument nadrzędny** | [Wdrożenie — katalog](README.md) |
-| **Dokumenty powiązane** | [Runbook](../dokumentacja/runbook.md) · [Plany i płatności](../dokumentacja/platnosci/plany-i-platnosci.md) · [Poczta systemowa](../dokumentacja/poczta-systemowa.md) · [Konta i sesje](../dokumentacja/konta-i-sesje.md) |
+| **Dokumenty powiązane** | [Runbook](../dokumentacja/runbook.md) · [Plany i płatności](../dokumentacja/platnosci/plans-and-payments.md) · [Poczta systemowa](../dokumentacja/system-mail.md) · [Konta i sesje](../dokumentacja/accounts-and-sessions.md) |
 | **Źródła normatywne** | `deploy/install-stage.sh`, `deploy/nexus-home-cli.sh`, `deploy/wydania/aplikacja.sh`, `backend/nexus_home/config.py`, `wydania/nexus-home.conf` w repozytorium głównym |
 | **Zasada nadrzędna** | Sekrety leżą w plikach 0600 w katalogu sekretów etapu; w repozytorium, poleceniach i wynikach ich wartości nie występują. |
 
@@ -95,21 +95,21 @@ cudzysłowach systemd zdjąłby cudzysłowy z JSON-a.
 |---|---|
 | `NEXUS_HOME_DATABASE_URL` | `'postgresql+asyncpg://<rola>@/<baza>?host=…/environments/production/nexus/data/run&port=5433'` |
 | `NEXUS_HOME_DATA_DIR` | `<etap>/dane` |
-| `NEXUS_HOME_PUBLIC_URL`, `NEXUS_HOME_OIDC_WYSTAWCA` | adres etapu z tabeli w rozdz. 1 |
+| `NEXUS_HOME_PUBLIC_URL`, `NEXUS_HOME_OIDC_WYSTAWCA` | adres etapu z tabeli w rozdz. „Układ na serwerze” |
 | `NEXUS_HOME_COOKIE_SECURE` | `true` |
 | `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`, `…_WEBHOOK_SEKRET_PLIK` | po instalacji puste (sprzedaż wyłączona); koordynator wpisuje ścieżki plików w `secrets/`, gdy sprzedaż ma ruszyć |
 | `NEXUS_HOME_SYNC_URL` | serwer Sync Nexus One etapu: `http://127.0.0.1:8991` (production), `http://127.0.0.1:8981` (staging); pusty — wysyłka usunięć wyłączona |
 | `NEXUS_HOME_SYNC_SEKRET_PLIK` | `<etap>/konfiguracja/secrets/nexus-one-sync-secret` (sekret współdzielony z serwerem Sync) |
 | `NEXUS_HOME_NEXUS_URL` | API Nexusa etapu dla rodzin i organizacji w panelu konta oraz zdarzeń konta: `http://127.0.0.1:8930` (production), `http://127.0.0.1:8950` (staging); pusty — sekcje „Rodzina” i „Organizacja” wyłączone |
 | `NEXUS_HOME_NEXUS_SEKRET_PLIK` | `<etap>/konfiguracja/secrets/nexus-sekret-wewnetrzny` (te same bajty co `home-sekret-wewnetrzny` Nexusa, `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`; jedna linia znaków URL-safe, co najmniej 32; umowa `umowy/rodzina-firma`) |
-| `NEXUS_HOME_POCZTA_PLIK` | `<etap>/konfiguracja/secrets/system-mail.json` — konto SMTP poczty systemowej (rozdz. 4) |
+| `NEXUS_HOME_POCZTA_PLIK` | `<etap>/konfiguracja/secrets/system-mail.json` — konto SMTP poczty systemowej (rozdz. „Poczta systemowa”) |
 
 Pozostałe zmienne (`NEXUS_HOME_KLUCZE_APLIKACJI`, `NEXUS_HOME_PLATNOSCI_CENY` i inne z
-[Plany i płatności](../dokumentacja/platnosci/plany-i-platnosci.md), `NEXUS_HOME_SYNC_ODSTEP_S` — co ile
+[Plany i płatności](../dokumentacja/platnosci/plans-and-payments.md), `NEXUS_HOME_SYNC_ODSTEP_S` — co ile
 sekund proces sprawdza kolejkę usunięć Sync, domyślnie 60) dopisuje koordynator, gdy są potrzebne. Zmienne
 bezpieczeństwa kont (`NEXUS_HOME_MFA_*`, `NEXUS_HOME_WEBAUTHN_*`, `NEXUS_HOME_TURNSTILE_*`,
 `NEXUS_HOME_SSO_*`, `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA`) opisuje [Runbook](../dokumentacja/runbook.md),
-rozdz. 13.
+rozdz. „Bezpieczeństwo kont”.
 
 `NEXUS_HOME_POWROT_DOZWOLONE` to początki adresów aplikacji, do których logowanie i zakładanie konta
 wracają z parametru `next`, na przykład `'["https://app.danaco-nexus.pl"]'`; bez niej wolno wracać tylko
@@ -131,7 +131,7 @@ Polecenia idą przez `deploy/nexus-home-cli.sh <etap> …` (konto usług, `sudo`
 | `konto odblokuj ADRES [--powod …]` | zdejmuje blokadę |
 | `konto plan ADRES [--plan bez_limitu\|pro_goscinny] [--cofnij]` | nadaje plan ręczny (kredyty raz albo co miesiąc) albo przywraca plan bezpłatny; konto z subskrypcją Stripe jest odrzucane |
 | `konto mfa-wylacz ADRES` | zdejmuje drugi składnik użytkownikowi, który stracił telefon i kody |
-| `konta-startowe [--plik …]` | zakłada konta z listy etapu; hasła początkowe wyłącznie do plików 0600 ([Runbook](../dokumentacja/runbook.md), rozdz. 8) |
+| `konta-startowe [--plik …]` | zakłada konta z listy etapu; hasła początkowe wyłącznie do plików 0600 ([Runbook](../dokumentacja/runbook.md), rozdz. „Konta startowe wydania”) |
 | `kontrola` | sześć kontroli po kolei (płatności, usuwanie Sync, poczta, wylogowanie zaplecza, zdarzenia do aplikacji, zachowanie danych); kod 1, gdy którakolwiek zgłasza problem |
 
 Każda czynność na koncie zostawia wpis w tabeli `administracja_czynnosci` (konto systemowe z `SUDO_USER`,
@@ -145,7 +145,7 @@ platformy.
 ## 4. Poczta systemowa
 
 Wiadomości kont i płatności wychodzą z konta `noreply@danaco-nexus.pl` przez SMTP serwera poczty (te same
-ustawienia co poczta portalu Nexusa); wykaz wiadomości: [Poczta systemowa](../dokumentacja/poczta-systemowa.md).
+ustawienia co poczta portalu Nexusa); wykaz wiadomości: [Poczta systemowa](../dokumentacja/system-mail.md).
 Kod: `backend/nexus_home/poczta/`; szablony wspólnego układu: `szablony/_uklad.html`, `_makra.html`,
 `_makra.txt`, a lista wiadomości i ich zmiennych: `szablony/wiadomosci.json`.
 
@@ -174,7 +174,7 @@ Kod: `backend/nexus_home/poczta/`; szablony wspólnego układu: `szablony/_uklad
 | `NEXUS_HOME_MAIL_URL`, `NEXUS_HOME_MAIL_SEKRET_PLIK` | adres płaszczyzny sterowania Nexus Mail na pętli zwrotnej: `http://127.0.0.1:8913` (production) i `http://127.0.0.1:8903` (staging); instalator dopisuje go domyślnie, a opcja `--mail` pozwala go nadpisać. Trasy `/v1/service/*` i `/wewnetrzne/*` nie są publikowane w konfiguracji serwera Caddy. Płaszczyzna sterowania Nexus Mail (pętla zwrotna) i plik klucza usługi Home (`secrets/nexus-mail-sekret-usluga`, 0600): zakładanie skrzynki, dostępność adresu; bez nich rejestracja z domeną kont odpowiada 503 |
 | `NEXUS_HOME_ZDARZENIA_NEXUS_SEKRET_PLIK`, `…_ZDARZENIA_SYNC_SEKRET_PLIK`, `…_ZDARZENIA_MAIL_SEKRET_PLIK` | osobne sekrety odbioru zdarzeń konta w aplikacjach (nagłówek `X-Nexus-Sekret`); domyślnie `secrets/zdarzenia-{nexus,sync,mail}`, 0600 |
 | `NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`, `NEXUS_HOME_ZDARZENIA_ODSTEP_S` | dni zachowania danych po braku opłaty (30) i odstęp wysyłki zdarzeń konta do aplikacji w sekundach (60) |
-| `NEXUS_HOME_ADMINISTRATORZY` | adresy kont administratorów platformy po przecinku (na przykład adres konta właściciela); tylko te konta widzą stronę `/administracja` z lejkiem (rozdz. 5.2 [Runbooka](../dokumentacja/runbook.md)); pusta — panel wyłączony |
+| `NEXUS_HOME_ADMINISTRATORZY` | adresy kont administratorów platformy po przecinku (na przykład adres konta właściciela); tylko te konta widzą stronę `/administracja` z lejkiem (rozdz. „Lejek i panel administracji” [Runbooka](../dokumentacja/runbook.md)); pusta — panel wyłączony |
 | `NEXUS_HOME_RAPORT_MARZY_DO` | odbiorca raportu marży, domyślnie `support@danaco-nexus.pl`; pusta — wysyłka wyłączona |
 
 Plik konta ma format `poczta-systemowa.json` Nexusa: `{"login": "noreply@danaco-nexus.pl", "password":
@@ -226,10 +226,10 @@ sudo $CLI production marza --wyslij                              # e-mail na NEX
 
 ## 6. Usuwanie danych Sync Nexus One
 
-Wymóg RODO (karta 64 audytu z 03.10.2026): usunięcie konta w Home usuwa dane synchronizacji tego konta w
+Wymóg RODO (audyt z 03.10.2026): usunięcie konta w Home usuwa dane synchronizacji tego konta w
 serwerze Sync Nexus One. Umowa: `repozytorium/umowy/sync/openapi.yaml`; kod:
 `backend/nexus_home/sync_usuwanie.py`. Zdarzenia dla Nexusa i Nexus Mail opisuje
-[Integracja aplikacji](../dokumentacja/integracja-aplikacji.md), rozdz. 6.
+[Integracja aplikacji](../dokumentacja/app-integration.md), rozdz. „Zdarzenia konta: usunięcie i dane ponad plan”.
 
 - `konta.usun_konto` zapisuje w tej samej transakcji wpis w tabeli `sync_usuniecia_kont` (tabelę zakłada
   `create_schema`, czyli `nexus-home-cli schemat` przy wydaniu).
@@ -289,15 +289,15 @@ Bez nich `install-stage.sh` kończy się kodem 3 i wypisuje te wiersze. Limit po
 
 ## 8. Uruchomienie
 
-Etapy są zainstalowane (układ w rozdz. 1). Wydanie prowadzą skrypty `wydania/` repozytorium głównego
+Etapy są zainstalowane (układ w rozdz. „Układ na serwerze”). Wydanie prowadzą skrypty `wydania/` repozytorium głównego
 (`W=<projekt>/repositories/danaco-nexus-1.0/wydania`): `$W/zbuduj.sh nexus-home`,
 `sudo $W/wypchnij.sh nexus-home staging`, `sudo $W/wypchnij.sh nexus-home production`; lista wersji:
 `$W/wersje.sh nexus-home`; cofnięcie: `sudo $W/cofnij.sh nexus-home 1`. Pierwsza instalacja etapu i zmiana
 jego konfiguracji: `sudo <wersja>/deploy/install-stage.sh <etap>` (`--sprawdz` niczego nie zmienia), a po
 niej przeniesienie kont i planów (`przenies-konta`, `plany-platformy`,
-[Plany i płatności](../dokumentacja/platnosci/plany-i-platnosci.md), rozdz. 11), klucze OIDC
-(`oidc-klucze przenies`, [Runbook](../dokumentacja/runbook.md), rozdz. 2) i konta startowe
-([Runbook](../dokumentacja/runbook.md), rozdz. 8). Jednostki systemd renderuje
+[Plany i płatności](../dokumentacja/platnosci/plans-and-payments.md), rozdz. „Przeniesienie z bazy Nexusa”), klucze OIDC
+(`oidc-klucze przenies`, [Runbook](../dokumentacja/runbook.md), rozdz. „Klucze podpisu OIDC”) i konta startowe
+([Runbook](../dokumentacja/runbook.md), rozdz. „Konta startowe wydania”). Jednostki systemd renderuje
 `repositories/danaco-nexus-1.0/platforma/jednostki/renderuj.py`.
 
 ---
@@ -319,7 +319,7 @@ Po przeładowaniu etapu (`wydania/dym.sh`): `GET /api/konto/stan` (proces wstaje
 bazą i uzgodnieniu schematu), odkrywanie OIDC z wystawcą z `nexus-home.env`, JWKS z co najmniej jednym
 kluczem, strona główna wersji, a z `smoke-account.env` — logowanie i `GET /api/konto/ja`. Zmienne:
 `NEXUS_HOME_SMOKE_URL` (adres zaplecza), `NEXUS_HOME_SMOKE_SITE_URL` (strona przez serwer Caddy, po kroku z rozdz.
-11), `NEXUS_HOME_SMOKE_ACCOUNT`, `NEXUS_HOME_SMOKE_ACCOUNT_REQUIRED`, `DYM_LIMIT_S`. Porażka na production cofa
+„Fragment konfiguracji Caddy”), `NEXUS_HOME_SMOKE_ACCOUNT`, `NEXUS_HOME_SMOKE_ACCOUNT_REQUIRED`, `DYM_LIMIT_S`. Porażka na production cofa
 wersję (`przywracanie/1`); pierwsze wydanie nie ma do czego wrócić.
 
 ---

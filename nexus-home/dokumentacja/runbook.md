@@ -22,7 +22,7 @@
 | **Zakres** | polecenia `nexus-home-cli` i skutki każdego z nich |
 | **Poza zakresem** | awarie serwera Caddy, bazy i wydań (dokumentacja platformy `danaco-nexus-1.0`), wdrożenie etapu ([Wdrożenie](../deploy/wdrozenie.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
-| **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [OIDC](oidc.md) · [Poczta systemowa](poczta-systemowa.md) · [Plany i płatności](platnosci/README.md) · [Wdrożenie](../deploy/wdrozenie.md) |
+| **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [OIDC](oidc.md) · [Poczta systemowa](system-mail.md) · [Plany i płatności](platnosci/README.md) · [Wdrożenie](../deploy/wdrozenie.md) |
 | **Źródła normatywne** | `backend/nexus_home/cli.py`, `deploy/nexus-home-cli.sh`, `deploy/wdrozenie.md` |
 | **Zasada nadrzędna** | Wartości sekretów nie pojawiają się w poleceniach, wynikach ani plikach spoza katalogu sekretów (0600). |
 
@@ -191,7 +191,7 @@ stan serwera Sync; `CLI usuwanie-sync ponow` wysyła wszystkie oczekujące od ra
 `CLI zdarzenia-aplikacji kontrola` zgłasza kodem 1 zdarzenie zaległe ponad 48 godzin, po 20 próbach albo
 odrzucone na stałe, i wypisuje aplikacje bez adresu lub sekretu. `CLI zdarzenia-aplikacji ponow`
 wysyła wszystkie oczekujące od razu, także odrzucone. Zdarzenia: `konto_usuniete` (Nexus, Mail) i
-`dane_ponad_plan_do_usuniecia` (Nexus, Sync, Mail), [ADR-0011](adr/0011-zdarzenia-konta-do-aplikacji.md).
+`dane_ponad_plan_do_usuniecia` (Nexus, Sync, Mail), [ADR-0011](adr/0011-account-events-to-applications.md).
 
 | Aplikacja | Adres (zmienna) | Ścieżka | Sekret odbioru (plik) |
 |---|---|---|---|
@@ -213,7 +213,7 @@ ma te same bajty, co ma odbiorca, i jest inny niż sekrety pozostałych tras.
 
 `CLI zachowanie-danych kontrola` zgłasza kodem 1 konta po terminie bez zgłoszenia, a
 `CLI zachowanie-danych wykonaj` robi przegląd od razu (okres: `NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`, 30;
-[ADR-0013](adr/0013-brak-oplaty-30-dni-zachowania-danych.md)) i dopisuje miesięczne przydziały planów
+[ADR-0013](adr/0013-unpaid-30-day-data-retention.md)) i dopisuje miesięczne przydziały planów
 ręcznych.
 
 ### 6.3 Rejestracja z adresem w domenie kont
@@ -223,7 +223,7 @@ adres Nexus Mail dopisuje tak samo (`NEXUS_HOME_MAIL_URL`: `http://127.0.0.1:891
 `http://127.0.0.1:8903` w stagingu; nadpisanie opcją `--mail`, [Wdrożenie](../deploy/wdrozenie.md)). Rejestracja wymaga
 `NEXUS_HOME_POCZTA_DOMENA_KONT`, `NEXUS_HOME_MAIL_URL` i pliku `NEXUS_HOME_MAIL_SEKRET_PLIK` (klucz
 usługi Home dla płaszczyzny sterowania Nexus Mail). Bez Mail rejestracja odpowiada 503
-`poczta_niedostepna` i nie zakłada konta ([ADR-0010](adr/0010-adres-konta-jest-skrzynka-nexus-mail.md)).
+`poczta_niedostepna` i nie zakłada konta ([ADR-0010](adr/0010-account-address-is-nexus-mail-mailbox.md)).
 Osierocona skrzynka (konto nie powstało po założeniu skrzynki) znika od razu, a w razie błędu — w
 uzgodnieniu Mail (`konto_nieznane`).
 
@@ -251,7 +251,7 @@ decyzji właściciela — Home nie ma polecenia zmiany adresu za użytkownika.
 
 ## 8. Konta startowe wydania
 
-Dotyczy kont startowych i planu Pro-gościnnego ([ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md)). **Krok wykonuje się
+Dotyczy kont startowych i planu Pro-gościnnego ([ADR-0015](adr/0015-starter-accounts-and-guest-pro-plan.md)). **Krok wykonuje się
 przy budowie wydania, w sesji z prawami roota.**
 
 1. Skopiuj `deploy/konta-startowe.json.wzor` do pliku konfiguracji etapu (`Settings.konta_startowe_plik`,
@@ -334,9 +334,9 @@ listy `COLUMNS` modeli.
 | Logowanie Google i Microsoft | `NEXUS_HOME_SSO_GOOGLE_CLIENT_ID`, `NEXUS_HOME_SSO_MICROSOFT_CLIENT_ID` (+ `…_DZIERZAWA`) i pliki sekretów `sekrety/sso-google-sekret`, `sekrety/sso-microsoft-sekret` (0600); adres powrotu u dostawcy: `<NEXUS_HOME_PUBLIC_URL>/api/konto/sso/<google\|microsoft>/powrot`. Bez wartości przycisków nie ma |
 | Captcha Turnstile | `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY` i plik `sekrety/turnstile-sekret`; serwer Caddy dopuszcza `challenges.cloudflare.com` w CSP. Pusty klucz wyłącza kontrolę |
 | Klucze dostępu | `NEXUS_HOME_WEBAUTHN_RP_ID` i `NEXUS_HOME_WEBAUTHN_ORIGINS` (domyślnie z `PUBLIC_URL`); etap pod adresem IP ich nie oferuje |
-| SAML | konfiguracja i metadane działają, odbiór odpowiedzi jest wyłączony [BRAK] do zatwierdzenia biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organizacji-konfiguracja-bez-odbioru.md)) |
-| Wiadomości o blokadzie i odblokowaniu | włączone zawsze ([ADR-0014](adr/0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md)) |
-| Nowe logowanie i wznowienie planu | wychodzą domyślnie; `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza je na etapie testowym ([ADR-0002](adr/0002-wiadomosci-dodatkowe-za-przelacznikiem.md)) |
+| SAML | konfiguracja i metadane działają, odbiór odpowiedzi jest wyłączony [BRAK] do zatwierdzenia biblioteki podpisu XML ([ADR-0006](adr/0006-organization-saml-configuration-without-receiver.md)) |
+| Wiadomości o blokadzie i odblokowaniu | włączone zawsze ([ADR-0014](adr/0014-block-messages-enabled-by-default.md)) |
+| Nowe logowanie i wznowienie planu | wychodzą domyślnie; `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza je na etapie testowym ([ADR-0002](adr/0002-additional-messages-behind-switch.md)) |
 
 ---
 

@@ -13,8 +13,8 @@ Programiści Nexus Home i zespoły aplikacji platformy (Nexus, Nexus One, Nexus 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `plany-i-platnosci.md` | plany, trasy, zdarzenia Stripe, brak opłaty i usunięcie konta, konfiguracja Stripe, plan w aplikacjach | zespół (git) | tak |
-| `KREDYTY.md` | kredyty konta: przydziały, obciążenie, zasady księgi | zespół (git) | tak |
+| `plans-and-payments.md` | plany, trasy, zdarzenia Stripe, brak opłaty i usunięcie konta, konfiguracja Stripe, plan w aplikacjach | zespół (git) | tak |
+| `credits.md` | kredyty konta: przydziały, obciążenie, zasady księgi | zespół (git) | tak |
 
 ## Sprzątanie
 

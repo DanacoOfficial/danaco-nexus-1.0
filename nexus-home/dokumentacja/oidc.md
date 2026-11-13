@@ -20,9 +20,9 @@
 | **Odbiorcy** | programista aplikacji logującej się kontem Danaco Nexus, administrator Nexus Home |
 | **Przeznaczenie** | Opisuje trasy, klientów, zakresy, tokeny i wylogowanie dostawcy tożsamości, żeby aplikacja mogła zalogować użytkownika kontem Home. |
 | **Zakres** | trasy `/oauth/*` i odkrywanie, klienci i adresy powrotu, zakresy i oświadczenia, przebieg logowania, tokeny, klucze podpisu, wylogowanie, `prompt`/`acr`/`amr` |
-| **Poza zakresem** | pytanie aplikacji o dostęp ([Integracja aplikacji](integracja-aplikacji.md)), drugi składnik ([Drugi składnik](drugi-skladnik.md)), konta i sesje przeglądarki ([Konta i sesje](konta-i-sesje.md)) |
+| **Poza zakresem** | pytanie aplikacji o dostęp ([Integracja aplikacji](app-integration.md)), drugi składnik ([Drugi składnik](second-factor.md)), konta i sesje przeglądarki ([Konta i sesje](accounts-and-sessions.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
-| **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [Integracja aplikacji](integracja-aplikacji.md) · [Drugi składnik](drugi-skladnik.md) · [Runbook](runbook.md) |
+| **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [Integracja aplikacji](app-integration.md) · [Drugi składnik](second-factor.md) · [Runbook](runbook.md) |
 | **Źródła normatywne** | `backend/nexus_home/api/oidc.py`, `backend/nexus_home/oidc/`, `backend/nexus_home/models/oidc.py`, `backend/nexus_home/wylogowanie_zaplecza.py`, umowa `umowy/konta/openapi.yaml` w repozytorium głównym platformy, ADR-0003 |
 | **Zasada nadrzędna** | Gdy dokument i kod różnią się, obowiązuje kod; operacje umowy o stanie `zaimplementowane` mają odpowiedniki w kodzie. |
 
@@ -48,7 +48,7 @@ Nexus Home jest jedynym dostawcą tożsamości platformy (Nexus, Nexus One, Nexu
 klientami publicznymi pierwszej strony: bez sekretu klienta (`token_endpoint_auth_methods_supported:
 none`), z obowiązkowym PKCE `S256` i bez ekranu zgody. Hasło widzi wyłącznie Home; aplikacja dostaje
 kod, a w zamian tokeny. Logowaniem w `/oauth/authorize` jest istniejąca sesja przeglądarki konta
-([Konta i sesje](konta-i-sesje.md), rozdz. 2).
+([Konta i sesje](accounts-and-sessions.md), rozdz. „Sesja w przeglądarce”).
 
 ---
 
@@ -61,7 +61,7 @@ Trasy leżą pod wystawcą etapu (`NEXUS_HOME_OIDC_WYSTAWCA`: `https://danaco-ne
 |---|---|
 | `GET /.well-known/openid-configuration` | odkrywanie (publiczne, pamięć podręczna 5 minut); bez wystawcy w konfiguracji 503 |
 | `GET /.well-known/jwks.json` | klucze publiczne: aktywny i poprzednie z okresu retencji |
-| `GET /oauth/authorize` | kod autoryzacji; niezalogowanego kieruje na `/zaloguj?next=…`, przy `prompt=none` zwraca `login_required`; obsługuje `prompt=login`, `prompt=create`, `max_age`, `acr_values` (rozdz. 9) |
+| `GET /oauth/authorize` | kod autoryzacji; niezalogowanego kieruje na `/zaloguj?next=…`, przy `prompt=none` zwraca `login_required`; obsługuje `prompt=login`, `prompt=create`, `max_age`, `acr_values` (rozdz. „Uwierzytelnienie: prompt, max_age, acr, amr”) |
 | `POST /oauth/token` | `authorization_code` i `refresh_token` (z rotacją); wymiana z kluczem aplikacji nie ma limitu po adresie IP |
 | `GET`, `POST /oauth/userinfo` | oświadczenia konta według zakresów tokenu |
 | `POST /oauth/revoke` | RFC 7009; unieważnia rodzinę tokenów i odpowiada 200 także dla nieznanego tokenu |
@@ -71,7 +71,7 @@ Trasy leżą pod wystawcą etapu (`NEXUS_HOME_OIDC_WYSTAWCA`: `https://danaco-ne
 Nieudane wymiany w `/oauth/token` z jednego adresu IP (dla IPv6 sieć `/64`) kończą się po 30 próbach
 w 15 minut odpowiedzią 429. Licznik jest w bazie, więc jest wspólny dla procesów i trwały po restarcie.
 
-Konto z hasłem początkowym ([Konta i sesje](konta-i-sesje.md), rozdz. 11) nie loguje aplikacji:
+Konto z hasłem początkowym ([Konta i sesje](accounts-and-sessions.md), rozdz. „Konta startowe i hasło początkowe”) nie loguje aplikacji:
 `/oauth/authorize` kieruje je na `/konto#bezpieczenstwo`, dopóki nie ustawi własnego hasła.
 
 ---
@@ -119,7 +119,7 @@ Oświadczenia konta w `id_token` i `userinfo`:
 | Oświadczenie | Treść |
 |---|---|
 | `sub` | identyfikator konta (zawsze) |
-| `nexus_plan` | kod planu z asystentem albo `null`; plan gościnny `pro_goscinny` występuje jako `professional` ([ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md)) |
+| `nexus_plan` | kod planu z asystentem albo `null`; plan gościnny `pro_goscinny` występuje jako `professional` ([ADR-0015](adr/0015-starter-accounts-and-guest-pro-plan.md)) |
 | `nexus_active` | czy plan daje asystenta |
 | `nexus_uslugi`, `nexus_krotnosc_agenta` | usługi planu i krotność pracy agenta |
 | `nexus_apps` | aplikacje dostępne kontu; wszystkie dla konta aktywnego |
@@ -148,7 +148,7 @@ Oświadczenia konta w `id_token` i `userinfo`:
 |---|---|---|
 | kod autoryzacji | 60 s | ponowne użycie unieważnia rodzinę wydaną z kodu |
 | access token (JWT ES256, `typ=at+jwt`) | 15 min | `sub`, `aud`, `scope`, `client_id`, `sid`, `jti` |
-| id token | 15 min | oświadczenia z rozdz. 4 |
+| id token | 15 min | oświadczenia z rozdz. „Zakresy, odbiorcy i oświadczenia” |
 | refresh token | 30 dni | jednorazowy: odświeżenie wydaje następny w tej samej rodzinie; ponowne użycie zużytego unieważnia rodzinę |
 
 W bazie leżą wyłącznie skróty kodów i refresh tokenów. Zasoby Home i aplikacje używające
@@ -164,7 +164,7 @@ Klucze ES256 leżą jako pliki `<kid>.pem` (PKCS#8, 0600) w katalogu `oidc-klucz
 (0700). Nazwa `kid` zaczyna się znacznikiem czasu utworzenia, a najnowszy klucz jest aktywny.
 Poprzednie zostają w JWKS przez 31 dni od utworzenia następcy — dłużej niż sesja aplikacji, bo
 wylogowanie sprawdza `id_token_hint` bez wygaśnięcia. Obsługa: `nexus-home-cli oidc-klucze
-pokaz|rotuj|sprzataj|przenies` (procedura: [Runbook](runbook.md), rozdz. 2).
+pokaz|rotuj|sprzataj|przenies` (procedura: [Runbook](runbook.md), rozdz. „Klucze podpisu OIDC”).
 
 ---
 
@@ -215,7 +215,7 @@ tylko przy niepustej konfiguracji. Kontrola: `nexus-home-cli wylogowania-zaplecz
 `acr`: `https://refeds.org/profile/mfa` przy `mfa` w `amr`, inaczej `https://refeds.org/profile/sfa`.
 Kod autoryzacji i rodzina refresh tokenów przenoszą `amr` i skrót sesji przeglądarki (`sesja_hash`),
 więc odświeżenie zachowuje te wartości, a zakończenie sesji kończy logowania aplikacji wydane z niej.
-Klient może też użyć wprost `/zaloz-konto?next=…`. Szczegóły drugiego składnika: [Drugi składnik](drugi-skladnik.md).
+Klient może też użyć wprost `/zaloz-konto?next=…`. Szczegóły drugiego składnika: [Drugi składnik](second-factor.md).
 
 ---
 
@@ -223,9 +223,9 @@ Klient może też użyć wprost `/zaloz-konto?next=…`. Szczegóły drugiego sk
 
 | Czego nie robi | Powód |
 |---|---|
-| nie sprawdza atestacji producenta kluczy dostępu | decyzja [ADR-0001](adr/0001-drugi-skladnik-i-klucze-dostepu.md) |
+| nie sprawdza atestacji producenta kluczy dostępu | decyzja [ADR-0001](adr/0001-second-factor-and-passkeys.md) |
 | nie wysyła wylogowania jednokrotnego do klienta bez wpisu w `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` | klient nie ma adresu odbiorcy |
-| nie przyjmuje odpowiedzi SAML [BRAK] | brak zatwierdzonej biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organizacji-konfiguracja-bez-odbioru.md)) |
+| nie przyjmuje odpowiedzi SAML [BRAK] | brak zatwierdzonej biblioteki podpisu XML ([ADR-0006](adr/0006-organization-saml-configuration-without-receiver.md)) |
 
 ---
 

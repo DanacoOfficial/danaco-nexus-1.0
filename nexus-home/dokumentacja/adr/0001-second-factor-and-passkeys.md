@@ -5,7 +5,7 @@
 | **Status** | przyjęta w kodzie 11.10.2026; do zatwierdzenia przez właściciela |
 | **Data** | 11.10.2026 |
 | **Dotyczy** | Nexus Home (konta, OIDC); aplikacje Nexus, Nexus One, Nexus Mail jako odbiorcy `acr` i `amr` |
-| **Opis wdrożenia** | `dokumentacja/drugi-skladnik.md` |
+| **Opis wdrożenia** | `dokumentacja/second-factor.md` |
 
 ## Kontekst
 

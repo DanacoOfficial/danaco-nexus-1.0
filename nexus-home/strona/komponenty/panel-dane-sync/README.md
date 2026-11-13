@@ -1,7 +1,7 @@
 # panel-dane-sync
 
 ## Cel
-Sekcja „Synchronizacja Nexus One” panelu konta Nexus Home (SY-04, AC-06): ile elementów każdego rodzaju przechowuje serwer
+Sekcja „Synchronizacja Nexus One” panelu konta Nexus Home (wymagania Nexus One: wyczyszczenie danych synchronizacji z poziomu konta oraz urządzenia i aktywne sesje z unieważnianiem): ile elementów każdego rodzaju przechowuje serwer
 Sync, które przeglądarki się synchronizują i wyczyszczenie danych po podaniu hasła. Dane: `GET|DELETE /api/konto/sync`
 (Home woła wewnętrzne punkty serwera Sync, `umowy/sync`).
 

@@ -2,7 +2,7 @@
 
 ## Cel
 
-Trasy HTTP usługi Nexus Home zgrupowane według dziedzin oraz fabryka aplikacji FastAPI. Trasy tylko przyjmują żądanie, sprawdzają dane wejściowe i wołają logikę z pakietu `nexus_home`; opis tras: `dokumentacja/konta-i-sesje.md`, `dokumentacja/oidc.md`, `dokumentacja/platnosci/`.
+Trasy HTTP usługi Nexus Home zgrupowane według dziedzin oraz fabryka aplikacji FastAPI. Trasy tylko przyjmują żądanie, sprawdzają dane wejściowe i wołają logikę z pakietu `nexus_home`; opis tras: `dokumentacja/accounts-and-sessions.md`, `dokumentacja/oidc.md`, `dokumentacja/platnosci/`.
 
 ## Kto korzysta
 
