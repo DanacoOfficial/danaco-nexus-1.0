@@ -67,17 +67,17 @@ sposób budowy do ustalenia. Chromium nie ma oficjalnej budowy macOS z Linuksa: 
 
 | Wariant | Zalety | Wady |
 |---|---|---|
-| A. Własny Mac z Apple silicon (Mac mini albo Studio) jako stały runner dostępny z serwera przez SSH | pełna kontrola, jednorazowy koszt, ciepłe pamięci podręczne skracają kolejne budowy | zakup i utrzymanie sprzętu; wolumin APFS na kilkaset GB i dużo pamięci (pierwsza budowa trwa godziny) |
-| B. Dedykowany Mac u dostawcy (runner samohostowany w chmurze) | bez zakupu, wynajem na czas wydań | koszt ciągły; hostowane runnery z limitem czasu zadania i małym dyskiem nie wystarczą na pełną budowę |
-| C. Komputer Mac właściciela, ręcznie | brak kosztów | każde wydanie wymaga właściciela, brak powtarzalności |
-| D. macOS po pierwszym wydaniu | brak kosztów teraz | zmiana decyzji o platformach pierwszego wydania |
+| Własny Mac z Apple silicon (Mac mini albo Studio) jako stały runner dostępny z serwera przez SSH | pełna kontrola, jednorazowy koszt, ciepłe pamięci podręczne skracają kolejne budowy | zakup i utrzymanie sprzętu; wolumin APFS na kilkaset GB i dużo pamięci (pierwsza budowa trwa godziny) |
+| Dedykowany Mac u dostawcy (runner samohostowany w chmurze) | bez zakupu, wynajem na czas wydań | koszt ciągły; hostowane runnery z limitem czasu zadania i małym dyskiem nie wystarczą na pełną budowę |
+| Komputer Mac właściciela, ręcznie | brak kosztów | każde wydanie wymaga właściciela, brak powtarzalności |
+| macOS po pierwszym wydaniu | brak kosztów teraz | zmiana decyzji o platformach pierwszego wydania |
 
 ---
 
 ## 4. Rekomendacja
 
-Wariant A, a do czasu zakupu wariant C. Od decyzji z 12.10.2026 macOS nie należy do pierwszego wydania (Windows x64 i Android,
-[Platformy i formaty pierwszego wydania](0057-first-release-platforms.md)), więc wariant C dotyczy wydania macOS, nie pierwszego. Podział pracy: budowa, podpis i notaryzacja na Macu
+Wariant „Własny Mac z Apple silicon”, a do czasu zakupu wariant „Komputer Mac właściciela, ręcznie”. Od decyzji z 12.10.2026 macOS nie należy do pierwszego wydania (Windows x64 i Android,
+[Platformy i formaty pierwszego wydania](0057-first-release-platforms.md)), więc wariant „Komputer Mac właściciela, ręcznie” dotyczy wydania macOS, nie pierwszego. Podział pracy: budowa, podpis i notaryzacja na Macu
 (`build.sh mac-arm64 chrome chrome/installer/mac`, potem `package-macos.sh mac-arm64`); pliki `.dmg` i sumy trafiają na serwer,
 gdzie powstaje wpis w katalogu wydań. Dwie architektury (`mac-arm64`, `mac-x64`) budowane są osobno, obraz uniwersalny nie jest
 potrzebny, bo serwer aktualizacji rozróżnia `arm64` i `x64`.
@@ -104,7 +104,7 @@ na macOS i otwarcia `nexus://` z systemu.
 ## 7. Do właściciela
 
 Wybór wariantu, konto Apple Developer (certyfikat Developer ID Application i klucz App Store Connect do `notarytool`) oraz, dla
-wariantu A, zakup Maca ([Blokady](../../BLOCKERS.md)).
+wariantu „Własny Mac z Apple silicon”, zakup Maca ([Blokady](../../BLOCKERS.md)).
 
 ---
 

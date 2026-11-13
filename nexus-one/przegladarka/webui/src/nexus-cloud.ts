@@ -1,6 +1,6 @@
 import { nexusError } from './nexus-chat.js';
 
-/** A file or folder of the user's Nexus Cloud (`/api/cloud/*`, Nexus contract §3). */
+/** A file or folder of the user's Nexus Cloud (`/api/cloud/*`, Nexus contract, section "Punkty dla przeglądarki"). */
 export interface CloudEntry {
   path: string;
   name: string;
@@ -93,7 +93,7 @@ export function saveBlob(blob: Blob, name: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-/** WebDAV access of this device to the account's files (Nexus contract, E2). */
+/** WebDAV access of this device to the account's files (Nexus contract, section "Dostęp WebDAV urządzenia"). */
 export interface DeviceAccess {
   webdav_url: string;
   login: string;

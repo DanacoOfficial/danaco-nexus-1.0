@@ -24,7 +24,7 @@
 | **Dokument nadrzędny** | [Nexus One](README.md) |
 | **Dokumenty powiązane** | [Wymagania produktu](docs/architecture/prd.md) · [Rejestr decyzji](DECISIONS.md) · [Stan weryfikacji](docs/validation/gates.md) · [Android: plan i stan](docs/android-plan.md) · [Integracje Nexus One z innymi aplikacjami](docs/integration/README.md) |
 | **Źródła normatywne** | `przegladarka/scripts/env.sh` · `tools/dev-env.sh` · `infrastruktura/deploy/stos/README.md` |
-| **Zasada nadrzędna** | Po wznowieniu pracy najpierw czyta się ten plik; plan ukończenia i rejestr decyzji właściciela leżą w repozytorium głównym (`docs/audyt-2026-10-11/plan-ukonczenia.md`). |
+| **Zasada nadrzędna** | Po wznowieniu pracy najpierw czyta się ten plik; plan ukończenia i rejestr decyzji właściciela leżą w repozytorium głównym (`docs/audit-2026-10-11/completion-plan.md`). |
 
 ---
 

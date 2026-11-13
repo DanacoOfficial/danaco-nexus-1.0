@@ -47,7 +47,7 @@
 ## 1. Stan
 
 Stan z 2026-10-11: usługi Nexusa (rdzeń konta, logowanie, Sync, ekrany) i dystrybucja (skrypty) są w kodzie i skryptach; nic nie zbudowano ani nie uruchomiono. Budowa rdzenia wymaga
-pobrania zależności Androida i budowy; polecenia opisuje rozdz. 2. Zakres Androida: „rdzeń i usługi”, dystrybucja przez Google Play i własny APK
+pobrania zależności Androida i budowy; polecenia opisuje rozdział „Budowa rdzenia”. Zakres Androida: „rdzeń i usługi”, dystrybucja przez Google Play i własny APK
 ([Decyzje właściciela z 30.09.2026](adr/0040-owner-decisions-2026-09-30.md)).
 
 ---
@@ -55,7 +55,7 @@ pobrania zależności Androida i budowy; polecenia opisuje rozdz. 2. Zakres Andr
 ## 2. Budowa rdzenia
 
 Gotowe w repozytorium: `build/args/android.gni` (kanał `stable`, pakiet `pl.danaco.nexusone`), `android-arm64.gn` i `android-x64.gn`, nazwa „Nexus One” i ikony
-(`overrides/chrome/android/java/res_chromium_base/`, `scripts/android-icons.py`), kod Nexus zależny od Views wyłączony poza Androidem (tabela w rozdz. 2.1). Cele: `chrome_public_apk` (plik własny) i
+(`overrides/chrome/android/java/res_chromium_base/`, `scripts/android-icons.py`), kod Nexus zależny od Views wyłączony poza Androidem (tabela w podrozdziale „Punkty styku łatek z budową Androida”). Cele: `chrome_public_apk` (plik własny) i
 `chrome_public_bundle` (AAB do Google Play). Celów trichrome nie używa się: mają pliki oczekiwań manifestu, które łamią dopisane aktywności (`chrome_public_apk` i `chrome_public_bundle` ich nie mają).
 
 Budowa jest zadaniem administratora (pobranie około 40 GB i godziny budowy; nie była uruchomiana):
@@ -65,7 +65,7 @@ cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/
 NEXUS_TARGET_OS=linux,win,android scripts/sync.sh      # gclient sync z zależnościami Androida (SDK, NDK, AFDO)
 scripts/apply-patches.sh                                # w tym łatka 200 (cele GN, manifest) i 090
 scripts/build.sh android-arm64 chrome_public_apk chrome_public_bundle
-scripts/package-android.sh android-arm64 ../dist        # podpis: rozdz. 4
+scripts/package-android.sh android-arm64 ../dist        # podpis: rozdział „Dystrybucja (skrypty)”
 ```
 
 Drzewo robocze zakładane przez `chromium-drzewo` korzysta ze wspólnych źródeł `kod/chromium/<wersja>`; zależności Androida muszą być w tych źródłach (ten sam `gclient sync` z `android` w

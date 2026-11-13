@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "End-to-end tests of Nexus One against a Danaco Nexus stage: Home sign-in (PKCE), Sync, assistant and files through the Nexus API (F14)",
+  "description": "End-to-end tests of Nexus One against a Danaco Nexus stage: Home sign-in (PKCE), Sync, assistant and files through the Nexus API (end-to-end gate)",
   "scripts": {
     "test": "xvfb-run -a -s '-screen 0 1400x900x24' playwright test"
   },

@@ -39,7 +39,7 @@ async function browser() {
   return chromium.launchPersistentContext(profile, {
     executablePath: chrome,
     headless: false,
-    // The Nexus web app's service worker answers /oauth/authorize with its SPA (BLOCKERS B-13);
+    // The Nexus web app's service worker answers /oauth/authorize with its SPA (BLOCKERS: "Poprawka service workera aplikacji Nexus");
     // the check is about the browser and Sync, so service workers stay off until Nexus fixes it.
     serviceWorkers: 'block',
     // Playwright starts Chromium with --disable-sync by default; this check is about Sync.

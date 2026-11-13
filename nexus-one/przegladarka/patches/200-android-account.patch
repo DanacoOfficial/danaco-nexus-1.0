@@ -53,7 +53,7 @@ index bb740340ea1694bf6fcb6beb6712d6bfca45d2fe..33e99390ccda8a0a7fa671c1da591162
 +            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|mcc|mnc|screenLayout|smallestScreenSize|uiMode" />
 +
 +        <!-- Return of the Nexus sign-in as an Android App Link; the host serves the
-+             assetlinks.json that lists this app (docs/android-plan.md, stage C). -->
++             assetlinks.json that lists this app (docs/android-plan.md, section "Dystrybucja (skrypty)"). -->
 +        <activity android:name="org.chromium.chrome.browser.nexus.NexusSignInCallbackActivity"
 +            android:theme="@style/Theme.BrowserUI.Translucent.NoTitleBar"
 +            android:exported="true"
@@ -88,7 +88,7 @@ index 3cee3624e2c493207fd984f6af9c6d52b5b3a5b2..9b501ae409d2e27edaa31b3f92b7e3f1
      ]
  
 +    # Nexus One account of the Android app: sign-in, Keystore, JNI bridge
-+    # (docs/android-plan.md, stage B).
++    # (docs/android-plan.md, section "Usługi Nexusa w aplikacji").
 +    sources += nexus_chrome_browser_android_sources
 +    deps += nexus_chrome_browser_android_deps
 +

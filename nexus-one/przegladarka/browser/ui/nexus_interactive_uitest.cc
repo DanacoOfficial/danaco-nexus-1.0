@@ -1,8 +1,8 @@
 // Copyright 2026 Danaco. All rights reserved.
 // Use of this source code is governed by the license in the LICENSE file.
 
-// Keyboard shortcut of the sidebar (PRD BR-03): Ctrl+Shift+. shows and hides
-// it (Cmd+Shift+. on macOS).
+// Keyboard shortcut of the sidebar (PRD requirement "Sidebar with modules"):
+// Ctrl+Shift+. shows and hides it (Cmd+Shift+. on macOS).
 
 #include "base/test/run_until.h"
 #include "chrome/app/chrome_command_ids.h"

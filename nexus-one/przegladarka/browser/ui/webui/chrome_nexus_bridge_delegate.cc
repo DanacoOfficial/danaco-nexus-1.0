@@ -66,7 +66,8 @@ namespace nexus {
 namespace {
 
 // Runs in an isolated world of the page, so page scripts cannot observe or
-// change it; only text is read (PRD AI-05: on explicit user request only).
+// change it; only text is read (PRD requirement "Page content sent only on
+// explicit request").
 constexpr char16_t kExtractPageScript[] =
     u"({title: document.title, url: location.href,"
     u" text: document.body ? document.body.innerText : ''})";

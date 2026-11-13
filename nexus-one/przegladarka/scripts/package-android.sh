@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Signs the Android build of Nexus One: the APK for the update server and the AAB for Google Play
-# (docs/android-plan.md, stage C).
+# (docs/android-plan.md, section "Dystrybucja (skrypty)").
 # Usage: package-android.sh [--require-signature] <variant> [output dir]
 #   variant: android-arm64 or android-x64; out/<variant> of the Chromium tree must be built with
 #            build.sh <variant> chrome_public_apk chrome_public_bundle

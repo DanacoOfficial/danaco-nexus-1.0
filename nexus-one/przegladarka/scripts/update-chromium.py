@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Moves Nexus One to a newer stable Chromium (PRD section 6: a stable release reaches users within
+"""Moves Nexus One to a newer stable Chromium (PRD section "Metryki sukcesu": a stable release reaches users within
 7 days, a security patch within 48 hours; docs/adr/0058-chromium-update-procedure.md).
 
   check                  compares CHROMIUM_VERSION with the releases that are stable on Linux,

@@ -23,7 +23,7 @@
 | **Poza zakresem** | wymagania — [Wymagania produktu](../architecture/prd.md); szczegóły zgodności ze standardem bezpieczeństwa — [OWASP ASVS 5.0 poziom 2](../security/asvs-l2.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Wymagania produktu](../architecture/prd.md) · [OWASP ASVS 5.0 poziom 2](../security/asvs-l2.md) · [Kontrola wydań](../../infrastruktura/docs/kontrola-wydan.md) · [Blokady](../../BLOCKERS.md) |
-| **Źródła normatywne** | wyniki uruchomień z dni wskazanych w tabeli · audyt z 2026-10-11 (repozytorium główne, `docs/audyt-2026-10-11/`) |
+| **Źródła normatywne** | wyniki uruchomień z dni wskazanych w tabeli · audyt z 2026-10-11 (repozytorium główne, `docs/audit-2026-10-11/`) |
 | **Zasada nadrzędna** | Słowa „spełnione” nie używa się bez dowodu z bieżącego kodu; od 2026-10-11 nie uruchamiano testów ani budów, więc żaden wiersz nie ma wyniku z tej daty. |
 
 ---

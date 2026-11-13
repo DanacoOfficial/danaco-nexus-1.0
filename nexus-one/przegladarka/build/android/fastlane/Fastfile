@@ -1,5 +1,5 @@
 # Upload of the Android App Bundle of Nexus One to Google Play (scripts/publish-play.sh runs this
-# lane; docs/android-plan.md, stage C). Everything comes from the environment of the script.
+# lane; docs/android-plan.md, section "Dystrybucja (skrypty)"). Everything comes from the environment of the script.
 default_platform(:android)
 
 platform :android do

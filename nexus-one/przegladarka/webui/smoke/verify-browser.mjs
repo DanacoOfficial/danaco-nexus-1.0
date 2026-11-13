@@ -1,4 +1,5 @@
-// Smoke test of a built Nexus One binary (F8 gate, PRD BR-01 and BR-09), driven over the
+// Smoke test of a built Nexus One binary (Linux x64 build and browser tests gate; PRD requirements
+// "Nexus One name and user agent string" and "no Google services outside the Web Store and CRLSet"), driven over the
 // DevTools protocol. Checks the version page, the user agent and the hosts contacted during an
 // idle start (net log, which also covers browser-process traffic such as GCM or updaters).
 //   node smoke/verify-browser.mjs <path to chrome binary>

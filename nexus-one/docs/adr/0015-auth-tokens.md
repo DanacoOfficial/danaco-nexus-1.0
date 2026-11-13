@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Tokeny dostępu i sesje fasady konta |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Status decyzji** | Przyjęta w części (2026-09-29); rotacja tokenu odświeżania i obsługa portali zastąpione w kodzie fasady zgodnie z opisem w rozdz. 3 |
+| **Status decyzji** | Przyjęta w części (2026-09-29); rotacja tokenu odświeżania i obsługa portali zastąpione w kodzie fasady zgodnie z opisem w rozdziale „Zmiany względem pierwotnego projektu” |
 | **Odbiorcy** | deweloper · administrator usług |
 | **Przeznaczenie** | Ustala rodzaje i czas życia tokenów wystawianych przez fasadę konta Nexus One oraz zasady podpisywania i unieważniania. |
 | **Zakres** | token dostępu, publikacja kluczy, przechowywanie kluczy prywatnych, token odświeżania, ważność sesji |

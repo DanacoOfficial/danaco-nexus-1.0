@@ -58,7 +58,7 @@ Kroki w `infrastruktura/deploy/wydania/aplikacja.sh` (`zbuduj_aplikacji`), bez p
 | obrazy | `nexus-account-api` i `nexus-update-server` oznaczone nazwą wydania |
 
 Kontrola nie buduje i nie testuje Chromium: `nexus_unittests`, `browser_tests`, `interactive_ui_tests`, kontrolę łatek (`przegladarka/scripts/export-patches.sh --check`,
-`update-chromium.py conflicts`) i pakowanie (`package.sh`, `package-windows.sh`) wykonuje się na maszynach budujących (rozdz. 3), a wynik trafia do [Stan weryfikacji](../../docs/validation/gates.md).
+`update-chromium.py conflicts`) i pakowanie (`package.sh`, `package-windows.sh`) wykonuje się na maszynach budujących (rozdział „Maszyny budujące Chromium”), a wynik trafia do [Stan weryfikacji](../../docs/validation/gates.md).
 
 ---
 

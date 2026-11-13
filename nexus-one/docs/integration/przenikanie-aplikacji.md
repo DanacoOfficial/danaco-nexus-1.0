@@ -40,7 +40,7 @@
 
 ## 1. Zasady
 
-- Przeglądarka używa tokenu OIDC z zakresami z kontraktu Nexusa (`dokumentacja/integracje/nexus-one.md`, rozdz. 3); punkt spoza tabeli kontraktu odpowiada kodem 401.
+- Przeglądarka używa tokenu OIDC z zakresami z kontraktu Nexusa (`dokumentacja/integracje/nexus-one.md`, rozdział „Punkty dla przeglądarki”); punkt spoza tabeli kontraktu odpowiada kodem 401.
 - Adres aplikacji Nexus to `ServiceConfig.issuer` (ta sama domena co API). Trasy aplikacji: `/c/<uuid rozmowy>`, `/m/<moduł>` (`/m/cloud`, `/m/kalendarz`)
   i `/share-target`.
 - Treść strony trafia do Nexusa tylko na jawną akcję użytkownika; rozmowa incognito nie zapisuje stron w bazie wiedzy (Nexus odrzuca `knowledge_save`).

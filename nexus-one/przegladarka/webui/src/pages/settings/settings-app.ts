@@ -39,7 +39,7 @@ const SECTIONS: { id: string; icon: IconName; label: StringKey }[] = [
 ];
 
 /**
- * Nexus settings (F9 "Settings"): account, profile kind, plan, sync, assistant, window layout,
+ * Nexus settings (view "Settings" of the WebUI appearance and accessibility gate): account, profile kind, plan, sync, assistant, window layout,
  * theme, protection, default browser, language and version. Everything else stays in Chromium's
  * settings, linked from here (ADR-0002).
  */

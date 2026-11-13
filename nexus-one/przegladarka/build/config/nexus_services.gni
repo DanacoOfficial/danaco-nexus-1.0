@@ -35,7 +35,7 @@ declare_args() {
   # are verified with it; other update servers (Chrome Web Store) keep the
   # upstream key. The default is the development key of the local stack
   # (infrastruktura/update-server/dev-keys); release builds set the production
-  # key (BLOCKERS B-04).
+  # key (BLOCKERS: "Klucz CUP i klucz OpenPGP pakietów").
   nexus_cup_key_version = 1
   nexus_cup_public_key = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEJGvHztDHGimNSyEYjn5ALrohsLREWZHIP0sqnRed4EuE9PWp6yPRqXSh8Q7OwMO0vmN4pllXSZK/9W5L6Pjvvw=="
 }

@@ -13,8 +13,9 @@ struct ColorProviderKey;
 
 namespace nexus {
 
-// Dark variants of the frame (PRD BR-10). Light and dark follow the browser
-// colour scheme; AMOLED and Midnight replace the dark palette.
+// Dark variants of the frame (PRD requirement "Themes: Light, Dark, AMOLED,
+// Midnight"). Light and dark follow the browser colour scheme; AMOLED and
+// Midnight replace the dark palette.
 enum class DarkVariant { kDark, kAmoled, kMidnight };
 
 void SetDarkVariant(DarkVariant variant);

@@ -15,7 +15,8 @@ class Profile;
 
 namespace nexus {
 
-// The profile's Nexus account on Android (docs/android-plan.md, stage B): a
+// The profile's Nexus account on Android (docs/android-plan.md, section
+// "Usługi Nexusa w aplikacji"): a
 // NexusAccountCore with the Android OIDC client ("nexus-one-android"), tokens
 // sealed by the Android Keystore and the browser session kept for the account
 // manager of Chromium's identity stack (NexusAccountManagerDelegate.java).
