@@ -17,7 +17,6 @@ Administrator serwera i skrypty wydań.
 | `chmura/` | Chmura (Nextcloud na FrankenPHP) | zespół (git) | tak |
 | `claude/` | deploy/claude — konfiguracja Claude Code CLI agenta Nexusa | zespół (git) | tak |
 | `jednostki/` | odwołanie do szablonów jednostek procesów pomocniczych, replik API i procesu roboczego (szablony leżą w platformie) | zespół (git) | tak |
-| `lejek/` | Pulpit lejka: pliki historyczne (widoki zestawień); raport marży prowadzi Nexus Home | zespół (git) | tak |
 | `poczta/` | Serwer poczty Stalwart (ns341156) | zespół (git) | tak |
 | `postgres/` | szablony konfiguracji i role bazy PostgreSQL | zespół (git) | tak |
 | `qdrant/` | szablon konfiguracji bazy wektorowej Qdrant | zespół (git) | tak |

@@ -1,7 +1,7 @@
-# Parametry kampanii i pomiar lejka (etap 1)
+# Parametry kampanii i pomiar lejka
 
 Jak oznaczać odsyłacze kampanii, co z nich zapisuje aplikacja i skąd biorą się liczby
-w zestawieniach lejka. Pomiar po stronie serwera; pulpit w Metabase.
+w zestawieniach lejka. Pomiar po stronie serwera. Raport marży planów prowadzi Nexus Home.
 
 ## Parametry w odsyłaczach
 
