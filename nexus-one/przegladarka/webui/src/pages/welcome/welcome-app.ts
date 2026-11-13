@@ -16,7 +16,7 @@ const KINDS: { kind: ProfileKind; label: () => string }[] = [
 ];
 
 /**
- * First-run page (view "Start" of the WebUI appearance and accessibility gate): Nexus account sign-in and the kind of the profile (ADR-0028).
+ * First-run page (F9 "Start"): Nexus account sign-in and the kind of the profile (ADR-0028).
  * The kind is chosen once, while the profile is personal; managed profiles only show it.
  */
 export class NexusWelcomeApp extends LitElement {

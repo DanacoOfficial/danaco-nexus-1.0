@@ -65,7 +65,7 @@ services:
     ports:
       - '127.0.0.1:${PORT_KONTO:?}:8080'
     # Container health (docker ps, po-starcie.sh and danaco-sondy see an unhealthy one): readiness of the API
-    # (database and Valkey), the route of the smoke test. wget comes from the busybox of node:alpine (requirement "Kontrola zdrowia kontenerów konta i Sync").
+    # (database and Valkey), the route of the smoke test. wget comes from the busybox of node:alpine (PL-011).
     healthcheck:
       test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8080/health/ready']
       interval: 30s
@@ -117,7 +117,7 @@ services:
       # Hosts confirmed as wrongly listed (one per line); the daily update leaves them out.
       THREAT_EXCEPTIONS_FILE: /data/threats/wyjatki.txt
       # Release directory (../publish-windows.sh, ../publish-android.sh, ../publish-packages.sh), served at /repo/.
-      # Until the Linux release the gateway answers 404 for its apt and dnf part (owner decision on the apt and dnf repository, ADR-0078).
+      # Until the Linux release the gateway answers 404 for its apt and dnf part (owner decision 71, ADR-0078).
       REPO_DIR: /repo
     volumes:
       - /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/cup-2.pem:/keys/cup-2.pem:ro

@@ -50,7 +50,7 @@ end-to-end. Klient nie zainicjalizuje Nigori bez kluczy keystore, dlatego serwer
 
 ## 2. Rozważane warianty
 
-| Kryterium | Keystore (domyślny Chromium) | Hasło synchronizacji (`CUSTOM_PASSPHRASE`) wymagane dla danych wrażliwych | Trusted vault (`TRUSTED_VAULT_PASSPHRASE`) |
+| Kryterium | A. Keystore (domyślny Chromium) | B. Hasło synchronizacji (`CUSTOM_PASSPHRASE`) wymagane dla danych wrażliwych | C. Trusted vault (`TRUSTED_VAULT_PASSPHRASE`) |
 |---|---|---|---|
 | Serwer może odszyfrować hasła | tak | nie (scrypt po stronie klienta, `nigori.cc`) | nie |
 | Zmiany w przeglądarce | brak | krok ustawienia hasła przy włączaniu Sync (istniejący interfejs Chromium) | serwer „security domain” i klient `components/trusted_vault` |

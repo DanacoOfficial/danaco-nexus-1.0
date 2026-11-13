@@ -1,6 +1,6 @@
 /**
  * Nexus One logo geometry. The mark belongs to the Danaco Nexus family, so it reuses the
- * parent's construction rules (marka/logo/LOGO_CONCEPTS.md, chapter "Geometria sygnetu"): 84-unit superellipse
+ * parent's construction rules (marka/logo/LOGO_CONCEPTS.md, chapter 4): 84-unit superellipse
  * tile with n = 4.6, a gradient at exactly 135°, a white figure of one 12-unit stroke with
  * round ends, and a 6.5-unit dot concentric with the arc. The product differs from the parent
  * in the gradient (Laguna instead of Aurora) and the figure (ADR-0042: "Satelita", an "o").
@@ -203,7 +203,7 @@ const WORDMARK_SCALE = 0.072;
 const GAP = 22;
 
 /**
- * Horizontal lockup per parent section "Układy" of the chapter "Logotyp": tile 84, gap 22, text at 72 units with the
+ * Horizontal lockup per parent chapter 5.2: tile 84, gap 22, text at 72 units with the
  * baseline at y = 60 so the x-height is centred on the tile.
  */
 export function lockup(direction: Direction, theme: 'light' | 'dark'): string {

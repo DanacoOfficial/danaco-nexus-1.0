@@ -55,9 +55,9 @@ na zasadach Chromium (kod Chromium 154.0.8037.57):
 
 | Opcja | Opis | Ocena |
 |---|---|---|
-| Brak kontroli czasu w wersji 1.0 | filtr stron, bezpieczne wyszukiwanie i blokada incognito; czas ogranicza system operacyjny (Czas przed ekranem, Family Safety, Family Link na Androidzie) | odrzucona: wymaganie zostałoby niespełnione |
-| Okno godzin przez filtr nawigacji | rodzic ustawia dni i godziny, w których dziecko może otwierać strony; poza nimi filtr nawigacji w przeglądarce blokuje nawigację; nowy kod w przeglądarce i pole spoza zasad Chromium w kontrakcie `zasady-profilu`; czas według zegara komputera dziecka | wybrana |
-| Dzienny limit czasu aktywności | przeglądarka liczy czas aktywnych kart i po limicie blokuje nawigację do północy; licznik w profilu, odporność na restart, suma z wielu urządzeń po stronie Nexusa | odrzucona na wersję 1.0 |
+| 1. Brak kontroli czasu w wersji 1.0 | filtr stron, bezpieczne wyszukiwanie i blokada incognito; czas ogranicza system operacyjny (Czas przed ekranem, Family Safety, Family Link na Androidzie) | odrzucona: wymaganie zostałoby niespełnione |
+| 2. Okno godzin przez filtr nawigacji | rodzic ustawia dni i godziny, w których dziecko może otwierać strony; poza nimi filtr nawigacji w przeglądarce blokuje nawigację; nowy kod w przeglądarce i pole spoza zasad Chromium w kontrakcie `zasady-profilu`; czas według zegara komputera dziecka | wybrana |
+| 3. Dzienny limit czasu aktywności | przeglądarka liczy czas aktywnych kart i po limicie blokuje nawigację do północy; licznik w profilu, odporność na restart, suma z wielu urządzeń po stronie Nexusa | odrzucona na wersję 1.0 |
 
 ---
 

@@ -43,7 +43,7 @@
 
 Właściciel wybrał figurę „Satelita” na gradiencie „Laguna” ([Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../docs/adr/0042-start-page-and-toolbar-design.md), 2026-10-01); zastępuje ona „Okno” z decyzji
 [Znak Nexus One w rodzinie Danaco Nexus](../../../docs/adr/0020-logo-danaco-nexus-family.md) (status: zastąpiona). Wybrany kierunek to `SELECTED = '5-satelita'` w `packages/brand/src/draw.ts`. Znak należy do rodziny
-znaku Danaco Nexus i stosuje jego reguły konstrukcyjne (repozytorium Nexusa, `marka/logo/LOGO_CONCEPTS.md`, rozdziały od „Geometria sygnetu” do „Wersje barwne i ich zastosowania”). Opisy „Okna” i gradientu Aurora w tym dokumencie są historią kierunku; obowiązuje geometria
+znaku Danaco Nexus i stosuje jego reguły konstrukcyjne (repozytorium Nexusa, `marka/logo/LOGO_CONCEPTS.md`, rozdz. 4–8). Opisy „Okna” i gradientu Aurora w tym dokumencie są historią kierunku; obowiązuje geometria
 z generatora.
 
 ---

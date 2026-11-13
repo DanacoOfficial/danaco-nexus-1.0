@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { SidePanel } from './side-panel';
 
-// End-to-end gate on the current architecture (ADR-0043, ADR-0045, ADR-0051): the Nexus One browser signs in
+// F14 on the current architecture (ADR-0043, ADR-0045, ADR-0051): the Nexus One browser signs in
 // with a Nexus Home account (OAuth 2.1 + PKCE), Chromium Sync becomes active against Nexus One
 // Sync, the assistant answers from the conversations of Nexus, and files go through the Nexus
 // API (/api/cloud). The test account and addresses come from the stage credentials file
@@ -81,7 +81,7 @@ test.describe('browser', () => {
       locale: 'en-US',
       // Playwright turns Sync off by default; the scenario needs it.
       ignoreDefaultArgs: ['--disable-sync'],
-      // The Nexus web app's service worker answers /oauth/authorize with its SPA (BLOCKERS: "Poprawka service workera aplikacji Nexus").
+      // The Nexus web app's service worker answers /oauth/authorize with its SPA (BLOCKERS B-13).
       serviceWorkers: 'block',
       env: { ...process.env, LANGUAGE: 'en_US' },
       args: [

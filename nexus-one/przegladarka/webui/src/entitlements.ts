@@ -15,7 +15,7 @@ export interface Entitlements {
 export type EntitlementsState =
   { kind: 'signed-out' } | { kind: 'ready'; value: Entitlements } | { kind: 'unavailable' };
 
-/** The browser reads the entitlements at start and every 15 minutes (Nexus contract, section "Punkty dla przeglądarki"). */
+/** The browser reads the entitlements at start and every 15 minutes (Nexus contract §3). */
 export const ENTITLEMENTS_INTERVAL_MS = 15 * 60 * 1000;
 
 export async function fetchEntitlements(

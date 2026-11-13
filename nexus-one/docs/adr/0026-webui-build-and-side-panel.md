@@ -49,7 +49,7 @@ komponentów systemu projektowego (`@nexus/lit`, tokeny). Chromium buduje swoje 
 
 ## 2. Rozważane warianty
 
-| Kryterium | `build_webui` upstream | Vite w `przegladarka/webui`, wynik pakowany przez GRIT | Strony jako portal w `WebView` |
+| Kryterium | A. `build_webui` upstream | B. Vite w `przegladarka/webui`, wynik pakowany przez GRIT | C. Strony jako portal w `WebView` |
 |---|---|---|---|
 | Komponenty systemu projektowego | kopiowanie do drzewa przy każdej zmianie | import pakietów wprost | import pakietów wprost |
 | Kanał do przeglądarki | Mojo | `WebUIMessageHandler` | brak |

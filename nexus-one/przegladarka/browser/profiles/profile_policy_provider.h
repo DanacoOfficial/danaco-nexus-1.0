@@ -26,9 +26,8 @@ namespace nexus {
 inline constexpr base::FilePath::CharType kProfilePolicyFileName[] =
     FILE_PATH_LITERAL("Nexus Profile Policy.json");
 
-// Answer of GET /api/nexus-one/zasady-profilu (Nexus contract, section "Zasady
-// profilu"): the kind of the profile, the organisation managing it and
-// Chromium policies by their
+// Answer of GET /api/nexus-one/zasady-profilu (Nexus contract, E2): the kind
+// of the profile, the organisation managing it and Chromium policies by their
 // own names (URLBlocklist, ExtensionInstallForcelist, ...) and, for a child,
 // the hours of access (`access_windows`, ADR-0060), which are not a Chromium
 // policy.

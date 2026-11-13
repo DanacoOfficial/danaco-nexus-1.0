@@ -130,7 +130,7 @@ export interface BrowserBridge {
   /** OAuth access token of the signed-in Nexus account for one service. */
   /** Token of the Nexus account; `rejected` is a token a service refused (401). */
   getAccessToken(audience: Audience, rejected?: string): Promise<string>;
-  /** Text of the active tab; only called on an explicit user action (PRD requirement "Page content sent only on explicit request"). */
+  /** Text of the active tab; only called on an explicit user action (PRD AI-05). */
   getActivePageContent(): Promise<PageContent>;
   getActivePageFile(): Promise<ActiveFile>;
   /** Web pages open in the window, in tab order; texts share one size budget. */

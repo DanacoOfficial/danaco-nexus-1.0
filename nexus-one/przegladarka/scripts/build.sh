@@ -25,7 +25,7 @@ out="out/${variant}"
 cd "${CHROMIUM_SRC}"
 mkdir -p "${out}"
 printf 'import("//nexus/build/args/%s.gn")\n' "${variant}" > "${out}/args.gn"
-# Google Safe Browsing is opt-in (ADR-0047, BLOCKERS: "Klucz Google API"): a build gets the Google API key only when
+# Google Safe Browsing is opt-in (ADR-0047, blocker B-03): a build gets the Google API key only when
 # the owner points NEXUS_GOOGLE_API_KEY_FILE at a key file. Without it the key stays empty and the
 # switch in the protection settings is inactive. The key goes only into the (untracked) args.gn of
 # the output directory, which is made private; it is never printed.

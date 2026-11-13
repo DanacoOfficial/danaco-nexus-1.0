@@ -36,7 +36,7 @@ index 9698e807b11df1414c5fbed3b153a06e6b96c5aa..a9e7a7189923176c59fc4b31dfa60b41
    ui::SetColorProviderUtilsCallbacks(
        chrome_color_provider_utils_callbacks.get());
 +  // Nexus One: system colours from the Nexus Design System; the Chrome mixers
-+  // below derive their colours from them (PRD requirement "Themes: Light, Dark, AMOLED, Midnight").
++  // below derive their colours from them (PRD BR-10).
 +  nexus::AddNexusColorMixer(provider, key);
    AddChromeColorMixer(provider, key);
    AddNewTabPageColorMixer(provider, key);
