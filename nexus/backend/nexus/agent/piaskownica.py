@@ -272,11 +272,10 @@ ZALEZNOSCI_BUDOW = {
 }
 #: Wspólne pamięci serwera (modele, moduły Go, zależności Gradle i Mavena): w piaskownicy tylko do odczytu.
 PAMIEC_SERWERA = Path("/danaco-nexus/danaco-cache")
-#: Pamięci kont serwera (``admin``, ``agent``, ``danaco-nexus``) w ``PAMIEC_SERWERA``: w piaskownicy
+#: Pamięci kont serwera (``danaco-official``, ``danaco-nexus``) w ``PAMIEC_SERWERA``: w piaskownicy
 #: zawsze pusty ``tmpfs``. Katalog konta usługi jest czytelny dla procesu w piaskownicy, a zbierałby
-#: pliki programów uruchamianych dla wszystkich klientów poza piaskownicą. Po zmianie nazw P10
-#: katalogiem jest ``accounts``, a dawne ``konta`` to dowiązanie do niego — ``tmpfs`` na dowiązaniu
-#: nie zakrywał treści, więc ukrywamy katalog właściwy.
+#: pliki programów uruchamianych dla wszystkich klientów poza piaskownicą. Katalogiem jest ``accounts``;
+#: ``tmpfs`` na dowiązaniu nie zakrywałby treści, więc ukrywamy katalog właściwy.
 PAMIEC_KONT = PAMIEC_SERWERA / "accounts"
 #: Wspólne repozytorium Mavena: ogon tylko do odczytu (``maven.repo.local.tail``, Maven 3.9) —
 #: zależność, która tam jest, nie jest pobierana drugi raz; nowa trafia do repozytorium prywatnego.

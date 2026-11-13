@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Dzienne agregaty dziennika dostępu Caddy dla pomiaru SEO — bez adresów IP w wynikach.
 
-Plan wdrożenia SEO (``/danaco-nexus/danaco-projects/danaco-nexus-1.0/audyt/03-seo/plan-wdrozenia``) wymaga od
-pierwszego tygodnia trzech liczb, których nie da Search Console: które adresy kończą się 404,
+Pomiar SEO wymaga trzech liczb, których nie da Search Console: które adresy kończą się 404,
 które roboty (wyszukiwarki i asystenci AI) odwiedzają serwis i skąd przychodzą wejścia
 z wyszukiwarek. Skrypt czyta dziennik dostępu Caddy w formacie JSON (``log { format json }``)
 i zapisuje po jednym pliku JSON na dzień (UTC).
@@ -14,7 +13,7 @@ odcinane od ścieżek, bo potrafią nieść tokeny i adresy e-mail.
 Użycie (dziennik czyta konto ``caddy`` albo root):
 
     agregaty_dziennika.py --dziennik /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/production/caddy/danaco-nexus.access.log \\
-        --wyniki /danaco-nexus/danaco-projects/danaco-nexus-1.0/pomiar/dziennik [--dns]
+        --wyniki /var/lib/danaco-nexus-seo/dziennik [--dns]
 
 Wynik ``<wyniki>/<RRRR-MM-DD>.json`` jest nadpisywany przy każdym przebiegu, więc skrypt
 można uruchamiać co godzinę; dzienniki obrócone (``*.log-*``) podaje się kolejnymi

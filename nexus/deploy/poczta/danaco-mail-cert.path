@@ -1,4 +1,4 @@
-# Odnowienie certyfikatu mail.danaco-nexus.pl przez Caddy → kopia dla Stalwarta (Załącznik C).
+# Odnowienie certyfikatu mail.danaco-nexus.pl przez Caddy → kopia dla Stalwarta.
 # Magazyn Caddy na ns341156 to /var/lib/caddy (w dokumentacji Stalwarta: …/.local/share/caddy).
 # Instaluje deploy/poczta/instaluj.sh.
 #

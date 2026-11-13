@@ -129,11 +129,6 @@ deploy/wydania/*.env
 /frontend/public/film/
 /frontend/public/kampania/
 /frontend/public/ruch/
-
-# Archiwa przeprowadzki, mockupów i korespondencja testowa właściciela leżą w /danaco-nexus/danaco-projects/danaco-nexus-1.0/archiwum
-# (prawa 700), poza repozytorium. Dotąd chroniło je tylko .git/info/exclude, którego drzewa robocze
-# `git worktree` nie dziedziczą — wzorce tutaj trzymają je poza commitami, gdyby wróciły.
-/przeprowadzka-archiwum/
 /mockupy-archiwum/
 /testy-wlasciciela/
 /archiwum/

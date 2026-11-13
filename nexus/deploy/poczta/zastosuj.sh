@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Wczytanie planu konfiguracji Stalwarta (deploy/poczta/konfiguracja.ndjson) poleceniem
-# stalwart-cli apply (plan przeprowadzki: W2c pkt 1, W3a, Załącznik C). Uruchamia koordynator na
+# stalwart-cli apply. Uruchamia koordynator na
 # ns341156, jako root, z katalogu repozytorium, po deploy/poczta/instaluj.sh:
 #
 #   sudo deploy/poczta/zastosuj.sh --sprawdz     kontrola planu, plików i stanu, bez zmian
@@ -63,7 +63,7 @@ Użycie: sudo deploy/poczta/zastosuj.sh [--sprawdz] [--recovery] [opcje]
 
 Stosuje plan konfiguracji Stalwarta. Opis działania: nagłówek tego pliku.
 
-Opcje (w nawiasach wartości domyślne z planu przeprowadzki):
+Opcje (w nawiasach wartości domyślne):
   --sprawdz           kontrola planu (także wobec schematu serwera, gdy odpowiada), plików
                       i stanu usługi; plan w stalwart-cli apply --dry-run; bez zmian
   --recovery          pierwsze zastosowanie: przez tryb recovery Stalwarta
@@ -82,7 +82,7 @@ Opcje (w nawiasach wartości domyślne z planu przeprowadzki):
   --login NAZWA       login stałego administratora poczty        [$LOGIN]
   --czekaj SEKUNDY    czas na start usługi                       [$CZEKAJ]
   --dziennik PLIK     dziennik przebiegu
-                      [.tmp/przeprowadzka/dzienniki/poczta-zastosuj-<czas UTC>.log]
+                      [.tmp/poczta/dzienniki/poczta-zastosuj-<czas UTC>.log]
   --atrapa            próba na atrapie: bez root i systemctl (serwer pod --api)
   --pomoc             ten opis
 
@@ -143,7 +143,7 @@ while (($#)); do
 done
 [[ $CZEKAJ =~ ^[0-9]+$ ]] || blad_uzycia "--czekaj: liczba sekund"
 
-DZIENNIK=${DZIENNIK:-$PROJEKT/.tmp/przeprowadzka/dzienniki/poczta-zastosuj-$ZNACZNIK.log}
+DZIENNIK=${DZIENNIK:-$PROJEKT/.tmp/poczta/dzienniki/poczta-zastosuj-$ZNACZNIK.log}
 mkdir -p "$(dirname "$DZIENNIK")"
 exec > >(tee -a "$DZIENNIK") 2>&1
 echo "zastosuj.sh $ZNACZNIK — $(basename "$PLAN")$( ((RECOVERY)) && echo ' --recovery')$( ((SPRAWDZ)) && echo ' --sprawdz')"

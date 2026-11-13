@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Kopiuje certyfikat mail.danaco-nexus.pl z magazynu Caddy dla Stalwarta i każe go przeładować
-# (plan przeprowadzki: Załącznik C). Instalowany jako /usr/local/sbin/danaco-mail-cert;
+# Instalowany jako /usr/local/sbin/danaco-mail-cert;
 # uruchamia go danaco-mail-cert.service (root), wyzwalana przez danaco-mail-cert.path.
 #
 #   danaco-mail-cert             kopia (gdy certyfikat się zmienił) i przeładowanie w Stalwarcie

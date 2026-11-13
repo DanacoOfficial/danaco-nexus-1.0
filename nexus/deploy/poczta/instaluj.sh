@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instalacja serwera poczty Stalwart na ns341156 (plan przeprowadzki: W2c pkt 1, W3a, Załącznik C).
+# Instalacja serwera poczty Stalwart na ns341156.
 # Uruchamia koordynator na nowym serwerze, jako root, z katalogu repozytorium:
 #
 #   sudo deploy/poczta/instaluj.sh --sprawdz   plan działań, niczego nie zmienia
@@ -86,7 +86,7 @@ Użycie: sudo deploy/poczta/instaluj.sh [--sprawdz] [--caddy] [opcje]
 Instaluje Stalwart $WERSJA i stalwart-cli $WERSJA_CLI, jednostki poczty i pliki witryn poczty.
 Opis kroków: nagłówek tego pliku.
 
-Opcje (w nawiasach wartości domyślne z planu przeprowadzki):
+Opcje (w nawiasach wartości domyślne):
   --sprawdz               plan działań bez zmian (nie pobiera, nie wymaga root)
   --caddy                 także witryny Caddy poczty i przeładowanie Caddy
   --pakiet-serwera PLIK   archiwum serwera zamiast pobierania (suma i tak sprawdzana)
@@ -101,7 +101,7 @@ Opcje (w nawiasach wartości domyślne z planu przeprowadzki):
   --witryny KATALOG       katalog witryn Caddy                 [$WITRYNY]
   --usluga-caddy NAZWA    jednostka Caddy                      [$USLUGA_CADDY]
   --dziennik PLIK         dziennik przebiegu
-                          [.tmp/przeprowadzka/dzienniki/poczta-instaluj-<czas UTC>.log]
+                          [.tmp/poczta/dzienniki/poczta-instaluj-<czas UTC>.log]
   --atrapa                próba na atrapie: bez root i systemctl
   --pomoc                 ten opis
 
@@ -170,7 +170,7 @@ while (($#)); do
 	shift
 done
 
-DZIENNIK=${DZIENNIK:-$PROJEKT/.tmp/przeprowadzka/dzienniki/poczta-instaluj-$ZNACZNIK.log}
+DZIENNIK=${DZIENNIK:-$PROJEKT/.tmp/poczta/dzienniki/poczta-instaluj-$ZNACZNIK.log}
 mkdir -p "$(dirname "$DZIENNIK")"
 exec > >(tee -a "$DZIENNIK") 2>&1
 echo "instaluj.sh $ZNACZNIK — Stalwart $WERSJA, stalwart-cli $WERSJA_CLI$( ((SPRAWDZ)) && echo ' (--sprawdz)')"
@@ -182,7 +182,7 @@ fi
 for plik in $JEDNOSTKI_POCZTY danaco-mail-cert danaco-poczta-sondy zarzadzanie.py config.json; do
 	[[ -f $TU/$plik ]] || blad "brak $TU/$plik — uruchom skrypt z repozytorium Nexusa"
 done
-# Jednostka ma ścieżki na stałe (Załącznik C); wersja w ExecStart musi być ta sama co tutaj.
+# Jednostka ma ścieżki na stałe; wersja w ExecStart musi być ta sama co tutaj.
 grep -qx "ExecStart=/danaco-nexus/danaco-mail/server/app/$WERSJA/stalwart --config=/danaco-nexus/danaco-mail/server/app/config.json" \
 	"$TU/danaco-mail-server.service" ||
 	blad "ExecStart w deploy/poczta/danaco-mail-server.service nie wskazuje wersji $WERSJA"

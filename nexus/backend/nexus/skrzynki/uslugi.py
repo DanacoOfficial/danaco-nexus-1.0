@@ -274,7 +274,7 @@ async def utworz_haslo_aplikacji(
     """Nowe hasło aplikacji dla programu pocztowego; treść zwracana jest ten jeden raz.
 
     Każdy program dostaje osobne hasło z własną etykietą, więc zgubiony telefon odwołuje się
-    bez zmiany hasła skrzynki i bez odcinania pozostałych programów (PLAN-USLUGI-POCZTY 4.4).
+    bez zmiany hasła skrzynki i bez odcinania pozostałych programów.
     """
     if not ustawienia.wlaczone:
         raise BladSkrzynki(KOMUNIKAT_NIEDOSTEPNE, 503)

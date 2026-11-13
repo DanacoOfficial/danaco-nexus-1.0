@@ -1,6 +1,6 @@
 # Serwer poczty Stalwart na hoście Nexusa
 
-Pliki instalacji serwera poczty z planu przeprowadzki poczty (Załączniki B i C planu). Kroki wykonuje
+Pliki instalacji serwera poczty. Kroki wykonuje
 administrator na hoście Nexusa, jako root, z katalogu repozytorium.
 
 ## Cel
@@ -23,7 +23,7 @@ Administrator serwera i koordynator wdrożenia poczty; skrypty uruchamia się ja
 | `zarzadzanie.py` | wywołania API zarządzania bez `stalwart-cli`: akcje przeładowania i odczyt kolejki kluczem API, tworzenie klucza API w trybie recovery (instalowany jako `/usr/local/sbin/danaco-poczta-zarzadzanie`) | zespół (git) | tak |
 | `danaco-poczta-sondy.service`, `.timer`, `danaco-poczta-listy.service`, `.timer`, `danaco-poczta-sondy` | co 15 minut: TLS portów 25/587/465/993 (po zastosowaniu planu także 143/995/4190), API zarządzania, kolejka wysyłki (próg 200 wiadomości albo 120 minut), wolne miejsce na `/danaco-nexus` (próg 10%); raz na dobę adres wychodzący na listach DNSBL; odstępstwo → powiadomienie (`OnFailure=`) | zespół (git) | tak |
 | `config.json` | jedyny plik konfiguracji Stalwarta: magazyn RocksDB w `/danaco-nexus/danaco-mail/server/data/` | zespół (git) | tak |
-| `danaco-mail-server.service` | jednostka Stalwarta według Załącznika C | zespół (git) | tak |
+| `danaco-mail-server.service` | jednostka serwera Stalwart | zespół (git) | tak |
 | `danaco-mail-cert.path`, `.service`, `.timer`, `danaco-mail-cert` | kopia certyfikatu `mail.danaco-nexus.pl` z magazynu Caddy (katalog Let's Encrypt albo zapasowego ZeroSSL — para z najpóźniejszym terminem) i przeładowanie w Stalwarcie (kluczem API albo hasłem administratora), potem kontrola: porty 25/465/587/993 (i 143/995/4190, gdy słuchają) podają ten certyfikat, do końca ważności ≥ 21 dni; `.path` przy podmianie, `.timer` raz na dobę; błąd → powiadomienie (`OnFailure=`). Próba odnowienia i test przekaźnika: `PROBA-PRZEKAZNIKA.md` | zespół (git) | tak |
 | `danaco-mail-logs-cleanup.service`, `.timer` | raz na dobę usuwa z `/danaco-nexus/danaco-mail/server/logs` dzienniki starsze niż 30 dni (Stalwart dzieli je codziennie, starych nie kasuje) | zespół (git) | tak |
 | `www/` | `mta-sts/`, `autoconfig/`, `nexus-mail-pl/` → `/var/www/<katalog>/` dla `repozytorium/platforma/caddy/mail.caddy` | zespół (git) | tak |
@@ -38,7 +38,7 @@ sudo deploy/poczta/instaluj.sh --caddy       # witryny poczty; mta-sts./autoconf
 ```
 
 Każdy następny raz: `sudo deploy/poczta/zastosuj.sh` (po zmianie nasłuchów z `--restart`).
-Dzienniki: `.tmp/przeprowadzka/dzienniki/poczta-*.log`.
+Dzienniki: `.tmp/poczta/dzienniki/poczta-*.log`.
 
 ### Etapy planu przy uruchomieniu Nexus Mail na production (ADR-0032 pkt 3 i 4)
 

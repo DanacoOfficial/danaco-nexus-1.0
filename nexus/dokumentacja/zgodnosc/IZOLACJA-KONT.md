@@ -1,44 +1,38 @@
-# Izolacja kont — przegląd z 24 września 2026
+# Izolacja kont
 
-Dokument historyczny: wynik przeglądu z 24.09.2026. Od 11.10.2026 konta, plany i konta próbne prowadzi Nexus Home,
-a Nexus kasuje dane konta natychmiast po zdarzeniu Home o usunięciu konta; zasada
-rozdzielania danych kont z końca dokumentu obowiązuje bez zmian.
+Konta, plany i konta próbne prowadzi Nexus Home. Nexus kasuje dane konta natychmiast po zdarzeniu Home o usunięciu konta.
 
 Nexus obsługuje w jednej instalacji konto właściciela, konta klientów portalu i konta próbne.
 Wszystkie mają tę samą sesję aplikacji i ten sam zestaw narzędzi agenta, więc rozdział danych
 robi wyłącznie kod: warunek na `owner_id` w zapytaniu, przedrostek konta w ścieżce albo osobne
-konto w usłudze zewnętrznej. Ten dokument zbiera wynik przeglądu wszystkich takich miejsc.
+konto w usłudze zewnętrznej. Poniższa tabela wskazuje każde takie miejsce.
 
-## Stan po przeglądzie
+## Rozdział danych kont
 
-| Obszar | Rozdział | Stan przed | Naprawa |
-|---|---|---|---|
-| Rozmowy, przebiegi, zdarzenia, zadania w toku | `owner_id` rozmowy | poprawny | — |
-| Pliki (API, moduł Pliki) | `owner_id` pliku | poprawny | — |
-| Pliki widziane przez narzędzia (`FileService`) | brak | narzędzie otwierało plik dowolnego konta po numerze; wyniki zapisywały się na konto właściciela | `a4caf01` |
-| Chmura — moduł Pliki | `/Konta/<owner>` w koncie technicznym | poprawny | — |
-| Chmura — kosz | brak | klient widział i przywracał cudze usunięte pliki | `b8cb155` |
-| Chmura — narzędzia agenta (`cloud_*`) | brak | korzeń konta technicznego: pliki właściciela i wszystkich kont | `5e79f9e` |
-| Chmura — synchronizacja i SSO | konto Nextcloud | klient dostawał login `admin` | `57a3cd9`, `42ebd05` (własne konto `nexus-<owner>` dla planów z synchronizacją) |
-| Kalendarz — wydarzenia | przedrostek `konto-<owner>-` | poprawny | — |
-| Kalendarz — CalDAV | konto techniczne albo konto Nextcloud klienta | klient dostawał login `admin` | `42ebd05`, `28ae146` (plany Pro i Grupa: kalendarze w koncie `nexus-<owner>`, własny login) |
-| Baza wiedzy i badania — API modułu | `owner_id` kolekcji (źródła, notatki), `owner_id` rozmowy (badania) | kolekcje poprawne; źródła, notatki, badania i rozmowa z dokumentami dostępne po numerze z innego konta, wykaz badań wszystkich kont | warunek konta na każdej trasie `api/modules/research.py`, cudze = 404 (28.09.2026) |
-| Baza wiedzy — narzędzia agenta | brak | lista i odczyt kolekcji, źródeł i notatek wszystkich kont | `5e79f9e` |
-| Baza wiedzy — indeks wektorowy | `owner_id` w ładunku | wpisy bez właściciela (nieznajdowalne) | `5e79f9e` + `nexus-cli.sh przeindeksuj-wiedze` |
-| Poczta — skrzynki | plik konfiguracji konta | poprawny | — |
-| Działania oczekujące (szkice maili, usunięcia wydarzeń) | `owner_id` działania | lista zawierała szkice maili i prośby wszystkich kont | kolumna `owner_id`, kontrola w liście, odczycie i zatwierdzeniu |
-| Powiadomienia push | brak | tytuł rozmowy szedł na urządzenia wszystkich kont | `6e532c3` |
-| Tryb Kod — projekty | wykaz właścicieli | API poprawne, przebieg bez kontroli | `f012c2c` |
-| Strony | właściciel w metadanych | poprawny | — |
-| Zadania modułów twórczych | właściciel zadania | brak kontroli właściciela (numer nie do zgadnięcia, pliki wyników już z kontrolą) | stan i anulowanie tylko dla konta zlecającego |
-| Usunięcie konta | — | kasowało tylko logowanie; dane i sesja aplikacji zostawały | `12aa3ee` |
-| Konta próbne | — | nigdy nie znikały, choć portal obiecuje dwa dni | `12aa3ee` |
+| Obszar | Mechanizm rozdziału |
+|---|---|
+| Rozmowy, przebiegi, zdarzenia, zadania w toku | `owner_id` rozmowy |
+| Pliki (API, moduł Pliki) | `owner_id` pliku |
+| Pliki widziane przez narzędzia (`FileService`) | `owner_id` pliku sprawdzany przy każdym otwarciu; wyniki narzędzi zapisują się na konto wywołującego |
+| Chmura — moduł Pliki | `/Konta/<owner>` w koncie technicznym |
+| Chmura — kosz | kosz ograniczony do plików konta |
+| Chmura — narzędzia agenta (`cloud_*`) | korzeń ograniczony do katalogu konta |
+| Chmura — synchronizacja i SSO | własne konto `nexus-<owner>` dla planów z synchronizacją |
+| Kalendarz — wydarzenia | przedrostek `konto-<owner>-` |
+| Kalendarz — CalDAV | plany Pro i Grupa: kalendarze w koncie `nexus-<owner>` z własnym loginem; pozostałe: konto techniczne |
+| Baza wiedzy i badania — API modułu | `owner_id` kolekcji (źródła, notatki) i `owner_id` rozmowy (badania); warunek konta na każdej trasie `api/modules/research.py`, cudzy zasób daje 404 |
+| Baza wiedzy — narzędzia agenta | kolekcje, źródła i notatki tylko konta wywołującego |
+| Baza wiedzy — indeks wektorowy | `owner_id` w ładunku wpisu; wpisy bez właściciela odbudowuje `nexus-cli.sh przeindeksuj-wiedze` |
+| Poczta — skrzynki | plik konfiguracji konta |
+| Działania oczekujące (szkice maili, usunięcia wydarzeń) | kolumna `owner_id`; kontrola w liście, odczycie i zatwierdzeniu |
+| Powiadomienia push | subskrypcje konta; tytuł rozmowy trafia wyłącznie na urządzenia jej właściciela |
+| Tryb Kod — projekty | wykaz właścicieli projektów |
+| Strony | właściciel w metadanych |
+| Zadania modułów twórczych | właściciel zadania; stan i anulowanie tylko dla konta zlecającego |
+| Usunięcie konta | kasuje logowanie, dane i sesję aplikacji |
+| Konta próbne | znikają po dwóch dniach, zgodnie z obietnicą portalu |
 
-Sprawdzone w bazie produkcyjnej 24.09.2026: żaden agent konta klienta nie wywołał narzędzi
-chmury ani bazy wiedzy, baza wiedzy była pusta, nie było subskrypcji push ani źle przypisanych
-wyników. Luki nie zostały wykorzystane.
-
-## Zasada na przyszłość
+## Zasada
 
 Każde nowe narzędzie agenta, tabela i punkt API, które dotykają danych, dostają konto
 w tym samym kroku, w którym powstają: `ctx.owner_id` w narzędziu, `owner_id` w modelu

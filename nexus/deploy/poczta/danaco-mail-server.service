@@ -1,4 +1,4 @@
-# Serwer poczty Stalwart Nexusa (plan przeprowadzki: Załącznik C). Instaluje deploy/poczta/instaluj.sh
+# Serwer poczty Stalwart Nexusa. Instaluje deploy/poczta/instaluj.sh
 # do /etc/systemd/system/; wersja w ExecStart = WERSJA w instaluj.sh (skrypt pilnuje zgodności).
 # Konfiguracja żyje w bazie Stalwarta; config.json wskazuje tylko magazyn RocksDB.
 # stalwart.env (opcjonalny) należy do danaco-poczta; zmiennych trybu recovery nie trzyma się w nim

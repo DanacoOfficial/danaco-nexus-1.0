@@ -532,12 +532,12 @@ Kod bajtowy Pythona powstaje wcześniej (`compileall`), bo usługa nie zapisze g
 
 Skutki uboczne utwardzenia, obsłużone w skryptach:
 
-* `rsync --link-dest` do wersji root: przy `fs.protected_hardlinks=1` konto admin nie założy
-  dowiązania do cudzego pliku, a rsync wtedy **po cichu kopiuje** (sprawdzone 29.09: kod 0, pełna
+* `rsync --link-dest` do wersji root: przy `fs.protected_hardlinks=1` konto danaco-official nie założy
+  dowiązania do cudzego pliku, a rsync wtedy **po cichu kopiuje** (kod 0, pełna
   kopia) — nagrania zajęłyby setki MB w każdej wersji. Gdy poprzednia wersja nie należy do konta
   budującego, rsync biegnie przez `sudo -n`.
 * `sprzataj.sh --wykonaj`: wersji bez prawa zapisu nie usunie zwykłe `rm` (a polecenia usuwania są
-  dla konta admin w sudoers wykluczone) — idzie przez `sudo -n /danaco-nexus/danaco-programs/bin/rm -rf` do kosza
+  dla konta danaco-official w sudoers wykluczone) — idzie przez `sudo -n /danaco-nexus/danaco-programs/bin/rm -rf` do kosza
   serwera (`WYDANIA_KOSZ_RM`).
 * `wypchnij.sh`: przed przestawieniem stagingu i production `sha256sum -c` manifestu — wersja
   zmieniona po budowie to odmowa; wersja sprzed manifestu — ostrzeżenie.
