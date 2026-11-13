@@ -17,7 +17,7 @@
 |---|---|
 | **Tytuł** | Wdrożenie etapów Nexus Home |
 | **Klasa dokumentu** | Stan wdrożenia |
-| **Odbiorcy** | koordynator wdrożenia i administrator (konto `admin`, kroki administracyjne przez `sudo`) |
+| **Odbiorcy** | koordynator wdrożenia i administrator (konto `danaco-official`, kroki administracyjne przez `sudo`) |
 | **Przeznaczenie** | Opisuje instalację etapów (staging i production) na serwerze ns341156, konfigurację, wydania i kontrole, żeby etap dało się zainstalować i utrzymać bez zgadywania. |
 | **Zakres** | układ na serwerze, pliki konfiguracji i zmienne etapu, administracja kontami, poczta systemowa, raport marży, usuwanie danych Sync, baza, uruchomienie, kontrola, test dymny |
 | **Poza zakresem** | czynności administratora w trakcie pracy usługi ([Runbook](../dokumentacja/runbook.md)), serwer Caddy i jednostki platformy (repozytorium główne `danaco-nexus-1.0`) |
