@@ -13,7 +13,7 @@ renderowane po stronie serwera Next.js z językiem z nagłówka `Accept-Language
 
 ## Rozważone warianty
 
-| Kryterium | 1. Wszystkie aplikacje na `@nexus-mail/i18n` | 2. Podział: web i panele własne katalogi, natywne wspólny pakiet |
+| Kryterium | A. Wszystkie aplikacje na `@nexus-mail/i18n` | B. Podział: web i panele własne katalogi, natywne wspólny pakiet |
 |---|---|---|
 | Ryzyko zmiany | wysokie: przepisanie wszystkich katalogów trzech aplikacji, pętla wyboru języka w renderowaniu serwerowym | brak zmian w działającym kodzie |
 | Typowanie | trzeba odtworzyć kontrolę brakujących kluczy | zachowana (`MessageKey`, test pl/en) |

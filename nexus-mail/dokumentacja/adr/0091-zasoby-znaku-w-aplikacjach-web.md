@@ -7,12 +7,12 @@
 
 ## Kontekst
 
-Desktop i mobile pobierają zasoby aktywnego kierunku znaku własnymi skryptami i przyjmują tylko kierunek zatwierdzony ([W aplikacjach tylko zatwierdzony kierunek znaku](0130-approved-mark-direction-only.md)). Account Center i panel
+Desktop i mobile pobierają zasoby aktywnego kierunku znaku własnymi skryptami i przyjmują tylko kierunek zatwierdzony ([W aplikacjach tylko zatwierdzony kierunek znaku](0130-tylko-zatwierdzony-kierunek-znaku.md)). Account Center i panel
 administratora nie miały znaku, ikony karty ani logo w nagłówku, choć znak jest zatwierdzony i ma być w użyciu we wszystkich aplikacjach.
 
 ## Rozważone warianty
 
-| Kryterium | 1. Zasoby w repozytorium | 2. Pobieranie skryptem, pliki poza git | 3. Pobieranie w przeglądarce z adresu |
+| Kryterium | A. Zasoby w repozytorium | B. Pobieranie skryptem, pliki poza git | C. Pobieranie w przeglądarce z adresu |
 |---|---|---|---|
 | Zgodność z desktopem i mobile | nie | tak | nie |
 | Ryzyko wersjonowania niezatwierdzonego znaku | tak | nie | nie |

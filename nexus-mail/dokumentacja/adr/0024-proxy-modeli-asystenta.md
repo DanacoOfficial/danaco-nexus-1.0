@@ -1,6 +1,6 @@
 # ADR-0024: Uwierzytelnianie asystenta i treść poczty jako dane (pierwotnie: proxy modeli)
 
-- Status: przyjęta; tokeny wywołujących to tokeny Nexus Home (ADR-0031); proxy modeli, dostawcy i tryb lokalny (decyzje o pakiecie proxy z adapterami, o łańcuchu dostawców i o prywatności) zastąpione przez ADR-0073 — asystent odpowiada wyłącznie przez asystenta Nexusa (po ADR-0071 i ADR-0072)
+- Status: przyjęta; tokeny wywołujących to tokeny Nexus Home (ADR-0031); proxy modeli, dostawcy i tryb lokalny (punkty 1, 2 i 6) zastąpione przez ADR-0073 — asystent odpowiada wyłącznie przez asystenta Nexusa (po ADR-0071 i ADR-0072)
 - Data: 2026-09-30
 - Faza: asystent (w UI „Nexus”, w kodzie `assistant`, ADR-0012 i ADR-0073)
 

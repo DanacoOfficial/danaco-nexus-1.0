@@ -32,7 +32,7 @@ WIDTH, HEIGHT = 2000, 1500
 MARGIN = 64
 ORDER = ("adres", "odebrane", "golab", "znaczek", "dwa-kafle", "rodzic-i-dziecko", "jedna-linia", "zawias", "przegrodka", "wstega", "pioro", "ciecie", "matryca", "koperta", "pierscien", "luk-i-os", "wysylka")
 _ids = itertools.count(1)
-# Title and subtitle of the boards; the sets of the letter m replace them through --title and --subtitle.
+# Title and subtitle of the boards; round 3 (the letter m) replaces them through --title and --subtitle.
 SET = {"title": "Nexus Mail · pięć kierunków znaku obok siebie", "tag": "kierunek znaku", "current": None}
 
 

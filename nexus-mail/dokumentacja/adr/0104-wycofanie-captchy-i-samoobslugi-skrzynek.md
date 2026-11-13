@@ -7,7 +7,7 @@
 
 ## Kontekst
 
-Skrzynkę osobistą zakłada teraz Nexus Home przy rejestracji konta (ADR-0100), a captcha przy rejestracji jest w Home. Account Center ([ADR-0105](0105-account-center-without-mailbox-creation.md) do [ADR-0107](0107-panels-without-sending-receiving-and-quota-limits.md)) nie ma formularza zakładania skrzynki,
+Skrzynkę osobistą zakłada teraz Nexus Home przy rejestracji konta (ADR-0100), a captcha przy rejestracji jest w Home. Account Center ([ADR-0105](0105-account-center-bez-zakladania-skrzynki.md) do [ADR-0107](0107-panele-bez-limitow-wysylki-odbioru-i-przydzialu.md)) nie ma formularza zakładania skrzynki,
 sprawdzania dostępności ani widżetu Turnstile.
 
 ## Rozważone warianty

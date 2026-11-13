@@ -9,7 +9,7 @@
 
 Właściciel stwierdził, że Nexus Mail nie ma logotypu. Gradient Aurora jest zatwierdzony wyłącznie dla znaku Danaco Nexus (koncepcja „Przestrzeń”), więc znak z ADR-0013
 (dwa łuki jako m na Aurorze) nie obowiązywał. Zlecenie (faza marki) wymagało wyboru według kryteriów: czytelność 16 px, ikona mobilna, jeden kolor, spójność z Nexusem,
-odrębność. Do czasu decyzji w aplikacjach był w użyciu kierunek tymczasowy `neutralny` (litery NM na jednolitym szarym kaflu, bez gradientu i symbolu), który nie był kandydatem; po zatwierdzeniu znaku został usunięty ([W aplikacjach tylko zatwierdzony kierunek znaku](0130-approved-mark-direction-only.md)).
+odrębność. Do czasu decyzji w aplikacjach był w użyciu kierunek tymczasowy `neutralny` (litery NM na jednolitym szarym kaflu, bez gradientu i symbolu), który nie był kandydatem; po zatwierdzeniu znaku został usunięty ([W aplikacjach tylko zatwierdzony kierunek znaku](0130-tylko-zatwierdzony-kierunek-znaku.md)).
 
 ## Przebieg wyboru
 
@@ -18,7 +18,7 @@ odrębność. Do czasu decyzji w aplikacjach był w użyciu kierunek tymczasowy 
 | pięć kierunków | `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/` | odrzucone: właściciel zażądał znaku w postaci litery m |
 | cztery warianty litery m | `kierunki-2026-10-m/` | odrzucone (kształt litery, kolory gradientów) |
 | cztery konstrukcje litery m | `kierunki-2026-10-m2/` | odrzucone: odejście od tożsamości rodziny Nexus; spójne mają być kształt linii, jej grubość i pole ochronne, a różnić się gradient i forma pomysłu |
-| cztery pomysły w gramatyce rodziny | `kierunki-2026-10-m3/` | wybrany pomysł „Wysyłka” w palecie „Głębia” |
+| cztery pomysły w gramatyce rodziny | `kierunki-2026-10-m3/` | wybrany pomysł 4 „Wysyłka” w palecie „Głębia” |
 
 ## Decyzja
 

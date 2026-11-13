@@ -3,7 +3,7 @@
 - Status: przyjęta
 - Data: 2026-10-11
 - Dotyczy: `aplikacja/packages/client-core`, `aplikacja/apps/desktop`, `aplikacja/apps/mobile`
-- Powiązane: ADR-0077 (trasy proxy po stronie serwera), ADR-0055 (druk i treść bez skryptów), rozstrzygnięcie koordynatora o pośredniku po stronie serwera dla subskrypcji kalendarzy i obrazów zdalnych w aplikacji mobilnej
+- Powiązane: ADR-0077 (trasy proxy po stronie serwera), ADR-0055 (druk i treść bez skryptów), rozstrzygnięcie koordynatora nr 7
 
 ## Kontekst
 

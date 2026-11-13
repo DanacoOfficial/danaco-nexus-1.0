@@ -6,7 +6,7 @@ Scenariusze Playwright na żywym stosie: Nexus Home, serwer poczty (Stalwart), p
 
 ## Kto korzysta
 
-Programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail (ADR-0038, decyzja właściciela o wydaniach bez GitHub Actions).
+Programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail (ADR-0038, decyzja 47: bez GitHub Actions).
 
 ## Wykaz
 

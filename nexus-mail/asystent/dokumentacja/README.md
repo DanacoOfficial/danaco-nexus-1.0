@@ -42,7 +42,7 @@
 
 | Pozycja | Zapis |
 |---|---|
-| Decyzja | [ADR-0073](../../dokumentacja/adr/0073-assistant-only-through-nexus-assistant.md): asystent wyłącznie przez asystenta Nexusa; wcześniejsze decyzje o proxy modeli, dostawcach i trybie lokalnym ([ADR-0024](../../dokumentacja/adr/0024-assistant-model-proxy.md), [ADR-0071](../../dokumentacja/adr/0071-nexus-assistant-as-assistant-provider.md), [ADR-0072](../../dokumentacja/adr/0072-assistant-local-mode-and-assistant-tasks.md)) są zastąpione |
+| Decyzja | [ADR-0073](../../dokumentacja/adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md): asystent wyłącznie przez asystenta Nexusa; wcześniejsze decyzje o proxy modeli, dostawcach i trybie lokalnym ([ADR-0024](../../dokumentacja/adr/0024-proxy-modeli-asystenta.md), [ADR-0071](../../dokumentacja/adr/0071-asystent-nexusa-jako-dostawca-asystenta.md), [ADR-0072](../../dokumentacja/adr/0072-tryb-lokalny-asystenta-i-zadania-asystenta.md)) są zastąpione |
 | API usługi `assistant` | `apps/assistant/openapi.json` (OpenAPI 3.1, zgodność pilnuje `openapi.test.ts`) |
 
 ---

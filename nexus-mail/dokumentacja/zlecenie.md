@@ -50,7 +50,7 @@ Dokument przechowuje zlecenie właściciela (29.09.2026) jako źródło wymagań
 stan: `PROGRESS.md`, blokady: `BLOCKERS.md`.
 
 Nota (11.10.2026): `PROGRESS.md` i `BLOCKERS.md` usunięto; rejestr blokad zewnętrznych to `dokumentacja/blokady.md`, a stan prac wynika z
-audytu `docs/audit-2026-10-11/` projektu. Wskazania na te pliki poniżej czyta się jako wskazania na te dokumenty.
+audytu `docs/audyt-2026-10-11/` projektu. Wskazania na te pliki poniżej czyta się jako wskazania na te dokumenty.
 
 ---
 
@@ -175,53 +175,53 @@ formater, testy. OpenAPI 3.1 generowane z NestJS; klienci TS generowani z kontra
 Każda faza kończy się kontrolą (polecenia potwierdzające); bez przechodzenia dalej z niezaliczoną kontrolą, chyba
 że przyczyną jest pozycja `BLOCKERS.md`. Po każdej fazie przegląd: kod, bezpieczeństwo, architektura, UX, wydajność.
 
-1. Analiza konkurencji (Outlook, Exchange Online, M365, Gmail, Workspace, Proton, Fastmail, Zoho,
+- **F1** Analiza konkurencji (Outlook, Exchange Online, M365, Gmail, Workspace, Proton, Fastmail, Zoho,
   Thunderbird, Spark; macierz funkcji, mocne/słabe strony, luki) i standardów (RFC 5321, 6409, 9051, POP3, JMAP,
   4791, 6352, 5545, iTIP/iMIP, Sieve, 6376, 7208, 7489, ARC, 8461, TLS-RPT, DANE, BIMI, wymagania Google/Yahoo).
   Kontrola: raport z macierzą; dokument standardów z listą RFC.
-2. Architektura: PRD, C4, przepływy przychodzący/wychodzący, modele danych, kontrakty API, diagramy
+- **F2** Architektura: PRD, C4, przepływy przychodzący/wychodzący, modele danych, kontrakty API, diagramy
   sekwencji (rejestracja i skrzynka, logowanie MFA, JMAP push, iTIP, konto Gmail, zapytanie do Copilota), ADR.
   Kontrola: komplet ADR; diagramy Mermaid renderują się bez błędów.
-3. Branding: 4 kierunki logo (opis, uzasadnienie, mockup, jasna/ciemna SVG), wybór według kryteriów (16 px,
+- **F3** Branding: 4 kierunki logo (opis, uzasadnienie, mockup, jasna/ciemna SVG), wybór według kryteriów (16 px,
   ikona mobilna, monochrom, spójność z Nexus, unikalność) w ADR; assety generowane skryptem (logo, sygnet,
   favicon, ICO, ICNS, PNG, Android adaptive, iOS AppIcon, splash, sklepy, stopka, BIMI SVG Tiny PS); tokeny
   W3C → Style Dictionary (CSS, TS, RN), motywy Light, Dark, AMOLED, Midnight, kontrast WCAG 2.2 AA automatycznie;
   motion (transform/opacity, reduced motion); komponenty web i RN (lista wirtualizowana, czytnik, edytor,
   kalendarz, zadania, selektor kontaktów, panel asystenta), Storybook; `dokumentacja/system-projektowy/`.
   Kontrola: build tokenów, testy kontrastu, testy wizualne.
-4. Serwer: SMTP 25/587/465, IMAP 993, POP3 995, JMAP, CalDAV, CardDAV; TLS 1.2+, MTA-STS, TLS-RPT, DANE;
+- **F4** Serwer: SMTP 25/587/465, IMAP 993, POP3 995, JMAP, CalDAV, CardDAV; TLS 1.2+, MTA-STS, TLS-RPT, DANE;
   DKIM z rotacją, SPF, DMARC z raportami i parsowaniem, ARC; antyspam (reputacja, Bayes, reguły, greylisting,
   RBL), ClamAV, kwarantanna z podglądem; kolejki (retry, backoff, DSN, anty-backscatter); limity wysyłki, rozmiaru,
   quota; płaszczyzna sterowania (skrzynki, aliasy, grupy, współdzielone, domeny, DKIM, ACL RFC 4314);
   wyszukiwanie pełnotekstowe. Kontrola: doręczenie, DKIM, SPF/DMARC w Authentication-Results, EICAR, GTUBE,
   IMAP = JMAP.
-5. Accounts: rejestracja (weryfikacja e-mail, SSO OIDC, SAML 2.0), Argon2id, OAuth 2.1/OIDC, MFA, TOTP
+- **F5** Accounts: rejestracja (weryfikacja e-mail, SSO OIDC, SAML 2.0), Argon2id, OAuth 2.1/OIDC, MFA, TOTP
   z kodami zapasowymi, passkeys (WebAuthn L3), reset bez enumeracji; urządzenia, sesje, unieważnianie; hasła
   aplikacji; eksport i usunięcie danych (RODO); JWT asymetryczne, JWKS, refresh z rotacją i wykrywaniem
   ponownego użycia; rate limiting, blokada, captcha, dziennik bezpieczeństwa. Kontrola: testy (Testcontainers
   PostgreSQL, Redis), OpenAPI.
-6. Account Center: konto Nexus → nazwa i domena → dostępność na żywo → skrzynka na serwerze →
+- **F6** Account Center: konto Nexus → nazwa i domena → dostępność na żywo → skrzynka na serwerze →
   przekierowanie do Nexus Mail z sesją OIDC; skrzynki, aliasy, grupy, domeny własne (TXT, kreator DNS);
   walidacja RFC 5321, nazwy zarezerwowane, homoglify, karencja; captcha, limity per IP i urządzenie, niższy limit
   nowych kont; domeny systemowe konfiguracją. Kontrola E2E: rejestracja → skrzynka → wysyłka i odbiór w webmailu.
   Nota (decyzje właściciela z 12.10.2026 o koncie zaczynającym się w Nexus Home i o poczcie bez limitów, ADR-0100, ADR-0101, ADR-0104): skrzynkę osobistą zakłada Nexus Home przy rejestracji, Account Center jej nie zakłada;
   captcha, limity zakładania, limity wysyłki i niższy limit nowych kont wykreślone.
-7. Webmail klasy Outlook: foldery, etykiety, kategorie, flagi, przypięcia, drag & drop, wątki, zaznaczanie,
+- **F7** Webmail klasy Outlook: foldery, etykiety, kategorie, flagi, przypięcia, drag & drop, wątki, zaznaczanie,
   skróty; edytor HTML/tekst, szablony, podpisy, tożsamości, wznawialny upload, obrazy, autozapis, opóźnienie,
   cofnięcie; Sieve, autoresponder, przekierowania bez pętli; delegacje i skrzynki współdzielone; bezpieczne
   renderowanie (DOMPurify, sandbox iframe + CSP, blokada obrazów, proxy bez pikseli); wyszukiwanie z operatorami;
   offline (IndexedDB, kolejka, konflikty). Kontrola: Playwright E2E, korpus złośliwego HTML.
-8. Kalendarz (widoki, wiele kalendarzy, udostępnianie, RRULE, strefy IANA, iTIP/iMIP, RSVP, free/busy,
+- **F8** Kalendarz (widoki, wiele kalendarzy, udostępnianie, RRULE, strefy IANA, iTIP/iMIP, RSVP, free/busy,
   sale, strony rezerwacji, przypomnienia, ICS, subskrypcje), Zadania, Kontakty (GAL, autouzupełnianie, vCard,
   CSV, duplikaty), Notatki. Kontrola: rekurencje i DST, iMIP, CalDAV/CardDAV z klientem referencyjnym, E2E UI.
-9. Wielokontowość: wiele skrzynek i organizacji, Unified Inbox, autokonfiguracja, tokeny OAuth szyfrowane
+- **F9** Wielokontowość: wiele skrzynek i organizacji, Unified Inbox, autokonfiguracja, tokeny OAuth szyfrowane
   z odświeżaniem. Kontrola: IMAP/SMTP na serwerze referencyjnym, kontrakty Graph i Gmail, BLOCKERS dla żywych kont.
-10. Realtime: push JMAP, APNs/FCM bez treści, synchronizacja przyrostowa, offline z deterministycznymi
+- **F10** Realtime: push JMAP, APNs/FCM bez treści, synchronizacja przyrostowa, offline z deterministycznymi
   konfliktami. Kontrola: zmiana widoczna w drugim kliencie < 2 s; test konfliktu offline.
-11. Desktop (pełna funkcjonalność, powiadomienia, tray, mailto:, .eml/.ics, wiele okien, auto-update,
+- **F11** Desktop (pełna funkcjonalność, powiadomienia, tray, mailto:, .eml/.ics, wiele okien, auto-update,
   keychain) i mobile (moduły, push, offline, biometria, share sheet, widgety). Kontrola: Linux build uruchomiony,
   E2E desktop, Android AAB i APK, E2E Maestro/Detox; Windows/macOS/iOS w CI albo BLOCKERS.
-12. Copilot: proxy (OpenAI, Anthropic, Gemini, OpenRouter, Ollama), adapter = nowy dostawca; asystenci
+- **F12** Copilot: proxy (OpenAI, Anthropic, Gemini, OpenRouter, Ollama), adapter = nowy dostawca; asystenci
   poczty, kalendarza, produktywności; prywatność (jawne żądanie, tryb lokalny, E2E tylko lokalnie), ochrona przed
   prompt injection (treść jako dane, akcje z potwierdzeniem); streaming, limity, fallback. Kontrola: kontrakty,
   streaming na Ollama, korpus prompt injection, E2E panelu.
@@ -229,14 +229,14 @@ Każda faza kończy się kontrolą (polecenia potwierdzające); bez przechodzeni
   Ollama) i tryb lokalny są wykreślone; asystent działa wyłącznie przez asystenta Nexusa (token Home, zakres
   `nexus.assistant`), bez nazwy „Copilot” — w interfejsie jest po prostu Nexus. Kontrola fazy Copilot: kontrakty, atrapa API
   asystenta Nexusa zamiast Ollamy, korpus prompt injection, E2E panelu.
-13. Panel administratora: użytkownicy, domeny (kreator DNS), skrzynki, aliasy, grupy, współdzielone,
+- **F13** Panel administratora: użytkownicy, domeny (kreator DNS), skrzynki, aliasy, grupy, współdzielone,
   limity, kwarantanna, polityki (MFA, hasła, retencja, legal hold), monitoring, message trace, audyt, RBAC.
   Kontrola: testy i E2E, test braku eskalacji uprawnień.
-14. Bezpieczeństwo: STRIDE, wdrożenia (DKIM…, szyfrowanie at rest, E2E, CSP nonce, CSRF, nagłówki, audyt),
+- **F14** Bezpieczeństwo: STRIDE, wdrożenia (DKIM…, szyfrowanie at rest, E2E, CSP nonce, CSRF, nagłówki, audyt),
   skany (CodeQL, Semgrep, osv-scanner, Trivy, gitleaks, ZAP, open relay, testssl.sh), dokumenty (Security
   Architecture, ASVS 5.0 L2, raport). Kontrola: zero High/Critical, brak open relay.
   Nota (decyzja właściciela z 12.10.2026, ADR-0082): bez szyfrowania dysku serwera; zostaje szyfrowanie poczty na życzenie osoby jej kluczem.
-15. Infra (Compose jednym poleceniem, Helm, Terraform, Nginx, wolumeny, Prometheus/Grafana/alerty, Loki,
+- **F15** Infra (Compose jednym poleceniem, Helm, Terraform, Nginx, wolumeny, Prometheus/Grafana/alerty, Loki,
   OpenTelemetry, backup z testem odtwarzania, DR z RPO/RTO), CI/CD (GitHub Actions per repo, branch protection
   jako kod, CODEOWNERS, szablony, SemVer, release-please, podpis i publikacja), wydajność (SMTP/s, doręczenie,
   skrzynka 10 000, wyszukiwanie, push, RAM desktop, zimny start mobile; k6, generator SMTP, ≥10 powtórzeń,
@@ -245,7 +245,7 @@ Każda faza kończy się kontrolą (polecenia potwierdzające); bez przechodzeni
   (ADR-0034, ADR-0038); pomiary wydajności nie są powtarzane poza jednym przebiegiem końcowym.
   Nota (decyzja właściciela z 12.10.2026 o wydaniach bez GitHub Actions, ADR-0038): bez GitHub Actions i bez CI zdalnego; wydania i kontrole (testy z pokryciem, `make check`, dym Compose, skany)
   wykonuje lokalna kontrola skryptów wydań (`infrastruktura/deploy/wydania/aplikacja.sh`); pliki `.github/workflows` usunięte, CODEOWNERS zostaje.
-16. Dokumentacja (PRD, Architecture, Security, API z OpenAPI, UX, Deployment z DNS/rDNS/warm-up,
+- **F16** Dokumentacja (PRD, Architecture, Security, API z OpenAPI, UX, Deployment z DNS/rDNS/warm-up,
   Operations runbook, DR) i walidacja końcowa: rejestracja → skrzynka → MFA → wysyłka z DKIM → Sieve →
   zaproszenie z RSVP → sync desktop i mobile → Copilot → panel admina; sprzątanie. Kontrola: instrukcje od zera
   działają; scenariusz końcowy zaliczony.

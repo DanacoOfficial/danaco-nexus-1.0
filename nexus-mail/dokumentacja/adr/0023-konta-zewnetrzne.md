@@ -27,7 +27,7 @@ proxy po stronie serwera, które przechowywałoby hasła lub tokeny OAuth cudzyc
 
 ## Decyzja
 
-Wybrany wariant: konta zewnętrzne tylko w klientach natywnych. Webmail obsługuje konta Nexus i skrzynki udostępnione (JMAP). Konta innych dostawców
+Wariant 3. Webmail obsługuje konta Nexus i skrzynki udostępnione (JMAP). Konta innych dostawców
 obsługują klienci natywni z fazy klientów desktop i mobile, łącząc się bezpośrednio; serwer Nexus nie przechowuje poświadczeń
 cudzych kont. Wspólna skrzynka odbiorcza łączy konta dostępne w danym kliencie.
 

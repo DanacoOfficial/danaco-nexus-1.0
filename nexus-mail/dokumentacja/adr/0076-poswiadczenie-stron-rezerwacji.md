@@ -29,7 +29,7 @@ trwałego sekretu osoby (ADR-0031: token poczty żyje 5 minut).
 3. Płaszczyzna sterowania pyta Home o konto (`/api/dostep/konta/{sub}`): konto zablokowane nie dostaje tokenu (403), konto nieznane traci zgodę,
    a zadanie `sync-accounts` usuwa zgodę razem z kontem. Token nie niesie `sid`, więc wylogowanie właściciela nie kończy strony.
 4. ADR-0061 zmienia się wyłącznie tym zapisem: konfiguracja strony nadal żyje w Valkey, ale rekord nie zawiera sesji właściciela; wolne terminy
-   liczy webmail tokenem poczty strony, który pobiera własnym tokenem usługowym.
+   liczy webmail tokenem z punktu 2.
 
 ## Konsekwencje
 

@@ -22,8 +22,8 @@
 | **Zakres** | spis dokumentów systemu projektowego, warstwy systemu, zasady jakości, motywy, polecenia budowy, stan prac względem zlecenia |
 | **Poza zakresem** | wartości tokenów i komponentów (dokumenty szczegółowe z rozdziału „Spis dokumentów”), kod pakietów (`aplikacja/packages/`), architektura aplikacji (`dokumentacja/architektura/`) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Mail](../README.md) |
-| **Dokumenty powiązane** | [Kierunki znaku](znak-kierunki.md) · [Księga znaku](ksiega-znaku.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Katalog komponentów](komponenty.md) · [Wzorce](wzorce.md) · [Ikonografia](iconography.md) · [Dostępność](dostepnosc.md) · [Pakiet design-system](../../aplikacja/packages/design-system/README.md) · [Pakiet brand](../../aplikacja/packages/brand/README.md) · [Pakiet i18n](../../aplikacja/packages/i18n/README.md) |
-| **Źródła normatywne** | `aplikacja/packages/design-system/` · `aplikacja/packages/brand/` · `aplikacja/packages/i18n/` · [Zlecenie Nexus Mail](../assignment.md) |
+| **Dokumenty powiązane** | [Kierunki znaku](znak-kierunki.md) · [Księga znaku](ksiega-znaku.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Katalog komponentów](komponenty.md) · [Wzorce](wzorce.md) · [Ikonografia](ikonografia.md) · [Dostępność](dostepnosc.md) · [Pakiet design-system](../../aplikacja/packages/design-system/README.md) · [Pakiet brand](../../aplikacja/packages/brand/README.md) · [Pakiet i18n](../../aplikacja/packages/i18n/README.md) |
+| **Źródła normatywne** | `aplikacja/packages/design-system/` · `aplikacja/packages/brand/` · `aplikacja/packages/i18n/` · [Zlecenie Nexus Mail](../zlecenie.md) |
 | **Zasada nadrzędna** | Gdy ten dokument i kod pakietu różnią się, rozstrzyga kod pakietu, a dokument podlega poprawce. |
 
 ## Spis treści
@@ -44,7 +44,7 @@
 Księga opisuje system projektowy Nexus Mail: tokeny, motywy, komponenty web i React Native, katalog
 Storybook i pakiet tekstów. Źródła kodu: `aplikacja/packages/design-system`
 ([decyzja: system projektowy jako rozszerzenie tokenów Danaco Nexus](../adr/0009-design-system.md) ·
-[decyzja: budowa tokenów](../adr/0014-tokens.md)), `aplikacja/packages/brand` (znak) i
+[decyzja: budowa tokenów](../adr/0014-tokeny.md)), `aplikacja/packages/brand` (znak) i
 `aplikacja/packages/i18n` (teksty).
 
 Stan na 2026-10-12: tokeny, motywy, komponenty web i React Native, Storybook i pakiet tekstów mają
@@ -63,7 +63,7 @@ w palecie „Głębia”. Jego zasady opisuje [Księga znaku](ksiega-znaku.md), 
 | [Kolor, typografia i układ](kolor-typografia-uklad.md) | tokeny, role semantyczne, motywy, typografia, odstępy, siatka, ruch |
 | [Katalog komponentów](komponenty.md) | komponenty web i React Native: przeznaczenie, klawiatura, ARIA, stany |
 | [Wzorce](wzorce.md) | wzorce złożone: formularze, listy, stany puste i ładowania, okna, powiadomienia, układ responsywny |
-| [Ikonografia](iconography.md) | ikony aplikacji i ikony interfejsu |
+| [Ikonografia](ikonografia.md) | ikony aplikacji i ikony interfejsu |
 | [Dostępność](dostepnosc.md) | wymagania WCAG 2.2 AA, sposób ich spełnienia, pomiary |
 
 ---
@@ -132,7 +132,7 @@ pnpm --filter @nexus-mail/brand build                      # zasoby znaku (rsvg-
 
 ## 7. Stan prac względem zlecenia
 
-Zakres zlecenia: [Zlecenie Nexus Mail](../assignment.md), część o marce i systemie projektowym.
+Zakres zlecenia: [Zlecenie Nexus Mail](../zlecenie.md), część o marce i systemie projektowym.
 
 | Wymaganie | Oznaczenie | Uwagi |
 |---|---|---|

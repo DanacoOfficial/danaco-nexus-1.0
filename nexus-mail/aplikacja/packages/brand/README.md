@@ -55,7 +55,7 @@ Kierunki z wcześniejszych rund zostają jako historia wyboru (status „odrzuco
 |---|---|---|
 | `dokumentacja/kierunki-2026-10-m/` | cztery warianty litery m z własnymi gradientami (decyzja właściciela o literze m) | odrzucony przez właściciela (kształt litery i kolory gradientów) |
 | `dokumentacja/kierunki-2026-10-m2/` | cztery konstrukcje litery m (Wstęga, Pióro, Cięcie, Matryca), po dwie palety każda | odrzucony przez właściciela (odejście od tożsamości rodziny Nexus) |
-| `dokumentacja/kierunki-2026-10-m3/` | cztery pomysły (Koperta, Pierścień, Łuk i oś, Wysyłka) w gramatyce rodziny Nexus, po dwie palety każdy; rozdział o twardych regułach gramatyki rodziny zapisuje gramatykę jako reguły twarde | wybrano pomysł „Wysyłka” w palecie „Głębia”; pozostałe odrzucone |
+| `dokumentacja/kierunki-2026-10-m3/` | cztery pomysły (Koperta, Pierścień, Łuk i oś, Wysyłka) w gramatyce rodziny Nexus, po dwie palety każdy; rozdz. 2 opisu zapisuje gramatykę jako reguły twarde | wybrano pomysł 4 „Wysyłka” w palecie „Głębia”; pozostałe odrzucone |
 
 ---
 
@@ -110,7 +110,7 @@ skryptem:
 | mobile | `scripts/sync-brand.mjs` |
 | Account Center i panel administratora | `pnpm sync-brand`, który uruchamia `scripts/sync-web.mjs` przed `dev` i `build` |
 
-Wszystkie skrypty przyjmują tylko kierunek o statusie `zatwierdzony` ([W aplikacjach tylko zatwierdzony kierunek znaku](../../../dokumentacja/adr/0130-approved-mark-direction-only.md)),
+Wszystkie skrypty przyjmują tylko kierunek o statusie `zatwierdzony` ([W aplikacjach tylko zatwierdzony kierunek znaku](../../../dokumentacja/adr/0130-tylko-zatwierdzony-kierunek-znaku.md)),
 a pobrane pliki nie są w git. W użyciu jest kierunek `wysylka-glebia`.
 
 Komplet zasobów zatwierdzonego kierunku leży w git w `zasoby/wysylka-glebia/` (kopia wyjścia

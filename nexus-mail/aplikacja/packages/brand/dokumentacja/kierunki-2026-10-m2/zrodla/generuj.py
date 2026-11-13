@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the four direction definitions of the second set of the letter m (the new constructions) into this folder.
+"""Generates the four direction definitions of round 4 (the letter m) into this folder.
 
 The glyphs of two directions (Wstęga, Pióro) are swept by a flat nib along a skeleton, so their outlines are computed
 here, not drawn by hand; the others are written out. Run it to refresh the JSON files after changing a parameter:

@@ -2,7 +2,7 @@
 
 - Status: zastąpiona przez ADR-0073 (11.10.2026) w części o regule trybu lokalnego i proxy modeli; zadania asystenta i korpus prompt injection obowiązują dalej
 - Data: 2026-10-11
-- Uzupełnia: ADR-0024 (decyzja o prywatności), ADR-0071
+- Uzupełnia: ADR-0024 (punkt 6, prywatność), ADR-0071
 - Dotyczy: `serwer/apps/control-plane` (`assistant-policy`, usunięte przez ADR-0073), `administracja/apps/admin-api`, `aplikacja/apps/admin`,
   `aplikacja/apps/web`, `asystent/apps/assistant`
 

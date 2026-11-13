@@ -41,7 +41,7 @@
 
 | Pozycja | Zapis |
 |---|---|
-| Decyzja | [ADR-0025](../../dokumentacja/adr/0025-administrator-panel-rbac.md) |
+| Decyzja | [ADR-0025](../../dokumentacja/adr/0025-panel-administratora-rbac.md) |
 | API | `apps/admin-api/openapi.json` (OpenAPI 3.1, zgodność pilnuje `openapi.test.ts`) |
 | Interfejs portalu | `aplikacja/apps/admin` (BFF Next.js, port 13102) |
 

@@ -30,7 +30,7 @@ dochodzić bez opóźnienia, a ochronę przed spamem dają uwierzytelnianie nada
 - Skuteczność filtra trzeba ocenić na ruchu produkcyjnym (kwarantanna w portalu, ADR-0029); wynik oceny może uzasadnić własne reguły.
 - Antywirus (ClamAV przez milter) jest osobnym mechanizmem; na hoście wymaga zatwierdzenia pakietu `clamav-milter` przez właściciela.
 
-## Dopisek z 11.10.2026 (etap realizacji): stan Bayesa i DNSBL, greylisting, ARC
+## Dopisek z 11.10.2026 (A2): stan Bayesa i DNSBL, greylisting, ARC
 
 - **Klasyfikator spamu i DNSBL** działają na ustawieniach domyślnych Stalwarta. Plan nie ustawia ich jawnie. Schemat wydania 0.16.24 potwierdza, że klasyfikator jest włączony
   (model FTRL z haszowaniem cech), uczy się z książki adresowej, odpowiedzi i pułapek i trenuje co 12 godzin po zebraniu co najmniej 100 próbek każdego rodzaju (ADR-0111).

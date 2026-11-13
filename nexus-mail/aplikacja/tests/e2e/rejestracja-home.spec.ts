@@ -5,7 +5,7 @@ const HOME = process.env['E2E_HOME_URL'] ?? '';
 const ACCOUNT_DOMAIN = process.env['E2E_ACCOUNT_DOMAIN'] ?? 'example.edu';
 
 /**
- * Gate of the Account Center phase (decisions of 12.10.2026 on the account starting at Nexus Home): a visitor registers at Nexus Home from the webmail, the address chosen there is
+ * F6 gate (decisions 33 and 34): a visitor registers at Nexus Home from the webmail, the address chosen there is
  * both the account and its mailbox (Home asks Mail to create it through the service route), the webmail signs the
  * new account in on its own and the person sends mail to the new address and receives it.
  */

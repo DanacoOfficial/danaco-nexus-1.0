@@ -23,7 +23,7 @@
 | **Poza zakresem** | model zagrożeń — [STRIDE](stride.md); macierz wymagań — [ASVS](asvs-5.0-l2.md); konta, drugi składnik i captcha — Nexus Home |
 | **Dokument nadrzędny** | [Spis dokumentacji](../README.md) |
 | **Dokumenty powiązane** | [STRIDE](stride.md) · [ASVS](asvs-5.0-l2.md) · [Rejestr blokad](../blokady.md) · [Architektura](../architektura/README.md) |
-| **Źródła normatywne** | `skany/` · [ADR-0095](../adr/0095-scans-in-release-check.md) · kod w `serwer/`, `asystent/`, `administracja/`, `aplikacja/` |
+| **Źródła normatywne** | `skany/` · [ADR-0095](../adr/0095-skany-w-kontroli-wydan.md) · kod w `serwer/`, `asystent/`, `administracja/`, `aplikacja/` |
 | **Zasada nadrzędna** | Wynik skanu sprzed zmiany kodu nie dowodzi stanu obecnego. |
 
 ---
@@ -40,9 +40,9 @@
 
 ## 1. Stan skanów
 
-Wyniki skanów z 2026-09-30 (kod, zależności, obrazy, konfiguracja usług) opisują stan sprzed [ADR-0031](../adr/0031-konta-nexus-home.md) i [ADR-0070](../adr/0070-external-accounts-in-control-plane.md) do
-[ADR-0074](../adr/0074-push-notification-broker.md) i nie dowodzą stanu obecnego. Lokalna kontrola wydań (`infrastruktura/deploy/wydania/aplikacja.sh`) ma przygotowane skany gitleaks, osv-scanner
-i trivy za przełącznikiem `NEXUS_MAIL_BEZ_SKANOW` ([ADR-0095](../adr/0095-scans-in-release-check.md)); żaden etap realizacji ich nie uruchamia, więc aktualnego wyniku nie ma. Kod zmieniony po 2026-09-30
+Wyniki skanów z 2026-09-30 (kod, zależności, obrazy, konfiguracja usług) opisują stan sprzed [ADR-0031](../adr/0031-konta-nexus-home.md) i [ADR-0070](../adr/0070-konta-zewnetrzne-w-plaszczyznie-sterowania.md) do
+[ADR-0074](../adr/0074-broker-powiadomien-push.md) i nie dowodzą stanu obecnego. Lokalna kontrola wydań (`infrastruktura/deploy/wydania/aplikacja.sh`) ma przygotowane skany gitleaks, osv-scanner
+i trivy za przełącznikiem `NEXUS_MAIL_BEZ_SKANOW` ([ADR-0095](../adr/0095-skany-w-kontroli-wydan.md)); żaden etap realizacji ich nie uruchamia, więc aktualnego wyniku nie ma. Kod zmieniony po 2026-09-30
 wymaga nowego skanu przed uznaniem tabeli skanów za aktualną.
 
 ---
@@ -60,7 +60,7 @@ wymaga nowego skanu przed uznaniem tabeli skanów za aktualną.
 
 | Narzędzie | Zakres | Wynik | Raport |
 |---|---|---|---|
-| gitleaks | historia składników sprzed konsolidacji do jednego repozytorium ([ADR-0080](../adr/0080-deviations-from-assignment-structure.md)) | tylko dane testowe i klucze lokalnych buildów (opisane, `.gitleaksignore`) | [gitleaks](skany/gitleaks.md) |
+| gitleaks | historia składników sprzed konsolidacji do jednego repozytorium ([ADR-0080](../adr/0080-odstepstwa-od-struktury-zlecenia.md)) | tylko dane testowe i klucze lokalnych buildów (opisane, `.gitleaksignore`) | [gitleaks](skany/gitleaks.md) |
 | osv-scanner | zależności wszystkich lockfile | 0 High i Critical, 2 Moderate (ocenione) | [osv-scanner](skany/osv-scanner.md) |
 | Semgrep | kod wszystkich repozytoriów | poprawione: pełny znacznik AES-GCM w usłudze kont (usuniętej, [ADR-0031](../adr/0031-konta-nexus-home.md)) i BFF | [semgrep](skany/semgrep.md) |
 | CodeQL | `javascript-security-extended`, 6 repozytoriów | poprawione: DNS rebinding w proxy obrazów, 5 przypadków ReDoS; reszta fałszywie dodatnia | [codeql](skany/codeql.md) |
@@ -78,8 +78,8 @@ Semgrep (`--config auto`) na kodzie zasad organizacji (`admin-api`, portal) 2026
 | Zabezpieczenie | Zapis |
 |---|---|
 | pnpm | `minimumReleaseAge` 1 doba, `blockExoticSubdeps`, `trustPolicy: no-downgrade`, jawne `allowBuilds` |
-| Obrazy | bazowe przypięte do skrótu ([ADR-0092](../adr/0092-valkey-password-and-digest-pinned-images.md)); obrazy usług budowane lokalnie przez `zbuduj.sh nexus-mail` na hoście danaco-nexus; `stalwart-cli` pobierane z weryfikacją SHA-256 |
-| Brak CI | nie ma GitHub Actions, podpisu cosign ani ochrony gałęzi jako kodu: repozytorium nie ma zdalnego, a wydania przechodzą przez lokalną kontrolę ([ADR-0038](../adr/0038-local-check-instead-of-ci.md)) |
+| Obrazy | bazowe przypięte do skrótu ([ADR-0092](../adr/0092-haslo-valkey-i-obrazy-po-skrocie.md)); obrazy usług budowane lokalnie przez `zbuduj.sh nexus-mail` na hoście danaco-nexus; `stalwart-cli` pobierane z weryfikacją SHA-256 |
+| Brak CI | nie ma GitHub Actions, podpisu cosign ani ochrony gałęzi jako kodu: repozytorium nie ma zdalnego, a wydania przechodzą przez lokalną kontrolę ([ADR-0038](../adr/0038-kontrola-lokalna-zamiast-ci.md)) |
 
 ---
 
@@ -90,11 +90,11 @@ Semgrep (`--config auto`) na kodzie zasad organizacji (`admin-api`, portal) 2026
 | Błędy API | format RFC 9457, bez szczegółów wewnętrznych; logi JSON bez treści wiadomości i danych osobowych |
 | Sekrety | wyłącznie jako pliki (`*_FILE`), konfiguracja walidowana schematem przy starcie |
 | Dane wrażliwe w spoczynku | poświadczenia kont zewnętrznych i sesje BFF szyfrowane AES-256-GCM z pełnym znacznikiem |
-| Szyfrowanie poczty | dysk serwera nie jest szyfrowany; poczta jest szyfrowana kluczem osoby na jej życzenie ([ADR-0082](../adr/0082-mail-encryption-at-person-request.md)) |
-| Zabezpieczenia przed nadużyciem | limity żądań 429 ([ADR-0081](../adr/0081-request-rate-limits-and-client-address.md)), dziennik niepowodzeń logowania serwera poczty ([ADR-0093](../adr/0093-mail-server-security-log.md)), hasło Valkey z pliku i obrazy po skrócie ([ADR-0092](../adr/0092-valkey-password-and-digest-pinned-images.md)); poczta bez limitów zależnych od planu ([ADR-0101](../adr/0101-mail-without-plan-limits.md)) |
+| Szyfrowanie poczty | dysk serwera nie jest szyfrowany; poczta jest szyfrowana kluczem osoby na jej życzenie ([ADR-0082](../adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)) |
+| Zabezpieczenia przed nadużyciem | limity żądań 429 ([ADR-0081](../adr/0081-limity-tempa-zadan-i-adres-klienta.md)), dziennik niepowodzeń logowania serwera poczty ([ADR-0093](../adr/0093-dziennik-bezpieczenstwa-serwera-poczty.md)), hasło Valkey z pliku i obrazy po skrócie ([ADR-0092](../adr/0092-haslo-valkey-i-obrazy-po-skrocie.md)); poczta bez limitów zależnych od planu ([ADR-0101](../adr/0101-poczta-bez-limitow-planu.md)) |
 | Asystent | treść wiadomości trafia do modeli jako dane (blok z losowym znacznikiem); akcje wymagają potwierdzenia użytkownika; korpus prompt injection w testach |
 | HTML wiadomości | sanityzacja DOMPurify, obrazy zdalne przez proxy z blokadą sieci prywatnych (sprawdzanie adresu w chwili połączenia) i CSP |
-| Usunięcie konta | dane osoby usuwane od razu ([ADR-0102](../adr/0102-home-account-removal.md)) |
+| Usunięcie konta | dane osoby usuwane od razu ([ADR-0102](../adr/0102-usuniecie-konta-home.md)) |
 
 ---
 

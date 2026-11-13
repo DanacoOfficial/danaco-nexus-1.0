@@ -22,7 +22,7 @@ domyślnie wyłączony, od 1.04.2027 trwale. EWS dotyczy więc wyłącznie Excha
 
 ## Rozważone warianty
 
-| Kryterium | 1. Tylko klienci natywni (ADR-0023) | 2. Osobna usługa `connector` (ADR-0010) | 3. Adaptery w pakiecie, moduł w płaszczyźnie sterowania |
+| Kryterium | A. Tylko klienci natywni (ADR-0023) | B. Osobna usługa `connector` (ADR-0010) | C. Adaptery w pakiecie, moduł w płaszczyźnie sterowania |
 |---|---|---|---|
 | Webmail obsługuje konta zewnętrzne (wymóg zlecenia) | nie | tak | tak |
 | Poświadczenia cudzych kont na serwerze | brak | tak, szyfrowane | tak, szyfrowane |

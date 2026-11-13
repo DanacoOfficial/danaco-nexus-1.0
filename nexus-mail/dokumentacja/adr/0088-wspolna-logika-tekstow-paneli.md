@@ -11,11 +11,11 @@ Zlecenie (faza marki, struktura monorepo) wymienia pakiet `i18n` wśród pakiet�
 i panel administratora przy własnych katalogach tekstów razem z własnymi kopiami logiki: wyboru języka z `Accept-Language`, wstawiania parametrów
 i formatowania liczb. Skutki: dwie identyczne funkcje `fill` i `localeFromLanguage`, wybór języka po pierwszej literze nagłówka (odrzucał
 `de, en;q=0.8`), brak odmiany polskich liczebników („wygasa za 1 dni”) i jednostki wpisane w komponentach („KB”, „GB”, „min”).
-ADR-0075 nie był decyzją właściciela; wymaganie pozostaje w mocy. Decyzja koordynatora z 11.10.2026 (wspólny pakiet `i18n` zamiast ADR-0075) przyjmuje wspólny pakiet.
+ADR-0075 nie był decyzją właściciela; wymaganie pozostaje w mocy. Decyzja koordynatora z 11.10.2026 (nr 15) przyjmuje wspólny pakiet.
 
 ## Rozważone warianty
 
-| Kryterium | 1. Panele z własną logiką (ADR-0075) | 2. Pełne przejście paneli na `createTranslator` | 3. Wspólna logika w pakiecie, typowane katalogi kluczy w aplikacjach |
+| Kryterium | A. Panele z własną logiką (ADR-0075) | B. Pełne przejście paneli na `createTranslator` | C. Wspólna logika w pakiecie, typowane katalogi kluczy w aplikacjach |
 |---|---|---|---|
 | Zgodność ze zleceniem (wspólny pakiet) | nie | tak | tak |
 | Zmiana w kodzie komponentów | brak | każdy `t.klucz` przepisany na wywołanie funkcji (setki miejsc) | tylko miejsca z liczbą, rozmiarem i czasem |

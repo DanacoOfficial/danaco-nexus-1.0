@@ -19,7 +19,7 @@ function setting(name: string): string {
 }
 
 /**
- * Creates a Nexus Home account through its public registration API (decisions of 12.10.2026 on the account starting at Nexus Home). The address chosen
+ * Creates a Nexus Home account through its public registration API (decisions 33 and 34). The address chosen
  * (`<name>@E2E_ACCOUNT_DOMAIN`) is the sign-in name and the mailbox: Home asks Mail to create the mailbox, so no
  * account is without one. The option `withMailbox` is kept for the specs that name the intent, but it has no
  * effect any more.
