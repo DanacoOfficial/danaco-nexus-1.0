@@ -161,7 +161,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 | `test_assetlinks.py` | Testy `/.well-known/assetlinks.json` (odciski aplikacji Android) i flagi `GET /api/urzadzenia/nexus-one` | zespół (git) | tak |
 | `test_start.py` | Testy modułu „start”: pobieranie instalatorów, Web Push, zadania w toku, tryb osadzony | zespół (git) | tak |
 | `test_start_cli_sprzatanie.py` | Nieudany start CLI nie zostawia otwartego mostu MCP ani katalogów zadania | zespół (git) | tak |
-| `test_sumy_programow.py` | Sumy programów agenta w rejestrze katalogu: skrypt Operatora i kontrola doctor | zespół (git) | tak |
+| `test_sumy_programow.py` | Sumy programów agenta w rejestrze katalogu: kontrola doctor | zespół (git) | tak |
 | `test_terminal_ws.py` | Terminal powłoki przez WebSocket: uwierzytelnienie, ``Origin``, limity i prawdziwa powłoka | zespół (git) | tak |
 | `test_tools.py` | Testy narzędzi agenta wykonywanych bezpośrednio (bez modelu) | zespół (git) | tak |
 | `test_tozsamosc.py` | Silnik nie wychodzi na wierzch: ani w instrukcji agenta, ani w interfejsie | zespół (git) | tak |

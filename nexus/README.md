@@ -205,7 +205,7 @@ moduły w [`dokumentacja/moduly/`](dokumentacja/moduly/); kompletny wykaz agenta
 | `view_pages` | Podgląd stron PDF/DOCX/XLSX/PPTX i obrazów dla modelu | PyMuPDF, LibreOffice |
 | `extract_text` | Tekst z PDF i dokumentów biurowych | PyMuPDF, Apache Tika |
 | `server_programs` | Szczegóły programu serwera: do czego służy, kiedy go używać, przykład wywołania | katalog `/danaco-nexus/danaco-programs/catalog` |
-| `program_instrukcja` | Pełna instrukcja programu (skill: `SKILL.md`, na żądanie plik z `references/`), dociągana dopiero przed użyciem programu; tylko pliki .md z katalogu skilla, do 40 tys. znaków na odpowiedź | `/danaco-nexus/danaco-programs/catalog/skills` (`NEXUS_SKILLE_PROGRAMOW`), mapa `indeks.json` z `platforma/kontrole/indeks-skilli.py` |
+| `program_instrukcja` | Pełna instrukcja programu (skill: `SKILL.md`, na żądanie plik z `references/`), dociągana dopiero przed użyciem programu; tylko pliki .md z katalogu skilla, do 40 tys. znaków na odpowiedź | `/danaco-nexus/danaco-programs/catalog/skills` (`NEXUS_SKILLE_PROGRAMOW`), mapa `indeks.json` utrzymywana przez serwer katalogu programów |
 | `run_program` | Uruchomienie dowolnego programu serwera na kopiach plików z rozmowy, na szkicu strony (`strona`, zmiany wracają po zapisaniu wersji) albo na projekcie modułu Kod (`projekt`, tylko do odczytu); pliki źródłowe pisze model, nowe pliki wracają jako wyniki | bwrap, proxy sieci, `xvfb-run` dla programów okienkowych |
 | `check_grammar` | Pisownia, gramatyka, interpunkcja, styl | LanguageTool (usługa serwera) |
 | `cloud_browse`, `cloud_import`, `cloud_save` | Pliki w chmurze osobistej: przeglądanie, pobieranie, zapis wyników | Nextcloud (WebDAV) |

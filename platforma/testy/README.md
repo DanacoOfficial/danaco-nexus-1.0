@@ -3,7 +3,7 @@
 ## Cel
 
 Testy plików platformy bez kodu aplikacji: serwer Caddy, DNS, skrypty serwera (powiadomienia,
-lista kontrolna po starcie, polecenie `programy`, przegląd sekretów programów).
+lista kontrolna po starcie, przegląd sekretów programów).
 
 ## Kto korzysta
 
@@ -34,7 +34,6 @@ z atrapą, które nie wymagają prawdziwego programu.
 | `test_caddy_naglowki.py` | nagłówki bezpieczeństwa serwera Caddy (`caddy/`) | człowiek | tak |
 | `test_caddy_nexus_mail.py` | trasy Nexus Mail w `caddy/*.caddy` (`poczta.`, `test-poczta.`: webmail, `/ustawienia`, `/admin`, JMAP) | człowiek | tak |
 | `test_caddy_nexus_one.py` | trasy Nexus One w `caddy/*.caddy` (stosy pod `/nexus-one2`, wycofany pierwszy tor → 404) | człowiek | tak |
-| `test_polecenie_programy.py` | polecenie `kontrole/programy` | człowiek | tak |
 | `test_po_starcie.py` | `kontrole/po-starcie.sh` | człowiek | tak |
 | `test_powiadomienia.py` | `kontrole/danaco-powiadom` | człowiek | tak |
 | `test_sekrety_programow.py` | `kontrole/sekrety-programow.sh` | człowiek | tak |

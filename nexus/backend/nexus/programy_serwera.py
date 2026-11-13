@@ -55,7 +55,7 @@ REGISTRY_FIELDS = {
     "detailed_description": "opis_szczegolowy",
 }
 #: Instrukcje programów (skille): ``<id>/SKILL.md`` z ``references/`` i ``scripts/`` oraz mapa
-#: polecenie → id w ``indeks.json`` (``repozytorium/platforma/kontrole/indeks-skilli.py``). Na starym serwerze
+#: polecenie → id w ``indeks.json`` (indeks utrzymuje serwer katalogu programów). Na starym serwerze
 #: katalogu nie ma — indeks instrukcji nie ma wtedy znaczników, a narzędzie mówi to wprost.
 SKILLE = Path(os.environ.get("NEXUS_SKILLE_PROGRAMOW", "/danaco-nexus/danaco-programs/catalog/skills"))
 INDEKS_SKILLI = "indeks.json"

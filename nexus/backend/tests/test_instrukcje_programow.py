@@ -1,4 +1,4 @@
-"""Instrukcje programów serwera (skille): narzędzie ``program_instrukcja`` i generator indeksu.
+"""Instrukcje programów serwera (skille): narzędzie ``program_instrukcja``.
 
 Agent ma w instrukcji systemowej tylko zwięzły indeks programów; pełną instrukcję programu
 (``catalog/skills/<id>/SKILL.md``, a na żądanie plik z ``references/``) dociąga narzędziem dopiero
@@ -9,15 +9,12 @@ ani przez ``..``, ani przez dowiązanie, i bez instrukcji programów ukrytych pr
 
 from __future__ import annotations
 
-import importlib.util
 import json
 from pathlib import Path
-from types import ModuleType
 
 import pytest
 
 from nexus import programy_serwera
-from nexus.config import KATALOG_PLATFORMY
 from nexus.tools.base import ToolError, ToolResult, registry
 
 REPO = Path(__file__).resolve().parents[2]
@@ -214,126 +211,3 @@ def test_bez_katalogu_skilli_czytelny_komunikat(tmp_path: Path, monkeypatch: pyt
     _rejestr_darktable(tmp_path, monkeypatch)
     wynik = _instrukcja(nazwa="darktable-cli")
     assert wynik.data["opis_szczegolowy"] and wynik.data["instrukcja"] == ""
-
-
-# --- generator indeksu (platforma/kontrole/indeks-skilli.py) --------------------------------------------
-
-
-def _generator() -> ModuleType:
-    sciezka = KATALOG_PLATFORMY / "kontrole" / "indeks-skilli.py"
-    spec = importlib.util.spec_from_file_location("indeks_skilli", sciezka)
-    assert spec and spec.loader
-    modul = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modul)
-    return modul
-
-
-def test_generator_buduje_indeks_z_listy_i_uwag_autorow(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    katalog = tmp_path / "skille"
-    _skill(katalog, "node", "npm install, npx vite\n", "Node.js 24: JavaScript poza przeglądarką.")
-    _skill(katalog, "ffmpeg-9", "ffmpeg -i wejscie.mp4, parametry: ffprobe wejscie.mp4\n")
-    _skill(katalog, "postgresql", "psql i pg_dump\n")
-    _skill(katalog, "python-3.12-3.13")
-    (katalog / "comfyui").mkdir()  # skill w przygotowaniu: katalog bez SKILL.md
-    (katalog / "lista.tsv").write_text(
-        "id\tdzial\tkatalog\tpolecenia\n"
-        "node\tjezyk-javascript\tkod/node\tnode\n"
-        "npm\tjezyk-javascript\t\tnpm\n"
-        "ffmpeg-9\tmedia-wideo\twideo/ffmpeg-9\trvm ffmpeg ffprobe\n"
-        "postgresql\tdane\tuslugi/postgresql\tpsql pg_dump pg_ctl initdb pg_waldump\n"
-        "comfyui\tmedia-wideo\tobraz/comfyui\tcomfyui\n"
-        "python-3.12-/-3.13\tuzupelnienie\t\tpython-3.12-/-3.13\n",
-        encoding="utf-8",
-    )
-    (katalog / "stan-01.tsv").write_text(
-        "node\t100\t100\t12\tobejmuje tez npx (ten sam pakiet)\n"
-        "npm\t0\t0\t0\tscalony z node, patrz node/SKILL.md\n",
-        encoding="utf-8",
-    )
-    generator = _generator()
-    assert generator.main(["--skille", str(katalog)]) == 0
-    bledy = capsys.readouterr().err
-    indeks = json.loads((katalog / "indeks.json").read_text(encoding="utf-8"))
-
-    assert indeks["polecenia"]["npm"] == indeks["polecenia"]["npx"] == "node"
-    assert indeks["skille"]["node"]["dziedzina"] == "kod"
-    assert indeks["skille"]["node"]["opis"] == "Node.js 24: JavaScript poza przeglądarką."
-    # Katalog uslugi/ nowego układu to dziedzina „serwery”; pakiet poleceń bez kontroli treści.
-    assert indeks["skille"]["postgresql"]["dziedzina"] == "serwery"
-    assert indeks["polecenia"]["pg_waldump"] == "postgresql"
-    # Pomyłka listy (rvm w wierszu ffmpeg-9, a skill o nim nie mówi) nie trafia do indeksu.
-    assert "rvm" not in indeks["polecenia"] and indeks["polecenia"]["ffprobe"] == "ffmpeg-9"
-    assert "rvm z listy, ale skill o nim nie mówi" in bledy
-    assert "comfyui: skill w przygotowaniu" in bledy
-    # Zapis z listy „python-3.12-/-3.13” spotyka się z katalogiem „python-3.12-3.13”.
-    assert indeks["polecenia"]["python-3.12-3.13"] == "python-3.12-3.13"
-
-    # Kontrola aktualności: zgodny — 0, po zmianie listy — 1 i bez zapisu.
-    assert generator.main(["--skille", str(katalog), "--sprawdz"]) == 0
-    with (katalog / "lista.tsv").open("a", encoding="utf-8") as lista:
-        lista.write("magick\tmedia-grafika\tgrafika/magick\tmagick\n")
-    _skill(katalog, "magick")
-    przed = (katalog / "indeks.json").read_text(encoding="utf-8")
-    assert generator.main(["--skille", str(katalog), "--sprawdz"]) == 1
-    assert (katalog / "indeks.json").read_text(encoding="utf-8") == przed
-
-    # Nexus czyta indeks: polecenie rejestru → skill, także w zapisie rejestru.
-    monkeypatch.setattr(programy_serwera, "SKILLE", katalog)
-    instrukcje = programy_serwera.skille()
-    assert instrukcje is not None
-    assert instrukcje.id_programu("python 3.12 / 3.13") == "python-3.12-3.13"
-    assert instrukcje.id_programu("npx") == "node" and instrukcje.id_programu("psql") == "postgresql"
-    assert _instrukcja(nazwa="npm").data["instrukcja"] == "node"
-
-
-def test_generator_nie_dzieli_nazw_z_odstepem(tmp_path: Path) -> None:
-    """Rejestr ma nazwy z dopiskiem w nawiasie i wielowyrazowe — lista rozdziela polecenia spacją.
-
-    Wcześniej „platnosci-pl (npm)” rozpadało się na „platnosci-pl” i „(npm)”, a „(npm)” trafiało
-    do indeksu jako „npm” — skill operatorów płatności przejmował polecenie npm od skilla node.
-    """
-    generator = _generator()
-    znane = {programy_serwera.klucz_polecenia(nazwa) for nazwa in ("mix credo", "elixir", "expert")}
-    assert generator.polecenia_wiersza("platnosci-pl (npm) platnosci-pl (php)") == [
-        "platnosci-pl (npm)",
-        "platnosci-pl (php)",
-    ]
-    assert generator.polecenia_wiersza("comfyui (wezly P2)") == ["comfyui (wezly P2)"]
-    assert generator.polecenia_wiersza("elixir mix credo expert", znane) == ["elixir", "mix credo", "expert"]
-    # Bez rejestru słowa zostają osobno — sklejanie tylko według znanych poleceń.
-    assert generator.polecenia_wiersza("elixir mix credo") == ["elixir", "mix", "credo"]
-
-    katalog = tmp_path / "skille"
-    _skill(katalog, "node", "npm install\n")
-    _skill(katalog, "platnosci-pl-biblioteki", "pnpm add w projekcie\n")
-    _skill(katalog, "elixir", "mix credo --strict\n")
-    (katalog / "lista.tsv").write_text(
-        "id\tdzial\tkatalog\tpolecenia\n"
-        "node\tkod\tkod/node\tnode npm\n"
-        "platnosci-pl-biblioteki\tweb\tzasoby/web-biblioteki\tplatnosci-pl (npm) platnosci-pl (php)\n"
-        "elixir\tkod\tkod/elixir\telixir mix credo expert\n",
-        encoding="utf-8",
-    )
-    lista = generator.wczytaj_liste(katalog / "lista.tsv")
-    indeks, _ostrzezenia = generator.zbuduj(katalog, lista, {}, znane)
-    polecenia = indeks["polecenia"]
-    assert polecenia["npm"] == "node"
-    assert polecenia["platnosci-pl-npm"] == polecenia["platnosci-pl-php"] == "platnosci-pl-biblioteki"
-    assert polecenia["mix-credo"] == "elixir"
-    assert not {"platnosci-pl", "mix", "credo"} & polecenia.keys()
-
-
-def test_zapis_indeksu_zachowuje_prawa_istniejacego_pliku(tmp_path: Path) -> None:
-    """Przebudowa ``indeks.json`` nie odbiera kontom zapisu: prawa istniejącego pliku zostają."""
-    plik = tmp_path / "indeks.json"
-    plik.write_text("{}\n", encoding="utf-8")
-    plik.chmod(0o664)
-    _generator().zapisz_atomowo(plik, '{"wersja": 1}\n')
-    assert plik.read_text(encoding="utf-8") == '{"wersja": 1}\n'
-    assert plik.stat().st_mode & 0o777 == 0o664
-    nowy = tmp_path / "nowy.json"
-    _generator().zapisz_atomowo(nowy, "{}\n")
-    assert nowy.stat().st_mode & 0o777 == 0o644
-    assert not [wpis for wpis in tmp_path.iterdir() if wpis.name.startswith(".")]

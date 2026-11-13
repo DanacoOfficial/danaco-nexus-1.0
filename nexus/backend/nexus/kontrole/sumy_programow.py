@@ -2,9 +2,8 @@
 
 Katalog programów należy do konta administratora, na którym pracują też sesje zautomatyzowane —
 podmieniony plik programu wykonałby się w zadaniu agenta. Operator zapisuje przy wpisie rejestru sumę
-SHA-256 (``repozytorium/platforma/kontrole/sumy-programow.py wpisz``); kontrola porównuje sumy
-plików programów z rejestrem.
-Katalogi (np. SDK) sprawdza sam skrypt (``sumy-programow.py sprawdz``) — ich suma to spis tysięcy plików.
+SHA-256 (pole ``sha256``); kontrola porównuje sumy plików programów z rejestrem.
+Wpisów będących katalogami (np. SDK) kontrola nie liczy — ich suma to spis tysięcy plików.
 """
 
 from __future__ import annotations
@@ -51,7 +50,7 @@ def sprawdz(settings: Settings, rejestr: Path | None = None) -> Check:
                 niezgodne.append(wpis.get("prawdziwe") or wpis["polecenie"])
         except OSError:
             niezgodne.append(wpis.get("prawdziwe") or wpis["polecenie"])
-    opis = f"z sumą {len(z_suma)} z {len(wpisy)} programów (katalogi: {katalogi} — sprawdza skrypt)"
+    opis = f"z sumą {len(z_suma)} z {len(wpisy)} programów (katalogi: {katalogi} — bez sprawdzenia)"
     if niezgodne:
         return Check(
             NAZWA,
@@ -63,8 +62,7 @@ def sprawdz(settings: Settings, rejestr: Path | None = None) -> Check:
         return Check(
             NAZWA,
             True,
-            f"{opis} — bez sumy {len(wpisy) - len(z_suma)} "
-            "(repozytorium/platforma/kontrole/sumy-programow.py wpisz)",
+            f"{opis} — bez sumy {len(wpisy) - len(z_suma)} (pole sha256 wpisu rejestru)",
             ostrzezenie=True,
         )
     return Check(NAZWA, True, opis)
