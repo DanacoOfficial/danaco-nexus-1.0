@@ -23,7 +23,7 @@
 | **Poza zakresem** | testy jednostkowe i komponentów (opis w README pakietów), testy serwera poczty ([serwer/tests](../serwer/tests/README.md)), drugi składnik, zasady haseł i captcha (testy Nexus Home) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [UX Nexus Mail](ux.md) · [Wdrożenie](deployment.md) · [Blokady](blokady.md) · [Scenariusze w repozytorium](../aplikacja/tests/e2e/README.md) |
-| **Źródła normatywne** | `aplikacja/tests/e2e` (`stack.sh`, `accounts.ts`, scenariusze), `aplikacja/playwright.config.ts`, `serwer/scripts/e2e-stalwart.mjs`, `aplikacja/apps/desktop/e2e`, `aplikacja/apps/mobile/.maestro`, `aplikacja/vitest.config.ts` (wykluczenia z pomiaru, rozdział 8) |
+| **Źródła normatywne** | `aplikacja/tests/e2e` (`stack.sh`, `accounts.ts`, scenariusze), `aplikacja/playwright.config.ts`, `serwer/scripts/e2e-stalwart.mjs`, `aplikacja/apps/desktop/e2e`, `aplikacja/apps/mobile/.maestro`, `aplikacja/vitest.config.ts` (wykluczenia z pomiaru, rozdział o warstwach wyłączonych z pomiaru pokrycia testów jednostkowych) |
 | **Zasada nadrzędna** | Scenariusz napisany, ale nieuruchomiony, jest w dokumencie oznaczony jako nieuruchomiony. Gdy opis i kod się różnią, rozstrzyga kod. |
 
 ## Spis treści
@@ -145,7 +145,7 @@ Drugi składnik, zasady haseł i captcha należą do Nexus Home i są sprawdzane
 
 **Asystent (`assistant.spec.ts`).** Wiadomość zawiera zwykłą treść i próbę wstrzyknięcia instrukcji (prompt injection). Użytkownik otwiera ją, wybiera „Nexus” → „Streść”; serwer aplikacji pobiera token z zakresem `nexus.assistant`, usługa `assistant` (13003) weryfikuje go i przekazuje strumieniem streszczenie z atrapy API asystenta Nexusa (ADR-0073; prawdziwe API działa tylko na production). Scenariusz wymaga niepustej odpowiedzi, braku błędu i braku propozycji wysyłki. Atrapę uruchamia `stack.sh up`.
 
-**Szyfrowanie wiadomości (`encryption.spec.ts`).** Użytkownik tworzy klucz OpenPGP w ustawieniach „Szyfrowanie”, potwierdza kopię klucza (bez niej klucz nie jest używany), pisze wiadomość do siebie z zaznaczonym „Szyfruj” i widzi „klucz znaleziony” przy adresie. Na liście wiadomość ma jawny temat, a czytnik mówi, że jest zaszyfrowana; treść pojawia się dopiero po „Odszyfruj na tym urządzeniu”. Panel Nexusa odmawia pracy na takiej wiadomości (ADR-0096, ADR-0073). Scenariusz jest napisany, ale nie był uruchamiany w etapie A2 (uruchomienia testów były wyłączone); do uruchomienia przy pierwszym przebiegu kontroli. Scenariusze desktopu i telefonu (utworzenie klucza, wysyłka do siebie, odszyfrowanie, kopia lokalna zapieczętowana, wylogowanie usuwające klucz kopii) należą do przebiegu na urządzeniach ([blokady](blokady.md): telefon wymaga sprawdzenia `react-native-quick-crypto` na urządzeniu).
+**Szyfrowanie wiadomości (`encryption.spec.ts`).** Użytkownik tworzy klucz OpenPGP w ustawieniach „Szyfrowanie”, potwierdza kopię klucza (bez niej klucz nie jest używany), pisze wiadomość do siebie z zaznaczonym „Szyfruj” i widzi „klucz znaleziony” przy adresie. Na liście wiadomość ma jawny temat, a czytnik mówi, że jest zaszyfrowana; treść pojawia się dopiero po „Odszyfruj na tym urządzeniu”. Panel Nexusa odmawia pracy na takiej wiadomości (ADR-0096, ADR-0073). Scenariusz jest napisany, ale nie był uruchamiany w etapie realizacji (uruchomienia testów były wyłączone); do uruchomienia przy pierwszym przebiegu kontroli. Scenariusze desktopu i telefonu (utworzenie klucza, wysyłka do siebie, odszyfrowanie, kopia lokalna zapieczętowana, wylogowanie usuwające klucz kopii) należą do przebiegu na urządzeniach ([blokady](blokady.md): telefon wymaga sprawdzenia `react-native-quick-crypto` na urządzeniu).
 
 **Portal administratora (`admin.spec.ts`).** Właściciel platformy (konto zarejestrowane w Home przez `stack.sh` i wpisane w `PLATFORM_OWNERS`) zakłada organizację, dodaje jej domenę i nadaje rolę helpdesk drugiemu użytkownikowi; helpdesk dostaje od żywego `admin-api` odmowę dodania domeny i nadania sobie roli właściciela, a audyt właściciela pokazuje obie odmowy. Drugi scenariusz: użytkownik bez roli widzi komunikat o braku uprawnień. Komunikaty są wyszukiwane po tekście, bo Next.js dodaje własny element `role="alert"` (ogłaszanie tras). Zasady logowania (drugi składnik, długość hasła) należą do Home i nie są sprawdzane w portalu.
 
@@ -188,17 +188,17 @@ Pomiar „zmiana widoczna w drugim kliencie w mniej niż 2 s” robi `latency.sp
 
 ## 7. Kryteria odbioru
 
-- `stack.sh up` kończy się zapisem `.run/e2e/e2e.env`, a `pnpm test:e2e` przechodzi wszystkie scenariusze z rozdziału 4 bez pominięć.
+- `stack.sh up` kończy się zapisem `.run/e2e/e2e.env`, a `pnpm test:e2e` przechodzi wszystkie scenariusze z rozdziału „Scenariusze webmaila i portali” bez pominięć.
 - `rejestracja-home.spec.ts` rejestruje konto w Home z webmaila, loguje je bez drugiego logowania i przesyła wiadomość na nowy adres.
 - Wszystkie konta testowe powstają przez rejestrację Home; żaden scenariusz nie zakłada skrzynki innym sposobem.
 - `stack.sh down` przywraca katalog wewnętrzny Stalwarta i usuwa dane Home.
-- Scenariusze natywne (rozdział 5), w tym rejestracja z desktopu i telefonu, oraz pomiary urządzeń uruchamia się na maszynach z urządzeniem; do tego czasu są oznaczone jako niepotwierdzone uruchomieniem.
+- Scenariusze natywne (rozdział „Klienci natywni (desktop i mobile)”), w tym rejestracja z desktopu i telefonu, oraz pomiary urządzeń uruchamia się na maszynach z urządzeniem; do tego czasu są oznaczone jako niepotwierdzone uruchomieniem.
 
 ---
 
 ## 8. Warstwy wyłączone z pomiaru pokrycia testów jednostkowych
 
-Bramka kontroli wydań wymaga pokrycia 95% linii, instrukcji, funkcji i gałęzi testami jednostkowymi (`pnpm test:cov`, `aplikacja/vitest.config.ts`). Decyzją Danaco Official z 6.11.2026 (wariant B) pomiar pomija warstwy interfejsu desktopu i telefonu, które sprawdzają scenariusze z rozdziałów 4 i 5. Wykluczone są wskazane pliki i katalogi (lista w `coverage.exclude`), a nie całe aplikacje: logika bez interfejsu (magazyny, adaptery, parsowanie, kryptografia, formularze) leży w `packages/client-core` albo w plikach obok ekranów i ma testy jednostkowe. Ekran, którego żaden scenariusz nie obejmuje, zostaje w pomiarze.
+Bramka kontroli wydań wymaga pokrycia 95% linii, instrukcji, funkcji i gałęzi testami jednostkowymi (`pnpm test:cov`, `aplikacja/vitest.config.ts`). Decyzją Danaco Official z 6.11.2026 pomiar pomija warstwy interfejsu desktopu i telefonu, które sprawdzają scenariusze z rozdziałów „Scenariusze webmaila i portali” oraz „Klienci natywni (desktop i mobile)”. Wykluczone są wskazane pliki i katalogi (lista w `coverage.exclude`), a nie całe aplikacje: logika bez interfejsu (magazyny, adaptery, parsowanie, kryptografia, formularze) leży w `packages/client-core` albo w plikach obok ekranów i ma testy jednostkowe. Ekran, którego żaden scenariusz nie obejmuje, zostaje w pomiarze.
 
 ### 8.1 Desktop (WebdriverIO, `aplikacja/apps/desktop/e2e/specs`)
 
@@ -223,7 +223,7 @@ Bramka kontroli wydań wymaga pokrycia 95% linii, instrukcji, funkcji i gałęzi
 
 ### 8.3 Ograniczenia tych wykluczeń
 
-- Scenariusze natywne są w rozdziale 5 oznaczone jako niepotwierdzone uruchomieniem (część jest napisana i nieuruchomiona, a scenariusze desktopu bez `NEXUS_E2E_TOKENS` są pomijane). Wykluczenie opiera się na tym, że scenariusz istnieje i dochodzi do ekranu, a nie na wyniku przebiegu na urządzeniu; do pierwszego przebiegu pokrycie tych warstw nie jest potwierdzone.
+- Scenariusze natywne są w rozdziale „Klienci natywni (desktop i mobile)” oznaczone jako niepotwierdzone uruchomieniem (część jest napisana i nieuruchomiona, a scenariusze desktopu bez `NEXUS_E2E_TOKENS` są pomijane). Wykluczenie opiera się na tym, że scenariusz istnieje i dochodzi do ekranu, a nie na wyniku przebiegu na urządzeniu; do pierwszego przebiegu pokrycie tych warstw nie jest potwierdzone.
 - Sprawdzenia scenariuszy są płytkie (widoczność elementów, otwarcie okna). Okno wiadomości desktopu nie ma scenariusza wysyłki, więc jego logika wysyłki jest sprawdzana tylko przez `packages/client-core` (`compose-session`).
 - Ekrany bez scenariusza zostają w pomiarze i mają testy jednostkowe: w desktopie okna zdarzenia i zadania, pola powtarzania i przypomnień, karta zaproszenia, podgląd plików, powiadomienie o kolejce wysyłania, panel szyfrowania, hasło klucza, ochrona wiadomości, pasek podpisu, edytor HTML i asystent wiadomości; w telefonie karta zaproszenia, ochrona wiadomości, baner szyfrowania, hasło klucza, blokada ekranu, przyjmowanie udostępnień i synchronizacja przypomnień.
 

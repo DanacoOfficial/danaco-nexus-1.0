@@ -136,7 +136,7 @@ OpenTelemetry) i Grafana z pulpitem „Nexus Mail — stan usług” (ADR-0027).
 
 Nowy adres nie ma reputacji; duże serwisy ograniczają pocztę z niego. Dobowy limit całego serwera ustawia `limits.warmupMessagesPerDay`
 w środowisku hosta (w kontenerze zmienna `WARMUP_DAILY_LIMIT`); plan nakłada go jako ogólny limit wysyłki, a po rozgrzaniu pole usuwa się
-z planu i nakłada plan ponownie. Limitów na konto i progu nowych kont plan nie ma ([ADR-0101](adr/0101-poczta-bez-limitow-planu.md)); ten pułap całego serwera jest jedynym i decyzją operacyjną hosta, domyślnie wyłączony. Kształt obiektu `MtaOutboundThrottle` bez klucza zgadza się ze schematem wydania ([ADR-0111](adr/0111-plan-serwera-poczty-wobec-schematu-wydania.md)); jego działanie na żywym serwerze
+z planu i nakłada plan ponownie. Limitów na konto i progu nowych kont plan nie ma ([ADR-0101](adr/0101-mail-without-plan-limits.md)); ten pułap całego serwera jest jedynym i decyzją operacyjną hosta, domyślnie wyłączony. Kształt obiektu `MtaOutboundThrottle` bez klucza zgadza się ze schematem wydania ([ADR-0111](adr/0111-mail-server-plan-against-release-schema.md)); jego działanie na żywym serwerze
 trzeba sprawdzić po pierwszym nałożeniu planu próbą wysyłki ponad limit.
 
 | Tydzień | Limit dzienny | Działania |

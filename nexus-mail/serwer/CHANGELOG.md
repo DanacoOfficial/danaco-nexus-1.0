@@ -8,13 +8,13 @@ Wpisy generuje release-please z commitów Conventional Commits.
 ### Added
 
 - Generator planu Stalwarta 0.16.24, klient API zarządzania, generator i weryfikator stref DNS.
-- Lokalny stos deweloperski z bramką integracyjną F4 (doręczenie, DKIM, SPF/DMARC, EICAR, GTUBE,
+- Lokalny stos deweloperski z bramką integracyjną fazy serwera poczty (doręczenie, DKIM, SPF/DMARC, EICAR, GTUBE,
   spójność IMAP/JMAP/POP3, brak open relay).
 - Płaszczyzna sterowania: domeny z weryfikacją DNS, klucze DKIM (RSA-2048 + Ed25519) z rotacją,
   skrzynki, aliasy, listy dystrybucyjne, okres próbny nowych kont, karencja usuniętych adresów,
   legal hold, message trace z podpisanych webhooków, dziennik audytu, OpenAPI 3.1.
 
-## Realizacja (runda 6, 12.10.2026)
+## Realizacja (przebieg parytetu klientów, dziennika bezpieczeństwa i asystenta w etapach, 12.10.2026)
 
 ### Changed
 
@@ -26,7 +26,7 @@ Wpisy generuje release-please z commitów Conventional Commits.
 - `sync-accounts` zwalnia rezerwacje adresów po upływie karencji.
 - ADR-0111: plan serwera poczty i klient zarządzania sprawdzone ze schematem Stalwarta 0.16.24.
 
-## Realizacja (runda 2, 12.10.2026)
+## Realizacja (przebieg decyzji o koncie w Nexus Home i poczcie bez limitów, 12.10.2026)
 
 ### Added
 
@@ -39,7 +39,7 @@ Wpisy generuje release-please z commitów Conventional Commits.
 - Limity wysyłki i okres próbny nowych kont: moduł `limits/`, tabela `sending_limits`, kolumna `probation_until`, zasady `MtaInboundThrottle`, zadania `end-probations` i `apply-limits`, trasy `…/limits` w `admin-api`; domyślny przydział miejsca 0 (ADR-0101).
 - Samoobsługowe zakładanie skrzynki osobistej, sprawdzanie dostępności osoby i captcha (`POST /v1/me/mailboxes`, `GET /v1/me/mailboxes/availability`, `GET /v1/me/captcha`; ADR-0104, ADR-0094 zastąpiona).
 
-## Realizacja (A2, część funkcjonalna, 11.10.2026)
+## Realizacja (etap realizacji, część funkcjonalna, 11.10.2026)
 
 ### Added
 
@@ -49,7 +49,7 @@ Wpisy generuje release-please z commitów Conventional Commits.
 - Trasa aktualizacji aplikacji desktop z manifestu `latest.json` (ADR-0079).
 - Test integracyjny odrzucenia nieznanego adresata w transakcji SMTP.
 
-## Realizacja (A2, część bezpieczeństwa, 11.10.2026)
+## Realizacja (etap realizacji, część bezpieczeństwa, 11.10.2026)
 
 ### Added
 

@@ -107,7 +107,7 @@ więc ręcznie ich nie poprawia się. Plików roboczych i kopii tu się nie zost
 |---|---|
 | Wykaz zawiera siedem plansz PNG | `ls dokumentacja/marka/portfolio` |
 | Każda plansza używa znaku aktywnego kierunku | obejrzenie plansz i porównanie z `aplikacja/packages/brand/directions/aktywny.txt` |
-| Opisy w rozdz. 4 odpowiadają planszom | obejrzenie plansz |
+| Opisy w rozdziale „Opisy plansz” odpowiadają planszom | obejrzenie plansz |
 
 ---
 

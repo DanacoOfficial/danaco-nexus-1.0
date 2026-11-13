@@ -13,7 +13,7 @@ renderowane po stronie serwera Next.js z językiem z nagłówka `Accept-Language
 
 ## Rozważone warianty
 
-| Kryterium | A. Wszystkie aplikacje na `@nexus-mail/i18n` | B. Podział: web i panele własne katalogi, natywne wspólny pakiet |
+| Kryterium | 1. Wszystkie aplikacje na `@nexus-mail/i18n` | 2. Podział: web i panele własne katalogi, natywne wspólny pakiet |
 |---|---|---|
 | Ryzyko zmiany | wysokie: przepisanie wszystkich katalogów trzech aplikacji, pętla wyboru języka w renderowaniu serwerowym | brak zmian w działającym kodzie |
 | Typowanie | trzeba odtworzyć kontrolę brakujących kluczy | zachowana (`MessageKey`, test pl/en) |
@@ -22,7 +22,7 @@ renderowane po stronie serwera Next.js z językiem z nagłówka `Accept-Language
 
 ## Decyzja
 
-Wariant B. Web, Account Center i portal administratora zostają przy własnych katalogach `src/i18n`; aplikacje natywne i `client-core` używają
+Wybrany wariant: podział na własne katalogi i wspólny pakiet. Web, Account Center i portal administratora zostają przy własnych katalogach `src/i18n`; aplikacje natywne i `client-core` używają
 `@nexus-mail/i18n`. Komponenty systemu projektowego nie zawierają tekstów, tylko `labels`. Przejście web na wspólny pakiet jest możliwe później,
 osobnym ADR, gdy powstanie potrzeba wspólnych tekstów między web a natywnymi (na przykład szablony wiadomości).
 

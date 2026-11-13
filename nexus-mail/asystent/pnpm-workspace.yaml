@@ -20,7 +20,7 @@ onlyBuiltDependencies:
   - '@swc/core'
   - esbuild
 
-# Supply chain (F14): new releases wait a day, no git/tarball sub-dependencies, no trust downgrades.
+# Supply chain (security phase): new releases wait a day, no git/tarball sub-dependencies, no trust downgrades.
 minimumReleaseAge: 1440
 blockExoticSubdeps: true
 trustPolicy: no-downgrade

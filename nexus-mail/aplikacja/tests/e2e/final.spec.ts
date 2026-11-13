@@ -6,7 +6,7 @@ const WEBMAIL = process.env['WEBMAIL_URL'] ?? '';
 const ADMIN = process.env['ADMIN_URL'] ?? '';
 
 /**
- * F16 closing scenario on the live stack, one person from start to finish: account registered at Nexus Home
+ * Closing scenario of the documentation and final validation phase on the live stack, one person from start to finish: account registered at Nexus Home
  * (the address is the mailbox) → sign-in again in a new browser session → mail sent and received → a
  * server-side Sieve rule files mail → an invitation answered with RSVP → Nexus summarizes → the
  * platform owner works in the administration portal.
@@ -16,7 +16,7 @@ test('closing scenario: from registration to the administration portal', async (
   const user = await createUser();
   const address = user.email;
 
-  // 1. Registration at Nexus Home is done: the address of the account is its mailbox (decisions 33 and 34).
+  // 1. Registration at Nexus Home is done: the address of the account is its mailbox (decisions of 12.10.2026 on the account starting at Nexus Home).
   // 2. A new browser session signs in to the webmail at Nexus Home and lands in the new mailbox.
   const mail = await (await browser.newContext()).newPage();
   await mail.goto(WEBMAIL);

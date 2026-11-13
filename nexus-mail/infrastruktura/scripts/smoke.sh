@@ -1,5 +1,5 @@
 #!/bin/sh
-# F15 gate "compose healthy" on an isolated project (no published ports):
+# Infrastructure phase gate "compose healthy" on an isolated project (no published ports):
 #   1. fresh secrets and development keys,
 #   2. `up --wait` until every service is healthy,
 #   3. the installation removed (volumes included).

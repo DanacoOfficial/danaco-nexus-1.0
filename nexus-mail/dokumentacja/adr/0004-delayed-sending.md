@@ -1,0 +1,29 @@
+# ADR-0004. Opóźniona wysyłka i cofnięcie wysłania w kolejce serwera
+
+| | |
+|---|---|
+| **Status** | przyjęta |
+| **Data** | 2026-09-29 |
+
+## Kontekst
+
+„Cofnij wysłanie” i „wyślij później” muszą działać, gdy klient zostanie zamknięty zaraz po kliknięciu.
+
+## Rozważone warianty
+
+| Kryterium | JMAP EmailSubmission `sendAt` + FUTURERELEASE (RFC 4865) | Opóźnienie w kliencie | Kolejka w NestJS |
+|---|---|---|---|
+| Przetrwa zamknięcie klienta | tak | nie | tak |
+| Cofnięcie | `EmailSubmission/set` `undoStatus: canceled` | lokalne | własne API |
+| Zgodność z serwerem | natywnie (`x:MtaExtensions.futureRelease`) | — | dubluje kolejkę MTA |
+
+## Decyzja
+
+Wysyłka zawsze przez `EmailSubmission/set` z `envelope.mailFrom.parameters.HOLDFOR` (sekundy)
+dla cofnięcia (domyślnie 10 s, konfigurowalne 5–30 s) albo `HOLDUNTIL` dla wysyłki planowanej.
+Cofnięcie = `undoStatus: "canceled"` i przywrócenie wiadomości do Szkiców. Maksymalny horyzont
+`futureRelease` na serwerze: 30 dni.
+
+## Konsekwencje
+
+Test integracyjny fazy webmaila: wiadomość z `HOLDFOR=30` nie dociera przed czasem, anulowanie usuwa ją z kolejki.

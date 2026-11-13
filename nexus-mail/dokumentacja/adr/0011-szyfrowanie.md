@@ -23,7 +23,7 @@
 - **Konflikt z wyszukiwaniem i asystentem**: dla wiadomości E2E wyszukiwanie pełnotekstowe
   działa na indeksie lokalnym klienta (`packages/sync` — IndexedDB/SQLite, odwrócony indeks),
   a asystent nie dostaje treści oznaczonej `e2e` (ADR-0073: jedynym źródłem odpowiedzi jest asystent Nexusa) —
-  klient przetwarza ją lokalnie albo wcale (F12).
+  klient przetwarza ją lokalnie albo wcale (faza asystenta).
 
 ## Realizacja w klientach (2026-10-12)
 

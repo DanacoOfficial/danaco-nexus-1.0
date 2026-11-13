@@ -1,4 +1,4 @@
-# Wyjątki osv-scanner kontroli wydań (S3, 11.10.2026). Każdy wpis: identyfikator, powód, data, po której podatność wraca do raportu.
+# Wyjątki osv-scanner kontroli wydań (gałąź bezpieczeństwa serwera, 11.10.2026). Każdy wpis: identyfikator, powód, data, po której podatność wraca do raportu.
 # Zależności aplikacji mobilnej Nexus Mail (Expo, czas budowy; apps/mobile) należą do strumienia poprawki-natywne:
 # po podniesieniu wersji w apps/mobile wpisy usunąć. Zależności serwerów i aplikacji webowych nie mają wyjątków.
 

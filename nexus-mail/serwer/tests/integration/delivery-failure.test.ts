@@ -15,7 +15,7 @@ import {
 } from './support/stack.js';
 
 /**
- * Retries and bounces of the outgoing queue against a double of the destination server (ADR-0033, F4: queues with
+ * Retries and bounces of the outgoing queue against a double of the destination server (ADR-0033, mail server phase: queues with
  * retries, backoff and DSN). The double is an SMTP server on a local port that refuses the recipient with the code
  * of the test and records what it was asked. Mail for the domain `refuses.test` is sent to it through a route added
  * for the test; the outbound strategy is restored afterwards, so the rest of the stack keeps relaying to the sink.

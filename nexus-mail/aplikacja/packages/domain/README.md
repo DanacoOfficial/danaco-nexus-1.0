@@ -21,7 +21,7 @@ Model domenowy poczty wspólny dla wszystkich klientów Nexus Mail: czyste funkc
 
 ## Rejestracja konta z aplikacji
 
-Aplikacje nie mają własnej rejestracji i nie zakładają skrzynki (decyzje 33 i 34, ADR-0108). Funkcja `registrationUrl` buduje z adresu żądania logowania adres strony rejestracji Nexus Home (`/zaloz-konto?next=…`), do której wraca się po założeniu konta. Gdy `next` przekracza 500 znaków (granica Home), funkcja zwraca adres samej strony rejestracji, a osoba loguje się zwykłym przyciskiem.
+Aplikacje nie mają własnej rejestracji i nie zakładają skrzynki (decyzje właściciela z 12.10.2026 o koncie zaczynającym się w Nexus Home, ADR-0108). Funkcja `registrationUrl` buduje z adresu żądania logowania adres strony rejestracji Nexus Home (`/zaloz-konto?next=…`), do której wraca się po założeniu konta. Gdy `next` przekracza 500 znaków (granica Home), funkcja zwraca adres samej strony rejestracji, a osoba loguje się zwykłym przyciskiem.
 
 ## Polecenia
 

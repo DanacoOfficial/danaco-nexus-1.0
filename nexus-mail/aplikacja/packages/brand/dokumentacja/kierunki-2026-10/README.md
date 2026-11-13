@@ -23,7 +23,7 @@
 | **Poza zakresem** | pomiary czytelności i test rodziny ([Kierunki znaku](../../../../../dokumentacja/system-projektowy/znak-kierunki.md)), reguły użycia znaku ([Księga znaku](../../../../../dokumentacja/system-projektowy/ksiega-znaku.md)), polecenia generatora ([Pakiet brand](../../README.md)) |
 | **Dokument nadrzędny** | [Pakiet brand](../../README.md) |
 | **Dokumenty powiązane** | [Pakiet brand](../../README.md) · [Wykaz zasobów marki](../zasoby.md) · [Kierunki znaku](../../../../../dokumentacja/system-projektowy/znak-kierunki.md) · [Wybór znaku Nexus Mail](../../../../../dokumentacja/adr/0089-znak-nexus-mail-wybor.md) |
-| **Źródła normatywne** | `aplikacja/packages/brand/directions/` · `aplikacja/packages/brand/scripts/build-directions.py` · [Zlecenie Nexus Mail](../../../../../dokumentacja/zlecenie.md) |
+| **Źródła normatywne** | `aplikacja/packages/brand/directions/` · `aplikacja/packages/brand/scripts/build-directions.py` · [Zlecenie Nexus Mail](../../../../../dokumentacja/assignment.md) |
 | **Zasada nadrzędna** | Decyzję o znaku podejmuje wyłącznie właściciel; rekomendacja robocza nie jest decyzją. |
 
 ## Spis treści
@@ -47,7 +47,7 @@ Pierwotny stan: propozycja; decyzję o znaku podejmuje wyłącznie właściciel.
 Właściciel stwierdził, że Nexus Mail nie ma logotypu. Obecny znak (dwa łuki Nexusa jako m na
 gradiencie Aurora, [decyzja: logotyp Nexus Mail](../../../../../dokumentacja/adr/0013-logo.md))
 powstał decyzją agenta; gradient Aurora właściciel zatwierdził tylko dla znaku Danaco Nexus
-(koncepcja C3), a paleta Nexus One (Satelita na Lagunie) jest jego odrębną decyzją. Poprzednie
+(koncepcja „Przestrzeń”), a paleta Nexus One (Satelita na Lagunie) jest jego odrębną decyzją. Poprzednie
 „cztery kierunki” były wariantami jednego pomysłu, więc ten zestaw buduje się od zrozumienia marki
 i różni się ideą.
 
@@ -68,8 +68,8 @@ Założenia, bo wywiadu z właścicielem nie przeprowadzono.
 | Poziom odniesienia z przeglądu wzorców | jedna prosta forma i jeden lub dwa kolory; stała grubość linii i konstrukcja z kół; sylwetka czytelna w jednym kolorze |
 | Banały do ominięcia | koperta, papierowy samolot, kłódka, chmura, @ z doklejonym ogonem (właściciel odrzucił siedem z dziesięciu takich wariantów), litera M na gradiencie |
 
-Wymóg zlecenia: co najmniej dwa kierunki niezależne od gradientu i łuku Nexusa. Są trzy (3, 4, 5),
-a kierunki 1 i 2 zostają w rodzinie.
+Wymóg zlecenia: co najmniej dwa kierunki niezależne od gradientu i łuku Nexusa. Są trzy („Gołąb powrotny”, „Znaczek” i „Dwa kafle”),
+a kierunki „Adres” i „Odebrane” zostają w rodzinie.
 
 ---
 
@@ -108,7 +108,7 @@ Rekomendacja nie jest decyzją.
 - Najodważniej poza rodziną: **3 Gołąb powrotny**. Daje markę o własnym charakterze
   i rozpoznawalną sylwetkę, ale wymaga decyzji, że produkt odchodzi od kafla i łuku; trzeba też
   sprawdzić odrębność względem znaków z ptakiem.
-- Kierunki 4 i 5 są słabsze: perforacja znaczka znika poniżej 24 px, a dwa kafle czytają się jak
+- Kierunki „Znaczek” i „Dwa kafle” są słabsze: perforacja znaczka znika poniżej 24 px, a dwa kafle czytają się jak
   ikona kopiowania.
 
 ---
@@ -143,8 +143,8 @@ repozytorium Nexus Mail.
 | Warunek | Sposób sprawdzenia |
 |---|---|
 | Każdy z pięciu kierunków ma folder z planszą i plikami SVG | `ls` katalogu `dokumentacja/kierunki-2026-10` |
-| Plansze odtwarzają się z definicji kierunków | polecenie z rozdz. 6 i porównanie plików |
-| Właściciel rozstrzygnął pytania z rozdz. 5 | zapis decyzji właściciela w rejestrze decyzji architektonicznych |
+| Plansze odtwarzają się z definicji kierunków | polecenie z rozdziału „Odtworzenie” i porównanie plików |
+| Właściciel rozstrzygnął pytania z rozdziału „Decyzje potrzebne od właściciela” | zapis decyzji właściciela w rejestrze decyzji architektonicznych |
 
 ---
 

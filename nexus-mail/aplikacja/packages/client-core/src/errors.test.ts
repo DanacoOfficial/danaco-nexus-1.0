@@ -40,7 +40,7 @@ describe('describeError', () => {
       key: 'errors.network',
       retry: true,
     });
-    // The mailbox has no limit to run into (decision 37): a refusal of that kind is an ordinary failure.
+    // The mailbox has no limit to run into (decision of 12.10.2026 on mail without limits): a refusal of that kind is an ordinary failure.
     expect(describeError(new JmapMethodError('Email/set', 'overQuota')).key).toBe('errors.generic');
     expect(describeError(new JmapMethodError('Email/set', 'weird')).key).toBe('errors.generic');
     expect(describeError(new NoMailboxError()).key).toBe('errors.noMailbox');

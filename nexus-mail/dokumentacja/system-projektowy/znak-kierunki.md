@@ -22,8 +22,8 @@
 | **Zakres** | rozstrzygnięcia dotychczasowe, metoda pracy, pięć kierunków, pomiary czytelności, test rodziny, ocena według kryteriów zlecenia, czynności po wyborze |
 | **Poza zakresem** | plansze i pliki SVG kierunków (`aplikacja/packages/brand/dokumentacja/kierunki-2026-10/`), reguły użycia wybranego znaku ([Księga znaku](ksiega-znaku.md)), warianty litery m z kolejnych rund (`aplikacja/packages/brand/dokumentacja/`) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
-| **Dokumenty powiązane** | [Księga znaku](ksiega-znaku.md) · [Ikonografia](ikonografia.md) · [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) · [Logotyp Nexus Mail](../adr/0013-logo.md) |
-| **Źródła normatywne** | `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/README.md` · `aplikacja/packages/brand/directions/` · `repositories/danaco-nexus-1.0/nexus/marka/logo/LOGO_CONCEPTS.md` · [Zlecenie Nexus Mail](../zlecenie.md) |
+| **Dokumenty powiązane** | [Księga znaku](ksiega-znaku.md) · [Ikonografia](iconography.md) · [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) · [Logotyp Nexus Mail](../adr/0013-logo.md) |
+| **Źródła normatywne** | `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/README.md` · `aplikacja/packages/brand/directions/` · `repositories/danaco-nexus-1.0/nexus/marka/logo/LOGO_CONCEPTS.md` · [Zlecenie Nexus Mail](../assignment.md) |
 | **Zasada nadrzędna** | Wybór znaku należał do właściciela produktu; dokument jest historią wyboru i nie zmienia zatwierdzonego znaku. |
 
 ## Spis treści
@@ -50,7 +50,7 @@ Plansze, SVG i makiety: `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/
 
 | Fakt | Źródło |
 |---|---|
-| Gradient Aurora zatwierdził właściciel tylko dla znaku Danaco Nexus (koncepcja C3) | `repositories/danaco-nexus-1.0/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdz. 2 |
+| Gradient Aurora zatwierdził właściciel tylko dla znaku Danaco Nexus (koncepcja „Przestrzeń”) | `repositories/danaco-nexus-1.0/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdział „Decyzja z etapu 0” |
 | Paleta Nexus One (Satelita na Lagunie) jest decyzją właściciela z 1.10.2026 | decyzja o palecie Nexus One w repozytorium Nexus One |
 | Znak Nexus Mail (dwa łuki jako m na Aurorze) wybrał agent 29.09.2026, bez zapisu zgody | [Logotyp Nexus Mail](../adr/0013-logo.md) |
 | Właściciel: Nexus Mail nie ma logotypu | audyt 2026-10-11, ustalenie przekrojowe o braku logotypu Nexus Mail |
@@ -96,7 +96,7 @@ tło białe.
 | Kierunek | 16 px | 32 px | Jeden kolor (pokrycie) | Uwaga |
 |---|---|---|---|---|
 | 1 Adres | czytelny z ubytkami, SSIM 0,69 | czytelny, 0,83 | 0,94 | ubytki wynikają z zaokrąglonych narożników kafla w skali 16 px |
-| 2 Odebrane | czytelny z ubytkami, 0,69 | czytelny, 0,85 | 0,94 | jak w kierunku 1 |
+| 2 Odebrane | czytelny z ubytkami, 0,69 | czytelny, 0,85 | 0,94 | jak w kierunku „Adres” |
 | 3 Gołąb powrotny | czytelny, 0,75 | czytelny, 0,89 | 0,22 | sylwetka cienka w jednym kolorze; ptak czyta się po konturze |
 | 4 Znaczek | czytelny z ubytkami, 0,65 | czytelny, 0,86 | 0,60 | perforacja znika poniżej 24 px |
 | 5 Dwa kafle | czytelny, 0,75 | czytelny, 0,90 | 0,71 | w jednym kolorze potrzebna przerwa między kaflami |
@@ -110,11 +110,11 @@ i w rozmiarze rzeczywistym).
 
 Plansza `rodzina.png`.
 
-- Kierunek 1 jest odróżnialny od Nexus One (trzon i punkt w środku, nie w przerwie), ale jest blisko
+- Kierunek „Adres” jest odróżnialny od Nexus One (trzon i punkt w środku, nie w przerwie), ale jest blisko
   pod względem pierścienia z punktem; w szarości trzy znaki rozróżnia się po trzonie.
-- Kierunek 2 różni się od znaku macierzystego położeniem punktu i obrotem; w szarości nie da się go
+- Kierunek „Odebrane” różni się od znaku macierzystego położeniem punktu i obrotem; w szarości nie da się go
   pomylić z łukiem rodzica.
-- Kierunki 3, 4, 5 nie dzielą ani gradientu, ani łuku; w szarości są od razu odrębne.
+- Kierunki „Gołąb powrotny”, „Znaczek” i „Dwa kafle” nie dzielą ani gradientu, ani łuku; w szarości są od razu odrębne.
 
 ---
 
@@ -122,7 +122,7 @@ Plansza `rodzina.png`.
 
 Pełna ocena każdego kierunku jest na jego planszy (16 px, ikona mobilna, jeden kolor, spójność
 z Nexusem, odrębność, test sygnetu bez nazwy). Kryteria wynikają ze zlecenia marki w dokumencie
-[Zlecenie Nexus Mail](../zlecenie.md). Zestawienie zbiorcze:
+[Zlecenie Nexus Mail](../assignment.md). Zestawienie zbiorcze:
 
 | Kierunek | 16 px | Ikona mobilna | Jeden kolor | Spójność z Nexusem | Odrębność |
 |---|---|---|---|---|---|
@@ -151,8 +151,8 @@ Po wyborze powstały:
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Każdy z pięciu kierunków ma planszę, pliki SVG i definicję | porównanie wykazu z rozdz. 3 z `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/` i `aplikacja/packages/brand/directions/` |
-| Pomiary z rozdz. 4 są odtwarzalne | ponowne uruchomienie arkusza podglądu studia na znakach jasnych kierunków |
+| Każdy z pięciu kierunków ma planszę, pliki SVG i definicję | porównanie wykazu z rozdziału „Kierunki” z `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/` i `aplikacja/packages/brand/directions/` |
+| Pomiary z rozdziału „Pomiary” są odtwarzalne | ponowne uruchomienie arkusza podglądu studia na znakach jasnych kierunków |
 | Wybrany kierunek jest zapisany | [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) ze statusem „przyjęta” |
 
 ---

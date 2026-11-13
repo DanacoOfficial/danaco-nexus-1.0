@@ -1,10 +1,10 @@
-# Znak Nexus Mail: cztery pomysły w gramatyce rodziny Nexus (runda 3 litery, 2026-10)
+# Znak Nexus Mail: cztery pomysły w gramatyce rodziny Nexus (trzeci zestaw litery m, 2026-10)
 
-Stan: **wybrano pomysł 4 „Wysyłka” w palecie „Głębia” (12.10.2026)**: kierunek `directions/wysylka-glebia.json` jest zatwierdzony i aktywny. Pozostałe trzy pomysły i pozostałe palety są odrzucone i zostają jako historia wyboru. Pierwotny stan: propozycja do wyboru przez właściciela.
+Stan: **wybrano pomysł „Wysyłka” w palecie „Głębia” (12.10.2026)**: kierunek `directions/wysylka-glebia.json` jest zatwierdzony i aktywny. Pozostałe trzy pomysły i pozostałe palety są odrzucone i zostają jako historia wyboru. Pierwotny stan: propozycja do wyboru przez właściciela.
 
 Poprzedni zestaw (`../kierunki-2026-10-m2/`, cztery konstrukcje litery m z paletami) właściciel odrzucił w tych słowach: „żaden, bo odchodzi od tożsamości rodziny Nexus”. Spójne mają być **koncept kształtu linii, jej grubość i pole ochronne**, a różnić się mają **gradient** i **forma pomysłu**: litera m, @ albo symbol bezpośrednio odwołujący się do poczty, ale jako litera lub symbol, tak jak w głównym logo i w logo One.
 
-Ten zestaw zaczyna się od rozbioru geometrii obu znaków rodziny. Rozdział 2 zapisuje ją jako reguły twarde; wszystkie cztery pomysły są narysowane wyłącznie tymi regułami.
+Ten zestaw zaczyna się od rozbioru geometrii obu znaków rodziny. Rozdział o twardych regułach gramatyki rodziny zapisuje ją jako reguły twarde; wszystkie cztery pomysły są narysowane wyłącznie tymi regułami.
 
 ![Przegląd](przeglad.png)
 
@@ -12,11 +12,11 @@ Ten zestaw zaczyna się od rozbioru geometrii obu znaków rodziny. Rozdział 2 z
 
 | Źródło | Co z niego wzięto |
 |---|---|
-| `repositories/danaco-nexus-1.0/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdz. 4 i 9; `zrodla/generuj.py` w tym samym katalogu | geometria znaku Danaco Nexus (koncepcja C3), pole ochronne, gradient Aurora i blask |
+| `repositories/danaco-nexus-1.0/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdziały „Geometria sygnetu” oraz „Pole ochronne i rozmiary minimalne”; `zrodla/generuj.py` w tym samym katalogu | geometria znaku Danaco Nexus (koncepcja „Przestrzeń”), pole ochronne, gradient Aurora i blask |
 | `repositories/danaco-nexus-1.0/nexus-one/docs/adr/0020-logo-danaco-nexus-family.md` | cechy wspólne rodziny „niezmienne we wszystkich kierunkach”; kierunek „Okno” |
 | `repositories/danaco-nexus-1.0/nexus-one/docs/adr/0042-start-page-and-toolbar-design.md` | decyzja z 1.10.2026: znak „Satelita” na gradiencie Laguna zastępuje „Okno” |
 | `repositories/danaco-nexus-1.0/nexus-one/docs/adr/0053-webui-visual-pattern.md` | potwierdzenie Lagun i Satelity jako obowiązującego wzorca |
-| `packages/brand/reference/danaco-nexus.json`, `reference/nexus-one.json` | współrzędne obu znaków w siatce 84 × 84 (z nich policzono liczby w rozdz. 2) |
+| `packages/brand/reference/danaco-nexus.json`, `reference/nexus-one.json` | współrzędne obu znaków w siatce 84 × 84 (z nich policzono liczby w rozdziale o twardych regułach gramatyki rodziny) |
 
 Obowiązującym znakiem Nexus One jest „Satelita” (pierścień z przerwą i punktem w przerwie), a nie „Okno”: ADR-0042 zastąpiła ADR-0020. Rozbiór opiera się na pliku `reference/nexus-one.json`, czyli na Satelicie.
 
@@ -47,11 +47,11 @@ Co z rozbioru wynika dla wyboru formy:
 
 - tożsamość rodziny to **linia o jednej grubości z półkolistymi końcami, łuk o osi R 19, punkt r 6,5 i kafel**; barwa gradientu jest jedynym elementem, który ma się różnić;
 - znaki rodziny są literami albo symbolami zbudowanymi z jednej linii: n z łuku (Nexus), o z przerwą i satelitą (One);
-- żaden z dwóch znaków nie ma modulacji grubości, wypełnień ani drugiej figury, więc pióro, wstęga, matryca i cięcie z poprzedniej rundy łamały regułę 2 lub 9.
+- żaden z dwóch znaków nie ma modulacji grubości, wypełnień ani drugiej figury, więc pióro, wstęga, matryca i cięcie z poprzedniej rundy łamały regułę grubości linii lub regułę budżetu.
 
 ## 3. Cztery pomysły
 
-Każdy pomysł ma dwie palety (rozdz. 4). Plansze: `1-koperta/plansza.png`, `2-pierscien/plansza.png`, `3-luk-i-os/plansza.png`, `4-wysylka/plansza.png`.
+Każdy pomysł ma dwie palety (rozdział „Palety (po dwie na pomysł)”). Plansze: `1-koperta/plansza.png`, `2-pierscien/plansza.png`, `3-luk-i-os/plansza.png`, `4-wysylka/plansza.png`.
 
 | Nr | Pomysł | Forma | Odniesienie do poczty |
 |---|---|---|---|

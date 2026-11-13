@@ -8,20 +8,20 @@ Wpisy generuje release-please z commitów Conventional Commits.
 ### Added
 
 - Generator planu Stalwarta 0.16.24, klient API zarządzania, generator i weryfikator stref DNS.
-- Lokalny stos deweloperski z bramką integracyjną F4 (doręczenie, DKIM, SPF/DMARC, EICAR, GTUBE,
+- Lokalny stos deweloperski z bramką integracyjną fazy serwera poczty (doręczenie, DKIM, SPF/DMARC, EICAR, GTUBE,
   spójność IMAP/JMAP/POP3, brak open relay).
 - Płaszczyzna sterowania: domeny z weryfikacją DNS, klucze DKIM (RSA-2048 + Ed25519) z rotacją,
   skrzynki, aliasy, listy dystrybucyjne, okres próbny nowych kont, karencja usuniętych adresów,
   legal hold, message trace z podpisanych webhooków, dziennik audytu, OpenAPI 3.1.
 
-## Realizacja (runda 6, 12.10.2026)
+## Realizacja (przebieg parytetu klientów, dziennika bezpieczeństwa i asystenta w etapach, 12.10.2026)
 
 ### Added
 
 - `NEXUS_API_URL` w `produkcja.env` i `przedsionek.env`: usługa asystenta startuje z etapem, a test dymny sprawdza jej `/health`.
 - Tabela tras bramy etapu w README stosu; opis przyczyny porażki dodatku SWC i kolejności jednego przebiegu testów (instalacja od zera).
 
-## Realizacja (runda 2, 12.10.2026)
+## Realizacja (przebieg decyzji o koncie w Nexus Home i poczcie bez limitów, 12.10.2026)
 
 ### Added
 
@@ -32,7 +32,7 @@ Wpisy generuje release-please z commitów Conventional Commits.
 - Nakładka `compose.captcha.yaml` i sekret `turnstile_secret_key` (captcha jest w Nexus Home, ADR-0094 zastąpiona).
 - Zadania `end-probations` i `apply-limits` w `maintenance.sh` oraz zmienna `NEW_ACCOUNT_LIST`: poczta bez limitów zależnych od planu (decyzja właściciela o poczcie bez limitów, ADR-0101).
 
-## Realizacja (A2, część funkcjonalna, 11.10.2026)
+## Realizacja (etap realizacji, część funkcjonalna, 11.10.2026)
 
 ### Added
 
@@ -42,7 +42,7 @@ Wpisy generuje release-please z commitów Conventional Commits.
 
 - Narzędzie zrzutu i odtworzenia (`backup/`) oraz krok odtworzenia w teście dymnym: produkcja nie ma kopii zapasowych (ADR-0034).
 
-## Realizacja (A2, część bezpieczeństwa, 11.10.2026)
+## Realizacja (etap realizacji, część bezpieczeństwa, 11.10.2026)
 
 ### Added
 

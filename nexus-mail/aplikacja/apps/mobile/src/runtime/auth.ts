@@ -60,7 +60,7 @@ export const serverProxy = new ServerProxy({
 });
 
 /**
- * Signs in; with `register` the browser first shows the registration of Nexus Home (decision 34), which continues to
+ * Signs in; with `register` the browser first shows the registration of Nexus Home (decision of 12.10.2026 on the account starting at Nexus Home), which continues to
  * this same sign-in once the account exists, so the app opens on the new account.
  */
 export function signIn(options: { register?: boolean } = {}): Promise<void> {

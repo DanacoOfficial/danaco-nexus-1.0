@@ -24,7 +24,7 @@ export default async function Home() {
   } catch (error) {
     if (error instanceof SessionExpiredError) redirect('/auth/login');
     if (!(error instanceof NoMailboxError)) throw error;
-    // The mailbox is made together with the account (decisions 33 and 34); nothing is created here, the person waits.
+    // The mailbox is made together with the account (decisions of 12.10.2026 on the account starting at Nexus Home); nothing is created here, the person waits.
     return <MailboxPending locale={locale} {...(logoMark ? { mark: logoMark } : {})} />;
   }
   const mark = logoMark;

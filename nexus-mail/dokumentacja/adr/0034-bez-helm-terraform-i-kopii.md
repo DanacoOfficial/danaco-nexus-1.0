@@ -7,7 +7,7 @@
 
 ## Kontekst
 
-Plan F15 zakładał trzy sposoby wdrożenia (Compose, Helm, Terraform) i kopie zapasowe z celami RPO 1 h i RTO 30 min. Production Nexus Mail działa
+Plan fazy infrastruktury zakładał trzy sposoby wdrożenia (Compose, Helm, Terraform) i kopie zapasowe z celami RPO 1 h i RTO 30 min. Production Nexus Mail działa
 na jednym hoście danaco-nexus wspólnym z innymi usługami, a wdrożenia prowadzą skrypty `repozytorium/wydania`. Właściciel zdecydował 11.10.2026, że
 kopii zapasowych Nexus Mail nie ma.
 
@@ -23,7 +23,7 @@ kopii zapasowych Nexus Mail nie ma.
 ## Decyzja
 
 Helm i Terraform usunięto; właściciel potwierdził to 12.10.2026 (decyzja właściciela z 12.10.2026). Wdrożenie to Docker Compose i skrypty wydań. Production nie ma kopii zapasowych. Ręczne narzędzie `backup/backup.sh` i `restore.sh` oraz test odtworzenia w teście dymnym
-(`scripts/smoke.sh`) usunięto w A2 (11.10.2026: „bez kopii zapasowych” obejmuje także narzędzie kopii); test dymny sprawdza wyłącznie start stosu,
+(`scripts/smoke.sh`) usunięto w etapie realizacji (11.10.2026: „bez kopii zapasowych” obejmuje także narzędzie kopii); test dymny sprawdza wyłącznie start stosu,
 bez obietnicy RPO i RTO. Dokumentacja nie opisuje już procedur odtwarzania z kopii (`dokumentacja/dr.md`).
 
 ## Konsekwencje

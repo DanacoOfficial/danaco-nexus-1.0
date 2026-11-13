@@ -22,7 +22,7 @@
 | **Zakres** | kryteria WCAG 2.2 AA spełniane przez system projektowy, pomiar strony ze wszystkimi komponentami z 2026-10-11, zakres nieobjęty pomiarem |
 | **Poza zakresem** | wartości kontrastu poszczególnych ról ([Kolor, typografia i układ](kolor-typografia-uklad.md)), opis klawiatury i ARIA komponentów ([Katalog komponentów](komponenty.md)), testy aplikacji (`dokumentacja/testy-e2e.md`) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
-| **Dokumenty powiązane** | [Katalog komponentów](komponenty.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Wzorce](wzorce.md) · [Ikonografia](ikonografia.md) |
+| **Dokumenty powiązane** | [Katalog komponentów](komponenty.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Wzorce](wzorce.md) · [Ikonografia](iconography.md) |
 | **Źródła normatywne** | `aplikacja/packages/design-system/src/themes.test.ts` · `aplikacja/packages/design-system/src/web/` · pomiar arkuszem podglądu studia z 2026-10-11 |
 | **Zasada nadrzędna** | Gdy wynik pomiaru i opis realizacji różnią się, obowiązuje wynik pomiaru. |
 
@@ -91,10 +91,10 @@ plakietki 18 px, przyciski wydarzeń w kalendarzu 18 px) i trzy nagłówki `h1` 
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Kontrast tekstu i elementów jest zgodny z rozdz. 1 we wszystkich czterech motywach | `pnpm test` w korzeniu `aplikacja` (plik `themes.test.ts`) |
+| Kontrast tekstu i elementów jest zgodny z rozdziałem „Cel i wymagania” we wszystkich czterech motywach | `pnpm test` w korzeniu `aplikacja` (plik `themes.test.ts`) |
 | Cele dotyku mają co najmniej 24 px w web i 44 px w React Native | przegląd tokenu `size.control.xs` i wymiarów komponentów native |
-| Strona pomiarowa nie ma błędów blokujących ani przepełnień poziomych | powtórzenie pomiaru z rozdz. 2 w szerokościach 375, 768 i 1280 px |
-| Czytnik ekranu został uruchomiony na wzorcach combobox, grid i dialog | przejście ścieżki z rozdz. 3 i zapis wyniku w tym dokumencie |
+| Strona pomiarowa nie ma błędów blokujących ani przepełnień poziomych | powtórzenie pomiaru z rozdziału „Pomiar” w szerokościach 375, 768 i 1280 px |
+| Czytnik ekranu został uruchomiony na wzorcach combobox, grid i dialog | przejście ścieżki z rozdziału „Zakres nieobjęty pomiarem” i zapis wyniku w tym dokumencie |
 
 ---
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the four direction definitions of round 3 of the letter (decision 60) into this folder.
+"""Generates the four direction definitions in the grammar of the Nexus family (the decision on the four ideas of the letter m) into this folder.
 
 Every mark is written in the grammar of the Nexus family: one line of constant width 12, round ends of radius 6,
 arcs of axis radius 19 (or a smaller radius where the letter needs it), a point of radius 6.5, the superellipse tile.
@@ -15,7 +15,7 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parent
 OFFSETS = (0, 0.38, 0.72, 1)
 
-# Grammar constants taken from the family marks (see README, chapter 2).
+# Grammar constants taken from the family marks (see README, the chapter on the hard rules of the family grammar).
 LINE = 12
 POINT = 6.5
 

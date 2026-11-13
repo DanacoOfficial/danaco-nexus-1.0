@@ -72,7 +72,7 @@ wykazie. Plików roboczych, kopii i wyników uruchomień tu się nie zostawia.
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Każdy katalog z `aplikacja/apps/` ma wpis w wykazie | porównanie `ls aplikacja/apps` z rozdz. 3 |
+| Każdy katalog z `aplikacja/apps/` ma wpis w wykazie | porównanie `ls aplikacja/apps` z rozdziałem „Wykaz” |
 | Każdy wpis wykazu wskazuje istniejący katalog | `ls aplikacja/apps` |
 
 ---
