@@ -14,7 +14,6 @@ Zespół Nexusa i administrator poczty.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `lista-kontrolna.md` | Korespondencja stała — lista kontrolna wiadomości Nexusa | zespół (git) | tak |
-| `PLAN-USLUGI-POCZTY.md` | Plan usługi poczty na Stalwarcie na serwerze Nexusa — dokument historyczny: skrzynki zakłada Nexus Home, nie Nexus | zespół (git) | tak |
 
 ## Sprzątanie
 
