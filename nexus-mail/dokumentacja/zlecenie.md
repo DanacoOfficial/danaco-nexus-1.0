@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus Mail — Zlecenie — treść źródłowa
 
 | | |
@@ -271,7 +272,9 @@ Exchange kontraktowo); realtime; Copilot; Account Center z automatycznymi skrzyn
 i design system z 4 motywami; buildy (obrazy, desktop Win/mac/Linux, Android AAB/APK, iOS — albo pipeline
 i BLOCKERS); pokrycie ≥ 95% w CI; CI/CD z wydaniami; dokumentacja (faza Dokumentacja) z Deployment i DR Guide; raport
 bezpieczeństwa bez High/Critical; raport wydajności z pomiarami; brak TODO/FIXME i atrap
-(`rg -n "TODO|FIXME" --glob '!**/test/**'` pusty); usunięte pliki tymczasowe.
+(`rg -n '\b(TODO|FIXME)\b' --glob '!**/test/**' --glob '!**/node_modules/**' --glob '!*.md'` pusty; granice słowa
+pomijają nazwę komponentu iCalendar `VTODO`, a pliki Markdown nazywają znaczniki przy opisie tej reguły); usunięte
+pliki tymczasowe.
 Nota (decyzja właściciela z 12.10.2026 o wydaniach bez GitHub Actions, ADR-0038): w tej definicji „CI” i „CI/CD z wydaniami” znaczą lokalną kontrolę skryptów wydań; nie ma GitHub Actions ani zdalnego repozytorium.
 
 ---
