@@ -39,7 +39,7 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
             configure_logging(settings.data_dir / "logs", "api")
         maskuj_tokeny_w_dzienniku_dostepu()
         database = Database(settings.database_url)
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         # Katalog planów w bazie (nazwy, opisy, limity, kwoty netto).
         await synchronizuj_plany(database)
         app.state.settings = settings

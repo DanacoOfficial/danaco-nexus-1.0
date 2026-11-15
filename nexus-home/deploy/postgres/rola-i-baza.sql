@@ -1,6 +1,6 @@
 -- Rola i baza etapu Nexus Home w klastrze PostgreSQL Nexusa (danaco-nexus-postgres). Rola bez
 -- uprawnień administracyjnych jest właścicielem bazy, więc tabele zakłada sama aplikacja
--- (create_schema, nexus-home-cli schemat). Konto usług loguje się nią przez peer z mapą pg_ident
+-- (migracje Alembic: nexus-home-cli schemat --migruj). Konto usług loguje się nią przez peer z mapą pg_ident
 -- (wpisy w deploy/README.md, „Baza”); do bazy nie łączy się żadna inna rola poza administracyjną.
 --
 -- Wywołuje deploy/install-stage.sh rolą administracyjną klastra; zmienne psql: rola, baza, limit.

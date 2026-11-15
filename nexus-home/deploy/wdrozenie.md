@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus Home — Wdrożenie etapów
 
 | | |
@@ -232,7 +233,7 @@ serwerze Sync Nexus One. Umowa: `repozytorium/umowy/sync/openapi.yaml`; kod:
 [Integracja aplikacji](../dokumentacja/integracja-aplikacji.md), rozdz. „Zdarzenia konta: usunięcie i dane ponad plan”.
 
 - `konta.usun_konto` zapisuje w tej samej transakcji wpis w tabeli `sync_usuniecia_kont` (tabelę zakłada
-  `create_schema`, czyli `nexus-home-cli schemat` przy wydaniu).
+  migracja Alembic, `nexus-home-cli schemat --migruj` w haku wydania).
 - Każdy proces uvicorn etapu z ustawionym `NEXUS_HOME_SYNC_URL` co `NEXUS_HOME_SYNC_ODSTEP_S` wysyła
   terminowe wpisy: `POST <NEXUS_HOME_SYNC_URL>/wewnetrzne/konta/<sub>/usun` z nagłówkiem
   `X-Nexus-One-Sekret`. Procesy przejmują wpis warunkową zmianą terminu, więc wpis nie idzie dwa razy naraz.
@@ -265,8 +266,8 @@ Rotacja sekretu w Nexusie (`deploy/nexus-one/sekret-sync.sh rotuj`) wymaga powt�
 ## 7. Baza
 
 PostgreSQL w klastrze Nexusa (`danaco-nexus-postgres`, gniazdo `environments/production/nexus/data/run`, port 5433), a
-nie SQLite: zaplecze pracuje w kilku procesach uvicorn, schemat uzgadnia pod blokadą doradczą PostgreSQL
-(`create_schema`), a płatności i kredyty zapisują równolegle z webhookami Stripe; SQLite szeregowałby te
+nie SQLite: zaplecze pracuje w kilku procesach uvicorn, schemat zmienia migracja Alembic pod blokadą doradczą PostgreSQL
+(`schemat --migruj` w haku wydania), a płatności i kredyty zapisują równolegle z webhookami Stripe; SQLite szeregowałby te
 zapisy jednym zamkiem pliku. Konta przenosi `przenies-konta` z bazy Nexusa w tym samym klastrze. SQLite
 zostaje dla testów i e2e.
 

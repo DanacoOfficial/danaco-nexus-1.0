@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 [build-system]
 requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
@@ -22,6 +23,7 @@ dependencies = [
     "httpx>=0.28,<1",
     # Szablony wiadomości systemowych (nexus_home/poczta/szablony): autoescape i StrictUndefined.
     "jinja2>=3.1,<4",
+    "alembic>=1.20,<2",
 ]
 
 [project.optional-dependencies]
@@ -35,6 +37,8 @@ include = ["nexus_home*"]
 
 [tool.setuptools.package-data]
 nexus_home = ["dokumenty_wersje.json"]
+# Szablon rewizji Alembic (nexus_home/migrations); rewizje to pakiet nexus_home.migrations.versions.
+"nexus_home.migrations" = ["script.py.mako"]
 "nexus_home.poczta" = ["szablony/*.html", "szablony/*.txt", "szablony/*.json"]
 
 [tool.ruff]

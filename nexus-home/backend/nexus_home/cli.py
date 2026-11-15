@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Polecenia Nexus Home: ``schemat``, ``oidc-klucze``, ``klucz-aplikacji``, ``przenies-konta``,
 ``plany-platformy``, ``subskrypcje-brutto``, ``lejek``, ``platnosci``, ``usuwanie-sync``, ``poczta``,
 ``zmiana-dokumentow``, ``konto``, ``mfa-klucz``, ``kontrola``.
@@ -22,6 +23,7 @@ from nexus_home import (
     administracja_kont,
     konta_startowe,
     lejek,
+    migrations,
     plany_reczne,
     sync_usuwanie,
     wylogowanie_zaplecza,
@@ -93,13 +95,29 @@ def _mfa_klucz(dzialanie: str) -> str:
     return f"Klucz jest poprawny: {plik}"
 
 
-async def _schemat() -> str:
+async def _schemat_migruj() -> str:
+    """Krok wdrożenia (hak wydania): schemat bazy do ostatniej rewizji kodu tej wersji."""
     database = Database(get_settings().database_url)
     try:
-        await database.create_schema()
+        wynik = await migrations.migruj(database)
     finally:
         await database.close()
-    return "Schemat bazy Nexus Home jest aktualny."
+    if not wynik.zmieniono:
+        return f"Schemat bazy Nexus Home jest już w rewizji {wynik.po}."
+    return f"Schemat bazy Nexus Home: {wynik.przed or 'brak schematu'} → {wynik.po}."
+
+
+async def _schemat_stan() -> tuple[str, bool]:
+    """Rewizja bazy i kodu bez zmian; ``False``, gdy kod nie może pracować na tej bazie."""
+    database = Database(get_settings().database_url)
+    try:
+        biezaca = await migrations.rewizja_bazy(database)
+    finally:
+        await database.close()
+    docelowa = migrations.rewizja_docelowa()
+    zgodna = migrations.kod_obsluzy_rewizje(biezaca, docelowa)
+    opis = f"Rewizja bazy: {biezaca or 'brak schematu'}; rewizja kodu: {docelowa}."
+    return (opis if zgodna else f"{opis} Wykonaj: {migrations.POLECENIE_MIGRACJI}"), zgodna
 
 
 async def _przenies_konta(adres_zrodla: str, proba: bool) -> str:
@@ -114,7 +132,7 @@ async def _przenies_konta(adres_zrodla: str, proba: bool) -> str:
 async def _plany_platformy(wykonaj: bool) -> str:
     database = Database(get_settings().database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         return opis_planow(await przenies_plany(database, wykonaj), wykonaj)
     finally:
         await database.close()
@@ -124,7 +142,7 @@ async def _lejek(okres: str, liczba: int | None) -> str:
     """Zestawienie lejka (rejestracje, aktywacje, zakupy, rezygnacje) jako tekst; te same dane co panel."""
     database = Database(get_settings().database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         return "\n".join(lejek.opis_tekstowy(await lejek.zestawienie(database, okres, liczba)))
     finally:
         await database.close()
@@ -150,7 +168,7 @@ async def _platnosci(dzialanie: str) -> tuple[str, int]:
     zdarzenia wymagające uwagi i płatności bez przydziału kredytów starsze niż godzina."""
     database = Database(get_settings().database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         if dzialanie == "ponow":
             wynik = await ponow_zdarzenia(database)
             return f"Ponowione zdarzenia Stripe: {wynik['przetworzone']}, z błędem: {wynik['bledy']}.", 0
@@ -178,7 +196,7 @@ async def _usuwanie_sync(dzialanie: str) -> tuple[str, int]:
     settings = get_settings()
     database = Database(settings.database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         if dzialanie == "ponow":
             if not sync_usuwanie.wlaczone(settings):
                 return WYSYLKA_WYLACZONA, 1
@@ -206,7 +224,7 @@ async def _poczta(dzialanie: str) -> tuple[str, int]:
     settings = get_settings()
     database = Database(settings.database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         if dzialanie == "ponow":
             wynik = await kolejka_poczty.wyslij_oczekujace(settings, database, wszystkie=True)
             opis = f"Wiadomości systemowe: {wynik or 'brak oczekujących'}."
@@ -239,7 +257,7 @@ async def _wylogowania_zaplecza(dzialanie: str) -> tuple[str, int]:
     settings = get_settings()
     database = Database(settings.database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         if dzialanie == "ponow":
             if not settings.oidc_wylogowanie_zaplecza:
                 return "Wysyłka wyłączona: brak NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA.", 1
@@ -264,7 +282,7 @@ async def _zdarzenia_aplikacji(dzialanie: str) -> tuple[str, int]:
     settings = get_settings()
     database = Database(settings.database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         if dzialanie == "ponow":
             wynik = await zdarzenia_aplikacji.ponow_oczekujace(settings, database, wszystkie=True)
             return f"Zdarzenia do aplikacji: {wynik}.", 1 if wynik["bledy"] or wynik["odrzucone"] else 0
@@ -292,7 +310,7 @@ async def _zachowanie_danych(dzialanie: str) -> tuple[str, int]:
     settings = get_settings()
     database = Database(settings.database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         if dzialanie == "wykonaj":
             wynik = await zachowanie_danych.przejrzyj(settings, database)
             odnowione = await plany_reczne.odnow_przydzialy(database)
@@ -321,7 +339,7 @@ async def _konta_startowe(plik: str) -> tuple[str, int]:
         return str(blad), 1
     database = Database(settings.database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         wiersze, bledy = await konta_startowe.zaloz_wszystkie(database, settings, pozycje)
     finally:
         await database.close()
@@ -343,7 +361,7 @@ async def _zmiana_dokumentow(zapowiedz: zmiana_dokumentow.Zapowiedz, wyslij: boo
     ).temat
     database = Database(settings.database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         if not wyslij:
             liczba = len(await zmiana_dokumentow.odbiorcy(database))
             return f"{uwaga}Podgląd: wiadomość „{temat}” dla kont: {liczba}. Zakolejkuje ją --wyslij."
@@ -360,7 +378,7 @@ async def _konto(dzialanie: str, email: str, powod: str, cofnij: bool, plan: str
     """Czynności administratora na koncie klienta (``administracja_kont``)."""
     database = Database(get_settings().database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         if dzialanie == "pokaz":
             return await administracja_kont.pokaz(database, email)
         if dzialanie == "blokuj":
@@ -402,7 +420,7 @@ async def _marza(tygodnie: int, ustaw: list[str], usun: list[str], wyslij: bool)
     settings = get_settings()
     database = Database(settings.database_url)
     try:
-        await database.create_schema()
+        await database.wymagaj_aktualnego_schematu()
         if zmiany:
             await marza.ustaw_parametry(database, zmiany)
         wiersze = await marza.zestawienie(database, tygodnie)
@@ -424,10 +442,20 @@ async def _marza(tygodnie: int, ustaw: list[str], usun: list[str], wyslij: bool)
     return f"Raport marży „{wynik.temat}” wysłany na {settings.raport_marzy_do}.", 0
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None) -> int:
     parser = argparse.ArgumentParser(prog="nexus-home-cli", description="Administracja Nexus Home")
     polecenia = parser.add_subparsers(dest="command", required=True)
-    polecenia.add_parser("schemat", help="Utwórz brakujące tabele i kolumny")
+    schemat = polecenia.add_parser("schemat", help="Schemat bazy: migracje Alembic poza startem usługi")
+    tryb_schematu = schemat.add_mutually_exclusive_group(required=True)
+    tryb_schematu.add_argument(
+        "--migruj", action="store_true", help="Doprowadź schemat do ostatniej rewizji (hak wydania)"
+    )
+    tryb_schematu.add_argument(
+        "--stan", action="store_true", help="Rewizja bazy i kodu; kod 1, gdy kod nie obsłuży bazy"
+    )
+    tryb_schematu.add_argument(
+        "--sql", action="store_true", help="SQL migracji od pustej bazy (bez łączenia się z bazą)"
+    )
     klucze = polecenia.add_parser(
         "oidc-klucze",
         help="Klucze podpisu OIDC: pokaz (zakłada pierwszy), rotuj, sprzataj, przenies (z katalogu Nexusa)",
@@ -564,7 +592,14 @@ def main(argv: list[str] | None = None) -> int:
     argumenty = parser.parse_args(argv)
 
     if argumenty.command == "schemat":
-        print(asyncio.run(_schemat()))
+        if argumenty.migruj:
+            print(asyncio.run(_schemat_migruj()))
+        elif argumenty.sql:
+            print(migrations.sql_migracji(get_settings().database_url))
+        else:
+            opis, zgodna = asyncio.run(_schemat_stan())
+            print(opis)
+            return 0 if zgodna else 1
     elif argumenty.command == "klucz-aplikacji":
         print(_klucz_aplikacji(argumenty.aplikacja))
     elif argumenty.command == "oidc-klucze":
@@ -664,6 +699,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Przeniesienie przerwane, nic nie zapisano: {blad}", file=sys.stderr)
             return 1
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Polecenie na bazie w starszej rewizji niż kod kończy się kodem 1 z poleceniem migracji."""
+    try:
+        return _main(argv)
+    except migrations.SchematNieaktualny as blad:
+        print(str(blad), file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

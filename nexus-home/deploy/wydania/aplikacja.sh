@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # shellcheck shell=bash disable=SC2153,SC2034
 # Haki wydań Nexus Home dla wspólnych skryptów repozytorium głównego
 # (repozytorium/wydania, konfiguracja wydania/nexus-home.conf, opis haków w wydania/README.md).
@@ -170,24 +171,34 @@ kontrole_etapu_aplikacji() {
     mow "ODMOWA: wersja $1 nie ma .venv/bin/uvicorn — zbuduj ją ponownie"
     exit 1
   fi
+  # Staging: migracja bazy kodem nowej wersji przed przestawieniem dowiązania i restartem jednostki
+  # (proces usługi tylko sprawdza rewizję schematu). Produkcję migruje przed_przelaczeniem_aplikacji.
+  if [ "$ETAP" = przedsionek ]; then
+    migruj_schemat_aplikacji przedsionek "$1"
+  fi
 }
 
-# Schemat bazy kodem nowej wersji, zanim ta wersja obsłuży ruch produkcji: błąd zostawia produkcję
-# na dotychczasowej wersji. Przedsionek uzgadnia schemat przy starcie usługi (create_schema).
-przed_przelaczeniem_aplikacji() {
-  local wersja="$WERSJE/$1"
+# Migracja Alembic (nexus-home-cli schemat --migruj) kodem wersji ZNACZNIK na etapie ETAP; błąd zostawia
+# etap na dotychczasowej wersji. NEXUS_HOME_WYDANIE_SCHEMAT=0 pomija krok (baza zmigrowana ręcznie).
+migruj_schemat_aplikacji() {
+  local etap="$1" wersja="$WERSJE/$2"
   if [ "${NEXUS_HOME_WYDANIE_SCHEMAT:-1}" = 0 ]; then
     mow "schemat bazy: pominięty (NEXUS_HOME_WYDANIE_SCHEMAT=0)"
     return 0
   fi
-  mow "--- schemat bazy (nexus-home-cli schemat kodem wersji $1) ---"
+  mow "--- schemat bazy $etap (nexus-home-cli schemat --migruj kodem wersji $2) ---"
   local aplikacja=()
   [ -z "$KATALOG_APLIKACJI" ] || aplikacja=(--aplikacja "$KATALOG_APLIKACJI")
-  if ! NEXUS_HOME_PROJEKT_DIR="$KATALOG_PROJEKTU" bash "$wersja/deploy/nexus-home-cli.sh" produkcja \
-    "${aplikacja[@]}" --wersja "$wersja" schemat >>"$DZIENNIK_PROMOCJI" 2>&1; then
-    mow "ODMOWA: uzgadnianie schematu nie powiodło się — produkcja zostaje na $(znacznik_z "$BIEZACA") (dziennik: $DZIENNIK_PROMOCJI)"
+  if ! NEXUS_HOME_PROJEKT_DIR="$KATALOG_PROJEKTU" bash "$wersja/deploy/nexus-home-cli.sh" "$etap" \
+    "${aplikacja[@]}" --wersja "$wersja" schemat --migruj >>"$DZIENNIK_PROMOCJI" 2>&1; then
+    mow "ODMOWA: migracja schematu $etap nie powiodła się — etap zostaje na dotychczasowej wersji (dziennik: $DZIENNIK_PROMOCJI)"
     exit 1
   fi
+}
+
+# Schemat bazy produkcji kodem nowej wersji, zanim ta wersja obsłuży ruch produkcji.
+przed_przelaczeniem_aplikacji() {
+  migruj_schemat_aplikacji produkcja "$1"
 }
 
 # Test dymny Nexus Home po aktywnych jednostkach. Zdrowie zaplecza: GET /api/konto/stan (czeka do

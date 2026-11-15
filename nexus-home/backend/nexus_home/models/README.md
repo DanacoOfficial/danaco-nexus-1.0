@@ -1,12 +1,13 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # models
 
 ## Cel
 
-Tabele bazy danych Nexus Home (SQLAlchemy). Każdy plik definiuje tabele jednego modułu na wspólnej `db.Base`; import pakietu rejestruje je przed `create_all`. Kolumny dopisywane do istniejących tabel moduł zgłasza w liście `COLUMNS`, a indeksy w liście `INDEXES` (`db.Database.create_schema` tworzy je przy starcie).
+Tabele bazy danych Nexus Home (SQLAlchemy). Każdy plik definiuje tabele jednego modułu na wspólnej `db.Base`; import pakietu rejestruje je przed `create_all`. Schemat PostgreSQL zmieniają wyłącznie rewizje Alembic w `nexus_home/migrations/versions/` (`nexus-home-cli schemat --migruj`, hak wydania); `db.Database.create_schema` (`create_all` z listami `COLUMNS` i `INDEXES`) zakłada tabele tylko w SQLite testów i rozwoju. Rewizja `0001` odwzorowuje schemat z chwili wprowadzenia migracji.
 
 ## Kto korzysta
 
-Logika w `nexus_home/`, trasy w `api/`, polecenie `nexus-home-cli schemat` oraz testy.
+Logika w `nexus_home/`, trasy w `api/`, migracje `nexus_home/migrations/` oraz testy.
 
 ## Wykaz
 
@@ -33,4 +34,4 @@ Logika w `nexus_home/`, trasy w `api/`, polecenie `nexus-home-cli schemat` oraz 
 
 ## Sprzątanie
 
-Zmiany struktury wyłącznie przez model i wpis w `COLUMNS` (bez ręcznych poleceń w bazie). Zbędny plik usuwa się poleceniem `git rm` razem z wpisem w wykazie.
+Zmiana struktury: model i nowa rewizja w `nexus_home/migrations/versions/` (wyłącznie dodająca, jedna głowa historii; test `tests/test_migrations.py` porównuje rewizje z modelami), bez ręcznych poleceń w bazie. Zbędny plik usuwa się poleceniem `git rm` razem z wpisem w wykazie.

@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Konfiguracja, uruchomienie aplikacji (dzienniki) i polecenia schematu oraz kluczy."""
 
 from __future__ import annotations
@@ -97,8 +98,8 @@ def test_bez_dziennikow_aplikacja_nie_zaklada_plikow(tmp_path: Path) -> None:
 
 
 def test_polecenie_schemat(srodowisko: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    assert cli.main(["schemat"]) == 0
-    assert "Schemat bazy Nexus Home jest aktualny." in capsys.readouterr().out
+    assert cli.main(["schemat", "--migruj"]) == 0
+    assert "Schemat bazy Nexus Home: brak schematu → " in capsys.readouterr().out
 
     async def tabele() -> set[str]:
         baza = Database(get_settings().database_url)

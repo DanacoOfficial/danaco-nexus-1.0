@@ -73,7 +73,7 @@ Nexus Home rozmawia ze Stripe przez publiczne API REST na `httpx` (zależność 
 
 ## 3. Model danych
 
-Tabele powstają w `Database.create_schema()`; rejestruje je pakiet `nexus_home/models/`. Kwoty są w
+Tabele zakładają migracje Alembic (`nexus_home/migrations/versions/`); modele rejestruje pakiet `nexus_home/models/`. Kwoty są w
 **groszach** (liczby całkowite).
 
 | Tabela | Klasa | Zawartość |

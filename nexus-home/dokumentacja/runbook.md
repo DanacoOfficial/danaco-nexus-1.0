@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus Home — Runbook administratora
 
 | | |
@@ -318,9 +319,19 @@ usuwa się przez `--usun nazwa`.
 
 ## 12. Schemat bazy
 
-`CLI schemat` zakłada brakujące tabele i kolumny (pod blokadą doradczą PostgreSQL); wydanie production
-robi to samo kodem nowej wersji przed przełączeniem. Nowe kolumny w istniejących tabelach doklejają
-listy `COLUMNS` modeli.
+Schemat PostgreSQL prowadzą migracje Alembic (`backend/nexus_home/migrations/versions/`). Start usługi i
+pozostałe polecenia CLI schematu nie zmieniają: na bazie w starszej rewizji kończą się błędem
+`SchematNieaktualny` z poleceniem migracji. Haki wydania (`deploy/wydania/aplikacja.sh`) migrują bazę
+kodem nowej wersji przed przełączeniem stagingu i produkcji.
+
+| Polecenie | Działanie | Kod wyjścia |
+|---|---|---|
+| `deploy/nexus-home-cli.sh <etap> schemat --stan` | rewizja bazy i rewizja kodu | 0 zgodne, 1 baza starsza albo bez schematu |
+| `deploy/nexus-home-cli.sh <etap> schemat --migruj` | migracja do ostatniej rewizji (jedna transakcja, blokada doradcza) | 0 po migracji |
+| `deploy/nexus-home-cli.sh <etap> schemat --sql` | SQL od pustej bazy, bez łączenia się z bazą | 0 |
+
+Baza założona przed wprowadzeniem migracji (dawne `create_schema`, bez tabeli `alembic_version`) dochodzi
+do rewizji `0001` tym samym `--migruj`: istniejące tabele zostają, brakujące tabele i kolumny powstają.
 
 ---
 

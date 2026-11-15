@@ -1,0 +1,69 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+"""Środowisko Alembic Nexus Home: metadane modeli i połączenie przekazane przez ``nexus_home.migrations``.
+
+Połączenie przychodzi w ``config.attributes["connection"]`` (migracja jako krok wdrożenia, w jednej
+transakcji). Bez niego — przy poleceniu ``alembic`` wołanym ręcznie — środowisko łączy się z bazą
+z ``sqlalchemy.url`` albo z ustawień usługi. Tryb offline (``--sql``) tylko wypisuje instrukcje.
+"""
+
+from __future__ import annotations
+
+import asyncio
+
+from alembic import context
+from sqlalchemy.engine import Connection
+from sqlalchemy.ext.asyncio import create_async_engine
+
+from nexus_home.config import get_settings
+from nexus_home.db import Base
+from nexus_home.models import extra_columns
+
+# Import modeli wszystkich modułów (także płatności) rejestruje tabele w metadanych.
+extra_columns()
+konfiguracja = context.config
+metadane = Base.metadata
+
+
+def _adres_bazy() -> str:
+    return konfiguracja.get_main_option("sqlalchemy.url") or get_settings().database_url
+
+
+def _wykonaj(polaczenie: Connection) -> None:
+    context.configure(connection=polaczenie, target_metadata=metadane, compare_type=True)
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+async def _wykonaj_na_nowym_polaczeniu() -> None:
+    engine = create_async_engine(_adres_bazy())
+    try:
+        async with engine.begin() as polaczenie:
+            await polaczenie.run_sync(_wykonaj)
+    finally:
+        await engine.dispose()
+
+
+def uruchom_offline() -> None:
+    context.configure(
+        url=_adres_bazy(),
+        target_metadata=metadane,
+        literal_binds=True,
+        dialect_opts={"paramstyle": "named"},
+        compare_type=True,
+    )
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+def uruchom_online() -> None:
+    przekazane = konfiguracja.attributes.get("connection")
+    if przekazane is not None:
+        _wykonaj(przekazane)
+    else:
+        asyncio.run(_wykonaj_na_nowym_polaczeniu())
+
+
+if context.is_offline_mode():
+    uruchom_offline()
+else:
+    uruchom_online()
