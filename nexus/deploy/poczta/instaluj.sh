@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Instalacja serwera poczty Stalwart na ns341156.
 # Uruchamia koordynator na nowym serwerze, jako root, z katalogu repozytorium:
 #
@@ -18,7 +19,8 @@
 #     wpis poczta.json tylko zgłasza. Polecenia stalwart i stalwart-cli i tak są w UKRYTE
 #     w programy_serwera.py (W3c pkt 7).
 #  2. Konto danaco-nexus-mail-gateway musi istnieć (zakłada przygotowanie serwera). Katalogi /danaco-nexus/danaco-mail/server/{data,logs}
-#     (danaco-poczta, 0700), katalogi sekretów /etc/danaco/secrets/danaco-mail/{,tls,passwords}
+#     (danaco-nexus-mail-gateway, 0700), /danaco-nexus/danaco-mail/server 0710 z ACL group:danaco-programs-users-access:--x
+#     (samo przejście do app/; 0700, gdy grupy nie ma), katalogi sekretów /etc/danaco/secrets/danaco-mail/{,tls,passwords}
 #     (root, 0711) i app/config.json z magazynem (root, 0644).
 #  3. Jednostki danaco-mail-server.service, danaco-mail-cert.path/.service/.timer i danaco-mail-logs-cleanup.
 #     service/.timer do /etc/systemd/system/, skrypt /usr/local/sbin/danaco-mail-cert;
@@ -255,11 +257,25 @@ fi
 # --- 2. Konto i katalogi poczty ---------------------------------------------------------------
 krok "2. Konto $KONTO i katalogi $POCZTA"
 getent passwd "$KONTO" >/dev/null || blad "brak konta $KONTO — zakłada je przygotowanie serwera"
+# Grupa dostępu do programów dostaje w katalogu poczty samo przejście do app/ (binaria Stalwarta, D15); data/ i logs/
+# zostają 0700. Tryb 0710 bez wpisu ACL albo 0700 przy istniejącej grupie są poprawiane.
+GRUPA_PROGRAMOW=danaco-programs-users-access
+katalog_poczty_zgodny() {
+	[[ -d $1 && $(stat -c '%U:%a' "$1") == "$KONTO:$2" ]] || return 1
+	[[ $2 == 700 ]] || getfacl -cp "$1" 2>/dev/null | grep -qx "group:$GRUPA_PROGRAMOW:--x"
+}
 for k in "$POCZTA" "$POCZTA/data" "$POCZTA/logs"; do
-	if [[ -d $k && $(stat -c '%U:%a' "$k") == "$KONTO:700" ]]; then
+	tryb=700
+	if [[ $k == "$POCZTA" ]] && getent group "$GRUPA_PROGRAMOW" >/dev/null; then
+		tryb=710
+	fi
+	if katalog_poczty_zgodny "$k" "$tryb"; then
 		continue
 	fi
-	zrob "katalog $k ($KONTO, 0700)" install -d -m 0700 -o "$KONTO" -g "$KONTO" "$k"
+	zrob "katalog $k ($KONTO, 0$tryb)" install -d -m "0$tryb" -o "$KONTO" -g "$KONTO" "$k"
+	if [[ $tryb == 710 ]]; then
+		zrob "ACL $k: $GRUPA_PROGRAMOW tylko przejście (--x)" setfacl -m "g:$GRUPA_PROGRAMOW:--x" "$k"
+	fi
 done
 # Sekrety: katalogi root 0711 (proces poczty przechodzi do swoich plików, nie listuje ich), pliki danaco-poczta 0600.
 for k in "$SEKRETY" "$SEKRETY/tls" "$SEKRETY/passwords"; do
