@@ -11,7 +11,7 @@ na końcu zamykają.
 |---|---|
 | Nexus | przeglądarka (Playwright, Chromium): logowanie kontem Home, sesja `/api/auth/me` 200, wylogowanie (401), wylogowanie z Home |
 | Nexus One | API tokenów jak przeglądarka Nexus One: logowanie w Home, kod PKCE klienta `nexus-one-desktop`, sesja Nexus One Account, token Sync, `userinfo`, serwer Sync przyjmuje token; na końcu unieważnienie tokenów i wylogowanie |
-| Nexus Mail | pominięty do wdrożenia Nexus Mail |
+| Nexus Mail | scenariusz platformy `nexus-mail` (tabela niżej); osobnego testu przeglądarki webmaila nie ma |
 
 Scenariusze platformy (umowa planów i dostępu z 07.10.2026: wejście do aplikacji wyłącznie z kontem Nexus Home):
 
@@ -25,6 +25,9 @@ Stan według przebiegu `wydania/e2e.sh staging --oczekujace` z 15.11.2026 (stagi
 | `cennik` | cennik Home `GET /api/konto/platnosci/cennik` zgodny z umową (plany, kolejność, ceny netto, ceny brutto z VAT 23%, usługa `agent`, krotność, brak pól okresu próbnego i opłaty za miejsce); strona Nexusa i strona platformy pokazują każdy plan i jego cenę netto za miesiąc z Home (pozostałe kwoty raport wymienia bez wymagania: strona Nexusa podaje tylko kwoty netto) | działa, tylko odczyt |
 | `konto-bez-asystenta` | konto na planie bez asystenta dostaje w aplikacji 402 `wymagany_plan_z_asystentem` i odesłanie do `danaco-nexus.pl/konto/plany` | działa |
 | `platnosc-plan` | konto testowe w Home (ze zgodą na regulamin) → podpisane zdarzenie Stripe `customer.subscription.created` (cena `nexus_premium_month`) na webhook Home → plan `premium` i krotność 1 w `/api/dostep/ja`; `id_token` niesie tylko tożsamość (`sub`, adres, nazwa), bez pól `nexus_*` (decyzja D3: plan, limity i dostęp są przy koncie); asystent w Nexusie bez 402; na końcu `customer.subscription.deleted` i usunięcie konta. Tylko staging, na production pominięty | oczekuje na wydanie: Home z tokenem tylko tożsamości oraz Nexus stagingu ze schematem konta zgodnym z kodem |
+| `usuniecie-konta` | konto testowe loguje się do Home (token `nexus-one-desktop`) i do Nexusa; po `DELETE /api/konto` Home odrzuca token (401), odświeżenie daje `invalid_grant`, Sync (`/nexus-one2/sync`) odrzuca token (401) i sesja Nexusa kończy się (401) w ciągu 150 s. Tylko staging | oczekuje na wydanie: przebieg S8 15.11.2026 — Home i Nexus zgodne, Sync Nexus One `nr-9` odpowiada 403 zamiast 401 przez 150 s |
+| `chmura-sso` | konto Premium (zdarzenie Stripe jak w `platnosc-plan`; plan sprawdzany w `/api/dostep/ja?aplikacja=nexus`, D3): bez sesji chmura `test.danaco-nexus.pl/chmura/` nie wpuszcza, z sesją Nexusa wpuszcza bez logowania; `status.php` 200. Tylko staging | oczekuje na wydanie: przebieg S8 15.11.2026 — z sesją Nexusa chmura stagingu odsyła na `/chmura/login` |
+| `nexus-mail` | konto Premium; tokeny Home klienta `nexus-mail-mobile` z zakresami `nexus.mail` i `nexus.assistant`; plan w `/api/dostep/ja?aplikacja=nexus-mail` (D3); skrzynka w `nexus.mail.pl`, token poczty, sesja JMAP, wysyłka do siebie i odbiór w Inbox, asystent (`/v1/assistant/improve`, strumień `start`…`done`). Tylko staging | oczekuje na wydanie: przebieg S8 15.11.2026 — Home stagingu `nr-18` nie zna klienta `nexus-mail-mobile` (`/oauth/authorize` 400) |
 | `wyprobuj-zamkniete` | `/wyprobuj` nie otwiera aplikacji bez konta i nie zakłada sesji; strona Nexusa może przekierować `/wyprobuj` na aplikację (301 na `app.`) | działa, tylko odczyt |
 | `linki-prawne` | linki regulaminu, polityki, cookies i kontaktu na stronie platformy, w formularzu zakładania konta, na stronie Nexusa i w aplikacji prowadzą do `danaco-nexus.pl` i dają 200; kotwice sekcji tej samej strony (np. `#prywatnosc`) nie są linkami prawnymi | działa |
 | `tabela-domen` | `danaco-nexus.pl`, `www.`, `nexus.`, `app.` (poza indeksem), `one.`, `poczta.`, `api.` i stagingi `test-*` (bez hasła 401, z hasłem 200 albo 302) zgodnie z `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/caddy/README.md` | działa, tylko odczyt |
@@ -34,8 +37,19 @@ Scenariusz zależny od niewydanych zmian jest w pełni napisany, ale ma w rejest
 zostaje zielony. Po wydaniu zmiany usuwa się powód z rejestru. Wymuszenie przed wydaniem:
 `wydania/e2e.sh staging --oczekujace`; wybór scenariuszy bez testów Nexusa i Nexus One:
 `wydania/e2e.sh staging --tylko tabela-domen,cennik` (scenariusze `cennik`, `tabela-domen` i
-`wyprobuj-zamkniete` tylko czytają; `platnosc-plan` zakłada i usuwa konto testowe; pozostałe logują się i na
-końcu zamykają sesje).
+`wyprobuj-zamkniete` tylko czytają; `platnosc-plan`, `usuniecie-konta`, `chmura-sso` i `nexus-mail` zakładają i
+usuwają konto testowe, a `nexus-mail` zostawia skrzynkę do dobowego uzgadniania kont; pozostałe logują się i na
+końcu zamykają sesje). `wydania/e2e.sh` przekazuje pod `sudo` tylko zmienne z listy w skrypcie; `E2E_DOMENA_KONT`
+i `E2E_MAIL_REDIRECT_URI` dochodzą do testów po dopisaniu ich do tej listy (prośba S8 do P2 w `stan/P8.md`) albo przy
+uruchomieniu `testy-e2e/e2e_platformy.py` bezpośrednio z konta `root`.
+
+Konta testowe scenariuszy `platnosc-plan`, `usuniecie-konta`, `chmura-sso` i `nexus-mail` zakłada sam scenariusz
+(`POST /api/konto/rejestracja` ze zgodą). Bez zmiennej `E2E_DOMENA_KONT` konto ma adres `<prefiks>-<numer>@test.invalid`
+(etap Home bez domeny kont, `poczta_domena_kont` pusta — staging `nr-18`). Z `E2E_DOMENA_KONT=nexus.mail.pl` rejestracja
+idzie przez pole `nazwa`, a adres konta (login i skrzynka) powstaje w tej domenie; scenariusz `nexus-mail` nie zakłada
+wtedy drugiej skrzynki. Klient `nexus-mail-mobile` wraca na adres `pl.danaco-core.nexus-mail://callback` (inny:
+`E2E_MAIL_REDIRECT_URI`; adres musi być wpisany dla klienta w `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu Home). Plan
+konta scenariusze czytają z `/api/dostep/ja?aplikacja=<aplikacja>` (decyzja D3), nie z tokenu.
 
 Konto bez asystenta (`konto-bez-asystenta`): hasło i login jak konto dymne, z pliku
 `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/<production|staging>/smoke-account-without-assistant.env` (`NEXUS_SMOKE_LOGIN`, `NEXUS_SMOKE_PASSWORD`; inny plik:

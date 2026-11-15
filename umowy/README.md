@@ -114,17 +114,23 @@ Zależności każdej umowy są zadeklarowane w jej `pyproject.toml` (`pyjwt[cryp
 `rodzina-firma/`, `openapi-spec-validator` w pozostałych) i instalują się do jej własnego `.venv` (polecenia w README
 każdej umowy). Jedno uruchomienie wszystkich umów z korzenia repozytorium w środowisku bez tych pakietów kończy się
 błędami wczytania testów (`No module named 'jwt'`, `'jsonschema'`, `'openapi_spec_validator'`), więc takie środowisko
-dostaje je wspólnie, z sumy deklaracji:
+dostaje je wspólnie, z sumy deklaracji. `--no-project` nie buduje środowiska z `pyproject.toml` w katalogu bieżącym,
+a umowa `konta/` ma osobny przebieg, bo uruchamia zaplecze Nexus Home (pakiet `nexus-home/backend` z zależnościami
+argon2-cffi, SQLAlchemy i aiosqlite):
 
 ```bash
-uv run --with 'pytest>=9' --with 'pyyaml>=6' --with 'jsonschema>=4.26' --with 'openapi-spec-validator>=0.7' \
-  --with 'schemathesis>=4.28,<5' --with 'httpx>=0.28,<1' --with 'pyjwt[crypto]>=2.10,<3' \
-  pytest umowy/konta umowy/sync umowy/asystent umowy/nexus-one umowy/rodzina-firma umowy/skrzynki
+uv run --no-project --with 'pytest>=9' --with 'pytest-xdist>=3' --with 'pyyaml>=6' --with 'jsonschema>=4.26' \
+  --with 'openapi-spec-validator>=0.7' \
+  python -m pytest -n 4 -q -p no:cacheprovider --import-mode=importlib \
+  umowy/sync umowy/asystent umowy/nexus-one umowy/rodzina-firma umowy/skrzynki
+uv run --no-project --with 'pytest>=9' --with 'pytest-xdist>=3' --with 'pyyaml>=6' --with 'jsonschema>=4.26' \
+  --with 'openapi-spec-validator>=0.7' --with 'schemathesis>=4.28,<5' --with 'httpx>=0.28,<1' \
+  --with 'pyjwt[crypto]>=2.10,<3' --with aiosqlite --with-editable nexus-home/backend \
+  python -m pytest -n 4 -q -p no:cacheprovider umowy/konta
 ```
 
-Testy umowy `konta/` uruchamiają zaplecze Nexus Home, więc wymagają pakietu `nexus-home/backend` wraz z jego
-zależnościami (argon2-cffi, SQLAlchemy, aiosqlite): `pip install -e nexus-home/backend aiosqlite`. Bez niego testy
-konta są pomijane (skip) z podaniem powodu, a pozostałe umowy działają bez Home.
+Bez pakietu `nexus-home/backend` testy umowy `konta/` są pomijane (skip) z podaniem powodu, a pozostałe umowy działają
+bez Home.
 
 ---
 

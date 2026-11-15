@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Logika testów E2E platformy (e2e_platformy.py) na atrapie Home, Nexus One Account i Sync.
 
 Atrapa to serwer HTTP na 127.0.0.1 z losowym portem: sprawdza to, co sprawdzają prawdziwe usługi
@@ -265,17 +266,18 @@ def test_nexus_kroki_testu_przegladarki(tmp_path: Path) -> None:
     assert wynik.stan == "BŁĄD" and "nie wystartował" in wynik.kroki[0][1]
 
 
-def test_nexus_mail_pominiety_z_powodem() -> None:
-    wynik = e2e.sprawdz_nexus_mail()
-    assert wynik.stan == "POMINIĘTY" and "nie jest jeszcze wdrożony" in wynik.powod and not wynik.kroki
+def test_nexus_mail_sprawdza_scenariusz_platformy_bez_osobnego_pominiecia() -> None:
+    assert not hasattr(e2e, "sprawdz_nexus_mail")
+    assert "nexus-mail" in {s.nazwa for s in e2e.scenariusze.SCENARIUSZE}
 
 
 def test_raport_pominiety_nie_psuje_wyniku() -> None:
     zielony = e2e.Wynik("nexus", kroki=[(True, "sesja")])
-    tekst, kod = e2e.raport("przedsionek", [zielony, e2e.sprawdz_nexus_mail()])
+    pominiety = e2e.Wynik("nexus-mail", stan="POMINIĘTY", powod="scenariusz tylko na stagingu")
+    tekst, kod = e2e.raport("przedsionek", [zielony, pominiety])
     assert kod == 0
     assert tekst.splitlines()[-1] == "WYNIK: OK — zielone 1, błędy 0, pominięte 1"
-    assert "    ok  sesja" in tekst and "POMINIĘTY  nexus-mail — Nexus Mail" in tekst
+    assert "    ok  sesja" in tekst and "POMINIĘTY  nexus-mail — scenariusz tylko na stagingu" in tekst
 
     czerwony = e2e.Wynik("nexus-one")
     czerwony.krok(False, "token Sync — HTTP 500")
@@ -350,5 +352,6 @@ def test_main_pelny_przebieg_na_atrapie(
     }
     assert e2e.main(["przedsionek"], srodowisko) == 0
     wyjscie = capsys.readouterr().out
-    assert wyjscie.splitlines()[-1] == "WYNIK: OK — zielone 2, błędy 0, pominięte 1"
+    # Nexus Mail sprawdza scenariusz platformy (rejestr pusty w tym teście), więc nic nie jest pominięte.
+    assert wyjscie.splitlines()[-1] == "WYNIK: OK — zielone 2, błędy 0, pominięte 0"
     assert HASLO not in wyjscie and BASIC[1] not in wyjscie

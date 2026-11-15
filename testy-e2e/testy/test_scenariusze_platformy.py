@@ -179,11 +179,15 @@ def test_kazdy_scenariusz_zalezny_od_wydania_ma_czytelny_powod() -> None:
         "wyprobuj-zamkniete",
         "linki-prawne",
         "platnosc-plan",
+        "usuniecie-konta",
+        "chmura-sso",
+        "nexus-mail",
         "tabela-domen",
     }
-    # Stan wydań stagingu 2026-11-15 (Nexus nr-27, Home nr-18): czeka tylko płatność planu.
+    # Stan wydań stagingu 2026-11-15 (Nexus nr-27, Home nr-18, Nexus One nr-9): czekają płatność planu
+    # i scenariusze integracji przeniesione z gałęzi realizacja-caddy (przebieg S8).
     oczekujace = {nazwa for nazwa, scenariusz in nazwy.items() if scenariusz.oczekuje}
-    assert oczekujace == {"platnosc-plan"}
+    assert oczekujace == {"platnosc-plan", "usuniecie-konta", "chmura-sso", "nexus-mail"}
     for nazwa in oczekujace:
         assert nazwy[nazwa].oczekuje.startswith("czeka na wydanie"), nazwa
 
@@ -382,6 +386,8 @@ class AtrapaPlatnosci:
         self.widziane: set[str] = set()
         self.zadania: list[tuple[str, str]] = []
         self.stan_oauth = ""
+        self.zalogowano = False
+        self.rejestracje: list[dict] = []
 
     @staticmethod
     def _jwt(roszczenia: dict) -> str:
@@ -391,6 +397,7 @@ class AtrapaPlatnosci:
     def _pola_planu(self) -> dict:
         asystent = self.plan == "premium"
         return {
+            "dostep": True,
             "plan": self.plan,
             "nexus_uslugi": ["agent"] if asystent else [],
             "nexus_krotnosc_agenta": 1 if asystent else 0,
@@ -425,6 +432,7 @@ class AtrapaPlatnosci:
         if (metoda, sciezka) == ("POST", f"{home}/api/konto/rejestracja"):
             if not (json_ or {}).get("zgoda"):
                 return Odp(422)
+            self.rejestracje.append(dict(json_ or {}))
             self.konto_istnieje = True
             return Odp(201, tresc=json.dumps({"id": "7d3b0f6e-2f9b-4b53-8a53-3f5f6c1a9a10"}).encode())
         if (metoda, sciezka) == ("GET", f"{home}/oauth/authorize"):
@@ -445,7 +453,12 @@ class AtrapaPlatnosci:
                 return Odp(400)
             return self._webhook(dane or b"", naglowki)
         if (metoda, sciezka) == ("POST", f"{home}/api/konto/logowanie"):
+            self.zalogowano = True
             return Odp(200)
+        if (metoda, sciezka) == ("GET", f"{home}/chmura/"):
+            return Odp(302, {"Location": f"{home}/chmura/apps/files/"}) if self.zalogowano else Odp(401)
+        if (metoda, sciezka) == ("GET", f"{home}/chmura/status.php"):
+            return Odp(200, tresc=b'{"installed": true}')
         if (metoda, sciezka) == ("GET", f"{nexus}/api/auth/home/zaloguj"):
             return Odp(200)
         if (metoda, sciezka) == ("GET", f"{nexus}/api/auth/me"):
@@ -532,6 +545,119 @@ def test_podpis_zdarzenia_zgodny_ze_schematem_stripe() -> None:
     naglowek = sc.podpisz_zdarzenie(ladunek, SEKRET_TESTOWY, 1_700_000_000)
     oczekiwany = hmac.new(SEKRET_TESTOWY.encode(), b"1700000000." + ladunek, hashlib.sha256).hexdigest()
     assert naglowek == f"t=1700000000,v1={oczekiwany}"
+
+
+def test_platnosc_z_domena_kont_rejestruje_konto_przez_nazwe(tmp_path: Path) -> None:
+    atrapa = nowa_atrapa_platnosci()
+    plik = tmp_path / "stripe-webhook-sekret"
+    plik.write_text(SEKRET_TESTOWY, encoding="utf-8")
+    wynik = sc.scenariusz_platnosc(
+        kontekst(atrapa, plik_sekretu_webhooka=str(plik), domena_kont="nexus.mail.pl")
+    )
+    assert wynik.stan == "OK", [k for k in wynik.kroki if not k[0]]
+    rejestracja = atrapa.rejestracje[0]
+    assert "email" not in rejestracja and rejestracja["nazwa"].startswith("e2e-platnosc-")
+
+
+def test_dane_rejestracji_z_domena_kont_i_bez_niej() -> None:
+    bez = kontekst(Atrapa({}))
+    tresc, adres = sc.dane_rejestracji(bez, "e2e-x", "abc", "h", "Test")
+    assert adres == "e2e-x-abc@test.invalid" and tresc["email"] == adres and tresc["zgoda"] is True
+    z = kontekst(Atrapa({}), domena_kont="nexus.mail.pl")
+    tresc, adres = sc.dane_rejestracji(z, "e2e-x", "abc", "h", "Test")
+    assert adres == "e2e-x-abc@nexus.mail.pl" and tresc["nazwa"] == "e2e-x-abc" and "email" not in tresc
+
+
+def test_e2e_przekazuje_domene_kont_do_scenariuszy(monkeypatch) -> None:
+    konteksty: list[object] = []
+    monkeypatch.setattr(e2e.scenariusze, "uruchom", lambda k, **_: konteksty.append(k) or [])
+    konto = e2e.Konto("e2e@test.invalid", "h", "", "")
+    e2e.sprawdz_scenariusze(e2e.ETAPY["przedsionek"], konto, {"E2E_DOMENA_KONT": " @Nexus.Mail.PL "})
+    assert konteksty[0].domena_kont == "nexus.mail.pl"
+
+
+def test_chmura_sso_plan_z_dostepu_wejscie_bez_hasla_i_sprzatanie(tmp_path: Path) -> None:
+    atrapa = nowa_atrapa_platnosci()
+    wynik = sc.scenariusz_chmura_sso(kontekst_platnosci(tmp_path, atrapa))
+    assert wynik.stan == "OK", [k for k in wynik.kroki if not k[0]]
+    opisy = [opis for _, opis in wynik.kroki]
+    assert any("/api/dostep/ja?aplikacja=nexus " in o and "plan premium" in o for o in opisy)
+    assert any("bez sesji chmura nie wpuszcza — HTTP 401" in o for o in opisy)
+    assert [z["type"] for z in atrapa.zdarzenia][-1] == "customer.subscription.deleted"
+    assert not atrapa.konto_istnieje
+
+
+def test_plan_aplikacji_z_dostepu_przy_koncie() -> None:
+    adres = "https://test.danaco-nexus.pl/api/dostep/ja?aplikacja=nexus-mail"
+    ok = Atrapa({("GET", adres): Odp(200, tresc=b'{"dostep": true, "plan": "premium"}')})
+    wynik = sc.Rezultat("x")
+    assert sc.sprawdz_plan_aplikacji(kontekst(ok), ok, wynik, "t", "nexus-mail", "premium")
+    assert ok.zadania[0][2] == {"authorization": "Bearer t"}
+    bez = Atrapa({("GET", adres): Odp(200, tresc=b'{"dostep": false, "plan": "free"}')})
+    assert not sc.sprawdz_plan_aplikacji(kontekst(bez), bez, sc.Rezultat("x"), "t", "nexus-mail", "premium")
+
+
+def test_adresy_etapow_dla_scenariuszy_integracji() -> None:
+    assert sc.uslugi_nexus_one(kontekst(Atrapa({}))) == "https://test.danaco-nexus.pl/nexus-one2"
+    assert sc.uslugi_nexus_one(kontekst(Atrapa({}), "produkcja")) == "https://api.danaco-nexus.pl/nexus-one2"
+    assert sc.adres_poczty(kontekst(Atrapa({}))) == "https://test-poczta.danaco-nexus.pl"
+    assert sc.adres_poczty(kontekst(Atrapa({}), "produkcja")) == "https://poczta.danaco-nexus.pl"
+
+
+def test_scenariusze_integracji_sa_pomijane_na_produkcji_bez_zadan() -> None:
+    for scenariusz in (sc.scenariusz_usuniecie_konta, sc.scenariusz_chmura_sso, sc.scenariusz_poczta):
+        atrapa = Atrapa({})
+        wynik = scenariusz(kontekst(atrapa, "produkcja"))
+        assert wynik.stan == "POMINIĘTY" and "produkcji" in wynik.powod, scenariusz.__name__
+        assert atrapa.zadania == []
+
+
+def test_usuniecie_konta_konczy_sie_bledem_gdy_nie_da_sie_zalozyc_konta() -> None:
+    atrapa = Atrapa({})
+    wynik = sc.scenariusz_usuniecie_konta(kontekst(atrapa))
+    assert wynik.stan == "BŁĄD"
+    assert [z[0] for z in atrapa.zadania] == ["POST"]
+
+
+def test_chmura_i_poczta_bez_pliku_sekretu_sa_bledem_bez_zadan(tmp_path: Path) -> None:
+    for scenariusz in (sc.scenariusz_chmura_sso, sc.scenariusz_poczta):
+        atrapa = Atrapa({})
+        wynik = scenariusz(kontekst(atrapa, plik_sekretu_webhooka=str(tmp_path / "brak")))
+        assert wynik.stan == "BŁĄD" and "sekretu webhooka" in wynik.kroki[0][1], scenariusz.__name__
+        assert atrapa.zadania == []
+
+
+def test_skrzynka_konta_z_domena_kont_bez_zakladania_drugiej() -> None:
+    atrapa = Atrapa({})
+    ctx = kontekst(atrapa, domena_kont="nexus.mail.pl")
+    wynik = sc.Rezultat("nexus-mail")
+    adres = sc.skrzynka_konta(ctx, atrapa, wynik, "https://p", {}, "e2e-poczta-1@nexus.mail.pl", "1")
+    assert adres == "e2e-poczta-1@nexus.mail.pl" and atrapa.zadania == [] and wynik.stan == "OK"
+    tabela = {("POST", "https://p/v1/me/mailboxes"): Odp(201, tresc=b'{"address": "e2e1@nexus.mail.pl"}')}
+    bez_domeny = Atrapa(tabela)
+    adres = sc.skrzynka_konta(kontekst(bez_domeny), bez_domeny, wynik, "https://p", {}, "x@test.invalid", "1")
+    assert adres == "e2e1@nexus.mail.pl"
+
+
+def test_czekaj_na_ponawia_do_limitu_i_traktuje_blad_sieci_jako_jeszcze_nie() -> None:
+    czas = [0.0]
+    ctx = kontekst(Atrapa({}), zegar=lambda: czas[0], spij=lambda s: czas.__setitem__(0, czas[0] + s))
+    proby = iter([OSError("siec"), False, True])
+
+    def warunek() -> bool:
+        wynik = next(proby)
+        if isinstance(wynik, OSError):
+            raise wynik
+        return wynik
+
+    assert sc.czekaj_na(ctx, warunek) is True and czas[0] == 2 * sc.KROK_OCZEKIWANIA_S
+    assert sc.czekaj_na(ctx, lambda: False, limit_s=12) is False
+
+
+def test_odpowiedz_metody_jmap_wybiera_wynik_po_identyfikatorze() -> None:
+    odpowiedzi = [["Mailbox/get", {"list": [1]}, "a"], ["Identity/get", {"list": [2]}, "b"]]
+    assert sc.odpowiedz_metody(odpowiedzi, "b") == {"list": [2]}
+    assert sc.odpowiedz_metody(odpowiedzi, "c") == {}
 
 
 def test_scenariusz_platnosci_jest_w_rejestrze_i_czeka_na_wydanie() -> None:

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy end-to-end platformy Nexus 1.0 na żywym etapie: jedno konto testowe Nexus Home.
 
     python3 testy-e2e/e2e_platformy.py przedsionek|produkcja [--tylko nazwy] [--oczekujace]
@@ -12,10 +13,11 @@ Testy:
   nexus       przeglądarka: logowanie kontem Home, sesja (/api/auth/me 200), wylogowanie (401)
   nexus-one   API tokenów: logowanie w Home, kod PKCE klienta przeglądarki, wymiana na sesję
               Nexus One Account, token Sync i polecenie Sync; na końcu unieważnienie tokenów
-  nexus-mail  pominięty do wdrożenia Nexus Mail
   scenariusze platformy (scenariusze_platformy.py): załóż konto z Nexusa, cennik, konto bez asystenta
-              (402), płatność planu podpisanym zdarzeniem Stripe (tylko przedsionek), /wyprobuj, linki
-              prawne, tabela domen. Scenariusz zależny od niewydanych zmian ma stan
+              (402), płatność planu podpisanym zdarzeniem Stripe, usunięcie konta, SSO chmury, Nexus Mail
+              (JMAP i asystent; trzy ostatnie i płatność tylko na stagingu), /wyprobuj, linki prawne,
+              tabela domen. E2E_DOMENA_KONT: domena kont Home etapu (konta testowe w tej domenie).
+              Scenariusz zależny od niewydanych zmian ma stan
               OCZEKUJE z powodem i nie psuje wyniku; --oczekujace albo E2E_OCZEKUJACE=1 uruchamia go mimo to.
   --tylko a,b  tylko wymienione scenariusze platformy (np. tabela-domen,cennik), bez testów Nexusa i Nexus One
 
@@ -77,10 +79,6 @@ ETAPY: dict[str, Etap] = {
         strona_nexus="https://nexus.danaco-nexus.pl",
     ),
 }
-
-POWOD_NEXUS_MAIL = (
-    "Nexus Mail nie jest jeszcze wdrożony (serwer poczty i klienci OIDC czekają na decyzję właściciela)"
-)
 
 KLIENT_NEXUS_ONE = "nexus-one-desktop"
 ZAKRESY_NEXUS_ONE = "openid email profile offline_access nexus.sync"
@@ -480,10 +478,6 @@ def sprawdz_nexus(etap: Etap, srodowisko: Mapping[str, str], polecenie: list[str
     return wynik
 
 
-def sprawdz_nexus_mail() -> Wynik:
-    return Wynik("nexus-mail", stan="POMINIĘTY", powod=POWOD_NEXUS_MAIL)
-
-
 # --- Raport -------------------------------------------------------------------------------------
 
 
@@ -524,6 +518,7 @@ def sprawdz_scenariusze(
         polecenie_node=(srodowisko.get("E2E_NODE", "node"),),
         konto_bez_asystenta=scenariusze.konto_bez_asystenta(srodowisko, etap.nazwa),
         plik_sekretu_webhooka=scenariusze.plik_sekretu_webhooka(srodowisko, etap.nazwa),
+        domena_kont=srodowisko.get("E2E_DOMENA_KONT", "").strip().lower().lstrip("@"),
     )
     wyniki = scenariusze.uruchom(kontekst, wybrane=wybrane, oczekujace=oczekujace)
     return [Wynik(w.nazwa, w.stan, w.kroki, w.powod) for w in wyniki]
@@ -565,11 +560,8 @@ def main(argumenty: list[str], srodowisko: Mapping[str, str]) -> int:
     except BladUzycia as blad:
         print(blad, file=sys.stderr)
         return 2
-    wyniki = (
-        []
-        if wybrane
-        else [sprawdz_nexus(etap, srodowisko), sprawdz_nexus_one(etap, konto), sprawdz_nexus_mail()]
-    )
+    # Nexus Mail sprawdza scenariusz platformy nexus-mail (scenariusze_platformy.py).
+    wyniki = [] if wybrane else [sprawdz_nexus(etap, srodowisko), sprawdz_nexus_one(etap, konto)]
     wyniki += sprawdz_scenariusze(etap, konto, srodowisko, wybrane=wybrane, oczekujace=oczekujace)
     tekst, kod = raport(nazwa_etapu, wyniki)
     print(tekst)

@@ -114,6 +114,13 @@ class Kontekst:
     polecenie_node: tuple[str, ...]
     konto_bez_asystenta: tuple[str, str] | None = None
     plik_sekretu_webhooka: str = ""
+    #: Zegar i uśpienie scenariuszy z oczekiwaniem na stan (testy podają własne); limit w sekundach.
+    zegar: Callable[[], float] = time.monotonic
+    spij: Callable[[float], None] = time.sleep
+    limit_oczekiwania_s: int = 150
+    #: Domena kont etapu Home (`poczta_domena_kont`, zmienna `E2E_DOMENA_KONT`): pusta — konto testowe
+    #: dostaje adres `…@test.invalid`; ustawiona — rejestracja przez pole `nazwa`, adres w tej domenie.
+    domena_kont: str = ""
 
     def na_etap(self, adres: str) -> str:
         """Adres kanoniczny (produkcja) przepisany na host sprawdzanego etapu."""
@@ -130,6 +137,20 @@ class Kontekst:
 def pobierz(kontekst: Kontekst, klient: Any, adres: str, *, z_haslem: bool = True) -> Any:
     naglowki = dict(kontekst.naglowki_przedsionka) if z_haslem else {}
     return klient.zadanie("GET", adres, naglowki=naglowki)
+
+
+def dane_rejestracji(
+    kontekst: Kontekst, prefiks: str, numer: str, haslo: str, imie: str
+) -> tuple[dict[str, Any], str]:
+    """Treść rejestracji konta testowego i jego adres (w domenie kont etapu albo w `test.invalid`)."""
+    nazwa = f"{prefiks}-{numer}"
+    if kontekst.domena_kont:
+        return (
+            {"nazwa": nazwa, "password": haslo, "name": imie, "zgoda": True},
+            f"{nazwa}@{kontekst.domena_kont}",
+        )
+    email = f"{nazwa}@test.invalid"
+    return {"email": email, "password": haslo, "name": imie, "zgoda": True}, email
 
 
 def lokalizacja(odpowiedz: Any) -> str:
@@ -584,19 +605,40 @@ def _b64url(dane: bytes) -> str:
 
 
 def tokeny_home(kontekst: Kontekst, klient: Any, wynik: Rezultat, etykieta: str) -> dict[str, Any]:
+    """Tokeny klienta Nexus One (desktop) zalogowanego w Home; pusty słownik przy błędzie."""
+    return tokeny_klienta(
+        kontekst,
+        klient,
+        wynik,
+        etykieta,
+        klient_id=KLIENT_HOME,
+        powrot=f"{kontekst.home}/oauth/nexus-one/callback",
+        zakresy=ZAKRESY_HOME,
+    )
+
+
+def tokeny_klienta(
+    kontekst: Kontekst,
+    klient: Any,
+    wynik: Rezultat,
+    etykieta: str,
+    *,
+    klient_id: str,
+    powrot: str,
+    zakresy: str,
+) -> dict[str, Any]:
     """Kod z PKCE dla zalogowanego w Home klienta i jego wymiana na tokeny; pusty słownik przy błędzie.
 
-    Adresy ``/oauth/*`` i ``/api/dostep/*`` przedsionka są poza hasłem przedsionka, więc nagłówek
+    Adresy ``/oauth/*`` i ``/api/dostep/*`` stagingu są poza hasłem stagingu, więc nagłówek
     hasła nie jest tu wysyłany (``/api/dostep/ja`` potrzebuje Authorization: Bearer).
     """
     weryfikator = _b64url(secrets.token_bytes(48))
     stan = _b64url(secrets.token_bytes(16))
-    powrot = f"{kontekst.home}/oauth/nexus-one/callback"
     parametry = {
         "response_type": "code",
-        "client_id": KLIENT_HOME,
+        "client_id": klient_id,
         "redirect_uri": powrot,
-        "scope": ZAKRESY_HOME,
+        "scope": zakresy,
         "state": stan,
         "nonce": _b64url(secrets.token_bytes(16)),
         "code_challenge": _b64url(hashlib.sha256(weryfikator.encode()).digest()),
@@ -608,7 +650,7 @@ def tokeny_home(kontekst: Kontekst, klient: Any, wynik: Rezultat, etykieta: str)
     zapytanie = urllib.parse.parse_qs(cel.query)
     if not wynik.krok(
         odpowiedz.status in (302, 303) and "code" in zapytanie and zapytanie.get("state") == [stan],
-        f"{etykieta}: autoryzacja klienta {KLIENT_HOME} — HTTP {odpowiedz.status}",
+        f"{etykieta}: autoryzacja klienta {klient_id} — HTTP {odpowiedz.status}",
     ):
         return {}
     odpowiedz = klient.zadanie(
@@ -618,7 +660,7 @@ def tokeny_home(kontekst: Kontekst, klient: Any, wynik: Rezultat, etykieta: str)
             "grant_type": "authorization_code",
             "code": zapytanie["code"][0],
             "redirect_uri": powrot,
-            "client_id": KLIENT_HOME,
+            "client_id": klient_id,
             "code_verifier": weryfikator,
         },
     )
@@ -699,8 +741,8 @@ def scenariusz_platnosc(kontekst: Kontekst) -> Rezultat:
         return wynik
 
     numer = secrets.token_hex(6)
-    email = f"e2e-platnosc-{numer}@test.invalid"
     haslo = secrets.token_urlsafe(24)
+    rejestracja, email = dane_rejestracji(kontekst, "e2e-platnosc", numer, haslo, "Test E2E płatności")
     klient = kontekst.nowy_klient()
     naglowki = {"x-nexus-request": "1", **kontekst.naglowki_przedsionka}
     konto = ""
@@ -712,7 +754,7 @@ def scenariusz_platnosc(kontekst: Kontekst) -> Rezultat:
         odpowiedz = klient.zadanie(
             "POST",
             f"{kontekst.home}/api/konto/rejestracja",
-            json_={"email": email, "password": haslo, "name": "Test E2E płatności", "zgoda": True},
+            json_=rejestracja,
             naglowki=naglowki,
         )
         konto = str(odpowiedz.json().get("id") or "")
@@ -826,6 +868,483 @@ def sprzatnij_konto_platnosci(
     )
 
 
+# --- 6b. integracje: usunięcie konta, SSO chmury, Nexus Mail ----------------------------------
+
+KROK_OCZEKIWANIA_S = 5.0
+#: Treść, która nie jest protobufem: serwer Sync odpowiada po sprawdzeniu tokenu, nie zakłada kontu magazynu.
+TRESC_NIE_PROTOBUF = b"nie-protobuf"
+KLIENT_POCZTY = "nexus-mail-mobile"
+ZAKRESY_POCZTY = "openid email profile offline_access nexus.mail nexus.assistant"
+#: Adres powrotu klientów natywnych Nexus Mail (RFC 8252); inny podaje E2E_MAIL_REDIRECT_URI.
+POWROT_POCZTY = "pl.danaco-core.nexus-mail://callback"
+DOMENA_SKRZYNEK = "nexus.mail.pl"
+POWOD_PRODUKCJI = (
+    "scenariusz zakłada konta testowe i symuluje płatność sekretem webhooka; na produkcji nie wolno "
+    "tego robić, uruchamia się go wyłącznie na stagingu"
+)
+
+
+def czekaj_na(kontekst: Kontekst, warunek: Callable[[], bool], limit_s: int | None = None) -> bool:
+    """Sprawdza ``warunek`` co ``KROK_OCZEKIWANIA_S`` s do skutku albo limitu; błąd sieci: „jeszcze nie”."""
+    limit = kontekst.limit_oczekiwania_s if limit_s is None else limit_s
+    start = kontekst.zegar()
+    while True:
+        try:
+            if warunek():
+                return True
+        except (urllib.error.URLError, TimeoutError, OSError):
+            pass
+        if kontekst.zegar() - start >= limit:
+            return False
+        kontekst.spij(KROK_OCZEKIWANIA_S)
+
+
+def uslugi_nexus_one(kontekst: Kontekst) -> str:
+    """Adres usług Nexus One etapu (prefiks ``/nexus-one2`` zdejmuje brama)."""
+    if kontekst.nazwa_etapu == "produkcja":
+        return f"https://api.{DOMENA}/nexus-one2"
+    return f"{kontekst.home}/nexus-one2"
+
+
+def adres_poczty(kontekst: Kontekst) -> str:
+    """Adres Nexus Mail etapu: ``poczta.`` na produkcji, ``test-poczta.`` na stagingu."""
+    host = f"poczta.{DOMENA}" if kontekst.nazwa_etapu == "produkcja" else f"test-poczta.{DOMENA}"
+    return f"https://{host}"
+
+
+def zaloz_konto_testowe(
+    kontekst: Kontekst, klient: Any, wynik: Rezultat, prefiks: str
+) -> tuple[str, str, str, str] | None:
+    """Konto testowe w Home (z wymaganą zgodą): (id, numer, adres, hasło) albo None."""
+    numer = secrets.token_hex(6)
+    haslo = secrets.token_urlsafe(24)
+    rejestracja, email = dane_rejestracji(kontekst, prefiks, numer, haslo, f"Test E2E {prefiks}")
+    odpowiedz = klient.zadanie(
+        "POST",
+        f"{kontekst.home}/api/konto/rejestracja",
+        json_=rejestracja,
+        naglowki={"x-nexus-request": "1", **kontekst.naglowki_przedsionka},
+    )
+    konto = str(odpowiedz.json().get("id") or "")
+    if not wynik.krok(
+        odpowiedz.status == 201 and bool(konto), f"założenie konta testowego w Home — HTTP {odpowiedz.status}"
+    ):
+        return None
+    return konto, numer, email, haslo
+
+
+def usun_konto_testowe(kontekst: Kontekst, klient: Any, haslo: str) -> Any:
+    return klient.zadanie(
+        "DELETE",
+        f"{kontekst.home}/api/konto",
+        json_={"password": haslo, "potwierdzenie": POTWIERDZENIE_USUNIECIA},
+        naglowki={"x-nexus-request": "1", **kontekst.naglowki_przedsionka},
+    )
+
+
+def nadaj_plan_premium(
+    kontekst: Kontekst, klient: Any, wynik: Rezultat, sekret: str, konto: str, numer: str
+) -> bool:
+    """Podpisane zdarzenie Stripe nadaje kontu plan Personal Premium (jak w scenariuszu płatności)."""
+    zdarzenie = zdarzenie_subskrypcji(
+        "customer.subscription.created", konto, numer, "active", int(time.time())
+    )
+    odpowiedz = wyslij_zdarzenie(kontekst, klient, sekret, zdarzenie)
+    return wynik.krok(
+        przyjete(odpowiedz), f"webhook: plan Premium dla konta testowego — HTTP {odpowiedz.status}"
+    )
+
+
+def sprawdz_plan_aplikacji(
+    kontekst: Kontekst, klient: Any, wynik: Rezultat, token: str, aplikacja: str, plan: str
+) -> bool:
+    """Plan i dostęp do aplikacji odczytane z ``/api/dostep/ja`` przy koncie, nie z tokenu (D3)."""
+    odpowiedz = klient.zadanie(
+        "GET",
+        f"{kontekst.home}/api/dostep/ja?aplikacja={aplikacja}",
+        naglowki={"authorization": f"Bearer {token}"},
+    )
+    dostep = odpowiedz.json()
+    return wynik.krok(
+        odpowiedz.status == 200 and dostep.get("dostep") is True and dostep.get("plan") == plan,
+        f"/api/dostep/ja?aplikacja={aplikacja} — HTTP {odpowiedz.status}, dostęp {dostep.get('dostep')}, "
+        f"plan {dostep.get('plan')} (oczekiwano {plan})",
+    )
+
+
+def sekret_webhooka(kontekst: Kontekst, wynik: Rezultat) -> str:
+    try:
+        sekret = Path(kontekst.plik_sekretu_webhooka).read_text(encoding="utf-8").strip()
+    except OSError as blad:
+        wynik.krok(False, f"nie można odczytać sekretu webhooka stagingu: {blad.strerror}")
+        return ""
+    if not wynik.krok(sekret.startswith("whsec_"), "sekret webhooka stagingu ma postać whsec_…"):
+        return ""
+    return sekret
+
+
+def scenariusz_usuniecie_konta(kontekst: Kontekst) -> Rezultat:
+    """Usunięcie konta w Home kończy dostęp w Home, Sync i Nexusie w ograniczonym czasie (umowy)."""
+    wynik = Rezultat("usuniecie-konta")
+    if kontekst.nazwa_etapu == "produkcja":
+        wynik.stan = "POMINIĘTY"
+        wynik.powod = POWOD_PRODUKCJI
+        return wynik
+    klient = kontekst.nowy_klient()
+    konto = zaloz_konto_testowe(kontekst, klient, wynik, "e2e-usuniecie")
+    if konto is None:
+        return wynik
+    _, _, email, haslo = konto
+    naglowki_stagingu = dict(kontekst.naglowki_przedsionka)
+    sync = f"{uslugi_nexus_one(kontekst)}/sync/chrome-sync/command/?client=Chromium&client_id=e2e-usuniecie"
+    konto_usuniete = False
+    try:
+        tokeny = tokeny_home(kontekst, klient, wynik, "przed usunięciem")
+        if not tokeny:
+            return wynik
+        naglowek_tokenu = {"authorization": f"Bearer {tokeny['access_token']}"}
+        naglowki_sync = {**naglowek_tokenu, "content-type": "application/octet-stream"}
+        if not przejdz_logowanie_aplikacji(kontekst, klient, wynik, email, haslo):
+            return wynik
+        dostep = f"{kontekst.home}/api/dostep/ja?aplikacja=nexus"
+
+        przed = klient.zadanie("GET", dostep, naglowki=naglowek_tokenu)
+        wynik.krok(
+            przed.status == 200, f"przed usunięciem: token Home żyje (/api/dostep/ja) — HTTP {przed.status}"
+        )
+        sync_przed = klient.zadanie("POST", sync, dane=TRESC_NIE_PROTOBUF, naglowki=naglowki_sync)
+        # Konto nie logowało się do Nexus One: Sync zna token, nie zna konta (403) albo go przyjmuje (422).
+        wynik.krok(
+            sync_przed.status in (403, 422),
+            f"przed usunięciem: Sync rozpoznaje token Home — HTTP {sync_przed.status}",
+        )
+        sesja_przed = klient.zadanie("GET", f"{kontekst.nexus}/api/auth/me", naglowki=naglowki_stagingu)
+        wynik.krok(
+            sesja_przed.status == 200, f"przed usunięciem: sesja w Nexusie — HTTP {sesja_przed.status}"
+        )
+
+        usuniecie = usun_konto_testowe(kontekst, klient, haslo)
+        konto_usuniete = usuniecie.status == 200
+        if not wynik.krok(konto_usuniete, f"usunięcie konta w Home — HTTP {usuniecie.status}"):
+            return wynik
+
+        wynik.krok(
+            czekaj_na(
+                kontekst,
+                lambda: klient.zadanie("GET", dostep, naglowki=naglowek_tokenu).status == 401,
+                limit_s=30,
+            ),
+            "po usunięciu: Home odrzuca token dostępu (401)",
+        )
+        odswiezenie = klient.zadanie(
+            "POST",
+            f"{kontekst.home}/oauth/token",
+            formularz={
+                "grant_type": "refresh_token",
+                "refresh_token": tokeny.get("refresh_token", ""),
+                "client_id": KLIENT_HOME,
+            },
+        )
+        wynik.krok(
+            odswiezenie.status == 400 and odswiezenie.json().get("error") == "invalid_grant",
+            f"po usunięciu: odświeżenie tokenu daje invalid_grant — HTTP {odswiezenie.status}",
+        )
+        wynik.krok(
+            czekaj_na(
+                kontekst,
+                lambda: (
+                    klient.zadanie("POST", sync, dane=TRESC_NIE_PROTOBUF, naglowki=naglowki_sync).status
+                    == 401
+                ),
+            ),
+            f"po usunięciu, w ciągu {kontekst.limit_oczekiwania_s} s: Sync odrzuca token Home (401)",
+        )
+        wynik.krok(
+            czekaj_na(
+                kontekst,
+                lambda: (
+                    klient.zadanie("GET", f"{kontekst.nexus}/api/auth/me", naglowki=naglowki_stagingu).status
+                    == 401
+                ),
+            ),
+            f"po usunięciu, w ciągu {kontekst.limit_oczekiwania_s} s: sesja w Nexusie kończy się (401)",
+        )
+    except (urllib.error.URLError, TimeoutError, OSError) as blad:
+        wynik.krok(False, f"brak połączenia: {getattr(blad, 'reason', blad)}")
+    finally:
+        if not konto_usuniete:
+            try:
+                sprzatanie = usun_konto_testowe(kontekst, klient, haslo)
+                wynik.krok(
+                    sprzatanie.status == 200,
+                    f"sprzątanie: usunięcie konta testowego — HTTP {sprzatanie.status}",
+                )
+            except (urllib.error.URLError, TimeoutError, OSError) as blad:
+                wynik.krok(False, f"sprzątanie: {getattr(blad, 'reason', blad)}")
+    return wynik
+
+
+def scenariusz_chmura_sso(kontekst: Kontekst) -> Rezultat:
+    """Sesja aplikacji Nexus loguje do chmury bez osobnego hasła; bez sesji chmura nie wpuszcza."""
+    wynik = Rezultat("chmura-sso")
+    if kontekst.nazwa_etapu == "produkcja":
+        wynik.stan = "POMINIĘTY"
+        wynik.powod = POWOD_PRODUKCJI
+        return wynik
+    sekret = sekret_webhooka(kontekst, wynik)
+    if not sekret:
+        return wynik
+    klient = kontekst.nowy_klient()
+    konto = zaloz_konto_testowe(kontekst, klient, wynik, "e2e-chmura")
+    if konto is None:
+        return wynik
+    konto_id, numer, email, haslo = konto
+    naglowki_stagingu = dict(kontekst.naglowki_przedsionka)
+    chmura = f"{kontekst.home}/chmura/"
+    subskrypcja = False
+    zalogowano = False
+    try:
+        subskrypcja = nadaj_plan_premium(kontekst, klient, wynik, sekret, konto_id, numer)
+        if not subskrypcja:
+            return wynik
+        tokeny = tokeny_home(kontekst, klient, wynik, "po płatności")
+        if not tokeny or not sprawdz_plan_aplikacji(
+            kontekst, klient, wynik, tokeny["access_token"], "nexus", "premium"
+        ):
+            return wynik
+        anonim = kontekst.nowy_klient().zadanie("GET", chmura, naglowki=naglowki_stagingu)
+        wynik.krok(anonim.status != 200, f"bez sesji chmura nie wpuszcza — HTTP {anonim.status}")
+        zalogowano = przejdz_logowanie_aplikacji(kontekst, klient, wynik, email, haslo)
+        if not zalogowano:
+            return wynik
+        # Konto w chmurze powstaje przy pierwszym wejściu; sesja Nexusa wystarcza (bez hasła do chmury).
+        odpowiedz = klient.zadanie("GET", chmura, naglowki=naglowki_stagingu)
+        przekierowanie = lokalizacja(odpowiedz)
+        wynik.krok(
+            odpowiedz.status in (200, 301, 302, 303, 307, 308) and "login" not in przekierowanie,
+            f"z sesją aplikacji chmura wpuszcza bez logowania — HTTP {odpowiedz.status}"
+            + (f" → {przekierowanie.split('?')[0]}" if przekierowanie else ""),
+        )
+        stan = klient.zadanie("GET", f"{chmura}status.php", naglowki=naglowki_stagingu)
+        wynik.krok(
+            stan.status == 200 and stan.json().get("installed") is True,
+            f"stan chmury (status.php) — HTTP {stan.status}",
+        )
+    except (urllib.error.URLError, TimeoutError, OSError) as blad:
+        wynik.krok(False, f"brak połączenia: {getattr(blad, 'reason', blad)}")
+    finally:
+        sprzatnij_konto_platnosci(
+            kontekst, klient, wynik, sekret, (konto_id, numer, email, haslo), subskrypcja, zalogowano
+        )
+    return wynik
+
+
+def wywolanie_jmap(klient: Any, adres_api: str, token: str, metody: list[list[Any]]) -> list[list[Any]]:
+    """Jedno wywołanie JMAP (RFC 8620) z tokenem poczty; lista ``methodResponses`` albo pusta."""
+    odpowiedz = klient.zadanie(
+        "POST",
+        adres_api,
+        json_={
+            "using": [
+                "urn:ietf:params:jmap:core",
+                "urn:ietf:params:jmap:mail",
+                "urn:ietf:params:jmap:submission",
+            ],
+            "methodCalls": metody,
+        },
+        naglowki={"authorization": f"Bearer {token}"},
+    )
+    odpowiedzi = odpowiedz.json().get("methodResponses")
+    return odpowiedzi if odpowiedz.status == 200 and isinstance(odpowiedzi, list) else []
+
+
+def odpowiedz_metody(odpowiedzi: list[list[Any]], identyfikator: str) -> dict[str, Any]:
+    for wpis in odpowiedzi:
+        if len(wpis) == 3 and wpis[2] == identyfikator and isinstance(wpis[1], dict):
+            return wpis[1]
+    return {}
+
+
+def skrzynka_konta(
+    kontekst: Kontekst,
+    klient: Any,
+    wynik: Rezultat,
+    poczta: str,
+    home: Mapping[str, str],
+    email: str,
+    numer: str,
+) -> str:
+    """Adres skrzynki konta testowego: z domeną kont — adres konta, bez niej — nowa skrzynka; pusty: błąd."""
+    if kontekst.domena_kont:
+        # Konto z domeną kont ma skrzynkę od rejestracji (Home zakłada ją w Nexus Mail).
+        ok = email.endswith(f"@{DOMENA_SKRZYNEK}")
+        wynik.krok(ok, f"skrzynka konta założona przy rejestracji w domenie {DOMENA_SKRZYNEK}")
+        return email if ok else ""
+    skrzynka = klient.zadanie(
+        "POST",
+        f"{poczta}/v1/me/mailboxes",
+        json_={"localPart": f"e2e{numer}", "domain": DOMENA_SKRZYNEK, "displayName": "Test E2E"},
+        naglowki=dict(home),
+    )
+    adres = str(skrzynka.json().get("address") or "")
+    ok = skrzynka.status in (200, 201) and adres.endswith(f"@{DOMENA_SKRZYNEK}")
+    wynik.krok(ok, f"założenie skrzynki kontem testowym — HTTP {skrzynka.status}")
+    return adres if ok else ""
+
+
+def scenariusz_poczta(kontekst: Kontekst) -> Rezultat:
+    """Nexus Mail na stagingu: logowanie przez Home, skrzynka, wysyłka do siebie i odbiór, asystent Nexusa."""
+    wynik = Rezultat("nexus-mail")
+    if kontekst.nazwa_etapu == "produkcja":
+        wynik.stan = "POMINIĘTY"
+        wynik.powod = POWOD_PRODUKCJI
+        return wynik
+    powrot = kontekst.srodowisko.get("E2E_MAIL_REDIRECT_URI") or POWROT_POCZTY
+    sekret = sekret_webhooka(kontekst, wynik)
+    if not sekret:
+        return wynik
+    poczta = adres_poczty(kontekst)
+    klient = kontekst.nowy_klient()
+    strona = klient.zadanie("GET", f"{poczta}/signed-out", naglowki=dict(kontekst.naglowki_przedsionka))
+    wynik.krok(strona.status == 200, f"webmail stagingu odpowiada — HTTP {strona.status}")
+    konto = zaloz_konto_testowe(kontekst, klient, wynik, "e2e-poczta")
+    if konto is None:
+        return wynik
+    konto_id, numer, email, haslo = konto
+    subskrypcja = False
+    try:
+        subskrypcja = nadaj_plan_premium(kontekst, klient, wynik, sekret, konto_id, numer)
+        if not subskrypcja:
+            return wynik
+        tokeny = tokeny_klienta(
+            kontekst,
+            klient,
+            wynik,
+            "Nexus Mail",
+            klient_id=KLIENT_POCZTY,
+            powrot=powrot,
+            zakresy=ZAKRESY_POCZTY,
+        )
+        if not tokeny:
+            return wynik
+        zakresy = str(roszczenia_tokenu(tokeny["access_token"]).get("scope", "")).split()
+        wynik.krok(
+            "nexus.mail" in zakresy and "nexus.assistant" in zakresy,
+            "token dostępu Home niesie zakresy nexus.mail i nexus.assistant",
+        )
+        if not sprawdz_plan_aplikacji(
+            kontekst, klient, wynik, tokeny["access_token"], "nexus-mail", "premium"
+        ):
+            return wynik
+        home = {"authorization": f"Bearer {tokeny['access_token']}"}
+        adres = skrzynka_konta(kontekst, klient, wynik, poczta, home, email, numer)
+        if not adres:
+            return wynik
+
+        token_poczty = klient.zadanie("POST", f"{poczta}/v1/me/mail-token", naglowki=home)
+        dane_tokenu = token_poczty.json()
+        poczty = str(dane_tokenu.get("access_token") or "")
+        if not wynik.krok(
+            token_poczty.status == 200 and bool(poczty) and dane_tokenu.get("address") == adres,
+            f"wymiana tokenu Home na token poczty — HTTP {token_poczty.status}",
+        ):
+            return wynik
+
+        sesja = klient.zadanie(
+            "GET", f"{poczta}/jmap/session", naglowki={"authorization": f"Bearer {poczty}"}
+        )
+        opis_sesji = sesja.json()
+        konto_jmap = str((opis_sesji.get("primaryAccounts") or {}).get("urn:ietf:params:jmap:mail") or "")
+        sciezka_api = urllib.parse.urlsplit(str(opis_sesji.get("apiUrl") or "")).path
+        if not wynik.krok(
+            sesja.status == 200 and bool(konto_jmap) and bool(sciezka_api),
+            f"sesja JMAP na tokenie poczty — HTTP {sesja.status}",
+        ):
+            return wynik
+        adres_api = f"{poczta}{sciezka_api}"
+
+        wstepne = wywolanie_jmap(
+            klient,
+            adres_api,
+            poczty,
+            [
+                ["Mailbox/get", {"accountId": konto_jmap, "properties": ["id", "role"]}, "skrzynki"],
+                ["Identity/get", {"accountId": konto_jmap}, "tozsamosc"],
+            ],
+        )
+        role = {
+            m.get("role"): m.get("id")
+            for m in odpowiedz_metody(wstepne, "skrzynki").get("list", [])
+            if isinstance(m, dict)
+        }
+        tozsamosci = odpowiedz_metody(wstepne, "tozsamosc").get("list", [])
+        tozsamosc = tozsamosci[0].get("id") if tozsamosci and isinstance(tozsamosci[0], dict) else ""
+        if not wynik.krok(
+            bool(role.get("drafts")) and bool(role.get("inbox")) and bool(tozsamosc),
+            "JMAP: skrzynki Drafts i Inbox oraz tożsamość nadawcy istnieją",
+        ):
+            return wynik
+
+        temat = f"Próba E2E {numer}"
+        wiadomosc = {
+            "mailboxIds": {role["drafts"]: True},
+            "keywords": {"$draft": True},
+            "from": [{"email": adres}],
+            "to": [{"email": adres}],
+            "subject": temat,
+            "bodyStructure": {"partId": "1", "type": "text/plain"},
+            "bodyValues": {"1": {"value": "Wiadomość próbna testów E2E platformy."}},
+        }
+        wyslane = wywolanie_jmap(
+            klient,
+            adres_api,
+            poczty,
+            [
+                ["Email/set", {"accountId": konto_jmap, "create": {"k": wiadomosc}}, "e"],
+                [
+                    "EmailSubmission/set",
+                    {"accountId": konto_jmap, "create": {"w": {"identityId": tozsamosc, "emailId": "#k"}}},
+                    "w",
+                ],
+            ],
+        )
+        wynik.krok(
+            bool(odpowiedz_metody(wyslane, "w").get("created")), "JMAP: wysyłka wiadomości do siebie przyjęta"
+        )
+
+        def odebrano() -> bool:
+            filtr = {"inMailbox": role["inbox"], "subject": temat}
+            szukane = wywolanie_jmap(
+                klient, adres_api, poczty, [["Email/query", {"accountId": konto_jmap, "filter": filtr}, "q"]]
+            )
+            return bool(odpowiedz_metody(szukane, "q").get("ids"))
+
+        wynik.krok(
+            czekaj_na(kontekst, odebrano),
+            f"JMAP: wiadomość dotarła do Inbox w ciągu {kontekst.limit_oczekiwania_s} s",
+        )
+
+        asystent = klient.zadanie(
+            "POST",
+            f"{poczta}/v1/assistant/improve",
+            json_={"text": "to jest próbny tekst do poprawy"},
+            naglowki=home,
+        )
+        tresc = asystent.tresc.decode("utf-8", errors="replace")
+        wynik.krok(
+            asystent.status == 200 and "event: start" in tresc and "event: done" in tresc,
+            f"asystent Nexusa w Nexus Mail na planie Premium (strumień start…done) — HTTP {asystent.status}",
+        )
+    except (urllib.error.URLError, TimeoutError, OSError) as blad:
+        wynik.krok(False, f"brak połączenia: {getattr(blad, 'reason', blad)}")
+    finally:
+        # Skrzynkę zdejmuje dobowe uzgadnianie kont po usunięciu konta w Home.
+        sprzatnij_konto_platnosci(
+            kontekst, klient, wynik, sekret, (konto_id, numer, email, haslo), subskrypcja, False
+        )
+    return wynik
+
+
 # --- 7. tabela domen ---------------------------------------------------------------------------
 
 
@@ -851,6 +1370,8 @@ def tabela_domen() -> list[WierszDomeny]:
         # Do uruchomienia Nexus Mail serwer Caddy odsyła na sekcję produktu, potem odpowiada webmail.
         WierszDomeny(f"poczta.{DOMENA}", "/signed-out", (200, 302), f"https://{DOMENA}/#nexus-mail"),
         WierszDomeny(f"api.{DOMENA}", "/x", (301,), f"https://{DOMENA}/x"),
+        # Repozytorium apt i dnf Nexus One zamknięte w bramie do wydania Linuksa (ADR-0052).
+        WierszDomeny(f"api.{DOMENA}", "/nexus-one2/update/repo/dists/stable/InRelease", (404,)),
         WierszDomeny(f"cloud.{DOMENA}", "/", (302,), f"https://cloud.{DOMENA}/login"),
         WierszDomeny(f"mail.{DOMENA}", "/", (404,)),
         WierszDomeny(f"autoconfig.{DOMENA}", "/mail/config-v1.1.xml", (200,)),
@@ -953,6 +1474,39 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
             "czeka na wydanie Nexus Home z id_token tylko z tożsamością (D3) oraz Nexusa stagingu "
             "ze schematem konta zgodnym z kodem (konta_home.konto_probne NOT NULL blokuje zapis nowego "
             "konta, HTTP 500)"
+        ),
+    ),
+    Scenariusz(
+        "usuniecie-konta",
+        scenariusz_usuniecie_konta,
+        "usunięcie konta w Home kończy token Home, odświeżanie, token w Sync i sesję w Nexusie "
+        "w ograniczonym czasie; tylko staging",
+        oczekuje=(
+            "czeka na wydanie Nexus One stagingu, w którym Sync odrzuca token Home usuniętego konta "
+            "(przebieg 15.11.2026, Nexus One nr-9: po usunięciu Home daje 401, sesja Nexusa kończy się, "
+            "a Sync przez 150 s odpowiada 403 zamiast 401)"
+        ),
+    ),
+    Scenariusz(
+        "chmura-sso",
+        scenariusz_chmura_sso,
+        "konto Premium (plan z /api/dostep): sesja aplikacji Nexus wpuszcza do chmury bez osobnego "
+        "logowania, bez sesji chmura nie wpuszcza; tylko staging",
+        oczekuje=(
+            "czeka na wydanie poprawki logowania jednokrotnego chmury stagingu (przebieg 15.11.2026: "
+            "plan premium w /api/dostep, sesja Nexusa 200, a test.danaco-nexus.pl/chmura/ odsyła "
+            "na /chmura/login)"
+        ),
+    ),
+    Scenariusz(
+        "nexus-mail",
+        scenariusz_poczta,
+        "Nexus Mail: token Home klienta nexus-mail-mobile, plan z /api/dostep, skrzynka, token poczty, JMAP "
+        "(wysyłka do siebie i odbiór), asystent; tylko staging",
+        oczekuje=(
+            "czeka na wydanie Nexus Home stagingu z klientami Nexus Mail (przebieg 15.11.2026, Home nr-18: "
+            "/oauth/authorize klienta nexus-mail-mobile z powrotem pl.danaco-core.nexus-mail://callback "
+            "daje 400 „nieznany identyfikator albo adres powrotu”)"
         ),
     ),
     Scenariusz(

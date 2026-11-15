@@ -1,0 +1,38 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+# ADR-0053: Jeden asystent na użytkownika w umowie asystenta
+
+- Status: przyjęta 12.10.2026 (decyzja Danaco Official: asystent wszędzie ten sam, z kontekstem izolowanym na pamięci konta)
+- Data: 2026-10-12 (przeniesienie z gałęzi `realizacja-caddy` i aktualizacja ścieżek: 2026-11-15)
+- Dotyczy: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/umowy/asystent/openapi.yaml`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/umowy/asystent/testy/test_umowa_asystent.py`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/umowy/nexus-one/openapi.yaml`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus/backend/nexus/home/konta.py`
+
+## Kontekst
+
+Umowa asystenta opisywała tylko drugi odcinek asystenta Nexus Mail (rozmowa incognito, token Home). Nie stwierdzała wprost, że aplikacja
+Nexus, Nexus One i Nexus Mail rozmawiają z tym samym asystentem. Kod Nexusa już to robi: przestrzeń danych wyznacza jedna funkcja
+`konta.przestrzen(settings, sub)` (`nexus/backend/nexus/home/konta.py`) dla sesji aplikacji i tokenu Bearer, a klient zmienia tylko
+znacznik `zrodlo` rozmowy (`nexus/backend/nexus/home/usluga.py`, funkcja `zrodlo_klienta`).
+
+## Decyzja
+
+| Nr | Decyzja | Uzasadnienie |
+|---|---|---|
+| 1 | Umowa stwierdza wspólną pamięć i kontekst asystenta per `sub` konta Home dla Nexusa, Nexus One i Nexus Mail (rozmowy, pliki, baza wiedzy, katalog sesji Code CLI) | decyzja o jednym asystencie |
+| 2 | Źródło rozmowy to pole `zrodlo` (`nexus-mail`, `nexus-one`, pusty napis dla aplikacji Nexus); służy rozróżnieniu w historii i nie zmienia konta rozmowy | klient nie rozdziela pamięci |
+| 3 | Izolacja między użytkownikami: filtr po `owner_id`, cudza rozmowa daje 404 | nie ujawnia istnienia cudzej rozmowy |
+| 4 | Rozmowy asystenta z Nexus Mail zapisują się do wiedzy i pamięci konta jak z pozostałych klientów, bez incognito i bez usuwania po odpowiedzi (decyzja Danaco Official z 12.10.2026, zastępuje wcześniejszy tryb incognito); materiał osób trzecich idzie w polu `kontekst_strony` jako dane strony | asystent w poczcie to ten sam asystent osoby, z pełnym kontekstem |
+| 5 | Zgodność sprawdzają testy umowy czytające źródła obu stron (`umowy/asystent/testy/test_umowa_asystent.py`) oraz test Nexusa `nexus/backend/tests/test_wspolna_przestrzen_asystenta.py` | umowa nie rozjeżdża się z kodem |
+
+## Konsekwencje
+
+- Osobna pamięć modelu per klient jest wykluczona; trwała pamięć asystenta, gdyby powstała, będzie per konto.
+- Zmiana odwzorowania klientów na `zrodlo` w Nexusie wymaga zmiany umowy w tej samej zmianie (test umowy odczytuje `home/usluga.py`).
+- Dopóki usługa asystenta Nexus Mail (`nexus-mail/asystent/apps/assistant/src/nexus-assistant.ts`) wysyła `incognito: true`, operacja
+  `POST /api/conversations` ma w umowie stan `x-stan: zaproponowane`; test umowy pilnuje, by stan zmienił się na `zaimplementowane`
+  razem z kodem usługi.
+
+## Kryteria odbioru
+
+| Warunek | Sprawdzenie |
+|---|---|
+| Umowa opisuje wspólną przestrzeń per `sub` | `rg -n 'Wspólna przestrzeń per' /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/umowy/asystent/openapi.yaml` → co najmniej 1 trafienie |
+| Testy umowy zielone | `pytest -n 4 /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/umowy/asystent/testy` → kod 0 |

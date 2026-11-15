@@ -70,7 +70,6 @@ wydania aplikacji sprawdza, że zmiana nie łamie umowy, a aplikacje korzystają
 |---|---|---|
 | główne | `$MONO` (GitHub `DanacoGroup/danaco-nexus-1.0`, zdalne `origin`) | aplikacja Nexus (`nexus/`), części wspólne (`platforma/`, `umowy/`, `testy-e2e/`, `dokumentacja/`, `wydania/`, `tools/`) i eksport repozytoriów wewnętrznych do `nexus-home/`, `nexus-mail/`, `nexus-one/` |
 | wewnętrzne | `$MONO/internal-repositories/{nexus-home,nexus-mail,nexus-one}` | kod Nexus Home (z programem kont), Nexus Mail i Nexus One; katalog ignorowany przez repozytorium główne, własna historia i gałęzie, bez zdalnych |
-| serwerowe | `$PROJ/repository.git` | gołe repozytorium projektu z hakami `pre-receive` i `reference-transaction` (aktualizacja `main` tylko przez grupę `danaco-publish-users-access`) i katalogiem `danaco-pulls`; prowadzi je konto `root`; jego `main` stoi na `7fc18c983` (21.10.2026, eksport `nexus-home` `nr-18`) — bieżąca praca idzie przez `origin` |
 
 Zasady:
 
@@ -83,6 +82,9 @@ Zasady:
 - Drzewa robocze gałęzi w toku: `$PROJ/worktrees/<repozytorium>/<gałąź>` (`git worktree add`), usuwane po scaleniu.
 - Wysyłka repozytorium głównego: `sudo danaco-git-push $MONO origin main`. GitHub służy wyłącznie jako zdalne
   repozytorium, bez GitHub Actions.
+- Projekt nie ma repozytorium serwerowego: dawne gołe repozytorium `$PROJ/repository.git` (stan z 21.10.2026) jest
+  wycofane i usuwane przez kosz razem z odwołaniami w konfiguracji serwera (decyzja Danaco Official D27, 15.11.2026).
+- Decyzje architektoniczne warstwy wspólnej (brama, umowy, wydania): `$MONO/dokumentacja/adr/` (seria od 0052).
 
 ## 4. Układ katalogów projektu
 
@@ -90,7 +92,6 @@ Zasady:
 /danaco-nexus/danaco-projects/danaco-nexus-1.0/
 ├── repositories/
 │   └── danaco-nexus-1.0/          repozytorium główne; nexus/ (Nexus), internal-repositories/{nexus-home,nexus-mail,nexus-one}/
-├── repository.git/                gołe repozytorium serwerowe projektu (konto root)
 ├── worktrees/<repozytorium>/<gałąź>/   drzewa robocze gałęzi w toku
 ├── releases/<element>/            wersje (tylko do odczytu) i rollback/ (punkty przywracania 1…20 i bazowy)
 ├── environments/
@@ -131,7 +132,7 @@ Caddy domen Nexus (`caddy/`), szablony jednostek systemd (`jednostki/`), kontrol
 
 | Warunek | Sprawdzenie |
 |---|---|
-| Ścieżki z rozdz. 4 istnieją | `ls -d /danaco-nexus/danaco-projects/danaco-nexus-1.0/{repositories/danaco-nexus-1.0/internal-repositories,repository.git,worktrees,releases,environments/staging,environments/production,build,materials,docs/project}` — kod 0 |
+| Ścieżki z rozdz. 4 istnieją | `ls -d /danaco-nexus/danaco-projects/danaco-nexus-1.0/{repositories/danaco-nexus-1.0/internal-repositories,worktrees,releases,environments/staging,environments/production,build,materials,docs/project}` — kod 0 |
 | Nexus nie ma repozytorium wewnętrznego | `test ! -e /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus && test -d /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus` — kod 0 |
 | Repozytoria wewnętrzne zgodne z eksportem | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/tools/sync-wewnetrzne/sync-wewnetrzne sprawdz` — kod 0 |
 | Odnośniki względne dokumentu wskazują istniejące pliki | dla każdego wyniku `rg -o '\]\(([^)#]+)' --replace '$1' dokumentacja/README.md` — `test -e dokumentacja/<odnośnik>` kod 0 |
