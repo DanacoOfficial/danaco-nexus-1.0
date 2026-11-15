@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Izolacja narzędzi agenta
 
 ## Cel
@@ -55,6 +56,20 @@ katalogu profilu, sieci).
 | transkrypcja (`tools/speech.py`) | środowisko `faster-whisper` | transkrypcja nagrania; katalog modelu widoczny w piaskownicy |
 | tłumaczenie dokumentów (`tools/tlumacz.py`, `tworczy/tlumaczenie.py`) | Claude Code CLI przez miejsce funkcji | silnik potrzebuje sieci i katalogu profilu; przy `NEXUS_NARZEDZIA_SIEC=0` tłumaczenie może nie działać |
 | programy serwera (`tools/programy.py`, `run_program`) | programy z katalogu programów serwera | wywołanie ma własną piaskownicę i nie jest owijane drugi raz; potwierdzić, że wynik jest taki jak przed zmianą domyślnej wartości |
+
+Wynik z 15.11.2026 (staging, wydanie `nr-27`, `NEXUS_NARZEDZIA_IZOLACJA=wlaczona`, sieć narzędzi wyłączona): proces
+przejściowy `systemd-run` na koncie `danaco-nexus-agent` z plikami środowiska stagingu wywołał `ToolContext.run_command`
+w katalogu roboczym przebiegu; kontrola `izolacja narzędzi` w `nexus-cli doctor` — „programy narzędzi działają
+w piaskownicy bwrap (/usr/bin/bwrap)”.
+
+| Program | Wynik 15.11.2026 |
+|---|---|
+| `ffmpeg`, `ffprobe` | przejście — nagranie 1 s wygenerowane, metadane odczytane (kod 0) |
+| `magick`, `unpaper` | przejście — obraz PGM 8 bit utworzony i oczyszczony (kod 0) |
+| `inkscape` | przejście — eksport SVG do PNG (kod 0) |
+| `soffice` | przejście — konwersja dokumentu tekstowego do PDF z profilem w katalogu roboczym (kod 0) |
+| `java` z Tika, Real-ESRGAN, `rembg`, `faster-whisper`, programy serwera | do potwierdzenia przy wydaniu na staging (wymagają plików wejściowych narzędzi i modeli) |
+| tłumaczenie dokumentów przez Code CLI | do potwierdzenia po przywróceniu prawa wykonania programu Code CLI etapu dla konta usługi |
 
 Wynik sprawdzenia (przejście albo przyczyna odmowy) zapisuje się w dzienniku wydania. Program, który w piaskownicy
 nie działa, wymaga decyzji: dopuszczenia dodatkowych ścieżek albo sieci dla tego narzędzia w kodzie. Ogólne
