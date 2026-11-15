@@ -1,8 +1,7 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { spawn } from 'node:child_process';
-import { resolve } from 'node:path';
 import { $, browser, expect } from '@wdio/globals';
-
-const application = resolve(import.meta.dirname, '../../src-tauri/target/release/nexus-mail-desktop');
+import { application } from '../application.js';
 
 describe('Launch of Nexus Mail desktop', () => {
   it('opens one window titled Nexus Mail', async () => {

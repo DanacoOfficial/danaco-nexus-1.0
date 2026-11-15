@@ -1,24 +1,16 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { resolve } from 'node:path';
 import { $, browser, expect } from '@wdio/globals';
+import { application } from '../application.js';
 
 /**
- * Registration from the desktop app (decisions 33 and 34, ADR-0108): "Utwórz konto Nexus" sends the person to the
- * registration page of Nexus Home, Home makes the account (its address is also the mailbox) and returns to the
- * sign-in request, and the app signs in to the new account without a second login.
- *
- * Needs the development stack (`tests/e2e/stack.sh up`): `NEXUS_E2E_HOME_URL` is the address of Nexus Home and
- * `NEXUS_E2E_ACCOUNT_DOMAIN` the domain of account addresses (`E2E_HOME_URL` and `E2E_ACCOUNT_DOMAIN` of `e2e.env`).
- * The system browser cannot be driven from here, so the spec takes the address the app would open (the call of the
- * opener plugin is recorded), makes the registration against Home as the page would, follows the sign-in request
- * to the address of return and hands that address to the running app as the system does. Without the variables the
- * spec is skipped.
+ * Registration from the app (ADR-0108) on `tests/e2e/stack.sh up` (`NEXUS_E2E_HOME_URL`, `NEXUS_E2E_ACCOUNT_DOMAIN`;
+ * skipped without them). The system browser cannot be driven, so the spec registers in Home as the page would and
+ * hands the return address to the running app.
  */
 const home = process.env['NEXUS_E2E_HOME_URL'];
 const domain = process.env['NEXUS_E2E_ACCOUNT_DOMAIN'];
-
-const application = resolve(import.meta.dirname, '../../src-tauri/target/release/nexus-mail-desktop');
 
 describe('Registration from the desktop app', function () {
   before(function () {
@@ -37,7 +29,9 @@ describe('Registration from the desktop app', function () {
     await browser.execute(() => {
       const internals = (
         window as unknown as {
-          __TAURI_INTERNALS__: { invoke: (command: string, args?: { url?: string }, options?: unknown) => Promise<unknown> };
+          __TAURI_INTERNALS__: {
+            invoke: (command: string, args?: { url?: string }, options?: unknown) => Promise<unknown>;
+          };
         }
       ).__TAURI_INTERNALS__;
       const original = internals.invoke.bind(internals);
@@ -54,7 +48,8 @@ describe('Registration from the desktop app', function () {
 
     await $('button=Utwórz konto Nexus').click();
     await browser.waitUntil(
-      async () => (await browser.execute(() => (window as unknown as { __opened: string[] }).__opened.length)) > 0,
+      async () =>
+        (await browser.execute(() => (window as unknown as { __opened: string[] }).__opened.length)) > 0,
       { timeout: 15_000 },
     );
     const url = new URL(
@@ -67,7 +62,9 @@ describe('Registration from the desktop app', function () {
   });
 
   it('signs in to the new account after the registration', async () => {
-    const opened = await browser.execute(() => (window as unknown as { __opened: string[] }).__opened[0] ?? '');
+    const opened = await browser.execute(
+      () => (window as unknown as { __opened: string[] }).__opened[0] ?? '',
+    );
     const next = new URL(opened).searchParams.get('next') ?? '';
     const name = `d${randomBytes(4).toString('hex')}`;
 
