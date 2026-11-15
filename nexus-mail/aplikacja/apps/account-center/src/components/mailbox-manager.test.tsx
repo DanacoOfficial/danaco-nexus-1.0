@@ -1,9 +1,11 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { localeFromAcceptLanguage } from '@nexus-mail/i18n';
 import { messages } from '../i18n/messages';
 import { MailboxManager } from './mailbox-manager';
+import { accessibilityViolations } from '../../../../tests/setup/accessibility';
 
 const t = messages('pl');
 const REGISTRATION = 'https://home.example.com/zaloz-konto';
@@ -74,6 +76,20 @@ describe('a person without a mailbox', () => {
 });
 
 describe('mailbox manager', () => {
+  it('has no axe violations (WCAG 2.2 AA) with and without a mailbox', async () => {
+    stubServer({ mailboxes: [EXISTING] });
+    const view = render(<MailboxManager name="Ewa" locale="pl" />);
+    await screen.findByText('old@nexus.mail.pl');
+    expect(await accessibilityViolations(view.container)).toEqual([]);
+    cleanup();
+    stubServer();
+    const empty = render(<MailboxManager name="Ewa" locale="en" />);
+    await waitFor(() => {
+      expect(empty.container.querySelector('a[href]')).toBeTruthy();
+    });
+    expect(await accessibilityViolations(empty.container)).toEqual([]);
+  }, 30_000);
+
   it('shows the mailbox with the space used, a link to mail and aliases, and offers no way to add a mailbox', async () => {
     stubServer({ mailboxes: [EXISTING] });
     render(<MailboxManager name="Ewa" locale="pl" />);
@@ -81,7 +97,9 @@ describe('mailbox manager', () => {
     // `formatSize` of the language; the size of the mailbox follows from the plan, so no quota is shown.
     expect(screen.getByText(/^2,0 GB zajęte$/)).toBeTruthy();
     expect(screen.queryByText(/\/ 16/)).toBeNull();
-    expect(screen.getByRole('link', { name: t.openMail }).getAttribute('href')).toBe('https://mail.example.com');
+    expect(screen.getByRole('link', { name: t.openMail }).getAttribute('href')).toBe(
+      'https://mail.example.com',
+    );
     // The name field of the removed new-mailbox form (ADR-0105); the group and domain forms have names of their own.
     expect(screen.queryByRole('textbox', { name: /^(Nazwa|Name)$/ })).toBeNull();
     fireEvent.change(screen.getAllByLabelText(t.newAlias)[0]!, { target: { value: 'biuro' } });

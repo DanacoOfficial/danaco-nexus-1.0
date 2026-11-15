@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Dokumentacja monorepo klientów
 
 ## Cel
@@ -27,6 +28,7 @@ Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 | Desktop (Tauri 2) | ADR-0005, `apps/desktop` |
 | Mobile (Expo) | ADR-0006, `apps/mobile` (scenariusze Maestro: `.maestro/`) |
 | Testy E2E | [testy-e2e.md](../../dokumentacja/testy-e2e.md), `tests/e2e` |
+| Dostępność (axe-core, WCAG 2.2 AA) | [ux.md](../../dokumentacja/ux.md) rozdz. 7; `tests/setup/accessibility.ts` (`accessibilityViolations`), testy „axe” w `pnpm test`: webmail (drzewo folderów, motyw, czytnik, reguły), Account Center (skrzynka), panel administratora (wszystkie sekcje), desktop (okno wydarzenia); kontrast sprawdzają testy tokenów `packages/design-system` |
 
 Polecenia: [README.md](../README.md) tego repozytorium.
 

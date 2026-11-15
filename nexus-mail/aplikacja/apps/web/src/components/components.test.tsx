@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 // @vitest-environment jsdom
 import type { Email } from '@nexus-mail/jmap-client';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -8,6 +9,7 @@ import { ReaderPane, type ReaderActions } from './reader-pane';
 import { Sidebar, type SidebarProps } from './sidebar';
 import { email, mailbox } from './test-support/fixtures';
 import { applyTheme, ThemeSwitcher } from '@nexus-mail/design-system/web';
+import { accessibilityViolations } from '../../../../tests/setup/accessibility';
 
 const themeLabels = (t: ReturnType<typeof messages>) => ({
   theme: t.theme,
@@ -25,38 +27,40 @@ afterEach(() => {
 
 const t = messages('pl');
 
+function sidebarProps(overrides: Partial<SidebarProps> = {}): SidebarProps {
+  return {
+    t,
+    module: 'mail',
+    onModule: vi.fn(),
+    available: ['mail', 'calendar', 'tasks', 'notes', 'settings'],
+    mailboxes: [
+      mailbox('b', null, 'Projekty'),
+      mailbox('f', null, 'Faktury', { parentId: 'b' }),
+      mailbox('a', null, 'Archiwalne'),
+      mailbox('t', 'trash', 'Kosz'),
+      mailbox('i', 'inbox', 'Odebrane', { unreadEmails: 3 }),
+      mailbox('d', 'drafts', 'Szkice', { totalEmails: 2 }),
+      mailbox('s', null, 'Snoozed'),
+      mailbox('n', null, 'Notes'),
+      mailbox('h', null, 'Ukryty', { isSubscribed: false }),
+    ],
+    current: 'i',
+    categories: [{ id: 'pilne', name: 'Pilne', color: 'red' }],
+    activeQuery: '',
+    onOpen: vi.fn(),
+    onCompose: vi.fn(),
+    onDrop: vi.fn(),
+    onCategory: vi.fn(),
+    onManageFolders: vi.fn(),
+    onNewFolder: vi.fn(),
+    onDropToModule: vi.fn(),
+    onDropCategory: vi.fn(),
+    ...overrides,
+  };
+}
+
 describe('sidebar', () => {
-  function props(overrides: Partial<SidebarProps> = {}): SidebarProps {
-    return {
-      t,
-      module: 'mail',
-      onModule: vi.fn(),
-      available: ['mail', 'calendar', 'tasks', 'notes', 'settings'],
-      mailboxes: [
-        mailbox('b', null, 'Projekty'),
-        mailbox('f', null, 'Faktury', { parentId: 'b' }),
-        mailbox('a', null, 'Archiwalne'),
-        mailbox('t', 'trash', 'Kosz'),
-        mailbox('i', 'inbox', 'Odebrane', { unreadEmails: 3 }),
-        mailbox('d', 'drafts', 'Szkice', { totalEmails: 2 }),
-        mailbox('s', null, 'Snoozed'),
-        mailbox('n', null, 'Notes'),
-        mailbox('h', null, 'Ukryty', { isSubscribed: false }),
-      ],
-      current: 'i',
-      categories: [{ id: 'pilne', name: 'Pilne', color: 'red' }],
-      activeQuery: '',
-      onOpen: vi.fn(),
-      onCompose: vi.fn(),
-      onDrop: vi.fn(),
-      onCategory: vi.fn(),
-      onManageFolders: vi.fn(),
-      onNewFolder: vi.fn(),
-      onDropToModule: vi.fn(),
-      onDropCategory: vi.fn(),
-      ...overrides,
-    };
-  }
+  const props = sidebarProps;
 
   const dropData = (types: string[], value: string) => ({ dataTransfer: { types, getData: () => value } });
 
@@ -516,4 +520,19 @@ describe('reader', () => {
     renderReader({ email: upcoming }, [upcoming]);
     expect(await screen.findByText(`${t.followDue} 2026-12-01`)).toBeTruthy();
   });
+});
+
+describe('accessibility (axe, WCAG 2.2 AA)', () => {
+  it('finds no violations in the folder tree, the theme switcher and the reader', async () => {
+    stubFetch();
+    const sidebar = render(<Sidebar {...sidebarProps()} />);
+    expect(await accessibilityViolations(sidebar.container)).toEqual([]);
+    cleanup();
+    const theme = render(<ThemeSwitcher labels={themeLabels(t)} />);
+    expect(await accessibilityViolations(theme.container)).toEqual([]);
+    cleanup();
+    const { view } = renderReader();
+    await screen.findByText('plik.pdf');
+    expect(await accessibilityViolations(view.container)).toEqual([]);
+  }, 30_000);
 });

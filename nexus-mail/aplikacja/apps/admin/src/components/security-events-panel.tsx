@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 'use client';
 
 import { Button, DataTable, Input, Select } from '@nexus-mail/design-system/web';
@@ -45,7 +46,7 @@ export function SecurityEvents({ client, t, onError }: Omit<PanelProps, 'organiz
       <p className="text-muted">{t.securityEventsNote}</p>
       {forbidden ? null : (
         <form
-          aria-label={t.auditFilters}
+          aria-label={t.securityEventsFilters}
           className="flex flex-wrap items-end gap-3"
           onSubmit={(event) => {
             event.preventDefault();

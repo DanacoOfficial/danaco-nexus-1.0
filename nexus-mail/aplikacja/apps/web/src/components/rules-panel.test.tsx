@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 // @vitest-environment jsdom
 import { decodeRules, emptyRule, encodeRules, type Rule } from '@nexus-mail/domain';
 import type { Mailbox } from '@nexus-mail/jmap-client';
@@ -5,6 +6,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { messages } from '../i18n/messages';
 import { blankAction, RULES_SCRIPT, RulesPanel, withDay } from './rules-panel';
+import { accessibilityViolations } from '../../../../tests/setup/accessibility';
 
 const t = messages('pl');
 afterEach(cleanup);
@@ -39,6 +41,20 @@ describe('rule editor helpers', () => {
 });
 
 describe('rules editor', () => {
+  it('has no axe violations (WCAG 2.2 AA) with an open rule', async () => {
+    const view = render(
+      <RulesPanel
+        t={t}
+        api={{ sieveScript: () => Promise.resolve(null), saveSieveScript: () => Promise.resolve() }}
+        folders={folders}
+        onClose={vi.fn()}
+      />,
+    );
+    await screen.findByText(t.noRules);
+    fireEvent.click(screen.getByRole('button', { name: t.addRule }));
+    expect(await accessibilityViolations(view.container)).toEqual([]);
+  }, 30_000);
+
   it('adds, edits and saves rules as the rules Sieve script', async () => {
     const saveSieveScript = vi.fn<(name: string, content: string) => Promise<void>>(() => Promise.resolve());
     const onClose = vi.fn();
