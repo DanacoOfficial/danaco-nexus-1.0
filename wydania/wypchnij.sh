@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Przesuwa wersję aplikacji o etap: magazyn wersji → przedsionek → produkcja.
 #
 #   wydania/wypchnij.sh <aplikacja> staging [znacznik]              — najnowsza albo wskazana wersja
@@ -176,8 +177,8 @@ sprawdz_e2e() {
   exit 1
 }
 
-# Jednostki systemd i serwer Caddy nie są częścią wersji: wdraża je platforma z repozytorium
-# głównego. Rozjazd zainstalowanych plików z repozytorium/platforma to ostrzeżenie przed promocją.
+# Jednostki systemd i serwer Caddy nie są częścią wersji: źródłem jest platforma repozytorium głównego,
+# na serwer trafiają przez repozytorium konfiguracji serwera i danaco-config-deploy. Rozjazd to ostrzeżenie.
 porownaj_platforme() {
   [ "${SPRAWDZ_PLATFORME:-0}" = 1 ] || return 0
   local platforma="$REPOZYTORIUM_GLOWNE/platforma" katalog wynik rozne plik nazwa
@@ -193,7 +194,7 @@ porownaj_platforme() {
     rozne="$(printf '%s\n' "$wynik" | sed -n 's/^\(RÓŻNICA\|BRAK\|Błąd:\) *//p' | paste -sd' ' -)"
     mow "UWAGA: jednostki systemd w $katalog różnią się od repozytorium/platforma/jednostki: $rozne — szczegóły: $DZIENNIK_PROMOCJI"
   fi
-  katalog="${WYDANIA_CADDY_WITRYNY:-/etc/caddy/witryny}"
+  katalog="${WYDANIA_CADDY_WITRYNY:-/danaco-nexus/danaco-config/danaco-server-config/services/caddy/nexus/sites}"
   rozne=()
   for plik in "$platforma"/caddy/*.caddy; do
     [ -f "$plik" ] || continue
