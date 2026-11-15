@@ -1,14 +1,14 @@
 [Unit]
 Description=Danaco Nexus — PostgreSQL 18 (klaster projektu, gniazdo dane/run, port 5433)
 Documentation=file://@NEXUS_KOD@/README.md
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 After=network.target
 RequiresMountsFor=@NEXUS_MONTOWANIE@
 PartOf=danaco-nexus.target
 
 [Service]
 Type=notify
-# Przy rywalizacji o procesor bazy przed zadaniami agenta (worker: 50) — Z51.
+# Przy rywalizacji o procesor bazy przed zadaniami agenta (worker: 50).
 CPUWeight=200
 User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@
@@ -39,8 +39,8 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=@PRODUCTION_DANE@/postgres @PRODUCTION_DANE@/run
-@?GNIAZDA_WSPOLNE@# Drugi katalog gniazd (zadanie „oddzielenie stagingu od production”): staging na własnym koncie sięga bazy przez grupę gniazd, bez dostępu
-@?GNIAZDA_WSPOLNE@# do katalogu danych produkcji. Katalog zakłada tmpfiles.d (0750 danaco-nexus:danaco-nexus-sockets).
+# Drugi katalog gniazd (oddzielenie stagingu od produkcji): staging na własnym koncie sięga bazy przez grupę gniazd, bez dostępu
+# do katalogu danych produkcji. Katalog zakłada tmpfiles.d danaco-nexus-1.0-sockets.conf (0750 danaco-nexus:danaco-nx-sock-users-access, ACL grupy danaco-nexus dla usług etapu B).
 @?GNIAZDA_WSPOLNE@# „-”: bez tego katalogu baza produkcji wstaje dalej (PostgreSQL ostrzega o braku drugiego gniazda),
 @?GNIAZDA_WSPOLNE@# zamiast paść na przestrzeni nazw (226/NAMESPACE) — bez gniazda traci dostęp tylko staging.
 @?GNIAZDA_WSPOLNE@ReadWritePaths=-@GNIAZDA_WSPOLNE@

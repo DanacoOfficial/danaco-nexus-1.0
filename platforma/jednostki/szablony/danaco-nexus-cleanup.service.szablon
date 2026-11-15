@@ -1,7 +1,7 @@
 [Unit]
 Description=Danaco Nexus — proces porządków (stare zdarzenia przebiegów, katalogi robocze, osierocone pliki)
 Documentation=file://@NEXUS_KOD@/dokumentacja/eksploatacja/SKALOWANIE.md
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 After=network-online.target danaco-nexus-postgres.service
 Wants=network-online.target
 Requires=danaco-nexus-postgres.service

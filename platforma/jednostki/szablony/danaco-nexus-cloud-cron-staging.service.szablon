@@ -1,6 +1,6 @@
 [Unit]
 Description=Danaco Nexus — zadania w tle chmury staging (cron.php)
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 After=danaco-nexus-cloud-staging.service
 Requires=danaco-nexus-postgres.service
 

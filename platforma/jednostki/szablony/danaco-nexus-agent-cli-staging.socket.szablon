@@ -1,0 +1,14 @@
+[Unit]
+Description=Danaco Nexus — gniazdo strumienia agenta etapu staging (launcher --profile nexus/agent, brama API)
+
+[Socket]
+ListenStream=/run/danaco-nexus-agent-cli/staging.socket
+SocketUser=danaco-nexus-agent
+SocketGroup=danaco-nexus-agent
+SocketMode=0660
+DirectoryMode=0755
+Accept=yes
+MaxConnections=64
+
+[Install]
+WantedBy=sockets.target

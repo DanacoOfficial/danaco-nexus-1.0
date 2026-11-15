@@ -1,7 +1,7 @@
 [Unit]
-Description=Danaco Nexus — proces media przedsionka (test.danaco-nexus.pl)
+Description=Danaco Nexus — proces media etapu staging (test.danaco-nexus.pl)
 Documentation=file://@NEXUS_KOD@/dokumentacja/eksploatacja/SKALOWANIE.md
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 After=network-online.target danaco-nexus-postgres.service @STAGING_VALKEY@
 Wants=network-online.target @STAGING_VALKEY@
 Requires=danaco-nexus-postgres.service
@@ -13,14 +13,14 @@ Type=simple
 User=@STAGING_ETAP_B_UZYTKOWNIK@
 Group=@STAGING_ETAP_B_GRUPA@
 UMask=0007
-# Kod z wydania stojącego w przedsionku — tak samo jak usługa API przedsionka.
+# Kod z wydania przypiętego do etapu staging — tak samo jak usługa API etapu staging.
 WorkingDirectory=@STAGING_KOD@/backend
 EnvironmentFile=@STAGING_ENV_WSPOLNE@
 EnvironmentFile=@STAGING_ENV_ETAPU@
 Environment=HOME=@STAGING_DANE@
 Environment=PYTHONUNBUFFERED=1
 Environment=NEXUS_METRYKI_PORT=8972
-# Przedsionek sprawdza wydanie, nie dźwiga ruchu — dwa zadania naraz wystarczą.
+# Staging sprawdza wydanie, nie dźwiga ruchu — dwa zadania naraz wystarczą.
 Environment=NEXUS_MEDIA_WSPOLBIEZNOSC=2
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 ExecStart=@STAGING_VENV@/bin/python -m nexus.proces_media
@@ -44,7 +44,7 @@ LockPersonality=true
 SystemCallArchitectures=native
 SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
-# Zasoby jak w danaco-nexus-worker-staging: przedsionek nie może odebrać pamięci produkcji.
+# Zasoby jak w danaco-nexus-worker-staging: staging nie może odebrać pamięci produkcji.
 MemoryHigh=8%
 MemoryMax=12%
 MemorySwapMax=0

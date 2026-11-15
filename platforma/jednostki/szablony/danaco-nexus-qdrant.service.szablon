@@ -1,14 +1,14 @@
 [Unit]
 Description=Danaco Nexus — Qdrant (baza wiedzy, 127.0.0.1:6335)
 Documentation=file://@NEXUS_KOD@/README.md
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 After=network.target
 RequiresMountsFor=@NEXUS_MONTOWANIE@
 PartOf=danaco-nexus.target
 
 [Service]
 Type=simple
-# Przy rywalizacji o procesor bazy przed zadaniami agenta (worker: 50) — Z51.
+# Przy rywalizacji o procesor bazy przed zadaniami agenta (worker: 50).
 CPUWeight=200
 User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@

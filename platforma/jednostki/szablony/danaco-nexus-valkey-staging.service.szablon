@@ -1,7 +1,7 @@
 [Unit]
 Description=Danaco Nexus — Valkey staging (osobna instancja na koncie stagingu, gniazdo staging/data/run)
 Documentation=file://@PLATFORMA@/kontrole/STAGING-SEPARATION.md
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 After=network.target
 RequiresMountsFor=@NEXUS_MONTOWANIE@
 PartOf=danaco-nexus.target
@@ -18,7 +18,7 @@ UMask=0077
 # Valkey i zmiany jej konfiguracji. Osobna instancja nie rusza produkcji i ma własny limit pamięci.
 # Dane (zdarzenia zadań, pamięć podręczna) są odtwarzalne — bez zapisu na dysk.
 ExecStart=@PROGRAMY_VALKEY@/bin/valkey-server --port 0 --unixsocket @STAGING_DANE@/run/valkey.sock \
-    --unixsocketperm 700 --dir @STAGING_DANE@/valkey --supervised systemd --databases 1 \
+    --unixsocketperm 770 --dir /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/valkey --supervised systemd --databases 1 \
     --save "" --appendonly no --maxmemory 128mb --maxmemory-policy volatile-lru
 Restart=on-failure
 RestartSec=5
@@ -31,5 +31,5 @@ ProtectHome=true
 ReadWritePaths=@STAGING_DANE@/valkey @STAGING_DANE@/run
 
 [Install]
-# Włączana przy zadaniu „oddzielenie stagingu od production” — wtedy startuje razem z stagingiem.
+# Włączana przy oddzielaniu stagingu od produkcji — wtedy startuje razem z stagingiem.
 WantedBy=danaco-nexus-staging.service

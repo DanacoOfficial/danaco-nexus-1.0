@@ -1,7 +1,7 @@
 [Unit]
 Description=Danaco Nexus — API i interfejs WWW (127.0.0.1:8930)
 Documentation=file://@NEXUS_KOD@/README.md
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 After=network.target danaco-nexus-postgres.service danaco-nexus-valkey.service
 Wants=danaco-nexus-valkey.service
 Requires=danaco-nexus-postgres.service
@@ -22,7 +22,6 @@ Environment=HOME=@PRODUCTION_DANE@
 # Terminal modułu Kod zakłada zakres `systemd-run --user`: potrzebuje menedżera sesji konta (linger).
 Environment=XDG_RUNTIME_DIR=/run/user/@NEXUS_ETAP_B_UID@
 Environment=PYTHONUNBUFFERED=1
-Environment=NEXUS_METRYKI_PORT=8960
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 ExecStart=@PRODUCTION_VENV@/bin/python -m uvicorn nexus.api.app:app --host 127.0.0.1 --port 8930     --proxy-headers --forwarded-allow-ips 127.0.0.1 --timeout-keep-alive 75 --no-server-header
 Restart=always
@@ -34,9 +33,9 @@ ProtectSystem=strict
 # tmpfs daje to samo zakrycie, a jeden katalog konta wraca przez BindReadOnlyPaths (gniazda działają tylko do odczytu).
 ProtectHome=tmpfs
 BindReadOnlyPaths=-/run/user/@NEXUS_ETAP_B_UID@
-# Utwardzenie (Z51). Bez ProtectKernelTunables=, ProtectKernelLogs=, ProtectHostname= i RestrictNamespaces=:
-# terminal modułu Kod uruchamia polecenia w piaskownicy bwrap, która montuje własny /proc w nowych
-# przestrzeniach nazw, a trzy pierwsze zakrywają części /proc (próba Z51: „Can't mount proc … Operation
+# Utwardzenie zgodne z piaskownicą bwrap. Bez ProtectKernelTunables=, ProtectKernelLogs=, ProtectHostname= i RestrictNamespaces=:
+# terminal modułu Kod uruchamia polecenia w sandboxie bwrap, który montuje własny /proc w nowych
+# przestrzeniach nazw, a trzy pierwsze zakrywają części /proc (próba utwardzenia: „Can't mount proc … Operation
 # not permitted”). Zestaw poniżej sprawdzony z bwrap, Pythonem, ffmpeg, Chrome, strace i Node.
 CapabilityBoundingSet=
 PrivateDevices=true
@@ -51,7 +50,7 @@ LockPersonality=true
 SystemCallArchitectures=native
 SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
-# Zasoby (Z51): samo API zajmuje do ok. 1,8 GB, ale w tej jednostce działają też polecenia terminala
+# Limity pamięci: samo API zajmuje do ok. 1,8 GB, ale w tej jednostce działają też polecenia terminala
 # modułu Kod (npm, budowanie, skrypty) — stąd więcej niż 4 GB z planu. OOMPolicy=continue: polecenie
 # ponad limit ginie samo (jądro wybiera największy proces), a API i strumienie innych sesji zostają.
 MemoryHigh=6G

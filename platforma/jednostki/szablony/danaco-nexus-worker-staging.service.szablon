@@ -1,7 +1,7 @@
 [Unit]
 Description=Danaco Nexus — proces roboczy staging (test.danaco-nexus.pl)
 Documentation=file://@NEXUS_KOD@/deploy/wydania/README.md
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service @STAGING_VALKEY@
 Wants=network-online.target danaco-nexus-qdrant.service danaco-nexus-languagetool.service @STAGING_VALKEY@
 Requires=danaco-nexus-postgres.service
@@ -19,7 +19,6 @@ EnvironmentFile=@STAGING_ENV_WSPOLNE@
 EnvironmentFile=@STAGING_ENV_ETAPU@
 Environment=HOME=@STAGING_DANE@
 Environment=PYTHONUNBUFFERED=1
-Environment=NEXUS_METRYKI_PORT=8971
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 # Staging sprawdza wydanie, nie dźwiga ruchu — jedno zadanie naraz wystarczy.
 Environment=NEXUS_WORKER_CONCURRENCY=1
@@ -32,7 +31,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-# Utwardzenie jak w danaco-nexus-worker (Z51; opis wyłączeń tam). Zasoby mniejsze: jedno zadanie
+# Utwardzenie jak w danaco-nexus-worker (utwardzenie zgodne z piaskownicą bwrap i limity pamięci; opis wyłączeń tam). Zasoby mniejsze: jedno zadanie
 # naraz, a staging nie może odebrać pamięci produkcji (125 GB → ok. 15/20 GB).
 CapabilityBoundingSet=
 PrivateDevices=true

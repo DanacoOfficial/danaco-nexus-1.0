@@ -1,7 +1,7 @@
 [Unit]
 Description=Danaco Nexus — chmura osobista Nextcloud (FrankenPHP, 127.0.0.1:8940)
 Documentation=file://@NEXUS_KOD@/README.md
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 After=network.target danaco-nexus-postgres.service
 Requires=danaco-nexus-postgres.service
 RequiresMountsFor=@NEXUS_MONTOWANIE@
@@ -25,7 +25,7 @@ Restart=always
 RestartSec=5
 LimitNOFILE=65536
 # Publiczna chmura: memory_limit PHP to 1 GB na żądanie, a wątków FrankenPHP jest tyle co rdzeni —
-# bez granicy kilka ciężkich żądań naraz zabrałoby pamięć bazom, API i serwerowi Caddy.
+# bez granicy kilka ciężkich żądań naraz zabrałoby pamięć bazom, API i Caddy.
 MemoryHigh=3G
 MemoryMax=4G
 TasksMax=1024

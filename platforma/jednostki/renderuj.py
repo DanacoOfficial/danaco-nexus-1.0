@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Renderuje jednostki systemd Danaco Nexus z szablonów i pliku wartości serwera.
 
 Szablony leżą w platforma/jednostki/szablony/<jednostka>.szablon, wartości serwera
-w platforma/kontrole/wartosci-<serwer>.env. Gotowe jednostki kopiuje do /etc/systemd/system
-deploy/instalacja.sh — repozytorium nie trzyma wyrenderowanych jednostek.
+w platforma/kontrole/wartosci-<serwer>.env. Gotowe jednostki trafiają do repozytorium konfiguracji serwera
+(danaco-server-config/systemd/nexus/danaco-nexus), skąd na serwer kopiuje je danaco-config-deploy;
+repozytorium Nexusa nie trzyma wyrenderowanych jednostek.
 
 Składnia szablonu:
   @NAZWA@    wartość z pliku; pusta to błąd, bo systemd czyta `User=` czy `ReadWritePaths=`
@@ -31,6 +33,8 @@ from pathlib import Path
 KATALOG = Path(__file__).resolve().parent
 SZABLONY = KATALOG / "szablony"
 ROZSZERZENIE = ".szablon"
+# Pierwszy wiersz każdego pliku repozytorium konfiguracji serwera wskazuje jego źródło (konwencja danaco-config).
+KATALOG_KONFIGURACJI = "danaco-server-config/systemd/nexus/danaco-nexus"
 
 ZMIENNA = r"[A-Z][A-Z0-9_]*"
 ZNACZNIK = re.compile(rf"@(\??)({ZMIENNA})@")
@@ -110,7 +114,10 @@ def renderuj(szablon: str, wartosci: Mapping[str, str], nazwa: str = "szablon") 
 
 
 def naglowek(szablon: str, plik_wartosci: str) -> str:
+    nazwa = szablon.removesuffix(ROZSZERZENIE)
     return (
+        f"# Wygenerowane z danaco-config: {KATALOG_KONFIGURACJI}/{nazwa} — wdraża danaco-config-deploy (kopia); "
+        "nie edytować na serwerze, zmiana w repozytorium.\n"
         f"# Wygenerowano z szablonu platforma/jednostki/szablony/{szablon} i wartości {plik_wartosci}\n"
         "# (platforma/jednostki/renderuj.py). Nie edytuj tutaj — zmień szablon i wyrenderuj ponownie.\n"
     )

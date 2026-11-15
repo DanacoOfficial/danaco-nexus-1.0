@@ -1,7 +1,7 @@
 [Unit]
 Description=Danaco Nexus — proces roboczy (agent Claude Code CLI + narzędzia MCP)
 Documentation=file://@NEXUS_KOD@/README.md
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 After=network-online.target danaco-nexus-postgres.service danaco-nexus-qdrant.service danaco-nexus-valkey.service
 Wants=network-online.target danaco-nexus-qdrant.service danaco-nexus-languagetool.service danaco-nexus-valkey.service
 Requires=danaco-nexus-postgres.service
@@ -15,13 +15,12 @@ Group=@NEXUS_ETAP_B_GRUPA@
 UMask=0007
 # Kod bierze się z wydania wskazanego przez `wydania/produkcja`, tak samo jak w usłudze API.
 # Inaczej proces roboczy — czyli sam agent — chodziłby na stanie roboczym repozytorium:
-# na kodzie, który nie przeszedł kontroli, i którego nie cofa `cofnij.sh`.
+# na kodzie, który nie przeszedł kontroli wydania, i którego nie cofa `cofnij.sh`.
 WorkingDirectory=@PRODUCTION_KOD@/backend
 EnvironmentFile=@PRODUCTION_ENV_WSPOLNE@
 EnvironmentFile=@PRODUCTION_ENV_ETAPU@
 Environment=HOME=@PRODUCTION_DANE@
 Environment=PYTHONUNBUFFERED=1
-Environment=NEXUS_METRYKI_PORT=8961
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 ExecStart=@PRODUCTION_VENV@/bin/python -m nexus.worker
 # Bieżące zadania są dokańczane po SIGTERM; CLI i narzędzia działają w grupach procesów.
@@ -33,7 +32,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-# Utwardzenie (Z51) — ten sam zestaw co w danaco-nexus-api i z tego samego powodu bez
+# Utwardzenie zgodne z piaskownicą bwrap — ten sam zestaw co w danaco-nexus-api i z tego samego powodu bez
 # ProtectKernelTunables=, ProtectKernelLogs=, ProtectHostname= i RestrictNamespaces= (piaskownica bwrap
 # agenta montuje własny /proc w nowych przestrzeniach nazw). @debug zostaje: strace i gdb w zadaniach.
 CapabilityBoundingSet=
@@ -48,7 +47,7 @@ LockPersonality=true
 SystemCallArchitectures=native
 SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
-# Zasoby (Z51): zadanie agenta z ciężkim programem nie może zabrać pamięci bazie ani API. Po przekroczeniu
+# Limity pamięci: zadanie agenta z ciężkim programem nie może zabrać pamięci bazie ani API. Po przekroczeniu
 # MemoryMax jądro zabija największy proces w tej jednostce (zwykle program zadania), a OOMPolicy=continue
 # zostawia proces roboczy i pozostałe zadania. Bez wymiany: program ponad limit ma zginąć, nie mielić dysku.
 # Procenty pamięci serwera (ns341156: 125 GB → ok. 40/50 GB); bazy mają CPUWeight=200.

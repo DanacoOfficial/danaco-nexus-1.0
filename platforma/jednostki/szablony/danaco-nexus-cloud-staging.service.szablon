@@ -1,7 +1,7 @@
 [Unit]
 Description=Danaco Nexus — chmura staging Nextcloud (FrankenPHP, 127.0.0.1:@STAGING_CHMURA_PORT@)
 Documentation=file://@NEXUS_KOD@/deploy/chmura/README.md
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 After=network.target danaco-nexus-postgres.service
 Requires=danaco-nexus-postgres.service
 RequiresMountsFor=@NEXUS_MONTOWANIE@

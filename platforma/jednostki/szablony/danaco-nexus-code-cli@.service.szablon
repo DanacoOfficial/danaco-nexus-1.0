@@ -1,7 +1,7 @@
 [Unit]
 Description=Danaco Nexus — broker Code CLI, jedno połączenie (launcher --profile nexus/*)
 Documentation=file://@PRODUCTION_KOD@/backend/nexus/code_cli_broker.py
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 
 [Service]
 User=@NEXUS_ETAP_B_UZYTKOWNIK@

@@ -1,0 +1,11 @@
+[Unit]
+Description=Nexus One — odświeżenie listy zagrożeń etapu %i (ADR-0044)
+Requires=danaco-nexus-one@%i.service
+After=danaco-nexus-one@%i.service
+
+[Service]
+# Plik sekretów etapu ma w /etc/danaco nazwę staging.env albo production.env (migracja 02), a stack.sh wydania Nexus One
+# czyta <etap>.env z dawną nazwą etapu; dowiązanie w /run (tmpfs, 0700 root) podaje ten sam plik pod nazwą oczekiwaną przez
+# wydanie. Do usunięcia razem z dawnymi nazwami etapów w stack.sh (nowe wydanie Nexus One).
+Type=oneshot
+ExecStart=/usr/bin/bash -c 'case "$$1" in production) e=production a=produkcja ;; staging) e=staging a=przedsionek ;; *) echo "instance $$1: production|staging" >&2; exit 2 ;; esac; d=/run/danaco-nexus-one-secrets/$$1; install -d -m 0700 "$$d" && ln -sfn "/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/$$e.env" "$$d/$$a.env" && NEXUS_ONE_SECRETS_DIR="$$d" exec /usr/bin/bash "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/$$e/nexus-one/current/infrastruktura/deploy/stos/stack.sh" "$$a" threats' nexus-one %i

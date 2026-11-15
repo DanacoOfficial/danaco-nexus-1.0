@@ -1,0 +1,20 @@
+[Unit]
+Description=Danaco Nexus — agregaty dziennika dostępu dla pomiaru SEO (bez adresów IP)
+Documentation=file:///danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus/deploy/seo/README.md
+
+[Service]
+Type=oneshot
+# Dziennik Caddy czyta wyłącznie konto caddy (prawa 600); wyniki są agregatami bez IP.
+# Skrypt z kopii roota (instalacja: deploy/seo/README.md), nie z drzewa roboczego repozytorium:
+# usługa czytająca adresy IP nie może wykonywać kodu, który zmienia każda sesja pracy w repozytorium.
+User=caddy
+Group=caddy
+ExecStart=/usr/bin/python3 /usr/local/sbin/danaco-nexus-seo-aggregates \
+    --log /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/production/caddy/danaco-nexus.access.log \
+    --output-dir /var/lib/danaco-nexus-seo/dziennik --dns
+StateDirectory=danaco-nexus-seo
+StateDirectoryMode=0755
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+NoNewPrivileges=true

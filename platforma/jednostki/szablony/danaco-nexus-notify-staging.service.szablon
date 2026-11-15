@@ -1,7 +1,7 @@
 [Unit]
-Description=Danaco Nexus — proces powiadomień przedsionka (test.danaco-nexus.pl)
+Description=Danaco Nexus — proces powiadomień etapu staging (test.danaco-nexus.pl)
 Documentation=file://@NEXUS_KOD@/dokumentacja/eksploatacja/SKALOWANIE.md
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 After=network-online.target danaco-nexus-postgres.service @STAGING_VALKEY@
 Wants=network-online.target @STAGING_VALKEY@
 Requires=danaco-nexus-postgres.service

@@ -6,7 +6,7 @@ Kontrole stanu serwera po rozruchu, powiadomienia o awariach jednostek, rotacja 
 
 ## Kto korzysta
 
-Konto `danaco-official` (uruchamianie kontroli, instalacja), instalacja `nexus/deploy/instalacja.sh`, jednostki `danaco-nexus-kontrola` i `danaco-powiadom@`.
+Konto `danaco-official` (uruchamianie kontroli, instalacja), instalacja `nexus/deploy/instalacja.sh`, jednostki `danaco-nexus-monitor` i `danaco-powiadom@`.
 
 ## Wykaz
 

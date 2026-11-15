@@ -42,7 +42,7 @@ przebieg() {
 	done
 	# Timery kontroli cyklicznej i poczty są obowiązkowe: brak jednostki to brak alarmów o awariach
 	# (doctor --cykliczny), odnowienia certyfikatu poczty i sprzątania jej dzienników, a nie stan dopuszczalny.
-	for timer in danaco-nexus-kontrola.timer danaco-mail-cert.timer danaco-mail-logs-cleanup.timer; do
+	for timer in danaco-nexus-monitor.timer danaco-mail-cert.timer danaco-mail-logs-cleanup.timer; do
 		aktywna "$timer"
 	done
 	local nieudane
