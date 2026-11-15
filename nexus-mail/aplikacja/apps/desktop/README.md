@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus Mail — aplikacja desktopowa
 
 ## Cel
@@ -144,7 +145,11 @@ Testy E2E (`e2e/`, WebdriverIO przez `tauri-driver`): `launch.e2e.ts` sprawdza o
 instancję przy `mailto:`; `mailbox.e2e.ts`, `nowe-funkcje.e2e.ts` i `poczta-desktop.e2e.ts` (skróty i ich pomoc, tożsamości,
 szablony, kontakty, notatki, widoki kalendarza i zadań, zadania asystenta) wymagają stosu deweloperskiego i tokenów w
 `NEXUS_E2E_TOKENS` (wpisują je do pęku kluczy przed startem). Uruchomienie: `pnpm run test:e2e` po `pnpm run build:e2e` (budowa z uprawnieniami stosu deweloperskiego z `src-tauri/tauri.dev.conf.json`; wydanie ich nie ma), na maszynie z
-`WebKitWebDriver` i `tauri-driver`, bez ekranu pod `xvfb-run`.
+`WebKitWebDriver` i `tauri-driver`, bez ekranu pod `xvfb-run`. Zmienne przebiegu: `NEXUS_E2E_APPLICATION` (ścieżka
+binarki, gdy `CARGO_TARGET_DIR` wskazuje inny katalog niż `src-tauri/target`), `NEXUS_E2E_DRIVER_PORT` (port mostu,
+domyślnie 4444; sterownik natywny dostaje następny), `TAURI_DRIVER` (ścieżka mostu; domyślnie `~/.cargo/bin/tauri-driver`,
+a bez niego `tauri-driver` z `PATH`), osobne `XDG_DATA_HOME` dla każdego przebiegu. Przykład:
+`NEXUS_E2E_APPLICATION=$CARGO_TARGET_DIR/release/nexus-mail-desktop NEXUS_E2E_DRIVER_PORT=24561 XDG_DATA_HOME=$(mktemp -d) xvfb-run -a pnpm run test:e2e`.
 
 ## Sprzątanie
 
