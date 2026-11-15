@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/search/search.cc b/chrome/browser/search/search.cc
-index 621d90a7410a4be975d3a8ff936f495b310670cf..11da46115696f5e387ffba40be0ec017c25afec7 100644
+index a9fdb0a96fe37bedbc0ae3121c4bf8f03b0b8af3..8ead86249d7c7170685c7e6169749c77323520d2 100644
 --- a/chrome/browser/search/search.cc
 +++ b/chrome/browser/search/search.cc
-@@ -191,6 +191,11 @@ struct NewTabURLDetails {
+@@ -196,6 +196,11 @@ struct NewTabURLDetails {
        }
      }
  #else
@@ -31,7 +31,7 @@ index 0ce9c1210619b1cc1a6fca001c978ebf50519435..47acfa59aa237e3a77c8b81ee3748775
  }
  
 diff --git a/chrome/browser/ui/startup/url_util.cc b/chrome/browser/ui/startup/url_util.cc
-index 2dd42fefa3899a4d32d50693a0536d834a61cee2..a0ad233011f47c4856964487f46b876458b7ee23 100644
+index 910f1e7a7c37eebb3c419ec7f1e4d1277a19c6b5..8bd57df72bb013b8e3d51daa1ab0341875c084be 100644
 --- a/chrome/browser/ui/startup/url_util.cc
 +++ b/chrome/browser/ui/startup/url_util.cc
 @@ -10,6 +10,7 @@
@@ -68,7 +68,7 @@ index 2dd42fefa3899a4d32d50693a0536d834a61cee2..a0ad233011f47c4856964487f46b8764
  }  // namespace
  
  bool ValidateLaunchUrlWebSafe(const GURL& url) {
-@@ -83,7 +103,7 @@ bool ValidateLaunchUrlWebUnsafe(const GURL& url) {
+@@ -86,7 +106,7 @@ bool ValidateLaunchUrlWebUnsafe(const GURL& url) {
    return policy->IsWebSafeScheme(url.GetScheme()) ||
           url.SchemeIs(url::kFileScheme) || url_scheme_is_chrome ||
           url_scheme_is_content || url_points_to_an_approved_settings_page ||
@@ -78,10 +78,10 @@ index 2dd42fefa3899a4d32d50693a0536d834a61cee2..a0ad233011f47c4856964487f46b8764
  
  }  // namespace startup
 diff --git a/chrome/browser/ui/startup/url_util_unittest.cc b/chrome/browser/ui/startup/url_util_unittest.cc
-index a403d4207a6dd0c41ba4f4d13915fd663858d600..e15eae2189c923bed6877d19b0c559df6a1597d9 100644
+index 98b90a3466131a351db5a90d870175a09be34091..7aa7003022745147664bb01158daf2d35b28d7f4 100644
 --- a/chrome/browser/ui/startup/url_util_unittest.cc
 +++ b/chrome/browser/ui/startup/url_util_unittest.cc
-@@ -52,6 +52,36 @@ TEST(UrlUtilTest, ValidateLaunchUrlWebUnsafe) {
+@@ -58,6 +58,36 @@ TEST(UrlUtilTest, ValidateLaunchUrlWebUnsafe) {
  #endif
  }
  

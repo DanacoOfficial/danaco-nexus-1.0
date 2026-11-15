@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 033f22b4146513c92f89eaa26bffc0366d7c9f19..999c2ab76aa634663b393464fd078b97990a9fe3 100644
+index 1defcfa514d5b100c35165f02ce91df492fa351e..855759c705c98a3fd16e9c5af04a01763303500d 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -413,6 +413,13 @@
+@@ -420,6 +420,13 @@
  #include "net/ssl/client_cert_store.h"
  #include "net/ssl/ssl_cert_request_info.h"
  #include "net/ssl/ssl_private_key.h"
@@ -16,7 +16,7 @@ index 033f22b4146513c92f89eaa26bffc0366d7c9f19..999c2ab76aa634663b393464fd078b97
  #include "pdf/buildflags.h"
  #include "printing/buildflags/buildflags.h"
  #include "sandbox/policy/features.h"
-@@ -5667,6 +5674,19 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
+@@ -5729,6 +5736,19 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
  void ChromeContentBrowserClient::CreateThrottlesForNavigation(
      content::NavigationThrottleRegistry& registry) {
    CreateAndAddChromeThrottlesForNavigation(registry);
@@ -37,10 +37,10 @@ index 033f22b4146513c92f89eaa26bffc0366d7c9f19..999c2ab76aa634663b393464fd078b97
  
  void ChromeContentBrowserClient::CreateThrottlesForCommitWithoutUrlLoader(
 diff --git a/chrome/common/chrome_paths.cc b/chrome/common/chrome_paths.cc
-index 56ff14c59c12ac006dbb6a68fe2d430dee6eafd7..91c29b7da0b526702e43ab207d8c9657f835134c 100644
+index 32d01c008e1341eb8142cd80e1c91afe7928ed42..dafa0939ebe013e54b55a3dceb45473cdae147b5 100644
 --- a/chrome/common/chrome_paths.cc
 +++ b/chrome/common/chrome_paths.cc
-@@ -470,7 +470,7 @@ bool PathProvider(int key, base::FilePath* result) {
+@@ -471,7 +471,7 @@ bool PathProvider(int key, base::FilePath* result) {
            "/etc/opt/chrome_for_testing/native-messaging-hosts"));
  #else
        cur = base::FilePath(
@@ -65,10 +65,10 @@ index 7c15eeaa4f875c87b09783065020a55e4f438de3..438e758aa8d72b46a4bc0c0398488340
  #endif  // BUILDFLAG(IS_POSIX) && !BUILDFLAG(IS_MAC)
  
 diff --git a/components/policy/tools/generate_policy_source.py b/components/policy/tools/generate_policy_source.py
-index 040c3e2a6d5c723f5d4e214a8a77c5906ceeb2f8..b743e7b4b2b27b92a1ae7f9fb7a28b9c0f2f5021 100755
+index 0f77424e42703ed966c82c246078435503f073b2..35452b318ff6a930fe31f26a48772f09d5d04114 100755
 --- a/components/policy/tools/generate_policy_source.py
 +++ b/components/policy/tools/generate_policy_source.py
-@@ -28,7 +28,9 @@ from xml.sax.saxutils import escape as xml_escape
+@@ -27,7 +27,9 @@ from xml.sax.saxutils import escape as xml_escape
  
  CHROME_POLICY_KEY = 'SOFTWARE\\\\Policies\\\\Google\\\\Chrome'
  CHROME_FOR_TESTING_POLICY_KEY = CHROME_POLICY_KEY + ' for Testing'
@@ -77,5 +77,5 @@ index 040c3e2a6d5c723f5d4e214a8a77c5906ceeb2f8..b743e7b4b2b27b92a1ae7f9fb7a28b9c
 +# key shared with every other Chromium build (ADR-0075).
 +CHROMIUM_POLICY_KEY = 'SOFTWARE\\\\Policies\\\\Danaco\\\\NexusOne'
  PLATFORM_STRINGS = {
-     'chrome_frame': ['win'],
-     'chrome_os': ['chrome_os'],
+   'chrome_frame': ['win'],
+   'chrome_os': ['chrome_os'],

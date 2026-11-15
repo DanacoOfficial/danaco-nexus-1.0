@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/startup/first_run_service.cc b/chrome/browser/ui/startup/first_run_service.cc
-index e1f1e2b02014c157f7a1f8cd504cb358979dc892..6709b89a6682ba329e21d2249ecce1f615cdb60f 100644
+index 7e1709c6744f68a4e7aa92556a5a51c85e72c952..0985a8922b2cbe9cd8eb4dbe3d4e795f78f39858 100644
 --- a/chrome/browser/ui/startup/first_run_service.cc
 +++ b/chrome/browser/ui/startup/first_run_service.cc
-@@ -33,7 +33,7 @@
+@@ -32,7 +32,7 @@
  #include "content/public/browser/browser_context.h"
  
  namespace {
@@ -11,7 +11,7 @@ index e1f1e2b02014c157f7a1f8cd504cb358979dc892..6709b89a6682ba329e21d2249ecce1f6
    if (profile->IsOffTheRecord()) {
      return false;
    }
-@@ -47,7 +47,7 @@ bool IsFirstRunEligibleProfile(Profile* profile) {
+@@ -46,7 +46,7 @@ bool IsFirstRunEligibleProfile(Profile* profile) {
    return true;
  }
  
@@ -20,7 +20,7 @@ index e1f1e2b02014c157f7a1f8cd504cb358979dc892..6709b89a6682ba329e21d2249ecce1f6
    if (!first_run::IsChromeFirstRun()) {
      return false;
    }
-@@ -295,7 +295,8 @@ FirstRunServiceFactory::BuildServiceInstanceForBrowserContext(
+@@ -294,7 +294,8 @@ FirstRunServiceFactory::BuildServiceInstanceForBrowserContext(
  
  // Helpers ---------------------------------------------------------------------
  

@@ -1,5 +1,5 @@
 diff --git a/chrome/updater/branding.gni b/chrome/updater/branding.gni
-index 2b6f9e23b21e320440b34e9d7d31f14b625cccb6..b1e04df49751a2020405dd4385054df57057088b 100644
+index 2b6f9e23b21e320440b34e9d7d31f14b625cccb6..5b37c5bb12ac1fa9a266f66bbf20fa8583ee1613 100644
 --- a/chrome/updater/branding.gni
 +++ b/chrome/updater/branding.gni
 @@ -3,104 +3,107 @@
@@ -69,122 +69,136 @@ index 2b6f9e23b21e320440b34e9d7d31f14b625cccb6..b1e04df49751a2020405dd4385054df5
    crx_pkhash = ""
    legacy_service_name_prefix = "cupdate"
 -  prefs_access_mutex = "{A6B9ECD5-772A-4D3F-BFEB-CF9340534A3E}"
-+  prefs_access_mutex = "{56198367-010E-4BEB-A1D1-8D109C7605B3}"
 -  setup_mutex_prefix = "{25569F82-3B67-4185-8127-88E4CF803680}"
++  prefs_access_mutex = "{56198367-010E-4BEB-A1D1-8D109C7605B3}"
 +  setup_mutex_prefix = "{7C49DDAA-3DBB-4B32-860E-04254B786174}"
    grdfile_name = "chromium_strings"
    extra_args_is_chrome_branded = "IS_CHROME_BRANDED=False"
 -  update_check_url = "https://omaha-qa.sandbox.google.com/service/update2/json"
-+  update_check_url = nexus_update_check_url
 -  updater_event_logging_url = "https://play.googleapis.com/staging/log/"
-+  updater_event_logging_url = nexus_updater_event_url
- 
+-
 -  UpdaterLegacyLibGUID = "4C61BB05-94D1-4BAB-B69C-C34195AF92CA"
-+  UpdaterLegacyLibGUID = "4F6FA09E-11E4-4FD1-AE2A-E138599DAC03"
 -  GoogleUpdate3WebUserClassGUID = "75828ED1-7BE8-45D0-8950-AA85CBF74510"
-+  GoogleUpdate3WebUserClassGUID = "F53DC1EA-E5E4-4493-815B-6605B66943CA"
 -  GoogleUpdate3WebSystemClassGUID = "283209B7-C761-41CA-BE8D-B5321CD78FD6"
-+  GoogleUpdate3WebSystemClassGUID = "B08E0E77-34C6-4799-93F7-ACE0CD34F0DC"
 -  GoogleUpdate3WebServiceClassGUID = "B52C8B56-9541-4B78-9B2F-665366B78A9C"
-+  GoogleUpdate3WebServiceClassGUID = "13FD0904-D966-42E3-A847-85FDFBE31535"
 -  PolicyStatusUserClassGUID = "4DAC24AB-B340-4B7E-AD01-1504A7F59EEA"
-+  PolicyStatusUserClassGUID = "D20F3DBE-FA28-41B5-A866-5617F2D9D88D"
 -  PolicyStatusSystemClassGUID = "83FE19AC-72A6-4A72-B136-724444121586"
-+  PolicyStatusSystemClassGUID = "5F51071E-59E1-4D25-877C-2DC85533D531"
 -  ProcessLauncherClassGUID = "811A664F-703E-407C-A323-E6E31D1EFFA0"
-+  ProcessLauncherClassGUID = "4DC377A9-FA05-4225-A176-39E8F74594DF"
- 
+-
 -  IAppVersionWebGUID = "3057E1F8-2498-4C19-99B5-F7F207DA4DC7"
-+  IAppVersionWebGUID = "5CF44107-9C58-445C-B28E-8516953FE78A"
 -  IAppVersionWebUserGUID = "F4874A57-8C88-4B1D-AAB8-4B06CF98FB29"
-+  IAppVersionWebUserGUID = "1A38C7EE-6B5A-4777-8575-D5D0ED796BBA"
 -  IAppVersionWebSystemGUID = "4AF986BF-DD14-45C2-8228-2541622699CD"
-+  IAppVersionWebSystemGUID = "589866CE-0EC0-4B8E-9DD2-03622BF8850F"
- 
+-
 -  ICurrentStateGUID = "BE5D3E90-A66C-4A0A-9B7B-1A6B9BF3971E"
-+  ICurrentStateGUID = "477C73D7-8750-4E56-982D-D4E7A2983CA8"
 -  ICurrentStateUserGUID = "AE097E2A-7F4B-4248-8698-D6E515E9C638"
-+  ICurrentStateUserGUID = "33895A3D-4A07-429E-998E-8621B74CA551"
 -  ICurrentStateSystemGUID = "E0425C1F-4263-4BA5-9328-423470344FC0"
-+  ICurrentStateSystemGUID = "A09774A8-12EC-42B8-B66F-1A3810824755"
- 
+-
 -  IGoogleUpdate3WebGUID = "027234BD-61BB-4F5C-9386-7FE804171C8C"
-+  IGoogleUpdate3WebGUID = "9D65555C-A0D1-4BA9-8E2C-8E54C488FCBB"
 -  IGoogleUpdate3WebUserGUID = "E2C00808-83C7-4CE4-8075-7E185A90AE04"
-+  IGoogleUpdate3WebUserGUID = "8DF68CFC-49C2-4C9C-BA83-4C2F3F85FC53"
 -  IGoogleUpdate3WebSystemGUID = "B7DA4837-09FF-4355-BFE1-30598E40F41A"
-+  IGoogleUpdate3WebSystemGUID = "B9DAD09F-CF08-45E4-AE78-2BEA62CB63F9"
- 
+-
 -  IAppBundleWebGUID = "D734C877-21F4-496E-B857-3E5B2E72E4CC"
-+  IAppBundleWebGUID = "3828F12C-493E-433B-9341-FD03BD7C4F10"
 -  IAppBundleWebUserGUID = "EA08425E-054B-4564-B0A0-8BAAB76F38E9"
-+  IAppBundleWebUserGUID = "C4DD16E7-9F3A-4E60-8ABA-1FC4EF94CFF2"
 -  IAppBundleWebSystemGUID = "D45CFCE3-5297-4D0B-925E-1924A32A7452"
-+  IAppBundleWebSystemGUID = "13411B41-9B33-4544-B089-2528B7CCDD5F"
- 
+-
 -  IAppWebGUID = "2C6218B9-088D-4D25-A4F8-570558124142"
-+  IAppWebGUID = "1E932364-BB35-44E0-9095-F6D737DE5784"
 -  IAppWebUserGUID = "2C320333-21CF-4FC8-BF8F-4287DB3795B7"
-+  IAppWebUserGUID = "219E6BD8-0AC7-460C-8CAD-EAF3C4637171"
 -  IAppWebSystemGUID = "8CA0CD21-6864-4BD8-BF0F-2D69AF3A0FE8"
-+  IAppWebSystemGUID = "52A026F4-BD38-46AE-BC55-44D6B7F4A9AB"
- 
+-
 -  IAppCommandWebGUID = "87DBF75E-F590-4802-93FD-F8D07800E2E9"
-+  IAppCommandWebGUID = "9F49DDC9-0310-4C88-AACA-782B1BE172C6"
 -  IAppCommandWebUserGUID = "F8D4B43D-7D22-47FE-B6AD-BAC5ED8A1659"
-+  IAppCommandWebUserGUID = "FE5F3BCC-7739-46C9-A44F-FC41E84CA6B9"
 -  IAppCommandWebSystemGUID = "DF735BF0-0265-4D65-BABA-E244D428EFC5"
-+  IAppCommandWebSystemGUID = "C0C12458-B626-4BF3-A016-E876CE056A6E"
- 
+-
 -  IPolicyStatusGUID = "7D908375-C9D0-44C5-BB98-206F3C24A74C"
-+  IPolicyStatusGUID = "AE080249-9643-4717-8E6C-0F0D49D9C3BD"
 -  IPolicyStatusUserGUID = "19309C09-C93C-45DA-8C02-9A8B8198A5E0"
-+  IPolicyStatusUserGUID = "3125FF86-F656-4D49-B1D0-94A3B851178D"
 -  IPolicyStatusSystemGUID = "F8197F77-DE9C-4BB0-9F63-459A001154C6"
-+  IPolicyStatusSystemGUID = "1F0BD841-3D44-4E69-AE7B-A7A36DFFBF98"
- 
+-
 -  IPolicyStatus2GUID = "9D31EA63-2E06-4D41-98C7-CB1F307DB597"
-+  IPolicyStatus2GUID = "E4E80F68-5B0D-4952-9F4C-085B46B2E6C8"
 -  IPolicyStatus2UserGUID = "1163C9E6-6391-46E2-96AB-2BCB8907D669"
-+  IPolicyStatus2UserGUID = "0B11DB73-7568-4578-BA2D-2F94ECE4FF29"
 -  IPolicyStatus2SystemGUID = "78A85A33-F541-4A52-A1F2-0BCBA1F1A4F0"
-+  IPolicyStatus2SystemGUID = "1A233CBD-B8DB-4D98-B9B4-2DB77DB9627C"
- 
+-
 -  IPolicyStatus3GUID = "5C674FC1-80E3-48D2-987B-79D9D286065B"
-+  IPolicyStatus3GUID = "7163C107-C1E4-48A1-860D-30390B84FB8E"
 -  IPolicyStatus3UserGUID = "847BB70C-47D0-46C2-8C97-9000A1F9AD99"
-+  IPolicyStatus3UserGUID = "83E9F3B2-60A2-43B1-B174-6214BB98DDFF"
 -  IPolicyStatus3SystemGUID = "6F7996CA-5531-4299-BD7F-3C7090520090"
-+  IPolicyStatus3SystemGUID = "5A58B75C-4C34-43F6-8B14-A790E9699E44"
- 
+-
 -  IPolicyStatus4GUID = "4F08E832-C4AF-4D77-840F-8884083E8324"
-+  IPolicyStatus4GUID = "3A4DCC8D-E7EA-472A-B05D-22940AB6D6CF"
 -  IPolicyStatus4UserGUID = "3C0435E1-B19F-4B7A-8481-D7EBAEBFAF47"
-+  IPolicyStatus4UserGUID = "FD372809-80FB-4671-A325-0CBF86FE36DB"
 -  IPolicyStatus4SystemGUID = "DD9F76CA-FCFB-4F8E-B65E-F7C0703AAFBD"
-+  IPolicyStatus4SystemGUID = "D60C2E79-D8B2-4DFF-BF95-B8B9978E14B6"
- 
+-
 -  IPolicyStatusValueGUID = "47C8886A-A4B5-4F6C-865A-41A207074DFA"
-+  IPolicyStatusValueGUID = "B01BC75F-1E56-4EEA-8BDF-FE013AD062D2"
 -  IPolicyStatusValueUserGUID = "13D172EB-2BFB-4D72-AF10-7D33337B7FC6"
-+  IPolicyStatusValueUserGUID = "10EA738E-AA64-4614-AD9A-485DF8708784"
 -  IPolicyStatusValueSystemGUID = "CFF9AE0F-C5C5-4D53-8394-7602758A52BA"
-+  IPolicyStatusValueSystemGUID = "0309AD1E-6492-479A-A944-0F5768FD7112"
- 
+-
 -  IProcessLauncherGUID = "EED70106-3604-4385-866E-6D540E99CA1A"
-+  IProcessLauncherGUID = "46800639-F89C-4EC6-A818-C74327981F7A"
 -  IProcessLauncherSystemGUID = "437174A3-B9A5-4835-B896-7DE8C1FE2638"
-+  IProcessLauncherSystemGUID = "54D90BE6-A5A4-4E8C-9053-1EE69702FE5D"
- 
+-
 -  IProcessLauncher2GUID = "BAEE6326-C925-4FA4-AFE9-5FA69902B021"
-+  IProcessLauncher2GUID = "3EC9878F-9E0B-459D-A76E-993B66AED306"
 -  IProcessLauncher2SystemGUID = "E1C53EEF-2BAB-4420-BDD7-256B91C49D0C"
++  update_check_url = nexus_update_check_url
++  updater_event_logging_url = nexus_updater_event_url
++
++  UpdaterLegacyLibGUID = "4F6FA09E-11E4-4FD1-AE2A-E138599DAC03"
++  GoogleUpdate3WebUserClassGUID = "F53DC1EA-E5E4-4493-815B-6605B66943CA"
++  GoogleUpdate3WebSystemClassGUID = "B08E0E77-34C6-4799-93F7-ACE0CD34F0DC"
++  GoogleUpdate3WebServiceClassGUID = "13FD0904-D966-42E3-A847-85FDFBE31535"
++  PolicyStatusUserClassGUID = "D20F3DBE-FA28-41B5-A866-5617F2D9D88D"
++  PolicyStatusSystemClassGUID = "5F51071E-59E1-4D25-877C-2DC85533D531"
++  ProcessLauncherClassGUID = "4DC377A9-FA05-4225-A176-39E8F74594DF"
++
++  IAppVersionWebGUID = "5CF44107-9C58-445C-B28E-8516953FE78A"
++  IAppVersionWebUserGUID = "1A38C7EE-6B5A-4777-8575-D5D0ED796BBA"
++  IAppVersionWebSystemGUID = "589866CE-0EC0-4B8E-9DD2-03622BF8850F"
++
++  ICurrentStateGUID = "477C73D7-8750-4E56-982D-D4E7A2983CA8"
++  ICurrentStateUserGUID = "33895A3D-4A07-429E-998E-8621B74CA551"
++  ICurrentStateSystemGUID = "A09774A8-12EC-42B8-B66F-1A3810824755"
++
++  IGoogleUpdate3WebGUID = "9D65555C-A0D1-4BA9-8E2C-8E54C488FCBB"
++  IGoogleUpdate3WebUserGUID = "8DF68CFC-49C2-4C9C-BA83-4C2F3F85FC53"
++  IGoogleUpdate3WebSystemGUID = "B9DAD09F-CF08-45E4-AE78-2BEA62CB63F9"
++
++  IAppBundleWebGUID = "3828F12C-493E-433B-9341-FD03BD7C4F10"
++  IAppBundleWebUserGUID = "C4DD16E7-9F3A-4E60-8ABA-1FC4EF94CFF2"
++  IAppBundleWebSystemGUID = "13411B41-9B33-4544-B089-2528B7CCDD5F"
++
++  IAppWebGUID = "1E932364-BB35-44E0-9095-F6D737DE5784"
++  IAppWebUserGUID = "219E6BD8-0AC7-460C-8CAD-EAF3C4637171"
++  IAppWebSystemGUID = "52A026F4-BD38-46AE-BC55-44D6B7F4A9AB"
++
++  IAppCommandWebGUID = "9F49DDC9-0310-4C88-AACA-782B1BE172C6"
++  IAppCommandWebUserGUID = "FE5F3BCC-7739-46C9-A44F-FC41E84CA6B9"
++  IAppCommandWebSystemGUID = "C0C12458-B626-4BF3-A016-E876CE056A6E"
++
++  IPolicyStatusGUID = "AE080249-9643-4717-8E6C-0F0D49D9C3BD"
++  IPolicyStatusUserGUID = "3125FF86-F656-4D49-B1D0-94A3B851178D"
++  IPolicyStatusSystemGUID = "1F0BD841-3D44-4E69-AE7B-A7A36DFFBF98"
++
++  IPolicyStatus2GUID = "E4E80F68-5B0D-4952-9F4C-085B46B2E6C8"
++  IPolicyStatus2UserGUID = "0B11DB73-7568-4578-BA2D-2F94ECE4FF29"
++  IPolicyStatus2SystemGUID = "1A233CBD-B8DB-4D98-B9B4-2DB77DB9627C"
++
++  IPolicyStatus3GUID = "7163C107-C1E4-48A1-860D-30390B84FB8E"
++  IPolicyStatus3UserGUID = "83E9F3B2-60A2-43B1-B174-6214BB98DDFF"
++  IPolicyStatus3SystemGUID = "5A58B75C-4C34-43F6-8B14-A790E9699E44"
++
++  IPolicyStatus4GUID = "3A4DCC8D-E7EA-472A-B05D-22940AB6D6CF"
++  IPolicyStatus4UserGUID = "FD372809-80FB-4671-A325-0CBF86FE36DB"
++  IPolicyStatus4SystemGUID = "D60C2E79-D8B2-4DFF-BF95-B8B9978E14B6"
++
++  IPolicyStatusValueGUID = "B01BC75F-1E56-4EEA-8BDF-FE013AD062D2"
++  IPolicyStatusValueUserGUID = "10EA738E-AA64-4614-AD9A-485DF8708784"
++  IPolicyStatusValueSystemGUID = "0309AD1E-6492-479A-A944-0F5768FD7112"
++
++  IProcessLauncherGUID = "46800639-F89C-4EC6-A818-C74327981F7A"
++  IProcessLauncherSystemGUID = "54D90BE6-A5A4-4E8C-9053-1EE69702FE5D"
++
++  IProcessLauncher2GUID = "3EC9878F-9E0B-459D-A76E-993B66AED306"
 +  IProcessLauncher2SystemGUID = "B81BDEC9-5ED2-4A4B-9432-D78B37E97D7F"
  
    if (is_mac) {
      legacy_google_update_appid = keystone_bundle_identifier
 diff --git a/components/update_client/BUILD.gn b/components/update_client/BUILD.gn
-index 3b2f387695256c03e84f2221b066f496a0a3b91e..bcafd3a48a108824a91db73595e80857cd4818e7 100644
+index 4ae66358bf57674e406415a0f4e92b84be237a9b..76be33a88c93cc3532f0103c6d45523c2d89bb48 100644
 --- a/components/update_client/BUILD.gn
 +++ b/components/update_client/BUILD.gn
 @@ -181,6 +181,7 @@ static_library("update_client") {
@@ -195,7 +209,7 @@ index 3b2f387695256c03e84f2221b066f496a0a3b91e..bcafd3a48a108824a91db73595e80857
      "//components/version_info",
      "//components/zucchini:zucchini_lib",
      "//crypto",
-@@ -354,6 +355,7 @@ source_set("unit_tests") {
+@@ -362,6 +363,7 @@ source_set("unit_tests") {
      "//components/client_update_protocol",
      "//components/crx_file",
      "//components/prefs",
@@ -216,10 +230,10 @@ index 393b5af39f6f1b6c07a2f69149aaf04ea6fd8193..826a123af39d69879e5dc65315722106
    "+third_party/re2",
    "+third_party/zlib",
 diff --git a/components/update_client/request_sender.cc b/components/update_client/request_sender.cc
-index a1a02bde1e4790ed712374c6898679bc0fff3804..692c902429382d96e29b19fdff0a79331f96311f 100644
+index f5df951a95834fb75da4650bfa74d414fb251a16..76a7e8752480bb58d5be2d7dab31ff9dd00c53c1 100644
 --- a/components/update_client/request_sender.cc
 +++ b/components/update_client/request_sender.cc
-@@ -27,7 +27,10 @@
+@@ -29,7 +29,10 @@
  #include "components/update_client/update_client_errors.h"
  #include "components/update_client/update_client_metrics.h"
  #include "components/update_client/utils.h"
@@ -230,7 +244,7 @@ index a1a02bde1e4790ed712374c6898679bc0fff3804..692c902429382d96e29b19fdff0a7933
  
  namespace update_client {
  
-@@ -190,6 +193,23 @@ const std::string& SelectCupServerProof(
+@@ -192,6 +195,23 @@ const std::string& SelectCupServerProof(
    return response_cup_server_proof;
  }
  
@@ -254,7 +268,7 @@ index a1a02bde1e4790ed712374c6898679bc0fff3804..692c902429382d96e29b19fdff0a7933
  client_update_protocol::Cup BuildSigner() {
    return base::FeatureList::IsEnabled(
               client_update_protocol::features::kPqcCupSigning)
-@@ -203,7 +223,9 @@ client_update_protocol::Cup BuildSigner() {
+@@ -205,7 +225,9 @@ client_update_protocol::Cup BuildSigner() {
  
  RequestSender::RequestSender(
      scoped_refptr<NetworkFetcherFactory> fetcher_factory)
@@ -265,7 +279,7 @@ index a1a02bde1e4790ed712374c6898679bc0fff3804..692c902429382d96e29b19fdff0a7933
  
  RequestSender::~RequestSender() = default;
  
-@@ -240,9 +262,12 @@ void RequestSender::SendInternal() {
+@@ -242,9 +264,12 @@ void RequestSender::SendInternal() {
    GURL url(*cur_url_);
    VLOG(2) << "url: " << url.spec();
  
@@ -279,7 +293,7 @@ index a1a02bde1e4790ed712374c6898679bc0fff3804..692c902429382d96e29b19fdff0a7933
      url = BuildUpdateUrl(url, request_query_string);
    }
    VLOG_IF(2, !url.is_valid()) << "url is not valid.";
-@@ -292,7 +317,7 @@ void RequestSender::SendInternalComplete(
+@@ -294,7 +319,7 @@ void RequestSender::SendInternalComplete(
  
      CHECK(use_signing_);
      const base::TimeTicks start_time = base::TimeTicks::Now();

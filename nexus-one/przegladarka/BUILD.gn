@@ -1,3 +1,4 @@
+import("//nexus/browser/ui/sources.gni")
 import("//testing/test.gni")
 
 # Unit tests of the Nexus overlay: code under //nexus and the behaviour Nexus
@@ -9,4 +10,33 @@ test("nexus_unittests") {
     "//nexus/browser:unit_tests",
     "//nexus/services:unit_tests",
   ]
+}
+
+if (!is_android) {
+  # Nexus sources that include //chrome/browser headers. Chromium 157 has no
+  # //chrome/browser/ui:ui library left to compile them into, so they are a
+  # target of their own; //chrome/browser:browser depends on it
+  # (patches/010-build-hooks.patch).
+  source_set("chrome_browser_ui") {
+    sources = nexus_chrome_browser_ui_sources
+    public_deps = [ "//chrome/browser:browser_public_dependencies" ]
+    deps = nexus_chrome_browser_ui_deps
+    deps += [
+      "//chrome/app:command_ids",
+      "//chrome/browser/history",
+      "//chrome/browser/search_engines",
+      "//chrome/browser/sync:factories",
+      "//chrome/browser/ui:browser_commands",
+      "//chrome/browser/ui/actions:actions_headers",
+      "//chrome/browser/ui/color:color_headers",
+      "//chrome/browser/ui/navigator",
+      "//chrome/browser/ui/page_action",
+      "//chrome/browser/ui/side_panel",
+      "//chrome/browser/ui/side_panel:side_panel_views_dependent",
+      "//chrome/browser/ui/tabs:tab_strip",
+      "//chrome/browser/ui/views/side_panel",
+      "//chrome/browser/ui/webui:webui_util",
+      "//chrome/browser/ui/webui/top_chrome",
+    ]
+  }
 }

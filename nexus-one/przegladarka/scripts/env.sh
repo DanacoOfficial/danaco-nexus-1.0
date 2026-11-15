@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Environment for Chromium tooling. Sourced by every script in this directory.
 # depot_tools writes caches under $HOME by default; the home directory on the
 # build hosts is read-only for new entries, so every cache is redirected.
@@ -12,6 +13,11 @@ export NEXUS_BROWSER_ROOT NEXUS_WORKSPACE_ROOT NEXUS_CACHE_ROOT DEPOT_TOOLS_DIR 
 export PATH="${DEPOT_TOOLS_DIR}:${PATH}"
 export DEPOT_TOOLS_UPDATE=0
 export DEPOT_TOOLS_METRICS=0
+# A read-only depot_tools (server copy, root) has an execute-only CIPD client: its selfupdate cannot
+# read the binary and the bootstrap cannot write a new one, so cipd runs the installed client as is.
+if [[ -z "${CUSTOM_CIPD_CLIENT:-}" && -x "${DEPOT_TOOLS_DIR}/.cipd_client" && ! -w "${DEPOT_TOOLS_DIR}" ]]; then
+  export CUSTOM_CIPD_CLIENT="${DEPOT_TOOLS_DIR}/.cipd_client"
+fi
 export VPYTHON_VIRTUALENV_ROOT="${NEXUS_CACHE_ROOT}/vpython-root"
 export CIPD_CACHE_DIR="${NEXUS_CACHE_ROOT}/cipd"
 export GCLIENT_PY3=1

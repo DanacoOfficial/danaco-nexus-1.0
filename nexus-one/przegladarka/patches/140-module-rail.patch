@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index 32b047fd1ff48a6cf7a3a82c902b21e69ff3aa06..2714126ab21990b8df4a431b1d2fcaf73d6310be 100644
+index d441b8a76bd247664266fe8dc83284689d277245..8d281fdcb370d2e6e31fd3411c178c761261c296 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -303,6 +303,7 @@
+@@ -310,6 +310,7 @@
  #include "content/public/common/drop_data.h"
  #include "extensions/common/command.h"
  #include "media/capture/capture_switches.h"
@@ -10,7 +10,7 @@ index 32b047fd1ff48a6cf7a3a82c902b21e69ff3aa06..2714126ab21990b8df4a431b1d2fcaf7
  #include "third_party/blink/public/common/features.h"
  #include "third_party/blink/public/common/permissions/permission_utils.h"
  #include "ui/accessibility/ax_enums.mojom-shared.h"
-@@ -958,6 +959,8 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
+@@ -974,6 +975,8 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
        BrowserViewLayoutViews::kShadowOverlayElementId);
  
    side_panel_ = AddChildView(std::make_unique<SidePanel>(this));
@@ -27,7 +27,7 @@ index 32b047fd1ff48a6cf7a3a82c902b21e69ff3aa06..2714126ab21990b8df4a431b1d2fcaf7
  
  #if BUILDFLAG(IS_MAC)
    tab_overlay_view_ = nullptr;
-@@ -5089,6 +5093,7 @@ void BrowserView::AddedToWidget() {
+@@ -5113,6 +5117,7 @@ void BrowserView::AddedToWidget() {
    layout_views.infobar_container = infobar_container_;
    layout_views.multi_contents_view = multi_contents_view_;
    layout_views.side_panel = side_panel_;
@@ -36,10 +36,10 @@ index 32b047fd1ff48a6cf7a3a82c902b21e69ff3aa06..2714126ab21990b8df4a431b1d2fcaf7
    // LINT.ThenChange(//chrome/browser/ui/views/frame/layout/browser_view_layout.h:BrowserViewLayoutViews)
  
 diff --git a/chrome/browser/ui/views/frame/browser_view.h b/chrome/browser/ui/views/frame/browser_view.h
-index ba923f58ce59cc1f6b62c0e8a3501cf1b2ac973b..c7b43e9d4446d4c4a4e40c69f1f41a1282fd8f83 100644
+index e7bfac16bd39904c3c8acb16b90797e732797309..526317d8faaa2c11235ba36a4d06475cc6e27ff1 100644
 --- a/chrome/browser/ui/views/frame/browser_view.h
 +++ b/chrome/browser/ui/views/frame/browser_view.h
-@@ -1236,6 +1236,9 @@ class BrowserView : public BrowserWindow,
+@@ -1234,6 +1234,9 @@ class BrowserView : public BrowserWindow,
    // should exist if and only if the side_panel_coordinator is created.
    raw_ptr<SidePanel> side_panel_ = nullptr;
  
@@ -50,7 +50,7 @@ index ba923f58ce59cc1f6b62c0e8a3501cf1b2ac973b..c7b43e9d4446d4c4a4e40c69f1f41a12
    std::unique_ptr<autofill::AutofillBubbleHandler> autofill_bubble_handler_;
  
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_layout.h b/chrome/browser/ui/views/frame/layout/browser_view_layout.h
-index 04ce33b996df2279123d26d474a371c6de735ca3..97ea6c69800444db047b3b705c4922d536c92f3e 100644
+index c84c47a1190f9acd9602e6cc06badcbf81cf00a2..58d67674642e03bf044441e8e896ba51d9041d76 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_layout.h
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_layout.h
 @@ -78,6 +78,8 @@ struct BrowserViewLayoutViews {
@@ -63,10 +63,10 @@ index 04ce33b996df2279123d26d474a371c6de735ca3..97ea6c69800444db047b3b705c4922d5
  
    // The contents separator used for when the top container is overlaid.
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index 0e295be7872d4defc21e40376e3a1ca6857dc228..9c5eb929d0036e8202db9bf63f0c5e39a794859e 100644
+index 7764d4a4728973dc075efb308daa3d67ba2e10b6..c8441f758bb0ee4178df9a473df3bc739e28bc0e 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-@@ -383,6 +383,12 @@ BrowserViewTabbedLayoutImpl::CalculateHorizontalLayout(
+@@ -440,6 +440,12 @@ BrowserViewTabbedLayoutImpl::CalculateHorizontalLayout(
  
    layout.is_split_view = delegate().IsActiveTabSplit();
  
@@ -79,7 +79,7 @@ index 0e295be7872d4defc21e40376e3a1ca6857dc228..9c5eb929d0036e8202db9bf63f0c5e39
    if (views().side_panel &&
        views().side_panel->GetCurrentEntryType() == SidePanelType::kContent) {
      layout.force_top_container_to_top = true;
-@@ -713,6 +719,11 @@ gfx::Size BrowserViewTabbedLayoutImpl::GetMinimumSize(
+@@ -798,6 +804,11 @@ gfx::Size BrowserViewTabbedLayoutImpl::GetMinimumSize(
                              side_panel_size.width() + main_area_size.width(),
                              kMainBrowserContentsMinimumWidth});
  
@@ -91,7 +91,7 @@ index 0e295be7872d4defc21e40376e3a1ca6857dc228..9c5eb929d0036e8202db9bf63f0c5e39
    // Maybe adjust for additional padding when the side panel is visible.
    if (side_panel_size.width() > 0 && !delegate().IsActiveTabSplit()) {
      const auto padding = GetLayoutConstant(LayoutConstant::kSidePanelInset);
-@@ -981,6 +992,28 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -1088,6 +1099,28 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
                           main_background_visibility);
    }
  

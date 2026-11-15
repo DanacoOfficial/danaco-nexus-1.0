@@ -1,8 +1,8 @@
 diff --git a/components/omnibox/browser/autocomplete_controller.cc b/components/omnibox/browser/autocomplete_controller.cc
-index 45a094ec45df2e8c8d029133cbe790bdee1d550a..1885ff7b488948e51ea1d66a9c05fb45951e0535 100644
+index f847fa3bcde6f0bbe38618b6270da080fb3bc748..6fe3f27271e47885079c86ae835f2fe5827a0945 100644
 --- a/components/omnibox/browser/autocomplete_controller.cc
 +++ b/components/omnibox/browser/autocomplete_controller.cc
-@@ -1296,13 +1296,8 @@ GURL AutocompleteController::ComputeURLFromSearchTermsArgs(
+@@ -1332,13 +1332,8 @@ GURL AutocompleteController::ComputeURLFromSearchTermsArgs(
      return GURL();
    }
  
@@ -19,10 +19,10 @@ index 45a094ec45df2e8c8d029133cbe790bdee1d550a..1885ff7b488948e51ea1d66a9c05fb45
    return GURL(template_url->url_ref().ReplaceSearchTerms(
        search_terms_args, template_url_service_->search_terms_data()));
 diff --git a/components/omnibox_strings.grdp b/components/omnibox_strings.grdp
-index 95360d49fa66d70bcede4bdbb7e62b3f25d14c4b..9706550d2d22339479be8c2054ef734ce5a440b8 100644
+index 8322931c240ae83b608fc5f7633e4834646fac82..4e8e13abc940156ef6593864d652c5035eab02a5 100644
 --- a/components/omnibox_strings.grdp
 +++ b/components/omnibox_strings.grdp
-@@ -563,11 +563,11 @@
+@@ -580,11 +580,11 @@
    <message name="IDS_SEARCH_ENGINES_STARTER_PACK_TABS_KEYWORD" desc = "The keyword required to trigger tab search in keyword mode. This will be prepended with an '@'.">
      Tabs
    </message>

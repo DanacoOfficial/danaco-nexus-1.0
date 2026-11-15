@@ -1,5 +1,5 @@
 diff --git a/google_apis/BUILD.gn b/google_apis/BUILD.gn
-index 6a84ddfc0fc3ed380a5fc17093adee30b2350b58..8ec8faf591883dca0f3724203f716ce07e6c86d3 100644
+index 1c8325e022534ec80073f232f362719f19e61627..3647de54183fb8cded65e8dfca664373c1511301 100644
 --- a/google_apis/BUILD.gn
 +++ b/google_apis/BUILD.gn
 @@ -182,6 +182,7 @@ component("google_apis") {
@@ -11,7 +11,7 @@ index 6a84ddfc0fc3ed380a5fc17093adee30b2350b58..8ec8faf591883dca0f3724203f716ce0
    ]
  
 diff --git a/google_apis/gaia/DEPS b/google_apis/gaia/DEPS
-index 1a6099b969f3bd6e3401b350cbac82764ab119d6..1f8d46955f1bb25b3d300bf6ab7a27ee3f25c7cd 100644
+index b1521bf82fb714b0af35ceb89a3990ae6d7d6bfe..912135fd7935c495e0842d8dd97f721a42639638 100644
 --- a/google_apis/gaia/DEPS
 +++ b/google_apis/gaia/DEPS
 @@ -1,4 +1,5 @@

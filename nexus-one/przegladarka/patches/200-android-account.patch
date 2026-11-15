@@ -1,8 +1,8 @@
 diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
-index 2133a964d0cd4c1721de68a7638e07910d5987b8..52de570390df21ece45d25ae95e1960843c4b65d 100644
+index 271801af5323ad07e60e701d575e3f16b7d2f58f..e41a08481f231176f2dc8c195e957b0978a60977 100644
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
-@@ -418,6 +418,7 @@ if (_is_default_toolchain) {
+@@ -417,6 +417,7 @@ if (_is_default_toolchain) {
        "//components/tabs/public/android:java",
        "//components/visited_url_ranking/public:public_java",
        "//google_apis/gaia/android:java",
@@ -10,19 +10,19 @@ index 2133a964d0cd4c1721de68a7638e07910d5987b8..52de570390df21ece45d25ae95e19608
  
        # TODO(ssid): Decouple dependency on internal library.
        "//base:holder_java",
-@@ -1033,6 +1034,7 @@ if (_is_default_toolchain) {
+@@ -1040,6 +1041,7 @@ if (_is_default_toolchain) {
        "//components/saved_tab_groups/public:conversion_utils_java",
        "//components/segmentation_platform/internal:internal_java",
        "//components/visited_url_ranking/internal:internal_java",
 +      "//nexus/browser/android:screens_java",
      ]
  
-     if (is_desktop_android) {
+     if (enable_extensions_core) {
 diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/AndroidManifest.xml
-index bb740340ea1694bf6fcb6beb6712d6bfca45d2fe..33e99390ccda8a0a7fa671c1da591162ad7faf50 100644
+index 6e8d1999e5f38020b414d8defe1a5b073198acfc..ad588fb81913bc45b62a2c8dee5eaaf288e64cc5 100644
 --- a/chrome/android/java/AndroidManifest.xml
 +++ b/chrome/android/java/AndroidManifest.xml
-@@ -1339,6 +1339,48 @@ by a child template that "extends" this file.
+@@ -1354,6 +1354,48 @@ by a child template that "extends" this file.
          {% endif %}
  
          {% block extra_application_definitions %}
@@ -72,7 +72,7 @@ index bb740340ea1694bf6fcb6beb6712d6bfca45d2fe..33e99390ccda8a0a7fa671c1da591162
        {% endmacro %}
        {% if not definitions_in_split %}
 diff --git a/chrome/browser/android/BUILD.gn b/chrome/browser/android/BUILD.gn
-index 3cee3624e2c493207fd984f6af9c6d52b5b3a5b2..9b501ae409d2e27edaa31b3f92b7e3f16f10eaf7 100644
+index 92fce498a0f2bac3df6d0a43d591bc95c105d98e..114ad27e3c549559210fc55e0e6cff18161deb20 100644
 --- a/chrome/browser/android/BUILD.gn
 +++ b/chrome/browser/android/BUILD.gn
 @@ -7,6 +7,7 @@ import("//chrome/android/features/dev_ui/dev_ui_module.gni")
@@ -83,7 +83,7 @@ index 3cee3624e2c493207fd984f6af9c6d52b5b3a5b2..9b501ae409d2e27edaa31b3f92b7e3f1
  import("//printing/buildflags/buildflags.gni")
  import("//third_party/protobuf/proto_library.gni")
  import("//ui/webui/webui_features.gni")
-@@ -926,6 +927,11 @@ if (is_android) {
+@@ -1156,6 +1157,11 @@ if (is_android) {
        "//chrome/browser/ui/startup:impl",
      ]
  
