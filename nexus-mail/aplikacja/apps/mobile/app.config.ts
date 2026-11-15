@@ -45,7 +45,8 @@ const config: ExpoConfig = {
       monochromeImage: './assets/brand/android-icon-monochrome.png',
     },
     permissions: ['POST_NOTIFICATIONS', 'USE_BIOMETRIC', 'INTERNET'],
-    predictiveBackGestureEnabled: true,
+    // With the predictive back gesture of Android the system back closed the whole app from every screen.
+    predictiveBackGestureEnabled: false,
     intentFilters: [
       { action: 'VIEW', category: ['BROWSABLE', 'DEFAULT'], data: [{ scheme: 'mailto' }] },
       { action: 'SENDTO', category: ['DEFAULT'], data: [{ scheme: 'mailto' }] },
