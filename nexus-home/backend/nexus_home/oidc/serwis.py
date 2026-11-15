@@ -18,7 +18,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import delete, exists, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import lejek, wylogowanie_zaplecza
+from nexus_home import account_events, wylogowanie_zaplecza
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.oidc import OidcKod, OidcRefresh, OidcRodzina, OidcUrzadzenie
@@ -73,7 +73,7 @@ async def _odnotuj_aktywacje(session: AsyncSession, owner: uuid.UUID, teraz: dat
     konto.aktywowane_at = teraz
     wczesniej = await session.scalar(select(exists().where(OidcRodzina.owner_id == owner)))
     if not wczesniej:
-        lejek.zapisz(session, lejek.AKTYWACJA)
+        account_events.konto_aktywowane(session)
 
 
 async def wydaj_kod(
