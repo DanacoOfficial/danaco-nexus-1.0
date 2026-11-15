@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 import { tokenVerifier } from './auth.js';
@@ -11,11 +12,11 @@ async function signer() {
     { HOME_ISSUER: ISSUER, HOME_AUDIENCE: 'nexus-mail', HOME_CLIENTS: ['nexus-mail-admin'] },
     createLocalJWKSet({ keys: [jwk] }),
   );
-  const sign = (claims: Record<string, unknown>) =>
+  const sign = (claims: Record<string, unknown>, audience: string | string[] = 'nexus-mail') =>
     new SignJWT({ client_id: 'nexus-mail-admin', ...claims })
       .setProtectedHeader({ alg: 'ES256', kid: 'k1', typ: 'at+jwt' })
       .setIssuer(ISSUER)
-      .setAudience('nexus-mail')
+      .setAudience(audience)
       .setSubject('alice')
       .setIssuedAt()
       .setExpirationTime('5m')
@@ -27,6 +28,14 @@ describe('tokenVerifier scope claim', () => {
   it('admits the account of a token whose scope lists the mail scope', async () => {
     const { verify, sign } = await signer();
     expect(await verify(await sign({ scope: 'openid nexus.mail' }))).toBe('alice');
+  });
+
+  it('admits the token Home issues to the portal with the audiences of the Nexus API and Nexus Mail', async () => {
+    const { verify, sign } = await signer();
+    // The portal asks for nexus.mail and nexus.assistant (HOME_SCOPE), so the token names both resources.
+    const both = await sign({ scope: 'openid nexus.mail nexus.assistant', sid: 'rodzina-1' }, ['nexus-api', 'nexus-mail']);
+    expect(await verify(both)).toBe('alice');
+    expect(await verify(await sign({ scope: 'openid nexus.assistant' }, 'nexus-api'))).toBeNull();
   });
 
   it('refuses a token without a scope claim and one whose scope is not a string', async () => {
