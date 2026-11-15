@@ -23,7 +23,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -140,7 +140,7 @@ def kolejka() -> str:
     lista = wywolaj(
         "x:QueuedMessage/get", {"ids": ids[:500], "properties": ["createdAt"]}
     )["list"]
-    teraz = datetime.now(timezone.utc)
+    teraz = datetime.now(UTC)
     wieki = [
         (
             teraz - datetime.fromisoformat(wpis["createdAt"].replace("Z", "+00:00"))
