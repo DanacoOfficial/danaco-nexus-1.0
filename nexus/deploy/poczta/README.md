@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Serwer poczty Stalwart na hoście Nexusa
 
 Pliki instalacji serwera poczty. Kroki wykonuje
@@ -103,6 +104,7 @@ https://stalw.art/docs/configuration/recovery-mode.
 | 15 | `update DnsResolver` | `Custom`: resolwer OVH `213.186.33.99` i `2001:41d0:3:163::1` (oba walidują DNSSEC), wyłącznie po TCP; nie stub `127.0.0.53` — systemd-resolved po UDP ucina odpowiedzi większe niż 1232 B w środku rekordu (np. `pl. DNSKEY`, 1385 B), a hickory w Stalwarcie zamiast ponowić po TCP kończy walidację błędem „DNSSEC validation failed” (poczta do domen podpisanych w `.pl` stała w kolejce od 13.10.2026). UDP pada też przy resolverach bezpośrednich (dwa serwery UDP+TCP), więc protokół `tcp` | schemat serwera |
 | 16 | `upsert WebHook` (`url`) | zdarzenia śladu wiadomości do płaszczyzny sterowania (`http://127.0.0.1:8913/internal/webhooks/stalwart`), podpis HMAC kluczem `NEXUS_WEBHOOK_KEY` ze środowiska usługi (`stalwart.env`) | schemat serwera |
 | 17 | `update SieveUserInterpreter` | co najwyżej 3 przekierowania i 3 wiadomości wychodzące na jedną doręczaną wiadomość (ochrona przed pętlami, ADR-0003); nazwy pól do potwierdzenia schematem serwera przed pierwszym zastosowaniem | schemat serwera |
+| 18 | `upsert MtaMilter` (`hostname`, `port`) | antywirus (decyzja D19 z 15.11.2026): milter `clamav-milter` hosta na `127.0.0.1:7357` w etapie DATA, `tempFailOnError: false` — przy niedostępnym milterze poczta przechodzi bez skanowania (fail-open), a zdarzenia `milter.io-error`, `milter.timeout`, `milter.disconnected` idą przez `WebHook` do śladu wiadomości. Wymaga na hoście usługi `clamav-milter` z `MilterSocket inet:7357@127.0.0.1`, `OnInfected Reject`, `OnFail Accept` (dziś gniazdo uniksowe, `OnFail Defer`, usługa wyłączona) i aktualnych sygnatur (`clamav-freshclam` wyłączony, sygnatury z 7.10.2026); zgodność ze schematem 0.16.24: `plan.py sprawdz --schemat` ze schematem stagingu, 15.11.2026 | https://stalw.art/docs/ref/object/mta-milter |
 
 Poza planem: `config.json` (https://stalw.art/docs/ref/object/data-store,
 https://stalw.art/docs/configuration), akcje `ReloadSettings`, `ReloadTlsCertificates`,

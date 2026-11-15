@@ -3,7 +3,7 @@
 # DNSBL (danaco-poczta-listy.timer). Instalowany jako /usr/local/sbin/danaco-poczta-sondy. Każde
 # wykryte odstępstwo kończy skrypt kodem 1, a jednostka z OnFailure=danaco-powiadom@ wysyła powiadomienie.
 #
-#   danaco-poczta-sondy --stan    nasłuchy i TLS portów poczty, API zarządzania, kolejka, miejsce na dysku
+#   danaco-poczta-sondy --stan    nasłuchy i TLS portów poczty, API zarządzania, antywirus, kolejka, miejsce na dysku
 #   danaco-poczta-sondy --listy   adres wychodzący serwera na listach DNSBL
 #
 # Certyfikat i porty TLS sprawdza osobno danaco-mail-cert --check (termin ważności, zgodność z Caddy).
@@ -23,6 +23,9 @@ PROG_DYSKU=${POCZTA_SONDY_DYSK_PROCENT:-10}
 # Adres IPv4, z którego serwer wysyła pocztę (rekord A hosta, gdy nie podano).
 ADRES_WYCHODZACY=${POCZTA_SONDY_IP:-}
 LISTY=${POCZTA_SONDY_LISTY:-zen.spamhaus.org b.barracudacentral.org bl.spamcop.net}
+# Antywirus (decyzja D19): milter planu hosta i clamd; przy awarii poczta przechodzi bez skanowania, stąd alarm.
+# Pusta wartość POCZTA_SONDY_MILTER wyłącza sondę.
+MILTER=${POCZTA_SONDY_MILTER-127.0.0.1:7357}
 TRYB=${1:-}
 
 blad=0
@@ -59,6 +62,12 @@ sondy_stanu() {
 		tls_portu "$port" || zle "port $port (TLS) nie podaje certyfikatu"
 	done
 	curl -fsS --max-time 5 -o /dev/null "$ADRES_API/healthz/live" || zle "API zarządzania nie odpowiada na $ADRES_API"
+
+	if [[ -n $MILTER ]]; then
+		timeout 5 bash -c "exec 3<>/dev/tcp/${MILTER%:*}/${MILTER##*:}" 2>/dev/null ||
+			zle "milter antywirusa $MILTER nie przyjmuje połączeń — poczta przechodzi bez skanowania"
+		timeout 10 clamdscan --ping 1 >/dev/null 2>&1 || zle "clamd nie odpowiada — poczta przechodzi bez skanowania"
+	fi
 
 	if [[ -r $zarzadzanie_env && -x $ZARZADZANIE ]]; then
 		local kolejka
