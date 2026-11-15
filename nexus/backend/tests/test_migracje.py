@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Migracje schematu (Alembic): pusta baza, baza sprzed migracji, zgodność z modelami, start procesów.
 
 Migrację wykonuje krok wdrożenia (``nexus-cli schemat --migruj``); procesy usług schematu nie zmieniają.
@@ -7,6 +8,7 @@ sprawdza wariant offline (``--sql``).
 
 from __future__ import annotations
 
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +16,7 @@ import pytest
 from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
-from sqlalchemy import inspect, text
+from sqlalchemy import func, inspect, select, text
 
 from nexus import indeksy, migracje
 from nexus.db import Base, Database
@@ -146,6 +148,31 @@ async def test_stara_tabela_dostaje_kolumny_dopisywane_dawniej_przez_alter(baza:
 
     async with baza.engine.connect() as polaczenie:
         assert {"owner_id", "meta", "incognito"} <= await polaczenie.run_sync(_kolumny, "conversations")
+    await baza.close()
+
+
+async def test_konta_home_traci_kolumne_konta_probnego_z_dawnego_create_all(baza: Database) -> None:
+    from nexus.models.konta_home import KontoHome
+
+    # Tabela jak w bazach produkcji i stagingu: kolumna ``konto_probne NOT NULL`` bez odpowiednika w modelu.
+    async with baza.engine.begin() as polaczenie:
+        await polaczenie.execute(
+            text(
+                "CREATE TABLE konta_home (sub CHAR(32) PRIMARY KEY, email VARCHAR(320) NOT NULL, "
+                "nazwa VARCHAR(200) NOT NULL, plan VARCHAR(40) NOT NULL, aktywne BOOLEAN NOT NULL, "
+                "grupa_id CHAR(32), rola VARCHAR(20) NOT NULL, utworzone_at DATETIME NOT NULL, "
+                "sprawdzono_at DATETIME NOT NULL, konto_probne BOOLEAN NOT NULL)"
+            )
+        )
+
+    await migracje.migruj(baza)
+
+    async with baza.engine.connect() as polaczenie:
+        assert "konto_probne" not in await polaczenie.run_sync(_kolumny, "konta_home")
+    async with baza.session() as sesja:
+        sesja.add(KontoHome(sub=uuid.uuid4(), email="nowe@example.com"))
+    async with baza.session() as sesja:
+        assert await sesja.scalar(select(func.count()).select_from(KontoHome)) == 1
     await baza.close()
 
 

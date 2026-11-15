@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Zdarzenia Home o koncie: konto usunięte i dane ponad plan bezpłatny.
 
 Odbiornik ``POST /api/wewnetrzne/zdarzenia-konta`` (umowa kont, webhook ``zdarzeniaKonta``; nagłówek
@@ -361,5 +362,5 @@ def test_wyzwalacz_dopuszcza_usuniecie_tylko_dla_konta_z_transakcji() -> None:
     assert audyt.ZMIENNA_USUWANIA_KONTA == "nexus.usuwanie_konta"
 
 
-def test_lancuch_rewizji_konczy_sie_na_0012() -> None:
-    assert migracje.rewizja_docelowa() == "0012"
+def test_lancuch_rewizji_konczy_sie_na_0013() -> None:
+    assert migracje.rewizja_docelowa() == "0013"

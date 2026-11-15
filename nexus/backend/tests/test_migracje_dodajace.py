@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Rewizje po początkowej są wyłącznie dodające — starsza wersja musi działać na nowszym schemacie.
 
 Migrację wykonuje krok wdrożenia przed przełączeniem wersji, a ``cofnij.sh`` wymienia tylko kod:
@@ -28,6 +29,8 @@ ZABRONIONE = frozenset(
 #: `ALTER`, `DELETE`, `TRUNCATE` i `RENAME` nadal są zabronione. Polecenia SQL (`execute`) niszczące
 #: albo zmieniające istniejące obiekty; `UPDATE` nowych kolumn, `INSERT` i `CREATE` są dozwolone.
 ZABRONIONE_SLOWA_SQL = frozenset({"DROP", "ALTER", "DELETE", "TRUNCATE", "RENAME"})
+#: ``0013`` usuwa kolumnę dawnego ``create_all`` nieznaną wydaniom od ``nr-10`` (decyzja D6, opis w rewizji).
+WYJATKI = {"0013_home_accounts_drop_trial_flag.py": frozenset({"drop_column"})}
 
 
 def _rewizje() -> list[Path]:
@@ -54,7 +57,8 @@ def test_rewizja_tylko_dodaje(plik: Path | None) -> None:
     if plik is None:
         pytest.skip("nie ma rewizji po początkowej")
     wywolania = _wywolania(_upgrade(plik))
-    zabronione = sorted({_nazwa(wywolanie) for wywolanie in wywolania} & ZABRONIONE)
+    dozwolone = WYJATKI.get(plik.name, frozenset())
+    zabronione = sorted({_nazwa(wywolanie) for wywolanie in wywolania} & ZABRONIONE - dozwolone)
     assert not zabronione, (
         f"{plik.name}: rewizja niedodająca ({', '.join(zabronione)}) łamie cofnięcie wydania"
     )
