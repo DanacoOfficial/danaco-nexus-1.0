@@ -1,16 +1,20 @@
 // Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { $, browser, expect } from '@wdio/globals';
 import { application } from '../application.js';
 
 /**
  * Registration from the app (ADR-0108) on `tests/e2e/stack.sh up` (`NEXUS_E2E_HOME_URL`, `NEXUS_E2E_ACCOUNT_DOMAIN`;
- * skipped without them). The system browser cannot be driven, so the spec registers in Home as the page would and
- * hands the return address to the running app.
+ * skipped without them). The system browser is the `xdg-open` of `e2e/bin`, which writes the address to
+ * `NEXUS_E2E_OPENED`; the spec registers in Home as the page would and hands the return address to the running app.
  */
 const home = process.env['NEXUS_E2E_HOME_URL'];
 const domain = process.env['NEXUS_E2E_ACCOUNT_DOMAIN'];
+const openedFile = process.env['NEXUS_E2E_OPENED'] ?? '';
+const lastOpened = () =>
+  existsSync(openedFile) ? (readFileSync(openedFile, 'utf8').trim().split('\n').at(-1) ?? '') : '';
 
 describe('Registration from the desktop app', function () {
   before(function () {
@@ -26,35 +30,10 @@ describe('Registration from the desktop app', function () {
   it('opens the registration page of Nexus Home that returns to the sign-in request', async () => {
     await browser.url('tauri://localhost/');
     await $('#sign-in-title').waitForDisplayed();
-    await browser.execute(() => {
-      const internals = (
-        window as unknown as {
-          __TAURI_INTERNALS__: {
-            invoke: (command: string, args?: { url?: string }, options?: unknown) => Promise<unknown>;
-          };
-        }
-      ).__TAURI_INTERNALS__;
-      const original = internals.invoke.bind(internals);
-      const opened: string[] = [];
-      (window as unknown as { __opened: string[] }).__opened = opened;
-      internals.invoke = (command, args, options) => {
-        if (command === 'plugin:opener|open_url') {
-          opened.push(String(args?.url));
-          return Promise.resolve(null);
-        }
-        return original(command, args, options);
-      };
-    });
-
+    const before = lastOpened();
     await $('button=Utwórz konto Nexus').click();
-    await browser.waitUntil(
-      async () =>
-        (await browser.execute(() => (window as unknown as { __opened: string[] }).__opened.length)) > 0,
-      { timeout: 15_000 },
-    );
-    const url = new URL(
-      await browser.execute(() => (window as unknown as { __opened: string[] }).__opened[0] ?? ''),
-    );
+    await browser.waitUntil(() => lastOpened() !== before, { timeout: 15_000 });
+    const url = new URL(lastOpened());
     expect(`${url.origin}${url.pathname}`).toBe(`${home}/zaloz-konto`);
     expect(url.searchParams.get('next')).toMatch(/^\/oauth\/authorize\?/);
     // The app waits for the return and lets the person cancel.
@@ -62,10 +41,7 @@ describe('Registration from the desktop app', function () {
   });
 
   it('signs in to the new account after the registration', async () => {
-    const opened = await browser.execute(
-      () => (window as unknown as { __opened: string[] }).__opened[0] ?? '',
-    );
-    const next = new URL(opened).searchParams.get('next') ?? '';
+    const next = new URL(lastOpened()).searchParams.get('next') ?? '';
     const name = `d${randomBytes(4).toString('hex')}`;
 
     const registered = await fetch(`${home}/api/konto/rejestracja`, {

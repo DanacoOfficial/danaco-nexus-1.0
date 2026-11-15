@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { randomBytes } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
@@ -5,9 +6,8 @@ const HOME = process.env['E2E_HOME_URL'] ?? '';
 const ACCOUNT_DOMAIN = process.env['E2E_ACCOUNT_DOMAIN'] ?? 'example.edu';
 
 /**
- * F6 gate (decisions 33 and 34): a visitor registers at Nexus Home from the webmail, the address chosen there is
- * both the account and its mailbox (Home asks Mail to create it through the service route), the webmail signs the
- * new account in on its own and the person sends mail to the new address and receives it.
+ * F6 gate (decisions 33 and 34): registration at Home from the webmail; the address is the account and its mailbox,
+ * the webmail signs the new account in and it sends and receives mail.
  */
 test('registration at Nexus Home → sign-in to the webmail → send and receive', async ({ page }) => {
   const name = `ac${randomBytes(4).toString('hex')}`;
@@ -19,7 +19,9 @@ test('registration at Nexus Home → sign-in to the webmail → send and receive
   await page.getByRole('link', { name: 'Utwórz konto Nexus' }).click();
 
   // The sign-up page of Nexus Home; the way back to the authorization request travels in `next`.
-  await expect(page).toHaveURL(new RegExp(`^${HOME.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/zaloz-konto\\?next=`));
+  await expect(page).toHaveURL(
+    new RegExp(`^${HOME.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/zaloz-konto\\?next=`),
+  );
   await page.getByLabel('Nazwa adresu').fill('postmaster');
   await expect(page.getByText('Ta nazwa jest zastrzeżona.')).toBeVisible();
   await page.getByLabel('Nazwa adresu').fill(name);
@@ -41,7 +43,7 @@ test('registration at Nexus Home → sign-in to the webmail → send and receive
   await expect(dialog.getByRole('combobox').first()).toContainText(address);
   await dialog.getByLabel('Do', { exact: true }).fill(address);
   await dialog.getByLabel('Temat').fill(subject);
-  await dialog.getByLabel('Nowa wiadomość').fill('Witaj w Nexus Mail.');
+  await dialog.getByLabel('Treść wiadomości').fill('Witaj w Nexus Mail.');
   await dialog.getByRole('button', { name: 'Wyślij', exact: true }).click();
   await expect(page.getByRole('option', { name: new RegExp(subject) }).first()).toBeVisible({
     timeout: 45_000,

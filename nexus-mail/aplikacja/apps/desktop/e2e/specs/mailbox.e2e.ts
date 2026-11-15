@@ -1,11 +1,10 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { execFileSync } from 'node:child_process';
 import { $, $$, browser, expect } from '@wdio/globals';
 
 /**
- * The signed-in flow needs the development stack of the servers (`dev-stack.sh up`) and a Nexus Home
- * account with a mailbox. `NEXUS_E2E_TOKENS` holds the JSON the app keeps in the key store (access token,
- * refresh token, expiry); it is written to the system key store before the app starts, so the sign-in
- * screen is skipped. Without it the spec is skipped.
+ * Signed-in flow on `tests/e2e/stack.sh up`: `NEXUS_E2E_TOKENS` (from `tests/e2e/native-account.mjs`) is the key
+ * store entry of the app, written before it starts, so the sign-in screen is skipped. Without it the spec is skipped.
  */
 const tokens = process.env['NEXUS_E2E_TOKENS'];
 
@@ -25,12 +24,12 @@ describe('Signed-in mailbox of the desktop app', function () {
     await browser.url('tauri://localhost/');
     const folders = await $('nav[aria-label="Foldery"]');
     await folders.waitForDisplayed({ timeout: 30_000 });
-    await expect($('button=Odebrane')).toBeDisplayed();
+    await expect(folders.$('button*=Odebrane')).toBeDisplayed();
   });
 
   it('opens a message in the reader with an isolated frame', async () => {
+    await $('[role="option"]').waitForDisplayed({ timeout: 30_000 });
     const rows = await $$('[role="option"]');
-    expect(rows.length).toBeGreaterThan(0);
     await rows[0]?.click();
     const frame = await $('iframe.message-frame');
     await frame.waitForDisplayed();
@@ -42,15 +41,16 @@ describe('Signed-in mailbox of the desktop app', function () {
     await browser.waitUntil(async () => (await browser.getWindowHandles()).length === 2, { timeout: 15_000 });
     const [main, compose] = await browser.getWindowHandles();
     await browser.switchToWindow(compose ?? '');
-    await $('input[aria-label="Temat"], label=Temat').waitForDisplayed();
+    await $('aria/Temat').waitForDisplayed({ timeout: 20_000 });
     await browser.closeWindow();
     await browser.switchToWindow(main ?? '');
   });
 
   it('switches between the modules', async () => {
     for (const name of ['Kalendarz', 'Zadania', 'Kontakty', 'Notatki', 'Ustawienia', 'Poczta']) {
-      await $(`nav[aria-label="Moduły"] button=${name}`).click();
-      await expect($(`nav[aria-label="Moduły"] button=${name}`)).toHaveAttribute('aria-current', 'page');
+      const module = $('nav[aria-label="Moduły"]').$(`button=${name}`);
+      await module.click();
+      await expect(module).toHaveAttribute('aria-current', 'page');
     }
   });
 });

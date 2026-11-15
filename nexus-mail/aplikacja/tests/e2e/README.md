@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Scenariusze end-to-end (Playwright)
 
 ## Cel
@@ -13,7 +14,8 @@ Programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail (ADR-0038, decy
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `stack.sh` | uruchomienie i zatrzymanie stosu (`up`, `down`); zapisuje `.run/e2e/e2e.env`; ustawia domenę kont Home (`E2E_ACCOUNT_DOMAIN`), osobne tokeny Home do trasy skrzynki i zdarzeń, konto właściciela platformy | zespół (git) | tak |
+| `stack.sh` | uruchomienie i zatrzymanie stosu (`up`, `down`); zapisuje `.run/e2e/e2e.env`; ustawia domenę kont Home (`E2E_ACCOUNT_DOMAIN`), osobne tokeny Home do trasy skrzynki i zdarzeń, konto właściciela platformy, klientów `nexus-mail-desktop` i `nexus-mail-mobile` w Home; łączy się z PostgreSQL projektu własną rolą `nexus_e2e` (hasło w `.run/e2e/secrets/postgres`; rola administratora kontenera: `E2E_POSTGRES_USER`, domyślnie `nexus`); przejmuje port płaszczyzny sterowania od zastępczego wystawcy `dev-stack.sh` | zespół (git) | tak |
+| `native-account.mjs` | konto scenariuszy aplikacji natywnych na działającym stosie: rejestracja w Home, logowanie klienta (`nexus-mail-desktop` domyślnie; PKCE z powrotem na `pl.danaco-core.nexus-mail://callback`), jedna wiadomość w Odebranych; zapisuje `.run/e2e/native.env` (0600: `NEXUS_E2E_EMAIL`, `NEXUS_E2E_PASSWORD`, `NEXUS_E2E_TOKENS`, `NEXUS_E2E_HOME_URL`, `NEXUS_E2E_ACCOUNT_DOMAIN`) | zespół (git) | tak |
 | `accounts.ts` | `createUser`: konto przez rejestrację Home z polem `nazwa` (adres jest loginem i skrzynką); `signInAtHome`: formularz logowania Home | zespół (git) | tak |
 | `nexus-assistant-double.mjs` | atrapa API asystenta Nexusa (prawdziwe działa tylko na produkcji) | zespół (git) | tak |
 | `rejestracja-home.spec.ts` | rejestracja w Nexus Home z webmaila → logowanie → wysyłka i odbiór (kontrola fazy Account Center) | zespół (git) | tak |

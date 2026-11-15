@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # End-to-end stack of the clients on a real mail server: Nexus Home (backend and pages behind Caddy), the
 # control plane (issuer of the mail-server tokens, ADR-0031), the administration API, the assistant and the
 # three Next.js applications on one host, as in production (poczta.localhost behind Caddy: webmail at the
@@ -7,9 +8,11 @@
 # tokens of the control plane.
 #
 #   NEXUS_HOME_KOD=<nexus-home checkout with .venv> tests/e2e/stack.sh up     build and start the services
+#     (.venv from `uv sync --extra test` in backend/: the Home data of the stack live in SQLite, aiosqlite)
 #   tests/e2e/stack.sh down                                                   stop them and drop the Home data
 #
-# Addresses and test credentials of a running stack are written to .run/e2e/e2e.env (mode 0600).
+# Addresses and test credentials of a running stack are written to .run/e2e/e2e.env (mode 0600); the account of the
+# desktop and mobile scenarios comes from `node tests/e2e/native-account.mjs` (.run/e2e/native.env).
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -30,6 +33,10 @@ elif [[ -r $VALKEY_PASSWORD_FILE ]]; then
 else
   VALKEY=redis://127.0.0.1:16379
 fi
+# Administrator role of the project PostgreSQL (compose.yaml: `nexus`; a container made by an earlier compose file keeps
+# its own, E2E_POSTGRES_USER). The stack connects with its own role `nexus_e2e`, whose password lives in $RUN/secrets.
+POSTGRES_USER=${E2E_POSTGRES_USER:-nexus}
+STACK_ROLE=nexus_e2e
 
 PORT_HOME=${E2E_PORT_HOME:-13200}
 PORT_HOME_API=${E2E_PORT_HOME_API:-13201}
@@ -47,6 +54,7 @@ WEB_URL=http://poczta.localhost:$PORT_MAIL
 CENTER_URL=$WEB_URL/ustawienia
 ADMIN_URL=$WEB_URL/admin
 CONTROL_PLANE_URL=http://127.0.0.1:$PORT_CONTROL_PLANE
+NATIVE_CALLBACK=pl.danaco-core.nexus-mail://callback
 # Domain of the account addresses (decisions 33 and 34): an account is <name>@<domain> and that address is its mailbox.
 ACCOUNT_DOMAIN=${E2E_ACCOUNT_DOMAIN:-example.edu}
 
@@ -91,20 +99,49 @@ secret() {
 psql_project() {
   local database=$1
   shift
-  sudo docker exec nexus-mail-postgres psql -U nexus -d "$database" "$@"
+  sudo docker exec -i nexus-mail-postgres psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$database" "$@"
+}
+
+stop_dev_issuer() {
+  # `dev-stack.sh up` leaves a stand-in issuer on the port of the control plane (scripts/dev-issuer.mjs); the control
+  # plane of this stack takes the port over, and the next `dev-stack.sh up` sees the port taken and starts none.
+  local file=${NEXUS_STACK_RUN:-$SERVER/.run}/pids/issuer.pid pid
+  [[ -f $file ]] || return 0
+  pid=$(cat "$file")
+  kill -0 "$pid" 2>/dev/null || return 0
+  kill "$pid"
+  for _ in $(seq 1 50); do kill -0 "$pid" 2>/dev/null || return 0; sleep 0.2; done
+  fail "the stand-in issuer $pid did not stop"
+}
+
+stack_role() {
+  # The password goes through standard input, not the command line.
+  local file=$RUN/secrets/postgres
+  [[ -s $file ]] || (umask 077 && openssl rand -hex 24 >"$file")
+  psql_project "$POSTGRES_USER" -q <<SQL
+SELECT 'CREATE ROLE $STACK_ROLE LOGIN' WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '$STACK_ROLE')
+\gexec
+ALTER ROLE $STACK_ROLE PASSWORD '$(cat "$file")';
+SQL
 }
 
 database_url() {
-  # The project PostgreSQL (15432) serves dedicated databases for this stack.
-  local name=$1
-  psql_project nexus -tAc "SELECT 1 FROM pg_database WHERE datname = '$name'" | grep -q 1 ||
-    psql_project nexus -c "CREATE DATABASE $name" >/dev/null
-  echo "postgres://nexus:$(cat "$INFRASTRUCTURE/compose/secrets/postgres_password")@127.0.0.1:15432/$name"
+  # The project PostgreSQL (15432) serves dedicated databases for this stack, owned by its role. A database left by an
+  # earlier run under another role holds only data of that run and is made anew.
+  local name=$1 owner
+  owner=$(psql_project "$POSTGRES_USER" -tAc "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = '$name'")
+  if [[ -n $owner && $owner != "$STACK_ROLE" ]]; then
+    psql_project "$POSTGRES_USER" -qc "DROP DATABASE $name WITH (FORCE)"
+    owner=
+  fi
+  [[ -n $owner ]] || psql_project "$POSTGRES_USER" -qc "CREATE DATABASE $name OWNER $STACK_ROLE"
+  echo "postgres://$STACK_ROLE:$(cat "$RUN/secrets/postgres")@127.0.0.1:15432/$name"
 }
 
 write_home_clients() {
-  printf '{"nexus-mail-web":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]},"nexus-mail-account-center":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]},"nexus-mail-admin":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]}}' \
-    "$WEB_URL" "$WEB_URL" "$CENTER_URL" "$CENTER_URL" "$ADMIN_URL" "$ADMIN_URL"
+  # The desktop and mobile apps return on their private-use scheme (RFC 8252), as in the stage configuration of Home.
+  printf '{"nexus-mail-web":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]},"nexus-mail-account-center":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]},"nexus-mail-admin":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]},"nexus-mail-desktop":{"powrot":["%s"]},"nexus-mail-mobile":{"powrot":["%s"]}}' \
+    "$WEB_URL" "$WEB_URL" "$CENTER_URL" "$CENTER_URL" "$ADMIN_URL" "$ADMIN_URL" "$NATIVE_CALLBACK" "$NATIVE_CALLBACK"
 }
 
 write_caddyfile() {
@@ -206,6 +243,8 @@ up() {
   # (dev-environment.mjs), so it answers before the plan is applied again. The API key of Stalwart is
   # read from the file at the first call that needs it, i.e. after the switch below has created it.
   log 'control plane'
+  stack_role
+  stop_dev_issuer
   start control-plane env NODE_ENV=development PORT=$PORT_CONTROL_PLANE HOST=127.0.0.1 \
     DATABASE_URL="$(database_url nexus_e2e_control)" STALWART_URL="$STALWART_HTTP_URL" \
     STALWART_API_KEY_PATH="$SERVER/.run/secrets/e2e-api-key" \
@@ -300,11 +339,11 @@ down() {
   stop caddy
   stop home
   # The Home account database goes with the stack: the platform owner is registered anew on the next start.
-  rm -rf "${RUN:?}/home" "${RUN:?}/secrets/owner.env" "${RUN:?}/e2e.env"
+  rm -rf "${RUN:?}/home" "${RUN:?}/secrets/owner.env" "${RUN:?}/e2e.env" "${RUN:?}/native.env"
 }
 
 case ${1:-} in
   up) up ;;
   down) down ;;
-  *) sed -n '2,10p' "$0"; exit 2 ;;
+  *) sed -n '3,15p' "$0"; exit 2 ;;
 esac

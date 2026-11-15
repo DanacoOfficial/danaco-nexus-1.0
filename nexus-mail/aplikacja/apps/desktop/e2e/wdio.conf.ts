@@ -1,8 +1,10 @@
 // Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { type ChildProcess, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { browser } from '@wdio/globals';
 import type { Options } from '@wdio/types';
 import { application } from './application.js';
 
@@ -11,6 +13,10 @@ const cargoDriver = join(homedir(), '.cargo', 'bin', 'tauri-driver');
 const driverPath = process.env['TAURI_DRIVER'] ?? (existsSync(cargoDriver) ? cargoDriver : 'tauri-driver');
 const port = Number(process.env['NEXUS_E2E_DRIVER_PORT'] ?? 4444);
 let driver: ChildProcess | undefined;
+
+// The app opens addresses with the `xdg-open` of e2e/bin, which records them for the specs.
+process.env['PATH'] = `${join(dirname(fileURLToPath(import.meta.url)), 'bin')}:${process.env['PATH'] ?? ''}`;
+process.env['NEXUS_E2E_OPENED'] ??= join(tmpdir(), `nexus-e2e-opened-${String(port)}`);
 
 export const config: Options.Testrunner & { capabilities: unknown[] } = {
   runner: 'local',
@@ -24,10 +30,14 @@ export const config: Options.Testrunner & { capabilities: unknown[] } = {
   framework: 'mocha',
   mochaOpts: { ui: 'bdd', timeout: 60_000 },
   logLevel: 'warn',
+  strictSelectors: false,
   onPrepare: () => {
     driver = spawn(driverPath, ['--port', String(port), '--native-port', String(port + 1)], {
       stdio: [null, process.stdout, process.stderr],
     });
+  },
+  before: async () => {
+    await browser.setWindowSize(1440, 900);
   },
   onComplete: () => {
     driver?.kill();

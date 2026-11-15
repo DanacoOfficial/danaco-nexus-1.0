@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { execFileSync } from 'node:child_process';
 import { $, $$, browser, expect } from '@wdio/globals';
 
@@ -6,7 +7,17 @@ import { $, $$, browser, expect } from '@wdio/globals';
  * and `NEXUS_E2E_TOKENS`; without them it is skipped.
  */
 const tokens = process.env['NEXUS_E2E_TOKENS'];
-const MODULES = 'nav[aria-label="Moduły"]';
+const openTab = async (name: string) => {
+  const tab = await $(`[role="tab"]=${name}`);
+  await tab.scrollIntoView({ block: 'nearest', inline: 'center' });
+  await browser.execute(
+    (element) => {
+      element.click();
+    },
+    tab as unknown as HTMLElement,
+  );
+};
+const module = (name: string) => $('nav[aria-label="Moduły"]').$(`button=${name}`);
 
 describe('Rules, automatic reply, categories, accounts and the combined inbox', function () {
   before(function () {
@@ -20,17 +31,23 @@ describe('Rules, automatic reply, categories, accounts and the combined inbox', 
 
   it('opens the sections of the settings', async () => {
     await browser.url('tauri://localhost/');
-    const settings = await $(`${MODULES} button=Ustawienia`);
+    const settings = await module('Ustawienia');
     await settings.waitForDisplayed({ timeout: 30_000 });
     await settings.click();
-    for (const section of ['Reguły', 'Odpowiedź automatyczna', 'Kategorie', 'Konta zewnętrzne', 'Dostęp do skrzynki']) {
-      await $(`[role="tab"]=${section}`).click();
+    for (const section of [
+      'Reguły',
+      'Odpowiedź automatyczna',
+      'Kategorie',
+      'Konta zewnętrzne',
+      'Dostęp do skrzynki',
+    ]) {
+      await openTab(section);
       await expect($(`[role="tab"]=${section}`)).toHaveAttribute('aria-selected', 'true');
     }
   });
 
   it('adds a rule with a condition and an action', async () => {
-    await $('[role="tab"]=Reguły').click();
+    await openTab('Reguły');
     await $('button=Dodaj regułę').click();
     await expect($('legend=Warunki')).toBeDisplayed();
     await expect($('legend=Działania')).toBeDisplayed();
@@ -39,24 +56,24 @@ describe('Rules, automatic reply, categories, accounts and the combined inbox', 
   });
 
   it('adds a category', async () => {
-    await $('[role="tab"]=Kategorie').click();
-    await $('input[aria-label="Nazwa kategorii"], label=Nazwa kategorii').setValue('Do sprawdzenia');
+    await openTab('Kategorie');
+    await $('aria/Nazwa kategorii').setValue('Do sprawdzenia');
     await $('button=Dodaj kategorię').click();
     await expect($('[role="status"]=Kategorie zapisane.')).toBeDisplayed();
   });
 
   it('shows the combined inbox with the accounts to choose from', async () => {
-    await $(`${MODULES} button=Wszystkie skrzynki`).click();
+    await module('Wszystkie skrzynki').click();
     await expect($('[role="group"][aria-label="Skrzynki"]')).toBeDisplayed();
     await expect($('button=Tylko nieprzeczytane')).toBeDisplayed();
   });
 
   it('offers snoozing and categories on an open message', async () => {
-    await $(`${MODULES} button=Poczta`).click();
+    await module('Poczta').click();
+    await $('[role="option"]').waitForDisplayed({ timeout: 30_000 });
     const rows = await $$('[role="option"]');
-    expect(rows.length).toBeGreaterThan(0);
     await rows[0]?.click();
     await expect($('button=Przypnij')).toBeDisplayed();
-    await expect($('select[aria-label="Odłóż"], label=Odłóż')).toBeDisplayed();
+    await expect($('label=Odłóż')).toBeDisplayed();
   });
 });

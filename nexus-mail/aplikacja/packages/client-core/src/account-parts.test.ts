@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 type TokenSource = (forceRefresh: boolean) => Promise<string>;
@@ -9,15 +10,21 @@ const mocks = vi.hoisted(() => ({
   settingsOpen: vi.fn<(client: unknown) => Promise<unknown>>(),
   mailOpen: vi.fn<(client: unknown) => Promise<unknown>>(),
   accounts: vi.fn<() => Promise<unknown[]>>(),
-  clients: [] as { options: { fetch?: typeof fetch; authorization?: { source: TokenSource } } }[],
+  clients: [] as {
+    options: { fetch?: typeof fetch; sameOrigin?: boolean; authorization?: { source: TokenSource } };
+  }[],
 }));
 
 vi.mock('@nexus-mail/jmap-client', async (original) => ({
   ...(await original<typeof import('@nexus-mail/jmap-client')>()),
   bearer: (source: TokenSource) => ({ source }),
   JmapClient: class {
-    options: { fetch?: typeof fetch; authorization?: { source: TokenSource } };
-    constructor(options: { fetch?: typeof fetch; authorization?: { source: TokenSource } }) {
+    options: { fetch?: typeof fetch; sameOrigin?: boolean; authorization?: { source: TokenSource } };
+    constructor(options: {
+      fetch?: typeof fetch;
+      sameOrigin?: boolean;
+      authorization?: { source: TokenSource };
+    }) {
       this.options = options;
       mocks.clients.push(this);
     }
@@ -49,7 +56,15 @@ const SESSION = 'https://mail.example.pl/jmap/session';
 
 beforeEach(() => {
   mocks.clients.length = 0;
-  for (const mock of [mocks.calendarOpen, mocks.contactsOpen, mocks.notesOpen, mocks.settingsOpen, mocks.mailOpen, mocks.accounts]) mock.mockReset();
+  for (const mock of [
+    mocks.calendarOpen,
+    mocks.contactsOpen,
+    mocks.notesOpen,
+    mocks.settingsOpen,
+    mocks.mailOpen,
+    mocks.accounts,
+  ])
+    mock.mockReset();
   mocks.calendarOpen.mockResolvedValue({ name: 'calendar' });
   mocks.contactsOpen.mockResolvedValue({ name: 'contacts' });
   mocks.notesOpen.mockResolvedValue({ name: 'notes' });
@@ -75,6 +90,12 @@ describe('account of the person', () => {
     const fetchMock = vi.fn() as unknown as typeof fetch;
     await MailAccount.open(SESSION, () => Promise.resolve('t1'), fetchMock);
     expect(mocks.clients[0]!.options.fetch).toBe(fetchMock);
+  });
+
+  it('takes the session addresses on the reached listener of a development server only', async () => {
+    await MailAccount.open(SESSION, () => Promise.resolve('t1'));
+    await MailAccount.open('http://127.0.0.1:12080/.well-known/jmap', () => Promise.resolve('t1'));
+    expect(mocks.clients.map((client) => client.options.sameOrigin)).toEqual([false, true]);
   });
 
   it('stands in for the account while the server cannot be reached', async () => {
@@ -109,7 +130,8 @@ describe('account of the person', () => {
     await account.notes();
     await expect(account.settings()).resolves.toEqual({ name: 'settings' });
     await account.settings();
-    for (const mock of [mocks.calendarOpen, mocks.contactsOpen, mocks.notesOpen, mocks.settingsOpen]) expect(mock).toHaveBeenCalledTimes(1);
+    for (const mock of [mocks.calendarOpen, mocks.contactsOpen, mocks.notesOpen, mocks.settingsOpen])
+      expect(mock).toHaveBeenCalledTimes(1);
   });
 
   it('gives the delegation of the mailbox', () => {
