@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 /** Server addresses and the OIDC client identity of a native client (desktop or mobile). */
 export interface ClientEndpoints {
   /** OIDC issuer of Nexus Home, where the person signs in with their Nexus account. */
@@ -41,9 +42,13 @@ export const HOME_SCOPES = ['openid', 'email', 'profile', 'offline_access', 'nex
 /** Hosts of the development stack that may be reached over plain HTTP (the Android emulator maps the host to 10.0.2.2). */
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '10.0.2.2']);
 
-function secureUrl(name: string, value: string): string {
+export function isDevelopmentUrl(value: string): boolean {
   const url = URL.parse(value);
-  if (!url || (url.protocol !== 'https:' && !(url.protocol === 'http:' && LOOPBACK_HOSTS.has(url.hostname))))
+  return url?.protocol === 'http:' && LOOPBACK_HOSTS.has(url.hostname);
+}
+
+function secureUrl(name: string, value: string): string {
+  if (URL.parse(value)?.protocol !== 'https:' && !isDevelopmentUrl(value))
     throw new Error(`${name} must be an https URL`);
   return value;
 }

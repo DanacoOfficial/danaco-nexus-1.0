@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import {
   bearer,
   CalendarApi,
@@ -8,6 +9,7 @@ import {
   SettingsApi,
   SharingApi,
 } from '@nexus-mail/jmap-client';
+import { isDevelopmentUrl } from './config.js';
 import { SignedOutError } from './errors.js';
 
 /** Source of the mail server token; null when the person has to sign in again. */
@@ -44,6 +46,7 @@ export class MailAccount {
   ): Promise<MailAccount> {
     const client = new JmapClient({
       sessionUrl,
+      sameOrigin: isDevelopmentUrl(sessionUrl),
       authorization: bearer(async (forceRefresh) => {
         const value = await token(forceRefresh);
         if (!value) throw new SignedOutError();

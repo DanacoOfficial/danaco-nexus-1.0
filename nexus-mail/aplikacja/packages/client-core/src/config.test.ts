@@ -1,5 +1,6 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { describe, expect, it } from 'vitest';
-import { clientEndpoints } from './config.js';
+import { clientEndpoints, isDevelopmentUrl } from './config.js';
 
 const identity = { clientId: 'nexus-mail-mobile', redirectUri: 'pl.danaco-core.nexus-mail://callback' };
 
@@ -52,5 +53,15 @@ describe('clientEndpoints', () => {
       'EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL',
     );
     expect(() => clientEndpoints({ assistantUrl: 'ftp://example.com' }, identity)).toThrow('assistantUrl');
+  });
+});
+
+describe('isDevelopmentUrl', () => {
+  it('recognises plain HTTP to a loopback host only', () => {
+    expect(isDevelopmentUrl('http://127.0.0.1:12080/.well-known/jmap')).toBe(true);
+    expect(isDevelopmentUrl('http://10.0.2.2:12080/')).toBe(true);
+    expect(isDevelopmentUrl('https://127.0.0.1/')).toBe(false);
+    expect(isDevelopmentUrl('http://mail.example.com/')).toBe(false);
+    expect(isDevelopmentUrl('not a url')).toBe(false);
   });
 });
