@@ -23,7 +23,7 @@
 | **Poza zakresem** | zdarzenia konta w pełnym brzmieniu — [Umowa kont Nexus Home](../konta/README.md); wylogowanie jednokrotne — odbiorcą jest konto Nexus One, opis w umowie kont |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
 | **Dokumenty powiązane** | [Umowa kont Nexus Home](../konta/README.md) · [Umowa rodzin i organizacji](../rodzina-firma/README.md) |
-| **Źródła normatywne** | `umowy/sync/openapi.yaml` · `umowy/sync/testy/` · `nexus_home/sync_usuwanie.py` · `nexus_home/zdarzenia_aplikacji.py` · `sync/apps/api/src/sync/internal.controller.ts` |
+| **Źródła normatywne** | `umowy/sync/openapi.yaml` · `umowy/sync/testy/` · `nexus_accounts/sync_deletion.py` · `nexus_accounts/app_events.py` · `sync/apps/api/src/sync/internal.controller.ts` |
 | **Zasada nadrzędna** | Pola `x-stan`, `x-potwierdzenia` i `x-limit-czasu-s` przy operacjach są wiążące dla klienta |
 
 ---

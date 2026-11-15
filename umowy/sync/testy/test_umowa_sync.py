@@ -1,7 +1,7 @@
 """Umowa usuwania danych Sync: poprawność specyfikacji i zgodność obu stron (klient Nexus Home, serwer Sync).
 
 Strony umowy sprawdzamy w ich źródłach w repozytoriach aplikacji projektu: klient — stałe modułu
-``nexus_home/sync_usuwanie.py``, serwer — kontroler trasy wewnętrznej Sync Nexus One. Katalogi repozytoriów:
+``nexus_accounts/sync_deletion.py``, serwer — kontroler trasy wewnętrznej Sync Nexus One. Katalogi repozytoriów:
 ``NEXUS_HOME_KOD`` i ``NEXUS_ONE_KOD`` (opcjonalne nadpisania); domyślnie ``nexus-home/`` i ``nexus-one/``
 z korzenia monorepo.
 """
@@ -22,7 +22,7 @@ SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
 KORZEN = Path(__file__).resolve().parents[3]
 HOME = Path(os.environ.get("NEXUS_HOME_KOD", KORZEN / "nexus-home")) / "backend/nexus_home"
 ONE = Path(os.environ.get("NEXUS_ONE_KOD", KORZEN / "nexus-one"))
-KLIENT = HOME / "sync_usuwanie.py"
+KLIENT = HOME.parent / "nexus_accounts/sync_deletion.py"
 SERWER = ONE / "sync/apps/api/src/sync/internal.controller.ts"
 PANEL_KLIENT = HOME / "rodzina_firma.py"
 
@@ -98,7 +98,7 @@ def test_odbiornik_zdarzen_konta_zgodny_z_serwerem_i_klientem_home(specyfikacja:
     assert "ZDARZENIA_KONTA_SEKRET" in serwer, powod
     sprawdzenie_sekretu = serwer.index("this.config.ZDARZENIA_KONTA_SEKRET")
     assert sprawdzenie_sekretu < serwer.index("accountEventSchema).transform(body)")
-    klient = _zrodlo(HOME / "zdarzenia_aplikacji.py")
+    klient = _zrodlo(HOME.parent / "nexus_accounts/app_events.py")
     assert 'NAGLOWEK_SEKRETU = "X-Nexus-Sekret"' in klient
     assert 'CEL_SYNC: "/wewnetrzne/zdarzenia-konta"' in klient
     zdarzenie = operacja["requestBody"]["content"]["application/json"]["schema"]
