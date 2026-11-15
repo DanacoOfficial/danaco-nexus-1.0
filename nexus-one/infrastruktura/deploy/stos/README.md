@@ -9,7 +9,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 ## Cel
 Jeden stos Docker Compose na etap (staging, production) uruchamia fasadę konta Chromium (Gaia) z wymianą tokenu Nexus Home, serwer Sync i serwer aktualizacji z listą zagrożeń. Wydania przechodzą jak w całym
@@ -26,9 +26,9 @@ Właściciel i administrator usług na serwerze `danaco-nexus` (wydanie, cofnię
 | `stack.sh` | uruchomienie stosu: `stack.sh <etap> up\|stop\|down\|threats\|ps\|config`; etap w obu pisowniach (kanoniczne `staging`, `production`; dawne `przedsionek`, `produkcja`) | człowiek | tak |
 | `test_stack.py` | testy `stack.sh` z atrapą `docker` (nazwa projektu, migracja starego projektu, kod 2 dla nieznanego etapu); `pytest -q test_stack.py` | człowiek | tak |
 | `production.env`, `staging.env` | ustawienia publiczne etapu (porty, wystawca, katalog danych) | człowiek | tak |
-| `danaco-nexus-one@.service` | jednostka systemd stosu etapu (`Type=oneshot`) | człowiek | tak |
-| `danaco-nexus-one-threats@.service`, `danaco-nexus-one-threats@.timer` | dobowa aktualizacja listy zagrożeń (03:20) | człowiek | tak |
 | `obrazy.env`, `obrazy.id` | obrazy wersji i ich identyfikatory; powstają w wersji wydania, nie w repozytorium | skrypty wydań | nie |
+
+Jednostki systemd stosu nie leżą w tym katalogu: ich jedynym źródłem są szablony platformy w repozytorium głównym (rozdz. 3).
 
 ## 1. Etapy i adresy
 
@@ -87,8 +87,8 @@ Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-one/{build
 
 | Co | Gdzie |
 |---|---|
-| jednostki | `danaco-nexus-one@.service`, `danaco-nexus-one-threats@.service`, `danaco-nexus-one-threats@.timer` z tego katalogu w `/etc/systemd/system` (`sudo install -m 0644`), włączone `danaco-nexus-one@<etap>` i `danaco-nexus-one-threats@<etap>.timer` (lista zagrożeń codziennie o 03:20) |
-| kontrola Chromium (nie jest etapem) | jednostki `nexus-one-chromium.service` i `nexus-one-chromium.timer` należą do platformy: szablony w `platforma/jednostki/szablony/` repozytorium `danaco-nexus-1.0` (konto bez uprawnień administratora, `OnFailure=` z alarmem, skrypt z ustalonej ścieżki repozytorium przeglądarki), instalacja `platforma/jednostki/instaluj.sh`, potem włączony tylko timer. Dwa razy na dobę (06:10 i 18:10) uruchamia `przegladarka/scripts/update-chromium.py check`. Wyjście 10 (są nowsze wydania, żaden termin nie minął) to wpis w dzienniku, wyjście 11 (termin minął: 7 dni dla nowej wersji głównej, 48 godzin dla łatek bezpieczeństwa) kończy jednostkę błędem i uruchamia alarm. Szablony czekają w gałęzi `caddy-niezawodnosc` tego repozytorium na scalenie i nie są zainstalowane ([Procedura aktualizacji Chromium](../../../docs/adr/0058-chromium-update-procedure.md)) |
+| jednostki | `danaco-nexus-one@.service` (stos etapu, `Type=oneshot`), `danaco-nexus-one-threats@.service` i `danaco-nexus-one-threats@.timer` (lista zagrożeń codziennie o 03:20) z szablonów `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/jednostki/szablony/<jednostka>.szablon` (renderowanie `platforma/jednostki/renderuj.py`); pliki w `/etc/systemd/system` wdraża `danaco-config-deploy` z katalogu konfiguracji serwera, a stan włączenia (`danaco-nexus-one@<etap>`, `danaco-nexus-one-threats@<etap>.timer`) prowadzi `/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/enabled.tsv`; ręcznej instalacji (`install`, `systemctl enable`) się nie wykonuje |
+| kontrola Chromium (nie jest etapem) | jednostki `danaco-nexus-one-chromium-check.service` i `danaco-nexus-one-chromium-check.timer` należą do platformy: szablony w `platforma/jednostki/szablony/` repozytorium `danaco-nexus-1.0` (konto bez uprawnień administratora, `OnFailure=` z alarmem, skrypt z ustalonej ścieżki repozytorium przeglądarki), wdrożenie jak jednostek stosu, włączony tylko timer. Dwa razy na dobę (07:00 i 19:00 czasu warszawskiego) uruchamia `przegladarka/scripts/update-chromium.py check`. Wyjście 10 (są nowsze wydania, żaden termin nie minął) to wpis w dzienniku, wyjście 11 (termin minął: 7 dni dla nowej wersji głównej, 48 godzin dla łatek bezpieczeństwa) kończy jednostkę błędem i uruchamia alarm (`OnFailure=`). Szablony są w gałęzi `main` repozytorium głównego; jednostek nie zainstalowano ([Procedura aktualizacji Chromium](../../../docs/adr/0058-chromium-update-procedure.md)) |
 | sekrety etapu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env` (`root:danaco-official 0640`): `POSTGRES_PASSWORD`, `NEXUS_KEK`, `NEXUS_HOME_APP_KEY` |
 | klucze | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/cup-2.pem` (CUP; publiczny w `nexus_cup_public_key` przeglądarki), `gpg/` i `gpg-fingerprint` (OpenPGP repozytoriów pakietów, publiczny `../../update-server/nexus-one-pakiety.asc`), `crx-wydania.der` ([Automatyczne aktualizacje w Windows](../../../docs/adr/0050-windows-auto-update.md)); pliki `root:danaco-official 0640`, katalog `gpg/` `root:danaco-official 0750`, `gpg-fingerprint` (odcisk klucza publicznego) `root:root 0644`; `cup-2.pem` ma dodatkowo ACL `g:1001:r`, bo kontener `update-server` działa jako `1000:1001` |
 | dane etapu | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production\|staging>/nexus-one/data/{postgres,update}` |

@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { UnsecuredJWT } from 'jose';
 import { describe, expect, it, vi } from 'vitest';
 import { HomeRejectedError, type HomeClient } from '../../src/home/home.client';
@@ -7,11 +8,11 @@ import { SYNC_SCOPE } from '../../src/sync/sync.controller';
 
 const ISSUER = 'https://home.example';
 
-function verifier(accessOfToken: ReturnType<typeof vi.fn>) {
+function verifier(accessOfToken: ReturnType<typeof vi.fn>, claims: Record<string, unknown> = {}) {
   const home = {
     configured: true,
     issuer: ISSUER,
-    verify: async () => ({ sub: 'sub-1', sid: 'sid-1', scope: 'nexus.sync' }),
+    verify: async () => ({ sub: 'sub-1', sid: 'sid-1', scope: 'nexus.sync', ...claims }),
     accessOfToken,
   } as unknown as HomeClient;
   const links = { accountOf: async () => 'account-1' } as unknown as HomeLinks;
@@ -42,6 +43,19 @@ describe('plan of a Home token in Sync', () => {
     expect(principal.limits).toEqual({ synchronizacja: true, wersjonowanie: true });
     await subject.verify(token);
     expect(accessOfToken).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores plan claims in the token: the plan comes only from /api/dostep/ja', async () => {
+    const principal = await verifier(
+      vi.fn(async () => ({ plan: null })),
+      {
+        nexus_plan: 'ultra',
+        nexus_active: true,
+        nexus_uslugi: ['agent', 'synchronizacja'],
+      },
+    ).verify(token);
+    expect(principal.plan).toBe('free');
+    expect(principal.limits).toEqual({ synchronizacja: false, wersjonowanie: false });
   });
 
   it('treats a plan Home reports as null as free', async () => {
