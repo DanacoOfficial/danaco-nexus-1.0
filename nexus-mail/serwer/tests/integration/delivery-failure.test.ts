@@ -1,6 +1,10 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createServer, type Server, type Socket } from 'node:net';
 import type { AddressInfo } from 'node:net';
+import { join } from 'node:path';
+import { TLSSocket } from 'node:tls';
 import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { call as jmap, MAIL, openSession } from './support/jmap.js';
@@ -15,10 +19,9 @@ import {
 } from './support/stack.js';
 
 /**
- * Retries and bounces of the outgoing queue against a double of the destination server (ADR-0033, mail server phase: queues with
- * retries, backoff and DSN). The double is an SMTP server on a local port that refuses the recipient with the code
- * of the test and records what it was asked. Mail for the domain `refuses.test` is sent to it through a route added
- * for the test; the outbound strategy is restored afterwards, so the rest of the stack keeps relaying to the sink.
+ * Retries and bounces of the outgoing queue (ADR-0033) against a double of the destination server that refuses the
+ * recipient with the code of the test. Mail for `refuses.test` reaches it through a route added for the test; the
+ * outbound strategy is restored afterwards.
  */
 const DOMAIN = 'refuses.test';
 
@@ -31,22 +34,28 @@ interface Double {
   connections: number;
 }
 
-function startDouble(): Promise<Double> {
+function startDouble(tlsFiles: { cert: Buffer; key: Buffer }): Promise<Double> {
   const state = { recipients: [] as string[], rcptReply: '451 4.7.1 try again later', connections: 0 };
-  const server = createServer((socket: Socket) => {
-    state.connections += 1;
+  // The plan requires TLS for outgoing mail (requireTls), so Stalwart leaves a server without STARTTLS before RCPT;
+  // the double upgrades the session with the certificate of the stack and then serves the same commands.
+  const serve = (socket: Socket, secure: boolean) => {
     socket.setEncoding('utf8');
-    socket.write('220 double.test ESMTP\r\n');
     let buffer = '';
-    socket.on('data', (chunk: string) => {
+    const onData = (chunk: string) => {
       buffer += chunk;
       let end: number;
       while ((end = buffer.indexOf('\r\n')) >= 0) {
         const line = buffer.slice(0, end);
         buffer = buffer.slice(end + 2);
         const verb = line.slice(0, 4).toUpperCase();
-        if (verb === 'EHLO' || verb === 'HELO') socket.write('250 double.test\r\n');
-        else if (verb === 'MAIL') socket.write('250 2.1.0 ok\r\n');
+        if (verb === 'EHLO') socket.write(secure ? '250 double.test\r\n' : '250-double.test\r\n250 STARTTLS\r\n');
+        else if (verb === 'HELO') socket.write('250 double.test\r\n');
+        else if (!secure && line.toUpperCase() === 'STARTTLS') {
+          socket.write('220 2.0.0 ready\r\n');
+          socket.off('data', onData);
+          serve(new TLSSocket(socket, { isServer: true, ...tlsFiles }), true);
+          return;
+        } else if (verb === 'MAIL') socket.write('250 2.1.0 ok\r\n');
         else if (verb === 'RCPT') {
           state.recipients.push(line.slice(line.indexOf('<') + 1, line.indexOf('>')).toLowerCase());
           socket.write(`${double.rcptReply}\r\n`);
@@ -55,8 +64,14 @@ function startDouble(): Promise<Double> {
           socket.end();
         } else socket.write('502 5.5.1 not offered\r\n');
       }
-    });
+    };
+    socket.on('data', onData);
     socket.on('error', () => undefined);
+  };
+  const server = createServer((socket: Socket) => {
+    state.connections += 1;
+    socket.write('220 double.test ESMTP\r\n');
+    serve(socket, false);
   });
   const double: Double = {
     server,
@@ -107,7 +122,10 @@ describe('delivery failures with Stalwart', () => {
   beforeAll(async () => {
     admin = adminClient(stack);
     sender = await createMailbox(admin, 'failure-sender', 'example.com');
-    double = await startDouble();
+    double = await startDouble({
+      cert: readFileSync(join(stack.run, 'tls/mail.crt')),
+      key: readFileSync(join(stack.run, 'tls/mail.key')),
+    });
     routeId = (
       await admin.create('x:MtaRoute', {
         '@type': 'Relay',
@@ -152,9 +170,10 @@ describe('delivery failures with Stalwart', () => {
   it('keeps a message the destination defers in the queue with a time of the next attempt, not a bounce', async () => {
     const recipient = `later-${randomBytes(3).toString('hex')}@${DOMAIN}`;
     await sendTo(recipient);
+    // A queued message has a next attempt before its first one; the entry counts once the double was asked.
     const entry = await eventually(async () => {
       const found = await control(recipient);
-      return found?.nextRetry ? found : undefined;
+      return found?.nextRetry && double.recipients.includes(recipient) ? found : undefined;
     });
     expect(double.recipients).toContain(recipient);
     // The retry is scheduled in the future (the first backoff step), so the message is neither lost nor tried in a loop.
@@ -172,7 +191,9 @@ describe('delivery failures with Stalwart', () => {
         stack,
         session,
         [MAIL],
-        [['Email/query', { accountId: session.accountId, filter: { text: recipient }, limit: 5 }, 'q']],
+        // The sender's mailbox is new for this run and receives nothing but bounces; the full-text index of the
+        // delivery report is not searched, because it is filled after the message is delivered.
+        [['Email/query', { accountId: session.accountId, limit: 10 }, 'q']],
       );
       const ids = (query?.[1]['ids'] as string[] | undefined) ?? [];
       if (ids.length === 0) return undefined;
@@ -183,7 +204,8 @@ describe('delivery failures with Stalwart', () => {
         [['Email/get', { accountId: session.accountId, ids, properties: ['subject', 'from'] }, 'g']],
       );
       return (emails?.[1]['list'] as { subject: string }[]).find((email) =>
-        /delivery|undeliver|failure|returned/i.test(email.subject),
+        // Stalwart 0.16 titles the report "Failed to deliver message"; other servers use the words of the rest.
+        /fail|delivery|undeliver|returned/i.test(email.subject),
       );
     });
     expect(bounce).toBeDefined();
