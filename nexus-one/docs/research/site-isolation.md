@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Badanie Chromium: izolacja witryn
 
 | | |
@@ -9,7 +10,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -20,10 +21,10 @@
 | **Odbiorcy** | deweloper · osoba odpowiedzialna za bezpieczeństwo |
 | **Przeznaczenie** | Zbiera elementy modelu bezpieczeństwa izolacji witryn i wnioski o bezpieczeństwie stron WebUI Nexus. |
 | **Zakres** | elementy izolacji witryn, wnioski dla stron `nexus://`, dostęp mostka, treść karty dla asystenta |
-| **Poza zakresem** | piaskownica — [Badanie Chromium: piaskownica](sandbox.md); model zagrożeń produktu — [Model zagrożeń](../security/threat-model.md) |
+| **Poza zakresem** | sandbox — [Badanie Chromium: sandbox](sandbox.md); model zagrożeń produktu — [Model zagrożeń](../security/threat-model.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Schemat nexus://](../adr/0011-nexus-url-scheme.md) · [Dostęp paneli WebUI Nexus do sieci](../adr/0035-webui-network-access.md) · [Model zagrożeń](../security/threat-model.md) |
-| **Źródła normatywne** | drzewo Chromium 154.0.8037.57 (`content/browser/`, `services/network/orb/`) · `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`content/browser/`, `services/network/public/cpp/orb/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` |
 | **Zasada nadrzędna** | Strony `nexus://` dziedziczą izolację WebUI i nie dostają uprawnień spoza mostka. |
 
 ---
@@ -43,7 +44,7 @@
 | `SiteInstance` | `content/browser/site_instance_impl.cc` | przypisanie ramek do procesów |
 | Polityka bezpieczeństwa procesów | `content/browser/security/cpsp/child_process_security_policy_impl.cc` | co proces może czytać (originy, pliki, schematy) |
 | Nawigacja | `content/browser/renderer_host/navigation_request.cc`, `content/browser/renderer_host/render_frame_host_impl.cc` | wybór procesu, walidacja zatwierdzeń |
-| ORB | `services/network/orb/orb_impl.cc` | blokowanie odpowiedzi między originami do niewłaściwego renderera |
+| ORB | `services/network/public/cpp/orb/orb_impl.cc` (w wersji 154 katalog services/network/orb) | blokowanie odpowiedzi między originami do niewłaściwego renderera |
 | WebUI | `content/public/browser/web_ui_controller.h`, `chrome/browser/ui/webui/chrome_web_ui_configs.cc` | strony `chrome://` w osobnych procesach z uprawnieniami WebUI |
 
 ---
@@ -59,7 +60,7 @@
 
 ---
 
-*Koniec dokumentu. Badanie Chromium: izolacja witryn — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Badanie Chromium: izolacja witryn — Stan wdrożenia, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

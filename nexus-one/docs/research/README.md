@@ -1,5 +1,5 @@
 <!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
-# docs/research — Badania kodu Chromium 154.0.8037.57
+# docs/research — Badania kodu Chromium
 
 | | |
 |---|---|
@@ -10,14 +10,16 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 ## Cel
-Notatki z badania kodu Chromium w wersji, na której powstała nakładka Nexus One (154.0.8037.57): gdzie leżą mechanizmy, które nakładka zmienia albo z których
-korzysta, i jakie wnioski z tego płyną dla kodu Nexus. Wszystkie ścieżki odnoszą się do drzewa `chromium/src` w tej wersji (commit `73c14f6228d7`) i są sprawdzane
-skryptem `./tools/check-chromium-paths.py`. Przypięcia na Chromium 156 i 157 nie odświeżyły notatek. Na drzewie 157.0.8103.78
-(`CHROMIUM_SRC=/danaco-nexus/danaco-projects/danaco-nexus-1.0/build/nexus-one/chromium/src ./tools/check-chromium-paths.py`, 2026-11-15) istnieje 131 ze 133
-cytowanych ścieżek; brakuje dwóch z `site-isolation.md`, bo ORB przeniesiono do `services/network/public/cpp/orb/`.
+Notatki z badania kodu Chromium: gdzie leżą mechanizmy, które łatki i kod Nexus One zmieniają albo z których korzystają, i jakie wnioski z tego płyną dla kodu
+Nexus. Opis mechanizmów powstał na wersji 154.0.8037.57 (commit `73c14f6228d7`). Ścieżki odnoszą się do drzewa przypiętej wersji 157.0.8103.78
+(commit `4b3d0dabb825`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/build/nexus-one/chromium/src`) i sprawdza je skrypt
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/internal-repositories/nexus-one/tools/check-chromium-paths.py` (domyślnie to
+drzewo; inne wskazuje zmienna `CHROMIUM_SRC`). Stan 2026-11-15: 133 ze 133 cytowanych ścieżek istnieje w drzewie 157; ORB leży od wersji 157 w
+`services/network/public/cpp/orb/` (w 154 w katalogu services/network/orb), więc na czystym drzewie 154 skrypt zgłasza tę jedną ścieżkę. Treść opisu
+mechanizmów potwierdzi budowa Chromium 157 (etap następny planu wykonawczego).
 
 ## Kto korzysta
 Deweloperzy nakładki przy zmianach łatek i kodu `//nexus`; wydawca przy przejściu na nową wersję Chromium. Dokumenty pisze deweloper, skrypt sprawdza tylko istnienie
@@ -32,11 +34,11 @@ cytowanych ścieżek.
 | `rendering-pipeline.md` | Blink, cc, Viz; wydajność i animacje ramy | człowiek | tak |
 | `profiles.md` | profile i usługi na profil | człowiek | tak |
 | `extensions.md` | rozszerzenia Manifest V3 i sklep | człowiek | tak |
-| `sync.md` | silnik i protokół Sync | człowiek | tak |
+| `sync.md` | klient i protokół Sync | człowiek | tak |
 | `prefs-and-policy.md` | preferencje i zasady | człowiek | tak |
 | `updater.md` | `//chrome/updater`, Omaha, CUP | człowiek | tak |
 | `update-server-notes.md` | ustalenia o podpisie CUP i kluczu klienta, wymagania dla serwera aktualizacji | człowiek | tak |
-| `sandbox.md` | piaskownica Windows, macOS i Linux | człowiek | tak |
+| `sandbox.md` | sandbox Windows, macOS i Linux | człowiek | tak |
 | `site-isolation.md` | izolacja witryn i model bezpieczeństwa stron WebUI | człowiek | tak |
 | `build-system.md` | GN, Ninja, Siso i warianty budowy Nexus | człowiek | tak |
 
@@ -46,7 +48,7 @@ nieaktualnych kopii nie zostawia się obok, a stare wersje zastępuje się w mie
 
 ---
 
-*Koniec dokumentu. docs/research — Badania kodu Chromium 154.0.8037.57 — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. docs/research — Badania kodu Chromium — Nawigacja, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

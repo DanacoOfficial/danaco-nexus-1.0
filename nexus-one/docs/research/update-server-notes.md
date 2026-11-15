@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Badanie Chromium: serwer aktualizacji i podpis CUP
 
 | | |
@@ -9,7 +10,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -23,7 +24,7 @@
 | **Poza zakresem** | implementacja serwera — [Serwer aktualizacji Nexus One](../../infrastruktura/update-server/README.md); decyzja — [Serwer aktualizacji](../adr/0029-update-server.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Serwer aktualizacji](../adr/0029-update-server.md) · [Nexus Updater](../adr/0007-updater.md) · [Aktualizator i protokół Omaha](updater.md) · [Serwer aktualizacji Nexus One](../../infrastruktura/update-server/README.md) |
-| **Źródła normatywne** | drzewo Chromium 154.0.8037.57 (`docs/updater/cup.md`, `docs/updater/protocol_4.md`, `components/client_update_protocol/cup.cc`, `components/update_client/request_sender.cc`) |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`docs/updater/cup.md`, `docs/updater/protocol_4.md`, `components/client_update_protocol/cup.cc`, `components/update_client/request_sender.cc`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) |
 | **Zasada nadrzędna** | Klucz CUP zależy od serwera: odpowiedzi serwera Nexus podpisuje klucz Nexus, a sklep z rozszerzeniami i komponenty zachowują klucz upstreamu. |
 
 ---
@@ -70,7 +71,7 @@ generowany lokalnie i nigdy nie trafia do repozytorium.
 
 ---
 
-*Koniec dokumentu. Badanie Chromium: serwer aktualizacji i podpis CUP — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Badanie Chromium: serwer aktualizacji i podpis CUP — Stan wdrożenia, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

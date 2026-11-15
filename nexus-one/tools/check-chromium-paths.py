@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Checks that every Chromium source path cited in docs/research exists in the pinned tree.
 
 A cited path is a backticked token whose first segment is a top-level directory of chromium/src;
@@ -8,8 +9,9 @@ Exit code 1 lists missing paths (F1 gate).
 import os, pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
-# Czyste źródła Chromium serwera (program chromium-drzewo); CHROMIUM_SRC wskazuje inne drzewo.
-src = pathlib.Path(os.environ.get("CHROMIUM_SRC", "/danaco-nexus/danaco-programs/code/chromium/154.0.8037.57/src"))
+# Drzewo przypiętej wersji 157.0.8103.78 (drzewo budowy z łatkami Nexus); CHROMIUM_SRC wskazuje inne drzewo,
+# np. czyste 154.0.8037.57 w /danaco-nexus/danaco-programs/code/chromium/154.0.8037.57/src.
+src = pathlib.Path(os.environ.get("CHROMIUM_SRC", "/danaco-nexus/danaco-projects/danaco-nexus-1.0/build/nexus-one/chromium/src"))
 top = {p.name for p in src.iterdir() if p.is_dir() and not p.name.startswith(".")} | {"BUILD.gn"}
 cited, missing = set(), []
 for doc in sorted((root / "docs" / "research").glob("*.md")):

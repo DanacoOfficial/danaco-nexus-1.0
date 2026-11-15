@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Badanie Chromium: architektura wieloprocesowa
 
 | | |
@@ -9,7 +10,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -20,10 +21,10 @@
 | **Odbiorcy** | deweloper |
 | **Przeznaczenie** | Zbiera procesy Chromium i mechanizm Mojo oraz wnioski o miejscu kodu Nexus. |
 | **Zakres** | procesy, IPC przez Mojo, wnioski dla kodu Nexus |
-| **Poza zakresem** | model bezpieczeństwa stron — [Badanie Chromium: izolacja witryn](site-isolation.md); piaskownica — [Badanie Chromium: piaskownica](sandbox.md) |
+| **Poza zakresem** | model bezpieczeństwa stron — [Badanie Chromium: izolacja witryn](site-isolation.md); sandbox — [Badanie Chromium: sandbox](sandbox.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
-| **Dokumenty powiązane** | [Badanie Chromium: izolacja witryn](site-isolation.md) · [Badanie Chromium: piaskownica](sandbox.md) · [Budowa stron WebUI i panel boczny](../adr/0026-webui-build-and-side-panel.md) |
-| **Źródła normatywne** | drzewo Chromium 154.0.8037.57 (`content/browser/`, `content/renderer/`, `services/`, `mojo/`) · `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` |
+| **Dokumenty powiązane** | [Badanie Chromium: izolacja witryn](site-isolation.md) · [Badanie Chromium: sandbox](sandbox.md) · [Budowa stron WebUI i panel boczny](../adr/0026-webui-build-and-side-panel.md) |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`content/browser/`, `content/renderer/`, `services/`, `mojo/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` |
 | **Zasada nadrzędna** | Logika konta, Sync i przestrzeni roboczych działa w procesie przeglądarki; strony WebUI komunikują się z nim wyłącznie wiadomościami mostka. |
 
 ---
@@ -41,14 +42,14 @@
 | Proces | Rola | Kluczowe ścieżki |
 |---|---|---|
 | Przeglądarka (browser) | interfejs, nawigacja, sieć (przez Network Service), profile, uprawnienia, zarządzanie procesami | `content/browser/`, `chrome/browser/`, `content/browser/renderer_host/render_process_host_impl.cc` |
-| Renderer | Blink i V8 dla jednej lub wielu stron tej samej witryny (izolacja witryn), piaskownica | `content/renderer/`, `third_party/blink/renderer/` |
+| Renderer | Blink i V8 dla jednej lub wielu stron tej samej witryny (izolacja witryn), sandbox | `content/renderer/`, `third_party/blink/renderer/` |
 | GPU (Viz) | kompozycja, rasteryzacja, wyświetlanie | `content/browser/gpu/gpu_process_host.cc`, `components/viz/service/` |
 | Network Service | cały ruch HTTP(S), ciasteczka, pamięć podręczna | `services/network/network_service.cc` |
 | Utility | izolowane usługi: dekodowanie, dźwięk, magazyn, drukowanie | `content/browser/service_host/utility_process_host.cc`, `services/` |
 | Zygote (Linux) | szybkie forkowanie rendererów z załadowanym kodem | `content/zygote/` |
 | Crashpad | zbieranie zrzutów awarii | `components/crash/core/app/` |
 
-Uruchamianie procesów potomnych: `content/browser/child_process_launcher.cc`; piaskownicę nakłada `sandbox/policy/`.
+Uruchamianie procesów potomnych: `content/browser/child_process_launcher.cc`; sandbox nakłada `sandbox/policy/`.
 
 ---
 
@@ -67,11 +68,11 @@ Uruchamianie procesów potomnych: `content/browser/child_process_launcher.cc`; p
 | Logika konta, Sync, przestrzeni roboczych i kolekcji działa w procesie przeglądarki jako usługa na profil | dostęp do sieci, `OSCrypt` i profilu wyłącznie z procesu przeglądarki |
 | Strony `nexus://` są stronami WebUI; zamiast interfejsów Mojo używają wiadomości `chrome.send` obsługiwanych przez `NexusBridgeHandler` ([Budowa stron WebUI i panel boczny](../adr/0026-webui-build-and-side-panel.md)) | renderer WebUI nie ma dostępu do plików ani sieci poza mostkiem, a wiązania Mojo powstawałyby po budowie Vite |
 | Ekstrakcja treści strony dla asystenta w rendererze karty, przekazywana przez proces przeglądarki | treść strony nigdy nie trafia bezpośrednio do renderera WebUI innej witryny |
-| Brak nowych typów procesów | każdy nowy proces to nowa polityka piaskownicy do utrzymania |
+| Brak nowych typów procesów | każdy nowy proces to nowa polityka sandboxu do utrzymania |
 
 ---
 
-*Koniec dokumentu. Badanie Chromium: architektura wieloprocesowa — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Badanie Chromium: architektura wieloprocesowa — Stan wdrożenia, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

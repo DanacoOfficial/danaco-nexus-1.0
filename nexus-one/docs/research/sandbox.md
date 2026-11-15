@@ -1,4 +1,5 @@
-# Nexus One — Badanie Chromium: piaskownica
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+# Nexus One — Badanie Chromium: sandbox
 
 | | |
 |---|---|
@@ -9,21 +10,21 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
 | | |
 |---|---|
-| **Tytuł** | Badanie Chromium: piaskownica |
+| **Tytuł** | Badanie Chromium: sandbox |
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | deweloper · osoba odpowiedzialna za bezpieczeństwo |
-| **Przeznaczenie** | Zbiera mechanizmy piaskownicy Chromium na trzech platformach i wniosek, że nakładka jej nie osłabia. |
-| **Zakres** | mechanizmy piaskownicy według platform, wnioski dla Nexus |
+| **Przeznaczenie** | Zbiera mechanizmy sandboxu Chromium na trzech platformach i wniosek, że łatki Nexus One go nie osłabiają. |
+| **Zakres** | mechanizmy sandboxu według platform, wnioski dla Nexus |
 | **Poza zakresem** | izolacja witryn — [Badanie Chromium: izolacja witryn](site-isolation.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Badanie Chromium: izolacja witryn](site-isolation.md) · [Brak formatu AppImage](../adr/0052-no-appimage.md) · [Model zagrożeń](../security/threat-model.md) |
-| **Źródła normatywne** | drzewo Chromium 154.0.8037.57 (`sandbox/`) |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`sandbox/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) |
 | **Zasada nadrzędna** | Żadna łatka Nexus nie dotyka katalogu `sandbox/`. |
 
 ---
@@ -39,7 +40,7 @@
 
 | Platforma | Mechanizm | Ścieżki |
 |---|---|---|
-| Wspólne | typy piaskownicy na proces, polityki | `sandbox/policy/`, `sandbox/policy/sandbox_type.cc` |
+| Wspólne | typy sandboxu na proces, polityki | `sandbox/policy/`, `sandbox/policy/sandbox_type.cc` |
 | Windows | tokeny ograniczone, job objects, AppContainer, niski poziom integralności, przechwytywanie interfejsów API | `sandbox/win/src/sandbox_policy_base.cc`, `sandbox/win/src/` |
 | macOS | Seatbelt (profile SBPL) | `sandbox/mac/seatbelt.cc`, `sandbox/policy/mac/renderer.sb` |
 | Linux | seccomp-BPF (filtr wywołań systemowych) i przestrzenie nazw użytkownika; `chrome-sandbox` (SUID) jako rezerwa | `sandbox/linux/seccomp-bpf/`, `sandbox/policy/linux/bpf_renderer_policy_linux.cc`, `sandbox/linux/suid/sandbox.c` |
@@ -48,13 +49,13 @@
 
 ## 2. Wnioski dla Nexus
 
-- Piaskownica nie jest osłabiana: żadna łatka Nexus nie dotyka `sandbox/`, a przełączniki `--no-sandbox` zostają wyłącznie dla testów.
-- Kod Nexus w rendererze (ekstrakcja treści) działa w istniejącej piaskownicy renderera.
+- Sandbox nie jest osłabiany: żadna łatka Nexus nie dotyka `sandbox/`, a przełączniki `--no-sandbox` zostają wyłącznie dla testów.
+- Kod Nexus w rendererze (ekstrakcja treści) działa w istniejącym sandboxie renderera.
 - Pakiety deb i rpm instalują `chrome-sandbox` z prawami `4755` tylko wtedy, gdy przestrzenie nazw użytkownika są niedostępne (logika z `chrome/installer/linux/common/`).
 
 ---
 
-*Koniec dokumentu. Badanie Chromium: piaskownica — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Badanie Chromium: sandbox — Stan wdrożenia, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
