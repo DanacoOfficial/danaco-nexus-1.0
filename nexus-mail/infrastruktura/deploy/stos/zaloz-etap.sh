@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # shellcheck disable=SC2329  # random, signing_key, url and valkey_url are run by `create` through "$@"
 # Creates the secrets and data directories of a Nexus Mail stage on the danaco-nexus host (run as root).
 #
@@ -41,7 +42,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-settings="$here/$stage.env"
+settings="$here/$variant.env"
 setting() { sed -n "s/^$1=//p" "$settings" | tail -n 1; }
 secrets_dir="$(setting SECRETS_DIR)"
 data_dir="$(setting DATA_DIR)"
