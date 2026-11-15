@@ -1471,9 +1471,8 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
         "konto testowe → podpisane zdarzenie Stripe na webhook Home → plan Personal Premium w /api/dostep "
         "i dostęp do asystenta w Nexusie; tylko staging, na produkcji pominięty",
         oczekuje=(
-            "czeka na wydanie Nexus Home z id_token tylko z tożsamością (D3) oraz Nexusa stagingu "
-            "ze schematem konta zgodnym z kodem (konta_home.konto_probne NOT NULL blokuje zapis nowego "
-            "konta, HTTP 500)"
+            "czeka na wydanie Nexus Home z id_token tylko z tożsamością (D3); przebieg 15.11.2026 13:02 UTC: "
+            "Home nr-18 wydaje pola nexus_*, pozostałe kroki (webhook, /api/dostep, asystent) zielone"
         ),
     ),
     Scenariusz(
