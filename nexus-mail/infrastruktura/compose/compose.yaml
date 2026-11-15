@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Nexus Mail on one host: `make secrets && make images && docker compose up -d` (README).
 # Production ports are published only by the edge (Caddy) and the mail server. On the development host
 # (danaco-nexus is production for other services) use compose.dev.yaml instead of these ports.
@@ -108,12 +109,18 @@ services:
   stalwart:
     # The initialiser image is the official v0.16.24 with patched OpenSSL; here it runs the server itself.
     image: ${REGISTRY:-nexus-mail}/stalwart-init:${TAG:-dev}
-    entrypoint: [/usr/local/bin/stalwart]
+    # WebHook.signatureKey is the environment variable NEXUS_WEBHOOK_KEY; without it the running server signs
+    # webhooks the control plane refuses (401) and ReloadSettings fails validation, so it is set from the secret.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - 'export NEXUS_WEBHOOK_KEY="$$(cat /run/secrets/webhook_secret)"; exec /usr/local/bin/stalwart "$$@"'
+      - stalwart
     command: [--config=/etc/stalwart/config.json]
     restart: unless-stopped
     environment:
       NEXUS_ADMIN_PASSWORD_FILE: /run/secrets/stalwart_admin_password
-    secrets: [stalwart_admin_password]
+    secrets: [stalwart_admin_password, webhook_secret]
     volumes:
       - stalwart:/var/lib/stalwart
       - ./stalwart/config.json:/etc/stalwart/config.json:ro

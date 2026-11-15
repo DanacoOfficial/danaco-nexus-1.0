@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { createHmac } from 'node:crypto';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -71,6 +72,15 @@ describe('message trace', () => {
     expect(JSON.stringify(rows.rows)).not.toContain('must never be stored');
     // An unparseable timestamp falls back to the receive time.
     expect(new Date(rows.rows[1]!['at'] as string).toISOString()).toBe('2026-09-15T10:00:00.000Z');
+  });
+
+  it('keeps antivirus milter failures in the trace, since mail then passes unscanned (D19)', async () => {
+    const body = JSON.stringify({
+      events: [{ type: 'milter.io-error', data: { queueId: 78, hostname: 'clamd', details: 'refused' } }],
+    });
+    expect((await ingest(body).expect(200)).body).toEqual({ accepted: 1 });
+    const rows = await h.pool.query("SELECT * FROM message_trace WHERE event = 'milter.io-error'");
+    expect(rows.rows[0]).toMatchObject({ queue_id: '78', remote_host: 'clamd' });
   });
 
   it('keeps sign-in failures and bans in the security log, without secrets, and serves them to services only', async () => {

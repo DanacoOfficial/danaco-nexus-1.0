@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import type { ListenerName, PlanEnvironment } from './environment.js';
 
 /**
@@ -70,6 +71,14 @@ export const WEBHOOK_EVENTS = [
   'smtp.rcpt-to-greylisted',
   'milter.action-reject',
   'milter.action-discard',
+  // Antivirus outages: mail passes unscanned (D19), so each failure is recorded in the message trace.
+  'milter.io-error',
+  'milter.timeout',
+  'milter.disconnected',
+  'milter.unexpected-response',
+  'milter.parse-error',
+  'milter.frame-invalid',
+  'milter.action-temp-fail',
   'auth.failed',
   'auth.too-many-attempts',
   'security.authentication-ban',
@@ -253,10 +262,9 @@ function outboundStrategyOperation(env: PlanEnvironment): PlanOperation {
 }
 
 /**
- * Checks of the receiving server on direct delivery (ADR-0083): STARTTLS when offered, DANE when the recipient's
- * domain publishes TLSA records for its mail host (the resolver must validate DNSSEC, otherwise none are
- * seen), MTA-STS when the domain publishes a policy. Each check is optional, so a domain without it is still
- * delivered to; "required" would refuse every domain that does not publish it.
+ * Checks of the receiving server on direct delivery (ADR-0083): STARTTLS when offered, DANE when the domain
+ * publishes TLSA records (seen only through a DNSSEC-validating resolver), MTA-STS when it publishes a policy.
+ * Each check is optional; "required" would refuse every domain that does not publish it.
  */
 function tlsStrategyOperation(env: PlanEnvironment): PlanOperation | null {
   if (env.outbound.mode !== 'mx') return null;
@@ -413,8 +421,8 @@ function milterOperation(env: PlanEnvironment): PlanOperation | null {
         port: env.antivirusMilter.port,
         stages: set(['data']),
         protocolVersion: 'v6',
-        // A scanner outage must defer mail rather than let unscanned messages through.
-        tempFailOnError: true,
+        // Decision D19: a scanner outage lets mail through (fail-open); the failure events go to the trace.
+        tempFailOnError: false,
         useTls: false,
         allowInvalidCerts: false,
         timeoutConnect: 30_000,

@@ -1,5 +1,6 @@
-# Staging of Nexus Mail on the danaco-nexus host (with compose.host.yaml): its own mail server, as in
-# compose.yaml, but without public mail ports, antivirus milter or edge. The gateway of the host serves
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Staging of Nexus Mail on the danaco-nexus host (with compose.host.yaml): its own mail server with the antivirus
+# milter (clamd, fail-open: decision D19), as in compose.yaml, but without public mail ports or edge. The gateway of the host serves
 # PUBLIC_HOST behind the staging password: webmail at the root, settings under /ustawienia, the admin portal
 # under /admin and JMAP of the staging mail server; everything else listens on 127.0.0.1 only.
 #
@@ -7,8 +8,6 @@
 # SELF_SERVICE_DOMAINS, PRIMARY_DOMAIN, PLATFORM_OWNERS and the ports PORT_WEB, PORT_SETTINGS, PORT_ADMIN,
 # PORT_CONTROL_PLANE, PORT_ADMIN_API, PORT_POSTGRES, PORT_VALKEY, PORT_STALWART.
 services:
-  clamd:
-    profiles: [antivirus]
   caddy:
     profiles: [edge]
 
@@ -16,7 +15,7 @@ services:
     image: ${NEXUS_MAIL_OBRAZ_STALWART_INIT:?}
     environment:
       MAIL_HOSTNAME: ${MAIL_HOSTNAME:?}
-      CLAMAV_MILTER: ''
+      CLAMAV_MILTER: clamd:7357
       # The API key of the control plane is not world-readable: 0640, read by the control plane through the ACL
       # of the credentials directory (infrastruktura/deploy/stos/uprawnienia-sekretow.sh).
       API_KEY_FILE_MODE: '640'

@@ -209,7 +209,7 @@ stan włączenia prowadzi `/danaco-nexus/danaco-config/danaco-server-config/syst
 
 | Nr | Krok | Polecenia (w tej kolejności) | Kontrola przed przejściem dalej |
 |---|---|---|---|
-| 1 | Decyzje przed pracą | POP3S 995, ManageSieve 4190 i IMAP 143 są w planie hosta (Definicja Ukończenia); antywirus: usługa `clamav-milter` na hoście (wiersz `enabled.tsv`) i milter w planie hosta — decyzja właściciela; drugi składnik logowania, klucze dostępu i captcha należą do Nexus Home | wpisy [rejestru blokad](../../../dokumentacja/blokady.md) rozstrzygnięte albo przyjęte jako ograniczenie |
+| 1 | Decyzje przed pracą | POP3S 995, ManageSieve 4190 i IMAP 143 są w planie hosta (Definicja Ukończenia); antywirus (decyzja D19, fail-open): milter `127.0.0.1:7357` jest w planie hosta, a na hoście potrzebne są usługi `clamav-milter` (`MilterSocket inet:7357@127.0.0.1`, `OnInfected Reject`, `OnFail Accept`) i `clamav-freshclam` (wiersze `enabled.tsv` i plik ustawień w repozytorium konfiguracji serwera); drugi składnik logowania, klucze dostępu i captcha należą do Nexus Home | wpisy [rejestru blokad](../../../dokumentacja/blokady.md) rozstrzygnięte albo przyjęte jako ograniczenie |
 | 2 | Nexus Home produkcyjny | `sudo -u danaco-nexus nexus-home-cli klucz-aplikacji nexus-mail` (klucz drukowany raz → plik `$SEK/home_app_key`, skrót do `NEXUS_HOME_KLUCZE_APLIKACJI`); w pliku środowiska Home (rozdz. 4.2) `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` i `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (`{"nexus-mail-web": "https://poczta.danaco-nexus.pl/v1/auth/backchannel-logout", …}`); `sudo systemctl restart danaco-nexus-home.service` | `curl -s -o /dev/null -w '%{http_code}\n' 'https://danaco-nexus.pl/oauth/authorize?client_id=nexus-mail-web&response_type=code&scope=openid&redirect_uri=https%3A%2F%2Fpoczta.danaco-nexus.pl%2Fauth%2Fcallback'` ≠ `400`; `curl -s https://danaco-nexus.pl/.well-known/openid-configuration` ma `"backchannel_logout_session_supported": true` |
 | 3 | Sekrety i dane | `sudo $STOS/zaloz-etap.sh production --sprawdz`, potem `sudo $STOS/zaloz-etap.sh production --wlasciciele <sub>[,<sub>…]` (lista plików: rozdz. 4.1) | `sudo $STOS/zaloz-etap.sh production --sprawdz` wypisuje tylko `present:` i `later: …/stalwart/stalwart_api_key` |
 | 4 | Serwer poczty hosta, etap pierwszy | `$MONO/nexus-mail/serwer/scripts/render-host-plan.sh --check $POCZTA`; `sudo $POCZTA/instaluj.sh`; `sudo $POCZTA/zastosuj.sh --sprawdz --start`; `sudo $POCZTA/zastosuj.sh --recovery --start` (tryb recovery kończy restart usługi; klucz API konta `administrator` w `$SEK/stalwart/stalwart_api_key`; webhook, uwierzytelnianie nadawców, nasłuchy 143/995/4190, limity Sieve); `sudo ufw allow 143/tcp`, `sudo ufw allow 995/tcp`, `sudo ufw allow 4190/tcp` | `render-host-plan.sh --check` kod 0; `zastosuj.sh --sprawdz --start` kod 0; `ss -ltn` pokazuje 143, 995 i 4190; `sudo test -s $SEK/stalwart/stalwart_api_key` kod 0 |
@@ -230,6 +230,17 @@ Host poczty: `danaco-poczta-sondy.timer` (porty, TLS, kolejka, dysk, co 15 minut
 dobę), z powiadomieniem przez `OnFailure=` (`nexus/deploy/poczta`). Na hoście są dziś tylko jednostki certyfikatu i dzienników (`systemctl list-unit-files 'danaco-poczta*'`); jednostki sond i list dodaje `sudo deploy/poczta/instaluj.sh` w repozytorium Nexusa, alarmy idą na `support@danaco-nexus.pl`. Stos: widok monitoringu w portalu administratora
 (`GET /v1/platform/monitoring`), a w pełnym Compose reguły `compose/observability/alerts.yml`.
 
+Antywirus (decyzja D19): przy niedostępnym `clamd` albo milterze poczta przechodzi bez skanowania (fail-open), zdarzenia
+`milter.*` trafiają do śladu wiadomości, a alarm daje reguła `AntivirusDown` (sondy `clamd:3310` `PING` i `clamd:7357` TCP)
+oraz na hoście `danaco-poczta-sondy --stan` (milter `127.0.0.1:7357`, `clamdscan --ping 1`).
+
+Próby na API zarządzania Stalwarta etapu (decyzja D20): `stalwart-trials.sh <etap> schema|get|set|smtp`. Skrypt
+`stalwart-trials.mjs` działa w kontenerze `nexus-mail-<etap>-control-plane-1` z UID i GID pliku
+`/credentials/stalwart_api_key` (2000:2000), sam czyta klucz i go nie wypisuje; pola o nazwach z `secret`, `password`,
+`private`, `token` albo końcówką `key` są w wynikach zastępowane `<pominięte>`. Przykład kontroli planu hosta wobec
+schematu działającego serwera: `stalwart-trials.sh staging schema > $TMPDIR/schemat.json`, potem
+`python3 -I $MONO/nexus/deploy/poczta/plan.py sprawdz --schemat $TMPDIR/schemat.json $MONO/nexus/deploy/poczta/konfiguracja.ndjson`.
+
 Serwer poczty hosta (production): katalog tokenów poczty jako domyślny katalog `danaco-poczta`, konta systemowe
 na hasłach aplikacji — `nexus/deploy/poczta` i ADR-0032.
 
@@ -247,6 +258,7 @@ na hasłach aplikacji — `nexus/deploy/poczta` i ADR-0032.
 | `zaloz-etap.sh` | zakładanie sekretów i katalogów danych etapu (`--sprawdz` tylko raportuje) | zespół (git) | tak |
 | `test_create_stage.py` | testy `zaloz-etap.sh --sprawdz` w katalogu tymczasowym (obie pisownie etapu, raport braków, brak zmian na dysku); `pytest -q test_create_stage.py` | zespół (git) | tak |
 | `uprawnienia-sekretow.sh` | właściciel, tryb i ACL plików sekretów oraz katalogu poświadczeń serwera poczty (`--sprawdz` tylko raportuje) | zespół (git) | tak |
+| `stalwart-trials.sh`, `stalwart-trials.mjs` | próby na API zarządzania Stalwarta etapu bez odczytu klucza przez wywołującego (D20, rozdz. 6) | zespół (git) | tak |
 | `caddy-domeny-klientow.caddy` | fragment produkcyjnego serwera Caddy dla nazw usługowych domen klientów | zespół (git) | tak |
 | `obrazy.env`, `obrazy.id` | znaczniki i identyfikatory obrazów wersji | skrypt budowy wydania | nie (tylko w wersji) |
 

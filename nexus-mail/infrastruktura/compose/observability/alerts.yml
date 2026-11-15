@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 groups:
   - name: nexus-mail
     rules:
@@ -31,3 +32,10 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: '{{ $labels.instance }} odpowiada wolniej niż 2 s'
+      # Decyzja D19: przy niedostępnym antywirusie poczta przechodzi bez skanowania (fail-open), więc alarm.
+      - alert: AntivirusDown
+        expr: probe_success{job=~"antivirus|antivirus-milter"} == 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: 'Antywirus poczty {{ $labels.instance }} nie odpowiada od 5 minut: poczta przechodzi bez skanowania'

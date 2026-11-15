@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # ADR-0033: Antyspam: ustawienia domyślne Stalwarta, greylisting wyłączony
 
 - Status: przyjęta (wyłączenie greylistingu to decyzja właściciela z 12.10.2026)
@@ -28,7 +29,10 @@ dochodzić bez opóźnienia, a ochronę przed spamem dają uwierzytelnianie nada
 
 - Zmiana czasu greylistingu to zmiana zmiennej i ponowne nałożenie planu.
 - Skuteczność filtra trzeba ocenić na ruchu produkcyjnym (kwarantanna w portalu, ADR-0029); wynik oceny może uzasadnić własne reguły.
-- Antywirus (ClamAV przez milter) jest osobnym mechanizmem; na hoście wymaga zatwierdzenia pakietu `clamav-milter` przez właściciela.
+- Antywirus (ClamAV przez milter) jest osobnym mechanizmem. Decyzja właściciela D19 z 15.11.2026: `clamav-milter` włączony
+  najpierw na stagingu, potem w planie hosta; przy niedostępnym antywirusie poczta przechodzi (fail-open: `MtaMilter.tempFailOnError:
+  false`, `OnFail Accept` w `clamav-milter.conf`), a zdarzenia `milter.*` trafiają do śladu wiadomości (webhook) i alarmu
+  (`AntivirusDown` w `infrastruktura/compose/observability/alerts.yml`; na hoście sonda `danaco-poczta-sondy --stan`).
 
 ## Dopisek z 11.10.2026 (A2): stan Bayesa i DNSBL, greylisting, ARC
 

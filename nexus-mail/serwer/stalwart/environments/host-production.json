@@ -53,7 +53,7 @@
     ]
   },
   "outbound": { "mode": "mx", "ipLookup": "v4Only" },
-  "antivirusMilter": null,
+  "antivirusMilter": { "host": "127.0.0.1", "port": 7357 },
   "webhook": {
     "url": "http://127.0.0.1:8913/internal/webhooks/stalwart",
     "signatureKeyVariable": "NEXUS_WEBHOOK_KEY"
