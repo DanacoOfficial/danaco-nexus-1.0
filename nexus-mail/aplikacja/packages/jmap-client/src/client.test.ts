@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { describe, expect, it } from 'vitest';
 import { bearer, expandTemplate, JmapClient } from './client.js';
 import { JmapMethodError, JmapNetworkError, JmapRequestError } from './errors.js';
@@ -636,6 +637,29 @@ describe('client edge cases', () => {
       globalThis.fetch = original;
     }
     expect(expandTemplate('/d/{accountId}/{blobId}', { accountId: 'a 1' })).toBe('/d/a%201/{blobId}');
+  });
+
+  it('keeps no more API requests in flight than the server allows, also when one fails', async () => {
+    let inFlight = 0;
+    let highest = 0;
+    let calls = 0;
+    const fake = server({ 'Mailbox/get': () => ({ list: [], state: 'm1', notFound: [] }) }, async (url) => {
+      if (url.endsWith('/.well-known/jmap')) return new Response(null, { status: 204 });
+      inFlight += 1;
+      highest = Math.max(highest, inFlight);
+      calls += 1;
+      const failing = calls === 3;
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      inFlight -= 1;
+      return failing ? new Response('{}', { status: 500 }) : new Response(null, { status: 204 });
+    });
+    const { client: jmap } = client(fake.fetch);
+    const results = await Promise.allSettled(
+      Array.from({ length: 10 }, () => jmap.call('Mailbox/get', { accountId: 'a1' })),
+    );
+    expect(highest).toBe(SESSION.capabilities[CAPABILITIES.core].maxConcurrentRequests);
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(9);
+    expect(results.filter((result) => result.status === 'rejected')).toHaveLength(1);
   });
 });
 
