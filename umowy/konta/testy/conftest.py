@@ -37,7 +37,7 @@ if POWOD_POMINIECIA is None:
     from nexus_home.config import Settings
     from nexus_home.db import Database, utcnow
     from nexus_home.models.konta import PortalUser
-    from nexus_home.oidc.klienci import AdresyKlienta
+    from nexus_accounts.oidc.clients import AdresyKlienta
     from nexus_home.platnosci.model import Subskrypcja
 
 
