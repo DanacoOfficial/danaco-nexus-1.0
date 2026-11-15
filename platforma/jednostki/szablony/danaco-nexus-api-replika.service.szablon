@@ -1,7 +1,7 @@
 [Unit]
 Description=Danaco Nexus — druga replika API i interfejsu WWW (127.0.0.1:8931)
 Documentation=file://@NEXUS_KOD@/dokumentacja/eksploatacja/SKALOWANIE.md
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 After=network.target danaco-nexus-postgres.service danaco-nexus-valkey.service
 Wants=danaco-nexus-valkey.service
 Requires=danaco-nexus-postgres.service

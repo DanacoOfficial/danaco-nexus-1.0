@@ -1,5 +1,5 @@
 # Aplikacja Nexus: app., przedsionek test-app. oraz api. (integracje i usługi Nexus One drugiego toru).
-#   app.            → aplikacja Nexus (127.0.0.1:8930)
+#   app.            → aplikacja Nexus (repliki API 127.0.0.1:8930 i 127.0.0.1:8931, bez powinowactwa)
 #   test-app.       → przedsionek aplikacji Nexus (127.0.0.1:8950)
 #   api.            → samo API (integracje) oraz usługi Nexus One drugiego toru (8990–8992)
 # Aplikacja sama dokłada X-Robots-Tag: noindex na hostach app. i test-app. oraz robots.txt bez Sitemap
@@ -19,7 +19,7 @@ app.danaco-nexus.pl {
 		}
 		import danaco-nexus-dziennik-bez-kodu
 	}
-	import danaco-nexus-aplikacja-proxy 127.0.0.1:8930
+	import danaco-nexus-aplikacja-repliki 127.0.0.1:8930 127.0.0.1:8931
 }
 
 # Przedsionek aplikacji: hasło dla ruchu z zewnątrz, z wyjątkiem punktów Nexus One aplikacji (własne

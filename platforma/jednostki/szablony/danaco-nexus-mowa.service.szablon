@@ -1,7 +1,7 @@
 [Unit]
 Description=Danaco Nexus — proces mowy (rozpoznawanie i synteza mowy poza API)
 Documentation=file://@NEXUS_KOD@/dokumentacja/eksploatacja/SKALOWANIE.md
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 After=network-online.target
 Wants=network-online.target
 RequiresMountsFor=@NEXUS_MONTOWANIE@
