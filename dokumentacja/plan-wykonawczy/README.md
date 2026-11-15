@@ -777,3 +777,38 @@ Runda 2 kontynuuje pakiety od stanu zapisanego w `stan/P1.md`…`stan/P8.md` po 
 4. Kontrola: kody HTTP adresów `danaco-nexus.pl`, `app.`, `api.`, `test.`, `poczta.`, `test-poczta.`, chmury;
    `systemctl --failed` bez nowych pozycji; `wydania/e2e.sh staging` kod 0.
 5. Przy błędzie: powrót do rewizji z punktu 2, ponowne wdrożenie, opis w `stan/P2.md`.
+
+---
+
+## 18. Runda 3
+
+Runda 3 zamyka kroki pozostałe po rundzie 2 (proces `wf_baab0a57-0a9`; raport zbiorczy w `stan/P8.md`). Obowiązują
+rozdz. 1–4, 13 i 17 z poniższymi zmianami.
+
+### 18.1 Decyzje Danaco Official z 15.11.2026 (runda 3)
+
+| # | Decyzja |
+|---|---|
+| D22 | Stały klaster (albo stała baza w klastrze projektu) PostgreSQL do testów Nexus Home; `NEXUS_HOME_TEST_POSTGRES_URL` wskazuje go w kontroli wydań. |
+| D23 | Przy wdrożeniu włącza się drugą replikę API i drugi proces roboczy Nexusa (`enabled.tsv`, `NEXUS_BAZA_REPLIKI_API=2`, podział pamięci). |
+| D24 | Kontener emulatora Androida (`danaco-vm-broker`) dostaje przekazanie portów hosta 13002, 13200, 12080 i 13003 stosu e2e Nexus Mail. |
+| D25 | Kopie `nexus.env.pre-t27-fix` w `$SEK/nexus/{production,staging}` usuwa się. |
+| D26 | Scenariusz `platnosc-plan` używa istniejącego sekretu webhooka Stripe stagingu. |
+| D27 | `$PROJ/repository.git` usuwa się (przez kosz), razem z odwołaniami (`danaco-server-config/accounts/nexus/gitconfig`, opisy katalogów); przed usunięciem sprawdza się, czy `danaco-project-provision` ani kontrole układu go nie wymagają i nie odtworzą. |
+| D28 | Skrzynka współdzielona (ADR-0030): w Stalwarcie 0.16.24 prawo „odczyt i wysyłka” daje pełny dostęp do folderów skrzynki — przyjęte, opisane w ADR. |
+| D29 | Kontenery Nexus Mail stagingu (sieć mostu) łączą się przez `danaco-api-gateway` (nasłuch proxy na adresie mostu z ograniczeniem do sieci źródłowej stagingu); produkcja (sieć hosta) przez zmienne stosu i wpis UID. |
+| D30 | Antywirus serwera poczty hosta (D19): `clamav-freshclam` i `clamav-milter` włączone, milter w planie hosta z fail-open, wdrożone po kontroli i z punktem przywracania. |
+
+### 18.2 Pakiety rundy 3
+
+| Pakiet | Zakres | Warunek |
+|---|---|---|
+| S1 | P1: porcja 4e część 2 (wewnętrzne API Home ↔ program kont z kluczem usługi, rewizja usuwająca tabele kont z `nexus_home`), D22 | — |
+| S2 | P2: porcja 2 łatek `realizacja-caddy` i zamknięcie gałęzi; `Permissions-Policy` na `danaco-nexus.pl`; przyczyna zapisu `CHANGELOG.md` jako root przy eksporcie; D25, D27, D24, D30; prawa klienta CIPD w `depot_tools` (prośba P6); usunięcie drzewa `pw/p2-jedno-zrodlo` | — |
+| S3 | P3: migracja Alembic Nexusa dla `konta_home.konto_probne` (doraźnie ustawiono `DEFAULT false` na produkcji i stagingu 15.11 12:20 UTC); pomiary 2.1–2.3 i 3.1 na stagingu; krok 7 (SMTP przez tunel CONNECT w `nexus/backend/nexus/mail.py` i `portal/kolejka_poczty.py`); D23 (konfiguracja i wiersze `enabled.tsv` jako wyjątek w `/danaco-nexus/danaco-config`, bez restartu produkcji); nazwa jednostki `danaco-nexus-mowa` zgodna z testem nazw | — |
+| S4 | P4: poprawka UP017 `nexus/deploy/poczta/zarzadzanie.py:143` (pierwsza, blokuje kryterium P3); powtórzenie `test:integration`; warunek trybu 710 z ACL w `instaluj.sh`; `testy-e2e.md`; ADR-0030 według D28 | — |
+| S5 | Ruch wychodzący (R3): D29; zmienne proxy Nexus Mail w `compose.host-mail.yaml` (wyjątek w plikach P4); wpisy `manifest.tsv` z `egress-proxy.conf` dla jednostek programu kont i etapu 4; aktualizacja `platforma/OUTBOUND-TRAFFIC.md` | — |
+| S6 | P5: L18 (puste okno wiadomości desktopu); pozostałe scenariusze Playwright; Android z kontem po D24 | Android po S2 (D24) |
+| S7 | P7: wiersz ADR-0081 w `DECISIONS.md`; `OnFailure=danaco-notify@` w szablonie `danaco-nexus-one-chromium-check` (plik P6); notatki `docs/research` o ścieżkach drzewa 157 | — |
+| S8 | P8: łatki P8 z `realizacja-caddy` (scenariusze `usuniecie-konta`, `chmura-sso`, `nexus-mail`, `E2E_DOMENA_KONT`, ADR-0052, ADR-0053, `umowy/README.md`) dostosowane do D3; komunikat pominięcia `nexus-mail` | — |
+| S9 | P8 krok 5 ponownie: zbiorcze sprawdzenie, aktualizacja statusów planów P1–P8, lista na etap następny (rozdz. 14) | po S1–S8 |
