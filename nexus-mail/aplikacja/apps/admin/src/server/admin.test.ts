@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { randomBytes } from 'node:crypto';
 import { type OidcClient, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
 import { COOKIES } from './cookies';
@@ -296,6 +297,7 @@ describe('runtime and handlers', () => {
       ADMIN_API_URL: 'http://127.0.0.1:13004',
       VALKEY_URL: 'redis://127.0.0.1:1',
       SESSION_KEY: randomBytes(32).toString('base64'),
+      TRUSTED_PROXY_HOPS: '2',
     };
     try {
       const first = runtime();
@@ -303,6 +305,9 @@ describe('runtime and handlers', () => {
       expect(first.auth.scope).toBeUndefined();
       expect(first.publicOrigin).toBe(ORIGIN);
       expect(first.homeAccountUrl).toBe('https://home.example.com/konto');
+      // The sign-in routes are limited with counters in the Valkey of the sessions.
+      expect(first.limits?.hops).toBe(2);
+      expect(first.limits?.counters).toBe((first.auth.sessions as unknown as { kv: unknown }).kv);
       (first.auth.sessions as unknown as { kv: { disconnect: () => void } }).kv.disconnect();
     } finally {
       process.env = environment;

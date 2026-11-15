@@ -1,4 +1,12 @@
-import { type AuthContext, type KeyValue, OidcClient, SessionStore } from '@nexus-mail/bff';
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+import {
+  type AuthContext,
+  type KeyValue,
+  OidcClient,
+  type RequestLimits,
+  SessionStore,
+  trustedProxyHops,
+} from '@nexus-mail/bff';
 import { Redis } from 'ioredis';
 import { adminConfig } from './config';
 import { COOKIES } from './cookies';
@@ -8,6 +16,8 @@ export interface AdminRuntime {
   adminApiUrl: string;
   homeAccountUrl: string;
   publicOrigin: string;
+  /** Request limits of the sign-in routes; absent in tests. */
+  limits?: RequestLimits;
   fetch?: typeof fetch;
 }
 
@@ -18,7 +28,8 @@ export function runtime(): AdminRuntime {
   if (current) return current;
   const config = adminConfig();
   const key = Buffer.from(config.SESSION_KEY, 'base64');
-  const kv: KeyValue = new Redis(config.VALKEY_URL, { maxRetriesPerRequest: 3 });
+  const valkey = new Redis(config.VALKEY_URL, { maxRetriesPerRequest: 3 });
+  const kv: KeyValue = valkey;
   const sessions = new SessionStore(kv, key, config.SESSION_TTL_DAYS * 86_400);
   const oidc = new OidcClient(config.HOME_ISSUER, config.OIDC_CLIENT_ID);
   current = {
@@ -26,6 +37,7 @@ export function runtime(): AdminRuntime {
     adminApiUrl: config.ADMIN_API_URL,
     homeAccountUrl: config.HOME_ACCOUNT_URL ?? `${config.HOME_ISSUER.replace(/\/+$/, '')}/konto`,
     publicOrigin: new URL(config.PUBLIC_URL).origin,
+    limits: { counters: valkey, hops: trustedProxyHops() },
   };
   return current;
 }
