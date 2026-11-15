@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Rejestr decyzji architektonicznych
 
 Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę porównania wariantów, decyzję i konsekwencje.
@@ -11,14 +12,14 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 | [0005](dokumentacja/adr/0005-desktop-tauri.md) | Desktop na Tauri 2 z tym samym kodem interfejsu co web. |
 | [0006](dokumentacja/adr/0006-mobile-react-native.md) | Mobile na React Native (Expo) współdzielącym pakiety domenowe z webem. |
 | [0007](dokumentacja/adr/0007-monorepo-web.md) | Webmail i portale w Next.js w monorepo pnpm; eksport statyczny dla desktopu. |
-| [0008](dokumentacja/adr/0008-nexus-accounts-oidc.md) | `nexus-mail-accounts` jest dostawcą OIDC ekosystemu i jedynym katalogiem Stalwarta (katalog domyślny — per domena to funkcja Enterprise); płaszczyzna sterowania używa klucza API, IMAP/SMTP haseł aplikacji. |
+| [0008](dokumentacja/adr/0008-nexus-accounts-oidc.md) | Zastąpiona przez ADR-0031 (konta w Nexus Home); fakty o katalogu OIDC Stalwarta obowiązują. Pierwotnie: `nexus-mail-accounts` jest dostawcą OIDC ekosystemu i jedynym katalogiem Stalwarta (katalog domyślny — per domena to funkcja Enterprise); płaszczyzna sterowania używa klucza API, IMAP/SMTP haseł aplikacji. |
 | [0009](dokumentacja/adr/0009-design-system.md) | Design system rozszerza tokeny Danaco Nexus o warstwę pocztową i cztery motywy. |
 | [0010](dokumentacja/adr/0010-wielokontowosc.md) | Konta zewnętrzne obsługuje serwerowa usługa `connector` (IMAP, Gmail API, Graph, EWS tylko on-premises) bez utrwalania treści. |
 | [0011](dokumentacja/adr/0011-szyfrowanie.md) | Szyfrowanie at rest na wszystkich magazynach, E2E OpenPGP i S/MIME po stronie klienta, wyszukiwanie dla E2E lokalnie, treść E2E nie trafia do asystenta. |
 | [0012](dokumentacja/adr/0012-nazwa-asystenta.md) | W kodzie asystent nazywa się `assistant`; w interfejsie „Nexus” (nazwa „Copilot” zastąpiona przez ADR-0073). |
 | [0013](dokumentacja/adr/0013-logo.md) | Zastąpiona przez ADR-0089: pierwotny znak (dwa łuki na gradiencie Aurora) był propozycją agenta bez zgody właściciela; gradient Aurora jest tylko dla znaku Nexusa. |
 | [0014](dokumentacja/adr/0014-tokeny.md) | Tokeny W3C DTCG budowane Style Dictionary do CSS, TS i RN; kontrast WCAG AA testowany dla 4 motywów. |
-| [0015](dokumentacja/adr/0015-notatki.md) | Notatki to pliki HTML w drzewie JMAP FileNode pod katalogiem `Notes`. |
+| [0015](dokumentacja/adr/0015-notatki.md) | Zastąpiona przez ADR-0060. Pierwotnie: notatki to pliki HTML w drzewie JMAP FileNode pod katalogiem `Notes`. |
 | [0016](dokumentacja/adr/0016-kontenery-docker.md) | Docker Engine na hoście z danymi na `/danaco` i publikacją portów tylko na 127.0.0.1. |
 | [0017](dokumentacja/adr/0017-kontrakty-api.md) | OpenAPI 3.1 generowane z NestJS, klienci TS generowani `openapi-typescript`, błędy RFC 9457. |
 | [0018](dokumentacja/adr/0018-testy.md) | Vitest z progiem 95%, Testcontainers, Playwright, WebdriverIO+tauri-driver, Maestro, k6. |
