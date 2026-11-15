@@ -1,16 +1,32 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Signs in with the test account of the development stack: NEXUS_E2E_EMAIL and NEXUS_E2E_PASSWORD (maestro test -e ...).
 # The login page of Nexus Home opens in the system browser; Maestro drives it like any other screen.
 appId: pl.danacocore.nexusmail
 ---
 - launchApp:
     clearState: true
-- tapOn: 'Zaloguj się kontem Nexus'
-- tapOn: 'Adres e-mail'
-- inputText: ${NEXUS_E2E_EMAIL}
-- tapOn: 'Hasło'
-- inputText: ${NEXUS_E2E_PASSWORD}
-- hideKeyboard
-- tapOn: 'Zaloguj się'
+# The heading of the screen has the text of the button; the button is the second match.
+- tapOn:
+    text: 'Zaloguj się kontem Nexus'
+    index: 1
+# The first start of Chrome on a fresh device asks about a Google account.
+- tapOn:
+    text: 'Używaj bez konta'
+    optional: true
+# Signed in at Nexus Home already (the browser keeps its session), the app gets the mailbox without the form.
+- extendedWaitUntil:
+    visible: 'Adres e-mail|Napisz wiadomość'
+    timeout: 30000
+- runFlow:
+    when:
+      visible: 'Adres e-mail'
+    commands:
+      - tapOn: 'Adres e-mail'
+      - inputText: ${NEXUS_E2E_EMAIL}
+      - tapOn: 'Hasło'
+      - inputText: ${NEXUS_E2E_PASSWORD}
+      # The page has the heading and the button "Zaloguj się"; Enter sends the form.
+      - pressKey: Enter
 - extendedWaitUntil:
     visible: 'Napisz wiadomość'
     timeout: 60000
