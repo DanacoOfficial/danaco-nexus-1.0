@@ -2,7 +2,7 @@
 # packages it uses are built, then only Next.js's self-contained server runs, as `node`.
 ARG APP=web
 
-FROM node:24-bookworm-slim AS base
+FROM node:24-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20 AS base
 ENV PNPM_HOME=/pnpm CI=true NEXT_TELEMETRY_DISABLED=1
 RUN corepack enable && corepack prepare pnpm@12.4.2 --activate
 WORKDIR /app
@@ -20,7 +20,7 @@ COPY . .
 RUN pnpm install --frozen-lockfile --offline \
   && NEXT_OUTPUT=standalone pnpm --filter "@nexus-mail/${APP}..." run build
 
-FROM node:24-bookworm-slim
+FROM node:24-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
 # The runtime needs only node: npm and corepack (with their bundled tar, undici, ip-address) are removed.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ARG APP
