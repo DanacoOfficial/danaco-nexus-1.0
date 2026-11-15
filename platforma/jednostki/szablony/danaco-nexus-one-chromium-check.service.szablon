@@ -3,7 +3,7 @@ Description=Danaco Nexus One — kontrola wersji stabilnej Chromium (update-chro
 Documentation=file://@PLATFORMA@/../nexus-one/docs/adr/0058-chromium-update-procedure.md
 Wants=network-online.target
 After=network-online.target
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 
 [Service]
 Type=oneshot
