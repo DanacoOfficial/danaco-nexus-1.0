@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 appId: pl.danacocore.nexusmail
 name: Ustawienia zmieniają motyw, a stan przełączników jest podany tekstem
 tags: [konto]
@@ -6,19 +7,21 @@ tags: [konto]
     file: podflowy/logowanie.yaml
 - tapOn: 'Ustawienia'
 - assertVisible: 'Wygląd'
-- tapOn: 'Motyw'
+- tapOn: 'Motyw, .*'
 - tapOn: 'Ciemny'
 - takeScreenshot: motyw-ciemny
-- tapOn: 'Motyw'
+- tapOn: 'Motyw, .*'
 - tapOn: 'AMOLED'
 - takeScreenshot: motyw-amoled
-- tapOn: 'Motyw'
+- tapOn: 'Motyw, .*'
 - tapOn: 'Północ'
 - takeScreenshot: motyw-polnoc
-- tapOn: 'Motyw'
+- tapOn: 'Motyw, .*'
 - tapOn: 'Jasny'
 - scrollUntilVisible:
     element: 'Blokada biometryczna'
 - assertVisible: 'Wyłączone'
+- scrollUntilVisible:
+    element: 'Wyloguj'
 - tapOn: 'Wyloguj'
 - assertVisible: 'Zaloguj się kontem Nexus'

@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 appId: pl.danacocore.nexusmail
 name: Kontakty mają pełną kartę, grupy, import i eksport; notatki mają foldery, etykiety i przypięcie
 tags: [konto]
@@ -13,8 +14,11 @@ tags: [konto]
 - assertVisible: 'Imię'
 - tapOn: 'Imię'
 - inputText: 'Anna'
+# The keyboard covers the next fields of the form.
+- hideKeyboard
 - tapOn: 'Nazwisko'
 - inputText: 'Kowalska'
+- hideKeyboard
 - tapOn: 'Dodaj adres'
 - tapOn: 'Zapisz'
 - assertVisible: 'Anna Kowalska'
@@ -24,8 +28,10 @@ tags: [konto]
 - tapOn: 'Nowa notatka'
 - tapOn: 'Tytuł notatki'
 - inputText: 'Plan na tydzień'
+- hideKeyboard
 - tapOn: 'Dodaj etykietę'
 - inputText: 'praca'
+- hideKeyboard
 - tapOn: 'Zapisz'
 - assertVisible: 'Plan na tydzień'
 - tapOn: 'Plan na tydzień'

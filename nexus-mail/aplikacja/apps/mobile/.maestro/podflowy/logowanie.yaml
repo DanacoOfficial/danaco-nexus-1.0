@@ -3,6 +3,8 @@
 # The login page of Nexus Home opens in the system browser; Maestro drives it like any other screen.
 appId: pl.danacocore.nexusmail
 ---
+# A clean browser: no tab of an earlier flow and no Home session of another account (rejestracja.yaml signs one in).
+- clearState: com.android.chrome
 - launchApp:
     clearState: true
 # The heading of the screen has the text of the button; the button is the second match.

@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 appId: pl.danacocore.nexusmail
 name: Reguły, odpowiedź automatyczna, kategorie, odkładanie i wspólna skrzynka są dostępne
 tags: [konto]
@@ -9,7 +10,9 @@ tags: [konto]
 - tapOn: 'Reguły'
 - tapOn: 'Dodaj regułę'
 - assertVisible: 'Warunki'
-- assertVisible: 'Działania'
+# The editor of a rule is longer than the screen.
+- scrollUntilVisible:
+    element: 'Działania'
 - back
 - tapOn: 'Odpowiedź automatyczna'
 - assertVisible: 'Odpowiadaj automatycznie'
@@ -17,18 +20,19 @@ tags: [konto]
 - tapOn: 'Kategorie'
 - tapOn: 'Nazwa kategorii'
 - inputText: 'Do sprawdzenia'
+# The first tap with the keyboard open only hides the keyboard.
+- hideKeyboard
 - tapOn: 'Dodaj kategorię'
 - assertVisible: 'Kategorie zapisane.'
 - back
 - tapOn: 'Konta zewnętrzne'
-- assertVisible: 'Dodaj konto'
+# The development stack has no providers of external accounts configured; the screen says so.
+- assertVisible: 'Dodaj konto|Konta zewnętrzne nie są włączone na tym serwerze.'
 - back
 - back
 - tapOn: 'Wszystkie skrzynki'
 - assertVisible: 'Tylko nieprzeczytane'
 - tapOn: 'Poczta'
-- tapOn:
-    index: 0
-    text: '.*'
+- tapOn: 'Witamy w Nexus Mail'
 - assertVisible: 'Przypnij'
 - assertVisible: 'Odłóż: Jutro rano'

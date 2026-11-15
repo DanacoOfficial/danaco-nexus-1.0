@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 appId: pl.danacocore.nexusmail
 name: Ustawienia konta Wysyłanie i Kalendarz oraz zgłoszenie phishingu z czytnika
 tags: [konto]
@@ -17,6 +18,15 @@ tags: [konto]
 - assertVisible: 'Przypomnienie nowego wydarzenia'
 - back
 - back
-- tapOn:
-    point: '50%,30%'
+- tapOn: 'Witamy w Nexus Mail'
+# The actions of the reader scroll sideways.
+- repeat:
+    while:
+      notVisible: 'Zgłoś jako phishing'
+    times: 8
+    commands:
+      - swipe:
+          start: '90%, 24%'
+          end: '10%, 24%'
+          duration: 400
 - assertVisible: 'Zgłoś jako phishing'
