@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 openapi: 3.1.0
 info:
   title: Umowa kont Nexus Home
@@ -77,11 +78,17 @@ info:
     `GET /api/konto/platnosci/cennik`) oraz wewnętrzny `bez_limitu`. Wewnętrzne plany ręczne Home (np. `pro_goscinny`)
     aplikacje widzą jako `professional`: osobnego kodu nie ma w tej umowie. Każde aktywne konto ma dostęp do
     wszystkich aplikacji, także w planie `free`; gościa ani konta próbnego nie ma. Asystent Nexus
-    (rozmowy, zlecenia) wymaga usługi `agent` (`nexus_uslugi`) — mają ją plany `premium`, `professional`,
+    (rozmowy, zlecenia) wymaga usługi `agent` (`nexus_uslugi` w `/api/dostep`) — mają ją plany `premium`, `professional`,
     `ultra` i `bez_limitu`; bez niej aplikacja Nexus odpowiada 402 z kodem `wymagany_plan_z_asystentem`
     i odsyła do `https://danaco-nexus.pl/konto/plany`. `nexus_krotnosc_agenta` to zakres pracy agenta
-    względem Personal Premium (0, 1, 5, 20). Grup (plan „Grupa”) nie ma: `nexus_grupa`, `grupa`
+    względem Personal Premium (0, 1, 5, 20). Grup (plan „Grupa”) nie ma: `grupa`
     i `konto_rozliczeniowe` zostają w odpowiedziach dla zgodności i są wycofywane.
+
+    ### Token tylko tożsamości (decyzja z 15.11.2026)
+    `id_token` i `userinfo` niosą wyłącznie tożsamość konta: `sub`, adres (`email`, `email_verified`)
+    i nazwę (`name`, `locale`). Plan, usługi, limity i dostęp do aplikacji aplikacja odczytuje z
+    `/api/dostep/ja` albo `/api/dostep/konta/{id}` po `sub`. Oświadczenia `nexus_plan`, `nexus_active`,
+    `nexus_uslugi`, `nexus_krotnosc_agenta`, `nexus_apps` i `nexus_grupa` w tokenach usunięto.
 
     ### Kto egzekwuje plan (stan z 11.10.2026)
     Home tylko podaje plan, usługi i limity (`/api/dostep/ja`, `/api/dostep/konta/{id}`, rozliczenie); egzekwuje je aplikacja.
@@ -629,6 +636,8 @@ paths:
                       plan: { type: string }
                       okres: { type: string, enum: [miesiac, rok] }
                   platnosc_url: { type: [string, "null"], format: uri, description: "Adres strony planów (`/konto/plany?plan=…&okres=…`) dla planu płatnego, nie sesja Stripe; dla `free` null." }
+        "400":
+          description: Treść żądania nie jest poprawnym dokumentem JSON (błąd parsowania przed walidacją pól).
         "403":
           description: Rejestracja wyłączona.
         "409":
@@ -914,6 +923,8 @@ paths:
           content:
             application/samlmetadata+xml:
               schema: { type: string }
+        "422":
+          $ref: "#/components/responses/BladWalidacji"
         "503":
           description: Adres etapu nie jest skonfigurowany.
   /saml/{organizacja}/acs:
@@ -929,6 +940,8 @@ paths:
       parameters:
         - { name: organizacja, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
+        "422":
+          $ref: "#/components/responses/BladWalidacji"
         "503":
           description: Logowanie przez SAML nie jest jeszcze włączone dla tej platformy.
 webhooks:
@@ -1452,33 +1465,18 @@ components:
           description: WYCOFYWANE — zawsze identyfikator obciążonego konta.
         kredyty: { $ref: "#/components/schemas/StanKredytow" }
     PolaKonta:
-      description: Oświadczenia o koncie wspólne dla `userinfo` i `id_token`.
+      description: >-
+        Oświadczenia o koncie wspólne dla `userinfo` i `id_token`: wyłącznie tożsamość konta (decyzja
+        Danaco Official z 15.11.2026). Plan, usługi, limity i dostęp do aplikacji aplikacja czyta z
+        `/api/dostep/ja` albo `/api/dostep/konta/{id}` po `sub`.
       type: object
-      required: [sub, nexus_plan, nexus_active, nexus_uslugi, nexus_krotnosc_agenta, nexus_apps, nexus_grupa]
+      required: [sub]
       properties:
         sub: { type: string, format: uuid, description: Stały identyfikator konta. }
-        nexus_plan:
-          type: [string, "null"]
-          enum: [premium, professional, ultra, bez_limitu, null]
-          description: Kod planu, gdy daje asystenta Nexus; inaczej `null` (`free`, `standard`, plan nieopłacony).
-        nexus_active: { type: boolean, description: Czy plan konta daje asystenta Nexus. }
-        nexus_uslugi:
-          type: array
-          items: { $ref: "#/components/schemas/Usluga" }
-          description: Usługi planu konta; asystent Nexus wymaga `agent`.
-        nexus_krotnosc_agenta: { $ref: "#/components/schemas/KrotnoscAgenta" }
-        nexus_apps:
-          type: array
-          description: Aplikacje, do których konto ma dostęp (ta sama decyzja co w `/api/dostep`).
-          items: { $ref: "#/components/schemas/Aplikacja" }
         email: { type: string, description: Zakres `email`. }
         email_verified: { type: boolean, description: Zakres `email`. }
         name: { type: string, description: Zakres `profile`. }
         locale: { type: string, description: Zakres `profile`; dziś zawsze `pl`. }
-        nexus_grupa:
-          description: WYCOFYWANE — grup (plan „Grupa”) już nie ma, zawsze `null`.
-          deprecated: true
-          type: "null"
     OswiadczeniaKonta:
       description: Treść `userinfo` według zakresów tokenu dostępu.
       allOf:
@@ -1581,8 +1579,8 @@ components:
           x-stan: zaimplementowane
           description: |
             Dla konta aktywnego zawsze obowiązujący kod planu (`free`, `standard`, `premium`, `professional`, `ultra`, `bez_limitu`;
-            bez opłaconego planu `free`), `null` tylko dla konta zablokowanego lub nieznanego. To nie to samo co roszczenie `nexus_plan`
-            w tokenach, które jest `null` poniżej planów z usługą `agent` (`premium`, `professional`, `ultra`, `bez_limitu`).
+            bez opłaconego planu `free`), `null` tylko dla konta zablokowanego lub nieznanego. Tokeny (`id_token`, `userinfo`)
+            planu nie niosą; to jedyne źródło planu dla aplikacji.
         limity:
           oneOf:
             - $ref: "#/components/schemas/LimityPlanu"
@@ -1590,7 +1588,9 @@ components:
           x-stan: zaimplementowane
           description: |
             Mapa limitów obowiązującego planu, taka jak w rozliczeniu (`Limity.mapa()`); `null` dla konta zablokowanego lub nieznanego.
-        nexus_active: { type: boolean }
+        nexus_active:
+          type: boolean
+          description: Czy plan konta daje asystenta Nexus (usługa `agent`).
         nexus_uslugi: { type: array, items: { $ref: "#/components/schemas/Usluga" } }
         nexus_krotnosc_agenta: { $ref: "#/components/schemas/KrotnoscAgenta" }
         aplikacje:

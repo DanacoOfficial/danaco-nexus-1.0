@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Odpowiedzi działającego zaplecza Nexus Home zgodne ze specyfikacją umowy kont."""
 
 from __future__ import annotations
@@ -75,21 +76,14 @@ def test_logowanie_tokeny_i_roszczenia(klient, odpowiedzi, zaloz_konto) -> None:
     tozsamosc = odczytaj_token(klient, tokeny["id_token"], KLIENT_OIDC)
     blady = [b.message for b in odpowiedzi.schemat("TokenId").iter_errors(tozsamosc)]
     assert not blady, blady
-    assert (tozsamosc["nexus_plan"], tozsamosc["nexus_active"], tozsamosc["nexus_apps"]) == (
-        "professional",
-        True,
-        WSZYSTKIE,
-    )
-    assert (tozsamosc["nexus_uslugi"], tozsamosc["nexus_krotnosc_agenta"], tozsamosc["nexus_grupa"]) == (
-        ["agent"],
-        5,
-        None,
-    )
+    assert tozsamosc["sub"] == str(konto)
+    assert not [nazwa for nazwa in tozsamosc if nazwa.startswith("nexus_")], tozsamosc
 
     for metoda in ("get", "post"):
         info = getattr(klient, metoda)("/oauth/userinfo", headers=_bearer(tokeny["access_token"]))
         odpowiedzi.sprawdz("/oauth/userinfo", metoda, info)
         assert info.json()["email"] == email
+        assert not [nazwa for nazwa in info.json() if nazwa.startswith("nexus_")]
 
 
 def test_blad_wymiany_tokenu_ma_ksztalt_oauth(klient, odpowiedzi, zaloz_konto) -> None:
@@ -159,13 +153,9 @@ def test_dostep_tokenem_i_kluczem_daja_ta_sama_decyzje(
     odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}", "get", po_kluczu)
     assert (po_kluczu.json()["aplikacje"], po_kluczu.json()["nexus_uslugi"]) == (WSZYSTKIE, uslugi)
     assert po_kluczu.json()["grupa"] is None
+    assert po_kluczu.json()["nexus_active"] is bool(uslugi)
     userinfo = klient.get("/oauth/userinfo", headers=_bearer(token)).json()
-    assert (userinfo["nexus_apps"], userinfo["nexus_uslugi"], userinfo["nexus_grupa"]) == (
-        WSZYSTKIE,
-        uslugi,
-        None,
-    )
-    assert userinfo["nexus_active"] is bool(uslugi)
+    assert not [nazwa for nazwa in userinfo if nazwa.startswith("nexus_")]
 
 
 def test_bledy_punktow_dostepu(klient, odpowiedzi, zaloz_konto) -> None:

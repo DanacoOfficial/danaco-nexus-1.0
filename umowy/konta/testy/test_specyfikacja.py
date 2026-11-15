@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Sama specyfikacja: poprawność OpenAPI 3.1, oznaczenie stanu wdrożenia i zgodność ze stałymi Home."""
 
 from __future__ import annotations
@@ -56,7 +57,7 @@ def test_stale_home_zgadzaja_sie_z_umowa(specyfikacja: dict[str, Any]) -> None:
 
 
 def test_plany_i_uslugi_zgadzaja_sie_z_katalogiem_home(specyfikacja: dict[str, Any]) -> None:
-    from nexus_home.oidc.roszczenia import PLANY_UPRAWNIAJACE
+    from nexus_home.dostep import PLANY_UPRAWNIAJACE
     from nexus_home.platnosci.plany import KATALOG_WG_KODU, KOD_DLA_APLIKACJI, USLUGA_AGENT
 
     schematy = specyfikacja["components"]["schemas"]
@@ -67,8 +68,14 @@ def test_plany_i_uslugi_zgadzaja_sie_z_katalogiem_home(specyfikacja: dict[str, A
     assert schematy["Usluga"]["enum"] == [USLUGA_AGENT]
     krotnosci = {p.krotnosc_agenta for kod, p in KATALOG_WG_KODU.items() if kod not in KOD_DLA_APLIKACJI}
     assert set(schematy["KrotnoscAgenta"]["enum"]) == krotnosci
-    nexus_plan = schematy["PolaKonta"]["properties"]["nexus_plan"]["enum"]
-    assert set(nexus_plan) - {None} == PLANY_UPRAWNIAJACE
+    assert PLANY_UPRAWNIAJACE <= set(schematy["KodPlanu"]["enum"])
+    assert {kod for kod, p in KATALOG_WG_KODU.items() if USLUGA_AGENT in p.uslugi} >= PLANY_UPRAWNIAJACE
+
+
+def test_oswiadczenia_tokenow_bez_pol_planu(specyfikacja: dict[str, Any]) -> None:
+    pola = specyfikacja["components"]["schemas"]["PolaKonta"]
+    assert not [nazwa for nazwa in pola["properties"] if nazwa.startswith("nexus_")]
+    assert pola["required"] == ["sub"]
 
 
 @pytest.mark.parametrize(

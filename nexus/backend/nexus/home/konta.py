@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Konto Home widziane z Nexusa: przestrzeń danych (``owner_id``), pamięć odpowiedzi Home, aktywność.
 
 Przestrzeń danych konta to jego ``sub``. Wyjątek: konto Home właściciela instalacji (``NEXUS_ADMIN_SUB``)
@@ -39,7 +40,7 @@ def konto_home(settings: Settings, owner: uuid.UUID) -> uuid.UUID | None:
 
 
 def _grupa(dane: dict[str, Any]) -> tuple[uuid.UUID | None, str]:
-    grupa = dane.get("grupa") or dane.get("nexus_grupa")
+    grupa = dane.get("grupa")
     if not isinstance(grupa, dict) or not grupa.get("id"):
         return None, ""
     return uuid.UUID(str(grupa["id"])), str(grupa.get("rola", ""))
@@ -56,7 +57,7 @@ def _krotnosc(dane: dict[str, Any]) -> int | None:
 
 
 async def zapisz(database: Database, sub: uuid.UUID, dane: dict[str, Any]) -> KontoHome:
-    """Zapamiętuje odpowiedź Home o koncie (``/api/dostep``, ``id_token``).
+    """Zapamiętuje odpowiedź Home o koncie (``/api/dostep``).
 
     Dwa równoległe żądania nowego konta zakładają ten sam wpis; drugie po konflikcie klucza aktualizuje
     wpis pierwszego zamiast kończyć się błędem.
@@ -77,7 +78,7 @@ async def _zapisz(database: Database, sub: uuid.UUID, dane: dict[str, Any]) -> K
             session.add(wpis)
         wpis.email = str(dane.get("email") or wpis.email or "")[:320]
         wpis.nazwa = str(dane.get("name") or wpis.nazwa or "")[:200]
-        wpis.plan = str(dane.get("plan") or dane.get("nexus_plan") or "")[:40]
+        wpis.plan = str(dane.get("plan") or "")[:40]
         wpis.aktywne = aktywne
         wpis.grupa_id, wpis.rola = grupa_id, rola
         wpis.uslugi, wpis.krotnosc_agenta = _uslugi(dane), _krotnosc(dane)

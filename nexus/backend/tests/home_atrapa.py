@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Atrapa Nexus Home dla testów Nexusa: punkty z umowy kont (``repozytorium/umowy/konta/openapi.yaml``).
 
 Konto bez wpisu jest aktywne z planem Pro i dużym saldem, więc testy niezwiązane z kontami nie muszą
@@ -194,11 +195,6 @@ class AtrapaHome:
                 "email": wpis.email,
                 "email_verified": True,
                 "name": wpis.name,
-                "nexus_plan": wpis.plan if wpis.nexus_active else None,
-                "nexus_active": wpis.nexus_active,
-                "nexus_apps": ["nexus", "nexus-one", "nexus-mail"] if wpis.aktywne else [],
-                "nexus_grupa": wpis.grupa,
-                **self._uslugi(wpis, wpis.aktywne),
             },
             "JWT",
         )

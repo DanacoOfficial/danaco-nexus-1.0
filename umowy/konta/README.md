@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Danaco Nexus 1.0 — Umowa kont Nexus Home
 
 | | |
@@ -50,7 +51,7 @@ Opis (OpenAPI 3.1) tego, czego aplikacje Nexus, Nexus One i Nexus Mail używają
 | Obszar | Zawartość |
 |---|---|
 | logowanie OIDC | odkrywanie, authorize z PKCE, token, userinfo, revoke, end-session, JWKS |
-| roszczenia tokenów | pola tokenów dostępu i tożsamości |
+| roszczenia tokenów | pola tokenów dostępu i tożsamości; `id_token` i `userinfo` niosą wyłącznie tożsamość (`sub`, adres, nazwa), bez planu |
 | dostęp | punkty „kto to jest i czy ma dostęp” |
 | rozliczenie | praca w aplikacji: plan i limity, kredyty; kont próbnych i gościa nie ma |
 | wyszukiwanie | konto po adresie, dla zaufanych usług |
@@ -111,7 +112,7 @@ kod `test_specyfikacja.py`). Kontrola: `QUALITY_CHECK_PYTHON=$PWD/.venv/bin/pyth
 | Plik testu | Co sprawdza |
 |---|---|
 | `test_specyfikacja.py` | poprawność OpenAPI 3.1, `x-stan` przy każdej operacji, zgodność wyliczeń (aplikacje, klienci, zakresy) ze stałymi w kodzie Home, zdarzenia konta, rejestracja, brak limitów poczty w `LimityPlanu`, zgodność `x-stan` z obecnością nazw zdarzeń w kodzie Home |
-| `test_zgodnosc.py` | pełne logowanie na prawdziwym zapleczu (authorize, token, odświeżenie, userinfo, dostęp tokenem i kluczem aplikacji, grupa konta w oświadczeniach i dostępie, wylogowanie, zmiana hasła, blokada) i walidacja każdej odpowiedzi (status, nagłówki, treść) względem specyfikacji; test przypominający o zmianie `x-stan`, gdy Home zacznie ogłaszać back-channel logout |
+| `test_zgodnosc.py` | pełne logowanie na prawdziwym zapleczu (authorize, token, odświeżenie, userinfo, dostęp tokenem i kluczem aplikacji, brak pól planu `nexus_*` w `id_token` i `userinfo`, wylogowanie, zmiana hasła, blokada) i walidacja każdej odpowiedzi (status, nagłówki, treść) względem specyfikacji; test przypominający o zmianie `x-stan`, gdy Home zacznie ogłaszać back-channel logout |
 | `test_rozliczenie.py` | logowanie klientem `nexus-web` (adres powrotu i strona po wylogowaniu na hoście Nexusa, wymiana z kluczem aplikacji), rozliczenie konta, sprawdzenie przed zleceniem, obciążenie jednorazowe po kluczu, konta próbne i błędy tych punktów |
 | `test_schemathesis.py` | Schemathesis na działającym procesie Home: wygenerowane żądania, odpowiedzi zgodne z umową, brak błędów 500 |
 
@@ -136,6 +137,13 @@ oasdiff breaking <stara> openapi.yaml --fail-on ERR   # przed zmianą wydaną ap
 ---
 
 ## 6. Zmiany wydane aplikacjom
+
+Zmiana niezgodna wstecz z 15.11.2026 (decyzja Danaco Official; klientów jeszcze nie ma): schemat `PolaKonta`
+(`id_token`, `userinfo`) traci oświadczenia `nexus_plan`, `nexus_active`, `nexus_uslugi`, `nexus_krotnosc_agenta`,
+`nexus_apps` i `nexus_grupa`; wymagane jest tylko `sub`. Aplikacja czyta plan, usługi, limity i dostęp z
+`/api/dostep/ja` albo `/api/dostep/konta/{id}` (schemat `Dostep` bez zmian). `oasdiff breaking` zgłasza usunięcie
+właściwości odpowiedzi; Nexus (`nexus/backend/nexus/home/logowanie.py`, `sesje.py`) pyta o decyzję `/api/dostep`
+przy logowaniu i przy odświeżeniu sesji, a Nexus Mail i Nexus One Sync oświadczeń planu z tokenu nie czytają.
 
 Polecenie `oasdiff breaking` względem poprzedniej wersji zgłasza dodanie `nexus-web` do wyliczenia klientów w treści
 tokenów (`response-property-enum-value-added`). Token z `client_id` i `aud` równym `nexus-web` dostaje wyłącznie klient

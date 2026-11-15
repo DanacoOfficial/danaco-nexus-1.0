@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Sesja Nexusa na tożsamości z Nexus Home: zakładanie, okresowe odświeżenie w Home, koniec.
 
 Ciasteczko sesji to losowy token (w bazie skrót, jak dotąd). Sesja logowania kontem Home trzyma
@@ -141,18 +142,28 @@ async def sprawdz(settings: Settings, database: Database, sesja: UserSession) ->
                 home_odswiezanie_at=None,
             )
         )
-    await _zapamietaj_roszczenia(database, str(tokeny.get("id_token", "")))
+    if not await _zapamietaj_roszczenia(settings, database, str(tokeny.get("id_token", ""))):
+        return await _oznacz(database, sesja.token_hash, False)
     return True
 
 
-async def _zapamietaj_roszczenia(database: Database, id_token: str) -> None:
-    """Plan, grupa i nazwa z nowego ``id_token`` (przyszedł wprost z Home, więc bez ponownej weryfikacji)."""
+async def _zapamietaj_roszczenia(settings: Settings, database: Database, id_token: str) -> bool:
+    """Decyzja Home o koncie z nowego ``id_token``: plan i dostęp z ``/api/dostep``, nie z tokenu.
+
+    Token przyszedł wprost z Home, więc ``sub`` czytany jest bez ponownej weryfikacji. ``False`` tylko
+    przy odmowie dostępu; gdy Home nie odpowiada, sesja trwa z ostatnią znaną decyzją.
+    """
     try:
         roszczenia = jwt.decode(id_token, options={"verify_signature": False})
         sub = uuid.UUID(str(roszczenia["sub"]))
     except (jwt.PyJWTError, KeyError, ValueError):
-        return
-    await konta.zapisz(database, sub, {**roszczenia, "dostep": True})
+        return True
+    try:
+        decyzja = await klient.dostep_konta(settings, sub)
+    except klient.BladHome as blad:
+        logger.warning("Decyzja Nexus Home o koncie %s niedostępna (%s) — sesja trwa.", sub, blad)
+        return True
+    return (await konta.zapisz(database, sub, decyzja)).aktywne
 
 
 async def _oznacz(database: Database, token_hash: str, wazna: bool) -> bool:

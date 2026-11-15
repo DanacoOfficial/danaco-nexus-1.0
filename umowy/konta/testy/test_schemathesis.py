@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Schemathesis na działającym Home: odpowiedzi na wygenerowane żądania zgodne z umową.
 
 Home startuje jako osobny proces (uvicorn) na tymczasowej bazie. Sprawdzane są status, typ treści,
@@ -25,6 +26,8 @@ KONTROLE = (
     "not_a_server_error,status_code_conformance,content_type_conformance,"
     "response_headers_conformance,response_schema_conformance"
 )
+#: Odbiór asercji SAML (``x-stan: zaproponowane``) zawsze odpowiada 503, więc kontrola 5xx go pomija.
+WYLACZONE_OPERACJE = ("odbiorAsercjiSaml",)
 #: Program schemathesis obok interpretera (zależność umowy konta); bez niego test jest pomijany,
 #: zanim fixture uruchomi serwer Home.
 SCHEMATHESIS = Path(sys.executable).with_name("schemathesis")
@@ -98,6 +101,7 @@ def test_odpowiedzi_home_zgodne_z_umowa_dla_wygenerowanych_zadan(adres_home: str
             "20261006",
             "-H",
             f"Authorization: Bearer {KLUCZ_APLIKACJI}",
+            *(argument for nazwa in WYLACZONE_OPERACJE for argument in ("--exclude-operation-id", nazwa)),
         ],
         capture_output=True,
         text=True,

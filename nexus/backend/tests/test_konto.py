@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Ustawienia konta: profil z Nexus Home, preferencje, sesje i eksport danych.
 
 Profil, hasło, plan i płatności zmienia się w panelu konta Nexus Home; Nexus pokazuje profil
@@ -15,12 +16,14 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from home_atrapa import ADRES, AtrapaHome
-from sesja_pomoc import zaloguj, zaloguj_administratora
+from sesja_pomoc import zaloguj, zaloguj_administratora, zaloguj_przez_home
+from sqlalchemy import update
 
 from nexus.api.app import create_app
 from nexus.config import Settings
-from nexus.db import Database
-from nexus.home import konta
+from nexus.db import Database, UserSession, utcnow
+from nexus.home import konta, sesje
+from nexus.models.konta_home import KontoHome
 
 HEADERS = {"X-Nexus-Request": "1"}
 
@@ -99,6 +102,50 @@ async def _zapamietaj(client: TestClient, sub: uuid.UUID, dane: dict[str, object
     database = Database(client.app.state.settings.database_url)  # type: ignore[attr-defined]
     await konta.zapisz(database, sub, {**dane, "dostep": True})
     await database.close()
+
+
+async def _konto_home(client: TestClient, sub: uuid.UUID) -> KontoHome | None:
+    database = Database(client.app.state.settings.database_url)  # type: ignore[attr-defined]
+    wpis = await konta.pobierz(database, sub)
+    await database.close()
+    return wpis
+
+
+async def _postarz_sesje(client: TestClient) -> None:
+    database = Database(client.app.state.settings.database_url)  # type: ignore[attr-defined]
+    async with database.session() as session:
+        await session.execute(
+            update(UserSession).values(home_sprawdzono_at=utcnow() - sesje.CO_ILE_SPRAWDZAC * 2)
+        )
+    await database.close()
+
+
+def test_logowanie_przez_home_bierze_plan_z_decyzji_dostepu(client: TestClient, home: AtrapaHome) -> None:
+    """Token Home niesie tylko tożsamość; plan i usługi Nexus zapisuje z ``/api/dostep``."""
+    konto = home.plan(None, "ultra", "aktywna", name="Ewa", email="ewa@example.com")
+    powrot = zaloguj_przez_home(client, home, konto.sub)
+    assert powrot.status_code == 302 and "blad=" not in powrot.headers["location"]
+    assert ("GET", f"/api/dostep/konta/{konto.sub}") in home.wywolania
+    wpis = asyncio.run(_konto_home(client, konto.sub))
+    assert wpis is not None
+    assert (wpis.plan, wpis.uslugi, wpis.krotnosc_agenta) == ("ultra", ["agent"], 20)
+    assert (wpis.email, wpis.nazwa, wpis.aktywne) == ("ewa@example.com", "Ewa", True)
+
+
+def test_logowanie_przez_home_bez_dostepu_jest_odrzucone(client: TestClient, home: AtrapaHome) -> None:
+    konto = home.konto(aktywne=False)
+    powrot = zaloguj_przez_home(client, home, konto.sub)
+    assert powrot.status_code == 302 and "blad=brak-dostepu" in powrot.headers["location"]
+
+
+def test_odswiezenie_sesji_konczy_ja_przy_odmowie_dostepu(client: TestClient, home: AtrapaHome) -> None:
+    """Refresh token przechodzi, ale decyzja ``/api/dostep`` odmawia: sesja Nexusa się kończy."""
+    konto = home.konto()
+    zaloguj_przez_home(client, home, konto.sub)
+    assert client.get("/api/auth/me").status_code == 200
+    home.konto(konto.sub, istnieje=False)
+    asyncio.run(_postarz_sesje(client))
+    assert client.get("/api/auth/me").status_code == 401
 
 
 def test_preferencje_maja_wartosci_domyslne_i_zapisuja_sie(client: TestClient) -> None:

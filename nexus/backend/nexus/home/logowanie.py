@@ -1,8 +1,10 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Logowanie kontem Nexus Home w witrynie Nexusa: kod autoryzacji z PKCE (klient ``nexus-web``).
 
 ``rozpocznij`` zapisuje logowanie w toku (skrót ``state``, weryfikator PKCE, ``nonce``, adres powrotu)
 i zwraca adres ``/oauth/authorize`` Home. ``dokoncz`` przyjmuje powrót: zgodny ``state`` i ``iss``,
-wymiana kodu, sprawdzenie ``id_token`` i dostępu konta do aplikacji ``nexus``.
+wymiana kodu, sprawdzenie ``id_token`` i dostępu konta do aplikacji ``nexus``. Token niesie tylko
+tożsamość (``sub``, adres, nazwa); dostęp i plan podaje ``/api/dostep`` Home po ``sub``.
 """
 
 from __future__ import annotations
@@ -133,10 +135,14 @@ async def dokoncz(
         raise BladLogowania("niepotwierdzone", f"Kod albo id_token odrzucony: {blad}", wpis.dalej) from blad
     except klient.BladHome as blad:
         raise BladLogowania("niedostepne", f"Nexus Home nie odpowiada: {blad}", wpis.dalej) from blad
-    if "nexus" not in roszczenia.get("nexus_apps", []):
-        raise BladLogowania("brak-dostepu", "Konto bez dostępu do aplikacji nexus.", wpis.dalej)
     sub = uuid.UUID(str(roszczenia["sub"]))
-    await konta.zapisz(database, sub, {**roszczenia, "dostep": True})
+    try:
+        decyzja = await klient.dostep_konta(settings, sub)
+    except klient.BladHome as blad:
+        raise BladLogowania("niedostepne", f"Nexus Home nie odpowiada: {blad}", wpis.dalej) from blad
+    if decyzja.get("dostep") is not True:
+        raise BladLogowania("brak-dostepu", "Konto bez dostępu do aplikacji nexus.", wpis.dalej)
+    await konta.zapisz(database, sub, decyzja)
     nazwa = str(roszczenia.get("name") or roszczenia.get("email") or "")
     return Zalogowanie(sub=sub, nazwa=nazwa, dalej=wpis.dalej, tokeny=wydane)
 
