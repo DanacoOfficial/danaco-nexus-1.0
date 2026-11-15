@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { createContext, type ReactNode, useCallback, useContext, useMemo, useRef } from 'react';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import {
@@ -74,6 +75,8 @@ export function SanitizerHost({ children }: { children: ReactNode }) {
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={{ position: 'absolute', width: 0, height: 0, opacity: 0 }}
+        // The wrapper of the view grows (`flex: 1`) unless it is given a size: it took half of the screen of the app.
+        containerStyle={{ position: 'absolute', width: 0, height: 0 }}
       />
     </SanitizerContext>
   );

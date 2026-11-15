@@ -41,9 +41,9 @@ export default tseslint.config(
       ],
     },
   },
-  // Expo config plugins are CommonJS modules read by the Expo CLI.
+  // Expo config plugins and the Metro configuration are CommonJS modules read by the Expo CLI.
   {
-    files: ['apps/mobile/plugins/*.js', 'apps/mobile/targets/**/*.js'],
+    files: ['apps/mobile/plugins/*.js', 'apps/mobile/targets/**/*.js', 'apps/mobile/metro.config.js'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   // Build scripts report to the terminal; the sanitizer entry runs inside the WebView of the app.
@@ -78,6 +78,7 @@ export default tseslint.config(
       '**/*.mjs',
       'apps/mobile/plugins/*.js',
       'apps/mobile/targets/**/*.js',
+      'apps/mobile/metro.config.js',
       'tests/e2e/**/*.ts',
       'tests/perf/**/*.ts',
       'playwright.config.ts',
