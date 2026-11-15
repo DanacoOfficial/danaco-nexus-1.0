@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Budowa, podpis i notaryzacja na macOS
 
 | | |
@@ -59,7 +60,7 @@ sposób budowy do ustalenia. Chromium nie ma oficjalnej budowy macOS z Linuksa: 
 | Łatka `210-mac-bundle.patch` | klucze Keystone w `Info.plist` (`KSProductID` równy identyfikatorowi pakietu) dla każdej budowy z `enable_updater`, bez dawnego adresu Google (`KSUpdateURL`), oraz schemat `nexus://` w `CFBundleURLTypes`; obszar `chrome/BUILD.gn` przeszedł z łatki 010 do 210 |
 | Pakowanie | `scripts/package-macos.sh <wariant>` na Macu: podpis Developer ID, notaryzacja i `.dmg` potokiem Chromium (`chrome/installer/mac/sign_chrome.py`, który z `BRANDING` i `VERSION` bierze produkt, identyfikator pakietu i wersję oraz podpisuje pomocnicze aplikacje z ich uprawnieniami); sekrety to pliki `apple-developer-id.p12`, `apple-developer-id-haslo`, `apple-notary.p8` i `apple-notary.env` w katalogu sekretów serwera albo ścieżki ze zmiennych `NEXUS_ONE_APPLE_*`; bez certyfikatu podpis jest ad hoc (tylko ten Mac), a `--require-signature` kończy się kodem 3 |
 | Skrypty budowy | `sync.sh`, `build.sh` i `apply-patches.sh` działają też na macOS (`getconf`, bez `ionice` i `install -D`); zmienne `NEXUS_CACHE_ROOT`, `DEPOT_TOOLS_DIR` i `CHROMIUM_SRC_PARENT` wskazują katalogi Maca; `export-patches.sh` wymaga bash 4 (Homebrew), bo systemowy bash 3.2 nie ma `mapfile` |
-| Łatki na Chromium 156 | łatki `090` i `210` pasują do plików 156.0.8078.25, niepotwierdzone budową ([Przejście na Chromium 156](0073-chromium-156.md)) |
+| Łatki na Chromium 157 | łatka `090` przeniesiona na 157.0.8103.78, `210` nakłada się bez zmian; `apply-patches.sh` na drzewie 157 kod 0 (22 z 22), niepotwierdzone budową ([Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md)) |
 
 ---
 

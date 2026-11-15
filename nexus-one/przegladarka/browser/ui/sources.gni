@@ -1,6 +1,8 @@
-# Nexus sources compiled into //chrome/browser/ui (they include //chrome
-# headers, so they cannot be a separate target that //chrome depends on).
-# Added by patches/040-side-panel.patch.
+# Nexus sources that include //chrome headers. Chromium 157 has no
+# //chrome/browser/ui:ui target, so //nexus:chrome_browser_ui (BUILD.gn)
+# compiles them and //chrome/browser:browser depends on it
+# (patches/010-build-hooks.patch). A new .cc file here may need a new entry
+# in that target's deps; `gn check out/linux-x64 '//nexus/*'` lists them.
 nexus_chrome_browser_ui_sources = [
   "//nexus/browser/ui/access/nexus_access_window.cc",
   "//nexus/browser/ui/access/nexus_access_window.h",

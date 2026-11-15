@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Dziennik zmian
 
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie: wersja Chromium i numer wydania Nexus.
@@ -15,6 +16,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
 - Instalator Windows rejestruje schemat `nexus://` (łatka `120-windows-install-identity.patch`: `direct_launch_url_scheme = "nexus"`), więc odnośnik „Otwórz w Nexus One” działa także po instalacji z `NexusOneSetup.exe` ([Schemat nexus rejestrowany przez instalator Windows](../docs/adr/0079-nexus-scheme-in-the-windows-installer.md)). Niepotwierdzone budową.
 - Panel plików nie zapisuje już jawnej kopii profilu (przycisk „Kopia zapasowa profilu” przeniesiony do ustawień jako kopia szyfrowana); pliki kopii w wersji 1 nie są odczytywane.
 - Pierwsze wydanie to Windows x64 i Android; Linux, Windows ARM64 i macOS później ([Platformy i formaty pierwszego wydania](../docs/adr/0057-first-release-platforms.md)).
+- Chromium 156.0.8078.25 -> 157.0.8103.78, wspólna wersja stabilna Linuksa, Windows, Mac i Androida z 15.11.2026
+  ([Raport konfliktów Chromium 157.0.8103.78](../docs/wydania/chromium-157.0.8103.78-konflikty.md)): przypięcie, łatki `010`, `040`, `090`, `190`, `200`
+  przeniesione na kontekst 157, źródła Nexus z `//chrome` kompiluje cel `//nexus:chrome_browser_ui`; `apply-patches.sh` 22 z 22. Niepotwierdzone budową.
 - Chromium 154.0.8037.57 -> 156.0.8078.25 ([Przejście na Chromium 156.0.8078.25](../docs/adr/0073-chromium-156.md)): przypięcie, łatki `010-build-hooks`, `040-side-panel`, `045-pages`, `050-color-mixers`, `070-sync-prefs`, `140-module-rail` przeniesione na kontekst
   156, poprawki dryfu API (`SidePanelUI::From`, `WriteBehavior`, enum omnibox). Niepotwierdzone budową.
 - `update-chromium.py bump` zapisuje `source` z kontroli wszystkich czterech platform.

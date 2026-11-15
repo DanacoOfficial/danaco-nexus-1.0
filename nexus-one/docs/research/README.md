@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # docs/research — Badania kodu Chromium 154.0.8037.57
 
 | | |
@@ -14,7 +15,9 @@
 ## Cel
 Notatki z badania kodu Chromium w wersji, na której powstała nakładka Nexus One (154.0.8037.57): gdzie leżą mechanizmy, które nakładka zmienia albo z których
 korzysta, i jakie wnioski z tego płyną dla kodu Nexus. Wszystkie ścieżki odnoszą się do drzewa `chromium/src` w tej wersji (commit `73c14f6228d7`) i są sprawdzane
-skryptem `./tools/check-chromium-paths.py`. Przypięcie na Chromium 156 ([Przejście na Chromium 156](../adr/0073-chromium-156.md)) nie odświeżyło notatek, bo drzewa 156 nie ma na serwerze.
+skryptem `./tools/check-chromium-paths.py`. Przypięcia na Chromium 156 i 157 nie odświeżyły notatek. Na drzewie 157.0.8103.78
+(`CHROMIUM_SRC=/danaco-nexus/danaco-projects/danaco-nexus-1.0/build/nexus-one/chromium/src ./tools/check-chromium-paths.py`, 2026-11-15) istnieje 131 ze 133
+cytowanych ścieżek; brakuje dwóch z `site-isolation.md`, bo ORB przeniesiono do `services/network/public/cpp/orb/`.
 
 ## Kto korzysta
 Deweloperzy nakładki przy zmianach łatek i kodu `//nexus`; wydawca przy przejściu na nową wersję Chromium. Dokumenty pisze deweloper, skrypt sprawdza tylko istnienie

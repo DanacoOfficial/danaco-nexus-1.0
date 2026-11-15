@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Procedura przejścia na nową wersję Chromium
 
 | | |
@@ -17,13 +18,13 @@
 |---|---|
 | **Tytuł** | Procedura przejścia na nową wersję Chromium |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Status decyzji** | Proponowana (kontrola i raport konfliktów uruchomione 2026-10-11); pierwsze przeniesienie łatek (na 156.0.8078.25, bez budowy) wykonano 2026-10-12 według [Przejście na Chromium 156](0073-chromium-156.md); akceptuje właściciel |
+| **Status decyzji** | Proponowana (kontrola i raport konfliktów uruchomione 2026-10-11); pierwsze przeniesienie łatek (na 156.0.8078.25, bez budowy) wykonano 2026-10-12 według [Przejście na Chromium 156](0073-chromium-156.md), drugie (na 157.0.8103.78, bez budowy) 2026-11-15 według [Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md); akceptuje właściciel |
 | **Odbiorcy** | wydawca przeglądarki · deweloper · administrator serwera budującego |
 | **Przeznaczenie** | Ustala procedurę przejścia na nową wersję Chromium i narzędzie `update-chromium.py` z trzema poleceniami: `check`, `conflicts` i `bump`. |
 | **Zakres** | terminy dotrzymania wersji, polecenia narzędzia, harmonogram kontroli, kolejność przejścia, wynik pierwszego uruchomienia |
-| **Poza zakresem** | przypięta wersja 156 — [Przejście na Chromium 156](0073-chromium-156.md); model nakładki — [Model nakładki na Chromium](0001-chromium-overlay-model.md) |
+| **Poza zakresem** | przypięta wersja 157 — [Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md); model nakładki — [Model nakładki na Chromium](0001-chromium-overlay-model.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Model nakładki na Chromium](0001-chromium-overlay-model.md) · [Przejście na Chromium 156](0073-chromium-156.md) · [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) |
+| **Dokumenty powiązane** | [Model nakładki na Chromium](0001-chromium-overlay-model.md) · [Przejście na Chromium 156](0073-chromium-156.md) · [Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md) · [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) |
 | **Źródła normatywne** | `przegladarka/scripts/update-chromium.py` · `przegladarka/CHROMIUM_VERSION` · `przegladarka/CHROMIUM_REVISION` · `przegladarka/patches/areas.txt` · `docs/wydania/` |
 | **Zasada nadrzędna** | Od wydania stabilnego Chromium do wydania Nexus mija najwyżej 7 dni, a poprawki bezpieczeństwa dociera się w ciągu 48 godzin. |
 
@@ -81,6 +82,8 @@ zainstalowane.
 - Raport konfliktów dla 155.0.8059.39 (`docs/wydania/chromium-155.0.8059.39-konflikty.md`): cztery łatki do przeniesienia (010, 040, 045, 140),
   pozostałe 18 nakłada się; te same łatki nakładały się bez zarzutu na 154.0.8037.57.
 - Przejście na 156.0.8078.25 wykonano 2026-10-12 ([Przejście na Chromium 156](0073-chromium-156.md)).
+- Przejście na 157.0.8103.78 (wspólna wersja stabilna Linuksa, Windows, Mac i Androida) wykonano 2026-11-15: pięć łatek z konfliktem
+  przeniesionych, 22 z 22 nakładają się na drzewo 157 ([Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md)).
 
 ---
 

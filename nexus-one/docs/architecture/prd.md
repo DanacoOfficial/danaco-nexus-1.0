@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Wymagania produktu
 
 | | |
@@ -63,7 +64,7 @@ Zmiany od pierwotnej wersji wymagań, wynikające z decyzji właściciela:
 | Profile służbowe i rodzinne | zasady z konta Nexus jako zasady Chromium | [Zasady profilu z konta Nexus jako zasady Chromium](../adr/0048-nexus-profile-policies.md), [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](../adr/0059-families-and-organisations-in-nexus.md) |
 | Kontrola czasu dziecka | okno godzin dostępu w filtrze nawigacji | [Kontrola czasu u dziecka](../adr/0060-child-screen-time-control.md) |
 | Platformy | Windows, Linux, macOS i Android; Linux jako `.deb` i `.rpm` z repozytoriów, bez AppImage | [Decyzje właściciela z 30.09.2026](../adr/0040-owner-decisions-2026-09-30.md), [Brak formatu AppImage](../adr/0052-no-appimage.md) |
-| Silnik | Chromium 156 | [Przejście na Chromium 156](../adr/0073-chromium-156.md) |
+| Silnik | Chromium 157 | [Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md) |
 
 ---
 

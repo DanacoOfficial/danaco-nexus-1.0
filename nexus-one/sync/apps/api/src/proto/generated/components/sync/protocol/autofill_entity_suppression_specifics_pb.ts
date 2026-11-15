@@ -19,10 +19,12 @@ import type { Message } from '@bufbuild/protobuf';
 export const file_components_sync_protocol_autofill_entity_suppression_specifics: GenFile =
   /*@__PURE__*/
   fileDesc(
-    'CkRjb21wb25lbnRzL3N5bmMvcHJvdG9jb2wvYXV0b2ZpbGxfZW50aXR5X3N1cHByZXNzaW9uX3NwZWNpZmljcy5wcm90bxIHc3luY19wYiKcAQoURW50aXR5U3VwcHJlc3Npb25LZXkSGAoQZW50aXR5X3R5cGVfbmFtZRgBIAEoCRI7CgphdHRyaWJ1dGVzGAIgAygLMicuc3luY19wYi5FbnRpdHlTdXBwcmVzc2lvbktleS5BdHRyaWJ1dGUaLQoJQXR0cmlidXRlEgwKBG5hbWUYASABKAkSEgoKdmFsdWVfaGFzaBgCIAEoDCKJAQoiQXV0b2ZpbGxFbnRpdHlTdXBwcmVzc2lvblNwZWNpZmljcxIMCgRndWlkGAEgASgJEj0KFmVudGl0eV9zdXBwcmVzc2lvbl9rZXkYAiABKAsyHS5zeW5jX3BiLkVudGl0eVN1cHByZXNzaW9uS2V5EhYKDnNjaGVtYV92ZXJzaW9uGAMgASgFQisKJW9yZy5jaHJvbWl1bS5jb21wb25lbnRzLnN5bmMucHJvdG9jb2xIA1AB',
+    'CkRjb21wb25lbnRzL3N5bmMvcHJvdG9jb2wvYXV0b2ZpbGxfZW50aXR5X3N1cHByZXNzaW9uX3NwZWNpZmljcy5wcm90bxIHc3luY19wYiKcAQoURW50aXR5U3VwcHJlc3Npb25LZXkSGAoQZW50aXR5X3R5cGVfbmFtZRgBIAEoCRI7CgphdHRyaWJ1dGVzGAIgAygLMicuc3luY19wYi5FbnRpdHlTdXBwcmVzc2lvbktleS5BdHRyaWJ1dGUaLQoJQXR0cmlidXRlEgwKBG5hbWUYASABKAkSEgoKdmFsdWVfaGFzaBgCIAEoDCLaAQoiQXV0b2ZpbGxFbnRpdHlTdXBwcmVzc2lvblNwZWNpZmljcxIMCgRndWlkGAEgASgJEkEKFmVudGl0eV9zdXBwcmVzc2lvbl9rZXkYAiABKAsyHS5zeW5jX3BiLkVudGl0eVN1cHByZXNzaW9uS2V5QgIYARIWCg5zY2hlbWFfdmVyc2lvbhgDIAEoBRIqCiJjcmVhdGlvbl90aW1lX3dpbmRvd3NfZXBvY2hfbWljcm9zGAQgASgDEh8KF2VudGl0eV9zdXBwcmVzc2lvbl9oYXNoGAUgASgNQisKJW9yZy5jaHJvbWl1bS5jb21wb25lbnRzLnN5bmMucHJvdG9jb2xIA1AB',
   );
 
 /**
+ * LINT.IfChange(EntitySuppressionKey)
+ *
  * @generated from message sync_pb.EntitySuppressionKey
  */
 export type EntitySuppressionKey = Message<'sync_pb.EntitySuppressionKey'> & {
@@ -73,6 +75,8 @@ export const EntitySuppressionKey_AttributeSchema: GenMessage<EntitySuppressionK
   messageDesc(file_components_sync_protocol_autofill_entity_suppression_specifics, 0, 0);
 
 /**
+ * LINT.IfChange(AutofillEntitySuppressionSpecifics)
+ *
  * @generated from message sync_pb.AutofillEntitySuppressionSpecifics
  */
 export type AutofillEntitySuppressionSpecifics =
@@ -85,7 +89,11 @@ export type AutofillEntitySuppressionSpecifics =
     guid: string;
 
     /**
-     * @generated from field: optional sync_pb.EntitySuppressionKey entity_suppression_key = 2;
+     * Only set by older clients, which sync full hashes instead of
+     * `entity_suppression_hash`.
+     *
+     * @generated from field: optional sync_pb.EntitySuppressionKey entity_suppression_key = 2 [deprecated = true];
+     * @deprecated
      */
     entitySuppressionKey?: EntitySuppressionKey | undefined;
 
@@ -95,6 +103,21 @@ export type AutofillEntitySuppressionSpecifics =
      * @generated from field: optional int32 schema_version = 3;
      */
     schemaVersion: number;
+
+    /**
+     * The time the suppression was created.
+     *
+     * @generated from field: optional int64 creation_time_windows_epoch_micros = 4;
+     */
+    creationTimeWindowsEpochMicros: bigint;
+
+    /**
+     * The leading bits of a SHA-256 hash of the entity type and the merge
+     * constraint values of the suppressed entity.
+     *
+     * @generated from field: optional uint32 entity_suppression_hash = 5;
+     */
+    entitySuppressionHash: number;
   };
 
 /**

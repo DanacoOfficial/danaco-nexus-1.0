@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Windows bez podpisu Authenticode do czasu certyfikatu
 
 | | |
@@ -41,7 +42,7 @@
 ## 1. Kontekst
 
 Pierwsze wydanie obejmuje Windows x64. Dotąd brak certyfikatu Authenticode blokował production: `tag_exe` zapisuje oznaczenie aplikacji (identyfikator i nazwę, bez których metainstalator nie zainstaluje przeglądarki)
-jako dodatkowy certyfikat w podpisie PKCS#7 pliku (`chrome/updater/certificate_tag.cc` w Chromium 156 odczytuje i przepisuje strukturę podpisu), więc niepodpisanego pliku nie oznaczy;
+jako dodatkowy certyfikat w podpisie PKCS#7 pliku (`chrome/updater/certificate_tag.cc` w Chromium 156 i 157 odczytuje i przepisuje strukturę podpisu), więc niepodpisanego pliku nie oznaczy;
 `package-windows.sh` nie pisał wtedy `NexusOneSetup.exe`, a `publish-windows.sh production` odmawiał. Właściciel zdecydował, że instalatory wychodzą bez podpisu, jak jego wcześniejsze pliki `.exe`, a podpis ma
 dojść automatycznie, gdy certyfikat trafi do katalogu sekretów.
 
@@ -77,7 +78,7 @@ uruchomienia z parametrem albo dodatkowego programu uruchamiającego; plik o sta
 
 | Element | Stan |
 |---|---|
-| Zapis oznaczenia w pliku z podpisem samopodpisanym | `tag_exe` nie jest zbudowany; z kodu Chromium 156 wynika, że wymaga struktury PKCS#7 z certyfikatami i `signerInfos`, którą daje `osslsigncode`, ale zapis i `--get-tag` trzeba sprawdzić na pierwszym pakowaniu |
+| Zapis oznaczenia w pliku z podpisem samopodpisanym | `tag_exe` nie jest zbudowany; z kodu Chromium 156 i 157 wynika, że wymaga struktury PKCS#7 z certyfikatami i `signerInfos`, którą daje `osslsigncode`, ale zapis i `--get-tag` trzeba sprawdzić na pierwszym pakowaniu |
 | Zachowanie metainstalatora z oznaczeniem w takim pliku | nieuruchomiony w maszynie Windows |
 | Składnia | `bash -n` obu skryptów; `osslsigncode` i `openssl` nie były uruchamiane na plikach wydania |
 

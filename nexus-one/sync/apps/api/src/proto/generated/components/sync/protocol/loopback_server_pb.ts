@@ -20,7 +20,7 @@ import type { Message } from '@bufbuild/protobuf';
 export const file_components_sync_protocol_loopback_server: GenFile =
   /*@__PURE__*/
   fileDesc(
-    'Ci5jb21wb25lbnRzL3N5bmMvcHJvdG9jb2wvbG9vcGJhY2tfc2VydmVyLnByb3RvEgdzeW5jX3BiIs0BChRMb29wYmFja1NlcnZlckVudGl0eRIwCgR0eXBlGAEgASgOMiIuc3luY19wYi5Mb29wYmFja1NlcnZlckVudGl0eS5UeXBlEiMKBmVudGl0eRgCIAEoCzITLnN5bmNfcGIuU3luY0VudGl0eRIRCglkYXRhX3R5cGUYAyABKAMiSwoEVHlwZRILCgdVTktOT1dOEAASDAoIQk9PS01BUksQARINCglQRVJNQU5FTlQQAhINCglUT01CU1RPTkUQAxIKCgZVTklRVUUQBCKlAQoTTG9vcGJhY2tTZXJ2ZXJQcm90bxIPCgd2ZXJzaW9uGAEgASgDEhYKDnN0b3JlX2JpcnRoZGF5GAIgASgDEi8KCGVudGl0aWVzGAMgAygLMh0uc3luY19wYi5Mb29wYmFja1NlcnZlckVudGl0eRIVCg1rZXlzdG9yZV9rZXlzGAQgAygMEh0KFWxhc3RfdmVyc2lvbl9hc3NpZ25lZBgFIAEoA0IrCiVvcmcuY2hyb21pdW0uY29tcG9uZW50cy5zeW5jLnByb3RvY29sSANQAQ',
+    'Ci5jb21wb25lbnRzL3N5bmMvcHJvdG9jb2wvbG9vcGJhY2tfc2VydmVyLnByb3RvEgdzeW5jX3BiIs0BChRMb29wYmFja1NlcnZlckVudGl0eRIwCgR0eXBlGAEgASgOMiIuc3luY19wYi5Mb29wYmFja1NlcnZlckVudGl0eS5UeXBlEiMKBmVudGl0eRgCIAEoCzITLnN5bmNfcGIuU3luY0VudGl0eRIRCglkYXRhX3R5cGUYAyABKAMiSwoEVHlwZRILCgdVTktOT1dOEAASDAoIQk9PS01BUksQARINCglQRVJNQU5FTlQQAhINCglUT01CU1RPTkUQAxIKCgZVTklRVUUQBCLUAQoTTG9vcGJhY2tTZXJ2ZXJQcm90bxIPCgd2ZXJzaW9uGAEgASgDEhYKDnN0b3JlX2JpcnRoZGF5GAIgASgDEi8KCGVudGl0aWVzGAMgAygLMh0uc3luY19wYi5Mb29wYmFja1NlcnZlckVudGl0eRIVCg1rZXlzdG9yZV9rZXlzGAQgAygMEh0KFWxhc3RfdmVyc2lvbl9hc3NpZ25lZBgFIAEoAxItCiVib29rbWFya3NfbWlncmF0ZWRfdG9fY2xpZW50X3RhZ19oYXNoGAYgASgIQisKJW9yZy5jaHJvbWl1bS5jb21wb25lbnRzLnN5bmMucHJvdG9jb2xIA1AB',
     [file_components_sync_protocol_sync_entity],
   );
 
@@ -129,6 +129,14 @@ export type LoopbackServerProto = Message<'sync_pb.LoopbackServerProto'> & {
    * @generated from field: optional int64 last_version_assigned = 5;
    */
   lastVersionAssigned: bigint;
+
+  /**
+   * Set to true if bookmarks have been migrated to modern schema with client
+   * tag hash and specifics hierarchy fields.
+   *
+   * @generated from field: optional bool bookmarks_migrated_to_client_tag_hash = 6;
+   */
+  bookmarksMigratedToClientTagHash: boolean;
 };
 
 /**

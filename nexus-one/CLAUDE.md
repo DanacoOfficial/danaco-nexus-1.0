@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Zasady obszaru roboczego
 
 | | |
@@ -60,7 +61,7 @@ Pliki pamięci, `docs/research` i `docs/adr` w katalogu głównym są wspólne d
 
 Stan produktu, z którym ma się zgadzać każdy dokument i każda zmiana:
 
-- Chromium w wersji z `przegladarka/CHROMIUM_VERSION` (156.0.8078.25, [Przejście na Chromium 156.0.8078.25](docs/adr/0073-chromium-156.md)); przejście na bieżącą wersję stabilną przed budową jest w toku (decyzja Danaco Official z 15.11.2026, [Rejestr decyzji](DECISIONS.md), rozdz. 3).
+- Chromium w wersji z `przegladarka/CHROMIUM_VERSION` (157.0.8103.78, bieżąca wersja stabilna z 15.11.2026, [Raport konfliktów Chromium 157.0.8103.78](docs/wydania/chromium-157.0.8103.78-konflikty.md)); łatki przeniesione bez kompilacji, potwierdzenie daje budowa (decyzja Danaco Official z 15.11.2026, [Rejestr decyzji](DECISIONS.md), rozdz. 3).
 - Token logowania Nexus Home służy wyłącznie uwierzytelnieniu (`sub`, adres, nazwa); plan i limity Sync bierze z `GET /api/dostep/ja` ([Rejestr decyzji](DECISIONS.md), rozdz. 3).
 - Konto przeglądarki to konto Nexus Home z adresem `@nexus.mail.pl`; rejestracja odbywa się w Nexus Home ([Konto przeglądarki to konto Nexus Home z adresem @nexus.mail.pl](docs/adr/0072-browser-account-is-the-home-account.md)).
 - Wydania przechodzą przez lokalną kontrolę skryptów wydań, bez GitHub Actions i bez release-please ([Wydania przez lokalną kontrolę skryptów wydań, bez GitHub Actions](docs/adr/0074-releases-through-the-local-gate.md)).
