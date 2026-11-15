@@ -17,7 +17,9 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 
-from nexus_home import wylogowanie_zaplecza
+from nexus_accounts import backchannel_logout as wylogowanie_zaplecza
+from nexus_accounts.oidc import keys as klucze_oidc
+from nexus_accounts.oidc.tokens import TYP_WYLOGOWANIA, ZDARZENIE_WYLOGOWANIA
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
@@ -30,8 +32,6 @@ from nexus_home.models.wylogowanie_zaplecza import (
     STAN_WYSLANE,
     WylogowanieZaplecza,
 )
-from nexus_home.oidc import klucze as klucze_oidc
-from nexus_home.oidc.tokeny import TYP_WYLOGOWANIA, ZDARZENIE_WYLOGOWANIA
 
 WYSTAWCA = "https://test.danaco-nexus.pl"
 DESKTOP = "nexus-one-desktop"

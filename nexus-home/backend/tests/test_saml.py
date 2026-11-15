@@ -17,7 +17,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 from fastapi.testclient import TestClient
 
-from nexus_home import saml
+from nexus_accounts import saml
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 

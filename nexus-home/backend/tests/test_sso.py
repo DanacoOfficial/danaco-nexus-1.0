@@ -19,7 +19,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from nexus_accounts import admin as administracja_kont
-from nexus_home import sso
+from nexus_accounts import sso
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database

@@ -10,10 +10,11 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 
+from nexus_accounts.oidc import keys as klucze
+from nexus_accounts.oidc import tokens as tokeny
 from nexus_home import cli
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import utcnow
-from nexus_home.oidc import klucze, tokeny
 
 WYSTAWCA = "https://danaco-nexus.pl"
 

@@ -1,7 +1,7 @@
 """Kolejka wywołań wylogowania jednokrotnego (OpenID Connect Back-Channel Logout 1.0).
 
 Wiersz powstaje w transakcji, która unieważnia rodzinę tokenów, a wysyła go proces roboczy
-(``nexus_home.wylogowanie_zaplecza``). ``jti`` i ``zdarzenie_at`` są stałe przez wszystkie próby: odbiorca
+(``nexus_accounts.backchannel_logout``). ``jti`` i ``zdarzenie_at`` są stałe przez wszystkie próby: odbiorca
 rozpoznaje powtórzenie po ``jti``, a ``iat`` oznacza chwilę wylogowania, nie chwilę wysyłki.
 """
 

@@ -12,9 +12,9 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 
+from nexus_accounts.oidc.clients import APLIKACJE
+from nexus_accounts.oidc.tokens import sprawdz_token_dostepu
 from nexus_home import aplikacje, dostep
-from nexus_home.oidc.klienci import APLIKACJE
-from nexus_home.oidc.tokeny import sprawdz_token_dostepu
 
 router = APIRouter(prefix="/api/dostep", tags=["dostep"])
 BEZ_PAMIECI = "no-store"

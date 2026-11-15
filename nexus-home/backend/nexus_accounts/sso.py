@@ -14,7 +14,7 @@ Zasady bezpieczeństwa:
 * ``id_token`` jest sprawdzany podpisem z JWKS dostawcy, wystawcą, odbiorcą, ważnością i ``nonce``;
   wystawcę Microsoft wyznacza ``tid`` z tokenu (aplikacja wielodzierżawna).
 
-Moduł nie zna sesji kont; zakłada je warstwa API (``nexus_home.api.sso``).
+Moduł nie zna sesji kont; zakłada je warstwa API (``nexus_accounts.api.sso``).
 """
 
 from __future__ import annotations

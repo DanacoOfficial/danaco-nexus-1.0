@@ -23,7 +23,7 @@
 | **Poza zakresem** | pozostałe trasy konta ([Konta i sesje](konta-i-sesje.md)), logowanie kontem zewnętrznym ([ADR-0005](adr/0005-logowanie-kontem-zewnetrznym.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [OIDC](oidc.md) · [Runbook](runbook.md) |
-| **Źródła normatywne** | `backend/nexus_home/dwuetapowe/`, `backend/nexus_home/api/dwuetapowe.py`, `backend/nexus_home/limity_prob.py`, `backend/nexus_home/captcha.py`, `backend/nexus_home/zdarzenia_logowania.py`, `backend/nexus_home/oidc/ponowne_logowanie.py`, `backend/nexus_home/models/logowanie_dwuetapowe.py`, `strona/komponenty/{logowanie-drugi-skladnik,logowanie-kluczem,panel-drugi-skladnik,panel-klucze-dostepu,captcha-turnstile}`, [ADR-0001](adr/0001-drugi-skladnik-i-klucze-dostepu.md) |
+| **Źródła normatywne** | `backend/nexus_home/dwuetapowe/`, `backend/nexus_home/api/dwuetapowe.py`, `backend/nexus_home/limity_prob.py`, `backend/nexus_home/captcha.py`, `backend/nexus_home/zdarzenia_logowania.py`, `backend/nexus_accounts/oidc/ponowne_logowanie.py`, `backend/nexus_home/models/logowanie_dwuetapowe.py`, `strona/komponenty/{logowanie-drugi-skladnik,logowanie-kluczem,panel-drugi-skladnik,panel-klucze-dostepu,captcha-turnstile}`, [ADR-0001](adr/0001-drugi-skladnik-i-klucze-dostepu.md) |
 | **Zasada nadrzędna** | Drugi składnik nigdy nie zostaje obniżony przez ponowienie, równoległe żądanie ani logowanie kontem zewnętrznym. |
 
 ## Spis treści

@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from pydantic import Field, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from nexus_home.oidc.klienci import APLIKACJE, KLIENCI, AdresyKlienta
+from nexus_accounts.oidc.clients import APLIKACJE, KLIENCI, AdresyKlienta
 
 
 def _adres_klienta(adres: str) -> bool:
@@ -251,7 +251,7 @@ class Settings(BaseSettings):
                 raise ValueError(f"NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA: niedozwolony adres {adres!r}")
         return wartosc
 
-    # Logowanie zewnętrzne (``nexus_home.sso``): identyfikator aplikacji OAuth i plik z jej sekretem.
+    # Logowanie zewnętrzne (``nexus_accounts.sso``): identyfikator aplikacji OAuth i plik z jej sekretem.
     # Dostawca bez identyfikatora albo sekretu jest wyłączony.
     sso_google_client_id: str = ""
     sso_google_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/sso-google-sekret"))

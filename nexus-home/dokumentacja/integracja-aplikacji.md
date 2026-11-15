@@ -24,7 +24,7 @@
 | **Poza zakresem** | protokół logowania ([OIDC](oidc.md)), księga kredytów ([Kredyty](platnosci/KREDYTY.md)), plany ([Plany i płatności](platnosci/README.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [OIDC](oidc.md) · [Plany i płatności](platnosci/README.md) · [Kredyty](platnosci/KREDYTY.md) · [Konta i sesje](konta-i-sesje.md) · [Runbook](runbook.md) |
-| **Źródła normatywne** | `backend/nexus_home/api/dostep.py`, `backend/nexus_home/dostep.py`, `backend/nexus_home/aplikacje.py`, `backend/nexus_home/zdarzenia_aplikacji.py`, `backend/nexus_home/sync_usuwanie.py`, `backend/nexus_home/oidc/klienci.py`, umowy `konta` i `sync` w repozytorium głównym platformy, [ADR-0011](adr/0011-zdarzenia-konta-do-aplikacji.md) |
+| **Źródła normatywne** | `backend/nexus_home/api/dostep.py`, `backend/nexus_home/dostep.py`, `backend/nexus_home/aplikacje.py`, `backend/nexus_home/zdarzenia_aplikacji.py`, `backend/nexus_home/sync_usuwanie.py`, `backend/nexus_accounts/oidc/klienci.py`, umowy `konta` i `sync` w repozytorium głównym platformy, [ADR-0011](adr/0011-zdarzenia-konta-do-aplikacji.md) |
 | **Zasada nadrzędna** | Aplikacja nie ma własnych haseł, rejestracji ani sprzedaży; o koncie, planie i dostępie rozstrzyga Home. |
 
 ## Spis treści

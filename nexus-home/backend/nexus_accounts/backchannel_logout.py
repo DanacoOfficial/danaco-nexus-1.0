@@ -33,6 +33,7 @@ import httpx
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from nexus_accounts.oidc.keys import BrakKlucza
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.logging_setup import bez_adresow
@@ -44,7 +45,6 @@ from nexus_home.models.wylogowanie_zaplecza import (
     STAN_WYSLANE,
     WylogowanieZaplecza,
 )
-from nexus_home.oidc.klucze import BrakKlucza
 
 logger = logging.getLogger(__name__)
 
@@ -130,7 +130,7 @@ async def _wyslij_wpis(
     settings: Settings, wpis: WylogowanieZaplecza, adres: str, transport: httpx.AsyncBaseTransport | None
 ) -> httpx.Response:
     # Import w funkcji: ``oidc.tokeny`` importuje ``oidc.serwis``, który zapisuje wpisy tego modułu.
-    from nexus_home.oidc.tokeny import token_wylogowania
+    from nexus_accounts.oidc.tokens import token_wylogowania
 
     token = token_wylogowania(
         settings,

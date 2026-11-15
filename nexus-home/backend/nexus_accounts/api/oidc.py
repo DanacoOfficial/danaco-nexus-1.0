@@ -23,17 +23,20 @@ from sqlalchemy import delete
 
 from nexus_accounts import accounts as konta
 from nexus_accounts.api.auth import client_ip, grupa_adresu, token_hash
-from nexus_home import app_keys, dziennik_bezpieczenstwa
-from nexus_home.config import Settings
-from nexus_home.db import Database, utcnow
-from nexus_home.dwuetapowe import uslugi as dwuetapowe
-from nexus_home.limity_prob import z_zadania
-from nexus_home.models.konta import PortalSession
-from nexus_home.oidc import ponowne_logowanie, serwis
-from nexus_home.oidc.klienci import KLIENCI, ZAKRESY, ZASOBY, AdresyKlienta, Klient, adresy_klienta, odbiorcy
-from nexus_home.oidc.klucze import ALGORYTM, BrakKlucza, magazyn
-from nexus_home.oidc.roszczenia import roszczenia_konta
-from nexus_home.oidc.tokeny import (
+from nexus_accounts.oidc import reauthentication as ponowne_logowanie
+from nexus_accounts.oidc import service as serwis
+from nexus_accounts.oidc.claims import roszczenia_konta
+from nexus_accounts.oidc.clients import (
+    KLIENCI,
+    ZAKRESY,
+    ZASOBY,
+    AdresyKlienta,
+    Klient,
+    adresy_klienta,
+    odbiorcy,
+)
+from nexus_accounts.oidc.keys import ALGORYTM, BrakKlucza, magazyn
+from nexus_accounts.oidc.tokens import (
     ACR_JEDEN_SKLADNIK,
     ACR_WIELE_SKLADNIKOW,
     TTL_DOSTEPU,
@@ -46,6 +49,12 @@ from nexus_home.oidc.tokeny import (
     wystawca,
     zweryfikuj,
 )
+from nexus_home import app_keys, dziennik_bezpieczenstwa
+from nexus_home.config import Settings
+from nexus_home.db import Database, utcnow
+from nexus_home.dwuetapowe import uslugi as dwuetapowe
+from nexus_home.limity_prob import z_zadania
+from nexus_home.models.konta import PortalSession
 
 router = APIRouter(tags=["oidc"], include_in_schema=False)
 logger = logging.getLogger(__name__)

@@ -355,7 +355,7 @@ async def test_kolumna_klucza_dopisana_do_istniejacej_tabeli(tmp_path: Path) -> 
 
 
 def test_klient_aplikacji_bez_adresu_nie_ma_adresow() -> None:
-    from nexus_home.oidc.klienci import KLIENCI, AdresyKlienta, adresy_klienta
+    from nexus_accounts.oidc.clients import KLIENCI, AdresyKlienta, adresy_klienta
 
     witryna = KLIENCI[WITRYNA]
     assert adresy_klienta(witryna, WYSTAWCA, {}, {}) == AdresyKlienta((), ())

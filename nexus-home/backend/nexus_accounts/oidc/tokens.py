@@ -17,12 +17,12 @@ from typing import Any
 import jwt
 from fastapi import HTTPException, Request, status
 
+from nexus_accounts.oidc.clients import AUD_API, ZASOBY
+from nexus_accounts.oidc.keys import ALGORYTM, magazyn
+from nexus_accounts.oidc.service import konto_aktywne
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.oidc import OidcRodzina
-from nexus_home.oidc.klienci import AUD_API, ZASOBY
-from nexus_home.oidc.klucze import ALGORYTM, magazyn
-from nexus_home.oidc.serwis import konto_aktywne
 
 #: Poziomy uwierzytelnienia (``acr``) w wartościach profili REFEDS: jeden składnik i wiele składników.
 ACR_JEDEN_SKLADNIK = "https://refeds.org/profile/sfa"

@@ -556,8 +556,8 @@ async def test_usuniecie_konta_kasuje_sesje_i_tokeny(settings: Settings) -> None
     async with database.session() as session:
         await konta.usun_wygasle(session)
         assert await session.scalar(select(func.count()).select_from(PortalSession)) == 0
+    from nexus_accounts.oidc import service as oidc
     from nexus_home.models.oidc import OidcKod, OidcUrzadzenie
-    from nexus_home.oidc import serwis as oidc
 
     async with database.session() as session:
         session.add(

@@ -23,14 +23,15 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from nexus_accounts.api.auth import hasher
+from nexus_accounts.oidc import keys as klucze_oidc
+from nexus_accounts.oidc import service as serwis
+from nexus_accounts.oidc import tokens as tokeny
+from nexus_accounts.oidc.clients import AUD_API, AUD_SYNC
+from nexus_accounts.oidc.tokens import TokenDostepu, wymagaj_tokenu
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
-from nexus_home.oidc import klucze as klucze_oidc
-from nexus_home.oidc import serwis, tokeny
-from nexus_home.oidc.klienci import AUD_API, AUD_SYNC
-from nexus_home.oidc.tokeny import TokenDostepu, wymagaj_tokenu
 from nexus_home.platnosci.model import Subskrypcja
 
 WYSTAWCA = "https://test.danaco-nexus.pl"
@@ -599,7 +600,7 @@ def test_obroty_kluczy_stary_klucz_w_jwks_do_retencji(client: TestClient, settin
     assert client.get("/oauth/userinfo", headers=naglowek).status_code == 200
     # Aplikacja wylogowuje się id_token z logowania przez całą sesję (rodzina refresh), więc stary
     # klucz musi weryfikować dłużej, niż żyje sesja.
-    from nexus_home.oidc.serwis import TTL_ODSWIEZANIA
+    from nexus_accounts.oidc.service import TTL_ODSWIEZANIA
 
     assert klucze_oidc.RETENCJA > TTL_ODSWIEZANIA
     w_sesji = utcnow() + TTL_ODSWIEZANIA
@@ -655,7 +656,7 @@ def test_oswiadczenia_konta_bez_potwierdzonego_adresu(client: TestClient) -> Non
 
 
 async def test_oswiadczenia_konta_nieistniejacego_tylko_sub(settings: Settings) -> None:
-    from nexus_home.oidc.roszczenia import roszczenia_konta
+    from nexus_accounts.oidc.claims import roszczenia_konta
 
     database = Database(settings.database_url)
     await database.create_schema()
@@ -796,7 +797,7 @@ def test_usuniete_dane_konta_to_401(client: TestClient, settings: Settings) -> N
 
 
 def test_limit_nieudanych_wymian_z_adresu(client: TestClient) -> None:
-    from nexus_home.api.oidc import NIEUDANE_WYMIANY_NA_15_MIN
+    from nexus_accounts.api.oidc import NIEUDANE_WYMIANY_NA_15_MIN
 
     for _ in range(NIEUDANE_WYMIANY_NA_15_MIN):
         assert _odswiez(client, secrets.token_urlsafe(48)).status_code == 400

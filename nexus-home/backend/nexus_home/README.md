@@ -3,7 +3,7 @@
 
 ## Cel
 
-Kod usługi Nexus Home: konta i logowanie, dostawca OpenID Connect dla aplikacji platformy, plany i płatności Stripe, kredyty, poczta systemowa kont oraz zdarzenia konta wysyłane do aplikacji. Moduły w tym katalogu to logika dziedziny; trasy HTTP leżą w `api/`, tabele w `models/`. Program kont przenosi się do pakietu `backend/nexus_accounts` porcjami (plan wykonawczy, P1 krok 4): moduły kont i sesji (`accounts.py`, `browser_sessions.py`, `admin.py`, `api/account.py`, `api/sessions.py`, `api/auth.py`) są już tam; aplikacja `api.app` Nexus Home nadal włącza ich trasy, dopóki program kont nie działa jako osobna usługa.
+Kod usługi Nexus Home: konta i logowanie, dostawca OpenID Connect dla aplikacji platformy, plany i płatności Stripe, kredyty, poczta systemowa kont oraz zdarzenia konta wysyłane do aplikacji. Moduły w tym katalogu to logika dziedziny; trasy HTTP leżą w `api/`, tabele w `models/`. Program kont przenosi się do pakietu `backend/nexus_accounts` porcjami (plan wykonawczy, P1 krok 4): moduły kont i sesji (`accounts.py`, `browser_sessions.py`, `admin.py`, `api/account.py`, `api/sessions.py`, `api/auth.py`) oraz OIDC, SSO i SAML (`oidc/`, `sso.py`, `saml.py`, `backchannel_logout.py`, `api/oidc.py`, `api/sso.py`, `api/saml.py`) są już tam; aplikacja `api.app` Nexus Home nadal włącza ich trasy, dopóki program kont nie działa jako osobna usługa.
 
 ## Kto korzysta
 
@@ -18,7 +18,6 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `api/` | trasy HTTP | zespół (git) | tak |
 | `dwuetapowe/` | drugi składnik logowania: aplikacja uwierzytelniająca, kody zapasowe, klucze dostępu | zespół (git) | tak |
 | `models/` | tabele bazy danych | zespół (git) | tak |
-| `oidc/` | dostawca OpenID Connect | zespół (git) | tak |
 | `platnosci/` | plany, subskrypcje, faktury, kredyty i zdarzenia Stripe | zespół (git) | tak |
 | `poczta/` | wiadomości systemowe kont: kolejka, szablony, wysyłka SMTP | zespół (git) | tak |
 | `account_directory.py` | interfejs kont dla planów i płatności: dane konta (identyfikator, adres, nazwa, dane nabywcy), wiadomość do konta, zdarzenia dla aplikacji; plany i płatności nie importują modułów kont | zespół (git) | tak |
@@ -44,11 +43,8 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `lejek.py` | zdarzenia lejka (rejestracja, aktywacja, zakup, zmiana planu, rezygnacja, koniec planu) i zestawienie dla administracji | zespół (git) | tak |
 | `przeniesienie_planow.py` | przejście bazy na plany z 07.10.2026 | zespół (git) | tak |
 | `rodzina_firma.py` | wywołania Nexusa (rodziny, organizacje) i serwera Sync w imieniu zalogowanego konta | zespół (git) | tak |
-| `saml.py` | konfiguracja dostawcy tożsamości SAML organizacji i metadane usługodawcy | zespół (git) | tak |
 | `skrzynki_kont.py` | adres konta jako skrzynka Nexus Mail: nazwa, dostępność, rezerwacja, założenie konta ze skrzynką | zespół (git) | tak |
-| `sso.py` | logowanie kontem Google lub Microsoft (OpenID Connect z PKCE) | zespół (git) | tak |
 | `sync_usuwanie.py` | kolejka usunięć danych kont w serwerze Sync Nexus One | zespół (git) | tak |
-| `wylogowanie_zaplecza.py` | wylogowanie jednokrotne wywołaniem zwrotnym klientów OIDC | zespół (git) | tak |
 | `zachowanie_danych.py` | 30 dni zachowania danych po braku opłaty i zdarzenie o danych ponad plan bezpłatny | zespół (git) | tak |
 | `zdarzenia_aplikacji.py` | kolejka zdarzeń konta do Nexusa, Sync i Mail z ponowieniami | zespół (git) | tak |
 | `zdarzenia_logowania.py` | zdarzenia logowania i drugiego składnika zapisywane w dzienniku bezpieczeństwa | zespół (git) | tak |

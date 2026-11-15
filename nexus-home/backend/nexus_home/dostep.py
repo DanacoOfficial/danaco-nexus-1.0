@@ -13,11 +13,11 @@ from typing import Any
 
 from sqlalchemy import select
 
+from nexus_accounts.oidc.clients import APLIKACJE
 from nexus_home.app_keys import PREFIKS_KLUCZA, aplikacja_klucza, aplikacja_zadania, skrot_klucza
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.zgody import PortalZgoda
-from nexus_home.oidc.klienci import APLIKACJE
 from nexus_home.platnosci.uprawnienia import Limity, limity_uzytkownika
 
 POWOD_KONTO_NIEZNANE = "konto_nieznane"
