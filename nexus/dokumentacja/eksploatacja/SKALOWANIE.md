@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Skalowanie poziome i magazyn plików
 
 ## Cel
@@ -41,8 +42,10 @@ i indeksowania działają wyłącznie na production.
 1. `deploy/nexus-cli.sh schemat --migruj` — doprowadza bazę do ostatniej rewizji (rewizja `0003` dodała priorytet, próby, zadania martwe, pulę rozmowy); rewizje są
    wyłącznie dodające, więc poprzednia wersja kodu działa na nowym schemacie.
 2. Zależności: `boto3` (magazyn S3) jest w `backend/pyproject.toml` i `uv.lock`; środowisko wydania buduje kontrola.
-3. Jednostki: wyrenderować i zainstalować szablony platformy (`platforma/jednostki/instaluj.sh`), potem uruchomić
-   (`systemctl enable --now …`). Procesy `media`, powiadomień, porządków, mowy i indeksowania oraz timer alarmów są w
+3. Jednostki: szablony platformy renderuje `platforma/jednostki/renderuj.py` do repozytorium konfiguracji serwera
+   (`/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/danaco-nexus`), stan włączenia prowadzi
+   `/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/enabled.tsv`, a pliki wdraża `danaco-config-deploy`
+   (bez ręcznego `systemctl enable`). Procesy `media`, powiadomień, porządków, mowy i indeksowania oraz timer alarmów są w
    `Wants=` celu `danaco-nexus.target`; `danaco-nexus-api-replika` i `danaco-nexus-worker-2` włącza się osobno i świadomie.
    Hak wydań odmawia promocji, gdy w systemie brak jednostek `media`, powiadomień (i na production porządków) oraz
    timera alarmów.
@@ -56,11 +59,17 @@ Valkey: zdarzenia zadań (strumień SSE wznawia się na dowolnej replice przez `
 Nexus Desktop (dzierżawa `nexus:pc:socket:<urządzenie>`), limit strumieni na konto i limity planu. Punkt
 `GET /api/ready` (PostgreSQL i Valkey) służy serwerowi Caddy do wyłączania repliki z rotacji.
 
-Serwer Caddy bez powinowactwa — fragment do wspólnych definicji Caddy (obok `danaco-nexus-aplikacja-proxy`), użycie
-`import danaco-nexus-aplikacja-repliki 127.0.0.1:8930 127.0.0.1:8931` w witrynie `app.`:
+Serwer Caddy bez powinowactwa — fragment `danaco-nexus-aplikacja-repliki` w
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/caddy/00-nexus-wspolne.caddy`
+(obok `danaco-nexus-aplikacja-proxy`), wywołany w witrynie `app.` pliku `danaco-nexus-aplikacja.caddy` jako
+`import danaco-nexus-aplikacja-repliki 127.0.0.1:8930 127.0.0.1:8931`. Dopóki jednostka repliki nie działa, kontrola
+`health_uri` wyłącza ją z rotacji, a `lb_try_duration` ponawia żądanie na pierwszej replice (próba 15.11.2026: 20 z 20
+odpowiedzi 200 przy wyłączonej drugiej replice). Treść fragmentu:
 
 ```
 (danaco-nexus-aplikacja-repliki) {
+	@wewnetrzne_nexusa path_regexp (?i)^/+api/+wewnetrzne(\W|$)
+	respond @wewnetrzne_nexusa 404
 	# Ścieżki ze stanem w pamięci procesu zostają na pierwszej replice (rozdział „Stan w pamięci procesu”).
 	@stanowe path /api/terminal/* /api/przegladarka-na-zywo/* /api/studio/rozmowy/*/piaskownice/*/ws
 	handle @stanowe {

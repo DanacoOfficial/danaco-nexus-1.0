@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Danaco Nexus — Architektura docelowa
 
 | | |
@@ -7,9 +8,9 @@
 | **Opis** | Osobisty agent AI działający na serwerze Danaco: rozmowa z modelem Claude przez Claude Code CLI, narzędzia na plikach, OCR, obrazy, poczta, kalendarz, chmura osobista, baza wiedzy, moduł Kod, klienci PWA / Android / Windows / rozszerzenie przeglądarki. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 1.0 |
+| **Wersja** | 1.1 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -24,6 +25,7 @@
 | **Dokumenty powiązane** | [Roadmapa](ROADMAPA.md) · [Backlog](BACKLOG.md) · [README pakietu](README.md) |
 | **Źródła normatywne** | kod repozytorium; odsyłacze wskazują pliki, których dotyczy zmiana (numerów wierszy nie podajemy: starzeją się z każdym commitem) |
 | **Zasada nadrzędna** | Każda zmiana architektury ma nazwane ograniczenie, które usuwa. Bez takiego ograniczenia zmiana nie wchodzi do dokumentu. |
+| **Zakres wydania 1.0** | Decyzja Danaco Official z 15.11.2026: praca wielomaszynowa (etap 7 roadmapy; pule sesji, migawki sesji CLI w magazynie wspólnym, wdrożenie kroczące wielu maszyn) i magazyn obiektowy S3 z migracją plików (rozdz. 7) są poza 1.0 — serwer nie ma lustra. W 1.0: skalowanie na jednej maszynie (rozdz. 4, 15), kolejka z priorytetami (rozdz. 6), zabezpieczenia i audyt (rozdz. 10, 11). |
 
 ## Spis treści
 
@@ -151,7 +153,7 @@ Zmiany względem stanu obecnego, wprost:
 
 | Element | Dziś | Docelowo |
 |---|---|---|
-| API | jeden proces (`repozytorium/platforma/jednostki/danaco-nexus-api.service`) | pula replik, bezstanowa |
+| API | jeden proces (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/jednostki/szablony/danaco-nexus-api.service.szablon`) | pula replik, bezstanowa |
 | Obliczenia mowy i osadzeń | w procesie API (`app.py`) | osobne procesy warstwy wykonania |
 | Zadania modułów twórczych | pamięć procesu API (`tworczy/zadania.py`) | tabela zadań + proces `media` |
 | Powiadomienia push | każda replika (`modules/push.py`) | jeden proces `notifier` z wyborem przez blokadę |
@@ -223,6 +225,9 @@ kontekst: tworzy nową sesję i dokleja streszczenie ostatnich 16 wiadomości
 i dlatego łatwo ją przeoczyć.
 
 ### 5.2 Rozwiązanie: pula sesji z powinowactwem
+
+Pule sesji i migawki sesji CLI służą pracy wielomaszynowej, która jest poza wydaniem 1.0 (decyzja z 15.11.2026);
+kod zostaje, na jednej maszynie działa jedna pula.
 
 Szkic poniżej to pierwotny zamysł (pula z hasza identyfikatora rozmowy). W kodzie rozmowa zapamiętuje pulę,
 na której pracowała — opis wykonanego rozwiązania stoi pod szkicem.
@@ -305,6 +310,9 @@ subskrypcję. Klasyfikacja ma się opierać na wzorcach, które kod już rozpozn
 ---
 
 ## 7. Magazyn plików
+
+W wydaniu 1.0 pliki zostają na dysku lokalnym (`DiskFileStorage`); magazyn S3 i migracja plików są poza 1.0
+(decyzja z 15.11.2026).
 
 Docelowo pliki trafiają do magazynu obiektowego zgodnego z S3 (MinIO albo Garage,
 uruchamiane tak jak reszta usług — w katalogu projektu, pod systemd, na pętli zwrotnej).
@@ -446,7 +454,7 @@ To dobry wybór i nie wymaga zmiany. Zmieniają się trzy rzeczy.
   z zakresów tego klucza (`api/zakresy.narzedzie_dozwolone`): klucz rozszerzenia nie ma w rozmowie poczty,
   kalendarza, stron ani przekaźnika `pc_*`.
 - **Integracja** — nowy rodzaj podmiotu dla automatyzacji korzystających z
-  `api.danaco-nexus.pl` (`repozytorium/platforma/caddy/danaco-nexus-aplikacja.caddy`), z wąskim zakresem
+  `api.danaco-nexus.pl` (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/caddy/danaco-nexus-aplikacja.caddy`), z wąskim zakresem
   i obowiązkowym audytem.
 
 ### 10.2 Autoryzacja
@@ -631,7 +639,7 @@ commit ──► kontrole jakości ──► budowa artefaktów ──► wydani
 
 Kontrole istnieją w repozytorium jako polecenia (`backend/pyproject.toml`,
 `frontend/package.json`, `extension/e2e/uruchom.sh`) i są spięte w jeden bieg przez
-`repozytorium/wydania/zbuduj.sh`, który bez kompletu zielonych nie tworzy wydania. Automatycznego
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania/zbuduj.sh`, który bez kompletu zielonych nie tworzy wydania. Automatycznego
 wyzwalania tego biegu nie będzie (decyzja właściciela: testy najwyżej raz w całym procesie, bez
 automatycznego uruchamiania) — kontrolę wywołuje człowiek przy wydaniu. Bieg może działać na tym samym serwerze — nie wymaga usługi
 zewnętrznej.
@@ -642,7 +650,7 @@ zewnętrznej.
 |---|---|
 | Migracja bazy | osobny krok przed wdrożeniem, zgodna wstecz |
 | API | wdrożenie kroczące replika po replice, z kontrolą gotowości |
-| Proces roboczy | `SIGTERM`, dokończenie bieżących przebiegów, start nowej wersji — mechanizm już jest (`worker.py`, `repozytorium/platforma/jednostki/danaco-nexus-worker.service`) |
+| Proces roboczy | `SIGTERM`, dokończenie bieżących przebiegów, start nowej wersji — mechanizm już jest (`worker.py`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/jednostki/szablony/danaco-nexus-worker.service.szablon`) |
 | Interfejs | zasoby z sumą w nazwie są niezmienne (`app.py`, `app.py`); powiadomienie o nowej wersji obsługuje klient (`frontend/src/pwa.ts`) |
 | Klienci | wersja minimalna sprawdzana po stronie serwera — wzorzec istnieje dla rozszerzenia (`config.py`, `modules/rozszerzenie.py`); do rozszerzenia na Desktop i Android |
 | Wycofanie | poprzednia wersja pozostaje na dysku; wycofanie to przełączenie dowiązania i restart |

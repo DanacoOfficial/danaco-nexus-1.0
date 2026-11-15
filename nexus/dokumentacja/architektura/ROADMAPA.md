@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Danaco Nexus — Roadmapa wdrożenia architektury
 
 | | |
@@ -7,9 +8,9 @@
 | **Opis** | Osobisty agent AI działający na serwerze Danaco: rozmowa z modelem Claude przez Claude Code CLI, narzędzia na plikach, OCR, obrazy, poczta, kalendarz, chmura osobista, baza wiedzy, moduł Kod, klienci PWA / Android / Windows / rozszerzenie przeglądarki. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 1.1 |
+| **Wersja** | 1.2 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-11 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -88,13 +89,53 @@ Etap 7  Praca wielomaszynowa        pule sesji, migawki sesji CLI, wdrożenie kr
 | 6 | Każde działanie ma granicę i ślad. | brak rozliczalności działań agenta w imieniu użytkownika |
 | 7 | Utrata maszyny nie kończy usługi. | pojedynczy punkt awarii |
 
-### Stan realizacji (11.10.2026)
+### Stan realizacji (15.11.2026)
 
-Stan wynika z kodu, nie z uruchomienia: testów nie uruchamiano (zakaz właściciela), a wydań nie robiono —
-„w kodzie” znaczy, że mechanizm istnieje i jest powiązany z resztą systemu. Kryterium odbioru zamyka dopiero
-dowód z tabeli etapu. Kryteria wymagające uruchomienia systemu (1.2, 2.1–2.3, 3.1, 3.3, 4.1–4.5, 5.1, 5.3–5.5,
-6.1–6.7, 7.1–7.5) mają „dowód po wdrożeniu”: kod jest, pomiar czeka na wdrożenie platformy i jedyne uruchomienie
-testów przewidziane przez właściciela.
+Zakres wydania 1.0 (decyzja Danaco Official z 15.11.2026): etapy 1–4 i 6; z etapu 5 kolejka z priorytetami,
+ponowienia, zadania martwe i proces porządków; magazyn S3 i migracja plików (kryteria 5.1, 5.2) oraz cały etap 7
+(praca wielomaszynowa — serwer nie ma lustra) są poza 1.0. Kod tych części zostaje w repozytorium bez uruchamiania.
+
+Dowody zebrano 15.11.2026 na wydaniu `nr-27` (`72a7f9f4c`, produkcja i staging) oraz na `main`. Testy zaplecza:
+`cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus/backend && .venv/bin/python -m pytest -n 4`
+— 2617 zaliczonych, 41 pominiętych (bez PostgreSQL i Valkey testowych). Testy wymagające PostgreSQL i Valkey
+(`NEXUS_TEST_POSTGRES_URL`, `NEXUS_TEST_REDIS_URL` na klastrze próbnym `initdb` i instancji `valkey-server` w `$TMPDIR`):
+`test_dzierzawa_powiadomienia.py`, `test_pulpit.py`, `test_skalowanie.py`, `test_zdarzenia_sse.py` — 41 zaliczonych,
+0 pominiętych. Polecenia na stagingu wykonuje skrypt etapu
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/current/deploy/nexus-cli.sh --staging <polecenie>`
+(konto i pliki środowiska usługi stagingu); samo `python -m nexus.cli` bez plików środowiska bierze wartości domyślne
+i kończy się błędem (przyczyna jednostek `run-p…` z 13.11.2026). „Pomiar po wdrożeniu” oznacza kryterium z kodem
+i testem, którego pomiar wymaga uruchomionej jednostki albo ruchu użytkownika; polecenie pomiaru stoi w wierszu.
+
+| # | Dowód albo pomiar po wdrożeniu |
+|---|---|
+| 1.1 | wykreślone — kontrola `wydania/zbuduj.sh` przy wydaniu |
+| 1.2 | dowód 15.11.2026 (staging): pusta baza `nexus_p3_pusta` w klastrze stagingu — `schemat --stan` „brak schematu” (kod 1), `schemat --migruj` „brak schematu → 0012” (kod 0), `schemat --stan` „Rewizja bazy: 0012; rewizja kodu: 0012” (kod 0), ponowne `--migruj` „już w rewizji 0012”; baza stagingu sprzed migracji: `schemat --stan` → `0012 = 0012`; baza sprzed migracji z danymi: `test_migracje.py::test_baza_sprzed_migracji_dochodzi_do_rewizji_bez_utraty_danych` zielony |
+| 1.3 | dowód: `test_migracje.py::test_start_procesu_nie_zmienia_schematu` zielony; procesy na starszym schemacie kończą się `SchematNieaktualny` z poleceniem migracji (`nexus/migracje/__init__.py`, `wymagaj_aktualnego`) |
+| 1.4 | dowód 15.11.2026: `curl -s http://127.0.0.1:8950/api/health` → `{"status":"ok","version":"1.0.0"}`; staging ma własny klaster PostgreSQL (`danaco-nexus-2-postgres-staging`, port 5434), własny Valkey (`danaco-nexus-valkey-staging`) i katalog danych `environments/staging/nexus/data` |
+| 2.1 | testy `test_zadania_modulow.py` zielone; pomiar po wdrożeniu: zlecenie obróbki obrazu w module Obrazy na `test.danaco-nexus.pl`, w trakcie `sudo systemctl restart danaco-nexus-staging` (API) i `danaco-nexus-media-staging`, potem `nexus-cli.sh --staging alerts` (reguła „zadania modułów bez procesu media” OK) i status zadania w `module_jobs` = zakończone |
+| 2.2 | testy `test_licznik_prob.py`, `test_licznik_logowan.py` zielone (licznik w Valkey); logowanie prowadzi Nexus Home, więc pomiar po wdrożeniu programu kont: osiem nieudanych logowań na stronie logowania stagingu Home, `sudo systemctl restart danaco-nexus-home-staging`, dziewiąta próba → 429; w Nexusie ten sam licznik chroni formularze portalu (`/api/portal`, `nexus/licznik_prob.py`) |
+| 2.3 | dowód: `test_dzierzawa_powiadomienia.py` zielony na PostgreSQL próbnym; na stagingu 15.11.2026 metryka `nexus_powiadomienia_lider` = 1 tylko w procesie powiadomień (`curl -s http://127.0.0.1:8973/metrics`), 0 w procesach `media` (8972) i porządków (8974); pomiar po wdrożeniu repliki: dwie repliki API, jedno zakończone zadanie, licznik `nexus_powiadomienia_push_total` rośnie o 1 |
+| 2.4 | dowód (przegląd 15.11.2026): `rg -n 'create_task' nexus/backend/nexus/api` — wyłącznie zadania w obrębie połączenia WebSocket (`modules/pulpit.py`, `modules/terminal.py`), brak zadań w `lifespan` |
+| 2.5 | dowód: pełny przebieg testów zaplecza zielony (moduły Obrazy i Tłumacz), `npm --prefix nexus/frontend test` — 1748 zaliczonych |
+| 3.1 | pomiar po wdrożeniu: na stagingu 7 przebiegów w 30 dni (2 `done`, 5 `failed`), program Code CLI niedostępny dla konta usługi (stan P3, krok 2); polecenie: trzy losowe `run_id` z tabeli `runs`, dla każdego `sudo journalctl -u danaco-nexus-worker-staging -o cat \| grep <run_id>`, metryki `nexus_przebieg_czas_sekundy` i ślad `run_id` (`nexus/slady.py`); testy `test_slady.py`, `test_dzienniki_json.py` zielone |
+| 3.2 | dowód 15.11.2026: `curl -s http://127.0.0.1:8972/metrics` (staging, `media`) — `nexus_kolejka_*`, `nexus_przebiegi_*`, `nexus_strumienie_sse_*`, `nexus_limit_konta_odczyt_sekundy`, `nexus_utrata_sesji_cli_*`; metryki narzędzi (`nexus_narzedzia_*`) i `nexus_limit_konta_wykorzystanie` pojawiają się po pierwszym wywołaniu w procesie roboczym — pomiar po wdrożeniu: `NEXUS_METRYKI_PORT` dla `danaco-nexus-staging` i `danaco-nexus-worker-staging` (dziś niewystawione) i odczyt `/metrics` po jednym przebiegu |
+| 3.3 | dowód 15.11.2026: `nexus-cli.sh --staging alerts` — „Alarmy aktywne: 0 z 8” (kod 0); testy `test_alerts.py` zielone; pomiar po wdrożeniu: zatrzymanie Qdrant etapu (`sudo systemctl stop danaco-nexus-2-qdrant-staging`) i alarm `usługa pomocnicza` z timera alarmów w mniej niż 5 minut (`sudo journalctl -u danaco-nexus-alerts -o cat`) |
+| 3.4 | dowód: `test_wznowienie_bez_sesji.py` zielony; metryka `nexus_utrata_sesji_cli_total` wystawiona na stagingu; pomiar po wdrożeniu: usunięcie pliku sesji CLI rozmowy testowej i wzrost licznika |
+| 3.5 | dowód: przegląd 12.10.2026 (maska adresów i poświadczeń w `logging_setup.py`) i `test_dzienniki_json.py` zielony; pomiar po wdrożeniu: `sudo journalctl -u danaco-nexus-api --since -1d -o cat \| rg -c '@\|sk-ant\|Bearer '` = 0 |
+| 4.1 | dowód: `test_zdarzenia_sse.py` zielony (wznowienie przez `Last-Event-ID`); próba Caddy 15.11.2026 z fragmentem `danaco-nexus-aplikacja-repliki` (pierwsza replika = staging 8950, druga wyłączona) — 20 z 20 odpowiedzi 200, `/api/wewnetrzne/*` → 404; pomiar po wdrożeniu: `sudo systemctl stop danaco-nexus-api-replika` w trakcie strumienia SSE, strumień wznawia się na drugiej replice |
+| 4.2 | dowód: `test_pulpit.py` zielony z Valkey próbnym (rejestr gniazd i kanały żądań `pc_*` między replikami); pomiar po wdrożeniu: przebieg z narzędziem `pc_info` przy Nexus Desktop podłączonym do repliki 8931 |
+| 4.3 | dowód: `test_pulpit.py` zielony z Valkey próbnym (kod zamknięcia 4409 dla pierwszego gniazda) |
+| 4.4 | pomiar po wdrożeniu: `systemctl show -p MemoryCurrent danaco-nexus-api` przed i po włączeniu `danaco-nexus-mowa` i `danaco-nexus-indexer` (szablony gotowe, `systemd-analyze verify` kod 0) |
+| 4.5 | dowód 15.11.2026: `nexus-cli.sh --staging baza-polaczenia` — „Najwięcej połączeń naraz: 53, max_connections bazy: 80 — mieści się”, otwarte 49 (kod 0); `test_skalowanie.py` zielony; pomiar po wdrożeniu: osiem równoległych przebiegów i `select count(*) from pg_stat_activity` ≤ 80 |
+| 6.1 | dowód: `test_klucze_urzadzen_zakres.py` zielony (klucz po terminie → 401) |
+| 6.2 | dowód: `test_klucze_urzadzen_zakres.py`, `test_zakres_narzedzi_klucza.py` zielone (klucz rozszerzenia poza zakresem → 403) |
+| 6.3 | dowód: zapis audytu w testach `test_usuwanie_konta.py`, `test_zdarzenia_konta_home.py`, `test_wizerunek.py`; pomiar po wdrożeniu: dziewięć działań z sekcji „Audyt” na stagingu i `select action, actor, result from audit_log order by id desc limit 9` |
+| 6.4 | dowód: `test_limit_zadan.py`, `test_limit_zadan_komunikat.py` zielone (429 z `Retry-After`, osobny licznik poświadczenia) |
+| 6.5 | dowód: `test_narzedzia_limity.py` zielony (limity `prlimit`); diagnostyka stagingu 15.11.2026: „izolacja narzędzi — programy narzędzi działają w piaskownicy bwrap (/usr/bin/bwrap)” |
+| 6.6 | dowód: `test_piaskownica.py` zielony (1 test pominięty: program CLI poza `/danaco-nexus/danaco-services` w środowisku testu); pomiar po wdrożeniu: przebieg trybu `code` z `curl https://example.com` kończy się błędem połączenia |
+| 6.7 | dowód: `test_konfiguracja_cli.py` zielony (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` w środowisku CLI); pomiar po wdrożeniu: przebieg z żądaniem 40 podagentów i liczba równoczesnych podagentów w dzienniku przebiegu ≤ ustawionej |
+
+Stan kodu (mechanizmy etapów, stan z 11.10.2026 uzupełniony 15.11.2026):
 
 | Etap | Pozycja | Stan |
 |---|---|---|
@@ -110,7 +151,7 @@ testów przewidziane przez właściciela.
 | 4 | rejestr gniazd w Valkey z dzierżawą, limit strumieni na konto, pule połączeń z budżetem (`nexus-cli baza-polaczenia`) | w kodzie: `pulpit.py`, `limit_strumieni.py`, `pula_polaczen.py` |
 | 4 | procesy mowy i indeksujący | w kodzie: `proces_mowy.py`, `proces_indeksujacy.py` (gniazda uniksowe) |
 | 4 | druga replika API, druga instancja procesu roboczego | w kodzie: szablony jednostek i opis serwera Caddy bez powinowactwa (`dokumentacja/eksploatacja/SKALOWANIE.md`); uruchomienie na serwerze i pomiar (kryteria 4.1–4.5) czekają na wdrożenie |
-| 5 | magazyn: protokół `FileStorage`, implementacja S3, migracja plików z SHA-256, pliki robocze narzędzi i miniatury przez magazyn | w kodzie: `storage.py`, `storage_s3.py`, `migracja_plikow.py`; usługi S3 repozytorium nie stawia |
+| 5 | magazyn: protokół `FileStorage`, implementacja S3, migracja plików z SHA-256, pliki robocze narzędzi i miniatury przez magazyn | w kodzie: `storage.py`, `storage_s3.py`, `migracja_plikow.py`; usługi S3 repozytorium nie stawia; S3 i migracja plików poza 1.0 (decyzja z 15.11.2026) |
 | 5 | kolejka: priorytety, ponowienia, zadania martwe, widok i metryki | w kodzie: rewizja `0003`, `kolejka_zadan.py`, `agent/bledy.py` |
 | 5 | proces porządków | w kodzie: `proces_porzadkow.py` |
 | 6 | klucze urządzeń z terminem i zakresem, dziennik audytowy, limit częstości żądań, limity zasobów i izolacja narzędzi, twardy limit podagentów, odcięcie sieci trybu `code` | w kodzie: rewizje `0005` i `0006`, `api/zakresy.py`, `audyt.py`, `limit_zadan.py`, `tools/base.py`, `kontrole/izolacja_narzedzi.py`; drugi składnik logowania należy do Nexus Home; bez szyfrowania dysku (`ARCHITEKTURA-DOCELOWA.md`, sekcja „Szyfrowanie danych w spoczynku”); izolacja plikowa narzędzi domyślnie włączona, potwierdzenie na stagingu przed production: [Izolacja narzędzi](../eksploatacja/IZOLACJA-NARZEDZI.md) |
@@ -130,7 +171,7 @@ testów przewidziane przez właściciela.
 **Zakres.**
 
 1. Kontrola jakości: `ruff`, `pytest`, `tsc --noEmit`, `vitest`, testy rozszerzenia. Polecenia
-   istnieją (`backend/pyproject.toml`, `frontend/package.json`), a `repozytorium/wydania/zbuduj.sh`
+   istnieją (`backend/pyproject.toml`, `frontend/package.json`), a `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania/zbuduj.sh`
    spina je w jeden bieg i bez kompletu zielonych nie wypuszcza wydania. Automatycznego wyzwalacza
    (hak gita, zadanie czasowe) nie będzie: właściciel zdecydował, że testy uruchamia się najwyżej raz
    w całym procesie i nie automatycznie — kontrolę wywołuje człowiek przy wydaniu.
@@ -243,6 +284,9 @@ Kopie zapasowe nie należą do planu: właściciel nie zgodził się na nie (dec
 
 ## 7. Etap 5 — Magazyn plików i cykl życia danych
 
+W wydaniu 1.0 z tego etapu zostaje kolejka z priorytetami, ponowienia, zadania martwe i proces porządków (zakres 4 i 5,
+kryteria 5.3–5.5); magazyn S3 i migracja plików (zakres 1–3, kryteria 5.1 i 5.2) są poza 1.0 (decyzja z 15.11.2026).
+
 **Cel.** Pliki i zadania nie zależą od konkretnego dysku.
 
 **Zakres.**
@@ -326,6 +370,9 @@ z kontem, a wyzwalacz „tylko dopisywanie” dopuszcza to wyłącznie przez kon
 ---
 
 ## 9. Etap 7 — Praca wielomaszynowa
+
+Etap jest poza wydaniem 1.0 (decyzja z 15.11.2026: serwer nie ma lustra). Kod pul sesji, migawek i wdrożenia
+kroczącego zostaje w repozytorium bez uruchamiania.
 
 **Cel.** Utrata maszyny nie kończy usługi.
 
