@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { randomBytes } from 'node:crypto';
 import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -9,6 +10,7 @@ import {
   inboundTransport,
   loadStack,
   type Stack,
+  submissionTransport,
   type TestMailbox,
   withImap,
 } from './support/stack.js';
@@ -115,8 +117,8 @@ describe('shared mailbox with Stalwart', () => {
     expect(Object.keys(session.accounts)).not.toContain(sharedId);
   });
 
-  it('does not extend a grant to folders created later', async () => {
-    await admin.shareFolders(sharedId, member.id, 'read-send');
+  it('does not extend a read grant to folders created later', async () => {
+    await admin.shareFolders(sharedId, member.id, 'read');
     const owner = await admin.account(sharedId);
     expect(owner).not.toBeNull();
     await withImap(stack, member, async (client) => {
@@ -147,29 +149,105 @@ describe('shared mailbox with Stalwart', () => {
     await admin.shareFolders(sharedId, member.id, null);
   });
 
-  it('sends as the shared mailbox only with the read-send right', async () => {
-    await admin.shareFolders(sharedId, member.id, 'read-send');
+  /** Submits a message from the member's own account with the identity of `from`; returns the submission result. */
+  const sendFrom = async (from: string, subject: string): Promise<Record<string, unknown>> => {
     const session = await openSession(stack, member);
-    const [identities] = await call(
+    const accountId = session.accountId;
+    const [identities, drafts] = await call(
       stack,
       session,
       [MAIL, SUBMISSION],
-      [['Identity/get', { accountId: sharedId, ids: null }, 'i']],
+      [
+        ['Identity/get', { accountId, ids: null }, 'i'],
+        ['Mailbox/query', { accountId, filter: { role: 'drafts' } }, 'd'],
+      ],
     );
-    const identity = (identities?.[1]['list'] as { id: string; email: string }[] | undefined)?.find(
-      (entry) => entry.email === sharedAddress,
-    );
-    expect(identity).toBeDefined();
-    await admin.shareFolders(sharedId, member.id, 'read');
-    const denied = await openSession(stack, member);
-    const [readOnly] = await call(
+    const identityId = (identities?.[1]['list'] as { id: string; email: string }[]).find(
+      (entry) => entry.email === from,
+    )?.id;
+    const draftsId = (drafts?.[1]['ids'] as string[])[0] ?? '';
+    const responses = await call(
       stack,
-      denied,
+      session,
       [MAIL, SUBMISSION],
-      [['Identity/get', { accountId: sharedId, ids: null }, 'i']],
-    ).catch(() => [undefined]);
-    const readOnlyList = (readOnly?.[1]['list'] as unknown[] | undefined) ?? [];
-    expect(readOnlyList.length).toBe(0);
+      [
+        [
+          'Email/set',
+          {
+            accountId,
+            create: {
+              draft: {
+                mailboxIds: { [draftsId]: true },
+                keywords: { $draft: true },
+                from: [{ email: from }],
+                to: [{ email: outsider.address }],
+                subject,
+                bodyValues: { text: { value: 'Sent as the shared mailbox.' } },
+                textBody: [{ partId: 'text', type: 'text/plain' }],
+              },
+            },
+          },
+          'e',
+        ],
+        [
+          'EmailSubmission/set',
+          {
+            accountId,
+            create: {
+              send: {
+                identityId: identityId ?? 'none',
+                emailId: '#draft',
+                envelope: { mailFrom: { email: from }, rcptTo: [{ email: outsider.address }] },
+              },
+            },
+          },
+          's',
+        ],
+      ],
+    );
+    return responses[1]?.[1] ?? {};
+  };
+
+  it('sends as the shared mailbox only with the read-send right', async () => {
+    // Stalwart 0.16.24: `read-send` makes the member a member of the group account, which gives the
+    // member an identity with the shared address in the member's own account.
+    await admin.shareFolders(sharedId, member.id, 'read-send');
+    const sent = await sendFrom(sharedAddress, 'as the shared mailbox');
+    expect(sent['notCreated']).toBeUndefined();
+    expect(Object.keys(sent['created'] as Record<string, unknown>)).toEqual(['send']);
+    const received = await eventually(async () => {
+      const session = await openSession(stack, outsider);
+      const responses = await call(
+        stack,
+        session,
+        [MAIL],
+        [
+          ['Email/query', { accountId: session.accountId, filter: { subject: 'as the shared mailbox' } }, 'q'],
+          [
+            'Email/get',
+            {
+              accountId: session.accountId,
+              '#ids': { resultOf: 'q', name: 'Email/query', path: '/ids' },
+              properties: ['from'],
+            },
+            'g',
+          ],
+        ],
+      );
+      const list = responses[1]?.[1]['list'] as { from: { email: string }[] }[] | undefined;
+      return list?.[0]?.from;
+    });
+    expect(received.map((sender) => sender.email)).toEqual([sharedAddress]);
+
+    await admin.shareFolders(sharedId, member.id, 'read');
+    const refused = await sendFrom(sharedAddress, 'read only');
+    expect(refused['created']).toBeUndefined();
+    await expect(
+      submissionTransport(stack, member).sendMail({
+        envelope: { from: sharedAddress, to: [outsider.address] },
+        raw: `From: ${sharedAddress}\r\nTo: ${outsider.address}\r\nSubject: read only\r\n\r\nx\r\n`,
+      }),
+    ).rejects.toThrow(/not allowed to send from this address/);
     await admin.shareFolders(sharedId, member.id, null);
   });
 });

@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import type { MethodResponse, StalwartAuth, StalwartTransportOptions } from './transport.js';
 import { MAIL_CAPABILITIES, StalwartError, StalwartTransport } from './transport.js';
 
@@ -898,9 +899,9 @@ export class StalwartAdminClient {
   // Shared mailboxes (RFC 4314 ACLs exposed through JMAP `shareWith`)
 
   /**
-   * Gives `principalId` the rights on every folder of the account, or withdraws them with `null`,
-   * and returns how many folders changed. Granting on an account without folders is refused, so no
-   * grant is ever recorded that shares nothing. Folders created later do not inherit the rights.
+   * Gives `principalId` the rights on every folder of the account, or withdraws them with `null`, and
+   * returns how many folders changed. An account without folders is refused; later folders do not
+   * inherit `read`.
    */
   async shareFolders(accountId: string, principalId: string, rights: ShareRights | null): Promise<number> {
     const listed = StalwartAdminClient.response(
@@ -927,6 +928,11 @@ export class StalwartAdminClient {
     for (const [id, failure] of Object.entries(asRecord(result['notUpdated']))) {
       throw writeError(failure, `Could not share folder ${id} of ${accountId}`);
     }
+    // Stalwart 0.16.24 lets only group members send as the group (`maySubmit` alone is refused), and
+    // membership opens every folder of the group, so only `read-send` keeps the principal in the group.
+    await this.update('x:Account', principalId, {
+      [`memberGroupIds/${accountId}`]: rights === 'read-send' ? true : null,
+    });
     return ids.length;
   }
 
@@ -955,7 +961,7 @@ export type ShareRights = 'read' | 'read-send';
 
 const READ_RIGHTS = { mayReadItems: true, maySetSeen: true, maySetKeywords: true } as const;
 
-/** JMAP sharing rights of each access level; `maySubmit` lets the delegate send as the mailbox. */
+/** JMAP sharing rights of each access level; sending as the mailbox also needs group membership (`shareFolders`). */
 export const SHARE_RIGHTS: Record<ShareRights, Record<string, boolean>> = {
   read: { ...READ_RIGHTS },
   'read-send': { ...READ_RIGHTS, mayAddItems: true, mayRemoveItems: true, maySubmit: true },
