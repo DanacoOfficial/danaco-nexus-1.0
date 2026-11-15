@@ -89,8 +89,10 @@ def test_procesy_uruchamiaja_istniejace_moduly() -> None:
             assert sciezka.is_file(), f"{nazwa}: {modul} nie istnieje"
 
 
-#: Procesy, których port metryk podaje plik środowiska etapu, a nie jednostka (jak na serwerze).
-PORT_Z_PLIKU_ETAPU = frozenset(
+#: Procesy bez portu metryk w jednostce: szablony wyrównano do jednostek serwera, które go nie mają, a plik
+#: środowiska etapu też go nie ustawia, więc metryki API i procesu roboczego są wyłączone. Powrót portów
+#: 8960, 8961, 8970 i 8971 (potrzebnych też ``deploy/wdrozenie-kroczace.sh``) to prośba P3 do P2.
+BEZ_PORTU_METRYK = frozenset(
     f"danaco-nexus-{nazwa}.service.szablon" for nazwa in ("api", "worker", "staging", "worker-staging")
 )
 
@@ -104,8 +106,8 @@ def test_porty_metryk_sa_wewnetrzne_i_niepowtarzalne() -> None:
     procesy = {
         nazwa for nazwa in _wyrenderowane() if nazwa.endswith(".service.szablon") and "alerts" not in nazwa
     }
-    assert PORT_Z_PLIKU_ETAPU <= procesy
-    assert sorted(nazwa for nazwa, _ in porty) == sorted(procesy - PORT_Z_PLIKU_ETAPU)
+    assert BEZ_PORTU_METRYK <= procesy
+    assert sorted(nazwa for nazwa, _ in porty) == sorted(procesy - BEZ_PORTU_METRYK)
     assert len({port for _, port in porty}) == len(porty), porty
     assert all(8960 <= port <= 8979 for _, port in porty)
 
