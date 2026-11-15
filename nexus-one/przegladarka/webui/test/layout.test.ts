@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '@nexus/lit';
 import {
@@ -95,6 +96,8 @@ describe('protection', () => {
     await until(() => textOf(element).includes('not been downloaded'));
     document.body.replaceChildren();
     expect(textOf(element)).toContain('it needs a Google API key');
+    // Without a Google API key in the build the Safe Browsing switch stays inactive (BLOCKERS.md).
+    expect(element.querySelectorAll('nx-switch')[1]!.hasAttribute('disabled')).toBe(true);
     document.body.replaceChildren();
     bridge.protection = {
       enabled: true,
@@ -111,6 +114,7 @@ describe('protection', () => {
     const hosts = (12345).toLocaleString(language()).replace(/\s/g, ' ');
     await until(() => textOf(fresh).includes(`${hosts} dangerous sites`));
     expect(textOf(fresh)).toContain('Partial hashes of the addresses you visit go to Google.');
+    expect(fresh.querySelectorAll('nx-switch')[1]!.hasAttribute('disabled')).toBe(false);
     toggle(fresh, 1, true);
     await until(() => bridge.protection.google);
     toggle(fresh, 0, false);
