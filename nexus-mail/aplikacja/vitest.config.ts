@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
@@ -56,8 +57,6 @@ export default defineConfig({
         // (measured, ADR-0087) and the screens are covered by the Maestro flows in `apps/mobile/.maestro`, listed in
         // dokumentacja/testy-e2e.md. The exclusion is kept deliberately, not forgotten.
         'apps/mobile/src/app/**',
-        // The proxies of Account Center and the portal have tests; the webmail's has none yet.
-        'apps/web/src/proxy.ts',
         // Desktop screens are driven by the WebdriverIO specs in `apps/desktop/e2e/specs`; their logic is in
         // `packages/client-core`. Spec of each screen: dokumentacja/testy-e2e.md, section 8.
         'apps/desktop/src/components/account-gate/**',
