@@ -31,7 +31,7 @@ Porty metryk są ustawione w szablonach platformy (`Environment=NEXUS_METRYKI_PO
 | media | `danaco-nexus-media` | `nexus.proces_media` | 8962 |
 | powiadomienia | `danaco-nexus-notify` | `nexus.proces_powiadomien` | 8963 |
 | porządki | `danaco-nexus-cleanup` | `nexus.proces_porzadkow` | 8964 |
-| mowa | `danaco-nexus-mowa` | `nexus.proces_mowy` | 8965 |
+| mowa | `danaco-nexus-speech` | `nexus.proces_mowy` | 8965 |
 | indeksowanie | `danaco-nexus-indexer` | `nexus.proces_indeksujacy` | 8966 |
 
 Staging ma szablony tylko dla procesów `media` i powiadomień (własną bazę i własny proces roboczy ma osobno); procesy porządków, mowy
@@ -116,9 +116,25 @@ leżą przerwy kont Claude (`agent/konta.py`) — druga instancja odkrywa limit 
 
 `danaco-nexus-worker-2` pobiera zadania z tej samej kolejki (`SKIP LOCKED` i blokada doradcza zapewniają, że dwa procesy
 nie podejmą naraz zadań jednej rozmowy). Obie instancje działają na jednej maszynie i jednej puli, więc dzielą zapis
-sesji CLI. Limity pamięci obu instancji sumują się do limitu jednej z szablonu `danaco-nexus-worker` (32%/40%); po
-uruchomieniu drugiej trzeba zmniejszyć pierwszą (drop-in) i podzielić `NEXUS_WORKER_CONCURRENCY`, ustawiając
-`NEXUS_BAZA_PROCESY_ROBOCZE=2`.
+sesji CLI. Limity pamięci obu instancji sumują się do limitu jednej z szablonu `danaco-nexus-worker` (32%/40%):
+nadpisanie `platforma/jednostki/szablony/danaco-nexus-worker.service.d/memory.conf.szablon` daje pierwszej 16%/20%,
+tyle samo ma szablon drugiej.
+
+### Włączenie przy wdrożeniu (decyzja D23)
+
+Druga replika API i druga instancja procesu roboczego są włączane przy wdrożeniu Nexus 1.0, bez osobnego restartu
+produkcji:
+
+| Element | Miejsce | Wartość |
+|---|---|---|
+| włączenie jednostek | `/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/enabled.tsv` | `danaco-nexus.target.wants/danaco-nexus-api-replika.service` i `danaco-nexus.target.wants/danaco-nexus-worker-2.service` (dowiązania zakłada `danaco-config-deploy --deploy`; jednostki startują z `danaco-nexus.target`) |
+| podział pamięci | nadpisanie `danaco-nexus-worker.service.d/memory.conf` | `MemoryHigh=16%`, `MemoryMax=20%` |
+| budżet połączeń i równoległość | plik wartości etapu `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/production.env` (czytany po pliku `nexus.env`, więc nadpisuje jego wartości) | `NEXUS_BAZA_REPLIKI_API=2`, `NEXUS_BAZA_PROCESY_ROBOCZE=2`, `NEXUS_WORKER_CONCURRENCY=2` (każda z dwóch instancji; łącznie 4 zadania naraz zamiast 3) |
+
+Wartości z pliku etapu obowiązują po ponownym uruchomieniu procesów (wdrożenie wydania albo
+`deploy/wdrozenie-kroczace.sh`). Kontrola po wdrożeniu: `systemctl is-active danaco-nexus-api-replika
+danaco-nexus-worker-2` → `active` ×2, `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8931/api/ready` → `200`,
+`deploy/nexus-cli.sh baza-polaczenia` kod 0.
 
 ## Pule połączeń PostgreSQL
 
@@ -177,8 +193,8 @@ najpierw spisuje klucze, potem rozmowy, i pomija migawki młodsze niż godzina.
 
 ## Procesy mowy i indeksowania
 
-Po uruchomieniu `danaco-nexus-mowa` i `danaco-nexus-indexer` do pliku wartości wspólnych trzeba dopisać
-`NEXUS_MOWA_GNIAZDO=/run/danaco-nexus-mowa/mowa.sock` i `NEXUS_INDEXER_GNIAZDO=/run/danaco-nexus-indexer/indexer.sock`;
+Po uruchomieniu `danaco-nexus-speech` i `danaco-nexus-indexer` do pliku wartości wspólnych trzeba dopisać
+`NEXUS_MOWA_GNIAZDO=/run/danaco-nexus-speech/speech.sock` i `NEXUS_INDEXER_GNIAZDO=/run/danaco-nexus-indexer/indexer.sock`;
 od tej chwili API, serwery narzędzi i polecenia administracyjne nie ładują modeli do własnej pamięci (API nie rozgrzewa
 też modeli mowy). Gniazda mają prawa grupy usług (`UMask=0007`, `RuntimeDirectoryMode=0750`). Niedostępny proces mowy
 daje klientowi komunikat o braku mowy, a niedostępny proces indeksujący — błąd operacji bazy wiedzy; żaden nie zatrzymuje

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Instalacja i aktualizacja Danaco Nexus na serwerze ns341156 (bez Dockera).
 #
 # Układ serwera:
@@ -24,9 +25,8 @@
 #   - konto usług danaco-nexus; plików środowiska i kluczy w katalogu sekretów etapu skrypt nie zakłada
 #     (poza qdrant-api-key, qdrant.env, cloud-sso-secret i vapid)
 #     (robi to administrator według .env.example i deploy/wydania/*.env.example);
-#   - jednostki systemd renderowane z szablonów i wartości serwera (platforma/kontrole/wartosci-<serwer>.env)
-#     i kopiowane do /etc/systemd/system, a nie dowiązywane do repozytorium — przełączenie
-#     gałęzi nie zmienia jednostek produkcji;
+#   - jednostki systemd wdraża danaco-config-deploy z repozytorium konfiguracji serwera; skrypt sprawdza
+#     tylko ich zgodność z szablonami i wartościami serwera (platforma/kontrole/wartosci-<serwer>.env);
 #   - diagnostyka rozstrzyga o wyniku; czerwone wolno tylko kontrolom z NEXUS_CZERWONE_Z_ZALOZENIA.
 # Parametry (zmienne środowiska) zastępują wartości poniżej:
 #   NEXUS_KONTO                  konto usług
@@ -152,41 +152,21 @@ krok() { printf '\n== %s\n' "$*"; }
 # znaczyłoby też „nie wolno czytać”.
 jest_w_danych() { sudo -u "$USLUGA_UZYTKOWNIK" test -f "$1"; }
 
-# Jednostki to kopie wyrenderowanych szablonów, więc zmienia je dopiero ponowna instalacja,
-# a nie gałąź w strefie roboczej. Renderer (--wartosci plik serwera, --do katalog)
-# pisze do katalogu roboczego gotowe *.service, *.socket, *.target i *.timer, a do $JEDNOSTKI_SYSTEMD
-# trafiają przez sudo install; na końcu --sprawdz porównuje je z szablonami co do bajtu.
+# Jednostek (z nadpisaniami *.service.d) instalacja nie kopiuje: pliki w $JEDNOSTKI_SYSTEMD wdraża
+# danaco-config-deploy z repozytorium konfiguracji serwera, a ręczna kopia dałaby rozjazd wykrywany przez
+# danaco-config-drift-check. Renderer (--wartosci plik serwera, --sprawdz) porównuje wdrożone pliki
+# z szablonami co do bajtu; różnica zatrzymuje instalację przed uruchomieniem usług.
 JEDNOSTKI_SYSTEMD=/etc/systemd/system
-zainstaluj_jednostki() {
-    local renderer="$PLATFORMA/jednostki/renderuj.py" katalog plik nazwa cel wynik
-    local -a jednostki
+sprawdz_jednostki() {
+    local renderer="$PLATFORMA/jednostki/renderuj.py" wynik
     if [ ! -f "$renderer" ]; then
-        echo "Brak $renderer — instalacja nie ma z czego zbudować jednostek systemd." >&2
+        echo "Brak $renderer — instalacja nie ma z czym porównać jednostek systemd." >&2
         return 1
     fi
-    mkdir -p "$PROJEKT/.tmp"
-    katalog="$(mktemp -d "$PROJEKT/.tmp/jednostki.XXXXXX")"
-    .venv/bin/python "$renderer" --wartosci "$WARTOSCI_JEDNOSTEK" --do "$katalog" >/dev/null
-    shopt -s nullglob
-    jednostki=("$katalog"/*.service "$katalog"/*.socket "$katalog"/*.target "$katalog"/*.timer)
-    shopt -u nullglob
-    if [ "${#jednostki[@]}" -eq 0 ]; then
-        echo "Renderer nie zapisał żadnej jednostki do $katalog." >&2
-        return 1
-    fi
-    for plik in "${jednostki[@]}"; do
-        nazwa="$(basename "$plik")"
-        cel="$JEDNOSTKI_SYSTEMD/$nazwa"
-        # Dowiązanie (ślad po systemctl link) zastępuje kopia, nawet przy tej samej treści.
-        if [ -L "$cel" ] || ! cmp -s "$plik" "$cel"; then
-            sudo install -m 0644 "$plik" "$cel"
-            echo "zainstalowano $cel"
-        fi
-    done
-    rm -rf "$katalog"
     if ! wynik="$(.venv/bin/python "$renderer" --wartosci "$WARTOSCI_JEDNOSTEK" --do "$JEDNOSTKI_SYSTEMD" --sprawdz)"; then
         printf '%s\n' "$wynik" >&2
-        echo "Jednostki w $JEDNOSTKI_SYSTEMD różnią się od szablonów z ${WARTOSCI_JEDNOSTEK##*/}." >&2
+        echo "Jednostki w $JEDNOSTKI_SYSTEMD różnią się od szablonów z ${WARTOSCI_JEDNOSTEK##*/}:" \
+            "wyrenderuj je do repozytorium konfiguracji serwera i wdróż danaco-config-deploy --deploy." >&2
         return 1
     fi
 }
@@ -418,7 +398,7 @@ if ! sudo test -s "$SEKRETY_PRODUKCJI/vapid"; then
 fi
 
 krok "Usługi systemd"
-zainstaluj_jednostki
+sprawdz_jednostki
 sudo systemctl daemon-reload
 if [ "${#ZMIENIONE_USLUGI[@]}" -gt 0 ]; then
     # Działającą usługę ze zmienionym plikiem przeładowuje, zatrzymanej nie rusza.

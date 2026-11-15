@@ -19,10 +19,10 @@ Environment=HOME=@PRODUCTION_DANE@
 Environment=PYTHONUNBUFFERED=1
 Environment=NEXUS_METRYKI_PORT=8965
 # Gniazdo w katalogu uruchomieniowym jednostki; klienci (API) mają w pliku wartości
-# NEXUS_MOWA_GNIAZDO=/run/danaco-nexus-mowa/mowa.sock i łączą się z procesem przez nie.
-RuntimeDirectory=danaco-nexus-mowa
+# NEXUS_MOWA_GNIAZDO=/run/danaco-nexus-speech/speech.sock i łączą się z procesem przez nie.
+RuntimeDirectory=danaco-nexus-speech
 RuntimeDirectoryMode=0750
-Environment=NEXUS_MOWA_GNIAZDO=/run/danaco-nexus-mowa/mowa.sock
+Environment=NEXUS_MOWA_GNIAZDO=/run/danaco-nexus-speech/speech.sock
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 ExecStart=@PRODUCTION_VENV@/bin/python -m nexus.proces_mowy
 Restart=always

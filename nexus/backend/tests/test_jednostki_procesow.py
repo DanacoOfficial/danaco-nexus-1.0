@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Szablony jednostek procesów Nexusa (media, powiadomienia, alarmy) z katalogu szablonów platformy.
 
 Szablony leżą w ``platforma/jednostki/szablony`` i renderuje je renderer platformy z pliku wartości serwera.
@@ -66,7 +67,7 @@ def test_szablony_istnieja_i_renderuja_sie_wartosciami_serwera() -> None:
         "danaco-nexus-alerts.timer.szablon",
         "danaco-nexus-api-replika.service.szablon",
         "danaco-nexus-worker-2.service.szablon",
-        "danaco-nexus-mowa.service.szablon",
+        "danaco-nexus-speech.service.szablon",
         "danaco-nexus-indexer.service.szablon",
         "danaco-nexus-cleanup.service.szablon",
         "danaco-nexus-cleanup-staging.service.szablon",
@@ -78,7 +79,7 @@ def test_szablony_istnieja_i_renderuja_sie_wartosciami_serwera() -> None:
 def test_kazda_usluga_zglasza_upadek_przez_powiadom() -> None:
     for nazwa, tresc in _wyrenderowane().items():
         if nazwa.endswith(".service.szablon"):
-            assert "OnFailure=danaco-powiadom@%n.service" in tresc, nazwa
+            assert "OnFailure=danaco-notify@%n.service" in tresc, nazwa
 
 
 def test_procesy_uruchamiaja_istniejace_moduly() -> None:
@@ -88,16 +89,23 @@ def test_procesy_uruchamiaja_istniejace_moduly() -> None:
             assert sciezka.is_file(), f"{nazwa}: {modul} nie istnieje"
 
 
+#: Procesy, których port metryk podaje plik środowiska etapu, a nie jednostka (jak na serwerze).
+PORT_Z_PLIKU_ETAPU = frozenset(
+    f"danaco-nexus-{nazwa}.service.szablon" for nazwa in ("api", "worker", "staging", "worker-staging")
+)
+
+
 def test_porty_metryk_sa_wewnetrzne_i_niepowtarzalne() -> None:
     porty = [
         (nazwa, int(port))
         for nazwa, tresc in _wyrenderowane().items()
         for port in re.findall(r"NEXUS_METRYKI_PORT=(\d+)", tresc)
     ]
-    procesy = [
+    procesy = {
         nazwa for nazwa in _wyrenderowane() if nazwa.endswith(".service.szablon") and "alerts" not in nazwa
-    ]
-    assert len(porty) == len(procesy)
+    }
+    assert PORT_Z_PLIKU_ETAPU <= procesy
+    assert sorted(nazwa for nazwa, _ in porty) == sorted(procesy - PORT_Z_PLIKU_ETAPU)
     assert len({port for _, port in porty}) == len(porty), porty
     assert all(8960 <= port <= 8979 for _, port in porty)
 

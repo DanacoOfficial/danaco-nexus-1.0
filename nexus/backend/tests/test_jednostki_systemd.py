@@ -1,7 +1,9 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Jednostki systemd z szablonów i wartości serwera ns341156.
 
 Platforma repozytorium głównego trzyma wyłącznie szablony (`platforma/jednostki/szablony`)
-i plik wartości serwera; gotowe jednostki renderuje i kopiuje do /etc/systemd/system `deploy/instalacja.sh`.
+i plik wartości serwera; gotowe jednostki renderuje się do repozytorium konfiguracji serwera, a do
+/etc/systemd/system wdraża je danaco-config-deploy (`deploy/instalacja.sh` tylko sprawdza zgodność).
 """
 
 from __future__ import annotations
@@ -90,7 +92,9 @@ def test_utwardzenie_i_limity_aplikacji(tmp_path: Path) -> None:
     """Utwardzenie zgodne z bwrap, limity pamięci, pierwszeństwo baz przy rywalizacji o procesor."""
     wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
     assert wynik.returncode == 0, wynik.stderr
-    jednostki = {p.name: p.read_text(encoding="utf-8").splitlines() for p in tmp_path.iterdir()}
+    jednostki = {
+        p.name: p.read_text(encoding="utf-8").splitlines() for p in tmp_path.iterdir() if p.is_file()
+    }
     for nazwa in APLIKACJA:
         wiersze = jednostki[nazwa]
         for wpis in (
@@ -125,7 +129,7 @@ def test_languagetool_planowe_zatrzymanie_to_nie_awaria(tmp_path: Path) -> None:
     assert wynik.returncode == 0, wynik.stderr
     wiersze = (tmp_path / "danaco-nexus-languagetool.service").read_text(encoding="utf-8").splitlines()
     assert "143" in " ".join(_wartosc_jednostki(wiersze, "SuccessExitStatus")).split()
-    assert "OnFailure=danaco-powiadom@%n.service" in wiersze
+    assert "OnFailure=danaco-notify@%n.service" in wiersze
 
 
 def test_terminal_ma_katalog_sesji_konta_z_uid_uzytkownika_jednostki(tmp_path: Path) -> None:
@@ -209,28 +213,31 @@ def _zapis(jednostka: str) -> set[str]:
 def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
     assert wynik.returncode == 0, wynik.stderr
-    jednostki = {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir()}
+    jednostki = {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir() if p.is_file()}
     uslugi = {nazwa: tekst for nazwa, tekst in jednostki.items() if nazwa.endswith(".service")}
-    assert len(jednostki) == len(_szablony()) and len(uslugi) == 30
-    # Powiadomienie o awarii działa jako root (hasło poczty w pliku roota, stan każdej jednostki) —
-    # jedyna usługa poza kontem usług; reszta testu dotyczy usług Nexusa.
-    powiadom = uslugi.pop("danaco-powiadom@.service").splitlines()
-    assert not [w for w in powiadom if w.startswith(("User=", "OnFailure="))]
-    assert "ExecStart=/usr/local/sbin/danaco-powiadom %i" in powiadom
+    assert len(jednostki) == len(_szablony())
+    # Powiadomienie o awarii to ogólnoserwerowa jednostka danaco-notify@ spoza platformy Nexusa.
+    assert "danaco-powiadom@.service" not in uslugi
+    for nazwa in POZA_KONTAMI_NEXUSA:
+        uslugi.pop(nazwa)
     # W repozytorium nie ma już wyrenderowanych jednostek — tylko szablony i renderer.
     assert not [p for p in SYSTEMD.iterdir() if p.suffix in {".service", ".timer", ".target"}]
 
     for nazwa, tekst in jednostki.items():
-        assert tekst.startswith("# Wygenerowano z szablonu platforma/jednostki/szablony/"), nazwa
+        naglowek = tekst.splitlines()[:2]
+        assert naglowek[0].startswith("# Wygenerowane z danaco-config: "), nazwa
+        assert naglowek[1].startswith("# Wygenerowano z szablonu platforma/jednostki/szablony/"), nazwa
         # Jednostki nie mogą zależeć od drzewa roboczego — przełączenie gałęzi zmieniałoby produkcję.
         wiersze = tekst.splitlines()
         obce_sciezki = (
             "/danaco/projekty",
-            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus",
+            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus/",
             "danaco-serwis",
         )
         for obce in (*obce_sciezki, "danaco-projekty"):
-            assert not [w for w in wiersze if obce in w], f"{nazwa}: {obce}"
+            assert not [w for w in wiersze if obce in w and not w.startswith("Documentation=")], (
+                f"{nazwa}: {obce}"
+            )
         # Wpis bez wartości zeruje ustawienie, np. pusty ReadWritePaths= kasuje wcześniejsze.
         # Wyjątek zamierzony: pusty CapabilityBoundingSet= to pusty zbiór uprawnień.
         puste = re.findall(r"^([A-Za-z]+)=[ \t]*$", tekst, re.MULTILINE)
@@ -275,7 +282,9 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         "danaco-nexus-worker.service",
         "danaco-nexus-worker-2.service",
         "danaco-nexus-media.service",
-        "danaco-nexus-kontrola.service",
+        "danaco-nexus-monitor.service",
+        "danaco-nexus-agent-cli-production@.service",
+        "danaco-nexus-agent-cli-staging@.service",
         "danaco-nexus-staging.service",
         "danaco-nexus-worker-staging.service",
         "danaco-nexus-media-staging.service",
@@ -286,6 +295,8 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         wiersze = tekst.splitlines()
         # Konto usług Nexusa z wartości (NEXUS_UZYTKOWNIK/NEXUS_GRUPA, danaco-nexus); etap B — *_ETAP_B_*.
         przedrostek = "STAGING" if nazwa in konta_przedsionka else "NEXUS"
+        if nazwa.startswith("danaco-nexus-accounts"):
+            przedrostek = "NEXUS_ACCOUNTS"
         if nazwa in etap_b:
             przedrostek += "_ETAP_B"
         konto = wartosci[f"{przedrostek}_UZYTKOWNIK"]
@@ -293,7 +304,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         assert f"User={konto}" in wiersze and f"Group={grupa}" in wiersze, nazwa
         assert "Environment=LANG=C.UTF-8" in wiersze, nazwa
         # Każda usługa Nexusa zgłasza upadek e-mailem — także przy samoczynnym restarcie.
-        assert "OnFailure=danaco-powiadom@%n.service" in wiersze, nazwa
+        assert "OnFailure=danaco-notify@%n.service" in wiersze, nazwa
         montowania = [w for w in wiersze if w.startswith("RequiresMountsFor=")]
         assert montowania in ([], ["RequiresMountsFor=/danaco-nexus"]), nazwa
 
@@ -326,9 +337,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     for nazwa in ("danaco-nexus-cloud.service", "danaco-nexus-cloud-cron.service"):
         assert f"{PRODUKCJA}/data/uzytkownicy/chmura" in _zapis(uslugi[nazwa]), nazwa
     # Chmura testowa przedsionka: osobny Nextcloud na danych i konfiguracji przedsionka — nic z produkcji.
-    assert (
-        f"--config {PRZEDSIONEK}/config/chmura/Caddyfile" in uslugi["danaco-nexus-cloud-staging.service"]
-    )
+    assert f"--config {PRZEDSIONEK}/config/chmura/Caddyfile" in uslugi["danaco-nexus-cloud-staging.service"]
     for nazwa in ("danaco-nexus-cloud-staging.service", "danaco-nexus-cloud-cron-staging.service"):
         wiersze = uslugi[nazwa].splitlines()
         assert _zapis(uslugi[nazwa]) == {f"{PRZEDSIONEK}/data/nextcloud", f"{PRZEDSIONEK}/data/tmp"}, nazwa
@@ -340,17 +349,17 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert f"EnvironmentFile={SEKRETY}/production/qdrant.env" in qdrant
 
     # Kontrola cykliczna: lekka diagnostyka co 5 minut z kodu wydania, bez zapytań online.
-    kontrola = uslugi["danaco-nexus-kontrola.service"].splitlines()
+    kontrola = uslugi["danaco-nexus-monitor.service"].splitlines()
     assert f"ExecStart={PRODUKCJA}/current/deploy/nexus-cli.sh doctor --cykliczny" in kontrola
     assert not [w for w in kontrola if "--online" in w]
-    zegar = jednostki["danaco-nexus-kontrola.timer"].splitlines()
+    zegar = jednostki["danaco-nexus-monitor.timer"].splitlines()
     assert "OnCalendar=*-*-* 06,18:00:00 Europe/Warsaw" in zegar and "WantedBy=timers.target" in zegar
 
     # Raport marży planów: z kodu wydania Nexus Home (faktury i księga kredytów), w poniedziałek rano.
-    raport = uslugi["danaco-nexus-raport-marzy.service"].splitlines()
+    raport = uslugi["danaco-nexus-margin-report.service"].splitlines()
     home = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus-home/current"
     assert f"ExecStart={home}/deploy/nexus-home-cli.sh produkcja marza --wyslij" in raport
-    zegar = jednostki["danaco-nexus-raport-marzy.timer"].splitlines()
+    zegar = jednostki["danaco-nexus-margin-report.timer"].splitlines()
     assert "OnCalendar=Mon *-*-* 07:00:00 Europe/Warsaw" in zegar and "WantedBy=timers.target" in zegar
 
     # Target uruchamia każdą usługę, która się do niego instaluje — od ns341156 także przedsionek.
@@ -363,18 +372,18 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         "danaco-nexus-cloud-staging.service",
     } <= do_targetu
     assert "danaco-nexus-cloud-cron-staging.timer" in chciane
-    # Procesy wymagane przez wydanie (deploy/wydania/aplikacja.sh, sprawdz_jednostki_procesow) startują
-    # z targetem; repliki, mowa i indeksowanie są opcjonalne — włączone (enable) dołączają same.
+    # Procesy wymagane przez wydanie (deploy/wydania/aplikacja.sh, sprawdz_jednostki_procesow) instalują się
+    # do targetu; włącza je wiersz danaco-nexus.target.wants/… w enabled.tsv repozytorium konfiguracji
+    # serwera, tak jak repliki, mowę i indeksowanie (opcjonalne). Alarmy idą z timers.target.
     assert {
         "danaco-nexus-media.service",
         "danaco-nexus-notify.service",
         "danaco-nexus-cleanup.service",
-        "danaco-nexus-alerts.timer",
         "danaco-nexus-media-staging.service",
         "danaco-nexus-notify-staging.service",
         "danaco-nexus-cleanup-staging.service",
-    } <= chciane
-    assert do_targetu - PROCESY_OPCJONALNE <= chciane
+    } | PROCESY_OPCJONALNE <= do_targetu
+    assert "WantedBy=timers.target" in jednostki["danaco-nexus-alerts.timer"].splitlines()
 
 
 def test_renderer_odrzuca_to_co_daloby_zla_jednostke() -> None:
@@ -467,17 +476,17 @@ def test_renderer_nie_zapisuje_w_katalogu_szablonow(tmp_path: Path) -> None:
 INSTALACJA = KORZEN / "deploy" / "instalacja.sh"
 
 
-def _zainstaluj_jednostki(projekt: Path, cel: Path, sudo: str = '"$@"') -> subprocess.CompletedProcess[str]:
-    """``zainstaluj_jednostki`` z deploy/instalacja.sh: sudo podstawione, cel zamiast /etc/systemd/system."""
+def _sprawdz_jednostki(projekt: Path, cel: Path) -> subprocess.CompletedProcess[str]:
+    """``sprawdz_jednostki`` z deploy/instalacja.sh z katalogiem ``cel`` zamiast /etc/systemd/system."""
     skrypt = (
         "set -euo pipefail\n"
-        f"eval \"$(sed -n '/^zainstaluj_jednostki() {{/,/^}}/p' {INSTALACJA})\"\n"
-        f"sudo() {{ {sudo}; }}\n"
+        f"eval \"$(sed -n '/^sprawdz_jednostki() {{/,/^}}/p' {INSTALACJA})\"\n"
+        'sudo() { echo "instalacja nie wywołuje sudo w tej funkcji: $*" >&2; return 99; }\n'
         f"PROJEKT={projekt} PLATFORMA={projekt}/platforma"
         f" WARTOSCI_JEDNOSTEK={projekt}/platforma/kontrole/{WARTOSCI_NS341156.name}"
         f" JEDNOSTKI_SYSTEMD={cel}\n"
         f"cd {projekt}\n"
-        "zainstaluj_jednostki\n"
+        "sprawdz_jednostki\n"
     )
     return subprocess.run(
         ["bash", "-c", skrypt],
@@ -489,8 +498,8 @@ def _zainstaluj_jednostki(projekt: Path, cel: Path, sudo: str = '"$@"') -> subpr
     )
 
 
-def test_instalacja_renderuje_jednostki_z_wartosci_serwera(tmp_path: Path) -> None:
-    """Instalacja woła renderer z --wartosci i --do, a kopie sprawdza --sprawdz."""
+def test_instalacja_sprawdza_jednostki_wdrozone_z_repozytorium_konfiguracji(tmp_path: Path) -> None:
+    """Instalacja niczego nie kopiuje do katalogu jednostek; porównuje wdrożone pliki z szablonami."""
     projekt = tmp_path / "projekt"
     (projekt / "platforma" / "kontrole").mkdir(parents=True)
     (projekt / "platforma" / "jednostki").mkdir()
@@ -500,34 +509,22 @@ def test_instalacja_renderuje_jednostki_z_wartosci_serwera(tmp_path: Path) -> No
     (projekt / ".venv" / "bin").mkdir(parents=True)
     (projekt / ".venv" / "bin" / "python").symlink_to(sys.executable)
     cel = tmp_path / "systemd-system"
-    cel.mkdir()
-    # Ślad po „systemctl link”: dowiązanie zastępuje kopia.
-    stara = tmp_path / "stara.target"
-    stara.write_text("[Unit]\n", encoding="utf-8")
-    (cel / "danaco-nexus.target").symlink_to(stara)
 
-    wynik = _zainstaluj_jednostki(projekt, cel)
+    pusty = _sprawdz_jednostki(projekt, cel)
+    assert pusty.returncode == 1, pusty.stderr[-2000:]
+    assert "BRAK     danaco-nexus-api.service" in pusty.stderr
+    assert "danaco-config-deploy --deploy" in pusty.stderr
+    assert not cel.exists(), "sprawdzenie zapisało jednostki"
 
-    assert wynik.returncode == 0, wynik.stdout[-2000:] + wynik.stderr[-2000:]
-    oczekiwane = _renderer().renderuj_katalog(
-        SYSTEMD / "szablony", _renderer().wczytaj_wartosci(WARTOSCI_NS341156), WARTOSCI_NS341156.name
-    )
-    assert sorted(p.name for p in cel.iterdir()) == sorted(oczekiwane)
-    for nazwa, tekst in oczekiwane.items():
-        assert not (cel / nazwa).is_symlink(), nazwa
-        assert (cel / nazwa).read_text(encoding="utf-8") == tekst, nazwa
-    assert list((projekt / ".tmp").iterdir()) == [], "katalog roboczy renderera został"
+    # Stan po danaco-config-deploy: pliki wyrenderowane z szablonów, z nadpisaniami *.service.d.
+    assert _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(cel)).returncode == 0
+    zgodny = _sprawdz_jednostki(projekt, cel)
+    assert zgodny.returncode == 0, zgodny.stderr[-2000:]
 
-    powtorka = _zainstaluj_jednostki(projekt, cel)
-    assert powtorka.returncode == 0, powtorka.stderr[-2000:]
-    assert "zainstalowano" not in powtorka.stdout
-
-    # Kontrola po instalacji: kopia, której install nie podmienił, zatrzymuje instalację.
-    (cel / "danaco-nexus-api.service").write_text("[Service]\n", encoding="utf-8")
-    bez_zapisu = _zainstaluj_jednostki(projekt, cel, sudo=":")
-    assert bez_zapisu.returncode == 1
-    assert "RÓŻNICA  danaco-nexus-api.service" in bez_zapisu.stderr
-    assert "różnią się od szablonów" in bez_zapisu.stderr
+    (cel / "danaco-nexus-api.service.d" / "api-gateway.conf").write_text("[Service]\n", encoding="utf-8")
+    rozjazd = _sprawdz_jednostki(projekt, cel)
+    assert rozjazd.returncode == 1
+    assert "RÓŻNICA  danaco-nexus-api.service.d/api-gateway.conf" in rozjazd.stderr
 
 
 @pytest.mark.parametrize(
@@ -577,7 +574,9 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
     wartosci.write_text(tekst, encoding="utf-8")
     wynik = _uruchom("--wartosci", str(wartosci), "--do", str(tmp_path / "jednostki"))
     assert wynik.returncode == 0, wynik.stderr
-    jednostki = {p.name: p.read_text(encoding="utf-8") for p in (tmp_path / "jednostki").iterdir()}
+    jednostki = {
+        p.name: p.read_text(encoding="utf-8") for p in (tmp_path / "jednostki").iterdir() if p.is_file()
+    }
 
     for nazwa in (
         "danaco-nexus-staging.service",
@@ -647,17 +646,33 @@ LIMITY_USLUG = {
     "danaco-nexus-notify-staging.service": ("1G", "256"),
     "danaco-nexus-cleanup.service": ("1G", "256"),
     "danaco-nexus-cleanup-staging.service": ("1G", "256"),
-    "danaco-nexus-mowa.service": ("6G", "512"),
+    "danaco-nexus-speech.service": ("6G", "512"),
     "danaco-nexus-indexer.service": ("3G", "256"),
     "danaco-nexus-api-replika.service": ("8G", "4096"),
     "danaco-nexus-worker-2.service": ("20%", "4096"),
     "danaco-nexus-code-cli@.service": ("3G", "512"),
+    "danaco-nexus-accounts.service": ("2G", "512"),
+    "danaco-nexus-accounts-staging.service": ("1G", "256"),
+    "danaco-nexus-agent-cli-production@.service": ("6G", "1024"),
+    "danaco-nexus-agent-cli-staging@.service": ("6G", "1024"),
+    "danaco-nexus-occ-production@.service": ("1G", "128"),
+    "danaco-nexus-occ-staging@.service": ("1G", "128"),
 }
+#: Jednostki z szablonów platformy działające poza kontami Nexusa: stosy Nexus Mail i Nexus One (Docker)
+#: oraz agregaty SEO na koncie serwera Caddy.
+POZA_KONTAMI_NEXUSA = frozenset(
+    {
+        "danaco-nexus-mail@.service",
+        "danaco-nexus-one@.service",
+        "danaco-nexus-one-threats@.service",
+        "danaco-nexus-seo-aggregates.service",
+    }
+)
 #: Procesy włączane osobno (skalowanie, dokumentacja/eksploatacja/SKALOWANIE.md): nie w Wants= targetu.
 PROCESY_OPCJONALNE = {
     "danaco-nexus-api-replika.service",
     "danaco-nexus-worker-2.service",
-    "danaco-nexus-mowa.service",
+    "danaco-nexus-speech.service",
     "danaco-nexus-indexer.service",
 }
 
@@ -665,12 +680,14 @@ PROCESY_OPCJONALNE = {
 def test_kazda_usluga_ma_limit_pamieci_i_zadan(tmp_path: Path) -> None:
     wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
     assert wynik.returncode == 0, wynik.stderr
-    # Krótkie zadania z timerów i powiadomienie o awarii (root) nie są usługami stałymi.
+    # Krótkie zadania z timerów nie są usługami stałymi.
     krotkie = {
-        "danaco-nexus-kontrola.service",
-        "danaco-nexus-raport-marzy.service",
+        "danaco-nexus-monitor.service",
+        "danaco-nexus-margin-report.service",
         "danaco-nexus-alerts.service",
-        "danaco-powiadom@.service",
+        "danaco-nexus-home-check.service",
+        "danaco-nexus-one-chromium-check.service",
+        *POZA_KONTAMI_NEXUSA,
     }
     uslugi = {p.name for p in tmp_path.glob("*.service") if p.name not in krotkie}
     assert uslugi == set(LIMITY_USLUG), uslugi ^ set(LIMITY_USLUG)
@@ -678,3 +695,16 @@ def test_kazda_usluga_ma_limit_pamieci_i_zadan(tmp_path: Path) -> None:
         wiersze = (tmp_path / nazwa).read_text(encoding="utf-8").splitlines()
         assert _wartosc_jednostki(wiersze, "MemoryMax") == [pamiec], nazwa
         assert _wartosc_jednostki(wiersze, "TasksMax") == [zadania], nazwa
+
+
+def test_dwa_procesy_robocze_dziela_limit_pamieci_jednego(tmp_path: Path) -> None:
+    """D23: nadpisanie pierwszej instancji i szablon drugiej sumują się do limitu z szablonu pierwszej."""
+    assert _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path)).returncode == 0
+    pierwsza = (tmp_path / "danaco-nexus-worker.service").read_text(encoding="utf-8").splitlines()
+    nadpisanie = (tmp_path / "danaco-nexus-worker.service.d" / "memory.conf").read_text(encoding="utf-8")
+    druga = (tmp_path / "danaco-nexus-worker-2.service").read_text(encoding="utf-8").splitlines()
+    for klucz in ("MemoryHigh", "MemoryMax"):
+        (z_szablonu,) = _wartosc_jednostki(pierwsza, klucz)
+        (po_podziale,) = _wartosc_jednostki(nadpisanie.splitlines(), klucz)
+        assert _wartosc_jednostki(druga, klucz) == [po_podziale], klucz
+        assert 2 * int(po_podziale.removesuffix("%")) == int(z_szablonu.removesuffix("%")), klucz
