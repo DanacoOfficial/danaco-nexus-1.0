@@ -1,9 +1,12 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Rotacja sekretów Danaco Nexus (ns341156)
 
-Wykaz obejmuje każdy plik katalogów `konfiguracja/` production i stagingu oraz tokeny silnika
+Wykaz obejmuje każdy plik katalogów sekretów etapów (`/etc/danaco/secrets/danaco-nexus-1.0/nexus/production`
+i `/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging`: pliki `*.env` i pojedyncze sekrety), pliki `config/`
+production i stagingu bez sekretów (`chmura/`, `postgres/`, `qdrant/`, `valkey/`, `assetlinks.json`) oraz tokeny Code CLI
 w profilu (`dane/claude-profil/oauth-token`, `oauth-tokeny/konto-N`). Wartości nie ma tu i nie
 wypisuje się ich na ekran — zapisują je skrypty `deploy/zapisz-*.sh` (wczytanie bez echa, prawa 600,
-konto `danaco-nexus`; tokeny silnika — konto agenta etapu B `danaco-nexus-agent`, właściciel profilu).
+konto `danaco-nexus`; tokeny Code CLI — konto agenta etapu B `danaco-nexus-agent`, właściciel profilu).
 
 ## Zasady
 
@@ -20,7 +23,12 @@ konto `danaco-nexus`; tokeny silnika — konto agenta etapu B `danaco-nexus-agen
 Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do Nexus Home
 (konta, płatności i usuwanie danych Sync) — ich wymianę opisuje `nexus-home/kod/deploy/README.md`.
 
-## Production — `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config`
+## Production — `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production` (sekrety) i `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config` (pliki bez sekretów)
+
+Pliki z kolumny „Plik” leżą w katalogu sekretów etapu; w `config/` zostają tylko `chmura/` (`Caddyfile`, `php/`,
+`sso-sekret.caddy`), `postgres/`, `qdrant/`, `valkey/` i `assetlinks.json`. Skrypty `deploy/zapisz-*.sh`,
+`deploy/instalacja.sh` i `deploy/chmura/*.sh` zapisują sekrety w katalogu sekretów (kontrola doctor „pliki
+konfiguracji” ostrzega o sekrecie, który został w `config/`).
 
 | Plik | Co to jest | Wystawca / źródło | Wymiana | Restart |
 |---|---|---|---|---|
@@ -41,7 +49,10 @@ Klucze Stripe, klucze podpisu OIDC i sekret serwera Sync Nexus One należą do N
 | `android-keystore/` (dziś brak) | klucz podpisu APK | — | **nie rotować**: nowy klucz = brak aktualizacji aplikacji na telefonach; chronić kopią poza serwerem i hasłem w menedżerze haseł właściciela | — |
 | `nexus.env.przed-cennikiem-2026-09-28`, `nexus.env.przed-opus-5-5` (root), `produkcja.env.przed-d3` | ręczne kopie sprzed zmian z 28.09.2026 — starsze wersje, bez zmiennych nieobecnych w plikach czynnych | — | **usunąć** (decyzja Danaco Official) | — |
 
-## Staging — `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config`
+## Staging — `/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging` (sekrety) i `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/config` (pliki bez sekretów)
+
+Jak w production: pliki z kolumny „Plik” leżą w katalogu sekretów stagingu, w `config/` zostają `chmura/`
+i `assetlinks.json`.
 
 | Plik | Co to jest | Wymiana | Restart |
 |---|---|---|---|
