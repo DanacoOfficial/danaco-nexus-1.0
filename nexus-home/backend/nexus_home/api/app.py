@@ -17,13 +17,14 @@ from nexus_accounts.api import oidc, saml, sso
 from nexus_accounts.api import sessions as sesje
 from nexus_accounts.api import two_factor as dwuetapowe
 from nexus_accounts.mail import queue as kolejka_poczty
-from nexus_home import zachowanie_danych
-from nexus_home.api import administracja, dostep, platnosci, rodzina_firma
+from nexus_home import account_directory, zachowanie_danych
+from nexus_home.api import administracja, dostep, internal, platnosci, rodzina_firma
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database
 from nexus_home.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
 from nexus_home.platnosci import zdarzenia
 from nexus_home.platnosci.plany import synchronizuj_plany
+from nexus_home.service_auth import client_from_settings
 
 
 def create_app(settings: Settings | None = None, dzienniki: bool = True) -> FastAPI:
@@ -40,6 +41,8 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
         await synchronizuj_plany(database)
         app.state.settings = settings
         app.state.database = database
+        klient_kont = client_from_settings(settings.accounts_url, settings.internal_key_file)
+        account_directory.connect(klient_kont)
         # Wysyłka usunięć kont do serwera Sync Nexus One w każdym procesie uvicorn etapu z adresem Sync;
         # procesy dzielą kolejkę w bazie bez podwójnej wysyłki (sync_usuwanie).
         wysylka = asyncio.create_task(sync_usuwanie.petla(settings, database)) if settings.sync_url else None
@@ -70,6 +73,9 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
                 zadanie.cancel()
                 with contextlib.suppress(asyncio.CancelledError):
                     await zadanie
+        if klient_kont is not None:
+            account_directory.disconnect()
+            await klient_kont.close()
         await database.close()
 
     app = FastAPI(
@@ -89,4 +95,5 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
     app.include_router(dostep.router)
     app.include_router(oidc.router)
     app.include_router(platnosci.router)
+    app.include_router(internal.router)
     return app

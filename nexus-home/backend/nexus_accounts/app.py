@@ -18,17 +18,26 @@ from fastapi import FastAPI
 
 from nexus_accounts import app_events as zdarzenia_aplikacji
 from nexus_accounts import backchannel_logout as wylogowanie_zaplecza
-from nexus_accounts import migrations
+from nexus_accounts import home_link, migrations
 from nexus_accounts import sync_deletion as sync_usuwanie
-from nexus_accounts.api import account, oidc, saml, sessions, sso
+from nexus_accounts.api import account, internal, oidc, saml, sessions, sso
 from nexus_accounts.api import two_factor as dwuetapowe
 from nexus_accounts.config import get_accounts_settings
 from nexus_accounts.mail import queue as kolejka_poczty
 from nexus_home.config import Settings
 from nexus_home.db import Database
 from nexus_home.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
+from nexus_home.service_auth import client_from_settings
 
-ROUTERY = (account.router, dwuetapowe.router, sessions.router, sso.router, saml.router, oidc.router)
+ROUTERY = (
+    account.router,
+    dwuetapowe.router,
+    sessions.router,
+    sso.router,
+    saml.router,
+    oidc.router,
+    internal.router,
+)
 
 
 def create_app(settings: Settings | None = None, dzienniki: bool = True) -> FastAPI:
@@ -43,6 +52,9 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
         await migrations.wymagaj_aktualnego(database)
         app.state.settings = settings
         app.state.database = database
+        klient_home = client_from_settings(settings.home_url, settings.internal_key_file)
+        if klient_home is not None:
+            home_link.connect(klient_home)
         app.state.poczta_budzik = asyncio.Event()
         zadania = [
             asyncio.create_task(kolejka_poczty.petla(settings, database, app.state.poczta_budzik)),
@@ -57,6 +69,9 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
             zadanie.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await zadanie
+        if klient_home is not None:
+            home_link.disconnect()
+            await klient_home.close()
         await database.close()
 
     app = FastAPI(

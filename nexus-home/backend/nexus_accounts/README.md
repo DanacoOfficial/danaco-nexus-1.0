@@ -22,7 +22,7 @@ Pakiet nie importuje planów ani płatności (`nexus_home.platnosci`, `lejek`, `
 | b | OIDC, SSO, SAML, wylogowanie zaplecza | w pakiecie |
 | c | drugi składnik, zgody, dziennik bezpieczeństwa, limity prób, captcha | w pakiecie |
 | d | eksport danych, zdarzenia konta dla aplikacji, poczta systemowa kont | w pakiecie |
-| e | własna baza `nexus_accounts`, rewizja początkowa Alembic, przeniesienie danych | częściowo: konfiguracja `NEXUS_ACCOUNTS_*` (`config.py`), podział tabel (`schema.py`), migracje (`migrations/`, rewizja `0001`), `nexus-accounts-cli schemat --stan\|--migruj\|--sql` i `przenies-dane` (`data_transfer.py`); pozostaje wewnętrzne API między programami (`account_directory`, obsługi `account_events`) i usunięcie tabel kont z bazy `nexus_home` |
+| e | własna baza `nexus_accounts`, rewizja początkowa Alembic, przeniesienie danych | częściowo: konfiguracja `NEXUS_ACCOUNTS_*` (`config.py`), podział tabel (`schema.py`), migracje (`migrations/`, rewizja `0001`), `nexus-accounts-cli schemat --stan\|--migruj\|--sql` i `przenies-dane` (`data_transfer.py`); wewnętrzne API między programami (część 2a: `directory.py`, `home_link.py`, `api/internal.py`, po stronie Home `service_auth.py`, `api/internal.py`, `account_directory.py`); pozostaje przejście modułów Home czytających tabele kont na wewnętrzne API i usunięcie tabel kont z bazy `nexus_home` |
 
 Pakiet korzysta z modeli `nexus_home.models` (wspólny `Base`), `nexus_home.db` i mechaniki `nexus_home.migrations`; własne są konfiguracja (`NEXUS_ACCOUNTS_*`, pola jak w `nexus_home.config.Settings`), baza `nexus_accounts` i jej rewizje. Dopóki program kont nie ma wewnętrznego API do Nexus Home, usługą etapów pozostaje `nexus_home.api.app` (wszystkie trasy, baza `nexus_home`); `nexus_accounts.app` bez Home nie kończy subskrypcji przy usunięciu konta i nie zapisuje zdarzeń lejka.
 
@@ -53,6 +53,8 @@ Pakiet korzysta z modeli `nexus_home.models` (wspólny `Base`), `nexus_home.db` 
 | `browser_sessions.py` | lista i zakończenie sesji konta w przeglądarkach (dawniej `nexus_home/sesje_przegladarki.py`) | zespół (git) | tak |
 | `cli.py` | polecenie `nexus-accounts-cli` | zespół (git) | tak |
 | `config.py` | konfiguracja ze zmiennych `NEXUS_ACCOUNTS_*` (baza `nexus_accounts`, źródło przeniesienia `NEXUS_ACCOUNTS_HOME_DATABASE_URL`) | zespół (git) | tak |
+| `directory.py` | katalog kont dla planów i płatności na bazie programu kont (konto, adres, liczba kont, usunięcie, wiadomość, zdarzenie dla aplikacji); w osobnych programach Home woła go przez `api/internal.py` |
+| `home_link.py` | obsługi `nexus_home.account_events` wołające Nexus Home (`/wewnetrzne/home/…`), gdy program kont działa osobno (`NEXUS_ACCOUNTS_HOME_URL` i klucz wewnętrznego API) |
 | `data_transfer.py` | jednorazowe przeniesienie tabel kont z bazy `nexus_home` do pustej bazy `nexus_accounts` | zespół (git) | tak |
 | `migrations/` | migracje Alembic bazy programu kont: `env.py`, `script.py.mako`, rewizje `versions/` (`0001_initial_accounts.py`) | zespół (git) | tak |
 | `schema.py` | podział tabel: `ACCOUNT_TABLES` (baza programu kont), `HOME_TABLES` (baza Nexus Home), metadane tabel kont | zespół (git) | tak |
@@ -66,6 +68,7 @@ Pakiet korzysta z modeli `nexus_home.models` (wspólny `Base`), `nexus_home.db` 
 | `api/sso.py` | `/api/konto/sso/*`: logowanie Google i Microsoft (dawniej `nexus_home/api/sso.py`) | zespół (git) | tak |
 | `api/auth.py` | Argon2, skróty tokenów, adres IP klienta, ochrona przed żądaniami z obcych witryn, limity prób (dawniej `nexus_home/api/auth.py`) | zespół (git) | tak |
 | `api/two_factor.py` | `/api/konto/mfa/*`: aplikacja uwierzytelniająca, kody zapasowe, klucze dostępu (dawniej `nexus_home/api/dwuetapowe.py`) | zespół (git) | tak |
+| `api/internal.py` | `/wewnetrzne/program-kont/*`: wewnętrzne API dla Nexus Home z podpisem kluczem usługi (`nexus_home.service_auth`) |
 | `api/sessions.py` | lista i zakończenie sesji, dziennik bezpieczeństwa (dawniej `nexus_home/api/sesje.py`) | zespół (git) | tak |
 
 ## Sprzątanie

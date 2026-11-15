@@ -2,31 +2,31 @@
 """Interfejs kont dla planów i płatności: dane konta (identyfikator, adres, nazwa, dane nabywcy) i wiadomość.
 
 Plany i płatności (``platnosci``, ``lejek``, ``plany_reczne``, ``przeniesienie_planow``,
-``zachowanie_danych``) nie importują modeli ani modułów kont, tylko ten moduł. Dziś czyta on wspólną bazę
-Nexus Home; w programie kont (``nexus_accounts``, P1 krok 4e) te same funkcje przejdą na wewnętrzne API
-programu kont.
+``zachowanie_danych``) nie importują modeli ani modułów kont, tylko ten moduł. W jednym procesie funkcje
+czytają wspólną bazę (``nexus_accounts.directory``); gdy Home ma ``accounts_url`` i klucz wewnętrznego API,
+``connect`` przełącza je na wywołania programu kont (``/wewnetrzne/program-kont/…``). Argument ``session``
+dotyczy wtedy tylko bazy Home.
 """
 
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_accounts import accounts as konta
-from nexus_accounts import app_events as zdarzenia_aplikacji
-from nexus_accounts.mail import messages as wiadomosci
-from nexus_accounts.mail import queue as kolejka
+from nexus_accounts import directory
+from nexus_accounts.directory import KontoKlienta
+from nexus_home import account_events
 from nexus_home.db import Database
-from nexus_home.models.konta import PortalUser
 from nexus_home.models.zdarzenia_aplikacji import TYP_DANE_PONAD_PLAN
+from nexus_home.service_auth import InternalClient
 
 __all__ = [
     "TYP_DANE_PONAD_PLAN",
     "KontoKlienta",
+    "connect",
+    "disconnect",
     "identyfikatory_w_domenie",
     "konta_z_dawnym_planem",
     "konto",
@@ -38,81 +38,84 @@ __all__ = [
     "zmien_dawny_plan",
 ]
 
-
-@dataclass(frozen=True)
-class KontoKlienta:
-    id: uuid.UUID
-    email: str
-    name: str
-    active: bool
-    company: str = ""
-    nip: str = ""
-    adres_linia: str = ""
-    adres_kod_pocztowy: str = ""
-    adres_miasto: str = ""
+PREFIX = "/wewnetrzne/program-kont"
+_client: InternalClient | None = None
 
 
-def _konto(rekord: PortalUser) -> KontoKlienta:
-    return KontoKlienta(
-        id=rekord.id,
-        email=rekord.email,
-        name=rekord.name,
-        active=rekord.active,
-        company=rekord.company or "",
-        nip=rekord.nip or "",
-        adres_linia=rekord.adres_linia or "",
-        adres_kod_pocztowy=rekord.adres_kod_pocztowy or "",
-        adres_miasto=rekord.adres_miasto or "",
-    )
+def connect(client: InternalClient | None) -> None:
+    """Kieruje funkcje modułu do programu kont (``None`` — z powrotem do wspólnej bazy)."""
+    global _client
+    _client = client
+
+
+def disconnect() -> None:
+    connect(None)
+
+
+async def _account_or_none(sciezka: str, params: dict[str, Any] | None = None) -> KontoKlienta | None:
+    assert _client is not None
+    odpowiedz = await _client.request("GET", f"{PREFIX}{sciezka}", params=params)
+    if odpowiedz.status_code == 404:
+        return None
+    if not odpowiedz.is_success:
+        raise account_events.UslugaNiedostepna(account_events.NIEDOSTEPNE)
+    return KontoKlienta.from_json(odpowiedz.json())
 
 
 async def konto(session: AsyncSession, konto_id: uuid.UUID) -> KontoKlienta | None:
-    rekord = await session.get(PortalUser, konto_id)
-    return _konto(rekord) if rekord is not None else None
+    if _client is None:
+        return await directory.account(session, konto_id)
+    return await _account_or_none(f"/konta/{konto_id}")
 
 
 async def konto_po_adresie(session: AsyncSession, email: str) -> KontoKlienta | None:
-    rekord = await session.scalar(select(PortalUser).where(PortalUser.email == email.strip().lower()))
-    return _konto(rekord) if rekord is not None else None
+    if _client is None:
+        return await directory.account_by_email(session, email)
+    return await _account_or_none("/konto", {"email": email})
 
 
 async def identyfikatory_w_domenie(session: AsyncSession, domena: str) -> set[str]:
     """Identyfikatory (tekst) kont z adresem ``@<domena>``."""
-    return {
-        str(wiersz)
-        for wiersz in await session.scalars(select(PortalUser.id).where(PortalUser.email.like(f"%@{domena}")))
-    }
+    if _client is None:
+        return await directory.ids_in_domain(session, domena)
+    wynik = await _client.call("GET", f"{PREFIX}/domena", params={"domena": domena})
+    return set(wynik["identyfikatory"])
 
 
 async def liczba_kont(session: AsyncSession, *, tylko_aktywowane: bool = False) -> int:
-    zapytanie = select(func.count()).select_from(PortalUser)
-    if tylko_aktywowane:
-        zapytanie = zapytanie.where(PortalUser.aktywowane_at.is_not(None))
-    return int(await session.scalar(zapytanie) or 0)
+    if _client is None:
+        return await directory.count_accounts(session, tylko_aktywowane=tylko_aktywowane)
+    wynik = await _client.call("GET", f"{PREFIX}/liczba", params={"tylko_aktywowane": tylko_aktywowane})
+    return int(wynik["liczba"])
 
 
 async def zmien_dawny_plan(session: AsyncSession, dawny: str, nowy: str) -> int:
     """Zmienia kod planu w dawnej kolumnie ``plan`` kont (przejście na plany platformy); zwraca liczbę."""
-    zmiana = await session.execute(update(PortalUser).where(PortalUser.plan == dawny).values(plan=nowy))
-    return int(zmiana.rowcount or 0)
+    if _client is None:
+        return await directory.change_legacy_plan(session, dawny, nowy)
+    wynik = await _client.call("POST", f"{PREFIX}/dawny-plan", json={"dawny": dawny, "nowy": nowy})
+    return int(wynik["liczba"])
 
 
 async def konta_z_dawnym_planem(session: AsyncSession, plan: str, domena: str) -> list[uuid.UUID]:
     """Konta z kodem ``plan`` w dawnej kolumnie ``plan`` i adresem ``@<domena>``."""
-    return list(
-        await session.scalars(
-            select(PortalUser.id).where(PortalUser.plan == plan, PortalUser.email.endswith(f"@{domena}"))
-        )
-    )
+    if _client is None:
+        return await directory.accounts_with_legacy_plan(session, plan, domena)
+    wynik = await _client.call("GET", f"{PREFIX}/dawny-plan", params={"plan": plan, "domena": domena})
+    return [uuid.UUID(wartosc) for wartosc in wynik["identyfikatory"]]
 
 
 async def usun_konto(session: AsyncSession, konto_id: uuid.UUID) -> bool:
-    """Usuwa konto ze wszystkimi danymi kont (``konta.usun_konto``); ``False``, gdy konta nie ma."""
-    rekord = await session.get(PortalUser, konto_id)
-    if rekord is None:
-        return False
-    await konta.usun_konto(session, rekord)
-    return True
+    """Usuwa konto ze wszystkimi danymi kont; ``False``, gdy konta nie ma.
+
+    Osobno: rozliczenia konta usuwają obsługi Home w bieżącej transakcji, a program kont dostaje
+    ``bez_home=1`` i nie woła Home z powrotem.
+    """
+    if _client is None:
+        return await directory.delete_account(session, konto_id)
+    await account_events.konto_usuwane(session, konto_id)
+    wynik = await _client.call("DELETE", f"{PREFIX}/konta/{konto_id}", params={"bez_home": 1})
+    return bool(wynik["usuniete"])
 
 
 async def wyslij_raz(
@@ -122,16 +125,19 @@ async def wyslij_raz(
 
     Zwraca ``False``, gdy konta nie ma albo wiadomość o tym kluczu już jest w kolejce.
     """
-    async with database.session() as session:
-        rekord = await konto(session, konto_id)
-    if rekord is None:
-        return False
-    pelne = {"email": rekord.email, "imie": wiadomosci.imie(rekord.name), **zmienne}
-    return await kolejka.zakolejkuj_raz(database, klucz, kod, rekord.email, pelne, konto_id=rekord.id)
+    if _client is None:
+        return await directory.send_once(database, klucz, kod, konto_id, zmienne)
+    tresc = {"klucz": klucz, "kod": kod, "zmienne": zmienne}
+    wynik = await _client.call("POST", f"{PREFIX}/konta/{konto_id}/wiadomosc", json=tresc)
+    return bool(wynik["zakolejkowana"])
 
 
 async def zglos_aplikacjom(
     session: AsyncSession, typ: str, konto_id: uuid.UUID, tresc: dict[str, Any], okres: str = ""
 ) -> int:
-    """Zdarzenie konta dla aplikacji (Nexus, Nexus Mail) w bieżącej transakcji; zwraca liczbę wpisów."""
-    return await zdarzenia_aplikacji.zglos_wszystkim(session, typ, konto_id, tresc, okres=okres)
+    """Zdarzenie konta dla aplikacji (Nexus, Nexus Mail); w jednym procesie w bieżącej transakcji."""
+    if _client is None:
+        return await directory.notify_apps(session, typ, konto_id, tresc, okres)
+    dane = {"typ": typ, "tresc": tresc, "okres": okres}
+    wynik = await _client.call("POST", f"{PREFIX}/konta/{konto_id}/zdarzenie", json=dane)
+    return int(wynik["liczba"])

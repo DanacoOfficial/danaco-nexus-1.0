@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Wdrożenie programu kont Nexus Home
 
 | | |
@@ -12,7 +13,9 @@
 
 Program kont obsługuje konta klientów, logowanie, sesje, drugi składnik, dostawcę OpenID Connect, SSO i SAML jako usługa `danaco-nexus-accounts` na koncie `danaco-nexus-auth` (UID i GID 1070), z bazą `nexus_accounts`. Nexus Home zostaje usługą planów, płatności, `/api/dostep` i strony.
 
-Warunek wejścia przed krokiem 5 tej procedury (przełączenie ruchu): wewnętrzne API między programami (dane konta dla płatności, zakończenie subskrypcji przed usunięciem konta, zdarzenia lejka, organizacja konta dla SAML) scalone i zielone w testach. Do tego czasu kroki 1–4 wolno wykonać na stagingu, a ruch obsługuje `danaco-nexus-home-staging`.
+Warunek wejścia przed krokiem 5 tej procedury (przełączenie ruchu): (a) wewnętrzne API między programami (dane konta dla płatności, zakończenie subskrypcji przed usunięciem konta, zdarzenia lejka, organizacja konta dla SAML) — scalone (`nexus_home/service_auth.py`, trasy `/wewnetrzne/program-kont/…` i `/wewnetrzne/home/…`, test `backend/tests/test_internal_api.py`); (b) moduły Home, które dziś czytają tabele kont bezpośrednio (`nexus_home/api/platnosci.py`, `api/rodzina_firma.py`, `api/administracja.py` — sesja konta przez `wymagaj_konta`; `dostep.py`, `api/dostep.py`, `aplikacje.py`, `cli.py`), przechodzą na wewnętrzne API programu kont; (c) rewizja Home usuwająca tabele kont z `nexus_home` po przeniesieniu danych. Do spełnienia (b) i (c) kroki 1–4 wolno wykonać na stagingu, a ruch obsługuje `danaco-nexus-home-staging`.
+
+Wewnętrzne API włączają trzy ustawienia: `NEXUS_HOME_ACCOUNTS_URL` (Home → program kont, np. `http://127.0.0.1:8923` na stagingu), `NEXUS_ACCOUNTS_HOME_URL` (program kont → Home, np. `http://127.0.0.1:8921`) i plik klucza `secrets/internal-api-key` w katalogu sekretów obu programów etapu (ta sama treść, co najmniej 32 bajty, prawa `0600`, konto pliku jak pozostałych sekretów programu). Żądania niosą nagłówek `X-Nexus-Podpis` (HMAC-SHA256 czasu, metody, ścieżki i skrótu treści; okno 300 s); bez pliku klucza trasy `/wewnetrzne/…` odpowiadają 404, a bez adresu programy działają jak jeden proces na wspólnej bazie. Caddy nie przekazuje ścieżek `/wewnetrzne/…` na zewnątrz.
 
 ## 2. Układ na serwerze
 
@@ -43,7 +46,7 @@ Katalog `/etc/danaco/secrets/danaco-nexus-1.0/nexus-accounts/<etap>`, konto i gr
 | `secrets/nexus-one-sync-secret`, `secrets/nexus-mail-sekret-usluga`, `secrets/nexus-sekret-wewnetrzny` | sekrety wywołań Sync, Nexus Mail i Nexusa |
 | `secrets/sso-google-sekret`, `secrets/sso-microsoft-sekret` | sekrety klientów SSO |
 | `config/oidc-klucze/` (w katalogu danych etapu, obok `data`) | klucze ES256 wystawcy — kopia kluczy Nexus Home (ten sam wystawca, te same `kid`) |
-| klucz wewnętrznego API | plik sekretu wspólny z Nexus Home (nazwa ustalana z wewnętrznym API) |
+| `secrets/internal-api-key` | klucz wewnętrznego API (co najmniej 32 bajty) — ta sama treść co `secrets/internal-api-key` Nexus Home etapu |
 
 Ruch wychodzący (SMTP, Google, Microsoft) idzie przez proxy `danaco-api-gateway` (`HTTPS_PROXY`, D18): plik `egress-proxy.conf` jednostek programu kont dopisuje się w `/danaco-nexus/danaco-config/danaco-server-config/deploy/manifest.tsv` przy wdrożeniu; konto `danaco-nexus-auth` jest już na liście `clients` proxy.
 
