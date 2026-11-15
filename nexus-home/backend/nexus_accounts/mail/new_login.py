@@ -16,11 +16,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_accounts.api.auth import client_ip, grupa_adresu
+from nexus_accounts.mail import messages as wiadomosci
+from nexus_accounts.mail import queue as kolejka
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.znane_urzadzenia import ZnaneUrzadzenie
-from nexus_home.poczta import kolejka, wiadomosci
 
 PAMIEC = timedelta(days=90)
 

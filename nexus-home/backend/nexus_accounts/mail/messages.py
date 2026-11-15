@@ -1,6 +1,6 @@
 """Szablony wiadomości systemowych (Jinja2) i złożenie wiadomości ``multipart/alternative``.
 
-Szablony w ``szablony/`` pochodzą z korespondencji stałej Nexusa (``nexus/kod/tools/poczta``) w jasnym
+Szablony w ``templates/`` pochodzą z korespondencji stałej Nexusa (``nexus/kod/tools/poczta``) w jasnym
 motywie; ``wiadomosci.json`` podaje temat i zamknięty zestaw zmiennych każdej wiadomości. Brak zmiennej
 albo zmienna spoza zestawu to błąd, a nie pusty tekst w wysłanej wiadomości (``StrictUndefined``).
 """
@@ -9,38 +9,26 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from datetime import datetime
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, make_msgid, parseaddr
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from nexus_home.config import Settings
+from nexus_home.message_format import MIESIACE as MIESIACE
+from nexus_home.message_format import NBSP as NBSP
+from nexus_home.message_format import STREFA as STREFA
+from nexus_home.message_format import data as data
+from nexus_home.message_format import data_czas as data_czas
+from nexus_home.message_format import kwota as kwota
 
-KATALOG = Path(__file__).with_name("szablony")
+KATALOG = Path(__file__).with_name("templates")
 #: Obrazy i kroje wiadomości: katalog wersjonowany, serwowany przez stronę Home (``strona/marka/e-mail/v1``).
 ZASOBY = "/marka/e-mail/v1"
 NAZWA_NADAWCY = "Danaco Nexus"
-STREFA = ZoneInfo("Europe/Warsaw")
-NBSP = " "
-MIESIACE = (
-    "stycznia",
-    "lutego",
-    "marca",
-    "kwietnia",
-    "maja",
-    "czerwca",
-    "lipca",
-    "sierpnia",
-    "września",
-    "października",
-    "listopada",
-    "grudnia",
-)
 
 KOD_POTWIERDZENIE = "potwierdzenie-adresu"
 KOD_ODZYSKIWANIE = "reset-hasla"
@@ -52,16 +40,7 @@ KOD_KONTO_ODBLOKOWANE = "konto-odblokowane"
 KOD_ZMIANA_ADRESU_POTWIERDZ = "zmiana-adresu-potwierdz"
 KOD_ZMIANA_ADRESU_PROSBA = "zmiana-adresu-prosba"
 KOD_ZMIANA_ADRESU_WYKONANA = "zmiana-adresu-wykonana"
-KOD_PLAN_AKTYWNY = "plan-aktywny"
-KOD_ODNOWIENIE_ZAPOWIEDZ = "odnowienie-zapowiedz"
-KOD_PLATNOSC_PRZYJETA = "platnosc-przyjeta"
-KOD_PLATNOSC_NIEUDANA = "platnosc-nieudana"
-KOD_REZYGNACJA = "rezygnacja-przyjeta"
-KOD_PLAN_WZNOWIONY = "plan-wznowiony"
 KOD_NOWE_LOGOWANIE = "nowe-logowanie"
-KOD_PLAN_ZAKONCZONY = "plan-zakonczony"
-KOD_DOSTEP_KONCZY_SIE = "dostep-konczy-sie"
-KOD_DOSTEP_WYCZERPANY = "dostep-wyczerpany"
 KOD_FORMULARZ = "wiadomosc-z-formularza"
 #: Wiadomości, na które odpowiedź ma iść do autora, a nie na adres pomocy: kod → zmienna z jego adresem.
 ODPOWIEDZ_DO_ZMIENNEJ = {KOD_FORMULARZ: "email_nadawcy"}
@@ -172,26 +151,6 @@ def wiadomosc_email(wiadomosc: Wiadomosc, odbiorca: str, od: str, odpowiedz_do: 
 
 
 # --- wartości zmiennych ---------------------------------------------------------------------------
-
-
-def data_czas(chwila: datetime) -> str:
-    """„28 września 2026, 14:05” w czasie polskim."""
-    lokalnie = chwila.astimezone(STREFA)
-    return f"{lokalnie.day}{NBSP}{MIESIACE[lokalnie.month - 1]} {lokalnie.year}, {lokalnie:%H:%M}"
-
-
-def data(chwila: datetime) -> str:
-    """„28 września 2026” w czasie polskim."""
-    lokalnie = chwila.astimezone(STREFA)
-    return f"{lokalnie.day}{NBSP}{MIESIACE[lokalnie.month - 1]} {lokalnie.year}"
-
-
-def kwota(grosze: int, waluta: str = "pln") -> str:
-    """„1 234,50 zł” — kwota w groszach z tysiącami oddzielonymi twardą spacją."""
-    zlote, reszta = divmod(abs(int(grosze)), 100)
-    znak = "-" if grosze < 0 else ""
-    jednostka = "zł" if waluta.lower() == "pln" else waluta.upper()
-    return f"{znak}{zlote:,}".replace(",", NBSP) + f",{reszta:02d}{NBSP}{jednostka}"
 
 
 def _liczebnik(liczba: int, jeden: str, kilka: str, wiele: str) -> str:

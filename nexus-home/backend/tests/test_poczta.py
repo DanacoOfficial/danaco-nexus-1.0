@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import datetime as dt
 import ipaddress
 import json
 import re
 import socket
 import ssl
+import threading
 import time
 import uuid
 from collections.abc import Iterator
@@ -27,6 +29,10 @@ from cryptography.x509.oid import NameOID
 from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 
+from nexus_accounts.mail import document_changes as zmiana_dokumentow
+from nexus_accounts.mail import messages as wiadomosci
+from nexus_accounts.mail import queue as kolejka
+from nexus_accounts.mail import smtp
 from nexus_home import cli
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
@@ -41,7 +47,6 @@ from nexus_home.models.poczta import (
 )
 from nexus_home.models.sync import UsuniecieSync
 from nexus_home.platnosci.model import STATUS_AKTYWNA, Subskrypcja
-from nexus_home.poczta import kolejka, smtp, wiadomosci, zmiana_dokumentow
 
 LOGIN = "noreply@danaco-nexus.pl"
 HASLO_SMTP = "haslo-serwera-testowego"
@@ -384,6 +389,106 @@ def test_kontrola_cli_sprawdza_logowanie_i_kolejke(
     opis, kod = _uruchom(cli._poczta("kontrola"))
     assert kod == 0 and "oczekujące 1" in opis and "logowanie działa" in opis and HASLO_SMTP not in opis
     assert _uruchom(cli._poczta("ponow")) == ("Wiadomości systemowe: {'wyslana': 1}.", 0)
+
+
+class ProxyConnect:
+    """Proxy HTTP z samym ``CONNECT``: zapisuje wiersze żądań, przekazuje bajty do celu albo odmawia."""
+
+    def __init__(self, odmowa: bool = False) -> None:
+        self.zadania: list[str] = []
+        self.odmowa = odmowa
+        self.gniazdo = socket.create_server(("127.0.0.1", 0))
+        self.adres = f"http://127.0.0.1:{self.gniazdo.getsockname()[1]}"
+        threading.Thread(target=self._przyjmuj, daemon=True).start()
+
+    def _przyjmuj(self) -> None:
+        while True:
+            try:
+                klient, _ = self.gniazdo.accept()
+            except OSError:
+                return
+            threading.Thread(target=self._obsluz, args=(klient,), daemon=True).start()
+
+    def _obsluz(self, klient: socket.socket) -> None:
+        naglowek = b""
+        while not naglowek.endswith(b"\r\n\r\n"):
+            bajt = klient.recv(1)
+            if not bajt:
+                klient.close()
+                return
+            naglowek += bajt
+        wiersz = naglowek.split(b"\r\n", 1)[0].decode()
+        self.zadania.append(wiersz)
+        if self.odmowa:
+            klient.sendall(b"HTTP/1.1 403 Forbidden\r\n\r\n")
+            klient.close()
+            return
+        host, port = wiersz.split()[1].rsplit(":", 1)
+        cel = socket.create_connection((host, int(port)))
+        klient.sendall(b"HTTP/1.1 200 Connection established\r\n\r\n")
+        for zrodlo, odbiorca in ((klient, cel), (cel, klient)):
+            threading.Thread(target=self._przekaz, args=(zrodlo, odbiorca), daemon=True).start()
+
+    @staticmethod
+    def _przekaz(zrodlo: socket.socket, odbiorca: socket.socket) -> None:
+        try:
+            while dane := zrodlo.recv(65536):
+                odbiorca.sendall(dane)
+        except OSError:
+            pass
+        finally:
+            for gniazdo in (zrodlo, odbiorca):
+                with contextlib.suppress(OSError):
+                    gniazdo.shutdown(socket.SHUT_RDWR)
+
+
+@pytest.fixture
+def bez_proxy(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
+    for nazwa in ("HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy", "ALL_PROXY", "all_proxy"):
+        monkeypatch.delenv(nazwa, raising=False)
+    return monkeypatch
+
+
+def _wiadomosc_proby() -> EmailMessage:
+    wiadomosc = EmailMessage()
+    wiadomosc["From"], wiadomosc["To"], wiadomosc["Subject"] = LOGIN, "anna@example.com", "Próba"
+    wiadomosc.set_content("Treść próby.")
+    return wiadomosc
+
+
+def test_smtp_idzie_tunelem_connect_proxy_z_https_proxy(
+    serwer: SerwerSmtp, tmp_path: Path, bez_proxy: pytest.MonkeyPatch
+) -> None:
+    proxy = ProxyConnect()
+    bez_proxy.setenv("HTTPS_PROXY", proxy.adres)
+    konto = smtp.wczytaj_konto(serwer.plik_konta(tmp_path))
+
+    smtp.wyslij(konto, _wiadomosc_proby(), 10, serwer.kontekst_klienta())
+
+    proxy.gniazdo.close()
+    assert proxy.zadania == [f"CONNECT 127.0.0.1:{serwer.port} HTTP/1.1"]
+    assert [odbiorcy for _, odbiorcy, _ in serwer.skrzynka.wiadomosci] == [["anna@example.com"]]
+
+
+def test_smtp_z_no_proxy_bezposrednio_a_odmowa_proxy_to_blad_poczty(
+    serwer_ssl: SerwerSmtp, tmp_path: Path, bez_proxy: pytest.MonkeyPatch
+) -> None:
+    proxy = ProxyConnect(odmowa=True)
+    bez_proxy.setenv("HTTPS_PROXY", proxy.adres)
+    konto = smtp.wczytaj_konto(serwer_ssl.plik_konta(tmp_path))
+
+    with pytest.raises(smtp.BladPoczty, match="403"):
+        smtp.wyslij(konto, _wiadomosc_proby(), 10, serwer_ssl.kontekst_klienta())
+    bez_proxy.setenv("NO_PROXY", "localhost,127.0.0.1")
+    smtp.wyslij(konto, _wiadomosc_proby(), 10, serwer_ssl.kontekst_klienta())
+
+    proxy.gniazdo.close()
+    assert proxy.zadania == [f"CONNECT 127.0.0.1:{serwer_ssl.port} HTTP/1.1"]
+    assert len(serwer_ssl.skrzynka.wiadomosci) == 1
+    bez_proxy.setenv("HTTPS_PROXY", "socks5://127.0.0.1:1080")
+    bez_proxy.delenv("NO_PROXY")
+    with pytest.raises(smtp.BrakKonfiguracji, match="http://host:port"):
+        smtp.proxy_for_host("poczta.example.com")
 
 
 # --- szablony --------------------------------------------------------------------------------------------

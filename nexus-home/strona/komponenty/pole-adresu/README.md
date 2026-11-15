@@ -20,7 +20,7 @@ zwraca niepuste `domena_kont`. Bez domeny kont (etap bez Nexus Mail) kontener zo
 
 ## Punkty styku
 Używa ogólnych klas formularza z `css/strona.css` (`pole`, `podpowiedz`, `blad`) i zmiennych motywu. Zasady nazwy
-(3–40 znaków, nazwy zastrzeżone) powtarza zaplecze (`nexus_home/skrzynki_kont.py`) za Nexus Mail.
+(3–40 znaków, nazwy zastrzeżone) powtarza zaplecze (`nexus_accounts/mailboxes.py`) za Nexus Mail.
 
 ## Sprzątanie
 Brak plików tymczasowych.

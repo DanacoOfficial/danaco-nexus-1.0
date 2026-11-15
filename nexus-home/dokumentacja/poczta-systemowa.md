@@ -23,7 +23,7 @@
 | **Poza zakresem** | skrzynki użytkowników (prowadzi je Nexus Mail), konfiguracja konta SMTP ([Runbook](runbook.md), rozdz. „Poczta systemowa”) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [Plany i płatności](platnosci/plany-i-platnosci.md) · [Runbook](runbook.md) |
-| **Źródła normatywne** | `backend/nexus_home/poczta/` (szablony w `szablony/`, opisy i zmienne w `szablony/wiadomosci.json`), `backend/nexus_home/platnosci/powiadomienia.py`, `backend/nexus_home/platnosci/zdarzenia.py`, `backend/nexus_home/aplikacje.py`, `backend/nexus_accounts/admin.py`; lista kontrolna Nexusa `nexus/dokumentacja/poczta/lista-kontrolna.md` (27 wierszy, 14 dotyczy kont, planów i płatności) |
+| **Źródła normatywne** | `backend/nexus_accounts/mail/` (szablony w `templates/`, opisy i zmienne w `templates/wiadomosci.json`), `backend/nexus_home/platnosci/powiadomienia.py`, `backend/nexus_home/platnosci/zdarzenia.py`, `backend/nexus_home/aplikacje.py`, `backend/nexus_accounts/admin.py`; lista kontrolna Nexusa `nexus/dokumentacja/poczta/lista-kontrolna.md` (27 wierszy, 14 dotyczy kont, planów i płatności) |
 | **Zasada nadrzędna** | Wiadomość o koncie wychodzi niezależnie od zgód marketingowych; błąd kolejkowania nie cofa operacji, której dotyczy. |
 
 ## Spis treści

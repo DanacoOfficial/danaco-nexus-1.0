@@ -1,4 +1,4 @@
-"""Usuwanie danych Sync Nexus One po usunięciu konta (``nexus_home.sync_usuwanie``).
+"""Usuwanie danych Sync Nexus One po usunięciu konta (``nexus_accounts.sync_deletion``).
 
 Testy jednostkowe biegną na atrapie transportu httpx, test integracyjny — na prawdziwym procesie
 aplikacji i atrapie serwera Sync na pętli zwrotnej, która sprawdza trasę i sekret jak serwer Sync.
@@ -26,7 +26,8 @@ from pydantic import ValidationError
 from sqlalchemy import func, select, update
 
 from nexus_accounts import accounts as konta
-from nexus_home import cli, sync_usuwanie
+from nexus_accounts import sync_deletion as sync_usuwanie
+from nexus_home import cli
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database, utcnow
@@ -178,7 +179,7 @@ async def test_nieudane_usuniecie_czeka_na_kolejna_probe(
     await _usun(database, konto)
     sync = Sync(odpowiedz)
     przed = utcnow()
-    with caplog.at_level(logging.WARNING, logger="nexus_home.sync_usuwanie"):
+    with caplog.at_level(logging.WARNING, logger="nexus_accounts.sync_deletion"):
         wynik = await sync_usuwanie.ponow_oczekujace(settings, database, sync.transport)
     assert wynik == {"wykonane": 0, "bledy": 1}
     assert SEKRET not in caplog.text and str(konto) in caplog.text
@@ -218,7 +219,7 @@ async def test_po_limicie_prob_blad_w_dzienniku_i_dalsze_ponawianie(
     await _usun(database, konto)
     await _zmien(database, konto, proby=sync_usuwanie.MAKS_PROB - 2)
     sync = Sync(503)
-    with caplog.at_level(logging.ERROR, logger="nexus_home.sync_usuwanie"):
+    with caplog.at_level(logging.ERROR, logger="nexus_accounts.sync_deletion"):
         await sync_usuwanie.ponow_oczekujace(settings, database, sync.transport)
         assert not [r for r in caplog.records if r.levelno == logging.ERROR]
         await sync_usuwanie.ponow_oczekujace(settings, database, sync.transport, wszystkie=True)
@@ -432,7 +433,7 @@ async def test_petla_ponawia_i_przetrwa_blad(
 
     monkeypatch.setattr(sync_usuwanie, "ponow_oczekujace", ponow)
     szybkie = settings.model_copy(update={"sync_odstep_s": 0.01})
-    with caplog.at_level(logging.INFO, logger="nexus_home.sync_usuwanie"):
+    with caplog.at_level(logging.INFO, logger="nexus_accounts.sync_deletion"):
         zadanie = asyncio.create_task(sync_usuwanie.petla(szybkie, Database(settings.database_url)))
         await asyncio.wait_for(gotowe.wait(), 5)
         await asyncio.sleep(0.05)

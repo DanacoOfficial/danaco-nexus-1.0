@@ -19,7 +19,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from nexus_home import cli, konta_startowe, plany_reczne, zachowanie_danych
+from nexus_accounts import starter_accounts as konta_startowe
+from nexus_home import cli, plany_reczne, zachowanie_danych
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow

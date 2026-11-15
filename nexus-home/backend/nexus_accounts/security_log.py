@@ -17,9 +17,9 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_accounts.api.auth import client_ip
+from nexus_accounts.mail.messages import urzadzenie as nazwa_urzadzenia
 from nexus_home.db import Database, utcnow
 from nexus_home.models.dziennik_bezpieczenstwa import WpisDziennikaBezpieczenstwa
-from nexus_home.poczta.wiadomosci import urzadzenie as nazwa_urzadzenia
 
 #: Wpisy starsze niż ten czas sprząta ``usun_stare``.
 PRZECHOWYWANIE = timedelta(days=180)

@@ -9,19 +9,21 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from nexus_accounts import app_events as zdarzenia_aplikacji
 from nexus_accounts import backchannel_logout as wylogowanie_zaplecza
+from nexus_accounts import sync_deletion as sync_usuwanie
 from nexus_accounts.api import account as konto
 from nexus_accounts.api import oidc, saml, sso
 from nexus_accounts.api import sessions as sesje
 from nexus_accounts.api import two_factor as dwuetapowe
-from nexus_home import sync_usuwanie, zachowanie_danych, zdarzenia_aplikacji
+from nexus_accounts.mail import queue as kolejka_poczty
+from nexus_home import zachowanie_danych
 from nexus_home.api import administracja, dostep, platnosci, rodzina_firma
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database
 from nexus_home.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
 from nexus_home.platnosci import zdarzenia
 from nexus_home.platnosci.plany import synchronizuj_plany
-from nexus_home.poczta import kolejka as kolejka_poczty
 
 
 def create_app(settings: Settings | None = None, dzienniki: bool = True) -> FastAPI:

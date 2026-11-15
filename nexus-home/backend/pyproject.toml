@@ -21,7 +21,7 @@ dependencies = [
     "pyjwt[crypto]>=2.10,<3",
     # Publiczne API REST Stripe (nexus_home/platnosci/klient.py) bez biblioteki stripe.
     "httpx>=0.28,<1",
-    # Szablony wiadomości systemowych (nexus_home/poczta/szablony): autoescape i StrictUndefined.
+    # Szablony wiadomości systemowych (nexus_accounts/mail/templates): autoescape i StrictUndefined.
     "jinja2>=3.1,<4",
     "alembic>=1.20,<2",
 ]
@@ -40,7 +40,7 @@ include = ["nexus_home*", "nexus_accounts*"]
 nexus_home = ["dokumenty_wersje.json"]
 # Szablon rewizji Alembic (nexus_home/migrations); rewizje to pakiet nexus_home.migrations.versions.
 "nexus_home.migrations" = ["script.py.mako"]
-"nexus_home.poczta" = ["szablony/*.html", "szablony/*.txt", "szablony/*.json"]
+"nexus_accounts.mail" = ["templates/*.html", "templates/*.txt", "templates/*.json"]
 
 [tool.ruff]
 line-length = 110

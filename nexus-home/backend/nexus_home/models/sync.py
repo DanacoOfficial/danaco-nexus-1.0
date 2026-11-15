@@ -1,4 +1,4 @@
-"""Kolejka usunięć danych kont w serwerze Sync Nexus One (``nexus_home.sync_usuwanie``).
+"""Kolejka usunięć danych kont w serwerze Sync Nexus One (``nexus_accounts.sync_deletion``).
 
 Wpis powstaje w tej samej transakcji co usunięcie konta (``konta.usun_konto``), więc usunięte konto
 nie może zniknąć bez wpisu. Wiersz nie ma klucza obcego do ``portal_users``: konta już nie ma,

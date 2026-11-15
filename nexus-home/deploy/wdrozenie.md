@@ -147,8 +147,8 @@ platformy.
 
 Wiadomości kont i płatności wychodzą z konta `noreply@danaco-nexus.pl` przez SMTP serwera poczty (te same
 ustawienia co poczta portalu Nexusa); wykaz wiadomości: [Poczta systemowa](../dokumentacja/poczta-systemowa.md).
-Kod: `backend/nexus_home/poczta/`; szablony wspólnego układu: `szablony/_uklad.html`, `_makra.html`,
-`_makra.txt`, a lista wiadomości i ich zmiennych: `szablony/wiadomosci.json`.
+Kod: `backend/nexus_accounts/mail/`; szablony wspólnego układu: `templates/_uklad.html`, `_makra.html`,
+`_makra.txt`, a lista wiadomości i ich zmiennych: `templates/wiadomosci.json`.
 
 - Żądanie zapisuje wiadomość w tabeli `poczta_kolejka` w transakcji zdarzenia; każdy proces uvicorn
   wysyła ją co `NEXUS_HOME_POCZTA_ODSTEP_S` (domyślnie 15 s), a proces, który przyjął żądanie, od razu.
@@ -229,7 +229,7 @@ sudo $CLI production marza --wyslij                              # e-mail na NEX
 
 Wymóg RODO (karta 64 audytu z 03.10.2026): usunięcie konta w Home usuwa dane synchronizacji tego konta w
 serwerze Sync Nexus One. Umowa: `repozytorium/umowy/sync/openapi.yaml`; kod:
-`backend/nexus_home/sync_usuwanie.py`. Zdarzenia dla Nexusa i Nexus Mail opisuje
+`backend/nexus_accounts/sync_deletion.py`. Zdarzenia dla Nexusa i Nexus Mail opisuje
 [Integracja aplikacji](../dokumentacja/integracja-aplikacji.md), rozdz. „Zdarzenia konta: usunięcie i dane ponad plan”.
 
 - `konta.usun_konto` zapisuje w tej samej transakcji wpis w tabeli `sync_usuniecia_kont` (tabelę zakłada

@@ -21,7 +21,7 @@ Pakiet nie importuje planów ani płatności (`nexus_home.platnosci`, `lejek`, `
 | a | moduły kont i sesji, punkt wejścia ASGI i CLI | w pakiecie |
 | b | OIDC, SSO, SAML, wylogowanie zaplecza | w pakiecie |
 | c | drugi składnik, zgody, dziennik bezpieczeństwa, limity prób, captcha | w pakiecie |
-| d | eksport danych, zdarzenia konta dla aplikacji, poczta systemowa kont | w `nexus_home` |
+| d | eksport danych, zdarzenia konta dla aplikacji, poczta systemowa kont | w pakiecie |
 | e | własna baza `nexus_accounts`, rewizja początkowa Alembic, przeniesienie danych | wspólna baza `nexus_home`; `schemat --stan` czyta rewizję Nexus Home |
 
 Do porcji e pakiet korzysta z `nexus_home.config`, `nexus_home.db`, `nexus_home.models` i `nexus_home.migrations` (wspólna konfiguracja `NEXUS_HOME_*` i baza).
@@ -40,6 +40,14 @@ Do porcji e pakiet korzysta z `nexus_home.config`, `nexus_home.db`, `nexus_home.
 | `login_events.py` | zdarzenia logowania i drugiego składnika zapisywane w dzienniku bezpieczeństwa (dawniej `nexus_home/zdarzenia_logowania.py`) | zespół (git) | tak |
 | `security_log.py` | zapis i odczyt dziennika bezpieczeństwa konta (180 dni) (dawniej `nexus_home/dziennik_bezpieczenstwa.py`) | zespół (git) | tak |
 | `two_factor/` | drugi składnik logowania: aplikacja uwierzytelniająca, kody zapasowe, klucze dostępu (dawniej `nexus_home/dwuetapowe/`; opis w `two_factor/README.md`) | zespół (git) | tak |
+| `account_apps.py` | wykaz aplikacji platformy i ich stan w panelu konta (dawniej `nexus_home/aplikacje_konta.py`) | zespół (git) | tak |
+| `account_migration.py` | przeniesienie kont z bazy Nexusa do bazy Nexus Home (dawniej `nexus_home/przeniesienie_kont.py`) | zespół (git) | tak |
+| `app_events.py` | kolejka zdarzeń konta do Nexusa, Sync i Mail z ponowieniami (dawniej `nexus_home/zdarzenia_aplikacji.py`) | zespół (git) | tak |
+| `data_export.py` | eksport danych konta w JSON (RODO art. 20) (dawniej `nexus_home/eksport_danych.py`) | zespół (git) | tak |
+| `mail/` | poczta systemowa kont: kolejka, szablony, wysyłka SMTP (dawniej `nexus_home/poczta/`; opis w `mail/README.md`) | zespół (git) | tak |
+| `mailboxes.py` | adres konta jako skrzynka Nexus Mail: nazwa, dostępność, rezerwacja, założenie konta ze skrzynką (dawniej `nexus_home/skrzynki_kont.py`) | zespół (git) | tak |
+| `starter_accounts.py` | konta startowe wydania z listy etapu (`nexus-home-cli konta-startowe`) (dawniej `nexus_home/konta_startowe.py`) | zespół (git) | tak |
+| `sync_deletion.py` | kolejka usunięć danych kont w serwerze Sync Nexus One (dawniej `nexus_home/sync_usuwanie.py`) | zespół (git) | tak |
 | `app.py` | aplikacja FastAPI programu kont: trasy kont, sesji, drugiego składnika, OIDC, SSO, SAML; pętle poczty systemowej, usunięć Sync, wylogowania zaplecza i zdarzeń konta | zespół (git) | tak |
 | `backchannel_logout.py` | wylogowanie jednokrotne wywołaniem zwrotnym klientów OIDC (dawniej `nexus_home/wylogowanie_zaplecza.py`) | zespół (git) | tak |
 | `browser_sessions.py` | lista i zakończenie sesji konta w przeglądarkach (dawniej `nexus_home/sesje_przegladarki.py`) | zespół (git) | tak |

@@ -1,4 +1,4 @@
-"""Kolejka zdarzeń konta Home do aplikacji platformy (``nexus_home.zdarzenia_aplikacji``).
+"""Kolejka zdarzeń konta Home do aplikacji platformy (``nexus_accounts.app_events``).
 
 Umowa: ``umowy/konta/openapi.yaml``, webhook ``zdarzeniaKonta``. Wpis powstaje w tej samej transakcji co
 zdarzenie konta (usunięcie konta, koniec zachowania danych po braku opłaty), więc zdarzenie nie może się

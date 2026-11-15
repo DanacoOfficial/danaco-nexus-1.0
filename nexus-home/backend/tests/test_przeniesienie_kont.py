@@ -22,6 +22,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from nexus_accounts.account_migration import BladPrzeniesienia, przenies_konta
 from nexus_accounts.api.auth import hasher
 from nexus_home import cli
 from nexus_home import migrations as migracje
@@ -33,7 +34,6 @@ from nexus_home.models.oidc import OidcRefresh, OidcRodzina, OidcUrzadzenie
 from nexus_home.models.zgody import PortalZgoda
 from nexus_home.platnosci.kredyty import RuchKredytow, SaldoKredytow
 from nexus_home.platnosci.model import Subskrypcja
-from nexus_home.przeniesienie_kont import BladPrzeniesienia, przenies_konta
 from nexus_home.przeniesienie_planow import przenies_plany
 
 POSTGRES_URL = os.environ.get("NEXUS_HOME_TEST_POSTGRES_URL", "")
