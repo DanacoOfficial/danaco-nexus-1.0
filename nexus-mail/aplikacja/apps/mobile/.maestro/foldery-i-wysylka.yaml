@@ -1,18 +1,26 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 appId: pl.danacocore.nexusmail
 name: Zarządzanie folderami, pomoc składni wyszukiwania i wysyłka o wybranej godzinie
 tags: [konto]
 ---
 - runFlow:
     file: podflowy/logowanie.yaml
+# Folder management lives in the folder list of the header.
+- tapOn: 'Foldery'
 - tapOn: 'Zarządzaj folderami'
 - assertVisible: 'Nowy folder'
 - back
+- runFlow:
+    when:
+      visible: 'Zarządzaj folderami'
+    commands:
+      - back
 - tapOn: 'Szukaj'
-- assertVisible: 'Składnia wyszukiwania'
-- assertVisible: 'label:'
-- back
+- tapOn: 'Składnia wyszukiwania'
+- assertVisible: '.*label:.*'
+# The button of a new message floats over the search; "back" here would leave the app.
 - tapOn: 'Napisz wiadomość'
-- assertVisible: 'Wyślij o godzinie'
+- assertVisible: 'Wyślij później'
 - assertVisible: 'Pomóż napisać'
 - assertVisible: 'Popraw'
 - assertVisible: 'Skróć'

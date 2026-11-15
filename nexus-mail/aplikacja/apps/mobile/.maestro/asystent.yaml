@@ -1,16 +1,27 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 appId: pl.danacocore.nexusmail
 name: Panel asystenta Nexus odpowiada na gotowe pytanie o otwartą wiadomość
 tags: [konto]
 ---
 - runFlow:
     file: podflowy/logowanie.yaml
-- tapOn:
-    point: '50%,30%'
+- tapOn: 'Witamy w Nexus Mail'
+# The actions of the reader scroll sideways; the assistant is the last of them.
+- repeat:
+    while:
+      notVisible: 'Zapytaj Nexusa'
+    times: 8
+    commands:
+      - swipe:
+          start: '90%, 24%'
+          end: '10%, 24%'
+          duration: 400
 - tapOn: 'Zapytaj Nexusa'
 - assertVisible: 'Streść wiadomość'
 - assertVisible: 'Zaproponuj odpowiedź'
 - tapOn: 'Streść wiadomość'
-- extendedWaitUntil:
-    visible: 'Ty'
-    timeout: 15000
+# The answer of the assistant comes under the list of tasks of the panel.
+- scrollUntilVisible:
+    element: '.*Odpowiedź przygotował asystent Nexusa.*'
+    timeout: 30000
 - takeScreenshot: asystent

@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Registration from the app (decisions 33 and 34, ADR-0108): "Utwórz konto Nexus" opens the registration page of Nexus Home in
 # the system browser, Home makes the account (its address is also the mailbox), returns to the sign-in request and the app signs
 # in to the new account without a second login. Needs the development stack (tests/e2e/stack.sh up) and NEXUS_E2E_PASSWORD
@@ -7,19 +8,32 @@ name: Rejestracja konta Nexus z aplikacji kończy się skrzynką
 tags: [konto]
 ---
 - evalScript: ${output.nazwa = 'm' + Date.now().toString(36)}
+# A browser signed in at Nexus Home would return at once with that account.
+- clearState: com.android.chrome
 - launchApp:
     clearState: true
 - tapOn: 'Utwórz konto Nexus'
+- tapOn:
+    text: 'Używaj bez konta'
+    optional: true
 - extendedWaitUntil:
     visible: 'Załóż konto'
     timeout: 30000
 - tapOn: 'Nazwa adresu'
 - inputText: ${output.nazwa}
+# The keyboard covers the password field; without hiding it the password lands in the name.
+- hideKeyboard
 - tapOn: 'Hasło'
 - inputText: ${NEXUS_E2E_PASSWORD}
 - hideKeyboard
+- scrollUntilVisible:
+    element: '.*Akceptuję.*'
 - tapOn: '.*Akceptuję.*'
-- tapOn: 'Załóż konto'
+# The heading of the page has the text of the button; the button is the one under the consent.
+- tapOn:
+    text: 'Załóż konto'
+    below:
+      text: '.*Akceptuję regulamin.*'
 - extendedWaitUntil:
     visible: 'Napisz wiadomość'
     timeout: 90000

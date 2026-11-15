@@ -1,16 +1,20 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 appId: pl.danacocore.nexusmail
 name: Wyszukiwanie zawęża listę, a długie przytrzymanie zaznacza wiadomość
 tags: [konto]
 ---
 - runFlow:
     file: podflowy/logowanie.yaml
+# The search field opens from the button of the header.
+- tapOn: 'Szukaj'
 - tapOn: 'Szukaj w poczcie'
-- inputText: 'Maestro'
+- inputText: 'Witamy'
 - hideKeyboard
-- assertVisible: 'Szukaj w poczcie'
+- assertVisible: 'Witamy w Nexus Mail'
+# The filter goes on and off again: an earlier flow may have read the message.
 - tapOn: 'Tylko nieprzeczytane'
-- longPressOn:
-    point: '50%,30%'
+- tapOn: 'Tylko nieprzeczytane'
+- longPressOn: 'Witamy w Nexus Mail'
 - assertVisible: 'Zaznaczono 1 wiadomość'
 - tapOn: 'Odznacz wszystko'
 - assertNotVisible: 'Zaznaczono 1 wiadomość'

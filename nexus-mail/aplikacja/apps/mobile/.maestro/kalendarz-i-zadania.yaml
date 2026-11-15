@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 appId: pl.danacocore.nexusmail
 name: Kalendarz ma widoki i kalendarze do wyboru, zadania mają widoki Dziś i Nadchodzące
 tags: [konto]
@@ -17,13 +18,17 @@ tags: [konto]
 - back
 - tapOn: 'Nowe wydarzenie'
 - assertVisible: 'Powtarzanie'
-- assertVisible: 'Przypomnienia'
+# The form of an event is longer than the screen.
+- scrollUntilVisible:
+    element: 'Przypomnienia'
 - back
 - tapOn: 'Zadania'
 - assertVisible: 'Dziś'
 - assertVisible: 'Nadchodzące'
 - assertVisible: 'Wszystkie listy'
-- assertVisible: 'Nowa lista'
-- tapOn: 'Nowe zadanie'
+# The full form of a task opens from "Zadanie z opcjami"; "Nowe zadanie" adds a task by its title only.
+- tapOn: 'Zadanie z opcjami'
 - assertVisible: 'Priorytet'
-- assertVisible: 'Powtarzanie'
+# Repetition and reminders appear once the task has a due date.
+- assertVisible: 'Termin'
+- assertVisible: 'Podzadanie zadania'

@@ -1,6 +1,10 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 appId: pl.danacocore.nexusmail
 name: Bez połączenia aplikacja otwiera się na kopii z urządzenia i pokazuje komunikat
 tags: [konto]
+# The next flows need the network even when this one stops half-way.
+onFlowComplete:
+  - setAirplaneMode: disabled
 ---
 - runFlow:
     file: podflowy/logowanie.yaml

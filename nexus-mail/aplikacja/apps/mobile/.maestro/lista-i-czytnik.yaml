@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 appId: pl.danacocore.nexusmail
 name: Lista wiadomości otwiera czytnik z treścią i przyciskiem Zapytaj Nexusa
 tags: [konto]
@@ -9,8 +10,18 @@ tags: [konto]
     text: 'Foldery'
 - assertVisible: 'Wysłane'
 - tapOn: 'Odebrane'
-- tapOn:
-    point: '50%,30%'
+# The message of the test account (tests/e2e/native-account.mjs).
+- tapOn: 'Witamy w Nexus Mail'
+# The actions of the reader scroll sideways; the assistant is the last of them.
+- repeat:
+    while:
+      notVisible: 'Zapytaj Nexusa'
+    times: 8
+    commands:
+      - swipe:
+          start: '90%, 24%'
+          end: '10%, 24%'
+          duration: 400
 - assertVisible: 'Zapytaj Nexusa'
 - takeScreenshot: czytnik
 - back
