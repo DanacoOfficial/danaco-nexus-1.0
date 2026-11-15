@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Punkty dostawcy OIDC: odkrywanie, JWKS, authorize, token, userinfo, revoke, end-session.
 
 Logowanie w ``/oauth/authorize`` to istniejąca sesja konta Nexus Home; bez niej
@@ -141,12 +142,6 @@ async def konfiguracja(request: Request) -> Response:
                 "email_verified",
                 "name",
                 "locale",
-                "nexus_plan",
-                "nexus_active",
-                "nexus_uslugi",
-                "nexus_krotnosc_agenta",
-                "nexus_apps",
-                "nexus_grupa",
             ],
             "resource_indicators_supported": list(ZASOBY),
         },

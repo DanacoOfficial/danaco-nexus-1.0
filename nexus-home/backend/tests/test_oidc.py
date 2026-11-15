@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Dostawca OIDC Nexus Home: authorize z PKCE, token z rotacją, userinfo, revoke, end-session.
 
 Testy przeniesione z Nexusa razem z dostawcą; logowanie to sesja konta Nexus Home.
@@ -298,7 +299,7 @@ def test_tokeny_i_oswiadczenia_id_tokenu(client: TestClient) -> None:
     tozsamosc = _odczytaj(client, tokeny_wydane["id_token"], DESKTOP)
     assert tozsamosc["nonce"] == "jednorazowe-1" and tozsamosc["sub"] == identyfikator
     assert tozsamosc["name"] == "Klient" and tozsamosc["locale"] == "pl"
-    assert "nexus_plan" in tozsamosc and "nexus_active" in tozsamosc
+    assert not [nazwa for nazwa in tozsamosc if nazwa.startswith("nexus_")]
 
 
 def test_zasob_zaweza_odbiorce_i_zakres(client: TestClient) -> None:
@@ -547,40 +548,23 @@ def _oswiadczenia(client: TestClient) -> dict:
         "email_verified",
         "name",
         "locale",
-        "nexus_plan",
-        "nexus_active",
-        "nexus_uslugi",
-        "nexus_krotnosc_agenta",
-        "nexus_grupa",
     ):
         assert info.json().get(nazwa) == tozsamosc.get(nazwa), nazwa
+    assert not [nazwa for nazwa in (*info.json(), *tozsamosc) if nazwa.startswith("nexus_")]
     return info.json()
 
 
 @pytest.mark.parametrize(
-    ("plan", "status", "oczekiwany"),
-    [
-        ("premium", "aktywna", ("premium", True, ["agent"], 1)),
-        ("professional", "aktywna", ("professional", True, ["agent"], 5)),
-        ("ultra", "aktywna", ("ultra", True, ["agent"], 20)),
-        ("bez_limitu", "aktywna", ("bez_limitu", True, ["agent"], 20)),
-        ("professional", "zalegla", ("professional", True, ["agent"], 5)),
-        ("standard", "aktywna", (None, False, [], 0)),
-        ("free", "aktywna", (None, False, [], 0)),
-        ("professional", "anulowana", (None, False, [], 0)),
-        (None, "brak", (None, False, [], 0)),
-    ],
+    ("plan", "status"),
+    [("professional", "aktywna"), ("free", "aktywna"), ("professional", "anulowana"), (None, "brak")],
 )
-def test_oswiadczenia_planu(client: TestClient, settings: Settings, plan, status, oczekiwany) -> None:
-    """Asystent Nexus tylko w planach premium, professional i ultra; aplikacje w każdym planie."""
+def test_oswiadczenia_tylko_tozsamosci(client: TestClient, settings: Settings, plan, status) -> None:
+    """Token niezależnie od planu niesie tylko tożsamość; plan aplikacja czyta z ``/api/dostep``."""
     email = _konto(settings, plan, status, email_confirmed_at=utcnow())
     _zaloguj(client, email)
     dane = _oswiadczenia(client)
-    pola = ("nexus_plan", "nexus_active", "nexus_uslugi", "nexus_krotnosc_agenta")
-    assert tuple(dane[pole] for pole in pola) == oczekiwany
-    assert dane["nexus_apps"] == ["nexus", "nexus-one", "nexus-mail"]
+    assert set(dane) == {"sub", "email", "email_verified", "name", "locale"}
     assert dane["email"] == email and dane["email_verified"] is True and dane["name"] == "Klient"
-    assert dane["nexus_grupa"] is None
     uuid.UUID(dane["sub"])
 
 
@@ -668,24 +652,16 @@ def test_oswiadczenia_konta_bez_potwierdzonego_adresu(client: TestClient) -> Non
     _zaloguj(client, KLIENT)
     dane = _oswiadczenia(client)
     assert dane["email"] == KLIENT and dane["email_verified"] is False
-    assert (dane["nexus_plan"], dane["nexus_active"], dane["nexus_uslugi"]) == (None, False, [])
 
 
-async def test_plan_konta_nieistniejacego_i_nieaktywnego(settings: Settings) -> None:
-    from nexus_home.oidc.roszczenia import BRAK_USLUGI, plan_i_aktywnosc
+async def test_oswiadczenia_konta_nieistniejacego_tylko_sub(settings: Settings) -> None:
+    from nexus_home.oidc.roszczenia import roszczenia_konta
 
     database = Database(settings.database_url)
     await database.create_schema()
-    async with database.session() as session:
-        konto = PortalUser(email="zablokowany@example.com", password_hash="x", active=False)
-        session.add(konto)
-        await session.flush()
-        session.add(Subskrypcja(uzytkownik=str(konto.id), plan_kod="professional", status="aktywna"))
-    assert await plan_i_aktywnosc(database, konto.id) == BRAK_USLUGI
-    assert await plan_i_aktywnosc(database, uuid.uuid4()) == BRAK_USLUGI
-    async with database.session() as session:
-        (await session.get(PortalUser, konto.id)).active = True
-    assert (await plan_i_aktywnosc(database, konto.id)).plan == "professional"
+    nieznane = uuid.uuid4()
+    wynik = await roszczenia_konta(database, nieznane, {"openid", "email", "profile"})
+    assert wynik == {"sub": str(nieznane), "name": "", "locale": "pl"}
     await database.close()
 
 

@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus Home — Integracja aplikacji
 
 | | |
@@ -41,7 +42,9 @@
 ## 1. Co daje Home aplikacji
 
 Aplikacja bierze z Home tożsamość (`sub` — UUID konta), adres e-mail i nazwę, plan i usługi (`agent`),
-limity planu oraz księgę kredytów. Każde aktywne konto ma dostęp do wszystkich aplikacji platformy w
+limity planu oraz księgę kredytów. Tożsamość niesie token logowania (`id_token`, `userinfo`); plan,
+usługi, limity i dostęp aplikacja odczytuje wyłącznie z `/api/dostep` po `sub` (rozdz. 3), bo token
+ich nie zawiera (decyzja Danaco Official z 15.11.2026). Każde aktywne konto ma dostęp do wszystkich aplikacji platformy w
 każdym planie (umowa planów z 07.10.2026); plan wpływa na usługi i limity, nie na samo wejście. Aplikacje
 nie zakładają skrzynek ani kont: rejestracja z aplikacji prowadzi do formularza Home ([OIDC](oidc.md),
 rozdz. „Uwierzytelnienie: prompt, max_age, acr, amr”).
@@ -53,7 +56,7 @@ rozdz. „Uwierzytelnienie: prompt, max_age, acr, amr”).
 1. **Klient OIDC** w `oidc/klienci.py` (kod, nie baza) i, dla klienta bez adresów w kodzie, wpis
    `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu ([OIDC](oidc.md), rozdz. „Klienci i adresy powrotu”).
 2. **Nazwa aplikacji** w `APLIKACJE` (`nexus`, `nexus-one`, `nexus-mail`): tylko ona wchodzi do
-   `nexus_apps` i do pytań o dostęp.
+   pola `aplikacje` i do pytań o dostęp (`/api/dostep`).
 3. **Klucz aplikacji** dla jej serwera: `nexus-home-cli klucz-aplikacji <aplikacja>` drukuje klucz
    `nxa_…` raz; skrót SHA-256 wpisuje się do `NEXUS_HOME_KLUCZE_APLIKACJI` (`{"nexus": "<skrót>"}`), a
    klucz trafia do sekretów serwera aplikacji (plik 0600). Rotacja: nowy klucz, wpis skrótu,
@@ -82,7 +85,9 @@ przetwarzania danych z rejestru zgód — `{wersja_regulaminu, wersja_polityki, 
 nie ma (konto startowe, przeniesione z Nexusa, założone przed wprowadzeniem pola) albo jest nieznane. Odpowiedzi mają `Cache-Control: no-store`.
 Token z unieważnionej rodziny albo z konta zablokowanego daje 401.
 
-Pole `plan` to kod planu z asystentem albo `null`. Plan nadawany ręcznie `pro_goscinny` występuje w nim
+Pole `plan` to obowiązujący kod planu konta aktywnego (bez opłaconego planu `free`), `null` dla konta
+zablokowanego lub nieznanego; plan z asystentem rozpoznaje się po `nexus_active` i usłudze `agent` w
+`nexus_uslugi`. Plan nadawany ręcznie `pro_goscinny` występuje w nim
 jako `professional` ([ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md)), bo umowa `konta` nie zna
 osobnego kodu; aplikacja widzi limity i usługi planu Professional.
 
