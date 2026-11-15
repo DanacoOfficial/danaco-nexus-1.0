@@ -9,6 +9,27 @@
 # (Windows, Android, rozszerzenie, Nexus One) mają zapisany adres danaco-nexus.pl, a przekierowanie gubi
 # nagłówek Authorization i zmienia metodę POST; obrazy w wysłanych wiadomościach e-mail też nie mogą zniknąć.
 
+# Program kont (P1 krok 5; nexus-home/deploy/program-kont.md): trasy kont, sesji, drugiego składnika, OIDC, SSO
+# i SAML dla usługi danaco-nexus-accounts (argument: zaplecze 127.0.0.1:8922 albo staging 127.0.0.1:8923).
+# Fragment nie jest włączony: przy wdrożeniu programu kont wiersz „import danaco-nexus-accounts-trasy <adres>”
+# staje w bloku witryny przed „import danaco-nexus-home-zaplecze”. Plany, płatności, /api/dostep, rodziny,
+# organizacje i dane synchronizacji zostają w Nexus Home.
+(danaco-nexus-accounts-trasy) {
+	@konta_zaplecze {
+		path /api/konto /api/konto/* /oauth/* /saml/* /.well-known/openid-configuration /.well-known/jwks.json
+		not path /api/konto/platnosci/* /api/konto/administracja/* /api/konto/sync
+		not path /api/konto/organizacja /api/konto/organizacja/* /api/konto/rodzina /api/konto/rodzina/*
+	}
+	handle @konta_zaplecze {
+		request_body {
+			max_size 4MB
+		}
+		reverse_proxy {args[0]} {
+			import danaco-nexus-adres-klienta
+		}
+	}
+}
+
 danaco-nexus.pl {
 	import danaco-nexus-naglowki
 	# Ekrany za logowaniem, pobieranie i API poza indeksem; strona produktu indeksowana.

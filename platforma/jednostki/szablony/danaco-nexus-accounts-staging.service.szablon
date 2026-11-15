@@ -1,0 +1,60 @@
+[Unit]
+Description=Danaco Nexus Accounts — staging (127.0.0.1:@NEXUS_ACCOUNTS_PRZEDSIONEK_PORT@)
+Documentation=file://@NEXUS_ACCOUNTS_PRZEDSIONEK_KOD@/deploy/program-kont.md
+OnFailure=danaco-notify@%n.service
+After=network.target danaco-nexus-postgres.service
+Requires=danaco-nexus-postgres.service
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+User=@NEXUS_ACCOUNTS_UZYTKOWNIK@
+Group=@NEXUS_ACCOUNTS_GRUPA@
+UMask=0007
+# Kod i środowisko Pythona pochodzą z wydania (repozytorium/wydania, nexus-accounts.conf);
+# plik zmieniony w repozytorium nie trafia tu bez nowej wersji i promocji.
+WorkingDirectory=@NEXUS_ACCOUNTS_PRZEDSIONEK_KOD@
+EnvironmentFile=@NEXUS_ACCOUNTS_PRZEDSIONEK_SEKRETY@/nexus-accounts.env
+EnvironmentFile=@NEXUS_ACCOUNTS_PRZEDSIONEK_SEKRETY@/secrets.env
+Environment=PYTHONUNBUFFERED=1
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+Environment=NEXUS_HOME_KORZEN_SEKRETOW=/etc/danaco/secrets/danaco-nexus-1.0
+# Kilka procesów roboczych: blokady schematu i zapisy kont biorą się z PostgreSQL. Bez --proxy-headers,
+# bo adres klienta za Caddy liczy sama aplikacja (X-Forwarded-For tylko z pętli zwrotnej).
+ExecStart=@NEXUS_ACCOUNTS_PRZEDSIONEK_KOD@/.venv/bin/uvicorn --factory nexus_accounts.app:create_app --host 127.0.0.1 --port @NEXUS_ACCOUNTS_PRZEDSIONEK_PORT@ --workers @NEXUS_ACCOUNTS_PRZEDSIONEK_PROCESY@ --no-proxy-headers --timeout-keep-alive 75 --no-server-header
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# Utwardzenie jak w danaco-nexus-home; program kont nie uruchamia sandboxa bwrap terminala, więc
+# dochodzą zakrycia /proc, jąder i nazwy hosta oraz zakaz nowych przestrzeni nazw.
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectClock=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+# Konto danaco-nexus-auth nie dzieli pamięci z PostgreSQL (baza przez TCP), więc segmenty IPC są usuwane.
+RemoveIPC=true
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryHigh=512M
+MemoryMax=1G
+TasksMax=256
+# Zapis tylko w danych kont etapu (dzienniki w data/logs); konfiguracja z kluczami OIDC zostaje tylko
+# do odczytu — klucze zakłada i obraca deploy/nexus-accounts-cli.sh.
+ReadWritePaths=@NEXUS_ACCOUNTS_PRZEDSIONEK_DANE@
+
+[Install]
+WantedBy=danaco-nexus.target
