@@ -21,7 +21,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select, update
 
-from nexus_home import administracja_kont
+from nexus_accounts import admin as administracja_kont
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database

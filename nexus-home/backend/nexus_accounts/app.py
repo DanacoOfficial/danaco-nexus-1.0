@@ -1,0 +1,67 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+"""Aplikacja FastAPI programu kont: konto, sesje, drugi składnik, dostawca OIDC, SSO i SAML.
+
+Punkt wejścia ``uvicorn --factory nexus_accounts.app:create_app``. Bez tras planów, płatności, ``/api/dostep``
+i rodzin; bez pętli Stripe i przeglądu zachowania danych (to Nexus Home). Pętle kont: poczta systemowa,
+usunięcia w Sync, wylogowanie zaplecza, zdarzenia konta do aplikacji — współdzielą kolejki w bazie
+z procesami Nexus Home bez podwójnej wysyłki.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from nexus_accounts.api import account, sessions
+from nexus_home import sync_usuwanie, wylogowanie_zaplecza, zdarzenia_aplikacji
+from nexus_home.api import dwuetapowe, oidc, saml, sso
+from nexus_home.config import Settings, get_settings
+from nexus_home.db import Database
+from nexus_home.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
+from nexus_home.poczta import kolejka as kolejka_poczty
+
+ROUTERY = (account.router, dwuetapowe.router, sessions.router, sso.router, saml.router, oidc.router)
+
+
+def create_app(settings: Settings | None = None, dzienniki: bool = True) -> FastAPI:
+    settings = settings or get_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        if dzienniki:
+            configure_logging(settings.data_dir / "logs", "accounts")
+        maskuj_tokeny_w_dzienniku_dostepu()
+        database = Database(settings.database_url)
+        await database.wymagaj_aktualnego_schematu()
+        app.state.settings = settings
+        app.state.database = database
+        app.state.poczta_budzik = asyncio.Event()
+        zadania = [
+            asyncio.create_task(kolejka_poczty.petla(settings, database, app.state.poczta_budzik)),
+            asyncio.create_task(zdarzenia_aplikacji.petla(settings, database)),
+        ]
+        if settings.sync_url:
+            zadania.append(asyncio.create_task(sync_usuwanie.petla(settings, database)))
+        if settings.oidc_wylogowanie_zaplecza:
+            zadania.append(asyncio.create_task(wylogowanie_zaplecza.petla(settings, database)))
+        yield
+        for zadanie in zadania:
+            zadanie.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await zadanie
+        await database.close()
+
+    app = FastAPI(
+        title="Danaco Nexus Accounts",
+        lifespan=lifespan,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
+    for router in ROUTERY:
+        app.include_router(router)
+    return app

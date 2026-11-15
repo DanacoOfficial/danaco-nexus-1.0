@@ -9,7 +9,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from nexus_home import account_events, konta, saml
+from nexus_accounts import accounts as konta
+from nexus_home import account_events, saml
 from nexus_home.config import Settings
 from nexus_home.models.konta import PortalUser
 

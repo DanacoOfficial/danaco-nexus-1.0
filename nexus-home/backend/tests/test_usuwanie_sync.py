@@ -25,7 +25,8 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from sqlalchemy import func, select, update
 
-from nexus_home import cli, konta, sync_usuwanie
+from nexus_accounts import accounts as konta
+from nexus_home import cli, sync_usuwanie
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database, utcnow

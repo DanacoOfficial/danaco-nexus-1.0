@@ -16,7 +16,7 @@ from fastapi import Request
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home.api.auth import client_ip
+from nexus_accounts.api.auth import client_ip
 from nexus_home.db import Database, utcnow
 from nexus_home.models.dziennik_bezpieczenstwa import WpisDziennikaBezpieczenstwa
 from nexus_home.poczta.wiadomosci import urzadzenie as nazwa_urzadzenia

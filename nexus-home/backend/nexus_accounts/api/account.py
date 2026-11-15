@@ -2,7 +2,7 @@
 """Punkty konta: rejestracja, logowanie, wylogowanie, profil, hasło i jego odzyskiwanie, potwierdzenie adresu,
 usunięcie konta, stan sesji i urządzenia.
 
-Sesja konta (``nexus_home.konta``) jest tą samą sesją, którą ``/oauth/authorize`` uznaje
+Sesja konta (``nexus_accounts.accounts``) jest tą samą sesją, którą ``/oauth/authorize`` uznaje
 za zalogowanie przy logowaniu aplikacji.
 """
 
@@ -18,17 +18,17 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from nexus_accounts import accounts as konta
+from nexus_accounts.api.auth import ZA_DUZO_PROB, client_ip, grupa_adresu, klucz_konta, token_hash
 from nexus_home import (
     account_events,
     aplikacje_konta,
     captcha,
     dziennik_bezpieczenstwa,
     eksport_danych,
-    konta,
     skrzynki_kont,
     zgody,
 )
-from nexus_home.api.auth import ZA_DUZO_PROB, client_ip, grupa_adresu, klucz_konta, token_hash
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.dwuetapowe import uslugi as dwuetapowe

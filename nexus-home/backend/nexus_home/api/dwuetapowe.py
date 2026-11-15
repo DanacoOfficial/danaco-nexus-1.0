@@ -16,9 +16,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
-from nexus_home import konta, zdarzenia_logowania
-from nexus_home.api.auth import ZA_DUZO_PROB, client_ip, grupa_adresu, klucz_konta
-from nexus_home.api.konto import _baza, _blad, _obudz_poczte, _profil, _ustawienia
+from nexus_accounts import accounts as konta
+from nexus_accounts.api.account import _baza, _blad, _obudz_poczte, _profil, _ustawienia
+from nexus_accounts.api.auth import ZA_DUZO_PROB, client_ip, grupa_adresu, klucz_konta
+from nexus_home import zdarzenia_logowania
 from nexus_home.db import utcnow
 from nexus_home.dwuetapowe import uslugi, webauthn
 from nexus_home.limity_prob import z_zadania

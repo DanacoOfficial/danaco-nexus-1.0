@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home.api.auth import client_ip, grupa_adresu
+from nexus_accounts.api.auth import client_ip, grupa_adresu
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
 from nexus_home.models.konta import PortalUser

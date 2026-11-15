@@ -19,8 +19,8 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+from nexus_accounts import admin as administracja_kont
 from nexus_home import (
-    administracja_kont,
     konta_startowe,
     lejek,
     migrations,

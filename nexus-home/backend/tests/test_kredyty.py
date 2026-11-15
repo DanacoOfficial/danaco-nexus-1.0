@@ -14,8 +14,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from nexus_accounts.api.auth import hasher
 from nexus_home.api.app import create_app
-from nexus_home.api.auth import hasher
 from nexus_home.config import Settings
 from nexus_home.db import Base, Database
 from nexus_home.models.konta import PortalUser

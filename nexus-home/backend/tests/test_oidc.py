@@ -22,8 +22,8 @@ from fastapi import Depends
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
+from nexus_accounts.api.auth import hasher
 from nexus_home.api.app import create_app
-from nexus_home.api.auth import hasher
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
@@ -158,7 +158,7 @@ def _odczytaj(client: TestClient, token: str, odbiorca: str) -> dict:
 
 def test_auth_time_to_chwila_logowania_tej_sesji(client: TestClient, settings: Settings) -> None:
     """auth_time mówi, kiedy zalogowano przeglądarkę, z której przyszło żądanie — nie inne urządzenie."""
-    from nexus_home.api.auth import token_hash
+    from nexus_accounts.api.auth import token_hash
     from nexus_home.models.konta import PortalSession
 
     _zaloguj(client, KLIENT)

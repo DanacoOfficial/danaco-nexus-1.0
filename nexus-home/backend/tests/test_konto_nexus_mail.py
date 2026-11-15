@@ -409,7 +409,7 @@ def test_przerwana_rezerwacja_wygasa_i_nie_blokuje_nazwy(settings: Settings) -> 
 def test_blad_zapisu_konta_po_zalozeniu_skrzynki_usuwa_skrzynke_i_zwalnia_rezerwacje(
     client: TestClient, settings: Settings, mail: AtrapaMail, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from nexus_home import konta as modul_konta
+    from nexus_accounts import accounts as modul_konta
     from nexus_home.models.rezerwacje_nazw import RezerwacjaNazwy
 
     async def awaria(*argumenty: Any, **opcje: Any) -> Any:

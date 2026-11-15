@@ -22,6 +22,7 @@ Zespół Nexus Home (programiści i agenci) oraz kontrola wydań Nexus Home.
 | `test_klienci_poczty.py` | Klienci Nexus Mail: adresy powrotu i wylogowania z konfiguracji etapu, zakres i odbiorca ``nexus-mail`` | zespół (git) | tak |
 | `test_klucze.py` | Klucze podpisu przeniesione z Nexusa: tokeny wydane przez Nexusa są ważne w Nexus Home | zespół (git) | tak |
 | `test_komunikaty_stripe.py` | Błędy Stripe w komunikatach dla klienta: bez treści wyjątku, klucza i komunikatów dla programisty | zespół (git) | tak |
+| `test_nexus_accounts.py` | Program kont `nexus_accounts`: trasy, brak planów i płatności w procesie, konto i sesja, `nexus-accounts-cli` | zespół (git) | tak |
 | `test_konto.py` | Konta Nexus Home: rejestracja, logowanie, profil, hasło, limity prób i sesje | zespół (git) | tak |
 | `test_konto_dane.py` | Konta: zgody przy rejestracji, plan w profilu, dane nabywcy, zmiana adresu e-mail, eksport danych, formularz kontaktowy i wykaz aplikacji | zespół (git) | tak |
 | `test_kredyty.py` | Kredyty konta: księga, przydział z planu, obciążenie za pracę i zatrzymanie pustego konta | zespół (git) | tak |

@@ -11,9 +11,9 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
+from nexus_accounts.accounts import wymagaj_konta
 from nexus_home import lejek
 from nexus_home.config import Settings
-from nexus_home.konta import wymagaj_konta
 from nexus_home.models.konta import PortalUser
 
 router = APIRouter(prefix="/api/konto/administracja", tags=["administracja"])

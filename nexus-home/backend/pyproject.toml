@@ -31,9 +31,10 @@ test = ["pytest>=9", "pytest-asyncio>=1.4", "pytest-xdist>=3.8", "aiosqlite>=0.2
 
 [project.scripts]
 nexus-home-cli = "nexus_home.cli:main"
+nexus-accounts-cli = "nexus_accounts.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["nexus_home*"]
+include = ["nexus_home*", "nexus_accounts*"]
 
 [tool.setuptools.package-data]
 nexus_home = ["dokumenty_wersje.json"]

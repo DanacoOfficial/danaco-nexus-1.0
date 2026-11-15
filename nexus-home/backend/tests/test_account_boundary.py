@@ -15,6 +15,8 @@ from pathlib import Path
 import pytest
 
 NEXUS_HOME = Path(__file__).resolve().parents[1] / "nexus_home"
+# Program kont (P1 krok 4): moduły przeniesione z nexus_home, sprawdzane tą samą listą zakazów.
+NEXUS_ACCOUNTS = "../nexus_accounts"
 ZAKAZANE = (
     "nexus_home.platnosci",
     "nexus_home.lejek",
@@ -30,13 +32,11 @@ MODULY_KONT = (
     "captcha.py",
     "dziennik_bezpieczenstwa.py",
     "eksport_danych.py",
-    "konta.py",
+    NEXUS_ACCOUNTS,
     "konta_startowe.py",
-    "administracja_kont.py",
     "limity_prob.py",
     "przeniesienie_kont.py",
     "saml.py",
-    "sesje_przegladarki.py",
     "skrzynki_kont.py",
     "sso.py",
     "sync_usuwanie.py",
@@ -47,8 +47,6 @@ MODULY_KONT = (
     "dwuetapowe",
     "oidc",
     "poczta",
-    "api/auth.py",
-    "api/konto.py",
     "api/oidc.py",
     "api/sso.py",
     "api/saml.py",
@@ -78,8 +76,7 @@ ZAKAZANE_PLATNOSCIOM = (
     "nexus_home.models.sso",
     "nexus_home.models.zgody",
     "nexus_home.models.zdarzenia_aplikacji",
-    "nexus_home.konta",
-    "nexus_home.administracja_kont",
+    "nexus_accounts",
     "nexus_home.konta_startowe",
     "nexus_home.skrzynki_kont",
     "nexus_home.zdarzenia_aplikacji",
@@ -92,7 +89,7 @@ ZAKAZANE_PLATNOSCIOM = (
 
 
 def _pliki(wpis: str) -> list[Path]:
-    sciezka = NEXUS_HOME / wpis
+    sciezka = (NEXUS_HOME / wpis).resolve()
     return sorted(sciezka.rglob("*.py")) if sciezka.is_dir() else [sciezka]
 
 

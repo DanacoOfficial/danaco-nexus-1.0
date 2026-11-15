@@ -11,8 +11,9 @@ from datetime import timedelta
 from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import konta, skrzynki_kont
-from nexus_home.api.auth import client_ip
+from nexus_accounts import accounts as konta
+from nexus_accounts.api.auth import client_ip
+from nexus_home import skrzynki_kont
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
 from nexus_home.models.konta import PortalUser
