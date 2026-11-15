@@ -319,6 +319,13 @@ katalog "$DANE" "$KONTO" "$KONTO_GRUPA" 0750 bez-acl
 # Zmienne etapu bez sekretów. Wartości ze znakami specjalnymi w apostrofach: plik czyta systemd
 # (EnvironmentFile) i powłoka (deploy/nexus-home-cli.sh), a obie zdejmują apostrofy tak samo.
 ADRES_BAZY="postgresql+asyncpg://$ROLA@/$BAZA?host=$PG_GNIAZDO&port=$PG_PORT"
+# Back-channel logout klientów Nexus Mail (ADR-0040 Nexus Mail): płaszczyzna sterowania etapu na pętli
+# zwrotnej przyjmuje token wylogowania pod /v1/auth/backchannel-logout dla każdego klienta nexus-mail-*.
+KLIENCI_POCZTY=(nexus-mail-web nexus-mail-account-center nexus-mail-admin nexus-mail-desktop nexus-mail-mobile)
+WYLOGOWANIE_ZAPLECZA=""
+for klient in "${KLIENCI_POCZTY[@]}"; do
+  WYLOGOWANIE_ZAPLECZA="${WYLOGOWANIE_ZAPLECZA:+$WYLOGOWANIE_ZAPLECZA, }\"$klient\": \"$MAIL/v1/auth/backchannel-logout\""
+done
 WPISY=(
   "NEXUS_HOME_DATABASE_URL='$ADRES_BAZY'"
   "NEXUS_HOME_DATA_DIR=$DANE"
@@ -335,6 +342,7 @@ WPISY=(
   "NEXUS_HOME_POCZTA_DOMENA_KONT=$DOMENA_KONT"
   "NEXUS_HOME_MAIL_URL=$MAIL"
   "NEXUS_HOME_MAIL_SEKRET_PLIK=$PLIKI_ETAPU/secrets/nexus-mail-sekret-usluga"
+  "NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA='{$WYLOGOWANIE_ZAPLECZA}'"
 )
 naglowek_zmiennych() {
   cat <<NAGLOWEK
