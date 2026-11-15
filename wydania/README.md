@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Wydania aplikacji Nexus 1.0
 
 ## Cel
@@ -30,6 +31,8 @@ i `environments/staging/<aplikacja>/current`.
 | `nexus-home.conf` | ustawienia wydań aplikacji Nexus Home (instalacja etapów: `nexus-home/deploy/README.md` w tym repozytorium) | człowiek | tak |
 | `nexus-one.conf` | ustawienia wydań usług serwerowych Nexus One: obrazy Docker i stos compose wersji (instalacja etapów: `nexus-one/infrastruktura/deploy/stos/README.md` w tym repozytorium) | człowiek | tak |
 | `nexus-mail.conf` | ustawienia wydań Nexus Mail: obrazy Docker i stos Compose wersji (instalacja etapów: `nexus-mail/infrastruktura/deploy/stos/README.md` w tym repozytorium) | człowiek | tak |
+| `wydanie-nexus-1.0.sh` | fazy listy kroków wydania Nexus 1.0 dla sesji z prawami roota (rozdział „Lista kroków wydania Nexus 1.0”) | człowiek | tak |
+| `COFNIECIE-PO-MIGRACJI.md` | cofnięcie wersji po migracji schematu bazy (Nexus, Nexus Home, Nexus Mail, Nexus One) | człowiek | tak |
 | `testy/` | testy skryptów na aplikacji próbnej (pytest, `danaco-quality-check`) | człowiek | tak |
 
 ## Sprzątanie
@@ -140,3 +143,34 @@ haki pochodzą z drzewa budowy, przy promocji, cofnięciu, teście dymnym i sprz
 `WYDANIA_JEDNOSTKI_SYSTEMD`, `WYDANIA_CADDY_WITRYNY`, `WYDANIA_SERWER` (`ns341156`),
 `WYDANIA_KONFIGURACJA` (katalog konfiguracji), `DZIENNIKI_WYDAN`, `KONTROLA_LOCK`, `DYM_LIMIT_S` (60),
 `WYDANIA_E2E` (polecenie testów E2E zamiast `e2e.sh`, np. atrapa w testach).
+
+## Lista kroków wydania Nexus 1.0 (sesja z prawami roota)
+
+Kroki wykonuje Danaco Official (sesja z `sudo`) programem
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania/wydanie-nexus-1.0.sh`.
+Każda faza ma warunek przejścia (znacznik poprzedniej fazy w `/var/lib/danaco/wydanie-nexus-1.0/<faza>.ok`),
+dziennik `/var/log/danaco/wydanie-nexus-1.0/<data>-<faza>.log` i kod wyjścia 0 albo 1. `--sucho` wypisuje
+polecenia i wymagane znaczniki bez wykonania.
+
+| Nr | Faza | Wymaga | Działanie | Warunek przejścia | Powrót |
+|---|---|---|---|---|---|
+| 1 | `stan` | — | repozytorium główne i wewnętrzne na `main` bez zmian, `sync-wewnetrzne sprawdz`, commity przed `origin/main`, jednostki `danaco-nexus*` w stanie failed | repozytoria czyste | brak zmian |
+| 2 | `konfiguracja` | `stan` | gałąź `pw/p2-jedno-zrodlo` scalona do `main` repozytorium `/danaco-nexus/danaco-config` (scala Danaco Official), `danaco-server-config/tests/danaco-config-tests`, `renderuj.py --sprawdz`, `danaco-config-deploy --check`, `--deploy`, `--check`, `caddy validate --config /etc/caddy/Caddyfile`, `systemctl reload danaco-caddy` | dokumenty witryny 200, `update/healthz` 200, brak jednostek Nexusa w stanie failed | `git -C /danaco-nexus/danaco-config revert <scalenie>`, `danaco-config-deploy --deploy`, `systemctl reload danaco-caddy` |
+| 3 | `sekrety` | `konfiguracja` | obecność, prawa (bez dostępu dla innych) i konto plików w `/etc/danaco/secrets/danaco-nexus-1.0`; wartości nie są czytane | wszystkie pliki wymagane obecne | uzupełnienie plików przez skrypty `zapisz-*` elementów |
+| 4 | `wydanie nexus-accounts` | `sekrety` | `zbuduj.sh nexus-accounts --ref <origin/main>`, `wypchnij.sh nexus-accounts staging`, `wypchnij.sh nexus-accounts production` (wymaga `wydania/nexus-accounts.conf`) | test dymny i E2E stagingu, jednostki production nie są failed | `cofnij.sh nexus-accounts 1` |
+| 5 | `wydanie nexus-home` | `wydanie-nexus-accounts` | jak w kroku 4 dla Nexus Home | jak w kroku 4 | `cofnij.sh nexus-home 1` |
+| 6 | `wydanie nexus` | `wydanie-nexus-home` | jak w kroku 4 dla Nexusa | jak w kroku 4 | `cofnij.sh nexus 1` |
+| 7 | `poczta-host` | `wydanie-nexus` | plan hosta serwera poczty: `nexus/deploy/poczta/instaluj.sh`, `zastosuj.sh --sprawdz`, `zastosuj.sh --recovery --start` | `danaco-mail-server.service` aktywna, porty 25, 465, 587, 993 | plan hosta (`nexus/deploy/poczta/README.md`) |
+| 8 | `wydanie nexus-mail` | `wydanie-nexus`, `poczta-host` | jak w kroku 4 dla Nexus Mail; włączenie `danaco-nexus-mail@staging` i `@production` wynika z `enabled.tsv` repozytorium konfiguracji (krok 2) | jak w kroku 4 | `cofnij.sh nexus-mail 1` |
+| 9 | `wydanie nexus-one` | `wydanie-nexus-mail` | jak w kroku 4 dla usług serwerowych Nexus One | jak w kroku 4 | `cofnij.sh nexus-one 1` |
+| 10 | `dns-odkrywanie` | `poczta-host` | `platforma/domeny/ustaw-dns.py --etap odkrywanie --sprawdz`; zmiana tylko z `--wykonaj` | `--sprawdz` kod 0 po zmianie | rekordy poprzednie z `--sprawdz` |
+| 11 | `stripe-proba`, `stripe-wykonaj --potwierdzam <skrót>` | `wydanie-nexus-home` | `nexus-home-cli.sh produkcja subskrypcje-brutto` (lista i skrót sha256), wykonanie po przeglądzie, `platnosci kontrola` | skrót zgodny z listą, kontrola płatności kod 0 | `stripe-cofnij --wykonaj` |
+| 12 | `konta-startowe` | `wydanie-nexus-home`, `wydanie-nexus-mail` | `nexus-home-cli.sh produkcja konta-startowe` | pliki haseł 0600 | usunięcie kont w panelu Nexus Home |
+| 13 | `zamkniecie` | `wydanie-nexus-one`, `konfiguracja` | `danaco-config-deploy --check`, `renderuj.py --sprawdz`, brak jednostek Nexusa w stanie failed, zapis `/etc/danaco/platforma-zainstalowana` | wszystkie kontrole kod 0 | — |
+
+Wysyłka repozytorium głównego nie należy do skryptu: po przeglądzie `git log origin/main..main` wykonuje się
+`sudo danaco-git-push /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0 origin main`.
+Przeglądarka Nexus One (budowa Chromium, próby na urządzeniach) i strona pobierania nie należą do skryptu.
+Cofnięcie wersji po migracji schematu opisuje `wydania/COFNIECIE-PO-MIGRACJI.md`.
+
+Testy skryptu: `pytest -n 4 wydania/testy/test_wydanie_nexus.py` (tryb `--sucho` i odmowy bez znaczników).
