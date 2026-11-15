@@ -1,8 +1,10 @@
-/**
- * Links that arrive from outside become routes of the app: `mailto:` opens a new message with the fields of the
- * link; the compose link of the widget is a route already.
- */
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+import { MOBILE_IDENTITY } from '../config';
+
+/** Outside links as routes; the sign-in return stays with the browser session that awaits it. */
 export function redirectSystemPath({ path }: { path: string; initial: boolean }): string {
-  if (path.toLowerCase().startsWith('mailto:')) return `/compose?mailto=${encodeURIComponent(path)}`;
+  const lower = path.toLowerCase();
+  if (lower.startsWith('mailto:')) return `/compose?mailto=${encodeURIComponent(path)}`;
+  if (lower.startsWith(MOBILE_IDENTITY.redirectUri)) return '/';
   return path;
 }

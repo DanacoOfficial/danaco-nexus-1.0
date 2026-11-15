@@ -1,14 +1,11 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { expect, test } from '@playwright/test';
-import { createUser } from './accounts';
+import { createUser, signInToMail } from './accounts';
 
 /** A file attached in the composer travels with the message and can be downloaded by the recipient. */
 test('sends a message with an attachment and shows it in the reader', async ({ page }) => {
   const user = await createUser();
-  await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.login);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Zaloguj się' }).click();
-  await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
+  await signInToMail(page, user);
 
   const subject = `Umowa ${Date.now()}`;
   await page.getByRole('button', { name: 'Nowa wiadomość' }).click();

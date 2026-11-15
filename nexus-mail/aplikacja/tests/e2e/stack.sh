@@ -127,10 +127,10 @@ SQL
 
 database_url() {
   # The project PostgreSQL (15432) serves dedicated databases for this stack, owned by its role. A database left by an
-  # earlier run under another role holds only data of that run and is made anew.
+  # earlier run under another role, or one started without Home data (FRESH_DATABASES), is made anew.
   local name=$1 owner
   owner=$(psql_project "$POSTGRES_USER" -tAc "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = '$name'")
-  if [[ -n $owner && $owner != "$STACK_ROLE" ]]; then
+  if [[ -n $owner && ($owner != "$STACK_ROLE" || -n ${FRESH_DATABASES:-}) ]]; then
     psql_project "$POSTGRES_USER" -qc "DROP DATABASE $name WITH (FORCE)"
     owner=
   fi
@@ -208,6 +208,9 @@ register_owner() {
 up() {
   [[ -f $STACK_ENV ]] || fail "server stack is not running: $SERVER/scripts/dev-stack.sh up"
   HOME_KOD=${NEXUS_HOME_KOD:?NEXUS_HOME_KOD: the nexus-home checkout with the backend .venv}
+  # Mailboxes of the control plane carry the ids of the Stalwart that made them; without Home data (first start, after
+  # `down`, a new working tree) the databases start empty, so the ids of a new Stalwart do not collide with old rows.
+  [[ -d $RUN/home ]] || FRESH_DATABASES=1
   mkdir -p "$RUN/secrets" "$RUN/caddy" "$RUN/home"
   chmod 700 "$RUN/secrets"
   # shellcheck disable=SC1090

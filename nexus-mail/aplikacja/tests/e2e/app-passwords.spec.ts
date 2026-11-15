@@ -1,6 +1,7 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { connect } from 'node:tls';
 import { expect, test } from '@playwright/test';
-import { createUser } from './accounts';
+import { createUser, signInToMail } from './accounts';
 
 const IMAPS_PORT = Number(process.env['IMAPS_PORT'] ?? 12993);
 
@@ -36,22 +37,16 @@ function imapLogin(username: string, password: string): Promise<string> {
   });
 }
 
-/**
- * App passwords (Stalwart `x:AppPassword`) created in the webmail let a mail program without OpenID
- * Connect sign in over IMAP while the account's own sign-in goes through Nexus Accounts.
- */
+/** App passwords (Stalwart `x:AppPassword`) let a mail program without OpenID Connect sign in over IMAP. */
 test('an app password from the webmail signs in over IMAP and stops working when revoked', async ({
   page,
 }) => {
   const user = await createUser();
-  await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.login);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Zaloguj się' }).click();
-  await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
+  await signInToMail(page, user);
 
-  await page.getByRole('button', { name: 'Hasła aplikacji' }).click();
-  const panel = page.getByRole('dialog', { name: 'Hasła aplikacji' });
+  await page.getByRole('button', { name: 'Ustawienia', exact: true }).click();
+  await page.getByRole('button', { name: 'Hasła aplikacji', exact: true }).click();
+  const panel = page.getByRole('region', { name: 'Hasła aplikacji' });
   await panel.getByLabel('Nazwa programu, np. Thunderbird w pracy').fill('Klient testowy');
   await panel.getByRole('button', { name: 'Utwórz hasło' }).click();
   const secret = (await panel.getByTestId('app-password-secret').textContent()) ?? '';

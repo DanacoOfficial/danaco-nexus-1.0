@@ -1,11 +1,8 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { JmapMethodError, JmapNetworkError, JmapRequestError } from './errors.js';
 import { CAPABILITIES, type Id, type Session } from './types.js';
 
-/**
- * Supplies the Authorization header value for every request (`Bearer <access token>` for Nexus
- * Accounts tokens). `forceRefresh` is set after the server answered 401, so the provider can
- * refresh an access token that expired or was revoked.
- */
+/** Authorization header of every request; `forceRefresh` is set after a 401. */
 export type AuthorizationProvider = (forceRefresh: boolean) => Promise<string>;
 
 /** Bearer authorization from an access-token source. */
@@ -25,11 +22,7 @@ export interface JmapClientOptions {
   headers?: Record<string, string>;
   fetch?: typeof fetch;
   timeoutMs?: number;
-  /**
-   * Serve every session URL (API, upload, download, event source) from the origin of `sessionUrl`.
-   * For deployments reached through a different host than the one the server advertises, for example
-   * a loopback listener in development or a local proxy of the desktop app.
-   */
+  /** Serve every session URL from the origin of `sessionUrl` (loopback development, local proxies). */
   sameOrigin?: boolean;
   /** Path prefix put before every rebased session URL (the webmail intermediary lives under `/bff`). */
   sameOriginPrefix?: string;
@@ -123,15 +116,13 @@ export function expandTemplate(template: string, values: Record<string, string>)
   );
 }
 
-/**
- * JMAP client for Nexus Mail web, desktop and mobile apps: session discovery, batched method calls
- * with result references, blob upload and download URLs. It keeps no cache — synchronisation belongs
- * to `@nexus-mail/sync`.
- */
+/** JMAP client of the web, desktop and mobile apps, without a cache (synchronisation: `@nexus-mail/sync`). */
 export class JmapClient {
   private readonly fetchImpl: typeof fetch;
   private readonly timeoutMs: number;
   private session: Session | null = null;
+  private active = 0;
+  private readonly waiting: (() => void)[] = [];
 
   constructor(private readonly options: JmapClientOptions) {
     this.fetchImpl = options.fetch ?? ((input, init) => fetch(input, init));
@@ -219,15 +210,32 @@ export class JmapClient {
       .sort((a, b) => Number(b.personal) - Number(a.personal) || a.name.localeCompare(b.name));
   }
 
+  private async limited<T>(limit: number, task: () => Promise<T>): Promise<T> {
+    while (this.active >= Math.max(1, limit)) {
+      await new Promise<void>((resolve) => this.waiting.push(resolve));
+    }
+    this.active += 1;
+    try {
+      return await task();
+    } finally {
+      this.active -= 1;
+      this.waiting.shift()?.();
+    }
+  }
+
   async post(body: { using: string[]; methodCalls: Invocation[] }): Promise<ResponseBody> {
     const session = await this.connect();
-    const response = await this.authorizedFetch(session.apiUrl, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
+    // Beyond maxConcurrentRequests Stalwart answers 400.
+    const limit = session.capabilities[CAPABILITIES.core].maxConcurrentRequests;
+    const result = await this.limited(limit, async () => {
+      const response = await this.authorizedFetch(session.apiUrl, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) throw await JmapClient.failure(response);
+      return (await response.json()) as ResponseBody;
     });
-    if (!response.ok) throw await JmapClient.failure(response);
-    const result = (await response.json()) as ResponseBody;
     // A changed session state means capabilities or accounts changed; the next call reloads it.
     if (result.sessionState !== session.state) this.session = null;
     return result;

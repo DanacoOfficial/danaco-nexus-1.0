@@ -1,15 +1,15 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { randomBytes } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { createUser, signInAtHome } from './accounts';
+import { createUser, signInAtHome, signInToMail } from './accounts';
 
 const WEBMAIL = process.env['WEBMAIL_URL'] ?? '';
 const ADMIN = process.env['ADMIN_URL'] ?? '';
 
 /**
- * F16 closing scenario on the live stack, one person from start to finish: account registered at Nexus Home
- * (the address is the mailbox) → sign-in again in a new browser session → mail sent and received → a
- * server-side Sieve rule files mail → an invitation answered with RSVP → Nexus summarizes → the
- * platform owner works in the administration portal.
+ * F16 closing scenario on the live stack: account registered at Nexus Home → sign-in in a new browser session →
+ * mail sent and received → a Sieve rule files mail → an invitation answered with RSVP → Nexus summarizes → the
+ * platform administrator works in the administration portal.
  */
 test('closing scenario: from registration to the administration portal', async ({ browser }) => {
   test.setTimeout(420_000);
@@ -19,22 +19,21 @@ test('closing scenario: from registration to the administration portal', async (
   // 1. Registration at Nexus Home is done: the address of the account is its mailbox (decisions 33 and 34).
   // 2. A new browser session signs in to the webmail at Nexus Home and lands in the new mailbox.
   const mail = await (await browser.newContext()).newPage();
-  await mail.goto(WEBMAIL);
-  await signInAtHome(mail, user);
-  await expect(mail.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
+  await signInToMail(mail, user, WEBMAIL);
 
   // 3. A server-side rule (Sieve), then mail to oneself: one message stays, one is filed by the rule.
   const marker = `faktura-${randomBytes(3).toString('hex')}`;
-  await mail.getByRole('button', { name: 'Reguły wiadomości' }).click();
-  const rules = mail.getByRole('dialog', { name: 'Reguły wiadomości' });
+  await mail.getByRole('button', { name: 'Ustawienia', exact: true }).click();
+  await mail.getByRole('button', { name: 'Reguły wiadomości', exact: true }).click();
+  const rules = mail.getByRole('region', { name: 'Reguły wiadomości' });
   await rules.getByRole('button', { name: 'Dodaj regułę' }).click();
   await rules.getByLabel('Nazwa reguły').fill('Faktury');
   await rules.getByLabel('Pole').selectOption('subject');
   await rules.getByLabel('Wartość').fill(marker);
-  await rules.getByLabel('Foldery').selectOption({ label: 'Junk Mail' });
+  await rules.getByLabel('Przenieś do').selectOption({ label: 'Junk Mail' });
   await rules.getByRole('button', { name: 'Zapisz' }).click();
   await expect(rules.getByText('Zapisano.')).toBeVisible();
-  await rules.getByRole('button', { name: 'Zamknij' }).click();
+  await mail.getByRole('button', { name: 'Poczta', exact: true }).click();
 
   const send = async (subject: string, text: string) => {
     await mail.getByRole('button', { name: 'Nowa wiadomość' }).click();
@@ -42,7 +41,7 @@ test('closing scenario: from registration to the administration portal', async (
     await expect(dialog.getByRole('combobox').first()).toContainText(address);
     await dialog.getByLabel('Do', { exact: true }).fill(address);
     await dialog.getByLabel('Temat').fill(subject);
-    await dialog.getByLabel('Nowa wiadomość').fill(text);
+    await dialog.getByLabel('Treść wiadomości').fill(text);
     await dialog.getByRole('button', { name: 'Wyślij', exact: true }).click();
     await expect(mail.getByText('Wiadomość wysłana.')).toBeVisible();
   };
@@ -61,7 +60,8 @@ test('closing scenario: from registration to the administration portal', async (
 
   // 4. Nexus summarizes the received message (Nexus assistant double of the stack).
   await received.click();
-  await mail.getByRole('button', { name: 'Nexus', exact: true }).click();
+  await mail.getByRole('article').getByRole('button', { name: 'Więcej', exact: true }).click();
+  await mail.getByRole('menuitem', { name: 'Nexus', exact: true }).click();
   const panel = mail.getByRole('dialog', { name: 'Nexus' });
   await panel.getByRole('button', { name: 'Streść' }).click();
   await expect(panel.getByTestId('assistant-answer')).not.toBeEmpty({ timeout: 150_000 });
@@ -71,23 +71,21 @@ test('closing scenario: from registration to the administration portal', async (
   // 5. An invitation from a colleague reaches the calendar and is accepted (iTIP REPLY via JMAP).
   const colleague = await createUser();
   const colleaguePage = await (await browser.newContext()).newPage();
-  await colleaguePage.goto(WEBMAIL);
-  await signInAtHome(colleaguePage, colleague);
-  await expect(colleaguePage.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
-  // The agenda shows the current week, so the meeting is tomorrow.
+  await signInToMail(colleaguePage, colleague, WEBMAIL);
+  // The meeting is tomorrow; the calendar opens the agenda on that day (#/calendar/agenda/<day>).
   const tomorrow = new Date(Date.now() + 86_400_000);
   const day = `${String(tomorrow.getFullYear())}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
   const invited = await colleaguePage.evaluate(
     async ({ organizer, guest, day }) => {
       const headers = { 'x-requested-with': 'nexus', 'content-type': 'application/json' };
-      const session = (await (await fetch('/.well-known/jmap', { headers })).json()) as {
+      const session = (await (await fetch('/bff/jmap/session', { headers })).json()) as {
         apiUrl: string;
         primaryAccounts: Record<string, string>;
       };
       const accountId = session.primaryAccounts['urn:ietf:params:jmap:calendars'] ?? '';
       const call = async (methodCalls: unknown[]) =>
         (await (
-          await fetch(new URL(session.apiUrl).pathname, {
+          await fetch(`/bff${new URL(session.apiUrl).pathname}`, {
             method: 'POST',
             headers,
             body: JSON.stringify({
@@ -138,25 +136,28 @@ test('closing scenario: from registration to the administration portal', async (
     { organizer: colleague.email, guest: address, day },
   );
   expect(invited).toContain('"created"');
-  const agenda = mail.getByRole('dialog', { name: 'Kalendarz' });
-  const invitation = agenda.getByRole('listitem').filter({ hasText: 'Przegląd wdrożenia' });
+  const entry = mail.getByRole('button', { name: /Przegląd wdrożenia/ });
   await expect(async () => {
-    await mail.getByRole('button', { name: 'Kalendarz' }).click();
-    await expect(invitation.getByRole('button', { name: 'Przyjmij' })).toBeVisible({ timeout: 3000 });
+    await mail.goto(`${WEBMAIL}/#/calendar/agenda/${day}`);
+    await mail.reload();
+    await expect(entry).toBeVisible({ timeout: 5000 });
   }).toPass({ timeout: 60_000 });
-  await invitation.getByRole('button', { name: 'Przyjmij' }).click();
-  await expect(invitation.getByRole('button', { name: 'Przyjmij' })).toHaveCount(0);
+  await entry.click();
+  const invitation = mail.getByRole('dialog');
+  // The answer is sent and the window of the event closes.
+  await invitation.getByRole('button', { name: 'Przyjmuję', exact: true }).click();
+  await expect(invitation).toBeHidden();
   // The organizer's copy learns the answer (iTIP REPLY).
   await expect(async () => {
     const status = await colleaguePage.evaluate(async () => {
       const headers = { 'x-requested-with': 'nexus', 'content-type': 'application/json' };
-      const session = (await (await fetch('/.well-known/jmap', { headers })).json()) as {
+      const session = (await (await fetch('/bff/jmap/session', { headers })).json()) as {
         apiUrl: string;
         primaryAccounts: Record<string, string>;
       };
       const accountId = session.primaryAccounts['urn:ietf:params:jmap:calendars'] ?? '';
       const answer = (await (
-        await fetch(new URL(session.apiUrl).pathname, {
+        await fetch(`/bff${new URL(session.apiUrl).pathname}`, {
           method: 'POST',
           headers,
           body: JSON.stringify({
@@ -175,10 +176,6 @@ test('closing scenario: from registration to the administration portal', async (
     });
     expect(status).toBe('accepted');
   }).toPass({ timeout: 60_000 });
-  await agenda
-    .getByRole('button', { name: 'Zamknij' })
-    .click()
-    .catch(() => undefined);
 
   // 6. Administration: the platform owner founds an organization and adds a domain to it.
   const slug = `final-${randomBytes(3).toString('hex')}`;
@@ -195,5 +192,7 @@ test('closing scenario: from registration to the administration portal', async (
   await admin.getByRole('tab', { name: 'Domeny' }).click();
   await admin.getByLabel('Nazwa domeny').fill(`${slug}.example.com`);
   await admin.getByRole('button', { name: 'Dodaj domenę' }).click();
-  await expect(admin.getByText(`${slug}.example.com — oczekuje na DNS`)).toBeVisible();
+  await expect(admin.getByRole('listitem').filter({ hasText: `${slug}.example.com` }).first()).toContainText(
+    'oczekuje na DNS',
+  );
 });

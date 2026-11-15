@@ -1,14 +1,42 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 export type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
 
 /** Message that depends on a count; `other` is required, unused categories may be left out. */
 export type PluralMessage = Readonly<Partial<Record<PluralCategory, string>> & { other: string }>;
 
-const rules = new Map<string, Intl.PluralRules>();
+interface Rules {
+  select: (count: number) => PluralCategory;
+  categories: readonly PluralCategory[];
+}
 
-function pluralRules(locale: string): Intl.PluralRules {
+const rules = new Map<string, Rules>();
+
+/** CLDR rules of the two languages of the apps, for engines without Intl.PluralRules (Hermes on Android). */
+function fallbackRules(locale: string): Rules {
+  const language = locale.toLowerCase();
+  if (language.startsWith('pl'))
+    return {
+      categories: ['one', 'few', 'many', 'other'],
+      select: (count) => {
+        if (!Number.isInteger(count)) return 'other';
+        const ten = Math.abs(count) % 10;
+        const hundred = Math.abs(count) % 100;
+        if (count === 1) return 'one';
+        return ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14) ? 'few' : 'many';
+      },
+    };
+  if (language.startsWith('en')) return { categories: ['one', 'other'], select: (count) => (count === 1 ? 'one' : 'other') };
+  return { categories: ['other'], select: () => 'other' };
+}
+
+function pluralRules(locale: string): Rules {
   const cached = rules.get(locale);
   if (cached) return cached;
-  const created = new Intl.PluralRules(locale);
+  const Native = (Intl as Partial<typeof Intl>).PluralRules;
+  const native = Native ? new Native(locale) : null;
+  const created: Rules = native
+    ? { select: (count) => native.select(count), categories: native.resolvedOptions().pluralCategories }
+    : fallbackRules(locale);
   rules.set(locale, created);
   return created;
 }
@@ -19,7 +47,7 @@ export function pluralCategory(locale: string, count: number): PluralCategory {
 }
 
 export function requiredCategories(locale: string): readonly PluralCategory[] {
-  return pluralRules(locale).resolvedOptions().pluralCategories;
+  return pluralRules(locale).categories;
 }
 
 export function selectPlural(locale: string, message: PluralMessage, count: number): string {

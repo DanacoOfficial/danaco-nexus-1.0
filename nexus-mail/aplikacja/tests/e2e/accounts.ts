@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { randomBytes } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
 
@@ -6,7 +7,7 @@ export interface TestUser {
   id: string;
   /** Sign-in name at Nexus Home. */
   login: string;
-  /** Mailbox address when the user has one, else the sign-in name. */
+  /** Mailbox address (equal to `login`). */
   email: string;
   password: string;
   displayName: string;
@@ -18,12 +19,7 @@ function setting(name: string): string {
   return value;
 }
 
-/**
- * Creates a Nexus Home account through its public registration API (decisions 33 and 34). The address chosen
- * (`<name>@E2E_ACCOUNT_DOMAIN`) is the sign-in name and the mailbox: Home asks Mail to create the mailbox, so no
- * account is without one. The option `withMailbox` is kept for the specs that name the intent, but it has no
- * effect any more.
- */
+/** A Home account by public registration; the address is the sign-in name and the mailbox (`withMailbox` unused). */
 export async function createUser(
   _options: { withMailbox: boolean } = { withMailbox: true },
 ): Promise<TestUser> {
@@ -48,6 +44,14 @@ export async function signInAtHome(page: Page, user: TestUser): Promise<void> {
   await page.getByLabel('Adres e-mail').fill(user.login);
   await page.getByLabel('Hasło').fill(user.password);
   await page.getByRole('button', { name: 'Zaloguj się' }).click();
+}
+
+/** Webmail start page, Home sign-in, mailbox; `address` serves a page of another browser context. */
+export async function signInToMail(page: Page, user: TestUser, address = '/'): Promise<void> {
+  await page.goto(address);
+  await page.getByRole('link', { name: 'Zaloguj się kontem Nexus' }).click();
+  await signInAtHome(page, user);
+  await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible({ timeout: 30_000 });
 }
 
 function escape(value: string): string {

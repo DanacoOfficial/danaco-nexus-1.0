@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { existsSync } from 'node:fs';
 import type { ExpoConfig } from 'expo/config';
 
@@ -112,6 +113,7 @@ const config: ExpoConfig = {
     ],
     '@bacons/apple-targets',
     './plugins/android-release-signing.js',
+    './plugins/development-cleartext.js',
   ],
   experiments: { typedRoutes: true },
 };

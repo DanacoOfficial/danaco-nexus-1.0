@@ -37,13 +37,15 @@ describe('Signed-in mailbox of the desktop app', function () {
   });
 
   it('writes a message in a separate window', async () => {
+    const main = await browser.getWindowHandle();
     await $('button=Napisz wiadomość').click();
     await browser.waitUntil(async () => (await browser.getWindowHandles()).length === 2, { timeout: 15_000 });
-    const [main, compose] = await browser.getWindowHandles();
+    // WebKitWebDriver does not keep the order of opening in the list of windows.
+    const compose = (await browser.getWindowHandles()).find((handle) => handle !== main);
     await browser.switchToWindow(compose ?? '');
     await $('aria/Temat').waitForDisplayed({ timeout: 20_000 });
     await browser.closeWindow();
-    await browser.switchToWindow(main ?? '');
+    await browser.switchToWindow(main);
   });
 
   it('switches between the modules', async () => {

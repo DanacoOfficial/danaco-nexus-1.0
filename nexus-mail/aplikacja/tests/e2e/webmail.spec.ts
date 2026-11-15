@@ -1,5 +1,6 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { expect, type Page, test } from '@playwright/test';
-import { createUser, signInAtHome, type TestUser } from './accounts';
+import { createUser, signInToMail, type TestUser } from './accounts';
 
 let user: TestUser;
 
@@ -8,11 +9,9 @@ test.beforeAll(async () => {
 });
 
 async function signIn(page: Page): Promise<void> {
-  await page.goto('/');
-  // Not signed in: the BFF sends the browser to Nexus Home (authorization code + PKCE).
-  await signInAtHome(page, user);
+  // Not signed in: the start page leads to Nexus Home (authorization code + PKCE).
+  await signInToMail(page, user);
   await expect(page).toHaveURL(`${process.env['WEBMAIL_URL']}/`);
-  await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
 }
 
 async function compose(page: Page, subject: string, body: string): Promise<void> {
@@ -21,7 +20,7 @@ async function compose(page: Page, subject: string, body: string): Promise<void>
   await expect(dialog.getByRole('combobox').first()).toContainText(user.email);
   await dialog.getByLabel('Do', { exact: true }).fill(user.email);
   await dialog.getByLabel('Temat').fill(subject);
-  await dialog.getByLabel('Nowa wiadomość').fill(body);
+  await dialog.getByLabel('Treść wiadomości').fill(body);
   await dialog.getByRole('button', { name: 'Wyślij', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Wiadomość wysłana.' })).toBeVisible();
 }
@@ -73,8 +72,12 @@ test('undo returns a sent message to drafts before the server releases it', asyn
 test('signs out and ends the session', async ({ page }) => {
   await signIn(page);
   await page.getByRole('button', { name: 'Wyloguj' }).click();
-  // The webmail ends its session and Nexus Home's; signing in again needs the password.
-  await expect(page).toHaveURL(/\/zaloguj/);
+  // The webmail ends its session and Nexus Home's: back on the start page, signing in again needs the password.
+  const again = page.getByRole('link', { name: 'Zaloguj się kontem Nexus' });
+  await expect(again).toBeVisible();
   const me = await page.request.get('/api/me');
   expect(me.status()).toBe(401);
+  await again.click();
+  await expect(page).toHaveURL(/\/zaloguj/);
+  await expect(page.getByLabel('Hasło')).toBeVisible();
 });

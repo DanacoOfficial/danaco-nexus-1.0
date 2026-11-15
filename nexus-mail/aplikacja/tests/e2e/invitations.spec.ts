@@ -1,18 +1,15 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { expect, test, type Page } from '@playwright/test';
-import { createUser, type TestUser } from './accounts';
+import { createUser, signInToMail, type TestUser } from './accounts';
 
 async function signIn(page: Page, user: TestUser) {
-  await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.login);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Zaloguj się' }).click();
-  await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
+  await signInToMail(page, user);
 }
 
 function jmap(page: Page, methodCalls: unknown[]) {
   return page.evaluate(async (methodCalls) => {
     const headers = { 'x-requested-with': 'nexus', 'content-type': 'application/json' };
-    const session = (await (await fetch('/.well-known/jmap', { headers })).json()) as {
+    const session = (await (await fetch('/bff/jmap/session', { headers })).json()) as {
       apiUrl: string;
       primaryAccounts: Record<string, string>;
     };
@@ -22,7 +19,7 @@ function jmap(page: Page, methodCalls: unknown[]) {
       methodCalls,
     }).replaceAll('ACCOUNT', accountId);
     return (await (
-      await fetch(new URL(session.apiUrl).pathname, { method: 'POST', headers, body })
+      await fetch(`/bff${new URL(session.apiUrl).pathname}`, { method: 'POST', headers, body })
     ).json()) as unknown;
   }, methodCalls);
 }
@@ -30,6 +27,9 @@ function jmap(page: Page, methodCalls: unknown[]) {
 /** An event with a guest on the same server reaches the guest's calendar and event notifications. */
 test('invites a guest to an event through the server', async ({ browser }) => {
   test.setTimeout(180_000);
+  // The server schedules only meetings still to come, so the meeting is tomorrow.
+  const tomorrow = new Date(Date.now() + 86_400_000);
+  const day = `${String(tomorrow.getFullYear())}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
   const organizer = await createUser();
   const guest = await createUser();
   const guestPage = await (await browser.newContext()).newPage();
@@ -51,7 +51,7 @@ test('invites a guest to an event through the server', async ({ browser }) => {
           e: {
             calendarIds: { [calendars.methodResponses[0]![1].list[0]!.id]: true },
             title: 'Spotkanie projektowe',
-            start: '2026-10-12T10:00:00',
+            start: `${day}T10:00:00`,
             timeZone: 'Europe/Warsaw',
             duration: 'PT1H',
             organizerCalendarAddress: `mailto:${organizer.email}`,
