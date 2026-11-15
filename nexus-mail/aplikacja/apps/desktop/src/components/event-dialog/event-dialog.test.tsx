@@ -1,11 +1,31 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 // @vitest-environment jsdom
 import type { ContactsController, EventDraftDefaults } from '@nexus-mail/client-core';
 import type { Calendar, CalendarEvent, EventInput, PrincipalsApi } from '@nexus-mail/jmap-client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { button, check, cleanup, click, control, enter, has, hasButton, render, settle, t } from '../../test-support/dom.js';
+import {
+  button,
+  check,
+  cleanup,
+  click,
+  control,
+  enter,
+  has,
+  hasButton,
+  render,
+  settle,
+  t,
+} from '../../test-support/dom.js';
 import { EventDialog, type EventDialogProps } from './event-dialog.js';
+import { accessibilityViolations } from '../../../../../tests/setup/accessibility.js';
 
-const DEFAULTS: EventDraftDefaults = { calendarId: 'c1', timeZone: 'Europe/Warsaw', start: '2026-11-09T10:00:00', minutes: 60, reminder: null };
+const DEFAULTS: EventDraftDefaults = {
+  calendarId: 'c1',
+  timeZone: 'Europe/Warsaw',
+  start: '2026-11-09T10:00:00',
+  minutes: 60,
+  reminder: null,
+};
 const calendars = [
   { id: 'c1', name: 'Praca' },
   { id: 'c2', name: 'Dom' },
@@ -46,7 +66,10 @@ function props(over: Partial<EventDialogProps> = {}) {
   return { value, handlers };
 }
 
-const app = { identities: [{ name: 'Anna Nowak', email: 'anna@example.pl' }] as never, ownAddress: 'anna@example.pl' };
+const app = {
+  identities: [{ name: 'Anna Nowak', email: 'anna@example.pl' }] as never,
+  ownAddress: 'anna@example.pl',
+};
 const show = (value: EventDialogProps) => render(<EventDialog {...value} />, app);
 
 beforeEach(() => {
@@ -58,12 +81,22 @@ afterEach(async () => {
 });
 
 describe('new event', () => {
+  it('has no axe violations (WCAG 2.2 AA) when new and when editing an event', async () => {
+    await show(props().value);
+    expect(await accessibilityViolations(document.body)).toEqual([]);
+    await cleanup();
+    await show(props({ event: event() }).value);
+    expect(await accessibilityViolations(document.body)).toEqual([]);
+  }, 30_000);
+
   it('has the title of a new event, offers the calendars and asks for a title before saving', async () => {
     const { value, handlers } = props();
     await show(value);
     expect(has(t('calendar.newEvent'))).toBe(true);
     expect(hasButton(t('calendar.deleteEvent'))).toBe(false);
-    expect([...(control(t('calendar.calendar')) as HTMLSelectElement).options].map((option) => option.text)).toEqual(['Praca', 'Dom']);
+    expect(
+      [...(control(t('calendar.calendar')) as HTMLSelectElement).options].map((option) => option.text),
+    ).toEqual(['Praca', 'Dom']);
     await click(button(t('actions.save')));
     expect(document.querySelector('[role="alert"]')?.textContent).toBe(t('calendar.titleRequired'));
     expect(handlers.onSave).not.toHaveBeenCalled();
@@ -119,7 +152,8 @@ describe('new event', () => {
     const { value } = props();
     await show(value);
     await check(control(t('calendar.allDay')) as HTMLInputElement, true);
-    for (const label of ['calendar.startTime', 'calendar.endTime', 'calendar.timeZone'] as const) expect(has(t(label))).toBe(false);
+    for (const label of ['calendar.startTime', 'calendar.endTime', 'calendar.timeZone'] as const)
+      expect(has(t(label))).toBe(false);
   });
 
   it('says saving failed and lets the person try again', async () => {
@@ -158,7 +192,9 @@ describe('new event', () => {
   });
 
   it('refuses a series that ends before it starts', async () => {
-    const { value } = props({ event: event({ recurrenceRule: { frequency: 'daily', until: '2026-11-01T23:59:59' } }) });
+    const { value } = props({
+      event: event({ recurrenceRule: { frequency: 'daily', until: '2026-11-01T23:59:59' } }),
+    });
     await show(value);
     await click(button(t('actions.save')));
     expect(document.querySelector('[role="alert"]')?.textContent).toBe(t('calendar.untilBeforeStart'));
@@ -184,7 +220,12 @@ describe('existing event', () => {
 
   it('asks which occurrences of a series a change applies to', async () => {
     const stored = event({ recurrenceRule: { frequency: 'daily' } });
-    const occurrence = { recurrenceId: '2026-11-10T10:00:00', localStart: '2026-11-10T10:00:00', localEnd: '2026-11-10T11:00:00', event: stored };
+    const occurrence = {
+      recurrenceId: '2026-11-10T10:00:00',
+      localStart: '2026-11-10T10:00:00',
+      localEnd: '2026-11-10T11:00:00',
+      event: stored,
+    };
     const { value, handlers } = props({ event: stored, occurrence: occurrence as never });
     await show(value);
     const scope = control(t('calendar.scope')) as HTMLSelectElement;
@@ -210,7 +251,14 @@ describe('existing event', () => {
 
   it('answers an invitation with a comment', async () => {
     const invited = event({
-      participants: { p1: { '@type': 'Participant', calendarAddress: 'mailto:anna@example.pl', roles: { attendee: true }, participationStatus: 'needs-action' } },
+      participants: {
+        p1: {
+          '@type': 'Participant',
+          calendarAddress: 'mailto:anna@example.pl',
+          roles: { attendee: true },
+          participationStatus: 'needs-action',
+        },
+      },
     });
     const { value, handlers } = props({ event: invited });
     await show(value);
@@ -241,7 +289,9 @@ describe('existing event', () => {
 
 describe('guests', () => {
   const people = (found: { name: string; email: string }[] | Error) => ({
-    suggest: vi.fn((_text: string, _limit: number) => (found instanceof Error ? Promise.reject(found) : Promise.resolve(found))),
+    suggest: vi.fn((_text: string, _limit: number) =>
+      found instanceof Error ? Promise.reject(found) : Promise.resolve(found),
+    ),
   });
 
   it('adds a guest by a valid address and removes them again', async () => {
@@ -269,7 +319,10 @@ describe('guests', () => {
   });
 
   it('suggests people from the address book after two characters and adds the chosen one', async () => {
-    const book = people([{ name: 'Ola Kowalska', email: 'ola@example.pl' }, { name: '', email: 'ewa@example.pl' }]);
+    const book = people([
+      { name: 'Ola Kowalska', email: 'ola@example.pl' },
+      { name: '', email: 'ewa@example.pl' },
+    ]);
     const { value } = props({ people: book as unknown as ContactsController });
     await show(value);
     await enter(control(t('calendar.guestAddress')), 'o');
@@ -317,7 +370,9 @@ describe('guests', () => {
   it('finds a time at which everybody is free, and puts the chosen one into the form', async () => {
     const principals = {
       resources: vi.fn(),
-      byEmail: vi.fn((address: string) => Promise.resolve(address === 'ola@example.pl' ? { id: 'p1' } : null)),
+      byEmail: vi.fn((address: string) =>
+        Promise.resolve(address === 'ola@example.pl' ? { id: 'p1' } : null),
+      ),
       availability: vi.fn(() => Promise.resolve([])),
     };
     const { value } = props({ principals: principals as unknown as PrincipalsApi });
@@ -331,7 +386,9 @@ describe('guests', () => {
     await settle();
     expect(principals.byEmail).toHaveBeenCalledTimes(2);
     expect(principals.availability).toHaveBeenCalledWith('p1', expect.any(String), expect.any(String));
-    expect(document.querySelector('[role="status"]')?.textContent).toContain(t('calendar.unknownBusy', { names: 'ewa@example.pl' }));
+    expect(document.querySelector('[role="status"]')?.textContent).toContain(
+      t('calendar.unknownBusy', { names: 'ewa@example.pl' }),
+    );
     const slots = [...document.querySelectorAll<HTMLButtonElement>('[role="status"] button')];
     expect(slots.length).toBeGreaterThan(0);
     await click(slots[1]!);
@@ -344,7 +401,9 @@ describe('guests', () => {
       resources: vi.fn(),
       byEmail: vi.fn(() => Promise.resolve({ id: 'p1' })),
       availability: vi.fn(() =>
-        Promise.resolve([{ start: '2026-11-09T00:00:00Z', end: '2026-12-31T23:59:59Z', status: 'confirmed' }]),
+        Promise.resolve([
+          { start: '2026-11-09T00:00:00Z', end: '2026-12-31T23:59:59Z', status: 'confirmed' },
+        ]),
       ),
     };
     const { value } = props({ principals: principals as unknown as PrincipalsApi });
@@ -367,7 +426,10 @@ describe('guests', () => {
       byEmail: vi.fn(() => Promise.resolve(null)),
       availability: vi.fn(() => Promise.resolve([])),
     };
-    const { value } = props({ event: event({ timeZone: null }), principals: principals as unknown as PrincipalsApi });
+    const { value } = props({
+      event: event({ timeZone: null }),
+      principals: principals as unknown as PrincipalsApi,
+    });
     await show(value);
     expect((control(t('calendar.timeZone')) as HTMLSelectElement).value).toBe('Europe/Warsaw');
     await enter(control(t('calendar.end')), '');
@@ -388,7 +450,9 @@ describe('guests', () => {
     await click(button(t('calendar.addGuest')));
     await click(button(t('calendar.findTime')));
     await settle();
-    expect(document.querySelector('[role="status"]')?.textContent).toContain(t('calendar.unknownBusy', { names: 'ola@example.pl' }));
+    expect(document.querySelector('[role="status"]')?.textContent).toContain(
+      t('calendar.unknownBusy', { names: 'ola@example.pl' }),
+    );
   });
 });
 

@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -5,6 +6,7 @@ import { AdminError } from '../client/admin-client';
 import { messages } from '../i18n/messages';
 import { fakeClient, ORG } from '../test-support/fake-client';
 import { AdminApp } from './admin-app';
+import { accessibilityViolations } from '../../../../tests/setup/accessibility';
 
 const t = messages('pl');
 const HOME = 'https://home.example.com/konto';
@@ -20,6 +22,18 @@ function open(api = fakeClient(), locale: 'pl' | 'en' = 'pl') {
 }
 
 describe('AdminApp shell', () => {
+  it('has no axe violations (WCAG 2.2 AA) in any section', async () => {
+    open();
+    await screen.findByText(t.overviewDenied);
+    for (const tab of screen.getAllByRole('tab')) {
+      fireEvent.click(tab);
+      await waitFor(() => {
+        expect(tab.getAttribute('aria-selected')).toBe('true');
+      });
+      expect([tab.textContent, ...(await accessibilityViolations(document.body))]).toEqual([tab.textContent]);
+    }
+  }, 60_000);
+
   it('explains the lack of a role and a failed role lookup, and offers to try again', async () => {
     open(fakeClient({ me: vi.fn().mockResolvedValue([]) }));
     expect((await screen.findByRole('alert')).textContent).toBe(t.noAccess);
