@@ -45,23 +45,23 @@ class WynikMigracji:
         return self.przed != self.po
 
 
-def konfiguracja(url: str | None = None) -> Config:
-    """Konfiguracja Alembic bez pliku ``alembic.ini``: rewizje leżą w pakiecie."""
+def konfiguracja(url: str | None = None, katalog: Path = KATALOG) -> Config:
+    """Konfiguracja Alembic bez pliku ``alembic.ini``: rewizje leżą w pakiecie (Home albo programu kont)."""
     konf = Config()
-    konf.set_main_option("script_location", str(KATALOG))
-    konf.set_main_option("version_locations", str(KATALOG / "versions"))
+    konf.set_main_option("script_location", str(katalog))
+    konf.set_main_option("version_locations", str(katalog / "versions"))
     if url:
         konf.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
     return konf
 
 
-def katalog_rewizji() -> ScriptDirectory:
-    return ScriptDirectory.from_config(konfiguracja())
+def katalog_rewizji(katalog: Path = KATALOG) -> ScriptDirectory:
+    return ScriptDirectory.from_config(konfiguracja(katalog=katalog))
 
 
-def rewizja_docelowa() -> str:
+def rewizja_docelowa(katalog: Path = KATALOG) -> str:
     """Ostatnia rewizja kodu; wiele głów (rozgałęzienie historii) to błąd, nie wybór."""
-    glowa = katalog_rewizji().get_current_head()
+    glowa = katalog_rewizji(katalog).get_current_head()
     if glowa is None:
         raise RuntimeError("Kod nie zawiera żadnej rewizji migracji.")
     return glowa
@@ -77,13 +77,13 @@ async def rewizja_bazy(database: Database) -> str | None:
         return await polaczenie.run_sync(rewizja_polaczenia)
 
 
-def kod_obsluzy_rewizje(biezaca: str | None, docelowa: str) -> bool:
+def kod_obsluzy_rewizje(biezaca: str | None, docelowa: str, katalog: Path = KATALOG) -> bool:
     """Czy kod w rewizji ``docelowa`` pracuje na bazie w ``biezaca``; rewizja nieznana kodowi jest nowsza."""
     if biezaca is None:
         return False
     if biezaca == docelowa:
         return True
-    starsze = {rewizja.revision for rewizja in katalog_rewizji().walk_revisions("base", docelowa)}
+    starsze = {rewizja.revision for rewizja in katalog_rewizji(katalog).walk_revisions("base", docelowa)}
     return biezaca not in starsze
 
 
@@ -112,21 +112,23 @@ def _uruchom(polaczenie: Connection, konf: Config) -> WynikMigracji:
     return WynikMigracji(przed, rewizja_polaczenia(polaczenie))
 
 
-async def migruj(database: Database) -> WynikMigracji:
+async def migruj(
+    database: Database, katalog: Path = KATALOG, blokada: int = BLOKADA_MIGRACJI_ID, nazwa: str = "Nexus Home"
+) -> WynikMigracji:
     """Doprowadza bazę do ostatniej rewizji w jednej transakcji (PostgreSQL: pod blokadą doradczą)."""
-    konf = konfiguracja()
+    konf = konfiguracja(katalog=katalog)
     async with database.engine.begin() as polaczenie:
         if polaczenie.dialect.name == "postgresql":
-            await polaczenie.execute(text("SELECT pg_advisory_xact_lock(:id)"), {"id": BLOKADA_MIGRACJI_ID})
+            await polaczenie.execute(text("SELECT pg_advisory_xact_lock(:id)"), {"id": blokada})
         wynik = await polaczenie.run_sync(_uruchom, konf)
     if wynik.zmieniono:
-        logger.info("Migracja schematu Nexus Home: %s → %s", wynik.przed or "brak", wynik.po)
+        logger.info("Migracja schematu %s: %s → %s", nazwa, wynik.przed or "brak", wynik.po)
     return wynik
 
 
-def sql_migracji(url: str) -> str:
+def sql_migracji(url: str, katalog: Path = KATALOG) -> str:
     """Instrukcje SQL migracji od pustej bazy do ostatniej rewizji, bez łączenia się z bazą."""
-    konf = konfiguracja(url)
+    konf = konfiguracja(url, katalog)
     konf.output_buffer = io.StringIO()
     command.upgrade(konf, "head", sql=True)
     return konf.output_buffer.getvalue()

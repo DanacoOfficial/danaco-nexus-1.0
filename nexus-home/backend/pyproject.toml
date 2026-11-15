@@ -40,6 +40,7 @@ include = ["nexus_home*", "nexus_accounts*"]
 nexus_home = ["dokumenty_wersje.json"]
 # Szablon rewizji Alembic (nexus_home/migrations); rewizje to pakiet nexus_home.migrations.versions.
 "nexus_home.migrations" = ["script.py.mako"]
+"nexus_accounts.migrations" = ["script.py.mako"]
 "nexus_accounts.mail" = ["templates/*.html", "templates/*.txt", "templates/*.json"]
 
 [tool.ruff]
