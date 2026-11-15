@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Danaco Nexus 1.0 — Umowy między aplikacjami
 
 | | |
@@ -9,7 +10,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -70,7 +71,12 @@ Nexus Mail korzysta z umów `konta/` (klienci `nexus-mail-web`, `nexus-mail-acco
 
 ## 3. Plany i uprawnienia
 
-Plan konta podaje Nexus Home (umowa `konta/`, sekcja „Kto egzekwuje plan”); egzekwuje go aplikacja.
+Plan konta podaje Nexus Home (umowa `konta/`, sekcja „Kto egzekwuje plan”); egzekwuje go aplikacja. Plan,
+rozliczenie, limity i dostęp do aplikacji są przy identyfikatorze konta (`sub`) i aplikacje czytają je z
+`/api/dostep/*`; token logowania (`id_token`, `userinfo`) służy wyłącznie uwierzytelnieniu: `sub`, adres, nazwa
+(decyzja D3 planu wykonawczego, wdrażana w pakiecie P1). Konta klientów prowadzi program kont `nexus-accounts`
+(konto systemowe `danaco-nexus-auth`), wydzielany z Nexus Home w pakiecie P1; konto klienta pozostaje kontem
+Nexus Home.
 
 | Aplikacja | Egzekwowanie |
 |---|---|
@@ -132,7 +138,7 @@ konta są pomijane (skip) z podaniem powodu, a pozostałe umowy działają bez H
 
 ---
 
-*Koniec dokumentu. Umowy między aplikacjami — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Umowy między aplikacjami — Nawigacja, wersja 1.0, 2026-11-15.*
 
 ---
 *Danaco Nexus 1.0 — platforma aplikacji · v1.0 · status Deweloperski*
