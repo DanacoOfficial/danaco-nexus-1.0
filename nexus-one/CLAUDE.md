@@ -9,7 +9,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -51,7 +51,7 @@ Obszar: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexu
 
 | Katalog | Zawartość | Budowa i testy |
 |---|---|---|
-| `przegladarka/` | nakładka na Chromium: `patches/`, `overrides/`, `browser/` i `services/` (kod C++ i GN widoczny jako `//nexus`), `webui/`, `scripts/` | `scripts/sync.sh`, `scripts/apply-patches.sh`, `scripts/build.sh`, `scripts/package.sh`; WebUI: `pnpm -C webui test` |
+| `przegladarka/` | nakładka na Chromium: `patches/`, `overrides/`, `browser/` i `services/` (kod C++ i GN widoczny jako `//nexus`), `webui/`, `scripts/` | `scripts/sync.sh`, `scripts/apply-patches.sh`, `scripts/build.sh`, `scripts/package.sh`; WebUI: `pnpm -C webui test` (przeglądarki Playwright: `PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright`), `pnpm -C webui typecheck` |
 | `system-projektowy/` | tokeny W3C, Style Dictionary, Lit, React, zasoby marki | `pnpm build`, `pnpm test` |
 | `sync/` | NestJS: fasada OAuth/Gaia z wymianą tokenu Nexus Home, serwer Sync (konta prowadzi Nexus Home, [Konta wyłącznie w Nexus Home](docs/adr/0051-accounts-only-in-nexus-home.md)) | `pnpm test`, `pnpm test:int` |
 | `infrastruktura/` | `deploy/` (stos systemd i Compose, skrypty wydań), serwer aktualizacji, testy end-to-end | `deploy/stos/stack.sh`, `pnpm -C infrastruktura/update-server test` |
@@ -60,7 +60,8 @@ Pliki pamięci, `docs/research` i `docs/adr` w katalogu głównym są wspólne d
 
 Stan produktu, z którym ma się zgadzać każdy dokument i każda zmiana:
 
-- Chromium w wersji 156.0.8078.25 ([Przejście na Chromium 156.0.8078.25](docs/adr/0073-chromium-156.md)).
+- Chromium w wersji z `przegladarka/CHROMIUM_VERSION` (156.0.8078.25, [Przejście na Chromium 156.0.8078.25](docs/adr/0073-chromium-156.md)); przejście na bieżącą wersję stabilną przed budową jest w toku (decyzja Danaco Official z 15.11.2026, [Rejestr decyzji](DECISIONS.md), rozdz. 3).
+- Token logowania Nexus Home służy wyłącznie uwierzytelnieniu (`sub`, adres, nazwa); plan i limity Sync bierze z `GET /api/dostep/ja` ([Rejestr decyzji](DECISIONS.md), rozdz. 3).
 - Konto przeglądarki to konto Nexus Home z adresem `@nexus.mail.pl`; rejestracja odbywa się w Nexus Home ([Konto przeglądarki to konto Nexus Home z adresem @nexus.mail.pl](docs/adr/0072-browser-account-is-the-home-account.md)).
 - Wydania przechodzą przez lokalną kontrolę skryptów wydań, bez GitHub Actions i bez release-please ([Wydania przez lokalną kontrolę skryptów wydań, bez GitHub Actions](docs/adr/0074-releases-through-the-local-gate.md)).
 - Linux dostaje `.deb`, `.rpm` i `.tar.xz`; formatu AppImage nie ma ([Brak formatu AppImage](docs/adr/0052-no-appimage.md)).
@@ -112,13 +113,13 @@ Usługi serwerowe (konto/Gaia, Sync, aktualizacje) trafiają na staging i produc
 
 ## 7. Zasady pracy agentów
 
-- Prace w tym obszarze wykonuje się samodzielnie, bez podagentów i bez workflow.
-- Testów nie uruchamia się poza jednym przebiegiem na koniec zlecenia, o ile zlecenie go przewiduje; w pozostałych przypadkach wystarczają skrypty odczytu i kontrola składni.
+- Prace prowadzi się według planu wykonawczego `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/dokumentacja/plan-wykonawczy/README.md`: katalogi Chromium (`przegladarka/{CHROMIUM_VERSION,CHROMIUM_REVISION,BUILD.gn,patches,scripts,build,overrides}`) zmienia pakiet P6, pozostałe katalogi pakiet P7; zmiany wchodzą do `main` przez gałęzie `pw/…` i eksport `sync-wewnetrzne`.
+- Testy uruchamia się (decyzja Danaco Official z 15.11.2026), najwyżej 4 procesy równolegle; budowy Chromium (`ninja`, `autoninja`) i budowy wydań wykonuje się tylko na polecenie Danaco Official.
 - Kasowanie plików tylko przez kosz, push tylko własnych commitów i na polecenie, pliki tymczasowe w `$TMPDIR`, sekrety nigdy na ekran.
 
 ---
 
-*Koniec dokumentu. Zasady obszaru roboczego — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Zasady obszaru roboczego — Specyfikacja docelowa, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

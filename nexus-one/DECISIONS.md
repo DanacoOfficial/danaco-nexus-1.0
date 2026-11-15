@@ -9,7 +9,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -19,7 +19,7 @@
 | **Klasa dokumentu** | Nawigacja |
 | **Odbiorcy** | właściciel produktu · deweloper · architekt |
 | **Przeznaczenie** | Wykazuje decyzje architektoniczne i produktowe Nexus One zapisane w katalogu `docs/adr/`, z krótkim stanem każdej. |
-| **Zakres** | 74 decyzje z katalogu `docs/adr/`, ich stan i jednozdaniowe streszczenie |
+| **Zakres** | 74 decyzje z katalogu `docs/adr/`, ich stan i jednozdaniowe streszczenie; decyzje Danaco Official z 15.11.2026 dotyczące Nexus One, zapisane w planie wykonawczym Danaco Nexus 1.0 |
 | **Poza zakresem** | treść decyzji — dokumenty w katalogu `docs/adr/`; wymagania — [Wymagania produktu](docs/architecture/prd.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](docs/README.md) |
 | **Dokumenty powiązane** | [Decyzje (katalog)](docs/adr/README.md) · [Wymagania produktu](docs/architecture/prd.md) · [Stan weryfikacji](docs/validation/gates.md) |
@@ -32,6 +32,7 @@
 
 1. [Sposób czytania](#1-sposób-czytania)
 2. [Wykaz decyzji](#2-wykaz-decyzji)
+3. [Decyzje z planu wykonawczego Danaco Nexus 1.0](#3-decyzje-z-planu-wykonawczego-danaco-nexus-10)
 
 ---
 
@@ -123,7 +124,25 @@ z odsyłaczem). Stany: „Przyjęta” (obowiązuje), „Przyjęta w części”
 
 ---
 
-*Koniec dokumentu. Rejestr decyzji — Nawigacja, wersja 1.0, 2026-10-12.*
+## 3. Decyzje z planu wykonawczego Danaco Nexus 1.0
+
+Decyzje Danaco Official z 15.11.2026 obowiązują Nexus One bez osobnego dokumentu w `docs/adr/`. Źródło:
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/dokumentacja/plan-wykonawczy/README.md`
+(rozdz. 2).
+
+| Decyzja | Skutek dla Nexus One |
+|---|---|
+| Najpierw dokończenie kodu i architektury, bez wydań i budowy przeglądarki (D1); testy uruchamia się (D2) | zakaz testów i budów z 11.10.2026 nie obowiązuje; [Stan weryfikacji](docs/validation/gates.md) ma wyniki z 15.11.2026, a kod wymagający budowy stan „wymaga budowy” |
+| Token logowania służy wyłącznie uwierzytelnieniu (D3) | `id_token` i `userinfo` niosą tylko `sub`, adres i nazwę; plan i limity Sync bierze wyłącznie z `GET /api/dostep/ja` (`sync/apps/api/src/sync/home-token.verifier.ts`); uzupełnia [Konta wyłącznie w Nexus Home](docs/adr/0051-accounts-only-in-nexus-home.md) |
+| Konta klientów prowadzi program kont Nexus Home (D4, D5) | konto przeglądarki pozostaje kontem Nexus Home; wystawca tokenów jest konfigurowalny (`NEXUS_HOME_ISSUER`, `NEXUS_HOME_JWKS_URL`, `NEXUS_HOME_API_URL` w `sync/apps/api/src/config.ts`) |
+| Jednostki systemd i strony Caddy usług Nexus mają źródło w `platforma` repozytorium głównego (D7) | kopie jednostek w `infrastruktura/deploy/stos/` zastępuje odwołanie do szablonów platformy po ich scaleniu |
+| macOS po wersji 1.0 (D9) | bez zmian wobec [Platformy i formaty pierwszego wydania](docs/adr/0057-first-release-platforms.md) |
+| Przejście na bieżącą wersję stabilną Chromium przed budową, w planie tylko łatki i konfiguracja (D10) | pin i łatki zmienia pakiet Chromium planu; [Przejście na Chromium 156.0.8078.25](docs/adr/0073-chromium-156.md) opisuje stan do tej zmiany |
+| Klucze Androida wygenerowane, konto Google Play zakłada Danaco Official (D12) | [Blokady](BLOCKERS.md), wiersz „Android: konto Google Play, klucze i assetlinks” |
+
+---
+
+*Koniec dokumentu. Rejestr decyzji — Nawigacja, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

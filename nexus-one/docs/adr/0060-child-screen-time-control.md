@@ -9,7 +9,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -73,7 +73,7 @@ Wybrano opcję „Okno godzin przez filtr nawigacji”.
 | Filtr | `NexusAccessWindowThrottle` (łatka `090-profiles.patch`, hak `CreateThrottlesForNavigation`) poza oknem anuluje nawigację głównej ramki i pokazuje `chrome://access-blocked/?next=<ms>` (`nexus://access-blocked`) z godziną najbliższego otwarcia; ramki wewnątrz strony są blokowane kodem `ERR_BLOCKED_BY_CLIENT` |
 | Wyjątki | strony Nexus (nowa karta, ustawienia, powitanie, strona blokady), `about:blank` i strony błędów przeglądarki |
 | Zegar i strefa | czas urządzenia dziecka; zmiana zegara lub strefy obchodzi limit, co jest ograniczeniem opcji „Okno godzin przez filtr nawigacji”; strona otwarta przed końcem okna zostaje otwarta, bo filtr decyduje o nawigacjach i nie zamyka kart |
-| Panel rodzica | po stronie Nexusa i Nexus Home zgodnie z dotychczasowym podziałem: ustawienia dziecka w Nexusie (`ZasadyDziecka`) i widok w panelu konta Home; umowa `rodzina-firma` musi dostać pole godzin |
+| Panel rodzica | po stronie Nexusa i Nexus Home zgodnie z dotychczasowym podziałem: ustawienia dziecka w Nexusie (`ZasadyDziecka`) i widok w panelu konta Home; umowa `rodzina-firma` ma pole `godziny_dostepu`, a umowa `nexus-one` pole `access_windows` (15.11.2026) |
 
 ---
 
@@ -94,7 +94,7 @@ Wybrano opcję „Okno godzin przez filtr nawigacji”.
 
 ---
 
-*Koniec dokumentu. Kontrola czasu u dziecka — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Kontrola czasu u dziecka — Specyfikacja docelowa, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
