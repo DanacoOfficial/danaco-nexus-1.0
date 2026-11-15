@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { randomUUID } from 'node:crypto';
 import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -152,10 +153,12 @@ describe('CalDAV and CardDAV with Stalwart', () => {
   });
 
   it('refuses unauthenticated access and keeps calendars private to their owner', async () => {
-    const anonymous = await fetch(new URL('/.well-known/caldav', stack.httpUrl), {
-      method: 'PROPFIND',
-      redirect: 'manual',
-    });
+    const propfind = (url: URL) => fetch(url, { method: 'PROPFIND', redirect: 'manual' });
+    let anonymous = await propfind(new URL('/.well-known/caldav', stack.httpUrl));
+    // The well-known address may redirect to the calendar root (RFC 6764 §5); the refusal is checked there.
+    if ([301, 302, 307, 308].includes(anonymous.status)) {
+      anonymous = await propfind(new URL(anonymous.headers.get('location') ?? '/', stack.httpUrl));
+    }
     expect([401, 403]).toContain(anonymous.status);
   });
 });

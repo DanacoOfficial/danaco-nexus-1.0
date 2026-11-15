@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Local Nexus Mail server stack for development and integration tests: Stalwart, an authoritative DNS
 # server for the test zones, an SMTP sink for outbound mail and the ClamAV milter. Everything listens on
 # 127.0.0.1 only, on substitute ports (stalwart/environments/dev-ports.json), with data in .run/.
@@ -221,6 +222,12 @@ CONF
   start milter /usr/sbin/clamav-milter --config-file="$RUN/clamav-milter.conf"
   wait_tcp 127.0.0.1 "$(port milter)" milter
   wait_tcp 127.0.0.1 "$(port sinkSmtp)" sink
+  # The settings reload validates the mail-token directory against the control plane's issuer; without a
+  # control plane on its development port a stand-in answers there (scripts/dev-issuer.mjs).
+  if ! running issuer && ! (exec 3<>"/dev/tcp/127.0.0.1/$(port controlPlane)") 2>/dev/null; then
+    start issuer node "$SERVER/scripts/dev-issuer.mjs" "$(port controlPlane)"
+    wait_tcp 127.0.0.1 "$(port controlPlane)" issuer
+  fi
 
   [[ -f $RUN/stalwart/.bootstrapped ]] || bootstrap_stalwart
   # The webhook signature key is read by Stalwart from its environment (plan: EnvironmentVariable).
@@ -236,11 +243,11 @@ CONF
 }
 
 down() {
-  for name in stalwart stalwart-recovery milter sink dns; do stop "$name"; done
+  for name in stalwart stalwart-recovery milter sink dns issuer; do stop "$name"; done
 }
 
 status() {
-  for name in dns sink milter stalwart; do
+  for name in dns sink milter issuer stalwart; do
     if running "$name"; then echo "$name running (pid $(cat "$(pidfile "$name")"))"; else echo "$name stopped"; fi
   done
 }
