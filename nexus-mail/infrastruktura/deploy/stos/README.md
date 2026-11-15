@@ -117,7 +117,7 @@ pomija je `NEXUS_MAIL_BEZ_SKANOW=1`, a żaden etap realizacji ich nie uruchamia.
 
 | Co | Gdzie |
 |---|---|
-| jednostka | `danaco-nexus-mail@.service` z tego katalogu w `/etc/systemd/system`, włączona `danaco-nexus-mail@<etap>` |
+| jednostka | `/etc/systemd/system/danaco-nexus-mail@.service`: jedynym źródłem jest szablon `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/jednostki/szablony/danaco-nexus-mail@.service.szablon` (decyzja D7), renderowany `platforma/jednostki/renderuj.py` do repozytorium konfiguracji serwera i instalowany `danaco-config-deploy`; włączenie `danaco-nexus-mail@<etap>` przez wiersz `enabled.tsv` tego repozytorium (bez `systemctl enable`) |
 | sekrety | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/<production|staging>/` (`root:root 0700`; pliki `root:root 0640` z wpisem ACL `u:<uid>:r` tylko dla kont kontenerów, które je czytają: 1000 `node` — płaszczyzna sterowania, admin-api, web, account-center, admin; 2000 `stalwart` — `stalwart-init`, `stalwart`; 999 `postgres`; 100 `curl_user` — `maintenance`; Compose montuje plik razem z jego właścicielem, trybem i ACL, więc nic nie jest czytelne dla wszystkich); zakłada je `zaloz-etap.sh`, uprawnienia ustawia `uprawnienia-sekretow.sh` (też przy każdym `stack.sh … up` jako root) |
 | klucz API Stalwarta (staging) | `…/staging/stalwart-credentials/stalwart_api_key` — zapisuje `stalwart-init` (uid 2000, tryb 0640 przez `API_KEY_FILE_MODE`), czyta płaszczyzna sterowania (uid 1000); katalog `2000:2000 0750` z ACL `u:1000:r-x` i domyślnym ACL `u:1000:r`, więc plik nie jest czytelny dla pozostałych kont hosta |
 | klucz API Stalwarta (production) | `…/production/stalwart/stalwart_api_key` — klucz konta `administrator@danaco-nexus.pl` serwera `danaco-poczta`, tworzy go `nexus/deploy/poczta/zastosuj.sh --recovery` |
@@ -234,7 +234,9 @@ Antywirus (decyzja D19): przy niedostępnym `clamd` albo milterze poczta przecho
 `milter.*` trafiają do śladu wiadomości, a alarm daje reguła `AntivirusDown` (sondy `clamd:3310` `PING` i `clamd:7357` TCP)
 oraz na hoście `danaco-poczta-sondy --stan` (milter `127.0.0.1:7357`, `clamdscan --ping 1`).
 
-Próby na API zarządzania Stalwarta etapu (decyzja D20): `stalwart-trials.sh <etap> schema|get|set|smtp`. Skrypt
+Próby na API zarządzania Stalwarta etapu (decyzja D20): `stalwart-trials.sh <etap> schema|get|set|smtp|plan-check`
+(`plan-check` czyta plan ze stdin, np. `plan.py renderuj --atrapy konfiguracja.ndjson`, i wykonuje `stalwart-cli apply
+--dry-run` w jednorazowym kontenerze obrazu serwera etapu z tym samym kontem pliku klucza). Skrypt
 `stalwart-trials.mjs` działa w kontenerze `nexus-mail-<etap>-control-plane-1` z UID i GID pliku
 `/credentials/stalwart_api_key` (2000:2000), sam czyta klucz i go nie wypisuje; pola o nazwach z `secret`, `password`,
 `private`, `token` albo końcówką `key` są w wynikach zastępowane `<pominięte>`. Przykład kontroli planu hosta wobec
@@ -251,7 +253,6 @@ na hasłach aplikacji — `nexus/deploy/poczta` i ADR-0032.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `danaco-nexus-mail@.service` | jednostka stosu etapu | zespół (git) | tak |
 | `stack.sh` | uruchomienie stosu z wersji; etap w obu pisowniach, projekt `nexus-mail-<staging|production>` | zespół (git) | tak |
 | `test_stack.py` | testy `stack.sh` z atrapą `docker` (nazwa projektu, migracja starego projektu, kod 2 dla nieznanego etapu); `pytest -q test_stack.py` | zespół (git) | tak |
 | `production.env`, `staging.env` | jawne ustawienia etapów (bez sekretów) | zespół (git) | tak |

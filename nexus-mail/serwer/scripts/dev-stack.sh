@@ -209,7 +209,7 @@ MilterSocket inet:$(port milter)@127.0.0.1
 ClamdSocket unix:$CLAMD_SOCKET
 Foreground yes
 OnInfected Reject
-OnFail Defer
+OnFail Accept
 RejectMsg Message rejected: infected by %v
 AddHeader Replace
 ReadTimeout 120
