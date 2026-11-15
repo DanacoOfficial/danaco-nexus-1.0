@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '@nexus/lit';
 import {
@@ -587,8 +588,8 @@ describe('new tab files', () => {
     const rows = [...element.querySelectorAll('#newtab-recent ~ .card__row')];
     expect(rows.map((row) => textOf(row).replace(/\s+/g, ' ').trim())).toEqual([
       'PDF plan.pdfyesterday',
-      // The date follows the browser's locale.
-      expect.stringMatching(/^TXT old\.txt1 \S+$/),
+      // The date follows the browser's locale: "1 January" (en-GB) or "January 1" (en-US).
+      expect.stringMatching(/^TXT old\.txt(1 \S+|\S+ 1)$/),
     ]);
     expect(cloudRequests[0]!.searchParams.get('path')).toBe('/');
     click(rows[0] as HTMLElement);
