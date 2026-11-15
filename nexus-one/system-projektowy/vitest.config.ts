@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { playwright } from '@vitest/browser-playwright';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
@@ -56,7 +57,7 @@ export default defineConfig({
         'packages/react/src/**',
         'packages/styles/src/**/*.ts',
       ],
-      exclude: ['**/*.d.ts', '**/index.ts'],
+      exclude: ['**/*.d.ts', '**/index.ts', '**/*.md'],
       thresholds: { lines: 95, branches: 95, functions: 95, statements: 95 },
       reporter: ['text-summary', 'json-summary', 'lcov'],
     },

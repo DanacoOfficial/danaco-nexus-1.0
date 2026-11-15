@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -43,7 +44,7 @@ export interface Sources {
 
 export function loadSources(logoDir: string): Sources {
   const read = (file: string) => parseSvg(readFileSync(join(logoDir, file), 'utf8'));
-  const directionFiles = readdirSync(join(logoDir, 'directions'));
+  const directionFiles = readdirSync(join(logoDir, 'directions')).filter((f) => f.endsWith('.svg'));
   const names = [
     ...new Set(directionFiles.map((f) => f.replace(/-(light|dark|mono)\.svg$/, ''))),
   ].sort();

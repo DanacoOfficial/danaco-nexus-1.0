@@ -140,6 +140,8 @@ Decyzje Danaco Official z 15.11.2026 obowiązują Nexus One bez osobnego dokumen
 | macOS po wersji 1.0 (D9) | bez zmian wobec [Platformy i formaty pierwszego wydania](docs/adr/0057-first-release-platforms.md) |
 | Przejście na bieżącą wersję stabilną Chromium przed budową, w planie tylko łatki i konfiguracja (D10) | pin 157.0.8103.78 (`przegladarka/CHROMIUM_VERSION`) i 22 łatki przeniesione 2026-11-15 bez kompilacji ([Raport konfliktów Chromium 157.0.8103.78](docs/wydania/chromium-157.0.8103.78-konflikty.md)); definicje protokołu Sync odświeżone do 157.0.8103.78; [Przejście na Chromium 156.0.8078.25](docs/adr/0073-chromium-156.md) opisuje stan poprzedni |
 | Klucze Androida wygenerowane, konto Google Play zakłada Danaco Official (D12) | [Blokady](BLOCKERS.md), wiersz „Android: konto Google Play, klucze i assetlinks” |
+| Gałęzie zamknięte usuwa się lokalnie i zdalnie (D16) | gałęzie `bezpieczenstwo`, `caddy-niezawodnosc`, `jednostki/prefiks-danaco` i `archiwum/infrastruktura/jednostki/{prefiks-danaco,working-directory}` (bez treści do przeniesienia) usunięte 2026-11-15; repozytorium nie ma zdalnych |
+| `system-projektowy` wchodzi do 1.0 (D21) | lint, typy i testy z progiem pokrycia 95% zielone i objęte kontrolą wydań (`infrastruktura/deploy/wydania/aplikacja.sh`, [Kontrola wydań](infrastruktura/docs/kontrola-wydan.md)) |
 
 ---
 

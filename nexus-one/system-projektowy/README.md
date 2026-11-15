@@ -1,50 +1,53 @@
 # system-projektowy — System projektowy Nexus One
 
-| | |
-|---|---|
-| **Produkt** | Nexus One |
-| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
-| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
-| **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 1.0 |
-| **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+|               |                                                                                                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Produkt**   | Nexus One                                                                                                                                                                                          |
+| **Rodzaj**    | Przeglądarka internetowa z asystentem Nexus                                                                                                                                                        |
+| **Opis**      | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o.                                                                                                                                                                    |
+| **Twórca**    | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz)                                                                                                                                              |
+| **Wersja**    | 1.0                                                                                                                                                                                                |
+| **Status**    | Deweloperski                                                                                                                                                                                       |
+| **Data**      | 2026-10-12                                                                                                                                                                                         |
 
 ## Cel
+
 Tokeny, motywy, ruch, komponenty (Lit i React) oraz zasoby marki Nexus One. Jedna definicja wyglądu jest wspólna dla ramy przeglądarki (nagłówek C++ z tokenami), stron WebUI (komponenty Lit) i portali (komponenty React).
 
 ## Kto korzysta
+
 Projektanci interfejsu, dewelopersi WebUI przeglądarki i portali oraz autorzy wydań (zasoby marki). Dokumentacja: [System projektowy Nexus One — dokumentacja](docs/design-system/README.md).
 
 ## Wykaz
-| Plik/katalog | Rola | Kto tworzy | Trwały |
-|---|---|---|---|
-| `README.md` | ten wykaz, wymagania i polecenia | człowiek | tak |
-| `packages/` | pakiety `@nexus/tokens`, `@nexus/styles`, `@nexus/lit`, `@nexus/react`, `@nexus/brand` | człowiek | tak |
-| `docs/` | dokumentacja systemu projektowego | człowiek | tak |
-| `stories/` | opisy Storybooka: wprowadzenie, podstawy, komponenty | człowiek | tak |
-| `.storybook/` | konfiguracja Storybooka | człowiek | tak |
-| `tests/` | testy wizualne zgodności Lit i React oraz dostępności | człowiek | tak |
-| `test-setup/` | przygotowanie testów: świeża budowa tokenów | człowiek | tak |
-| `types/` | deklaracje typów zasobów | człowiek | tak |
-| `.github/` | właściciele kodu, szablony zgłoszeń i zmian, konfiguracja Dependabot | człowiek | tak |
-| `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | obszar roboczy pnpm i polityki łańcucha dostaw | pnpm | tak |
-| `tsconfig.base.json`, `tsconfig.json`, `eslint.config.js`, `vitest.config.ts`, `playwright.config.ts`, `.prettierrc.json`, `.prettierignore` | wspólna konfiguracja narzędzi | człowiek | tak |
-| `release-please-config.json`, `.release-please-manifest.json`, `CHANGELOG.md` | konfiguracja release-please (nieużywana bez GitHub Actions) i dziennik zmian prowadzony ręcznie | człowiek | tak |
-| `CODEOWNERS` | właściciele katalogów kodu | człowiek | tak |
-| `LICENSE` | licencja produktu | człowiek | tak |
-| `.gitignore` | wyłączenia z gita | człowiek | tak |
+
+| Plik/katalog                                                                                                                                 | Rola                                                                                            | Kto tworzy | Trwały |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------- | ------ |
+| `README.md`                                                                                                                                  | ten wykaz, wymagania i polecenia                                                                | człowiek   | tak    |
+| `packages/`                                                                                                                                  | pakiety `@nexus/tokens`, `@nexus/styles`, `@nexus/lit`, `@nexus/react`, `@nexus/brand`          | człowiek   | tak    |
+| `docs/`                                                                                                                                      | dokumentacja systemu projektowego                                                               | człowiek   | tak    |
+| `stories/`                                                                                                                                   | opisy Storybooka: wprowadzenie, podstawy, komponenty                                            | człowiek   | tak    |
+| `.storybook/`                                                                                                                                | konfiguracja Storybooka                                                                         | człowiek   | tak    |
+| `tests/`                                                                                                                                     | testy wizualne zgodności Lit i React oraz dostępności                                           | człowiek   | tak    |
+| `test-setup/`                                                                                                                                | przygotowanie testów: świeża budowa tokenów                                                     | człowiek   | tak    |
+| `types/`                                                                                                                                     | deklaracje typów zasobów                                                                        | człowiek   | tak    |
+| `.github/`                                                                                                                                   | właściciele kodu, szablony zgłoszeń i zmian, konfiguracja Dependabot                            | człowiek   | tak    |
+| `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`                                                                                      | obszar roboczy pnpm i polityki łańcucha dostaw                                                  | pnpm       | tak    |
+| `tsconfig.base.json`, `tsconfig.json`, `eslint.config.js`, `vitest.config.ts`, `playwright.config.ts`, `.prettierrc.json`, `.prettierignore` | wspólna konfiguracja narzędzi                                                                   | człowiek   | tak    |
+| `release-please-config.json`, `.release-please-manifest.json`, `CHANGELOG.md`                                                                | konfiguracja release-please (nieużywana bez GitHub Actions) i dziennik zmian prowadzony ręcznie | człowiek   | tak    |
+| `CODEOWNERS`                                                                                                                                 | właściciele katalogów kodu                                                                      | człowiek   | tak    |
+| `LICENSE`                                                                                                                                    | licencja produktu                                                                               | człowiek   | tak    |
+| `.gitignore`                                                                                                                                 | wyłączenia z gita                                                                               | człowiek   | tak    |
 
 ## 1. Pakiety
 
-| Pakiet | Przeznaczenie |
-|---|---|
+| Pakiet          | Przeznaczenie                                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `@nexus/tokens` | tokeny W3C zamieniane na zmienne CSS, motyw Tailwind 4, TypeScript i nagłówek C++ dla Chromium; kontrola kontrastu WCAG |
-| `@nexus/styles` | CSS komponentów i ruchu wspólny dla obu implementacji; kontrola ruchu |
-| `@nexus/lit` | komponenty `<nx-*>` dla WebUI Chromium |
-| `@nexus/react` | komponenty React dla portali |
-| `@nexus/brand` | źródła znaku (cztery kierunki, wybrany znak) i generator zasobów |
+| `@nexus/styles` | CSS komponentów i ruchu wspólny dla obu implementacji; kontrola ruchu                                                   |
+| `@nexus/lit`    | komponenty `<nx-*>` dla WebUI Chromium                                                                                  |
+| `@nexus/react`  | komponenty React dla portali                                                                                            |
+| `@nexus/brand`  | źródła znaku (cztery kierunki, wybrany znak) i generator zasobów                                                        |
 
 ## 2. Wymagania
 
@@ -62,14 +65,16 @@ pnpm storybook          # http://localhost:6006
 ```
 
 ## Sprzątanie
+
 `node_modules/`, `dist/` pakietów, raporty Playwright i pokrycia są poza repozytorium (`.gitignore`); usuwa się je przez kosz. Obrazy bazowe w `tests/visual/__snapshots__` aktualizuje się tylko po zamierzonej zmianie wyglądu
 ([Testy](docs/design-system/testing.md)).
 
 ---
 
-*Koniec dokumentu. system-projektowy — System projektowy Nexus One — Nawigacja, wersja 1.0, 2026-10-12.*
+_Koniec dokumentu. system-projektowy — System projektowy Nexus One — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
-*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
-*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-group.pl*
+
+_Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski_
+_© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz._
+_Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-group.pl_

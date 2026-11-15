@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -23,7 +24,9 @@ function collectTokens(node: TokenNode, path: string[] = [], out: [string, Token
 
 describe('token sources', () => {
   const files = ['primitives', 'semantic', 'themes'].flatMap((dir) =>
-    readdirSync(new URL(`${dir}/`, tokensDir)).map((f) => `${dir}/${f}`),
+    readdirSync(new URL(`${dir}/`, tokensDir))
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => `${dir}/${f}`),
   );
 
   it('every token declares a W3C $type', () => {
