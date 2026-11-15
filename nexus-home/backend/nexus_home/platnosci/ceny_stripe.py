@@ -29,7 +29,7 @@ from urllib.parse import quote
 import httpx
 from sqlalchemy import select
 
-from nexus_home.administracja_kont import wykonawca
+from nexus_home.admin_actions import wykonawca
 from nexus_home.db import Database
 from nexus_home.models.administracja import CzynnoscAdministratora
 from nexus_home.platnosci.klient import BladStripe, KlientHttpStripe

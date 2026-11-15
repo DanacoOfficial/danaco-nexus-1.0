@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Pakiet nexus_home
 
 ## Cel
@@ -20,7 +21,10 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `oidc/` | dostawca OpenID Connect | zespół (git) | tak |
 | `platnosci/` | plany, subskrypcje, faktury, kredyty i zdarzenia Stripe | zespół (git) | tak |
 | `poczta/` | wiadomości systemowe kont: kolejka, szablony, wysyłka SMTP | zespół (git) | tak |
-| `administracja_kont.py` | czynności administratora na kontach: pokaz, blokada, odblokowanie, plan ręczny, zdjęcie drugiego składnika | zespół (git) | tak |
+| `account_directory.py` | interfejs kont dla planów i płatności: dane konta (identyfikator, adres, nazwa, dane nabywcy), wiadomość do konta, zdarzenia dla aplikacji; plany i płatności nie importują modułów kont | zespół (git) | tak |
+| `account_events.py` | interfejs zdarzeń konta: obsługi rejestrowane przez płatności (usunięcie, aktywacja, rejestracja, eksport, profil, podsumowanie administratora, plany startowe, organizacja konta) | zespół (git) | tak |
+| `admin_actions.py` | wspólne elementy czynności administratora: wykonawca, wpis w `administracja_czynnosci`, błąd czynności | zespół (git) | tak |
+| `administracja_kont.py` | czynności administratora na kontach: pokaz, blokada, odblokowanie, zdjęcie drugiego składnika | zespół (git) | tak |
 | `aplikacje.py` | usługi dla serwerów aplikacji (klucz aplikacji): rozliczenie konta, kredyty, wiadomość o wyczerpanym dostępie | zespół (git) | tak |
 | `aplikacje_konta.py` | wykaz aplikacji platformy i ich stan w panelu konta | zespół (git) | tak |
 | `captcha.py` | kontrola Cloudflare Turnstile przy zakładaniu konta | zespół (git) | tak |
@@ -36,7 +40,7 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `konta_startowe.py` | konta startowe wydania z listy etapu (`nexus-home-cli konta-startowe`) | zespół (git) | tak |
 | `limity_prob.py` | trwałe limity nieudanych prób logowania, odzyskiwania hasła i kodów | zespół (git) | tak |
 | `logging_setup.py` | dziennik zdarzeń: konsola i plik z rotacją, bez pełnych adresów e-mail | zespół (git) | tak |
-| `plany_reczne.py` | przydziały kredytów planów nadawanych ręcznie (`bez_limitu`, `pro_goscinny`) | zespół (git) | tak |
+| `plany_reczne.py` | plany nadawane ręcznie (`bez_limitu`, `pro_goscinny`): nadanie (`nexus-home-cli konto plan`, konta startowe) i przydziały kredytów | zespół (git) | tak |
 | `przeniesienie_kont.py` | przeniesienie kont z bazy Nexusa do bazy Nexus Home | zespół (git) | tak |
 | `lejek.py` | zdarzenia lejka (rejestracja, aktywacja, zakup, zmiana planu, rezygnacja, koniec planu) i zestawienie dla administracji | zespół (git) | tak |
 | `przeniesienie_planow.py` | przejście bazy na plany z 07.10.2026 | zespół (git) | tak |

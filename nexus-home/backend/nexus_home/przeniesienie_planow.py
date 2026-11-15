@@ -19,9 +19,8 @@ from typing import Any
 from sqlalchemy import delete, inspect, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from nexus_home import account_directory
 from nexus_home.db import Database
-from nexus_home.konta import usun_konto
-from nexus_home.models.konta import PortalUser
 from nexus_home.platnosci.kredyty import RuchKredytow, SaldoKredytow
 from nexus_home.platnosci.model import STATUS_AKTYWNA, STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus_home.platnosci.plany import DAWNE_PLANY
@@ -61,9 +60,9 @@ async def _zmien_kody(session: AsyncSession, wynik: WynikPrzeniesienia) -> None:
         )
         if zmiana.rowcount:
             wynik.subskrypcje[f"{dawny} → {nowy}"] = zmiana.rowcount
-        zmiana = await session.execute(update(PortalUser).where(PortalUser.plan == dawny).values(plan=nowy))
-        if zmiana.rowcount:
-            wynik.konta[f"{dawny} → {nowy}"] = zmiana.rowcount
+        zmienione = await account_directory.zmien_dawny_plan(session, dawny, nowy)
+        if zmienione:
+            wynik.konta[f"{dawny} → {nowy}"] = zmienione
     zmiana = await session.execute(
         update(Subskrypcja).where(Subskrypcja.status == STATUS_PROBNY).values(status=STATUS_AKTYWNA)
     )
@@ -72,16 +71,10 @@ async def _zmien_kody(session: AsyncSession, wynik: WynikPrzeniesienia) -> None:
 
 async def _usun_gosci(session: AsyncSession, wynik: WynikPrzeniesienia) -> None:
     """Konta próbne bez płatności znikają; z klientem Stripe albo opłaconym planem zostają."""
-    goscie = (
-        await session.scalars(
-            select(PortalUser).where(
-                PortalUser.plan == PLAN_GOSCIA, PortalUser.email.endswith(f"@{DOMENA_GOSCI}")
-            )
-        )
-    ).all()
+    goscie = await account_directory.konta_z_dawnym_planem(session, PLAN_GOSCIA, DOMENA_GOSCI)
     for konto in goscie:
         subskrypcje = (
-            await session.scalars(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(konto.id)))
+            await session.scalars(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(konto)))
         ).all()
         if any(
             r.stripe_customer_id or r.stripe_subscription_id or r.status in STATUSY_UPRAWNIAJACE
@@ -91,9 +84,9 @@ async def _usun_gosci(session: AsyncSession, wynik: WynikPrzeniesienia) -> None:
             continue
         for rekord in subskrypcje:
             await session.delete(rekord)
-        await session.execute(delete(RuchKredytow).where(RuchKredytow.owner_id == konto.id))
-        await session.execute(delete(SaldoKredytow).where(SaldoKredytow.owner_id == konto.id))
-        await usun_konto(session, konto)
+        await session.execute(delete(RuchKredytow).where(RuchKredytow.owner_id == konto))
+        await session.execute(delete(SaldoKredytow).where(SaldoKredytow.owner_id == konto))
+        await account_directory.usun_konto(session, konto)
         wynik.goscie_usunieci += 1
 
 

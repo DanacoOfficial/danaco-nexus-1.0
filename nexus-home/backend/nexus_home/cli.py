@@ -387,7 +387,7 @@ async def _konto(dzialanie: str, email: str, powod: str, cofnij: bool, plan: str
             return await administracja_kont.odblokuj(database, email, powod)
         if dzialanie == "mfa-wylacz":
             return await administracja_kont.wylacz_drugi_skladnik(database, email, powod)
-        return await administracja_kont.nadaj_plan(database, email, cofnij=cofnij, plan=plan)
+        return await plany_reczne.nadaj_plan(database, email, cofnij=cofnij, plan=plan)
     finally:
         await database.close()
 

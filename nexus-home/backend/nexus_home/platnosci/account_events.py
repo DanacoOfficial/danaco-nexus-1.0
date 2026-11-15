@@ -1,5 +1,10 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
-"""Obsługa zdarzeń konta po stronie płatności: usunięcie konta i sekcje eksportu danych (RODO art. 20)."""
+"""Obsługa zdarzeń konta po stronie płatności (``nexus_home.account_events``).
+
+Usunięcie konta (rozliczenia, zakończenie subskrypcji Stripe), sekcje eksportu danych (RODO art. 20), plan
+w profilu i w podsumowaniu administratora, lejek przy rejestracji i aktywacji, plan płatny wybrany przy
+rejestracji, plany kont startowych, synchronizacja nabywcy Stripe po zmianie danych konta.
+"""
 
 from __future__ import annotations
 
@@ -12,9 +17,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_home import account_events, lejek
 from nexus_home.db import Database
-from nexus_home.platnosci import kredyty
+from nexus_home.platnosci import kredyty, synchronizacja_nabywcy
+from nexus_home.platnosci.konfiguracja import OKRESY
 from nexus_home.platnosci.kredyty import RuchKredytow, SaldoKredytow
-from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Faktura, Subskrypcja
+from nexus_home.platnosci.model import STATUS_BRAK, STATUSY_UPRAWNIAJACE, Faktura, Subskrypcja
+from nexus_home.platnosci.plany import PLANY_RECZNE, pozycja_katalogu
+from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 
 
 def _czas(wartosc: datetime | None) -> str | None:
@@ -89,3 +97,94 @@ async def eksport_faktur(database: Database, konto_id: uuid.UUID) -> list[dict[s
 async def eksport_kredytow(database: Database, konto_id: uuid.UUID) -> dict[str, Any]:
     saldo = await kredyty.stan(database, konto_id)
     return {**saldo.mapa(), "ksiega": await kredyty.historia(database, konto_id, None)}
+
+
+@account_events.pola_profilu
+async def plan_w_profilu(database: Database, konto_id: uuid.UUID) -> dict[str, Any]:
+    """Plan obowiązujący według subskrypcji (nie z dawnej kolumny ``plan`` konta)."""
+    limity = await limity_uzytkownika(database, str(konto_id))
+    return {"plan": limity.plan, "nazwa_planu": limity.nazwa_planu}
+
+
+@account_events.sekcja_podsumowania
+async def podsumowanie_rozliczen(database: Database, konto_id: uuid.UUID) -> list[str]:
+    async with database.session() as session:
+        subskrypcja = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(konto_id)))
+    limity = await limity_uzytkownika(database, str(konto_id))
+    saldo = await kredyty.stan(database, konto_id)
+    tak_nie = {True: "tak", False: "nie"}
+    stan_subskrypcji = subskrypcja.status if subskrypcja else STATUS_BRAK
+    return [
+        f"Plan: {limity.nazwa_planu} ({limity.plan}); stan subskrypcji: {stan_subskrypcji}",
+        f"Stripe: klient {tak_nie[bool(subskrypcja and subskrypcja.stripe_customer_id)]}, "
+        f"subskrypcja {tak_nie[bool(subskrypcja and subskrypcja.stripe_subscription_id)]}",
+        f"Kredyty: saldo {saldo.saldo}, przydzielone {saldo.przydzielone}, zużyte {saldo.zuzyte}",
+    ]
+
+
+def plan_wybrany(kod: str) -> str:
+    """Plan wybrany przy rejestracji do zestawienia lejka; pusty, gdy go nie wybrano albo jest nieznany."""
+    pozycja = pozycja_katalogu(kod.strip().lower())
+    return pozycja.kod if pozycja is not None and not pozycja.wewnetrzny else ""
+
+
+@account_events.przy_rejestracji
+def zapisz_rejestracje_w_lejku(session: AsyncSession, plan: str) -> None:
+    lejek.zapisz(session, lejek.REJESTRACJA, plan_do=plan_wybrany(plan) if plan else "")
+
+
+@account_events.ustaw_wybor_planu
+def plan_rejestracji(kod: str, okres: str) -> dict[str, str] | None:
+    """Plan płatny wybrany przy rejestracji (kod i okres) albo ``None`` dla planu bezpłatnego."""
+    kod = kod.strip().lower()
+    if not kod:
+        return None
+    pozycja = pozycja_katalogu(kod)
+    if pozycja is None or pozycja.wewnetrzny:
+        raise account_events.BladPlanu("Wybrany plan nie istnieje.")
+    if pozycja.bezplatny:
+        return None
+    okres = okres.strip().lower() or "miesiac"
+    if okres not in OKRESY:
+        raise account_events.BladPlanu("Wybierz okres rozliczeniowy: miesiąc albo rok.")
+    return {"plan": pozycja.kod, "okres": okres}
+
+
+async def _plan_startowy(database: Database, konto_id: uuid.UUID) -> str:
+    async with database.session() as session:
+        rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(konto_id)))
+    return str(rekord.plan_kod) if rekord is not None else ""
+
+
+async def _nadaj_plan_startowy(database: Database, konto_id: uuid.UUID, plan: str) -> str:
+    from nexus_home import plany_reczne  # plany_reczne importuje pakiet platnosci: import przy wywołaniu
+
+    return await plany_reczne.nadaj_plan_kontu(database, konto_id, cofnij=False, plan=plan)
+
+
+account_events.ustaw_plany_startowe(tuple(PLANY_RECZNE), _plan_startowy, _nadaj_plan_startowy)
+
+
+@account_events.przed_usunieciem_konta
+async def zakoncz_subskrypcje_konta(zadanie: Any, konto_id: uuid.UUID) -> None:
+    """Odnawiana subskrypcja kończy się przed usunięciem konta: Stripe nie pobierze opłaty za konto, którego
+    nie będzie. Gdy Stripe nie odpowie, konto zostaje (nie ma opłaty bez konta ani konta bez rozliczenia)."""
+    from fastapi import HTTPException
+
+    from nexus_home.api import platnosci as platnosci_api
+
+    async with zadanie.app.state.database.session() as session:
+        subskrypcja = await subskrypcja_do_zakonczenia(session, konto_id)
+    if not subskrypcja:
+        return
+    try:
+        await platnosci_api.zakoncz_subskrypcje(zadanie, subskrypcja)
+    except HTTPException as blad:
+        raise account_events.UsuniecieWstrzymane(str(blad.detail)) from blad
+
+
+@account_events.po_zmianie_danych
+async def synchronizuj_nabywce(zadanie: Any, konto_id: uuid.UUID) -> None:
+    await synchronizacja_nabywcy.po_zmianie_danych(
+        zadanie.app.state.database, konto_id, getattr(zadanie.app.state, "platnosci_klient", None)
+    )

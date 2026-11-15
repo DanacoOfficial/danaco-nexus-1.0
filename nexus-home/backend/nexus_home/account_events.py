@@ -61,3 +61,142 @@ def sekcja_eksportu(nazwa: str) -> Callable[[SekcjaEksportu], SekcjaEksportu]:
 
 async def sekcje_eksportu(database: Database, konto_id: uuid.UUID) -> dict[str, Any]:
     return {nazwa: await funkcja(database, konto_id) for nazwa, funkcja in _sekcje_eksportu.items()}
+
+
+class BladPlanu(ValueError):
+    """Plan wskazany przy rejestracji albo dla konta startowego nie istnieje lub nie pasuje."""
+
+
+class UsuniecieWstrzymane(RuntimeError):
+    """Obsługa przed usunięciem konta (np. zakończenie subskrypcji) nie powiodła się; konto zostaje."""
+
+
+class UslugaNiedostepna(RuntimeError):
+    """Usługa, o którą pyta moduł kont (np. organizacje w Nexusie), nie odpowiedziała."""
+
+
+NIEDOSTEPNE = "Ta część konta jest chwilowo niedostępna. Spróbuj ponownie za chwilę."
+
+PolaProfilu = Callable[[Database, uuid.UUID], Awaitable[dict[str, Any]]]
+SekcjaPodsumowania = Callable[[Database, uuid.UUID], Awaitable[list[str]]]
+ObslugaRejestracji = Callable[[AsyncSession, str], None]
+ObslugaZadania = Callable[[Any, uuid.UUID], Awaitable[None]]
+WyborPlanu = Callable[[str, str], "dict[str, str] | None"]
+OrganizacjaKonta = Callable[..., Awaitable["dict[str, Any] | None"]]
+
+_pola_profilu: list[PolaProfilu] = []
+_sekcje_podsumowania: list[SekcjaPodsumowania] = []
+_obslugi_rejestracji: list[ObslugaRejestracji] = []
+_przed_usunieciem: list[ObslugaZadania] = []
+_po_zmianie_danych: list[ObslugaZadania] = []
+_uslugi: dict[str, Any] = {}
+
+
+def _dopisz(lista: list[Any], obsluga: Any) -> Any:
+    if obsluga not in lista:
+        lista.append(obsluga)
+    return obsluga
+
+
+def pola_profilu(obsluga: PolaProfilu) -> PolaProfilu:
+    """Rejestruje pola dopisywane do profilu konta w panelu (np. plan obowiązujący)."""
+    return _dopisz(_pola_profilu, obsluga)
+
+
+async def profil_uzupelnij(database: Database, konto_id: uuid.UUID, dane: dict[str, Any]) -> dict[str, Any]:
+    for obsluga in list(_pola_profilu):
+        dane.update(await obsluga(database, konto_id))
+    return dane
+
+
+def sekcja_podsumowania(obsluga: SekcjaPodsumowania) -> SekcjaPodsumowania:
+    """Rejestruje wiersze podsumowania konta dla administratora (``nexus-home-cli konto pokaz``)."""
+    return _dopisz(_sekcje_podsumowania, obsluga)
+
+
+async def podsumowanie(database: Database, konto_id: uuid.UUID) -> list[str]:
+    return [wiersz for obsluga in list(_sekcje_podsumowania) for wiersz in await obsluga(database, konto_id)]
+
+
+def przy_rejestracji(obsluga: ObslugaRejestracji) -> ObslugaRejestracji:
+    """Rejestruje obsługę założenia konta (formularz albo SSO) w transakcji zapisu; drugi argument to kod
+    planu wybranego w formularzu (pusty, gdy go nie wybrano)."""
+    return _dopisz(_obslugi_rejestracji, obsluga)
+
+
+def konto_zarejestrowane(session: AsyncSession, plan: str = "") -> None:
+    for obsluga in list(_obslugi_rejestracji):
+        obsluga(session, plan)
+
+
+def przed_usunieciem_konta(obsluga: ObslugaZadania) -> ObslugaZadania:
+    """Rejestruje obsługę wołaną poza transakcją przed usunięciem konta przez klienta (argumenty: żądanie
+    HTTP, konto); ``UsuniecieWstrzymane`` zatrzymuje usunięcie."""
+    return _dopisz(_przed_usunieciem, obsluga)
+
+
+async def konto_przed_usunieciem(zadanie: Any, konto_id: uuid.UUID) -> None:
+    for obsluga in list(_przed_usunieciem):
+        await obsluga(zadanie, konto_id)
+
+
+def po_zmianie_danych(obsluga: ObslugaZadania) -> ObslugaZadania:
+    """Rejestruje obsługę zmiany danych konta (nazwa, firma, adres) — np. synchronizację nabywcy."""
+    return _dopisz(_po_zmianie_danych, obsluga)
+
+
+async def dane_konta_zmienione(zadanie: Any, konto_id: uuid.UUID) -> None:
+    for obsluga in list(_po_zmianie_danych):
+        await obsluga(zadanie, konto_id)
+
+
+def ustaw_wybor_planu(funkcja: WyborPlanu) -> WyborPlanu:
+    """Rejestruje funkcję ``(kod, okres)`` → plan płatny do zakupu po rejestracji albo ``None``."""
+    _uslugi["wybor_planu"] = funkcja
+    return funkcja
+
+
+def plan_do_zakupu(kod: str, okres: str) -> dict[str, str] | None:
+    funkcja = _uslugi.get("wybor_planu")
+    return funkcja(kod, okres) if funkcja is not None else None
+
+
+def ustaw_plany_startowe(
+    plany: tuple[str, ...],
+    aktualny: Callable[[Database, uuid.UUID], Awaitable[str]],
+    nadaj: Callable[[Database, uuid.UUID, str], Awaitable[str]],
+) -> None:
+    """Rejestruje plany kont startowych: dozwolone kody, odczyt planu konta i jego nadanie (zwraca opis)."""
+    _uslugi["plany_startowe"] = (plany, aktualny, nadaj)
+
+
+def plany_startowe() -> tuple[str, ...]:
+    return _uslugi["plany_startowe"][0] if "plany_startowe" in _uslugi else ()
+
+
+async def plan_startowy(database: Database, konto_id: uuid.UUID) -> str:
+    if "plany_startowe" not in _uslugi:
+        raise BladPlanu("Plany kont startowych nie są dostępne w tym programie.")
+    return await _uslugi["plany_startowe"][1](database, konto_id)
+
+
+async def nadaj_plan_startowy(database: Database, konto_id: uuid.UUID, plan: str) -> str:
+    if "plany_startowe" not in _uslugi:
+        raise BladPlanu("Plany kont startowych nie są dostępne w tym programie.")
+    return await _uslugi["plany_startowe"][2](database, konto_id, plan)
+
+
+def ustaw_organizacje_konta(funkcja: OrganizacjaKonta) -> OrganizacjaKonta:
+    """Rejestruje odczyt organizacji konta w Nexusie: ``(settings, konto, email, nazwa, transport)`` →
+    opis organizacji albo ``None``; ``UslugaNiedostepna`` przy błędzie usługi."""
+    _uslugi["organizacja"] = funkcja
+    return funkcja
+
+
+async def organizacja_konta(
+    settings: Any, konto_id: uuid.UUID, email: str, nazwa: str, transport: Any = None
+) -> dict[str, Any] | None:
+    funkcja = _uslugi.get("organizacja")
+    if funkcja is None:
+        raise UslugaNiedostepna(NIEDOSTEPNE)
+    return await funkcja(settings, konto_id, email, nazwa, transport)

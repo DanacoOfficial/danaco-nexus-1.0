@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from nexus_home import konta, rodzina_firma, saml
+from nexus_home import account_events, konta, saml
 from nexus_home.config import Settings
 from nexus_home.models.konta import PortalUser
 
@@ -35,25 +35,23 @@ def _ustawienia(request: Request) -> Settings:
 async def _organizacja_administratora(request: Request, user: PortalUser) -> uuid.UUID:
     """Identyfikator organizacji konta; odmowa, gdy konto nie jest jej administratorem."""
     try:
-        odpowiedz = await rodzina_firma.nexus(
+        organizacja = await account_events.organizacja_konta(
             _ustawienia(request),
-            "GET",
             user.id,
-            "/organizacja",
-            params={"email": user.email, "nazwa": user.name},
-            transport=getattr(request.app.state, "nexus_transport", None),
+            user.email,
+            user.name,
+            getattr(request.app.state, "nexus_transport", None),
         )
-    except rodzina_firma.BladUslugi as blad:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, blad.komunikat) from blad
-    organizacja = odpowiedz.tresc.get("organizacja") if isinstance(odpowiedz.tresc, dict) else None
-    if odpowiedz.status != 200 or not isinstance(organizacja, dict):
+    except account_events.UslugaNiedostepna as blad:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(blad)) from blad
+    if organizacja is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, BRAK_ORGANIZACJI)
     if organizacja.get("moja_rola") != "administrator":
         raise HTTPException(status.HTTP_403_FORBIDDEN, NIE_ADMINISTRATOR)
     try:
         return uuid.UUID(str(organizacja["id"]))
     except (KeyError, ValueError) as blad:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, rodzina_firma.NIEDOSTEPNE) from blad
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, account_events.NIEDOSTEPNE) from blad
 
 
 @router.get("/api/konto/organizacja/sso-saml")

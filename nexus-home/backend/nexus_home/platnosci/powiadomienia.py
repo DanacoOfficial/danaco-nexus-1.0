@@ -1,7 +1,7 @@
 """Wiadomości e-mail o planie i płatnościach: zakup, zapowiedź odnowienia, odnowienie, nieudana płatność,
 rezygnacja, koniec planu, dostęp bliski wyczerpania i wyczerpany dostęp.
 
-Wiadomość powstaje w kolejce poczty systemowej (``nexus_home.poczta.kolejka``) z kluczem zdarzenia,
+Wiadomość powstaje w kolejce poczty systemowej (``account_directory.wyslij_raz``) z kluczem zdarzenia,
 więc ponowione zdarzenie Stripe albo ponowione obciążenie nie wysyła jej drugi raz. Błąd kolejkowania
 nie przerywa obsługi zdarzenia: płatność i przydział są ważniejsze od powiadomienia, błąd idzie do dziennika.
 """
@@ -15,12 +15,12 @@ from typing import Any
 
 from sqlalchemy import select
 
+from nexus_home import account_directory
 from nexus_home.config import get_settings
 from nexus_home.db import Database
-from nexus_home.models.konta import PortalUser
 from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus_home.platnosci.plany import pozycja_katalogu
-from nexus_home.poczta import kolejka, wiadomosci
+from nexus_home.poczta import wiadomosci
 
 logger = logging.getLogger(__name__)
 
@@ -57,12 +57,7 @@ async def _wyslij(
 ) -> None:
     """Kolejkuje wiadomość dla konta z adresem i imieniem z jego profilu; błąd idzie do dziennika."""
     try:
-        async with database.session() as session:
-            user = await session.get(PortalUser, konto)
-        if user is None:
-            return
-        pelne = {"email": user.email, "imie": wiadomosci.imie(user.name), **zmienne}
-        await kolejka.zakolejkuj_raz(database, klucz, kod, user.email, pelne, konto_id=user.id)
+        await account_directory.wyslij_raz(database, klucz, kod, konto, zmienne)
     except Exception:  # noqa: BLE001 - powiadomienie nie może cofnąć obsługi płatności
         logger.exception("Nie zakolejkowano wiadomości %s (%s)", kod, klucz)
 

@@ -28,8 +28,8 @@ from typing import Any
 
 from sqlalchemy import select
 
+from nexus_home import account_directory
 from nexus_home.db import Database, utcnow
-from nexus_home.models.konta import PortalUser
 from nexus_home.models.marza import ParametrMarzy
 from nexus_home.platnosci.kredyty import RuchKredytow
 from nexus_home.platnosci.model import Faktura, Subskrypcja
@@ -150,12 +150,7 @@ async def _dane(database: Database, od: date) -> dict[tuple[date, str], _Tydzien
     poczatek = datetime.combine(od - timedelta(days=21), datetime.min.time(), STREFA)
     async with database.session() as session:
         plany = {s.uzytkownik: s.plan_kod or BEZ_PLANU for s in await session.scalars(select(Subskrypcja))}
-        goscie = {
-            str(konto.id)
-            for konto in await session.scalars(
-                select(PortalUser).where(PortalUser.email.like(f"%@{DOMENA_GOSCI}"))
-            )
-        }
+        goscie = await account_directory.identyfikatory_w_domenie(session, DOMENA_GOSCI)
         faktury = await session.scalars(
             select(Faktura).where(
                 Faktura.status == "paid", Faktura.kwota_gr > 0, Faktura.oplacona_at >= poczatek

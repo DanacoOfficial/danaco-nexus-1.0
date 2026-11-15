@@ -19,16 +19,15 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_home import (
+    account_events,
     aplikacje_konta,
     captcha,
     dziennik_bezpieczenstwa,
     eksport_danych,
     konta,
-    lejek,
     skrzynki_kont,
     zgody,
 )
-from nexus_home.api import platnosci as platnosci_api
 from nexus_home.api.auth import ZA_DUZO_PROB, client_ip, grupa_adresu, klucz_konta, token_hash
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
@@ -36,11 +35,6 @@ from nexus_home.dwuetapowe import uslugi as dwuetapowe
 from nexus_home.limity_prob import TrwalyLimit, z_zadania
 from nexus_home.models.konta import PortalSession, PortalUser
 from nexus_home.oidc import serwis
-from nexus_home.platnosci import synchronizacja_nabywcy
-from nexus_home.platnosci.account_events import subskrypcja_do_zakonczenia
-from nexus_home.platnosci.konfiguracja import OKRESY
-from nexus_home.platnosci.plany import pozycja_katalogu
-from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 from nexus_home.poczta import kolejka, zdarzenia_kont
 
 logger = logging.getLogger(__name__)
@@ -177,9 +171,7 @@ def _blad(error: Exception) -> HTTPException:
 
 
 async def _synchronizuj_stripe(request: Request, konto: uuid.UUID) -> None:
-    await synchronizacja_nabywcy.po_zmianie_danych(
-        _baza(request), konto, getattr(request.app.state, "platnosci_klient", None)
-    )
+    await account_events.dane_konta_zmienione(request, konto)
 
 
 def _obudz_poczte(request: Request) -> None:
@@ -187,12 +179,8 @@ def _obudz_poczte(request: Request) -> None:
 
 
 async def _profil(request: Request, user: PortalUser) -> dict[str, Any]:
-    """Profil konta z planem obowiązującym według subskrypcji (nie z dawnej kolumny ``plan``)."""
-    dane = konta.profil(user)
-    limity = await limity_uzytkownika(_baza(request), str(user.id))
-    dane["plan"] = limity.plan
-    dane["nazwa_planu"] = limity.nazwa_planu
-    return dane
+    """Profil konta z polami dopisanymi przez płatności (plan obowiązujący według subskrypcji)."""
+    return await account_events.profil_uzupelnij(_baza(request), user.id, konta.profil(user))
 
 
 def _transport_poczty(request: Request) -> Any:
@@ -233,26 +221,12 @@ async def _adres_rejestracji(
     return f"{nazwa}@{domena}", nazwa, kontaktowy
 
 
-def _plan_wybrany(payload: Rejestracja) -> str:
-    """Plan wybrany przy rejestracji do zestawienia lejka; pusty, gdy go nie wybrano albo jest nieznany."""
-    pozycja = pozycja_katalogu(payload.plan.strip().lower())
-    return pozycja.kod if pozycja is not None and not pozycja.wewnetrzny else ""
-
-
 def _plan_rejestracji(payload: Rejestracja) -> dict[str, str] | None:
     """Plan płatny wybrany przy rejestracji (kod i okres) albo ``None`` dla planu bezpłatnego."""
-    kod = payload.plan.strip().lower()
-    if not kod:
-        return None
-    pozycja = pozycja_katalogu(kod)
-    if pozycja is None or pozycja.wewnetrzny:
-        raise konta.BladKonta("Wybrany plan nie istnieje.")
-    if pozycja.bezplatny:
-        return None
-    okres = payload.okres.strip().lower() or "miesiac"
-    if okres not in OKRESY:
-        raise konta.BladKonta("Wybierz okres rozliczeniowy: miesiąc albo rok.")
-    return {"plan": pozycja.kod, "okres": okres}
+    try:
+        return account_events.plan_do_zakupu(payload.plan, payload.okres)
+    except account_events.BladPlanu as blad:
+        raise konta.BladKonta(str(blad)) from blad
 
 
 @router.get("/adres/dostepnosc")
@@ -333,7 +307,7 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
 
     async def po_utworzeniu(session: AsyncSession, nowe: PortalUser) -> None:
         await zgody.zapisz_zgody_rejestracji(session, nowe.id)
-        lejek.zapisz(session, lejek.REJESTRACJA, plan_do=_plan_wybrany(payload))
+        account_events.konto_zarejestrowane(session, payload.plan)
         dziennik_bezpieczenstwa.zapisz(
             session, nowe.id, dziennik_bezpieczenstwa.KONTO_ZALOZONE, request=request
         )
@@ -714,25 +688,22 @@ async def usun_konto(
     licznik = _limit(request, "usuniecie")
     adres_ip = grupa_adresu(client_ip(request))
     await _sprawdz_limit(licznik, adres_ip)
-    # Krótka transakcja odczytu: hasło i identyfikator odnawianej subskrypcji. Wywołanie Stripe idzie już
-    # poza transakcją (nie trzymamy bazy na czas wywołania sieciowego).
+    # Krótka transakcja odczytu: sprawdzenie hasła.
     async with _baza(request).session() as session:
         record = await session.get(PortalUser, user.id)
         if record is None or not konta.haslo_zgodne(record, payload.password):
             await licznik.porazka(adres_ip)
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie.")
-        subskrypcja = await subskrypcja_do_zakonczenia(session, record.id)
-    if subskrypcja:
-        # Odnawiana subskrypcja kończy się teraz: Stripe nie pobierze opłaty za konto, którego nie będzie.
-        # Gdy Stripe nie odpowie, konto zostaje (nie ma opłaty bez konta ani konta bez rozliczenia).
-        try:
-            await platnosci_api.zakoncz_subskrypcje(request, subskrypcja)
-        except HTTPException as error:
-            raise HTTPException(
-                status.HTTP_502_BAD_GATEWAY,
-                "Nie udało się zakończyć planu w systemie płatności, więc konto zostało. "
-                "Spróbuj za chwilę albo napisz do pomocy.",
-            ) from error
+    # Obsługi przed usunięciem (zakończenie odnawianej subskrypcji Stripe) idą poza transakcją: baza nie
+    # czeka na wywołanie sieciowe. Błąd obsługi zostawia konto.
+    try:
+        await account_events.konto_przed_usunieciem(request, user.id)
+    except account_events.UsuniecieWstrzymane as error:
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY,
+            "Nie udało się zakończyć planu w systemie płatności, więc konto zostało. "
+            "Spróbuj za chwilę albo napisz do pomocy.",
+        ) from error
     async with _baza(request).session() as session:
         record = await session.get(PortalUser, user.id)
         if record is None:
