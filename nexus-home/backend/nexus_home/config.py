@@ -124,14 +124,14 @@ class Settings(BaseSettings):
             wynik[aplikacja] = adres
         return wynik
 
-    # Serwer Sync Nexus One, któremu Home zgłasza usunięcia kont (``nexus_home.sync_usuwanie``);
+    # Serwer Sync Nexus One, któremu Home zgłasza usunięcia kont (``nexus_accounts.sync_deletion``);
     # pusty adres albo brak pliku sekretu wyłącza wysyłkę, a usunięcia czekają w kolejce.
     sync_url: str = ""
     sync_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/nexus-one-sync-secret"))
     sync_odstep_s: float = Field(default=60.0, gt=0)
 
     # Nexus Mail (płaszczyzna sterowania): Home zleca tam założenie skrzynki nowego konta
-    # (``nexus_home.skrzynki_kont``) i zgłasza usunięcie konta oraz koniec planu (``zdarzenia_aplikacji``).
+    # (``nexus_accounts.mailboxes``) i zgłasza usunięcie konta oraz koniec planu (``zdarzenia_aplikacji``).
     # Sekret to token usługowy płaszczyzny sterowania (nagłówek ``Authorization: Bearer``).
     mail_url: str = ""
     mail_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/nexus-mail-sekret-usluga"))
@@ -157,7 +157,7 @@ class Settings(BaseSettings):
     nexus_url: str = ""
     nexus_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/nexus-sekret-wewnetrzny"))
 
-    # Wiadomości systemowe kont (``nexus_home.poczta``): plik konta SMTP w formacie pliku
+    # Wiadomości systemowe kont (``nexus_accounts.mail``): plik konta SMTP w formacie pliku
     # ``poczta-systemowa.json`` Nexusa, czytany przy każdej wysyłce. Bez pliku wiadomości czekają w kolejce.
     poczta_plik: Path = Field(default_factory=_w_konfiguracji("secrets/system-mail.json"))
     # Pole From; pusty — adres konta SMTP z nazwą „Danaco Nexus”.

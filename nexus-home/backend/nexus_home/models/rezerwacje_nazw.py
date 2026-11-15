@@ -1,4 +1,4 @@
-"""Rezerwacje nazw adresów w rejestracji (``nexus_home.skrzynki_kont``, ADR-0010).
+"""Rezerwacje nazw adresów w rejestracji (``nexus_accounts.mailboxes``, ADR-0010).
 
 Rejestracja rezerwuje nazwę krótką transakcją (klucz główny rozstrzyga równoległe zgłoszenia tej samej nazwy),
 potem woła Nexus Mail bez otwartej transakcji, a konto zapisuje drugą krótką transakcją, która zwalnia

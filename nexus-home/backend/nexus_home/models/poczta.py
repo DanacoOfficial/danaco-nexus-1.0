@@ -1,4 +1,4 @@
-"""Kolejka wiadomości systemowych kont (``nexus_home.poczta.kolejka``).
+"""Kolejka wiadomości systemowych kont (``nexus_accounts.mail.queue``).
 
 Wiersz powstaje w transakcji zdarzenia (rejestracja, prośba o odsyłacz, zmiana hasła, usunięcie konta),
 więc zdarzenie nie przepadnie bez wiadomości, a żądanie nie czeka na serwer poczty. Bez klucza obcego

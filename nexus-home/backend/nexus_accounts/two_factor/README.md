@@ -7,7 +7,7 @@ Drugi składnik logowania programu kont: aplikacja uwierzytelniająca (TOTP, RFC
 
 ## Kto korzysta
 
-`nexus_accounts/api/two_factor.py` (trasy drugiego składnika), `nexus_accounts/api/account.py` i `nexus_accounts/api/sso.py` (wyzwanie po haśle i po koncie zewnętrznym), `nexus_accounts/accounts.py` (usunięcie danych konta), `nexus_accounts/admin.py` (zdjęcie drugiego składnika), `nexus_home/eksport_danych.py` (eksport konta), `nexus_home/cli.py` (klucz szyfrujący), testy `backend/tests/test_dwuetapowe.py`.
+`nexus_accounts/api/two_factor.py` (trasy drugiego składnika), `nexus_accounts/api/account.py` i `nexus_accounts/api/sso.py` (wyzwanie po haśle i po koncie zewnętrznym), `nexus_accounts/accounts.py` (usunięcie danych konta), `nexus_accounts/admin.py` (zdjęcie drugiego składnika), `nexus_accounts/data_export.py` (eksport konta), `nexus_home/cli.py` (klucz szyfrujący), testy `backend/tests/test_dwuetapowe.py`.
 
 ## Wykaz
 

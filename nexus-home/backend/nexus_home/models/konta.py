@@ -1,7 +1,7 @@
 """Tabele kont: konta klientów, sesje w przeglądarce, tokeny odzyskiwania hasła i potwierdzenia adresu.
 
 Nazwy tabel (``portal_*``) są te same co w bazie Nexusa, z której przenoszone są konta
-(``nexus_home.przeniesienie_kont``).
+(``nexus_accounts.account_migration``).
 """
 
 from __future__ import annotations

@@ -17,11 +17,12 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_accounts import accounts as konta
-from nexus_home import zdarzenia_aplikacji
+from nexus_accounts import app_events as zdarzenia_aplikacji
+from nexus_accounts.mail import messages as wiadomosci
+from nexus_accounts.mail import queue as kolejka
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.zdarzenia_aplikacji import TYP_DANE_PONAD_PLAN
-from nexus_home.poczta import kolejka, wiadomosci
 
 __all__ = [
     "TYP_DANE_PONAD_PLAN",

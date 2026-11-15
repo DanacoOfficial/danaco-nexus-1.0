@@ -3,8 +3,8 @@
 
 Moduły kont wołają ``nexus_home.account_events``; płatności rejestrują tam obsługę. Plany i płatności
 czytają konta przez ``nexus_home.account_directory`` (identyfikator, adres, nazwa, wiadomość), bez modeli
-i modułów kont. Formatowanie wiadomości (``poczta.wiadomosci``: kody szablonów, daty, kwoty) jest czystą
-funkcją bez bazy i zostaje dozwolone do porcji 4d (poczta systemowa w programie kont).
+i modułów kont. Formatowanie wiadomości płatności (kody szablonów, daty, kwoty) jest w czystym module
+``nexus_home.message_format``; poczta systemowa (``nexus_accounts.mail``) należy do programu kont.
 """
 
 from __future__ import annotations
@@ -29,14 +29,7 @@ MODULY_KONT = (
     "account_events.py",
     "account_directory.py",
     "admin_actions.py",
-    "eksport_danych.py",
     NEXUS_ACCOUNTS,
-    "konta_startowe.py",
-    "przeniesienie_kont.py",
-    "skrzynki_kont.py",
-    "sync_usuwanie.py",
-    "zdarzenia_aplikacji.py",
-    "poczta",
     "models/konta.py",
     "models/oidc.py",
     "models/zgody.py",
@@ -55,6 +48,7 @@ MODULY_PLATNOSCI = (
     "przeniesienie_planow.py",
     "zachowanie_danych.py",
     "rodzina_firma.py",
+    "message_format.py",
 )
 ZAKAZANE_PLATNOSCIOM = (
     "nexus_home.models.konta",
@@ -64,12 +58,6 @@ ZAKAZANE_PLATNOSCIOM = (
     "nexus_home.models.zgody",
     "nexus_home.models.zdarzenia_aplikacji",
     "nexus_accounts",
-    "nexus_home.konta_startowe",
-    "nexus_home.skrzynki_kont",
-    "nexus_home.zdarzenia_aplikacji",
-    "nexus_home.sync_usuwanie",
-    "nexus_home.poczta.kolejka",
-    "nexus_home.poczta.zdarzenia_kont",
 )
 
 

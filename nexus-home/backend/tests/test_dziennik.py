@@ -312,7 +312,7 @@ def test_blokada_i_odblokowanie_wysylaja_wiadomosci_bez_powodu_bez_przelacznika(
 
 
 def test_wiadomosc_o_blokadzie_sklada_sie_z_szablonu(settings: Settings) -> None:
-    from nexus_home.poczta import wiadomosci
+    from nexus_accounts.mail import messages as wiadomosci
 
     for kod in (wiadomosci.KOD_KONTO_ZABLOKOWANE, wiadomosci.KOD_KONTO_ODBLOKOWANE):
         tresc = wiadomosci.zbuduj(

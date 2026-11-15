@@ -25,6 +25,8 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from nexus_accounts.mail import messages as wiadomosci
+from nexus_accounts.mail import smtp
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.logging_setup import bez_adresow, maskuj_adres
@@ -36,7 +38,6 @@ from nexus_home.models.poczta import (
     STAN_WYSLANA,
     WiadomoscPoczty,
 )
-from nexus_home.poczta import smtp, wiadomosci
 
 logger = logging.getLogger(__name__)
 

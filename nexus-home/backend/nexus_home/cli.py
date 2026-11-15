@@ -20,19 +20,19 @@ from decimal import Decimal
 from pathlib import Path
 
 from nexus_accounts import admin as administracja_kont
+from nexus_accounts import app_events as zdarzenia_aplikacji
 from nexus_accounts import backchannel_logout as wylogowanie_zaplecza
+from nexus_accounts import starter_accounts as konta_startowe
+from nexus_accounts import sync_deletion as sync_usuwanie
+from nexus_accounts.account_migration import BladPrzeniesienia, opis_wyniku, przenies_konta
+from nexus_accounts.mail import document_changes as zmiana_dokumentow
+from nexus_accounts.mail import messages as wiadomosci
+from nexus_accounts.mail import queue as kolejka_poczty
+from nexus_accounts.mail import smtp
 from nexus_accounts.oidc.clients import APLIKACJE
 from nexus_accounts.oidc.keys import RETENCJA, magazyn
 from nexus_accounts.two_factor import secret as sekret
-from nexus_home import (
-    konta_startowe,
-    lejek,
-    migrations,
-    plany_reczne,
-    sync_usuwanie,
-    zachowanie_danych,
-    zdarzenia_aplikacji,
-)
+from nexus_home import lejek, migrations, plany_reczne, zachowanie_danych
 from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
@@ -42,9 +42,6 @@ from nexus_home.platnosci.ceny_stripe import cofnij_na_ceny_netto, przenies_na_c
 from nexus_home.platnosci.klient import BladStripe
 from nexus_home.platnosci.konfiguracja import ustawienia_platnosci
 from nexus_home.platnosci.zdarzenia import ponow_zdarzenia, stan_dziennika
-from nexus_home.poczta import kolejka as kolejka_poczty
-from nexus_home.poczta import smtp, wiadomosci, zmiana_dokumentow
-from nexus_home.przeniesienie_kont import BladPrzeniesienia, opis_wyniku, przenies_konta
 from nexus_home.przeniesienie_planow import opis_wyniku as opis_planow
 from nexus_home.przeniesienie_planow import przenies_plany
 

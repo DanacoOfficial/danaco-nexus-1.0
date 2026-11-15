@@ -12,12 +12,13 @@ from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_accounts import accounts as konta
+from nexus_accounts import mailboxes as skrzynki_kont
 from nexus_accounts.api.auth import client_ip
-from nexus_home import skrzynki_kont
+from nexus_accounts.mail import messages as wiadomosci
+from nexus_accounts.mail import queue as kolejka
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
 from nexus_home.models.konta import PortalUser
-from nexus_home.poczta import kolejka, wiadomosci
 
 
 def _zrodlo(request: Request) -> dict[str, str]:

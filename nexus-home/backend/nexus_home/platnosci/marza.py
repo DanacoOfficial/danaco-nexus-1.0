@@ -30,11 +30,11 @@ from sqlalchemy import select
 
 from nexus_home import account_directory
 from nexus_home.db import Database, utcnow
+from nexus_home.message_format import STREFA
 from nexus_home.models.marza import ParametrMarzy
 from nexus_home.platnosci.kredyty import RuchKredytow
 from nexus_home.platnosci.model import Faktura, Subskrypcja
 from nexus_home.platnosci.plany import STAWKA_VAT
-from nexus_home.poczta.wiadomosci import STREFA
 from nexus_home.przeniesienie_planow import DOMENA_GOSCI
 
 TYGODNIE = 8

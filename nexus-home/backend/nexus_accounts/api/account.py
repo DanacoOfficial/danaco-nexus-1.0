@@ -18,19 +18,23 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from nexus_accounts import account_apps as aplikacje_konta
 from nexus_accounts import accounts as konta
 from nexus_accounts import captcha
 from nexus_accounts import consents as zgody
+from nexus_accounts import data_export as eksport_danych
+from nexus_accounts import mailboxes as skrzynki_kont
 from nexus_accounts import security_log as dziennik_bezpieczenstwa
 from nexus_accounts.api.auth import ZA_DUZO_PROB, client_ip, grupa_adresu, klucz_konta, token_hash
 from nexus_accounts.attempt_limits import TrwalyLimit, z_zadania
+from nexus_accounts.mail import account_notices as zdarzenia_kont
+from nexus_accounts.mail import queue as kolejka
 from nexus_accounts.oidc import service as serwis
 from nexus_accounts.two_factor import services as dwuetapowe
-from nexus_home import account_events, aplikacje_konta, eksport_danych, skrzynki_kont
+from nexus_home import account_events
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalSession, PortalUser
-from nexus_home.poczta import kolejka, zdarzenia_kont
 
 logger = logging.getLogger(__name__)
 

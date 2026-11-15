@@ -14,12 +14,13 @@ from typing import Any
 
 from sqlalchemy import select
 
+from nexus_accounts.account_migration import DOMENA_GOSCI
+from nexus_accounts.mail import messages as wiadomosci
+from nexus_accounts.mail import queue as kolejka
 from nexus_home.config import Settings
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.poczta import WiadomoscPoczty
-from nexus_home.poczta import kolejka, wiadomosci
-from nexus_home.przeniesienie_kont import DOMENA_GOSCI
 
 KOD = "zmiana-dokumentow"
 #: Dokument → (mianownik, miejscownik, ścieżka na stronie dokumentów).

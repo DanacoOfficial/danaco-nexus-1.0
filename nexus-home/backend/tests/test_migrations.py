@@ -230,6 +230,8 @@ def test_polecenie_schemat_stan_i_migruj(
         get_settings.cache_clear()
 
 
-@pytest.mark.parametrize("sciezka", ["api/app.py", "cli.py", "przeniesienie_kont.py"])
+@pytest.mark.parametrize(
+    "sciezka", ["api/app.py", "cli.py", "../nexus_accounts/account_migration.py", "../nexus_accounts/app.py"]
+)
 def test_start_procesu_nie_zmienia_schematu(sciezka: str) -> None:
     assert "create_schema()" not in (NEXUS_HOME / sciezka).read_text(encoding="utf-8")

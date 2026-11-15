@@ -31,8 +31,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_accounts import accounts as konta
+from nexus_accounts import app_events as zdarzenia_aplikacji
 from nexus_accounts.accounts import BladKonta
-from nexus_home import zdarzenia_aplikacji
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser

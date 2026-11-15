@@ -6,7 +6,7 @@ Szablony wiadomości systemowych kont w dwóch postaciach (HTML i tekst) oraz wy
 
 ## Kto korzysta
 
-Moduł `poczta/wiadomosci.py` (wczytanie wykazu i render Jinja2), proces roboczy wysyłki, testy `backend/tests/test_poczta.py`. Opis wiadomości i wyzwalaczy: `dokumentacja/poczta-systemowa.md`.
+Moduł `mail/messages.py` (wczytanie wykazu i render Jinja2), proces roboczy wysyłki, testy `backend/tests/test_poczta.py`. Opis wiadomości i wyzwalaczy: `dokumentacja/poczta-systemowa.md`.
 
 ## Wykaz
 

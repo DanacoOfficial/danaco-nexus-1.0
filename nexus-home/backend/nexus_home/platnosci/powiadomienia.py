@@ -16,11 +16,11 @@ from typing import Any
 from sqlalchemy import select
 
 from nexus_home import account_directory
+from nexus_home import message_format as wiadomosci
 from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus_home.platnosci.plany import pozycja_katalogu
-from nexus_home.poczta import wiadomosci
 
 logger = logging.getLogger(__name__)
 

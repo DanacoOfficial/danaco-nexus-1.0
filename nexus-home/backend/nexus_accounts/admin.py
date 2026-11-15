@@ -16,6 +16,8 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_accounts import security_log as dziennik_bezpieczenstwa
+from nexus_accounts.mail import messages as wiadomosci
+from nexus_accounts.mail import queue as kolejka
 from nexus_accounts.oidc.service import uniewaznij_konto, urzadzenia_konta
 from nexus_accounts.two_factor import services as dwuetapowe
 from nexus_home import account_events
@@ -24,7 +26,6 @@ from nexus_home.db import Database, utcnow
 from nexus_home.models.administracja import CzynnoscAdministratora
 from nexus_home.models.konta import PortalPasswordReset, PortalSession, PortalUser
 from nexus_home.models.oidc import OidcUrzadzenie
-from nexus_home.poczta import kolejka, wiadomosci
 
 __all__ = ["BladAdministracji", "blokuj", "odblokuj", "pokaz", "wykonawca", "wylacz_drugi_skladnik"]
 

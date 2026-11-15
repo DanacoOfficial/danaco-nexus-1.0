@@ -17,7 +17,9 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from nexus_home import skrzynki_kont, zachowanie_danych, zdarzenia_aplikacji
+from nexus_accounts import app_events as zdarzenia_aplikacji
+from nexus_accounts import mailboxes as skrzynki_kont
+from nexus_home import zachowanie_danych
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
@@ -534,7 +536,7 @@ def test_rejestracja_z_next_do_authorize_zwraca_ten_adres_bez_drugiego_logowania
 
 
 def test_wiadomosci_konta_wychodza_na_adres_kontaktowy(client: TestClient, settings: Settings) -> None:
-    from nexus_home.poczta import kolejka
+    from nexus_accounts.mail import queue as kolejka
 
     dane = rejestruj(client, email_kontaktowy="anna@example.com").json()
 
