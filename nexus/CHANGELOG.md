@@ -1,15 +1,108 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Dziennik zmian
 
 Format zgodny z [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/),
 numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
+Sekcje wydań odpowiadają katalogom `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/<wydanie>`
+(rewizja w pliku `WYDANIE-COMMIT`, czas w `WYDANIE-DATA`, UTC). Rejestr commitów wydania obejmuje commity katalogu
+`nexus/` monorepo (do 14.10.2026 — repozytorium samodzielnego Nexusa) od rewizji poprzedniego wydania do rewizji
+wydania, bez commitów scalających; wpisy z autoryzacją pochodzą z rejestru `danaco-changelog` (06–17.10.2026).
+Numery nr-7, nr-9, nr-12, nr-13 i nr-19…nr-21 nie mają katalogów wydań; `releases/nexus/rollback` nie jest wydaniem.
+
 ## [Nieopublikowane]
 
-### Rejestr commitów katalogu nexus/ (06–17.10.2026)
+Zmiany po wydaniu nr-27 (`72a7f9f4c`).
 
-Wpisy rejestru `danaco-changelog` (data, opis commita, autoryzacja, skrót commita), który 17.10.2026 nadpisał ten
-plik; dopisane przy przywróceniu pełnego dziennika 19.10.2026.
+### Rejestr commitów
 
+- 2026-11-15 · docs(nexus): wynik potwierdzenia izolacji narzędzi na stagingu (15.11.2026) · `3ec56024c`
+- 2026-11-15 · docs(nexus): stan realizacji z dowodami etapów 1–4 i 6, zakres 1.0 bez etapu 7 i magazynu S3 · `13abc181a`
+- 2026-11-15 · chore(nexus): konfiguracja ruff dla skryptów poza zapleczem i poprawki lintu · `068d5cc4d`
+- 2026-11-15 · feat(konta): token tylko tożsamości; Nexus czyta plan i dostęp z /api/dostep · `72a23f3fc`
+- 2026-11-15 · feat(umowy): godziny dostępu dziecka w umowach nexus-one i rodzina-firma · `f67b62b38`
+- 2026-11-13 · refactor(platforma): usunięcie nieużywanych skryptów sum, indeksu instrukcji i wykazu programów · `17b0c8211`
+- 2026-11-13 · refactor(wydania): usunięcie obsługi dawnego układu katalogów wydań · `ca2863770`
+- 2026-11-13 · docs(nexus): stan bieżący kont usług, środowiska deweloperskiego i dokumentów · `009dd5c95`
+- 2026-11-13 · docs(nexus): usunięcie odwołań do planów i wyników z dni wdrożeń · `29caa8ea2`
+- 2026-11-13 · chore(nexus): usunięcie historycznego pulpitu lejka sprzedażowego · `935abd5ac`
+- 2026-11-13 · docs(nexus): usunięcie planu usługi poczty i protokołu prób przekaźnika · `b8ac31096`
+- 2026-11-13 · fix(docs): restore base file names and revert unsourced designation replacements · `99fc75243`
+- 2026-11-13 · chore(repo): apply server name and designation closure changes · `c3d84272a`
+- 2026-11-13 · chore(repo): commit pending changes and server name and designation updates · `8f86893b2`
+
+## [nr-27] — 2026-11-11
+
+Wydanie `2026-11-11_0601_nr-27`, rewizja `72a7f9f4c`; poprzednie wydanie: nr-26.
+
+### Rejestr commitów (6)
+
+- 2026-11-11 · feat(units): add the staging cleanup process unit · `72a7f9f4c`
+- 2026-11-08 · fix(cleanup): remove locked work directories and stale tmp artifacts in the cleanup process · `8953d80ad`
+- 2026-11-08 · fix(package): import the onnx runtime environment module at package load · `05483879e`
+- 2026-11-08 · feat(cleanup): add locked tree removal, tmp cleanup and onnx telemetry switch · `492b71257`
+- 2026-11-06 · feat(nexus): name the stages staging and production · `1cdde1ff7`
+- 2026-11-06 · chore(nexus): align .env.example with renamed program directories · `ffc29afed`
+
+## [nr-26] — 2026-11-06
+
+Wydanie `2026-11-06_0216_nr-26`, rewizja `252ac90aa`; poprzednie wydanie: nr-25.
+
+### Rejestr commitów (2)
+
+- 2026-11-05 · docs(nexus): list test_runner_node_bin.py in the backend tests README · `5d56530ba`
+- 2026-11-05 · fix(nexus): rename the browser session socket directory to nexus-browser · `6190a88cd`
+
+## [nr-25] — 2026-11-05
+
+Wydanie `2026-11-05_2203_nr-25`, rewizja `49313a409`; poprzednie wydanie: nr-24.
+
+### Rejestr commitów (5)
+
+- 2026-11-05 · style(nexus): shorten the node_bin test names to the line limit · `49313a409`
+- 2026-11-05 · fix(nexus): remove temporary directories and lock files left by the backend tests · `31d26d75d`
+- 2026-11-05 · fix(nexus): fall back to node from PATH when the Code CLI version store is not readable · `a8e3e9aab`
+- 2026-11-05 · refactor(nexus): rename the mail secret paths hasla and zarzadzanie.env to passwords and management.env · `f0db59aa4`
+- 2026-11-05 · fix(config): read the Nexus server rules from /etc/danaco/danaco-nexus-agent/rules · `7e5b42596`
+
+## [nr-24] — 2026-11-05
+
+Wydanie `2026-11-05_0644_nr-24`, rewizja `d2ae84739`; poprzednie wydanie: nr-23.
+
+### Rejestr commitów (4)
+
+- 2026-11-05 · test(nexus): wait for the release marker in the Co nowego section test · `d2ae84739`
+- 2026-11-05 · fix(nexus): refuse the Kod mode on the launcher path until a nexus/code profile exists · `a976e65db`
+- 2026-11-05 · feat(nexus): run the agent through the launcher and the API gateway · `d27ad6d36`
+- 2026-11-05 · refactor(nexus): rename the alarmy module, command and units to alerts · `4f6f4e11a`
+
+## [nr-23] — 2026-11-05
+
+Wydanie `2026-11-05_0607_nr-23`, rewizja `5cd4f5ee5`; poprzednie wydanie: nr-22.
+
+### Rejestr commitów (1)
+
+- 2026-11-05 · fix(nexus): run occ through a broker and map the sandbox SDK overlay group · `5cd4f5ee5`
+
+## [nr-22] — 2026-11-05
+
+Wydanie `2026-11-05_0551_nr-22`, rewizja `864f711f8`; poprzednie wydanie: nr-18.
+
+### Rejestr commitów (21)
+
+- 2026-11-05 · fix(nexus): require the renamed alerts timer before a production promotion · `864f711f8`
+- 2026-11-05 · fix(nexus): point the Code CLI overlays to the renamed config templates · `9cc827d41`
+- 2026-11-05 · feat(nexus): run helper model functions through a Code CLI broker · `0f5789eca`
+- 2026-11-05 · fix(deps): upgrade vulnerable npm dependencies of the Nexus clients · `7a8597c48`
+- 2026-11-05 · refactor(nexus): migrate program and engine paths to the current server layout · `9c81e76e1`
+- 2026-10-19 · Podział kont: test usług pomocniczych w formacie ruff (po skróceniu nazwy konta w 783a92f9a) · `db127d192`
+- 2026-10-19 · Poczta nexusa: test planu oczekuje podpisu DKIM obu domen kluczami z katalogu sekretów · `ba6dea08b`
+- 2026-10-19 · Poczta nexusa: plan Stalwarta z podpisem DKIM (upsert DkimSignature, klucze z /etc/danaco/secrets) · `3fd2599e9`
+- 2026-10-19 · Poczta nexusa: zastosuj.sh woła logowanie_curl (literówka logowania_curl wyłączała kontrolę schematu) · `07ad00ac4`
+- 2026-10-19 · Nexus: przywrócony pełny dziennik zmian (CHANGELOG.md nadpisany 17.10 przez danaco-changelog) · `3bd32ef8f`
+- 2026-10-19 · Podział kont: konto i rola usług Nexusa 1.0 to danaco-nexus, etap B przejściowo na danaco-nexus-agent · `783a92f9a`
+- 2026-10-19 · Poczta nexusa: plan Stalwarta z resolverem DNS po TCP (OVH) i zastosuj.sh --tylko · `53b5e73f9`
+- 2026-10-19 · Audyt i naprawa kompleksowa: bezpieczeństwo, poprawność, umowy, wydania, narzędzia, dokumentacja (#1) · `0369b97e6`
 - 2026-10-17 · Grafiki marki Nexus: „okno” zamiast dawnej nazwy w nazwach plików tła, key visuali i zrzutów (decyzja Danaco Official 17.10.2026) · Autoryzował: BRAK AUTORYZACJI · `acfdf713b`
 - 2026-10-17 · Bez słowa „pośrednik” (decyzja Danaco Official 17.10.2026): monorepo bez katalogów komponentów · Autoryzował: BRAK AUTORYZACJI · `5714565cf`
 - 2026-10-17 · Kontrola jakości zamiast „bramki” (decyzja Danaco Official 17.10.2026): monorepo bez katalogów komponentów · Autoryzował: BRAK AUTORYZACJI · `7f31b0e6a`
@@ -18,54 +111,59 @@ plik; dopisane przy przywróceniu pełnego dziennika 19.10.2026.
 - 2026-10-16 · Okno nexusa: domyślne konto usług danaco-nexus-agent w skryptach wdrożeń i wartościach jednostek · Autoryzował: Danaco Official (17.10.2026, „No to działaj … wszystko zatwierdzone”) · `937f817dd`
 - 2026-10-16 · Okno nexusa: konto danaco-nexus -> danaco-nexus-agent (UID 999), rola bazy Nexusa 1.0 razem z kontem · Autoryzował: Danaco Official (16.10.2026, „Przygotuj okno nexusa: zmiana nazwy roli bazy danaco-nexus na danaco-nexus-agent razem z kontem”) · `ac76e29be`
 - 2026-10-14 · O43: katalog danaco-server-config w komunikacie wydania (dawniej danaco-serwer-config) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `34e8f5aa6`
+
+## [nr-18] — 2026-10-14
+
+Wydanie `2026-10-15_0140_nr-18`, rewizja `fdd88769d`; poprzednie wydanie: nr-17.
+
+### Rejestr commitów (2)
+
 - 2026-10-14 · Nexus: test adresu bazy w granicy długości wiersza (ruff E501, po fdbe0d5f5) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `fdd88769d`
 - 2026-10-14 · Drugi katalog gniazd bazy Nexusa 1.0: /run/danaco-nexus-sockets/nexus-1.0 (dawniej /run/danaco-nexus-gniazda, decyzja D03) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `fdbe0d5f5`
+
+## [nr-17] — 2026-10-14
+
+Wydanie `2026-10-15_0053_nr-17`, rewizja `3f07325b9`; poprzednie wydanie: nr-16.
+
+### Rejestr commitów (2)
+
 - 2026-10-14 · Nexus: test jednostek poczty w granicy długości wiersza (ruff E501) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `3f07325b9`
 - 2026-10-14 · Nexus: jednostki poczty danaco-mail-cert i danaco-mail-logs-cleanup (dawniej danaco-poczta-cert, danaco-poczta-logi) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `d039c5e4e`
+
+## [nr-16] — 2026-10-14
+
+Wydanie `2026-10-15_0000_nr-16`, rewizja `06aef0271`; poprzednie wydanie: nr-15.
+
+### Rejestr commitów (2)
+
 - 2026-10-14 · Nexus 1.0: jednostki danaco-nexus-cleanup i danaco-nexus-notify (dawniej porzadki, powiadomienia) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `06aef0271`
 - 2026-10-14 · Nexus: jawne wpisy .gitignore zasobów marki przeniesionych ze starego klonu (F9a) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `1840fc5ea`
+
+## [nr-15] — 2026-10-14
+
+Wydanie `2026-10-14_2206_nr-15`, rewizja `810a16702`; poprzednie wydanie: nr-14.
+
+### Rejestr commitów (15)
+
 - 2026-10-14 · G13: podpolecenie `command` programu Code CLI serwera zamiast `polecenie` (adapter miejsca, testy, opisy) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `480e76be1`
-- 2026-10-14 · Nexus: nazwy plików sekretów etapów po P10.2 w testach E2E, kontroli konfiguracji i ścieżkach domyślnych (G9) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a6585df74`
-- 2026-10-14 · Scalenie: nexus-testy drugiego wykonawcy (stan bbdce9af: nexus-testy eb3b8f45 + 88b93814 + bbdce9af) do main przed oknem G9 · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `1d29ac50c`
-- 2026-10-14 · Nexus: wyjątek LanguageTool dla subdomeny app.danaco-nexus.pl w tekstach witryny · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `344000d70`
-- 2026-10-14 · Nexus: krok „sekrety” bramki uwzględnia wyjątki gitleaks całego monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `fae5b6f71`
-- 2026-10-14 · Nexus: pule studia projektowego design-studio-{graphics,3d,video} (G9, regulamin danaco-nexus 21.2) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `ea0376d82`
-- 2026-10-14 · Nexus: test poczty na telefonie z atrapą stanu skrzynek konta · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bbdce9af4`
-- 2026-10-14 · G2: README narzędzi agenta nexus/backend/nexus/tools (bez przenoszenia) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `62b8445de`
-- 2026-10-14 · Nexus: media marki w kopii do budowy szukane w podkatalogu aplikacji monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `88b938142`
-- 2026-10-14 · Nexus: plik środowiska etapu według układu (nexus_env_etapu) w nexus-cli i przedsionek-zaloz · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `6a2708205`
-- 2026-10-14 · Platforma: szablony jednostek procesów Nexusa (media, powiadomienia, porządki, alarmy) w main · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `df798089a`
-- 2026-10-14 · Nexus: test bramki klientów z atrapą budowy pulpitu · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bc3c34a4b`
-- 2026-10-14 · Nexus: piaskownica ukrywa pamięci kont pod nową nazwą katalogu (accounts) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a838e4f97`
-- 2026-10-14 · Nexus: test limitów poczty zgodny z planem bez dławików (dokończenie przeniesienia 4f0f3b6a) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `6da9d85f0`
-- 2026-10-14 · Nexus: nazwy plików sekretów etapów zgodne z P10.2 w skryptach deploy i testach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `03509875d`
-- 2026-10-14 · Nexus: nazwy kont modelu account-N spójnie w testach kont i opisach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `091d5faf7`
-- 2026-10-14 · test: testy zgodne z kodem i platformą po rundach 4–6 oraz zmianie nazw · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `740679072`
-- 2026-10-14 · refactor(deploy): nazwy jednostek i plików bramy zgodne z platformą (staging, cloud, mail-server) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `d26e52298`
-- 2026-10-14 · Nexus: testy zbierane tak samo w każdym procesie pytest-xdist; ruff czysty · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `c3f08c522`
-- 2026-10-14 · Nexus: krok „sekrety” bramki uwzględnia wyjątki gitleaks całego monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `96c4acb43`
-- 2026-10-14 · P11.15 C3: klienci.sh i testy wydań Nexusa na monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `745dbc99a`
-- 2026-10-14 · P11.15 C3: skrypty wydań na monorepo (bez siblingów i git subtree pull) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `d39142b8f`
-- 2026-10-14 · P11.15: zmiany robocze P10.2 z siblingów i drzewa main (nazwy plików sekretów EN, konto danaco-mail) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `f6b6879e3`
-- 2026-10-14 · P11.15: scalenie siblinga nexus (main 576c09d1, P9 W1: gniazdo brokera maszyn) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `1865263e3`
-- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu current w kodzie układu (nexus/uklad.py, deploy/uklad.sh, nexus-home-cli.sh, zapisz-poczte.sh) i testach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a8ebab91a`
-- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu programu app → current (mapa p11-c/mapa-app-current-nexus.tsv: 52 wiersze, 23 pliki; wydania/uklad.sh nazwa_dowiazania) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bec20bc21`
-- 2026-10-14 · P11.15: nazwy W-I nałożone na treść siblingów (mapa p11-c/mapa-w-i-nexus-1.0.tsv: 47 wierszy, 29 plików) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `e6aee33a8`
-- 2026-10-14 · P11.15: scalenie repozytorium samodzielnego nexus (f4598936) do katalogu nexus/ · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bf96bf338`
-- 2026-10-13 · Zmiana nazw (W-I, E11d): nazwy plikow sekretow bramy staging w Caddy, instalacji i dokumentacji · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `0b70e1adc`
-- 2026-10-13 · Zmiana nazw (W-I, E11d): jednostki chmury i stagingu — szablony, skrypty, testy, Caddy i dokumentacja · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `4d3e08616`
-- 2026-10-13 · Zmiana nazw (W-I, E11c): danaco-poczta.service na danaco-mail-server.service w jednostce, skryptach, testach i dokumentacji poczty · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `921ab1e1e`
-- 2026-10-11 · Nexus 1.0: instalatory, jednostki poczty, plan Stalwarta, wzory env i testy wskazują /etc/danaco/secrets wprost, polecenie właściciela 11.10 · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `8e1197eaa`
-- 2026-10-10 · Wydanie nexus 2026-10-10_2358_nr-11 na produkcji (88ea824045eb) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `0e524e382`
-- 2026-10-10 · Nexus: wydanie 2026-10-10_2338_nr-10 (subtree pull e8d991e6) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `f96861bd6`
-- 2026-10-10 · Ścieżki po przeprowadzce: wartości domyślne skryptów, montowanie /danaco-nexus i dokumentacja na układzie /danaco-nexus · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `89cad7fa0`
-- 2026-10-07 · Usunięcie kopii witryny z 28.09 z drzewa nexus · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `27a9d42a7`
-- 2026-10-07 · Wydanie nexus 2026-10-07_0922_nr-8 na produkcji (5074e812286a) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `eef03a1a0`
-- 2026-10-07 · Wydanie nexus 2026-10-07_0533_nr-6 na produkcji (3540fc4aeadc) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `06790c292`
-- 2026-10-07 · Subtree nexus: agregaty SEO zgodne z serwerem · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `342fb3ecc`
-- 2026-10-07 · Subtree nexus: porządki po przeprowadzce · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `3425a7a90`
-- 2026-10-07 · Nexus: wydanie 2026-10-07_0208_nr-5 · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `94fd80c27`
-- 2026-10-06 · Nexus do nexus/ z pełną historią · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `00a941431`
+- 2026-10-14 · Nexus: wyjątek LanguageTool dla subdomeny app.danaco-nexus.pl w tekstach witryny · `4c19c8204`
+- 2026-10-14 · Nexus: test poczty na telefonie z atrapą stanu skrzynek konta · `efcd806db`
+- 2026-10-14 · Nexus: media marki w kopii do budowy szukane w podkatalogu aplikacji monorepo · `c125c3fcd`
+- 2026-10-14 · Nexus: plik środowiska etapu według układu (nexus_env_etapu) w nexus-cli i przedsionek-zaloz · `1d134544c`
+- 2026-10-14 · Platforma: szablony jednostek procesów Nexusa (media, powiadomienia, porządki, alarmy) w main · `a1cd1a44a`
+- 2026-10-14 · Nexus: test bramki klientów z atrapą budowy pulpitu · `2aaca8a62`
+- 2026-10-14 · Nexus: piaskownica ukrywa pamięci kont pod nową nazwą katalogu (accounts) · `164beba5e`
+- 2026-10-14 · Nexus: test limitów poczty zgodny z planem bez dławików (dokończenie przeniesienia 4f0f3b6a) · `3c6a1bf89`
+- 2026-10-14 · Nexus: nazwy plików sekretów etapów zgodne z P10.2 w skryptach deploy i testach · `1e8c5e6f6`
+- 2026-10-14 · Nexus: nazwy kont modelu account-N spójnie w testach kont i opisach · `cc495afd3`
+- 2026-10-14 · test: testy zgodne z kodem i platformą po rundach 4–6 oraz zmianie nazw · `d615863b8`
+- 2026-10-14 · refactor(deploy): nazwy jednostek i plików bramy zgodne z platformą (staging, cloud, mail-server) · `2564eddb3`
+- 2026-10-14 · Nexus: testy zbierane tak samo w każdym procesie pytest-xdist; ruff czysty · `ce9df9bb0`
+- 2026-10-14 · Nexus: krok „sekrety” bramki uwzględnia wyjątki gitleaks całego monorepo · `7e8ec94ca`
+
+## [nr-14] — 2026-10-14
+
+Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 
 ### Nazwy pul studia projektowego (14.10.2026)
 
@@ -280,6 +378,175 @@ plik; dopisane przy przywróceniu pełnego dziennika 19.10.2026.
 - Zmiany nie były sprawdzone uruchomieniem testów (zakaz właściciela) — tylko `ruff`, `mypy`, `tsc --noEmit`
   i SQL migracji w trybie offline.
 
+### Realizacja audytu, część funkcjonalna (11.10.2026)
+
+- **Scalenia:** `rodzina-firma` (rewizja `0004`), `zgodnosc-umow` i `poczta-hosta`.
+- **Kopie zapasowe (decyzja z 11.10.2026):** kontrola „kopia zapasowa” tylko informuje (bez oceny świeżości i składników);
+  domyślna lista czerwonych kontroli w instalacji jest pusta; usunięto wzmianki o kopii zapasowej z komentarzy.
+- **Porządki:** pliki bez rozmowy i katalogu są po 90 dniach oznaczane w metadanych (bez usuwania); z bazy wiedzy znikają
+  wektory plików, których nie ma w bazie (nowy punkt `/identyfikatory` procesu indeksującego).
+- **Proces roboczy:** start wymaga programów narzędzi na ścieżce (`NEXUS_WORKER_WYMAGA_PROGRAMOW`); narzędzie zwraca
+  najwyżej `NEXUS_NARZEDZIA_MAX_PLIKOW_WYNIKU` plików.
+- **API:** replika po SIGTERM kończy strumienie SSE komentarzem `: zamykanie`; metryki `nexus_pierwszy_znak_sekundy`
+  i `nexus_opoznienie_zdarzenia_sekundy`.
+- **Android:** magazyn klucza urządzenia szyfruje AES-256-GCM kluczem z Android Keystore (bez `security-crypto`);
+  stary magazyn jest usuwany, urządzenie prosi o nowy klucz.
+- **Dokumentacja:** portal, lista kontrolna poczty, integracja Nexus One (porty drugiego toru, brama, `assetlinks.json`
+  na domenie głównej), rejestr czynności i mapa danych (rodziny, organizacje), cennik kredytów z 04.10, ROADMAPA,
+  BACKLOG i architektura (wyzwalacz bramek wykreślony decyzją o testach, limit zadań w tle, cykl życia danych).
+
+### Rejestr commitów (137)
+
+- 2026-10-14 · Nexus: nazwy plików sekretów etapów po P10.2 w testach E2E, kontroli konfiguracji i ścieżkach domyślnych (G9) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a6585df74`
+- 2026-10-14 · Nexus: wyjątek LanguageTool dla subdomeny app.danaco-nexus.pl w tekstach witryny · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `344000d70`
+- 2026-10-14 · Nexus: krok „sekrety” bramki uwzględnia wyjątki gitleaks całego monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `fae5b6f71`
+- 2026-10-14 · Nexus: pule studia projektowego design-studio-{graphics,3d,video} (G9, regulamin danaco-nexus 21.2) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `ea0376d82`
+- 2026-10-14 · Nexus: test poczty na telefonie z atrapą stanu skrzynek konta · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bbdce9af4`
+- 2026-10-14 · G2: README narzędzi agenta nexus/backend/nexus/tools (bez przenoszenia) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `62b8445de`
+- 2026-10-14 · Nexus: media marki w kopii do budowy szukane w podkatalogu aplikacji monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `88b938142`
+- 2026-10-14 · Nexus: plik środowiska etapu według układu (nexus_env_etapu) w nexus-cli i przedsionek-zaloz · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `6a2708205`
+- 2026-10-14 · Platforma: szablony jednostek procesów Nexusa (media, powiadomienia, porządki, alarmy) w main · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `df798089a`
+- 2026-10-14 · Nexus: test bramki klientów z atrapą budowy pulpitu · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bc3c34a4b`
+- 2026-10-14 · Nexus: piaskownica ukrywa pamięci kont pod nową nazwą katalogu (accounts) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a838e4f97`
+- 2026-10-14 · Nexus: test limitów poczty zgodny z planem bez dławików (dokończenie przeniesienia 4f0f3b6a) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `6da9d85f0`
+- 2026-10-14 · Nexus: nazwy plików sekretów etapów zgodne z P10.2 w skryptach deploy i testach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `03509875d`
+- 2026-10-14 · Nexus: nazwy kont modelu account-N spójnie w testach kont i opisach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `091d5faf7`
+- 2026-10-14 · test: testy zgodne z kodem i platformą po rundach 4–6 oraz zmianie nazw · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `740679072`
+- 2026-10-14 · refactor(deploy): nazwy jednostek i plików bramy zgodne z platformą (staging, cloud, mail-server) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `d26e52298`
+- 2026-10-14 · Nexus: testy zbierane tak samo w każdym procesie pytest-xdist; ruff czysty · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `c3f08c522`
+- 2026-10-14 · Nexus: krok „sekrety” bramki uwzględnia wyjątki gitleaks całego monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `96c4acb43`
+- 2026-10-14 · P10.2–P10.4: nazwy kont, jednostek i ścieżek sekretów, zmiennych DANACO_* (łatki 14.10) · `41c21f5ec`
+- 2026-10-14 · P11.15 C3: klienci.sh i testy wydań Nexusa na monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `745dbc99a`
+- 2026-10-14 · P11.15 C3: skrypty wydań na monorepo (bez siblingów i git subtree pull) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `d39142b8f`
+- 2026-10-14 · P11.15: zmiany robocze P10.2 z siblingów i drzewa main (nazwy plików sekretów EN, konto danaco-mail) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `f6b6879e3`
+- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu current w kodzie układu (nexus/uklad.py, deploy/uklad.sh, nexus-home-cli.sh, zapisz-poczte.sh) i testach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a8ebab91a`
+- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu programu app → current (mapa p11-c/mapa-app-current-nexus.tsv: 52 wiersze, 23 pliki; wydania/uklad.sh nazwa_dowiazania) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bec20bc21`
+- 2026-10-14 · P11.15: nazwy W-I nałożone na treść siblingów (mapa p11-c/mapa-w-i-nexus-1.0.tsv: 47 wierszy, 29 plików) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `e6aee33a8`
+- 2026-10-14 · Nexus 1.0: gniazdo brokera maszyn /run/danaco-vm-broker/api.sock (P9, W1) · `576c09d10`
+- 2026-10-13 · Zmiana nazw (W-I, E11d): nazwy plikow sekretow bramy staging w Caddy, instalacji i dokumentacji · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `0b70e1adc`
+- 2026-10-13 · Zmiana nazw (W-I, E11d): jednostki chmury i stagingu — szablony, skrypty, testy, Caddy i dokumentacja · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `4d3e08616`
+- 2026-10-13 · Zmiana nazw (W-I, E11c): danaco-poczta.service na danaco-mail-server.service w jednostce, skryptach, testach i dokumentacji poczty · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `921ab1e1e`
+- 2026-10-12 · fix(poczta): plan hosta przyjmuje None dla pola identyfikatora z nullable · `be6420858`
+- 2026-10-12 · docs(zgodnosc): DPA zgodny z wpisem powierzenie i dokumentami prawnymi Home · `206861bc2`
+- 2026-10-12 · feat(android): skrypt dopisujący odciski certyfikatów do assetlinks.json; porządek komentarzy godzin dostępu · `7bfcb1a1c`
+- 2026-10-12 · feat(desktop): instalator Windows bez podpisu dozwolony, podpis gdy jest certyfikat · `7de6af6ba`
+- 2026-10-12 · docs: rozmowy Nexus Mail zapisują się do pamięci konta; umowa silnika do oceny radcy · `be3fb0829`
+- 2026-10-12 · docs(zgodnosc): DPA — akceptacja umów opisana jako do wdrożenia w Home, bez dopowiedzeń · `b10ed6667`
+- 2026-10-12 · fix(dzienniki): format tekstowy maskuje też poświadczenia w adresach; przegląd dzienników zapisany w ROADMAPIE · `5d71363df`
+- 2026-10-12 · docs(zgodnosc): umowy powierzenia przyjmowane polem wyboru w Nexus Home; inspektor bez zmiany · `11a4d4804`
+- 2026-10-12 · docs: numery decyzji koordynatora w komentarzach i dokumentach zastąpione opisem rzeczy · `74ce125b5`
+- 2026-10-12 · Runda 5 (W5): dokumentacja zgody na wizerunek, migawek sesji i jednego asystenta; test wspólnej przestrzeni · `c5d55ee11`
+- 2026-10-12 · Zgoda na przetwarzanie wizerunku (decyzja 64) i migawki sesji domyślnie przy S3 (decyzja 65) · `efc162720`
+- 2026-10-12 · CHANGELOG: usunięte kody robocze; README portalu: adres aplikacji w wiadomościach · `511f13e74`
+- 2026-10-12 · Dokumentacja wydań i SEO: nazwy plików bramy, adresy strony produktu i aplikacji · `a3aa509e4`
+- 2026-10-12 · Dokumentacja: rejestr czynności, DPA, dostępność i plan usługi poczty zgodne z kodem i decyzjami · `72505ca95`
+- 2026-10-12 · Zawinięcie wiersza w teście agregatów · `1929be542`
+- 2026-10-12 · Adresy publiczne według bramy (decyzja 41): odsyłacze do aplikacji na app., strona produktu i portal na nexus. · `a1522a6bd`
+- 2026-10-12 · Roadmapa: aktualizacja Desktop w kodzie; drobne poprawki dokumentów · `6e64c7673`
+- 2026-10-12 · Dokumentacja: poczta hosta, wykazy README, CHANGELOG, zdarzenia konta · `6a1c41ab3`
+- 2026-10-12 · README poczty hosta: plan bez limitów zależnych od planu (decyzja 37) · `f69337885`
+- 2026-10-12 · Dokumentacja: przegląd względem kodu i decyzji; poprawione liczby, adresy, wersje i opisy nieaktualne · `61a437feb`
+- 2026-10-12 · Odwołania do kart, rozdziałów planów i decyzji roboczych zastąpione opisem; stopki z licencją · `2aed792ee`
+- 2026-10-12 · Komentarze i komunikaty: opis rzeczy zamiast kodów zadań i decyzji; ruff czysty · `880cda741`
+- 2026-10-12 · Skrócenie komentarzy po zmianie odwołań do rejestru czynności · `e8b0b43fa`
+- 2026-10-12 · Rejestr czynności: czynności pod nazwami zamiast numerów CZ · `2b349b2b5`
+- 2026-10-12 · Lista kontrolna CLI: pozycje pod nazwami zamiast identyfikatorów wtyczki · `9ef05cbee`
+- 2026-10-12 · Dokumentacja: nazwy zamiast kodów wymyślonych, metryka z twórcą spółki, LICENSE, stan bramy witryny · `b0aa5354e`
+- 2026-10-12 · Poczta bez limitów zależnych od planu i stażu konta (decyzja 37), timer raportu marży (decyzja 56) · `cbcbd4101`
+- 2026-10-12 · Zawinięcie wierszy dłuższych niż 110 znaków w kodzie z poprzednich rund · `c753ab00e`
+- 2026-10-12 · feat(rodziny): godziny dostępu dziecka (access_windows w zasady-profilu, ustawienia dziecka, rewizja 0010) — decyzja 50 · `8089916c7`
+- 2026-10-12 · docs: słownik wiążący (warstwa serwerowa i kliencka zamiast backend i frontend w prozie) · `72a5ee98a`
+- 2026-10-12 · docs: odsyłacz do opublikowanej strony zaufania · `593b0fc2f`
+- 2026-10-12 · docs: CHANGELOG rundy 4, rejestr czynności (decyzja 50) · `4912d29ab`
+- 2026-10-12 · docs: uzupełnione wykazy README (backend, testy, deploy, frontend, poczta hosta) · `94e48420d`
+- 2026-10-12 · docs: README zgodności, płatności i biblioteki komponentów według standardu katalogów · `eb7e95f2e`
+- 2026-10-12 · docs: README zgodności, płatności i biblioteki komponentów według standardu katalogów · `275fa3832`
+- 2026-10-12 · docs: README katalogów dokumentacji i tokenów według standardu, usunięte nieaktualne (rozdział witryny, szkice zaufania), blog o planach i usuwaniu danych zgodnie z decyzjami 33–37 · `4f9b02341`
+- 2026-10-12 · docs: usunięte dokumenty nieaktualne (projekt 1.4, otwarta decyzja o nazwach skrzynek), zgodność bez projektów tekstów prawnych (decyzja 53), usuwanie konta według decyzji 35 i 36 · `55595e583`
+- 2026-10-12 · docs: README katalogów deploy według standardu (chmura, claude, lejek, poczta); pulpit lejka oznaczony jako historyczny, raport marży w Home (decyzja 56) · `7778bddbf`
+- 2026-10-12 · docs: izolacja narzędzi (decyzja 55), bez szyfrowania dysku (decyzja 54), README według standardu katalogów · `de8ca4059`
+- 2026-10-12 · feat(narzedzia): izolacja programów domyślnie włączona z kontrolą w doctorze (decyzja 55); usunięta kontrola szyfrowania dysku (decyzja 54) · `5d97e043d`
+- 2026-10-12 · Code CLI: NEXUS_CLAUDE_BIN wskazuje wersję przypiętą w magazynie Code CLI (claude-produkcja) · `8f10b76a1`
+- 2026-10-12 · fix(konta): usunięcie danych obejmuje zadania modułów twórczych i obciążenia kredytów; zadania modułów zatrzymywane przed usunięciem · `006fdadb0`
+- 2026-10-12 · docs(changelog): osobny sekret zdarzeń konta z Home · `9b1cccea8`
+- 2026-10-12 · feat(konta): osobny sekret zdarzeń konta z Home (NEXUS_HOME_ZDARZENIA_SEKRET_FILE, ADR-0011 Home) · `97190460a`
+- 2026-10-12 · docs: zdarzenia Home o koncie, usunięcie wpisów audytu, odesłanie do skrzynki konta (ROADMAPA, architektura, CZ-19, zgodność, CHANGELOG) · `3a2f940e2`
+- 2026-10-12 · feat(poczta): Nexus nie zakłada skrzynek, odsyła do skrzynki konta Nexus Home (decyzje 33 i 34) · `886e02368`
+- 2026-10-12 · feat(konta): zdarzenia Home konto_usuniete i dane_ponad_plan_do_usuniecia; kontrolowane usunięcie wpisów audytu konta (rewizje 0008, 0009) · `6dc0ad40e`
+- 2026-10-12 · fix: poprawki po przebiegu testów (zmienne we wzorze, bramka shellcheck, README kroków, komentarze bez dat, dostęp Vite do schematu SSE) · `9d13b77c3`
+- 2026-10-12 · fix(klucze): tryb ostrzegawczy nie zawęża zakresu narzędzi agenta; poprawki dokumentacji (README, CHANGELOG, komentarz 401) · `46c312e41`
+- 2026-10-12 · fix(wylogowanie): token wylogowania wymaga exp i iat w oknie dwóch godzin; komentarz o zawężeniu reguły rewizji · `2971ff1fa`
+- 2026-10-11 · chore(poczta): plan hosta odświeżony generatorem (forwardedHeaders, encryptionAtRest, MtaTlsStrategy) · `a8d4c9100`
+- 2026-10-11 · feat(bezpieczenstwo): odbiorca wylogowania jednokrotnego z Home, retencja audytu jako decyzja otwarta, szyfrowanie dysku jako propozycja, dokumentacja · `83c060ea6`
+- 2026-10-11 · feat(bezpieczenstwo): tryb ostrzegawczy kluczy istniejących, licznik prób w Valkey, narzędzia agenta w zakresie klucza (rewizje 0006, 0007) · `2eb452565`
+- 2026-10-11 · Chmura: poprawiona ścieżka sekretu SSO w opisie sprawdzenia · `26b5399b9`
+- 2026-10-11 · docs: ROADMAPA, BACKLOG, architektura, eksploatacja, README, cennik kredytów i zmienne zgodne z kodem · `b965484df`
+- 2026-10-11 · docs: portal, poczta, rejestr czynności i mapa danych zgodne ze stanem kodu · `663ed5e99`
+- 2026-10-11 · docs(integracje): Nexus One — porty drugiego toru, brama, assetlinks na domenie głównej, wykonane N-1…N-3 · `a39edf5c9`
+- 2026-10-11 · fix(android): magazyn klucza urządzenia na AES-GCM z Android Keystore zamiast security-crypto · `cb0ea0867`
+- 2026-10-11 · feat(porzadki): oznaczanie plików bez rozmowy, sprzątanie wektorów bez pliku, gotowość procesu roboczego, zamykanie strumieni SSE i metryki poziomu usługi · `9b3b57963`
+- 2026-10-11 · refactor(kontrole): kontrola kopii zapasowej tylko informuje, bez ocen kopii (decyzja 10) · `5415bf7d6`
+- 2026-10-11 · Sekrety etapu: zapis w miejscu bez wyścigu i zasiew chmura-token w przedsionku · `e55523dfb`
+- 2026-10-11 · Sekrety etapu poza projektem: skrypty deploy i domyślne ścieżki w katalogu sekretów · `ef5b48362`
+- 2026-10-11 · Moduł Sprzęt pokazuje termin klucza; dokumentacja etapu 6 zgodna z kodem · `4073f5b1f`
+- 2026-10-11 · Skany kodu: wyciszenia z uzasadnieniem i sprawdzenie właściciela katalogu sesji przeglądarki · `84fe50ff6`
+- 2026-10-11 · Kontrola szyfrowania dysku w doctor (NX-052) · `a84c07e9b`
+- 2026-10-11 · Ograniczenie częstości żądań API w Valkey (NX-046) · `df1456040`
+- 2026-10-11 · Narzędzia: audyt działań agenta, limity zasobów i izolacja plikowa programów (NX-042, NX-047, NX-048) · `9d2e73a55`
+- 2026-10-11 · Dziennik audytowy oraz termin i zakres klucza urządzenia (NX-042, NX-043, NX-044) · `576c272ae`
+- 2026-10-11 · Narzędzie srodowisko: pobranie wyniku renderu czekającego w strefie · `d1edfc6ca`
+- 2026-10-11 · Zgodność z umowami: źródło rozmowy i odsyłacz zakupu wg klienta tokenu, komunikat chmury z planu konta, bez zapasu planu asystenta · `597ce09fe`
+- 2026-10-11 · Rodziny i organizacje: kody sekretu 401, awans administratora po usunięciu konta, punycode hostów, strony Nexus One w liście dozwolonych · `f3d6377ba`
+- 2026-10-11 · Rodziny i organizacje: rewizja migracji 0004 z dziewięcioma tabelami, obsługa błędu nadzoru bez type: ignore · `14c6c1301`
+- 2026-10-11 · Hak wydań wymaga jednostki procesu porządków na produkcji · `20c4eca09`
+- 2026-10-11 · Fundament: poprawki po kontroli · `4b082a6f8`
+- 2026-10-11 · Skalowanie i magazyn: poprawki po kontroli · `3fecade23`
+- 2026-10-11 · Szablony jednostek procesów przeniesione do platformy, hak wydań odmawia promocji bez jednostek · `feb201cd5`
+- 2026-10-11 · Test pełnej historii: typ tury użytkownika i zawężenie w asercji · `55f5676f7`
+- 2026-10-11 · Teksty zgodne ze stanem, komentarz cennika, wykaz marki · `b98fa6902`
+- 2026-10-11 · Przenikanie z Nexus One: formularz wydarzenia z adresu, Otwórz w Nexus One, POST wydarzenia · `f6c2ae059`
+- 2026-10-11 · Dystrybucja klientów: podpis Authenticode hakiem, klucz Androida w sekretach, /pobierz z wydania, assetlinks · `2b8a885aa`
+- 2026-10-11 · Wzór zmiennych środowiska: skalowanie, magazyn, kolejka · `19b13da4a`
+- 2026-10-11 · Aktualizacja Desktop: latest.yml z podpisanego instalatora, włączenie tylko z nazwą wydawcy certyfikatu; kasowanie plików poza pętlą zdarzeń · `a027d1220`
+- 2026-10-11 · Dokumentacja: skalowanie i magazyn, decyzje architektoniczne, stan Roadmapy i Backlogu, wykazy katalogów · `61fdb0e5c`
+- 2026-10-11 · Praca wielomaszynowa i klienci: wersje minimalne, aktualizacja Desktop, push UnifiedPush na Androidzie, jedno źródło zdarzeń SSE, wdrożenie kroczące · `ec2935264`
+- 2026-10-11 · Skalowanie i magazyn: interfejs magazynu z implementacją S3, kolejka z priorytetami i ponowieniami, rejestr gniazd w Valkey, procesy mowy, indeksujący i porządków · `1e09454d2`
+- 2026-10-11 · Dokumentacja: stan po przeniesieniu do Home, migracje, procesy pomocnicze, alarmy, plan poczty na Stalwarcie · `7b67a1122`
+- 2026-10-11 · Rodziny i organizacje: wykazy README modułu i testów · `b010ff278`
+- 2026-10-11 · Fundament: migracje Alembic, zadania modułów w bazie, procesy media i powiadomień, obserwowalność · `ddaf9036f`
+- 2026-10-11 · Rodziny i organizacje (E5): członkostwo, zaproszenia, zasady profilu Chromium, katalog zasad, punkty dla panelu Home · `ce939b7ac`
+- 2026-10-11 · Poczta hosta: plan z generatora stalwart-plan w dwóch etapach, POP3S/IMAP/ManageSieve, klucz API, sondy i listy DNSBL · `ee16f7e02`
+- 2026-10-11 · Nexus 1.0: instalatory, jednostki poczty, plan Stalwarta, wzory env i testy wskazują /etc/danaco/secrets wprost, polecenie właściciela 11.10 · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `8e1197eaa`
+- 2026-10-11 · ścieżka sekretu wprost, polecenie właściciela 11.10 · `5261626d0`
+- 2026-10-10 · Miejsca Code CLI: właściwości jednostki ze spacjami w wartości · `a71e96ec3`
+- 2026-10-10 · Pomocnicze funkcje modelu biorą program Claude z miejsc Code CLI · `d2d220e0f`
+- 2026-10-10 · Studio projektowe w narzędziu srodowisko: operacje arkusz i renderuj · `001fd9676`
+- 2026-10-10 · Ścieżki po przeprowadzce: wartości domyślne skryptów, montowanie /danaco-nexus i dokumentacja na układzie /danaco-nexus · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `89cad7fa0`
+- 2026-10-07 · Usunięcie kopii witryny z 28.09 z drzewa nexus · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `27a9d42a7`
+- 2026-10-14 · Scalenie: nexus-testy drugiego wykonawcy (stan bbdce9af: nexus-testy eb3b8f45 + 88b93814 + bbdce9af) do main przed oknem G9 · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `1d29ac50c`
+- 2026-10-14 · P11.15: scalenie siblinga nexus (main 576c09d1, P9 W1: gniazdo brokera maszyn) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `1865263e3`
+- 2026-10-14 · P11.15: scalenie repozytorium samodzielnego nexus (f4598936) do katalogu nexus/ · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bf96bf338`
+- 2026-10-10 · Wydanie nexus 2026-10-10_2358_nr-11 na produkcji (88ea824045eb) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `0e524e382`
+- 2026-10-10 · Nexus: wydanie 2026-10-10_2338_nr-10 (subtree pull e8d991e6) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `f96861bd6`
+- 2026-10-07 · Wydanie nexus 2026-10-07_0922_nr-8 na produkcji (5074e812286a) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `eef03a1a0`
+- 2026-10-07 · Wydanie nexus 2026-10-07_0533_nr-6 na produkcji (3540fc4aeadc) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `06790c292`
+- 2026-10-07 · Subtree nexus: agregaty SEO zgodne z serwerem · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `342fb3ecc`
+- 2026-10-07 · Subtree nexus: porządki po przeprowadzce · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `3425a7a90`
+- 2026-10-07 · Nexus: wydanie 2026-10-07_0208_nr-5 · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `94fd80c27`
+- 2026-10-06 · Nexus do nexus/ z pełną historią · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `00a941431`
+
+## [nr-11] — 2026-10-10
+
+Wydanie `2026-10-10_2358_nr-11`, rewizja `88ea82404`; poprzednie wydanie: nr-10.
+
+### Rejestr commitów (1)
+
+- 2026-10-10 · Agent: krótkie ścieżki gniazd mostu MCP i pośrednika sieci po przeniesieniu TMPDIR; nowy wzorzec strony · `88ea82404`
+
+## [nr-10] — 2026-10-10
+
+Wydanie `2026-10-10_2338_nr-10`, rewizja `e8d991e6c`; poprzednie wydanie: nr-8.
+
 ### Studio projektowe w Nexusie (10.10.2026)
 
 - **Narzędzie `srodowisko`, strefa `studio-projektowe`**: piaskownica z ekranem do projektów wizualnych
@@ -303,6 +570,202 @@ plik; dopisane przy przywróceniu pełnego dziennika 19.10.2026.
 - **Dostęp pośrednika do projektów klientów**: `deploy/studio-projektowe-dostep.sh <NEXUS_UZYTKOWNICY_DIR>`
   nadaje kontu `danaco-vm-api` przejście do katalogu `kod` etapu i odczyt jego drzewa (ACL, bez zmiany
   właścicieli i trybów; wykazu właścicieli nie czyta).
+
+### Rejestr commitów (99)
+
+- 2026-10-10 · Bramka wydania: zgoda na zmianę strony produktu czytana bez grep -q pod pipefail · `e8d991e6c`
+- 2026-10-10 · Test jednostek: raport marży z Nexus Home (nexus-home-cli marza) · `ed4bc41cf`
+- 2026-10-10 · Wykaz maszyn: rodzaje piaskownic studia jako jedna maszyna studio-projektowe z instrukcją · `770e6f8c8`
+- 2026-10-10 · Studio projektowe w Nexusie: strefa narzędzia srodowisko, podgląd ekranu klienta, dostęp pośrednika do projektów · `2b0541efc`
+- 2026-10-10 · Strona produktu: kafelki o trzech maszynach wirtualnych i wirtualnym studiu projektowym · `7b7c47868`
+- 2026-10-10 · Cenniki stron w kwotach netto, liczba programów jako hasło „ponad 1200” · `21a502dc4`
+- 2026-10-10 · Strona produktu i portal: hasło „nawet 2 GB” miejsca w chmurze zamiast opisu zależnego od planu · `453cdbc1e`
+- 2026-10-10 · Testy katalogu serwera: indeks skilli sprawdzany spójnością z katalogiem, wzorce przeprowadzki naprawione · `a916f463b`
+- 2026-10-10 · Dokumentacja portalu: odsyłacz do listy kontrolnej poczty w dokumentacja/ · `eef4af57d`
+- 2026-10-10 · Uprawnienia: opis bez limitów członka grupy · `73b6802d8`
+- 2026-10-10 · Płatności: bez martwego widoku członka grupy w pasku i panelu wykorzystania · `587a1a009`
+- 2026-10-10 · Lista kontrolna poczty: wiadomości okresu próbnego i grup odpadły z umową planów · `a33e8fe7e`
+- 2026-10-10 · Kredyty: odmowa zlecenia konta bez planu prowadzi do wyboru planu, nie do dokupienia · `2e6a425af`
+- 2026-10-10 · Lejek: stan pulpitu i raportu marży po przeniesieniu kont do Nexus Home · `38a69a74f`
+- 2026-10-10 · Dokumentacja poczty i portalu: wiadomości i zmienne po przeniesieniu kont do Nexus Home · `04b405fb6`
+- 2026-10-10 · Portal: usunięcie konta w panelu konta Nexus Home · `1775884e6`
+- 2026-10-10 · Portal: rezygnacja z planu w panelu konta Nexus Home · `126ec573c`
+- 2026-10-10 · Komunikaty synchronizacji: plany Professional i Ultra AI, zmiana planu w panelu Nexus Home · `a7619646b`
+- 2026-10-10 · Płatności: konto bez przydziału widzi brak planu zamiast obietnicy dostępu startowego · `eca31efd5`
+- 2026-10-10 · Dokumentacja płatności i lejka: przydziały, plany i zestawienia po przeniesieniu do Nexus Home · `18049ab4e`
+- 2026-10-10 · README: konta i logowanie w Nexus Home, liczba narzędzi 71/57, bez nieistniejących poleceń CLI · `2fd264ba7`
+- 2026-10-10 · Dokumentacja: model claude-opus-5-5 i limit 1440 min w README, bez nieużywanych zmiennych gości w .env.example · `51769664a`
+- 2026-10-10 · Oczekujące działania: poprawka i odrzucenie sprawdzają stan pod blokadą, więc nie trafią do wiadomości w trakcie wysyłki · `2d6c75a8e`
+- 2026-10-10 · vulture: wyjątki bez nazw z usuniętych modułów (demo, grupy, zgody, płatności przeniesione do Home) · `012098243`
+- 2026-10-10 · Android: usunięte szablonowe testy Capacitora (pakiet com.getcapacitor.app, test bez zależności androidTest) · `a3c6fdd61`
+- 2026-10-10 · Panel portalu: filtr statusu w zapytaniu, przed stronicowaniem (liczba i strony się zgadzają) · `d91ec60a6`
+- 2026-10-10 · Wycinanie: punkt o złym kształcie albo nieskończona współrzędna daje 422 zamiast 500 · `239049741`
+- 2026-10-10 · Studio i montaż: polecenia bez usuniętych i ukrytych narzędzi (media_process, video_compose, transcribe_audio, write_document) · `6a9e350c9`
+- 2026-10-10 · Przeglądarka na żywo: utrata fokusu puszcza klawisze, które zostałyby wciśnięte w zdalnej przeglądarce · `81e85c06b`
+- 2026-10-10 · Przeglądarka na żywo: unikalne identyfikatory pola adresu i zakładek, gdy dwa podglądy są obok siebie · `d6cb61fcc`
+- 2026-10-10 · Podgląd WWW: Odśwież ładuje bieżącą stronę (także otwartą odsyłaczem w ramce) · `8ff7fae68`
+- 2026-10-10 · Narzędzia: zapętlone nagrania mają przycisk wstrzymania (WCAG 2.2.2) · `d64149b92`
+- 2026-10-10 · Wylogowanie usuwa zapisany układ paneli (identyfikatory rozmów, nazwy plików) · `fc3429ceb`
+- 2026-10-10 · Paleta poleceń: Shift+Tab wraca do poprzedniego trybu · `1cb1191fd`
+- 2026-10-10 · Checkbox: komunikat błędu pola wskazany w aria-describedby (WCAG 3.3.1) · `5aaa474f2`
+- 2026-10-10 · Portal: przejście między Blogiem a Centrum wiedzy zaczyna listę od nowa (strona, filtr, wpisy) · `721eb47ae`
+- 2026-10-10 · Wiedza: źródła i notatki poprzedniej kolekcji nie trafiają do bieżącej · `ca1993be2`
+- 2026-10-10 · Poczta i Kalendarz: lista poprzedniego folderu albo zakresu dat nie zastępuje bieżącej · `aec685630`
+- 2026-10-10 · Chmura: zawartość opuszczonego folderu i stare wyniki wyszukiwania nie nadpisują bieżących · `f94b8b376`
+- 2026-10-10 · Pliki: spóźniona odpowiedź na starszy filtr nie nadpisuje bieżącej listy · `8a862e403`
+- 2026-10-10 · Pliki: katalogu nie można przenieść do własnego podkatalogu (pętla w drzewie) · `76023083d`
+- 2026-10-10 · Szyna zdarzeń: strumień wraca do powiadomień Redisa po jego przerwie zamiast odpytywać bazę do końca · `1569aa204`
+- 2026-10-10 · Poczta: IMAP na porcie 143 przez STARTTLS, koniec wiersza w temacie nie psuje ani nie dopisuje nagłówków · `5039b87a6`
+- 2026-10-10 · Interfejs: Ctrl+Enter w oknie podlega blokadom przycisku, dyktowanie nie otwiera drugiego strumienia mikrofonu · `4cc2767d0`
+- 2026-10-10 · Poprawki z audytu: limit zadań naraz pod blokadą, pliki źródeł wiedzy zostają, dane lejka przy usuwaniu konta, wersja minimalna rozszerzenia · `26be253db`
+- 2026-10-10 · Front: brak sieci nie wylogowuje i nie udaje wylogowania · `40712c71b`
+- 2026-10-10 · Poczta: ponowna wysyłka po błędzie nie zakłada kolejnej oczekującej wiadomości · `df1ace0c6`
+- 2026-10-10 · Front: blokada podwójnej wysyłki płatnych zadań · `76dcba5df`
+- 2026-10-10 · Desktop: bez ścieżek sieciowych, poleceń na innym komputerze i zapisu pliku · `b00a0e6c8`
+- 2026-10-10 · Narzędzia: konwersja LibreOffice w piaskownicy bez sieci · `141316273`
+- 2026-10-10 · Wzór konfiguracji: model i limit czasu zadania zgodne z wartościami domyślnymi · `4a4d71fbc`
+- 2026-10-10 · Tłumacz: tłumaczenie tekstu pobiera stawkę tłumaczenia i wymaga środków · `50153f2d3`
+- 2026-10-10 · Push: adres subskrypcji tylko na publiczny serwer powiadomień · `86cbf8400`
+- 2026-10-10 · Rozliczenie: wywołania narzędzi z gniazda MCP z pominięciem CLI · `8b0d11fdd`
+- 2026-10-10 · Kod: operacje na plikach projektu bez wyjścia przez podmienione dowiązania · `981980631`
+- 2026-10-10 · Sesje: terminal, przeglądarka na żywo i SSO chmury potwierdzają sesję w Home · `dd8c42e2f`
+- 2026-10-10 · Strona produktu: dane strukturalne JSON-LD z ucieczką znaku < · `e7ec94321`
+- 2026-10-10 · Front: adres powrotu po logowaniu odrzuca znaki sterujące · `e4a14102d`
+- 2026-10-10 · Portal: zapis w panelu redakcji zachowuje noindex, canonical i og_image · `1067e6c98`
+- 2026-10-10 · Pośrednik sieci: odmowa zamiast wyjątku przy niepoprawnej nazwie hosta · `87a9becc0`
+- 2026-10-10 · Agent: świeży katalog przebiegu przy wznowieniu · `fc8ccef85`
+- 2026-10-10 · Agenci: usunięcie własnego agenta obsługuje odpowiedź 204 i błąd · `5a0fda518`
+- 2026-10-10 · Front: kanał ramki podglądu sprawdza kształt wskazanego węzła · `9bf6bc9e4`
+- 2026-10-10 · Poczta: załączniki oczekującej wiadomości tylko z plików konta · `e4ade5c6a`
+- 2026-10-10 · Front: zamknięcie rozmowy głosowej w trakcie rozpoznawania nie wysyła wypowiedzi · `f47b86746`
+- 2026-10-10 · Front: spóźniona odpowiedź poprzedniej rozmowy nie nadpisuje bieżącej · `279266f34`
+- 2026-10-10 · Front: dymek nieudanego zadania rozpoznaje stan failed z zaplecza · `fac1267eb`
+- 2026-10-10 · Chmura: udostępnienia i miniatury tylko z przestrzeni konta · `a8d3b5369`
+- 2026-10-10 · Układ katalogów Nexus 1.0: etapy w environments/, wersje w releases/, sekrety w secrets/ · `2af8f3e42`
+- 2026-10-10 · Przeprowadzka: ścieżki serwera pod /danaco-nexus i opisy katalogów · `8d99e7c5c`
+- 2026-10-10 · Przeprowadzka: docs/ → dokumentacja/, tools/ → narzedzia/ · `c59b3ba01`
+- 2026-10-10 · Poczta: ścieżki po przeprowadzce (data/, logs/, app/config.json, sekrety w danaco-config/secrets/danaco-mail) · `825774515`
+- 2026-10-10 · Ruch kroków: programy dźwięku rozpoznawane pod /danaco-nexus/danaco-programs · `acc63e758`
+- 2026-10-10 · Ścieżki po przeprowadzce: wartości domyślne skryptów, montowanie /danaco-nexus i dokumentacja na układzie /danaco-nexus · `1cf896437`
+- 2026-10-10 · Poczta: jednostki i skrypty wdrożenia na ścieżkach /danaco-nexus · `06d0dfee1`
+- 2026-10-08 · Agent: limit opisów MCP 32 000 znaków, bo drzewo dziedzin z wykazem maszyn ma już ok. 8,5 tys. · `b84684c29`
+- 2026-10-08 · Zawinięcie wierszy po zamianie ścieżek usług, JDK usług w runtimes/java · `52a54980b`
+- 2026-10-08 · Usługi Nexusa pod /danaco-nexus/danaco-services: katalog usług, JDK usług i testy zgodne z platformą · `152603e06`
+- 2026-10-08 · Zawinięcie wierszy wydłużonych przez nowe ścieżki (ruff E501) · `ba9d40b1f`
+- 2026-10-08 · Ścieżki środowiska po przeprowadzce: /danaco-nexus/danaco-projects, /danaco-nexus/danaco-services, /danaco-nexus/danaco-programs · `8a55b9234`
+- 2026-10-07 · Pomiar czasu na stronie: skrypt /_o.js w index.html frontendu · `b246faa43`
+- 2026-10-07 · Karty planów: przycisk w jednym wierszu, kwota mniejsza w rzędzie czterech kart · `390cd2b3b`
+- 2026-10-07 · Teksty witryny po kontroli LanguageTool; prerender bez stron przeniesionych do Nexus Home · `3a886c384`
+- 2026-10-07 · Cennik strony produktu w jednym rzędzie kart jak 01.10, plan bezpłatny wierszem pod kartami · `19389f8d5`
+- 2026-10-07 · Backend bez wzmianek o koncie i okresie próbnym · `bc598b42a`
+- 2026-10-07 · Karta plików na stronie produktu bez zmiany układu · `417d464be`
+- 2026-10-07 · Część asystenta zamknięta bez planu z asystentem, liczby katalogu z rejestru · `2b6ed2a71`
+- 2026-10-07 · Kontrola treści portalu bez konta próbnego w teście backendu · `defef0209`
+- 2026-10-07 · Portal bez własnych dokumentów prawnych i treści o koncie próbnym · `b24200e69`
+- 2026-10-07 · Treści portalu bez konta próbnego i dawnych planów · `99f1eca9d`
+- 2026-10-07 · Strona produktu i portal na planach platformy Nexus · `c220e52b0`
+- 2026-10-07 · Nexus bez konta próbnego, asystent według planu z Nexus Home · `cf3b30940`
+- 2026-10-07 · README wydań: krok kontroli wyglądu strony produktu · `44845c1e5`
+- 2026-10-07 · Bramka: pełna bramka przerywa bez kontroli wyglądu strony; opis różnicy wzorca wobec znacznika z 01.10 · `92dc3cb2e`
+- 2026-10-07 · Bramka: ochrona wyglądu zaakceptowanej strony produktu (wzorzec 1440 i 390 px) · `ab85d88a4`
+- 2026-10-07 · Witryna z 28.09 usunięta (decyzja właściciela 07.10): kod Astro, haki wydań i ich testy · `ab4692e8d`
+- 2026-10-07 · Testy wydań: atrapa testów E2E platformy po przedsionku (WYDANIA_E2E) · `d4b61ac81`
+- 2026-10-07 · Witryna: testy haków wydań na repozytorium próbnym, opis wydań w README · `3aa83fb1d`
+- 2026-10-07 · Witryna: haki wydań we wspólnym standardzie (nexus-witryna), bramka języka na stronach witryny; stare skrypty wydań witryny i łatka Z45 usunięte · `866dd2ea1`
+
+## [nr-8] — 2026-10-07
+
+Wydanie `2026-10-07_0922_nr-8`, rewizja `5074e8122`; poprzednie wydanie: nr-6.
+
+### Rejestr commitów (10)
+
+- 2026-10-07 · Test promocji: atrapa E2E platformy (WYDANIA_E2E) zamiast sudo i żywych przedsionków · `2886fee3a`
+- 2026-10-07 · [witryna] Treści prawne 1.3.1 z aplikacji (4a8c4519) · `d0b3f1706`
+- 2026-10-07 · Dokumenty prawne 1.3.1: konto, plany, płatności i grupy w Nexus Home · `4a8c45190`
+- 2026-10-07 · Zakładanie konta w Home wraca do logowania Nexusa (next z adresem publicznym) · `39599503d`
+- 2026-10-07 · Dokumentacja klientów i tabela adresów: aplikacja pod app.danaco-nexus.pl, Nexus Home pod domeną główną · `8d75e30e1`
+- 2026-10-07 · Android: logowanie w Nexus Home i chmura w obrębie domeny danaco-nexus.pl po przejściu aplikacji na app. · `a74801a28`
+- 2026-10-07 · Rozszerzenie: domyślny adres app.danaco-nexus.pl i przejście zapisanego dawnego adresu · `69762b406`
+- 2026-10-07 · Cennik: limit pliku z ustawień Nexusa zamiast „NaN GB” · `8314f394e`
+- 2026-10-07 · Desktop: domyślny adres app.danaco-nexus.pl, przejście zapisanego dawnego adresu, logowanie Home w oknie aplikacji · `40a52ece4`
+- 2026-10-07 · SEO: agregaty z dziennika danaco-nexus.pl w nexus-home/produkcja/caddy (po przełączeniu domen) · `0a5f5bcac`
+
+## [nr-6] — 2026-10-07
+
+Wydanie `2026-10-07_0533_nr-6`, rewizja `3540fc4ae`; poprzednie wydanie: nr-5.
+
+### Rejestr commitów (20)
+
+- 2026-10-07 · Testy wydań i jednostek: Nexus Home w targecie, budowa z origin/main jawnie w testach gita · `f11347ccf`
+- 2026-10-07 · Rozliczenie z Home: wznowiona część przebiegu z własnym kluczem obciążenia, testy bez księgi Nexusa · `a5c17b103`
+- 2026-10-07 · SEO: dziennik danaco-nexus.pl w nexus/produkcja/caddy (stan bramy sprzed przełączenia domen) · `99979a433`
+- 2026-10-07 · Praca w toku, wstrzymana decyzją właściciela 07.10.2026 · `cadf9793b`
+- 2026-10-07 · Testy usług plików, konta, przybornika, research i modułów twórczych na kontach Home; wzór środowiska pod Home · `5b8175121`
+- 2026-10-07 · Android: aplikacja pod app.danaco-nexus.pl (Nexus Home na danaco-nexus.pl) · `11c5e47b5`
+- 2026-10-07 · Android i rozszerzenie: konta Nexus Home · `1b8e3818c`
+- 2026-10-07 · Interfejs: testy logowania w oknie aplikacji i konta w Ustawieniach · `9c0316e4c`
+- 2026-10-07 · Bez kolejki usunięć Sync i sekretu Sync w Nexusie; instalacja i dokumentacja pod konta Home · `ccdfacda9`
+- 2026-10-07 · Interfejs i witryna: porządki po kontach w Nexus Home · `df19a1b7d`
+- 2026-10-07 · Interfejs: plan, dostęp i płatności przez panel konta Nexus Home · `a30766cde`
+- 2026-10-07 · Dane kont usuniętych w Nexus Home znikają z Nexusa; testy kredytów na fasadzie nad Home · `ef91a9ae2`
+- 2026-10-07 · SEO: agregaty z dziennika Nexus Home w układzie dzienników Nexus 1.0 · `dcf45f303`
+- 2026-10-07 · Test dymny wydania sprawdza logowanie kontem Home zamiast hasła; testy indeksów bez tabel Stripe · `40019e59a`
+- 2026-10-07 · Interfejs: logowanie kontem Nexus Home · `28ecff89a`
+- 2026-10-07 · Poczta Nexusa bez wiadomości kont i płatności; testy skrzynek, stron i pułapów na atrapie Home · `e7ec90d93`
+- 2026-10-07 · Testy kont na atrapie Home, adres powrotu przy nieudanym logowaniu, usunięte skrypty Stripe · `2bfa3b37c`
+- 2026-10-07 · Konta Nexus Home: pakiet home, sesje i fasady kredytów (praca w toku, etapy 3-5) · `49b378ec9`
+- 2026-10-07 · Porządki: bez jednorazowych skryptów, planów faz i wyników pomiarów · `c59eabbdc`
+- 2026-10-07 · Klaster PostgreSQL: role etapów Nexus Home przez mapy pg_ident · `cdf318e90`
+
+## [nr-5] — 2026-10-07
+
+Wydanie `2026-10-07_0208_nr-5`, rewizja `3a45b7e91`; poprzednie wydanie: nr-4.
+
+### Rejestr commitów (5)
+
+- 2026-10-07 · Bramka wydania: kod Pythona w krokach bez wcięcia · `9982798d0`
+- 2026-10-07 · Test instalacji: repozytorium główne podane jawnie (budowa w kopii poza drzewem) · `23ac09804`
+- 2026-10-06 · Ścieżki drzewa /danaco-projects/danaco-nexus-1.0 w kodzie, skryptach, testach i dokumentacji · `aa201a19a`
+- 2026-10-06 · Wydania wspólnymi skryptami repozytorium głównego; platforma poza Nexusem · `c003ca77e`
+- 2026-10-07 · [dns] Subdomeny aplikacji Nexus 1.0: nexus, one, poczta i ich przedsionki (#111) · `7f45506dd`
+
+## [nr-4] — 2026-10-06
+
+Wydanie `2026-10-06_2231_nr-4`, rewizja `a3b2a50c3`; poprzednie wydanie: nr-3.
+
+### Rejestr commitów (3)
+
+- 2026-10-06 · [testy] Test powłoki portalu odporny na wolne ładowanie strony głównej pod obciążeniem · `a3b2a50c3`
+- 2026-10-06 · [porządki] Opis łatek wydań witryny bez łatki CI · `09ed505e7`
+- 2026-10-06 · [porządki] Usunięte łatki witryny już nałożone i łatka CI GitHuba · `b910804cc`
+
+## [nr-3] — 2026-10-06
+
+Wydanie `2026-10-06_2212_nr-3`, rewizja `f9eff4a10`; poprzednie wydanie: nr-2.
+
+### Rejestr commitów (1)
+
+- 2026-10-06 · [kontrole] Skrzynka konta test-saldo w wykazie plików konfiguracji produkcji · `65172074a`
+
+## [nr-2] — 2026-10-06
+
+Wydanie `2026-10-06_2137_nr-2`, rewizja `17eae949d`; poprzednie wydanie: nr-1.
+
+### Rejestr commitów (1)
+
+- 2026-10-06 · [deploy] Wersje przyrostowe: współdzielenie plików, 20 wydań do cofnięcia, wersja bazowa · `17eae949d`
+
+## [nr-1] — 2026-10-06
+
+Wydanie `2026-10-06_2123_nr-1`, rewizja `d5fb7f6c0`; poprzednie wydanie: 20261006-185828-b19fccaa.
+
+### Rejestr commitów (1)
+
+- 2026-10-06 · [deploy] Czytelne nazwy wersji: data, godzina i numer wydania · `d5fb7f6c0`
+
+## [20261006-185828-b19fccaa] — 2026-10-06
+
+Wydanie `20261006-185828-b19fccaa`, rewizja `b19fccaaf`; poprzednie wydanie: 20261001-124942-6b56faec.
 
 ### Konfiguracja Claude Code CLI agenta (plan naprawczy, część G; 02.10.2026)
 
@@ -349,6 +812,120 @@ plik; dopisane przy przywróceniu pełnego dziennika 19.10.2026.
 - **Katalog programów**: bez klientów płatnych API obrazu, wideo i mowy, XTTS-v2 i ACE-Step w Pythonie;
   muzykę i piosenki agent tworzy silnikiem C++ (`acestep-ace-lm` → `acestep-ace-synth`).
 
+### Rejestr commitów (107)
+
+- 2026-10-06 · [aplikacja] Tłumacz: odmowa z braku środków przy dokumencie pokazuje baner z dokupieniem i zmianą planu · `1f5e6a698`
+- 2026-10-06 · [aplikacja] Kod: lista sesji projektu odświeża się po założeniu sesji w panelu obok · `9546efb1a`
+- 2026-10-06 · [aplikacja] Poczta odświeża foldery, liczniki i listę sama, także po wysłaniu · `1b5dd9d29`
+- 2026-10-06 · [aplikacja] Odmowa z braku środków odróżnia za mało na zadanie od wyczerpania i prowadzi do dokupienia albo zmiany planu · `0db4d23dd`
+- 2026-10-06 · [aplikacja] Tłumacz łączy tłumaczenie jednego segmentu zwrócone zdanie po zdaniu · `61497d588`
+- 2026-10-06 · [aplikacja] Tłumacz dzieli akapit dłuższy od partii na zdania · `73682a681`
+- 2026-10-06 · [portal] Opis wylogowania urządzeń zgodny z polem wyboru przy zmianie hasła · `a959a475d`
+- 2026-10-06 · [aplikacja] Tłumacz dokumentów nie pokazuje surowego wyniku CLI przy błędzie modelu · `aad6596a3`
+- 2026-10-06 · [deploy] Rotacja sekretu Sync restartuje jednostkę Nexus One drugiego toru · `6939e0d6e`
+- 2026-10-06 · [kontrole] Konta sprawdzeń po wdrożeniu w wykazie plików konfiguracji produkcji · `ed45493c3`
+- 2026-10-06 · [aplikacja] Tłumacz dokumentów podaje treść CLI przez standardowe wejście narzędzia · `1439842f5`
+- 2026-10-06 · [piaskownica] Pamięć pakietów Tectonic w pamięci budów konta · `a024f2626`
+- 2026-10-06 · [testy] Test bezczynności po wyniku odporny na wolny start atrapy CLI · `da61a8ab9`
+- 2026-10-06 · [kontrole] Konto testu dymnego i poczta przedsionka w wykazie plików konfiguracji · `432a1e608`
+- 2026-10-06 · [deploy] Bez GitHub Actions: warunkiem promocji pełna lokalna bramka · `2be57b307`
+- 2026-10-06 · [deploy] Promocja na produkcję bez czasu oczekiwania w przedsionku · `81bdc7ebd`
+- 2026-10-06 · [deploy] Blokady npm: source-map-js 1.2.2, wyjątki osv dla postcss-selector-parser i sprintf-js · `afe8f7b62`
+- 2026-10-06 · [deploy] Dzienniki Caddy w /danaco-services/logs zamiast /var/log/caddy · `56b3647f9`
+- 2026-10-05 · [testy] Testy flag CLI i aliasu programu niezależne od plików serwera · `e9e9ce1b8`
+- 2026-10-04 · [wydania] Sprzątanie bramki kończy najpierw rodzica testów w tle; testy bramki bez prawdziwego npx · `db62869a2`
+- 2026-10-04 · [ci] Skrypty zgodne z shellcheck 0.9 runnera (SC2015) po rozszerzeniu zakresu kontroli · `cc5b5b9b6`
+- 2026-10-04 · [aplikacja] Nieudany start CLI zamyka most MCP i usuwa katalogi zadania · `0fe2051cc`
+- 2026-10-04 · [aplikacja] Cennik kredytów: zapis do pamięci modelu, dopłata czasowa narzędzi, minuty maszyn, szybka akcja i indeksowanie Research · `49a89e8cf`
+- 2026-10-04 · [aplikacja] Szybka akcja: rezerwacja kosztu akcji w toku · `2db70ed2a`
+- 2026-10-04 · [aplikacja] Zadania modułów twórczych płacą kredytami i działają we własnej puli wątków · `05d8bf5e9`
+- 2026-10-04 · [aplikacja] Rejestr zadań modułów twórczych: miejsce zwalniają zadania zakończone · `04df4f628`
+- 2026-10-04 · [zaleznosci] DOMPurify 3.4.16 i serialize-javascript 7.1.2, skan osv-scanner wszystkich blokad w bramce i CI · `1cb0e3c90`
+- 2026-10-04 · [aplikacja] Wznowienie bez zapisu sesji CLI przekazuje modelowi treść zadania · `d7ab11122`
+- 2026-10-04 · [aplikacja] Tłumacz przekazuje treść do CLI przez standardowe wejście · `9235cb035`
+- 2026-10-04 · [aplikacja] Błędny wpis rejestru programów albo manifestu bibliotek nie zatrzymuje zadań · `24a8db284`
+- 2026-10-04 · [wydania] Bramka: gitleaks git, sprzątanie katalogów tymczasowych także po błędzie · `4814d0ecd`
+- 2026-10-04 · [aplikacja] Wznowiony przebieg nie płaci drugi raz za rozliczone narzędzia · `5c274cde6`
+- 2026-10-04 · [aplikacja] Most MCP: limit połączeń i uruchomień serwera narzędzi na przebieg · `a88197b0f`
+- 2026-10-04 · [ci] shellcheck wszystkich skryptów powłoki, Python 3.12 jak produkcja · `3509d1e2f`
+- 2026-10-04 · [wydania] sprzataj.sh --wykonaj przycina dziennik promocji do 90 dni · `d4f3716d3`
+- 2026-10-04 · [aplikacja] Przeglądarka agenta w piaskownicy, bez środowiska serwera · `021e207a6`
+- 2026-10-04 · [aplikacja] Katalog zadania usuwany w wątku, poza pętlą zdarzeń procesu roboczego · `4558fcdf8`
+- 2026-10-04 · [aplikacja] Kontrola limitu czasu zadania czyta plik wartości bieżącego serwera (NEXUS_SERWER) · `1b66f59f8`
+- 2026-10-04 · [aplikacja] Przebieg przerwany wyjątkiem poza obsługą kończy się błędem zamiast wisieć w running · `54957ec85`
+- 2026-10-04 · [deploy] .env.example: wszystkie ustawienia aplikacji (zakomentowane wartości domyślne) i test kompletności · `f7e0f7f83`
+- 2026-10-04 · [deploy] Limity pamięci i zadań w jednostkach usług Nexusa · `b28db9759`
+- 2026-10-04 · [aplikacja] Poczta łączy się z adresem sprawdzonym w DNS · `8f83452d2`
+- 2026-10-04 · [deploy] LanguageTool: kod 143 po SIGTERM to planowe zatrzymanie · `9ca035bc4`
+- 2026-10-04 · [wydania] Jedna blokada zmian etapów na cały przebieg promocji, przedsionka i cofnięcia · `d553083ac`
+- 2026-10-04 · [aplikacja] Usunięcie konta najpierw zatrzymuje jego zadania · `bc1648143`
+- 2026-10-04 · [aplikacja] Błąd konta Claude rozpoznawany z pola error zdarzenia CLI, węższy wzorzec /login · `cab4c18c0`
+- 2026-10-04 · [aplikacja] Kontrola „certyfikat poczty”: dobowy timer danaco-poczta-cert · `cee2477a5`
+- 2026-10-04 · [aplikacja] Chwilowy błąd bazy nie wyłącza anulowania ani strażnika kredytów przebiegu · `0a6eaf044`
+- 2026-10-04 · [aplikacja] Pozycja w kolejce liczy tylko zadania możliwe do podjęcia · `583b3bc0d`
+- 2026-10-04 · [aplikacja] Usunięcie pliku w module Pliki usuwa jego fragmenty z bazy wiedzy · `ff1c170c1`
+- 2026-10-04 · [aplikacja] Pobieranie stron odrzuca adresy samego serwera jak pośrednik sieci · `2fb24d009`
+- 2026-10-04 · [aplikacja] Usunięcie konta portalu w jednej transakcji z jego danymi · `b8e9d6ee9`
+- 2026-10-04 · [aplikacja] Pobieranie zadań z kolejki szeregowane blokadą doradczą PostgreSQL · `3a4139ada`
+- 2026-10-04 · [deploy] instalacja.sh: przypięta suma SHA-256 Qdranta · `1f0c82664`
+- 2026-10-04 · [aplikacja] Tryb Kod: git serwera w piaskownicy, odczyt .git bez dowiązań · `1174bceb1`
+- 2026-10-04 · [wydania] Promocja: udane CI i PR, obserwacja 30 min, logowanie w teście dymnym produkcji · `8bd13ba51`
+- 2026-10-04 · [deploy] zapisz-stripe.sh: umask 077, konto root albo usług, zapis atomowy, filtr wartości · `c032c64fb`
+- 2026-10-04 · [aplikacja] Konto obowiązkowe w kontekście narzędzi, usłudze plików i bazie wiedzy · `42863a27a`
+- 2026-10-04 · [aplikacja] Odzyskiwanie hasła wysyła wiadomość po odpowiedzi · `6953b350c`
+- 2026-10-04 · [seo] Agregaty dziennika z kopii roota w /usr/local/sbin · `6925a72d8`
+- 2026-10-04 · [deploy] Brama: CSP i ochrona ramek stron poczty, nagłówki na odpowiedziach błędów przedsionka · `e607dd553`
+- 2026-10-04 · [aplikacja] Nieudany zapis rekordu wyniku usuwa plik z magazynu · `628e3e1e5`
+- 2026-10-04 · [aplikacja] Zmiana hasła: wybór „Wyloguj mnie ze wszystkich urządzeń”, z nim cofnięte także klucze urządzeń · `537f3c5ca`
+- 2026-10-04 · [deploy] Brama: 404 dla /nexus-one/* do uruchomienia Sync pierwszego toru · `dc87b476b`
+- 2026-10-04 · [testy] Osobna baza PostgreSQL na proces xdist, pełny przebieg bramki przy zmianach wdrożenia · `0158e8eb0`
+- 2026-10-04 · [aplikacja] Błąd narzędzia: stały komunikat z numerem zdarzenia, szczegóły tylko w dzienniku · `9da04f92c`
+- 2026-10-04 · [aplikacja] Wyniki narzędzi agenta liczone do przestrzeni planu · `63ac5c281`
+- 2026-10-04 · [aplikacja] Tryb Kod: .git projektu i drzewo sesji montowane z deskryptorów, bez dowiązań · `10ae9ca0e`
+- 2026-10-04 · [aplikacja] Limit nieudanych logowań na konto i na sieć IPv6 /64 dla aplikacji i portalu · `1c15bd748`
+- 2026-10-04 · [aplikacja] Sesja i klucz konta, którego nie ma w portalu, dostają 401 · `ca54cfa35`
+- 2026-10-04 · [aplikacja] Zapis obrazu w innym formacie niż plik odrzucany kodem 415 · `98c118fa1`
+- 2026-10-04 · [aplikacja] Kolejka usunięć Sync bez limitu prób, kontrole kolejki i serwera Sync · `d7f6476a3`
+- 2026-10-04 · [deploy] Katalog gniazd wspólnych PostgreSQL dla serwera Sync Nexus One · `1af8f0661`
+- 2026-10-04 · [aplikacja] Licznik nieudanych logowań bez narastania pamięci · `34656b321`
+- 2026-10-04 · [aplikacja] Zapis treści pliku podmienia plik dopiero po zatwierdzeniu rekordu · `bdc4f9efc`
+- 2026-10-04 · [aplikacja] Identyfikator procesu roboczego z losowym składnikiem · `38d6a073e`
+- 2026-10-04 · [aplikacja] Kontrola cykliczna dwa razy dziennie, bez kontroli licencji narzędzi; timery kontroli i poczty obowiązkowe · `93d65c8ad`
+- 2026-10-04 · [wydania] Promocja ostrzega o jednostkach systemd innych niż szablony wersji · `d5247a7e1`
+- 2026-10-04 · [aplikacja] Usunięcie pliku kasuje jego miniaturę; sprzątanie miniatur bez pliku · `a5155480b`
+- 2026-10-04 · [aplikacja] Logowanie liczy tyle samo weryfikacji Argon2 dla każdego loginu · `b166d8886`
+- 2026-10-04 · [deploy] Klucz API Qdranta: zmienna w plikach etapów, instalacja i diagnostyka · `e20f83f66`
+- 2026-10-04 · [aplikacja] Usunięcie danych Sync potwierdza tylko 200, 202 albo 204 · `6be427e88`
+- 2026-10-04 · [deploy] Sekrety Caddy tylko w /etc/danaco/caddy, bez dowiązań w /etc/danaco · `73fbb319b`
+- 2026-10-04 · [deploy] Poświadczenia OVH skryptu DNS z ~admin/.sekrety zamiast dowiązania w /etc/danaco · `44bc90942`
+- 2026-10-04 · [aplikacja] Orkiestracja (Workflow) w agencie Nexusa włączona, do 256 agentów naraz · `facadbbd4`
+- 2026-10-03 · [aplikacja] Maszyny stref w instrukcji serwera narzędzi, srodowisko: wykaz i instrukcja maszyny obowiązkowa przed wejściem · `9b009e2b5`
+- 2026-10-03 · [aplikacja] CLI agenta: granica instrukcji serwera MCP 16 000 znaków, żeby drzewo dziedzin nie było ucinane · `53bc73f4a`
+- 2026-10-03 · [aplikacja] Opis program_instrukcja bez słowa „skill” w tekście dla klienta (LanguageTool) · `e925809f3`
+- 2026-10-03 · [aplikacja] Podagent dostaje dziedziny programów hookiem SubagentStart, nie instrukcją systemową · `58c7ec114`
+- 2026-10-03 · [aplikacja] Testy C10: dziedziny, spis dziedziny, opis programu i obowiązek opisu w run_program; katalog narzędzi interfejsu · `4f46291bd`
+- 2026-10-03 · [aplikacja] Programy serwera dla agenta: dziedziny w instrukcji serwera narzędzi, programy dziedziny na żądanie, opis obowiązkowy przed uruchomieniem (C10) · `b8d892c4c`
+- 2026-10-02 · [wdrożenie] Skrypty wydań bez uwag shellcheck (SC2015, SC2016) · `af33686fc`
+- 2026-10-02 · [wdrożenie] Usunięcie pakietu katalog-naprawa (kopie plików /danaco/programy z naprawy 29–30.09) · `728da68e3`
+- 2026-10-02 · wydania: wspólna pula kont prod/przedsionek to ostrzeżenie, nie błąd (decyzja właściciela); wymuszenie rozdziału przez NEXUS_WYMUS_ROZDZIAL_KONT=1 · `a606e4120`
+- 2026-10-02 · [wdrożenie] przedsionek-zaloz: komunikat o puli kont zaczyna się od „token Claude” (test drugiego biegu) · `59088c9f4`
+- 2026-10-02 · [wdrożenie] Rozłączne pule kont Claude produkcji i przedsionka · `80ee64c16`
+- 2026-10-02 · [witryna] Liczba narzędzi w polskiej odmianie (82 narzędzia) — bramka LanguageTool · `526c3a686`
+- 2026-10-02 · [aplikacja] Strefy środowisk: Android i Linux w narzędziu srodowisko, warstwy overlay zamiast kopii SDK · `82a17fc81`
+- 2026-10-02 · [aplikacja] Runner: CLI z dowiązania startuje w piaskownicy spod ścieżki docelowej; /usage liczy nieudane zadania · `fee144d7f`
+- 2026-10-02 · [aplikacja] /status i /tasks bez przebiegu, który odpowiada na polecenie · `ea5c7e712`
+- 2026-10-02 · [aplikacja] Runner: kopia hooków bez praw wydania — kolejna próba na innym koncie Claude · `aac310c8a`
+- 2026-10-02 · [aplikacja] Menu poleceń „/” w polu wiadomości (GET /api/polecenia) · `688d0335b`
+- 2026-10-02 · [aplikacja] Konfiguracja CLI agenta: pliki instrukcji, --settings, polecenia „/”, izolacja kont (G0–G20) · `5d2614a50`
+- 2026-10-02 · [aplikacja] Windows dla modelu: narzędzie srodowisko (strefy środowisk), zapis SDK bez kopii programu · `fcef792cb`
+- 2026-10-02 · [aplikacja] Piaskownica: Java przez przekaźnik sieci (Gradle i Maven) · `53306919c`
+- 2026-10-02 · [aplikacja] Piaskownica: zapis programów (N1–N4), Flutter, Chrome, gpg, Bazel, trwała pamięć budów konta · `d55883e78`
+- 2026-10-02 · [aplikacja] Piaskownica: klucze darmowych API; ffmpeg 9; katalog bez płatnych API, XTTS i ACE-Step w Pythonie · `d5c67de43`
+
+## [20261001-124942-6b56faec] — 2026-10-01
+
+Wydanie `20261001-124942-6b56faec`, rewizja `6b56faeca`; poprzednie wydanie: 20260929-010654-ab8663d.
+
 ### Nexus One: logowanie OIDC i API przeglądarki (PR #54)
 
 - **Dostawca OIDC** (`/.well-known/openid-configuration`, `/.well-known/jwks.json`, `/oauth/*`): kod z PKCE,
@@ -388,22 +965,11 @@ plik; dopisane przy przywróceniu pełnego dziennika 19.10.2026.
 - **Programy agenta:** sumy SHA-256 w rejestrze i kontrola „sumy programów” (część w repozytorium).
 - **Porządki:** test pilnujący braku układu starego serwera; dokumentacja na układ ns341156.
 
-### Realizacja audytu, część funkcjonalna (11.10.2026)
+### Rejestr commitów (674)
 
-- **Scalenia:** `rodzina-firma` (rewizja `0004`), `zgodnosc-umow` i `poczta-hosta`.
-- **Kopie zapasowe (decyzja z 11.10.2026):** kontrola „kopia zapasowa” tylko informuje (bez oceny świeżości i składników);
-  domyślna lista czerwonych kontroli w instalacji jest pusta; usunięto wzmianki o kopii zapasowej z komentarzy.
-- **Porządki:** pliki bez rozmowy i katalogu są po 90 dniach oznaczane w metadanych (bez usuwania); z bazy wiedzy znikają
-  wektory plików, których nie ma w bazie (nowy punkt `/identyfikatory` procesu indeksującego).
-- **Proces roboczy:** start wymaga programów narzędzi na ścieżce (`NEXUS_WORKER_WYMAGA_PROGRAMOW`); narzędzie zwraca
-  najwyżej `NEXUS_NARZEDZIA_MAX_PLIKOW_WYNIKU` plików.
-- **API:** replika po SIGTERM kończy strumienie SSE komentarzem `: zamykanie`; metryki `nexus_pierwszy_znak_sekundy`
-  i `nexus_opoznienie_zdarzenia_sekundy`.
-- **Android:** magazyn klucza urządzenia szyfruje AES-256-GCM kluczem z Android Keystore (bez `security-crypto`);
-  stary magazyn jest usuwany, urządzenie prosi o nowy klucz.
-- **Dokumentacja:** portal, lista kontrolna poczty, integracja Nexus One (porty drugiego toru, brama, `assetlinks.json`
-  na domenie głównej), rejestr czynności i mapa danych (rodziny, organizacje), cennik kredytów z 04.10, ROADMAPA,
-  BACKLOG i architektura (wyzwalacz bramek wykreślony decyzją o testach, limit zadań w tle, cykl życia danych).
+- Rejestr nie jest wypisany: obejmuje 674 commity repozytorium samodzielnego Nexusa od wydania
+  20260929-010654-ab8663d; zmiany opisują podsekcje powyżej. Wykaz: `git -C /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0
+  log --no-merges --oneline ab8663d40..6b56faeca`.
 
 ## [2026-09-29] — wydanie 20260929-010654-ab8663d (naprawy po audycie)
 
