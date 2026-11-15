@@ -1,12 +1,9 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { expect, test, type Page } from '@playwright/test';
-import { createUser, type TestUser } from './accounts';
+import { createUser, signInToMail, type TestUser } from './accounts';
 
 async function signIn(page: Page, user: TestUser) {
-  await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.login);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Zaloguj się' }).click();
-  await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
+  await signInToMail(page, user);
 }
 
 /** A mailbox shared through JMAP (`shareWith`) is reachable from the delegate's account switcher. */
@@ -30,14 +27,14 @@ test('opens a mailbox shared by another user', async ({ browser }) => {
 
   const shared = await ownerPage.evaluate(async (delegateEmail) => {
     const headers = { 'x-requested-with': 'nexus', 'content-type': 'application/json' };
-    const session = (await (await fetch('/.well-known/jmap', { headers })).json()) as {
+    const session = (await (await fetch('/bff/jmap/session', { headers })).json()) as {
       apiUrl: string;
       primaryAccounts: Record<string, string>;
     };
     const accountId = session.primaryAccounts['urn:ietf:params:jmap:mail'];
     const call = async (using: string[], methodCalls: unknown[]) =>
       (await (
-        await fetch(new URL(session.apiUrl).pathname, {
+        await fetch(`/bff${new URL(session.apiUrl).pathname}`, {
           method: 'POST',
           headers,
           body: JSON.stringify({ using: ['urn:ietf:params:jmap:core', ...using], methodCalls }),

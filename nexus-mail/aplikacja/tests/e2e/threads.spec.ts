@@ -1,14 +1,11 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { expect, test } from '@playwright/test';
-import { createUser } from './accounts';
+import { createUser, signInToMail } from './accounts';
 
 /** A reply joins the original message's conversation and the reader lists the earlier message. */
 test('groups a reply with the original message into one conversation', async ({ page }) => {
   const user = await createUser();
-  await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.login);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Zaloguj się' }).click();
-  await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
+  await signInToMail(page, user);
 
   const subject = `Spotkanie ${Date.now()}`;
   await page.getByRole('button', { name: 'Nowa wiadomość' }).click();
@@ -16,7 +13,7 @@ test('groups a reply with the original message into one conversation', async ({ 
   await expect(dialog.getByRole('combobox').first()).toContainText(user.email);
   await dialog.getByLabel('Do', { exact: true }).fill(user.email);
   await dialog.getByLabel('Temat').fill(subject);
-  await dialog.getByLabel('Nowa wiadomość').fill('Czy pasuje wtorek?');
+  await dialog.getByLabel('Treść wiadomości').fill('Czy pasuje wtorek?');
   await dialog.getByRole('button', { name: 'Wyślij', exact: true }).click();
 
   const original = page.getByRole('option', { name: new RegExp(subject) }).first();
@@ -31,5 +28,8 @@ test('groups a reply with the original message into one conversation', async ({ 
   const reply = page.getByRole('option', { name: new RegExp(`Re: ${subject}`) }).first();
   await expect(reply).toBeVisible({ timeout: 45_000 });
   await reply.click();
-  await expect(page.getByText(/Pozostałe wiadomości w wątku \(\d\)/)).toBeVisible({ timeout: 15_000 });
+  // The reader shows the whole conversation; with more than one message it offers to expand them all.
+  const conversation = page.getByRole('article', { name: `Re: ${subject}` });
+  await expect(conversation.getByRole('button', { name: 'Rozwiń wszystkie' })).toBeVisible({ timeout: 15_000 });
+  await expect(conversation.getByRole('button', { name: /Czy pasuje wtorek\?/ }).first()).toBeVisible();
 });

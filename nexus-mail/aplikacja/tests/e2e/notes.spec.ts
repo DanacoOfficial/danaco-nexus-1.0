@@ -1,27 +1,25 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { expect, test } from '@playwright/test';
-import { createUser } from './accounts';
+import { createUser, signInToMail } from './accounts';
 
-/** Notes are stored as messages in the Notes folder: written, edited and removed from the panel. */
-test('writes, edits and removes a note from the notes panel', async ({ page }) => {
+/** Notes are stored as messages in the Notes folder: written, edited (saved as typed) and removed in the module. */
+test('writes, edits and removes a note in the notes module', async ({ page }) => {
   const user = await createUser();
-  await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.login);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Zaloguj się' }).click();
-  await page.getByRole('button', { name: 'Notatki' }).click();
-  const panel = page.getByRole('dialog', { name: 'Notatki' });
-  await expect(panel.getByText('Brak notatek.')).toBeVisible();
-  await panel.getByLabel('Tytuł notatki').fill('Lista zakupów');
-  await panel.getByLabel('Treść').fill('mleko, chleb');
-  await panel.getByRole('button', { name: 'Dodaj notatkę' }).click();
-  await expect(panel.getByText('mleko, chleb')).toBeVisible();
+  await signInToMail(page, user);
+  await page.getByRole('navigation', { name: 'Moduły' }).getByRole('button', { name: 'Notatki' }).click();
+  const list = page.getByRole('region', { name: 'Notatki' });
+  await expect(list.getByText('Brak notatek.')).toBeVisible();
 
-  await panel.getByText('Lista zakupów').click();
-  await panel.getByLabel('Treść').fill('mleko, chleb, masło');
-  await panel.getByRole('button', { name: 'Zapisz' }).click();
-  await expect(panel.getByText('mleko, chleb, masło')).toBeVisible();
-  await expect(panel.getByRole('listitem')).toHaveCount(1);
+  await list.getByRole('button', { name: 'Dodaj notatkę' }).click();
+  const note = page.getByRole('article');
+  await note.getByLabel('Tytuł notatki').fill('Lista zakupów');
+  await note.getByRole('textbox', { name: 'Treść wiadomości' }).fill('mleko, chleb');
+  await expect(list.getByText('mleko, chleb')).toBeVisible();
 
-  await panel.getByRole('button', { name: 'Usuń Lista zakupów' }).click();
-  await expect(panel.getByText('Brak notatek.')).toBeVisible();
+  await note.getByRole('textbox', { name: 'Treść wiadomości' }).fill('mleko, chleb, masło');
+  await expect(list.getByText('mleko, chleb, masło')).toBeVisible();
+  await expect(list.getByRole('listitem')).toHaveCount(1);
+
+  await note.getByRole('button', { name: 'Usuń', exact: true }).click();
+  await expect(list.getByText('Brak notatek.')).toBeVisible();
 });

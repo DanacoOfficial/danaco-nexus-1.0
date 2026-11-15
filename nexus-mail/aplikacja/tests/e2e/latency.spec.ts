@@ -1,14 +1,11 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { expect, test } from '@playwright/test';
-import { createUser } from './accounts';
+import { createUser, signInToMail } from './accounts';
 
 /** A message sent to oneself shows in the open inbox through push, without reloading the page. */
 test('delivers a new message to the open inbox within the latency budget', async ({ page }, info) => {
   const user = await createUser();
-  await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.login);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Zaloguj się' }).click();
-  await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
+  await signInToMail(page, user);
 
   const subject = `Pomiar ${Date.now()}`;
   await page.getByRole('button', { name: 'Nowa wiadomość' }).click();

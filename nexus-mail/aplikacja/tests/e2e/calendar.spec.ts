@@ -1,18 +1,15 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { expect, test } from '@playwright/test';
-import { createUser } from './accounts';
+import { createUser, signInToMail } from './accounts';
 
 /** Events stored through JMAP for Calendars come back from a range query with recurrences expanded. */
 test('stores an event and finds it in a date range', async ({ page }) => {
   const user = await createUser();
-  await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.login);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Zaloguj się' }).click();
-  await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
+  await signInToMail(page, user);
 
   const result = await page.evaluate(async () => {
     const headers = { 'x-requested-with': 'nexus', 'content-type': 'application/json' };
-    const session = (await (await fetch('/.well-known/jmap', { headers })).json()) as {
+    const session = (await (await fetch('/bff/jmap/session', { headers })).json()) as {
       apiUrl: string;
       primaryAccounts: Record<string, string>;
     };
@@ -20,7 +17,7 @@ test('stores an event and finds it in a date range', async ({ page }) => {
     const accountId = session.primaryAccounts['urn:ietf:params:jmap:calendars'];
     const call = async (methodCalls: unknown[]) =>
       (await (
-        await fetch(new URL(session.apiUrl).pathname, {
+        await fetch(`/bff${new URL(session.apiUrl).pathname}`, {
           method: 'POST',
           headers,
           body: JSON.stringify({ using, methodCalls }),
@@ -71,50 +68,51 @@ test('stores an event and finds it in a date range', async ({ page }) => {
   expect((got?.[1]['list'] as unknown[] | undefined)?.length).toBe(5);
 });
 
-/** The calendar panel adds an event through the webmail and lists it in the coming week. */
-test('adds an event from the calendar panel', async ({ page }) => {
+/** The calendar module adds an event through the webmail, shows it in the agenda of its day and removes it. */
+test('adds an event in the calendar module', async ({ page }) => {
   const user = await createUser();
-  await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.login);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Zaloguj się' }).click();
-  await page.getByRole('button', { name: 'Kalendarz' }).click();
-  const panel = page.getByRole('dialog', { name: 'Kalendarz' });
-  await expect(panel.getByText('Brak wydarzeń w tym tygodniu.')).toBeVisible();
+  await signInToMail(page, user);
   const tomorrow = new Date(Date.now() + 86_400_000);
   const day = `${String(tomorrow.getFullYear())}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
-  await panel.getByLabel('Tytuł').fill('Przegląd projektu');
-  await panel.getByLabel('Początek').fill(`${day}T11:00`);
-  await panel.getByLabel('Czas (min)').fill('30');
-  await panel.getByRole('button', { name: 'Dodaj wydarzenie' }).click();
-  await expect(panel.getByText('Przegląd projektu')).toBeVisible();
-  await expect(panel.getByText(`${day} 11:00`)).toBeVisible();
-  await expect(panel.getByText('(30 min)')).toBeVisible();
-  await panel.getByRole('button', { name: 'Usuń Przegląd projektu' }).click();
-  await expect(panel.getByText('Brak wydarzeń w tym tygodniu.')).toBeVisible();
+  await page.getByRole('navigation', { name: 'Moduły' }).getByRole('button', { name: 'Kalendarz' }).click();
+  await page.getByRole('button', { name: 'Dodaj wydarzenie' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Nowe wydarzenie' });
+  await dialog.getByLabel('Tytuł', { exact: true }).fill('Przegląd projektu');
+  await dialog.locator('input[type="date"]').first().fill(day);
+  await dialog.locator('input[type="time"]').first().fill('11:00');
+  await dialog.locator('input[type="time"]').nth(1).fill('11:30');
+  await dialog.getByRole('button', { name: 'Zapisz' }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.goto(`/#/calendar/agenda/${day}`);
+  const entry = page.getByRole('button', { name: /Przegląd projektu/ });
+  await expect(entry).toBeVisible();
+  await expect(entry).toContainText('11:00');
+  await entry.click();
+  await page.getByRole('dialog', { name: 'Wydarzenie' }).getByRole('button', { name: 'Usuń', exact: true }).click();
+  await expect(entry).toHaveCount(0);
 });
 
-/** The tasks panel keeps a task on the server, completes it and removes it. */
-test('adds, completes and removes a task from the tasks panel', async ({ page }) => {
+/** The tasks module keeps a task on the server, completes it and removes it. */
+test('adds, completes and removes a task in the tasks module', async ({ page }) => {
   const user = await createUser();
-  await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.login);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Zaloguj się' }).click();
-  await page.getByRole('button', { name: 'Zadania' }).click();
-  const panel = page.getByRole('dialog', { name: 'Zadania' });
-  await expect(panel.getByText('Brak zadań.')).toBeVisible();
-  await panel.getByLabel('Zadanie', { exact: true }).fill('Wysłać ofertę');
-  await panel.getByLabel('Termin').fill('2026-10-08T15:00');
-  await panel.getByRole('button', { name: 'Dodaj zadanie' }).click();
-  await expect(panel.getByText('Wysłać ofertę')).toBeVisible();
-  await expect(panel.getByText('2026-10-08 15:00')).toBeVisible();
-  // The box follows the server: it turns on once the saved task is read back.
-  await panel.getByRole('checkbox').click();
-  await expect(panel.getByRole('checkbox')).toBeChecked();
-  await page.getByRole('button', { name: 'Zamknij' }).click();
-  await page.getByRole('button', { name: 'Zadania' }).click();
-  await expect(page.getByRole('dialog', { name: 'Zadania' }).getByRole('checkbox')).toBeChecked();
-  await page.getByRole('button', { name: 'Usuń Wysłać ofertę' }).click();
-  await expect(page.getByText('Brak zadań.')).toBeVisible();
+  await signInToMail(page, user);
+  await page.getByRole('navigation', { name: 'Moduły' }).getByRole('button', { name: 'Zadania' }).click();
+  await page.goto('/#/tasks/all');
+  const open = page.getByRole('region', { name: 'Wszystkie' });
+  await expect(open.getByText('Brak zadań.')).toBeVisible();
+  await open.getByLabel('Zadanie', { exact: true }).fill('Wysłać ofertę');
+  await open.getByRole('button', { name: 'Dodaj zadanie' }).click();
+  await expect(open.getByRole('button', { name: /^Wysłać ofertę/ })).toBeVisible();
+
+  // A finished task leaves the open ones and is kept on the server among the done ones.
+  await open.getByRole('checkbox', { name: 'Oznacz jako zrobione: Wysłać ofertę' }).click();
+  await expect(open.getByText('Brak zadań.')).toBeVisible();
+  await page.goto('/#/tasks/done');
+  await page.reload();
+  const done = page.getByRole('region', { name: 'Ukończone' });
+  await expect(done.getByRole('checkbox', { name: 'Przywróć zadanie: Wysłać ofertę' })).toBeChecked();
+  await done.getByRole('button', { name: /^Wysłać ofertę/ }).click();
+  await page.getByRole('dialog', { name: 'Zadanie' }).getByRole('button', { name: 'Usuń', exact: true }).click();
+  await expect(done.getByText('Brak zadań.')).toBeVisible();
 });

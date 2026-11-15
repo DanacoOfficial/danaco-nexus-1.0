@@ -1,5 +1,6 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { expect, test } from '@playwright/test';
-import { createUser } from './accounts';
+import { createUser, signInToMail } from './accounts';
 
 /**
  * Message rules run on the mail server: a rule saved in the webmail becomes the account's Sieve
@@ -7,23 +8,20 @@ import { createUser } from './accounts';
  */
 test('a rule saved in the webmail files matching mail on the server', async ({ page }) => {
   const user = await createUser();
-  await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.login);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Zaloguj się' }).click();
-  await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
+  await signInToMail(page, user);
 
   const marker = `faktura-${Date.now().toString(36)}`;
-  await page.getByRole('button', { name: 'Reguły wiadomości' }).click();
-  const editor = page.getByRole('dialog', { name: 'Reguły wiadomości' });
+  await page.getByRole('button', { name: 'Ustawienia', exact: true }).click();
+  await page.getByRole('button', { name: 'Reguły wiadomości', exact: true }).click();
+  const editor = page.getByRole('region', { name: 'Reguły wiadomości' });
   await editor.getByRole('button', { name: 'Dodaj regułę' }).click();
   await editor.getByLabel('Nazwa reguły').fill('Faktury');
   await editor.getByLabel('Pole').selectOption('subject');
   await editor.getByLabel('Wartość').fill(marker);
-  await editor.getByLabel('Foldery').selectOption({ label: 'Junk Mail' });
+  await editor.getByLabel('Przenieś do').selectOption({ label: 'Junk Mail' });
   await editor.getByRole('button', { name: 'Zapisz' }).click();
   await expect(editor.getByText('Zapisano.')).toBeVisible();
-  await editor.getByRole('button', { name: 'Zamknij' }).click();
+  await page.getByRole('button', { name: 'Poczta', exact: true }).click();
 
   await page.getByRole('button', { name: 'Nowa wiadomość' }).click();
   const dialog = page.getByRole('dialog');
