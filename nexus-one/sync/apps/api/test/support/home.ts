@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { exportJWK, generateKeyPair, SignJWT, type CryptoKey, type JWK } from 'jose';
@@ -123,12 +124,6 @@ export class FakeHome {
         azp: audience,
         sid: crypto.randomUUID(),
         auth_time: Math.floor(Date.now() / 1000),
-        nexus_plan: null,
-        nexus_active: false,
-        nexus_uslugi: [],
-        nexus_krotnosc_agenta: 0,
-        nexus_apps: ['nexus', 'nexus-one', 'nexus-mail'],
-        nexus_grupa: null,
         email: account?.email,
         email_verified: account?.emailVerified,
         name: account?.name,
