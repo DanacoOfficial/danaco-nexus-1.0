@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { randomBytes } from 'node:crypto';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -165,7 +166,7 @@ describe('OIDC directory contract', () => {
   });
 
   it('maps a token to the pre-created account without creating a duplicate', async () => {
-    const id = await keyAdmin.createUser({ name: 'jan', domain, quotaBytes: 1_000_000 });
+    const id = await keyAdmin.createUser({ name: 'jan', domain });
     accountIds.push(id);
     const token = await issuer.sign({
       sub: 'u-jan',
@@ -180,7 +181,8 @@ describe('OIDC directory contract', () => {
       ['name', 'quotas'],
     );
     expect(matches).toHaveLength(1);
-    expect(matches[0]).toMatchObject({ id, quotas: { maxDiskQuota: 1_000_000 } });
+    // Mailboxes have no quota (decision 37); the sign-in keeps the account as it was created.
+    expect(matches[0]).toMatchObject({ id, quotas: {} });
   });
 
   it('keeps API-key access to the management API while the OIDC directory is the default', async () => {

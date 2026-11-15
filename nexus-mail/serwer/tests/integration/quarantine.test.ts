@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import type { INestApplication } from '@nestjs/common';
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
@@ -5,6 +6,7 @@ import { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../apps/control-plane/src/bootstrap.js';
 import { migrate, type SqlPool } from '../../apps/control-plane/src/database/database.js';
+import { externalMailRuntime } from '../../apps/control-plane/src/external-accounts/runtime.js';
 import { FakeHome, memoryPool, testConfig } from '../../apps/control-plane/src/test-support/harness.js';
 import {
   adminClient,
@@ -50,12 +52,9 @@ interface QuarantineEntry {
 }
 
 /**
- * Organization quarantine against the running Stalwart. The control plane manages Stalwart with an API
- * key inheriting the administrator permissions (as in production), so `Mailbox/query` by role,
- * `Email/query` in the Junk folder and `Email/set` on user accounts go through the real authorization.
- * The spam verdict of the dev filter is not deterministic for local senders (GTUBE from a trusted
- * domain stays in the Inbox), so spam is placed in the Junk folder by IMAP APPEND with the headers
- * Stalwart writes; the MX delivery test checks the form of those headers.
+ * Organization quarantine against the running Stalwart, managed with an API key inheriting the administrator
+ * permissions, as in production. The dev filter's verdict is not deterministic for local senders, so spam is
+ * placed in Junk by IMAP APPEND with the headers Stalwart writes.
  */
 describe('quarantine with Stalwart', () => {
   const stack = loadStack();
@@ -143,6 +142,8 @@ describe('quarantine with Stalwart', () => {
         verifyLogoutToken: () => Promise.resolve(null),
         probeCertificate: () => Promise.reject(new Error('no TLS endpoint in this test')),
         home: new FakeHome(),
+        externalMail: externalMailRuntime(testConfig()),
+        push: { adapters: {}, disabled: [] },
       },
       false,
     );

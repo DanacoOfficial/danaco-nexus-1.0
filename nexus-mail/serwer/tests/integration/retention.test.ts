@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import type { INestApplication } from '@nestjs/common';
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
@@ -5,6 +6,7 @@ import { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../apps/control-plane/src/bootstrap.js';
 import { migrate, type SqlPool } from '../../apps/control-plane/src/database/database.js';
+import { externalMailRuntime } from '../../apps/control-plane/src/external-accounts/runtime.js';
 import { FakeHome, memoryPool, testConfig } from '../../apps/control-plane/src/test-support/harness.js';
 import { adminClient, createMailbox, loadStack, type TestMailbox, withImap } from './support/stack.js';
 
@@ -24,10 +26,8 @@ function message(subject: string, date: Date): string {
 }
 
 /**
- * Organization mail retention against the running Stalwart. The control plane manages Stalwart with an
- * API key created like the one of stalwart-init (permissions inherited from the administrator), so the
- * `Email/query` and `Email/set` calls on user accounts go through the same authorization as in
- * production. Old messages get their received date through IMAP APPEND with an internal date.
+ * Organization mail retention against the running Stalwart, managed with an API key created like the one of
+ * stalwart-init, as in production. Old messages get their received date through IMAP APPEND.
  */
 describe('mail retention with Stalwart', () => {
   const stack = loadStack();
@@ -102,6 +102,8 @@ describe('mail retention with Stalwart', () => {
         verifyLogoutToken: () => Promise.resolve(null),
         probeCertificate: () => Promise.reject(new Error('no TLS endpoint in this test')),
         home: new FakeHome(),
+        externalMail: externalMailRuntime(testConfig()),
+        push: { adapters: {}, disabled: [] },
       },
       false,
     );

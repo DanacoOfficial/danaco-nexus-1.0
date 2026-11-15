@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import type { INestApplication } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
@@ -5,6 +6,7 @@ import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../apps/control-plane/src/bootstrap.js';
 import { migrate } from '../../apps/control-plane/src/database/database.js';
+import { externalMailRuntime } from '../../apps/control-plane/src/external-accounts/runtime.js';
 import { FakeHome, memoryPool, testConfig } from '../../apps/control-plane/src/test-support/harness.js';
 import { call as jmap, MAIL, openSession, SUBMISSION } from './support/jmap.js';
 import {
@@ -116,6 +118,8 @@ describe('queue with Stalwart', () => {
         verifyLogoutToken: () => Promise.resolve(null),
         probeCertificate: () => Promise.reject(new Error('no TLS endpoint in this test')),
         home: new FakeHome(),
+        externalMail: externalMailRuntime(testConfig()),
+        push: { adapters: {}, disabled: [] },
       },
       false,
     );

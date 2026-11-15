@@ -1,9 +1,11 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import type { INestApplication } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../apps/control-plane/src/bootstrap.js';
 import { migrate, type SqlPool } from '../../apps/control-plane/src/database/database.js';
+import { externalMailRuntime } from '../../apps/control-plane/src/external-accounts/runtime.js';
 import { FakeHome, memoryPool, testConfig } from '../../apps/control-plane/src/test-support/harness.js';
 import {
   adminClient,
@@ -63,6 +65,8 @@ describe('control plane with Stalwart', () => {
         verifyLogoutToken: () => Promise.resolve(null),
         probeCertificate: () => Promise.reject(new Error('no TLS endpoint in this test')),
         home: new FakeHome(),
+        externalMail: externalMailRuntime(testConfig()),
+        push: { adapters: {}, disabled: [] },
       },
       false,
     );
@@ -99,19 +103,19 @@ describe('control plane with Stalwart', () => {
     await app.close();
   });
 
-  it('provisions a mailbox, alias and quota on the mail server', async () => {
+  it('provisions a mailbox without a quota and its alias on the mail server', async () => {
     const localPart = `cp-${randomBytes(4).toString('hex')}`;
     const mailbox = await call('POST', '/v1/mailboxes', {
       localPart,
       domain: 'example.com',
       ownerSubject: 'sub-1',
-      quotaBytes: 50_000_000,
     });
     expect(mailbox.status).toBe(201);
     const id = String(mailbox.body['id']);
     created.push(id);
     const account = await admin.account(id);
-    expect(account).toMatchObject({ emailAddress: `${localPart}@example.com`, quotaBytes: 50_000_000 });
+    // Mailboxes have no quota on the mail server (decision 37).
+    expect(account).toMatchObject({ emailAddress: `${localPart}@example.com`, quotaBytes: 0 });
 
     const aliasPart = `${localPart}-alias`;
     const aliases = await call('PUT', `/v1/mailboxes/${id}/aliases`, { aliases: [aliasPart] });
