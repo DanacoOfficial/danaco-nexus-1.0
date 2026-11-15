@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus Mail — Runbook operacyjny
 
 | | |
@@ -170,9 +171,9 @@ Uwagi eksploatacyjne:
 
 | Uwaga | Postępowanie |
 |---|---|
-| Folder założony w skrzynce współdzielonej po nadaniu dostępu nie jest widoczny dla członków | ponowne „Nadaj dostęp” z tymi samymi uprawnieniami rozszerza je na nowe foldery |
+| Folder założony w skrzynce współdzielonej po nadaniu dostępu „odczyt” nie jest widoczny dla członków | ponowne „Nadaj dostęp” z tymi samymi uprawnieniami rozszerza je na nowe foldery |
 | Pierwsze nadanie na świeżo założonej skrzynce może skończyć się błędem 409, jeśli serwer poczty nie utworzył jeszcze folderów konta grupowego | ponowić po chwili (niesprawdzone na działającym Stalwarcie) |
-| Wysyłka jako skrzynka współdzielona („odczyt i wysyłka”, prawo `maySubmit`) wymaga tożsamości nadawcy w kliencie | zachowanie Stalwarta 0.16.24 przy wysyłce przez członka nie zostało sprawdzone testem integracyjnym |
+| „Odczyt i wysyłka” czyni członka członkiem konta grupowego Stalwarta (`memberGroupIds`): członek ma w swoim koncie tożsamość z adresem skrzynki i pełny dostęp do jej folderów, także nowych (ADR-0030) | wysyłka jako skrzynka: tożsamość z adresem skrzynki w koncie członka; przy samym „odczycie” serwer odrzuca nadawcę (`501 5.5.4`); test `serwer/tests/integration/shared-mailbox.test.ts` |
 | Wstrzymanie wysyłki i blokadę prawną skrzynki współdzielonej ustawia operator platformy (`PUT /v1/mailboxes/{id}/…` płaszczyzny sterowania), nie portal | — |
 
 ---

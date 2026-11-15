@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { describe, expect, it } from 'vitest';
 import {
   isSnoozeKeyword,
@@ -986,7 +987,7 @@ describe('shared folders', () => {
     fake.seed('Mailbox', '', { name: 'broken' });
     const admin = client(fake);
     expect(await admin.shareFolders('g1', 'a7', 'read')).toBe(2);
-    const body = fake.requests.at(-1)!.body as {
+    const body = fake.requests.at(-2)!.body as {
       using: string[];
       methodCalls: [string, Record<string, unknown>, string][];
     };
@@ -1007,13 +1008,16 @@ describe('shared folders', () => {
       maySetSeen: true,
       maySetKeywords: true,
     });
+    expect(fake.store['x:Account']!['a7']).toEqual({ 'memberGroupIds/g1': null });
     await admin.shareFolders('g1', 'a7', 'read-send');
     expect(fake.store['Mailbox']!['m2']!['shareWith/a7']).toMatchObject({
       maySubmit: true,
       mayAddItems: true,
     });
+    expect(fake.store['x:Account']!['a7']).toEqual({ 'memberGroupIds/g1': true });
     await admin.shareFolders('g1', 'a7', null);
     expect(fake.store['Mailbox']!['m1']!['shareWith/a7']).toBeNull();
+    expect(fake.store['x:Account']!['a7']).toEqual({ 'memberGroupIds/g1': null });
   });
 
   it('refuses to grant on an account without folders and reports refused folders', async () => {

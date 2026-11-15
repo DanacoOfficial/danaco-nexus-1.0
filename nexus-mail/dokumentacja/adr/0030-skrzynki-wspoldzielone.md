@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # ADR-0030: Skrzynki współdzielone organizacji
 
 Status: przyjęta, 2026-09-30
@@ -33,7 +34,13 @@ w `admin-api`), bo operacje na skrzynce wyznaczają organizację z właściciela
   capability `urn:ietf:params:jmap:mail:share`) i zapisuje wiersz w `shared_mailbox_grants`. Członkiem może
   być tylko skrzynka użytkownika (`kind = 'user'`) w domenie tej samej organizacji. Konto bez folderów
   jest odrzucane (409), żeby nie zapisać nadania, które niczego nie udostępnia.
-- Odebranie (`DELETE …/members/{memberId}`) ustawia `shareWith/{id}` na `null`; usunięcie skrzynki
+- Wysyłka jako skrzynka (uzupełnienie 2026-11-15): Stalwart 0.16.24 nie pozwala wysłać jako konto grupowe
+  na podstawie `shareWith` z `maySubmit` (`Identity/set` z adresem grupy → `invalidProperties`, `Identity/get`
+  w koncie grupowym → `forbidden`, SMTP `MAIL FROM` → `501 5.5.4`). Pozwala członkom grupy: `read-send`
+  dopisuje więc konto grupowe do `memberGroupIds` członka (łatka `memberGroupIds/{id grupy}`, inne grupy bez
+  zmian), a `read` i odebranie je usuwają. Członek grupy dostaje w swoim koncie tożsamość z adresem skrzynki
+  i pełny dostęp do jej folderów, także założonych później. `read` zostaje dostępem tylko przez `shareWith`.
+- Odebranie (`DELETE …/members/{memberId}`) ustawia `shareWith/{id}` na `null` i usuwa członkostwo; usunięcie skrzynki
   (`DELETE …/{mailboxId}`) idzie ścieżką zwykłego usuwania (409 pod legal hold, adres zarezerwowany),
   a klucze obce `ON DELETE CASCADE` usuwają nadania, także przy usunięciu skrzynki członka.
 - Audyt płaszczyzny sterowania: `organization.shared.create|grant|revoke|delete` z identyfikatorami
@@ -46,10 +53,11 @@ w `admin-api`), bo operacje na skrzynce wyznaczają organizację z właściciela
 
 ## Konsekwencje
 
-- Folder utworzony w skrzynce współdzielonej po nadaniu nie ma praw członków; ponowne nadanie
-  (ten sam `PUT`) je uzupełnia. Trzeba to opisać administratorom (dokumentacja/operations.md).
-- Wysyłka „jako” skrzynka wymaga po stronie klienta tożsamości (`Identity`) w koncie współdzielonym;
-  `maySubmit` jest warunkiem koniecznym, ale zachowanie Stalwarta 0.16.24 przy wysyłce przez członka
-  nie zostało sprawdzone na żywym serwerze.
+- Folder utworzony w skrzynce współdzielonej po nadaniu nie ma praw członków z dostępem `read`; ponowne
+  nadanie (ten sam `PUT`) je uzupełnia. Trzeba to opisać administratorom (dokumentacja/operations.md).
+- `read-send` daje pełny dostęp do skrzynki (zakładanie i usuwanie folderów), szerszy niż prawa ACL z punktu
+  „Prawa”; tożsamość nadawcy jest w koncie członka (`Identity/get` własnego konta), nie w koncie grupowym.
+  Sprawdzenie: `serwer/tests/integration/shared-mailbox.test.ts` („sends as the shared mailbox only with the
+  read-send right”) wobec Stalwarta 0.16.24.
 - Nadania w tabeli mogą rozjechać się z ACL serwera, gdy ktoś zmieni `shareWith` poza portalem;
   źródłem prawdy dla dostępu jest serwer poczty, tabela służy do listy i audytu.
