@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { describe, expect, it } from 'vitest';
 import {
   componentLabels,
@@ -109,6 +110,37 @@ describe('formatting', () => {
     expect(formatBytes(polish, 49_152)).toBe('48 KB');
     expect(formatBytes(english, 12 * 1024 ** 3)).toBe('12 GB');
     expect(formatBytes(english, 5 * 1024 ** 5)).toBe('5,120 TB');
+  });
+
+  it('falls back to the date and a plain list where the engine lacks the formatters (Hermes)', () => {
+    const intl = Intl as Partial<typeof Intl>;
+    const { RelativeTimeFormat, ListFormat } = intl;
+    Reflect.deleteProperty(intl, 'RelativeTimeFormat');
+    Reflect.deleteProperty(intl, 'ListFormat');
+    try {
+      const then = new Date(NOW.getTime() - 3 * 60_000);
+      expect(formatRelativeTime(english, then, NOW)).toBe(formatDate(english, then, 'dateTime'));
+      expect(formatList(polish, ['Anna', 'Jan'])).toBe('Anna, Jan');
+    } finally {
+      Object.assign(intl, { RelativeTimeFormat, ListFormat });
+    }
+  });
+
+  it('chooses plural categories by the CLDR rules where the engine lacks Intl.PluralRules (Hermes)', () => {
+    const counts = [0, 1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 102, 112, 1.5];
+    const native = counts.map((count) => [pluralCategory('pl', count), pluralCategory('en', count)]);
+    const intl = Intl as Partial<typeof Intl>;
+    const { PluralRules } = intl;
+    Reflect.deleteProperty(intl, 'PluralRules');
+    try {
+      const fallback = counts.map((count) => [pluralCategory('pl-x-e', count), pluralCategory('en-x-e', count)]);
+      expect(fallback).toEqual(native);
+      expect(requiredCategories('pl-x-e')).toEqual(['one', 'few', 'many', 'other']);
+      expect(requiredCategories('en-x-e')).toEqual(['one', 'other']);
+      expect(pluralCategory('de-x-e', 1)).toBe('other');
+    } finally {
+      Object.assign(intl, { PluralRules });
+    }
   });
 });
 

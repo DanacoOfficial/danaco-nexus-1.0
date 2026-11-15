@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 export type DatePreset = 'date' | 'dateLong' | 'time' | 'dateTime' | 'weekday' | 'monthYear';
 
 const PRESETS: Record<DatePreset, Intl.DateTimeFormatOptions> = {
@@ -56,17 +57,22 @@ export function formatRelativeTime(
   value: Date | string | number,
   now: Date = new Date(),
 ): string {
+  // Hermes (React Native on Android) has no Intl.RelativeTimeFormat; the phone shows the date and time instead.
+  const Relative = (Intl as Partial<typeof Intl>).RelativeTimeFormat;
+  if (!Relative) return formatDate(context, value, 'dateTime');
   const seconds = Math.round((toDate(value).getTime() - now.getTime()) / 1000);
   const [unit, size] = UNITS.find(([, length]) => Math.abs(seconds) >= length) ??
     UNITS[UNITS.length - 1] ?? ['second', 1];
-  return new Intl.RelativeTimeFormat(context.locale, { numeric: 'auto' }).format(
+  return new Relative(context.locale, { numeric: 'auto' }).format(
     Math.round(seconds / size),
     unit,
   );
 }
 
 export function formatList(context: FormatContext, items: readonly string[]): string {
-  return new Intl.ListFormat(context.locale, { style: 'long', type: 'conjunction' }).format(items);
+  const List = (Intl as Partial<typeof Intl>).ListFormat;
+  if (!List) return items.join(', ');
+  return new List(context.locale, { style: 'long', type: 'conjunction' }).format(items);
 }
 
 const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
