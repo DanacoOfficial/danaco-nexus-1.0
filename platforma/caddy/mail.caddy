@@ -7,13 +7,13 @@
 # <domena> = danaco-nexus.pl i nexus.mail.pl. Pliki statyczne: deploy/poczta/www/<katalog>/,
 # kopiowane przez deploy/poczta/instaluj.sh do /var/www/<katalog>/.
 # Instalacja: skopiować do /etc/caddy/witryny/ i przeładować Caddy hosta.
-# Rekordy A mta-sts. i autoconfig. powstają dopiero w W5 (razem z MX) — do tego czasu Caddy nie
+# Rekordy A mta-sts. i autoconfig. powstają dopiero w kroku konfiguracji DNS poczty (razem z MX) — do tego czasu Caddy nie
 # zdobędzie dla nich certyfikatu i ponawia próby (wpisy w dzienniku; pozostałe witryny działają).
 # Stalwart nie ma nasłuchu HTTPS: jego WebUI i JMAP nie są tu wystawione.
 
 # Strony poczty nie ładują skryptów ani zasobów obcych; jedyny styl to <style> strony nexus.mail.pl.
 # Żadnej z nich nie wolno osadzać w ramce (frame-ancestors i X-Frame-Options dla starszych przeglądarek).
-(danaco-poczta-naglowki) {
+(danaco-mail-naglowki) {
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
@@ -25,13 +25,13 @@
 }
 
 mail.danaco-nexus.pl {
-	import danaco-poczta-naglowki
+	import danaco-mail-naglowki
 	respond 404
 }
 
 # RFC 8461: polityka tylko przez HTTPS, bez przekierowań, jako text/plain (wiersze LF albo CRLF).
 mta-sts.danaco-nexus.pl, mta-sts.nexus.mail.pl {
-	import danaco-poczta-naglowki
+	import danaco-mail-naglowki
 	root * /var/www/mta-sts
 	@polityka path /.well-known/mta-sts.txt
 	handle @polityka {
@@ -45,7 +45,7 @@ mta-sts.danaco-nexus.pl, mta-sts.nexus.mail.pl {
 }
 
 autoconfig.danaco-nexus.pl, autoconfig.nexus.mail.pl {
-	import danaco-poczta-naglowki
+	import danaco-mail-naglowki
 	root * /var/www/autoconfig
 	@konfiguracja path /mail/config-v1.1.xml
 	handle @konfiguracja {
@@ -63,7 +63,7 @@ nexus.mail.pl, www.nexus.mail.pl {
 	redir @www https://nexus.mail.pl{uri} 308
 	root * /var/www/nexus-mail-pl
 	file_server
-	import danaco-poczta-naglowki
+	import danaco-mail-naglowki
 	log {
 		output file /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-mail/production/caddy/nexus-mail-pl.access.log {
 			roll_size 20MiB

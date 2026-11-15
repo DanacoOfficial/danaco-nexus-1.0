@@ -1,175 +1,144 @@
-# Serwer Caddy – pliki i wdrożenie
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+# Serwer Caddy Nexus 1.0 – pliki witryn i wdrożenie
 
-Usługa: `danaco-caddy` (jednostka systemd, binarka `/danaco-nexus/danaco-services/caddy/caddy`, użytkownik `caddy`).
-Główny plik `/etc/caddy/Caddyfile` importuje `/etc/caddy/witryny/*.caddy` alfabetycznie; ten katalog
-repozytorium to źródło plików witryn. Układ domen z kroku 5.1 planu Nexus 1.0: jeden plik na logiczną grupę.
+## Cel
+
+Katalog `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/caddy` jest jedynym
+źródłem plików witryn Caddy usług Nexus 1.0 (decyzja D7). Na serwerze działa ich kopia w repozytorium konfiguracji
+serwera `/danaco-nexus/danaco-config`, katalog
+`/danaco-nexus/danaco-config/danaco-server-config/services/caddy/nexus/sites`. Pliki w obu miejscach mają te same nazwy
+i tę samą treść; różnicę wykrywa `wydania/wypchnij.sh` (porównanie przed promocją) i kryterium `diff -r` planu
+wykonawczego.
+
+## Usługa i plik główny
+
+| Element | Wartość |
+|---|---|
+| Jednostka | `danaco-caddy.service` (konto `caddy`, binarka `/danaco-nexus/danaco-programs/bin/caddy`, Caddy 2.11) |
+| Plik główny | `/etc/caddy/Caddyfile`, kopia z `danaco-server-config/services/caddy/nexus/Caddyfile` (`danaco-config-deploy`) |
+| Import witryn | `import /danaco-nexus/danaco-config/danaco-server-config/services/caddy/nexus/sites/*.caddy` (alfabetycznie), potem `services/caddy/sites/default.caddy` (nieznane hosty → 404, wyzwania ACME) |
+| API administracyjne | gniazdo `unix//run/caddy/admin.sock` (nie port 2019) |
+| Dziennik serwera | `/danaco-nexus/danaco-services/logs/caddy/caddy.log` |
+| Dzienniki witryn | `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<produkt>/<etap>/caddy/*.access.log`, JSON, rotacja 50 MiB (staging 20 MiB), najwyżej 30 dni |
+
+Plik główny importuje katalog `sites` wprost z gałęzi `main` repozytorium konfiguracji: scalenie zmiany do `main`
+zmienia treść, którą Caddy wczyta przy najbliższym przeładowaniu.
 
 ## Układ domen
 
 | Adres | Co | Plik |
 |---|---|---|
-| `danaco-nexus.pl` | Nexus Home: strona `environments/production/nexus-home/current/strona`, zaplecze `127.0.0.1:8920` (`/api/konto`, `/api/dostep/*`, `/oauth/*`, `/.well-known/*`); zgodność wsteczna: pozostałe `/api/*` i `/marka/e-mail/*` do aplikacji `127.0.0.1:8930`; stare adresy aplikacji 301 na `app.`, witryny 301 na `nexus.` | `danaco-nexus-home.caddy` |
-| `www.` (https i http) | 301 na `https://danaco-nexus.pl{uri}` | `danaco-nexus-home.caddy` |
-| `test.` | staging Nexus Home (`127.0.0.1:8921`, strona `environments/staging/nexus-home/current/strona`), hasło; zgodność wsteczna: usługi Nexus One stagingu (`/nexus-one2/*`; wycofany tor `/nexus-one/*` → 404), API stagingu aplikacji (`/api/*`) i chmura testowa (`/chmura/*`) | `danaco-nexus-home.caddy` |
-| `app.` | aplikacja Nexus `127.0.0.1:8930` | `danaco-nexus-aplikacja.caddy` |
-| `test-app.` | staging aplikacji `127.0.0.1:8950`, hasło | `danaco-nexus-aplikacja.caddy` |
-| `api.` | samo API `8930` i usługi Nexus One drugiego toru `8990–8992`; reszta 301 na `danaco-nexus.pl` (bez zmian) | `danaco-nexus-aplikacja.caddy` |
-| `nexus.`, `test-nexus.` | strona produktu z aplikacji Nexus (`127.0.0.1:8930`, staging `127.0.0.1:8950`, hasło); adresy aplikacji (czat, moduły, pobieranie, logowanie) 301 na `app.` i `test-app.`; konta, plany i dokumenty prawne na `danaco-nexus.pl` (`test.`) | `danaco-nexus-witryna.caddy` |
-| `one.` | 302 na `https://danaco-nexus.pl/#nexus-one` | `danaco-nexus-produkty.caddy` |
-| `poczta.` | Nexus Mail: webmail `127.0.0.1:8910`, `/ustawienia` 8911, `/admin` 8912, wymiana tokenu poczty 8913, JMAP i DAV do serwera poczty `127.0.0.1:8080` | `danaco-nexus-produkty.caddy` |
-| `test-one.` | hasło, potem 302 na `https://test.danaco-nexus.pl/#nexus-one` | `danaco-nexus-produkty.caddy` |
-| `test-poczta.` | hasło; staging Nexus Mail 8900–8903, JMAP do serwera poczty stagingu 8907 | `danaco-nexus-produkty.caddy` |
-| `cloud.` | Nextcloud `127.0.0.1:8940` (bez zmian) | `danaco-nexus-cloud.caddy` |
-| `mail.`, `mta-sts.`, `autoconfig.`, `nexus.mail.pl` | poczta (bez zmian) | `mail.caddy` |
-| fragmenty wspólne | nagłówki, dziennik, Nexus One, zaplecze i strona Nexus Home, proxy aplikacji, wspólne cechy przedsionków | `00-nexus-wspolne.caddy` |
+| `danaco-nexus.pl` | Nexus Home: strona `environments/production/nexus-home/current/strona` (w tym regulamin, polityka prywatności, cookies, kontakt), zaplecze `127.0.0.1:8920` (`/api/konto`, `/api/dostep/*`, `/oauth/*`, `/saml/*`, `/.well-known/openid-configuration`, `/.well-known/jwks.json`); `/.well-known/assetlinks.json` i zgodność wsteczna (`/api/*`, `/marka/e-mail/*`) do aplikacji `127.0.0.1:8930`; stare adresy aplikacji 301 na `app.`, witryny 301 na `nexus.` | `danaco-nexus-home.caddy` |
+| `www.` (https i http) | jedno 301 na `https://danaco-nexus.pl{uri}` | `danaco-nexus-home.caddy` |
+| `test.` | staging Nexus Home (`127.0.0.1:8921`, strona `environments/staging/nexus-home/current/strona`), hasło; usługi Nexus One stagingu (`/nexus-one2/*`), API stagingu aplikacji (`/api/*`), chmura testowa (`/chmura/*`) | `danaco-nexus-home.caddy` |
+| `app.` | aplikacja Nexus na replikach API `127.0.0.1:8930` i `127.0.0.1:8931` (bez powinowactwa, `health_uri /api/ready`; replika wyłączona wypada z rotacji) | `danaco-nexus-app.caddy` |
+| `test-app.` | staging aplikacji `127.0.0.1:8950`, hasło (bez hasła: rozmowy i chmura z tokenem Bearer) | `danaco-nexus-app.caddy` |
+| `api.` | samo API `8930` i usługi Nexus One drugiego toru `8990–8992` (`/nexus-one2/*`); reszta 301 na `danaco-nexus.pl` | `danaco-nexus-app.caddy` |
+| `nexus.`, `test-nexus.` | strona produktu z aplikacji Nexus (`8930`, staging `8950` z hasłem); ekrany aplikacji 301 na `app.`/`test-app.`; dokumenty platformy (`/regulamin`, `/prywatnosc`, `/cookies`, `/kontakt`) 301 na `danaco-nexus.pl`/`test.` | `danaco-nexus-website.caddy` |
+| `one.` | 302 na `https://danaco-nexus.pl/#nexus-one` | `danaco-nexus-products.caddy` |
+| `poczta.` | 302 na `https://danaco-nexus.pl/#nexus-mail` do wydania produkcji Nexus Mail (rozdział niżej) | `danaco-nexus-products.caddy` |
+| `test-one.` | hasło, potem 302 na `https://test.danaco-nexus.pl/#nexus-one` | `danaco-nexus-products.caddy` |
+| `test-poczta.` | staging Nexus Mail: webmail `8900`, `/ustawienia` `8901`, `/admin` `8902`, płaszczyzna sterowania `8903`, JMAP i DAV do serwera poczty stagingu `8907`, asystent `8908`; hasło (bez hasła: token Bearer do `/v1/*` i JMAP, decyzja 40) | `danaco-nexus-products.caddy` |
+| `cloud.` | Nextcloud `127.0.0.1:8940` | `danaco-nexus-cloud.caddy` |
+| `mail.`, `mta-sts.`, `autoconfig.`, `nexus.mail.pl` | poczta hosta: `mail.` 404, polityka MTA-STS, autokonfiguracja klientów, strona `nexus.mail.pl` | `mail.caddy` |
+| fragmenty wspólne | nagłówki, nagłówki bezpieczeństwa, zakaz ramek, dziennik bez poświadczeń, Nexus One, zaplecze i strona Nexus Home, adres klienta, pomiar `danaco-metrics`, proxy aplikacji i repliki, Nexus Mail, cechy witryn stagingu | `00-nexus-common.caddy` |
 
-Na serwerze jest też `00-domyslna.caddy` (nieznane hosty → 404, wyzwania ACME), `diagnostyka.caddy` i
-`nexus-2-indeks-python.caddy` — pochodzą spoza tego katalogu i przełączenie ich nie dotyka.
+`00-nexus-common.caddy` musi sortować się przed pozostałymi plikami: fragment wczytany po bloku, który go importuje,
+kończy wczytanie błędem `File to import not found`. Pliki `danaco-nexus-ziko.caddy` i `danaco-too.caddy` w katalogu
+`sites` należą do innych projektów i nie mają źródła w tym katalogu.
 
-Plik `00-nexus-wspolne.caddy` musi sortować się przed pozostałymi: fragment wczytany po bloku, który go
-importuje, kończy się błędem `File to import not found`.
+## Zasady wspólne fragmentów
+
+| Fragment | Zasada |
+|---|---|
+| `danaco-nexus-naglowki`, `danaco-nexus-bez-indeksu` | HSTS, `-Server`; nagłówki bezpieczeństwa `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` z przedrostkiem `?` (wartość zaplecza wygrywa) |
+| `danaco-nexus-bez-ramek` | `X-Frame-Options: DENY` i `frame-ancestors 'none'` dla ekranów logowania Home (`/oauth/authorize`, `/zaloguj*`, `/zaloz-konto*`, `/konto*`) |
+| `danaco-nexus-dziennik-bez-kodu` | `code`, `id_token_hint` i token adresu podglądu projektu (`/api/kod/podglad/<token>/…`) w dzienniku zastąpione gwiazdkami |
+| `danaco-nexus-adres-klienta` | `X-Forwarded-For` i `X-Real-IP` = `{client_ip}`; usunięte `Forwarded`, `X-Client-IP`, `True-Client-IP`, `CF-Connecting-IP`, `X-Original-Forwarded-For`, `X-Nexus-Sekret`; usługi ufają im tylko od `127.0.0.1` |
+| `X-Nexus-Sekret` | sekret zdarzeń konta Home usuwany z każdego żądania z zewnątrz (aplikacja, repliki, Home, Nexus One, Nexus Mail) |
+| ścieżki wewnętrzne | `/api/wewnetrzne/…` (Nexus), `/nexus-one2/*/wewnetrzne/…` (Nexus One), `/wewnetrzne/…` i `/v1/service/…` (Nexus Mail) → 404; wzorzec `(\W|$)` łapie też `;` i `.` po nazwie |
+| repozytorium Linuksa Nexus One | `/nexus-one2/update/repo/{dists,pool,rpm,linux}`, `nexus-one.asc`, `nexus-one.repo` → 404 do wydania Linuksa (ADR-0078 Nexus One) |
+| limity ciał żądań | Home: 4 MB na hoście poza `/api/*` i `/marka/e-mail/*` (te 2 GB), zaplecze Home 4 MB, strona 64 KB; Nexus One: konto 4 MB, Sync i aktualizacje 16 MB; Nexus Mail: trasy płaszczyzny sterowania 64 KB, odbiornik push 1 MB, klucze OpenPGP 256 KB, konta zewnętrzne i asystent 16 MB, JMAP i webmail bez limitu Caddy |
+| `danaco-metrics` | `/_o.js` z `/danaco-nexus/danaco-services/danaco-diagnostic/app/metrics` i odbiór `/_o` (204) na hostach Home, `app.`, `test-app.`, `nexus.`, `test-nexus.` |
 
 ## Sekrety
 
-Caddy czyta je wprost z `/etc/danaco/secrets/danaco-nexus-1.0/caddy/` (`caddy:caddy`, `0600`; katalogi root 0711): `staging-password` (`import` w
-`basic_auth` każdego stagingu), `cloud-sso-secret` (`{file.…}` w bloku `cloud.`) i
-`cloud-sso-secret-staging` (`{file.…}` w trasie `/chmura/*` bloku `test.`; brak pliku daje pusty
-nagłówek, czyli brak logowania jednokrotnego, a nie błąd wczytania). Treści sekretów nie ma w repozytorium.
-Brak pliku z `import` to błąd wczytania całej konfiguracji, więc plik musi istnieć przed wdrożeniem.
-Rotacja: `platforma/kontrole/ROTACJA-SEKRETOW.md`.
+Caddy czyta je wprost z `/etc/danaco/secrets/danaco-nexus-1.0/caddy/` (`caddy:caddy`, `0600`):
 
-## Przełączenie (koordynator, na polecenie właściciela)
+| Plik | Użycie |
+|---|---|
+| `staging-password` | `import` w `basic_auth` każdej witryny stagingu (wpis `użytkownik skrót-bcrypt`) |
+| `cloud-sso-secret` | `{file.…}` w bloku `cloud.` |
+| `cloud-sso-secret-staging` | `{file.…}` w trasie `/chmura/*` bloku `test.` (brak pliku = pusty nagłówek, bez błędu wczytania) |
 
-Wymagania wstępne (poza Caddy):
+Brak pliku wskazanego przez `import` przerywa wczytanie całej konfiguracji. Rotacja:
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/kontrole/ROTACJA-SEKRETOW.md`.
 
-- Nexus Home działa lokalnie na `127.0.0.1:8920` (production) i `127.0.0.1:8921` (staging), z kluczami OIDC
-  przeniesionymi z Nexusa (`nexus-home/deploy/README.md`); inaczej logowanie aplikacji przestanie działać
-  w chwili przełączenia.
-- Aplikacja Nexus (`8930`) i jej staging (`8950`) mają skonfigurowane nowe adresy publiczne i ciasteczka
-  sesji (aplikacja stoi teraz pod `app.`); patrz „Decyzje do potwierdzenia” w raporcie kroku 5.1.
-- Rekordy DNS wszystkich nazw (`platforma/domeny/danaco-nexus.pl.json`) wskazują na serwer. Przy pierwszym
-  przeładowaniu Caddy zamawia certyfikaty dla nowych nazw; do ich wystawienia nowa nazwa nie odpowiada
-  poprawnie po https, pozostałe działają.
+## Zmiana i wdrożenie
+
+Zmianę wprowadza się w tym katalogu (gałąź, testy, scalenie do `main` repozytorium głównego), a potem w repozytorium
+konfiguracji serwera:
 
 ```bash
-N=/danaco-nexus/danaco-projects/danaco-nexus-1.0
-R=$N/repositories/danaco-nexus-1.0/platforma/caddy        # ten katalog po scaleniu gałęzi domeny/przelaczenie do main
+R=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/caddy
+C=/danaco-nexus/danaco-projects/danaco-nexus-1.0/worktrees/danaco-config/<drzewo gałęzi roboczej>
+S=$C/danaco-server-config/services/caddy/nexus/sites
+for f in "$R"/*.caddy; do cp "$f" "$S/"; done
+diff -r -x README.md -x danaco-nexus-ziko.caddy -x danaco-too.caddy "$R" "$S" | grep -v '^Only in .*: README.md'   # brak różnic
 ```
 
-### 1. Kontrola wstępna i punkt powrotu
+Walidacja konfiguracji z gałęzi roboczej (kopia pliku głównego z importem katalogu kopii, konto `caddy`, bo pliki
+sekretów są `0600`):
 
 ```bash
-sudo test -f /etc/danaco/secrets/danaco-nexus-1.0/caddy/staging-password && sudo test -f /etc/danaco/secrets/danaco-nexus-1.0/caddy/cloud-sso-secret && echo sekrety-ok
-K=$N/nexus/kopie-caddy-$(date +%Y%m%d-%H%M)
-sudo mkdir -p "$K" && sudo cp -a /etc/caddy/. "$K"/
-for f in "$R"/*.caddy; do
-  p=${f##*/}
-  diff -u "/etc/caddy/witryny/$p" <(git -C "$N/repositories/danaco-nexus-1.0" show "main:platforma/caddy/$p") || true
-done
+V=$(mktemp -d /tmp/caddy-proba-XXXXXX); chmod 755 "$V"; mkdir "$V/sites"; cp "$S"/*.caddy "$V/sites/"; chmod 644 "$V"/sites/*
+sed "s#/danaco-nexus/danaco-config/danaco-server-config/services/caddy/nexus/sites/\*.caddy#$V/sites/*.caddy#; s#^\tadmin unix//run/caddy/admin.sock#\tadmin off#" /etc/caddy/Caddyfile > "$V/Caddyfile"
+cd /tmp && sudo -u caddy /danaco-nexus/danaco-programs/bin/caddy validate --config "$V/Caddyfile" --adapter caddyfile   # Valid configuration, kod 0
 ```
 
-Pętla porównuje każdy plik z `platforma/caddy/` na gałęzi `main` z plikiem na serwerze. Pliki, których jeszcze nie ma
-w `/etc/caddy/witryny/` (nowy układ domen, przed pierwszym przełączeniem), zgłaszają tylko brak pliku. Dla plików
-istniejących różnica ogranicza się do wierszy komentarza (ścieżki procedury); inna różnica to ręczna poprawka
-na serwerze, którą trzeba najpierw ustalić.
+Wdrożenie: scalenie gałęzi roboczej do `main` repozytorium `/danaco-nexus/danaco-config`, `sudo danaco-config-deploy
+--deploy`, `sudo systemctl reload danaco-caddy`, lista kontrolna niżej. Punkt przywracania: rewizja `main`
+repozytorium konfiguracji sprzed scalenia; powrót = `git reset` do tej rewizji (repozytorium należy do `root`, więc
+`sudo git -C /danaco-nexus/danaco-config …`) i ponowne przeładowanie.
 
-### 2. Próba na kopii (nie na żywym katalogu)
-
-```bash
-T=$(mktemp -d)                 # $TMPDIR/…
-sudo cp -a /etc/caddy/. $T/ && sudo chown -R "$USER": $T
-rm $T/witryny/danaco-nexus.caddy $T/witryny/danaco-nexus.rozdzial-app.caddy
-cp $R/*.caddy $T/witryny/
-sed -i "s#^import /etc/caddy/witryny/#import $T/witryny/#; s#^\tadmin unix//run/caddy/admin.sock#\tadmin off#; s#/danaco-nexus/danaco-services/logs/#$T/logi/#" $T/Caddyfile
-sed -i "s#/danaco-nexus/danaco-services/logs/#$T/logi/#" $T/witryny/*.caddy
-sudo /danaco-nexus/danaco-services/caddy/caddy validate --config $T/Caddyfile --adapter caddyfile    # oczekiwane: Valid configuration, kod 0
-for f in $R/*.caddy; do caddy fmt $f | diff -q - $f; done        # brak wyjścia = zgodne z caddy fmt
-```
-
-Ścieżki dzienników i `admin` są przestawione, bo walidacja jako root otworzyłaby dzienniki i mogłaby założyć
-pliki należące do roota. Sekrety w kopii zostają pod `/etc/danaco/secrets/danaco-nexus-1.0/caddy/` (walidacja je czyta, więc `sudo`).
-
-### 3. Instalacja i przeładowanie
-
-```bash
-for f in 00-nexus-wspolne danaco-nexus-aplikacja danaco-nexus-cloud danaco-nexus-home danaco-nexus-produkty danaco-nexus-witryna; do
-  sudo install -m 0644 -o root -g root $R/$f.caddy /etc/caddy/witryny/$f.caddy
-done
-sudo mv /etc/caddy/witryny/danaco-nexus.caddy /etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy "$K"/
-sudo -u caddy /danaco-nexus/danaco-services/caddy/caddy validate --config /etc/caddy/Caddyfile      # Valid configuration
-sudo systemctl reload danaco-caddy
-systemctl is-active danaco-caddy                                                     # active
-```
-
-Stare pliki muszą zniknąć z `/etc/caddy/witryny/` (przeniesienie do `$K`), inaczej bloki `danaco-nexus.pl`, `app.`,
-`test.`, `cloud.` zostaną zdefiniowane dwa razy i wczytanie się nie uda.
-
-### 4. Lista kontrolna po przełączeniu (tylko `GET`/`HEAD`)
-
-`c()` wypisuje kod i adres przekierowania. Hasło przedsionków podaje koordynator ze zmiennej, bez wpisywania go w polecenie:
-`read -rs HASLO` i `-u "staging:$HASLO"` (nazwa użytkownika jak w pliku `staging-password`).
+## Lista kontrolna po przeładowaniu (tylko GET i HEAD)
 
 ```bash
 c() { curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" "$@"; }
-# Nexus Home (200)
-for p in / /zaloguj /konto /zaloz-konto; do printf '%s ' $p; c https://danaco-nexus.pl$p; done
-c https://danaco-nexus.pl/.well-known/openid-configuration     # 200 (OIDC z Nexus Home)
-c https://danaco-nexus.pl/.well-known/jwks.json                # 200
-c https://danaco-nexus.pl/oauth/authorize                      # odpowiedź Nexus Home (nie 404 z witryny)
-curl -s https://danaco-nexus.pl/.well-known/openid-configuration | grep -o '"issuer":"[^"]*"'   # https://danaco-nexus.pl
-curl -sI https://danaco-nexus.pl/ | grep -i '^content-security-policy\|^strict-transport'
-curl -sI https://danaco-nexus.pl/ | grep -ci '^server:'        # 0
-# stare adresy witryny → nexus. (301)
-for p in /cennik /zastosowania /kontakt /prywatnosc /regulamin /cookies /nexus /start /portal /portal/blog; do printf '%s ' $p; c https://danaco-nexus.pl$p; done
-# stare adresy aplikacji → app. (301)
-for p in /czat /c/x /m/x /pobierz/x /wyprobuj /s/x /assets/x /portal/konto /portal/panel '/?widok=panel'; do printf '%s ' $p; c "https://danaco-nexus.pl$p"; done
-# zgodność wsteczna klientów: bez przekierowania
-c https://danaco-nexus.pl/api/auth/me                          # 401 z aplikacji (nie 301)
-c https://danaco-nexus.pl/api/nexus-one/x                      # odpowiedź aplikacji (nie 301)
-# pozostałe nazwy
-c http://www.danaco-nexus.pl/x?y=1; c https://www.danaco-nexus.pl/x?y=1      # jedno 301 na https://danaco-nexus.pl/x?y=1
-c https://app.danaco-nexus.pl/; curl -sI https://app.danaco-nexus.pl/portal/blog | grep -i x-robots-tag      # noindex
-c https://nexus.danaco-nexus.pl/; c https://nexus.danaco-nexus.pl/cennik; c https://nexus.danaco-nexus.pl/nie-ma   # 200 200 404
-c https://one.danaco-nexus.pl/                                 # 302 https://danaco-nexus.pl/#nexus-one
-c https://poczta.danaco-nexus.pl/signed-out                    # 200 (webmail Nexus Mail)
-c https://mail.danaco-nexus.pl/                                # 404 (jak dotąd)
-c http://api.danaco-nexus.pl/x; c https://api.danaco-nexus.pl/x      # 301 na https://danaco-nexus.pl/x (jedno)
-c https://api.danaco-nexus.pl/nexus-one2/sync/wewnetrzne/x     # 404
-c https://danaco-nexus.pl/api/wewnetrzne/konta/x/rodzina       # 404 (trasy Nexusa dla panelu Home tylko z pętli zwrotnej)
-c https://api.danaco-nexus.pl/nexus-one2/konto/x               # odpowiedź usługi (nie 301, nie 404 serwera Caddy)
-c https://cloud.danaco-nexus.pl/status.php                     # 200
-# przedsionki: bez hasła 401, z hasłem 200
-for h in test test-app test-nexus test-one test-poczta; do printf '%s ' $h; c https://$h.danaco-nexus.pl/; done          # 401 ×5
-for h in test test-app test-nexus; do printf '%s ' $h; c -u "staging:$HASLO" https://$h.danaco-nexus.pl/; done      # 200 ×3
-c -u "staging:$HASLO" https://test-one.danaco-nexus.pl/                                # 302 na test.…/#nexus-one
-c -u "staging:$HASLO" https://test-poczta.danaco-nexus.pl/signed-out                     # 200 (webmail stagingu Nexus Mail)
-# staging: wyjątki bez hasła i zgodność wsteczna
-c https://test.danaco-nexus.pl/.well-known/openid-configuration   # 200 (Nexus Home, bez hasła)
-c https://test.danaco-nexus.pl/nexus-one2/sync/wewnetrzne/x       # 404
-c https://test.danaco-nexus.pl/chmura/status.php                  # 200
-c https://test.danaco-nexus.pl/chmura/                            # 401
-c https://test-app.danaco-nexus.pl/api/nexus-one/x                # odpowiedź aplikacji stagingu, bez hasła
+systemctl is-active danaco-caddy                                  # active
+for p in / /zaloguj /zaloz-konto /regulamin /prywatnosc /cookies /kontakt; do printf '%s ' $p; c https://danaco-nexus.pl$p; done   # 200
+c https://danaco-nexus.pl/.well-known/openid-configuration       # 200
+c https://danaco-nexus.pl/.well-known/assetlinks.json            # 200
+for p in /cennik /zastosowania /nexus /start /portal; do printf '%s ' $p; c https://danaco-nexus.pl$p; done   # 301 na nexus.
+c https://nexus.danaco-nexus.pl/regulamin                        # 301 https://danaco-nexus.pl/regulamin
+c https://danaco-nexus.pl/api/wewnetrzne/x                       # 404
+c https://app.danaco-nexus.pl/api/wewnetrzne/x                   # 404
+c https://app.danaco-nexus.pl/                                   # 200
+c https://api.danaco-nexus.pl/nexus-one2/sync/wewnetrzne/x       # 404
+c https://api.danaco-nexus.pl/nexus-one2/update/repo/nexus-one.asc   # 404
+c https://one.danaco-nexus.pl/; c https://poczta.danaco-nexus.pl/   # 302 na danaco-nexus.pl/#…
+c https://cloud.danaco-nexus.pl/status.php                       # 200
+for h in test test-app test-nexus test-one test-poczta; do printf '%s ' $h; c https://$h.danaco-nexus.pl/; done   # 401 ×5
+c -H 'Authorization: Bearer x' https://test-poczta.danaco-nexus.pl/v1/me/push-devices   # 401 płaszczyzny sterowania (nie Basic Auth Caddy)
+c https://test-poczta.danaco-nexus.pl/v1/service/accounts        # 404
+curl -sI https://danaco-nexus.pl/ | grep -ci '^server:'          # 0
 ```
 
-Nexus Home po przełączeniu: test dymny `NEXUS_HOME_SMOKE_SITE_URL=https://danaco-nexus.pl` (`nexus-home/deploy/README.md`).
-Dziennik serwera Caddy: `/danaco-nexus/danaco-services/logs/caddy/caddy.log`; błędy certyfikatów nowych nazw pojawiają się tam,
-a nie w odpowiedziach.
+## Wydanie produkcji Nexus Mail
 
-### 5. Powrót do poprzedniej konfiguracji
+Do pierwszego wydania produkcji Nexus Mail (`danaco-nexus-mail@production`, porty `8910–8913`, asystent `8917`)
+`poczta.` przekierowuje na sekcję produktu w Nexus Home. Wydanie zastępuje w `danaco-nexus-products.caddy` blok
+`poczta.danaco-nexus.pl` treścią bloku `test-poczta.` bez hasła i bez `danaco-nexus-staging`, z nagłówkami
+`danaco-nexus-bez-indeksu`, dziennikiem
+`/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-mail/production/caddy/poczta.access.log` i wierszem
+`import danaco-nexus-mail 127.0.0.1:8910 127.0.0.1:8911 127.0.0.1:8912 127.0.0.1:8913 127.0.0.1:8080 127.0.0.1:8917`,
+po czym przechodzi drogę „Zmiana i wdrożenie”.
 
-```bash
-for f in 00-nexus-wspolne danaco-nexus-aplikacja danaco-nexus-cloud danaco-nexus-home danaco-nexus-produkty danaco-nexus-witryna; do
-  sudo mv /etc/caddy/witryny/$f.caddy "$K"/
-done
-sudo cp -a "$K"/danaco-nexus.caddy "$K"/danaco-nexus.rozdzial-app.caddy /etc/caddy/witryny/
-sudo -u caddy /danaco-nexus/danaco-services/caddy/caddy validate --config /etc/caddy/Caddyfile
-sudo systemctl reload danaco-caddy
-```
+## Kryteria odbioru
 
-Dawny układ jest też w `main` (`danaco-nexus.caddy` i `rozdzial-app.caddy.projekt` jako
-`danaco-nexus.rozdzial-app.caddy`), gdyby punktu `$K` zabrakło. Po powrocie `https://danaco-nexus.pl/` znów podaje
-aplikację Nexus, a `https://test.danaco-nexus.pl/` — jej staging; nazwy `nexus.`, `one.`, `poczta.` i `test-nexus.`,
-`test-one.`, `test-poczta.` przestają odpowiadać (serwer Caddy zwraca 404). Przeglądarki i wyszukiwarki mogły zapamiętać
-przekierowania 301 na `app.` i `nexus.`, więc przez jakiś czas klienci trafiają pod te adresy; `app.` i `test-app.`
-dalej działają z dawnego pliku, a `nexus.` — nie. Kontrola po powrocie: `curl -sI https://danaco-nexus.pl/api/auth/me`
-(401 z aplikacji) i `https://test.danaco-nexus.pl/` (401 bez hasła).
+| Kryterium | Polecenie | Wynik |
+|---|---|---|
+| treść zgodna z serwerem | `diff -r` z rozdziału „Zmiana i wdrożenie” | brak różnic |
+| konfiguracja poprawna | `caddy validate` z rozdziału „Zmiana i wdrożenie” | `Valid configuration`, kod 0 |
+| testy plików | `pytest -n 4 platforma/testy` w repozytorium głównym | kod 0 |
+| działanie | lista kontrolna po przeładowaniu | kody jak w komentarzach |

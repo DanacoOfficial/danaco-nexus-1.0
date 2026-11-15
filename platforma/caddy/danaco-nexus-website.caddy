@@ -1,9 +1,9 @@
-# Witryna Nexusa: nexus. i przedsionek test-nexus.
+# Witryna Nexusa: nexus. i staging test-nexus.
 #   nexus.       → strona produktu i portal z aplikacji Nexus (127.0.0.1:8930)
-#   test-nexus.  → to samo z przedsionka aplikacji (127.0.0.1:8950)
-# Strona zaakceptowana przez właściciela 01.10.2026 jest częścią aplikacji (frontend/src/landing, portal),
+#   test-nexus.  → to samo z stagingu aplikacji (127.0.0.1:8950)
+# Strona zaakceptowana przez Danaco Official 01.10.2026 jest częścią aplikacji (frontend/src/landing, portal),
 # więc witryna nie ma osobnych wydań: wychodzi razem z wydaniem Nexusa. Wersja witryny z 28.09.2026 jest
-# wycofana decyzją właściciela (07.10.2026).
+# wycofana decyzją Danaco Official (07.10.2026).
 # Ekrany aplikacji (rozmowy, moduły, pobieranie) należą do app. i dostają tam 301; regulamin, polityka
 # prywatności, cookies i kontakt są dokumentami platformy w Nexus Home (301 na domenę główną etapu),
 # a dawne /cennik i /zastosowania prowadzą do portalu.
@@ -33,6 +33,7 @@ nexus.danaco-nexus.pl {
 		import danaco-nexus-dziennik-bez-kodu
 	}
 	import danaco-nexus-witryna-adresy app.danaco-nexus.pl danaco-nexus.pl
+	import danaco-metrics
 	import danaco-nexus-aplikacja-proxy 127.0.0.1:8930
 }
 
@@ -55,5 +56,6 @@ test-nexus.danaco-nexus.pl {
 		import danaco-nexus-dziennik-bez-kodu
 	}
 	import danaco-nexus-witryna-adresy test-app.danaco-nexus.pl test.danaco-nexus.pl
+	import danaco-metrics
 	import danaco-nexus-aplikacja-proxy 127.0.0.1:8950
 }

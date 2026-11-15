@@ -15,7 +15,7 @@ import pytest
 
 PLATFORMA = Path(__file__).resolve().parents[1]
 CADDY = PLATFORMA / "caddy"
-CADDY_API = CADDY / "danaco-nexus-aplikacja.caddy"
+CADDY_API = CADDY / "danaco-nexus-app.caddy"
 CADDY_HOME = CADDY / "danaco-nexus-home.caddy"
 #: Porty pierwszego toru Nexus One (Sync i aktualizacje produkcji oraz przedsionka) — bez usług.
 PORTY_WYCOFANE = frozenset({"8960", "8961", "8970", "8971"})
@@ -66,7 +66,7 @@ def test_uslugi_stosow_pod_prefiksem_nexus_one2(plik: Path, host: str) -> None:
 
 def test_sciezki_wewnetrzne_zamkniete_takze_z_separatorem_innym_niz_ukosnik() -> None:
     """Znak spoza słowa po ``wewnetrzne`` (``;``, ``%00``, ``.``) też daje 404 Caddy, nie tylko ``/``."""
-    fragment = _bez_komentarzy((CADDY / "00-nexus-wspolne.caddy").read_text(encoding="utf-8"))
+    fragment = _bez_komentarzy((CADDY / "00-nexus-common.caddy").read_text(encoding="utf-8"))
     wzorce = re.findall(r"@wewnetrzne path_regexp (\S+)", fragment)
     assert len(wzorce) == 2
     for wzorzec in wzorce:
@@ -84,7 +84,7 @@ def test_sciezki_wewnetrzne_zamkniete_takze_z_separatorem_innym_niz_ukosnik() ->
 
 def test_trasy_wewnetrzne_nexusa_zamkniete_przed_proxy_aplikacji() -> None:
     """``/api/wewnetrzne/…`` (rodziny i organizacje dla Home) daje 404 Caddy, także z innym separatorem."""
-    fragment = _bez_komentarzy((CADDY / "00-nexus-wspolne.caddy").read_text(encoding="utf-8"))
+    fragment = _bez_komentarzy((CADDY / "00-nexus-common.caddy").read_text(encoding="utf-8"))
     blok = fragment.split("(danaco-nexus-aplikacja-proxy) {", 1)[1].split("\n}\n", 1)[0]
     (wzorzec,) = re.findall(r"@wewnetrzne_nexusa path_regexp (\S+)", blok)
     assert blok.index("respond @wewnetrzne_nexusa 404") < blok.index("reverse_proxy")
