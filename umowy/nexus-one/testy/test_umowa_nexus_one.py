@@ -193,3 +193,19 @@ def test_klient_nexus_one_wola_punkty_oznaczone_jako_przegladarka(specyfikacja: 
     for metoda, sciezka, opis in _operacje(specyfikacja):
         if opis["x-klient"] == "przeglądarka":
             assert sciezka.split("{")[0].rstrip("/") in zrodla, (metoda, sciezka)
+
+
+def test_godziny_dostepu_zgodne_z_nexusem_i_przegladarka(specyfikacja: dict[str, Any]) -> None:
+    pole = specyfikacja["components"]["schemas"]["ZasadyProfilu"]["properties"]["access_windows"]
+    okno = specyfikacja["components"]["schemas"]["OknoDostepu"]
+    rodzina_firma = yaml.safe_load(SPECYFIKACJA_RODZINA_FIRMA.read_text(encoding="utf-8"))
+    assert okno == rodzina_firma["components"]["schemas"]["OknoDostepu"]
+    rodziny = _zrodlo(NEXUS / "rodziny_organizacje/rodziny.py")
+    assert f"NAJWIECEJ_OKIEN_DOSTEPU = {pole['maxItems']}" in rodziny
+    assert 'profil["access_windows"] = okna' in _zrodlo(NEXUS / "nexus_one/zasady.py")
+    profile = ONE / "przegladarka/browser/profiles"
+    assert f"kMaxWindows = {pole['maxItems']};" in _zrodlo(profile / "access_windows.h")
+    assert 'dict->Find("access_windows")' in _zrodlo(profile / "profile_policy_provider.cc")
+    zrodlo_okien = _zrodlo(profile / "access_windows.cc")
+    for klucz in okno["required"]:
+        assert f'"{klucz}"' in zrodlo_okien, klucz

@@ -149,3 +149,23 @@ def test_kody_bledow_z_umowy_istnieja_w_kodzie_nexusa(specyfikacja: dict[str, An
     opis = specyfikacja["components"]["responses"]["Konflikt"]["description"]
     for kod in re.findall(r"`([a-z_]+)`", opis):
         assert f'"{kod}"' in zrodlo, kod
+
+
+def test_godziny_dostepu_zgodne_z_nexusem(specyfikacja: dict[str, Any]) -> None:
+    schematy = specyfikacja["components"]
+    pole = schematy["schemas"]["UstawieniaDziecka"]["properties"]["godziny_dostepu"]
+    najwiecej = next(wariant["maxItems"] for wariant in pole["oneOf"] if wariant.get("type") == "array")
+    zrodlo = _zrodlo(NEXUS / "rodziny_organizacje/rodziny.py")
+    assert f"NAJWIECEJ_OKIEN_DOSTEPU = {najwiecej}" in zrodlo
+    assert '"godziny_dostepu": (' in zrodlo
+    walidator = Draft202012Validator({"$ref": "#/components/schemas/OknoDostepu", "components": schematy})
+    assert walidator.is_valid({"days": [1, 2, 3, 4, 5], "from": "15:00", "to": "24:00"})
+    for bledne in (
+        {"days": [], "from": "08:00", "to": "09:00"},
+        {"days": [0], "from": "08:00", "to": "09:00"},
+        {"days": [1, 1], "from": "08:00", "to": "09:00"},
+        {"days": [1], "from": "24:30", "to": "09:00"},
+        {"days": [1], "from": "8:00", "to": "09:00"},
+        {"days": [1], "from": "08:00"},
+    ):
+        assert not walidator.is_valid(bledne), bledne

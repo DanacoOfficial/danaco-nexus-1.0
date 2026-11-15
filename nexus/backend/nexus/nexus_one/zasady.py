@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Zasady profilu przeglądarki Nexus One dla konta (``GET /api/nexus-one/zasady-profilu``).
 
 Kształt odpowiedzi jest ten sam co ``GET /v1/browser/profile-policy`` w nexus-account (ADR-0037
@@ -11,9 +12,9 @@ przez rodzica, pozostałe — profil zwykły bez zasad. Pusty słownik ``policie
 w przeglądarce żadnej zasady obowiązkowej.
 
 Profil dziecka może mieć też ``access_windows`` — godziny dostępu ``[{"days": [1..7], "from": "HH:MM",
-"to": "HH:MM"}]`` w czasie lokalnym przeglądarki (ADR-0060 Nexus One); poza oknem
-przeglądarka
-kończy nawigację stroną blokady. Brak pola oznacza brak limitu.
+"to": "HH:MM"}]`` w czasie lokalnym przeglądarki (ADR-0060 Nexus One); poza oknem przeglądarka kończy
+nawigację stroną blokady. Brak pola oznacza brak limitu (pole opisują umowy ``nexus-one``
+i ``rodzina-firma``).
 """
 
 from __future__ import annotations
