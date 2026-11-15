@@ -18,11 +18,13 @@ from fastapi import FastAPI
 
 from nexus_accounts import app_events as zdarzenia_aplikacji
 from nexus_accounts import backchannel_logout as wylogowanie_zaplecza
+from nexus_accounts import migrations
 from nexus_accounts import sync_deletion as sync_usuwanie
 from nexus_accounts.api import account, oidc, saml, sessions, sso
 from nexus_accounts.api import two_factor as dwuetapowe
+from nexus_accounts.config import get_accounts_settings
 from nexus_accounts.mail import queue as kolejka_poczty
-from nexus_home.config import Settings, get_settings
+from nexus_home.config import Settings
 from nexus_home.db import Database
 from nexus_home.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
 
@@ -30,7 +32,7 @@ ROUTERY = (account.router, dwuetapowe.router, sessions.router, sso.router, saml.
 
 
 def create_app(settings: Settings | None = None, dzienniki: bool = True) -> FastAPI:
-    settings = settings or get_settings()
+    settings = settings or get_accounts_settings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -38,7 +40,7 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
             configure_logging(settings.data_dir / "logs", "accounts")
         maskuj_tokeny_w_dzienniku_dostepu()
         database = Database(settings.database_url)
-        await database.wymagaj_aktualnego_schematu()
+        await migrations.wymagaj_aktualnego(database)
         app.state.settings = settings
         app.state.database = database
         app.state.poczta_budzik = asyncio.Event()

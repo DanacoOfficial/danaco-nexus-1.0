@@ -84,9 +84,9 @@ def test_cli_konto_nieznane(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.setattr(cli, "get_settings", lambda: settings)
+    monkeypatch.setattr(cli, "get_accounts_settings", lambda: settings)
     assert cli.main(["konto", "blokuj", "brak@example.com", "--powod", "test"]) == 1
     assert "Nie ma konta" in capsys.readouterr().err
     # Baza testowa SQLite powstaje z create_schema, bez rewizji Alembic: stan wskazuje polecenie migracji.
     assert cli.main(["schemat", "--stan"]) == 1
-    assert "Rewizja bazy: brak schematu" in capsys.readouterr().out
+    assert "Rewizja bazy programu kont: brak schematu" in capsys.readouterr().out
