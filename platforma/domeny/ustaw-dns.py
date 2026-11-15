@@ -15,7 +15,8 @@ Użycie:  platforma/domeny/ustaw-dns.py [--sprawdz] [opcje]
   --sprawdz             tylko pokazuje stan i planowane zmiany, niczego nie zmienia
   --strefa STREFA       strefa (można powtórzyć); domyślnie danaco-nexus.pl
   --etap ETAP           rekordy poczty do tego etapu włącznie, bez rekordów witryny:
-                        w3a|w3b|w5 (uruchomienie poczty), z58a|z58b|z58c (CAA i egzekwowanie DMARC,
+                        w3a|w3b|w5 (uruchomienie poczty), odkrywanie (SRV, autodiscover i openpgpkey klientów poczty),
+                        z58a|z58b|z58c (CAA i egzekwowanie DMARC,
                         MTA-STS — platforma/domeny/EGZEKWOWANIE-POCZTY.md)
   --ipv4 ADRES          adres rekordów {ipv4}; domyślnie 5.39.69.152 (ns341156)
   --ipv6 ADRES          adres rekordów {ipv6}; domyślnie pusty: AAAA tych nazw są usuwane
@@ -31,6 +32,8 @@ Etapy rekordów poczty (każdy najpierw z --sprawdz):
   w3b       --strefa danaco-nexus.pl --strefa nexus.mail.pl --etap w3b --dkim PLIK …,
             potem --ptr 5.39.69.152 mail.danaco-nexus.pl.
   w5        --strefa danaco-nexus.pl --strefa nexus.mail.pl --etap w5
+  odkrywanie --strefa danaco-nexus.pl --strefa nexus.mail.pl --etap odkrywanie   (po zastosowaniu planu hosta:
+            SRV pop3s, jmap, caldavs, carddavs, autodiscover oraz CNAME autodiscover i openpgpkey)
 Egzekwowanie poczty (harmonogram w platforma/domeny/EGZEKWOWANIE-POCZTY.md):
   z58a      --etap z58a   CAA (Let's Encrypt, zapasowy ZeroSSL, bez wieloznacznych, iodef)
   z58b      --etap z58b   DMARC p=quarantine, nowe id MTA-STS (razem z mode: enforce w pliku polityki)
@@ -58,7 +61,7 @@ STREFA = "danaco-nexus.pl"
 IPV4 = "5.39.69.152"
 IPV6 = ""
 TTL = 3600
-ETAPY = ("w3a", "w3b", "w5", "z58a", "z58b", "z58c")
+ETAPY = ("w3a", "w3b", "w5", "odkrywanie", "z58a", "z58b", "z58c")
 TYPY = ("A", "AAAA", "CNAME", "MX", "TXT", "SRV", "CAA")
 PRZEDROSTKI = ("v=spf1", "v=DMARC1", "v=DKIM1", "v=STSv1", "v=TLSRPTv1")
 # Typy OVH publikowane jako TXT: SPF obok TXT z v=spf1 to dwa rekordy SPF (permerror).

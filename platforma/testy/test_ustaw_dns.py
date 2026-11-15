@@ -645,6 +645,21 @@ def test_pliki_stref_zgodne_z_zalacznikiem_b() -> None:
             ("autoconfig", "A", NOWY_IPV4),
         }
 
+    # Odkrywanie klientów poczty (generator stref Nexus Mail: serwer/packages/dns-zone/src/records.ts): SRV, TXT i CNAME
+    # wskazują host poczty; cel „.” oznacza usługę celowo niewystawioną (RFC 6186).
+    odkrywanie = {
+        ("_imap._tcp", "SRV", "0 0 0 ."),
+        ("_pop3._tcp", "SRV", "0 0 0 ."),
+        ("_pop3s._tcp", "SRV", f"0 1 995 {POCZTA}"),
+        ("_jmap._tcp", "SRV", f"0 1 443 {POCZTA}"),
+        ("_caldavs._tcp", "SRV", f"0 1 443 {POCZTA}"),
+        ("_caldavs._tcp", "TXT", "path=/.well-known/caldav"),
+        ("_carddavs._tcp", "SRV", f"0 1 443 {POCZTA}"),
+        ("_carddavs._tcp", "TXT", "path=/.well-known/carddav"),
+        ("_autodiscover._tcp", "SRV", f"0 1 443 {POCZTA}"),
+        ("autodiscover", "CNAME", POCZTA),
+        ("openpgpkey", "CNAME", POCZTA),
+    }
     google = ("", "TXT", "google-site-verification=taapWot8kUp_ED31l5prTwZO6axFihPBKgE45NlMHHI")
     oczekiwane = {
         "danaco-nexus.pl": {
@@ -652,6 +667,7 @@ def test_pliki_stref_zgodne_z_zalacznikiem_b() -> None:
             "w3a": {("mail", "A", NOWY_IPV4)},
             "w3b": {("mail", "TXT", "v=spf1 a -all"), spf, dkim, bez_raportow},
             "w5": z_mx("danaco-nexus.pl") | {dmarc("danaco-nexus.pl")},
+            "odkrywanie": odkrywanie,
             # CAA, potem egzekwowanie DMARC i MTA-STS (platforma/domeny/EGZEKWOWANIE-POCZTY.md).
             "z58a": {
                 ("", "CAA", '0 issue "letsencrypt.org"'),
@@ -668,6 +684,7 @@ def test_pliki_stref_zgodne_z_zalacznikiem_b() -> None:
         "nexus.mail.pl": {
             "w3b": z_mx("nexus.mail.pl") | {("", "A", NOWY_IPV4), spf, dkim, dmarc("nexus.mail.pl")},
             # PL-027: te same etapy co w danaco-nexus.pl; polityka MTA-STS to jeden plik dla obu domen.
+            "odkrywanie": odkrywanie,
             "z58a": {
                 ("", "CAA", '0 issue "letsencrypt.org"'),
                 ("", "CAA", '0 issue "sectigo.com"'),

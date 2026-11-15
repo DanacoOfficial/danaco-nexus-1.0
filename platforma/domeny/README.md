@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Rekordy DNS domen platformy
 
 ## Cel
@@ -13,10 +14,11 @@ Konto `danaco-official` (zmiany DNS; każdy krok najpierw z `--sprawdz`).
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | danaco-official | tak |
-| `danaco-nexus.pl.json` | rekordy strefy `danaco-nexus.pl`: witryna, aplikacja, poczta (etapy `w3a`, `w3b`, `w5`), CAA i egzekwowanie poczty (etapy `z58a`, `z58b`, `z58c`) | danaco-official | tak |
-| `nexus.mail.pl.json` | rekordy strefy `nexus.mail.pl` (adresy e-mail użytkowników) | danaco-official | tak |
+| `danaco-nexus.pl.json` | rekordy strefy `danaco-nexus.pl`: witryna, aplikacja, poczta (etapy `w3a`, `w3b`, `w5`), rekordy odkrywania klientów poczty (etap `odkrywanie`: SRV `pop3s`, `jmap`, `caldavs`, `carddavs`, `autodiscover`, CNAME `autodiscover` i `openpgpkey`, po zastosowaniu planu hosta), CAA i egzekwowanie poczty (etapy `z58a`, `z58b`, `z58c`) | danaco-official | tak |
+| `nexus.mail.pl.json` | rekordy strefy `nexus.mail.pl` (adresy e-mail użytkowników; te same etapy poczty, odkrywania i egzekwowania) | danaco-official | tak |
 | `ustaw-dns.py` | ustawia rekordy z plików JSON w strefach OVH (opis i opcje: nagłówek skryptu) | danaco-official | tak |
 | `EGZEKWOWANIE-POCZTY.md` | stan rekordów poczty i harmonogram CAA, DMARC oraz MTA-STS | danaco-official | tak |
+| `enforcement-check.sh` | kontrola odczytowa CAA, DMARC i MTA-STS obu domen przed każdym etapem egzekwowania (`--oczekuj ETAP`; `dig`, `curl`, bez zmian w DNS) | danaco-official | tak |
 
 ## Sprzątanie
 
