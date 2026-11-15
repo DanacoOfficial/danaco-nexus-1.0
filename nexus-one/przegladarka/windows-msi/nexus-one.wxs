@@ -39,7 +39,7 @@
                   Execute="deferred" Impersonate="no" Return="ignore" />
 
     <!-- Nexus One Updater (ADR-0050, ADR-0076): osadzony UpdaterSetup.exe bez oznaczenia instaluje tylko updater dla
-         komputera (--system); przeglądarka rejestruje się w nim sama (Clients\appid, łatka 180), więc updater
+         komputera (przełącznik system w ExeCommand); przeglądarka rejestruje się w nim sama (Clients\appid, łatka 180), więc updater
          instaluje się PO przeglądarce (updater bez zarejestrowanej aplikacji sam się odinstalowuje). Administrator
          pomija go parametrem INSTALL_UPDATER=0 (aktualizacje wtedy tylko nowym MSI). Po instalacji aktualizacje
          wyłącza zasada grupy Software\Policies\Danaco\Update (docs/wdrozenie-firmowe.md). Odinstalowanie
