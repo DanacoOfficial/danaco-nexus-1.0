@@ -732,3 +732,48 @@ Brak blokad startu: wszystkie repozytoria i drzewa (`$MONO`, `$WEW/nexus-home`, 
 `sudo` dostępne poza `nft` i `danaco-api-gateway`. Ograniczenia zapisane jako decyzje do podjęcia w trakcie:
 usunięcie scalonych gałęzi zdalnych (W2), sekret webhooka Stripe stagingu (P8), klaster PostgreSQL testów Nexus Home
 (P1).
+
+---
+
+## 17. Runda 2
+
+Runda 2 kontynuuje pakiety od stanu zapisanego w `stan/P1.md`…`stan/P8.md` po rundzie 1 (proces `wf_40860c27-968`,
+15.11.2026). Obowiązują rozdz. 1–4 i 13 z poniższymi zmianami; zmiany mają pierwszeństwo przed rozdz. 3.1.
+
+### 17.1 Decyzje Danaco Official z 15.11.2026 (runda 2)
+
+| # | Decyzja |
+|---|---|
+| D13 | Wiersz atrybucji „Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official”, który narzędzie edycji dopisuje do plików, zostaje. Wyjątek: wiersz nie może stać przed `#!` ani łamać składni pliku (JSON, pliki bez komentarzy) — wtedy przenosi się go albo usuwa. |
+| D14 | Konto `danaco-nexus-agent` (członek `danaco-code-cli-users-access`) uruchamia Code CLI: katalog `/danaco-nexus/danaco-services/danaco-code-cli/versions` dostaje grupę `danaco-code-cli-users-access` i prawa `0750` (pliki wykonywalne `0750`, pozostałe `0640`); zmiana zapisana w procedurze aktualizacji Code CLI (źródło w `/danaco-nexus/danaco-config`), tak by aktualizacja jej nie cofała. |
+| D15 | Porządek uprawnień: pliki i katalogi repozytoriów `$MONO` i `$WEW/*` należą do `danaco-official:danaco-official` (bez plików `root`); binaria Stalwarta `/danaco-nexus/danaco-mail/server/app/<wersja>` czytelne dla grupy dostępu do programów (katalog `server` z prawem przejścia), dane i klucze serwera poczty bez zmian. |
+| D16 | Gałęzie zamknięte (wykazane w stanach P1–P8) usuwa się lokalnie i zdalnie. |
+| D17 | Konfigurację z jednego źródła wdraża się: scalenie gałęzi roboczej w `/danaco-nexus/danaco-config`, `danaco-config-deploy`, przeładowanie Caddy — po `caddy validate`, z punktem przywracania i kontrolą adresów po przeładowaniu (rozdz. 17.3). |
+| D18 | Ruch wychodzący Nexus 1.0 do Stripe, Google (OAuth, FCM), usług push i SMTP idzie przez `danaco-api-gateway`, ścieżka opisana w jednym dokumencie. Gdy brama nie obsługuje protokołu, agent opisuje ograniczenie i wdraża rozwiązanie w bramie albo zapisuje decyzję. |
+| D19 | `clamav-milter` włączony dla Nexus Mail: najpierw staging, potem plan serwera poczty hosta; przy niedostępności antywirusa poczta przechodzi (fail-open), zdarzenie trafia do dziennika i alarmu. |
+| D20 | Próby na API zarządzania Stalwarta stagingu: skrypt prób uruchamiany `sudo -u <konto właściciela sekretu>`; skrypt czyta klucz sam i go nie wypisuje. |
+| D21 | Do 1.0 wchodzą: kontrola cykliczna Nexus Home (`danaco-nexus-home-kontrola`, łatka `d5db96cda`) i `system-projektowy` Nexus One (lint, typecheck, testy zielone i objęte kontrolą wydań). |
+
+### 17.2 Pakiety rundy 2
+
+| Pakiet | Zakres (kolejność kroków) | Warunek |
+|---|---|---|
+| R1 | P1: krok 3b, krok 4 porcje a–b | — |
+| R1b | P1: krok 4 porcje c–e, krok 5, krok 7 | po R1 |
+| R2 | P2: porcja Caddy, nadpisania `*.service.d`, porcja 2 łatek `realizacja-caddy`, krok 6, szablon `danaco-nexus-mail@` i kontrola Home (D21); następnie D15, D14, D16 (wszystkie repozytoria), na końcu D17 | wdrożenie (D17) po zakończeniu własnych porcji szablonów; wiersze `enabled.tsv` z próśb P4 i P6 |
+| R3 | D18: ruch wychodzący przez `danaco-api-gateway` — analiza możliwości bramy, wdrożenie ścieżek, zmiany konfiguracji usług Nexus 1.0 (pliki `*.service.d` w uzgodnieniu z R2 przez rebase), dokument | — |
+| R4 | P3: `CHANGELOG.md`; indeks `ix_runs_kolejka` na stagingu (`schemat --indeksy`); pomiar 4.x procesem przejściowym; pomiar 2.1–2.3 i 3.1 po D14; krok 7 po R3 | D14 z R2 |
+| R5 | P4: test `shared-mailbox`; krok 7 według D20; D19 (staging, plan hosta); krok 8 po szablonie R2 | — |
+| R6 | P5: krok 4 — Android na emulatorze, scenariusze z kontem na stosie z Nexus Home | — |
+| R7 | P7: numer 157.0.8103.78 w plikach P7; `system-projektowy` (D21); usunięcie zamkniętych gałęzi `nexus-one` (D16) | — |
+| R8 | P8 krok 5: zbiorcze sprawdzenie i raport | po wszystkich |
+
+### 17.3 Wdrożenie konfiguracji (D17)
+
+1. `caddy validate` i `caddy adapt` na konfiguracji z gałęzi roboczej; `systemd-analyze verify` jednostek.
+2. Punkt przywracania: rewizja `main` repozytorium `/danaco-nexus/danaco-config` przed scaleniem i kopia
+   `/etc/systemd/system` jednostek Nexus 1.0 w `$TMPDIR`.
+3. Scalenie, `danaco-config-deploy`, `systemctl daemon-reload`, przeładowanie Caddy.
+4. Kontrola: kody HTTP adresów `danaco-nexus.pl`, `app.`, `api.`, `test.`, `poczta.`, `test-poczta.`, chmury;
+   `systemctl --failed` bez nowych pozycji; `wydania/e2e.sh staging` kod 0.
+5. Przy błędzie: powrót do rewizji z punktu 2, ponowne wdrożenie, opis w `stan/P2.md`.
