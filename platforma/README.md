@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Platforma Nexus 1.0
 
 ## Cel
@@ -13,6 +14,7 @@ Konto `danaco-official` (instalacja i zmiany), skrypty wydań (`/danaco-nexus/da
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | danaco-official | tak |
+| `OUTBOUND-TRAFFIC.md` | ruch wychodzący Nexus 1.0 przez bramę `danaco-api-gateway` (model, Stripe, Google, push, SMTP): ścieżki, pliki konfiguracji, ograniczenia, kryteria odbioru | danaco-official | tak |
 | `caddy/` | pliki witryn serwera Caddy (źródło plików z `/etc/caddy/witryny`); opis `caddy/README.md` | danaco-official | tak |
 | `domeny/` | rekordy DNS domen platformy i skrypt `ustaw-dns.py`; opis `domeny/README.md` | danaco-official | tak |
 | `jednostki/` | szablony jednostek systemd i renderer; opis `jednostki/README.md` | danaco-official | tak |

@@ -28,6 +28,7 @@ Nowa jednostka albo nowy plik nadpisania wymaga też wiersza w `danaco-server-co
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | danaco-official | tak |
+| `overlays/` | pliki nadpisań wspólne dla wielu jednostek, bez renderowania (jeden plik, wiele wierszy `deploy/manifest.tsv`): `egress-proxy.conf` (zmienne `HTTPS_PROXY` i `NO_PROXY` proxy ruchu wychodzącego bramy dla 10 jednostek, opis w `../OUTBOUND-TRAFFIC.md`); kopia identyczna w `/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/danaco-nexus/`, wdraża `danaco-config-deploy` | danaco-official | tak |
 | `renderuj.py` | renderuje jednostki i pliki nadpisań z szablonów i pliku `../kontrole/wartosci-ns341156.env`; `--sprawdz` porównuje z katalogiem docelowym | danaco-official | tak |
 | `szablony/` | szablony jednostek i zegarów (w tym `danaco-nexus-home-check.{service,timer}` — kontrola cykliczna Nexus Home, D21) | danaco-official | tak |
 | `szablony/<jednostka>.service.d/` | szablony plików nadpisań: `api-gateway.conf` (adres bramy API), `logs.conf` (katalog dzienników), `notify.conf` (`OnFailure=danaco-notify@`) | danaco-official | tak |
