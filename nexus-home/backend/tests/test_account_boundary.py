@@ -10,6 +10,7 @@ i modułów kont. Formatowanie wiadomości płatności (kody szablonów, daty, k
 from __future__ import annotations
 
 import ast
+import asyncio
 from pathlib import Path
 
 import pytest
@@ -111,7 +112,7 @@ def test_platnosci_rejestruja_obsluge_zdarzen_konta() -> None:
     assert account_events._obslugi_rejestracji and account_events._przed_usunieciem
     assert account_events._po_zmianie_danych
     assert set(account_events.plany_startowe()) == {"bez_limitu", "pro_goscinny"}
-    assert account_events.plan_do_zakupu("", "") is None
+    assert asyncio.run(account_events.plan_do_zakupu("", "")) is None
 
 
 def test_rodzina_firma_rejestruje_odczyt_organizacji() -> None:

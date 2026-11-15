@@ -1,0 +1,105 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+"""Wewnętrzne API programu kont dla Nexus Home (``nexus_home.account_directory`` w osobnych programach).
+
+Trasy ``/wewnetrzne/program-kont/…`` wymagają podpisu kluczem usługi (``nexus_home.service_auth``).
+"""
+
+from __future__ import annotations
+
+import uuid
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel, Field
+
+from nexus_accounts import directory, home_link
+from nexus_home.service_auth import require_signature
+
+router = APIRouter(prefix="/wewnetrzne/program-kont", dependencies=[Depends(require_signature)])
+
+
+class ZmianaPlanu(BaseModel):
+    dawny: str = Field(min_length=1, max_length=64)
+    nowy: str = Field(min_length=1, max_length=64)
+
+
+class Wiadomosc(BaseModel):
+    klucz: str = Field(min_length=1, max_length=200)
+    kod: str = Field(min_length=1, max_length=100)
+    zmienne: dict[str, Any] = Field(default_factory=dict)
+
+
+class Zdarzenie(BaseModel):
+    typ: str = Field(min_length=1, max_length=100)
+    tresc: dict[str, Any] = Field(default_factory=dict)
+    okres: str = Field(default="", max_length=100)
+
+
+def _database(request: Request) -> Any:
+    return request.app.state.database
+
+
+def _account_json(konto: directory.KontoKlienta | None) -> dict[str, Any]:
+    if konto is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Konto nie istnieje.")
+    return konto.to_json()
+
+
+@router.get("/konta/{konto_id}")
+async def account(request: Request, konto_id: uuid.UUID) -> dict[str, Any]:
+    async with _database(request).session() as session:
+        return _account_json(await directory.account(session, konto_id))
+
+
+@router.get("/konto")
+async def account_by_email(request: Request, email: str) -> dict[str, Any]:
+    async with _database(request).session() as session:
+        return _account_json(await directory.account_by_email(session, email))
+
+
+@router.get("/domena")
+async def ids_in_domain(request: Request, domena: str) -> dict[str, list[str]]:
+    async with _database(request).session() as session:
+        return {"identyfikatory": sorted(await directory.ids_in_domain(session, domena))}
+
+
+@router.get("/liczba")
+async def count_accounts(request: Request, tylko_aktywowane: bool = False) -> dict[str, int]:
+    async with _database(request).session() as session:
+        return {"liczba": await directory.count_accounts(session, tylko_aktywowane=tylko_aktywowane)}
+
+
+@router.post("/dawny-plan")
+async def change_legacy_plan(request: Request, dane: ZmianaPlanu) -> dict[str, int]:
+    async with _database(request).session() as session:
+        return {"liczba": await directory.change_legacy_plan(session, dane.dawny, dane.nowy)}
+
+
+@router.get("/dawny-plan")
+async def accounts_with_legacy_plan(request: Request, plan: str, domena: str) -> dict[str, list[str]]:
+    async with _database(request).session() as session:
+        konta = await directory.accounts_with_legacy_plan(session, plan, domena)
+    return {"identyfikatory": [str(konto) for konto in konta]}
+
+
+@router.delete("/konta/{konto_id}")
+async def delete_account(request: Request, konto_id: uuid.UUID, bez_home: bool = False) -> dict[str, bool]:
+    """``bez_home=1``: usunięcie zlecił Home, który już usunął własne dane konta — bez wywołania zwrotnego."""
+    with home_link.without_home_callback(bez_home):
+        async with _database(request).session() as session:
+            return {"usuniete": await directory.delete_account(session, konto_id)}
+
+
+@router.post("/konta/{konto_id}/wiadomosc")
+async def send_once(request: Request, konto_id: uuid.UUID, dane: Wiadomosc) -> dict[str, bool]:
+    wynik = await directory.send_once(_database(request), dane.klucz, dane.kod, konto_id, dane.zmienne)
+    budzik = getattr(request.app.state, "poczta_budzik", None)
+    if wynik and budzik is not None:
+        budzik.set()
+    return {"zakolejkowana": wynik}
+
+
+@router.post("/konta/{konto_id}/zdarzenie")
+async def notify_apps(request: Request, konto_id: uuid.UUID, dane: Zdarzenie) -> dict[str, int]:
+    async with _database(request).session() as session:
+        return {"liczba": await directory.notify_apps(session, dane.typ, konto_id, dane.tresc, dane.okres)}

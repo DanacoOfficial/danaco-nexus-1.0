@@ -8,6 +8,7 @@ płatności (program kont osobno) lista obsług jest pusta.
 
 from __future__ import annotations
 
+import inspect
 import uuid
 from collections.abc import Awaitable, Callable
 from typing import Any
@@ -19,10 +20,12 @@ from nexus_home.db import Database
 ObslugaUsuniecia = Callable[[AsyncSession, uuid.UUID], Awaitable[None]]
 ObslugaAktywacji = Callable[[AsyncSession], None]
 SekcjaEksportu = Callable[[Database, uuid.UUID], Awaitable[Any]]
+DostawcaEksportu = Callable[[Database, uuid.UUID], Awaitable[dict[str, Any]]]
 
 _obslugi_usuniecia: list[ObslugaUsuniecia] = []
 _obslugi_aktywacji: list[ObslugaAktywacji] = []
 _sekcje_eksportu: dict[str, SekcjaEksportu] = {}
+_dostawcy_eksportu: list[DostawcaEksportu] = []
 
 
 def przy_usunieciu_konta(obsluga: ObslugaUsuniecia) -> ObslugaUsuniecia:
@@ -59,8 +62,16 @@ def sekcja_eksportu(nazwa: str) -> Callable[[SekcjaEksportu], SekcjaEksportu]:
     return rejestruj
 
 
+def export_provider(obsluga: DostawcaEksportu) -> DostawcaEksportu:
+    """Rejestruje dostawcę wielu sekcji eksportu naraz (program kont pyta Home o sekcje rozliczeń)."""
+    return _dopisz(_dostawcy_eksportu, obsluga)
+
+
 async def sekcje_eksportu(database: Database, konto_id: uuid.UUID) -> dict[str, Any]:
-    return {nazwa: await funkcja(database, konto_id) for nazwa, funkcja in _sekcje_eksportu.items()}
+    sekcje = {nazwa: await funkcja(database, konto_id) for nazwa, funkcja in _sekcje_eksportu.items()}
+    for dostawca in list(_dostawcy_eksportu):
+        sekcje.update(await dostawca(database, konto_id))
+    return sekcje
 
 
 class BladPlanu(ValueError):
@@ -81,7 +92,7 @@ PolaProfilu = Callable[[Database, uuid.UUID], Awaitable[dict[str, Any]]]
 SekcjaPodsumowania = Callable[[Database, uuid.UUID], Awaitable[list[str]]]
 ObslugaRejestracji = Callable[[AsyncSession, str], None]
 ObslugaZadania = Callable[[Any, uuid.UUID], Awaitable[None]]
-WyborPlanu = Callable[[str, str], "dict[str, str] | None"]
+WyborPlanu = Callable[[str, str], Any]
 OrganizacjaKonta = Callable[..., Awaitable["dict[str, Any] | None"]]
 
 _pola_profilu: list[PolaProfilu] = []
@@ -156,9 +167,12 @@ def ustaw_wybor_planu(funkcja: WyborPlanu) -> WyborPlanu:
     return funkcja
 
 
-def plan_do_zakupu(kod: str, okres: str) -> dict[str, str] | None:
+async def plan_do_zakupu(kod: str, okres: str) -> dict[str, str] | None:
     funkcja = _uslugi.get("wybor_planu")
-    return funkcja(kod, okres) if funkcja is not None else None
+    if funkcja is None:
+        return None
+    wynik = funkcja(kod, okres)
+    return await wynik if inspect.isawaitable(wynik) else wynik
 
 
 def ustaw_plany_startowe(
@@ -191,6 +205,26 @@ def ustaw_organizacje_konta(funkcja: OrganizacjaKonta) -> OrganizacjaKonta:
     opis organizacji albo ``None``; ``UslugaNiedostepna`` przy błędzie usługi."""
     _uslugi["organizacja"] = funkcja
     return funkcja
+
+
+def unregister(obsluga: Any) -> None:
+    """Usuwa obsługę ze wszystkich rejestrów (program kont przy odłączeniu od Home)."""
+    listy = (
+        _obslugi_usuniecia,
+        _obslugi_aktywacji,
+        _dostawcy_eksportu,
+        _pola_profilu,
+        _sekcje_podsumowania,
+        _obslugi_rejestracji,
+        _przed_usunieciem,
+        _po_zmianie_danych,
+    )
+    for lista in listy:
+        while obsluga in lista:
+            lista.remove(obsluga)
+    for rejestr in (_sekcje_eksportu, _uslugi):
+        for klucz in [klucz for klucz, wartosc in rejestr.items() if wartosc is obsluga]:
+            del rejestr[klucz]
 
 
 async def organizacja_konta(

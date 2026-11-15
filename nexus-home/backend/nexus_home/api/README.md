@@ -17,6 +17,7 @@ Usługa `danaco-nexus-home` (`app.create_app`), testy z `backend/tests/` (klient
 | `__init__.py` | znacznik pakietu | zespół (git) | tak |
 | `app.py` | fabryka aplikacji, start i zatrzymanie procesów roboczych (poczta, Sync, zdarzenia, wylogowanie, zachowanie danych) | zespół (git) | tak |
 | `dostep.py` | `/api/dostep/*`: dostęp konta do aplikacji (token konta albo klucz aplikacji) | zespół (git) | tak |
+| `internal.py` | `/wewnetrzne/home/*`: wewnętrzne API dla programu kont (obsługi zdarzeń konta: przed usunięciem, usunięcie, profil, podsumowanie, eksport, lejek, wybór planu, zmiana danych, organizacja) z podpisem kluczem usługi | zespół (git) | tak |
 | `platnosci.py` | `/api/konto/platnosci/*`: cennik, zakup, portal rozliczeniowy, rezygnacja, kupony, faktury, kredyty, webhook Stripe | zespół (git) | tak |
 | `rodzina_firma.py` | panel konta: rodzina, organizacja i dane synchronizacji Nexus One | zespół (git) | tak |
 | `administracja.py` | zestawienie lejka dla administratorów platformy (`/api/konto/administracja/lejek`) | zespół (git) | tak |

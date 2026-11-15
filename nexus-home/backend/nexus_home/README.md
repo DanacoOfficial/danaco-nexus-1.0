@@ -21,6 +21,7 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `account_directory.py` | interfejs kont dla planów i płatności: dane konta (identyfikator, adres, nazwa, dane nabywcy), wiadomość do konta, zdarzenia dla aplikacji; plany i płatności nie importują modułów kont | zespół (git) | tak |
 | `account_events.py` | interfejs zdarzeń konta: obsługi rejestrowane przez płatności (usunięcie, aktywacja, rejestracja, eksport, profil, podsumowanie administratora, plany startowe, organizacja konta) | zespół (git) | tak |
 | `app_keys.py` | klucze serwerów aplikacji (`nxa_…`): rozpoznanie aplikacji po kluczu; wspólne dla programu kont i Nexus Home | zespół (git) | tak |
+| `service_auth.py` | wewnętrzne API Home ↔ program kont: podpis HMAC-SHA256 kluczem usługi (`internal_key_file`), zależność tras `/wewnetrzne/…`, klient z podpisem |
 | `admin_actions.py` | wspólne elementy czynności administratora: wykonawca, wpis w `administracja_czynnosci`, błąd czynności | zespół (git) | tak |
 | `aplikacje.py` | usługi dla serwerów aplikacji (klucz aplikacji): rozliczenie konta, kredyty, wiadomość o wyczerpanym dostępie | zespół (git) | tak |
 | `cli.py` | polecenia `nexus-home-cli` | zespół (git) | tak |

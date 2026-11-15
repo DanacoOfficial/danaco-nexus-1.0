@@ -220,10 +220,10 @@ async def _adres_rejestracji(
     return f"{nazwa}@{domena}", nazwa, kontaktowy
 
 
-def _plan_rejestracji(payload: Rejestracja) -> dict[str, str] | None:
+async def _plan_rejestracji(payload: Rejestracja) -> dict[str, str] | None:
     """Plan płatny wybrany przy rejestracji (kod i okres) albo ``None`` dla planu bezpłatnego."""
     try:
-        return account_events.plan_do_zakupu(payload.plan, payload.okres)
+        return await account_events.plan_do_zakupu(payload.plan, payload.okres)
     except account_events.BladPlanu as blad:
         raise konta.BladKonta(str(blad)) from blad
 
@@ -316,7 +316,7 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
 
     try:
         adres_konta, nazwa_skrzynki, kontaktowy = await _adres_rejestracji(request, settings, payload)
-        plan_do_zakupu = _plan_rejestracji(payload)
+        plan_do_zakupu = await _plan_rejestracji(payload)
         # Wspólna ścieżka z ``nexus-home-cli konta-startowe``: rezerwacja nazwy, skrzynka w Nexus Mail,
         # zapis konta (każda w krótkiej transakcji, bez bazy otwartej na czas wywołania HTTP)
         # i kompensacja przy błędzie.

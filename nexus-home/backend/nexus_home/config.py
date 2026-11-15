@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Konfiguracja Nexus Home ze zmiennych środowiskowych ``NEXUS_HOME_*``."""
 
 from __future__ import annotations
@@ -157,6 +158,11 @@ class Settings(BaseSettings):
     nexus_url: str = ""
     nexus_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/nexus-sekret-wewnetrzny"))
 
+    # Wewnętrzne API Home ↔ program kont (``nexus_home.service_auth``); pusty adres: jeden proces.
+    accounts_url: str = ""
+    home_url: str = ""
+    internal_key_file: Path = Field(default_factory=_w_konfiguracji("secrets/internal-api-key"))
+
     # Wiadomości systemowe kont (``nexus_accounts.mail``): plik konta SMTP w formacie pliku
     # ``poczta-systemowa.json`` Nexusa, czytany przy każdej wysyłce. Bez pliku wiadomości czekają w kolejce.
     poczta_plik: Path = Field(default_factory=_w_konfiguracji("secrets/system-mail.json"))
@@ -280,7 +286,7 @@ class Settings(BaseSettings):
             raise ValueError(f"NEXUS_HOME_POCZTA_DOMENA_KONT: niedozwolona domena {wartosc!r}")
         return domena
 
-    @field_validator("sync_url", "nexus_url", "mail_url")
+    @field_validator("sync_url", "nexus_url", "mail_url", "accounts_url", "home_url")
     @classmethod
     def _adres_uslugi(cls, wartosc: str, informacje: ValidationInfo) -> str:
         adres = wartosc.strip().rstrip("/")
