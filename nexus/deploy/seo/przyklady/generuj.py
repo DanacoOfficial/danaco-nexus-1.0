@@ -123,13 +123,13 @@ FAKTURY = (
 
 def rysuj_fakture(c: canvas.Canvas, f: Faktura) -> None:
     szer, wys = A4
-    l, p = 48, szer - 48
+    lewa, p = 48, szer - 48
     c.setFillColorRGB(*INK)
     c.setFont("Lato-B", 13)
-    c.drawString(l, wys - 60, SPRZEDAWCA["nazwa"])
+    c.drawString(lewa, wys - 60, SPRZEDAWCA["nazwa"])
     c.setFont("Lato", 9)
-    c.drawString(l, wys - 75, SPRZEDAWCA["adres"])
-    c.drawString(l, wys - 88, SPRZEDAWCA["nip"])
+    c.drawString(lewa, wys - 75, SPRZEDAWCA["adres"])
+    c.drawString(lewa, wys - 88, SPRZEDAWCA["nip"])
     c.setFont("Lato-B", 20)
     c.drawRightString(p, wys - 62, "Faktura VAT")
     c.setFont("Lato", 9)
@@ -137,17 +137,17 @@ def rysuj_fakture(c: canvas.Canvas, f: Faktura) -> None:
     c.drawRightString(p, wys - 91, f"Data wystawienia: {f.data}")
     c.setStrokeColorRGB(*AKCENT)
     c.setLineWidth(1.5)
-    c.line(l, wys - 104, p, wys - 104)
+    c.line(lewa, wys - 104, p, wys - 104)
 
     c.setFont("Lato-B", 8)
     c.setFillColorRGB(*SZARY)
-    c.drawString(l, wys - 128, "SPRZEDAWCA")
+    c.drawString(lewa, wys - 128, "SPRZEDAWCA")
     c.drawString(szer / 2 + 10, wys - 128, "NABYWCA")
     c.setFillColorRGB(*INK)
     c.setFont("Lato", 10)
-    c.drawString(l, wys - 143, SPRZEDAWCA["nazwa"])
-    c.drawString(l, wys - 157, SPRZEDAWCA["adres"])
-    c.drawString(l, wys - 171, SPRZEDAWCA["nip"])
+    c.drawString(lewa, wys - 143, SPRZEDAWCA["nazwa"])
+    c.drawString(lewa, wys - 157, SPRZEDAWCA["adres"])
+    c.drawString(lewa, wys - 171, SPRZEDAWCA["nip"])
     c.drawString(szer / 2 + 10, wys - 143, f.kontrahent)
     c.drawString(szer / 2 + 10, wys - 157, "ul. Przykładowa 2, 00-000 Przykładowo")
     c.drawString(szer / 2 + 10, wys - 171, "NIP 000-000-00-00")
@@ -156,8 +156,8 @@ def rysuj_fakture(c: canvas.Canvas, f: Faktura) -> None:
     c.setFont("Lato-B", 8.5)
     c.setFillColorRGB(*SZARY)
     for x, tekst, prawa in (
-        (l, "LP.", False),
-        (l + 28, "NAZWA USŁUGI", False),
+        (lewa, "LP.", False),
+        (lewa + 28, "NAZWA USŁUGI", False),
         (330, "ILOŚĆ", True),
         (400, "CENA NETTO", True),
         (450, "VAT", True),
@@ -166,21 +166,21 @@ def rysuj_fakture(c: canvas.Canvas, f: Faktura) -> None:
         (c.drawRightString if prawa else c.drawString)(x, y, tekst)
     c.setStrokeColorRGB(0.8, 0.8, 0.85)
     c.setLineWidth(0.6)
-    c.line(l, y - 6, p, y - 6)
+    c.line(lewa, y - 6, p, y - 6)
     c.setFillColorRGB(*INK)
     c.setFont("Lato", 10)
     y -= 24
     for nr, poz in enumerate(f.pozycje, 1):
         netto = poz.ilosc * poz.cena
         brutto = netto + (netto * f.vat).quantize(Decimal("0.01"))
-        c.drawString(l, y, str(nr))
-        c.drawString(l + 28, y, poz.nazwa)
+        c.drawString(lewa, y, str(nr))
+        c.drawString(lewa + 28, y, poz.nazwa)
         c.drawRightString(330, y, str(poz.ilosc))
         c.drawRightString(400, y, kwota(poz.cena))
         c.drawRightString(450, y, "23%")
         c.drawRightString(p, y, kwota(brutto))
         y -= 22
-    c.line(l, y + 10, p, y + 10)
+    c.line(lewa, y + 10, p, y + 10)
 
     y -= 16
     for etykieta, wartosc, gruby in (
@@ -195,13 +195,13 @@ def rysuj_fakture(c: canvas.Canvas, f: Faktura) -> None:
     c.setFont("Lato", 9)
     c.setFillColorRGB(*SZARY)
     c.drawString(
-        l,
+        lewa,
         y - 20,
         "Termin płatności: 14 dni od daty wystawienia. Forma płatności: przelew.",
     )
     c.setFont("Lato-I", 9)
     c.drawString(
-        l,
+        lewa,
         60,
         "Dokument przykładowy przygotowany przez zespół Danaco. Dane są fikcyjne, numer NIP jest przykładowy.",
     )
@@ -425,7 +425,7 @@ def podglad_arkusza(cel: Path) -> None:
     for i, w in enumerate(wiersze):
         y = 40 + i * 44
         d.line((0, y, szer, y), fill=(220, 222, 232))
-        for (x, sz, prawa), tekst in zip(xs, w):
+        for (x, sz, prawa), tekst in zip(xs, w, strict=False):
             font = gruba if i == len(wiersze) - 1 else zwykla
             tw = d.textlength(tekst, font=font)
             d.text(
@@ -531,12 +531,12 @@ def karta_pdf(jezyk: str, cel: Path) -> None:
     c.rect(56, y - 8, szer - 112, 30, stroke=0, fill=1)
     c.setFillColorRGB(*INK)
     c.setFont("Lato-B", 12)
-    for x, tekst in zip((66, 360, 470), t["kolumny"]):
+    for x, tekst in zip((66, 360, 470), t["kolumny"], strict=False):
         c.drawString(x, y + 2, tekst)
     c.setFont("Lato", 12)
     for wiersz in t["wiersze"]:
         y -= 36
-        for x, tekst in zip((66, 360, 470), wiersz):
+        for x, tekst in zip((66, 360, 470), wiersz, strict=False):
             c.drawString(x, y, tekst)
         c.setStrokeColorRGB(0.85, 0.85, 0.9)
         c.line(56, y - 10, szer - 56, y - 10)
@@ -581,7 +581,7 @@ def notatka_docx(cel: Path) -> None:
     d.add_heading("Zadania", level=2)
     tabela = d.add_table(rows=1, cols=3)
     tabela.style = "Light Grid Accent 1"
-    for komorka, tekst in zip(tabela.rows[0].cells, ("Zadanie", "Odpowiada", "Termin")):
+    for komorka, tekst in zip(tabela.rows[0].cells, ("Zadanie", "Odpowiada", "Termin"), strict=False):
         komorka.text = tekst
     for wiersz in (
         ("Zamknąć faktury z września", "Osoba od finansów", "środa"),
@@ -589,7 +589,7 @@ def notatka_docx(cel: Path) -> None:
         ("Przygotować ofertę jesienną", "Prowadząca", "piątek"),
     ):
         komorki = tabela.add_row().cells
-        for komorka, tekst in zip(komorki, wiersz):
+        for komorka, tekst in zip(komorki, wiersz, strict=False):
             komorka.text = tekst
     d.add_heading("Zapis rozmowy (fragment)", level=2)
     for czas, mowca, tekst in (

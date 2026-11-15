@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """System oprawy e-mail Danaco Nexus: tokeny barw, typografia, komponenty i szkielet wiadomości.
 
 Każdy komponent zwraca parę (html, tekst). HTML to fragment szablonu Jinja2 ze stylami w wierszu,
@@ -163,7 +164,7 @@ def typografia(tekst: str) -> str:
             continue
         adresy: list[str] = []
 
-        def schowaj(m: re.Match[str]) -> str:
+        def schowaj(m: re.Match[str], adresy: list[str] = adresy) -> str:
             adresy.append(m.group(1))
             return f"]({{ADR{len(adresy) - 1}}})"
 

@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Próba korespondencji stałej: każda wiadomość z przykładowymi zmiennymi — kontrola treści i wysyłka testowa.
 
 Przykłady zmiennych pochodzą z ``wiadomosci.json`` (generator ``build.py``), a wiadomość składa ten
@@ -31,10 +32,10 @@ from typing import Any
 KORZEN = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KORZEN / "backend"))
 
-from nexus.portal import korespondencja
-from nexus.portal.korespondencja import Wiadomosc
-from nexus.portal.poczta_portalu import zloz_wiadomosc
-from nexus.portal.ustawienia import REPLY_TO_DOMYSLNY, PortalSettings
+from nexus.portal import korespondencja  # noqa: E402 - pakiet backendu po dopisaniu ścieżki
+from nexus.portal.korespondencja import Wiadomosc  # noqa: E402
+from nexus.portal.poczta_portalu import zloz_wiadomosc  # noqa: E402
+from nexus.portal.ustawienia import REPLY_TO_DOMYSLNY, PortalSettings  # noqa: E402
 
 PRZEDROSTEK = "[Próba] "
 NADAWCA = "Danaco Nexus <noreply@danaco-nexus.pl>"

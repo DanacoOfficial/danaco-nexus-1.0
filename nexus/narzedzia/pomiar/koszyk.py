@@ -524,10 +524,9 @@ def silnik_tylko_do_odczytu(adres: str) -> Any:
 async def dane_przebiegow(silnik: Any, wyniki: list[dict[str, Any]]) -> dict[str, Any]:
     """Przebiegi, kredyty zgłoszone do Nexus Home i narzędzia dla przebiegów z pliku wyników."""
     _nexus()
-    from sqlalchemy import func, select
-
     from nexus.db import Conversation, Run, ToolCall
     from nexus.models.konta_home import ObciazenieHome
+    from sqlalchemy import func, select
 
     ids = [uuid.UUID(w["run_id"]) for w in wyniki if w.get("run_id")]
     if not ids:
