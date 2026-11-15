@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Umowa asystenta Nexusa dla Nexus Mail: poprawność specyfikacji i zgodność obu stron.
 
 Strony umowy sprawdzamy w ich źródłach: Nexus (routery rozmów i przebiegów), Nexus Home (odbiorcy tokenu)
@@ -119,7 +120,7 @@ def test_zdarzenia_czytane_przez_usluge_istnieja_w_nexusie() -> None:
 
 
 def test_token_ma_zakresy_mail_i_asystent_dla_dwoch_odbiorcow() -> None:
-    home = _zrodlo(HOME / "oidc/klienci.py")
+    home = _zrodlo(HOME.parent / "nexus_accounts/oidc/clients.py")
     assert 'AUD_API: frozenset({"nexus.assistant"' in home
     assert 'AUD_POCZTA: frozenset({"nexus.mail"})' in home
     assert 'AUD_POCZTA = "nexus-mail"' in home and 'AUD_API = "nexus-api"' in home

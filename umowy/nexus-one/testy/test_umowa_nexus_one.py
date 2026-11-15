@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Umowa Nexus z aplikacjami (Nexus One): poprawność specyfikacji i zgodność z kodem obu stron.
 
 Strony umowy sprawdzamy w ich źródłach: Nexus (trasy, zakresy, kody odmów) i Nexus One (klient przeglądarki).
@@ -139,7 +140,7 @@ def test_zakresy_umowy_to_zakresy_nexus_one_i_home(specyfikacja: dict[str, Any])
     blok = re.search(r"ZAKRESY_NEXUS_ONE = frozenset\(\s*\{([^}]+)\}", kod)
     assert blok
     assert zakresy == set(re.findall(r'"([a-z_.]+)"', blok.group(1)))
-    home = _zrodlo(HOME / "oidc/klienci.py")
+    home = _zrodlo(HOME.parent / "nexus_accounts/oidc/clients.py")
     for zakres in zakresy:
         assert f'"{zakres}"' in home, zakres
 
