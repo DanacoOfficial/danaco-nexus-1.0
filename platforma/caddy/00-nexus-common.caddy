@@ -254,10 +254,10 @@
 
 # Nexus Mail na jednym adresie (ADR-0032 Nexus Mail): JMAP i DAV prosto do serwera poczty etapu, trasy
 # klientów natywnych do płaszczyzny sterowania (token poczty, urządzenia i brama push ADR-0074, wylogowanie
-# jednokrotne z Home, pośrednik kalendarzy i obrazów, klucze OpenPGP, konta zewnętrzne, skrzynki osoby,
+# jednokrotne z Home, pobieranie kalendarzy i obrazów przez serwer, klucze OpenPGP, konta zewnętrzne, skrzynki osoby,
 # wydania desktopu, katalog WKD — ADR-0077–0079), asystent Nexusa dla klientów natywnych (ADR-0073),
 # ustawienia pod /ustawienia, portal administratora pod /admin, reszta do webmaila (webmail pyta własnego
-# pośrednika pod /bff/*). Bez buforowania: EventSource JMAP i webmaila. Każda trasa niesie adres klienta
+# zaplecza pod /bff/*). Bez buforowania: EventSource JMAP i webmaila. Każda trasa niesie adres klienta
 # (danaco-nexus-adres-klienta). Trasy płaszczyzny sterowania przyjmują małe dokumenty JSON; JMAP i webmail
 # (załączniki) zostają bez limitu Caddy, bo granice ustala Stalwart.
 # Argumenty: webmail, ustawienia, portal administratora, płaszczyzna sterowania, serwer poczty (HTTP), asystent.
