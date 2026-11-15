@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Dostęp do bazy PostgreSQL kont Nexus Home (SQLAlchemy, asyncio)."""
 
 from __future__ import annotations
@@ -62,7 +63,7 @@ class Database:
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
 
     async def create_schema(self) -> None:
-        """Tworzy brakujące tabele, kolumny i indeksy modułów; w PostgreSQL pod blokadą doradczą."""
+        """Tabele, kolumny i indeksy z modeli dla SQLite (testy, rozwój); PostgreSQL zmieniają migracje."""
         from nexus_home.models import extra_columns, extra_indexes
 
         columns = extra_columns()
@@ -81,6 +82,12 @@ class Database:
                     )
             for statement in extra_indexes():
                 await connection.execute(text(statement))
+
+    async def wymagaj_aktualnego_schematu(self) -> None:
+        """PostgreSQL na rewizji kodu (inaczej ``SchematNieaktualny``); SQLite dostaje tabele z modeli."""
+        from nexus_home import migrations as migracje
+
+        await migracje.wymagaj_aktualnego(self)
 
     @asynccontextmanager
     async def session(self) -> AsyncIterator[AsyncSession]:

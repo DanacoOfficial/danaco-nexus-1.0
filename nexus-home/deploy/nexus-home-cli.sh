@@ -4,7 +4,7 @@
 #   deploy/nexus-home-cli.sh production|staging [--aplikacja KATALOG] [--wersja ZNACZNIK|KATALOG] POLECENIE…
 #
 # Przykłady (przez sudo; konto usług to właściciel pliku nexus-home.env etapu):
-#   deploy/nexus-home-cli.sh production schemat
+#   deploy/nexus-home-cli.sh production schemat --stan
 #   deploy/nexus-home-cli.sh production oidc-klucze przenies --z /…/production/nexus/config/oidc-klucze
 #   deploy/nexus-home-cli.sh production klucz-aplikacji nexus
 #

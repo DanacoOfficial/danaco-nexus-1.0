@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Przeniesienie kont z bazy Nexusa do bazy Nexus Home.
 
 Przenoszone są konta (bez kont próbnych gości), ich zgody, subskrypcje, saldo i księga kredytów
@@ -120,9 +121,9 @@ def _filtr(
 async def przenies_konta(zrodlo: Database, cel: Database, proba: bool) -> dict[str, WynikTabeli]:
     """Przenosi konta ze ``zrodlo`` (baza Nexusa) do ``cel``; ``proba`` wycofuje zapis na końcu.
 
-    ``create_schema`` celu rejestruje też wszystkie tabele modeli, z których korzysta odczyt źródła.
+    Baza celu musi być na rewizji kodu; sprawdzenie rejestruje też tabele modeli, z których czyta źródło.
     """
-    await cel.create_schema()
+    await cel.wymagaj_aktualnego_schematu()
     wyniki = {nazwa: WynikTabeli() for nazwa in TABELE}
     async with zrodlo.engine.connect() as odczyt:
         if odczyt.dialect.name == "postgresql":

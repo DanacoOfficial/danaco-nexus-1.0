@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Instaluje etap Nexus Home (production albo staging): katalogi etapu i wydań, konfigurację
 # bez sekretów, miejsce na sekrety, rolę i bazę w klastrze PostgreSQL Nexusa oraz schemat bazy.
 #
@@ -415,20 +416,20 @@ else
   echo "baza: konto $KONTO loguje się rolą $ROLA do $BAZA"
 fi
 
-# Schemat bazy kodem wersji (nexus-home-cli schemat), gdy jest jakakolwiek wersja.
+# Schemat bazy kodem wersji (nexus-home-cli schemat --migruj), gdy jest jakakolwiek wersja.
 if [ -z "$WERSJA" ]; then
   # Wersje mają nazwy od daty; w releases/nexus-home leży też rollback/.
   WERSJA="$(find "$WERSJE_DIR" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*' ! -name '*.tmp' -printf '%f\n' 2>/dev/null |
     LC_ALL=C sort | tail -n 1)"
 fi
 if [ -z "$WERSJA" ]; then
-  echo "schemat: brak wersji w $WERSJE_DIR — powstanie przy pierwszym starcie usługi (albo po budowie: $0 $ETAP)"
+  echo "schemat: brak wersji w $WERSJE_DIR — powstanie przy pierwszym wydaniu (hak migracji) albo po budowie: $0 $ETAP"
 elif [ "$SPRAWDZ" -eq 1 ]; then
-  echo "schemat: przy instalacji kodem wersji $WERSJA (nexus-home-cli schemat)"
+  echo "schemat: przy instalacji kodem wersji $WERSJA (nexus-home-cli schemat --migruj)"
 else
   zrob "schemat bazy kodem wersji $WERSJA" \
     env NEXUS_HOME_PROJEKT_DIR="$PROJEKT_DIR" NEXUS_HOME_KORZEN_SEKRETOW="$KORZEN_SEKRETOW" \
-    bash "$KOD/deploy/nexus-home-cli.sh" "$ETAP" "${APLIKACJA_CLI[@]}" --wersja "$WERSJA" schemat
+    bash "$KOD/deploy/nexus-home-cli.sh" "$ETAP" "${APLIKACJA_CLI[@]}" --wersja "$WERSJA" schemat --migruj
 fi
 
 # Stan rzeczy, które przenosi koordynator (deploy/wdrozenie.md): klucze OIDC i konto testowe.

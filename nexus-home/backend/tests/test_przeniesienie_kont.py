@@ -23,6 +23,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from nexus_home import cli
+from nexus_home import migrations as migracje
 from nexus_home.api.app import create_app
 from nexus_home.api.auth import hasher
 from nexus_home.config import Settings, get_settings
@@ -73,12 +74,20 @@ def adresy(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[tuple[str
         asyncio.run(_wykonaj_bez_transakcji(POSTGRES_URL, f"CREATE DATABASE {nazwa}"))
     try:
         zrodlo, cel = (serwer.set(database=nazwa).render_as_string(hide_password=False) for nazwa in nazwy)
+        # Baza Home na PostgreSQL powstaje migracją (hak wydania), nie przy starcie polecenia.
+        asyncio.run(_zmigruj(cel))
         yield zrodlo, cel
     finally:
         for nazwa in nazwy:
             asyncio.run(
                 _wykonaj_bez_transakcji(POSTGRES_URL, f"DROP DATABASE IF EXISTS {nazwa} WITH (FORCE)")
             )
+
+
+async def _zmigruj(adres: str) -> None:
+    baza = Database(adres)
+    await migracje.migruj(baza)
+    await baza.close()
 
 
 def _skrot(token: str) -> str:

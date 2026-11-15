@@ -53,8 +53,8 @@
 | `portal_wyzwania_logowania` | skrót tokenu wyzwania, rodzaj (`drugi-skladnik`, `klucz-logowanie`, `klucz-rejestracja`), wyzwanie WebAuthn, adres powrotu, pozostałe próby, ważność |
 | `portal_proby_logowania` | jedna nieudana próba na wiersz: nazwa licznika, skrót klucza (adres IP albo login), czas |
 
-Schemat tworzy `Database.create_schema()`: nowe tabele przez `create_all`, kolumny przez listę `COLUMNS`
-modułu `models/logowanie_dwuetapowe.py`. Home nie ma numerowanych migracji. Kolumna `amr`
+Schemat PostgreSQL prowadzą migracje Alembic (`backend/nexus_home/migrations/versions/`, rewizja `0001`
+obejmuje te tabele); w SQLite testów tabele zakłada `Database.create_schema()`. Kolumna `amr`
 (`VARCHAR(60)`, domyślnie `pwd`) leży w tabelach `portal_sessions`, `oidc_kody` i `oidc_rodziny`.
 
 ---
