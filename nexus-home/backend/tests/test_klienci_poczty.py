@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Klienci Nexus Mail: adresy powrotu i wylogowania z konfiguracji etapu, zakres i odbiorca ``nexus-mail``."""
 
 from __future__ import annotations
@@ -296,8 +297,8 @@ def test_klient_poczty_dostaje_token_asystenta_i_uslugi_planu(klient_poczty: Tes
     zakresy = dostep["scope"].split()
     assert "nexus.assistant" in zakresy and "nexus.mail" not in zakresy
     tozsamosc = _odczytaj(klient_poczty, wydane["id_token"], WEB)
-    assert tozsamosc["nexus_uslugi"] == [] and tozsamosc["nexus_active"] is False
-    assert tozsamosc["nexus_apps"] == ["nexus", "nexus-one", "nexus-mail"]
+    assert tozsamosc["sub"] == dostep["sub"]
+    assert not [nazwa for nazwa in tozsamosc if nazwa.startswith("nexus_")]
 
 
 def test_wykaz_klientow_ma_telefon_nexus_one_i_piec_klientow_poczty() -> None:

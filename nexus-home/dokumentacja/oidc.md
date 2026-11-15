@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus Home — Dostawca OpenID Connect
 
 | | |
@@ -109,21 +110,21 @@ Zakresy tożsamości: `openid`, `email`, `profile`, `offline_access`. Zakresy za
 Asystent w Nexus Mail działa wyłącznie przez asystenta Nexusa: klient `nexus-mail-*` prosi w
 `authorize` o `nexus.assistant` (razem z `nexus.mail` albo osobno), a w wymianie kodu podaje
 `resource=nexus-api`. Dostaje wtedy access token dla odbiorcy `nexus-api` z zakresem zasobowym
-`nexus.assistant` (bez `nexus.mail`; zakresy tożsamości `openid` i `email` zostają) i `nexus_uslugi` w
-`id_token`. Usługa `agent` jest tylko w planach z asystentem; bez niej Nexus odpowiada 402. Zakresy nie
+`nexus.assistant` (bez `nexus.mail`; zakresy tożsamości `openid` i `email` zostają). Usługę `agent`
+planu aplikacja odczytuje z `/api/dostep` (`nexus_uslugi`); jest tylko w planach z asystentem, bez niej
+Nexus odpowiada 402. Zakresy nie
 są ograniczone do klienta: każdy klient z wykazu może poprosić o każdy, a o zakresie decyduje aplikacja
 (test `backend/tests/test_klienci_poczty.py`).
 
-Oświadczenia konta w `id_token` i `userinfo`:
+Oświadczenia konta w `id_token` i `userinfo` są wyłącznie tożsamością konta (decyzja Danaco Official z
+15.11.2026). Plan, usługi, limity i dostęp do aplikacji nie trafiają do tokenów: aplikacja odczytuje je z
+`GET /api/dostep/ja` albo `GET /api/dostep/konta/{sub}` ([Integracja aplikacji](integracja-aplikacji.md),
+rozdz. „Pytanie o dostęp i plan”). Dawne oświadczenia `nexus_plan`, `nexus_active`, `nexus_uslugi`,
+`nexus_krotnosc_agenta`, `nexus_apps` i `nexus_grupa` usunięto; `claims_supported` ich nie ogłasza.
 
 | Oświadczenie | Treść |
 |---|---|
 | `sub` | identyfikator konta (zawsze) |
-| `nexus_plan` | kod planu z asystentem albo `null`; plan gościnny `pro_goscinny` występuje jako `professional` ([ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md)) |
-| `nexus_active` | czy plan daje asystenta |
-| `nexus_uslugi`, `nexus_krotnosc_agenta` | usługi planu i krotność pracy agenta |
-| `nexus_apps` | aplikacje dostępne kontu; wszystkie dla konta aktywnego |
-| `nexus_grupa` | zawsze `null`; planu „Grupa” nie ma |
 | `email`, `email_verified` | z zakresem `email` |
 | `name`, `locale` | z zakresem `profile` |
 | `sid`, `auth_time`, `nonce` | rodzina tokenów, chwila zalogowania sesji przeglądarki, wartość z żądania |

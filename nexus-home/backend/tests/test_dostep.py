@@ -1,4 +1,5 @@
-"""Pytanie aplikacji o konto: dostęp tokenem konta i kluczem aplikacji, klucze, roszczenie ``nexus_apps``."""
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+"""Pytanie aplikacji o konto: dostęp tokenem konta i kluczem aplikacji, klucze, token bez pól planu."""
 
 from __future__ import annotations
 
@@ -246,16 +247,15 @@ def test_polecenie_klucz_aplikacji(capsys: pytest.CaptureFixture[str], tmp_path)
     assert dostep.aplikacja_klucza(ustawienia, klucz + "x") is None
 
 
-def test_roszczenie_aplikacji_w_userinfo_i_odkrywaniu(klient_dostepu) -> None:
+def test_userinfo_i_odkrywanie_bez_pol_planu(klient_dostepu) -> None:
     klient, ustawienia = klient_dostepu
-    assert "nexus_apps" in klient.get("/.well-known/openid-configuration").json()["claims_supported"]
-    for nazwa in ("nexus_apps", "nexus_uslugi", "nexus_krotnosc_agenta"):
-        assert nazwa in klient.get("/.well-known/openid-configuration").json()["claims_supported"]
-    for plan, oczekiwane in (("professional", WSZYSTKIE), ("free", WSZYSTKIE), (None, WSZYSTKIE)):
+    obslugiwane = klient.get("/.well-known/openid-configuration").json()["claims_supported"]
+    assert not [nazwa for nazwa in obslugiwane if nazwa.startswith("nexus_")]
+    for plan in ("professional", "free", None):
         _zaloguj(klient, _konto(ustawienia, plan))
         wydane = _tokeny(klient)
         info = klient.get("/oauth/userinfo", headers={"Authorization": f"Bearer {wydane['access_token']}"})
-        assert info.json()["nexus_apps"] == oczekiwane
+        assert not [nazwa for nazwa in info.json() if nazwa.startswith("nexus_")]
 
 
 def test_niepotwierdzony_adres_nie_jest_zweryfikowany(klient_dostepu) -> None:
@@ -264,7 +264,7 @@ def test_niepotwierdzony_adres_nie_jest_zweryfikowany(klient_dostepu) -> None:
     assert _pytaj_kluczem(klient, konto).json()["email_verified"] is False
 
 
-def test_roszczenia_konta_zablokowanego_i_nieznanego_bez_aplikacji(klient_dostepu) -> None:
+def test_roszczenia_konta_zablokowanego_i_nieznanego_bez_pol_planu(klient_dostepu) -> None:
     _, ustawienia = klient_dostepu
     email = _konto(ustawienia, "professional")
     konto = _zmien_konto(ustawienia, email, active=False)
@@ -276,8 +276,9 @@ def test_roszczenia_konta_zablokowanego_i_nieznanego_bez_aplikacji(klient_dostep
         finally:
             await baza.close()
 
-    assert asyncio.run(oswiadczenia(konto))["nexus_apps"] == []
-    assert asyncio.run(oswiadczenia(uuid.uuid4()))["nexus_apps"] == []
+    assert asyncio.run(oswiadczenia(konto)) == {"sub": str(konto)}
+    nieznane = uuid.uuid4()
+    assert asyncio.run(oswiadczenia(nieznane)) == {"sub": str(nieznane)}
 
 
 def test_wyszukiwanie_konta_po_adresie_kluczem_aplikacji(klient_dostepu) -> None:

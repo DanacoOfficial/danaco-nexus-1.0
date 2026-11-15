@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Pytanie aplikacji o konto: kto to jest i czy ma dostęp do danej aplikacji.
 
 Dwa sposoby pytania (``api/dostep.py``): access tokenem konta albo kluczem serwera aplikacji
@@ -19,12 +20,40 @@ from nexus_home.config import Settings
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.zgody import PortalZgoda
-from nexus_home.oidc.roszczenia import aplikacje_z_dostepem, usluga_z_limitow
-from nexus_home.platnosci.uprawnienia import limity_uzytkownika
+from nexus_home.oidc.klienci import APLIKACJE
+from nexus_home.platnosci.uprawnienia import Limity, limity_uzytkownika
 
 PREFIKS_KLUCZA = "nxa_"
 POWOD_KONTO_NIEZNANE = "konto_nieznane"
 POWOD_KONTO_NIEAKTYWNE = "konto_nieaktywne"
+#: Plany z usługą asystenta Nexus; Nexus One i Nexus Mail są w każdym planie (umowa planów z 07.10.2026).
+PLANY_UPRAWNIAJACE = frozenset({"premium", "professional", "ultra", "bez_limitu"})
+
+
+@dataclass(frozen=True)
+class UslugaNexus:
+    """Usługa Nexus konta: ``plan`` jest ``None``, gdy plan nie daje asystenta Nexus."""
+
+    plan: str | None
+    aktywna: bool
+    uslugi: tuple[str, ...]
+    krotnosc_agenta: int
+
+
+def aplikacje_z_dostepem(konto_aktywne: bool) -> list[str]:
+    """Aplikacje, do których konto ma dostęp: każde aktywne konto ma wszystkie, niezależnie od planu."""
+    return list(APLIKACJE) if konto_aktywne else []
+
+
+def usluga_z_limitow(limity: Limity) -> UslugaNexus:
+    """Usługa Nexus z już odczytanych limitów konta aktywnego."""
+    uprawniony = limity.plan in PLANY_UPRAWNIAJACE
+    return UslugaNexus(
+        plan=limity.plan if uprawniony else None,
+        aktywna=uprawniony,
+        uslugi=limity.uslugi,
+        krotnosc_agenta=limity.krotnosc_agenta,
+    )
 
 
 def skrot_klucza(klucz: str) -> str:

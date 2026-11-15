@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Przeniesienie kont z bazy Nexusa do bazy Nexus Home (SQLite i PostgreSQL).
 
 Wariant PostgreSQL wymaga NEXUS_HOME_TEST_POSTGRES_URL — adresu serwera testowego, na którym
@@ -311,8 +312,12 @@ def test_przeniesione_konto_loguje_sie_a_aplikacja_odswieza_token(
         )
         assert info.json()["sub"] == str(zrodlo.klient.id)
         # Plan „pro” z Nexusa to po przejściu na plany platformy Professional.
-        assert (info.json()["nexus_plan"], info.json()["nexus_active"]) == ("professional", True)
-        assert info.json()["nexus_grupa"] is None
+        dostep = klient.get(
+            "/api/dostep/ja",
+            params={"aplikacja": "nexus"},
+            headers={"Authorization": f"Bearer {tokeny.json()['access_token']}"},
+        ).json()
+        assert (dostep["plan"], dostep["nexus_active"]) == ("professional", True)
         historia = klient.get("/api/konto/platnosci/kredyty").json()["historia"]
         assert sorted(wpis["powod"] for wpis in historia) == ["przebieg", "zakup"]
         nieaktywne = klient.post(

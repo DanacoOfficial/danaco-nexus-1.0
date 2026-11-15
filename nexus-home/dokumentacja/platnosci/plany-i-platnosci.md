@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus Home — Plany i płatności
 
 | | |
@@ -285,18 +286,20 @@ http://127.0.0.1:<port>/api/konto/platnosci/webhook`, klucz w `STRIPE_API_KEY`, 
 
 ---
 
-## 10. Plan w aplikacjach: oświadczenia tokenu i limity
+## 10. Plan w aplikacjach: decyzja dostępu i limity
 
-Oświadczenia `id_token` i `/oauth/userinfo` (`oidc/roszczenia.py`) niosą zawsze:
+Tokeny logowania (`id_token`, `/oauth/userinfo`) niosą wyłącznie tożsamość konta (decyzja Danaco Official
+z 15.11.2026). Plan aplikacja odczytuje z odpowiedzi `/api/dostep/ja` i `/api/dostep/konta/{sub}`
+(`dostep.ocen_dostep`):
 
-| Oświadczenie | Wartość |
+| Pole | Wartość |
 |---|---|
-| `nexus_plan` | kod planu z asystentem Nexus (`premium`, `professional`, `ultra`, `bez_limitu`) albo `null`; plan `pro_goscinny` występuje jako `professional` |
-| `nexus_active` | `true` dla planu z asystentem przy opłaconej subskrypcji (`aktywna`, `zalegla`) albo przy planie ręcznym |
+| `plan` | obowiązujący kod planu (`free`, `standard`, `premium`, `professional`, `ultra`, `bez_limitu`); plan `pro_goscinny` występuje jako `professional`; `null` dla konta zablokowanego lub nieznanego |
+| `nexus_active` | `true` dla planu z asystentem (`premium`, `professional`, `ultra`, `bez_limitu`) przy opłaconej subskrypcji (`aktywna`, `zalegla`) albo przy planie ręcznym |
 | `nexus_uslugi` | usługi planu (`agent` — asystent Nexus) |
 | `nexus_krotnosc_agenta` | krotność pracy asystenta z katalogu |
-| `nexus_apps` | aplikacje, do których konto ma dostęp (każde aktywne konto ma wszystkie) |
-| `nexus_grupa` | zawsze `null` — pole zostaje dla zgodności aplikacji |
+| `aplikacje` | aplikacje, do których konto ma dostęp (każde aktywne konto ma wszystkie) |
+| `grupa` | zawsze `null` — pole zostaje dla zgodności aplikacji |
 
 Limity planu (`uprawnienia.limity_uzytkownika`: zadania naraz, przestrzeń, skrzynki, wersje,
 synchronizacja, automatyzacje, liczba kont) podaje `GET /api/konto/platnosci/subskrypcja` w polu
