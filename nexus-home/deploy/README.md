@@ -19,6 +19,8 @@ Koordynator wdrożenia i administrator (konto `danaco-official`, kroki administr
 | `wydania/` | haki wydań wspólnych skryptów | zespół (git) | tak |
 | `konta-startowe.json.wzor` | wzór listy kont startowych (adres i plan, bez haseł) | zespół (git) | tak |
 | `nexus-home-cli.sh` | `nexus-home-cli` wersji z konfiguracją etapu, na koncie usług | zespół (git) | tak |
+| `nexus-accounts-cli.sh` | `nexus-accounts-cli` wersji programu kont z konfiguracją etapu `nexus-accounts/<etap>`, na koncie `danaco-nexus-auth` | zespół (git) | tak |
+| `program-kont.md` | wdrożenie programu kont: układ na serwerze, konfiguracja i sekrety etapu, kroki staging → produkcja, kryteria odbioru | zespół (git) | tak |
 | `wykaz-nexus-one.py` | sprawdza i kopiuje wykaz pobrań Nexus One (`wydania.json`) do `strona/pobieranie/nexus-one.json` | zespół (git) | tak |
 | `stripe-zaloz-produkty.py` | produkty i ceny brutto planów w Stripe, funkcją wspólną z poleceniem `subskrypcje-brutto` ([Plany i płatności](../dokumentacja/platnosci/plany-i-platnosci.md)) | zespół (git) | tak |
 | `install-stage.sh` | instalacja etapu: katalogi, `nexus-home.env`, `secrets.env`, rola i baza PostgreSQL, schemat | zespół (git) | tak |

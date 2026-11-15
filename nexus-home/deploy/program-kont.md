@@ -1,0 +1,69 @@
+# Wdrożenie programu kont Nexus Home
+
+| | |
+|---|---|
+| **Produkt** | Danaco Nexus 1.0 — Nexus Home, program kont (`nexus_accounts`) |
+| **Klasa dokumentu** | Procedura wdrożenia |
+| **Status** | Przygotowana (plan wykonawczy, P1 kroki 4–5); wykonanie w etapie wdrożenia po zamknięciu planu |
+| **Data** | 2026-11-15 |
+| **Decyzje** | D3–D6 planu wykonawczego; ADR-0021 (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/internal-repositories/nexus-home/dokumentacja/adr/0021-program-kont.md`) |
+
+## 1. Cel i warunek wejścia
+
+Program kont obsługuje konta klientów, logowanie, sesje, drugi składnik, dostawcę OpenID Connect, SSO i SAML jako usługa `danaco-nexus-accounts` na koncie `danaco-nexus-auth` (UID i GID 1070), z bazą `nexus_accounts`. Nexus Home zostaje usługą planów, płatności, `/api/dostep` i strony.
+
+Warunek wejścia przed krokiem 5 tej procedury (przełączenie ruchu): wewnętrzne API między programami (dane konta dla płatności, zakończenie subskrypcji przed usunięciem konta, zdarzenia lejka, organizacja konta dla SAML) scalone i zielone w testach. Do tego czasu kroki 1–4 wolno wykonać na stagingu, a ruch obsługuje `danaco-nexus-home-staging`.
+
+## 2. Układ na serwerze
+
+| Element | Produkcja | Staging |
+|---|---|---|
+| Usługa | `danaco-nexus-accounts.service`, 127.0.0.1:8922 | `danaco-nexus-accounts-staging.service`, 127.0.0.1:8923 |
+| Szablon jednostki | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/jednostki/szablony/danaco-nexus-accounts.service.szablon` | `…/danaco-nexus-accounts-staging.service.szablon` |
+| Kod wersji | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus-accounts/current` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus-accounts/current` |
+| Dane (zapis usługi, dzienniki `data/logs`) | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus-accounts/data` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus-accounts/data` |
+| Konfiguracja i sekrety | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-accounts/production` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-accounts/staging` |
+| Baza PostgreSQL | `nexus_accounts` (rola `nexus_accounts`) | `nexus_accounts_staging` (rola `nexus_accounts_staging`) |
+| Wydania | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus-accounts/<znacznik>` (element `nexus-accounts`, plik `wydania/nexus-accounts.conf`) | jak produkcja |
+
+Katalogi `releases/nexus-accounts` i `environments/<etap>/nexus-accounts` powstają przy pierwszym wydaniu.
+
+## 3. Pliki konfiguracji etapu
+
+Katalog `/etc/danaco/secrets/danaco-nexus-1.0/nexus-accounts/<etap>`, konto i grupa pliku `danaco-nexus-auth`, prawa katalogu `0700`, plików `0600`:
+
+| Plik | Treść |
+|---|---|
+| `nexus-accounts.env` | zmienne `NEXUS_ACCOUNTS_*` (pola jak `NEXUS_HOME_*` Nexus Home): `NEXUS_ACCOUNTS_DATABASE_URL`, `NEXUS_ACCOUNTS_DATA_DIR`, `NEXUS_ACCOUNTS_PUBLIC_URL`, `NEXUS_ACCOUNTS_OIDC_WYSTAWCA` (`https://danaco-nexus.pl`, staging `https://test.danaco-nexus.pl`), `NEXUS_ACCOUNTS_COOKIE_DOMAIN`, adresy klientów OIDC i wylogowania zaplecza (jak w `nexus-home.env`), `NEXUS_ACCOUNTS_HOME_DATABASE_URL` tylko na czas przeniesienia danych |
+| `secrets.env` | hasło roli bazy i inne wartości poufne zmiennych (`0600`) |
+| `secrets/mfa-klucz` | klucz szyfrujący sekrety TOTP (32 bajty); przy przeniesieniu kopia klucza Nexus Home, inaczej sekrety TOTP są nieczytelne |
+| `secrets/turnstile-sekret` | sekret Cloudflare Turnstile |
+| `secrets/system-mail.json` | konto SMTP poczty systemowej (format `poczta-systemowa.json`) |
+| `secrets/zdarzenia-nexus`, `secrets/zdarzenia-sync`, `secrets/zdarzenia-mail` | sekrety podpisu zdarzeń konta dla aplikacji |
+| `secrets/nexus-one-sync-secret`, `secrets/nexus-mail-sekret-usluga`, `secrets/nexus-sekret-wewnetrzny` | sekrety wywołań Sync, Nexus Mail i Nexusa |
+| `secrets/sso-google-sekret`, `secrets/sso-microsoft-sekret` | sekrety klientów SSO |
+| `config/oidc-klucze/` (w katalogu danych etapu, obok `data`) | klucze ES256 wystawcy — kopia kluczy Nexus Home (ten sam wystawca, te same `kid`) |
+| klucz wewnętrznego API | plik sekretu wspólny z Nexus Home (nazwa ustalana z wewnętrznym API) |
+
+Ruch wychodzący (SMTP, Google, Microsoft) idzie przez proxy `danaco-api-gateway` (`HTTPS_PROXY`, D18): plik `egress-proxy.conf` jednostek programu kont dopisuje się w `/danaco-nexus/danaco-config/danaco-server-config/deploy/manifest.tsv` przy wdrożeniu; konto `danaco-nexus-auth` jest już na liście `clients` proxy.
+
+## 4. Kroki (staging, potem produkcja)
+
+1. Baza: rola i baza `nexus_accounts_staging` w klastrze `danaco-nexus-postgres`, połączenie TCP z hasłem z `secrets.env`.
+2. Konfiguracja etapu z rozdz. 3 (kopie `mfa-klucz` i kluczy OIDC z Nexus Home etapu).
+3. Wydanie: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania/zbuduj.sh nexus-accounts`, potem promocja na staging; hak `deploy/wydania/nexus-accounts.sh` wykonuje `deploy/nexus-accounts-cli.sh staging schemat --migruj` przed przełączeniem.
+4. Dane: przy zatrzymanym zapisie kont w Home (okno serwisowe) `sudo deploy/nexus-accounts-cli.sh staging przenies-dane` z `NEXUS_ACCOUNTS_HOME_DATABASE_URL` bazy Home etapu; polecenie odmawia (kod 1), gdy baza kont ma już dane.
+5. Jednostki: wiersze `danaco-nexus-accounts-staging.service` w `/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/enabled.tsv` i pliki z `renderuj.py`, wdrożenie `danaco-config-deploy`; trasy: w bloku `test.danaco-nexus.pl` pliku `platforma/caddy/danaco-nexus-home.caddy` wiersz `import danaco-nexus-accounts-trasy 127.0.0.1:8923` przed `import danaco-nexus-home-zaplecze 127.0.0.1:8921`, kopia w `services/caddy/nexus/sites`, `caddy validate`, przeładowanie Caddy.
+6. Kontrola (rozdz. 5); przy błędzie: usunięcie wiersza `import danaco-nexus-accounts-trasy`, przeładowanie Caddy (ruch wraca do Home, którego tabele kont nie zostały zmienione).
+7. Produkcja: kroki 1–6 z adresami produkcji (8922, `danaco-nexus.pl`).
+
+## 5. Kryteria odbioru
+
+| Kryterium | Polecenie | Wynik |
+|---|---|---|
+| Schemat bazy kont aktualny | `sudo deploy/nexus-accounts-cli.sh staging schemat --stan` | kod 0 |
+| Usługa działa | `systemctl is-active danaco-nexus-accounts-staging` | `active` |
+| Zdrowie i OIDC | `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8923/api/konto/stan` oraz `…/.well-known/jwks.json` | `200` i `200` |
+| Test dymny wydania | `wydania/dym.sh nexus-accounts staging` | kod 0 |
+| Trasy przez Caddy | `curl -s -o /dev/null -w '%{http_code}' https://test.danaco-nexus.pl/.well-known/openid-configuration` | `200`, `issuer` = `https://test.danaco-nexus.pl` |
+| Scenariusze end-to-end | `wydania/e2e.sh staging` | kod 0 |
