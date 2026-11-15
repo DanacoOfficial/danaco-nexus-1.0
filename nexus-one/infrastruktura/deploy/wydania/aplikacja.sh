@@ -101,7 +101,7 @@ sprawdz_stos_compose() {
   done
 }
 
-# Release contents in $1: the stack and its unit files, the hooks, the smoke test through the gateway,
+# Release contents in $1: the stack (units come from the platform templates), the hooks, the smoke test through the gateway,
 # and the two images built from the build tree and tagged with the release name. obrazy.id records
 # the image IDs: a tag moved later to other images stops the promotion (kontrole_etapu_aplikacji).
 artefakt_aplikacji() {
