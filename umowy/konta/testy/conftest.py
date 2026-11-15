@@ -23,7 +23,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 # więc powód zapamiętujemy i zamieniamy błąd importu w pominięcie w `pytest_make_collect_report`).
 _ZAINSTALUJ = "zainstaluj nexus-home/backend (pip install -e nexus-home/backend)"
 POWOD_POMINIECIA: str | None = None
-for _pakiet in ("nexus_home", "argon2", "sqlalchemy"):
+for _pakiet in ("nexus_home", "nexus_accounts", "argon2", "sqlalchemy"):
     try:
         pytest.importorskip(_pakiet, reason=_ZAINSTALUJ)
     except pytest.skip.Exception as wyjatek:
@@ -31,9 +31,9 @@ for _pakiet in ("nexus_home", "argon2", "sqlalchemy"):
         break
 
 if POWOD_POMINIECIA is None:
+    from nexus_accounts.api.auth import hasher
     from nexus_home import dostep
     from nexus_home.api.app import create_app
-    from nexus_home.api.auth import hasher
     from nexus_home.config import Settings
     from nexus_home.db import Database, utcnow
     from nexus_home.models.konta import PortalUser
