@@ -4,7 +4,7 @@
 Widżet Cloudflare Turnstile w formularzu zakładania konta. Klucz witryny podaje zaplecze (`GET /api/konto/stan`, pole
 `captcha_klucz`, z `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY`); bez klucza widżet się nie pokazuje, a rejestracja nie wymaga
 captcha. Odpowiedź widżetu idzie w polu `captcha` żądania `POST /api/konto/rejestracja` i jest sprawdzana po stronie
-zaplecza (`nexus_home/captcha.py`).
+zaplecza (`nexus_accounts/captcha.py`).
 
 ## Kto korzysta
 `js/zaloz-konto.js` montuje komponent w kontenerze `[data-komponent="captcha-turnstile"]`.

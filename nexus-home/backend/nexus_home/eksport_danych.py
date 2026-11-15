@@ -16,10 +16,11 @@ from typing import Any
 from sqlalchemy import select
 
 from nexus_accounts import accounts as konta
+from nexus_accounts import security_log as dziennik_bezpieczenstwa
 from nexus_accounts import sso
-from nexus_home import account_events, dziennik_bezpieczenstwa
+from nexus_accounts.two_factor import services as dwuetapowe
+from nexus_home import account_events
 from nexus_home.db import Database, utcnow
-from nexus_home.dwuetapowe import uslugi as dwuetapowe
 from nexus_home.models.konta import PortalSession, PortalUser
 from nexus_home.models.oidc import OidcUrzadzenie
 from nexus_home.models.zgody import PortalZgoda

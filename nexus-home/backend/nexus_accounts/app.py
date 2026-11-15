@@ -18,8 +18,8 @@ from fastapi import FastAPI
 
 from nexus_accounts import backchannel_logout as wylogowanie_zaplecza
 from nexus_accounts.api import account, oidc, saml, sessions, sso
+from nexus_accounts.api import two_factor as dwuetapowe
 from nexus_home import sync_usuwanie, zdarzenia_aplikacji
-from nexus_home.api import dwuetapowe
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database
 from nexus_home.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu

@@ -12,9 +12,10 @@ from urllib.parse import urlsplit
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from nexus_accounts.two_factor import secret as sekret
+from nexus_accounts.two_factor import totp, webauthn
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
-from nexus_home.dwuetapowe import sekret, totp, webauthn
 from nexus_home.models.logowanie_dwuetapowe import (
     PortalKluczDostepu,
     PortalKodZapasowy,

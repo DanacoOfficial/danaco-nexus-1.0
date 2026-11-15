@@ -18,7 +18,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 
-from nexus_home.dwuetapowe import cbor
+from nexus_accounts.two_factor import cbor
 
 FLAGA_UP = 0x01
 FLAGA_UV = 0x04

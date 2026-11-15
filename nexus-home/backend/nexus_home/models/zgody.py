@@ -3,7 +3,7 @@
 Wpis mówi, kto, kiedy i na jakie brzmienie się zgodził, z wersjami regulaminu i polityki
 prywatności z chwili zgody. Dokumenty platformy są pod adresami ``/regulamin`` i ``/prywatnosc``
 w Nexus Home, a ich wersje wynikają z ``deploy/dokumenty/tresc.json`` (``nexus_home.dokumenty``). Wpisy
-zapisuje ``nexus_home.zgody`` przy rejestracji i przed kasą. Wpisów się nie zmienia: nowa
+zapisuje ``nexus_accounts.consents`` przy rejestracji i przed kasą. Wpisów się nie zmienia: nowa
 wersja dokumentów to nowy wpis, a nie nadpisanie starego — tak zostaje ślad, na jakich warunkach
 zawarto umowę. Wpisy znikają razem z kontem (``konta.usun_konto``, a w PostgreSQL także
 ``ON DELETE CASCADE``).

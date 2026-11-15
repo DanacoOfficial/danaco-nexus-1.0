@@ -15,9 +15,9 @@ from typing import Any
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
+from nexus_accounts import consents as zgody
 from nexus_accounts.accounts import wymagaj_konta
 from nexus_accounts.oidc.clients import APLIKACJE
-from nexus_home import zgody
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
 from nexus_home.platnosci import kredyty

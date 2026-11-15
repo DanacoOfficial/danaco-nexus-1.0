@@ -1,7 +1,7 @@
 """Tabele drugiego składnika logowania (TOTP z kodami zapasowymi, klucze dostępu WebAuthn), wyzwań logowania
 i trwałych liczników nieudanych prób.
 
-Sekret TOTP leży w bazie wyłącznie zaszyfrowany (``nexus_home.dwuetapowe.sekret``); kody zapasowe i tokeny
+Sekret TOTP leży w bazie wyłącznie zaszyfrowany (``nexus_accounts.two_factor.secret``); kody zapasowe i tokeny
 wyzwań — jako skróty SHA-256. Sposób uwierzytelnienia sesji (``amr``) przenoszą kolumny z listy ``COLUMNS``.
 """
 
