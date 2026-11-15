@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 modules:
   http_2xx:
     prober: http
@@ -11,6 +12,16 @@ modules:
       query_response:
         - expect: '^220 '
         - send: "QUIT\r"
+  clamd_ping:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      query_response:
+        - send: "PING\n"
+        - expect: '^PONG'
+  tcp_connect:
+    prober: tcp
+    timeout: 5s
   tls_connect:
     prober: tcp
     timeout: 5s

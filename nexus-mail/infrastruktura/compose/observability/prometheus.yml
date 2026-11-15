@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 global:
   scrape_interval: 30s
   evaluation_interval: 30s
@@ -34,6 +35,21 @@ scrape_configs:
     params: { module: [tls_connect] }
     static_configs:
       - targets: ['stalwart:465', 'stalwart:993']
+    relabel_configs: *blackbox
+
+  # Antivirus (decision D19: mail passes unscanned when it is down): clamd answers PING, the milter accepts TCP.
+  - job_name: antivirus
+    metrics_path: /probe
+    params: { module: [clamd_ping] }
+    static_configs:
+      - targets: ['clamd:3310']
+    relabel_configs: *blackbox
+
+  - job_name: antivirus-milter
+    metrics_path: /probe
+    params: { module: [tcp_connect] }
+    static_configs:
+      - targets: ['clamd:7357']
     relabel_configs: *blackbox
 
   - job_name: stalwart

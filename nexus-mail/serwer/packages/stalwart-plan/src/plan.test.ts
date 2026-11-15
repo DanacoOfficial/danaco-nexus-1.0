@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -359,9 +360,15 @@ describe('buildPlan', () => {
     expect(JSON.stringify(find('MtaInboundThrottle'))).not.toContain('rate');
   });
 
-  it('wires the antivirus milter at the DATA stage and fails closed', () => {
+  it('wires the antivirus milter at the DATA stage and lets mail through when it fails (D19)', () => {
     expect(find('MtaMilter')).toMatchObject({
-      value: { 'milter-antivirus': { port: 13357, stages: { data: true }, tempFailOnError: true } },
+      value: { 'milter-antivirus': { port: 13357, stages: { data: true }, tempFailOnError: false } },
+    });
+    const webhook = find('WebHook') as { value: Record<string, Record<string, unknown>> };
+    expect(webhook.value['webhook-control-plane']?.['events']).toMatchObject({
+      'milter.io-error': true,
+      'milter.timeout': true,
+      'milter.disconnected': true,
     });
   });
 

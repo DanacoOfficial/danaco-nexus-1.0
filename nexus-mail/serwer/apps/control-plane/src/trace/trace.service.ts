@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { Inject, Injectable } from '@nestjs/common';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
@@ -22,6 +23,7 @@ const TRACED_PREFIXES = [
   'incoming-report.',
   'spam.',
   'antivirus.',
+  'milter.',
 ];
 
 const WebhookPayloadSchema = z.object({
