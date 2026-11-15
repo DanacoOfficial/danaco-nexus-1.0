@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 'use client';
 
 import { Button, DataTable, Input, Select } from '@nexus-mail/design-system/web';
@@ -25,11 +26,13 @@ function FilterBar({
   filters,
   onChange,
   withOutcome,
+  label,
 }: {
   t: Texts;
   filters: AuditFilters;
   onChange: (next: AuditFilters) => void;
   withOutcome: boolean;
+  label: string;
 }) {
   const field = (key: 'actor' | 'operation', label: string) => (
     <Input
@@ -53,7 +56,7 @@ function FilterBar({
   );
   return (
     <form
-      aria-label={t.auditFilters}
+      aria-label={label}
       className="flex flex-wrap items-end gap-3"
       onSubmit={(event) => {
         event.preventDefault();
@@ -120,7 +123,7 @@ function OrganizationAudit({ client, organization, t, onError }: PanelProps) {
   const [filters, setFilters] = useState<AuditFilters>(NO_FILTERS);
   return (
     <section aria-label={t.audit} className="flex flex-col gap-3">
-      <FilterBar t={t} filters={filters} onChange={setFilters} withOutcome />
+      <FilterBar t={t} filters={filters} onChange={setFilters} withOutcome label={t.auditFilters} />
       <ResourceView state={state} t={t} onRetry={reload}>
         {(records: AuditRecord[]) => {
           const shown = filterAudit(records, filters);
@@ -177,7 +180,13 @@ function ServiceAudit({ client, t, onError }: Omit<PanelProps, 'organization'>) 
           const shown = filterServiceAudit(entries, filters);
           return (
             <>
-              <FilterBar t={t} filters={filters} onChange={setFilters} withOutcome={false} />
+              <FilterBar
+                t={t}
+                filters={filters}
+                onChange={setFilters}
+                withOutcome={false}
+                label={t.auditServicesFilters}
+              />
               <Summary t={t} shown={shown.length} total={entries.length}>
                 <CsvExportButton
                   label={t.exportCsv}

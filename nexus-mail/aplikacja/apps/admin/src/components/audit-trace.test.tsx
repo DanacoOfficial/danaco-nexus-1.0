@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -124,7 +125,7 @@ describe('audit', () => {
     const services = await screen.findByRole('region', { name: t.auditServices });
     await within(services).findByText('retention.run');
     expect(api.platformAudit).toHaveBeenCalledWith(500);
-    const filters = within(services).getByRole('form', { name: t.auditFilters });
+    const filters = within(services).getByRole('form', { name: t.auditServicesFilters });
     expect(within(filters).queryByLabelText(t.auditOutcome)).toBeNull();
     fireEvent.change(within(filters).getByLabelText(t.auditOperation), { target: { value: 'probation' } });
     expect(within(services).queryByText('retention.run')).toBeNull();

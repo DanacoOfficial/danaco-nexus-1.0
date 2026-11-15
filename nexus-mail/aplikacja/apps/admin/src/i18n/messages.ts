@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { countText, formatText, type Locale, type MessageParams, type PluralMessage } from '@nexus-mail/i18n';
 
 /** Interface texts of the administration portal; Polish first, English second, identical keys. */
@@ -144,6 +145,8 @@ const pl = {
   denied: 'odmowa',
   failed: 'błąd',
   auditFilters: 'Filtry audytu',
+  auditServicesFilters: 'Filtry audytu usług',
+  securityEventsFilters: 'Filtry dziennika bezpieczeństwa',
   auditOutcome: 'Wynik',
   auditAll: 'wszystkie',
   auditActor: 'Kto (fragment)',
@@ -413,6 +416,8 @@ const en: Messages = {
   denied: 'denied',
   failed: 'failed',
   auditFilters: 'Audit filters',
+  auditServicesFilters: 'Service audit filters',
+  securityEventsFilters: 'Security log filters',
   auditOutcome: 'Outcome',
   auditAll: 'all',
   auditActor: 'Who (part)',
