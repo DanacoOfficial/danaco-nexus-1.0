@@ -7,8 +7,8 @@ odsyłacza: stan zmienia wydanie aplikacji, nie edycja strony.
 
 from __future__ import annotations
 
+from nexus_accounts.oidc.clients import APLIKACJE
 from nexus_home.config import Settings
-from nexus_home.oidc.klienci import APLIKACJE
 
 NAZWY = {"nexus": "Nexus", "nexus-one": "Nexus One", "nexus-mail": "Nexus Mail"}
 

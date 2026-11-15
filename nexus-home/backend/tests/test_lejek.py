@@ -13,6 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
+from nexus_accounts.oidc.service import _odnotuj_aktywacje
 from nexus_home import cli, lejek
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings, get_settings
@@ -20,7 +21,6 @@ from nexus_home.db import Database, utcnow
 from nexus_home.models.administracja import CzynnoscAdministratora
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.lejek import ZdarzenieLejka
-from nexus_home.oidc.serwis import _odnotuj_aktywacje
 from nexus_home.platnosci.model import STATUS_AKTYWNA, STATUS_ANULOWANA, Subskrypcja
 from nexus_home.platnosci.uslugi import zmien_rekord_subskrypcji
 

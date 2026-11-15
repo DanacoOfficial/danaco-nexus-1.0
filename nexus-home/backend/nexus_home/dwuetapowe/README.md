@@ -6,7 +6,7 @@ Drugi składnik logowania: aplikacja uwierzytelniająca (TOTP, RFC 6238) z kodam
 
 ## Kto korzysta
 
-`api/dwuetapowe.py` (trasy drugiego składnika), `nexus_accounts/api/account.py` i `api/sso.py` (wyzwanie po haśle i po koncie zewnętrznym), `konta.py` (usunięcie danych konta), `administracja_kont.py` (zdjęcie drugiego składnika), testy `backend/tests/test_dwuetapowe.py`.
+`api/dwuetapowe.py` (trasy drugiego składnika), `nexus_accounts/api/account.py` i `nexus_accounts/api/sso.py` (wyzwanie po haśle i po koncie zewnętrznym), `nexus_accounts/accounts.py` (usunięcie danych konta), `administracja_kont.py` (zdjęcie drugiego składnika), testy `backend/tests/test_dwuetapowe.py`.
 
 ## Wykaz
 

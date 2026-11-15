@@ -14,8 +14,8 @@ from datetime import datetime, timedelta
 
 from cryptography.hazmat.primitives import serialization
 
+from nexus_accounts.oidc.keys import magazyn
 from nexus_home.config import Settings
-from nexus_home.oidc.klucze import magazyn
 
 PARAMETR = "wymus_od"
 WAZNOSC = timedelta(minutes=30)

@@ -18,7 +18,8 @@ from datetime import datetime, timedelta
 from sqlalchemy import delete, exists, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import account_events, wylogowanie_zaplecza
+from nexus_accounts import backchannel_logout as wylogowanie_zaplecza
+from nexus_home import account_events
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.oidc import OidcKod, OidcRefresh, OidcRodzina, OidcUrzadzenie
@@ -152,7 +153,7 @@ async def _urzadzenie(session: AsyncSession, kod: OidcKod) -> OidcUrzadzenie:
             if kod.urzadzenie_nazwa:
                 istniejace.nazwa = kod.urzadzenie_nazwa
             return istniejace
-    from nexus_home.oidc.klienci import KLIENCI
+    from nexus_accounts.oidc.clients import KLIENCI
 
     urzadzenie = OidcUrzadzenie(
         owner_id=kod.owner_id,

@@ -19,7 +19,7 @@ Pakiet nie importuje planów ani płatności (`nexus_home.platnosci`, `lejek`, `
 | Porcja | Zakres | Stan |
 |---|---|---|
 | a | moduły kont i sesji, punkt wejścia ASGI i CLI | w pakiecie |
-| b | OIDC, SSO, SAML | trasy włączone w `app.py` z `nexus_home.api.{oidc,sso,saml}`; moduły w `nexus_home` |
+| b | OIDC, SSO, SAML, wylogowanie zaplecza | w pakiecie |
 | c | drugi składnik, zgody, dziennik bezpieczeństwa, limity prób, captcha | w `nexus_home` |
 | d | eksport danych, zdarzenia konta dla aplikacji, poczta systemowa kont | w `nexus_home` |
 | e | własna baza `nexus_accounts`, rewizja początkowa Alembic, przeniesienie danych | wspólna baza `nexus_home`; `schemat --stan` czyta rewizję Nexus Home |
@@ -35,10 +35,17 @@ Do porcji e pakiet korzysta z `nexus_home.config`, `nexus_home.db`, `nexus_home.
 | `accounts.py` | rejestracja, logowanie, sesje, profil, hasło, odzyskiwanie i usunięcie konta (dawniej `nexus_home/konta.py`) | zespół (git) | tak |
 | `admin.py` | czynności administratora na kontach: pokaz, blokada, odblokowanie, zdjęcie drugiego składnika (dawniej `nexus_home/administracja_kont.py`) | zespół (git) | tak |
 | `app.py` | aplikacja FastAPI programu kont: trasy kont, sesji, drugiego składnika, OIDC, SSO, SAML; pętle poczty systemowej, usunięć Sync, wylogowania zaplecza i zdarzeń konta | zespół (git) | tak |
+| `backchannel_logout.py` | wylogowanie jednokrotne wywołaniem zwrotnym klientów OIDC (dawniej `nexus_home/wylogowanie_zaplecza.py`) | zespół (git) | tak |
 | `browser_sessions.py` | lista i zakończenie sesji konta w przeglądarkach (dawniej `nexus_home/sesje_przegladarki.py`) | zespół (git) | tak |
 | `cli.py` | polecenie `nexus-accounts-cli` | zespół (git) | tak |
+| `oidc/` | dostawca OpenID Connect: klienci, klucze ES256, oświadczenia tożsamości, kody, rodziny tokenów (dawniej `nexus_home/oidc/`; opis w `oidc/README.md`) | zespół (git) | tak |
+| `saml.py` | konfiguracja dostawcy tożsamości SAML organizacji i metadane usługodawcy (dawniej `nexus_home/saml.py`) | zespół (git) | tak |
+| `sso.py` | logowanie kontem Google lub Microsoft (OpenID Connect z PKCE) (dawniej `nexus_home/sso.py`) | zespół (git) | tak |
 | `api/__init__.py` | znacznik pakietu tras | zespół (git) | tak |
 | `api/account.py` | `/api/konto/*`: rejestracja, dostępność adresu, logowanie, profil, hasło, adres, usunięcie, eksport, kontakt (dawniej `nexus_home/api/konto.py`) | zespół (git) | tak |
+| `api/oidc.py` | dostawca OIDC: `/.well-known/*`, `/oauth/*` (dawniej `nexus_home/api/oidc.py`) | zespół (git) | tak |
+| `api/saml.py` | SAML organizacji: konfiguracja i metadane (dawniej `nexus_home/api/saml.py`) | zespół (git) | tak |
+| `api/sso.py` | `/api/konto/sso/*`: logowanie Google i Microsoft (dawniej `nexus_home/api/sso.py`) | zespół (git) | tak |
 | `api/auth.py` | Argon2, skróty tokenów, adres IP klienta, ochrona przed żądaniami z obcych witryn, limity prób (dawniej `nexus_home/api/auth.py`) | zespół (git) | tak |
 | `api/sessions.py` | lista i zakończenie sesji, dziennik bezpieczeństwa (dawniej `nexus_home/api/sesje.py`) | zespół (git) | tak |
 

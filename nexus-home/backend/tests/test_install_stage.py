@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from nexus_accounts.oidc.clients import KLIENCI
 from nexus_home.config import Settings
-from nexus_home.oidc.klienci import KLIENCI
 
 SKRYPT = Path(__file__).resolve().parents[2] / "deploy" / "install-stage.sh"
 

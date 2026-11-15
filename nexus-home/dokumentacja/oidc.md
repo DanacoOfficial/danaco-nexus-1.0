@@ -24,7 +24,7 @@
 | **Poza zakresem** | pytanie aplikacji o dostęp ([Integracja aplikacji](integracja-aplikacji.md)), drugi składnik ([Drugi składnik](drugi-skladnik.md)), konta i sesje przeglądarki ([Konta i sesje](konta-i-sesje.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [Integracja aplikacji](integracja-aplikacji.md) · [Drugi składnik](drugi-skladnik.md) · [Runbook](runbook.md) |
-| **Źródła normatywne** | `backend/nexus_home/api/oidc.py`, `backend/nexus_home/oidc/`, `backend/nexus_home/models/oidc.py`, `backend/nexus_home/wylogowanie_zaplecza.py`, umowa `umowy/konta/openapi.yaml` w repozytorium głównym platformy, ADR-0003 |
+| **Źródła normatywne** | `backend/nexus_accounts/api/oidc.py`, `backend/nexus_accounts/oidc/`, `backend/nexus_home/models/oidc.py`, `backend/nexus_accounts/backchannel_logout.py`, umowa `umowy/konta/openapi.yaml` w repozytorium głównym platformy, ADR-0003 |
 | **Zasada nadrzędna** | Gdy dokument i kod różnią się, obowiązuje kod; operacje umowy o stanie `zaimplementowane` mają odpowiedniki w kodzie. |
 
 ## Spis treści

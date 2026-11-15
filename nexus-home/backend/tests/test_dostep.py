@@ -20,13 +20,13 @@ from test_oidc import (  # type: ignore[import-not-found]
     settings,  # noqa: F401  (fixture)
 )
 
+from nexus_accounts.oidc.claims import roszczenia_konta
 from nexus_home import cli, dostep
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.zgody import PortalZgoda
-from nexus_home.oidc.roszczenia import roszczenia_konta
 from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE
 from nexus_home.platnosci.uprawnienia import limity_planu
 

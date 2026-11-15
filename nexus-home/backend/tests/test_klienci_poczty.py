@@ -22,10 +22,10 @@ from test_oidc import (  # type: ignore[import-not-found]
 )
 
 from nexus_accounts.api.auth import hasher
+from nexus_accounts.oidc.clients import AUD_POCZTA, KLIENCI, AdresyKlienta, adresy_klienta
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.models.konta import PortalUser
-from nexus_home.oidc.klienci import AUD_POCZTA, KLIENCI, AdresyKlienta, adresy_klienta
 
 POCZTA = "https://poczta.test.danaco-nexus.pl"
 WEB = "nexus-mail-web"
