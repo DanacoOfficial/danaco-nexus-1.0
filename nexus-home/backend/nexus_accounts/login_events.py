@@ -14,8 +14,8 @@ from typing import Any
 from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from nexus_accounts import security_log as dziennik_bezpieczenstwa
 from nexus_accounts.api.auth import client_ip
-from nexus_home import dziennik_bezpieczenstwa
 
 logger = logging.getLogger(__name__)
 

@@ -3,7 +3,7 @@
 ## Cel
 Sekcja „Drugi składnik logowania” panelu konta Nexus Home: włączenie aplikacji uwierzytelniającej (TOTP) po haśle i pierwszym
 kodzie, jednorazowe pokazanie kodów zapasowych, ponowne wygenerowanie kodów i wyłączenie (hasło i ważny kod). Dane:
-`/api/konto/mfa…` (`nexus_home/api/dwuetapowe.py`).
+`/api/konto/mfa…` (`nexus_accounts/api/two_factor.py`).
 
 ## Kto korzysta
 `js/panel.js` montuje komponent w kontenerze `[data-komponent="panel-drugi-skladnik"]` strony `konto.html` po wczytaniu konta.

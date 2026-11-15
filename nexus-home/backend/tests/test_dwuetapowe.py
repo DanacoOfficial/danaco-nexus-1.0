@@ -22,10 +22,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select, update
 
 from nexus_accounts import admin as administracja_kont
+from nexus_accounts.two_factor import cbor, totp
+from nexus_accounts.two_factor import secret as sekret
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database
-from nexus_home.dwuetapowe import cbor, sekret, totp
 from nexus_home.models.konta import PortalSession
 from nexus_home.models.logowanie_dwuetapowe import PortalKluczDostepu, PortalKodZapasowy, PortalTotp
 

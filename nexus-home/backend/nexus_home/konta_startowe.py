@@ -24,7 +24,8 @@ import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_accounts import accounts as konta
-from nexus_home import account_events, dziennik_bezpieczenstwa, skrzynki_kont
+from nexus_accounts import security_log as dziennik_bezpieczenstwa
+from nexus_home import account_events, skrzynki_kont
 from nexus_home.admin_actions import BladAdministracji
 from nexus_home.config import Settings
 from nexus_home.db import Database

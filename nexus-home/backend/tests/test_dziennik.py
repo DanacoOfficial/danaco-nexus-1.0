@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 
 from nexus_accounts import admin as administracja_kont
-from nexus_home import dziennik_bezpieczenstwa
+from nexus_accounts import security_log as dziennik_bezpieczenstwa
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow

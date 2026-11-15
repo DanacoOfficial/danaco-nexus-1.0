@@ -175,7 +175,7 @@ class Settings(BaseSettings):
     # Wiadomości „plan wznowiony” i „nowe logowanie” wychodzą domyślnie; przełącznik
     # zostaje dla etapów testowych. Włączony zapisuje też odciski urządzeń kont (``poczta.nowe_logowanie``).
     poczta_wiadomosci_dodatkowe: bool = True
-    # Drugi składnik logowania (``nexus_home.dwuetapowe``). Klucz szyfrujący sekrety TOTP (32 bajty,
+    # Drugi składnik logowania (``nexus_accounts.two_factor``). Klucz szyfrujący sekrety TOTP (32 bajty,
     # base64url) tworzy ``nexus-home-cli mfa-klucz utworz``; bez pliku aplikacja uwierzytelniająca nie działa.
     mfa_klucz_plik: Path = Field(default_factory=_w_konfiguracji("secrets/mfa-klucz"))
     # Ważność kroku drugiego składnika po haśle i wyzwania klucza dostępu (minuty).

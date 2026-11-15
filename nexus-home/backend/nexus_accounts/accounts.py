@@ -24,15 +24,16 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_accounts import backchannel_logout as wylogowanie_zaplecza
+from nexus_accounts import security_log as dziennik_bezpieczenstwa
 from nexus_accounts import sso
 from nexus_accounts.api import auth
 from nexus_accounts.oidc.service import sprzataj as sprzataj_oidc
 from nexus_accounts.oidc.service import uniewaznij_konto, uniewaznij_sesje
 from nexus_accounts.oidc.service import usun_konto as usun_dane_oidc
-from nexus_home import account_events, dziennik_bezpieczenstwa, sync_usuwanie, zdarzenia_aplikacji
+from nexus_accounts.two_factor import services as dwuetapowe
+from nexus_home import account_events, sync_usuwanie, zdarzenia_aplikacji
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
-from nexus_home.dwuetapowe import uslugi as dwuetapowe
 from nexus_home.models.administracja import CzynnoscAdministratora
 from nexus_home.models.konta import (
     PortalEmailConfirmation,

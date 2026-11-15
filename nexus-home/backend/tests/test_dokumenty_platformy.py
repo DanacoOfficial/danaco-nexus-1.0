@@ -88,7 +88,7 @@ def _tekst(plik: Path) -> str:
 
 @pytest.mark.parametrize("plik", ["zaloz-konto.html", "konto/plany.html"])
 def test_zgody_na_stronach_maja_brzmienie_zapisywane_w_rejestrze(plik: str) -> None:
-    from nexus_home import zgody
+    from nexus_accounts import consents as zgody
 
     tresc = _tekst(STRONA / plik)
     if plik == "zaloz-konto.html":

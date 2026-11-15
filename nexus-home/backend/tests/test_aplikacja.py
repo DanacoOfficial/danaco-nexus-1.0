@@ -13,7 +13,8 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from sqlalchemy import inspect
 
-from nexus_home import cli, zgody
+from nexus_accounts import consents as zgody
+from nexus_home import cli
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database

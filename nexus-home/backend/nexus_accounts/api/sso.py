@@ -15,11 +15,13 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import RedirectResponse, Response
 
 from nexus_accounts import accounts as konta
+from nexus_accounts import consents as zgody
+from nexus_accounts import security_log as dziennik_bezpieczenstwa
 from nexus_accounts import sso
-from nexus_home import account_events, dziennik_bezpieczenstwa, zgody
+from nexus_accounts.two_factor import services as dwuetapowe
+from nexus_home import account_events
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.dwuetapowe import uslugi as dwuetapowe
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.sso import PowiazanieSso
 

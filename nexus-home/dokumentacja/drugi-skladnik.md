@@ -23,7 +23,7 @@
 | **Poza zakresem** | pozostałe trasy konta ([Konta i sesje](konta-i-sesje.md)), logowanie kontem zewnętrznym ([ADR-0005](adr/0005-logowanie-kontem-zewnetrznym.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [OIDC](oidc.md) · [Runbook](runbook.md) |
-| **Źródła normatywne** | `backend/nexus_home/dwuetapowe/`, `backend/nexus_home/api/dwuetapowe.py`, `backend/nexus_home/limity_prob.py`, `backend/nexus_home/captcha.py`, `backend/nexus_home/zdarzenia_logowania.py`, `backend/nexus_accounts/oidc/ponowne_logowanie.py`, `backend/nexus_home/models/logowanie_dwuetapowe.py`, `strona/komponenty/{logowanie-drugi-skladnik,logowanie-kluczem,panel-drugi-skladnik,panel-klucze-dostepu,captcha-turnstile}`, [ADR-0001](adr/0001-drugi-skladnik-i-klucze-dostepu.md) |
+| **Źródła normatywne** | `backend/nexus_accounts/two_factor/`, `backend/nexus_accounts/api/two_factor.py`, `backend/nexus_accounts/attempt_limits.py`, `backend/nexus_accounts/captcha.py`, `backend/nexus_accounts/login_events.py`, `backend/nexus_accounts/oidc/reauthentication.py`, `backend/nexus_home/models/logowanie_dwuetapowe.py`, `strona/komponenty/{logowanie-drugi-skladnik,logowanie-kluczem,panel-drugi-skladnik,panel-klucze-dostepu,captcha-turnstile}`, [ADR-0001](adr/0001-drugi-skladnik-i-klucze-dostepu.md) |
 | **Zasada nadrzędna** | Drugi składnik nigdy nie zostaje obniżony przez ponowienie, równoległe żądanie ani logowanie kontem zewnętrznym. |
 
 ## Spis treści
@@ -62,7 +62,7 @@ obejmuje te tabele); w SQLite testów tabele zakłada `Database.create_schema()`
 ## 2. Aplikacja uwierzytelniająca i kody zapasowe
 
 - TOTP według RFC 6238 (HMAC-SHA1, 6 cyfr, krok 30 s, okno ±1 krok), bez zewnętrznej biblioteki
-  (`dwuetapowe/totp.py`).
+  (`two_factor/totp.py`).
 - Włączenie: `POST /mfa/totp/start` (hasło) zwraca sekret i adres `otpauth://`; ochrona zaczyna działać
   po `POST /mfa/totp/potwierdz` z poprawnym kodem. Potwierdzenie zwraca dziesięć kodów zapasowych —
   tylko ten jeden raz.
@@ -77,8 +77,8 @@ obejmuje te tabele); w SQLite testów tabele zakłada `Database.create_schema()`
 
 ## 3. Klucze dostępu
 
-- WebAuthn bez zewnętrznej biblioteki: dekoder CBOR (`dwuetapowe/cbor.py`) i weryfikacja na
-  `cryptography` (`dwuetapowe/webauthn.py`). Algorytmy ES256 i RS256, atestacja `none`.
+- WebAuthn bez zewnętrznej biblioteki: dekoder CBOR (`two_factor/cbor.py`) i weryfikacja na
+  `cryptography` (`two_factor/webauthn.py`). Algorytmy ES256 i RS256, atestacja `none`.
 - Wymagana weryfikacja użytkownika (flaga UV): klucz bez PIN-u, odcisku palca albo twarzy zostaje
   odrzucony, bo dopiero z UV jest drugim składnikiem. Poświadczenie jest wykrywalne
   (`residentKey: required`).
@@ -140,7 +140,7 @@ Wszystkie trasy leżą pod `/api/konto`. „Sesja” oznacza ważne ciasteczko, 
 | `max_age` | sesja starsza niż `max_age` sekund wymusza nowe logowanie jak `prompt=login`; wartość niecałkowita daje `invalid_request` |
 | `acr_values` | poziom `https://refeds.org/profile/mfa` wymusza ponowne logowanie, gdy konto ma drugi składnik, a sesja go nie ma; konto bez drugiego składnika dostaje token z faktycznym `acr` |
 
-Znacznik `wymus_od` (`oidc/ponowne_logowanie.py`) to chwila żądania podpisana kluczem wystawcy (HMAC);
+Znacznik `wymus_od` (`oidc/reauthentication.py`) to chwila żądania podpisana kluczem wystawcy (HMAC);
 sesja założona od tej chwili spełnia wymóg, co kończy pętlę authorize → logowanie → authorize. Znacznik
 jest ważny 30 minut, a podrobiony jest ignorowany. Strona `/zaloguj` nie przekierowuje zalogowanego
 użytkownika, gdy adres powrotu zawiera `wymus_od`.

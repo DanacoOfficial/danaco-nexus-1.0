@@ -22,7 +22,9 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from sqlalchemy import delete
 
 from nexus_accounts import accounts as konta
+from nexus_accounts import security_log as dziennik_bezpieczenstwa
 from nexus_accounts.api.auth import client_ip, grupa_adresu, token_hash
+from nexus_accounts.attempt_limits import z_zadania
 from nexus_accounts.oidc import reauthentication as ponowne_logowanie
 from nexus_accounts.oidc import service as serwis
 from nexus_accounts.oidc.claims import roszczenia_konta
@@ -49,11 +51,10 @@ from nexus_accounts.oidc.tokens import (
     wystawca,
     zweryfikuj,
 )
-from nexus_home import app_keys, dziennik_bezpieczenstwa
+from nexus_accounts.two_factor import services as dwuetapowe
+from nexus_home import app_keys
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.dwuetapowe import uslugi as dwuetapowe
-from nexus_home.limity_prob import z_zadania
 from nexus_home.models.konta import PortalSession
 
 router = APIRouter(tags=["oidc"], include_in_schema=False)

@@ -3,7 +3,7 @@
 ## Cel
 Sekcja „Klucze dostępu” panelu konta Nexus Home: lista kluczy WebAuthn (nazwa, rodzaj, daty), dodanie klucza (hasło i
 potwierdzenie na urządzeniu) oraz usunięcie klucza (hasło). Dane: `/api/konto/klucze-dostepu…`
-(`nexus_home/api/dwuetapowe.py`).
+(`nexus_accounts/api/two_factor.py`).
 
 ## Kto korzysta
 `js/panel.js` montuje komponent w kontenerze `[data-komponent="panel-klucze-dostepu"]` strony `konto.html` po wczytaniu konta.

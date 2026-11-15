@@ -23,6 +23,7 @@ from nexus_accounts import admin as administracja_kont
 from nexus_accounts import backchannel_logout as wylogowanie_zaplecza
 from nexus_accounts.oidc.clients import APLIKACJE
 from nexus_accounts.oidc.keys import RETENCJA, magazyn
+from nexus_accounts.two_factor import secret as sekret
 from nexus_home import (
     konta_startowe,
     lejek,
@@ -35,7 +36,6 @@ from nexus_home import (
 from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
-from nexus_home.dwuetapowe import sekret
 from nexus_home.platnosci import marza
 from nexus_home.platnosci.alarm_przydzialu import platnosci_bez_przydzialu
 from nexus_home.platnosci.ceny_stripe import cofnij_na_ceny_netto, przenies_na_ceny_brutto
