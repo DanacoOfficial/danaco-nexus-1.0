@@ -1,0 +1,47 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+# Pakiet nexus_accounts
+
+## Cel
+
+Program kont Nexus Home (plan wykonawczy Danaco Nexus 1.0, P1 krok 4; decyzje D4 i D5): konta klientów, logowanie, sesje, drugi składnik, dostawca OpenID Connect, logowanie SSO i SAML. Docelowo działa jako osobna usługa na koncie systemowym `danaco-nexus-auth` (UID 1070) z własną bazą `nexus_accounts`; Nexus Home zostaje programem planów, płatności i strony.
+
+Pakiet nie importuje planów ani płatności (`nexus_home.platnosci`, `lejek`, `plany_reczne`, `przeniesienie_planow`, `zachowanie_danych`, `rodzina_firma`, `dostep`). Płatności rejestrują obsługę zdarzeń konta w `nexus_home.account_events`, gdy działają w tym samym procesie; plany i płatności czytają konta przez `nexus_home.account_directory`.
+
+## Kto korzysta
+
+- usługa programu kont: `uvicorn --factory nexus_accounts.app:create_app` (szablony jednostek `danaco-nexus-accounts*.service` — P1 krok 5),
+- polecenie `nexus-accounts-cli` (`cli.py`): `konto pokaz|blokuj|odblokuj|mfa-wylacz <adres> [--powod …]`, `schemat --stan`; kody wyjścia 0 (powodzenie), 1 (odmowa czynności albo nieaktualny schemat), 2 (błąd użycia),
+- aplikacja Nexus Home `nexus_home.api.app` (włącza trasy kont do czasu uruchomienia osobnej usługi),
+- testy `backend/tests/test_nexus_accounts.py` i `backend/tests/test_account_boundary.py`.
+
+## Stan przeniesienia (porcje kroku 4)
+
+| Porcja | Zakres | Stan |
+|---|---|---|
+| a | moduły kont i sesji, punkt wejścia ASGI i CLI | w pakiecie |
+| b | OIDC, SSO, SAML | trasy włączone w `app.py` z `nexus_home.api.{oidc,sso,saml}`; moduły w `nexus_home` |
+| c | drugi składnik, zgody, dziennik bezpieczeństwa, limity prób, captcha | w `nexus_home` |
+| d | eksport danych, zdarzenia konta dla aplikacji, poczta systemowa kont | w `nexus_home` |
+| e | własna baza `nexus_accounts`, rewizja początkowa Alembic, przeniesienie danych | wspólna baza `nexus_home`; `schemat --stan` czyta rewizję Nexus Home |
+
+Do porcji e pakiet korzysta z `nexus_home.config`, `nexus_home.db`, `nexus_home.models` i `nexus_home.migrations` (wspólna konfiguracja `NEXUS_HOME_*` i baza).
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `__init__.py` | znacznik pakietu | zespół (git) | tak |
+| `accounts.py` | rejestracja, logowanie, sesje, profil, hasło, odzyskiwanie i usunięcie konta (dawniej `nexus_home/konta.py`) | zespół (git) | tak |
+| `admin.py` | czynności administratora na kontach: pokaz, blokada, odblokowanie, zdjęcie drugiego składnika (dawniej `nexus_home/administracja_kont.py`) | zespół (git) | tak |
+| `app.py` | aplikacja FastAPI programu kont: trasy kont, sesji, drugiego składnika, OIDC, SSO, SAML; pętle poczty systemowej, usunięć Sync, wylogowania zaplecza i zdarzeń konta | zespół (git) | tak |
+| `browser_sessions.py` | lista i zakończenie sesji konta w przeglądarkach (dawniej `nexus_home/sesje_przegladarki.py`) | zespół (git) | tak |
+| `cli.py` | polecenie `nexus-accounts-cli` | zespół (git) | tak |
+| `api/__init__.py` | znacznik pakietu tras | zespół (git) | tak |
+| `api/account.py` | `/api/konto/*`: rejestracja, dostępność adresu, logowanie, profil, hasło, adres, usunięcie, eksport, kontakt (dawniej `nexus_home/api/konto.py`) | zespół (git) | tak |
+| `api/auth.py` | Argon2, skróty tokenów, adres IP klienta, ochrona przed żądaniami z obcych witryn, limity prób (dawniej `nexus_home/api/auth.py`) | zespół (git) | tak |
+| `api/sessions.py` | lista i zakończenie sesji, dziennik bezpieczeństwa (dawniej `nexus_home/api/sesje.py`) | zespół (git) | tak |
+
+## Sprzątanie
+
+Zmiany wyłącznie commitem w repozytorium `nexus-home`. Zbędny plik usuwa się poleceniem `git rm` razem z wpisem w tym wykazie; katalogi `__pycache__` ignoruje `.gitignore`.

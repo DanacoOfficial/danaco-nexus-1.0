@@ -22,10 +22,10 @@ from sqlalchemy import func, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from nexus_accounts.api.auth import hasher
 from nexus_home import cli
 from nexus_home import migrations as migracje
 from nexus_home.api.app import create_app
-from nexus_home.api.auth import hasher
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database, utcnow
 from nexus_home.models.konta import PortalSession, PortalUser

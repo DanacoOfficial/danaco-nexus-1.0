@@ -21,8 +21,9 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from sqlalchemy import delete
 
-from nexus_home import dostep, dziennik_bezpieczenstwa, konta
-from nexus_home.api.auth import client_ip, grupa_adresu, token_hash
+from nexus_accounts import accounts as konta
+from nexus_accounts.api.auth import client_ip, grupa_adresu, token_hash
+from nexus_home import app_keys, dziennik_bezpieczenstwa
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.dwuetapowe import uslugi as dwuetapowe
@@ -319,7 +320,7 @@ async def token(request: Request) -> Response:
     adres_ip = grupa_adresu(client_ip(request))
     # Serwer aplikacji (witryna Nexusa) odświeża tokeny wszystkich swoich sesji z jednego adresu:
     # licznik po adresie zablokowałby wszystkich jego użytkowników naraz, więc z kluczem aplikacji go nie ma.
-    if dostep.aplikacja_zadania(_ustawienia(request), request) is not None:
+    if app_keys.aplikacja_zadania(_ustawienia(request), request) is not None:
         return await _wymiana(request)
     if await limit.zablokowany(adres_ip):
         odpowiedz = _blad("temporarily_unavailable", "Zbyt wiele nieudanych prób. Spróbuj za 15 minut.", 429)

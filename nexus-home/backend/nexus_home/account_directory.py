@@ -16,7 +16,8 @@ from typing import Any
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import konta, zdarzenia_aplikacji
+from nexus_accounts import accounts as konta
+from nexus_home import zdarzenia_aplikacji
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.zdarzenia_aplikacji import TYP_DANE_PONAD_PLAN

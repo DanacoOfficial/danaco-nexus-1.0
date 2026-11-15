@@ -6,8 +6,10 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
-from nexus_home import dziennik_bezpieczenstwa, konta, sesje_przegladarki
-from nexus_home.api.auth import token_hash
+from nexus_accounts import accounts as konta
+from nexus_accounts import browser_sessions as sesje_przegladarki
+from nexus_accounts.api.auth import token_hash
+from nexus_home import dziennik_bezpieczenstwa
 from nexus_home.config import Settings
 from nexus_home.models.konta import PortalUser
 

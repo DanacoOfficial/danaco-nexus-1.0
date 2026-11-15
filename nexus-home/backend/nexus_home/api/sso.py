@@ -14,7 +14,8 @@ from urllib.parse import urlencode
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import RedirectResponse, Response
 
-from nexus_home import account_events, dziennik_bezpieczenstwa, konta, sso, zgody
+from nexus_accounts import accounts as konta
+from nexus_home import account_events, dziennik_bezpieczenstwa, sso, zgody
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.dwuetapowe import uslugi as dwuetapowe

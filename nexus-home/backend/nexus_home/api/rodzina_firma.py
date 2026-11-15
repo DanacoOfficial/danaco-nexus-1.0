@@ -14,9 +14,10 @@ from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from nexus_home import konta, rodzina_firma
-from nexus_home.api.auth import client_ip, grupa_adresu
-from nexus_home.api.konto import _limit, _sprawdz_limit
+from nexus_accounts import accounts as konta
+from nexus_accounts.api.account import _limit, _sprawdz_limit
+from nexus_accounts.api.auth import client_ip, grupa_adresu
+from nexus_home import rodzina_firma
 from nexus_home.models.konta import PortalUser
 
 router = APIRouter(prefix="/api/konto", tags=["rodzina-firma"])

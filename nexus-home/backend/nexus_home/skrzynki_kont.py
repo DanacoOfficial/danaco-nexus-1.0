@@ -30,10 +30,11 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import konta, zdarzenia_aplikacji
+from nexus_accounts import accounts as konta
+from nexus_accounts.accounts import BladKonta
+from nexus_home import zdarzenia_aplikacji
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.konta import BladKonta
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.rezerwacje_nazw import RezerwacjaNazwy
 

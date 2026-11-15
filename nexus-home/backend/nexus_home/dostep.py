@@ -7,27 +7,30 @@ i identyfikatorem konta. Decyzja jest jedna i wynika z konta oraz jego planu.
 
 from __future__ import annotations
 
-import hashlib
-import hmac
 import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from fastapi import Request
 from sqlalchemy import select
 
-from nexus_home.config import Settings
+from nexus_home.app_keys import PREFIKS_KLUCZA, aplikacja_klucza, aplikacja_zadania, skrot_klucza
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
 from nexus_home.models.zgody import PortalZgoda
 from nexus_home.oidc.klienci import APLIKACJE
 from nexus_home.platnosci.uprawnienia import Limity, limity_uzytkownika
 
-PREFIKS_KLUCZA = "nxa_"
 POWOD_KONTO_NIEZNANE = "konto_nieznane"
 POWOD_KONTO_NIEAKTYWNE = "konto_nieaktywne"
 #: Plany z usługą asystenta Nexus; Nexus One i Nexus Mail są w każdym planie (umowa planów z 07.10.2026).
 PLANY_UPRAWNIAJACE = frozenset({"premium", "professional", "ultra", "bez_limitu"})
+
+__all__ = [
+    "PREFIKS_KLUCZA",
+    "aplikacja_klucza",
+    "aplikacja_zadania",
+    "skrot_klucza",
+]
 
 
 @dataclass(frozen=True)
@@ -54,27 +57,6 @@ def usluga_z_limitow(limity: Limity) -> UslugaNexus:
         uslugi=limity.uslugi,
         krotnosc_agenta=limity.krotnosc_agenta,
     )
-
-
-def skrot_klucza(klucz: str) -> str:
-    return hashlib.sha256(klucz.encode("utf-8")).hexdigest()
-
-
-def aplikacja_klucza(settings: Settings, klucz: str) -> str | None:
-    """Aplikacja, której przypisano klucz; porównanie w stałym czasie, bez wcześniejszego wyjścia."""
-    skrot = skrot_klucza(klucz)
-    aplikacja: str | None = None
-    for nazwa, oczekiwany in settings.klucze_aplikacji.items():
-        if hmac.compare_digest(skrot, oczekiwany):
-            aplikacja = nazwa
-    return aplikacja
-
-
-def aplikacja_zadania(settings: Settings, request: Request) -> str | None:  # quality-check: no-mutation — typ
-    """Aplikacja wskazana kluczem z ``Authorization: Bearer nxa_…``; ``None`` bez ważnego klucza."""
-    naglowek = request.headers.get("authorization", "")
-    klucz = naglowek[7:].strip() if naglowek.lower().startswith("bearer ") else ""
-    return aplikacja_klucza(settings, klucz) if klucz.startswith(PREFIKS_KLUCZA) else None
 
 
 async def znajdz_po_adresie(database: Database, adres: str) -> PortalUser | None:

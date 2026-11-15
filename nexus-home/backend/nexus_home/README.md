@@ -3,7 +3,7 @@
 
 ## Cel
 
-Kod usługi Nexus Home: konta i logowanie, dostawca OpenID Connect dla aplikacji platformy, plany i płatności Stripe, kredyty, poczta systemowa kont oraz zdarzenia konta wysyłane do aplikacji. Moduły w tym katalogu to logika dziedziny; trasy HTTP leżą w `api/`, tabele w `models/`.
+Kod usługi Nexus Home: konta i logowanie, dostawca OpenID Connect dla aplikacji platformy, plany i płatności Stripe, kredyty, poczta systemowa kont oraz zdarzenia konta wysyłane do aplikacji. Moduły w tym katalogu to logika dziedziny; trasy HTTP leżą w `api/`, tabele w `models/`. Program kont przenosi się do pakietu `backend/nexus_accounts` porcjami (plan wykonawczy, P1 krok 4): moduły kont i sesji (`accounts.py`, `browser_sessions.py`, `admin.py`, `api/account.py`, `api/sessions.py`, `api/auth.py`) są już tam; aplikacja `api.app` Nexus Home nadal włącza ich trasy, dopóki program kont nie działa jako osobna usługa.
 
 ## Kto korzysta
 
@@ -23,8 +23,8 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `poczta/` | wiadomości systemowe kont: kolejka, szablony, wysyłka SMTP | zespół (git) | tak |
 | `account_directory.py` | interfejs kont dla planów i płatności: dane konta (identyfikator, adres, nazwa, dane nabywcy), wiadomość do konta, zdarzenia dla aplikacji; plany i płatności nie importują modułów kont | zespół (git) | tak |
 | `account_events.py` | interfejs zdarzeń konta: obsługi rejestrowane przez płatności (usunięcie, aktywacja, rejestracja, eksport, profil, podsumowanie administratora, plany startowe, organizacja konta) | zespół (git) | tak |
+| `app_keys.py` | klucze serwerów aplikacji (`nxa_…`): rozpoznanie aplikacji po kluczu; wspólne dla programu kont i Nexus Home | zespół (git) | tak |
 | `admin_actions.py` | wspólne elementy czynności administratora: wykonawca, wpis w `administracja_czynnosci`, błąd czynności | zespół (git) | tak |
-| `administracja_kont.py` | czynności administratora na kontach: pokaz, blokada, odblokowanie, zdjęcie drugiego składnika | zespół (git) | tak |
 | `aplikacje.py` | usługi dla serwerów aplikacji (klucz aplikacji): rozliczenie konta, kredyty, wiadomość o wyczerpanym dostępie | zespół (git) | tak |
 | `aplikacje_konta.py` | wykaz aplikacji platformy i ich stan w panelu konta | zespół (git) | tak |
 | `captcha.py` | kontrola Cloudflare Turnstile przy zakładaniu konta | zespół (git) | tak |
@@ -36,7 +36,6 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `dostep.py` | odpowiedź na pytanie aplikacji, kto to jest i czy ma dostęp | zespół (git) | tak |
 | `dziennik_bezpieczenstwa.py` | zapis i odczyt dziennika bezpieczeństwa konta (180 dni) | zespół (git) | tak |
 | `eksport_danych.py` | eksport danych konta w JSON (RODO art. 20) | zespół (git) | tak |
-| `konta.py` | rejestracja, logowanie, sesje, profil, hasło, odzyskiwanie i usunięcie konta | zespół (git) | tak |
 | `konta_startowe.py` | konta startowe wydania z listy etapu (`nexus-home-cli konta-startowe`) | zespół (git) | tak |
 | `limity_prob.py` | trwałe limity nieudanych prób logowania, odzyskiwania hasła i kodów | zespół (git) | tak |
 | `logging_setup.py` | dziennik zdarzeń: konsola i plik z rotacją, bez pełnych adresów e-mail | zespół (git) | tak |
@@ -46,7 +45,6 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `przeniesienie_planow.py` | przejście bazy na plany z 07.10.2026 | zespół (git) | tak |
 | `rodzina_firma.py` | wywołania Nexusa (rodziny, organizacje) i serwera Sync w imieniu zalogowanego konta | zespół (git) | tak |
 | `saml.py` | konfiguracja dostawcy tożsamości SAML organizacji i metadane usługodawcy | zespół (git) | tak |
-| `sesje_przegladarki.py` | lista i zakończenie sesji konta w przeglądarkach | zespół (git) | tak |
 | `skrzynki_kont.py` | adres konta jako skrzynka Nexus Mail: nazwa, dostępność, rezerwacja, założenie konta ze skrzynką | zespół (git) | tak |
 | `sso.py` | logowanie kontem Google lub Microsoft (OpenID Connect z PKCE) | zespół (git) | tak |
 | `sync_usuwanie.py` | kolejka usunięć danych kont w serwerze Sync Nexus One | zespół (git) | tak |

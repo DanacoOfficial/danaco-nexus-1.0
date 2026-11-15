@@ -21,11 +21,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select, update
 
+from nexus_accounts.accounts import utworz_konto
+from nexus_accounts.api.auth import hasher
 from nexus_home.api.app import create_app
-from nexus_home.api.auth import hasher
 from nexus_home.config import Settings
 from nexus_home.db import Database
-from nexus_home.konta import utworz_konto
 from nexus_home.models.konta import PortalUser
 from nexus_home.platnosci import kredyty, synchronizacja_nabywcy
 from nexus_home.platnosci.klient import CZAS_ODPOWIEDZI, BladStripe, KlientHttpStripe, koduj_formularz
