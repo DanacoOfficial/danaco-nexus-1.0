@@ -26,8 +26,8 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from nexus_home import account_directory
 from nexus_home.db import Database, utcnow
-from nexus_home.models.konta import PortalUser
 from nexus_home.models.lejek import ZdarzenieLejka
 from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus_home.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
@@ -145,13 +145,8 @@ async def zestawienie(
             )
         ).all()
         dane_od = await session.scalar(select(func.min(ZdarzenieLejka.czas)))
-        konta = int(await session.scalar(select(func.count()).select_from(PortalUser)) or 0)
-        aktywowane = int(
-            await session.scalar(
-                select(func.count()).select_from(PortalUser).where(PortalUser.aktywowane_at.is_not(None))
-            )
-            or 0
-        )
+        konta = await account_directory.liczba_kont(session)
+        aktywowane = await account_directory.liczba_kont(session, tylko_aktywowane=True)
         subskrypcje = (
             await session.execute(
                 select(Subskrypcja.plan_kod, Subskrypcja.status, Subskrypcja.anuluj_na_koniec).where(

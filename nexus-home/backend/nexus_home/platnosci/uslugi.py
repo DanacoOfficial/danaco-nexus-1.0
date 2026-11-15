@@ -16,9 +16,8 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from nexus_home import lejek
+from nexus_home import account_directory, lejek
 from nexus_home.db import Database, utcnow
-from nexus_home.models.konta import PortalUser
 from nexus_home.platnosci.klient import CZAS_ODPOWIEDZI, BladStripe, KlientStripe
 from nexus_home.platnosci.konfiguracja import OKRESY, AdresyPowrotu, UstawieniaPlatnosci
 from nexus_home.platnosci.model import (
@@ -185,7 +184,7 @@ async def dane_nabywcy(database: Database, uzytkownik: str) -> DaneNabywcy | Non
     except ValueError:
         return None
     async with database.session() as session:
-        rekord = await session.get(PortalUser, konto)
+        rekord = await account_directory.konto(session, konto)
     if rekord is None:
         return None
     adres = (

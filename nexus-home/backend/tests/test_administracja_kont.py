@@ -12,7 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from nexus_home import administracja_kont, cli
+from nexus_home import administracja_kont, cli, plany_reczne
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database
@@ -135,7 +135,7 @@ def test_nieznane_konto_to_blad_administratora(settings: Settings, konto: dict[s
 
 def test_plan_bez_limitu_nadany_raz_i_cofniety(settings: Settings, konto: dict[str, Any]) -> None:
     for _ in range(2):
-        opis = uruchom(settings, lambda db: administracja_kont.nadaj_plan(db, ADRES, cofnij=False))
+        opis = uruchom(settings, lambda db: plany_reczne.nadaj_plan(db, ADRES, cofnij=False))
         assert "bez_limitu" in opis
 
     async def stan(database: Database) -> tuple[str, int]:
@@ -145,10 +145,10 @@ def test_plan_bez_limitu_nadany_raz_i_cofniety(settings: Settings, konto: dict[s
     plan, saldo = uruchom(settings, stan)
     assert plan == "bez_limitu" and saldo == 1_000_000, "drugie nadanie nie dopisuje kredytów"
 
-    uruchom(settings, lambda db: administracja_kont.nadaj_plan(db, ADRES, cofnij=True))
+    uruchom(settings, lambda db: plany_reczne.nadaj_plan(db, ADRES, cofnij=True))
     assert uruchom(settings, stan)[0] == "free"
     with pytest.raises(administracja_kont.BladAdministracji, match="nie ma planu"):
-        uruchom(settings, lambda db: administracja_kont.nadaj_plan(db, ADRES, cofnij=True))
+        uruchom(settings, lambda db: plany_reczne.nadaj_plan(db, ADRES, cofnij=True))
 
 
 def test_plan_nie_nadpisuje_subskrypcji_stripe(settings: Settings, konto: dict[str, Any]) -> None:
@@ -165,7 +165,7 @@ def test_plan_nie_nadpisuje_subskrypcji_stripe(settings: Settings, konto: dict[s
 
     uruchom(settings, dodaj)
     with pytest.raises(administracja_kont.BladAdministracji, match="subskrypcję Stripe"):
-        uruchom(settings, lambda db: administracja_kont.nadaj_plan(db, ADRES, cofnij=False))
+        uruchom(settings, lambda db: plany_reczne.nadaj_plan(db, ADRES, cofnij=False))
 
 
 def test_pokaz_podaje_stan_konta_bez_hasla(settings: Settings, konto: dict[str, Any]) -> None:

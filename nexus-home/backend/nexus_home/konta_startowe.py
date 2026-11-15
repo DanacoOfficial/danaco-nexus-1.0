@@ -21,15 +21,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import httpx
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import administracja_kont, dziennik_bezpieczenstwa, konta, skrzynki_kont
+from nexus_home import account_events, dziennik_bezpieczenstwa, konta, skrzynki_kont
+from nexus_home.admin_actions import BladAdministracji
 from nexus_home.config import Settings
 from nexus_home.db import Database
 from nexus_home.models.konta import PortalUser
-from nexus_home.platnosci.model import Subskrypcja
-from nexus_home.platnosci.plany import PLANY_RECZNE
 
 ZRODLO = "konta-startowe"
 
@@ -72,8 +70,9 @@ def wczytaj(plik: Path, settings: Settings) -> list[PozycjaKonta]:
         powod = skrzynki_kont.powod_formatu(nazwa)
         if powod is not None:
             raise BladPlikuKont(f"Pozycja {numer}: {skrzynki_kont.KOMUNIKATY[powod]}")
-        if plan not in PLANY_RECZNE:
-            raise BladPlikuKont(f"Pozycja {numer}: plan musi być jednym z: {', '.join(PLANY_RECZNE)}.")
+        plany = account_events.plany_startowe()
+        if plan not in plany:
+            raise BladPlikuKont(f"Pozycja {numer}: plan musi być jednym z: {', '.join(plany)}.")
         if any(istniejaca.adres == adres for istniejaca in wynik):
             raise BladPlikuKont(f"Pozycja {numer}: adres {adres} występuje drugi raz.")
         wynik.append(PozycjaKonta(adres, plan, str(pozycja.get("imie", "")).strip()[:120]))
@@ -105,12 +104,6 @@ def zapisz_haslo_tymczasowo(sciezka: Path, haslo: str) -> Path:
     return tymczasowa
 
 
-async def _plan_konta(database: Database, konto: PortalUser) -> str:
-    async with database.session() as session:
-        rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(konto.id)))
-    return str(rekord.plan_kod) if rekord is not None else ""
-
-
 async def zaloz(
     database: Database,
     settings: Settings,
@@ -121,9 +114,9 @@ async def zaloz(
     async with database.session() as session:
         istniejace = await konta.znajdz_konto(session, pozycja.adres)
     if istniejace is not None:
-        if await _plan_konta(database, istniejace) == pozycja.plan:
+        if await account_events.plan_startowy(database, istniejace.id) == pozycja.plan:
             return f"{pozycja.adres}: konto już jest, plan {pozycja.plan} ustawiony; hasło bez zmian.", False
-        opis = await administracja_kont.nadaj_plan(database, pozycja.adres, cofnij=False, plan=pozycja.plan)
+        opis = await account_events.nadaj_plan_startowy(database, istniejace.id, pozycja.plan)
         return f"{pozycja.adres}: konto już jest, hasło bez zmian. {opis}", False
 
     haslo = losowe_haslo()
@@ -139,7 +132,7 @@ async def zaloz(
         )
 
     try:
-        await skrzynki_kont.zaloz_konto_ze_skrzynka(
+        utworzone = await skrzynki_kont.zaloz_konto_ze_skrzynka(
             database,
             settings,
             adres=pozycja.adres,
@@ -153,7 +146,7 @@ async def zaloz(
         tymczasowa.unlink(missing_ok=True)
         raise
     os.replace(tymczasowa, sciezka)
-    opis = await administracja_kont.nadaj_plan(database, pozycja.adres, cofnij=False, plan=pozycja.plan)
+    opis = await account_events.nadaj_plan_startowy(database, utworzone.id, pozycja.plan)
     return (
         f"{pozycja.adres}: konto i skrzynka założone, {opis} "
         f"Hasło początkowe (do zmiany przy pierwszym logowaniu) zapisano w pliku {sciezka}.",
@@ -176,7 +169,8 @@ async def zaloz_wszystkie(
         except (
             konta.BladKonta,
             skrzynki_kont.PocztaNiedostepna,
-            administracja_kont.BladAdministracji,
+            BladAdministracji,
+            account_events.BladPlanu,
         ) as blad:
             wiersze.append(f"{pozycja.adres}: BŁĄD — {blad}")
             bledy += 1

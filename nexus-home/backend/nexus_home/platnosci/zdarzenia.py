@@ -29,8 +29,8 @@ from typing import Any
 from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
+from nexus_home import account_directory
 from nexus_home.db import Database, utcnow
-from nexus_home.models.konta import PortalUser
 from nexus_home.platnosci import kredyty, powiadomienia
 from nexus_home.platnosci.konfiguracja import UstawieniaPlatnosci
 from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja, ZdarzenieStripe
@@ -179,7 +179,7 @@ async def _wlasciciel_konta(database: Database, uzytkownik: str) -> uuid.UUID | 
     # Sama postać identyfikatora nie wystarcza: inne produkty na wspólnym koncie Stripe
     # też zapisują w ``client_reference_id`` identyfikatory UUID. Konto musi istnieć.
     async with database.session() as session:
-        istnieje = await session.get(PortalUser, konto)
+        istnieje = await account_directory.konto(session, konto)
     return konto if istnieje is not None else None
 
 

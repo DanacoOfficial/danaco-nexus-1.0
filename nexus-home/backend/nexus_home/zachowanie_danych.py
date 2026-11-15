@@ -5,7 +5,8 @@ płatności albo okres rezygnacji minął), konto przechodzi na plan bezpłatny,
 ``zachowanie_danych_dni`` (domyślnie 30) od chwili, w której to zauważył (``Subskrypcja.wygasla_at``).
 Do końca tego okresu użytkownik może opłacić plan: webhook Stripe przywraca status ``aktywna``, a kolejny
 przegląd zeruje odliczanie. Po okresie Home zgłasza Nexusowi, Sync i Mail zdarzenie
-``dane_ponad_plan_do_usuniecia`` (``zdarzenia_aplikacji``) i oznacza subskrypcję (``dane_usuniete_at``).
+``dane_ponad_plan_do_usuniecia`` (``account_directory.zglos_aplikacjom``) i oznacza subskrypcję
+(``dane_usuniete_at``).
 Konto nie jest usuwane, skrzynka i poczta zostają (plan bezpłatny obejmuje pocztę bez limitów), a aplikacje
 usuwają dane funkcji płatnych: chmurę ponad przydział planu bezpłatnego, historię asystenta i dane
 wymagające planu.
@@ -24,11 +25,9 @@ from datetime import datetime, timedelta
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 
-from nexus_home import plany_reczne, zdarzenia_aplikacji
+from nexus_home import account_directory, plany_reczne
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.models.konta import PortalUser
-from nexus_home.models.zdarzenia_aplikacji import TYP_DANE_PONAD_PLAN
 from nexus_home.platnosci.model import STATUS_ANULOWANA, STATUS_BRAK, STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus_home.platnosci.plany import PLAN_DOMYSLNY, PLANY_RECZNE
 from nexus_home.platnosci.uprawnienia import limity_planu
@@ -84,7 +83,7 @@ async def przejrzyj(settings: Settings, database: Database, teraz: datetime | No
                 konto = uuid.UUID(rekord.uzytkownik)
             except ValueError:
                 continue
-            if await session.get(PortalUser, konto) is None:
+            if await account_directory.konto(session, konto) is None:
                 continue
             if rekord.wygasla_at is None:
                 rekord.wygasla_at = teraz
@@ -98,9 +97,9 @@ async def przejrzyj(settings: Settings, database: Database, teraz: datetime | No
                 # Punkt zapisu: przegląd działa w każdym procesie usługi, więc ten sam wpis może powstać
                 # równolegle; unikalny klucz zdarzenia wygrywa jeden proces, drugi pomija konto.
                 async with session.begin_nested():
-                    await zdarzenia_aplikacji.zglos_wszystkim(
+                    await account_directory.zglos_aplikacjom(
                         session,
-                        TYP_DANE_PONAD_PLAN,
+                        account_directory.TYP_DANE_PONAD_PLAN,
                         konto,
                         {
                             "plan_docelowy": PLAN_DOMYSLNY,

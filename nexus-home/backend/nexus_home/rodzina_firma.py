@@ -15,6 +15,7 @@ from typing import Any
 
 import httpx
 
+from nexus_home import account_events
 from nexus_home.config import Settings
 
 NAGLOWEK_NEXUSA = "X-Nexus-Home-Sekret"
@@ -133,6 +134,25 @@ async def nexus(
         params=params,
         transport=transport,
     )
+
+
+@account_events.ustaw_organizacje_konta
+async def organizacja_konta(
+    settings: Settings,
+    sub: uuid.UUID,
+    email: str,
+    nazwa: str,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> dict[str, Any] | None:
+    """Organizacja konta w Nexusie (do SAML organizacji) albo ``None``, gdy konto do żadnej nie należy."""
+    try:
+        odpowiedz = await nexus(
+            settings, "GET", sub, "/organizacja", params={"email": email, "nazwa": nazwa}, transport=transport
+        )
+    except BladUslugi as blad:
+        raise account_events.UslugaNiedostepna(blad.komunikat) from blad
+    organizacja = odpowiedz.tresc.get("organizacja") if isinstance(odpowiedz.tresc, dict) else None
+    return organizacja if odpowiedz.status == 200 and isinstance(organizacja, dict) else None
 
 
 async def katalog_zasad(settings: Settings, transport: httpx.AsyncBaseTransport | None = None) -> Odpowiedz:

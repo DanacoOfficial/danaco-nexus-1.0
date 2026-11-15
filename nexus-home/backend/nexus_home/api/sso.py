@@ -14,7 +14,7 @@ from urllib.parse import urlencode
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import RedirectResponse, Response
 
-from nexus_home import dziennik_bezpieczenstwa, konta, lejek, sso, zgody
+from nexus_home import account_events, dziennik_bezpieczenstwa, konta, sso, zgody
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.dwuetapowe import uslugi as dwuetapowe
@@ -239,7 +239,7 @@ async def _zakoncz_logowanie(request: Request, przebieg: Any, tozsamosc: sso.Toz
                 return "konto_istnieje"
             user.email_confirmed_at = utcnow()
             await zgody.zapisz_zgody_rejestracji(session, user.id)
-            lejek.zapisz(session, lejek.REJESTRACJA)
+            account_events.konto_zarejestrowane(session)
             session.add(
                 PowiazanieSso(
                     user_id=user.id,
