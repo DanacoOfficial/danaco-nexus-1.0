@@ -9,29 +9,31 @@
 (danaco-nexus-naglowki) {
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
-		import danaco-nexus-naglowki-bezpieczenstwa
 		-Server
 	}
+	import danaco-nexus-naglowki-bezpieczenstwa
 }
 
 # Hosty, które nigdy nie trafiają do wyszukiwarek (aplikacja, API, chmura).
 (danaco-nexus-bez-indeksu) {
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
-		import danaco-nexus-naglowki-bezpieczenstwa
 		X-Robots-Tag "noindex, nofollow"
 		-Server
 	}
+	import danaco-nexus-naglowki-bezpieczenstwa
 }
 
-# Nagłówki bezpieczeństwa wspólne dla wszystkich witryn (wiersze wewnątrz bloku header). Przedrostek „?”
-# ustawia wartość tylko wtedy, gdy odpowiedź zaplecza jej nie podała (Nextcloud, Home zostają przy swoich). Bez
-# kamery i mikrofonu w polityce uprawnień — aplikacja Nexus nagrywa głos z przeglądarki. X-Frame-Options
-# i Content-Security-Policy dokładają osobno witryny, które nie mają być osadzane (danaco-nexus-bez-ramek).
+# Nagłówki bezpieczeństwa wspólne dla wszystkich witryn. Przedrostek „?” ustawia wartość tylko wtedy, gdy
+# odpowiedź zaplecza jej nie podała (Nextcloud, Home zostają przy swoich). Każdy nagłówek ma własną dyrektywę
+# header: pola „?” jednej dyrektywy dzielą warunek „wszystkie nieobecne”, więc strona statyczna z własnymi
+# X-Content-Type-Options i Referrer-Policy traciła Permissions-Policy. Bez kamery i mikrofonu w polityce
+# uprawnień — aplikacja Nexus nagrywa głos z przeglądarki. X-Frame-Options i Content-Security-Policy dokładają
+# osobno witryny, które nie mają być osadzane (danaco-nexus-bez-ramek).
 (danaco-nexus-naglowki-bezpieczenstwa) {
-	?X-Content-Type-Options "nosniff"
-	?Referrer-Policy "strict-origin-when-cross-origin"
-	?Permissions-Policy "geolocation=(), usb=(), serial=(), bluetooth=(), interest-cohort=()"
+	header ?X-Content-Type-Options "nosniff"
+	header ?Referrer-Policy "strict-origin-when-cross-origin"
+	header ?Permissions-Policy "geolocation=(), usb=(), serial=(), bluetooth=(), interest-cohort=()"
 }
 
 # Zakaz osadzania w ramce (clickjacking) dla ekranów logowania i zarządzania kontem. Argument: dopasowanie
