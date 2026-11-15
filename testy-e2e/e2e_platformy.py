@@ -95,12 +95,8 @@ TRESC_NIE_PROTOBUF = b"\xff\xff"
 LIMIT_S = 60
 SEKRETY_PROJEKTU = "/etc/danaco/secrets/danaco-nexus-1.0"
 #: Pliki sekretów etapów (nazwy po P10.2).
-PLIKI_KONTA = (
-    SEKRETY_PROJEKTU + "/nexus-home/{srodowisko}/smoke-account.env",
-)
-PLIKI_PRZEDSIONKA = (
-    SEKRETY_PROJEKTU + "/nexus-one/staging-test-account.env",
-)
+PLIKI_KONTA = (SEKRETY_PROJEKTU + "/nexus-home/{srodowisko}/smoke-account.env",)
+PLIKI_PRZEDSIONKA = (SEKRETY_PROJEKTU + "/nexus-one/staging-test-account.env",)
 SRODOWISKA = {"produkcja": "production", "przedsionek": "staging"}
 
 

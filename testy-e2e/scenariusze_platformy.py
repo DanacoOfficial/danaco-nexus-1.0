@@ -1,8 +1,9 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Scenariusze E2E platformy zgodne z umową planów i dostępu: jedno konto Nexus Home, wejście do aplikacji.
 
 Moduł nie zna klasy Klient ani Wynik z e2e_platformy.py: dostaje fabrykę klienta HTTP bez przekierowań
 (`zadanie(metoda, adres, naglowki=…)` → obiekt z `status`, `naglowki`, `tresc`, `json()`) i zwraca
-`Rezultat`. Dzięki temu testy jednostkowe podstawiają atrapę, a e2e_platformy.py nie importuje się w kółko.
+`Rezultat`. Dzięki temu testy jednostkowe podstawiają mock, a e2e_platformy.py nie importuje się w kółko.
 
 Scenariusz zależny od zmian jeszcze niewydanych ma w rejestrze powód w polu `oczekuje`. Taki scenariusz
 jest w pełni napisany, ale domyślnie nie jest uruchamiany (stan OCZEKUJE z powodem); `--oczekujace` albo
@@ -38,6 +39,8 @@ SRODOWISKA_HOME = {"produkcja": "production", "przedsionek": "staging"}
 def srodowisko_home(nazwa_etapu: str) -> str:
     """Katalog sekretów Nexus Home etapu (production, staging); nieznana nazwa przechodzi bez zmian."""
     return SRODOWISKA_HOME.get(nazwa_etapu, nazwa_etapu)
+
+
 PLIK_KONTA_BEZ_ASYSTENTA = SEKRETY_HOME + "/smoke-account-without-assistant.env"
 PLIK_SEKRETU_WEBHOOKA = SEKRETY_HOME + "/secrets/stripe-webhook-secret"
 KLIENT_HOME = "nexus-one-desktop"
@@ -251,17 +254,22 @@ def sprawdz_strone_cennika(wynik: Rezultat, etykieta: str, strona: dict[str, Any
             continue
         if plan.get("bezplatny"):
             continue
-        brak = [
-            opis
-            for opis, grosze in (
-                ("brutto/miesiąc", plan.get("cena_miesiac_brutto_gr")),
-                ("netto/miesiąc", plan.get("cena_miesiac_gr")),
-                ("brutto/rok", plan.get("cena_rok_brutto_gr")),
-                ("netto/rok", plan.get("cena_rok_gr")),
-            )
-            if isinstance(grosze, int) and not kwota_na_stronie(tekst, grosze)
+        # Wymagana jest cena netto za miesiąc (cena umowy); pozostałe kwoty strona pokazuje według
+        # własnego układu (strona Nexusa podaje tylko netto), więc raport je wymienia bez wymagania.
+        kwoty = (
+            ("netto/miesiąc", plan.get("cena_miesiac_gr")),
+            ("brutto/miesiąc", plan.get("cena_miesiac_brutto_gr")),
+            ("netto/rok", plan.get("cena_rok_gr")),
+            ("brutto/rok", plan.get("cena_rok_brutto_gr")),
+        )
+        widoczne = [
+            opis for opis, grosze in kwoty if isinstance(grosze, int) and kwota_na_stronie(tekst, grosze)
         ]
-        wynik.krok(not brak, f"{etykieta}: kwoty planu „{nazwa}” jak w Home (brak: {', '.join(brak) or '-'})")
+        wynik.krok(
+            "netto/miesiąc" in widoczne,
+            f"{etykieta}: cena netto/miesiąc planu „{nazwa}” jak w Home "
+            f"(widoczne: {', '.join(widoczne) or '-'})",
+        )
     wynik.krok(
         not [fraza for fraza in ZAKAZANE_SFORMULOWANIA if fraza in tekst.lower()],
         f"{etykieta}: brak sformułowań sprzed zmiany umowy",
@@ -288,13 +296,23 @@ def scenariusz_cennik(kontekst: Kontekst) -> Rezultat:
 # --- 6. linki prawne ---------------------------------------------------------------------------
 
 
+def kotwica_tej_strony(strona: dict[str, Any], href: str) -> bool:
+    """Odsyłacz do sekcji tej samej strony (np. ``#prywatnosc``; przeglądarka podaje go jako pełny adres)."""
+    adres = urllib.parse.urlsplit(urllib.parse.urljoin(strona.get("url", ""), href))
+    biezacy = urllib.parse.urlsplit(strona.get("url", ""))
+    return bool(adres.fragment) and adres._replace(fragment="") == biezacy._replace(fragment="")
+
+
 def linki_prawne(strona: dict[str, Any]) -> list[str]:
     return sorted(
         {
             link["href"]
             for link in strona.get("linki", [])
-            if WZORZEC_LINKU_PRAWNEGO.search(link.get("href", ""))
-            or WZORZEC_LINKU_PRAWNEGO.search(link.get("tekst", ""))
+            if not kotwica_tej_strony(strona, link.get("href", ""))
+            and (
+                WZORZEC_LINKU_PRAWNEGO.search(link.get("href", ""))
+                or WZORZEC_LINKU_PRAWNEGO.search(link.get("tekst", ""))
+            )
         }
     )
 
@@ -391,7 +409,7 @@ def przejdz_logowanie_aplikacji(
         naglowki=naglowki,
     )
     if not wynik.krok(
-        odpowiedz.status == 200, f"logowanie kontem bez asystenta w Nexus Home — HTTP {odpowiedz.status}"
+        odpowiedz.status == 200, f"logowanie kontem testowym w Nexus Home — HTTP {odpowiedz.status}"
     ):
         return False
     adres = f"{kontekst.nexus}/api/auth/home/zaloguj?next=/"
@@ -404,8 +422,14 @@ def przejdz_logowanie_aplikacji(
     stan = klient.zadanie(
         "GET", f"{kontekst.nexus}/api/auth/me", naglowki=dict(kontekst.naglowki_przedsionka)
     )
+    # Ostatni adres bez parametrów poza kodem błędu ekranu logowania (``/zaloguj?blad=``).
+    czesci = urllib.parse.urlsplit(adres)
+    blad = urllib.parse.parse_qs(czesci.query).get("blad", [""])[0]
+    koniec = f"{czesci.netloc}{czesci.path}" + (f"?blad={blad}" if blad else "")
     return wynik.krok(
-        stan.status == 200, f"konto bez asystenta wchodzi do aplikacji — /api/auth/me {stan.status}"
+        stan.status == 200,
+        f"konto testowe wchodzi do aplikacji — /api/auth/me {stan.status} "
+        f"(ostatni adres: {koniec}, HTTP {odpowiedz.status})",
     )
 
 
@@ -481,10 +505,16 @@ def scenariusz_wyprobuj(kontekst: Kontekst) -> Rezultat:
         )
     stan = pobierz(kontekst, klient, f"{kontekst.nexus}/api/auth/me")
     wynik.krok(stan.status == 401, f"po wejściu na /wyprobuj brak sesji — /api/auth/me {stan.status}")
+    # Witryna przekierowuje ekrany aplikacji na app. (301); zamknięcie /wyprobuj sprawdza krok wyżej.
     strona = pobierz(kontekst, klient, f"{kontekst.strona_nexus}/wyprobuj")
+    cel_strony = lokalizacja(strona)
     wynik.krok(
-        strona.status in (404, 410) or (300 <= strona.status < 400 and "wyprobuj" not in lokalizacja(strona)),
-        f"strona Nexusa: /wyprobuj — HTTP {strona.status}",
+        strona.status in (404, 410)
+        or (
+            300 <= strona.status < 400
+            and ("wyprobuj" not in cel_strony or cel_strony.startswith(f"{kontekst.nexus}/wyprobuj"))
+        ),
+        f"strona Nexusa: /wyprobuj — HTTP {strona.status} → {cel_strony.split('?')[0] or '(brak)'}",
     )
     return wynik
 
@@ -604,7 +634,7 @@ def tokeny_home(kontekst: Kontekst, klient: Any, wynik: Rezultat, etykieta: str)
 def sprawdz_dostep_home(
     kontekst: Kontekst, klient: Any, wynik: Rezultat, etykieta: str, tokeny: dict[str, Any], plan: str | None
 ) -> None:
-    """Plan konta w ``/api/dostep/ja`` i w ``id_token`` (nexus_plan, nexus_krotnosc_agenta) według umowy."""
+    """Plan konta w ``/api/dostep/ja`` według umowy; ``id_token`` tylko z tożsamością (D3)."""
     umowa = next((p for p in PLANY_UMOWY if p.kod == plan), None)
     krotnosc = umowa.krotnosc_agenta if umowa else 0
     uslugi = ["agent"] if umowa and umowa.asystent else []
@@ -624,10 +654,11 @@ def sprawdz_dostep_home(
         f"krotność {dostep.get('nexus_krotnosc_agenta')} (oczekiwano {plan}, {krotnosc})",
     )
     tozsamosc = roszczenia_tokenu(tokeny["id_token"])
+    pola_aplikacji = sorted(klucz for klucz in tozsamosc if klucz.startswith("nexus_"))
     wynik.krok(
-        tozsamosc.get("nexus_plan") == plan and tozsamosc.get("nexus_krotnosc_agenta") == krotnosc,
-        f"{etykieta}: id_token niesie nexus_plan {tozsamosc.get('nexus_plan')} "
-        f"i nexus_krotnosc_agenta {tozsamosc.get('nexus_krotnosc_agenta')}",
+        bool(tozsamosc.get("sub")) and not pola_aplikacji,
+        f"{etykieta}: id_token tylko z tożsamością (sub, adres, nazwa); pola aplikacji: "
+        f"{', '.join(pola_aplikacji) or 'brak'}",
     )
 
 
@@ -681,7 +712,7 @@ def scenariusz_platnosc(kontekst: Kontekst) -> Rezultat:
         odpowiedz = klient.zadanie(
             "POST",
             f"{kontekst.home}/api/konto/rejestracja",
-            json_={"email": email, "password": haslo, "name": "Test E2E płatności"},
+            json_={"email": email, "password": haslo, "name": "Test E2E płatności", "zgoda": True},
             naglowki=naglowki,
         )
         konto = str(odpowiedz.json().get("id") or "")
@@ -693,7 +724,7 @@ def scenariusz_platnosc(kontekst: Kontekst) -> Rezultat:
         tokeny = tokeny_home(kontekst, klient, wynik, "przed płatnością")
         if not tokeny:
             return wynik
-        sprawdz_dostep_home(kontekst, klient, wynik, "przed płatnością", tokeny, None)
+        sprawdz_dostep_home(kontekst, klient, wynik, "przed płatnością", tokeny, "free")
 
         utworzona = zdarzenie_subskrypcji("customer.subscription.created", konto, numer, "active", czas)
         odpowiedz = wyslij_zdarzenie(kontekst, klient, sekret, utworzona)
@@ -717,7 +748,7 @@ def scenariusz_platnosc(kontekst: Kontekst) -> Rezultat:
             zle_podpisane.status == 400, f"webhook: zły podpis odrzucony — HTTP {zle_podpisane.status}"
         )
 
-        # Nowy kod autoryzacji: tokeny sprzed płatności niosą stary plan.
+        # Nowy kod autoryzacji po płatności: plan jest przy koncie, token nadal bez pól planu (D3).
         tokeny_po = tokeny_home(kontekst, klient, wynik, "po płatności")
         if tokeny_po:
             tokeny = tokeny_po
@@ -835,7 +866,7 @@ def tabela_domen() -> list[WierszDomeny]:
         WierszDomeny(
             f"test-one.{DOMENA}", "/", (302,), f"https://test.{DOMENA}/#nexus-one", haslo_przedsionka=True
         ),
-        # Przedsionek Nexus Mail: webmail etapu (stos nexus-mail@przedsionek) za hasłem przedsionka.
+        # Staging Nexus Mail: webmail etapu (stos nexus-mail@staging) za hasłem stagingu.
         WierszDomeny(f"test-poczta.{DOMENA}", "/signed-out", (200,), haslo_przedsionka=True),
     ]
     return wiersze
@@ -892,48 +923,36 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
         "zaloz-konto-z-nexusa",
         scenariusz_zaloz_konto,
         "nexus. → „Załóż konto” → zaloz-konto Home z next → logowanie → powrót do aplikacji",
-        oczekuje=(
-            "czeka na wydanie strony Nexusa z odsyłaczem „Załóż konto” i strony Home z parametrem next"
-        ),
     ),
     Scenariusz(
         "cennik",
         scenariusz_cennik,
-        "strona Nexusa i strona platformy pokazują plany i kwoty z GET /api/konto/platnosci/cennik Home",
-        oczekuje=(
-            "czeka na wydanie katalogu planów z umowy w Home oraz cennika opartego o niego "
-            "na stronie Nexusa i stronie platformy"
-        ),
+        "strona Nexusa i strona platformy pokazują plany i ceny netto z GET /api/konto/platnosci/cennik Home",
     ),
     Scenariusz(
         "konto-bez-asystenta",
         scenariusz_bez_asystenta,
         "konto bez planu z asystentem: w aplikacji 402 wymagany_plan_z_asystentem i odesłanie do planów Home",
-        oczekuje=(
-            "czeka na wydanie dostępu z usługą agent w Home i kodu 402 w aplikacji Nexus; "
-            "potrzebne konto testowe na planie Nexus Free (smoke-account-without-assistant.env)"
-        ),
     ),
     Scenariusz(
         "wyprobuj-zamkniete",
         scenariusz_wyprobuj,
         "/wyprobuj nie otwiera aplikacji bez konta i nie zakłada sesji",
-        oczekuje="czeka na wydanie aplikacji Nexus bez wejścia /wyprobuj i konta próbnego",
     ),
     Scenariusz(
         "linki-prawne",
         scenariusz_linki_prawne,
         "linki prawne na stronach platformy i Nexusa oraz w aplikacji prowadzą do danaco-nexus.pl, 200",
-        oczekuje="czeka na wydanie dokumentów platformy w Home i odsyłaczy do nich w Nexusie",
     ),
     Scenariusz(
         "platnosc-plan",
         scenariusz_platnosc,
         "konto testowe → podpisane zdarzenie Stripe na webhook Home → plan Personal Premium w /api/dostep "
-        "i dostęp do asystenta w Nexusie; tylko przedsionek, na produkcji pominięty",
+        "i dostęp do asystenta w Nexusie; tylko staging, na produkcji pominięty",
         oczekuje=(
-            "czeka na wydanie Nexus Home przedsionka, który wczyta sekret webhooka z "
-            "NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK i plany z umowy"
+            "czeka na wydanie Nexus Home z id_token tylko z tożsamością (D3) oraz Nexusa stagingu "
+            "ze schematem konta zgodnym z kodem (konta_home.konto_probne NOT NULL blokuje zapis nowego "
+            "konta, HTTP 500)"
         ),
     ),
     Scenariusz(

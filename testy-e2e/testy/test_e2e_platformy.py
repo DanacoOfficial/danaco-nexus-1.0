@@ -286,7 +286,9 @@ def test_raport_pominiety_nie_psuje_wyniku() -> None:
 
 def test_dane_konta_z_plikow_etapu(tmp_path: Path) -> None:
     konto = tmp_path / "smoke-account.env"
-    konto.write_text(f"# konto\nNEXUS_SMOKE_LOGIN='{EMAIL}'\nNEXUS_SMOKE_PASSWORD=\"{HASLO}\"\n", encoding="utf-8")
+    konto.write_text(
+        f"# konto\nNEXUS_SMOKE_LOGIN='{EMAIL}'\nNEXUS_SMOKE_PASSWORD=\"{HASLO}\"\n", encoding="utf-8"
+    )
     plik_przedsionka = tmp_path / "przedsionek.env"
     plik_przedsionka.write_text(
         "NEXUS_ONE_TEST_EMAIL=inne@example.com\nNEXUS_ONE_TEST_BASIC_UZYTKOWNIK=przedsionek\n"

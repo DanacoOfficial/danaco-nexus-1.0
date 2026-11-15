@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Scenariusze platformy (scenariusze_platformy.py) na atrapie klienta HTTP, bez sieci i przeglądarki."""
 
 from __future__ import annotations
@@ -132,6 +133,24 @@ def test_strona_cennika_musi_miec_plany_i_kwoty_z_home() -> None:
     assert any("Ultra AI" in o for o in zle) and any("sprzed zmiany" in o for o in zle)
 
 
+def test_strona_cennika_wymaga_ceny_netto_za_miesiac() -> None:
+    """Strona Nexusa podaje tylko kwoty netto: wystarczy cena netto/miesiąc z Home, jej brak psuje wynik."""
+    plany = cennik_umowy()["plany"]
+    platne = [p for p in plany if not p["bezplatny"]]
+    tekst = "Nexus Free " + " ".join(
+        f"{p['nazwa']} {p['cena_miesiac_gr'] / 100:.2f} zł netto".replace(".", ",") for p in platne
+    )
+    wynik = sc.Rezultat("cennik")
+    sc.sprawdz_strone_cennika(wynik, "strona Nexusa", {"tekst": tekst}, plany)
+    assert wynik.stan == "OK", [k for k in wynik.kroki if not k[0]]
+
+    bez_netto = "Nexus Free " + " ".join(p["nazwa"] for p in platne)
+    wynik = sc.Rezultat("cennik")
+    sc.sprawdz_strone_cennika(wynik, "strona Nexusa", {"tekst": bez_netto}, plany)
+    zle = [opis for ok, opis in wynik.kroki if not ok]
+    assert len(zle) == len(platne) and all("netto/miesiąc" in o for o in zle)
+
+
 def test_oczekujace_domyslnie_nie_uruchamiaja_sie_i_maja_powod() -> None:
     wywolania: list[str] = []
 
@@ -162,10 +181,11 @@ def test_kazdy_scenariusz_zalezny_od_wydania_ma_czytelny_powod() -> None:
         "platnosc-plan",
         "tabela-domen",
     }
-    assert nazwy["tabela-domen"].oczekuje == ""
-    for nazwa, scenariusz in nazwy.items():
-        if nazwa != "tabela-domen":
-            assert scenariusz.oczekuje.startswith("czeka na wydanie"), nazwa
+    # Stan wydań stagingu 2026-11-15 (Nexus nr-27, Home nr-18): czeka tylko płatność planu.
+    oczekujace = {nazwa for nazwa, scenariusz in nazwy.items() if scenariusz.oczekuje}
+    assert oczekujace == {"platnosc-plan"}
+    for nazwa in oczekujace:
+        assert nazwy[nazwa].oczekuje.startswith("czeka na wydanie"), nazwa
 
 
 def tabela_zgodna() -> dict[tuple, Odp]:
@@ -217,6 +237,21 @@ def test_wyprobuj_zamkniete() -> None:
     zle = [opis for ok, opis in wynik.kroki if not ok]
     assert wynik.stan == "BŁĄD" and any("/wyprobuj — HTTP 200" in o for o in zle)
     assert any("nie ustawia sesji" in o for o in zle)
+
+
+def test_wyprobuj_witryna_moze_przekierowac_na_aplikacje() -> None:
+    """Witryna oddaje /wyprobuj aplikacji (301 na app.); obcy cel z /wyprobuj nadal psuje wynik."""
+    app, nexus = "https://test-app.danaco-nexus.pl", "https://test-nexus.danaco-nexus.pl"
+    tabela = {
+        ("GET", f"{app}/wyprobuj"): Odp(301, {"Location": "/api/auth/home/zaloz-konto"}),
+        ("GET", f"{app}/api/demo"): Odp(404),
+        ("GET", f"{app}/api/demo/session"): Odp(404),
+        ("GET", f"{app}/api/auth/me"): Odp(401),
+        ("GET", f"{nexus}/wyprobuj"): Odp(301, {"Location": f"{app}/wyprobuj"}),
+    }
+    assert sc.scenariusz_wyprobuj(kontekst(Atrapa(tabela))).stan == "OK"
+    tabela[("GET", f"{nexus}/wyprobuj")] = Odp(302, {"Location": f"{nexus}/wyprobuj/demo"})
+    assert sc.scenariusz_wyprobuj(kontekst(Atrapa(tabela))).stan == "BŁĄD"
 
 
 def test_konto_bez_asystenta_dostaje_402_z_odeslaniem_do_planow() -> None:
@@ -280,6 +315,7 @@ def test_linki_prawne_z_odsylaczy_strony() -> None:
             {"tekst": "Regulamin", "href": "https://danaco-nexus.pl/regulamin"},
             {"tekst": "Cennik", "href": "https://nexus.danaco-nexus.pl/cennik"},
             {"tekst": "Polityka prywatności", "href": "https://danaco-nexus.pl/prywatnosc"},
+            {"tekst": "Prywatność", "href": "#prywatnosc"},
         ],
     }
     assert sc.linki_prawne(strona) == [
@@ -328,10 +364,19 @@ SEKRET_TESTOWY = "whsec_" + "t" * 40
 class AtrapaPlatnosci:
     """Home przedsionka i Nexus w pamięci: webhook z weryfikacją podpisu, plan, tokeny, usuwanie konta."""
 
-    def __init__(self, home: str, nexus: str, *, sekret: str = SEKRET_TESTOWY, zepsuty_webhook: bool = False):
+    def __init__(
+        self,
+        home: str,
+        nexus: str,
+        *,
+        sekret: str = SEKRET_TESTOWY,
+        zepsuty_webhook: bool = False,
+        plan_w_tokenie: bool = False,
+    ):
         self.home, self.nexus, self.sekret = home, nexus, sekret
         self.zepsuty_webhook = zepsuty_webhook
-        self.plan: str | None = None
+        self.plan_w_tokenie = plan_w_tokenie
+        self.plan = "free"
         self.konto_istnieje = False
         self.zdarzenia: list[dict] = []
         self.widziane: set[str] = set()
@@ -367,7 +412,7 @@ class AtrapaPlatnosci:
         self.zdarzenia.append(zdarzenie)
         if self.zepsuty_webhook:
             return Odp(200, tresc=b'{"otrzymano": true, "obsluzone": false}')
-        self.plan = "premium" if zdarzenie["type"].endswith("created") else None
+        self.plan = "premium" if zdarzenie["type"].endswith("created") else "free"
         return Odp(200, tresc=b'{"otrzymano": true, "obsluzone": true}')
 
     def zadanie(
@@ -378,16 +423,18 @@ class AtrapaPlatnosci:
         naglowki = {k.lower(): v for k, v in (naglowki or {}).items()}
         home, nexus = self.home, self.nexus
         if (metoda, sciezka) == ("POST", f"{home}/api/konto/rejestracja"):
+            if not (json_ or {}).get("zgoda"):
+                return Odp(422)
             self.konto_istnieje = True
             return Odp(201, tresc=json.dumps({"id": "7d3b0f6e-2f9b-4b53-8a53-3f5f6c1a9a10"}).encode())
         if (metoda, sciezka) == ("GET", f"{home}/oauth/authorize"):
             stan = adres.split("state=")[1].split("&")[0]
             return Odp(302, {"Location": f"{home}/oauth/nexus-one/callback?code=k&state={stan}"})
         if (metoda, sciezka) == ("POST", f"{home}/oauth/token"):
-            pola = self._pola_planu()
-            id_token = self._jwt(
-                {"nexus_plan": pola["plan"], "nexus_krotnosc_agenta": pola["nexus_krotnosc_agenta"]}
-            )
+            roszczenia = {"sub": "7d3b0f6e", "email": "e2e@test.invalid", "name": "E2E"}
+            if self.plan_w_tokenie:
+                roszczenia["nexus_plan"] = self.plan
+            id_token = self._jwt(roszczenia)
             return Odp(200, tresc=json.dumps({"access_token": "a", "id_token": id_token}).encode())
         if (metoda, sciezka) == ("GET", f"{home}/api/dostep/ja"):
             if naglowki.get("authorization") != "Bearer a":
@@ -408,7 +455,7 @@ class AtrapaPlatnosci:
         if (metoda, sciezka) == ("POST", f"{nexus}/api/auth/logout"):
             return Odp(200)
         if (metoda, sciezka) == ("DELETE", f"{home}/api/konto"):
-            if self.plan or json_ != {"password": json_["password"], "potwierdzenie": "USUWAM"}:
+            if self.plan != "free" or json_ != {"password": json_["password"], "potwierdzenie": "USUWAM"}:
                 return Odp(409)
             self.konto_istnieje = False
             return Odp(200)
@@ -435,11 +482,20 @@ def test_platnosc_nadaje_plan_premium_i_sprzata_konto(tmp_path: Path) -> None:
     ]
     cena = atrapa.zdarzenia[0]["data"]["object"]["items"]["data"][0]["price"]["lookup_key"]
     assert cena == "nexus_premium_month"
-    assert atrapa.plan is None and not atrapa.konto_istnieje
+    assert atrapa.plan == "free" and not atrapa.konto_istnieje
     kolejnosc = [z for z in atrapa.zadania if z[0] == "DELETE" or z[1].endswith("/webhook")]
     assert kolejnosc[-1][0] == "DELETE"
     opisy = " ".join(opis for _, opis in wynik.kroki)
     assert "SEKRET" not in opisy and SEKRET_TESTOWY not in opisy
+
+
+def test_platnosc_odrzuca_plan_w_id_token(tmp_path: Path) -> None:
+    """D3: id_token niesie tylko tożsamość; pole planu w tokenie to błąd scenariusza."""
+    atrapa = nowa_atrapa_platnosci(plan_w_tokenie=True)
+    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, atrapa))
+    nieudane = [opis for ok, opis in wynik.kroki if not ok]
+    assert wynik.stan == "BŁĄD"
+    assert nieudane and all("id_token tylko z tożsamością" in opis for opis in nieudane)
 
 
 def test_platnosc_pomijana_na_produkcji_z_powodem(tmp_path: Path) -> None:
