@@ -13,8 +13,9 @@ WorkingDirectory=@NEXUS_HOME_PRODUKCJA_KOD@
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 # Kontrole po kolei (nexus-home-cli kontrola): zdarzenia Stripe z błędem i płatności bez przydziału, zaległe
 # usunięcia danych Sync, konto SMTP i kolejka poczty. Problem w którejkolwiek kończy przebieg kodem 1,
-# a OnFailure= wysyła powiadomienie (danaco-notify@).
-ExecStart=@NEXUS_HOME_PRODUKCJA_KOD@/deploy/nexus-home-cli.sh production kontrola
+# a OnFailure= wysyła powiadomienie (danaco-notify@). Etap podany dawną nazwą „produkcja”: przyjmują ją wydania
+# sprzed zmiany nazw etapów (bez „production”) i wydania bieżące.
+ExecStart=@NEXUS_HOME_PRODUKCJA_KOD@/deploy/nexus-home-cli.sh produkcja kontrola
 TimeoutStartSec=3min
 Nice=10
 NoNewPrivileges=true
