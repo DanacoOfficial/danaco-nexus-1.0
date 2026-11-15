@@ -1,7 +1,22 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 // @vitest-environment jsdom
-import { AssistantError, type AssistantMail } from '@nexus-mail/client-core';
+import { AssistantError, type AssistantMail, describeError } from '@nexus-mail/client-core';
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { button, cleanup, click, control, enter, has, hasButton, render, settle, t } from '../../test-support/dom.js';
+import {
+  button,
+  cleanup,
+  click,
+  control,
+  has,
+  hasButton,
+  enter,
+  render,
+  settle,
+  t,
+  translator,
+} from '../../test-support/dom.js';
 
 interface AssistantConnection {
   url: string;
@@ -31,7 +46,15 @@ const signedOut = vi.fn();
 async function show(over: { text?: string; context?: AssistantMail[] } = {}) {
   const apply = vi.fn();
   const currentText = vi.fn(() => over.text ?? '');
-  await render(<ComposeAssistant currentText={currentText} apply={apply} context={over.context ?? []} />, { signedOut });
+  await render(
+    <ComposeAssistant
+      currentText={currentText}
+      apply={apply}
+      context={over.context ?? []}
+      translator={translator}
+      onSignedOut={signedOut}
+    />,
+  );
   return { apply, currentText };
 }
 
@@ -157,5 +180,30 @@ describe('help with writing', () => {
     await cleanup();
     await settle();
     expect(signedOut).not.toHaveBeenCalled();
+  });
+});
+
+describe('in the message window', () => {
+  it('works without the services of the main window and explains an ended session', async () => {
+    mocks.askForText.mockRejectedValueOnce(new AssistantError('signed-out'));
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <ComposeAssistant currentText={() => 'Tekst'} apply={vi.fn()} context={[]} translator={translator} />,
+      );
+      await Promise.resolve();
+    });
+    await click(button(t('assistant.composeImprove')));
+    await settle();
+    const human = describeError(new AssistantError('signed-out'));
+    expect(human.signIn).toBe(true);
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(t(human.key, human.params));
+    await act(async () => {
+      root.unmount();
+      await Promise.resolve();
+    });
+    container.remove();
   });
 });

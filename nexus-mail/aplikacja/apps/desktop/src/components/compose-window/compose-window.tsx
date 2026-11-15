@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import {
@@ -702,6 +703,7 @@ function ComposeForm({
             }
             apply={applyAssistantText}
             context={thread}
+            translator={translator}
           />
         )}
         <div

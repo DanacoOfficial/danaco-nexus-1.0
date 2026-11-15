@@ -1,7 +1,7 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { useEffect, useRef, useState } from 'react';
 import { Button, Input } from '@nexus-mail/design-system/web';
-import { askForText, type AssistantMail, describeError } from '@nexus-mail/client-core';
-import { useApp } from '../../app-context.js';
+import { askForText, type AssistantMail, type ClientTranslator, describeError } from '@nexus-mail/client-core';
 import './compose-assistant.css';
 import { auth, endpoints, http } from '../../runtime.js';
 
@@ -12,11 +12,16 @@ export interface ComposeAssistantProps {
   apply: (text: string, mode: 'replace' | 'insert') => void;
   /** The conversation this message answers; empty for a new message. */
   context: AssistantMail[];
+  translator: ClientTranslator;
+  /** Called when the server no longer accepts the session; the message about it is shown in any case. */
+  onSignedOut?: () => void;
 }
 
-/** "Help me write", "Correct" and "Shorten" in the editor; the result is shown first and applied only on request. */
-export function ComposeAssistant({ currentText, apply, context }: ComposeAssistantProps) {
-  const { translator, signedOut } = useApp();
+/**
+ * "Help me write", "Correct" and "Shorten" in the editor; the result is shown first and applied only on request.
+ * The message window has no services of the main window, so everything comes in through the properties.
+ */
+export function ComposeAssistant({ currentText, apply, context, translator, onSignedOut }: ComposeAssistantProps) {
   const t = translator.t;
   const [instruction, setInstruction] = useState('');
   const [busy, setBusy] = useState(false);
@@ -60,7 +65,7 @@ export function ComposeAssistant({ currentText, apply, context }: ComposeAssista
     } catch (error) {
       if (controller.signal.aborted) return;
       const human = describeError(error);
-      if (human.signIn) signedOut();
+      if (human.signIn) onSignedOut?.();
       setProblem(t(human.key, human.params));
     } finally {
       setBusy(false);
