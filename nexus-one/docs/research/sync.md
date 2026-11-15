@@ -1,5 +1,5 @@
 <!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
-# Nexus One — Badanie Chromium: silnik synchronizacji i protokół
+# Nexus One — Badanie Chromium: synchronizacja i protokół
 
 | | |
 |---|---|
@@ -10,13 +10,13 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
 | | |
 |---|---|
-| **Tytuł** | Badanie Chromium: silnik synchronizacji i protokół |
+| **Tytuł** | Badanie Chromium: synchronizacja i protokół |
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | deweloper |
 | **Przeznaczenie** | Zbiera elementy klienta Sync Chromium i protokół, który implementuje serwer Nexus Sync, oraz wnioski dla nakładki. |
@@ -24,7 +24,7 @@
 | **Poza zakresem** | implementacja serwera — [Nexus Sync](../../sync/docs/sync.md); decyzje — [Serwer protokołu Chromium Sync](../adr/0005-sync-protocol-server.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Serwer protokołu Chromium Sync](../adr/0005-sync-protocol-server.md) · [Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](../adr/0019-browser-authentication.md) · [Nexus Sync](../../sync/docs/sync.md) |
-| **Źródła normatywne** | drzewo Chromium 154.0.8037.57 (`components/sync/`) · `sync/apps/api/proto/chromium/REVISION` |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`components/sync/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `sync/apps/api/proto/chromium/REVISION` |
 | **Zasada nadrzędna** | Serwer implementuje semantykę referencyjnego serwera `loopback_server.cc`: wersjonowanie, konflikty i `store_birthday`. |
 
 ---
@@ -43,10 +43,10 @@
 |---|---|---|
 | Usługa | `components/sync/service/sync_service_impl.cc` | cykl życia, konfiguracja typów, stan |
 | Uwierzytelnianie | `components/sync/service/sync_auth_manager.cc` | token dostępu z `IdentityManager` (zakres chromesync) |
-| Silnik | `components/sync/engine/sync_manager_impl.cc` | kolejka, cykle synchronizacji; ścieżka `/command/` doklejana do adresu serwera |
+| Moduł synchronizacji (engine) | `components/sync/engine/sync_manager_impl.cc` | kolejka, cykle synchronizacji; ścieżka `/command/` doklejana do adresu serwera |
 | Zatwierdzanie | `components/sync/engine/commit.cc` | wysyłanie zmian |
 | Pobieranie | `components/sync/engine/get_updates_processor.cc` | `GET_UPDATES` ze znacznikami postępu |
-| Procesor typów | `components/sync/model/client_tag_based_data_type_processor.h` | most model danych i silnik, konflikty |
+| Procesor typów | `components/sync/model/client_tag_based_data_type_processor.h` | most między modelem danych a modułem synchronizacji, konflikty |
 | Typy danych | `components/sync/base/data_type.h` | lista `DataType` i mapowanie na pola `EntitySpecifics` |
 | Szyfrowanie | `components/sync/model/crypto/nigori.cc`, `components/sync/model/crypto/key_derivation_params.h` | klucze Nigori, hasło synchronizacji (scrypt) |
 | Adres serwera | `components/sync/base/sync_util.cc` (`GetSyncServiceURL`) | `--sync-url`, `--gaia-config`, domyślne adresy Google |
@@ -74,15 +74,15 @@ Definicje: `components/sync/protocol/sync.proto` (`ClientToServerMessage`, `Clie
 
 - Przekierowanie: łatka `GetSyncServiceURL` zwraca adres Nexus z konfiguracji budowy (`nexus_sync_url` w GN) zamiast adresu Google; `--sync-url` zostaje dla testów
   ([Przełączniki adresów usług Nexus w czasie uruchomienia](../adr/0034-service-endpoint-switches.md)).
-- Uwierzytelnianie: silnik pobiera token z `IdentityManager`, a konto trafia tam przez punkty zgodne z Gaia i wymianę tokenu Nexus Home
+- Uwierzytelnianie: moduł synchronizacji pobiera token z `IdentityManager`, a konto trafia tam przez punkty zgodne z Gaia i wymianę tokenu Nexus Home
   ([Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](../adr/0019-browser-authentication.md)); `SyncAuthManager` nie jest zmieniany.
 - Serwer implementuje semantykę `loopback_server.cc` (wersjonowanie, konflikty, `store_birthday`) na PostgreSQL.
 - Definicje protokołu w `sync/apps/api/proto/chromium/` pochodzą z Chromium 157.0.8103.78 (`proto/chromium/REVISION`, odświeżone
-  2026-11-15 skryptem `sync/apps/api/scripts/sync-proto.sh`); notatki tego dokumentu opisują drzewo 154.0.8037.57.
+  2026-11-15 skryptem `sync/apps/api/scripts/sync-proto.sh`); ścieżki tego dokumentu sprawdzono na drzewie 157.0.8103.78, opis mechanizmów pochodzi z badania wersji 154.0.8037.57.
 
 ---
 
-*Koniec dokumentu. Badanie Chromium: silnik synchronizacji i protokół — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Badanie Chromium: synchronizacja i protokół — Stan wdrożenia, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

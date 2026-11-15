@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Badanie Chromium: preferencje i zasady
 
 | | |
@@ -9,7 +10,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -23,7 +24,7 @@
 | **Poza zakresem** | dostawca zasad z konta Nexus — [Zasady profilu z konta Nexus jako zasady Chromium](../adr/0048-nexus-profile-policies.md); szablony — [Szablony zasad i instalator MSI dla administratorów IT](../adr/0061-enterprise-deployment-templates.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Zasady profilu z konta Nexus jako zasady Chromium](../adr/0048-nexus-profile-policies.md) · [Szablony zasad i instalator MSI dla administratorów IT](../adr/0061-enterprise-deployment-templates.md) · [Własny klucz zasad Windows](../adr/0075-own-windows-policy-key.md) |
-| **Źródła normatywne** | drzewo Chromium 154.0.8037.57 (`components/prefs/`, `components/policy/`) · `przegladarka/patches/090-profiles.patch` |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`components/prefs/`, `components/policy/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `przegladarka/patches/090-profiles.patch` |
 | **Zasada nadrzędna** | Zasady z konta Nexus są zasadami obowiązkowymi użytkownika; zasady komputera mają pierwszeństwo. |
 
 ---
@@ -61,7 +62,7 @@
 
 ---
 
-*Koniec dokumentu. Badanie Chromium: preferencje i zasady — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Badanie Chromium: preferencje i zasady — Stan wdrożenia, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

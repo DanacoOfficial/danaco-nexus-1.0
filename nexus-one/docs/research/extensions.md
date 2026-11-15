@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Badanie Chromium: system rozszerzeń Manifest V3
 
 | | |
@@ -9,7 +10,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -23,7 +24,7 @@
 | **Poza zakresem** | decyzja o rozszerzeniach — [Rozszerzenia Manifest V3 z Chrome Web Store](../adr/0008-extensions-mv3-cws.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Rozszerzenia Manifest V3 z Chrome Web Store](../adr/0008-extensions-mv3-cws.md) · [Zasady i preferencje](prefs-and-policy.md) |
-| **Źródła normatywne** | drzewo Chromium 154.0.8037.57 (`extensions/`, `chrome/browser/extensions/`) |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`extensions/`, `chrome/browser/extensions/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) |
 | **Zasada nadrzędna** | System rozszerzeń Chromium pozostaje bez zmian funkcjonalnych. |
 
 ---
@@ -58,7 +59,7 @@
 
 ---
 
-*Koniec dokumentu. Badanie Chromium: system rozszerzeń Manifest V3 — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Badanie Chromium: system rozszerzeń Manifest V3 — Stan wdrożenia, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

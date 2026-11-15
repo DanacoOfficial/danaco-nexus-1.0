@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Badanie Chromium: system profili
 
 | | |
@@ -9,7 +10,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -23,7 +24,7 @@
 | **Poza zakresem** | rodzaje profili — [Rodzaje profili](../adr/0028-profile-kinds-and-family-filter.md); zasady z konta — [Zasady profilu z konta Nexus jako zasady Chromium](../adr/0048-nexus-profile-policies.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Rodzaje profili](../adr/0028-profile-kinds-and-family-filter.md) · [Zasady profilu z konta Nexus jako zasady Chromium](../adr/0048-nexus-profile-policies.md) · [Zasady profilu](../../przegladarka/docs/profiles.md) |
-| **Źródła normatywne** | drzewo Chromium 154.0.8037.57 (`chrome/browser/profiles/`, `components/supervised_user/`) · `przegladarka/browser/profiles/` · `przegladarka/patches/160-profile-policy.patch` |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`chrome/browser/profiles/`, `components/supervised_user/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `przegladarka/browser/profiles/` · `przegladarka/patches/160-profile-policy.patch` |
 | **Zasada nadrzędna** | Rodzaj profilu jest znacznikiem; ograniczenia profili służbowych i rodzinnych wynikają z zasad Chromium dostarczanych przez `ProfilePolicyProvider`. |
 
 ---
@@ -59,7 +60,7 @@
 
 ---
 
-*Koniec dokumentu. Badanie Chromium: system profili — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Badanie Chromium: system profili — Stan wdrożenia, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

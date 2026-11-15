@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Badanie Chromium: aktualizator i protokół Omaha
 
 | | |
@@ -9,7 +10,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -23,7 +24,7 @@
 | **Poza zakresem** | aktualizacje na Windows — [Automatyczne aktualizacje Nexus One na Windows](../adr/0050-windows-auto-update.md); podpis CUP — [Badanie Chromium: serwer aktualizacji i podpis CUP](update-server-notes.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Nexus Updater](../adr/0007-updater.md) · [Automatyczne aktualizacje Nexus One na Windows](../adr/0050-windows-auto-update.md) · [Badanie Chromium: serwer aktualizacji i podpis CUP](update-server-notes.md) |
-| **Źródła normatywne** | drzewo Chromium 154.0.8037.57 (`chrome/updater/`, `components/update_client/`, `chrome/installer/`) · `przegladarka/patches/080-updater.patch` |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`chrome/updater/`, `components/update_client/`, `chrome/installer/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `przegladarka/patches/080-updater.patch` |
 | **Zasada nadrzędna** | Marka aktualizatora i adres serwera pochodzą z łatki `chrome/updater/branding.gni`, a nie z kodu aktualizatora. |
 
 ---
@@ -60,7 +61,7 @@
 
 ---
 
-*Koniec dokumentu. Badanie Chromium: aktualizator i protokół Omaha — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Badanie Chromium: aktualizator i protokół Omaha — Stan wdrożenia, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Badanie Chromium: potok renderowania
 
 | | |
@@ -9,7 +10,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -23,7 +24,7 @@
 | **Poza zakresem** | pomiary wydajności — [Wydajność](../../przegladarka/docs/performance.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Wydajność](../../przegladarka/docs/performance.md) · [Wzorzec wizualny stron Nexus One: nowa karta](../design/wzorzec-nowa-karta.md) |
-| **Źródła normatywne** | drzewo Chromium 154.0.8037.57 (`third_party/blink/renderer/`, `cc/`, `components/viz/`, `ui/`) |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`third_party/blink/renderer/`, `cc/`, `components/viz/`, `ui/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) |
 | **Zasada nadrzędna** | Animacje stron i ramy używają wyłącznie `transform` i `opacity`, wykonywanych na wątku kompozytora. |
 
 ---
@@ -59,7 +60,7 @@
 
 ---
 
-*Koniec dokumentu. Badanie Chromium: potok renderowania — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Badanie Chromium: potok renderowania — Stan wdrożenia, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

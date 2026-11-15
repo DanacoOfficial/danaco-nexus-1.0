@@ -10,7 +10,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -95,9 +95,10 @@ Kompilacja Nexus One jest uruchamiana z `nice` i `ionice`, a czasy kompilacji w 
 Wersja przypięta w `przegladarka/CHROMIUM_VERSION`, a commit w `przegladarka/CHROMIUM_REVISION` (tag może zostać przesunięty, skrót commitu nie; `scripts/sync.sh`
 porównuje oba po pobraniu). Od 2026-10-12 pin wskazywał 156.0.8078.25 ([Przejście na Chromium 156](../adr/0073-chromium-156.md)), od 2026-11-15 wskazuje 157.0.8103.78
 ([Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md)); drzewo 157 do budowy leży w
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/build/nexus-one/chromium/src`. Czyste drzewo 154
-(`/danaco-nexus/danaco-programs/code/chromium/154.0.8037.57/src`) zostaje na serwerze jako źródło ścieżek sprawdzanych przez
-`./tools/check-chromium-paths.py`.
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/build/nexus-one/chromium/src` (commit `4b3d0dabb8250b6f152d2d85d79e7706e309d087`) i od 2026-11-15
+jest domyślnym źródłem ścieżek sprawdzanych przez `./tools/check-chromium-paths.py` (133 ze 133). Czyste drzewo 154
+(`/danaco-nexus/danaco-programs/code/chromium/154.0.8037.57/src`) zostaje na serwerze jako źródło opisu mechanizmów z badań
+(`CHROMIUM_SRC` wskazuje je w skrypcie).
 
 Drzewo leży poza repozytoriami (w `.gitignore`) i jest pobierane bez historii. Szacowane zajęcie: około 60 GB źródeł i 80–120 GB katalogu `out/` dla wariantu oficjalnego.
 
@@ -109,7 +110,7 @@ Host spełnia wymagania budowy Chromium dla Linux x64. Docker jest dostępny (te
 
 ---
 
-*Koniec dokumentu. Środowisko budujące i przypięta wersja Chromium — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Środowisko budujące i przypięta wersja Chromium — Stan wdrożenia, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

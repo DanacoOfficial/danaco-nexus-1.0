@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # docs/adr — Dokumenty decyzji
 
 | | |
@@ -9,7 +10,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 ## Cel
 Dokumenty decyzji architektonicznych i produktowych Nexus One. Każda decyzja jest osobnym dokumentem; numer w nazwie pliku porządkuje kolejność powstania i nie jest identyfikatorem do przywoływania w tekście (w tekście odsyła się
@@ -22,14 +23,14 @@ Właściciel produktu, dewelopersi i architekci. Wykaz ze stanami i streszczenia
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten wykaz | człowiek | tak |
-| `0001-*.md` … `0080-*.md` | 74 dokumenty decyzji, każdy z metryką, stanem decyzji (Przyjęta, Przyjęta w części, Proponowana, Zastąpiona), kontekstem i konsekwencjami | człowiek | tak |
+| `0001-*.md` … `0081-*.md` | 75 dokumentów decyzji, każdy z metryką, stanem decyzji (Przyjęta, Przyjęta w części, Proponowana, Zastąpiona), kontekstem i konsekwencjami | człowiek | tak |
 
 ## Sprzątanie
 Decyzji zastąpionych nie usuwa się: zmienia się ich stan na „Zastąpiona” z odsyłaczem do decyzji, która je zastępuje, i aktualizuje [Rejestr decyzji](../../DECISIONS.md).
 
 ---
 
-*Koniec dokumentu. docs/adr — Dokumenty decyzji — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. docs/adr — Dokumenty decyzji — Nawigacja, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
