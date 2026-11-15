@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Nexus Mail next to the mail server of the host (danaco-nexus: the Stalwart unit danaco-poczta, ADR-0032).
 # Run by infrastruktura/deploy/stos/stack.sh produkcja (unit nexus-mail@produkcja).
 #
@@ -29,6 +30,10 @@ services:
   valkey:
     ports: ['127.0.0.1:${PORT_VALKEY:?}:6379']
 
+  # Outbound HTTPS of the control plane (FCM, Google and Microsoft sign-in of external accounts) goes through the
+  # egress proxy of danaco-api-gateway on the host (127.0.0.1:18482, HTTP CONNECT; decision D29). The proxy admits
+  # the container process by its UID 1000 (`clients` in egress.json). Node 24 fetch reads the proxy variables only
+  # with NODE_USE_ENV_PROXY=1; local addresses and the Nexus domains stay direct. APNs (node:http2) ignores them.
   control-plane:
     network_mode: host
     networks: !reset null
@@ -40,6 +45,9 @@ services:
       MAIL_HOST: ${MAIL_HOST:?}
       WEB_HOST: ${PUBLIC_HOST:?}
       DNS_RESOLVER: ${DNS_RESOLVER:?}
+      NODE_USE_ENV_PROXY: '1'
+      HTTPS_PROXY: http://127.0.0.1:18482
+      NO_PROXY: localhost,127.0.0.1,::1,danaco-nexus.pl,.danaco-nexus.pl,nexus.mail.pl,.nexus.mail.pl
     volumes: !override
       - ${STALWART_CREDENTIALS_DIR:?}:/credentials:ro
 
