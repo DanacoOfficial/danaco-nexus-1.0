@@ -2,7 +2,8 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Renderuje jednostki systemd Danaco Nexus z szablonów i pliku wartości serwera.
 
-Szablony leżą w platforma/jednostki/szablony/<jednostka>.szablon, wartości serwera
+Szablony leżą w platforma/jednostki/szablony/<jednostka>.szablon, pliki nadpisań (drop-in) w
+platforma/jednostki/szablony/<jednostka>.d/<plik>.conf.szablon, wartości serwera
 w platforma/kontrole/wartosci-<serwer>.env. Gotowe jednostki trafiają do repozytorium konfiguracji serwera
 (danaco-server-config/systemd/nexus/danaco-nexus), skąd na serwer kopiuje je danaco-config-deploy;
 repozytorium Nexusa nie trzyma wyrenderowanych jednostek.
@@ -127,25 +128,27 @@ def renderuj_katalog(
     szablony: Path, wartosci: Mapping[str, str], plik_wartosci: str | None
 ) -> dict[str, str]:
     """Zwraca {nazwa jednostki: treść}; bez nagłówka, gdy ``plik_wartosci`` to None."""
-    pliki = sorted(szablony.glob(f"*{ROZSZERZENIE}"))
+    pliki = sorted(szablony.glob(f"*{ROZSZERZENIE}")) + sorted(szablony.glob(f"*.d/*{ROZSZERZENIE}"))
     if not pliki:
         raise BladSzablonu(f"brak szablonów *{ROZSZERZENIE} w {szablony}")
     jednostki = {}
     for plik in pliki:
-        tekst = renderuj(plik.read_bytes().decode("utf-8"), wartosci, plik.name)
+        nazwa = plik.relative_to(szablony).as_posix()
+        tekst = renderuj(plik.read_bytes().decode("utf-8"), wartosci, nazwa)
         if plik_wartosci is not None:
-            tekst = naglowek(plik.name, plik_wartosci) + tekst
-        jednostki[plik.name.removesuffix(ROZSZERZENIE)] = tekst
+            tekst = naglowek(nazwa, plik_wartosci) + tekst
+        jednostki[nazwa.removesuffix(ROZSZERZENIE)] = tekst
     return jednostki
 
 
 def zapisz(cel: Path, jednostki: Mapping[str, str]) -> None:
-    cel.mkdir(parents=True, exist_ok=True)
     for nazwa, tekst in jednostki.items():
-        tymczasowy = cel / f".{nazwa}.tmp"
+        docelowy = cel / nazwa
+        docelowy.parent.mkdir(parents=True, exist_ok=True)
+        tymczasowy = docelowy.parent / f".{docelowy.name}.tmp"
         tymczasowy.write_bytes(tekst.encode("utf-8"))
         tymczasowy.chmod(0o644)
-        os.replace(tymczasowy, cel / nazwa)
+        os.replace(tymczasowy, docelowy)
         print(f"ZAPISANO {cel / nazwa}")
 
 

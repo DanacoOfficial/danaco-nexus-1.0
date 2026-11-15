@@ -1,0 +1,5 @@
+# Dzienniki procesu roboczego stagingu w katalogu dzienników projektu, nie w danych etapu (E5, 11.10.2026).
+# Ustawienie aplikacji: NEXUS_LOGI_DIR (nexus/config.py, logi_dir).
+[Service]
+Environment=NEXUS_LOGI_DIR=/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/staging/app
+ReadWritePaths=/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/staging/app

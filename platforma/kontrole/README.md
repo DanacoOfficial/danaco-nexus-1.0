@@ -2,11 +2,11 @@
 
 ## Cel
 
-Kontrole stanu serwera po rozruchu, powiadomienia o awariach jednostek, rotacja sekretów, oddzielenie przedsionka od produkcji, ustawienia jądra, wartości serwera i renderer plików usług.
+Kontrole stanu serwera po rozruchu, powiadomienia o awariach jednostek, rotacja sekretów, oddzielenie stagingu od produkcji, ustawienia jądra, wartości serwera i renderer plików usług.
 
 ## Kto korzysta
 
-Konto `danaco-official` (uruchamianie kontroli, instalacja), instalacja `nexus/deploy/instalacja.sh`, jednostki `danaco-nexus-monitor` i `danaco-powiadom@`.
+Konto `danaco-official` (uruchamianie kontroli, instalacja), instalacja `nexus/deploy/instalacja.sh`, jednostki `danaco-nexus-monitor` i `danaco-nexus-alerts`; powiadomienia `danaco-notify@` (repozytorium konfiguracji serwera).
 
 ## Wykaz
 
@@ -14,7 +14,7 @@ Konto `danaco-official` (uruchamianie kontroli, instalacja), instalacja `nexus/d
 |---|---|---|---|
 | `README.md` | ten opis | danaco-official | tak |
 | `ZIMNY-START.md`, `po-starcie.sh` | opis i kontrola serwera po rozruchu | danaco-official | tak |
-| `POWIADOMIENIA.md`, `danaco-powiadom` | powiadomienia e-mail o awarii jednostki systemd | danaco-official | tak |
+| `POWIADOMIENIA.md` | opis powiadomień o awarii jednostek Nexus 1.0 (`danaco-notify@`) | danaco-official | tak |
 | `ROTACJA-SEKRETOW.md` | wykaz sekretów i zasady rotacji | danaco-official | tak |
 | `STAGING-SEPARATION.md` | oddzielenie przedsionka od production | danaco-official | tak |
 | `sysctl-danaco-nexus.conf` | ustawienia jądra instalowane do `/etc/sysctl.d` | danaco-official | tak |

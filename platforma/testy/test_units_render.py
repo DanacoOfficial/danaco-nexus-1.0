@@ -21,7 +21,8 @@ def _jednostki() -> dict[str, str]:
 
 def test_kazdy_szablon_renderuje_sie_z_wartosciami_serwera() -> None:
     jednostki = _jednostki()
-    assert len(jednostki) == len(list(renderuj.SZABLONY.glob("*.szablon")))
+    szablony = list(renderuj.SZABLONY.glob("*.szablon")) + list(renderuj.SZABLONY.glob("*.d/*.szablon"))
+    assert len(jednostki) == len(szablony)
 
 
 def test_pierwszy_wiersz_wskazuje_plik_repozytorium_konfiguracji() -> None:
@@ -46,3 +47,14 @@ def test_nazwy_szablonow_zgodne_z_nazwami_zainstalowanymi() -> None:
     nazwy = {p.name.removesuffix(".szablon") for p in renderuj.SZABLONY.glob("*.szablon")}
     assert {"danaco-nexus-monitor.service", "danaco-nexus-margin-report.service"} <= nazwy
     assert not {"danaco-nexus-kontrola.service", "danaco-nexus-raport-marzy.service", "danaco-powiadom@.service"} & nazwy
+
+
+def test_drop_ins_render_into_unit_directories(tmp_path: Path) -> None:
+    jednostki = _jednostki()
+    assert "danaco-nexus-api.service.d/api-gateway.conf" in jednostki
+    assert "danaco-nexus-worker.service.d/notify.conf" in jednostki
+    assert renderuj.main(["--wartosci", str(WARTOSCI), "--do", str(tmp_path)]) == 0
+    assert (tmp_path / "danaco-nexus-api.service.d" / "logs.conf").is_file()
+    for nazwa, tekst in jednostki.items():
+        if ".service.d/" in nazwa:
+            assert "\n[Service]\n" in tekst or "\n[Unit]\n" in tekst, nazwa

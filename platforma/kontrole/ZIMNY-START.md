@@ -19,7 +19,7 @@ jednym poleceniem; kroki próbnego restartu są na końcu.
 | `/danaco-nexus` zamontowany | `findmnt -n /danaco-nexus` |
 | cel i usługi Nexusa | `systemctl is-active danaco-nexus.target` i każda jednostka z `systemctl show -p Wants danaco-nexus.target` (PostgreSQL, Valkey, Qdrant, LanguageTool, API, worker, chmura, zegar chmury, staging, jego worker, chmura testowa i jej zegar) |
 | serwer Caddy, poczta | `danaco-caddy.service`, `danaco-mail-server.service`, `danaco-mail-cert.path` aktywne |
-| zegary (jeśli włączone) | `danaco-nexus-monitor.timer`, `danaco-mail-cert.timer` |
+| zegary | `danaco-nexus-monitor.timer`, `danaco-nexus-alerts.timer`, `danaco-nexus-home-check.timer`, `danaco-mail-cert.timer`, `danaco-mail-logs-cleanup.timer` |
 | nic nie padło | `systemctl --failed` bez jednostek `danaco*` |
 | aplikacja | `http://127.0.0.1:8930/api/health` → 2xx; przez serwer Caddy `https://app.danaco-nexus.pl/api/health` → 2xx |
 | staging | `http://127.0.0.1:8950/api/health` → 2xx (gdy włączony) |

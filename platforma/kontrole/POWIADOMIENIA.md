@@ -1,72 +1,57 @@
-# Powiadomienia z serwera ns341156
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+# Powiadomienia o awariach usług Nexus 1.0 (serwer ns341156)
 
-Awaria usługi, nieudana kopia, czerwona kontrola cykliczna, degradacja RAID (mdadm) i ostrzeżenie
-SMART (smartd) kończą się wiadomością e-mail do właściciela. Wszystko idzie jedną drogą: `sendmail`
-(pakiet `msmtp-mta`) → konto systemowe w Stalwarcie → adres z aliasu `root` w `/etc/aliases`.
+## Cel
 
-| Element | Plik | Rola |
+Awaria usługi Nexus 1.0, czerwona kontrola cykliczna albo nieudane zadanie okresowe kończy się wpisem w dzienniku
+i wiadomością e-mail do Danaco Official. Mechanizm jest wspólny dla całego serwera danaco-nexus i ma źródło
+w repozytorium konfiguracji serwera `/danaco-nexus/danaco-config`; ten dokument opisuje, jak korzystają z niego
+jednostki Nexus 1.0.
+
+## Elementy
+
+| Element | Plik źródłowy | Rola |
 |---|---|---|
-| `danaco-powiadom@.service` | szablon `platforma/jednostki/szablony/`, program `/usr/local/sbin/danaco-powiadom` (z `platforma/kontrole/danaco-powiadom`) | cel `OnFailure=` każdej usługi Nexusa; stan jednostki i 20 wierszy dziennika; najwyżej jedna wiadomość na jednostkę na godzinę |
-| `OnFailure=danaco-powiadom@%n.service` | wszystkie szablony `danaco-nexus-*.service` i `deploy/poczta/danaco-mail-server.service` | usługa z `Restart=` przechodzi przez stan „failed” przy każdym upadku (`RestartMode=normal`, systemd 259) — powiadomienie przychodzi, a samoczynny restart zostaje |
-| `danaco-nexus-kontrola.service` + `.timer` | szablony | `nexus-cli doctor --cykliczny` dwa razy dziennie, 06:00 i 18:00 Europe/Warsaw (lekkie kontrole offline, bez zapytań do kont silnika; pełna diagnostyka offline trwa ok. 6 s); czerwona kontrola → kod 1 → `OnFailure=` |
-| `/etc/msmtprc`, `/etc/danaco/msmtp-haslo`, `/etc/aliases` | konfiguracja hosta (root, 600 dla hasła) | konto wysyłki i adresat |
+| `danaco-notify@.service` | `/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/notify/danaco-notify@.service` | cel `OnFailure=`; uruchamia `/usr/local/sbin/danaco-notify %i` jako `root` |
+| `/usr/local/sbin/danaco-notify` | `/danaco-nexus/danaco-config/danaco-server-config/bin/nexus/sbin/danaco-notify` | wpis „awaria: …” w dzienniku (`journalctl -t danaco-notify`; panel danaco-diagnostic robi z niego alarm krytyczny) i e-mail do Danaco Official, najwyżej jeden na jednostkę na godzinę |
+| konto wysyłki | `/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/notify/danaco-notify-smtp.conf` (kopia w `/danaco-nexus/danaco-services/danaco-diagnostic/config/`) | serwer poczty, konto, plik hasła (`0600` w `/etc/danaco/secrets`), adresat |
+| `OnFailure=` dla `danaco-*.service` | `/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/notify/danaco-.service.d/danaco-notify.conf` | każda jednostka o przedrostku `danaco-` dostaje `OnFailure=danaco-notify@%n.service` bez wpisu we własnym pliku |
+| `OnFailure=` w szablonach Nexus 1.0 | `platforma/jednostki/szablony/*.szablon` i nadpisania `szablony/<jednostka>.service.d/notify.conf.szablon` | ten sam cel zapisany wprost (dokumentacja jednostki; powtórzony cel systemd uruchamia raz) |
+| kontrole cykliczne | `danaco-nexus-monitor.{service,timer}` (Nexus, co 15 min), `danaco-nexus-alerts.{service,timer}` (alarmy progowe, co 2 min), `danaco-nexus-home-check.{service,timer}` (Nexus Home, co godzinę) | problem kończy przebieg kodem 1 → `OnFailure=` |
 
-## Instalacja (Operator, pod blokadą promocji)
+Usługa z `Restart=` przechodzi przez stan „failed” przy każdym upadku (`RestartMode=normal`), więc powiadomienie
+przychodzi, a samoczynny restart zostaje.
 
-Kolejność: najpierw kopia i wydanie z trybem `doctor --cykliczny` — bez nich kontrola
-cykliczna świeciłaby na czerwono przy każdym przebiegu (brak kopii) albo nie znałaby opcji `--cykliczny`.
+## Wdrożenie
 
-1. Pakiety: `sudo apt install msmtp-mta bsd-mailx` (`/usr/sbin/sendmail` dla mdadm i powiadomień,
-   `/usr/bin/mail` dla smartd — skrypt `/etc/smartmontools/run.d/10mail` bez niego nic nie wysyła).
-2. Hasło konta nadawcy (to samo konto co poczta systemowa portalu), bez wypisywania:
-   `sudo sh -c 'umask 077; python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"password\"])" /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/poczta-systemowa.json > /etc/danaco/msmtp-haslo'`
-3. `/etc/msmtprc` (root, 600):
-   ```
-   defaults
-   auth on
-   tls on
-   tls_trust_file /etc/ssl/certs/ca-certificates.crt
-   syslog LOG_MAIL
-   aliases /etc/aliases
-
-   account powiadomienia
-   host mail.danaco-nexus.pl
-   port 465
-   tls_starttls off
-   from noreply@danaco-nexus.pl
-   user noreply@danaco-nexus.pl
-   passwordeval "cat /etc/danaco/msmtp-haslo"
-
-   account default : powiadomienia
-   ```
-4. `/etc/aliases`: `root: support@danaco-nexus.pl` (adres alarmów rozstrzygnięty decyzją właściciela 48; drugi adres po przecinku, jeśli ma być druga osoba).
-   `mdadm.conf` (`MAILADDR root`) i `smartd.conf` (`-m root`) zostają bez zmian — alias kieruje je dalej.
-5. `sudo install -m 755 -o root -g root platforma/kontrole/danaco-powiadom /usr/local/sbin/danaco-powiadom`
-6. Jednostki: render (`platforma/jednostki/renderuj.py --wartosci platforma/kontrole/wartosci-ns341156.env --do /tmp/jednostki`),
-   `sudo install -m 644` do `/etc/systemd/system/` (wszystkie `danaco-nexus-*.service`, `danaco-powiadom@.service`,
-   `danaco-nexus-kontrola.timer`), `deploy/poczta/danaco-mail-server.service` — przez `deploy/poczta/instaluj.sh`
-   albo `install` tak samo, `sudo systemctl daemon-reload`. Restart usług nie jest potrzebny: `OnFailure=`
-   działa od przeładowania.
-7. `sudo systemctl enable --now danaco-nexus-kontrola.timer`
+Jednostki Nexus 1.0: render szablonów do gałęzi roboczej repozytorium konfiguracji
+(`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/jednostki/README.md`),
+scalenie do `main`, `sudo flock /run/lock/danaco-config-wdroz.lock danaco-config-deploy --deploy --area systemd`.
+`OnFailure=` działa od `systemctl daemon-reload`, bez restartu usług. Mechanizm `danaco-notify` wdraża
+`danaco-config-deploy --deploy --area systemd/nexus/notify` oraz `--area bin/nexus/sbin/danaco-notify`.
 
 ## Sprawdzenie
 
-- `echo test | sudo sendmail -v root` — wiadomość dochodzi do właściciela.
-- Jednostka próbna: `sudo systemd-run --unit=proba-powiadomien -p OnFailure=danaco-powiadom@proba-powiadomien.service.service /bin/false`
-  → wiadomość „[danaco-nexus] awaria: proba-powiadomien.service”; potem `sudo systemctl reset-failed proba-powiadomien.service`.
-- `grep -l OnFailure /etc/systemd/system/danaco-nexus-*.service /etc/systemd/system/danaco-mail-server.service` —
-  wszystkie usługi (poza `danaco-nexus-seo-agregaty.service` spoza szablonów tego katalogu).
-- `systemctl list-timers danaco-nexus-kontrola.timer`; `journalctl -u danaco-nexus-kontrola -n 20` — bez
-  zapytań online (brak wierszy „claude online”), czas przebiegu < 30 s.
-- mdadm: `sudo mdadm --monitor --scan --test --oneshot`; smartd: jednorazowo dopisać `-M test` do wiersza
-  `DEVICESCAN` i przeładować smartd (po próbie usunąć).
+```bash
+systemctl show -p OnFailure danaco-nexus-api.service danaco-nexus-home-check.service   # danaco-notify@….service
+N=danaco-proba-onfailure-$(date +%s)
+sudo systemd-run --unit=$N -p OnFailure=danaco-notify@$N.service.service /bin/false    # e-mail z tematem [PRÓBA]
+journalctl -t danaco-notify -n 5                                                       # wpis „awaria: danaco-proba-onfailure-…”
+sudo systemctl reset-failed $N.service
+systemctl list-timers danaco-nexus-monitor.timer danaco-nexus-alerts.timer danaco-nexus-home-check.timer
+```
 
-Wynik próby mechanizmu (menedżer usług użytkownika, szablon w `/run/user`, mailpit na 127.0.0.1):
-jednostka oneshot z kodem 1 → jedna wiadomość; usługa `Restart=always` upadająca co 2 s → 6 wyzwoleń
-`OnFailure=` w 12 s, jedna wiadomość, usługa restartowała się dalej (NRestarts=5).
+## Wycofany mechanizm
 
-## Cofnięcie
+Dawny cel `danaco-powiadom@.service` (program `/usr/local/sbin/danaco-powiadom`, `msmtp` roota, `/etc/aliases`)
+nie jest zainstalowany; jego szablon i program usunięto z repozytorium. Wpis `OnFailure=danaco-powiadom@…`
+w szablonie jednostki to błąd do poprawy (systemd zgłasza brak jednostki, powiadomienie przychodzi tylko przez
+`danaco-.service.d/danaco-notify.conf`).
 
-`sudo systemctl disable --now danaco-nexus-kontrola.timer`; poprzednie jednostki (bez `OnFailure=`) z kopii
-i `daemon-reload`; `sudo apt remove msmtp-mta bsd-mailx`, usunięcie `/etc/msmtprc`, `/etc/danaco/msmtp-haslo`,
-`/etc/aliases`, `/usr/local/sbin/danaco-powiadom`.
+## Kryteria odbioru
+
+| Kryterium | Polecenie | Wynik |
+|---|---|---|
+| cel w jednostkach | `systemctl show -p OnFailure danaco-nexus-api.service` | zawiera `danaco-notify@` |
+| droga powiadomienia | próba `systemd-run` z rozdziału „Sprawdzenie” | wpis `journalctl -t danaco-notify` i e-mail |
+| brak dawnego celu | `grep -rl danaco-powiadom@ platforma/jednostki/szablony` | tylko pliki zgłoszone do poprawy w stanie pakietu |
