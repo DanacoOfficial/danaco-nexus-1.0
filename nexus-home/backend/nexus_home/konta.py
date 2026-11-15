@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Konta klientów: rejestracja, logowanie, sesje, profil, hasło, odzyskiwanie i usunięcie konta.
 
 Hasła haszuje Argon2 (``auth.hasher``), sesja to losowy token w ciasteczku ``HttpOnly``
@@ -23,6 +24,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_home import (
+    account_events,
     dziennik_bezpieczenstwa,
     sso,
     sync_usuwanie,
@@ -48,8 +50,6 @@ from nexus_home.models.znane_urzadzenia import ZnaneUrzadzenie
 from nexus_home.oidc.serwis import sprzataj as sprzataj_oidc
 from nexus_home.oidc.serwis import uniewaznij_konto, uniewaznij_sesje
 from nexus_home.oidc.serwis import usun_konto as usun_dane_oidc
-from nexus_home.platnosci.kredyty import RuchKredytow, SaldoKredytow
-from nexus_home.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus_home.poczta import nowe_logowanie
 
 MIN_HASLO = 12
@@ -521,33 +521,13 @@ async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
     await session.delete(user)
 
 
-async def subskrypcja_do_zakonczenia(session: AsyncSession, user: PortalUser) -> str:
-    """Identyfikator odnawianej subskrypcji Stripe konta (do zakończenia teraz) albo pusty napis."""
-    subskrypcja = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(user.id)))
-    if (
-        subskrypcja is not None
-        and subskrypcja.stripe_subscription_id
-        and subskrypcja.status in STATUSY_UPRAWNIAJACE
-    ):
-        return subskrypcja.stripe_subscription_id
-    return ""
-
-
 async def usun_konto_klienta(session: AsyncSession, user: PortalUser) -> None:
-    """Usunięcie konta na prośbę klienta: najpierw rozliczenia, potem ``usun_konto``.
+    """Usunięcie konta na prośbę klienta: najpierw obsługi zdarzenia (rozliczenia), potem ``usun_konto``.
 
-    Usunięcie jest natychmiastowe. Odnawiany plan kończy przed wywołaniem tej funkcji trasa
-    ``DELETE /api/konto`` (natychmiastowe anulowanie subskrypcji w Stripe, ``subskrypcja_do_zakonczenia``),
-    więc Stripe nie pobierze kolejnej opłaty za konto, którego nie ma. Subskrypcja ze Stripe zostaje w bazie
-    dla zdarzeń rozliczeniowych i faktur (obowiązek przechowywania dokumentów księgowych); pozostałe dane
-    rozliczeń konta znikają.
+    Odnawiany plan kończy wcześniej trasa ``DELETE /api/konto``; rozliczenia konta usuwa obsługa pakietu
+    płatności zarejestrowana w ``account_events`` (moduł kont nie importuje ``platnosci``).
     """
-    owner = str(user.id)
-    subskrypcja = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == owner))
-    if subskrypcja is not None and not (subskrypcja.stripe_customer_id or subskrypcja.stripe_subscription_id):
-        await session.delete(subskrypcja)
-    await session.execute(delete(RuchKredytow).where(RuchKredytow.owner_id == user.id))
-    await session.execute(delete(SaldoKredytow).where(SaldoKredytow.owner_id == user.id))
+    await account_events.konto_usuwane(session, user.id)
     await usun_konto(session, user)
 
 

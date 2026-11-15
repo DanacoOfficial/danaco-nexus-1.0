@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Punkty konta: rejestracja, logowanie, wylogowanie, profil, hasło i jego odzyskiwanie, potwierdzenie adresu,
 usunięcie konta, stan sesji i urządzenia.
 
@@ -36,6 +37,7 @@ from nexus_home.limity_prob import TrwalyLimit, z_zadania
 from nexus_home.models.konta import PortalSession, PortalUser
 from nexus_home.oidc import serwis
 from nexus_home.platnosci import synchronizacja_nabywcy
+from nexus_home.platnosci.account_events import subskrypcja_do_zakonczenia
 from nexus_home.platnosci.konfiguracja import OKRESY
 from nexus_home.platnosci.plany import pozycja_katalogu
 from nexus_home.platnosci.uprawnienia import limity_uzytkownika
@@ -719,7 +721,7 @@ async def usun_konto(
         if record is None or not konta.haslo_zgodne(record, payload.password):
             await licznik.porazka(adres_ip)
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Hasło jest nieprawidłowe. Wpisz je ponownie.")
-        subskrypcja = await konta.subskrypcja_do_zakonczenia(session, record)
+        subskrypcja = await subskrypcja_do_zakonczenia(session, record.id)
     if subskrypcja:
         # Odnawiana subskrypcja kończy się teraz: Stripe nie pobierze opłaty za konto, którego nie będzie.
         # Gdy Stripe nie odpowie, konto zostaje (nie ma opłaty bez konta ani konta bez rozliczenia).
