@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Copies the Chromium Sync protocol definitions of the pinned Chromium version and regenerates the
 # TypeScript message classes. ADR-0005: the server speaks the upstream protocol byte for byte, so
 # the .proto files are taken verbatim; Nexus types live in proto/nexus (ADR-0013).
@@ -13,9 +14,12 @@ mkdir -p "$target"
 cp "$src"/components/sync/protocol/*.proto "$target/"
 # Chromium builds these with optimize_for = LITE_RUNTIME; the option has no effect on protoc-gen-es.
 {
-  # chrome/VERSION holds MAJOR=, MINOR=, BUILD=, PATCH= lines.
-  echo "chromium $(sed -n 's/^[A-Z]*=//p' "$src/chrome/VERSION" | paste -sd.)"
+  # chrome/VERSION holds MAJOR=, MINOR=, BUILD=, PATCH= lines. The committed file is read because
+  # the Nexus overlay rewrites PATCH in the working tree.
+  echo "chromium $(git -C "$src" show HEAD:chrome/VERSION | sed -n 's/^[A-Z]*=//p' | paste -sd.)"
   echo "revision $(git -C "$src" rev-parse HEAD)"
 } > "$here/proto/chromium/REVISION"
 cd "$here"
 pnpm exec buf generate
+# The committed classes are Prettier-formatted; .prettierignore only excludes them from the lint check.
+pnpm exec prettier --ignore-path /dev/null --write src/proto/generated >/dev/null

@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Schemat nexus rejestrowany przez instalator Windows
 
 | | |
@@ -47,7 +48,7 @@ instalator użytkownika (`NexusOneSetup.exe`, `mini_installer`) go nie rejestrow
 
 ## 2. Decyzja
 
-Instalator Chromium zapisuje wszystkie wpisy rejestru schematu zgłoszonego w trybie instalacji jako `direct_launch_url_scheme`: w Chromium 156 funkcja `GetDirectLaunchEntries` (`chrome/installer/util/shell_util.cc`)
+Instalator Chromium zapisuje wszystkie wpisy rejestru schematu zgłoszonego w trybie instalacji jako `direct_launch_url_scheme`: w Chromium 156 i 157 funkcja `GetDirectLaunchEntries` (`chrome/installer/util/shell_util.cc`)
 dodaje `Software\Classes\<schemat>` z wartością `URL Protocol` i poleceniem `shell\open\command` przeglądarki, w HKCU przy instalacji użytkownika i w HKLM przy instalacji na komputer, a wpis `URLAssociations`
 w możliwościach aplikacji. Łatka `120-windows-install-identity.patch` ustawiała tę wartość na `nexus-one`; nic nie używało schematu `nexus-one://`. Zmieniono ją na `nexus`.
 Składnik `SchematNexus` w MSI zostaje: zapisuje ten sam klucz i zapewnia go także wtedy, gdy rejestracja instalatora nie ruszy.
@@ -58,8 +59,8 @@ Składnik `SchematNexus` w MSI zostaje: zapisuje ten sam klucz i zapewnia go tak
 
 | Element | Stan |
 |---|---|
-| Rejestracja | budowa Windows niewykonana; zachowanie `GetDirectLaunchEntries` odczytane z kodu Chromium 156; pozostaje sprawdzić klucz `HKCU\Software\Classes\nexus` po instalacji `NexusOneSetup.exe` i otwarcie odnośnika w przeglądarce |
-| Łatka | po zmianie jednego wiersza `update-chromium.py conflicts 156.0.8078.25` zgłosił zgodność wszystkich 22 łatek (kontrola nakładania, nie budowa) |
+| Rejestracja | budowa Windows niewykonana; zachowanie `GetDirectLaunchEntries` odczytane z kodu Chromium 156 i ponownie z drzewa 157.0.8103.78 (2026-11-15, bez zmian); pozostaje sprawdzić klucz `HKCU\Software\Classes\nexus` po instalacji `NexusOneSetup.exe` i otwarcie odnośnika w przeglądarce |
+| Łatka | po zmianie jednego wiersza `update-chromium.py conflicts 156.0.8078.25` zgłosił zgodność wszystkich 22 łatek (kontrola nakładania, nie budowa); na drzewie 157.0.8103.78 `apply-patches.sh` kod 0 (22 z 22), łatka `120` bez konfliktu |
 | Zderzenie z MSI | oba zapisują ten sam klucz z tymi samymi wartościami; usunięcie przez MSI kasuje klucz, usunięcie przez odinstalowanie Chromium też |
 
 ---

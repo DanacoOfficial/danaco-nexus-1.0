@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Architektura techniczna
 
 | | |
@@ -51,7 +52,7 @@ tokenu Nexus Home na sesję Sync, serwer Sync i serwer aktualizacji (Omaha 4 z C
 
 ```mermaid
 flowchart LR
-  user([Użytkownik]) --> browser[Nexus One<br/>Chromium 156 + nakładka]
+  user([Użytkownik]) --> browser[Nexus One<br/>Chromium 157 + nakładka]
   admin([Administrator IT]) -- "zasady GPO, plist, JSON; MSI" --> browser
   browser -- "OIDC PKCE, tokeny na zasób" --> home[Nexus Home<br/>OIDC, dostęp, plany]
   browser -- "Bearer: rozmowy, SSE, pliki,<br/>kalendarz, zasady profilu" --> api[Nexus<br/>API]

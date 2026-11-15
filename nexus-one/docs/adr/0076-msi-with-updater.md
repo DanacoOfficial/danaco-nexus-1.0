@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Instalator MSI instaluje też Nexus One Updater
 
 | | |
@@ -58,7 +59,7 @@ razem z przeglądarką. Właściciel zdecydował: tak, z możliwością wyłącz
 
 ## 3. Konsekwencje
 
-- Niesprawdzone: parametry wiersza poleceń `UpdaterSetup.exe` (zgodne z kodem 156: `install`, `system`, `silent`), zachowanie `Return="check"` przy zainstalowanym już
+- Niesprawdzone: parametry wiersza poleceń `UpdaterSetup.exe` (zgodne z kodem 156 i 157.0.8103.78, `chrome/updater/constants.h`: `install`, `system`, `silent`), zachowanie `Return="check"` przy zainstalowanym już
   aktualizatorze, samoodinstalowanie aktualizatora po usunięciu MSI i działanie zasad aktualizatora (Chromium Updater stosuje zasady komputera tylko na komputerach
   domenowych lub zarządzanych). Sprawdzenie wymaga budowy na maszynie Windows i podpisu `UpdaterSetup.exe` ([Blokady](../../BLOCKERS.md)).
 - Aktualizator opiera się na łatkach `080` i `180` (własne identyfikatory COM, rejestracja aplikacji; [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md)),

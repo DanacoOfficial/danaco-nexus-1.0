@@ -19,7 +19,7 @@ import type { Message } from '@bufbuild/protobuf';
 export const file_components_sync_protocol_journey_specifics: GenFile =
   /*@__PURE__*/
   fileDesc(
-    'CjBjb21wb25lbnRzL3N5bmMvcHJvdG9jb2wvam91cm5leV9zcGVjaWZpY3MucHJvdG8SB3N5bmNfcGIimAMKEEpvdXJuZXlTcGVjaWZpY3MSEgoKam91cm5leV9pZBgBIAEoCRINCgV0aXRsZRgCIAEoCRINCgVlbW9qaRgDIAEoCRIQCghvdmVydmlldxgEIAEoCRIWCg5zaG9ydF9vdmVydmlldxgFIAEoCRIqCiJjcmVhdGlvbl90aW1lX3dpbmRvd3NfZXBvY2hfbWljcm9zGAYgASgDEj8KD2hpc3RvcnlfZW50cmllcxgHIAMoCzImLnN5bmNfcGIuSm91cm5leVNwZWNpZmljcy5IaXN0b3J5RW50cnkSSQoUY29udGludWF0aW9uX3F1ZXJpZXMYCCADKAsyKy5zeW5jX3BiLkpvdXJuZXlTcGVjaWZpY3MuQ29udGludWF0aW9uUXVlcnkaPAoMSGlzdG9yeUVudHJ5EiwKJHZpc2l0X3RpbWVzdGFtcF93aW5kb3dzX2Vwb2NoX21pY3JvcxgBIAEoAxoyChFDb250aW51YXRpb25RdWVyeRINCgV0aXRsZRgBIAEoCRIOCgZwcm9tcHQYAiABKAlCKwolb3JnLmNocm9taXVtLmNvbXBvbmVudHMuc3luYy5wcm90b2NvbEgDUAE',
+    'CjBjb21wb25lbnRzL3N5bmMvcHJvdG9jb2wvam91cm5leV9zcGVjaWZpY3MucHJvdG8SB3N5bmNfcGIi+gQKEEpvdXJuZXlTcGVjaWZpY3MSEgoKam91cm5leV9pZBgBIAEoCRINCgV0aXRsZRgCIAEoCRINCgVlbW9qaRgDIAEoCRIQCghvdmVydmlldxgEIAEoCRIWCg5zaG9ydF9vdmVydmlldxgFIAEoCRIqCiJjcmVhdGlvbl90aW1lX3dpbmRvd3NfZXBvY2hfbWljcm9zGAYgASgDEj8KD2hpc3RvcnlfZW50cmllcxgHIAMoCzImLnN5bmNfcGIuSm91cm5leVNwZWNpZmljcy5IaXN0b3J5RW50cnkSSQoUY29udGludWF0aW9uX3F1ZXJpZXMYCCADKAsyKy5zeW5jX3BiLkpvdXJuZXlTcGVjaWZpY3MuQ29udGludWF0aW9uUXVlcnkSOQoLY29sbGVjdGlvbnMYCSADKAsyJC5zeW5jX3BiLkpvdXJuZXlTcGVjaWZpY3MuQ29sbGVjdGlvbho8CgxIaXN0b3J5RW50cnkSLAokdmlzaXRfdGltZXN0YW1wX3dpbmRvd3NfZXBvY2hfbWljcm9zGAEgASgDGjIKEUNvbnRpbnVhdGlvblF1ZXJ5Eg0KBXRpdGxlGAEgASgJEg4KBnByb21wdBgCIAEoCRpPCg5Db2xsZWN0aW9uSXRlbRI9Cg1oaXN0b3J5X2VudHJ5GAEgASgLMiYuc3luY19wYi5Kb3VybmV5U3BlY2lmaWNzLkhpc3RvcnlFbnRyeRpUCgpDb2xsZWN0aW9uEg0KBXRpdGxlGAEgASgJEjcKBWl0ZW1zGAIgAygLMiguc3luY19wYi5Kb3VybmV5U3BlY2lmaWNzLkNvbGxlY3Rpb25JdGVtQisKJW9yZy5jaHJvbWl1bS5jb21wb25lbnRzLnN5bmMucHJvdG9jb2xIA1AB',
   );
 
 /**
@@ -72,6 +72,14 @@ export type JourneySpecifics = Message<'sync_pb.JourneySpecifics'> & {
    * @generated from field: repeated sync_pb.JourneySpecifics.ContinuationQuery continuation_queries = 8;
    */
   continuationQueries: JourneySpecifics_ContinuationQuery[];
+
+  /**
+   * Collections in display order, may be empty. Collections only group pages
+   * from `history_entries`; they don't add pages to the journey.
+   *
+   * @generated from field: repeated sync_pb.JourneySpecifics.Collection collections = 9;
+   */
+  collections: JourneySpecifics_Collection[];
 };
 
 /**
@@ -123,3 +131,57 @@ export type JourneySpecifics_ContinuationQuery =
 export const JourneySpecifics_ContinuationQuerySchema: GenMessage<JourneySpecifics_ContinuationQuery> =
   /*@__PURE__*/
   messageDesc(file_components_sync_protocol_journey_specifics, 0, 1);
+
+/**
+ * A page card in a collection.
+ *
+ * @generated from message sync_pb.JourneySpecifics.CollectionItem
+ */
+export type JourneySpecifics_CollectionItem = Message<'sync_pb.JourneySpecifics.CollectionItem'> & {
+  /**
+   * Must also be in `history_entries` (matched by visit timestamp); the
+   * client resolves URL and title from local history and ignores items
+   * that aren't.
+   *
+   * @generated from field: optional sync_pb.JourneySpecifics.HistoryEntry history_entry = 1;
+   */
+  historyEntry?: JourneySpecifics_HistoryEntry | undefined;
+};
+
+/**
+ * Describes the message sync_pb.JourneySpecifics.CollectionItem.
+ * Use `create(JourneySpecifics_CollectionItemSchema)` to create a new message.
+ */
+export const JourneySpecifics_CollectionItemSchema: GenMessage<JourneySpecifics_CollectionItem> =
+  /*@__PURE__*/
+  messageDesc(file_components_sync_protocol_journey_specifics, 0, 2);
+
+/**
+ * A titled group of similar pages from this journey, shown as one section
+ * of the journey's details page.
+ *
+ * @generated from message sync_pb.JourneySpecifics.Collection
+ */
+export type JourneySpecifics_Collection = Message<'sync_pb.JourneySpecifics.Collection'> & {
+  /**
+   * Complete section heading, shown as-is.
+   *
+   * @generated from field: optional string title = 1;
+   */
+  title: string;
+
+  /**
+   * Collection items, in display order.
+   *
+   * @generated from field: repeated sync_pb.JourneySpecifics.CollectionItem items = 2;
+   */
+  items: JourneySpecifics_CollectionItem[];
+};
+
+/**
+ * Describes the message sync_pb.JourneySpecifics.Collection.
+ * Use `create(JourneySpecifics_CollectionSchema)` to create a new message.
+ */
+export const JourneySpecifics_CollectionSchema: GenMessage<JourneySpecifics_Collection> =
+  /*@__PURE__*/
+  messageDesc(file_components_sync_protocol_journey_specifics, 0, 3);

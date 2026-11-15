@@ -18,9 +18,49 @@ import type { Message } from '@bufbuild/protobuf';
 export const file_components_sync_protocol_encrypted_tab_context_item_specifics: GenFile =
   /*@__PURE__*/
   fileDesc(
-    'CkNjb21wb25lbnRzL3N5bmMvcHJvdG9jb2wvZW5jcnlwdGVkX3RhYl9jb250ZXh0X2l0ZW1fc3BlY2lmaWNzLnByb3RvEgdzeW5jX3BiInkKIEVuY3J5cHRlZFRhYkNvbnRleHRJdGVtU3BlY2lmaWNzEhQKDGNvbnRhaW5lcl9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgJEi4KDmVuY3J5cHRlZF9kYXRhGAMgASgLMhYuc3luY19wYi5FbmNyeXB0ZWREYXRhQisKJW9yZy5jaHJvbWl1bS5jb21wb25lbnRzLnN5bmMucHJvdG9jb2xIA1AB',
+    'CkNjb21wb25lbnRzL3N5bmMvcHJvdG9jb2wvZW5jcnlwdGVkX3RhYl9jb250ZXh0X2l0ZW1fc3BlY2lmaWNzLnByb3RvEgdzeW5jX3BiIlYKFVRhYkNvbnRleHRJdGVtQ29udGVudBISCghyYXdfZGF0YRgBIAEoDEgAEh4KFGd6aXBfY29tcHJlc3NlZF9kYXRhGAIgASgMSABCCQoHY29udGVudCJ8CiBFbmNyeXB0ZWRUYWJDb250ZXh0SXRlbVNwZWNpZmljcxIUCgxjb250YWluZXJfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCRIxChFlbmNyeXB0ZWRfY29udGVudBgDIAEoCzIWLnN5bmNfcGIuRW5jcnlwdGVkRGF0YUIrCiVvcmcuY2hyb21pdW0uY29tcG9uZW50cy5zeW5jLnByb3RvY29sSANQAQ',
     [file_components_sync_protocol_encryption],
   );
+
+/**
+ * Plaintext content serialized and encrypted into
+ * EncryptedTabContextItemSpecifics.encrypted_content.
+ *
+ * @generated from message sync_pb.TabContextItemContent
+ */
+export type TabContextItemContent = Message<'sync_pb.TabContextItemContent'> & {
+  /**
+   * @generated from oneof sync_pb.TabContextItemContent.content
+   */
+  content:
+    | {
+        /**
+         * Uncompressed payload bytes.
+         *
+         * @generated from field: bytes raw_data = 1;
+         */
+        value: Uint8Array;
+        case: 'rawData';
+      }
+    | {
+        /**
+         * Gzip-compressed (RFC 1952) payload bytes.
+         *
+         * @generated from field: bytes gzip_compressed_data = 2;
+         */
+        value: Uint8Array;
+        case: 'gzipCompressedData';
+      }
+    | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message sync_pb.TabContextItemContent.
+ * Use `create(TabContextItemContentSchema)` to create a new message.
+ */
+export const TabContextItemContentSchema: GenMessage<TabContextItemContent> =
+  /*@__PURE__*/
+  messageDesc(file_components_sync_protocol_encrypted_tab_context_item_specifics, 0);
 
 /**
  * Specifics for ENCRYPTED_TAB_CONTEXT_ITEM.
@@ -44,9 +84,12 @@ export type EncryptedTabContextItemSpecifics =
     itemId: string;
 
     /**
-     * @generated from field: optional sync_pb.EncryptedData encrypted_data = 3;
+     * Encrypted serialized TabContextItemContent proto, encrypted with the
+     * container's encryption key.
+     *
+     * @generated from field: optional sync_pb.EncryptedData encrypted_content = 3;
      */
-    encryptedData?: EncryptedData | undefined;
+    encryptedContent?: EncryptedData | undefined;
   };
 
 /**
@@ -55,4 +98,4 @@ export type EncryptedTabContextItemSpecifics =
  */
 export const EncryptedTabContextItemSpecificsSchema: GenMessage<EncryptedTabContextItemSpecifics> =
   /*@__PURE__*/
-  messageDesc(file_components_sync_protocol_encrypted_tab_context_item_specifics, 0);
+  messageDesc(file_components_sync_protocol_encrypted_tab_context_item_specifics, 1);

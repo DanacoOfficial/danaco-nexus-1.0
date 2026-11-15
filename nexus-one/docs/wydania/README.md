@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # docs/wydania — Wydania Nexus One
 
 | | |
@@ -27,6 +28,7 @@ Użytkownicy i właściciel (opisy wydań), wydawca przeglądarki i deweloperzy 
 | `154.0.8037.1004.md` | opis wydania 154.0.8037.1004 (spisany w trakcie budowy) | człowiek | tak |
 | `chromium-155.0.8059.39-konflikty.md` | raport konfliktów łatek dla Chromium 155.0.8059.39 | `update-chromium.py conflicts` i człowiek | tak |
 | `chromium-156.0.8078.25-konflikty.md` | raport konfliktów łatek dla Chromium 156.0.8078.25 i wynik przeniesienia | `update-chromium.py conflicts` i człowiek | tak |
+| `chromium-157.0.8103.78-konflikty.md` | raport konfliktów łatek dla Chromium 157.0.8103.78 (bieżący pin), wybór wersji, przeniesienie łatek i przygotowanie drzewa | `update-chromium.py conflicts` i człowiek | tak |
 
 ## Sprzątanie
 Opisy wydań i raporty zostają jako historia. Plik nowego wydania dopisuje się do wykazu w tej samej zmianie; plików wydań starszych niż dwa lata człowiek usuwa przez kosz

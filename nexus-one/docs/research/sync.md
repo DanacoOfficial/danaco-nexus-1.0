@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Badanie Chromium: silnik synchronizacji i protokół
 
 | | |
@@ -76,8 +77,8 @@ Definicje: `components/sync/protocol/sync.proto` (`ClientToServerMessage`, `Clie
 - Uwierzytelnianie: silnik pobiera token z `IdentityManager`, a konto trafia tam przez punkty zgodne z Gaia i wymianę tokenu Nexus Home
   ([Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](../adr/0019-browser-authentication.md)); `SyncAuthManager` nie jest zmieniany.
 - Serwer implementuje semantykę `loopback_server.cc` (wersjonowanie, konflikty, `store_birthday`) na PostgreSQL.
-- Definicje protokołu w `sync/apps/api/proto/chromium/` pochodzą z Chromium 154.0.8037.57 i nie zostały jeszcze porównane z wersją 156
-  ([Przejście na Chromium 156](../adr/0073-chromium-156.md)).
+- Definicje protokołu w `sync/apps/api/proto/chromium/` pochodzą z Chromium 157.0.8103.78 (`proto/chromium/REVISION`, odświeżone
+  2026-11-15 skryptem `sync/apps/api/scripts/sync-proto.sh`); notatki tego dokumentu opisują drzewo 154.0.8037.57.
 
 ---
 
