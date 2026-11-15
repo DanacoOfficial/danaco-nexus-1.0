@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { createLocalJWKSet, exportJWK, generateKeyPair, type JWK, SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 import { HomeUnavailableError, homeAccounts, homeTokenVerifier } from './home.js';
@@ -10,7 +11,7 @@ async function setup() {
   const verify = homeTokenVerifier(testConfig(), createLocalJWKSet({ keys: [jwk] }));
   const sign = (
     claims: Record<string, unknown>,
-    options: { audience?: string; issuer?: string; typ?: string; subject?: string | null } = {},
+    options: { audience?: string | string[]; issuer?: string; typ?: string; subject?: string | null } = {},
   ) => {
     const jwt = new SignJWT({ scope: 'openid nexus.mail', client_id: 'nexus-mail-web', ...claims })
       .setProtectedHeader({ alg: 'ES256', kid: 'k1', typ: options.typ ?? 'at+jwt' })
@@ -37,6 +38,23 @@ describe('Nexus Home access tokens', () => {
     expect(await verify(await sign({ client_id: 'nexus-mail-mobile' }))).toMatchObject({
       clientId: 'nexus-mail-mobile',
     });
+  });
+
+  it('accepts the token Home issues to the webmail: audiences of both resources, the assistant scope and sid', async () => {
+    const { verify, sign } = await setup();
+    // HOME_SCOPE of the webmail asks for nexus.mail and nexus.assistant, so Home names both audiences, the Nexus API
+    // first, and states the refresh family as `sid`, the same value its back-channel logout tokens carry.
+    const token = await sign(
+      { scope: 'openid email profile offline_access nexus.mail nexus.assistant', sid: 'rodzina-1' },
+      { audience: ['nexus-api', 'nexus-mail'] },
+    );
+    expect(await verify(token)).toEqual({
+      subject: 'konto-1',
+      clientId: 'nexus-mail-web',
+      scopes: ['openid', 'email', 'profile', 'offline_access', 'nexus.mail', 'nexus.assistant'],
+      sessionId: 'rodzina-1',
+    });
+    expect(await verify(await sign({}, { audience: ['nexus-api', 'nexus-one-sync'] }))).toBeNull();
   });
 
   it('refuses tokens of other applications, audiences, issuers, types and without the scope', async () => {
