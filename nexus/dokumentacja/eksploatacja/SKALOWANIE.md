@@ -129,7 +129,7 @@ produkcji:
 |---|---|---|
 | włączenie jednostek | `/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/enabled.tsv` | `danaco-nexus.target.wants/danaco-nexus-api-replika.service` i `danaco-nexus.target.wants/danaco-nexus-worker-2.service` (dowiązania zakłada `danaco-config-deploy --deploy`; jednostki startują z `danaco-nexus.target`) |
 | podział pamięci | nadpisanie `danaco-nexus-worker.service.d/memory.conf` | `MemoryHigh=16%`, `MemoryMax=20%` |
-| budżet połączeń i równoległość | plik wartości etapu `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/production.env` (czytany po pliku `nexus.env`, więc nadpisuje jego wartości) | `NEXUS_BAZA_REPLIKI_API=2`, `NEXUS_BAZA_PROCESY_ROBOCZE=2`, `NEXUS_WORKER_CONCURRENCY=2` (każda z dwóch instancji; łącznie 4 zadania naraz zamiast 3) |
+| budżet połączeń i równoległość | plik wartości etapu `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/production.env` (czytany po pliku `nexus.env`, więc nadpisuje jego wartości) | `NEXUS_BAZA_REPLIKI_API=2`, `NEXUS_BAZA_PROCESY_ROBOCZE=2`, `NEXUS_WORKER_CONCURRENCY=2` (każda z dwóch instancji; łącznie 4 zadania naraz zamiast 3), `NEXUS_BAZA_PULA=8` i `NEXUS_BAZA_NADMIAR=4` (przy domyślnych 10/5 budżet wynosi 89 połączeń przy `max_connections` 80; po zmianie 77 — `baza-polaczenia` 15.11.2026: „mieści się”) |
 
 Wartości z pliku etapu obowiązują po ponownym uruchomieniu procesów (wdrożenie wydania albo
 `deploy/wdrozenie-kroczace.sh`). Kontrola po wdrożeniu: `systemctl is-active danaco-nexus-api-replika
