@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Poczta e-mail: IMAP (odczyt, wyszukiwanie, szkice) i SMTP (wysyłanie).
 
 Poświadczenia leżą w pliku ``poczta_config_file`` (JSON zapisywany przez
@@ -7,7 +8,9 @@ albo – w starszym formacie – jedno konto. Każde konto może mieć podpis HT
 smtplib) – API wywołuje je w wątku (``asyncio.to_thread``), narzędzia agenta
 działają w wątku puli. Połączenia wyłącznie szyfrowane (TLS / STARTTLS),
 z weryfikacją certyfikatu, i wyłącznie z serwerami o adresach publicznych na portach poczty
-(``sprawdz_serwer``).
+(``sprawdz_serwer``). SMTP na portach 465 i 587 idzie tunelem ``CONNECT`` proxy ruchu wychodzącego bramy
+(``HTTPS_PROXY``, decyzja D18), gdy serwer nie jest w ``NO_PROXY``; IMAP i port 25 łączą się bezpośrednio
+(proxy przepuszcza tylko porty grupy ``smtp``).
 
 Sprawdzenie konfiguracji: ``python -m nexus.mail sprawdz``.
 """
@@ -27,6 +30,8 @@ import socket
 import ssl
 import sys
 import time
+import urllib.parse
+import urllib.request
 import uuid
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -567,6 +572,66 @@ def _polacz_z_adresem(
     raise blad or OSError("Brak adresu serwera poczty.")
 
 
+#: Porty SMTP, które proxy ruchu wychodzącego przepuszcza (grupa ``smtp`` w ``egress.json`` bramy).
+SMTP_PROXY_PORTS = (465, 587)
+PROXY_HEADER_LIMIT = 8192
+
+
+def smtp_proxy(host: str, port: int) -> tuple[str, int] | None:
+    """Adres proxy z ``HTTPS_PROXY`` dla serwera SMTP; ``None`` — połączenie bezpośrednie.
+
+    Bezpośrednio idą: porty spoza grupy ``smtp`` proxy, serwery z ``NO_PROXY`` (domeny Nexusa) i procesy
+    bez ``HTTPS_PROXY``. Proxy inne niż ``http://`` daje ``MailError`` zamiast cichego obejścia bramy.
+    """
+    if port not in SMTP_PROXY_PORTS:
+        return None
+    proxies = urllib.request.getproxies_environment()
+    address = proxies.get("https", "")
+    if not address or urllib.request.proxy_bypass_environment(host, proxies):
+        return None
+    url = urllib.parse.urlsplit(address if "://" in address else f"http://{address}")
+    if url.scheme != "http" or not url.hostname:
+        raise MailError(f"Proxy ruchu wychodzącego {url.scheme}://{url.hostname} nie jest proxy HTTP.")
+    return url.hostname, url.port or 80
+
+
+def _connect_tunnel(proxy: tuple[str, int], host: str, port: int, limit: float | None) -> socket.socket:
+    """Gniazdo zestawione przez proxy żądaniem ``CONNECT host:port``; po odpowiedzi 200 płynie SMTP.
+
+    Cel to nazwa serwera: proxy samo rozwiązuje ją i łączy się wyłącznie z adresem publicznym.
+    """
+    name = f"[{host}]" if ":" in host else host.encode("idna").decode("ascii")
+    target = f"{name}:{port}"
+    sock = socket.create_connection(proxy, limit)
+    try:
+        sock.sendall(f"CONNECT {target} HTTP/1.1\r\nHost: {target}\r\n\r\n".encode("ascii"))
+        head = b""
+        # Bajt po bajcie: na porcie 587 serwer mówi pierwszy, więc powitanie może przyjść tuż za nagłówkiem.
+        while not head.endswith(b"\r\n\r\n"):
+            byte = sock.recv(1)
+            if not byte or len(head) >= PROXY_HEADER_LIMIT:
+                raise OSError(f"Proxy ruchu wychodzącego przerwało połączenie z {target}.")
+            head += byte
+        status_line = head.split(b"\r\n", 1)[0].decode("latin-1")
+        parts = status_line.split(" ", 2)
+        if len(parts) < 2 or parts[1] != "200":
+            raise OSError(f"Proxy ruchu wychodzącego odmówiło połączenia z {target}: {status_line}")
+    except BaseException:
+        sock.close()
+        raise
+    return sock
+
+
+def _smtp_socket(
+    host: str, addresses: tuple[str, ...], port: int, limit: float | None, source: tuple[str, int] | None
+) -> socket.socket:
+    """Gniazdo TCP serwera SMTP: tunelem proxy ruchu wychodzącego albo na adres sprawdzony w DNS."""
+    proxy = smtp_proxy(host, port)
+    if proxy is None:
+        return _polacz_z_adresem(addresses, port, limit, source)
+    return _connect_tunnel(proxy, host, port, limit)
+
+
 def _imap_na_adres(
     host: str, adresy: tuple[str, ...], port: int, context: ssl.SSLContext, timeout: float
 ) -> imaplib.IMAP4:
@@ -597,21 +662,25 @@ def _imap_na_adres(
 
 
 def _polacz_smtp(config: MailConfig, timeout: float) -> smtplib.SMTP:
-    """Połączenie SMTP (TLS albo STARTTLS) z weryfikacją certyfikatu, z adresem sprawdzonym w DNS."""
+    """Połączenie SMTP (TLS albo STARTTLS) z weryfikacją certyfikatu, z adresem sprawdzonym w DNS.
+
+    Na portach 465 i 587 połączenie idzie przez proxy ruchu wychodzącego, gdy proces ma ``HTTPS_PROXY``
+    (``smtp_proxy``); kontrola ``sprawdz_serwer`` obowiązuje w obu drogach.
+    """
     adresy = sprawdz_serwer(config.smtp_host, config.smtp_port)
     context = ssl.create_default_context()
     if config.smtp_security == "ssl":
 
         class SmtpSslNaAdres(smtplib.SMTP_SSL):
             def _get_socket(self, host: str, port: int, limit: float) -> socket.socket:
-                gniazdo = _polacz_z_adresem(adresy, port, limit, self.source_address)
+                gniazdo = _smtp_socket(host, adresy, port, limit, self.source_address)
                 return self.context.wrap_socket(gniazdo, server_hostname=self._host)
 
         return SmtpSslNaAdres(config.smtp_host, config.smtp_port, context=context, timeout=timeout)
 
     class SmtpNaAdres(smtplib.SMTP):
         def _get_socket(self, host: str, port: int, limit: float) -> socket.socket:
-            return _polacz_z_adresem(adresy, port, limit, self.source_address)
+            return _smtp_socket(host, adresy, port, limit, self.source_address)
 
     smtp = SmtpNaAdres(config.smtp_host, config.smtp_port, timeout=timeout)
     smtp.starttls(context=context)

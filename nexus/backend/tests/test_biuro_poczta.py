@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy poczty: parsowanie wiadomości, klient IMAP/SMTP (atrapy), narzędzia agenta i API modułu."""
 
 from __future__ import annotations
@@ -767,6 +768,8 @@ def test_polaczenie_z_poczta_idzie_na_adres_sprawdzony_w_dns(monkeypatch: pytest
     """Kolejna odpowiedź DNS (inny adres przy krótkim czasie życia) nie zmienia celu połączenia."""
     from nexus import mail
 
+    for zmienna in ("HTTPS_PROXY", "https_proxy"):
+        monkeypatch.delenv(zmienna, raising=False)
     odpowiedzi = iter(["5.39.69.152", "127.0.0.1", "127.0.0.1", "127.0.0.1"])
 
     def dns(host: Any, port: Any, *args: Any, **kwargs: Any) -> Any:
@@ -799,6 +802,87 @@ def test_polaczenie_z_poczta_idzie_na_adres_sprawdzony_w_dns(monkeypatch: pytest
     with pytest.raises(OSError):
         mail._polacz_smtp(konfiguracja, 5)
     assert polaczenia == ["5.39.69.152", "5.39.69.152", "5.39.69.152"]
+
+
+def _proxy_proby(odpowiedz: bytes) -> tuple[int, list[bytes]]:
+    """Proxy na 127.0.0.1 przyjmujące jedno połączenie: zapisuje nagłówek żądania i odsyła ``odpowiedz``."""
+    import threading
+
+    serwer = socket.create_server(("127.0.0.1", 0))
+    zadania: list[bytes] = []
+
+    def obsluz() -> None:
+        polaczenie, _ = serwer.accept()
+        with polaczenie, serwer:
+            naglowek = b""
+            while not naglowek.endswith(b"\r\n\r\n"):
+                naglowek += polaczenie.recv(1)
+            zadania.append(naglowek)
+            polaczenie.sendall(odpowiedz)
+
+    threading.Thread(target=obsluz, daemon=True).start()
+    return serwer.getsockname()[1], zadania
+
+
+def test_smtp_idzie_przez_proxy_tylko_na_portach_grupy_smtp(monkeypatch: pytest.MonkeyPatch) -> None:
+    """D18: ``HTTPS_PROXY`` obejmuje SMTP 465 i 587; ``NO_PROXY`` i port 25 idą bezpośrednio."""
+    from nexus import mail
+
+    for zmienna in ("HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy"):
+        monkeypatch.delenv(zmienna, raising=False)
+    assert mail.smtp_proxy("smtp.example.com", 587) is None
+
+    monkeypatch.setenv("HTTPS_PROXY", "http://127.0.0.1:18482")
+    monkeypatch.setenv("NO_PROXY", "localhost,127.0.0.1,danaco-nexus.pl,.danaco-nexus.pl")
+    assert mail.smtp_proxy("smtp.example.com", 587) == ("127.0.0.1", 18482)
+    assert mail.smtp_proxy("smtp.example.com", 465) == ("127.0.0.1", 18482)
+    assert mail.smtp_proxy("smtp.example.com", 25) is None
+    assert mail.smtp_proxy("mail.danaco-nexus.pl", 465) is None
+
+    monkeypatch.setenv("HTTPS_PROXY", "socks5://127.0.0.1:1080")
+    with pytest.raises(MailError, match="nie jest proxy HTTP"):
+        mail.smtp_proxy("smtp.example.com", 587)
+
+
+def test_tunel_connect_oddaje_powitanie_serwera_przyslane_razem_z_odpowiedzia_proxy(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from nexus import mail
+
+    port, zadania = _proxy_proby(b"HTTP/1.1 200 Connection established\r\n\r\n220 smtp.example.com ESMTP\r\n")
+    monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{port}")
+    monkeypatch.delenv("NO_PROXY", raising=False)
+    monkeypatch.delenv("no_proxy", raising=False)
+
+    with mail._smtp_socket("smtp.example.com", ("5.39.69.152",), 587, 5, None) as gniazdo:
+        assert gniazdo.recv(100).startswith(b"220 smtp.example.com")
+    assert zadania == [b"CONNECT smtp.example.com:587 HTTP/1.1\r\nHost: smtp.example.com:587\r\n\r\n"]
+
+
+def test_odmowa_proxy_konczy_wysylke_bez_polaczenia_bezposredniego(monkeypatch: pytest.MonkeyPatch) -> None:
+    from nexus import mail
+
+    port, zadania = _proxy_proby(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
+    monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{port}")
+    monkeypatch.delenv("NO_PROXY", raising=False)
+    monkeypatch.delenv("no_proxy", raising=False)
+    prawdziwy_dns = socket.getaddrinfo
+
+    def dns(host: Any, port: Any, *args: Any, **kwargs: Any) -> Any:
+        if host != "smtp.example.com":
+            return prawdziwy_dns(host, port, *args, **kwargs)
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("5.39.69.152", port))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", dns)
+    konfiguracja = mail.MailConfig(
+        login="konto", password="haslo", address="konto@example.com", smtp_host="smtp.example.com"
+    )
+    wiadomosc = EmailMessage()
+    wiadomosc["To"] = "odbiorca@example.com"
+
+    with pytest.raises(MailError, match="403 Forbidden"):
+        mail.send_message(konfiguracja, wiadomosc, timeout=5)
+    assert zadania == [b"CONNECT smtp.example.com:465 HTTP/1.1\r\nHost: smtp.example.com:465\r\n\r\n"]
 
 
 def test_imap_na_porcie_143_podnosi_polaczenie_do_tls(monkeypatch: pytest.MonkeyPatch) -> None:
