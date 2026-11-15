@@ -93,6 +93,27 @@ zbuduj_aplikacji() {
     exit 1
   fi
 
+  # Warianty PostgreSQL testów (migracje obu baz, przeniesienie danych, wyścigi płatności) biegną na stałym
+  # klastrze testów (deploy/test-postgres.sh, decyzja D22); bez niego kontrola nie byłaby pełna.
+  : "${NEXUS_HOME_TEST_POSTGRES_URL:=$("$KORZEN_KODU/deploy/test-postgres.sh" adres)}"
+  export NEXUS_HOME_TEST_POSTGRES_URL
+  powiedz "--- klaster testowy PostgreSQL ($NEXUS_HOME_TEST_POSTGRES_URL) ---"
+  if ! (cd / && "$python" -c '
+import asyncio, os
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import create_async_engine
+
+async def sprawdz():
+    engine = create_async_engine(os.environ["NEXUS_HOME_TEST_POSTGRES_URL"])
+    async with engine.connect() as polaczenie:
+        await polaczenie.execute(text("SELECT 1"))
+    await engine.dispose()
+
+asyncio.run(sprawdz())') >>"$DZIENNIK" 2>&1; then
+    powiedz "BŁĄD: klaster testowy PostgreSQL nie odpowiada (stan: deploy/test-postgres.sh stan)"
+    exit 1
+  fi
+
   powiedz "--- kontrola jakości zaplecza (danaco-quality-check backend --full) ---"
   QUALITY_CHECK_PYTHON="$python" PYTHONPATH="$KORZEN_KODU/backend" danaco-quality-check "$KORZEN_KODU/backend" --full >>"$DZIENNIK" 2>&1
 

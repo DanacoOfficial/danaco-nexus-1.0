@@ -340,7 +340,9 @@ Testy nie łączą się z siecią: `AtrapaStripe` zastępuje klienta Stripe, `ht
 transport `KlientHttpStripe`, a zdarzenia webhooka są podpisywane sekretem testowym. Warianty
 PostgreSQL (`test_platnosci_wyscig.py`, równoległe doręczenia, przeniesienie) wymagają
 `NEXUS_HOME_TEST_POSTGRES_URL` — adresu serwera testowego, na którym testy zakładają i usuwają własne
-bazy; pomiar wyścigu bez wstrzymania włącza `NEXUS_HOME_TEST_WYSCIG_PRZEBIEGI`.
+bazy; pomiar wyścigu bez wstrzymania włącza `NEXUS_HOME_TEST_WYSCIG_PRZEBIEGI`. Stały serwer testowy
+zakłada `deploy/test-postgres.sh zaloz` (kontener `nexus-home-test-postgres`, `127.0.0.1:15433`); adres
+podaje `deploy/test-postgres.sh adres`, a kontrola wydań ustawia go sama.
 
 ---
 
