@@ -2421,7 +2421,7 @@
       "SharedRights": {
         "type": "string",
         "enum": ["read", "read-send"],
-        "description": "read: read the mailbox; read-send: also file, delete and send as the mailbox (ADR-0030)"
+        "description": "read: read the mailbox; read-send: full access to all folders of the mailbox (group membership in Stalwart 0.16.24, including creating and deleting folders) and sending as the mailbox (ADR-0030)"
       },
       "SharedMailbox": {
         "type": "object",

@@ -1,7 +1,8 @@
 <!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # ADR-0030: Skrzynki współdzielone organizacji
 
-Status: przyjęta, 2026-09-30
+Status: przyjęta, 2026-09-30; uzupełniona 2026-11-15 (wysyłka jako skrzynka; zakres prawa `read-send` przyjęty decyzją
+Danaco Official D28)
 
 ## Kontekst
 
@@ -40,6 +41,11 @@ w `admin-api`), bo operacje na skrzynce wyznaczają organizację z właściciela
   dopisuje więc konto grupowe do `memberGroupIds` członka (łatka `memberGroupIds/{id grupy}`, inne grupy bez
   zmian), a `read` i odebranie je usuwają. Członek grupy dostaje w swoim koncie tożsamość z adresem skrzynki
   i pełny dostęp do jej folderów, także założonych później. `read` zostaje dostępem tylko przez `shareWith`.
+- Zakres `read-send` (decyzja Danaco Official D28, 2026-11-15): w Stalwarcie 0.16.24 prawo „odczyt i wysyłka” daje
+  pełny dostęp do folderów skrzynki (odczyt, zapis, przenoszenie i usuwanie wiadomości, zakładanie i usuwanie
+  folderów) oraz wysyłkę jako skrzynka. Przyjęte bez ograniczeń po stronie płaszczyzny sterowania: serwer nie ma
+  członkostwa w grupie z prawami węższymi niż pełne, a węższe prawa `shareWith` nie dają wysyłki. Przegląd
+  zakresu przy aktualizacji Stalwarta: test `serwer/tests/integration/shared-mailbox.test.ts`.
 - Odebranie (`DELETE …/members/{memberId}`) ustawia `shareWith/{id}` na `null` i usuwa członkostwo; usunięcie skrzynki
   (`DELETE …/{mailboxId}`) idzie ścieżką zwykłego usuwania (409 pod legal hold, adres zarezerwowany),
   a klucze obce `ON DELETE CASCADE` usuwają nadania, także przy usunięciu skrzynki członka.
@@ -56,7 +62,8 @@ w `admin-api`), bo operacje na skrzynce wyznaczają organizację z właściciela
 - Folder utworzony w skrzynce współdzielonej po nadaniu nie ma praw członków z dostępem `read`; ponowne
   nadanie (ten sam `PUT`) je uzupełnia. Trzeba to opisać administratorom (dokumentacja/operations.md).
 - `read-send` daje pełny dostęp do skrzynki (zakładanie i usuwanie folderów), szerszy niż prawa ACL z punktu
-  „Prawa”; tożsamość nadawcy jest w koncie członka (`Identity/get` własnego konta), nie w koncie grupowym.
+  „Prawa” (przyjęte: D28); administrator organizacji nadaje go tylko osobom, które mogą zarządzać całą skrzynką;
+  tożsamość nadawcy jest w koncie członka (`Identity/get` własnego konta), nie w koncie grupowym.
   Sprawdzenie: `serwer/tests/integration/shared-mailbox.test.ts` („sends as the shared mailbox only with the
   read-send right”) wobec Stalwarta 0.16.24.
 - Nadania w tabeli mogą rozjechać się z ACL serwera, gdy ktoś zmieni `shareWith` poza portalem;

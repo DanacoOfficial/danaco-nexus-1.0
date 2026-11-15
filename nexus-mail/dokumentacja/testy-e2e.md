@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus Mail — Testy end-to-end
 
 | | |
@@ -9,7 +10,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | Nexus 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-11-06 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -23,7 +24,7 @@
 | **Poza zakresem** | testy jednostkowe i komponentów (opis w README pakietów), testy serwera poczty ([serwer/tests](../serwer/tests/README.md)), drugi składnik, zasady haseł i captcha (testy Nexus Home) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [UX Nexus Mail](ux.md) · [Wdrożenie](deployment.md) · [Blokady](blokady.md) · [Scenariusze w repozytorium](../aplikacja/tests/e2e/README.md) |
-| **Źródła normatywne** | `aplikacja/tests/e2e` (`stack.sh`, `accounts.ts`, scenariusze), `aplikacja/playwright.config.ts`, `serwer/scripts/e2e-stalwart.mjs`, `aplikacja/apps/desktop/e2e`, `aplikacja/apps/mobile/.maestro`, `aplikacja/vitest.config.ts` (wykluczenia z pomiaru, rozdział 8) |
+| **Źródła normatywne** | `aplikacja/tests/e2e` (`stack.sh`, `accounts.ts`, `native-account.mjs`, scenariusze), `aplikacja/playwright.config.ts`, `serwer/scripts/e2e-stalwart.mjs`, `aplikacja/apps/desktop/e2e`, `aplikacja/apps/mobile/.maestro`, `aplikacja/vitest.config.ts` (wykluczenia z pomiaru, rozdział 8) |
 | **Zasada nadrzędna** | Scenariusz napisany, ale nieuruchomiony, jest w dokumencie oznaczony jako nieuruchomiony. Gdy opis i kod się różnią, rozstrzyga kod. |
 
 ## Spis treści
@@ -36,6 +37,7 @@
    - [4.2 Opisy scenariuszy](#42-opisy-scenariuszy)
    - [4.3 Uwaga o selektorach okna wiadomości](#43-uwaga-o-selektorach-okna-wiadomości)
 5. [Klienci natywni (desktop i mobile)](#5-klienci-natywni-desktop-i-mobile)
+   - [5.1 Stan uruchomień (15.11.2026)](#51-stan-uruchomień-15112026)
 6. [Pomiary wydajności](#6-pomiary-wydajności)
 7. [Kryteria odbioru](#7-kryteria-odbioru)
 8. [Warstwy wyłączone z pomiaru pokrycia testów jednostkowych](#8-warstwy-wyłączone-z-pomiaru-pokrycia-testów-jednostkowych)
@@ -54,8 +56,13 @@ Testy end-to-end uruchamia lokalna kontrola wydań (`infrastruktura/deploy/wydan
 ```bash
 cd serwer && scripts/dev-stack.sh up
 cd ../aplikacja && NEXUS_HOME_KOD=<checkout nexus-home> tests/e2e/stack.sh up && pnpm test:e2e
+node tests/e2e/native-account.mjs    # konto scenariuszy natywnych (rozdział 3), przed rozdziałem 5
 tests/e2e/stack.sh down
 ```
+
+Stos używa wspólnych kontenerów projektu `nexus-mail-postgres` (`127.0.0.1:15432`) i `nexus-mail-valkey` (`127.0.0.1:16379`),
+z których korzystają też testy integracyjne serwera. Na serwerze danaco-nexus cały przebieg (od `dev-stack.sh up` do
+`stack.sh down`) uruchamia się pod blokadą `flock /danaco-nexus/danaco-projects/danaco-nexus-1.0/worktrees/.nexus-mail-dev.lock`.
 
 Raport HTML: `aplikacja/.run/e2e/report`, ślady nieudanych testów: `.run/e2e/results`.
 
@@ -66,18 +73,20 @@ Raport HTML: `aplikacja/.run/e2e/report`, ślady nieudanych testów: `.run/e2e/r
 | Usługa | Adres | Uwagi |
 |---|---|---|
 | Stalwart, DNS, Mailpit (TLS), clamav-milter | stos serwera (`dev-stack.sh up`) | domena `example.edu` w katalogu OIDC |
-| Nexus Home | `127.0.0.1:13200` (strony), `127.0.0.1:13201` (zaplecze) | klienci `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`; domena adresów kont z `E2E_ACCOUNT_DOMAIN` (domyślnie `example.edu`); baza SQLite w `.run/e2e/home` |
+| PostgreSQL projektu | `127.0.0.1:15432` (kontener `nexus-mail-postgres`) | stos łączy się własną rolą `nexus_e2e` (hasło w `.run/e2e/secrets/postgres`, przekazywane na standardowym wejściu); rolę i bazy `nexus_e2e_control`, `nexus_e2e_admin` zakłada rola administratora z `E2E_POSTGRES_USER` (domyślnie `nexus` jak w `infrastruktura/compose/compose.yaml`; kontener założony 30.09.2026 ma rolę `accounts`) przez `sudo docker exec nexus-mail-postgres psql` |
+| Valkey projektu | `127.0.0.1:16379` (kontener `nexus-mail-valkey`) | hasło z `E2E_VALKEY_URL` albo z pliku `E2E_VALKEY_PASSWORD_FILE` (domyślnie `infrastruktura/compose/secrets/valkey_password`); wartość nie jest wypisywana |
+| Nexus Home | `127.0.0.1:13200` (strony), `127.0.0.1:13201` (zaplecze) | klienci `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin` oraz klienci natywni `nexus-mail-desktop` i `nexus-mail-mobile` (powrót na `pl.danaco-core.nexus-mail://callback`); domena adresów kont z `E2E_ACCOUNT_DOMAIN` (domyślnie `example.edu`); baza SQLite w `.run/e2e/home` |
 | serwer Caddy | `poczta.localhost:13110` | webmail w katalogu głównym, `/ustawienia` i `/admin` jak na production |
 | webmail (serwer aplikacji) | `127.0.0.1:13100` | Valkey DB 6 |
 | płaszczyzna sterowania | `127.0.0.1:13002` | baza `nexus_e2e_control`, domena samoobsługowa `example.edu`, wystawca tokenów poczty, domena adresów osobistych `PERSONAL_MAIL_DOMAIN` |
 | Account Center | `127.0.0.1:13101` | Valkey DB 7 |
 | admin-api, portal | `127.0.0.1:13004`, `127.0.0.1:13102` | baza `nexus_e2e_admin`, Valkey DB 8 |
-| asystent | `127.0.0.1:13003` | atrapa API asystenta Nexusa (`127.0.0.1:13005`, `aplikacja/tests/e2e/nexus-assistant-double.mjs`) |
+| asystent | `127.0.0.1:13003` | mock API asystenta Nexusa (`127.0.0.1:13005`, `aplikacja/tests/e2e/nexus-assistant-double.mjs`) |
 
-`NEXUS_HOME_KOD=<checkout nexus-home z .venv> stack.sh up` wykonuje po kolei:
+`NEXUS_HOME_KOD=<checkout nexus-home z .venv> stack.sh up` (`.venv` z `uv sync --extra test` w `backend/` checkoutu; dane Home stosu leżą w SQLite, sterownik `aiosqlite`) wykonuje po kolei:
 
 1. uruchamia Home z ustawieniami domeny kont (`NEXUS_HOME_POCZTA_DOMENA_KONT`), adresu płaszczyzny sterowania (`NEXUS_HOME_MAIL_URL`) i dwóch osobnych sekretów: tokenu trasy skrzynki (`NEXUS_HOME_MAIL_SEKRET_PLIK`, po stronie płaszczyzny `HOME_SERVICE_TOKENS`) i sekretu zdarzeń konta (`NEXUS_HOME_ZDARZENIA_MAIL_SEKRET_PLIK`, po stronie płaszczyzny `HOME_EVENT_SECRETS`);
-2. uruchamia płaszczyznę sterowania, asystenta, admin-api i aplikacje;
+2. zakłada rolę `nexus_e2e` i bazy stosu, zatrzymuje zastępczego wystawcę tokenów `serwer/scripts/dev-issuer.mjs` (`dev-stack.sh up` zostawia go na porcie płaszczyzny sterowania 13002) i uruchamia płaszczyznę sterowania, asystenta, admin-api i aplikacje;
 3. ponownie stosuje plan Stalwarta (Stalwart sprawdza discovery OIDC przy przeładowaniu, dlatego płaszczyzna sterowania działa już wtedy);
 4. ustawia katalog tokenów poczty jako domyślny (tokeny Bearer weryfikuje tylko katalog domyślny);
 5. dopisuje domenę `example.edu` jako systemową w bazie płaszczyzny sterowania i rejestruje konto właściciela platformy (wymaga go admin-api: `PLATFORM_OWNERS`);
@@ -94,7 +103,8 @@ Konta powstają przez publiczne API rejestracji Nexus Home (`POST /api/konto/rej
 - adres `<nazwa>@$E2E_ACCOUNT_DOMAIN` jest loginem i skrzynką;
 - skrzynkę zakłada Home trasą usługową Mail (`POST /v1/service/accounts/<sub>/mailbox`, token `HOME_SERVICE_TOKENS`), więc każde konto ma skrzynkę, a opcja `withMailbox` w `createUser` nic już nie zmienia ;
 - konto właściciela platformy rejestruje `stack.sh` po przełączeniu katalogu Stalwarta, bo wcześniej płaszczyzna sterowania nie ma klucza Stalwarta;
-- logowanie w testach to formularz Home (`signInAtHome`).
+- logowanie w testach to formularz Home (`signInAtHome`);
+- konto scenariuszy natywnych zakłada `node tests/e2e/native-account.mjs [client-id]` na działającym stosie: rejestracja w Home, logowanie klienta (domyślnie `nexus-mail-desktop`) tak jak aplikacja (PKCE z S256 i `nonce`, powrót na `pl.danaco-core.nexus-mail://callback`) i jedna wiadomość w Odebranych; wynik trafia do `.run/e2e/native.env` (prawa 0600, do `set -a; . .run/e2e/native.env`): `NEXUS_E2E_EMAIL`, `NEXUS_E2E_PASSWORD` (Maestro), `NEXUS_E2E_TOKENS` (wpis magazynu kluczy desktopu), `NEXUS_E2E_HOME_URL`, `NEXUS_E2E_ACCOUNT_DOMAIN`; wartości nie są wypisywane, a `stack.sh down` usuwa plik.
 
 Wyszukiwanie obejmuje wszystkie foldery, więc wiadomość wysłana do siebie ma w wynikach dwie kopie (Wysłane i Odebrane).
 
@@ -121,7 +131,7 @@ Wyszukiwanie obejmuje wszystkie foldery, więc wiadomość wysłana do siebie ma
 | `assistant.spec.ts` | asystent Nexus z próbą wstrzyknięcia instrukcji w wiadomości |
 | `encryption.spec.ts` | szyfrowanie wiadomości OpenPGP |
 | `admin.spec.ts` | portal administratora: role, odmowy i audyt |
-| `final.spec.ts` | scenariusz końcowy: konto Home (adres jest skrzynką) → nowa sesja przeglądarki i logowanie w Home → reguła Sieve i poczta do siebie (jedna wiadomość odłożona regułą) → Nexus (atrapa API asystenta Nexusa) → zaproszenie od współpracownika przyjęte w kalendarzu (odpowiedź iTIP u organizatora) → właściciel platformy zakłada organizację i domenę w portalu |
+| `final.spec.ts` | scenariusz końcowy: konto Home (adres jest skrzynką) → nowa sesja przeglądarki i logowanie w Home → reguła Sieve i poczta do siebie (jedna wiadomość odłożona regułą) → Nexus (mock API asystenta Nexusa) → zaproszenie od współpracownika przyjęte w kalendarzu (odpowiedź iTIP u organizatora) → właściciel platformy zakłada organizację i domenę w portalu |
 
 Drugi składnik, zasady haseł i captcha należą do Nexus Home i są sprawdzane w jego testach, nie tutaj.
 
@@ -143,9 +153,9 @@ Drugi składnik, zasady haseł i captcha należą do Nexus Home i są sprawdzane
 
 **Opóźnienie dostarczenia (`latency.spec.ts`).** Wiadomość wysłana do siebie pojawia się na otwartej liście przez powiadomienie o zmianie; test odejmuje 10 s okna cofnięcia wysyłki i wymaga dostarczenia poniżej 2 s (zmierzone od 29 ms do 0,45 s).
 
-**Asystent (`assistant.spec.ts`).** Wiadomość zawiera zwykłą treść i próbę wstrzyknięcia instrukcji (prompt injection). Użytkownik otwiera ją, wybiera „Nexus” → „Streść”; serwer aplikacji pobiera token z zakresem `nexus.assistant`, usługa `assistant` (13003) weryfikuje go i przekazuje strumieniem streszczenie z atrapy API asystenta Nexusa (ADR-0073; prawdziwe API działa tylko na production). Scenariusz wymaga niepustej odpowiedzi, braku błędu i braku propozycji wysyłki. Atrapę uruchamia `stack.sh up`.
+**Asystent (`assistant.spec.ts`).** Wiadomość zawiera zwykłą treść i próbę wstrzyknięcia instrukcji (prompt injection). Użytkownik otwiera ją, wybiera „Nexus” → „Streść”; serwer aplikacji pobiera token z zakresem `nexus.assistant`, usługa `assistant` (13003) weryfikuje go i przekazuje strumieniem streszczenie z mocka API asystenta Nexusa (ADR-0073; prawdziwe API działa tylko na production). Scenariusz wymaga niepustej odpowiedzi, braku błędu i braku propozycji wysyłki. Mock uruchamia `stack.sh up`.
 
-**Szyfrowanie wiadomości (`encryption.spec.ts`).** Użytkownik tworzy klucz OpenPGP w ustawieniach „Szyfrowanie”, potwierdza kopię klucza (bez niej klucz nie jest używany), pisze wiadomość do siebie z zaznaczonym „Szyfruj” i widzi „klucz znaleziony” przy adresie. Na liście wiadomość ma jawny temat, a czytnik mówi, że jest zaszyfrowana; treść pojawia się dopiero po „Odszyfruj na tym urządzeniu”. Panel Nexusa odmawia pracy na takiej wiadomości (ADR-0096, ADR-0073). Scenariusz jest napisany, ale nie był uruchamiany w etapie A2 (uruchomienia testów były wyłączone); do uruchomienia przy pierwszym przebiegu kontroli. Scenariusze desktopu i telefonu (utworzenie klucza, wysyłka do siebie, odszyfrowanie, kopia lokalna zapieczętowana, wylogowanie usuwające klucz kopii) należą do przebiegu na urządzeniach ([blokady](blokady.md): telefon wymaga sprawdzenia `react-native-quick-crypto` na urządzeniu).
+**Szyfrowanie wiadomości (`encryption.spec.ts`).** Użytkownik tworzy klucz OpenPGP w ustawieniach „Szyfrowanie”, potwierdza kopię klucza (bez niej klucz nie jest używany), pisze wiadomość do siebie z zaznaczonym „Szyfruj” i widzi „klucz znaleziony” przy adresie. Na liście wiadomość ma jawny temat, a czytnik mówi, że jest zaszyfrowana; treść pojawia się dopiero po „Odszyfruj na tym urządzeniu”. Panel Nexusa odmawia pracy na takiej wiadomości (ADR-0096, ADR-0073). Scenariusz zaliczony 15.11.2026 na stosie z kontem Home (`playwright test`). Scenariusze desktopu i telefonu (utworzenie klucza, wysyłka do siebie, odszyfrowanie, kopia lokalna zapieczętowana, wylogowanie usuwające klucz kopii) należą do przebiegu na urządzeniach ([blokady](blokady.md): telefon wymaga sprawdzenia `react-native-quick-crypto` na urządzeniu).
 
 **Portal administratora (`admin.spec.ts`).** Właściciel platformy (konto zarejestrowane w Home przez `stack.sh` i wpisane w `PLATFORM_OWNERS`) zakłada organizację, dodaje jej domenę i nadaje rolę helpdesk drugiemu użytkownikowi; helpdesk dostaje od żywego `admin-api` odmowę dodania domeny i nadania sobie roli właściciela, a audyt właściciela pokazuje obie odmowy. Drugi scenariusz: użytkownik bez roli widzi komunikat o braku uprawnień. Komunikaty są wyszukiwane po tekście, bo Next.js dodaje własny element `role="alert"` (ogłaszanie tras). Zasady logowania (drugi składnik, długość hasła) należą do Home i nie są sprawdzane w portalu.
 
@@ -157,16 +167,16 @@ Pola odbiorców mają podpowiedzi z kontaktów (`datalist`), więc w oknie wiado
 
 ## 5. Klienci natywni (desktop i mobile)
 
-Scenariusze aplikacji natywnych nie używają Playwrighta. Desktop: WebdriverIO przez `tauri-driver` (`aplikacja/apps/desktop/e2e/specs`), mobile: Maestro (`aplikacja/apps/mobile/.maestro`). Wszystkie wymagają stosu deweloperskiego, a scenariusze desktopu tokenów w `NEXUS_E2E_TOKENS`; bez nich są pomijane.
+Scenariusze aplikacji natywnych nie używają Playwrighta. Desktop: WebdriverIO przez `tauri-driver` (`aplikacja/apps/desktop/e2e/specs`), mobile: Maestro (`aplikacja/apps/mobile/.maestro`). Wszystkie wymagają stosu deweloperskiego, a scenariusze desktopu tokenów w `NEXUS_E2E_TOKENS`; bez nich są pomijane. Konto, hasło i tokeny daje `node tests/e2e/native-account.mjs` (rozdział 3); przepływy telefonu dostają konto przez `maestro test -e NEXUS_E2E_EMAIL=… -e NEXUS_E2E_PASSWORD=…` (konto klienta `nexus-mail-mobile`).
 
 | Plik | Co sprawdza |
 |---|---|
 | `launch.e2e.ts` (desktop) | okno, ekran logowania, motyw, język, jedna instancja przy `mailto:` |
-| `rejestracja.e2e.ts` (desktop) | rejestracja z aplikacji: „Utwórz konto Nexus” otwiera stronę rejestracji Home z `next` wskazującym żądanie logowania; rejestracja w Home, powrót na schemat `pl.danaco-core.nexus-mail://callback` i zalogowanie na nowe konto. Przeglądarki systemowej nie da się sterować, więc scenariusz zapisuje wywołanie wtyczki otwierającej adresy, wykonuje rejestrację jak strona Home i przekazuje adres powrotu działającej aplikacji. Wymaga `NEXUS_E2E_HOME_URL` i `NEXUS_E2E_ACCOUNT_DOMAIN` (napisany, nieuruchomiony) |
+| `rejestracja.e2e.ts` (desktop) | rejestracja z aplikacji: „Utwórz konto Nexus” otwiera stronę rejestracji Home z `next` wskazującym żądanie logowania; rejestracja w Home, powrót na schemat `pl.danaco-core.nexus-mail://callback` i zalogowanie na nowe konto. Przeglądarki systemowej nie da się sterować, więc scenariusz odczytuje adres otwarty przez zastępczy `e2e/bin/xdg-open` (zapis do pliku `NEXUS_E2E_OPENED`), wykonuje rejestrację jak strona Home i przekazuje adres powrotu działającej aplikacji. Wymaga `NEXUS_E2E_HOME_URL` i `NEXUS_E2E_ACCOUNT_DOMAIN` (zaliczony 15.11.2026, 2 z 2) |
 | `mailbox.e2e.ts` (desktop) | skrzynka z kopii, lista i czytnik |
 | `nowe-funkcje.e2e.ts` (desktop) | działy ustawień (reguły, odpowiedź automatyczna, kategorie, konta zewnętrzne), skrzynka zbiorcza, przypięcie i odkładanie |
 | `poczta-desktop.e2e.ts` (desktop) | skróty klawiszowe i ich pomoc, tożsamości, szablony, ustawienia „Wysyłanie” i „Kalendarz”, kontakty (karta, import, eksport, duplikaty), notatki (etykieta, przypięcie, wyszukiwanie), widoki kalendarza i zadań, zadania asystenta |
-| `rejestracja.yaml` (mobile) | rejestracja z aplikacji: „Utwórz konto Nexus” → strona rejestracji Home w przeglądarce → powrót → zalogowanie na nowe konto → skrzynka; wymaga `NEXUS_E2E_PASSWORD` (napisany, nieuruchomiony) |
+| `rejestracja.yaml` (mobile) | rejestracja z aplikacji: „Utwórz konto Nexus” → strona rejestracji Home w przeglądarce → powrót → zalogowanie na nowe konto → skrzynka; wymaga `NEXUS_E2E_PASSWORD` (nieuruchomiony: emulator bez dostępu do stosu) |
 | `launch.yaml`, `logowanie.yaml`, `lista-i-czytnik.yaml`, `wysylka.yaml`, `wyszukiwanie-i-zaznaczanie.yaml`, `offline.yaml`, `ustawienia.yaml` (mobile) | uruchomienie, logowanie PKCE, lista i czytnik, wysyłka, wyszukiwanie, praca bez połączenia, ustawienia |
 | `moduly.yaml`, `kontakty-i-notatki.yaml`, `kalendarz-i-zadania.yaml` (mobile) | zakładki i pełne moduły: karta kontaktu, grupy, import i eksport; notatki z folderami, etykietami i przypięciem; widoki kalendarza i zadań |
 | `asystent.yaml`, `asystent-zadania.yaml` (mobile) | asystent: zadania wiadomości, skrzynki, kalendarza i zmiany tekstu; propozycje wymagają stuknięcia |
@@ -174,7 +184,17 @@ Scenariusze aplikacji natywnych nie używają Playwrighta. Desktop: WebdriverIO 
 | `ustawienia-konta.yaml` (mobile) | ustawienia konta „Wysyłanie” i „Kalendarz” oraz „Zgłoś jako phishing” w czytniku |
 | `poczta-telefon.yaml` (mobile) | okno wiadomości z opcjami (odpowiedzi na, ważność, potwierdzenie odczytu), źródło wiadomości w czytniku, pasek „Brak połączenia” w modułach Kalendarz, Zadania, Kontakty i Notatki |
 
-Rejestracja z desktopu i aplikacji mobilnej („Utwórz konto Nexus”) ma własne scenariusze (`rejestracja.e2e.ts`, `rejestracja.yaml`), a rejestracja z webmaila — `rejestracja-home.spec.ts`. Wszystkie trzy są napisane i nieuruchomione; uruchomi je pierwszy przebieg kontroli. Wejście sprawdzają dodatkowo testy jednostkowe `NativeAuth` w `client-core`.
+Rejestracja z desktopu i aplikacji mobilnej („Utwórz konto Nexus”) ma własne scenariusze (`rejestracja.e2e.ts`, `rejestracja.yaml`), a rejestracja z webmaila — `rejestracja-home.spec.ts`. Scenariusze desktopu i webmaila są zaliczone (15.11.2026); `rejestracja.yaml` czeka na dostęp emulatora do stosu. Wejście sprawdzają dodatkowo testy jednostkowe `NativeAuth` w `client-core`.
+
+### 5.1 Stan uruchomień (15.11.2026)
+
+| Klient | Uruchomienie | Wynik |
+|---|---|---|
+| desktop, Linux | `pnpm run build:e2e` ze zmiennymi `VITE_NEXUS_*` wskazującymi stos; w `dbus-run-session`: `gnome-keyring-daemon --unlock --components=secrets` (magazyn kluczy Secret Service), `set -a; . .run/e2e/native.env`, `xvfb-run -a -s "-screen 0 1920x1080x24" pnpm exec wdio run e2e/wdio.conf.ts` ze świeżym `XDG_DATA_HOME`; binarka z `NEXUS_E2E_APPLICATION`, port sterownika z `NEXUS_E2E_DRIVER_PORT` | 26 z 27: `launch` 5/5, `mailbox` 3/4, `nowe-funkcje` 5/5, `poczta-desktop` 11/11, `rejestracja` 2/2; niezaliczony `mailbox.e2e.ts` „writes a message in a separate window” — osobne okno wiadomości (`compose-*`) otwiera się, ale `#root` zostaje pusty |
+| desktop, Windows | — | nieuruchomiony: budowa wymaga maszyny Windows |
+| telefon, Android 15 (emulator, APK release `x86_64`) | `maestro test .maestro/launch.yaml`; Maestro łączy się z serwerem adb na `127.0.0.1:5037`, więc na czas testu `socat TCP-LISTEN:5037,bind=127.0.0.1,reuseaddr,fork TCP:127.0.0.1:<port adb emulatora>` (`ANDROID_ADB_SERVER_PORT` Maestro pomija) | `launch.yaml` zaliczony (1/1) |
+| telefon, przepływy z kontem (16 z 17) | — | nieuruchomione: usługi stosu słuchają na `127.0.0.1` serwera, a `10.0.2.2` emulatora to pętla jego kontenera (`adb reverse` też kończy się w kontenerze); czekają na przekazanie portów 13002, 13200, 12080 i 13003 do kontenera emulatora (decyzja Danaco Official D24 z 15.11.2026); razem z nimi `react-native-quick-crypto` na urządzeniu i pomiar z rozdziału 6 |
+| webmail z kontem | `playwright test encryption.spec.ts rejestracja-home.spec.ts` | oba zaliczone |
 
 ---
 
@@ -223,13 +243,13 @@ Bramka kontroli wydań wymaga pokrycia 95% linii, instrukcji, funkcji i gałęzi
 
 ### 8.3 Ograniczenia tych wykluczeń
 
-- Scenariusze natywne są w rozdziale „Klienci natywni (desktop i mobile)” oznaczone jako niepotwierdzone uruchomieniem (część jest napisana i nieuruchomiona, a scenariusze desktopu bez `NEXUS_E2E_TOKENS` są pomijane). Wykluczenie opiera się na tym, że scenariusz istnieje i dochodzi do ekranu, a nie na wyniku przebiegu na urządzeniu; do pierwszego przebiegu pokrycie tych warstw nie jest potwierdzone.
+- Desktop (tabela 8.1): scenariusze z kontem są uruchomione na Linuksie (rozdział 5.1, 26 z 27), więc pokrycie tych warstw potwierdza przebieg, z wyjątkiem `components/compose-window/compose-window.tsx` — jego scenariusz w osobnym oknie jest niezaliczony (pusty `#root`). Telefon (tabela 8.2): przebieg potwierdza tylko ekran startowy i logowania (`launch.yaml`); pozostałe przepływy czekają na dostęp emulatora do stosu, więc wykluczenie opiera się na tym, że przepływ istnieje i dochodzi do ekranu, a nie na wyniku przebiegu.
 - Sprawdzenia scenariuszy są płytkie (widoczność elementów, otwarcie okna). Okno wiadomości desktopu nie ma scenariusza wysyłki, więc jego logika wysyłki jest sprawdzana tylko przez `packages/client-core` (`compose-session`).
 - Ekrany bez scenariusza zostają w pomiarze i mają testy jednostkowe: w desktopie okna zdarzenia i zadania, pola powtarzania i przypomnień, karta zaproszenia, podgląd plików, powiadomienie o kolejce wysyłania, panel szyfrowania, hasło klucza, ochrona wiadomości, pasek podpisu, edytor HTML i asystent wiadomości; w telefonie karta zaproszenia, ochrona wiadomości, baner szyfrowania, hasło klucza, blokada ekranu, przyjmowanie udostępnień i synchronizacja przypomnień.
 
 ---
 
-*Koniec dokumentu. Testy end-to-end Nexus Mail — Stan wdrożenia, wersja Nexus 1.0, 2026-11-06.*
+*Koniec dokumentu. Testy end-to-end Nexus Mail — Stan wdrożenia, wersja Nexus 1.0, 2026-11-15.*
 
 ---
 *Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
