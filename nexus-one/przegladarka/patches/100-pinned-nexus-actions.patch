@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/toolbar/toolbar_pref_names.cc b/chrome/browser/ui/toolbar/toolbar_pref_names.cc
-index d93b933b81c6773b5f162c68ec9eba1fc0c3852f..6cabc3de08d438cbb51e3acc85a025b128a48d8c 100644
+index 69ea47000530cbe570c307580157b25a0b093b0c..19d3a7aaf4f3f4bc30ca0ccbd1333efb92b55b38 100644
 --- a/chrome/browser/ui/toolbar/toolbar_pref_names.cc
 +++ b/chrome/browser/ui/toolbar/toolbar_pref_names.cc
 @@ -14,6 +14,17 @@ namespace toolbar {

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/browser_ui_prefs.cc b/chrome/browser/ui/browser_ui_prefs.cc
-index 6997bb36d901fdeb10c035ed015e3a8945c183cf..bf8e9557f6a7899d221f4ec9148342525378f91e 100644
+index d2264ce903105d12d76e111befbc55e8ce4428c9..9733eb3167d8dea0e705d0181a3665ed88808404 100644
 --- a/chrome/browser/ui/browser_ui_prefs.cc
 +++ b/chrome/browser/ui/browser_ui_prefs.cc
 @@ -144,8 +144,10 @@ void RegisterBrowserUserPrefs(user_prefs::PrefRegistrySyncable* registry) {
@@ -15,7 +15,7 @@ index 6997bb36d901fdeb10c035ed015e3a8945c183cf..bf8e9557f6a7899d221f4ec914834252
    registry->RegisterDictionaryPref(prefs::kBrowserWindowPlacement);
    registry->RegisterDictionaryPref(prefs::kBrowserWindowPlacementPopup);
 diff --git a/components/gcm_driver/gcm_driver_desktop.cc b/components/gcm_driver/gcm_driver_desktop.cc
-index 16e142aed302a67760eaae7ca62a45c92264d876..20b878f8b1aedaadcbebffdd0e82b13a176f2c67 100644
+index bf14ded0984d70613cb67d3e1a0577dcb6c1d74e..00b52e81b450d156f1a9869a69c26ab4a1644d42 100644
 --- a/components/gcm_driver/gcm_driver_desktop.cc
 +++ b/components/gcm_driver/gcm_driver_desktop.cc
 @@ -7,6 +7,7 @@
@@ -26,7 +26,7 @@ index 16e142aed302a67760eaae7ca62a45c92264d876..20b878f8b1aedaadcbebffdd0e82b13a
  #include "base/files/file_path.h"
  #include "base/functional/bind.h"
  #include "base/functional/callback_helpers.h"
-@@ -35,6 +36,14 @@
+@@ -36,6 +37,14 @@
  
  namespace gcm {
  
@@ -41,7 +41,7 @@ index 16e142aed302a67760eaae7ca62a45c92264d876..20b878f8b1aedaadcbebffdd0e82b13a
  class GCMDriverDesktop::IOWorker : public GCMClient::Delegate {
   public:
    // Called on UI thread.
-@@ -1192,6 +1201,12 @@ GCMClient::Result GCMDriverDesktop::EnsureStarted(
+@@ -1187,6 +1196,12 @@ GCMClient::Result GCMDriverDesktop::EnsureStarted(
    if (gcm_started_)
      return GCMClient::SUCCESS;
  
@@ -55,10 +55,10 @@ index 16e142aed302a67760eaae7ca62a45c92264d876..20b878f8b1aedaadcbebffdd0e82b13a
    if (app_handlers().empty())
      return GCMClient::UNKNOWN_ERROR;
 diff --git a/components/password_manager/core/browser/password_manager.cc b/components/password_manager/core/browser/password_manager.cc
-index 1f9a93b892a41ea663e876556b0737de44c99e3d..16d3c3d4ac936b072c559a200d41e8bf98b4fd09 100644
+index 7938d6a0d798051c45fe95918ba600cce691f1b6..53058889fd0ac232f1743bb7a5ef4806208e58ef 100644
 --- a/components/password_manager/core/browser/password_manager.cc
 +++ b/components/password_manager/core/browser/password_manager.cc
-@@ -584,8 +584,10 @@ void PasswordManager::RegisterProfilePrefs(
+@@ -582,8 +582,10 @@ void PasswordManager::RegisterProfilePrefs(
  #endif  // BUILDFLAG(IS_APPLE)
    registry->RegisterListPref(prefs::kPasswordHashDataList,
                               PrefRegistry::NO_REGISTRATION_FLAGS);
@@ -71,7 +71,7 @@ index 1f9a93b892a41ea663e876556b0737de44c99e3d..16d3c3d4ac936b072c559a200d41e8bf
    registry->RegisterBooleanPref(
        prefs::kPasswordDismissCompromisedAlertEnabled, true,
 diff --git a/components/safe_browsing/core/common/safe_browsing_prefs.cc b/components/safe_browsing/core/common/safe_browsing_prefs.cc
-index 3921d014f2065fa259f5382532772f7e79fcc50a..a5eb1cc5cd8cbefcb8cb9184a1ebdc634b75c877 100644
+index ed4747e5ffc1088028ec2110c4afe2fb15d52379..e6e319cb9795c8786edd90cf9e61e2feb0d58dd5 100644
 --- a/components/safe_browsing/core/common/safe_browsing_prefs.cc
 +++ b/components/safe_browsing/core/common/safe_browsing_prefs.cc
 @@ -275,8 +275,10 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {

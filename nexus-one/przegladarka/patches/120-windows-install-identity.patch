@@ -1,5 +1,5 @@
 diff --git a/chrome/install_static/chromium_install_modes.h b/chrome/install_static/chromium_install_modes.h
-index a6d969df56d13d94eaa968934f909d6fd23b5f2f..5f2affc1052021cd065ddaf0df95046f0f42b4e0 100644
+index a6d969df56d13d94eaa968934f909d6fd23b5f2f..b7d6baa172252adc74223771c928969d2b288795 100644
 --- a/chrome/install_static/chromium_install_modes.h
 +++ b/chrome/install_static/chromium_install_modes.h
 @@ -17,11 +17,11 @@ namespace install_static {
@@ -16,15 +16,16 @@ index a6d969df56d13d94eaa968934f909d6fd23b5f2f..5f2affc1052021cd065ddaf0df95046f
  
  // The brand-specific safe browsing client name.
  inline constexpr char kSafeBrowsingName[] = "chromium";
-@@ -54,23 +54,24 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
+@@ -53,24 +53,25 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
+             L"",  // Empty install_suffix for the primary install mode.
          .logo_suffix = L"",  // No logo suffix for the primary install mode.
          .app_guid =
 -            L"",  // Empty app_guid since no integration with Google Update.
-+            L"{8A4E2B91-5C3D-4F76-A1E8-6B9D0C2F4E37}",  // Registered with the
-+                                                         // Nexus One Updater.
 -        .base_app_name = L"Chromium",              // A distinct base_app_name.
 -        .base_app_id = L"Chromium",                // A distinct base_app_id.
 -        .browser_prog_id_prefix = L"ChromiumHTM",  // Browser ProgID prefix.
++            L"{8A4E2B91-5C3D-4F76-A1E8-6B9D0C2F4E37}",  // Registered with the
++                                                         // Nexus One Updater.
 +        .base_app_name = L"Nexus One",             // A distinct base_app_name.
 +        .base_app_id = L"NexusOne",                // A distinct base_app_id.
 +        .browser_prog_id_prefix = L"NexusOneHTM",  // Browser ProgID prefix.

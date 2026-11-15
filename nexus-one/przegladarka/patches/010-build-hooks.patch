@@ -1,5 +1,5 @@
 diff --git a/BUILD.gn b/BUILD.gn
-index d55402aaad0d7abdb4f9cddfd775ae348e621f0c..61b47c15ae13652db2368a2fe2e33383a711a039 100644
+index 516aa805059c1af3e03dff6271a8a95626cfea97..c11914402ba80090c7b7776e4a95ed1f805cc493 100644
 --- a/BUILD.gn
 +++ b/BUILD.gn
 @@ -98,6 +98,7 @@ group("gn_all") {
@@ -10,11 +10,27 @@ index d55402aaad0d7abdb4f9cddfd775ae348e621f0c..61b47c15ae13652db2368a2fe2e33383
        "//build/modules",
        "//codelabs",
        "//components:components_unittests",
+diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+index 814b9d649a31646c7bc072d882a5e11b70d5d6d6..f8e296bd910670d12b538c6b04dce1fc6b094239 100644
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -4465,6 +4465,11 @@ source_set("browser") {
+     deps += [ "//chrome/browser/ui/webui/downloads" ]
+   }
+ 
++  # Nexus One sidebar, sign-in and WebUI pages (ADR-0026).
++  if (!is_android) {
++    deps += [ "//nexus:chrome_browser_ui" ]
++  }
++
+   if (is_win || is_mac || is_linux) {
+     deps += [
+       "//chrome/browser/default_browser",
 diff --git a/chrome/browser/prefs/BUILD.gn b/chrome/browser/prefs/BUILD.gn
-index 2122b050eddef482f820dc1c8b2fd8ffc2e84aef..fe2768c69c8720f5fe6ae786f9859bc24df962ea 100644
+index 66f9c0d285f331355dd808c821307c0467933a4f..47c5a5ac90c0617098b116f3ce89ad1e766e261f 100644
 --- a/chrome/browser/prefs/BUILD.gn
 +++ b/chrome/browser/prefs/BUILD.gn
-@@ -61,6 +61,7 @@ source_set("impl") {
+@@ -60,6 +60,7 @@ source_set("impl") {
      ":prefs",
      ":util",
      "//chrome/browser:browser_process",
@@ -35,10 +51,10 @@ index d725aa6b9b910dcdecdb8da5038c92a4bd1d2fdb..d3027377eef5f45acefc30b62c09dcb2
    "profile_pref_store_manager\\.cc": [
      "+services/preferences/tracked",
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 085b77cb112a792cba97dc548ead347ea9eb8375..765e13ca2a3e8fcf2ab0175f99ef2e17542738e6 100644
+index 334da9ad62b59013c44ba6335072e433157f40d6..bfa3142cf02fc04309d77cb4cb6ac13cfd0e9d34 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -177,6 +177,13 @@
+@@ -180,6 +180,13 @@
  #include "components/prefs/pref_registry.h"
  #include "components/prefs/pref_registry_simple.h"
  #include "components/prefs/pref_service.h"
@@ -52,7 +68,7 @@ index 085b77cb112a792cba97dc548ead347ea9eb8375..765e13ca2a3e8fcf2ab0175f99ef2e17
  #include "components/privacy_sandbox/privacy_sandbox_prefs.h"
  #include "components/proxy_config/pref_proxy_config_tracker_impl.h"
  #include "components/regional_capabilities/regional_capabilities_prefs.h"
-@@ -1793,6 +1800,14 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1993,6 +2000,14 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
  void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
                            const std::string& locale) {
    TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");
@@ -68,18 +84,10 @@ index 085b77cb112a792cba97dc548ead347ea9eb8375..765e13ca2a3e8fcf2ab0175f99ef2e17
    AccessibilityLabelsService::RegisterProfilePrefs(registry);
    registry->RegisterBooleanPref(prefs::kRendererAccessibilityEnabled, true);
 diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
-index 0ab25c63c9f39dc0e96f154eedd3b03ad14fa638..91f29c729d5e908d97a1d2f8decafbec9a925421 100644
+index 1e352a02e9720c91917e329c22674fdd33451f4b..79ab9e9c9c3927a0faa0fc0669abec18d2fcfd02 100644
 --- a/chrome/browser/ui/BUILD.gn
 +++ b/chrome/browser/ui/BUILD.gn
-@@ -19,6 +19,7 @@ import("//content/browser/devtools/features.gni")
- import("//crypto/features.gni")
- import("//device/vr/buildflags/buildflags.gni")
- import("//extensions/buildflags/buildflags.gni")
-+import("//nexus/browser/ui/sources.gni")
- import("//pdf/features.gni")
- import("//printing/buildflags/buildflags.gni")
- import("//rlz/buildflags/buildflags.gni")
-@@ -263,6 +264,7 @@ if (!is_android) {
+@@ -296,6 +296,7 @@ if (!is_android) {
      public_deps = [ "//base" ]
      deps = [
        ":browser_actions",
@@ -87,19 +95,8 @@ index 0ab25c63c9f39dc0e96f154eedd3b03ad14fa638..91f29c729d5e908d97a1d2f8decafbec
        ":browser_command_controller",
        ":browser_commands",
        ":browser_select_file_dialog_controller",
-@@ -2641,6 +2643,10 @@ static_library("ui") {
- 
-     sources += get_target_outputs(":webui_name_variants")
- 
-+    # Nexus One sidebar, sign-in and WebUI pages (ADR-0026).
-+    sources += nexus_chrome_browser_ui_sources
-+    deps += nexus_chrome_browser_ui_deps
-+
-     public_deps += [ "//chrome/browser/ui/views/tabs/common:impl" ]
- 
-     deps += [
 diff --git a/chrome/browser/ui/DEPS b/chrome/browser/ui/DEPS
-index d2fb0123004e614f3903c282fd6a531866005717..c25d57cff3f4a8b8c87a2d42a09db22d5dad97b4 100644
+index ebe2c9e4b3651e519712645ac0736e666d639392..22ea620c3d253ea99f83d77aeabd8c17133484f8 100644
 --- a/chrome/browser/ui/DEPS
 +++ b/chrome/browser/ui/DEPS
 @@ -1,4 +1,5 @@
@@ -109,7 +106,7 @@ index d2fb0123004e614f3903c282fd6a531866005717..c25d57cff3f4a8b8c87a2d42a09db22d
    "+components/browser_ui/client_certificate",
    "+components/browser_ui/device_lock/android",
 diff --git a/chrome/chrome_paks.gni b/chrome/chrome_paks.gni
-index 6008e03a8997c9d9bde410bb82b12dca89313e13..931bf114dc37969a276836600a32f0cfa431aa78 100644
+index 150c570d3ea9756dd068bd919a57b722a4c7e056..a7e8a71546563ac985fa694cc697f3e472bc94e6 100644
 --- a/chrome/chrome_paks.gni
 +++ b/chrome/chrome_paks.gni
 @@ -151,6 +151,9 @@ template("chrome_extra_paks") {
@@ -122,7 +119,7 @@ index 6008e03a8997c9d9bde410bb82b12dca89313e13..931bf114dc37969a276836600a32f0cf
      ]
  
      if (enable_webui_ntp) {
-@@ -165,6 +168,7 @@ template("chrome_extra_paks") {
+@@ -171,6 +174,7 @@ template("chrome_extra_paks") {
  
      deps = [
        "//base/tracing/protos:chrome_track_event_resources",
@@ -153,10 +150,10 @@ index 226c91dd847f533d800407fb95cf2d7b56917e6e..0143890fa9c79e4a3604a4127840ffd9
      if (defined(invoker.deps)) {
        deps += invoker.deps
 diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
-index abc2dc97418a44f58f380fe423714eb2388f69ec..1001aa35f0149f597e75523401f71cbec2e929ef 100644
+index f7779bf1058afae952959079f3625274cc6623f5..3c827384f92d6353064267a89aa916c6a93aba02 100644
 --- a/chrome/test/BUILD.gn
 +++ b/chrome/test/BUILD.gn
-@@ -48,6 +48,7 @@ import("//third_party/protobuf/proto_library.gni")
+@@ -61,6 +61,7 @@ import("//third_party/protobuf/proto_library.gni")
  import("//third_party/widevine/cdm/widevine.gni")
  import("//ui/base/ui_features.gni")
  import("//ui/gl/features.gni")
@@ -164,7 +161,7 @@ index abc2dc97418a44f58f380fe423714eb2388f69ec..1001aa35f0149f597e75523401f71cbe
  import("//ui/views/features.gni")
  import("//ui/webui/webui_features.gni")
  import("//v8/gni/v8.gni")
-@@ -1618,7 +1619,10 @@ if (!is_android) {
+@@ -1331,7 +1332,10 @@ if (!is_android) {
      configs += [ ":disable_thinlto_cache_flags" ]
      defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
  
@@ -176,7 +173,7 @@ index abc2dc97418a44f58f380fe423714eb2388f69ec..1001aa35f0149f597e75523401f71cbe
        ":platform_browser_tests",
        ":test_interfaces",
        ":test_support",
-@@ -2994,7 +2998,7 @@ if (!is_android) {
+@@ -1796,7 +1800,7 @@ if (!is_android) {
        "$root_gen_dir/third_party/perfetto/protos/perfetto/config/chrome/scenario_config.descriptor",
      ]
  
@@ -184,19 +181,19 @@ index abc2dc97418a44f58f380fe423714eb2388f69ec..1001aa35f0149f597e75523401f71cbe
 +    sources += [
        "../../components/live_caption/views/caption_bubble_browsertest.cc",
        "../../components/record_replay/content/renderer/record_replay_agent_browsertest.cc",
-       "../app/chrome_main_delegate_browsertest.cc",
-@@ -8096,7 +8100,9 @@ if (!is_android && !is_chromeos_device) {
+       "../browser/os_crypt/os_crypt_async_browsertest.cc",
+@@ -4349,7 +4353,9 @@ if (!is_android && !is_chromeos_device) {
    test("interactive_ui_tests") {
      use_xvfb = use_xvfb_in_this_config
  
--    sources = [
+-    sources = [ "base/interactive_ui_tests_main.cc" ]
 +    # Nexus One (--gtest_filter='Nexus*').
 +    sources = nexus_interactive_ui_tests_sources
-+    sources += [
-       "../browser/ui/views/autofill/payments/bnpl_tos_view_desktop_interactive_uitest.cc",
-       "../browser/ui/views/autofill/payments/iban_bubble_view_interactive_uitest.cc",
-       "../browser/ui/views/autofill/payments/select_bnpl_issuer_dialog_interactive_uitest.cc",
-@@ -8574,7 +8580,8 @@ if (!is_android && !is_chromeos_device) {
++    sources += [ "base/interactive_ui_tests_main.cc" ]
+ 
+     configs += [ "//build/config:precompiled_headers" ]
+     if ((is_linux || is_chromeos) && !is_component_build) {
+@@ -4380,7 +4386,8 @@ if (!is_android && !is_chromeos_device) {
        "//chrome/browser/ui/views/bookmarks:interactive_ui_tests",
      ]
  
@@ -205,12 +202,12 @@ index abc2dc97418a44f58f380fe423714eb2388f69ec..1001aa35f0149f597e75523401f71cbe
 +    deps += [
        ":test_support",
        ":test_support_ui",
-       "//build/config/linux/dbus:buildflags",
+       "//chrome/browser/actor/ui:interactive_ui_tests",
 diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
-index d55db4f82a97a1161d436c5c77ffbeac0f5ec708..01c8ac5a68417d518849f7034af1c6f1c4c36acb 100644
+index 52b97ceee9ec8e0542a4b1612f6b1351f0463280..c13d544990b82db72453e6307d479294257960a7 100644
 --- a/tools/gritsettings/resource_ids.spec
 +++ b/tools/gritsettings/resource_ids.spec
-@@ -1800,6 +1800,16 @@
+@@ -1796,6 +1796,16 @@
      "includes": [12000],
    },
  

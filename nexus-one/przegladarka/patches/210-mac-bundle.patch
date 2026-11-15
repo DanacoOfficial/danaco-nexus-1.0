@@ -1,8 +1,8 @@
 diff --git a/build/apple/tweak_info_plist.py b/build/apple/tweak_info_plist.py
-index 23d3c4d244596e79f74f1f09c5d4191bcb6be0fe..7717417d13f9f5c13a6ca307f88c0d7c2eaa4168 100644
+index d91204a320f42b1f9d54a5deb9377b780edfdcc6..98286621ed35c5c88fe547db218e953d2fd60bef 100755
 --- a/build/apple/tweak_info_plist.py
 +++ b/build/apple/tweak_info_plist.py
-@@ -240,7 +240,8 @@ def _AddKeystoneKeys(plist, bundle_identifier, base_tag):
+@@ -239,7 +239,8 @@ def _AddKeystoneKeys(plist, bundle_identifier, base_tag):
      also requires the |bundle_identifier| argument (com.example.product)."""
      plist['KSVersion'] = plist['CFBundleShortVersionString']
      plist['KSProductID'] = bundle_identifier
@@ -13,10 +13,10 @@ index 23d3c4d244596e79f74f1f09c5d4191bcb6be0fe..7717417d13f9f5c13a6ca307f88c0d7c
      _RemoveKeys(plist, 'KSChannelID')
      if base_tag != '':
 diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
-index ce7ebbe4f6b680db1aa0d3afdd49cfe2fdbed550..5f9391cfedff399b7c5c49131757dbf047935c13 100644
+index f1d133b6cda978b105c6110b279fdd75a1b2f061..dacd3ee4c9cf0354c557f044fb7d79e057bb4af0 100644
 --- a/chrome/BUILD.gn
 +++ b/chrome/BUILD.gn
-@@ -517,13 +517,13 @@ if (is_win) {
+@@ -527,13 +527,13 @@ if (is_win) {
      ]
      if (enable_updater) {
        args += [ "--privileged_helper_id=$privileged_helper_name" ]

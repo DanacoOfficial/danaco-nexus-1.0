@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/sync/prefs/chrome_syncable_prefs_database.cc b/chrome/browser/sync/prefs/chrome_syncable_prefs_database.cc
-index f30e15c8d54f6eeff510e4a8ac5ee64a5f8c6b4d..a60bb87844b774f582029bd770c77777b9c2e488 100644
+index 2e0efebae52689ce409ad9d3771c676b65c55846..4b6d0468ac40cfb2abd6f714a85a01b58c76038a 100644
 --- a/chrome/browser/sync/prefs/chrome_syncable_prefs_database.cc
 +++ b/chrome/browser/sync/prefs/chrome_syncable_prefs_database.cc
 @@ -451,6 +451,9 @@ enum {

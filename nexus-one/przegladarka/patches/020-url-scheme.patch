@@ -1,5 +1,5 @@
 diff --git a/components/omnibox/browser/autocomplete_input.cc b/components/omnibox/browser/autocomplete_input.cc
-index d0165b048f2e1c37e6533fe051f18f784e2e6119..f9c4a0bbea34c150ca819358e5a51504ab2d89c9 100644
+index 017ef0355f9ed6590a26947fa9f0b23543b56e95..da9a9547ede6be1c72b207c3ba3705c179d9151d 100644
 --- a/components/omnibox/browser/autocomplete_input.cc
 +++ b/components/omnibox/browser/autocomplete_input.cc
 @@ -282,6 +282,12 @@ metrics::OmniboxInputType AutocompleteInput::Parse(
@@ -16,7 +16,7 @@ index d0165b048f2e1c37e6533fe051f18f784e2e6119..f9c4a0bbea34c150ca819358e5a51504
    if (base::EqualsCaseInsensitiveASCII(parsed_scheme_utf8,
                                         chromeos::kAppInstallUriScheme)) {
 diff --git a/components/omnibox/browser/location_bar_model_impl.cc b/components/omnibox/browser/location_bar_model_impl.cc
-index fceda6b6429a016ef24f349704df3cb365b014a5..fdd21b12c4f2bb702048073317e66f79314fb4df 100644
+index 5445f8e5356969c240ef7c39e72cf064341b2c5b..92052e2912b89182afbad79fc005c63bff1952b6 100644
 --- a/components/omnibox/browser/location_bar_model_impl.cc
 +++ b/components/omnibox/browser/location_bar_model_impl.cc
 @@ -23,6 +23,7 @@
@@ -27,7 +27,7 @@ index fceda6b6429a016ef24f349704df3cb365b014a5..fdd21b12c4f2bb702048073317e66f79
  #include "net/cert/cert_status_flags.h"
  #include "net/cert/x509_certificate.h"
  #include "net/ssl/ssl_connection_status_flags.h"
-@@ -138,11 +139,13 @@ std::u16string LocationBarModelImpl::GetFormattedURL(
+@@ -147,11 +148,13 @@ std::u16string LocationBarModelImpl::GetFormattedURL(
    // Note that we can't unescape spaces here, because if the user copies this
    // and pastes it into another program, that program may think the URL ends at
    // the space.
@@ -44,7 +44,7 @@ index fceda6b6429a016ef24f349704df3cb365b014a5..fdd21b12c4f2bb702048073317e66f79
    // Truncating the URL breaks editing and then pressing enter, but hopefully
    // people won't try to do much with such enormous URLs anyway. If this becomes
 diff --git a/components/url_formatter/url_fixer.cc b/components/url_formatter/url_fixer.cc
-index d5d9a14c8d3d56a2dbae8e4353f943fd5c970b58..5ae70bfdf9adff2aa0c1c2b8d2fe92984e40f0e7 100644
+index f70743151995466fcbc69328f83c51d05dd1584c..ea0a11cc0c9e08e7a0f469bfe0f250fb7215c269 100644
 --- a/components/url_formatter/url_fixer.cc
 +++ b/components/url_formatter/url_fixer.cc
 @@ -15,6 +15,7 @@
@@ -55,7 +55,7 @@ index d5d9a14c8d3d56a2dbae8e4353f943fd5c970b58..5ae70bfdf9adff2aa0c1c2b8d2fe9298
  #include "base/strings/string_number_conversions.h"
  #include "base/strings/string_util.h"
  #include "base/strings/utf_string_conversions.h"
-@@ -38,6 +39,10 @@ namespace {
+@@ -39,6 +40,10 @@ namespace {
  
  // Hardcode these constants to avoid dependences on //chrome and //content.
  const char kChromeUIScheme[] = "chrome";
@@ -66,7 +66,7 @@ index d5d9a14c8d3d56a2dbae8e4353f943fd5c970b58..5ae70bfdf9adff2aa0c1c2b8d2fe9298
  const char kDevToolsScheme[] = "devtools";
  const char kChromeUIDefaultHost[] = "version";
  const char kViewSourceScheme[] = "view-source";
-@@ -445,7 +450,8 @@ std::string SegmentURLInternal(std::string* text, url::Parsed* parts) {
+@@ -446,7 +451,8 @@ std::string SegmentURLInternal(std::string* text, url::Parsed* parts) {
        (*text)[semicolon] = ':';
        if (GetValidScheme(*text, &parts->scheme, &scheme) &&
            (url::IsStandard(scheme) || scheme == url::kAboutScheme ||
@@ -76,7 +76,7 @@ index d5d9a14c8d3d56a2dbae8e4353f943fd5c970b58..5ae70bfdf9adff2aa0c1c2b8d2fe9298
          found_scheme = true;
        } else {
          (*text)[semicolon] = ';';
-@@ -461,7 +467,8 @@ std::string SegmentURLInternal(std::string* text, url::Parsed* parts) {
+@@ -462,7 +468,8 @@ std::string SegmentURLInternal(std::string* text, url::Parsed* parts) {
    // Proceed with about, chrome, and devtools schemes,
    // but not file or nonstandard schemes.
    if ((scheme != url::kAboutScheme) && (scheme != kChromeUIScheme) &&
@@ -86,7 +86,7 @@ index d5d9a14c8d3d56a2dbae8e4353f943fd5c970b58..5ae70bfdf9adff2aa0c1c2b8d2fe9298
      return scheme;
    }
  
-@@ -613,12 +620,12 @@ GURL FixupURLInternal(const std::string& text,
+@@ -614,12 +621,12 @@ GURL FixupURLInternal(const std::string& text,
    }
  
    // For some schemes whose layouts we understand, we rebuild the URL.
@@ -103,7 +103,7 @@ index d5d9a14c8d3d56a2dbae8e4353f943fd5c970b58..5ae70bfdf9adff2aa0c1c2b8d2fe9298
      url.append(url::kStandardSchemeSeparator);
  
      // We need to check whether the |username| is valid because it is our
-@@ -739,9 +746,20 @@ void OffsetComponent(int offset, url::Component* part) {
+@@ -740,9 +747,20 @@ void OffsetComponent(int offset, url::Component* part) {
  
  bool IsEquivalentScheme(const std::string& scheme1,
                          const std::string& scheme2) {

@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Android: plan i stan
 
 | | |
@@ -9,7 +10,7 @@
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
 | **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+| **Data** | 2026-11-15 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -22,7 +23,7 @@
 | **Zakres** | budowa rdzenia, punkty styku łatek z Androidem, usługi Nexusa w aplikacji, dystrybucja przez Google Play i własny APK, elementy niesprawdzone, ryzyka |
 | **Poza zakresem** | pozostałe platformy — [Stan weryfikacji](validation/gates.md); plik `assetlinks.json` — [Android App Links](integration/android-assetlinks.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](README.md) |
-| **Dokumenty powiązane** | [Decyzje właściciela z 30.09.2026](adr/0040-owner-decisions-2026-09-30.md) · [Android App Links](integration/android-assetlinks.md) · [Raport konfliktów łatek: Chromium 156.0.8078.25](wydania/chromium-156.0.8078.25-konflikty.md) · [Blokady](../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Decyzje właściciela z 30.09.2026](adr/0040-owner-decisions-2026-09-30.md) · [Android App Links](integration/android-assetlinks.md) · [Raport konfliktów łatek: Chromium 157.0.8103.78](wydania/chromium-157.0.8103.78-konflikty.md) · [Blokady](../BLOCKERS.md) |
 | **Źródła normatywne** | `przegladarka/build/args/android.gni` · `przegladarka/browser/android/` · `przegladarka/patches/200-android-account.patch` · `przegladarka/scripts/package-android.sh` · `przegladarka/scripts/publish-play.sh` · `infrastruktura/deploy/publish-android.sh` |
 | **Zasada nadrzędna** | Rdzeń konta, logowanie, ekrany i skrypty dystrybucji (podpis, Google Play, publikacja APK na serwer) są w kodzie i skryptach; nic nie zbudowano ani nie uruchomiono (żadnej budowy Androida, emulatora ani urządzenia). |
 
@@ -141,7 +142,7 @@ Zasoby od właściciela: konto Google Play Developer dla pakietu `pl.danaco.nexu
 
 ## 5. Czego nie sprawdzono
 
-Jakiejkolwiek budowy Androida; zgodności nazw w `BUILD.gn` i manifeście z drzewem (poza tym, że łatka `200` nakłada się na pliki 154.0.8037.57 i 156.0.8078.25); rejestracji JNI; działania Custom Tab
+Jakiejkolwiek budowy Androida; zgodności nazw w `BUILD.gn` i manifeście z drzewem (poza tym, że łatka `200` nakłada się na pliki 154.0.8037.57, 156.0.8078.25 i 157.0.8103.78, a `gn gen out/android-arm64` przechodzi na 157.0.8103.78); rejestracji JNI; działania Custom Tab
 skierowanego do własnej aplikacji; `SigninManager.signin` z kontem spoza Google (konto typu `com.google` bez wpisu w systemowym menedżerze kont); włączenia synchronizacji historii i kart po zalogowaniu;
 odpowiedzi `userinfo` i `accountcapabilities` fasady dla tokenów tej sesji (ten sam kod co komputer); skrótów launchera do aktywności niewyeksportowanych; testów Java (sprawdzone tylko `javac` z atrapami zależności).
 Strona nowej karty: domyślna strona Chromium bez usług Google; własnej nowej karty Androida nie ma i nie należy do zakresu „rdzeń i usługi” ([Decyzje właściciela z 30.09.2026](adr/0040-owner-decisions-2026-09-30.md)).
@@ -151,7 +152,7 @@ Skryptu publikacji APK `publish-android.sh` nie uruchomiono: brak zbudowanego pl
 
 ## 6. Ryzyka
 
-- `MigrateAccountManagerDelegate`: Chromium 154 i 156 mają funkcję `kMigrateAccountManagerDelegate` wyłączoną domyślnie (`AccountManagerDelegate.isAccountManagerDelegateMigrationEnabled()`); przenosi
+- `MigrateAccountManagerDelegate`: Chromium 154, 156 i 157 (157.0.8103.78, raport `update-chromium.py conflicts` z 2026-11-15) mają funkcję `kMigrateAccountManagerDelegate` wyłączoną domyślnie (`AccountManagerDelegate.isAccountManagerDelegateMigrationEnabled()`); przenosi
   ona interfejs `AccountManagerDelegate` na nowy kształt. `NexusAccountManagerDelegate` implementuje dzisiejszy interfejs; po włączeniu funkcji w kolejnej wersji Chromium (albo jej usunięciu razem ze starym interfejsem)
   klasa przestanie się kompilować albo konta przestaną działać. Przy każdym przejściu na nową wersję (`update-chromium.py`) trzeba sprawdzić stan tej funkcji i zmiany `AccountManagerDelegate`.
 - `nonce`: rdzeń wysyła `nonce` w żądaniu autoryzacji i porównuje go z wartością w `id_token`; brak `id_token` albo niezgodny `nonce` kończy się odrzuceniem odpowiedzi bez zapisu tokenów. Sprawdzenie na urządzeniu
@@ -159,7 +160,7 @@ Skryptu publikacji APK `publish-android.sh` nie uruchomiono: brak zbudowanego pl
 
 ---
 
-*Koniec dokumentu. Android: plan i stan — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. Android: plan i stan — Stan wdrożenia, wersja 1.0, 2026-11-15.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

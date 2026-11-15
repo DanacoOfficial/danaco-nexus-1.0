@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/page_action/action_ids.h b/chrome/browser/ui/page_action/action_ids.h
-index 54418596f3ab17429b6746cff5e215e9784c3cac..fd47b61567d8b2fb39219fb25955b8b822d2ab17 100644
+index 108d4767e1caefcdd1294be8486953b73bdc92a6..6b282b415e1f05fc344844e3728be6d328474827 100644
 --- a/chrome/browser/ui/page_action/action_ids.h
 +++ b/chrome/browser/ui/page_action/action_ids.h
 @@ -42,6 +42,7 @@ inline constexpr auto kActionIds = std::to_array<actions::ActionId>({
@@ -11,7 +11,7 @@ index 54418596f3ab17429b6746cff5e215e9784c3cac..fd47b61567d8b2fb39219fb25955b8b8
      kActionVirtualCardEnroll,
      kActionFilledCardInformation,
 diff --git a/chrome/browser/ui/page_action/page_action_icon_type.h b/chrome/browser/ui/page_action/page_action_icon_type.h
-index 53a28172cba1e7606953e271336522ec7b9aaa87..106f69d3d7a81eb5a33e0a759cec3d77d2287746 100644
+index 552388aa0a27f6084e4e9f72974edb66a9efc031..a78c343b451b4223ee182a62f437335dd516620a 100644
 --- a/chrome/browser/ui/page_action/page_action_icon_type.h
 +++ b/chrome/browser/ui/page_action/page_action_icon_type.h
 @@ -62,7 +62,9 @@ enum class PageActionIconType {
@@ -26,10 +26,10 @@ index 53a28172cba1e7606953e271336522ec7b9aaa87..106f69d3d7a81eb5a33e0a759cec3d77
  // LINT.ThenChange(//tools/metrics/histograms/metadata/page/enums.xml:PageActionIconType)
  
 diff --git a/chrome/browser/ui/page_action/page_action_properties_provider.cc b/chrome/browser/ui/page_action/page_action_properties_provider.cc
-index 5045b2b4742afd82e9f143dc4ea531ace2d04581..2611085045cc9eadd80104213aaca17cbf37b9a0 100644
+index 01d8be50abfa686e3cdd9ae6b91708cae00b9bff..0de7089182fca969a6ce611f6f4cff65938cdf18 100644
 --- a/chrome/browser/ui/page_action/page_action_properties_provider.cc
 +++ b/chrome/browser/ui/page_action/page_action_properties_provider.cc
-@@ -209,6 +209,15 @@ constexpr auto kPageActionProperties = base::MakeFixedFlatMap<
+@@ -212,6 +212,15 @@ constexpr auto kPageActionProperties = base::MakeFixedFlatMap<
              .element_identifier = kFindPageActionElementId,
          },
      },
@@ -46,7 +46,7 @@ index 5045b2b4742afd82e9f143dc4ea531ace2d04581..2611085045cc9eadd80104213aaca17c
          kActionShowCookieControls,
          {
 diff --git a/tools/metrics/histograms/metadata/page/enums.xml b/tools/metrics/histograms/metadata/page/enums.xml
-index f65fb10364193d79bad1a36ada52e7435c6dd646..8afbee06dd23cefd97a95a2de70f4c92cb9b9c77 100644
+index ca2e4e1c997e8edba0a45d9bda564d1e1d669b1c..789d9a1b386aac838b0456651f405fed887748ce 100644
 --- a/tools/metrics/histograms/metadata/page/enums.xml
 +++ b/tools/metrics/histograms/metadata/page/enums.xml
 @@ -292,6 +292,7 @@ chromium-metrics-reviews@google.com.

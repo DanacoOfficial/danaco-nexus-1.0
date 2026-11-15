@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/omnibox/BUILD.gn b/chrome/browser/ui/views/omnibox/BUILD.gn
-index 77bf3da20883422c73c7594b2d1f74522827e23a..d6618da93a155f826458f3e7cc2dccf9114dd94e 100644
+index be19fc11a671a2590ab4405f5dcb0a6aaac70688..66dfb834043911df0fc5e619b85e3f9d1f950c8f 100644
 --- a/chrome/browser/ui/views/omnibox/BUILD.gn
 +++ b/chrome/browser/ui/views/omnibox/BUILD.gn
-@@ -116,6 +116,7 @@ source_set("impl") {
+@@ -118,6 +118,7 @@ source_set("impl") {
    deps = [
      ":omnibox",
      "//chrome/app:command_ids",
@@ -11,7 +11,7 @@ index 77bf3da20883422c73c7594b2d1f74522827e23a..d6618da93a155f826458f3e7cc2dccf9
      "//chrome/browser:file_select_helper",
      "//chrome/browser/autocomplete:aim_eligibility_service",
 diff --git a/chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc b/chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc
-index a9a27b7c5f2dac0780cfeb6a540fd32ef0141ae0..7bf7be7326a6886fdee7cf4578da50b3f0b17197 100644
+index 66378d0acec49b7310c315907ebdd57a00d6ad95..311bb2e9936d7bcbb5c047eab7ae1d03613106c4 100644
 --- a/chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc
 +++ b/chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc
 @@ -24,6 +24,7 @@
@@ -36,20 +36,20 @@ index a9a27b7c5f2dac0780cfeb6a540fd32ef0141ae0..7bf7be7326a6886fdee7cf4578da50b3
    }
  }
 diff --git a/components/omnibox/browser/featured_search_provider.cc b/components/omnibox/browser/featured_search_provider.cc
-index 9d178b03b2be3a2253f1eb87a943e8bdb64edefc..239700b1adf5fd40555fdf7e57f400a2c9ab6bd8 100644
+index 1416d5d62fe5ac3e1c142c18d256027bfe5ba860..ca230cd278104f7cf714c60d1d8ae7d39567a378 100644
 --- a/components/omnibox/browser/featured_search_provider.cc
 +++ b/components/omnibox/browser/featured_search_provider.cc
-@@ -71,6 +71,9 @@ constexpr int kFeaturedEnterpriseSearchRelevance = 1470;
- // IPH suggestions are grouped after all other suggestions. But they still
- // need to score within top N suggestions to be shown.
- constexpr int kIphRelevance = 5000;
+@@ -67,6 +67,9 @@ constexpr int kMaxEnterpriseSuggestions = 4;
+ // google" suggestions, which ranks higher than the other starter pack
+ // suggestions.
+ constexpr int kFeaturedEnterpriseSearchRelevance = 1470;
 +// Nexus One: under the default search and the history suggestions, so Enter
 +// keeps searching and the question to Nexus is one arrow key away.
 +constexpr int kNexusAskRelevance = 450;
  
  // Returns relevance for starter pack suggestions.
  int StarterPackRelevance(
-@@ -237,6 +240,7 @@ void FeaturedSearchProvider::Start(const AutocompleteInput& input,
+@@ -205,6 +208,7 @@ void FeaturedSearchProvider::Start(const AutocompleteInput& input,
    }
  
    AddFeaturedKeywordMatches(input);
@@ -57,7 +57,7 @@ index 9d178b03b2be3a2253f1eb87a943e8bdb64edefc..239700b1adf5fd40555fdf7e57f400a2
  }
  
  void FeaturedSearchProvider::DeleteMatch(const AutocompleteMatch& match) {
-@@ -338,6 +342,43 @@ void FeaturedSearchProvider::AddFeaturedKeywordMatches(
+@@ -306,6 +310,43 @@ void FeaturedSearchProvider::AddFeaturedKeywordMatches(
    }
  }
  
@@ -102,7 +102,7 @@ index 9d178b03b2be3a2253f1eb87a943e8bdb64edefc..239700b1adf5fd40555fdf7e57f400a2
      const TemplateURL& template_url,
      const AutocompleteInput& input) {
 diff --git a/components/omnibox/browser/featured_search_provider.h b/components/omnibox/browser/featured_search_provider.h
-index 47c0b4a828ed4688c7a37bbc985effe0a02ee42e..47e3eee9e02ab648feb5ba898d7411574ccf146d 100644
+index a0670025626d47dd8c6ad8bf9ea73f32587ce8ca..34d15f449f92c23306c3362afce639a2820934af 100644
 --- a/components/omnibox/browser/featured_search_provider.h
 +++ b/components/omnibox/browser/featured_search_provider.h
 @@ -43,6 +43,10 @@ class FeaturedSearchProvider : public AutocompleteProvider {
