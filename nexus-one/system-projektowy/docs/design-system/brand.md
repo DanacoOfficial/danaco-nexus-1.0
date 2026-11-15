@@ -1,30 +1,30 @@
 # Nexus One — Marka
 
-| | |
-|---|---|
-| **Produkt** | Nexus One |
-| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
-| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
-| **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 1.0 |
-| **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+|               |                                                                                                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Produkt**   | Nexus One                                                                                                                                                                                          |
+| **Rodzaj**    | Przeglądarka internetowa z asystentem Nexus                                                                                                                                                        |
+| **Opis**      | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o.                                                                                                                                                                    |
+| **Twórca**    | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz)                                                                                                                                              |
+| **Wersja**    | 1.0                                                                                                                                                                                                |
+| **Status**    | Deweloperski                                                                                                                                                                                       |
+| **Data**      | 2026-10-12                                                                                                                                                                                         |
 
 **Informacje szczegółowe dokumentu:**
 
-| | |
-|---|---|
-| **Tytuł** | Marka |
-| **Klasa dokumentu** | Specyfikacja docelowa |
-| **Odbiorcy** | projektant marki · deweloper pakietu marki · autor wydań |
-| **Przeznaczenie** | Opisuje znak Nexus One (figura „Satelita” na gradiencie „Laguna”), jego konstrukcję, kolory, pole ochronne i generowanie zasobów graficznych. |
-| **Zakres** | wybrany kierunek znaku, pliki znaku, kolory, pole ochronne, generowanie zasobów |
-| **Poza zakresem** | decyzja o znaku — [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../docs/adr/0042-start-page-and-toolbar-design.md); zasady rodziny znaku Danaco Nexus — repozytorium Nexusa (`marka/logo`) |
-| **Dokument nadrzędny** | [System projektowy Nexus One — dokumentacja](README.md) |
+|                         |                                                                                                                                                                                                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tytuł**               | Marka                                                                                                                                                                                                                                                                |
+| **Klasa dokumentu**     | Specyfikacja docelowa                                                                                                                                                                                                                                                |
+| **Odbiorcy**            | projektant marki · deweloper pakietu marki · autor wydań                                                                                                                                                                                                             |
+| **Przeznaczenie**       | Opisuje znak Nexus One (figura „Satelita” na gradiencie „Laguna”), jego konstrukcję, kolory, pole ochronne i generowanie zasobów graficznych.                                                                                                                        |
+| **Zakres**              | wybrany kierunek znaku, pliki znaku, kolory, pole ochronne, generowanie zasobów                                                                                                                                                                                      |
+| **Poza zakresem**       | decyzja o znaku — [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../docs/adr/0042-start-page-and-toolbar-design.md); zasady rodziny znaku Danaco Nexus — repozytorium Nexusa (`marka/logo`)                                                        |
+| **Dokument nadrzędny**  | [System projektowy Nexus One — dokumentacja](README.md)                                                                                                                                                                                                              |
 | **Dokumenty powiązane** | [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../docs/adr/0042-start-page-and-toolbar-design.md) · [Znak Nexus One w rodzinie Danaco Nexus](../../../docs/adr/0020-logo-danaco-nexus-family.md) · [Kolor](color.md) · [Typografia](typography.md) |
-| **Źródła normatywne** | `system-projektowy/packages/brand/src/draw.ts` · `system-projektowy/packages/brand/src/logo/` · `system-projektowy/packages/brand/src/generate.ts` · `system-projektowy/packages/brand/scripts/wordmark-curves.sh` |
-| **Zasada nadrzędna** | Geometria znaku jest zapisana w kodzie generatora, a pliki SVG są jego wynikiem i nie są edytowane ręcznie. |
+| **Źródła normatywne**   | `system-projektowy/packages/brand/src/draw.ts` · `system-projektowy/packages/brand/src/logo/` · `system-projektowy/packages/brand/src/generate.ts` · `system-projektowy/packages/brand/scripts/wordmark-curves.sh`                                                   |
+| **Zasada nadrzędna**    | Geometria znaku jest zapisana w kodzie generatora, a pliki SVG są jego wynikiem i nie są edytowane ręcznie.                                                                                                                                                          |
 
 ---
 
@@ -50,14 +50,14 @@ z generatora.
 
 ## 2. Pliki znaku
 
-| Element | Plik | Konstrukcja |
-|---|---|---|
-| Ikona aplikacji | `packages/brand/src/logo/app-icon.svg` | kafel-superelipsa n = 4,6, gradient Laguna 135°, blask radialny, znak biały |
-| Favicon (poniżej 24 px) | `favicon.svg` | jak ikona, bez blasku (reguła rodzica) |
-| Glif monochromatyczny | `symbol.svg` | sama figura w `currentColor` (ikona okna prywatnego, zasobnik systemowy) |
-| Znak jednobarwny | `directions/3-gate-{dark,mono}.svg` | kafel pełny (`#FFFFFF` albo `brand.ink` `#1D1B22`), figura wycięta |
-| Logotyp poziomy | `lockup.svg`, `lockup-dark.svg` | kafel 84, odstęp 22, napis 72 j., linia bazowa y = 60 |
-| Krzywe napisu | `wordmark-curves.json` | Figtree: _nexus_ Medium 500, _one_ Bold 700; `scripts/wordmark-curves.sh` |
+| Element                 | Plik                                   | Konstrukcja                                                                 |
+| ----------------------- | -------------------------------------- | --------------------------------------------------------------------------- |
+| Ikona aplikacji         | `packages/brand/src/logo/app-icon.svg` | kafel-superelipsa n = 4,6, gradient Laguna 135°, blask radialny, znak biały |
+| Favicon (poniżej 24 px) | `favicon.svg`                          | jak ikona, bez blasku (reguła rodzica)                                      |
+| Glif monochromatyczny   | `symbol.svg`                           | sama figura w `currentColor` (ikona okna prywatnego, zasobnik systemowy)    |
+| Znak jednobarwny        | `directions/3-gate-{dark,mono}.svg`    | kafel pełny (`#FFFFFF` albo `brand.ink` `#1D1B22`), figura wycięta          |
+| Logotyp poziomy         | `lockup.svg`, `lockup-dark.svg`        | kafel 84, odstęp 22, napis 72 j., linia bazowa y = 60                       |
+| Krzywe napisu           | `wordmark-curves.json`                 | Figtree: _nexus_ Medium 500, _one_ Bold 700; `scripts/wordmark-curves.sh`   |
 
 ---
 
@@ -68,24 +68,24 @@ pod kątem −50°. Gradient „Laguna” 135°: `#14D2B8` 0%, `#1FA8F0` 40%, `#
 
 Poniższa siatka opisuje „Okno” (kierunek zastąpiony). Siatka 84 × 84 j. (kafel od krawędzi do krawędzi; w plikach przeskalowana do 512).
 
-| Element | Wartość |
-|---|---|
-| Łuk | środek (42; 41), oś R 19, grubość 12 (krawędzie R 25 i R 13), identyczny z łukiem Danaco Nexus |
-| Nogi | krawędzie x 17–29 i 55–67, do y 63 |
-| Podstawa | pas grubości 12 (y 57–69), zewnętrzne narożniki zaokrąglone r 6 |
-| Punkt | koło r 6,5, środek (42; 41) = środek łuku |
-| Światło | 26 × 29 j.; punkt odsunięty od łuku o 6,5 = promień punktu |
+| Element  | Wartość                                                                                        |
+| -------- | ---------------------------------------------------------------------------------------------- |
+| Łuk      | środek (42; 41), oś R 19, grubość 12 (krawędzie R 25 i R 13), identyczny z łukiem Danaco Nexus |
+| Nogi     | krawędzie x 17–29 i 55–67, do y 63                                                             |
+| Podstawa | pas grubości 12 (y 57–69), zewnętrzne narożniki zaokrąglone r 6                                |
+| Punkt    | koło r 6,5, środek (42; 41) = środek łuku                                                      |
+| Światło  | 26 × 29 j.; punkt odsunięty od łuku o 6,5 = promień punktu                                     |
 
 ---
 
 ## 4. Kolory
 
-| Rola | Wartość | Token rodzica |
-|---|---|---|
-| Laguna 0% / 40% / 75% / 100% (obowiązuje) | `#14D2B8` / `#1FA8F0` / `#5B6CFF` / `#8B4DFF` | `BRAND.laguna` |
+| Rola                                                     | Wartość                                       | Token rodzica                 |
+| -------------------------------------------------------- | --------------------------------------------- | ----------------------------- |
+| Laguna 0% / 40% / 75% / 100% (obowiązuje)                | `#14D2B8` / `#1FA8F0` / `#5B6CFF` / `#8B4DFF` | `BRAND.laguna`                |
 | Aurora (historia kierunku „Okno”; gradient znaku Nexusa) | `#FF8A5B` / `#F2528F` / `#7B5CFF` / `#3BA7FF` | `brand.apricot/rose/iris/sky` |
-| _one_ (jasne tło) / _nexus_ (jasne tło) | `#1D1B22` / `#787B87` | `brand.ink` / `neutral.500` |
-| _one_ (ciemne tło) / _nexus_ (ciemne tło) | `#F9FAFE` / `#9A9EA9` | `neutral.50` / `neutral.400` |
+| _one_ (jasne tło) / _nexus_ (jasne tło)                  | `#1D1B22` / `#787B87`                         | `brand.ink` / `neutral.500`   |
+| _one_ (ciemne tło) / _nexus_ (ciemne tło)                | `#F9FAFE` / `#9A9EA9`                         | `neutral.50` / `neutral.400`  |
 
 ---
 
@@ -106,9 +106,10 @@ kompiluje `actool` na hoście macOS w potoku wydania.
 
 ---
 
-*Koniec dokumentu. Marka — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+_Koniec dokumentu. Marka — Specyfikacja docelowa, wersja 1.0, 2026-10-12._
 
 ---
-*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
-*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*
+
+_Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski_
+_© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz._
+_Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl_

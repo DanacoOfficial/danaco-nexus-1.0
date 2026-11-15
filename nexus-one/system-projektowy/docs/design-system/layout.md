@@ -1,30 +1,30 @@
 # Nexus One — Układ, odstępy, promienie, elewacja
 
-| | |
-|---|---|
-| **Produkt** | Nexus One |
-| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
-| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
-| **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 1.0 |
-| **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+|               |                                                                                                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Produkt**   | Nexus One                                                                                                                                                                                          |
+| **Rodzaj**    | Przeglądarka internetowa z asystentem Nexus                                                                                                                                                        |
+| **Opis**      | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o.                                                                                                                                                                    |
+| **Twórca**    | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz)                                                                                                                                              |
+| **Wersja**    | 1.0                                                                                                                                                                                                |
+| **Status**    | Deweloperski                                                                                                                                                                                       |
+| **Data**      | 2026-10-12                                                                                                                                                                                         |
 
 **Informacje szczegółowe dokumentu:**
 
-| | |
-|---|---|
-| **Tytuł** | Układ, odstępy, promienie, elewacja |
-| **Klasa dokumentu** | Specyfikacja docelowa |
-| **Odbiorcy** | projektant interfejsu · deweloper WebUI i portali |
-| **Przeznaczenie** | Opisuje siatkę odstępów, promienie, warstwy z-index i wymiary ramy przeglądarki w systemie projektowym Nexus One. |
-| **Zakres** | odstępy, promienie, z-index, wymiary ramy przeglądarki |
-| **Poza zakresem** | cienie i poziomy elewacji — [Zasady projektowe](principles.md); wartości kolorów — [Kolor](color.md) |
-| **Dokument nadrzędny** | [System projektowy Nexus One — dokumentacja](README.md) |
-| **Dokumenty powiązane** | [Tokeny](tokens.md) · [Zasady projektowe](principles.md) |
-| **Źródła normatywne** | `system-projektowy/packages/tokens/tokens/primitives/layout.json` · `system-projektowy/packages/tokens/tokens/semantic/elevation.json` |
-| **Zasada nadrzędna** | Odstępy wynikają z siatki 4 px, a nowe warstwy z-index wprowadza się wyłącznie jako token. |
+|                         |                                                                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tytuł**               | Układ, odstępy, promienie, elewacja                                                                                                    |
+| **Klasa dokumentu**     | Specyfikacja docelowa                                                                                                                  |
+| **Odbiorcy**            | projektant interfejsu · deweloper WebUI i portali                                                                                      |
+| **Przeznaczenie**       | Opisuje siatkę odstępów, promienie, warstwy z-index i wymiary ramy przeglądarki w systemie projektowym Nexus One.                      |
+| **Zakres**              | odstępy, promienie, z-index, wymiary ramy przeglądarki                                                                                 |
+| **Poza zakresem**       | cienie i poziomy elewacji — [Zasady projektowe](principles.md); wartości kolorów — [Kolor](color.md)                                   |
+| **Dokument nadrzędny**  | [System projektowy Nexus One — dokumentacja](README.md)                                                                                |
+| **Dokumenty powiązane** | [Tokeny](tokens.md) · [Zasady projektowe](principles.md)                                                                               |
+| **Źródła normatywne**   | `system-projektowy/packages/tokens/tokens/primitives/layout.json` · `system-projektowy/packages/tokens/tokens/semantic/elevation.json` |
+| **Zasada nadrzędna**    | Odstępy wynikają z siatki 4 px, a nowe warstwy z-index wprowadza się wyłącznie jako token.                                             |
 
 ---
 
@@ -41,30 +41,30 @@
 
 Siatka 4 px.
 
-| Token | px | Zastosowanie |
-|---|---|---|
-| `space.50` | 2 | odstęp ikony od licznika |
-| `space.100` | 4 | etykieta i pole |
-| `space.200` | 8 | elementy w przycisku, lista gęsta |
-| `space.300` | 12 | padding pola, elementy listy |
-| `space.400` | 16 | padding przycisku, odstęp kart w siatce |
-| `space.500` | 20 | padding karty |
-| `space.600` | 24 | padding dialogu, marginesy strony (telefon) |
-| `space.800` | 32 | odstęp sekcji |
-| `space.1000`–`space.1600` | 40–64 | marginesy stron, puste stany |
+| Token                     | px    | Zastosowanie                                |
+| ------------------------- | ----- | ------------------------------------------- |
+| `space.50`                | 2     | odstęp ikony od licznika                    |
+| `space.100`               | 4     | etykieta i pole                             |
+| `space.200`               | 8     | elementy w przycisku, lista gęsta           |
+| `space.300`               | 12    | padding pola, elementy listy                |
+| `space.400`               | 16    | padding przycisku, odstęp kart w siatce     |
+| `space.500`               | 20    | padding karty                               |
+| `space.600`               | 24    | padding dialogu, marginesy strony (telefon) |
+| `space.800`               | 32    | odstęp sekcji                               |
+| `space.1000`–`space.1600` | 40–64 | marginesy stron, puste stany                |
 
 ---
 
 ## 2. Promienie
 
-| Token | px | Zastosowanie |
-|---|---|---|
-| `radius.xs` | 4 | pole wyboru |
-| `radius.sm` | 6 | pozycje menu, podpowiedź |
-| `radius.md` | 8 | przyciski, pola, alerty |
-| `radius.lg` | 12 | karty, menu, toast |
-| `radius.xl` | 16 | dialogi, panele |
-| `radius.2xl` | 24 | kafelki strony startowej |
+| Token         | px   | Zastosowanie                     |
+| ------------- | ---- | -------------------------------- |
+| `radius.xs`   | 4    | pole wyboru                      |
+| `radius.sm`   | 6    | pozycje menu, podpowiedź         |
+| `radius.md`   | 8    | przyciski, pola, alerty          |
+| `radius.lg`   | 12   | karty, menu, toast               |
+| `radius.xl`   | 16   | dialogi, panele                  |
+| `radius.2xl`  | 24   | kafelki strony startowej         |
 | `radius.full` | 9999 | awatary, znaczniki, przełączniki |
 
 Reguła zagnieżdżania: promień wewnętrzny = promień zewnętrzny − padding (menu 12 − 4 = pozycja 8, czyli `radius.sm` 6 z zaokrągleniem w dół).
@@ -83,9 +83,10 @@ Wymiary w dip: `size.tab-strip` 40 · `size.toolbar` 44 · `size.sidebar-min` 28
 
 ---
 
-*Koniec dokumentu. Układ, odstępy, promienie, elewacja — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+_Koniec dokumentu. Układ, odstępy, promienie, elewacja — Specyfikacja docelowa, wersja 1.0, 2026-10-12._
 
 ---
-*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
-*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*
+
+_Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski_
+_© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz._
+_Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl_

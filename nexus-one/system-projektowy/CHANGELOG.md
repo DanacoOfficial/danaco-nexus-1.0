@@ -1,6 +1,19 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+
 # Dziennik zmian
 
 Istotne zmiany systemu projektowego Nexus One według [Keep a Changelog](https://keepachangelog.com/) i [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Zmieniono
+
+- System projektowy objęty kontrolą wydań Nexus One (lint, typy, testy z progiem pokrycia 95%); `typecheck` najpierw buduje tokeny, więc przechodzi w czystym drzewie.
+- Dokumenty Markdown w formacie Prettier.
+
+### Naprawiono
+
+- Generator marki czyta i usuwa w `src/logo/directions` tylko pliki `.svg` (wcześniej `README.md` katalogu przerywał wczytanie źródeł i byłby usunięty przy rysowaniu); test tokenów czyta tylko pliki `.json`; pokrycie pomija pliki Markdown.
 
 ## [1.0.0] - 2026-09-29
 

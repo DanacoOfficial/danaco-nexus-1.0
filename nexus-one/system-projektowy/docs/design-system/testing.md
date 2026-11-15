@@ -1,30 +1,30 @@
 # Nexus One — Testy systemu projektowego
 
-| | |
-|---|---|
-| **Produkt** | Nexus One |
-| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
-| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
-| **Producent** | Danaco Holding Group Sp. z o.o. |
-| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
-| **Wersja** | 1.0 |
-| **Status** | Deweloperski |
-| **Data** | 2026-10-12 |
+|               |                                                                                                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Produkt**   | Nexus One                                                                                                                                                                                          |
+| **Rodzaj**    | Przeglądarka internetowa z asystentem Nexus                                                                                                                                                        |
+| **Opis**      | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o.                                                                                                                                                                    |
+| **Twórca**    | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz)                                                                                                                                              |
+| **Wersja**    | 1.0                                                                                                                                                                                                |
+| **Status**    | Deweloperski                                                                                                                                                                                       |
+| **Data**      | 2026-10-12                                                                                                                                                                                         |
 
 **Informacje szczegółowe dokumentu:**
 
-| | |
-|---|---|
-| **Tytuł** | Testy systemu projektowego |
-| **Klasa dokumentu** | Stan wdrożenia |
-| **Odbiorcy** | deweloper systemu projektowego · autor wydań |
-| **Przeznaczenie** | Opisuje rodzaje testów systemu projektowego Nexus One, ich polecenia, środowiska i zasadę aktualizacji obrazów bazowych. |
-| **Zakres** | testy jednostkowe, komponentowe, wizualne, pokrycie, aktualizacja obrazów bazowych |
-| **Poza zakresem** | testy przeglądarki i usług — [Stan weryfikacji](../../../docs/validation/gates.md) |
-| **Dokument nadrzędny** | [System projektowy Nexus One — dokumentacja](README.md) |
-| **Dokumenty powiązane** | [Komponenty](components.md) · [Dostępność](accessibility.md) · [Zasady projektowe](principles.md) |
-| **Źródła normatywne** | `system-projektowy/vitest.config.ts` · `system-projektowy/playwright.config.ts` · `system-projektowy/tests/visual/` |
-| **Zasada nadrzędna** | Obie implementacje komponentów przechodzą te same testy wizualne z jednym obrazem bazowym na motyw. |
+|                         |                                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Tytuł**               | Testy systemu projektowego                                                                                               |
+| **Klasa dokumentu**     | Stan wdrożenia                                                                                                           |
+| **Odbiorcy**            | deweloper systemu projektowego · autor wydań                                                                             |
+| **Przeznaczenie**       | Opisuje rodzaje testów systemu projektowego Nexus One, ich polecenia, środowiska i zasadę aktualizacji obrazów bazowych. |
+| **Zakres**              | testy jednostkowe, komponentowe, wizualne, pokrycie, aktualizacja obrazów bazowych                                       |
+| **Poza zakresem**       | testy przeglądarki i usług — [Stan weryfikacji](../../../docs/validation/gates.md)                                       |
+| **Dokument nadrzędny**  | [System projektowy Nexus One — dokumentacja](README.md)                                                                  |
+| **Dokumenty powiązane** | [Komponenty](components.md) · [Dostępność](accessibility.md) · [Zasady projektowe](principles.md)                        |
+| **Źródła normatywne**   | `system-projektowy/vitest.config.ts` · `system-projektowy/playwright.config.ts` · `system-projektowy/tests/visual/`      |
+| **Zasada nadrzędna**    | Obie implementacje komponentów przechodzą te same testy wizualne z jednym obrazem bazowym na motyw.                      |
 
 ---
 
@@ -37,12 +37,12 @@
 
 ## 1. Rodzaje testów
 
-| Rodzaj | Polecenie | Środowisko | Zakres |
-|---|---|---|---|
-| Jednostkowe | `pnpm test` (projekty `tokens`, `styles`, `brand`) | Node | kontrast, renderery tokenów, kompilacja nagłówka C++, lint ruchu, spójność tokenów, generator assetów |
-| Komponentowe | `pnpm test` (projekty `lit`, `react`) | Chromium (Vitest browser mode i Playwright) | zachowanie, ARIA, klawiatura, formularze |
-| Wizualne | `pnpm test:visual` | Chromium (Playwright) | 10 sekcji × 4 motywy × 2 implementacje, wspólna baza obrazów |
-| Pokrycie | `pnpm test` | v8 | próg 95% linii, gałęzi, funkcji i instrukcji (`vitest.config.ts`) |
+| Rodzaj       | Polecenie                                          | Środowisko                                  | Zakres                                                                                                |
+| ------------ | -------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Jednostkowe  | `pnpm test` (projekty `tokens`, `styles`, `brand`) | Node                                        | kontrast, renderery tokenów, kompilacja nagłówka C++, lint ruchu, spójność tokenów, generator assetów |
+| Komponentowe | `pnpm test` (projekty `lit`, `react`)              | Chromium (Vitest browser mode i Playwright) | zachowanie, ARIA, klawiatura, formularze                                                              |
+| Wizualne     | `pnpm test:visual`                                 | Chromium (Playwright)                       | 10 sekcji × 4 motywy × 2 implementacje, wspólna baza obrazów                                          |
+| Pokrycie     | `pnpm test`                                        | v8                                          | próg 95% linii, gałęzi, funkcji i instrukcji (`vitest.config.ts`)                                     |
 
 ---
 
@@ -53,9 +53,10 @@ Obrazy są generowane z dołączonym fontem Inter (fixture), więc nie zależą 
 
 ---
 
-*Koniec dokumentu. Testy systemu projektowego — Stan wdrożenia, wersja 1.0, 2026-10-12.*
+_Koniec dokumentu. Testy systemu projektowego — Stan wdrożenia, wersja 1.0, 2026-10-12._
 
 ---
-*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
-*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*
+
+_Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski_
+_© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz._
+_Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl_

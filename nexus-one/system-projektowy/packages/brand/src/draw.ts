@@ -1,10 +1,8 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 /**
- * Nexus One logo geometry. The mark belongs to the Danaco Nexus family, so it reuses the
- * parent's construction rules (marka/logo/LOGO_CONCEPTS.md, chapter 4): 84-unit superellipse
- * tile with n = 4.6, a gradient at exactly 135°, a white figure of one 12-unit stroke with
- * round ends, and a 6.5-unit dot concentric with the arc. The product differs from the parent
- * in the gradient (Laguna instead of Aurora) and the figure (ADR-0042: "Satelita", an "o").
- * Every logo source SVG in src/logo is written by this module (`pnpm -C packages/brand draw`).
+ * Nexus One logo geometry, built on the Danaco Nexus family rules (LOGO_CONCEPTS.md, ch. 4):
+ * superellipse tile, 135° gradient, one round-ended stroke and a concentric dot. Laguna gradient
+ * and the "Satelita" figure (ADR-0042). Writes every SVG in src/logo (`pnpm -C packages/brand draw`).
  */
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -248,7 +246,9 @@ export function writeLogoSources(logoDir: string, selected: Direction = SELECTED
   const files = logoSources(selected);
   mkdirSync(join(logoDir, 'directions'), { recursive: true });
   for (const stale of readdirSync(join(logoDir, 'directions'))) {
-    if (!(`directions/${stale}` in files)) rmSync(join(logoDir, 'directions', stale));
+    if (stale.endsWith('.svg') && !(`directions/${stale}` in files)) {
+      rmSync(join(logoDir, 'directions', stale));
+    }
   }
   for (const [path, svg] of Object.entries(files)) {
     mkdirSync(dirname(join(logoDir, path)), { recursive: true });

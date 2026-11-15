@@ -1,4 +1,10 @@
 {
+  "_danaco": {
+    "model": "danaco-agent-5-0",
+    "agent": "Danaco Agent",
+    "environment": "Danaco Code CLI",
+    "publisher": "Danaco Official"
+  },
   "name": "nexus-design-system",
   "private": true,
   "version": "1.0.0",
@@ -11,7 +17,7 @@
     "build": "pnpm -r run build",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "pnpm -r run typecheck && tsc -p tsconfig.json --noEmit",
+    "typecheck": "node packages/tokens/scripts/build.mjs && pnpm -r run typecheck && tsc -p tsconfig.json --noEmit",
     "test": "vitest run --coverage",
     "test:visual": "playwright test",
     "storybook": "storybook dev -p 6006",

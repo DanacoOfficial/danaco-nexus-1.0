@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # shellcheck shell=bash disable=SC2153,SC2034
 # Release hooks of the Nexus One services (account/Gaia facade, Sync, update server) for the shared
 # release scripts of the main repository (repozytorium/wydania, configuration wydania/nexus-one.conf,
@@ -50,18 +51,16 @@ sprawdz_parametry_aplikacji() {
 
 # Gate (the only one: there are no GitHub Actions workflows, owner decision of 12.10.2026): lint, type
 # check and tests (unit and integration, with coverage thresholds; integration tests start PostgreSQL and
-# Valkey containers) of sync/, infrastruktura/update-server and the WebUI of the browser
-# (przegladarka/webui), the deployment scripts and the compose stack. Chromium itself is built and tested
-# on the build hosts, not in this gate. Dependencies come from the committed lockfiles of the build tree.
+# Valkey containers) of system-projektowy, sync/, infrastruktura/update-server and the WebUI of the
+# browser (przegladarka/webui), the deployment scripts and the compose stack. Chromium itself is built
+# and tested on the build hosts, not in this gate. Dependencies come from the committed lockfiles.
 zbuduj_aplikacji() {
   if [ "$BEZ_KONTROLI" = --bez-kontroli ]; then return 0; fi
   local skladnik
 
-  # The WebUI of the browser links the Design System by path, so its packages come first.
-  powiedz "--- system-projektowy: zależności (pnpm install --frozen-lockfile) ---"
-  pnpm -C system-projektowy install --frozen-lockfile >>"$DZIENNIK" 2>&1
-
-  for skladnik in sync infrastruktura/update-server przegladarka/webui; do
+  # The WebUI links the Design System by path, so system-projektowy goes first (its type check
+  # builds the tokens the WebUI imports).
+  for skladnik in system-projektowy sync infrastruktura/update-server przegladarka/webui; do
     powiedz "--- $skladnik: zależności (pnpm install --frozen-lockfile) ---"
     pnpm -C "$skladnik" install --frozen-lockfile >>"$DZIENNIK" 2>&1
     powiedz "--- $skladnik: lint, typy, testy z pokryciem ---"
