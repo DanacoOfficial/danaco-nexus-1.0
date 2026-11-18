@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus Mail — aplikacja mobilna
 
 ## Cel
@@ -166,10 +167,11 @@ kluczem wysyłki, który buduje maszyna z sekretami: `NEXUS_MAIL_UPLOAD_STORE_FI
 Testy jednostkowe: `pnpm exec vitest run --project unit apps/mobile` z katalogu monorepo.
 
 Scenariusze Maestro (`.maestro/`): `launch.yaml` działa bez konta; pozostałe wymagają konta testowego stosu
-deweloperskiego (`maestro test -e NEXUS_E2E_EMAIL=… -e NEXUS_E2E_PASSWORD=… .maestro/`). Pokrywają logowanie przez
-przeglądarkę, listę i czytnik, wysyłkę z cofnięciem, zakładki, wyszukiwanie i zaznaczanie, ustawienia i motywy, tryb
-bez połączenia oraz asystenta; `nowe-funkcje.yaml` obejmuje reguły, odpowiedź automatyczną, kategorie, odkładanie i
-zakładkę „Wszystkie skrzynki”.
+deweloperskiego; na emulatorze ze stosem e2e uruchamia je `scripts/maestro-stack.sh` (konto, przekierowania portów,
+tryb samolotowy odcinający stos). Pokrywają logowanie przez przeglądarkę, listę i czytnik, wysyłkę z cofnięciem,
+zakładki, wyszukiwanie i zaznaczanie, ustawienia i motywy, tryb bez połączenia, szyfrowanie OpenPGP na urządzeniu,
+pomiar „zmiana w drugim kliencie < 2 s” oraz asystenta; `nowe-funkcje.yaml` obejmuje reguły, odpowiedź automatyczną,
+kategorie, odkładanie i zakładkę „Wszystkie skrzynki”.
 
 Urządzenie: strefa środowisk `android` (Android 15, sesja jednorazowa, `adb root` w sesji); własnych AVD na serwerze
 się nie zakłada:

@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Usługi czasu działania aplikacji mobilnej
 
 ## Cel
@@ -17,6 +18,7 @@ Ekrany z `../app` i komponenty; programiści i agenci Nexus Mail.
 | `account-provider.tsx` | `AccountProvider`: konto zalogowanej osoby, kopia lokalna SQLite, runda synchronizacji co 30 s i po powrocie na pierwszy plan, strumień zmian | zespół (git) | tak |
 | `crypto.ts`, `expo-crypto-source.ts` | usługa szyfrowania wiadomości; WebCrypto z `react-native-quick-crypto` i źródło losowości Expo | zespół (git) | tak |
 | `secure-values.ts` | wartości w `expo-secure-store` dzielone na części; klucz urządzenia i klucz kopii lokalnej (ADR-0097, ADR-0099) | zespół (git) | tak |
+| `binary-blob.ts` | `Blob` z częściami bajtowymi i `arrayBuffer()` w pamięci, gdy `Blob` React Native ich nie przyjmuje (postal-mime przy odczycie wiadomości zaszyfrowanej); instalowany razem z WebCrypto w `crypto.ts` | zespół (git) | tak |
 | `kv.ts` | mały synchroniczny magazyn klucz–wartość (`expo-sqlite/kv-store`): ustawienia, identyfikator urządzenia, rejestracja powiadomień | zespół (git) | tak |
 | `push-service.ts` | włączanie i wyłączanie powiadomień, rejestracja urządzenia w brokerze powiadomień | zespół (git) | tak |
 | `ui-context.tsx` | kontekst interfejsu: motyw, język | zespół (git) | tak |

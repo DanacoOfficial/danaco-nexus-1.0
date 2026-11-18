@@ -1,3 +1,5 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+import { JmapNetworkError } from '@nexus-mail/jmap-client';
 import { describe, expect, it, vi } from 'vitest';
 import { expiresAt, Session, type SecureStore, type Tokens } from './session.js';
 
@@ -108,6 +110,15 @@ describe('Session', () => {
     await session.save({ accessToken: 'a1', refreshToken: 'r1', expiresAt: NOW });
     expect(await session.accessToken()).toBeNull();
     expect(store.items.size).toBe(0);
+  });
+
+  it('keeps the session when the token endpoint cannot be reached', async () => {
+    const store = memoryStore();
+    const offline = vi.fn().mockRejectedValue(new TypeError('Network request failed'));
+    const session = new Session(store, offline, () => NOW);
+    await session.save({ accessToken: 'a1', refreshToken: 'r1', expiresAt: NOW });
+    await expect(session.accessToken()).rejects.toBeInstanceOf(JmapNetworkError);
+    expect(store.items.size).toBe(1);
   });
 
   it('uses the system clock by default', async () => {

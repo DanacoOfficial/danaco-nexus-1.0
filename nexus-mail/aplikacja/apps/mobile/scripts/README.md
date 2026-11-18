@@ -1,8 +1,9 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Skrypty aplikacji mobilnej
 
 ## Cel
 
-Skrypty budowy: kopiowanie zasobów marki i budowa oczyszczacza HTML czytnika.
+Skrypty budowy: kopiowanie zasobów marki i budowa oczyszczacza HTML czytnika; uruchomienie scenariuszy Maestro na emulatorze ze stosem e2e.
 
 ## Kto korzysta
 
@@ -16,6 +17,7 @@ Polecenia `pnpm run brand`, `typecheck` i `prebuild:*` oraz kontrola wydań Nexu
 | `sync-brand.mjs` | kopiuje zasoby aktywnego kierunku marki (ikony, ekran startowy, ikona powiadomień, grafiki sklepów) do `assets/brand/` i `fastlane/metadata/*/images/`; pliki są generowane i nie wchodzą do gita | zespół (git) | tak |
 | `build-sanitizer.mjs` | buduje oczyszczacz HTML czytnika do `src/reader/sanitizer-script.generated.ts` (plik nie wchodzi do gita) | zespół (git) | tak |
 | `sanitizer-entry.mjs` | punkt wejścia pakietu oczyszczacza (kod `@nexus-mail/domain` uruchamiany w ukrytym WebView) | zespół (git) | tak |
+| `maestro-stack.sh` | `maestro test` na emulatorze ze stosem `tests/e2e/stack.sh`: konto z `.run/e2e/native.env`, `adb reverse` portów 13002, 13200, 12080 i 13003, proxy `socat` na `127.0.0.1:5037`, tryb samolotowy odcinający porty stosu w `iptables` urządzenia (opis w `../.maestro/README.md`) | zespół (git) | tak |
 
 ## Sprzątanie
 

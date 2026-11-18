@@ -3,7 +3,9 @@
 
 ## Cel
 
-Scenariusze Maestro uruchamiane na emulatorze Androida lub urządzeniu. `launch.yaml` działa bez konta, pozostałe wymagają konta testowego stosu deweloperskiego: `maestro test -e NEXUS_E2E_EMAIL=… -e NEXUS_E2E_PASSWORD=… .maestro/`. Urządzenie daje strefa środowisk `android` (polecenie `android-emulator`); strefa przekazuje porty stosu e2e 13002, 13200, 12080 i 13003 do kontenera emulatora, a `adb reverse tcp:<port> tcp:<port>` dla tych czterech portów daje aplikacji te same adresy `http://127.0.0.1:<port>` co desktopowi (APK budowana z `EXPO_PUBLIC_NEXUS_*` na te adresy; konto z `tests/e2e/native-account.mjs`). Tryb samolotowy nie odcina ruchu `adb reverse`.
+Scenariusze Maestro uruchamiane na emulatorze Androida lub urządzeniu. `launch.yaml` działa bez konta, pozostałe wymagają konta testowego stosu deweloperskiego: `maestro test -e NEXUS_E2E_EMAIL=… -e NEXUS_E2E_PASSWORD=… .maestro/`. Urządzenie daje strefa środowisk `android` (polecenie `android-emulator`); strefa przekazuje porty stosu e2e 13002, 13200, 12080 i 13003 do kontenera emulatora, a `adb reverse tcp:<port> tcp:<port>` dla tych czterech portów daje aplikacji te same adresy `http://127.0.0.1:<port>` co desktopowi (APK budowana z `EXPO_PUBLIC_NEXUS_*` na te adresy; konto z `tests/e2e/native-account.mjs`).
+
+Pełny przebieg jednym poleceniem (w `aplikacja`, przy działającym `tests/e2e/stack.sh up` i po `node tests/e2e/native-account.mjs`): `NEXUS_E2E_ADB_PORT=<port serwera adb sesji emulatora, np. 15037> apps/mobile/scripts/maestro-stack.sh [argumenty maestro test]` (bez argumentów: `.maestro/`; z opcjami, np. `--test-output-dir <katalog>`, katalog `.maestro/` podaje się na końcu). Skrypt czyta konto z `.run/e2e/native.env`, ustawia `adb reverse` czterech portów, proxy `socat` z `127.0.0.1:5037` (Maestro łączy się tylko z tym portem) i pętlę w urządzeniu (powłoka roota), która przy włączonym trybie samolotowym odrzuca w `iptables` (łańcuch `nexus_offline`) połączenia z portami stosu: sam tryb samolotowy nie odcina ruchu `adb reverse`. Po przebiegu usuwa regułę, pętlę i proxy.
 
 ## Kto korzysta
 
@@ -28,6 +30,8 @@ Programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail. Opis całości
 | `moduly.yaml`, `kalendarz-i-zadania.yaml`, `kontakty-i-notatki.yaml` | zakładki i pełne moduły: widoki kalendarza i zadań, karta kontaktu, grupy, import i eksport, notatki z folderami, etykietami i przypięciem | zespół (git) | tak |
 | `asystent.yaml`, `asystent-zadania.yaml` | asystent Nexus: zadania wiadomości, skrzynki, kalendarza i zmiany tekstu; propozycje wymagają stuknięcia | zespół (git) | tak |
 | `nowe-funkcje.yaml` | reguły, odpowiedź automatyczna, kategorie, odkładanie, zakładka „Wszystkie skrzynki” | zespół (git) | tak |
+| `encryption.yaml` | szyfrowanie na telefonie: klucz OpenPGP w ustawieniach, potwierdzenie kopii, wiadomość zaszyfrowana do siebie, odszyfrowanie na urządzeniu | zespół (git) | tak |
+| `latency.yaml`, `scripts/second-client-change.js`, `scripts/change-latency.js` | pomiar „zmiana w drugim kliencie < 2 s”: wiadomość utworzona przez JMAP tokenami konta (`NEXUS_E2E_TOKENS`, odświeżenie w Home) ma się pojawić na liście telefonu; wynik `latency-ms` w dzienniku Maestro, przekroczenie 2000 ms kończy przepływ błędem | zespół (git) | tak |
 
 ## Sprzątanie
 

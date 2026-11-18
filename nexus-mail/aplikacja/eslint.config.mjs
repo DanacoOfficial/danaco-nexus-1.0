@@ -95,5 +95,25 @@ export default tseslint.config(
       globals: globals.serviceworker,
     },
   },
+  // Scripts of the Maestro flows run in the JavaScript of Maestro: its objects and the -e variables are globals.
+  {
+    files: ['apps/mobile/.maestro/scripts/*.js'],
+    ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      ...tseslint.configs.disableTypeChecked.languageOptions,
+      sourceType: 'script',
+      globals: {
+        http: 'readonly',
+        output: 'writable',
+        NEXUS_E2E_EMAIL: 'readonly',
+        NEXUS_E2E_TOKENS: 'readonly',
+        NEXUS_E2E_HOME_URL: 'readonly',
+        NEXUS_E2E_CONTROL_PLANE_URL: 'readonly',
+        NEXUS_E2E_MAIL_URL: 'readonly',
+        NEXUS_E2E_CLIENT_ID: 'readonly',
+      },
+    },
+    rules: { ...tseslint.configs.disableTypeChecked.rules, 'no-console': 'off' },
+  },
   prettier,
 );

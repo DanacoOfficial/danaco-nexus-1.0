@@ -47,6 +47,16 @@ onFlowComplete:
           start: '90%, 24%'
           end: '10%, 24%'
           duration: 400
+# "Drukuj" and "Utwórz zadanie" stand left of "Dodaj do kalendarza"; a long swipe may pass them.
+- repeat:
+    while:
+      notVisible: 'Drukuj'
+    times: 6
+    commands:
+      - swipe:
+          start: '30%, 24%'
+          end: '70%, 24%'
+          duration: 400
 - assertVisible: 'Drukuj'
 - assertVisible: 'Utwórz zadanie'
 - assertVisible: 'Dodaj do kalendarza'
