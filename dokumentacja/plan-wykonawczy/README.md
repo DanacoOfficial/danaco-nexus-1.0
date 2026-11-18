@@ -812,3 +812,32 @@ rozdz. 1–4, 13 i 17 z poniższymi zmianami.
 | S7 | P7: wiersz ADR-0081 w `DECISIONS.md`; `OnFailure=danaco-notify@` w szablonie `danaco-nexus-one-chromium-check` (plik P6); notatki `docs/research` o ścieżkach drzewa 157 | — |
 | S8 | P8: łatki P8 z `realizacja-caddy` (scenariusze `usuniecie-konta`, `chmura-sso`, `nexus-mail`, `E2E_DOMENA_KONT`, ADR-0052, ADR-0053, `umowy/README.md`) dostosowane do D3; komunikat pominięcia `nexus-mail` | — |
 | S9 | P8 krok 5 ponownie: zbiorcze sprawdzenie, aktualizacja statusów planów P1–P8, lista na etap następny (rozdz. 14) | po S1–S8 |
+
+---
+
+## 19. Runda 4
+
+Runda 4 zamyka kod 1.0: kroki pozostałe po rundzie 3 (proces `wf_b589dc76-124`, raport zbiorczy S9 w `stan/P8.md`).
+Obowiązują rozdz. 1–4, 13, 17 i 18 z poniższymi zmianami.
+
+### 19.1 Decyzje (runda 4)
+
+| # | Decyzja |
+|---|---|
+| D31 | Reguła zapory dla wyjścia kontenerów stagingu Nexus Mail przez bramę: `ufw allow proto tcp from 172.20.0.0/16 to 172.20.0.1 port 18482` z komentarzem, zapisana w `/danaco-nexus/danaco-config/danaco-server-config/network/nexus/ufw`; stała podsieć sieci `internal` stosu stagingu (172.20.0.0/16) w `compose.host-staging.yaml`. |
+| D32 | Kontenery Nexus Mail produkcji działają jako osobne konto (UID spoza wyjątków reguły `danaco_api_egress`), wpisane w `clients` bramy; żaden proces Nexus Mail nie łączy się z API modelu z pominięciem bramy. |
+| D33 | Katalogi wydań (`$PROJ/releases/<element>/<wydanie>`) są tylko do odczytu dla wszystkich kont poza procesem wydań: bez ACL zapisu grupy `danaco-official` w wydaniach; procesy uruchamiane z wydania mają `PYTHONDONTWRITEBYTECODE=1`; kontrola integralności wydania pomija `__pycache__` albo wydanie zawiera komplet plików `.pyc`. 17.11 doraźnie uaktualniono 61 wpisów `.pyc` w `MANIFEST.sha256` wydania `nexus/2026-11-11_0601_nr-27`. |
+
+### 19.2 Pakiety rundy 4
+
+| Pakiet | Zakres |
+|---|---|
+| T1 | P1: porcja 4e część 2b (moduły Home przez wewnętrzne API programu kont: sesja po ciasteczku, `dostep.py`, `api/dostep.py`, `aplikacje.py`, `cli.py`, test granicy Home) i 2c (rewizja usuwająca tabele kont z `nexus_home` z kontrolą zgodności i opisem wyjątku w `wydania/COFNIECIE-PO-MIGRACJI.md`); dwa E501 (`platnosci/kredyty.py:336`, `tests/test_przeniesienie_kont.py:58`); tunel CONNECT w `nexus_home/poczta/smtp.py`, jeśli brak; klienci `nexus-mail-desktop` i `nexus-mail-mobile` w konfiguracji etapu stagingu (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`); `danaco-powiadom@` w dokumentach `nexus-home` |
+| T2 | P2: `NEXUS_METRYKI_PORT` w szablonach api (8960), worker (8961), staging (8970), worker-staging (8971) i wdrożenie; `wydania/e2e.sh` (zmienne `E2E_DOMENA_KONT`, `E2E_MAIL_REDIRECT_URI` pod sudo, nagłówek); ścieżka gitleaks w `platforma/testy/test_sekrety_programow.py`; D33 po stronie wydań i ACL; dzienniki `zastosuj.sh` bez plików root w `$MONO`; `danaco-powiadom@` w jednostkach `danaco-poczta-{sondy,listy}`; zamknięcie gałęzi `realizacja-caddy`, jeśli porcja 2 zakończona |
+| T3 | P3: D33 po stronie kontroli integralności Nexusa; `danaco-powiadom@` w plikach `nexus/`; logowanie jednokrotne chmury stagingu (`forward_auth` `/api/auth/sso`) — przyczyna i poprawka |
+| T4 | P4 i ruch wychodzący: D31, D32; zmienne proxy w `compose.host-staging.yaml`; warunek ACL w `nexus/deploy/poczta/instaluj.sh`; `OUTBOUND-TRAFFIC.md` |
+| T5 | P5 web i komputer: przełącznik limitu `bff:login` dla stosu e2e (najpierw skrócenie komentarzy `apps/web/src/server/config.ts` poniżej progu 20%); etykieta `sharedReadSend` według D28; tożsamości skrzynki współdzielonej w kompozytorze; L15 (pomiar < 2 s na komputerze) |
+| T6 | P5 Android: L12 (tryb bez sieci w Maestro), L14 (szyfrowanie na telefonie), L15 na telefonie |
+| T7 | P7: Sync odrzuca token Home konta usuniętego kodem 401 (nie 403) od chwili zdarzenia usunięcia |
+| T8 | P8: „przedsionek” → „staging” w raportach i komunikatach `testy-e2e` (z T2 w `wydania/e2e.sh`); rejestr `oczekuje=` zgodny ze stanem |
+| T9 | P8 krok zbiorczy: po T1–T8 — pełne sprawdzenie, statusy planów, raport końcowy kodu 1.0 i lista etapu następnego |
