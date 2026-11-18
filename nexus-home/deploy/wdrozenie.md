@@ -137,8 +137,9 @@ Polecenia idą przez `deploy/nexus-home-cli.sh <etap> …` (konto usług, `sudo`
 
 Każda czynność na koncie zostawia wpis w tabeli `administracja_czynnosci` (konto systemowe z `SUDO_USER`,
 powód, szczegóły); wpis znika razem z kontem. Szablony usługi i timera
-`nexus-home-cli kontrola` (co godzinę, `OnFailure=danaco-powiadom@`) leżą w repozytorium głównym, w
-`platforma/jednostki/szablony/`; instalacja (`renderuj.py`, `instaluj.sh`) i włączenie timera należą do
+`nexus-home-cli kontrola` (`danaco-nexus-home-check.{service,timer}.szablon`, co godzinę,
+`OnFailure=danaco-notify@%n.service`) leżą w repozytorium głównym, w
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/jednostki/szablony/`; instalacja (`renderuj.py`, `instaluj.sh`) i włączenie timera należą do
 platformy.
 
 ---

@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Aplikacja FastAPI Nexus Home: punkty konta, plany i płatności oraz dostawca OIDC."""
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from nexus_accounts.api import oidc, saml, sso
 from nexus_accounts.api import sessions as sesje
 from nexus_accounts.api import two_factor as dwuetapowe
 from nexus_accounts.mail import queue as kolejka_poczty
-from nexus_home import account_directory, zachowanie_danych
+from nexus_home import account_directory, account_tables_removal, zachowanie_danych
 from nexus_home.api import administracja, dostep, internal, platnosci, rodzina_firma
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database
@@ -25,6 +26,11 @@ from nexus_home.logging_setup import configure_logging, maskuj_tokeny_w_dziennik
 from nexus_home.platnosci import zdarzenia
 from nexus_home.platnosci.plany import synchronizuj_plany
 from nexus_home.service_auth import client_from_settings
+
+BEZ_PROGRAMU_KONT = (
+    "Tabele kont są usunięte z bazy Nexus Home, a etap nie ma NEXUS_HOME_ACCOUNTS_URL i klucza "
+    "wewnętrznego API: ustaw je albo cofnij usunięcie (nexus-home-cli schemat --odtworz-tabele-kont)."
+)
 
 
 def create_app(settings: Settings | None = None, dzienniki: bool = True) -> FastAPI:
@@ -42,23 +48,38 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
         app.state.settings = settings
         app.state.database = database
         klient_kont = client_from_settings(settings.accounts_url, settings.internal_key_file)
+        if klient_kont is None and await account_tables_removal.tabele_kont_usuniete(database):
+            await database.close()
+            raise RuntimeError(BEZ_PROGRAMU_KONT)
         account_directory.connect(klient_kont)
+        # Przy osobnym programie kont jego pętle (Sync, poczta kont, wylogowania, zdarzenia) działają tam.
+        konta_tutaj = klient_kont is None
         # Wysyłka usunięć kont do serwera Sync Nexus One w każdym procesie uvicorn etapu z adresem Sync;
         # procesy dzielą kolejkę w bazie bez podwójnej wysyłki (sync_usuwanie).
-        wysylka = asyncio.create_task(sync_usuwanie.petla(settings, database)) if settings.sync_url else None
+        wysylka = (
+            asyncio.create_task(sync_usuwanie.petla(settings, database))
+            if settings.sync_url and konta_tutaj
+            else None
+        )
         # Wiadomości systemowe kont: każdy proces uvicorn wysyła z kolejki w bazie (bez podwójnej wysyłki);
         # proces, który przyjął żądanie, budzi się od razu po zapisie wiadomości.
         app.state.poczta_budzik = asyncio.Event()
-        poczta = asyncio.create_task(kolejka_poczty.petla(settings, database, app.state.poczta_budzik))
+        poczta = (
+            asyncio.create_task(kolejka_poczty.petla(settings, database, app.state.poczta_budzik))
+            if konta_tutaj
+            else None
+        )
         ponowienia = asyncio.create_task(zdarzenia.petla_ponowien(database))
         # Wylogowanie zaplecza: każdy proces wysyła z kolejki w bazie wpisy klientów z adresem wylogowania.
         wylogowania = (
             asyncio.create_task(wylogowanie_zaplecza.petla(settings, database))
-            if settings.oidc_wylogowanie_zaplecza
+            if settings.oidc_wylogowanie_zaplecza and konta_tutaj
             else None
         )
         # Zdarzenia konta do aplikacji (usunięcie konta, dane ponad plan) i przegląd końca zachowania danych.
-        zdarzenia_aplikacji_zadanie = asyncio.create_task(zdarzenia_aplikacji.petla(settings, database))
+        zdarzenia_aplikacji_zadanie = (
+            asyncio.create_task(zdarzenia_aplikacji.petla(settings, database)) if konta_tutaj else None
+        )
         zachowanie = asyncio.create_task(zachowanie_danych.petla(settings, database))
         yield
         for zadanie in (

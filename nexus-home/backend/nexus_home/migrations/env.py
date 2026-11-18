@@ -22,6 +22,8 @@ from nexus_home.models import extra_columns
 extra_columns()
 konfiguracja = context.config
 metadane = Base.metadata
+# Łańcuch usunięcia tabel kont (``account_tables_removal``) ma własną tabelę rewizji.
+tabela_rewizji = konfiguracja.attributes.get("version_table", "alembic_version")
 
 
 def _adres_bazy() -> str:
@@ -29,7 +31,9 @@ def _adres_bazy() -> str:
 
 
 def _wykonaj(polaczenie: Connection) -> None:
-    context.configure(connection=polaczenie, target_metadata=metadane, compare_type=True)
+    context.configure(
+        connection=polaczenie, target_metadata=metadane, compare_type=True, version_table=tabela_rewizji
+    )
     with context.begin_transaction():
         context.run_migrations()
 
@@ -50,6 +54,7 @@ def uruchom_offline() -> None:
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         compare_type=True,
+        version_table=tabela_rewizji,
     )
     with context.begin_transaction():
         context.run_migrations()

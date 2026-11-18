@@ -35,6 +35,7 @@ from nexus_accounts.oidc.clients import APLIKACJE
 from nexus_accounts.oidc.keys import RETENCJA, magazyn
 from nexus_accounts.two_factor import secret as sekret
 from nexus_home import account_directory, lejek, migrations, plany_reczne, zachowanie_danych
+from nexus_home import account_tables_removal as usuniecie_tabel
 from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
@@ -49,6 +50,7 @@ from nexus_home.przeniesienie_planow import przenies_plany
 from nexus_home.service_auth import client_from_settings
 
 ZMIENNA_ZRODLA = "NEXUS_HOME_ZRODLO_DATABASE_URL"
+ZMIENNA_BAZY_KONT = "NEXUS_ACCOUNTS_DATABASE_URL"
 #: Tyle płatności bez przydziału wypisuje kontrola; resztę podaje liczbą.
 POKAZ_PRZYPADKOW = 5
 WYSYLKA_WYLACZONA = "Wysyłka wyłączona: brak NEXUS_HOME_SYNC_URL albo pliku NEXUS_HOME_SYNC_SEKRET_PLIK."
@@ -135,6 +137,29 @@ async def _schemat_stan() -> tuple[str, bool]:
     zgodna = migrations.kod_obsluzy_rewizje(biezaca, docelowa)
     opis = f"Rewizja bazy: {biezaca or 'brak schematu'}; rewizja kodu: {docelowa}."
     return (opis if zgodna else f"{opis} Wykonaj: {migrations.POLECENIE_MIGRACJI}"), zgodna
+
+
+async def _tabele_kont(usun: bool, adres_kont: str, wykonaj: bool, mimo_roznic: bool) -> tuple[str, int]:
+    """Usunięcie tabel kont z bazy Home po kontroli zgodności z bazą programu kont albo ich odtworzenie."""
+    home = Database(get_settings().database_url)
+    try:
+        if not usun:
+            if not wykonaj:
+                return "Odtworzenie pustych tabel kont: ta sama komenda z --wykonaj.", 0
+            odtworzone = await usuniecie_tabel.odtworz_tabele_kont(home)
+            return ("Odtworzono puste tabele kont." if odtworzone else "Tabel kont nie usuwano."), 0
+        if not adres_kont:
+            return f"Podaj adres bazy programu kont: --baza-kont albo {ZMIENNA_BAZY_KONT}.", 2
+        konta = Database(adres_kont)
+        try:
+            raport = await usuniecie_tabel.usun_tabele_kont(home, konta, wykonaj, mimo_roznic)
+        except usuniecie_tabel.BladUsuniecia as blad:
+            return str(blad), 1
+        finally:
+            await konta.close()
+    finally:
+        await home.close()
+    return usuniecie_tabel.opis(raport), 0 if raport.zgodne or raport.wykonano or raport.juz_usuniete else 1
 
 
 async def _przenies_konta(adres_zrodla: str, proba: bool) -> str:
@@ -473,6 +498,23 @@ def _main(argv: list[str] | None) -> int:
     tryb_schematu.add_argument(
         "--sql", action="store_true", help="SQL migracji od pustej bazy (bez łączenia się z bazą)"
     )
+    tryb_schematu.add_argument(
+        "--usun-tabele-kont",
+        action="store_true",
+        help="Porównaj tabele kont z bazą programu kont; z --wykonaj usuń je z bazy Home (po przełączeniu)",
+    )
+    tryb_schematu.add_argument(
+        "--odtworz-tabele-kont", action="store_true", help="Cofnij usunięcie: puste tabele kont (z --wykonaj)"
+    )
+    schemat.add_argument(
+        "--baza-kont", default="", help=f"Adres bazy programu kont (domyślnie {ZMIENNA_BAZY_KONT})"
+    )
+    schemat.add_argument(
+        "--wykonaj", action="store_true", help="Wykonaj zmianę tabel kont (bez tego: tylko raport)"
+    )
+    schemat.add_argument(
+        "--mimo-roznic", action="store_true", help="Usuń tabele kont mimo różnic liczby wierszy"
+    )
     klucze = polecenia.add_parser(
         "oidc-klucze",
         help="Klucze podpisu OIDC: pokaz (zakłada pierwszy), rotuj, sprzataj, przenies (z katalogu Nexusa)",
@@ -613,6 +655,13 @@ def _main(argv: list[str] | None) -> int:
             print(asyncio.run(_schemat_migruj()))
         elif argumenty.sql:
             print(migrations.sql_migracji(get_settings().database_url))
+        elif argumenty.usun_tabele_kont or argumenty.odtworz_tabele_kont:
+            adres_kont = argumenty.baza_kont or os.environ.get(ZMIENNA_BAZY_KONT, "")
+            opis, kod = asyncio.run(
+                _tabele_kont(argumenty.usun_tabele_kont, adres_kont, argumenty.wykonaj, argumenty.mimo_roznic)
+            )
+            print(opis, file=sys.stdout if kod == 0 else sys.stderr)
+            return kod
         else:
             opis, zgodna = asyncio.run(_schemat_stan())
             print(opis)
