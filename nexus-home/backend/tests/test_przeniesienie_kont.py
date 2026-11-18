@@ -55,7 +55,7 @@ async def _wykonaj_bez_transakcji(adres: str, polecenie: str) -> None:
         "sqlite",
         pytest.param(
             "postgresql",
-            # quality-check: vacuous-test-ok — wariant PostgreSQL wymaga serwera testowego (jak test_postgres Nexusa)
+            # quality-check: vacuous-test-ok — wariant PostgreSQL wymaga serwera testowego
             marks=pytest.mark.skipif(not POSTGRES_URL, reason="Brak NEXUS_HOME_TEST_POSTGRES_URL"),
         ),
     ]

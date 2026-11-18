@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Kredyty konta: przydział z planu, obciążenie za pracę w aplikacjach i historia zmian.
 
 Kredyt jest jednostką pracy, nie pieniądzem. Konto dostaje przydział z planu (przy zakupie
@@ -333,7 +334,7 @@ async def obciaz_raz(
     jedną operacją także tam, gdzie indeks unikalny jeszcze nie powstał (tabela sprzed kolumny).
     """
     async with database.session() as session:
-        rekord = await session.get(SaldoKredytow, owner, with_for_update=True)  # quality-check: no-mutation — PG
+        rekord = await session.get(SaldoKredytow, owner, with_for_update=True)  # quality-check: no-mutation
         zapisany = await session.scalar(select(RuchKredytow).where(RuchKredytow.klucz_aplikacji == klucz))
         if zapisany is not None:
             saldo = int(rekord.saldo) if rekord is not None else 0
