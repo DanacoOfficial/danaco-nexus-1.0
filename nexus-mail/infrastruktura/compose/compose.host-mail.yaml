@@ -15,6 +15,12 @@
 # DNS_RESOLVER and the ports PORT_WEB, PORT_SETTINGS, PORT_ADMIN,
 # PORT_CONTROL_PLANE, PORT_ADMIN_API, PORT_POSTGRES, PORT_VALKEY. The database URLs of the secrets point at
 # 127.0.0.1:PORT_POSTGRES and the Valkey URLs (`*_valkey_url`, with the password) at 127.0.0.1:PORT_VALKEY.
+#
+# Every service on the host network runs as the host account danaco-nexus-mail (UID and GID 1076, decision D32), not
+# as the image user: on the host network the UID of a container process is a host UID, and the image user node
+# (1000) is danaco-breakglass on the host, which the nftables rule danaco_api_egress lets reach the model API.
+# UID 1076 has no such exception, and the egress proxy admits it by name (`clients` in egress.json). The secret
+# files carry an ACL entry for 1076 (deploy/stos/uprawnienia-sekretow.sh production).
 services:
   stalwart-init:
     profiles: [own-mail-server]
@@ -32,11 +38,12 @@ services:
 
   # Outbound HTTPS of the control plane (FCM, Google and Microsoft sign-in of external accounts) goes through the
   # egress proxy of danaco-api-gateway on the host (127.0.0.1:18482, HTTP CONNECT; decision D29). The proxy admits
-  # the container process by its UID 1000 (`clients` in egress.json). Node 24 fetch reads the proxy variables only
+  # the container process by its UID 1076 (`clients` in egress.json). Node 24 fetch reads the proxy variables only
   # with NODE_USE_ENV_PROXY=1; local addresses and the Nexus domains stay direct. APNs (node:http2) ignores them.
   control-plane:
     network_mode: host
     networks: !reset null
+    user: '1076:1076'
     environment:
       HOST: 127.0.0.1
       PORT: ${PORT_CONTROL_PLANE:?}
@@ -54,6 +61,7 @@ services:
   admin-api:
     network_mode: host
     networks: !reset null
+    user: '1076:1076'
     environment:
       HOST: 127.0.0.1
       PORT: ${PORT_ADMIN_API:?}
@@ -62,12 +70,14 @@ services:
   maintenance:
     network_mode: host
     networks: !reset null
+    user: '1076:1076'
     environment:
       CONTROL_PLANE_URL: http://127.0.0.1:${PORT_CONTROL_PLANE:?}
 
   web:
     network_mode: host
     networks: !reset null
+    user: '1076:1076'
     environment:
       HOSTNAME: 127.0.0.1
       PORT: ${PORT_WEB:?}
@@ -81,6 +91,7 @@ services:
   account-center:
     network_mode: host
     networks: !reset null
+    user: '1076:1076'
     environment:
       HOSTNAME: 127.0.0.1
       PORT: ${PORT_SETTINGS:?}
@@ -92,6 +103,7 @@ services:
   admin:
     network_mode: host
     networks: !reset null
+    user: '1076:1076'
     environment:
       HOSTNAME: 127.0.0.1
       PORT: ${PORT_ADMIN:?}
