@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Stos Docker Compose
 
 ## Cel
@@ -24,8 +25,9 @@ Jednostka `danaco-nexus-mail@` i zespół Nexus Mail.
 | `compose.push.yaml` | broker powiadomień push ([ADR-0074](../../dokumentacja/adr/0074-broker-powiadomien-push.md)): ścieżki sekretów FCM i APNs; włączają ją pliki `fcm_service_account` i `apns_key` w sekretach etapu | zespół (git) | tak |
 | `compose.host-assistant.yaml` | asystent w etapie na danaco-nexus ([ADR-0073](../../dokumentacja/adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md)): pyta asystenta Nexusa tokenem osoby | zespół (git) | tak |
 | `compose.dev.yaml` | nakładka deweloperska: bez portów publicznych, wszystko na 127.0.0.1 według tabeli portów w `CLAUDE.md` | zespół (git) | tak |
-| `compose.host-mail.yaml` | Nexus Mail obok serwera poczty hosta (danaco-nexus: jednostka Stalwarta `danaco-poczta`, [ADR-0032](../../dokumentacja/adr/0032-jeden-adres-i-serwer-poczty-hosta.md)) | zespół (git) | tak |
-| `compose.host-staging.yaml` | przedsionek Nexus Mail na danaco-nexus (z `compose.host.yaml`): własny serwer poczty, jak w stosie deweloperskim | zespół (git) | tak |
+| `compose.host-mail.yaml` | Nexus Mail obok serwera poczty hosta (danaco-nexus: jednostka Stalwarta `danaco-poczta`, [ADR-0032](../../dokumentacja/adr/0032-jeden-adres-i-serwer-poczty-hosta.md)); usługi w sieci hosta jako konto `danaco-nexus-mail` (UID 1076, decyzja D32), płaszczyzna sterowania przez proxy ruchu wychodzącego `127.0.0.1:18482` | zespół (git) | tak |
+| `compose.host-mail-assistant.yaml` | asystent produkcji w sieci hosta (`127.0.0.1:PORT_ASSISTANT`, konto `danaco-nexus-mail`); webmail produkcji w sieci hosta nie rozwiązuje nazwy usługi `assistant`; `stack.sh` dołącza plik po `compose.host-assistant.yaml` | zespół (git) | tak |
+| `compose.host-staging.yaml` | staging Nexus Mail na danaco-nexus (z `compose.host.yaml`): własny serwer poczty, jak w stosie deweloperskim; płaszczyzna sterowania przez nasłuch proxy `172.20.0.1:18482` w sieci `internal` o stałej podsieci `172.20.0.0/16` (decyzje D29, D31) | zespół (git) | tak |
 | `compose.host.yaml` | etapy Nexus Mail na danaco-nexus (przedsionek, produkcja), wspólna część `compose.host-mail.yaml` | zespół (git) | tak |
 | `compose.observability.yaml` | monitoring: `docker compose -f compose.yaml -f compose.observability.yaml up -d` | zespół (git) | tak |
 | `compose.test.yaml` | izolowana instalacja testowa (`scripts/smoke.sh`): bez publikowanych portów i bez Caddy, więc działa obok innych usług hosta | zespół (git) | tak |

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Runs the Nexus Mail stack of a stage from the release this file belongs to (unit danaco-nexus-mail@<etap>).
 #
 #   stack.sh staging|production|przedsionek|produkcja up|stop|down|ps|config
@@ -62,7 +63,11 @@ if [ -s "$secrets_dir/connector_kek" ]; then compose+=(-f "$compose_dir/compose.
 if [ -f "$secrets_dir/fcm_service_account" ] && [ -f "$secrets_dir/apns_key" ]; then
   compose+=(-f "$compose_dir/compose.push.yaml")
 fi
-if grep -q '^NEXUS_API_URL=.' "$stage_env"; then compose+=(-f "$compose_dir/compose.host-assistant.yaml"); fi
+if grep -q '^NEXUS_API_URL=.' "$stage_env"; then
+  compose+=(-f "$compose_dir/compose.host-assistant.yaml")
+  # Production: the webmail runs on the host network, so the assistant joins it (compose.host-mail-assistant.yaml).
+  if [ "$stage_en" = production ]; then compose+=(-f "$compose_dir/compose.host-mail-assistant.yaml"); fi
+fi
 compose+=("${env_files[@]}")
 
 # Container IDs (all states) of a project.

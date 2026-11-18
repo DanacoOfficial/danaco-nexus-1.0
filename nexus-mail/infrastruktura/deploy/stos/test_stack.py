@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Tests of stack.sh (project names of the stage, migration of the former Polish-named project).
 
 stack.sh runs from a copy in a temporary directory, and a stub `docker` first in PATH records every call
@@ -120,6 +121,22 @@ def test_settings_file_falls_back_to_the_former_name(
     assert result.returncode == 0, result.stderr
     (call,) = box.compose_calls()
     assert f"--env-file {box.stack_dir}/{polish}.env" in call
+
+
+@pytest.mark.parametrize(("stage", "overlays"), [
+    ("staging", ["compose.host-assistant.yaml"]),
+    ("production", ["compose.host-assistant.yaml", "compose.host-mail-assistant.yaml"]),
+])
+def test_assistant_overlays_follow_the_stage(box: Sandbox, stage: str, overlays: list[str]) -> None:
+    (box.stack_dir / f"{stage}.env").write_text(
+        f"SECRETS_DIR={box.root}/secrets\nNEXUS_API_URL=https://nexus.example\n", encoding="utf-8"
+    )
+    result = box.run(stage, "config")
+    assert result.returncode == 0, result.stderr
+    (call,) = box.compose_calls()
+    files = [token.rsplit("/", 1)[-1] for token in call.split() if token.endswith(".yaml")]
+    assert files[-len(overlays):] == overlays
+    assert ("compose.host-mail-assistant.yaml" in files) == (stage == "production")
 
 
 @pytest.mark.parametrize("stage", ["staging", "production"])

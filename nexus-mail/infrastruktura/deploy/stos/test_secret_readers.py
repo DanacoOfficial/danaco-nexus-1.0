@@ -63,3 +63,11 @@ def test_production_secrets_are_readable_by_the_production_account() -> None:
     branch = text.split('if [ "$stage" = produkcja ]; then\n', 1)[1].split("\nfi\n", 1)[0]
     assert f"node_uid={PRODUCTION_ACCOUNT}" in branch
     assert f"curl_uid={PRODUCTION_ACCOUNT}" in branch
+
+
+def test_production_assistant_runs_on_the_host_network_as_the_production_account() -> None:
+    text = (COMPOSE.parent / "compose.host-mail-assistant.yaml").read_text(encoding="utf-8")
+    assistant = text.split("\n  assistant:\n", 1)[1].split("\n\n", 1)[0]
+    assert "network_mode: host" in assistant
+    assert f"user: '{PRODUCTION_ACCOUNT}:{PRODUCTION_ACCOUNT}'" in assistant
+    assert "ASSISTANT_URL: http://127.0.0.1:${PORT_ASSISTANT:?}" in text
