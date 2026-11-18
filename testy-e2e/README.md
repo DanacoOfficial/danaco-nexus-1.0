@@ -40,8 +40,7 @@ zostaje zielony. Po wydaniu zmiany usuwa się powód z rejestru. Wymuszenie prze
 `wyprobuj-zamkniete` tylko czytają; `platnosc-plan`, `usuniecie-konta`, `chmura-sso` i `nexus-mail` zakładają i
 usuwają konto testowe, a `nexus-mail` zostawia skrzynkę do dobowego uzgadniania kont; pozostałe logują się i na
 końcu zamykają sesje). `wydania/e2e.sh` przekazuje pod `sudo` tylko zmienne z listy w skrypcie; `E2E_DOMENA_KONT`
-i `E2E_MAIL_REDIRECT_URI` dochodzą do testów po dopisaniu ich do tej listy (prośba S8 do P2 w `stan/P8.md`) albo przy
-uruchomieniu `testy-e2e/e2e_platformy.py` bezpośrednio z konta `root`.
+i `E2E_MAIL_REDIRECT_URI` są na tej liście od rundy 4 (T2, rewizja `ab668ab3b`).
 
 Konta testowe scenariuszy `platnosc-plan`, `usuniecie-konta`, `chmura-sso` i `nexus-mail` zakłada sam scenariusz
 (`POST /api/konto/rejestracja` ze zgodą). Bez zmiennej `E2E_DOMENA_KONT` konto ma adres `<prefiks>-<numer>@test.invalid`

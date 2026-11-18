@@ -42,6 +42,11 @@ ZAKRESY_HOME = "openid email profile offline_access nexus.sync"
 # Klucz wyszukiwania ceny planu Personal Premium (miesiąc) z konfiguracji płatności Home.
 KLUCZ_CENY_PREMIUM = "nexus_premium_month"
 POTWIERDZENIE_USUNIECIA = "USUWAM"
+# Klucze wyszukiwania cen planów (miesiąc) w zapisie konfiguracji płatności Home stagingu.
+KLUCZE_CEN_PLANOW = {"premium": KLUCZ_CENY_PREMIUM, "professional": "nexus_professional_month"}
+# Plan konta scenariusza chmury: w Home konto chmury dostaje tylko plan z synchronizacją plików
+# (Professional, Ultra AI); Personal Premium jej nie ma i z założenia trafia na logowanie chmury.
+PLAN_CHMURY = "professional"
 
 Krok = tuple[bool, str]
 
@@ -541,8 +546,10 @@ def podpisz_zdarzenie(ladunek: bytes, sekret: str, znacznik: int) -> str:
     return f"t={znacznik},v1={podpis}"
 
 
-def zdarzenie_subskrypcji(typ: str, konto: str, numer: str, status: str, czas: int) -> dict[str, Any]:
-    """Zdarzenie Stripe o subskrypcji planu Personal Premium, w postaci, jaką przyjmuje webhook Home.
+def zdarzenie_subskrypcji(
+    typ: str, konto: str, numer: str, status: str, czas: int, plan: str = "premium"
+) -> dict[str, Any]:
+    """Zdarzenie Stripe o subskrypcji planu (domyślnie Premium) w postaci, jaką przyjmuje webhook Home.
 
     Konto wskazują metadane subskrypcji, plan — klucz wyszukiwania ceny pozycji; Home nie odpytuje
     przy tym API Stripe.
@@ -559,12 +566,12 @@ def zdarzenie_subskrypcji(typ: str, konto: str, numer: str, status: str, czas: i
                 "customer": f"cus_e2e_{numer}",
                 "status": status,
                 "cancel_at_period_end": False,
-                "metadata": {"uzytkownik": konto, "plan": "premium", "okres": "miesiac"},
+                "metadata": {"uzytkownik": konto, "plan": plan, "okres": "miesiac"},
                 "items": {
                     "data": [
                         {
                             "id": f"si_e2e_{numer}",
-                            "price": {"id": f"price_e2e_{numer}", "lookup_key": KLUCZ_CENY_PREMIUM},
+                            "price": {"id": f"price_e2e_{numer}", "lookup_key": KLUCZE_CEN_PLANOW[plan]},
                             "current_period_start": czas,
                             "current_period_end": czas + 30 * 86400,
                         }
@@ -817,6 +824,7 @@ def sprzatnij_konto_platnosci(
     dane: tuple[str, str, str, str],
     subskrypcja_aktywna: bool,
     zalogowano_w_nexusie: bool,
+    plan: str = "premium",
 ) -> None:
     """Kończy symulowaną subskrypcję, zamyka sesje i usuwa konto testowe; każdy krok niezależnie."""
     konto, numer, email, haslo = dane
@@ -833,7 +841,7 @@ def sprzatnij_konto_platnosci(
 
     if subskrypcja_aktywna:
         usunieta = zdarzenie_subskrypcji(
-            "customer.subscription.deleted", konto, numer, "canceled", int(time.time()) + 1
+            "customer.subscription.deleted", konto, numer, "canceled", int(time.time()) + 1, plan
         )
         krok(
             "zakończenie symulowanej subskrypcji (customer.subscription.deleted)",
@@ -932,16 +940,22 @@ def usun_konto_testowe(kontekst: Kontekst, klient: Any, haslo: str) -> Any:
     )
 
 
-def nadaj_plan_premium(
-    kontekst: Kontekst, klient: Any, wynik: Rezultat, sekret: str, konto: str, numer: str
+def nadaj_plan(
+    kontekst: Kontekst,
+    klient: Any,
+    wynik: Rezultat,
+    sekret: str,
+    konto: str,
+    numer: str,
+    plan: str = "premium",
 ) -> bool:
-    """Podpisane zdarzenie Stripe nadaje kontu plan Personal Premium (jak w scenariuszu płatności)."""
+    """Podpisane zdarzenie Stripe nadaje kontu plan (domyślnie Premium, jak w scenariuszu płatności)."""
     zdarzenie = zdarzenie_subskrypcji(
-        "customer.subscription.created", konto, numer, "active", int(time.time())
+        "customer.subscription.created", konto, numer, "active", int(time.time()), plan
     )
     odpowiedz = wyslij_zdarzenie(kontekst, klient, sekret, zdarzenie)
     return wynik.krok(
-        przyjete(odpowiedz), f"webhook: plan Premium dla konta testowego — HTTP {odpowiedz.status}"
+        przyjete(odpowiedz), f"webhook: plan {plan} dla konta testowego — HTTP {odpowiedz.status}"
     )
 
 
@@ -1094,12 +1108,12 @@ def scenariusz_chmura_sso(kontekst: Kontekst) -> Rezultat:
     subskrypcja = False
     zalogowano = False
     try:
-        subskrypcja = nadaj_plan_premium(kontekst, klient, wynik, sekret, konto_id, numer)
+        subskrypcja = nadaj_plan(kontekst, klient, wynik, sekret, konto_id, numer, PLAN_CHMURY)
         if not subskrypcja:
             return wynik
         tokeny = tokeny_home(kontekst, klient, wynik, "po płatności")
         if not tokeny or not sprawdz_plan_aplikacji(
-            kontekst, klient, wynik, tokeny["access_token"], "nexus", "premium"
+            kontekst, klient, wynik, tokeny["access_token"], "nexus", PLAN_CHMURY
         ):
             return wynik
         anonim = kontekst.nowy_klient().zadanie("GET", chmura, naglowki=naglowki_stagingu)
@@ -1124,7 +1138,14 @@ def scenariusz_chmura_sso(kontekst: Kontekst) -> Rezultat:
         wynik.krok(False, f"brak połączenia: {getattr(blad, 'reason', blad)}")
     finally:
         sprzatnij_konto_platnosci(
-            kontekst, klient, wynik, sekret, (konto_id, numer, email, haslo), subskrypcja, zalogowano
+            kontekst,
+            klient,
+            wynik,
+            sekret,
+            (konto_id, numer, email, haslo),
+            subskrypcja,
+            zalogowano,
+            PLAN_CHMURY,
         )
     return wynik
 
@@ -1203,7 +1224,7 @@ def scenariusz_poczta(kontekst: Kontekst) -> Rezultat:
     konto_id, numer, email, haslo = konto
     subskrypcja = False
     try:
-        subskrypcja = nadaj_plan_premium(kontekst, klient, wynik, sekret, konto_id, numer)
+        subskrypcja = nadaj_plan(kontekst, klient, wynik, sekret, konto_id, numer)
         if not subskrypcja:
             return wynik
         tokeny = tokeny_klienta(
@@ -1479,8 +1500,8 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
     Scenariusz(
         "chmura-sso",
         scenariusz_chmura_sso,
-        "konto Premium (plan z /api/dostep): sesja aplikacji Nexus wpuszcza do chmury bez osobnego "
-        "logowania, bez sesji chmura nie wpuszcza; tylko staging",
+        "konto Professional (plan z synchronizacją plików, z /api/dostep): sesja aplikacji Nexus wpuszcza "
+        "do chmury bez osobnego logowania, bez sesji chmura nie wpuszcza; tylko staging",
         oczekuje=(
             "czeka na wydanie poprawki logowania jednokrotnego chmury stagingu (przebieg 18.11.2026: "
             "plan premium w /api/dostep, sesja Nexusa 200, a test.danaco-nexus.pl/chmura/ odsyła "

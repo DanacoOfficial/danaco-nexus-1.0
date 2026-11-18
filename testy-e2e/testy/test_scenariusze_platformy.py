@@ -394,7 +394,7 @@ class AtrapaPlatnosci:
         return f"e30.{czesc}.x"
 
     def _pola_planu(self) -> dict:
-        asystent = self.plan == "premium"
+        asystent = self.plan != "free"
         return {
             "dostep": True,
             "plan": self.plan,
@@ -418,7 +418,10 @@ class AtrapaPlatnosci:
         self.zdarzenia.append(zdarzenie)
         if self.zepsuty_webhook:
             return Odp(200, tresc=b'{"otrzymano": true, "obsluzone": false}')
-        self.plan = "premium" if zdarzenie["type"].endswith("created") else "free"
+        # Home rozpoznaje plan po kluczu wyszukiwania ceny pozycji subskrypcji.
+        cena = zdarzenie["data"]["object"]["items"]["data"][0]["price"]["lookup_key"]
+        plany = {klucz: plan for plan, klucz in sc.KLUCZE_CEN_PLANOW.items()}
+        self.plan = plany.get(cena, "free") if zdarzenie["type"].endswith("created") else "free"
         return Odp(200, tresc=b'{"otrzymano": true, "obsluzone": true}')
 
     def zadanie(
@@ -463,7 +466,7 @@ class AtrapaPlatnosci:
         if (metoda, sciezka) == ("GET", f"{nexus}/api/auth/me"):
             return Odp(200)
         if (metoda, sciezka) == ("GET", f"{nexus}/api/conversations"):
-            return Odp(200 if self.plan == "premium" else 402)
+            return Odp(200 if self.plan != "free" else 402)
         if (metoda, sciezka) == ("POST", f"{nexus}/api/auth/logout"):
             return Odp(200)
         if (metoda, sciezka) == ("DELETE", f"{home}/api/konto"):
@@ -580,9 +583,12 @@ def test_chmura_sso_plan_z_dostepu_wejscie_bez_hasla_i_sprzatanie(tmp_path: Path
     wynik = sc.scenariusz_chmura_sso(kontekst_platnosci(tmp_path, atrapa))
     assert wynik.stan == "OK", [k for k in wynik.kroki if not k[0]]
     opisy = [opis for _, opis in wynik.kroki]
-    assert any("/api/dostep/ja?aplikacja=nexus " in o and "plan premium" in o for o in opisy)
+    assert any("/api/dostep/ja?aplikacja=nexus " in o and "plan professional" in o for o in opisy)
     assert any("bez sesji chmura nie wpuszcza — HTTP 401" in o for o in opisy)
     assert [z["type"] for z in atrapa.zdarzenia][-1] == "customer.subscription.deleted"
+    # Plan z synchronizacją plików (Professional): Personal Premium nie dostaje konta chmury (T3).
+    ceny = [z["data"]["object"]["items"]["data"][0]["price"]["lookup_key"] for z in atrapa.zdarzenia]
+    assert ceny == ["nexus_professional_month"] * 2
     assert not atrapa.konto_istnieje
 
 
