@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Danaco Nexus 1.0 — Cofnięcie wydania po migracji schematu
 
 | | |
@@ -63,7 +64,8 @@ każda migracja, żeby cofnięcie było bezpieczne.
 | Aplikacja | Kto zmienia schemat i kiedy | Rodzaj zmian | Co po cofnięciu |
 |---|---|---|---|
 | Nexus | `Database.create_schema` przy starcie usług (`nexus/backend/nexus/db.py`: `create_all` i `ALTER TABLE ADD COLUMN` z listy `COLUMNS`) oraz hak `przed_przelaczeniem_aplikacji` — `schemat --indeksy` kodem nowej wersji przed przełączeniem | wyłącznie dodawanie: tabele, kolumny (każda `NOT NULL` ma `DEFAULT`), indeksy | poprzedni kod działa na schemacie nowszym: nie zna nowych tabel i kolumn, a domyślne wartości zasilają zapisy; indeksy zostają (zwalniają zapisy, nie blokują ich) |
-| Nexus Home | `Database.create_schema` przy starcie usługi (`nexus_home/db.py`, ten sam wzorzec) i hak `przed_przelaczeniem_aplikacji` — `nexus-home-cli schemat` kodem nowej wersji; przy błędzie produkcja zostaje na dotychczasowej wersji | wyłącznie dodawanie; jednorazowe polecenia CLI usuwające kolumny (`przeniesienie_planow.py`: `DROP COLUMN`) nie są częścią wydania i wolno je wykonać dopiero po wydaniu nieodwracalnym | jak wyżej |
+| Nexus Home | rewizje Alembic `nexus-home/backend/nexus_home/migrations/versions` — hak wydania `deploy/nexus-home-cli.sh <etap> schemat --migruj` kodem nowej wersji przed przełączeniem stagingu i produkcji; proces usługi tylko sprawdza rewizję (`SchematNieaktualny`); przy błędzie produkcja zostaje na dotychczasowej wersji | wyłącznie dodawanie; jednorazowe polecenia CLI usuwające kolumny (`przeniesienie_planow.py`: `DROP COLUMN`) nie są częścią wydania i wolno je wykonać dopiero po wydaniu nieodwracalnym; wyjątek — usunięcie tabel kont (niżej) | jak wyżej |
+| Program kont (`nexus-accounts`) | rewizje Alembic `nexus-home/backend/nexus_accounts/migrations/versions` — hak `deploy/nexus-accounts-cli.sh <etap> schemat --migruj` przed przełączeniem | wyłącznie dodawanie | jak wyżej |
 | Nexus One | kontener `account-migrate` stosu (`dist/database/migrate-main.js`, migracje SQL `0000…` w `sync/apps/api/drizzle`) przy każdym starcie `nexus-one@<etap>`, jeszcze przed `account-api` | migracje SQL przesuwane tylko do przodu | restart `nexus-one@<etap>` na obrazach poprzedniej wersji nie cofa migracji; poprzednie obrazy działają, jeśli migracje nowej wersji były dodające; wyjątek niżej |
 | Nexus Mail | płaszczyzna sterowania i panel administratora przy starcie stosu (`serwer/apps/control-plane/src/database/migrations.ts`: „Forward-only schema migrations”, każda w jednej transakcji) | migracje tylko do przodu | jak Nexus One |
 
@@ -72,6 +74,17 @@ Wyjątek Nexus One: migracja Sync `0005_plany_nexus_home.sql` zmienia wartości 
 tworzony od nowa), więc nie jest dodająca. Kod sprzed niej nie przyjmie wierszy z nowymi wartościami planu, a
 cofnięcie samego kodu Sync po tej migracji wymaga ręcznego zapytania odwrotnego (decyzja właściciela, zapis w
 dzienniku promocji) albo naprawy do przodu.
+
+Wyjątek Nexus Home: usunięcie tabel kont z bazy `nexus_home` (P1 krok 4e, część 2c) nie jest dodające. Rewizja leży w
+osobnym łańcuchu Alembic (`nexus_home/migrations/account_tables`, tabela rewizji `alembic_version_tabele_kont`), więc
+hak wydania jej nie stosuje. Operator wykonuje ją raz, po przeniesieniu danych (`nexus-accounts-cli przenies-dane`) i
+przełączeniu ruchu na program kont: `deploy/nexus-home-cli.sh <etap> schemat --usun-tabele-kont --baza-kont <adres bazy
+programu kont>` wypisuje porównanie liczby wierszy każdej tabeli kont i liczbę kont z Home nieobecnych w bazie programu
+kont (kod 1 przy różnicy), a z `--wykonaj` usuwa tabele tylko przy zgodności (`--mimo-roznic` — świadome usunięcie, zapis
+w dzienniku promocji). Po usunięciu kod Home sprzed części 2b oraz Home bez `NEXUS_HOME_ACCOUNTS_URL` nie działają (start
+kończy się błędem z poleceniem cofnięcia), więc `rollback/1` Home musi być wydaniem z częścią 2b. Cofnięcie:
+`schemat --odtworz-tabele-kont --wykonaj` zakłada puste tabele kont; dane wracają tylko kopią z bazy programu kont
+(polecenia kopii w kierunku Home nie ma — naprawa do przodu).
 
 Nexus Mail nie ma jeszcze punktu przywracania na produkcji (brak etapu, `releases/nexus-mail/rollback` pusty);
 pierwsze wydanie produkcyjne nie ma do czego wracać, a pierwszy punkt powstanie po drugim.
