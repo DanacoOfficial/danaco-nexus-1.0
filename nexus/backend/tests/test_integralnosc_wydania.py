@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Integralność wersji: manifest SHA-256 budowy i kontrola cykliczna produkcji i przedsionka."""
 
 from __future__ import annotations
@@ -86,6 +87,31 @@ def test_zmiana_jednego_bajtu_daje_blad_od_razu_mimo_stanu(tmp_path: Path) -> No
         w for w in modul.sprawdz_etapy(ustawienia, aplikacja / "wersje") if w.name.endswith("produkcja")
     )
     assert "brak: ./WYDANIE-COMMIT" in produkcja.detail
+
+
+def test_kod_bajtowy_pominiety_zrodla_sprawdzane(tmp_path: Path) -> None:
+    """D33: `.pyc` zapisany przy imporcie albo usunięty nie daje błędu; zmiana źródła `.py` — tak."""
+    aplikacja = tmp_path / "aplikacja"
+    wersja = _wersja(
+        aplikacja / "wersje" / "20261118-010000-abc",
+        {
+            "backend/nexus/a.py": b"print(1)\n",
+            "backend/nexus/__pycache__/a.cpython-312.pyc": b"\x00kod",
+            ".venv/lib/python3.12/site-packages/idna/__pycache__/core.cpython-312.pyc": b"\x00idna",
+        },
+    )
+    (aplikacja / "produkcja").mkdir(parents=True)
+    (aplikacja / "produkcja" / "biezaca").symlink_to(wersja)
+    (wersja / "backend" / "nexus" / "__pycache__" / "a.cpython-312.pyc").write_bytes(b"\x00inny")
+    (wersja / ".venv/lib/python3.12/site-packages/idna/__pycache__/core.cpython-312.pyc").unlink()
+
+    liczba, rozbieznosci = modul.sprawdz_wersje(wersja)
+    assert (liczba, rozbieznosci) == (1, [])
+    produkcja = modul.sprawdz_etapy(Settings(data_dir=tmp_path / "dane"), aplikacja / "wersje")[0]
+    assert produkcja.ok and "1 plików zgodnych" in produkcja.detail and "__pycache__" in produkcja.detail
+
+    (wersja / "backend" / "nexus" / "a.py").write_bytes(b"print(2)\n")
+    assert modul.sprawdz_wersje(wersja) == (1, ["inna suma: ./backend/nexus/a.py"])
 
 
 def test_poza_ukladem_wersji_nie_dotyczy(tmp_path: Path) -> None:

@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Wydania: strefa robocza → staging → production
 
 Do tej pory usługa serwowała wprost z katalogu repozytorium. Każdy zapis pliku był
@@ -466,8 +467,10 @@ menedżera sesji konta usług. Warunki, które serwer spełnia przed wydaniem z 
 
 Jednostki API i stagingu zawierają też zestaw utwardzenia (`CapabilityBoundingSet=`,
 `PrivateDevices=`, `ProtectProc=invisible`, `SystemCallFilter`, limity pamięci) i zależności od Valkey.
-Jednostki `worker*`, `kontrola`, `raport-marzy` (raport marży planów z kodu wydania Nexus Home), `valkey-staging` i `danaco-powiadom@`
-w `/etc/systemd/system` różnią się od szablonów (`renderuj.py --sprawdz`) do czasu ich osobnego wdrożenia.
+Pliki jednostek w `/etc/systemd/system` wdraża `danaco-config-deploy` z repozytorium konfiguracji serwera
+(render szablonów `platforma/jednostki/renderuj.py`); zgodność z szablonami sprawdza `renderuj.py --sprawdz`.
+Powiadomienie o upadku jednostki wysyła `danaco-notify@` (`OnFailure=danaco-notify@%n.service`); dawna
+jednostka `danaco-powiadom@` jest wycofana i nie istnieje na serwerze.
 
 ## Promocja: warunki, test dymny, cofnięcie, tagi
 
@@ -529,6 +532,8 @@ promocji — poza wersją. `zbuduj.sh` przed przemianowaniem `<znacznik>.tmp`
 utwardza wersję przez sudo: właściciel root, `chmod -R a-w` (katalogi 555, pliki 444/555) — usługa
 i konto budujące mogą ją tylko czytać (`WYDANIA_UTWARDZ=0` pomija, np. próba poza serwerem).
 Kod bajtowy Pythona powstaje wcześniej (`compileall`), bo usługa nie zapisze go w wersji sama.
+Proces uruchamiany z wersji poza usługą (np. `nexus.cli` z konta z prawem zapisu) ma
+`PYTHONDONTWRITEBYTECODE=1` (decyzja D33), żeby nie nadpisać plików `__pycache__` wersji.
 
 Skutki uboczne utwardzenia, obsłużone w skryptach:
 
@@ -545,7 +550,9 @@ Skutki uboczne utwardzenia, obsłużone w skryptach:
 Kontrola cykliczna `integralność wersji` (`backend/nexus/kontrole/integralnosc_wydania.py`, lekka,
 w `doctor --cykliczny` z timera) przelicza pliki wersji production i stagingu wobec manifestu
 najwyżej raz na godzinę (stan w `<dane>/kontrole/integralnosc-wydan.json`); rozbieżność to czerwony
-wynik i powiadomienie. Pierwsza budowa i promocja z utwardzeniem — na stagingu, przy wolnej
+wynik i powiadomienie. Wpisów manifestu w katalogach `__pycache__` kontrola nie sprawdza (D33): kod
+bajtowy zapisany przy imporcie (inna suma) albo usunięty nie jest błędem, a o wykonywanym kodzie
+rozstrzygają sprawdzane źródła `.py`. Pierwsza budowa i promocja z utwardzeniem — na stagingu, przy wolnej
 maszynie (plan: wpływ na `--link-dest` sprawdzić doświadczalnie, zajętość `du -sh` nowej wersji
 ma zostać rzędu kilkunastu MB).
 

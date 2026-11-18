@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Alarmy progowe
 
 ## Cel
@@ -20,9 +21,10 @@ właściciela 48), ustawiany w `/etc/danaco/powiadom.env`.
    (`backend/nexus/metryki.py`), ocenia wszystkie reguły (`backend/nexus/alerts.py`) i wypisuje wiersz na regułę
    z wartością i progiem.
 3. Przy choć jednym aktywnym alarmie polecenie kończy się kodem 1. Jednostka ma
-   `OnFailure=danaco-powiadom@%n.service`, więc właściciel dostaje e-mail tą samą drogą co przy upadku usługi,
-   z dziennikiem jednostki (wierszami reguł).
-4. `danaco-powiadom` wysyła najwyżej jeden e-mail na godzinę na jednostkę, więc trwający alarm nie zalewa skrzynki.
+   `OnFailure=danaco-notify@%n.service`, więc Danaco Official dostaje e-mail tą samą drogą co przy upadku usługi,
+   z dziennikiem jednostki (wierszami reguł), a dziennik dostaje wpis `journalctl -t danaco-notify`.
+4. `danaco-notify` wysyła najwyżej jeden e-mail na godzinę na jednostkę, więc trwający alarm nie zalewa skrzynki.
+   Dawny cel `danaco-powiadom@` jest wycofany (`platforma/kontrole/POWIADOMIENIA.md`).
 
 Alarm o niedostępnej usłudze ma dojść w mniej niż pięć minut od awarii (kryterium 3.3 Roadmapy): timer 2 minuty
 plus czas oceny mieści się w tym limicie.

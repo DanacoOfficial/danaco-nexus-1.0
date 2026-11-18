@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Integralność wersji produkcji i przedsionka: pliki zgodne z MANIFEST.sha256 wersji.
 
 Wersja powstaje w kontroli wydań (repozytorium/wydania/zbuduj.sh) z manifestem sum SHA-256 każdego pliku,
@@ -6,6 +7,10 @@ produkcja i przedsionek, nadal mają sumy z manifestu — zmiana choćby jednego
 poprawka na serwerze, uszkodzenie dysku) daje czerwony wynik, a timer kontroli wysyła
 powiadomienie. Pełne przeliczenie najwyżej raz na godzinę na wersję: wynik czeka w pliku stanu
 w katalogu danych, a nowy manifest (inna wersja) liczy się od razu.
+
+Kod bajtowy (`__pycache__`) kontrola pomija (decyzja D33): interpreter zapisuje go przy imporcie, gdy
+proces bez PYTHONDONTWRITEBYTECODE=1 ma prawo zapisu w wersji, a o wykonywanym kodzie rozstrzygają
+źródła `.py`, które kontrola sprawdza.
 
 Magazyn wersji wynika z położenia tego modułu (…/releases/nexus/<znacznik>/backend/nexus/kontrole,
 w poprzednim układzie …/nexus/wersje/<znacznik>/…) — nie z ustawień: NEXUS_WERSJE_DIR ma domyślnie
@@ -28,6 +33,7 @@ if TYPE_CHECKING:
     from nexus.config import Settings
 
 ODSTEP_S = 3600
+KOD_BAJTOWY = "__pycache__"
 
 
 def magazyn_wersji_modulu() -> Path | None:
@@ -36,13 +42,18 @@ def magazyn_wersji_modulu() -> Path | None:
 
 
 def sprawdz_wersje(katalog: Path) -> tuple[int, list[str]]:
-    """Liczba plików w manifeście i rozbieżności (brak pliku, inna suma, wiersz nie do odczytu)."""
+    """Liczba sprawdzonych plików manifestu i rozbieżności (brak pliku, inna suma, wiersz nie do odczytu).
+
+    Wpisy w katalogach `__pycache__` nie są liczone ani sprawdzane (D33).
+    """
     liczba = 0
     rozbieznosci: list[str] = []
     for wiersz in (katalog / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
         if not wiersz.strip():
             continue
         suma, _, sciezka = wiersz.partition("  ")
+        if KOD_BAJTOWY in Path(sciezka).parts:
+            continue
         liczba += 1
         if len(suma) != 64 or not sciezka:
             rozbieznosci.append(f"wiersz nie do odczytu: {wiersz[:80]}")
@@ -117,5 +128,6 @@ def sprawdz_etapy(settings: Settings, magazyn: Path | None) -> list[Check]:
                 )
             )
         else:
-            wyniki.append(Check(nazwa, True, f"{wersja.name}: {liczba} plików zgodnych z MANIFEST.sha256"))
+            opis = f"{wersja.name}: {liczba} plików zgodnych z MANIFEST.sha256 (bez {KOD_BAJTOWY})"
+            wyniki.append(Check(nazwa, True, opis))
     return wyniki or [Check("integralność wersji", True, "żaden etap nie wskazuje wersji")]
