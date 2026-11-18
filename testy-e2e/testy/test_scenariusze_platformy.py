@@ -48,8 +48,8 @@ class Atrapa:
         return self.tabela.get((metoda, adres), Odp(404))
 
 
-def kontekst(klient: Atrapa, nazwa: str = "przedsionek", **dodatki: object) -> object:
-    produkcja = nazwa == "produkcja"
+def kontekst(klient: Atrapa, nazwa: str = "staging", **dodatki: object) -> object:
+    produkcja = nazwa == "production"
     return sc.Kontekst(
         nazwa_etapu=nazwa,
         home="https://danaco-nexus.pl" if produkcja else "https://test.danaco-nexus.pl",
@@ -57,7 +57,7 @@ def kontekst(klient: Atrapa, nazwa: str = "przedsionek", **dodatki: object) -> o
         strona_nexus="https://nexus.danaco-nexus.pl" if produkcja else "https://test-nexus.danaco-nexus.pl",
         srodowisko={},
         nowy_klient=lambda: klient,
-        naglowki_przedsionka={} if produkcja else {"authorization": "Basic x"},
+        naglowki_stagingu={} if produkcja else {"authorization": "Basic x"},
         polecenie_node=("node",),
         **dodatki,
     )
@@ -199,7 +199,7 @@ def tabela_zgodna() -> dict[tuple, Odp]:
         naglowki = {"Location": w.cel} if w.cel else {}
         if w.naglowek[0]:
             naglowki[w.naglowek[0]] = w.naglowek[1]
-        klucz = ("GET", adres, "haslo") if w.haslo_przedsionka else ("GET", adres)
+        klucz = ("GET", adres, "haslo") if w.haslo_stagingu else ("GET", adres)
         tabela[klucz] = Odp(w.statusy[0], naglowki)
     return tabela
 
@@ -221,8 +221,8 @@ def test_tabela_domen_zgodna_przechodzi_a_odchylenie_psuje() -> None:
 
 
 def test_tabela_domen_na_produkcji_bez_hasla_pomija_wiersze_z_haslem() -> None:
-    wynik = sc.scenariusz_domeny(kontekst(Atrapa(tabela_zgodna()), "produkcja"))
-    pominiete = [w for w in sc.tabela_domen() if w.haslo_przedsionka]
+    wynik = sc.scenariusz_domeny(kontekst(Atrapa(tabela_zgodna()), "production"))
+    pominiete = [w for w in sc.tabela_domen() if w.haslo_stagingu]
     assert wynik.stan == "OK" and len(wynik.kroki) == len(sc.tabela_domen()) - len(pominiete)
 
 
@@ -295,20 +295,19 @@ def test_konto_bez_asystenta_dostaje_402_z_odeslaniem_do_planow() -> None:
 
 def test_konto_bez_asystenta_ze_zmiennych_i_pliku(tmp_path: Path) -> None:
     assert sc.konto_bez_asystenta(
-        {"E2E_EMAIL_BEZ_ASYSTENTA": "a@b.pl", "E2E_HASLO_BEZ_ASYSTENTA": "h"}, "przedsionek"
+        {"E2E_EMAIL_BEZ_ASYSTENTA": "a@b.pl", "E2E_HASLO_BEZ_ASYSTENTA": "h"}, "staging"
     ) == (
         "a@b.pl",
         "h",
     )
     plik = tmp_path / "konto.env"
     plik.write_text("NEXUS_SMOKE_LOGIN='x@y.pl'\nNEXUS_SMOKE_PASSWORD=\"sekret\"\n", encoding="utf-8")
-    assert sc.konto_bez_asystenta({"E2E_PLIK_KONTA_BEZ_ASYSTENTA": str(plik)}, "przedsionek") == (
+    assert sc.konto_bez_asystenta({"E2E_PLIK_KONTA_BEZ_ASYSTENTA": str(plik)}, "staging") == (
         "x@y.pl",
         "sekret",
     )
     assert (
-        sc.konto_bez_asystenta({"E2E_PLIK_KONTA_BEZ_ASYSTENTA": str(tmp_path / "nie-ma")}, "przedsionek")
-        is None
+        sc.konto_bez_asystenta({"E2E_PLIK_KONTA_BEZ_ASYSTENTA": str(tmp_path / "nie-ma")}, "staging") is None
     )
 
 
@@ -341,9 +340,9 @@ def test_linki_prawne_z_odsylaczy_strony() -> None:
 
 
 def test_parametry_wiersza_polecen() -> None:
-    assert e2e.parametry(["przedsionek"]) == ("przedsionek", (), False)
-    assert e2e.parametry(["--oczekujace", "produkcja", "--tylko", "cennik,tabela-domen"]) == (
-        "produkcja",
+    assert e2e.parametry(["staging"]) == ("staging", (), False)
+    assert e2e.parametry(["--oczekujace", "production", "--tylko", "cennik,tabela-domen"]) == (
+        "production",
         ("cennik", "tabela-domen"),
         True,
     )
@@ -352,7 +351,7 @@ def test_parametry_wiersza_polecen() -> None:
 
 def test_raport_liczy_oczekujace_osobno() -> None:
     tekst, kod = e2e.raport(
-        "przedsionek",
+        "staging",
         [
             e2e.Wynik("nexus", kroki=[(True, "sesja")]),
             e2e.Wynik("cennik", stan="OCZEKUJE", powod="czeka na wydanie katalogu planów"),
@@ -366,7 +365,7 @@ SEKRET_TESTOWY = "whsec_" + "t" * 40
 
 
 class AtrapaPlatnosci:
-    """Home przedsionka i Nexus w pamięci: webhook z weryfikacją podpisu, plan, tokeny, usuwanie konta."""
+    """Home stagingu i Nexus w pamięci: webhook z weryfikacją podpisu, plan, tokeny, usuwanie konta."""
 
     def __init__(
         self,
@@ -475,7 +474,7 @@ class AtrapaPlatnosci:
         return Odp(404)
 
 
-def kontekst_platnosci(tmp_path: Path, atrapa: AtrapaPlatnosci, nazwa: str = "przedsionek") -> object:
+def kontekst_platnosci(tmp_path: Path, atrapa: AtrapaPlatnosci, nazwa: str = "staging") -> object:
     plik = tmp_path / "stripe-webhook-sekret"
     plik.write_text(SEKRET_TESTOWY + "\n", encoding="utf-8")
     return kontekst(atrapa, nazwa, plik_sekretu_webhooka=str(plik))
@@ -513,7 +512,7 @@ def test_platnosc_odrzuca_plan_w_id_token(tmp_path: Path) -> None:
 
 def test_platnosc_pomijana_na_produkcji_z_powodem(tmp_path: Path) -> None:
     atrapa = AtrapaPlatnosci("https://danaco-nexus.pl", "https://app.danaco-nexus.pl")
-    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, atrapa, "produkcja"))
+    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, atrapa, "production"))
     assert wynik.stan == "POMINIĘTY" and "produkcji" in wynik.powod
     assert atrapa.zadania == []
 
@@ -572,7 +571,7 @@ def test_e2e_przekazuje_domene_kont_do_scenariuszy(monkeypatch) -> None:
     konteksty: list[object] = []
     monkeypatch.setattr(e2e.scenariusze, "uruchom", lambda k, **_: konteksty.append(k) or [])
     konto = e2e.Konto("e2e@test.invalid", "h", "", "")
-    e2e.sprawdz_scenariusze(e2e.ETAPY["przedsionek"], konto, {"E2E_DOMENA_KONT": " @Nexus.Mail.PL "})
+    e2e.sprawdz_scenariusze(e2e.ETAPY["staging"], konto, {"E2E_DOMENA_KONT": " @Nexus.Mail.PL "})
     assert konteksty[0].domena_kont == "nexus.mail.pl"
 
 
@@ -599,15 +598,15 @@ def test_plan_aplikacji_z_dostepu_przy_koncie() -> None:
 
 def test_adresy_etapow_dla_scenariuszy_integracji() -> None:
     assert sc.uslugi_nexus_one(kontekst(Atrapa({}))) == "https://test.danaco-nexus.pl/nexus-one2"
-    assert sc.uslugi_nexus_one(kontekst(Atrapa({}), "produkcja")) == "https://api.danaco-nexus.pl/nexus-one2"
+    assert sc.uslugi_nexus_one(kontekst(Atrapa({}), "production")) == "https://api.danaco-nexus.pl/nexus-one2"
     assert sc.adres_poczty(kontekst(Atrapa({}))) == "https://test-poczta.danaco-nexus.pl"
-    assert sc.adres_poczty(kontekst(Atrapa({}), "produkcja")) == "https://poczta.danaco-nexus.pl"
+    assert sc.adres_poczty(kontekst(Atrapa({}), "production")) == "https://poczta.danaco-nexus.pl"
 
 
 def test_scenariusze_integracji_sa_pomijane_na_produkcji_bez_zadan() -> None:
     for scenariusz in (sc.scenariusz_usuniecie_konta, sc.scenariusz_chmura_sso, sc.scenariusz_poczta):
         atrapa = Atrapa({})
-        wynik = scenariusz(kontekst(atrapa, "produkcja"))
+        wynik = scenariusz(kontekst(atrapa, "production"))
         assert wynik.stan == "POMINIĘTY" and "produkcji" in wynik.powod, scenariusz.__name__
         assert atrapa.zadania == []
 
@@ -663,6 +662,6 @@ def test_odpowiedz_metody_jmap_wybiera_wynik_po_identyfikatorze() -> None:
 def test_scenariusz_platnosci_jest_w_rejestrze_i_czeka_na_wydanie() -> None:
     wpis = next(s for s in sc.SCENARIUSZE if s.nazwa == "platnosc-plan")
     assert wpis.oczekuje.startswith("czeka na wydanie")
-    assert sc.plik_sekretu_webhooka({}, "przedsionek").endswith(
+    assert sc.plik_sekretu_webhooka({}, "staging").endswith(
         "danaco-nexus-1.0/nexus-home/staging/secrets/stripe-webhook-secret"
     )

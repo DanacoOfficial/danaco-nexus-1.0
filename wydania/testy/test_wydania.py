@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Wspólne skrypty wydań (wydania/*.sh) na aplikacji próbnej w katalogu tymczasowym.
 
 Aplikacja próbna leży w katalogu `probna/` repozytorium projektu (monorepo) z „origin” (lokalne
@@ -839,7 +840,7 @@ def test_e2e_sh_uruchamia_testy_platformy_jako_root(proba: Proba) -> None:
     _atrapa(proba.tmp / "bin", "python-testow", ATRAPA_PYTHON_TESTOW)
     skrypt = SKRYPTY / "e2e.sh"
     wynik = subprocess.run(["bash", str(skrypt), "gdzies"], capture_output=True, text=True, check=False)
-    assert wynik.returncode == 2 and "przedsionek albo produkcja" in wynik.stderr
+    assert wynik.returncode == 2 and "staging albo production" in wynik.stderr
     wynik = subprocess.run(
         ["bash", str(skrypt), "przedsionek"],
         capture_output=True,
@@ -852,7 +853,7 @@ def test_e2e_sh_uruchamia_testy_platformy_jako_root(proba: Proba) -> None:
     assert wywolanie.startswith("env E2E_NODE=" if os.geteuid() == 0 else "sudo -n env E2E_NODE=")
     assert "PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright" in wywolanie
     assert "E2E_PLIK_KONTA=/x/konto.env" in wywolanie
-    assert f"python-testow {SKRYPTY.parent / 'testy-e2e' / 'e2e_platformy.py'} przedsionek" in wywolanie
+    assert f"python-testow {SKRYPTY.parent / 'testy-e2e' / 'e2e_platformy.py'} staging" in wywolanie
 
 
 def test_e2e_script_accepts_staging_and_passes_the_internal_stage_value(proba: Proba) -> None:
@@ -865,7 +866,7 @@ def test_e2e_script_accepts_staging_and_passes_the_internal_stage_value(proba: P
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert f"{SKRYPTY.parent / 'testy-e2e' / 'e2e_platformy.py'} przedsionek --oczekujace" in proba.atrapy()
+    assert f"{SKRYPTY.parent / 'testy-e2e' / 'e2e_platformy.py'} staging --oczekujace" in proba.atrapy()
 
 
 def test_english_stage_names_behave_like_the_legacy_polish_names(proba: Proba) -> None:

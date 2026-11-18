@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Testy end-to-end platformy na żywym etapie (testy-e2e/e2e_platformy.py): jedno konto testowe
 # Nexus Home loguje się do Nexusa (przeglądarka) i do Nexus One (API tokenów, Sync); Nexus Mail
 # jest pominięty do wdrożenia.
@@ -7,7 +8,7 @@
 #
 # Pliki konta testowego czyta tylko root, więc konto bez roota uruchamia testy przez sudo -n.
 # Hasła nie trafiają na wyjście. Kod 0 — zielone, 1 — błąd testu, 2 — złe użycie lub brak danych konta.
-# wypchnij.sh uruchamia ten skrypt po teście dymnym przedsionka (WYDANIA_E2E — inne polecenie).
+# wypchnij.sh uruchamia ten skrypt po teście dymnym stagingu (WYDANIA_E2E — inne polecenie).
 
 set -euo pipefail
 
@@ -20,11 +21,11 @@ case "${1:-}" in
     ;;
 esac
 normalize_stage "${1:-}" || {
-  echo "Podaj etap: staging albo production (dawne nazwy: przedsionek albo produkcja)." >&2
+  echo "Podaj etap: staging albo production." >&2
   exit 2
 }
-# Skrypt testów platformy przyjmuje wartość wewnętrzną etapu (przedsionek|produkcja).
-set -- "$ETAP" "${@:2}"
+# Skrypt testów platformy przyjmuje nazwę etapu staging|production.
+set -- "$ETAP_EN" "${@:2}"
 
 REPOZYTORIUM="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Pod sudo PATH nie ma programów serwera: Node i Python wskazane wprost, jeśli są.
@@ -35,7 +36,7 @@ ZMIENNE=(
   "E2E_NODE=$E2E_NODE"
   "PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH_E2E:-/danaco-nexus/danaco-programs/web/playwright}"
 )
-for nazwa in E2E_PLIK_KONTA E2E_PLIK_PRZEDSIONKA E2E_PLAYWRIGHT_MODULY E2E_PLIK_KONTA_BEZ_ASYSTENTA E2E_PLIK_SEKRETU_WEBHOOKA E2E_OCZEKUJACE; do
+for nazwa in E2E_PLIK_KONTA E2E_PLIK_STAGINGU E2E_PLAYWRIGHT_MODULY E2E_PLIK_KONTA_BEZ_ASYSTENTA E2E_PLIK_SEKRETU_WEBHOOKA E2E_OCZEKUJACE; do
   if [ -n "${!nazwa:-}" ]; then ZMIENNE+=("$nazwa=${!nazwa}"); fi
 done
 

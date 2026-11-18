@@ -2,7 +2,7 @@
 """Logika testów E2E platformy (e2e_platformy.py) na atrapie Home, Nexus One Account i Sync.
 
 Atrapa to serwer HTTP na 127.0.0.1 z losowym portem: sprawdza to, co sprawdzają prawdziwe usługi
-(hasło przedsionka, ciasteczko sesji Home, PKCE, nagłówek CSRF, token Bearer) i zapisuje każde żądanie,
+(hasło stagingu, ciasteczko sesji Home, PKCE, nagłówek CSRF, token Bearer) i zapisuje każde żądanie,
 żeby test widział także sprzątanie sesji. Żywe etapy testuje `wydania/e2e.sh`.
 """
 
@@ -30,7 +30,7 @@ _spec.loader.exec_module(e2e)
 
 EMAIL = "konto.testowe@example.com"
 HASLO = "haslo-testowe-123"
-BASIC = ("przedsionek", "haslo-przedsionka")
+BASIC = ("staging", "haslo-stagingu")
 
 
 def _jwt(dane: dict) -> str:
@@ -154,7 +154,7 @@ def atrapa() -> Iterator[tuple[Atrapa, object]]:
     watek = threading.Thread(target=serwer.serve_forever, daemon=True)
     watek.start()
     adres = f"http://127.0.0.1:{serwer.server_address[1]}"
-    etap = e2e.Etap(home=adres, nexus=adres, uslugi_nexus_one=f"{adres}/nexus-one2", haslo_przedsionka=True)
+    etap = e2e.Etap(home=adres, nexus=adres, uslugi_nexus_one=f"{adres}/nexus-one2", haslo_stagingu=True)
     yield stan, etap
     serwer.shutdown()
     serwer.server_close()
@@ -193,7 +193,7 @@ def test_nexus_one_zle_haslo_konczy_bez_dalszych_krokow(atrapa: tuple[Atrapa, ob
     assert stan.zadania == [("POST", "/api/konto/logowanie")]
 
 
-def test_nexus_one_bez_hasla_przedsionka_nie_wchodzi(atrapa: tuple[Atrapa, object]) -> None:
+def test_nexus_one_bez_hasla_stagingu_nie_wchodzi(atrapa: tuple[Atrapa, object]) -> None:
     _, etap = atrapa
     wynik = e2e.sprawdz_nexus_one(etap, e2e.Konto(email=EMAIL, haslo=HASLO))
     assert wynik.stan == "BŁĄD" and wynik.kroki[0] == (False, "logowanie w Nexus Home — HTTP 401")
@@ -227,7 +227,7 @@ def test_nexus_one_token_innego_konta_to_blad(atrapa: tuple[Atrapa, object]) -> 
 
 def test_nexus_one_brak_polaczenia() -> None:
     etap = e2e.Etap(
-        home="http://127.0.0.1:9", nexus="", uslugi_nexus_one="http://127.0.0.1:9", haslo_przedsionka=False
+        home="http://127.0.0.1:9", nexus="", uslugi_nexus_one="http://127.0.0.1:9", haslo_stagingu=False
     )
     wynik = e2e.sprawdz_nexus_one(etap, e2e.Konto(email=EMAIL, haslo=HASLO))
     assert wynik.stan == "BŁĄD" and wynik.kroki[0][1].startswith("brak połączenia")
@@ -240,7 +240,7 @@ def _skrypt(tmp_path: Path, tresc: str) -> list[str]:
 
 
 def test_nexus_kroki_testu_przegladarki(tmp_path: Path) -> None:
-    etap = e2e.ETAPY["przedsionek"]
+    etap = e2e.ETAPY["staging"]
     polecenie = _skrypt(
         tmp_path,
         "import sys\nprint('OK strona logowania')\nprint('inny wiersz')\nprint('OK sesja', sys.argv[1])\n",
@@ -274,14 +274,15 @@ def test_nexus_mail_sprawdza_scenariusz_platformy_bez_osobnego_pominiecia() -> N
 def test_raport_pominiety_nie_psuje_wyniku() -> None:
     zielony = e2e.Wynik("nexus", kroki=[(True, "sesja")])
     pominiety = e2e.Wynik("nexus-mail", stan="POMINIĘTY", powod="scenariusz tylko na stagingu")
-    tekst, kod = e2e.raport("przedsionek", [zielony, pominiety])
+    tekst, kod = e2e.raport("staging", [zielony, pominiety])
     assert kod == 0
+    assert tekst.splitlines()[0] == "Testy E2E platformy — staging"
     assert tekst.splitlines()[-1] == "WYNIK: OK — zielone 1, błędy 0, pominięte 1"
     assert "    ok  sesja" in tekst and "POMINIĘTY  nexus-mail — scenariusz tylko na stagingu" in tekst
 
     czerwony = e2e.Wynik("nexus-one")
     czerwony.krok(False, "token Sync — HTTP 500")
-    tekst, kod = e2e.raport("produkcja", [zielony, czerwony])
+    tekst, kod = e2e.raport("production", [zielony, czerwony])
     assert kod == 1 and "    ŹLE token Sync — HTTP 500" in tekst
     assert tekst.splitlines()[-1] == "WYNIK: BŁĄD — zielone 1, błędy 1, pominięte 0"
 
@@ -291,34 +292,34 @@ def test_dane_konta_z_plikow_etapu(tmp_path: Path) -> None:
     konto.write_text(
         f"# konto\nNEXUS_SMOKE_LOGIN='{EMAIL}'\nNEXUS_SMOKE_PASSWORD=\"{HASLO}\"\n", encoding="utf-8"
     )
-    plik_przedsionka = tmp_path / "przedsionek.env"
-    plik_przedsionka.write_text(
-        "NEXUS_ONE_TEST_EMAIL=inne@example.com\nNEXUS_ONE_TEST_BASIC_UZYTKOWNIK=przedsionek\n"
-        "NEXUS_ONE_TEST_BASIC_HASLO=haslo-przedsionka\n",
+    plik_stagingu = tmp_path / "staging.env"
+    plik_stagingu.write_text(
+        "NEXUS_ONE_TEST_EMAIL=inne@example.com\nNEXUS_ONE_TEST_BASIC_UZYTKOWNIK=staging\n"
+        "NEXUS_ONE_TEST_BASIC_HASLO=haslo-stagingu\n",
         encoding="utf-8",
     )
-    srodowisko = {"E2E_PLIK_KONTA": str(konto), "E2E_PLIK_PRZEDSIONKA": str(plik_przedsionka)}
-    dane = e2e.dane_konta("przedsionek", srodowisko)
+    srodowisko = {"E2E_PLIK_KONTA": str(konto), "E2E_PLIK_STAGINGU": str(plik_stagingu)}
+    dane = e2e.dane_konta("staging", srodowisko)
     assert {k: dane[k] for k in ("E2E_EMAIL", "E2E_HASLO", "E2E_BASIC_UZYTKOWNIK", "E2E_BASIC_HASLO")} == {
         "E2E_EMAIL": EMAIL,
         "E2E_HASLO": HASLO,
-        "E2E_BASIC_UZYTKOWNIK": "przedsionek",
-        "E2E_BASIC_HASLO": "haslo-przedsionka",
+        "E2E_BASIC_UZYTKOWNIK": "staging",
+        "E2E_BASIC_HASLO": "haslo-stagingu",
     }
-    # Zmienne mają pierwszeństwo przed plikiem; produkcja nie czyta pliku hasła przedsionka.
+    # Zmienne mają pierwszeństwo przed plikiem; produkcja nie czyta pliku hasła stagingu.
     dane = e2e.dane_konta(
-        "produkcja", {**srodowisko, "E2E_EMAIL": "z-env@example.com", "E2E_PLIK_PRZEDSIONKA": "/nie/ma"}
+        "production", {**srodowisko, "E2E_EMAIL": "z-env@example.com", "E2E_PLIK_STAGINGU": "/nie/ma"}
     )
     assert dane["E2E_EMAIL"] == "z-env@example.com" and dane["E2E_HASLO"] == HASLO
     assert "E2E_BASIC_HASLO" not in dane
     with pytest.raises(e2e.BladUzycia, match="Nie mogę przeczytać /nie/ma"):
-        e2e.dane_konta("przedsionek", {"E2E_PLIK_KONTA": "/nie/ma"})
+        e2e.dane_konta("staging", {"E2E_PLIK_KONTA": "/nie/ma"})
     with pytest.raises(e2e.BladUzycia, match="E2E_BASIC_UZYTKOWNIK, E2E_BASIC_HASLO"):
-        e2e.konto_ze_zmiennych({"E2E_EMAIL": EMAIL, "E2E_HASLO": HASLO}, e2e.ETAPY["przedsionek"])
+        e2e.konto_ze_zmiennych({"E2E_EMAIL": EMAIL, "E2E_HASLO": HASLO}, e2e.ETAPY["staging"])
     konto_prod = e2e.konto_ze_zmiennych(
-        {"E2E_EMAIL": EMAIL, "E2E_HASLO": HASLO, "E2E_BASIC_HASLO": "x"}, e2e.ETAPY["produkcja"]
+        {"E2E_EMAIL": EMAIL, "E2E_HASLO": HASLO, "E2E_BASIC_HASLO": "x"}, e2e.ETAPY["production"]
     )
-    assert konto_prod.naglowek_przedsionka() == {}
+    assert konto_prod.naglowek_stagingu() == {}
 
 
 def test_main_uzycie_i_brak_danych_bez_sekretow_na_wyjsciu(
@@ -326,11 +327,11 @@ def test_main_uzycie_i_brak_danych_bez_sekretow_na_wyjsciu(
 ) -> None:
     assert e2e.main([], {}) == 2
     assert e2e.main(["gdzies"], {}) == 2
-    assert e2e.main(["produkcja", "--tylko", "nie-ma-takiego"], {}) == 2
-    assert e2e.main(["produkcja", "przedsionek"], {}) == 2
+    assert e2e.main(["production", "--tylko", "nie-ma-takiego"], {}) == 2
+    assert e2e.main(["production", "staging"], {}) == 2
     konto = tmp_path / "smoke-account.env"
     konto.write_text(f"NEXUS_SMOKE_LOGIN={EMAIL}\n", encoding="utf-8")
-    assert e2e.main(["produkcja"], {"E2E_PLIK_KONTA": str(konto)}) == 2
+    assert e2e.main(["production"], {"E2E_PLIK_KONTA": str(konto)}) == 2
     wyjscie = capsys.readouterr()
     assert "E2E_HASLO" in wyjscie.err and EMAIL not in wyjscie.out + wyjscie.err
 
@@ -339,7 +340,7 @@ def test_main_pelny_przebieg_na_atrapie(
     atrapa: tuple[Atrapa, object], tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch
 ) -> None:
     _, etap = atrapa
-    monkeypatch.setitem(e2e.ETAPY, "przedsionek", etap)
+    monkeypatch.setitem(e2e.ETAPY, "staging", etap)
     monkeypatch.setattr(e2e.scenariusze, "SCENARIUSZE", ())
     monkeypatch.setattr(e2e, "TEST_PRZEGLADARKI", tmp_path / "przegladarka.py")
     (tmp_path / "przegladarka.py").write_text("print('OK sesja Nexusa')\n", encoding="utf-8")
@@ -350,7 +351,7 @@ def test_main_pelny_przebieg_na_atrapie(
         "E2E_BASIC_UZYTKOWNIK": BASIC[0],
         "E2E_BASIC_HASLO": BASIC[1],
     }
-    assert e2e.main(["przedsionek"], srodowisko) == 0
+    assert e2e.main(["staging"], srodowisko) == 0
     wyjscie = capsys.readouterr().out
     # Nexus Mail sprawdza scenariusz platformy (rejestr pusty w tym teście), więc nic nie jest pominięte.
     assert wyjscie.splitlines()[-1] == "WYNIK: OK — zielone 2, błędy 0, pominięte 0"
