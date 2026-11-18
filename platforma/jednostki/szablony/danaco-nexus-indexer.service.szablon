@@ -17,6 +17,7 @@ EnvironmentFile=@PRODUCTION_ENV_WSPOLNE@
 EnvironmentFile=@PRODUCTION_ENV_ETAPU@
 Environment=HOME=@PRODUCTION_DANE@
 Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=NEXUS_METRYKI_PORT=8966
 # Gniazdo w katalogu uruchomieniowym jednostki; klienci (API, serwery narzędzi, polecenia administracyjne)
 # mają w pliku wartości NEXUS_INDEXER_GNIAZDO=/run/danaco-nexus-indexer/indexer.sock.

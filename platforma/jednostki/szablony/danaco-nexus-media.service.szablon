@@ -19,6 +19,7 @@ EnvironmentFile=@PRODUCTION_ENV_WSPOLNE@
 EnvironmentFile=@PRODUCTION_ENV_ETAPU@
 Environment=HOME=@PRODUCTION_DANE@
 Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=NEXUS_METRYKI_PORT=8962
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 ExecStart=@PRODUCTION_VENV@/bin/python -m nexus.proces_media

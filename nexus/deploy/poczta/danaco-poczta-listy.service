@@ -1,8 +1,8 @@
 # Kontrola, czy adres wychodzący serwera poczty nie trafił na listy DNSBL (Spamhaus, Barracuda, SpamCop).
-# Uruchamia ją danaco-poczta-listy.timer raz na dobę; wpis na liście → powiadomienie (danaco-powiadom@).
+# Uruchamia ją danaco-poczta-listy.timer raz na dobę; wpis na liście → powiadomienie (danaco-notify@).
 [Unit]
 Description=Adres wychodzący serwera poczty na listach DNSBL
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 
 [Service]
 Type=oneshot

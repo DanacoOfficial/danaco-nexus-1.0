@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sondy serwera poczty Stalwart: co 15 minut stan usług (danaco-poczta-sondy.timer), raz na dobę listy
 # DNSBL (danaco-poczta-listy.timer). Instalowany jako /usr/local/sbin/danaco-poczta-sondy. Każde
-# wykryte odstępstwo kończy skrypt kodem 1, a jednostka z OnFailure=danaco-powiadom@ wysyła powiadomienie.
+# wykryte odstępstwo kończy skrypt kodem 1, a jednostka z OnFailure=danaco-notify@ wysyła powiadomienie.
 #
 #   danaco-poczta-sondy --stan    nasłuchy i TLS portów poczty, API zarządzania, antywirus, kolejka, miejsce na dysku
 #   danaco-poczta-sondy --listy   adres wychodzący serwera na listach DNSBL

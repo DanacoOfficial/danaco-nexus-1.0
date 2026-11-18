@@ -401,6 +401,7 @@ def test_utwardzenie_i_dowiazania_przez_sudo(proba: Proba) -> None:
     znacznik = proba.zbuduj("--bez-kontroli")
     wywolania = proba.atrapy()
     assert f"sudo -n chown -R root:root {proba.wersje / znacznik}.tmp" in wywolania
+    assert f"sudo -n setfacl -R -b {proba.wersje / znacznik}.tmp" in wywolania  # D33: bez ACL zapisu grupy
     assert f"sudo -n chmod -R a-w {proba.wersje / znacznik}.tmp" in wywolania
     assert f"sudo -n hardlink --keep-oldest --ignore-time {proba.wersje / znacznik}.tmp" in wywolania
     # WYDANIA_UTWARDZ=0 pomija utwardzenie (próba poza serwerem).

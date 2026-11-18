@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Przegląd sekretów katalogu programów (platforma/kontrole/sekrety-programow.sh): rodzaj, nigdy wartość."""
 
 from __future__ import annotations
@@ -9,7 +10,7 @@ from pathlib import Path
 import pytest
 
 SKRYPT = Path(__file__).resolve().parents[1] / "kontrole" / "sekrety-programow.sh"
-GITLEAKS = Path("/danaco-nexus/danaco-programs/bezpieczenstwo/gitleaks")
+GITLEAKS = Path("/danaco-nexus/danaco-programs/bin/gitleaks")
 
 
 @pytest.fixture

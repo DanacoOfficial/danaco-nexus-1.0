@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Przegląd sekretów w katalogu programów (/danaco-nexus/danaco-programs) bez wypisywania wartości.
 #
 #   sudo platforma/kontrole/sekrety-programow.sh [katalog]
@@ -15,7 +16,7 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
 PROGRAMY="${1:-/danaco-nexus/danaco-programs}"
 KONTO="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus-agent}"
-GITLEAKS="${NEXUS_GITLEAKS:-/danaco-nexus/danaco-programs/bezpieczenstwo/gitleaks}"
+GITLEAKS="${NEXUS_GITLEAKS:-/danaco-nexus/danaco-programs/bin/gitleaks}"
 KONFIGURACJA="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/sekrety-programow.gitleaks.toml"
 if [ ! -d "$PROGRAMY" ]; then
   echo "sekrety-programow: nie ma katalogu $PROGRAMY" >&2

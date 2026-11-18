@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # shellcheck shell=bash
 # Konfiguracja aplikacji i układ jej wydań. Wczytują go wszystkie skrypty wydania/*.sh, które
 # dostają nazwę aplikacji jako pierwszy argument (wczytaj_aplikacje).
@@ -18,6 +19,9 @@
 # na chwilę, w której dowiązania nie ma.
 
 SKRYPTY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Programy uruchamiane z wersji nie zapisują w niej kodu bajtowego (D33: wersje tylko do odczytu, manifest
+# sum bez zmian); kod bajtowy, jeśli wersja go ma, powstaje przy budowie (compileall, uv --compile-bytecode).
+export PYTHONDONTWRITEBYTECODE=1
 
 # Etap z argumentu $1: nazwy kanoniczne staging i production albo dawne przedsionek i produkcja.
 # Ustawia ETAP (wartość wewnętrzna przedsionek|produkcja, którą porównują haki wydanych wersji

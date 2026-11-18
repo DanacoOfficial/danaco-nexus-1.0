@@ -18,6 +18,7 @@ WorkingDirectory=@NEXUS_HOME_PRZEDSIONEK_KOD@
 EnvironmentFile=@NEXUS_HOME_PRZEDSIONEK_SEKRETY@/nexus-home.env
 EnvironmentFile=@NEXUS_HOME_PRZEDSIONEK_SEKRETY@/secrets.env
 Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 Environment=NEXUS_HOME_KORZEN_SEKRETOW=/etc/danaco/secrets/danaco-nexus-1.0
 # Kilka procesów roboczych: blokady schematu i zapisy kont biorą się z PostgreSQL. Bez --proxy-headers,

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Buduje wersję aplikacji: gotowy, niezmienny artefakt w <aplikacja>/wersje/<znacznik>.
 #
 #   wydania/zbuduj.sh <aplikacja> [--bez-kontroli] [--podglad] [--kod KATALOG] [--ref REF]
@@ -27,7 +28,7 @@ set -Eeuo pipefail
 # shellcheck source=uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 case "${1:-}" in -h | --help)
-  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,22p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
   ;;
 esac
@@ -57,7 +58,7 @@ while [ $# -gt 0 ]; do
       shift 2
       ;;
     -h | --help)
-      sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '3,22p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -280,10 +281,13 @@ powiedz "--- manifest sum SHA-256 ---"
 powiedz "manifest: $(wc -l <"$DOCELOWY.tmp/MANIFEST.sha256") plików, sha256 manifestu $(sha256sum "$DOCELOWY.tmp/MANIFEST.sha256" | cut -d' ' -f1)"
 
 # Utwardzenie: wersja należy do root i nikt nie ma prawa zapisu — usługa i konto budujące mogą ją
-# tylko czytać. Przed przemianowaniem, więc wersja pojawia się od razu utwardzona.
+# tylko czytać. Przed przemianowaniem, więc wersja pojawia się od razu utwardzona. Wpisy ACL (także
+# domyślne, dziedziczone z releases/<element>) znikają, bo maska ACL przywrócona później dałaby grupie
+# prawo zapisu mimo chmod (D33).
 if [ "$UTWARDZ" = 1 ] && [ "${WYDANIA_UTWARDZ:-1}" = 1 ]; then
-  powiedz "--- utwardzenie wersji: właściciel root, bez prawa zapisu ---"
-  if ! sudo -n chown -R root:root "$DOCELOWY.tmp" || ! sudo -n chmod -R a-w "$DOCELOWY.tmp"; then
+  powiedz "--- utwardzenie wersji: właściciel root, bez ACL i prawa zapisu ---"
+  if ! sudo -n chown -R root:root "$DOCELOWY.tmp" || ! sudo -n setfacl -R -b "$DOCELOWY.tmp" ||
+    ! sudo -n chmod -R a-w "$DOCELOWY.tmp"; then
     powiedz "PRZERWANE: utwardzenie wersji nie wyszło (sudo) — $DOCELOWY.tmp zostaje; usuwa go: sudo /danaco-nexus/danaco-programs/bin/rm -r $DOCELOWY.tmp"
     exit 1
   fi

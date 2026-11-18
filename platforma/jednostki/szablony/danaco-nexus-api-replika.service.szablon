@@ -19,6 +19,7 @@ EnvironmentFile=@PRODUCTION_ENV_ETAPU@
 Environment=HOME=@PRODUCTION_DANE@
 Environment=XDG_RUNTIME_DIR=/run/user/@NEXUS_ETAP_B_UID@
 Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=NEXUS_METRYKI_PORT=8967
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 # Replika działa na tym samym kodzie, bazie, Valkey i magazynie plików co pierwsza (8930); wspólny stan

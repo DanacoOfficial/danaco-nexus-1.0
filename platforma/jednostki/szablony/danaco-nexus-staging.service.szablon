@@ -22,6 +22,8 @@ Environment=HOME=@STAGING_DANE@
 # Terminal modułu Kod: jak w danaco-nexus-api.
 Environment=XDG_RUNTIME_DIR=/run/user/@STAGING_ETAP_B_UID@
 Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=NEXUS_METRYKI_PORT=8970
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
 ExecStart=@STAGING_VENV@/bin/python -m uvicorn nexus.api.app:app --host 127.0.0.1 --port 8950 --proxy-headers --forwarded-allow-ips 127.0.0.1 --timeout-keep-alive 75 --no-server-header
 Restart=always

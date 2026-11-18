@@ -1,10 +1,10 @@
 # Sondy stanu serwera poczty: porty i TLS (25, 587, 465, 143, 993, 995, 4190), API zarządzania, kolejka wysyłki
 # i miejsce na dysku. Uruchamia je danaco-poczta-sondy.timer co 15 minut; odstępstwo → powiadomienie
-# (danaco-powiadom@, repozytorium/platforma/kontrole/POWIADOMIENIA.md).
+# (danaco-notify@, /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/kontrole/POWIADOMIENIA.md).
 [Unit]
 Description=Sondy serwera poczty Stalwart (porty, kolejka, dysk)
 After=danaco-mail-server.service
-OnFailure=danaco-powiadom@%n.service
+OnFailure=danaco-notify@%n.service
 
 [Service]
 Type=oneshot

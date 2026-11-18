@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Wczytanie planu konfiguracji Stalwarta (deploy/poczta/konfiguracja.ndjson) poleceniem
 # stalwart-cli apply. Uruchamia koordynator na
 # ns341156, jako root, z katalogu repozytorium, po deploy/poczta/instaluj.sh:
@@ -145,6 +146,15 @@ done
 
 DZIENNIK=${DZIENNIK:-$PROJEKT/.tmp/poczta/dzienniki/poczta-zastosuj-$ZNACZNIK.log}
 mkdir -p "$(dirname "$DZIENNIK")"
+: >>"$DZIENNIK"
+# Uruchomiony przez sudo nie zostawia w repozytorium plików i katalogów konta root (D15).
+if [[ $(id -u) -eq 0 ]]; then
+	sciezka=$DZIENNIK
+	while [[ $sciezka == "$PROJEKT"/* ]]; do
+		chown --reference="$PROJEKT" "$sciezka"
+		sciezka=$(dirname "$sciezka")
+	done
+fi
 exec > >(tee -a "$DZIENNIK") 2>&1
 echo "zastosuj.sh $ZNACZNIK — $(basename "$PLAN")$( ((RECOVERY)) && echo ' --recovery')$( ((SPRAWDZ)) && echo ' --sprawdz')"
 echo "dziennik: $DZIENNIK"

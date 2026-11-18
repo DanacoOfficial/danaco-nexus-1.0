@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Serwer poczty Stalwart w repozytorium (deploy/poczta, platforma/caddy/mail.caddy repozytorium głównego).
 
 Plan konfiguracji stosuje ``stalwart-cli apply`` na ns341156, a błąd w planie wychodzi dopiero
@@ -337,7 +338,7 @@ def test_sondy_stanu_i_list_dnsbl_z_powiadomieniem_przy_bledzie() -> None:
         jednostka = (POCZTA / f"danaco-poczta-{nazwa}.service").read_text(encoding="utf-8").splitlines()
         assert "Type=oneshot" in jednostka
         assert f"ExecStart=/usr/local/sbin/danaco-poczta-sondy {tryb}" in jednostka
-        assert "OnFailure=danaco-powiadom@%n.service" in jednostka
+        assert "OnFailure=danaco-notify@%n.service" in jednostka
         zegar = (POCZTA / f"danaco-poczta-{nazwa}.timer").read_text(encoding="utf-8").splitlines()
         assert "WantedBy=timers.target" in zegar
     assert "OnUnitActiveSec=15min" in (POCZTA / "danaco-poczta-sondy.timer").read_text(encoding="utf-8")
