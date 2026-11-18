@@ -1461,7 +1461,7 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
         "konto testowe → podpisane zdarzenie Stripe na webhook Home → plan Personal Premium w /api/dostep "
         "i dostęp do asystenta w Nexusie; tylko staging, na produkcji pominięty",
         oczekuje=(
-            "czeka na wydanie Nexus Home z id_token tylko z tożsamością (D3); przebieg 15.11.2026 13:02 UTC: "
+            "czeka na wydanie Nexus Home z id_token tylko z tożsamością (D3); przebieg 18.11.2026 06:00 UTC: "
             "Home nr-18 wydaje pola nexus_*, pozostałe kroki (webhook, /api/dostep, asystent) zielone"
         ),
     ),
@@ -1472,7 +1472,7 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
         "w ograniczonym czasie; tylko staging",
         oczekuje=(
             "czeka na wydanie Nexus One stagingu, w którym Sync odrzuca token Home usuniętego konta "
-            "(przebieg 15.11.2026, Nexus One nr-9: po usunięciu Home daje 401, sesja Nexusa kończy się, "
+            "(przebieg 18.11.2026, Nexus One nr-9: po usunięciu Home daje 401, sesja Nexusa kończy się, "
             "a Sync przez 150 s odpowiada 403 zamiast 401)"
         ),
     ),
@@ -1482,7 +1482,7 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
         "konto Premium (plan z /api/dostep): sesja aplikacji Nexus wpuszcza do chmury bez osobnego "
         "logowania, bez sesji chmura nie wpuszcza; tylko staging",
         oczekuje=(
-            "czeka na wydanie poprawki logowania jednokrotnego chmury stagingu (przebieg 15.11.2026: "
+            "czeka na wydanie poprawki logowania jednokrotnego chmury stagingu (przebieg 18.11.2026: "
             "plan premium w /api/dostep, sesja Nexusa 200, a test.danaco-nexus.pl/chmura/ odsyła "
             "na /chmura/login)"
         ),
@@ -1493,7 +1493,7 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
         "Nexus Mail: token Home klienta nexus-mail-mobile, plan z /api/dostep, skrzynka, token poczty, JMAP "
         "(wysyłka do siebie i odbiór), asystent; tylko staging",
         oczekuje=(
-            "czeka na wydanie Nexus Home stagingu z klientami Nexus Mail (przebieg 15.11.2026, Home nr-18: "
+            "czeka na wydanie Nexus Home stagingu z klientami Nexus Mail (przebieg 18.11.2026, Home nr-18: "
             "/oauth/authorize klienta nexus-mail-mobile z powrotem pl.danaco-core.nexus-mail://callback "
             "daje 400 „nieznany identyfikator albo adres powrotu”)"
         ),

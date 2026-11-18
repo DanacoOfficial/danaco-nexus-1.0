@@ -184,8 +184,8 @@ def test_kazdy_scenariusz_zalezny_od_wydania_ma_czytelny_powod() -> None:
         "nexus-mail",
         "tabela-domen",
     }
-    # Stan wydań stagingu 2026-11-15 (Nexus nr-27, Home nr-18, Nexus One nr-9): czekają płatność planu
-    # i scenariusze integracji przeniesione z gałęzi realizacja-caddy (przebieg S8).
+    # Stan wydań stagingu 2026-11-18 (Nexus nr-27, Home nr-18, Nexus One nr-9): czekają płatność planu
+    # i scenariusze integracji przeniesione z gałęzi realizacja-caddy (przebiegi S8 i T8).
     oczekujace = {nazwa for nazwa, scenariusz in nazwy.items() if scenariusz.oczekuje}
     assert oczekujace == {"platnosc-plan", "usuniecie-konta", "chmura-sso", "nexus-mail"}
     for nazwa in oczekujace:
