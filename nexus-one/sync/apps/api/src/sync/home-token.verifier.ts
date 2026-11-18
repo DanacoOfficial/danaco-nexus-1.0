@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import {
   ForbiddenError,
   JwtVerifier,
@@ -29,20 +30,18 @@ interface CachedPlan {
   plan: string;
   limits: PlanLimits;
   until: number;
-  /** Fingerprint of the token Home refused (401): revoked, signed out or of a blocked account. */
+  /** Fingerprint of the token Home refused with 401. */
   rejectedToken?: string;
 }
 
-/** The token itself is not kept in memory longer than the request needs it. */
 function fingerprint(token: string): string {
   return createHash('sha256').update(token).digest('base64url');
 }
 
 /**
- * Sync accepts its own tokens (Chromium's Gaia flow) and Home access tokens meant for it
- * (`aud=nexus-one-sync`, scope `nexus.sync`, Home's JWKS). A Home `sub` maps to the local account
- * linked at the first sign-in. Revocation at Home shows at the next plan lookup (`/api/dostep/ja`
- * answers 401 for a refused token): within a minute the token gets 401 `token_revoked`.
+ * Accepts Sync's own tokens and Home access tokens for `aud=nexus-one-sync`. A token Home refuses
+ * (`/api/dostep/ja` 401: sign-out, blocked or deleted account) gets 401 `token_revoked` within a
+ * minute, before the 403 of an account not linked here; a logout or deletion record ends it at once.
  */
 export class HomeAwareJwtVerifier extends JwtVerifier {
   private readonly plans = new Map<string, CachedPlan>();
@@ -52,7 +51,6 @@ export class HomeAwareJwtVerifier extends JwtVerifier {
     options: ConstructorParameters<typeof JwtVerifier>[0], // quality-check: no-mutation — index into a type, not a value
     private readonly home: HomeClient,
     private readonly links: HomeLinks,
-    /** Back-channel logouts received from Home (`home-logout.ts`); absent in tests without Valkey. */
     private readonly logouts?: LogoutRecords,
   ) {
     super(options);
@@ -71,22 +69,18 @@ export class HomeAwareJwtVerifier extends JwtVerifier {
         expired ? 'Access token expired' : 'Access token is not valid',
       );
     }
-    // A back-channel logout of Home (sid of this token, or the whole account after its issue) ends
-    // the token at once, without waiting for the plan lookup.
     if (this.logouts && (await endedAtHome(this.logouts, payload)))
       throw new UnauthorizedError('token_revoked', 'The session ended at Nexus Home');
     const accountId = await this.links.accountOf(String(payload.sub));
+    const scopes = typeof payload.scope === 'string' ? payload.scope.split(' ') : [];
+    const { plan, limits, rejectedToken } = await this.planOf(String(payload.sub), token);
+    if (rejectedToken === fingerprint(token))
+      throw new UnauthorizedError('token_revoked', 'Access token was revoked');
     if (!accountId)
       throw new ForbiddenError(
         'account_not_linked',
         'Sign in to Nexus One with this Nexus Home account first',
       );
-    const scopes = typeof payload.scope === 'string' ? payload.scope.split(' ') : [];
-    const { plan, limits, rejectedToken } = await this.planOf(String(payload.sub), token);
-    // Home refuses a revoked token although its signature and expiry are fine (sign-out, password
-    // change, blocked account): Sync answers 401 as soon as it learns that, not after the expiry.
-    if (rejectedToken === fingerprint(token))
-      throw new UnauthorizedError('token_revoked', 'Access token was revoked');
     return {
       accountId,
       sessionId: String(payload.sid ?? ''),
@@ -98,17 +92,12 @@ export class HomeAwareJwtVerifier extends JwtVerifier {
   }
 
   /**
-   * Plan and limits of the account from Home (`/api/dostep/ja`), kept for a minute per `sub`. A
-   * stale entry is returned at once and refreshed in the background, with one request in flight per
-   * `sub`, so a slow Home never delays token verification. Only an account without any entry waits
-   * for the lookup, and only for `PLAN_REQUEST_TIMEOUT_MS`. When Home does not answer, the previous
-   * entry stays (or `free` when there is none) for ten seconds: no Sync request depends on a plan
-   * limit, so a lookup failure must not stop Sync. Only an explicit refusal of the token by Home
-   * (401) is not a failure: it is remembered for the token (its fingerprint) and ends in 401.
+   * Plan from Home, kept for a minute per `sub`; a stale entry is returned at once and refreshed in
+   * the background, one lookup per `sub`. A failed lookup keeps the previous entry (or `free`) for
+   * ten seconds; only Home's 401 is remembered, for that token.
    */
   private async planOf(sub: string, token: string): Promise<CachedPlan> {
     const found = this.plans.get(sub);
-    // An entry that records the refusal of another token says nothing about this one.
     const cached =
       found?.rejectedToken && found.rejectedToken !== fingerprint(token) ? undefined : found;
     if (cached && cached.until > Date.now()) return cached;
@@ -135,7 +124,6 @@ export class HomeAwareJwtVerifier extends JwtVerifier {
     return started;
   }
 
-  /** Never rejects: a failed lookup keeps the previous entry for a short time. */
   private async lookup(token: string, previous: CachedPlan | undefined): Promise<CachedPlan> {
     const now = Date.now();
     try {

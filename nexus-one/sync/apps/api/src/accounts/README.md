@@ -1,3 +1,5 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+
 # sync/apps/api/src/accounts — Konta lokalne
 
 |               |                                                                                                                                                                                                    |
@@ -22,11 +24,11 @@ Moduły `home` i `sync` oraz dewelopersi usług konta.
 
 ## Wykaz
 
-| Plik/katalog                 | Rola                                                                                                     | Kto tworzy | Trwały |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------- | ---------- | ------ |
-| `README.md`                  | ten wykaz                                                                                                | człowiek   | tak    |
-| `accounts.service.ts`        | odczyt i tworzenie kont lokalnych                                                                        | człowiek   | tak    |
-| `account-erasure.service.ts` | usunięcie konta z wszystkimi danymi: unieważnienie sesji, a potem kasowanie konta i dziennika audytowego | człowiek   | tak    |
+| Plik/katalog                 | Rola                                                                                                                                                                                                                         | Kto tworzy | Trwały |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------ |
+| `README.md`                  | ten wykaz                                                                                                                                                                                                                    | człowiek   | tak    |
+| `accounts.service.ts`        | odczyt i tworzenie kont lokalnych                                                                                                                                                                                            | człowiek   | tak    |
+| `account-erasure.service.ts` | usunięcie konta z wszystkimi danymi: zapis usunięcia w Valkey (od tej chwili tokeny Home konta dostają 401 `token_revoked`, także konta niepowiązanego), unieważnienie sesji, a potem kasowanie konta i dziennika audytowego | człowiek   | tak    |
 
 ## Sprzątanie
 

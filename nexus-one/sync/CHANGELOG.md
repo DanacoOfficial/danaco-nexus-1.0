@@ -16,6 +16,7 @@ Wpisy prowadzi się ręcznie na podstawie historii commitów w konwencji Convent
 
 ### Zmienione
 
+- Token Home konta usuniętego w Nexus Home dostaje 401 `token_revoked` (nie 403 `account_not_linked`) od chwili przyjęcia usunięcia (`POST /wewnetrzne/konta/{sub}/usun` albo zdarzenie `konto_usuniete`), także gdy konto nigdy nie logowało się do Nexus One; token, który Home odrzuca (`/api/dostep/ja` 401), dostaje 401 przed sprawdzeniem powiązania konta.
 - Kopia definicji protokołu Chromium Sync i wygenerowane klasy odświeżone do Chromium 157.0.8103.78 (nowy plik `tab_context_container_access_token.proto`, nowe pola opcjonalne, `entity_suppression_key` i `context_token` oznaczone jako wycofane); `scripts/sync-proto.sh` czyta wersję z `chrome/VERSION` zatwierdzonego w drzewie (nakładka zmienia `PATCH`) i formatuje klasy Prettierem.
 - Kopia definicji protokołu Chromium Sync i wygenerowane klasy odświeżone do Chromium 156.0.8078.25 (nowe pola opcjonalne i nowy plik specyfikacji; `autofill_offer` i `web_apk` oznaczone jako wycofane przez Chromium) ([Przejście na Chromium 156.0.8078.25](../docs/adr/0073-chromium-156.md)).
 
