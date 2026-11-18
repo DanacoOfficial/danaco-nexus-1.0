@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Szyfrowanie wiadomości w klientach
 
 ## Cel
@@ -15,6 +16,7 @@ Moduły `client-core` (redaktor, czytnik, ustawienia) oraz aplikacje desktop i m
 | `README.md` | ten opis | zespół (git) | tak |
 | `types.ts` | typy wspólne: protokół, podsumowanie klucza, raport podpisu, `CryptoError` | zespół (git) | tak |
 | `pgp.ts` | OpenPGP: tworzenie i zmiana hasła klucza, szyfrowanie, podpis, odczyt (openpgp.js ładowany leniwie) | zespół (git) | tak |
+| `packet-list.ts` | `concat` listy pakietów openpgp.js zwraca `PacketList` także w Hermes (React Native bez `Symbol.species`); bez tego odczyt każdej wiadomości na telefonie kończył się błędem | zespół (git) | tak |
 | `smime.ts` | S/MIME: certyfikaty, odczyt pliku `.p12`, WebCrypto | zespół (git) | tak |
 | `vault.ts` | pieczętowanie klucza prywatnego hasłem i kluczem urządzenia z magazynu kluczy systemu (ADR-0097) | zespół (git) | tak |
 | `keyring.ts` | `KeyRing`: klucze własne i rozmówców jednej skrzynki na urządzeniu | zespół (git) | tak |

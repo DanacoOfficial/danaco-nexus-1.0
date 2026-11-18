@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { install } from 'react-native-quick-crypto';
 import {
   CryptoService,
@@ -9,20 +10,18 @@ import {
   useWebCrypto,
 } from '@nexus-mail/client-core';
 import { auth, endpoints } from './auth';
+import { allowBinaryBlobParts } from './binary-blob';
 import { kv } from './kv';
 import { deviceKeySource } from './secure-values';
 
-/**
- * End-to-end encryption on the phone (ADR-0096, ADR-0097). Hermes has no WebCrypto, so `react-native-quick-crypto`
- * provides `crypto.subtle` and `getRandomValues` for the key sealing and for S/MIME. The secret keys are kept in the
- * app storage sealed twice: by the passphrase of the person and by a key of this phone kept in Keychain / Keystore.
- */
+/** End-to-end encryption on the phone (ADR-0096, ADR-0097). */
 let installed = false;
 
-/** Gives Hermes a WebCrypto; called before anything that seals or opens a key or the local copy. */
+/** WebCrypto and byte Blobs for Hermes, before any key or the local copy is used. */
 export function installWebCrypto(): void {
   if (installed) return;
   install();
+  allowBinaryBlobParts();
   useWebCrypto(globalThis.crypto);
   installed = true;
 }
@@ -31,14 +30,14 @@ type AskPassphrase = (key: OwnKey) => Promise<string | null>;
 
 let ask: AskPassphrase | null = null;
 
-/** The prompt for a passphrase registers itself here while it is mounted. */
+/** The mounted passphrase prompt. */
 export function setPassphraseHandler(handler: AskPassphrase | null): void {
   ask = handler;
 }
 
 const services = new Map<string, CryptoService>();
 
-/** The encryption service of a mailbox; the same one for every screen. */
+/** One encryption service per mailbox. */
 export function cryptoService(account: MailAccount): CryptoService {
   const id = account.mail.accountId;
   let service = services.get(id);
