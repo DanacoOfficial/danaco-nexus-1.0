@@ -5,8 +5,8 @@
 |---|---|
 | **Produkt** | Danaco Nexus 1.0 |
 | **Klasa dokumentu** | Plan wykonawczy |
-| **Status** | Wykonany w rundach 1–3 (2026-11-15; weryfikacja i poprawki w rozdz. 16). Stany: P2, P3, P4, P6, P7, P8 — zakończone; P1 i P5 — zatrzymane z krokami pozostałymi. Kod 1.0 do zakończenia, etap następny i otwarte decyzje: `stan/P8.md`, sekcja „Runda 3 — S9” |
-| **Data** | 2026-11-15 |
+| **Status** | Wykonany w rundach 1–4 (2026-11-15 – 2026-11-18; weryfikacja i poprawki w rozdz. 16). Stany: P1–P4, P6–P8 — zakończone; P5 — zakończony w zakresie kodu, uruchomienie scenariuszy desktopu z kontem czeka na decyzję o magazynie Secret Service. Kod 1.0 ukończony (sprawdzenie zbiorcze T9); pozostałe pozycje, etap następny i otwarte decyzje: `stan/P8.md`, sekcja „Runda 4 — T9” |
+| **Data** | 2026-11-18 |
 | **Odbiorcy** | Danaco Official · agenci wykonawczy pakietów P1–P8 · agent weryfikujący |
 | **Zakres** | dokończenie kodu, architektury, konfiguracji i dokumentacji platformy oraz aplikacji Nexus, Nexus Home, Nexus Mail i Nexus One; osiem pakietów wykonywanych równolegle |
 | **Poza zakresem** | wydania i promocje, budowa przeglądarki (ninja), podpisy i publikacja aplikacji, zmiany na produkcji (rozdz. 3) |
