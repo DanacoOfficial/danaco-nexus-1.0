@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Testy end-to-end aplikacji desktopowej
 
 ## Cel
@@ -19,6 +20,7 @@ Programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail. Uruchomienie: 
 | `specs/rejestracja.e2e.ts` | rejestracja z aplikacji: „Utwórz konto Nexus” otwiera stronę rejestracji Home z powrotem do żądania logowania → rejestracja w Home → powrót na schemat aplikacji → zalogowanie na nowe konto; wymaga `NEXUS_E2E_HOME_URL` i `NEXUS_E2E_ACCOUNT_DOMAIN` (napisany, nieuruchomiony) | zespół (git) | tak |
 | `specs/mailbox.e2e.ts` | skrzynka z kopii lokalnej, lista i czytnik | zespół (git) | tak |
 | `specs/nowe-funkcje.e2e.ts` | działy ustawień (reguły, odpowiedź automatyczna, kategorie, konta zewnętrzne), skrzynka zbiorcza, przypięcie i odkładanie | zespół (git) | tak |
+| `specs/latency.e2e.ts` | zmiana z innego klienta: wiadomość zapisana przez JMAP z procesu testu (token Home z magazynu kluczy aplikacji wymieniony w `NEXUS_E2E_CONTROL_PLANE_URL`, domyślnie `http://127.0.0.1:13002`; Stalwart `NEXUS_E2E_STALWART_URL`, domyślnie `http://127.0.0.1:12080`) widoczna na otwartej liście w mniej niż 2 s; wypisuje `latency-ms` | zespół (git) | tak |
 | `specs/poczta-desktop.e2e.ts` | skróty klawiszowe i ich pomoc, tożsamości, szablony, ustawienia „Wysyłanie” i „Kalendarz”, kontakty, notatki, widoki kalendarza i zadań, zadania asystenta | zespół (git) | tak |
 
 ## Sprzątanie
