@@ -1,7 +1,7 @@
-/**
- * Tokens of the mail server for the app: the Nexus Home access token of the session is exchanged at
- * the control plane for a short token naming the sign-in mailbox (ADR-0031), kept in memory only.
- */
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+/** Mail-server tokens: the Home token exchanged at the control plane (ADR-0031), kept in memory only. */
+
+import { JmapNetworkError } from '@nexus-mail/jmap-client';
 
 export class NoMailboxError extends Error {
   constructor() {
@@ -35,6 +35,8 @@ export class MailTokens {
       const response = await this.fetchImpl(this.url, {
         method: 'POST',
         headers: { authorization: `Bearer ${homeToken}`, accept: 'application/json' },
+      }).catch((error: unknown) => {
+        throw new JmapNetworkError(error);
       });
       if (response.status === 409) throw new NoMailboxError();
       if (response.status === 401) continue;

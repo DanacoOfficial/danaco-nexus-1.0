@@ -1,3 +1,5 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+import { JmapNetworkError } from '@nexus-mail/jmap-client';
 import { describe, expect, it, vi } from 'vitest';
 import { MailTokens, NoMailboxError } from './mail-token.js';
 
@@ -69,5 +71,11 @@ describe('MailTokens', () => {
     const noLifetime = control(Response.json({ access_token: 'x' }));
     expect(await new MailTokens(URL, home, noLifetime.fetchImpl, () => NOW).token()).toBe('x');
     expect(new NoMailboxError().name).toBe('NoMailboxError');
+  });
+
+  it('reports an unreachable control plane as a network failure, so the app opens offline', async () => {
+    const fetchImpl = vi.fn(() => Promise.reject(new TypeError('Network request failed'))) as typeof fetch;
+    const tokens = new MailTokens(URL, () => Promise.resolve('home'), fetchImpl);
+    await expect(tokens.token()).rejects.toBeInstanceOf(JmapNetworkError);
   });
 });

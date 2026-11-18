@@ -1,38 +1,34 @@
-/**
- * The signed-in session of the mobile app. The app is a public OIDC client of Nexus Home
- * (`nexus-mail-mobile`, PKCE, RFC 8252 private-use redirect); tokens live in the platform keystore
- * (Keychain / Android Keystore via expo-secure-store), never in plain app storage.
- */
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+/** Signed-in session: Nexus Home OIDC tokens in the platform keystore. */
+
+import { JmapNetworkError } from '@nexus-mail/jmap-client';
 
 export interface Tokens {
   accessToken: string;
   refreshToken?: string;
-  /** Epoch milliseconds after which the access token is no longer used. */
   expiresAt: number;
 }
 
-/** The keystore the tokens are kept in (expo-secure-store in the app, a map in tests). */
+/** expo-secure-store in the app, a map in tests. */
 export interface SecureStore {
   getItemAsync: (key: string) => Promise<string | null>;
   setItemAsync: (key: string, value: string) => Promise<void>;
   deleteItemAsync: (key: string) => Promise<void>;
 }
 
-/** Exchanges a refresh token at the token endpoint (expo-auth-session in the app). */
 export type Refresh = (refreshToken: string) => Promise<Tokens>;
 
 const KEY = 'nexus-mail.tokens';
-/** A token about to expire is renewed ahead of time, so a request never starts with a stale one. */
 const MARGIN_MS = 60_000;
 
-/** Runs a renewal alone across every window and process that shares the key store (Web Locks in the desktop app). */
+/** Runs a renewal alone across windows sharing the store (Web Locks on desktop). */
 export type Exclusive = <T>(work: () => Promise<T>) => Promise<T>;
 
 const unlocked: Exclusive = (work) => work();
 
 export class Session {
   private renewing: Promise<string | null> | null = null;
-  /** The access token this session handed out last: the one a forced renewal is asked to replace. */
+  /** Last token handed out: the one a forced renewal replaces. */
   private issued: string | null = null;
 
   constructor(
@@ -46,7 +42,7 @@ export class Session {
     await this.store.setItemAsync(KEY, JSON.stringify(tokens));
   }
 
-  /** Forgets the tokens; `revoke` also ends the device's session at Nexus Home (best effort). */
+  /** `revoke` also ends the device session at Nexus Home. */
   async signOut(revoke?: (refreshToken: string) => Promise<unknown>): Promise<void> {
     const saved = await this.store.getItemAsync(KEY);
     await this.store.deleteItemAsync(KEY);
@@ -64,17 +60,13 @@ export class Session {
     return token;
   }
 
-  /**
-   * A valid access token, renewed when needed; null when the user has to sign in again. `force`
-   * renews even an unexpired token — after a 401 the server no longer accepts it (revoked, rotated key).
-   */
+  /** Null: sign in again. `force` renews an unexpired token after a 401. */
   async accessToken(force = false): Promise<string | null> {
     const saved = await this.store.getItemAsync(KEY);
     if (!saved) return null;
     const tokens = JSON.parse(saved) as Tokens;
     if (!force && this.isValid(tokens)) return this.issue(tokens.accessToken);
-    // A refresh token is used once (rotation): a second parallel refresh would present a spent token,
-    // and Home revokes the whole family. Concurrent callers share the renewal in flight.
+    // A refresh token is used once (rotation): callers share the renewal in flight.
     if (this.renewing) return this.renewing;
     const rejected = this.issued;
     this.renewing = this.exclusively(() => this.renewOnce(rejected, force)).finally(() => {
@@ -83,10 +75,7 @@ export class Session {
     return this.renewing;
   }
 
-  /**
-   * Under the lock the key store is read again: another window may have renewed the tokens meanwhile, and
-   * a token that differs from the rejected one is already the renewed one.
-   */
+  /** Under the lock: another window may have renewed the tokens meanwhile. */
   private async renewOnce(rejected: string | null, force: boolean): Promise<string | null> {
     const saved = await this.store.getItemAsync(KEY);
     if (!saved) return null;
@@ -105,14 +94,16 @@ export class Session {
       const renewed = await this.refresh(tokens.refreshToken);
       await this.save({ ...renewed, refreshToken: renewed.refreshToken ?? tokens.refreshToken });
       return this.issue(renewed.accessToken);
-    } catch {
+    } catch (error) {
+      // Offline the session stays and is renewed later.
+      if (error instanceof TypeError) throw new JmapNetworkError(error);
       await this.signOut();
       return null;
     }
   }
 }
 
-/** Token lifetime as reported by the token endpoint, turned into an absolute expiry. */
+/** Lifetime from the token endpoint as an absolute expiry. */
 export function expiresAt(issuedAt: number, expiresIn: number | undefined): number {
   return issuedAt + (expiresIn ?? 300) * 1000;
 }
