@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Testy end-to-end platformy na żywym etapie (testy-e2e/e2e_platformy.py): jedno konto testowe
-# Nexus Home loguje się do Nexusa (przeglądarka) i do Nexus One (API tokenów, Sync); Nexus Mail
-# jest pominięty do wdrożenia.
+# Nexus Home loguje się do Nexusa (przeglądarka), do Nexus One (API tokenów, Sync) i do Nexus Mail
+# (scenariusz nexus-mail na stagingu); scenariusze platformy według testy-e2e/scenariusze_platformy.py.
 #
 #   wydania/e2e.sh staging|production [--tylko scenariusze] [--oczekujace]   (dawne nazwy też działają)
 #
@@ -16,7 +16,7 @@ set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 case "${1:-}" in
   -h | --help)
-    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '3,11p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
     ;;
 esac
@@ -36,7 +36,8 @@ ZMIENNE=(
   "E2E_NODE=$E2E_NODE"
   "PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH_E2E:-/danaco-nexus/danaco-programs/web/playwright}"
 )
-for nazwa in E2E_PLIK_KONTA E2E_PLIK_STAGINGU E2E_PLAYWRIGHT_MODULY E2E_PLIK_KONTA_BEZ_ASYSTENTA E2E_PLIK_SEKRETU_WEBHOOKA E2E_OCZEKUJACE; do
+for nazwa in E2E_PLIK_KONTA E2E_PLIK_STAGINGU E2E_PLAYWRIGHT_MODULY E2E_PLIK_KONTA_BEZ_ASYSTENTA \
+  E2E_PLIK_SEKRETU_WEBHOOKA E2E_OCZEKUJACE E2E_DOMENA_KONT E2E_MAIL_REDIRECT_URI; do
   if [ -n "${!nazwa:-}" ]; then ZMIENNE+=("$nazwa=${!nazwa}"); fi
 done
 

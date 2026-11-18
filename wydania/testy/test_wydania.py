@@ -833,7 +833,8 @@ def test_e2e_przedsionka_jest_warunkiem_produkcji(proba: Proba) -> None:
 # atrapa sudo (zmienne środowiska i argumenty), więc asercje działają dla obu kont.
 ATRAPA_PYTHON_TESTOW = """\
 echo "env E2E_NODE=$E2E_NODE PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH" \
-  "E2E_PLIK_KONTA=${E2E_PLIK_KONTA:-} python-testow $*" >> "$DZIENNIK_ATRAP"
+  "E2E_PLIK_KONTA=${E2E_PLIK_KONTA:-} E2E_DOMENA_KONT=${E2E_DOMENA_KONT:-}" \
+  "E2E_MAIL_REDIRECT_URI=${E2E_MAIL_REDIRECT_URI:-} python-testow $*" >> "$DZIENNIK_ATRAP"
 """
 
 
@@ -846,7 +847,13 @@ def test_e2e_sh_uruchamia_testy_platformy_jako_root(proba: Proba) -> None:
         ["bash", str(skrypt), "przedsionek"],
         capture_output=True,
         text=True,
-        env={**proba.env, "E2E_PYTHON": "python-testow", "E2E_PLIK_KONTA": "/x/konto.env"},
+        env={
+            **proba.env,
+            "E2E_PYTHON": "python-testow",
+            "E2E_PLIK_KONTA": "/x/konto.env",
+            "E2E_DOMENA_KONT": "test.example",
+            "E2E_MAIL_REDIRECT_URI": "pl.example.mail:/oauth",
+        },
         check=False,
     )
     assert wynik.returncode == 0, wynik.stderr
@@ -854,6 +861,9 @@ def test_e2e_sh_uruchamia_testy_platformy_jako_root(proba: Proba) -> None:
     assert wywolanie.startswith("env E2E_NODE=" if os.geteuid() == 0 else "sudo -n env E2E_NODE=")
     assert "PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright" in wywolanie
     assert "E2E_PLIK_KONTA=/x/konto.env" in wywolanie
+    # Pod sudo zmienne środowiska znikają; obie trafiają do testów tylko przez listę w e2e.sh.
+    assert "E2E_DOMENA_KONT=test.example" in wywolanie
+    assert "E2E_MAIL_REDIRECT_URI=pl.example.mail:/oauth" in wywolanie
     assert f"python-testow {SKRYPTY.parent / 'testy-e2e' / 'e2e_platformy.py'} staging" in wywolanie
 
 
