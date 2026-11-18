@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy poprawek bezpieczeństwa nowych powierzchni publicznych: konta, chmura, krótkie odpowiedzi modelu.
 
 Każdy test opisuje jedno nadużycie, które przed poprawką było możliwe: wejście konta
@@ -178,6 +179,74 @@ def test_sso_nie_wpuszcza_konta_klienta_do_chmury(
     odpowiedz = client.get("/api/auth/sso")
     assert odpowiedz.status_code == 204
     assert SSO_USER_HEADER.lower() not in odpowiedz.headers
+
+
+def test_sso_zaklada_konto_chmury_przy_pierwszym_wejsciu_planu_z_synchronizacja(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Sesja konta z planem z synchronizacją wchodzi wprost na chmurę: konto Nextcloud powstaje w SSO."""
+    import home_atrapa
+
+    from nexus import chmura_konta
+    from nexus.home import rozliczenie
+
+    settings.chmura_token_file = tmp_path / "app" / "chmura-token"
+    przygotuj_baze(settings)
+    owner = zaloz_konto(settings, KLIENT_POCZTA)
+    zaloguj(client, KLIENT_POCZTA)
+    zalozone: list[tuple[uuid.UUID, int]] = []
+
+    async def zapewnij(ustawienia: Settings, konto: uuid.UUID, przestrzen_mb: int, *_: Any) -> Any:
+        zalozone.append((konto, przestrzen_mb))
+        uid = chmura_konta.uid_konta(konto)
+        chmura_konta._zapisz_haslo(ustawienia, uid, "haslo-konta")
+        return chmura_konta.KontoChmury(uid, "haslo-konta")
+
+    monkeypatch.setattr(chmura_konta, "zapewnij_konto", zapewnij)
+    bez_synchronizacji = client.get("/api/auth/sso")
+    assert bez_synchronizacji.status_code == 204 and SSO_USER_HEADER.lower() not in bez_synchronizacji.headers
+    assert zalozone == []
+
+    assert home_atrapa.biezaca is not None
+    home_atrapa.biezaca.plan(owner, "professional", "aktywna")
+    rozliczenie.wyczysc_pamiec()
+    pierwsze = client.get("/api/auth/sso", headers={"X-Forwarded-Uri": "/apps/files/"})
+    assert pierwsze.headers[SSO_USER_HEADER] == chmura_konta.uid_konta(owner)
+    assert zalozone == [(owner, 2048)]
+    # Kolejne żądania chmury (zasoby strony) idą na istniejące konto bez ponownego zakładania.
+    assert client.get("/api/auth/sso").headers[SSO_USER_HEADER] == chmura_konta.uid_konta(owner)
+    assert len(zalozone) == 1
+
+
+def test_sso_bez_konta_chmury_przy_bledzie_zakladania(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Nextcloud nie założył konta — 204 bez nagłówka (logowanie chmury), nie błąd forward_auth."""
+    import home_atrapa
+
+    from nexus import chmura_konta
+    from nexus.home import rozliczenie
+
+    settings.chmura_token_file = tmp_path / "app" / "chmura-token"
+    przygotuj_baze(settings)
+    owner = zaloz_konto(settings, KLIENT_POCZTA)
+    assert home_atrapa.biezaca is not None
+    home_atrapa.biezaca.plan(owner, "professional", "aktywna")
+    rozliczenie.wyczysc_pamiec()
+    zaloguj(client, KLIENT_POCZTA)
+
+    async def odmowa(*_: Any) -> Any:
+        raise chmura_konta.BladKontaChmury("occ: odmowa")
+
+    monkeypatch.setattr(chmura_konta, "zapewnij_konto", odmowa)
+    odpowiedz = client.get("/api/auth/sso")
+    assert odpowiedz.status_code == 204 and SSO_USER_HEADER.lower() not in odpowiedz.headers
 
 
 def test_sso_wpuszcza_wlasciciela_instalacji(

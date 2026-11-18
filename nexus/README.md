@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Danaco Nexus
 
 **Personal AI Workspace for Documents, Images and Automation**
@@ -279,7 +280,7 @@ wydanie przez kontrolę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus-cloud` | chmura osobista Nextcloud (127.0.0.1:8940) |
 | `danaco-nexus-cloud-cron.timer` | zadania w tle Nextcloud co 5 minut |
 | `danaco-nexus-kontrola.timer` | `doctor --cykliczny` dwa razy dziennie, 06:00 i 18:00 czasu polskiego |
-| `danaco-powiadom@` | e-mail o upadku każdej usługi Nexusa (`OnFailure=`, `platforma/kontrole/POWIADOMIENIA.md`) |
+| `danaco-notify@` | wpis w dzienniku i e-mail o upadku każdej usługi Nexusa (`OnFailure=`, `platforma/kontrole/POWIADOMIENIA.md`; dawny cel `danaco-powiadom@` wycofany) |
 | `danaco-nexus-valkey` | Redis (Valkey): zdarzenia zadań Nexusa, pamięć podręczna i blokady chmury |
 | `danaco-nexus-valkey-staging` | osobny Valkey stagingu — po oddzieleniu stagingu (`platforma/kontrole/STAGING-SEPARATION.md`) |
 | `danaco-nexus.target` | usługi Nexusa razem (lista kontrolna po starcie: `platforma/kontrole/ZIMNY-START.md`) |
@@ -463,7 +464,9 @@ Logowanie jednokrotne: ciasteczko sesji Nexusa obejmuje domenę `danaco-nexus.pl
 Caddy przed wejściem do chmury pyta Nexusa o sesję (`forward_auth` →
 `/api/auth/sso`) i przekazuje tożsamość do Nextcloud (aplikacja `user_saml`, tryb
 zmiennej środowiskowej). Wejście do chmury bez sesji prowadzi do logowania Nexusa
-i z powrotem. Klienci synchronizacji (komputer, telefon) logują się przez
+i z powrotem. Konto klienta z planem z synchronizacją (Professional, Ultra AI) wchodzi na własne konto
+Nextcloud `nexus-<id>`, zakładane przy pierwszym wejściu na chmurę albo na ekran chmury w aplikacji;
+konto z planem bez synchronizacji dostaje stronę logowania Nextcloud. Klienci synchronizacji (komputer, telefon) logują się przez
 przeglądarkę tym samym mechanizmem; awaryjnie `https://cloud.danaco-nexus.pl/login?direct=1`.
 
 ## Chmura osobista

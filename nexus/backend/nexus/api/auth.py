@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Logowanie kontem Nexus Home, sesje Nexusa w bazie, klucze urządzeń, ochrona CSRF.
 
 Konta istnieją wyłącznie w Nexus Home. Witryna loguje kodem autoryzacji z PKCE (``nexus.home.logowanie``),
@@ -19,15 +20,17 @@ from datetime import timedelta
 from typing import Any
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 
 from nexus import audyt
 from nexus.api import zakresy
-from nexus.chmura_konta import konto_chmury
+from nexus.chmura_konta import BladKontaChmury, KontoChmury, konto_chmury, konto_wedlug_planu
 from nexus.db import ADMIN_OWNER, Database, DeviceToken, UserSession, utcnow
 from nexus.home import konta, logowanie, sesje, wylogowanie
+from nexus.home.klient import BladHome
 from nexus.home.zasob import sprawdz_token_dostepu, token_z_naglowka
 from nexus.logging_setup import ustaw_kontekst
 
@@ -499,14 +502,28 @@ async def _sesja_ciasteczka(request: Request) -> UserSession | None:
     return record if await sesje.sprawdz(request.app.state.settings, database, record) else None
 
 
+async def _konto_chmury_sesji(request: Request, sesja: UserSession) -> KontoChmury | None:
+    """Konto Nextcloud sesji klienta; istniejące bez pytania Home, nowe według planu."""
+    settings = request.app.state.settings
+    konto = konto_chmury(settings, sesja.owner_id)
+    if konto is not None or sesja.owner_id == ADMIN_OWNER:
+        return konto
+    try:
+        return await konto_wedlug_planu(settings, request.app.state.database, sesja.owner_id)
+    except (BladKontaChmury, BladHome, httpx.HTTPError, OSError) as blad:
+        logger.warning("Logowanie jednokrotne: konto chmury %s niedostępne: %s", sesja.owner_id, blad)
+        return None
+
+
 @router.get("/sso", include_in_schema=False)
 async def sso(request: Request) -> Response:
     """Logowanie jednokrotne do chmury osobistej (wywoływane przez ``forward_auth`` Caddy).
 
-    Nagłówek ``X-Nexus-User`` niesie konto Nextcloud właściciela instalacji, więc wydaje
-    go wyłącznie sesja właściciela. Konto klienta ma taką samą
-    sesję, a ciasteczko jedzie na poddomenę chmury — dostają 204 bez nagłówka, czyli
-    własne logowanie chmury. Bez sesji strona logowania chmury przekierowuje do Nexusa.
+    Nagłówek ``X-Nexus-User`` z kontem technicznym Nextcloud wydaje wyłącznie sesja administratora
+    instalacji. Sesja konta klienta wchodzi na własne konto Nextcloud: istniejące albo zakładane przy
+    pierwszym wejściu, gdy plan obejmuje synchronizację. Plan bez synchronizacji albo błąd zakładania
+    konta — 204 bez nagłówka, czyli własne logowanie chmury. Bez sesji strona logowania chmury
+    przekierowuje do Nexusa.
     """
     settings = request.app.state.settings
     sesja = await _sesja_ciasteczka(request)
@@ -514,8 +531,7 @@ async def sso(request: Request) -> Response:
         return Response(
             status_code=status.HTTP_204_NO_CONTENT, headers={SSO_USER_HEADER: settings.chmura_user}
         )
-    # Konto klienta z własnym kontem Nextcloud (plan z synchronizacją) wchodzi na nie.
-    konto = konto_chmury(settings, sesja.owner_id) if sesja is not None else None
+    konto = await _konto_chmury_sesji(request, sesja) if sesja is not None else None
     if konto is not None:
         return Response(status_code=status.HTTP_204_NO_CONTENT, headers={SSO_USER_HEADER: konto.uid})
     original = urlsplit(request.headers.get("x-forwarded-uri", "/"))
