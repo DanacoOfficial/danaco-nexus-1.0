@@ -22,6 +22,7 @@ from fastapi import HTTPException, Request, status
 SIGNATURE_HEADER = "X-Nexus-Podpis"
 WINDOW_S = 300
 MIN_KEY_LENGTH = 32
+BAD_SIGNATURE = "Nieprawidłowy podpis usługi."
 
 
 class ServiceError(RuntimeError):
@@ -69,7 +70,7 @@ async def require_signature(request: Request) -> None:
     if not signature_valid(
         key, request.method, _request_path(request), body, request.headers.get(SIGNATURE_HEADER, "")
     ):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Nieprawidłowy podpis usługi.")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, BAD_SIGNATURE)
 
 
 class _SignRequest(httpx.Auth):
@@ -104,10 +105,16 @@ class InternalClient:
         )
 
     async def request(
-        self, method: str, path: str, *, json: Any = None, params: dict[str, Any] | None = None
+        self,
+        method: str,
+        path: str,
+        *,
+        json: Any = None,
+        params: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> httpx.Response:
         try:
-            return await self._client.request(method, path, json=json, params=params)
+            return await self._client.request(method, path, json=json, params=params, headers=headers)
         except httpx.HTTPError as error:
             raise ServiceError(f"{method} {path}: {error.__class__.__name__}") from error
 

@@ -36,7 +36,7 @@ from nexus_accounts.oidc.service import usun_konto as usun_dane_oidc
 from nexus_accounts.two_factor import services as dwuetapowe
 from nexus_home import account_events
 from nexus_home.config import Settings
-from nexus_home.db import utcnow
+from nexus_home.db import Database, utcnow
 from nexus_home.models.administracja import CzynnoscAdministratora
 from nexus_home.models.konta import (
     PortalEmailConfirmation,
@@ -335,12 +335,15 @@ async def zalogowanie_sesji(request: Request) -> tuple[PortalUser, datetime, str
     return (user, record.created_at, record.amr) if user is not None and user.active else None
 
 
-async def wymagaj_konta(request: Request) -> PortalUser:
-    """Zależność FastAPI: ważna sesja konta (i nagłówek CSRF przy zmianach stanu)."""
-    token = _token_sesji(request)
+HASLO_POCZATKOWE = (
+    "To konto ma hasło początkowe. Ustaw własne hasło w panelu konta (Bezpieczeństwo), "
+    "a potem wróć do tej czynności."
+)
+
+
+async def konto_tokenu_sesji(database: Database, token: str) -> PortalUser:
     if not token:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Zaloguj się, aby zobaczyć dane konta.")
-    database = request.app.state.database
     async with database.session() as session:
         record = await session.get(PortalSession, auth.token_hash(token))
         teraz = utcnow()
@@ -354,14 +357,16 @@ async def wymagaj_konta(request: Request) -> PortalUser:
             )
         if (teraz - record.last_seen_at) > ODSWIEZ_PO:
             record.last_seen_at = teraz
+    return user
+
+
+async def wymagaj_konta(request: Request) -> PortalUser:
+    """Zależność FastAPI: ważna sesja konta (i nagłówek CSRF przy zmianach stanu)."""
+    user = await konto_tokenu_sesji(request.app.state.database, _token_sesji(request))
     if request.method not in auth.SAFE_METHODS:
         sprawdz_naglowek(request)
     if user.haslo_do_zmiany and request.url.path not in TRASY_PRZY_ZMIANIE_HASLA:
-        raise HTTPException(
-            status.HTTP_403_FORBIDDEN,
-            "To konto ma hasło początkowe. Ustaw własne hasło w panelu konta (Bezpieczeństwo), "
-            "a potem wróć do tej czynności.",
-        )
+        raise HTTPException(status.HTTP_403_FORBIDDEN, HASLO_POCZATKOWE)
     return user
 
 

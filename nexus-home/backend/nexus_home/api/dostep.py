@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Punkty dla aplikacji: ``/api/dostep/ja`` (token konta) i ``/api/dostep/konta/…`` (klucz aplikacji).
 
 Kluczem aplikacji serwer pyta o konto znane z ``sub`` i rozlicza pracę (kredyty konta). Odpowiedzi
@@ -12,9 +13,8 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 
-from nexus_accounts.oidc.clients import APLIKACJE
-from nexus_accounts.oidc.tokens import sprawdz_token_dostepu
-from nexus_home import aplikacje, dostep
+from nexus_home import account_directory, aplikacje, dostep
+from nexus_home.account_directory import APLIKACJE
 
 router = APIRouter(prefix="/api/dostep", tags=["dostep"])
 BEZ_PAMIECI = "no-store"
@@ -51,13 +51,13 @@ def _niedostepne(blad: aplikacje.KontoNiedostepne) -> HTTPException:
 
 @router.get("/ja")
 async def dostep_tokenu(request: Request, response: Response, aplikacja: str = "") -> dict[str, Any]:
-    """Decyzja dla właściciela access tokenu; token wylogowany albo konta zablokowanego daje 401."""
+    """Decyzja dla konta access tokenu; token wylogowany albo konta zablokowanego daje 401."""
     if aplikacja not in APLIKACJE:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, f"Nieznana aplikacja. Dozwolone: {', '.join(APLIKACJE)}."
         )
-    token = await sprawdz_token_dostepu(request, None, odbiorca=None)
-    ocena = await dostep.ocen_dostep(request.app.state.database, token.owner_id, aplikacja)
+    konto = await account_directory.token_dostepu(request)
+    ocena = await dostep.ocen_dostep(request.app.state.database, konto, aplikacja)
     response.headers["Cache-Control"] = BEZ_PAMIECI
     return ocena.jako_slownik()
 

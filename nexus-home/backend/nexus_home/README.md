@@ -18,7 +18,7 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `api/` | trasy HTTP | zespół (git) | tak |
 | `models/` | tabele bazy danych | zespół (git) | tak |
 | `platnosci/` | plany, subskrypcje, faktury, kredyty i zdarzenia Stripe | zespół (git) | tak |
-| `account_directory.py` | interfejs kont dla planów i płatności: dane konta (identyfikator, adres, nazwa, dane nabywcy), wiadomość do konta, zdarzenia dla aplikacji; plany i płatności nie importują modułów kont | zespół (git) | tak |
+| `account_directory.py` | interfejs kont dla planów, płatności i tras Home: dane konta (identyfikator, adres, nazwa, dane nabywcy), sesja konta po ciasteczku (`wymagaj_konta`), token dostępu, akceptacja powierzenia, zgody zakupu, hasło z limitem prób, wiadomość do konta, zdarzenia dla aplikacji; plany, płatności, `dostep`, `aplikacje` i trasy `api/{platnosci,rodzina_firma,administracja,dostep}` nie importują modułów kont | zespół (git) | tak |
 | `account_events.py` | interfejs zdarzeń konta: obsługi rejestrowane przez płatności (usunięcie, aktywacja, rejestracja, eksport, profil, podsumowanie administratora, plany startowe, organizacja konta) | zespół (git) | tak |
 | `app_keys.py` | klucze serwerów aplikacji (`nxa_…`): rozpoznanie aplikacji po kluczu; wspólne dla programu kont i Nexus Home | zespół (git) | tak |
 | `service_auth.py` | wewnętrzne API Home ↔ program kont: podpis HMAC-SHA256 kluczem usługi (`internal_key_file`), zależność tras `/wewnetrzne/…`, klient z podpisem |

@@ -17,8 +17,9 @@ from fastapi.testclient import TestClient
 
 from nexus_accounts import home_link
 from nexus_accounts.app import create_app as create_accounts_app
-from nexus_home import account_directory, account_events, service_auth
+from nexus_home import account_directory, account_events, aplikacje, dostep, service_auth
 from nexus_home.api.app import create_app as create_home_app
+from nexus_home.api.rodzina_firma import KOD_ZLE_HASLO
 from nexus_home.config import Settings
 from nexus_home.db import Database
 
@@ -261,3 +262,75 @@ def test_niedostepny_home_wstrzymuje_usuniecie_konta(registries: None) -> None:
             await klient.close()
 
     asyncio.run(scenariusz())
+
+
+def test_trasy_home_czytaja_konta_z_programu_kont(tmp_path: Path, registries: None) -> None:
+    """Porcja 4e, część 2b: sesja z ciasteczka, token, powierzenie, zgody i hasło z programu kont.
+
+    Baza Home ma tabele kont puste, więc każdy odczyt kont z bazy Home dałby 401 albo brak konta.
+    """
+    home_app = create_home_app(_settings(tmp_path, "home"), dzienniki=False)
+
+    async def scenariusz() -> None:
+        async with (
+            _running(create_accounts_app(_settings(tmp_path, "konta"), dzienniki=False)) as konta_asgi,
+            _running(home_app) as home_asgi,
+        ):
+            async with httpx.AsyncClient(transport=konta_asgi, base_url="http://konta.test") as strona:
+                naglowki = {"X-Nexus-Request": "1"}
+                dane = {"email": EMAIL, "password": HASLO, "name": "Jan Kowalski", "zgoda": True}
+                assert (
+                    await strona.post("/api/konto/rejestracja", json=dane, headers=naglowki)
+                ).status_code == 201
+                logowanie = await strona.post(
+                    "/api/konto/logowanie", json={"email": EMAIL, "password": HASLO}, headers=naglowki
+                )
+                assert logowanie.status_code == 200, logowanie.text
+                ciasteczko = f"nexus_home={strona.cookies['nexus_home']}"
+            klient = service_auth.InternalClient("http://konta.test", KLUCZ, transport=konta_asgi)
+            account_directory.connect(klient)
+            try:
+                await _trasy_home(home_asgi, ciasteczko)
+                await _dane_konta_home(home_app.state.database)
+            finally:
+                account_directory.disconnect()
+                await klient.close()
+
+    asyncio.run(scenariusz())
+
+
+async def _trasy_home(transport: httpx.ASGITransport, ciasteczko: str) -> None:
+    async with httpx.AsyncClient(transport=transport, base_url="http://home.test") as home:
+        kredyty = "/api/konto/platnosci/kredyty"
+        assert (await home.get(kredyty)).status_code == 401
+        assert (await home.get(kredyty, headers={"Cookie": "nexus_home=obcy"})).status_code == 401
+        assert (await home.get(kredyty, headers={"Cookie": ciasteczko})).status_code == 200
+        bez_tokenu = await home.get("/api/dostep/ja?aplikacja=nexus")
+        assert bez_tokenu.status_code == 401
+        assert bez_tokenu.headers["WWW-Authenticate"].startswith("Bearer")
+        zle = {"password": "to-nie-jest-haslo-konta"}
+        bez_naglowka = await home.request(
+            "DELETE", "/api/konto/sync", json=zle, headers={"Cookie": ciasteczko}
+        )
+        assert bez_naglowka.status_code == 403
+        naglowki = {"Cookie": ciasteczko, "X-Nexus-Request": "1"}
+        kody = [
+            (await home.request("DELETE", "/api/konto/sync", json=zle, headers=naglowki)) for _ in range(9)
+        ]
+        assert kody[0].status_code == 401 and kody[0].json()["kod"] == KOD_ZLE_HASLO
+        assert kody[-1].status_code == 429
+
+
+async def _dane_konta_home(database: Database) -> None:
+    brak: Any = None
+    konto = await account_directory.konto_po_adresie(brak, EMAIL)
+    assert konto is not None and not konto.email_verified
+    znalezione, _powierzenie = await account_directory.konto_z_powierzeniem(database, konto.id)
+    assert znalezione == konto
+    assert await account_directory.konto_z_powierzeniem(database, uuid.uuid4()) == (None, None)
+    await account_directory.zapisz_zgody_zakupu(database, konto.id, 12_300)
+    ocena = await dostep.ocen_dostep(database, konto.id, "nexus")
+    assert ocena.dostep and ocena.email == EMAIL and ocena.name == "Jan Kowalski"
+    assert (await aplikacje.rozliczenie(database, konto.id))["sub"] == str(konto.id)
+    with pytest.raises(aplikacje.KontoNiedostepne):
+        await aplikacje.rozliczenie(database, uuid.uuid4())

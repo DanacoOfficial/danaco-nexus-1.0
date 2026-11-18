@@ -15,9 +15,11 @@ import asyncio
 import os
 import secrets
 import sys
+from collections.abc import Coroutine
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 from nexus_accounts import admin as administracja_kont
 from nexus_accounts import app_events as zdarzenia_aplikacji
@@ -32,7 +34,7 @@ from nexus_accounts.mail import smtp
 from nexus_accounts.oidc.clients import APLIKACJE
 from nexus_accounts.oidc.keys import RETENCJA, magazyn
 from nexus_accounts.two_factor import secret as sekret
-from nexus_home import lejek, migrations, plany_reczne, zachowanie_danych
+from nexus_home import account_directory, lejek, migrations, plany_reczne, zachowanie_danych
 from nexus_home.config import get_settings
 from nexus_home.db import Database
 from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
@@ -44,11 +46,29 @@ from nexus_home.platnosci.konfiguracja import ustawienia_platnosci
 from nexus_home.platnosci.zdarzenia import ponow_zdarzenia, stan_dziennika
 from nexus_home.przeniesienie_planow import opis_wyniku as opis_planow
 from nexus_home.przeniesienie_planow import przenies_plany
+from nexus_home.service_auth import client_from_settings
 
 ZMIENNA_ZRODLA = "NEXUS_HOME_ZRODLO_DATABASE_URL"
 #: Tyle płatności bez przydziału wypisuje kontrola; resztę podaje liczbą.
 POKAZ_PRZYPADKOW = 5
 WYSYLKA_WYLACZONA = "Wysyłka wyłączona: brak NEXUS_HOME_SYNC_URL albo pliku NEXUS_HOME_SYNC_SEKRET_PLIK."
+
+
+def _w_home[T](korutyna: Coroutine[Any, Any, T]) -> T:
+    """Polecenie planów i płatności; katalog kont przez program kont przy ``NEXUS_HOME_ACCOUNTS_URL``."""
+
+    async def przebieg() -> T:
+        settings = get_settings()
+        klient = client_from_settings(settings.accounts_url, settings.internal_key_file)
+        account_directory.connect(klient)
+        try:
+            return await korutyna
+        finally:
+            if klient is not None:
+                account_directory.disconnect()
+                await klient.close()
+
+    return asyncio.run(przebieg())
 
 
 def _klucze_oidc(dzialanie: str, zrodlo: Path | None) -> str:
@@ -602,17 +622,17 @@ def _main(argv: list[str] | None) -> int:
     elif argumenty.command == "oidc-klucze":
         print(_klucze_oidc(argumenty.dzialanie, argumenty.zrodlo))
     elif argumenty.command == "plany-platformy":
-        print(asyncio.run(_plany_platformy(argumenty.wykonaj)))
+        print(_w_home(_plany_platformy(argumenty.wykonaj)))
     elif argumenty.command == "lejek":
         try:
-            print(asyncio.run(_lejek(argumenty.okres, argumenty.liczba)))
+            print(_w_home(_lejek(argumenty.okres, argumenty.liczba)))
         except lejek.BladZestawienia as blad:
             print(str(blad), file=sys.stderr)
             return 1
     elif argumenty.command == "subskrypcje-brutto":
-        return asyncio.run(_subskrypcje_brutto(argumenty.wykonaj, argumenty.cofnij))
+        return _w_home(_subskrypcje_brutto(argumenty.wykonaj, argumenty.cofnij))
     elif argumenty.command == "platnosci":
-        opis, kod = asyncio.run(_platnosci(argumenty.dzialanie))
+        opis, kod = _w_home(_platnosci(argumenty.dzialanie))
         print(opis)
         return kod
     elif argumenty.command == "usuwanie-sync":
@@ -632,7 +652,7 @@ def _main(argv: list[str] | None) -> int:
         print(opis)
         return kod
     elif argumenty.command == "zachowanie-danych":
-        opis, kod = asyncio.run(_zachowanie_danych(argumenty.dzialanie))
+        opis, kod = _w_home(_zachowanie_danych(argumenty.dzialanie))
         print(opis)
         return kod
     elif argumenty.command == "konta-startowe":
@@ -650,7 +670,7 @@ def _main(argv: list[str] | None) -> int:
     elif argumenty.command == "konto":
         try:
             print(
-                asyncio.run(
+                _w_home(
                     _konto(
                         argumenty.dzialanie,
                         argumenty.email,
@@ -665,9 +685,7 @@ def _main(argv: list[str] | None) -> int:
             return 1
     elif argumenty.command == "marza":
         try:
-            opis, kod = asyncio.run(
-                _marza(argumenty.tygodnie, argumenty.ustaw, argumenty.usun, argumenty.wyslij)
-            )
+            opis, kod = _w_home(_marza(argumenty.tygodnie, argumenty.ustaw, argumenty.usun, argumenty.wyslij))
         except ValueError as blad:
             print(str(blad), file=sys.stderr)
             return 1
