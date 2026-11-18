@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import * as SQLite from 'expo-sqlite';
@@ -406,8 +407,9 @@ export function AccountProvider({
           onChange: () => {
             void refresh();
           },
-          onConnection: (connected) => {
-            if (connected) void refresh();
+          // A stream that breaks starts a round at once: without a connection the screens show it within seconds.
+          onConnection: () => {
+            void refresh();
           },
         });
       },
