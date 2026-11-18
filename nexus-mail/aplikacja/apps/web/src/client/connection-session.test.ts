@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 // @vitest-environment jsdom
 import { JmapNetworkError } from '@nexus-mail/jmap-client';
 import type { OutboxEntry } from '@nexus-mail/sync';
@@ -12,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   accounts: vi.fn<() => Promise<unknown[]>>(),
   mailOpen: vi.fn<(client: unknown) => Promise<unknown>>(),
   mailBuilt: [] as { accountId: string }[],
+  mailboxes: vi.fn<() => Promise<{ list: { id: string; role: string | null }[] }>>(),
   settingsOpen: vi.fn<(client: unknown) => Promise<unknown>>(),
   contactsOpen: vi.fn<(client: unknown) => Promise<unknown>>(),
   calendarOpen: vi.fn<(client: unknown) => Promise<unknown>>(),
@@ -44,6 +46,7 @@ vi.mock('@nexus-mail/jmap-client', async (original) => ({
     ) {
       mocks.mailBuilt.push(this);
     }
+    mailboxes = mocks.mailboxes;
   },
   SettingsApi: { open: mocks.settingsOpen },
   ContactsApi: { open: mocks.contactsOpen },
@@ -81,7 +84,7 @@ vi.mock('./settings-controller', () => ({
 vi.mock('./message-reader', () => ({ MessageReader: class {} }));
 vi.mock('./uploads', () => ({ UploadQueue: class {}, browserLedger: () => ({}) }));
 
-const { connect, outboxDelivery, suggestAddresses } = await import('./connection');
+const { connect, outboxDelivery, personalSender, suggestAddresses } = await import('./connection');
 
 const mailbox = (accountId: string) => ({ accountId });
 const accountList = [
@@ -97,9 +100,16 @@ beforeEach(() => {
   mocks.mailBuilt.length = 0;
   streams = [];
   stops = [];
-  for (const mock of [mocks.accounts, mocks.mailOpen, mocks.settingsOpen, mocks.contactsOpen, mocks.calendarOpen, mocks.subscribe, mocks.storeOpen, mocks.createCollaboration, mocks.outboxList, mocks.settingsLoad, mocks.store.close, mocks.controller.start, mocks.controller.setOutbox, mocks.controller.onStateChange])
+  for (const mock of [mocks.accounts, mocks.mailboxes, mocks.mailOpen, mocks.settingsOpen, mocks.contactsOpen, mocks.calendarOpen, mocks.subscribe, mocks.storeOpen, mocks.createCollaboration, mocks.outboxList, mocks.settingsLoad, mocks.store.close, mocks.controller.start, mocks.controller.setOutbox, mocks.controller.onStateChange])
     mock.mockReset();
   mocks.accounts.mockResolvedValue(accountList);
+  mocks.mailboxes.mockResolvedValue({
+    list: [
+      { id: 'in', role: 'inbox' },
+      { id: 'dr', role: 'drafts' },
+      { id: 'se', role: 'sent' },
+    ],
+  });
   mocks.mailOpen.mockResolvedValue(mailbox('acc'));
   mocks.settingsOpen.mockResolvedValue({ name: 'settings' });
   mocks.contactsOpen.mockResolvedValue({ name: 'contacts' });
@@ -137,6 +147,8 @@ describe('connecting the browser', () => {
     expect(ready.sharing).not.toBeNull();
     expect(ready.contacts).toEqual({ name: 'contacts' });
     expect(ready.calendar).toEqual({ name: 'calendar' });
+    expect(ready.sender).toBeNull();
+    expect(mocks.mailboxes).not.toHaveBeenCalled();
     expect(localStorage.getItem('nm-last-session')).toContain('"accountId":"acc"');
   });
 
@@ -148,6 +160,8 @@ describe('connecting the browser', () => {
     expect(mocks.mailOpen).not.toHaveBeenCalled();
     expect(mocks.mailBuilt.map((api) => api.accountId)).toContain('shared');
     expect(ready.sharing).toBeNull();
+    expect(ready.sender?.api.accountId).toBe('acc');
+    expect(ready.sender?.folders).toEqual({ drafts: 'dr', sent: 'se' });
     expect(mocks.settingsOpen).not.toHaveBeenCalled();
     expect(ready.contacts).toBeNull();
     expect(ready.calendar).toBeNull();
@@ -186,6 +200,27 @@ describe('connecting the browser', () => {
     mocks.mailOpen.mockRejectedValue(new Error('401'));
     rememberSession({ accountId: 'acc', accounts: accountList }, localStorage);
     await expect(connect(undefined, vi.fn(), vi.fn())).rejects.toThrow('401');
+  });
+});
+
+describe('the account that writes while a shared mailbox is shown', () => {
+  it('is the personal account with its Drafts and Sent', async () => {
+    const sender = await personalSender({} as never, accountList);
+    expect(sender?.api.accountId).toBe('acc');
+    expect(sender?.folders).toEqual({ drafts: 'dr', sent: 'se' });
+  });
+
+  it('is absent without a personal account, without Drafts or Sent, and offline', async () => {
+    expect(await personalSender({} as never, [accountList[1]!])).toBeNull();
+    mocks.mailboxes.mockResolvedValue({ list: [{ id: 'dr', role: 'drafts' }] });
+    expect(await personalSender({} as never, accountList)).toBeNull();
+    mocks.mailboxes.mockRejectedValue(new JmapNetworkError(new Error('offline')));
+    expect(await personalSender({} as never, accountList)).toBeNull();
+  });
+
+  it('passes on other failures', async () => {
+    mocks.mailboxes.mockRejectedValue(new Error('forbidden'));
+    await expect(personalSender({} as never, accountList)).rejects.toThrow('forbidden');
   });
 });
 

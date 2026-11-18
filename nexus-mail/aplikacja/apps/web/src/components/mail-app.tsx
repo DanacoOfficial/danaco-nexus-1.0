@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 'use client';
 
 import {
@@ -213,8 +214,11 @@ export function MailApp({
     });
   }, [ready, pushBrowser]);
 
-  const draftsId = controller?.mailbox('drafts')?.id;
-  const sentId = controller?.mailbox('sent')?.id;
+  // A shared mailbox is written from the personal account (`personalSender`); its own Drafts and Sent are not used.
+  const sender = ready?.sender ?? null;
+  const sendApi = sender?.api ?? ready?.api;
+  const draftsId = sender ? sender.folders.drafts : controller?.mailbox('drafts')?.id;
+  const sentId = sender ? sender.folders.sent : controller?.mailbox('sent')?.id;
   const undoSeconds = settings.undoSeconds;
   // One outbox key per compose window, unique across reloads; a draft reopened from the outbox keeps its own.
   const composeKey = useMemo(
@@ -223,35 +227,37 @@ export function MailApp({
   );
   const composer = useMemo(
     () =>
-      ready && draftsId && sentId
+      sendApi && draftsId && sentId
         ? new Composer(
-            ready.api,
+            sendApi,
             { drafts: draftsId, sent: sentId },
             {
               undoSeconds,
-              ...(compose?.edit ? { draftId: compose.edit.id } : {}),
+              ...(compose?.edit && !sender ? { draftId: compose.edit.id } : {}),
             },
           )
         : null,
     // A composer belongs to one compose window; a changed setting applies to the next one.
-    [ready, draftsId, sentId, composeKey],
+    [sendApi, sender, draftsId, sentId, composeKey],
   );
 
   const loadIdentities = useCallback(async (): Promise<Identity[]> => {
     if (!controller) return [];
     let list: Identity[];
     try {
-      list = await controller.identities();
+      list = sender ? (await sender.api.identities()).list : await controller.identities();
       rememberIdentities(list, localStorage);
     } catch (error) {
       list = recallIdentities(localStorage);
       if (!(error instanceof JmapNetworkError) || list.length === 0) throw error;
     }
-    const wanted = settings.defaultIdentityId;
+    const shown = sender ? ready.mailAccounts.find((account) => account.id === ready.api.accountId)?.name : undefined;
+    const own = shown ? list.find((identity) => identity.email.toLowerCase() === shown.toLowerCase())?.id : undefined;
+    const wanted = own ?? settings.defaultIdentityId;
     const sorted = [...list].sort((a, b) => Number(b.id === wanted) - Number(a.id === wanted));
     identityList.current = sorted;
     return sorted;
-  }, [controller, settings.defaultIdentityId]);
+  }, [controller, sender, ready, settings.defaultIdentityId]);
 
   // End-to-end encryption (ADR-0096): the keys of this browser and the step that protects a message before it is stored.
   const identityList = useRef<Identity[]>([]);
@@ -313,16 +319,16 @@ export function MailApp({
   }, [ready, state.mailboxes, settings.categories]);
 
   const flushOutbox = useCallback(async () => {
-    if (!ready || !draftsId || !sentId) return;
+    if (!ready || !sendApi || !draftsId || !sentId) return;
     const result = await ready.outbox.flush(
-      outboxDelivery(ready.api, () => ({ drafts: draftsId, sent: sentId })),
+      outboxDelivery(sendApi, () => ({ drafts: draftsId, sent: sentId })),
     );
     ready.controller.setOutbox((await ready.outbox.list()).length);
     if (result.delivered.length > 0) {
       setToast({ text: t.outboxDelivered.replace('{count}', String(result.delivered.length)) });
       await ready.controller.refresh();
     }
-  }, [ready, draftsId, sentId, t.outboxDelivered]);
+  }, [ready, sendApi, draftsId, sentId, t.outboxDelivered]);
 
   useEffect(() => {
     if (!controller) return undefined;
@@ -960,7 +966,7 @@ export function MailApp({
                             const title = invitation.event.title;
                             const time = `${proposal.start.slice(0, 10)} ${proposal.start.slice(11, 16)} (${proposal.timeZone})`;
                             await sendCounterProposal(
-                              { api: ready.api, folders: { drafts: draftsId, sent: sentId }, identity },
+                              { api: sendApi ?? ready.api, folders: { drafts: draftsId, sent: sentId }, identity },
                               invitation,
                               proposal,
                               {
@@ -1232,9 +1238,9 @@ export function MailApp({
           identities={loadIdentities}
           templates={() => ready.templates.list()}
           uploads={ready.uploads}
-          uploadBlob={(blob, fileName) => ready.api.upload(blob, fileName)}
+          uploadBlob={(blob, fileName) => (sendApi ?? ready.api).upload(blob, fileName)}
           blobUrl={(blobId, fileName, type) =>
-            `/bff/jmap/download/${encodeURIComponent(ready.api.accountId)}/${encodeURIComponent(blobId)}/${encodeURIComponent(fileName)}?accept=${encodeURIComponent(type)}`
+            `/bff/jmap/download/${encodeURIComponent((sendApi ?? ready.api).accountId)}/${encodeURIComponent(blobId)}/${encodeURIComponent(fileName)}?accept=${encodeURIComponent(type)}`
           }
           online={state.online}
           assistant={assistant}
