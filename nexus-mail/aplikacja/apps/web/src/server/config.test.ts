@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { WebConfigSchema } from './config';
@@ -19,5 +20,22 @@ describe('the host for other programs', () => {
       'mail.example.com',
     );
     expect(() => WebConfigSchema.parse({ ...env, MAIL_PUBLIC_HOST: 'x' })).toThrow();
+  });
+});
+
+describe('the request limits', () => {
+  it('are on unless switched off', () => {
+    expect(WebConfigSchema.parse(env).REQUEST_LIMITS).toBe('on');
+    expect(() => WebConfigSchema.parse({ ...env, REQUEST_LIMITS: 'no' })).toThrow();
+  });
+
+  it('can be switched off only on a loopback public address', () => {
+    expect(() => WebConfigSchema.parse({ ...env, REQUEST_LIMITS: 'off' })).toThrow(/loopback/);
+    for (const url of ['http://poczta.localhost:13080', 'http://localhost:3000', 'http://127.0.0.1:3000', 'http://[::1]:3000']) {
+      expect(WebConfigSchema.parse({ ...env, PUBLIC_URL: url, REQUEST_LIMITS: 'off' }).REQUEST_LIMITS).toBe('off');
+    }
+    expect(() =>
+      WebConfigSchema.parse({ ...env, PUBLIC_URL: 'http://localhost.example.com', REQUEST_LIMITS: 'off' }),
+    ).toThrow();
   });
 });
