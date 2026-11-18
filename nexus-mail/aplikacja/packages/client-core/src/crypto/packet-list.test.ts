@@ -1,0 +1,25 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+import { PacketList } from 'openpgp';
+import { describe, expect, it } from 'vitest';
+import { keepPacketListOnConcat } from './packet-list.js';
+
+describe('keepPacketListOnConcat', () => {
+  it('keeps the subclass on an engine without Symbol.species, as Hermes', () => {
+    class List extends Array<number> {
+      static override get [Symbol.species]() {
+        return Array;
+      }
+    }
+    expect(List.of(1).concat([2])).not.toBeInstanceOf(List);
+    keepPacketListOnConcat(List);
+    const joined = List.of(1).concat([2, 3], 4);
+    expect(joined).toBeInstanceOf(List);
+    expect([...joined]).toEqual([1, 2, 3, 4]);
+  });
+
+  it('leaves the list of openpgp.js alone where concat already keeps it', () => {
+    keepPacketListOnConcat(PacketList);
+    expect(Object.hasOwn(PacketList.prototype, 'concat')).toBe(false);
+    expect(new PacketList().concat([])).toBeInstanceOf(PacketList);
+  });
+});

@@ -1,17 +1,17 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import type * as OpenPgp from 'openpgp';
+import { keepPacketListOnConcat } from './packet-list.js';
 import { CryptoError, type KeySummary } from './types.js';
 
-/**
- * openpgp.js is loaded when a key is first used, not when the app starts: most people read mail without it, and the
- * library is large. Pages that never encrypt do not run its start-up code at all.
- */
+/** openpgp.js is large: it is loaded on the first use of a key. */
 let library: Promise<typeof OpenPgp> | null = null;
-const loadOpenPgp = (): Promise<typeof OpenPgp> => (library ??= import('openpgp'));
+const loadOpenPgp = (): Promise<typeof OpenPgp> =>
+  (library ??= import('openpgp').then((openpgp) => {
+    keepPacketListOnConcat(openpgp.PacketList);
+    return openpgp;
+  }));
 
-/**
- * OpenPGP (RFC 9580 and RFC 4880 keys, RFC 3156 messages) on openpgp.js. Keys come and go as armored text;
- * a secret key is always protected by a passphrase and unlocked only for the moment of one operation.
- */
+/** OpenPGP on openpgp.js: armored keys; a secret key stays under its passphrase, unlocked for one operation. */
 
 export interface SecretKeyInput {
   armored: string;
@@ -138,10 +138,7 @@ async function unlock(secret: SecretKeyInput): Promise<OpenPgp.PrivateKey> {
   }
 }
 
-/**
- * Encrypts bytes to the recipients' public keys (armored message). With `sign` the message is signed with the
- * given secret key as well.
- */
+/** Encrypts bytes to the recipients' public keys; with `sign` also signs with the given secret key. */
 export async function pgpEncrypt(input: {
   data: Uint8Array;
   recipients: readonly string[];
@@ -185,10 +182,7 @@ async function collect(results: readonly OpenPgp.VerifyMessageResult['signatures
   );
 }
 
-/**
- * Decrypts an armored message with the secret keys that were given (each protected by its passphrase) and checks
- * the signatures against the public keys that were given.
- */
+/** Decrypts with the given secret keys and checks the signatures against the given public keys. */
 export async function pgpDecrypt(input: {
   armored: string;
   secrets: readonly SecretKeyInput[];
@@ -346,10 +340,7 @@ export function setupPassphrase(random: (size: number) => Uint8Array = (size) =>
   return Array.from({ length: 9 }, (_, group) => digits.slice(group * 4, group * 4 + 4).join('')).join('-');
 }
 
-/**
- * The armored body of an Autocrypt Setup Message: the secret key (with its own passphrase kept) encrypted
- * symmetrically to the setup passphrase, so that another device of the person can take the key over.
- */
+/** Autocrypt Setup Message body: the secret key encrypted to the setup passphrase, for another device. */
 export async function pgpSetupMessage(secret: SecretKeyInput, setup: string): Promise<string> {
   const openpgp = await loadOpenPgp();
   const key = await openpgp.readPrivateKey({ armoredKey: secret.armored });
