@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # shellcheck shell=bash disable=SC2153,SC2034
 # Release hooks of Nexus Mail (webmail, settings, admin portal, control plane, admin API) for the shared
 # release scripts of the main repository (repozytorium/wydania, configuration wydania/nexus-mail.conf, hook
@@ -134,6 +135,7 @@ skan_obrazow_aplikacji() {
 # or a broken file stops the build, not the promotion.
 sprawdz_stos_compose() {
   local etap_en robocze nakladka nazwa
+  local -a asystent
   robocze="$(mktemp -d)"
   TYMCZASOWE+=("$robocze")
   mkdir -p "$robocze/sekrety"
@@ -148,15 +150,18 @@ sprawdz_stos_compose() {
   done >"$robocze/obrazy.env"
   for etap_en in staging production; do
     nakladka=compose.host-mail.yaml
-    [ "$etap_en" = production ] || nakladka=compose.host-staging.yaml
+    asystent=(-f infrastruktura/compose/compose.host-assistant.yaml -f infrastruktura/compose/compose.host-mail-assistant.yaml)
+    if [ "$etap_en" != production ]; then
+      nakladka=compose.host-staging.yaml
+      asystent=(-f infrastruktura/compose/compose.host-assistant.yaml)
+    fi
     sed "s#^SECRETS_DIR=.*#SECRETS_DIR=$robocze/sekrety#" "$NEXUS_MAIL_STOS/$etap_en.env" >"$robocze/$etap_en.env"
     docker compose -p "nexus-mail-$etap_en" -f infrastruktura/compose/compose.yaml \
       -f infrastruktura/compose/compose.host.yaml -f "infrastruktura/compose/$nakladka" \
       --env-file "$robocze/$etap_en.env" --env-file "$robocze/obrazy.env" config --quiet
-    # The assistant overlay joins a stage whose settings name the Nexus API (stack.sh).
+    # The assistant overlays join a stage whose settings name the Nexus API (stack.sh).
     NEXUS_API_URL=https://nexus.example docker compose -p "nexus-mail-$etap_en" -f infrastruktura/compose/compose.yaml \
-      -f infrastruktura/compose/compose.host.yaml -f "infrastruktura/compose/$nakladka" \
-      -f infrastruktura/compose/compose.host-assistant.yaml \
+      -f infrastruktura/compose/compose.host.yaml -f "infrastruktura/compose/$nakladka" "${asystent[@]}" \
       --env-file "$robocze/$etap_en.env" --env-file "$robocze/obrazy.env" config --quiet
   done
 }

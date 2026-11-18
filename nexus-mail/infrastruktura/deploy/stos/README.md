@@ -65,7 +65,7 @@ Administrator hosta (konto `danaco-official`, root) i skrypty wydań.
 Obie nakładki idą z `compose.host.yaml` (sekrety z `SECRETS_DIR`, dane w `DATA_DIR`, obrazy wersji). Porty
 na 127.0.0.1: production 8910–8917, staging 8900–8908 (`<etap>.env`); porty 8917 i 8908 należą do asystenta (`PORT_ASSISTANT`).
 
-Usługa asystenta dochodzi do etapu, gdy `<etap>.env` ma `NEXUS_API_URL` (`stack.sh` dołącza wtedy `compose.host-assistant.yaml`, a test dymny sprawdza jej `/health`):
+Usługa asystenta dochodzi do etapu, gdy `<etap>.env` ma `NEXUS_API_URL` (`stack.sh` dołącza wtedy `compose.host-assistant.yaml`, na produkcji także `compose.host-mail-assistant.yaml`: asystent w sieci hosta na `127.0.0.1:PORT_ASSISTANT` jako konto `danaco-nexus-mail`, bo webmail produkcji w sieci hosta nie rozwiązuje nazwy usługi `assistant`; test dymny sprawdza jej `/health`):
 production `https://danaco-nexus.pl`, staging `https://test.danaco-nexus.pl`. Serwer Caddy na obu etapach przekazuje `/api/conversations` i `/api/runs` z tokenem Bearer do aplikacji Nexus.
 
 ### 2.1 Trasy serwera Caddy etapu
