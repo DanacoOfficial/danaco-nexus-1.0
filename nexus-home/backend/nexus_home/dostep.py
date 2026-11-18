@@ -11,13 +11,10 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import select
-
-from nexus_accounts.oidc.clients import APLIKACJE
+from nexus_home import account_directory
+from nexus_home.account_directory import APLIKACJE, KontoKlienta
 from nexus_home.app_keys import PREFIKS_KLUCZA, aplikacja_klucza, aplikacja_zadania, skrot_klucza
 from nexus_home.db import Database
-from nexus_home.models.konta import PortalUser
-from nexus_home.models.zgody import PortalZgoda
 from nexus_home.platnosci.uprawnienia import Limity, limity_uzytkownika
 
 POWOD_KONTO_NIEZNANE = "konto_nieznane"
@@ -59,10 +56,10 @@ def usluga_z_limitow(limity: Limity) -> UslugaNexus:
     )
 
 
-async def znajdz_po_adresie(database: Database, adres: str) -> PortalUser | None:
+async def znajdz_po_adresie(database: Database, adres: str) -> KontoKlienta | None:
     """Konto o podanym adresie (małe litery) albo ``None``; dla tras usługowych."""
     async with database.session() as session:
-        return await session.scalar(select(PortalUser).where(PortalUser.email == adres))
+        return await account_directory.konto_po_adresie(session, adres)
 
 
 @dataclass(frozen=True)
@@ -109,23 +106,12 @@ class Dostep:
 
 
 async def ocen_dostep(database: Database, owner: uuid.UUID, aplikacja: str) -> Dostep:
-    """Czy konto ``owner`` ma dostęp do ``aplikacja``; dane osobowe tylko dla konta aktywnego."""
-    async with database.session() as session:
-        konto = await session.get(PortalUser, owner)
-        zgoda = (
-            await session.scalar(
-                select(PortalZgoda)
-                .where(PortalZgoda.user_id == owner, PortalZgoda.rodzaj == "powierzenie")
-                .order_by(PortalZgoda.created_at.desc())
-                .limit(1)
-            )
-            if konto is not None
-            else None
-        )
+    """Decyzja dostępu konta do ``aplikacja``; dane osobowe tylko dla konta aktywnego."""
+    konto, powierzenie = await account_directory.konto_z_powierzeniem(database, owner)
     if konto is None or not konto.active:
         powod = POWOD_KONTO_NIEZNANE if konto is None else POWOD_KONTO_NIEAKTYWNE
         return Dostep(owner, aplikacja, False, powod, False, None, None, False, [], 0, [], None, False, None)
-    # Konto jest już odczytane i aktywne; subskrypcję czytamy raz, usługa wynika z tych samych limitów.
+    # Subskrypcję czytamy raz; usługa wynika z tych samych limitów.
     obowiazujace = await limity_uzytkownika(database, str(owner))
     usluga = usluga_z_limitow(obowiazujace)
     return Dostep(
@@ -141,13 +127,7 @@ async def ocen_dostep(database: Database, owner: uuid.UUID, aplikacja: str) -> D
         krotnosc_agenta=usluga.krotnosc_agenta,
         aplikacje=aplikacje_z_dostepem(True),
         email=konto.email,
-        email_verified=bool(konto.email_confirmed_at),
+        email_verified=konto.email_verified,
         name=konto.name or konto.email,
-        powierzenie=None
-        if zgoda is None
-        else {
-            "wersja_regulaminu": zgoda.regulamin_wersja,
-            "wersja_polityki": zgoda.polityka_wersja,
-            "at": zgoda.created_at.isoformat(),
-        },
+        powierzenie=powierzenie,
     )

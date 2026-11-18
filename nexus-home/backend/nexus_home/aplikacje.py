@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Usługi Nexus Home dla serwerów aplikacji (klucz aplikacji): rozliczenie konta i kredyty.
 
 Aplikacja liczy koszt pracy własnym cennikiem, a Home prowadzi księgę: sprawdza saldo przed zleceniem,
@@ -12,8 +13,9 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
+from nexus_home import account_directory
+from nexus_home.account_directory import KontoKlienta
 from nexus_home.db import Database
-from nexus_home.models.konta import PortalUser
 from nexus_home.platnosci import kredyty, powiadomienia
 from nexus_home.platnosci.uprawnienia import limity_uzytkownika
 
@@ -25,9 +27,9 @@ class KontoNiedostepne(Exception):
         self.powod = powod
 
 
-async def _aktywne(database: Database, owner: uuid.UUID) -> PortalUser:
+async def _aktywne(database: Database, owner: uuid.UUID) -> KontoKlienta:
     async with database.session() as session:
-        konto = await session.get(PortalUser, owner)
+        konto = await account_directory.konto(session, owner)
     if konto is None:
         raise KontoNiedostepne("konto_nieznane")
     if not konto.active:
@@ -90,7 +92,7 @@ async def obciaz(
     Konto zablokowane po zakończeniu pracy nadal płaci za tę pracę — odmowa dotyczy tylko konta nieznanego.
     """
     async with database.session() as session:
-        if await session.get(PortalUser, owner) is None:
+        if await account_directory.konto(session, owner) is None:
             raise KontoNiedostepne("konto_nieznane")
     wynik = await kredyty.obciaz_raz(
         database,

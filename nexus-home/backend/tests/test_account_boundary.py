@@ -5,6 +5,8 @@ Moduły kont wołają ``nexus_home.account_events``; płatności rejestrują tam
 czytają konta przez ``nexus_home.account_directory`` (identyfikator, adres, nazwa, wiadomość), bez modeli
 i modułów kont. Formatowanie wiadomości płatności (kody szablonów, daty, kwoty) jest w czystym module
 ``nexus_home.message_format``; poczta systemowa (``nexus_accounts.mail``) należy do programu kont.
+Trasy Home (sesja konta, ``/api/dostep``, rozliczenie aplikacji) też idą przez ``account_directory``
+(porcja 4e, część 2b), by w osobnych programach nie czytać tabel kont z bazy Home.
 """
 
 from __future__ import annotations
@@ -60,6 +62,14 @@ ZAKAZANE_PLATNOSCIOM = (
     "nexus_home.models.zdarzenia_aplikacji",
     "nexus_accounts",
 )
+MODULY_HOME = (
+    "dostep.py",
+    "aplikacje.py",
+    "api/dostep.py",
+    "api/platnosci.py",
+    "api/rodzina_firma.py",
+    "api/administracja.py",
+)
 
 
 def _pliki(wpis: str) -> list[Path]:
@@ -99,6 +109,11 @@ def test_lista_do_rozciecia_tylko_maleje() -> None:
 
 @pytest.mark.parametrize("wpis", MODULY_PLATNOSCI)
 def test_platnosci_nie_importuja_modulow_kont(wpis: str) -> None:
+    assert _zakazane(wpis, ZAKAZANE_PLATNOSCIOM) == set()
+
+
+@pytest.mark.parametrize("wpis", MODULY_HOME)
+def test_trasy_home_czytaja_konta_przez_katalog_kont(wpis: str) -> None:
     assert _zakazane(wpis, ZAKAZANE_PLATNOSCIOM) == set()
 
 

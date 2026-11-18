@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Plany i płatności konta: cennik, zakup planu przez Stripe Checkout, portal rozliczeniowy,
 faktury, kupony rabatowe, kredyty i webhook Stripe.
 
@@ -15,11 +16,9 @@ from typing import Any
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
-from nexus_accounts import consents as zgody
-from nexus_accounts.accounts import wymagaj_konta
-from nexus_accounts.oidc.clients import APLIKACJE
+from nexus_home import account_directory
+from nexus_home.account_directory import APLIKACJE, KontoKlienta, wymagaj_konta, wymagaj_zgod_przy_zakupie
 from nexus_home.db import Database
-from nexus_home.models.konta import PortalUser
 from nexus_home.platnosci import kredyty
 from nexus_home.platnosci.klient import BladStripe, KlientHttpStripe, KlientStripe
 from nexus_home.platnosci.konfiguracja import (
@@ -85,7 +84,7 @@ class PowrotBody(BaseModel):
 
 
 def _klient(request: Request) -> KlientStripe:
-    """Klient Stripe: atrapa podstawiona w testach albo implementacja HTTP."""
+    """Klient Stripe: mock podstawiony w testach albo implementacja HTTP."""
     podstawiony = getattr(request.app.state, "platnosci_klient", None)
     if podstawiony is not None:
         return podstawiony
@@ -123,16 +122,15 @@ async def zakoncz_subskrypcje(request: Request, identyfikator: str) -> None:
     await _wywolaj(request, zakoncz)
 
 
-def klucz_konta(konto: PortalUser) -> str:
+def klucz_konta(konto: KontoKlienta) -> str:
     """Klucz subskrypcji: identyfikator konta — ten sam, po którym rozdzielone są kredyty."""
     return str(konto.id)
 
 
 async def _zapisz_zgody_zakupu(
-    database: Database, konto: PortalUser, kwota_brutto_gr: int | None = None
+    database: Database, konto: KontoKlienta, kwota_brutto_gr: int | None = None
 ) -> None:
-    async with database.session() as session:
-        await zgody.zapisz_zgody_zakupu(session, konto.id, kwota_brutto_gr)
+    await account_directory.zapisz_zgody_zakupu(database, konto.id, kwota_brutto_gr)
 
 
 def _wymagaj_sprzedazy(ustawienia: UstawieniaPlatnosci) -> None:
@@ -236,7 +234,7 @@ PROG_OSTRZEZENIA = kredyty.PROG_OSTRZEZENIA
 
 
 @router.get("/kredyty")
-async def kredyty_konta(request: Request, konto: PortalUser = Depends(wymagaj_konta)) -> dict[str, Any]:
+async def kredyty_konta(request: Request, konto: KontoKlienta = Depends(wymagaj_konta)) -> dict[str, Any]:
     """Stan wykorzystania dostępu — paskiem, bez liczb.
 
     Kredyt jest jednostką rozliczeniową między nami a dostawcą modelu, nie towarem dla
@@ -285,11 +283,11 @@ class DoladowanieBody(BaseModel):
 
 @router.post("/doladowanie/checkout")
 async def checkout_doladowania(
-    payload: DoladowanieBody, request: Request, konto: PortalUser = Depends(wymagaj_konta)
+    payload: DoladowanieBody, request: Request, konto: KontoKlienta = Depends(wymagaj_konta)
 ) -> dict[str, str]:
     """Rozpoczyna jednorazowe doładowanie dostępu kwotą podaną przez użytkownika."""
     _wymagaj_sprzedazy(ustawienia_platnosci())
-    zgody.wymagaj_zgod_przy_zakupie(
+    wymagaj_zgod_przy_zakupie(
         payload.zgoda_regulamin, payload.zgoda_natychmiastowe, payload.zgoda_kwota_brutto
     )
     database: Database = request.app.state.database
@@ -317,7 +315,7 @@ async def cennik() -> dict[str, Any]:
 
 
 @router.get("/plany")
-async def plany(request: Request, konto: PortalUser = Depends(wymagaj_konta)) -> dict[str, Any]:
+async def plany(request: Request, konto: KontoKlienta = Depends(wymagaj_konta)) -> dict[str, Any]:
     """Cennik wraz z bieżącą subskrypcją konta i stanem sprzedaży."""
     database: Database = request.app.state.database
     dane = _cennik_json()
@@ -328,7 +326,7 @@ async def plany(request: Request, konto: PortalUser = Depends(wymagaj_konta)) ->
 
 
 @router.get("/subskrypcja")
-async def subskrypcja(request: Request, konto: PortalUser = Depends(wymagaj_konta)) -> dict[str, Any]:
+async def subskrypcja(request: Request, konto: KontoKlienta = Depends(wymagaj_konta)) -> dict[str, Any]:
     """Aktywna subskrypcja użytkownika wraz z limitami planu i stanem sprzedaży."""
     database: Database = request.app.state.database
     uzytkownik = klucz_konta(konto)
@@ -338,14 +336,14 @@ async def subskrypcja(request: Request, konto: PortalUser = Depends(wymagaj_kont
 
 @router.post("/checkout")
 async def checkout(
-    payload: ZakupBody, request: Request, konto: PortalUser = Depends(wymagaj_konta)
+    payload: ZakupBody, request: Request, konto: KontoKlienta = Depends(wymagaj_konta)
 ) -> dict[str, str]:
     """Rozpoczyna zakup planu albo — gdy plan już jest opłacony — jego zmianę w portalu.
 
     Plan dotyczy całego konta.
     """
     _wymagaj_sprzedazy(ustawienia_platnosci())
-    zgody.wymagaj_zgod_przy_zakupie(
+    wymagaj_zgod_przy_zakupie(
         payload.zgoda_regulamin, payload.zgoda_natychmiastowe, payload.zgoda_kwota_brutto
     )
     database: Database = request.app.state.database
@@ -369,7 +367,7 @@ async def checkout(
 
 
 @router.post("/portal")
-async def portal(request: Request, konto: PortalUser = Depends(wymagaj_konta)) -> dict[str, str]:
+async def portal(request: Request, konto: KontoKlienta = Depends(wymagaj_konta)) -> dict[str, str]:
     """Adres portalu rozliczeniowego Stripe (metoda płatności, rezygnacja, faktury)."""
     _wymagaj_sprzedazy(ustawienia_platnosci())
     database: Database = request.app.state.database
@@ -381,7 +379,7 @@ async def portal(request: Request, konto: PortalUser = Depends(wymagaj_konta)) -
 
 
 @router.post("/rezygnacja")
-async def rezygnacja(request: Request, konto: PortalUser = Depends(wymagaj_konta)) -> dict[str, str]:
+async def rezygnacja(request: Request, konto: KontoKlienta = Depends(wymagaj_konta)) -> dict[str, str]:
     """Adres portalu rozliczeniowego otwartego od razu na rezygnacji z planu."""
     _wymagaj_sprzedazy(ustawienia_platnosci())
     database: Database = request.app.state.database
@@ -394,7 +392,7 @@ async def rezygnacja(request: Request, konto: PortalUser = Depends(wymagaj_konta
 
 @router.post("/kupon")
 async def kupon(
-    payload: KuponBody, request: Request, konto: PortalUser = Depends(wymagaj_konta)
+    payload: KuponBody, request: Request, konto: KontoKlienta = Depends(wymagaj_konta)
 ) -> dict[str, Any]:
     """Sprawdza kod rabatowy w Stripe przed zakupem."""
     _wymagaj_sprzedazy(ustawienia_platnosci())
@@ -412,7 +410,7 @@ async def kupon(
 
 @router.post("/powrot")
 async def powrot(
-    payload: PowrotBody, request: Request, konto: PortalUser = Depends(wymagaj_konta)
+    payload: PowrotBody, request: Request, konto: KontoKlienta = Depends(wymagaj_konta)
 ) -> dict[str, Any]:
     """Uzgadnia stan po powrocie z Checkoutu, nie czekając na webhook."""
     database: Database = request.app.state.database
@@ -428,7 +426,7 @@ async def powrot(
 
 @router.get("/faktury")
 async def faktury(
-    request: Request, odswiez: bool = False, konto: PortalUser = Depends(wymagaj_konta)
+    request: Request, odswiez: bool = False, konto: KontoKlienta = Depends(wymagaj_konta)
 ) -> list[dict[str, Any]]:
     """Faktury użytkownika; ``odswiez=1`` pobiera je najpierw ze Stripe."""
     database: Database = request.app.state.database

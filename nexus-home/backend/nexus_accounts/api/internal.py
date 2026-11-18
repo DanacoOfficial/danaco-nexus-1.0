@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
 from nexus_accounts import directory, home_link
+from nexus_accounts.oidc.tokens import sprawdz_token_dostepu
 from nexus_home.service_auth import require_signature
 
 router = APIRouter(prefix="/wewnetrzne/program-kont", dependencies=[Depends(require_signature)])
@@ -33,6 +34,20 @@ class Zdarzenie(BaseModel):
     typ: str = Field(min_length=1, max_length=100)
     tresc: dict[str, Any] = Field(default_factory=dict)
     okres: str = Field(default="", max_length=100)
+
+
+class Sesja(BaseModel):
+    token: str = Field(max_length=200)
+
+
+class ZgodyZakupu(BaseModel):
+    kwota_brutto_gr: int | None = None
+
+
+class Haslo(BaseModel):
+    haslo: str = Field(max_length=1024)
+    licznik: str = Field(min_length=1, max_length=64)
+    adres: str = Field(max_length=100)
 
 
 def _database(request: Request) -> Any:
@@ -97,6 +112,42 @@ async def send_once(request: Request, konto_id: uuid.UUID, dane: Wiadomosc) -> d
     if wynik and budzik is not None:
         budzik.set()
     return {"zakolejkowana": wynik}
+
+
+@router.post("/sesja")
+async def session_account(request: Request, dane: Sesja) -> dict[str, Any]:
+    """Konto sesji przeglądarki po tokenie z ciasteczka Home; 401 albo 403 jak trasy kont."""
+    sesja = await directory.session_account(_database(request), dane.token)
+    return {"konto": sesja.konto.to_json(), "haslo_do_zmiany": sesja.haslo_do_zmiany}
+
+
+@router.get("/token-dostepu")
+async def access_token(request: Request) -> dict[str, str]:
+    """Access token z nagłówka ``Authorization`` przekazanego przez Home (każdy odbiorca Nexusa)."""
+    token = await sprawdz_token_dostepu(request, None, odbiorca=None)
+    return {"sub": str(token.owner_id), "client_id": token.klient}
+
+
+@router.get("/konta/{konto_id}/powierzenie")
+async def entrustment(request: Request, konto_id: uuid.UUID) -> dict[str, Any]:
+    async with _database(request).session() as session:
+        konto = _account_json(await directory.account(session, konto_id))
+        return {"konto": konto, "powierzenie": await directory.entrustment(session, konto_id)}
+
+
+@router.post("/konta/{konto_id}/zgody-zakupu")
+async def purchase_consents(request: Request, konto_id: uuid.UUID, dane: ZgodyZakupu) -> dict[str, bool]:
+    await directory.record_purchase_consents(_database(request), konto_id, dane.kwota_brutto_gr)
+    return {"zapisane": True}
+
+
+@router.post("/konta/{konto_id}/haslo")
+async def check_password(request: Request, konto_id: uuid.UUID, dane: Haslo) -> dict[str, bool]:
+    prob = request.app.state.settings.login_attempts_per_15_min
+    zgodne = await directory.check_password(
+        _database(request), konto_id, dane.haslo, dane.licznik, dane.adres, prob
+    )
+    return {"zgodne": zgodne}
 
 
 @router.post("/konta/{konto_id}/zdarzenie")

@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Administracja Home: zestawienie lejka dla administratorów platformy.
 
 Trasy leżą pod ``/api/konto/administracja``, bo serwer Caddy przekazuje do Nexus Home tylko
@@ -11,10 +12,9 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
-from nexus_accounts.accounts import wymagaj_konta
 from nexus_home import lejek
+from nexus_home.account_directory import KontoKlienta, wymagaj_konta
 from nexus_home.config import Settings
-from nexus_home.models.konta import PortalUser
 
 router = APIRouter(prefix="/api/konto/administracja", tags=["administracja"])
 
@@ -22,7 +22,9 @@ PANEL_WYLACZONY = "Panel administracji jest wyłączony."
 BRAK_DOSTEPU = "To konto nie ma dostępu do administracji."
 
 
-async def wymagaj_administratora(request: Request, user: PortalUser = Depends(wymagaj_konta)) -> PortalUser:
+async def wymagaj_administratora(
+    request: Request, user: KontoKlienta = Depends(wymagaj_konta)
+) -> KontoKlienta:
     """Konto z listy administratorów; bez listy panel nie istnieje (404), z inną osobą jest 403."""
     settings: Settings = request.app.state.settings
     administratorzy = settings.adresy_administratorow
@@ -38,7 +40,7 @@ async def zestawienie_lejka(
     request: Request,
     okres: str = Query("tydzien", max_length=10),
     liczba: int | None = Query(None),
-    _administrator: PortalUser = Depends(wymagaj_administratora),
+    _administrator: KontoKlienta = Depends(wymagaj_administratora),
 ) -> dict[str, Any]:
     """Rejestracje, aktywacje, zakupy planów, rezygnacje i przejścia między planami w okresach."""
     try:

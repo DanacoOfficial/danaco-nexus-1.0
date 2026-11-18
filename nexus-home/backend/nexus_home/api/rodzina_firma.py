@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Punkty panelu konta: rodzina, organizacja i dane synchronizacji Nexus One.
 
 Panel działa na sesji konta, a Home zleca operacje Nexusowi (rodziny, organizacje) i serwerowi Sync (dane
@@ -14,11 +15,8 @@ from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from nexus_accounts import accounts as konta
-from nexus_accounts.api.account import _limit, _sprawdz_limit
-from nexus_accounts.api.auth import client_ip, grupa_adresu
-from nexus_home import rodzina_firma
-from nexus_home.models.konta import PortalUser
+from nexus_home import account_directory, rodzina_firma
+from nexus_home.account_directory import MAX_HASLO, KontoKlienta, wymagaj_konta
 
 router = APIRouter(prefix="/api/konto", tags=["rodzina-firma"])
 
@@ -64,7 +62,7 @@ class RolaCzlonka(BaseModel):
 
 
 class CzyszczenieSync(BaseModel):
-    password: str = Field(max_length=konta.MAX_HASLO)
+    password: str = Field(max_length=MAX_HASLO)
 
 
 def _blad_uslugi(blad: rodzina_firma.BladUslugi) -> JSONResponse:
@@ -92,13 +90,13 @@ def _przekaz(odpowiedz: rodzina_firma.Odpowiedz) -> Response:
     return JSONResponse(wynik, status_code=odpowiedz.status, headers=BEZ_PAMIECI)
 
 
-def _tozsamosc(user: PortalUser) -> dict[str, str]:
+def _tozsamosc(user: KontoKlienta) -> dict[str, str]:
     return {"email": user.email, "nazwa": user.name}
 
 
 async def _nexus(
     request: Request,
-    user: PortalUser,
+    user: KontoKlienta,
     metoda: str,
     sciezka: str,
     *,
@@ -125,13 +123,13 @@ async def _nexus(
 
 
 @router.get("/rodzina")
-async def rodzina(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> Response:
+async def rodzina(request: Request, user: KontoKlienta = Depends(wymagaj_konta)) -> Response:
     return await _nexus(request, user, "GET", "/rodzina", params=_tozsamosc(user))
 
 
 @router.post("/rodzina", status_code=status.HTTP_201_CREATED)
 async def zaloz_rodzine(
-    payload: NowaRodzina, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+    payload: NowaRodzina, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(
         request, user, "POST", "/rodzina", json={"rodzina": payload.nazwa, **_tozsamosc(user)}
@@ -140,21 +138,21 @@ async def zaloz_rodzine(
 
 @router.post("/rodzina/zaproszenia", status_code=status.HTTP_201_CREATED)
 async def zaproszenie_do_rodziny(
-    payload: Zaproszenie, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+    payload: Zaproszenie, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(request, user, "POST", "/rodzina/zaproszenia", json={"rola": payload.rola})
 
 
 @router.delete("/rodzina/zaproszenia")
 async def odwolaj_zaproszenia_rodziny(
-    request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+    request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(request, user, "DELETE", "/rodzina/zaproszenia")
 
 
 @router.post("/rodzina/dolacz")
 async def dolacz_do_rodziny(
-    payload: Dolaczenie, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+    payload: Dolaczenie, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(
         request, user, "POST", "/rodzina/dolacz", json={"kod": payload.kod, **_tozsamosc(user)}
@@ -166,7 +164,7 @@ async def zasady_dziecka(
     dziecko: uuid.UUID,
     payload: UstawieniaDziecka,
     request: Request,
-    user: PortalUser = Depends(konta.wymagaj_konta),
+    user: KontoKlienta = Depends(wymagaj_konta),
 ) -> Response:
     tresc = payload.model_dump()
     if "godziny_dostepu" not in payload.model_fields_set:
@@ -177,7 +175,7 @@ async def zasady_dziecka(
 
 @router.delete("/rodzina/czlonkowie/{czlonek}")
 async def usun_z_rodziny(
-    czlonek: uuid.UUID, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+    czlonek: uuid.UUID, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(request, user, "DELETE", f"/rodzina/czlonkowie/{czlonek}")
 
@@ -186,12 +184,12 @@ async def usun_z_rodziny(
 
 
 @router.get("/organizacja")
-async def organizacja(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> Response:
+async def organizacja(request: Request, user: KontoKlienta = Depends(wymagaj_konta)) -> Response:
     return await _nexus(request, user, "GET", "/organizacja", params=_tozsamosc(user))
 
 
 @router.get("/organizacja/katalog-zasad")
-async def katalog_zasad(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> Response:
+async def katalog_zasad(request: Request, user: KontoKlienta = Depends(wymagaj_konta)) -> Response:
     try:
         return _przekaz(
             await rodzina_firma.katalog_zasad(
@@ -204,7 +202,7 @@ async def katalog_zasad(request: Request, user: PortalUser = Depends(konta.wymag
 
 @router.post("/organizacja", status_code=status.HTTP_201_CREATED)
 async def zaloz_organizacje(
-    payload: NowaOrganizacja, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+    payload: NowaOrganizacja, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(
         request, user, "POST", "/organizacja", json={"organizacja": payload.nazwa, **_tozsamosc(user)}
@@ -213,33 +211,33 @@ async def zaloz_organizacje(
 
 @router.patch("/organizacja")
 async def zmien_nazwe_organizacji(
-    payload: NowaOrganizacja, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+    payload: NowaOrganizacja, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(request, user, "PATCH", "/organizacja", json={"organizacja": payload.nazwa})
 
 
 @router.delete("/organizacja")
-async def usun_organizacje(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> Response:
+async def usun_organizacje(request: Request, user: KontoKlienta = Depends(wymagaj_konta)) -> Response:
     return await _nexus(request, user, "DELETE", "/organizacja")
 
 
 @router.post("/organizacja/zaproszenia", status_code=status.HTTP_201_CREATED)
 async def zaproszenie_do_organizacji(
-    payload: Zaproszenie, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+    payload: Zaproszenie, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(request, user, "POST", "/organizacja/zaproszenia", json={"rola": payload.rola})
 
 
 @router.delete("/organizacja/zaproszenia")
 async def odwolaj_zaproszenia_organizacji(
-    request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+    request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(request, user, "DELETE", "/organizacja/zaproszenia")
 
 
 @router.post("/organizacja/dolacz")
 async def dolacz_do_organizacji(
-    payload: Dolaczenie, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+    payload: Dolaczenie, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(
         request, user, "POST", "/organizacja/dolacz", json={"kod": payload.kod, **_tozsamosc(user)}
@@ -248,7 +246,7 @@ async def dolacz_do_organizacji(
 
 @router.put("/organizacja/zasady")
 async def zasady_organizacji(
-    payload: ZasadyOrganizacji, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+    payload: ZasadyOrganizacji, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(request, user, "PUT", "/organizacja/zasady", json={"zasady": payload.zasady})
 
@@ -258,7 +256,7 @@ async def zmien_role_czlonka(
     czlonek: uuid.UUID,
     payload: RolaCzlonka,
     request: Request,
-    user: PortalUser = Depends(konta.wymagaj_konta),
+    user: KontoKlienta = Depends(wymagaj_konta),
 ) -> Response:
     return await _nexus(
         request, user, "PATCH", f"/organizacja/czlonkowie/{czlonek}", json={"rola": payload.rola}
@@ -267,7 +265,7 @@ async def zmien_role_czlonka(
 
 @router.delete("/organizacja/czlonkowie/{czlonek}")
 async def usun_z_organizacji(
-    czlonek: uuid.UUID, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+    czlonek: uuid.UUID, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(request, user, "DELETE", f"/organizacja/czlonkowie/{czlonek}")
 
@@ -276,7 +274,7 @@ async def usun_z_organizacji(
 
 
 @router.get("/sync")
-async def dane_sync(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> Response:
+async def dane_sync(request: Request, user: KontoKlienta = Depends(wymagaj_konta)) -> Response:
     """Ile elementów każdego rodzaju przechowuje Sync i które przeglądarki się synchronizują."""
     try:
         odpowiedz = await rodzina_firma.sync(
@@ -292,21 +290,15 @@ async def dane_sync(request: Request, user: PortalUser = Depends(konta.wymagaj_k
 
 @router.delete("/sync")
 async def wyczysc_sync(
-    payload: CzyszczenieSync, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
+    payload: CzyszczenieSync, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     """Czyści dane Sync konta po podaniu hasła; przeglądarki wyślą swoje dane od nowa."""
-    licznik = _limit(request, "czyszczenie-sync")
-    adres_ip = grupa_adresu(client_ip(request))
-    await _sprawdz_limit(licznik, adres_ip)
-    async with request.app.state.database.session() as session:
-        record = await session.get(PortalUser, user.id)
-        if record is None or not konta.haslo_zgodne(record, payload.password):
-            await licznik.porazka(adres_ip)
-            return JSONResponse(
-                {"detail": "Hasło jest nieprawidłowe. Wpisz je ponownie.", "kod": KOD_ZLE_HASLO},
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                headers=BEZ_PAMIECI,
-            )
+    if not await account_directory.potwierdz_haslo(request, user.id, payload.password, "czyszczenie-sync"):
+        return JSONResponse(
+            {"detail": "Hasło jest nieprawidłowe. Wpisz je ponownie.", "kod": KOD_ZLE_HASLO},
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            headers=BEZ_PAMIECI,
+        )
     try:
         await rodzina_firma.sync(
             request.app.state.settings,
@@ -316,5 +308,4 @@ async def wyczysc_sync(
         )
     except rodzina_firma.BladUslugi as blad:
         return _blad_uslugi(blad)
-    await licznik.sukces(adres_ip)
     return Response(status_code=status.HTTP_204_NO_CONTENT, headers=BEZ_PAMIECI)
