@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Sets owner, mode and ACL of the secret files of a Nexus Mail stage on the danaco-nexus host (run as root).
 #
 #   uprawnienia-sekretow.sh production|staging [--sprawdz]   (the former produkcja|przedsionek work too)
@@ -6,10 +7,12 @@
 # Docker Compose bind-mounts every secret file as it is on the host, so the container user reads it by the
 # file's own owner, mode and ACL; the directory above it does not matter. Nothing is world-readable: files are
 # root:root 0640 and each gets an ACL entry (u:<uid>:r) only for the users of the containers that read it.
-#   uid 1000  node          control-plane, admin-api, web, account-center, admin  (node:24 image)
+#   uid 1000  node          control-plane, admin-api, web, account-center, admin  (node:24 image; staging)
 #   uid 2000  stalwart      stalwart-init, stalwart                               (serwer/docker/stalwart-init)
 #   uid 999   postgres      postgres reads POSTGRES_PASSWORD_FILE after the entrypoint drops root (postgres:18)
-#   uid 100   curl_user     maintenance (curlimages/curl:8.16.0)
+#   uid 100   curl_user     maintenance (curlimages/curl:8.16.0; staging)
+#   uid 1076  danaco-nexus-mail  production: the services on the host network (the node services and maintenance)
+#                           run as this host account (`user:` in compose.host-mail.yaml, decision D32)
 #   uid 0     root          valkey reads valkey_password: its command is `sh -c`, so the image entrypoint does not
 #                           switch to the valkey user, and root needs no ACL entry
 # Directories that containers mount:
@@ -18,7 +21,7 @@
 #                           the key file created later is readable (stalwart-init creates it with mode 0640,
 #                           API_KEY_FILE_MODE in compose.host-staging.yaml)
 #   $STALWART_CREDENTIALS_DIR (production) written by deploy/poczta/zastosuj.sh as root, read by the control plane:
-#                           root:root 0750, ACL u:1000:r-x, key file 0640 with u:1000:r
+#                           root:root 0750, ACL u:1076:r-x, key file 0640 with u:1076:r
 #   tls/, dkim/             (staging) read by stalwart (uid 2000): root:root 0750 / 0640, ACL u:2000:r(-x)
 # Idempotent: it can run again after any change (stack.sh runs it before `up`). Values are never printed.
 #
@@ -75,6 +78,10 @@ node_uid=1000
 stalwart_uid=2000
 postgres_uid=999
 curl_uid=100
+if [ "$stage" = produkcja ]; then
+  node_uid=1076
+  curl_uid=1076
+fi
 
 # name → uids of the containers that read it (compose.yaml, compose.host.yaml, compose.external-accounts.yaml,
 # compose.push.yaml)
@@ -207,8 +214,10 @@ set_tree() { # dir uid
 for name in "${!readers[@]}"; do
   file="$secrets_dir/$name"
   [ -f "$file" ] || continue
+  # One entry per uid: on production the node services and maintenance share uid 1076.
   # shellcheck disable=SC2086  # the uid list is space-separated on purpose
-  set_file "$file" 0 0 ${readers[$name]}
+  read -r -a uids <<<"$(printf '%s\n' ${readers[$name]} | sort -nu | tr '\n' ' ')"
+  set_file "$file" 0 0 "${uids[@]}"
 done
 if [ -f "$secrets_dir/platform-owners.env" ]; then
   # Read as root by stack.sh (--env-file); no container reads it.

@@ -41,11 +41,19 @@ services:
   valkey:
     ports: ['127.0.0.1:${PORT_VALKEY:?}:6379']
 
+  # Outbound HTTPS of the control plane (FCM, Google and Microsoft sign-in of external accounts) goes through the
+  # egress proxy of danaco-api-gateway on the host address of the internal network (172.20.0.1:18482, HTTP CONNECT;
+  # decisions D29 and D31). The proxy admits callers by their source address in 172.20.0.0/16, which the fixed
+  # subnet below keeps stable; the ufw rule for that port is on the host. Node 24 fetch reads the proxy variables
+  # only with NODE_USE_ENV_PROXY=1; local addresses and the Nexus domains stay direct.
   control-plane:
     ports: ['127.0.0.1:${PORT_CONTROL_PLANE:?}:13002']
     environment:
       MAIL_HOST: ${MAIL_HOSTNAME:?}
       WEB_HOST: ${PUBLIC_HOST:?}
+      NODE_USE_ENV_PROXY: '1'
+      HTTPS_PROXY: http://172.20.0.1:18482
+      NO_PROXY: localhost,127.0.0.1,::1,danaco-nexus.pl,.danaco-nexus.pl,nexus.mail.pl,.nexus.mail.pl
     volumes: !override
       - ${SECRETS_DIR:?}/stalwart-credentials:/credentials:ro
   admin-api:
@@ -65,3 +73,14 @@ services:
     ports: ['127.0.0.1:${PORT_ADMIN:?}:13102']
     environment:
       PUBLIC_URL: https://${PUBLIC_HOST:?}/admin
+
+# Fixed subnet of the internal network: the egress proxy listens on its gateway address and admits only this source
+# range (egress.json `networks`, ufw rule of decision D31). The values are those Docker gave the network on 6.11.2026.
+# Compose recreates the network when this block first applies, so containers started by hand in the network
+# (nexus-mail-staging-clamd-d19) are removed before that `up`.
+networks:
+  internal:
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+          gateway: 172.20.0.1
