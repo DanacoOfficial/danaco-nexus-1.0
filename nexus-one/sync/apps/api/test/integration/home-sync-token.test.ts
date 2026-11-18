@@ -1,6 +1,8 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { generateKeyPair } from 'jose';
+import { randomBytes } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AccountsService } from '../../src/accounts/accounts.service';
@@ -18,6 +20,8 @@ import { FakeHome, HOME_APP_KEY } from '../support/home';
 import { homeSignIn, postToken } from '../support/home-session';
 
 const META = { ip: '10.0.0.1', userAgent: 'NexusOne/154' };
+const SYNC_SECRET = randomBytes(32).toString('base64url');
+const EVENTS_SECRET = randomBytes(32).toString('base64url');
 
 let home: FakeHome;
 let t: TestApp;
@@ -26,7 +30,12 @@ let withoutHome: NestFastifyApplication;
 
 beforeAll(async () => {
   home = await new FakeHome().start();
-  t = await startApp({ NEXUS_HOME_ISSUER: home.issuer, NEXUS_HOME_APP_KEY: HOME_APP_KEY });
+  t = await startApp({
+    NEXUS_HOME_ISSUER: home.issuer,
+    NEXUS_HOME_APP_KEY: HOME_APP_KEY,
+    NEXUS_ONE_SYNC_SEKRET: SYNC_SECRET,
+    ZDARZENIA_KONTA_SEKRET: EVENTS_SECRET,
+  });
   sync = await createSyncApp(t.config, undefined, t.clock);
   await sync.init();
   await sync.getHttpAdapter().getInstance().ready();
@@ -172,5 +181,49 @@ describe('Sync accepts access tokens of Nexus Home', () => {
     const after = await getUpdates(sync, issued);
     expect(after.statusCode).toBe(401);
     expect(after.json().code).toBe('session_revoked');
+  });
+});
+
+describe('Sync and the deletion of a Home account', () => {
+  const deleteRequest = (sub: string) =>
+    sync.inject({
+      method: 'POST',
+      url: `/wewnetrzne/konta/${sub}/usun`,
+      headers: { 'x-nexus-one-sekret': SYNC_SECRET },
+    });
+  const deletedEvent = (sub: string) =>
+    sync.inject({
+      method: 'POST',
+      url: '/wewnetrzne/zdarzenia-konta',
+      headers: { 'x-nexus-sekret': EVENTS_SECRET },
+      payload: {
+        id: crypto.randomUUID(),
+        zdarzenie: 'konto_usuniete',
+        sub,
+        czas: new Date().toISOString(),
+      },
+    });
+
+  it('answers 401 to the token of a linked account from the deletion on', async () => {
+    const user = await linkedUser();
+    const token = await home.syncToken(user.sub);
+    expect((await getUpdates(sync, token)).statusCode).toBe(200);
+    expect((await deleteRequest(user.sub)).statusCode).toBe(204);
+    const after = await getUpdates(sync, token);
+    expect(after.statusCode).toBe(401);
+    expect(after.json().code).toBe('token_revoked');
+  });
+
+  it('answers 401, not 403, to the token of an account that never signed in here', async () => {
+    for (const remove of [deleteRequest, deletedEvent]) {
+      const sub = crypto.randomUUID();
+      home.addAccount(sub);
+      const token = await home.syncToken(sub);
+      expect((await getUpdates(sync, token)).json().code).toBe('account_not_linked');
+      expect((await remove(sub.toUpperCase())).statusCode).toBe(204);
+      const after = await getUpdates(sync, token);
+      expect(after.statusCode).toBe(401);
+      expect(after.json().code).toBe('token_revoked');
+    }
   });
 });

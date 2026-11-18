@@ -8,14 +8,18 @@ import { SYNC_SCOPE } from '../../src/sync/sync.controller';
 
 const ISSUER = 'https://home.example';
 
-function verifier(accessOfToken: ReturnType<typeof vi.fn>, claims: Record<string, unknown> = {}) {
+function verifier(
+  accessOfToken: ReturnType<typeof vi.fn>,
+  claims: Record<string, unknown> = {},
+  linkedAccount: string | null = 'account-1',
+) {
   const home = {
     configured: true,
     issuer: ISSUER,
     verify: async () => ({ sub: 'sub-1', sid: 'sid-1', scope: 'nexus.sync', ...claims }),
     accessOfToken,
   } as unknown as HomeClient;
-  const links = { accountOf: async () => 'account-1' } as unknown as HomeLinks;
+  const links = { accountOf: async () => linkedAccount ?? undefined } as unknown as HomeLinks;
   return new HomeAwareJwtVerifier(
     {
       issuer: 'https://sync.example',
@@ -86,6 +90,23 @@ describe('plan of a Home token in Sync', () => {
     // The refusal is remembered for the token: no second request to Home.
     await expect(subject.verify(token)).rejects.toMatchObject({ status: 401 });
     expect(accessOfToken).toHaveBeenCalledTimes(1);
+  });
+
+  it('answers 401, not 403, when Home refuses the token of an account not linked here', async () => {
+    const accessOfToken = vi
+      .fn()
+      .mockResolvedValueOnce({ plan: 'free' })
+      .mockRejectedValue(new HomeRejectedError('account deleted'));
+    const first = verifier(accessOfToken, {}, null);
+    await expect(first.verify(token)).rejects.toMatchObject({
+      status: 403,
+      code: 'account_not_linked',
+    });
+    const second = verifier(accessOfToken, {}, null);
+    await expect(second.verify(token)).rejects.toMatchObject({
+      status: 401,
+      code: 'token_revoked',
+    });
   });
 
   it('does not hold a refusal of one token against a newer token of the account', async () => {

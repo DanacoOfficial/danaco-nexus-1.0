@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home
 
 | | |
@@ -51,7 +52,7 @@ natychmiast, bez karencji.
 | Obszar | Rozstrzygnięcie |
 |---|---|
 | Punkt | `POST /wewnetrzne/konta/{sub}/usun` (sekret `X-Nexus-One-Sekret`, wywołuje go kolejka usunięć Home, [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md)) usuwa konto Nexus One powiązane z `sub` |
-| Kolejność | najpierw unieważnia otwarte sesje (tokeny dostępu przestają działać od razu przez listę odrzuceń w Valkey), potem kasuje wiersz `account.accounts` |
+| Kolejność | najpierw zapisuje usunięcie w Valkey (`home-logout:sub:<sub>` z chwilą usunięcia, 16 minut: tokeny Home konta wydane do tej chwili dostają 401 `token_revoked`, także gdy konto nigdy nie logowało się do Nexus One), potem unieważnia otwarte sesje (tokeny dostępu przestają działać od razu przez listę odrzuceń w Valkey), potem kasuje wiersz `account.accounts` |
 | Zakres | wszystkie tabele wskazujące na konto mają `ON DELETE CASCADE`, więc znikają: magazyn Sync i jego elementy, wszystkie urządzenia, sesje i tokeny odświeżania, powiązanie z Home, rodziny, subskrypcje, kody autoryzacji i dziennik audytowy |
 | Ślad | usunięcie nie zapisuje nic w dzienniku audytowym, bo wpis byłby jedynym śladem konta; odpowiedź to 204, także dla nieznanego `sub` i przy powtórzeniu (idempotencja kolejki Home) |
 | Karencja | Sync jej nie ma; okres karencji, jeśli istnieje, leży po stronie Home: kolejka usunięć wysyła wywołanie w chwili, gdy Home uzna konto za usunięte (`NEXUS_HOME_SYNC_ODSTEP_S` to jedyne opóźnienie) |
