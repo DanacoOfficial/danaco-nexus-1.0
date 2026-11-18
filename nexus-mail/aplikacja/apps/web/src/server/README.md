@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Serwer aplikacji webmaila (BFF)
 
 ## Cel
@@ -27,6 +28,26 @@ Trasy `../app/**/route.ts`; programiści i agenci Nexus Mail.
 | `booking.ts`, `booking-store.ts` | strony rezerwacji: właściciel, terminy dla gościa, rezerwacja, zgoda właściciela (ADR-0061, ADR-0076) | zespół (git) | tak |
 | `test-support/` | atrapy testów: `owner-calendar.ts` (kalendarz właściciela strony rezerwacji) | zespół (git) | tak |
 | `*.test.ts` | testy jednostkowe obok kodu | zespół (git) | tak |
+
+## Zmienne środowiska (`config.ts`)
+
+Wartość sekretu można podać w pliku: zmienna `<NAZWA>_FILE` wskazuje plik z wartością (`withFileSecrets`).
+
+| Zmienna | Znaczenie | Domyślnie |
+|---|---|---|
+| `PUBLIC_URL` | publiczny adres webmaila, np. `https://poczta.danaco-nexus.pl` | wymagana |
+| `HOME_ISSUER` | wystawca tokenów Nexus Home, np. `https://danaco-nexus.pl` | wymagana |
+| `OIDC_CLIENT_ID` | identyfikator klienta OIDC webmaila | `nexus-mail-web` |
+| `CONTROL_PLANE_URL` | płaszczyzna sterowania: wymiana tokenu Home na token serwera poczty (ADR-0031) | wymagana |
+| `ACCOUNT_CENTER_URL` | Account Center — ustawienia skrzynki (adresy, aliasy, grupy); nie zakłada skrzynek (decyzja 34) | wymagana |
+| `JMAP_URL` | adres nasłuchu HTTP Stalwarta (JMAP) osiągalny z serwera | wymagana |
+| `VALKEY_URL` | Valkey sesji i liczników limitów | wymagana |
+| `SESSION_KEY` | klucz 32 bajtów (base64) szyfrujący sesje w Valkey | wymagana |
+| `SESSION_TTL_DAYS` | ważność sesji w dniach, 1–90 | `14` |
+| `ASSISTANT_URL` | adres usługi asystenta (ADR-0024); bez niej webmail nie oferuje asystenta | brak |
+| `MAIL_PUBLIC_HOST` | publiczny host serwera poczty dla programów spoza Nexusa (IMAP, SMTP, CalDAV, CardDAV) | `mail.` i domena skrzynki |
+| `BOOKING_SERVICE_TOKEN` | token usługi webmaila dla tras rezerwacji płaszczyzny sterowania (ADR-0076); bez niego strony rezerwacji nie są oferowane | brak |
+| `REQUEST_LIMITS` | `on` — limity tempa tras BFF według adresu klienta (ADR-0081, `bff:login` 20 na 5 min); `off` — bez limitów, dozwolone wyłącznie przy `PUBLIC_URL` na adresie pętli (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`); używa go stos e2e (`tests/e2e/stack.sh`), w którym wszystkie scenariusze logują się z jednego adresu | `on` |
 
 ## Sprzątanie
 

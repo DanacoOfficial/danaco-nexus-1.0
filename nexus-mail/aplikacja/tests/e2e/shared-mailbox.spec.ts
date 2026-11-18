@@ -75,4 +75,18 @@ test('opens a mailbox shared by another user', async ({ browser }) => {
   await expect(delegatePage.getByRole('option', { name: new RegExp(subject) }).first()).toBeVisible({
     timeout: 30_000,
   });
+
+  // The shared account refuses identities and submissions: the message is written from the delegate's own account.
+  const reply = `Z udostępnionej ${Date.now()}`;
+  await delegatePage.getByRole('button', { name: 'Nowa wiadomość' }).click();
+  const compose = delegatePage.getByRole('dialog');
+  await expect(compose.getByRole('combobox').first()).toContainText(delegate.email);
+  await compose.getByLabel('Do', { exact: true }).fill(delegate.email);
+  await compose.getByLabel('Temat').fill(reply);
+  await compose.getByRole('button', { name: 'Wyślij', exact: true }).click();
+  await expect(compose).toBeHidden({ timeout: 30_000 });
+  await picker.selectOption({ label: delegate.email });
+  await expect(delegatePage.getByRole('option', { name: new RegExp(reply) }).first()).toBeVisible({
+    timeout: 45_000,
+  });
 });

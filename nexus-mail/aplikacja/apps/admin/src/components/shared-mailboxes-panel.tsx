@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 'use client';
 
 import { Button, Card, Input, Select } from '@nexus-mail/design-system/web';
@@ -16,7 +17,8 @@ interface Grant {
 
 /**
  * Shared mailboxes of the organization (ADR-0030): created in a verified domain of the organization,
- * used by its users with read, or read and send, access. Deleting one keeps its address reserved.
+ * used by its users with read access, or with full access to its folders and sending (`read-send`, D28).
+ * Deleting one keeps its address reserved.
  */
 export function SharedMailboxesPanel({ client, organization, t, onError, onSaved }: SavingPanelProps) {
   const { state, reload } = useResource(

@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import {
   type AuthContext,
   controlPlaneMailTokens,
@@ -19,13 +20,11 @@ export interface Runtime {
   publicOrigin: string;
   accountCenterUrl: string;
   controlPlaneUrl: string;
-  /** Base URL of the assistant service, or null when it is not deployed. */
+  /** Null without the assistant service. */
   assistantUrl: string | null;
-  /** Public host of the mail server for other programs, or null when it follows from the mailbox address. */
   mailPublicHost?: string | null;
-  /** Consent and token of booking pages in the control plane (ADR-0076); null without a service token. */
   bookingGrants?: BookingGrants | null;
-  /** Rate limits per client address (ADR-0081); absent in tests and loopback development. */
+  /** Absent: routes are not rate limited (tests, `REQUEST_LIMITS=off`). */
   limits?: RequestLimits;
   fetch?: typeof fetch;
 }
@@ -48,8 +47,7 @@ export function runtime(): Runtime {
       key,
       publicUrl: config.PUBLIC_URL,
     },
-    // Counters live in the same Valkey as the sessions; the address of the client follows from TRUSTED_PROXY_HOPS.
-    limits: { counters: valkey, hops: trustedProxyHops() },
+    ...(config.REQUEST_LIMITS === 'on' ? { limits: { counters: valkey, hops: trustedProxyHops() } } : {}),
     mailTokens: controlPlaneMailTokens(config.CONTROL_PLANE_URL),
     controlPlaneUrl: config.CONTROL_PLANE_URL,
     jmapUrl: config.JMAP_URL,

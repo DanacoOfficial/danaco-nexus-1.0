@@ -1,3 +1,4 @@
+// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 import {
   AppPasswordsApi,
   CalendarApi,
@@ -48,6 +49,8 @@ export interface Ready {
   collaboration: Collaboration;
   appPasswords: AppPasswordsApi;
   mailAccounts: { id: string; name: string; personal: boolean }[];
+  /** Account that writes and sends while a shared mailbox is shown (`personalSender`); null: the shown account. */
+  sender: Sender | null;
   push: WebPushApi;
   stop: () => void;
   /** Sign-out: closes the replica and deletes the local copy of every account above. */
@@ -145,6 +148,34 @@ async function sessionOf(
   }
 }
 
+export interface Sender {
+  api: MailApi;
+  folders: Folders;
+}
+
+/**
+ * The personal account with its Drafts and Sent (ADR-0030, D28): the identity with the address of a shared mailbox
+ * lives in the member's own account, and the shared account refuses `Identity/get` and submissions. Null when the
+ * folders cannot be read (offline): the shown account is used.
+ */
+export async function personalSender(
+  client: JmapClient,
+  accounts: readonly { id: string; personal: boolean }[],
+): Promise<Sender | null> {
+  const own = accounts.find((account) => account.personal);
+  if (!own) return null;
+  const api = new MailApi(client, own.id);
+  try {
+    const { list } = await api.mailboxes();
+    const drafts = list.find((mailbox) => mailbox.role === 'drafts')?.id;
+    const sent = list.find((mailbox) => mailbox.role === 'sent')?.id;
+    return drafts && sent ? { api, folders: { drafts, sent } } : null;
+  } catch (error) {
+    if (error instanceof JmapNetworkError) return null;
+    throw error;
+  }
+}
+
 /** Sends or saves a message that waited in the outbox, once the server can be reached. */
 export function outboxDelivery(api: MailApi, folders: () => Folders | null) {
   return async (
@@ -200,6 +231,7 @@ export async function connect(
   const store = await IndexedDbStore.open(indexedDB, api.accountId);
   const sync = new SyncEngine(api, store);
   const personal = mailAccounts.find((account) => account.id === id)?.personal ?? true;
+  const sender = personal ? null : await personalSender(client, mailAccounts);
   const settings = new SettingsController(
     personal ? await SettingsApi.open(client).catch(() => null) : null,
     localStorage,
@@ -252,7 +284,7 @@ export async function connect(
     settings,
     api,
     reader: new MessageReader(api, sync),
-    uploads: new UploadQueue(client, api.accountId, browserLedger(localStorage)),
+    uploads: new UploadQueue(client, (sender?.api ?? api).accountId, browserLedger(localStorage)),
     outbox,
     templates: new TemplatesApi(client, api.accountId),
     sharing: personal ? new SharingApi(client, api.accountId) : null,
@@ -262,6 +294,7 @@ export async function connect(
     collaboration,
     appPasswords: new AppPasswordsApi(client, api.accountId),
     mailAccounts,
+    sender,
     push: new WebPushApi(client),
     stop,
     forget: async () => {

@@ -298,7 +298,7 @@ up() {
   start web env NODE_ENV=production PUBLIC_URL="$WEB_URL" HOME_ISSUER="$HOME_URL" \
     CONTROL_PLANE_URL="$CONTROL_PLANE_URL" ACCOUNT_CENTER_URL="$CENTER_URL" \
     JMAP_URL="$STALWART_HTTP_URL" VALKEY_URL="$VALKEY/6" SESSION_KEY="$(secret session-key)" \
-    ASSISTANT_URL="http://127.0.0.1:$PORT_ASSISTANT" \
+    ASSISTANT_URL="http://127.0.0.1:$PORT_ASSISTANT" REQUEST_LIMITS=off \
     bash -c "cd '$ROOT/apps/web' && exec npx next start -H 127.0.0.1 -p $PORT_WEB"
   start account-center env NODE_ENV=production PUBLIC_URL="$CENTER_URL" HOME_ISSUER="$HOME_URL" \
     HOME_ACCOUNT_URL="$HOME_URL/konto" CONTROL_PLANE_URL="$CONTROL_PLANE_URL" WEBMAIL_URL="$WEB_URL" \
