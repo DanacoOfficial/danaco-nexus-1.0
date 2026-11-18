@@ -632,16 +632,24 @@ def test_chmura_i_poczta_bez_pliku_sekretu_sa_bledem_bez_zadan(tmp_path: Path) -
         assert mock.zadania == []
 
 
-def test_skrzynka_konta_z_domena_kont_bez_zakladania_drugiej() -> None:
-    mock = Mock({})
-    ctx = kontekst(mock, domena_kont="nexus.mail.pl")
+def test_skrzynka_konta_z_rejestracji_w_domenie_kont() -> None:
+    ctx = kontekst(Mock({}), domena_kont="nexus.mail.pl")
     wynik = sc.Rezultat("nexus-mail")
-    adres = sc.skrzynka_konta(ctx, mock, wynik, "https://p", {}, "e2e-poczta-1@nexus.mail.pl", "1")
-    assert adres == "e2e-poczta-1@nexus.mail.pl" and mock.zadania == [] and wynik.stan == "OK"
-    tabela = {("POST", "https://p/v1/me/mailboxes"): Odp(201, tresc=b'{"address": "e2e1@nexus.mail.pl"}')}
-    bez_domeny = Mock(tabela)
-    adres = sc.skrzynka_konta(kontekst(bez_domeny), bez_domeny, wynik, "https://p", {}, "x@test.invalid", "1")
-    assert adres == "e2e1@nexus.mail.pl"
+    assert sc.skrzynka_konta(ctx, wynik, "e2e-poczta-1@nexus.mail.pl") == "e2e-poczta-1@nexus.mail.pl"
+    assert wynik.stan == "OK"
+    bez_domeny = sc.Rezultat("nexus-mail")
+    assert sc.skrzynka_konta(kontekst(Mock({})), bez_domeny, "x@test.invalid") == ""
+    assert bez_domeny.stan == "BŁĄD"
+
+
+def test_poczta_zaklada_konto_w_domenie_skrzynek_bez_samoobslugi(tmp_path: Path) -> None:
+    """Skrzynkę zakłada Home przy rejestracji (ADR-0100); POST /v1/me/mailboxes nie istnieje (ADR-0104)."""
+    mock = nowy_mock_platnosci()
+    sc.scenariusz_poczta(kontekst_platnosci(tmp_path, mock))
+    rejestracja = mock.rejestracje[0]
+    assert "email" not in rejestracja and rejestracja["nazwa"].startswith("e2e-poczta-")
+    assert not [z for z in mock.zadania if z[1].endswith("/v1/me/mailboxes")]
+    assert not mock.konto_istnieje
 
 
 def test_czekaj_na_ponawia_do_limitu_i_traktuje_blad_sieci_jako_jeszcze_nie() -> None:

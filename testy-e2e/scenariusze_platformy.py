@@ -24,7 +24,7 @@ import urllib.error
 import urllib.parse
 import uuid
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -1176,31 +1176,15 @@ def odpowiedz_metody(odpowiedzi: list[list[Any]], identyfikator: str) -> dict[st
     return {}
 
 
-def skrzynka_konta(
-    kontekst: Kontekst,
-    klient: Any,
-    wynik: Rezultat,
-    poczta: str,
-    home: Mapping[str, str],
-    email: str,
-    numer: str,
-) -> str:
-    """Adres skrzynki konta testowego: z domeną kont — adres konta, bez niej — nowa skrzynka; pusty: błąd."""
-    if kontekst.domena_kont:
-        # Konto z domeną kont ma skrzynkę od rejestracji (Home zakłada ją w Nexus Mail).
-        ok = email.endswith(f"@{DOMENA_SKRZYNEK}")
-        wynik.krok(ok, f"skrzynka konta założona przy rejestracji w domenie {DOMENA_SKRZYNEK}")
-        return email if ok else ""
-    skrzynka = klient.zadanie(
-        "POST",
-        f"{poczta}/v1/me/mailboxes",
-        json_={"localPart": f"e2e{numer}", "domain": DOMENA_SKRZYNEK, "displayName": "Test E2E"},
-        naglowki=dict(home),
-    )
-    adres = str(skrzynka.json().get("address") or "")
-    ok = skrzynka.status in (200, 201) and adres.endswith(f"@{DOMENA_SKRZYNEK}")
-    wynik.krok(ok, f"założenie skrzynki kontem testowym — HTTP {skrzynka.status}")
-    return adres if ok else ""
+def skrzynka_konta(kontekst: Kontekst, wynik: Rezultat, email: str) -> str:
+    """Adres skrzynki konta testowego (pusty: błąd).
+
+    Skrzynkę osobistą zakłada Home przy rejestracji w domenie kont; samoobsługowe zakładanie skrzynki
+    w płaszczyźnie sterowania (`POST /v1/me/mailboxes`) wycofano (ADR-0100 i ADR-0104 Nexus Mail).
+    """
+    ok = bool(kontekst.domena_kont) and email.endswith(f"@{DOMENA_SKRZYNEK}")
+    wynik.krok(ok, f"skrzynka konta założona przy rejestracji w domenie {DOMENA_SKRZYNEK}")
+    return email if ok else ""
 
 
 def scenariusz_poczta(kontekst: Kontekst) -> Rezultat:
@@ -1210,6 +1194,8 @@ def scenariusz_poczta(kontekst: Kontekst) -> Rezultat:
         wynik.stan = "POMINIĘTY"
         wynik.powod = POWOD_PRODUKCJI
         return wynik
+    # Konto testowe powstaje w domenie skrzynek, bo skrzynkę osobistą zakłada Home przy rejestracji.
+    kontekst = replace(kontekst, domena_kont=kontekst.domena_kont or DOMENA_SKRZYNEK)
     powrot = kontekst.srodowisko.get("E2E_MAIL_REDIRECT_URI") or POWROT_POCZTY
     sekret = sekret_webhooka(kontekst, wynik)
     if not sekret:
@@ -1248,7 +1234,7 @@ def scenariusz_poczta(kontekst: Kontekst) -> Rezultat:
         ):
             return wynik
         home = {"authorization": f"Bearer {tokeny['access_token']}"}
-        adres = skrzynka_konta(kontekst, klient, wynik, poczta, home, email, numer)
+        adres = skrzynka_konta(kontekst, wynik, email)
         if not adres:
             return wynik
 
@@ -1503,9 +1489,9 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
         "konto Professional (plan z synchronizacją plików, z /api/dostep): sesja aplikacji Nexus wpuszcza "
         "do chmury bez osobnego logowania, bez sesji chmura nie wpuszcza; tylko staging",
         oczekuje=(
-            "czeka na wydanie poprawki logowania jednokrotnego chmury stagingu (przebieg 18.11.2026: "
-            "plan premium w /api/dostep, sesja Nexusa 200, a test.danaco-nexus.pl/chmura/ odsyła "
-            "na /chmura/login)"
+            "czeka na wydanie Nexusa stagingu z zakładaniem konta chmury przy pierwszym wejściu (T3); "
+            "przebieg 18.11.2026 07:28 UTC, Nexus nr-27: plan professional w /api/dostep, sesja Nexusa 200, "
+            "a test.danaco-nexus.pl/chmura/ odsyła na /chmura/login"
         ),
     ),
     Scenariusz(
@@ -1514,9 +1500,9 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
         "Nexus Mail: token Home klienta nexus-mail-mobile, plan z /api/dostep, skrzynka, token poczty, JMAP "
         "(wysyłka do siebie i odbiór), asystent; tylko staging",
         oczekuje=(
-            "czeka na wydanie Nexus Home stagingu z klientami Nexus Mail (przebieg 18.11.2026, Home nr-18: "
-            "/oauth/authorize klienta nexus-mail-mobile z powrotem pl.danaco-core.nexus-mail://callback "
-            "daje 400 „nieznany identyfikator albo adres powrotu”)"
+            "czeka na wydanie Nexus Home stagingu z domeną kont nexus.mail.pl (rejestracja zakłada skrzynkę, "
+            "ADR-0100); przebieg 18.11.2026 07:28 UTC, Home nr-18: rejestracja nazwą w domenie kont 422; "
+            "klient nexus-mail-mobile (302), tokeny i plan z /api/dostep zielone od zmiany stagingu T1"
         ),
     ),
     Scenariusz(
