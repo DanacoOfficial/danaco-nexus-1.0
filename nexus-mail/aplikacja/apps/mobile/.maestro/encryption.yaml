@@ -76,5 +76,6 @@ tags: [konto]
 - extendedWaitUntil:
     visible: 'Odszyfrowano na tym urządzeniu.*'
     timeout: 60000
-- assertVisible: 'Treść widoczna tylko na urządzeniu'
+# The opened text keeps the line break that ends the part.
+- assertVisible: 'Treść widoczna tylko na urządzeniu\s*'
 - takeScreenshot: szyfrowanie-odszyfrowane
