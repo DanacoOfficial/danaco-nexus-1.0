@@ -1,7 +1,7 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
-"""Logika testów E2E platformy (e2e_platformy.py) na atrapie Home, Nexus One Account i Sync.
+"""Logika testów E2E platformy (e2e_platformy.py) na mocku Home, Nexus One Account i Sync.
 
-Atrapa to serwer HTTP na 127.0.0.1 z losowym portem: sprawdza to, co sprawdzają prawdziwe usługi
+Mock to serwer HTTP na 127.0.0.1 z losowym portem: sprawdza to, co sprawdzają prawdziwe usługi
 (hasło stagingu, ciasteczko sesji Home, PKCE, nagłówek CSRF, token Bearer) i zapisuje każde żądanie,
 żeby test widział także sprzątanie sesji. Żywe etapy testuje `wydania/e2e.sh`.
 """
@@ -38,8 +38,8 @@ def _jwt(dane: dict) -> str:
     return f"eyJhbGciOiJub25lIn0.{czesc}.podpis"
 
 
-class Atrapa:
-    """Stan atrapy: żądania, wydane kody i tokeny, zachowania do zepsucia w teście."""
+class Mock:
+    """Stan mocka: żądania, wydane kody i tokeny, zachowania do zepsucia w teście."""
 
     def __init__(self) -> None:
         self.zadania: list[tuple[str, str]] = []
@@ -50,7 +50,7 @@ class Atrapa:
         self.email_tokenu = EMAIL
 
 
-def _handler(atrapa: Atrapa) -> type[BaseHTTPRequestHandler]:
+def _handler(mock: Mock) -> type[BaseHTTPRequestHandler]:
     class Obsluga(BaseHTTPRequestHandler):
         def log_message(self, *args: object) -> None:
             return
@@ -73,14 +73,14 @@ def _handler(atrapa: Atrapa) -> type[BaseHTTPRequestHandler]:
 
         def do_GET(self) -> None:
             adres = urllib.parse.urlsplit(self.path)
-            atrapa.zadania.append(("GET", adres.path))
+            mock.zadania.append(("GET", adres.path))
             if adres.path == "/oauth/authorize":
                 if "sesja=home" not in (self.headers.get("cookie") or ""):
                     self._odpowiedz(302, naglowki={"location": "/zaloguj"})
                     return
                 p = {k: v[0] for k, v in urllib.parse.parse_qs(adres.query).items()}
                 kod = "kod-" + p["state"]
-                atrapa.kody[kod] = p["code_challenge"]
+                mock.kody[kod] = p["code_challenge"]
                 cel = p["redirect_uri"] + "?" + urllib.parse.urlencode({"code": kod, "state": p["state"]})
                 self._odpowiedz(302, naglowki={"location": cel})
             elif adres.path == "/nexus-one2/konto/oauth2/v1/userinfo":
@@ -91,7 +91,7 @@ def _handler(atrapa: Atrapa) -> type[BaseHTTPRequestHandler]:
 
         def do_POST(self) -> None:
             adres = urllib.parse.urlsplit(self.path)
-            atrapa.zadania.append(("POST", adres.path))
+            mock.zadania.append(("POST", adres.path))
             basic = "Basic " + base64.b64encode(":".join(BASIC).encode()).decode()
             if adres.path == "/api/konto/logowanie":
                 dane = json.loads(self._tresc())
@@ -107,7 +107,7 @@ def _handler(atrapa: Atrapa) -> type[BaseHTTPRequestHandler]:
                 self._odpowiedz(200 if self.headers.get("x-nexus-request") == "1" else 403, {"ok": True})
             elif adres.path == "/oauth/token":
                 f = self._formularz()
-                wyzwanie = atrapa.kody.pop(f.get("code", ""), None)
+                wyzwanie = mock.kody.pop(f.get("code", ""), None)
                 skrot = hashlib.sha256(f.get("code_verifier", "").encode()).digest()
                 if wyzwanie != base64.urlsafe_b64encode(skrot).rstrip(b"=").decode():
                     self._odpowiedz(400, {"error": "invalid_grant"})
@@ -117,17 +117,17 @@ def _handler(atrapa: Atrapa) -> type[BaseHTTPRequestHandler]:
                     {
                         "access_token": "dostep-home",
                         "refresh_token": "odswiezanie-home",
-                        "id_token": _jwt({"email": atrapa.email_tokenu}),
+                        "id_token": _jwt({"email": mock.email_tokenu}),
                     },
                 )
             elif adres.path in ("/oauth/revoke", "/nexus-one2/konto/oauth2/revoke"):
-                atrapa.uniewaznione.append(self._formularz()["token"])
+                mock.uniewaznione.append(self._formularz()["token"])
                 self._odpowiedz(200)
             elif adres.path == "/nexus-one2/konto/oauth2/v4/token":
                 f = self._formularz()
                 if f["grant_type"] == e2e.WYMIANA_TOKENU:
                     ok = f["subject_token"] == "dostep-home"
-                    self._odpowiedz(atrapa.status_wymiany, {"refresh_token": "odswiezanie-n1"} if ok else {})
+                    self._odpowiedz(mock.status_wymiany, {"refresh_token": "odswiezanie-n1"} if ok else {})
                 elif f.get("scope") == e2e.ZAKRES_SYNC:
                     self._odpowiedz(200, {"access_token": "sync"})
                 elif f.get("scope") == e2e.ZAKRES_PROFILU:
@@ -138,7 +138,7 @@ def _handler(atrapa: Atrapa) -> type[BaseHTTPRequestHandler]:
                 self._tresc()
                 token = self.headers.get("authorization")
                 if token is None:
-                    self._odpowiedz(atrapa.sync_bez_tokenu)
+                    self._odpowiedz(mock.sync_bez_tokenu)
                 else:
                     self._odpowiedz(422 if token == "Bearer sync" else 401)
             else:
@@ -148,8 +148,8 @@ def _handler(atrapa: Atrapa) -> type[BaseHTTPRequestHandler]:
 
 
 @pytest.fixture
-def atrapa() -> Iterator[tuple[Atrapa, object]]:
-    stan = Atrapa()
+def mock() -> Iterator[tuple[Mock, object]]:
+    stan = Mock()
     serwer = ThreadingHTTPServer(("127.0.0.1", 0), _handler(stan))
     watek = threading.Thread(target=serwer.serve_forever, daemon=True)
     watek.start()
@@ -164,8 +164,8 @@ def _konto(haslo: str = HASLO) -> object:
     return e2e.Konto(email=EMAIL, haslo=haslo, basic_uzytkownik=BASIC[0], basic_haslo=BASIC[1])
 
 
-def test_nexus_one_cala_droga_i_sprzatanie(atrapa: tuple[Atrapa, object]) -> None:
-    stan, etap = atrapa
+def test_nexus_one_cala_droga_i_sprzatanie(mock: tuple[Mock, object]) -> None:
+    stan, etap = mock
     wynik = e2e.sprawdz_nexus_one(etap, _konto())
     assert wynik.stan == "OK", wynik.kroki
     opisy = [opis for _, opis in wynik.kroki]
@@ -185,22 +185,22 @@ def test_nexus_one_cala_droga_i_sprzatanie(atrapa: tuple[Atrapa, object]) -> Non
     ]
 
 
-def test_nexus_one_zle_haslo_konczy_bez_dalszych_krokow(atrapa: tuple[Atrapa, object]) -> None:
-    stan, etap = atrapa
+def test_nexus_one_zle_haslo_konczy_bez_dalszych_krokow(mock: tuple[Mock, object]) -> None:
+    stan, etap = mock
     wynik = e2e.sprawdz_nexus_one(etap, _konto("zle"))
     assert wynik.stan == "BŁĄD"
     assert wynik.kroki == [(False, "logowanie w Nexus Home — HTTP 401")]
     assert stan.zadania == [("POST", "/api/konto/logowanie")]
 
 
-def test_nexus_one_bez_hasla_stagingu_nie_wchodzi(atrapa: tuple[Atrapa, object]) -> None:
-    _, etap = atrapa
+def test_nexus_one_bez_hasla_stagingu_nie_wchodzi(mock: tuple[Mock, object]) -> None:
+    _, etap = mock
     wynik = e2e.sprawdz_nexus_one(etap, e2e.Konto(email=EMAIL, haslo=HASLO))
     assert wynik.stan == "BŁĄD" and wynik.kroki[0] == (False, "logowanie w Nexus Home — HTTP 401")
 
 
-def test_nexus_one_blad_po_drodze_nadal_zamyka_sesje_home(atrapa: tuple[Atrapa, object]) -> None:
-    stan, etap = atrapa
+def test_nexus_one_blad_po_drodze_nadal_zamyka_sesje_home(mock: tuple[Mock, object]) -> None:
+    stan, etap = mock
     stan.status_wymiany = 500
     wynik = e2e.sprawdz_nexus_one(etap, _konto())
     assert wynik.stan == "BŁĄD"
@@ -210,16 +210,16 @@ def test_nexus_one_blad_po_drodze_nadal_zamyka_sesje_home(atrapa: tuple[Atrapa, 
     assert ("POST", "/nexus-one2/sync/chrome-sync/command/") not in stan.zadania
 
 
-def test_nexus_one_sync_bez_kontroli_tokenu_to_blad(atrapa: tuple[Atrapa, object]) -> None:
-    stan, etap = atrapa
+def test_nexus_one_sync_bez_kontroli_tokenu_to_blad(mock: tuple[Mock, object]) -> None:
+    stan, etap = mock
     stan.sync_bez_tokenu = 422
     wynik = e2e.sprawdz_nexus_one(etap, _konto())
     assert wynik.stan == "BŁĄD"
     assert (False, "serwer Sync: bez tokenu HTTP 422, z tokenem Sync HTTP 422") in wynik.kroki
 
 
-def test_nexus_one_token_innego_konta_to_blad(atrapa: tuple[Atrapa, object]) -> None:
-    stan, etap = atrapa
+def test_nexus_one_token_innego_konta_to_blad(mock: tuple[Mock, object]) -> None:
+    stan, etap = mock
     stan.email_tokenu = "ktos.inny@example.com"
     wynik = e2e.sprawdz_nexus_one(etap, _konto())
     assert (False, "id_token wskazuje konto testowe") in wynik.kroki and wynik.stan == "BŁĄD"
@@ -336,10 +336,10 @@ def test_main_uzycie_i_brak_danych_bez_sekretow_na_wyjsciu(
     assert "E2E_HASLO" in wyjscie.err and EMAIL not in wyjscie.out + wyjscie.err
 
 
-def test_main_pelny_przebieg_na_atrapie(
-    atrapa: tuple[Atrapa, object], tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch
+def test_main_pelny_przebieg_na_mocku(
+    mock: tuple[Mock, object], tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch
 ) -> None:
-    _, etap = atrapa
+    _, etap = mock
     monkeypatch.setitem(e2e.ETAPY, "staging", etap)
     monkeypatch.setattr(e2e.scenariusze, "SCENARIUSZE", ())
     monkeypatch.setattr(e2e, "TEST_PRZEGLADARKI", tmp_path / "przegladarka.py")

@@ -1,5 +1,5 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
-"""Scenariusze platformy (scenariusze_platformy.py) na atrapie klienta HTTP, bez sieci i przeglądarki."""
+"""Scenariusze platformy (scenariusze_platformy.py) na mocku klienta HTTP, bez sieci i przeglądarki."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ class Odp:
             return {}
 
 
-class Atrapa:
+class Mock:
     """Klient HTTP: odpowiedzi z tabeli (metoda, adres bez zapytania) → Odp; reszta 404."""
 
     def __init__(self, tabela: dict[tuple, Odp]) -> None:
@@ -48,7 +48,7 @@ class Atrapa:
         return self.tabela.get((metoda, adres), Odp(404))
 
 
-def kontekst(klient: Atrapa, nazwa: str = "staging", **dodatki: object) -> object:
+def kontekst(klient: Mock, nazwa: str = "staging", **dodatki: object) -> object:
     produkcja = nazwa == "production"
     return sc.Kontekst(
         nazwa_etapu=nazwa,
@@ -162,12 +162,12 @@ def test_oczekujace_domyslnie_nie_uruchamiaja_sie_i_maja_powod() -> None:
         sc.Scenariusz("a", ok, "opis"),
         sc.Scenariusz("b", ok, "opis", oczekuje="czeka na wydanie B"),
     )
-    wyniki = sc.uruchom(kontekst(Atrapa({})), rejestr=rejestr)
+    wyniki = sc.uruchom(kontekst(Mock({})), rejestr=rejestr)
     assert [(w.nazwa, w.stan) for w in wyniki] == [("a", "OK"), ("b", "OCZEKUJE")]
     assert wyniki[1].powod == "czeka na wydanie B" and wywolania == ["ok"]
-    sc.uruchom(kontekst(Atrapa({})), rejestr=rejestr, oczekujace=True)
+    sc.uruchom(kontekst(Mock({})), rejestr=rejestr, oczekujace=True)
     assert wywolania == ["ok", "ok", "ok"]
-    assert [w.nazwa for w in sc.uruchom(kontekst(Atrapa({})), rejestr=rejestr, wybrane=("b",))] == ["b"]
+    assert [w.nazwa for w in sc.uruchom(kontekst(Mock({})), rejestr=rejestr, wybrane=("b",))] == ["b"]
 
 
 def test_kazdy_scenariusz_zalezny_od_wydania_ma_czytelny_powod() -> None:
@@ -205,7 +205,7 @@ def tabela_zgodna() -> dict[tuple, Odp]:
 
 
 def test_tabela_domen_zgodna_przechodzi_a_odchylenie_psuje() -> None:
-    klient = Atrapa(tabela_zgodna())
+    klient = Mock(tabela_zgodna())
     wynik = sc.scenariusz_domeny(kontekst(klient))
     assert wynik.stan == "OK" and len(wynik.kroki) == len(sc.tabela_domen())
     hasla = [z for z in klient.zadania if z[2].get("authorization")]
@@ -214,14 +214,14 @@ def test_tabela_domen_zgodna_przechodzi_a_odchylenie_psuje() -> None:
     tabela = tabela_zgodna()
     tabela[("GET", "https://one.danaco-nexus.pl/")] = Odp(302, {"Location": "https://inny.example/"})
     tabela[("GET", "https://app.danaco-nexus.pl/portal/blog")] = Odp(200)
-    wynik = sc.scenariusz_domeny(kontekst(Atrapa(tabela)))
+    wynik = sc.scenariusz_domeny(kontekst(Mock(tabela)))
     zle = [opis for ok, opis in wynik.kroki if not ok]
     assert wynik.stan == "BŁĄD" and any("one.danaco-nexus.pl" in o for o in zle)
     assert any("app.danaco-nexus.pl" in o and "noindex" in o for o in zle)
 
 
 def test_tabela_domen_na_produkcji_bez_hasla_pomija_wiersze_z_haslem() -> None:
-    wynik = sc.scenariusz_domeny(kontekst(Atrapa(tabela_zgodna()), "production"))
+    wynik = sc.scenariusz_domeny(kontekst(Mock(tabela_zgodna()), "production"))
     pominiete = [w for w in sc.tabela_domen() if w.haslo_stagingu]
     assert wynik.stan == "OK" and len(wynik.kroki) == len(sc.tabela_domen()) - len(pominiete)
 
@@ -235,9 +235,9 @@ def test_wyprobuj_zamkniete() -> None:
         ("GET", f"{app}/api/auth/me"): Odp(401),
         ("GET", f"{nexus}/wyprobuj"): Odp(404),
     }
-    assert sc.scenariusz_wyprobuj(kontekst(Atrapa(dobra))).stan == "OK"
+    assert sc.scenariusz_wyprobuj(kontekst(Mock(dobra))).stan == "OK"
     otwarta = {**dobra, ("GET", f"{app}/wyprobuj"): Odp(200, {"Set-Cookie": "nexus_session=abc"})}
-    wynik = sc.scenariusz_wyprobuj(kontekst(Atrapa(otwarta)))
+    wynik = sc.scenariusz_wyprobuj(kontekst(Mock(otwarta)))
     zle = [opis for ok, opis in wynik.kroki if not ok]
     assert wynik.stan == "BŁĄD" and any("/wyprobuj — HTTP 200" in o for o in zle)
     assert any("nie ustawia sesji" in o for o in zle)
@@ -253,9 +253,9 @@ def test_wyprobuj_witryna_moze_przekierowac_na_aplikacje() -> None:
         ("GET", f"{app}/api/auth/me"): Odp(401),
         ("GET", f"{nexus}/wyprobuj"): Odp(301, {"Location": f"{app}/wyprobuj"}),
     }
-    assert sc.scenariusz_wyprobuj(kontekst(Atrapa(tabela))).stan == "OK"
+    assert sc.scenariusz_wyprobuj(kontekst(Mock(tabela))).stan == "OK"
     tabela[("GET", f"{nexus}/wyprobuj")] = Odp(302, {"Location": f"{nexus}/wyprobuj/demo"})
-    assert sc.scenariusz_wyprobuj(kontekst(Atrapa(tabela))).stan == "BŁĄD"
+    assert sc.scenariusz_wyprobuj(kontekst(Mock(tabela))).stan == "BŁĄD"
 
 
 def test_konto_bez_asystenta_dostaje_402_z_odeslaniem_do_planow() -> None:
@@ -281,15 +281,15 @@ def test_konto_bez_asystenta_dostaje_402_z_odeslaniem_do_planow() -> None:
     import uuid
 
     tabela[("GET", f"{app}/api/runs/{uuid.UUID(int=0)}")] = Odp(402)
-    klient = Atrapa(tabela)
+    klient = Mock(tabela)
     wynik = sc.scenariusz_bez_asystenta(kontekst(klient, konto_bez_asystenta=("a@example.com", "x")))
     assert wynik.stan == "OK", [k for k in wynik.kroki if not k[0]]
     assert klient.zadania[-1][:2] == ("POST", f"{home}/api/konto/wylogowanie")
 
     tabela[("GET", f"{app}/api/conversations")] = Odp(200)
-    wynik = sc.scenariusz_bez_asystenta(kontekst(Atrapa(tabela), konto_bez_asystenta=("a@example.com", "x")))
+    wynik = sc.scenariusz_bez_asystenta(kontekst(Mock(tabela), konto_bez_asystenta=("a@example.com", "x")))
     assert wynik.stan == "BŁĄD"
-    wynik = sc.scenariusz_bez_asystenta(kontekst(Atrapa(tabela)))
+    wynik = sc.scenariusz_bez_asystenta(kontekst(Mock(tabela)))
     assert wynik.stan == "BŁĄD" and "brak konta testowego" in wynik.kroki[0][1]
 
 
@@ -330,12 +330,12 @@ def test_linki_prawne_z_odsylaczy_strony() -> None:
         for sciezka in ("/regulamin", "/prywatnosc")
     }
     wynik = sc.Rezultat("linki-prawne")
-    sc.sprawdz_linki_prawne(kontekst(Atrapa(tabela)), wynik, "strona Nexusa", strona, 2)
+    sc.sprawdz_linki_prawne(kontekst(Mock(tabela)), wynik, "strona Nexusa", strona, 2)
     assert wynik.stan == "OK", [k for k in wynik.kroki if not k[0]]
 
     strona["linki"].append({"tekst": "Regulamin", "href": "https://nexus.danaco-nexus.pl/portal/regulamin"})
     wynik = sc.Rezultat("linki-prawne")
-    sc.sprawdz_linki_prawne(kontekst(Atrapa(tabela)), wynik, "strona Nexusa", strona, 2)
+    sc.sprawdz_linki_prawne(kontekst(Mock(tabela)), wynik, "strona Nexusa", strona, 2)
     assert wynik.stan == "BŁĄD"
 
 
@@ -364,7 +364,7 @@ def test_raport_liczy_oczekujace_osobno() -> None:
 SEKRET_TESTOWY = "whsec_" + "t" * 40
 
 
-class AtrapaPlatnosci:
+class MockPlatnosci:
     """Home stagingu i Nexus w pamięci: webhook z weryfikacją podpisu, plan, tokeny, usuwanie konta."""
 
     def __init__(
@@ -477,28 +477,28 @@ class AtrapaPlatnosci:
         return Odp(404)
 
 
-def kontekst_platnosci(tmp_path: Path, atrapa: AtrapaPlatnosci, nazwa: str = "staging") -> object:
+def kontekst_platnosci(tmp_path: Path, mock: MockPlatnosci, nazwa: str = "staging") -> object:
     plik = tmp_path / "stripe-webhook-sekret"
     plik.write_text(SEKRET_TESTOWY + "\n", encoding="utf-8")
-    return kontekst(atrapa, nazwa, plik_sekretu_webhooka=str(plik))
+    return kontekst(mock, nazwa, plik_sekretu_webhooka=str(plik))
 
 
-def nowa_atrapa_platnosci(**opcje: object) -> AtrapaPlatnosci:
-    return AtrapaPlatnosci("https://test.danaco-nexus.pl", "https://test-app.danaco-nexus.pl", **opcje)
+def nowy_mock_platnosci(**opcje: object) -> MockPlatnosci:
+    return MockPlatnosci("https://test.danaco-nexus.pl", "https://test-app.danaco-nexus.pl", **opcje)
 
 
 def test_platnosc_nadaje_plan_premium_i_sprzata_konto(tmp_path: Path) -> None:
-    atrapa = nowa_atrapa_platnosci()
-    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, atrapa))
+    mock = nowy_mock_platnosci()
+    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, mock))
     assert wynik.stan == "OK", [k for k in wynik.kroki if not k[0]]
-    assert [z["type"] for z in atrapa.zdarzenia] == [
+    assert [z["type"] for z in mock.zdarzenia] == [
         "customer.subscription.created",
         "customer.subscription.deleted",
     ]
-    cena = atrapa.zdarzenia[0]["data"]["object"]["items"]["data"][0]["price"]["lookup_key"]
+    cena = mock.zdarzenia[0]["data"]["object"]["items"]["data"][0]["price"]["lookup_key"]
     assert cena == "nexus_premium_month"
-    assert atrapa.plan == "free" and not atrapa.konto_istnieje
-    kolejnosc = [z for z in atrapa.zadania if z[0] == "DELETE" or z[1].endswith("/webhook")]
+    assert mock.plan == "free" and not mock.konto_istnieje
+    kolejnosc = [z for z in mock.zadania if z[0] == "DELETE" or z[1].endswith("/webhook")]
     assert kolejnosc[-1][0] == "DELETE"
     opisy = " ".join(opis for _, opis in wynik.kroki)
     assert "SEKRET" not in opisy and SEKRET_TESTOWY not in opisy
@@ -506,40 +506,40 @@ def test_platnosc_nadaje_plan_premium_i_sprzata_konto(tmp_path: Path) -> None:
 
 def test_platnosc_odrzuca_plan_w_id_token(tmp_path: Path) -> None:
     """D3: id_token niesie tylko tożsamość; pole planu w tokenie to błąd scenariusza."""
-    atrapa = nowa_atrapa_platnosci(plan_w_tokenie=True)
-    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, atrapa))
+    mock = nowy_mock_platnosci(plan_w_tokenie=True)
+    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, mock))
     nieudane = [opis for ok, opis in wynik.kroki if not ok]
     assert wynik.stan == "BŁĄD"
     assert nieudane and all("id_token tylko z tożsamością" in opis for opis in nieudane)
 
 
 def test_platnosc_pomijana_na_produkcji_z_powodem(tmp_path: Path) -> None:
-    atrapa = AtrapaPlatnosci("https://danaco-nexus.pl", "https://app.danaco-nexus.pl")
-    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, atrapa, "production"))
+    mock = MockPlatnosci("https://danaco-nexus.pl", "https://app.danaco-nexus.pl")
+    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, mock, "production"))
     assert wynik.stan == "POMINIĘTY" and "produkcji" in wynik.powod
-    assert atrapa.zadania == []
+    assert mock.zadania == []
 
 
 def test_platnosc_bez_pliku_sekretu_konczy_sie_bledem_bez_zadan(tmp_path: Path) -> None:
-    atrapa = nowa_atrapa_platnosci()
-    ctx = kontekst(atrapa, plik_sekretu_webhooka=str(tmp_path / "brak"))
+    mock = nowy_mock_platnosci()
+    ctx = kontekst(mock, plik_sekretu_webhooka=str(tmp_path / "brak"))
     wynik = sc.scenariusz_platnosc(ctx)
     assert wynik.stan == "BŁĄD" and "sekretu webhooka" in wynik.kroki[0][1]
-    assert atrapa.zadania == []
+    assert mock.zadania == []
 
 
 def test_platnosc_odrzucona_przez_webhook_psuje_wynik_i_mimo_to_sprzata(tmp_path: Path) -> None:
-    atrapa = nowa_atrapa_platnosci(zepsuty_webhook=True)
-    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, atrapa))
+    mock = nowy_mock_platnosci(zepsuty_webhook=True)
+    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, mock))
     zle = [opis for ok, opis in wynik.kroki if not ok]
     assert wynik.stan == "BŁĄD" and any("customer.subscription.created" in o for o in zle)
-    assert not atrapa.konto_istnieje
+    assert not mock.konto_istnieje
 
 
 def test_platnosc_z_innym_sekretem_jest_odrzucona(tmp_path: Path) -> None:
-    atrapa = nowa_atrapa_platnosci(sekret="whsec_" + "x" * 40)
-    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, atrapa))
-    assert wynik.stan == "BŁĄD" and atrapa.zdarzenia == []
+    mock = nowy_mock_platnosci(sekret="whsec_" + "x" * 40)
+    wynik = sc.scenariusz_platnosc(kontekst_platnosci(tmp_path, mock))
+    assert wynik.stan == "BŁĄD" and mock.zdarzenia == []
 
 
 def test_podpis_zdarzenia_zgodny_ze_schematem_stripe() -> None:
@@ -550,22 +550,22 @@ def test_podpis_zdarzenia_zgodny_ze_schematem_stripe() -> None:
 
 
 def test_platnosc_z_domena_kont_rejestruje_konto_przez_nazwe(tmp_path: Path) -> None:
-    atrapa = nowa_atrapa_platnosci()
+    mock = nowy_mock_platnosci()
     plik = tmp_path / "stripe-webhook-sekret"
     plik.write_text(SEKRET_TESTOWY, encoding="utf-8")
     wynik = sc.scenariusz_platnosc(
-        kontekst(atrapa, plik_sekretu_webhooka=str(plik), domena_kont="nexus.mail.pl")
+        kontekst(mock, plik_sekretu_webhooka=str(plik), domena_kont="nexus.mail.pl")
     )
     assert wynik.stan == "OK", [k for k in wynik.kroki if not k[0]]
-    rejestracja = atrapa.rejestracje[0]
+    rejestracja = mock.rejestracje[0]
     assert "email" not in rejestracja and rejestracja["nazwa"].startswith("e2e-platnosc-")
 
 
 def test_dane_rejestracji_z_domena_kont_i_bez_niej() -> None:
-    bez = kontekst(Atrapa({}))
+    bez = kontekst(Mock({}))
     tresc, adres = sc.dane_rejestracji(bez, "e2e-x", "abc", "h", "Test")
     assert adres == "e2e-x-abc@test.invalid" and tresc["email"] == adres and tresc["zgoda"] is True
-    z = kontekst(Atrapa({}), domena_kont="nexus.mail.pl")
+    z = kontekst(Mock({}), domena_kont="nexus.mail.pl")
     tresc, adres = sc.dane_rejestracji(z, "e2e-x", "abc", "h", "Test")
     assert adres == "e2e-x-abc@nexus.mail.pl" and tresc["nazwa"] == "e2e-x-abc" and "email" not in tresc
 
@@ -579,74 +579,74 @@ def test_e2e_przekazuje_domene_kont_do_scenariuszy(monkeypatch) -> None:
 
 
 def test_chmura_sso_plan_z_dostepu_wejscie_bez_hasla_i_sprzatanie(tmp_path: Path) -> None:
-    atrapa = nowa_atrapa_platnosci()
-    wynik = sc.scenariusz_chmura_sso(kontekst_platnosci(tmp_path, atrapa))
+    mock = nowy_mock_platnosci()
+    wynik = sc.scenariusz_chmura_sso(kontekst_platnosci(tmp_path, mock))
     assert wynik.stan == "OK", [k for k in wynik.kroki if not k[0]]
     opisy = [opis for _, opis in wynik.kroki]
     assert any("/api/dostep/ja?aplikacja=nexus " in o and "plan professional" in o for o in opisy)
     assert any("bez sesji chmura nie wpuszcza — HTTP 401" in o for o in opisy)
-    assert [z["type"] for z in atrapa.zdarzenia][-1] == "customer.subscription.deleted"
+    assert [z["type"] for z in mock.zdarzenia][-1] == "customer.subscription.deleted"
     # Plan z synchronizacją plików (Professional): Personal Premium nie dostaje konta chmury (T3).
-    ceny = [z["data"]["object"]["items"]["data"][0]["price"]["lookup_key"] for z in atrapa.zdarzenia]
+    ceny = [z["data"]["object"]["items"]["data"][0]["price"]["lookup_key"] for z in mock.zdarzenia]
     assert ceny == ["nexus_professional_month"] * 2
-    assert not atrapa.konto_istnieje
+    assert not mock.konto_istnieje
 
 
 def test_plan_aplikacji_z_dostepu_przy_koncie() -> None:
     adres = "https://test.danaco-nexus.pl/api/dostep/ja?aplikacja=nexus-mail"
-    ok = Atrapa({("GET", adres): Odp(200, tresc=b'{"dostep": true, "plan": "premium"}')})
+    ok = Mock({("GET", adres): Odp(200, tresc=b'{"dostep": true, "plan": "premium"}')})
     wynik = sc.Rezultat("x")
     assert sc.sprawdz_plan_aplikacji(kontekst(ok), ok, wynik, "t", "nexus-mail", "premium")
     assert ok.zadania[0][2] == {"authorization": "Bearer t"}
-    bez = Atrapa({("GET", adres): Odp(200, tresc=b'{"dostep": false, "plan": "free"}')})
+    bez = Mock({("GET", adres): Odp(200, tresc=b'{"dostep": false, "plan": "free"}')})
     assert not sc.sprawdz_plan_aplikacji(kontekst(bez), bez, sc.Rezultat("x"), "t", "nexus-mail", "premium")
 
 
 def test_adresy_etapow_dla_scenariuszy_integracji() -> None:
-    assert sc.uslugi_nexus_one(kontekst(Atrapa({}))) == "https://test.danaco-nexus.pl/nexus-one2"
-    assert sc.uslugi_nexus_one(kontekst(Atrapa({}), "production")) == "https://api.danaco-nexus.pl/nexus-one2"
-    assert sc.adres_poczty(kontekst(Atrapa({}))) == "https://test-poczta.danaco-nexus.pl"
-    assert sc.adres_poczty(kontekst(Atrapa({}), "production")) == "https://poczta.danaco-nexus.pl"
+    assert sc.uslugi_nexus_one(kontekst(Mock({}))) == "https://test.danaco-nexus.pl/nexus-one2"
+    assert sc.uslugi_nexus_one(kontekst(Mock({}), "production")) == "https://api.danaco-nexus.pl/nexus-one2"
+    assert sc.adres_poczty(kontekst(Mock({}))) == "https://test-poczta.danaco-nexus.pl"
+    assert sc.adres_poczty(kontekst(Mock({}), "production")) == "https://poczta.danaco-nexus.pl"
 
 
 def test_scenariusze_integracji_sa_pomijane_na_produkcji_bez_zadan() -> None:
     for scenariusz in (sc.scenariusz_usuniecie_konta, sc.scenariusz_chmura_sso, sc.scenariusz_poczta):
-        atrapa = Atrapa({})
-        wynik = scenariusz(kontekst(atrapa, "production"))
+        mock = Mock({})
+        wynik = scenariusz(kontekst(mock, "production"))
         assert wynik.stan == "POMINIĘTY" and "produkcji" in wynik.powod, scenariusz.__name__
-        assert atrapa.zadania == []
+        assert mock.zadania == []
 
 
 def test_usuniecie_konta_konczy_sie_bledem_gdy_nie_da_sie_zalozyc_konta() -> None:
-    atrapa = Atrapa({})
-    wynik = sc.scenariusz_usuniecie_konta(kontekst(atrapa))
+    mock = Mock({})
+    wynik = sc.scenariusz_usuniecie_konta(kontekst(mock))
     assert wynik.stan == "BŁĄD"
-    assert [z[0] for z in atrapa.zadania] == ["POST"]
+    assert [z[0] for z in mock.zadania] == ["POST"]
 
 
 def test_chmura_i_poczta_bez_pliku_sekretu_sa_bledem_bez_zadan(tmp_path: Path) -> None:
     for scenariusz in (sc.scenariusz_chmura_sso, sc.scenariusz_poczta):
-        atrapa = Atrapa({})
-        wynik = scenariusz(kontekst(atrapa, plik_sekretu_webhooka=str(tmp_path / "brak")))
+        mock = Mock({})
+        wynik = scenariusz(kontekst(mock, plik_sekretu_webhooka=str(tmp_path / "brak")))
         assert wynik.stan == "BŁĄD" and "sekretu webhooka" in wynik.kroki[0][1], scenariusz.__name__
-        assert atrapa.zadania == []
+        assert mock.zadania == []
 
 
 def test_skrzynka_konta_z_domena_kont_bez_zakladania_drugiej() -> None:
-    atrapa = Atrapa({})
-    ctx = kontekst(atrapa, domena_kont="nexus.mail.pl")
+    mock = Mock({})
+    ctx = kontekst(mock, domena_kont="nexus.mail.pl")
     wynik = sc.Rezultat("nexus-mail")
-    adres = sc.skrzynka_konta(ctx, atrapa, wynik, "https://p", {}, "e2e-poczta-1@nexus.mail.pl", "1")
-    assert adres == "e2e-poczta-1@nexus.mail.pl" and atrapa.zadania == [] and wynik.stan == "OK"
+    adres = sc.skrzynka_konta(ctx, mock, wynik, "https://p", {}, "e2e-poczta-1@nexus.mail.pl", "1")
+    assert adres == "e2e-poczta-1@nexus.mail.pl" and mock.zadania == [] and wynik.stan == "OK"
     tabela = {("POST", "https://p/v1/me/mailboxes"): Odp(201, tresc=b'{"address": "e2e1@nexus.mail.pl"}')}
-    bez_domeny = Atrapa(tabela)
+    bez_domeny = Mock(tabela)
     adres = sc.skrzynka_konta(kontekst(bez_domeny), bez_domeny, wynik, "https://p", {}, "x@test.invalid", "1")
     assert adres == "e2e1@nexus.mail.pl"
 
 
 def test_czekaj_na_ponawia_do_limitu_i_traktuje_blad_sieci_jako_jeszcze_nie() -> None:
     czas = [0.0]
-    ctx = kontekst(Atrapa({}), zegar=lambda: czas[0], spij=lambda s: czas.__setitem__(0, czas[0] + s))
+    ctx = kontekst(Mock({}), zegar=lambda: czas[0], spij=lambda s: czas.__setitem__(0, czas[0] + s))
     proby = iter([OSError("siec"), False, True])
 
     def warunek() -> bool:
