@@ -7,6 +7,10 @@ appId: pl.danacocore.nexusmail
 - clearState: com.android.chrome
 - launchApp:
     clearState: true
+# A cold start after clearing the app may take longer than the wait of tapOn.
+- extendedWaitUntil:
+    visible: 'Utwórz konto Nexus'
+    timeout: 45000
 # The heading of the screen has the text of the button; the button is the second match.
 - tapOn:
     text: 'Zaloguj się kontem Nexus'
