@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Copies the Chromium Sync protocol definitions of the pinned Chromium version and regenerates the
 # TypeScript message classes. ADR-0005: the server speaks the upstream protocol byte for byte, so
 # the .proto files are taken verbatim; Nexus types live in proto/nexus (ADR-0013).

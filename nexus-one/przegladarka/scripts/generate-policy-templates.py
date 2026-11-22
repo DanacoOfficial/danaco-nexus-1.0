@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Generates deployment templates of Nexus One policies for IT administrators from the Nexus policy catalog.
 
 The catalog is `GET /api/nexus-one/katalog-zasad` of Nexus (an https URL) or a file with the same JSON, so the

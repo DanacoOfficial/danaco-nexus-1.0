@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { defineComponents } from '@nexus/lit';
 import { ChromeBridge, type BrowserBridge } from './browser-bridge.js';
 import { loadBrowserStrings, t, type StringKey } from './i18n.js';

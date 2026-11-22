@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Writes the current changes of the Chromium tree back to patches/. Each patch covers one area of
 # upstream paths (patches/areas.txt: "<patch name> <path>..."), so a rebase onto a new Chromium
 # version touches as few patches as possible (ADR-0001). Files copied from overrides/ and the

@@ -1,4 +1,3 @@
-<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 
 # sync/apps/api/src/accounts — Konta lokalne
 

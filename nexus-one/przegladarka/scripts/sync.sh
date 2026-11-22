@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Fetches the Chromium tree pinned in CHROMIUM_VERSION into ${CHROMIUM_SRC_PARENT}.
 # Shallow checkout (--no-history) keeps the tree around 60 GB instead of 130 GB;
 # GIT_CACHE_PATH must stay unset: cache mode mirrors every branch with full history.

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Writes the Android app icons of Nexus One into overrides/ from the mark of the Nexus One logo
 (direction "Satelita", gradient "Laguna", webui/src/brand-mark.ts): the legacy icon, the adaptive
 icon's background and foreground layers, and the monochrome themed icon. Needs rsvg-convert.

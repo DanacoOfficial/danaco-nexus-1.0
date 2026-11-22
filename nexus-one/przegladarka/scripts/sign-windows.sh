@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Signs a Windows executable with Authenticode (osslsigncode) and verifies the result.
 # Usage: sign-windows.sh <input.exe> <output.exe>
 # The certificate is a PKCS#12 file and its password a separate file; both are read from the

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Live check of the Nexus contract the browser relies on (ADR-0045), against a Danaco Nexus stage.
 
 Replays what Nexus One sends: Nexus Home sign-in, /oauth/authorize with the browser's parameters,
