@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0019: Lejek w administracji Home
 
 - Status: przyjęta w kodzie 12.10.2026 (decyzja właściciela: zestawienia lejka jako panel w administracji Home, z danych Home, bez nowych usług); do zatwierdzenia przez właściciela

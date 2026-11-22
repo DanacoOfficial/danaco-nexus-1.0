@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Klucze podpisu ES256 dostawcy OIDC w katalogu konfiguracji etapu.
 
 Każdy klucz to plik ``<kid>.pem`` (PKCS#8, prawa 0600) w katalogu 0700. ``kid`` zaczyna się

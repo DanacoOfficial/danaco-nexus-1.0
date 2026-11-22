@@ -1,4 +1,6 @@
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Aplikacja FastAPI programu kont: konto, sesje, drugi składnik, dostawca OIDC, SSO i SAML.
 
 Punkt wejścia ``uvicorn --factory nexus_accounts.app:create_app``. Bez tras planów, płatności, ``/api/dostep``

@@ -1,4 +1,6 @@
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Baza programu kont ``nexus_accounts`` (P1 krok 4e): podział tabel, migracje Alembic, przeniesienie danych.
 
 Pusta baza dochodzi migracją do rewizji zgodnej z modelami tabel kont; ``nexus-accounts-cli przenies-dane``

@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0020: Anthropic jako dostawca modelu, bez odwołania do standardowej umowy
 
 - Status: przyjęta w kodzie 12.10.2026 (decyzja właściciela: silnik asystenta bez zmian; dokumenty prawne nie powołują się na standardową umowę powierzenia Anthropic); do zatwierdzenia przez właściciela

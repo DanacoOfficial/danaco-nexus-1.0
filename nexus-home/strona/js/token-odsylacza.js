@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Token z odsyłacza w wiadomości stoi we fragmencie adresu (`#token=…`), więc nie trafia do dziennika
 // serwera ani do nagłówka Referer. Po odczycie znika też z paska adresu i historii przeglądarki.
 export function tokenOdsylacza() {

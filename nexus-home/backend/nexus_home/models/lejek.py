@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Zdarzenia lejka konta: rejestracja, aktywacja, zakup planu, zmiana planu, rezygnacja i koniec planu.
 
 Tabela zasila zestawienie w administracji Home (``nexus_home.lejek``, panel ``/administracja``,

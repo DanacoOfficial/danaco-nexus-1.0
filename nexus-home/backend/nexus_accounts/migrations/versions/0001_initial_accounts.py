@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Rewizja początkowa bazy programu kont ``nexus_accounts`` (P1 krok 4e).
 
 Tabele kont, sesji, drugiego składnika, OIDC, SSO, SAML, zgód, dziennika bezpieczeństwa, poczty systemowej,

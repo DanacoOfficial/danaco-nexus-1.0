@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Logowanie zewnętrzne (Google, Microsoft) przez OpenID Connect z kodem autoryzacji i PKCE.
 
 Home jest tu klientem poufnym dostawcy: identyfikator aplikacji OAuth podaje ``NEXUS_HOME_SSO_*_CLIENT_ID``,

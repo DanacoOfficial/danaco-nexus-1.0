@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Konto zaczyna się w Home: adres ``@nexus.mail.pl`` ze skrzynką, rejestracja z aplikacji,
 natychmiastowe usunięcie konta ze zdarzeniami do aplikacji i zachowanie danych po braku opłaty."""
 

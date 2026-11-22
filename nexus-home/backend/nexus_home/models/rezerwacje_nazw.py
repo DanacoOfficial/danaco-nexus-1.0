@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Rezerwacje nazw adresów w rejestracji (``nexus_accounts.mailboxes``, ADR-0010).
 
 Rejestracja rezerwuje nazwę krótką transakcją (klucz główny rozstrzyga równoległe zgłoszenia tej samej nazwy),

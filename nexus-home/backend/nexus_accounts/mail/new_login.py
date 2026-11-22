@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Wiadomość „nowe logowanie”: logowanie z przeglądarki i sieci, których konto nie używało od 90 dni.
 
 Działa domyślnie; wyłącza ją ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false``. Pierwsze
