@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Zapis do dziennika audytowego (``audit_log``).
 
 Zapis nie przerywa działania, które opisuje: błąd bazy trafia do dziennika serwera z poziomem

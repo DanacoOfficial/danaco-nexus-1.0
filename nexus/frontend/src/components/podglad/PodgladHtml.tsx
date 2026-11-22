@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Podgląd HTML w izolowanej ramce: sandbox bez allow-same-origin (skrypty nie widzą ciasteczek ani API aplikacji).
 // Projekt Kodu: dokument z serwera z nagłówkiem CSP (adresHtml). Pozostałe źródła: srcdoc z meta CSP.
 

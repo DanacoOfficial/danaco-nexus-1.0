@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Dokumentacja operacyjna opisuje układ ns341156, a nie dawny układ katalogu projektu.
 
 README i skrypty wdrożenia były pisane dla starego serwera (konto danaco-serwis, systemd użytkownika,

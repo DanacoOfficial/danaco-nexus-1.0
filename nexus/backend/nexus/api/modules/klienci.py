@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Wersje minimalne klientów: Desktop, Android i rozszerzenie pytają, czy ich wersja nadal jest obsługiwana.
 
 Punkt jest publiczny: klient sprawdza wersję przed zalogowaniem (np. przy starcie aplikacji), a odpowiedź

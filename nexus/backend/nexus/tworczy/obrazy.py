@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Obróbka obrazów modułu Obrazy: wycinanie tła (rembg), nowe tło, gumka (inpainting).
 
 Funkcje działają na obrazach Pillow; kompozycja tła korzysta z kanału alfa wycinka

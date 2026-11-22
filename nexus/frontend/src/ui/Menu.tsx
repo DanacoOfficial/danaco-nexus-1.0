@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Menu rozwijane (ui-kit, sekcja „DropdownMenu”): role menu/menuitem, fokus na pozycjach (strzałki, Home, End,
 // litera), Esc wraca na wyzwalacz, Tab zamyka menu.
 // Wyzwalaczem jest dowolny element przycisku przekazany w `trigger`.

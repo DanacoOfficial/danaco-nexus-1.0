@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Wszystkie programy serwera w rozmowie: spis i uruchamianie w piaskownicy.
 
 Na serwerze stoi ponad 500 programów (``/danaco-nexus/danaco-programs``). Nexus ma do użycia wszystkie,

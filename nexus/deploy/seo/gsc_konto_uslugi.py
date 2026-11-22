@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Google Search Console kontem usługi (Z1 planu SEO): token | weryfikuj | mapa | wlasciciel EMAIL | stan.
 
 Klucz konta usługi: GSC_KLUCZ albo /etc/danaco/secrets/api/google-search-console.json (odczyt przez sudo). Środowisko:

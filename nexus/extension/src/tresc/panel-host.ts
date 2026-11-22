@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Wstrzykiwany panel boczny: pływający przycisk przy prawej krawędzi i wysuwany panel
 // z ramką strony rozszerzenia (panel.html). Wszystko w zamkniętym Shadow DOM – style
 // strony nie wpływają na panel, a skrypty strony nie sięgną do jego elementów.

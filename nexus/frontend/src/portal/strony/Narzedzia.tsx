@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Narzędzia: publiczny katalog wszystkich narzędzi agenta — po to, żeby przed założeniem konta
 // dało się sprawdzić, czy Nexus robi to, czego się od niego oczekuje.
 //

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Zgłasza adresy z mapy witryny przez IndexNow (Bing, Yandex, Seznam) — bez konta w Bing Webmaster Tools.
 
 Strona produktu i portal mają adres kanoniczny https://nexus.danaco-nexus.pl; klucz leży pod /<klucz>.txt

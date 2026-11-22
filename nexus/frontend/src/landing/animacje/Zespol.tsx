@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // „Zespół”: siedem ról z akapitu sekcji 05 krąży wokół znaku, kolejno zapala się
 // i wpada w punkt, a na końcu wchodzi podtytuł sekcji. Pętla 8 s w kadrze; przy ograniczonym
 // ruchu nieruchomy pierścień ról.

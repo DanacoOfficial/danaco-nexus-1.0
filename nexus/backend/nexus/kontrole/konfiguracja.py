@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kontrola „pliki konfiguracji”: w katalogu konfiguracji etapu tylko pliki z wykazu.
 
 Ręczne kopie przed zmianą (``nexus.env.przed-…``, ``home-app-key.przed-…``) zostają w katalogu

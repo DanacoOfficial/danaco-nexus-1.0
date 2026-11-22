@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Oprawa ruchowa strony produktu: każdy wariant hasła ma własną scenę, każda
 // sekcja z rejestru ma medium, a filmy sekcji nie pobierają pliku przed odtworzeniem.
 

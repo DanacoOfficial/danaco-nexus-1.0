@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Zrzut i wycinek z panelu podglądu trafiają do rozmowy jako obraz: powłoka wgrywa go przez POST /api/files
 // i dodaje kartę pliku do pola wiadomości; błąd wgrania nie gubi tekstu.
 

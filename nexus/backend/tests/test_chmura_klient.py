@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Chmura: zapis pliku z kontrolą wersji tak, jak wysyła go wspólny podgląd plików.
 
 Adapter `chmura` podglądu zapisuje `PUT /api/cloud/plik?path=` surowymi bajtami

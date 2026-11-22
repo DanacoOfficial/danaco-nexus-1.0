@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Zaznaczenie fragmentu w edytorze kodu: opis dla paska „Dołącz do rozmowy” / „Kopiuj” i treść dołączana do rozmowy.
 
 export interface ZaznaczenieKodu {

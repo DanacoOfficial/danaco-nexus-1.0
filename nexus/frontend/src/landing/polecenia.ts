@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Przykłady poleceń sekcji „Wszystko, czego potrzebujesz. W jednym miejscu” — sześć tematów po trzy polecenia.
 //
 // Każde polecenie ma kroki i wynik. Krok ma dwa pola: `tekst` widzi klient (słowami klienta,

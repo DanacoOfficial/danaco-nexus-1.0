@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Sesja Kodu jako zawartość panelu okna roboczego: rozmowa w trybie `code` z nazwą projektu.
 // Z identyfikatorem otwiera wskazaną sesję, bez niego – nową sesję projektu.
 

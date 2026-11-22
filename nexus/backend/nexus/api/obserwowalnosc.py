@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Obserwowalność żądań API: identyfikator żądania w dzienniku, metryki HTTP i span żądania.
 
 Identyfikator żądania przychodzi od serwera Caddy w ``X-Request-ID`` (jeśli ma bezpieczną postać), a bez

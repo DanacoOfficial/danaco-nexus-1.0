@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
 /* Ruch i reakcje sekcji Funkcje, Zakres (narzędzia), Różnice i W ruchu.
    Wartości czasu, drogi i krzywych biorą się z tokenów ruchu; ograniczony ruch wycisza
    wszystko regułą `:root[data-ruch="ograniczony"]` w styles.css — tu nie ma drugiej kopii. */

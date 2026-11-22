@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Konto bez asystenta: lista rozmów dostaje 402 `wymagany_plan_z_asystentem`. Interfejs pokazuje wybór
 // planu w Nexus Home zamiast czerwonego paska awarii.
 

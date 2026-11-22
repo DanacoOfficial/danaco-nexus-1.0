@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """API Nexusa jako zasób dla aplikacji Nexus One: token dostępu z Nexus Home (odbiorca ``nexus-api``).
 
 Podpis, wystawcę, odbiorcę i ważność sprawdza JWKS Home. Wylogowanie urządzenia i blokadę konta widać

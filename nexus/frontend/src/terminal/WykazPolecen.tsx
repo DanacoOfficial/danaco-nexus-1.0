@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Lista kontekstowa 50 podstawowych poleceń: przycisk „Polecenia” rozwija
 // listę z wyszukiwaniem; każda pozycja ma dymek z opisem po wskazaniu i po fokusie,
 // a wybór wstawia tekst polecenia do wiersza poleceń (bez Enter).

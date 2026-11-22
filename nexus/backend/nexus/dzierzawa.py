@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Dzierżawa procesu: spośród kilku uruchomionych instancji jedna wykonuje pracę, reszta czeka.
 
 Dzierżawą jest sesyjna blokada doradcza PostgreSQL trzymana na osobnym połączeniu. Blokada znika

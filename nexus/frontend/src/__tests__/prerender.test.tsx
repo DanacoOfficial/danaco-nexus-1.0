@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Prerender i hydratacja: tekst strony z prerenderu jest równy tekstowi po hydratacji,
 // a React nie zgłasza rozjazdu HTML-u serwera z drzewem przeglądarki (w trybie deweloperskim
 // każdy rozjazd kończy się `console.error`).

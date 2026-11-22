@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Funkcje w grupach tematycznych, w trzech sekcjach strony: „Stworzony do pracy”, „Stworzony
 // również do życia” i „Twórczość bez granic” (wstępy z `WSTEPY_SEKCJI`, grupy z `grupyFunkcji.ts`).
 //

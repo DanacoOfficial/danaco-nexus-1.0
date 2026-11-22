@@ -7,6 +7,9 @@ autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
 zmieniono: 2026-10-01
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Praca głosem
 
 Głosem da się zrobić dwie różne rzeczy: podyktować wiadomość, którą przed wysłaniem przeczytasz, albo prowadzić rozmowę, w której Nexus odpowiada na głos. Jedno i drugie działa na komputerze i w telefonie – jak dodać Nexusa do telefonu, opisuje [pierwsze uruchomienie](/portal/dokumentacja/pierwsze-uruchomienie).

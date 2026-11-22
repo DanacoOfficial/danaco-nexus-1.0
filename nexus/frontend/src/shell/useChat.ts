@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Lista rozmów i nawigacja po nich. Stan jednej rozmowy (szczegóły, zadanie, strumień) trzyma
 // `useRozmowa`; `useChat` łączy oba dla widoków z jedną rozmową naraz (kompaktowy panel
 // ?widok=panel, moduły twórcze), a okno robocze bierze `useListaRozmow` i daje każdemu

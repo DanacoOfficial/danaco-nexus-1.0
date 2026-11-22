@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Kaskada wejścia i jedyny zaczep widoczności warstwy ruchu.
 
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";

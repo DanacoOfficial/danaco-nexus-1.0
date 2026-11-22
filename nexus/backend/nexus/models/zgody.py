@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Rejestr zgód użytkownika w Nexusie: kto, kiedy i na jaką wersję treści wyraził zgodę.
 
 Dziś jeden rodzaj: ``wizerunek`` — wyraźna zgoda na przetwarzanie wizerunku (art. 9 ust. 2 lit. a RODO) przed

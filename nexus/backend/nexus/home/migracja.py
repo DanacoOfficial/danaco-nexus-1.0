@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Koniec własnych kont w bazie Nexusa: tabele kont, dostawcy OIDC, płatności i grup po przejściu na Home.
 
 Dane pracy (rozmowy, pliki, ustawienia) zostają: ich ``owner_id`` to identyfikator konta, który

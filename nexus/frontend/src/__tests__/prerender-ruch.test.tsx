@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Odwiedzający z ograniczonym ruchem w koncie (kopia w pamięci przeglądarki) i śladem logowania:
 // hydratacja strony produktu nie zgłasza rozjazdu, a napisy dopasowują się zaraz po niej.
 

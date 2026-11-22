@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Boczna kolumna kalendarza: co przed Tobą i poproszenie Nexusa o pomoc.
 //
 // Sam kalendarz odpowiada na pytanie „co jest w tym tygodniu”, ale nie na „co mam teraz

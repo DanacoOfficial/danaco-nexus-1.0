@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Prośba do człowieka o zaznaczenie obiektu na zdjęciu albo filmie (``ask_user_selection``).
 
 To nie gotowiec: narzędzie niczego nie wycina. Pokazuje w oknie rozmowy obraz albo pierwszą

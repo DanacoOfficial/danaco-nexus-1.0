@@ -1,4 +1,6 @@
-<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0052: Repozytorium pakietów Linuksa Nexus One jest niepubliczne w bramie
 
 - Status: przyjęta 12.10.2026 (decyzja Danaco Official: repozytorium apt i dnf niedostępne publicznie do wydania Linuksa); strona Nexus One tej samej decyzji: ADR-0078 Nexus One (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus-one/docs/adr/0078-package-repository-not-public.md`)

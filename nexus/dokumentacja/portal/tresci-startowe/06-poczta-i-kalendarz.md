@@ -7,6 +7,9 @@ autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
 zmieniono: 2026-10-01
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Moduły Poczta i Kalendarz: opis ekranów
 
 Ta strona opisuje ekrany modułów. Jak przygotować hasło aplikacji i dane serwerów przed podłączeniem, podpowiada poradnik [„Jak podłączyć pocztę i kalendarz”](/portal/wiedza/poczta-i-kalendarz).

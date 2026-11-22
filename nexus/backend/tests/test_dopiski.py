@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Wiadomości dopisane w trakcie pracy agenta (``nexus.dopiski``).
 
 Do 27 września 2026 każda wiadomość do rozmowy z trwającym zadaniem dostawała 409, a jedyną

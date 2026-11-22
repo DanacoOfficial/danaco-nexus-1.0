@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Serwer Caddy (pliki platforma/caddy/*.caddy) kieruje ruch Nexus One tylko do działających usług.
 
 Pierwszy tor Nexus One nie ma serwera produkcji, a jego serwer Sync przedsionka (8970, aktualizacje 8971)

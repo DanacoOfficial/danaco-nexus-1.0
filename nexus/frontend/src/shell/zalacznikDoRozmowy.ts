@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Wgranie obrazu z panelu (zrzut podglądu, wycinek elementu) jako pliku rozmowy: ten sam POST /api/files
 // co przy wgrywaniu z dysku przed pierwszą wiadomością (bez rozmowy), a wynik trafia do pola wiadomości.
 

@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Moduł „pulpit” – Nexus Desktop dla Windows
 
 Nexus Desktop to aplikacja Windows (Electron 44 + electron-builder, instalator NSIS), która:

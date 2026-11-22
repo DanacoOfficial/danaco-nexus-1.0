@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Switches ONNX Runtime telemetry off; import this module before onnxruntime is loaded.
 
 The Privacy.md of the onnxruntime package documents ORT_DISABLE_TELEMETRY=1, set before

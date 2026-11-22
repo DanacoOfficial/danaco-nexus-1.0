@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // „Z ruchu powstaje logo Nexusa” z hasłem: przy wejściu wezwania końcowego w kadr znak rysuje
 // się momentem `uruchomienie` (intro znaku, 2400 ms), potem zjeżdża w lewo, wordmark „Nexus.”
 // pisze się literą po literze, a tytuł i podtytuł wezwania końcowego (hasło wariantu 2) wchodzą kaskadą

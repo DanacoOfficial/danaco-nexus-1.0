@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Pamięć kont Home: kiedy usunięto dane funkcji płatnych konta.
 
 Rewizja wyłącznie dodająca: kolumna ``konta_home.dane_platne_usuniete_at`` jest opcjonalna, więc poprzednia

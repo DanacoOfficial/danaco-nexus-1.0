@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Biblioteki materiałów serwera: wykaz i wstawianie do szkicu strony.
 
 Materiały leżą poza projektem (``/danaco-nexus/danaco-programs``), więc testy pracują na podstawionych

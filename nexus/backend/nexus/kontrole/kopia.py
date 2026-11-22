@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kontrola „kopia zapasowa”: informacja, że aplikacja nie robi kopii zapasowych.
 
 Właściciel nie zgodził się na kopie zapasowe, więc kontrola niczego nie ocenia:

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Kontrakt otwierania zawartości w panelach okna roboczego.
 //
 // Dostawcę (`DostawcaPaneli`) montuje powłoka (Workspace) nad oboma panelami. Karty plików,

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Film sekcji jako pętla bez dźwięku: rusza w kadrze, plakat dociąga się dopiero przy zbliżeniu,
 // plik wideo – dopiero przy odtwarzaniu (`preload="none"`). Przy ograniczonym ruchu stoi plakat
 // z przyciskami odtwarzacza. Na telefonie przeglądarka bierze kadr pionowy, jeśli istnieje.

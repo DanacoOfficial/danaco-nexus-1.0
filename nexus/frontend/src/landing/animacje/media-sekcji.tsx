@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Blok medium pod nagłówkiem sekcji strony produktu: film sekcji albo animacja
 // w kodzie, jeden rejestr dla dziesięciu sekcji. Klucze to klucze `WSTEPY_SEKCJI`; sekcja 08
 // ma własne filmy, a sekcja 10 (wezwanie końcowe) – znak z hasłem (`ZnakZHaslem`).

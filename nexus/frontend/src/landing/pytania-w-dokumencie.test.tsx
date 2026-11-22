@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Karta 4.9: wszystkie pytania są w dokumencie od początku, a dane FAQPage opisują tylko
 // pytania obecne w treści strony.
 

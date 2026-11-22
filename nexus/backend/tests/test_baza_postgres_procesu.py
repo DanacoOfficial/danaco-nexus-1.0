@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Testy trybu PostgreSQL w pytest-xdist: każdy proces na własnej bazie (tests/conftest.py).
 
 CI na main od 02.10.2026: procesy xdist na jednej bazie ``nexus_test`` kasowały sobie tabele

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Kanał postMessage między aplikacją a ramką podglądu (protokół w public/podglad/narzedzia.js, wersja 1).
 // Ramka ma pochodzenie „null” (sandbox bez allow-same-origin), więc jedyną kontrolą nadawcy jest
 // event.source === ramka.contentWindow – pochodzenia porównywać się nie da.

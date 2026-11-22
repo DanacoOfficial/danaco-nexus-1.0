@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Usunięcie danych konta: tylko dane tego konta, razem z plikami na dysku; konto właściciela nietykalne.
 
 Konto usunięte w Nexus Home traci dane w Nexusie przy uzgodnieniu kont; konto próbne — po wygaśnięciu.

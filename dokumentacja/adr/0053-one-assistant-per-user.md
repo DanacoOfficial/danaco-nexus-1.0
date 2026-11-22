@@ -1,4 +1,6 @@
-<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0053: Jeden asystent na użytkownika w umowie asystenta
 
 - Status: przyjęta 12.10.2026 (decyzja Danaco Official: asystent wszędzie ten sam, z kontekstem izolowanym na pamięci konta)

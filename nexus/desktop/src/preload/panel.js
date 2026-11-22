@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 'use strict';
 // Preload strony panelu (https://…/?widok=panel). Panel działa jako strona najwyższego
 // poziomu, więc jej window.parent to ona sama: komunikaty „do rodzica” odbieramy tutaj

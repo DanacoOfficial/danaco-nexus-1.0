@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Generuje typy zdarzeń strumienia zadania (SSE) z ``zdarzenia-sse.json`` dla serwera, WWW i Androida.
 
     python3 narzedzia/zdarzenia-sse/generuj.py            # zapisuje trzy pliki

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Wyjątki osv-scanner dla blokady pulpitu (kontrola wydań i CI). Każdy wpis ma termin: po nim podatność
 # znów zatrzymuje budowę i trzeba ją ocenić ponownie (albo podnieść zależność, gdy pojawi się poprawka).
 

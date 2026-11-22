@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Polecenia palety (Ctrl K): jedna tablica opisuje wszystko, co paleta potrafi poza przejściem do modułu
 // i rozmowy. Nowe polecenie to nowy wpis w `POLECENIA_PALETY` i, gdy trzeba, nowa akcja w `AkcjePalety`;
 // żadnego skrótu klawiszowego nie pokazujemy bez obsługi.

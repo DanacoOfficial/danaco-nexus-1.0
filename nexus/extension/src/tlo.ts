@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Tło rozszerzenia (service worker): ikona na pasku, skróty, menu kontekstowe, zrzut karty.
 //
 // Każde API spoza podstawy jest sprawdzane przed użyciem – w przeglądarkach z niepełnym

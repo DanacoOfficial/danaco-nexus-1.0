@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Oznaczanie treści generowanych: znacznik IPTC ``DigitalSourceType`` w wynikach programów.
 
 Obraz, wideo i dźwięk z modelu to treść wygenerowana przez AI (AI Act, art. 50 ust. 2):

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Karta 4.15 (strona produktu): podpisy pokazu instalacji, katalog narzędzi bez identyfikatorów,
 // kalkulator grupy bez akapitu w liście opisów, cele dotykowe stopki i kropek karuzeli.
 

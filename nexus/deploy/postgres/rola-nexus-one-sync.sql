@@ -1,3 +1,6 @@
+-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+-- https://github.com/DanacoOfficial | support@danaco-group.pl
 -- Baza serwera Sync Nexus One w klastrze Nexusa: rola z hasłem i baza nexus_one_sync tylko dla niej.
 -- Rola jest właścicielem bazy i jej obiektów (tabele zakłada sam serwer Sync), bez uprawnień
 -- administracyjnych. Łączy się przez gniazdo uniksowe hasłem (wpis w pg_hba.conf.szablon); baza jest

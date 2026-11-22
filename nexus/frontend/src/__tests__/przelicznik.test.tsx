@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Przelicznik planów i oferta z cennika Nexus Home: każdy plan z asystentem i przedłużenie dostępu ma
 // odpowiednik liczbowy z krotności pracy agenta, a kwoty (netto) zmieniają się wraz z cennikiem.
 

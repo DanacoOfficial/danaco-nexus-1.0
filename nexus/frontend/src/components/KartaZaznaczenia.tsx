@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Karta w rozmowie: agent prosi „kliknij, co wyciąć” (narzędzie ask_user_selection).
 //
 // Kliknięcia idą do POST /api/zaznaczenia/{id}; narzędzie agenta czeka na nie i oddaje je

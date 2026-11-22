@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Polecenie administracyjne Nextcloud (occ) z uprawnieniami usługi, np.:
 #   deploy/chmura/occ.sh status
 #   deploy/chmura/occ.sh user:resetpassword admin      # nowe hasło logowania do chmury

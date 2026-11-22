@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Ruch w samym oknie aplikacji: znak reaguje na stan, a przełącznik „ograniczony ruch” działa.
 //
 // Pakiet motion był podpięty do strony produktu i do katalogu możliwości, ale w oknie

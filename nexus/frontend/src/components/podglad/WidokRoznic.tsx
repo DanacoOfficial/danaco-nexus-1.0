@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Widok różnic „Twoja wersja / wersja na serwerze”: usunięte na czerwono z „−”, dopisane na zielono z „+”.
 // Zaznaczanie wierszy (myszą, klawiaturą, polem wyboru), dołączanie do rozmowy i kopiowanie.
 

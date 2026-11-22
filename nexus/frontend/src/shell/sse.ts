@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Strumień zdarzeń (Server-Sent Events) czytany przez fetch — jedna ścieżka dla sesji
 // ciasteczkowej i dla klucza urządzenia (EventSource nie wysyła nagłówka Authorization i nie
 // mówi, dlaczego połączenie padło). Ponowienia mają rosnący odstęp i limit: po nim, albo od razu

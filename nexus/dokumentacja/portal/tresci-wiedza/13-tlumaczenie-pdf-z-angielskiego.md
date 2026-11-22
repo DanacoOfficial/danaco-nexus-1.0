@@ -7,6 +7,9 @@ autor: Dariusz Naharnowicz
 opublikowano: 2026-09-28
 zmieniono: 2026-10-01
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Jak przetłumaczyć PDF z angielskiego na polski bez utraty układu
 
 PDF z angielskiego na polski tłumaczysz bez kopiowania tekstu do okna czatu: dołączasz plik,

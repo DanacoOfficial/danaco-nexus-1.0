@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Testy przebiegu agenta przez Claude Code CLI (atrapa ``tests/fake_claude.py``).
 
 Atrapa wypisuje zdarzenia w formacie ``stream-json`` i uruchamia prawdziwy

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Jeden obszar „status” osadzony w powłoce na stałe. Czytnik ekranu zna go od chwili
 // otwarcia powłoki, więc tekst wpisany później jest ogłaszany bez zależności od tego,
 // czy czytnik zdążył podchwycić świeżo wstawiony region (WCAG 2.2, 4.1.3).

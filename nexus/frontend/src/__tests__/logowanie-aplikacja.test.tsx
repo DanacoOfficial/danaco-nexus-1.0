@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Ekran /zaloguj w oknie aplikacji: gość widzi logowanie kontem Nexus Home, zalogowany wraca
 // pod adres z ?next= (albo do czatu), a dawne strony kont portalu przechodzą do Nexus Home.
 

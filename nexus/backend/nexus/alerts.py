@@ -1,4 +1,6 @@
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Alarmy progowe: reguły nad stanem systemu (``nexus.metryki.StanSystemu``) i kod wyjścia dla ``OnFailure=``.
 
 ``nexus-cli alerts`` ocenia reguły, wypisuje każdą z wartością i progiem, a przy choć jednym alarmie

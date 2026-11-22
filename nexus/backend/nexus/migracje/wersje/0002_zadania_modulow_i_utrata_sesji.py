@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Zadania modułów w bazie (``module_jobs``) i znacznik utraty sesji CLI w przebiegu (``runs``).
 
 Rewizja wyłącznie dodająca: poprzednia wersja kodu działa na tym schemacie bez zmian.

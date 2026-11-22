@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Ikony Iconify dla projektów i stron: ponad 400 tys. znaków jako gotowy SVG.
 
 Kontrolę kodu, audyt, zrzut i odchudzanie plików strony agent robi sam programami serwera

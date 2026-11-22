@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Zastępnik `src/pwa.ts` w budowie serwerowej (prerender): na serwerze nie ma okna, service
 // workera ani zdarzeń instalacji, więc strona rysuje się jak dla gościa w zwykłej karcie.
 // Podstawia go `vite.config.ts` (alias) wyłącznie przy `vite build --ssr`; przeglądarka używa `src/pwa.ts`.

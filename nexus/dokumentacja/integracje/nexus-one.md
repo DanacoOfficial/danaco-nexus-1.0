@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Integracja Nexusa z przeglądarką Nexus One
 
 Stan: 12.10.2026, według kodu `main` (API przeglądarki: logowanie, rozmowy, chmura, zasady profilu, kalendarz,

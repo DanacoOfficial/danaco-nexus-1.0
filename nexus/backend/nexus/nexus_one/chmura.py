@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Hasła aplikacji Nextcloud dla urządzeń Nexus One (WebDAV w przeglądarce).
 
 Hasło wydaje ``occ user:auth-tokens:add`` na własnym koncie Nextcloud klienta

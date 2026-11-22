@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Pakiet motion/start jest podpięty do konkretnych chwil w aplikacji. Test pilnuje,
 // że każda nazwa użyta w kodzie istnieje w katalogu — inaczej zmiana nazwy pliku
 // zostawiłaby puste miejsce tam, gdzie miał być ruch, i nikt by tego nie zauważył.

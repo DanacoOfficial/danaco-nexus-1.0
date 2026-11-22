@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Odsyłacze w tekście akapitu (WCAG 1.4.1): na stronie produktu i w publicznym portalu barwa
 // odsyłacza za słabo odróżnia go od tekstu obok, więc podkreślenie jest stałe (klasa
 // `odsylacz-w-tekscie`), a nie dopiero po najechaniu. Najechanie istnieje tylko przy myszy —

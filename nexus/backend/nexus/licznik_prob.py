@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Licznik nieudanych prób w Valkey: przeżywa restart procesu i jest wspólny dla wszystkich replik API.
 
 Okno stałe od pierwszej nieudanej próby klucza (domyślnie 15 minut): licznik

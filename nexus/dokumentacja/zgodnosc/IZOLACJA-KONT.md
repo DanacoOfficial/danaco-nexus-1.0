@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Izolacja kont
 
 Konta, plany i konta próbne prowadzi Nexus Home. Nexus kasuje dane konta natychmiast po zdarzeniu Home o usunięciu konta.

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Ślady OpenTelemetry: jeden ślad na przebieg, od żądania w API przez proces roboczy po serwer MCP.
 
 Identyfikatorem śladu przebiegu jest jego ``run_id`` (UUID ma 128 bitów, tyle co ``trace_id``),

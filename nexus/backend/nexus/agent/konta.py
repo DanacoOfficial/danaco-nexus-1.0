@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Konta Claude, na których pracuje CLI, i przełączanie między nimi.
 
 Tokeny OAuth kont leżą w profilu CLI, po jednym w pliku: ``<profil>/oauth-tokeny/<nazwa>``

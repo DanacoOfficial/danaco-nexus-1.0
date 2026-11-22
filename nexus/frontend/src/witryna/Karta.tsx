@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Karta i siatka kart całej witryny: szkło, obwódka, poświata pod kursorem i uniesienie
 // (`.landing-karta`, `.karta-akcji`), opcjonalna okładka u góry. Siatka odsłania karty kaskadą
 // po wejściu w kadr; ostatnia nieparzysta karta w dwóch kolumnach bierze całą szerokość.

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // 8.1: plik z drzewa Kodu otwiera wspólny podgląd (obrazy, edycja), a nie własny widok tekstu.
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";

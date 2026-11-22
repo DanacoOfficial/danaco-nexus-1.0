@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Lista i siatka plików: miniatury, zaznaczanie (pole, Shift+klik, Ctrl+klik), klawiatura
 // (strzałki, Enter, Spacja, F2, Delete, Ctrl+A) i przeciąganie do rozmowy w drugim panelu.
 //

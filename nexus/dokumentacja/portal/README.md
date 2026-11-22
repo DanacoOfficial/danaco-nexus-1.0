@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Portal produktowy Nexusa (`nexus.danaco-nexus.pl`)
 
 Witryna firmowa `danaco-nexus.pl` jest stroną Nexus Home; portal opisany tutaj działa pod `nexus.danaco-nexus.pl`. Portal to publiczna, wielosekcyjna witryna produktowa z własnym zapleczem treści (CMS na bazie

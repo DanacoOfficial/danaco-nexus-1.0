@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Sprawdzenie serwera po zimnym starcie albo restarcie usług: montowanie /danaco-nexus, cel
 # danaco-nexus.target i jego usługi, serwer Caddy, poczta z certyfikatem, chmura, aplikacja i przedsionek.
 # Tylko odczyt. Jako root (kontrola certyfikatu poczty czyta magazyn Caddy):

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Podgląd pliku z przestrzeni konta w oknie na cały ekran (telefon) albo dużym oknie
 // (komputer). Zawartość pokazuje wspólny `PodgladPliku`; obrazy PNG i JPEG można otworzyć
 // w edytorze. Okno stoi poza kontenerem modułu, bo `container-type` zamykałby

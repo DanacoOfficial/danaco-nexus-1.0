@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Raport badania: postęp pracy agenta na żywo, treść z klikalnymi przypisami i lista źródeł.
 
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";

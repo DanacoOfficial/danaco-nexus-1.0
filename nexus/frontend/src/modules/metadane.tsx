@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Metadane modułów ładowane od razu (nawigacja, paleta, ustawienia), bez kodu stron.
 //
 // Strony modułów wczytuje rejestr (registry.ts) na żądanie, dlatego to, co pasek boczny

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Klient procesu indeksującego: operacje ``KnowledgeBase`` wykonywane w osobnym procesie.
 
 Proces, który ma ustawione ``NEXUS_INDEXER_GNIAZDO``, nie wczytuje modelu osadzeń ani nie łączy się

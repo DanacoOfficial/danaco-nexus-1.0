@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Widok jednej rozmowy w panelu okna roboczego: nagłówek, wypowiedzi, pole wiadomości, przeciąganie
 // plików, dopiski i rozmowa głosowa. Każdy panel z rozmową ma własny egzemplarz (`useRozmowa`), więc dwie
 // rozmowy obok siebie mają osobne strumienie, pola wiadomości i załączniki.

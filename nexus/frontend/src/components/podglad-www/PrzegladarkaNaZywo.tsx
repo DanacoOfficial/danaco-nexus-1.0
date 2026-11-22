@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Przeglądarka agenta na żywo: obraz Chromium z serwera, sterowanie po „Przejmij”, narzędzia inspekcji.
 //
 // Obraz przychodzi strumieniem klatek JPEG (kanalNaZywo.ts) i jest rysowany na canvasie. Mysz,

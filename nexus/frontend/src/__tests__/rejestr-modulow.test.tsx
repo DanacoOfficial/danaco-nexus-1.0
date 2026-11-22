@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Rejestr modułów (11.9): metadane są od razu, strona modułu dopiero na żądanie.
 // Test pilnuje, żeby metadane w modules/metadane.tsx zgadzały się z eksportem `module`
 // z katalogu każdego modułu i żeby żaden moduł nie był w jednym miejscu bez drugiego.

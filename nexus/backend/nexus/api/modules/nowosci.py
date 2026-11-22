@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Co nowego w Nexusie — wykaz zmian wydania pisany dla klienta.
 
 Produkt zmienia się po kilkanaście razy dziennie, a użytkownik nie miał gdzie tego

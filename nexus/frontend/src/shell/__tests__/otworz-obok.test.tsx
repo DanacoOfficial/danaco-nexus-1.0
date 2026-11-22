@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // „Otwórz obok”: menu i Ctrl/⌘+kliknięcie na liście rozmów, przycisk w panelu zadań, Shift+Enter w palecie;
 // pliki rozmowy w kolejności pojawienia się.
 

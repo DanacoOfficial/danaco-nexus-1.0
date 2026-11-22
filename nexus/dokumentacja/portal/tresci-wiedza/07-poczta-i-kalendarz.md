@@ -7,6 +7,9 @@ autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
 zmieniono: 2026-10-01
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Jak podłączyć pocztę i kalendarz
 
 Nexus czyta Twoją dotychczasową skrzynkę, a nie zakłada nowej. Skrzynka `@nexus.mail.pl`, którą masz od rejestracji w Nexus Home, jest dla niego zwykłym kontem IMAP i SMTP: podłączasz ją tak samo jak każdą inną. Przed podłączeniem warto

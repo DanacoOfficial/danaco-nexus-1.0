@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Kanał podglądu przeglądarki agenta na żywo: jeden WebSocket do serwera (api/modules/przegladarka_na_zywo.py).
 //
 // Kanał ma jedną kopertę: każda wiadomość z serwera to obiekt z polami `typ` i `seq` (numer nadaje

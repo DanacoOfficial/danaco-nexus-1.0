@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kanały dla wyszukiwarek: mapa witryny, robots.txt i zgodność obu z trasowaniem portalu.
 
 Testy działają na samym module ``nexus.portal.kanaly`` — bez bazy i bez klienta HTTP — bo

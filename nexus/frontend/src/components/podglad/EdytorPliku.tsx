@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Edytor pliku tekstowego z zapisem: Ctrl+S, znacznik „zmieniony”, ostrzeżenie przed utratą zmian,
 // zapis z kontrolą wersji (If-Match: SHA-256 wczytanych bajtów), konflikt 412 → widok różnic.
 

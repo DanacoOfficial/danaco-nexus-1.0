@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Moduł Pliki: jedna przestrzeń konta zamiast osobnych ekranów „chmura” i „baza wiedzy”.
 //
 // Pliki wgrane przez użytkownika i wytworzone przez agenta leżą obok siebie, a układ

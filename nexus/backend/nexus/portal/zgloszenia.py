@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Zgłoszenia z formularza kontaktowego: powiadomienie zespołu i potwierdzenie dla nadawcy.
 
 Formularz zapisywał zgłoszenie w bazie i odpowiadał „wysłano”, ale nikt się o nim nie

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """`deploy/wydania/staging-setup.sh`: przedsionek na zasobach osobnych od produkcji.
 
 Skrypt uruchamia koordynator na serwerze. Test puszcza go w katalogu tymczasowym, jako bieżące

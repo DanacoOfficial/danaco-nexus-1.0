@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Renderer zawartości panelu. Rozmowę i moduł podaje powłoka (mają własne, ciężkie zależności
 // i stan); plik, terminal i podgląd strony rysują osobne komponenty paneli z tego katalogu.
 
