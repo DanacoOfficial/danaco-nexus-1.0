@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0100: Skrzynkę osobistą zakłada Nexus Home
 
 - Status: przyjęta (decyzje właściciela z 12.10.2026: konto zaczyna się w Nexus Home, skrzynki nie zakłada się osobno)

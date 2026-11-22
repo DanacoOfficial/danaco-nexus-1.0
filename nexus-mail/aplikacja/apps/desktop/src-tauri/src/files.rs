@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 //! Files the interface works with: attachments to upload, attachments and messages to save. The
 //! interface never gets a path it chose itself: a file can be read only after the person picked it in
 //! a system dialog (or the system handed it over to the app), and is written only where the person

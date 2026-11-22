@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 //! What the operating system hands to the app from outside: `mailto:` links, the return address of the
 //! browser sign-in and `.eml` / `.ics` files. Everything is classified here and delivered to the
 //! interface, or kept until the interface has started.

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Local date-times as JSCalendar writes them (`2026-10-12T09:30:00`): no zone, arithmetic on the
  * wall clock. Everything here treats the text as a point on a plain calendar; zones live in `zone.ts`.

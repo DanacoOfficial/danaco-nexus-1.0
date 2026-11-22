@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Environment for building Nexus Mail on danaco-nexus: shared caches and a pnpm store the account running the build can write.
 . /etc/profile.d/51-danaco-cache.sh
 export PNPM_CONFIG_STORE_DIR=/danaco-nexus/danaco-cache/accounts/$(id -un)/pnpm-store

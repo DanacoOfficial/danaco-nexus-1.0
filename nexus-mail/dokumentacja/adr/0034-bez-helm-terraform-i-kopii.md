@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0034: Bez Helm, Terraform i kopii zapasowych production
 
 - Status: przyjęta (decyzja właściciela z 12.10.2026: bez Helm i Terraform, wdrożenie Docker Compose i skrypty wydań); brak kopii zapasowych production to decyzja właściciela z 11.10.2026

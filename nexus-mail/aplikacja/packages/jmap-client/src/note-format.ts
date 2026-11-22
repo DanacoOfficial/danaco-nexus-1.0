@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * A note is an HTML message of the Notes folder. Metadata that has no message property
  * lives in `<meta>` tags of the document, so notes stay readable in any mail client and survive a

@@ -1,4 +1,6 @@
-<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0030: Skrzynki współdzielone organizacji
 
 Status: przyjęta, 2026-09-30; uzupełniona 2026-11-15 (wysyłka jako skrzynka; zakres prawa `read-send` przyjęty decyzją

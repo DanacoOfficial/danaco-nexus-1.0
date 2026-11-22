@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { type Identity, JmapNetworkError } from '@nexus-mail/jmap-client';
 import { type AttachmentRef, type ComposeFields, type Composer, isBlank, toDraftInput } from './composer.js';
 import { toBase64 } from './bytes.js';

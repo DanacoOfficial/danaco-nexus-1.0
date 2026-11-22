@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0043: Limity wysyłki organizacji i skrzynek
 
 - Status: przyjęta; w części dotyczącej interfejsu (panel administratora) zastąpiona przez ADR-0107 (decyzja właściciela z 12.10.2026: poczta bez limitów wysyłania i odbierania); część serwerowa — część serwerowa zastąpiona przez ADR-0101

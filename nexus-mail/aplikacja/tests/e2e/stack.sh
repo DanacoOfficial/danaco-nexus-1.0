@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # End-to-end stack of the clients on a real mail server: Nexus Home (backend and pages behind Caddy), the
 # control plane (issuer of the mail-server tokens, ADR-0031), the administration API, the assistant and the
 # three Next.js applications on one host, as in production (poczta.localhost behind Caddy: webmail at the

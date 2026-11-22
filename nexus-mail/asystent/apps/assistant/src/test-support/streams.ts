@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /** A byte stream split at the given points, to exercise chunk boundaries. */
 export function bytes(text: string, splits: number[] = []): ReadableStream<Uint8Array> {
   const encoded = new TextEncoder().encode(text);

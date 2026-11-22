@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { htmlToText, snippetOf } from './mime.js';
 import { assertPublicHttpsUrl, type HostLookup } from './net-guard.js';
 import { statusError } from './http.js';

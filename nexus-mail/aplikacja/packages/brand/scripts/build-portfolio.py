@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Builds the presentation boards (portfolio) of the approved Nexus Mail mark: mock-ups of the mark in use.
 
 Usage: build-portfolio.py OUTPUT_DIR [--direction ID]

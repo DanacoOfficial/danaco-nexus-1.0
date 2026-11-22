@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { randomUUID } from 'node:crypto';
 import { type Actor, authorize, authorizeGrant, type Operation, type Role } from '@nexus-mail/rbac';
 import { type AuditRecord, type AuditStore, type RoleAssignment, type RoleStore } from './stores.js';

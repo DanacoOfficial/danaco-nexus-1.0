@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0089: Znak Nexus Mail — wybór kierunku (następca ADR-0013)
 
 - Status: **przyjęta** — znak Nexus Mail: „Wysyłka” w palecie „Głębia” (decyzja właściciela z 12.10.2026)

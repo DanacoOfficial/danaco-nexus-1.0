@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Texts of the calendar, task, contact and note screens of the desktop and mobile apps that go beyond the first
  * versions of those screens: repeat and reminder editors, task lists, calendars, sharing, contacts and notes.

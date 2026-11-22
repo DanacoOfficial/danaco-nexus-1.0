@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Sets owner, mode and ACL of the secret files of a Nexus Mail stage on the danaco-nexus host (run as root).
 #
 #   uprawnienia-sekretow.sh production|staging [--sprawdz]   (the former produkcja|przedsionek work too)

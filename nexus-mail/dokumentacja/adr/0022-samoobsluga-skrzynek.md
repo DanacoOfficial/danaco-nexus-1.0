@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0022: Samoobsługowe zakładanie skrzynek (Account Center)
 
 - Status: zastąpiona w części zakładania skrzynki osobistej: skrzynkę zakłada Nexus Home razem z kontem (decyzje właściciela z 12.10.2026: konto zaczyna się w Nexus Home, skrzynki nie zakłada się osobno; ADR-0100 i ADR-0104 — serwer, ADR-0105 — Account Center); adres logowania i tokeny zmienione przez ADR-0031 (pierwsza skrzynka konta Home w płaszczyźnie sterowania).

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Minimal W3C Design Tokens (DTCG) reader: flattens groups into dotted paths and resolves
  * `{path.to.token}` aliases. Style Dictionary produces the published outputs; this reader lets

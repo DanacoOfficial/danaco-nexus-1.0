@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Monitoring: docker compose -f compose.yaml -f compose.observability.yaml up -d
 # Prometheus probes every service's health endpoint (blackbox) and mail ports, scrapes Caddy and Stalwart;
 # Loki receives the JSON logs of all containers through Alloy; Tempo receives OpenTelemetry traces of the

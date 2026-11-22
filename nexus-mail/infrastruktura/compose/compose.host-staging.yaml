@@ -1,4 +1,6 @@
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Staging of Nexus Mail on the danaco-nexus host (with compose.host.yaml): its own mail server with the antivirus
 # milter (clamd, fail-open: decision D19), as in compose.yaml, but without public mail ports or edge. The gateway of the host serves
 # PUBLIC_HOST behind the staging password: webmail at the root, settings under /ustawienia, the admin portal

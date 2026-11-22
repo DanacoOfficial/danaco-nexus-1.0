@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
 /* Entrance of a floating panel: fades in and rises a few pixels; reduced motion zeroes the duration through the tokens. */
 .nm-enter {
   animation: nm-enter var(--nm-motion-duration-normal) var(--nm-motion-easing-emphasized) both;

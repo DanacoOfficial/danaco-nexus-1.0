@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Bytes of attachments and pictures that stay on this device while a message is written (ADR-0096). An encrypted
  * message must not send its attachments to the server as separate blobs: they would sit there readable until the blob

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Local replica of the account used by the sync engine. Web implements it on IndexedDB, desktop on
  * the same web storage, mobile on SQLite; `MemoryStore` is the reference implementation and the

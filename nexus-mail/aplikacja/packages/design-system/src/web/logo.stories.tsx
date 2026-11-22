@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import adres from '../../../brand/dokumentacja/kierunki-2026-10/1-adres/logo-mark.json' with { type: 'json' };
 import odebrane from '../../../brand/dokumentacja/kierunki-2026-10/2-odebrane/logo-mark.json' with { type: 'json' };

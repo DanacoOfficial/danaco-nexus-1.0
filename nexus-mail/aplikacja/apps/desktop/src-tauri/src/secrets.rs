@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 //! Tokens of the signed-in account in the system key store (Keychain, Credential Manager, Secret
 //! Service). The interface never names an arbitrary entry: only the fixed names below exist.
 

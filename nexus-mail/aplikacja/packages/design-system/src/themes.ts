@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import primitives from '../tokens/primitives.tokens.json' with { type: 'json' };
 import amoled from '../tokens/themes/amoled.tokens.json' with { type: 'json' };
 import dark from '../tokens/themes/dark.tokens.json' with { type: 'json' };
