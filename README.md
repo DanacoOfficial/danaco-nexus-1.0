@@ -1,4 +1,11 @@
 <!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png">
+  <img src=".github/assets/banner.png" alt="Danaco Nexus 1.0" width="100%">
+</picture>
+</p>
+
 # Danaco Nexus 1.0
 
 Repozytorium główne Nexus 1.0 (GitHub `DanacoGroup/danaco-nexus-1.0`). Nexus Home, Nexus Mail i Nexus One mają na serwerze
