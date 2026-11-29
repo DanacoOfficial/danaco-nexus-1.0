@@ -6,6 +6,8 @@
 </picture>
 </p>
 
+> **About.** Danaco Nexus 1.0: main repository of the project — Nexus, Nexus One, Nexus Mail, Nexus Home and the platform. Part of [Danaco Official](https://github.com/DanacoOfficial), owned by Danaco Holding Group sp. z o.o. The documentation below is written in Polish.
+
 # Danaco Nexus 1.0
 
 Repozytorium główne Nexus 1.0 (GitHub `DanacoGroup/danaco-nexus-1.0`). Nexus Home, Nexus Mail i Nexus One mają na serwerze
