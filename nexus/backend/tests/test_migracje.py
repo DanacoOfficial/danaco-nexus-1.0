@@ -1,4 +1,6 @@
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Migracje schematu (Alembic): pusta baza, baza sprzed migracji, zgodność z modelami, start procesów.
 
 Migrację wykonuje krok wdrożenia (``nexus-cli schemat --migruj``); procesy usług schematu nie zmieniają.

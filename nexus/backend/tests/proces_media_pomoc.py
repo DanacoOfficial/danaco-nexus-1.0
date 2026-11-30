@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Proces ``media`` w tle dla testów API, które zlecają zadania modułów i czekają na wynik.
 
 API tylko zapisuje zadanie w kolejce (``module_jobs``); wykonuje je osobny proces ``media``

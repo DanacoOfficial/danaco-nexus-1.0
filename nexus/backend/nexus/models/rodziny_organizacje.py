@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Rodziny i organizacje: członkostwo, zaproszenia i zasady profilu przeglądarki Nexus One.
 
 Konta prowadzi Nexus Home; tu leży wyłącznie przynależność konta (``sub``) do rodziny albo organizacji

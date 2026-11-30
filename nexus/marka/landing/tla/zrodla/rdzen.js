@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Rdzeń teł WebGL 2 Danaco Nexus. Wspólny dla aurora, luk, konstelacja i noc; skrypt budowy
 // (narzedzia/zbuduj.mjs) dokleja go do każdego tła, więc każde tło to jeden samodzielny plik JS.
 

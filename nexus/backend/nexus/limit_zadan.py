@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Ograniczenie częstości żądań API, wspólne dla wszystkich replik (Valkey).
 
 Okno stałe 60 s: licznik ``nexus:limit:<rodzaj>:<podmiot>:<numer okna>`` rośnie z każdym żądaniem

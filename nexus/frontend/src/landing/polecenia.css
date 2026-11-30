@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
 /* Sekcja „Powiedz to własnymi słowami” (landing/SekcjaPolecen.tsx).
    Barwa wybranego tematu przychodzi zmienną `--barwa`; czasy, drogi i krzywe — z tokenów ruchu.
    Ograniczony ruch wycisza animacje regułą `:root[data-ruch="ograniczony"]` w styles.css. */

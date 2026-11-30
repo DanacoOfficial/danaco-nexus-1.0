@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Podgląd ekranu piaskownicy studia projektowego w interfejsie Nexusa.
 
 Piaskownica studia (broker stref ``danaco-srodowiska``) wystawia ekran przez noVNC na gnieździe

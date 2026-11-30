@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Przelicznik planów jako obietnica względna („5 razy więcej pracy”), nie opis rozliczeń — liczby wyłącznie
 // z cennika Nexus Home; jednostką jest plan z podstawowym zakresem pracy asystenta. Słowo „kredyt” nie
 // wychodzi do klienta.

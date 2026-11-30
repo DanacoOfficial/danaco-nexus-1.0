@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Wywołania API zarządzania Stalwarta (JMAP, obiekty ``x:*``) bez stalwart-cli.
 
 Po przełączeniu katalogu tokenów poczty jako domyślnego hasło administratora przestaje działać, więc

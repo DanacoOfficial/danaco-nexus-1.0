@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Warstwa ruchu: budowa znaku w momentach, klatka zastępcza tła i kaskada wejścia.
 // Sam ruch opisuje CSS — tutaj sprawdzamy to, co widzi drzewo dostępności i układ.
 

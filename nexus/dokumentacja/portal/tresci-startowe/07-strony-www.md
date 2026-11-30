@@ -7,6 +7,9 @@ autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
 zmieniono: 2026-09-30
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Moduł Strony: strona WWW pod adresem Nexusa
 
 Ta strona opisuje ekrany modułu. Jak zaplanować treść i przygotować stronę do pokazania klientom, podpowiada poradnik [„Jak zbudować i opublikować stronę”](/portal/wiedza/strona-od-opisu-do-publikacji).

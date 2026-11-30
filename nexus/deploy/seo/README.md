@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # SEO: pomiar i czynności poza kodem
 
 Ten katalog zawiera pomiar z dziennika dostępu oraz opis czynności na kontach właściciela, których nie da się zamknąć w kodzie aplikacji: Search Console i Bing, wynik z GitHuba, serwisy własne i kontrola odpowiedzi asystentów AI. Opisy i teksty są gotowe do wklejenia.

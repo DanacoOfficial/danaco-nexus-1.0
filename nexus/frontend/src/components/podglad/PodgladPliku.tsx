@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Wspólny podgląd plików dla czatu, Plików, Chmury, Kodu i Stron: HTML, obrazy, Markdown, tekst, JSON, PDF
 // (oraz audio i wideo), z edycją tekstu i zapisem z kontrolą wersji.
 

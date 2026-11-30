@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Zakresy kluczy urządzeń: które części API otwiera klucz danego rodzaju.
 
 Sesja przeglądarki (ciasteczko) i token aplikacji Nexus One nie podlegają tym zakresom. Klucz

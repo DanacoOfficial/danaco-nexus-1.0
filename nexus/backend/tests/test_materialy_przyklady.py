@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Pliki przykładowe witryny: każdy odnośnik ``/przyklady/…`` w treściach portalu
 i w komponentach strony produktu wskazuje istniejący plik do 300 kB; cztery strony zastosowań
 mają przykład i wstęp 80–120 słów."""

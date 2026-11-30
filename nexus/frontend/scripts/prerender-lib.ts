@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Czyste funkcje prerenderu (bez odwołań do systemu plików i sieci): składanie dokumentu,
 // zapis znaczników nagłówka, ścieżki plików wyniku. Używa ich `prerender.ts`, sprawdzają je testy.
 // Tylko składnia usuwalna przez Node (bez enum i właściwości w konstruktorach): plik działa

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Własni agenci: zapisane specjalizacje, które uruchamia się jednym kliknięciem.
 //
 // Moduł nazywał się „Agenci”, a nie dało się w nim utworzyć żadnego agenta — były tylko

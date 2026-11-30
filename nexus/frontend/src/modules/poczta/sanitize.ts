@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Bezpieczne wyświetlanie treści HTML e-maili: DOMPurify (osobna instancja), bez zdalnych obrazów domyślnie.
 //
 // Zdalne obrazy (śledzące piksele) są domyślnie blokowane; po zgodzie użytkownika ładuje je

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Zdarzenia lejka: taksonomia i zapis zdarzeń, których nie da się wyliczyć z danych.
 
 Założenie konta, płatności, rezygnacje i zaproszenia mają ślad w danych Nexus Home.

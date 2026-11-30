@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kontrole diagnostyki (``nexus-cli doctor``) zapisane w osobnych modułach tego pakietu.
 
 ``doctor.py`` miał jedną listę kroków, więc każda nowa kontrola zmieniała ten sam plik co

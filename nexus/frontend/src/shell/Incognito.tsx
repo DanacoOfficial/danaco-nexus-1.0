@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Tryb incognito rozmowy: przełącznik przy nowej rozmowie i pasek, który przez cały czas mówi, w jakim
 // trybie toczy się rozmowa. Rozmowa incognito nie trafia na listę, do historii ani do bazy wiedzy, a serwer
 // kasuje ją razem z plikami po zakończeniu albo po bezczynności (`nexus.incognito`).

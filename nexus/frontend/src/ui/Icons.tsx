@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Zestaw ikon biblioteki: obrys currentColor, siatka 24 px, tokeny --icon-*.
 // Komponenty przyjmują ikonę jako węzeł (prop `icon`), więc można podać dowolny rysunek.
 

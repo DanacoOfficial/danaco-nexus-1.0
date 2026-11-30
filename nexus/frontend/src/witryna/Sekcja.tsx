@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Sekcja witryny: jeden rytm odstępów i opcjonalne tło z pakietu grafik. Na stronie produktu
 // sekcja idzie na całą szerokość okna z pasmem w środku (`pelna`); w portalu pasmo daje
 // już `<main>`, więc sekcja tylko odmierza rytm.

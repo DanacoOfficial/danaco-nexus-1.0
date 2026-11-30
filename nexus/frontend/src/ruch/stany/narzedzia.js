@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Kopia 1:1 z motion/stany/kod/narzedzia.js — dziesięć animacji pracy agenta (mikro i duża).
 // Jedyna zmiana: import rdzenia. Zgodność z oryginałem pilnuje backend/tests/test_ruch_kopia.py.
 import { NexusRuch } from "./ruch.js";

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Katalog programów serwera przed wydaniem: skille, ścieżki i działanie programów.
 
 28 września 2026 ręczny przegląd znalazł naraz: 45 programów bez skilla, generator indeksu dzielący

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Godziny dostępu dziecka w ustawieniach rodziny (ADR-0060 Nexus One).
 
 Rewizja wyłącznie dodająca: kolumna ``rodziny_zasady_dzieci.godziny_dostepu`` jest opcjonalna (``NULL`` — bez

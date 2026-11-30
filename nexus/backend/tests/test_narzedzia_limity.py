@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Limity zasobów i izolacja plikowa programów uruchamianych przez narzędzia (kryterium 6.5).
 
 Testy sprawdzają złożone polecenie (``prlimit``, ``bwrap``), nie uruchamiają programów.

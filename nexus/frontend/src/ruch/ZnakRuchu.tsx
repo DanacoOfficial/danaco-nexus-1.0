@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Znak Danaco Nexus w ruchu: jeden komponent na wszystkie momenty stanu aplikacji.
 // Geometria z `logo/svg/symbol.svg` (siatka 84 × 84), choreografia z motion/start/README.md.
 // Ruch opisuje arkusz `znak.css`; tutaj jest tylko budowa SVG i pilnowanie pola widzenia.

@@ -7,6 +7,9 @@ autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
 zmieniono: 2026-09-30
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Jak zbudować i opublikować stronę
 
 Stronę opisujesz zdaniami, a moduł Strony składa ją na żywo: widzisz szkic obok rozmowy

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Digital Asset Links aplikacji Android: ``/.well-known/assetlinks.json`` (bez logowania).
 
 Android sprawdza ten plik na domenie aplikacji (``app.danaco-nexus.pl``), zanim uzna aplikację za

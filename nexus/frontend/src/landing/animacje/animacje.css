@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
 /* Animacje strony produktu. Zasada: styl bazowy to kadr końcowy, ruch dokłada
    dopiero `data-gra="true"` (element w kadrze, bez ograniczonego ruchu) – prerender, brak skryptu
    i ograniczony ruch pokazują stan końcowy. Czasy i krzywe z tokenów ruchu. */

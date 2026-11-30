@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Dane początkowe prerenderu: kontekst wspólny dla serwera (budowa strony) i przeglądarki
 // (hydratacja). Serwer zbiera dane strony i znaczniki nagłówka, przeglądarka odczytuje je
 // z `<script type="application/json" id="dane-poczatkowe">` i rysuje ten sam drzewo.

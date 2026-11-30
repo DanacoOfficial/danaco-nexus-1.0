@@ -7,6 +7,9 @@ autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
 zmieniono: 2026-09-30
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Jak zlecić projekt logo
 
 Logo zlecasz w rozmowie, tak jak zleciłbyś je grafikowi: piszesz, czym firma się zajmuje,

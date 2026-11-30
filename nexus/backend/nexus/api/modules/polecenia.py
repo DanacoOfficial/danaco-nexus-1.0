@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Polecenia „/” dostępne w rozmowie z agentem — lista dla menu w polu wiadomości.
 
 Źródło jest jedno: ``nexus.agent.polecenia`` (ta sama lista decyduje w runnerze, co trafia do CLI).

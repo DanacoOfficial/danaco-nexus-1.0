@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Wspólny przełącznik animacji sekcji: ruch biegnie tylko w kadrze i bez ograniczonego ruchu.
 // Prerender i pierwszy render hydratacji rysują kadr końcowy (`data-gra="false"`).
 

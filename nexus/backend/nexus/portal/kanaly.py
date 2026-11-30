@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kanały portalu dla wyszukiwarek i czytników: Atom 1.0, ``sitemap.xml`` i ``robots.txt``.
 
 Adresy budowane są z adresu publicznego (``NEXUS_PORTAL_PUBLIC_URL`` albo ``NEXUS_PUBLIC_URL``)

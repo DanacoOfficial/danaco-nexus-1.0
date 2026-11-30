@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Narzędzie do użycia po wdrożeniu replik (jednostki danaco-nexus-api-replika i danaco-nexus-worker-2 z
 # szablonów platformy są zainstalowane i działają); wydania (wypchnij.sh) go nie wołają. Po przestawieniu
 # wersji produkcji (dowiązanie `app`) uruchamia ponownie repliki API i procesy po kolei, tak żeby w każdej

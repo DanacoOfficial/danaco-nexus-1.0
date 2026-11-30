@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Wejście bez konta i własne dokumenty prawne portalu zostały usunięte (umowa planów platformy):
 // regulamin, prywatność, cookies i kontakt są w Nexus Home, a jedynym śladem „/wyprobuj” jest
 // przekierowanie na zakładanie konta w kontoHome.ts. Treści portalu (dokumentacja/portal) pilnuje

@@ -1,3 +1,6 @@
+-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+-- https://github.com/DanacoOfficial | support@danaco-group.pl
 -- Rola przedsionka bez superużytkownika: nexus_test_app jest właścicielem bazy nexus_przedsionek
 -- i jej obiektów, a konto systemowe przedsionka (danaco-nexus-test) loguje się nią przez peer z mapą
 -- pg_ident „przedsionek” (deploy/postgres/pg_ident.conf.szablon). Do bazy nexus (produkcja) rola nie

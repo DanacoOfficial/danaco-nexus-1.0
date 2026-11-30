@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Mostek aplikacji Android w oknie Nexusa (wstrzykiwany na początku dokumentu, tylko https://app.danaco-nexus.pl).
 // Po zalogowaniu tworzy klucz urządzenia (POST /api/urzadzenia) i przekazuje go do natywnego magazynu,
 // zgłasza rozpoczęte zadania (lokalne powiadomienia po ich zakończeniu) i udostępnia window.nexusAndroid.

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Reguła „Aurora nie na tekście” (DESIGN_SYSTEM, rozdz. 3 i 4.2): gradient Aurory znaczy
 // „AI pracuje” — znak, awatar asystenta, wysyłka, stan agenta — i nie jest kolorem tekstu.
 // Jedyny wyjątek to druga połowa nagłówka strony produktu, i to tylko w motywie ciemnym:

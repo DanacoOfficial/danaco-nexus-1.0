@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // „Rutyna oddaje czas”: karty powtarzalnych czynności z akapitu sekcji 06 sypią
 // się na stos, dostają haczyk i składają w jedną kartę „Zrobione”, a obok wypełnia się pierścień
 // czasu. Pętla 10 s w kadrze; przy ograniczonym ruchu karta „Zrobione” i pełny pierścień.

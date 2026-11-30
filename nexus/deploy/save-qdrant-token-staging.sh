@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Token Qdranta przedsionka ograniczony do jego kolekcji: JWT HS256 podpisany kluczem API
 # produkcji, z dostępem „rw” wyłącznie do kolekcji przedsionka — na kolekcji produkcji Qdrant odpowiada
 # 403. Wymaga Qdranta z jwt_rbac (QDRANT_JWT_RBAC=true w repozytorium/platforma/kontrole/wartosci-<serwer>.env).

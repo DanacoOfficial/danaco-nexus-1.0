@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Karta 7.4: układ Strony (edytor), Poczty i Kalendarza zależy od szerokości panelu modułu,
 // nie okna. Klasy okna (`md:`, `lg:`) zastąpiły warianty kontenerowe Tailwind 4 z zachowaniem
 // progów: `sm:` (40 rem) → `@xl:` (36 rem), `md:` (48 rem) → `@3xl:` (48 rem),

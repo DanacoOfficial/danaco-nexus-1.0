@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Ostatnia siatka pod interfejsem: gdy któryś komponent rzuci wyjątek w trakcie rysowania,
 // React zdejmuje **całe** drzewo i użytkownik zostaje z pustą stroną — bez słowa wyjaśnienia
 // i bez wyjścia. Ta granica zamienia pustą stronę na zdanie i przycisk.

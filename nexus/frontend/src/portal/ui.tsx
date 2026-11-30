@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Wspólne elementy interfejsu portalu: nawigacja wewnętrzna, sekcje, karty, formularze i komunikaty.
 // Wszystkie barwy i obramowania pochodzą z ról semantycznych arkusza aplikacji (src/styles.css).
 

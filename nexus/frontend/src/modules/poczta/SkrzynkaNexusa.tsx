@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Skrzynka w domenie Nexusa (nexus.mail.pl): odesłanie do skrzynki konta Nexus Home (adres z przyciskiem „Kopiuj”)
 // oraz obsługa skrzynek założonych wcześniej przez Nexusa — hasła aplikacji do programów pocztowych, eksport
 // i usunięcie. Nexus nie zakłada skrzynek: skrzynkę ma konto od rejestracji w Nexus Home.

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Jeden opis tego, co wychodzi poza serwer przy zadaniu agenta. Źródło: polityka prywatności
 // platformy (Nexus Home, https://danaco-nexus.pl/prywatnosc): ten sam zakres w każdym miejscu witryny, bo
 // prywatność jest głównym argumentem produktu, a cztery różne wersje podważały każdą z nich.

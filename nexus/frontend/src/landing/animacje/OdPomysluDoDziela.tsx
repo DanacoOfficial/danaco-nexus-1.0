@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // „Od pomysłu do dzieła”: pisze się zdanie z akapitu sekcji 04, a punkt światła
 // rysuje obrys trzech dzieł – znaku, plakatu i kadru filmu. Pętla 9 s w kadrze, przy
 // ograniczonym ruchu trzy gotowe dzieła z podpisami.

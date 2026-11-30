@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Jedna stopka i jeden pasek witryny (uwaga właściciela 5): żaden plik poza `witryna/`
 // nie definiuje własnej stopki ani stałego paska nawigacji strony publicznej.
 

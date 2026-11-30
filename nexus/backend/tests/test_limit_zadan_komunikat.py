@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Komunikat odmowy przy pełnym limicie zadań naraz.
 
 Komunikat mówi, ile zadań trwa, gdzie je zobaczyć, i odsyła do wyższego planu tylko wtedy,

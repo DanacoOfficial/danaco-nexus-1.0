@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Obszar tekstu wielowierszowego (ui-kit, sekcja „TextArea”): rośnie z treścią, licznik znaków
 // ostrzega od 90% limitu. Ctrl+Enter zatwierdza formularz.
 

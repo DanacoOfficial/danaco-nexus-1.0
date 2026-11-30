@@ -7,6 +7,9 @@ autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
 zmieniono: 2026-10-01
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Jak zlecać zadania
 
 Ta strona opisuje okno czatu. Jak ująć polecenie, żeby wynik był od razu dobry, podpowiada poradnik [„Jak formułować polecenia”](/portal/wiedza/jak-formulowac-polecenia).

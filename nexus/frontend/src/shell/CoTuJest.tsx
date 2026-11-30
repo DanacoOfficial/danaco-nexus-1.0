@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Jednorazowa karta „Co tu jest” na pustym czacie: pierwsze wejście bez zgadywania, do czego służą
 // moduły obok czatu. Znika po „Rozumiem” i nie wraca (pamięć przeglądarki, a bez niej – do końca karty).
 

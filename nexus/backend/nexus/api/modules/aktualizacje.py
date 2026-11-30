@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kanał automatycznej aktualizacji Nexus Desktop: pliki dla ``electron-updater`` (dostawca „generic”).
 
 Klient pobiera ``latest.yml`` (wersja, nazwa instalatora i jego suma SHA-512), a potem instalator i

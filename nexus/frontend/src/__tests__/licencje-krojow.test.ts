@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Licencja krojów pisma. Figtree, Inter i Cascadia Code są na licencji SIL Open Font License 1.1,
 // której warunek 2 wymaga, żeby każda kopia kroju szła z notą o prawach autorskich i tekstem
 // licencji. Aplikacja podaje kroje spod /kroje/ (kopiuje je z pakietu marki

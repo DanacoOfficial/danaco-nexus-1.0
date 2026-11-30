@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // 7.4 planu naprawy: układ modułu Kod zależy od szerokości jego kontenera, nie okna przeglądarki.
 
 import { describe, expect, it } from "vitest";

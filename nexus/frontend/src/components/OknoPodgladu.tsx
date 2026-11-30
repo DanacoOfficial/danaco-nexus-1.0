@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Okno nakładkowe z podglądem pliku rozmowy: telefon i miejsca poza oknem roboczym
 // (w oknie roboczym od 1024 px plik otwiera się w panelu obok rozmowy).
 

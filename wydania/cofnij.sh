@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Cofa produkcję aplikacji do punktu przywracania (jedno polecenie, bez budowania).
 #
 #   wydania/cofnij.sh <aplikacja> [N]   — production/current na rollback/N (domyślnie 1)

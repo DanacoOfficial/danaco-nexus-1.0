@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Gdy kawałek z xterm.js nie da się pobrać (brak sieci, nowe wydanie), panel mówi o tym po polsku
 // i nie otwiera połączenia.
 

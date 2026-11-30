@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Mock brokera Code CLI dla testów funkcji, które uruchamiają profile ``nexus/*``.
 
 Mock słucha na gnieździe UNIX w wątku, sprawdza żądanie tak jak broker (``code_cli_broker.parse_request``)

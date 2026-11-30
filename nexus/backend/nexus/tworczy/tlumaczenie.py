@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Tłumaczenie tekstu i dokumentów z zachowaniem układu.
 
 Treść tłumaczy Claude (Claude Code CLI, ``claude -p`` bez narzędzi) w partiach segmentów.

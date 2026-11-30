@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Utrata podglądu zadania: gdy strumień zdarzeń padnie na dobre, każdy z czterech śledzących
 // (czat, rozmowa modułu twórczego, sesja modułu Kod, raport Badań) mówi o tym wprost i wczytuje stan
 // z serwera — bez ponownego śledzenia, które przy 404 padłoby od razu znowu.

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Twarde spacje w tekstach strony produktu i portalu — te same reguły co w wiadomościach
 // (`narzedzia/poczta/system.py`, funkcja `typografia`): jednoliterowy spójnik albo przyimek nie
 // zostaje na końcu wiersza, myślnik nie zaczyna wiersza, liczba nie odrywa się od jednostki,

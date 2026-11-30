@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Stawia przedsionek na zasobach osobnych od produkcji: baza PostgreSQL, katalog danych,
 # kolekcja Qdrant, baza Valkey i profil Claude. Chmurę testową (osobny Nextcloud) zakłada
 # deploy/chmura/staging.sh; ten skrypt tylko sprawdza, że przedsionek nie wskazuje chmury produkcji.

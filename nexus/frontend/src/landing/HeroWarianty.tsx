@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Hasła pierwszego ekranu zmieniane w pętli z przenikaniem. Hasło i podhasło wariantu leżą razem
 // w jednej komórce siatki z pozostałymi wariantami, więc wysokość bloku jest stała (bez przeskoku
 // układu), a prerender ma w HTML-u pierwszy wariant widoczny i pozostałe ukryte przed czytnikami

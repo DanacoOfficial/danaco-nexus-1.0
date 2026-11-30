@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Panel administratora: redagowanie treści portalu i podgląd wiadomości z formularza kontaktowego.
 // Dostęp daje sesja administratora aplikacji (te same ciasteczko i nagłówek co w pozostałym API).
 

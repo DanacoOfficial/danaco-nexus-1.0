@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Teksty sprzedażowe zgodne z cennikiem serwera: kwoty w pytaniu o cenę (także w danych FAQPage),
 // limit pliku po ludzku i brak zdań, które przeczą sobie nawzajem albo stanowi produktu.
 

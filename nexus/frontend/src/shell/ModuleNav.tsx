@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nawigacja modułów: pionowy pasek na komputerze, dolny pasek z arkuszem „Więcej” na telefonie.
 
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";

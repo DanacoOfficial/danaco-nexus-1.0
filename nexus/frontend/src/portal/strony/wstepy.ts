@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Wstępy list portalu (blog, centrum wiedzy, dokumentacja): 80–120 słów, reklamowo, do osoby
 // prowadzącej sprawy domowe i jednoosobową firmę; tytuły i opisy list dla wyszukiwarki.
 // Karta 6.9 planu naprawy – wstęp nad listą daje stronie treść także wtedy, gdy lista jeszcze się wczytuje.

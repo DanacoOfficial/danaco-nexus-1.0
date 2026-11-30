@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Urządzenia: klucze dla rozszerzenia, Nexus Desktop i urządzeń własnych, lista i cofanie kluczy
 // (także tych, które telefon i Nexus Desktop zakładają same z sesji okna), powiadomienia push
 // na tym urządzeniu i instalatory do pobrania. Kod QR niesie adres serwera i klucz, ale dziś

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Przewijanie modułów: powłoka daje modułowi stałą wysokość, więc moduł z treścią wyższą niż ekran
 // musi mieć własny pojemnik `overflow-y-auto`. Bez niego „Pobierz moje dane”, faktury i ostatni
 // agent były nieosiągalne.

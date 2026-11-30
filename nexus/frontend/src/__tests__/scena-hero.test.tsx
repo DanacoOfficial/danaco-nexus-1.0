@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nagranie w hero chodzi w pętli, więc ruch na stronie produktu nie kończy się sam.
 // WCAG 2.2.2 wymaga wtedy sposobu zatrzymania go — te testy pilnują, żeby przycisk
 // istniał, działał i żeby ręczne wstrzymanie nie było wznawiane przez obserwatora

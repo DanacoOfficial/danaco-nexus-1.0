@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 'use strict';
 // Ustawienia aplikacji (plik JSON w katalogu danych) i klucz urządzenia zaszyfrowany
 // przez safeStorage (DPAPI konta Windows). Klucza nigdy nie pokazujemy w interfejsie.

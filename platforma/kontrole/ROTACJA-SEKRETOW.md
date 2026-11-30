@@ -1,4 +1,6 @@
-<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Rotacja sekretów Danaco Nexus (ns341156)
 
 Wykaz obejmuje każdy plik katalogów sekretów etapów (`/etc/danaco/secrets/danaco-nexus-1.0/nexus/production`

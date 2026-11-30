@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Zakłada klucz API Qdranta: losowy klucz w dwóch plikach katalogu sekretów etapu produkcji
 # (/etc/danaco/secrets/danaco-nexus-1.0/nexus/production, nie w config/) —
 # qdrant-api-key (czyta go aplikacja: NEXUS_QDRANT_API_KEY_FILE) i qdrant.env

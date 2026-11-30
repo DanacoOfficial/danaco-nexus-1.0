@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Tabele kont Nexus Home w Nexusie: pamięć odpowiedzi Home o koncie, logowania w toku, obciążenia.
 
 ``konta_home`` nie jest kontem: to ostatnia odpowiedź Home o koncie (nazwa do nagłówka, grupa do sumy

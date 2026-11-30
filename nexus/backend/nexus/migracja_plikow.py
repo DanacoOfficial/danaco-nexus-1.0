@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Przeniesienie plików z magazynu dyskowego do magazynu S3 z weryfikacją SHA-256 każdego pliku.
 
 Polecenie ``nexus-cli migracja-plikow`` jest wznawialne: obiekt, który już jest w kubełku i ma sumę

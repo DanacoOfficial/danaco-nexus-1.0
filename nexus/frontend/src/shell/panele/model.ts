@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Model układu paneli okna roboczego: typy zawartości, stan układu i czysty reduktor.
 //
 // Okno ma jeden albo dwa panele. Każdy panel ma własną zawartość (rozmowa, moduł, plik,

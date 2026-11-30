@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Testy end-to-end platformy Nexus 1.0 na żywym etapie: jedno konto testowe Nexus Home.
 
     python3 testy-e2e/e2e_platformy.py staging|production [--tylko nazwy] [--oczekujace]

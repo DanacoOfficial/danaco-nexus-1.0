@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Twórca stron: zarządzanie stronami, podgląd szkicu i publikacja pod ``/s/<adres>/``.
 
 Strony użytkownika są serwowane z osobną, restrykcyjną polityką CSP z dyrektywą ``sandbox``:

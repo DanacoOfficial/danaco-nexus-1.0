@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Leniwe wczytanie teł z pakietu `landing/tla`; moduły rejestrują się w `window.DanacoTla`.
 // API i opcje: landing/tla/README.md, rozdz. 3.
 

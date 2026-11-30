@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """deploy/instalacja.sh: binarium Qdranta pobrane z sieci przechodzi kontrolę SHA-256 przed rozpakowaniem.
 
 Valkey i Nextcloud były sprawdzane, Qdrant nie (audyt 03.10.2026). FrankenPHP zostaje bez sumy

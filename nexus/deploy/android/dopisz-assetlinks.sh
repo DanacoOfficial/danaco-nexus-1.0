@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Dopisuje odciski SHA-256 certyfikatów podpisu aplikacji Android do assetlinks.json etapu produkcji.
 #
 #   deploy/android/dopisz-assetlinks.sh <pakiet> <odcisk> [<odcisk>...]

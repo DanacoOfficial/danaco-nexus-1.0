@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Polecenia „/” rozmowy — lista z serwera (`GET /api/polecenia`, źródło: backend/nexus/agent/polecenia.py).
 // Ta sama lista decyduje na serwerze, co trafia do agenta; menu pokazuje tylko polecenia,
 // które klient może wpisać (zablokowanych serwer nie wysyła).

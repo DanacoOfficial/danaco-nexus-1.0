@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Odtwarzalna budowa podpisanej aplikacji Android Nexusa (APK wydania).
 #
 # Użycie:  deploy/android/buduj-apk.sh [--tylko-narzedzia] [--bez-testow] [--nowy-klucz]

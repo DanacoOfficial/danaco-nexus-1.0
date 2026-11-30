@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 'use strict';
 // Połączenie lokalnego agenta z serwerem Nexusa: WebSocket /api/pulpit/ws uwierzytelniony
 // kluczem urządzenia (pierwszy komunikat), ping co 25 s, ponowne łączenie z narastającą przerwą.

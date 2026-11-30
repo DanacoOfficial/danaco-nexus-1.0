@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // „Logo w akcji”: znak myśli, kończy pracę skokiem i odpoczywa, a obok wchodzą
 // kroki zadania – ten sam ruch, który gość zobaczy w aplikacji. Przy ograniczonym ruchu znak
 // stoi w spoczynku, a kroki są widoczne od razu.

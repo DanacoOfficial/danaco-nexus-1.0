@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Tło „Konstelacja wspomnień”: szklane kafle (zdjęcie, dokument, notatka, nagranie) dryfują w głębi
 // po spiralach ku kuli światła AI i gasną w jej poświacie. Ruch kafli to czysta funkcja czasu,
 // więc klatkę można odtworzyć dla dowolnego t. Kursor przesuwa punkt przyciągania i daje paralaksę głębi.

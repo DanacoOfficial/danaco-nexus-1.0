@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // „Zegar”: wskazówka obiega tarczę proporcjonalnie do przewinięcia sekcji 09,
 // przy każdej ćwiartce zapala się znacznik kroku z `KROKI`, a na końcu tarcza oddaje miejsce
 // punktowi znaku. Przy ograniczonym ruchu tarcza stoi w stanie końcowym.

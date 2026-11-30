@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Moduł Kod: przestrzenie projektów (git), podgląd plików, zmiany i historia, rozmowy w trybie ``code``.
 
 Projekty leżą w ``<data_dir>/kod/<nazwa>``. Rozmowa programistyczna to zwykła rozmowa

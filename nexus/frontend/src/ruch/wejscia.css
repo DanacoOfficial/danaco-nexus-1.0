@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
 /* Przejścia widoków i zatrzymanie pętli ozdobnych strony produktu i portalu.
    Kaskadę wejścia prowadzi jedna klasa `.ui-ujawnij` z `ui/ruch.css` — tutaj jej nie ma.
    Wytyczne: motion/MOTION_GUIDELINES.md, rozdz. 5 (choreografia), 13 (przejścia widoków). */

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Migawki zapisów sesji CLI w magazynie plików: sesja rozmowy przeżywa utratę maszyny procesu roboczego.
 
 Zapis sesji (``<id>.jsonl`` i katalog ``<id>/`` z zapisami podagentów) leży w profilu CLI na dysku

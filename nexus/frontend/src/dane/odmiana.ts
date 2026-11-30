@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Liczebnik z rzeczownikiem w polskiej odmianie: 1 narzędzie, 2–4 narzędzia (także 22–24, 82…),
  * 5–21 i pozostałe narzędzi. Liczba narzędzi rośnie z rejestrem, więc tekst nie może mieć formy na sztywno

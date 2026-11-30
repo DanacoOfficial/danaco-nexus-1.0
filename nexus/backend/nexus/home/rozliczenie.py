@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Plan, limity i kredyty konta z Nexus Home (``/api/dostep/konta/{id}/rozliczenie`` i ``…/kredyty/…``).
 
 Odpowiedź rozliczenia jest pamiętana ``WAZNOSC_S`` sekund na proces: strażnik przebiegu pyta o saldo co

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """tools/sync-wewnetrzne na monorepo próbnym w katalogu tymczasowym.
 
 Monorepo próbne ma katalog komponentu `aplikacja/`, ignorowany katalog `internal-repositories/` z repozytorium

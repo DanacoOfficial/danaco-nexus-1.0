@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Ekran logowania: przejście do logowania kontem Nexus Home i zakładanie konta.
 
 import { ADRES_ZALOZENIA_KONTA, adresLogowania, adresPaneluKonta, BRAK_DOSTEPU, komunikatLogowania } from "../kontoHome";

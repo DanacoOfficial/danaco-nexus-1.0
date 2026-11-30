@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Kompaktowy panel czatu (?widok=panel) do osadzenia w rozszerzeniu, Nexus Desktop i aplikacji Android.
 // Protokół postMessage opisuje shell/embed.ts.
 

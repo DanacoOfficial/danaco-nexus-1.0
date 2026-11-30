@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Ustawienia: silnik edytora kodu dzieli wybór z przełącznikiem w oknie pliku (klucz nexus-silnik-kodu).
 
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";

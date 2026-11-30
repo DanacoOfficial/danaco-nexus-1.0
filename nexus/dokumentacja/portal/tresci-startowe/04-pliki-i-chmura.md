@@ -7,6 +7,9 @@ autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
 zmieniono: 2026-10-07
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Pliki i chmura osobista
 
 Wyniki pracy Nexusa oraz pliki dodane w rozmowie albo wgrane bezpośrednio leżą w module **Pliki**. Moduł **Chmura** to osobne miejsce na pliki, które przeglądasz jak dysk. Plik przechodzi między nimi tylko wtedy, gdy wyślesz go z **Chmury** do rozmowy albo poprosisz o to Nexusa.

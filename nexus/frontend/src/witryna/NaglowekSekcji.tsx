@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Nagłówek sekcji całej witryny: kreska z etykietą, tytuł, podtytuł i akapit, do lewej na całym
 // paśmie. Wejście to czysty CSS (`.naglowek-sekcji` w witryna.css), który bez JS kończy na
 // stanie widocznym – nagłówek i opis czyta wyszukiwarka. Wariant `h1` to nagłówek strony portalu.

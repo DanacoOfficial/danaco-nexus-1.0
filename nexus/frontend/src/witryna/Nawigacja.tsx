@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Jeden pasek nawigacji całej witryny: strona produktu, portal i logowanie.
 //
 // Stały u góry, 64 px. Nad pierwszym ekranem strony produktu przezroczysty, po przewinięciu

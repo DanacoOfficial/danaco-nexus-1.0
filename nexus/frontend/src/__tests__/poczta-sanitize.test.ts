@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Sanitizer poczty bez polegania na CSP: każde odwołanie do zasobu zdalnego znika z treści
 // i jest liczone jako zablokowane. Przypadki 1–5 to sonda audytu (02-sonda-sanitizer-poczty),
 // dalej odmiany tych samych dróg: napis w @import, ucieczki podwójne, komentarze, multimedia.

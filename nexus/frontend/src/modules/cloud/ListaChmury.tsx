@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Lista i siatka plików Chmury: zaznaczanie, sortowanie, klawiatura (strzałki, Enter, F2, Delete, Spacja,
 // Ctrl+A), przeciąganie wierszy do rozmowy i menu działań wiersza.
 // Układ zależy od szerokości kontenera (`@container` w CloudPage), więc działa też w wąskim panelu.
