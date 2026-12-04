@@ -112,15 +112,6 @@ git -C "$KOD" cat-file -e "$COMMIT:$PREFIKS_REPOZYTORIUM" 2>/dev/null || {
   echo "Commit $COMMIT ($REF) nie ma katalogu aplikacji $PREFIKS_REPOZYTORIUM/." >&2
   exit 1
 }
-# Aplikacja z repozytorium wewnętrznym (tools/sync-wewnetrzne/komponenty.tsv): wersja powstaje tylko z rewizji, której
-# katalog aplikacji jest równy gałęzi main repozytorium wewnętrznego (kontrola rozjazdu); inne aplikacje — bez kontroli.
-SYNC_WEWNETRZNE="$KOD/tools/sync-wewnetrzne/sync-wewnetrzne"
-if [ -x "$SYNC_WEWNETRZNE" ]; then
-  "$SYNC_WEWNETRZNE" sprawdz --rewizja "$COMMIT" "$PREFIKS_REPOZYTORIUM" >&2 || {
-    echo "Wersja $APLIKACJA z $COMMIT ($REF) wstrzymana: katalog $PREFIKS_REPOZYTORIUM/ ≠ repozytorium wewnętrzne — najpierw: tools/sync-wewnetrzne/sync-wewnetrzne eksportuj $PREFIKS_REPOZYTORIUM i push." >&2
-    exit 1
-  }
-fi
 if [ -z "$KATALOG" ]; then
   KATALOG="$KOD/$PREFIKS_REPOZYTORIUM/.tmp/budowa-${COMMIT:0:12}"
 fi

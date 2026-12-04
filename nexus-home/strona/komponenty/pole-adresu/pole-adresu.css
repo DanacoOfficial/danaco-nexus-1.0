@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
 /* Zakładanie konta: pole „Nazwa adresu”. Wszystkie klasy z przedrostkiem pole-adresu-. */
 
 .pole-adresu-grupa { display: flex; align-items: stretch; gap: 0; }

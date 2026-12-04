@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Builds the direction boards for the Nexus Mail mark: one board per direction, an overview and a family sheet.
 
 Every board shows the mark on light and dark surfaces and in one colour, the horizontal lockup, a legibility test

@@ -1,4 +1,3 @@
-<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home
 
 | | |

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 //! Remote images of a message, loaded only after the person allowed them. The webmail does
 //! this through its image proxy; the desktop app has no server of its own, so the shell fetches the image
 //! without cookies and without a referrer and serves it to the message frame under the `nmimg:` scheme.

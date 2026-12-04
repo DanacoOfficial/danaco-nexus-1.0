@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { REVOKED_SESSION_PREFIX } from '@nexus/service-kit';
 import { and, eq, isNotNull } from 'drizzle-orm';

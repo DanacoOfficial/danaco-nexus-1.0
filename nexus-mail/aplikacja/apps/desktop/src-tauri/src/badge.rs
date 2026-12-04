@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 //! The unread counter drawn onto an icon: a red disc with the number, in the lower right corner. It is
 //! used for the tray icon and, on Windows, for the overlay on the taskbar button.
 

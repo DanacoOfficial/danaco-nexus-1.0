@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Konta startowe wydania: ``nexus-home-cli konta-startowe`` (ADR-0015).
 
 Do wydania powstają trzy konta z adresem ``@nexus.mail.pl``: właściciela (plan ``bez_limitu``) i dwa gościnne

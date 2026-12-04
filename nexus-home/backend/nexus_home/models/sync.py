@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kolejka usunięć danych kont w serwerze Sync Nexus One (``nexus_accounts.sync_deletion``).
 
 Wpis powstaje w tej samej transakcji co usunięcie konta (``konta.usun_konto``), więc usunięte konto

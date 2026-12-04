@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Scenariusz poczty produkcyjnej Nexus Mail dla testu dymnego wydania i E2E platformy.
 
 Sprawdza to, czego nie widzi test HTTP: nasłuchy poczty hosta (SMTP 25, 465, 587, IMAP 143 i 993, POP3S 995,

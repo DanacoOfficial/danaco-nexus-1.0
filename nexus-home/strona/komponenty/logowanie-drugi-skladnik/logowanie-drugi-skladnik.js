@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { zadanie, przejdzZatwierdzony } from "../../js/api.js";
 import { el, zablokowany } from "../../js/elementy.js";
 import { kluczeDostepuObslugiwane, uzyjKlucza } from "../../js/webauthn.js";

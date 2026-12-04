@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Stages of Nexus Mail on the danaco-nexus host (przedsionek, produkcja), shared by compose.host-mail.yaml
 # (production on the host mail server) and compose.host-staging.yaml (staging with its own mail server).
 # Secrets come from the stage directory SECRETS_DIR (/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/<production|staging>,

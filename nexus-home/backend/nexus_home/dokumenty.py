@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Wersje dokumentów platformy obowiązujące w chwili zgody klienta.
 
 Źródłem treści i wersji jest ``deploy/dokumenty/tresc.json``; generator dokumentów zapisuje z niego

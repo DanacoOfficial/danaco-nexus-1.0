@@ -1,4 +1,7 @@
 #!/bin/sh
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Periodic maintenance calls of the control plane (nexus-mail-server README, "Zadania okresowe").
 #   maintenance.sh run <job>   one call
 #   maintenance.sh loop        scheduler for Compose: flush-push and wake-snoozed every minute,

@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 {% macro powitanie(imie) %}<p class="nx-t" style="margin:20px 0 0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:25px;font-weight:400;color:#3F4350;mso-line-height-rule:exactly;">Dzień dobry{% if imie %}, {{ imie }}{% endif %}.</p>{% endmacro %}
 {% macro akapit() %}<p class="nx-t" style="margin:16px 0 0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:25px;font-weight:400;color:#3F4350;mso-line-height-rule:exactly;text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;">{{ caller() }}</p>{% endmacro %}
 {% macro mocno(tekst) %}<strong class="nx-h" style="font-weight:600;color:#191B25;">{{ tekst }}</strong>{% endmacro %}

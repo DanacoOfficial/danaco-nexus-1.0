@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /*
  * Server side of the brand files that `packages/brand/scripts/sync-web.mjs` copies into an application.
  * Import it only from server code (`@nexus-mail/design-system/brand-server`); it reads the file system.

@@ -1,8 +1,0 @@
-#!/bin/bash
-# Hak post-commit repozytorium wewnętrznego (instaluje: tools/sync-wewnetrzne/sync-wewnetrzne zainstaluj-haki
-# w monorepo danaco-nexus-1.0). Po commicie na gałęzi eksportowanej przypomina o eksporcie do monorepo; nic nie zmienia.
-GALAZ="$(git symbolic-ref -q --short HEAD || true)"
-[ "$GALAZ" = main ] || exit 0
-NAZWA="$(basename "$(git rev-parse --show-toplevel)")"
-echo "sync-wewnetrzne: $NAZWA ma nowy commit na main — do monorepo: tools/sync-wewnetrzne/sync-wewnetrzne eksportuj $NAZWA (w repozytorium danaco-nexus-1.0)" >&2
-exit 0

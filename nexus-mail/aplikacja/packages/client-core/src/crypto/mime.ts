@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * The little MIME this module needs (RFC 2045, 2046, 2047, 5322): building the entity that is signed or encrypted and
  * the message around it, and splitting a received message so that the exact bytes a signature covers are at hand.

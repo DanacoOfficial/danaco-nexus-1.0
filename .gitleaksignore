@@ -77,3 +77,30 @@ ed6d8ef808b3c2380fc31c2bafc804094e756720:konta/test/integration/oidc-flow.test.t
 4e727839a20dce8e814f7ece9ac9984faf5b12e1:docs/platnosci/README.md:generic-api-key:467
 97bd96f088f019cc74f3a09b91a34ba58d7197f0:docs/platnosci/README.md:generic-api-key:467
 ba5aa5c831f2f4a3028a25934cba5e788ce48595:frontend/scripts/zasoby.py:generic-api-key:131
+# Monorepo komponentów (04.12.2026): trafienia z historii nexus-home, nexus-mail i nexus-one włączonych do
+# monorepo; te same pliki i reguły były ocenione jako fałszywe w .gitleaksignore repozytoriów wewnętrznych.
+064c4a667de38775d6a10dd605098a0a8c1faf6c:nexus-home/backend/tests/test_poczta.py:generic-api-key:495
+064c4a667de38775d6a10dd605098a0a8c1faf6c:nexus-home/backend/tests/test_poczta.py:generic-api-key:510
+064c4a667de38775d6a10dd605098a0a8c1faf6c:nexus-home/backend/tests/test_poczta.py:generic-api-key:531
+0a62ef0e9198f1afe02947e7daaecd9c6592123f:nexus-mail/serwer/packages/dns-zone/src/dns-zone.test.ts:generic-api-key:76
+2e4a87a944f94055b88630557f922c97aab09c23:nexus-home/backend/tests/test_platnosci.py:generic-api-key:37
+31a50ffcf31b87a9b049249134c92fbfc37693d9:nexus-mail/konta/test/integration/oidc-flow.test.ts:generic-api-key:17
+5d8a7d3b70fdd4d4fcaaa6070c2ec3a95c4d3e7c:nexus-home/backend/tests/test_administracja_kont.py:generic-api-key:94
+5d8a7d3b70fdd4d4fcaaa6070c2ec3a95c4d3e7c:nexus-home/backend/tests/test_dziennik.py:generic-api-key:106
+878c231fbb6908acd1088dcfe1f4fb5b8171c932:nexus-mail/aplikacja/packages/client-core/src/messages-crypto.ts:private-key:17
+91e9922a2a818d338acc7cadddb9be4a511e9fed:nexus-home/backend/tests/test_konto.py:generic-api-key:253
+922b5916c2311af91fdf5e9b822ecf962cc576a1:nexus-home/backend/tests/test_konto.py:generic-api-key:550
+922b5916c2311af91fdf5e9b822ecf962cc576a1:nexus-home/backend/tests/test_konto.py:generic-api-key:557
+922b5916c2311af91fdf5e9b822ecf962cc576a1:nexus-home/backend/tests/test_konto.py:generic-api-key:562
+ba80ce0722048313e75d9872f2cd5c78e2b02c9e:nexus-mail/serwer/apps/control-plane/src/config.ts:private-key:64
+e06153a37c8a9451e2628bb4aa86fb92838ac740:nexus-home/e2e/uruchom.sh:generic-api-key:20
+e38bd95836ac619729a118cf9728828b5dc16b76:nexus-mail/konta/test/integration/account-api.test.ts:generic-api-key:108
+e38bd95836ac619729a118cf9728828b5dc16b76:nexus-mail/konta/test/integration/account-api.test.ts:generic-api-key:112
+e38bd95836ac619729a118cf9728828b5dc16b76:nexus-mail/konta/test/integration/services.test.ts:generic-api-key:105
+e38bd95836ac619729a118cf9728828b5dc16b76:nexus-mail/konta/test/integration/services.test.ts:generic-api-key:115
+e38bd95836ac619729a118cf9728828b5dc16b76:nexus-mail/konta/test/integration/services.test.ts:generic-api-key:159
+e38bd95836ac619729a118cf9728828b5dc16b76:nexus-mail/konta/test/integration/services.test.ts:generic-api-key:49
+e38bd95836ac619729a118cf9728828b5dc16b76:nexus-mail/konta/test/support/flows.ts:generic-api-key:5
+e8543f43160d9adee2f56589120e98b16697f801:nexus-mail/DECYZJE.md:generic-api-key:3
+f5f6c73f0f9e305886642fc2423bee4898c82856:nexus-home/docs/platnosci/README.md:generic-api-key:467
+fad6931482b01bc7e7f1a97c232ebbd263dadfdc:nexus-home/e2e/tests/rodzina-firma.spec.mjs:generic-api-key:162

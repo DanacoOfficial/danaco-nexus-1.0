@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kolejka wiadomości systemowych kont (``nexus_accounts.mail.queue``).
 
 Wiersz powstaje w transakcji zdarzenia (rejestracja, prośba o odsyłacz, zmiana hasła, usunięcie konta),

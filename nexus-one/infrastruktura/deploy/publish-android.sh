@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Publishes an Android build of Nexus One (docs/android-plan.md) from the output of
 # przegladarka/scripts/package-android.sh: the APK signed with the release key goes to the repository
 # the update servers serve. The AAB is not published here: Google Play takes it from publish-play.sh.

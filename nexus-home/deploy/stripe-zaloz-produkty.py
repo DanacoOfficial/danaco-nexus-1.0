@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Zapewnia w Stripe ceny planów platformy pod kluczami wyszukiwania, których szuka Nexus Home.
 
 Skrypt tylko uruchamia ``nexus_home.platnosci.ceny_stripe.zapewnij_ceny_brutto``, tę samą funkcję, której

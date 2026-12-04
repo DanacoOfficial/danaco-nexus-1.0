@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Copies the Chromium build of the Nexus Design System tokens (colours, sizes, motion) into
 # browser/ui/color/. The design system repository is the source of truth; `--check` fails when the
 # copy is out of date (release gate).

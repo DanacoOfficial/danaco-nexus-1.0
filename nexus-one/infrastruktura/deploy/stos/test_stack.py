@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Tests of stack.sh (project names of the stage, migration of the former Polish-named project).
 
 stack.sh runs from a copy in a temporary directory, and a stub `docker` first in PATH records every call

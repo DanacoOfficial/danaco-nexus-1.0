@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Local Nexus Mail server stack for development and integration tests: Stalwart, an authoritative DNS
 # server for the test zones, an SMTP sink for outbound mail and the ClamAV milter. Everything listens on
 # 127.0.0.1 only, on substitute ports (stalwart/environments/dev-ports.json), with data in .run/.

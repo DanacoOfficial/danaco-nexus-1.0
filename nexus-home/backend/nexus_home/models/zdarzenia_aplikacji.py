@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kolejka zdarzeń konta Home do aplikacji platformy (``nexus_accounts.app_events``).
 
 Umowa: ``umowy/konta/openapi.yaml``, webhook ``zdarzeniaKonta``. Wpis powstaje w tej samej transakcji co

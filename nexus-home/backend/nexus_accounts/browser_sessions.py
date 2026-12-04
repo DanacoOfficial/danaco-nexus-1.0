@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Sesje konta w przeglądarkach: lista, zakończenie jednej i wszystkich poza bieżącą.
 
 Publiczny identyfikator sesji to skrót skrótu tokenu (``identyfikator``): lista nie pokazuje wartości,

@@ -12,13 +12,10 @@
 
 # Danaco Nexus 1.0
 
-Repozytorium główne Nexus 1.0 (GitHub `DanacoGroup/danaco-nexus-1.0`). Nexus Home, Nexus Mail i Nexus One mają na serwerze
-własne repozytoria wewnętrzne w `internal-repositories/<komponent>/` (katalog ignorowany, własna historia); ich gałąź `main`
-trafia do katalogów `nexus-home/`, `nexus-mail/`, `nexus-one/` przez `tools/sync-wewnetrzne` (jednokierunkowo,
-opis i decyzja układu: `tools/sync-wewnetrzne/README.md`). Tych katalogów nie edytuje się tutaj — hak `pre-commit`
-odrzuca takie commity, a wydanie z rewizji niezgodnej z repozytorium wewnętrznym jest wstrzymane. Nexus (`nexus/`)
-zostaje w tym repozytorium bez repozytorium wewnętrznego i jest edytowany bezpośrednio tutaj (dawne repozytorium
-`repositories/nexus` włączono do `nexus/`). Opis platformy i układu katalogów projektu: `dokumentacja/README.md`.
+Repozytorium główne Nexus 1.0 w układzie monorepo (GitHub `DanacoOfficial/danaco-nexus-1.0`). Nexus (`nexus/`), Nexus Home
+(`nexus-home/`), Nexus Mail (`nexus-mail/`) i Nexus One (`nexus-one/`) są katalogami tego repozytorium i edytuje się je
+bezpośrednio tutaj. Historia dawnych repozytoriów wewnętrznych Nexus Home, Nexus Mail i Nexus One jest włączona do
+historii ich katalogów (`git log -- nexus-home`). Opis platformy i układu katalogów projektu: `dokumentacja/README.md`.
 
 | Katalog | Co |
 |---|---|
@@ -31,16 +28,15 @@ zostaje w tym repozytorium bez repozytorium wewnętrznego i jest edytowany bezpo
 | `testy-e2e/` | testy end-to-end całego Nexus 1.0 (`wydania/e2e.sh staging\|production`) |
 | `dokumentacja/` | opis platformy: aplikacje, adresy, konta, repozytoria, układ katalogów, wydania (spis dokumentacji wszystkich repozytoriów: `docs/README.md` w katalogu projektu) |
 | `wydania/` | skrypty wydań aplikacji |
-| `tools/` | narzędzia repozytorium: `sync-wewnetrzne` (eksport repozytoriów wewnętrznych do katalogów komponentów), `git-hooks/` |
-| `internal-repositories/` | repozytoria wewnętrzne komponentów (tylko na serwerze, poza git tego repozytorium) |
+| `tools/` | narzędzia repozytorium: `git-hooks/` |
 
 ## Pliki w katalogu głównym
 
 | Plik | Rola |
 |---|---|
 | `README.md` | opis repozytorium głównego |
-| `.gitignore` | reguły pomijania (wzorzec template-monorepo, `/internal-repositories/`) |
+| `.gitignore` | reguły pomijania (wzorzec template-monorepo) |
 | `.gitleaksignore` | wyjątki gitleaks (placeholder tokeny w historii) |
 | `ruff.toml` | wspólna konfiguracja lintera Pythona (ruff) dla skryptów repozytorium |
-| `.quality-check.toml` | konfiguracja kontroli jakości repozytorium głównego (`danaco-quality-check`, język: python); z kontroli wyłączone są `nexus/*`, `nexus-one/*`, `nexus-mail/*` i `nexus-home/*` — te katalogi sprawdzają własne repozytoria przed wydaniem |
+| `.quality-check.toml` | konfiguracja kontroli jakości repozytorium głównego (`danaco-quality-check`, język: python); z kontroli wyłączone są `nexus/*`, `nexus-one/*`, `nexus-mail/*` i `nexus-home/*` — te katalogi mają własne kontrole przed wydaniem |
 | `LICENSE` | informacja o prawach autorskich (© Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone) |

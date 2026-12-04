@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 const ADRES_SKRYPTU = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const BLAD_SKRYPTU = "Nie udało się wczytać weryfikacji „nie jestem robotem”. Odśwież stronę i spróbuj ponownie.";
 

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { escapeHtml } from './bodies.js';
 
 /** Side of the mark in the footer of a message: the book of the mark sets 52 px (PNG 1x, 2x, 3x). */

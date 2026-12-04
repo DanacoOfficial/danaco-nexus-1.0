@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0024: Uwierzytelnianie asystenta i treść poczty jako dane (pierwotnie: proxy modeli)
 
 - Status: przyjęta; tokeny wywołujących to tokeny Nexus Home (ADR-0031); proxy modeli, dostawcy i tryb lokalny (punkty 1, 2 i 6) zastąpione przez ADR-0073 — asystent odpowiada wyłącznie przez asystenta Nexusa (po ADR-0071 i ADR-0072)

@@ -1,9 +1,0 @@
-#!/bin/bash
-# Hak pre-commit monorepo (instaluje: tools/sync-wewnetrzne/sync-wewnetrzne zainstaluj-haki).
-# Odrzuca commit, który zmienia katalog komponentu wewnętrznego (tools/sync-wewnetrzne/komponenty.tsv) inaczej niż
-# eksport: drzewo katalogu w indeksie musi być równe drzewu gałęzi repozytorium wewnętrznego. Zmiany komponentu robi
-# się w repozytorium wewnętrznym, a do monorepo przenosi je `sync-wewnetrzne eksportuj`. Gałąź bez narzędzia: bez kontroli.
-set -euo pipefail
-NARZEDZIE="$(git rev-parse --show-toplevel)/tools/sync-wewnetrzne/sync-wewnetrzne"
-[ -x "$NARZEDZIE" ] || exit 0
-exec "$NARZEDZIE" sprawdz --indeks --zmienione >/dev/null

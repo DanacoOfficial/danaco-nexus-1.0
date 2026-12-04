@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0021: Program kont jako osobny element Nexus Home
 
 - Status: przyjęta 15.11.2026 (decyzje Danaco Official D3–D6 planu wykonawczego Danaco Nexus 1.0); wykonana w kodzie częściowo (P1 kroki 1–5), wdrożenie na etapach w osobnym planie

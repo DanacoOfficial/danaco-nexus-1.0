@@ -1,4 +1,7 @@
 #!/bin/sh
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Local CA, mail server certificate and DKIM keys for a development or test installation
 # (production uses a public certificate and keys from the operator). Existing files are kept.
 # Usage: scripts/dev-keys.sh <mail-hostname> <domain>...

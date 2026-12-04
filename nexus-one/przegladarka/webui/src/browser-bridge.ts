@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Channel between Nexus WebUI pages and the browser process (ADR-0026): `chrome.send` requests
  * answered through `cr.webUIResponse`, the protocol of WebUIMessageHandler::ResolveJavascriptCallback.

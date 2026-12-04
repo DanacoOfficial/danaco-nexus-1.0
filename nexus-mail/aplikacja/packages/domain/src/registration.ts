@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Creating an account from an app (decisions 33 and 34): there is no registration in the apps and no mailbox to create
  * apart from the account. The person is sent to the registration page of Nexus Home, which makes the account (its

@@ -1,4 +1,6 @@
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Environment for Chromium tooling. Sourced by every script in this directory.
 # depot_tools writes caches under $HOME by default; the home directory on the
 # build hosts is read-only for new entries, so every cache is redirected.

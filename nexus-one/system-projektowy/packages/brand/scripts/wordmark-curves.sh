@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Regenerates src/logo/wordmark-curves.json: "nexus one" set in Figtree (the Danaco Nexus
 # heading face) and converted to outlines, so the wordmark renders without the font installed.
 # Weights follow the Danaco Nexus rule: umbrella name Medium 500, product name Bold 700.

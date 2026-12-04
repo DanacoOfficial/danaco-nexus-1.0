@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Polecenie nexus-accounts-cli wersji etapu programu kont z konfiguracją etapu (P1 krok 5).
 #
 # Użycie: deploy/nexus-accounts-cli.sh production|staging [--wersja ZNACZNIK|KATALOG] POLECENIE [ARGUMENTY]

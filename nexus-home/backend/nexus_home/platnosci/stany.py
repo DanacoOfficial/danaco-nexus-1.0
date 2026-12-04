@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Stany sprzedaży i subskrypcji: jeden opis dla serwera, interfejsu i testów.
 
 Każdy stan niesie tytuł, komunikat mówiący, co zrobić dalej, oraz kod działania,

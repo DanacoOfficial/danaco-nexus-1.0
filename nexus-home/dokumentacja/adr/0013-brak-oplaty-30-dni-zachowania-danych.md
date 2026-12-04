@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0013: Brak opłaty — 30 dni zachowania danych, potem usunięcie danych ponad plan bezpłatny
 
 - Status: przyjęta w kodzie 12.10.2026; do zatwierdzenia przez właściciela

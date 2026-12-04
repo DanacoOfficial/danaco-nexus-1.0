@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Typed domain errors. Services throw these; the ProblemDetailsFilter turns them into RFC 9457
  * responses. `code` is stable and machine-readable; `title` is a short human summary.

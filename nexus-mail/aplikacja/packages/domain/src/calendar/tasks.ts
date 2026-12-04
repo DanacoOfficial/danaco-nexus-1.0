@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import type { CalendarEvent, EventInput } from '@nexus-mail/jmap-client';
 import { addDaysLocal, dateOf, parseLocal } from './local.js';
 import { expandEvent } from './recurrence.js';

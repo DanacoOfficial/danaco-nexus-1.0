@@ -70,17 +70,16 @@ wydania aplikacji sprawdza, że zmiana nie łamie umowy, a aplikacje korzystają
 
 | Repozytorium | Ścieżka | Co zawiera |
 |---|---|---|
-| główne | `$MONO` (GitHub `DanacoGroup/danaco-nexus-1.0`, zdalne `origin`) | aplikacja Nexus (`nexus/`), części wspólne (`platforma/`, `umowy/`, `testy-e2e/`, `dokumentacja/`, `wydania/`, `tools/`) i eksport repozytoriów wewnętrznych do `nexus-home/`, `nexus-mail/`, `nexus-one/` |
-| wewnętrzne | `$MONO/internal-repositories/{nexus-home,nexus-mail,nexus-one}` | kod Nexus Home (z programem kont), Nexus Mail i Nexus One; katalog ignorowany przez repozytorium główne, własna historia i gałęzie, bez zdalnych |
+| główne (monorepo) | `$MONO` (GitHub `DanacoOfficial/danaco-nexus-1.0`, zdalne `origin`) | Nexus (`nexus/`), Nexus Home z programem kont (`nexus-home/`), Nexus Mail (`nexus-mail/`), Nexus One (`nexus-one/`) i części wspólne (`platforma/`, `umowy/`, `testy-e2e/`, `dokumentacja/`, `wydania/`, `tools/`) |
 
 Zasady:
 
 - Nexus zostaje w repozytorium głównym, w katalogu `nexus/`, bez repozytorium wewnętrznego (decyzja planu
   wykonawczego, rozdz. 12 krok 3): wydania Nexusa budują się z `origin/main` repozytorium głównego, a osobne
   repozytorium `repositories/nexus` zostało włączone do katalogu `nexus/` i nie istnieje.
-- Katalogi `nexus-home/`, `nexus-mail/`, `nexus-one/` repozytorium głównego zmienia wyłącznie
-  `$MONO/tools/sync-wewnetrzne/sync-wewnetrzne eksportuj <komponent>` (jednokierunkowo; hak `pre-commit` odrzuca
-  edycję z pominięciem eksportu; zgodność: `sync-wewnetrzne sprawdz`).
+- Nexus Home, Nexus Mail i Nexus One są katalogami monorepo i edytuje się je bezpośrednio w repozytorium głównym.
+  Historia dawnych repozytoriów wewnętrznych (`internal-repositories/`) jest włączona do historii katalogów
+  (`git log -- nexus-home`); osobnych repozytoriów komponentów ani eksportu między nimi nie ma.
 - Drzewa robocze gałęzi w toku: `$PROJ/worktrees/<repozytorium>/<gałąź>` (`git worktree add`), usuwane po scaleniu.
 - Wysyłka repozytorium głównego: `sudo danaco-git-push $MONO origin main`. GitHub służy wyłącznie jako zdalne
   repozytorium, bez GitHub Actions.
@@ -93,7 +92,7 @@ Zasady:
 ```text
 /danaco-nexus/danaco-projects/danaco-nexus-1.0/
 ├── repositories/
-│   └── danaco-nexus-1.0/          repozytorium główne; nexus/ (Nexus), internal-repositories/{nexus-home,nexus-mail,nexus-one}/
+│   └── danaco-nexus-1.0/          repozytorium główne (monorepo): nexus/, nexus-home/, nexus-mail/, nexus-one/
 ├── worktrees/<repozytorium>/<gałąź>/   drzewa robocze gałęzi w toku
 ├── releases/<element>/            wersje (tylko do odczytu) i rollback/ (punkty przywracania 1…20 i bazowy)
 ├── environments/
@@ -116,8 +115,7 @@ Wspólne skrypty w `$MONO/wydania/` (opis: `$MONO/wydania/README.md`), konfigura
 `$MONO/wydania/<element>.conf`:
 
 1. `wydania/zbuduj.sh <element>` — czysta kopia `origin/main`, pełna kontrola (testy aplikacji, umowy), wersja
-   w `releases/<element>/`. Przed budową elementu z repozytorium wewnętrznego: `sync-wewnetrzne eksportuj
-   <komponent>` i wysyłka (`kopia-budowy.sh` wstrzymuje wersję przy rozjeździe).
+   w `releases/<element>/`.
 2. `wydania/wypchnij.sh <element> staging` — wersja na staging i test dymny z logowaniem; `wydania/e2e.sh staging`
    — testy end-to-end; `wydania/wypchnij.sh <element> production` — to, co stoi na stagingu.
 3. `wydania/cofnij.sh <element> N` — powrót produkcji do punktu przywracania N bez budowania.
@@ -134,7 +132,7 @@ Caddy domen Nexus (`caddy/`), szablony jednostek systemd (`jednostki/`), kontrol
 
 | Warunek | Sprawdzenie |
 |---|---|
-| Ścieżki z rozdz. 4 istnieją | `ls -d /danaco-nexus/danaco-projects/danaco-nexus-1.0/{repositories/danaco-nexus-1.0/internal-repositories,worktrees,releases,environments/staging,environments/production,build,materials,docs/project}` — kod 0 |
+| Ścieżki z rozdz. 4 istnieją | `ls -d /danaco-nexus/danaco-projects/danaco-nexus-1.0/{repositories/danaco-nexus-1.0/nexus-home,worktrees,releases,environments/staging,environments/production,build,materials,docs/project}` — kod 0 |
 | Nexus nie ma repozytorium wewnętrznego | `test ! -e /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus && test -d /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus` — kod 0 |
-| Repozytoria wewnętrzne zgodne z eksportem | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/tools/sync-wewnetrzne/sync-wewnetrzne sprawdz` — kod 0 |
+| Brak repozytoriów wewnętrznych | `test ! -e /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/internal-repositories` — kod 0 |
 | Odnośniki względne dokumentu wskazują istniejące pliki | dla każdego wyniku `rg -o '\]\(([^)#]+)' --replace '$1' dokumentacja/README.md` — `test -e dokumentacja/<odnośnik>` kod 0 |

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /** Host that stands for "a remote image to be fetched by the server" in a sanitised document; it never resolves. */
 export const IMAGE_MARKER_HOST = 'nexus-image-proxy.invalid';
 

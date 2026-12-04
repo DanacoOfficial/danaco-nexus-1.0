@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kopiuje wykaz pobrań Nexus One (``wydania.json`` z repozytorium wydań) do ``strona/pobieranie/nexus-one.json``.
 
 Wykaz zapisują skrypty publikacji Nexus One (``katalog-wydan.py strona``): ``{"wersje": [{"wersja", "data",

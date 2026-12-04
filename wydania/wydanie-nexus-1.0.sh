@@ -118,7 +118,7 @@ jednostki_failed() {
 # --- faza stan ----------------------------------------------------------------------------------------------------
 faza_stan() {
   local katalog galaz zmiany niezgodne=0
-  for katalog in "$R" "$R/internal-repositories/nexus-home" "$R/internal-repositories/nexus-mail" "$R/internal-repositories/nexus-one"; do
+  for katalog in "$R"; do
     if [ "$SUCHO" -eq 1 ]; then
       sprawdzenie "git -C $katalog: gałąź main, brak zmian niezatwierdzonych"
       continue
@@ -130,10 +130,9 @@ faza_stan() {
       niezgodne=1
     fi
   done
-  run jako_konto_repozytorium "$R/tools/sync-wewnetrzne/sync-wewnetrzne" sprawdz
   run jako_konto_repozytorium git -C "$R" log --oneline origin/main..main
   run systemctl list-units "${JEDNOSTKI_NEXUSA[@]}" --failed --no-pager
-  [ "$niezgodne" -eq 0 ] || blad "repozytoria muszą stać na main bez zmian niezatwierdzonych (stan powyżej)"
+  [ "$niezgodne" -eq 0 ] || blad "repozytorium musi stać na main bez zmian niezatwierdzonych (stan powyżej)"
   zapisz_znacznik stan
 }
 

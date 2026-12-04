@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { useCallback, useMemo, useState } from 'react';
 import { EmptyState } from '@nexus-mail/design-system/web';
 import { type ClientTranslator, type MailAccount } from '@nexus-mail/client-core';
