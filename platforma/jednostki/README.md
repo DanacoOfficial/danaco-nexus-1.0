@@ -16,7 +16,7 @@ Konto `danaco-official` (renderowanie do gałęzi roboczej repozytorium konfigur
 (kopie w `/etc/systemd/system`, stan włączenia z `danaco-server-config/systemd/nexus/enabled.tsv`).
 
 ```bash
-R=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0
+R=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository
 C=<drzewo gałęzi roboczej /danaco-nexus/danaco-config>/danaco-server-config/systemd/nexus/danaco-nexus
 python3 $R/platforma/jednostki/renderuj.py --wartosci $R/platforma/kontrole/wartosci-ns341156.env --do $C
 python3 $R/platforma/jednostki/renderuj.py --wartosci $R/platforma/kontrole/wartosci-ns341156.env --do $C --sprawdz   # kod 0 = zgodne

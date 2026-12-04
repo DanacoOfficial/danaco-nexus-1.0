@@ -138,7 +138,7 @@ Każda czynność na koncie zostawia wpis w tabeli `administracja_czynnosci` (ko
 powód, szczegóły); wpis znika razem z kontem. Szablony usługi i timera
 `nexus-home-cli kontrola` (`danaco-nexus-home-check.{service,timer}.szablon`, co godzinę,
 `OnFailure=danaco-notify@%n.service`) leżą w repozytorium głównym, w
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/jednostki/szablony/`; instalacja (`renderuj.py`, `instaluj.sh`) i włączenie timera należą do
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/jednostki/szablony/`; instalacja (`renderuj.py`, `instaluj.sh`) i włączenie timera należą do
 platformy.
 
 ---
@@ -291,7 +291,7 @@ Bez nich `install-stage.sh` kończy się kodem 3 i wypisuje te wiersze. Limit po
 ## 8. Uruchomienie
 
 Etapy są zainstalowane (układ w rozdz. „Układ na serwerze”). Wydanie prowadzą skrypty `wydania/` repozytorium głównego
-(`W=<projekt>/repositories/danaco-nexus-1.0/wydania`): `$W/zbuduj.sh nexus-home`,
+(`W=<projekt>/repository/wydania`): `$W/zbuduj.sh nexus-home`,
 `sudo $W/wypchnij.sh nexus-home staging`, `sudo $W/wypchnij.sh nexus-home production`; lista wersji:
 `$W/wersje.sh nexus-home`; cofnięcie: `sudo $W/cofnij.sh nexus-home 1`. Pierwsza instalacja etapu i zmiana
 jego konfiguracji: `sudo <wersja>/deploy/install-stage.sh <etap>` (`--sprawdz` niczego nie zmienia), a po
@@ -299,7 +299,7 @@ niej przeniesienie kont i planów (`przenies-konta`, `plany-platformy`,
 [Plany i płatności](../dokumentacja/platnosci/plany-i-platnosci.md), rozdz. „Przeniesienie z bazy Nexusa”), klucze OIDC
 (`oidc-klucze przenies`, [Runbook](../dokumentacja/runbook.md), rozdz. „Klucze podpisu OIDC”) i konta startowe
 ([Runbook](../dokumentacja/runbook.md), rozdz. „Konta startowe wydania”). Jednostki systemd renderuje
-`repositories/danaco-nexus-1.0/platforma/jednostki/renderuj.py`.
+`repository/platforma/jednostki/renderuj.py`.
 
 ---
 

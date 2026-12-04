@@ -5,7 +5,7 @@
 # Instalacja i aktualizacja Danaco Nexus na serwerze ns341156 (bez Dockera).
 #
 # Układ serwera:
-#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus   repozytorium (stąd uruchamia się instalację)
+#   /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus   repozytorium (stąd uruchamia się instalację)
 #   /danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/      niezmienne wersje z kontroli (kod, interfejs,
 #                                        .venv) i punkty cofnięcia rollback/
 #   /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/
@@ -43,7 +43,7 @@
 #   NEXUS_WERSJE_DIR             magazyn wersji [<katalog projektu>/releases/nexus]
 #   NEXUS_PATH_USLUGI            PATH usług dla kontroli pierwszego wydania
 #   NEXUS_REPOZYTORIUM_GLOWNE    repozytorium główne Nexus 1.0 (wydania/, platforma/)
-#                                [<katalog projektu>/repositories/danaco-nexus-1.0]
+#                                [<katalog projektu>/repository]
 #   NEXUS_CHMURA_TOKEN_FILE      hasło aplikacji chmury dla Nexusa
 #                                (bez tych dwóch: wartości z plików środowiska usług produkcji)
 set -euo pipefail
@@ -98,7 +98,7 @@ for sciezka in "$KONFIGURACJA_USLUG" "$ENV_WSPOLNE" "$ENV_ETAPU"; do
         *) echo "${WARTOSCI_JEDNOSTEK##*/}: oczekiwano ścieżki bezwzględnej, a jest: $sciezka" >&2; exit 2 ;;
     esac
 done
-# Układ wydań (repositories/danaco-nexus-1.0/wydania, konfiguracja nexus.conf): produkcja stoi na
+# Układ wydań (repository/wydania, konfiguracja nexus.conf): produkcja stoi na
 # environments/production/nexus/current, wersje leżą w releases/nexus.
 WERSJE="${NEXUS_WERSJE_DIR:-${WYDANIE_PRODUKCJI%/environments/production/nexus/current}/releases/nexus}"
 WERSJE="${WERSJE%/}"

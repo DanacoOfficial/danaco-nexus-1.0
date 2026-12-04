@@ -9,7 +9,7 @@ Wspólna platforma serwera danaco-nexus dla aplikacji Nexus 1.0: domeny (DNS), s
 
 ## Kto korzysta
 
-Konto `danaco-official` (instalacja i zmiany), skrypty wydań (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania`), instalacja `nexus/deploy/instalacja.sh`.
+Konto `danaco-official` (instalacja i zmiany), skrypty wydań (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/wydania`), instalacja `nexus/deploy/instalacja.sh`.
 
 ## Wykaz
 

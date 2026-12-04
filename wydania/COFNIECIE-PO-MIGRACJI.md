@@ -103,7 +103,7 @@ Zasada „rozszerz, potem zwęź”. Migracja nowej wersji ma być zgodna z kode
 Przed promocją należy sprawdzić migracje różniące nową wersję od produkcji. Dla Nexus One:
 
 ```bash
-git -C /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0 diff <commit produkcji>..<commit wersji> \
+git -C /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository diff <commit produkcji>..<commit wersji> \
   -- nexus-one/sync/apps/api/drizzle | grep -nE 'DROP|RENAME|ALTER COLUMN|SET NOT NULL'
 ```
 

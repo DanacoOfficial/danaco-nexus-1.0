@@ -152,7 +152,7 @@ Zmiany względem stanu obecnego, wprost:
 
 | Element | Dziś | Docelowo |
 |---|---|---|
-| API | jeden proces (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/jednostki/szablony/danaco-nexus-api.service.szablon`) | pula replik, bezstanowa |
+| API | jeden proces (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/jednostki/szablony/danaco-nexus-api.service.szablon`) | pula replik, bezstanowa |
 | Obliczenia mowy i osadzeń | w procesie API (`app.py`) | osobne procesy warstwy wykonania |
 | Zadania modułów twórczych | pamięć procesu API (`tworczy/zadania.py`) | tabela zadań + proces `media` |
 | Powiadomienia push | każda replika (`modules/push.py`) | jeden proces `notifier` z wyborem przez blokadę |
@@ -453,7 +453,7 @@ To dobry wybór i nie wymaga zmiany. Zmieniają się trzy rzeczy.
   z zakresów tego klucza (`api/zakresy.narzedzie_dozwolone`): klucz rozszerzenia nie ma w rozmowie poczty,
   kalendarza, stron ani przekaźnika `pc_*`.
 - **Integracja** — nowy rodzaj podmiotu dla automatyzacji korzystających z
-  `api.danaco-nexus.pl` (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/caddy/danaco-nexus-aplikacja.caddy`), z wąskim zakresem
+  `api.danaco-nexus.pl` (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/caddy/danaco-nexus-aplikacja.caddy`), z wąskim zakresem
   i obowiązkowym audytem.
 
 ### 10.2 Autoryzacja
@@ -638,7 +638,7 @@ commit ──► kontrole jakości ──► budowa artefaktów ──► wydani
 
 Kontrole istnieją w repozytorium jako polecenia (`backend/pyproject.toml`,
 `frontend/package.json`, `extension/e2e/uruchom.sh`) i są spięte w jeden bieg przez
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania/zbuduj.sh`, który bez kompletu zielonych nie tworzy wydania. Automatycznego
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/wydania/zbuduj.sh`, który bez kompletu zielonych nie tworzy wydania. Automatycznego
 wyzwalania tego biegu nie będzie (decyzja właściciela: testy najwyżej raz w całym procesie, bez
 automatycznego uruchamiania) — kontrolę wywołuje człowiek przy wydaniu. Bieg może działać na tym samym serwerze — nie wymaga usługi
 zewnętrznej.
@@ -649,7 +649,7 @@ zewnętrznej.
 |---|---|
 | Migracja bazy | osobny krok przed wdrożeniem, zgodna wstecz |
 | API | wdrożenie kroczące replika po replice, z kontrolą gotowości |
-| Proces roboczy | `SIGTERM`, dokończenie bieżących przebiegów, start nowej wersji — mechanizm już jest (`worker.py`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/jednostki/szablony/danaco-nexus-worker.service.szablon`) |
+| Proces roboczy | `SIGTERM`, dokończenie bieżących przebiegów, start nowej wersji — mechanizm już jest (`worker.py`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/jednostki/szablony/danaco-nexus-worker.service.szablon`) |
 | Interfejs | zasoby z sumą w nazwie są niezmienne (`app.py`, `app.py`); powiadomienie o nowej wersji obsługuje klient (`frontend/src/pwa.ts`) |
 | Klienci | wersja minimalna sprawdzana po stronie serwera — wzorzec istnieje dla rozszerzenia (`config.py`, `modules/rozszerzenie.py`); do rozszerzenia na Desktop i Android |
 | Wycofanie | poprzednia wersja pozostaje na dysku; wycofanie to przełączenie dowiązania i restart |

@@ -47,8 +47,8 @@ głównego, z zielonymi testami, oraz plik stanu `dokumentacja/plan-wykonawczy/s
 | Skrót | Ścieżka bezwzględna |
 |---|---|
 | `$PROJ` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0` |
-| `$MONO` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0` (repozytorium główne) |
-| `$WEW` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/internal-repositories` |
+| `$MONO` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository` (repozytorium główne) |
+| `$WEW` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/internal-repositories` |
 | `$WT` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/worktrees` |
 | `$CFG` | `/danaco-nexus/danaco-config/danaco-server-config` (katalog konfiguracji serwera w repozytorium `$CFGREPO`) |
 | `$CFGREPO` | `/danaco-nexus/danaco-config` (repozytorium git konfiguracji; `.git` należy do `root`, zapis wyłącznie przez `sudo`) |

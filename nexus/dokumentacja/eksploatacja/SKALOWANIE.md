@@ -62,7 +62,7 @@ Nexus Desktop (dzierżawa `nexus:pc:socket:<urządzenie>`), limit strumieni na k
 `GET /api/ready` (PostgreSQL i Valkey) służy serwerowi Caddy do wyłączania repliki z rotacji.
 
 Serwer Caddy bez powinowactwa — fragment `danaco-nexus-aplikacja-repliki` w
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/caddy/00-nexus-wspolne.caddy`
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/caddy/00-nexus-wspolne.caddy`
 (obok `danaco-nexus-aplikacja-proxy`), wywołany w witrynie `app.` pliku `danaco-nexus-aplikacja.caddy` jako
 `import danaco-nexus-aplikacja-repliki 127.0.0.1:8930 127.0.0.1:8931`. Dopóki jednostka repliki nie działa, kontrola
 `health_uri` wyłącza ją z rotacji, a `lb_try_duration` ponawia żądanie na pierwszej replice (próba 15.11.2026: 20 z 20

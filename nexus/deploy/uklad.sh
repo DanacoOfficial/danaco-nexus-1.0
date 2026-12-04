@@ -121,13 +121,13 @@ nexus_konto_zapisu() {
     [ "$(id -un)" = "$1" ] || [ "$(id -u)" -eq 0 ]
 }
 
-# Platforma serwera w repozytorium głównym (NEXUS_PLATFORMA_DIR zmienia): repositories/danaco-nexus-1.0
+# Platforma serwera w repozytorium głównym (NEXUS_PLATFORMA_DIR zmienia): repository/
 # w układzie projektu, repozytorium/ w poprzednim — niezależnie od tego, czy skrypt biegnie z repozytorium, czy z wersji.
 nexus_katalog_platformy() {
     if [ -n "${NEXUS_PLATFORMA_DIR:-}" ]; then
         echo "$NEXUS_PLATFORMA_DIR"
-    elif [ -d "$NEXUS_PROJEKT_DIR/repositories/danaco-nexus-1.0/platforma" ]; then
-        echo "$NEXUS_PROJEKT_DIR/repositories/danaco-nexus-1.0/platforma"
+    elif [ -d "$NEXUS_PROJEKT_DIR/repository/platforma" ]; then
+        echo "$NEXUS_PROJEKT_DIR/repository/platforma"
     else
         echo "$NEXUS_PROJEKT_DIR/repozytorium/platforma"
     fi

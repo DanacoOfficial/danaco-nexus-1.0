@@ -44,7 +44,7 @@ Katalog nie zbiera plików roboczych. Wersje aplikacji sprząta `sprzataj.sh <ap
 ## Użycie
 
 ```bash
-W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania
+W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/wydania
 NEXUS_KONTROLA_PELNA=1 NEXUS_PATH_USLUGI='…' $W/zbuduj.sh nexus   # wersja z origin/main, ostatni wiersz: znacznik
 sudo $W/wypchnij.sh nexus staging                              # najnowsza wersja na staging + test dymny + E2E
 sudo $W/wypchnij.sh nexus production                           # to, co na stagingu (E2E zielone), na production
@@ -69,15 +69,15 @@ a obok niej `ETAP_EN` (`staging`, `production`); nowe haki powinny czytać `ETAP
 
 | Ścieżka | Co |
 |---|---|
-| `repositories/danaco-nexus-1.0/<aplikacja>` | kod aplikacji: katalog w repozytorium projektu (monorepo), z którego powstają wersje |
+| `repository/<aplikacja>` | kod aplikacji: katalog w repozytorium projektu (monorepo), z którego powstają wersje |
 | `releases/<aplikacja>/<znacznik>` | niezmienne wersje, nazwa `RRRR-MM-DD_GGMM_nr-N` (czas Europe/Warsaw) |
 | `environments/staging/<aplikacja>/current` | dowiązanie do wersji na stagingu; obok `config/` i `data/` etapu |
 | `environments/production/<aplikacja>/current` | dowiązanie do wersji na production; obok `config/` i `data/` etapu |
 | `releases/<aplikacja>/rollback/1…20` | wersje sprzed bieżącej, 1 = ostatnia |
 | `releases/<aplikacja>/rollback/bazowa` | wersja wybrana przez właściciela, poza listą; wystawia ją `wypchnij.sh <aplikacja> production <znacznik>` |
 | `releases/<aplikacja>/rollback/.blokada` | blokada zmian etapów (flock) |
-| `repositories/danaco-nexus-1.0/<aplikacja>/.logs/.kontrola.lock` | blokada budowy aplikacji (flock) i dane przyrostowych testów |
-| `repositories/danaco-nexus-1.0/<aplikacja>/.tmp/budowa-<commit>` | kopia do budowy: worktree całego repozytorium, usuwana po budowie |
+| `repository/<aplikacja>/.logs/.kontrola.lock` | blokada budowy aplikacji (flock) i dane przyrostowych testów |
+| `repository/<aplikacja>/.tmp/budowa-<commit>` | kopia do budowy: worktree całego repozytorium, usuwana po budowie |
 | `/etc/danaco/secrets/danaco-nexus-1.0/<aplikacja>/{staging,production}` | pliki `*.env` i sekrety etapów |
 | `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/build/wydanie-<znacznik>.log` | dziennik budowy |
 | `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<aplikacja>/{staging,production}/promocje.log` | dzienniki promocji i cofnięć |
@@ -102,7 +102,7 @@ znacznika obrazów to zmiana wersji. Sprzątanie usuwa obrazy usuniętych wersji
 
 | Zmienna | Domyślnie | Co |
 |---|---|---|
-| `KATALOG_PROJEKTU` | — | katalog projektu z `repositories/`, `releases/` i `environments/` |
+| `KATALOG_PROJEKTU` | — | katalog projektu z `repository/`, `releases/` i `environments/` |
 | `ELEMENT` | nazwa aplikacji | nazwa katalogu aplikacji w `releases/` i etapach |
 | `KOD` | `REPOZYTORIUM_GLOWNE` | repozytorium z kodem aplikacji (monorepo) |
 | `KATALOG_APLIKACJI` | — | dawny zapis `<projekt>/<element>`; wyznacza `KATALOG_PROJEKTU` i `ELEMENT` |
@@ -149,7 +149,7 @@ haki pochodzą z drzewa budowy, przy promocji, cofnięciu, teście dymnym i sprz
 ## Lista kroków wydania Nexus 1.0 (sesja z prawami roota)
 
 Kroki wykonuje Danaco Official (sesja z `sudo`) programem
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania/wydanie-nexus-1.0.sh`.
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/wydania/wydanie-nexus-1.0.sh`.
 Każda faza ma warunek przejścia (znacznik poprzedniej fazy w `/var/lib/danaco/wydanie-nexus-1.0/<faza>.ok`),
 dziennik `/var/log/danaco/wydanie-nexus-1.0/<data>-<faza>.log` i kod wyjścia 0 albo 1. `--sucho` wypisuje
 polecenia i wymagane znaczniki bez wykonania.
@@ -171,7 +171,7 @@ polecenia i wymagane znaczniki bez wykonania.
 | 13 | `zamkniecie` | `wydanie-nexus-one`, `konfiguracja` | `danaco-config-deploy --check`, `renderuj.py --sprawdz`, brak jednostek Nexusa w stanie failed, zapis `/etc/danaco/platforma-zainstalowana` | wszystkie kontrole kod 0 | — |
 
 Wysyłka repozytorium głównego nie należy do skryptu: po przeglądzie `git log origin/main..main` wykonuje się
-`sudo danaco-git-push /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0 origin main`.
+`sudo danaco-git-push /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository origin main`.
 Przeglądarka Nexus One (budowa Chromium, próby na urządzeniach) i strona pobierania nie należą do skryptu.
 Cofnięcie wersji po migracji schematu opisuje `wydania/COFNIECIE-PO-MIGRACJI.md`.
 

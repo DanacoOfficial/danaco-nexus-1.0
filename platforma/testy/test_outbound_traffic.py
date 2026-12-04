@@ -2,8 +2,8 @@
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Ruch wychodzący przez proxy bramy: plik nadpisania
-/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/jednostki/overlays/egress-proxy.conf
-i dokument /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/OUTBOUND-TRAFFIC.md."""
+/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/jednostki/overlays/egress-proxy.conf
+i dokument /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/OUTBOUND-TRAFFIC.md."""
 
 from __future__ import annotations
 

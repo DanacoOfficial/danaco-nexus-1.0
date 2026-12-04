@@ -15,10 +15,10 @@ Ten zestaw zaczyna się od rozbioru geometrii obu znaków rodziny. Rozdział 2 z
 
 | Źródło | Co z niego wzięto |
 |---|---|
-| `repositories/danaco-nexus-1.0/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdz. 4 i 9; `zrodla/generuj.py` w tym samym katalogu | geometria znaku Danaco Nexus (koncepcja „Przestrzeń”), pole ochronne, gradient Aurora i blask |
-| `repositories/danaco-nexus-1.0/nexus-one/docs/adr/0020-logo-danaco-nexus-family.md` | cechy wspólne rodziny „niezmienne we wszystkich kierunkach”; kierunek „Okno” |
-| `repositories/danaco-nexus-1.0/nexus-one/docs/adr/0042-start-page-and-toolbar-design.md` | decyzja z 1.10.2026: znak „Satelita” na gradiencie Laguna zastępuje „Okno” |
-| `repositories/danaco-nexus-1.0/nexus-one/docs/adr/0053-webui-visual-pattern.md` | potwierdzenie Lagun i Satelity jako obowiązującego wzorca |
+| `repository/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdz. 4 i 9; `zrodla/generuj.py` w tym samym katalogu | geometria znaku Danaco Nexus (koncepcja „Przestrzeń”), pole ochronne, gradient Aurora i blask |
+| `repository/nexus-one/docs/adr/0020-logo-danaco-nexus-family.md` | cechy wspólne rodziny „niezmienne we wszystkich kierunkach”; kierunek „Okno” |
+| `repository/nexus-one/docs/adr/0042-start-page-and-toolbar-design.md` | decyzja z 1.10.2026: znak „Satelita” na gradiencie Laguna zastępuje „Okno” |
+| `repository/nexus-one/docs/adr/0053-webui-visual-pattern.md` | potwierdzenie Lagun i Satelity jako obowiązującego wzorca |
 | `packages/brand/reference/danaco-nexus.json`, `reference/nexus-one.json` | współrzędne obu znaków w siatce 84 × 84 (z nich policzono liczby w rozdz. 2) |
 
 Obowiązującym znakiem Nexus One jest „Satelita” (pierścień z przerwą i punktem w przerwie), a nie „Okno”: ADR-0042 zastąpiła ADR-0020. Rozbiór opiera się na pliku `reference/nexus-one.json`, czyli na Satelicie.

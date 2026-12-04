@@ -106,10 +106,10 @@ def test_uklad_projektu_ma_pierwszenstwo_przed_poprzednim(
 
     (tmp_path / "environments" / "production" / "nexus").mkdir(parents=True)
     (tmp_path / "releases" / "nexus").mkdir(parents=True)
-    (tmp_path / "repositories" / "danaco-nexus-1.0" / "platforma").mkdir(parents=True)
+    (tmp_path / "repository" / "platforma").mkdir(parents=True)
     assert uklad.dowiazanie_produkcji() == tmp_path / "environments" / "production" / "nexus" / "current"
     assert uklad.magazyn_wersji_produkcji() == tmp_path / "releases" / "nexus"
-    assert uklad.katalog_platformy() == tmp_path / "repositories" / "danaco-nexus-1.0" / "platforma"
+    assert uklad.katalog_platformy() == tmp_path / "repository" / "platforma"
 
 
 def test_dowiazania_etapow_obu_ukladow(tmp_path: Path) -> None:

@@ -3,9 +3,9 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0052: Repozytorium pakietów Linuksa Nexus One jest niepubliczne w bramie
 
-- Status: przyjęta 12.10.2026 (decyzja Danaco Official: repozytorium apt i dnf niedostępne publicznie do wydania Linuksa); strona Nexus One tej samej decyzji: ADR-0078 Nexus One (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus-one/docs/adr/0078-package-repository-not-public.md`)
+- Status: przyjęta 12.10.2026 (decyzja Danaco Official: repozytorium apt i dnf niedostępne publicznie do wydania Linuksa); strona Nexus One tej samej decyzji: ADR-0078 Nexus One (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus-one/docs/adr/0078-package-repository-not-public.md`)
 - Data: 2026-10-12 (przeniesienie z gałęzi `realizacja-caddy` i aktualizacja ścieżek: 2026-11-15)
-- Dotyczy: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/caddy/00-nexus-common.caddy` (fragment `danaco-nexus-one2`, dopasowanie `@repo_linux`), `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/testy-e2e/scenariusze_platformy.py` (wiersz tabeli domen)
+- Dotyczy: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/caddy/00-nexus-common.caddy` (fragment `danaco-nexus-one2`, dopasowanie `@repo_linux`), `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/testy-e2e/scenariusze_platformy.py` (wiersz tabeli domen)
 
 ## Kontekst
 
@@ -38,5 +38,5 @@ Pierwsze wydanie to Windows x64 i Android; Linux dopiero później.
 | Warunek | Sprawdzenie |
 |---|---|
 | Brama zamyka repozytorium Linuksa | `curl -s -o /dev/null -w '%{http_code}' https://api.danaco-nexus.pl/nexus-one2/update/repo/dists/stable/InRelease` → `404` |
-| Dopasowanie jest w źródle bramy | `rg -n '@repo_linux' /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/caddy/00-nexus-common.caddy` → 2 trafienia |
-| Wiersz tabeli domen istnieje | `rg -n 'update/repo/dists/stable/InRelease' /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/testy-e2e/scenariusze_platformy.py` → 1 trafienie |
+| Dopasowanie jest w źródle bramy | `rg -n '@repo_linux' /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/caddy/00-nexus-common.caddy` → 2 trafienia |
+| Wiersz tabeli domen istnieje | `rg -n 'update/repo/dists/stable/InRelease' /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/testy-e2e/scenariusze_platformy.py` → 1 trafienie |

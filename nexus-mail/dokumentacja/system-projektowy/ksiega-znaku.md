@@ -23,7 +23,7 @@
 | **Poza zakresem** | historia wyboru kierunków ([Kierunki znaku](znak-kierunki.md)), wykaz plików zasobów i ich ścieżki (`aplikacja/packages/brand/dokumentacja/zasoby.md`), ikony interfejsu ([Ikonografia](ikonografia.md)), wartości tokenów interfejsu ([Kolor, typografia i układ](kolor-typografia-uklad.md)) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
 | **Dokumenty powiązane** | [Plansze księgi znaku i portfolio](../marka/README.md) · [Kierunki znaku](znak-kierunki.md) · [Ikonografia](ikonografia.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Dostępność](dostepnosc.md) · [Pakiet brand](../../aplikacja/packages/brand/README.md) · [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) |
-| **Źródła normatywne** | `aplikacja/packages/brand/directions/wysylka-glebia.json` · `aplikacja/packages/brand/scripts/` · `repositories/danaco-nexus-1.0/nexus/marka/logo/LOGO_CONCEPTS.md` · `aplikacja/packages/design-system/tokens/` |
+| **Źródła normatywne** | `aplikacja/packages/brand/directions/wysylka-glebia.json` · `aplikacja/packages/brand/scripts/` · `repository/nexus/marka/logo/LOGO_CONCEPTS.md` · `aplikacja/packages/design-system/tokens/` |
 | **Zasada nadrzędna** | Gdy opis w tej księdze i definicja `wysylka-glebia.json` różnią się, rozstrzyga definicja, a księga podlega poprawce. |
 
 ## Spis treści

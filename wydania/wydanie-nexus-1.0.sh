@@ -28,7 +28,7 @@
 set -euo pipefail
 
 P="${WYDANIE_PROJEKT:-/danaco-nexus/danaco-projects/danaco-nexus-1.0}"
-R="${WYDANIE_REPOZYTORIUM:-$P/repositories/danaco-nexus-1.0}"
+R="${WYDANIE_REPOZYTORIUM:-$P/repository}"
 W="$R/wydania"
 REPOZYTORIUM_KONFIGURACJI="${WYDANIE_REPOZYTORIUM_KONFIGURACJI:-/danaco-nexus/danaco-config}"
 GALAZ_KONFIGURACJI="${WYDANIE_GALAZ_KONFIGURACJI:-pw/p2-jedno-zrodlo}"
