@@ -118,7 +118,8 @@ jednostki_failed() {
 # --- faza stan ----------------------------------------------------------------------------------------------------
 faza_stan() {
   local katalog galaz zmiany niezgodne=0
-  for katalog in "$R"; do
+  local -a katalogi=("$R")
+  for katalog in "${katalogi[@]}"; do
     if [ "$SUCHO" -eq 1 ]; then
       sprawdzenie "git -C $katalog: gałąź main, brak zmian niezatwierdzonych"
       continue

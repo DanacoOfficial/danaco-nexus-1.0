@@ -31,7 +31,11 @@ FAZY = [
     "zamkniecie",
 ]
 WYDANIA = Path(__file__).resolve().parents[1]
-APLIKACJE = [a for a in ("nexus-accounts", "nexus-home", "nexus", "nexus-mail", "nexus-one") if (WYDANIA / f"{a}.conf").is_file()]
+APLIKACJE = [
+    a
+    for a in ("nexus-accounts", "nexus-home", "nexus", "nexus-mail", "nexus-one")
+    if (WYDANIA / f"{a}.conf").is_file()
+]
 
 
 def _uruchom(tmp_path: Path, *argumenty: str) -> subprocess.CompletedProcess[str]:

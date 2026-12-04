@@ -14,8 +14,12 @@ PLATFORM = Path(__file__).resolve().parents[1]
 OVERLAY = PLATFORM / "jednostki" / "overlays" / "egress-proxy.conf"
 DOCUMENT = PLATFORM / "OUTBOUND-TRAFFIC.md"
 PROXY = "http://127.0.0.1:18482"
-NO_PROXY_HOSTS = ["localhost", "127.0.0.1", "::1", "danaco-nexus.pl", ".danaco-nexus.pl", "nexus.mail.pl", ".nexus.mail.pl"]
-CONFIG_HEADER = "# Wygenerowane z danaco-config: danaco-server-config/systemd/nexus/danaco-nexus/egress-proxy.conf"
+NO_PROXY_HOSTS = [
+    "localhost", "127.0.0.1", "::1", "danaco-nexus.pl", ".danaco-nexus.pl", "nexus.mail.pl", ".nexus.mail.pl",
+]
+CONFIG_HEADER = (
+    "# Wygenerowane z danaco-config: danaco-server-config/systemd/nexus/danaco-nexus/egress-proxy.conf"
+)
 
 
 def _environment() -> dict[str, str]:

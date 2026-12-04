@@ -18,7 +18,8 @@ Użycie:  platforma/domeny/ustaw-dns.py [--sprawdz] [opcje]
   --sprawdz             tylko pokazuje stan i planowane zmiany, niczego nie zmienia
   --strefa STREFA       strefa (można powtórzyć); domyślnie danaco-nexus.pl
   --etap ETAP           rekordy poczty do tego etapu włącznie, bez rekordów witryny:
-                        w3a|w3b|w5 (uruchomienie poczty), odkrywanie (SRV, autodiscover i openpgpkey klientów poczty),
+                        w3a|w3b|w5 (uruchomienie poczty),
+                        odkrywanie (SRV, autodiscover i openpgpkey klientów poczty),
                         z58a|z58b|z58c (CAA i egzekwowanie DMARC,
                         MTA-STS — platforma/domeny/EGZEKWOWANIE-POCZTY.md)
   --ipv4 ADRES          adres rekordów {ipv4}; domyślnie 5.39.69.152 (ns341156)
