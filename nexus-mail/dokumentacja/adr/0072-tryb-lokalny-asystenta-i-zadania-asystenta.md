@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0072: Tryb lokalny asystenta per osoba i organizacja (zastąpiony), zadania kalendarza i produktywności
 
 - Status: zastąpiona przez ADR-0073 (11.10.2026) w części o regule trybu lokalnego i proxy modeli; zadania asystenta i korpus prompt injection obowiązują dalej

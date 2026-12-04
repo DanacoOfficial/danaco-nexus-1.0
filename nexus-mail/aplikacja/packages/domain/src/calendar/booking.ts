@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import type { EventInput } from '@nexus-mail/jmap-client';
 import { type Period, freeSlots, mergePeriods } from './availability.js';
 import { addDaysLocal, formatDuration, isLocal } from './local.js';

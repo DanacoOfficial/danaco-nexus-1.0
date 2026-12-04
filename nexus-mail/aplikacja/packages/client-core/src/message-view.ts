@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { parseAuthenticationResults, senderWarnings, type SenderWarning } from '@nexus-mail/domain';
 import type { Email, EmailAddress, EmailBodyPart } from '@nexus-mail/jmap-client';
 import { type Encryption, messageProtection, type SignatureKind } from '@nexus-mail/domain';

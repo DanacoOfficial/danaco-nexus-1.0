@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Accounts at other providers (ADR-0070): the sealing key of their credentials and the OAuth applications
 # registered with Google and Microsoft. Optional: without this file the control plane answers that the feature
 # is off. An empty secret file means "not set up" (for example no Google application yet).

@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0042: Limit zakładania skrzynek na przeglądarkę (urządzenie)
 
 - Status: nieaktualna — traci przedmiot, zastąpiona przez ADR-0105 (12.10.2026): Account Center nie zakłada skrzynek, więc ciasteczko urządzenia, dzienne limity zakładania, sprawdzanie dostępności adresu i CAPTCHA w tej aplikacji zostały usunięte; zapis poniżej jest historyczny

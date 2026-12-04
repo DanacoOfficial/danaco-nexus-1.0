@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # ADR-0071: Asystent korzysta z asystenta Nexusa, proxy modeli zostaje dla trybu lokalnego
 
 - Uwaga: rozmowy incognito i ich kasowanie zastąpił ADR-0112 (rozmowy poczty są zapisywane jak w Nexusie).

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { DnsRecords, type DnsPurpose, type ZoneRecord } from './dns-records.js';
 
 /** Message key of the heading of each purpose group in an application's text catalog. */

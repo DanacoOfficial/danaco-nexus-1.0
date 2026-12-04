@@ -1,4 +1,7 @@
 #!/bin/sh
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Runs perf/web.k6.js RUNS times (default 10) and prints one JSON line per run: request rate, failures,
 # median and p95 of the discovery documents and of the sign-in pages.
 # Usage: perf/run-web.sh [runs] [duration]   (the stack must listen on the ports of CLAUDE.md)

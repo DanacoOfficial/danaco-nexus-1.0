@@ -1,4 +1,7 @@
 #!/bin/sh
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Infrastructure phase gate "compose healthy" on an isolated project (no published ports):
 #   1. fresh secrets and development keys,
 #   2. `up --wait` until every service is healthy,

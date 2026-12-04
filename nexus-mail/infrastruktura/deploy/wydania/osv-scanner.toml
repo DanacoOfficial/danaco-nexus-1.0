@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Wyjątki osv-scanner kontroli wydań (S3, 11.10.2026). Każdy wpis: identyfikator, powód, data, po której podatność wraca do raportu.
 # Zależności aplikacji mobilnej Nexus Mail (Expo, czas budowy; apps/mobile) należą do strumienia poprawki-natywne:
 # po podniesieniu wersji w apps/mobile wpisy usunąć. Zależności serwerów i aplikacji webowych nie mają wyjątków.

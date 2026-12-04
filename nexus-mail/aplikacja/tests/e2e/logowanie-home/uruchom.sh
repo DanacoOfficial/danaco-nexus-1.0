@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Sign-in E2E of Nexus Mail with a Nexus Home account, without the mail server: Nexus Home (backend on
 # SQLite and its pages behind Caddy), the control plane and admin-api on in-memory databases
 # (uslugi.mjs), a JMAP double and the three Next.js applications on one host as in production

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /** WidgetKit extension of Nexus Mail: the unread count on the home screen, read from the shared app group. */
 /** @type {import('@bacons/apple-targets/app.plugin').Config} */
 module.exports = {

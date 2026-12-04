@@ -1,4 +1,6 @@
-// Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 //! Nexus Mail desktop: the shell around the local interface (`ui/`, built to `dist/`). It adds what a
 //! web page cannot do on its own: tokens in the system key store, the tray icon with the unread counter,
 //! `mailto:` and file associations, message windows, remote images without leaking the reader's address,

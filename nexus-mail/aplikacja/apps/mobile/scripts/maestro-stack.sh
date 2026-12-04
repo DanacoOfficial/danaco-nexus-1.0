@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Maestro flows on an emulator against the e2e stack (tests/e2e/stack.sh, native-account.mjs).
 #   NEXUS_E2E_ADB_PORT=<adb server of the emulator> scripts/maestro-stack.sh [maestro test arguments]
 # The airplane mode of the device also cuts the stack: adb reverse ignores it, so a root loop on the device

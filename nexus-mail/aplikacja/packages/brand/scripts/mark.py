@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Renders Nexus Mail marks from direction definitions.
 
 A direction is a JSON file in `directions/` that describes one mark in an 84 x 84 box: the tile,

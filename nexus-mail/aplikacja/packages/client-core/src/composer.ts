@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { forwardDraft, formatAddress, parseAddressList, replyDraft } from '@nexus-mail/domain';
 import type { DraftInput, Identity, Importance, MailApi } from '@nexus-mail/jmap-client';
 import { ComposeError } from './errors.js';
