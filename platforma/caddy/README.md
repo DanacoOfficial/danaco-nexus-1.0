@@ -5,7 +5,7 @@
 
 ## Cel
 
-Katalog `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/caddy` jest jedynym
+Katalog `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/caddy` jest jedynym
 źródłem plików witryn Caddy usług Nexus 1.0 (decyzja D7). Na serwerze działa ich kopia w repozytorium konfiguracji
 serwera `/danaco-nexus/danaco-config`, katalog
 `/danaco-nexus/danaco-config/danaco-server-config/services/caddy/nexus/sites`. Pliki w obu miejscach mają te same nazwy
@@ -74,7 +74,7 @@ Caddy czyta je wprost z `/etc/danaco/secrets/danaco-nexus-1.0/caddy/` (`caddy:ca
 | `cloud-sso-secret-staging` | `{file.…}` w trasie `/chmura/*` bloku `test.` (brak pliku = pusty nagłówek, bez błędu wczytania) |
 
 Brak pliku wskazanego przez `import` przerywa wczytanie całej konfiguracji. Rotacja:
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/kontrole/ROTACJA-SEKRETOW.md`.
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/kontrole/ROTACJA-SEKRETOW.md`.
 
 ## Zmiana i wdrożenie
 
@@ -82,7 +82,7 @@ Zmianę wprowadza się w tym katalogu (gałąź, testy, scalenie do `main` repoz
 konfiguracji serwera:
 
 ```bash
-R=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/caddy
+R=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/caddy
 C=/danaco-nexus/danaco-projects/danaco-nexus-1.0/worktrees/danaco-config/<drzewo gałęzi roboczej>
 S=$C/danaco-server-config/services/caddy/nexus/sites
 for f in "$R"/*.caddy; do cp "$f" "$S/"; done

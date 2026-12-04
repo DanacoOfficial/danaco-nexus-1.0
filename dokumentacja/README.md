@@ -16,7 +16,7 @@
 Opis całości: z jakich aplikacji składa się Nexus 1.0, gdzie działają, jak się ze sobą łączą i jak się je wydaje.
 Szczegóły każdej aplikacji są w jej katalogu (`README.md` i `dokumentacja/`, w Nexus One `docs/`). Ścieżki w tekście są
 bezwzględne; skróty: `$PROJ` = `/danaco-nexus/danaco-projects/danaco-nexus-1.0`, `$MONO` =
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0`.
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository`.
 
 ## Spis treści
 
@@ -91,8 +91,7 @@ Zasady:
 
 ```text
 /danaco-nexus/danaco-projects/danaco-nexus-1.0/
-├── repositories/
-│   └── danaco-nexus-1.0/          repozytorium główne (monorepo): nexus/, nexus-home/, nexus-mail/, nexus-one/
+├── repository/                    repozytorium (monorepo): nexus/, nexus-home/, nexus-mail/, nexus-one/
 ├── worktrees/<repozytorium>/<gałąź>/   drzewa robocze gałęzi w toku
 ├── releases/<element>/            wersje (tylko do odczytu) i rollback/ (punkty przywracania 1…20 i bazowy)
 ├── environments/
@@ -132,7 +131,7 @@ Caddy domen Nexus (`caddy/`), szablony jednostek systemd (`jednostki/`), kontrol
 
 | Warunek | Sprawdzenie |
 |---|---|
-| Ścieżki z rozdz. 4 istnieją | `ls -d /danaco-nexus/danaco-projects/danaco-nexus-1.0/{repositories/danaco-nexus-1.0/nexus-home,worktrees,releases,environments/staging,environments/production,build,materials,docs/project}` — kod 0 |
-| Nexus nie ma repozytorium wewnętrznego | `test ! -e /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus && test -d /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus` — kod 0 |
-| Brak repozytoriów wewnętrznych | `test ! -e /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/internal-repositories` — kod 0 |
+| Ścieżki z rozdz. 4 istnieją | `ls -d /danaco-nexus/danaco-projects/danaco-nexus-1.0/{repository/nexus-home,worktrees,releases,environments/staging,environments/production,build,materials,docs/project}` — kod 0 |
+| Nexus nie ma repozytorium wewnętrznego | `test -d /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus && test ! -e /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus/.git` — kod 0 |
+| Brak repozytoriów wewnętrznych | `test ! -e /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/internal-repositories` — kod 0 |
 | Odnośniki względne dokumentu wskazują istniejące pliki | dla każdego wyniku `rg -o '\]\(([^)#]+)' --replace '$1' dokumentacja/README.md` — `test -e dokumentacja/<odnośnik>` kod 0 |

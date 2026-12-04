@@ -970,7 +970,7 @@ Wydanie `20261001-124942-6b56faec`, rewizja `6b56faeca`; poprzednie wydanie: 202
 ### Rejestr commitów (674)
 
 - Rejestr nie jest wypisany: obejmuje 674 commity repozytorium samodzielnego Nexusa od wydania
-  20260929-010654-ab8663d; zmiany opisują podsekcje powyżej. Wykaz: `git -C /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0
+  20260929-010654-ab8663d; zmiany opisują podsekcje powyżej. Wykaz: `git -C /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository
   log --no-merges --oneline ab8663d40..6b56faeca`.
 
 ## [2026-09-29] — wydanie 20260929-010654-ab8663d (naprawy po audycie)

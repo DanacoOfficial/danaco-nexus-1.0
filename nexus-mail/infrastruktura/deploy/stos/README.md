@@ -97,7 +97,7 @@ Dawny projekt `nexus-mail-<przedsionek|produkcja>` zajmowałby porty hosta, wię
 i zostają) i wypisuje na stderr „migrating compose project <stary> -> <nowy>”. `stop` i `down` obejmują także dawny projekt, jeśli ma kontenery.
 
 ```bash
-W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania
+W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/wydania
 $W/zbuduj.sh nexus-mail                        # kontrola (lint, typy, testy z pokryciem, make check, integracyjne, dym Compose) i obrazy; ostatni wiersz: znacznik
 sudo $W/wypchnij.sh nexus-mail staging     # test dymny stagingu, potem E2E
 sudo $W/wypchnij.sh nexus-mail production
@@ -116,12 +116,12 @@ pomija je `NEXUS_MAIL_BEZ_SKANOW=1`, a żaden etap realizacji ich nie uruchamia.
 
 | Co | Gdzie |
 |---|---|
-| jednostka | `/etc/systemd/system/danaco-nexus-mail@.service`: jedynym źródłem jest szablon `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/jednostki/szablony/danaco-nexus-mail@.service.szablon` (decyzja D7), renderowany `platforma/jednostki/renderuj.py` do repozytorium konfiguracji serwera i instalowany `danaco-config-deploy`; włączenie `danaco-nexus-mail@<etap>` przez wiersz `enabled.tsv` tego repozytorium (bez `systemctl enable`) |
+| jednostka | `/etc/systemd/system/danaco-nexus-mail@.service`: jedynym źródłem jest szablon `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/jednostki/szablony/danaco-nexus-mail@.service.szablon` (decyzja D7), renderowany `platforma/jednostki/renderuj.py` do repozytorium konfiguracji serwera i instalowany `danaco-config-deploy`; włączenie `danaco-nexus-mail@<etap>` przez wiersz `enabled.tsv` tego repozytorium (bez `systemctl enable`) |
 | sekrety | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/<production|staging>/` (`root:root 0700`; pliki `root:root 0640` z wpisem ACL `u:<uid>:r` tylko dla kont kontenerów, które je czytają: 1000 `node` — płaszczyzna sterowania, admin-api, web, account-center, admin (staging); 2000 `stalwart` — `stalwart-init`, `stalwart`; 999 `postgres`; 100 `curl_user` — `maintenance` (staging); 1076 `danaco-nexus-mail` — na produkcji wszystkie usługi w sieci hosta (płaszczyzna sterowania, admin-api, web, account-center, admin, `maintenance`); Compose montuje plik razem z jego właścicielem, trybem i ACL, więc nic nie jest czytelne dla wszystkich); zakłada je `zaloz-etap.sh`, uprawnienia ustawia `uprawnienia-sekretow.sh` (też przy każdym `stack.sh … up` jako root) |
 | klucz API Stalwarta (staging) | `…/staging/stalwart-credentials/stalwart_api_key` — zapisuje `stalwart-init` (uid 2000, tryb 0640 przez `API_KEY_FILE_MODE`), czyta płaszczyzna sterowania (uid 1000); katalog `2000:2000 0750` z ACL `u:1000:r-x` i domyślnym ACL `u:1000:r`, więc plik nie jest czytelny dla pozostałych kont hosta |
 | klucz API Stalwarta (production) | `…/production/stalwart/stalwart_api_key` — klucz konta `administrator@danaco-nexus.pl` serwera `danaco-poczta`, tworzy go `nexus/deploy/poczta/zastosuj.sh --recovery`; katalog `root:root 0750` z ACL `u:1076:r-x`, plik z `u:1076:r` |
 | konto procesów produkcji | usługi produkcji w sieci hosta (`compose.host-mail.yaml`) działają jako konto hosta `danaco-nexus-mail` (UID i GID 1076; `user: '1076:1076'`, decyzja D32), nie jako `node` obrazu: w sieci hosta UID procesu kontenera jest UID hosta, a UID 1000 (`danaco-breakglass`) ma wyjątek reguły nftables `danaco_api_egress`. Konto zakłada `danaco-accounts create danaco-nexus-mail` (wiersz w `/danaco-nexus/danaco-config/danaco-users-config/accounts.tsv`); proxy ruchu wychodzącego przyjmuje je z listy `clients` w `egress.json` bramy |
-| ruch wychodzący | płaszczyzna sterowania łączy się z FCM i z dostawcami kont zewnętrznych przez proxy `danaco-api-gateway egress`: produkcja `HTTPS_PROXY=http://127.0.0.1:18482` (`compose.host-mail.yaml`), staging `HTTPS_PROXY=http://172.20.0.1:18482` z nasłuchu proxy w sieci `internal` o stałej podsieci `172.20.0.0/16` (`compose.host-staging.yaml`, reguła ufw z decyzji D31); opis ścieżek: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/OUTBOUND-TRAFFIC.md` |
+| ruch wychodzący | płaszczyzna sterowania łączy się z FCM i z dostawcami kont zewnętrznych przez proxy `danaco-api-gateway egress`: produkcja `HTTPS_PROXY=http://127.0.0.1:18482` (`compose.host-mail.yaml`), staging `HTTPS_PROXY=http://172.20.0.1:18482` z nasłuchu proxy w sieci `internal` o stałej podsieci `172.20.0.0/16` (`compose.host-staging.yaml`, reguła ufw z decyzji D31); opis ścieżek: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/OUTBOUND-TRAFFIC.md` |
 | staging: TLS i DKIM serwera stosu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/staging/tls/{mail.crt,mail.key,ca.crt}`, `dkim/<domena>/{rsa.key,ed25519.key}` |
 | dane | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production|staging>/nexus-mail/data/{postgres,valkey,desktop-releases}` (staging także `stalwart`; poświadczenia `stalwart-credentials` są sekretem i leżą w katalogu sekretów); w `desktop-releases` leży `latest.json` aktualizacji desktopu (ADR-0079) |
 | Nexus Home etapu | `NEXUS_HOME_KLUCZE_APLIKACJI` z `nexus-mail` i `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` — wpisy niżej |
@@ -202,7 +202,7 @@ Nexus Mail przy najbliższej wymianie tokenu albo pętli `sync-accounts`.
 
 Wszystko poniżej wykonuje administrator; nic z tego nie jest uruchamiane przez repozytorium. production nie zatrzymuje żaden
 element zewnętrzny poza pozycjami z [rejestru blokad](../../../dokumentacja/blokady.md). Skróty ścieżek:
-`MONO=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0`,
+`MONO=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository`,
 `STOS=$MONO/nexus-mail/infrastruktura/deploy/stos`, `POCZTA=$MONO/nexus/deploy/poczta`,
 `SEK=/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/production`. Jednostek nie włącza się poleceniem `systemctl enable`:
 stan włączenia prowadzi `/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/enabled.tsv`, a pliki wdraża

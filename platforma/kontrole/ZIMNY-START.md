@@ -34,7 +34,7 @@ jednym poleceniem; kroki próbnego restartu są na końcu.
 ## Po rozruchu
 
 ```
-sudo /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/kontrole/po-starcie.sh --czekaj 900
+sudo /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/kontrole/po-starcie.sh --czekaj 900
 /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current/deploy/nexus-cli.sh doctor --cykliczny
 ```
 
@@ -43,7 +43,7 @@ listę problemów; dziennik jednostki: `journalctl -b -u <jednostka>`.
 
 ## Próbny restart (Operator, okno serwisowe)
 
-1. Komunikat do klientów, `sudo /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/kontrole/po-starcie.sh` → kod 0 (stan
+1. Komunikat do klientów, `sudo /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/kontrole/po-starcie.sh` → kod 0 (stan
    wyjściowy; wymaga aktywnego celu — `systemctl start danaco-nexus.target`, który niczego nie restartuje).
 2. Okno: `sudo systemctl reboot`; czas rozpoczęcia do protokołu.
 3. Po zalogowaniu: `po-starcie.sh --czekaj 900`, potem test dymny i `doctor`.

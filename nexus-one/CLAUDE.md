@@ -42,7 +42,7 @@
 
 ## 1. Obszar roboczy i źródła wymagań
 
-Obszar: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/internal-repositories/nexus-one` (repozytorium wewnętrzne; katalog `nexus-one/` monorepo to jego eksport przez `tools/sync-wewnetrzne`). Źródła wymagań: [Wymagania produktu](docs/architecture/prd.md), dokumenty decyzji ([Dokumenty decyzji](docs/adr/README.md)),
+Obszar: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/internal-repositories/nexus-one` (repozytorium wewnętrzne; katalog `nexus-one/` monorepo to jego eksport przez `tools/sync-wewnetrzne`). Źródła wymagań: [Wymagania produktu](docs/architecture/prd.md), dokumenty decyzji ([Dokumenty decyzji](docs/adr/README.md)),
 [Stan weryfikacji](docs/validation/gates.md), [Android: plan i stan](docs/android-plan.md), [Integracje Nexus One z innymi aplikacjami](docs/integration/README.md). Wykaz decyzji: [Rejestr decyzji](DECISIONS.md).
 
 ---
@@ -113,7 +113,7 @@ Usługi serwerowe (konto/Gaia, Sync, aktualizacje) trafiają na staging i produc
 
 ## 7. Zasady pracy agentów
 
-- Prace prowadzi się według planu wykonawczego `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/dokumentacja/plan-wykonawczy/README.md`: katalogi Chromium (`przegladarka/{CHROMIUM_VERSION,CHROMIUM_REVISION,BUILD.gn,patches,scripts,build,overrides}`) zmienia pakiet P6, pozostałe katalogi pakiet P7; zmiany wchodzą do `main` przez gałęzie `pw/…` i eksport `sync-wewnetrzne`.
+- Prace prowadzi się według planu wykonawczego `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/dokumentacja/plan-wykonawczy/README.md`: katalogi Chromium (`przegladarka/{CHROMIUM_VERSION,CHROMIUM_REVISION,BUILD.gn,patches,scripts,build,overrides}`) zmienia pakiet P6, pozostałe katalogi pakiet P7; zmiany wchodzą do `main` przez gałęzie `pw/…` i eksport `sync-wewnetrzne`.
 - Testy uruchamia się (decyzja Danaco Official z 15.11.2026), najwyżej 4 procesy równolegle; budowy Chromium (`ninja`, `autoninja`) i budowy wydań wykonuje się tylko na polecenie Danaco Official.
 - Kasowanie plików tylko przez kosz, push tylko własnych commitów i na polecenie, pliki tymczasowe w `$TMPDIR`, sekrety nigdy na ekran.
 

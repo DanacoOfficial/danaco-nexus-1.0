@@ -12,7 +12,7 @@
 ## Kontekst
 
 Repozytorium `nexus-account` (Nexus One) nie istnieje. System kont Danaco Nexus
-(`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus/backend/nexus/portal/konta.py`, FastAPI) nie jest dostawcą OIDC —
+(`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus/backend/nexus/portal/konta.py`, FastAPI) nie jest dostawcą OIDC —
 nie ma JWKS, WebAuthn ani przepływów OAuth. Zlecenie wymaga jednego konta w ekosystemie.
 
 Fakty ze źródeł Stalwarta 0.16.24 (`crates/common/src/auth/authentication.rs`,

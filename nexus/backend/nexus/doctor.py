@@ -419,7 +419,7 @@ def check_miejsce(settings: Settings) -> Check:
     ogon = f"; wydań na dysku: {ile_wydan}" if ile_wydan else ""
 
     if wolne_proc < WOLNE_MIEJSCE_PROG:
-        sprzataj = " — uruchom repositories/danaco-nexus-1.0/wydania/sprzataj.sh nexus --wykonaj"
+        sprzataj = " — uruchom repository/wydania/sprzataj.sh nexus --wykonaj"
         rada = sprzataj if ile_wydan > WYDAN_PROG else ""
         return Check(
             "miejsce na dysku",
@@ -431,7 +431,7 @@ def check_miejsce(settings: Settings) -> Check:
             "miejsce na dysku",
             True,
             f"wolne {wolne_gb:.0f} GB ({wolne_proc:.0f}%); {ile_wydan} wydań — "
-            "warto posprzątać (repositories/danaco-nexus-1.0/wydania/sprzataj.sh nexus)",
+            "warto posprzątać (repository/wydania/sprzataj.sh nexus)",
         )
     return Check("miejsce na dysku", True, f"wolne {wolne_gb:.0f} GB ({wolne_proc:.0f}%){ogon}")
 

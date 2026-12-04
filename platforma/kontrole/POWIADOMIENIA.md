@@ -27,7 +27,7 @@ przychodzi, a samoczynny restart zostaje.
 ## Wdrożenie
 
 Jednostki Nexus 1.0: render szablonów do gałęzi roboczej repozytorium konfiguracji
-(`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/jednostki/README.md`),
+(`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/jednostki/README.md`),
 scalenie do `main`, `sudo flock /run/lock/danaco-config-wdroz.lock danaco-config-deploy --deploy --area systemd`.
 `OnFailure=` działa od `systemctl daemon-reload`, bez restartu usług. Mechanizm `danaco-notify` wdraża
 `danaco-config-deploy --deploy --area systemd/nexus/notify` oraz `--area bin/nexus/sbin/danaco-notify`.

@@ -70,7 +70,7 @@ nie ma logowania; API z wystawcą bez klucza nie startuje.
 ## 4. Kontrakty
 
 - `apps/api/openapi.json` (OpenAPI 3.1) powstaje z kontrolerów i schematów zod; `contract.test.ts` sprawdza, że odpowiedzi spełniają opublikowane schematy.
-- Zgodność z umową kont Nexus Home: `home-contract.test.ts` czyta `openapi.yaml` umowy (zmienna `NEXUS_HOME_CONTRACT`, domyślnie `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/umowy/konta/openapi.yaml`).
+- Zgodność z umową kont Nexus Home: `home-contract.test.ts` czyta `openapi.yaml` umowy (zmienna `NEXUS_HOME_CONTRACT`, domyślnie `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/umowy/konta/openapi.yaml`).
 
 ## Sprzątanie
 

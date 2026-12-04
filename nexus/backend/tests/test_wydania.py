@@ -36,7 +36,7 @@ Z = [f"2026010{nr}-120000-abc{nr:04d}" for nr in range(1, 9)]
 
 def _skrypty_wydan() -> Path | None:
     """Wspólne skrypty wydań: ze zbuduj.sh w trakcie budowy (WYDANIA_SKRYPTY), w repozytorium
-    głównym obok katalogu nexus/, w repositories/danaco-nexus-1.0 projektu albo w poprzednim układzie."""
+    głównym obok katalogu nexus/, w repository projektu albo w poprzednim układzie."""
     kandydaci = [os.environ.get("WYDANIA_SKRYPTY", ""), str(KORZEN.parent / "wydania")]
     kandydaci += [str(KORZEN.parent / "danaco-nexus-1.0" / "wydania")]
     kandydaci += [str(sciezka / "repozytorium" / "wydania") for sciezka in KORZEN.parents]

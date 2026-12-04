@@ -1,7 +1,8 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-"""Renderer jednostek (platforma/jednostki/renderuj.py): wszystkie szablony, nagłówek repozytorium konfiguracji."""
+"""Renderer jednostek (platforma/jednostki/renderuj.py): wszystkie szablony,
+nagłówek repozytorium konfiguracji."""
 
 from __future__ import annotations
 
@@ -48,7 +49,8 @@ def test_sprawdz_zwraca_zero_po_zapisie_i_jeden_po_zmianie(tmp_path: Path) -> No
 def test_nazwy_szablonow_zgodne_z_nazwami_zainstalowanymi() -> None:
     nazwy = {p.name.removesuffix(".szablon") for p in renderuj.SZABLONY.glob("*.szablon")}
     assert {"danaco-nexus-monitor.service", "danaco-nexus-margin-report.service"} <= nazwy
-    assert not {"danaco-nexus-kontrola.service", "danaco-nexus-raport-marzy.service", "danaco-powiadom@.service"} & nazwy
+    dawne = {"danaco-nexus-kontrola.service", "danaco-nexus-raport-marzy.service", "danaco-powiadom@.service"}
+    assert not dawne & nazwy
 
 
 def test_drop_ins_render_into_unit_directories(tmp_path: Path) -> None:

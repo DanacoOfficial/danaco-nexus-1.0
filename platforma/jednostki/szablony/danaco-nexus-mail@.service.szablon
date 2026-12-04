@@ -1,6 +1,6 @@
 [Unit]
 Description=Nexus Mail — usługi etapu %i: webmail, ustawienia, panel administratora, płaszczyzna sterowania
-Documentation=file:///danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus-mail/infrastruktura/deploy/stos/README.md
+Documentation=file:///danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus-mail/infrastruktura/deploy/stos/README.md
 After=docker.service network-online.target danaco-mail-server.service
 Wants=network-online.target
 Requires=docker.service
@@ -10,7 +10,7 @@ RequiresMountsFor=/danaco-nexus
 Type=oneshot
 RemainAfterExit=yes
 # The stack comes from the release the stage points to (environments/<production|staging>/nexus-mail/current;
-# repositories/danaco-nexus-1.0/wydania, nexus-mail.conf): a promotion or rollback switches the link and
+# repository/wydania, nexus-mail.conf): a promotion or rollback switches the link and
 # restarts this unit. The instance name is the stage: production or staging; stack.sh of the current release takes
 # the stage argument produkcja|przedsionek (Compose project nexus-mail-<etap>); the unit maps the instance name to it.
 ExecStart=/usr/bin/bash -c 'case "$$1" in production) e=production a=produkcja ;; staging) e=staging a=przedsionek ;; *) echo "instance $$1: production|staging" >&2; exit 2 ;; esac; exec /usr/bin/bash "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/$$e/nexus-mail/current/infrastruktura/deploy/stos/stack.sh" "$$a" up' nexus-mail %i

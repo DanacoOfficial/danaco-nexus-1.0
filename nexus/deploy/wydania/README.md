@@ -8,7 +8,7 @@ natychmiast production, nie było czego oglądać przed wypuszczeniem i nie był
 wrócić, gdy coś się posypało. Wydania to zamykają.
 
 Skrypty wydań są wspólne dla aplikacji Nexus 1.0 i leżą w repozytorium głównym:
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania` (konfiguracja Nexusa: `wydania/nexus.conf`,
+`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/wydania` (konfiguracja Nexusa: `wydania/nexus.conf`,
 opis układu, konfiguracji i haków: `wydania/README.md`). Ten katalog trzyma część właściwą Nexusowi:
 haki wydań `aplikacja.sh` (kontrola, skład wersji, kontrole promocji, test dymny) i skrypty, które
 wołają: `klienci.sh`, `testy-klientow.sh`, `kontrola-liczby-testow.py`, `zgodnosc-blokady.py`,
@@ -40,7 +40,7 @@ Administrator serwera i zespół Nexusa; haki woła orkiestrator wydań (zbuduj,
 
 | Etap | Co to jest | Gdzie widać | Skąd bierze kod |
 |---|---|---|---|
-| **Strefa robocza** | to repozytorium, tu się pracuje | nigdzie publicznie | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus` (ns341156) |
+| **Strefa robocza** | to repozytorium, tu się pracuje | nigdzie publicznie | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus` (ns341156) |
 | **Przedsionek** | gotowe wydanie po kontroli, do obejrzenia i sprawdzenia | `https://test.danaco-nexus.pl` (hasło) | `aplikacja/przedsionek/wersja` → `aplikacja/wersje/<znacznik>` |
 | **Produkcja** | to, co widzą użytkownicy | `https://app.danaco-nexus.pl` (strona produktu i portal: `https://nexus.danaco-nexus.pl`) | `aplikacja/produkcja/biezaca` → `aplikacja/wersje/<znacznik>` |
 
@@ -56,7 +56,7 @@ plików ani płatności.
 ## Polecenia
 
 ```bash
-W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania
+W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/wydania
 
 # 1. Zbuduj wersję z origin/main: czysta kopia (git fetch + git worktree + npm ci), kontrola, artefakt;
 #    kopia znika po budowie. Kroki — „Kroki budowy” niżej. Ostatni wiersz: znacznik wersji.
@@ -92,7 +92,7 @@ $W/zbuduj.sh nexus --podglad --kod .
 
 Od 28.09.2026 wydania powstają wyłącznie z commitów na `origin/main`.
 Wcześniej production dwa razy jednego dnia stanęła na commicie z gałęzi, której nie było na
-`origin/main`, a drzewo wspólne `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus` bywa na innej gałęzi i z cudzymi
+`origin/main`, a drzewo wspólne `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus` bywa na innej gałęzi i z cudzymi
 niezatwierdzonymi zmianami — budowa z niego dawała wydanie niezgodne z żadnym commitem.
 
 `kopia-budowy.sh nexus` (wołany też przez `zbuduj.sh nexus` bez `--kod`) pobiera `origin`, zakłada

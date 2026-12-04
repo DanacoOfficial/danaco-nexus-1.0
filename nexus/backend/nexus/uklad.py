@@ -4,7 +4,7 @@
 """Układ katalogów etapów Nexusa na serwerze.
 
 Układ projektu: ``<projekt>/environments/<production|staging>/nexus`` z ``app`` (dowiązanie na wersję),
-``config/`` i ``data/``, wersje w ``<projekt>/releases/nexus``, repozytoria w ``<projekt>/repositories``.
+``config/`` i ``data/``, wersje w ``<projekt>/releases/nexus``, repozytorium w ``<projekt>/repository``.
 Poprzedni układ ``<projekt>/nexus/<produkcja|przedsionek>`` z ``biezaca``/``wersja``, ``konfiguracja/``
 i ``dane/`` oraz ``<projekt>/nexus/wersje`` jest rozpoznawany, dopóki serwer stoi na nim.
 Etap wynika z katalogu danych (``NEXUS_DATA_DIR``). Zmienne ``NEXUS_PROJEKT_DIR``,
@@ -138,7 +138,7 @@ def katalog_platformy() -> Path:
     if (PLATFORMA_DRZEWA / "jednostki").is_dir():
         return PLATFORMA_DRZEWA
     return _pierwszy_istniejacy(
-        PROJEKT_DIR / "repositories" / "danaco-nexus-1.0" / "platforma",
+        PROJEKT_DIR / "repository" / "platforma",
         PROJEKT_DIR / "repozytorium" / "platforma",
     )
 

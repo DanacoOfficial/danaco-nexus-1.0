@@ -95,7 +95,7 @@ ponowienia, zadania martwe i proces porządków; magazyn S3 i migracja plików (
 (praca wielomaszynowa — serwer nie ma lustra) są poza 1.0. Kod tych części zostaje w repozytorium bez uruchamiania.
 
 Dowody zebrano 15.11.2026 na wydaniu `nr-27` (`72a7f9f4c`, produkcja i staging) oraz na `main`. Testy zaplecza:
-`cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus/backend && .venv/bin/python -m pytest -n 4`
+`cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus/backend && .venv/bin/python -m pytest -n 4`
 — 2617 zaliczonych, 41 pominiętych (bez PostgreSQL i Valkey testowych). Testy wymagające PostgreSQL i Valkey
 (`NEXUS_TEST_POSTGRES_URL`, `NEXUS_TEST_REDIS_URL` na klastrze próbnym `initdb` i instancji `valkey-server` w `$TMPDIR`):
 `test_dzierzawa_powiadomienia.py`, `test_pulpit.py`, `test_skalowanie.py`, `test_zdarzenia_sse.py` — 41 zaliczonych,
@@ -170,7 +170,7 @@ Stan kodu (mechanizmy etapów, stan z 11.10.2026 uzupełniony 15.11.2026):
 **Zakres.**
 
 1. Kontrola jakości: `ruff`, `pytest`, `tsc --noEmit`, `vitest`, testy rozszerzenia. Polecenia
-   istnieją (`backend/pyproject.toml`, `frontend/package.json`), a `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania/zbuduj.sh`
+   istnieją (`backend/pyproject.toml`, `frontend/package.json`), a `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/wydania/zbuduj.sh`
    spina je w jeden bieg i bez kompletu zielonych nie wypuszcza wydania. Automatycznego wyzwalacza
    (hak gita, zadanie czasowe) nie będzie: właściciel zdecydował, że testy uruchamia się najwyżej raz
    w całym procesie i nie automatycznie — kontrolę wywołuje człowiek przy wydaniu.

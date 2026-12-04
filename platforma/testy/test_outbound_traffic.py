@@ -2,8 +2,8 @@
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Ruch wychodzący przez proxy bramy: plik nadpisania
-/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/jednostki/overlays/egress-proxy.conf
-i dokument /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/OUTBOUND-TRAFFIC.md."""
+/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/jednostki/overlays/egress-proxy.conf
+i dokument /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/OUTBOUND-TRAFFIC.md."""
 
 from __future__ import annotations
 
@@ -14,8 +14,12 @@ PLATFORM = Path(__file__).resolve().parents[1]
 OVERLAY = PLATFORM / "jednostki" / "overlays" / "egress-proxy.conf"
 DOCUMENT = PLATFORM / "OUTBOUND-TRAFFIC.md"
 PROXY = "http://127.0.0.1:18482"
-NO_PROXY_HOSTS = ["localhost", "127.0.0.1", "::1", "danaco-nexus.pl", ".danaco-nexus.pl", "nexus.mail.pl", ".nexus.mail.pl"]
-CONFIG_HEADER = "# Wygenerowane z danaco-config: danaco-server-config/systemd/nexus/danaco-nexus/egress-proxy.conf"
+NO_PROXY_HOSTS = [
+    "localhost", "127.0.0.1", "::1", "danaco-nexus.pl", ".danaco-nexus.pl", "nexus.mail.pl", ".nexus.mail.pl",
+]
+CONFIG_HEADER = (
+    "# Wygenerowane z danaco-config: danaco-server-config/systemd/nexus/danaco-nexus/egress-proxy.conf"
+)
 
 
 def _environment() -> dict[str, str]:

@@ -19,7 +19,10 @@ def test_fragment_kieruje_sciezki_do_uslug() -> None:
     assert "reverse_proxy {args[4]}" in jmap and "flush_interval -1" in jmap
     sterowanie = _blok(fragment, "\thandle @sterowanie_male {")
     assert "reverse_proxy {args[3]}" in sterowanie and "max_size 64KB" in sterowanie
-    for trasa in ("/v1/me/mail-token", "/v1/me/push-devices*", "/v1/auth/backchannel-logout", "/desktop-releases/*"):
+    trasy = (
+        "/v1/me/mail-token", "/v1/me/push-devices*", "/v1/auth/backchannel-logout", "/desktop-releases/*",
+    )
+    for trasa in trasy:
         assert trasa in fragment.split("@sterowanie_male path ", 1)[1].splitlines()[0]
     assert "reverse_proxy {args[3]}" in _blok(fragment, "\thandle /v1/push/receive/* {")
     assert "reverse_proxy {args[5]}" in _blok(fragment, "\thandle /v1/assistant/* {")

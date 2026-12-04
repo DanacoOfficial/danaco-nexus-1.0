@@ -132,7 +132,7 @@ Odtwarzalna budowa na serwerze (instaluje JDK 21 i Android SDK w `/danaco-nexus/
 uruchomieniu, potem: `npm ci`, `cap sync`, testy, lint, `assembleRelease`, weryfikacja podpisu):
 
 ```bash
-cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus
+cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus
 deploy/android/buduj-apk.sh            # wynik: .tmp/android/out/nexus-android.apk
 deploy/android/buduj-apk.sh --bez-testow
 ```

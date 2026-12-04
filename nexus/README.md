@@ -147,7 +147,7 @@ i procesu roboczego, czyli samego agenta. Podgląd przed wypuszczeniem stoi pod
 proces roboczy** — bez niego staging przyjmowałby zlecenia, których nikt nie wykonuje).
 
 ```bash
-W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/wydania   # wspólne skrypty wydań aplikacji Nexus 1.0
+W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/wydania   # wspólne skrypty wydań aplikacji Nexus 1.0
 $W/zbuduj.sh nexus                 # kopia z origin/main, kontrola + artefakt w nexus/wersje/<znacznik>
 sudo $W/wypchnij.sh nexus staging   # test end-to-end: https://test.danaco-nexus.pl
 sudo $W/wypchnij.sh nexus production     # po teście od razu na production; potem subtree do repozytorium głównego
@@ -236,7 +236,7 @@ monitor i staging pracują na koncie `danaco-nexus-agent`, pozostałe usługi na
 
 | Katalog | Zawartość |
 |---|---|
-| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus` | repozytorium (strefa robocza, stąd instalacja i kontrola wydań) |
+| `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus` | repozytorium (strefa robocza, stąd instalacja i kontrola wydań) |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/<znacznik>` | niezmienne wersje z kontroli: kod, interfejs, własne `.venv` |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current` | dowiązanie do wersji production |
 | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/rollback/` | punkty przywracania `1…20` i `bazowa` (cofnięcie: `wydania/cofnij.sh nexus N`) |
@@ -255,7 +255,7 @@ Node.js i Claude Code CLI (`/danaco-nexus/danaco-programs/bin/claude`).
 ## Wdrożenie na serwerze
 
 ```bash
-cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus
+cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus
 git pull
 deploy/instalacja.sh
 ```
@@ -390,7 +390,7 @@ pliki `platforma/caddy/*.caddy` (jeden na grupę domen, opis w README tego katal
 należą do platformy:
 
 ```bash
-P=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma
+P=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma
 $P/domeny/ustaw-dns.py
 sudo cp $P/caddy/*.caddy /etc/caddy/witryny/
 /danaco-nexus/danaco-services/caddy/caddy validate --config /etc/caddy/Caddyfile

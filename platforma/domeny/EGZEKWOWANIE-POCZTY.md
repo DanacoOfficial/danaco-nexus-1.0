@@ -3,8 +3,8 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # CAA oraz egzekwowanie DMARC i MTA-STS
 
-Rekordy są gotowe w `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/domeny/danaco-nexus.pl.json` (etapy `z58a`, `z58b`, `z58c`).
-Zmiany w DNS wykonuje skrypt `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/domeny/ustaw-dns.py`, każdy krok najpierw z `--sprawdz`. Poświadczenia OVH: `/etc/danaco/secrets/api/ovh.env`.
+Rekordy są gotowe w `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/domeny/danaco-nexus.pl.json` (etapy `z58a`, `z58b`, `z58c`).
+Zmiany w DNS wykonuje skrypt `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/domeny/ustaw-dns.py`, każdy krok najpierw z `--sprawdz`. Poświadczenia OVH: `/etc/danaco/secrets/api/ovh.env`.
 
 ## Stan bieżący (dig @1.1.1.1)
 

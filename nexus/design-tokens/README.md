@@ -198,7 +198,7 @@ Style tekstu wychodzą jako skrót `font` i osobny tracking:
 
 ```bash
 python3 design-tokens/build.py
-# /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/nexus/design-tokens/dist/tokens.css (…)
+# /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus/design-tokens/dist/tokens.css (…)
 ```
 
 Generator nie ma zależności poza biblioteką standardową Pythona 3. Rozwiązuje odwołania

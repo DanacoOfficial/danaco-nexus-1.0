@@ -4,7 +4,8 @@
 """Umowa usuwania danych Sync: poprawność specyfikacji i zgodność obu stron (klient Nexus Home, serwer Sync).
 
 Strony umowy sprawdzamy w ich źródłach w repozytoriach aplikacji projektu: klient — stałe modułu
-``nexus_accounts/sync_deletion.py``, serwer — kontroler trasy wewnętrznej Sync Nexus One. Katalogi repozytoriów:
+``nexus_accounts/sync_deletion.py``, serwer — kontroler trasy wewnętrznej Sync Nexus One.
+Katalogi repozytoriów:
 ``NEXUS_HOME_KOD`` i ``NEXUS_ONE_KOD`` (opcjonalne nadpisania); domyślnie ``nexus-home/`` i ``nexus-one/``
 z korzenia monorepo.
 """

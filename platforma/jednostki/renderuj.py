@@ -36,7 +36,8 @@ from pathlib import Path
 KATALOG = Path(__file__).resolve().parent
 SZABLONY = KATALOG / "szablony"
 ROZSZERZENIE = ".szablon"
-# Pierwszy wiersz każdego pliku repozytorium konfiguracji serwera wskazuje jego źródło (konwencja danaco-config).
+# Pierwszy wiersz każdego pliku repozytorium konfiguracji serwera wskazuje jego źródło
+# (konwencja danaco-config).
 KATALOG_KONFIGURACJI = "danaco-server-config/systemd/nexus/danaco-nexus"
 
 ZMIENNA = r"[A-Z][A-Z0-9_]*"
@@ -119,7 +120,8 @@ def renderuj(szablon: str, wartosci: Mapping[str, str], nazwa: str = "szablon") 
 def naglowek(szablon: str, plik_wartosci: str) -> str:
     nazwa = szablon.removesuffix(ROZSZERZENIE)
     return (
-        f"# Wygenerowane z danaco-config: {KATALOG_KONFIGURACJI}/{nazwa} — wdraża danaco-config-deploy (kopia); "
+        f"# Wygenerowane z danaco-config: {KATALOG_KONFIGURACJI}/{nazwa} — "
+        "wdraża danaco-config-deploy (kopia); "
         "nie edytować na serwerze, zmiana w repozytorium.\n"
         f"# Wygenerowano z szablonu platforma/jednostki/szablony/{szablon} i wartości {plik_wartosci}\n"
         "# (platforma/jednostki/renderuj.py). Nie edytuj tutaj — zmień szablon i wyrenderuj ponownie.\n"

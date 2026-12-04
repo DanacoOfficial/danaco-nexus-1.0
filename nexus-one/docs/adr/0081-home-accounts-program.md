@@ -23,8 +23,8 @@
 | **Zakres** | dostawca tożsamości, zawartość tokenów, odczyt dostępu, adresy, wylogowanie zaplecza, skutki dla Sync |
 | **Poza zakresem** | rejestracja i usunięcie konta — [Konto przeglądarki to konto Nexus Home](0072-browser-account-is-the-home-account.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Odbiorca wylogowania jednokrotnego w Sync](0063-backchannel-logout-receiver-in-sync.md) · ADR-0021 Nexus Home (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/internal-repositories/nexus-home/dokumentacja/adr/0021-program-kont.md`) |
-| **Źródła normatywne** | `sync/apps/api/src/home/` · `sync/apps/api/src/sync/home-token.verifier.ts` · `sync/apps/api/test/support/home.ts` · umowa kont `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/umowy/konta/openapi.yaml` |
+| **Dokumenty powiązane** | [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Odbiorca wylogowania jednokrotnego w Sync](0063-backchannel-logout-receiver-in-sync.md) · ADR-0021 Nexus Home (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/internal-repositories/nexus-home/dokumentacja/adr/0021-program-kont.md`) |
+| **Źródła normatywne** | `sync/apps/api/src/home/` · `sync/apps/api/src/sync/home-token.verifier.ts` · `sync/apps/api/test/support/home.ts` · umowa kont `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/umowy/konta/openapi.yaml` |
 | **Zasada nadrzędna** | Konto klienta pozostaje kontem Nexus Home; tożsamość wydaje program kont, decyzję o dostępie — Nexus Home. |
 
 ---

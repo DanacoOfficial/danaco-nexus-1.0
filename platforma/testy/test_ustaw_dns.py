@@ -446,8 +446,8 @@ def test_etap_w5_przepina_mx_i_wlacza_raporty_dmarc() -> None:
 
 
 def test_etapy_z58_caa_i_egzekwowanie_dmarc() -> None:
-    """CAA i egzekwowanie DMARC po W5: z58a dokłada CAA bez ruszania DMARC, z58b — kwarantanna i nowe id MTA-STS,
-    z58c — odrzucanie."""
+    """CAA i egzekwowanie DMARC po W5: z58a dokłada CAA bez ruszania DMARC,
+    z58b — kwarantanna i nowe id MTA-STS, z58c — odrzucanie."""
     po_g4 = [r for r in DZIS if r[1] not in ADRESY] + [(nazwa, "A", NOWY_IPV4, 300) for nazwa in WITRYNA]
     atrapa = AtrapaOvh({"danaco-nexus.pl": po_g4})
     assert _uruchom(atrapa, "--etap", "w5")[0] == 0
@@ -648,8 +648,8 @@ def test_pliki_stref_zgodne_z_zalacznikiem_b() -> None:
             ("autoconfig", "A", NOWY_IPV4),
         }
 
-    # Odkrywanie klientów poczty (generator stref Nexus Mail: serwer/packages/dns-zone/src/records.ts): SRV, TXT i CNAME
-    # wskazują host poczty; cel „.” oznacza usługę celowo niewystawioną (RFC 6186).
+    # Odkrywanie klientów poczty (generator stref Nexus Mail: serwer/packages/dns-zone/src/records.ts):
+    # SRV, TXT i CNAME wskazują host poczty; cel „.” oznacza usługę celowo niewystawioną (RFC 6186).
     odkrywanie = {
         ("_imap._tcp", "SRV", "0 0 0 ."),
         ("_pop3._tcp", "SRV", "0 0 0 ."),

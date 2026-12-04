@@ -32,7 +32,7 @@ Stan według przebiegu `wydania/e2e.sh staging --oczekujace` z 18.11.2026 (stagi
 | `nexus-mail` | konto Premium zakładane nazwą w domenie kont `nexus.mail.pl` (skrzynkę osobistą zakłada Home przy rejestracji, ADR-0100 Nexus Mail; `POST /v1/me/mailboxes` wycofane, ADR-0104); tokeny Home klienta `nexus-mail-mobile` z zakresami `nexus.mail` i `nexus.assistant`; plan w `/api/dostep/ja?aplikacja=nexus-mail` (D3); token poczty, sesja JMAP, wysyłka do siebie i odbiór w Inbox, asystent (`/v1/assistant/improve`, strumień `start`…`done`). Tylko staging | oczekuje na wydanie Home stagingu z `NEXUS_HOME_POCZTA_DOMENA_KONT=nexus.mail.pl`: przebieg 18.11.2026 07:28 UTC (Home `nr-18`) — rejestracja nazwą 422; klient `nexus-mail-mobile` (302), tokeny i plan zielone od zmiany stagingu T1 (06:20 UTC) |
 | `wyprobuj-zamkniete` | `/wyprobuj` nie otwiera aplikacji bez konta i nie zakłada sesji; strona Nexusa może przekierować `/wyprobuj` na aplikację (301 na `app.`) | działa, tylko odczyt |
 | `linki-prawne` | linki regulaminu, polityki, cookies i kontaktu na stronie platformy, w formularzu zakładania konta, na stronie Nexusa i w aplikacji prowadzą do `danaco-nexus.pl` i dają 200; kotwice sekcji tej samej strony (np. `#prywatnosc`) nie są linkami prawnymi | działa |
-| `tabela-domen` | `danaco-nexus.pl`, `www.`, `nexus.`, `app.` (poza indeksem), `one.`, `poczta.`, `api.` i stagingi `test-*` (bez hasła 401, z hasłem 200 albo 302) zgodnie z `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/platforma/caddy/README.md` | działa, tylko odczyt |
+| `tabela-domen` | `danaco-nexus.pl`, `www.`, `nexus.`, `app.` (poza indeksem), `one.`, `poczta.`, `api.` i stagingi `test-*` (bez hasła 401, z hasłem 200 albo 302) zgodnie z `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/caddy/README.md` | działa, tylko odczyt |
 
 Scenariusz zależny od niewydanych zmian jest w pełni napisany, ale ma w rejestrze (`SCENARIUSZE` w
 `scenariusze_platformy.py`) powód w polu `oczekuje`: raport pokazuje stan `OCZEKUJE` z powodem, wynik
@@ -79,7 +79,7 @@ uruchamia testy przez `sudo -n`. Kod wyjścia: 0 — zielone (pominięte nie psu
 użycie albo brak danych konta.
 
 Logikę testów (bez żywego etapu) sprawdza kontrola repozytorium: `testy/` na mocku usług
-(`pytest -n 4 testy-e2e/testy` z katalogu `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0`).
+(`pytest -n 4 testy-e2e/testy` z katalogu `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository`).
 
 ## Wykaz
 
