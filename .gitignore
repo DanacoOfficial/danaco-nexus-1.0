@@ -40,6 +40,3 @@ coverage/
 !.env.przyklad
 *.pem
 *.key
-
-# --- G10: repozytoria wewnętrzne komponentów (własne .git; w tym repozytorium tylko eksport, tools/sync-wewnetrzne) ---
-/internal-repositories/

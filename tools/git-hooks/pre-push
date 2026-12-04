@@ -1,9 +1,7 @@
 #!/bin/bash
 # Hook pre-push repozytorium projektu w układzie monorepo (wzorzec P11; ochrona `main` proceduralna — R-14 wariant B,
 # bo plan konta GitHub nie pozwala na reguły gałęzi). Instalacja w klonie:
-# `tools/sync-wewnetrzne/sync-wewnetrzne zainstaluj-haki` (kopia do wspólnego katalogu haków git, razem z haczykiem
-# pre-commit ochrony komponentów). NIE ustawiać `core.hooksPath` na tools/git-hooks: git przestałby czytać
-# .git/hooks/pre-commit i zakaz edycji nexus-home/, nexus-mail/, nexus-one/ przestałby działać.
+# `git config core.hooksPath tools/git-hooks`.
 # Odrzuca: push do main z sesji nieodblokowanej, push nadpisujący historię (cel nie jest przodkiem wypychanego
 # commita — odpowiednik --force), usunięcie gałęzi main, wypchnięcie zakresu z trafieniem gitleaks. gitleaks działa tylko na danaco-nexus, więc na innym
 # serwerze zakres commitów jedzie strumieniem przez SSH (`gitleaks stdin --redact`; wartości nie wracają na ekran).

@@ -103,8 +103,8 @@ Zasada „rozszerz, potem zwęź”. Migracja nowej wersji ma być zgodna z kode
 Przed promocją należy sprawdzić migracje różniące nową wersję od produkcji. Dla Nexus One:
 
 ```bash
-git -C /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0/internal-repositories/nexus-one diff <commit produkcji>..<commit wersji> \
-  -- sync/apps/api/drizzle | grep -nE 'DROP|RENAME|ALTER COLUMN|SET NOT NULL'
+git -C /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/danaco-nexus-1.0 diff <commit produkcji>..<commit wersji> \
+  -- nexus-one/sync/apps/api/drizzle | grep -nE 'DROP|RENAME|ALTER COLUMN|SET NOT NULL'
 ```
 
 Wynik niepusty to migracja wymagająca dwóch wydań albo świadomej decyzji, że cofnięcie jest niemożliwe (wtedy

@@ -26,7 +26,7 @@ i `environments/staging/<aplikacja>/current`.
 | `cofnij.sh` | production na punkt przywracania `releases/<aplikacja>/rollback/N` | człowiek | tak |
 | `sprzataj.sh` | usuwanie starych wersji (z hakiem aplikacji po usunięciu) i przycinanie dzienników promocji | człowiek | tak |
 | `wersje.sh` | stan: staging, production, punkty przywracania, wersje | człowiek | tak |
-| `kopia-budowy.sh` | czysta kopia repozytorium aplikacji (git worktree) do budowy; przed nią kontrola rozjazdu aplikacji z repozytorium wewnętrznym (`tools/sync-wewnetrzne sprawdz --rewizja`) | człowiek | tak |
+| `kopia-budowy.sh` | czysta kopia repozytorium aplikacji (git worktree) do budowy | człowiek | tak |
 | `dym.sh` | test dymny etapu po przeładowaniu | człowiek | tak |
 | `e2e.sh` | testy E2E platformy na etapie (`testy-e2e/`); na stagingu warunek promocji na production | człowiek | tak |
 | `nexus.conf` | ustawienia wydań aplikacji Nexus | człowiek | tak |
@@ -156,7 +156,7 @@ polecenia i wymagane znaczniki bez wykonania.
 
 | Nr | Faza | Wymaga | Działanie | Warunek przejścia | Powrót |
 |---|---|---|---|---|---|
-| 1 | `stan` | — | repozytorium główne i wewnętrzne na `main` bez zmian, `sync-wewnetrzne sprawdz`, commity przed `origin/main`, jednostki `danaco-nexus*` w stanie failed | repozytoria czyste | brak zmian |
+| 1 | `stan` | — | repozytorium główne na `main` bez zmian, commity przed `origin/main`, jednostki `danaco-nexus*` w stanie failed | repozytorium czyste | brak zmian |
 | 2 | `konfiguracja` | `stan` | gałąź `pw/p2-jedno-zrodlo` scalona do `main` repozytorium `/danaco-nexus/danaco-config` (scala Danaco Official), `danaco-server-config/tests/danaco-config-tests`, `renderuj.py --sprawdz`, `danaco-config-deploy --check`, `--deploy`, `--check`, `caddy validate --config /etc/caddy/Caddyfile`, `systemctl reload danaco-caddy` | dokumenty witryny 200, `update/healthz` 200, brak jednostek Nexusa w stanie failed | `git -C /danaco-nexus/danaco-config revert <scalenie>`, `danaco-config-deploy --deploy`, `systemctl reload danaco-caddy` |
 | 3 | `sekrety` | `konfiguracja` | obecność, prawa (bez dostępu dla innych) i konto plików w `/etc/danaco/secrets/danaco-nexus-1.0`; wartości nie są czytane | wszystkie pliki wymagane obecne | uzupełnienie plików przez skrypty `zapisz-*` elementów |
 | 4 | `wydanie nexus-accounts` | `sekrety` | `zbuduj.sh nexus-accounts --ref <origin/main>`, `wypchnij.sh nexus-accounts staging`, `wypchnij.sh nexus-accounts production` (wymaga `wydania/nexus-accounts.conf`) | test dymny i E2E stagingu, jednostki production nie są failed | `cofnij.sh nexus-accounts 1` |
