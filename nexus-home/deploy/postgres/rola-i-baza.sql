@@ -1,3 +1,6 @@
+-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+-- https://github.com/DanacoOfficial | support@danaco-group.pl
 -- Rola i baza etapu Nexus Home w klastrze PostgreSQL Nexusa (danaco-nexus-postgres). Rola bez
 -- uprawnień administracyjnych jest właścicielem bazy, więc tabele zakłada sama aplikacja
 -- (migracje Alembic: nexus-home-cli schemat --migruj). Konto usług loguje się nią przez peer z mapą pg_ident

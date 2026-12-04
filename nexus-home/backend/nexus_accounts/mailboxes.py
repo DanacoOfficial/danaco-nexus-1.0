@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Adres konta jest skrzynką Nexus Mail: nazwa, dostępność, rezerwacja i założenie skrzynki (ADR-0010).
 
 Przy rejestracji użytkownik wybiera nazwę, a konto dostaje adres ``<nazwa>@<poczta_domena_kont>`` — to jego

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Ceny brutto w Stripe i przeniesienie subskrypcji: ``nexus-home-cli subskrypcje-brutto``.
 
 Stripe zastępuje atrapa na ``httpx.MockTransport``; nic nie wychodzi do sieci.

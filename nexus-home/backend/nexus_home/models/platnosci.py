@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Rejestracja tabel płatności i kredytów przed ``create_all``.
 
 Subskrypcja konta wchodzi do oświadczeń OIDC (``nexus_accounts.oidc.claims``), a saldo kredytów

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Odciski przeglądarek i sieci, z których konto się logowało (wiadomość „nowe logowanie”).
 
 Tabela jest zapisywana, dopóki ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE`` jest włączone (domyślnie).

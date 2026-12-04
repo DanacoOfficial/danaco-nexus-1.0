@@ -1,4 +1,6 @@
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Formatowanie wartości wiadomości systemowych i kody wiadomości planów i płatności.
 
 Czyste funkcje bez bazy i konfiguracji, wspólne dla płatności Nexus Home i poczty systemowej programu kont

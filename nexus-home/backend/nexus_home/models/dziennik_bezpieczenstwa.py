@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Dziennik bezpieczeństwa konta: logowania, zmiany hasła, adresu, drugiego składnika i sesji.
 
 Wpis mówi, co się stało na koncie, kiedy i skąd (adres IP, przeglądarka). Bez klucza obcego

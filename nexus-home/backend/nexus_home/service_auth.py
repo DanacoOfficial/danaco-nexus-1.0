@@ -1,4 +1,6 @@
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Wewnętrzne API między Nexus Home a programem kont (P1 krok 4e): podpis HMAC-SHA256 kluczem usługi.
 
 Klucz leży w pliku ``Settings.internal_key_file`` (ta sama treść w obu programach, co najmniej 32 bajty).

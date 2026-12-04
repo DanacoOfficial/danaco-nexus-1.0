@@ -1,4 +1,6 @@
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Usługi Nexus Home dla serwerów aplikacji (klucz aplikacji): rozliczenie konta i kredyty.
 
 Aplikacja liczy koszt pracy własnym cennikiem, a Home prowadzi księgę: sprawdza saldo przed zleceniem,

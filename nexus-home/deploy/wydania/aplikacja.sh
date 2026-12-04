@@ -1,4 +1,6 @@
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # shellcheck shell=bash disable=SC2153,SC2034
 # Haki wydań Nexus Home dla wspólnych skryptów repozytorium głównego
 # (repozytorium/wydania, konfiguracja wydania/nexus-home.conf, opis haków w wydania/README.md).

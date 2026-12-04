@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Dziennik czynności administratora na kontach klientów (``nexus-home-cli konto …``).
 
 Wpis mówi, kto (konto systemowe), kiedy i co zrobił z kontem, razem z podanym powodem. Bez klucza obcego

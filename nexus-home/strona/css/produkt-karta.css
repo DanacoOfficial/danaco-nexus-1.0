@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
 /* Karta produktu na stronie głównej: kroki rozpoczęcia, bez udawanych zrzutów ekranu. */
 
 .produkt-karta { border-radius: 28px; background: var(--karta); border: 1px solid var(--linia); padding: clamp(24px, 3.5vw, 40px); display: grid; gap: 20px; }

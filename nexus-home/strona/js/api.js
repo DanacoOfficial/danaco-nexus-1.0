@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 const NAGLOWEK_ZADANIA = { "X-Nexus-Request": "1" };
 
 export const BLAD_SIECI = "Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie.";

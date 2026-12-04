@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Testy planów i płatności Nexus Home: cennik, zakup, portal, kupony, faktury, webhook i limity planów.
 
 Testy nie łączą się z siecią – Stripe zastępuje atrapa protokołu ``KlientStripe`` (kształt odpowiedzi

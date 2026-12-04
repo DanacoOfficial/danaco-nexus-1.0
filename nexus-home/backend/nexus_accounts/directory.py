@@ -1,4 +1,6 @@
-# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Katalog kont dla planów i płatności — wykonanie na bazie programu kont (P1 krok 4e).
 
 Te same funkcje wywołuje Nexus Home: w jednym procesie bezpośrednio (``nexus_home.account_directory``),
