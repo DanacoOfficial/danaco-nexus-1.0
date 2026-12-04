@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { html, LitElement, nothing } from 'lit';
 import { purchaseUrl } from '../../assistant-errors.js';
 import type { BrowserBridge, DownloadEntry, ServiceConfig } from '../../browser-bridge.js';

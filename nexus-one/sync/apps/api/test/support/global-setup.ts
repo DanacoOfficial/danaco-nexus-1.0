@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import type { TestProject } from 'vitest/node';
 // Relative import: global setup runs outside the per-project resolve conditions.
 import { startTestInfrastructure } from '../../../../packages/service-kit/src/testing/index';

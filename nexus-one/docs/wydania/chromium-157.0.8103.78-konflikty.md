@@ -1,4 +1,3 @@
-<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Nexus One — Raport konfliktów łatek: Chromium 157.0.8103.78
 
 | | |

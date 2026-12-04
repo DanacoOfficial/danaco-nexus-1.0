@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Links this repository into the Chromium tree as //nexus, copies overrides/ over the tree and
 # applies patches/ in the order given by patches/series. Idempotent: patches already present
 # (their reverse applies cleanly) are skipped, so the script is safe to re-run after edits.

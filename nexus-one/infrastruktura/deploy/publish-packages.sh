@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Publishes the Linux packages (.deb from przegladarka/scripts/package.sh) as an apt
 # repository signed with the OpenPGP key of the Nexus One packages (ADR-0040, ADR-0046).
 # The update servers serve it at <update URL>/repo/ (REPO_DIR in deploy/stos/compose.yaml).

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // File badges: type and colour by extension (mock-up, ADR-0042).
 const FILE_COLOURS: Record<string, string> = {
   pdf: '#D93F44',
