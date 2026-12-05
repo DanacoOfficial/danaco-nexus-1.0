@@ -1,10 +1,15 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-# Lint repozytorium głównego; katalogi aplikacji mają własną konfigurację w swoich repozytoriach.
+# Analiza statyczna Pythona w repozytorium: skrypty, narzędzia i testy przekrojowe.
+# Usługi Pythona (services/nexus-api, services/nexus-home) mają własną konfigurację w pyproject.toml.
+# Długości wiersza (E501) nie sprawdza się: skrypty niosą treści wiadomości, adresy i polecenia.
 line-length = 110
 target-version = "py312"
-extend-exclude = ["nexus", "nexus-one", "nexus-mail", "nexus-home"]
+force-exclude = true
+# Wyłączenia: skrypty scen Blendera (design/mockups) i skrypty z zaległymi zgłoszeniami sprzed przeniesienia.
+extend-exclude = ["design/mockups", "apps/nexus-one-browser/scripts", "deploy/nexus-home/dokumenty", "packages/nexus-mail-brand", "tests/contract", "tests/e2e/nexus-one", "tools/nexus-one"]
 
 [lint]
 select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]

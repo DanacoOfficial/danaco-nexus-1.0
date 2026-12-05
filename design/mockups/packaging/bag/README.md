@@ -1,0 +1,31 @@
+# torba
+
+Papierowa torba (domyślnie 240 × 100 × 320 mm) z fałdami bocznymi zagiętymi do środka, lekko wybrzuszonym przodem, zagięciem górnej krawędzi do wewnątrz (45 mm) i uchwytami skręcanymi (sznurek trzyżyłowy) albo płaskimi (pasek papieru), przyklejonymi od środka pod łatą wzmacniającą. Dwie torby na posadzce przy ścianie: jedna przodem, druga pod kątem z widocznym fałdem. Faktura papieru z tekstury Paper004 (ambientCG) mnoży kolor nadruku, więc farba na krafcie wygląda jak drukowana.
+
+## Opcje
+- `--nadruk` – przód torby (szer. : wys., np. 1500 × 2000 px dla 240 × 320 mm); `--nadruk-tyl` (domyślnie jak przód), `--nadruk-bok` (fałd, głęb. : wys.).
+- `--papier-torby kraft|bialy|kolor` – papier (kolor = `--kolor`, papier barwiony w masie).
+- `--uchwyty skrecane|plaskie`, `--kolor-uchwytow`.
+- `--wymiary 240x100x320` – szer. × głęb. × wys. w mm.
+- `--rozmiar-logo` – szerokość znaku przy `--logo` (część szerokości przodu, domyślnie 0,34).
+- `--sciana <powierzchnia>|brak|#RRGGBB` – ściana w tle.
+- `--folia/--tloczenie/--lakier` na nadruku przodu (`auto` pod znakiem); `--wykonczenie`.
+- Wspólne opcje: README główne.
+
+## Przykład
+```
+render.sh torba torba --logo '$W/mark-dark-2048.png' --ujecie oba
+render.sh torba tb4 --logo '$W/mark-white-2048.png' --papier-torby kolor --kolor '#15131A' --uchwyty plaskie --folia auto --kolor-folii srebro --ujecie oba --podglad
+```
+
+## Ujęcia
+- `calosc` – dwie torby na betonowej posadzce przy ścianie, 50 mm, f/5,6.
+- `detal` – znak, faktura papieru, górne zagięcie i nasady uchwytów, 100 mm.
+
+## Czas renderu
+28.09.2026, 1600×1067, 160 próbek, Cycles CPU 32 wątki (serwer współdzielony): całość 223 s, detal 255 s.
+
+## Zasoby
+- Faktura papieru: ambientCG `Paper004` (kolor i normalne) – CC0.
+- Posadzka: Poly Haven `brushed_concrete` (preset `beton`), ściana: Poly Haven `white_plaster_02` (preset `tynk`) – CC0.
+- HDRI: Poly Haven `studio_small_08` – CC0.

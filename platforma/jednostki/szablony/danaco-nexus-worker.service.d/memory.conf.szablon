@@ -1,5 +1,0 @@
-# Podział pamięci procesu roboczego (decyzja D23): z drugą instancją (danaco-nexus-worker-2, 16%/20%) limity
-# obu sumują się do limitu jednej z szablonu danaco-nexus-worker (32%/40%). Działa po `systemctl daemon-reload`.
-[Service]
-MemoryHigh=16%
-MemoryMax=20%
