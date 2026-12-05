@@ -19,7 +19,7 @@
 #   uid 1000  node          control-plane, admin-api, web, account-center, admin  (node:24 image; staging)
 #   uid 2000  stalwart      stalwart-init, stalwart                               (serwer/docker/stalwart-init)
 #   uid 999   postgres      postgres reads POSTGRES_PASSWORD_FILE after the entrypoint drops root (postgres:18)
-#   uid 100   curl_user     maintenance (curlimages/curl:8.16.0; staging)
+#   uid 101   curl_user     maintenance (curlimages/curl:8.16.0; staging)
 #   uid 1076  danaco-nexus-mail  production: the services on the host network (the node services and maintenance)
 #                           run as this host account (`user:` in compose.host-mail.yaml, decision D32)
 #   uid 0     root          valkey reads valkey_password: its command is `sh -c`, so the image entrypoint does not
@@ -76,7 +76,7 @@ if [ "$stage" = staging ]; then credentials_dir="$secrets_dir/stalwart-credentia
 node_uid=1000
 stalwart_uid=2000
 postgres_uid=999
-curl_uid=100
+curl_uid=101
 if [ "$stage" = production ]; then
   node_uid=1076
   curl_uid=1076
