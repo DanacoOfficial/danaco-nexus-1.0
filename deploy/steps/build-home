@@ -40,6 +40,20 @@ fi
 cd "$wyjscie/services/nexus-home"
 uv venv --relocatable "$wyjscie/.venv"
 UV_PROJECT_ENVIRONMENT="$wyjscie/.venv" uv sync --frozen --no-dev --no-editable
+# Interpreter środowiska musi być dostępny dla konta usługi: katalog interpretera pobranego do prywatnej pamięci podręcznej
+# konta wydającego (domyślne UV_PYTHON_INSTALL_DIR) nie jest. Katalog wspólny interpreterów podaje UV_PYTHON_INSTALL_DIR
+# z konfiguracji serwera (razem z UV_PYTHON_DOWNLOADS=never, gdy interpretery są już na serwerze).
+interpreter_dir="$(sed -n 's/^home = //p' "$wyjscie/.venv/pyvenv.cfg")"
+interpreter_open=1
+check_dir="$interpreter_dir"
+while [ "$check_dir" != / ]; do
+  [ "$(stat -c %A "$check_dir" | cut -c10)" = x ] || interpreter_open=0
+  check_dir="$(dirname "$check_dir")"
+done
+if [ ! -x "$interpreter_dir/python3" ] || [ "$interpreter_open" != 1 ]; then
+  echo "build-home: interpreter ${interpreter_dir} jest niedostępny dla konta usługi; ustaw UV_PYTHON_INSTALL_DIR na wspólny katalog interpreterów" >&2
+  exit 1
+fi
 # Pakiet jest w środowisku; katalogi usługi w wydaniu zostają jako źródło dla narzędzi, bez własnego .venv.
 rm -rf "$wyjscie/services/nexus-home/.venv" "$wyjscie/services/nexus-home/build" ./*.egg-info
 "$wyjscie/.venv/bin/python" -I -c 'import nexus_home.api.app, nexus_accounts'
