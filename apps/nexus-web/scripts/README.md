@@ -29,7 +29,7 @@ Skrypty uruchamiane przy budowie warstwy klienckiej: prerender, porównanie ze w
 | `prerender.ts` | Prerender stron witryny i portalu | zespół (git) | tak |
 | `scene-hero.py` | Wycina scenę hero strony produktu z filmu „Nexus w pracy” | zespół (git) | tak |
 | `width.mjs` | Szuka poziomego przelewu na telefonie: strony, które da się przewinąć w bok | zespół (git) | tak |
-| `pattern-pages.mjs` | Ochrona zaakceptowanej strony produktu (decyzja właściciela 07.10.2026): zrzut strony głównej | zespół (git) | tak |
+| `pattern-pages.mjs` | porównanie strony głównej zbudowanej wersji ze zrzutami wzorcowymi `design/mockups/nexus-home-page-reference` | zespół (git) | tak |
 | `zasoby.py` | Przenosi gotowe pakiety marki do katalogu publicznego aplikacji | zespół (git) | tak |
 
 ## Sprzątanie

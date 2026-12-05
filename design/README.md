@@ -3,29 +3,50 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           design/README.md -->
-<!-- Responsibility:   Documents README.md. -->
+<!-- Responsibility:   Opisuje katalog materiałów projektowych Danaco Nexus 1.0. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.1.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
-# Warstwa projektowa Danaco Nexus 1.0
 
-## Układ
-| Katalog | Zawartość |
+# Materiały projektowe Danaco Nexus 1.0
+
+| Pole | Wartość |
 |---|---|
-| `brand/nexus/` | znak, paleta, kroje, ruch i materiały strony Nexusa; źródła, z których budowany jest `apps/nexus-web` |
-| `brand/nexus-mail/` | księga znaku i kierunki identyfikacji Nexus Mail (źródła w `packages/nexus-mail-brand`) |
-| `mockups/` | makiety identyfikacji wizualnej: sceny Blendera (`packaging`, `stationery`, `merchandise`, `signage`), wspólna biblioteka `shared/` i podstrona produktu `danaco-group-nexus-subpage/` |
+| Ścieżka dokumentu | `design/README.md` |
+| Klasa dokumentu | Wykaz |
+| Wersja | 1.1 |
+| Data | 2026-12-05 |
+| Status | Obowiązujący |
+| Odbiorcy | projektanci, autorzy aplikacji i pakietów Danaco Nexus 1.0 |
 
-## Systemy projektowe
-- Nexus: `brand/nexus/design-system`, tokeny w `packages/nexus-design-tokens`;
-- Nexus One: `packages/nexus-one-design-system-*` (opis: `docs/architecture/nexus-one/design-system/`);
-- Nexus Mail: `packages/nexus-mail-design-system` i `packages/nexus-mail-brand`;
-- Nexus Home: własne style w `apps/nexus-home-web/css`, bez osobnego pakietu projektowego.
+## Spis treści
 
-## Makiety
-Podglądy wyrenderowanych scen nie są przechowywane w repozytorium (powstają ze skryptów `scena.py` poleceniem opisanym
-w `mockups/shared/BRIEF.md`; render wymaga Blendera i zasobów wskazanych zmienną `DANACO_NEXUS_1_PROGRAMS_DIR`).
+1. Wykaz katalogów
+2. Systemy projektowe produktów
+
+## 1. Wykaz katalogów
+
+**Makieta** — obraz albo strona pokazująca wygląd materiału przed jego wykonaniem; makieta nie jest kodem produktu.
+
+| Ścieżka | Zawartość |
+|---|---|
+| `design/brand/nexus/` | znak, paleta, kroje, ruch, zestaw komponentów i materiały strony produktu Nexus |
+| `design/brand/nexus-mail/` | księga znaku, kierunki identyfikacji i portfolio Nexus Mail |
+| `design/mockups/brand-applications/` | wyrenderowane makiety zastosowań znaku: opakowania, materiały biurowe, gadżety, oznakowanie |
+| `design/mockups/danaco-group-nexus-subpage/` | makieta podstrony Danaco Nexus w serwisie www.danaco-group.pl |
+| `design/mockups/nexus-home-page-reference/` | zrzuty wzorcowe strony głównej produktu Nexus, wejście kontroli wyglądu |
+
+Skrypty renderujące makiety zastosowań znaku leżą w `tools/brand-mockups/`.
+
+## 2. Systemy projektowe produktów
+
+| Produkt | Źródło projektowe | Pakiet kodu |
+|---|---|---|
+| Nexus | `design/brand/nexus/design-system/` | `packages/nexus-design-tokens/` |
+| Nexus One | `docs/architecture/nexus-one/design-system/` | `packages/nexus-one-design-system-*/` |
+| Nexus Mail | `design/brand/nexus-mail/` | `packages/nexus-mail-design-system/`, `packages/nexus-mail-brand/` |
+| Nexus Home | style aplikacji `apps/nexus-home-web/css/` | brak osobnego pakietu |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

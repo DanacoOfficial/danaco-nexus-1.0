@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/brand-mockups/mockup
+# Responsibility:   Renders one brand mockup scene with Blender.
+# Dependencies:     bash, Blender 5.2
+# Author:           Danaco Official
+# Version:          1.0.0
+# License:          see the LICENSE file or https://www.danaco-group.pl
+# Render makiety identyfikacji wizualnej sceną Blendera z katalogu scenes/ obok skryptu.
+#   tools/brand-mockups/mockup                            lista scen
+#   tools/brand-mockups/mockup <scena> --help             opcje sceny
+#   tools/brand-mockups/mockup <scena> [opcje] -o wynik.png
+# Zmienne:
+#   DANACO_NEXUS_1_BLENDER          plik wykonywalny Blendera (wymagany do renderu)
+#   DANACO_NEXUS_1_MOCKUP_SCENES    katalog scen (domyślnie scenes/ obok skryptu)
+set -uo pipefail
+
+scenes="${DANACO_NEXUS_1_MOCKUP_SCENES:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/scenes}"
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  echo "Sceny (opcje: mockup <scena> --help):"
+  for file in "$scenes"/*/*/scene.py; do
+    [ -f "$file" ] || continue
+    printf '  %-15s %s\n' "$(basename "$(dirname "$file")")" "$(head -n 1 "$file" | sed 's/^"""//')"
+  done
+  exit 0
+fi
+blender="${DANACO_NEXUS_1_BLENDER:?ustaw DANACO_NEXUS_1_BLENDER (plik wykonywalny Blendera 5.2)}"
+name="$1"
+shift
+scene="$(ls "$scenes"/*/"$name"/scene.py 2>/dev/null | head -n 1)"
+[ -n "$scene" ] || {
+  echo "Brak sceny: $name (lista: mockup)" >&2
+  exit 2
+}
+log="$(mktemp "${TMPDIR:-/tmp}/mockup-$name-XXXXXX.log")"
+nice -n 10 "$blender" -b --factory-startup -noaudio --python-exit-code 3 --python "$scene" -- "$@" > "$log" 2>&1
+code=$?
+if grep -q '^<<<POMOC' "$log"; then
+  sed -n '/^<<<POMOC/,/^POMOC>>>/p' "$log" | sed '1d;$d'
+  rm -f "$log"
+  exit 0
+fi
+grep '^MOCKUP ' "$log" | sed 's/^MOCKUP //'
+if [ "$code" -ne 0 ] || ! grep -q '^MOCKUP ZAPISANO' "$log"; then
+  echo "Błąd renderu (kod $code); koniec dziennika $log:" >&2
+  grep -v -E '^(Fra:|[0-9:.]+ +(cycles|render)|Saved:| Time:)' "$log" | tail -n 25 >&2
+  exit 1
+fi
+rm -f "$log"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl
